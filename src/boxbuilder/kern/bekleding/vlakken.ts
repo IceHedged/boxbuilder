@@ -88,6 +88,11 @@ export interface Opening {
 /** Gegevens die een vlaktype nodig heeft voor zijn uitslag (H15.3). */
 export interface VlakExtra {
   /**
+   * H27.23, DI3: de eigen dikte van het deel dat dit vlak bekleedt (een losse bak of een lade met het veld `dikte`). De
+   * uitslag (H3, H15: de omslag over de rand, de wanden) rekent met deze dikte in plaats van t van het ontwerp.
+   */
+  t?: number;
+  /**
    * N55 (besluit V19): aan de onderrand van de korte wanden (wandC) hangt een deel met een scharnier onder het papier
    * (D2: de deuren aan de achterranden van de zijwanden). Het vlak wordt dan stuk per stuk bekleed, en het stuk van zo'n
    * wand stopt op die rand (N54: geen flap om de scharnierrand).

@@ -130,6 +130,10 @@ export type Handeling =
   | { soort: "vrij" }
   /** H27, MU13: de opbouw van een modulaire doos (niveau, bak, gum, drager, deksel) */
   | { soort: "modulair" }
+  /** H27.23, LP1: de looprichting van een deel */
+  | { soort: "looprichting" }
+  /** H27.23, TG2: de remedie "Tegenkasjeren" */
+  | { soort: "tegenkasjeren" }
   | { soort: "anders" };
 
 const gelijk = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -149,5 +153,7 @@ export function handelingVan(oud: Ontwerp, nieuw: Ontwerp): Handeling {
   if (!gelijk(nieuw.papiersoorten, oud.papiersoorten) || !gelijk(nieuw.grijsbord, oud.grijsbord)) return { soort: "papier" };
   if (!gelijk(nieuw.segmenten, oud.segmenten)) return { soort: "vakken" };
   if (!gelijk(nieuw.sluiting, oud.sluiting) || !gelijk(nieuw.lusjes, oud.lusjes)) return { soort: "sluiting" };
+  if (!gelijk(nieuw.looprichting, oud.looprichting)) return { soort: "looprichting" };
+  if (!gelijk(nieuw.tegenkasjeren, oud.tegenkasjeren)) return { soort: "tegenkasjeren" };
   return { soort: "anders" };
 }

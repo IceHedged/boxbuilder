@@ -51,6 +51,14 @@ export function ladeInkepingen(L: number, H: number, v: ModuleMagneet): Inkeping
   return vangerPlaatsen(L, H, v).map((p) => ({ x: r6(L - p.x), y: p.y, ...ink }));
 }
 
+/**
+ * MG5, H27.23 (Welke dikte: de plaat met de inkeping): het bord dat onder de inkepingen overblijft. De plaat met de
+ * magneet heeft t (V300); de plaat met het andere deel telt alleen als haar eigen dikte anders is dan t (DI6).
+ */
+function restOnder(t: number, dMagneet: number, tDeel: number, dDeel: number): number {
+  return Math.min(t - dMagneet, Math.abs(tDeel - t) > EPS ? tDeel - dDeel : Infinity);
+}
+
 /** LC7: de schuifrichting van een lade per kant (naar buiten). */
 const RICHTING: Record<Kant, Vec3> = { voor: [0, 0, 1], achter: [0, 0, -1], rechts: [1, 0, 0], links: [-1, 0, 0] };
 /** De as langs de achterwand (dwars op de schuifrichting) en de as van de schuifrichting. */
@@ -132,8 +140,10 @@ export function bouwVangers(lades: readonly LadeSoort[], blokken: readonly Blok3
           if (afstand < MAGNEET_TUSSEN - EPS) uit.meldingen.push({ code: "magneet-tussen", waarden: { afstand, minimum: MAGNEET_TUSSEN } });
         }
       });
-      // MG5: onder de inkeping blijft ten minste 0,5 bord over
-      if (t - m.d < MAGNEET_REST - EPS) uit.meldingen.push({ code: "magneet-te-dik", waarden: { rest: Math.max(0, r6(t - m.d)), minimum: MAGNEET_REST } });
+      // MG5: onder de inkeping blijft ten minste 0,5 bord over; H27.23 (Welke dikte): in de achterwand van een lade met
+      // een eigen dikte telt die dikte (het deel in de lade)
+      const rest = restOnder(t, m.d, r6(achter.max[d]! - achter.min[d]!), deel.d);
+      if (rest < MAGNEET_REST - EPS) uit.meldingen.push({ code: "magneet-te-dik", waarden: { rest: Math.max(0, r6(rest)), minimum: MAGNEET_REST } });
       if (tussenlaag > TUSSENLAAG_MAX + EPS && m.d <= TUSSENLAAG_MAX + EPS) uit.meldingen.push({ code: "magneet-tussenlaag", waarden: { tussenlaag, dikte: m.d } });
       // MG9: de inkepingen in de achtergrens (het exemplaar van de plaat: het hoeveelste blok met die code)
       const ink = inkepingVan(m);
@@ -294,7 +304,9 @@ export function bouwModuleVangers(kleppen: readonly KlepSoort[], deuren: readonl
         if (afstand < MAGNEET_TUSSEN - EPS) uit.meldingen.push({ code: "magneet-tussen", waarden: { afstand, minimum: MAGNEET_TUSSEN } });
       }
     });
-    if (t - m.d < MAGNEET_REST - EPS) uit.meldingen.push({ code: "magneet-te-dik", waarden: { rest: Math.max(0, r6(t - m.d)), minimum: MAGNEET_REST } });
+    // MG5; H27.23 (Welke dikte): in een klep, dekseltje of deurtje met een eigen dikte telt die dikte
+    const rest = restOnder(t, m.d, r6(L.max[d]! - L.min[d]!), deel.d);
+    if (rest < MAGNEET_REST - EPS) uit.meldingen.push({ code: "magneet-te-dik", waarden: { rest: Math.max(0, r6(rest)), minimum: MAGNEET_REST } });
     if (tussenlaag > TUSSENLAAG_MAX + EPS && m.d <= TUSSENLAAG_MAX + EPS) uit.meldingen.push({ code: "magneet-tussenlaag", waarden: { tussenlaag, dikte: m.d } });
     // MG9: de inkepingen op het snijplan: in de plaat `wand` zoals gezien van de kant van de magneet; in de plaat `lade`
     // ook (de klep van onder, het deurtje van binnen: x gespiegeld als die kant tegen de as in kijkt)

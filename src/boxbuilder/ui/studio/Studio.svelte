@@ -7,6 +7,8 @@
   import { botsingVan, rodeDelen } from "../../kern/botsing";
   import { scharnierHoeken } from "../../kern/ruimte";
   import Templateresultaat from "../Templateresultaat.svelte";
+  import Materiaalmelding from "../Materiaalmelding.svelte";
+  import { MATERIAALMELDINGEN, tegenkasjerenKanten } from "../../kern/materiaal";
   import Grijsbordpaneel from "../Grijsbordpaneel.svelte";
   import Vrijpaneel from "../Vrijpaneel.svelte";
   import Eigenschappen from "./Eigenschappen.svelte";
@@ -68,6 +70,7 @@
   import { plaats } from "../../../gedeeld/ui/plaats";
   import Menubalk from "../../../gedeeld/ui/raam/Menubalk.svelte";
   import Knop from "../../../gedeeld/ui/raam/Knop.svelte";
+  import Getalveld from "../Getalveld.svelte";
   import Icoon from "../../../gedeeld/ui/raam/Icoon.svelte";
   import Zwevend, { herstelIndeling } from "../../../gedeeld/ui/raam/Zwevend.svelte";
   import Optiezone from "../../../gedeeld/ui/raam/Optiezone.svelte";
@@ -91,7 +94,7 @@
   import { cellenOnder, celMaat, celMaten, geest as geestVan, greepEigenaar, grepen, ouderCel, opbouwBoom, sleepNiveau, uitElkaar, uitElkaarWeg, zetVakindeling } from "../../kern/modulair/plaats";
   import { GROEP_AANSLAG, GROEP_DEK, GROEP_KNOP, GROEP_LADE, GROEP_LIPJE, GROEP_LOSSE_BAK, GROEP_LUS, GROEP_STEUN } from "../../kern/modulair/modules";
   import { SEGMENT_DOOS, STANDAARD_MODULAIR, celOp } from "../../kern/modulair/boom";
-  import { celVanBlok, deurGereedschap, deurKeuzes, deurRand, dekSchakelaar, dragerKeuzes, greepCel, greepKeuzes, klepGereedschap, klepKant, klepKeuzes, ladeKanten, magneetNaam, openDeel, vakkenDoel, vangerKeuzes, vensterKeuzes, volgendeGreep, type Keuze } from "../../kern/modulair/bediening";
+  import { celVanBlok, deurGereedschap, dikteDoel, dikteVanDoel, deurKeuzes, deurRand, dekSchakelaar, dragerKeuzes, greepCel, greepKeuzes, klepGereedschap, klepKant, klepKeuzes, ladeKanten, magneetNaam, openDeel, vakkenDoel, vangerKeuzes, vensterKeuzes, volgendeGreep, type Keuze } from "../../kern/modulair/bediening";
   import { sleepVanger, vangerAssen, vangerBlokken } from "../../kern/modulair/module/vanger";
   import { proefAan, zichtbareGereedschappen } from "../../kern/modulair/register";
   import { vulBekleding } from "../../kern/bekleding/toewijzing";
@@ -234,7 +237,8 @@
   // H15, H16: bekledingsvlakken en papier voor alle templates (H16.5)
   const vlakken = $derived(alleVlakken(staat.ontwerp, resultaat));
   const papier = $derived(berekenPapier(effectief, effectiefRes));
-  const onbekleed = $derived(nietBekleed(staat.ontwerp, vlakken));
+  // H27.23, TG2 (O-092-5): een kale kant met kraftpapier telt als bekleed
+  const onbekleed = $derived(nietBekleed(staat.ontwerp, vlakken, tegenkasjerenKanten(staat.ontwerp, resultaat).map((k) => k.vlak)));
   // H16.4, punt 5; H16.6, PZ1: in 3D de kleur van het papier op elk zijvlak, uit vlakIndexen (één bron, ook prisma's)
   const indexen = $derived(vlakken.map((v) => ({ id: v.id, ix: vlakIndexen(v, blokken) })));
   const zijden = $derived.by(() => {
@@ -594,6 +598,18 @@
       gekozenScharnier = gekozenScharnier === s.id ? null : s.id;
       return;
     }
+    // H27.23, DI5: Dikte kiest de module of de drager onder de muis; de optiezone toont haar dikte
+    if (modulair && !vrij && gereedschap === "dikte") {
+      const d = dikteDoel(staat.ontwerp, resultaat, b.id);
+      if (!d) {
+        toonWeigering({ reden: "weiger.dikteGeen.reden", remedie: "weiger.dikteGeen.remedie" });
+        return;
+      }
+      weigering = null;
+      gekozenCel = d.pad;
+      dikteKeuze = d;
+      return;
+    }
     // H27, MU2–MU5: een klik op een modulaire doos gaat over de cel onder de muis
     if (modulair && !vrij && extra?.punt && resultaat.modulair) {
       const lijst = cellenOnder(resultaat.modulair, extra.punt[0], extra.punt[2]);
@@ -715,7 +731,7 @@
   }
 
   // ---------------------------------------------------------------- 6.3 gereedschap
-  type Gereedschap = "kiezen" | "penseel" | "pipet" | "gum" | "draaien" | "sluiting" | "deellijn" | "vakken" | "meten" | "vrij" | "niveau" | "bak" | "lade" | "klep" | "deur" | "greep" | "inzet";
+  type Gereedschap = "kiezen" | "penseel" | "pipet" | "gum" | "draaien" | "sluiting" | "deellijn" | "vakken" | "meten" | "vrij" | "niveau" | "bak" | "lade" | "klep" | "deur" | "greep" | "inzet" | "dikte";
   const GEREEDSCHAP: [Gereedschap, string, string][] = [
     ["kiezen", "selection", "V"],
     ["penseel", "penseel", "B"],
@@ -739,6 +755,8 @@
     ["greep", "greep", "G"],
     // bouwplan 0.8.7, MU34: Inzet (X)
     ["inzet", "inzet", "X"],
+    // H27.23, DI5, V302 (bouwplan 0.9, 0.9.2): Dikte (A)
+    ["dikte", "b-dikte", "A"],
   ];
   const IS_MODULAIR_GEREEDSCHAP = (id: Gereedschap) => GEREEDSCHAP_MODULAIR.some(([g]) => g === id);
   /** MU14: ?proef=1 (ook de grepen van stap K, GREPEN_PROEF) */
@@ -748,6 +766,8 @@
   const MODULAIR_ZICHTBAAR = GEREEDSCHAP_MODULAIR.filter(([id]) => ZICHTBAAR_MODULAIR.includes(id));
   const TOETS_GEREEDSCHAP: Record<string, Gereedschap> = Object.fromEntries([...GEREEDSCHAP, ...GEREEDSCHAP_MODULAIR].map(([id, , k]) => [k.toLowerCase(), id]));
   let keuze = $state<Gereedschap>("kiezen");
+  /** H27.23, DI5: het doel van het gereedschap Dikte (de cel en wat erin). */
+  let dikteKeuze = $state<ReturnType<typeof dikteDoel>>(undefined);
   /** Penseel en Gum volgen staat.penseel (het palet zet hem ook); Vrij boetseren is een modus (GR5). */
   const gereedschap = $derived<Gereedschap>(
     vrij ? "vrij" : staat.penseel === GUM ? "gum" : staat.penseel ? "penseel" : keuze === "penseel" || keuze === "gum" ? "kiezen" : keuze,
@@ -1178,7 +1198,7 @@
   const aantalDelen = $derived(alleDelen.reduce((s, r) => s + r.aantal, 0));
   const kartonDm2 = $derived(Math.round(alleDelen.reduce((s, r) => s + r.lengte * r.breedte * r.aantal, 0) / 1000) / 10);
   const grijsbord = $derived.by(() => {
-    const k = grijsbordKeuze(staat.ontwerp.grijsbord, staat.ontwerp.template);
+    const k = grijsbordKeuze(staat.ontwerp.grijsbord, staat.ontwerp.template, staat.ontwerp.looprichting);
     return grijsbordPerDikte(stuklijst, k.formaten, k.instelling);
   });
   const aantalVellen = $derived(grijsbord.reduce((s, x) => s + x.vellen.length, 0));
@@ -1186,6 +1206,7 @@
     ...stuklijst.meldingen.map((m) => vul(t(`melding.${m.code}` as Sleutel), Object.fromEntries(Object.entries(m.waarden ?? {}).map(([k, v]) => [k, typeof v === "number" ? g(v) : v])))),
     ...(onbekleed.length ? [vul(t("box.melding.nietBekleed"), { n: String(onbekleed.length) })] : []),
   ]);
+  const materiaalMeldingen = $derived(resultaat.meldingen.filter((m) => MATERIAALMELDINGEN.includes(m.code)));
   const gekozenTekst = $derived(vrij ? (selectie ?? "") : zweef ? vlakNaam(zweef) : staat.segment ? staat.segment : "");
   const actiefPapier = $derived(staat.penseel && staat.penseel !== GUM ? staat.ontwerp.papiersoorten?.find((x) => x.id === staat.penseel) : undefined);
 
@@ -1548,7 +1569,17 @@
           <button type="button" class="tknop" aria-pressed={!gekozenCel} onclick={() => (gekozenCel = null)}>{t("box.opbouw.doos")}</button>
           {#each kruimels as k (k.pad)}<span class="zacht">›</span><button type="button" class="tknop" aria-pressed={k.pad === gekozenCel} onclick={() => (gekozenCel = k.pad)}>{k.tekst}</button>{/each}
         </nav>
-        {#if gereedschap === "lade" || gereedschap === "klep" || gereedschap === "deur" || gereedschap === "greep"}
+        {#if gereedschap === "dikte"}
+          <!-- H27.23, DI5: de dikte (1 tot en met 4, stap 0,5; V301) en "Zoals het ontwerp" (het veld weg) -->
+          {#if dikteKeuze && gekozenCel === dikteKeuze.pad}
+            {@const dk = dikteKeuze}
+            {@const d = dikteVanDoel(staat.ontwerp, dk.pad, dk.doel)}
+            <span class="zacht" data-dikte-doel={dk.doel}>{t(`box.dikte.doel.${dk.doel}`)}</span>
+            <span class="dikteveld"><Getalveld id="dikte-waarde" label={t("box.gr.dikte")} icoon="b-dikte" begrip="dikte" waarde={d.waarde} min={1} groter={false} max={4}
+              slot={d.eigen ? "vrij" : "berekend"} onwijzig={(w) => w !== undefined && doeCel({ soort: "dikte", doel: dk.doel, waarde: Math.round(w * 2) / 2 }, dk.pad, t("box.gr.dikte"))} /></span>
+            <button type="button" class="tknop" data-dikte-ontwerp disabled={!d.eigen} onclick={() => doeCel({ soort: "dikte", doel: dk.doel, waarde: null }, dk.pad, t("box.gr.dikte"))}>{t("box.dikte.zoalsOntwerp")}</button>
+          {:else}<span class="zacht">{t("box.hulp.dikte")}</span>{/if}
+        {:else if gereedschap === "lade" || gereedschap === "klep" || gereedschap === "deur" || gereedschap === "greep"}
           {#if !gekozenCel}<span class="zacht">{t(`box.hulp.${gereedschap}`)}</span>{/if}
           {#if gekozenCel && gereedschap === "lade" && ladeKanten(staat.ontwerp, gekozenCel).some((k) => k.aan)}
             <!-- MU15: de kant van de lade (4 chips; grijs met de reden) -->
@@ -1735,8 +1766,10 @@
     {#if vensters.meldingen}
       <Zwevend sleutel="box.meldingen" titel={t("box.venster.meldingen")} woord={t("box.venster.meldingen")} x={90} y={360} breedte={320} doorzichtig={vensters.doorzichtig} sluit={() => wissel("meldingen")}>
         <div class="vensterlijf" data-meldingen>
-          {#if meldingen.length}
-            <ul class="meldingen">{#each meldingen as m, i (i)}<li><Icoon naam="waarschuwing" maat={14} accent />{m}</li>{/each}</ul>
+          {#if meldingen.length || materiaalMeldingen.length}
+            <ul class="meldingen">{#each meldingen as m, i (i)}<li><Icoon naam="waarschuwing" maat={14} accent />{m}</li>{/each}
+              <!-- H27.23, LP3, TG1: de meldingen over het materiaal met hun remedie (TG2: de knop "Tegenkasjeren") -->
+              {#each materiaalMeldingen as m, i (i)}<li><Icoon naam="waarschuwing" maat={14} accent /><Materiaalmelding melding={m} /></li>{/each}</ul>
           {:else}
             <p class="zacht"><Icoon naam="goed" maat={14} /> {t("box.status.goed")}</p>
           {/if}
@@ -1801,7 +1834,7 @@
     <div class="vak" data-gekozen>{gekozenTekst}</div>
     <div class="vak">
       <button type="button" class="chip" data-meldingen-chip data-tip={t("box.venster.meldingen")} onclick={() => wissel("meldingen")}>
-        {#if meldingen.length}<Icoon naam="waarschuwing" maat={12} accent />{meldingen.length}{:else}<Icoon naam="goed" maat={14} />{/if}
+        {#if meldingen.length + materiaalMeldingen.length}<Icoon naam="waarschuwing" maat={12} accent />{meldingen.length + materiaalMeldingen.length}{:else}<Icoon naam="goed" maat={14} />{/if}
       </button>
     </div>
     {#if controle}

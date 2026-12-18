@@ -4,6 +4,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { beeldmodelHash } from "../../scripts/referenties";
+import { berekenPapier } from "../../src/boxbuilder/kern/bekleding/papier";
 import { vulBekleding } from "../../src/boxbuilder/kern/bekleding/toewijzing";
 import { BC, BC_EXTRA } from "../../src/boxbuilder/kern/instructie/controle";
 import { veelhoekenVan } from "../../src/boxbuilder/kern/instructie/raster";
@@ -201,7 +202,7 @@ import { handleidingStappen } from "../../src/boxbuilder/kern/handleiding";
 import { gelijkeIndeling } from "../../src/boxbuilder/kern/bouwstenen/vakindeling";
 import { DRAGERS, type Drager } from "../../src/boxbuilder/kern/modulair/boom";
 import { cellenVan, alleRuimteMaten, doosMaten } from "../../src/boxbuilder/kern/modulair/cellen";
-import { isWeigering, pasToe, type Gereedschap } from "../../src/boxbuilder/kern/modulair/gereedschap";
+import { isWeigering, pasToe, type DikteDoel, type Gereedschap } from "../../src/boxbuilder/kern/modulair/gereedschap";
 import { voorbeeld, VOORBEELDEN, type VoorbeeldNaam } from "../../src/boxbuilder/kern/modulair/voorbeelden";
 import { FLESJE_LIPPEN, VORMEN } from "./inzet-voorbeelden";
 import { leesSvgPad, svgVeelhoek } from "../../src/boxbuilder/kern/svgpad";
@@ -610,6 +611,145 @@ export function matrix091Svg(): (Compositie & { combinatie: Combinatie091 })[] {
     .map(({ aangenomen: _a, ...x }) => x);
 }
 
+/**
+ * MT53 (bouwplan 0.9, ronde 0.9.2; H27.23): de nieuwe velden en het nieuwe gereedschap van de ronde materiaal,
+ * paarsgewijs met de assen van MT12 (en de basis magneet). Een eigen reeks (ids `modulair-mat-NNN@maat`); de nummers
+ * van de oudere reeksen blijven gelijk.
+ * - dikte (DI1–DI5): het gereedschap Dikte op de module (de lade, anders een losse bak in een vrij vak), de drager van
+ *   niveau 2, het dek, zijn deksteunen of het deurtje. Een doel dat er niet is, weigert het gereedschap (zoals in de
+ *   app): dat ontwerp heeft dan geen eigen dikte.
+ * - looprichting (LP1): elk kartondeel of elk papierdeel op x, y of vrij (het veld `looprichting`).
+ * - tegenkasjeren (TG1, TG2): elke vrije plaat met papier aan één kant (de kant onder of binnen wordt kaal); "kaal"
+ *   zonder de keuze (de melding TG1), "aan" met de keuze (de stap Tegenkasjeren, V308).
+ * In 2 × 2 vakken is elke vrije plaat van de twee maten van MT2 kleiner dan 100 cm² (TG1 telt dan niet) en korter dan
+ * 150 mm (LP3); daarom een derde maat "groot" en een tweede reeks met één vak (`matrix092Plaat`).
+ */
+export const MATRIX092_MATEN = [...MODULAIR_MATEN, { id: "groot", Li: 320, Wi: 220, Hi: 120 }] as const;
+type Maat092 = (typeof MATRIX092_MATEN)[number];
+
+export const MATRIX092_ASSEN = {
+  maat: ["standaard", "klein", "groot"],
+  basis: [...MATRIX086_ASSEN.basis, "magneet"],
+  drager: MATRIX086_ASSEN.drager,
+  lade: MATRIX086_ASSEN.lade,
+  dek: MATRIX086_ASSEN.dek,
+  deur: MATRIX086_ASSEN.deur,
+  greep: MATRIX086_ASSEN.greep,
+  dikte: ["geen", "module-1", "module-4", "drager-1.5", "drager-3", "dek-2.5", "dekDrager-3.5", "deur-2"],
+  looprichting: ["geen", "karton-x", "karton-y", "papier-x", "papier-vrij"],
+  tegenkasjeren: ["geen", "kaal", "aan"],
+} as const;
+export type Combinatie092 = { [K in keyof typeof MATRIX092_ASSEN]: (typeof MATRIX092_ASSEN)[K][number] };
+
+export function paarsgewijs092(seed = SEED): Combinatie092[] {
+  return paarsgewijs(MATRIX092_ASSEN as unknown as Record<string, readonly string[]>, seed * 1000 + 92) as Combinatie092[];
+}
+
+/**
+ * MT53: de tweede reeks van 0.9.2 (ids `modulair-mat-plaat-NNN@maat`): één vak met een tweede niveau en een dek dat
+ * over de hele doos ligt (een vrije plaat groter dan 100 cm², TG1; een klep langer dan 150 mm, LP3).
+ */
+export const MATRIX092_PLAAT_ASSEN = {
+  maat: ["standaard", "klein", "groot"],
+  basis: [...MATRIX086_ASSEN.basis, "magneet"],
+  dek: ["vast", "los", "klep-achter", "klep-voor", "klep-links", "klep-rechts"],
+  greep: ["standaard", "knop"],
+  dikte: ["geen", "dek-1", "dek-3", "dekDrager-2", "drager-4"],
+  looprichting: ["geen", "karton-x", "karton-y", "papier-x", "papier-vrij"],
+  tegenkasjeren: ["geen", "kaal", "aan"],
+} as const;
+export type Combinatie092Plaat = { [K in keyof typeof MATRIX092_PLAAT_ASSEN]: (typeof MATRIX092_PLAAT_ASSEN)[K][number] };
+
+export function paarsgewijs092Plaat(seed = SEED): Combinatie092Plaat[] {
+  return paarsgewijs(MATRIX092_PLAAT_ASSEN as unknown as Record<string, readonly string[]>, seed * 1000 + 921) as Combinatie092Plaat[];
+}
+
+type Materiaal092 = Pick<Combinatie092, "looprichting" | "tegenkasjeren">;
+
+/** LP1, TG1, TG2: de velden `looprichting` en `tegenkasjeren`, zoals de panelen en de melding ze schrijven. */
+function materiaal092(o: Ontwerp, c: Materiaal092): Ontwerp {
+  const r = berekenTemplate(o);
+  // looprichting (LP1): de sleutels zoals de panelen ze schrijven (Grijsbord: karton:<code>; Papier: het id van het deel)
+  if (c.looprichting !== "geen") {
+    const [wat, w] = c.looprichting.split("-") as ["karton" | "papier", "x" | "y" | "vrij"];
+    const sleutels = wat === "karton" ? [...new Set(r.karton.map((k) => `karton:${k.code}`))] : berekenPapier(o, r).flatMap((p) => p.keuzes.flatMap((k) => k.optie.delen.map((d) => d.id)));
+    o = { ...o, looprichting: Object.fromEntries(sleutels.map((s) => [s, w])) };
+  }
+  // tegenkasjeren (TG1, TG2): de vrije platen met een vlak aan beide kanten; de kant onder of binnen wordt kaal
+  if (c.tegenkasjeren !== "geen") {
+    const paren = new Map<string, string[]>();
+    for (const v of r.bekleding.filter((x) => x.type === "vrij-plaat" && x.blokken.length)) {
+      const sleutel = [...new Set(v.blokken.map((b) => b.id))].sort().join("|");
+      paren.set(sleutel, [...(paren.get(sleutel) ?? []), v.id]);
+    }
+    const kaal = [...paren.values()].filter((p) => p.length === 2).map((p) => p.find((id) => /\.(onder|binnen)/.test(id)) ?? p[1]!);
+    if (kaal.length) {
+      o = { ...o, bekleding: [...(o.bekleding ?? []).filter((b) => !kaal.includes(b.vlakken)), ...kaal.map((v) => ({ papier: null, vlakken: v, methode: "automatisch" as const }))] };
+      // TG2: de knop "Tegenkasjeren" in de melding (Materiaalmelding.svelte)
+      if (c.tegenkasjeren === "aan") o = { ...o, tegenkasjeren: kaal };
+    }
+  }
+  return o;
+}
+
+/** DI5: het gereedschap Dikte; of het de dikte aannam. */
+function dikte092(o: Ontwerp, dikte: string, pad: string): { o: Ontwerp; aangenomen: boolean } {
+  const [doel, w] = dikte.split("-") as [DikteDoel, string];
+  const na = metGereedschap(o, { soort: "dikte", doel, waarde: Number(w) }, pad);
+  return { o: na.o, aangenomen: !na.geweigerd };
+}
+
+/** MT53: één ontwerp van de reeks `modulair-mat`, en of het gereedschap Dikte de dikte aannam. */
+export function maakCombinatie092(c: Combinatie092, maat: Maat092, naam: string): { o: Ontwerp; dikte: boolean } {
+  const { dikte, looprichting, tegenkasjeren, ...rest } = c;
+  const stappen = stappenCombinatie086(rest as Combinatie086);
+  let o = stappen.reduce((x, [g, pad]) => metGereedschap(x, g, pad).o, basisdoos(maat, naam));
+  // dikte (DI5): het doel zoals stappenCombinatie086 het plaatst (het niveauvak is het pad van het gereedschap niveau)
+  let aangenomen = false;
+  if (dikte !== "geen") {
+    const doel = dikte.split("-")[0];
+    const nv = stappen.find(([g]) => g.soort === "niveau")![1].slice(0, 3);
+    let pad = doel === "deur" ? "1.1.0" : doel === "module" ? stappen.find(([g]) => g.soort === "lade")?.[1] : `${nv}.1`;
+    if (!pad) {
+      // geen lade: een losse bak op de bodem van een vak dat leeg is (niet het niveauvak, niet het deurtje)
+      const vrij = ["1.0", "0.1", "0.0", "1.1"].find((v) => v !== nv && !(v === "1.1" && rest.deur !== "geen"))!;
+      pad = `${vrij}.0`;
+      o = metGereedschap(o, { soort: "bak" }, pad).o;
+    }
+    ({ o, aangenomen } = dikte092(o, dikte, pad));
+  }
+  return { o: materiaal092(o, { looprichting, tegenkasjeren }), dikte: aangenomen };
+}
+
+/** MT53: één ontwerp van de reeks `modulair-mat-plaat`, en of het gereedschap Dikte de dikte aannam. */
+export function maakCombinatie092Plaat(c: Combinatie092Plaat, maat: Maat092, naam: string): { o: Ontwerp; dikte: boolean } {
+  let o = basisdoos(maat, naam);
+  const doe = (g: Gereedschap, pad: string) => (o = metGereedschap(o, g, pad).o);
+  if (c.basis === "scharnier" || c.basis === "magneet") doe({ soort: "basis", basis: c.basis }, "");
+  if (c.basis === "bak-deksel") doe({ soort: "deksel", aan: true }, "");
+  doe({ soort: "niveau" }, "0.0.0");
+  const [soort, kant] = c.dek.split("-") as ["vast" | "los" | "klep", string | undefined];
+  doe({ soort: "dek", dek: { soort, ...(kant ? { kant } : {}) } } as unknown as Gereedschap, "0.0.1");
+  if (c.greep === "knop" && soort !== "vast") doe({ soort: "greep", greep: "knop" } as Gereedschap, "0.0.1");
+  let aangenomen = false;
+  if (c.dikte !== "geen") ({ o, aangenomen } = dikte092(o, c.dikte, "0.0.1"));
+  return { o: materiaal092(o, c), dikte: aangenomen };
+}
+
+export function matrix092Materiaal(): (Compositie & { combinatie: Combinatie092 | Combinatie092Plaat })[] {
+  const maatVan = (id: string) => MATRIX092_MATEN.find((m) => m.id === id)!;
+  return [
+    ...paarsgewijs092().map((c, i) => {
+      const kaart = `modulair-mat-${String(i + 1).padStart(3, "0")}`;
+      return { id: `${kaart}@${c.maat}`, kaart, variant: c.maat, combinatie: c, maak: () => maakCombinatie092(c, maatVan(c.maat), kaart).o };
+    }),
+    ...paarsgewijs092Plaat().map((c, i) => {
+      const kaart = `modulair-mat-plaat-${String(i + 1).padStart(3, "0")}`;
+      return { id: `${kaart}@${c.maat}`, kaart, variant: c.maat, combinatie: c, maak: () => maakCombinatie092Plaat(c, maatVan(c.maat), kaart).o };
+    }),
+  ];
+}
+
 /** Staat er een lade in het ontwerp (in de boom, op elke diepte)? */
 function heeftLade(o: Ontwerp): boolean {
   const zoek = (r: { inhoud: Record<string, { module?: { soort: string }; ruimte?: unknown }[]> } | undefined): boolean =>
@@ -977,6 +1117,20 @@ export const BEKEND_091: Readonly<Record<string, { code: string; beeld: string; 
   "modulair-svg-010@standaard": { code: "BC39", beeld: "8b", aantal: 3 },
 };
 
+/**
+ * V313 (ronde 0.9.1, versie 0.9.2; besluit van de gebruiker bij STOP 2, 18 december 2026: "ja zo doen": de ontwerpen met
+ * dik karton herstellen, de andere vastleggen als bekend): twee ontwerpen van de matrixgroep "materiaal" met een gebrek
+ * dat al in 0.8.8 bestond en dat geen bestaand ontwerp raakte. Per ontwerp de code, de beelden en het aantal; alleen die
+ * bevindingen tellen apart als "bekend" en mogen alleen dalen. Herstel: een latere ronde (tabel "Open", O-092-4).
+ * - mat-034 (de maat groot): in "klaar, open" schuift de lade (60 % uit) in de wand van het deksel naast de doos.
+ * - mat-007 (besluit van de gebruiker bij STOP 3, V313): een lade van 4 met een halve maan in de maat klein: de vouw (`vouw`,
+ *   vouwreeks.ts) legt het vel t/2 voorbij de hoek; bij 4 mm vouwt de korte wand scheef. Ook met t = 4 voor de hele doos.
+ */
+export const BEKEND_092: Readonly<Record<string, { code: string; beelden: readonly string[]; aantal: number }>> = {
+  "modulair-mat-034@groot": { code: "BC3", beelden: ["31b"], aantal: 1 },
+  "modulair-mat-007@klein": { code: "BC3", beelden: ["12d", "12e", "12f", "12h", "12i", "12j"], aantal: 12 },
+};
+
 export function proefNieuw(c: Compositie, hash?: (h: MatrixHash) => void): { fouten: Uitkomst; bekend: Record<string, number> } {
   let model = "geen";
   const fouten = proef(c, hash ? (m) => (model = beeldmodelHash(m)) : undefined);
@@ -1010,6 +1164,15 @@ export function proefNieuw(c: Compositie, hash?: (h: MatrixHash) => void): { fou
     if (in_.length && in_.length <= b091.aantal) {
       fouten[b091.code] = (fouten[b091.code] ?? []).filter((f) => !in_.includes(f));
       bekend[b091.code] = in_.length;
+    }
+  }
+  // V313: de bekende bevindingen van de matrixgroep "materiaal" (alleen in die beelden, ten hoogste het aantal)
+  const b092 = BEKEND_092[c.id];
+  if (b092) {
+    const in_ = (fouten[b092.code] ?? []).filter((f) => b092.beelden.some((x) => f.startsWith(`beeld ${x}: `)));
+    if (in_.length && in_.length <= b092.aantal) {
+      fouten[b092.code] = (fouten[b092.code] ?? []).filter((f) => !in_.includes(f));
+      bekend[b092.code] = (bekend[b092.code] ?? 0) + in_.length;
     }
   }
   return { fouten, bekend };

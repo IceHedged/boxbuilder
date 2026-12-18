@@ -446,7 +446,10 @@ export function pasCameraToe(m: Beeldmodel): void {
       // V274 (bouwplan 0.9, MT53): een klep aandrukken (`kiesCamera`): het zicht zoals BC2b het meet (de geest dekt af),
       // na het afsnijden van de wanden. Onder 60 % in de camera van de groep: de eerste camera die 60 % haalt (eerst
       // de tegenovergestelde), anders de beste. Een beeld dat 60 % haalt, verandert niet.
-      if (b.kiesCamera && heeftActie(b)) {
+      // V312: ook `kiesZicht` (bak passen, dek plaatsen); die vlag gaat daarna weg (niet in het beeldmodel, DI6)
+      const kies = b.kiesCamera || b.kiesZicht;
+      delete b.kiesZicht;
+      if (kies && heeftActie(b)) {
         const alsGeestAfdekt = (k: Kijk) => {
           const kopie: Beeld = { ...b, camera: k, delen: b.delen.map((d) => ({ ...d })), papier: b.papier.map((p) => ({ ...p })) };
           maakGeesten(kopie, 90, binnen || !!b.inBak);

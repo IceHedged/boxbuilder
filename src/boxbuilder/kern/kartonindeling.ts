@@ -14,7 +14,7 @@ import type { Uitslagdeel } from "./uitslag";
 /** E3 (voorstel): standaard vel grijsbord 1000 × 700 (70 × 100 cm). */
 export const GRIJSBORD: VelMaat = { breedte: 1000, hoogte: 700 };
 
-function rechthoek(p: Plaat, label: string): PapierDeel {
+function rechthoek(p: Plaat, label: string, looprichting: "x" | "y" | null = null): PapierDeel {
   // H19.1, M11: een polygoon ligt met zijn omvattende rechthoek op het vel; de snijlijn is de polygoon
   const contour = p.vorm
     ? p.vorm.map(([x, y]) => ({ x, y }))
@@ -35,7 +35,7 @@ function rechthoek(p: Plaat, label: string): PapierDeel {
     hulpvouwen: [],
     naDrogenSnijden: [],
     flappen: [],
-    looprichting: null,
+    looprichting,
   };
   return {
     id: `karton:${label}`,
@@ -44,7 +44,8 @@ function rechthoek(p: Plaat, label: string): PapierDeel {
     label,
     b: p.lengte,
     h: p.breedte,
-    looprichting: null,
+    // H27.23, LP1, V304: karton is vrij, tenzij de gebruiker het deel vastzette
+    looprichting,
     uitslag,
     randen: rechteRanden(contour, p.lengte, p.breedte),
   };
@@ -122,6 +123,22 @@ function velMaat(f: Grijsbordformaat): VelMaat {
 
 /** Past een deel (in een van beide richtingen) op een vel? */
 const past = (d: { b: number; h: number }, f: { breedte: number; hoogte: number }) => (d.b <= f.breedte + 1e-9 && d.h <= f.hoogte + 1e-9) || (d.h <= f.breedte + 1e-9 && d.b <= f.hoogte + 1e-9);
+
+/**
+ * H27.23, LP1 (bouwplan 0.9, 0.9.2; H5.1, B5, N21): een kartondeel met een looprichting draait op een vel alleen 0° of
+ * 180°: zijn as (x of y) ligt langs de looprichting van het vel. Een vrij deel: beide richtingen.
+ */
+function richtingen(d: { looprichting: "x" | "y" | null }, f: Grijsbordformaat): boolean[] {
+  if (!d.looprichting) return [false, true];
+  const velAs = velMaat(f).looprichting === "breedte" ? "x" : "y";
+  return [false, true].filter((gedraaid) => (gedraaid ? (d.looprichting === "x" ? "y" : "x") : d.looprichting) === velAs);
+}
+
+/** Past een deel op een formaat, in een richting die zijn looprichting toelaat (LP1)? */
+const pastMet = (d: PapierDeel, f: Grijsbordformaat, rand: number) => {
+  const n = nuttig(f, rand);
+  return richtingen(d, f).some((g) => (g ? d.h : d.b) <= n.breedte + 1e-9 && (g ? d.b : d.h) <= n.hoogte + 1e-9);
+};
 
 // ------------------------------------------------------------------ H24, GB6–GB11 (plan 0.6.1): guillotine-indeling
 
@@ -247,7 +264,7 @@ function sleutel(v: Volgorde, d: PapierDeel): number {
  * rest van die vellen. GB11: gelijke delen staan in de volgorde naast elkaar en komen zo in een blok.
  */
 function pak(delen: PapierDeel[], lijst: readonly Grijsbordformaat[], v: Volgorde, k: Keuze, s: Splitsing, rand: number): OpenVel[] {
-  const klasse = (d: PapierDeel) => lijst.findIndex((f) => past(d, nuttig(f, rand)));
+  const klasse = (d: PapierDeel) => lijst.findIndex((f) => pastMet(d, f, rand));
   const volgorde = [...delen].sort(
     (a, b) => klasse(b) - klasse(a) || sleutel(v, b) - sleutel(v, a) || a.naam.localeCompare(b.naam) || (a.label ?? "").localeCompare(b.label ?? "", undefined, { numeric: true }),
   );
@@ -257,7 +274,7 @@ function pak(delen: PapierDeel[], lijst: readonly Grijsbordformaat[], v: Volgord
     const zoek = (vel: OpenVel) => {
       let keus: { ri: number; gedraaid: boolean; sc: number } | null = null;
       vel.vrij.forEach((r, ri) => {
-        for (const gedraaid of [false, true]) {
+        for (const gedraaid of richtingen(d, vel.f)) {
           const m = ruimteVoor(d, gedraaid, r, vel, rand, poly);
           if (m.w > r.b + EPS || m.hh > r.h + EPS) continue;
           const sc = score(k, r, m.w, m.hh);
@@ -384,7 +401,11 @@ function beste(delen: PapierDeel[], lijst: readonly Grijsbordformaat[], rand: nu
   let top: { vellen: OpenVel[]; n: number; opp: number; snee: number } | null = null;
   const groot = lijst.map((f) => nuttig(f, rand));
   // SM5: het paar past op het grootste formaat (na de velrand, GB8); grijsbord heeft geen looprichting
-  const paren = samen ? metParen(delen, { velLooprichting: false, past: (b, h) => groot.some((f) => past({ b, h }, f)), tot: begin + TIJDSLIMIET }) : { delen, aantal: 0 };
+  // LP1: een deel met een looprichting gaat niet in een paar (het paar draait vrij)
+  const vrij = delen.filter((d) => !d.looprichting);
+  const vast = delen.filter((d) => d.looprichting);
+  const paren0 = samen ? metParen(vrij, { velLooprichting: false, past: (b, h) => groot.some((f) => past({ b, h }, f)), tot: begin + TIJDSLIMIET }) : { delen: vrij, aantal: 0 };
+  const paren = vast.length ? { delen: [...paren0.delen, ...vast], aantal: paren0.aantal } : paren0;
   const rondes = paren.aantal > 0 ? [paren.delen, delen] : [delen];
   for (const lijstDelen of rondes) {
     for (const v of ["oppervlak", "lang", "kort", "hoogte", "omtrek"] as Volgorde[]) {
@@ -420,6 +441,8 @@ export interface GrijsbordInstelling {
   samenPlaatsen?: boolean;
   /** Bouwplan 0.8.6, B5: "MC1.1" in plaats van "MC11" (`plaatLabels`; alleen modulair en magneetdoos). */
   stukLetter?: boolean;
+  /** H27.23, LP1 (V309: alleen modulair en magneetdoos): de looprichting per deel (`karton:<code>`). */
+  looprichting?: Record<string, "x" | "y" | "vrij">;
 }
 
 /**
@@ -428,13 +451,17 @@ export interface GrijsbordInstelling {
  * rechthoek om het deel). Kleine vellen eerst in de lijst (GB9, doel 4).
  */
 export function grijsbordVellen(platen: (Plaat | Stukregel)[], formaten: readonly Grijsbordformaat[] = STANDAARD_FORMATEN, instelling: GrijsbordInstelling = {}): GrijsbordIndeling {
-  const delen = platen.flatMap((p) => labels(p, instelling.stukLetter).map((label) => rechthoek(p, label)));
+  const lr = (code: string) => {
+    const w = instelling.looprichting?.[`karton:${code}`];
+    return w === "x" || w === "y" ? w : null;
+  };
+  const delen = platen.flatMap((p) => labels(p, instelling.stukLetter).map((label) => rechthoek(p, label, lr(p.code))));
   const meldingen: GrijsbordIndeling["meldingen"] = [];
   if (delen.length === 0) return { vellen: [], meldingen };
   const rand = instelling.velrand ?? 0;
   const lijst = [...(formaten.length ? formaten : STANDAARD_FORMATEN)].sort((a, b) => a.breedte * a.hoogte - b.breedte * b.hoogte);
   // GB1: te groot voor elk formaat: een eigen vel op maat
-  const opMaat = delen.filter((d) => !lijst.some((f) => past(d, nuttig(f, rand))));
+  const opMaat = delen.filter((d) => !lijst.some((f) => pastMet(d, f, rand)));
   const gewoon = delen.filter((d) => !opMaat.includes(d));
   for (const d of opMaat) meldingen.push({ code: "groter-vel", waarden: { code: d.naam } });
   const uit: Grijsbordvel[] = gewoon.length
@@ -469,7 +496,7 @@ export interface GrijsbordOntwerp {
 }
 
 /** GB13 (plan 0.6.1): de formaten en de instelling voor de indeling, uit het ontwerp. Met A4 gekozen: alles op A4. */
-export function grijsbordKeuze(g?: GrijsbordOntwerp, template?: string): { formaten: Grijsbordformaat[]; instelling: GrijsbordInstelling } {
+export function grijsbordKeuze(g?: GrijsbordOntwerp, template?: string, looprichting?: Record<string, "x" | "y" | "vrij">): { formaten: Grijsbordformaat[]; instelling: GrijsbordInstelling } {
   const lijst = g?.formaten?.length ? g.formaten : [...STANDAARD_FORMATEN];
   const keuze = g?.formaat;
   let formaten = lijst;
@@ -478,7 +505,7 @@ export function grijsbordKeuze(g?: GrijsbordOntwerp, template?: string): { forma
     formaten = eigen.length ? eigen : keuze === "A4" ? [STANDAARD_FORMATEN[1]!] : lijst;
   }
   // bouwplan 0.8.6, B5 (G1): de punt in de namen alleen voor modulair en magneetdoos
-  return { formaten, instelling: { velrand: g?.velrand ?? 0, ...(g?.samenPlaatsen === false ? { samenPlaatsen: false } : {}), ...(template && herzien({ template }) ? { stukLetter: true } : {}) } };
+  return { formaten, instelling: { velrand: g?.velrand ?? 0, ...(g?.samenPlaatsen === false ? { samenPlaatsen: false } : {}), ...(template && herzien({ template }) ? { stukLetter: true, ...(looprichting && Object.keys(looprichting).length ? { looprichting } : {}) } : {}) } };
 }
 
 /** H14, E6, E7, H24: grijsbordindeling uit de effectieve stuklijst, één reeks vellen per dikte (dunste eerst). */

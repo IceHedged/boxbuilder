@@ -14,6 +14,7 @@ import { openOpTafel, standVan } from "./stand";
 import type { TemplateResultaat } from "./templates";
 import { GROEP_KNOP, GROEP_LIPJE, GROEP_LUS } from "./modulair/modules";
 import { GROEP_FOLIE } from "./modulair/module/venster";
+import { tegenkasjerenKanten } from "./materiaal";
 
 /** H27, MR20, GP2, GP4: lussen, lipjes en knoppen bestaan pas na hun eigen stap. */
 export const LATER_GROEPEN: readonly string[] = [GROEP_LUS, GROEP_LIPJE, GROEP_KNOP, GROEP_FOLIE];
@@ -86,6 +87,11 @@ export interface HStap {
   nieuw: string[];
   /** HL8: herhaalde bouwsteen: de stap één keer, met "× n". */
   herhaling?: number;
+  /**
+   * H27.23, TG2 (V308): de stap "Tegenkasjeren": kraftpapier op de kale kant `vlak` (die zelf geen papier heeft), vóór
+   * het bekleden van de andere kant. Het recept is dat van de plaat (BK3) met het kraftpapier als vel.
+   */
+  kraft?: boolean;
   /** H20.9, GV6: droogtijd (kort: 10 min onder gewicht; lang: 24 uur), met het volgende onderdeel om aan te werken. */
   drogen?: Tekst;
   aanzicht: Aanzicht;
@@ -332,6 +338,8 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
   const gebouwd = new Set<string>();
   const begonnen = new Set<string>();
   const geheel = new Set<string>();
+  // H27.23, TG2: de kale kanten met de keuze "Tegenkasjeren"
+  const kraftKanten = tegenkasjerenKanten(o, r);
 
   uit.push({ id: "karton", soort: "karton", kop: { sleutel: "tstap.karton.kop" }, uitleg: { sleutel: "tstap.karton.uitleg" }, bouw: [], codes: [...kartonCodes], scharnieren: [], zichtbaar: [], nieuw: [] });
 
@@ -546,6 +554,18 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
       // skelet van het onderdeel met de voorwand, vóór buiten bekleden. De voorklep is dan nog een losse plaat (MG10 f).
       if (r.magneet && !r.magneet.opPapier && magneetWand === x.id) stap(x, 2, { id: `${x.id}.magneet`, soort: "sluiting", kop: { sleutel: r.magneet.paar === "folie" ? "hkop.magneetfolie" : "hkop.magneet", sleutels: naam(x) }, uitleg: { sleutel: r.magneet.paar === "folie" ? "huitleg.magneetfolie" : "huitleg.magneet" }, bouw: [], codes: [], scharnieren: [], magneet: true, nieuw: [] });
     }
+    // H27.23, TG2 (V308): tegenkasjeren: het kraftpapier op de kale kant, vóór het bekleden van de andere kant (fase 3,
+    // vóór de eerste bekleedstap van het onderdeel). Is de plaat nog niet gesneden (geen skelet), dan hier.
+    let kraftGesneden = false;
+    if (f === 3)
+      for (const k of kraftKanten.filter((k) => x.vlakken.includes(k.vlak))) {
+        const v = perVlak.get(k.vlak);
+        if (!v) continue;
+        const bouw = samen && !kraftGesneden ? codes.filter((c) => !gebouwd.has(c)) : [];
+        for (const c of bouw) gebouwd.add(c);
+        if (bouw.length) kraftGesneden = true;
+        stap(x, 3, { id: `${x.id}.tegenkasjeren:${v.id}`, soort: "bekleed", kraft: true, kop: { sleutel: "hkop.tegenkasjeren", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.tegenkasjeren" }, bouw, codes, vlak: v.id, scharnieren: [], nieuw: bouw.length ? (x.exemplaren[0] ?? x.blokken).filter((id) => kaal(perBlok.get(id)!)) : [] });
+      }
     if (f === 3 || f === 6 || f === 7) {
       const lijst = vanFase(f);
       const omgedraaid = f === 6 && (x.soort === "deksel" || x.soort === "dekselbak");
@@ -553,7 +573,7 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
         // VN4 (stap J): bij een dek (niet een klep) liggen boven- en onderzijde in fase 3; de folie komt tussen beide
         // (vóór de spiegel, die over haar rand ligt)
         if (f === 3 && dek && v.id.endsWith(".onder")) folieStap(x, 3);
-        const bouw = samen && f === 3 && i === 0 ? codes : [];
+        const bouw = samen && f === 3 && i === 0 && !kraftGesneden ? codes : [];
         for (const c of bouw) gebouwd.add(c);
         const hier = eigen.filter((s) => s.vlak === v.id && s.zijde === "buiten" && !s.onderPapier).map((s) => s.id);
         const basis = v.type === "veelhoek-kraag" ? "hkop.kraagMaken" : x.soort === "steun" ? "hkop.bekleden" : f === 3 ? "hkop.buiten" : f === 7 ? "hkop.front" : omgedraaid ? "hkop.binnenOm" : "hkop.binnen";
@@ -749,7 +769,9 @@ function aanzichtVan(r: TemplateResultaat, stap: Omit<HStap, "aanzicht">, onderd
   // VN4 (stap J): een dek met een venster ligt omgedraaid voor de folie en de onderzijde (de spiegel): beide komen
   // aan de onderkant
   const dekVenster = !!x && !!r.modulair?.dekken?.some((d) => d.id === x.id) && eigenBlokken(r, x).some((b) => b.groep === GROEP_FOLIE) && (stap.greep === "folie" || !!stap.vlak?.endsWith(".onder"));
-  const omgedraaid = klep || dekVenster || (!!x && stap.fase === 6 && (x.soort === "deksel" || x.soort === "dekselbak"));
+  // H27.23, TG2: tegenkasjeren op een onderkant: de plaat ligt omgedraaid, de kale kant boven
+  const kraftOnder = !!stap.kraft && /\.onder(zijde)?$/.test(stap.vlak ?? "");
+  const omgedraaid = klep || dekVenster || kraftOnder || (!!x && stap.fase === 6 && (x.soort === "deksel" || x.soort === "dekselbak"));
   // KH2b: een kast (open zijkant, dichte bovenkant) ligt bij het bekleden op zijn rug, de opening boven
   // (alleen een romp of een bak: een helft, deur, kap of schaal heeft een schuine of open zijde, maar is geen kast)
   const kantel = x && stap.vlak && !omgedraaid && (x.soort === "romp" || x.soort === "bak") ? openZijkant(eigenBlokken(r, x)) : undefined;

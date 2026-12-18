@@ -103,7 +103,8 @@ function metUitzonderingen(v: Bekledingsvlak, ctx: VlakContext): { Lo: number; W
     const st = ctx.blokken!.filter((x) => x.stuk === id);
     return st.length ? Math.max(...st.map((x) => x.max[as])) - Math.min(...st.map((x) => x.min[as])) : 0;
   };
-  const t = ctx.t;
+  // H27.23, DI3: de eigen dikte van het deel (een losse bak of een lade)
+  const t = v.extra?.t ?? ctx.t;
   // achter en voor: lengte langs x; links en rechts: langs z, met de dikte van de lange wanden erbij
   const wanden: Wandmaten = [maat(w.achter, 0), maat(w.rechts, 2) + 2 * t, maat(w.voor, 0), maat(w.links, 2) + 2 * t];
   const om = omhulling(leden);
@@ -119,7 +120,8 @@ function metUitzonderingen(v: Bekledingsvlak, ctx: VlakContext): { Lo: number; W
 /** H15.3: de mogelijke vormen van één vlak, met meldingen (F5). */
 export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaag, "methode" | "o" | "f">, ctx: VlakContext): VlakOpties {
   const meldingen: TemplateMelding[] = [];
-  const t = ctx.t;
+  // H27.23, DI3: de eigen dikte van het deel (een losse bak of een lade)
+  const t = v.extra?.t ?? ctx.t;
   const o = instelling.o ?? ctx.o;
   const f = instelling.f ?? ctx.f;
   const laag = v.id;

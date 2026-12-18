@@ -274,6 +274,13 @@ export interface Ontwerp {
   ladesApart?: boolean;
   /** N35 (plan 0.6.1): bakkentoren: "Bekleed alle bakken" uit = elke bak eigen vlakken (bak1.buiten …). */
   bakkenApart?: boolean;
+  /**
+   * H27.23, LP1 (bouwplan 0.9, 0.9.2): de looprichting die de gebruiker per deel vastzette: de sleutel is `karton:<code>`
+   * of het id van het papierdeel (`<laag>:<naam>`); ontbreekt = de keuze van de app (V304: karton vrij).
+   */
+  looprichting?: Record<string, "x" | "y" | "vrij">;
+  /** H27.23, TG2, V308 (bouwplan 0.9, 0.9.2): de kale kanten (vlak-id, H15.2) waar de gebruiker "Tegenkasjeren" koos. */
+  tegenkasjeren?: string[];
   /** H24, GB2 (vanaf 0.6): de gekozen formaten grijsbord; ontbreekt = A5 en A4. */
   grijsbord?: {
     formaten?: { naam: string; breedte: number; hoogte: number; looprichting?: "lang" | "kort"; voorraad?: number }[];

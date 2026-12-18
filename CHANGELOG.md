@@ -1,5 +1,21 @@
 # Wijzigingen
 
+## 0.9.2 – 18 december 2026 – bouwplan 0.9, ronde 0.9.1 (materiaal)
+
+Bouwplan 0.9, ronde 0.9.1 (stappen A t/m I, branch `0.9.2-materiaal`): een eigen borddikte per deel (DI1–DI6), de looprichting (LP1–LP3) en tegenkasjeren (TG1–TG2; regels in 27.23 van het regeldocument). De regels gelden voor de kaarten met `herzien` (modulair en Magneetdoos). **Een bestand van 0.8.8 opent met dezelfde uitvoer (G21); de oude kaarten veranderen niet (G22), op de pijl ≋ van de looprichting na (LP2): geen tekst en geen maatgetal van een oude kaart is anders, en de matrixhash van elk bestaand ontwerp is gelijk.** Bij STOP 1, STOP 2 en STOP 3 (18 december 2026) heeft de gebruiker de voorstellen overgenomen (V297–V309, V310 en V313, V311–V315 en mat-007 als bekend). Geen nieuwe bibliotheken (W7). Details per stap: `docs/changelog/0.9.2-materiaal.md`; de stand, de metingen en de open punten: `docs/status/0.9.2-materiaal.md`.
+
+**Versie:** 0.9.2 in `package.json`, `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` en `src-tauri/Cargo.lock` (test B15).
+
+- **Eigen dikte:** het gereedschap Dikte (toets A) op een losse bak, lade, steun, klep, dek, scharniersteun of deurtje: 1 tot en met 4 mm in stappen van 0,5. De maten, de bekleding (V310), 3D en de handleiding rekenen met de dikte van het deel; elke dikte krijgt eigen vellen grijsbord; NODIG noemt een eigen dikte ("3 mm dik", V314). De melding "de cel eronder is smaller" (`dikteCel`).
+- **Looprichting:** per kartondeel en per papierdeel vast te zetten (x, y, vrij) in de panelen Grijsbord en Papier. Een pijl met ≋ toont de looprichting op de vellen, met een regel in de legenda (V306, V315); het snijoverzicht heeft de kolom "Loop". De melding "looprichting dwars".
+- **Tegenkasjeren:** een vrije plaat groter dan 100 cm² die aan één kant bekleed is, krijgt de melding "Deze plaat kan krom trekken" met de knop "Tegenkasjeren": kraftpapier (de plaat min 2 mm rondom) in de stuklijst en een eigen stap in de handleiding.
+- **Nieuwe voorbeeldkaart in de groep Modulair: "Doos met eigen dikten"** (een losse bak van 1,5 en een vast dek van 3 met kraftpapier).
+- De matrix kreeg de groep "materiaal" (133 ontwerpen, met de nieuwe maat groot); twee ontwerpen met een gebrek van vóór deze ronde staan als bekend (V313, `BEKEND_092`).
+- **Snapshots (W4):** nieuw `tests/referenties/modulair-materiaal.json` (de nieuwe kaart); `tests/referenties/matrix-088.json` 137 ontwerpen erbij, 0 veranderd.
+- Blinde lezer: `docs/0.9.2/blinde-lezer.md`. PDF's: `docs/0.9.2/pdf/` (22, met de Engelse `materiaal-en.pdf`), contactbladen `docs/0.9.2/contact/`, eigen paginacontrole `docs/0.9.2/paginacontrole.md`.
+- Nieuwe tests: `tests/h27-092.test.ts`, `tests/h27-092-kern.test.ts`, `tests/h27-092-lp2.test.ts`, `tests/h27-matrix-092.test.ts`, `tests/ui/materiaal-092.spec.ts`. `npm test`: 5874 groen; matrix 1404 van 1404.
+- Open na 0.9.2: de maten van een uitsparing over de snijmaten (O-092-9, al zo in 0.8.7), mat-007 en mat-034 (O-092-4), en de punten van de paginacontrole (PH-092-1 … 13): de tabel "Open" in het statusbestand.
+
 ## 0.9.1 – 15 december 2026 – hotfix: SVG-pad als uitsnede
 
 Hotfix 0.9.1 (stappen A t/m F, branch `hotfix-0.9.1-svg`): een eigen vorm uit een SVG-bestand als uitsnede van een inzet (F5, BL2, I16; regels SV1–SV11 in H29.9). **Geen bestaande uitvoer verandert (HG2): de referenties van alle kaarten en de matrixhash van elk ontwerp van 0.9.0 zijn gelijk; een bestand van 0.9.0 of 0.8.8 opent met dezelfde uitvoer (HG3).** Geen nieuwe bibliotheken (W7). Details per stap: `docs/changelog/0.9.1-svg.md`; de stand en de open punten: `docs/status/0.9.1-svg.md`.

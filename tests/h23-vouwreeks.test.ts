@@ -8,6 +8,7 @@ import { context, handleidingBlokken, handleidingStappen, stapBlokken } from "..
 import { TEMPLATES, type Ontwerp, type TemplateId } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate, nieuwOntwerpVan, TEMPLATE_INFO } from "../src/boxbuilder/kern/templates";
 import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
+import { kraftVel } from "../src/boxbuilder/kern/instructie/stappen";
 
 const vast = (waarde: number) => ({ waarde, bron: "gebruiker" as const, status: "vastgezet" as const });
 
@@ -19,8 +20,10 @@ function reeksen(o: Ontwerp): { vlak: string; fases: VouwFase[] }[] {
   return handleidingStappen(o, r)
     .filter((s) => s.soort === "bekleed")
     .map((s) => {
-      const vlak = alleVlakken(o, r).find((v) => v.id === s.vlak)!;
-      const k = keuzes.find((x) => x.laag === s.vlak)!;
+      // H27.23, TG2 (V308): de stap Tegenkasjeren bekleedt de kale kant met het kraftpapier (zoals het beeldmodel)
+      const kraft = s.kraft ? kraftVel(o, r, s.vlak!) : undefined;
+      const vlak = (kraft?.vlakken ?? alleVlakken(o, r)).find((v) => v.id === s.vlak)!;
+      const k = (kraft?.papier.flatMap((x) => x.keuzes) ?? keuzes).find((x) => x.laag === s.vlak)!;
       const zijden = vlakIndexen(vlak, handleidingBlokken(r));
       return { vlak: vlak.id, fases: vouwreeks(vlak, k.optie.delen.map((d) => d.uitslag!).filter(Boolean), stapBlokken(r, s, ctx), { t: 2, zijden, ...(vlak.extra?.hm !== undefined ? { hm: vlak.extra.hm } : {}) }) };
     });

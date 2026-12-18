@@ -57,14 +57,14 @@ describe("B1 (AR4, MU14): het register; de Studio toont een module met de status
     expect(vrijeModules().map((m) => m.id)).toEqual(["steun", "losseBak", "dek", "lade", "klep", "deurtje", "inzet"]);
   });
   it("elk modulair gereedschap hoort bij een module uit het register", () => {
-    expect(GEREEDSCHAP_MODULE).toEqual({ niveau: ["steun"], bak: ["losseBak"], lade: ["lade"], klep: ["klep"], deur: ["deurtje"], greep: ["lade", "klep", "deurtje"], inzet: ["inzet"] });
+    expect(GEREEDSCHAP_MODULE).toEqual({ niveau: ["steun"], bak: ["losseBak"], lade: ["lade"], klep: ["klep"], deur: ["deurtje"], greep: ["lade", "klep", "deurtje"], inzet: ["inzet"], dikte: ["steun", "losseBak", "lade", "dek", "klep", "deurtje"] }); // + Dikte (0.9.2, DI5)
     for (const id of Object.values(GEREEDSCHAP_MODULE).flat()) expect(MODULES.some((m) => m.soort.id === id), id).toBe(true);
   });
   it("de gereedschappen van vrije modules zijn zichtbaar; van een proefmodule alleen met ?proef=1", () => {
-    expect(zichtbareGereedschappen(false)).toEqual(["niveau", "bak", "lade", "klep", "deur", "greep", "inzet"]);
+    expect(zichtbareGereedschappen(false)).toEqual(["niveau", "bak", "lade", "klep", "deur", "greep", "inzet", "dikte"]);
     const proef: RegisterRegel[] = MODULES.map((m) => (m.soort.id === "losseBak" ? { ...m, status: "proef" } : m));
-    expect(zichtbareGereedschappen(false, proef)).toEqual(["niveau", "lade", "klep", "deur", "greep", "inzet"]);
-    expect(zichtbareGereedschappen(true, proef)).toEqual(["niveau", "bak", "lade", "klep", "deur", "greep", "inzet"]);
+    expect(zichtbareGereedschappen(false, proef)).toEqual(["niveau", "lade", "klep", "deur", "greep", "inzet", "dikte"]);
+    expect(zichtbareGereedschappen(true, proef)).toEqual(["niveau", "bak", "lade", "klep", "deur", "greep", "inzet", "dikte"]);
   });
   it("?proef=1 in het adres zet de proefmodules aan; elke andere waarde niet", () => {
     expect(proefAan("?proef=1")).toBe(true);

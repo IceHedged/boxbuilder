@@ -1,7 +1,7 @@
 // H27, MA8, MR18, MR9 (bouwplan 0.8.5 MD5, MK11): de kaders van de modulaire doos. Elk gereedschap toetst ze (MR22);
 // een maat die een kader breekt, geeft een melding met een remedie. Geen DOM.
 import { standaardInstellingen, type Ontwerp } from "../ontwerp";
-import { KADERS, STANDAARD_MODULAIR } from "./boom";
+import { KADERS, STANDAARD_MODULAIR, zonderDikteT } from "./boom";
 import { dekselHoogte } from "../templates/o1-vakkenbak";
 import { alleRuimteMaten, doosMaten, type RuimteMaten } from "./cellen";
 import { RICHEL_HOOGTE } from "./steun";
@@ -56,15 +56,16 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
       // MA8 (d): ten hoogste 3 niveaus per vak
       if (v.niveaus.length > KADERS.niveaus) uit.push({ code: "niveaus", pad: v.niveaus[0]!.pad, waarden: { vak: nummer(r, v.rij, v.vak), max: KADERS.niveaus } });
       if (v.niveaus.length > 1) {
-        const min = kleinsteNiveauhoogte(t, p);
-        const laag = v.niveaus.filter((n) => n.netto.hoogte < min - eps);
+        // H27.23 (Welke dikte): MR18 met de dikte van de losse bak in die cel
+        const min = (n: (typeof v.niveaus)[number]) => kleinsteNiveauhoogte(n.bak?.bron.dikte ?? t, p);
+        const laag = v.niveaus.filter((n) => n.netto.hoogte < min(n) - eps);
         const vast = v.niveaus.filter((n) => n.vastgezet);
         // MR9: twee vastgezette hoogten die samen niet passen: de app noemt beide
         const som = vast.reduce((s, n) => s + (n.hoogte ?? 0), 0);
         if (vast.length >= 2 && laag.some((n) => !n.vastgezet)) uit.push({ code: "vast", pad: vast[0]!.pad, waarden: { vak: nummer(r, v.rij, v.vak), a: vast[0]!.niveau + 1, ha: vast[0]!.hoogte!, b: vast[1]!.niveau + 1, hb: vast[1]!.hoogte!, som, Hr: r.Hr } });
         // MR18: de netto hoogte van elk niveau ≥ 15 + t + p + 1,0
         // (een bak die te laag is, meldt MA8 (c) hieronder: één oorzaak, één melding)
-        else for (const n of laag.filter((x) => !(x.bak && x.bak.maten.Hi < KADERS.bakhoogte - eps))) uit.push({ code: "niveauhoogte", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, hoogte: n.netto.hoogte, min } });
+        else for (const n of laag.filter((x) => !(x.bak && x.bak.maten.Hi < KADERS.bakhoogte - eps))) uit.push({ code: "niveauhoogte", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, hoogte: n.netto.hoogte, min: min(n) } });
       }
       // DR2: de cel onder een richel is ten minste 12 + 15 hoog; anders "Kies steunen"
       for (const n of v.niveaus.slice(1)) {
@@ -169,6 +170,39 @@ export function straalMeldingen(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): {
       }
     }
   }
+  return uit;
+}
+
+/**
+ * H27.23, DI2, V303 (bouwplan 0.9, 0.9.2): een drager die dikker is dan t groeit naar de cel toe; de cel eronder wordt
+ * smaller. Een melding (geen weigering) per cel, met de maat die het meest veranderde: "De steunen in vak {vak} zijn
+ * {dikte} mm dik: de cel eronder is {mm} mm smaller ({nu} in plaats van {was})." Een dunnere drager: geen melding.
+ */
+export function dikteMeldingen(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): { code: string; waarden: Record<string, number> }[] {
+  const m = o.modulair ?? STANDAARD_MODULAIR;
+  const t = o.instellingen.t ?? standaardInstellingen.t;
+  const dik = (veld: string, w: unknown) => veld === "dragerDikte" && typeof w === "number" && w > t;
+  const ruimte = zonderDikteT(m.ruimte, t, dik);
+  if (ruimte === m.ruimte) return [];
+  const was = alleRuimteMaten(doosMaten({ ...o, modulair: { ...m, ruimte } }));
+  const r6 = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
+  const uit: { code: string; waarden: Record<string, number> }[] = [];
+  alleRuimteMaten(doos).forEach((r, i) => {
+    const rw = was[i];
+    if (!rw) return;
+    r.vakken.forEach((v, vi) => {
+      v.niveaus.forEach((n, ni) => {
+        const nw = rw.vakken[vi]?.niveaus[ni];
+        if (!nw) return;
+        // de dikste drager boven deze cel: de dragers van de niveaus erboven en de deksteunen van het dek erboven
+        const dikten = v.niveaus.flatMap((x) => [...(x.niveau > n.niveau ? [x.bron.dragerDikte] : []), ...(x.niveau >= n.niveau ? [x.bron.dek?.dragerDikte] : [])]).filter((d): d is number => d !== undefined && d > t);
+        if (!dikten.length) return;
+        const verschil = (["breedte", "lengte"] as const).map((as) => ({ as, mm: r6(nw.netto[as] - n.netto[as]) })).sort((a, b) => b.mm - a.mm)[0]!;
+        if (verschil.mm <= 1e-9) return;
+        uit.push({ code: "dikteCel", waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, dikte: Math.max(...dikten), mm: verschil.mm, nu: r6(n.netto[verschil.as]), was: r6(nw.netto[verschil.as]) } });
+      });
+    });
+  });
   return uit;
 }
 

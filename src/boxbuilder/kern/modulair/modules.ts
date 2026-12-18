@@ -21,7 +21,7 @@ import { type InzetCelPlaats, bouwInzetten } from "./module/inzet";
 import { type BakSoort, type BakVerzameld, type CelPlaats, type DekCel, type DekPlaats, type EigenRuimteCel, type LadeSoort, type ModuleDelen, type SteunSoort, type SteunVerzameld, type Vloerplaat } from "./module/gedeeld";
 
 export * from "./module/gedeeld";
-export { KLEP_HOEK, klepHoek } from "./module/klep";
+export { KLEP_HOEK, klepHoek, klepSteunHoek } from "./module/klep";
 export { voegKnopToe } from "./module/greep";
 export { DEUR_HOEK, AANSLAG } from "./module/deurtje";
 
@@ -90,13 +90,16 @@ export function bouwModules(doos: RuimteMaten, oorsprong: Vec3, t: number, p: nu
         if (m.Li <= 0 || m.Wi <= 0 || m.Hi <= 0) continue;
         // GP3 (stap K): de duimuitsparing (met haar straal) maakt een andere soort bak
         const duim = n.bak.bron.duim ? (n.bak.bron.straal?.waarde ?? HALVE_MAAN) : undefined;
-        const sleutel = `${gast}|${m.Li}|${m.Wi}|${m.Hi}|${!!n.bak.bron.lussen}|${!!n.bak.bron.schuif}|${JSON.stringify(n.bak.bron.ruimte)}${duim !== undefined ? `|duim${duim}` : ""}`;
+        // H27.23, DI1: een bak met een andere eigen dikte is een andere soort
+        const sleutel = `${gast}|${m.Li}|${m.Wi}|${m.Hi}|${!!n.bak.bron.lussen}|${!!n.bak.bron.schuif}|${JSON.stringify(n.bak.bron.ruimte)}${duim !== undefined ? `|duim${duim}` : ""}${n.bak.bron.dikte !== undefined ? `|d${n.bak.bron.dikte}` : ""}`;
         let k = bakken.findIndex((x) => x.sleutel === sleutel);
         if (k < 0) k = bakken.push({ sleutel, gast, maten: m, schuif: !!n.bak.bron.schuif, lussen: !!n.bak.bron.lussen, ...(duim !== undefined ? { duim } : {}), exemplaren: [] }) - 1;
         // MR4: de beklede bak staat met zijn speling in de cel; het karton ligt p binnen de beklede maat
         const hoek: Vec3 = [o[0] + n.bak.x + p, o[1] + n.vloer + p, o[2] + n.bak.y + p];
         // MR16: de ruimte van de bak: binnen de wanden (t) en de binnenbekleding (p), op de beklede bodem
-        const eigen: Vec3 = [hoek[0] + t + p, hoek[1] + t + p, hoek[2] + t + p];
+        // H27.23, DI3: binnen de wanden met de eigen dikte van de bak
+        const tb = n.bak.bron.dikte ?? t;
+        const eigen: Vec3 = [hoek[0] + tb + p, hoek[1] + tb + p, hoek[2] + tb + p];
         // DR6, DR7: rust de bak op de dragende schotten van de cel eronder (met of zonder steunen aan de wand)?
         const onder = n.niveau > 0 ? v.niveaus[n.niveau - 1] : undefined;
         const opSchotten = onder?.eigen?.dragend ? (n.drager === "geen" ? ("alleen" as const) : ("met" as const)) : undefined;

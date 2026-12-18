@@ -319,7 +319,7 @@
   const g = (w: number) => getal(taal.huidig, w);
   const dikte = $derived(o.instellingen.t ?? standaardInstellingen.t);
   const formaatNaam = $derived.by(() => {
-    const k = grijsbordKeuze(o.grijsbord, o.template);
+    const k = grijsbordKeuze(o.grijsbord, o.template, o.looprichting);
     const f = o.grijsbord?.formaat;
     return !f || f === "standaard" ? k.formaten.map((x) => x.naam).join("/") : f;
   });
