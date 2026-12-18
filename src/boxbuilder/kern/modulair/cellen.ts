@@ -532,9 +532,9 @@ function deurInCel(bron: Deur, n: NiveauMaat, netto: Rechthoek, Hr: number, t: n
   const hoogte = n.moduleHoogte ?? n.netto.hoogte;
   const ruw: Gebied = { x0: Math.min(naar(u0), naar(u1)), x1: Math.max(naar(u0), naar(u1)), y0: t + p + n.vloer, y1: t + p + n.vloer + hoogte };
   const { openingen, weigering } = plaatsOpeningen([ruw], { lengte: wand.lengte, breedte: wand.hoogte }, "binnen");
-  const gebied = openingen[0]!;
+  const gebied = valOpening(openingen[0]!, bron, t, p);
   // H27.23, DT3, V299: de spleet aan de scharnierzijde met de eigen dikte van het deurtje
-  return { bron, kant, wand, ruw, gebied, ...(weigering ? { weigering } : {}), plaat: deurPlaat(gebied, bron.dikte ?? t, p) };
+  return { bron, kant, wand, ruw, gebied, ...(weigering ? { weigering } : {}), plaat: deurPlaat(gebied, bron.dikte ?? t, p, bron.scharnier) };
 }
 
 /**
@@ -542,10 +542,19 @@ function deurInCel(bron: Deur, n: NiveauMaat, netto: Rechthoek, Hr: number, t: n
  * aan de scharnierzijde de spleet g = t + 1; het deurtje zelf is bekleed (2p); naar beneden op 0,5. Voorbeeld: opening
  * 70 × 56: 70 − 0,4 − 1,0 − 3 − 0,4 = 65,2 → 65; 56 − 0,4 − 2,0 − 0,4 = 53,2 → 53.
  */
-function deurPlaat(o: Gebied, t: number, p: number): DeurInCel["plaat"] {
-  const lengte = o.x1 - o.x0 - 2 * p - DEK_PAS.dekseltje - deurSpleet(t) - 2 * p;
-  const hoogte = o.y1 - o.y0 - 2 * p - 2 * DEK_PAS.dekseltje - 2 * p;
+function deurPlaat(o: Gebied, t: number, p: number, scharnier: Deur["scharnier"] = "links"): DeurInCel["plaat"] {
+  // H27.25, VL1: een valklep (scharnier onder of boven) heeft de spleet g aan de onder- of bovenrand, 1,0 aan de andere drie
+  const val = scharnier === "onder" || scharnier === "boven";
+  const lengte = o.x1 - o.x0 - 2 * p - (val ? 2 * DEK_PAS.dekseltje : DEK_PAS.dekseltje + deurSpleet(t)) - 2 * p;
+  const hoogte = o.y1 - o.y0 - 2 * p - (val ? DEK_PAS.dekseltje + deurSpleet(t) : 2 * DEK_PAS.dekseltje) - 2 * p;
   return { lengte: rondKarton(lengte, "in"), hoogte: rondKarton(hoogte, "in"), exact: { lengte, hoogte } };
+}
+
+/** H27.25, VL2 (V325): de drempel van een valklep onder: de opening begint op ten minste t + p + 8, naar binnen op 0,5. */
+export const VALKLEP_DREMPEL = 8;
+function valOpening(gb: Gebied, bron: Deur, t: number, p: number): Gebied {
+  if (bron.scharnier !== "onder") return gb;
+  return { ...gb, y0: Math.max(gb.y0, Math.ceil((t + p + VALKLEP_DREMPEL) * 2 - 1e-9) / 2) };
 }
 
 /**
@@ -582,8 +591,8 @@ function plaatsLadeOpeningen(cellen: CelMaten[], netto: Rechthoek, t: number, p:
     const weigering = geplaatst.weigering;
     const openingen = geplaatst.openingen;
     deurHier.forEach((c, i) => {
-      const gb = openingen[hier.length + i]!;
-      nieuweDeur.set(c.pad, { ...c.deur!, gebied: gb, plaat: deurPlaat(gb, c.deur!.bron.dikte ?? t, p), ...(weigering ? { weigering } : {}) });
+      const gb = valOpening(openingen[hier.length + i]!, c.deur!.bron, t, p);
+      nieuweDeur.set(c.pad, { ...c.deur!, gebied: gb, plaat: deurPlaat(gb, c.deur!.bron.dikte ?? t, p, c.deur!.bron.scharnier), ...(weigering ? { weigering } : {}) });
     });
     const naar = naarPlaat(kant, netto, t, p);
     hier.forEach((c, i) => {

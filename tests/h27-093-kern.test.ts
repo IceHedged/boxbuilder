@@ -191,6 +191,8 @@ const nieuweOntwerpen = (): [string, Ontwerp][] => {
     ["vals", metRuimte("naaidoos", { ...naai.modulair.ruimte, inhoud: { ...naai.modulair.ruimte.inhoud, "0.1": [{ hoogte: vastgezet(15), dek: { soort: "vals" } }, {}] } })],
     ["schuif", metNiveau(voorbeeld("leeg", "nl"), "0.0", 0, (n) => ({ ...n, dek: { soort: "schuif" } }))],
     ["schuif in een vak", metRuimte("leeg", { vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }, { aandeel: 1 }] }] }, inhoud: { "0.1": [{ dek: { soort: "schuif", kant: "rechts" } }] } })],
+    ["valklep onder", metNiveau(voorbeeld("luikjes", "nl"), "0.2", 0, (n) => ({ ...n, deur: { ...n.deur!, scharnier: "onder" } }))],
+    ["valklep boven", metNiveau(voorbeeld("luikjes", "nl"), "0.2", 0, (n) => ({ ...n, deur: { ...n.deur!, scharnier: "boven" } }))],
     ["vals met bak", metRuimte("naaidoos", { ...naai.modulair.ruimte, inhoud: { ...naai.modulair.ruimte.inhoud, "0.1": [{ hoogte: vastgezet(15), dek: { soort: "vals" } }, bak] } })],
   ];
 };
@@ -237,6 +239,53 @@ describe("27.25 SF1–SF4: het schuifdeksel", () => {
 
   it("G21: de soort schuif gaat door het bestand", () => {
     const o = schuif({ kant: "voor" });
+    expect(heen(o).modulair).toEqual(o.modulair);
+  });
+});
+
+describe("27.25 VL1–VL3: de valklep", () => {
+  const met = (deur: object) => metNiveau(voorbeeld("luikjes", "nl"), "0.2", 0, (n) => ({ ...n, deur: { ...n.deur!, ...deur } }));
+
+  it("VL2: scharnier onder: de opening van 10,5 tot 64, de valklep 67 × 48,5, linnen 23 × 63, 2 linten 8 × 103,5, stopt op 89,0°", () => {
+    const o = met({ scharnier: "onder" });
+    const d = cel(o, "0.2.0").deur!;
+    expect([d.gebied.x0, d.gebied.x1, d.gebied.y0, d.gebied.y1]).toEqual([166, 236, 10.5, 64]);
+    expect([d.plaat.lengte, d.plaat.hoogte]).toEqual([67, 48.5]);
+    const r = berekenTemplate(o);
+    const de = r.modulair!.deuren![0]!;
+    expect(de.linnen).toEqual({ breedte: 23, lengte: 63 });
+    expect(de.klepstop).toMatchObject({ a: 28.5, b: 28.5, c: 28.5, L: 63.5, lengte: 103.5, linten: 2, hoek: 90 });
+    expect(r.band).toContainEqual({ code: "klepstop", lengte: 103.5, breedte: 8, aantal: 2 });
+    const s = r.scharnieren!.find((x) => x.id === "deurtje.0.2.0")!;
+    expect(graad(s.hoek)).toBe(89);
+    // de as ligt langs de wand (liggend): geen y-component
+    expect(s.as[1]).toBe(0);
+    expect(r.meldingen.map((m) => m.code)).not.toContain("klepValt");
+    expect(de.exemplaren[0]!.linten).toHaveLength(2);
+  });
+
+  it("VL2: zonder klepstop de melding klepValt (de klep tot 90°)", () => {
+    const r = berekenTemplate(met({ scharnier: "onder", klepstop: "geen" }));
+    expect(r.meldingen.map((m) => m.code)).toContain("klepValt");
+    expect(graad(r.scharnieren!.find((x) => x.id === "deurtje.0.2.0")!.hoek)).toBe(90);
+    expect(r.band?.some((b) => b.code === "klepstop")).toBe(false);
+  });
+
+  it("VL1, VL3: scharnier boven: de valklep 67 × 51 tot 110°, het lipje midden op de onderrand", () => {
+    const o = met({ scharnier: "boven" });
+    const d = cel(o, "0.2.0").deur!;
+    expect([d.gebied.y0, d.gebied.y1]).toEqual([8, 64]);
+    expect([d.plaat.lengte, d.plaat.hoogte]).toEqual([67, 51]);
+    const r = berekenTemplate(o);
+    expect(graad(r.scharnieren!.find((x) => x.id === "deurtje.0.2.0")!.hoek)).toBe(110);
+    const lip = r.blokken.find((b) => b.id.startsWith("lipje.DE1") && b.id.endsWith(".rand"))!;
+    const deur = r.blokken.find((b) => b.id === "DE1a")!;
+    expect(lip.max[1]).toBeLessThanOrEqual(deur.min[1]);
+    expect((lip.min[0] + lip.max[0]) / 2).toBeCloseTo((deur.min[0] + deur.max[0]) / 2, 6);
+  });
+
+  it("G21: scharnier onder met een klepstop gaat door het bestand", () => {
+    const o = met({ scharnier: "onder", klepstop: { hoek: 95 } });
     expect(heen(o).modulair).toEqual(o.modulair);
   });
 });

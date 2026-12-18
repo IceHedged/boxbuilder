@@ -13,6 +13,8 @@ import type { DeurScharnier, Kant } from "../boom";
 import { dekGreep, knopMaat, LIPJE } from "../grepen";
 import { rondKarton } from "../../afronden";
 import { knopBlok, voegKnopToe } from "./greep";
+import { klepstopPlan, voegBandToe } from "./klep";
+import { LINT } from "../../bouwstenen/lint";
 import { type DeurSoort, GROEP_AANSLAG, GROEP_DEK, GROEP_LIPJE, type ModuleDelen, TEGENOVER, letter } from "./gedeeld";
 
 /** DT1–DT7 (bouwplan 0.8.6): een cel van de doos met een deurtje. */
@@ -33,6 +35,9 @@ const r6 = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
 
 /** H1, bakBlokken: de wandplaat van de basisdoos per kant (zoals WAND in bouw.ts). */
 const WANDPLAAT: Record<Kant, string> = { achter: "B1", voor: "B2", links: "C1", rechts: "C2" };
+
+/** VL1: de twee zijden langs een wand (de zijranden van een valklep in die wand). */
+const LANGS: Record<Kant, readonly ["links", "rechts"] | readonly ["achter", "voor"]> = { voor: ["links", "rechts"], achter: ["links", "rechts"], links: ["achter", "voor"], rechts: ["achter", "voor"] };
 
 /** De richting naar buiten van een wand. */
 const NAAR_BUITEN: Record<Kant, Vec3> = { voor: [0, 0, 1], achter: [0, 0, -1], links: [-1, 0, 0], rechts: [1, 0, 0] };
@@ -63,8 +68,20 @@ function wandBlok(w: (X: number, Y: number, D: number) => Vec3, id: string, code
  * opening. Voorbeeld: vrije rand 236, de cel tot 239,4: 239,4 − 231 = 8,4 → 8 × 56. V117: zonder wand eronder tegen de
  * rand van de cel.
  */
-function aanslagVan(d: NonNullable<CelMaten["deur"]>): { X: [number, number]; exact: { lengte: number; breedte: number }; lengte: number; hoogte: number } {
+function aanslagVan(d: NonNullable<CelMaten["deur"]>): { X: [number, number]; Y?: [number, number]; exact: { lengte: number; breedte: number }; lengte: number; hoogte: number } {
   const gb = d.gebied;
+  // H27.25, VL1: bij een valklep ligt de aanslag langs de vrije rand (boven bij scharnier onder, onder bij boven), over
+  // de breedte van de opening
+  if (d.bron.scharnier === "onder" || d.bron.scharnier === "boven") {
+    const onder = d.bron.scharnier === "onder";
+    const e = onder ? gb.y1 : gb.y0;
+    const [b0, b1] = onder ? [e - AANSLAG.voor, Math.min(e + AANSLAG.breedte - AANSLAG.voor, d.ruw.y1)] : [Math.max(e - (AANSLAG.breedte - AANSLAG.voor), d.ruw.y0), e + AANSLAG.voor];
+    const exact = { lengte: gb.x1 - gb.x0, breedte: b1 - b0 };
+    const lengte = rondKarton(exact.lengte, "in");
+    const hoogte = rondKarton(exact.breedte, "in");
+    const Y: [number, number] = onder ? [b0, b0 + hoogte] : [b1 - hoogte, b1];
+    return { X: [gb.x0, gb.x0 + lengte], Y, exact, lengte, hoogte };
+  }
   const links = d.bron.scharnier !== "rechts";
   const e = links ? gb.x1 : gb.x0;
   const [a0, a1] = links ? [e - AANSLAG.voor, Math.min(e + AANSLAG.breedte - AANSLAG.voor, d.ruw.x1)] : [Math.max(e - (AANSLAG.breedte - AANSLAG.voor), d.ruw.x0), e + AANSLAG.voor];
@@ -143,22 +160,30 @@ export function bouwDeuren(cellen: DeurCel[], uit: ModuleDelen, t: number, p: nu
     const g = deurSpleet(td);
     const L = eerste.plaat.lengte;
     const H = eerste.plaat.hoogte;
-    const scharnier: DeurScharnier = eerste.bron.scharnier === "rechts" ? "rechts" : "links";
+    const scharnier: DeurScharnier = eerste.bron.scharnier ?? "links";
+    // H27.25, VL1: een valklep draait om een liggende as (onder of boven); `u` dwars op het scharnier, `v` erlangs
+    const val = scharnier === "onder" || scharnier === "boven";
+    const s = scharnier === "links" || scharnier === "onder" ? 1 : -1;
+    const Lu = val ? H : L;
+    const Lv = val ? L : H;
     const greep = dekGreep(eerste.bron.greep);
     const knop = greep === "knop" ? knopMaat(eerste.bron.knop) : undefined;
     const a0 = aanslagVan(eerste);
     // DT4, BB8: de strook = de spleet g + 2 × 10; lengte = het deurtje − 4
-    const linnen = { breedte: g + 2 * STROOK_PER_KANT, lengte: H - 4 };
+    const linnen = { breedte: g + 2 * STROOK_PER_KANT, lengte: Lv - 4 };
+    // H27.25, VL2, KT1–KT2 (V317): een valklep onder heeft standaard een klepstop: 2 linten, α = 90°; "geen": de melding
+    const ksBron = scharnier === "onder" ? eerste.bron.klepstop : undefined;
+    const stop = scharnier === "onder" && ksBron !== "geen" ? klepstopPlan({ linten: 2, ...(ksBron ?? {}) }, ksBron?.hoek ?? 90, H, L, "achter", Infinity) : undefined;
     const n = gr.cellen.length;
     // MG24: met een magneet krijgt de aanslag een uitstek (de maat van het eerste exemplaar; gelijke deurtjes zijn gelijk)
     const bronM = eerste.bron.magneet;
     const metUitstek = (d: NonNullable<CelMaten["deur"]>) => {
-      if (!bronM) return undefined;
+      if (!bronM || val) return undefined;
       const X0 = scharnier === "links" ? d.gebied.x0 + p + g + p : d.gebied.x1 - p - g - p - L;
       return aanslagMetUitstek(d, aanslagVan(d), [X0, X0 + L], (d.gebied.y0 + d.gebied.y1) / 2, bronM);
     };
     const u0 = metUitstek(eerste);
-    const soort: DeurSoort = { id, code, lengte: L, hoogte: H, scharnier, greep, ...(knop ? { knop } : {}), linnen, spleet: { bekleed: g, kaal: g + 2 * p }, aanslag: { id: `aanslag.${id}`, code: aCode, lengte: u0?.lengte ?? a0.lengte, hoogte: a0.hoogte }, ...(u0 && bronM ? { magneet: { bron: bronM, uitstek: u0.uitstek } } : {}), exemplaren: [] };
+    const soort: DeurSoort = { id, code, lengte: L, hoogte: H, scharnier, greep, ...(knop ? { knop } : {}), linnen, ...(stop ? { klepstop: stop } : {}), spleet: { bekleed: g, kaal: g + 2 * p }, aanslag: { id: `aanslag.${id}`, code: aCode, lengte: u0?.lengte ?? a0.lengte, hoogte: a0.hoogte }, ...(u0 && bronM ? { magneet: { bron: bronM, uitstek: u0.uitstek } } : {}), exemplaren: [] };
     let vormKarton: Punt2[] | undefined;
     const deurIds: string[] = [];
     const aanslagIds: string[] = [];
@@ -167,10 +192,16 @@ export function bouwDeuren(cellen: DeurCel[], uit: ModuleDelen, t: number, p: nu
       const kant = d.kant;
       const gb = d.gebied;
       const w = opWand(kant, c.oorsprong, c.netto, t, p);
-      const links = scharnier === "links";
-      // DT3: het karton aan de scharnierzijde op de spleet g van de beklede opening (beide bekleed: 2p); in de hoogte midden
-      const X0 = links ? gb.x0 + p + g + p : gb.x1 - p - g - p - L;
-      const Y0 = (gb.y0 + gb.y1) / 2 - H / 2;
+      // H27.25, VL1: in de assen van het scharnier: u dwars (vanaf de scharnierrand uh), v langs; W(u, v, D) in de wereld
+      const W = (u: number, v: number, D: number): Vec3 => (val ? w(v, u, D) : w(u, v, D));
+      const blokUV = (bid: string, bcode: string, groep: string, U: [number, number], V: [number, number], D: [number, number]) => (val ? wandBlok(w, bid, bcode, groep, V, U, D) : wandBlok(w, bid, bcode, groep, U, V, D));
+      const uh = scharnier === "links" ? gb.x0 : scharnier === "rechts" ? gb.x1 : scharnier === "onder" ? gb.y0 : gb.y1;
+      const vMidden = val ? (gb.x0 + gb.x1) / 2 : (gb.y0 + gb.y1) / 2;
+      // DT3: het karton aan de scharnierzijde op de spleet g van de beklede opening (beide bekleed: 2p); langs midden
+      const U0 = s > 0 ? uh + p + g + p : uh - p - g - p - Lu;
+      const V0 = vMidden - Lv / 2;
+      const X0 = val ? V0 : U0;
+      const Y0 = val ? U0 : V0;
       const blok = `${code}${letter(e)}`;
       const deurBlok = wandBlok(w, blok, code, GROEP_DEK, [X0, X0 + L], [Y0, Y0 + H], [0, td]);
       uit.blokken.push(deurBlok);
@@ -179,7 +210,7 @@ export function bouwDeuren(cellen: DeurCel[], uit: ModuleDelen, t: number, p: nu
       // DT5: de aanslag op het binnenpapier van de wand (p), zelf bekleed (p)
       const a = aanslagVan(d);
       const u = metUitstek(d);
-      let aBlok = wandBlok(w, `${aCode}${letter(e)}`, aCode, GROEP_AANSLAG, u ? u.X : a.X, [gb.y0, gb.y0 + a.hoogte], [t + 2 * p, 2 * t + 2 * p]);
+      let aBlok = wandBlok(w, `${aCode}${letter(e)}`, aCode, GROEP_AANSLAG, u ? u.X : a.X, a.Y ?? [gb.y0, gb.y0 + a.hoogte], [t + 2 * p, 2 * t + 2 * p]);
       if (u) {
         // MG24: één plaat met een vorm: een prisma langs de dikte (de normaal van de wand); de vorm van het karton in de
         // assen van de wereld vanaf het minimum (zoals de inkepingen van de magneet)
@@ -195,14 +226,14 @@ export function bouwDeuren(cellen: DeurCel[], uit: ModuleDelen, t: number, p: nu
       aanslagIds.push(aBlok.id);
       // GP2 (voor een deurtje): het lipje in het midden van de vrije rand: 15 gelijmd op de binnenkant (onder de spiegel),
       // om de rand in de speling, het vrije eind plat op de buitenkant. Dikte 0,6 (dubbel linnen)
-      const s = links ? 1 : -1;
-      const rand = links ? X0 + L : X0;
-      const ym = Y0 + H / 2;
+      // VL3: bij een valklep boven ligt de greep midden op de onderrand (de vrije rand)
+      const rand = s > 0 ? U0 + Lu : U0;
+      const vm = V0 + Lv / 2;
       if (greep === "lipje") {
         const dl = LIPJE.dikte;
         const vrij = LIPJE.vrij - (td + 2 * p);
-        const Yl: [number, number] = [ym - LIPJE.breedte / 2, ym + LIPJE.breedte / 2];
-        const lip = (deel: string, X: [number, number], D: [number, number]): Blok3D => ({ ...wandBlok(w, `lipje.${blok}.${deel}`, "lipje", GROEP_LIPJE, X, Yl, D), materiaal: "papier", volgt: blok });
+        const Vl: [number, number] = [vm - LIPJE.breedte / 2, vm + LIPJE.breedte / 2];
+        const lip = (deel: string, U: [number, number], D: [number, number]): Blok3D => ({ ...blokUV(`lipje.${blok}.${deel}`, "lipje", GROEP_LIPJE, [Math.min(...U), Math.max(...U)], Vl, D), materiaal: "papier", volgt: blok });
         const lipjes = [
           lip("onder", [rand - s * LIPJE.lijm, rand], [td, td + dl]),
           lip("rand", [rand + s * p, rand + s * (p + dl)], [-p - dl, td + dl]),
@@ -214,33 +245,35 @@ export function bouwDeuren(cellen: DeurCel[], uit: ModuleDelen, t: number, p: nu
       // GP4: de knop op de buitenkant, 15 van de vrije rand (zoals de vrije lengte van het lipje), in de hoogte midden
       if (knop) {
         const as = kant === "voor" || kant === "achter" ? 2 : 0;
-        const kb = knopBlok(`knop.${blok}`, w(rand - s * LIPJE.vrij, ym, -p), as, NAAR_BUITEN[kant][as] as 1 | -1, knop, blok);
+        const kb = knopBlok(`knop.${blok}`, W(rand - s * LIPJE.vrij, vm, -p), as, NAAR_BUITEN[kant][as] as 1 | -1, knop, blok);
         uit.blokken.push(kb);
         blokken.push(kb.id);
       }
       // DT7: de as op de buitenkant van de wand (op het papier), langs de beklede rand van de opening aan de scharnierzijde;
       // de vrije rand gaat naar buiten (rechterhand-regel: as = vrije richting × buiten)
-      const Xa = links ? gb.x0 + p : gb.x1 - p;
-      const punt = w(Xa, ym, -p);
+      const Ua = uh + s * p;
+      const punt = W(Ua, vm, -p);
       const vrijRichting = (() => {
-        const q = w(Xa + s, ym, -p);
+        const q = W(Ua + s, vm, -p);
         return [q[0] - punt[0], q[1] - punt[1], q[2] - punt[2]] as Vec3;
       })();
       const nb = NAAR_BUITEN[kant];
       const as: Vec3 = [vrijRichting[1] * nb[2] - vrijRichting[2] * nb[1], vrijRichting[2] * nb[0] - vrijRichting[0] * nb[2], vrijRichting[0] * nb[1] - vrijRichting[1] * nb[0]].map((x) => x + 0) as Vec3;
       const draai = `deurtje.${c.cel.pad}`;
-      uit.scharnieren.push({ id: draai, blokken: [blok], punt, as, hoek: DEUR_HOEK, volgorde: 0, module: true });
+      // DT7: tot 110° (ook de valklep boven, VL3); VL2: de valklep onder tot de hoek van het lint, zonder klepstop tot 90°
+      const hoek = scharnier === "onder" ? (stop ? (stop.stopt * Math.PI) / 180 : Math.PI / 2) : DEUR_HOEK;
+      uit.scharnieren.push({ id: draai, blokken: [blok], punt, as, hoek, volgorde: 0, module: true });
       // DT4: twee stroken linnen, midden op de spleet tussen het karton van de opening en dat van het deurtje
-      const m = links ? gb.x0 + (g + 2 * p) / 2 : gb.x1 - (g + 2 * p) / 2;
-      const Ys: [number, number] = [ym - linnen.lengte / 2, ym + linnen.lengte / 2];
-      const wandX: [number, number] = links ? [m - linnen.breedte / 2, m] : [m, m + linnen.breedte / 2];
-      const deurX: [number, number] = links ? [m, m + linnen.breedte / 2] : [m - linnen.breedte / 2, m];
+      const m = uh + (s * (g + 2 * p)) / 2;
+      const Vs: [number, number] = [vm - linnen.lengte / 2, vm + linnen.lengte / 2];
+      const wandU: [number, number] = s > 0 ? [m - linnen.breedte / 2, m] : [m, m + linnen.breedte / 2];
+      const deurU: [number, number] = s > 0 ? [m, m + linnen.breedte / 2] : [m - linnen.breedte / 2, m];
       const wandId = WANDPLAAT[kant];
       const sfx = e ? `.${e + 1}` : "";
       for (const zijde of ["buiten", "binnen"] as const) {
         const D: [number, number] = zijde === "buiten" ? [-0.4, 0] : [td, td + 0.4];
         const sid = `${id}.scharnier.${zijde}${sfx}`;
-        const strook = (deel: string, X: [number, number], volgt: string): Blok3D => ({ ...wandBlok(w, `${sid}:${deel}`, "scharnier", `scharnier-${zijde}`, X, Ys, D), materiaal: "papier", volgt });
+        const strook = (deel: string, U: [number, number], volgt: string): Blok3D => ({ ...blokUV(`${sid}:${deel}`, "scharnier", `scharnier-${zijde}`, U, Vs, D), materiaal: "papier", volgt });
         uit.linnenScharnieren.push({
           id: sid,
           platen: [wandId, blok],
@@ -254,10 +287,13 @@ export function bouwDeuren(cellen: DeurCel[], uit: ModuleDelen, t: number, p: nu
           draai,
           spleet: g + 2 * p,
           ...(zijde === "buiten" ? { onderPapier: true } : {}),
-          stroken: [strook("a", wandX, wandId), strook("b", deurX, blok)],
+          stroken: [strook("a", wandU, wandId), strook("b", deurU, blok)],
         });
       }
-      soort.exemplaren.push({ pad: c.cel.pad, kant, vak: c.vak, niveau: c.cel.niveau + 1, blok, blokken, aanslag: aBlok.id, draai });
+      // KT1, KT2: de linten van de klepstop in de dichte stand: a van de as op de binnenkant van de klep, en b naar binnen
+      // (de klep valt naar buiten), c = a langs de klep; 4 van de zijranden
+      const linten = stop ? [V0 + LINT.breedte / 2, V0 + Lv - LINT.breedte / 2].slice(0, stop.linten).map((v) => ({ klep: W(Ua + s * stop.a, v, td), zijkant: W(Ua + s * stop.c, v, -p + stop.b) })) : undefined;
+      soort.exemplaren.push({ pad: c.cel.pad, kant, vak: c.vak, niveau: c.cel.niveau + 1, blok, blokken, aanslag: aBlok.id, draai, ...(linten ? { linten } : {}) });
       // OP2, DT2: de wand krijgt een gat; aan de scharnierzijde zonder flap (N54)
       (uit.plan.openingen ??= []).push({ kant, pad: c.cel.pad, z0: gb.y0, z1: gb.y1, wand: d.wand, strookOnder: 0, strookBoven: 0, soort: "gat", gebied: gb, scharnier });
     });
@@ -268,7 +304,8 @@ export function bouwDeuren(cellen: DeurCel[], uit: ModuleDelen, t: number, p: nu
     // binnen, 2 van de rand
     const k0 = gr.cellen[0]!.cel.deur!.kant;
     // de zijde van het blok aan de vrije rand (in de wereld): de richting van X (links → rechts) bij scharnier links
-    const vrijeZijde = (kant: Kant): "voor" | "achter" | "links" | "rechts" => {
+    const vrijeZijde = (kant: Kant): "voor" | "achter" | "links" | "rechts" | "boven" | "onder" => {
+      if (val) return scharnier === "onder" ? "boven" : "onder";
       const vrijPlus = scharnier === "links";
       if (kant === "voor") return vrijPlus ? "rechts" : "links";
       if (kant === "achter") return vrijPlus ? "links" : "rechts";
@@ -279,7 +316,7 @@ export function bouwDeuren(cellen: DeurCel[], uit: ModuleDelen, t: number, p: nu
     const buitenZijde = k0;
     const binnenZijde = TEGENOVER[k0];
     uit.bekleding.push(
-      vlak(`${id}.buiten`, "buiten", "vrij-plaat", { Lo: L, Wo: td, Ho: H }, deurIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: [buitenZijde, "boven", "onder", vrijeZijde(k0)] })), "plaatBekleden", {
+      vlak(`${id}.buiten`, "buiten", "vrij-plaat", { Lo: L, Wo: td, Ho: H }, deurIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: [buitenZijde, ...(val ? LANGS[k0] : (["boven", "onder"] as const)), vrijeZijde(k0)] })), "plaatBekleden", {
         randen: { boven: "omslag", onder: "omslag" },
         // H27.23, DI3: het recept rekent met de eigen dikte van het deurtje
         extra: { ...(eigenDikte !== undefined ? { t: eigenDikte } : {}), plaat: { lengte: L, breedte: H, omslag: 15, zonderOmslag: scharnier } },
@@ -290,10 +327,10 @@ export function bouwDeuren(cellen: DeurCel[], uit: ModuleDelen, t: number, p: nu
       // V101 (voorstel): de aanslag bekleed als een steun (MR2): papier (lengte + 2 × 8) × (2 × breedte + t), over de rand
       // bij de opening
       // MG24: met een magneet de hele aanslag (met het uitstek)
-      vlak(`${id}.aanslag`, "schotten", "schotpapier", { Lo: a0.hoogte, Wo: ts, Ho: soort.aanslag.lengte }, aanslagIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["links", "rechts", "boven", "onder", "voor", "achter"] })), "schottenBekleden", {
+      vlak(`${id}.aanslag`, "schotten", "schotpapier", { Lo: val ? a0.lengte : a0.hoogte, Wo: ts, Ho: val ? a0.hoogte : soort.aanslag.lengte }, aanslagIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["links", "rechts", "boven", "onder", "voor", "achter"] })), "schottenBekleden", {
         zichtbaar: "open",
         // HS18, V208: met een uitstek volgt het vel de plaat: 2 × de strook + t breed, 2 × het uitstek + t over het uitstek
-        extra: { schotten: [{ code: aCode, lengte: a0.hoogte + 2 * 8, breedte: 2 * soort.aanslag.lengte + t, aantal: n, ...(u0 ? { uitstek: { van: 8 + u0.uitstek.van, tot: 8 + u0.uitstek.van + u0.uitstek.hoogte, strook: 2 * a0.lengte + t } } : {}) }] },
+        extra: { schotten: [{ code: aCode, lengte: (val ? a0.lengte : a0.hoogte) + 2 * 8, breedte: 2 * (val ? a0.hoogte : soort.aanslag.lengte) + t, aantal: n, ...(u0 ? { uitstek: { van: 8 + u0.uitstek.van, tot: 8 + u0.uitstek.van + u0.uitstek.hoogte, strook: 2 * a0.lengte + t } } : {}) }] },
       }),
     );
     // DT4: de twee stroken (× n) op de pagina Linnen; elk een eigen vlak, zodat elke strook bij haar samenvoeging hoort
@@ -305,6 +342,9 @@ export function bouwDeuren(cellen: DeurCel[], uit: ModuleDelen, t: number, p: nu
       else uit.band.push({ code: "lipje", lengte: LIPJE.lengte, breedte: LIPJE.breedte, aantal: n });
     }
     if (knop) voegKnopToe(uit, knop, n);
+    // H27.25, LI1, VL2: de linten van de klepstop; zonder klepstop de melding "De klep valt tot op de tafel"
+    if (stop) voegBandToe(uit, "klepstop", stop.lengte, LINT.breedte, stop.linten * n);
+    if (scharnier === "onder" && !stop) uit.meldingen.push({ code: "klepValt", waarden: { code } });
     soorten.push(soort);
   });
   uit.plan.deuren = soorten;

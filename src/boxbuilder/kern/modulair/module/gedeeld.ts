@@ -319,6 +319,8 @@ export interface DeurPlaats {
   /** DT5: de aanslag (karton). */
   aanslag: string;
   /** DT7: het scharnier (de beweging), `deurtje.<pad>`. */
+  /** H27.25, KT1, VL2: de linten van de klepstop van een valklep onder (dichte stand), zoals bij een klep. */
+  linten?: { klep: Vec3; zijkant: Vec3 }[];
   draai: string;
 }
 
@@ -342,6 +344,8 @@ export interface DeurSoort {
   aanslag: { id: string; code: string; lengte: number; hoogte: number };
   /** MD24, MG24 (bouwplan 0.8.7): de magneet in de aanslag; de aanslag heeft dan een uitstek (voor de opening, in het midden). */
   magneet?: { bron: ModuleMagneet; uitstek: { breedte: number; hoogte: number } };
+  /** H27.25, VL2: de klepstop van een valklep onder. */
+  klepstop?: KlepstopPlan;
   exemplaren: DeurPlaats[];
 }
 

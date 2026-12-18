@@ -572,7 +572,13 @@ export function legplankPapier(laag: Laag, lengte: number, diepte: number, t: nu
  * Plaat met omslag rondom en hoeken van 45° (H3, buitenhoek bol: punt t buiten het hoekpunt van de plaat).
  * BK2: frontplaat, omslag 12; BK3: vrije plaat, omslag 15.
  */
-export function plaatMetOmslag(laag: Laag, naam: string, lengte: number, breedte: number, omslag: number, t: number, zonder?: "links" | "rechts"): Uitslagdeel {
+export function plaatMetOmslag(laag: Laag, naam: string, lengte: number, breedte: number, omslag: number, t: number, zonder?: "links" | "rechts" | "onder" | "boven"): Uitslagdeel {
+  // H27.25, VL1: de valklep: de scharnierrand onder (y = 0) of boven: het vel van links of rechts, gespiegeld om x = y
+  if (zonder === "onder" || zonder === "boven") {
+    const d = plaatZonderOmslag(laag, naam, breedte, lengte, omslag, t, zonder === "onder" ? "links" : "rechts");
+    const om = (q: Punt): Punt => ({ x: q.y, y: q.x });
+    return normaliseer({ ...d, contour: d.contour.map(om).reverse(), vouwlijnen: d.vouwlijnen.map((l) => ({ van: om(l.van), naar: om(l.naar) })) });
+  }
   if (zonder) return plaatZonderOmslag(laag, naam, lengte, breedte, omslag, t, zonder);
   const B = lengte + 2 * omslag;
   const H = breedte + 2 * omslag;
