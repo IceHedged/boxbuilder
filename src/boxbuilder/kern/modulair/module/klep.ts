@@ -15,7 +15,10 @@ import { knopBlok, lipjeBlokken, voegKnopToe } from "./greep";
 import { steunRechthoek } from "./drager";
 import { folieMaat, spiegelGat, vensterBlokken, vensterFout, vensterMinimum, vensterSplits } from "./venster";
 import { GROEP_DEK, GROEP_STEUN, type KlepPlaats, type KlepSoort, type KlepstopPlan, type ModuleDelen, TEGENOVER, letter } from "./gedeeld";
-import { KLEPSTOP, LINT, klepstopMaat, standaardLinten } from "../../bouwstenen/lint";
+import { KLEPSTOP, LINT, LUSJE_LINT, klepstopMaat, standaardLinten } from "../../bouwstenen/lint";
+
+/** KP2, KP3, H27.25 (VZ1, SF1): het onderdeel en de code van elke soort dek die niet vast is. */
+const NAAM: Record<KlepSoort["soort"], { id: string; code: string }> = { los: { id: "dekseltje", code: "DS" }, klep: { id: "klep", code: "KL" }, vals: { id: "valseBodem", code: "VB" }, schuif: { id: "schuifdeksel", code: "SH" } };
 import type { KlepStop } from "../boom";
 
 /** KP2–KP7 (bouwplan 0.8.6): een cel met een dekseltje of een klep, met de steunen van haar vak. */
@@ -88,21 +91,25 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
     if (g) g.cellen.push(c);
     else groepen.push({ sleutel, cellen: [c] });
   }
-  const aantal = { los: groepen.filter((g) => g.cellen[0]!.cel.bron.dek!.soort === "los").length, klep: groepen.filter((g) => g.cellen[0]!.cel.bron.dek!.soort === "klep").length };
-  const nr = { los: 0, klep: 0, ks: 0, mv: 0 };
+  type Soort = KlepSoort["soort"];
+  const aantal = Object.fromEntries((["los", "klep", "vals", "schuif"] as const).map((x) => [x, groepen.filter((g) => g.cellen[0]!.cel.bron.dek!.soort === x).length])) as Record<Soort, number>;
+  const nr = { los: 0, klep: 0, vals: 0, schuif: 0, ks: 0, mv: 0 };
   for (const g of groepen) {
     const eerste = g.cellen[0]!;
     const bron = eerste.cel.bron.dek!;
-    const soortNaam = bron.soort === "klep" ? "klep" : "los";
+    const soortNaam = bron.soort as Soort;
     const k = ++nr[soortNaam];
-    const id = `${bron.soort === "klep" ? "klep" : "dekseltje"}${aantal[soortNaam] > 1 ? k : ""}`;
-    const code = `${bron.soort === "klep" ? "KL" : "DS"}${k}`;
+    // H27.25, VZ1, SF1: de valse bodem (VB) en het schuifdeksel (SH) zijn eigen onderdelen, zoals een dekseltje
+    const id = `${NAAM[soortNaam].id}${aantal[soortNaam] > 1 ? k : ""}`;
+    const code = `${NAAM[soortNaam].code}${k}`;
+    // H27.25, VZ3, LI2: de valse bodem heeft geen lipje of knop; het lusje van lint is de enige greep
+    const lusje = soortNaam === "vals";
     const pl = eerste.cel.dek!.plaat;
     const L = pl.lengte;
     const B = pl.breedte;
     const n = g.cellen.length;
     const greep = dekGreep(bron.greep);
-    const knop = greep === "knop" ? knopMaat(bron.knop) : undefined;
+    const knop = greep === "knop" && bron.soort !== "vals" ? knopMaat(bron.knop) : undefined;
     const kant: Kant | undefined = bron.soort === "klep" ? (bron.kant ?? "achter") : undefined;
     const ks0 = deksteunen(eerste).find((s) => s.scharnier);
     const ksCode = ks0 ? `KS${++nr.ks}` : undefined;
@@ -189,7 +196,11 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
           venster = undefined;
         }
       }
-      if (greep === "lipje") blokken.push(...lipjeBlokken(plaatBlok, vrij, t, p, uit));
+      if (lusje) {
+        const ids = lipjeBlokken(plaatBlok, vrij, t, p, uit, "lusjeLint");
+        blokken.push(...ids);
+        plaats.lusje = ids[0]!;
+      } else if (greep === "lipje") blokken.push(...lipjeBlokken(plaatBlok, vrij, t, p, uit));
       // MG23, V151, V154: het magneetvlak onder de vrije rand (klep: tegenover het scharnier; dekseltje: de rand met de greep)
       if (bron.magneet && mvCode && msCode) {
         const mv = magneetvlak(c, plaatBlok, vrij, dragers, uit.blokken, bron.magneet, y0, t, p);
@@ -232,8 +243,9 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
         uit.linnenScharnieren.push(klepStrook(`${id}.scharnier${e ? `.${e + 1}` : ""}`, `${id}.linnen`, plaatBlok, ksBlok, kant, linnen, { punt, richting: as.map(Math.abs) as Vec3 }, draai, spleet - tsKs, p));
       } else {
         // KP2, MR29: een dekseltje gaat recht omhoog, na het deksel of de kast, tot boven de bovenrand van de wand
+        // H27.25, VZ4: de valse bodem ook (na de module op niveau 2, die met haar mee omhoog gaat: valsMee in modules.ts)
         const boven = o[1] + c.Hr;
-        uit.lades.push({ id: `dekseltje.${c.cel.pad}`, blokken: [...blokken], richting: [0, 1, 0], afstand: boven - (y0 - p) + LIPJE.vrij, zonderLusje: true, naDeksel: true });
+        uit.lades.push({ id: `${soortNaam === "vals" ? "vals" : "dekseltje"}.${c.cel.pad}`, blokken: [...blokken], richting: [0, 1, 0], afstand: boven - (y0 - p) + LIPJE.vrij, zonderLusje: true, naDeksel: true });
       }
       // VN6, OP7: met een venster is de plaat één stuk in delen (zonder naad), met de folie eronder; wat de plaat volgde
       // of noemde, volgt nu het deel waar het op ligt
@@ -284,7 +296,9 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
     if (stop) voegBandToe(uit, "klepstop", stop.lengte, LINT.breedte, stop.linten * n);
     if (linnen) uit.bekleding.push(vlak(`${id}.linnen`, "kast", "binnenlinnen", { Lo: 0, Wo: 0, Ho: 0 }, [], "plaatBekleden", { zichtbaar: "open", extra: { stroken: [{ code: `${id}.scharnier`, breedte: linnen.breedte, lengte: linnen.lengte, aantal: n }] } }));
     // GP2: het lipje (linnen 15 × 60) in de stuklijst; GP4: de knop bij de hulpmiddelen
-    if (greep === "lipje") {
+    // H27.25, LI2: het lusje van lint (8 × 40) in de stuklijst
+    if (lusje) voegBandToe(uit, "lusjeLint", LUSJE_LINT.lengte, LUSJE_LINT.breedte, n);
+    else if (greep === "lipje") {
       const band = uit.band.find((b) => b.code === "lipje");
       if (band) band.aantal += n;
       else uit.band.push({ code: "lipje", lengte: LIPJE.lengte, breedte: LIPJE.breedte, aantal: n });

@@ -175,7 +175,9 @@ export function ruimteCellen(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: nu
         const lade = ladeIn(niveaus[j - 1]);
         // H27.23, DI1, DI2: de eigen dikte van de drager van niveau j
         const dd = niveaus[j]!.dragerDikte;
-        dragers.push({ zijden: lade ? ladeDrager(lade.kant, v.b, v.h) : dragerVan(niveaus[j]!), soort: dragerSoortVan(niveaus[j]!), top, basis, vanaf: f, ...(dd !== undefined ? { dikte: dd } : {}) });
+        // H27.25, VZ2 (V324): onder een valse bodem rust de plaat op steunen rondom (de zijden afgeleid, soort steun)
+        const vals = niveaus[j - 1]!.dek?.soort === "vals";
+        dragers.push({ zijden: vals ? "rondom" : lade ? ladeDrager(lade.kant, v.b, v.h) : dragerVan(niveaus[j]!), soort: vals ? "steun" : dragerSoortVan(niveaus[j]!), top, basis, vanaf: f, ...(dd !== undefined ? { dikte: dd } : {}) });
         vloer.push(basis + top + p + (tussen(j - 1) ? tsDek(j - 1) : 0));
       } else {
         // DK2, DK5, MS6: de deksteunen van het bovenste niveau; de bovenkant van het beklede dek 0,5 onder de wandrand

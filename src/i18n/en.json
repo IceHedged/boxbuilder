@@ -3395,5 +3395,17 @@
   "weiger.losseWandDrager.reden": "A support stands against the loose wall.",
   "weiger.losseWandDrager.remedie": "Choose the support on the other sides.",
   "melding.kader-losseWandDrager": "A support or ledge stands against the loose wall {wand} (compartment {vak}).",
-  "melding.kader-losseWandDrager.remedie": "Choose the support on the other sides."
+  "melding.kader-losseWandDrager.remedie": "Choose the support on the other sides.",
+  "onderdeel.valseBodem": "False bottom",
+  "onderdeel.valseBodem#": "False bottom {n1}",
+  "lid.valseBodem": "the false bottom",
+  "onderdeel.schuifdeksel": "Sliding lid",
+  "onderdeel.schuifdeksel#": "Sliding lid {n1}",
+  "lid.schuifdeksel": "the sliding lid",
+  "samen.valsPassen.kop": "Fit {onderdeel} in compartment {vak}",
+  "samen.valsPassen.kopMeer": "Fit {onderdeel}",
+  "samen.valsPassen.uitleg": "Lay the false bottom on the supports all round, with the loop at the front. It must fit without force, with about 1 mm play per side, and come straight up by the loop. Do not glue.",
+  "samen.schuifPassen.kop": "Slide {onderdeel} into compartment {vak}",
+  "samen.schuifPassen.kopMeer": "Slide {onderdeel} in",
+  "samen.schuifPassen.uitleg": "Slide the lid over the low wall into the grooves between the lid supports and the guides. It must slide without force. If it sticks, sand the edge lightly. Do not glue."
 }

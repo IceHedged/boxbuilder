@@ -3395,5 +3395,17 @@
   "weiger.losseWandDrager.reden": "Er staat een drager tegen de losse wand.",
   "weiger.losseWandDrager.remedie": "Kies de drager aan de andere zijden.",
   "melding.kader-losseWandDrager": "Tegen de losse wand {wand} staat een steun of richel (vak {vak}).",
-  "melding.kader-losseWandDrager.remedie": "Kies de drager aan de andere zijden."
+  "melding.kader-losseWandDrager.remedie": "Kies de drager aan de andere zijden.",
+  "onderdeel.valseBodem": "Valse bodem",
+  "onderdeel.valseBodem#": "Valse bodem {n1}",
+  "lid.valseBodem": "de valse bodem",
+  "onderdeel.schuifdeksel": "Schuifdeksel",
+  "onderdeel.schuifdeksel#": "Schuifdeksel {n1}",
+  "lid.schuifdeksel": "het schuifdeksel",
+  "samen.valsPassen.kop": "{onderdeel} in vak {vak} passen",
+  "samen.valsPassen.kopMeer": "{onderdeel} passen",
+  "samen.valsPassen.uitleg": "Leg de valse bodem met het lusje naar voren op de steunen rondom. Zij moet zonder kracht passen, met ongeveer 1 mm speling per zijde, en aan het lusje recht omhoog komen. Niet lijmen.",
+  "samen.schuifPassen.kop": "{onderdeel} in vak {vak} schuiven",
+  "samen.schuifPassen.kopMeer": "{onderdeel} schuiven",
+  "samen.schuifPassen.uitleg": "Schuif het deksel over de lage wand in de sleuven tussen de deksteunen en de geleiders. Het moet zonder kracht schuiven. Klemt het: schuur de rand licht bij. Niet lijmen."
 }

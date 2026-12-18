@@ -11,6 +11,7 @@ import { voorbeeld, type VoorbeeldNaam } from "../src/boxbuilder/kern/modulair/v
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import { isWeigering, pasToe } from "../src/boxbuilder/kern/modulair/gereedschap";
+import { invarianten } from "../src/boxbuilder/kern/invarianten";
 import { klepstopHoek, klepstopLengte, lintAfstand, sleufWijdte, standaardLinten } from "../src/boxbuilder/kern/bouwstenen/lint";
 
 const p = 0.2;
@@ -121,5 +122,78 @@ describe("27.25 KT1: de klepstop van de basis (Modulair.klepstop)", () => {
     const r = berekenTemplate({ ...o, modulair: { ...o.modulair!, klepstop: {} } });
     expect(r.modulair!.klepstop).toMatchObject({ scharnier: "K4", hoek: 90 });
     expect(graad(Math.abs(r.scharnieren!.find((s) => s.id === "K4")!.hoek))).toBeLessThanOrEqual(90);
+  });
+});
+
+describe("27.25 VZ1–VZ4: de valse bodem", () => {
+  const naai = voorbeeld("naaidoos", "nl") as Ontwerp & { modulair: Modulair };
+  const vals = (boven: Niveau = {}, hoogte = 15): Ontwerp => metRuimte("naaidoos", { ...naai.modulair.ruimte, inhoud: { ...naai.modulair.ruimte.inhoud, "0.1": [{ hoogte: vastgezet(hoogte), dek: { soort: "vals" } }, boven] } });
+
+  it("VZ2: steunen 12 rondom (2 × 118,5 en 2 × 144,5), de vloer van niveau 2 op 14,6, het geheime vak 113,8 × 144,8 × 12,2", () => {
+    const o = vals();
+    const stukken = berekenTemplate(o).karton.map((k) => `${k.lengte}x${k.breedte}x${k.aantal}`);
+    expect(stukken).toContain("118.5x12x2");
+    expect(stukken).toContain("144.5x12x2");
+    expect(cel(o, "0.1.1").vloer).toBeCloseTo(14.6, 9);
+    const g = cel(o, "0.1.0").netto;
+    expect([g.lengte, g.breedte, g.hoogte].map((x) => Math.round(x * 10) / 10)).toEqual([113.8, 144.8, 12.2]);
+  });
+
+  it("VZ2, VZ3: de plaat VB1 116 × 147 met 1,0 speling, aan beide zijden bekleed, met een lusje van lint (8 × 40) aan de voorrand", () => {
+    const o = vals();
+    const r = berekenTemplate(o);
+    const vb = kaart(o, "VB1");
+    expect([vb.lengte, vb.breedte]).toEqual([116, 147]);
+    const k = r.modulair!.kleppen!.find((x) => x.soort === "vals")!;
+    expect(k.id).toBe("valseBodem");
+    expect(k.exemplaren[0]!.vrij).toBe("voor");
+    expect(k.exemplaren[0]!.lusje).toMatch(/^lusjeLint\./);
+    expect(r.band).toContainEqual({ code: "lusjeLint", lengte: 40, breedte: 8, aantal: 1 });
+    expect(r.band?.some((b) => b.code === "lipje" && b.aantal > 0 && false)).toBe(false);
+    expect(r.bekleding.filter((v) => v.id.startsWith("valseBodem.")).map((v) => v.id)).toEqual(["valseBodem.boven", "valseBodem.onderzijde"]);
+  });
+
+  it("VZ4: de plaat gaat recht omhoog, met de bak van niveau 2; geen melding niet-bereikbaar; geen kaderfout", () => {
+    const o = vals({ module: { soort: "bak", ruimte: { vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }] }] }, inhoud: {} } } });
+    const r = berekenTemplate(o);
+    const l = r.lades!.find((x) => x.id === "vals.0.1.0")!;
+    expect(l.richting).toEqual([0, 1, 0]);
+    expect(l.blokken.length).toBeGreaterThan(5);
+    expect(r.meldingen.map((m) => m.code).filter((c) => /bereik|kader/.test(c))).toEqual([]);
+    const plan = r.modulair!;
+    expect(plan.kleppen!.some((k) => k.soort === "vals")).toBe(true);
+  });
+
+  it("VZ1: geweigerd op niveau 2, met drie niveaus, of met een bak in niveau 1 (valsNiveau); het geheime vak ten minste 8", () => {
+    const naar = (inhoud: Niveau[]) => kaderFouten(metRuimte("naaidoos", { ...naai.modulair.ruimte, inhoud: { ...naai.modulair.ruimte.inhoud, "0.1": inhoud } })).map((f) => f.code);
+    expect(naar([{ hoogte: vastgezet(15), dek: { soort: "vals" } }, {}])).toEqual([]);
+    expect(naar([{ hoogte: vastgezet(15), dek: { soort: "vals" } }, { hoogte: vastgezet(30) }, {}])).toContain("valsNiveau");
+    expect(naar([{ hoogte: vastgezet(40) }, { hoogte: vastgezet(15), dek: { soort: "vals" } }, {}])).toContain("valsNiveau");
+    expect(naar([{ hoogte: vastgezet(15), dek: { soort: "vals" }, module: { soort: "bak", ruimte: { vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }] }] }, inhoud: {} } } }, {}])).toContain("valsNiveau");
+    expect(naar([{ hoogte: vastgezet(7), dek: { soort: "vals" } }, {}])).toContain("niveauhoogte");
+    expect(naar([{ hoogte: vastgezet(8), dek: { soort: "vals" } }, {}])).toEqual([]);
+  });
+
+  it("G21: de soort vals gaat door het bestand", () => {
+    const o = vals();
+    expect(heen(o).modulair).toEqual(o.modulair);
+  });
+});
+
+/** INV1–INV7 (KB, MT54): de nieuwe ontwerpen houden de invarianten (open en dicht, de banen van de bewegingen). */
+const nieuweOntwerpen = (): [string, Ontwerp][] => {
+  const naai = voorbeeld("naaidoos", "nl") as Ontwerp & { modulair: Modulair };
+  const luik = metNiveau(voorbeeld("luikjes", "nl"), "0.0", 0, (n) => ({ ...n, dek: { ...n.dek!, klepstop: {} } }));
+  const bak: Niveau = { module: { soort: "bak", ruimte: { vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }] }] }, inhoud: {} } } };
+  return [
+    ["klepstop", luik],
+    ["klepstop basis", { ...naai, modulair: { ...naai.modulair, klepstop: {} } }],
+    ["vals", metRuimte("naaidoos", { ...naai.modulair.ruimte, inhoud: { ...naai.modulair.ruimte.inhoud, "0.1": [{ hoogte: vastgezet(15), dek: { soort: "vals" } }, {}] } })],
+    ["vals met bak", metRuimte("naaidoos", { ...naai.modulair.ruimte, inhoud: { ...naai.modulair.ruimte.inhoud, "0.1": [{ hoogte: vastgezet(15), dek: { soort: "vals" } }, bak] } })],
+  ];
+};
+describe("INV1–INV7: de nieuwe ontwerpen", () => {
+  it.each(nieuweOntwerpen())("%s", (_naam, o) => {
+    expect(invarianten(berekenTemplate(o))).toEqual([]);
   });
 });

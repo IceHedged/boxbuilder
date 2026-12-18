@@ -1,7 +1,7 @@
 // H27, MA8, MR18, MR9 (bouwplan 0.8.5 MD5, MK11): de kaders van de modulaire doos. Elk gereedschap toetst ze (MR22);
 // een maat die een kader breekt, geeft een melding met een remedie. Geen DOM.
 import { standaardInstellingen, type Ontwerp } from "../ontwerp";
-import { KADERS, STANDAARD_MODULAIR, zonderDikteT } from "./boom";
+import { KADERS, ladeIn, STANDAARD_MODULAIR, zonderDikteT } from "./boom";
 import { dekselHoogte } from "../templates/o1-vakkenbak";
 import { alleRuimteMaten, doosMaten, type RuimteMaten } from "./cellen";
 import { RICHEL_HOOGTE } from "./steun";
@@ -21,6 +21,10 @@ export function straalPast(lengte: number, hoogte: number, r: number): { past: b
 }
 
 export type Kadercode = "klepstopHoek" | "valsNiveau" | "schuifKant" | "valklepSchot" | "deurSchotKruis" | "deurSchotCel" | "losseWandKruis" | "losseWandSchot" | "losseWandDrager" | "bakken" | "vak" | "bakhoogte" | "niveaus" | "niveauhoogte" | "vast" | "richel" | "lussen" | "lade" | "ladeDeksel" | "klep" | "openingLaag" | "openingSmal" | "deurDeksel" | "straal" | InzetKadercode;
+
+/** H27.25, VZ2 (V324): het geheime vak onder een valse bodem is standaard 15 en ten minste 8 hoog. */
+export const VALS = { hoogte: 15 } as const;
+export const VALS_MIN = 8;
 
 /** H27, KP9 (bouwplan 0.8.6, voorstel V21): de kleinste zijde (karton) van een klep of dekseltje is ten minste 30. */
 export const KLEP_KADER = 30;
@@ -62,8 +66,9 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
       if (v.niveaus.length > KADERS.niveaus) uit.push({ code: "niveaus", pad: v.niveaus[0]!.pad, waarden: { vak: nummer(r, v.rij, v.vak), max: KADERS.niveaus } });
       if (v.niveaus.length > 1) {
         // H27.23 (Welke dikte): MR18 met de dikte van de losse bak in die cel
-        const min = (n: (typeof v.niveaus)[number]) => kleinsteNiveauhoogte(n.bak?.bron.dikte ?? t, p);
-        const laag = v.niveaus.filter((n) => n.netto.hoogte < min(n) - eps);
+        // H27.25, VZ2: het geheime vak onder een valse bodem is ten minste 8 hoog (MR18 geldt daar niet)
+        const min = (n: (typeof v.niveaus)[number]) => (n.bron.dek?.soort === "vals" ? VALS_MIN : kleinsteNiveauhoogte(n.bak?.bron.dikte ?? t, p));
+        const laag = v.niveaus.filter((n) => (n.bron.dek?.soort === "vals" ? (n.hoogte ?? Infinity) : n.netto.hoogte) < min(n) - eps);
         const vast = v.niveaus.filter((n) => n.vastgezet);
         // MR9: twee vastgezette hoogten die samen niet passen: de app noemt beide
         const som = vast.reduce((s, n) => s + (n.hoogte ?? 0), 0);
@@ -71,6 +76,13 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
         // MR18: de netto hoogte van elk niveau ≥ 15 + t + p + 1,0
         // (een bak die te laag is, meldt MA8 (c) hieronder: één oorzaak, één melding)
         else for (const n of laag.filter((x) => !(x.bak && x.bak.maten.Hi < KADERS.bakhoogte - eps))) uit.push({ code: "niveauhoogte", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, hoogte: n.netto.hoogte, min: min(n) } });
+      }
+      // H27.25, VZ1, VZ4 (V324): een valse bodem ligt op niveau 1, met precies één niveau erboven; niveau 1 heeft geen
+      // module (en geen deurtje), niveau 2 geen lade
+      const valsOp = v.niveaus.findIndex((n) => n.bron.dek?.soort === "vals");
+      if (valsOp >= 0) {
+        const n0 = v.niveaus[0]!;
+        if (valsOp !== 0 || v.niveaus.length !== 2 || n0.bron.module || n0.bron.ruimte || n0.bron.deur || ladeIn(v.niveaus[1]!.bron)) uit.push({ code: "valsNiveau", pad: v.niveaus[valsOp]!.pad, waarden: { vak: nummer(r, v.rij, v.vak) } });
       }
       // DR2: de cel onder een richel is ten minste 12 + 15 hoog; anders "Kies steunen"
       for (const n of v.niveaus.slice(1)) {
