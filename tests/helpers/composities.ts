@@ -1117,6 +1117,20 @@ export const BEKEND_091: Readonly<Record<string, { code: string; beeld: string; 
   "modulair-svg-010@standaard": { code: "BC39", beeld: "8b", aantal: 3 },
 };
 
+/**
+ * V313 (ronde 0.9.1, versie 0.9.2; besluit van de gebruiker bij STOP 2, 18 december 2026: "ja zo doen": de ontwerpen met
+ * dik karton herstellen, de andere vastleggen als bekend): twee ontwerpen van de matrixgroep "materiaal" met een gebrek
+ * dat al in 0.8.8 bestond en dat geen bestaand ontwerp raakte. Per ontwerp de code, de beelden en het aantal; alleen die
+ * bevindingen tellen apart als "bekend" en mogen alleen dalen. Herstel: een latere ronde (tabel "Open", O-092-4).
+ * - mat-034 (de maat groot): in "klaar, open" schuift de lade (60 % uit) in de wand van het deksel naast de doos.
+ * - mat-007 (voorlopig, vraag bij STOP 3): een lade van 4 met een halve maan in de maat klein: de vouw (`vouw`,
+ *   vouwreeks.ts) legt het vel t/2 voorbij de hoek; bij 4 mm vouwt de korte wand scheef. Ook met t = 4 voor de hele doos.
+ */
+export const BEKEND_092: Readonly<Record<string, { code: string; beelden: readonly string[]; aantal: number }>> = {
+  "modulair-mat-034@groot": { code: "BC3", beelden: ["31b"], aantal: 1 },
+  "modulair-mat-007@klein": { code: "BC3", beelden: ["12d", "12e", "12f", "12h", "12i", "12j"], aantal: 12 },
+};
+
 export function proefNieuw(c: Compositie, hash?: (h: MatrixHash) => void): { fouten: Uitkomst; bekend: Record<string, number> } {
   let model = "geen";
   const fouten = proef(c, hash ? (m) => (model = beeldmodelHash(m)) : undefined);
@@ -1150,6 +1164,15 @@ export function proefNieuw(c: Compositie, hash?: (h: MatrixHash) => void): { fou
     if (in_.length && in_.length <= b091.aantal) {
       fouten[b091.code] = (fouten[b091.code] ?? []).filter((f) => !in_.includes(f));
       bekend[b091.code] = in_.length;
+    }
+  }
+  // V313: de bekende bevindingen van de matrixgroep "materiaal" (alleen in die beelden, ten hoogste het aantal)
+  const b092 = BEKEND_092[c.id];
+  if (b092) {
+    const in_ = (fouten[b092.code] ?? []).filter((f) => b092.beelden.some((x) => f.startsWith(`beeld ${x}: `)));
+    if (in_.length && in_.length <= b092.aantal) {
+      fouten[b092.code] = (fouten[b092.code] ?? []).filter((f) => !in_.includes(f));
+      bekend[b092.code] = (bekend[b092.code] ?? 0) + in_.length;
     }
   }
   return { fouten, bekend };

@@ -21,7 +21,7 @@ import { type InzetCelPlaats, bouwInzetten } from "./module/inzet";
 import { type BakSoort, type BakVerzameld, type CelPlaats, type DekCel, type DekPlaats, type EigenRuimteCel, type LadeSoort, type ModuleDelen, type SteunSoort, type SteunVerzameld, type Vloerplaat } from "./module/gedeeld";
 
 export * from "./module/gedeeld";
-export { KLEP_HOEK, klepHoek } from "./module/klep";
+export { KLEP_HOEK, klepHoek, klepSteunHoek } from "./module/klep";
 export { voegKnopToe } from "./module/greep";
 export { DEUR_HOEK, AANSLAG } from "./module/deurtje";
 

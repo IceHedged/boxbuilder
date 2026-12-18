@@ -20,6 +20,9 @@ import { handelingVan } from "../src/boxbuilder/ui/geschiedenis";
 import { readFileSync } from "node:fs";
 import { dekking, gvFouten, handleidingStappen, volgordeFouten } from "../src/boxbuilder/kern/handleiding";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { klepSteunHoek } from "../src/boxbuilder/kern/modulair/modules";
+import { frontBlokken } from "../src/boxbuilder/kern/instructie/samenvoegen";
+import { blokTussen } from "../src/boxbuilder/kern/ruimte";
 
 /** Een ontwerp met een veranderd niveau `i` in vak `sleutel` van de doos. */
 const metNiveau = (o: Ontwerp, sleutel: string, i: number, f: (n: Niveau) => Niveau): Ontwerp => {
@@ -437,5 +440,37 @@ describe("MT55 (ronde 0.9.2): de kaart Doos met eigen dikten", () => {
     const tk = ids.indexOf("tussenbodem.bak.2.1.tegenkasjeren:tussenbodem.bak.2.1.onder");
     expect(tk).toBeGreaterThan(0);
     expect(ids[tk + 1]).toBe("tussenbodem.bak.2.1.buiten:tussenbodem.bak.2.1.boven");
+  });
+});
+
+describe("V311 (na STOP 2): dik karton in de beelden", () => {
+  const graden = (r: number) => (r * 180) / Math.PI;
+  const raak = (td: number) => 180 - graden(Math.atan2(td + 0.2, 0.2)) + graden(Math.asin(0.2 / Math.hypot(td + 0.2, 0.2)));
+  const v311 = readFileSync("docs/Boxbuilder – bekleedregels kartonnage.md", "utf8").split(/\r?\n/).find((l) => l.startsWith("| V311 |")) ?? "";
+
+  it("(a) KP7: een klep van 2 draait tot 100° (zij raakt pas bij 100,4°: DI6); een dikkere tot 1° vóór de steun", () => {
+    expect(raak(2)).toBeCloseTo(100.39, 2);
+    expect(graden(klepSteunHoek(2, 0.2))).toBeCloseTo(100, 9);
+    expect(graden(klepSteunHoek(1, 0.2))).toBeCloseTo(100, 9);
+    expect(graden(klepSteunHoek(2.5, 0.2))).toBeCloseTo(raak(2.5) - 1, 9);
+    expect(graden(klepSteunHoek(3, 0.2))).toBeCloseTo(raak(3) - 1, 9);
+    expect(graden(klepSteunHoek(4, 0.2))).toBeGreaterThanOrEqual(90);
+    const een = (x: number) => x.toFixed(1).replace(".", ",");
+    expect(v311).toContain(`klep 2,5: ${een(raak(2.5))}° → ${een(raak(2.5) - 1)}°; klep 3: ${een(raak(3))}° → ${een(raak(3) - 1)}°`);
+    expect(v311).toContain("100,4°");
+  });
+
+  it("(b) LC8: het front van een lade van 4 is de plaat aan de voorkant, niet de hele lade", () => {
+    const r: [number, number, number] = [1, 0, 0];
+    const lade = [
+      blokTussen("LB1", "LB", "lade", [0, 0, 0], [100, 4, 40]),
+      blokTussen("LZ1a", "LZ", "lade", [0, 0, -4], [100, 40, 0]),
+      blokTussen("LV1b", "LV", "lade", [-4, 0, -4], [0, 40, 44]),
+      blokTussen("LH1", "LH", "lade", [100, 0, -4], [104, 40, 44]),
+    ];
+    expect(frontBlokken(lade, r).map((b) => b.id)).toEqual(["LH1"]);
+    // (een front van 2: zoals vóór V311)
+    const dun = [...lade.slice(0, 3), blokTussen("LH1", "LH", "lade", [100, 0, -2], [102, 40, 42])];
+    expect(frontBlokken(dun, r).map((b) => b.id)).toEqual(["LH1"]);
   });
 });

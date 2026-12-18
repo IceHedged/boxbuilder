@@ -14,6 +14,7 @@ import { bekleden } from "./bekleden";
 import { scharnierBeelden } from "./scharnier";
 import { bakPassen, dekPlaatsen, peilLijnen, richelsPlaatsen, steunenPlaatsen } from "./modulair";
 import { GROEP_KNOP } from "../modulair/modules";
+import { DIKTEN } from "../modulair/boom";
 
 /**
  * H11.2, SC6 c (plan 0.8.1, P3): de flappen van het schotpapier, haaks naar buiten aan beide einden van het schot. Bij
@@ -596,9 +597,10 @@ function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[
 
 /**
  * LC8 (bouwplan 0.8.6): het front van een lade: de dunne plaat (≤ 3 mm in de richting `r`) die het verst in die
- * richting ligt, met het lusje. Zonder zo'n plaat: de hele lade.
+ * richting ligt, met het lusje. Zonder zo'n plaat: de hele lade. H27.23, DI1 (V311): een lade met een eigen dikte heeft
+ * een front tot de grootste dikte van DIKTEN (4 mm); de grens is die dikte, zodat ook dat front het actiedeel is.
  */
-function frontBlokken(blokken: Blok3D[], r: Vec3): Blok3D[] {
+export function frontBlokken(blokken: Blok3D[], r: Vec3): Blok3D[] {
   const proj = (b: Blok3D) => {
     const h = omhulling([b]);
     return { voor: Math.max(dot(h.min, r), dot(h.max, r)), dikte: Math.abs(dot([h.max[0] - h.min[0], h.max[1] - h.min[1], h.max[2] - h.min[2]], r)) };
@@ -608,7 +610,7 @@ function frontBlokken(blokken: Blok3D[], r: Vec3): Blok3D[] {
   const romp = blokken.filter((b) => !lusje.includes(b));
   if (!romp.length) return blokken;
   const verst = Math.max(...romp.map((b) => proj(b).voor));
-  const plaat = romp.filter((b) => proj(b).voor >= verst - 0.05 && proj(b).dikte <= 3);
+  const plaat = romp.filter((b) => proj(b).voor >= verst - 0.05 && proj(b).dikte <= Math.max(3, ...DIKTEN) + 1e-9);
   return plaat.length ? [...plaat, ...lusje] : blokken;
 }
 

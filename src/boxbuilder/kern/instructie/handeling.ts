@@ -350,6 +350,11 @@ export interface Beeld {
    */
   kiesCamera?: true;
   /**
+   * V312 (ronde 0.9.1, na STOP 2): zoals `kiesCamera` (bak passen, dek plaatsen). camera.ts haalt de vlag na gebruik weg:
+   * zo staat zij niet in het beeldmodel en blijft een beeld dat 60 % haalt gelijk (DI6).
+   */
+  kiesZicht?: true;
+  /**
    * HS6, V125 (bouwplan 0.8.7): deze codes staan altijd in het beeld; is het deel afgedekt (BT12a), dan staat de code
    * naast het deel met een korte lijn.
    */

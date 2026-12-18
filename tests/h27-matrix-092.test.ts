@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { materiaalVan, tegenkasjerenKanten } from "../src/boxbuilder/kern/materiaal";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
-import { maakCombinatie092, maakCombinatie092Plaat, MATRIX092_ASSEN, MATRIX092_MATEN, MATRIX092_PLAAT_ASSEN, matrix092Materiaal, paarsgewijs086, paarsgewijs091, paarsgewijs092, paarsgewijs092Plaat, proefLicht, telling } from "./helpers/composities";
+import { BEKEND_092, maakCombinatie092, maakCombinatie092Plaat, MATRIX092_ASSEN, MATRIX092_MATEN, MATRIX092_PLAAT_ASSEN, matrix092Materiaal, paarsgewijs086, paarsgewijs091, paarsgewijs092, paarsgewijs092Plaat, proefLicht, telling } from "./helpers/composities";
 
 /** Elk paar waarden van twee assen komt ten minste één keer voor (MT12). */
 function ontbrekendeParen(assen: Record<string, readonly string[]>, combinaties: Record<string, string>[]): string[] {
@@ -86,4 +86,15 @@ describe("MT53 (ronde 0.9.2): dikte, looprichting en tegenkasjeren paarsgewijs",
       expect(Object.entries(t).filter(([, n]) => n > 0)).toEqual([]);
     });
   }
+});
+
+describe("V313 (besluit bij STOP 2): BEKEND_092", () => {
+  it("noemt alleen twee ontwerpen van deze reeks, elk met BC3 in de genoemde beelden", () => {
+    expect(BEKEND_092).toEqual({
+      "modulair-mat-034@groot": { code: "BC3", beelden: ["31b"], aantal: 1 },
+      "modulair-mat-007@klein": { code: "BC3", beelden: ["12d", "12e", "12f", "12h", "12i", "12j"], aantal: 12 },
+    });
+    const reeks = matrix092Materiaal();
+    for (const id of Object.keys(BEKEND_092)) expect(reeks.some((c) => c.id === id), id).toBe(true);
+  });
 });

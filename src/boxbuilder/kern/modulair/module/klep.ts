@@ -48,6 +48,22 @@ export function klepHoek(H: number, g: number, T: number): number {
 }
 
 /**
+ * H27.23, DI1, KP7 (V311): een dikke klep raakt bij het openen de steunen onder haar as. De as ligt p onder en p naast
+ * het karton van de klep (KP7: langs de onderrand van de beklede klep); het karton van de steunen (de scharniersteun,
+ * de steunen langs de zijkant) reikt tot p onder de as (de klep ligt op hun papier, DK10). De bovenhoek van het karton
+ * aan de scharnierzijde (p naast, `td` + p boven de as) zakt voorbij 90° tot p onder de as bij
+ * θ = 180° − atan2(td + p, p) + asin(p / R), met R = √((td + p)² + p²). Raakt de klep zo vóór 100°, dan draait zij tot
+ * 1° daarvoor (de marge van klepHoek), ten minste 90°; anders tot 100° (KP7). Bij t = 2 (p = 0,2) raakt zij pas bij
+ * 100,4°: de bestaande kleppen draaien tot 100° (DI6). Een klep van 2,5: 98,5° → 97,5°; van 3: 97,2° → 96,2°.
+ */
+export function klepSteunHoek(td: number, p: number): number {
+  const R = Math.hypot(td + p, p);
+  const raak = 180 - (Math.atan2(td + p, p) * 180) / Math.PI + (Math.asin(p / R) * 180) / Math.PI;
+  const graden = raak < 100 ? Math.max(90, raak - 1) : 100;
+  return (graden * Math.PI) / 180;
+}
+
+/**
  * H27, KP2–KP7, GP1–GP4 (bouwplan 0.8.6): de dekseltjes en kleppen. Het karton (DK6, KP3) en de deksteunen (DK5, KP5,
  * KP8) komen uit cellen.ts. Een dekseltje ligt midden in zijn vak; een klep ligt aan de scharnierzijde op de spleet
  * g = t + 1 (H11.3; DI1: t = de dikste van klep en scharniersteun). Het dek ligt op de beklede deksteunen (hun bovenkant + 2p). Gelijke dekseltjes of kleppen zijn één
@@ -192,7 +208,8 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
         const draai = `klep.${c.cel.pad}`;
         // KP7: tot 100°; KP8 (voorstel): een klep die lager ligt voor haar knop, tot zij tegen de bovenrand van de wand
         // rust (de wand: Hr boven de beklede bodem, met het papier over de rand)
-        const hoek = dm.verlaagd ? klepHoek(o[1] + c.Hr + p - (y0 - p), spleet, td + 2 * p) : KLEP_HOEK;
+        // H27.23, KP7 (V311): een dikke klep draait niet verder dan tot zij de steunen onder haar as raakt
+        const hoek = Math.min(dm.verlaagd ? klepHoek(o[1] + c.Hr + p - (y0 - p), spleet, td + 2 * p) : KLEP_HOEK, klepSteunHoek(td, p));
         uit.scharnieren.push({ id: draai, blokken: [blok], punt, as, hoek, volgorde: 0, module: true });
         // KP4: de strook linnen: 10 onder de klep (onder het papier van de onderzijde, KP6), de spleet, en 10 op de
         // binnenkant van de scharniersteun
