@@ -3343,5 +3343,12 @@
   "looprichting.y": "y",
   "looprichting.vrij": "vrij",
   "box.handeling.looprichting": "looprichting",
-  "box.handeling.tegenkasjeren": "tegenkasjeren"
+  "box.handeling.tegenkasjeren": "tegenkasjeren",
+  "hkop.tegenkasjeren": "{onderdeel}: tegenkasjeren",
+  "huitleg.tegenkasjeren": "Lijm het kraftpapier op de kale kant, 2 mm van de rand. Laat het onder een gewicht drogen. Bekleed daarna de andere kant: beide kanten trekken dan even hard en de plaat blijft vlak.",
+  "beeld.tegenkasjeren": "Leg het kraftpapier 2 mm binnen de rand op de kale kant van {plaat}.",
+  "beeld.kraftNaast": "Leg het kraftpapier plat naast {actie}, lijmkant boven, en smeer het in.",
+  "beeld.kraftLijm": "Leg het kraftpapier plat, lijmkant boven, en smeer het in.",
+  "rolkort.kraft": "kraftpapier",
+  "hulp.kraft": "Kraftpapier {maat}"
 }

@@ -13,6 +13,8 @@ export const KROM_OPPERVLAK = 100 * 100;
 export const KRAFT_RAND = 2;
 /** LP3, V305: een deel langer dan 150 (de langste zijde) met de looprichting dwars op zijn vouwlijn of buiglijn. */
 export const DWARS_LENGTE = 150;
+/** TG2 (staal kraftpapier, schets `docs/0.9.2/schets/tegenkasjeren.svg`, W17): de kleur van het kraftpapier. */
+export const KRAFT_KLEUR = "#c9a36b";
 /** H27.23, AR10: de codes van de meldingen over het materiaal (elk met een remedie). */
 export const MATERIAALMELDINGEN: readonly string[] = ["kromTrekken", "looprichtingDwars"];
 
@@ -78,4 +80,15 @@ export function materiaalVan(o: Ontwerp, r: TemplateResultaat): { meldingen: Tem
     if (Math.max(plaat.lengte, plaat.breedte) > DWARS_LENGTE) meldingen.push({ code: "looprichtingDwars", waarden: { deel: code } });
   }
   return { meldingen, hulpmiddelen };
+}
+
+/**
+ * H27.23, TG2: de kale kanten waar de gebruiker "Tegenkasjeren" koos (en die de melding TG1 zouden krijgen): het id van
+ * het bekledingsvlak en de code van de plaat. De handleiding krijgt per kant de stap "Tegenkasjeren" (V308).
+ */
+export function tegenkasjerenKanten(o: Ontwerp, r: TemplateResultaat): { vlak: string; code: string; lengte: number; breedte: number }[] {
+  if (!herzien(o) || !o.tegenkasjeren?.length) return [];
+  return kaleKanten(o, r)
+    .filter((k) => k.lengte * k.breedte > KROM_OPPERVLAK && o.tegenkasjeren!.includes(k.vlak.id))
+    .map((k) => ({ vlak: k.vlak.id, code: k.code, lengte: k.lengte, breedte: k.breedte }));
 }

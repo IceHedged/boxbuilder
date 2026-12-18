@@ -34,6 +34,35 @@ import { samenvoegen } from "./samenvoegen";
 import { greepStap } from "./greep";
 import { GROEP_KNOP } from "../modulair/modules";
 import { materiaalVan, metVastePanelen, vastePanelen, werkstukStaat, type Staat, type VastPaneel } from "./werkstuk";
+import { KRAFT_KLEUR, KRAFT_RAND, tegenkasjerenKanten } from "../materiaal";
+import type { Bekledingsvlak } from "../bekleding/vlakken";
+import type { PapierPerVlak } from "../bekleding/papier";
+
+/** H27.23, TG2: het id van de papiersoort "kraftpapier" in het ontwerp van de stap Tegenkasjeren (niet in het bestand). */
+const KRAFT = "kraft";
+
+/**
+ * H27.23, TG2 (V308): de stap "Tegenkasjeren" gebruikt het recept van de plaat (BK3) met het kraftpapier als vel: de
+ * kale kant krijgt een vel van de plaat min 2 rondom (omslag −2, zoals de spiegel van een dek) in de kleur van kraft.
+ */
+function kraftVel(o: Ontwerp, r: TemplateResultaat, vlak: string): { papier: PapierPerVlak[]; vlakken: Bekledingsvlak[] } {
+  const kant = tegenkasjerenKanten(o, r).find((k) => k.vlak === vlak);
+  const metKraft = (v: Bekledingsvlak): Bekledingsvlak => {
+    if (v.id !== vlak || !v.extra?.plaat || !kant) return v;
+    const { inslag: _i, gat: _g, zonderOmslag: _z, ...plaat } = v.extra.plaat;
+    // de plaat van het vlak kan al een binnenmaat zijn (de onderkant: de plaat min de spiegelrand): de omslag zo dat
+    // het vel de maat van het karton min 2 rondom krijgt (V308: 198 × 128 → 194 × 124)
+    const langs = Math.abs(plaat.lengte - kant.lengte) <= Math.abs(plaat.lengte - kant.breedte) ? kant.lengte : kant.breedte;
+    return { ...v, extra: { ...v.extra, plaat: { ...plaat, omslag: (langs - 2 * KRAFT_RAND - plaat.lengte) / 2 } } };
+  };
+  const rK: TemplateResultaat = { ...r, bekleding: r.bekleding.map(metKraft) };
+  const oK: Ontwerp = {
+    ...o,
+    papiersoorten: [...(o.papiersoorten ?? []), { id: KRAFT, naam: KRAFT, kleur: KRAFT_KLEUR, vellen: [] }],
+    bekleding: [...(o.bekleding ?? []), { papier: KRAFT, vlakken: vlak, methode: "automatisch" }],
+  };
+  return { papier: berekenPapier(oK, rK), vlakken: handleidingVlakken(oK, rK) };
+}
 
 /** AR1: het recept per soort stap. */
 const RECEPT: Record<HStap["soort"], Recept> = {
@@ -85,7 +114,7 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
   const alle = stapelStroken(handleidingBlokken(r), r.linnenScharnieren ?? []);
   // BT1–BT3 (BB5): alleen het papier dat het ontwerp gebruikt
   // H29, IZ2 (bouwplan 0.8.7): ook de kleur van het vouwkarton van de inzetten (BT3: dicht bij karton → een patroon)
-  const gebruikt = [...[...new Set(Object.values(papierVan).filter((x): x is string => !!x))].map((id) => soort.get(id)?.kleur).filter((k): k is string => !!k), ...(r.modulair?.inzetten ?? []).map((z) => vouwkartonKleur(o, z))];
+  const gebruikt = [...[...new Set(Object.values(papierVan).filter((x): x is string => !!x))].map((id) => soort.get(id)?.kleur).filter((k): k is string => !!k), ...(r.modulair?.inzetten ?? []).map((z) => vouwkartonKleur(o, z)), ...(stappen.some((x) => x.kraft) ? [KRAFT_KLEUR] : [])];
   const kleuren = kiesKleuren(gebruikt);
   const fouten: string[] = [];
   // HM4, N52: de plaat van de kast per onderdeel, uit de samenvoegingen
@@ -119,6 +148,8 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
     const alGekanteld = !!kd && ligt.has(kd);
     const blijft = !!kd && blijftLiggen(index, kd);
     const voor = staat[stap.nummer - 1]!;
+    // H27.23, TG2: de stap Tegenkasjeren: het kraftvel op de kale kant
+    const kraft = stap.kraft && stap.vlak ? kraftVel(o, r, stap.vlak) : undefined;
     const c: ReceptContext = {
       o,
       r,
@@ -127,12 +158,13 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
       onderdelen,
       samenvoegingen,
       alle,
-      vlakken,
-      papier,
+      vlakken: kraft?.vlakken ?? vlakken,
+      papier: kraft?.papier ?? papier,
       t: o.instellingen.t ?? 2,
       alGekanteld,
       samen,
       materiaalVan: (vlak, n) => {
+        if (kraft && vlak === stap.vlak) return { soort: "papier", rol: KRAFT, kleur: KRAFT_KLEUR, vlak, stap: n };
         const rol = papierVan[vlak];
         const p = rol ? soort.get(rol) : undefined;
         return rol && p ? { soort: p.soort === "linnen" ? "linnen" : "papier", rol, kleur: p.kleur, vlak, stap: n } : undefined;
@@ -184,6 +216,7 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
       beelden = [];
     }
     if (beelden.length === 0) beelden = reserve(c);
+    if (kraft) beelden = kraftBeelden(c, beelden);
     // BR5: papier nooit door karton (afronding van de uitslag)
     for (const b of beelden) papierBuitenKarton(b.papier, b.delen.filter((x) => x.blok.materiaal === "karton" && !x.blok.volgt).map((x) => x.blok));
     // OM1 (stap J, blinde lezer): "Draai om" alleen als het deel nog niet omgedraaid ligt. Liet de vorige stap het deel
@@ -305,7 +338,7 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
       kop: stap.kop,
       ...(stap.nieuwOnderdeel && x ? { onderdeel: { sleutel: x.naam ?? `onderdeel.${x.id}` } } : {}),
       ...(stap.herhaling ? { herhaling: stap.herhaling } : {}),
-      nodig: nodigVan(c, papier),
+      nodig: nodigVan(c, kraft?.papier ?? papier),
       beelden,
     });
   }
@@ -342,6 +375,30 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
   return { model, staat, stappen, fouten };
 }
 
+/** TG2 (V308): de eigen zinnen van de stap Tegenkasjeren (het vel heet "kraftpapier", geen P-code). */
+const KRAFT_ZIN: Record<string, string> = { "beeld.velNaast": "beeld.kraftNaast", "beeld.velLijm": "beeld.kraftLijm", "beeld.velOpPlaat": "beeld.tegenkasjeren" };
+
+/**
+ * H27.23, TG2 (V308): de beelden van het recept van de plaat met het kraftpapier als vel krijgen hun eigen zin en de
+ * naam "kraftpapier" (geen P-code: het vel staat niet in de papierlijst, maar onder Hulpmiddelen); het laatste beeld het
+ * symbool "drogen" (onder een gewicht, "Je hebt nodig": Gewicht).
+ */
+function kraftBeelden(c: ReceptContext, beelden: Beeld[]): Beeld[] {
+  const laag = c.vlakken.find((v) => v.id === c.stap.vlak)?.extra?.laag ?? c.stap.vlak;
+  const labels = new Set(c.papier.flatMap((x) => x.keuzes).filter((k) => k.laag === laag).flatMap((k) => k.optie.delen.map((d) => d.label ?? "")).filter((x) => x));
+  return beelden.map((b, i) => {
+    const code = b.zin.waarden?.code;
+    const eigen = typeof code === "string" && labels.has(code) ? KRAFT_ZIN[b.zin.sleutel] : undefined;
+    const { code: _c, ...waarden } = b.zin.waarden ?? {};
+    return {
+      ...b,
+      ...(eigen ? { zin: { ...b.zin, sleutel: eigen, waarden } } : {}),
+      ...(b.actieNaam?.code && labels.has(b.actieNaam.code) ? { actieNaam: { sleutel: "rolkort.kraft" } } : {}),
+      ...(i === beelden.length - 1 && !b.symbolen.some((x) => x.soort === "drogen") ? { symbolen: [...b.symbolen, { soort: "drogen" as const, tekst: "10 min" }] } : {}),
+    };
+  });
+}
+
 /** Een stap zonder recept-beeld (mag niet voorkomen; de beeldcontrole meldt het): het werkstuk van de stap. */
 function reserve(c: ReceptContext): Beeld[] {
   const uit = new Beelden(c, c.stap.onderdeel ?? c.stap.samenvoeging ?? c.stap.id);
@@ -359,7 +416,9 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
     .filter((d) => codes.includes(d.code) && d.aantal > 0)
     .map((d) => ({ code: d.code, naam: { sleutel: d.naam ?? `deel.${c.r.template}.${d.code}`, sleutels: {} } as Tekst, aantal: s.delen?.[d.code]?.length ?? d.aantal, maat: `${String(d.lengte).replace(".", ",")} × ${String(d.breedte).replace(".", ",")}` }));
   const uitPapier: Nodig["papier"] = [];
-  if (s.vlak) {
+  // H27.23, TG2 (V308): het kraftpapier staat onder Hulpmiddelen (niet in de papierlijst): "Kraftpapier 194 × 124"
+  const kraft = s.kraft && s.vlak ? papier.flatMap((x) => x.keuzes).find((k) => k.laag === (c.vlakken.find((v) => v.id === s.vlak)?.extra?.laag ?? s.vlak))?.optie.delen[0] : undefined;
+  if (s.vlak && !s.kraft) {
     const m = c.materiaalVan(s.vlak, s.nummer);
     // H16.3: de kraagdoos houdt zijn laag-ids in de papierkeuzes
     const laag = c.vlakken.find((v) => v.id === s.vlak)?.extra?.laag ?? s.vlak;
@@ -398,6 +457,7 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
   else if (s.soort !== "klaar" && !((sv) => sv?.cel || sv?.blijftIn || sv?.id.startsWith("ladePassen"))(c.samenvoegingen.find((x) => x.id === s.samenvoeging))) hulp.push(zin("hulp.lijm"));
   if (s.soort === "bekleed" || s.soort === "scharnieren" || s.scharnieren.length) hulp.push(zin("hulp.vouwbeen"));
   if (s.soort === "bouw") hulp.push(zin("hulp.winkelhaak"));
+  if (kraft) hulp.push(zin("hulp.kraft", { maat: `${g(kraft.b)} × ${g(kraft.h)}` }));
   if (s.drogen) hulp.push(zin("hulp.gewicht"));
   // H28, MG4, MG10: de magneetstap: het mes voor de inkepingen en de magneten (en staalplaatjes, MG3) uit de stuklijst
   if (s.magneet || s.vanger) {

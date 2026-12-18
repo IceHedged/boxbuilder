@@ -3343,5 +3343,12 @@
   "looprichting.y": "y",
   "looprichting.vrij": "free",
   "box.handeling.looprichting": "grain direction",
-  "box.handeling.tegenkasjeren": "counter-lining"
+  "box.handeling.tegenkasjeren": "counter-lining",
+  "hkop.tegenkasjeren": "{onderdeel}: counter-lining",
+  "huitleg.tegenkasjeren": "Glue the kraft paper onto the bare side, 2 mm from the edge. Let it dry under a weight. Then cover the other side: both sides then pull equally and the board stays flat.",
+  "beeld.tegenkasjeren": "Lay the kraft paper on the bare side of {plaat}, 2 mm inside the edge.",
+  "beeld.kraftNaast": "Lay the kraft paper next to {actie}, glue side up; glue it.",
+  "beeld.kraftLijm": "Lay the kraft paper flat, glue side up; glue it.",
+  "rolkort.kraft": "kraft paper",
+  "hulp.kraft": "Kraft paper {maat}"
 }

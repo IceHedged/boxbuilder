@@ -17,6 +17,9 @@ import { isWeigering, pasToe } from "../src/boxbuilder/kern/modulair/gereedschap
 import { dikteDoel, dikteVanDoel } from "../src/boxbuilder/kern/modulair/bediening";
 import { GEREEDSCHAP_MODULE } from "../src/boxbuilder/kern/modulair/register";
 import { handelingVan } from "../src/boxbuilder/ui/geschiedenis";
+import { readFileSync } from "node:fs";
+import { dekking, gvFouten, handleidingStappen, volgordeFouten } from "../src/boxbuilder/kern/handleiding";
+import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 
 /** Een ontwerp met een veranderd niveau `i` in vak `sleutel` van de doos. */
 const metNiveau = (o: Ontwerp, sleutel: string, i: number, f: (n: Niveau) => Niveau): Ontwerp => {
@@ -336,5 +339,42 @@ describe("27.23 LP1: de looprichting die de app koos blijft bekend als de gebrui
     expect([deel(o).looprichting, deel(o).appLooprichting]).toEqual(["x", "y"]);
     // zonder keuze: geen appLooprichting (de uitvoer verandert niet, DI6)
     expect("appLooprichting" in deel(voorbeeld("leeg"))).toBe(false);
+  });
+});
+
+describe("27.23 TG2: de stap Tegenkasjeren in de handleiding (V308)", () => {
+  // tests/fixtures/0.9.2/dichte-bovenkant.boxbuilder: de dichte bovenkant DK1 198 × 128, papier boven, onder kaal
+  const bestand = (leesOntwerp(readFileSync("tests/fixtures/0.9.2/dichte-bovenkant.boxbuilder", "utf8")) as { ontwerp: Ontwerp }).ontwerp;
+  const o: Ontwerp = { ...bestand, tegenkasjeren: ["dek.bak.1.onder"] };
+  const r = berekenTemplate(o);
+  const stappen = handleidingStappen(o, r);
+  it("de stap komt vóór \"bovenkant bekleden\" van DK1, snijdt DK1 en heeft drogen (10 min onder gewicht)", () => {
+    const i = stappen.findIndex((s) => s.kraft);
+    expect(i).toBeGreaterThan(0);
+    const s = stappen[i]!;
+    expect([s.id, s.soort, s.vlak, s.bouw, s.kop.sleutel, s.uitleg.sleutel, s.drogen?.sleutel, s.aanzicht.omgedraaid]).toEqual(["dek.bak.1.tegenkasjeren:dek.bak.1.onder", "bekleed", "dek.bak.1.onder", ["DK1"], "hkop.tegenkasjeren", "huitleg.tegenkasjeren", "drogen.kort", true]);
+    expect(stappen[i + 1]!.id).toBe("dek.bak.1.buiten:dek.bak.1.boven");
+    expect(stappen[i + 1]!.bouw).toEqual([]);
+    expect([dekking(o, r, stappen), volgordeFouten(o, r, stappen), gvFouten(o, r, stappen)]).toEqual([[], [], []]);
+  });
+  it("zonder de keuze geen stap; de handleiding is dan die van 0.9.1 (DI6)", () => {
+    expect(handleidingStappen(bestand, berekenTemplate(bestand)).some((s) => s.kraft)).toBe(false);
+    expect(handleidingStappen(bestand, berekenTemplate(bestand)).map((s) => s.id)).toEqual(stappen.filter((s) => !s.kraft).map((s) => s.id));
+  });
+  it("de beelden: omdraaien, het kraftpapier lijmen, op de kale kant (drogen), terugdraaien; Nodig: kraftpapier 194 × 124 en een gewicht", () => {
+    const m = maakBeeldmodel(o, r, { camera: false });
+    expect(m.fouten).toEqual([]);
+    const st = m.model.stappen.find((x) => x.id === "dek.bak.1.tegenkasjeren:dek.bak.1.onder")!;
+    expect(st.beelden.map((b) => [b.soort, b.zin.sleutel])).toEqual([
+      ["omdraaien", "beeld.omdraaien"],
+      ["lijmen", "beeld.kraftNaast"],
+      ["plaatsen", "beeld.tegenkasjeren"],
+      ["omdraaien", "beeld.draaiTerug"],
+    ]);
+    expect(st.beelden[2]!.symbolen.map((x) => x.soort)).toContain("drogen");
+    expect(st.beelden[2]!.papier.every((p) => p.materiaal.rol === "kraft" && p.materiaal.kleur === "#c9a36b")).toBe(true);
+    expect(st.nodig.papier).toEqual([]);
+    expect(st.nodig.hulp.map((h) => h.sleutel)).toEqual(["hulp.lijm", "hulp.vouwbeen", "hulp.kraft", "hulp.gewicht"]);
+    expect(st.nodig.hulp.find((h) => h.sleutel === "hulp.kraft")!.waarden).toEqual({ maat: "194 × 124" });
   });
 });
