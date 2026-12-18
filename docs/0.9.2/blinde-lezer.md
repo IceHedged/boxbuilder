@@ -51,7 +51,7 @@ Een herstel van deze drie verandert de beelden van bestaande kaarten (G22, W7). 
 
 De lezer: "In de beelden en in 1a staat nergens een dikte … ik moet het vel erbij pakken om te weten welk karton ik vasthoud." DI4 zet de dikte in de stuklijst, op de vellen ("Grijsbord 1,5 mm") en in het snijoverzicht, maar niet in de kolom NODIG van een stap.
 
-Herstel (voorlopig, **V314**): NODIG noemt bij een kartondeel met een eigen dikte die dikte achter de maat: "TB1  Tussenbodem  1×  117 × 148  3 mm dik" (en: "3 mm thick"). Een deel met t krijgt niets, dus de uitvoer van elk ontwerp zonder eigen dikte blijft gelijk (DI6).
+Herstel (voorlopig, **V314**): NODIG noemt bij een kartondeel met een eigen dikte die dikte op een regel onder de maat: onder "TB1  Tussenbodem  1×  117 × 148" staat "3 mm dik" (en: "3 mm thick"). Eerst stond zij achter de maat; dan brak "3 mm" / "dik" over twee regels (gezien in stap H). Een deel met t krijgt niets, dus de uitvoer van elk ontwerp zonder eigen dikte blijft gelijk (DI6).
 
 - Kern: `Nodig.karton[].dikte` (`kern/instructie/stappen.ts`, `nodigVan`); tekening: `teken/stapblad.ts`; tekst `nodig.dikte` in `nl.json` en `en.json`.
 - Test: `tests/h27-092-kern.test.ts`, "DI4, V314": TB1 3, MA1 1,5, A zonder; de Lege basisdoos zonder.
