@@ -412,7 +412,7 @@ describe("27.23 DI3 (MT53, stap F): de uitslag en de recepten rekenen met de eig
   it("de tabel \"Welke dikte\" (rij H3, H15) en V310 noemen het kruisvel van de bak van 4 zoals de kern het rekent", () => {
     const doc = readFileSync("docs/Boxbuilder – bekleedregels kartonnage.md", "utf8").split(/\r?\n/);
     const r = berekenTemplate(naaiBak(4));
-    const [b4, h4] = berekenPapier(naaiBak(4), r).flatMap((p) => p.keuzes).find((k) => k.laag === "losseBak.buiten")!.optie.delen.map((d) => [d.b, d.h])[0];
+    const [b4, h4] = berekenPapier(naaiBak(4), r).flatMap((p) => p.keuzes).find((k) => k.laag === "losseBak.buiten")!.optie.delen.map((d) => [d.b, d.h])[0]!;
     const rij = doc.find((l) => l.startsWith("| H3, H15 (bekleding")) ?? "";
     expect(rij).toContain(`kruisvel ${b4} × ${h4} (met t: 251 × 282`);
     expect(doc.find((l) => l.startsWith("| V310 |")) ?? "").toContain(`kruisvel ${b4} × ${h4} (met t: 251 × 282)`);
