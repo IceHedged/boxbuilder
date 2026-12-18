@@ -1,8 +1,8 @@
 // Bouwplan 0.9, ronde 0.9.1 "materiaal" (versie 0.9.2), stap B (MT50): de regels DI1–DI6, LP1–LP3 en TG1–TG2 staan in
 // het regeldocument (27.23), elk met een voorbeeld met getallen. Deze test rekent de getallen na met de bouwstenen van
 // H11 en de maten van H27 (`cellenVan`, `losseBakMaten`, `bouwBak`, `bouwLade`, `dekPlaat`), met de eigen dikte als t.
-// De kern zelf (het veld `dikte`) toetst stap C. Ook: de tabel "Welke dikte", het gegevensmodel, de voorlopige
-// besluiten (27.24), de stand 0.9.2 (27.10) en G25 (DI, LP en TG staan alleen hier).
+// De kern zelf (het veld `dikte`) toetst stap C. Ook: de tabel "Welke dikte", het gegevensmodel, de besluiten
+// (27.24), de stand 0.9.2 (27.10) en G25 (DI, LP en TG staan alleen hier).
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { rondKarton } from "../src/boxbuilder/kern/afronden";
@@ -22,7 +22,7 @@ const tussen = (van: string, tot?: string) => {
   return heel.slice(a, b < 0 ? undefined : b);
 };
 const h2723 = tussen("### 27.23 Materiaal", "### 27.24");
-const h2724 = tussen("### 27.24 Voorlopige besluiten 0.9.2", "## 28. Magneetsluiting");
+const h2724 = tussen("### 27.24 Besluiten 0.9.2", "## 28. Magneetsluiting");
 const stand = heel.split(/\r?\n/).find((r) => r.startsWith("**Stand 0.9.2**")) ?? "";
 const rij = (deel: string, c: string) => deel.split(/\r?\n/).find((r) => r.startsWith(`| ${c} |`)) ?? "";
 const reeks = (v: string, a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => `${v}${a + i}`);
@@ -48,7 +48,7 @@ describe("27.23: de regels staan er, elk met een voorbeeld (MT50)", () => {
   it("de paragraaf staat tussen 27.22 en 28, met de bron en de voorbeelden", () => {
     expect(h2723).toContain("**Voorstel 0.9.2**");
     expect(heel.indexOf("### 27.22 Herstel van 0.8.7")).toBeLessThan(heel.indexOf("### 27.23 Materiaal"));
-    expect(heel.indexOf("### 27.24 Voorlopige")).toBeLessThan(heel.indexOf("## 28. Magneetsluiting"));
+    expect(heel.indexOf("### 27.24 Besluiten")).toBeLessThan(heel.indexOf("## 28. Magneetsluiting"));
     for (const x of ["F8a", "F11c", "MR10", "I12", "E6", "B3", "G22", "E2", "`tests/h27-092.test.ts`", "`docs/0.9.2/schets/`"]) expect(h2723, x).toContain(x);
   });
   it.each([...reeks("DI", 1, 6), ...reeks("LP", 1, 3), ...reeks("TG", 1, 2)])("%s heeft een rij met een voorbeeld met getallen", (c) => {
@@ -224,7 +224,7 @@ describe("27.23: LP en TG, de voorbeelden rekenen na", () => {
   });
 });
 
-describe("27.23, 27.24: het gegevensmodel en de voorlopige besluiten", () => {
+describe("27.23, 27.24: het gegevensmodel en de besluiten", () => {
   it("het gegevensmodel noemt elk nieuw veld en de drie meldingen", () => {
     const gm = tussen("**Gegevensmodel 0.9.2 (G21).**", "### 27.24");
     for (const x of ["`LosseBak.dikte`", "`Lade.dikte`", "`Dek.dikte`", "`Deur.dikte`", "`Niveau.dragerDikte`", "`Dek.dragerDikte`", "`Plaat.dikte`", "`Ontwerp.looprichting`", "`Ontwerp.tegenkasjeren`", "`dikteCel`", "`looprichtingDwars`", "`kromTrekken`"]) expect(gm, x).toContain(x);
