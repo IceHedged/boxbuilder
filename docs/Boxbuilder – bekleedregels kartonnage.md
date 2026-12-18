@@ -2880,6 +2880,8 @@ Alle pasregels gelden **na** het bekleden; de app telt p al mee. Door het afrond
 | R7 | De silhouetten in de kolom NODIG op schaal en compleet; "De tafel;" onder de symbolen als zin | PC-7, PC-8 | 0.9 (kandidaat) |
 **Stand 0.9.0** (bouwplan 0.9, ronde 0.9.0; de rijen hierboven blijven zoals bij 0.8.8 staan). R1–R7 zijn de regels HT1–HT7 (25.13). F-1 is HT8. Het vouwsymbool (E-3, in F11) is VT1 en VT2 (25.13). F7 is PN1–PN3 (28.12) en MF1–MF3 (28.13). De andere functies: F8a en F11c (looprichting, tegenkasjeren) in ronde 0.9.1; F1, F4a en F11a in 0.9.2; F4b–d, F5 en F6 in 0.9.3; F2 en F3 in 0.9.4; F10a en F11b in 0.9.5; F10b en F9 in 0.9.6; F8b (schuin of gebogen dragen) is bewaard voor 1.0 (K3).
 
+**Stand 0.9.2** (bouwplan 0.9, ronde 0.9.1 "materiaal", versie 0.9.2; de rijen hierboven blijven staan). F8a (eigen borddikte, MR10) is DI1–DI6 en F11c (looprichting en tegenkasjeren, I12) is LP1–LP3 en TG1–TG2, in 27.23; de voorlopige besluiten in 27.24 (V297–V309).
+
 ### 27.11 Botsingen met het plan en de mockup
 
 Waar het plan en een bestaand hoofdstuk botsen, geldt het bestaande hoofdstuk (bouwplan E2). De mockup is een voorbeeld van het gedrag, geen bron (G8).
@@ -3196,6 +3198,89 @@ De gebruiker is akkoord met elk voorstel. Bij V2 geldt: zo laten, en het draagvl
 | V235 | (stap H) LG-1: in het proefbeeld van de ladevanger liggen de twee magneten in de tekening; door de doorzichtige lade (een geest, V222) heen zijn ze te zien | Sieradendoos met ladevanger 2g | HS27, HS22, V222 |
 | V236 | (stap H) LG-6, LG-7, F-4: de legenda zegt dat streepjes ook een snijlijn zijn en dat streep-punt het midden van een deel is; bij de kubus staat dat een zijde zonder V of B onder of achter ligt (in drie regels). Gebruikt de handleiding nummers bij pijlen (HS28), dan staat onder de symbolen een cirkel met 1: "Volgorde van de pijlen: eerst 1, dan 2" | – | HS21, HS23, HS28 |
 | V237 | (stap H) HS27b: is een plaat met een gat (stukken, OP7) een geest en bedekt een vel dat nog niet is ingesneden het gat, dan tekent de geest de randen van het gat niet (anders lezen ze als het ingesneden gat in het vel). De randen van de stukken die geen geest zijn, blijven | Doos met venster 11c, 11d: de gestippelde rechthoek in het gat is weg | HS27, OP7 |
+
+### 27.23 Materiaal: eigen borddikte, looprichting en tegenkasjeren (vanaf 0.9.2)
+
+**Voorstel 0.9.2** (bouwplan 0.9, ronde 0.9.1 "materiaal", versie 0.9.2; 6.1; keuzes K6 en K7 volgens het voorstel). Bron: F8a, F11c, MR10, I12, E6, B3. De regels gelden voor de modulaire doos en de Magneetdoos (`herzien`); de oude kaarten veranderen niet tot ronde 0.9.6 (G22). Een bestaande regel gaat voor (E2): waar dit plan iets anders zegt, staat het verschil in de regel en in 27.24. Een besluit met een V-nummer staat in 27.24 als "Voorlopig 0.9.2" (W6). De test `tests/h27-092.test.ts` rekent elk voorbeeld na met de bouwstenen van H11 en de modules van H27 (MT50). Schetsen: `docs/0.9.2/schets/`.
+
+- De voorbeelden rekenen met t = 2 (de dikte van het ontwerp), p = 0,2 en de voorbeelden van 27.13 en 27.20: de **Naaidoos** (vak 1, niveau 2: cel 118,6 × 149,6 × 52,1; losse bak MA1 112 × 143), de **Doos met luikjes** (klep KL1 75,5 × 85, deurtje DE1 65 × 53), de **Sieradendoos** (lade 253 × 37,5 × 160) en de **Lege basisdoos** (bak 200 × 130 × 70).
+- Met t_d wordt de eigen dikte van een deel bedoeld. Ontbreekt de dikte, dan is t_d = t.
+
+**Eigen borddikte (DI).**
+
+| # | Regel |
+| --- | --- |
+| DI1 | **Het veld** (K6, MR10). Een module en een drager hebben een optioneel veld voor hun dikte van grijsbord: de losse bak (ook de schuifbak), de lade, het dek (tussenbodem, dichte bovenkant, dekseltje, klep), het deurtje; de drager (steun, richel) van een niveau en de deksteunen van een dek. Niet: de inzet (vouwkarton, H29), de schotten, de aanslag, de mal en de basisdoos; die houden t (V300). Ontbreekt het veld, dan geldt t van het ontwerp. Voorbeeld: de Naaidoos zonder het veld: de losse bak rekent met t = 2 (MA1 112 × 143); met `"dikte": 1.5` op de losse bak rekent hij met 1,5 (DI3). |
+| DI2 | **Welke kant groeit.** De dikte groeit weg van de kant die zijn maat van zijn eigenaar krijgt (ME1). **Losse bak en lade:** de buitenmaat volgt de cel en de pasregel (MR4, MS1; LC3, MS8). De dikte groeit dus naar binnen: de binnenmaat verandert (V297; het bouwplan zegt "naar buiten, de binnenmaat blijft": dat botst met MR4 en MS1, zie 27.24). **Dek:** de bovenkant blijft (DK3: de vloer erboven; DK5, MS6: 0,5 onder de wandrand); de dikte groeit naar beneden. **Deurtje:** de buitenkant blijft vlak met de buitenkant van de wand (DT3, K4); de dikte groeit naar binnen. **Drager:** de drager staat tegen de wand; de dikte groeit naar de cel toe. De cel wordt dan smaller en de app meldt dat (melding `dikteCel`; V303). Voorbeeld: de Naaidoos, vak 1, de steunen van niveau 2 met dikte 3: ts = 3 + 0,4 = 3,4; de cel van niveau 1 wordt 149,6 − 2 × 3,4 = 142,8 breed (met t: 144,8), dus 2 smaller: "De steunen in vak 1 zijn 3 mm dik: de cel eronder is 2 mm smaller (142,8 in plaats van 144,8)." De steun zelf blijft 118,5 × 47,5 (MR2); zijn papier: (118,5 + 2 × 8) × (2 × 47,5 + 3) = 134,5 × 98; draagvlak (DR12): 3,4 − 1,1 = 2,3. |
+| DI3 | **Pasregels** (F8a). Elke regel met t gebruikt de dikte van het deel waar de regel over gaat (de tabel "Welke dikte" hieronder). Voorbeeld: de Naaidoos, de losse bak van vak 1 met dikte 1,5: Li = 118,6 − 2 × 1,0 − 2 × 0,2 − 2 × 1,5 = 113,2 → 113; Wi = 149,6 − 2 − 0,4 − 3 = 144,2 → 144; Hi = 52,1 − 1,0 − 0,2 − 1,5 = 49,4 → 49 (MR4, MR5). MA1 113 × 144; MB1 (113 + 2 × 1,5) × (49 + 1,5) = 116 × 50,5 (2×); MC1 144 × 50,5 (2×). Karton buiten 116 × 147 × 50,5; bekleed 116,4 × 147,4 × 50,7, gelijk aan de bak met t = 2: de speling blijft 1,1 per zijde. De bak is binnen 113 × 144 × 49 (met t = 2: 112 × 143 × 48,5). |
+| DI4 | **Stuklijst en kartonindeling** (E6). De regel in de stuklijst toont de dikte. Een deel met een andere dikte komt op een eigen reeks vellen met die dikte ("Grijsbord 1,5 mm", dunste eerst, H24). Het snijoverzicht (HL3) heeft per dikte een eigen regel; het voorblad noemt elke dikte (GB4). Voorbeeld: de Naaidoos met de losse bak van 1,5: MA1 113 × 144 (1×), MB1 116 × 50,5 (2×) en MC1 144 × 50,5 (2×) staan met "1,5" in de stuklijst en op de vellen "Grijsbord 1,5 mm"; A, B, C, K1–K3, SK en ST1 blijven op de vellen van 2 mm. |
+| DI5 | **Bediening.** Het gereedschap Dikte (sneltoets A, voorstel V302) werkt op de module of de drager onder de muis: zoals de diktegreep (B3), maar zonder de vraag "Doorvoeren of Uitzondering" (ME1, H8.4 geldt niet). De optiezone toont de dikte (een getalveld, van 1 tot en met 4 in stappen van 0,5; V301) en de knop "Zoals het ontwerp": die haalt het veld weg. Eén wijziging is één stap in "ongedaan maken". Voorbeeld: de Naaidoos, het gereedschap Dikte op de losse bak, de waarde 1,5: MA1 wordt 113 × 144 (DI3); "Zoals het ontwerp": weer 112 × 143. |
+| DI6 | **Gelijkheid** (G21). Een ontwerp zonder het veld geeft dezelfde uitvoer als 0.9.1. De matrixhash blijft gelijk voor alle bestaande ontwerpen (zoals SD22). Een dikte gelijk aan t geeft dezelfde uitvoer als zonder het veld. Voorbeeld: de 1267 ontwerpen van de matrix (`tests/referenties/matrix-088.json`) en de 36 referenties zijn gelijk; de Naaidoos met `"dikte": 2` op de losse bak: MA1 112 × 143, zoals zonder. |
+
+**Welke dikte** (DI3). De regel gebruikt de dikte van het deel in de tweede kolom; t van het ontwerp blijft voor de rest.
+
+| Regel | Dikte | Voorbeeld (t_d = de eigen dikte) |
+| --- | --- | --- |
+| MR2, DR2, DR12 (steun, richel: ts, papier, draagvlak) | de drager | steun 3: ts = 3,4; papier 134,5 × 98; draagvlak 2,3 (DI2) |
+| MR4, MR5, MR19 (losse bak, schuifbak) | de losse bak | bak 1,5: Li 113, Wi 144, Hi 49 (DI3) |
+| MR18 (de kleinste hoogte van een niveau: 15 + t + p + 1) | de losse bak in die cel | bak 1,5: 15 + 1,5 + 0,2 + 1 = 17,7 (met t: 18,2) |
+| DK3, DK4 (tussenbodem: de steun eronder) | het dek | tussenbodem 3 in de Naaidoos, vak 1, niveau 1 van 48: steun 48 − 0,2 − 3,4 = 44,4 → 44; vloer 44 + 0,2 + 3,4 = 47,6 (gelijk aan t = 2) |
+| DK5, KP8 (bovenste niveau: de deksteun) | het dek | dichte bovenkant 3 in de Naaidoos, vak 2: 99,8 − 0,5 − 3,4 − 0,2 = 95,7 → 95,5; het dek ligt van 95,7 tot 99,1 |
+| DK6 (de maat van het dek) | – (geen t) | vast dek 117 × 148, met elke dikte |
+| DK9 (dikte van een bekleed dek) | het dek | 3 + 2 × 0,2 = 3,4 |
+| KP3, KP4 (klep: de spleet g, het linnen) | de klep en de scharniersteun: g = de grootste van de twee + 1 (V298) | klep 3 in de Doos met luikjes, vak 1: g = 3 + 1 = 4; 89,6 − 4 − 1,0 − 0,4 = 84,2 → 84; klep 75,5 × 84; deksteun 69,8 − 0,5 − 3,4 − 0,2 = 65,7 → 65,5; linnen (4 − 2,4) + 2 × 10 = 21,6 breed, 75,5 − 4 = 71,5 lang |
+| DT3, DT4 (deurtje: de spleet g, het linnen) | het deurtje: g = t_d + 1 (V299) | deurtje 3 in de Doos met luikjes, vak 3: 70 − 0,4 − 1,0 − 4 − 0,4 = 64,2 → 64; deurtje 64 × 53; linnen (4 + 2 × 10) × (53 − 4) = 24 × 49 |
+| LC3 (de lade: bodem en zijwanden, H11.5) | de lade (de diepte D = Wi + t blijft t van de wand) | lade 1,5 in de Sieradendoos: buiten 253 × 37,5 × 160 (gelijk); bodem (253 − 3) × (160 − 3) = 250 × 157; zijwand 157 × 37,5 |
+| LC3, LC4 (het ladevak tussen de steunen) | de drager | – |
+| MG5 (de inkeping voor een magneet: t − d ≥ 0,5) | de plaat met de inkeping | een magneet 10 × 10 × 1,5 in een dekseltje van 1,5: 1,5 − 1,5 = 0 < 0,5: melding (MG5) |
+| H11.1, H11.2, MR27, DR6, DT5, DR4, MR28 (basisdoos, schotten, aanslag, mal, rand van het deksel) | t van het ontwerp (V300) | – |
+
+**Looprichting (LP).**
+
+| # | Regel |
+| --- | --- |
+| LP1 | **Per deel** (F11c, I12). Elk kartondeel en elk deel van papier, linnen en vouwkarton heeft een looprichting: "x" (langs de lengte van het deel, de x van zijn uitslag), "y" (langs de breedte) of "vrij". De app kiest hem: papier en linnen volgens H5 en A11, vouwkarton volgens V147, zoals nu (`Uitslagdeel.looprichting`; null = vrij). Karton is standaard vrij: H5 geeft geen regel voor grijsbord en de indeling (H24) legt een kartondeel nu ook zonder looprichting (V304). De gebruiker kan de looprichting per deel vastzetten op x, y of vrij. De indeling houdt zich eraan: een deel met een looprichting draait op een vel met een looprichting alleen 0° of 180° (H5.1, B5; SM2). Voorbeeld: de Lege basisdoos, het buitenpapier P1 (kruis, 382 × 312): y, langs de hoogte van de lange armen (H5); de bodem A (200 × 130): vrij; A vastgezet op x: A ligt op A5 met de lengte langs de looprichting van het vel (N21). |
+| LP2 | **Tekening.** De aftekentekening en de indeling tonen de looprichting van elk deel met x of y als een pijl met het teken ≋ in het deel (voorstel V306; schets `docs/0.9.2/schets/looprichting.svg`). Een vrij deel heeft geen pijl. Het snijoverzicht (HL3) noemt de looprichting in de kolom "Looprichting" (nu altijd "–"). Een nieuw teken komt pas na het akkoord van STOP 1 (W17). Voorbeeld: de Lege basisdoos: op het vel van P1 één pijl ≋ langs de y van de uitslag; op de vellen van het grijsbord geen pijl (alles vrij). |
+| LP3 | **Melding "Looprichting dwars".** Een deel met een looprichting x of y, langer dan 150 (de langste zijde), waarvan de looprichting dwars staat op zijn vouwlijn of buiglijn, krijgt de melding "Looprichting dwars" met de remedie "Draai het deel op het vel". De vouwlijn is de richting die H5, A11 of V147 voor het deel vraagt; de buiglijn van een kartondeel is zijn rand met een linnen scharnier (V305). Voorbeeld: de Lege basisdoos, P1 (382 × 312) vastgezet op x: 382 > 150 en dwars op de hoogte van de lange armen: "Looprichting dwars: P1 loopt dwars op zijn vouwlijn." De klep KL1 van de Doos met luikjes (75,5 × 85) vastgezet dwars op het scharnier: geen melding (85 < 150). |
+
+**Tegenkasjeren (TG).**
+
+| # | Regel |
+| --- | --- |
+| TG1 | **Melding** (K7, F11c, I12). Een kartondeel groter dan 100 cm² (de lengte × de breedte van het karton) dat maar aan één kant bekleed is, krijgt de melding "Deze plaat kan krom trekken" met de remedie "Tegenkasjeren". Aan één kant bekleed: het bekledingsvlak van de ene kant heeft papier of linnen, dat van de andere kant niet, en die kant is niet over haar hele vlak op een ander deel gelijmd (V307). Elk dek is al aan beide kanten bekleed (DK9); de melding is voor de uitzonderingen (K7). Voorbeeld: de Lege basisdoos met een dichte bovenkant (198 × 128; 198 × 128 = 25 344 mm² = 253,44 cm² > 100) en geen papier op de onderkant: melding. De dichte bovenkant van de Doos met luikjes (DK1 76,5 × 88 = 67,32 cm²) zonder papier onder: geen melding. |
+| TG2 | **Remedie.** Kiest de gebruiker "Tegenkasjeren", dan krijgt de stuklijst een vel kraftpapier van de maat van de plaat min 2 rondom (onder Hulpmiddelen, V308). De handleiding krijgt de stap "tegenkasjeren": het kraftpapier op de kale kant, vóór het bekleden van de andere kant, met het symbool "drogen" en een gewicht. Voorbeeld: de dichte bovenkant van 198 × 128: kraftpapier (198 − 2 × 2) × (128 − 2 × 2) = 194 × 124; de stap "Tegenkasjeren" komt vóór "dichte bovenkant bekleden" (schets `docs/0.9.2/schets/tegenkasjeren.svg`). |
+
+**Gegevensmodel 0.9.2 (G21).** Elk nieuw veld is optioneel; een bestand zonder deze velden opent zoals in 0.9.1 (DI6). Een bestand met een veld dat de app niet kent, opent met een melding en zonder het veld (G21).
+
+| Veld | Nu (0.9.1) | 0.9.2 | Regel |
+| --- | --- | --- | --- |
+| `LosseBak.dikte`, `Lade.dikte`, `Dek.dikte`, `Deur.dikte` | – | nieuw, optioneel: een getal van 1 tot en met 4, in stappen van 0,5 (V301) | DI1, DI5 |
+| `Niveau.dragerDikte` (de drager van het niveau), `Dek.dragerDikte` (de deksteunen en de scharniersteun) | – | nieuw, optioneel, zoals hierboven | DI1, DI2 |
+| `Plaat.dikte` (kern) | – (de stuklijst geeft elke regel t) | nieuw, optioneel: de eigen dikte van het deel; de stuklijst neemt haar over (`Stukregel.dikte`) | DI4 |
+| `Ontwerp.looprichting` | – | nieuw, optioneel: per deel (de sleutel van het deel in de indeling: `karton:<code>` of het id van het papierdeel) `"x"`, `"y"` of `"vrij"` | LP1 |
+| `Ontwerp.tegenkasjeren` | – | nieuw, optioneel: de lijst van de kale kanten (het id van het bekledingsvlak, H15.2) waar de gebruiker de remedie koos | TG2 |
+| `kern/bestand.ts` (zod) | het schema van de boom | + de velden hierboven | G21 |
+| Meldingen | `kader-*`, `inzet*`, … | + `dikteCel` (DI2), `looprichtingDwars` (LP3), `kromTrekken` (TG1), elk met een remedie (AR10) | DI2, LP3, TG1 |
+
+### 27.24 Voorlopige besluiten 0.9.2
+
+**Voorlopig 0.9.2** (bouwplan 0.9, ronde 0.9.1, W6). Elk besluit staat ook in de tabel "Voorlopig" van `docs/status/0.9.2-materiaal.md`, met de stap. De gebruiker beslist bij STOP 1.
+
+| # | Besluit (voorlopig 0.9.2) | Getal | Regel |
+| --- | --- | --- | --- |
+| V297 | **Verschil met het bouwplan (E2).** K6 en DI2 van het bouwplan zeggen: "De dikte groeit naar buiten, de binnenmaat blijft (B3)." Voor een module in een cel botst dat met MR4 en MS1 (besluit B4: de buitenmaat volgt de cel, met 1,0 speling) en met LC3 en MS8 (de lade). Voorstel: de bestaande regels gaan voor. Een losse bak en een lade houden hun buitenmaat; de dikte gaat naar binnen. Bij een dek, een deurtje en een drager gaat de dikte weg van de vaste kant (DI2). De andere weg (de binnenmaat blijft, de buitenmaat groeit) maakt een dikkere bak te groot voor zijn cel: bak 3 in de Naaidoos: 112 + 2 × 3 + 0,4 = 118,4 in een cel van 118,6: speling 0,1 < 1,0 | bak 1,5: buiten 116,4 × 147,4 (gelijk), binnen 113 × 144 (was 112 × 143) | DI2, DI3, MR4 |
+| V298 | KP3, KP4: de spleet aan de scharnierzijde van een klep is g = de grootste dikte van de klep en de scharniersteun + 1. Bij gelijke dikte is dat g = t + 1 (H11.3). Zo blijft tussen de klep en de scharniersteun ten minste 1 − 2p = 0,6 | klep 3, steun 2: g = 4; klep 2, steun 3: g = 4 (de spleet klep–steun 0,6) | KP3, KP4 |
+| V299 | DT3, DT4: de spleet aan de scharnierzijde van een deurtje is g = de dikte van het deurtje + 1; de buitenkant blijft vlak met de wand. De aanslag (DT5) houdt t | deurtje 3: g = 4; 64 × 53 | DT3, DT4 |
+| V300 | DI1: de schotten (H11.2, MR27, DR6), de aanslag (DT5), de mal (DR4) en de basisdoos houden t van het ontwerp. De schotten in een losse bak met een eigen dikte ook (een schot is geen module) | – | DI1 |
+| V301 | DI5: een dikte is 1, 1,5, 2, 2,5, 3, 3,5 of 4. Een andere waarde weigert het veld, met de reden "Kies een dikte van 1 tot en met 4, in stappen van 0,5". Een dikte gelijk aan t blijft staan en geeft dezelfde uitvoer (DI6) | – | DI5, DI6 |
+| V302 | DI5: het gereedschap heet "Dikte", met de sneltoets A (vrij; D is de deellijn). Het staat bij de modulaire gereedschappen, na Greep | – | DI5 |
+| V303 | DI2: de melding `dikteCel` komt alleen als de drager dikker is dan t (de cel wordt smaller). Een dunnere drager maakt de cel groter: geen melding. De remedie: "Kies 'Zoals het ontwerp' als de cel haar maat moet houden" | steun 3: 2 smaller: melding; steun 1,5: 1 groter: geen melding | DI2 |
+| V304 | LP1: karton is standaard "vrij", zoals de indeling sinds 0.6 (H24). Zo veranderen de vellen grijsbord van de bestaande ontwerpen niet (DI6, G22). Kiest de gebruiker bij STOP 1 dat de app voor karton zelf een looprichting kiest (een wand langs de hoogte, een plaat met een scharnier langs het scharnier), dan veranderen de grijsbordvellen van de modulaire kaarten | – | LP1 |
+| V305 | LP3: de vouwlijn is de richting die de app voor het deel kiest (H5, A11, V147); de buiglijn van een kartondeel is zijn rand met een linnen scharnier (een klep, een deurtje, de platen van de kast). "Langer dan 150" is de langste zijde. Is de looprichting van het deel of van het vel onbekend, dan geen melding | P1 382 × 312 vastgezet op x: melding | LP3 |
+| V306 | LP2: de pijl ligt in het midden van het deel, langs de looprichting, 12 mm op papier, met een punt aan beide einden; het teken ≋ staat in het midden van de pijl, 3 mm hoog. Is het deel kleiner dan 20 mm op papier, dan staat de pijl naast het label. De pijl raakt geen label en geen maat (BC39). Alleen op de kaarten van `herzien` (G22) | 12 mm, ≋ 3 mm | LP2, BC39 |
+| V307 | TG1: een kant is bekleed als haar bekledingsvlak een laag met papier of linnen heeft (H15). Een kant die over haar hele vlak op een ander deel ligt (de bodem op de binnenbodem, een plaat die op een andere plaat gelijmd is) telt als bekleed. De 100 cm² gelden voor de maat van het karton in de stuklijst (afgerond, H1.1) | 198 × 128 = 253,44 cm² | TG1 |
+| V308 | TG2: het kraftpapier staat in de stuklijst onder Hulpmiddelen (zoals de magneetfolie, 28.13), met de maat; de handleiding gebruikt het recept "plaat bekleden" (BK3) met het kraftpapier als vel en een eigen zin. De keuze staat in het ontwerp als het id van de kale kant (`Ontwerp.tegenkasjeren`) | 194 × 124 | TG2 |
+| V309 | DI, LP, TG gelden in deze ronde voor de kaarten van `herzien` (modulair, magneetdoos). Een oude kaart heeft geen veld voor een eigen dikte; haar tekeningen krijgen geen pijl en geen nieuwe melding (G22) | – | G22 |
 
 ## 28. Magneetsluiting (vanaf 0.8.5)
 
