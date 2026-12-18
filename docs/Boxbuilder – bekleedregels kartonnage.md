@@ -2880,7 +2880,7 @@ Alle pasregels gelden **na** het bekleden; de app telt p al mee. Door het afrond
 | R7 | De silhouetten in de kolom NODIG op schaal en compleet; "De tafel;" onder de symbolen als zin | PC-7, PC-8 | 0.9 (kandidaat) |
 **Stand 0.9.0** (bouwplan 0.9, ronde 0.9.0; de rijen hierboven blijven zoals bij 0.8.8 staan). R1–R7 zijn de regels HT1–HT7 (25.13). F-1 is HT8. Het vouwsymbool (E-3, in F11) is VT1 en VT2 (25.13). F7 is PN1–PN3 (28.12) en MF1–MF3 (28.13). De andere functies: F8a en F11c (looprichting, tegenkasjeren) in ronde 0.9.1; F1, F4a en F11a in 0.9.2; F4b–d, F5 en F6 in 0.9.3; F2 en F3 in 0.9.4; F10a en F11b in 0.9.5; F10b en F9 in 0.9.6; F8b (schuin of gebogen dragen) is bewaard voor 1.0 (K3).
 
-**Stand 0.9.2** (bouwplan 0.9, ronde 0.9.1 "materiaal", versie 0.9.2; de rijen hierboven blijven staan). F8a (eigen borddikte, MR10) is DI1–DI6 en F11c (looprichting en tegenkasjeren, I12) is LP1–LP3 en TG1–TG2, in 27.23; de voorlopige besluiten in 27.24 (V297–V309).
+**Stand 0.9.2** (bouwplan 0.9, ronde 0.9.1 "materiaal", versie 0.9.2; de rijen hierboven blijven staan). F8a (eigen borddikte, MR10) is DI1–DI6 en F11c (looprichting en tegenkasjeren, I12) is LP1–LP3 en TG1–TG2, in 27.23; de voorlopige besluiten in 27.24 (V297–V310).
 
 ### 27.11 Botsingen met het plan en de mockup
 
@@ -3232,6 +3232,7 @@ De gebruiker is akkoord met elk voorstel. Bij V2 geldt: zo laten, en het draagvl
 | DT3, DT4 (deurtje: de spleet g, het linnen) | het deurtje: g = t_d + 1 (V299) | deurtje 3 in de Doos met luikjes, vak 3: 70 − 0,4 − 1,0 − 4 − 0,4 = 64,2 → 64; deurtje 64 × 53; linnen (4 + 2 × 10) × (53 − 4) = 24 × 49 |
 | LC3 (de lade: bodem en zijwanden, H11.5) | de lade (de diepte D = Wi + t blijft t van de wand) | lade 1,5 in de Sieradendoos: buiten 253 × 37,5 × 160 (gelijk); bodem (253 − 3) × (160 − 3) = 250 × 157; zijwand 157 × 37,5 |
 | LC3, LC4 (het ladevak tussen de steunen) | de drager | – |
+| H3, H15 (bekleding van de losse bak, de lade, het dek, de klep en het deurtje: uitslag, omslag en de recepten, ook de halve maan) | het deel zelf (V310) | losse bak 4 in de Naaidoos: kruisvel 255 × 286 (met t: 251 × 282; elke arm 2 × (4 − 2) langer) |
 | MG5 (de inkeping voor een magneet: t − d ≥ 0,5) | de plaat met de inkeping | een magneet 10 × 10 × 1,5 in een dekseltje van 1,5: 1,5 − 1,5 = 0 < 0,5: melding (MG5) |
 | H11.1, H11.2, MR27, DR6, DT5, DR4, MR28 (basisdoos, schotten, aanslag, mal, rand van het deksel) | t van het ontwerp (V300) | – |
 
@@ -3281,6 +3282,7 @@ De gebruiker is akkoord met elk voorstel. Bij V2 geldt: zo laten, en het draagvl
 | V307 | TG1: een kant is bekleed als haar bekledingsvlak een laag met papier of linnen heeft (H15). Een kant die over haar hele vlak op een ander deel ligt (de bodem op de binnenbodem, een plaat die op een andere plaat gelijmd is) telt als bekleed. De 100 cm² gelden voor de maat van het karton in de stuklijst (afgerond, H1.1) | 198 × 128 = 253,44 cm² | TG1 |
 | V308 | TG2: het kraftpapier staat in de stuklijst onder Hulpmiddelen (zoals de magneetfolie, 28.13), met de maat; de handleiding gebruikt het recept "plaat bekleden" (BK3) met het kraftpapier als vel en een eigen zin. De keuze staat in het ontwerp als het id van de kale kant (`Ontwerp.tegenkasjeren`) | 194 × 124 | TG2 |
 | V309 | DI, LP, TG gelden in deze ronde voor de kaarten van `herzien` (modulair, magneetdoos). Een oude kaart heeft geen veld voor een eigen dikte; haar tekeningen krijgen geen pijl en geen nieuwe melding (G22) | – | G22 |
+| V310 | DI3 (stap F): de bekleding van een deel met een eigen dikte rekent met die dikte: de uitslag (H3), de omslag over de rand en de recepten (H15; ook de halve maan bij een opening). Het vlak draagt de dikte (`VlakExtra.t`); ontbreekt die, dan t van het ontwerp. Zonder dit kwam het papier van een bak van 4 in het karton (BC41) | losse bak 4: kruisvel 255 × 286 (met t: 251 × 282) | DI3, H3, H15 |
 
 ## 28. Magneetsluiting (vanaf 0.8.5)
 

@@ -855,6 +855,7 @@
   "preset.magneetPen": "Magnetic box with peg and loop",
   "preset.magneetFolie": "Magnetic box with magnetic sheet",
   "preset.inzetEigen": "Insert with own shape",
+  "preset.materiaal": "Box with own board thicknesses",
   "melding.module-zonder-vak": "Compartment {vak} no longer exists, but it held a tray or a level. The contents are kept and are not built. Add the compartment again, or undo the change.",
   "onderdeel.losseBak": "Loose tray",
   "onderdeel.losseBak#": "Loose tray {n1}",

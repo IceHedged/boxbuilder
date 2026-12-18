@@ -45,7 +45,7 @@ const KRAFT = "kraft";
  * H27.23, TG2 (V308): de stap "Tegenkasjeren" gebruikt het recept van de plaat (BK3) met het kraftpapier als vel: de
  * kale kant krijgt een vel van de plaat min 2 rondom (omslag −2, zoals de spiegel van een dek) in de kleur van kraft.
  */
-function kraftVel(o: Ontwerp, r: TemplateResultaat, vlak: string): { papier: PapierPerVlak[]; vlakken: Bekledingsvlak[] } {
+export function kraftVel(o: Ontwerp, r: TemplateResultaat, vlak: string): { papier: PapierPerVlak[]; vlakken: Bekledingsvlak[] } {
   const kant = tegenkasjerenKanten(o, r).find((k) => k.vlak === vlak);
   const metKraft = (v: Bekledingsvlak): Bekledingsvlak => {
     if (v.id !== vlak || !v.extra?.plaat || !kant) return v;
@@ -160,7 +160,8 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
       alle,
       vlakken: kraft?.vlakken ?? vlakken,
       papier: kraft?.papier ?? papier,
-      t: o.instellingen.t ?? 2,
+      // H27.23, DI3: de eigen dikte van het deel dat deze stap bekleedt (een losse bak of een lade)
+      t: vlakken.find((v) => v.id === stap.vlak)?.extra?.t ?? o.instellingen.t ?? 2,
       alGekanteld,
       samen,
       materiaalVan: (vlak, n) => {

@@ -164,3 +164,28 @@ test("TG2: een dichte bovenkant met papier alleen boven → Meldingen: Tegenkasj
   await expect(melding).toBeVisible();
   await expect(page.getByTestId("hulpmiddelen")).toHaveCount(0);
 });
+
+// Bouwplan 0.9, MT55 (ronde 0.9.2, stap F): de kaart Doos met eigen dikten opent met de losse bak van 1,5, de
+// tussenbodem van 3 en het kraftpapier op de kale onderkant; geen melding "krom trekken".
+test("MT55: de kaart Doos met eigen dikten: grijsbord 1,5 en 3 in de stuklijst, kraftpapier 113 × 144, geen melding", async ({ page }) => {
+  test.setTimeout(180_000);
+  await nieuwOntwerp(page, "modulair", "materiaal");
+  await zorgVoorVenster(page, "Stuklijst");
+  const stuklijst = page.getByRole("dialog", { name: "Stuklijst", exact: true });
+  // DI4: de regel in de stuklijst toont de eigen dikte
+  await expect(stuklijst).toContainText("(t 1,5)");
+  await expect(stuklijst).toContainText("(t 3)");
+  await expect(page.getByTestId("hulpmiddelen")).toContainText("113 × 144");
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `${MAP}/kaart-materiaal.png` });
+  await zorgVoorVenster(page, "Meldingen");
+  await expect(page.getByRole("dialog", { name: "Meldingen", exact: true }).locator('[data-melding="kromTrekken"]')).toHaveCount(0);
+
+  // het hoofdmenu: de kaart staat in de groep Modulair, met haar naam
+  await page.getByRole("button", { name: "Nieuw" }).first().click();
+  const kaart = page.locator('[data-groep="modulair"] button[data-template="modulair"][data-preset="materiaal"]');
+  await expect(kaart).toContainText("Doos met eigen dikten");
+  await kaart.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `${MAP}/kaarten-092.png` });
+});

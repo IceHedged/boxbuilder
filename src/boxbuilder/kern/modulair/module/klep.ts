@@ -223,10 +223,11 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
     uit.bekleding.push(
       vlak(`${id}.boven`, "binnen", "vrij-plaat", { Lo: L, Wo: td, Ho: B }, plaatIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["boven", "links", "rechts", "achter", "voor"] })), "plaatBekleden", {
         randen: { boven: "omslag", onder: "omslag" },
-        extra: { plaat: { lengte: L, breedte: B, ...(venster ? { gat: { x: venster.x, y: venster.y, l: venster.l, b: venster.b } } : {}) } },
+        // H27.23, DI3: het recept rekent met de eigen dikte van de klep
+        extra: { ...(eigenDikte !== undefined ? { t: eigenDikte } : {}), plaat: { lengte: L, breedte: B, ...(venster ? { gat: { x: venster.x, y: venster.y, l: venster.l, b: venster.b } } : {}) } },
       }),
       vlak(`${id}.onderzijde`, "binnen", "vrij-plaat", { Lo: L - 4, Wo: td, Ho: B - 4 }, plaatIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["onder"] })), "plaatBekleden", {
-        extra: { plaat: { lengte: L - 4, breedte: B - 4, omslag: 0, ...(venster ? { gat: spiegelGat(venster, 2) } : {}) } },
+        extra: { ...(eigenDikte !== undefined ? { t: eigenDikte } : {}), plaat: { lengte: L - 4, breedte: B - 4, omslag: 0, ...(venster ? { gat: spiegelGat(venster, 2) } : {}) } },
       }),
     );
     // KP4, MR2: de scharniersteun bekleed als een schot (H11.2), vóór hij op het linnen komt

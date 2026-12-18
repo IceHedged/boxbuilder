@@ -855,6 +855,7 @@
   "preset.magneetPen": "Magneetdoos met pen en lus",
   "preset.magneetFolie": "Magneetdoos met magneetfolie",
   "preset.inzetEigen": "Inzet met eigen vorm",
+  "preset.materiaal": "Doos met eigen dikten",
   "melding.module-zonder-vak": "Vak {vak} bestaat niet meer, maar er zat een bak of een niveau in. De inhoud is bewaard en wordt niet gebouwd. Voeg het vak weer toe, of maak de wijziging ongedaan.",
   "onderdeel.losseBak": "Losse bak",
   "onderdeel.losseBak#": "Losse bak {n1}",
@@ -3347,7 +3348,7 @@
   "hkop.tegenkasjeren": "{onderdeel}: tegenkasjeren",
   "huitleg.tegenkasjeren": "Lijm het kraftpapier op de kale kant, 2 mm van de rand. Laat het onder een gewicht drogen. Bekleed daarna de andere kant: beide kanten trekken dan even hard en de plaat blijft vlak.",
   "beeld.tegenkasjeren": "Leg het kraftpapier 2 mm binnen de rand op de kale kant van {plaat}.",
-  "beeld.kraftNaast": "Leg het kraftpapier plat naast {actie}, lijmkant boven, en smeer het in.",
+  "beeld.kraftNaast": "Leg het kraftpapier naast {actie}, lijmkant boven; smeer het in.",
   "beeld.kraftLijm": "Leg het kraftpapier plat, lijmkant boven, en smeer het in.",
   "rolkort.kraft": "kraftpapier",
   "hulp.kraft": "Kraftpapier {maat}"

@@ -57,7 +57,7 @@ describe("27.23: de regels staan er, elk met een voorbeeld (MT50)", () => {
     expect(r).toMatch(/Voorbeeld:.*\d/);
   });
   it("de stand 0.9.2 in 27.10 noemt F8a en F11c met hun regels", () => {
-    for (const x of ["F8a", "DI1–DI6", "F11c", "LP1–LP3", "TG1–TG2", "27.23", "V297–V309"]) expect(stand, x).toContain(x);
+    for (const x of ["F8a", "DI1–DI6", "F11c", "LP1–LP3", "TG1–TG2", "27.23", "V297–V310"]) expect(stand, x).toContain(x);
   });
   it("G25: DI, LP en TG staan alleen in 27.23, 27.24 en de stand 0.9.2", () => {
     const tel = (bron: string, v: string) => [...bron.matchAll(new RegExp(`(?<![A-Za-z0-9])${v}\\d`, "g"))].length;
@@ -125,9 +125,12 @@ describe("27.23: DI, de voorbeelden rekenen na", () => {
 
   it("DI6: 1267 ontwerpen in de matrixhash en 36 referenties", () => {
     const hash = JSON.parse(readFileSync("tests/referenties/matrix-088.json", "utf8")) as Record<string, unknown>;
-    const n = Object.keys((hash as { hashes?: Record<string, unknown> }).hashes ?? hash).length;
+    // MT53, MT55 (stap F): de nieuwe ontwerpen van deze ronde (de reeks modulair-mat en de kaart Doos met eigen dikten)
+    // komen erbij; DI6 gaat over de bestaande
+    const nieuw = (id: string) => id.startsWith("modulair-mat-") || id.includes("materiaal");
+    const n = Object.keys((hash as { hashes?: Record<string, unknown> }).hashes ?? hash).filter((id) => !nieuw(id)).length;
     expect(rij(h2723, "DI6")).toContain(`de ${n} ontwerpen van de matrix`);
-    const refs = readdirSync("tests/referenties").filter((f) => f.endsWith(".json") && f !== "matrix-088.json").length;
+    const refs = readdirSync("tests/referenties").filter((f) => f.endsWith(".json") && f !== "matrix-088.json" && !nieuw(f)).length;
     expect(rij(h2723, "DI6")).toContain(`de ${refs} referenties`);
   });
 });
@@ -226,7 +229,7 @@ describe("27.23, 27.24: het gegevensmodel en de voorlopige besluiten", () => {
     const gm = tussen("**Gegevensmodel 0.9.2 (G21).**", "### 27.24");
     for (const x of ["`LosseBak.dikte`", "`Lade.dikte`", "`Dek.dikte`", "`Deur.dikte`", "`Niveau.dragerDikte`", "`Dek.dragerDikte`", "`Plaat.dikte`", "`Ontwerp.looprichting`", "`Ontwerp.tegenkasjeren`", "`dikteCel`", "`looprichtingDwars`", "`kromTrekken`"]) expect(gm, x).toContain(x);
   });
-  it.each(reeks("V", 297, 309))("%s staat in 27.24", (v) => {
+  it.each(reeks("V", 297, 310))("%s staat in 27.24", (v) => {
     expect(rij(h2724, v), v).not.toBe("");
   });
   it("V297 noemt het verschil met het bouwplan en rekent de dikke bak na", () => {

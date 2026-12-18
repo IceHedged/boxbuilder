@@ -109,9 +109,12 @@ export function bouwBakken(bakken: BakVerzameld[], uit: ModuleDelen, bakId: (k: 
     const eerste = soort.exemplaren[0]!.blokken;
     const wanden = { achter: eerste[1]!, voor: eerste[2]!, links: eerste[3]!, rechts: eerste[4]! };
     const basisBuiten = { ...bakBuiten(bak, { id: `${id}.buiten` }), ...(duimPlaat ? { openingen: duimOpeningen(bak, kort, b.duim!) } : {}) };
+    // H27.23, DI3: de uitslag rekent met de eigen dikte van de bak
+    const eigenT = eigenDikte !== undefined ? { t: eigenDikte } : {};
+    const binnenVlak = bakBinnen(b.maten.Li, b.maten.Wi, b.maten.Hi, binnen(...alleIds), "bakBinnen", `${id}.binnen`, n > 1 ? { lades: b.exemplaren.map(() => ({ lengte: bak.A.lengte, diepte: bak.A.breedte, hoogte: b.maten.Hi })) } : undefined);
     uit.bekleding.push(
-      { ...basisBuiten, blokken: buiten(...alleIds), extra: n > 1 ? { lades: b.exemplaren.map(() => ({ lengte: bak.karton.lengte, diepte: bak.karton.breedte, hoogte: bak.karton.hoogte })) } : { wanden } },
-      bakBinnen(b.maten.Li, b.maten.Wi, b.maten.Hi, binnen(...alleIds), "bakBinnen", `${id}.binnen`, n > 1 ? { lades: b.exemplaren.map(() => ({ lengte: bak.A.lengte, diepte: bak.A.breedte, hoogte: b.maten.Hi })) } : undefined),
+      { ...basisBuiten, blokken: buiten(...alleIds), extra: { ...(n > 1 ? { lades: b.exemplaren.map(() => ({ lengte: bak.karton.lengte, diepte: bak.karton.breedte, hoogte: bak.karton.hoogte })) } : { wanden }), ...eigenT } },
+      eigenDikte !== undefined ? { ...binnenVlak, extra: { ...binnenVlak.extra, ...eigenT } } : binnenVlak,
     );
     if (schotIds.length && schotPapier.length) {
       const eersteSchot = schotPapier[0]!;

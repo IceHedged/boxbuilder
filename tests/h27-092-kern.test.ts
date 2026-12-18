@@ -378,3 +378,64 @@ describe("27.23 TG2: de stap Tegenkasjeren in de handleiding (V308)", () => {
     expect(st.nodig.hulp.find((h) => h.sleutel === "hulp.kraft")!.waarden).toEqual({ maat: "194 × 124" });
   });
 });
+
+describe("27.23 DI3 (MT53, stap F): de uitslag en de recepten rekenen met de eigen dikte van het deel", () => {
+  const vlak = (o: Ontwerp, id: string) => berekenTemplate(o).bekleding.find((v) => v.id === id);
+
+  it("de vlakken van een losse bak, een lade, een dek, een klep en een deurtje met het veld dragen hun dikte", () => {
+    const o = voorbeeld("materiaal");
+    expect(vlak(o, "losseBak.buiten")?.extra?.t).toBe(1.5);
+    expect(vlak(o, "losseBak.binnen")?.extra?.t).toBe(1.5);
+    expect(vlak(o, "tussenbodem.bak.2.1.boven")?.extra?.t).toBe(3);
+    expect(vlak(o, "tussenbodem.bak.2.1.onder")?.extra?.t).toBe(3);
+    // de lade eronder heeft geen eigen dikte
+    expect(vlak(o, "lade.buiten")?.extra?.t).toBeUndefined();
+  });
+
+  it("DI6: zonder het veld heeft geen vlak een eigen dikte (de uitslag rekent met t, zoals 0.9.1)", () => {
+    for (const naam of ["naaidoos", "luikjes", "sieradendoos", "ladedoos"] as VoorbeeldNaam[]) {
+      expect(berekenTemplate(voorbeeld(naam)).bekleding.filter((v) => v.extra?.t !== undefined).map((v) => v.id), naam).toEqual([]);
+    }
+  });
+
+  it("H3: de losse bak van 4: het buitenvel rekent met 4 (de omslag gaat over de dikke rand), niet met t = 2", () => {
+    const vel = (o: Ontwerp) => {
+      const r = berekenTemplate(o);
+      return berekenPapier(o, r).flatMap((p) => p.keuzes).find((k) => k.laag === "losseBak.buiten")!.optie.delen.map((d) => [d.b, d.h]);
+    };
+    // de buitenmaat van de bak blijft (V297); alleen de rand is dikker: 2 × (4 − 2) meer papier over de rand
+    expect(vel(voorbeeld("naaidoos"))).toEqual([[251, 282]]);
+    expect(vel(naaiBak(4))).toEqual([[251 + 2 * (4 - 2), 282 + 2 * (4 - 2)]]);
+    expect(vel(naaiBak(2))).toEqual(vel(voorbeeld("naaidoos")));
+  });
+
+  it("de tabel \"Welke dikte\" (rij H3, H15) en V310 noemen het kruisvel van de bak van 4 zoals de kern het rekent", () => {
+    const doc = readFileSync("docs/Boxbuilder – bekleedregels kartonnage.md", "utf8").split(/\r?\n/);
+    const r = berekenTemplate(naaiBak(4));
+    const [b4, h4] = berekenPapier(naaiBak(4), r).flatMap((p) => p.keuzes).find((k) => k.laag === "losseBak.buiten")!.optie.delen.map((d) => [d.b, d.h])[0];
+    const rij = doc.find((l) => l.startsWith("| H3, H15 (bekleding")) ?? "";
+    expect(rij).toContain(`kruisvel ${b4} × ${h4} (met t: 251 × 282`);
+    expect(doc.find((l) => l.startsWith("| V310 |")) ?? "").toContain(`kruisvel ${b4} × ${h4} (met t: 251 × 282)`);
+  });
+});
+
+describe("MT55 (ronde 0.9.2): de kaart Doos met eigen dikten", () => {
+  const o = voorbeeld("materiaal");
+  const r = berekenTemplate(o);
+
+  it("de losse bak van 1,5 (DI3: MA1 113 × 144), de tussenbodem van 3 en het kraftpapier 113 × 144 (TG2)", () => {
+    const karton = (code: string) => r.karton.find((k) => k.code === code);
+    expect([karton("MA1")?.lengte, karton("MA1")?.breedte, karton("MA1")?.dikte]).toEqual([113, 144, 1.5]);
+    expect([karton("TB1")?.lengte, karton("TB1")?.breedte, karton("TB1")?.dikte]).toEqual([117, 148, 3]);
+    expect(o.tegenkasjeren).toEqual(["tussenbodem.bak.2.1.onder"]);
+    expect(materiaalVan(o, r)).toEqual({ meldingen: [], hulpmiddelen: [{ code: "kraft", lengte: 113, breedte: 144, aantal: 1 }] });
+    expect(r.meldingen).toEqual([]);
+  });
+
+  it("de handleiding heeft de stap Tegenkasjeren vóór het bekleden van de bovenkant", () => {
+    const ids = handleidingStappen(o, r).map((s) => s.id);
+    const tk = ids.indexOf("tussenbodem.bak.2.1.tegenkasjeren:tussenbodem.bak.2.1.onder");
+    expect(tk).toBeGreaterThan(0);
+    expect(ids[tk + 1]).toBe("tussenbodem.bak.2.1.buiten:tussenbodem.bak.2.1.boven");
+  });
+});

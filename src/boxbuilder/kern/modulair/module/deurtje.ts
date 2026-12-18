@@ -281,10 +281,11 @@ export function bouwDeuren(cellen: DeurCel[], uit: ModuleDelen, t: number, p: nu
     uit.bekleding.push(
       vlak(`${id}.buiten`, "buiten", "vrij-plaat", { Lo: L, Wo: td, Ho: H }, deurIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: [buitenZijde, "boven", "onder", vrijeZijde(k0)] })), "plaatBekleden", {
         randen: { boven: "omslag", onder: "omslag" },
-        extra: { plaat: { lengte: L, breedte: H, omslag: 15, zonderOmslag: scharnier } },
+        // H27.23, DI3: het recept rekent met de eigen dikte van het deurtje
+        extra: { ...(eigenDikte !== undefined ? { t: eigenDikte } : {}), plaat: { lengte: L, breedte: H, omslag: 15, zonderOmslag: scharnier } },
       }),
       vlak(`${id}.binnen`, "binnen", "vrij-plaat", { Lo: L - 4, Wo: td, Ho: H - 4 }, deurIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: [binnenZijde] })), "plaatBekleden", {
-        extra: { plaat: { lengte: L - 4, breedte: H - 4, omslag: 0 } },
+        extra: { ...(eigenDikte !== undefined ? { t: eigenDikte } : {}), plaat: { lengte: L - 4, breedte: H - 4, omslag: 0 } },
       }),
       // V101 (voorstel): de aanslag bekleed als een steun (MR2): papier (lengte + 2 × 8) × (2 × breedte + t), over de rand
       // bij de opening

@@ -58,10 +58,11 @@ export function bouwDekken(dekken: DekCel[], uit: ModuleDelen, gastId: (g: numbe
     uit.bekleding.push(
       vlak(`${id}.boven`, "binnen", "vrij-plaat", { Lo: L, Wo: td, Ho: B }, ids.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["boven", "links", "rechts", "achter", "voor"] })), "plaatBekleden", {
         randen: { boven: "omslag", onder: "omslag" },
-        extra: { plaat: { lengte: L, breedte: B, ...(gat ? { gat } : {}) } },
+        // H27.23, DI3: het recept rekent met de eigen dikte van het dek
+        extra: { ...(eigenDikte !== undefined ? { t: eigenDikte } : {}), plaat: { lengte: L, breedte: B, ...(gat ? { gat } : {}) } },
       }),
       vlak(`${id}.onder`, "binnen", "vrij-plaat", { Lo: L - 4, Wo: td, Ho: B - 4 }, ids.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["onder"] })), "plaatBekleden", {
-        extra: { plaat: { lengte: L - 4, breedte: B - 4, omslag: 0, ...(venster ? { gat: spiegelGat(venster, 2) } : {}) } },
+        extra: { ...(eigenDikte !== undefined ? { t: eigenDikte } : {}), plaat: { lengte: L - 4, breedte: B - 4, omslag: 0, ...(venster ? { gat: spiegelGat(venster, 2) } : {}) } },
       }),
     );
     (uit.plan.dekken ??= []).push({ id, gastheer, tussen, pad: d.cel.pad, vak: d.vak, niveau, blok: code, code, lengte: L, breedte: B, dragers, ...(venster ? { venster, blokken: alle } : {}), ...(d.inRuimte ? { inRuimte: d.inRuimte } : {}) });

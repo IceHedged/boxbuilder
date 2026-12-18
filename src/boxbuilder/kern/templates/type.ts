@@ -206,6 +206,8 @@ export interface Preset {
   modulair?: Modulair;
   /** Bouwplan 0.9, MT55 (ronde 0.9.0): de sluiting van een kaart met de basis magneet (PN1, MF1). */
   sluiting?: Sluiting;
+  /** Bouwplan 0.9, MT55 (ronde 0.9.2; H27.23, TG2): de kale kanten met kraftpapier (V308). */
+  tegenkasjeren?: string[];
 }
 
 export interface TemplateInfo {

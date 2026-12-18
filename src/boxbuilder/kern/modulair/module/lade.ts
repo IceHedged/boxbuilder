@@ -159,7 +159,9 @@ export function bouwLades(cellen: { cel: CelMaten; vak: number; oorsprong: Vec3;
         id: v.id.replace(/^lade\./, `${id}.`), ...(maanOpening && v.id === "lade.buiten" ? { openingen: maanOpening } : {}),
         // HS9, V109: een opleg op het front (ander frontpapier) krijgt dezelfde boog
         ...(boog && v.id === "lade.front" && v.extra?.front ? { extra: { ...v.extra, front: { ...v.extra.front, boog: { midden: boog.x + boog.l / 2, straal: boog.b } } } } : {}),
-      })),
+      }))
+      // H27.23, DI3: de uitslag rekent met de eigen dikte van de lade
+      .map((v) => (eigenDikte !== undefined ? { ...v, extra: { ...v.extra, t: eigenDikte } } : v)),
     );
     if (schotIds.length && schotPapier.length) {
       const eersteSchot = schotPapier[0]!;

@@ -214,6 +214,11 @@ export function nieuwOntwerpVan(template: TemplateId, taal: "nl" | "en", presetI
   if (template === "modulair") ontwerp.modulair = structuredClone(preset?.modulair ?? STANDAARD_MODULAIR);
   // Bouwplan 0.9, MT55 (ronde 0.9.0): een kaart met de basis magneet kan haar sluiting meegeven (pen en lus, folie)
   if (preset?.sluiting) ontwerp.sluiting = structuredClone(preset.sluiting);
+  // Bouwplan 0.9, MT55 (ronde 0.9.2; H27.23, TG2, V308): een kale kant zonder papier, met de keuze "Tegenkasjeren"
+  if (preset?.tegenkasjeren) {
+    ontwerp.bekleding = preset.tegenkasjeren.map((vlakken) => ({ papier: null, vlakken, methode: "automatisch" as const }));
+    ontwerp.tegenkasjeren = [...preset.tegenkasjeren];
+  }
   if (Object.keys(segmentIndeling).length > 0) {
     ontwerp.segmenten = Object.fromEntries(
       Object.entries(segmentIndeling).map(([id, vakindeling]) => [id, { vakindeling: structuredClone(vakindeling) }]),
@@ -267,6 +272,8 @@ export const KAARTEN: readonly { template: TemplateId; preset?: string; naam: st
   { template: "modulair", preset: "magneetFolie", naam: "preset.magneetFolie" },
   // Hotfix 0.9.1, SV11 g (MT55): de inzet met een ingelezen SVG-vorm (de sleutel)
   { template: "modulair", preset: "inzetEigen", naam: "preset.inzetEigen" },
+  // Bouwplan 0.9, MT55 (ronde 0.9.2): de eigen dikte (DI1–DI3) en het tegenkasjeren (TG2)
+  { template: "modulair", preset: "materiaal", naam: "preset.materiaal" },
 ];
 
 /**
