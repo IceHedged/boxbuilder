@@ -3454,8 +3454,6 @@
   "box.losseWand.wand": "Schot {n}",
   "box.opbouw.vals": "Valse bodem · lusje",
   "box.opbouw.schuif": "Schuifdeksel · {greep}",
-  "beeld.inzetWand": "Zet {actie} in {gastheer}, {wand} mm van de dichtste wand.",
-  "beeld.inzetFlappenWand": "Zet {actie} {wand} mm van de wand; flappen van {f} mm op de wanden.",
   "beeld.valsLeg": "Leg {actie} op de steunen in vak {nr}, het lusje voor.",
   "beeld.valsLigt": "Klaar: {actie} ligt los en vlak in vak {nr}, het lusje erop.",
   "beeld.losseWandZak": "Houd {actie} boven de geleiders en laat haar ertussen zakken.",
@@ -3474,5 +3472,14 @@
   "beeld.lusjeLintLijm": "Vouw het lint dubbel. Lijm {l} mm midden op de rand; {v} mm steekt uit.",
   "klepstop.lintKlep": "Klepstop: {n} × lint {maat} mm. Lijm {l} mm op deze kant, {a} mm van de as.",
   "klepstop.lintLos": "Het andere eind blijft los tot het zijn plaats krijgt.",
-  "klepstop.lintZijkant": "Klepstop: lijm het losse lint {l} mm op {deel}, {h} mm onder de bovenkant."
+  "klepstop.lintZijkant": "Klepstop: lijm het losse lint {l} mm op {deel}, {h} mm onder de bovenkant.",
+  "preset.dekDeurWand": "Doos met klepstop, valklep en geheim vak",
+  "klepstop.lintKlepLos": "Klepstop: lijm eerst het losse lint {l} mm op deze kant, {a} mm van de as.",
+  "klepstop.lintZijkantEerst": "Klepstop: {n} × lint {maat} mm. Lijm {l} mm op {deel}, {h} mm onder de bovenkant.",
+  "deel.modulair.VB#": "Valse bodem",
+  "deel.modulair.SH#": "Schuifdeksel",
+  "deel.modulair.GE#": "Geleider",
+  "deel.modulair.TW#": "Losse tussenwand",
+  "deel.modulair.GW#": "Geleider van de losse wand",
+  "deel.modulair.SG#": "Schot met deuropening"
 }

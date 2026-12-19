@@ -410,6 +410,9 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
       verbinding: los ? "schuif" : "lijm",
       ...(los ? { blijftIn: true } : {}),
       na: [...dragers, ...onder, ...(mg ? [`magneetvlakPlaatsen.${k.id}`] : []), ...(ge ? [`geleidersPlaatsen.${k.id}`] : [])],
+      // H27.25, KT1, V320: een klep met een klepstop gaat in de cel vóór haar onderzijde (fase 6): eerst het lint op de
+      // klep, dan de onderzijde bekleden, in de cel
+      ...(k.klepstop ? { fase: { [k.id]: 5 }, voor: { [k.id]: 6 } } : {}),
       klep: k,
       kop: { sleutel: `samen.${stap}.kop${meer ? "Meer" : ""}`, sleutels: { onderdeel: `onderdeel.${k.id}` }, waarden: { vak: String(k.exemplaren[0]!.vak) } },
       uitleg: { sleutel: `samen.${stap}.uitleg${!los && k.scharniersteun?.richel ? "Richel" : ""}`, waarden: { m: String(k.scharniersteun?.mal ?? 0).replace(".", ",") } },

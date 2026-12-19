@@ -3,10 +3,11 @@
 // (MT53, stap F); hier de regels zelf.
 import { describe, expect, it } from "vitest";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
-import { handleidingStappen, stapBlokken } from "../src/boxbuilder/kern/handleiding";
+import { handleidingStappen, stapBlokken, volgordeFouten } from "../src/boxbuilder/kern/handleiding";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { nieuweOntwerpen } from "./helpers/ontwerpen-093";
+import { matrix093DekDeurWand } from "./helpers/composities";
 
 const ontwerp = (naam: string): Ontwerp => nieuweOntwerpen().find(([n]) => n === naam)![1];
 const beeldmodel = (naam: string) => {
@@ -15,18 +16,25 @@ const beeldmodel = (naam: string) => {
 };
 const zinnen = (m: ReturnType<typeof beeldmodel>) => m.stappen.flatMap((s) => s.beelden.map((b) => b.zin.sleutel));
 
-describe("27.25 KT1 (V343): het lint van de klepstop in de handleiding", () => {
-  it("op de klep onder het papier van de onderzijde; het andere eind op de deksteun, vóór die bekleed wordt", () => {
+describe("27.25 KT1 (V343, V320): het lint van de klepstop in de handleiding", () => {
+  it("eerst op de deksteun, onder zijn papier; de klep komt in de cel; dan het lint op de klep en de onderzijde", () => {
     const m = beeldmodel("klepstop");
     const notities = (id: string) => (m.stappen.find((s) => s.id === id)?.nodig.notities ?? []).filter((z) => z.sleutel.startsWith("klepstop."));
-    expect(notities("klep.binnen:klep.onderzijde").map((z) => [z.sleutel, z.waarden])).toEqual([
-      ["klepstop.lintKlep", { n: "1", maat: "8 × 109", l: "20", a: "30" }],
+    expect(notities("steunen.bak.1.buiten:steunen.bak.1").map((z) => [z.sleutel, z.waarden])).toEqual([
+      ["klepstop.lintZijkantEerst", { n: "1", maat: "8 × 109", l: "20", deel: "ST1a", h: "30" }],
       ["klepstop.lintLos", {}],
     ]);
-    expect(notities("steunen.bak.1.buiten:steunen.bak.1").map((z) => [z.sleutel, z.waarden])).toEqual([["klepstop.lintZijkant", { deel: "ST1a", l: "20", h: "30" }]]);
-    // de klep komt vóór de steun: het losse eind wacht
+    expect(notities("klep.binnen:klep.onderzijde").map((z) => [z.sleutel, z.waarden])).toEqual([["klepstop.lintKlepLos", { l: "20", a: "30" }]]);
+    // V320: deksteun bekleden → klep in de cel → onderzijde van de klep (als laatste)
     const nr = (id: string) => m.stappen.findIndex((s) => s.id === id);
-    expect(nr("klep.binnen:klep.onderzijde")).toBeLessThan(nr("steunen.bak.1.buiten:steunen.bak.1"));
+    expect(nr("steunen.bak.1.buiten:steunen.bak.1")).toBeGreaterThanOrEqual(0);
+    expect(nr("steunen.bak.1.buiten:steunen.bak.1")).toBeLessThan(nr("samen.klepPlaatsen.klep"));
+    expect(nr("samen.klepPlaatsen.klep")).toBeLessThan(nr("klep.binnen:klep.onderzijde"));
+  });
+  it("V347: in de stap van de onderzijde staat de doos erbij (BC30)", () => {
+    const m = beeldmodel("klepstop");
+    const s = m.stappen.find((x) => x.id === "klep.binnen:klep.onderzijde")!;
+    for (const b of s.beelden) expect(b.delen.some((d) => d.blok.id === "ST1a")).toBe(true);
   });
 });
 
@@ -70,5 +78,45 @@ describe("27.25 LI2, VZ3, LW3 (V336, V342): de zinnen van lusje, valse bodem en 
     const z = zinnen(beeldmodel("losse wand"));
     expect(z).toContain("beeld.losseWandZak");
     expect(z).toContain("beeld.losseWandStaat");
+  });
+});
+
+describe("27.26 V345, V346 (stap F, voorlopig): uit de matrix van dek, deur en wand", () => {
+  const ontwerpVan = (id: string) => matrix093DekDeurWand().find((c) => c.id === id)!.maak();
+  it("V345: het stuk van het SG-schot boven de opening hoort bij de gastheer van zijn schot (geen kring, N45)", () => {
+    const o = ontwerpVan("modulair-ddw-005@standaard");
+    const r = berekenTemplate(o);
+    expect(volgordeFouten(o, r)).toEqual([]);
+    expect(handleidingStappen(o, r).filter((s) => s.id.startsWith("samen.schottenPlaatsen.bak")).length).toBe(1);
+  });
+  it("V346: de knop op een deurtje in een schot (90° open) meet langs de gedraaide plaat", () => {
+    const o = ontwerpVan("modulair-ddw-006@klein");
+    const m = maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model;
+    const b = m.stappen.flatMap((s) => s.beelden).find((x) => x.zin.sleutel === "beeld.knop")!;
+    expect(b.maten.map((x) => x.waarde)).toEqual([15, 29.8]);
+    // de knop hangt boven zijn gat, aan de buitenkant van het deurtje (de as van het prisma, gedraaid naar z)
+    const knop = b.delen.find((d) => d.blok.id.startsWith("knop."))!.blok;
+    const plaat = b.delen.find((d) => d.rol === "gastheer")!.blok;
+    expect(knop.max[2] < plaat.min[2] || knop.min[2] > plaat.max[2]).toBe(true);
+  });
+});
+
+describe("27.25 (stap F): elk nieuw kartondeel heeft een naam in nl en en (geen 'deel.VB1' in de PDF)", () => {
+  it("VB, SH, GE, TW, GW en SG", async () => {
+    const { deelNaamVan } = await import("../src/boxbuilder/teken/handleiding");
+    const { teksten } = await import("../src/boxbuilder/pdf/handleiding");
+    const zonder = new Set<string>();
+    const codes = new Set<string>();
+    for (const taal of ["nl", "en"] as const) {
+      const tk = teksten(taal);
+      for (const [naam, o] of nieuweOntwerpen()) {
+        for (const p of berekenTemplate(o).karton) {
+          codes.add(p.code.replace(/\d+$/, ""));
+          if (deelNaamVan(tk, "modulair", p.code).startsWith("deel.")) zonder.add(`${taal} ${naam} ${p.code}`);
+        }
+      }
+    }
+    expect([...zonder]).toEqual([]);
+    for (const c of ["VB", "SH", "GE", "TW", "GW", "SG"]) expect(codes, c).toContain(c);
   });
 });

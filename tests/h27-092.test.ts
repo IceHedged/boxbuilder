@@ -127,7 +127,8 @@ describe("27.23: DI, de voorbeelden rekenen na", () => {
     const hash = JSON.parse(readFileSync("tests/referenties/matrix-088.json", "utf8")) as Record<string, unknown>;
     // MT53, MT55 (stap F): de nieuwe ontwerpen van deze ronde (de reeks modulair-mat en de kaart Doos met eigen dikten)
     // komen erbij; DI6 gaat over de bestaande
-    const nieuw = (id: string) => id.startsWith("modulair-mat-") || id.includes("materiaal");
+    // ronde 0.9.2 (versie 0.9.3): ook de reeksen modulair-ddw en modulair-wand en de kaart dekDeurWand
+    const nieuw = (id: string) => id.startsWith("modulair-mat-") || id.includes("materiaal") || /^modulair-(ddw|wand)-/.test(id) || id.includes("dekDeurWand");
     const n = Object.keys((hash as { hashes?: Record<string, unknown> }).hashes ?? hash).filter((id) => !nieuw(id)).length;
     expect(rij(h2723, "DI6")).toContain(`de ${n} ontwerpen van de matrix`);
     const refs = readdirSync("tests/referenties").filter((f) => f.endsWith(".json") && f !== "matrix-088.json" && !nieuw(f)).length;

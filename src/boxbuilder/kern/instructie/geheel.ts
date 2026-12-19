@@ -211,6 +211,8 @@ export function metWatVastzit(beelden: Beeld[], c: GeheelContext): Beeld[] {
     return bc3(m).length + bc31(m).length / 1000;
   };
   const standPer = new Map<Beeld, Mat>();
+  // V347 (ronde 0.9.3, voorlopig; BC30): een beeld waarin het onderdeel geen star geheel is, krijgt niets erbij
+  const mislukt = new Set<Beeld>();
   const uitkomsten = keuzes.map((basis) => bouw(basis));
   if (uitkomsten.length === 1) return uitkomsten[0]!;
   // N57: de gemengde stand: per beeld de beste van
@@ -257,6 +259,10 @@ export function metWatVastzit(beelden: Beeld[], c: GeheelContext): Beeld[] {
   }
   if (helemaalOpen) uitkomsten.push(bouw(helemaalOpen));
   const tel = uitkomsten.map(botsingen);
+  // V347: een stand die het werkstuk niet compleet tekent, verliest van een stand die dat wel doet (BC30 boven BC3: de
+  // klep met een klepstop krijgt haar onderzijde in de doos, V320; open is zij met haar scharniersteun geen geheel)
+  const onvolledig = uitkomsten.map((u) => u.filter((b) => mislukt.has(b)).length);
+  if (onvolledig.some((n) => n === 0)) onvolledig.forEach((n, i) => (tel[i] = tel[i]! + (n > 0 ? 1e6 : 0)));
   // V337: die stand (de doos boven het rechtop staande deurtje) komt pas na de andere
   if (valklepBoven) tel[0] = tel[0]! + 0.5;
   // (bij gelijke stand: open, dan dicht, dan gemengd, dan helemaal open)
@@ -302,6 +308,7 @@ export function metWatVastzit(beelden: Beeld[], c: GeheelContext): Beeld[] {
         return p.length !== q.length || p.every((x, i) => afstand(x, q[i]!) < 0.5);
       });
     if (!T || !star) {
+      if (vastIds.size && b.delen.some((d) => eigenIds.has(d.blok.id) && d.blok.materiaal === "karton")) mislukt.add(b);
       uit.push(b);
       continue;
     }

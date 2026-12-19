@@ -56,7 +56,9 @@ describe("TX4: geen tekst over iets dat het onderdeel niet heeft", () => {
         if (/schot/.test(uitleg) && !schotten) fouten.push(`${s.nummer} ${s.id}: "schot" zonder schotten`);
         if (s.fase === 6 && /buitenkant/.test(uitleg)) fouten.push(`${s.nummer} ${s.id}: binnen bekleden met "buitenkant"`);
         if (x.soort === "kraag" && /schot/.test(uitleg)) fouten.push(`${s.nummer} ${s.id}: kraag met "schot"`);
-        if (/lusje/.test(uitleg) && x.soort !== "lade") fouten.push(`${s.nummer} ${s.id}: "lusje" zonder lade`);
+        // H27.25, LI2 (0.9.3): een valse bodem en een losse wand hebben een lusje van lint (een blok "lusjeLint.…")
+        const lusjeLint = x.blokken.some((id) => id.startsWith("lusjeLint."));
+        if (/lusje/.test(uitleg) && x.soort !== "lade" && !lusjeLint) fouten.push(`${s.nummer} ${s.id}: "lusje" zonder lade of lusje van lint`);
         if (s.fase === 4 && /bekleed de buitenkant/.test(uitleg)) fouten.push(`${s.nummer} ${s.id}: linnen als buitenkant`);
       }
       expect(fouten).toEqual([]);

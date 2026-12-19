@@ -274,6 +274,8 @@ export const KAARTEN: readonly { template: TemplateId; preset?: string; naam: st
   { template: "modulair", preset: "inzetEigen", naam: "preset.inzetEigen" },
   // Bouwplan 0.9, MT55 (ronde 0.9.2): de eigen dikte (DI1–DI3) en het tegenkasjeren (TG2)
   { template: "modulair", preset: "materiaal", naam: "preset.materiaal" },
+  // Bouwplan 0.9, MT55 (ronde 0.9.2, versie 0.9.3): de klepstop (KT1), de valse bodem (VZ1) en de valklep (VL2)
+  { template: "modulair", preset: "dekDeurWand", naam: "preset.dekDeurWand" },
 ];
 
 /**

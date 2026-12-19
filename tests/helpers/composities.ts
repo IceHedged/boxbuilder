@@ -203,6 +203,7 @@ import { gelijkeIndeling } from "../../src/boxbuilder/kern/bouwstenen/vakindelin
 import { DRAGERS, type Drager } from "../../src/boxbuilder/kern/modulair/boom";
 import { cellenVan, alleRuimteMaten, doosMaten } from "../../src/boxbuilder/kern/modulair/cellen";
 import { isWeigering, pasToe, type DikteDoel, type Gereedschap } from "../../src/boxbuilder/kern/modulair/gereedschap";
+import { schuifGereedschap } from "../../src/boxbuilder/kern/modulair/bediening";
 import { voorbeeld, VOORBEELDEN, type VoorbeeldNaam } from "../../src/boxbuilder/kern/modulair/voorbeelden";
 import { FLESJE_LIPPEN, VORMEN } from "./inzet-voorbeelden";
 import { leesSvgPad, svgVeelhoek } from "../../src/boxbuilder/kern/svgpad";
@@ -746,6 +747,130 @@ export function matrix092Materiaal(): (Compositie & { combinatie: Combinatie092 
     ...paarsgewijs092Plaat().map((c, i) => {
       const kaart = `modulair-mat-plaat-${String(i + 1).padStart(3, "0")}`;
       return { id: `${kaart}@${c.maat}`, kaart, variant: c.maat, combinatie: c, maak: () => maakCombinatie092Plaat(c, maatVan(c.maat), kaart).o };
+    }),
+  ];
+}
+
+/**
+ * MT53 (bouwplan 0.9, ronde 0.9.2, versie 0.9.3; H27.25): de nieuwe modules, velden en gereedschappen van de ronde dek,
+ * deur en wand, paarsgewijs, met het gereedschap (MK4) zoals in de app. Twee eigen reeksen; de oudere blijven gelijk.
+ * - `modulair-ddw-NNN` (2 × 2 vakken): het dek van vak 0.0 (open, vast, klep, schuifdeksel, valse bodem op niveau 1),
+ *   de klepstop van die klep en van een valklep onder (KT1, VL2), het deurtje in vak 1.1 (links, valklep onder of boven,
+ *   in het schot naar vak 1.0: DH1), de klepstop van de basis (pad "") en de greep.
+ * - `modulair-wand-NNN`: de losse wand (LW1) in de doos of in een losse bak, in 2 of 3 rijen, met een dek erop.
+ * Een keuze die niet kan, weigert het gereedschap (zoals in de app): het ontwerp heeft haar dan niet.
+ */
+export const MATRIX093_ASSEN = {
+  maat: ["standaard", "klein", "groot"],
+  basis: ["bak", "bak-deksel", "scharnier", "magneet"],
+  basisKlepstop: ["geen", "aan", "2-90"],
+  dek: ["open", "vast", "klep-achter", "klep-links", "schuif", "vals"],
+  klepstop: ["geen", "standaard", "1-90", "2-95"],
+  deur: ["geen", "links", "onder", "boven", "schot"],
+  greep: ["standaard", "knop"],
+} as const;
+export type Combinatie093 = { [K in keyof typeof MATRIX093_ASSEN]: (typeof MATRIX093_ASSEN)[K][number] };
+
+export function paarsgewijs093(seed = SEED): Combinatie093[] {
+  return paarsgewijs(MATRIX093_ASSEN as unknown as Record<string, readonly string[]>, seed * 1000 + 93) as Combinatie093[];
+}
+
+export const MATRIX093_WAND_ASSEN = {
+  maat: ["standaard", "klein", "groot"],
+  basis: ["bak", "bak-deksel", "scharnier", "magneet"],
+  indeling: ["2-lengte", "2-breedte", "3-lengte", "bak"],
+  wand: ["0", "1", "beide"],
+  dek: ["open", "vast", "los", "klep-achter", "schuif"],
+} as const;
+export type Combinatie093Wand = { [K in keyof typeof MATRIX093_WAND_ASSEN]: (typeof MATRIX093_WAND_ASSEN)[K][number] };
+
+export function paarsgewijs093Wand(seed = SEED): Combinatie093Wand[] {
+  return paarsgewijs(MATRIX093_WAND_ASSEN as unknown as Record<string, readonly string[]>, seed * 1000 + 931) as Combinatie093Wand[];
+}
+
+/** KT1, KT2: de keuze van een klepstop ("standaard" of "aan" = de standaard; "2-95" = 2 linten, 95°). */
+const klepstop093 = (w: string): { hoek?: number; linten?: 1 | 2 } | null => (w === "geen" ? null : w === "standaard" || w === "aan" ? {} : { linten: Number(w.split("-")[0]) as 1 | 2, hoek: Number(w.split("-")[1]) });
+
+/** MT53: de gereedschappen van één ontwerp van `modulair-ddw`, met hun pad. */
+/** Een gereedschap, of een keuze die (zoals een knop van het paneel) het gereedschap uit het ontwerp afleidt. */
+export type Stap093 = [Gereedschap | ((o: Ontwerp) => Gereedschap), string];
+
+export function stappenCombinatie093(c: Combinatie093): Stap093[] {
+  const stappen: Stap093[] = [];
+  if (c.basis === "scharnier" || c.basis === "magneet") stappen.push([{ soort: "basis", basis: c.basis }, ""]);
+  if (c.basis === "bak-deksel") stappen.push([{ soort: "deksel", aan: true }, ""]);
+  if (c.basisKlepstop !== "geen") stappen.push([{ soort: "klepstop", klepstop: klepstop093(c.basisKlepstop) }, ""]);
+  stappen.push([{ soort: "indeling", vakindeling: gelijkeIndeling("lengte", [2, 2]) }, ""]);
+  // VZ1: de valse bodem is het dek van niveau 1 (laag: 20, het minimum van de niveauhoogte); de rest ligt op niveau 2
+  const vals = c.dek === "vals";
+  stappen.push([{ soort: "niveau" }, "0.0.0"], [{ soort: "hoogte", waarde: vals ? 20 : 40 }, "0.0.0"]);
+  const dekCel = vals ? "0.0.0" : "0.0.1";
+  // SF1, V334: het schuifdeksel met zijn eigen gereedschap (dat kiest de kant)
+  if (c.dek === "schuif") stappen.push([(o) => schuifGereedschap(o, dekCel), dekCel]);
+  else if (c.dek !== "open") {
+    const [soort, kant] = c.dek.split("-") as [string, string | undefined];
+    stappen.push([{ soort: "dek", dek: { soort, ...(kant ? { kant } : {}) } } as unknown as Gereedschap, dekCel]);
+  }
+  const deurCel = "1.1.0";
+  if (c.deur === "schot") stappen.push([{ soort: "deur", kant: "links", schot: true } as Gereedschap, deurCel]);
+  else if (c.deur !== "geen") {
+    stappen.push([{ soort: "deur", kant: "voor" } as Gereedschap, deurCel]);
+    if (c.deur !== "links") stappen.push([{ soort: "deur", scharnier: c.deur } as unknown as Gereedschap, deurCel]);
+  }
+  // KT1, VL2: de klepstop op de klep, en op de valklep onder (die standaard al een heeft: "geen" zet hem uit)
+  if (c.dek.startsWith("klep") && c.klepstop !== "geen") stappen.push([{ soort: "klepstop", klepstop: klepstop093(c.klepstop) }, dekCel]);
+  if (c.deur === "onder" && c.klepstop !== "standaard") stappen.push([{ soort: "klepstop", klepstop: klepstop093(c.klepstop) }, deurCel]);
+  if (c.greep === "knop") for (const cel of [dekCel, deurCel]) stappen.push([{ soort: "greep", greep: "knop" } as Gereedschap, cel]);
+  return stappen;
+}
+
+/** MT53: de gereedschappen van één ontwerp van `modulair-wand`, met hun pad. */
+export function stappenCombinatie093Wand(c: Combinatie093Wand): Stap093[] {
+  const stappen: Stap093[] = [];
+  if (c.basis === "scharnier" || c.basis === "magneet") stappen.push([{ soort: "basis", basis: c.basis }, ""]);
+  if (c.basis === "bak-deksel") stappen.push([{ soort: "deksel", aan: true }, ""]);
+  const rijen = c.indeling === "3-lengte" ? [1, 1, 1] : [1, 1];
+  const richting = c.indeling === "2-breedte" ? "breedte" : "lengte";
+  // LW1: in een losse bak (in het eerste vak van twee) of in de doos
+  let ruimte = "";
+  if (c.indeling === "bak") {
+    stappen.push([{ soort: "indeling", vakindeling: gelijkeIndeling("lengte", [2]) }, ""], [{ soort: "bak" }, "0.0.0"]);
+    ruimte = "0.0.0";
+  }
+  stappen.push([{ soort: "indeling", vakindeling: gelijkeIndeling(richting, rijen) }, ruimte]);
+  const wanden = c.wand === "beide" ? [0, 1] : [Number(c.wand)];
+  for (const wand of wanden) stappen.push([{ soort: "losseWand", wand, aan: true }, ruimte]);
+  // het dek op het laatste vak van de doos (niet in de losse bak)
+  if (c.dek !== "open") {
+    const [soort, kant] = c.dek.split("-") as [string, string | undefined];
+    const cel = c.indeling === "bak" ? "0.1.0" : `${rijen.length - 1}.0.0`;
+    stappen.push(soort === "schuif" ? [(o) => schuifGereedschap(o, cel), cel] : [{ soort: "dek", dek: { soort, ...(kant ? { kant } : {}) } } as unknown as Gereedschap, cel]);
+  }
+  return stappen;
+}
+
+/** MT53: één ontwerp, en de gereedschappen die het weigerde (soort@pad). */
+export function maakCombinatie093(stappen: Stap093[], maat: Maat092, naam: string): { o: Ontwerp; geweigerd: string[] } {
+  const geweigerd: string[] = [];
+  const o = stappen.reduce((x, [kies, pad]) => {
+    const g = typeof kies === "function" ? kies(x) : kies;
+    const na = metGereedschap(x, g, pad);
+    if (na.geweigerd) geweigerd.push(`${g.soort}@${pad}`);
+    return na.o;
+  }, basisdoos(maat, naam));
+  return { o, geweigerd };
+}
+
+export function matrix093DekDeurWand(): (Compositie & { combinatie: Combinatie093 | Combinatie093Wand })[] {
+  const maatVan = (id: string) => MATRIX092_MATEN.find((m) => m.id === id)!;
+  return [
+    ...paarsgewijs093().map((c, i) => {
+      const kaart = `modulair-ddw-${String(i + 1).padStart(3, "0")}`;
+      return { id: `${kaart}@${c.maat}`, kaart, variant: c.maat, combinatie: c, maak: () => maakCombinatie093(stappenCombinatie093(c), maatVan(c.maat), kaart).o };
+    }),
+    ...paarsgewijs093Wand().map((c, i) => {
+      const kaart = `modulair-wand-${String(i + 1).padStart(3, "0")}`;
+      return { id: `${kaart}@${c.maat}`, kaart, variant: c.maat, combinatie: c, maak: () => maakCombinatie093(stappenCombinatie093Wand(c), maatVan(c.maat), kaart).o };
     }),
   ];
 }

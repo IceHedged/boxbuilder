@@ -287,11 +287,7 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     if (herzien(c.r) && s.verbinding === "inzet") {
       b.snedeAls = "volgende";
       const wm = maten.length ? undefined : wandMaat(eind, rest);
-      if (wm) {
-        b.maten.push(wm);
-        // V335 (ronde 0.9.3, voorlopig; BC12): de zin noemt de maat tot de wand (bij twee ongelijke vakken bleef zij zonder zin)
-        b.zin = zin(flappen.length ? "beeld.inzetFlappenWand" : "beeld.inzetWand", { wand: g(wm.waarde), ...(flappen.length ? { f: g(SCHOT_FLAP) } : {}) }, { actie: naam, gastheer: gastNaam });
-      }
+      if (wm) b.maten.push(wm);
     }
     b.beweging = { actie: eind.map((z) => z.id), richting: naar, afstand: baan.afstand, begin: middenVan(begin), eind: middenVan(eind) };
     const vp = voorPunt(begin, naar);

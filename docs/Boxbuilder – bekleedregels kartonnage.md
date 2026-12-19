@@ -2882,7 +2882,7 @@ Alle pasregels gelden **na** het bekleden; de app telt p al mee. Door het afrond
 
 **Stand 0.9.2** (bouwplan 0.9, ronde 0.9.1 "materiaal", versie 0.9.2; de rijen hierboven blijven staan). F8a (eigen borddikte, MR10) is DI1–DI6 en F11c (looprichting en tegenkasjeren, I12) is LP1–LP3 en TG1–TG2, in 27.23; de besluiten in 27.24 (V297–V315; akkoord bij STOP 1, 2 en 3).
 
-**Stand 0.9.3** (bouwplan 0.9, ronde 0.9.2 "dek, deur en wand", versie 0.9.3; de rijen hierboven blijven staan). F1 (klepstop, valse bodem, schuifdeksel, valklep) is KT1–KT4, VZ1–VZ4, SF1–SF4 en VL1–VL3; F4a (deurtje in een schot, 30.2) is DH1–DH4; F11a (losse tussenwand, I3) is LW1–LW4; de bouwstenen lint en geleider zijn LI1, LI2 en GL1; alle in 27.25. De voorlopige besluiten staan in 27.26 (V316–V330).
+**Stand 0.9.3** (bouwplan 0.9, ronde 0.9.2 "dek, deur en wand", versie 0.9.3; de rijen hierboven blijven staan). F1 (klepstop, valse bodem, schuifdeksel, valklep) is KT1–KT4, VZ1–VZ4, SF1–SF4 en VL1–VL3; F4a (deurtje in een schot, 30.2) is DH1–DH4; F11a (losse tussenwand, I3) is LW1–LW4; de bouwstenen lint en geleider zijn LI1, LI2 en GL1; alle in 27.25. De voorlopige besluiten staan in 27.26 (V316–V347; V335 vervallen).
 
 ### 27.11 Botsingen met het plan en de mockup
 
@@ -3394,6 +3394,23 @@ De gebruiker is akkoord met elk voorstel. Bij V2 geldt: zo laten, en het draagvl
 | V328 | 27.23: de valse bodem en het schuifdeksel hebben de eigen dikte van een dek (`Dek.dikte`); de geleider onder is de deksteun (`Dek.dragerDikte`). De losse wand en de geleider boven houden t, zoals schotten (V300); de sleuf rekent met de dikte van de plaat die erin glijdt | – | GL1, VZ2, SF2 |
 | V329 | 27.23 (tegenkasjeren): de valse bodem, het schuifdeksel, de losse wand en de valklep zijn aan twee kanten bekleed (VZ3, SF3, LW2, DT6); een geleider is met haar achterkant op de wand gelijmd. Geen nieuwe melding `kromTrekken` | – | VZ3, SF3, LW2 |
 | V330 | Het gegevensmodel van 27.25: de velden en meldingen van de tabel "Gegevensmodel 0.9.3". De valse bodem en het schuifdeksel zijn een soort van het dek (de module `dek`); de klepstop hoort bij de klep (de module `klep`); de valklep en het deurtje in een schot bij het deurtje (de module `deurtje`); de losse wand wordt een nieuwe `ModuleSoort` `losseWand` in het register (AR3, AR4). Lint en geleider zijn bouwstenen, geen module | 1 nieuwe module | G21, G24 |
+| V331 | Stap C. LW1: geen drager tegen de losse wand, en ook niet tegen haar geleiders aan de wanden aan haar einden (kader `losseWandDrager`). | – | LW1 |
+| V332 | Stap C. DH2: een schot met het gat van een deurtje is een eigen plaat (code SG), met de maat van het schot en zonder flap aan de scharnierzijde. In 3D zijn het blokken zonder naad (OP7). Het schotpapier gaat over de opening en wordt na het drogen ingesneden en omgeslagen (zoals BK1). | – | DH2, OP7 |
+| V333 | Stap C. DH1, DH4, VL1: een deurtje in een schot alleen bij de methode doorlopend, niet als valklep en niet in een losse wand. De cel ervoor is ten minste deurtje + g + 5 diep (kaders `deurSchotKruis`, `valklepSchot`, `deurSchotCel`, `deurLosseWand`). | – | DH1, DH4 |
+| V334 | Stap D. SF1: kan de afgeleide schuifkant (V323) niet, dan kiest de chip Schuifdeksel de eerste buitenwand die wel kan: voor, rechts, achter, links. | – | SF1 |
+| V335 | **Vervallen (stap F, G22).** De wandmaat van een inzet in de zin veranderde 34 oude ontwerpen. De nieuwe ontwerpen zijn zonder V335 ook schoon. | – | – |
+| V336 | Stap E. Een valse bodem, een schuifdeksel en een losse wand hebben eigen zinnen en noemen hun vak. Een valse bodem gaat op haar steunen zoals een dekseltje (VZ2); de wanden ervoor zijn laag afgesneden (KH5a). | – | VZ2, SF1, LW3 |
+| V337 | Stap E. BC31: staat een valklep boven open, dan draagt het deurtje de doos. Die stand komt pas na de andere; het vel ligt op de tafel van het werkstuk. | – | VL3 |
+| V338 | Stap E. DH3: bij een deurtje in een schot ligt het schot plat op de tafel, niet de doos; eigen uitleg. | – | DH3 |
+| V339 | Stap E. DH3 (zoals DT4): in een schot ligt de binnenstrook ook onder het papier van het schot. Volgorde: buitenstrook, deurtje buiten bekleden, binnenstrook, schot bekleden. | – | DH3, DT4 |
+| V340 | Stap E en F. DH2, BC10: het schot met het gat ligt in zijn eigen bekleedstap plat, met alle stukken. In het geheel staat het rechtop (twee asparen). Het insnijden van het papier begint bij het laatste beeld met dat schot; de code staat op het grootste stuk (BC38). | – | DH2, OP7 |
+| V341 | Stap E. LW2, LI2: een losse wand ligt in haar eigen stappen plat, de eerste zijde boven (zoals een dek). Het lusje komt onder het papier van de tegenzijde: voor en achter, of rechts en links. | – | LW2, LI2 |
+| V342 | Stap E. LI2: het lusje van lint (valse bodem, losse wand) gaat zoals het lipje: 10 gelijmd, 10 vrij. | 10 + 10 | LI2 |
+| V343 | Stap E, aangepast in F (V320). KT1: het lint van de klepstop staat onder "Let op". Bij een klep: eerst op de deksteun, onder zijn papier; dan op de klep, onder het papier van de onderzijde. Bij een valklep: eerst op de klep, dan aan de zijkant. | 20 lijm | KT1 |
+| V344 | Stap F. SF: geen schuifdeksel naar achter bij de basis scharnier of magneet (zoals LC1 a en MG19); de kader `schuifKant` wordt strenger. | – | SF1 |
+| V345 | Stap F. N45: het stuk van een SG-schot boven de opening hoort bij de gastheer van zijn schot (zijn eerste stuk). Zonder dit ging het naar het deksel en ontstond een kring in de bouwvolgorde. | – | DH2 |
+| V346 | Stap F. GP4: een knop op een deurtje dat recht (90°) open staat, meet langs de gedraaide plaat en hangt aan de buitenkant. Het beeld kiest de camera die de knop ziet (BC2b). Een schuine stand (110°) blijft zoals vroeger (G22). | – | GP4, DH4 |
+| V347 | Stap F. N52, BC30 (V320): een stand waarin het onderdeel geen star geheel is, verliest van een stand die wat vastzit wel bijzet. Zo staat de doos bij de onderzijde van een klep met een klepstop. | – | KT1, N52 |
 
 ## 28. Magneetsluiting (vanaf 0.8.5)
 

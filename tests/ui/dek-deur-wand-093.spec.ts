@@ -197,3 +197,27 @@ test("LW1: twee rijen → Basisdoos › Losse wand: Schot 1 → de wand en vier 
   await expect.poll(() => blok(page, "SL1")).toBe(true);
   expect(await blok(page, "TW1a")).toBe(false);
 });
+
+// Bouwplan 0.9, MT55 (ronde 0.9.2, versie 0.9.3, stap F): de kaart Doos met klepstop, valklep en geheim vak opent met
+// de klep met één lint (KT1), de valse bodem VB1 en de valklep met twee linten (VL2); alles open in 3D.
+test("MT55: de kaart Doos met klepstop, valklep en geheim vak: drie linten, de valse bodem, de kaart in het menu", async ({ page }) => {
+  test.setTimeout(180_000);
+  await nieuwOntwerp(page, "modulair", "dekDeurWand");
+  await expect.poll(() => blok(page, "VB1a")).toBe(true);
+  await expect.poll(() => blok(page, "KL1a")).toBe(true);
+  await expect.poll(() => blok(page, "DE1a")).toBe(true);
+  await expect.poll(async () => (await linten(page)).length).toBe(3);
+  await foto(page, "kaart-dekDeurWand");
+  await open3d(page, "1");
+  await page.waitForTimeout(800);
+  await foto(page, "kaart-dekDeurWand-open");
+  await open3d(page, "0");
+
+  // het hoofdmenu: de kaart staat in de groep Modulair, met haar naam
+  await page.getByRole("button", { name: "Nieuw" }).first().click();
+  const kaart = page.locator('[data-groep="modulair"] button[data-template="modulair"][data-preset="dekDeurWand"]');
+  await expect(kaart).toContainText("Doos met klepstop, valklep en geheim vak");
+  await kaart.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `${MAP}/kaarten-093.png` });
+});

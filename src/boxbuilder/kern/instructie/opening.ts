@@ -14,6 +14,7 @@ import { vouwenOmRand } from "./vouw";
 import { contextVan } from "../bekleding/uitslagen";
 import { vlakIdsVan } from "../bekleding/toewijzing";
 import { lidSleutel, vlakFase } from "../onderdelen";
+import { stapBlokken } from "../handleiding";
 
 /** HM5: het uitgesneden stuk hangt zo hoog boven zijn plaats. */
 const AFSTAND = 15;
@@ -111,7 +112,21 @@ export function gatPapierNaBekleden(c: ReceptContext, eerder: Beeld[]): Beeld[] 
     const kant = Object.entries(WAND).find(([, w]) => w === stuk)?.[0];
     return platen.length > 1 && kant ? { wand: `wand.${kant}` } : {};
   };
-  const uit = platen.flatMap((plaat) => inDeDoos(c, plaat, vorige, papierInsnijden({ plaat, stap: c.stap.nummer, groep: c.stap.onderdeel ?? c.stap.id, t: c.t, o, kleur: mat.kleur, ...wandVan(plaat) })));
+  // V340 (ronde 0.9.3, voorlopig): bij schotten bekleden toont elk vel zijn eigen schot (SC4); het schot met het gat (SG)
+  // staat dan niet altijd in het laatste beeld van de stap, maar in het laatste beeld met zijn stukken
+  const vorigeVan = (plaat: Plaat): Beeld | undefined => {
+    if (!plaat.code.startsWith("SG")) return vorige;
+    const stuk = c.alle.find((b) => b.code === plaat.code && b.stuk)?.stuk;
+    const met = [...eerder].reverse().find((b) => b.delen.some((d) => d.blok.stuk === stuk));
+    if (met || !vorige) return met ?? vorige;
+    // (krijgt het schot het vel van een gelijk schot, "SK" × 2, dan staat het in geen beeld: zijn stand in de stap)
+    const plat = stapBlokken(c.r, c.stap).filter((b) => b.stuk === stuk);
+    // HS25 (BC38): de code van de plaat staat op haar grootste stuk, zoals de tekening een code op één stuk zet
+    const opp = (b: Blok3D) => [0, 1, 2].map((k) => b.max[k]! - b.min[k]!).sort((x, y) => y - x).slice(0, 2).reduce((x, y) => x * y, 1);
+    const groot = plat.reduce<Blok3D | undefined>((g, b) => (!g || opp(b) > opp(g) ? b : g), undefined);
+    return plat.length ? { ...vorige, delen: plat.map((blok): BeeldDeel => ({ blok, rol: "rest", ...(blok === groot ? { code: plaat.code } : {}) })) } : vorige;
+  };
+  const uit = platen.flatMap((plaat) => inDeDoos(c, plaat, vorigeVan(plaat), papierInsnijden({ plaat, stap: c.stap.nummer, groep: c.stap.onderdeel ?? c.stap.id, t: c.t, o, kleur: mat.kleur, ...wandVan(plaat) })));
   // besluit V96 (stap J): een volle opening boven de onderrand (V53, een lade op niveau 2) is in het buitenvel een gat
   // tussen de zijwanden (t van elke hoek). Het krijgt "papier insnijden" zoals een gat, in de doos. Er is geen plaat met
   // een gat: het recept krijgt de hele wand (buitenmaat, zoals de strook) met dat gat; de zijflappen gaan om de kopse
@@ -421,11 +436,13 @@ function staandSchot(c: ReceptContext, plaat: Plaat, stukken: Blok3D[], vorige: 
     return doelen.some((d) => [0, 1, 2].every((k) => Math.abs(t.min[k]! - d.min[k]!) < 0.5 && Math.abs(t.max[k]! - d.max[k]!) < 0.5));
   });
   let M: Mat | undefined;
-  for (const sx of [1, -1]) for (const sz of [1, -1]) for (const sy of [1, -1]) {
-    if (M) break;
-    const kandidaat = [...rij(a0, sx, hr.min[0]!), ...rij(a2, sy, hr.min[1]!), ...rij(a1, sz, hr.min[2]!)] as unknown as Mat;
-    if (past(kandidaat)) M = kandidaat;
-  }
+  // (de langste as langs x van het recept, of langs z: een schot dat hoger is dan lang)
+  for (const [ax, az] of [[a0, a1], [a1, a0]] as const)
+    for (const sx of [1, -1]) for (const sz of [1, -1]) for (const sy of [1, -1]) {
+      if (M) break;
+      const kandidaat = [...rij(ax, sx, hr.min[0]!), ...rij(a2, sy, hr.min[1]!), ...rij(az, sz, hr.min[2]!)] as unknown as Mat;
+      if (past(kandidaat)) M = kandidaat;
+    }
   if (!M) return beelden;
   const T = M;
   const ids = new Set(stukken.map((z) => z.id));

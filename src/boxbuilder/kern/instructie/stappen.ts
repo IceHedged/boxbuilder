@@ -411,9 +411,10 @@ function reserve(c: ReceptContext): Beeld[] {
 
 /** LY2: wat de lezer nodig heeft: kartondelen, papier en linnen, hulpmiddelen, droogtijd. */
 /**
- * H27.25, KT1 (V343, voorlopig): de linten van een klepstop in de handleiding, als regel onder "Let op". Op de klep: in
- * de stap van de onderzijde (het lint onder dat papier), het andere eind los. Op de zijkant: in de stap die het vlak
- * bekleedt waar het andere eind op komt (de deksteun, het schot of de wand; onder zijn papier, vóór het bekleden).
+ * H27.25, KT1, V320 (V343, voorlopig): de linten van een klepstop in de handleiding, als regel onder "Let op", in de stap
+ * die het vlak bekleedt waar een eind onder het papier komt. Een klep (V320): eerst de zijkant (de deksteun, het schot of
+ * de wand, vóór zijn bekleden), dan de klep in de cel, dan het losse eind op de klep, onder haar onderzijde. Een valklep
+ * (het deurtje zit al in de wand): eerst de klep, onder haar binnenzijde; het losse eind op de zijkant.
  */
 function klepstopNotities(c: ReceptContext, vlakId: string | undefined): Tekst[] {
   const m = c.r.modulair;
@@ -421,23 +422,30 @@ function klepstopNotities(c: ReceptContext, vlakId: string | undefined): Tekst[]
   if (!m || !vlak) return [];
   const ids = new Set(vlak.blokken.map((b) => b.id));
   const uit: Tekst[] = [];
-  const soorten = [...(m.kleppen ?? []), ...(m.deuren ?? [])] as { klepstop?: { a: number; lengte: number }; exemplaren: { blok: string; linten?: { klep: Vec3; zijkant: Vec3 }[] }[] }[];
-  for (const k of soorten) {
+  type Soort = { klepstop?: { a: number; lengte: number }; exemplaren: { blok: string; linten?: { klep: Vec3; zijkant: Vec3 }[] }[] };
+  const soorten = [...((m.kleppen ?? []) as Soort[]).map((k) => ({ k, zijkantEerst: true })), ...((m.deuren ?? []) as Soort[]).map((k) => ({ k, zijkantEerst: false }))];
+  for (const { k, zijkantEerst } of soorten) {
     const ks = k.klepstop;
     for (const e of k.exemplaren) {
       if (!ks || !e.linten?.length) continue;
-      // de gastheer van het andere eind: het dichtstbijzijnde karton (niet de klep zelf)
+      // de gastheer van het eind op de zijkant: het dichtstbijzijnde karton (niet de klep zelf)
       const gast = e.linten.map((l) => {
         const afstand = (b: Blok3D) => Math.hypot(...([0, 1, 2] as const).map((i) => Math.max(0, b.min[i] - l.zijkant[i], l.zijkant[i] - b.max[i])));
         const b = c.alle.filter((x) => x.materiaal === "karton" && x.id !== e.blok).sort((x, y) => afstand(x) - afstand(y))[0];
         return b ? { b, h: Math.round((b.max[1] - l.zijkant[1]) * 2) / 2 } : undefined;
       });
       const maat = `${g(LINT.breedte)} × ${g(ks.lengte)}`;
+      const n = String(e.linten.length);
       if (/\.(onderzijde|binnen)$/.test(vlak.id) && ids.has(e.blok)) {
-        uit.push(zin("klepstop.lintKlep", { n: String(e.linten.length), maat, l: g(LINT.lijm), a: g(ks.a) }));
-        uit.push(zin("klepstop.lintLos"));
+        if (zijkantEerst) uit.push(zin("klepstop.lintKlepLos", { l: g(LINT.lijm), a: g(ks.a) }));
+        else uit.push(zin("klepstop.lintKlep", { n, maat, l: g(LINT.lijm), a: g(ks.a) }), zin("klepstop.lintLos"));
       }
-      for (const x of gast) if (x && ids.has(x.b.id)) uit.push(zin("klepstop.lintZijkant", { deel: naamOpTekening(c.alle, x.b.id), l: g(LINT.lijm), h: g(x.h) }));
+      for (const x of gast) {
+        if (!x || !ids.has(x.b.id)) continue;
+        const deel = naamOpTekening(c.alle, x.b.id);
+        if (zijkantEerst) uit.push(zin("klepstop.lintZijkantEerst", { n: "1", maat, l: g(LINT.lijm), deel, h: g(x.h) }), zin("klepstop.lintLos"));
+        else uit.push(zin("klepstop.lintZijkant", { deel, l: g(LINT.lijm), h: g(x.h) }));
+      }
     }
   }
   return uit;

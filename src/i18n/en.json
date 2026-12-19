@@ -3454,8 +3454,6 @@
   "box.losseWand.wand": "Divider {n}",
   "box.opbouw.vals": "False bottom · ribbon loop",
   "box.opbouw.schuif": "Sliding lid · {greep}",
-  "beeld.inzetWand": "Put {actie} into {gastheer}, {wand} mm from the nearest wall.",
-  "beeld.inzetFlappenWand": "Put {actie} {wand} mm from the wall; {f} mm flaps go onto the walls.",
   "beeld.valsLeg": "Lay {actie} on the supports in compartment {nr}, loop at the front.",
   "beeld.valsLigt": "Done: {actie} lies loose and flat in compartment {nr}, loop on top.",
   "beeld.losseWandZak": "Hold {actie} above the guides and lower it between them.",
@@ -3474,5 +3472,14 @@
   "beeld.lusjeLintLijm": "Fold the ribbon double. Glue {l} mm to the edge centre; {v} mm sticks out.",
   "klepstop.lintKlep": "Check strap: {n} × ribbon {maat} mm. Glue {l} mm onto this side, {a} mm from the axis.",
   "klepstop.lintLos": "The other end stays loose until it gets its place.",
-  "klepstop.lintZijkant": "Check strap: glue the loose ribbon {l} mm onto {deel}, {h} mm below the top."
+  "klepstop.lintZijkant": "Check strap: glue the loose ribbon {l} mm onto {deel}, {h} mm below the top.",
+  "preset.dekDeurWand": "Box with check strap, drop flap and secret compartment",
+  "klepstop.lintKlepLos": "Check strap: first glue the loose ribbon {l} mm onto this side, {a} mm from the axis.",
+  "klepstop.lintZijkantEerst": "Check strap: {n} × ribbon {maat} mm. Glue {l} mm onto {deel}, {h} mm below the top.",
+  "deel.modulair.VB#": "False bottom",
+  "deel.modulair.SH#": "Sliding lid",
+  "deel.modulair.GE#": "Guide",
+  "deel.modulair.TW#": "Loose divider",
+  "deel.modulair.GW#": "Guide of the loose divider",
+  "deel.modulair.SG#": "Divider with door opening"
 }

@@ -25,6 +25,7 @@ const NAMEN: Record<VoorbeeldNaam, { nl: string; en: string }> = {
   magneetFolie: { nl: "Magneetdoos met magneetfolie", en: "Magnetic box with magnetic sheet" },
   inzetEigen: { nl: "Inzet met eigen vorm", en: "Insert with own shape" },
   materiaal: { nl: "Doos met eigen dikten", en: "Box with own board thicknesses" },
+  dekDeurWand: { nl: "Doos met klepstop, valklep en geheim vak", en: "Box with check strap, drop flap and secret compartment" },
 };
 
 /** Een voorbeeld als nieuw ontwerp. De kaarten (leeg, naaidoos, schrijfdoos, sieradendoos, theedoos, luikjes, ladedoos) zijn gelijk aan hun kaart in het hoofdmenu. */

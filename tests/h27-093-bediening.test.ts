@@ -68,6 +68,16 @@ describe("H27.25, MU16, SF1, VZ1: de chips van het dek", () => {
     expect(reden(na, { soort: "dek", dek: { soort: "schuif", kant: "links" } }, "0.0.0")).toBeUndefined();
     expect(reden(na, { soort: "dek", dek: { soort: "schuif", kant: "rechts" } }, "0.0.0")).toBe("weiger.schuifKant.reden");
   });
+
+  it("V344 (voorlopig; zoals LC1 a en MG19): met de basis scharnier of magneet niet naar achter (de rug van de kast)", () => {
+    for (const basis of ["scharnier", "magneet"] as const) {
+      const o = doe(voorbeeld("luikjes"), { soort: "basis", basis }, "");
+      expect(reden(o, { soort: "dek", dek: { soort: "schuif", kant: "achter" } }, "0.0.0"), basis).toBe("weiger.schuifKant.reden");
+      expect(schuifGereedschap(o, "0.0.0"), basis).toEqual({ soort: "dek", dek: { soort: "schuif", kant: "voor" } });
+    }
+    // de basis bak: achter kan
+    expect(reden(voorbeeld("luikjes"), { soort: "dek", dek: { soort: "schuif", kant: "achter" } }, "0.0.0")).toBeUndefined();
+  });
 });
 
 describe("H27.25, KT1, VL2: de klepstop", () => {

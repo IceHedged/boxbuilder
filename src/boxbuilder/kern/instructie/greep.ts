@@ -125,7 +125,11 @@ function uitgevouwen(onder: Blok3D, actie: Blok3D[], anderen: Blok3D[], M: { lij
 function knopBeelden(uit: Beelden, actie: Blok3D[], rest: Blok3D[]): Beeld[] {
   const knop = actie[0]!;
   const plaat = rest.find((b) => b.id === knop.volgt);
-  const as = knop.prisma?.as ?? 1;
+  // V346 (ronde 0.9.3, voorlopig): een gedraaide knop (het deurtje in een schot staat open, DH4) heeft zijn prisma in
+  // `vorm`: de as in de wereld is de gedraaide as van het prisma (alleen een rechte draaiing; een deurtje dat 110° open
+  // staat, houdt de oude maten, G22)
+  const gedraaid = knop.vorm?.prisma ? ([0, 1, 2] as const).find((k) => Math.abs(knop.vorm!.matrix[k * 4 + knop.vorm!.prisma!.as]!) > 0.999) : undefined;
+  const as = knop.prisma?.as ?? gedraaid ?? 1;
   const m = middenVan([knop]);
   // de plaats van het gat: het midden van de knop, vanaf de dichtstbijzijnde rand van de plaat, langs de twee assen van
   // de plaat (BC12: beide maten staan in de zin)
@@ -143,6 +147,8 @@ function knopBeelden(uit: Beelden, actie: Blok3D[], rest: Blok3D[]): Beeld[] {
     symbolen: [],
   });
   a.actieNaam = { sleutel: "rolkort.knop" };
+  // V346: zit de knop op de kant die van de camera af ligt, dan kiest het beeld de camera die hem ziet (BC2b)
+  if (gedraaid !== undefined) a.kiesZicht = true;
   if (plaat) {
     // de knop staat op de buitenkant van de plaat: de richting van de plaat naar de knop
     const naarBuiten = m[as] >= middenVan([plaat])[as] ? 1 : -1;

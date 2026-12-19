@@ -315,6 +315,26 @@ export const VOORBEELDEN = {
     tegenkasjeren: ["tussenbodem.bak.2.1.onder"],
     kaart: true,
   },
+  /**
+   * Doos met klepstop, valklep en geheim vak (bouwplan 0.9, ronde 0.9.2, versie 0.9.3, MT55; regeldocument 27.25): de
+   * Doos met luikjes (240 × 90 × 70, drie vakken). Vak 1: de klep met een klepstop (KT1: 1 lint, 100°). Vak 2: een valse
+   * bodem op 20 (VZ1–VZ4) met het geheime vak eronder. Vak 3: het deurtje als valklep onder (VL1, VL2: 2 linten, 90°).
+   */
+  dekDeurWand: {
+    invoer: { Li: 240, Wi: 90, Hi: 60 },
+    modulair: {
+      basis: "bak",
+      ruimte: {
+        vakindeling: gelijkeIndeling("lengte", [3]),
+        inhoud: {
+          "0.0": [{ dek: { soort: "klep", klepstop: {} } }],
+          "0.1": [{ hoogte: vast(20), dek: { soort: "vals" } }, {}],
+          "0.2": [{ deur: { kant: "voor", scharnier: "onder" } }],
+        },
+      },
+    },
+    kaart: true,
+  },
 } satisfies Record<string, Voorbeeld>;
 
 export type VoorbeeldNaam = keyof typeof VOORBEELDEN;

@@ -172,12 +172,23 @@ function schottenPerSegment(
     const metBodem = binnen.filter(staatOp);
     return (metBodem.length ? metBodem : binnen).sort((a, x) => a.volume - x.volume)[0];
   };
+  // H27.25, DH2 (V345, voorlopig): een schot met de opening van een deurtje is in stukken gesneden (SK2-g1 …); elk stuk
+  // hoort bij de gastheer van het eerste stuk (op de bodem), ook het stuk boven de opening (onder een deksel)
+  // (de plaat van zo'n schot heeft de code SG, V332)
+  const stukVan = (b: Blok3D) => (b.code.startsWith("SG") ? /^(.+)-g\d+$/.exec(b.id)?.[1] : undefined);
+  const eersteStuk = new Map<string, ReturnType<typeof gastheerVan>>();
+  const gastheerVanStuk = (b: Blok3D) => {
+    const s = stukVan(b);
+    if (!s) return gastheerVan(b);
+    if (!eersteStuk.has(s)) eersteStuk.set(s, gastheerVan(schotten.find((x) => x.id === `${s}-g1`) ?? b));
+    return eersteStuk.get(s);
+  };
   // MR27, DR6, DR11 (bouwplan 0.8.6): de schotten van een cel met een eigen ruimte zijn een eigen onderdeel bij hun
   // gastheer (SC2); zij komen ná de steunen en richels van die gastheer (zij staan ertussen)
   const celRuimte = new Map((r.modulair?.celRuimtes ?? []).map((c) => [c.segment, c]));
   const perGastheer = new Map<string, { gastheer: string; segmenten: Set<string>; exemplaren: Map<string, { index: number; ids: string[] }> }>();
   for (const b of schotten) {
-    const g = gastheerVan(b);
+    const g = gastheerVanStuk(b);
     if (!g) continue; // OD1: blijft zonder onderdeel en geeft een fout
     const sleutel = celRuimte.has(b.segment!) ? `${g.id}|${b.segment}` : g.id;
     const x = perGastheer.get(sleutel) ?? { gastheer: g.id, segmenten: new Set<string>(), exemplaren: new Map() };
