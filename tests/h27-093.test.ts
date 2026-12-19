@@ -341,7 +341,7 @@ describe("27.25 en 27.26: het gegevensmodel en de besluiten", () => {
     expect(r, v).not.toBe("");
     expect(r.split("|").length).toBeGreaterThanOrEqual(6);
   });
-  // het herstel na stap I (docs/status/0.9.4-overdracht.md, tabel A): V356 … HERSTEL_TOT, voorlopig tot STOP R
+  // het herstel na stap I (docs/status/0.9.4-overdracht.md, tabel A): V356 … HERSTEL_TOT, akkoord bij STOP R
   it.each(reeks("V", 356, HERSTEL_TOT))("%s (herstel na stap I) staat in 27.26 met een regel en de punt van tabel A", (v) => {
     const r = rij(h2726, v);
     expect(r, v).toMatch(/^\| V\d+ \| Herstel \((O|PH)-093-\d+/);

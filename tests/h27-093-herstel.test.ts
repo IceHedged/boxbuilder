@@ -184,7 +184,7 @@ describe("27.26 V359 (O-093-15, PH-093-1): het lint van de klepstop in het beeld
   });
 });
 
-// O-093-4 (V360, V361, voorlopig): de duimuitsparing van het schuifdeksel (SF3, GP1, GP3, GP5). De Lege basisdoos met
+// O-093-4 (V360, V361): de duimuitsparing van het schuifdeksel (SF3, GP1, GP3, GP5). De Lege basisdoos met
 // een schuifdeksel naar rechts: SH1 200,5 × 127 (SF3, 27.25). Eerst rood: de greep "duim" bestond niet bij het dek.
 describe("V360, V361 (O-093-4): de duimuitsparing van het schuifdeksel", () => {
   const met = (o: Ontwerp, ...stappen: Gereedschap[]): Ontwerp =>

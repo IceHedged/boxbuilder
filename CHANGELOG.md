@@ -19,7 +19,7 @@ Bouwplan 0.9, ronde 0.9.2 (stappen A t/m I, branch `0.9.3-dek-deur-wand`, gemaak
 - **Snapshots (W4), nieuwe referenties met naam en reden:** nieuw `tests/referenties/modulair-dekDeurWand.json` (de nieuwe kaart); `tests/referenties/matrix-088.json` 68 hashes erbij (de nieuwe groep en de kaart), 0 veranderd.
 - Blinde lezer: `docs/0.9.3/blinde-lezer.md`. PDF's: `docs/0.9.3/pdf/` (7, met de Engelse `dekDeurWand-en.pdf`), contactbladen `docs/0.9.3/contact/`, eigen paginacontrole `docs/0.9.3/paginacontrole.md`. Schetsen: `docs/0.9.3/schets/`.
 - Nieuwe tests: `tests/h27-093.test.ts`, `tests/h27-093-kern.test.ts`, `tests/h27-093-bediening.test.ts`, `tests/h27-093-handleiding.test.ts`, `tests/h27-matrix-093.test.ts`, `tests/ui/dek-deur-wand-093.spec.ts`. `npm test`: 6153 groen.
-- **Herstel na stap I** (de open punten van 0.9.3, tabel A van `docs/status/0.9.4-overdracht.md`; de versie blijft 0.9.3; V356–V362 voorlopig tot STOP R):
+- **Herstel na stap I** (de open punten van 0.9.3, tabel A van `docs/status/0.9.4-overdracht.md`; de versie blijft 0.9.3; V356–V362, akkoord bij STOP R, "ja"):
   - V356 (O-093-13): de klepstop van de basis magneet zit op het deksel K3, zoals bij de basis scharnier; de voorklep K4 zonder lint.
   - V357 (PH-093-2): het klaar-beeld van de valse bodem en de losse wand zonder pijl en zonder oranje contour.
   - V358 (O-093-16): op een kartonvel van een herziene kaart ligt de naam van een smal deel niet meer over een andere naam (90° of ernaast).
