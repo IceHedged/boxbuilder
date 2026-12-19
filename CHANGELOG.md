@@ -19,7 +19,17 @@ Bouwplan 0.9, ronde 0.9.2 (stappen A t/m I, branch `0.9.3-dek-deur-wand`, gemaak
 - **Snapshots (W4), nieuwe referenties met naam en reden:** nieuw `tests/referenties/modulair-dekDeurWand.json` (de nieuwe kaart); `tests/referenties/matrix-088.json` 68 hashes erbij (de nieuwe groep en de kaart), 0 veranderd.
 - Blinde lezer: `docs/0.9.3/blinde-lezer.md`. PDF's: `docs/0.9.3/pdf/` (7, met de Engelse `dekDeurWand-en.pdf`), contactbladen `docs/0.9.3/contact/`, eigen paginacontrole `docs/0.9.3/paginacontrole.md`. Schetsen: `docs/0.9.3/schets/`.
 - Nieuwe tests: `tests/h27-093.test.ts`, `tests/h27-093-kern.test.ts`, `tests/h27-093-bediening.test.ts`, `tests/h27-093-handleiding.test.ts`, `tests/h27-matrix-093.test.ts`, `tests/ui/dek-deur-wand-093.spec.ts`. `npm test`: 6153 groen.
-- Open na 0.9.3: de duimuitsparing van het schuifdeksel (O-093-4), de tijd van `npm test` op een trage machine (O-093-8), de klepstop van de basis magneet (O-093-13), de pijl bij "op de tafel" (O-093-14), het lint in de beelden (O-093-15), namen van smalle delen over elkaar (O-093-16) en kleine punten van de paginacontrole (O-093-17): de tabel "Open" in het statusbestand.
+- **Herstel na stap I** (de open punten van 0.9.3, tabel A van `docs/status/0.9.4-overdracht.md`; de versie blijft 0.9.3; V356–V362 voorlopig tot STOP R):
+  - V356 (O-093-13): de klepstop van de basis magneet zit op het deksel K3, zoals bij de basis scharnier; de voorklep K4 zonder lint.
+  - V357 (PH-093-2): het klaar-beeld van de valse bodem en de losse wand zonder pijl en zonder oranje contour.
+  - V358 (O-093-16): op een kartonvel van een herziene kaart ligt de naam van een smal deel niet meer over een andere naam (90° of ernaast).
+  - V359 (O-093-15, PH-093-1): het lint van de klepstop staat in het eerste beeld van elke stap met een klepstop, met de maten; de zin noemt de klep met haar code ("op DE1").
+  - V360, V361 (O-093-4): de duimuitsparing als greep van het schuifdeksel (lipje → knop → duimuitsparing), aan de rand van de schuifkant, met de bekleding aan twee kanten; niet samen met een magneet of een venster (kader `duimSamen`).
+  - V362 (O-093-18): het bijschrift van een loep ligt niet op "Schaal 1:n" in het beeld.
+  - O-093-8: drie zware tests naar `*.zwaar.test.ts` (T11 PDF per template, `m7-pdf`, de proef van HS2), ook in `test:zwaar:boxbuilder`; geen controle verruimd. `npm test`: 89–93 s (was 101–126 s).
+  - **Snapshots (W4):** `tests/referenties/modulair-dekDeurWand.json` opnieuw (V356–V359: het lint in de beelden, de klaar-beelden); `tests/referenties/matrix-088.json`: 46 van de 68 hashes van de groep "dek, deur en wand" veranderd (V357–V359), 4 erbij (`modulair-ddw-duim-rechts/-links/-voor/-achter`); de 1404 oude hashes en de 37 oude referenties gelijk (G22). Matrix: 1476 van 1476.
+  - PDF's in `docs/0.9.3/pdf/` opnieuw, met `ddw-duim.pdf` (nieuw); de 18 oude kaarten op papier gelijk aan 0.9.2 (794 pagina's).
+- Open na 0.9.3 (na het herstel): de pijl bij "op de tafel" (O-093-14), de maten van een uitsparing over de snijmaten (O-093-3, O-092-9), de kleine punten PH-093-3 … 6, de blinde lezer en de paginacontrole van 0.9.2 (O-092-8, PH-092-1 … 13): ronde 0.9.6 (G22). De snelheid van de kaart `dekDeurWand` (RS2) op een trage machine.
 
 ## 0.9.2 – 18 december 2026 – bouwplan 0.9, ronde 0.9.1 (materiaal)
 
