@@ -1,0 +1,396 @@
+// Bouwplan 0.9, ronde 0.9.3 "vrije vorm" (versie 0.9.4), stap C, deel C3: het vrije gat in een wand of een schot (VV4,
+// VV5, V366, V379 gatVorm, V380, V386). MT50: eerst rood (Niveau.gaten werd nog niet gebouwd). De voorbeelden van 27.27
+// komen uit de echte uitvoer: `cellenVan`, `kaderFouten`, `pasToe`, `berekenTemplate`, de stuklijst, de uitslag en de
+// aftekentekening.
+import { describe, expect, it } from "vitest";
+import type { Modulair, Niveau, VrijGat } from "../src/boxbuilder/kern/modulair/boom";
+import { cellenVan } from "../src/boxbuilder/kern/modulair/cellen";
+import { kaderFouten } from "../src/boxbuilder/kern/modulair/kaders";
+import { isWeigering, pasToe } from "../src/boxbuilder/kern/modulair/gereedschap";
+import { voorbeeld, VOORBEELDEN, type VoorbeeldNaam } from "../src/boxbuilder/kern/modulair/voorbeelden";
+import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
+import { berekenTemplate } from "../src/boxbuilder/kern/templates";
+import { MODULAIR } from "../src/boxbuilder/kern/modulair/bouw";
+import { plaatToevoeging } from "../src/boxbuilder/kern/bouwstenen/opening";
+import type { Vorm } from "../src/boxbuilder/kern/bouwstenen/vorm";
+import { vlakkenVan } from "../src/boxbuilder/kern/zicht";
+import { stukNaden, stukRanden } from "../src/boxbuilder/kern/stuk";
+import { overlapVolume } from "../src/boxbuilder/kern/instructie/geometrie";
+import type { Blok3D } from "../src/boxbuilder/kern/ruimte";
+import { alleVlakken } from "../src/boxbuilder/kern/bekleding/toewijzing";
+import { uitslagenPerVlak } from "../src/boxbuilder/kern/bekleding/uitslagen";
+import { kartonAftekeningen } from "../src/boxbuilder/kern/kartonindeling";
+import { gatenOpVel } from "../src/boxbuilder/teken/aftekentekening";
+import { snijoverzicht } from "../src/boxbuilder/kern/snijoverzicht";
+import { effectieveStuklijst } from "../src/boxbuilder/kern/stuklijst";
+import { onderdelenVan } from "../src/boxbuilder/kern/onderdelen";
+import { invarianten } from "../src/boxbuilder/kern/invarianten";
+import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
+import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
+import { metNiveau, metRuimte, tweeVakken } from "./helpers/ontwerpen-093";
+import { vertaal, vul } from "../src/i18n";
+
+/** Een tekst uit nl.json met de waarden ingevuld (een waarde die een sleutel is, wordt vertaald; een getal met een komma). */
+const vt = (s: string, w: Record<string, string | number> = {}) => vul(vertaal("nl", s as never), Object.fromEntries(Object.entries(w).map(([k, v]) => [k, typeof v === "number" ? String(v).replace(".", ",") : vertaal("nl", v as never)])));
+
+const VOORBEELD_NAMEN = Object.keys(VOORBEELDEN) as VoorbeeldNaam[];
+const cirkel = (x = 102, y = 36, d = 30): Vorm => ({ vorm: "cirkel", x, y, l: d, b: d });
+const gat = (vorm: Vorm, kant: VrijGat["kant"] = "voor", schot?: true): VrijGat => ({ kant, vorm, ...(schot ? { schot } : {}) });
+/** De Lege basisdoos met vrije gaten in de enige cel (vak 1, niveau 1). */
+const leegMet = (...gaten: VrijGat[]): Ontwerp => metNiveau(voorbeeld("leeg", "nl"), "0.0", 0, (n) => ({ ...n, gaten }));
+const cel = (o: Ontwerp, pad: string) => cellenVan(o).find((c) => c.pad === pad)!;
+const codes = (o: Ontwerp) => kaderFouten(o).map((f) => f.code);
+const heen = (o: Ontwerp) => {
+  const r = leesOntwerp(schrijfOntwerp(o));
+  if (!r.ok) throw new Error(JSON.stringify(r));
+  return r.ontwerp;
+};
+/** Een bolle veelhoek (tegen de klok in, of met de klok mee): geen enkele draai de andere kant op. */
+const bol = (p: [number, number][]) => {
+  const k = p.map((a, i) => {
+    const b = p[(i + 1) % p.length]!;
+    const c = p[(i + 2) % p.length]!;
+    return (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]);
+  });
+  return k.every((x) => x >= -1e-6) || k.every((x) => x <= 1e-6);
+};
+const oppervlak = (p: [number, number][]) => Math.abs(p.reduce((s, a, i) => s + a[0] * p[(i + 1) % p.length]![1] - p[(i + 1) % p.length]![0] * a[1], 0) / 2);
+
+describe("VV5, OP3, V380: het vrije gat in de cel (cellenVan) en de kaders", () => {
+  it("het cirkelgat Ø 30 midden in de wand B voor (x 102, y 36): de omvattende rechthoek 87 … 117 × 21 … 51 op de plaat B2 204 × 72", () => {
+    const g = cel(leegMet(gat(cirkel())), "0.0.0").gaten!;
+    expect(g).toHaveLength(1);
+    expect(g[0]).toMatchObject({ plaat: "B2", maat: { lengte: 204, hoogte: 72 }, gebied: { x0: 87, x1: 117, y0: 21, y1: 51 } });
+    expect(g[0]!.weigering).toBeUndefined();
+    // VV2: de omtrek heeft 36 punten; 21 boven de onderrand en 87 van de zijrand (≥ 8)
+    expect(g[0]!.omtrek).toHaveLength(36);
+    expect(kaderFouten(leegMet(gat(cirkel())))).toEqual([]);
+  });
+
+  it("een gat in de wand links (C1) en in de wand achter (B1): de plaat van die wand", () => {
+    expect(cel(leegMet(gat(cirkel(60, 36), "links")), "0.0.0").gaten![0]).toMatchObject({ plaat: "C1", maat: { lengte: 130, hoogte: 72 } });
+    expect(cel(leegMet(gat(cirkel(), "achter")), "0.0.0").gaten![0]!.plaat).toBe("B1");
+  });
+
+  it("OP3: minder dan 8 tot de rand of 10 tot een ander gat: gatRand; kleiner dan 20: gatKlein (met vak en niveau)", () => {
+    expect(kaderFouten(leegMet(gat(cirkel(102, 20))))).toEqual([{ code: "gatRand", pad: "0.0.0", waarden: { vak: 1, niveau: 1 } }]);
+    expect(codes(leegMet(gat(cirkel(15, 36))))).toEqual(["gatRand"]);
+    expect(codes(leegMet(gat(cirkel(102, 36, 15))))).toEqual(["gatKlein"]);
+    expect(codes(leegMet(gat({ vorm: "rechthoek", x: 102, y: 36, l: 40, b: 19.5 })))).toEqual(["gatKlein"]);
+    // twee gaten 5 uit elkaar (en 10 uit elkaar: goed)
+    expect(codes(leegMet(gat(cirkel(80)), gat(cirkel(115))))).toEqual(["gatRand"]);
+    expect(codes(leegMet(gat(cirkel(80)), gat(cirkel(120))))).toEqual([]);
+    // precies 8 tot de rand mag
+    expect(codes(leegMet(gat(cirkel(102, 23))))).toEqual([]);
+  });
+
+  it("V366: niet in de wand van een deurtje of een lade en niet in een schot met een deurtje: gatDeur", () => {
+    const o = metNiveau(voorbeeld("leeg", "nl"), "0.0", 0, (n) => ({ ...n, deur: { kant: "voor", scharnier: "links" }, gaten: [gat(cirkel(30, 36, 20))] }));
+    expect(codes(o)).toContain("gatDeur");
+    const lade = metNiveau(voorbeeld("leeg", "nl"), "0.0", 0, (n) => ({ ...n, module: { soort: "lade", kant: "voor" } as Niveau["module"], gaten: [gat(cirkel())] }));
+    expect(codes(lade)).toContain("gatDeur");
+    // een deurtje in de andere wand: goed
+    const ander = metNiveau(voorbeeld("leeg", "nl"), "0.0", 0, (n) => ({ ...n, deur: { kant: "achter", scharnier: "links" }, gaten: [gat(cirkel())] }));
+    expect(codes(ander)).not.toContain("gatDeur");
+    // het schot SK1 met een deurtje (vak 2) en een gat in hetzelfde schot vanuit vak 1
+    const schot = metRuimte("leeg", { vakindeling: tweeVakken([2, 1]), inhoud: { "0.1": [{ dek: { soort: "vast" }, deur: { kant: "links", scharnier: "links", schot: true } }], "0.0": [{ gaten: [gat(cirkel(60, 30), "rechts", true)] }] } });
+    expect(codes(schot)).toContain("gatDeur");
+  });
+
+  it("V379: niet in een plaat met een eigen vorm (de lage wand van een schuifdeksel): gatVorm", () => {
+    const o = metNiveau(voorbeeld("leeg", "nl"), "0.0", 0, (n) => ({ ...n, dek: { soort: "schuif", kant: "voor" }, gaten: [gat(cirkel(102, 30))] }));
+    expect(codes(o)).toContain("gatVorm");
+    // de plaat wordt niet gebouwd met het gat (geen fout in gatBlokken)
+    expect(() => berekenTemplate(o)).not.toThrow();
+  });
+
+  it("voorstel: een gat dat geen wand of schot van een cel van de doos raakt: gatPlaats", () => {
+    // twee vakken: de rechterwand raakt vak 1 niet; geen schot aan de linkerkant
+    const o = metRuimte("leeg", { vakindeling: tweeVakken([1, 1]), inhoud: { "0.0": [{ gaten: [gat(cirkel(60, 36), "rechts")] }] } });
+    expect(codes(o)).toEqual(["gatPlaats"]);
+    expect(codes(metRuimte("leeg", { vakindeling: tweeVakken([1, 1]), inhoud: { "0.0": [{ gaten: [gat(cirkel(60, 30), "links", true)] }] } }))).toEqual(["gatPlaats"]);
+    // de methode kruis: niet in een schot
+    expect(codes(metRuimte("leeg", { vakindeling: { ...tweeVakken([1, 1]), methode: "kruis" }, inhoud: { "0.0": [{ gaten: [gat(cirkel(60, 30), "rechts", true)] }] } }))).toEqual(["gatPlaats"]);
+    // een losse bak
+    const bak: Niveau = { module: { soort: "bak", ruimte: { vakindeling: tweeVakken([1]), inhoud: { "0.0": [{ gaten: [gat(cirkel(50, 20, 20))] }] } } } };
+    expect(codes(metNiveau(voorbeeld("leeg", "nl"), "0.0", 0, () => bak))).toEqual(["gatPlaats"]);
+  });
+
+  it("MR22: het gereedschap Gat: een gat dat niet mag, komt niet in het ontwerp; null haalt het weg", () => {
+    const o = voorbeeld("leeg", "nl");
+    const goed = pasToe(o, { soort: "gat", gat: gat(cirkel()) }, "0.0.0");
+    expect(isWeigering(goed)).toBe(false);
+    expect((goed as Ontwerp).modulair!.ruimte.inhoud["0.0"]![0]!.gaten).toEqual([gat(cirkel())]);
+    const rand = pasToe(o, { soort: "gat", gat: gat(cirkel(102, 15)) }, "0.0.0");
+    expect(rand).toEqual({ reden: "weiger.gatRand.reden", remedie: "weiger.gatRand.remedie", waarden: { vak: 1, niveau: 1 } });
+    expect(isWeigering(pasToe(o, { soort: "gat", gat: gat(cirkel(102, 36, 10)) }, "0.0.0"))).toBe(true);
+    // een tweede gat, dan het eerste vervangen, dan weg
+    const twee = pasToe(goed as Ontwerp, { soort: "gat", gat: gat(cirkel(40, 36, 20), "achter") }, "0.0.0") as Ontwerp;
+    expect(twee.modulair!.ruimte.inhoud["0.0"]![0]!.gaten).toHaveLength(2);
+    const anders = pasToe(twee, { soort: "gat", gat: gat(cirkel(150)), index: 0 }, "0.0.0") as Ontwerp;
+    expect(anders.modulair!.ruimte.inhoud["0.0"]![0]!.gaten![0]!.vorm.x).toBe(150);
+    const weg = pasToe(anders, { soort: "gat", gat: null, index: 1 }, "0.0.0") as Ontwerp;
+    expect(weg.modulair!.ruimte.inhoud["0.0"]![0]!.gaten).toHaveLength(1);
+    const leeg = pasToe(weg, { soort: "gat", gat: null }, "0.0.0") as Ontwerp;
+    expect(leeg.modulair!.ruimte.inhoud["0.0"]?.[0]?.gaten).toBeUndefined();
+    // daarna een lade in dezelfde wand: gatDeur
+    const lade = pasToe(goed as Ontwerp, { soort: "lade", kant: "voor" }, "0.0.0");
+    expect(lade).toMatchObject({ reden: "weiger.gatDeur.reden" });
+  });
+
+  it("G21: het veld gaten gaat door het bestand; zonder gaten blijft alles als in 0.9.3", () => {
+    const o = leegMet(gat(cirkel()), gat({ vorm: "ovaal", x: 40, y: 36, l: 30, b: 40, draai: 30 }, "achter"));
+    expect(heen(o).modulair).toEqual(o.modulair);
+    for (const naam of VOORBEELD_NAMEN) {
+      const r = berekenTemplate(voorbeeld(naam, "nl"));
+      expect(r.modulair?.vrijeGaten, naam).toBeUndefined();
+      expect(cellenVan(voorbeeld(naam, "nl")).every((c) => c.gaten === undefined), naam).toBe(true);
+    }
+  });
+});
+
+describe("VV4, V386: de plaat met een vrij gat in 3D", () => {
+  const o = leegMet(gat(cirkel()));
+  const r = berekenTemplate(o);
+  const stukken = r.blokken.filter((b) => b.stuk === "B2");
+
+  it("de stukken van B2: elk een bol prisma (as 2), samen de plaat zonder het gat; één stuk, geen naad", () => {
+    expect(r.blokken.some((b) => b.id === "B2")).toBe(false);
+    expect(stukken.length).toBeGreaterThan(1);
+    expect(stukken.every((b) => b.prisma?.as === 2 && b.id.startsWith("B2-v") && b.code === "WG1")).toBe(true);
+    for (const b of stukken) expect(bol(b.prisma!.punten), b.id).toBe(true);
+    const som = stukken.reduce((s, b) => s + oppervlak(b.prisma!.punten), 0);
+    const cirkelOpp = (36 / 2) * 15 * 15 * Math.sin((2 * Math.PI) / 36);
+    expect(som).toBeCloseTo(204 * 72 - cirkelOpp, 3);
+    // de dikte is die van de wand
+    const voor = voorbeeld("leeg", "nl");
+    const B2 = berekenTemplate(voor).blokken.find((b) => b.id === "B2")!;
+    for (const b of stukken) expect([b.min[2], b.max[2]]).toEqual([B2.min[2], B2.max[2]]);
+    expect(stukRanden(r.blokken).get(stukken[0]!.id)!.length).toBeGreaterThan(0);
+  });
+
+  it("VV4: 4 + 36 randvlakken (de zijvlakken buiten de naden, per vlak in de ruimte) en minder dan 3000 vlakken (TV1)", () => {
+    const naden = stukNaden(r.blokken);
+    const vlakken = new Set<string>();
+    for (const b of stukken)
+      for (const v of vlakkenVan(b)) {
+        if (naden.get(`${b.id}#${v.index}`) === "binnen" || Math.abs(v.normaal[2]) > 0.99) continue;
+        const d = v.normaal[0] * v.punten[0]![0] + v.normaal[1] * v.punten[0]![1] + v.normaal[2] * v.punten[0]![2];
+        vlakken.add([...v.normaal, d].map((x) => (Math.round(x * 1e4) / 1e4 + 0).toFixed(4)).join(","));
+      }
+    expect(vlakken.size).toBe(4 + 36);
+    expect(r.blokken.reduce((s, b) => s + vlakkenVan(b).length, 0)).toBeLessThan(3000);
+  });
+
+  it("BC2, BC3: door het gat kijk je heen (een blok in het gat overlapt geen stuk); een blok in het karton wel", () => {
+    const B2 = berekenTemplate(voorbeeld("leeg", "nl")).blokken.find((b) => b.id === "B2")!;
+    const x0 = B2.min[0] + 102;
+    const y0 = B2.min[1] + 36;
+    const proef = (dx: number, dy: number, h: number, v = h): Blok3D => ({ id: "proef", code: "x", groep: "x", materiaal: "karton", min: [x0 + dx - h, y0 + dy - v, B2.min[2] - 1], max: [x0 + dx + h, y0 + dy + v, B2.max[2] + 1] });
+    expect(stukken.reduce((s, b) => s + overlapVolume(proef(0, 0, 10), b), 0)).toBe(0);
+    // een smalle staaf tot 14 van het midden (de veelhoek van 36 zijden ligt ten minste 14,94 van het midden)
+    expect(stukken.reduce((s, b) => s + overlapVolume(proef(0, 0, 1, 14), b), 0)).toBe(0);
+    expect(stukken.reduce((s, b) => s + overlapVolume(proef(0, 0, 14, 1), b), 0)).toBe(0);
+    expect(stukken.reduce((s, b) => s + overlapVolume(proef(0, 22, 3), b), 0)).toBeGreaterThan(0);
+    expect(stukken.reduce((s, b) => s + overlapVolume(proef(0, 0, 1, 16), b), 0)).toBeGreaterThan(0);
+  });
+
+  it("een gat in de wand links: de stukken liggen in het vlak van C1 (as 0)", () => {
+    const rl = berekenTemplate(leegMet(gat(cirkel(65, 36), "links")));
+    const st = rl.blokken.filter((b) => b.stuk === "C1");
+    expect(st.length).toBeGreaterThan(1);
+    expect(st.every((b) => b.prisma?.as === 0)).toBe(true);
+  });
+});
+
+describe("VV5, OP4: de stuklijst en de bekleding", () => {
+  const o = leegMet(gat(cirkel()));
+  const r = berekenTemplate(o);
+
+  it("de plaat B voor wordt WG1 204 × 72 met gat (cirkel) 30 × 30; B blijft één keer", () => {
+    expect(r.karton.find((k) => k.code === "B")!.aantal).toBe(1);
+    const wg = r.karton.find((k) => k.code === "WG1")!;
+    expect(wg).toMatchObject({ lengte: 204, breedte: 72, aantal: 1, gaten: [{ x: 87, y: 21, l: 30, b: 30, vorm: cirkel() }] });
+    expect(wg.gaten![0]!.omtrek).toHaveLength(36);
+    const t = plaatToevoeging(wg)!;
+    expect(t).toEqual({ sleutel: "stuklijst.metGatVorm", waarden: { vorm: "vorm.cirkel", l: 30, b: 30 } });
+    expect(`${wg.lengte} × ${wg.breedte} ${vt(t.sleutel, t.waarden)}`).toBe("204 × 72 met gat (cirkel) 30 × 30");
+    // OP4: een rechthoek houdt "met gat l × b"
+    const rh = berekenTemplate(leegMet(gat({ vorm: "rechthoek", x: 102, y: 36, l: 40, b: 30 }))).karton.find((k) => k.code === "WG1")!;
+    const tr = plaatToevoeging(rh)!;
+    expect(vt(tr.sleutel, tr.waarden)).toBe("met gat 40 × 30");
+    // een ovaal en een afgeronde rechthoek
+    for (const [vorm, naam] of [["ovaal", "ovaal"], ["afgerond", "afgeronde rechthoek"]] as const) {
+      const k = berekenTemplate(leegMet(gat({ vorm, x: 102, y: 36, l: 40, b: 30 }))).karton.find((x) => x.code === "WG1")!;
+      const tk = plaatToevoeging(k)!;
+      expect(vt(tk.sleutel, tk.waarden)).toBe(`met gat (${naam}) 40 × 30`);
+    }
+  });
+
+  it("de stuklijst (maakStuklijst) en het snijoverzicht: een cirkel en een rechthoek met dezelfde omvattende rechthoek zijn twee regels", () => {
+    const s = effectieveStuklijst(o, r);
+    expect(s.karton.find((d) => d.code === "WG1")!.gaten![0]!.vorm).toEqual(cirkel());
+    const rh = berekenTemplate(leegMet(gat({ vorm: "rechthoek", x: 102, y: 36, l: 30, b: 30 }, "achter"), gat(cirkel())));
+    const regels = snijoverzicht(effectieveStuklijst(o, rh)).filter((x) => x.lengte === 204 && x.gaten?.length);
+    expect(regels).toHaveLength(2);
+  });
+
+  it("VV3: de uitslag van bak.buiten heeft de omtrek van het gat als vouwlijn (36) en 19 inkepingen; het binnenkruis snijdt de cirkel", () => {
+    const buiten = r.bekleding.find((v) => v.id === "bak.buiten")!;
+    expect(buiten.openingen).toEqual([{ wand: "voor", z0: 21, z1: 51, x0: 87, x1: 117, vorm: cirkel() }]);
+    expect(r.blokken.filter((b) => buiten.blokken.some((z) => z.id === b.id)).some((b) => b.stuk === "B2")).toBe(true);
+    const u = uitslagenPerVlak(o, alleVlakken(o, r), r.blokken).find((x) => x.vlak.id === "bak.buiten")!;
+    const deel = u.opties[0]!.delen[0]!.uitslag!;
+    expect(deel.gatRanden).toHaveLength(36);
+    // VV3: 19 inkepingen van 14 (de flap is 15: de hele cirkel; van 15 tot 1 van de rand)
+    const lang = (l: { van: { x: number; y: number }; naar: { x: number; y: number } }) => Math.hypot(l.van.x - l.naar.x, l.van.y - l.naar.y);
+    expect(deel.naDrogenSnijden.filter((l) => Math.abs(lang(l) - 14) < 1e-6)).toHaveLength(19);
+    const binnen = uitslagenPerVlak(o, alleVlakken(o, r), r.blokken).find((x) => x.vlak.id === "bak.binnen")!;
+    // V93: het binnenpapier wordt na het drogen gelijk met de rand van het gat gesneden: de cirkel (36 zijden), niet de rechthoek
+    const sneden = binnen.opties[0]!.delen.flatMap((d) => d.uitslag!.naDrogenSnijden);
+    expect(sneden).toHaveLength(36);
+  });
+
+  it("OP5: de aftekentekening: de plaatsmaten van de omvattende rechthoek (87, 21) en de vorm 1:1 (36 punten)", () => {
+    const wg = r.karton.find((k) => k.code === "WG1")!;
+    const a = kartonAftekeningen([wg])[0]!;
+    const op = gatenOpVel(a, { karton: [wg] });
+    expect(op.map((x) => [x.vanLinks, x.vanOnder, x.l, x.b, x.soort])).toEqual([[87, 21, 30, 30, "gat"]]);
+    expect(op[0]!.omtrek).toHaveLength(36);
+    // de omtrek ligt rond het midden: elk punt 15 van het midden
+    for (const q of op[0]!.omtrek) expect(Math.hypot(q.x - op[0]!.midden.x, q.y - op[0]!.midden.y)).toBeCloseTo(15, 6);
+  });
+
+  it("de hele keten loopt: het bouwplan, de onderdelen, de invarianten en de handleiding van de doos met het gat", () => {
+    expect(() => MODULAIR.bouwplan(r, r.bekleding)).not.toThrow();
+    expect(onderdelenVan(r).fouten).toEqual([]);
+    expect(invarianten(r)).toEqual([]);
+    expect(handleidingStappen(o, r).length).toBeGreaterThan(0);
+    expect(r.modulair!.vrijeGaten).toEqual([{ kant: "voor", pad: "0.0.0", plaat: "B2", gat: expect.objectContaining({ x: 87, y: 21, l: 30, b: 30 }) }]);
+  });
+});
+
+describe("VV5, V380: het vrije gat in een schot", () => {
+  // twee vakken (doorlopend): het korte schot SK1 tussen vak 1 en vak 2; het gat aan de rechterkant van vak 1
+  const o = metRuimte("leeg", { vakindeling: tweeVakken([1, 1]), inhoud: { "0.0": [{ gaten: [gat(cirkel(60, 30), "rechts", true)] }] } });
+
+  it("de plaat is het schot SK1 (gezien van links: x vanaf achter); geen kader", () => {
+    const g = cel(o, "0.0.0").gaten![0]!;
+    expect(g.plaat).toBe("SK1");
+    expect(g.gebied).toEqual({ x0: 45, x1: 75, y0: 15, y1: 45 });
+    expect(kaderFouten(o)).toEqual([]);
+  });
+
+  it("SO1 Schot met gat, in stukken (as 0); het schotpapier blijft even groot; de onderdelen kennen het schot", () => {
+    const r = berekenTemplate(o);
+    expect(r.karton.some((k) => k.code === "SK")).toBe(false);
+    const so = r.karton.find((k) => k.code === "SO1")!;
+    expect(so).toMatchObject({ aantal: 1, gaten: [{ x: 45, y: 15, l: 30, b: 30 }] });
+    const st = r.blokken.filter((b) => b.stuk === "SK1");
+    expect(st.length).toBeGreaterThan(1);
+    expect(st.every((b) => b.prisma?.as === 0 && b.code === "SO1")).toBe(true);
+    expect(r.bekleding.find((v) => v.id === "schotten")!.extra!.schotten!.map((x) => x.code)).toEqual(["SO1"]);
+    expect(vertaal("nl", "deel.modulair.SO#" as never)).toBe("Schot met gat");
+    expect(invarianten(r)).toEqual([]);
+    const { onderdelen, fouten } = onderdelenVan(r);
+    expect(fouten).toEqual([]);
+    const schot = onderdelen.find((d) => d.blokken.some((id) => id.startsWith("SK1-v")));
+    expect(schot).toBeDefined();
+    expect(st.every((b) => schot!.blokken.includes(b.id))).toBe(true);
+  });
+});
+
+describe("G22: oude ontwerpen", () => {
+  it("geen enkel voorbeeld heeft een vrij gat; de kaders blijven gelijk", () => {
+    for (const naam of VOORBEELD_NAMEN) {
+      const o = voorbeeld(naam, "nl") as Ontwerp & { modulair?: Modulair };
+      expect(kaderFouten(o).filter((f) => f.code.startsWith("gat")), naam).toEqual([]);
+    }
+  });
+});
+
+// Herstel na nakijken (deel C3): de omvattende rechthoek van een veelhoek, de magneetinkepingen van de plaat, de wand
+// met de sluiting van de basis magneet (voorstel gatSluiting) en de draai in het snijoverzicht.
+describe("herstel C3: OP3 met de echte omtrek van een veelhoek", () => {
+  const veelhoek = (punten: [number, number][] | undefined, x = 102, y = 36): Vorm => ({ vorm: "veelhoek", x, y, l: 30, b: 30, ...(punten ? { punten } : {}) });
+
+  it("OP3: een veelhoek die buiten l × b valt, wordt getoetst met haar omtrek: gatRand; zij wordt niet gebouwd", () => {
+    const groot = veelhoek([[-50, -50], [50, -50], [50, 50], [-50, 50]]);
+    const o = leegMet(gat(groot));
+    expect(heen(o).modulair).toEqual(o.modulair);
+    expect(cel(o, "0.0.0").gaten![0]!.gebied).toEqual({ x0: 52, x1: 152, y0: -14, y1: 86 });
+    expect(codes(o)).toEqual(["gatRand"]);
+    const r = berekenTemplate(o);
+    expect(r.karton.some((k) => k.code === "WG1")).toBe(false);
+    expect(invarianten(r)).toEqual([]);
+  });
+
+  it("OP3: de omvattende rechthoek van een veelhoek is die van haar punten (niet l × b)", () => {
+    const drie = veelhoek([[-20, -10], [20, -10], [0, 15]]);
+    expect(cel(leegMet(gat(drie)), "0.0.0").gaten![0]!.gebied).toEqual({ x0: 82, x1: 122, y0: 26, y1: 51 });
+    expect(codes(leegMet(gat(drie)))).toEqual([]);
+    // de cirkel Ø 30 blijft 87 … 117 × 21 … 51 (VV5)
+    expect(cel(leegMet(gat(cirkel())), "0.0.0").gaten![0]!.gebied).toEqual({ x0: 87, x1: 117, y0: 21, y1: 51 });
+  });
+
+  it("OP3, VV2: een veelhoek zonder punten, met 2 punten of op één lijn is geen gat: gatKlein", () => {
+    expect(codes(leegMet(gat(veelhoek(undefined))))).toEqual(["gatKlein"]);
+    expect(codes(leegMet(gat(veelhoek([]))))).toEqual(["gatKlein"]);
+    expect(codes(leegMet(gat(veelhoek([[-15, -15], [15, 15]]))))).toEqual(["gatKlein"]);
+    expect(codes(leegMet(gat(veelhoek([[-15, -15], [0, 0], [15, 15]]))))).toEqual(["gatKlein"]);
+    expect(berekenTemplate(leegMet(gat(veelhoek([[-15, -15], [15, 15]])))).karton.some((k) => k.code === "WG1")).toBe(false);
+  });
+});
+
+describe("herstel C3: de basis magneet (MG20, PN2)", () => {
+  const met = (naam: VoorbeeldNaam, kant: VrijGat["kant"], vorm = cirkel(100, 36, 20)) => metNiveau(voorbeeld(naam, "nl"), "0.0", 0, (n) => ({ ...n, gaten: [gat(vorm, kant)] }));
+
+  it("MG20: een gat in de achterwand (B1): WG1 krijgt geen magneetinkepingen; B houdt die van B2", () => {
+    const zonder = berekenTemplate(voorbeeld("magneetInzet", "nl"));
+    const B0 = zonder.karton.find((k) => k.code === "B")!;
+    expect(B0.inkepingen?.length).toBeGreaterThan(0);
+    expect(B0.inkepingen!.every((k) => k.blok === "B2")).toBe(true);
+    const o = met("magneetInzet", "achter");
+    expect(codes(o)).toEqual([]);
+    const r = berekenTemplate(o);
+    const wg = r.karton.find((k) => k.code === "WG1")!;
+    expect(wg.aantal).toBe(1);
+    expect(wg.inkepingen).toBeUndefined();
+    expect(r.karton.find((k) => k.code === "B")).toMatchObject({ aantal: 1, inkepingen: B0.inkepingen });
+    // de magneten blijven in B2
+    expect(r.magneet!.wand).toBe("B2");
+    expect(r.blokken.some((b) => b.id === "B2")).toBe(true);
+    expect(invarianten(r)).toEqual([]);
+    expect(handleidingStappen(o, r).length).toBeGreaterThanOrEqual(handleidingStappen(voorbeeld("magneetInzet", "nl"), zonder).length);
+  });
+
+  it("voorstel gatSluiting: geen vrij gat in de voorwand met de magneten, de folie of de lus; ver van de sluiting ook niet", () => {
+    for (const naam of ["magneetInzet", "magneetPen", "magneetFolie"] as const) {
+      expect(codes(met(naam, "voor")), naam).toEqual(["gatSluiting"]);
+      expect(codes(met(naam, "voor", cirkel(102, 48, 20))), naam).toEqual(["gatSluiting"]);
+      // het gat wordt niet gebouwd: de sluiting wijst naar een blok dat bestaat
+      const r = berekenTemplate(met(naam, "voor"));
+      expect(r.karton.some((k) => k.code === "WG1"), naam).toBe(false);
+      if (r.magneet) expect(r.blokken.some((b) => b.id === r.magneet!.wand), naam).toBe(true);
+      if (r.sluiting) expect(r.blokken.some((b) => b.id === r.sluiting!.lusOp), naam).toBe(true);
+      expect(pasToe(voorbeeld(naam, "nl"), { soort: "gat", gat: gat(cirkel(100, 36, 20)) }, "0.0.0"), naam).toMatchObject({ reden: "weiger.gatSluiting.reden" });
+      // een andere wand mag
+      expect(codes(met(naam, "links", cirkel(55, 36, 20))), naam).toEqual([]);
+    }
+    expect(vt("weiger.gatSluiting.reden")).toBe("Een vrij gat kan niet in de voorwand met de magneten, de magneetfolie of de lus.");
+    expect(vt("weiger.gatPlaats.reden")).toBe("Een vrij gat kan alleen in een buitenwand van de cel of in een schot van de doos (methode doorlopend).");
+  });
+});
+
+describe("herstel C3: het snijoverzicht draait een vrij gat echt (geen spiegeling)", () => {
+  it("een driehoek in een staande plaat (40 × 100): (u, v) → (100 − v, u)", () => {
+    const omtrek: [number, number][] = [[10, 20], [30, 20], [10, 60]];
+    const regel = { code: "X", label: "X", lengte: 40, breedte: 100, dikte: 2, aantal: 1, gaten: [{ x: 10, y: 20, l: 20, b: 40, vorm: { vorm: "veelhoek", x: 20, y: 40, l: 20, b: 40, punten: [] }, omtrek }] };
+    const [s] = snijoverzicht({ karton: [regel], vrij: [], meldingen: [] } as never);
+    expect([s!.lengte, s!.breedte]).toEqual([100, 40]);
+    expect(s!.gaten![0]).toMatchObject({ x: 40, y: 10, l: 40, b: 20, omtrek: [[80, 10], [80, 30], [40, 10]] });
+    // een draai houdt de draairichting (tegen de klok in blijft tegen de klok in); een spiegeling niet
+    const kruis = (p: [number, number][]) => (p[1]![0] - p[0]![0]) * (p[2]![1] - p[0]![1]) - (p[1]![1] - p[0]![1]) * (p[2]![0] - p[0]![0]);
+    expect(Math.sign(kruis(s!.gaten![0]!.omtrek!))).toBe(Math.sign(kruis(omtrek)));
+  });
+});

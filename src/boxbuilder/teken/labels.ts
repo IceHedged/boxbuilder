@@ -84,6 +84,11 @@ export interface Plaatser {
   randMarge?: number;
   /** HT6 d (0.9.0): de lucht tussen twee maatlabels (zonder: `marge`). */
   margeBezet?: number;
+  /**
+   * H27.23, LP2 (0.9.2, stap H): kaders waar geen label overheen en geen verwijslijn doorheen mag (de pijlen van de
+   * looprichting). Leeg of ontbrekend: zoals 0.9.1.
+   */
+  hindernissen?: Kader[];
 }
 
 export function nieuwePlaatser(grens: Kader, lijnen: [Punt, Punt][] = [], marge = 0.35): Plaatser {
@@ -121,6 +126,7 @@ function vrij(pl: Plaatser, k: Kader, leider?: { van: Punt; naar: Punt }): boole
   // onder begint (bijv. een detailnummer dat bij kleine schaal over een korte lijn ligt).
   const bevat = (b: Kader, p: Punt) => p.x >= b.x && p.x <= b.x + b.b && p.y >= b.y && p.y <= b.y + b.h;
   if (leider && pl.bezet.some((b) => !bevat(b, leider.van) && lijnRaaktKader(leider.van, leider.naar, b))) return false;
+  if (pl.hindernissen?.some((b) => overlappen(k, b, pl.marge) || (leider && lijnRaaktKader(leider.van, leider.naar, b)))) return false;
   return true;
 }
 

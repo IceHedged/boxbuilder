@@ -1765,7 +1765,15 @@ function loepMidden(b: Beeld, frags: Fragment[], P: (p: Vec3) => P2, k: Kader, r
   const l = b.loep!;
   const r = loepStraal(k);
   const doel = P(l.midden);
-  const kandidaten = rechts ? [{ x: k.x + k.b - r - 2, y: Math.min(Math.max(doel.y, k.y + r + 8), k.y + k.h - r - 2) }] : [
+  // V362 (SH1b, SH3a; herstel na stap I van 0.9.3): het bijschrift onder de loep (c.y + r − 2,6 … c.y + r + 1,4) ligt
+  // niet op de eigen schaal van het beeld ("Schaal 1:n", rechtsonder: 3 mm, eind op k.x + k.b − 2, voet op k.y + k.h − 2,5).
+  // Alleen een plaats die de schaal raakt verandert; zonder eigen schaal blijft alles gelijk (G22).
+  const schaalX0 = b.eigenSchaal && b.schaal ? k.x + k.b - 2 - (9 + String(Math.round(10 / b.schaal) / 10).length) * 3 * 0.55 : Infinity;
+  const schaalY0 = k.y + k.h - 2.5 - 2.4;
+  const opSchaal = (c: P2) => c.x + 6 > schaalX0 && c.y + r + 1.4 > schaalY0;
+  const rechtsC = { x: k.x + k.b - r - 2, y: Math.min(Math.max(doel.y, k.y + r + 8), k.y + k.h - r - 2) };
+  if (rechts && opSchaal(rechtsC)) rechtsC.y = Math.max(k.y + r + 8, schaalY0 - r - 1.9);
+  const kandidaten = rechts ? [rechtsC] : [
     { x: k.x + k.b / 2, y: k.y + r + 8 },
     { x: k.x + k.b / 2, y: k.y + k.h - r - 2 },
     { x: k.x + k.b - r - 2, y: k.y + r + 8 },
@@ -1784,7 +1792,7 @@ function loepMidden(b: Beeld, frags: Fragment[], P: (p: Vec3) => P2, k: Kader, r
       if ((x - c.x) ** 2 + (y - c.y) ** 2 > r * r) continue;
       if (vlak.some((q) => binnen(q, x, y))) n++;
     }
-    return n + (Math.hypot(c.x - doel.x, c.y - doel.y) < r + 3 ? 1000 : 0);
+    return n + (Math.hypot(c.x - doel.x, c.y - doel.y) < r + 3 ? 1000 : 0) + (opSchaal(c) ? 1000 : 0);
   };
   return rechts ? kandidaten[0]! : [...kandidaten].sort((a, b2) => bedekt(a) - bedekt(b2))[0]!;
 }

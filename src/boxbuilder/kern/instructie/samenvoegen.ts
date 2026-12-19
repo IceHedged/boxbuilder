@@ -14,6 +14,7 @@ import { bekleden } from "./bekleden";
 import { scharnierBeelden } from "./scharnier";
 import { bakPassen, dekPlaatsen, peilLijnen, richelsPlaatsen, steunenPlaatsen } from "./modulair";
 import { GROEP_KNOP } from "../modulair/modules";
+import { DIKTEN } from "../modulair/boom";
 
 /**
  * H11.2, SC6 c (plan 0.8.1, P3): de flappen van het schotpapier, haaks naar buiten aan beide einden van het schot. Bij
@@ -262,6 +263,15 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
       // DT5, KH5a (MR25): de lijm voor de aanslag komt binnen in de bak, tegen de wand: een wand die hem bedekt, is laag
       // afgesneden, zoals bij een steun
       if (herzien(c.r) && !strak.length) Object.assign(a, { inBak: true, vanBinnen: true });
+      // V354 (blinde lezer 0.9.3; SF2): de geleiders van een schuifdeksel komen binnen tegen de wand: de lijm
+      // ligt op de binnenkant, dus ook van binnen gezien (eerst zag de lezer de buitenkant van de wand)
+      if (s.id.startsWith("geleidersPlaatsen.")) {
+        Object.assign(a, { inBak: true, vanBinnen: true });
+        const l = a.lijm[0];
+        const z = l ? rest.find((x) => x.id === l.blok) : undefined;
+        const n = z && l ? vlakkenVan(z).find((f) => f.index === l.index)?.normaal : undefined;
+        if (n) a.kijkOp = n;
+      }
     }
     // HM7 b: erboven, richtlijnen, pijl, aanslagmaten
     // H11.2, SC6 c: de flappen van het schotpapier gaan mee met het schot en komen op de wanden
@@ -270,7 +280,7 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     const achter = maten.find((m) => m.naam === "achter");
     const b = uit.voeg({
       soort: "plaatsen",
-      zin: klepKs ? zin("beeld.klepPlaats", {}, { actie: naam, wand: klepWand }) : deurAanslag ? zin("beeld.aanslagPlaats", { m: g(deurAanslag.waarde), code: eind[0]?.code ?? "" }) : s.verbinding === "inzet" ? (achter ? zin("beeld.inzetAchter", { achter: g(achter.waarde) }, { actie: naam, gastheer: gastNaam }) : zin(flappen.length ? "beeld.inzetFlappen" : "beeld.inzet", flappen.length ? { f: g(SCHOT_FLAP) } : {}, { actie: naam, gastheer: gastNaam })) : voor && achter ? zin("beeld.plaatsVoorAchter", { voor: g(voor.waarde), achter: g(achter.waarde) }, { actie: naam, gastheer: gastNaam }) : voor ? zin("beeld.plaatsVoor", { voor: g(voor.waarde) }, { actie: naam, gastheer: gastNaam }) : achter ? zin("beeld.plaatsAchter", { achter: g(achter.waarde) }, { actie: naam, gastheer: gastNaam }) : zin("beeld.plaats", {}, { actie: naam, gastheer: gastNaam }),
+      zin: klepKs ? zin("beeld.klepPlaats", {}, { actie: naam, wand: klepWand }) : deurAanslag ? zin(s.delen[0]?.startsWith("schotten.") ? "beeld.aanslagPlaatsSchot" : "beeld.aanslagPlaats", { m: g(deurAanslag.waarde), code: eind[0]?.code ?? "" }) : s.verbinding === "inzet" ? (achter ? zin("beeld.inzetAchter", { achter: g(achter.waarde) }, { actie: naam, gastheer: gastNaam }) : zin(flappen.length ? "beeld.inzetFlappen" : "beeld.inzet", flappen.length ? { f: g(SCHOT_FLAP) } : {}, { actie: naam, gastheer: gastNaam })) : voor && achter ? zin("beeld.plaatsVoorAchter", { voor: g(voor.waarde), achter: g(achter.waarde) }, { actie: naam, gastheer: gastNaam }) : voor ? zin("beeld.plaatsVoor", { voor: g(voor.waarde) }, { actie: naam, gastheer: gastNaam }) : achter ? zin("beeld.plaatsAchter", { achter: g(achter.waarde) }, { actie: naam, gastheer: gastNaam }) : zin("beeld.plaats", {}, { actie: naam, gastheer: gastNaam }),
       noemt: [naam, gastNaam],
       delen: [...delenVan(rest, (z) => (contact.some((k) => k.gastheer.blok === z.id) ? "gastheer" : "rest")), ...delenVan(wachtend, () => "rest"), ...delenVan(begin, () => "actie")],
       maten,
@@ -505,10 +515,16 @@ function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[
   const celLade = (id: string) => c.r.modulair?.lades?.flatMap((x) => x.exemplaren).find((e) => e.pad === id);
   // KP2 (bouwplan 0.8.6): een dekseltje (beweging `dekseltje.<pad>`) ook; het wordt op de deksteunen gelegd, niet geschoven
   const celDekseltje = (id: string) => c.r.modulair?.kleppen?.flatMap((x) => x.exemplaren).find((e) => `dekseltje.${e.pad}` === id);
-  const dekseltjes = lades.every((l) => celDekseltje(l.id));
-  const wie = dekseltjes ? "lid.dekseltje" : naam;
+  // V336 (ronde 0.9.3): een valse bodem wordt op haar steunen gelegd (VZ2, zoals een dekseltje); een
+  // schuifdeksel en een losse wand heten naar hun soort; het vak is dat van de cel (TS4), niet een getal uit het id
+  const celKlep = (id: string) => c.r.modulair?.kleppen?.flatMap((x) => x.exemplaren).find((e) => `vals.${e.pad}` === id || `schuif.${e.pad}` === id);
+  const vals = lades.every((l) => l.id.startsWith("vals."));
+  const losseWand = lades.every((l) => l.id.startsWith("losseWand."));
+  const dekseltjes = lades.every((l) => celDekseltje(l.id)) || vals;
+  const wie = dekseltjes && !vals ? "lid.dekseltje" : naam;
+  const [leg, ligt] = vals ? ["beeld.valsLeg", "beeld.valsLigt"] : losseWand ? ["beeld.losseWandZak", "beeld.losseWandStaat"] : ["beeld.dekseltjeLeg", "beeld.dekseltjeLigt"];
   lades.forEach((l, i) => {
-    const vak = celLade(l.id) ?? celDekseltje(l.id);
+    const vak = celLade(l.id) ?? celDekseltje(l.id) ?? celKlep(l.id);
     const nr = vak ? String(vak.vak) : l.id.replace(/\D+/g, "") || String(i + 1);
     delen.push({ blokken: actie.filter((b) => l.blokken.includes(b.id)), r: l.richting, nr: l.tegen?.length ? "1" : nr });
     if (l.tegen?.length) delen.push({ blokken: actie.filter((b) => l.tegen!.includes(b.id)), r: maal(l.richting, -1), nr: "2" });
@@ -535,8 +551,10 @@ function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[
     const nr = opsomming(gr.nrs);
     // de lades die al in zitten, staan in hun vak; de lades die nog komen, vóór hun vak
     const andere = groepen.flatMap((x, j) => (j < i ? x.blokken : j > i ? voorVan[j]!.voor : []));
-    const a = uit.voeg({ soort: "schuiven", zin: zin(dekseltjes ? "beeld.dekseltjeLeg" : "beeld.schuifVoor", { nr }, { actie: wie }), noemt: [wie], delen: [...delenVan(rest, () => "gastheer"), ...delenVan(andere, () => "rest"), ...delenVan(voor, () => "actie")], vak: { punten: vakVoor(gr.blokken, gr.r), nummer: nr } });
+    const a = uit.voeg({ soort: "schuiven", zin: zin(dekseltjes || losseWand ? leg : "beeld.schuifVoor", { nr }, { actie: wie }), noemt: [wie], delen: [...delenVan(rest, () => "gastheer"), ...delenVan(andere, () => "rest"), ...delenVan(voor, () => "actie")], ...(losseWand ? {} : { vak: { punten: vakVoor(gr.blokken, gr.r), nummer: nr } }) });
     a.beweging = { actie: gr.blokken.map((b) => b.id), richting: maal(gr.r, -1), afstand: d, begin: middenVan(voor), eind: middenVan(gr.blokken) };
+    // V336, MR25 (KH5a): een valse bodem en een losse wand gaan diep in hun vak: de wanden die ze bedekken, zijn laag afgesneden
+    if (vals || losseWand) Object.assign(a, { inBak: true, vanBinnen: true });
     // HS6, V126 (bouwplan 0.8.7, blinde lezer M, 017): de deksteunen waarop het dekseltje komt, zijn onder het dekseltje
     // gestippeld te zien (hun bovenkant raakt de onderkant van het dekseltje)
     if (dekseltjes) {
@@ -584,7 +602,16 @@ function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[
     });
     return uit.lijst;
   }
-  const inBeeld = uit.voeg({ soort: "schuiven", zin: dekseltjes ? zin("beeld.dekseltjeLigt", { nr: alle }, { actie: wie }) : nrs.length > 1 ? zin("beeld.schuifAlle", { nr: alle }, { actie: wie }) : zin("beeld.schuif", { nr: alle }, { actie: wie }), noemt: [wie], delen: [...delenVan(rest, () => "rest"), ...delenVan(actie, () => "actie")], ...(c.stap.meetNa ? { symbolen: [{ soort: "meetNa" as const }] } : {}) });
+  // V357 (PH-093-2): het klaar-beeld van een valse bodem en een losse wand (0.9.3) toont geen handeling meer: geen pijl
+  // en geen actiecontour (een beeld "controleren", zoals WS4). Het doel (de bovenkant) houdt de camera en de geesten
+  // (KH5a) zoals ze waren. HM6b geldt hier niet. Het dekseltje (0.8.6) blijft zoals het was (G22).
+  const klaarLos = vals || losseWand;
+  const inBeeld = uit.voeg({ soort: klaarLos ? "controleren" : "schuiven", zin: dekseltjes || losseWand ? zin(ligt, { nr: alle }, { actie: wie }) : nrs.length > 1 ? zin("beeld.schuifAlle", { nr: alle }, { actie: wie }) : zin("beeld.schuif", { nr: alle }, { actie: wie }), noemt: [wie], delen: [...delenVan(rest, () => "rest"), ...delenVan(actie, () => (klaarLos ? "rest" : "actie"))], ...(c.stap.meetNa ? { symbolen: [{ soort: "meetNa" as const }] } : {}) });
+  if (vals || losseWand) Object.assign(inBeeld, { inBak: true, vanBinnen: true });
+  if (klaarLos) {
+    inBeeld.doel = actie.flatMap((b) => vlakkenVan(b).filter((f) => f.normaal[1] > 0.999).map((f) => ({ blok: b.id, index: f.index })));
+    return uit.lijst;
+  }
   // HM6b (plan 0.8.1, P7, blinde lezer): het beeld "helemaal in" toont de handeling: per richting een pijl die op het
   // front van de lade eindigt, in de richting van het vak
   for (const gr of groepen) {
@@ -596,9 +623,10 @@ function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[
 
 /**
  * LC8 (bouwplan 0.8.6): het front van een lade: de dunne plaat (≤ 3 mm in de richting `r`) die het verst in die
- * richting ligt, met het lusje. Zonder zo'n plaat: de hele lade.
+ * richting ligt, met het lusje. Zonder zo'n plaat: de hele lade. H27.23, DI1 (V311): een lade met een eigen dikte heeft
+ * een front tot de grootste dikte van DIKTEN (4 mm); de grens is die dikte, zodat ook dat front het actiedeel is.
  */
-function frontBlokken(blokken: Blok3D[], r: Vec3): Blok3D[] {
+export function frontBlokken(blokken: Blok3D[], r: Vec3): Blok3D[] {
   const proj = (b: Blok3D) => {
     const h = omhulling([b]);
     return { voor: Math.max(dot(h.min, r), dot(h.max, r)), dikte: Math.abs(dot([h.max[0] - h.min[0], h.max[1] - h.min[1], h.max[2] - h.min[2]], r)) };
@@ -608,7 +636,7 @@ function frontBlokken(blokken: Blok3D[], r: Vec3): Blok3D[] {
   const romp = blokken.filter((b) => !lusje.includes(b));
   if (!romp.length) return blokken;
   const verst = Math.max(...romp.map((b) => proj(b).voor));
-  const plaat = romp.filter((b) => proj(b).voor >= verst - 0.05 && proj(b).dikte <= 3);
+  const plaat = romp.filter((b) => proj(b).voor >= verst - 0.05 && proj(b).dikte <= Math.max(3, ...DIKTEN) + 1e-9);
   return plaat.length ? [...plaat, ...lusje] : blokken;
 }
 

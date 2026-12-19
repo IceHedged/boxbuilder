@@ -2,10 +2,11 @@
 // de proef per ontwerp. Fase 1: de 19 kaarten × 3 maatvarianten (standaard, alle invoer × 0,8, alle invoer × 1,3).
 // In fase 2 en 3 komen de modulaire bomen en de Magneetdoos erbij (MT2).
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { beeldmodelHash } from "../../scripts/referenties";
+import { berekenPapier } from "../../src/boxbuilder/kern/bekleding/papier";
 import { vulBekleding } from "../../src/boxbuilder/kern/bekleding/toewijzing";
-import { BC, BC_EXTRA } from "../../src/boxbuilder/kern/instructie/controle";
+import { BC, BC_EXTRA, bc2c, BC2C } from "../../src/boxbuilder/kern/instructie/controle";
 import { veelhoekenVan } from "../../src/boxbuilder/kern/instructie/raster";
 import { maakBeeldmodel } from "../../src/boxbuilder/kern/instructie/stappen";
 import { BEELDPROEF, BEKEND_IN_BEKLEEDSTAP, beeldproef, type ProefHulp } from "../../src/boxbuilder/kern/instructie/proef";
@@ -137,7 +138,7 @@ export function proefLicht(c: Compositie): { o?: Ontwerp; r?: TemplateResultaat;
  * beeldcontroles, zoals tests/h25-beeldcontrole-08 en -081: BC1–BC15 (BC8 op de beelden zonder overlap van karton),
  * BC16, het reservebeeld en de extra controles.
  */
-export function proef(c: Compositie, zie?: ProefHulp["zie"]): Uitkomst {
+export function proef(c: Compositie, zie?: ProefHulp["zie"], ook?: ProefHulp["ook"]): Uitkomst {
   const { o, r, fouten } = proefLicht(c);
   if (!o || !r) return fouten;
   // één bron met de controle tijdens het ontwerpen (MU11): kern/instructie/proef.ts
@@ -154,6 +155,8 @@ export function proef(c: Compositie, zie?: ProefHulp["zie"]): Uitkomst {
     labels: (m) => bc39(m, tk),
     // SD21 (bouwplan 0.8.8): het beeldmodel voor de matrixhash
     ...(zie ? { zie } : {}),
+    // O5-1, V390: BC2c in hetzelfde geheugen van het zicht als de beeldproef (SD13)
+    ...(ook ? { ook } : {}),
   });
   for (const code of BEELDPROEF) fouten[code] = f[code]!;
   return fouten;
@@ -201,7 +204,8 @@ import { handleidingStappen } from "../../src/boxbuilder/kern/handleiding";
 import { gelijkeIndeling } from "../../src/boxbuilder/kern/bouwstenen/vakindeling";
 import { DRAGERS, type Drager } from "../../src/boxbuilder/kern/modulair/boom";
 import { cellenVan, alleRuimteMaten, doosMaten } from "../../src/boxbuilder/kern/modulair/cellen";
-import { isWeigering, pasToe, type Gereedschap } from "../../src/boxbuilder/kern/modulair/gereedschap";
+import { isWeigering, pasToe, type DikteDoel, type Gereedschap } from "../../src/boxbuilder/kern/modulair/gereedschap";
+import { schuifGereedschap } from "../../src/boxbuilder/kern/modulair/bediening";
 import { voorbeeld, VOORBEELDEN, type VoorbeeldNaam } from "../../src/boxbuilder/kern/modulair/voorbeelden";
 import { FLESJE_LIPPEN, VORMEN } from "./inzet-voorbeelden";
 import { leesSvgPad, svgVeelhoek } from "../../src/boxbuilder/kern/svgpad";
@@ -610,6 +614,297 @@ export function matrix091Svg(): (Compositie & { combinatie: Combinatie091 })[] {
     .map(({ aangenomen: _a, ...x }) => x);
 }
 
+/**
+ * MT53 (bouwplan 0.9, ronde 0.9.2; H27.23): de nieuwe velden en het nieuwe gereedschap van de ronde materiaal,
+ * paarsgewijs met de assen van MT12 (en de basis magneet). Een eigen reeks (ids `modulair-mat-NNN@maat`); de nummers
+ * van de oudere reeksen blijven gelijk.
+ * - dikte (DI1–DI5): het gereedschap Dikte op de module (de lade, anders een losse bak in een vrij vak), de drager van
+ *   niveau 2, het dek, zijn deksteunen of het deurtje. Een doel dat er niet is, weigert het gereedschap (zoals in de
+ *   app): dat ontwerp heeft dan geen eigen dikte.
+ * - looprichting (LP1): elk kartondeel of elk papierdeel op x, y of vrij (het veld `looprichting`).
+ * - tegenkasjeren (TG1, TG2): elke vrije plaat met papier aan één kant (de kant onder of binnen wordt kaal); "kaal"
+ *   zonder de keuze (de melding TG1), "aan" met de keuze (de stap Tegenkasjeren, V308).
+ * In 2 × 2 vakken is elke vrije plaat van de twee maten van MT2 kleiner dan 100 cm² (TG1 telt dan niet) en korter dan
+ * 150 mm (LP3); daarom een derde maat "groot" en een tweede reeks met één vak (`matrix092Plaat`).
+ */
+export const MATRIX092_MATEN = [...MODULAIR_MATEN, { id: "groot", Li: 320, Wi: 220, Hi: 120 }] as const;
+type Maat092 = (typeof MATRIX092_MATEN)[number];
+
+export const MATRIX092_ASSEN = {
+  maat: ["standaard", "klein", "groot"],
+  basis: [...MATRIX086_ASSEN.basis, "magneet"],
+  drager: MATRIX086_ASSEN.drager,
+  lade: MATRIX086_ASSEN.lade,
+  dek: MATRIX086_ASSEN.dek,
+  deur: MATRIX086_ASSEN.deur,
+  greep: MATRIX086_ASSEN.greep,
+  dikte: ["geen", "module-1", "module-4", "drager-1.5", "drager-3", "dek-2.5", "dekDrager-3.5", "deur-2"],
+  looprichting: ["geen", "karton-x", "karton-y", "papier-x", "papier-vrij"],
+  tegenkasjeren: ["geen", "kaal", "aan"],
+} as const;
+export type Combinatie092 = { [K in keyof typeof MATRIX092_ASSEN]: (typeof MATRIX092_ASSEN)[K][number] };
+
+export function paarsgewijs092(seed = SEED): Combinatie092[] {
+  return paarsgewijs(MATRIX092_ASSEN as unknown as Record<string, readonly string[]>, seed * 1000 + 92) as Combinatie092[];
+}
+
+/**
+ * MT53: de tweede reeks van 0.9.2 (ids `modulair-mat-plaat-NNN@maat`): één vak met een tweede niveau en een dek dat
+ * over de hele doos ligt (een vrije plaat groter dan 100 cm², TG1; een klep langer dan 150 mm, LP3).
+ */
+export const MATRIX092_PLAAT_ASSEN = {
+  maat: ["standaard", "klein", "groot"],
+  basis: [...MATRIX086_ASSEN.basis, "magneet"],
+  dek: ["vast", "los", "klep-achter", "klep-voor", "klep-links", "klep-rechts"],
+  greep: ["standaard", "knop"],
+  dikte: ["geen", "dek-1", "dek-3", "dekDrager-2", "drager-4"],
+  looprichting: ["geen", "karton-x", "karton-y", "papier-x", "papier-vrij"],
+  tegenkasjeren: ["geen", "kaal", "aan"],
+} as const;
+export type Combinatie092Plaat = { [K in keyof typeof MATRIX092_PLAAT_ASSEN]: (typeof MATRIX092_PLAAT_ASSEN)[K][number] };
+
+export function paarsgewijs092Plaat(seed = SEED): Combinatie092Plaat[] {
+  return paarsgewijs(MATRIX092_PLAAT_ASSEN as unknown as Record<string, readonly string[]>, seed * 1000 + 921) as Combinatie092Plaat[];
+}
+
+type Materiaal092 = Pick<Combinatie092, "looprichting" | "tegenkasjeren">;
+
+/** LP1, TG1, TG2: de velden `looprichting` en `tegenkasjeren`, zoals de panelen en de melding ze schrijven. */
+function materiaal092(o: Ontwerp, c: Materiaal092): Ontwerp {
+  const r = berekenTemplate(o);
+  // looprichting (LP1): de sleutels zoals de panelen ze schrijven (Grijsbord: karton:<code>; Papier: het id van het deel)
+  if (c.looprichting !== "geen") {
+    const [wat, w] = c.looprichting.split("-") as ["karton" | "papier", "x" | "y" | "vrij"];
+    const sleutels = wat === "karton" ? [...new Set(r.karton.map((k) => `karton:${k.code}`))] : berekenPapier(o, r).flatMap((p) => p.keuzes.flatMap((k) => k.optie.delen.map((d) => d.id)));
+    o = { ...o, looprichting: Object.fromEntries(sleutels.map((s) => [s, w])) };
+  }
+  // tegenkasjeren (TG1, TG2): de vrije platen met een vlak aan beide kanten; de kant onder of binnen wordt kaal
+  if (c.tegenkasjeren !== "geen") {
+    const paren = new Map<string, string[]>();
+    for (const v of r.bekleding.filter((x) => x.type === "vrij-plaat" && x.blokken.length)) {
+      const sleutel = [...new Set(v.blokken.map((b) => b.id))].sort().join("|");
+      paren.set(sleutel, [...(paren.get(sleutel) ?? []), v.id]);
+    }
+    const kaal = [...paren.values()].filter((p) => p.length === 2).map((p) => p.find((id) => /\.(onder|binnen)/.test(id)) ?? p[1]!);
+    if (kaal.length) {
+      o = { ...o, bekleding: [...(o.bekleding ?? []).filter((b) => !kaal.includes(b.vlakken)), ...kaal.map((v) => ({ papier: null, vlakken: v, methode: "automatisch" as const }))] };
+      // TG2: de knop "Tegenkasjeren" in de melding (Materiaalmelding.svelte)
+      if (c.tegenkasjeren === "aan") o = { ...o, tegenkasjeren: kaal };
+    }
+  }
+  return o;
+}
+
+/** DI5: het gereedschap Dikte; of het de dikte aannam. */
+function dikte092(o: Ontwerp, dikte: string, pad: string): { o: Ontwerp; aangenomen: boolean } {
+  const [doel, w] = dikte.split("-") as [DikteDoel, string];
+  const na = metGereedschap(o, { soort: "dikte", doel, waarde: Number(w) }, pad);
+  return { o: na.o, aangenomen: !na.geweigerd };
+}
+
+/** MT53: één ontwerp van de reeks `modulair-mat`, en of het gereedschap Dikte de dikte aannam. */
+export function maakCombinatie092(c: Combinatie092, maat: Maat092, naam: string): { o: Ontwerp; dikte: boolean } {
+  const { dikte, looprichting, tegenkasjeren, ...rest } = c;
+  const stappen = stappenCombinatie086(rest as Combinatie086);
+  let o = stappen.reduce((x, [g, pad]) => metGereedschap(x, g, pad).o, basisdoos(maat, naam));
+  // dikte (DI5): het doel zoals stappenCombinatie086 het plaatst (het niveauvak is het pad van het gereedschap niveau)
+  let aangenomen = false;
+  if (dikte !== "geen") {
+    const doel = dikte.split("-")[0];
+    const nv = stappen.find(([g]) => g.soort === "niveau")![1].slice(0, 3);
+    let pad = doel === "deur" ? "1.1.0" : doel === "module" ? stappen.find(([g]) => g.soort === "lade")?.[1] : `${nv}.1`;
+    if (!pad) {
+      // geen lade: een losse bak op de bodem van een vak dat leeg is (niet het niveauvak, niet het deurtje)
+      const vrij = ["1.0", "0.1", "0.0", "1.1"].find((v) => v !== nv && !(v === "1.1" && rest.deur !== "geen"))!;
+      pad = `${vrij}.0`;
+      o = metGereedschap(o, { soort: "bak" }, pad).o;
+    }
+    ({ o, aangenomen } = dikte092(o, dikte, pad));
+  }
+  return { o: materiaal092(o, { looprichting, tegenkasjeren }), dikte: aangenomen };
+}
+
+/** MT53: één ontwerp van de reeks `modulair-mat-plaat`, en of het gereedschap Dikte de dikte aannam. */
+export function maakCombinatie092Plaat(c: Combinatie092Plaat, maat: Maat092, naam: string): { o: Ontwerp; dikte: boolean } {
+  let o = basisdoos(maat, naam);
+  const doe = (g: Gereedschap, pad: string) => (o = metGereedschap(o, g, pad).o);
+  if (c.basis === "scharnier" || c.basis === "magneet") doe({ soort: "basis", basis: c.basis }, "");
+  if (c.basis === "bak-deksel") doe({ soort: "deksel", aan: true }, "");
+  doe({ soort: "niveau" }, "0.0.0");
+  const [soort, kant] = c.dek.split("-") as ["vast" | "los" | "klep", string | undefined];
+  doe({ soort: "dek", dek: { soort, ...(kant ? { kant } : {}) } } as unknown as Gereedschap, "0.0.1");
+  if (c.greep === "knop" && soort !== "vast") doe({ soort: "greep", greep: "knop" } as Gereedschap, "0.0.1");
+  let aangenomen = false;
+  if (c.dikte !== "geen") ({ o, aangenomen } = dikte092(o, c.dikte, "0.0.1"));
+  return { o: materiaal092(o, c), dikte: aangenomen };
+}
+
+export function matrix092Materiaal(): (Compositie & { combinatie: Combinatie092 | Combinatie092Plaat })[] {
+  const maatVan = (id: string) => MATRIX092_MATEN.find((m) => m.id === id)!;
+  return [
+    ...paarsgewijs092().map((c, i) => {
+      const kaart = `modulair-mat-${String(i + 1).padStart(3, "0")}`;
+      return { id: `${kaart}@${c.maat}`, kaart, variant: c.maat, combinatie: c, maak: () => maakCombinatie092(c, maatVan(c.maat), kaart).o };
+    }),
+    ...paarsgewijs092Plaat().map((c, i) => {
+      const kaart = `modulair-mat-plaat-${String(i + 1).padStart(3, "0")}`;
+      return { id: `${kaart}@${c.maat}`, kaart, variant: c.maat, combinatie: c, maak: () => maakCombinatie092Plaat(c, maatVan(c.maat), kaart).o };
+    }),
+  ];
+}
+
+/**
+ * MT53 (bouwplan 0.9, ronde 0.9.2, versie 0.9.3; H27.25): de nieuwe modules, velden en gereedschappen van de ronde dek,
+ * deur en wand, paarsgewijs, met het gereedschap (MK4) zoals in de app. Twee eigen reeksen; de oudere blijven gelijk.
+ * - `modulair-ddw-NNN` (2 × 2 vakken): het dek van vak 0.0 (open, vast, klep, schuifdeksel, valse bodem op niveau 1),
+ *   de klepstop van die klep en van een valklep onder (KT1, VL2), het deurtje in vak 1.1 (links, valklep onder of boven,
+ *   in het schot naar vak 1.0: DH1), de klepstop van de basis (pad "") en de greep.
+ * - `modulair-wand-NNN`: de losse wand (LW1) in de doos of in een losse bak, in 2 of 3 rijen, met een dek erop.
+ * Een keuze die niet kan, weigert het gereedschap (zoals in de app): het ontwerp heeft haar dan niet.
+ */
+export const MATRIX093_ASSEN = {
+  maat: ["standaard", "klein", "groot"],
+  basis: ["bak", "bak-deksel", "scharnier", "magneet"],
+  basisKlepstop: ["geen", "aan", "2-90"],
+  dek: ["open", "vast", "klep-achter", "klep-links", "schuif", "vals"],
+  klepstop: ["geen", "standaard", "1-90", "2-95"],
+  deur: ["geen", "links", "onder", "boven", "schot"],
+  greep: ["standaard", "knop"],
+} as const;
+export type Combinatie093 = { [K in keyof typeof MATRIX093_ASSEN]: (typeof MATRIX093_ASSEN)[K][number] };
+
+export function paarsgewijs093(seed = SEED): Combinatie093[] {
+  return paarsgewijs(MATRIX093_ASSEN as unknown as Record<string, readonly string[]>, seed * 1000 + 93) as Combinatie093[];
+}
+
+export const MATRIX093_WAND_ASSEN = {
+  maat: ["standaard", "klein", "groot"],
+  basis: ["bak", "bak-deksel", "scharnier", "magneet"],
+  indeling: ["2-lengte", "2-breedte", "3-lengte", "bak"],
+  wand: ["0", "1", "beide"],
+  dek: ["open", "vast", "los", "klep-achter", "schuif"],
+} as const;
+export type Combinatie093Wand = { [K in keyof typeof MATRIX093_WAND_ASSEN]: (typeof MATRIX093_WAND_ASSEN)[K][number] };
+
+export function paarsgewijs093Wand(seed = SEED): Combinatie093Wand[] {
+  return paarsgewijs(MATRIX093_WAND_ASSEN as unknown as Record<string, readonly string[]>, seed * 1000 + 931) as Combinatie093Wand[];
+}
+
+/** KT1, KT2: de keuze van een klepstop ("standaard" of "aan" = de standaard; "2-95" = 2 linten, 95°). */
+const klepstop093 = (w: string): { hoek?: number; linten?: 1 | 2 } | null => (w === "geen" ? null : w === "standaard" || w === "aan" ? {} : { linten: Number(w.split("-")[0]) as 1 | 2, hoek: Number(w.split("-")[1]) });
+
+/** MT53: de gereedschappen van één ontwerp van `modulair-ddw`, met hun pad. */
+/** Een gereedschap, of een keuze die (zoals een knop van het paneel) het gereedschap uit het ontwerp afleidt. */
+export type Stap093 = [Gereedschap | ((o: Ontwerp) => Gereedschap), string];
+
+export function stappenCombinatie093(c: Combinatie093): Stap093[] {
+  const stappen: Stap093[] = [];
+  if (c.basis === "scharnier" || c.basis === "magneet") stappen.push([{ soort: "basis", basis: c.basis }, ""]);
+  if (c.basis === "bak-deksel") stappen.push([{ soort: "deksel", aan: true }, ""]);
+  if (c.basisKlepstop !== "geen") stappen.push([{ soort: "klepstop", klepstop: klepstop093(c.basisKlepstop) }, ""]);
+  stappen.push([{ soort: "indeling", vakindeling: gelijkeIndeling("lengte", [2, 2]) }, ""]);
+  // VZ1: de valse bodem is het dek van niveau 1 (laag: 20, het minimum van de niveauhoogte); de rest ligt op niveau 2
+  const vals = c.dek === "vals";
+  stappen.push([{ soort: "niveau" }, "0.0.0"], [{ soort: "hoogte", waarde: vals ? 20 : 40 }, "0.0.0"]);
+  const dekCel = vals ? "0.0.0" : "0.0.1";
+  // SF1, V334: het schuifdeksel met zijn eigen gereedschap (dat kiest de kant)
+  if (c.dek === "schuif") stappen.push([(o) => schuifGereedschap(o, dekCel), dekCel]);
+  else if (c.dek !== "open") {
+    const [soort, kant] = c.dek.split("-") as [string, string | undefined];
+    stappen.push([{ soort: "dek", dek: { soort, ...(kant ? { kant } : {}) } } as unknown as Gereedschap, dekCel]);
+  }
+  const deurCel = "1.1.0";
+  if (c.deur === "schot") stappen.push([{ soort: "deur", kant: "links", schot: true } as Gereedschap, deurCel]);
+  else if (c.deur !== "geen") {
+    stappen.push([{ soort: "deur", kant: "voor" } as Gereedschap, deurCel]);
+    if (c.deur !== "links") stappen.push([{ soort: "deur", scharnier: c.deur } as unknown as Gereedschap, deurCel]);
+  }
+  // KT1, VL2: de klepstop op de klep, en op de valklep onder (die standaard al een heeft: "geen" zet hem uit)
+  if (c.dek.startsWith("klep") && c.klepstop !== "geen") stappen.push([{ soort: "klepstop", klepstop: klepstop093(c.klepstop) }, dekCel]);
+  if (c.deur === "onder" && c.klepstop !== "standaard") stappen.push([{ soort: "klepstop", klepstop: klepstop093(c.klepstop) }, deurCel]);
+  if (c.greep === "knop") for (const cel of [dekCel, deurCel]) stappen.push([{ soort: "greep", greep: "knop" } as Gereedschap, cel]);
+  return stappen;
+}
+
+/** MT53: de gereedschappen van één ontwerp van `modulair-wand`, met hun pad. */
+export function stappenCombinatie093Wand(c: Combinatie093Wand): Stap093[] {
+  const stappen: Stap093[] = [];
+  if (c.basis === "scharnier" || c.basis === "magneet") stappen.push([{ soort: "basis", basis: c.basis }, ""]);
+  if (c.basis === "bak-deksel") stappen.push([{ soort: "deksel", aan: true }, ""]);
+  const rijen = c.indeling === "3-lengte" ? [1, 1, 1] : [1, 1];
+  const richting = c.indeling === "2-breedte" ? "breedte" : "lengte";
+  // LW1: in een losse bak (in het eerste vak van twee) of in de doos
+  let ruimte = "";
+  if (c.indeling === "bak") {
+    stappen.push([{ soort: "indeling", vakindeling: gelijkeIndeling("lengte", [2]) }, ""], [{ soort: "bak" }, "0.0.0"]);
+    ruimte = "0.0.0";
+  }
+  stappen.push([{ soort: "indeling", vakindeling: gelijkeIndeling(richting, rijen) }, ruimte]);
+  const wanden = c.wand === "beide" ? [0, 1] : [Number(c.wand)];
+  for (const wand of wanden) stappen.push([{ soort: "losseWand", wand, aan: true }, ruimte]);
+  // het dek op het laatste vak van de doos (niet in de losse bak)
+  if (c.dek !== "open") {
+    const [soort, kant] = c.dek.split("-") as [string, string | undefined];
+    const cel = c.indeling === "bak" ? "0.1.0" : `${rijen.length - 1}.0.0`;
+    stappen.push(soort === "schuif" ? [(o) => schuifGereedschap(o, cel), cel] : [{ soort: "dek", dek: { soort, ...(kant ? { kant } : {}) } } as unknown as Gereedschap, cel]);
+  }
+  return stappen;
+}
+
+/** MT53: één ontwerp, en de gereedschappen die het weigerde (soort@pad). */
+export function maakCombinatie093(stappen: Stap093[], maat: Maat092, naam: string): { o: Ontwerp; geweigerd: string[] } {
+  const geweigerd: string[] = [];
+  const o = stappen.reduce((x, [kies, pad]) => {
+    const g = typeof kies === "function" ? kies(x) : kies;
+    const na = metGereedschap(x, g, pad);
+    if (na.geweigerd) geweigerd.push(`${g.soort}@${pad}`);
+    return na.o;
+  }, basisdoos(maat, naam));
+  return { o, geweigerd };
+}
+
+export function matrix093DekDeurWand(): (Compositie & { combinatie: Combinatie093 | Combinatie093Wand })[] {
+  const maatVan = (id: string) => MATRIX092_MATEN.find((m) => m.id === id)!;
+  return [
+    ...paarsgewijs093().map((c, i) => {
+      const kaart = `modulair-ddw-${String(i + 1).padStart(3, "0")}`;
+      return { id: `${kaart}@${c.maat}`, kaart, variant: c.maat, combinatie: c, maak: () => maakCombinatie093(stappenCombinatie093(c), maatVan(c.maat), kaart).o };
+    }),
+    ...paarsgewijs093Wand().map((c, i) => {
+      const kaart = `modulair-wand-${String(i + 1).padStart(3, "0")}`;
+      return { id: `${kaart}@${c.maat}`, kaart, variant: c.maat, combinatie: c, maak: () => maakCombinatie093(stappenCombinatie093Wand(c), maatVan(c.maat), kaart).o };
+    }),
+  ];
+}
+
+/**
+ * O-093-4, V360 (herstel na stap I van ronde 0.9.2): vaste ontwerpen met de duimuitsparing van een schuifdeksel, achter
+ * de matrix van 0.9.3 (niet in MATRIX093_ASSEN: dan blijven de andere hashes gelijk). De Lege basisdoos met een
+ * schuifdeksel naar elke kant; één met de straal 14.
+ */
+export function matrix093Duim(): Compositie[] {
+  const maat = MATRIX092_MATEN.find((m) => m.id === "standaard")!;
+  return [
+    { kaart: "modulair-ddw-duim-rechts", kant: undefined, straal: undefined },
+    { kaart: "modulair-ddw-duim-links", kant: "links", straal: 14 },
+    { kaart: "modulair-ddw-duim-voor", kant: "voor", straal: undefined },
+    { kaart: "modulair-ddw-duim-achter", kant: "achter", straal: undefined },
+  ].map(({ kaart, kant, straal }) => ({
+    id: `${kaart}@standaard`,
+    kaart,
+    variant: "standaard" as Variant,
+    // MK4: met het gereedschap, zoals in de app (het papier van de nieuwe vlakken komt erbij)
+    maak: () => {
+      const stappen: Gereedschap[] = [{ soort: "dek", dek: { soort: "schuif", ...(kant ? { kant } : {}) } } as unknown as Gereedschap, { soort: "greep", greep: "duim" } as Gereedschap, ...(straal ? [{ soort: "straal", waarde: straal } as Gereedschap] : [])];
+      return stappen.reduce((o, g) => {
+        const n = metGereedschap(o, g, "0.0.0");
+        if (n.geweigerd) throw new Error(`${kaart}: ${g.soort} geweigerd`);
+        return n.o;
+      }, basisdoos(maat, kaart));
+    },
+  }));
+}
+
 /** Staat er een lade in het ontwerp (in de boom, op elke diepte)? */
 function heeftLade(o: Ontwerp): boolean {
   const zoek = (r: { inhoud: Record<string, { module?: { soort: string }; ruimte?: unknown }[]> } | undefined): boolean =>
@@ -977,18 +1272,71 @@ export const BEKEND_091: Readonly<Record<string, { code: string; beeld: string; 
   "modulair-svg-010@standaard": { code: "BC39", beeld: "8b", aantal: 3 },
 };
 
-export function proefNieuw(c: Compositie, hash?: (h: MatrixHash) => void): { fouten: Uitkomst; bekend: Record<string, number> } {
+/**
+ * V313 (ronde 0.9.1, versie 0.9.2; besluit van de gebruiker bij STOP 2, 18 december 2026: "ja zo doen": de ontwerpen met
+ * dik karton herstellen, de andere vastleggen als bekend): twee ontwerpen van de matrixgroep "materiaal" met een gebrek
+ * dat al in 0.8.8 bestond en dat geen bestaand ontwerp raakte. Per ontwerp de code, de beelden en het aantal; alleen die
+ * bevindingen tellen apart als "bekend" en mogen alleen dalen. Herstel: een latere ronde (tabel "Open", O-092-4).
+ * - mat-034 (de maat groot): in "klaar, open" schuift de lade (60 % uit) in de wand van het deksel naast de doos.
+ * - mat-007 (besluit van de gebruiker bij STOP 3, V313): een lade van 4 met een halve maan in de maat klein: de vouw (`vouw`,
+ *   vouwreeks.ts) legt het vel t/2 voorbij de hoek; bij 4 mm vouwt de korte wand scheef. Ook met t = 4 voor de hele doos.
+ */
+export const BEKEND_092: Readonly<Record<string, { code: string; beelden: readonly string[]; aantal: number }>> = {
+  "modulair-mat-034@groot": { code: "BC3", beelden: ["31b"], aantal: 1 },
+  "modulair-mat-007@klein": { code: "BC3", beelden: ["12d", "12e", "12f", "12h", "12i", "12j"], aantal: 12 },
+};
+
+/**
+ * V376, V390 (ronde 0.9.3, versie 0.9.4; O5-1): wat BC2c ("BC2b per beeld") vindt in de ontwerpen van vóór 0.9.4 (de
+ * matrix en de oude kaarten), met de beelden en het aantal per ontwerp. Geteld in stap C (deel C7) op de beeldmodellen
+ * van 0.9.3 (G22: de beelden veranderen niet); per ontwerp, stap en beeld in docs/0.9.4/o51-telling.md. Alleen die
+ * bevindingen tellen apart als "bekend" en mogen alleen dalen. Meer bevindingen, een ander beeld of een ander ontwerp is
+ * rood. De nullijnen en de matrixhashes worden niet herschreven: BC2c staat buiten `CONTROLES`.
+ */
+export const BEKEND_094_PAD = "tests/fixtures/0.9.4/bekend-094.json";
+export const BEKEND_094: Readonly<Record<string, { code: string; beelden: readonly string[]; aantal: number }>> = existsSync(BEKEND_094_PAD) ? (JSON.parse(readFileSync(BEKEND_094_PAD, "utf8")) as Record<string, { code: string; beelden: string[]; aantal: number }>) : {};
+
+/** V390: de bevindingen van BC2c van één ontwerp, gesplitst in wat telt (`rest`) en wat bekend is (BEKEND_094). */
+export function splitsBc2c(id: string, lijst: readonly string[]): { rest: string[]; bekend: number } {
+  const b = BEKEND_094[id];
+  if (!b || lijst.length === 0) return { rest: [...lijst], bekend: 0 };
+  const binnen = lijst.every((f) => b.beelden.some((x) => f.startsWith(`beeld ${x}: `)));
+  return binnen && lijst.length <= b.aantal ? { rest: [], bekend: lijst.length } : { rest: [...lijst], bekend: 0 };
+}
+
+/** V376: de nummers van de bekleedstappen van een ontwerp (leeg als het ontwerp niet te maken is). */
+export function bekleedStappen(c: Compositie): Set<number> {
+  try {
+    const o = c.maak();
+    return new Set(handleidingStappen(o, berekenTemplate(o)).filter((s) => s.soort === "bekleed").map((s) => s.nummer));
+  } catch {
+    return new Set();
+  }
+}
+
+export function proefNieuw(c: Compositie, hash?: (h: MatrixHash) => void): { fouten: Uitkomst; bekend: Record<string, number>; bc2c: string[] } {
   let model = "geen";
-  const fouten = proef(c, hash ? (m) => (model = beeldmodelHash(m)) : undefined);
+  // O5-1, V390: BC2c naast de gehashte lijst, in het geheugen van het zicht van de beeldproef (SD13)
+  let ruwBc2c: string[] = [];
+  const fouten = proef(
+    c,
+    (m) => {
+      if (hash) model = beeldmodelHash(m);
+    },
+    (m) => (ruwBc2c = bc2c(m)),
+  );
   // SD21: de hele lijst fouten van de proef, vóór de splitsing in "telt" en "bekend"
   hash?.(matrixHash(model, fouten));
   const bekend: Record<string, number> = Object.fromEntries(BEKEND_IN_BEKLEEDSTAP.map((k) => [k, 0]));
+  // de bekende bevindingen van BC2c van vóór 0.9.4 tellen apart (BEKEND_094)
+  const b094 = splitsBc2c(c.id, ruwBc2c);
+  if (b094.bekend) bekend[BC2C] = b094.bekend;
   let bekleed = new Set<number>();
   try {
     const o = c.maak();
     bekleed = new Set(handleidingStappen(o, berekenTemplate(o)).filter((s) => s.soort === "bekleed").map((s) => s.nummer));
   } catch {
-    return { fouten, bekend };
+    return { fouten, bekend, bc2c: b094.rest };
   }
   for (const code of BEKEND_IN_BEKLEEDSTAP) {
     const [in_, buiten] = [[] as string[], [] as string[]];
@@ -1012,7 +1360,18 @@ export function proefNieuw(c: Compositie, hash?: (h: MatrixHash) => void): { fou
       bekend[b091.code] = in_.length;
     }
   }
-  return { fouten, bekend };
+  // V313: de bekende bevindingen van de matrixgroep "materiaal" (alleen in die beelden, ten hoogste het aantal)
+  const b092 = BEKEND_092[c.id];
+  if (b092) {
+    const in_ = (fouten[b092.code] ?? []).filter((f) => b092.beelden.some((x) => f.startsWith(`beeld ${x}: `)));
+    if (in_.length && in_.length <= b092.aantal) {
+      fouten[b092.code] = (fouten[b092.code] ?? []).filter((f) => !in_.includes(f));
+      bekend[b092.code] = (bekend[b092.code] ?? 0) + in_.length;
+    }
+  }
+  // V376: de telling van BC2c (stap C, deel C7): elke bevinding, met het id (BC2C_TELLING=<pad>, één JSON-regel per ontwerp)
+  if (process.env.BC2C_TELLING && ruwBc2c.length) appendFileSync(process.env.BC2C_TELLING, JSON.stringify({ id: c.id, bekleed: [...bekleed], bc2c: ruwBc2c }) + "\n");
+  return { fouten, bekend, bc2c: b094.rest };
 }
 
 export const NULLIJN_MODULAIR = "tests/fixtures/0.8.5/nullijn-modulair.json";

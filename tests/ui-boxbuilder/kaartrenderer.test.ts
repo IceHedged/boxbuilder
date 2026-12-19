@@ -20,13 +20,15 @@ describe("BB-B7, HM2: de groepen templates (bouwplan 0.8.5, MU12: de derde groep
       // bouwplan 0.8.7, stap G: de Magneetdoos met inzet en de Magneetdoos met lade (9)
       // bouwplan 0.9, MT55 (ronde 0.9.0): de Magneetdoos met pen en lus en met magneetfolie (12)
       // hotfix 0.9.1, SV11 g: de Inzet met eigen vorm (13)
-      ["modulair", 13],
+      // bouwplan 0.9, MT55 (ronde 0.9.2): de Doos met eigen dikten (14)
+      // bouwplan 0.9, MT55 (ronde 0.9.2, versie 0.9.3): de Doos met klepstop, valklep en geheim vak (15)
+      ["modulair", 15],
     ]);
-    expect(GROEPEN[2]!.kaarten).toEqual(["modulair-leeg", "modulair-naaidoos", "modulair-schrijfdoos", "modulair-sieradendoos", "modulair-theedoos", "modulair-luikjes", "modulair-ladedoos", "modulair-magneetInzet", "modulair-magneetLade", "modulair-venster", "modulair-magneetPen", "modulair-magneetFolie", "modulair-inzetEigen"]);
+    expect(GROEPEN[2]!.kaarten).toEqual(["modulair-leeg", "modulair-naaidoos", "modulair-schrijfdoos", "modulair-sieradendoos", "modulair-theedoos", "modulair-luikjes", "modulair-ladedoos", "modulair-magneetInzet", "modulair-magneetLade", "modulair-venster", "modulair-magneetPen", "modulair-magneetFolie", "modulair-inzetEigen", "modulair-materiaal", "modulair-dekDeurWand"]);
     const alle = GROEPEN.flatMap((g) => g.kaarten);
     // bouwplan 0.8.7, stap K (MU46): de Doos met venster (30)
     // bouwplan 0.9, MT55 (ronde 0.9.0): 32
-    expect(new Set(alle).size).toBe(33); // hotfix 0.9.1: 33
+    expect(new Set(alle).size).toBe(35); // hotfix 0.9.1: 33; ronde 0.9.2 (MT55): 34; versie 0.9.3: 35
     expect([...alle].sort()).toEqual(KAARTEN.map(sleutelVan).sort());
   });
 

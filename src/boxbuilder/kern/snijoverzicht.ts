@@ -22,9 +22,15 @@ export interface Snijregel {
   looprichting: "lengte" | "breedte" | null;
 }
 
+const r6 = (n: number) => Math.round(n * 1e6) / 1e6 + 0;
 const sleutelVorm = (v?: Punt2[]) => (v ? v.map(([x, y]) => `${x},${y}`).join(";") : "");
 
-export function snijoverzicht(stuklijst: Stuklijst): Snijregel[] {
+/**
+ * `looprichting` (H27.23, LP1, LP2; V309: alleen de kaarten van `herzien`): de looprichting per kartondeel
+ * (`karton:<code>`); x loopt langs de lengte van de plaat (de x van haar uitslag). In de regel: "lengte" of "breedte"
+ * van de regel (lengte ≥ breedte). Een deel met een looprichting is een eigen regel.
+ */
+export function snijoverzicht(stuklijst: Stuklijst, looprichting?: Record<string, "x" | "y" | "vrij">): Snijregel[] {
   const regels = new Map<string, Snijregel>();
   for (const d of [...stuklijst.karton, ...stuklijst.vrij]) {
     if (d.aantal <= 0 || d.doorgestreept) continue;
@@ -33,15 +39,26 @@ export function snijoverzicht(stuklijst: Stuklijst): Snijregel[] {
     // HL3, Q2: zelfde maat en dikte = één regel; een polygoon alleen met dezelfde vorm
     // H30, OP4: een plaat met een gat is een eigen regel (de omvattende rechthoek is dezelfde, het snijden niet)
     const gedraaid = d.lengte < d.breedte;
-    const gaten = d.gaten?.map((g) => (gedraaid ? { x: g.y, y: g.x, l: g.b, b: g.l } : { ...g }));
-    const sleutel = `${lengte}×${breedte}×${d.dikte}|${sleutelVorm(d.vorm)}${gaten?.length ? `|${gaten.map((g) => `${g.x},${g.y},${g.l},${g.b}`).join(";")}` : ""}`;
+    // OP4: een rechthoekig gat wisselt x en y (de plaat gekanteld en omgedraaid; voor een rechthoek hetzelfde, G22).
+    // H27.27, VV5: een vrij gat met een omtrek draait echt 90° (tegen de klok in), zoals de aftekentekening (gatenOpVel):
+    // (u, v) → (lengte − v, u), zodat een vorm die niet symmetrisch is niet gespiegeld staat
+    const gaten = d.gaten?.map((g) =>
+      !gedraaid
+        ? { ...g }
+        : g.omtrek?.length
+          ? { x: r6(lengte - g.y - g.b), y: g.x, l: g.b, b: g.l, ...(g.vorm ? { vorm: g.vorm } : {}), omtrek: g.omtrek.map(([u, v]) => [r6(lengte - v), u] as [number, number]) }
+          : { x: g.y, y: g.x, l: g.b, b: g.l, ...(g.vorm ? { vorm: g.vorm } : {}), ...(g.omtrek ? { omtrek: g.omtrek } : {}) },
+    );
+    const lr = looprichting?.[`karton:${d.code}`];
+    const loop: Snijregel["looprichting"] = lr === "x" || lr === "y" ? ((lr === "x") !== gedraaid ? "lengte" : "breedte") : null;
+    const sleutel = `${lengte}×${breedte}×${d.dikte}|${sleutelVorm(d.vorm)}${gaten?.length ? `|${gaten.map((g) => `${g.x},${g.y},${g.l},${g.b}${g.vorm ? `,${JSON.stringify(g.vorm)}` : ""}`).join(";")}` : ""}${loop ? `|${loop}` : ""}`;
     const r = regels.get(sleutel);
     if (r) {
       if (!r.codes.includes(d.label)) r.codes.push(d.label);
       if (d.naam) r.namen = { ...r.namen, [d.label]: d.naam };
       r.aantal += d.aantal;
     } else {
-      regels.set(sleutel, { codes: [d.label], ...(d.naam ? { namen: { [d.label]: d.naam } } : {}), lengte, breedte, dikte: d.dikte, aantal: d.aantal, ...(d.vorm ? { vorm: d.vorm } : {}), ...(gaten?.length ? { gaten } : {}), looprichting: null });
+      regels.set(sleutel, { codes: [d.label], ...(d.naam ? { namen: { [d.label]: d.naam } } : {}), lengte, breedte, dikte: d.dikte, aantal: d.aantal, ...(d.vorm ? { vorm: d.vorm } : {}), ...(gaten?.length ? { gaten } : {}), looprichting: loop });
     }
   }
   // grootste eerst (zo legt de tekening ze ook neer)

@@ -63,6 +63,8 @@ export interface PapierDeel extends TePlaatsen {
   doel?: string[];
   /** SM6 (H5.1): een samengesteld deel (samen geplaatst); alleen tijdens de indeling, daarna uitgepakt (SM11). */
   paar?: SamengesteldDeel<PapierDeel>;
+  /** H27.23, LP1: de looprichting die de app koos, als de gebruiker het deel vastzette (`Ontwerp.looprichting`). */
+  appLooprichting?: "x" | "y" | null;
 }
 
 export interface Optie {

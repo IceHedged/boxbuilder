@@ -123,7 +123,12 @@ export function inv3(r: TemplateResultaat): string[] {
   }
   for (const [id, delen] of stukken) {
     const h = omhulling(delen);
-    karton.push({ ...delen[0]!, id, min: h.min, max: h.max });
+    // H27.27, VV4, V386: de bolle stukken van een plaat met een vrij gat (`${id}-v…`) zijn samen de rechte plaat
+    if (delen.every((d) => d.id.startsWith(`${id}-v`))) {
+      const { prisma: _p, ...plaat } = delen[0]!;
+      void _p;
+      karton.push({ ...plaat, id, min: h.min, max: h.max });
+    } else karton.push({ ...delen[0]!, id, min: h.min, max: h.max });
   }
   const telling = new Map<number, number>();
   for (const b of karton) {
@@ -281,7 +286,7 @@ export function inv7Doos(r: TemplateResultaat): string[] {
   const openingen: OpeningInRuimte[] = [];
   for (const op of plan) {
     const id = WAND[op.kant];
-    const lade = (r.lades ?? []).find((l) => l.id === op.pad);
+    const lade = (r.lades ?? []).find((l) => l.id === op.pad || l.id === `schuif.${op.pad}`); // H27.25, SF4: het schuifdeksel schuift door de lage wand
     const deur = (r.scharnieren ?? []).find((s) => s.id === `deurtje.${op.pad}`);
     const draait = deur ? new Set(deur.blokken) : undefined;
     const delen = lade ? [{ id: lade.id, blokken: lade.blokken }] : deur ? [{ id: deur.id, blokken: r.blokken.filter((b) => draait!.has(b.id) || (b.volgt && draait!.has(b.volgt))).map((b) => b.id) }] : [];

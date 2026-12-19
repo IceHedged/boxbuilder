@@ -26,9 +26,14 @@ import {
   spiegel,
   spiegelMetInslag,
   plaatMetVenster,
+  plaatMetBoog,
+  spiegelMetBoog,
+  velMetOmtrek,
   spiegelMetVenster,
   binnenVelKeuzes,
+  omtrekSneden,
   wand3,
+  type VelStuk,
   type Wandmaten,
 } from "./vormen";
 
@@ -103,7 +108,8 @@ function metUitzonderingen(v: Bekledingsvlak, ctx: VlakContext): { Lo: number; W
     const st = ctx.blokken!.filter((x) => x.stuk === id);
     return st.length ? Math.max(...st.map((x) => x.max[as])) - Math.min(...st.map((x) => x.min[as])) : 0;
   };
-  const t = ctx.t;
+  // H27.23, DI3: de eigen dikte van het deel (een losse bak of een lade)
+  const t = v.extra?.t ?? ctx.t;
   // achter en voor: lengte langs x; links en rechts: langs z, met de dikte van de lange wanden erbij
   const wanden: Wandmaten = [maat(w.achter, 0), maat(w.rechts, 2) + 2 * t, maat(w.voor, 0), maat(w.links, 2) + 2 * t];
   const om = omhulling(leden);
@@ -119,7 +125,8 @@ function metUitzonderingen(v: Bekledingsvlak, ctx: VlakContext): { Lo: number; W
 /** H15.3: de mogelijke vormen van één vlak, met meldingen (F5). */
 export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaag, "methode" | "o" | "f">, ctx: VlakContext): VlakOpties {
   const meldingen: TemplateMelding[] = [];
-  const t = ctx.t;
+  // H27.23, DI3: de eigen dikte van het deel (een losse bak of een lade)
+  const t = v.extra?.t ?? ctx.t;
   const o = instelling.o ?? ctx.o;
   const f = instelling.f ?? ctx.f;
   const laag = v.id;
@@ -187,8 +194,13 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
       const maten = lades && lades.length > 1 ? lades.map((l) => ({ Li: l.lengte, Wi: l.diepte, Hi: l.hoogte })) : [{ Li: v.maat.Lo, Wi: v.maat.Wo, Hi: v.maat.Ho }];
       const delen = maten.map((m, i) => {
         // V93 (stap I): de gedeeltelijke openingen van de doos (niet bij een kruis per lade)
-        const u = binnenKruis(laag, m.Li, m.Wi, m.Hi, o, f, v.extra?.zonderArm, v.openingen?.length && maten.length === 1 ? { openingen: v.openingen, t } : undefined);
+        const u0 = binnenKruis(laag, m.Li, m.Wi, m.Hi, o, f, v.extra?.zonderArm, v.openingen?.length && maten.length === 1 ? { openingen: v.openingen, t } : undefined);
         const armen = binnenKruisMetArmen(m.Hi, o);
+        // H27.27, SPI2, V385 (0.9.4): het venster voor de acrylspiegel in de bodem van het binnenvel van het deksel F (de
+        // bodem ligt op A … A + Li × A … A + Wi; de voorrand onder, zoals de arm voor), vooraf uitgesneden
+        const sg = maten.length === 1 && !v.extra?.zonderArm ? v.extra?.spiegelGat : undefined;
+        const A = armen ? m.Hi - o + 2 : 0;
+        const u = sg ? { ...u0, sneden: [...(u0.sneden ?? []), ...omtrekSneden(sg.omtrek, (x, y) => [A + x, A + m.Wi - y])] } : u0;
         const hoeken = v.extra?.zonderArm || !armen ? undefined : vrijeHoekenKruis(m.Li, m.Wi, { Ho: m.Hi - o + 2, t: 0, o: 0, f, omslag: false });
         // BR1, N56: het kruis van lade i komt in lade i (een lade met een eigen hoogte heeft een eigen vel)
         const doel = lades && lades.length > 1 ? lades[i]?.blokken : undefined;
@@ -239,13 +251,19 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
 
     case "kast-binnen": {
       // BB9: één vel over alle platen en spleten; past het niet, dan stukken met de naad in een spleet
+      // H27.27, SPI2, V385 (0.9.4): het venster voor de acrylspiegel van K3, vooraf uitgesneden
+      const sg = v.extra?.spiegelGat;
       if (v.extra?.binnenVel) {
-        const opties: Optie[] = binnenVelKeuzes(laag, v.extra.binnenVel, t).map((stukken) => ({ methode: "rechthoek", verlaagd: false, delen: stukken.map((s) => alsDeel(laag, s.uitslag, String(s.uitslag.naam))) }));
+        const spec = v.extra.binnenVel;
+        const opties: Optie[] = binnenVelKeuzes(laag, spec, t).map((stukken) => ({ methode: "rechthoek", verlaagd: false, delen: stukken.map((s) => alsDeel(laag, sg ? velMetSpiegelGat(s, spec.rij, sg) : s.uitslag, String(s.uitslag.naam))) }));
         return { opties, meldingen };
       }
       const delen: PapierDeel[] = [];
       for (const p of v.extra?.platen ?? []) {
-        for (let i = 0; i < p.aantal; i++) delen.push(alsDeel(laag, spiegel(laag, p.lengte, p.breedte), p.aantal > 1 ? `${p.code}.${i + 1}` : p.code));
+        // (de spiegel 2 binnen de rand: de lengte langs x, de voorrand onder; zoals spiegelMetVenster)
+        const sp = spiegel(laag, p.lengte, p.breedte);
+        const u = sg && sg.code === p.code ? { ...sp, sneden: [...(sp.sneden ?? []), ...omtrekSneden(sg.omtrek, (x, y) => [x - 2, p.breedte - 2 - y])] } : sp;
+        for (let i = 0; i < p.aantal; i++) delen.push(alsDeel(laag, u, p.aantal > 1 ? `${p.code}.${i + 1}` : p.code));
       }
       return { opties: enkel("rechthoek", delen), meldingen };
     }
@@ -304,7 +322,13 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
       const omslag = p.omslag ?? 15;
       let deel = plaatMetOmslag(laag, "plaat", p.lengte, p.breedte, omslag, v.maat.Ho || t, p.zonderOmslag);
       // VN3 (bouwplan 0.8.7): het venster: in het bovenvel de flappen van OP6; in de spiegel (omslag 0) een uitgesneden gat
-      if (p.gat) deel = omslag > 0 ? plaatMetVenster(deel, p.gat, p.lengte, p.breedte, omslag, t, omslag) : spiegelMetVenster(deel, p.gat, p.breedte);
+      // H27.28, BE4, V383 (0.9.4): het gat van een plateau: de flap gaat om de diepte (bed) of om n × t (door); zonder diepte G22
+      if (p.gat) deel = omslag > 0 ? (p.gat.diepte !== undefined ? plaatMetVenster(deel, p.gat, p.lengte, p.breedte, omslag, p.gat.diepte, o, p.gat.zonderRand) : plaatMetVenster(deel, p.gat, p.lengte, p.breedte, omslag, t, omslag)) : spiegelMetVenster(deel, p.gat, p.breedte);
+      // GP3, SF3, V360 (O-093-4): de duimuitsparing van een schuifdeksel: in het bovenvel de boog met de flappen van BK4;
+      // in de spiegel een vooraf uitgesneden boog
+      if (p.boog) deel = omslag > 0 ? plaatMetBoog(deel, p.boog, p.lengte, p.breedte, omslag, t) : spiegelMetBoog(deel, p.boog, p.lengte, p.breedte);
+      // H27.28, BE4 (0.9.4): een vel zonder omslag met een eigen vorm (het bedvel): de contour is de omtrek
+      if (p.omtrek && omslag === 0) deel = velMetOmtrek(deel, p.omtrek, p.breedte);
       return { opties: enkel("rechthoek", [alsDeel(laag, deel, "plaat")]), meldingen };
     }
   }
@@ -344,4 +368,17 @@ export function uitslagenPerVlak(ontwerp: Ontwerp, vlakken: Bekledingsvlak[], bl
 function gespiegeld(p: PolyDeel): PolyDeel {
   const X = Math.max(...p.punten.map((q) => q[0])) + Math.min(...p.punten.map((q) => q[0]));
   return { ...p, punten: p.punten.map(([x, y]) => [X - x, y] as P2), ...(p.knikken ? { knikken: p.knikken.map((k) => X - k) } : {}) };
+}
+
+/**
+ * H27.27, SPI2, V385 (0.9.4): het venster voor de acrylspiegel in het deel K3 van het gedeelde binnenvel (BB9). In het
+ * vel loopt de rij van de platen langs x (de breedte van elke plaat), de lengte langs y (2 binnen de rand). K3 begint aan
+ * zijn scharnierrand (achter, naast K2): een punt y vanaf de voorrand ligt op x0 + (breedte − y); x vanaf links op y − 2.
+ */
+function velMetSpiegelGat(s: VelStuk, rij: readonly { code: string; breedte: number }[], sg: { code?: string; omtrek: [number, number][] }): Uitslagdeel {
+  const deel = s.rij.find((x) => x.code !== null && x.code === sg.code);
+  const plaat = rij.find((x) => x.code === sg.code);
+  if (!deel || !plaat) return s.uitslag;
+  const B = plaat.breedte;
+  return { ...s.uitslag, sneden: [...(s.uitslag.sneden ?? []), ...omtrekSneden(sg.omtrek, (x, y) => [deel.x0 + B - y, s.y0 + x - 2])] };
 }

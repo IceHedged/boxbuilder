@@ -3,6 +3,7 @@
 // dezelfde boom als de doos (MR16). Zuivere functies, geen DOM.
 import type { Bewerking } from "../bouwstenen/vakindeling";
 import type { Uitsnede } from "../bouwstenen/inzet";
+import type { UitsnedeVorm, Vorm } from "../bouwstenen/vorm";
 import type { Parameter, Vakindeling } from "../ontwerp";
 
 /** H27, MR13: waar een niveau op rust: steunen aan de korte zijden, aan de lange zijden of rondom. */
@@ -16,8 +17,20 @@ export const DRAGERSOORTEN: readonly DragerSoort[] = ["steun", "richel", "vakken
 /** H27, DR7 (MD17): de zijden van een drager; "geen" alleen bij de soort vakken (alleen de schotten dragen). */
 export type DragerZijden = Drager | "geen";
 
-/** H27, DK1 (bouwplan 0.8.6, MD9): de soort van een dek: vast (tussenbodem of dichte bovenkant), los (dekseltje), klep. */
-export type DekSoort = "vast" | "los" | "klep";
+/**
+ * H27, DK1 (bouwplan 0.8.6, MD9): de soort van een dek: vast (tussenbodem of dichte bovenkant), los (dekseltje), klep.
+ * H27.25, VZ1, SF1 (V330): + vals (een losse plaat op niveau 1, met een niveau erboven) en schuif (het bovenste niveau).
+ */
+export type DekSoort = "vast" | "los" | "klep" | "vals" | "schuif";
+
+/**
+ * H27.25, KT1, KT2 (V318, V330): de klepstop van een klep: de openingshoek α (90–120°, standaard 100°; ten hoogste de
+ * vrije hoek, KT4) en het aantal linten (ontbreekt = afgeleid uit de breedte: 2 boven 150, anders 1).
+ */
+export interface KlepStop {
+  hoek?: number;
+  linten?: 1 | 2;
+}
 
 /**
  * H27, DK1, DK2 (MD9): een dek op een cel. Op een niveau dat niet het bovenste is: een tussenbodem; die rust op de
@@ -30,10 +43,14 @@ export interface Dek {
   drager?: DragerZijden;
   /** DK2: de soort van de deksteunen (alleen op het bovenste niveau). */
   dragerSoort?: DragerSoort;
-  /** KP3: de scharnierzijde van een klep. */
+  /** KP3: de scharnierzijde van een klep; SF1 (V330): de schuifkant van een schuifdeksel. */
   kant?: "links" | "rechts" | "achter" | "voor";
-  /** GP1, GP2, GP4 (bouwplan 0.8.6): de greep van een dekseltje of een klep; ontbreekt = het lipje (K8). */
+  /** H27.25, KT1 (V330): de klepstop van een klep; ontbreekt = geen. */
+  klepstop?: KlepStop;
+  /** GP1, GP2, GP4 (bouwplan 0.8.6): de greep van een dekseltje of een klep; ontbreekt = het lipje (K8). SF3, V360: de duimuitsparing alleen bij het schuifdeksel. */
   greep?: DekGreep;
+  /** GP3, SF3, V360 (O-093-4): de straal van de duimuitsparing van een schuifdeksel; ontbreekt = 10 (V25). */
+  straal?: Parameter;
   /** GP4, MD12: de maat van de knop (doorsnee × hoogte); ontbreekt = 10 × 10 (voorstel). */
   knop?: KnopMaat;
   /** MS5, MS7, ME2: de speling per zijde; ontbreekt of afgeleid = de pasregel. */
@@ -42,6 +59,22 @@ export interface Dek {
   magneet?: ModuleMagneet;
   /** MD25, VN1 (bouwplan 0.8.7): een venster in een klep, een dekseltje of een dichte bovenkant; ontbreekt = geen. */
   venster?: DekVenster;
+  /** H27.23, DI1 (bouwplan 0.9, 0.9.2): de eigen dikte van het dek (1–4, stap 0,5; V301); ontbreekt = t. */
+  dikte?: number;
+  /** H27.23, DI1: de eigen dikte van de deksteunen en de scharniersteun (alleen op het bovenste niveau); ontbreekt = t. */
+  dragerDikte?: number;
+  /** H27.27, SPI1–SPI3 (0.9.4, V377): een acrylspiegel aan de binnenkant van een klep of een dekseltje; ontbreekt = geen. */
+  acrylspiegel?: Acrylspiegel;
+}
+
+/**
+ * H27.27, SPI1–SPI3 (0.9.4, V377): een acrylspiegel (gekocht, een hulpmiddel). `vorm` (VV1): x en y het midden, vanaf
+ * dezelfde hoek als het venster (V380, V189); ontbreekt = een rechthoek, de plaat − 20 rondom. `dikte` d: ontbreekt = 1
+ * (SPI3).
+ */
+export interface Acrylspiegel {
+  vorm?: Vorm;
+  dikte?: number;
 }
 
 /**
@@ -54,13 +87,36 @@ export interface DekVenster {
   l: number;
   b: number;
   folie?: boolean;
+  /**
+   * H27.27, VV6 (0.9.4, V377): de vorm van het venster (VV1); ontbreekt = een rechthoek. x en y blijven de hoek van de
+   * omvattende rechthoek l × b (MD25, V189).
+   */
+  vorm?: UitsnedeVorm;
+  /** VV6: de straal van een afgeronde rechthoek of een veelhoek. */
+  straal?: number;
+  /** VV6: de punten van een veelhoek, ten opzichte van het midden, in mm. */
+  punten?: [number, number][];
+  /** VV7: "svg" = een ingelezen vorm (29.9). */
+  bron?: "svg";
 }
 
-/** H27, GP1 (bouwplan 0.8.6, MD9, MD12): de greep van een dekseltje of een klep: lipje (standaard, K8) of knop. */
-export type DekGreep = "lipje" | "knop";
+/**
+ * H27, GP1 (bouwplan 0.8.6, MD9, MD12): de greep van een dekseltje of een klep: lipje (standaard, K8) of knop. SF3, V360
+ * (O-093-4): het schuifdeksel kan ook de duimuitsparing hebben (GP3, in de rand aan de schuifkant).
+ */
+export type DekGreep = "lipje" | "knop" | "duim";
 
-/** GP1, GP5: de grepen van een dekseltje of een klep, in de volgorde van het gereedschap Greep. */
+/** GP1, GP5: de grepen van een dekseltje, een klep of een deurtje, in de volgorde van het gereedschap Greep. */
 export const DEK_GREPEN: readonly DekGreep[] = ["lipje", "knop"];
+
+/** GP1: de greep van een deurtje: lipje of knop (geen duimuitsparing, V360). */
+export type DeurGreep = Exclude<DekGreep, "duim">;
+
+/** SF3, GP1, GP5, V360: de grepen van een schuifdeksel: lipje · knop · duimuitsparing. */
+export const SCHUIF_GREPEN: readonly DekGreep[] = ["lipje", "knop", "duim"];
+
+/** GP1, V360: de grepen van een dek naar zijn soort. */
+export const dekGrepen = (soort: DekSoort): readonly DekGreep[] => (soort === "schuif" ? SCHUIF_GREPEN : DEK_GREPEN);
 
 /** H27, GP4, MD12 (bouwplan 0.8.6): de maat van een knop; elke maat is een Parameter (B15). */
 export interface KnopMaat {
@@ -76,6 +132,8 @@ export interface Niveau {
   drager?: DragerZijden;
   /** DR1 (MD17): de soort van de drager van dit niveau; ontbreekt = "steun" (G11: de uitvoer van 0.8.5). */
   dragerSoort?: DragerSoort;
+  /** H27.23, DI1, DI2 (bouwplan 0.9, 0.9.2): de eigen dikte van de drager van dit niveau (steun, richel); ontbreekt = t. */
+  dragerDikte?: number;
   /** De module in deze cel: een losse bak, of (vanaf 0.8.6, MD7, MD8) een lade. */
   module?: Module;
   /** DK1 (MD7): het dek op deze cel: een tussenbodem, of op het bovenste niveau een dichte bovenkant, dekseltje of klep. */
@@ -84,12 +142,27 @@ export interface Niveau {
   deur?: Deur;
   /** MR27, DR6 (MD13): de eigen ruimte van deze cel: een vakindeling van H12 met inhoud. Alleen in een cel met een vloer. */
   ruimte?: Ruimte;
+  /** H27.27, VV5 (0.9.4, V377): de vrije gaten in de wanden en de schotten van deze cel; ontbreekt = geen. */
+  gaten?: VrijGat[];
+}
+
+/**
+ * H27.27, VV5 (0.9.4, V377, V380): een vrij gat in een wand van een cel (`kant`) of, met `schot`, in het schot aan die
+ * zijde. De vorm (VV1): x en y het midden, vanaf links en vanaf onder op de plaat, gezien van buiten (OP5); een schot
+ * gezien van voor (een schot over de breedte) of van links (een schot over de lengte).
+ */
+export interface VrijGat {
+  kant: Kant;
+  schot?: true;
+  vorm: Vorm;
 }
 
 /** H27, MA4 (MD2): een ruimte: de vakindeling van H12 en per vak ("rij.vak", vanaf 0) de niveaus van onder naar boven. */
 export interface Ruimte {
   vakindeling: Vakindeling;
   inhoud: Record<string, Niveau[]>;
+  /** H27.25, LW1 (V330): de nummers van de doorlopende schotten die los zijn (0 = het schot tussen rij 1 en rij 2). */
+  losseWanden?: number[];
 }
 
 /** H27, MR4, MR16 (MD4, daar `Bak`): een losse bak met een eigen ruimte. */
@@ -106,6 +179,8 @@ export interface LosseBak {
   duim?: boolean;
   /** GP3, V86: de straal van de duimuitsparing; ontbreekt = 10 (V25). */
   straal?: Parameter;
+  /** H27.23, DI1, DI3 (bouwplan 0.9, 0.9.2): de eigen dikte van de bak; ontbreekt = t. De buitenmaat blijft (V297). */
+  dikte?: number;
 }
 
 /** H27, LC1 (MD8): de wand waar een lade uit schuift. */
@@ -135,6 +210,8 @@ export interface Lade {
   straal?: Parameter;
   /** MD24, MG22 (bouwplan 0.8.7): de ladevanger; ontbreekt = geen (MG26). */
   vanger?: ModuleMagneet;
+  /** H27.23, DI1, LC3 (bouwplan 0.9, 0.9.2): de eigen dikte van de lade; ontbreekt = t. De buitenmaat blijft (V297). */
+  dikte?: number;
 }
 
 /**
@@ -158,8 +235,11 @@ export type BakGreep = (typeof BAK_GREPEN)[number];
 /** GP1: de greep van een losse bak uit zijn velden (lussen, duim). */
 export const bakGreep = (b: Pick<LosseBak, "lussen" | "duim">): BakGreep => (b.duim ? "duim" : b.lussen ? "lussen" : "geen");
 
-/** H27, DT1, MU18 (bouwplan 0.8.6, MD10): de scharnierzijde van een deurtje, van buiten gezien. */
-export type DeurScharnier = "links" | "rechts";
+/**
+ * H27, DT1, MU18 (bouwplan 0.8.6, MD10): de scharnierzijde van een deurtje, van buiten gezien. H27.25, VL1 (V330):
+ * + onder en boven (de valklep).
+ */
+export type DeurScharnier = "links" | "rechts" | "onder" | "boven";
 
 /**
  * H27, 27.17 (bouwplan 0.8.6, MD10): een deurtje in een buitenwand van een cel: de wand (`kant`), de scharnierzijde
@@ -168,11 +248,17 @@ export type DeurScharnier = "links" | "rechts";
 export interface Deur {
   kant: Kant;
   scharnier: DeurScharnier;
-  greep?: DekGreep;
+  greep?: DeurGreep;
   /** GP4, MD12: de maat van de knop (alleen bij de greep knop); ontbreekt = 10 × 10. */
   knop?: KnopMaat;
   /** MD24, MG24 (bouwplan 0.8.7): een magneet in de aanslag van het deurtje; ontbreekt = geen (MG26). */
   magneet?: ModuleMagneet;
+  /** H27.23, DI1, DT3 (bouwplan 0.9, 0.9.2): de eigen dikte van het deurtje; ontbreekt = t (V299: g = de dikte + 1). */
+  dikte?: number;
+  /** H27.25, VL2 (V330): de klepstop van een valklep onder; ontbreekt = 2 linten, α = 90°; "geen" = zonder. */
+  klepstop?: KlepStop | "geen";
+  /** H27.25, DH1 (V330): het deurtje ligt in het schot aan de zijde `kant` (niet in een buitenwand). */
+  schot?: boolean;
 }
 
 /** DT1 (MD10): het deurtje van een cel. */
@@ -191,11 +277,27 @@ export interface Inzet {
   uitsnedes: Uitsnede[];
 }
 
-/** MD7, MD18: de module in een cel. */
-export type Module = LosseBak | Lade | Inzet;
+/**
+ * H27.27, BE1–BE3 (0.9.4, V377): een plateau van grijsbord in een cel: 1, 2 of 3 lagen op steunen rondom. Bed: de
+ * onderste laag is vol; door: alle lagen hebben het gat (BE2). `uitsnede` (V380): het gat, met een kopie van het voorwerp
+ * (IZ5); x en y het midden, vanaf de hoek linksvoor van het plateau; ontbreekt = geen gat. `speling` (BE3): standaard
+ * 1,0 (IZ5), vrij te geven (B15).
+ */
+export interface Plateau {
+  soort: "plateau";
+  type: "bed" | "door";
+  lagen: 1 | 2 | 3;
+  uitsnede?: Uitsnede;
+  speling?: Parameter;
+}
+
+/** MD7, MD18: de module in een cel. H27.27, BE1 (0.9.4): + het plateau van grijsbord. */
+export type Module = LosseBak | Lade | Inzet | Plateau;
 
 /** IZ11, IZ12 (MD18): de inzet in een cel. */
 export const inzetIn = (n: Niveau | undefined): Inzet | undefined => (n?.module?.soort === "inzet" ? n.module : undefined);
+// BE1, V379: het plateau van grijsbord in de cel (één ding per cel)
+export const plateauIn = (n: Niveau | undefined): Plateau | undefined => (n?.module?.soort === "plateau" ? n.module : undefined);
 
 /** De losse bak in een cel (geen lade). */
 export const bakIn = (n: Niveau | undefined): LosseBak | undefined => (n?.module?.soort === "bak" ? n.module : undefined);
@@ -210,6 +312,10 @@ export interface Modulair {
   /** MR15: alleen bij de basis bak. */
   deksel?: boolean;
   ruimte: Ruimte;
+  /** H27.25, KT1 (V330, V356): de klepstop van het deksel K3 (basis scharnier of magneet; de voorklep K4 heeft geen lint); ontbreekt = geen. */
+  klepstop?: KlepStop;
+  /** H27.27, SPI1 (0.9.4, V377, V378): de acrylspiegel van het deksel F (basis bak met deksel) of K3; ontbreekt = geen. */
+  acrylspiegel?: Acrylspiegel;
 }
 
 /** H27, MA8 (MD5): de kaders. */
@@ -420,4 +526,63 @@ export function herindeel(ruimte: Ruimte, nieuw: Vakindeling, op?: Bewerking): {
     if (bestaat(uit, rij, vak) || heeftInhoud(v)) uit.inhoud[k] = v;
   }
   return { ruimte: uit, zonderVak: zonderVak(uit) };
+}
+
+/** H27.23, DI5, V301 (bouwplan 0.9, 0.9.2): de toegestane eigen dikten: 1 tot en met 4, in stappen van 0,5. */
+export const DIKTEN: readonly number[] = [1, 1.5, 2, 2.5, 3, 3.5, 4];
+
+/** H27.23, DI1: de dikte van een deel met een optioneel veld: het veld, of t van het ontwerp. */
+export const dikteVan = (veld: number | undefined, t: number): number => veld ?? t;
+
+/**
+ * H27.23, DI6 (bouwplan 0.9, 0.9.2): een dikte gelijk aan t is hetzelfde als geen veld. De boom zonder die velden, zodat
+ * de uitvoer letter voor letter gelijk is. Een boom zonder eigen dikte komt ongewijzigd terug (dezelfde objecten).
+ * `weg` kiest welke velden weggaan (standaard: die gelijk aan t; V303: ook de dragers die dikker zijn dan t).
+ */
+export function zonderDikteT(r: Ruimte, t: number, weg: (veld: string, waarde: unknown) => boolean = (_v, w) => w === t): Ruimte {
+  let anders = false;
+  const zonder = <T extends object>(x: T, velden: string[]): T => {
+    const weg1 = velden.filter((v) => weg(v, (x as Record<string, unknown>)[v]));
+    if (!weg1.length) return x;
+    anders = true;
+    const y = { ...x } as Record<string, unknown>;
+    for (const v of weg1) delete y[v];
+    return y as T;
+  };
+  const inhoud = Object.fromEntries(
+    Object.entries(r.inhoud).map(([k, niveaus]) => [
+      k,
+      niveaus.map((n0) => {
+        let n = zonder(n0, ["dragerDikte"]);
+        if (n.dek) {
+          const dek = zonder(n.dek, ["dikte", "dragerDikte"]);
+          if (dek !== n.dek) n = { ...n, dek };
+        }
+        if (n.deur) {
+          const deur = zonder(n.deur, ["dikte"]);
+          if (deur !== n.deur) n = { ...n, deur };
+        }
+        if (n.module && n.module.soort !== "inzet") {
+          let module = zonder(n.module, ["dikte"]);
+          if (module.soort === "bak") {
+            const ruimte = zonderDikteT(module.ruimte, t, weg);
+            if (ruimte !== module.ruimte) module = { ...module, ruimte };
+          }
+          if (module !== n.module) {
+            anders = true;
+            n = { ...n, module };
+          }
+        }
+        if (n.ruimte) {
+          const ruimte = zonderDikteT(n.ruimte, t, weg);
+          if (ruimte !== n.ruimte) {
+            anders = true;
+            n = { ...n, ruimte };
+          }
+        }
+        return n;
+      }),
+    ]),
+  );
+  return anders ? { ...r, inhoud } : r;
 }

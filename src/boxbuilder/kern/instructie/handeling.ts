@@ -350,6 +350,11 @@ export interface Beeld {
    */
   kiesCamera?: true;
   /**
+   * V312 (ronde 0.9.1, na STOP 2): zoals `kiesCamera` (bak passen, dek plaatsen). camera.ts haalt de vlag na gebruik weg:
+   * zo staat zij niet in het beeldmodel en blijft een beeld dat 60 % haalt gelijk (DI6).
+   */
+  kiesZicht?: true;
+  /**
    * HS6, V125 (bouwplan 0.8.7): deze codes staan altijd in het beeld; is het deel afgedekt (BT12a), dan staat de code
    * naast het deel met een korte lijn.
    */
@@ -425,7 +430,8 @@ export interface Beeld {
 
 /** LY2: wat de lezer nodig heeft (de kolom "Nodig"). */
 export interface Nodig {
-  karton: { code: string; naam: Tekst; aantal: number; maat: string }[];
+  /** `dikte` (H27.23, DI4, V314; blinde lezer 0.9.2, G-1): alleen bij een deel met een eigen dikte (niet t). */
+  karton: { code: string; naam: Tekst; aantal: number; maat: string; dikte?: number }[];
   /** MD22 (bouwplan 0.8.7): `vouwkarton`: het vel van een inzet (kop "Vouwkarton" in plaats van "Papier en linnen"). */
   papier: { naam: string; kleur: string; codes: string[]; linnen?: boolean; maat?: string; vouwkarton?: true }[];
   hulp: Tekst[];

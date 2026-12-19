@@ -27,3 +27,9 @@ docs/0.8.1/analyse/blind/paren.txt
 docs/0.8.1/p1/
 # plan 0.8.1, P7: alle renders na de laatste fase (opnieuw te maken met ANALYSE_MAP)
 docs/0.8.1/p7/
+
+# 0.9.2, stap H: de SVG's van de export (133 MB); opnieuw te maken met tests/h27-export-085.zwaar.test.ts (MAP=docs/0.9.2)
+docs/0.9.2/svg/
+
+# 0.9.3, stap H: de SVG's van de export; opnieuw te maken met tests/h27-export-085.zwaar.test.ts (MAP=docs/0.9.3)
+docs/0.9.3/svg/

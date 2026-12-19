@@ -29,7 +29,7 @@ export function bouwLades(cellen: { cel: CelMaten; vak: number; oorsprong: Vec3;
   const soorten: { sleutel: string; cellen: typeof cellen }[] = [];
   for (const c of cellen) {
     const l = c.cel.lade!;
-    const sleutel = `${l.maten.lengte}|${l.maten.hoogte}|${l.maten.diepte}|${l.bron.greep ?? "lusje"}|${l.bron.greep === "halveMaan" ? (l.bron.straal?.waarde ?? HALVE_MAAN) : ""}|${JSON.stringify(l.bron.vakindeling ?? EEN_VAK)}|${JSON.stringify(l.bron.vanger ?? null)}`;
+    const sleutel = `${l.maten.lengte}|${l.maten.hoogte}|${l.maten.diepte}|${l.bron.greep ?? "lusje"}|${l.bron.greep === "halveMaan" ? (l.bron.straal?.waarde ?? HALVE_MAAN) : ""}|${JSON.stringify(l.bron.vakindeling ?? EEN_VAK)}|${JSON.stringify(l.bron.vanger ?? null)}|${l.bron.dikte ?? ""}`;
     const s = soorten.find((x) => x.sleutel === sleutel);
     if (s) s.cellen.push(c);
     else soorten.push({ sleutel, cellen: [c] });
@@ -41,6 +41,10 @@ export function bouwLades(cellen: { cel: CelMaten; vak: number; oorsprong: Vec3;
     const eerste = s.cellen[0]!.cel.lade!;
     const l = eerste.maten;
     const n = s.cellen.length;
+    // H27.23, DI1, LC3, V297: de eigen dikte van de lade (bodem, voor- en achterwand, zijwanden); de schotten houden t
+    const eigenDikte = eerste.bron.dikte;
+    const td = eigenDikte ?? t;
+    const metDikte = <T extends object>(x: T): T => (eigenDikte !== undefined ? { ...x, dikte: eigenDikte } : x);
     // GP3, V25, V86: de halve maan in de bovenrand van het front, midden; straal 10 of vrij gegeven. Past zij niet (OP3),
     // dan geen halve maan: de kaderregel (straalPast) meldt het
     const straal = eerste.bron.straal?.waarde ?? HALVE_MAAN;
@@ -52,11 +56,11 @@ export function bouwLades(cellen: { cel: CelMaten; vak: number; oorsprong: Vec3;
     const voorAchter = (maan ? 1 : 2) - (vanger ? 1 : 0);
     const naamV = maan ? "deel.modulair.LVachter#" : vanger ? "deel.modulair.LVvoor#" : undefined;
     uit.karton.push(
-      { ...l.bodem, code: codes.B, aantal: n },
-      ...(voorAchter > 0 ? [{ ...l.voorAchter, code: codes.V, aantal: voorAchter * n, ...(naamV ? { naam: naamV } : {}) }] : []),
-      ...(vanger ? [{ ...l.voorAchter, code: codes.A!, aantal: n, inkepingen: ladeInkepingen(l.voorAchter.lengte, l.voorAchter.breedte, vanger) }] : []),
-      { ...l.zij, code: codes.Z, aantal: 2 * n },
-      ...(maan ? [maan] : []),
+      metDikte({ ...l.bodem, code: codes.B, aantal: n }),
+      ...(voorAchter > 0 ? [metDikte({ ...l.voorAchter, code: codes.V, aantal: voorAchter * n, ...(naamV ? { naam: naamV } : {}) })] : []),
+      ...(vanger ? [metDikte({ ...l.voorAchter, code: codes.A!, aantal: n, inkepingen: ladeInkepingen(l.voorAchter.lengte, l.voorAchter.breedte, vanger) })] : []),
+      metDikte({ ...l.zij, code: codes.Z, aantal: 2 * n }),
+      ...(maan ? [metDikte(maan)] : []),
     );
     const soort: LadeSoort = { id, codes, maten: eerste, exemplaren: [], lusje: (eerste.bron.greep ?? "lusje") === "lusje", ...(eerste.bron.greep === "knop" ? { knop: knopMaat(eerste.bron.knop) } : {}) };
     const ids: { front: string; voorwand: string; achter: string; zij: [string, string]; bodem: string }[] = [];
@@ -91,20 +95,20 @@ export function bouwLades(cellen: { cel: CelMaten; vak: number; oorsprong: Vec3;
       const naam = { B: `${codes.B}${sfx}`, front: maan ? `${maan.code}${sfx}` : `${codes.V}a${sfx}`, achter: codes.A ? `${codes.A}${sfx}` : `${codes.V}b${sfx}`, z1: `${codes.Z}a${sfx}`, z2: `${codes.Z}b${sfx}` };
       // GP3: het front met de halve maan is een prisma met de vorm van de plaat (dwars op de schuifrichting)
       const frontBlok = (): Blok3D => {
-        if (!maan?.vorm) return blok(naam.front, codes.V, [0, L], [0, H], [0, t]);
+        if (!maan?.vorm) return blok(naam.front, codes.V, [0, L], [0, H], [0, td]);
         const as = langsZ ? 2 : 0;
         const punten = maan.vorm.map(([a, y]) => {
           const w = wereld(a, y, 0);
           return (langsZ ? [w[0], w[1]] : [w[1], w[2]]) as [number, number];
         });
-        return { ...prismaBlok(naam.front, maan.code, GROEP_LADE, as, punten, F, F + inwaarts * t), segment: cel.pad };
+        return { ...prismaBlok(naam.front, maan.code, GROEP_LADE, as, punten, F, F + inwaarts * td), segment: cel.pad };
       };
       const eigen = [
-        blok(naam.B, codes.B, [t, L - t], [0, t], [t, D - t]),
+        blok(naam.B, codes.B, [td, L - td], [0, td], [td, D - td]),
         frontBlok(),
-        blok(naam.achter, codes.A ?? codes.V, [0, L], [0, H], [D - t, D]),
-        blok(naam.z1, codes.Z, [0, t], [0, H], [t, D - t]),
-        blok(naam.z2, codes.Z, [L - t, L], [0, H], [t, D - t]),
+        blok(naam.achter, codes.A ?? codes.V, [0, L], [0, H], [D - td, D]),
+        blok(naam.z1, codes.Z, [0, td], [0, H], [td, D - td]),
+        blok(naam.z2, codes.Z, [L - td, L], [0, H], [td, D - td]),
       ];
       uit.blokken.push(...eigen);
       ids.push({ front: naam.front, voorwand: naam.front, achter: naam.achter, zij: [naam.z1, naam.z2], bodem: naam.B });
@@ -113,9 +117,9 @@ export function bouwLades(cellen: { cel: CelMaten; vak: number; oorsprong: Vec3;
       const netto = { lengte: l.bodem.lengte - 2 * p, breedte: l.bodem.breedte - 2 * p };
       const vakindeling = lc.bron.vakindeling ?? EEN_VAK;
       const maten = vakMaten(vakindeling, netto, ts);
-      const hs = schotHoogte(H - t, p);
+      const hs = schotHoogte(H - td, p);
       hsLade = hs;
-      const voet = y0 + t + p;
+      const voet = y0 + td + p;
       const seg: SegmentResultaat = { netto, vakindeling, maten, hs, voet };
       uit.segmenten[cel.pad] = seg;
       // schotBlokken: midden op x = z = 0, lengte langs x; voor een lade links of rechts: x en z omgewisseld
@@ -150,12 +154,14 @@ export function bouwLades(cellen: { cel: CelMaten; vak: number; oorsprong: Vec3;
     const boog = maan?.uitsparingen?.[0];
     const maanOpening = boog ? [{ wand: "voor" as const, z0: boog.y, z1: boog.y + boog.b, x0: boog.x, x1: boog.x + boog.l, boog: { straal } }] : undefined;
     uit.bekleding.push(
-      ...ladeVlakken(s.cellen.map((c) => c.cel.lade!.maten), ids, t, 0).map((v) => ({
+      ...ladeVlakken(s.cellen.map((c) => c.cel.lade!.maten), ids, td, 0).map((v) => ({
         ...v,
         id: v.id.replace(/^lade\./, `${id}.`), ...(maanOpening && v.id === "lade.buiten" ? { openingen: maanOpening } : {}),
         // HS9, V109: een opleg op het front (ander frontpapier) krijgt dezelfde boog
         ...(boog && v.id === "lade.front" && v.extra?.front ? { extra: { ...v.extra, front: { ...v.extra.front, boog: { midden: boog.x + boog.l / 2, straal: boog.b } } } } : {}),
-      })),
+      }))
+      // H27.23, DI3: de uitslag rekent met de eigen dikte van de lade
+      .map((v) => (eigenDikte !== undefined ? { ...v, extra: { ...v.extra, t: eigenDikte } } : v)),
     );
     if (schotIds.length && schotPapier.length) {
       const eersteSchot = schotPapier[0]!;

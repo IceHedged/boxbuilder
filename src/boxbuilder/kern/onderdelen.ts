@@ -115,6 +115,8 @@ export function vlakFase(v: Pick<Bekledingsvlak, "id" | "type">): 3 | 4 | 6 | 7 
   if (/\.binnen$|binnenbodem$/.test(v.id)) return 6;
   // KP6 (bouwplan 0.8.6): de onderzijde van een dekseltje of klep: ná het linnen en het lipje
   if (/\.onderzijde$/.test(v.id)) return 6;
+  // H27.25, LW2 (V341): de tweede zijde van een losse wand ook (het lusje ligt eronder, LI2)
+  if (/^losseWand\d*\.tegenzijde$/.test(v.id)) return 6;
   return 3;
 }
 
@@ -170,12 +172,23 @@ function schottenPerSegment(
     const metBodem = binnen.filter(staatOp);
     return (metBodem.length ? metBodem : binnen).sort((a, x) => a.volume - x.volume)[0];
   };
+  // H27.25, DH2 (V345): een schot met de opening van een deurtje is in stukken gesneden (SK2-g1 …); elk stuk
+  // hoort bij de gastheer van het eerste stuk (op de bodem), ook het stuk boven de opening (onder een deksel)
+  // (de plaat van zo'n schot heeft de code SG, V332)
+  const stukVan = (b: Blok3D) => (b.code.startsWith("SG") ? /^(.+)-g\d+$/.exec(b.id)?.[1] : undefined);
+  const eersteStuk = new Map<string, ReturnType<typeof gastheerVan>>();
+  const gastheerVanStuk = (b: Blok3D) => {
+    const s = stukVan(b);
+    if (!s) return gastheerVan(b);
+    if (!eersteStuk.has(s)) eersteStuk.set(s, gastheerVan(schotten.find((x) => x.id === `${s}-g1`) ?? b));
+    return eersteStuk.get(s);
+  };
   // MR27, DR6, DR11 (bouwplan 0.8.6): de schotten van een cel met een eigen ruimte zijn een eigen onderdeel bij hun
   // gastheer (SC2); zij komen ná de steunen en richels van die gastheer (zij staan ertussen)
   const celRuimte = new Map((r.modulair?.celRuimtes ?? []).map((c) => [c.segment, c]));
   const perGastheer = new Map<string, { gastheer: string; segmenten: Set<string>; exemplaren: Map<string, { index: number; ids: string[] }> }>();
   for (const b of schotten) {
-    const g = gastheerVan(b);
+    const g = gastheerVanStuk(b);
     if (!g) continue; // OD1: blijft zonder onderdeel en geeft een fout
     const sleutel = celRuimte.has(b.segment!) ? `${g.id}|${b.segment}` : g.id;
     const x = perGastheer.get(sleutel) ?? { gastheer: g.id, segmenten: new Set<string>(), exemplaren: new Map() };
@@ -185,6 +198,7 @@ function schottenPerSegment(
     x.exemplaren.set(g.sleutel, ex);
     ex.ids.push(b.id);
   }
+  const inSchot = (r.modulair?.deuren ?? []).filter((d) => d.schot).flatMap((d) => [`deurtjeBinnenScharnier.${d.id}`, `aanslagPlaatsen.${d.id}`]);
   for (const x of perGastheer.values()) {
     const gastheer = x.gastheer;
     const segmenten = [...x.segmenten];
@@ -213,6 +227,8 @@ function schottenPerSegment(
       // SC3, GV8: ná binnen bekleden (en een front) van de gastheer; daarna wordt de gastheer niet meer opgepakt. K5, DK4
       // (stap L): een eigen ruimte op een tussenbodem: ná "dek plaatsen" van die tussenbodem (eerder staat de plaat in de weg)
       ...(cel?.opDek ? { na: [cel.opDek] } : { eerst: true as const }),
+      // H27.25, DH3: de schotten van de doos gaan erin als het deurtje in een schot hangt en zijn aanslag erop zit
+      ...(segmenten[0] === "bak" && !cel && inSchot.length ? { na: inSchot } : {}),
       ...(cel ? { celRuimte: cel.segment } : {}),
       kop: cel
         ? { sleutel: "samen.schottenInVakPlaatsen.kop", waarden: { vak: String(cel.vak) } }

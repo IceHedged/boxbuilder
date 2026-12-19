@@ -8,6 +8,7 @@ import type { Bekledingsvlak } from "../bekleding/vlakken";
 import type { LinnenScharnier } from "../scharnieren";
 import type { BouwplanFunctie } from "../bouwplan";
 import type { Modulair } from "../modulair/boom";
+import type { UitsnedeVorm } from "../bouwstenen/vorm";
 import type { ModulairPlan } from "../modulair/modules";
 
 export interface TemplateMelding {
@@ -149,6 +150,8 @@ export interface Hulpmiddel {
   vorm?: "blok" | "schijf";
   /** H28.13, MF3 (0.9.0): zelfklevende magneetfolie (de folie op het papier, MF2). */
   zelfklevend?: boolean;
+  /** H27.27, SPI3 (0.9.4, V377): de vorm van een acrylspiegel ("Acrylspiegel (vorm) l × b × d"); ontbreekt = geen. */
+  omtrek?: UitsnedeVorm;
 }
 
 /** Linnen (H2.1) of een linnen deel zonder bord (stofklep chitsu B). */
@@ -206,6 +209,8 @@ export interface Preset {
   modulair?: Modulair;
   /** Bouwplan 0.9, MT55 (ronde 0.9.0): de sluiting van een kaart met de basis magneet (PN1, MF1). */
   sluiting?: Sluiting;
+  /** Bouwplan 0.9, MT55 (ronde 0.9.2; H27.23, TG2): de kale kanten met kraftpapier (V308). */
+  tegenkasjeren?: string[];
 }
 
 export interface TemplateInfo {

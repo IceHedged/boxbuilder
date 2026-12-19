@@ -163,6 +163,9 @@ function nodigMet(x: StapbladInhoud, tk: HandleidingTeksten, tekeningen: boolean
     const schaal = nieuw ? nodigSchaal(maten) : 5;
     for (const [i, k] of n.karton.entries()) {
       regel(`${k.code}  ${deelNaamVan(tk, x.template, k.code, k.naam.sleutel)}  ${k.aantal}×  ${maatTekst(tk, k.maat)}`, 2.9);
+      // H27.23, DI4, V314: een deel met een eigen dikte: de dikte op een eigen regel eronder ("3 mm dik"), zodat zij
+      // niet over twee regels breekt
+      if (k.dikte !== undefined) regel(tk.t("nodig.dikte", { d: tk.g(k.dikte) }), 2.9, 'data-dikte="1"', 6);
       // SH4: een mini-tekening op een vaste schaal (1:5)
       const [l, b] = maten[i]!.map((v) => v / schaal) as [number, number];
       if (nieuw) {

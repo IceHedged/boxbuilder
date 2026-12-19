@@ -11,6 +11,8 @@
   import { vouwkartonVan } from "../kern/vouwkarton";
   import { staat } from "./staat.svelte";
   import { inzetNaam } from "./uitslagnamen";
+  import Materiaalmelding from "./Materiaalmelding.svelte";
+  import { MATERIAALMELDINGEN } from "../kern/materiaal";
 
   let { resultaat, stuklijst, dikte, papier }: { resultaat: TemplateResultaat; stuklijst: StuklijstData; dikte: number; papier: PapierPerVlak[] } = $props();
 
@@ -77,7 +79,8 @@
     <dd>{g(m.lengte)} × {g(m.breedte)} × {g(m.hoogte)}</dd>
   </dl>
   {#each resultaat.meldingen as melding, i (i)}
-    <p class="melding" role="status">⚠ {vul(t(`melding.${melding.code}` as Sleutel), waarden(melding.waarden))}</p>
+    <!-- H27.23, LP3, TG1: een melding over het materiaal met haar remedie (TG2: de knop "Tegenkasjeren") -->
+    <p class="melding" role="status">⚠ {#if MATERIAALMELDINGEN.includes(melding.code)}<Materiaalmelding {melding} />{:else}{vul(t(`melding.${melding.code}` as Sleutel), waarden(melding.waarden))}{/if}</p>
   {/each}
 </section>
 

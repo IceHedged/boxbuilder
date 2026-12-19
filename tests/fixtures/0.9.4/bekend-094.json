@@ -1,0 +1,16 @@
+{
+ "bakkentoren@standaard": {"code": "BC2c", "beelden": ["6d", "6i"], "aantal": 2},
+ "modulair-ddw-022@groot": {"code": "BC2c", "beelden": ["8g", "8h"], "aantal": 2},
+ "modulair-ddw-038@groot": {"code": "BC2c", "beelden": ["9g", "9h"], "aantal": 2},
+ "modulair-mat-003@groot": {"code": "BC2c", "beelden": ["3g", "3h"], "aantal": 2},
+ "modulair-mat-009@groot": {"code": "BC2c", "beelden": ["13g", "13h"], "aantal": 2},
+ "modulair-mat-035@groot": {"code": "BC2c", "beelden": ["14g", "14h"], "aantal": 2},
+ "modulair-mat-063@groot": {"code": "BC2c", "beelden": ["4g", "4h"], "aantal": 2},
+ "modulair-mat-073@groot": {"code": "BC2c", "beelden": ["3g", "3h"], "aantal": 2},
+ "modulair-mat-091@groot": {"code": "BC2c", "beelden": ["4g", "4h"], "aantal": 2},
+ "modulair-mat-093@groot": {"code": "BC2c", "beelden": ["12g", "12h"], "aantal": 2},
+ "modulair-reeks086-022@klein": {"code": "BC2c", "beelden": ["3c", "3d", "3e", "3i", "3m"], "aantal": 5},
+ "modulair-reeks086-040@klein": {"code": "BC2c", "beelden": ["14c", "14d", "14g"], "aantal": 3},
+ "modulair-reeks086-140@klein": {"code": "BC2c", "beelden": ["10c", "10d", "10h", "10m", "10o"], "aantal": 5},
+ "modulair-reeks086-184@klein": {"code": "BC2c", "beelden": ["12c", "12d", "12e", "12h", "12m"], "aantal": 5}
+}

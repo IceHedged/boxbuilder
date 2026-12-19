@@ -10,12 +10,18 @@ import { vakMaten, vakRechthoeken, type VakMaten } from "../bouwstenen/vakindeli
 import { P, standaardInstellingen, waarde, type Ontwerp } from "../ontwerp";
 import { rondKarton } from "../afronden";
 import { inzetMaten, type InzetCel, type InzetMaten } from "../bouwstenen/inzet";
-import { bakIn, deurIn, inzetIn, ladeIn, maakPad, niveausVan, SEGMENT_DOOS, STANDAARD_MODULAIR, type DekSoort, type Deur, type Drager, type DragerSoort, type DragerZijden, type Kant, type Inzet, type Lade, type LosseBak, type Modulair, type Niveau, type Ruimte, type Stap } from "./boom";
+import { BOOG_VV2, omtrekVan, type Punt } from "../bouwstenen/vorm";
+import { OPENING } from "../bouwstenen/opening";
+import { bakIn, deurIn, inzetIn, ladeIn, plateauIn, maakPad, niveausVan, SEGMENT_DOOS, STANDAARD_MODULAIR, zonderDikteT, type DekSoort, type Deur, type Drager, type DragerSoort, type DragerZijden, type Kant, type Inzet, type Lade, type LosseBak, type Modulair, type Niveau, type Ruimte, type Stap, type VrijGat } from "./boom";
 import { losseBakMaten, type CelNetto, type LosseBakMaten } from "./losse-bak";
 import { DEK_PAS, pasregels, STANDAARD_PASREGELS, type Pasregels } from "./pasregels";
 import { knopMaat } from "./grepen";
+import { basisSpiegelDikte, eigenSpiegelDikte } from "./module/acrylspiegel";
+import { plateauInCel, type PlateauInCel } from "./module/plateau";
 import { VANGER_STOP, vangerPast } from "./module/vanger";
-import { steunenVan, type DragerInvoer, type Steun, type Zijde } from "./steun";
+import { steunenVan, steunTs, somTs, type DragerInvoer, type Steun, type Zijde } from "./steun";
+import { GELEIDER, sleufWijdte } from "../bouwstenen/lint";
+import { metVoorwerpMaat } from "./voorwerp-maat";
 
 export interface NiveauMaat {
   /** Vanaf 0. */
@@ -78,9 +84,20 @@ export function dekPlaat(soort: DekSoort, kant: Kant | undefined, b: number, h: 
   const s = speling ?? (soort === "vast" ? DEK_PAS.vast : DEK_PAS.dekseltje);
   const spleet: Record<Zijde, number> = { links: s, rechts: s, achter: s, voor: s };
   if (soort === "klep") spleet[kant ?? "achter"] = t + 1;
+  // H27.25, SF3: een schuifdeksel reikt aan de schuifkant tot de buitenkant van de lage wand (t = de wand): − (t + 2p)
+  if (soort === "schuif") spleet[kant ?? "rechts"] = -(t + 2 * p);
   const exact = { lengte: b - spleet.links - spleet.rechts - 2 * p, breedte: h - spleet.achter - spleet.voor - 2 * p };
   return { lengte: rondKarton(exact.lengte, "in"), breedte: rondKarton(exact.breedte, "in"), exact, spleet };
 }
+
+/** H27.25, SF1 (V323): de schuifkant van een schuifdeksel: gekozen, of een korte wand (K8), rechts als beide even lang zijn. */
+export const schuifKant = (dek: { kant?: Kant }, netto: { lengte: number; breedte: number }): Kant => dek.kant ?? (netto.lengte >= netto.breedte - 1e-9 ? "rechts" : "voor");
+
+/**
+ * H27.23, KP3, V298 (bouwplan 0.9, 0.9.2): de dikte waarmee de spleet g van een klep rekent: de grootste van de klep en
+ * haar scharniersteun (g = die dikte + 1). Zonder eigen dikte: t (H11.3).
+ */
+export const klepDikte = (dek: { dikte?: number; dragerDikte?: number }, t: number): number => Math.max(dek.dikte ?? t, dek.dragerDikte ?? t);
 
 /**
  * H27, KP5 (bouwplan 0.8.6, voorstel V31): de deksteunen van een klep: de twee zijden haaks op het scharnier (zij lopen
@@ -137,7 +154,26 @@ export const dragerSoortVan = (n: Niveau): DragerSoort => n.dragerSoort ?? "steu
  * H27, MR1, MR2, MR17: de cellen van één ruimte met netto maat `netto` en ruimtehoogte `Hr` (van de beklede bodem tot
  * de bovenrand van de wand).
  */
-export function ruimteCellen(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: number, p: number, dicht = false): { maten: VakMaten; vakken: VakCellen[] } {
+/**
+ * H27.25, LW1, LW4 (V327, V331): de wanden van een vak met de geleiders van een losse wand: de twee wanden aan de einden
+ * van het doorlopende schot (richting lengte: links en rechts; breedte: achter en voor), als het vak in een rij naast
+ * een losse wand ligt en die wand raakt.
+ */
+export function geleiderZijden(ruimte: Ruimte, maten: VakMaten, v: { rij: number; x: number; y: number; b: number; h: number }): Kant[] {
+  const los = (ruimte.losseWanden ?? []).filter((i) => i >= 0 && i < maten.rijen.length - 1);
+  if (maten.methode !== "doorlopend" || !(los.includes(v.rij) || los.includes(v.rij - 1))) return [];
+  const lengte = maten.richting === "lengte";
+  const [a0, la] = lengte ? [v.x, v.b] : [v.y, v.h];
+  return [...(a0 < 1e-6 ? [lengte ? ("links" as const) : ("achter" as const)] : []), ...(a0 + la > maten.A - 1e-6 ? [lengte ? ("rechts" as const) : ("voor" as const)] : [])];
+}
+
+/** H27.25, LW1: de zijde van een vak in rij `rij` die naar de losse wand `i` kijkt (of undefined). */
+export function wandZijde(maten: VakMaten, rij: number, i: number): Kant | undefined {
+  const lengte = maten.richting === "lengte";
+  return rij === i ? (lengte ? "voor" : "rechts") : rij === i + 1 ? (lengte ? "achter" : "links") : undefined;
+}
+
+export function ruimteCellen(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: number, p: number, dicht = false, acryl = 0): { maten: VakMaten; vakken: VakCellen[] } {
   const ts = schotDikte(t, p);
   const maten = vakMaten(ruimte.vakindeling, netto, ts);
   const vakken = vakRechthoeken(maten).map((v): VakCellen => {
@@ -146,6 +182,8 @@ export function ruimteCellen(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: nu
     const N = niveaus.length;
     // DK1: een dek op een niveau onder het bovenste is een tussenbodem; op het bovenste niveau een dek met deksteunen
     const tussen = (k: number) => k < N - 1 && !!niveaus[k]!.dek;
+    // H27.23, DI3, DK3, DK5, DK9: de beklede dikte van het dek op niveau k (zijn eigen dikte + 2p; zonder: ts)
+    const tsDek = (k: number) => (niveaus[k]!.dek?.dikte !== undefined ? niveaus[k]!.dek!.dikte! + 2 * p : ts);
     // MR17, DR1, DK3, DK4: van onder naar boven. De drager van niveau j staat op de hoogste vloerplaat onder hem (de
     // bodem, of de tussenbodem op niveau f − 1); zijn bovenkant (karton) = de hoogten van de niveaus f … j − 1 − p, en
     // − (t + 2p) als er een tussenbodem op ligt (DK3); naar beneden op 0,5. De vloer = de bovenkant + p (+ de beklede
@@ -162,11 +200,15 @@ export function ruimteCellen(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: nu
       const basis = vloer[f]!;
       if (j < N) {
         const som = hoogten.slice(f, j).reduce((s, x) => s + (x.hoogte ?? 0), 0);
-        const top = rondKarton(som - p - (tussen(j - 1) ? ts : 0), "in");
+        const top = rondKarton(som - p - (tussen(j - 1) ? tsDek(j - 1) : 0), "in");
         // LC2: boven een lade zijn de zijden afgeleid
         const lade = ladeIn(niveaus[j - 1]);
-        dragers.push({ zijden: lade ? ladeDrager(lade.kant, v.b, v.h) : dragerVan(niveaus[j]!), soort: dragerSoortVan(niveaus[j]!), top, basis, vanaf: f });
-        vloer.push(basis + top + p + (tussen(j - 1) ? ts : 0));
+        // H27.23, DI1, DI2: de eigen dikte van de drager van niveau j
+        const dd = niveaus[j]!.dragerDikte;
+        // H27.25, VZ2 (V324): onder een valse bodem rust de plaat op steunen rondom (de zijden afgeleid, soort steun)
+        const vals = niveaus[j - 1]!.dek?.soort === "vals";
+        dragers.push({ zijden: vals ? "rondom" : lade ? ladeDrager(lade.kant, v.b, v.h) : dragerVan(niveaus[j]!), soort: vals ? "steun" : dragerSoortVan(niveaus[j]!), top, basis, vanaf: f, ...(dd !== undefined ? { dikte: dd } : {}) });
+        vloer.push(basis + top + p + (tussen(j - 1) ? tsDek(j - 1) : 0));
       } else {
         // DK2, DK5, MS6: de deksteunen van het bovenste niveau; de bovenkant van het beklede dek 0,5 onder de wandrand
         const dek = niveaus[N - 1]!.dek;
@@ -174,35 +216,52 @@ export function ruimteCellen(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: nu
         // KP8 (bouwplan 0.8.6): ligt er een deksel, een kast of de doos boven (`dicht`), dan ligt een dekseltje of klep met
         // een knop (knophoogte + 1) lager, zoals LT3
         const knop = dek.soort !== "vast" && dek.greep === "knop" && dicht ? knopMaat(dek.knop).hoogte + 1 : 0;
-        const top = rondKarton(Hr - basis - DEK_PAS.onderRand - ts - p - knop, "in");
+        // H27.27, SPI3 (b), V370, V381: de acrylspiegel van het deksel van de basisdoos hangt d onder de bovenrand van de
+        // wand: een dek eronder (ook een vaste bovenkant, MS6) ligt d lager, zoals een knop; knop en acrylspiegel tellen op.
+        // (Een schuifdeksel ligt in zijn sleuf onder de geleider: niet hier.)
+        const lager = knop + (dicht && dek.soort !== "schuif" ? acryl : 0);
+        // H27.25, SF2 (V322): een schuifdeksel ligt in de sleuf onder de geleider boven (5, met haar bovenkant gelijk met
+        // de wand): de deksteun = de onderkant van de sleuf − p
+        const schuif = dek.soort === "schuif";
+        const top = schuif ? rondKarton(Hr - basis - p - GELEIDER.breedte - p - sleufWijdte(dek.dikte ?? t, p) - p, "in") : rondKarton(Hr - basis - DEK_PAS.onderRand - tsDek(N - 1) - p - lager, "in");
         // LC2: het dek boven een lade op het bovenste niveau: de zijden afgeleid, de soort steun of richel
         const lade = ladeIn(niveaus[N - 1]);
         const soort = dek.dragerSoort ?? "steun";
         // KP5: bij een klep zijn de zijden afgeleid (haaks op het scharnier, de scharniersteun ertussen); rondom blijft
         const klep = dek.soort === "klep" ? { lijst: klepZijden(dek.kant ?? "achter", dek.drager === "rondom"), scharnier: dek.kant ?? "achter" } : {};
-        dragers.push({ zijden: lade ? ladeDrager(lade.kant, v.b, v.h) : (dek.drager ?? "kort"), ...klep, soort: lade && soort === "vakken" ? "steun" : soort, top, basis, vanaf: f, ...(knop ? { verlaagd: knop } : {}) });
+        // SF2: de deksteunen van een schuifdeksel liggen langs de schuifrichting (afgeleid, zoals LC2)
+        dragers.push({ zijden: lade ? ladeDrager(lade.kant, v.b, v.h) : schuif ? ladeDrager(schuifKant(dek, netto), v.b, v.h) : (dek.drager ?? "kort"), ...klep, soort: lade && soort === "vakken" ? "steun" : soort, top, basis, vanaf: f, ...(lager ? { verlaagd: lager } : {}), ...(dek.dragerDikte !== undefined ? { dikte: dek.dragerDikte } : {}) });
       }
     }
     const steunen = steunenVan(v.b, v.h, dragers, t, p);
+    const geleiders = geleiderZijden(ruimte, maten, v);
     const uit = niveaus.map((bron, i): NiveauMaat => {
       // MR1: de vakmaat min de steunen van de niveaus erboven; DR3: een richel maakt geen cel smaller; DK4: een steun op
       // een tussenbodem boven deze cel ook niet
-      const n = (zijde: Steun["zijde"]) => steunen.filter((s) => s.zijde === zijde && s.niveau > i && s.vanaf <= i && !s.richel).length;
+      // H27.23, DI2: elke steun met zijn eigen beklede dikte (somTs: zonder eigen dikte n × ts, zoals vóór 0.9.2)
+      const n = (zijde: Steun["zijde"]) => somTs(steunen.filter((s) => s.zijde === zijde && s.niveau > i && s.vanaf <= i && !s.richel), t, p);
       // DR3, DK8: de richels van het niveau (of het dek) erboven: een module in deze cel blijft eronder
       const richel = steunen.find((s) => s.niveau === i + 1 && s.richel);
       const boven = dragers[i + 1];
       // DK3, DK8: onder een dek eindigt de cel aan de onderkant van het beklede dek (de bovenkant van de drager + p)
       const dekOp = !!bron.dek && (i < N - 1 || !!boven);
-      const plafond = i < N - 1 ? vloer[i + 1]! - (tussen(i) ? ts : 0) : Hr;
+      const plafond = i < N - 1 ? vloer[i + 1]! - (tussen(i) ? tsDek(i) : 0) : Hr;
       const onderDek = boven ? boven.basis + boven.top + p : plafond;
-      const moduleTop = richel ? richel.basis + richel.voet : i === N - 1 && dekOp ? onderDek : undefined;
+      // H27.27, SPI3 (a), V370: onder een klep of dekseltje met een acrylspiegel rekent DK8 met de onderkant van de
+      // acrylspiegel (d lager); de deksteun blijft
+      // (alleen een acrylspiegel die gebouwd wordt: de plaat van het dek en de zijden met een deksteun, zoals kaders.ts)
+      const eigenPlaat = dekOp && boven ? dekPlaat(bron.dek!.soort, bron.dek!.soort === "schuif" ? schuifKant(bron.dek!, netto) : bron.dek!.kant, v.b, v.h, bron.dek!.soort === "schuif" ? t : klepDikte(bron.dek!, t), p, bron.dek!.speling?.waarde) : undefined;
+      const spiegelD = i === N - 1 && eigenPlaat ? eigenSpiegelDikte(bron.dek, eigenPlaat, new Set(steunen.filter((s) => s.niveau === i + 1).map((s) => s.zijde as string))) : 0;
+      const moduleTop = richel ? richel.basis + richel.voet : i === N - 1 && dekOp ? onderDek - spiegelD : undefined;
       // DR3, DK8, V38: de richels direct boven deze cel (een richel hangt alleen in de cel eronder, DR2)
-      const r = (zijde: Steun["zijde"]) => steunen.filter((s) => s.zijde === zijde && s.niveau === i + 1 && s.richel).length;
-      const lengte = v.b - (n("links") + n("rechts")) * ts;
-      const breedte = v.h - (n("achter") + n("voor")) * ts;
-      const x = v.x + n("links") * ts;
-      const y = v.y + n("achter") * ts;
-      const bakRuimte = richel ? { lengte: lengte - (r("links") + r("rechts")) * ts, breedte: breedte - (r("achter") + r("voor")) * ts, x: x + r("links") * ts, y: y + r("achter") * ts } : undefined;
+      const r = (zijde: Steun["zijde"]) => somTs(steunen.filter((s) => s.zijde === zijde && s.niveau === i + 1 && s.richel), t, p);
+      // H27.25, LW4 (V327): naast een losse wand verliest de cel ts aan de wanden met geleiders (zoals een steun, MR2)
+      const gl = (zijde: Kant) => (geleiders.includes(zijde) ? ts : 0);
+      const lengte = v.b - (n("links") + n("rechts")) - (gl("links") + gl("rechts"));
+      const breedte = v.h - (n("achter") + n("voor")) - (gl("achter") + gl("voor"));
+      const x = v.x + n("links") + gl("links");
+      const y = v.y + n("achter") + gl("achter");
+      const bakRuimte = richel ? { lengte: lengte - (r("links") + r("rechts")), breedte: breedte - (r("achter") + r("voor")), x: x + r("links"), y: y + r("achter") } : undefined;
       return {
         niveau: i,
         ...(hoogten[i]!.hoogte !== undefined ? { hoogte: hoogten[i]!.hoogte! } : {}),
@@ -215,7 +274,7 @@ export function ruimteCellen(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: nu
         ...(moduleTop !== undefined ? { moduleHoogte: moduleTop - vloer[i]! } : {}),
         ...(bakRuimte ? { bakRuimte } : {}),
         ...(boven ? { draagTop: boven.basis + boven.top - vloer[i]! } : {}),
-        ...(dekOp && boven ? { dek: { tussen: i < N - 1, basis: boven.basis, top: boven.top, soort: bron.dek!.soort, plaat: dekPlaat(bron.dek!.soort, bron.dek!.kant, v.b, v.h, t, p, bron.dek!.speling?.waarde), ...(boven.verlaagd ? { verlaagd: boven.verlaagd } : {}) } } : {}),
+        ...(dekOp && boven ? { dek: { tussen: i < N - 1, basis: boven.basis, top: boven.top, soort: bron.dek!.soort, plaat: eigenPlaat!, ...(boven.verlaagd ? { verlaagd: boven.verlaagd } : {}) } } : {}),
         bron,
       };
     });
@@ -283,9 +342,15 @@ export interface DeurInCel {
   weigering?: OpeningWeigering;
   /** DT3: het karton van het deurtje (lengte langs de wand, hoogte), exact en naar beneden op 0,5. */
   plaat: { lengte: number; hoogte: number; exact: { lengte: number; hoogte: number } };
+  /**
+   * H27.25, DH1–DH4: het deurtje ligt in een schot (SK of SL) aan de zijde `kant` van zijn cel. In de netto ruimte van
+   * de doos: het schot loopt langs as `langs` (0 = x, 2 = z) van `a0` tot `a1`, zijn midden dwars ligt op `midden`; het
+   * staat op de beklede bodem en is `hs` hoog. `ervoor`: de cel waarin het deurtje draait, `diepte` haaks op het schot.
+   */
+  schot?: { id: string; langs: 0 | 2; a0: number; a1: number; midden: number; hs: number; ervoor: string; diepte: number };
 }
 
-/** DT3 (voorstel): de spleet aan de scharnierzijde van een deurtje: g = t + 1 (H11.3, H18.1). */
+/** DT3 (voorstel): de spleet aan de scharnierzijde van een deurtje: g = t + 1 (H11.3, H18.1); H27.23, V299: t = de dikte van het deurtje. */
 export const deurSpleet = (t: number) => t + 1;
 
 export interface CelMaten extends NiveauMaat {
@@ -308,6 +373,33 @@ export interface CelMaten extends NiveauMaat {
   deur?: DeurInCel;
   /** H29, IZ1, IZ3 (bouwplan 0.8.7): de gevouwen inzet in deze cel. */
   inzet?: InzetInCel;
+  /** H27.27, VV5 (0.9.4): de vrije gaten van deze cel (`Niveau.gaten`), met hun plaat en hun kader. */
+  gaten?: VrijGatInCel[];
+  /** H27.27, BE1–BE3 (0.9.4): het plateau van grijsbord in deze cel (alleen in een cel van de doos, V387). */
+  plateau?: PlateauInCel;
+}
+
+/** H1, bakBlokken: de wanden van de basisdoos per kant: B over de kopse kanten van C. */
+export const WAND: Record<Kant, string> = { achter: "B1", voor: "B2", links: "C1", rechts: "C2" };
+
+/**
+ * H27.27, VV5, V366, V379: de weigeringen van een vrij gat (OP3: gatRand, gatKlein; gatDeur; gatVorm; voorstellen:
+ * gatPlaats, gatSluiting).
+ */
+export type VrijGatWeigering = "gatRand" | "gatKlein" | "gatDeur" | "gatVorm" | "gatPlaats" | "gatSluiting";
+
+/**
+ * H27.27, VV5, V380: een vrij gat in zijn plaat. `plaat`: het blok van de wand (B1, B2, C1, C2) of van het schot (SK#,
+ * SL#), met zijn maat; "" als er geen plaat is (gatPlaats). `gebied`: de omvattende rechthoek van de omtrek in de assen
+ * van de plaat (x vanaf links, y vanaf onder; OP3, OP5); `omtrek`: de omtrek (VV2) in dezelfde assen.
+ */
+export interface VrijGatInCel {
+  bron: VrijGat;
+  plaat: string;
+  maat: { lengte: number; hoogte: number };
+  gebied: Gebied;
+  omtrek: Punt[];
+  weigering?: VrijGatWeigering;
 }
 
 /** H29, IZ3, IZ7 (bouwplan 0.8.7): een inzet in haar cel: de cel (lengte, breedte, hoogte), de maten en de hoek (x, y). */
@@ -348,8 +440,8 @@ export interface RuimteMaten {
  * boven de bovenrand van deze ruimte ligt iets: het deksel of de kast van de doos; voor een losse bak of een eigen
  * ruimte altijd (de doos, of het niveau of dek erboven).
  */
-export function ruimteMaten(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: number, p: number, pas: Pasregels = STANDAARD_PASREGELS, voor: Stap[] = [], sl = 1, dicht = voor.length > 0): RuimteMaten {
-  const { maten, vakken } = ruimteCellen(ruimte, netto, Hr, t, p, dicht);
+export function ruimteMaten(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: number, p: number, pas: Pasregels = STANDAARD_PASREGELS, voor: Stap[] = [], sl = 1, dicht = voor.length > 0, acryl = 0): RuimteMaten {
+  const { maten, vakken } = ruimteCellen(ruimte, netto, Hr, t, p, dicht, acryl);
   const pad = maakPad(voor);
   const uit: RuimteMaten = {
     pad,
@@ -366,7 +458,11 @@ export function ruimteMaten(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: num
         const basis: CelMaten = { ...n, pad: maakPad(stappen), segment: voor.length === 0 ? SEGMENT_DOOS : pad, rij: v.rij, vak: v.vak };
         // DT1, DT2: een deurtje in een cel van de doos (zonder eigen ruimte)
         const deur = voor.length === 0 && !n.bron.ruimte ? deurIn(n.bron) : undefined;
-        const cel: CelMaten = deur ? { ...basis, deur: deurInCel(deur, n, netto, Hr, t, p) } : basis;
+        // H27.25, DH1: een deurtje in een schot (geen schot, kruis, valklep of losse wand: geen deurtje; de kaders melden het)
+        const inSchot = deur?.schot ? deurInSchot(deur, n, v, maten, vakken, ruimte, Hr, t, p) : undefined;
+        const cel0: CelMaten = deur ? (deur.schot ? (inSchot ? { ...basis, deur: inSchot } : basis) : { ...basis, deur: deurInCel(deur, n, netto, Hr, t, p) }) : basis;
+        // H27.27, VV5: de vrije gaten van de cel, in hun plaat (de kaders over de cellen heen volgen in `controleerVrijeGaten`)
+        const cel: CelMaten = n.bron.gaten?.length ? { ...cel0, gaten: n.bron.gaten.map((g) => vrijGatInCel(g, voor.length === 0, v, maten, vakken, ruimte, netto, Hr, t, p)) } : cel0;
         // MR27, DR6 (MD13, DR10): een cel met een eigen ruimte heeft zelf geen module
         if (n.bron.ruimte) {
           const boven = v.niveaus[n.niveau + 1];
@@ -383,13 +479,19 @@ export function ruimteMaten(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: num
         // IZ12: een inzet staat op de vloer van een cel van de doos of van een losse bak; onder richels tussen de richels
         const inzet = inzetIn(n.bron);
         if (inzet) return { ...cel, inzet: inzetInCel(inzet, n.bakRuimte ?? { lengte: n.netto.lengte, breedte: n.netto.breedte, x: n.x, y: n.y }, n.moduleHoogte ?? n.netto.hoogte) };
+        // H27.27, BE1, V387: een plateau van grijsbord in een cel van de doos (in een losse bak, een eigen ruimte of naast
+        // een deurtje (voorstel bij V372: de aanslag DT5 ligt in de cel): het kader plateauCel); de steunen rondom staan in
+        // de netto ruimte van de cel, Hc tot de onderkant van een richel (DR3)
+        const plateau = plateauIn(n.bron);
+        if (plateau && voor.length === 0 && !deurIn(n.bron)) return { ...cel, plateau: plateauInCel(plateau, n, t, p) };
         const bron = bakIn(n.bron);
         if (!bron) return cel;
         // MR19: een schuifbak schuift langs de lange zijden van zijn vak, over de steunen (MR13)
         // DR3: onder een richel is de cel voor de bak zo hoog als de onderkant van de richel
         // DR3, DK8, V38: onder richels staat de bak tussen de richels
         const vlak = n.bakRuimte ?? { lengte: n.netto.lengte, breedte: n.netto.breedte, x: n.x, y: n.y };
-        const m = losseBakMaten({ lengte: vlak.lengte, breedte: vlak.breedte, hoogte: n.moduleHoogte ?? n.netto.hoogte }, bron, t, p, pas, v.b < v.h - 1e-9 ? "breedte" : "lengte");
+        // H27.23, DI3, V297: de losse bak met zijn eigen dikte; de buitenmaat volgt de cel, de dikte gaat naar binnen
+        const m = losseBakMaten({ lengte: vlak.lengte, breedte: vlak.breedte, hoogte: n.moduleHoogte ?? n.netto.hoogte }, bron, bron.dikte ?? t, p, pas, v.b < v.h - 1e-9 ? "breedte" : "lengte");
         // MR16: de ruimte van een bak: netto Li − 2p × Wi − 2p, Hr = Hi − p
         return { ...cel, bak: { bron, maten: m, x: vlak.x + m.speling.lengte, y: vlak.y + m.speling.breedte, ruimte: ruimteMaten(bron.ruimte, m.bak.netto, m.Hi - p, t, p, pas, stappen) } };
       }),
@@ -424,7 +526,7 @@ export function ruimteMaten(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: num
   const per = new Map(geplaatst.map((c) => [c.pad, c]));
   // (een cel in een eigen ruimte houdt haar eigen maten; alleen haar lade komt uit de plaatsing)
   const binnenLade = (c: CelMaten): CelMaten => (c.lade && per.get(c.pad)?.lade ? { ...c, lade: per.get(c.pad)!.lade! } : c);
-  return {
+  return controleerVrijeGaten({
     ...uit,
     vakken: metBinnen.map((v) => ({
       ...v,
@@ -433,6 +535,113 @@ export function ruimteMaten(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: num
         if (!x.eigen) return x;
         return { ...x, eigen: { ...x.eigen, ruimte: { ...x.eigen.ruimte, vakken: x.eigen.ruimte.vakken.map((iv) => ({ ...iv, niveaus: iv.niveaus.map(binnenLade) })) } } };
       }),
+    })),
+  });
+}
+
+const r6 = (n: number) => Math.round(n * 1e6) / 1e6 + 0;
+
+/**
+ * H27.27, VV5, V380 (0.9.4): een vrij gat in zijn plaat. Zonder `schot` de buitenwand aan de zijde `kant` van de cel (de
+ * wandplaat B of C, van buiten gezien, MD15); met `schot` het schot aan die zijde (SK of SL; een schot langs x gezien van
+ * voor, langs z van links: x vanaf het begin van het schot). x en y van de vorm zijn het midden op de plaat. De app kiest
+ * niets (VV5): de omtrek (VV2) en haar omvattende rechthoek worden alleen getoetst.
+ * - gatPlaats (voorstel): de cel ligt niet in de doos (een losse bak, een eigen ruimte), de wand is geen buitenwand van de
+ *   cel, of er is aan die zijde geen schot van de methode doorlopend (kruis, losse wand: zoals DH1).
+ * - gatKlein (OP3): de vorm of haar omvattende rechthoek is in een richting kleiner dan 20, of de omtrek heeft minder
+ *   dan 3 punten of geen oppervlak.
+ * - gatRand (OP3): de omvattende rechthoek ligt minder dan 8 van de rand van de plaat.
+ */
+function vrijGatInCel(g: VrijGat, inDoos: boolean, v: VakCellen, maten: VakMaten, vakken: VakCellen[], ruimte: Ruimte, netto: Rechthoek, Hr: number, t: number, p: number): VrijGatInCel {
+  const omtrek = omtrekVan(g.vorm, BOOG_VV2);
+  const xs = omtrek.map((q) => q[0]);
+  const ys = omtrek.map((q) => q[1]);
+  // OP3, OP5: de omvattende rechthoek van de vorm. Een cirkel, ovaal of (afgeronde) rechthoek bij een draai van een
+  // veelvoud van 90°: l × b (bij 90° of 270° omgewisseld; de echte vorm, ook als de boogpunten de top net missen). Anders
+  // (een veelhoek of SVG-vorm: haar punten worden niet naar l × b geschaald; een andere draai) die van de omtrek.
+  const k = (g.vorm.draai ?? 0) / 90;
+  const recht = g.vorm.vorm !== "veelhoek" && Math.abs(k - Math.round(k)) < 1e-9;
+  const [hl, hb] = Math.abs(Math.round(k)) % 2 === 1 ? [g.vorm.b / 2, g.vorm.l / 2] : [g.vorm.l / 2, g.vorm.b / 2];
+  const gebied: Gebied = recht
+    ? { x0: r6(g.vorm.x - hl), x1: r6(g.vorm.x + hl), y0: r6(g.vorm.y - hb), y1: r6(g.vorm.y + hb) }
+    : omtrek.length
+      ? { x0: r6(Math.min(...xs)), x1: r6(Math.max(...xs)), y0: r6(Math.min(...ys)), y1: r6(Math.max(...ys)) }
+      : { x0: g.vorm.x, x1: g.vorm.x, y0: g.vorm.y, y1: g.vorm.y };
+  const zonder = (weigering: VrijGatWeigering): VrijGatInCel => ({ bron: g, plaat: "", maat: { lengte: 0, hoogte: 0 }, gebied, omtrek, weigering });
+  if (!inDoos) return zonder("gatPlaats");
+  let plaat: string;
+  let maat: { lengte: number; hoogte: number };
+  if (g.schot) {
+    const s = schotAan(g.kant, v, maten, vakken, ruimte);
+    if (!s) return zonder("gatPlaats");
+    // DH2: het schot is de netto lengte van zijn stuk (naar beneden op 0,5) bij hs (H11.2)
+    plaat = s.id;
+    maat = { lengte: rondKarton(s.a1 - s.a0, "in"), hoogte: schotHoogte(Hr + p, p) };
+  } else {
+    if (!buitenwanden(v, netto).some((w) => w.kant === g.kant)) return zonder("gatPlaats");
+    // LC4: de wandplaat B (Li + 2t) of C (Wi) bij Hi + t (H1)
+    const langsY = g.kant === "voor" || g.kant === "achter";
+    plaat = WAND[g.kant];
+    maat = { lengte: langsY ? netto.lengte + 2 * p + 2 * t : netto.breedte + 2 * p, hoogte: Hr + p + t };
+  }
+  const uit: VrijGatInCel = { bron: g, plaat, maat, gebied, omtrek };
+  // OP3: ten minste 20 in elke richting (de vorm zelf en haar omvattende rechthoek)
+  const min = OPENING.min - 1e-9;
+  // OP3, VV2: een omtrek van minder dan 3 punten of zonder oppervlak is geen gat
+  const opp = Math.abs(omtrek.reduce((som, q, i) => som + q[0] * omtrek[(i + 1) % omtrek.length]![1] - omtrek[(i + 1) % omtrek.length]![0] * q[1], 0)) / 2;
+  if (omtrek.length < 3 || opp < 1e-6 || Math.min(g.vorm.l, g.vorm.b) < min || gebied.x1 - gebied.x0 < min || gebied.y1 - gebied.y0 < min) return { ...uit, weigering: "gatKlein" };
+  // OP3: ten minste 8 tot de rand van de plaat
+  const rand = OPENING.rand - 1e-9;
+  if (gebied.x0 < rand || gebied.y0 < rand || maat.lengte - gebied.x1 < rand || maat.hoogte - gebied.y1 < rand) return { ...uit, weigering: "gatRand" };
+  return uit;
+}
+
+/**
+ * H27.27, VV5, V366, V379 (0.9.4): de kaders van de vrije gaten over de cellen van de doos heen. Een gat dat al een
+ * weigering heeft, houdt die.
+ * - gatVorm (V379): de wand heeft een eigen vorm (de uitsparing van een schuifdeksel, SF1).
+ * - gatDeur (V366): de wand van een deurtje of een lade, of het schot met een deurtje.
+ * - gatRand (OP3): minder dan 10 tot een ander vrij gat in dezelfde plaat.
+ * Zonder vrije gaten verandert er niets (G22).
+ */
+function controleerVrijeGaten(doos: RuimteMaten): RuimteMaten {
+  const doosCellen = doos.vakken.flatMap((v) => v.niveaus);
+  if (!doosCellen.some((c) => c.gaten?.length)) return doos;
+  // alle cellen van de doos, ook die van een eigen ruimte (een lade daarin zit in de wand van de doos, K5)
+  const alle = doosCellen.flatMap((c) => [c, ...(c.eigen ? c.eigen.ruimte.vakken.flatMap((v) => v.niveaus) : [])]);
+  const wandBezet = new Set<Kant>();
+  const vormWand = new Set<Kant>();
+  const schotBezet = new Set<string>();
+  for (const c of alle) {
+    const l = ladeIn(c.bron);
+    if (l) wandBezet.add(l.kant);
+    const d = deurIn(c.bron);
+    if (d && !d.schot) wandBezet.add(d.kant);
+    if (c.deur?.schot) schotBezet.add(c.deur.schot.id);
+  }
+  // SF1: een schuifdeksel van de doos geeft de wand aan zijn schuifkant een uitsparing (een eigen vorm)
+  for (const c of doosCellen) if (c.bron.dek?.soort === "schuif") vormWand.add(schuifKant(c.bron.dek, doos.netto));
+  const eerst = (g: VrijGatInCel): VrijGatInCel => {
+    if (g.weigering) return g;
+    if (!g.bron.schot && vormWand.has(g.bron.kant)) return { ...g, weigering: "gatVorm" };
+    if (g.bron.schot ? schotBezet.has(g.plaat) : wandBezet.has(g.bron.kant)) return { ...g, weigering: "gatDeur" };
+    return g;
+  };
+  const per = new Map(doosCellen.filter((c) => c.gaten?.length).map((c) => [c.pad, c.gaten!.map(eerst)]));
+  // OP3: tussen twee vrije gaten in dezelfde plaat ten minste 10
+  const lijst = [...per.values()].flat();
+  const teDicht = new Set<VrijGatInCel>();
+  for (const a of lijst)
+    for (const b of lijst) {
+      if (a === b || !a.plaat || a.plaat !== b.plaat || (a.weigering && a.weigering !== "gatRand") || (b.weigering && b.weigering !== "gatRand")) continue;
+      const tussen = Math.max(b.gebied.x0 - a.gebied.x1, a.gebied.x0 - b.gebied.x1, b.gebied.y0 - a.gebied.y1, a.gebied.y0 - b.gebied.y1);
+      if (tussen < OPENING.tussen - 1e-9) teDicht.add(a);
+    }
+  return {
+    ...doos,
+    vakken: doos.vakken.map((v) => ({
+      ...v,
+      niveaus: v.niveaus.map((c) => (per.has(c.pad) ? { ...c, gaten: per.get(c.pad)!.map((g) => (teDicht.has(g) && !g.weigering ? { ...g, weigering: "gatRand" as const } : g)) } : c)),
     })),
   };
 }
@@ -469,9 +678,11 @@ function ladeInCel(bron: Lade, n: NiveauMaat, v: { x: number; y: number; b: numb
   const diepte =
     kant === "voor" || kant === "rechts" ? A + p + t - (a0 < EPS ? -p : a0) : (a1 > A - EPS ? A + p : a1) - (-p - t);
   // V32: het ladevak is gemeten na bekleden; in H11.5 is het vak de kartonmaat: + 2p
-  const zonder = bouwLade({ B: lengte + 2 * p, H: hoogte + 2 * p, D: diepte, t, p, sl, tf: 0, r: 0 });
+  // H27.23, DI3, LC3, V297: de lade met haar eigen dikte (de bodem en de zijwanden); het vak en de diepte houden t
+  const td = bron.dikte ?? t;
+  const zonder = bouwLade({ B: lengte + 2 * p, H: hoogte + 2 * p, D: diepte, t: td, p, sl, tf: 0, r: 0 });
   // MG22, V150 (bouwplan 0.8.7): met een ladevanger (die past, MG6) vervalt de stopstrook: de lade is dieper
-  const maten = bron.vanger && vangerPast(zonder.voorAchter, bron.vanger) ? bouwLade({ B: lengte + 2 * p, H: hoogte + 2 * p, D: diepte, t, p, sl, tf: 0, r: 0, stop: VANGER_STOP }) : zonder;
+  const maten = bron.vanger && vangerPast(zonder.voorAchter, bron.vanger) ? bouwLade({ B: lengte + 2 * p, H: hoogte + 2 * p, D: diepte, t: td, p, sl, tf: 0, r: 0, stop: VANGER_STOP }) : zonder;
   // LC4: de wandplaat: B (Li + 2t) × (Hi + t) voor en achter, C Wi × (Hi + t) links en rechts (H1); Hi + t = Hr + p + t
   const wand = { lengte: langsY ? netto.lengte + 2 * p + 2 * t : netto.breedte + 2 * p, hoogte: Hr + p + t };
   // LC4: de opening begint op de vloer (op niveau 1 tot de onderrand: geen strook onder); de strook boven = de wand −
@@ -506,8 +717,84 @@ function deurInCel(bron: Deur, n: NiveauMaat, netto: Rechthoek, Hr: number, t: n
   const hoogte = n.moduleHoogte ?? n.netto.hoogte;
   const ruw: Gebied = { x0: Math.min(naar(u0), naar(u1)), x1: Math.max(naar(u0), naar(u1)), y0: t + p + n.vloer, y1: t + p + n.vloer + hoogte };
   const { openingen, weigering } = plaatsOpeningen([ruw], { lengte: wand.lengte, breedte: wand.hoogte }, "binnen");
-  const gebied = openingen[0]!;
-  return { bron, kant, wand, ruw, gebied, ...(weigering ? { weigering } : {}), plaat: deurPlaat(gebied, t, p) };
+  const gebied = valOpening(openingen[0]!, bron, t, p);
+  // H27.23, DT3, V299: de spleet aan de scharnierzijde met de eigen dikte van het deurtje
+  return { bron, kant, wand, ruw, gebied, ...(weigering ? { weigering } : {}), plaat: deurPlaat(gebied, bron.dikte ?? t, p, bron.scharnier) };
+}
+
+/**
+ * H27.25, DH1; H27.27, VV5: het schot (SK of SL) aan de zijde `kant` van een vak, bij de methode doorlopend: een kort
+ * schot tussen de vakken van een rij, of een doorlopend schot tussen de rijen (niet een losse wand, LW1). Het schot loopt
+ * langs as `langs` (0 = x, 2 = z) van `a0` tot `a1` in de netto ruimte; `ervoor` is het vak aan de andere kant.
+ */
+function schotAan(kant: Kant, v: VakCellen, maten: VakMaten, vakken: VakCellen[], ruimte: Ruimte): { id: string; langs: 0 | 2; a0: number; a1: number; ervoor: VakCellen } | undefined {
+  if (maten.methode !== "doorlopend") return undefined;
+  const lengte = maten.richting === "lengte";
+  const plus = kant === "rechts" || kant === "voor";
+  // een kort schot staat tussen de vakken van een rij (richting lengte: links of rechts), een doorlopend tussen de rijen
+  const kort = lengte ? kant === "links" || kant === "rechts" : kant === "achter" || kant === "voor";
+  // de as waarlangs het schot loopt: x (0) of z (2); in de rechthoek van een vak: x = b, y = h
+  const langs: 0 | 2 = kant === "achter" || kant === "voor" ? 0 : 2;
+  const span = (x: VakCellen): [number, number] => (langs === 0 ? [x.x, x.x + x.b] : [x.y, x.y + x.h]);
+  if (kort) {
+    const j = v.vak + (plus ? 1 : -1);
+    const ervoor = vakken.find((x) => x.rij === v.rij && x.vak === j);
+    if (!ervoor) return undefined;
+    // schotBlokken: de korte schotten genummerd over de rijen (doorlopend: vakken − 1 per rij)
+    const nr = maten.rijen.slice(0, v.rij).reduce((som, r) => som + r.vakken.length - 1, 0) + Math.min(v.vak, j) + 1;
+    const [a0, a1] = span(v);
+    return { id: `SK${nr}`, langs, a0, a1, ervoor };
+  }
+  const ri = v.rij + (plus ? 1 : -1);
+  if (ri < 0 || ri >= maten.rijen.length) return undefined;
+  const i = Math.min(v.rij, ri);
+  // DH1: niet in een losse wand (LW1)
+  if (ruimte.losseWanden?.includes(i)) return undefined;
+  const m = (span(v)[0] + span(v)[1]) / 2;
+  const ervoor = vakken.find((x) => x.rij === ri && span(x)[0] <= m + EPS && span(x)[1] >= m - EPS);
+  if (!ervoor) return undefined;
+  return { id: `SL${i + 1}`, langs, a0: 0, a1: maten.A, ervoor };
+}
+
+/**
+ * H27.25, DH1, DH2 (V326, V332): het deurtje in het schot aan de zijde `kant` van zijn cel (de cel achter het schot). Een
+ * kort schot (SK) tussen twee vakken van een rij, of een doorlopend schot (SL) tussen twee rijen; alleen bij de methode
+ * doorlopend, niet in een losse wand en niet als valklep. De opening in de assen van het schot (x vanaf links gezien
+ * vanuit de cel ervoor, y vanaf de bodem): het deel van het schot tussen beide cellen, ten minste 8 van de rand van de
+ * plaat (OP3). Voorbeeld: SK 129,5 × 68,5: van 8 tot 121,5 en van 8 tot 60,5; deurtje 108,5 × 49,5.
+ */
+function deurInSchot(bron: Deur, n: NiveauMaat, v: VakCellen, maten: VakMaten, vakken: VakCellen[], ruimte: Ruimte, Hr: number, t: number, p: number): DeurInCel | undefined {
+  if (maten.methode !== "doorlopend" || bron.scharnier === "onder" || bron.scharnier === "boven") return undefined;
+  const ts = schotDikte(t, p);
+  const kant = bron.kant;
+  const plus = kant === "rechts" || kant === "voor";
+  const sa = schotAan(kant, v, maten, vakken, ruimte);
+  if (!sa) return undefined;
+  const { id, langs, a0, a1, ervoor } = sa;
+  const span = (x: VakCellen): [number, number] => (langs === 0 ? [x.x, x.x + x.b] : [x.y, x.y + x.h]);
+  const dwars = (x: VakCellen): [number, number] => (langs === 0 ? [x.y, x.y + x.h] : [x.x, x.x + x.b]);
+  const midden = plus ? dwars(v)[1] + ts / 2 : dwars(v)[0] - ts / 2;
+  // van een maat langs het schot naar x in de plaat, vanaf links gezien vanuit de cel ervoor (zoals naarPlaat)
+  const X = (u: number) => (kant === "voor" || kant === "links" ? u - a0 : a1 - u);
+  const L = rondKarton(a1 - a0, "in");
+  const hs = schotHoogte(Hr + p, p);
+  const [c0, c1] = [Math.max(span(v)[0], span(ervoor)[0]), Math.min(span(v)[1], span(ervoor)[1])];
+  const hoogte = n.moduleHoogte ?? n.netto.hoogte;
+  const ruw: Gebied = { x0: Math.min(X(span(v)[0]), X(span(v)[1])), x1: Math.max(X(span(v)[0]), X(span(v)[1])), y0: n.vloer, y1: n.vloer + hoogte };
+  // OP3, DH2: ten minste 8 van de rand van de plaat; de drempel 8 boven de bodem
+  const gebied: Gebied = { x0: Math.max(STROOK_MIN, Math.min(X(c0), X(c1))), x1: Math.min(L - STROOK_MIN, Math.max(X(c0), X(c1))), y0: Math.max(STROOK_MIN, n.vloer), y1: Math.min(hs - STROOK_MIN, n.vloer + hoogte) };
+  // DH4: de diepte van de cel ervoor haaks op het schot (op niveau 1)
+  const cv = ervoor.niveaus[0]!;
+  const diepte = langs === 0 ? cv.netto.breedte : cv.netto.lengte;
+  return {
+    bron,
+    kant,
+    wand: { lengte: L, hoogte: hs },
+    ruw,
+    gebied,
+    plaat: deurPlaat(gebied, bron.dikte ?? t, p, bron.scharnier),
+    schot: { id, langs, a0, a1, midden, hs, ervoor: maakPad([{ rij: ervoor.rij, vak: ervoor.vak, niveau: 0 }]), diepte },
+  };
 }
 
 /**
@@ -515,10 +802,19 @@ function deurInCel(bron: Deur, n: NiveauMaat, netto: Rechthoek, Hr: number, t: n
  * aan de scharnierzijde de spleet g = t + 1; het deurtje zelf is bekleed (2p); naar beneden op 0,5. Voorbeeld: opening
  * 70 × 56: 70 − 0,4 − 1,0 − 3 − 0,4 = 65,2 → 65; 56 − 0,4 − 2,0 − 0,4 = 53,2 → 53.
  */
-function deurPlaat(o: Gebied, t: number, p: number): DeurInCel["plaat"] {
-  const lengte = o.x1 - o.x0 - 2 * p - DEK_PAS.dekseltje - deurSpleet(t) - 2 * p;
-  const hoogte = o.y1 - o.y0 - 2 * p - 2 * DEK_PAS.dekseltje - 2 * p;
+function deurPlaat(o: Gebied, t: number, p: number, scharnier: Deur["scharnier"] = "links"): DeurInCel["plaat"] {
+  // H27.25, VL1: een valklep (scharnier onder of boven) heeft de spleet g aan de onder- of bovenrand, 1,0 aan de andere drie
+  const val = scharnier === "onder" || scharnier === "boven";
+  const lengte = o.x1 - o.x0 - 2 * p - (val ? 2 * DEK_PAS.dekseltje : DEK_PAS.dekseltje + deurSpleet(t)) - 2 * p;
+  const hoogte = o.y1 - o.y0 - 2 * p - (val ? DEK_PAS.dekseltje + deurSpleet(t) : 2 * DEK_PAS.dekseltje) - 2 * p;
   return { lengte: rondKarton(lengte, "in"), hoogte: rondKarton(hoogte, "in"), exact: { lengte, hoogte } };
+}
+
+/** H27.25, VL2 (V325): de drempel van een valklep onder: de opening begint op ten minste t + p + 8, naar binnen op 0,5. */
+export const VALKLEP_DREMPEL = 8;
+function valOpening(gb: Gebied, bron: Deur, t: number, p: number): Gebied {
+  if (bron.scharnier !== "onder") return gb;
+  return { ...gb, y0: Math.max(gb.y0, Math.ceil((t + p + VALKLEP_DREMPEL) * 2 - 1e-9) / 2) };
 }
 
 /**
@@ -527,7 +823,7 @@ function deurPlaat(o: Gebied, t: number, p: number): DeurInCel["plaat"] {
  * over de koppen van C (Li + 2t); C (links en rechts) ligt ertussen (Wi). Voor: links = −x; achter: links = +x; links:
  * links = achter; rechts: links = voor.
  */
-function naarPlaat(kant: Kant, netto: Rechthoek, t: number, p: number): (u: number) => number {
+export function naarPlaat(kant: Kant, netto: Rechthoek, t: number, p: number): (u: number) => number {
   const langsY = kant === "voor" || kant === "achter";
   const A = langsY ? netto.lengte : netto.breedte;
   const rand = langsY ? p + t : p;
@@ -541,7 +837,7 @@ function naarPlaat(kant: Kant, netto: Rechthoek, t: number, p: number): (u: numb
  */
 function plaatsLadeOpeningen(cellen: CelMaten[], netto: Rechthoek, t: number, p: number, sl: number): CelMaten[] {
   const deel = cellen.filter((c) => c.lade && !c.lade.vol && c.lade.gebied);
-  const deuren = cellen.filter((c) => c.deur);
+  const deuren = cellen.filter((c) => c.deur && !c.deur.schot);
   if (deel.length === 0 && deuren.length === 0) return cellen;
   const nieuw = new Map<string, LadeInCel>();
   const nieuweDeur = new Map<string, DeurInCel>();
@@ -555,8 +851,8 @@ function plaatsLadeOpeningen(cellen: CelMaten[], netto: Rechthoek, t: number, p:
     const weigering = geplaatst.weigering;
     const openingen = geplaatst.openingen;
     deurHier.forEach((c, i) => {
-      const gb = openingen[hier.length + i]!;
-      nieuweDeur.set(c.pad, { ...c.deur!, gebied: gb, plaat: deurPlaat(gb, t, p), ...(weigering ? { weigering } : {}) });
+      const gb = valOpening(openingen[hier.length + i]!, c.deur!.bron, t, p);
+      nieuweDeur.set(c.pad, { ...c.deur!, gebied: gb, plaat: deurPlaat(gb, c.deur!.bron.dikte ?? t, p, c.deur!.bron.scharnier), ...(weigering ? { weigering } : {}) });
     });
     const naar = naarPlaat(kant, netto, t, p);
     hier.forEach((c, i) => {
@@ -573,7 +869,7 @@ function plaatsLadeOpeningen(cellen: CelMaten[], netto: Rechthoek, t: number, p:
       const van = smal ? Math.min(u(gb.x0), u(gb.x1)) - (langsY ? c.x : c.y) : undefined;
       const vloer = t + p + c.vloer;
       const hoogte = Math.min(lc.vak.hoogte, gb.y1 - Math.max(vloer, gb.y0));
-      const maten = smal || hoogte < lc.vak.hoogte - EPS ? bouwLade({ B: lengte + 2 * p, H: hoogte + 2 * p, D: lc.vak.diepte, t, p, sl, tf: 0, r: 0 }) : lc.maten;
+      const maten = smal || hoogte < lc.vak.hoogte - EPS ? bouwLade({ B: lengte + 2 * p, H: hoogte + 2 * p, D: lc.vak.diepte, t: lc.bron.dikte ?? t, p, sl, tf: 0, r: 0 }) : lc.maten;
       nieuw.set(c.pad, {
         ...lc,
         soort: soortOpening({ lengte: wand.lengte, breedte: wand.hoogte }, gb),
@@ -605,16 +901,42 @@ export function vakInDoos(doos: RuimteMaten, pad: string): { x: number; y: numbe
   return undefined;
 }
 
-/** De maten van de doos van een modulair ontwerp: de ruimte van de doos met alles erin. */
+/**
+ * De maten van de doos van een modulair ontwerp: de ruimte van de doos met alles erin. H27.27, VM1–VM4, V375, V389 (0.9.4):
+ * met de maat van het voorwerp: de doos en de vakken zoals het voorwerp ze vraagt (afgeleid, niet in het bestand).
+ * Zonder voorwerp met die keuze: precies het ontwerp (G22).
+ */
 export function doosMaten(o: Ontwerp): RuimteMaten {
+  return doosMatenVan(metVoorwerpMaat(o));
+}
+
+/** De maten van de doos zoals het ontwerp ze geeft (Li, Wi, Hi en de vakindeling zonder de maat van het voorwerp). */
+export function doosMatenVan(o: Ontwerp): RuimteMaten {
   const t = o.instellingen.t ?? standaardInstellingen.t;
-  const m: Modulair = o.modulair ?? STANDAARD_MODULAIR;
+  const m0: Modulair = o.modulair ?? STANDAARD_MODULAIR;
+  // H27.23, DI6: een eigen dikte gelijk aan t is geen eigen dikte
+  const ruimte = zonderDikteT(m0.ruimte, t);
+  const m: Modulair = ruimte === m0.ruimte ? m0 : { ...m0, ruimte };
   const Hi = waarde(o, "Hi");
   // MR1: netto Li − 2p × Wi − 2p (H11.1), Hr = Hi − p
   const bak = bouwBak(waarde(o, "Li"), waarde(o, "Wi"), Hi, t, P);
   // MS8: sl uit het ontwerp (H11.5, standaard 1)
   // KP8 (bouwplan 0.8.6): boven de doos ligt het deksel (basis bak met deksel) of de kast (basis scharnier; MG17: magneet)
-  return ruimteMaten(m.ruimte, bak.netto, Hi - P, t, P, pasregels(o), [], o.parameters.sl?.waarde ?? 1, m.basis !== "bak" || !!m.deksel);
+  // H27.27, SPI3 (b), V381: de acrylspiegel van het deksel F of K3 (alleen de doos zelf)
+  const doos = ruimteMaten(m.ruimte, bak.netto, Hi - P, t, P, pasregels(o), [], o.parameters.sl?.waarde ?? 1, m.basis !== "bak" || !!m.deksel, basisSpiegelDikte(m));
+  // MG17, MG20, PN2: bij de basis magneet zitten de magneten, de folie of de lus in de voorwand
+  return m.basis === "magneet" ? metSluitingWand(doos, "voor") : doos;
+}
+
+/**
+ * H27.27, VV5 (0.9.4, voorstel gatSluiting): geen vrij gat in de wand met de sluiting van de basis magneet (de magneten,
+ * de folie of de lus, MG20, PN2): de wand wordt bolle stukken (V386) en geen stuk draagt de hele sluiting. Een gat dat
+ * al een weigering heeft, houdt die. Zonder vrije gaten verandert er niets (G22).
+ */
+function metSluitingWand(doos: RuimteMaten, kant: Kant): RuimteMaten {
+  if (!doos.vakken.some((v) => v.niveaus.some((c) => c.gaten?.length))) return doos;
+  const zet = (g: VrijGatInCel): VrijGatInCel => (!g.weigering && !g.bron.schot && g.bron.kant === kant ? { ...g, weigering: "gatSluiting" } : g);
+  return { ...doos, vakken: doos.vakken.map((v) => ({ ...v, niveaus: v.niveaus.map((c) => (c.gaten?.length ? { ...c, gaten: c.gaten.map(zet) } : c)) })) };
 }
 
 /** Alle ruimtes van een boom met maten, de doos eerst. */
@@ -635,14 +957,14 @@ export function cellenVan(o: Ontwerp): CelMaten[] {
  */
 export function draagvlakVan(o: Ontwerp, pad: string): { zijde: Steun["zijde"]; mm: number }[] {
   const t = o.instellingen.t ?? standaardInstellingen.t;
-  const ts = schotDikte(t, P);
   for (const r of alleRuimteMaten(doosMaten(o)))
     for (const v of r.vakken)
       for (const n of v.niveaus) {
         if (n.pad !== pad) continue;
         if (!n.bak || n.niveau === 0) return [];
         const sp = n.bak.maten.speling;
-        return v.steunen.filter((s) => s.niveau === n.niveau).map((s) => ({ zijde: s.zijde, mm: ts - (s.zijde === "links" || s.zijde === "rechts" ? sp.lengte : sp.breedte) }));
+        // H27.23, DI2: met de eigen dikte van de steun (3,4 − 1,1 = 2,3)
+        return v.steunen.filter((s) => s.niveau === n.niveau).map((s) => ({ zijde: s.zijde, mm: steunTs(s, t, P) - (s.zijde === "links" || s.zijde === "rechts" ? sp.lengte : sp.breedte) }));
       }
   return [];
 }

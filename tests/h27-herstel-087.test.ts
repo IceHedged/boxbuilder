@@ -48,11 +48,8 @@ describe("HS2 (V123): een richel aan de scharnierzijde van een klep vervalt; de 
     expect(richels.length).toBeGreaterThan(0);
     for (const x of richels) expect(x.zijde, x.blok).not.toBe("rechts");
   });
-  it("de matrix: geen BC21 meer in dit ontwerp", () => {
-    const uit = proefNieuw(c);
-    const t = telling(uit.fouten);
-    expect(CONTROLES.filter((k) => t[k]! > 0).map((k) => `${k}: ${uit.fouten[k]![0]}`)).toEqual([]);
-  }, 60000);
+  // O-093-8: "de matrix: geen BC21 meer in dit ontwerp" (de hele proef van mt12-002@klein, 4 s) staat in
+  // h27-herstel-087.zwaar.test.ts; de matrix (h27-matrix.zwaar.test.ts) proeft dit ontwerp ook
   it("de geest van het gereedschap Klep toont dat de richel aan de scharnierzijde vervalt", () => {
     const o = maakCombinatie086({ maat: "klein", basis: "scharnier", drager: "richel", lade: "vol-voor", dek: "open", deur: "links", greep: "halveMaan" } as never, MODULAIR_MATEN.find((m) => m.id === "klein")!, "proef");
     const voor = berekenTemplate(o);

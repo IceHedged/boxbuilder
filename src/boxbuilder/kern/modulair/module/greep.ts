@@ -5,6 +5,7 @@ import { halveMaan } from "../../bouwstenen/uitsparing";
 import { type Blok3D, type Vec3 } from "../../ruimte";
 import type { Kant } from "../boom";
 import { LIPJE } from "../grepen";
+import { LINT, LUSJE_LINT } from "../../bouwstenen/lint";
 import type { LosseBakMaten } from "../losse-bak";
 import type { Hulpmiddel } from "../../templates/type";
 import { GROEP_KNOP, GROEP_LIPJE, type ModuleDelen } from "./gedeeld";
@@ -66,8 +67,10 @@ export function knopBlok(id: string, voet: Vec3, as: 0 | 1 | 2, richting: 1 | -1
  * rand in de spleet, en het vrije eind plat op de bovenzijde (het ligt dan onder een deksel, zoals de lussen MR20).
  * Dikte 0,6 (dubbel linnen); 15 breed, in het midden van de rand `rand`.
  */
-export function lipjeBlokken(plaat: Blok3D, rand: Kant, t: number, p: number, uit: ModuleDelen): string[] {
-  const d = LIPJE.dikte;
+export function lipjeBlokken(plaat: Blok3D, rand: Kant, t: number, p: number, uit: ModuleDelen, soort: "lipje" | "lusjeLint" = "lipje"): string[] {
+  // H27.25, LI2: het lusje van lint ligt zoals het lipje (V64), maar 8 breed: 10 gelijmd, 10 vrij, dubbel lint (2 × 0,3)
+  const m = soort === "lipje" ? LIPJE : { breedte: LUSJE_LINT.breedte, lijm: LUSJE_LINT.lijm, vrij: LUSJE_LINT.vrij, dikte: 2 * LINT.dikte };
+  const d = m.dikte;
   const langsX = rand === "achter" || rand === "voor";
   const as = langsX ? 2 : 0;
   const langs = langsX ? 0 : 2;
@@ -77,18 +80,18 @@ export function lipjeBlokken(plaat: Blok3D, rand: Kant, t: number, p: number, ui
   const naar = max ? -1 : 1;
   const y0 = plaat.min[1];
   const y1 = plaat.max[1] + p;
-  const vrijBoven = LIPJE.vrij - (t + 2 * p);
+  const vrijBoven = Math.max(0, m.vrij - (t + 2 * p));
   const maak = (deel: string, a: [number, number], y: [number, number]): Blok3D => {
     const min: Vec3 = [0, y[0], 0];
     const mx: Vec3 = [0, y[1], 0];
     min[as] = Math.min(a[0], a[1]);
     mx[as] = Math.max(a[0], a[1]);
-    min[langs] = midden - LIPJE.breedte / 2;
-    mx[langs] = midden + LIPJE.breedte / 2;
-    return { id: `lipje.${plaat.id}.${deel}`, code: "lipje", groep: GROEP_LIPJE, materiaal: "papier", min, max: mx, volgt: plaat.id };
+    min[langs] = midden - m.breedte / 2;
+    mx[langs] = midden + m.breedte / 2;
+    return { id: `${soort}.${plaat.id}.${deel}`, code: soort, groep: GROEP_LIPJE, materiaal: "papier", min, max: mx, volgt: plaat.id };
   };
   const blokken = [
-    maak("onder", [rd, rd + naar * LIPJE.lijm], [y0 - d, y0]),
+    maak("onder", [rd, rd + naar * m.lijm], [y0 - d, y0]),
     maak("rand", [rd - naar * p, rd - naar * (p + d)], [y0 - d, y1 + d]),
     maak("boven", [rd, rd + naar * vrijBoven], [y1, y1 + d]),
   ];

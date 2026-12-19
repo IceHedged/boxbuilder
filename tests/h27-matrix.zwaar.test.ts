@@ -7,7 +7,7 @@
 // bestand (een deel van de matrix): MATRIXHASH=<pad>.
 import { writeFileSync } from "node:fs";
 import { afterAll, describe, expect, it } from "vitest";
-import { BEKEND_IN_BEKLEEDSTAP, composities, CONTROLES, gereedschapReeksen, gereedschapReeksen086, leesMatrixHash, leesNullijnModulair, matrix086, matrix087Magneet, matrix087Module, matrix087Vanger, matrix087Venster, matrix090Magneetdoos, matrix090Sluiting, matrix091Svg, MATRIXHASH, modulaireMatrix, modulaireVoorbeelden, proefNieuw, schrijfMatrixHash, schrijfNullijnModulair, telling, type MatrixHash } from "./helpers/composities";
+import { BEKEND_IN_BEKLEEDSTAP, composities, CONTROLES, gereedschapReeksen, gereedschapReeksen086, leesMatrixHash, leesNullijnModulair, matrix086, matrix087Magneet, matrix087Module, matrix087Vanger, matrix087Venster, matrix090Magneetdoos, matrix090Sluiting, matrix091Svg, matrix092Materiaal, matrix093DekDeurWand, matrix093Duim, MATRIXHASH, modulaireMatrix, modulaireVoorbeelden, proefNieuw, schrijfMatrixHash, schrijfNullijnModulair, telling, type MatrixHash } from "./helpers/composities";
 
 const kies = process.env.GEVAL?.split(",");
 // Bouwplan 0.8.8, SD17: een deel van de matrix (DEEL=i/n: elk n-de ontwerp vanaf het i-de); `npm run test:matrix` start
@@ -17,8 +17,9 @@ const kaarten = composities().filter((c) => c.kaart.startsWith("modulair-") || c
 // MT12 (bouwplan 0.8.6): de paarsgewijze matrix van de nieuwe assen en 200 reeksen met de nieuwe gereedschappen;
 // bouwplan 0.8.7, stap G: dezelfde combinaties met de basis magneet; bouwplan 0.9, MT53 (ronde 0.9.0): de sluiting
 // (pen en lus, magneetfolie, magneetfolie op het papier) paarsgewijs met de assen van MT12, en de template Magneetdoos;
-// hotfix 0.9.1, SV11 h: de uitsnede uit SVG (matrix091Svg)
-const alle = [...kaarten, ...modulaireVoorbeelden(), ...modulaireMatrix(), ...gereedschapReeksen(), ...matrix086(), ...gereedschapReeksen086(), ...matrix087Magneet(), ...matrix087Vanger(), ...matrix087Module(), ...matrix087Venster(), ...matrix090Sluiting(), ...matrix090Magneetdoos(), ...matrix091Svg()].filter((c) => !kies || kies.some((k) => c.id.startsWith(k))).filter((_, i) => !deel || i % deel[1] === deel[0] - 1);
+// hotfix 0.9.1, SV11 h: de uitsnede uit SVG (matrix091Svg); ronde 0.9.2 (MT53): dikte, looprichting en tegenkasjeren
+// (matrix092Materiaal); ronde 0.9.2, versie 0.9.3 (MT53): dek, deur en wand (matrix093DekDeurWand)
+const alle = [...kaarten, ...modulaireVoorbeelden(), ...modulaireMatrix(), ...gereedschapReeksen(), ...matrix086(), ...gereedschapReeksen086(), ...matrix087Magneet(), ...matrix087Vanger(), ...matrix087Module(), ...matrix087Venster(), ...matrix090Sluiting(), ...matrix090Magneetdoos(), ...matrix091Svg(), ...matrix092Materiaal(), ...matrix093DekDeurWand(), ...matrix093Duim()].filter((c) => !kies || kies.some((k) => c.id.startsWith(k))).filter((_, i) => !deel || i % deel[1] === deel[0] - 1);
 const bekend: Record<string, Record<string, number>> = {};
 const rood: string[] = [];
 // SD21, SD22: de matrixhash
@@ -36,7 +37,10 @@ describe("MT2: de matrix van de modulaire doos (zwaar)", () => {
       const t = telling(uit.fouten);
       const fout = CONTROLES.filter((code) => t[code]! > 0);
       if (fout.length) rood.push(`${c.id}: ${fout.map((code) => `${code} ${t[code]} (${uit.fouten[code]![0]})`).join("; ")}`);
+      // O5-1, V390 (ronde 0.9.3, versie 0.9.4): BC2c, "BC2b per beeld", naast de gehashte lijst; bekend: BEKEND_094
+      if (uit.bc2c.length) rood.push(`${c.id}: BC2c ${uit.bc2c.length} (${uit.bc2c[0]})`);
       expect(fout.map((code) => `${code}: ${uit.fouten[code]![0]}`), c.id).toEqual([]);
+      expect(uit.bc2c, `${c.id}: BC2c`).toEqual([]);
       if (oud?.perOntwerp[c.id]) for (const code of BEKEND_IN_BEKLEEDSTAP) expect(uit.bekend[code], `${code} (bekend)`).toBeLessThanOrEqual(oud.perOntwerp[c.id]![code] ?? 0);
       // SD22: het beeldmodel en de lijst fouten zijn gelijk aan de matrixhash (G15)
       if (hashRef?.[c.id]) {

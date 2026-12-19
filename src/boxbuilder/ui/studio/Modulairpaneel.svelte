@@ -15,7 +15,7 @@
   import { HALVE_MAAN } from "../../kern/bouwstenen/uitsparing";
   import { MAAT_NIVEAU, MAAT_SPELING } from "../../kern/modulair/soorten";
   import { isWeigering, pasToe, type Gereedschap } from "../../kern/modulair/gereedschap";
-  import { basisKeuzes, dekSchakelaar, deurKeuzes, dragerKeuzes, greepKeuzes, klepGereedschap, klepKeuzes, ladeKanten, vensterKeuzes, type Keuze } from "../../kern/modulair/bediening";
+  import { basisKeuzes, dekSchakelaar, deurKeuzes, dragerKeuzes, greepKeuzes, klepGereedschap, klepKeuzes, klepstopKeuzes, ladeKanten, losseWandKeuzes, vensterKeuzes, type Keuze } from "../../kern/modulair/bediening";
   import { proefAan } from "../../kern/modulair/register";
   import { weigerTekst } from "../namen";
   import type { Sleutel } from "../../../i18n";
@@ -78,6 +78,10 @@
   {#if m.basis === "bak"}
     <label class="vink"><input type="checkbox" data-eg-deksel checked={!!m.deksel} onchange={(e) => doe({ soort: "deksel", aan: e.currentTarget.checked }, "", t("box.cel.deksel"))} />{t("box.cel.deksel")}</label>
   {/if}
+  <!-- H27.25, KT1 (bouwplan 0.9, 0.9.3; V356): de klepstop van het deksel K3 (scharnierdoos of magneetdoos) -->
+  {@render klepstop("", "basis")}
+  <!-- H27.25, LW1: de losse wanden van de doos -->
+  {@render losseWanden("")}
 {:else if deel === "cel" && cel && maat}
   <!-- MR1: de netto maat van de cel (berekend); MR18, ME1: de hoogte van het niveau; MR13: de drager -->
   <Getalveld id="cel-lengte" label={t("bb.begrip.lengte")} icoon="b-x" waarde={maat.netto.lengte} slot="alleen" uit onwijzig={() => {}} />
@@ -121,6 +125,8 @@
   <Getalveld id="bak-speling" label={speling.label} icoon={speling.icoon} tip={speling.tip} begrip={speling.begrip} waarde={vast ? bak.bron.speling!.waarde : bak.maten.speling.lengte}
     slot={vast ? "vrij" : "berekend"} onslot={() => doe({ soort: "speling", waarde: vast ? null : bak.maten.speling.lengte }, pad, speling.label)}
     onwijzig={(w) => w !== undefined && doe({ soort: "speling", waarde: w }, pad, speling.label)} />
+  <!-- H27.25, LW1: de losse wanden van de losse bak -->
+  {@render losseWanden(pad)}
 {:else if deel === "lade" && cel && lade}
   {@const pad = cel}
   {@const sl = o.parameters.sl}
@@ -139,12 +145,20 @@
   {@const s = Math.min(spleet.links, spleet.rechts, spleet.achter, spleet.voor)}
   {@const vast = dek.speling?.status === "vastgezet"}
   {@const dk = dragerKeuzes(o, pad, "dek")}
-  <!-- MU16: Klep · Dekseltje · Dicht (op het bovenste niveau); KP3: de scharnierzijde; MU29: de deksteunen -->
-  {#if !maat.dek.tussen}
-    <div class="rij" role="group" aria-label={t("bb.groep.dek")}>
-      {#each klepKeuzes(o, pad) as k (k.waarde)}{@render chip(k, pad, t(`box.klep.${k.waarde}`), "data-eg-klep")}{/each}
+  <!-- MU16: Klep · Dekseltje · Schuifdeksel · Dicht (op het bovenste niveau), lager Tussenbodem · Valse bodem (H27.25,
+       SF1, VZ1); KP3: de scharnierzijde; SF1: de schuifkant; KT1: de klepstop; MU29: de deksteunen -->
+  <div class="rij" role="group" aria-label={t("bb.groep.dek")}>
+    {#each klepKeuzes(o, pad) as k (k.waarde)}{@render chip(k, pad, t(maat.dek.tussen && k.waarde === "vast" ? "box.cel.tussenbodem" : `box.klep.${k.waarde}`), "data-eg-klep")}{/each}
+  </div>
+  {#if dek.soort === "schuif"}
+    <div class="rij" role="group" aria-label={t("box.klep.schuifkant")}>
+      <span class="woord">{t("box.klep.schuifkant")}</span>
+      {#each LADE_KANTEN as k (k)}
+        <button type="button" class="chip" data-eg-schuifkant={k} aria-pressed={dek.kant === k} onclick={() => probeer(klepGereedschap(o, pad, "schuif", k), pad, t("box.klep.schuifkant"))}>{t(`box.lade.kant.${k}`)}</button>
+      {/each}
     </div>
   {/if}
+  {@render klepstop(pad, "dek")}
   {#if dek.soort === "klep"}
     <div class="rij" role="group" aria-label={t("box.klep.scharnier")}>
       <span class="woord">{t("box.klep.scharnier")}</span>
@@ -193,6 +207,11 @@
     <span class="woord">{t("box.deur.scharnier")}</span>
     {#each dk.scharnieren as k (k.waarde)}{@render chip(k, pad, t(`box.deur.scharnier.${k.waarde}`), "data-eg-deur-scharnier")}{/each}
   </div>
+  <!-- H27.25, DH1: het deurtje in een schot; VL2: de klepstop van de valklep -->
+  {#if dk.schot}
+    <div class="rij">{@render chip(dk.schot, pad, t("box.deur.schot"), "data-eg-deur-schot")}</div>
+  {/if}
+  {@render klepstop(pad, "deur")}
 {:else if deel === "greep" && cel}
   {@const pad = cel}
   <!-- GP5: de eigenaar van de knop: eerst de lade, dan het deurtje, dan het dek (zoals pasToe) -->
@@ -210,9 +229,11 @@
         onwijzig={(x) => x !== undefined && probeer({ soort: "knop", [veld]: x }, pad, t(`box.knop.${veld}`))} />
     {/each}
   {/if}
-  <!-- GP3, V86 (stap K): de straal van de halve maan of de duimuitsparing (10, of vastgezet) -->
-  {#if lade?.greep === "halveMaan" || (!lade && bak?.bron.duim)}
-    {@const boogEigenaar = lade?.greep === "halveMaan" ? lade : bak!.bron}
+  <!-- GP3, V86 (stap K): de straal van de halve maan of de duimuitsparing (10, of vastgezet); V360: ook de duimuitsparing
+       van een schuifdeksel (zoals pasToe: eerst de lade, dan de bak, dan het dek) -->
+  {@const dekDuim = !lade && !bak?.bron.duim && dek?.soort === "schuif" && dek.greep === "duim" ? dek : undefined}
+  {#if lade?.greep === "halveMaan" || (!lade && bak?.bron.duim) || dekDuim}
+    {@const boogEigenaar = lade?.greep === "halveMaan" ? lade : !lade && bak?.bron.duim ? bak.bron : dekDuim!}
     {@const vastS = boogEigenaar.straal?.status === "vastgezet"}
     {@const ws = boogEigenaar.straal?.waarde ?? HALVE_MAAN}
     <Getalveld id="greep-straal" label={t("box.greep.straal")} icoon="b-y" tip={t("box.greep.straal.tip")} waarde={ws}
@@ -248,6 +269,35 @@
   <button type="button" class="chip" data-eg-uitsnedes-bewerken onclick={() => (uitsnedeEditor.pad = pad)}>{t("box.inzet.bewerken")}</button>
 {/if}
 {#if fout}<p class="fout" role="alert">{fout}</p>{/if}
+
+{#snippet klepstop(pad: string, waar: "basis" | "dek" | "deur")}
+  {@const ks = klepstopKeuzes(o, pad)}
+  <!-- KT1: de klep in Dek; VL2: de valklep in Deurtje; het deksel of de voorklep in Basisdoos -->
+  {#if ks && ks.valklep === (waar === "deur")}
+    <!-- H27.25, KT1, VL2: de schakelaar, de hoek (berekend of vastgezet) en het aantal linten -->
+    <div class="rij" role="group" aria-label={t("box.klep.klepstop")}>
+      {@render chip(ks.aan, pad, t("box.klep.klepstop"), "data-eg-klepstop")}
+      {#each ks.linten as k (k.waarde)}{@render chip(k, pad, t(`box.klep.klepstop.linten.${k.waarde}`), "data-eg-klepstop-linten")}{/each}
+    </div>
+    {#if ks.aan.aan}
+      {@const nu = ks.linten.find((x) => x.aan)?.waarde}
+      <Getalveld id={`klepstop-hoek-${waar}`} label={t("box.klep.klepstop.hoek")} soort="hoek" icoon="b-y" tip={t("box.klep.klepstop.hoek.tip")} waarde={ks.hoek.waarde}
+        slot={ks.hoek.vrij ? "vrij" : "berekend"}
+        onslot={() => probeer({ soort: "klepstop", klepstop: { ...(nu ? { linten: Number(nu) as 1 | 2 } : {}), ...(ks.hoek.vrij ? {} : { hoek: ks.hoek.waarde }) } }, pad, t("box.klep.klepstop.hoek"))}
+        onwijzig={(w) => w !== undefined && probeer({ soort: "klepstop", klepstop: { ...(nu ? { linten: Number(nu) as 1 | 2 } : {}), hoek: w } }, pad, t("box.klep.klepstop.hoek"))} />
+    {/if}
+  {/if}
+{/snippet}
+
+{#snippet losseWanden(pad: string)}
+  {@const lw = losseWandKeuzes(o, pad)}
+  {#if lw.length}
+    <div class="rij" role="group" aria-label={t("box.losseWand")}>
+      <span class="woord">{t("box.losseWand")}</span>
+      {#each lw as k (k.waarde)}{@render chip(k, pad, vul(t("box.losseWand.wand"), { n: k.waarde }), "data-eg-losse-wand")}{/each}
+    </div>
+  {/if}
+{/snippet}
 
 {#snippet chip(k: Keuze, pad: string, tekst: string, data: string)}
   <!-- MB2: grijs met de reden en de remedie -->
