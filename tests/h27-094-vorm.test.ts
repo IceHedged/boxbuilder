@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Plaat } from "../src/boxbuilder/kern/bouwstenen/karton";
 import { UITSNEDE, uitsnedeGeometrie, type Uitsnede } from "../src/boxbuilder/kern/bouwstenen/uitsnede";
-import { BOOG_VV2, boogVan, omtrekLokaal, omtrekVan, verschuifOmtrek, zijdenVan, type Boogregel, type Punt, type Vorm } from "../src/boxbuilder/kern/bouwstenen/vorm";
+import { BOOG_VV2, boogVan, omtrekLokaal, omtrekVan, verschuifOmtrek, verschuivingKan, zijdenVan, type Boogregel, type Punt, type Vorm } from "../src/boxbuilder/kern/bouwstenen/vorm";
 import { duimuitsparing, halveMaan, randMaan } from "../src/boxbuilder/kern/bouwstenen/uitsparing";
 
 /** G22: een hash van de getallen, bit voor bit (ook −0 telt). */
@@ -291,5 +291,124 @@ describe("V367, SPI2, VV3: verschuifOmtrek (een offset, ook voor een niet-bolle 
     expect(u).toHaveLength(p.length);
     expect(u[1]).toEqual([30, -1]);
     for (const q of u) expect(q.every(Number.isFinite)).toBe(true);
+  });
+});
+
+// Herstel na nakijken (deel C1): de regel van VV2 voor een SVG-vorm in de kern, de grens van een punt, een verschuiving
+// die niet kan en een vorm van 0 × 0.
+const kan = verschuivingKan;
+/** De kleinste afstand van een punt tot de rand van een veelhoek. */
+const totRand = (q: Punt, p: Punt[]) =>
+  Math.min(
+    ...p.map((a, i) => {
+      const b = p[(i + 1) % p.length]!;
+      const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+      const t = Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / (dx * dx + dy * dy)));
+      return Math.hypot(q[0] - a[0] - t * dx, q[1] - a[1] - t * dy);
+    }),
+  );
+/** Ligt q binnen de veelhoek p (even-oneven)? */
+const binnen = (q: Punt, p: Punt[]) => {
+  let in_ = false;
+  for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+    const [a, b] = [p[i]!, p[j]!];
+    if (a[1] > q[1] !== b[1] > q[1] && q[0] < ((b[0] - a[0]) * (q[1] - a[1])) / (b[1] - a[1]) + a[0]) in_ = !in_;
+  }
+  return in_;
+};
+/** Een ster met 5 punten van 36° (een pentagram), buitenstraal R, tegen de klok in. */
+const ster = (R: number): Punt[] => {
+  const ri = (R * Math.cos((72 * Math.PI) / 180)) / Math.cos((36 * Math.PI) / 180);
+  return Array.from({ length: 10 }, (_, i) => {
+    const a = Math.PI / 2 + (i * Math.PI) / 5;
+    const r = i % 2 ? ri : R;
+    return [r * Math.cos(a), r * Math.sin(a)] as Punt;
+  });
+};
+
+describe("VV2: een vorm uit het SVG-pad houdt bij BOOG_VV2 de punten van de parser (de kern bewaakt het)", () => {
+  const rh: [number, number][] = [[-20, -10], [20, -10], [20, 10], [-20, 10]];
+  const v: Vorm = { vorm: "veelhoek", bron: "svg", straal: 3, punten: rh, x: 0, y: 0, l: 40, b: 20 };
+  it("met een straal: precies de 4 punten van de parser", () => {
+    expect(omtrekVan(v, BOOG_VV2)).toEqual(rh);
+    expect(omtrekVan({ ...v, x: 50, y: 20 }, BOOG_VV2)).toEqual(rh.map(([x, y]) => [x + 50, y + 20]));
+    expect(omtrekLokaal(v, BOOG_VV2)).toEqual(rh);
+  });
+  it("de uitsnede van de inzet (64 stukken) en een veelhoek zonder bron houden hun afronding (V364, G22)", () => {
+    expect(omtrekVan(v, { soort: "stukken", n: 64 }).length).toBeGreaterThan(4);
+    expect(omtrekVan({ ...v, bron: undefined }, BOOG_VV2).length).toBeGreaterThan(4);
+  });
+});
+
+describe("V367, SPI2, VV3: verschuifOmtrek kapt een scherpe punt af op 2 × |d|", () => {
+  it("de smalle driehoek van het nakijken: geen punt meer op (300, −1)", () => {
+    const p: Punt[] = [[0, 0], [100, 0], [0, 1]];
+    const u = verschuifOmtrek(p, 1);
+    for (const q of u) expect(totRand(q, p)).toBeLessThanOrEqual(2 + 1e-9);
+    expect(u.length).toBe(4);
+    // de punt bij (100, 0): twee punten, elk 2 van het hoekpunt en 1 van zijn rand
+    expect(Math.hypot(u[1]![0] - 100, u[1]![1])).toBeCloseTo(2, 12);
+    expect(Math.hypot(u[2]![0] - 100, u[2]![1])).toBeCloseTo(2, 12);
+    expect(u[1]![1]).toBeCloseTo(-1, 12);
+  });
+  it("een ster met punten van 36°, +1 (V367): elk punt 1 tot 2 buiten de ster", () => {
+    const s = ster(40);
+    const u = verschuifOmtrek(s, 1);
+    expect(u).toHaveLength(15);
+    for (const q of u) {
+      expect(binnen(q, s)).toBe(false);
+      expect(totRand(q, s)).toBeGreaterThanOrEqual(1 - 1e-9);
+      expect(totRand(q, s)).toBeLessThanOrEqual(2 + 1e-9);
+    }
+    expect(kan(s, 1)).toBe(true);
+  });
+  it("een ster met punten van 36°, −3 (SPI2): de punten naar binnen blijven het snijpunt (geen afkapping)", () => {
+    const s = ster(40);
+    const u = verschuifOmtrek(s, -3);
+    expect(u).toHaveLength(10);
+    for (const q of u) {
+      expect(binnen(q, s)).toBe(true);
+      expect(totRand(q, s)).toBeGreaterThanOrEqual(3 - 1e-9);
+    }
+    expect(kan(s, -3)).toBe(true);
+    // een ster van R 15 wordt met −3 een kleinere ster (elke rand 3 verschoven); bij R 8 keren de randen om
+    expect(kan(ster(15), -3)).toBe(true);
+    expect(kan(ster(8), -3)).toBe(false);
+  });
+  it("een smalle inkeping, −3: de punt naar binnen wordt afgekapt en blijft in de vorm", () => {
+    // de punt van de inkeping (30, 10) zonder grens: (30, 10 − 3 ÷ sin(3,8°)) ≈ (30, −35), buiten de vorm
+    const p: Punt[] = [[0, 0], [60, 0], [60, 40], [32, 40], [30, 10], [28, 40], [0, 40]];
+    const u = verschuifOmtrek(p, -3);
+    expect(u).toHaveLength(8);
+    for (const q of u) {
+      expect(binnen(q, p)).toBe(true);
+      expect(totRand(q, p)).toBeGreaterThanOrEqual(3 - 1e-9);
+      expect(totRand(q, p)).toBeLessThanOrEqual(6 + 1e-9);
+    }
+  });
+});
+
+describe("SPI2, VV3: verschuivingKan herkent een verschuiving die niet kan", () => {
+  const rh: Punt[] = [[0, 0], [10, 0], [10, 10], [0, 10]];
+  it("de rechthoek 10 × 10: −4 kan, −8 niet (de randen keren om), +8 kan", () => {
+    expect(kan(rh, -4)).toBe(true);
+    expect(kan(rh, -8)).toBe(false);
+    expect(kan([...rh].reverse(), -8)).toBe(false);
+    expect(kan(rh, 8)).toBe(true);
+  });
+  it("een L-vorm met een arm van 10 breed: −4 kan, −6 niet", () => {
+    const L: Punt[] = [[0, 0], [40, 0], [40, 10], [10, 10], [10, 30], [0, 30]];
+    expect(kan(L, -4)).toBe(true);
+    expect(kan(L, -6)).toBe(false);
+  });
+});
+
+describe("verschuifOmtrek: een vorm van 0 × 0", () => {
+  it("geeft een kopie terug, geen NaN; verschuivingKan zegt nee", () => {
+    const p: Punt[] = [[1, 1], [1, 1], [1, 1]];
+    const u = verschuifOmtrek(p, 1);
+    expect(u).toEqual(p);
+    expect(u).not.toBe(p);
+    expect(kan(p, 1)).toBe(false);
   });
 });

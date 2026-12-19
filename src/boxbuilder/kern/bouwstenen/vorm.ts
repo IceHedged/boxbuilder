@@ -181,17 +181,24 @@ export interface VormLokaal {
 /**
  * VV1, VV2, V364: de omtrek van een vorm rond haar midden, vóór de draaiing (`hoek`). Rechthoek: 4 hoeken vanaf links
  * onder; afgeronde rechthoek: vanaf het midden van de onderrand; cirkel en ovaal: vanaf hoek 0; alle tegen de klok in.
- * Een veelhoek: haar punten (met afgeronde hoeken als zij een straal heeft); een vorm uit het SVG-pad zonder straal houdt
- * de punten van de parser (VV7). Dezelfde weg voor de uitsnede van de inzet (64 stukken) en een vrije vorm (VV2).
+ * Een veelhoek: haar punten (met afgeronde hoeken als zij een straal heeft); een vorm uit het SVG-pad houdt bij BOOG_VV2
+ * altijd de punten van de parser, ook met een straal (VV2, VV7). Dezelfde weg voor de uitsnede van de inzet (64 stukken)
+ * en een vrije vorm (VV2).
  */
-export function vormLokaal(v: Pick<Vorm, "vorm" | "l" | "b" | "straal" | "punten" | "draai">, regel: Boogregel): VormLokaal {
+export function vormLokaal(v: Pick<Vorm, "vorm" | "l" | "b" | "straal" | "punten" | "draai" | "bron">, regel: Boogregel): VormLokaal {
   const staand = v.vorm !== "veelhoek" && v.b > v.l;
   const L = staand ? v.b : v.l;
   const B = staand ? v.l : v.b;
   const hoek = ((v.draai ?? 0) * Math.PI) / 180 + (staand ? Math.PI / 2 : 0);
   const punten =
     v.vorm === "veelhoek"
-      ? afgerondeVeelhoek((v.punten ?? []).map(([x, y]) => [x, y] as Punt), straalVan(v), regel)
+      ? // VV2: een vorm uit het SVG-pad houdt de punten van de parser (geen afgeronde hoeken, ook niet met een straal);
+        // de uitsnede van de inzet (64 stukken) houdt haar afronding (V364, G22)
+        afgerondeVeelhoek(
+          (v.punten ?? []).map(([x, y]) => [x, y] as Punt),
+          v.bron === "svg" && regel.soort === "vv2" ? 0 : straalVan(v),
+          regel,
+        )
       : v.vorm === "rechthoek"
         ? afgerondeRechthoek(L, B, 0, regel)
         : v.vorm === "afgerond"
@@ -201,7 +208,7 @@ export function vormLokaal(v: Pick<Vorm, "vorm" | "l" | "b" | "straal" | "punten
 }
 
 /** VV1: de omtrek van een vorm ten opzichte van haar midden, gedraaid (`draai`), tegen de klok in. */
-export function omtrekLokaal(v: Pick<Vorm, "vorm" | "l" | "b" | "straal" | "punten" | "draai">, regel: Boogregel): Punt[] {
+export function omtrekLokaal(v: Pick<Vorm, "vorm" | "l" | "b" | "straal" | "punten" | "draai" | "bron">, regel: Boogregel): Punt[] {
   const { hoek, punten } = vormLokaal(v, regel);
   return hoek === 0 ? punten : punten.map((p) => draaiP(p, hoek));
 }
@@ -218,16 +225,28 @@ export function omtrekVan(v: Vorm, regel: Boogregel): Punt[] {
   });
 }
 
+/** VV3, V367, SPI2: de grens van een punt bij `verschuifOmtrek`: ten hoogste 2 × |d| van het hoekpunt. */
+export const PUNTGRENS = 2;
+
 /**
  * V367, SPI2, VV3: de omtrek `d` naar buiten verschoven (d < 0: naar binnen). Elke rand schuift evenwijdig over |d|; elk
  * hoekpunt wordt het snijpunt van zijn twee verschoven randen (op de bissectrice). Werkt ook voor een niet-bolle vorm
- * (een hoek groter dan 180°). De volgorde en het aantal punten blijven; een punt dat dubbel staat of op een rechte lijn
- * ligt, schuift loodrecht op zijn rand. Een verschuiving naar binnen die groter is dan de vorm toelaat, is de zaak van de
- * aanroeper (de controle van de regel).
+ * (een hoek groter dan 180°). Een punt dat dubbel staat of op een rechte lijn ligt, schuift loodrecht op zijn rand.
+ * Grens van een punt: ligt het snijpunt aan de buitenkant van de hoek (een bolle hoek naar buiten, een inspringende hoek
+ * naar binnen) verder dan PUNTGRENS × |d| van het hoekpunt (een hoek van minder dan 60°), dan wordt de punt afgekapt,
+ * loodrecht op de bissectrice: twee punten, elk op zijn verschoven rand (|d| van de rand) en PUNTGRENS × |d| van het
+ * hoekpunt. Het aantal
+ * punten is dan groter dan dat van de invoer; anders blijven de volgorde en het aantal. Vallen alle punten samen, dan
+ * komt een kopie terug. Of de verschuiving kan (naar binnen niet groter dan de vorm toelaat): `verschuivingKan`.
  */
 export function verschuifOmtrek(punten: Punt[], d: number): Punt[] {
+  return verschuifPerPunt(punten, d).flat();
+}
+
+/** Per punt van de invoer de verschoven punten (1, of 2 bij een afgekapte punt). */
+function verschuifPerPunt(punten: Punt[], d: number): Punt[][] {
   const n = punten.length;
-  if (n < 3 || d === 0) return punten.map(([x, y]) => [x, y] as Punt);
+  if (n < 3 || d === 0) return punten.map(([x, y]) => [[x, y] as Punt]);
   const opp = punten.reduce((s, a, i) => s + a[0] * punten[(i + 1) % n]![1] - punten[(i + 1) % n]![0] * a[1], 0);
   // naar buiten: rechts van de rand bij tegen de klok in, links bij met de klok mee
   const z = opp >= 0 ? 1 : -1;
@@ -243,14 +262,72 @@ export function verschuifOmtrek(punten: Punt[], d: number): Punt[] {
     while (k < n && !ver(punten[(i - k + n) % n]!, q)) k++;
     let m = 1;
     while (m < n && !ver(q, punten[(i + m) % n]!)) m++;
+    // alle punten vallen samen (een vorm van 0 × 0): geen rand, geen normaal; een kopie
+    if (k >= n || m >= n) return [[q[0], q[1]] as Punt];
     const a = punten[(i - k + n) % n]!;
     const c = punten[(i + m) % n]!;
     const n1 = normaal(a, q);
     const n2 = normaal(q, c);
     const cos = n1[0] * n2[0] + n1[1] * n2[1];
     // VV3 (H19.4): het snijpunt van de twee verschoven randen ligt op de bissectrice, op d ÷ cos(halve hoek)
-    if (cos < -1 + 1e-9) return [q[0] + d * n1[0], q[1] + d * n1[1]] as Punt;
+    if (cos < -1 + 1e-9) return [[q[0] + d * n1[0], q[1] + d * n1[1]] as Punt];
     const f = d / (1 + cos);
-    return [q[0] + f * (n1[0] + n2[0]), q[1] + f * (n1[1] + n2[1])] as Punt;
+    const M: Punt = [f * (n1[0] + n2[0]), f * (n1[1] + n2[1])];
+    const lM = Math.hypot(M[0], M[1]);
+    const e1: Punt = [q[0] - a[0], q[1] - a[1]];
+    const e2: Punt = [c[0] - q[0], c[1] - q[1]];
+    const buitenkant = z * (e1[0] * e2[1] - e1[1] * e2[0]) * d > 0;
+    // V367, SPI2, VV3: de grens van een punt (PUNTGRENS × |d|), afgekapt loodrecht op de bissectrice
+    if (buitenkant && lM > PUNTGRENS * Math.abs(d)) {
+      // elk punt op zijn verschoven rand (|d| van de rand), PUNTGRENS × |d| van het hoekpunt
+      const t = Math.abs(d) * Math.sqrt(PUNTGRENS * PUNTGRENS - 1);
+      const l1 = Math.hypot(e1[0], e1[1]);
+      const l2 = Math.hypot(e2[0], e2[1]);
+      return [
+        [q[0] + d * n1[0] + (t * e1[0]) / l1, q[1] + d * n1[1] + (t * e1[1]) / l1] as Punt,
+        [q[0] + d * n2[0] - (t * e2[0]) / l2, q[1] + d * n2[1] - (t * e2[1]) / l2] as Punt,
+      ];
+    }
+    return [[q[0] + M[0], q[1] + M[1]] as Punt];
   });
+}
+
+/** Snijden de open lijnstukken p1-p2 en p3-p4 elkaar (niet alleen in een eindpunt)? */
+function snijden(p1: Punt, p2: Punt, p3: Punt, p4: Punt): boolean {
+  const o = (a: Punt, b: Punt, c: Punt) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  const e = 1e-9;
+  const d1 = o(p3, p4, p1);
+  const d2 = o(p3, p4, p2);
+  const d3 = o(p1, p2, p3);
+  const d4 = o(p1, p2, p4);
+  return ((d1 > e && d2 < -e) || (d1 < -e && d2 > e)) && ((d3 > e && d4 < -e) || (d3 < -e && d4 > e));
+}
+
+/**
+ * SPI2, VV3, V367: kan de omtrek `d` verschoven worden? Nee als de vorm geen oppervlakte heeft, als een verschoven rand
+ * omkeert (een verschuiving naar binnen groter dan de vorm toelaat: de rechthoek 10 × 10 met d = −8) of als de
+ * verschoven omtrek zichzelf snijdt. De aanroeper (de controle van de regel) weigert dan met zijn eigen code.
+ */
+export function verschuivingKan(punten: Punt[], d: number): boolean {
+  const n = punten.length;
+  if (n < 3) return false;
+  const opp = punten.reduce((s, a, i) => s + a[0] * punten[(i + 1) % n]![1] - punten[(i + 1) % n]![0] * a[1], 0);
+  if (Math.abs(opp) < 1e-9) return false;
+  const per = verschuifPerPunt(punten, d);
+  for (let i = 0; i < n; i++) {
+    const a = punten[i]!;
+    const b = punten[(i + 1) % n]!;
+    const ra = per[i]![per[i]!.length - 1]!;
+    const rb = per[(i + 1) % n]![0]!;
+    // de verschoven rand loopt dezelfde kant op als de rand zelf
+    if ((b[0] - a[0]) * (rb[0] - ra[0]) + (b[1] - a[1]) * (rb[1] - ra[1]) < -1e-9) return false;
+  }
+  const u = per.flat();
+  const m = u.length;
+  for (let i = 0; i < m; i++)
+    for (let j = i + 2; j < m; j++) {
+      if (i === 0 && j === m - 1) continue;
+      if (snijden(u[i]!, u[(i + 1) % m]!, u[j]!, u[(j + 1) % m]!)) return false;
+    }
+  return true;
 }
