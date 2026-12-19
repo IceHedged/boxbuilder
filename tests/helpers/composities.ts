@@ -2,12 +2,13 @@
 // de proef per ontwerp. Fase 1: de 19 kaarten × 3 maatvarianten (standaard, alle invoer × 0,8, alle invoer × 1,3).
 // In fase 2 en 3 komen de modulaire bomen en de Magneetdoos erbij (MT2).
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { beeldmodelHash } from "../../scripts/referenties";
 import { berekenPapier } from "../../src/boxbuilder/kern/bekleding/papier";
 import { vulBekleding } from "../../src/boxbuilder/kern/bekleding/toewijzing";
-import { BC, BC_EXTRA } from "../../src/boxbuilder/kern/instructie/controle";
-import { veelhoekenVan } from "../../src/boxbuilder/kern/instructie/raster";
+import { BC, BC_EXTRA, bc2c, BC2C } from "../../src/boxbuilder/kern/instructie/controle";
+import type { Beeldmodel } from "../../src/boxbuilder/kern/instructie/handeling";
+import { metZichtGeheugen, veelhoekenVan } from "../../src/boxbuilder/kern/instructie/raster";
 import { maakBeeldmodel } from "../../src/boxbuilder/kern/instructie/stappen";
 import { BEELDPROEF, BEKEND_IN_BEKLEEDSTAP, beeldproef, type ProefHulp } from "../../src/boxbuilder/kern/instructie/proef";
 import { INVARIANTEN, INV_CODES } from "../../src/boxbuilder/kern/invarianten";
@@ -1284,18 +1285,49 @@ export const BEKEND_092: Readonly<Record<string, { code: string; beelden: readon
   "modulair-mat-007@klein": { code: "BC3", beelden: ["12d", "12e", "12f", "12h", "12i", "12j"], aantal: 12 },
 };
 
-export function proefNieuw(c: Compositie, hash?: (h: MatrixHash) => void): { fouten: Uitkomst; bekend: Record<string, number> } {
+/**
+ * V376, V390 (ronde 0.9.3, versie 0.9.4; O5-1): wat BC2c ("BC2b per beeld") vindt in de ontwerpen van vóór 0.9.4 (de
+ * matrix en de oude kaarten), met de beelden en het aantal per ontwerp. Geteld in stap C (deel C7) op de beeldmodellen
+ * van 0.9.3 (G22: de beelden veranderen niet); per ontwerp, stap en beeld in docs/0.9.4/o51-telling.md. Alleen die
+ * bevindingen tellen apart als "bekend" en mogen alleen dalen. Meer bevindingen, een ander beeld of een ander ontwerp is
+ * rood. De nullijnen en de matrixhashes worden niet herschreven: BC2c staat buiten `CONTROLES`.
+ */
+export const BEKEND_094_PAD = "tests/fixtures/0.9.4/bekend-094.json";
+export const BEKEND_094: Readonly<Record<string, { code: string; beelden: readonly string[]; aantal: number }>> = existsSync(BEKEND_094_PAD) ? (JSON.parse(readFileSync(BEKEND_094_PAD, "utf8")) as Record<string, { code: string; beelden: string[]; aantal: number }>) : {};
+
+/** V390: de bevindingen van BC2c van één ontwerp, gesplitst in wat telt (`rest`) en wat bekend is (BEKEND_094). */
+export function splitsBc2c(id: string, lijst: readonly string[]): { rest: string[]; bekend: number } {
+  const b = BEKEND_094[id];
+  if (!b || lijst.length === 0) return { rest: [...lijst], bekend: 0 };
+  const binnen = lijst.every((f) => b.beelden.some((x) => f.startsWith(`beeld ${x}: `)));
+  return binnen && lijst.length <= b.aantal ? { rest: [], bekend: lijst.length } : { rest: [...lijst], bekend: 0 };
+}
+
+/** O5-1, V390: BC2c op een beeldmodel (met het geheugen van het zicht, zoals de proef). */
+export function proefBc2c(m: Beeldmodel | undefined): string[] {
+  return m ? metZichtGeheugen(() => bc2c(m)) : [];
+}
+
+export function proefNieuw(c: Compositie, hash?: (h: MatrixHash) => void): { fouten: Uitkomst; bekend: Record<string, number>; bc2c: string[] } {
   let model = "geen";
-  const fouten = proef(c, hash ? (m) => (model = beeldmodelHash(m)) : undefined);
+  let beeldmodel: Beeldmodel | undefined;
+  const fouten = proef(c, (m) => {
+    beeldmodel = m;
+    if (hash) model = beeldmodelHash(m);
+  });
   // SD21: de hele lijst fouten van de proef, vóór de splitsing in "telt" en "bekend"
   hash?.(matrixHash(model, fouten));
   const bekend: Record<string, number> = Object.fromEntries(BEKEND_IN_BEKLEEDSTAP.map((k) => [k, 0]));
+  // O5-1, V390: BC2c naast de gehashte lijst; de bekende bevindingen van vóór 0.9.4 tellen apart (BEKEND_094)
+  const ruwBc2c = proefBc2c(beeldmodel);
+  const b094 = splitsBc2c(c.id, ruwBc2c);
+  if (b094.bekend) bekend[BC2C] = b094.bekend;
   let bekleed = new Set<number>();
   try {
     const o = c.maak();
     bekleed = new Set(handleidingStappen(o, berekenTemplate(o)).filter((s) => s.soort === "bekleed").map((s) => s.nummer));
   } catch {
-    return { fouten, bekend };
+    return { fouten, bekend, bc2c: b094.rest };
   }
   for (const code of BEKEND_IN_BEKLEEDSTAP) {
     const [in_, buiten] = [[] as string[], [] as string[]];
@@ -1328,7 +1360,9 @@ export function proefNieuw(c: Compositie, hash?: (h: MatrixHash) => void): { fou
       bekend[b092.code] = (bekend[b092.code] ?? 0) + in_.length;
     }
   }
-  return { fouten, bekend };
+  // V376: de telling van BC2c (stap C, deel C7): elke bevinding, met het id (BC2C_TELLING=<pad>, één JSON-regel per ontwerp)
+  if (process.env.BC2C_TELLING && ruwBc2c.length) appendFileSync(process.env.BC2C_TELLING, JSON.stringify({ id: c.id, bekleed: [...bekleed], bc2c: ruwBc2c }) + "\n");
+  return { fouten, bekend, bc2c: b094.rest };
 }
 
 export const NULLIJN_MODULAIR = "tests/fixtures/0.8.5/nullijn-modulair.json";

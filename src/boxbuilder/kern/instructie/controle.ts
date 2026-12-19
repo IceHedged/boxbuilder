@@ -653,6 +653,39 @@ export function bc2b(m: Beeldmodel, grens = 0.6): string[] {
   return uit;
 }
 
+/**
+ * O5-1, V376, V390 (ronde 0.9.3, versie 0.9.4): "BC2b per beeld". Een beeld dat BC2 of BC2b niet haalt, telt alleen als
+ * zijn EIGEN beeld van achter 60 % haalt: het volgende beeld van de stap, `vanAchter`, met dezelfde soort en groep (KH4).
+ * Een ander beeld van achter in de stap telt niet meer. BC2 en BC2b blijven zoals ze zijn (G16, G22): BC2c meldt alleen
+ * wat de strengere regel méér vindt (een beeld dat BC2 of BC2b nu goedkeurt omdat een vreemd beeld van achter 60 % haalt).
+ * Wat BC2 of BC2b al meldt, meldt BC2c niet nog eens. Zoals BC2 beoordeelt BC2c ook de beelden van achter (op de meting
+ * van BC2); zoals BC2b niet bij een snijbeeld of een beeld van achter (op de meting van BC2b).
+ * Een eigen code, buiten `BC_EXTRA`: de matrixhashes van de oude ontwerpen blijven gelijk (V390).
+ */
+export const BC2C = "BC2c";
+export function bc2c(m: Beeldmodel, grens = 0.6): string[] {
+  const uit: string[] = [];
+  for (const s of m.stappen) {
+    // (de metingen van BC2 en BC2b, ongewijzigd)
+    const z2 = s.beelden.map((b) => (heeftDoel(b) ? zichtDeel(veelhoekenVan(b), doelVan(b), b.camera) : 1));
+    const z2b = s.beelden.map((b) => {
+      if (!heeftDoel(b) || b.soort === "snijden") return 1;
+      const doel = doelVan(b);
+      return zichtDeel(veelhoekenVan(b).map((v) => (doel(v) ? v : { ...v, geest: false })), doel, b.camera);
+    });
+    s.beelden.forEach((b, i) => {
+      const volgende = s.beelden[i + 1];
+      // O5-1, V390: het eigen beeld van achter (KH4): direct erna, dezelfde handeling (soort) en groep
+      const eigen = (z: number[]) => !!volgende?.vanAchter && volgende.soort === b.soort && volgende.groep === b.groep && z[i + 1]! >= grens;
+      // de oude regel van BC2 en BC2b: elk beeld van achter van dezelfde soort in de stap
+      const ander = (z: number[]) => s.beelden.some((x, j) => j !== i && x.vanAchter && x.soort === b.soort && z[j]! >= grens);
+      if (z2[i]! < grens && !eigen(z2) && ander(z2)) uit.push(`${fmt(b)}: ${Math.round(z2[i]! * 100)} % zichtbaar; geen eigen beeld van achter`);
+      else if (!b.vanAchter && z2b[i]! < grens && !eigen(z2b) && ander(z2b)) uit.push(`${fmt(b)}: ${Math.round(z2b[i]! * 100)} % zichtbaar als de geest afdekt; geen eigen beeld van achter`);
+    });
+  }
+  return uit;
+}
+
 /** Het oppervlak (mm²) van een veelhoek in de ruimte. */
 function oppervlak3(p: Vec3[]): number {
   const s: Vec3 = [0, 0, 0];

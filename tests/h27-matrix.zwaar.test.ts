@@ -37,7 +37,10 @@ describe("MT2: de matrix van de modulaire doos (zwaar)", () => {
       const t = telling(uit.fouten);
       const fout = CONTROLES.filter((code) => t[code]! > 0);
       if (fout.length) rood.push(`${c.id}: ${fout.map((code) => `${code} ${t[code]} (${uit.fouten[code]![0]})`).join("; ")}`);
+      // O5-1, V390 (ronde 0.9.3, versie 0.9.4): BC2c, "BC2b per beeld", naast de gehashte lijst; bekend: BEKEND_094
+      if (uit.bc2c.length) rood.push(`${c.id}: BC2c ${uit.bc2c.length} (${uit.bc2c[0]})`);
       expect(fout.map((code) => `${code}: ${uit.fouten[code]![0]}`), c.id).toEqual([]);
+      expect(uit.bc2c, `${c.id}: BC2c`).toEqual([]);
       if (oud?.perOntwerp[c.id]) for (const code of BEKEND_IN_BEKLEEDSTAP) expect(uit.bekend[code], `${code} (bekend)`).toBeLessThanOrEqual(oud.perOntwerp[c.id]![code] ?? 0);
       // SD22: het beeldmodel en de lijst fouten zijn gelijk aan de matrixhash (G15)
       if (hashRef?.[c.id]) {

@@ -114,6 +114,9 @@ export function steunenPlaatsen(c: ReceptContext, s: Samenvoeging, uit: Beelden,
     b.lijm = lijm;
     b.doel = doel;
     b.inBak = true;
+    // O5-1 (ronde 0.9.3, versie 0.9.4; O-093-12): haalt de steun in de camera van de groep geen 60 % als de geest afdekt
+    // (BC2b), dan kiest dit beeld de camera op die meting, zoals V274 en V312 (alleen herzien, G22)
+    if (herzien(c.r)) b.kiesZicht = true;
     if (flappen.length) b.papier = flappen.map((f) => ({ ...f, punten: f.punten.map((q) => plus(q, maal(OMHOOG, d))) }));
     geplaatst.push(...blokken);
   });
