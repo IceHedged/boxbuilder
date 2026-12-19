@@ -7,8 +7,7 @@ import { beeldmodelHash } from "../../scripts/referenties";
 import { berekenPapier } from "../../src/boxbuilder/kern/bekleding/papier";
 import { vulBekleding } from "../../src/boxbuilder/kern/bekleding/toewijzing";
 import { BC, BC_EXTRA, bc2c, BC2C } from "../../src/boxbuilder/kern/instructie/controle";
-import type { Beeldmodel } from "../../src/boxbuilder/kern/instructie/handeling";
-import { metZichtGeheugen, veelhoekenVan } from "../../src/boxbuilder/kern/instructie/raster";
+import { veelhoekenVan } from "../../src/boxbuilder/kern/instructie/raster";
 import { maakBeeldmodel } from "../../src/boxbuilder/kern/instructie/stappen";
 import { BEELDPROEF, BEKEND_IN_BEKLEEDSTAP, beeldproef, type ProefHulp } from "../../src/boxbuilder/kern/instructie/proef";
 import { INVARIANTEN, INV_CODES } from "../../src/boxbuilder/kern/invarianten";
@@ -139,7 +138,7 @@ export function proefLicht(c: Compositie): { o?: Ontwerp; r?: TemplateResultaat;
  * beeldcontroles, zoals tests/h25-beeldcontrole-08 en -081: BC1–BC15 (BC8 op de beelden zonder overlap van karton),
  * BC16, het reservebeeld en de extra controles.
  */
-export function proef(c: Compositie, zie?: ProefHulp["zie"]): Uitkomst {
+export function proef(c: Compositie, zie?: ProefHulp["zie"], ook?: ProefHulp["ook"]): Uitkomst {
   const { o, r, fouten } = proefLicht(c);
   if (!o || !r) return fouten;
   // één bron met de controle tijdens het ontwerpen (MU11): kern/instructie/proef.ts
@@ -156,6 +155,8 @@ export function proef(c: Compositie, zie?: ProefHulp["zie"]): Uitkomst {
     labels: (m) => bc39(m, tk),
     // SD21 (bouwplan 0.8.8): het beeldmodel voor de matrixhash
     ...(zie ? { zie } : {}),
+    // O5-1, V390: BC2c in hetzelfde geheugen van het zicht als de beeldproef (SD13)
+    ...(ook ? { ook } : {}),
   });
   for (const code of BEELDPROEF) fouten[code] = f[code]!;
   return fouten;
@@ -1303,23 +1304,31 @@ export function splitsBc2c(id: string, lijst: readonly string[]): { rest: string
   return binnen && lijst.length <= b.aantal ? { rest: [], bekend: lijst.length } : { rest: [...lijst], bekend: 0 };
 }
 
-/** O5-1, V390: BC2c op een beeldmodel (met het geheugen van het zicht, zoals de proef). */
-export function proefBc2c(m: Beeldmodel | undefined): string[] {
-  return m ? metZichtGeheugen(() => bc2c(m)) : [];
+/** V376: de nummers van de bekleedstappen van een ontwerp (leeg als het ontwerp niet te maken is). */
+export function bekleedStappen(c: Compositie): Set<number> {
+  try {
+    const o = c.maak();
+    return new Set(handleidingStappen(o, berekenTemplate(o)).filter((s) => s.soort === "bekleed").map((s) => s.nummer));
+  } catch {
+    return new Set();
+  }
 }
 
 export function proefNieuw(c: Compositie, hash?: (h: MatrixHash) => void): { fouten: Uitkomst; bekend: Record<string, number>; bc2c: string[] } {
   let model = "geen";
-  let beeldmodel: Beeldmodel | undefined;
-  const fouten = proef(c, (m) => {
-    beeldmodel = m;
-    if (hash) model = beeldmodelHash(m);
-  });
+  // O5-1, V390: BC2c naast de gehashte lijst, in het geheugen van het zicht van de beeldproef (SD13)
+  let ruwBc2c: string[] = [];
+  const fouten = proef(
+    c,
+    (m) => {
+      if (hash) model = beeldmodelHash(m);
+    },
+    (m) => (ruwBc2c = bc2c(m)),
+  );
   // SD21: de hele lijst fouten van de proef, vóór de splitsing in "telt" en "bekend"
   hash?.(matrixHash(model, fouten));
   const bekend: Record<string, number> = Object.fromEntries(BEKEND_IN_BEKLEEDSTAP.map((k) => [k, 0]));
-  // O5-1, V390: BC2c naast de gehashte lijst; de bekende bevindingen van vóór 0.9.4 tellen apart (BEKEND_094)
-  const ruwBc2c = proefBc2c(beeldmodel);
+  // de bekende bevindingen van BC2c van vóór 0.9.4 tellen apart (BEKEND_094)
   const b094 = splitsBc2c(c.id, ruwBc2c);
   if (b094.bekend) bekend[BC2C] = b094.bekend;
   let bekleed = new Set<number>();

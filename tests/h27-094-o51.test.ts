@@ -9,13 +9,15 @@ import { existsSync, readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import { BC, BC_EXTRA, bc2, bc2b, bc2c, BC2C } from "../src/boxbuilder/kern/instructie/controle";
 import { nieuwBeeld, type Beeld, type BeeldDeel, type Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
+import { maakGeesten } from "../src/boxbuilder/kern/instructie/camera";
 import { KLEUR } from "../src/boxbuilder/kern/instructie/kleur";
 import { BEELDPROEF } from "../src/boxbuilder/kern/instructie/proef";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import type { Blok3D, Vec3 } from "../src/boxbuilder/kern/ruimte";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
-import { BEKEND_094, BEKEND_094_PAD, CONTROLES, matrixHash, schaal, splitsBc2c } from "./helpers/composities";
+import { metZichtGeheugen } from "../src/boxbuilder/kern/instructie/raster";
+import { BEKEND_094, BEKEND_094_PAD, CONTROLES, matrixHash, proef, schaal, splitsBc2c } from "./helpers/composities";
 
 const doos = (id: string, min: Vec3, max: Vec3): Blok3D => ({ id, code: id, groep: "bak", materiaal: "karton", min, max });
 const deel = (b: Blok3D, rol: BeeldDeel["rol"] = "rest", geest = false): BeeldDeel => ({ blok: b, rol, ...(geest ? { geest: true } : {}) });
@@ -93,6 +95,26 @@ describe("V390, G22: BC2c staat buiten de gehashte lijst", () => {
   });
 });
 
+describe("V390, SD13: BC2c in het geheugen van het zicht van de beeldproef (haak `ook`)", () => {
+  it("`ook` krijgt na de controles hetzelfde beeldmodel als `zie`, één keer; BC2c is daar gelijk aan BC2c los", () => {
+    const gezien: Beeldmodel[] = [];
+    const ook: Beeldmodel[] = [];
+    let binnen: string[] = [];
+    proef(
+      { id: "ladedoos", kaart: "ladedoos", variant: "standaard", maak: () => voorbeeld("ladedoos") },
+      (m) => gezien.push(m),
+      (m) => {
+        ook.push(m);
+        binnen = bc2c(m);
+      },
+    );
+    expect(gezien).toHaveLength(1);
+    expect(ook).toEqual([gezien[0]]);
+    expect(ook[0]).toBe(gezien[0]);
+    expect(binnen).toEqual(metZichtGeheugen(() => bc2c(gezien[0]!)));
+  });
+});
+
 describe("V376, V390: BEKEND_094, de telling van BC2c in de oude ontwerpen", () => {
   it("de lijst staat in een eigen bestand; elk ontwerp met de beelden en het aantal", () => {
     expect(existsSync(BEKEND_094_PAD)).toBe(true);
@@ -143,5 +165,12 @@ describe("O5-1, O-093-12: de camera op de meting van BC2b (alleen herzien)", () 
     const b = s!.beelden.find((x) => !x.vanAchter && x.camera !== s!.beelden[0]!.camera)!;
     expect(b.soort).toBe("plaatsen");
     expect(bc2b({ ...m, stappen: [{ ...s!, beelden: [b] }] })).toEqual([]);
+    // het geval van O-093-12 zelf: in de camera van de groep (met de geesten van die camera, zoals camera.ts meet)
+    // haalt dit beeld als de geest afdekt 59 % (geen 60 %)
+    const kopie: Beeld = { ...b, camera: s!.beelden[0]!.camera, delen: b.delen.map(({ geest: _g, vol, doorsnede: _d, ...d }) => ({ ...d, blok: vol ?? d.blok })), papier: b.papier.map(({ geest: _g, ...p }) => ({ ...p })) };
+    maakGeesten(kopie, 90, !!kopie.inBak);
+    const inGroep = bc2b({ ...m, stappen: [{ ...s!, beelden: [kopie] }] });
+    expect(inGroep).toHaveLength(1);
+    expect(inGroep[0]).toMatch(/: 59 % zichtbaar als de geest afdekt$/);
   });
 });

@@ -24,6 +24,11 @@ export interface ProefHulp {
   meet?: (deel: ProefDeel, ms: number) => void;
   /** SD21 (bouwplan 0.8.8): het beeldmodel van de proef, voor de matrixhash. Alleen lezen. */
   zie?: (model: ReturnType<typeof maakBeeldmodel>["model"]) => void;
+  /**
+   * O5-1, V390 (ronde 0.9.3, versie 0.9.4): een extra controle op het beeldmodel, ná de beeldproef en in hetzelfde
+   * geheugen van het zicht (SD13), zodat het zicht van elk beeld één keer gerekend wordt (BC2c). Alleen lezen.
+   */
+  ook?: (model: ReturnType<typeof maakBeeldmodel>["model"]) => void;
 }
 
 /** SD1: de delen van de proef waarvan `npm run meet` de tijd toont (het template meet de aanroeper). */
@@ -66,6 +71,7 @@ export function beeldproef(o: Ontwerp, r: TemplateResultaat, hulp: ProefHulp): R
       const extra = beeldcontroleExtra(model, ctx, hulp.regels, hulp.labels);
       for (const code of BC_EXTRA) fouten[code] = extra[code];
       klok("extra");
+      hulp.ook?.(model);
     });
     if (alleBeelden(model).length === 0) fouten.N45!.push("geen beelden");
   } catch (e) {
