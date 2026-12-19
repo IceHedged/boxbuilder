@@ -54,6 +54,16 @@ const kader = (ls: { van: { x: number; y: number }; naar: { x: number; y: number
   return { l: Math.max(...xs) - Math.min(...xs), b: Math.max(...ys) - Math.min(...ys) };
 };
 const r2 = (x: number) => Math.round(x * 100) / 100;
+/** BE4: de flap in de echte uitslag: de grootste afstand van een punt van de snijlijnen binnen het gat tot de gatrand. */
+const flapVan = (u: ReturnType<typeof vlakUit>): number => {
+  const deel = u.opties[0]!.delen[0]!.uitslag!;
+  const xs = (deel.gatRanden ?? []).flatMap((l) => [l.van.x, l.naar.x]);
+  const ys = (deel.gatRanden ?? []).flatMap((l) => [l.van.y, l.naar.y]);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const punten = deel.naDrogenSnijden.flatMap((l) => [l.van, l.naar]).filter((q) => q.x > x0 && q.x < x1 && q.y > y0 && q.y < y1);
+  return Math.max(...punten.map((q) => Math.min(q.x - x0, x1 - q.x, q.y - y0, y1 - q.y)));
+};
+const rond = { id: "rond", naam: "Rond", vorm: "cirkel" as const, l: 50, b: 50, h: 20 };
 
 describe("BE1, BE2, BE3: de maten (de Naaidoos, vak 2, het flesje 120 × 40 × 24)", () => {
   it("BE1: de plaat = de netto maat − 2 × 1,0 − 2p, naar beneden op 0,5: 116 × 147 (exact 116,2 × 147,2)", () => {
@@ -129,6 +139,13 @@ describe("BE1, V372, V379, V387: de weigeringen", () => {
     const zonderVloer = { ...tweeNiveaus, modulair: { ...tweeNiveaus.modulair!, ruimte: { ...tweeNiveaus.modulair!.ruimte, inhoud: { ...tweeNiveaus.modulair!.ruimte.inhoud, "0.1": [{ hoogte: { waarde: 40, bron: "gebruiker" as const, status: "vastgezet" as const } }, { drager: "kort" as const }] } } } };
     expect(weigering(pasToe(zonderVloer, { soort: "plateau" }, "0.1.1"))).toBe("weiger.plateauCel.reden");
     expect(weigering(pasToe(naaidoos(), { soort: "plateau" }, "0.0.1/0.0.0"))).toBe("weiger.plateauCel.reden");
+    // BE1: een cel met een eigen ruimte (het gereedschap en het bestand) en een cel in een eigen ruimte (het bestand)
+    const eigen = zet(naaidoos(), "0.1", 0, undefined as never, { ruimte: { vakindeling: tweeVakken([1, 1]), inhoud: {} } });
+    expect(weigering(pasToe(eigen, { soort: "plateau" }, "0.1.0"))).toBe("weiger.plateauCel.reden");
+    expect(codes(zet(naaidoos(), "0.1", 0, { soort: "plateau", type: "door", lagen: 2 }, { ruimte: { vakindeling: tweeVakken([1, 1]), inhoud: {} } }))).toContain("plateauCel");
+    const inEigen = zet(naaidoos(), "0.1", 0, undefined as never, { ruimte: { vakindeling: tweeVakken([1, 1]), inhoud: { "0.0": [{ module: { soort: "plateau", type: "door", lagen: 2 } }] } } });
+    expect(codes(inEigen)).toEqual(["plateauCel"]);
+    expect(cellenVan(inEigen).some((c) => c.plateau)).toBe(false);
     // de kaders (een bestand): een valse bodem in het vak, een losse wand ernaast, een plateau in een losse bak
     const pl: Plateau = { soort: "plateau", type: "door", lagen: 2 };
     const vals = metRuimte("leeg", { vakindeling: tweeVakken([1]), inhoud: { "0.0": [{ dek: { soort: "vals" } }, { drager: "rondom", module: pl }] } });
@@ -162,6 +179,33 @@ describe("BE1, V372, V379, V387: de weigeringen", () => {
     expect(weigering(pasToe(naaidoos(), { soort: "plateau", type: "door", lagen: 3, voorwerp: { ...fles, l: 129 } }, "0.1.0"))).toBe("weiger.plateauGat.reden");
     const melding = berekenTemplate(zet(naaidoos(), "0.1", 0, { soort: "plateau", type: "bed", lagen: 1 })).meldingen.find((m) => m.code === "kader-plateauLagen");
     expect(melding?.waarden).toEqual({ vak: 2, niveau: 1 });
+  });
+
+  it("BE1 (voorstel bij V372): geen plateau in een cel met een deurtje en geen deurtje in een cel met een plateau (de aanslag DT5)", () => {
+    const luikjes = voorbeeld("luikjes", "nl");
+    expect(cel(luikjes, "0.2.0").deur).toBeDefined();
+    expect(weigering(pasToe(luikjes, { soort: "plateau", type: "door", lagen: 3, voorwerp: rond }, "0.2.0"))).toBe("weiger.celDeur.reden");
+    expect(weigering(pasToe(luikjes, { soort: "plateau" }, "0.2.0"))).toBe("weiger.celDeur.reden");
+    // uit een bestand: het kader plateauCel; het plateau wordt niet gebouwd (de invarianten blijven heel)
+    const pl: Plateau = { soort: "plateau", type: "door", lagen: 3 };
+    const metBeide = zet(luikjes, "0.2", 0, pl, { deur: cel(luikjes, "0.2.0").deur!.bron });
+    expect(codes(metBeide)).toContain("plateauCel");
+    const r = berekenTemplate(metBeide);
+    expect(r.blokken.some((b) => b.groep === "plateau")).toBe(false);
+    expect(invarianten(r)).toEqual([]);
+    // andersom: het gereedschap deurtje in een cel met een plateau
+    const o = metPlateau("door");
+    expect(weigering(pasToe(o, { soort: "deur", kant: "voor" }, "0.1.0"))).toBe("weiger.celPlateau.reden");
+  });
+
+  it("BE2, VV2: een uitsnede zonder oppervlak (l = b = 0, uit een bestand) is geen gat: alle lagen vol", () => {
+    const leeg = { vorm: "afgerond" as const, x: 58, y: 73.5, l: 0, b: 0, soort: "open" as const };
+    const o = zet(naaidoos(), "0.1", 0, { soort: "plateau", type: "door", lagen: 2, uitsnede: leeg });
+    const m = cel(o, "0.1.0").plateau!.maten;
+    expect(m.gat).toBeUndefined();
+    expect(m.metGat).toBe(0);
+    expect(codes(o)).toEqual([]);
+    expect(berekenTemplate(o).karton.filter((k) => /^P[VG]\d/.test(k.code)).map((k) => [k.code, k.aantal])).toEqual([["PV1", 2]]);
   });
 
   it("de teksten van de weigeringen en de meldingen staan in beide talen", () => {
@@ -259,9 +303,13 @@ describe("BE4, BE5: de stuklijst, de kartonindeling, de steunen en de bekleding"
     expect(rd.bekleding.find((v) => v.id === "plateau.boven")!.extra!.plaat!.gat).toMatchObject({ diepte: 6 });
     expect(plateauFlap(cel(bed, "0.1.0").plateau!.maten, t, 15)).toBe(19);
     expect(plateauFlap(cel(door, "0.1.0").plateau!.maten, t, 15)).toBe(17.25);
+    // de echte uitslag (plaatMetVenster met de diepte): het verste einde van de flap (de binnenste snijlijn) ligt 19 (bed)
+    // en 17,25 (door) binnen de gatrand
+    expect(flapVan(vlakUit(bed, rb, "plateau.boven"))).toBeCloseTo(19, 6);
+    expect(flapVan(vlakUit(door, rd, "plateau.boven"))).toBeCloseTo(17.25, 6);
     const bv = rb.bekleding.find((v) => v.id === "plateau.bedvel")!;
     expect(bv.extra!.plaat).toMatchObject({ lengte: 40, breedte: 120, omslag: 0 });
-    expect(cel(bed, "0.1.0").plateau!.maten.bedvel).toEqual({ lengte: 40, breedte: 120, exact: { lengte: 40.1, breedte: 120.1 } });
+    expect(cel(bed, "0.1.0").plateau!.maten.bedvel).toMatchObject({ lengte: 40, breedte: 120, exact: { lengte: 40.1, breedte: 120.1 } });
     // de onderzijde: L − 4 × B − 4; bij door met een gat 1 groter rondom (zoals VN3, V367)
     expect(rb.bekleding.find((v) => v.id === "plateau.onderzijde")!.extra!.plaat).toMatchObject({ lengte: 112, breedte: 143, omslag: 0 });
     expect(rb.bekleding.find((v) => v.id === "plateau.onderzijde")!.extra!.plaat!.gat).toBeUndefined();
@@ -285,6 +333,59 @@ describe("BE4, BE5: de stuklijst, de kartonindeling, de steunen en de bekleding"
     expect(rb.modulair!.plateaus).toHaveLength(1);
     expect(rb.modulair!.plateaus![0]).toMatchObject({ id: "plateau", codes: { vol: "PV1", gat: "PG1" }, exemplaren: [{ pad: "0.1.0", vak: 2, niveau: 1, steunen: "steunen.plateau.bak.2.1" }] });
     expect((rb.lades ?? []).find((l) => l.id === "plateau.0.1.0")).toMatchObject({ richting: [0, 1, 0], naDeksel: true });
+  });
+});
+
+describe("BE4: het bedvel in de vorm van het gat; BE1–BE5: een soort per steun", () => {
+  it("BE4: bij een cirkel Ø 50 (gat 52,5) is het bedvel een cirkel: het gat − 2p − 2 × 1 (50 × 50), binnen het beklede bed", () => {
+    const o = pasToe(naaidoos(), { soort: "plateau", type: "bed", lagen: 3, voorwerp: rond }, "0.1.0") as Ontwerp;
+    const m = cel(o, "0.1.0").plateau!.maten;
+    expect([m.gat!.vorm.l, m.gat!.vorm.b]).toEqual([52.5, 52.5]);
+    expect(m.bedvel).toMatchObject({ lengte: 50, breedte: 50 });
+    // de omtrek (in de assen van het vel) ligt ten minste 1 binnen de beklede rand van het bed (straal 26,25 − p = 26,05)
+    // om het midden (25, 25), en binnen de afgeronde maat 50 × 50
+    const afstand = m.bedvel!.omtrek!.map(([x, y]) => Math.hypot(x - 25, y - 25));
+    expect(m.bedvel!.omtrek!.length).toBeGreaterThan(8);
+    expect(Math.max(...afstand)).toBeLessThanOrEqual(26.25 - p - 1 + 1e-6);
+    expect(Math.min(...afstand)).toBeGreaterThan(24.5);
+    expect(m.bedvel!.omtrek!.every(([x, y]) => x >= -1e-6 && x <= 50 + 1e-6 && y >= -1e-6 && y <= 50 + 1e-6)).toBe(true);
+    // de uitslag van het vlak: dezelfde vorm, 50 × 50
+    const r = berekenTemplate(o);
+    const deel = vlakUit(o, r, "plateau.bedvel").opties[0]!.delen[0]!.uitslag!;
+    const xs = deel.contour.map((q) => q.x);
+    const ys = deel.contour.map((q) => q.y);
+    for (const maat of [Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)]) {
+      expect(maat).toBeLessThanOrEqual(50 + 1e-6);
+      expect(maat).toBeGreaterThan(49.9);
+    }
+    expect(deel.contour.length).toBeGreaterThan(8);
+    // het flesje (afgerond, straal 5): 120 × 40; de hoek een boog met straal 5 − 1,25 (p + 1 + de helft van 0,1), binnen de beklede rand − 1
+    const f = cel(metPlateau("bed"), "0.1.0").plateau!.maten.bedvel!;
+    expect([f.lengte, f.breedte]).toEqual([40, 120]);
+    const hoek = f.omtrek!.filter(([x, y]) => x < 5 && y < 5).map(([x, y]) => Math.hypot(x - 3.75, y - 3.75));
+    expect(hoek.length).toBeGreaterThan(0);
+    expect(Math.max(...hoek)).toBeLessThanOrEqual(3.75 + 1e-3);
+  });
+
+  it("twee gelijke vakken met hetzelfde voorwerp maar een andere hoogte h: twee soorten, elk met hun eigen steun en P", () => {
+    const klein = { ...fles, l: 40, b: 20 };
+    const met = (h1: number, h2: number): Ontwerp => {
+      const een = pasToe(metRuimte("leeg", { vakindeling: tweeVakken([1, 1]), inhoud: {} }), { soort: "plateau", type: "door", lagen: 3, voorwerp: { ...klein, h: h1 } }, "0.0.0") as Ontwerp;
+      return pasToe(een, { soort: "plateau", type: "door", lagen: 3, voorwerp: { ...klein, h: h2 } }, "0.1.0") as Ontwerp;
+    };
+    const o = met(24, 40);
+    const zelfde = met(24, 24);
+    expect(cel(o, "0.0.0").netto).toEqual(cel(o, "0.1.0").netto);
+    expect(codes(o)).toEqual([]);
+    const r = berekenTemplate(o);
+    const soorten = r.modulair!.plateaus!;
+    expect(soorten.map((s) => s.id)).toEqual(["plateau1", "plateau2"]);
+    expect(soorten.map((s) => [s.maten.steun, s.maten.P])).toEqual([[20, 26.6], [36, 42.6]]);
+    expect(soorten.map((s) => s.exemplaren.length)).toEqual([1, 1]);
+    // gelijke steunen: één soort, × 2
+    const rz = berekenTemplate(zelfde);
+    expect(rz.modulair!.plateaus!.map((s) => [s.id, s.exemplaren.length])).toEqual([["plateau", 2]]);
+    expect(invarianten(r)).toEqual([]);
   });
 });
 

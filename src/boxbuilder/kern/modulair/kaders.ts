@@ -109,7 +109,7 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
       }
       // H27.27, BE1, V372, V387 (0.9.4): het plateau van grijsbord: alleen in een cel van de doos (niet in een losse bak
       // of een eigen ruimte), met een vloer (de bodem of een tussenbodem, zoals IZ12), niet in een vak met een valse
-      // bodem en niet naast een losse wand (plateauCel; vóór valsNiveau: één oorzaak, één melding). Daarna BE2 (een bed
+      // bodem, niet naast een losse wand en niet met een deurtje (voorstel bij V372: de aanslag DT5) (plateauCel; vóór valsNiveau: één oorzaak, één melding). Daarna BE2 (een bed
       // heeft ten minste 2 lagen), BE3 (het voorwerp ten hoogste Hc − 3) en OP3 (het gat ten minste 8 tot de rand)
       for (const n of v.niveaus) {
         const pl = plateauIn(n.bron);
@@ -118,7 +118,7 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
         const zonderVloer = n.niveau > 0 && !v.niveaus[n.niveau - 1]!.bron.dek;
         const vals = v.niveaus.some((x) => x.bron.dek?.soort === "vals");
         const losseWand = (r.bron.losseWanden ?? []).some((i) => v.rij === i || v.rij === i + 1);
-        if (r.pad !== "" || n.bron.ruimte || zonderVloer || vals || losseWand || !n.plateau) uit.push({ code: "plateauCel", pad: n.pad, waarden });
+        if (r.pad !== "" || n.bron.ruimte || n.bron.deur || zonderVloer || vals || losseWand || !n.plateau) uit.push({ code: "plateauCel", pad: n.pad, waarden });
         else if (pl.type === "bed" && pl.lagen < 2) uit.push({ code: "plateauLagen", pad: n.pad, waarden });
         else if (n.plateau.maten.h > n.plateau.maten.Hc - PLATEAU_REGELS.vrij + eps) uit.push({ code: "plateauHoog", pad: n.pad, waarden });
         else if (n.plateau.maten.gatRand !== undefined && n.plateau.maten.gatRand < PLATEAU_REGELS.rand - eps) uit.push({ code: "plateauGat", pad: n.pad, waarden });

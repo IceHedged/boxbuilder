@@ -478,10 +478,11 @@ export function ruimteMaten(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: num
         // IZ12: een inzet staat op de vloer van een cel van de doos of van een losse bak; onder richels tussen de richels
         const inzet = inzetIn(n.bron);
         if (inzet) return { ...cel, inzet: inzetInCel(inzet, n.bakRuimte ?? { lengte: n.netto.lengte, breedte: n.netto.breedte, x: n.x, y: n.y }, n.moduleHoogte ?? n.netto.hoogte) };
-        // H27.27, BE1, V387: een plateau van grijsbord in een cel van de doos (in een losse bak of een eigen ruimte: het
-        // kader plateauCel); de steunen rondom staan in de netto ruimte van de cel, Hc tot de onderkant van een richel (DR3)
+        // H27.27, BE1, V387: een plateau van grijsbord in een cel van de doos (in een losse bak, een eigen ruimte of naast
+        // een deurtje (voorstel bij V372: de aanslag DT5 ligt in de cel): het kader plateauCel); de steunen rondom staan in
+        // de netto ruimte van de cel, Hc tot de onderkant van een richel (DR3)
         const plateau = plateauIn(n.bron);
-        if (plateau && voor.length === 0) return { ...cel, plateau: plateauInCel(plateau, n, t, p) };
+        if (plateau && voor.length === 0 && !deurIn(n.bron)) return { ...cel, plateau: plateauInCel(plateau, n, t, p) };
         const bron = bakIn(n.bron);
         if (!bron) return cel;
         // MR19: een schuifbak schuift langs de lange zijden van zijn vak, over de steunen (MR13)

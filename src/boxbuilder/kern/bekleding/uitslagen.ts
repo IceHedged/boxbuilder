@@ -28,6 +28,7 @@ import {
   plaatMetVenster,
   plaatMetBoog,
   spiegelMetBoog,
+  velMetOmtrek,
   spiegelMetVenster,
   binnenVelKeuzes,
   omtrekSneden,
@@ -326,6 +327,8 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
       // GP3, SF3, V360 (O-093-4): de duimuitsparing van een schuifdeksel: in het bovenvel de boog met de flappen van BK4;
       // in de spiegel een vooraf uitgesneden boog
       if (p.boog) deel = omslag > 0 ? plaatMetBoog(deel, p.boog, p.lengte, p.breedte, omslag, t) : spiegelMetBoog(deel, p.boog, p.lengte, p.breedte);
+      // H27.28, BE4 (0.9.4): een vel zonder omslag met een eigen vorm (het bedvel): de contour is de omtrek
+      if (p.omtrek && omslag === 0) deel = velMetOmtrek(deel, p.omtrek, p.breedte);
       return { opties: enkel("rechthoek", [alsDeel(laag, deel, "plaat")]), meldingen };
     }
   }

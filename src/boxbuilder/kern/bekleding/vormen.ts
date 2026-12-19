@@ -975,6 +975,16 @@ export function plaatMetBoog(u: Uitslagdeel, boog: { rand: "achter" | "voor" | "
  * GP3, SF3, V360 (zoals VN3): de spiegel van een schuifdeksel met de duimuitsparing: de boog vooraf uitgesneden (sneden in
  * stappen van 10°). De spiegel ligt met de lijmkant naar de lezer onder de plaat: niet gespiegeld; de voorrand onder.
  */
+/**
+ * H27.28, BE4 (0.9.4): een vel zonder omslag met een eigen vorm (het bedvel van een plateau): de contour is de omtrek (x
+ * vanaf links, y vanaf de voorrand; zoals spiegelMetVenster), in dezelfde draairichting als de rechthoek van plaatMetOmslag.
+ */
+export function velMetOmtrek(u: Uitslagdeel, omtrek: readonly [number, number][], breedte: number): Uitslagdeel {
+  const q: Punt[] = omtrek.map(([x, y]) => ({ x, y: breedte - y }));
+  const opp = q.reduce((s, a, i) => s + a.x * q[(i + 1) % q.length]!.y - q[(i + 1) % q.length]!.x * a.y, 0);
+  return { ...u, contour: opp < 0 ? q.reverse() : q };
+}
+
 export function spiegelMetBoog(u: Uitslagdeel, boog: { rand: "achter" | "voor" | "links" | "rechts"; midden: number; straal: number }, lengte: number, breedte: number): Uitslagdeel {
   const b = plaatBoog(boog, lengte, breedte);
   const U = (p: [number, number]): Punt => ({ x: p[0], y: breedte - p[1] });

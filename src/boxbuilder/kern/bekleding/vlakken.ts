@@ -183,6 +183,11 @@ export interface VlakExtra {
      * de linkerrand, y vanaf de voorrand), het midden langs die rand (vanaf links of vanaf de voorrand) en de straal.
      */
     boog?: { rand: "achter" | "voor" | "links" | "rechts"; midden: number; straal: number };
+    /**
+     * H27.28, BE4 (0.9.4): een vel zonder omslag met een eigen vorm (het bedvel van een plateau): de omtrek in de assen van
+     * het vel (x vanaf links, y vanaf de voorrand), binnen lengte × breedte. Zonder: de rechthoek (G22).
+     */
+    omtrek?: [number, number][];
   };
   /**
    * H27.27, SPI2, V385 (0.9.4): het venster in het binnenvel van het deksel van de basisdoos voor de acrylspiegel: in het

@@ -3,6 +3,7 @@
 // gereedschap dat een kader van MA8 zou breken, verandert niets. Geen DOM.
 import { bewerk, type Bewerking } from "../bouwstenen/vakindeling";
 import { EEN_VAK } from "../templates/lades";
+import { dikten } from "../templates/gemeen";
 import type { Ontwerp, Parameter, Vakindeling } from "../ontwerp";
 import type { Uitsnede } from "../bouwstenen/inzet";
 import type { Voorwerp } from "../bouwstenen/uitsnede";
@@ -478,6 +479,8 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
           // valse bodem en de losse wand: het kader plateauCel hieronder, MR22)
           const oud = plateauIn(cel.niveau);
           if (cel.bakken > 0) return weiger("plateauCel");
+          // voorstel bij V372: niet in een cel met een deurtje (de aanslag DT5 en de steunen botsen; zoals een lade, DT1)
+          if (deurIn(cel.niveau)) return weiger("celDeur");
           if (!oud && (bak || ladeIn(cel.niveau) || inzetIn(cel.niveau) || cel.niveau.ruimte)) return weiger("plateauCel");
           if (cel.stap.niveau > 0 && !cel.niveaus[cel.stap.niveau - 1]?.dek) return weiger("plateauCel");
           let pl: Plateau = { soort: "plateau", type: g.type ?? oud?.type ?? "bed", lagen: g.lagen ?? oud?.lagen ?? 3, ...(oud?.uitsnede ? { uitsnede: oud.uitsnede } : {}), ...(oud?.speling ? { speling: oud.speling } : {}) };
@@ -489,7 +492,7 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
           else if (g.voorwerp) {
             const netto = cellenVan(o).find((c) => c.pad === pad)?.netto;
             if (!netto) return weiger("plateauCel");
-            pl = { ...pl, uitsnede: plateauUitsnede(g.voorwerp, plateauPlaat(netto, 0.2)) };
+            pl = { ...pl, uitsnede: plateauUitsnede(g.voorwerp, plateauPlaat(netto, dikten(o).p)) };
           }
           nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, module: pl } : n)));
           break;
@@ -840,6 +843,8 @@ function metDeur(o: Ontwerp, m: Modulair, pad: string, kant?: Kant, scharnier?: 
   if (ladeIn(cel.niveau)) return weiger("deurLade");
   // V116 (stap M): een cel met een losse bak heeft geen deurtje: de aanslag (DT5) steekt in de cel
   if (bakIn(cel.niveau)) return weiger("celVol");
+  // BE1, V379, voorstel bij V372: een cel met een plateau heeft geen deurtje (de aanslag DT5 botst met de steunen rondom)
+  if (plateauIn(cel.niveau)) return weiger("celPlateau");
   const oud = deurIn(cel.niveau);
   // MU18: een klik op een verticale rand van het deurtje: alleen de scharnierzijde
   if (oud && scharnier && !kant && schot === undefined) return wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, deur: { ...oud, scharnier } } : n)));

@@ -39,6 +39,11 @@ export interface PlateauPlaat {
   exact: { lengte: number; breedte: number };
 }
 
+/** BE4: het bedvel: de maat (de omvattende rechthoek, naar beneden op 0,5) en de vorm (de omtrek in de assen van het vel). */
+export interface PlateauBedvel extends PlateauPlaat {
+  omtrek: [number, number][];
+}
+
 /** H27.27, BE1, DK6: de plaat = de netto maat van de cel − 2 × 1,0 − 2p, naar beneden op 0,5; alle lagen even groot. */
 export function plateauPlaat(vlak: { lengte: number; breedte: number }, p: number): PlateauPlaat {
   const exact = { lengte: r6(vlak.lengte - 2 * PLATEAU_REGELS.spleet - 2 * p), breedte: r6(vlak.breedte - 2 * PLATEAU_REGELS.spleet - 2 * p) };
@@ -75,8 +80,11 @@ export interface PlateauMaten {
   steun: number;
   /** BE3: de echte bovenkant van het beklede plateau boven de vloer van de cel. */
   P: number;
-  /** BE4: het bedvel op de bodem van het bed (alleen bed met een gat): het gat − 2p − 2 × 1, naar beneden op 0,5. */
-  bedvel?: PlateauPlaat;
+  /**
+   * BE4: het bedvel op de bodem van het bed (alleen bed met een gat): het gat − 2p − 2 × 1, naar beneden op 0,5. De vorm
+   * van het gat, naar binnen verschoven (voorstel bij BE4: zo ligt ook een cirkel of een afgeronde hoek op de bodem).
+   */
+  bedvel?: PlateauBedvel;
 }
 
 /** BE3, V373: de speling: die van het plateau (B15), anders die van de uitsnede (IZ5), anders 1,0. */
@@ -99,9 +107,14 @@ export function plateauGatVorm(bron: Plateau, p: number): Vorm | undefined {
   return { vorm: u.vorm, x: u.x, y: u.y, l, b, ...(u.straal !== undefined ? { straal: u.straal } : {}), ...(punten ? { punten: punten.map(([x, y]) => [x, y] as [number, number]) } : {}), ...(u.draai ? { draai: u.draai } : {}), ...(u.bron ? { bron: u.bron } : {}) };
 }
 
-/** BE2, VV2: het gat in de plaat: de omtrek (VV2) en de omvattende rechthoek. */
-function gatVan(vorm: Vorm): PlateauGat {
+/** VV2: de oppervlakte van een omtrek (de schoenveterformule). */
+const oppervlak = (q: readonly [number, number][]): number => Math.abs(q.reduce((s, a, i) => s + a[0] * q[(i + 1) % q.length]![1] - q[(i + 1) % q.length]![0] * a[1], 0)) / 2;
+
+/** BE2, VV2: het gat in de plaat: de omtrek (VV2) en de omvattende rechthoek. Een omtrek zonder oppervlak is geen gat (zoals OP3, VV2 bij een vrij gat). */
+function gatVan(vorm: Vorm): PlateauGat | undefined {
+  if (!(vorm.l > 0) || !(vorm.b > 0)) return undefined;
   const omtrek = omtrekVan(vorm, BOOG_VV2).map(([x, y]) => [r6(x), r6(y)] as [number, number]);
+  if (omtrek.length < 3 || oppervlak(omtrek) < 1e-6) return undefined;
   const xs = omtrek.map((q) => q[0]);
   const ys = omtrek.map((q) => q[1]);
   const x = Math.min(...xs);
@@ -119,6 +132,7 @@ export function plateauMaten(bron: Plateau, vlak: { lengte: number; breedte: num
   const R = PLATEAU_REGELS;
   const plaat = plateauPlaat(vlak, p);
   const vorm = plateauGatVorm(bron, p);
+  // BE2, VV2: een uitsnede zonder oppervlak (uit een bestand) is geen gat: alle lagen vol
   const gat = vorm ? gatVan(vorm) : undefined;
   const n = bron.lagen;
   // BE2: bed: de onderste laag is vol; door: alle lagen hebben het gat
@@ -135,8 +149,7 @@ export function plateauMaten(bron: Plateau, vlak: { lengte: number; breedte: num
   const P = r6(steun > 0 ? steun + p + dik : dik);
   const gatRand = gat ? r6(Math.min(gat.x, gat.y, plaat.lengte - gat.x - gat.l, plaat.breedte - gat.y - gat.b)) : undefined;
   // BE4: het bedvel: het gat − 2p − 2 × 1, naar beneden op 0,5 (in de assen van de plaat)
-  const bedvelExact = gat && bron.type === "bed" && metGat > 0 ? { lengte: r6(gat.l - 2 * p - 2 * R.bedvel), breedte: r6(gat.b - 2 * p - 2 * R.bedvel) } : undefined;
-  const bedvel = bedvelExact ? { lengte: rondKarton(bedvelExact.lengte, "in"), breedte: rondKarton(bedvelExact.breedte, "in"), exact: bedvelExact } : undefined;
+  const bedvel = gat && bron.type === "bed" && metGat > 0 ? bedvelVan(gat, p) : undefined;
   return {
     type: bron.type,
     lagen: n,
@@ -153,6 +166,25 @@ export function plateauMaten(bron: Plateau, vlak: { lengte: number; breedte: num
     P,
     ...(bedvel ? { bedvel } : {}),
   };
+}
+
+/**
+ * BE4: het bedvel: het gat − 2p − 2 × 1 (de omvattende rechthoek), naar beneden op 0,5. De vorm: de omtrek van het gat,
+ * naar binnen verschoven met p + 1 en met de helft van het grootste stuk dat het afronden afneemt (zo past de vorm in de
+ * afgeronde maat; bij een rechthoek precies). In de assen van het vel (x langs de lengte van de plaat, y langs de breedte),
+ * midden in de afgeronde maat.
+ */
+function bedvelVan(gat: PlateauGat, p: number): PlateauBedvel {
+  const exact = { lengte: r6(gat.l - 2 * p - 2 * PLATEAU_REGELS.bedvel), breedte: r6(gat.b - 2 * p - 2 * PLATEAU_REGELS.bedvel) };
+  const lengte = rondKarton(exact.lengte, "in");
+  const breedte = rondKarton(exact.breedte, "in");
+  const extra = Math.max(exact.lengte - lengte, exact.breedte - breedte) / 2;
+  const vorm = verschuifOmtrek(gat.omtrek, -(p + PLATEAU_REGELS.bedvel + extra));
+  const xs = vorm.map((q) => q[0]);
+  const ys = vorm.map((q) => q[1]);
+  const dx = lengte / 2 - (Math.min(...xs) + Math.max(...xs)) / 2;
+  const dy = breedte / 2 - (Math.min(...ys) + Math.max(...ys)) / 2;
+  return { lengte, breedte, exact, omtrek: vorm.map(([x, y]) => [r6(x + dx), r6(y + dy)] as [number, number]) };
 }
 
 /**
@@ -226,7 +258,8 @@ export function bouwPlateaus(cellen: PlateauCelPlaats[], uit: ModuleDelen, gastI
   const soorten: { sleutel: string; cellen: PlateauCelPlaats[] }[] = [];
   for (const c of cellen) {
     const m = c.cel.plateau!.maten;
-    const sleutel = JSON.stringify([c.gast, m.type, m.lagen, m.plaat, m.gat?.vorm ?? null]);
+    // BE3, BE5: een andere steun of bovenkant P is een andere soort (een eigen onderdeel en een eigen stap: {h} en {P})
+    const sleutel = JSON.stringify([c.gast, m.type, m.lagen, m.plaat, m.gat?.vorm ?? null, m.steun, m.P]);
     const s = soorten.find((x) => x.sleutel === sleutel);
     if (s) s.cellen.push(c);
     else soorten.push({ sleutel, cellen: [c] });
@@ -287,7 +320,7 @@ export function bouwPlateaus(cellen: PlateauCelPlaats[], uit: ModuleDelen, gastI
       if (m.bedvel && gat && metGat > 0) {
         uit.bekleding.push(
           vlak(`${id}.bedvel`, "binnen", "vrij-plaat", { Lo: m.bedvel.lengte, Wo: t, Ho: m.bedvel.breedte }, ids[0]!.map((bid) => ({ id: bid, zijde: "buiten" as const, alleen: ["boven"] })), "plaatBekleden", {
-            extra: { plaat: { lengte: m.bedvel.lengte, breedte: m.bedvel.breedte, omslag: 0 } },
+            extra: { plaat: { lengte: m.bedvel.lengte, breedte: m.bedvel.breedte, omslag: 0, omtrek: m.bedvel.omtrek.map(([x, y]) => [x, y] as [number, number]) } },
           }),
         );
       }
