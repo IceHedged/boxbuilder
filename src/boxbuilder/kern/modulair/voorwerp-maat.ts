@@ -67,7 +67,10 @@ export function voorwerpNiveau(niveaus: readonly Niveau[]): number {
   return niveaus.length - 1;
 }
 
-/** TS4: het nummer van een vak voor de gebruiker (zoals `nummer` in kaders.ts). */
+/**
+ * TS4: het nummer van een vak voor de gebruiker (zoals `nummer` in kaders.ts). Het nummer telt binnen de eigen ruimte;
+ * daarom geven de meldingen ook `pad` mee (de cel, of bij voorwerpRij de ruimte: "" = de doos), zoals kaderFouten.
+ */
 const nummer = (vi: Vakindeling, rij: number, vak: number) => vi.rijen.slice(0, rij).reduce((s, x) => s + x.vakken.length, 0) + vak + 1;
 
 /** De hoogte van een cel voor wat erin staat: tot de onderkant van een dek of een richel (DK8, DR3), anders netto. */
@@ -172,11 +175,11 @@ function ruimteVraag(r0: Ruimte, rm: RuimteMaten, c: Ctx): RuimteUitkomst {
     if (!werkt(vak)) continue;
     // V374: een melding, de keuze doet niets
     if (kruis) {
-      meldingen.push({ code: "voorwerpKruis", waarden: { vak: nummer(vi, v.rij, v.vak) } });
+      meldingen.push({ code: "voorwerpKruis", waarden: { vak: nummer(vi, v.rij, v.vak), pad: v.niveaus[0]!.pad } });
       continue;
     }
     if (vi.methode === "doorlopend" && (los.includes(v.rij) || los.includes(v.rij - 1))) {
-      meldingen.push({ code: "voorwerpLosseWand", waarden: { vak: nummer(vi, v.rij, v.vak) } });
+      meldingen.push({ code: "voorwerpLosseWand", waarden: { vak: nummer(vi, v.rij, v.vak), pad: v.niveaus[0]!.pad } });
       continue;
     }
     // VM1: het voorwerp + 2 × 1,0 + de marge van de inhoud, naar boven op 0,5; de hoogte ten minste het voorwerp + 3 (IZ7)
@@ -204,7 +207,7 @@ function ruimteVraag(r0: Ruimte, rm: RuimteMaten, c: Ctx): RuimteUitkomst {
       const x = perVak.get(`${ri}.${vk}`)?.voorwerp;
       return x === undefined ? [] : [x];
     });
-    if (bs.length > 1 && Math.max(...bs) - Math.min(...bs) > EPS) meldingen.push({ code: "voorwerpRij", waarden: { rij: ri + 1 } });
+    if (bs.length > 1 && Math.max(...bs) - Math.min(...bs) > EPS) meldingen.push({ code: "voorwerpRij", waarden: { rij: ri + 1, pad: rm.pad } });
   });
   if (perVak.size === 0) return { ruimte: inhoudAnders ? { ...r0, inhoud } : r0, boven, vragen, meldingen, laag };
   // VM2, V375, V389: het voorwerp schrijft vastMm van zijn vak en zijn rij (de grootste haaks op de rij); de rest
@@ -305,7 +308,7 @@ function uitkomst(o: Ontwerp): Uitkomst {
     const cellen = new Map(alleRuimteMaten(doosMatenVan(ontwerp)).flatMap((x) => x.vakken.flatMap((v) => v.niveaus.map((n) => [n.pad, n] as const))));
     for (const l of r.laag) {
       const n = cellen.get(l.pad);
-      if (n && celHoogte(n) < l.h - EPS) meldingen.push({ code: "voorwerpNiveau", waarden: { vak: l.vak, niveau: l.niveau } });
+      if (n && celHoogte(n) < l.h - EPS) meldingen.push({ code: "voorwerpNiveau", waarden: { vak: l.vak, niveau: l.niveau, pad: l.pad } });
     }
   }
   const u: Uitkomst = { ontwerp, vragen: r.vragen, meldingen, doos };

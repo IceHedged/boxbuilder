@@ -142,8 +142,8 @@ describe("VM3: twee voorwerpen in één rij: de rij neemt de grootste en meldt h
   it("het flesje (42) en een pen 140 × 12 × 12 (14): de rij is 42; de melding noemt rij 1", () => {
     const v = voorwerpVragen(twee());
     expect(v.map((x) => x.b)).toEqual([42, 14]);
-    expect(voorwerpMeldingen(twee())).toEqual([{ code: "voorwerpRij", waarden: { rij: 1 } }]);
-    expect(meldingen(twee())).toContainEqual({ code: "voorwerpRij", waarden: { rij: 1 } });
+    expect(voorwerpMeldingen(twee())).toEqual([{ code: "voorwerpRij", waarden: { rij: 1, pad: "" } }]);
+    expect(meldingen(twee())).toContainEqual({ code: "voorwerpRij", waarden: { rij: 1, pad: "" } });
     // A: 122 + 2,4 + 142 = 266,4; + 0,4 → 267
     expect(par(twee(), "Li")).toBe(267);
     // met een tweede (vrije) rij is de rij precies 42
@@ -191,15 +191,30 @@ describe("VM4: de keten in een losse bak (de ruimte, de bak, de cel, de doos)", 
 describe("V374: de methode kruis en een vak naast een losse wand: een melding, de keuze doet niets", () => {
   it("kruis: voorwerpKruis; de doos groeit niet", () => {
     const o = ruimte({ vakindeling: { richting: "lengte", methode: "kruis", rijen: [{ aandeel: 1, vakken: [met(groot), { aandeel: 1 }] }, { aandeel: 1, vakken: [{ aandeel: 1 }, { aandeel: 1 }] }] }, inhoud: {} });
-    expect(voorwerpMeldingen(o)).toEqual([{ code: "voorwerpKruis", waarden: { vak: 1 } }]);
+    expect(voorwerpMeldingen(o)).toEqual([{ code: "voorwerpKruis", waarden: { vak: 1, pad: "0.0.0" } }]);
     expect(par(o, "Li")).toBe(200);
-    expect(meldingen(o)).toContainEqual({ code: "voorwerpKruis", waarden: { vak: 1 } });
+    expect(meldingen(o)).toContainEqual({ code: "voorwerpKruis", waarden: { vak: 1, pad: "0.0.0" } });
   });
   it("losse wand: voorwerpLosseWand; de doos groeit niet", () => {
     const o = ruimte({ vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }] }, { aandeel: 1, vakken: [met(groot)] }] }, inhoud: {}, losseWanden: [0] });
-    expect(voorwerpMeldingen(o)).toEqual([{ code: "voorwerpLosseWand", waarden: { vak: 2 } }]);
+    expect(voorwerpMeldingen(o)).toEqual([{ code: "voorwerpLosseWand", waarden: { vak: 2, pad: "1.0.0" } }]);
     expect(par(o, "Li")).toBe(200);
     expect(par(o, "Hi")).toBe(70);
+  });
+});
+
+describe("V374, VM3: de meldingen wijzen de cel aan, ook in een losse bak (nakijken C6)", () => {
+  const kruis = (vakken: Vak[]): Ruimte => ({ vakindeling: { richting: "lengte", methode: "kruis", rijen: [{ aandeel: 1, vakken }, { aandeel: 1, vakken: [{ aandeel: 1 }, { aandeel: 1 }] }] }, inhoud: {} });
+  it("vak 1 van de doos en vak 1 in de bak in vak 2 krijgen elk hun eigen pad", () => {
+    const o = ruimte({ vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [met(groot), { aandeel: 1 }] }] }, inhoud: { "0.1": [{ module: { soort: "bak", lussen: true, ruimte: kruis([met(pen), { aandeel: 1 }]) } }] } });
+    const m = voorwerpMeldingen(o);
+    expect(m).toEqual([{ code: "voorwerpKruis", waarden: { vak: 1, pad: "0.1.0/0.0.0" } }]);
+    expect(cellenVan(o).some((c) => c.pad === "0.1.0/0.0.0")).toBe(true);
+  });
+  it("voorwerpRij in een losse bak noemt het pad van de ruimte van de bak", () => {
+    const binnen: Ruimte = { vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [met(fles), met(pen)] }] }, inhoud: {} };
+    const o = ruimte(eenVak({ aandeel: 1 }, { "0.0": [{ module: { soort: "bak", lussen: true, ruimte: binnen } }] }));
+    expect(voorwerpMeldingen(o)).toEqual([{ code: "voorwerpRij", waarden: { rij: 1, pad: "0.0.0" } }]);
   });
 });
 
@@ -208,7 +223,7 @@ describe("V388: de hoogte groeit alleen voor een vak in het bovenste niveau", ()
   it("het voorwerp in de inzet op niveau 1 van 2: Hi groeit niet; voorwerpNiveau als het niet past", () => {
     const o = ruimte(eenVak(met(groot), { "0.0": [{ ...inzet, dek: { soort: "vast" } }, {}] }));
     expect(par(o, "Hi")).toBe(70);
-    expect(voorwerpMeldingen(o)).toEqual([{ code: "voorwerpNiveau", waarden: { vak: 1, niveau: 1 } }]);
+    expect(voorwerpMeldingen(o)).toEqual([{ code: "voorwerpNiveau", waarden: { vak: 1, niveau: 1, pad: "0.0.0" } }]);
   });
   it("past het daar wel (een lage vastgezette hoogte niet nodig): geen melding", () => {
     const laag: Voorwerp = { ...pen, h: 5 };
