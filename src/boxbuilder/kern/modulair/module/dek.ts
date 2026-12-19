@@ -4,7 +4,7 @@ import { plaat } from "../../bouwstenen/karton";
 import { blokTussen } from "../../ruimte";
 import { DEK_PAS } from "../pasregels";
 import { rondKarton } from "../../afronden";
-import { folieMaat, spiegelGat, vensterBlokken, vensterFout, vensterMinimum, vensterSplits } from "./venster";
+import { bovenGat, folieMaat, spiegelGat, vensterBlokken, vensterFout, vensterGat, vensterMinimum, vensterSplits } from "./venster";
 import { type DekCel, GROEP_DEK, GROEP_STEUN, type ModuleDelen } from "./gedeeld";
 
 /** DK1, DK5, DK6, DK9, DK10: de vaste dekken. */
@@ -48,8 +48,9 @@ export function bouwDekken(dekken: DekCel[], uit: ModuleDelen, gastId: (g: numbe
       alle = [...ids, ...(folie ? [folie.id] : [])];
       if (venster.folie) uit.hulpmiddelen.push({ code: "folie", ...folieMaat(venster), aantal: 1 });
     }
-    const gat = venster ? { x: venster.x, y: venster.y, l: venster.l, b: venster.b } : undefined;
-    uit.karton.push({ ...plaat(code, L, B, "in"), exact: { lengte: d.rect.b - 2 * DEK_PAS.vast - 2 * p, breedte: d.rect.h - 2 * DEK_PAS.vast - 2 * p }, ...(gat ? { gaten: [gat] } : {}), ...(eigenDikte !== undefined ? { dikte: eigenDikte } : {}) });
+    // H27.27, VV6: een venster met een vorm: het gat met de vorm in het karton; in het bovenvel ook de omtrek (VV3)
+    const gat = venster ? bovenGat(venster) : undefined;
+    uit.karton.push({ ...plaat(code, L, B, "in"), exact: { lengte: d.rect.b - 2 * DEK_PAS.vast - 2 * p, breedte: d.rect.h - 2 * DEK_PAS.vast - 2 * p }, ...(venster ? { gaten: [vensterGat(venster)] } : {}), ...(eigenDikte !== undefined ? { dikte: eigenDikte } : {}) });
     // DK10: de drager: elk blok (steun, richel, dragend schot) waarvan de beklede bovenkant onder het dek ligt
     const dragers = uit.blokken
       .filter((z) => (z.groep === GROEP_STEUN || z.groep === "schot") && Math.abs(z.max[1] + 2 * p - y0) < 1e-6)

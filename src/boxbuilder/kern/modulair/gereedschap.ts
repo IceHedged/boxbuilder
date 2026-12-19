@@ -5,7 +5,7 @@ import { bewerk, type Bewerking } from "../bouwstenen/vakindeling";
 import { EEN_VAK } from "../templates/lades";
 import type { Ontwerp, Parameter, Vakindeling } from "../ontwerp";
 import type { Uitsnede } from "../bouwstenen/inzet";
-import { BAK_GREPEN, bakGreep, bakIn, celOp, deurIn, DIKTEN, inzetIn, plateauIn, herindeel, KADERS, DEK_GREPEN, dekGrepen, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, ruimteOp, STANDAARD_MODULAIR, wijzigNiveaus, wijzigRuimte, type BakGreep, type Dek, type DekGreep, type Deur, type DeurGreep, type DeurScharnier, type KlepStop, type DragerSoort, type DragerZijden, type Inzet, type Kant, type KnopMaat, type LadeGreep, type LosseBak, type ModuleMagneet, type Modulair, type Niveau, type Ruimte, type VrijGat } from "./boom";
+import { BAK_GREPEN, bakGreep, bakIn, celOp, deurIn, DIKTEN, inzetIn, plateauIn, herindeel, KADERS, DEK_GREPEN, dekGrepen, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, ruimteOp, STANDAARD_MODULAIR, wijzigNiveaus, wijzigRuimte, type BakGreep, type Dek, type DekGreep, type Deur, type DeurGreep, type DeurScharnier, type KlepStop, type DragerSoort, type DragerZijden, type Inzet, type Kant, type KnopMaat, type LadeGreep, type LosseBak, type ModuleMagneet, type Modulair, type Niveau, type Ruimte, type VrijGat, type Acrylspiegel, type DekVenster } from "./boom";
 import { alleRuimteMaten, buitenwanden, cellenVan, doosMaten, vakInDoos } from "./cellen";
 import { celHaaks, MAGNEET_CEL, vrijeZijde } from "./module/klep";
 import { MAGNEET_STANDAARD } from "../bouwstenen/magneet";
@@ -14,6 +14,9 @@ import { VENSTER, vensterFout, vensterMinimum, vensterStandaard } from "./module
 import { vangerPast } from "./module/vanger";
 import { kaderFouten, kaderSleutel, type Kadercode } from "./kaders";
 import { KLEPSTOP } from "../bouwstenen/lint";
+import type { UitsnedeVorm, Vorm } from "../bouwstenen/vorm";
+import { basisSpiegelPlaat, RONDOM, spiegelPlan, spiegelSoort } from "./module/acrylspiegel";
+import { dekGreep } from "./grepen";
 
 /** MU1–MU3, MU6, MU7: de gereedschappen en de keuzes van de optiezone en van Eigenschappen. */
 export type Gereedschap =
@@ -59,7 +62,14 @@ export type Gereedschap =
    * = Automatisch.
    */
   /** MD26, VN1, MU42 (bouwplan 0.8.7): het venster in een dek: aan/uit (een klik), de folie, de maat. */
-  | { soort: "venster"; aan?: boolean; folie?: boolean; maat?: { x: number; y: number; l: number; b: number }; standaard?: boolean }
+  /** H27.27, VV6 (0.9.4): de maat met een vorm (VV1): x en y blijven de hoek van de omvattende rechthoek (V189). */
+  | { soort: "venster"; aan?: boolean; folie?: boolean; maat?: { x: number; y: number; l: number; b: number; vorm?: UitsnedeVorm; straal?: number; punten?: [number, number][]; bron?: "svg" }; standaard?: boolean }
+  /**
+   * H27.27, SPI1–SPI3 (0.9.4): de acrylspiegel van de klep of het dekseltje in de cel, of (pad "") van het deksel F of K3.
+   * Zonder velden: aan (de standaard: de plaat − 20 rondom, 1 dik) of uit; `vorm` (VV1, x en y het midden) en `dikte`
+   * (null = 1) wijzigen haar; `standaard`: terug naar de standaardvorm.
+   */
+  | { soort: "acrylspiegel"; aan?: boolean; vorm?: Vorm; dikte?: number | null; standaard?: boolean }
   | { soort: "magneet"; paar?: "magneet" | "staal"; magneet?: ModuleMagneet["magneet"]; plaats?: { x: number; y: number }[] | null }
   /** GP1, GP5 (bouwplan 0.8.6): de greep van de module in de cel; zonder greep: de volgende in de lijst van GP1. */
   | { soort: "greep"; greep?: string }
@@ -136,13 +146,21 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
     case "deksel":
       // MR15: het deksel hoort bij de basis bak
       if (m.basis !== "bak") return weiger("deksel");
-      nieuw = { ...m, deksel: g.aan };
+      // H27.27, V384: zonder deksel geen acrylspiegel van het deksel
+      nieuw = g.aan ? { ...m, deksel: g.aan } : { ...zonder(m, "acrylspiegel"), deksel: g.aan };
       break;
     case "basis": {
       const { deksel: _d, ...rest } = m;
       void _d;
       // MR15: het deksel hoort bij de basis bak; MD23 (bouwplan 0.8.7): de basis magneet (MG17)
-      nieuw = g.basis === "bak" ? { ...m, basis: "bak" } : { ...rest, basis: g.basis };
+      // H27.27, V384: de basis bak zonder deksel verliest de acrylspiegel; scharnier en magneet (K3) houden haar
+      nieuw = g.basis === "bak" ? (m.deksel ? { ...m, basis: "bak" } : { ...zonder(m, "acrylspiegel"), basis: "bak" }) : { ...rest, basis: g.basis };
+      break;
+    }
+    case "acrylspiegel": {
+      const uit = metAcrylspiegel(o, m, g, pad);
+      if ("reden" in uit) return uit;
+      nieuw = uit;
       break;
     }
     case "losseWand": {
@@ -382,13 +400,14 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
           if (g.aan === true && huidig) return weiger("vensterEen");
           // VN2, VN5: de standaard, of de gekozen maat; past het niet, dan een weigering met reden en remedie
           // MU42: standaard (dubbelklik) = terug naar VN2, ook met een venster
-          const basis = g.maat ?? (huidig && !g.standaard ? { x: huidig.x, y: huidig.y, l: huidig.l, b: huidig.b } : vensterStandaard(L, B, minimum));
+          // VV6: de vorm gaat mee (de maat van de gebruiker, of het venster dat er al is)
+          const basis = g.maat ?? (huidig && !g.standaard ? { x: huidig.x, y: huidig.y, l: huidig.l, b: huidig.b, ...vormVelden(huidig) } : vensterStandaard(L, B, minimum));
           if (!basis) return weiger(minimum === null ? "vensterAfstand" : "vensterKlein", { lengte: L, breedte: B, minimum: VENSTER.min + 2 * VENSTER.rand });
           const fout = vensterFout(basis, L, B, minimum);
           if (fout === "rand") return weiger("vensterRand", { minimum: VENSTER.min, rand: VENSTER.minRand });
           if (fout === "afstand") return weiger("vensterAfstand", { afstand: VENSTER.afstand });
           const folie = g.folie ?? huidig?.folie ?? false;
-          nieuw = zet({ x: basis.x, y: basis.y, l: basis.l, b: basis.b, ...(folie ? { folie: true } : {}) });
+          nieuw = zet({ x: basis.x, y: basis.y, l: basis.l, b: basis.b, ...vormVelden(basis), ...(folie ? { folie: true } : {}) });
           break;
         }
         case "straal": {
@@ -856,4 +875,51 @@ export function gumDoel(o: Ontwerp, pad: string): "bak" | "lade" | "inzet" | "pl
   if (cel.niveau.deur) return "deur";
   if (cel.niveau.dek) return "dek";
   return cel.niveaus.length > 1 && cel.stap.niveau === cel.niveaus.length - 1 ? "niveau" : null;
+}
+
+/** H27.27, VV6: de velden van de vorm van een venster (VV1), zonder lege velden (G21: een rechthoekig venster blijft zoals het was). */
+function vormVelden(x: object): Partial<DekVenster> {
+  const v = x as { vorm?: UitsnedeVorm; straal?: number; punten?: [number, number][]; bron?: "svg" };
+  return { ...(v.vorm ? { vorm: v.vorm } : {}), ...(v.straal !== undefined ? { straal: v.straal } : {}), ...(v.punten ? { punten: v.punten.map(([a, b]) => [a, b] as [number, number]) } : {}), ...(v.bron ? { bron: v.bron } : {}) };
+}
+
+/** H27.27, SPI1: de nieuwe acrylspiegel na het gereedschap, of null (uit). */
+function nieuweSpiegel(g: Extract<Gereedschap, { soort: "acrylspiegel" }>, huidig: Acrylspiegel | undefined): Acrylspiegel | null {
+  if (g.aan === false) return null;
+  // een klik zonder keuze zet de acrylspiegel aan en weer uit (zoals het venster)
+  if (g.aan === undefined && g.vorm === undefined && g.dikte === undefined && !g.standaard && huidig) return null;
+  const vorm = g.vorm ?? (g.standaard ? undefined : huidig?.vorm);
+  const dikte = g.dikte === null ? undefined : (g.dikte ?? huidig?.dikte);
+  return { ...(vorm ? { vorm: structuredClone(vorm) } : {}), ...(dikte !== undefined ? { dikte } : {}) };
+}
+
+/**
+ * H27.27, SPI1–SPI3, V369, V384 (0.9.4): de acrylspiegel van de klep of het dekseltje op `pad`, of (pad "") van het deksel
+ * F of K3. Geweigerd: geen klep of dekseltje (een schuifdeksel, een vast dek, een valse bodem, een tussenbodem) of een
+ * basis zonder deksel (spiegelDek); met een venster (spiegelVenster); een dekseltje met een knop (spiegelKnop); minder dan
+ * 15 rondom of 5 tot het scharnier, het lipje, de knop of de magneet (spiegelRand). De dikte: zoals het karton (V301).
+ */
+function metAcrylspiegel(o: Ontwerp, m: Modulair, g: Extract<Gereedschap, { soort: "acrylspiegel" }>, pad: string): Modulair | Weigering {
+  if (g.dikte !== undefined && g.dikte !== null && !DIKTEN.includes(g.dikte)) return weiger("dikte", { min: DIKTEN[0]!, max: DIKTEN[DIKTEN.length - 1]! });
+  if (pad === "") {
+    // SPI1, V384: het deksel F (de basis bak met deksel) of K3 (de basis scharnier en de basis magneet)
+    if (m.basis === "bak" && !m.deksel) return weiger("spiegelDek");
+    const a = nieuweSpiegel(g, m.acrylspiegel);
+    if (!a) return zonder(m, "acrylspiegel");
+    const pl = basisSpiegelPlaat(berekenTemplate(o), m);
+    if (!pl) return weiger("spiegelDek");
+    if (!spiegelPlan(a, pl.L, pl.B, RONDOM)) return weiger("spiegelRand");
+    return { ...m, acrylspiegel: a };
+  }
+  const cel = celOp(m, pad);
+  if (!cel) return weiger("cel");
+  const dek = cel.niveau.dek;
+  if (!dek || !spiegelSoort(dek)) return weiger("spiegelDek");
+  if (dek.venster) return weiger("spiegelVenster");
+  if (dek.soort === "los" && dekGreep(dek.greep) === "knop") return weiger("spiegelKnop");
+  const a = nieuweSpiegel(g, dek.acrylspiegel);
+  const nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j !== i ? n : { ...n, dek: a ? { ...dek, acrylspiegel: a } : zonder(dek, "acrylspiegel") })));
+  // SPI1: rondom 15 en 5 van het scharnier, het lipje, de knop en de magneet: het kader van de cel (één bron)
+  if (a && kaderFouten({ ...o, modulair: nieuw }).some((f) => f.pad === pad && f.code === "spiegelRand")) return weiger("spiegelRand");
+  return nieuw;
 }

@@ -12,6 +12,7 @@ import type { DekGreep, DekSoort, DekVenster, DeurScharnier, Kant, ModuleMagneet
 import type { LosseBakMaten } from "../losse-bak";
 import type { Hulpmiddel } from "../../templates/type";
 import { type Steun, type Zijde } from "../steun";
+import type { Vorm } from "../../bouwstenen/vorm";
 
 /** De groep van de blokken van een losse bak en van een steun (kleur, keuze in 3D). */
 export const GROEP_LOSSE_BAK = "losseBak";
@@ -183,6 +184,8 @@ export interface KlepPlaats {
   geleiders?: string[];
   /** H27.25, LI2, VZ3, LW2: het lusje van lint (blok-id). */
   lusje?: string;
+  /** H27.27, SPI3 (0.9.4): het blok van de acrylspiegel (volgt de plaat). */
+  acrylspiegel?: string;
 }
 
 /**
@@ -233,6 +236,8 @@ export interface KlepSoort {
   magneet?: { bron: ModuleMagneet; vlak: { id: string; code: string; lengte: number; breedte: number }; steun: { id: string; code: string; lengte: number; hoogte: number } };
   /** MD25, VN1 (bouwplan 0.8.7): het venster in de klep of het dekseltje (als het past, VN2, VN5). */
   venster?: DekVenster;
+  /** H27.27, SPI1, SPI3 (0.9.4): de acrylspiegel aan de binnenkant (als zij past): de vorm (VV1) en de dikte. */
+  acrylspiegel?: { vorm: Vorm; dikte: number };
   /** H27.25, KT1–KT4: de klepstop van een klep. */
   klepstop?: KlepstopPlan;
   /** H27.25, SF2, GL1: de geleiders boven een schuifdeksel (karton lengte × 5). */

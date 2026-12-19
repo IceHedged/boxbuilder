@@ -371,7 +371,8 @@ export function sleepVanger(v: VangerResultaat, i: number, doel: { x: number; y:
 
 /** MG4: een hulpmiddel erbij; een gelijk hulpmiddel (code, maat, vorm) telt op. */
 export function voegHulpmiddelToe(lijst: Hulpmiddel[], h: Hulpmiddel): void {
-  const zelfde = lijst.find((x) => x.code === h.code && x.lengte === h.lengte && x.breedte === h.breedte && x.dikte === h.dikte && (x.vorm ?? "blok") === (h.vorm ?? "blok"));
+  // H27.27, SPI3: twee acrylspiegels met dezelfde maat maar een andere vorm zijn twee regels
+  const zelfde = lijst.find((x) => x.code === h.code && x.lengte === h.lengte && x.breedte === h.breedte && x.dikte === h.dikte && (x.vorm ?? "blok") === (h.vorm ?? "blok") && x.omtrek === h.omtrek);
   if (zelfde) zelfde.aantal += h.aantal;
   else lijst.push({ ...h });
 }

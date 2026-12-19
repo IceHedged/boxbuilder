@@ -2,7 +2,8 @@
 // MD25. Geen DOM. De maten in de assen van de plaat: x vanaf de linkerrand, y vanaf de voorrand (zoals OP5: de plaat
 // plat op tafel, de onderrand naar de lezer).
 import type { Gat } from "../../bouwstenen/karton";
-import { gatBlokken } from "../../bouwstenen/opening";
+import { gatBlokken, vrijGatBlokken } from "../../bouwstenen/opening";
+import { BOOG_VV2, omtrekVan, verschuifOmtrek, type Vorm } from "../../bouwstenen/vorm";
 import type { Blok3D } from "../../ruimte";
 import type { ModuleDelen } from "./gedeeld";
 import { klepDeel, magneetRand } from "../../bouwstenen/magneet";
@@ -72,9 +73,43 @@ export function vensterFout(v: Pick<Gat, "x" | "y" | "l" | "b">, L: number, B: n
   return undefined;
 }
 
-/** VN3: het gat in de spiegel (in de assen van de spiegel, 2 binnen de rand van het dek): 1 groter per zijde. */
-export function spiegelGat(v: DekVenster, inset: number): Gat {
+/**
+ * H27.27, VV6 (0.9.4): de vorm van een venster (VV1) met het midden in de assen van de plaat (x en y van het venster zijn
+ * de hoek van de omvattende rechthoek, V189). Een venster zonder vorm of met de vorm rechthoek: undefined (het venster van
+ * VN1–VN4, G22).
+ */
+export function vensterVorm(v: DekVenster): Vorm | undefined {
+  if (!v.vorm || v.vorm === "rechthoek") return undefined;
+  return { vorm: v.vorm, x: r6(v.x + v.l / 2), y: r6(v.y + v.b / 2), l: v.l, b: v.b, ...(v.straal !== undefined ? { straal: v.straal } : {}), ...(v.punten ? { punten: v.punten.map(([a, b]) => [a, b] as [number, number]) } : {}), ...(v.bron ? { bron: v.bron } : {}) };
+}
+
+/** VV6, VV3: het gat van een venster in het karton en het bovenvel (de omvattende rechthoek; met een vorm ook de vorm en de omtrek, VV2). */
+export function vensterGat(v: DekVenster): Gat {
+  const vorm = vensterVorm(v);
+  return { x: v.x, y: v.y, l: v.l, b: v.b, ...(vorm ? { vorm } : {}) };
+}
+
+/** VV6, VV3: het gat van het venster in het bovenvel: met een vorm ook de omtrek (VV2) in de assen van de plaat. */
+export function bovenGat(v: DekVenster): { x: number; y: number; l: number; b: number; vorm?: Vorm; omtrek?: [number, number][] } {
+  const vorm = vensterVorm(v);
+  return { x: v.x, y: v.y, l: v.l, b: v.b, ...(vorm ? { vorm, omtrek: omtrekVan(vorm, BOOG_VV2) } : {}) };
+}
+
+/**
+ * VN3: het gat in de spiegel (in de assen van de spiegel, 2 binnen de rand van het dek): 1 groter per zijde. VV6, V367:
+ * met een vorm volgt het gat de vorm, 1 groter rondom (verschuifOmtrek +1); x, y, l, b de omvattende rechthoek.
+ */
+export function spiegelGat(v: DekVenster, inset: number): { x: number; y: number; l: number; b: number; omtrek?: [number, number][] } {
   const s = VENSTER.spiegelRand;
+  const vorm = vensterVorm(v);
+  if (vorm) {
+    const omtrek = verschuifOmtrek(omtrekVan(vorm, BOOG_VV2), s).map(([x, y]) => [r6(x - inset), r6(y - inset)] as [number, number]);
+    const xs = omtrek.map((q) => q[0]);
+    const ys = omtrek.map((q) => q[1]);
+    const x = Math.min(...xs);
+    const y = Math.min(...ys);
+    return { x, y, l: r6(Math.max(...xs) - x), b: r6(Math.max(...ys) - y), omtrek };
+  }
   return { x: r6(v.x - s - inset), y: r6(v.y - s - inset), l: r6(v.l + 2 * s), b: r6(v.b + 2 * s) };
 }
 
@@ -95,7 +130,8 @@ export const GROEP_FOLIE = "folie";
  * en, met folie, een doorzichtig vlak eronder dat met het dek meegaat (`volgt`).
  */
 export function vensterBlokken(plaat: Blok3D, v: DekVenster): { stukken: Blok3D[]; folie?: Blok3D } {
-  const stukken = gatBlokken(plaat, [{ x: v.x, y: v.y, l: v.l, b: v.b }], { u: 0, v: 2, vTegen: true });
+  // VV6, VV4: een venster met een vorm: de plaat in bolle stukken rond de omtrek (V386); de rechthoek blijft OP7 (G22)
+  const stukken = vensterVorm(v) ? vrijGatBlokken(plaat, [vensterGat(v)], { u: 0, v: 2, vTegen: true }) : gatBlokken(plaat, [{ x: v.x, y: v.y, l: v.l, b: v.b }], { u: 0, v: 2, vTegen: true });
   if (!v.folie) return { stukken };
   const f = VENSTER.folieRand;
   const x0 = plaat.min[0] + v.x - f;

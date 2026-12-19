@@ -162,13 +162,24 @@ export interface VlakExtra {
     omslag?: number;
     inslag?: { rand: "boven" | "onder"; maat: number };
     zonderOmslag?: "links" | "rechts" | "onder" | "boven";
-    gat?: { x: number; y: number; l: number; b: number };
+    /**
+     * H27.27, VV6, V367, SPI2 (0.9.4): met een vorm (VV1) ook de vorm en de omtrek (VV2), in dezelfde assen: het bovenvel
+     * krijgt het recept VV3, het binnenvel een uitgesneden gat langs de omtrek. Zonder omtrek: de rechthoek (G22).
+     */
+    gat?: { x: number; y: number; l: number; b: number; vorm?: Vorm; omtrek?: [number, number][] };
     /**
      * GP3, SF3, V360 (O-093-4): de duimuitsparing in een rand van de plaat (achter = de bovenrand, y = breedte; x vanaf
      * de linkerrand, y vanaf de voorrand), het midden langs die rand (vanaf links of vanaf de voorrand) en de straal.
      */
     boog?: { rand: "achter" | "voor" | "links" | "rechts"; midden: number; straal: number };
   };
+  /**
+   * H27.27, SPI2, V385 (0.9.4): het venster in het binnenvel van het deksel van de basisdoos voor de acrylspiegel: in het
+   * binnenvel van F (de bodem van het omgekeerde deksel, `deksel.binnen`) of in het deel `code` (K3) van het gedeelde
+   * binnenvel (BB9, `kast.binnen`). De omtrek in de assen van het karton van de plaat (x vanaf links, y vanaf de voorrand),
+   * al 3 kleiner rondom; vooraf uitgesneden.
+   */
+  spiegelGat?: { code?: string; omtrek: [number, number][] };
   /** VK1 (plan 0.6.1): kraag van de veelhoekbak: n delen van breedte w, spleet g, kraaghoogte kh, dikte t. */
   veelhoekKraag?: { n: number; w: number; g: number; kh: number; t: number };
   /** 6.1 (plan 0.6.1): legplanken (lengte, diepte, dikte, aantal). */

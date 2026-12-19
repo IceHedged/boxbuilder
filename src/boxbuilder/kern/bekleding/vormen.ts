@@ -25,8 +25,8 @@ import {
   type Uitslagdeel,
 } from "../uitslag";
 import type { Opening } from "./vlakken";
-import { gatFlappen, gatLijnen, rechthoekLangsAssen, vrijeOpening, vrijeSneden } from "../bouwstenen/opening";
-import { BOOG_VV2, omtrekVan } from "../bouwstenen/vorm";
+import { gatFlappen, gatLijnen, rechthoekLangsAssen, vrijeOpening, vrijeSneden, vrijGatLijnen } from "../bouwstenen/opening";
+import { BOOG_VV2, omtrekVan, type Vorm } from "../bouwstenen/vorm";
 import { BOOGSTAP } from "../templates/d7-middenklep";
 
 /** Wandmaten van een bak, in de volgorde van de strook: achter, rechts, voor, links (F5: elk zijn eigen maat). */
@@ -850,10 +850,14 @@ export function binnenVelKeuzes(laag: Laag, spec: BinnenVelSpec, t: number): Vel
  * papier in het gat wordt na het drogen van hoek naar hoek ingesneden (V47); de flappen zijn t + o, ten hoogste de halve
  * opening en 1 binnen de plaat (V33, V44).
  */
-export function plaatMetVenster(u: Uitslagdeel, venster: { x: number; y: number; l: number; b: number }, lengte: number, breedte: number, omslag: number, t: number, o: number): Uitslagdeel {
+export function plaatMetVenster(u: Uitslagdeel, venster: { x: number; y: number; l: number; b: number; vorm?: Vorm; omtrek?: [number, number][] }, lengte: number, breedte: number, omslag: number, t: number, o: number): Uitslagdeel {
   const gat = { x: omslag + lengte - venster.x - venster.l, y: omslag + breedte - venster.y - venster.b, l: venster.l, b: venster.b };
   const plaat = { x0: omslag, y0: omslag, x1: omslag + lengte, y1: omslag + breedte };
-  const lijnen = gatLijnen(gat, gatFlappen(gat, t, o, plaat));
+  // H27.27, VV6, VV3 (0.9.4): een venster met een vorm: de omtrek (VV2) is de vouwlijn, het recept VV3 (de omtrek in de
+  // assen van het vel, zoals het gat hierboven); zonder omtrek de rechthoek van OP6 (G22)
+  const lijnen = venster.omtrek
+    ? vrijGatLijnen({ ...gat, ...(venster.vorm ? { vorm: venster.vorm } : {}), omtrek: venster.omtrek.map(([x, y]) => [omslag + lengte - x, omslag + breedte - y] as [number, number]) }, t, o, plaat)
+    : gatLijnen(gat, gatFlappen(gat, t, o, plaat));
   const naar = ([a, b]: [[number, number], [number, number]]): Lijn => ({ van: { x: a[0], y: a[1] }, naar: { x: b[0], y: b[1] } });
   return {
     ...u,
@@ -867,13 +871,24 @@ export function plaatMetVenster(u: Uitslagdeel, venster: { x: number; y: number;
  * VN3: de spiegel van een dek met een venster: een gat, 1 groter per zijde, vooraf uitgesneden (vier sneden). De spiegel
  * ligt met de lijmkant naar de lezer onder de plaat: niet gespiegeld; de voorrand onder.
  */
-export function spiegelMetVenster(u: Uitslagdeel, gat: { x: number; y: number; l: number; b: number }, breedte: number): Uitslagdeel {
+export function spiegelMetVenster(u: Uitslagdeel, gat: { x: number; y: number; l: number; b: number; omtrek?: [number, number][] }, breedte: number): Uitslagdeel {
+  // H27.27, V367, SPI2 (0.9.4): een gat met een vorm wordt langs zijn omtrek uitgesneden (de omtrek in de assen van de spiegel)
+  if (gat.omtrek) return { ...u, sneden: [...(u.sneden ?? []), ...omtrekSneden(gat.omtrek, (x, y) => [x, breedte - y])] };
   const x0 = gat.x;
   const x1 = gat.x + gat.l;
   const y0 = breedte - gat.y - gat.b;
   const y1 = breedte - gat.y;
   const l = (a: [number, number], b: [number, number]): Lijn => ({ van: { x: a[0], y: a[1] }, naar: { x: b[0], y: b[1] } });
   return { ...u, sneden: [...(u.sneden ?? []), l([x0, y0], [x1, y0]), l([x1, y0], [x1, y1]), l([x1, y1], [x0, y1]), l([x0, y1], [x0, y0])] };
+}
+
+/** H27.27, V367, SPI2: de sneden langs een gesloten omtrek, met de punten via `naar` in de assen van het vel. */
+export function omtrekSneden(omtrek: readonly [number, number][], naar: (x: number, y: number) => [number, number]): Lijn[] {
+  const q = omtrek.map(([x, y]) => naar(x, y));
+  return q.map((a, i) => {
+    const b = q[(i + 1) % q.length]!;
+    return { van: { x: a[0], y: a[1] }, naar: { x: b[0], y: b[1] } };
+  });
 }
 
 /**

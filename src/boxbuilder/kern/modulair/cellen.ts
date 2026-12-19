@@ -16,6 +16,7 @@ import { bakIn, deurIn, inzetIn, ladeIn, maakPad, niveausVan, SEGMENT_DOOS, STAN
 import { losseBakMaten, type CelNetto, type LosseBakMaten } from "./losse-bak";
 import { DEK_PAS, pasregels, STANDAARD_PASREGELS, type Pasregels } from "./pasregels";
 import { knopMaat } from "./grepen";
+import { basisSpiegelDikte, eigenSpiegelDikte } from "./module/acrylspiegel";
 import { VANGER_STOP, vangerPast } from "./module/vanger";
 import { steunenVan, steunTs, somTs, type DragerInvoer, type Steun, type Zijde } from "./steun";
 import { GELEIDER, sleufWijdte } from "../bouwstenen/lint";
@@ -170,7 +171,7 @@ export function wandZijde(maten: VakMaten, rij: number, i: number): Kant | undef
   return rij === i ? (lengte ? "voor" : "rechts") : rij === i + 1 ? (lengte ? "achter" : "links") : undefined;
 }
 
-export function ruimteCellen(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: number, p: number, dicht = false): { maten: VakMaten; vakken: VakCellen[] } {
+export function ruimteCellen(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: number, p: number, dicht = false, acryl = 0): { maten: VakMaten; vakken: VakCellen[] } {
   const ts = schotDikte(t, p);
   const maten = vakMaten(ruimte.vakindeling, netto, ts);
   const vakken = vakRechthoeken(maten).map((v): VakCellen => {
@@ -213,17 +214,21 @@ export function ruimteCellen(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: nu
         // KP8 (bouwplan 0.8.6): ligt er een deksel, een kast of de doos boven (`dicht`), dan ligt een dekseltje of klep met
         // een knop (knophoogte + 1) lager, zoals LT3
         const knop = dek.soort !== "vast" && dek.greep === "knop" && dicht ? knopMaat(dek.knop).hoogte + 1 : 0;
+        // H27.27, SPI3 (b), V370, V381: de acrylspiegel van het deksel van de basisdoos hangt d onder de bovenrand van de
+        // wand: een dek eronder (ook een vaste bovenkant, MS6) ligt d lager, zoals een knop; knop en acrylspiegel tellen op.
+        // (Een schuifdeksel ligt in zijn sleuf onder de geleider: niet hier.)
+        const lager = knop + (dicht && dek.soort !== "schuif" ? acryl : 0);
         // H27.25, SF2 (V322): een schuifdeksel ligt in de sleuf onder de geleider boven (5, met haar bovenkant gelijk met
         // de wand): de deksteun = de onderkant van de sleuf − p
         const schuif = dek.soort === "schuif";
-        const top = schuif ? rondKarton(Hr - basis - p - GELEIDER.breedte - p - sleufWijdte(dek.dikte ?? t, p) - p, "in") : rondKarton(Hr - basis - DEK_PAS.onderRand - tsDek(N - 1) - p - knop, "in");
+        const top = schuif ? rondKarton(Hr - basis - p - GELEIDER.breedte - p - sleufWijdte(dek.dikte ?? t, p) - p, "in") : rondKarton(Hr - basis - DEK_PAS.onderRand - tsDek(N - 1) - p - lager, "in");
         // LC2: het dek boven een lade op het bovenste niveau: de zijden afgeleid, de soort steun of richel
         const lade = ladeIn(niveaus[N - 1]);
         const soort = dek.dragerSoort ?? "steun";
         // KP5: bij een klep zijn de zijden afgeleid (haaks op het scharnier, de scharniersteun ertussen); rondom blijft
         const klep = dek.soort === "klep" ? { lijst: klepZijden(dek.kant ?? "achter", dek.drager === "rondom"), scharnier: dek.kant ?? "achter" } : {};
         // SF2: de deksteunen van een schuifdeksel liggen langs de schuifrichting (afgeleid, zoals LC2)
-        dragers.push({ zijden: lade ? ladeDrager(lade.kant, v.b, v.h) : schuif ? ladeDrager(schuifKant(dek, netto), v.b, v.h) : (dek.drager ?? "kort"), ...klep, soort: lade && soort === "vakken" ? "steun" : soort, top, basis, vanaf: f, ...(knop ? { verlaagd: knop } : {}), ...(dek.dragerDikte !== undefined ? { dikte: dek.dragerDikte } : {}) });
+        dragers.push({ zijden: lade ? ladeDrager(lade.kant, v.b, v.h) : schuif ? ladeDrager(schuifKant(dek, netto), v.b, v.h) : (dek.drager ?? "kort"), ...klep, soort: lade && soort === "vakken" ? "steun" : soort, top, basis, vanaf: f, ...(lager ? { verlaagd: lager } : {}), ...(dek.dragerDikte !== undefined ? { dikte: dek.dragerDikte } : {}) });
       }
     }
     const steunen = steunenVan(v.b, v.h, dragers, t, p);
@@ -240,7 +245,9 @@ export function ruimteCellen(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: nu
       const dekOp = !!bron.dek && (i < N - 1 || !!boven);
       const plafond = i < N - 1 ? vloer[i + 1]! - (tussen(i) ? tsDek(i) : 0) : Hr;
       const onderDek = boven ? boven.basis + boven.top + p : plafond;
-      const moduleTop = richel ? richel.basis + richel.voet : i === N - 1 && dekOp ? onderDek : undefined;
+      // H27.27, SPI3 (a), V370: onder een klep of dekseltje met een acrylspiegel rekent DK8 met de onderkant van de
+      // acrylspiegel (d lager); de deksteun blijft
+      const moduleTop = richel ? richel.basis + richel.voet : i === N - 1 && dekOp ? onderDek - eigenSpiegelDikte(bron.dek) : undefined;
       // DR3, DK8, V38: de richels direct boven deze cel (een richel hangt alleen in de cel eronder, DR2)
       const r = (zijde: Steun["zijde"]) => somTs(steunen.filter((s) => s.zijde === zijde && s.niveau === i + 1 && s.richel), t, p);
       // H27.25, LW4 (V327): naast een losse wand verliest de cel ts aan de wanden met geleiders (zoals een steun, MR2)
@@ -426,8 +433,8 @@ export interface RuimteMaten {
  * boven de bovenrand van deze ruimte ligt iets: het deksel of de kast van de doos; voor een losse bak of een eigen
  * ruimte altijd (de doos, of het niveau of dek erboven).
  */
-export function ruimteMaten(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: number, p: number, pas: Pasregels = STANDAARD_PASREGELS, voor: Stap[] = [], sl = 1, dicht = voor.length > 0): RuimteMaten {
-  const { maten, vakken } = ruimteCellen(ruimte, netto, Hr, t, p, dicht);
+export function ruimteMaten(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: number, p: number, pas: Pasregels = STANDAARD_PASREGELS, voor: Stap[] = [], sl = 1, dicht = voor.length > 0, acryl = 0): RuimteMaten {
+  const { maten, vakken } = ruimteCellen(ruimte, netto, Hr, t, p, dicht, acryl);
   const pad = maakPad(voor);
   const uit: RuimteMaten = {
     pad,
@@ -894,7 +901,8 @@ export function doosMaten(o: Ontwerp): RuimteMaten {
   const bak = bouwBak(waarde(o, "Li"), waarde(o, "Wi"), Hi, t, P);
   // MS8: sl uit het ontwerp (H11.5, standaard 1)
   // KP8 (bouwplan 0.8.6): boven de doos ligt het deksel (basis bak met deksel) of de kast (basis scharnier; MG17: magneet)
-  const doos = ruimteMaten(m.ruimte, bak.netto, Hi - P, t, P, pasregels(o), [], o.parameters.sl?.waarde ?? 1, m.basis !== "bak" || !!m.deksel);
+  // H27.27, SPI3 (b), V381: de acrylspiegel van het deksel F of K3 (alleen de doos zelf)
+  const doos = ruimteMaten(m.ruimte, bak.netto, Hi - P, t, P, pasregels(o), [], o.parameters.sl?.waarde ?? 1, m.basis !== "bak" || !!m.deksel, basisSpiegelDikte(m));
   // MG17, MG20, PN2: bij de basis magneet zitten de magneten, de folie of de lus in de voorwand
   return m.basis === "magneet" ? metSluitingWand(doos, "voor") : doos;
 }

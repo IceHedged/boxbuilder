@@ -9,7 +9,10 @@ import { HALVE_MAAN } from "../bouwstenen/uitsparing";
 import { OPENING } from "../bouwstenen/opening";
 import { inzetKaders, type InzetKadercode } from "../bouwstenen/inzet";
 import { vouwkartonVan } from "../vouwkarton";
-import { BASIS_KLEP, klepSteunHoek } from "./module/klep";
+import { BASIS_KLEP, klepSteunHoek, vrijeZijde } from "./module/klep";
+import { dekGreep } from "./grepen";
+import { vensterMinimum } from "./module/venster";
+import { spiegelPlan, spiegelSoort } from "./module/acrylspiegel";
 
 /**
  * GP3, V86, H30 OP3 (bouwplan 0.8.6, stap K): de halve maan of duimuitsparing (straal r, midden in de bovenrand) past in
@@ -118,6 +121,18 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
       for (const n of v.niveaus) {
         // H27.27, VV5, OP3, V366, V379: de vrije gaten van de cel (cellen.ts); één melding per code en cel
         for (const code of new Set((n.gaten ?? []).flatMap((g) => (g.weigering ? [g.weigering] : [])))) uit.push({ code, pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1 } });
+        // H27.27, SPI1, V369: de acrylspiegel van een klep of dekseltje: niet op een schuifdeksel, een vast dek of een valse
+        // bodem (spiegelDek); niet met een venster (spiegelVenster); geen knop op een dekseltje (spiegelKnop); rondom 15
+        // en 5 van het scharnier, het lipje, de knop en de magneet (spiegelRand, zoals VN2 en VN5)
+        const sd = n.bron.dek;
+        if (sd?.acrylspiegel) {
+          const waarden = { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1 };
+          const zijden = new Set(v.steunen.filter((s) => s.niveau === n.niveau + 1).map((s) => s.zijde as string));
+          if (!spiegelSoort(sd)) uit.push({ code: "spiegelDek", pad: n.pad, waarden });
+          else if (sd.venster) uit.push({ code: "spiegelVenster", pad: n.pad, waarden });
+          else if (sd.soort === "los" && dekGreep(sd.greep) === "knop") uit.push({ code: "spiegelKnop", pad: n.pad, waarden });
+          else if (n.dek && !spiegelPlan(sd.acrylspiegel, n.dek.plaat.lengte, n.dek.plaat.breedte, vensterMinimum(sd, vrijeZijde(sd.soort === "klep" ? (sd.kant ?? "achter") : undefined, zijden)))) uit.push({ code: "spiegelRand", pad: n.pad, waarden });
+        }
         // MA8 (c): de binnenhoogte van een losse bak ≥ 15
         if (n.bak && n.bak.maten.Hi < KADERS.bakhoogte - eps) uit.push({ code: "bakhoogte", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, hoogte: n.bak.maten.Hi, min: KADERS.bakhoogte } });
         // GP3, V86 (stap K): de duimuitsparing past in de korte wanden van de losse bak (OP3)

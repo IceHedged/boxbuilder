@@ -12,10 +12,11 @@ import { dekGreep, knopMaat, LIPJE } from "../grepen";
 import { type Steun, steunTs } from "../steun";
 import { klepDeel, magneetRand } from "../../bouwstenen/magneet";
 import { rondKarton } from "../../afronden";
-import { moduleMagneet } from "./vanger";
+import { moduleMagneet, voegHulpmiddelToe } from "./vanger";
 import { knopBlok, lipjeBlokken, voegKnopToe } from "./greep";
 import { steunRechthoek } from "./drager";
-import { folieMaat, spiegelGat, vensterBlokken, vensterFout, vensterMinimum, vensterSplits } from "./venster";
+import { bovenGat, folieMaat, spiegelGat, vensterBlokken, vensterFout, vensterGat, vensterMinimum, vensterSplits } from "./venster";
+import { spiegelBinnenGat, spiegelBlok, spiegelHulpmiddel, spiegelPlan, spiegelSoort, type SpiegelPlan } from "./acrylspiegel";
 import { GROEP_DEK, GROEP_STEUN, type KlepPlaats, type KlepSoort, type KlepstopPlan, type ModuleDelen, TEGENOVER, letter } from "./gedeeld";
 import { GELEIDER, KLEPSTOP, LINT, LUSJE_LINT, klepstopMaat, standaardLinten } from "../../bouwstenen/lint";
 import { rondKarton as rond } from "../../afronden";
@@ -96,7 +97,7 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
     const d = c.cel.bron.dek!;
     const pl = c.cel.dek!.plaat;
     const ks = deksteunen(c).find((s) => s.scharnier);
-    const sleutel = [d.soort, c.gast, pl.lengte, pl.breedte, dekGreep(d.greep), d.soort === "klep" ? (d.kant ?? "achter") : "", JSON.stringify(knopMaat(d.knop)), ks ? `${ks.lengte}×${ks.hoogte}×${!!ks.richel}` : "", JSON.stringify(d.magneet ?? null), JSON.stringify(d.venster ?? null), d.dikte ?? "", d.dragerDikte ?? "", JSON.stringify(d.klepstop ?? null), ...(d.greep === "duim" ? [d.straal?.waarde ?? HALVE_MAAN] : [])].join("|");
+    const sleutel = [d.soort, c.gast, pl.lengte, pl.breedte, dekGreep(d.greep), d.soort === "klep" ? (d.kant ?? "achter") : "", JSON.stringify(knopMaat(d.knop)), ks ? `${ks.lengte}×${ks.hoogte}×${!!ks.richel}` : "", JSON.stringify(d.magneet ?? null), JSON.stringify(d.venster ?? null), d.dikte ?? "", d.dragerDikte ?? "", JSON.stringify(d.klepstop ?? null), ...(d.greep === "duim" ? [d.straal?.waarde ?? HALVE_MAAN] : []), ...(d.acrylspiegel ? [JSON.stringify(d.acrylspiegel)] : [])].join("|");
     const g = groepen.find((x) => x.sleutel === sleutel);
     if (g) g.cellen.push(c);
     else groepen.push({ sleutel, cellen: [c] });
@@ -165,6 +166,9 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
     const msCode = mvCode?.replace("MV", "MS");
     // VN1, VN2, VN5 (stap J): het venster, als het past (anders een melding en geen venster)
     let venster = bron.venster;
+    // H27.27, SPI1 (0.9.4, V369): de acrylspiegel, als zij past (anders meldt het kader spiegelRand en is er geen); niet
+    // samen met een venster (spiegelVenster)
+    let spiegel: SpiegelPlan | undefined;
     // H27.25, KT1–KT4 (V316–V320): de klepstop, uit het eerste exemplaar (gelijke kleppen zijn één soort)
     const stop = kant && bron.klepstop && ks0 ? klepstopPlan(bron.klepstop, (vrijeHoek(eerste, kant, td, spleet, p) * 180) / Math.PI, langsX ? B : L, langsX ? L : B, kant, Math.min(...deksteunen(eerste).filter((s) => !s.scharnier).map((s) => s.hoogte), ks0.hoogte)) : undefined;
     if (stop) {
@@ -224,6 +228,7 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
           venster = undefined;
         }
       }
+      if (e === 0 && bron.acrylspiegel && !bron.venster && spiegelSoort(bron)) spiegel = spiegelPlan(bron.acrylspiegel, L, B, vensterMinimum(bron, vrij));
       if (lusje) {
         const ids = lipjeBlokken(plaatBlok, vrij, t, p, uit, "lusjeLint");
         blokken.push(...ids);
@@ -253,6 +258,14 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
         const kb = knopBlok(`knop.${blok}`, [midden[0], y0 + td + p, midden[1]], 1, 1, knop, blok);
         uit.blokken.push(kb);
         blokken.push(kb.id);
+      }
+      // H27.27, SPI3 (V370): de acrylspiegel hangt d onder de beklede onderkant van de plaat (y0 − p) en gaat met de plaat
+      // mee (het scharnier, het dekseltje omhoog)
+      if (spiegel) {
+        const ab = spiegelBlok(`acrylspiegel.${blok}`, spiegel, X0, Z0 + B, y0 - p, blok);
+        uit.blokken.push(ab);
+        blokken.push(ab.id);
+        plaats.acrylspiegel = ab.id;
       }
       if (kant && ksBlok && linnen) {
         // KP7: de as langs de onderrand van de klep aan de scharnierzijde (boven de scharniersteun)
@@ -304,8 +317,12 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
       soort.exemplaren.push(plaats);
     });
     if (venster) soort.venster = venster;
+    if (spiegel) soort.acrylspiegel = { vorm: spiegel.vorm, dikte: spiegel.dikte };
     // DK6, KP3: het karton van het dek; KP4: de scharniersteun (MR2: lengte × hoogte)
-    uit.karton.push({ ...(duimPlaat ?? plaat(code, L, B, "in")), exact: pl.exact, aantal: n, ...(venster ? { gaten: [{ x: venster.x, y: venster.y, l: venster.l, b: venster.b }] } : {}), ...(eigenDikte !== undefined ? { dikte: eigenDikte } : {}) });
+    // H27.27, VV6: een venster met een vorm: het gat met de vorm (de stuklijst en de aftekentekening volgen de omtrek)
+    uit.karton.push({ ...(duimPlaat ?? plaat(code, L, B, "in")), exact: pl.exact, aantal: n, ...(venster ? { gaten: [vensterGat(venster)] } : {}), ...(eigenDikte !== undefined ? { dikte: eigenDikte } : {}) });
+    // H27.27, SPI3: de acrylspiegel bij de hulpmiddelen ("Acrylspiegel (vorm) l × b × d")
+    if (spiegel) voegHulpmiddelToe(uit.hulpmiddelen, spiegelHulpmiddel(spiegel, n));
     // VN4: de folie bij de hulpmiddelen
     if (venster?.folie) uit.hulpmiddelen.push({ code: "folie", ...folieMaat(venster), aantal: n });
     if (ks0 && ksCode) uit.karton.push({ ...plaat(ksCode, ks0.lengte, ks0.hoogte, "in"), exact: { lengte: ks0.vrij, breedte: ks0.hoogte }, aantal: n, ...(ks0.dikte !== undefined ? { dikte: ks0.dikte } : {}) });
@@ -315,12 +332,13 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
       vlak(`${id}.boven`, "binnen", "vrij-plaat", { Lo: L, Wo: td, Ho: B }, plaatIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["boven", "links", "rechts", "achter", "voor"] })), "plaatBekleden", {
         randen: { boven: "omslag", onder: "omslag" },
         // H27.23, DI3: het recept rekent met de eigen dikte van de klep
-        extra: { ...(eigenDikte !== undefined ? { t: eigenDikte } : {}), plaat: { lengte: L, breedte: B, ...(venster ? { gat: { x: venster.x, y: venster.y, l: venster.l, b: venster.b } } : {}), ...(duim ? { boog: duim } : {}) } },
+        extra: { ...(eigenDikte !== undefined ? { t: eigenDikte } : {}), plaat: { lengte: L, breedte: B, ...(venster ? { gat: bovenGat(venster) } : {}), ...(duim ? { boog: duim } : {}) } },
       }),
       vlak(`${id}.onderzijde`, "binnen", "vrij-plaat", { Lo: L - 4, Wo: td, Ho: B - 4 }, plaatIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["onder"] })), "plaatBekleden", {
         // GP3, V360 (zoals VN3: 1 groter, vooraf uitgesneden): de spiegel ligt 2 binnen de rand; haar boog heeft het
         // midden op haar eigen rand (− 2) en de straal + 1: overal ten minste 1 ruimer dan de boog in het karton
-        extra: { ...(eigenDikte !== undefined ? { t: eigenDikte } : {}), plaat: { lengte: L - 4, breedte: B - 4, omslag: 0, ...(venster ? { gat: spiegelGat(venster, 2) } : {}), ...(duim ? { boog: { rand: duim.rand, midden: duim.midden - 2, straal: duim.straal + 1 } } : {}) } },
+        // H27.27, SPI2 (V367): het venster voor de acrylspiegel, 3 kleiner rondom; VV6: een venster met een vorm, 1 groter
+        extra: { ...(eigenDikte !== undefined ? { t: eigenDikte } : {}), plaat: { lengte: L - 4, breedte: B - 4, omslag: 0, ...(venster ? { gat: spiegelGat(venster, 2) } : spiegel ? { gat: spiegelBinnenGat(spiegel, 2) } : {}), ...(duim ? { boog: { rand: duim.rand, midden: duim.midden - 2, straal: duim.straal + 1 } } : {}) } },
       }),
     );
     // KP4, MR2: de scharniersteun bekleed als een schot (H11.2), vóór hij op het linnen komt
