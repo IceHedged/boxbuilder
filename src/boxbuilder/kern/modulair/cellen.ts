@@ -21,6 +21,7 @@ import { plateauInCel, type PlateauInCel } from "./module/plateau";
 import { VANGER_STOP, vangerPast } from "./module/vanger";
 import { steunenVan, steunTs, somTs, type DragerInvoer, type Steun, type Zijde } from "./steun";
 import { GELEIDER, sleufWijdte } from "../bouwstenen/lint";
+import { metVoorwerpMaat } from "./voorwerp-maat";
 
 export interface NiveauMaat {
   /** Vanaf 0. */
@@ -900,8 +901,17 @@ export function vakInDoos(doos: RuimteMaten, pad: string): { x: number; y: numbe
   return undefined;
 }
 
-/** De maten van de doos van een modulair ontwerp: de ruimte van de doos met alles erin. */
+/**
+ * De maten van de doos van een modulair ontwerp: de ruimte van de doos met alles erin. H27.27, VM1–VM4, V375, V389 (0.9.4):
+ * met de maat van het voorwerp: de doos en de vakken zoals het voorwerp ze vraagt (afgeleid, niet in het bestand).
+ * Zonder voorwerp met die keuze: precies het ontwerp (G22).
+ */
 export function doosMaten(o: Ontwerp): RuimteMaten {
+  return doosMatenVan(metVoorwerpMaat(o));
+}
+
+/** De maten van de doos zoals het ontwerp ze geeft (Li, Wi, Hi en de vakindeling zonder de maat van het voorwerp). */
+export function doosMatenVan(o: Ontwerp): RuimteMaten {
   const t = o.instellingen.t ?? standaardInstellingen.t;
   const m0: Modulair = o.modulair ?? STANDAARD_MODULAIR;
   // H27.23, DI6: een eigen dikte gelijk aan t is geen eigen dikte

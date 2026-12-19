@@ -26,6 +26,7 @@ import { VOORBEELDEN } from "./voorbeeld-bomen";
 import { BASIS_KLEP, klepstopPlan, voegBandToe } from "./module/klep";
 import { LINT } from "../bouwstenen/lint";
 import { metLosseWanden } from "./module/wand";
+import { metVoorwerpMaat, voorwerpMeldingen } from "./voorwerp-maat";
 import { ACRYLSPIEGEL, basisSpiegelDikte, basisSpiegelPlaat, RONDOM, spiegelBlok, spiegelHulpmiddel, spiegelPlan } from "./module/acrylspiegel";
 import { VENSTER } from "./module/venster";
 import { verschuifOmtrek } from "../bouwstenen/vorm";
@@ -61,7 +62,10 @@ function meldingenZonderVak(m: Modulair): TemplateMelding[] {
   return alleRuimtes(m).flatMap((x) => zonderVak(x.ruimte).map((sleutel) => ({ code: "module-zonder-vak", waarden: { vak: sleutel.split(".").map((n) => Number(n) + 1).join("-") } })));
 }
 
-function bereken(o: Ontwerp): TemplateResultaat {
+function bereken(o0: Ontwerp): TemplateResultaat {
+  // H27.27, VM1–VM4, V375, V389 (0.9.4): de maat van het voorwerp: de doos en de vakken zoals het voorwerp ze vraagt
+  // (afgeleid; zonder voorwerp met die keuze hetzelfde ontwerp, G22)
+  const o = metVoorwerpMaat(o0);
   const m = o.modulair ?? STANDAARD_MODULAIR;
   const r = berekenZonderBasisSpiegel(o);
   if (!m.acrylspiegel) return r;
@@ -199,6 +203,8 @@ function berekenModules(o: Ontwerp): TemplateResultaat {
   kaders.push(...straalMeldingen(o, doos));
   // H27.23, DI2, V303: een dikkere drager maakt de cel eronder smaller: een melding, geen weigering
   kaders.push(...dikteMeldingen(o, doos));
+  // H27.27, VM3, V374, V388 (0.9.4): de meldingen van de maat van het voorwerp (geen weigering, AR10)
+  kaders.push(...voorwerpMeldingen(o));
   // de modules in de cellen (MK5–MK8): de netto ruimte van de doos begint p binnen de bodem A, op de beklede bodem
   const { t, p } = dikten(o);
   const A = basis0.blokken.find((b) => b.id === "A");

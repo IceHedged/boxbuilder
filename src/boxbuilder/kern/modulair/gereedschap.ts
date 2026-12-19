@@ -4,7 +4,7 @@
 import { bewerk, type Bewerking } from "../bouwstenen/vakindeling";
 import { EEN_VAK } from "../templates/lades";
 import { dikten } from "../templates/gemeen";
-import type { Ontwerp, Parameter, Vakindeling } from "../ontwerp";
+import type { Ontwerp, Parameter, Vak, Vakindeling } from "../ontwerp";
 import type { Uitsnede } from "../bouwstenen/inzet";
 import type { Voorwerp } from "../bouwstenen/uitsnede";
 import { plateauPlaat, plateauUitsnede } from "./module/plateau";
@@ -20,6 +20,7 @@ import { KLEPSTOP } from "../bouwstenen/lint";
 import type { UitsnedeVorm, Vorm } from "../bouwstenen/vorm";
 import { basisSpiegelPlaat, RONDOM, spiegelPlan, spiegelSoort } from "./module/acrylspiegel";
 import { dekGreep } from "./grepen";
+import { doosVraag } from "./voorwerp-maat";
 
 /** MU1–MU3, MU6, MU7: de gereedschappen en de keuzes van de optiezone en van Eigenschappen. */
 export type Gereedschap =
@@ -107,6 +108,11 @@ export type Gereedschap =
    * gatKlein, gatDeur, gatVorm, gatPlaats, gatSluiting), komt niet in het ontwerp (MR22).
    */
   | { soort: "gat"; gat: VrijGat | null; index?: number }
+  /**
+   * H27.27, VM1, V389 (0.9.4): het voorwerp van het vak van de cel (een kopie uit de voorwerpenlijst, IZ5) en de keuze
+   * "maat van het voorwerp". `voorwerp` null: het voorwerp weg (en de keuze); `maat`: aan of uit.
+   */
+  | { soort: "voorwerp"; voorwerp?: Voorwerp | null; maat?: boolean }
   /** MR15, MA2: de basisdoos. */
   | { soort: "deksel"; aan: boolean }
   | { soort: "basis"; basis: Modulair["basis"] };
@@ -269,6 +275,19 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
           // MU2: een nieuw niveau bovenop, drager kort (B10); het niveau eronder krijgt een afgeleide hoogte (MR18)
           nieuw = wijzigNiveaus(m, pad, (niveaus) => [...niveaus, { drager: "kort" }]);
           break;
+        case "voorwerp": {
+          // H27.27, VM1, V389: op het vak (in de ruimte van de cel); de vakmaat en de groei van de doos worden bij het
+          // bouwen afgeleid (voorwerp-maat.ts), het ontwerp bewaart alleen het voorwerp en de keuze. V374: bij de methode
+          // kruis of naast een losse wand een melding, geen weigering
+          const zetVak = (vak: Vak): Vak => {
+            if (g.voorwerp === null) return zonder(zonder(vak, "voorwerp"), "voorwerpMaat");
+            const v = g.voorwerp ? { ...vak, voorwerp: structuredClone(g.voorwerp) } : vak;
+            return g.maat === undefined ? v : g.maat ? { ...v, voorwerpMaat: true } : zonder(v, "voorwerpMaat");
+          };
+          const { rij, vak } = cel.stap;
+          nieuw = wijzigRuimte(m, cel.ruimtePad, (r) => ({ ...r, vakindeling: { ...r.vakindeling, rijen: r.vakindeling.rijen.map((x, ri) => (ri !== rij ? x : { ...x, vakken: x.vakken.map((y, vk) => (vk === vak ? zetVak(y) : y)) })) } }));
+          break;
+        }
         case "gat": {
           // H27.27, VV5: de app kiest niets (vorm, maat en midden komen van de gebruiker); de kaders toetsen hieronder
           const oud = cel.niveau.gaten ?? [];
@@ -970,4 +989,15 @@ function metAcrylspiegel(o: Ontwerp, m: Modulair, g: Extract<Gereedschap, { soor
   // SPI1: rondom 15 en 5 van het scharnier, het lipje, de knop en de magneet: het kader van de cel (één bron)
   if (a && kaderFouten({ ...o, modulair: nieuw }).some((f) => f.pad === pad && f.code === "spiegelRand")) return weiger("spiegelRand");
   return nieuw;
+}
+
+/**
+ * H27.27, VM2, V375, ME1 (0.9.4): een greep op een wand van de doos: Li, Wi of Hi op een nieuwe waarde. Onder de maat die
+ * de vakken met een voorwerp vragen: weigering `voorwerpMaat` ("Zet de maat van het voorwerp uit"). Verder verandert er
+ * niets aan de invoer (MR22: een maat die een kader breekt, gaat door met een melding). Zonder voorwerp: geen vraag.
+ */
+export function zetDoosMaat(o: Ontwerp, naam: "Li" | "Wi" | "Hi", w: number): Ontwerp | Weigering {
+  const min = doosVraag(o)[naam];
+  if (min !== undefined && w < min - 1e-9) return weiger("voorwerpMaat", { maat: w, min });
+  return { ...o, parameters: { ...o.parameters, [naam]: vast(w) } };
 }

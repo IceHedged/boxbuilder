@@ -1,0 +1,285 @@
+// Bouwplan 0.9, ronde 0.9.3 "vrije vorm" (versie 0.9.4), stap C, deel C6: de maat van het voorwerp (VM1–VM4; V374,
+// V375, V388, V389). MT50: eerst rood (er was nog geen voorwerp-maat). De voorbeelden van 27.27 (de Lege basisdoos met
+// een voorwerp van 220 × 60 × 80, het flesje, de pen, de losse bak) komen uit de echte uitvoer: `doosMaten`,
+// `cellenVan`, `berekenTemplate`, `pasToe` en het bestand.
+import { describe, expect, it } from "vitest";
+import type { Niveau, Ruimte } from "../src/boxbuilder/kern/modulair/boom";
+import { cellenVan, doosMaten } from "../src/boxbuilder/kern/modulair/cellen";
+import { kaderFouten } from "../src/boxbuilder/kern/modulair/kaders";
+import { isWeigering, pasToe, zetDoosMaat } from "../src/boxbuilder/kern/modulair/gereedschap";
+import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
+import { doosVraag, metVoorwerpMaat, voorwerpMeldingen, voorwerpVragen, VOORWERP_MAAT } from "../src/boxbuilder/kern/modulair/voorwerp-maat";
+import type { Ontwerp, Vak } from "../src/boxbuilder/kern/ontwerp";
+import { berekenTemplate } from "../src/boxbuilder/kern/templates";
+import { STANDAARD_VOORWERPEN } from "../src/boxbuilder/kern/voorwerpen";
+import type { Voorwerp } from "../src/boxbuilder/kern/bouwstenen/uitsnede";
+import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
+import { metRuimte, vastgezet } from "./helpers/ontwerpen-093";
+import { invarianten } from "../src/boxbuilder/kern/invarianten";
+import nl from "../src/i18n/nl.json";
+import en from "../src/i18n/en.json";
+
+const p = 0.2;
+const t = 2;
+const fles = STANDAARD_VOORWERPEN[0]!;
+const groot: Voorwerp = { id: "groot", naam: "Groot", vorm: "rechthoek", l: 220, b: 60, h: 80 };
+const pen: Voorwerp = { id: "pen", naam: "Pen", vorm: "rechthoek", l: 140, b: 12, h: 12 };
+const leeg = () => voorbeeld("leeg", "nl");
+const met = (v: Voorwerp, maat = true): Vak => ({ aandeel: 1, voorwerp: v, ...(maat ? { voorwerpMaat: true } : {}) });
+/** De Lege basisdoos met deze ruimte. */
+const ruimte = (r: Ruimte): Ontwerp => metRuimte("leeg", r);
+const eenVak = (vak: Vak, inhoud: Ruimte["inhoud"] = {}): Ruimte => ({ vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [vak] }] }, inhoud });
+const par = (o: Ontwerp, n: "Li" | "Wi" | "Hi") => metVoorwerpMaat(o).parameters[n]!.waarde;
+const codes = (o: Ontwerp) => voorwerpMeldingen(o).map((m) => m.code);
+const meldingen = (o: Ontwerp) => berekenTemplate(o).meldingen;
+const weigering = (x: object) => (isWeigering(x) ? x.reden : "ontwerp");
+const r6 = (x: number) => Math.round(x * 1e6) / 1e6;
+
+describe("VM1: de vraag van een vak (het voorwerp + 2 × 1,0 + de marge van de inhoud, naar boven op 0,5)", () => {
+  it("de constanten komen uit de bouwstenen (IZ3, IZ5, IZ7, IZ8, OP3, BE1)", () => {
+    expect(VOORWERP_MAAT).toEqual({ speling: 1, inzetSpeling: 0.5, inzetMarge: 6, rand: 8, spleet: 1, vrij: 3 });
+  });
+  it("de Lege basisdoos met een voorwerp van 220 × 60 × 80: het vak 222 × 62, hoogte 83", () => {
+    const v = voorwerpVragen(ruimte(eenVak(met(groot))));
+    expect(v).toHaveLength(1);
+    expect(v[0]).toMatchObject({ ruimte: "", rij: 0, vak: 0, niveau: 0, a: 222, b: 62, h: 83 });
+  });
+  it("het flesje 120 × 40 × 24: leeg 122 × 42; met een inzet 135 × 55; met een plateau 141 × 61", () => {
+    const vraag = (o: Ontwerp) => voorwerpVragen(o)[0]!;
+    const fl = ruimte(eenVak(met(fles)));
+    expect(vraag(fl)).toMatchObject({ a: 122, b: 42, h: 27 });
+    const inzet = pasToe(fl, { soort: "inzet" }, "0.0.0");
+    if (isWeigering(inzet)) throw new Error(inzet.reden);
+    expect(vraag(inzet)).toMatchObject({ a: 135, b: 55, h: 27 });
+    const bed = pasToe(fl, { soort: "plateau", type: "bed", lagen: 3 }, "0.0.0");
+    if (isWeigering(bed)) throw new Error(bed.reden);
+    // BE3: met een plateau met bed: + t + 2p (de onderste laag, op de vloer)
+    expect(vraag(bed)).toMatchObject({ a: 141, b: 61, h: r6(24 + 3 + t + 2 * p) });
+    const door = pasToe(fl, { soort: "plateau", type: "door", lagen: 3 }, "0.0.0");
+    if (isWeigering(door)) throw new Error(door.reden);
+    // BE3: door: het voorwerp staat op de vloer
+    expect(vraag(door)).toMatchObject({ a: 141, b: 61, h: 27 });
+  });
+  it("richting breedte: l langs de doorlopende schotten (A), b haaks op de rij", () => {
+    const o = ruimte({ vakindeling: { richting: "breedte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [met(groot)] }] }, inhoud: {} });
+    expect(par(o, "Wi")).toBe(222.5);
+    expect(par(o, "Li")).toBe(200);
+  });
+  it("zonder de keuze (of zonder voorwerp) geen vraag", () => {
+    expect(voorwerpVragen(ruimte(eenVak(met(groot, false))))).toEqual([]);
+    expect(voorwerpVragen(ruimte(eenVak({ aandeel: 1, voorwerpMaat: true })))).toEqual([]);
+  });
+});
+
+describe("VM2, V375, V389: de doos groeit en krimpt niet; vastMm wordt bij het bouwen afgeleid", () => {
+  const o = () => ruimte(eenVak(met(groot)));
+  it("Li = 222 + 0,4 → 222,5; Wi blijft 130 (62 past); Hi = 80 + 3 + 0,2 → 83,5", () => {
+    expect([par(o(), "Li"), par(o(), "Wi"), par(o(), "Hi")]).toEqual([222.5, 130, 83.5]);
+    expect(doosVraag(o())).toEqual({ Li: 222.5, Wi: 62.5, Hi: 83.5 });
+    const d = doosMaten(o());
+    expect([r6(d.netto.lengte), r6(d.netto.breedte), r6(d.Hr)]).toEqual([222.1, 129.6, 83.3]);
+    // het enige vak neemt de rest (er is geen vrij vak): het voorwerp past
+    expect(d.vakken[0]!.b).toBeGreaterThanOrEqual(222 - 1e-9);
+    expect(d.vakken[0]!.niveaus[0]!.netto.hoogte).toBeGreaterThanOrEqual(83 - 1e-9);
+  });
+  it("de doos krimpt niet: een grotere invoer blijft", () => {
+    const groter = { ...o(), parameters: { ...o().parameters, Li: vastgezet(300), Hi: vastgezet(100) } };
+    expect([par(groter, "Li"), par(groter, "Wi"), par(groter, "Hi")]).toEqual([300, 130, 100]);
+  });
+  it("de basisdoos (O1) rekent met de gegroeide maat; geen kader breekt", () => {
+    const r = berekenTemplate(o());
+    const A = r.blokken.find((b) => b.id === "A")!;
+    // de bodem A: Li × Wi (O1, H11.1)
+    expect([r6(A.max[0] - A.min[0]), r6(A.max[2] - A.min[2])]).toEqual([222.5, 130]);
+    expect(kaderFouten(o())).toEqual([]);
+    expect(r.meldingen.filter((m) => m.code.startsWith("voorwerp"))).toEqual([]);
+  });
+  it("het voorwerp schrijft vastMm van zijn vak en zijn rij, de rest verdelen de vrije vakken (V3)", () => {
+    const vi: Ruimte["vakindeling"] = { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [met(fles), { aandeel: 1 }] }, { aandeel: 1, vakken: [{ aandeel: 1 }] }] };
+    const x = ruimte({ vakindeling: vi, inhoud: {} });
+    const d = doosMaten(x);
+    expect(d.maten.rijen[0]!.vakken[0]).toBe(122);
+    expect(d.maten.rijen[0]!.maat).toBe(42);
+    expect(r6(d.maten.rijen[1]!.maat)).toBe(r6(129.6 - 42 - 2.4));
+    // de doos groeit niet (122 + 20 + 2,4 past in 199,6)
+    expect([par(x, "Li"), par(x, "Wi"), par(x, "Hi")]).toEqual([200, 130, 70]);
+    // V389: het ontwerp zelf (het bestand) krijgt geen vastMm en geen andere Li
+    expect(x.modulair!.ruimte.vakindeling.rijen[0]!.vakken[0]!.vastMm).toBeUndefined();
+    expect(x.parameters.Li!.waarde).toBe(200);
+  });
+  it("een eigen vastMm van het voorwerpvak wordt overschreven (het voorwerp is de bron, ME2)", () => {
+    const vi: Ruimte["vakindeling"] = { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ ...met(fles), vastMm: 60 }, { aandeel: 1 }] }] };
+    expect(doosMaten(ruimte({ vakindeling: vi, inhoud: {} })).maten.rijen[0]!.vakken[0]).toBe(122);
+  });
+  it("de vrije vakken ten minste 20 (vmin, MA8 b)", () => {
+    const vi: Ruimte["vakindeling"] = { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [met(groot), { aandeel: 1 }] }] };
+    const x = ruimte({ vakindeling: vi, inhoud: {} });
+    // 222 + 2,4 + 20 = 244,4; + 0,4 = 244,8 → 245
+    expect(par(x, "Li")).toBe(245);
+    expect(doosMaten(x).maten.rijen[0]!.vakken[1]).toBeGreaterThanOrEqual(20 - 1e-9);
+  });
+  it("zonder voorwerpMaat verandert er niets (G22): hetzelfde object, dezelfde maten", () => {
+    for (const naam of ["leeg", "naaidoos", "bakInBak", "luikjes", "inzetEigen"] as const) {
+      const x = voorbeeld(naam, "nl");
+      expect(metVoorwerpMaat(x)).toBe(x);
+      expect(voorwerpMeldingen(x)).toEqual([]);
+    }
+    const uit = ruimte(eenVak(met(groot, false)));
+    expect(metVoorwerpMaat(uit)).toBe(uit);
+    const [a, b] = [doosMaten(uit), doosMaten(leeg())];
+    expect([a.netto, a.Hr, a.maten]).toEqual([b.netto, b.Hr, b.maten]);
+  });
+  it("een tweede keer verandert niets (afgeleid, niet opgestapeld)", () => {
+    const een = metVoorwerpMaat(o());
+    expect(metVoorwerpMaat(een)).toBe(een);
+    expect(metVoorwerpMaat({ ...een }).parameters).toEqual(een.parameters);
+  });
+});
+
+describe("VM3: twee voorwerpen in één rij: de rij neemt de grootste en meldt het", () => {
+  const twee = (rijen = 1) =>
+    ruimte({ vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [met(fles), met(pen)] }, ...Array.from({ length: rijen - 1 }, () => ({ aandeel: 1, vakken: [{ aandeel: 1 }] }))] }, inhoud: {} });
+  it("het flesje (42) en een pen 140 × 12 × 12 (14): de rij is 42; de melding noemt rij 1", () => {
+    const v = voorwerpVragen(twee());
+    expect(v.map((x) => x.b)).toEqual([42, 14]);
+    expect(voorwerpMeldingen(twee())).toEqual([{ code: "voorwerpRij", waarden: { rij: 1 } }]);
+    expect(meldingen(twee())).toContainEqual({ code: "voorwerpRij", waarden: { rij: 1 } });
+    // A: 122 + 2,4 + 142 = 266,4; + 0,4 → 267
+    expect(par(twee(), "Li")).toBe(267);
+    // met een tweede (vrije) rij is de rij precies 42
+    expect(doosMaten(twee(2)).maten.rijen[0]!.maat).toBe(42);
+  });
+  it("geen weigering (AR10): het gereedschap zet het tweede voorwerp", () => {
+    const een = ruimte({ vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [met(fles), { aandeel: 1 }] }] }, inhoud: {} });
+    const x = pasToe(een, { soort: "voorwerp", voorwerp: pen, maat: true }, "0.1.0");
+    expect(weigering(x)).toBe("ontwerp");
+    expect(codes(x as Ontwerp)).toEqual(["voorwerpRij"]);
+  });
+  it("twee voorwerpen met dezelfde maat: geen melding", () => {
+    const o = ruimte({ vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [met(fles), met(fles)] }] }, inhoud: {} });
+    expect(codes(o)).toEqual([]);
+  });
+});
+
+describe("VM4: de keten in een losse bak (de ruimte, de bak, de cel, de doos)", () => {
+  const bak = (vak: Vak = met(groot)): Ontwerp => ruimte(eenVak({ aandeel: 1 }, { "0.0": [{ module: { soort: "bak", lussen: true, ruimte: eenVak(vak) } }] }));
+  it("de bak Li 222,5; de cel 228,9; de doos 229,5. Hoogte: de bak 83,5; de doos 87", () => {
+    const v = voorwerpVragen(bak());
+    expect(v.find((x) => x.ruimte === "0.0.0")).toMatchObject({ a: 222, b: 62, h: 83 });
+    expect(v.find((x) => x.ruimte === "")).toMatchObject({ a: r6(222.5 + 2 * t + 2 * p + 2), b: r6(62.5 + 2 * t + 2 * p + 2), h: r6(83.5 + t + p + 1) });
+    expect(v.find((x) => x.ruimte === "")!.a).toBe(228.9);
+    expect(v.find((x) => x.ruimte === "")!.h).toBe(86.7);
+    expect([par(bak(), "Li"), par(bak(), "Wi"), par(bak(), "Hi")]).toEqual([229.5, 130, 87]);
+    // controle (MR4, MR5): de bak die cellen.ts uit de gegroeide cel rekent
+    const c = cellenVan(bak()).find((x) => x.pad === "0.0.0")!;
+    expect([c.bak!.maten.Li, c.bak!.maten.Hi]).toEqual([222.5, 83.5]);
+    expect(kaderFouten(bak())).toEqual([]);
+    // het hele ontwerp bouwt, met de invarianten (INV1–INV7)
+    expect(invarianten(berekenTemplate(bak()))).toEqual([]);
+    expect(invarianten(berekenTemplate(ruimte(eenVak(met(groot)))))).toEqual([]);
+  });
+  it("de eigen dikte en speling van de bak tellen mee (DI3, MS4)", () => {
+    const o = ruimte(eenVak({ aandeel: 1 }, { "0.0": [{ module: { soort: "bak", lussen: true, dikte: 3, speling: vastgezet(2), ruimte: eenVak(met(groot)) } }] }));
+    const buiten = voorwerpVragen(o).find((x) => x.ruimte === "")!;
+    expect(buiten.a).toBe(r6(222.5 + 2 * 3 + 2 * p + 2 * 2));
+    const c = cellenVan(o).find((x) => x.pad === "0.0.0")!;
+    expect(c.bak!.maten.Li).toBe(222.5);
+    expect(c.bak!.maten.Hi).toBe(83.5);
+  });
+});
+
+describe("V374: de methode kruis en een vak naast een losse wand: een melding, de keuze doet niets", () => {
+  it("kruis: voorwerpKruis; de doos groeit niet", () => {
+    const o = ruimte({ vakindeling: { richting: "lengte", methode: "kruis", rijen: [{ aandeel: 1, vakken: [met(groot), { aandeel: 1 }] }, { aandeel: 1, vakken: [{ aandeel: 1 }, { aandeel: 1 }] }] }, inhoud: {} });
+    expect(voorwerpMeldingen(o)).toEqual([{ code: "voorwerpKruis", waarden: { vak: 1 } }]);
+    expect(par(o, "Li")).toBe(200);
+    expect(meldingen(o)).toContainEqual({ code: "voorwerpKruis", waarden: { vak: 1 } });
+  });
+  it("losse wand: voorwerpLosseWand; de doos groeit niet", () => {
+    const o = ruimte({ vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }] }, { aandeel: 1, vakken: [met(groot)] }] }, inhoud: {}, losseWanden: [0] });
+    expect(voorwerpMeldingen(o)).toEqual([{ code: "voorwerpLosseWand", waarden: { vak: 2 } }]);
+    expect(par(o, "Li")).toBe(200);
+    expect(par(o, "Hi")).toBe(70);
+  });
+});
+
+describe("V388: de hoogte groeit alleen voor een vak in het bovenste niveau", () => {
+  const inzet: Niveau = { module: { soort: "inzet", uitsnedes: [] } };
+  it("het voorwerp in de inzet op niveau 1 van 2: Hi groeit niet; voorwerpNiveau als het niet past", () => {
+    const o = ruimte(eenVak(met(groot), { "0.0": [{ ...inzet, dek: { soort: "vast" } }, {}] }));
+    expect(par(o, "Hi")).toBe(70);
+    expect(voorwerpMeldingen(o)).toEqual([{ code: "voorwerpNiveau", waarden: { vak: 1, niveau: 1 } }]);
+  });
+  it("past het daar wel (een lage vastgezette hoogte niet nodig): geen melding", () => {
+    const laag: Voorwerp = { ...pen, h: 5 };
+    const o = ruimte(eenVak(met(laag), { "0.0": [{ ...inzet, dek: { soort: "vast" }, hoogte: vastgezet(40) }, {}] }));
+    expect(codes(o)).toEqual([]);
+  });
+  it("in het bovenste niveau onder een dekseltje: Hi groeit tot het voorwerp + 3 onder het dek past", () => {
+    const o = ruimte(eenVak(met(groot), { "0.0": [{ dek: { soort: "los" } }] }));
+    const hi = par(o, "Hi");
+    expect(hi).toBeGreaterThan(83.5);
+    const c = cellenVan(o).find((x) => x.pad === "0.0.0")!;
+    expect(c.moduleHoogte ?? c.netto.hoogte).toBeGreaterThanOrEqual(83 - 1e-9);
+    // de kleinste: een halve mm minder past niet
+    const min = { ...o, parameters: { ...o.parameters, Hi: vastgezet(hi - 0.5) } };
+    const c2 = cellenVan({ ...min, modulair: { ...min.modulair!, ruimte: eenVak({ aandeel: 1 }, min.modulair!.ruimte.inhoud) } }).find((x) => x.pad === "0.0.0")!;
+    expect(c2.moduleHoogte ?? c2.netto.hoogte).toBeLessThan(83);
+  });
+});
+
+describe("V375: een greep op een wand onder de maat die de vakken vragen: weigering voorwerpMaat", () => {
+  const o = () => ruimte(eenVak(met(groot)));
+  it("Li 220 < 222,5: geweigerd; Li 230 en Hi 90: goed; zonder voorwerp alles goed", () => {
+    expect(weigering(zetDoosMaat(o(), "Li", 220))).toBe("weiger.voorwerpMaat.reden");
+    expect(weigering(zetDoosMaat(o(), "Hi", 83))).toBe("weiger.voorwerpMaat.reden");
+    const x = zetDoosMaat(o(), "Li", 230);
+    expect(weigering(x)).toBe("ontwerp");
+    expect((x as Ontwerp).parameters.Li).toEqual(vastgezet(230));
+    expect(weigering(zetDoosMaat(o(), "Wi", 70))).toBe("ontwerp");
+    expect(weigering(zetDoosMaat(o(), "Hi", 90))).toBe("ontwerp");
+    expect(weigering(zetDoosMaat(leeg(), "Li", 100))).toBe("ontwerp");
+  });
+  it("de weigering heeft een tekst in beide talen", () => {
+    for (const k of ["weiger.voorwerpMaat.reden", "weiger.voorwerpMaat.remedie", "melding.voorwerpRij", "melding.voorwerpKruis", "melding.voorwerpLosseWand", "melding.voorwerpNiveau"]) {
+      expect((nl as Record<string, string>)[k], k).toBeTruthy();
+      expect((en as Record<string, string>)[k], k).toBeTruthy();
+    }
+  });
+});
+
+describe("Het gereedschap voorwerp en het bestand (V389, G21)", () => {
+  it("zet een kopie van het voorwerp en de keuze op het vak; null haalt beide weg", () => {
+    const x = pasToe(leeg(), { soort: "voorwerp", voorwerp: groot, maat: true }, "0.0.0") as Ontwerp;
+    const vak = x.modulair!.ruimte.vakindeling.rijen[0]!.vakken[0]!;
+    expect(vak).toEqual({ aandeel: 1, voorwerp: groot, voorwerpMaat: true });
+    expect(vak.voorwerp).not.toBe(groot);
+    expect(x.parameters.Li!.waarde).toBe(200);
+    expect(par(x, "Li")).toBe(222.5);
+    const uit = pasToe(x, { soort: "voorwerp", maat: false }, "0.0.0") as Ontwerp;
+    expect(uit.modulair!.ruimte.vakindeling.rijen[0]!.vakken[0]).toEqual({ aandeel: 1, voorwerp: groot });
+    const weg = pasToe(x, { soort: "voorwerp", voorwerp: null }, "0.0.0") as Ontwerp;
+    expect(weg.modulair!.ruimte.vakindeling.rijen[0]!.vakken[0]).toEqual({ aandeel: 1 });
+  });
+  it("in een losse bak: het vak van de ruimte van de bak", () => {
+    const o = ruimte(eenVak({ aandeel: 1 }, { "0.0": [{ module: { soort: "bak", lussen: true, ruimte: eenVak({ aandeel: 1 }) } }] }));
+    const x = pasToe(o, { soort: "voorwerp", voorwerp: groot, maat: true }, "0.0.0/0.0.0") as Ontwerp;
+    expect(par(x, "Li")).toBe(229.5);
+  });
+  it("'Gelijk' wist alleen een eigen vastMm; het voorwerp blijft", () => {
+    const vi: Ruimte["vakindeling"] = { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ ...met(fles), vastMm: 50 }, { aandeel: 1 }] }] };
+    const x = pasToe(ruimte({ vakindeling: vi, inhoud: {} }), { soort: "vakken", bewerking: { soort: "gelijk" } }, "") as Ontwerp;
+    expect(x.modulair!.ruimte.vakindeling.rijen[0]!.vakken[0]).toEqual(met(fles));
+  });
+  it("het bestand bewaart alleen voorwerp en voorwerpMaat; heen en terug gelijk", () => {
+    const o = ruimte(eenVak(met(groot)));
+    const tekst = schrijfOntwerp(o);
+    expect(tekst).not.toContain("vastMm");
+    const terug = leesOntwerp(tekst);
+    expect(terug.ok).toBe(true);
+    if (terug.ok) {
+      expect(terug.ontwerp.modulair).toEqual(o.modulair);
+      expect(par(terug.ontwerp, "Li")).toBe(222.5);
+    }
+  });
+});
