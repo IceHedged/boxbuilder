@@ -17,7 +17,7 @@ import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { maakHandleidingVan, teksten } from "../src/boxbuilder/pdf/handleiding";
 import { zinTekst } from "../src/boxbuilder/teken/stapblad";
 import { pasToe, type Gereedschap } from "../src/boxbuilder/kern/modulair/gereedschap";
-import { gereedschapReeksen086, matrix090Magneetdoos, matrix090Sluiting, matrix092Materiaal, matrix093DekDeurWand, modulaireVoorbeelden, sluiting090 } from "./helpers/composities";
+import { gereedschapReeksen086, matrix090Magneetdoos, matrix090Sluiting, matrix092Materiaal, matrix093DekDeurWand, matrix093Duim, modulaireVoorbeelden, sluiting090 } from "./helpers/composities";
 
 const metGereedschap = (o: Ontwerp, g: Gereedschap, pad: string): Ontwerp => {
   const n = pasToe(o, g, pad);
@@ -92,6 +92,8 @@ const ontwerpen: [string, () => Ontwerp][] = [
   ["ddw-schot", () => matrix093DekDeurWand().find((c) => c.id === "modulair-ddw-005@standaard")!.maak()],
   ["ddw-schot-knop", () => matrix093DekDeurWand().find((c) => c.id === "modulair-ddw-006@klein")!.maak()],
   ["ddw-wand", () => matrix093DekDeurWand().find((c) => c.id === "modulair-wand-012@standaard")!.maak()],
+  // herstel na stap I (V360, V361): de duimuitsparing van een schuifdeksel
+  ["ddw-duim", () => matrix093Duim()[0]!.maak()],
 ];
 const namen = ontwerpen.filter(([n]) => !process.env.KAART || process.env.KAART.split(",").includes(n));
 
