@@ -25,7 +25,7 @@ export function straalPast(lengte: number, hoogte: number, r: number): { past: b
  * het plateau van grijsbord (BE1–BE3, V372) en de maat van het voorwerp (VM2, V375). Elk een weigering met reden en
  * remedie (AR10); bij openen een melding.
  */
-export type VrijeVormKadercode = "gatRand" | "gatKlein" | "gatDeur" | "gatVorm" | "gatPlaats" | "spiegelRand" | "spiegelDek" | "spiegelVenster" | "spiegelKnop" | "plateauCel" | "plateauHoog" | "plateauLagen" | "plateauGat" | "voorwerpMaat";
+export type VrijeVormKadercode = "gatRand" | "gatKlein" | "gatDeur" | "gatVorm" | "gatPlaats" | "gatSluiting" | "spiegelRand" | "spiegelDek" | "spiegelVenster" | "spiegelKnop" | "plateauCel" | "plateauHoog" | "plateauLagen" | "plateauGat" | "voorwerpMaat";
 
 export type Kadercode = VrijeVormKadercode | "klepstopHoek" | "valsNiveau" | "schuifKant" | "valklepSchot" | "deurSchotKruis" | "deurSchotCel" | "deurLosseWand" | "losseWandKruis" | "losseWandSchot" | "losseWandDrager" | "bakken" | "vak" | "bakhoogte" | "niveaus" | "niveauhoogte" | "vast" | "richel" | "lussen" | "lade" | "ladeDeksel" | "klep" | "openingLaag" | "openingSmal" | "deurDeksel" | "straal" | "duimSamen" | InzetKadercode;
 

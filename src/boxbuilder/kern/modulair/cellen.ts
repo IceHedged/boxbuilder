@@ -368,8 +368,11 @@ export interface CelMaten extends NiveauMaat {
 /** H1, bakBlokken: de wanden van de basisdoos per kant: B over de kopse kanten van C. */
 export const WAND: Record<Kant, string> = { achter: "B1", voor: "B2", links: "C1", rechts: "C2" };
 
-/** H27.27, VV5, V366, V379: de weigeringen van een vrij gat (OP3: gatRand, gatKlein; gatDeur; gatVorm; voorstel: gatPlaats). */
-export type VrijGatWeigering = "gatRand" | "gatKlein" | "gatDeur" | "gatVorm" | "gatPlaats";
+/**
+ * H27.27, VV5, V366, V379: de weigeringen van een vrij gat (OP3: gatRand, gatKlein; gatDeur; gatVorm; voorstellen:
+ * gatPlaats, gatSluiting).
+ */
+export type VrijGatWeigering = "gatRand" | "gatKlein" | "gatDeur" | "gatVorm" | "gatPlaats" | "gatSluiting";
 
 /**
  * H27.27, VV5, V380: een vrij gat in zijn plaat. `plaat`: het blok van de wand (B1, B2, C1, C2) of van het schot (SK#,
@@ -526,21 +529,25 @@ const r6 = (n: number) => Math.round(n * 1e6) / 1e6 + 0;
  * niets (VV5): de omtrek (VV2) en haar omvattende rechthoek worden alleen getoetst.
  * - gatPlaats (voorstel): de cel ligt niet in de doos (een losse bak, een eigen ruimte), de wand is geen buitenwand van de
  *   cel, of er is aan die zijde geen schot van de methode doorlopend (kruis, losse wand: zoals DH1).
- * - gatKlein (OP3): de vorm of haar omvattende rechthoek is in een richting kleiner dan 20.
+ * - gatKlein (OP3): de vorm of haar omvattende rechthoek is in een richting kleiner dan 20, of de omtrek heeft minder
+ *   dan 3 punten of geen oppervlak.
  * - gatRand (OP3): de omvattende rechthoek ligt minder dan 8 van de rand van de plaat.
  */
 function vrijGatInCel(g: VrijGat, inDoos: boolean, v: VakCellen, maten: VakMaten, vakken: VakCellen[], ruimte: Ruimte, netto: Rechthoek, Hr: number, t: number, p: number): VrijGatInCel {
   const omtrek = omtrekVan(g.vorm, BOOG_VV2);
   const xs = omtrek.map((q) => q[0]);
   const ys = omtrek.map((q) => q[1]);
-  // OP3, OP5: de omvattende rechthoek van de vorm (l × b; bij een draai van 90° of 270° omgewisseld); bij een andere draai
-  // die van de omtrek
+  // OP3, OP5: de omvattende rechthoek van de vorm. Een cirkel, ovaal of (afgeronde) rechthoek bij een draai van een
+  // veelvoud van 90°: l × b (bij 90° of 270° omgewisseld; de echte vorm, ook als de boogpunten de top net missen). Anders
+  // (een veelhoek of SVG-vorm: haar punten worden niet naar l × b geschaald; een andere draai) die van de omtrek.
   const k = (g.vorm.draai ?? 0) / 90;
-  const recht = Math.abs(k - Math.round(k)) < 1e-9;
+  const recht = g.vorm.vorm !== "veelhoek" && Math.abs(k - Math.round(k)) < 1e-9;
   const [hl, hb] = Math.abs(Math.round(k)) % 2 === 1 ? [g.vorm.b / 2, g.vorm.l / 2] : [g.vorm.l / 2, g.vorm.b / 2];
   const gebied: Gebied = recht
     ? { x0: r6(g.vorm.x - hl), x1: r6(g.vorm.x + hl), y0: r6(g.vorm.y - hb), y1: r6(g.vorm.y + hb) }
-    : { x0: r6(Math.min(...xs)), x1: r6(Math.max(...xs)), y0: r6(Math.min(...ys)), y1: r6(Math.max(...ys)) };
+    : omtrek.length
+      ? { x0: r6(Math.min(...xs)), x1: r6(Math.max(...xs)), y0: r6(Math.min(...ys)), y1: r6(Math.max(...ys)) }
+      : { x0: g.vorm.x, x1: g.vorm.x, y0: g.vorm.y, y1: g.vorm.y };
   const zonder = (weigering: VrijGatWeigering): VrijGatInCel => ({ bron: g, plaat: "", maat: { lengte: 0, hoogte: 0 }, gebied, omtrek, weigering });
   if (!inDoos) return zonder("gatPlaats");
   let plaat: string;
@@ -561,7 +568,9 @@ function vrijGatInCel(g: VrijGat, inDoos: boolean, v: VakCellen, maten: VakMaten
   const uit: VrijGatInCel = { bron: g, plaat, maat, gebied, omtrek };
   // OP3: ten minste 20 in elke richting (de vorm zelf en haar omvattende rechthoek)
   const min = OPENING.min - 1e-9;
-  if (Math.min(g.vorm.l, g.vorm.b) < min || gebied.x1 - gebied.x0 < min || gebied.y1 - gebied.y0 < min) return { ...uit, weigering: "gatKlein" };
+  // OP3, VV2: een omtrek van minder dan 3 punten of zonder oppervlak is geen gat
+  const opp = Math.abs(omtrek.reduce((som, q, i) => som + q[0] * omtrek[(i + 1) % omtrek.length]![1] - omtrek[(i + 1) % omtrek.length]![0] * q[1], 0)) / 2;
+  if (omtrek.length < 3 || opp < 1e-6 || Math.min(g.vorm.l, g.vorm.b) < min || gebied.x1 - gebied.x0 < min || gebied.y1 - gebied.y0 < min) return { ...uit, weigering: "gatKlein" };
   // OP3: ten minste 8 tot de rand van de plaat
   const rand = OPENING.rand - 1e-9;
   if (gebied.x0 < rand || gebied.y0 < rand || maat.lengte - gebied.x1 < rand || maat.hoogte - gebied.y1 < rand) return { ...uit, weigering: "gatRand" };
@@ -885,7 +894,20 @@ export function doosMaten(o: Ontwerp): RuimteMaten {
   const bak = bouwBak(waarde(o, "Li"), waarde(o, "Wi"), Hi, t, P);
   // MS8: sl uit het ontwerp (H11.5, standaard 1)
   // KP8 (bouwplan 0.8.6): boven de doos ligt het deksel (basis bak met deksel) of de kast (basis scharnier; MG17: magneet)
-  return ruimteMaten(m.ruimte, bak.netto, Hi - P, t, P, pasregels(o), [], o.parameters.sl?.waarde ?? 1, m.basis !== "bak" || !!m.deksel);
+  const doos = ruimteMaten(m.ruimte, bak.netto, Hi - P, t, P, pasregels(o), [], o.parameters.sl?.waarde ?? 1, m.basis !== "bak" || !!m.deksel);
+  // MG17, MG20, PN2: bij de basis magneet zitten de magneten, de folie of de lus in de voorwand
+  return m.basis === "magneet" ? metSluitingWand(doos, "voor") : doos;
+}
+
+/**
+ * H27.27, VV5 (0.9.4, voorstel gatSluiting): geen vrij gat in de wand met de sluiting van de basis magneet (de magneten,
+ * de folie of de lus, MG20, PN2): de wand wordt bolle stukken (V386) en geen stuk draagt de hele sluiting. Een gat dat
+ * al een weigering heeft, houdt die. Zonder vrije gaten verandert er niets (G22).
+ */
+function metSluitingWand(doos: RuimteMaten, kant: Kant): RuimteMaten {
+  if (!doos.vakken.some((v) => v.niveaus.some((c) => c.gaten?.length))) return doos;
+  const zet = (g: VrijGatInCel): VrijGatInCel => (!g.weigering && !g.bron.schot && g.bron.kant === kant ? { ...g, weigering: "gatSluiting" } : g);
+  return { ...doos, vakken: doos.vakken.map((v) => ({ ...v, niveaus: v.niveaus.map((c) => (c.gaten?.length ? { ...c, gaten: c.gaten.map(zet) } : c)) })) };
 }
 
 /** Alle ruimtes van een boom met maten, de doos eerst. */

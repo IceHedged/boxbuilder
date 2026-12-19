@@ -308,3 +308,89 @@ describe("G22: oude ontwerpen", () => {
     }
   });
 });
+
+// Herstel na nakijken (deel C3): de omvattende rechthoek van een veelhoek, de magneetinkepingen van de plaat, de wand
+// met de sluiting van de basis magneet (voorstel gatSluiting) en de draai in het snijoverzicht.
+describe("herstel C3: OP3 met de echte omtrek van een veelhoek", () => {
+  const veelhoek = (punten: [number, number][] | undefined, x = 102, y = 36): Vorm => ({ vorm: "veelhoek", x, y, l: 30, b: 30, ...(punten ? { punten } : {}) });
+
+  it("OP3: een veelhoek die buiten l × b valt, wordt getoetst met haar omtrek: gatRand; zij wordt niet gebouwd", () => {
+    const groot = veelhoek([[-50, -50], [50, -50], [50, 50], [-50, 50]]);
+    const o = leegMet(gat(groot));
+    expect(heen(o).modulair).toEqual(o.modulair);
+    expect(cel(o, "0.0.0").gaten![0]!.gebied).toEqual({ x0: 52, x1: 152, y0: -14, y1: 86 });
+    expect(codes(o)).toEqual(["gatRand"]);
+    const r = berekenTemplate(o);
+    expect(r.karton.some((k) => k.code === "WG1")).toBe(false);
+    expect(invarianten(r)).toEqual([]);
+  });
+
+  it("OP3: de omvattende rechthoek van een veelhoek is die van haar punten (niet l × b)", () => {
+    const drie = veelhoek([[-20, -10], [20, -10], [0, 15]]);
+    expect(cel(leegMet(gat(drie)), "0.0.0").gaten![0]!.gebied).toEqual({ x0: 82, x1: 122, y0: 26, y1: 51 });
+    expect(codes(leegMet(gat(drie)))).toEqual([]);
+    // de cirkel Ø 30 blijft 87 … 117 × 21 … 51 (VV5)
+    expect(cel(leegMet(gat(cirkel())), "0.0.0").gaten![0]!.gebied).toEqual({ x0: 87, x1: 117, y0: 21, y1: 51 });
+  });
+
+  it("OP3, VV2: een veelhoek zonder punten, met 2 punten of op één lijn is geen gat: gatKlein", () => {
+    expect(codes(leegMet(gat(veelhoek(undefined))))).toEqual(["gatKlein"]);
+    expect(codes(leegMet(gat(veelhoek([]))))).toEqual(["gatKlein"]);
+    expect(codes(leegMet(gat(veelhoek([[-15, -15], [15, 15]]))))).toEqual(["gatKlein"]);
+    expect(codes(leegMet(gat(veelhoek([[-15, -15], [0, 0], [15, 15]]))))).toEqual(["gatKlein"]);
+    expect(berekenTemplate(leegMet(gat(veelhoek([[-15, -15], [15, 15]])))).karton.some((k) => k.code === "WG1")).toBe(false);
+  });
+});
+
+describe("herstel C3: de basis magneet (MG20, PN2)", () => {
+  const met = (naam: VoorbeeldNaam, kant: VrijGat["kant"], vorm = cirkel(100, 36, 20)) => metNiveau(voorbeeld(naam, "nl"), "0.0", 0, (n) => ({ ...n, gaten: [gat(vorm, kant)] }));
+
+  it("MG20: een gat in de achterwand (B1): WG1 krijgt geen magneetinkepingen; B houdt die van B2", () => {
+    const zonder = berekenTemplate(voorbeeld("magneetInzet", "nl"));
+    const B0 = zonder.karton.find((k) => k.code === "B")!;
+    expect(B0.inkepingen?.length).toBeGreaterThan(0);
+    expect(B0.inkepingen!.every((k) => k.blok === "B2")).toBe(true);
+    const o = met("magneetInzet", "achter");
+    expect(codes(o)).toEqual([]);
+    const r = berekenTemplate(o);
+    const wg = r.karton.find((k) => k.code === "WG1")!;
+    expect(wg.aantal).toBe(1);
+    expect(wg.inkepingen).toBeUndefined();
+    expect(r.karton.find((k) => k.code === "B")).toMatchObject({ aantal: 1, inkepingen: B0.inkepingen });
+    // de magneten blijven in B2
+    expect(r.magneet!.wand).toBe("B2");
+    expect(r.blokken.some((b) => b.id === "B2")).toBe(true);
+    expect(invarianten(r)).toEqual([]);
+    expect(handleidingStappen(o, r).length).toBeGreaterThanOrEqual(handleidingStappen(voorbeeld("magneetInzet", "nl"), zonder).length);
+  });
+
+  it("voorstel gatSluiting: geen vrij gat in de voorwand met de magneten, de folie of de lus; ver van de sluiting ook niet", () => {
+    for (const naam of ["magneetInzet", "magneetPen", "magneetFolie"] as const) {
+      expect(codes(met(naam, "voor")), naam).toEqual(["gatSluiting"]);
+      expect(codes(met(naam, "voor", cirkel(102, 48, 20))), naam).toEqual(["gatSluiting"]);
+      // het gat wordt niet gebouwd: de sluiting wijst naar een blok dat bestaat
+      const r = berekenTemplate(met(naam, "voor"));
+      expect(r.karton.some((k) => k.code === "WG1"), naam).toBe(false);
+      if (r.magneet) expect(r.blokken.some((b) => b.id === r.magneet!.wand), naam).toBe(true);
+      if (r.sluiting) expect(r.blokken.some((b) => b.id === r.sluiting!.lusOp), naam).toBe(true);
+      expect(pasToe(voorbeeld(naam, "nl"), { soort: "gat", gat: gat(cirkel(100, 36, 20)) }, "0.0.0"), naam).toMatchObject({ reden: "weiger.gatSluiting.reden" });
+      // een andere wand mag
+      expect(codes(met(naam, "links", cirkel(55, 36, 20))), naam).toEqual([]);
+    }
+    expect(vt("weiger.gatSluiting.reden")).toBe("Een vrij gat kan niet in de voorwand met de magneten, de magneetfolie of de lus.");
+    expect(vt("weiger.gatPlaats.reden")).toBe("Een vrij gat kan alleen in een buitenwand van de cel of in een schot van de doos (methode doorlopend).");
+  });
+});
+
+describe("herstel C3: het snijoverzicht draait een vrij gat echt (geen spiegeling)", () => {
+  it("een driehoek in een staande plaat (40 × 100): (u, v) → (100 − v, u)", () => {
+    const omtrek: [number, number][] = [[10, 20], [30, 20], [10, 60]];
+    const regel = { code: "X", label: "X", lengte: 40, breedte: 100, dikte: 2, aantal: 1, gaten: [{ x: 10, y: 20, l: 20, b: 40, vorm: { vorm: "veelhoek", x: 20, y: 40, l: 20, b: 40, punten: [] }, omtrek }] };
+    const [s] = snijoverzicht({ karton: [regel], vrij: [], meldingen: [] } as never);
+    expect([s!.lengte, s!.breedte]).toEqual([100, 40]);
+    expect(s!.gaten![0]).toMatchObject({ x: 40, y: 10, l: 40, b: 20, omtrek: [[80, 10], [80, 30], [40, 10]] });
+    // een draai houdt de draairichting (tegen de klok in blijft tegen de klok in); een spiegeling niet
+    const kruis = (p: [number, number][]) => (p[1]![0] - p[0]![0]) * (p[2]![1] - p[0]![1]) - (p[1]![1] - p[0]![1]) * (p[2]![0] - p[0]![0]);
+    expect(Math.sign(kruis(s!.gaten![0]!.omtrek!))).toBe(Math.sign(kruis(omtrek)));
+  });
+});

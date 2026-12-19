@@ -471,13 +471,23 @@ function metVrijeGaten(w: Pick<TemplateResultaat, "karton" | "blokken" | "bekled
     const schot = !!hier[0]!.schot;
     const kant = hier[0]!.kant;
     regel.aantal -= 1;
+    // MG20 (zoals metOpeningen): de inkepingen van de magneten in deze plaat gaan mee naar de nieuwe plaat (zonder blok:
+    // die heeft een eigen code, de inkepingen zitten in de sleutel); de oude regel houdt alleen die van zijn andere blokken
+    const inkepingen = (regel.inkepingen ?? []).filter((k) => k.blok === id);
+    if (inkepingen.length) {
+      const rest = regel.inkepingen!.filter((k) => k.blok !== id);
+      if (rest.length) regel.inkepingen = rest;
+      else delete regel.inkepingen;
+    }
+    const eigen = inkepingen.map(({ blok: _b, ...k }) => k);
     const lijst = hier.map((g) => g.gat).sort((a, b) => a.x - b.x || a.y - b.y);
     const soort = schot ? "SO" : "WG";
-    const maat = `${soort}|${regel.code}|${regel.lengte}|${regel.breedte}|${JSON.stringify(lijst.map((g) => [g.x, g.y, g.l, g.b, g.vorm]))}`;
+    const maat = `${soort}|${regel.code}|${regel.lengte}|${regel.breedte}|${JSON.stringify(lijst.map((g) => [g.x, g.y, g.l, g.b, g.vorm]))}|${JSON.stringify(eigen)}`;
     if (!codes.has(maat)) {
       const code = `${soort}${++nr[soort]}`;
       codes.set(maat, code);
-      karton.push({ ...regel, code, aantal: 0, gaten: lijst });
+      const { inkepingen: _i, ...zonder } = regel;
+      karton.push({ ...zonder, code, aantal: 0, gaten: lijst, ...(eigen.length ? { inkepingen: eigen } : {}) });
     }
     const code = codes.get(maat)!;
     karton.find((x) => x.code === code)!.aantal += 1;
