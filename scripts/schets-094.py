@@ -167,7 +167,7 @@ s.maat(bx, by + 116 * bk + 18, gx, by + 116 * bk + 18, "12,25", "onder")
 s.maat(bx + 147 * bk + 18, by, bx + 147 * bk + 18, gy, "36,75", "rechts")
 for (a, b) in (((gx, gy), (gx + 122.5 * bk, gy + 42.5 * bk)), ((gx + 122.5 * bk, gy), (gx, gy + 42.5 * bk))):
     s.lijn(a[0], a[1], b[0], b[1], SNEDE, ' stroke-dasharray="6 3"')
-s.tekst(bx + 147 * bk / 2, by + 116 * bk + 50, "X-snede van het midden uit (BE4); bed: flap 19, bedvel 120 × 40; door: flap 21", kleur=SNEDE)
+s.tekst(bx + 147 * bk / 2, by + 116 * bk + 50, "X-snede van het midden uit (BE4); bed: flap 19, bedvel 120 × 40; door: flap 17,25", kleur=SNEDE)
 s.voet(["BE3: gat = flesje + 2 × 1,0 + 2p → 122,5 × 42,5. Door: het flesje staat op de vloer, P = 24 + 3 → steun 20, P = 26,6 (2,6 boven het flesje).",
         "Bed: P = 99,8 − 3 − 24 + 4 = 76,8 → steun 70, P = 76,6; het flesje tot 96,6 (3,2 onder de bovenkant). BE5: lijmen → drogen → bekleden → steunen → plateau."])
 s.schrijf("plateau-bed-door.svg")

@@ -236,11 +236,13 @@ describe("27.27: het plateau van grijsbord (BE)", () => {
     expect(Hc - (P - diepte + fles.h)).toBeGreaterThanOrEqual(3);
     expect(rij(h2728, "V373")).toContain("Verschil met BE3");
   });
-  it("BE4: flap 19 (bed) en 21 (door); bedvel 120 × 40", () => {
+  it("BE4: flap 19 (bed) en 17,25 (door, V44, V383); bedvel 120 × 40", () => {
     const r = rij(h2727, "BE4");
     expect(r).toContain(`bed: flap min(4 + 15; ${g(gb / 2)}) = ${Math.min(2 * t + o, gb / 2)}`);
     expect(r).toContain(`bedvel ${g(gl)} − 0,4 − 2 = ${g(gl - 2 * p - 2)} → ${g(neer(gl - 2 * p - 2))} en ${g(gb)} − 2,4 = ${g(gb - 2 * p - 2)} → ${g(neer(gb - 2 * p - 2))}: ${g(neer(gl - 2 * p - 2))} × ${g(neer(gb - 2 * p - 2))}`);
-    expect(r).toContain(`Door: flap min(6 + 15; ${g(gb / 2)}) = ${Math.min(3 * t + o, gb / 2)}`);
+    // V383: aan de onderkant ligt de flap buiten het gat; V44 met de kleinste afstand tot de rand (12,25)
+    const afst = Math.min((147 - gl) / 2, (116 - gb) / 2);
+    expect(r).toContain(`Door: flap min(6 + 15; ${g(gb / 2)}; 6 + ${g(afst)} − 1) = ${g(Math.min(3 * t + o, gb / 2, 3 * t + afst - 1))}`);
   });
   it("BE5: het bovenvel 158 × 189 en de steunen rondom", () => {
     const r = rij(h2727, "BE5");
