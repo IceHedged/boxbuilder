@@ -249,6 +249,8 @@ export function grijsbordPaginas(stuklijst: Stuklijst, tk: HandleidingTeksten, k
               ...(instelling.stukLetter ? { ht6: ht6Van(tk, voet) } : {}),
               // H27.23, LP2 (V306, V309): de pijl van de looprichting, alleen op de kaarten van `herzien`
               ...(instelling.stukLetter ? { looprichting: true, looprichtingNaam: tk.t("afteken.looprichting") } : {}),
+              // H27.26, V358 (O-093-16): geen naam over een andere naam, alleen op de kaarten van `herzien`
+              ...(instelling.stukLetter ? { naamVrij: true } : {}),
             },
             KARTON_VEL,
             // H28, MG9 (MM5): de inkepingen voor de magneten

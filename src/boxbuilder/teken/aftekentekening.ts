@@ -42,6 +42,12 @@ export interface AftekenTeksten {
    */
   naamBuiten?: boolean;
   /**
+   * H27.26, V358 (O-093-16; alleen de kartonvellen van de kaarten met `herzien`): ligt de naam van een deel over de naam
+   * van een ander deel en past hij niet in zijn eigen deel, dan staat hij 90° gedraaid langs het deel (als hij dan past),
+   * of anders ernaast met een lijntje (B5). Een vel zonder namen over elkaar blijft gelijk.
+   */
+  naamVrij?: boolean;
+  /**
    * H25.13, HT6 (bouwplan 0.9, ronde 0.9.0; alleen de kaarten met `herzien`, G22): (a) de paginavoet van de handleiding
    * en de schaal op het vel; (b) de lengte van een snijlijn tussen twee delen aan de kant van het eigen deel; (d) een
    * maat ten minste 2 mm van de velrand en van een andere maat, en een snijlijn op de velrand als lijn van 0,5 mm
@@ -99,7 +105,7 @@ export interface Opmaak {
   /** Overige tekst die niet mag overlappen met maatlabels (namen van delen). */
   vast: Kader[];
   /** De namen van de delen: het midden van de tekst, het kader en (B5) het lijntje van het deel naar de naam. */
-  namen: { label: string; midden: Punt; kader: Kader; leider?: { van: Punt; naar: Punt } }[];
+  namen: { label: string; midden: Punt; kader: Kader; leider?: { van: Punt; naar: Punt }; staand?: true }[];
   /** LP2 (V306): de pijlen van de looprichting (paginacoördinaten); leeg zonder `looprichting`. */
   pijlen: Looppijl[];
 }
@@ -172,7 +178,7 @@ function liniaalPast(aantal: number, optie: { n: number; f: number }, beschikbaa
 }
 
 /** Rekent de plaats van alle maatlabels uit (paginacoördinaten). Zuiver, voor tekenen en tests. */
-export function opmaakAftekening(a: Aftekening, t: Pick<AftekenTeksten, "getal" | "recht" | "schuin" | "naamBuiten" | "ht6" | "looprichting">): Opmaak {
+export function opmaakAftekening(a: Aftekening, t: Pick<AftekenTeksten, "getal" | "recht" | "schuin" | "naamBuiten" | "naamVrij" | "ht6" | "looprichting">): Opmaak {
   const g = t.getal;
   // HT6 a: de voet en de schaal staan onder het vel en onder de liniaal
   const voet = t.ht6 ? VOET_H : 0;
@@ -275,6 +281,7 @@ export function opmaakAftekening(a: Aftekening, t: Pick<AftekenTeksten, "getal" 
   const vast: Kader[] = [];
   const namen: Opmaak["namen"] = [];
   const smal: AftekenDeel[] = [];
+  const kandidaten: { d: AftekenDeel; m: Punt; k: Kader }[] = [];
   for (const d of a.delen) {
     const m = P(labelPunt(d));
     const k = tekstKader(m.x, m.y, d.label, 4, true);
@@ -283,9 +290,38 @@ export function opmaakAftekening(a: Aftekening, t: Pick<AftekenTeksten, "getal" 
       smal.push(d);
       continue;
     }
+    kandidaten.push({ d, m, k });
+  }
+  // V358 (O-093-16, H6: tekst ligt niet over tekst): een naam die over een andere naam ligt en niet in zijn eigen deel
+  // past, draait 90° langs het deel als hij dan past; anders komt hij ernaast (B5). Twee namen die elk in hun deel passen,
+  // liggen nooit over elkaar (de delen liggen niet over elkaar).
+  const past = (k: Kader, d: AftekenDeel) => k.b <= d.breedte * s - 1 && k.h <= d.hoogte * s - 1;
+  const weg = new Set<number>();
+  if (t.naamVrij)
+    kandidaten.forEach((x, i) => {
+      if (!past(x.k, x.d) && kandidaten.some((y, j) => j !== i && overlappen(x.k, y.k))) weg.add(i);
+    });
+  const gedraaid = new Map<number, Kader>();
+  for (const i of weg) {
+    const { d, m } = kandidaten[i]!;
+    const kd = tekstKader(m.x, m.y, d.label, 4, true, true);
+    const botst = kandidaten.some((y, j) => j !== i && !weg.has(j) && overlappen(kd, y.k)) || [...gedraaid.values()].some((g0) => overlappen(kd, g0));
+    if (past(kd, d) && !botst) gedraaid.set(i, kd);
+  }
+  kandidaten.forEach(({ d, m, k }, i) => {
+    const kd = gedraaid.get(i);
+    if (kd) {
+      vast.push(kd);
+      namen.push({ label: d.label, midden: m, kader: kd, staand: true });
+      return;
+    }
+    if (weg.has(i)) {
+      smal.push(d);
+      return;
+    }
     vast.push(k);
     namen.push({ label: d.label, midden: m, kader: k });
-  }
+  });
   pl.vast.push(...vast);
   // B5: de naam naast een smalle strook, langs haar lange as; het lijntje begint op die as (in de strook)
   for (const d of smal) {
@@ -709,7 +745,8 @@ export function tekenAftekening(a0: Aftekening, t: AftekenTeksten, papierKleur: 
   // heeft haar naam ernaast, met een lijntje
   for (const n of opmaak.namen) {
     if (n.leider) uit.push(`<line x1="${n3(n.leider.van.x)}" y1="${n3(n.leider.van.y)}" x2="${n3(n.leider.naar.x)}" y2="${n3(n.leider.naar.y)}" stroke="#111" stroke-width="0.15"/><circle cx="${n3(n.leider.van.x)}" cy="${n3(n.leider.van.y)}" r="0.4" fill="#111"/>`);
-    uit.push(tekst(n.midden.x, n.midden.y, n.label, 'font-size="4" font-weight="bold" text-anchor="middle" dominant-baseline="central"'));
+    // V358 (O-093-16): een naam langs een staand deel, 90° gedraaid (leest van onder naar boven, zoals een maat)
+    uit.push(tekst(n.midden.x, n.midden.y, n.label, `font-size="4" font-weight="bold" text-anchor="middle" dominant-baseline="central"${n.staand ? ` transform="rotate(-90 ${n3(n.midden.x)} ${n3(n.midden.y)})"` : ""}`));
   }
 
   // H27.23, LP2 (V306): de pijl van de looprichting met ≋ in het midden

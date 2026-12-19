@@ -9,6 +9,10 @@ import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import { matrix093DekDeurWand } from "./helpers/composities";
+import { effectieveStuklijst } from "../src/boxbuilder/kern/stuklijst";
+import { grijsbordKeuze, grijsbordPerDikte } from "../src/boxbuilder/kern/kartonindeling";
+import { opmaakAftekening } from "../src/boxbuilder/teken/aftekentekening";
+import { overlappen } from "../src/boxbuilder/teken/labels";
 
 const doe = (o: Ontwerp, g: Gereedschap, pad: string): Ontwerp => {
   const uit = pasToe(o, g, pad);
@@ -86,5 +90,38 @@ describe("27.26 V357 (PH-093-2): het klaar-beeld van de valse bodem en de losse 
     expect(b.soort).toBe("schuiven");
     expect(b.pijlen.length).toBeGreaterThan(0);
     expect(b.delen.some((d) => d.rol === "actie")).toBe(true);
+  });
+});
+
+describe("27.26 V358 (O-093-16): de naam van een smal deel ligt niet over de naam van een ander deel (karton, herzien)", () => {
+  const g = (x: number) => String(Math.round(x * 10) / 10).replace(".", ",");
+  const t0 = { getal: g, recht: "", schuin: "", ht6: { voet: "", schaal: () => "" }, looprichting: true };
+  const vellen = (o: Ontwerp) => {
+    const { formaten, instelling } = grijsbordKeuze(o.grijsbord, o.template, o.looprichting);
+    expect(instelling.stukLetter).toBe(true);
+    return grijsbordPerDikte(effectieveStuklijst(o, berekenTemplate(o)), formaten, instelling).flatMap((x) => x.aftekeningen);
+  };
+  const botsingen = (n: { label: string; kader: Parameters<typeof overlappen>[0] }[]) => n.flatMap((a, i) => n.slice(i + 1).filter((b) => overlappen(a.kader, b.kader)).map((b) => `${a.label}/${b.label}`));
+  it("de kaart Doos met klepstop, valklep en geheim vak: ST2a staat 90° gedraaid in zijn strook, AS1 ernaast; geen namen over elkaar", () => {
+    const op = vellen(voorbeeld("dekDeurWand", "nl")).map((a) => opmaakAftekening(a, { ...t0, naamVrij: true }));
+    expect(op.flatMap((x) => botsingen(x.namen))).toEqual([]);
+    const namen = op.flatMap((x) => x.namen);
+    expect(namen.find((x) => x.label === "ST2a")!.staand).toBe(true);
+    expect(namen.find((x) => x.label === "AS1")!.leider).toBeDefined();
+    // zonder de regel lagen ze over elkaar (de paginacontrole, p. 37)
+    expect(vellen(voorbeeld("dekDeurWand", "nl")).flatMap((a) => botsingen(opmaakAftekening(a, t0).namen))).toContain("ST2a/AS1");
+  });
+  it("ddw-schuif-onder (modulair-ddw-003@klein): GE1a en GE1b (5 breed) staan ernaast, elk met een lijntje dat in de strook begint", () => {
+    const op = vellen(uitMatrix("modulair-ddw-003@klein")).map((a) => opmaakAftekening(a, { ...t0, naamVrij: true }));
+    expect(op.flatMap((x) => botsingen(x.namen))).toEqual([]);
+    for (const l of ["GE1a", "GE1b"]) expect(op.flatMap((x) => x.namen).find((x) => x.label === l)!.leider, l).toBeDefined();
+  });
+  it("G22: een vel zonder namen over elkaar blijft gelijk (Naaidoos, Doos met luikjes, Sieradendoos)", () => {
+    for (const naam of ["naaidoos", "luikjes", "sieradendoos"] as const)
+      for (const a of vellen(voorbeeld(naam, "nl"))) {
+        const oud = opmaakAftekening(a, t0);
+        expect(botsingen(oud.namen)).toEqual([]);
+        expect(opmaakAftekening(a, { ...t0, naamVrij: true })).toEqual(oud);
+      }
   });
 });
