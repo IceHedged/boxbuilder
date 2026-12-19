@@ -3579,8 +3579,6 @@
   "weiger.celPlateau.remedie": "Haal eerst het plateau weg met de gum, of kies een lege cel.",
   "weiger.voorwerpMaat.reden": "De wand komt binnen de maat die het voorwerp vraagt.",
   "weiger.voorwerpMaat.remedie": "Zet de maat van het voorwerp uit.",
-  "melding.kader-voorwerpMaat": "De maat van de doos is kleiner dan het voorwerp in vak {vak} vraagt.",
-  "melding.kader-voorwerpMaat.remedie": "Zet de maat van het voorwerp uit.",
   "melding.voorwerpRij": "De voorwerpen in rij {rij} vragen een andere maat; de rij neemt de grootste.",
   "melding.voorwerpRij.remedie": "Zet de voorwerpen in een andere rij.",
   "melding.voorwerpLosseWand": "Vak {vak} ligt naast een losse wand: de maat van het voorwerp doet niets.",

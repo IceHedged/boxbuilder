@@ -298,3 +298,102 @@ describe("Het gereedschap voorwerp en het bestand (V389, G21)", () => {
     }
   });
 });
+
+// Deel C8 (vervolg van C6): V405 (een vrij vak met inhoud vraagt meer dan vmin), V391 (voorwerpMaat is geen kadercode)
+// en V404 (g) (voorwerpKruis en voorwerpLosseWand ook voor het buitenste vak van een losse bak of eigen ruimte).
+describe("V405: een vrij vak met inhoud vraagt meer dan vmin (VM2, V375)", () => {
+  const zet = (o: Ontwerp, pad: string, v: Voorwerp = groot) => pasToe(o, { soort: "voorwerp", voorwerp: v, maat: true }, pad);
+  const vakA = (o: Ontwerp, ri: number, vk: number) => doosMaten(o).maten.rijen[ri]!.vakken[vk]!;
+  it("de Naaidoos, het voorwerp in vak 2: vak 1 houdt zijn losse bak; geen weigering, kaders leeg", () => {
+    const x = zet(voorbeeld("naaidoos", "nl"), "0.1.0");
+    expect(weigering(x)).toBe("ontwerp");
+    const o = x as Ontwerp;
+    expect(kaderFouten(o)).toEqual([]);
+    // V405, VM4: de keten met vmin in het binnenvak: de bak 20 + 0,4 → 20,5; de cel 20,5 + 2t + 2p + 2 × MS1 = 26,9
+    expect(vakA(o, 0, 0)).toBeGreaterThanOrEqual(26.9 - 1e-9);
+    const bak = cellenVan(o).find((c) => c.pad === "0.0.1")!.bak!;
+    expect(bak.maten.Li).toBeGreaterThanOrEqual(20.5);
+    expect(invarianten(berekenTemplate(o))).toEqual([]);
+  });
+  it("de Doos met luikjes, het voorwerp in vak 1: het deurtje in vak 3 houdt ten minste zijn maat; geen weigering, kaders leeg", () => {
+    const luik = voorbeeld("luikjes", "nl");
+    const oud = vakA(luik, 0, 2);
+    const x = zet(luik, "0.0.0");
+    expect(weigering(x)).toBe("ontwerp");
+    const o = x as Ontwerp;
+    expect(kaderFouten(o)).toEqual([]);
+    expect(vakA(o, 0, 2)).toBeGreaterThanOrEqual(oud - 1e-9);
+    // het lege vak 2 ten minste vmin; de doos groeit tot de som
+    expect(vakA(o, 0, 1)).toBeGreaterThanOrEqual(20 - 1e-9);
+    expect(par(o, "Li")).toBeGreaterThan(240);
+  });
+  it("de Doos met luikjes met het flesje in vak 1: de doos groeit niet, het deurtje houdt zijn maat, vak 2 neemt de rest", () => {
+    const luik = voorbeeld("luikjes", "nl");
+    const oud = vakA(luik, 0, 2);
+    const o = zet(luik, "0.0.0", fles) as Ontwerp;
+    expect(par(o, "Li")).toBe(240);
+    expect(r6(vakA(o, 0, 2))).toBe(r6(oud));
+    expect(r6(vakA(o, 0, 0) + vakA(o, 0, 1) + vakA(o, 0, 2) + 2 * 2.4)).toBe(239.6);
+    expect(kaderFouten(o)).toEqual([]);
+  });
+  it("de keten van een losse bak met twee vakken: (20 + 2,4 + 20) + 0,4 → 43; de cel 49,4; Li = 222 + 2,4 + 49,4 + 0,4 → 274,5", () => {
+    const binnen: Ruimte = { vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }, { aandeel: 1 }] }] }, inhoud: {} };
+    const o = ruimte({ vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [met(groot), { aandeel: 1 }] }] }, inhoud: { "0.1": [{ module: { soort: "bak", lussen: true, ruimte: binnen } }] } });
+    expect(par(o, "Li")).toBe(274.5);
+    expect(kaderFouten(o)).toEqual([]);
+    expect(r6(vakA(o, 0, 1))).toBeGreaterThanOrEqual(49.4);
+  });
+  it("de keten van een eigen ruimte met twee vakken: 20 + 2,4 + 20 = 42,4; Li = 222 + 2,4 + 42,4 + 0,4 → 267,5", () => {
+    const binnen: Ruimte = { vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }, { aandeel: 1 }] }] }, inhoud: {} };
+    const o = ruimte({ vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [met(groot), { aandeel: 1 }] }] }, inhoud: { "0.1": [{ ruimte: binnen }] } });
+    expect(par(o, "Li")).toBe(267.5);
+    expect(kaderFouten(o)).toEqual([]);
+  });
+  it("een vrij vak zonder inhoud vraagt vmin, zoals in C6 (245)", () => {
+    const o = ruimte({ vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [met(groot), { aandeel: 1 }] }] }, inhoud: {} });
+    expect(par(o, "Li")).toBe(245);
+  });
+});
+
+describe("V391: voorwerpMaat is geen kadercode (alleen de weigering van de greep op een wand)", () => {
+  it("melding.kader-voorwerpMaat bestaat niet meer; weiger.voorwerpMaat blijft (nl en en)", () => {
+    for (const taal of [nl, en] as Record<string, string>[]) {
+      expect(taal["melding.kader-voorwerpMaat"]).toBeUndefined();
+      expect(taal["melding.kader-voorwerpMaat.remedie"]).toBeUndefined();
+      expect(taal["weiger.voorwerpMaat.reden"]).toBeTruthy();
+      expect(taal["weiger.voorwerpMaat.remedie"]).toBeTruthy();
+    }
+  });
+  it("de doos laten groeien met een voorwerp geeft geen kaderfout voorwerpMaat", () => {
+    const o = ruimte(eenVak(met(groot)));
+    expect(kaderFouten(o).map((f) => f.code)).not.toContain("voorwerpMaat");
+    expect(meldingen(o).map((m) => m.code)).not.toContain("kader-voorwerpMaat");
+  });
+});
+
+describe("V404 (g): voorwerpKruis en voorwerpLosseWand ook voor het buitenste vak van een losse bak of eigen ruimte", () => {
+  const bak = (): Niveau[] => [{ module: { soort: "bak", lussen: true, ruimte: eenVak(met(groot)) } }];
+  const eigen = (): Niveau[] => [{ ruimte: eenVak(met(groot)) }];
+  it("kruis: de bak met het voorwerp in vak 1 geeft voorwerpKruis voor vak 1; de doos groeit niet", () => {
+    for (const n of [bak(), eigen()]) {
+      const o = ruimte({ vakindeling: { richting: "lengte", methode: "kruis", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }, { aandeel: 1 }] }, { aandeel: 1, vakken: [{ aandeel: 1 }, { aandeel: 1 }] }] }, inhoud: { "0.0": n } });
+      expect(voorwerpMeldingen(o)).toEqual([{ code: "voorwerpKruis", waarden: { vak: 1, pad: "0.0.0" } }]);
+      expect([par(o, "Li"), par(o, "Wi"), par(o, "Hi")]).toEqual([200, 130, 70]);
+      // de keuze doet niets: ook de binnenvakken krijgen geen afgeleide maat
+      expect(metVoorwerpMaat(o)).toBe(o);
+    }
+  });
+  it("losse wand: de bak met het voorwerp in vak 2 (naast de losse wand) geeft voorwerpLosseWand", () => {
+    for (const n of [bak(), eigen()]) {
+      const o = ruimte({ vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }] }, { aandeel: 1, vakken: [{ aandeel: 1 }] }] }, inhoud: { "1.0": n }, losseWanden: [0] });
+      expect(voorwerpMeldingen(o)).toEqual([{ code: "voorwerpLosseWand", waarden: { vak: 2, pad: "1.0.0" } }]);
+      expect([par(o, "Li"), par(o, "Hi")]).toEqual([200, 70]);
+      expect(meldingen(o)).toContainEqual({ code: "voorwerpLosseWand", waarden: { vak: 2, pad: "1.0.0" } });
+    }
+  });
+  it("zonder kruis en zonder losse wand: geen melding, de keten werkt (VM4)", () => {
+    const o = ruimte({ vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }] }] }, inhoud: { "0.0": bak() } });
+    expect(voorwerpMeldingen(o)).toEqual([]);
+    expect(par(o, "Li")).toBe(229.5);
+  });
+});

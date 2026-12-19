@@ -9,7 +9,7 @@ import { schotDikte } from "../bouwstenen/schotten";
 import { UITSNEDE } from "../bouwstenen/uitsnede";
 import { P, standaardInstellingen, waarde, type Ontwerp, type Vak, type Vakindeling } from "../ontwerp";
 import type { TemplateMelding } from "../templates/type";
-import { alleRuimtes, bakIn, inzetIn, niveausVan, plateauIn, STANDAARD_MODULAIR, type Modulair, type Niveau, type Ruimte } from "./boom";
+import { alleRuimtes, bakIn, deurIn, inzetIn, ladeIn, niveausVan, plateauIn, STANDAARD_MODULAIR, type Modulair, type Niveau, type Ruimte } from "./boom";
 import { alleRuimteMaten, doosMatenVan, ruimteCellen, type CelMaten, type RuimteMaten } from "./cellen";
 import { spelingVan } from "./losse-bak";
 import { PLATEAU_REGELS, plateauSpeling } from "./module/plateau";
@@ -88,6 +88,13 @@ interface RuimteUitkomst {
   ruimte: Ruimte;
   /** VM2: de netto maat die de ruimte vraagt (lengte, breedte); ontbreekt = geen vraag. */
   netto?: { lengte: number; breedte: number };
+  /**
+   * V405: de kleinste netto maat van de ruimte zonder de voorwerpen: de binnenvakken ten minste vmin (of hun eigen
+   * vastMm, of wat hun inhoud vraagt), met de schotten. Voor de keten van een vrij vak met een losse bak of eigen ruimte.
+   */
+  min: { lengte: number; breedte: number };
+  /** V405: de ondergrens van de vrije vakken (per rij, per vak; langs A) en de vrije rijen (langs B) met inhoud. */
+  vloer: { vakken: (number | undefined)[][]; rijen: (number | undefined)[] };
   /** VM1, V388: de hoogte van de cellen in het bovenste niveau die een voorwerp (of een bak) vragen. */
   boven: { rij: number; vak: number; niveau: number; h: number }[];
   vragen: VakVraag[];
@@ -114,6 +121,20 @@ function ruimteVraag(r0: Ruimte, rm: RuimteMaten, c: Ctx): RuimteUitkomst {
   let inhoudAnders = false;
   // per vak de grootste vraag (a, b)
   const perVak = new Map<string, { a: number; b: number; voorwerp?: number }>();
+  // V405: wat de inhoud van een vak ten minste vraagt (a, b), los van een voorwerp
+  const inhoudMin = new Map<string, { a: number; b: number }>();
+  const minVan = (rij: number, vak: number, a: number, b: number) => {
+    const oud = inhoudMin.get(`${rij}.${vak}`);
+    inhoudMin.set(`${rij}.${vak}`, { a: r6(Math.max(oud?.a ?? 0, a)), b: r6(Math.max(oud?.b ?? 0, b)) });
+  };
+  // V374, V404 (g): één melding per cel en code
+  const gemeld = new Set<string>();
+  const meld = (code: "voorwerpKruis" | "voorwerpLosseWand", v: (typeof rm.vakken)[number]) => {
+    const pad = v.niveaus[0]!.pad;
+    if (gemeld.has(`${code}:${pad}`)) return;
+    gemeld.add(`${code}:${pad}`);
+    meldingen.push({ code, waarden: { vak: nummer(vi, v.rij, v.vak), pad } });
+  };
   for (const v of rm.vakken) {
     const vak = vi.rijen[v.rij]!.vakken[v.vak]!;
     const niveaus0 = niveausVan(r0, v.rij, v.vak);
@@ -133,53 +154,74 @@ function ruimteVraag(r0: Ruimte, rm: RuimteMaten, c: Ctx): RuimteUitkomst {
     // VM4: de keten van binnen naar buiten: een losse bak of een eigen ruimte in een cel van dit vak
     v.niveaus.forEach((n, k) => {
       const n0 = niveaus0[k]!;
+      // V405: een deurtje of een lade: ten minste de huidige maat van het vak
+      if (deurIn(n0) || ladeIn(n0)) minVan(v.rij, v.vak, lengte ? v.b : v.h, lengte ? v.h : v.b);
       const bak0 = bakIn(n0);
       const binnen0 = n0.ruimte ?? bak0?.ruimte;
       const binnenMaten = n.eigen?.ruimte ?? n.bak?.ruimte;
       if (!binnen0 || !binnenMaten) return;
       const r = ruimteVraag(binnen0, binnenMaten, c);
-      vragen.push(...r.vragen);
       meldingen.push(...r.meldingen);
-      laag.push(...r.laag);
-      if (r.ruimte !== binnen0) {
-        inhoudAnders = true;
-        inhoud[`${v.rij}.${v.vak}`] = niveaus0.map((x, j) => (j !== k ? x : n0.ruimte ? { ...x, ruimte: r.ruimte } : { ...x, module: { ...bak0!, ruimte: r.ruimte } }));
-      }
-      if (!r.netto || kruis || los.includes(v.rij) || los.includes(v.rij - 1)) return;
-      if (n.eigen) {
-        // MR27, MD13: de eigen ruimte is de netto cel; haar hoogte de hoogte van de cel
-        const h = r.boven.length ? hoogteVraag(r.ruimte, binnenMaten, r.netto, r.boven, c, "exact") : undefined;
-        const cel = { lengte: n.netto.lengte, breedte: n.netto.breedte };
-        const [a, b] = lengte ? [r.netto.lengte, r.netto.breedte] : [r.netto.breedte, r.netto.lengte];
-        zet(k, cel, a, b, h, "eigen");
-        return;
-      }
-      // VM4, MR16, MR4 en MR5 omgekeerd: de bak = de ruimte + 2p, naar boven op 0,5; de cel = de bak + 2t + 2p + 2 × MS1
-      // (een schuifbak langs zijn schuifas: 2 × de bak, MR19); de hoogte: de bak + t + p + MS3
-      const bron = bak0!;
-      const tb = bron.dikte ?? c.t;
-      const s = spelingVan(bron, c.pas);
-      const bakL = rondKarton(r.netto.lengte + 2 * c.p, "om");
-      const bakW = rondKarton(r.netto.breedte + 2 * c.p, "om");
+      const celEigen = { lengte: n.netto.lengte, breedte: n.netto.breedte };
+      const celBak = n.bakRuimte ?? celEigen;
+      // MR27, MD13: de eigen ruimte is de netto cel. VM4, MR16, MR4 en MR5 omgekeerd: de bak = de ruimte + 2p, naar
+      // boven op 0,5; de cel = de bak + 2t + 2p + 2 × MS1 (een schuifbak langs zijn schuifas: 2 × de bak, MR19)
+      const bron = bak0;
+      const tb = bron?.dikte ?? c.t;
+      const s = bron ? spelingVan(bron, c.pas) : 0;
       const wand = 2 * tb + 2 * c.p;
       const as = n.bak?.maten.schuifAs;
-      const celL = as === "lengte" ? 2 * (bakL + wand) : bakL + wand + 2 * s;
-      const celW = as === "breedte" ? 2 * (bakW + wand) : bakW + wand + 2 * s;
-      const bakNetto = { lengte: bakL - 2 * c.p, breedte: bakW - 2 * c.p };
-      const bakHi = r.boven.length ? hoogteVraag(r.ruimte, binnenMaten, bakNetto, r.boven, c, "bak") : undefined;
+      const cel = n.eigen ? celEigen : celBak;
+      const keten = (netto: { lengte: number; breedte: number }) => {
+        if (n.eigen) {
+          const [a, b] = lengte ? [netto.lengte, netto.breedte] : [netto.breedte, netto.lengte];
+          return { a, b, bak: netto };
+        }
+        const bakL = rondKarton(netto.lengte + 2 * c.p, "om");
+        const bakW = rondKarton(netto.breedte + 2 * c.p, "om");
+        const celL = as === "lengte" ? 2 * (bakL + wand) : bakL + wand + 2 * s;
+        const celW = as === "breedte" ? 2 * (bakW + wand) : bakW + wand + 2 * s;
+        const [a, b] = lengte ? [celL, celW] : [celW, celL];
+        return { a, b, bak: { lengte: bakL - 2 * c.p, breedte: bakW - 2 * c.p } };
+      };
+      // V405: een vrij vak met een losse bak of eigen ruimte vraagt ten minste de keten van VM4 met vmin per binnenvak
+      const kleinst = keten(r.min);
+      const off = rand(cel);
+      minVan(v.rij, v.vak, kleinst.a + off.a, kleinst.b + off.b);
+      if (!r.netto) return;
+      // V374, V404 (g): de methode kruis of een losse wand naast het buitenste vak: een melding, de keuze doet niets (ook
+      // niet in de bak of de eigen ruimte)
+      if (kruis || los.includes(v.rij) || los.includes(v.rij - 1)) {
+        meld(kruis ? "voorwerpKruis" : "voorwerpLosseWand", v);
+        return;
+      }
+      vragen.push(...r.vragen);
+      laag.push(...r.laag);
+      const kt = keten(r.netto);
+      // V405: de vrije vakken met inhoud in de bak of de eigen ruimte houden hun ondergrens
+      const binnen = metVloer(r, kt.bak, c);
+      if (binnen !== binnen0) {
+        inhoudAnders = true;
+        inhoud[`${v.rij}.${v.vak}`] = niveaus0.map((x, j) => (j !== k ? x : n0.ruimte ? { ...x, ruimte: binnen } : { ...x, module: { ...bak0!, ruimte: binnen } }));
+      }
+      // de hoogte: de eigen ruimte de hoogte van de cel; de bak + t + p + MS3
+      if (n.eigen) {
+        const h = r.boven.length ? hoogteVraag(binnen, binnenMaten, r.netto, r.boven, c, "exact") : undefined;
+        zet(k, cel, kt.a, kt.b, h, "eigen");
+        return;
+      }
+      const bakHi = r.boven.length ? hoogteVraag(binnen, binnenMaten, kt.bak, r.boven, c, "bak") : undefined;
       const h = bakHi !== undefined ? bakHi + tb + c.p + c.pas.bovenrand : undefined;
-      const cel = n.bakRuimte ?? { lengte: n.netto.lengte, breedte: n.netto.breedte };
-      const [a, b] = lengte ? [celL, celW] : [celW, celL];
-      zet(k, cel, a, b, h, "bak");
+      zet(k, cel, kt.a, kt.b, h, "bak");
     });
     if (!werkt(vak)) continue;
     // V374: een melding, de keuze doet niets
     if (kruis) {
-      meldingen.push({ code: "voorwerpKruis", waarden: { vak: nummer(vi, v.rij, v.vak), pad: v.niveaus[0]!.pad } });
+      meld("voorwerpKruis", v);
       continue;
     }
     if (vi.methode === "doorlopend" && (los.includes(v.rij) || los.includes(v.rij - 1))) {
-      meldingen.push({ code: "voorwerpLosseWand", waarden: { vak: nummer(vi, v.rij, v.vak), pad: v.niveaus[0]!.pad } });
+      meld("voorwerpLosseWand", v);
       continue;
     }
     // VM1: het voorwerp + 2 × 1,0 + de marge van de inhoud, naar boven op 0,5; de hoogte ten minste het voorwerp + 3 (IZ7)
@@ -209,10 +251,44 @@ function ruimteVraag(r0: Ruimte, rm: RuimteMaten, c: Ctx): RuimteUitkomst {
     });
     if (bs.length > 1 && Math.max(...bs) - Math.min(...bs) > EPS) meldingen.push({ code: "voorwerpRij", waarden: { rij: ri + 1, pad: rm.pad } });
   });
-  if (perVak.size === 0) return { ruimte: inhoudAnders ? { ...r0, inhoud } : r0, boven, vragen, meldingen, laag };
-  // VM2, V375, V389: het voorwerp schrijft vastMm van zijn vak en zijn rij (de grootste haaks op de rij); de rest
-  // verdelen de vrije vakken (V3). Is er in een rij geen vrij vak (of geen vrije rij), dan neemt het laatste vak (de
-  // laatste rij) met een vraag de rest: die is ten minste zijn vraag, want de doos groeit tot de som (voorstel).
+  // V405: wat een vak zonder voorwerp ten minste vraagt: een eigen vastMm, anders vmin of wat zijn inhoud vraagt
+  const vrijA = (ri: number, vk: number) => {
+    const vak = vi.rijen[ri]!.vakken[vk]!;
+    return vak.vastMm ?? Math.max(c.vmin, inhoudMin.get(`${ri}.${vk}`)?.a ?? 0);
+  };
+  // V405: de inhoud van de vakken van een rij zonder voorwerp, haaks op de rij
+  const inhoudB = (ri: number, alle: boolean) =>
+    vi.rijen[ri]!.vakken.reduce<number | undefined>((m, _, vk) => {
+      const x = inhoudMin.get(`${ri}.${vk}`);
+      return x === undefined || (!alle && perVak.has(`${ri}.${vk}`)) ? m : Math.max(m ?? 0, x.b);
+    }, undefined);
+  const somA = (vraag: (ri: number, vk: number) => number) => Math.max(...vi.rijen.map((rij, ri) => rij.vakken.reduce((s, _, vk) => s + vraag(ri, vk), 0) + (rij.vakken.length - 1) * c.ts));
+  const somB = (vraag: (ri: number) => number) => vi.rijen.reduce((s, _, ri) => s + vraag(ri), 0) + (vi.rijen.length - 1) * c.ts;
+  const alsRechthoek = (A: number, B: number) => (lengte ? { lengte: r6(A), breedte: r6(B) } : { lengte: r6(B), breedte: r6(A) });
+  // V405: de kleinste maat zonder de voorwerpen (de keten van een vrij vak met deze ruimte erin)
+  const min = alsRechthoek(
+    somA(vrijA),
+    somB((ri) => vi.rijen[ri]!.vastMm ?? Math.max(c.vmin, inhoudB(ri, true) ?? 0)),
+  );
+  // V405: de ondergrens van de vrije vakken en rijen met inhoud (geen voorwerp, geen eigen vastMm)
+  const vloer: RuimteUitkomst["vloer"] = {
+    vakken: vi.rijen.map((rij, ri) => rij.vakken.map((vak, vk) => (perVak.has(`${ri}.${vk}`) || vak.vastMm !== undefined || !inhoudMin.has(`${ri}.${vk}`) ? undefined : vrijA(ri, vk)))),
+    rijen: vi.rijen.map((rij, ri) => {
+      const b = inhoudB(ri, true);
+      return rij.vastMm !== undefined || b === undefined || rij.vakken.some((_, vk) => perVak.has(`${ri}.${vk}`)) ? undefined : Math.max(c.vmin, b);
+    }),
+  };
+  if (perVak.size === 0) return { ruimte: inhoudAnders ? { ...r0, inhoud } : r0, min, vloer, boven, vragen, meldingen, laag };
+  // VM2, V375, V389: het voorwerp schrijft vastMm van zijn vak en zijn rij (de grootste haaks op de rij; V405: ook de
+  // inhoud van de andere vakken van die rij); de rest verdelen de vrije vakken (V3). Is er in een rij geen vrij vak (of
+  // geen vrije rij), dan neemt het laatste vak (de laatste rij) met een vraag de rest: die is ten minste zijn vraag, want
+  // de doos groeit tot de som (V404 a).
+  const rijVraag = (ri: number): number | undefined => {
+    const bs = vi.rijen[ri]!.vakken.flatMap((_, vk) => (perVak.has(`${ri}.${vk}`) ? [perVak.get(`${ri}.${vk}`)!.b] : []));
+    if (!bs.length) return undefined;
+    const b = inhoudB(ri, false);
+    return Math.max(...bs, ...(b === undefined ? [] : [b]));
+  };
   const rijen = vi.rijen.map((rij, ri) => {
     const vakken = rij.vakken.map((vak, vk): Vak => {
       const x = perVak.get(`${ri}.${vk}`);
@@ -227,8 +303,8 @@ function ruimteVraag(r0: Ruimte, rm: RuimteMaten, c: Ctx): RuimteUitkomst {
         vakken[laatste] = rest;
       }
     }
-    const bs = rij.vakken.flatMap((_, vk) => (perVak.has(`${ri}.${vk}`) ? [perVak.get(`${ri}.${vk}`)!.b] : []));
-    return { ...rij, ...(bs.length ? { vastMm: Math.max(...bs) } : {}), vakken };
+    const rv = rijVraag(ri);
+    return { ...rij, ...(rv !== undefined ? { vastMm: rv } : {}), vakken };
   });
   const rijMet = vi.rijen.map((_, ri) => vi.rijen[ri]!.vakken.some((__, vk) => perVak.has(`${ri}.${vk}`)));
   if (!vi.rijen.some((rij, ri) => !rijMet[ri] && rij.vastMm === undefined)) {
@@ -239,14 +315,51 @@ function ruimteVraag(r0: Ruimte, rm: RuimteMaten, c: Ctx): RuimteUitkomst {
       rijen[laatste] = rest;
     }
   }
-  // VM2, MA8 (b): de netto maat die de vakken vragen: de vraag, een eigen vastMm, anders vmin (20)
-  const A = Math.max(...vi.rijen.map((rij, ri) => rij.vakken.reduce((s, vak, vk) => s + (perVak.get(`${ri}.${vk}`)?.a ?? vak.vastMm ?? c.vmin), 0) + (rij.vakken.length - 1) * c.ts));
-  const B = vi.rijen.reduce((s, rij, ri) => {
-    const bs = rij.vakken.flatMap((_, vk) => (perVak.has(`${ri}.${vk}`) ? [perVak.get(`${ri}.${vk}`)!.b] : []));
-    return s + (bs.length ? Math.max(...bs) : (rij.vastMm ?? c.vmin));
-  }, 0) + (vi.rijen.length - 1) * c.ts;
-  const netto = lengte ? { lengte: r6(A), breedte: r6(B) } : { lengte: r6(B), breedte: r6(A) };
-  return { ruimte: { ...r0, ...(inhoudAnders ? { inhoud } : {}), vakindeling: { ...vi, rijen } }, netto, boven, vragen, meldingen, laag };
+  // VM2, MA8 (b), V405: de netto maat die de vakken vragen: de vraag, een eigen vastMm, anders vmin of de inhoud
+  const netto = alsRechthoek(
+    somA((ri, vk) => perVak.get(`${ri}.${vk}`)?.a ?? vrijA(ri, vk)),
+    somB((ri) => rijVraag(ri) ?? vi.rijen[ri]!.vastMm ?? Math.max(c.vmin, inhoudB(ri, true) ?? 0)),
+  );
+  return { ruimte: { ...r0, ...(inhoudAnders ? { inhoud } : {}), vakindeling: { ...vi, rijen } }, netto, min, vloer, boven, vragen, meldingen, laag };
+}
+
+/**
+ * V405: verdeelt de rest (V3) zo dat elk vrij vak (en elke vrije rij) met inhoud ten minste zijn ondergrens krijgt: wie
+ * naar aandeel minder zou krijgen, krijgt de ondergrens als vastMm. Een vrij deel blijft altijd de rest nemen.
+ * `totaal`: de netto maat langs de as (de definitieve maat van de ruimte, of een ondergrens daarvan).
+ */
+function vloerDelen<T extends { aandeel: number; vastMm?: number }>(totaal: number, delen: T[], vloer: (number | undefined)[], ts: number): T[] {
+  if (!vloer.some((x) => x !== undefined)) return delen;
+  let rest = totaal - (delen.length - 1) * ts - delen.reduce((s, d) => s + (d.vastMm ?? 0), 0);
+  const open = new Set(delen.flatMap((d, i) => (d.vastMm === undefined ? [i] : [])));
+  const vast: number[] = [];
+  for (let ronde = 0; ronde < delen.length; ronde++) {
+    const som = [...open].reduce((s, i) => s + delen[i]!.aandeel, 0);
+    const te = [...open].filter((i) => vloer[i] !== undefined && (rest * delen[i]!.aandeel) / som < vloer[i]! - EPS);
+    if (!te.length) break;
+    for (const i of te) {
+      open.delete(i);
+      vast.push(i);
+      rest -= vloer[i]!;
+    }
+  }
+  // de laatste die vast zou komen, neemt de rest als er geen vrij deel over is (de som is ten minste de ondergrenzen)
+  if (open.size === 0 && vast.length) vast.pop();
+  if (!vast.length) return delen;
+  return delen.map((d, i) => (vast.includes(i) ? { ...d, vastMm: vloer[i]! } : d));
+}
+
+/** V405: de ruimte met de ondergrens van haar vrije vakken en rijen met inhoud, bij de netto maat `netto`. */
+function metVloer(u: Pick<RuimteUitkomst, "ruimte" | "vloer">, netto: { lengte: number; breedte: number }, c: Ctx): Ruimte {
+  const vi = u.ruimte.vakindeling;
+  const A = vi.richting === "lengte" ? netto.lengte : netto.breedte;
+  const B = vi.richting === "lengte" ? netto.breedte : netto.lengte;
+  const rijen0 = vloerDelen(B, vi.rijen, u.vloer.rijen, c.ts);
+  const rijen = rijen0.map((rij, ri) => {
+    const vakken = vloerDelen(A, rij.vakken, u.vloer.vakken[ri] ?? [], c.ts);
+    return vakken === rij.vakken ? rij : { ...rij, vakken };
+  });
+  return rijen0 === vi.rijen && rijen.every((r, i) => r === rijen0[i]) ? u.ruimte : { ...u.ruimte, vakindeling: { ...vi, rijen } };
 }
 
 /**
@@ -296,12 +409,14 @@ function uitkomst(o: Ontwerp): Uitkomst {
   const doos: Uitkomst["doos"] = r.netto ? { Li: rondKarton(r.netto.lengte + 2 * p, "om"), Wi: rondKarton(r.netto.breedte + 2 * p, "om") } : {};
   const Li2 = Math.max(Li, doos.Li ?? 0);
   const Wi2 = Math.max(Wi, doos.Wi ?? 0);
+  // V405: de vrije vakken en rijen met inhoud houden hun ondergrens in de doos zoals zij gebouwd wordt
+  const ruimte = r.netto ? metVloer(r, { lengte: Li2 - 2 * p, breedte: Wi2 - 2 * p }, c) : r.ruimte;
   // V388: alleen het bovenste niveau van een vak van de doos laat Hi groeien (KP8, SPI3: met het deksel erboven)
-  if (r.boven.length) doos.Hi = hoogteVraag(r.ruimte, rm, { lengte: Li2 - 2 * p, breedte: Wi2 - 2 * p }, r.boven, c, "doos", m.basis !== "bak" || !!m.deksel, basisSpiegelDikte(m));
+  if (r.boven.length) doos.Hi = hoogteVraag(ruimte, rm, { lengte: Li2 - 2 * p, breedte: Wi2 - 2 * p }, r.boven, c, "doos", m.basis !== "bak" || !!m.deksel, basisSpiegelDikte(m));
   const Hi2 = Math.max(Hi, doos.Hi ?? 0);
   const par = (naam: "Li" | "Wi" | "Hi", w: number, oud: number) => (w === oud ? {} : { [naam]: { ...(o.parameters[naam] ?? { bron: "gebruiker" as const, status: "vastgezet" as const }), waarde: w } });
-  const veranderd = r.ruimte !== m.ruimte || Li2 !== Li || Wi2 !== Wi || Hi2 !== Hi;
-  const ontwerp: Ontwerp = veranderd ? { ...o, parameters: { ...o.parameters, ...par("Li", Li2, Li), ...par("Wi", Wi2, Wi), ...par("Hi", Hi2, Hi) }, modulair: { ...m, ruimte: r.ruimte } } : o;
+  const veranderd = ruimte !== m.ruimte || Li2 !== Li || Wi2 !== Wi || Hi2 !== Hi;
+  const ontwerp: Ontwerp = veranderd ? { ...o, parameters: { ...o.parameters, ...par("Li", Li2, Li), ...par("Wi", Wi2, Wi), ...par("Hi", Hi2, Hi) }, modulair: { ...m, ruimte } } : o;
   // V388: een voorwerp in een lager niveau dat niet past: voorwerpNiveau (gemeten in de doos zoals zij gebouwd wordt)
   const meldingen = [...r.meldingen];
   if (r.laag.length) {

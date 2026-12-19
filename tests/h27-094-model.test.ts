@@ -186,9 +186,10 @@ describe("G21: een onbekend veld in een nieuw veld geeft de melding en valt weg"
 
 describe("27.27, V379, V388: elke nieuwe code heeft een tekst met reden en remedie in beide talen", () => {
   // de weigeringen die ook een kader zijn (MR22: elke volgorde wordt geweigerd; bij openen een melding)
-  const KADERS: Kadercode[] = ["gatRand", "gatKlein", "gatDeur", "gatVorm", "spiegelRand", "spiegelDek", "spiegelVenster", "spiegelKnop", "plateauCel", "plateauHoog", "plateauLagen", "plateauGat", "voorwerpMaat"];
-  // V379: celPlateau (een module in een cel met een plateau) is alleen een weigering van het gereedschap, zoals celInzet
-  const WEIGERINGEN = [...KADERS, "celPlateau"];
+  const KADERS: Kadercode[] = ["gatRand", "gatKlein", "gatDeur", "gatVorm", "spiegelRand", "spiegelDek", "spiegelVenster", "spiegelKnop", "plateauCel", "plateauHoog", "plateauLagen", "plateauGat"];
+  // V379: celPlateau (een module in een cel met een plateau) is alleen een weigering van het gereedschap, zoals celInzet;
+  // V391: voorwerpMaat alleen de weigering van de greep op een wand (zetDoosMaat), geen kader
+  const WEIGERINGEN = [...KADERS, "celPlateau", "voorwerpMaat"];
   // VM1, VM3, V374, V388: meldingen, geen weigering (AR10)
   const MELDINGEN = ["voorwerpRij", "voorwerpLosseWand", "voorwerpKruis", "voorwerpNiveau"];
   const velden = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();

@@ -3579,8 +3579,6 @@
   "weiger.celPlateau.remedie": "First remove the platform with the eraser, or choose an empty cell.",
   "weiger.voorwerpMaat.reden": "The wall comes inside the size the object needs.",
   "weiger.voorwerpMaat.remedie": "Turn off the size of the object.",
-  "melding.kader-voorwerpMaat": "The size of the box is smaller than the object in compartment {vak} needs.",
-  "melding.kader-voorwerpMaat.remedie": "Turn off the size of the object.",
   "melding.voorwerpRij": "The objects in row {rij} need a different size; the row takes the largest.",
   "melding.voorwerpRij.remedie": "Put the objects in another row.",
   "melding.voorwerpLosseWand": "Compartment {vak} lies next to a loose wall: the size of the object does nothing.",

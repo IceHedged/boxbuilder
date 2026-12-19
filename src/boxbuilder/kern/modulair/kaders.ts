@@ -26,10 +26,11 @@ export function straalPast(lengte: number, hoogte: number, r: number): { past: b
 
 /**
  * H27.27 (0.9.4, V377, V379): de kaders van de vrije vorm: het vrije gat (VV5, OP3, V366), de acrylspiegel (SPI1, V369),
- * het plateau van grijsbord (BE1–BE3, V372) en de maat van het voorwerp (VM2, V375). Elk een weigering met reden en
- * remedie (AR10); bij openen een melding.
+ * en het plateau van grijsbord (BE1–BE3, V372). Elk een weigering met reden en remedie (AR10); bij openen een melding.
+ * V391: de maat van het voorwerp (VM2, V375) is geen kader: alleen de weigering `voorwerpMaat` van de greep op een wand
+ * (`zetDoosMaat`); als kader zou elk gereedschap dat de doos laat groeien weigeren.
  */
-export type VrijeVormKadercode = "gatRand" | "gatKlein" | "gatDeur" | "gatVorm" | "gatPlaats" | "gatSluiting" | "spiegelRand" | "spiegelDek" | "spiegelVenster" | "spiegelKnop" | "plateauCel" | "plateauHoog" | "plateauLagen" | "plateauGat" | "voorwerpMaat";
+export type VrijeVormKadercode = "gatRand" | "gatKlein" | "gatDeur" | "gatVorm" | "gatPlaats" | "gatSluiting" | "spiegelRand" | "spiegelDek" | "spiegelVenster" | "spiegelKnop" | "plateauCel" | "plateauHoog" | "plateauLagen" | "plateauGat";
 
 export type Kadercode = VrijeVormKadercode | "klepstopHoek" | "valsNiveau" | "schuifKant" | "valklepSchot" | "deurSchotKruis" | "deurSchotCel" | "deurLosseWand" | "losseWandKruis" | "losseWandSchot" | "losseWandDrager" | "bakken" | "vak" | "bakhoogte" | "niveaus" | "niveauhoogte" | "vast" | "richel" | "lussen" | "lade" | "ladeDeksel" | "klep" | "openingLaag" | "openingSmal" | "deurDeksel" | "straal" | "duimSamen" | InzetKadercode;
 
