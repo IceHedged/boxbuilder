@@ -618,7 +618,9 @@ function plaatAssen(g: VrijGat, v: VakCellen, maten: VakMaten, vakken: VakCellen
   if (g.schot) {
     const s = schotLangs(g.kant, v, maten, vakken, ruimte);
     if (!s) return undefined;
-    const X = g.kant === "voor" || g.kant === "links" ? (u: number) => u - s.a0 : (u: number) => s.a1 - u;
+    // V380: een schot gezien van voor (langs x) of van links (langs z), van welke kant de cel ook ligt: x vanaf het begin
+    // van het schot, zoals de stuklijst (SO#) en 3D (vrijGatBlokken) het gat zetten
+    const X = (u: number) => u - s.a0;
     return { X, Y: (y) => y, langs: s.langs, a0: s.a0, a1: s.a1, schot: s };
   }
   const langsY = g.kant === "voor" || g.kant === "achter";
@@ -1089,7 +1091,7 @@ function metCelDelen(doos: RuimteMaten, t: number, p: number): RuimteMaten {
  * MG22, MG9, V398: de magneetinkepingen van de ladevangers in de cellen van de doos, in de plaat achter de lade (de
  * achtergrens): de wand aan de andere kant als het vak daar de wand raakt, anders het schot aan die zijde. Staat daar een
  * steun voor (de magneet zit dan in de steun), dan niets. De plaats zoals `bouwLades` en `bouwVangers`: dwars midden in
- * het ladevak, in de hoogte midden in het vak; in een wand op 0,5 afgerond vanaf haar rand (V176). `gebied` zet de
+ * het ladevak, in de hoogte midden in het vak; op 0,5 afgerond vanaf de rand van het blok, ook in een schot (V176). `gebied` zet de
  * inkeping (l × b rond het midden) in de assen van de plaat van een gat.
  */
 function ladeInkepingenIn(doos: RuimteMaten, t: number, p: number): { plaat: string; gebied: (X: (u: number) => number, Y: (y: number) => number) => Gebied }[] {
@@ -1115,17 +1117,25 @@ function ladeInkepingenIn(doos: RuimteMaten, t: number, p: number): { plaat: str
       const ink = inkepingVan(moduleMagneet(vanger));
       const wand = achter === "voor" || achter === "rechts" ? r1 > A - EPS : r0 < EPS;
       let plaat: string;
-      if (wand) plaat = WAND[achter];
-      else {
+      // V176: op 0,5 afgerond vanaf het begin van het blok van de plaat (zoals `bouwVangers`), in de netto as: een wand
+      // begint p + t (B) of p (C) buiten de ruimte en p + t onder de beklede bodem; een schot op a0 (SL: 0, SK: het begin
+      // van de rij) en op de beklede bodem (de voet)
+      let begin: number;
+      let onder: number;
+      if (wand) {
+        plaat = WAND[achter];
+        begin = -(langsZ ? p + t : p);
+        onder = -(t + p);
+      } else {
         const s = schotLangs(achter, v, doos.maten, vakken, doos.bron);
         if (!s) continue;
         plaat = s.id;
+        begin = s.a0;
+        onder = 0;
       }
-      // in een wand op 0,5 vanaf haar rand (de wereldas; B: p + t buiten de ruimte, C: p); in een schot het midden
-      const rand = langsZ ? p + t : p;
       for (const q of vangerPlaatsen(L, H, vanger)) {
-        const u = wand ? op05(A0 + q.x + rand) - rand : A0 + q.x;
-        const y = wand ? op05(t + p + y0 + q.y) - t - p : y0 + q.y;
+        const u = op05(A0 + q.x - begin) + begin;
+        const y = op05(y0 + q.y - onder) + onder;
         uit.push({ plaat, gebied: (X, Y) => ({ x0: Math.min(X(u - ink.l / 2), X(u + ink.l / 2)), x1: Math.max(X(u - ink.l / 2), X(u + ink.l / 2)), y0: Y(y) - ink.b / 2, y1: Y(y) + ink.b / 2 }) });
       }
     }

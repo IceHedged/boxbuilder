@@ -27,7 +27,7 @@ import { onderdelenVan } from "../src/boxbuilder/kern/onderdelen";
 import { invarianten } from "../src/boxbuilder/kern/invarianten";
 import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
 import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
-import { metNiveau, metRuimte, tweeVakken, vastgezet } from "./helpers/ontwerpen-093";
+import { metNiveau, metRuimte, tweeRijen, tweeVakken, vastgezet } from "./helpers/ontwerpen-093";
 import { voorbladTemplate } from "../src/boxbuilder/teken/handleiding";
 import { teksten } from "../src/boxbuilder/pdf/handleiding";
 import { vertaal, vul } from "../src/i18n";
@@ -487,6 +487,60 @@ describe("V398: het vrije gat ligt binnen het deel van de plaat van zijn cel", (
     // zonder vanger: geen inkeping
     const zonder = metNiveau(voorbeeld("leeg", "nl"), "0.0", 0, (n) => ({ ...n, module: { soort: "lade", kant: "voor" } as Niveau["module"], gaten: [gat(cirkel(132, 36, 20), "achter")] }));
     expect(codes(zonder)).toEqual([]);
+  });
+
+  it("herstel C10: in een schot meet de toets van 10 tot de inkeping vanaf het midden zoals bouwVangers het afrondt (SO1: x 45 en 155)", () => {
+    // twee rijen (doorlopend), in rij 2 een lade voor met vanger: de achtergrens is SL1; het gat in SL1 vanuit rij 1
+    const lade = { soort: "lade", kant: "voor", vanger: { magneet: { vorm: "blok", l: 10, b: 10, d: 1.5 }, paar: "magneet" } } as Niveau["module"];
+    const o = (x?: number) => metRuimte("leeg", { vakindeling: tweeRijen(), inhoud: { "1.0": [{ module: lade }], ...(x === undefined ? {} : { "0.0": [{ gaten: [gat(cirkel(x, 30, 20), "voor", true)] }] }) } });
+    // de inkepingen in de stuklijst: 39,75 … 50,25 en 149,75 … 160,25 (op 0,5 afgerond vanaf het begin van het schotblok)
+    expect(berekenTemplate(o()).karton.find((k) => k.code === "SL")!.inkepingen).toEqual([{ x: 45, y: 35, l: 10.5, b: 10.5, diepte: 1.5, exemplaar: 0 }, { x: 155, y: 35, l: 10.5, b: 10.5, diepte: 1.5, exemplaar: 0 }]);
+    // x 70,05: het gat op 60,05, 9,8 van de inkeping (minder dan 10, OP3); x 70,25: precies 10
+    expect(codes(o(70.05))).toEqual(["gatRand"]);
+    expect(codes(o(70.25))).toEqual([]);
+    expect(codes(o(129.75))).toEqual([]);
+    expect(codes(o(129.8))).toEqual(["gatRand"]);
+    // de stuklijst (SO1) zet het gat en de inkepingen in dezelfde plaat: 60,25 − 50,25 = 10
+    const so = berekenTemplate(o(70.25)).karton.find((k) => k.code === "SO1")!;
+    expect(so.gaten![0]).toMatchObject({ x: 60.25, l: 20 });
+    expect(so.inkepingen!.map((k) => k.x)).toEqual([45, 155]);
+  });
+
+  it("herstel C10: een schot meet vanaf zijn begin (V380), van welke kant de cel ook ligt; SK1 in rij 2 rondt af vanaf het begin van de rij", () => {
+    // rij 2 (aandeel 3) met twee vakken; in vak 2 een lade rechts met vanger: de achtergrens is SK1 (95 lang, inkeping x 43,5)
+    const lade = { soort: "lade", kant: "rechts", vanger: { magneet: { vorm: "blok", l: 10, b: 10, d: 1.5 }, paar: "magneet" } } as Niveau["module"];
+    const vi: Modulair["ruimte"]["vakindeling"] = { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }] }, { aandeel: 3, vakken: [{ aandeel: 1 }, { aandeel: 1 }] }] };
+    const o = (pad: "1.0" | "1.1", x?: number) => {
+      const g = x === undefined ? {} : { gaten: [gat(cirkel(x, 30, 20), pad === "1.0" ? "rechts" : "links", true)] };
+      return metRuimte("leeg", { vakindeling: vi, inhoud: pad === "1.1" ? { "1.1": [{ module: lade, ...g }] } : { "1.1": [{ module: lade }], "1.0": [g] } });
+    };
+    const sk = berekenTemplate(o("1.0")).karton.find((k) => k.code === "SK")!;
+    expect(sk.inkepingen).toEqual([{ x: 43.5, y: 35, l: 10.5, b: 10.5, diepte: 1.5, exemplaar: 0 }]);
+    // het gat ten minste 10 van 38,25 … 48,75, van beide kanten van het schot dezelfde x (de cel links of rechts ervan)
+    for (const pad of ["1.0", "1.1"] as const) {
+      expect(codes(o(pad, 18.25)), pad).toEqual([]);
+      expect(codes(o(pad, 18.3)), pad).toEqual(["gatRand"]);
+      expect(codes(o(pad, 68.75)), pad).toEqual([]);
+      expect(codes(o(pad, 68.7)), pad).toEqual(["gatRand"]);
+    }
+    // de stuklijst: het gat 8,25 … 28,25, de inkeping vanaf 38,25
+    const so = berekenTemplate(o("1.0", 18.25)).karton.find((k) => k.code === "SO1")!;
+    expect(so.gaten![0]).toMatchObject({ x: 8.25, l: 20 });
+    expect(so.inkepingen!.map((k) => k.x)).toEqual([43.5]);
+  });
+
+  it("herstel C10: SL1 vanuit rij 2 (kant achter) ziet het korte schot van rij 1 op dezelfde x als vanuit rij 1 (V380)", () => {
+    // rij 1: vakken 1 en 3 (SK1 bij x 49,5 … 51,5 van SL1); rij 2 één vak
+    const vi: Modulair["ruimte"]["vakindeling"] = { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }, { aandeel: 3 }] }, { aandeel: 1, vakken: [{ aandeel: 1 }] }] };
+    const o = (pad: "0.0" | "1.0", x: number) => metRuimte("leeg", { vakindeling: vi, inhoud: { [pad]: [{ gaten: [gat(cirkel(x, 30, 20), pad === "0.0" ? "voor" : "achter", true)] }] } });
+    expect(codes(o("0.0", 31.3))).toEqual([]);
+    expect(codes(o("0.0", 31.35))).toEqual(["gatRand"]);
+    expect(codes(o("1.0", 31.3))).toEqual([]);
+    expect(codes(o("1.0", 31.35))).toEqual(["gatRand"]);
+    expect(codes(o("1.0", 69.7))).toEqual([]);
+    expect(codes(o("1.0", 69.65))).toEqual(["gatRand"]);
+    // de stuklijst en 3D zetten het gat op dezelfde x (SO1: 21,3 … 41,3)
+    expect(berekenTemplate(o("1.0", 31.3)).karton.find((k) => k.code === "SO1")!.gaten![0]).toMatchObject({ x: 21.3, l: 20 });
   });
 
   it("G22: zonder vrije gaten blijven de cellen en de kaders gelijk", () => {
