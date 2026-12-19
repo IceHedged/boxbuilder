@@ -289,7 +289,10 @@ describe("VV6, V367: het venster met een vorm", () => {
     // VV3: het bovenvel: de ovaal (48 zijden) is de vouwlijn; flap 17; 26 inkepingen
     const boven = vlakUit(o, r, "klep.boven").opties[0]!.delen[0]!.uitslag!;
     expect(boven.gatRanden).toHaveLength(48);
-    expect(boven.naDrogenSnijden.filter((l) => Math.abs(lang(l) - 16) < 1e-6)).toHaveLength(26);
+    // V395: 8 lopen van de binnenrand (16, met de zijden gerekend ten hoogste 0,15 meer), 18 bij de punten tot de
+    // middensnede op de lange as (13,0 … 15,8)
+    expect(boven.naDrogenSnijden.filter((l) => lang(l) >= 16 - 1e-6 && lang(l) <= 16.15)).toHaveLength(8);
+    expect(boven.naDrogenSnijden.filter((l) => lang(l) > 12.9 && lang(l) < 15.9)).toHaveLength(18);
     // 3D: de plaat in bolle stukken rond de ovaal (zonder naad); de folie blijft een rechthoek
     const stukken = r.blokken.filter((b) => b.stuk === "KL1a");
     expect(stukken.length).toBeGreaterThan(1);

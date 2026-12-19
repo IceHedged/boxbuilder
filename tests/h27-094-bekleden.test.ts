@@ -146,7 +146,7 @@ describe("VV3, VV6: het ovale venster 35,5 × 45 in KL1 (75,5 × 85), op 20 van 
   const v = vrijeOpening(ovaal, t, o, { plaat: { x0: 0, y0: 0, x1: 75.5, y1: 85 } });
   const omtrek = omtrekVan(ovaal, BOOG_VV2);
   it("flap min(17; 17,75; 21) = 17", () => expect(v.flap).toBe(17));
-  it("48 zijden (omtrek 126,8), 26 inkepingen, 4,88 uit elkaar, elk 16 lang", () => {
+  it("48 zijden (omtrek 126,8), 26 inkepingen, 4,88 uit elkaar; langs de zijden 16 lang, aan de punten korter (V395)", () => {
     expect(v.vouwlijnen).toHaveLength(48);
     const L = omtrekLengte(omtrek);
     expect(L).toBeCloseTo(126.8, 1);
@@ -154,7 +154,11 @@ describe("VV3, VV6: het ovale venster 35,5 × 45 in KL1 (75,5 × 85), op 20 van 
     const s = plaatsen(omtrek, v.inkepingen);
     for (let i = 1; i < s.length; i++) expect(s[i]! - s[i - 1]!).toBeCloseTo(L / 26, 5);
     expect(L / 26).toBeCloseTo(4.88, 2);
-    for (const x of v.inkepingen) expect(lengte(x)).toBeCloseTo(16, 5);
+    // V395: 8 lopen van de binnenrand (16 = f − 1; de binnenrand is met de zijden gerekend: ten hoogste 0,15 meer); de 18
+    // bij de punten lopen tot de middensnede op de lange as (13,0 … 15,8)
+    const l = v.inkepingen.map(lengte);
+    expect(l.filter((x) => x >= 16 - 1e-6 && x <= 16.15)).toHaveLength(8);
+    expect(l.filter((x) => x < 15.9)).toHaveLength(18);
     expect(v.sneden).toHaveLength(0);
   });
 });
@@ -201,10 +205,14 @@ describe("VV3: rechte randen, hoeken en de binnenrand", () => {
     for (const [binnen] of v.inkepingen) expect(einden.some((q) => Math.hypot(q[0] - binnen[0], q[1] - binnen[1]) < 1e-6)).toBe(true);
     expect(eenNet(v)).toBe(true);
   });
-  it("met een binnenrand geen middensnede (het papier binnen de flappen gaat weg)", () => {
+  it("met een binnenrand een middensnede alleen waar een inkeping de binnenrand niet raakt (V395; de ovaal: bij de punten)", () => {
     const v = vrijeOpening({ vorm: "ovaal", x: 37.75, y: 42.5, l: 35.5, b: 45 }, t, o, { plaat: { x0: 0, y0: 0, x1: 75.5, y1: 85 } });
     expect(v.binnenrand).toBeDefined();
-    expect(v.middensneden).toEqual([]);
+    // de binnenrand loopt van y 38,6 tot 46,4; de middensnede ligt daarbuiten, op de lange as
+    for (const [a, b] of v.middensneden) for (const q of [a, b]) {
+      expect(Math.abs(q[1] - 42.5)).toBeGreaterThan(3.8);
+      expect(q[0]).toBeCloseTo(37.75, 1);
+    }
   });
   it("de binnenrand: wat binnen de flappen ligt, wordt weggesneden (de rechthoek − 2f rondom)", () => {
     const r: Vorm = { vorm: "rechthoek", x: 0, y: 0, l: 60, b: 40, draai: 30 };
@@ -260,7 +268,8 @@ describe("VV3: rechte randen, hoeken en de binnenrand", () => {
     // een hoek van straal 5: 9 zijden (VV2: 10°), samen 7,85: n = 2, dus één inkeping in het midden en één op elke aansluiting
     expect(v.inkepingen).toHaveLength(4 * 3);
     expect(v.sneden).toHaveLength(0);
-    for (const x of v.inkepingen) expect(lengte(x)).toBeCloseTo(19 - 1, 5);
+    // V395: de boog (r 5) is scherper dan de flap (19): de inkepingen lopen tot de middensnede, het middelpunt van de boog
+    for (const x of v.inkepingen) expect(lengte(x)).toBeCloseTo(5 - 1, 1);
     // de binnenrand: 122,5 − 38 × 42,5 − 38
     const xs = v.binnenrand!.map((p) => p[0]);
     const ys = v.binnenrand!.map((p) => p[1]);
@@ -307,7 +316,11 @@ describe("VV3, VV7: een vrije opening uit een SVG-pad (de punten van de parser, 
       expect(v.sneden).toEqual([]);
       const s = plaatsen(v.omtrek, v.inkepingen);
       for (let i = 1; i < s.length; i++) expect(s[i]! - s[i - 1]!).toBeCloseTo(L / v.inkepingen.length, 4);
-      for (const x of v.inkepingen) expect(lengte(x)).toBeCloseTo(v.flap - 1, 5);
+      // V395: zonder binnenrand f − 1; met een binnenrand vanaf de binnenrand (met de zijden gerekend: ten hoogste 0,15 meer)
+      for (const x of v.inkepingen) {
+        if (D === 30) expect(lengte(x)).toBeCloseTo(v.flap - 1, 5);
+        else expect(Math.abs(lengte(x) - (v.flap - 1))).toBeLessThan(0.15);
+      }
       // Ø 30: de flap is de halve kleinste zijde, geen binnenrand: de middensnede maakt elke flap los; Ø 60: een binnenrand
       if (D === 30) {
         expect(v.binnenrand).toBeUndefined();
@@ -438,5 +451,135 @@ describe("VV7 (V368): in de inzet toont het beeld \"uitsnede snijden\" van een i
     // y: de voorrand (in de wereld: de grootste z, want z = breedte − v)
     expect(y.naar[2]).toBeCloseTo(Math.max(...pts.map((p) => p[2])), 6);
     expect(beeld.maten.map((m) => m.naam).sort()).toEqual(["b", "l", "x", "y"]);
+  });
+});
+
+/** Snijden twee lijnstukken elkaar echt (niet in een gedeeld eind en niet als zij elkaar alleen raken)? */
+function kruisen([a, b]: L, [c, d]: L): boolean {
+  const k = (p: Punt, q: Punt, r: Punt) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+  const d1 = k(c, d, a);
+  const d2 = k(c, d, b);
+  const d3 = k(a, b, c);
+  const d4 = k(a, b, d);
+  const e = 1e-6;
+  if (!(((d1 > e && d2 < -e) || (d1 < -e && d2 > e)) && ((d3 > e && d4 < -e) || (d3 < -e && d4 > e)))) return false;
+  // een kruising binnen 0,05 van een eind telt niet (de middensnede is gerekend met de punten van de omtrek)
+  const m = d1 / (d1 - d2);
+  const x: Punt = [a[0] + m * (b[0] - a[0]), a[1] + m * (b[1] - a[1])];
+  return [a, b, c, d].every((q) => Math.hypot(q[0] - x[0], q[1] - x[1]) > 0.05);
+}
+/** De afstand van een punt tot een gesloten omtrek (de rand van een veelhoek). */
+const totRand = (p: Punt, r: Punt[]) => r.reduce((m, a, i) => {
+  const b = r[(i + 1) % r.length]!;
+  const l2 = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2;
+  const k = l2 > 0 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / l2)) : 0;
+  return Math.min(m, Math.hypot(a[0] + k * (b[0] - a[0]) - p[0], a[1] + k * (b[1] - a[1]) - p[1]));
+}, Infinity);
+/** V395: het binnenste eind van elke inkeping ligt op de binnenrand of op een middensnede. */
+function eindeOpBinnenrandOfMidden(v: VrijeOpening): boolean {
+  const midden = v.middensneden;
+  return v.inkepingen.every(([binnen]) => (v.binnenrand && totRand(binnen, v.binnenrand) < 1e-3) || midden.some((m) => totRand(binnen, m) < 1e-6));
+}
+/** Geen twee inkepingen kruisen elkaar, en geen inkeping kruist een middensnede of de binnenrand. */
+function geenKruising(v: VrijeOpening): boolean {
+  const br = v.binnenrand ?? [];
+  const anders: L[] = [...v.middensneden, ...br.map((a, i) => [a, br[(i + 1) % br.length]!] as L)];
+  const alle: L[] = [...v.inkepingen, ...v.sneden];
+  return alle.every((x, i) => alle.every((y, j) => j <= i || !kruisen(x, y)) && anders.every((y) => !kruisen(x, y)));
+}
+
+describe("V395: een inkeping loopt van de binnenrand tot 1 van de rand; raakt zij de binnenrand niet, dan tot de middensnede", () => {
+  it("het cirkelgat Ø 30 (geen papier over): de inkepingen blijven 14 (VV3), de middensnede verbindt hun binnenste einden", () => {
+    const v = vrijeOpening({ vorm: "cirkel", x: 102, y: 36, l: 30, b: 30 }, t, o, { plaat: { x0: 0, y0: 0, x1: 204, y1: 72 } });
+    for (const x of v.inkepingen) expect(lengte(x)).toBeCloseTo(14, 5);
+    expect(v.middensneden).toHaveLength(19);
+  });
+  it("KL1, de ovaal 35,5 × 45 (f 17): aan de punten is de boog scherper dan de flap (r = 17,75² ÷ 22,5 = 14): die inkepingen lopen tot de middensnede op de lange as", () => {
+    const ovaal: Vorm = { vorm: "ovaal", x: 37.75, y: 42.5, l: 35.5, b: 45 };
+    const v = vrijeOpening(ovaal, t, o, { plaat: { x0: 0, y0: 0, x1: 75.5, y1: 85 } });
+    expect(v.flap).toBe(17);
+    expect(v.inkepingen).toHaveLength(26);
+    expect(v.binnenrand).toBeDefined();
+    // geen inkeping steekt over de lange as (x = 37,75) heen
+    // (de middensnede is gerekend met de punten van de omtrek: ten hoogste 0,05 ernaast)
+    for (const [binnen, buiten] of v.inkepingen) expect((binnen[0] - 37.75) * Math.sign(buiten[0] - 37.75)).toBeGreaterThanOrEqual(-0.05);
+    const l = v.inkepingen.map(lengte);
+    // langs de zijden 16 (de flap − 1, tot de binnenrand), aan de punten korter
+    expect(Math.abs(Math.max(...l) - 16)).toBeLessThan(0.15);
+    // aan de punt: de kromtestraal 17,75² ÷ 22,5 = 14,0 − 1
+    expect(Math.min(...l)).toBeCloseTo(17.75 ** 2 / 22.5 - 1, 1);
+    // de middensnede ligt op de lange as en loopt tot de binnenrand
+    expect(v.middensneden.length).toBeGreaterThan(0);
+    for (const [a, b] of v.middensneden) for (const q of [a, b]) if (totRand(q, v.binnenrand!) > 1e-3) expect(Math.abs(q[0] - 37.75)).toBeLessThan(0.05);
+    expect(eindeOpBinnenrandOfMidden(v)).toBe(true);
+    expect(geenKruising(v)).toBe(true);
+    expect(eenNet(v)).toBe(true);
+  });
+  for (const [naam, opties, f] of [["bed", { diepte: 4 }, 19], ["door", { diepte: 6, plaat: { x0: 0, y0: 0, x1: 147, y1: 116 } }, 17.25]] as const) {
+    it(`BE4, het gat van het plateau 122,5 × 42,5 (r 5), ${naam} (f ${f}): de inkepingen in de hoeken lopen tot het middelpunt van de boog (r − 1 = 4)`, () => {
+      const gat: Vorm = { vorm: "afgerond", x: 73.5, y: 58, l: 122.5, b: 42.5, straal: 5 };
+      const v = vrijeOpening(gat, t, o, opties);
+      expect(v.flap).toBe(f);
+      expect(v.inkepingen).toHaveLength(12);
+      for (const x of v.inkepingen) expect(lengte(x)).toBeCloseTo(4, 1);
+      // het binnenste eind: het middelpunt van een hoekboog (5 van beide zijden)
+      const hoeken: Punt[] = [[73.5 - 56.25, 58 - 16.25], [73.5 + 56.25, 58 - 16.25], [73.5 + 56.25, 58 + 16.25], [73.5 - 56.25, 58 + 16.25]];
+      for (const [binnen] of v.inkepingen) expect(Math.min(...hoeken.map((h) => Math.hypot(h[0] - binnen[0], h[1] - binnen[1])))).toBeLessThan(0.1);
+      // de middensnede: van elk middelpunt langs de diagonaal naar de hoek van de binnenrand
+      expect(v.binnenrand).toBeDefined();
+      expect(v.middensneden.length).toBeGreaterThanOrEqual(4);
+      const br = v.binnenrand!;
+      for (const h of hoeken) {
+        const naarBr = v.middensneden.filter(([a, b]) => [a, b].some((q) => Math.hypot(q[0] - h[0], q[1] - h[1]) < 0.1) && [a, b].some((q) => br.some((r) => Math.hypot(r[0] - q[0], r[1] - q[1]) < 1e-6)));
+        expect(naarBr).toHaveLength(1);
+        expect(Math.abs(lengte(naarBr[0]!) - (f - 5) * Math.SQRT2)).toBeLessThan(0.1);
+      }
+      expect(eindeOpBinnenrandOfMidden(v)).toBe(true);
+      expect(geenKruising(v)).toBe(true);
+      expect(eenNet(v)).toBe(true);
+    });
+  }
+  it("de staande ovaal 20 × 80 (geen papier over): elke inkeping eindigt op de lange as (x = 0), geen twee kruisen elkaar", () => {
+    const v = vrijeOpening({ vorm: "ovaal", x: 0, y: 0, l: 20, b: 80 }, t, o, {});
+    expect(v.binnenrand).toBeUndefined();
+    for (const [binnen] of v.inkepingen) expect(Math.abs(binnen[0])).toBeLessThan(0.05);
+    expect(geenKruising(v)).toBe(true);
+    expect(eindeOpBinnenrandOfMidden(v)).toBe(true);
+    expect(eenNet(v)).toBe(true);
+  });
+  it("een D (halve cirkel op een rechte zijde, r 20, f 7): bij de hoeken houden de inkeping en de snede op waar zij de flap van de rechte zijde raken", () => {
+    const boog = Array.from({ length: 19 }, (_, i) => [20 * Math.cos((i * Math.PI) / 18), 20 * Math.sin((i * Math.PI) / 18)] as Punt);
+    const v = vrijeOpening({ vorm: "veelhoek", x: 0, y: 10, l: 40, b: 20, punten: boog.map(([x, y]) => [x, y - 10] as [number, number]) }, t, 5, {});
+    expect(v.flap).toBe(7);
+    expect(v.binnenrand).toBeDefined();
+    // V394: de boog (zijden 3,49, 10°) is een boog: 12 inkepingen; de twee hoeken van 85° een snede (V46)
+    expect(v.inkepingen).toHaveLength(12);
+    expect(v.sneden).toHaveLength(2);
+    expect(geenKruising(v)).toBe(true);
+    // de rechte zijde ligt op y = 0: een eind op de middensnede ligt even ver van de rechte zijde als van zijn eigen punt op de boog
+    for (const [binnen, buiten] of v.inkepingen) {
+      const diep = lengte([binnen, buiten]) + 1;
+      expect(binnen[1]).toBeGreaterThanOrEqual(diep - 0.05);
+    }
+    // de sneden zijn symmetrisch en stoppen op de middensnede (ondieper dan 7 ÷ sin(42,5°))
+    expect(v.sneden[0]![0][0]).toBeCloseTo(-v.sneden[1]![0][0], 6);
+    for (const s of v.sneden) expect(lengte(s)).toBeLessThan(7 / Math.sin((42.5 * Math.PI) / 180) - 0.5);
+    expect(eindeOpBinnenrandOfMidden(v)).toBe(true);
+    expect(eenNet(v)).toBe(true);
+  });
+});
+
+describe("V394: een vorm uit punten (SVG of veelhoek): een punt ligt op een boog bij een afwijking ≤ 0,5 en een draai ≤ 45°", () => {
+  it("een veelhoek van 16 gelijke zijden (r 15, zijden 5,85, 22,5°, pijl 0,29) is een boog: inkepingen, geen sneden", () => {
+    const punten = Array.from({ length: 16 }, (_, i) => [15 * Math.cos((i * Math.PI) / 8), 15 * Math.sin((i * Math.PI) / 8)] as [number, number]);
+    const v = vrijeOpening({ vorm: "veelhoek", x: 0, y: 0, l: 30, b: 30, punten }, t, o, {});
+    expect(v.sneden).toEqual([]);
+    expect(v.inkepingen).toHaveLength(Math.ceil(omtrekLengte(v.omtrek) / 5 - 1e-9));
+  });
+  it("een achthoek (r 15, zijden 11,5, 45°, pijl 1,14) heeft hoeken: acht sneden, geen inkepingen", () => {
+    const punten = Array.from({ length: 8 }, (_, i) => [15 * Math.cos((i * Math.PI) / 4), 15 * Math.sin((i * Math.PI) / 4)] as [number, number]);
+    const v = vrijeOpening({ vorm: "veelhoek", x: 0, y: 0, l: 30, b: 30, punten }, t, o, {});
+    expect(v.sneden).toHaveLength(8);
+    expect(v.inkepingen).toEqual([]);
   });
 });

@@ -25,7 +25,7 @@ import {
   type Uitslagdeel,
 } from "../uitslag";
 import type { Opening } from "./vlakken";
-import { gatFlappen, gatLijnen, rechthoekLangsAssen, vrijeOpening, vrijeSneden, vrijGatLijnen } from "../bouwstenen/opening";
+import { gatFlappen, gatLijnen, rechthoekLangsAssen, uitPunten, vrijeOpening, vrijeSneden, vrijGatLijnen } from "../bouwstenen/opening";
 import { BOOG_VV2, omtrekVan, type Vorm } from "../bouwstenen/vorm";
 import { BOOGSTAP } from "../templates/d7-middenklep";
 
@@ -178,7 +178,7 @@ export function strookRondom(
     if (deel && op.vorm && !rechthoekLangsAssen(op.vorm)) {
       // MD15: x van de linkerrand van de wand (van buiten gezien) naar de strook; y = de hoogte vanaf de onderrand
       const punten = omtrekVan(op.vorm, BOOG_VV2).map(([x, y]) => [opStrook(i, x), rib - y] as [number, number]);
-      const v = vrijeOpening(punten, t, o, { plaat, kleinste: Math.min(op.vorm.l, op.vorm.b), svg: op.vorm.bron === "svg", rond: op.vorm.vorm === "cirkel" || op.vorm.vorm === "ovaal" });
+      const v = vrijeOpening(punten, t, o, { plaat, kleinste: Math.min(op.vorm.l, op.vorm.b), svg: uitPunten(op.vorm), rond: op.vorm.vorm === "cirkel" || op.vorm.vorm === "ovaal" });
       vouwlijnen.push(...v.vouwlijnen.map(naar));
       gatRanden.push(...v.vouwlijnen.map(naar));
       naDrogenSnijden.push(...vrijeSneden(v).map(naar));
