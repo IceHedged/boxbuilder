@@ -1,5 +1,6 @@
 // H27, bouwplan 0.8.7 HS10: wat de modules delen: de groepen, de gegevens voor het bouwplan en de hulpjes. Geen DOM.
 import type { InzetSoort, Vouwkartondeel } from "./inzet";
+import type { PlateauSoort } from "./plateau";
 import { type Bekledingsvlak } from "../../bekleding/vlakken";
 import { type Gat, type Plaat } from "../../bouwstenen/karton";
 import type { Gebied, OpeningSoort } from "../../bouwstenen/opening";
@@ -108,6 +109,11 @@ export interface SteunSoort {
   opDek?: string;
   gastheer: string;
   vak: number;
+  /**
+   * H27.27, BE5, VZ2 (0.9.4): de steunen rondom van het plateau op dit niveau (vanaf 1); het onderdeel heet dan
+   * "steunen.plateau.<gastheer>.<vak>.<niveau>".
+   */
+  plateau?: number;
   /** De codes in de stuklijst: één per maat (lengte × hoogte). */
   codes: string[];
   /** Per exemplaar (een gastheer met herhaling) de steunen, de hoge eerst (MR12). */
@@ -435,6 +441,8 @@ export interface ModulairPlan {
   deuren?: DeurSoort[];
   /** IZ1, IZ11, IZ16 (bouwplan 0.8.7): de gevouwen inzetten, per soort. */
   inzetten?: InzetSoort[];
+  /** H27.27, BE1–BE5 (0.9.4): de plateaus van grijsbord, per soort (alleen als er een plateau is). */
+  plateaus?: PlateauSoort[];
   /** Alle cellen van het ontwerp, de doos eerst (ook van een lege basisdoos). */
   cellen: CelPlaats[];
 }
@@ -495,6 +503,8 @@ export interface SteunVerzameld {
   vak: number;
   /** K5 (stap L): de vloer van de ruimte van dit vak is een tussenbodem (een eigen ruimte op een tussenbodem). */
   vloer?: Vloerplaat;
+  /** H27.27, BE5 (0.9.4): de steunen rondom van een plateau op dit niveau (vanaf 1). */
+  plateau?: number;
   exemplaren: { oorsprong: Vec3; x: number; y: number; b: number; h: number; steunen: Steun[]; paden: string[] }[];
 }
 

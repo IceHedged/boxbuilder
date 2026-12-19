@@ -43,8 +43,9 @@ export function bouwSteunen(steunen: SteunVerzameld[], uit: ModuleDelen, gastId:
     }),
   );
   groepen.forEach(({ s, richel, op }) => {
-    const id = `${richel ? "richels" : "steunen"}.${gastId(s.gast)}.${s.vak}${op ? `.${op}` : ""}`;
-    const soort: SteunSoort = { id, ...(richel ? { richel: true as const } : {}), ...(op ? { op } : s.vloer ? { opDek: dekPlaatsenVan(s.vloer) } : {}), gastheer: gastId(s.gast), vak: s.vak, codes: [], exemplaren: [] };
+    // H27.27, BE5 (0.9.4): de steunen rondom van een plateau zijn een eigen onderdeel, met het niveau in de naam
+    const id = s.plateau ? `steunen.plateau.${gastId(s.gast)}.${s.vak}.${s.plateau}` : `${richel ? "richels" : "steunen"}.${gastId(s.gast)}.${s.vak}${op ? `.${op}` : ""}`;
+    const soort: SteunSoort = { id, ...(richel ? { richel: true as const } : {}), ...(op ? { op } : s.vloer ? { opDek: dekPlaatsenVan(s.vloer) } : {}), gastheer: gastId(s.gast), vak: s.vak, ...(s.plateau ? { plateau: s.plateau } : {}), codes: [], exemplaren: [] };
     const ids: string[] = [];
     const prefix = richel ? CODE_RICHEL : CODE_STEUN;
     // H12.2: elke maat (lengte × hoogte) heeft haar eigen code in de stuklijst: ST1, ST2 …

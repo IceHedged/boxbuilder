@@ -166,7 +166,18 @@ export interface VlakExtra {
      * H27.27, VV6, V367, SPI2 (0.9.4): met een vorm (VV1) ook de vorm en de omtrek (VV2), in dezelfde assen: het bovenvel
      * krijgt het recept VV3, het binnenvel een uitgesneden gat langs de omtrek. Zonder omtrek: de rechthoek (G22).
      */
-    gat?: { x: number; y: number; l: number; b: number; vorm?: Vorm; omtrek?: [number, number][] };
+    gat?: {
+      x: number;
+      y: number;
+      l: number;
+      b: number;
+      vorm?: Vorm;
+      omtrek?: [number, number][];
+      /** H27.28, BE4, V383 (0.9.4): de diepte waar het papier omheen gaat (bed: de diepte; door: n × t); zonder: t. */
+      diepte?: number;
+      /** H27.28, BE4: de flap gaat het bed in, niet langs de plaatrand (V44 telt niet). */
+      zonderRand?: true;
+    };
     /**
      * GP3, SF3, V360 (O-093-4): de duimuitsparing in een rand van de plaat (achter = de bovenrand, y = breedte; x vanaf
      * de linkerrand, y vanaf de voorrand), het midden langs die rand (vanaf links of vanaf de voorrand) en de straal.

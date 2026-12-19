@@ -5,7 +5,9 @@ import { bewerk, type Bewerking } from "../bouwstenen/vakindeling";
 import { EEN_VAK } from "../templates/lades";
 import type { Ontwerp, Parameter, Vakindeling } from "../ontwerp";
 import type { Uitsnede } from "../bouwstenen/inzet";
-import { BAK_GREPEN, bakGreep, bakIn, celOp, deurIn, DIKTEN, inzetIn, plateauIn, herindeel, KADERS, DEK_GREPEN, dekGrepen, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, ruimteOp, STANDAARD_MODULAIR, wijzigNiveaus, wijzigRuimte, type BakGreep, type Dek, type DekGreep, type Deur, type DeurGreep, type DeurScharnier, type KlepStop, type DragerSoort, type DragerZijden, type Inzet, type Kant, type KnopMaat, type LadeGreep, type LosseBak, type ModuleMagneet, type Modulair, type Niveau, type Ruimte, type VrijGat, type Acrylspiegel, type DekVenster } from "./boom";
+import type { Voorwerp } from "../bouwstenen/uitsnede";
+import { plateauPlaat, plateauUitsnede } from "./module/plateau";
+import { BAK_GREPEN, bakGreep, bakIn, celOp, deurIn, DIKTEN, inzetIn, plateauIn, herindeel, KADERS, DEK_GREPEN, dekGrepen, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, ruimteOp, STANDAARD_MODULAIR, wijzigNiveaus, wijzigRuimte, type BakGreep, type Dek, type DekGreep, type Deur, type DeurGreep, type DeurScharnier, type KlepStop, type DragerSoort, type DragerZijden, type Inzet, type Kant, type KnopMaat, type LadeGreep, type LosseBak, type ModuleMagneet, type Modulair, type Niveau, type Ruimte, type VrijGat, type Acrylspiegel, type DekVenster, type Plateau } from "./boom";
 import { alleRuimteMaten, buitenwanden, cellenVan, doosMaten, vakInDoos } from "./cellen";
 import { celHaaks, MAGNEET_CEL, vrijeZijde } from "./module/klep";
 import { MAGNEET_STANDAARD } from "../bouwstenen/magneet";
@@ -86,6 +88,12 @@ export type Gereedschap =
   | { soort: "straal"; waarde: number | null }
   /** IZ11, IZ12, MU34 (bouwplan 0.8.7): een gevouwen inzet zonder uitsnede in de cel. */
   | { soort: "inzet" }
+  /**
+   * H27.27, BE1–BE3, V380 (0.9.4): een plateau van grijsbord in de cel (standaard bed, 3 lagen), of het plateau in de cel
+   * bijwerken. `voorwerp`: het gat midden in de plaat (IZ5, een kopie van de maten); null = geen gat. `speling` (BE3,
+   * B15): null = vrijgeven (1,0 of die van de uitsnede).
+   */
+  | { soort: "plateau"; type?: Plateau["type"]; lagen?: Plateau["lagen"]; voorwerp?: Voorwerp | null; speling?: number | null }
   /** IZ3, IZ7, MD18, MU35: de speling of de hoogte van de inzet in de cel vastzetten; null = vrijgeven (berekend). */
   | { soort: "inzetMaat"; maat: "hoogte" | "speling"; waarde: number | null }
   /** MD19, MU36: de uitsnedes van de inzet in de cel (de uitsnede-editor bewaart ze in één keer). */
@@ -232,6 +240,8 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
       }
       // IZ12 (bouwplan 0.8.7): een cel met een inzet krijgt geen eigen ruimte (één ding per cel)
       if (inzetIn(cel.niveau)) return weiger("celInzet");
+      // BE1, V379: een cel met een plateau krijgt geen eigen ruimte (één ding per cel)
+      if (plateauIn(cel.niveau)) return weiger("celPlateau");
       const boven = cel.niveaus[cel.stap.niveau + 1];
       // MU31: in een vak met één niveau en zonder dek werkt Vakken op de ruimte (de app kiest dan de ruimte, pad "")
       if (!boven && cel.niveaus.length === 1 && !cel.niveau.dek) return weiger("cel");
@@ -461,6 +471,27 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
                   ? zonder(inzet, maat!)
                   : { ...inzet, [maat!]: vast(g.waarde) };
           nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, module: nieuweInzet } : n)));
+          break;
+        }
+        case "plateau": {
+          // H27.27, BE1, V372, V387: in een cel van de doos, met een vloer, zonder andere module en zonder eigen ruimte (de
+          // valse bodem en de losse wand: het kader plateauCel hieronder, MR22)
+          const oud = plateauIn(cel.niveau);
+          if (cel.bakken > 0) return weiger("plateauCel");
+          if (!oud && (bak || ladeIn(cel.niveau) || inzetIn(cel.niveau) || cel.niveau.ruimte)) return weiger("plateauCel");
+          if (cel.stap.niveau > 0 && !cel.niveaus[cel.stap.niveau - 1]?.dek) return weiger("plateauCel");
+          let pl: Plateau = { soort: "plateau", type: g.type ?? oud?.type ?? "bed", lagen: g.lagen ?? oud?.lagen ?? 3, ...(oud?.uitsnede ? { uitsnede: oud.uitsnede } : {}), ...(oud?.speling ? { speling: oud.speling } : {}) };
+          // BE3, B15: de speling vastzetten of vrijgeven
+          if (g.speling === null) pl = zonder(pl, "speling");
+          else if (g.speling !== undefined) pl = { ...pl, speling: vast(g.speling) };
+          // BE2, V380: het gat midden in de plaat (BE1), met de lange zijde langs de lange zijde
+          if (g.voorwerp === null) pl = zonder(pl, "uitsnede");
+          else if (g.voorwerp) {
+            const netto = cellenVan(o).find((c) => c.pad === pad)?.netto;
+            if (!netto) return weiger("plateauCel");
+            pl = { ...pl, uitsnede: plateauUitsnede(g.voorwerp, plateauPlaat(netto, 0.2)) };
+          }
+          nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, module: pl } : n)));
           break;
         }
         case "bak":

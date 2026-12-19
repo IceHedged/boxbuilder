@@ -308,7 +308,8 @@ describe("AR3, AR4: de modules steun en losse bak in het register", () => {
   it("de steun en de losse bak staan in het register (bouwplan 0.8.6, stap G: daarna het dek, de lade en de klep; stap J: het deurtje)", () => {
     // bouwplan 0.8.7, stap D: de inzet erbij (proef)
     // bouwplan 0.9, ronde 0.9.2 (V330): de losse wand erbij
-    expect(MODULES.map((m) => m.soort.id)).toEqual(["steun", "losseBak", "dek", "lade", "klep", "deurtje", "inzet", "losseWand"]);
+    // bouwplan 0.9, ronde 0.9.3 (0.9.4, BE1–BE5): het plateau van grijsbord erbij (proef)
+    expect(MODULES.map((m) => m.soort.id)).toEqual(["steun", "losseBak", "dek", "lade", "klep", "deurtje", "inzet", "losseWand", "plateau"]);
     expect(moduleStatus("steun")).toBeDefined();
   });
   for (const m of [STEUN, LOSSE_BAK]) {

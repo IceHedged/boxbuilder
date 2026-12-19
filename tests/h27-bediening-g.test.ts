@@ -39,6 +39,8 @@ describe("W4, MU14: de modules van D, E en F zijn vrij; het venster toont hun ge
       ["inzet", "vrij"],
       // bouwplan 0.9, ronde 0.9.2 (V330): de losse wand, vrij sinds stap D (de bediening, W16)
       ["losseWand", "vrij"],
+      // bouwplan 0.9, ronde 0.9.3 (0.9.4, BE1–BE5): het plateau van grijsbord, proef tot de bediening (stap D)
+      ["plateau", "proef"],
     ]);
     for (const id of ["dek", "lade", "klep", "deurtje"]) expect(contractFouten(MODULES.find((m) => m.soort.id === id)!.soort, omgeving), id).toEqual([]);
   });

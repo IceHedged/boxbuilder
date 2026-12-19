@@ -12,11 +12,12 @@ import { rondKarton } from "../afronden";
 import { inzetMaten, type InzetCel, type InzetMaten } from "../bouwstenen/inzet";
 import { BOOG_VV2, omtrekVan, type Punt } from "../bouwstenen/vorm";
 import { OPENING } from "../bouwstenen/opening";
-import { bakIn, deurIn, inzetIn, ladeIn, maakPad, niveausVan, SEGMENT_DOOS, STANDAARD_MODULAIR, zonderDikteT, type DekSoort, type Deur, type Drager, type DragerSoort, type DragerZijden, type Kant, type Inzet, type Lade, type LosseBak, type Modulair, type Niveau, type Ruimte, type Stap, type VrijGat } from "./boom";
+import { bakIn, deurIn, inzetIn, ladeIn, plateauIn, maakPad, niveausVan, SEGMENT_DOOS, STANDAARD_MODULAIR, zonderDikteT, type DekSoort, type Deur, type Drager, type DragerSoort, type DragerZijden, type Kant, type Inzet, type Lade, type LosseBak, type Modulair, type Niveau, type Ruimte, type Stap, type VrijGat } from "./boom";
 import { losseBakMaten, type CelNetto, type LosseBakMaten } from "./losse-bak";
 import { DEK_PAS, pasregels, STANDAARD_PASREGELS, type Pasregels } from "./pasregels";
 import { knopMaat } from "./grepen";
 import { basisSpiegelDikte, eigenSpiegelDikte } from "./module/acrylspiegel";
+import { plateauInCel, type PlateauInCel } from "./module/plateau";
 import { VANGER_STOP, vangerPast } from "./module/vanger";
 import { steunenVan, steunTs, somTs, type DragerInvoer, type Steun, type Zijde } from "./steun";
 import { GELEIDER, sleufWijdte } from "../bouwstenen/lint";
@@ -373,6 +374,8 @@ export interface CelMaten extends NiveauMaat {
   inzet?: InzetInCel;
   /** H27.27, VV5 (0.9.4): de vrije gaten van deze cel (`Niveau.gaten`), met hun plaat en hun kader. */
   gaten?: VrijGatInCel[];
+  /** H27.27, BE1–BE3 (0.9.4): het plateau van grijsbord in deze cel (alleen in een cel van de doos, V387). */
+  plateau?: PlateauInCel;
 }
 
 /** H1, bakBlokken: de wanden van de basisdoos per kant: B over de kopse kanten van C. */
@@ -475,6 +478,10 @@ export function ruimteMaten(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: num
         // IZ12: een inzet staat op de vloer van een cel van de doos of van een losse bak; onder richels tussen de richels
         const inzet = inzetIn(n.bron);
         if (inzet) return { ...cel, inzet: inzetInCel(inzet, n.bakRuimte ?? { lengte: n.netto.lengte, breedte: n.netto.breedte, x: n.x, y: n.y }, n.moduleHoogte ?? n.netto.hoogte) };
+        // H27.27, BE1, V387: een plateau van grijsbord in een cel van de doos (in een losse bak of een eigen ruimte: het
+        // kader plateauCel); de steunen rondom staan in de netto ruimte van de cel, Hc tot de onderkant van een richel (DR3)
+        const plateau = plateauIn(n.bron);
+        if (plateau && voor.length === 0) return { ...cel, plateau: plateauInCel(plateau, n, t, p) };
         const bron = bakIn(n.bron);
         if (!bron) return cel;
         // MR19: een schuifbak schuift langs de lange zijden van zijn vak, over de steunen (MR13)

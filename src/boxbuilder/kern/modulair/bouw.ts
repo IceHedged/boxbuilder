@@ -2,7 +2,7 @@
 // en bouwplan. De basisdoos rekent met de bestaande templates O1 (basis bak) en O2 (basis scharnier): de formules
 // staan daar, niet hier (MK2). Daarna komen de modules in de cellen (stap G). Geen DOM.
 import type { Bouwplan } from "../bouwplan";
-import type { Ontwerp } from "../ontwerp";
+import { type Ontwerp, standaardInstellingen } from "../ontwerp";
 import { O1 } from "../templates/o1-vakkenbak";
 import { O2 } from "../templates/o2-scharnierdoos";
 import { berekenMagneetdoos, MAGNEETDOOS } from "../templates/magneetdoos";
@@ -203,7 +203,7 @@ function berekenModules(o: Ontwerp): TemplateResultaat {
   const { t, p } = dikten(o);
   const A = basis0.blokken.find((b) => b.id === "A");
   const seg = basis0.segmenten[SEGMENT_DOOS];
-  const mod = A && seg ? bouwModules(doos, [A.min[0] + p, seg.voet, A.min[2] + p], t, p) : undefined;
+  const mod = A && seg ? bouwModules(doos, [A.min[0] + p, seg.voet, A.min[2] + p], t, p, o.instellingen.o ?? standaardInstellingen.o) : undefined;
   // MG20 (bouwplan 0.8.7): de magneten liggen boven de openingen in de voorwand; de bak en de kast blijven gelijk
   const voor = m.basis === "magneet" ? voorOpeningen(mod?.plan.openingen ?? []) : [];
   const basis = voor.length ? berekenMagneetdoos(basisOntwerp(o), voor) : basis0;
@@ -211,7 +211,7 @@ function berekenModules(o: Ontwerp): TemplateResultaat {
   // DR7 (bouwplan 0.8.6): de meldingen van de modules (de bak kan kantelen)
   if (mod) meldingen.push(...mod.meldingen);
   // een lege basisdoos: alleen de cellen (MU2, MU3: daar begint het gereedschap)
-  if (!mod || (mod.plan.bakken.length === 0 && mod.plan.steunen.length === 0 && !mod.plan.celRuimtes?.length && !mod.plan.dekken?.length && !mod.plan.lades?.length && !mod.plan.kleppen?.length && !mod.plan.deuren?.length && !mod.plan.inzetten?.length && !mod.plan.vrijeGaten?.length)) return { ...basis, template: "modulair", meldingen, ...(mod ? { modulair: mod.plan } : {}) };
+  if (!mod || (mod.plan.bakken.length === 0 && mod.plan.steunen.length === 0 && !mod.plan.celRuimtes?.length && !mod.plan.dekken?.length && !mod.plan.lades?.length && !mod.plan.kleppen?.length && !mod.plan.deuren?.length && !mod.plan.inzetten?.length && !mod.plan.vrijeGaten?.length && !mod.plan.plateaus?.length)) return { ...basis, template: "modulair", meldingen, ...(mod ? { modulair: mod.plan } : {}) };
   // LC4, OP2 (bouwplan 0.8.6): een wand met een volle opening wordt een strook boven (en onder)
   // H27.25, DH2: een schot met een deurtje krijgt een gat
   // H27.27, VV4, VV5 (0.9.4): een wand of schot met een vrij gat: één plaat uit bolle stukken (V386)

@@ -14,6 +14,7 @@ import { pasToe, type Gereedschap } from "./gereedschap";
 import type { Uitsnede } from "../bouwstenen/inzet";
 import { DEK_PAS } from "./pasregels";
 import { voorbeeld } from "./voorbeelden";
+import { STANDAARD_VOORWERPEN } from "../voorwerpen";
 
 /** De parameter die de hoogte van een niveau draagt (MR18); eigenaar van de greep op een steun (ME3). */
 export const MAAT_NIVEAU = "niveauhoogte";
@@ -438,4 +439,42 @@ export const INZET: ModuleSoort<Ontwerp> = {
   teksten: ["hkop.inzet", "huitleg.inzet", "beeld.inzetOmtrek", "beeld.inzetUitsnede", "beeld.inzetUitsnedes", "beeld.inzetRillen", "beeld.inzetLippen", "beeld.inzetVouwen", "beeld.inzetLijmlippen", "beeld.inzetOmdraaien", "beeld.inzetInVak", "beeld.inzetInVakken", "beeld.inzetControle", "beeld.inzetVoorwerp", "beeld.inzetVoorwerpen", "rolkort.inzet", "rolkort.voorwerp", "rolkort.lijmlip", "symbool.ril", "stuklijst.vouwkarton", "stuklijst.vouwkartonDeel", "legenda.vouwkarton"],
   meldingen: (["inzetPlateau", "inzetLaag", "inzetHoog", "inzetVoorwerp", "inzetRand", "inzetOverlap", "inzetAfstand", "inzetStraal", "inzetVel", "inzetLooprichting", "inzetSmal"] as const).map((c) => ({ code: `kader-${c}`, remedie: `melding.kader-${c}.remedie` })),
   tests: ["tests/h29-inzet.test.ts", "tests/h29-inzet-module.test.ts"],
+};
+
+/** H27.27, BE3 (0.9.4): de speling rond het voorwerp en de bovenkant van het plateau; vrij te geven (B15). */
+export const MAAT_PLATEAU = { speling: "plateauSpeling", hoogte: "plateauHoogte" } as const;
+
+/**
+ * H27.27, BE1–BE5 (0.9.4): het plateau van grijsbord in een cel, op steunen rondom (de steunen zijn van de module steun:
+ * hun samenvoeging gaat vooraf). Het plateau gaat recht omhoog uit de cel; erin: recht omlaag (los, zoals de inzet).
+ */
+function plateauUitvoer(o: Ontwerp): ModuleUitvoer {
+  const r = MODULAIR.bereken(o);
+  const soorten = r.modulair?.plateaus ?? [];
+  const eerste = soorten[0];
+  const codes = new Set(soorten.flatMap((z) => [z.codes.vol, z.codes.gat].filter((c): c is string => !!c)));
+  return {
+    karton: r.karton.filter((k) => codes.has(k.code)),
+    afgeleid: eerste ? { [MAAT_PLATEAU.speling]: eerste.maten.speling, [MAAT_PLATEAU.hoogte]: eerste.maten.P } : {},
+    ...deelVan({ r, ids: soorten.map((z) => z.id) }, () => [0, -1, 0]),
+    beweging: (r.lades ?? []).filter((l) => l.id.startsWith("plateau.")).map((l) => ({ soort: "schuif" as const, schuif: l, volgorde: 1 })),
+    grepen: [],
+    maatlijnen: [],
+    meldingen: r.meldingen.filter((m) => PLATEAU.meldingen.some((x) => x.code === m.code)),
+  };
+}
+
+/** De Naaidoos, vak 2, met een plateau met het flesje (het voorbeeld van 27.27). */
+const metPlateau = (type: "bed" | "door", lagen: 1 | 2 | 3): Ontwerp => metGereedschap(voorbeeld("naaidoos"), { soort: "plateau", type, lagen, voorwerp: STANDAARD_VOORWERPEN[0]! }, "0.1.0");
+
+/** H27.27, BE1–BE5 (0.9.4): het plateau van grijsbord met een bed of een gat door. `proef` tot de bediening klaar is (stap D). */
+export const PLATEAU: ModuleSoort<Ontwerp> = {
+  id: "plateau",
+  naam: "module.plateau",
+  bereken: plateauUitvoer,
+  voorbeelden: [metPlateau("bed", 3), metPlateau("door", 3), metPlateau("door", 1)],
+  begrippen: { [MAAT_PLATEAU.speling]: { begrip: "speling", plaats: "binnen" }, [MAAT_PLATEAU.hoogte]: { begrip: "hoogte", plaats: "binnen" } },
+  teksten: ["lid.plateau", "deel.modulair.PV#", "deel.modulair.PG#", "vlak.plateau.boven", "vlak.plateau.bedvel", "vlak.plateau.onderzijde"],
+  meldingen: (["plateauCel", "plateauHoog", "plateauLagen", "plateauGat"] as const).map((c) => ({ code: `kader-${c}`, remedie: `melding.kader-${c}.remedie` })),
+  tests: ["tests/h27-094-plateau.test.ts"],
 };

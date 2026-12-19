@@ -850,9 +850,10 @@ export function binnenVelKeuzes(laag: Laag, spec: BinnenVelSpec, t: number): Vel
  * papier in het gat wordt na het drogen van hoek naar hoek ingesneden (V47); de flappen zijn t + o, ten hoogste de halve
  * opening en 1 binnen de plaat (V33, V44).
  */
-export function plaatMetVenster(u: Uitslagdeel, venster: { x: number; y: number; l: number; b: number; vorm?: Vorm; omtrek?: [number, number][] }, lengte: number, breedte: number, omslag: number, t: number, o: number): Uitslagdeel {
+export function plaatMetVenster(u: Uitslagdeel, venster: { x: number; y: number; l: number; b: number; vorm?: Vorm; omtrek?: [number, number][] }, lengte: number, breedte: number, omslag: number, t: number, o: number, zonderRand?: true): Uitslagdeel {
   const gat = { x: omslag + lengte - venster.x - venster.l, y: omslag + breedte - venster.y - venster.b, l: venster.l, b: venster.b };
-  const plaat = { x0: omslag, y0: omslag, x1: omslag + lengte, y1: omslag + breedte };
+  // H27.28, BE4 (0.9.4): de flap van een bed gaat het bed in: de plaatrand (V44) begrenst hem niet
+  const plaat = zonderRand ? undefined : { x0: omslag, y0: omslag, x1: omslag + lengte, y1: omslag + breedte };
   // H27.27, VV6, VV3 (0.9.4): een venster met een vorm: de omtrek (VV2) is de vouwlijn, het recept VV3 (de omtrek in de
   // assen van het vel, zoals het gat hierboven); zonder omtrek de rechthoek van OP6 (G22)
   const lijnen = venster.omtrek
