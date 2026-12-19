@@ -20,7 +20,14 @@ export function straalPast(lengte: number, hoogte: number, r: number): { past: b
   return { past: r <= lengte / 2 - OPENING.rand + 1e-9 && r < hoogte - 1e-9, max: Math.max(0, Math.floor(max * 2) / 2) };
 }
 
-export type Kadercode = "klepstopHoek" | "valsNiveau" | "schuifKant" | "valklepSchot" | "deurSchotKruis" | "deurSchotCel" | "deurLosseWand" | "losseWandKruis" | "losseWandSchot" | "losseWandDrager" | "bakken" | "vak" | "bakhoogte" | "niveaus" | "niveauhoogte" | "vast" | "richel" | "lussen" | "lade" | "ladeDeksel" | "klep" | "openingLaag" | "openingSmal" | "deurDeksel" | "straal" | "duimSamen" | InzetKadercode;
+/**
+ * H27.27 (0.9.4, V377, V379): de kaders van de vrije vorm: het vrije gat (VV5, OP3, V366), de acrylspiegel (SPI1, V369),
+ * het plateau van grijsbord (BE1–BE3, V372) en de maat van het voorwerp (VM2, V375). Elk een weigering met reden en
+ * remedie (AR10); bij openen een melding.
+ */
+export type VrijeVormKadercode = "gatRand" | "gatKlein" | "gatDeur" | "gatVorm" | "spiegelRand" | "spiegelDek" | "spiegelVenster" | "spiegelKnop" | "plateauCel" | "plateauHoog" | "plateauLagen" | "plateauGat" | "voorwerpMaat";
+
+export type Kadercode = VrijeVormKadercode | "klepstopHoek" | "valsNiveau" | "schuifKant" | "valklepSchot" | "deurSchotKruis" | "deurSchotCel" | "deurLosseWand" | "losseWandKruis" | "losseWandSchot" | "losseWandDrager" | "bakken" | "vak" | "bakhoogte" | "niveaus" | "niveauhoogte" | "vast" | "richel" | "lussen" | "lade" | "ladeDeksel" | "klep" | "openingLaag" | "openingSmal" | "deurDeksel" | "straal" | "duimSamen" | InzetKadercode;
 
 /** H27.25, VZ2 (V324): het geheime vak onder een valse bodem is standaard 15 en ten minste 8 hoog. */
 export const VALS = { hoogte: 15 } as const;

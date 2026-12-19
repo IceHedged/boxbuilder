@@ -4,12 +4,14 @@
 // SV1–SV10 (hotfix 0.9.1, H29.9): een SVG-pad inlezen als uitsnede; de parser staat in `kern/svgpad.ts`, een ingelezen
 // vorm is een gewone veelhoek met `naam` en `bron: "svg"` (SV8). `Uitsnede.vorm` is een gesloten lijst die een waarde
 // erbij kan krijgen; de veelhoek bewaart haar punten in mm (BL5).
+// VV1 (0.9.4, V377): de vorm (`Vorm`, `kern/bouwstenen/vorm.ts`) is het deel dat een uitsnede met een vrij gat, een
+// venster, een acrylspiegel en het gat van een plateau deelt; het bestand verandert niet.
 import { knip, zonderDubbel } from "../polygoon";
+import type { UitsnedeVorm, Vorm } from "./vorm";
+
+export type { UitsnedeVorm } from "./vorm";
 
 export type Punt = [number, number];
-
-/** IZ4, K6: de vormen van een uitsnede (en van een voorwerp, MD20). */
-export type UitsnedeVorm = "rechthoek" | "afgerond" | "cirkel" | "ovaal" | "veelhoek";
 
 /** MD20: een voorwerp uit de voorwerpenlijst (een kopie van de maten). */
 export interface Voorwerp {
@@ -26,23 +28,11 @@ export interface Voorwerp {
  * (veelhoek): ten opzichte van het midden, in mm. `draai`: graden, tegen de klok in. `speling` (IZ5): met een voorwerp
  * volgt de uitsnede het voorwerp (voorwerp + 2 × speling); zonder speling is zij vrijgegeven.
  */
-export interface Uitsnede {
-  vorm: UitsnedeVorm;
-  x: number;
-  y: number;
-  l: number;
-  b: number;
-  straal?: number;
-  punten?: [number, number][];
-  draai?: number;
+export interface Uitsnede extends Vorm {
   soort: "open" | "lippen";
   vinger?: boolean;
   voorwerp?: Voorwerp;
   speling?: number;
-  /** SV6, SV8: de naam van een ingelezen vorm (≤ 80 tekens). */
-  naam?: string;
-  /** SV8: waar de vorm vandaan komt: "svg" = ingelezen (de punten zijn de vorm; de SVG wordt niet bewaard, K12). */
-  bron?: "svg";
 }
 
 /** IZ4–IZ6, IZ8: de standaardwaarden van een uitsnede. */

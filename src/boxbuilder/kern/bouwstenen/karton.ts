@@ -1,5 +1,6 @@
 // Gedeelde typen en hulpfuncties van de bouwstenen (H11). Geen DOM, geen bijwerkingen.
 import { rondKarton, type Afronding } from "../afronden";
+import type { Vorm } from "./vorm";
 
 export interface Rechthoek {
   lengte: number;
@@ -64,6 +65,13 @@ export interface Gat {
    * boven (de valklep; y klein = onder).
    */
   zonderFlap?: "links" | "rechts" | "onder" | "boven";
+  /**
+   * H27.27, VV1, VV5 (0.9.4, V377): de vorm van een vrij gat; x, y, l en b blijven de omvattende rechthoek (OP5).
+   * Ontbreekt = een rechthoek (OP4, G22).
+   */
+  vorm?: Vorm;
+  /** VV2: de echte snijlijn (punten op de plaat, in de coördinaten van x en y); ontbreekt = de rechthoek. */
+  omtrek?: [number, number][];
 }
 
 /**

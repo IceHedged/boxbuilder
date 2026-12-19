@@ -19,28 +19,39 @@ const parameter = (waarde: z.ZodNumber) =>
 
 // bouwplan 0.8.7, MD19, MD20: een uitsnede van een inzet en haar voorwerp (een kopie van de maten)
 const vormUitsnede = z.enum(["rechthoek", "afgerond", "cirkel", "ovaal", "veelhoek"]);
-const uitsnede = z.object({
+const punten = z.array(z.tuple([maat, maat]));
+// H27.27, VV1 (0.9.4, V377): één vorm, gedeeld door de uitsnede, het vrije gat, de acrylspiegel (en het venster); de
+// velden in twee delen, zodat de uitsnede haar velden en hun volgorde houdt (het bestand verandert niet, G21)
+const vormMaat = {
   vorm: vormUitsnede,
   x: maat,
   y: maat,
   l: positief,
   b: positief,
   straal: nietNegatief.optional(),
-  punten: z.array(z.tuple([maat, maat])).optional(),
+  punten: punten.optional(),
   draai: maat.optional(),
+};
+// hotfix 0.9.1, SV8 (G21): een ingelezen SVG-vorm; beide optioneel
+const vormBron = { naam: z.string().max(80).optional(), bron: z.literal("svg").optional() };
+const vorm = z.object({ ...vormMaat, ...vormBron });
+// MD20, IZ5: een voorwerp uit de voorwerpenlijst (een kopie van de maten); H27.27, VM1: ook in een vak
+const voorwerp = z.object({ id: z.string(), naam: z.string().max(80), vorm: vormUitsnede, l: positief, b: positief, h: positief });
+const uitsnede = z.object({
+  ...vormMaat,
   soort: z.enum(["open", "lippen"]),
   vinger: z.boolean().optional(),
-  voorwerp: z.object({ id: z.string(), naam: z.string().max(80), vorm: vormUitsnede, l: positief, b: positief, h: positief }).optional(),
+  voorwerp: voorwerp.optional(),
   speling: nietNegatief.optional(),
-  // hotfix 0.9.1, SV8 (G21): een ingelezen SVG-vorm; beide optioneel
-  naam: z.string().max(80).optional(),
-  bron: z.literal("svg").optional(),
+  ...vormBron,
 });
+// H27.27, SPI1–SPI3 (0.9.4, V377): de acrylspiegel; de vorm ontbreekt = een rechthoek, de dikte ontbreekt = 1
+const acrylspiegel = z.object({ vorm: vorm.optional(), dikte: positief.optional() });
 
 const punt3 = z.object({ x: maat, y: maat, z: maat });
 
-// H12, plan 0.2 2.2: vakindeling.
-const vak = z.object({ aandeel: positief, vastMm: positief.optional() });
+// H12, plan 0.2 2.2: vakindeling. H27.27, VM1 (0.9.4, V377): + het voorwerp (een kopie) en de maat van het voorwerp
+const vak = z.object({ aandeel: positief, vastMm: positief.optional(), voorwerp: voorwerp.optional(), voorwerpMaat: z.boolean().optional() });
 const vakindeling = z.object({
   richting: z.enum(["lengte", "breedte"]),
   methode: z.enum(["doorlopend", "kruis"]),
@@ -82,6 +93,8 @@ const ruimte: RuimteSchema = z.lazy(() =>
                 z.object({ soort: z.literal("lade"), kant: z.enum(["voor", "achter", "links", "rechts"]), vakindeling: vakindeling.optional(), greep: z.enum(["lusje", "halveMaan", "knop"]).optional(), knop: knopMaat.optional(), straal: parameter(positief).optional() , vanger: moduleMagneet.optional(), dikte: eigenDikte.optional() }),
                 // bouwplan 0.8.7, MD18, MD19, MD20: een gevouwen inzet met haar uitsnedes
                 z.object({ soort: z.literal("inzet"), materiaal: z.string().max(80).optional(), hoogte: parameter(positief).optional(), speling: parameter(nietNegatief).optional(), uitsnedes: z.array(uitsnede) }),
+                // H27.27, BE1–BE3 (0.9.4, V377): een plateau van grijsbord met 1, 2 of 3 lagen; het gat met een voorwerp
+                z.object({ soort: z.literal("plateau"), type: z.enum(["bed", "door"]), lagen: z.union([z.literal(1), z.literal(2), z.literal(3)]), uitsnede: uitsnede.optional(), speling: parameter(nietNegatief).optional() }),
               ])
               .optional(),
             // bouwplan 0.8.6, MD7, MD9: het dek op de cel
@@ -101,12 +114,15 @@ const ruimte: RuimteSchema = z.lazy(() =>
                 // bouwplan 0.8.7, MD24, MG23: de magneet onder de vrije rand
                 magneet: moduleMagneet.optional(),
                 // bouwplan 0.8.7, MD25, VN1: het venster (x, y vanaf de linker- en de voorrand), met of zonder folie
-                venster: z.object({ x: z.number().nonnegative(), y: z.number().nonnegative(), l: z.number().positive(), b: z.number().positive(), folie: z.boolean().optional() }).optional(),
+                // H27.27, VV6 (0.9.4, V377): + de vorm van het venster (VV1); ontbreekt = een rechthoek
+                venster: z.object({ x: z.number().nonnegative(), y: z.number().nonnegative(), l: z.number().positive(), b: z.number().positive(), folie: z.boolean().optional(), vorm: vormUitsnede.optional(), straal: nietNegatief.optional(), punten: punten.optional(), bron: z.literal("svg").optional() }).optional(),
                 // H27.23, DI1: de eigen dikte van het dek en van zijn deksteunen (en de scharniersteun, V298)
                 dikte: eigenDikte.optional(),
                 dragerDikte: eigenDikte.optional(),
                 // H27.25, KT1: de klepstop van een klep
                 klepstop: klepstop.optional(),
+                // H27.27, SPI1 (0.9.4, V377): de acrylspiegel van een klep of een dekseltje
+                acrylspiegel: acrylspiegel.optional(),
               })
               // SF3, V360 (G21): de duimuitsparing alleen bij een schuifdeksel
               .refine((d) => d.greep !== "duim" || d.soort === "schuif", { message: "SF3: een duimuitsparing alleen bij een schuifdeksel", path: ["greep"] })
@@ -130,6 +146,8 @@ const ruimte: RuimteSchema = z.lazy(() =>
               .optional(),
             // bouwplan 0.8.6, MD13: de eigen ruimte van de cel
             ruimte: ruimte.optional(),
+            // H27.27, VV5 (0.9.4, V377): de vrije gaten in een wand of een schot van de cel
+            gaten: z.array(z.object({ kant: z.enum(["voor", "achter", "links", "rechts"]), schot: z.literal(true).optional(), vorm })).optional(),
           }),
         )
         .min(1),
@@ -139,7 +157,8 @@ const ruimte: RuimteSchema = z.lazy(() =>
   }),
 ) as RuimteSchema;
 // H27.25, KT1 (V330): de klepstop van het deksel of de voorklep van de basis
-const modulair = z.object({ basis: z.enum(["bak", "scharnier", "magneet"]), deksel: z.boolean().optional(), ruimte, klepstop: klepstop.optional() });
+// H27.27, SPI1 (0.9.4, V377): de acrylspiegel van het deksel F of K3
+const modulair = z.object({ basis: z.enum(["bak", "scharnier", "magneet"]), deksel: z.boolean().optional(), ruimte, klepstop: klepstop.optional(), acrylspiegel: acrylspiegel.optional() });
 
 // H9.1, B5: onderdeel (uitzondering of vrij)
 const onderdeel = z.object({

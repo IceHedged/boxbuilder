@@ -3,6 +3,7 @@
 // dezelfde boom als de doos (MR16). Zuivere functies, geen DOM.
 import type { Bewerking } from "../bouwstenen/vakindeling";
 import type { Uitsnede } from "../bouwstenen/inzet";
+import type { UitsnedeVorm, Vorm } from "../bouwstenen/vorm";
 import type { Parameter, Vakindeling } from "../ontwerp";
 
 /** H27, MR13: waar een niveau op rust: steunen aan de korte zijden, aan de lange zijden of rondom. */
@@ -62,6 +63,18 @@ export interface Dek {
   dikte?: number;
   /** H27.23, DI1: de eigen dikte van de deksteunen en de scharniersteun (alleen op het bovenste niveau); ontbreekt = t. */
   dragerDikte?: number;
+  /** H27.27, SPI1–SPI3 (0.9.4, V377): een acrylspiegel aan de binnenkant van een klep of een dekseltje; ontbreekt = geen. */
+  acrylspiegel?: Acrylspiegel;
+}
+
+/**
+ * H27.27, SPI1–SPI3 (0.9.4, V377): een acrylspiegel (gekocht, een hulpmiddel). `vorm` (VV1): x en y het midden, vanaf
+ * dezelfde hoek als het venster (V380, V189); ontbreekt = een rechthoek, de plaat − 20 rondom. `dikte` d: ontbreekt = 1
+ * (SPI3).
+ */
+export interface Acrylspiegel {
+  vorm?: Vorm;
+  dikte?: number;
 }
 
 /**
@@ -74,6 +87,17 @@ export interface DekVenster {
   l: number;
   b: number;
   folie?: boolean;
+  /**
+   * H27.27, VV6 (0.9.4, V377): de vorm van het venster (VV1); ontbreekt = een rechthoek. x en y blijven de hoek van de
+   * omvattende rechthoek l × b (MD25, V189).
+   */
+  vorm?: UitsnedeVorm;
+  /** VV6: de straal van een afgeronde rechthoek of een veelhoek. */
+  straal?: number;
+  /** VV6: de punten van een veelhoek, ten opzichte van het midden, in mm. */
+  punten?: [number, number][];
+  /** VV7: "svg" = een ingelezen vorm (29.9). */
+  bron?: "svg";
 }
 
 /**
@@ -118,6 +142,19 @@ export interface Niveau {
   deur?: Deur;
   /** MR27, DR6 (MD13): de eigen ruimte van deze cel: een vakindeling van H12 met inhoud. Alleen in een cel met een vloer. */
   ruimte?: Ruimte;
+  /** H27.27, VV5 (0.9.4, V377): de vrije gaten in de wanden en de schotten van deze cel; ontbreekt = geen. */
+  gaten?: VrijGat[];
+}
+
+/**
+ * H27.27, VV5 (0.9.4, V377, V380): een vrij gat in een wand van een cel (`kant`) of, met `schot`, in het schot aan die
+ * zijde. De vorm (VV1): x en y het midden, vanaf links en vanaf onder op de plaat, gezien van buiten (OP5); een schot
+ * gezien van voor (een schot over de breedte) of van links (een schot over de lengte).
+ */
+export interface VrijGat {
+  kant: Kant;
+  schot?: true;
+  vorm: Vorm;
 }
 
 /** H27, MA4 (MD2): een ruimte: de vakindeling van H12 en per vak ("rij.vak", vanaf 0) de niveaus van onder naar boven. */
@@ -240,8 +277,22 @@ export interface Inzet {
   uitsnedes: Uitsnede[];
 }
 
-/** MD7, MD18: de module in een cel. */
-export type Module = LosseBak | Lade | Inzet;
+/**
+ * H27.27, BE1–BE3 (0.9.4, V377): een plateau van grijsbord in een cel: 1, 2 of 3 lagen op steunen rondom. Bed: de
+ * onderste laag is vol; door: alle lagen hebben het gat (BE2). `uitsnede` (V380): het gat, met een kopie van het voorwerp
+ * (IZ5); x en y het midden, vanaf de hoek linksvoor van het plateau; ontbreekt = geen gat. `speling` (BE3): standaard
+ * 1,0 (IZ5), vrij te geven (B15).
+ */
+export interface Plateau {
+  soort: "plateau";
+  type: "bed" | "door";
+  lagen: 1 | 2 | 3;
+  uitsnede?: Uitsnede;
+  speling?: Parameter;
+}
+
+/** MD7, MD18: de module in een cel. H27.27, BE1 (0.9.4): + het plateau van grijsbord. */
+export type Module = LosseBak | Lade | Inzet | Plateau;
 
 /** IZ11, IZ12 (MD18): de inzet in een cel. */
 export const inzetIn = (n: Niveau | undefined): Inzet | undefined => (n?.module?.soort === "inzet" ? n.module : undefined);
@@ -261,6 +312,8 @@ export interface Modulair {
   ruimte: Ruimte;
   /** H27.25, KT1 (V330, V356): de klepstop van het deksel K3 (basis scharnier of magneet; de voorklep K4 heeft geen lint); ontbreekt = geen. */
   klepstop?: KlepStop;
+  /** H27.27, SPI1 (0.9.4, V377, V378): de acrylspiegel van het deksel F (basis bak met deksel) of K3; ontbreekt = geen. */
+  acrylspiegel?: Acrylspiegel;
 }
 
 /** H27, MA8 (MD5): de kaders. */

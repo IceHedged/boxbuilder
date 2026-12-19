@@ -1,6 +1,7 @@
 // H9.1: opgeslagen gegevens van een ontwerp (deel dat de rekenkern nodig heeft).
 // Alle maten in mm.
 import type { Modulair } from "./modulair/boom";
+import type { Voorwerp } from "./bouwstenen/uitsnede";
 
 export type Binnenbodem = "karton" | "papier";
 export type ParameterStatus = "afgeleid" | "vastgezet";
@@ -70,6 +71,10 @@ export interface Vak {
   aandeel: number;
   /** H12.3 punt 6: vastgezette netto vakmaat. */
   vastMm?: number;
+  /** H27.27, VM1 (0.9.4, V377): een voorwerp uit de voorwerpenlijst (een kopie van de maten, IZ5); ontbreekt = geen. */
+  voorwerp?: Voorwerp;
+  /** VM1, VM2, V389: de cel neemt de maat van het voorwerp (aan of uit); ontbreekt = uit. */
+  voorwerpMaat?: boolean;
 }
 export interface Rij {
   aandeel: number;
