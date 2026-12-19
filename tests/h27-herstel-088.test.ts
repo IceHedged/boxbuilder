@@ -31,7 +31,8 @@ describe("HS14: de straal in de uitsnede-editor", () => {
   it("de editor en de kern lezen de straal met dezelfde functie", () => {
     const editor = readFileSync("src/boxbuilder/ui/studio/Uitsnedeeditor.svelte", "utf8");
     expect(editor).toContain('data-uitsnede-veld="straal" value={straalVan(u)}');
-    const kern = readFileSync("src/boxbuilder/kern/bouwstenen/uitsnede.ts", "utf8") + readFileSync("src/boxbuilder/kern/bouwstenen/inzet.ts", "utf8");
+    // VV1 (0.9.4): straalVan staat sinds 0.9.4 in vorm.ts (uitsnede.ts geeft haar door)
+    const kern = ["uitsnede", "inzet", "vorm"].map((f) => readFileSync(`src/boxbuilder/kern/bouwstenen/${f}.ts`, "utf8")).join("");
     // geen eigen standaard naast straalVan
     expect(kern.match(/u\.straal \?\?/g) ?? []).toHaveLength(2);
     expect(kern).not.toMatch(/INZET\.straal\)/);

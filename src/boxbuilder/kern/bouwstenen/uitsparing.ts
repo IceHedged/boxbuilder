@@ -6,11 +6,15 @@ import type { PolyDeel } from "../bekleding/schuin";
 import { BOOGSTAP } from "../templates/d7-middenklep";
 import type { Plaat, Punt2 } from "./karton";
 import { OPENING } from "./opening";
+import { boogVan, type Boogregel } from "./vorm";
 
 /** GP3 (voorstel V25): de straal van de halve maan en de duimuitsparing; vrij te geven. */
 export const HALVE_MAAN = 10;
 
 const r6 = (n: number) => Math.round(n * 1e6) / 1e6 + 0;
+
+/** GP3, VV1, V364: de boog van de halve maan: stappen van 10° (19 punten van 0° tot 180°), ook als een zijde langer is dan 3. */
+const MAAN_BOOG: Boogregel = { soort: "graden", stap: BOOGSTAP };
 
 /**
  * GP3: een halve maan in de bovenrand van de plaat, met het midden op `midden` (standaard het midden van de plaat).
@@ -24,11 +28,8 @@ export function halveMaan(p: Plaat, straal = HALVE_MAAN, midden = p.lengte / 2):
   if (midden - straal < OPENING.rand - 1e-9 || midden + straal > L - OPENING.rand + 1e-9 || straal >= H) {
     throw new Error(`H30, OP3: de uitsparing van ${2 * straal} × ${straal} past niet in ${p.code} (${L} × ${H}) met ${OPENING.rand} tot de zijrand`);
   }
-  const boog: Punt2[] = [];
-  for (let g = 0; g <= 180; g += BOOGSTAP) {
-    const h = (g * Math.PI) / 180;
-    boog.push([r6(midden + straal * Math.cos(h)), r6(H - straal * Math.sin(h))]);
-  }
+  // VV1, V364: de boog met `boogVan` (vorm.ts): langs x, de plaat in = omlaag
+  const boog: Punt2[] = boogVan([midden, H], straal, 0, Math.PI, MAAN_BOOG, [[1, 0], [0, -1]]).map(([x, y]) => [r6(x), r6(y)]);
   const vorm: Punt2[] = [[0, 0], [L, 0], [L, H], ...boog, [0, H]];
   return { ...p, vorm, uitsparingen: [{ x: r6(midden - straal), y: r6(H - straal), l: r6(2 * straal), b: r6(straal) }] };
 }
@@ -75,11 +76,8 @@ export function randMaan(p: Plaat, straal = HALVE_MAAN, rand: PlaatRand = "achte
   // het begin van de boog (0°), de richting langs de rand (u) en de richting de plaat in (n)
   const [c, u, n]: [Punt2, Punt2, Punt2] =
     rand === "voor" ? [[m, 0], [-1, 0], [0, 1]] : rand === "rechts" ? [[L, m], [0, -1], [-1, 0]] : [[0, m], [0, 1], [1, 0]];
-  const boog: Punt2[] = [];
-  for (let g = 0; g <= 180; g += BOOGSTAP) {
-    const h = (g * Math.PI) / 180;
-    boog.push([r6(c[0] + straal * (Math.cos(h) * u[0] + Math.sin(h) * n[0])), r6(c[1] + straal * (Math.cos(h) * u[1] + Math.sin(h) * n[1]))]);
-  }
+  // VV1, V364: dezelfde boog als halveMaan (boogVan, stappen van 10°)
+  const boog: Punt2[] = boogVan(c, straal, 0, Math.PI, MAAN_BOOG, [u, n]).map(([x, y]) => [r6(x), r6(y)]);
   const hoeken: Record<Exclude<PlaatRand, "achter">, [Punt2[], Punt2]> = {
     voor: [[[L, H], [0, H], [0, 0]], [L, 0]],
     rechts: [[[0, H], [0, 0], [L, 0]], [L, H]],

@@ -7,11 +7,10 @@
 // VV1 (0.9.4, V377): de vorm (`Vorm`, `kern/bouwstenen/vorm.ts`) is het deel dat een uitsnede met een vrij gat, een
 // venster, een acrylspiegel en het gat van een plateau deelt; het bestand verandert niet.
 import { knip, zonderDubbel } from "../polygoon";
-import type { UitsnedeVorm, Vorm } from "./vorm";
+import { boogVan, ellips, ontdubbel, STANDAARD_STRAAL, straalVan, vormLokaal, draaiP, type Boogregel, type Punt, type UitsnedeVorm, type Vorm } from "./vorm";
 
-export type { UitsnedeVorm } from "./vorm";
-
-export type Punt = [number, number];
+export { straalVan } from "./vorm";
+export type { Punt, UitsnedeVorm } from "./vorm";
 
 /** MD20: een voorwerp uit de voorwerpenlijst (een kopie van de maten). */
 export interface Voorwerp {
@@ -37,8 +36,8 @@ export interface Uitsnede extends Vorm {
 
 /** IZ4–IZ6, IZ8: de standaardwaarden van een uitsnede. */
 export const UITSNEDE = {
-  /** V146: de afgeronde rechthoek, standaard straal 5. */
-  straal: 5,
+  /** V146: de afgeronde rechthoek, standaard straal 5 (dezelfde als een vrije vorm, `straalVan`). */
+  straal: STANDAARD_STRAAL,
   /** IZ8: binnenstraal ten minste 1,5. */
   minStraal: 1.5,
   /** IZ8: de vingeruitsparing, een halve cirkel van Ø 15. */
@@ -51,15 +50,8 @@ export const UITSNEDE = {
   stukken: 64,
 } as const;
 
-/**
- * HS14, V146: de straal waarmee de kern een uitsnede tekent. Een afgeronde rechthoek zonder eigen straal: 5; een veelhoek
- * zonder eigen straal: 0; een rechthoek en een ellips hebben geen straal (0). De uitsnede-editor toont deze waarde.
- */
-export function straalVan(u: Pick<Uitsnede, "vorm" | "straal">): number {
-  if (u.vorm === "afgerond") return u.straal ?? UITSNEDE.straal;
-  if (u.vorm === "veelhoek") return u.straal ?? 0;
-  return 0;
-}
+/** IZ5, V364: de boogregel van de inzet: 64 stukken per volle cirkel (de stersnede rekent op een punt om de 45°). */
+export const UITSNEDE_BOOG: Boogregel = { soort: "stukken", n: UITSNEDE.stukken };
 
 /** IZ6: een lip, plat in het plateau: de vouwlijn (de rillijn) en de vorm; `lengte` van de vouw tot de punt. */
 export interface Lip {
@@ -88,21 +80,8 @@ export interface UitsnedeGeometrie {
   midden?: number;
 }
 
-const draaiP = ([x, y]: Punt, a: number): Punt => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
-
-/** Een boog rond `c` met straal `r` van hoek `a0` tot `a1` (radialen, met de richting van a1 − a0), de eindpunten erbij. */
-function boog(c: Punt, r: number, a0: number, a1: number): Punt[] {
-  const n = Math.max(1, Math.ceil((Math.abs(a1 - a0) / (2 * Math.PI)) * UITSNEDE.stukken - 1e-9));
-  return Array.from({ length: n + 1 }, (_, i) => {
-    const a = a0 + ((a1 - a0) * i) / n;
-    return [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)] as Punt;
-  });
-}
-
-/** Opeenvolgende punten die samenvallen weg (de lijst blijft open). */
-function ontdubbel(p: Punt[]): Punt[] {
-  return p.filter((q, i) => i === 0 || Math.hypot(q[0] - p[i - 1]![0], q[1] - p[i - 1]![1]) > 1e-9);
-}
+/** IZ5, V364: een boog van de inzet (64 stukken per cirkel; VV1: dezelfde functie als een vrije vorm). */
+const boog = (c: Punt, r: number, a0: number, a1: number): Punt[] => boogVan(c, r, a0, a1, UITSNEDE_BOOG);
 
 /** IZ5: de maat van de uitsnede: met een voorwerp en een speling volgt zij het voorwerp; anders haar eigen maat. */
 export function uitsnedeMaat(u: Pick<Uitsnede, "l" | "b" | "voorwerp" | "speling">): { l: number; b: number } {
@@ -124,62 +103,6 @@ export function uitsnedeVanVoorwerp(v: Voorwerp, plaats: { x: number; y: number 
 export function geefVrij(u: Uitsnede): Uitsnede {
   const { speling: _s, ...rest } = u;
   return { ...rest, ...uitsnedeMaat(u) };
-}
-
-/** V146: de afgeronde rechthoek (L × B rond 0), tegen de klok in, vanaf het midden van de onderrand. */
-function afgerondeRechthoek(L: number, B: number, r: number): Punt[] {
-  const s = Math.min(r, L / 2, B / 2);
-  if (s <= 1e-9)
-    return [
-      [-L / 2, -B / 2],
-      [L / 2, -B / 2],
-      [L / 2, B / 2],
-      [-L / 2, B / 2],
-    ];
-  const h = Math.PI / 2;
-  return ontdubbel([
-    ...boog([L / 2 - s, -B / 2 + s], s, -h, 0),
-    ...boog([L / 2 - s, B / 2 - s], s, 0, h),
-    ...boog([-L / 2 + s, B / 2 - s], s, h, 2 * h),
-    ...boog([-L / 2 + s, -B / 2 + s], s, 2 * h, 3 * h),
-  ]).filter((p, i, a) => i < a.length - 1 || Math.hypot(p[0] - a[0]![0], p[1] - a[0]![1]) > 1e-9);
-}
-
-/** De ellips (L × B rond 0), tegen de klok in, vanaf hoek 0 (een punt op elke 45°: de sneden van de stersnede). */
-function ellips(L: number, B: number): Punt[] {
-  return Array.from({ length: UITSNEDE.stukken }, (_, i) => {
-    const t = (2 * Math.PI * i) / UITSNEDE.stukken;
-    return [(L / 2) * Math.cos(t), (B / 2) * Math.sin(t)] as Punt;
-  });
-}
-
-/** IZ4, V146: een veelhoek met afgeronde hoeken (straal r; een hoek met te korte zijden krijgt een kleinere boog). */
-function afgerondeVeelhoek(p: Punt[], r: number): Punt[] {
-  if (r <= 0 || p.length < 3) return p;
-  const uit: Punt[] = [];
-  p.forEach((q, i) => {
-    const a = p[(i + p.length - 1) % p.length]!;
-    const c = p[(i + 1) % p.length]!;
-    const la = Math.hypot(a[0] - q[0], a[1] - q[1]);
-    const lc = Math.hypot(c[0] - q[0], c[1] - q[1]);
-    const e1: Punt = [(a[0] - q[0]) / la, (a[1] - q[1]) / la];
-    const e2: Punt = [(c[0] - q[0]) / lc, (c[1] - q[1]) / lc];
-    const hoek = Math.acos(Math.max(-1, Math.min(1, e1[0] * e2[0] + e1[1] * e2[1])));
-    if (hoek > Math.PI - 1e-6 || hoek < 1e-6) return void uit.push(q);
-    const t = Math.min(r / Math.tan(hoek / 2), la / 2, lc / 2);
-    const s = t * Math.tan(hoek / 2);
-    const bis = [e1[0] + e2[0], e1[1] + e2[1]];
-    const lb = Math.hypot(bis[0]!, bis[1]!);
-    const m: Punt = [q[0] + (bis[0]! / lb) * (s / Math.sin(hoek / 2)), q[1] + (bis[1]! / lb) * (s / Math.sin(hoek / 2))];
-    const t1: Punt = [q[0] + e1[0] * t, q[1] + e1[1] * t];
-    const t2: Punt = [q[0] + e2[0] * t, q[1] + e2[1] * t];
-    const a0 = Math.atan2(t1[1] - m[1], t1[0] - m[0]);
-    let a1 = Math.atan2(t2[1] - m[1], t2[0] - m[0]);
-    while (a1 - a0 > Math.PI) a1 -= 2 * Math.PI;
-    while (a1 - a0 < -Math.PI) a1 += 2 * Math.PI;
-    uit.push(...boog(m, s, a0, a1));
-  });
-  return ontdubbel(uit);
 }
 
 /** De snijpunten van het lijnstuk p → q met de cirkel (c, r): de parameter t in [0, 1]. */
@@ -252,11 +175,9 @@ const dicht = (p: Punt[]): Punt[] => [...p, p[0]!];
 export function uitsnedeGeometrie(u: Uitsnede, hoogte: number): UitsnedeGeometrie {
   const { l, b } = uitsnedeMaat(u);
   const lipMax = hoogte - UITSNEDE.lipVrij;
-  // de lange as langs x: een staande vorm (b > l) wordt liggend gemaakt en een kwart teruggedraaid
-  const staand = u.vorm !== "veelhoek" && b > l;
-  const L = staand ? b : l;
-  const B = staand ? l : b;
-  const hoek = ((u.draai ?? 0) * Math.PI) / 180 + (staand ? Math.PI / 2 : 0);
+  // VV1, V364: de omtrek uit `vormLokaal` (64 stukken). De lange as langs x: een staande vorm (b > l) wordt liggend
+  // gemaakt en een kwart teruggedraaid.
+  const { L, B, hoek, punten: s } = vormLokaal({ ...u, l, b }, UITSNEDE_BOOG);
   const naar = (p: Punt): Punt => {
     const q = draaiP(p, hoek);
     return [q[0] + u.x, q[1] + u.y];
@@ -274,11 +195,9 @@ export function uitsnedeGeometrie(u: Uitsnede, hoogte: number): UitsnedeGeometri
 
   // K10: een veelhoek is alleen open; de punten zijn ten opzichte van het midden
   if (u.vorm === "veelhoek") {
-    const p = afgerondeVeelhoek((u.punten ?? []).map(([x, y]) => [x, y] as Punt), straalVan(u));
     // IZ8 (voorlopig, V159): de veelhoek krijgt geen vingeruitsparing (zij heeft geen vaste korte rand)
-    return uit({ omtrek: p, snij: [dicht(p)], ril: [], gaten: [p], lippen: [] });
+    return uit({ omtrek: s, snij: [dicht(s)], ril: [], gaten: [s], lippen: [] });
   }
-  const s = u.vorm === "rechthoek" ? afgerondeRechthoek(L, B, 0) : u.vorm === "afgerond" ? afgerondeRechthoek(L, B, straalVan(u)) : ellips(L, B);
   const v = u.vinger ? metVinger(s, [L / 2, 0]) : undefined;
   const omtrek = v ? v.rand : s;
 
@@ -365,7 +284,7 @@ export function uitsnedeGeometrie(u: Uitsnede, hoogte: number): UitsnedeGeometri
   if (ai > 1e-9) {
     midden = 2 * ai;
     if (bi > 1e-9) {
-      const m = ellips(2 * ai, 2 * bi);
+      const m = ellips(2 * ai, 2 * bi, UITSNEDE_BOOG);
       gaten.push(m);
       snij.push(dicht(m));
     } else snij.push([[-ai, 0], [ai, 0]]);
