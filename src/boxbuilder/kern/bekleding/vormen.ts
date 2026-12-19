@@ -400,6 +400,11 @@ function kruisSneden(A: number, Li: number, Wi: number, openingen: readonly Open
     const v1 = klem(op.z1 - t, 0, A);
     if (u1 - u0 < 1e-9 || v1 - v0 < 1e-9) return [];
     const P = (u: number, v: number): Punt => ({ x: a.o.x + u * a.eu.x + v * a.ev.x, y: a.o.y + u * a.eu.y + v * a.ev.y });
+    // H27.27, VV5, V93: een vrij gat met een vorm (geen rechthoek langs de assen): gelijk met de omtrek van het gat
+    if (op.vorm && !rechthoekLangsAssen(op.vorm)) {
+      const q = omtrekVan(op.vorm, BOOG_VV2).map(([x, z]) => P(klem(a.w + t - x, 0, a.w), klem(z - t, 0, A)));
+      return q.map((van, i) => ({ van, naar: q[(i + 1) % q.length]! }));
+    }
     const h = [P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1)];
     return h.map((van, i) => ({ van, naar: h[(i + 1) % 4]! }));
   });

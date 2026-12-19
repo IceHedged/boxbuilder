@@ -559,7 +559,8 @@ interface PlaatMetGaten {
   breedte: number;
   blokken?: string[];
   vorm?: [number, number][];
-  gaten?: { x: number; y: number; l: number; b: number }[];
+  /** H27.27, VV5: een vrij gat heeft ook zijn omtrek (VV2, in de assen van de plaat). */
+  gaten?: { x: number; y: number; l: number; b: number; omtrek?: [number, number][] }[];
   uitsparingen?: { x: number; y: number; l: number; b: number }[];
 }
 
@@ -591,7 +592,8 @@ export function gatenOpVel(a: Aftekening, stuklijst: { karton: PlaatMetGaten[]; 
           vanOnder: g.y,
           l: g.l,
           b: g.b,
-          omtrek: [T(g.x, V(g.y)), T(g.x + g.l, V(g.y)), T(g.x + g.l, V(g.y + g.b)), T(g.x, V(g.y + g.b))],
+          // H27.27, VV5, OP5: een vrij gat met een vorm: de echte omtrek 1:1 (de plaatsmaten blijven die van de omvattende rechthoek)
+          omtrek: "omtrek" in g && g.omtrek?.length ? g.omtrek.map(([u, v]) => T(u, V(v))) : [T(g.x, V(g.y)), T(g.x + g.l, V(g.y)), T(g.x + g.l, V(g.y + g.b)), T(g.x, V(g.y + g.b))],
           maatLinks: { van: T(0, vm), naar: T(g.x, vm) },
           maatOnder: { van: T(um, V(0)), naar: T(um, V(g.y)) },
           midden: T(um, vm),

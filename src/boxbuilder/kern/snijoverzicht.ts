@@ -38,10 +38,11 @@ export function snijoverzicht(stuklijst: Stuklijst, looprichting?: Record<string
     // HL3, Q2: zelfde maat en dikte = één regel; een polygoon alleen met dezelfde vorm
     // H30, OP4: een plaat met een gat is een eigen regel (de omvattende rechthoek is dezelfde, het snijden niet)
     const gedraaid = d.lengte < d.breedte;
-    const gaten = d.gaten?.map((g) => (gedraaid ? { x: g.y, y: g.x, l: g.b, b: g.l } : { ...g }));
+    // H27.27, VV5: een vrij gat draait zijn omtrek mee (x en y verwisseld, zoals de rechthoek)
+    const gaten = d.gaten?.map((g) => (gedraaid ? { x: g.y, y: g.x, l: g.b, b: g.l, ...(g.vorm ? { vorm: g.vorm } : {}), ...(g.omtrek ? { omtrek: g.omtrek.map(([x, y]) => [y, x] as [number, number]) } : {}) } : { ...g }));
     const lr = looprichting?.[`karton:${d.code}`];
     const loop: Snijregel["looprichting"] = lr === "x" || lr === "y" ? ((lr === "x") !== gedraaid ? "lengte" : "breedte") : null;
-    const sleutel = `${lengte}×${breedte}×${d.dikte}|${sleutelVorm(d.vorm)}${gaten?.length ? `|${gaten.map((g) => `${g.x},${g.y},${g.l},${g.b}`).join(";")}` : ""}${loop ? `|${loop}` : ""}`;
+    const sleutel = `${lengte}×${breedte}×${d.dikte}|${sleutelVorm(d.vorm)}${gaten?.length ? `|${gaten.map((g) => `${g.x},${g.y},${g.l},${g.b}${g.vorm ? `,${JSON.stringify(g.vorm)}` : ""}`).join(";")}` : ""}${loop ? `|${loop}` : ""}`;
     const r = regels.get(sleutel);
     if (r) {
       if (!r.codes.includes(d.label)) r.codes.push(d.label);

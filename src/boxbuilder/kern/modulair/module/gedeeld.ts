@@ -1,7 +1,7 @@
 // H27, bouwplan 0.8.7 HS10: wat de modules delen: de groepen, de gegevens voor het bouwplan en de hulpjes. Geen DOM.
 import type { InzetSoort, Vouwkartondeel } from "./inzet";
 import { type Bekledingsvlak } from "../../bekleding/vlakken";
-import { type Plaat } from "../../bouwstenen/karton";
+import { type Gat, type Plaat } from "../../bouwstenen/karton";
 import type { Gebied, OpeningSoort } from "../../bouwstenen/opening";
 import { LUSJE } from "../../bouwstenen/lade";
 import { type Blok3D, type Ladebeweging, type Scharnier, type Vec3 } from "../../ruimte";
@@ -391,7 +391,23 @@ export interface LosseWandSoort {
   }[];
 }
 
+/**
+ * H27.27, VV5 (0.9.4): een vrij gat in een wand of een schot van de doos. Niet in `openingen`: er beweegt niets door
+ * (INV7 en OP9 gelden niet; MG20 en de binnenkant lezen `openingen`). `plaat`: het blok (B1 … C2, SK#, SL#); `gat`: de
+ * omvattende rechthoek, de vorm en de omtrek in de assen van de plaat (OP5, V380).
+ */
+export interface VrijGatPlan {
+  kant: Kant;
+  /** Het pad van de cel met het gat. */
+  pad: string;
+  plaat: string;
+  schot?: true;
+  gat: Gat;
+}
+
 export interface ModulairPlan {
+  /** H27.27, VV5 (0.9.4): de vrije gaten (alleen die de kaders toelaten). */
+  vrijeGaten?: VrijGatPlan[];
   /** H27.25, KT1 (V330): de klepstop van het deksel (basis scharnier, K3) of de voorklep (basis magneet, K4). */
   klepstop?: KlepstopPlan & { scharnier: string; /** V349: de punten van de linten (basis scharnier). */ punten?: { klep: Vec3; zijkant: Vec3 }[] };
   /** H27.25, DH2: de gaten in de schotten voor de deurtjes. */

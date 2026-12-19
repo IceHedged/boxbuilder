@@ -10,7 +10,7 @@ import type { Bouwplan, OnderdeelDef, SamenDef } from "../bouwplan";
 import { HALVE_MAAN } from "../bouwstenen/uitsparing";
 import { type Vec3 } from "../ruimte";
 import type { TemplateResultaat } from "../templates/type";
-import { type CelMaten, type RuimteMaten } from "./cellen";
+import { type CelMaten, type RuimteMaten, type VrijGatInCel } from "./cellen";
 import { nummer } from "./kaders";
 import { type DeurCel, AANSLAG, bouwDeuren } from "./module/deurtje";
 import { bouwDekken } from "./module/dek";
@@ -19,7 +19,7 @@ import { bouwLades } from "./module/lade";
 import { bouwCelSchotten, bouwSteunen, meldKantelen } from "./module/drager";
 import { type KlepCel, bouwKleppen } from "./module/klep";
 import { type InzetCelPlaats, bouwInzetten } from "./module/inzet";
-import { type BakSoort, type KlepSoort, type BakVerzameld, type CelPlaats, type DekCel, type DekPlaats, type EigenRuimteCel, type LadeSoort, type ModuleDelen, type SteunSoort, type SteunVerzameld, type Vloerplaat } from "./module/gedeeld";
+import { type BakSoort, type KlepSoort, type BakVerzameld, type CelPlaats, type DekCel, type DekPlaats, type EigenRuimteCel, type LadeSoort, type ModuleDelen, type SteunSoort, type SteunVerzameld, type Vloerplaat, type VrijGatPlan } from "./module/gedeeld";
 
 export * from "./module/gedeeld";
 export { KLEP_HOEK, klepHoek, klepSteunHoek } from "./module/klep";
@@ -147,7 +147,26 @@ export function bouwModules(doos: RuimteMaten, oorsprong: Vec3, t: number, p: nu
 
   // 5. DR7, V29: een bak die alleen op dragende schotten rust: module/drager.ts
   meldKantelen(uit, schottenVan, p);
+
+  // 11. H27.27, VV5 (0.9.4): de vrije gaten in de wanden en de schotten van de doos; een gat dat een kader breekt, wordt
+  // niet gebouwd (de melding staat erbij, MR22)
+  const vrijeGaten = doos.vakken.flatMap((v) => v.niveaus.flatMap((n) => (n.gaten ?? []).filter((g) => !g.weigering && g.plaat).map((g) => vrijGatPlan(n.pad, g))));
+  if (vrijeGaten.length) uit.plan.vrijeGaten = vrijeGaten;
   return uit;
+}
+
+const r6 = (n: number) => Math.round(n * 1e6) / 1e6 + 0;
+
+/** H27.27, VV5, OP5: het gat in de plaat: de omvattende rechthoek (x, y vanaf links onder), de vorm en de omtrek. */
+function vrijGatPlan(pad: string, g: VrijGatInCel): VrijGatPlan {
+  const b = g.gebied;
+  return {
+    kant: g.bron.kant,
+    pad,
+    plaat: g.plaat,
+    ...(g.bron.schot ? { schot: true as const } : {}),
+    gat: { x: b.x0, y: b.y0, l: r6(b.x1 - b.x0), b: r6(b.y1 - b.y0), vorm: structuredClone(g.bron.vorm), omtrek: g.omtrek.map(([x, y]) => [r6(x), r6(y)] as [number, number]) },
+  };
 }
 
 /**

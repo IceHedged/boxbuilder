@@ -315,8 +315,10 @@ export function oppervlakte(p: Punt[]): number {
  * 3D (IZ1, IZ9): de stukken van een plaat met gaten. `buiten` is de rand (een gesloten veelhoek), `gaten` liggen erbinnen
  * en raken elkaar niet. De plaat wordt in verticale stroken gesneden (bij elk hoekpunt) en de stroken met dezelfde
  * boven- en onderrand worden weer één stuk. Elk stuk is een eenvoudige veelhoek (tegen de klok in).
+ * H27.27, VV4, V386 (0.9.4): met `bol` worden twee stroken alleen één stuk als het stuk bol blijft (BC3 en de doorsnede
+ * rekenen met bolle lichamen); zonder `bol` precies zoals eerder (IZ4, G22).
  */
-export function stukken(buiten: Punt[], gaten: Punt[][]): Punt[][] {
+export function stukken(buiten: Punt[], gaten: Punt[][], bol = false): Punt[][] {
   const veelhoeken = [buiten, ...gaten];
   const randen = veelhoeken.flatMap((p) => p.map((a, i) => [a, p[(i + 1) % p.length]!] as [Punt, Punt]));
   const xs = [...new Set(veelhoeken.flat().map((p) => Math.round(p[0] * 1e7) / 1e7))].sort((a, b) => a - b);
@@ -337,7 +339,10 @@ export function stukken(buiten: Punt[], gaten: Punt[][]): Punt[][] {
       const begin: [number, number] = [yOp(lo, xa), yOp(hi, xa)];
       const eind: [number, number] = [yOp(lo, xb), yOp(hi, xb)];
       const vorig = open.findIndex((o) => Math.abs(o.eind[0] - begin[0]) < 1e-6 && Math.abs(o.eind[1] - begin[1]) < 1e-6);
-      if (vorig >= 0) {
+      // V386: de onderrand draait (van links naar rechts) alleen naar links, de bovenrand alleen naar rechts
+      const doorgaan = vorig >= 0 && !(bol && !blijftBol(open[vorig]!, [xb, eind[0]], [xb, eind[1]]));
+      if (vorig >= 0 && !doorgaan) klaar.push(open.splice(vorig, 1)[0]!);
+      if (doorgaan) {
         const o = open.splice(vorig, 1)[0]!;
         o.onder.push([xb, eind[0]]);
         o.boven.push([xb, eind[1]]);
@@ -381,6 +386,16 @@ export function stukken(buiten: Punt[], gaten: Punt[][]): Punt[][] {
       return [a, ...op];
     }),
   );
+}
+
+/** V386: blijft een stuk bol als de onderrand en de bovenrand doorlopen tot deze punten? */
+function blijftBol(o: { onder: Punt[]; boven: Punt[] }, onder: Punt, boven: Punt): boolean {
+  const draai = (rij: Punt[], c: Punt) => {
+    const a = rij[rij.length - 2]!;
+    const b = rij[rij.length - 1]!;
+    return (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]);
+  };
+  return draai(o.onder, onder) >= -1e-9 && draai(o.boven, boven) <= 1e-9;
 }
 
 /** 3D: de stukken van het plateau (L × B, vanaf de hoek linksvoor) rond de gaten. */

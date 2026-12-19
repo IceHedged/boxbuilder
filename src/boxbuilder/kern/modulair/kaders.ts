@@ -25,7 +25,7 @@ export function straalPast(lengte: number, hoogte: number, r: number): { past: b
  * het plateau van grijsbord (BE1–BE3, V372) en de maat van het voorwerp (VM2, V375). Elk een weigering met reden en
  * remedie (AR10); bij openen een melding.
  */
-export type VrijeVormKadercode = "gatRand" | "gatKlein" | "gatDeur" | "gatVorm" | "spiegelRand" | "spiegelDek" | "spiegelVenster" | "spiegelKnop" | "plateauCel" | "plateauHoog" | "plateauLagen" | "plateauGat" | "voorwerpMaat";
+export type VrijeVormKadercode = "gatRand" | "gatKlein" | "gatDeur" | "gatVorm" | "gatPlaats" | "spiegelRand" | "spiegelDek" | "spiegelVenster" | "spiegelKnop" | "plateauCel" | "plateauHoog" | "plateauLagen" | "plateauGat" | "voorwerpMaat";
 
 export type Kadercode = VrijeVormKadercode | "klepstopHoek" | "valsNiveau" | "schuifKant" | "valklepSchot" | "deurSchotKruis" | "deurSchotCel" | "deurLosseWand" | "losseWandKruis" | "losseWandSchot" | "losseWandDrager" | "bakken" | "vak" | "bakhoogte" | "niveaus" | "niveauhoogte" | "vast" | "richel" | "lussen" | "lade" | "ladeDeksel" | "klep" | "openingLaag" | "openingSmal" | "deurDeksel" | "straal" | "duimSamen" | InzetKadercode;
 
@@ -116,6 +116,8 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
         if (n.dragerSoort === "richel" && onder.netto.hoogte < kleinsteCelOnderRichel() - eps) uit.push({ code: "richel", pad: onder.pad, waarden: { vak: nummer(r, v.rij, v.vak), hoogte: onder.netto.hoogte, min: kleinsteCelOnderRichel() } });
       }
       for (const n of v.niveaus) {
+        // H27.27, VV5, OP3, V366, V379: de vrije gaten van de cel (cellen.ts); één melding per code en cel
+        for (const code of new Set((n.gaten ?? []).flatMap((g) => (g.weigering ? [g.weigering] : [])))) uit.push({ code, pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1 } });
         // MA8 (c): de binnenhoogte van een losse bak ≥ 15
         if (n.bak && n.bak.maten.Hi < KADERS.bakhoogte - eps) uit.push({ code: "bakhoogte", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, hoogte: n.bak.maten.Hi, min: KADERS.bakhoogte } });
         // GP3, V86 (stap K): de duimuitsparing past in de korte wanden van de losse bak (OP3)

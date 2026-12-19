@@ -123,7 +123,12 @@ export function inv3(r: TemplateResultaat): string[] {
   }
   for (const [id, delen] of stukken) {
     const h = omhulling(delen);
-    karton.push({ ...delen[0]!, id, min: h.min, max: h.max });
+    // H27.27, VV4, V386: de bolle stukken van een plaat met een vrij gat (`${id}-v…`) zijn samen de rechte plaat
+    if (delen.every((d) => d.id.startsWith(`${id}-v`))) {
+      const { prisma: _p, ...plaat } = delen[0]!;
+      void _p;
+      karton.push({ ...plaat, id, min: h.min, max: h.max });
+    } else karton.push({ ...delen[0]!, id, min: h.min, max: h.max });
   }
   const telling = new Map<number, number>();
   for (const b of karton) {

@@ -5,7 +5,7 @@ import { bewerk, type Bewerking } from "../bouwstenen/vakindeling";
 import { EEN_VAK } from "../templates/lades";
 import type { Ontwerp, Parameter, Vakindeling } from "../ontwerp";
 import type { Uitsnede } from "../bouwstenen/inzet";
-import { BAK_GREPEN, bakGreep, bakIn, celOp, deurIn, DIKTEN, inzetIn, plateauIn, herindeel, KADERS, DEK_GREPEN, dekGrepen, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, ruimteOp, STANDAARD_MODULAIR, wijzigNiveaus, wijzigRuimte, type BakGreep, type Dek, type DekGreep, type Deur, type DeurGreep, type DeurScharnier, type KlepStop, type DragerSoort, type DragerZijden, type Inzet, type Kant, type KnopMaat, type LadeGreep, type LosseBak, type ModuleMagneet, type Modulair, type Niveau, type Ruimte } from "./boom";
+import { BAK_GREPEN, bakGreep, bakIn, celOp, deurIn, DIKTEN, inzetIn, plateauIn, herindeel, KADERS, DEK_GREPEN, dekGrepen, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, ruimteOp, STANDAARD_MODULAIR, wijzigNiveaus, wijzigRuimte, type BakGreep, type Dek, type DekGreep, type Deur, type DeurGreep, type DeurScharnier, type KlepStop, type DragerSoort, type DragerZijden, type Inzet, type Kant, type KnopMaat, type LadeGreep, type LosseBak, type ModuleMagneet, type Modulair, type Niveau, type Ruimte, type VrijGat } from "./boom";
 import { alleRuimteMaten, buitenwanden, cellenVan, doosMaten, vakInDoos } from "./cellen";
 import { celHaaks, MAGNEET_CEL, vrijeZijde } from "./module/klep";
 import { MAGNEET_STANDAARD } from "../bouwstenen/magneet";
@@ -82,6 +82,12 @@ export type Gereedschap =
   | { soort: "uitsnedes"; uitsnedes: Uitsnede[] }
   /** MD21, MU35: het vouwkarton van de inzet (de naam uit de papierbibliotheek); null = de standaard. */
   | { soort: "inzetMateriaal"; materiaal: string | null }
+  /**
+   * H27.27, VV5 (0.9.4): een vrij gat in een wand of een schot van de cel. Zonder `index`: een gat erbij (of, met null,
+   * alle gaten weg); met `index`: dat gat vervangen (of, met null, weghalen). Een gat dat een kader breekt (gatRand,
+   * gatKlein, gatDeur, gatVorm, gatPlaats), komt niet in het ontwerp (MR22).
+   */
+  | { soort: "gat"; gat: VrijGat | null; index?: number }
   /** MR15, MA2: de basisdoos. */
   | { soort: "deksel"; aan: boolean }
   | { soort: "basis"; basis: Modulair["basis"] };
@@ -117,7 +123,7 @@ function wijzigBak(m: Modulair, pad: string, f: (bak: LosseBak) => LosseBak): Mo
 }
 
 /** De kaders die een weigering geven, met hun tekst (MA8, MR18). */
-const KADER_WEIGERING: Record<Kadercode, string> = { gatRand: "gatRand", gatKlein: "gatKlein", gatDeur: "gatDeur", gatVorm: "gatVorm", spiegelRand: "spiegelRand", spiegelDek: "spiegelDek", spiegelVenster: "spiegelVenster", spiegelKnop: "spiegelKnop", plateauCel: "plateauCel", plateauHoog: "plateauHoog", plateauLagen: "plateauLagen", plateauGat: "plateauGat", voorwerpMaat: "voorwerpMaat", klepstopHoek: "klepstopHoek", valsNiveau: "valsNiveau", schuifKant: "schuifKant", valklepSchot: "valklepSchot", deurSchotKruis: "deurSchotKruis", deurSchotCel: "deurSchotCel", deurLosseWand: "deurLosseWand", losseWandKruis: "losseWandKruis", losseWandSchot: "losseWandSchot", losseWandDrager: "losseWandDrager", bakken: "bakken", vak: "vak", bakhoogte: "bakhoogte", niveaus: "niveaus", niveauhoogte: "niveauhoogte", vast: "niveauhoogte", richel: "richel", lussen: "lussen", lade: "lade", ladeDeksel: "ladeDeksel", klep: "klep", openingLaag: "openingLaag", openingSmal: "openingSmal", deurDeksel: "deurDeksel", straal: "straalPast", duimSamen: "duimSamen", inzetPlateau: "inzetPlateau", inzetLaag: "inzetLaag", inzetHoog: "inzetHoog", inzetVoorwerp: "inzetVoorwerp", inzetRand: "inzetRand", inzetOverlap: "inzetOverlap", inzetAfstand: "inzetAfstand", inzetStraal: "inzetStraal", inzetVel: "inzetVel", inzetLooprichting: "inzetLooprichting", inzetSmal: "inzetSmal" };
+const KADER_WEIGERING: Record<Kadercode, string> = { gatRand: "gatRand", gatKlein: "gatKlein", gatDeur: "gatDeur", gatVorm: "gatVorm", gatPlaats: "gatPlaats", spiegelRand: "spiegelRand", spiegelDek: "spiegelDek", spiegelVenster: "spiegelVenster", spiegelKnop: "spiegelKnop", plateauCel: "plateauCel", plateauHoog: "plateauHoog", plateauLagen: "plateauLagen", plateauGat: "plateauGat", voorwerpMaat: "voorwerpMaat", klepstopHoek: "klepstopHoek", valsNiveau: "valsNiveau", schuifKant: "schuifKant", valklepSchot: "valklepSchot", deurSchotKruis: "deurSchotKruis", deurSchotCel: "deurSchotCel", deurLosseWand: "deurLosseWand", losseWandKruis: "losseWandKruis", losseWandSchot: "losseWandSchot", losseWandDrager: "losseWandDrager", bakken: "bakken", vak: "vak", bakhoogte: "bakhoogte", niveaus: "niveaus", niveauhoogte: "niveauhoogte", vast: "niveauhoogte", richel: "richel", lussen: "lussen", lade: "lade", ladeDeksel: "ladeDeksel", klep: "klep", openingLaag: "openingLaag", openingSmal: "openingSmal", deurDeksel: "deurDeksel", straal: "straalPast", duimSamen: "duimSamen", inzetPlateau: "inzetPlateau", inzetLaag: "inzetLaag", inzetHoog: "inzetHoog", inzetVoorwerp: "inzetVoorwerp", inzetRand: "inzetRand", inzetOverlap: "inzetOverlap", inzetAfstand: "inzetAfstand", inzetStraal: "inzetStraal", inzetVel: "inzetVel", inzetLooprichting: "inzetLooprichting", inzetSmal: "inzetSmal" };
 
 /**
  * H27, MR22, MK4: past een gereedschap toe op de cel (of de ruimte) op `pad`. Geeft het nieuwe ontwerp terug; het
@@ -232,6 +238,14 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
           // MU2: een nieuw niveau bovenop, drager kort (B10); het niveau eronder krijgt een afgeleide hoogte (MR18)
           nieuw = wijzigNiveaus(m, pad, (niveaus) => [...niveaus, { drager: "kort" }]);
           break;
+        case "gat": {
+          // H27.27, VV5: de app kiest niets (vorm, maat en midden komen van de gebruiker); de kaders toetsen hieronder
+          const oud = cel.niveau.gaten ?? [];
+          if (g.index !== undefined && (!Number.isInteger(g.index) || g.index < 0 || g.index >= oud.length)) return weiger("gatGeen");
+          const gaten = g.gat === null ? (g.index === undefined ? [] : oud.filter((_, k) => k !== g.index)) : g.index === undefined ? [...oud, structuredClone(g.gat)] : oud.map((x, k) => (k === g.index ? structuredClone(g.gat!) : x));
+          nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j !== i ? n : gaten.length ? { ...n, gaten } : zonder(n, "gaten"))));
+          break;
+        }
         case "deur": {
           const uit = metDeur(o, m, pad, g.kant, g.scharnier, g.schot);
           if ("reden" in uit) return uit;

@@ -10,14 +10,14 @@ import type { WandOpening as MagneetOpening } from "../bouwstenen/magneet";
 import type { Preset, TemplateInfo, TemplateMelding, TemplateResultaat } from "../templates/type";
 import { dikten } from "../templates/gemeen";
 import { alleRuimtes, SEGMENT_DOOS, STANDAARD_MODULAIR, zonderVak, type Modulair } from "./boom";
-import { doosMaten } from "./cellen";
+import { doosMaten, WAND } from "./cellen";
 import { dikteMeldingen, kaderFouten, straalMeldingen } from "./kaders";
 import { bouwModules, modulesBouwplan, type WandOpening } from "./modules";
-import type { SchotOpening } from "./module/gedeeld";
+import type { SchotOpening, VrijGatPlan } from "./module/gedeeld";
 import type { DeurScharnier, Kant } from "./boom";
 import { plaat } from "../bouwstenen/karton";
 import { omhulling, type Blok3D, type Vec3 } from "../ruimte";
-import { gatBlokken, gatRuimte, type PlaatAssen } from "../bouwstenen/opening";
+import { gatBlokken, gatRuimte, vrijGatBlokken, type PlaatAssen } from "../bouwstenen/opening";
 import type { Gat, Inkeping, Punt2 } from "../bouwstenen/karton";
 import { bouwModuleVangers, bouwVangers, voegHulpmiddelToe } from "./module/vanger";
 import { vlak, type Bekledingsvlak, type Blokzijde } from "../bekleding/vlakken";
@@ -157,10 +157,11 @@ function berekenModules(o: Ontwerp): TemplateResultaat {
   // DR7 (bouwplan 0.8.6): de meldingen van de modules (de bak kan kantelen)
   if (mod) meldingen.push(...mod.meldingen);
   // een lege basisdoos: alleen de cellen (MU2, MU3: daar begint het gereedschap)
-  if (!mod || (mod.plan.bakken.length === 0 && mod.plan.steunen.length === 0 && !mod.plan.celRuimtes?.length && !mod.plan.dekken?.length && !mod.plan.lades?.length && !mod.plan.kleppen?.length && !mod.plan.deuren?.length && !mod.plan.inzetten?.length)) return { ...basis, template: "modulair", meldingen, ...(mod ? { modulair: mod.plan } : {}) };
+  if (!mod || (mod.plan.bakken.length === 0 && mod.plan.steunen.length === 0 && !mod.plan.celRuimtes?.length && !mod.plan.dekken?.length && !mod.plan.lades?.length && !mod.plan.kleppen?.length && !mod.plan.deuren?.length && !mod.plan.inzetten?.length && !mod.plan.vrijeGaten?.length)) return { ...basis, template: "modulair", meldingen, ...(mod ? { modulair: mod.plan } : {}) };
   // LC4, OP2 (bouwplan 0.8.6): een wand met een volle opening wordt een strook boven (en onder)
   // H27.25, DH2: een schot met een deurtje krijgt een gat
-  const wanden = metSchotOpeningen(metOpeningen(basis, mod.plan.openingen ?? [], t), mod.plan.schotOpeningen ?? []);
+  // H27.27, VV4, VV5 (0.9.4): een wand of schot met een vrij gat: één plaat uit bolle stukken (V386)
+  const wanden = metVrijeGaten(metSchotOpeningen(metOpeningen(basis, mod.plan.openingen ?? [], t), mod.plan.schotOpeningen ?? []), mod.plan.vrijeGaten ?? [], t);
   // MG20 (bouwplan 0.8.7): de magneten van de basis magneet liggen in de strook boven een volle opening in de voorwand
   const magneet = basis.magneet ? magneetInStuk(basis.magneet, basis.blokken, wanden.blokken) : undefined;
   // H28.12, PN2 (bouwplan 0.9, ronde 0.9.0): de lus van pen en lus ligt in het stuk van de voorwand boven de opening
@@ -239,8 +240,8 @@ function sluitingInStuk(s: NonNullable<TemplateResultaat["sluiting"]>, oud: Blok
   return { ...s, lusOp: stuk.id, lusLinks: r6(stuk.min[0] - wand.min[0]) };
 }
 
-/** H1, bakBlokken: de wanden van de basisdoos per kant: B over de kopse kanten van C. */
-export const WAND: Record<Kant, string> = { achter: "B1", voor: "B2", links: "C1", rechts: "C2" };
+/** H1, bakBlokken: de wanden van de basisdoos per kant (staat in cellen.ts, ook voor het vrije gat). */
+export { WAND };
 
 /** MD15: de assen van een wandplaat: x vanaf de linkerrand van buiten gezien (voor: x min, achter: x max, links: achter (z min), rechts: voor (z max)), y vanaf de onderrand. */
 export function wandAssen(kant: Kant): PlaatAssen {
@@ -446,6 +447,70 @@ function metSchotOpeningen(w: Pick<TemplateResultaat, "karton" | "blokken" | "be
   }
   return { karton: karton.filter((x) => x.aantal > 0), blokken, bekleding };
 }
+
+/**
+ * H27.27, VV4, VV5, V386 (0.9.4): een wand (B of C) of een schot (SK, SL) met vrije gaten is een eigen plaat: WG# (Wand
+ * met gat, zoals OP4) of SO# (Schot met gat), de maat van de plaat met de gaten (Gat.vorm en Gat.omtrek). In 3D bolle
+ * stukken zonder naad (`vrijGatBlokken`, `stuk` = de plaat). De bekleding van de doos krijgt de opening met haar vorm
+ * (VV3: bak.buiten; V93: bak.binnen wordt gelijk met de rand gesneden); het schotpapier blijft even groot (zoals DH2).
+ * Zonder vrije gaten verandert er niets (G22). Een plaat die al stukken of een eigen vorm heeft, slaat de kern over (de
+ * kaders gatDeur en gatVorm weigeren dat vooraf).
+ */
+function metVrijeGaten(w: Pick<TemplateResultaat, "karton" | "blokken" | "bekleding">, gaten: readonly VrijGatPlan[], t: number): Pick<TemplateResultaat, "karton" | "blokken" | "bekleding"> {
+  if (gaten.length === 0) return w;
+  const karton = w.karton.map((x) => ({ ...x }));
+  let blokken = [...w.blokken];
+  let bekleding = [...w.bekleding];
+  const codes = new Map<string, string>();
+  const nr = { WG: Math.max(0, ...karton.map((k) => /^WG(\d+)$/.exec(k.code)).filter((x) => x).map((x) => Number(x![1]))), SO: 0 };
+  for (const id of [...new Set(gaten.map((g) => g.plaat))]) {
+    const hier = gaten.filter((g) => g.plaat === id);
+    const sb = blokken.find((b) => b.id === id);
+    const regel = sb && karton.find((x) => x.code === sb.code);
+    if (!sb || !regel || sb.prisma || sb.vorm) continue;
+    const schot = !!hier[0]!.schot;
+    const kant = hier[0]!.kant;
+    regel.aantal -= 1;
+    const lijst = hier.map((g) => g.gat).sort((a, b) => a.x - b.x || a.y - b.y);
+    const soort = schot ? "SO" : "WG";
+    const maat = `${soort}|${regel.code}|${regel.lengte}|${regel.breedte}|${JSON.stringify(lijst.map((g) => [g.x, g.y, g.l, g.b, g.vorm]))}`;
+    if (!codes.has(maat)) {
+      const code = `${soort}${++nr[soort]}`;
+      codes.set(maat, code);
+      karton.push({ ...regel, code, aantal: 0, gaten: lijst });
+    }
+    const code = codes.get(maat)!;
+    karton.find((x) => x.code === code)!.aantal += 1;
+    // V380: een wand van buiten gezien (MD15); een schot langs x van voor, langs z van links
+    const assen: PlaatAssen = schot ? (sb.max[0] - sb.min[0] >= sb.max[2] - sb.min[2] ? { u: 0, v: 1 } : { u: 2, v: 1 }) : wandAssen(kant);
+    const stukken = vrijGatBlokken({ ...sb, code }, lijst, assen);
+    blokken = blokken.flatMap((b) => (b.id === id ? stukken : [b]));
+    const ids = (z: Blokzijde) => stukken.map((x) => ({ ...z, id: x.id }));
+    // het grootste stuk staat voor de wand (extra.wanden van bak.buiten)
+    const grootste = [...stukken].sort((a, b) => volume(b) - volume(a))[0]!.id;
+    // MD15, opBuitenmaat: links en rechts liggen tussen B, dus t verder in het buitenvel
+    const d = kant === "links" || kant === "rechts" ? t : 0;
+    const openingen = schot ? [] : lijst.map((g) => ({ wand: kant, z0: g.y, z1: r6(g.y + g.b), x0: r6(g.x + d), x1: r6(g.x + g.l + d), vorm: { ...g.vorm!, x: r6(g.vorm!.x + d) } }));
+    bekleding = bekleding.map((v) => {
+      if (!v.blokken.some((b) => b.id === id)) return v;
+      const blk = v.blokken.flatMap((b) => (b.id === id ? ids(b) : [b]));
+      if (schot) {
+        const schotten = v.extra?.schotten?.flatMap((x) => (x.code === regel.code ? [{ ...x, aantal: x.aantal - 1 }, { ...x, code, aantal: 1 }] : [x])).filter((x) => x.aantal > 0);
+        return { ...v, blokken: blk, ...(schotten ? { extra: { ...v.extra, schotten: voegPapierSamen(schotten) } } : {}) };
+      }
+      const wnd = v.id === "bak.buiten" ? v.extra?.wanden : undefined;
+      return {
+        ...v,
+        blokken: blk,
+        ...(v.id === "bak.buiten" || v.id === "bak.binnen" ? { openingen: [...(v.openingen ?? []), ...openingen] } : {}),
+        ...(wnd ? { extra: { ...v.extra, wanden: Object.fromEntries(Object.entries(wnd).map(([k, x]) => [k, x === id ? grootste : x])) as typeof wnd } } : {}),
+      };
+    });
+  }
+  return { karton: karton.filter((x) => x.aantal > 0), blokken, bekleding };
+}
+
+const volume = (b: Blok3D) => (b.max[0] - b.min[0]) * (b.max[1] - b.min[1]) * (b.max[2] - b.min[2]);
 
 /** Gelijk schotpapier (code en maat) samen tellen. */
 function voegPapierSamen<T extends { code: string; lengte: number; breedte: number; aantal: number }>(xs: T[]): T[] {

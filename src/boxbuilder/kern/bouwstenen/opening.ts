@@ -3,7 +3,8 @@
 // Hier: de soort (OP2), de randen (OP3), de toevoeging in de stuklijst (OP4), de flappen en lijnen in het papier (OP6),
 // de plaat met een gat als blokken zonder naad (OP7) en de invariant INV7 (OP9). Zuiver, geen DOM. Alle maten in mm.
 import type { Tekst } from "../instructie/handeling";
-import type { Blok3D, Vec3 } from "../ruimte";
+import { prismaBlok, vlakAssen, type Blok3D, type Vec3 } from "../ruimte";
+import { stukken } from "./uitsnede";
 import type { Gat, Plaat, Rechthoek } from "./karton";
 import { SVG } from "../svgpad";
 import { BOOG_VV2, omtrekVan, verschuifOmtrek, verschuivingKan, type Punt, type Vorm } from "./vorm";
@@ -103,9 +104,15 @@ export function metGaten(p: Plaat, gaten: readonly Gat[]): Plaat {
   return { ...p, gaten: gaten.map((g) => ({ x: g.x, y: g.y, l: g.l, b: g.b })) };
 }
 
-/** H30, OP4: de toevoeging in de stuklijst: "met gat l × b" (meer gaten: "met n gaten") of "met uitsparing". */
+/**
+ * H30, OP4: de toevoeging in de stuklijst: "met gat l × b" (meer gaten: "met n gaten") of "met uitsparing". H27.27, VV5
+ * (0.9.4): een vrij gat met een vorm die geen rechthoek is: "met gat (vorm) l × b" (de omvattende rechthoek); de vorm is
+ * een tekstsleutel (vorm.cirkel …).
+ */
 export function plaatToevoeging(p: Pick<Plaat, "gaten" | "uitsparingen">): Tekst | undefined {
   const gaten = p.gaten ?? [];
+  const vorm = gaten[0]?.vorm?.vorm;
+  if (gaten.length === 1 && vorm && vorm !== "rechthoek") return { sleutel: "stuklijst.metGatVorm", waarden: { vorm: `vorm.${vorm}`, l: gaten[0]!.l, b: gaten[0]!.b } };
   if (gaten.length === 1) return { sleutel: "stuklijst.metGat", waarden: { l: gaten[0]!.l, b: gaten[0]!.b } };
   if (gaten.length > 1) return { sleutel: "stuklijst.metGaten", waarden: { n: gaten.length } };
   if (p.uitsparingen?.length) return { sleutel: "stuklijst.metUitsparing", waarden: {} };
@@ -652,6 +659,36 @@ export function gatBlokken(b: Blok3D, gaten: readonly Gat[], a: PlaatAssen): Blo
       cellen.push([x0, x1, y0, y1]);
     }
   return cellen.map(([x0, x1, y0, y1], i) => ({ ...b, id: `${b.id}-g${i + 1}`, ...doos(x0, x1, y0, y1), stuk: b.id }));
+}
+
+/**
+ * H27.27, VV4, V386 (0.9.4): een plaat met vrije gaten (Gat.omtrek of Gat.vorm; anders de rechthoek) als bolle stukken
+ * zonder naad rond de veelhoek van elk gat (`stukken` met `bol`, zoals het plateau van de inzet): elk stuk is een prisma
+ * loodrecht op de plaat met `stuk` = het id van de plaat en het id `${id}-v${i}`. 3D (`stukRanden`), de beelden
+ * (`stukNaden`) en BC2 zien één plaat met een gat; BC3 en de doorsnede rekenen met bolle lichamen. Geen gaten: het blok
+ * zelf. Niet in een plaat met een eigen vorm (V379: gatVorm weigert dat vooraf).
+ */
+export function vrijGatBlokken(b: Blok3D, gaten: readonly Gat[], a: PlaatAssen): Blok3D[] {
+  if (gaten.length === 0) return [b];
+  if (b.prisma || b.vorm) throw new Error(`H27.27, V379: een vrij gat in een plaat met een eigen vorm kan niet (${b.id})`);
+  const L = b.max[a.u]! - b.min[a.u]!;
+  const H = b.max[a.v]! - b.min[a.v]!;
+  const U = (x: number) => r6(a.uTegen ? b.max[a.u]! - x : b.min[a.u]! + x);
+  const V = (y: number) => r6(a.vTegen ? b.max[a.v]! - y : b.min[a.v]! + y);
+  const w = (3 - a.u - a.v) as 0 | 1 | 2;
+  const [pa, pb] = vlakAssen(w);
+  const omtrek = (g: Gat): Punt[] => (g.omtrek ? g.omtrek.map(([x, y]) => [x, y] as Punt) : g.vorm ? omtrekVan(g.vorm, BOOG_VV2) : [[g.x, g.y], [g.x + g.l, g.y], [g.x + g.l, g.y + g.b], [g.x, g.y + g.b]]);
+  const delen = stukken([[0, 0], [L, 0], [L, H], [0, H]], gaten.map(omtrek), true);
+  return delen.map((p, i) => {
+    const punten = p.map(([x, y]): [number, number] => {
+      const q: Vec3 = [0, 0, 0];
+      q[a.u] = U(x);
+      q[a.v] = V(y);
+      return [q[pa], q[pb]];
+    });
+    const pr = prismaBlok(`${b.id}-v${i + 1}`, b.code, b.groep, w, punten, b.min[w]!, b.max[w]!);
+    return { ...b, id: pr.id, min: pr.min, max: pr.max, prisma: pr.prisma!, stuk: b.id };
+  });
 }
 
 /** H30, OP9: de ruimte van elk gat (de rechthoek over de hele dikte van de plaat), in de wereld. */

@@ -10,7 +10,9 @@ import { vakMaten, vakRechthoeken, type VakMaten } from "../bouwstenen/vakindeli
 import { P, standaardInstellingen, waarde, type Ontwerp } from "../ontwerp";
 import { rondKarton } from "../afronden";
 import { inzetMaten, type InzetCel, type InzetMaten } from "../bouwstenen/inzet";
-import { bakIn, deurIn, inzetIn, ladeIn, maakPad, niveausVan, SEGMENT_DOOS, STANDAARD_MODULAIR, zonderDikteT, type DekSoort, type Deur, type Drager, type DragerSoort, type DragerZijden, type Kant, type Inzet, type Lade, type LosseBak, type Modulair, type Niveau, type Ruimte, type Stap } from "./boom";
+import { BOOG_VV2, omtrekVan, type Punt } from "../bouwstenen/vorm";
+import { OPENING } from "../bouwstenen/opening";
+import { bakIn, deurIn, inzetIn, ladeIn, maakPad, niveausVan, SEGMENT_DOOS, STANDAARD_MODULAIR, zonderDikteT, type DekSoort, type Deur, type Drager, type DragerSoort, type DragerZijden, type Kant, type Inzet, type Lade, type LosseBak, type Modulair, type Niveau, type Ruimte, type Stap, type VrijGat } from "./boom";
 import { losseBakMaten, type CelNetto, type LosseBakMaten } from "./losse-bak";
 import { DEK_PAS, pasregels, STANDAARD_PASREGELS, type Pasregels } from "./pasregels";
 import { knopMaat } from "./grepen";
@@ -359,6 +361,28 @@ export interface CelMaten extends NiveauMaat {
   deur?: DeurInCel;
   /** H29, IZ1, IZ3 (bouwplan 0.8.7): de gevouwen inzet in deze cel. */
   inzet?: InzetInCel;
+  /** H27.27, VV5 (0.9.4): de vrije gaten van deze cel (`Niveau.gaten`), met hun plaat en hun kader. */
+  gaten?: VrijGatInCel[];
+}
+
+/** H1, bakBlokken: de wanden van de basisdoos per kant: B over de kopse kanten van C. */
+export const WAND: Record<Kant, string> = { achter: "B1", voor: "B2", links: "C1", rechts: "C2" };
+
+/** H27.27, VV5, V366, V379: de weigeringen van een vrij gat (OP3: gatRand, gatKlein; gatDeur; gatVorm; voorstel: gatPlaats). */
+export type VrijGatWeigering = "gatRand" | "gatKlein" | "gatDeur" | "gatVorm" | "gatPlaats";
+
+/**
+ * H27.27, VV5, V380: een vrij gat in zijn plaat. `plaat`: het blok van de wand (B1, B2, C1, C2) of van het schot (SK#,
+ * SL#), met zijn maat; "" als er geen plaat is (gatPlaats). `gebied`: de omvattende rechthoek van de omtrek in de assen
+ * van de plaat (x vanaf links, y vanaf onder; OP3, OP5); `omtrek`: de omtrek (VV2) in dezelfde assen.
+ */
+export interface VrijGatInCel {
+  bron: VrijGat;
+  plaat: string;
+  maat: { lengte: number; hoogte: number };
+  gebied: Gebied;
+  omtrek: Punt[];
+  weigering?: VrijGatWeigering;
 }
 
 /** H29, IZ3, IZ7 (bouwplan 0.8.7): een inzet in haar cel: de cel (lengte, breedte, hoogte), de maten en de hoek (x, y). */
@@ -419,7 +443,9 @@ export function ruimteMaten(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: num
         const deur = voor.length === 0 && !n.bron.ruimte ? deurIn(n.bron) : undefined;
         // H27.25, DH1: een deurtje in een schot (geen schot, kruis, valklep of losse wand: geen deurtje; de kaders melden het)
         const inSchot = deur?.schot ? deurInSchot(deur, n, v, maten, vakken, ruimte, Hr, t, p) : undefined;
-        const cel: CelMaten = deur ? (deur.schot ? (inSchot ? { ...basis, deur: inSchot } : basis) : { ...basis, deur: deurInCel(deur, n, netto, Hr, t, p) }) : basis;
+        const cel0: CelMaten = deur ? (deur.schot ? (inSchot ? { ...basis, deur: inSchot } : basis) : { ...basis, deur: deurInCel(deur, n, netto, Hr, t, p) }) : basis;
+        // H27.27, VV5: de vrije gaten van de cel, in hun plaat (de kaders over de cellen heen volgen in `controleerVrijeGaten`)
+        const cel: CelMaten = n.bron.gaten?.length ? { ...cel0, gaten: n.bron.gaten.map((g) => vrijGatInCel(g, voor.length === 0, v, maten, vakken, ruimte, netto, Hr, t, p)) } : cel0;
         // MR27, DR6 (MD13, DR10): een cel met een eigen ruimte heeft zelf geen module
         if (n.bron.ruimte) {
           const boven = v.niveaus[n.niveau + 1];
@@ -478,7 +504,7 @@ export function ruimteMaten(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: num
   const per = new Map(geplaatst.map((c) => [c.pad, c]));
   // (een cel in een eigen ruimte houdt haar eigen maten; alleen haar lade komt uit de plaatsing)
   const binnenLade = (c: CelMaten): CelMaten => (c.lade && per.get(c.pad)?.lade ? { ...c, lade: per.get(c.pad)!.lade! } : c);
-  return {
+  return controleerVrijeGaten({
     ...uit,
     vakken: metBinnen.map((v) => ({
       ...v,
@@ -487,6 +513,107 @@ export function ruimteMaten(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: num
         if (!x.eigen) return x;
         return { ...x, eigen: { ...x.eigen, ruimte: { ...x.eigen.ruimte, vakken: x.eigen.ruimte.vakken.map((iv) => ({ ...iv, niveaus: iv.niveaus.map(binnenLade) })) } } };
       }),
+    })),
+  });
+}
+
+const r6 = (n: number) => Math.round(n * 1e6) / 1e6 + 0;
+
+/**
+ * H27.27, VV5, V380 (0.9.4): een vrij gat in zijn plaat. Zonder `schot` de buitenwand aan de zijde `kant` van de cel (de
+ * wandplaat B of C, van buiten gezien, MD15); met `schot` het schot aan die zijde (SK of SL; een schot langs x gezien van
+ * voor, langs z van links: x vanaf het begin van het schot). x en y van de vorm zijn het midden op de plaat. De app kiest
+ * niets (VV5): de omtrek (VV2) en haar omvattende rechthoek worden alleen getoetst.
+ * - gatPlaats (voorstel): de cel ligt niet in de doos (een losse bak, een eigen ruimte), de wand is geen buitenwand van de
+ *   cel, of er is aan die zijde geen schot van de methode doorlopend (kruis, losse wand: zoals DH1).
+ * - gatKlein (OP3): de vorm of haar omvattende rechthoek is in een richting kleiner dan 20.
+ * - gatRand (OP3): de omvattende rechthoek ligt minder dan 8 van de rand van de plaat.
+ */
+function vrijGatInCel(g: VrijGat, inDoos: boolean, v: VakCellen, maten: VakMaten, vakken: VakCellen[], ruimte: Ruimte, netto: Rechthoek, Hr: number, t: number, p: number): VrijGatInCel {
+  const omtrek = omtrekVan(g.vorm, BOOG_VV2);
+  const xs = omtrek.map((q) => q[0]);
+  const ys = omtrek.map((q) => q[1]);
+  // OP3, OP5: de omvattende rechthoek van de vorm (l × b; bij een draai van 90° of 270° omgewisseld); bij een andere draai
+  // die van de omtrek
+  const k = (g.vorm.draai ?? 0) / 90;
+  const recht = Math.abs(k - Math.round(k)) < 1e-9;
+  const [hl, hb] = Math.abs(Math.round(k)) % 2 === 1 ? [g.vorm.b / 2, g.vorm.l / 2] : [g.vorm.l / 2, g.vorm.b / 2];
+  const gebied: Gebied = recht
+    ? { x0: r6(g.vorm.x - hl), x1: r6(g.vorm.x + hl), y0: r6(g.vorm.y - hb), y1: r6(g.vorm.y + hb) }
+    : { x0: r6(Math.min(...xs)), x1: r6(Math.max(...xs)), y0: r6(Math.min(...ys)), y1: r6(Math.max(...ys)) };
+  const zonder = (weigering: VrijGatWeigering): VrijGatInCel => ({ bron: g, plaat: "", maat: { lengte: 0, hoogte: 0 }, gebied, omtrek, weigering });
+  if (!inDoos) return zonder("gatPlaats");
+  let plaat: string;
+  let maat: { lengte: number; hoogte: number };
+  if (g.schot) {
+    const s = schotAan(g.kant, v, maten, vakken, ruimte);
+    if (!s) return zonder("gatPlaats");
+    // DH2: het schot is de netto lengte van zijn stuk (naar beneden op 0,5) bij hs (H11.2)
+    plaat = s.id;
+    maat = { lengte: rondKarton(s.a1 - s.a0, "in"), hoogte: schotHoogte(Hr + p, p) };
+  } else {
+    if (!buitenwanden(v, netto).some((w) => w.kant === g.kant)) return zonder("gatPlaats");
+    // LC4: de wandplaat B (Li + 2t) of C (Wi) bij Hi + t (H1)
+    const langsY = g.kant === "voor" || g.kant === "achter";
+    plaat = WAND[g.kant];
+    maat = { lengte: langsY ? netto.lengte + 2 * p + 2 * t : netto.breedte + 2 * p, hoogte: Hr + p + t };
+  }
+  const uit: VrijGatInCel = { bron: g, plaat, maat, gebied, omtrek };
+  // OP3: ten minste 20 in elke richting (de vorm zelf en haar omvattende rechthoek)
+  const min = OPENING.min - 1e-9;
+  if (Math.min(g.vorm.l, g.vorm.b) < min || gebied.x1 - gebied.x0 < min || gebied.y1 - gebied.y0 < min) return { ...uit, weigering: "gatKlein" };
+  // OP3: ten minste 8 tot de rand van de plaat
+  const rand = OPENING.rand - 1e-9;
+  if (gebied.x0 < rand || gebied.y0 < rand || maat.lengte - gebied.x1 < rand || maat.hoogte - gebied.y1 < rand) return { ...uit, weigering: "gatRand" };
+  return uit;
+}
+
+/**
+ * H27.27, VV5, V366, V379 (0.9.4): de kaders van de vrije gaten over de cellen van de doos heen. Een gat dat al een
+ * weigering heeft, houdt die.
+ * - gatVorm (V379): de wand heeft een eigen vorm (de uitsparing van een schuifdeksel, SF1).
+ * - gatDeur (V366): de wand van een deurtje of een lade, of het schot met een deurtje.
+ * - gatRand (OP3): minder dan 10 tot een ander vrij gat in dezelfde plaat.
+ * Zonder vrije gaten verandert er niets (G22).
+ */
+function controleerVrijeGaten(doos: RuimteMaten): RuimteMaten {
+  const doosCellen = doos.vakken.flatMap((v) => v.niveaus);
+  if (!doosCellen.some((c) => c.gaten?.length)) return doos;
+  // alle cellen van de doos, ook die van een eigen ruimte (een lade daarin zit in de wand van de doos, K5)
+  const alle = doosCellen.flatMap((c) => [c, ...(c.eigen ? c.eigen.ruimte.vakken.flatMap((v) => v.niveaus) : [])]);
+  const wandBezet = new Set<Kant>();
+  const vormWand = new Set<Kant>();
+  const schotBezet = new Set<string>();
+  for (const c of alle) {
+    const l = ladeIn(c.bron);
+    if (l) wandBezet.add(l.kant);
+    const d = deurIn(c.bron);
+    if (d && !d.schot) wandBezet.add(d.kant);
+    if (c.deur?.schot) schotBezet.add(c.deur.schot.id);
+  }
+  // SF1: een schuifdeksel van de doos geeft de wand aan zijn schuifkant een uitsparing (een eigen vorm)
+  for (const c of doosCellen) if (c.bron.dek?.soort === "schuif") vormWand.add(schuifKant(c.bron.dek, doos.netto));
+  const eerst = (g: VrijGatInCel): VrijGatInCel => {
+    if (g.weigering) return g;
+    if (!g.bron.schot && vormWand.has(g.bron.kant)) return { ...g, weigering: "gatVorm" };
+    if (g.bron.schot ? schotBezet.has(g.plaat) : wandBezet.has(g.bron.kant)) return { ...g, weigering: "gatDeur" };
+    return g;
+  };
+  const per = new Map(doosCellen.filter((c) => c.gaten?.length).map((c) => [c.pad, c.gaten!.map(eerst)]));
+  // OP3: tussen twee vrije gaten in dezelfde plaat ten minste 10
+  const lijst = [...per.values()].flat();
+  const teDicht = new Set<VrijGatInCel>();
+  for (const a of lijst)
+    for (const b of lijst) {
+      if (a === b || !a.plaat || a.plaat !== b.plaat || (a.weigering && a.weigering !== "gatRand") || (b.weigering && b.weigering !== "gatRand")) continue;
+      const tussen = Math.max(b.gebied.x0 - a.gebied.x1, a.gebied.x0 - b.gebied.x1, b.gebied.y0 - a.gebied.y1, a.gebied.y0 - b.gebied.y1);
+      if (tussen < OPENING.tussen - 1e-9) teDicht.add(a);
+    }
+  return {
+    ...doos,
+    vakken: doos.vakken.map((v) => ({
+      ...v,
+      niveaus: v.niveaus.map((c) => (per.has(c.pad) ? { ...c, gaten: per.get(c.pad)!.map((g) => (teDicht.has(g) && !g.weigering ? { ...g, weigering: "gatRand" as const } : g)) } : c)),
     })),
   };
 }
@@ -568,6 +695,40 @@ function deurInCel(bron: Deur, n: NiveauMaat, netto: Rechthoek, Hr: number, t: n
 }
 
 /**
+ * H27.25, DH1; H27.27, VV5: het schot (SK of SL) aan de zijde `kant` van een vak, bij de methode doorlopend: een kort
+ * schot tussen de vakken van een rij, of een doorlopend schot tussen de rijen (niet een losse wand, LW1). Het schot loopt
+ * langs as `langs` (0 = x, 2 = z) van `a0` tot `a1` in de netto ruimte; `ervoor` is het vak aan de andere kant.
+ */
+function schotAan(kant: Kant, v: VakCellen, maten: VakMaten, vakken: VakCellen[], ruimte: Ruimte): { id: string; langs: 0 | 2; a0: number; a1: number; ervoor: VakCellen } | undefined {
+  if (maten.methode !== "doorlopend") return undefined;
+  const lengte = maten.richting === "lengte";
+  const plus = kant === "rechts" || kant === "voor";
+  // een kort schot staat tussen de vakken van een rij (richting lengte: links of rechts), een doorlopend tussen de rijen
+  const kort = lengte ? kant === "links" || kant === "rechts" : kant === "achter" || kant === "voor";
+  // de as waarlangs het schot loopt: x (0) of z (2); in de rechthoek van een vak: x = b, y = h
+  const langs: 0 | 2 = kant === "achter" || kant === "voor" ? 0 : 2;
+  const span = (x: VakCellen): [number, number] => (langs === 0 ? [x.x, x.x + x.b] : [x.y, x.y + x.h]);
+  if (kort) {
+    const j = v.vak + (plus ? 1 : -1);
+    const ervoor = vakken.find((x) => x.rij === v.rij && x.vak === j);
+    if (!ervoor) return undefined;
+    // schotBlokken: de korte schotten genummerd over de rijen (doorlopend: vakken − 1 per rij)
+    const nr = maten.rijen.slice(0, v.rij).reduce((som, r) => som + r.vakken.length - 1, 0) + Math.min(v.vak, j) + 1;
+    const [a0, a1] = span(v);
+    return { id: `SK${nr}`, langs, a0, a1, ervoor };
+  }
+  const ri = v.rij + (plus ? 1 : -1);
+  if (ri < 0 || ri >= maten.rijen.length) return undefined;
+  const i = Math.min(v.rij, ri);
+  // DH1: niet in een losse wand (LW1)
+  if (ruimte.losseWanden?.includes(i)) return undefined;
+  const m = (span(v)[0] + span(v)[1]) / 2;
+  const ervoor = vakken.find((x) => x.rij === ri && span(x)[0] <= m + EPS && span(x)[1] >= m - EPS);
+  if (!ervoor) return undefined;
+  return { id: `SL${i + 1}`, langs, a0: 0, a1: maten.A, ervoor };
+}
+
+/**
  * H27.25, DH1, DH2 (V326, V332): het deurtje in het schot aan de zijde `kant` van zijn cel (de cel achter het schot). Een
  * kort schot (SK) tussen twee vakken van een rij, of een doorlopend schot (SL) tussen twee rijen; alleen bij de methode
  * doorlopend, niet in een losse wand en niet als valklep. De opening in de assen van het schot (x vanaf links gezien
@@ -578,38 +739,12 @@ function deurInSchot(bron: Deur, n: NiveauMaat, v: VakCellen, maten: VakMaten, v
   if (maten.methode !== "doorlopend" || bron.scharnier === "onder" || bron.scharnier === "boven") return undefined;
   const ts = schotDikte(t, p);
   const kant = bron.kant;
-  const lengte = maten.richting === "lengte";
   const plus = kant === "rechts" || kant === "voor";
-  // een kort schot staat tussen de vakken van een rij (richting lengte: links of rechts), een doorlopend tussen de rijen
-  const kort = lengte ? kant === "links" || kant === "rechts" : kant === "achter" || kant === "voor";
-  // de as waarlangs het schot loopt: x (0) of z (2); in de rechthoek van een vak: x = b, y = h
-  const langs: 0 | 2 = kant === "achter" || kant === "voor" ? 0 : 2;
+  const sa = schotAan(kant, v, maten, vakken, ruimte);
+  if (!sa) return undefined;
+  const { id, langs, a0, a1, ervoor } = sa;
   const span = (x: VakCellen): [number, number] => (langs === 0 ? [x.x, x.x + x.b] : [x.y, x.y + x.h]);
   const dwars = (x: VakCellen): [number, number] => (langs === 0 ? [x.y, x.y + x.h] : [x.x, x.x + x.b]);
-  let id: string;
-  let a0: number;
-  let a1: number;
-  let ervoor: VakCellen | undefined;
-  if (kort) {
-    const j = v.vak + (plus ? 1 : -1);
-    ervoor = vakken.find((x) => x.rij === v.rij && x.vak === j);
-    if (!ervoor) return undefined;
-    // schotBlokken: de korte schotten genummerd over de rijen (doorlopend: vakken − 1 per rij)
-    const nr = maten.rijen.slice(0, v.rij).reduce((som, r) => som + r.vakken.length - 1, 0) + Math.min(v.vak, j) + 1;
-    id = `SK${nr}`;
-    [a0, a1] = span(v);
-  } else {
-    const ri = v.rij + (plus ? 1 : -1);
-    if (ri < 0 || ri >= maten.rijen.length) return undefined;
-    const i = Math.min(v.rij, ri);
-    // DH1: niet in een losse wand (LW1)
-    if (ruimte.losseWanden?.includes(i)) return undefined;
-    const m = (span(v)[0] + span(v)[1]) / 2;
-    ervoor = vakken.find((x) => x.rij === ri && span(x)[0] <= m + EPS && span(x)[1] >= m - EPS);
-    if (!ervoor) return undefined;
-    id = `SL${i + 1}`;
-    [a0, a1] = [0, maten.A];
-  }
   const midden = plus ? dwars(v)[1] + ts / 2 : dwars(v)[0] - ts / 2;
   // van een maat langs het schot naar x in de plaat, vanaf links gezien vanuit de cel ervoor (zoals naarPlaat)
   const X = (u: number) => (kant === "voor" || kant === "links" ? u - a0 : a1 - u);

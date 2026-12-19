@@ -169,7 +169,8 @@ export function snijoverzichtPagina(naam: string, template: string, regels: Snij
       uit.push(`<rect x="${n3(x)}" y="${n3(y)}" width="${n3(b)}" height="${n3(h)}" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="${escape(deel)}"/>`);
     }
     // H30, OP4: een gat in de plaat (y vanaf de onderrand)
-    for (const gat of r.gaten ?? []) uit.push(`<rect x="${n3(x + gat.x * s)}" y="${n3(y + (r.breedte - gat.y - gat.b) * s)}" width="${n3(gat.l * s)}" height="${n3(gat.b * s)}" fill="#ffffff" stroke="#333" stroke-width="0.3" data-gat="${escape(deel)}"/>`);
+    // H27.27, VV5: een vrij gat met zijn omtrek (VV2)
+    for (const gat of r.gaten ?? []) uit.push(gat.omtrek?.length ? `<polygon points="${gat.omtrek.map(([u, v]) => `${n3(x + u * s)},${n3(y + (r.breedte - v) * s)}`).join(" ")}" fill="#ffffff" stroke="#333" stroke-width="0.3" data-gat="${escape(deel)}"/>` : `<rect x="${n3(x + gat.x * s)}" y="${n3(y + (r.breedte - gat.y - gat.b) * s)}" width="${n3(gat.l * s)}" height="${n3(gat.b * s)}" fill="#ffffff" stroke="#333" stroke-width="0.3" data-gat="${escape(deel)}"/>`);
     const label = `${g(r.lengte)} × ${g(r.breedte)}`;
     const grootte = Math.max(1.4, Math.min(3, h / 3.2, b / Math.max(6, Math.max(deel.length, label.length) * 0.62)));
     uit.push(tekst(x + b / 2, y + h / 2 - grootte * 0.2, deel, grootte, 'text-anchor="middle" font-weight="bold"'));
@@ -241,7 +242,8 @@ export function voorbladTemplate(
   for (const d of regels) {
     // H30, OP4: "met gat l × b" of "met uitsparing" in plaats van de naam van de vorm
     const opening = plaatToevoeging(d);
-    const vorm = opening ? ` ${tk.t(opening.sleutel, Object.fromEntries(Object.entries(opening.waarden ?? {}).map(([k, v]) => [k, typeof v === "number" ? tk.g(v) : v])))}` : d.vorm ? ` (${tk.t(`vorm.${d.vorm.length === 3 ? "driehoek" : d.vorm.length === 4 ? "vierhoek" : "veelhoek"}`)})` : "";
+    // H27.27, VV5: de vorm van een vrij gat is een tekstsleutel ("met gat (cirkel) 30 × 30")
+    const vorm = opening ? ` ${tk.t(opening.sleutel, Object.fromEntries(Object.entries(opening.waarden ?? {}).map(([k, v]) => [k, typeof v === "number" ? tk.g(v) : tk.t(v)])))}` : d.vorm ? ` (${tk.t(`vorm.${d.vorm.length === 3 ? "driehoek" : d.vorm.length === 4 ? "vierhoek" : "veelhoek"}`)})` : "";
     const regel = `${d.label}  ${deelNaamVan(tk, r.template, d.code, d.naam)}  ${d.aantal}×  ${g(d.lengte)} × ${g(d.breedte)}${vorm}`;
     uit.push(tekst(MARGE, y, regel, grootte));
     // HS21 (bouwplan 0.8.8, blinde lezer L-1): "meet na" is het getekende symbool van de legenda (de liniaal met het
