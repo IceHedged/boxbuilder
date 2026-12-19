@@ -3482,5 +3482,7 @@
   "deel.modulair.TW#": "Losse tussenwand",
   "deel.modulair.GW#": "Geleider van de losse wand",
   "deel.modulair.SG#": "Schot met deuropening",
-  "klepstop.doosOpScharnier": "Leg de doos op de kant van het scharnier: de klep ligt open, onderkant boven."
+  "klepstop.doosOpScharnier": "Leg de doos op de kant van het scharnier: de klep ligt open, onderkant boven.",
+  "klepstop.lintDeksel": "Klepstop: zet het deksel recht open. Lijm het losse lint {l} mm op het deksel, {a} mm van de as.",
+  "box.opbouw.wand": "Losse wand · schot {n}"
 }

@@ -3482,5 +3482,7 @@
   "deel.modulair.TW#": "Loose divider",
   "deel.modulair.GW#": "Guide of the loose divider",
   "deel.modulair.SG#": "Divider with door opening",
-  "klepstop.doosOpScharnier": "Lay the box on its hinge side: the flap lies open, underside up."
+  "klepstop.doosOpScharnier": "Lay the box on its hinge side: the flap lies open, underside up.",
+  "klepstop.lintDeksel": "Check strap: open the lid upright. Glue the loose ribbon {l} mm to the lid, {a} mm from the axis.",
+  "box.opbouw.wand": "Removable wall · divider {n}"
 }

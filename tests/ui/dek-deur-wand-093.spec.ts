@@ -88,6 +88,26 @@ test("KT1: Doos met luikjes → de klep van vak 1 → Klepstop: een lint in 3D �
   await expect(dek.locator('[data-eg-klepstop="klepstop"]')).toHaveAttribute("aria-pressed", "false");
 });
 
+// Stap G (V349, O-093-6): de klepstop van het deksel K3 van de basis scharnier heeft een lint in 3D
+test("KT1, V349: Naaidoos → Basisdoos › Klepstop: twee linten in 3D (K3 is 250,5 breed) → open spant het lint → Ongedaan maken", async ({ page }) => {
+  test.setTimeout(180_000);
+  await nieuwOntwerp(page, "modulair", "naaidoos");
+  const basis = page.locator('section[data-eg="basisdoos"]');
+  const chip = basis.locator('[data-eg-klepstop="klepstop"]');
+  await expect(chip).toHaveAttribute("aria-pressed", "false");
+  expect(await linten(page)).toEqual([]);
+  await chip.click();
+  await expect(chip).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => linten(page).then((x) => x.length)).toBe(2);
+  const dicht = (await linten(page))[0]!;
+  await open3d(page, "1");
+  await expect.poll(async () => (await linten(page))[0]!).toBeGreaterThan(dicht + 5);
+  await foto(page, "klepstop-basis-open");
+  await open3d(page, "0");
+  await ongedaan(page).click();
+  await expect.poll(() => linten(page).then((x) => x.length)).toBe(0);
+});
+
 test("VL1, VL2: Doos met luikjes → het deurtje → scharnier Onder: een valklep met 2 linten → zonder klepstop → Ongedaan maken", async ({ page }) => {
   test.setTimeout(180_000);
   await nieuwOntwerp(page, "modulair", "luikjes");
@@ -186,6 +206,9 @@ test("LW1: twee rijen → Basisdoos › Losse wand: Schot 1 → de wand en vier 
   await expect.poll(() => blok(page, "TW1a")).toBe(true);
   for (const g of ["GW1a", "GW1b", "GW1c", "GW1d"]) expect(await blok(page, g), g).toBe(true);
   expect(await blok(page, "SL1")).toBe(false);
+  // O-093-7 (stap G): de losse wand staat in Opbouw
+  if (!(await page.locator("[data-opbouw]").count())) await toonVenster(page, "Opbouw");
+  await expect(page.locator('[data-opbouw="wand"]')).toHaveText("Losse wand · schot 1");
   await foto(page, "losse-wand");
   // MT54: de wand komt uit de doos (Uit elkaar)
   await expect(page.locator("[data-uit-elkaar]")).toBeEnabled();

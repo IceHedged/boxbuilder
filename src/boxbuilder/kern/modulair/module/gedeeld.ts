@@ -391,7 +391,7 @@ export interface LosseWandSoort {
 
 export interface ModulairPlan {
   /** H27.25, KT1 (V330): de klepstop van het deksel (basis scharnier, K3) of de voorklep (basis magneet, K4). */
-  klepstop?: KlepstopPlan & { scharnier: string };
+  klepstop?: KlepstopPlan & { scharnier: string; /** V349: de punten van de linten (basis scharnier). */ punten?: { klep: Vec3; zijkant: Vec3 }[] };
   /** H27.25, DH2: de gaten in de schotten voor de deurtjes. */
   schotOpeningen?: SchotOpening[];
   /** H27.25, LW1 (V330): de losse tussenwanden. */

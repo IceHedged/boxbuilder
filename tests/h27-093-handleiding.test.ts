@@ -129,3 +129,33 @@ describe("27.25 (stap F): elk nieuw kartondeel heeft een naam in nl en en (geen 
     for (const c of ["VB", "SH", "GE", "TW", "GW", "SG"]) expect(codes, c).toContain(c);
   });
 });
+
+describe("27.26 V349, V350 (stap G, voorlopig): de klepstop van de basis en de volgorde van de linten", () => {
+  const ontwerpVan = (id: string) => matrix093DekDeurWand().find((c) => c.id === id)!.maak();
+  const o = ontwerpVan("modulair-ddw-003@klein");
+  const r = berekenTemplate(o);
+  const m = maakBeeldmodel(o, r, { camera: false }).model;
+  const notities = (id: string) => (m.stappen.find((s) => s.id === id)?.nodig.notities ?? []).filter((z) => z.sleutel.startsWith("klepstop.")).map((z) => [z.sleutel, z.waarden]);
+  it("V349: het deksel K3 van de basis scharnier: 2 linten van de onderkant van K3 naar de binnenkant van de zijwanden", () => {
+    const ks = r.modulair!.klepstop!;
+    expect(ks.scharnier).toBe("K3");
+    const A = r.blokken.find((b) => b.id === "A")!;
+    const K3 = r.blokken.find((b) => b.id === "K3")!;
+    expect(ks.punten!.map((p) => p.zijkant[0])).toEqual([A.min[0], A.max[0]]);
+    for (const p of ks.punten!) {
+      expect(p.klep[1]).toBe(K3.min[1]);
+      expect(p.zijkant[1]).toBeCloseTo(K3.min[1] - ks.b, 6);
+      expect(p.klep[2]).toBeCloseTo(p.zijkant[2], 6);
+    }
+  });
+  it("V349: in de handleiding: het eind op de wand vóór binnen bekleden; het losse eind op het deksel als de bak in de kast staat", () => {
+    expect(notities("bak.binnen:bak.binnen")).toContainEqual(["klepstop.lintZijkantEerst", { n: "1", maat: "8 × 107", l: "20", deel: "C2", h: "29,5" }]);
+    expect(notities("samen.bakOpKast")).toEqual([["klepstop.lintDeksel", { l: "20", a: "30" }]]);
+  });
+  it("V350: het eind op een schot dat vóór het deurtje bekleed wordt, gaat eerst vast; de buitenkant krijgt geen regel; 'los' één keer", () => {
+    expect(notities("schotten.bak.buiten:schotten")).toEqual([["klepstop.lintZijkantEerst", { n: "1", maat: "8 × 107", l: "20", deel: "SK2", h: "40" }], ["klepstop.lintLos", {}]]);
+    expect(notities("bak.buiten:bak.buiten")).toEqual([]);
+    expect(notities("bak.binnen:bak.binnen").filter(([s]) => s === "klepstop.lintLos").length).toBe(1);
+    expect(notities("deurtje.binnen:deurtje.binnen")).toEqual([["klepstop.lintKlepLos", { l: "20", a: "30" }]]);
+  });
+});

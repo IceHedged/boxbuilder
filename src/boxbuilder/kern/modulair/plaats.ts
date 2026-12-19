@@ -192,7 +192,7 @@ export function celMaat(o: Ontwerp, pad: string): CelMaten | undefined {
 
 /** MU8: een knoop van het venster Opbouw. Een klik op een niveau of een bak kiest de cel (`pad`). */
 export interface OpbouwKnoop {
-  soort: "doos" | "vak" | "niveau" | "bak" | "lade" | "deur" | "dek" | "inzet" | "uitsnede" | "magneet" | "venster";
+  soort: "doos" | "vak" | "niveau" | "bak" | "lade" | "deur" | "dek" | "inzet" | "uitsnede" | "magneet" | "venster" | "wand";
   /** TS4: het nummer van het vak of van het niveau, vanaf 1. */
   nummer?: number;
   pad?: string;
@@ -222,7 +222,7 @@ function inhoudVan(n: Niveau, pad: string, bovenste: boolean): OpbouwKnoop[] {
   const bak = bakIn(n);
   const lade = ladeIn(n);
   const uit: OpbouwKnoop[] = [];
-  if (bak) uit.push({ soort: "bak", pad, schuif: !!bak.schuif, kinderen: vakkenVan(bak.ruimte, `${pad}/`) });
+  if (bak) uit.push({ soort: "bak", pad, schuif: !!bak.schuif, kinderen: [...wandenVan(bak.ruimte, pad), ...vakkenVan(bak.ruimte, `${pad}/`)] });
   if (lade) uit.push({ soort: "lade", pad, kant: lade.kant, greep: lade.greep ?? "lusje", kinderen: magneetKnoop(lade.vanger, pad) });
   // MU44 (bouwplan 0.8.7): de inzet met haar uitsnedes
   const inzet = inzetIn(n);
@@ -258,5 +258,14 @@ function vakkenVan(ruimte: Ruimte, voor: string): OpbouwKnoop[] {
 
 /** MU8: de boom van een modulair ontwerp: doos → vak → niveau → bak → vak → … */
 export function opbouwBoom(o: Ontwerp): OpbouwKnoop {
-  return { soort: "doos", kinderen: vakkenVan((o.modulair ?? STANDAARD_MODULAIR).ruimte, "") };
+  const ruimte = (o.modulair ?? STANDAARD_MODULAIR).ruimte;
+  return { soort: "doos", kinderen: [...wandenVan(ruimte, undefined), ...vakkenVan(ruimte, "")] };
+}
+
+/**
+ * H27.25, LW1 (O-093-7, stap G): de losse wanden van een ruimte, vóór haar vakken; het nummer is dat van de chip
+ * "Schot n" (het schot vanaf 1). Een klik kiest de doos of de losse bak, waar de chip staat.
+ */
+function wandenVan(ruimte: Ruimte, pad: string | undefined): OpbouwKnoop[] {
+  return [...(ruimte.losseWanden ?? [])].sort((a, b) => a - b).map((i) => ({ soort: "wand", nummer: i + 1, ...(pad !== undefined ? { pad } : {}), kinderen: [] }));
 }

@@ -456,5 +456,7 @@ export function klepstopLinten(r: TemplateResultaat): { draai: string; klep: [nu
   if (!m) return [];
   const kleppen = (m.kleppen ?? []).flatMap((k) => k.exemplaren.flatMap((e) => (e.linten ?? []).map((l) => ({ draai: `klep.${e.pad}`, klep: l.klep, zijkant: l.zijkant }))));
   const deuren = (m.deuren ?? []).flatMap((d) => d.exemplaren.flatMap((e) => (e.linten ?? []).map((l) => ({ draai: e.draai, klep: l.klep, zijkant: l.zijkant }))));
-  return [...kleppen, ...deuren];
+  // V349: de klepstop van het deksel van de basis scharnier (K3)
+  const basis = (m.klepstop?.punten ?? []).map((l) => ({ draai: m.klepstop!.scharnier, klep: l.klep, zijkant: l.zijkant }));
+  return [...kleppen, ...deuren, ...basis];
 }

@@ -17,7 +17,7 @@ import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { maakHandleidingVan, teksten } from "../src/boxbuilder/pdf/handleiding";
 import { zinTekst } from "../src/boxbuilder/teken/stapblad";
 import { pasToe, type Gereedschap } from "../src/boxbuilder/kern/modulair/gereedschap";
-import { gereedschapReeksen086, matrix090Magneetdoos, matrix090Sluiting, matrix092Materiaal, modulaireVoorbeelden, sluiting090 } from "./helpers/composities";
+import { gereedschapReeksen086, matrix090Magneetdoos, matrix090Sluiting, matrix092Materiaal, matrix093DekDeurWand, modulaireVoorbeelden, sluiting090 } from "./helpers/composities";
 
 const metGereedschap = (o: Ontwerp, g: Gereedschap, pad: string): Ontwerp => {
   const n = pasToe(o, g, pad);
@@ -84,6 +84,14 @@ const ontwerpen: [string, () => Ontwerp][] = [
   ["klep-dik", () => matrix092Materiaal().find((c) => c.id === "modulair-mat-032@standaard")!.maak()],
   ["lade-dik", () => matrix092Materiaal().find((c) => c.id === "modulair-mat-037@groot")!.maak()],
   ["bak-camera", () => matrix092Materiaal().find((c) => c.id === "modulair-mat-025@klein")!.maak()],
+  // bouwplan 0.9, ronde 0.9.2 (versie 0.9.3), stappen G en H: vijf ontwerpen van de matrix "dek, deur en wand" naast de
+  // kaart dekDeurWand: het schuifdeksel met een valklep onder en de klepstop van de basis (V349), de valklep boven, het
+  // deurtje in een schot (met een klep met klepstop), het deurtje in een schot met een knop (V346) en de losse wanden
+  ["ddw-schuif-onder", () => matrix093DekDeurWand().find((c) => c.id === "modulair-ddw-003@klein")!.maak()],
+  ["ddw-boven", () => matrix093DekDeurWand().find((c) => c.id === "modulair-ddw-021@klein")!.maak()],
+  ["ddw-schot", () => matrix093DekDeurWand().find((c) => c.id === "modulair-ddw-005@standaard")!.maak()],
+  ["ddw-schot-knop", () => matrix093DekDeurWand().find((c) => c.id === "modulair-ddw-006@klein")!.maak()],
+  ["ddw-wand", () => matrix093DekDeurWand().find((c) => c.id === "modulair-wand-012@standaard")!.maak()],
 ];
 const namen = ontwerpen.filter(([n]) => !process.env.KAART || process.env.KAART.split(",").includes(n));
 

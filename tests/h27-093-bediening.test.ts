@@ -8,7 +8,7 @@ import { deurKeuzes, greepKeuzes, vensterKeuzes, klepGereedschap, klepKeuzes, kl
 import { isWeigering, pasToe, type Gereedschap } from "../src/boxbuilder/kern/modulair/gereedschap";
 import { voorbeeld, type VoorbeeldNaam } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
-import { uitElkaar, uitElkaarWeg } from "../src/boxbuilder/kern/modulair/plaats";
+import { opbouwBoom, uitElkaar, uitElkaarWeg } from "../src/boxbuilder/kern/modulair/plaats";
 
 const metRuimte = (naam: VoorbeeldNaam, ruimte: Ruimte): Ontwerp => {
   const o = voorbeeld(naam);
@@ -146,6 +146,45 @@ describe("H27.25, KT1, KT3, VL2: de linten in 3D (klepstopLinten)", () => {
     expect(klep[0]!.zijkant[1]).toBeLessThan(klep[0]!.klep[1]);
     const val = klepstopLinten(berekenTemplate(doe(o, { soort: "deur", scharnier: "onder" }, "0.2.0")));
     expect(val.map((l) => l.draai)).toEqual(["deurtje.0.2.0", "deurtje.0.2.0"]);
+  });
+});
+
+describe("27.26 V349 (stap G, O-093-6): het lint van de klepstop van de basis scharnier in 3D", () => {
+  it("de Naaidoos (K3 250,5 breed): twee linten aan het scharnier K3; de basis magneet nog geen (O-093-13)", () => {
+    const o = voorbeeld("naaidoos");
+    expect(o.modulair!.basis).toBe("scharnier");
+    const l = klepstopLinten(berekenTemplate(doe(o, { soort: "klepstop", klepstop: {} }, "")));
+    expect(l.map((x) => x.draai)).toEqual(["K3", "K3"]);
+    expect(l[0]!.zijkant[1]).toBeLessThan(l[0]!.klep[1]);
+    const m = voorbeeld("magneetLade");
+    expect(m.modulair!.basis).toBe("magneet");
+    expect(klepstopLinten(berekenTemplate(doe(m, { soort: "klepstop", klepstop: {} }, "")))).toEqual([]);
+  });
+});
+
+describe("27.26 V351 (stap G, O-093-10): het anker van het lint van de valklep ligt op het karton ernaast", () => {
+  it("de Doos met luikjes, vak 3, valklep onder: het punt op de zijkant ligt op een kartonvlak, buiten de klep", () => {
+    const r = berekenTemplate(doe(voorbeeld("luikjes"), { soort: "deur", scharnier: "onder" }, "0.2.0"));
+    const l = klepstopLinten(r);
+    expect(l.length).toBe(2);
+    const klep = r.blokken.find((b) => b.id === "DE1a")!;
+    for (const x of l) {
+      expect(x.zijkant[0] < klep.min[0] || x.zijkant[0] > klep.max[0]).toBe(true);
+      const raakt = r.blokken.some((b) => (b.materiaal ?? "karton") === "karton" && b.id !== "DE1a" && (Math.abs(b.min[0] - x.zijkant[0]) < 1e-6 || Math.abs(b.max[0] - x.zijkant[0]) < 1e-6) && b.min[1] <= x.zijkant[1] && x.zijkant[1] <= b.max[1] && b.min[2] <= x.zijkant[2] && x.zijkant[2] <= b.max[2]);
+      expect(raakt).toBe(true);
+    }
+  });
+});
+
+describe("27.26 O-093-7 (stap G): de losse wand staat in Opbouw", () => {
+  it("in de doos en in een losse bak, vóór de vakken, met het nummer van haar schot", () => {
+    const o = metRuimte("leeg", { vakindeling: rijen(), inhoud: { "0.0": [{ module: { soort: "bak", ruimte: { vakindeling: rijen(), inhoud: {}, losseWanden: [0] } } }] }, losseWanden: [0] });
+    const boom = opbouwBoom(o);
+    expect(boom.kinderen[0]).toEqual({ soort: "wand", nummer: 1, kinderen: [] });
+    const bak = boom.kinderen[1]!.kinderen[0]!.kinderen[0]!;
+    expect(bak.soort).toBe("bak");
+    expect(bak.kinderen[0]).toEqual({ soort: "wand", nummer: 1, pad: "0.0.0", kinderen: [] });
+    expect(opbouwBoom(voorbeeld("luikjes")).kinderen.some((k) => k.soort === "wand")).toBe(false);
   });
 });
 

@@ -143,6 +143,9 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
   // V81, F-8 (blinde lezer F, stap M2): het lipje heet "lipje" in het eerste beeld waarin het af is: de eerste
   // samenvoeging na zijn stap (dan is ook de onderzijde bekleed). De blok-ids van de lipjes die nog wachten.
   const lipjes = new Set<string>();
+  // V350 (KT1): de stap van elk bekledingsvlak (welk eind van een lint eerst onder het papier gaat)
+  const vlakStap = new Map<string, number>();
+  for (const s of stappen) if (s.vlak && !vlakStap.has(s.vlak)) vlakStap.set(s.vlak, s.nummer);
   for (const stap of stappen) {
     const index = stappen.indexOf(stap);
     const kd = kantelDeel(stap);
@@ -165,6 +168,7 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
       t: vlakken.find((v) => v.id === stap.vlak)?.extra?.t ?? o.instellingen.t ?? 2,
       alGekanteld,
       samen,
+      vlakStap,
       materiaalVan: (vlak, n) => {
         if (kraft && vlak === stap.vlak) return { soort: "papier", rol: KRAFT, kleur: KRAFT_KLEUR, vlak, stap: n };
         const rol = papierVan[vlak];
@@ -423,8 +427,10 @@ function klepstopNotities(c: ReceptContext, vlakId: string | undefined): Tekst[]
   const ids = new Set(vlak.blokken.map((b) => b.id));
   const uit: Tekst[] = [];
   type Soort = { klepstop?: { a: number; lengte: number }; exemplaren: { blok: string; linten?: { klep: Vec3; zijkant: Vec3 }[] }[] };
-  const soorten = [...((m.kleppen ?? []) as Soort[]).map((k) => ({ k, zijkantEerst: true })), ...((m.deuren ?? []) as Soort[]).map((k) => ({ k, zijkantEerst: false }))];
-  for (const { k, zijkantEerst } of soorten) {
+  // V349: de klepstop van het deksel van de basis scharnier: het eind op de wand van de bak, vóór binnen bekleden
+  const bk = m.klepstop?.punten?.length ? [{ k: { klepstop: m.klepstop, exemplaren: [{ blok: m.klepstop.scharnier, linten: m.klepstop.punten }] } as Soort, zijkantEerst: true, basis: true }] : [];
+  const soorten = [...((m.kleppen ?? []) as Soort[]).map((k) => ({ k, zijkantEerst: true, basis: false })), ...((m.deuren ?? []) as Soort[]).map((k) => ({ k, zijkantEerst: false, basis: false })), ...bk];
+  for (const { k, zijkantEerst, basis } of soorten) {
     const ks = k.klepstop;
     for (const e of k.exemplaren) {
       if (!ks || !e.linten?.length) continue;
@@ -436,20 +442,39 @@ function klepstopNotities(c: ReceptContext, vlakId: string | undefined): Tekst[]
       });
       const maat = `${g(LINT.breedte)} × ${g(ks.lengte)}`;
       const n = String(e.linten.length);
-      if (/\.(onderzijde|binnen)$/.test(vlak.id) && ids.has(e.blok)) {
+      // V350 (blinde lezer 0.9.3, voorlopig; KT1): bij een valklep gaat het eind dat het eerst bekleed wordt het eerst
+      // vast; een schot wordt bekleed vóór het deurtje, dan komt het eind op het schot eerst
+      const klepVlak = c.r.bekleding.find((v) => /\.(onderzijde|binnen)$/.test(v.id) && v.blokken.some((b) => b.id === e.blok));
+      const klepNr = klepVlak ? c.vlakStap?.get(klepVlak.id) : undefined;
+      const gastNr = gast.map((x) => {
+        const v = x && c.r.bekleding.find((w) => w.blokken.some((b) => b.id === x.b.id && b.zijde === "binnen")) || (x && c.r.bekleding.find((w) => w.blokken.some((b) => b.id === x.b.id)));
+        return v ? c.vlakStap?.get(v.id) : undefined;
+      });
+      const zijkantVoor = (i: number) => zijkantEerst || (klepNr !== undefined && gastNr[i] !== undefined && gastNr[i]! < klepNr);
+      if (!basis && /\.(onderzijde|binnen)$/.test(vlak.id) && ids.has(e.blok)) {
         // V348: de klep komt pas als laatste aan de beurt, in de doos: de doos ligt op de kant van het scharnier
         if (zijkantEerst) uit.push(zin("klepstop.doosOpScharnier"), zin("klepstop.lintKlepLos", { l: g(LINT.lijm), a: g(ks.a) }));
-        else uit.push(zin("klepstop.lintKlep", { n, maat, l: g(LINT.lijm), a: g(ks.a) }), zin("klepstop.lintLos"));
+        else {
+          const later = gast.filter((_, i) => !zijkantVoor(i)).length;
+          if (later) uit.push(zin("klepstop.lintKlep", { n: String(later), maat, l: g(LINT.lijm), a: g(ks.a) }), zin("klepstop.lintLos"));
+          if (later < e.linten.length) uit.push(zin("klepstop.lintKlepLos", { l: g(LINT.lijm), a: g(ks.a) }));
+        }
       }
-      for (const x of gast) {
+      for (const [i, x] of gast.entries()) {
         if (!x || !ids.has(x.b.id)) continue;
+        // V350 (blinde lezer 0.9.3, voorlopig; KT1): het eind gaat onder het papier van de kant die naar de cel kijkt:
+        // niet bij de buitenkant als een ander vlak de binnenkant van dat karton bekleedt
+        const zijde = vlak.blokken.find((b) => b.id === x.b.id)?.zijde;
+        if (zijde === "buiten" && c.r.bekleding.some((v) => v !== vlak && v.blokken.some((b) => b.id === x.b.id && b.zijde === "binnen"))) continue;
         const deel = naamOpTekening(c.alle, x.b.id);
-        if (zijkantEerst) uit.push(zin("klepstop.lintZijkantEerst", { n: "1", maat, l: g(LINT.lijm), deel, h: g(x.h) }), zin("klepstop.lintLos"));
+        if (zijkantVoor(i)) uit.push(zin("klepstop.lintZijkantEerst", { n: "1", maat, l: g(LINT.lijm), deel, h: g(x.h) }), zin("klepstop.lintLos"));
         else uit.push(zin("klepstop.lintZijkant", { deel, l: g(LINT.lijm), h: g(x.h) }));
       }
     }
   }
-  return uit;
+  // V350: "het andere eind blijft los" één keer, aan het eind
+  const los = uit.filter((z) => z.sleutel === "klepstop.lintLos");
+  return los.length > 1 ? [...uit.filter((z) => z.sleutel !== "klepstop.lintLos"), los[0]!] : uit;
 }
 
 function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
@@ -540,6 +565,9 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
     notities.push(zin("tstap.sluiting.plaats", { posities: sl.posities.map((p) => g(Math.round(p * 2) / 2)).join(", ") }));
   }
   notities.push(...klepstopNotities(c, s.vlak));
+  // V349: het losse eind van het lint van de basis scharnier op het deksel, als de bak in de kast staat
+  const bk = r.modulair?.klepstop;
+  if (s.id === "samen.bakOpKast" && bk?.punten?.length) notities.push(zin("klepstop.lintDeksel", { l: g(LINT.lijm), a: g(bk.a) }));
   const segment = s.segment && s.soort === "samenvoegen" ? r.segmenten[s.segment] : undefined;
   const vak = segment ? { maten: segment.maten as unknown, netto: { lengte: segment.netto.lengte, breedte: segment.netto.breedte }, n: 0 } : undefined;
   return { karton, papier: uitPapier, hulp, ...(s.drogen ? { drogen: s.drogen as Tekst } : {}), ...(notities.length ? { notities } : {}), ...(vak ? { vakdiagram: vak } : {}) };

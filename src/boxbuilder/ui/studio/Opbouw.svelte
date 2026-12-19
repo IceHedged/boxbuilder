@@ -20,6 +20,8 @@
     if (k.soort === "deur") return vul(t("box.opbouw.deur"), { kant: t(`box.lade.kant.${k.kant ?? "voor"}` as Sleutel).toLowerCase(), scharnier: t(`box.deur.scharnier.${k.scharnier ?? "links"}` as Sleutel).toLowerCase(), greep: greep(k).toLowerCase() });
     // MU44 (bouwplan 0.8.7): de inzet en haar uitsnedes (de vorm of het voorwerp, en de soort)
     if (k.soort === "inzet") return t("box.opbouw.inzet");
+    // H27.25, LW1 (O-093-7): de losse wand met het nummer van haar schot
+    if (k.soort === "wand") return vul(t("box.opbouw.wand"), { n: String(k.nummer ?? 1) });
     if (k.soort === "uitsnede") return vul(t("box.opbouw.uitsnede"), { vorm: k.voorwerp ?? t(`box.inzet.vorm.${k.vorm ?? "rechthoek"}`), soort: t(`box.inzet.soort.${k.uitsnede ?? "open"}`) });
     // MU44 (stap J): de magneet op een module (maat en paar) en het venster (met of zonder folie)
     if (k.soort === "magneet" && k.magneet) {
@@ -36,7 +38,7 @@
     }
     return vul(t(k.soort === "vak" ? "box.opbouw.vak" : "box.opbouw.niveau"), { n: String(k.nummer ?? 1) });
   };
-  const ICOON = { doos: "box", vak: "vakken", niveau: "niveau", bak: "bak", lade: "lade", deur: "deur", dek: "klep", inzet: "inzet", uitsnede: "b-straal", magneet: "magneet", venster: "hole" } as const;
+  const ICOON = { doos: "box", vak: "vakken", niveau: "niveau", bak: "bak", lade: "lade", deur: "deur", dek: "klep", inzet: "inzet", uitsnede: "b-straal", magneet: "magneet", venster: "hole", wand: "vakken" } as const;
   /** MU24: een klik op een module kiest haar cel (zoals een niveau of een bak). */
   const kiesbaar = (k: OpbouwKnoop) => k.soort !== "vak";
 </script>

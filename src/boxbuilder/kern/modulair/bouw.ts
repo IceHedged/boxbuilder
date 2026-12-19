@@ -63,7 +63,43 @@ function bereken(o: Ontwerp): TemplateResultaat {
   const r0 = berekenModules(o);
   // H27.25, LW1–LW3: de losse tussenwanden vervangen hun doorlopende schot (in de doos en in een losse bak)
   const r = alleRuimtes(m).some((x) => x.ruimte.losseWanden?.length) ? metLosseWanden(r0, doosMaten(o), dikten(o).t, dikten(o).p) : r0;
-  return m.klepstop ? metBasisKlepstop(r, m, m.klepstop) : r;
+  const r1 = r.modulair?.deuren?.some((d) => d.exemplaren.some((e) => e.linten?.length)) ? metLintAnkers(r) : r;
+  return m.klepstop ? metBasisKlepstop(r1, m, m.klepstop, dikten(o).p) : r1;
+}
+
+/**
+ * V351 (ronde 0.9.3, voorlopig; KT1, VL2, O-093-10): het eind van het lint van een valklep aan de zijkant ligt op het
+ * karton dat er langs de as het dichtst bij ligt (de wand, de steun of het schot), niet naast de klep in de lucht: de
+ * cel is breder dan de klep. Ten hoogste 20 ver; anders blijft het punt.
+ */
+function metLintAnkers(r: TemplateResultaat): TemplateResultaat {
+  const karton = r.blokken.filter((b) => (b.materiaal ?? "karton") === "karton");
+  const deuren = r.modulair!.deuren!.map((d) => ({
+    ...d,
+    exemplaren: d.exemplaren.map((e) => {
+      const s = r.scharnieren?.find((x) => x.id === e.draai);
+      const klep = r.blokken.find((b) => b.id === e.blok);
+      if (!e.linten?.length || !s || !klep) return e;
+      const i = s.as.map(Math.abs).indexOf(Math.max(...s.as.map(Math.abs))) as 0 | 1 | 2;
+      const midden = (klep.min[i] + klep.max[i]) / 2;
+      const linten = e.linten.map((l) => {
+        const z = l.zijkant;
+        const naar = Math.sign(z[i] - midden) || 1;
+        const anders = ([0, 1, 2] as const).filter((j) => j !== i);
+        const vlak = karton
+          .filter((b) => b.id !== klep.id && anders.every((j) => b.min[j] - 1e-6 <= z[j] && z[j] <= b.max[j] + 1e-6))
+          .map((b) => (naar > 0 ? b.min[i] : b.max[i]))
+          .filter((x) => (x - z[i]) * naar >= -1e-6 && Math.abs(x - z[i]) <= 20)
+          .sort((a, b) => Math.abs(a - z[i]) - Math.abs(b - z[i]))[0];
+        if (vlak === undefined) return l;
+        const nieuw = [...z] as Vec3;
+        nieuw[i] = Math.round(vlak * 1e6) / 1e6;
+        return { ...l, zijkant: nieuw };
+      });
+      return { ...e, linten };
+    }),
+  }));
+  return { ...r, modulair: { ...r.modulair!, deuren } };
 }
 
 
@@ -72,7 +108,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
  * magneet. Het scharnier draait tot de hoek waarop het lint spant; de linten (2 boven 150) staan in de stuklijst. Het
  * lint zit aan de zijwand (links, V320); a = b = c = 30 (V317).
  */
-function metBasisKlepstop(r: TemplateResultaat, m: Modulair, keuze: NonNullable<Modulair["klepstop"]>): TemplateResultaat {
+function metBasisKlepstop(r: TemplateResultaat, m: Modulair, keuze: NonNullable<Modulair["klepstop"]>, p: number): TemplateResultaat {
   const basis = BASIS_KLEP[m.basis];
   const s = basis && r.scharnieren?.find((x) => x.id === basis.id);
   const plaat = basis && r.karton.find((k) => k.code === basis.id);
@@ -81,7 +117,21 @@ function metBasisKlepstop(r: TemplateResultaat, m: Modulair, keuze: NonNullable<
   const hoek = Math.sign(s.hoek) * ((stop.stopt * Math.PI) / 180);
   const band = (r.band ?? []).map((b) => ({ ...b }));
   voegBandToe({ band }, "klepstop", stop.lengte, LINT.breedte, stop.linten);
-  return { ...r, scharnieren: r.scharnieren!.map((x) => (x === s ? { ...x, hoek } : x)), band, modulair: { ...(r.modulair ?? { bakken: [], steunen: [], cellen: [] }), klepstop: { ...stop, scharnier: basis.id } } };
+  // V349 (ronde 0.9.3, voorlopig; KT1, KT3, O-093-6): bij de basis scharnier hangt het deksel K3 aan de achterkant en
+  // staat de bak stil: het lint loopt van de onderkant van K3 (a van de as) naar de binnenkant van de zijwand van de bak
+  // (b onder en c vóór de as), links (en rechts bij 2 linten); op K3 4 + p van de wand (het midden van het lint). Bij de
+  // basis magneet hangt K4 aan K3: geen punten (O-093-13).
+  const A = r.blokken.find((b) => b.id === "A");
+  const deksel = r.blokken.find((b) => b.id === basis.id);
+  const punten = m.basis === "scharnier" && A && deksel && !s.ouder
+    ? stop.zijden.map((z) => {
+        const wand = z === "links" ? A.min[0] : A.max[0];
+        const x = z === "links" ? wand + p + LINT.breedte / 2 : wand - p - LINT.breedte / 2;
+        const zv = s.punt[2] + stop.a;
+        return { klep: [x, deksel.min[1], zv] as Vec3, zijkant: [wand, s.punt[1] - stop.b, zv] as Vec3 };
+      })
+    : undefined;
+  return { ...r, scharnieren: r.scharnieren!.map((x) => (x === s ? { ...x, hoek } : x)), band, modulair: { ...(r.modulair ?? { bakken: [], steunen: [], cellen: [] }), klepstop: { ...stop, scharnier: basis.id, ...(punten ? { punten } : {}) } } };
 }
 
 function berekenModules(o: Ontwerp): TemplateResultaat {
