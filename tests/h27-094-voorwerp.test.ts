@@ -4,7 +4,7 @@
 // `cellenVan`, `berekenTemplate`, `pasToe` en het bestand.
 import { describe, expect, it } from "vitest";
 import type { Niveau, Ruimte } from "../src/boxbuilder/kern/modulair/boom";
-import { cellenVan, doosMaten } from "../src/boxbuilder/kern/modulair/cellen";
+import { alleRuimteMaten, cellenVan, doosMaten } from "../src/boxbuilder/kern/modulair/cellen";
 import { kaderFouten } from "../src/boxbuilder/kern/modulair/kaders";
 import { isWeigering, pasToe, zetDoosMaat } from "../src/boxbuilder/kern/modulair/gereedschap";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
@@ -313,26 +313,28 @@ describe("V405: een vrij vak met inhoud vraagt meer dan vmin (VM2, V375)", () =>
     expect(vakA(o, 0, 0)).toBeGreaterThanOrEqual(26.9 - 1e-9);
     const bak = cellenVan(o).find((c) => c.pad === "0.0.1")!.bak!;
     expect(bak.maten.Li).toBeGreaterThanOrEqual(20.5);
+    // herstel C8 (nakijken): ook de uitkomst zelf, zodat een onnodige groei opvalt
+    expect(par(o, "Li")).toBe(252);
+    expect(r6(vakA(o, 0, 0))).toBe(27.2);
+    expect(bak.maten.Li).toBe(20.5);
     expect(invarianten(berekenTemplate(o))).toEqual([]);
   });
-  it("de Doos met luikjes, het voorwerp in vak 1: het deurtje in vak 3 houdt ten minste zijn maat; geen weigering, kaders leeg", () => {
-    const luik = voorbeeld("luikjes", "nl");
-    const oud = vakA(luik, 0, 2);
-    const x = zet(luik, "0.0.0");
+  // herstel C8 (nakijken): het deurtje houdt niet zijn maat bij de ingevoerde Li (die groeit mee met de doos), maar de
+  // kleinste maat volgens zijn kaders (OP3: de opening ten minste 20): 28,5. Zie ook het blok "herstel C8" onderaan.
+  it("de Doos met luikjes, het voorwerp in vak 1: het deurtje in vak 3 houdt ten minste zijn kleinste maat; geen weigering, kaders leeg", () => {
+    const x = zet(voorbeeld("luikjes", "nl"), "0.0.0");
     expect(weigering(x)).toBe("ontwerp");
     const o = x as Ontwerp;
     expect(kaderFouten(o)).toEqual([]);
-    expect(vakA(o, 0, 2)).toBeGreaterThanOrEqual(oud - 1e-9);
-    // het lege vak 2 ten minste vmin; de doos groeit tot de som
+    // het lege vak 2 ten minste vmin; de doos groeit tot de som: 226,8 + 20 + 28,5 + 2 × 2,4 + 0,4 = 280,5
     expect(vakA(o, 0, 1)).toBeGreaterThanOrEqual(20 - 1e-9);
-    expect(par(o, "Li")).toBeGreaterThan(240);
+    expect(par(o, "Li")).toBe(280.5);
+    expect([vakA(o, 0, 0), vakA(o, 0, 1), vakA(o, 0, 2)].map(r6)).toEqual([226.8, 20, 28.5]);
   });
-  it("de Doos met luikjes met het flesje in vak 1: de doos groeit niet, het deurtje houdt zijn maat, vak 2 neemt de rest", () => {
-    const luik = voorbeeld("luikjes", "nl");
-    const oud = vakA(luik, 0, 2);
-    const o = zet(luik, "0.0.0", fles) as Ontwerp;
+  it("de Doos met luikjes met het flesje in vak 1: de doos groeit niet; vak 2 en het deurtje delen de rest naar aandeel (V3)", () => {
+    const o = zet(voorbeeld("luikjes", "nl"), "0.0.0", fles) as Ontwerp;
     expect(par(o, "Li")).toBe(240);
-    expect(r6(vakA(o, 0, 2))).toBe(r6(oud));
+    expect([vakA(o, 0, 0), vakA(o, 0, 1), vakA(o, 0, 2)].map(r6)).toEqual([126.8, 54, 54]);
     expect(r6(vakA(o, 0, 0) + vakA(o, 0, 1) + vakA(o, 0, 2) + 2 * 2.4)).toBe(239.6);
     expect(kaderFouten(o)).toEqual([]);
   });
@@ -395,5 +397,72 @@ describe("V404 (g): voorwerpKruis en voorwerpLosseWand ook voor het buitenste va
     const o = ruimte({ vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }] }] }, inhoud: { "0.0": bak() } });
     expect(voorwerpMeldingen(o)).toEqual([]);
     expect(par(o, "Li")).toBe(229.5);
+  });
+});
+
+// Herstel na nakijken C8. De ondergrens van een deurtje of lade (V405) hangt niet af van de ingevoerde Li en Wi: het is
+// de kleinste maat waarbij het deurtje of de lade geen kader breekt (OP3: openingSmal; LC6: lade; GP3: straal; DH4:
+// deurSchotCel), op 0,5. Zo kan de greep op een wand altijd terug naar een maat die al goed was (V375).
+describe("V405 (herstel C8): de ondergrens van een deurtje of lade hangt niet af van de doosmaat", () => {
+  const zet = (o: Ontwerp, pad: string, v: Voorwerp = groot) => pasToe(o, { soort: "voorwerp", voorwerp: v, maat: true }, pad) as Ontwerp;
+  const vakA = (o: Ontwerp, ri: number, vk: number) => doosMaten(o).maten.rijen[ri]!.vakken[vk]!;
+  // het gebouwde ontwerp zonder de keuze, met het vak `vk` van de ruimte op `pad` een maat `x` (een ander vak neemt de rest)
+  const smaller = (o: Ontwerp, pad: string, vk: number, x: number, ander: number): Ontwerp => {
+    const b = metVoorwerpMaat(o);
+    const zonder = (r: Ruimte): Ruimte => ({
+      ...r,
+      vakindeling: { ...r.vakindeling, rijen: r.vakindeling.rijen.map((rij) => ({ ...rij, vakken: rij.vakken.map(({ voorwerpMaat: _m, ...v }) => v) })) },
+      inhoud: Object.fromEntries(Object.entries(r.inhoud).map(([k, ns]) => [k, ns.map((n) => (n.ruimte ? { ...n, ruimte: zonder(n.ruimte) } : n))])),
+    });
+    const zet1 = (r: Ruimte): Ruimte => ({ ...r, vakindeling: { ...r.vakindeling, rijen: r.vakindeling.rijen.map((rij) => ({ ...rij, vakken: rij.vakken.map((v, i) => (i === vk ? { ...v, vastMm: x } : i === ander ? (({ vastMm: _v, ...w }) => w)(v) : v)) })) } });
+    const m = b.modulair!;
+    const ruimte0 = zonder(m.ruimte);
+    const r =
+      pad === ""
+        ? zet1(ruimte0)
+        : { ...ruimte0, inhoud: { ...ruimte0.inhoud, [pad.split(".").slice(0, 2).join(".")]: ruimte0.inhoud[pad.split(".").slice(0, 2).join(".")]!.map((n, i) => (i === Number(pad.split(".")[2]) ? { ...n, ruimte: zet1(n.ruimte!) } : n)) } };
+    return { ...b, modulair: { ...m, ruimte: r } };
+  };
+  it("de greep op een wand: Li 300 en dan weer Li 240 (de Doos met luikjes met het flesje in vak 1)", () => {
+    const o = zet(voorbeeld("luikjes", "nl"), "0.0.0", fles);
+    const a = zetDoosMaat(o, "Li", 300);
+    expect(weigering(a)).toBe("ontwerp");
+    expect(doosVraag(a as Ontwerp)).toEqual(doosVraag(o));
+    const b = zetDoosMaat(a as Ontwerp, "Li", 240);
+    expect(weigering(b)).toBe("ontwerp");
+    expect((b as Ontwerp).parameters.Li).toEqual(vastgezet(240));
+    // de vraag ligt onder 240: ook 230 kan, en onder de vraag weigert de greep met de vraag als min
+    const min = doosVraag(o).Li!;
+    expect(min).toBeLessThan(240);
+    expect(weigering(zetDoosMaat(o, "Li", min))).toBe("ontwerp");
+    expect(zetDoosMaat(o, "Li", min - 0.5)).toEqual({ reden: "weiger.voorwerpMaat.reden", remedie: "weiger.voorwerpMaat.remedie", waarden: { maat: min - 0.5, min } });
+  });
+  it("de Doos met luikjes, het grote voorwerp in vak 1: het deurtje houdt de kleinste maat volgens zijn kaders", () => {
+    const o = zet(voorbeeld("luikjes", "nl"), "0.0.0");
+    expect(kaderFouten(o)).toEqual([]);
+    const deur = vakA(o, 0, 2);
+    // 0,5 smaller breekt het deurtje OP3 (de opening kleiner dan 20)
+    expect(kaderFouten(smaller(o, "", 2, deur - 0.5, 1)).map((f) => [f.pad, f.code])).toContainEqual(["0.2.0", "openingSmal"]);
+    expect(invarianten(berekenTemplate(o))).toEqual([]);
+  });
+  it("een lade naar voren naast het voorwerp: de lade houdt de kleinste maat volgens haar kaders (39,5); Li 264,5", () => {
+    const o = ruimte({ vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [met(groot), { aandeel: 1 }] }] }, inhoud: { "0.1": [{ dek: { soort: "vast" }, module: { soort: "lade", kant: "voor" } }] } });
+    expect(kaderFouten(o)).toEqual([]);
+    // 222 + 2,4 + 39,5 + 0,4 = 264,3 → 264,5; de lade neemt de rest (39,7)
+    expect(par(o, "Li")).toBe(264.5);
+    expect(r6(vakA(o, 0, 1))).toBe(39.7);
+    expect(kaderFouten(smaller(o, "", 1, 39, 0)).some((f) => f.pad === "0.1.0")).toBe(true);
+    expect(kaderFouten(smaller(o, "", 1, 39.5, 0)).filter((f) => f.pad === "0.1.0")).toEqual([]);
+  });
+  it("de Ladedoos, het voorwerp in vak 1 van de eigen ruimte: de lade naar rechts heeft langs de rij geen kader; geen vak onder vmin", () => {
+    const x = zet(voorbeeld("ladedoos", "nl"), "0.0.1/0.0.0");
+    expect(weigering(x)).toBe("ontwerp");
+    const o = x as Ontwerp;
+    expect(kaderFouten(o)).toEqual([]);
+    expect(par(o, "Li")).toBe(267.5);
+    // de eigen ruimte: het voorwerp 222, het lege vak 2 ten minste vmin (V405: ook een leeg vrij vak), de lade de rest
+    const eigen = alleRuimteMaten(doosMaten(o)).find((r) => r.pad === "0.0.1")!;
+    expect(eigen.maten.rijen[0]!.vakken.map(r6)).toEqual([222, 20, 20.3]);
+    expect(invarianten(berekenTemplate(o))).toEqual([]);
   });
 });

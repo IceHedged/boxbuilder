@@ -9,8 +9,9 @@ import { schotDikte } from "../bouwstenen/schotten";
 import { UITSNEDE } from "../bouwstenen/uitsnede";
 import { P, standaardInstellingen, waarde, type Ontwerp, type Vak, type Vakindeling } from "../ontwerp";
 import type { TemplateMelding } from "../templates/type";
-import { alleRuimtes, bakIn, deurIn, inzetIn, ladeIn, niveausVan, plateauIn, STANDAARD_MODULAIR, type Modulair, type Niveau, type Ruimte } from "./boom";
+import { alleRuimtes, bakIn, deurIn, inzetIn, ladeIn, niveausVan, plateauIn, ruimteOp, STANDAARD_MODULAIR, wijzigRuimte, type Modulair, type Niveau, type Ruimte } from "./boom";
 import { alleRuimteMaten, doosMatenVan, ruimteCellen, type CelMaten, type RuimteMaten } from "./cellen";
+import { kaderFouten, type Kadercode } from "./kaders";
 import { spelingVan } from "./losse-bak";
 import { PLATEAU_REGELS, plateauSpeling } from "./module/plateau";
 import { pasregels, type Pasregels } from "./pasregels";
@@ -82,7 +83,82 @@ interface Ctx {
   ts: number;
   vmin: number;
   pas: Pasregels;
+  /** V405: het ontwerp zonder de keuze "maat van het voorwerp" (voor de kleinste maat van een deurtje of lade). */
+  basis: Ontwerp;
+  /** V405: de sleutel van `basis` (de boom, de hoogte en de instellingen) voor het geheugen van `kaderVloer`. */
+  sleutel: string;
 }
+
+/**
+ * V405 (herstel C8, voorstel): de kaders die de breedte van een deurtje of lade begrenzen: de opening ten minste 20 (OP3,
+ * openingSmal), de lade ten minste 30 (LC6), de halve maan in het front (GP3, straal) en de cel voor een deurtje in een
+ * schot (DH4, deurSchotCel).
+ */
+const KADER_BREEDTE: ReadonlySet<Kadercode> = new Set<Kadercode>(["openingSmal", "lade", "straal", "deurSchotCel"]);
+/** V405: de doos van de proef (groot genoeg voor de buren) en de grootste maat die de zoektocht probeert. */
+const PROEF = { doos: 2000, vak: 1000 } as const;
+const vloerGeheugen = new Map<string, number>();
+
+/**
+ * V405 (herstel C8, voorstel): de ondergrens van een vak met een deurtje of lade: de kleinste maat (op 0,5) waarbij het
+ * deurtje of de lade op `pad` geen kader van `KADER_BREEDTE` breekt. Die hangt niet af van de ingevoerde Li en Wi (de
+ * greep op een wand kan zo altijd terug naar een maat die goed was, V375). `as` "a": de maat van het vak langs de rij
+ * (de andere vakken van de rij nemen de rest); "b": de maat van de rij (de andere rijen nemen de rest). Staat het vak
+ * alleen in zijn rij (of de rij alleen in de ruimte), dan kan die maat niet krimpen: vmin. Breekt het deurtje een kader
+ * dat niet van die maat afhangt: vmin (het kader meldt het, zoals zonder voorwerp).
+ */
+function kaderVloer(c: Ctx, ruimtePad: string, rij: number, vak: number, pad: string, as: "a" | "b", huidig: number): number {
+  const sleutel = `${c.sleutel}|${ruimtePad}|${rij}.${vak}|${pad}|${as}`;
+  const al = vloerGeheugen.get(sleutel);
+  if (al !== undefined) return al;
+  const m0 = c.basis.modulair!;
+  const proef = (x: number): boolean => {
+    const m = wijzigRuimte(m0, ruimtePad, (r) => ({
+      ...r,
+      vakindeling: {
+        ...r.vakindeling,
+        rijen: r.vakindeling.rijen.map((rj, ri) => {
+          if (as === "b") return ri === rij ? { ...rj, vastMm: x } : zonderVast(rj);
+          return ri !== rij ? rj : { ...rj, vakken: rj.vakken.map((v, vk) => (vk === vak ? { ...v, vastMm: x } : zonderVast(v))) };
+        }),
+      },
+    }));
+    const groot = { waarde: PROEF.doos, bron: "gebruiker" as const, status: "vastgezet" as const };
+    const o: Ontwerp = { ...c.basis, parameters: { ...c.basis.parameters, Li: groot, Wi: groot }, modulair: m };
+    return !kaderFouten(o, doosMatenVan(o)).some((f) => f.pad === pad && KADER_BREEDTE.has(f.code));
+  };
+  const op = (x: number) => Math.ceil(x * 2 - EPS) / 2;
+  const uit = ((): number => {
+    const r = ruimteOp(m0, ruimtePad);
+    if (!r || (as === "a" ? r.vakindeling.rijen[rij]!.vakken.length < 2 : r.vakindeling.rijen.length < 2)) return c.vmin;
+    let lo = op(c.vmin);
+    if (proef(lo)) return lo;
+    let hi = op(Math.max(huidig, lo + 0.5));
+    if (!proef(hi)) {
+      hi = PROEF.vak;
+      if (!proef(hi)) return c.vmin;
+    }
+    // de kaders groeien niet als het vak breder wordt: zoek de kleinste goede maat tussen lo (fout) en hi (goed)
+    while (hi - lo > 0.5 + EPS) {
+      const mid = op((lo + hi) / 2);
+      if (mid >= hi) break;
+      if (proef(mid)) hi = mid;
+      else lo = mid;
+    }
+    return hi;
+  })();
+  if (vloerGeheugen.size > 500) vloerGeheugen.clear();
+  vloerGeheugen.set(sleutel, uit);
+  return uit;
+}
+
+const zonderVast = <T extends { vastMm?: number }>(x: T): T => {
+  if (x.vastMm === undefined) return x;
+  const { vastMm: _v, ...rest } = x;
+  void _v;
+  return rest as T;
+};
+
 
 interface RuimteUitkomst {
   ruimte: Ruimte;
@@ -154,8 +230,9 @@ function ruimteVraag(r0: Ruimte, rm: RuimteMaten, c: Ctx): RuimteUitkomst {
     // VM4: de keten van binnen naar buiten: een losse bak of een eigen ruimte in een cel van dit vak
     v.niveaus.forEach((n, k) => {
       const n0 = niveaus0[k]!;
-      // V405: een deurtje of een lade: ten minste de huidige maat van het vak
-      if (deurIn(n0) || ladeIn(n0)) minVan(v.rij, v.vak, lengte ? v.b : v.h, lengte ? v.h : v.b);
+      // V405 (herstel C8, voorstel): een deurtje of een lade: ten minste de kleinste maat volgens zijn kaders (niet de
+      // maat bij de ingevoerde Li en Wi: die groeit mee met de doos)
+      if (deurIn(n0) || ladeIn(n0)) minVan(v.rij, v.vak, kaderVloer(c, rm.pad, v.rij, v.vak, n.pad, "a", lengte ? v.b : v.h), kaderVloer(c, rm.pad, v.rij, v.vak, n.pad, "b", lengte ? v.h : v.b));
       const bak0 = bakIn(n0);
       const binnen0 = n0.ruimte ?? bak0?.ruimte;
       const binnenMaten = n.eigen?.ruimte ?? n.bak?.ruimte;
@@ -270,13 +347,12 @@ function ruimteVraag(r0: Ruimte, rm: RuimteMaten, c: Ctx): RuimteUitkomst {
     somA(vrijA),
     somB((ri) => vi.rijen[ri]!.vastMm ?? Math.max(c.vmin, inhoudB(ri, true) ?? 0)),
   );
-  // V405: de ondergrens van de vrije vakken en rijen met inhoud (geen voorwerp, geen eigen vastMm)
+  // V405: de ondergrens van de vrije vakken en rijen (geen voorwerp, geen eigen vastMm): vmin of wat hun inhoud vraagt.
+  // Ook een leeg vrij vak: naar aandeel (V3) zou het onder vmin kunnen komen als de doos precies tot de vraag groeit
+  // (herstel C8: de Ladedoos, het voorwerp in vak 1 van de eigen ruimte: vak 2 kreeg 13,4)
   const vloer: RuimteUitkomst["vloer"] = {
-    vakken: vi.rijen.map((rij, ri) => rij.vakken.map((vak, vk) => (perVak.has(`${ri}.${vk}`) || vak.vastMm !== undefined || !inhoudMin.has(`${ri}.${vk}`) ? undefined : vrijA(ri, vk)))),
-    rijen: vi.rijen.map((rij, ri) => {
-      const b = inhoudB(ri, true);
-      return rij.vastMm !== undefined || b === undefined || rij.vakken.some((_, vk) => perVak.has(`${ri}.${vk}`)) ? undefined : Math.max(c.vmin, b);
-    }),
+    vakken: vi.rijen.map((rij, ri) => rij.vakken.map((vak, vk) => (perVak.has(`${ri}.${vk}`) || vak.vastMm !== undefined ? undefined : vrijA(ri, vk)))),
+    rijen: vi.rijen.map((rij, ri) => (rij.vastMm !== undefined || rij.vakken.some((_, vk) => perVak.has(`${ri}.${vk}`)) ? undefined : Math.max(c.vmin, inhoudB(ri, true) ?? 0))),
   };
   if (perVak.size === 0) return { ruimte: inhoudAnders ? { ...r0, inhoud } : r0, min, vloer, boven, vragen, meldingen, laag };
   // VM2, V375, V389: het voorwerp schrijft vastMm van zijn vak en zijn rij (de grootste haaks op de rij; V405: ook de
@@ -401,7 +477,11 @@ function uitkomst(o: Ontwerp): Uitkomst {
   }
   const t = o.instellingen.t ?? standaardInstellingen.t;
   const p = P;
-  const c: Ctx = { t, p, ts: schotDikte(t, p), vmin: o.instellingen.vmin ?? standaardInstellingen.vmin, pas: pasregels(o) };
+  // V405: het ontwerp zonder de keuze (de proeven van kaderVloer bouwen zo geen voorwerpmaat; geen kringloop)
+  const mBasis = JSON.parse(JSON.stringify(m), (k, w: unknown) => (k === "voorwerpMaat" ? undefined : w)) as Modulair;
+  const basis: Ontwerp = { ...o, modulair: mBasis };
+  const sleutel = JSON.stringify([mBasis, waarde(o, "Hi"), o.instellingen]);
+  const c: Ctx = { t, p, ts: schotDikte(t, p), vmin: o.instellingen.vmin ?? standaardInstellingen.vmin, pas: pasregels(o), basis, sleutel };
   const rm = doosMatenVan(o);
   const r = ruimteVraag(m.ruimte, rm, c);
   const [Li, Wi, Hi] = [waarde(o, "Li"), waarde(o, "Wi"), waarde(o, "Hi")];
