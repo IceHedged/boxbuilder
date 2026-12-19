@@ -121,7 +121,17 @@ export function bouwVangers(lades: readonly LadeSoort[], blokken: readonly Blok3
         // 0,25) valt binnen de inkeping (de magneet + 0,5, MG5)
         return { x: Math.round(2 * (w[a]! - wand!.min[a]!)) / 2, y: Math.round(2 * (w[1] - wand!.min[1])) / 2 };
       });
-      const wandMaat = { lengte: r6(wand.max[a]! - wand.min[a]!), hoogte: r6(wand.max[1] - wand.min[1]) };
+      // H27.27, VV4, V398 (0.9.4): een plaat met een vrij gat bestaat uit stukken (`${id}-v${i}`, stuk = het id van de
+      // plaat). De inkepingen en MG6 meten dan vanaf de rand van de hele plaat; het exemplaar telt de platen. `inWand`
+      // blijft in het stuk (3D zet de magneet in dat blok). Zonder vrij gat: de wand zelf (G22).
+      const stukken = wand.stuk && /-v\d+$/.test(wand.id) ? blokken.filter((b) => b.stuk === wand!.stuk) : [wand];
+      const pmin = [0, 1, 2].map((i) => Math.min(...stukken.map((b) => b.min[i]!)));
+      const pmax = [0, 1, 2].map((i) => Math.max(...stukken.map((b) => b.max[i]!)));
+      const inPlaat = stukken.length > 1 ? inLade.map((q) => {
+        const w = punt(0, q.x, q.y);
+        return { x: Math.round(2 * (w[a]! - pmin[a]!)) / 2, y: Math.round(2 * (w[1] - pmin[1]!)) / 2 };
+      }) : inWand;
+      const wandMaat = { lengte: r6(pmax[a]! - pmin[a]!), hoogte: r6(pmax[1]! - pmin[1]!) };
       // MG7, V150: de tussenlaag = de diepte van het vak − de lade − 2p (het papier aan de achterkant van de lade en op
       // de achtergrens); de rest is lucht
       const tussenlaag = r6(Math.abs(vlakWand - vlakLade) - 2 * p);
@@ -130,7 +140,7 @@ export function bouwVangers(lades: readonly LadeSoort[], blokken: readonly Blok3
       const totRand = (q: { x: number; y: number }, vl: { lengte: number; hoogte: number }) => r6(Math.min(q.x, vl.lengte - q.x, q.y, vl.hoogte - q.y));
       inLade.forEach((q, n) => {
         const inL = totRand(q, { lengte: l.lengte, hoogte: l.hoogte });
-        const inW = totRand(inWand[n]!, wandMaat);
+        const inW = totRand(inPlaat[n]!, wandMaat);
         if (inL < randLade - EPS) uit.meldingen.push({ code: "magneet-rand", waarden: { afstand: inL, minimum: randLade } });
         else if (inW < rand - EPS) uit.meldingen.push({ code: "magneet-rand", waarden: { afstand: inW, minimum: rand } });
       });
@@ -147,9 +157,10 @@ export function bouwVangers(lades: readonly LadeSoort[], blokken: readonly Blok3
       if (tussenlaag > TUSSENLAAG_MAX + EPS && m.d <= TUSSENLAAG_MAX + EPS) uit.meldingen.push({ code: "magneet-tussenlaag", waarden: { tussenlaag, dikte: m.d } });
       // MG9: de inkepingen in de achtergrens (het exemplaar van de plaat: het hoeveelste blok met die code)
       const ink = inkepingVan(m);
-      const exemplaar = blokken.filter((b) => b.code === wand!.code).findIndex((b) => b.id === wand!.id);
+      const sleutel = (b: Blok3D) => (b.stuk && /-v\d+$/.test(b.id) ? b.stuk : b.id);
+      const exemplaar = [...new Set(blokken.filter((b) => b.code === wand!.code).map(sleutel))].indexOf(sleutel(wand));
       const lijst = uit.inkepingen.get(wand.code) ?? [];
-      lijst.push(...inWand.map((q) => ({ x: q.x, y: q.y, ...ink, exemplaar })));
+      lijst.push(...inPlaat.map((q) => ({ x: q.x, y: q.y, ...ink, exemplaar })));
       uit.inkepingen.set(wand.code, lijst);
       uit.vangers.push({
         pad: ex.pad,

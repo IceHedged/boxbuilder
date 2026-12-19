@@ -18,7 +18,8 @@ import { DEK_PAS, pasregels, STANDAARD_PASREGELS, type Pasregels } from "./pasre
 import { knopMaat } from "./grepen";
 import { basisSpiegelDikte, eigenSpiegelDikte } from "./module/acrylspiegel";
 import { plateauInCel, type PlateauInCel } from "./module/plateau";
-import { VANGER_STOP, vangerPast } from "./module/vanger";
+import { moduleMagneet, VANGER_STOP, vangerPast, vangerPlaatsen } from "./module/vanger";
+import { inkepingVan } from "../bouwstenen/magneet";
 import { steunenVan, steunTs, somTs, type DragerInvoer, type Steun, type Zijde } from "./steun";
 import { GELEIDER, sleufWijdte } from "../bouwstenen/lint";
 import { metVoorwerpMaat } from "./voorwerp-maat";
@@ -572,7 +573,8 @@ function vrijGatInCel(g: VrijGat, inDoos: boolean, v: VakCellen, maten: VakMaten
   let plaat: string;
   let maat: { lengte: number; hoogte: number };
   if (g.schot) {
-    const s = schotAan(g.kant, v, maten, vakken, ruimte);
+    // V398: een doorlopend schot heeft geen cel ervoor nodig (aan de andere kant mogen meer vakken liggen)
+    const s = schotLangs(g.kant, v, maten, vakken, ruimte);
     if (!s) return zonder("gatPlaats");
     // DH2: het schot is de netto lengte van zijn stuk (naar beneden op 0,5) bij hs (H11.2)
     plaat = s.id;
@@ -593,8 +595,131 @@ function vrijGatInCel(g: VrijGat, inDoos: boolean, v: VakCellen, maten: VakMaten
   // OP3: ten minste 8 tot de rand van de plaat
   const rand = OPENING.rand - 1e-9;
   if (gebied.x0 < rand || gebied.y0 < rand || maat.lengte - gebied.x1 < rand || maat.hoogte - gebied.y1 < rand) return { ...uit, weigering: "gatRand" };
+  // V398 volgt in `metCelDelen` (na de andere weigeringen: één oorzaak, één melding)
   return uit;
 }
+
+/** V398: het deel van een plaat dat bij een cel hoort (in plaatassen; oneindig = tot de rand van de plaat) en de aansluitingen erin. */
+interface CelDeel {
+  deel: Gebied;
+  aansluitingen: Gebied[];
+}
+
+/** De zijde tegenover een kant. */
+const TEGENOVER: Record<Kant, Kant> = { voor: "achter", achter: "voor", links: "rechts", rechts: "links" };
+
+/**
+ * V398: van de ruimte (u langs de plaat, y vanaf de beklede bodem van de ruimte) naar de assen van de plaat van een vrij
+ * gat (x vanaf links, y vanaf onder; OP5). Een buitenwand van buiten gezien (MD15, `naarPlaat`), zijn onderrand t + p
+ * onder de beklede bodem; een schot gezien vanuit de cel van het gat (V380: x vanaf het begin van het schot), op de
+ * beklede bodem. `langs`: de as van de ruimte langs de plaat (0 = x, 2 = y van de ruimte).
+ */
+function plaatAssen(g: VrijGat, v: VakCellen, maten: VakMaten, vakken: VakCellen[], ruimte: Ruimte, netto: Rechthoek, t: number, p: number): { X: (u: number) => number; Y: (y: number) => number; langs: 0 | 2; a0: number; a1: number; schot?: { id: string; langs: 0 | 2; a0: number; a1: number; ervoor?: VakCellen } } | undefined {
+  if (g.schot) {
+    const s = schotLangs(g.kant, v, maten, vakken, ruimte);
+    if (!s) return undefined;
+    const X = g.kant === "voor" || g.kant === "links" ? (u: number) => u - s.a0 : (u: number) => s.a1 - u;
+    return { X, Y: (y) => y, langs: s.langs, a0: s.a0, a1: s.a1, schot: s };
+  }
+  const langsY = g.kant === "voor" || g.kant === "achter";
+  return { X: naarPlaat(g.kant, netto, t, p), Y: (y) => t + p + y, langs: langsY ? 0 : 2, a0: 0, a1: langsY ? netto.lengte : netto.breedte };
+}
+
+/**
+ * V398 (voorlopig): het deel van de plaat van een vrij gat dat bij zijn cel hoort: langs de plaat de breedte van het vak
+ * (aan de rand van de doos of van het schot: tot de rand van de plaat, waar OP3 8 vraagt), in de hoogte die van het
+ * niveau (van de vloer van de cel tot de vloer van het niveau erboven, min een tussenbodem; het onderste niveau vanaf de
+ * onderrand, het bovenste tot de bovenrand). De aansluitingen (MR2, MR12, DR1, DR2, GL1, H11.2):
+ * - een schot tussen twee vakken langs de plaat (ts breed, hs hoog), en bij een losse wand de geleiders op de wand;
+ * - elke steun, deksteun of richel van het vak (en bij een schot ook van de vakken aan de andere kant) die tegen de plaat
+ *   staat (aan die zijde) of er met zijn kop tegenaan staat (aan een dwarse zijde, als hij tot die zijde loopt), van
+ *   zijn voet tot zijn beklede bovenkant.
+ */
+function celDeel(g: VrijGat, v: VakCellen, n: NiveauMaat, maten: VakMaten, vakken: VakCellen[], ruimte: Ruimte, netto: Rechthoek, Hr: number, t: number, p: number): CelDeel | undefined {
+  const as = plaatAssen(g, v, maten, vakken, ruimte, netto, t, p);
+  if (!as) return undefined;
+  const { X, Y, langs, a0, a1 } = as;
+  const ts = schotDikte(t, p);
+  const hs = schotHoogte(Hr + p, p);
+  const span = (x: { x: number; y: number; b: number; h: number }): [number, number] => (langs === 0 ? [x.x, x.x + x.b] : [x.y, x.y + x.h]);
+  // van een stuk langs de plaat (u0 … u1) en een hoogte (y0 … y1) in de ruimte naar een gebied op de plaat
+  const gebiedVan = (u0: number, u1: number, y0: number, y1: number): Gebied => {
+    const [p0, p1] = [X(u0), X(u1)];
+    return { x0: Math.min(p0, p1), x1: Math.max(p0, p1), y0: Y(y0), y1: Y(y1) };
+  };
+  // het deel van de cel: de breedte van het vak; aan de rand van de plaat (de hoek van de doos, het einde van het schot) oneindig
+  const [u0, u1] = span(v);
+  const rand = (u: number, buiten: number) => (Math.abs(u - a0) < EPS || Math.abs(u - a1) < EPS ? buiten : u);
+  const ex = [X(rand(u0, a0 - 1e6)), X(rand(u1, a1 + 1e6))];
+  const laatste = n.niveau === v.niveaus.length - 1;
+  const deel: Gebied = {
+    x0: Math.min(...ex),
+    x1: Math.max(...ex),
+    y0: n.niveau === 0 ? -Infinity : Y(n.vloer),
+    y1: laatste ? Infinity : Y(n.vloer + n.netto.hoogte),
+  };
+  const aansluitingen: Gebied[] = [];
+  // de schotten tussen de vakken langs de plaat: bij een buitenwand de vakken die de wand raken (het vak zelf), bij een
+  // schot de vakken aan beide kanten (H11.2: hs hoog, op de beklede bodem)
+  const kanten: { vak: VakCellen; zijde: Kant }[] = [{ vak: v, zijde: g.kant }];
+  if (as.schot) {
+    const [b0, b1] = span(v);
+    const tegen = TEGENOVER[g.kant];
+    const rij = as.schot.id.startsWith("SL") ? v.rij + (g.kant === "voor" || g.kant === "rechts" ? 1 : -1) : undefined;
+    for (const w of vakken) {
+      if (w === v) continue;
+      const [c0, c1] = span(w);
+      const naast = rij !== undefined ? w.rij === rij : as.schot.ervoor === w;
+      if (naast && c1 > b0 + EPS && c0 < b1 - EPS) kanten.push({ vak: w, zijde: tegen });
+    }
+  }
+  for (const { vak } of kanten) {
+    const [c0, c1] = span(vak);
+    for (const [e, naar] of [[c0, -1], [c1, 1]] as const) {
+      if (Math.abs(e - a0) < EPS || Math.abs(e - a1) < EPS) continue;
+      aansluitingen.push(gebiedVan(e, e + naar * ts, 0, hs));
+    }
+  }
+  // GL1, LW4: de geleiders van een losse wand op deze wand (5 breed, de sleuf ertussen), aan de kant van de losse wand
+  if (!g.schot && geleiderZijden(ruimte, maten, v).includes(g.kant)) {
+    const los = (ruimte.losseWanden ?? []).filter((i) => i >= 0 && i < maten.rijen.length - 1);
+    const d = sleufWijdte(t, p) / 2 + p - ts / 2;
+    if (los.includes(v.rij)) aansluitingen.push(gebiedVan(u1 - d - GELEIDER.breedte, u1 - d, 0, hs));
+    if (los.includes(v.rij - 1)) aansluitingen.push(gebiedVan(u0 + d, u0 + d + GELEIDER.breedte, 0, hs));
+  }
+  // MR2, MR12, DR1, DR2: de steunen en richels die tegen de plaat staan of er met hun kop tegenaan staan
+  for (const { vak, zijde } of kanten)
+    for (const s of vak.steunen) {
+      const st = steunTs(s, t, p);
+      const langsX = zijde === "voor" || zijde === "achter";
+      const [b0, lengte, dwars] = langsX ? [vak.x, vak.b, vak.h] : [vak.y, vak.h, vak.b];
+      let u: [number, number] | undefined;
+      if (s.zijde === zijde) u = [b0 + s.begin, b0 + s.begin + s.vrij];
+      else if (s.zijde !== TEGENOVER[zijde]) {
+        // een dwarse steun loopt van `begin` tot `begin + vrij` vanaf achter (links, rechts) of links (achter, voor)
+        const eind = zijde === "voor" || zijde === "rechts";
+        const raakt = eind ? s.begin + s.vrij > dwars - EPS : s.begin < EPS;
+        if (!raakt) continue;
+        const plus = s.zijde === "rechts" || s.zijde === "voor";
+        const rd = plus ? b0 + lengte - s.afstand : b0 + s.afstand;
+        u = plus ? [rd - st, rd] : [rd, rd + st];
+      }
+      if (!u) continue;
+      // de voet (een richel hangt hoger) tot de beklede bovenkant (de vloer van wat erop rust)
+      aansluitingen.push(gebiedVan(u[0], u[1], s.basis + s.voet, s.basis + s.voet + s.hoogte + p));
+    }
+  return { deel, aansluitingen };
+}
+
+/** V398, OP3: het gebied ligt in het deel van de cel en ten minste 8 van elke aansluiting (zoals de 10 tussen twee openingen gemeten). */
+function binnenCelDeel(gb: Gebied, c: CelDeel): boolean {
+  const e = 1e-9;
+  if (gb.x0 < c.deel.x0 - e || gb.x1 > c.deel.x1 + e || gb.y0 < c.deel.y0 - e || gb.y1 > c.deel.y1 + e) return false;
+  return c.aansluitingen.every((a) => tussenGebieden(gb, a) >= OPENING.rand - e);
+}
+
+/** OP3: de afstand tussen twee rechthoeken, zoals bij twee openingen: de grootste vrije ruimte langs x of y (negatief = overlap). */
+const tussenGebieden = (a: Gebied, b: Gebied) => Math.max(b.x0 - a.x1, a.x0 - b.x1, b.y0 - a.y1, a.y0 - b.y1);
 
 /**
  * H27.27, VV5, V366, V379 (0.9.4): de kaders van de vrije gaten over de cellen van de doos heen. Een gat dat al een
@@ -728,6 +853,15 @@ function deurInCel(bron: Deur, n: NiveauMaat, netto: Rechthoek, Hr: number, t: n
  * langs as `langs` (0 = x, 2 = z) van `a0` tot `a1` in de netto ruimte; `ervoor` is het vak aan de andere kant.
  */
 function schotAan(kant: Kant, v: VakCellen, maten: VakMaten, vakken: VakCellen[], ruimte: Ruimte): { id: string; langs: 0 | 2; a0: number; a1: number; ervoor: VakCellen } | undefined {
+  const s = schotLangs(kant, v, maten, vakken, ruimte);
+  return s?.ervoor ? { ...s, ervoor: s.ervoor } : undefined;
+}
+
+/**
+ * H27.25, DH1; H27.27, VV5, V398: het schot aan de zijde `kant` van een vak (zoals `schotAan`), ook als er aan de andere
+ * kant niet precies één vak tegenover het midden ligt (een vrij gat heeft geen cel ervoor nodig). `ervoor` ontbreekt dan.
+ */
+function schotLangs(kant: Kant, v: VakCellen, maten: VakMaten, vakken: VakCellen[], ruimte: Ruimte): { id: string; langs: 0 | 2; a0: number; a1: number; ervoor?: VakCellen } | undefined {
   if (maten.methode !== "doorlopend") return undefined;
   const lengte = maten.richting === "lengte";
   const plus = kant === "rechts" || kant === "voor";
@@ -752,8 +886,7 @@ function schotAan(kant: Kant, v: VakCellen, maten: VakMaten, vakken: VakCellen[]
   if (ruimte.losseWanden?.includes(i)) return undefined;
   const m = (span(v)[0] + span(v)[1]) / 2;
   const ervoor = vakken.find((x) => x.rij === ri && span(x)[0] <= m + EPS && span(x)[1] >= m - EPS);
-  if (!ervoor) return undefined;
-  return { id: `SL${i + 1}`, langs, a0: 0, a1: maten.A, ervoor };
+  return { id: `SL${i + 1}`, langs, a0: 0, a1: maten.A, ...(ervoor ? { ervoor } : {}) };
 }
 
 /**
@@ -925,7 +1058,78 @@ export function doosMatenVan(o: Ontwerp): RuimteMaten {
   // H27.27, SPI3 (b), V381: de acrylspiegel van het deksel F of K3 (alleen de doos zelf)
   const doos = ruimteMaten(m.ruimte, bak.netto, Hi - P, t, P, pasregels(o), [], o.parameters.sl?.waarde ?? 1, m.basis !== "bak" || !!m.deksel, basisSpiegelDikte(m));
   // MG17, MG20, PN2: bij de basis magneet zitten de magneten, de folie of de lus in de voorwand
-  return m.basis === "magneet" ? metSluitingWand(doos, "voor") : doos;
+  // V398: daarna het deel van de plaat van de cel (de laatste weigering van een vrij gat)
+  return metCelDelen(m.basis === "magneet" ? metSluitingWand(doos, "voor") : doos, t, P);
+}
+
+/**
+ * H27.27, VV5, V398 (0.9.4, voorlopig): een vrij gat zonder andere weigering ligt binnen het deel van de plaat dat bij zijn
+ * cel hoort, ten minste 8 van de aansluiting van een schot, drager of richel (`celDeel`) en ten minste 10 van een
+ * magneetinkeping van een ladevanger in dezelfde plaat (`ladeInkepingen`; OP3); anders gatRand. Zonder vrije gaten
+ * verandert er niets (G22).
+ */
+function metCelDelen(doos: RuimteMaten, t: number, p: number): RuimteMaten {
+  if (!doos.vakken.some((v) => v.niveaus.some((c) => c.gaten?.some((g) => !g.weigering)))) return doos;
+  const vakken = doos.vakken as unknown as VakCellen[];
+  const inkepingen = ladeInkepingenIn(doos, t, p);
+  const toets = (v: VakCellen, c: CelMaten, g: VrijGatInCel): VrijGatInCel => {
+    if (g.weigering) return g;
+    const deel = celDeel(g.bron, v, c, doos.maten, vakken, doos.bron, doos.netto, doos.Hr, t, p);
+    if (deel && !binnenCelDeel(g.gebied, deel)) return { ...g, weigering: "gatRand" };
+    const as = plaatAssen(g.bron, v, doos.maten, vakken, doos.bron, doos.netto, t, p);
+    // OP3: ten minste 10 van een magneetinkeping (zoals tussen twee openingen)
+    const hier = as ? inkepingen.filter((k) => k.plaat === g.plaat).map((k) => k.gebied(as.X, as.Y)) : [];
+    if (hier.some((k) => tussenGebieden(g.gebied, k) < OPENING.tussen - 1e-9)) return { ...g, weigering: "gatRand" };
+    return g;
+  };
+  return { ...doos, vakken: doos.vakken.map((v) => ({ ...v, niveaus: v.niveaus.map((c) => (c.gaten?.length ? { ...c, gaten: c.gaten.map((g) => toets(v as unknown as VakCellen, c, g)) } : c)) })) };
+}
+
+/**
+ * MG22, MG9, V398: de magneetinkepingen van de ladevangers in de cellen van de doos, in de plaat achter de lade (de
+ * achtergrens): de wand aan de andere kant als het vak daar de wand raakt, anders het schot aan die zijde. Staat daar een
+ * steun voor (de magneet zit dan in de steun), dan niets. De plaats zoals `bouwLades` en `bouwVangers`: dwars midden in
+ * het ladevak, in de hoogte midden in het vak; in een wand op 0,5 afgerond vanaf haar rand (V176). `gebied` zet de
+ * inkeping (l × b rond het midden) in de assen van de plaat van een gat.
+ */
+function ladeInkepingenIn(doos: RuimteMaten, t: number, p: number): { plaat: string; gebied: (X: (u: number) => number, Y: (y: number) => number) => Gebied }[] {
+  const uit: { plaat: string; gebied: (X: (u: number) => number, Y: (y: number) => number) => Gebied }[] = [];
+  const vakken = doos.vakken as unknown as VakCellen[];
+  const op05 = (x: number) => Math.round(2 * x) / 2;
+  for (const v of vakken)
+    for (const c of v.niveaus as CelMaten[]) {
+      const lc = c.lade;
+      const vanger = lc?.bron.vanger;
+      if (!lc || !vanger || !vangerPast(lc.maten.voorAchter, vanger)) continue;
+      const kant = lc.kant;
+      const achter = TEGENOVER[kant];
+      // de magneet zit in een steun aan de achterzijde (die loopt langs de hele cel)
+      if (v.steunen.some((s) => s.zijde === achter && !s.richel && s.niveau > c.niveau && s.vanaf <= c.niveau)) continue;
+      const langsZ = kant === "voor" || kant === "achter";
+      const [lengte, b0] = langsZ ? [c.netto.lengte, c.x] : [c.netto.breedte, c.y];
+      const [r0, r1, A] = langsZ ? [v.y, v.y + v.h, doos.netto.breedte] : [v.x, v.x + v.b, doos.netto.lengte];
+      const L = lc.maten.lengte;
+      const H = lc.maten.hoogte;
+      const A0 = b0 + (lc.vak.van ?? (lengte - lc.vak.lengte) / 2) + (lc.vak.lengte - L) / 2;
+      const y0 = c.vloer + (lc.vak.hoogte - H) / 2;
+      const ink = inkepingVan(moduleMagneet(vanger));
+      const wand = achter === "voor" || achter === "rechts" ? r1 > A - EPS : r0 < EPS;
+      let plaat: string;
+      if (wand) plaat = WAND[achter];
+      else {
+        const s = schotLangs(achter, v, doos.maten, vakken, doos.bron);
+        if (!s) continue;
+        plaat = s.id;
+      }
+      // in een wand op 0,5 vanaf haar rand (de wereldas; B: p + t buiten de ruimte, C: p); in een schot het midden
+      const rand = langsZ ? p + t : p;
+      for (const q of vangerPlaatsen(L, H, vanger)) {
+        const u = wand ? op05(A0 + q.x + rand) - rand : A0 + q.x;
+        const y = wand ? op05(t + p + y0 + q.y) - t - p : y0 + q.y;
+        uit.push({ plaat, gebied: (X, Y) => ({ x0: Math.min(X(u - ink.l / 2), X(u + ink.l / 2)), x1: Math.max(X(u - ink.l / 2), X(u + ink.l / 2)), y0: Y(y) - ink.b / 2, y1: Y(y) + ink.b / 2 }) });
+      }
+    }
+  return uit;
 }
 
 /**
