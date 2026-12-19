@@ -22,7 +22,7 @@ const tussen = (van: string, tot?: string) => {
   return heel.slice(a, b < 0 ? undefined : b);
 };
 const h2725 = tussen("### 27.25 Dek, deur en wand", "### 27.26");
-const h2726 = tussen("### 27.26 Besluiten 0.9.3", "## 28. Magneetsluiting");
+const h2726 = tussen("### 27.26 Besluiten 0.9.3", "### 27.27");
 const stand = heel.split(/\r?\n/).find((r) => r.startsWith("**Stand 0.9.3**")) ?? "";
 const rij = (deel: string, c: string) => deel.split(/\r?\n/).find((r) => r.startsWith(`| ${c} |`)) ?? "";
 const reeks = (v: string, a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => `${v}${a + i}`);
@@ -347,9 +347,12 @@ describe("27.25 en 27.26: het gegevensmodel en de besluiten", () => {
     expect(r, v).toMatch(/^\| V\d+ \| Herstel \((O|PH)-093-\d+/);
     expect(r.split("|").length).toBeGreaterThanOrEqual(6);
   });
-  it("het hoogste V-nummer van het regeldocument is dat van het herstel na stap I; V335 is vervallen (G22)", () => {
-    const nummers = [...heel.matchAll(/\| V(\d+) \|/g)].map((m) => Number(m[1]));
+  it("het hoogste V-nummer van 0.9.3 is dat van het herstel na stap I; ronde 0.9.3 (27.28) gaat verder; V335 is vervallen (G22)", () => {
+    const nummers = [...h2726.matchAll(/\| V(\d+) \|/g)].map((m) => Number(m[1]));
     expect(Math.max(...nummers)).toBe(HERSTEL_TOT);
+    // ronde 0.9.3 "vrije vorm" (versie 0.9.4) begint bij het volgende nummer (W6; tests/h27-094.test.ts)
+    const later = [...heel.slice(heel.indexOf("### 27.27"), heel.indexOf("## 28. Magneetsluiting")).matchAll(/\| V(\d+) \|/g)].map((m) => Number(m[1]));
+    expect(Math.min(...later)).toBe(HERSTEL_TOT + 1);
     expect(rij(h2726, "V335")).toContain("Vervallen");
   });
   it("de verschillen met het bouwplan (E2) staan als besluit: KT2, KT3, SF3, LW2 en DT7", () => {
