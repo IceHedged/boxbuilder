@@ -437,7 +437,8 @@ function klepstopNotities(c: ReceptContext, vlakId: string | undefined): Tekst[]
       const maat = `${g(LINT.breedte)} × ${g(ks.lengte)}`;
       const n = String(e.linten.length);
       if (/\.(onderzijde|binnen)$/.test(vlak.id) && ids.has(e.blok)) {
-        if (zijkantEerst) uit.push(zin("klepstop.lintKlepLos", { l: g(LINT.lijm), a: g(ks.a) }));
+        // V348: de klep komt pas als laatste aan de beurt, in de doos: de doos ligt op de kant van het scharnier
+        if (zijkantEerst) uit.push(zin("klepstop.doosOpScharnier"), zin("klepstop.lintKlepLos", { l: g(LINT.lijm), a: g(ks.a) }));
         else uit.push(zin("klepstop.lintKlep", { n, maat, l: g(LINT.lijm), a: g(ks.a) }), zin("klepstop.lintLos"));
       }
       for (const x of gast) {

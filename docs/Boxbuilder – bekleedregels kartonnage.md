@@ -2882,7 +2882,7 @@ Alle pasregels gelden **na** het bekleden; de app telt p al mee. Door het afrond
 
 **Stand 0.9.2** (bouwplan 0.9, ronde 0.9.1 "materiaal", versie 0.9.2; de rijen hierboven blijven staan). F8a (eigen borddikte, MR10) is DI1–DI6 en F11c (looprichting en tegenkasjeren, I12) is LP1–LP3 en TG1–TG2, in 27.23; de besluiten in 27.24 (V297–V315; akkoord bij STOP 1, 2 en 3).
 
-**Stand 0.9.3** (bouwplan 0.9, ronde 0.9.2 "dek, deur en wand", versie 0.9.3; de rijen hierboven blijven staan). F1 (klepstop, valse bodem, schuifdeksel, valklep) is KT1–KT4, VZ1–VZ4, SF1–SF4 en VL1–VL3; F4a (deurtje in een schot, 30.2) is DH1–DH4; F11a (losse tussenwand, I3) is LW1–LW4; de bouwstenen lint en geleider zijn LI1, LI2 en GL1; alle in 27.25. De voorlopige besluiten staan in 27.26 (V316–V347; V335 vervallen).
+**Stand 0.9.3** (bouwplan 0.9, ronde 0.9.2 "dek, deur en wand", versie 0.9.3; de rijen hierboven blijven staan). F1 (klepstop, valse bodem, schuifdeksel, valklep) is KT1–KT4, VZ1–VZ4, SF1–SF4 en VL1–VL3; F4a (deurtje in een schot, 30.2) is DH1–DH4; F11a (losse tussenwand, I3) is LW1–LW4; de bouwstenen lint en geleider zijn LI1, LI2 en GL1; alle in 27.25. De voorlopige besluiten staan in 27.26 (V316–V348; V335 vervallen).
 
 ### 27.11 Botsingen met het plan en de mockup
 
@@ -3411,6 +3411,7 @@ De gebruiker is akkoord met elk voorstel. Bij V2 geldt: zo laten, en het draagvl
 | V345 | Stap F. N45: het stuk van een SG-schot boven de opening hoort bij de gastheer van zijn schot (zijn eerste stuk). Zonder dit ging het naar het deksel en ontstond een kring in de bouwvolgorde. | – | DH2 |
 | V346 | Stap F. GP4: een knop op een deurtje dat recht (90°) open staat, meet langs de gedraaide plaat en hangt aan de buitenkant. Het beeld kiest de camera die de knop ziet (BC2b). Een schuine stand (110°) blijft zoals vroeger (G22). | – | GP4, DH4 |
 | V347 | Stap F. N52, BC30 (V320): een stand waarin het onderdeel geen star geheel is, verliest van een stand die wat vastzit wel bijzet. Zo staat de doos bij de onderzijde van een klep met een klepstop. | – | KT1, N52 |
+| V348 | Stap G (MT57, O-093-11). KT1, V320: bij de onderzijde van een klep met een klepstop ligt de doos op de kant van het scharnier. De klep staat 90° open en ligt plat, onderkant boven; de scharniersteun hoort bij de doos. Geen omdraaien. Notitie `klepstop.doosOpScharnier`. | – | KT1, N52 |
 
 ## 28. Magneetsluiting (vanaf 0.8.5)
 

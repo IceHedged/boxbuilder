@@ -711,7 +711,7 @@
      "soort": "lijmen",
      "zin": "Leg vel P13 plat naast de klep, lijmkant boven, en smeer het in.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "rest": ["KL1a", "KS1a"]
@@ -722,7 +722,7 @@
      "soort": "plaatsen",
      "zin": "Leg vel P13 op KL1, op de merktekens, en wrijf het glad.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "rest": ["KL1a", "KS1a"]
@@ -733,7 +733,7 @@
      "soort": "vouwen",
      "zin": "Vouw de lange zijden om en wrijf aan.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "rest": ["KL1a", "KS1a"],
@@ -745,7 +745,7 @@
      "soort": "vouwen",
      "zin": "Vouw de korte zijden om en stop de hoekvouw in.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "rest": ["KL1a", "KS1a"],
@@ -768,7 +768,7 @@
      "soort": "lijmen",
      "zin": "Leg vel P15 plat naast de klep, lijmkant boven, en smeer het in.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "rest": ["KL1a", "KS1a"]
@@ -779,7 +779,7 @@
      "soort": "plaatsen",
      "zin": "Leg vel P15 op KS1, op de merktekens, en wrijf het glad.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "rest": ["KL1a", "KS1a"],
@@ -791,7 +791,7 @@
      "soort": "vouwen",
      "zin": "Vouw de omslag naar binnen en wrijf aan.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "rest": ["KL1a", "KS1a"],
@@ -803,7 +803,7 @@
      "soort": "vouwen",
      "zin": "Vouw het vel om de onderrand en wrijf aan.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "rest": ["KL1a", "KS1a"]
@@ -825,7 +825,7 @@
      "soort": "omdraaien",
      "zin": "Draai de klep om.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "actie": ["KL1a", "KS1a"]
@@ -836,7 +836,7 @@
      "soort": "lijmen",
      "zin": "Lijm strook P16 binnen, 10 mm op elke plaat.",
      "camera": {
-      "kijk": "boven-achter-rechts",
+      "kijk": "boven-achter-links",
       "omgedraaid": true
      },
      "delen": {
@@ -848,7 +848,7 @@
      "soort": "aandrukken",
      "zin": "Wrijf de binnenstrook P16 aan, ook in de vouw.",
      "camera": {
-      "kijk": "boven-achter-rechts",
+      "kijk": "boven-achter-links",
       "omgedraaid": true
      },
      "delen": {
@@ -871,7 +871,7 @@
      "soort": "lijmen",
      "zin": "Vouw het lipje dubbel. Lijm 15 mm midden op de rand; 15 mm steekt uit.",
      "camera": {
-      "kijk": "boven-achter-rechts",
+      "kijk": "boven-achter-links",
       "omgedraaid": true
      },
      "delen": {
@@ -885,7 +885,7 @@
      "soort": "omdraaien",
      "zin": "Draai de klep terug.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "actie": ["KL1a", "KS1a", "klep.scharnier:a", "klep.scharnier:b", "lipje.KL1a.onder", "lipje.KL1a.vrij"]
@@ -1952,67 +1952,27 @@
    "beelden": [
     {
      "id": "27a",
-     "soort": "omdraaien",
-     "zin": "Draai de klep om.",
+     "soort": "lijmen",
+     "zin": "Leg vel P14 plat naast de klep, lijmkant boven, en smeer het in.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-achter-links",
+      "omgedraaid": true
      },
      "delen": {
-      "actie": ["KL1a", "KS1a", "lipje.KL1a.onder", "lipje.KL1a.rand", "lipje.KL1a.boven", "klep.scharnier:a", "klep.scharnier:b"],
-      "rest": ["A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "B2-g6", "B2-g7", "B2-g8", "C2", "deurtje.scharnier.buiten:a", "deurtje.scharnier.binnen:a", "SK1", "SK2", "ST1a", "ST1b", "ST2a", "ST2b", "ST3a", "ST3b", "DE1a", "lipje.DE1a.onder", "lipje.DE1a.rand", "lipje.DE1a.boven", "deurtje.scharnier.buiten:b", "deurtje.scharnier.binnen:b", "AS1a"],
-      "geest": ["B1"]
+      "rest": ["KL1a", "lipje.KL1a.onder", "lipje.KL1a.rand", "lipje.KL1a.boven", "klep.scharnier:a", "ST1a", "ST1b", "A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "B2-g6", "B2-g7", "B2-g8", "C2", "deurtje.scharnier.buiten:a", "deurtje.scharnier.binnen:a", "SK1", "SK2", "ST2a", "ST2b", "ST3a", "ST3b", "DE1a", "lipje.DE1a.onder", "lipje.DE1a.rand", "lipje.DE1a.boven", "deurtje.scharnier.buiten:b", "deurtje.scharnier.binnen:b", "AS1a", "KS1a", "klep.scharnier:b"],
+      "geest": ["ST1a", "A", "C1"]
      }
     },
     {
      "id": "27b",
-     "soort": "lijmen",
-     "zin": "Leg vel P14 plat naast de klep, lijmkant boven, en smeer het in.",
-     "camera": {
-      "kijk": "boven-achter-rechts",
-      "omgedraaid": true
-     },
-     "delen": {
-      "rest": ["KL1a", "KS1a", "lipje.KL1a.onder", "lipje.KL1a.rand", "lipje.KL1a.boven", "klep.scharnier:a", "klep.scharnier:b", "A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "B2-g6", "B2-g7", "B2-g8", "C2", "deurtje.scharnier.buiten:a", "deurtje.scharnier.binnen:a", "SK1", "SK2", "ST1a", "ST1b", "ST2a", "ST2b", "ST3a", "ST3b", "DE1a", "lipje.DE1a.onder", "lipje.DE1a.rand", "lipje.DE1a.boven", "deurtje.scharnier.buiten:b", "deurtje.scharnier.binnen:b", "AS1a"],
-      "geest": ["A"]
-     }
-    },
-    {
-     "id": "27c",
-     "soort": "lijmen",
-     "zin": "Leg vel P14 plat naast de klep, lijmkant boven, en smeer het in.",
-     "camera": {
-      "kijk": "boven-voor-links",
-      "omgedraaid": true,
-      "vanAchter": true
-     },
-     "delen": {
-      "rest": ["KL1a", "KS1a", "lipje.KL1a.onder", "lipje.KL1a.rand", "lipje.KL1a.boven", "klep.scharnier:a", "klep.scharnier:b", "A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "B2-g6", "B2-g7", "B2-g8", "C2", "deurtje.scharnier.buiten:a", "deurtje.scharnier.binnen:a", "SK1", "SK2", "ST1a", "ST1b", "ST2a", "ST2b", "ST3a", "ST3b", "DE1a", "lipje.DE1a.onder", "lipje.DE1a.rand", "lipje.DE1a.boven", "deurtje.scharnier.buiten:b", "deurtje.scharnier.binnen:b", "AS1a"]
-     }
-    },
-    {
-     "id": "27d",
      "soort": "plaatsen",
      "zin": "Leg vel P14 op KL1, op de merktekens, en wrijf het glad.",
      "camera": {
-      "kijk": "boven-achter-rechts",
+      "kijk": "boven-achter-links",
       "omgedraaid": true
      },
      "delen": {
-      "rest": ["KL1a", "KS1a", "lipje.KL1a.onder", "lipje.KL1a.rand", "lipje.KL1a.boven", "klep.scharnier:a", "klep.scharnier:b", "A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "B2-g6", "B2-g7", "B2-g8", "C2", "deurtje.scharnier.buiten:a", "deurtje.scharnier.binnen:a", "SK1", "SK2", "ST1a", "ST1b", "ST2a", "ST2b", "ST3a", "ST3b", "DE1a", "lipje.DE1a.onder", "lipje.DE1a.rand", "lipje.DE1a.boven", "deurtje.scharnier.buiten:b", "deurtje.scharnier.binnen:b", "AS1a"],
-      "geest": ["A", "B2-g1", "B2-g4", "SK1", "ST1b"]
-     }
-    },
-    {
-     "id": "27e",
-     "soort": "omdraaien",
-     "zin": "Draai de klep terug.",
-     "camera": {
-      "kijk": "boven-achter-rechts"
-     },
-     "delen": {
-      "actie": ["KL1a", "KS1a", "lipje.KL1a.onder", "lipje.KL1a.rand", "lipje.KL1a.boven", "klep.scharnier:a", "klep.scharnier:b"],
-      "rest": ["A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "B2-g6", "B2-g7", "B2-g8", "C2", "deurtje.scharnier.buiten:a", "deurtje.scharnier.binnen:a", "SK1", "SK2", "ST1a", "ST1b", "ST2a", "ST2b", "ST3a", "ST3b", "DE1a", "lipje.DE1a.onder", "lipje.DE1a.rand", "lipje.DE1a.boven", "deurtje.scharnier.buiten:b", "deurtje.scharnier.binnen:b", "AS1a"],
-      "geest": ["B1"]
+      "rest": ["KL1a", "lipje.KL1a.onder", "lipje.KL1a.rand", "lipje.KL1a.boven", "klep.scharnier:a", "ST1a", "ST1b", "A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "B2-g6", "B2-g7", "B2-g8", "C2", "deurtje.scharnier.buiten:a", "deurtje.scharnier.binnen:a", "SK1", "SK2", "ST2a", "ST2b", "ST3a", "ST3b", "DE1a", "lipje.DE1a.onder", "lipje.DE1a.rand", "lipje.DE1a.boven", "deurtje.scharnier.buiten:b", "deurtje.scharnier.binnen:b", "AS1a", "KS1a", "klep.scharnier:b"]
      }
     }
    ]
@@ -2087,9 +2047,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "5bb2426aef9f4b94",
+  "hash": "4122c94703364099",
   "stappen": 29,
-  "beelden": 104,
+  "beelden": 101,
   "fouten": []
  }
 }

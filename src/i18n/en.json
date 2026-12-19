@@ -3481,5 +3481,6 @@
   "deel.modulair.GE#": "Guide",
   "deel.modulair.TW#": "Loose divider",
   "deel.modulair.GW#": "Guide of the loose divider",
-  "deel.modulair.SG#": "Divider with door opening"
+  "deel.modulair.SG#": "Divider with door opening",
+  "klepstop.doosOpScharnier": "Lay the box on its hinge side: the flap lies open, underside up."
 }

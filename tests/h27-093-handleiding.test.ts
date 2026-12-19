@@ -24,17 +24,26 @@ describe("27.25 KT1 (V343, V320): het lint van de klepstop in de handleiding", (
       ["klepstop.lintZijkantEerst", { n: "1", maat: "8 × 109", l: "20", deel: "ST1a", h: "30" }],
       ["klepstop.lintLos", {}],
     ]);
-    expect(notities("klep.binnen:klep.onderzijde").map((z) => [z.sleutel, z.waarden])).toEqual([["klepstop.lintKlepLos", { l: "20", a: "30" }]]);
+    expect(notities("klep.binnen:klep.onderzijde").map((z) => [z.sleutel, z.waarden])).toEqual([["klepstop.doosOpScharnier", {}], ["klepstop.lintKlepLos", { l: "20", a: "30" }]]);
     // V320: deksteun bekleden → klep in de cel → onderzijde van de klep (als laatste)
     const nr = (id: string) => m.stappen.findIndex((s) => s.id === id);
     expect(nr("steunen.bak.1.buiten:steunen.bak.1")).toBeGreaterThanOrEqual(0);
     expect(nr("steunen.bak.1.buiten:steunen.bak.1")).toBeLessThan(nr("samen.klepPlaatsen.klep"));
     expect(nr("samen.klepPlaatsen.klep")).toBeLessThan(nr("klep.binnen:klep.onderzijde"));
   });
-  it("V347: in de stap van de onderzijde staat de doos erbij (BC30)", () => {
+  it("V347, V348: in de stap van de onderzijde staat de doos erbij (BC30), op haar achterkant; de klep ligt open, onderzijde boven", () => {
     const m = beeldmodel("klepstop");
     const s = m.stappen.find((x) => x.id === "klep.binnen:klep.onderzijde")!;
-    for (const b of s.beelden) expect(b.delen.some((d) => d.blok.id === "ST1a")).toBe(true);
+    // (niet omdraaien: de klep ligt al open)
+    expect(s.beelden.map((b) => b.soort)).not.toContain("omdraaien");
+    for (const b of s.beelden) {
+      expect(b.delen.some((d) => d.blok.id === "ST1a")).toBe(true);
+      const blok = (id: string) => b.delen.find((d) => d.blok.id === id)!.blok;
+      const dikte = (id: string) => [0, 1, 2].map((i) => blok(id).max[i]! - blok(id).min[i]!);
+      // de klep ligt plat (haar dikte omhoog); de bodem A staat rechtop (de doos ligt op haar achterkant)
+      expect(Math.min(...dikte("KL1a"))).toBeCloseTo(dikte("KL1a")[1]!, 6);
+      expect(dikte("A")[1]).toBeGreaterThan(30);
+    }
   });
 });
 

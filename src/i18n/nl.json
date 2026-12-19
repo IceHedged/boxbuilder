@@ -3481,5 +3481,6 @@
   "deel.modulair.GE#": "Geleider",
   "deel.modulair.TW#": "Losse tussenwand",
   "deel.modulair.GW#": "Geleider van de losse wand",
-  "deel.modulair.SG#": "Schot met deuropening"
+  "deel.modulair.SG#": "Schot met deuropening",
+  "klepstop.doosOpScharnier": "Leg de doos op de kant van het scharnier: de klep ligt open, onderkant boven."
 }
