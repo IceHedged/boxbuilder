@@ -14,6 +14,7 @@ import { VOORBEELDEN, voorbeeld, type VoorbeeldNaam } from "../src/boxbuilder/ke
 import type { Ontwerp, Vak } from "../src/boxbuilder/kern/ontwerp";
 import type { Hulpmiddel } from "../src/boxbuilder/kern/templates/type";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
+import { kanToepassen, pasToe } from "../src/boxbuilder/kern/modulair/gereedschap";
 import { STANDAARD_VOORWERPEN } from "../src/boxbuilder/kern/voorwerpen";
 import nl from "../src/i18n/nl.json";
 import en from "../src/i18n/en.json";
@@ -219,6 +220,17 @@ describe("27.27, V379, V388: elke nieuwe code heeft een tekst met reden en remed
     expect(NL["weiger.plateauGat.reden"]).toContain("8");
     expect(EN["weiger.plateauHoog.remedie"]).toBe("Make the box taller.");
   });
+  it("de teksten zeggen wat er mis is en waar: V387 (niet in een losse bak), BE1 (één per cel), V388 (het niveau)", () => {
+    expect(NL["weiger.plateauCel.reden"]).toContain("niet in een losse bak");
+    expect(NL["weiger.plateauCel.reden"]).toContain("één plateau per cel");
+    expect(EN["weiger.plateauCel.reden"]).toContain("not in a loose tray");
+    // de reden beschrijft de fout, niet de regel
+    expect(NL["weiger.gatKlein.reden"]).toBe("Het gat is in een richting kleiner dan 20 mm.");
+    expect(EN["weiger.gatKlein.reden"]).toBe("The hole is smaller than 20 mm in one direction.");
+    // zoals de bestaande kadermeldingen: vak en niveau (voorwerpMaat gaat over de maat van de doos, VM2: geen niveau)
+    for (const c of ["gatRand", "gatKlein", "gatDeur", "gatVorm", "spiegelRand", "spiegelDek", "spiegelVenster", "spiegelKnop", "plateauCel", "plateauHoog", "plateauLagen", "plateauGat"]) expect(NL[`melding.kader-${c}`], c).toContain("niveau {niveau}");
+    expect(NL["melding.voorwerpNiveau"]).toContain("{niveau}");
+  });
   it("de woorden van V363: acrylspiegel, plateau van grijsbord", () => {
     for (const c of ["spiegelRand", "spiegelDek", "spiegelVenster", "spiegelKnop"]) expect(NL[`weiger.${c}.reden`], c).toMatch(/acrylspiegel/i);
     for (const c of ["plateauCel", "plateauHoog", "plateauLagen", "plateauGat", "celPlateau"]) expect(NL[`weiger.${c}.reden`], c).toMatch(/plateau/);
@@ -233,5 +245,23 @@ describe("27.27: de typen (de typecontrole toetst ze; hier hun vorm)", () => {
     const dek: Dek = { soort: "klep" };
     expect([gat.vorm?.vorm, oud.vorm, hulp.omtrek, dek.acrylspiegel]).toEqual(["cirkel", undefined, "rechthoek", undefined]);
     expect(alsVorm({ vorm: "cirkel", x: 0, y: 0, l: 10, b: 10, soort: "open" })).toMatchObject({ vorm: "cirkel" });
+  });
+});
+
+describe("V379, BE1: een losse bak, lade of inzet in een cel met een plateau wordt geweigerd (celPlateau)", () => {
+  const metPlateau = (): Ontwerp => {
+    const o = voorbeeld("leeg");
+    o.modulair!.ruimte.inhoud["0.0"] = [{ module: { soort: "plateau", type: "bed", lagen: 2 } }];
+    return o;
+  };
+  it.each([{ soort: "bak" as const }, { soort: "lade" as const }, { soort: "inzet" as const }])("$soort: weiger.celPlateau met reden en remedie", (g) => {
+    const w = kanToepassen(metPlateau(), g, "0.0.0");
+    expect(w && w.reden).toBe("weiger.celPlateau.reden");
+    expect(w && w.remedie).toBe("weiger.celPlateau.remedie");
+  });
+  it("het plateau blijft staan (een losse bak vervangt het niet)", () => {
+    const o = metPlateau();
+    expect("reden" in pasToe(o, { soort: "bak" }, "0.0.0")).toBe(true);
+    expect(o.modulair!.ruimte.inhoud["0.0"]![0]!.module?.soort).toBe("plateau");
   });
 });

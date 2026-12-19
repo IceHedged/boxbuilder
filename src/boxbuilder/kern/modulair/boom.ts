@@ -296,6 +296,8 @@ export type Module = LosseBak | Lade | Inzet | Plateau;
 
 /** IZ11, IZ12 (MD18): de inzet in een cel. */
 export const inzetIn = (n: Niveau | undefined): Inzet | undefined => (n?.module?.soort === "inzet" ? n.module : undefined);
+// BE1, V379: het plateau van grijsbord in de cel (één ding per cel)
+export const plateauIn = (n: Niveau | undefined): Plateau | undefined => (n?.module?.soort === "plateau" ? n.module : undefined);
 
 /** De losse bak in een cel (geen lade). */
 export const bakIn = (n: Niveau | undefined): LosseBak | undefined => (n?.module?.soort === "bak" ? n.module : undefined);

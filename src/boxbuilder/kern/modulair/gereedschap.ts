@@ -5,7 +5,7 @@ import { bewerk, type Bewerking } from "../bouwstenen/vakindeling";
 import { EEN_VAK } from "../templates/lades";
 import type { Ontwerp, Parameter, Vakindeling } from "../ontwerp";
 import type { Uitsnede } from "../bouwstenen/inzet";
-import { BAK_GREPEN, bakGreep, bakIn, celOp, deurIn, DIKTEN, inzetIn, herindeel, KADERS, DEK_GREPEN, dekGrepen, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, ruimteOp, STANDAARD_MODULAIR, wijzigNiveaus, wijzigRuimte, type BakGreep, type Dek, type DekGreep, type Deur, type DeurGreep, type DeurScharnier, type KlepStop, type DragerSoort, type DragerZijden, type Inzet, type Kant, type KnopMaat, type LadeGreep, type LosseBak, type ModuleMagneet, type Modulair, type Niveau, type Ruimte } from "./boom";
+import { BAK_GREPEN, bakGreep, bakIn, celOp, deurIn, DIKTEN, inzetIn, plateauIn, herindeel, KADERS, DEK_GREPEN, dekGrepen, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, ruimteOp, STANDAARD_MODULAIR, wijzigNiveaus, wijzigRuimte, type BakGreep, type Dek, type DekGreep, type Deur, type DeurGreep, type DeurScharnier, type KlepStop, type DragerSoort, type DragerZijden, type Inzet, type Kant, type KnopMaat, type LadeGreep, type LosseBak, type ModuleMagneet, type Modulair, type Niveau, type Ruimte } from "./boom";
 import { alleRuimteMaten, buitenwanden, cellenVan, doosMaten, vakInDoos } from "./cellen";
 import { celHaaks, MAGNEET_CEL, vrijeZijde } from "./module/klep";
 import { MAGNEET_STANDAARD } from "../bouwstenen/magneet";
@@ -399,6 +399,8 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
         case "inzet":
           // IZ12: één inzet (of één module) per cel; niet in een cel met een lade, een losse bak of een eigen ruimte
           if (inzetIn(cel.niveau)) return weiger("celInzet");
+          // BE1, V379: niet in een cel met een plateau
+          if (plateauIn(cel.niveau)) return weiger("celPlateau");
           if (bak) return weiger("celVol");
           if (ladeIn(cel.niveau)) return weiger("celLade");
           if (cel.niveau.ruimte) return weiger("eigenRuimte");
@@ -430,6 +432,8 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
           if (bak) return weiger("celVol");
           // IZ12 (bouwplan 0.8.7): één ding per cel
           if (inzetIn(cel.niveau)) return weiger("celInzet");
+          // BE1, V379: één ding per cel; een losse bak vervangt het plateau niet
+          if (plateauIn(cel.niveau)) return weiger("celPlateau");
           if (ladeIn(cel.niveau)) return weiger("celLade");
           // DR10 (bouwplan 0.8.6): een cel met een eigen ruimte heeft zelf geen module; de bak gaat in een van haar vakken
           if (cel.niveau.ruimte) return weiger("eigenRuimte");
@@ -690,6 +694,8 @@ function metLade(o: Ontwerp, m: Modulair, pad: string, kant?: Kant): Modulair | 
   if (cel.bakken > 1) return weiger("ladeVakken");
   if (bakIn(cel.niveau)) return weiger("celVol");
   if (inzetIn(cel.niveau)) return weiger("celInzet");
+  // BE1, V379: geen lade in een cel met een plateau
+  if (plateauIn(cel.niveau)) return weiger("celPlateau");
   // DR10, LC2: een cel met een eigen ruimte heeft geen lade
   if (cel.niveau.ruimte) return weiger("ladeVakken");
   const doos = doosMaten({ ...o, modulair: m });
