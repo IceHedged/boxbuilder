@@ -3436,7 +3436,7 @@
   "box.deur.scharnier.boven": "Boven",
   "weiger.losseWandGeen.reden": "Hier ligt geen doorlopend schot tussen twee rijen.",
   "weiger.losseWandGeen.remedie": "Kies een vakindeling met ten minste twee rijen.",
-  "weiger.klepstopKlep.reden": "Een klepstop hoort bij een klep, een valklep, het deksel van de scharnierdoos of de voorklep van de magneetdoos.",
+  "weiger.klepstopKlep.reden": "Een klepstop hoort bij een klep, een valklep of het deksel van de scharnierdoos of de magneetdoos.",
   "weiger.klepstopKlep.remedie": "Kies eerst een klep.",
   "weiger.klepstopBereik.reden": "De openingshoek van een klepstop ligt tussen {min}° en {max}°; het lint is er één of twee.",
   "weiger.klepstopBereik.remedie": "Kies een hoek tussen {min}° en {max}°.",

@@ -114,11 +114,11 @@ describe("27.25 KT1: de klepstop van de basis (Modulair.klepstop)", () => {
     expect(r.band).toContainEqual({ code: "klepstop", lengte: 109, breedte: 8, aantal: 2 });
     expect(kaderFouten({ ...o, modulair: { ...o.modulair!, klepstop: { hoek: 110 } } }).map((f) => f.code)).toContain("klepstopHoek");
   });
-  it("de basis magneet: de voorklep K4 (vrij tot 90°) stopt op 90° of eerder", () => {
+  it("de basis magneet (V356, O-093-13): het deksel K3 (vrij tot 105°) krijgt de klepstop; de voorklep K4 opent tot 90°", () => {
     const o = voorbeeld("magneetLade", "nl");
     const r = berekenTemplate({ ...o, modulair: { ...o.modulair!, klepstop: {} } });
-    expect(r.modulair!.klepstop).toMatchObject({ scharnier: "K4", hoek: 90 });
-    expect(graad(Math.abs(r.scharnieren!.find((s) => s.id === "K4")!.hoek))).toBeLessThanOrEqual(90);
+    expect(r.modulair!.klepstop).toMatchObject({ scharnier: "K3", hoek: 100 });
+    expect(graad(Math.abs(r.scharnieren!.find((s) => s.id === "K4")!.hoek))).toBe(90);
   });
 });
 

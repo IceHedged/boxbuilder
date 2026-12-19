@@ -1,0 +1,90 @@
+// H27.25, 27.26 (bouwplan 0.9, ronde 0.9.2, versie 0.9.3; herstel na stap I, docs/status/0.9.4-overdracht.md tabel A):
+// de open punten van 0.9.3 die alleen de functies van 0.9.3 raken (G22). Elk besluit V356 … staat in 27.26.
+import { describe, expect, it } from "vitest";
+import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
+import { klepstopKeuzes, klepstopLinten } from "../src/boxbuilder/kern/modulair/bediening";
+import { kaderFouten } from "../src/boxbuilder/kern/modulair/kaders";
+import { isWeigering, pasToe, type Gereedschap } from "../src/boxbuilder/kern/modulair/gereedschap";
+import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
+import { berekenTemplate } from "../src/boxbuilder/kern/templates";
+import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { matrix093DekDeurWand } from "./helpers/composities";
+
+const doe = (o: Ontwerp, g: Gereedschap, pad: string): Ontwerp => {
+  const uit = pasToe(o, g, pad);
+  if (isWeigering(uit)) throw new Error(uit.reden);
+  return uit;
+};
+const graad = (rad: number) => Math.round(((rad * 180) / Math.PI) * 10) / 10;
+const uitMatrix = (id: string) => matrix093DekDeurWand().find((c) => c.id === id)!.maak();
+
+describe("27.26 V356 (O-093-13): de klepstop van de basis magneet op het deksel K3, de voorklep K4 zonder lint", () => {
+  const o = voorbeeld("magneetLade", "nl");
+  const m = { ...o, modulair: { ...o.modulair!, klepstop: {} } };
+  const r = berekenTemplate(m);
+  it("KT1, KT2: het lint hangt aan K3 (vrij tot 105°, MG16), standaard 100°: L = 69, de klep stopt op 99,1°", () => {
+    expect(r.modulair!.klepstop).toMatchObject({ scharnier: "K3", hoek: 100, L: 69 });
+    expect(graad(Math.abs(r.scharnieren!.find((s) => s.id === "K3")!.hoek))).toBe(99.1);
+    // MG21: K4 opent eerst, tot 90°, en heeft geen lint
+    expect(graad(Math.abs(r.scharnieren!.find((s) => s.id === "K4")!.hoek))).toBe(90);
+  });
+  it("de punten: van de onderkant van K3 (a van de as) naar de binnenkant van de zijwand van de bak (b onder, c vóór de as)", () => {
+    const ks = r.modulair!.klepstop!;
+    const A = r.blokken.find((b) => b.id === "A")!;
+    const K3 = r.blokken.find((b) => b.id === "K3")!;
+    expect(ks.punten!.length).toBe(ks.linten);
+    expect(ks.punten![0]!.zijkant[0]).toBe(A.min[0]);
+    for (const p of ks.punten!) {
+      expect(p.klep[1]).toBe(K3.min[1]);
+      expect(p.zijkant[1]).toBeCloseTo(K3.min[1] - ks.b, 6);
+      expect(p.klep[2]).toBeCloseTo(p.zijkant[2], 6);
+    }
+  });
+  it("3D: de linten hangen aan het scharnier K3", () => {
+    const l = klepstopLinten(berekenTemplate(doe(o, { soort: "klepstop", klepstop: {} }, "")));
+    expect(l.length).toBeGreaterThan(0);
+    expect(new Set(l.map((x) => x.draai))).toEqual(new Set(["K3"]));
+  });
+  it("KT4: de hoek tot 105° gaat; 110° wordt geweigerd; de chip toont de hoek van de kern", () => {
+    expect(kaderFouten({ ...o, modulair: { ...o.modulair!, klepstop: { hoek: 105 } } }).map((f) => f.code)).not.toContain("klepstopHoek");
+    expect(kaderFouten({ ...o, modulair: { ...o.modulair!, klepstop: { hoek: 110 } } }).map((f) => f.code)).toContain("klepstopHoek");
+    expect(klepstopKeuzes(m, "")!.hoek.waarde).toBe(r.modulair!.klepstop!.hoek);
+  });
+  it("de handleiding: het eind op de zijwand vóór binnen bekleden, het losse eind op het deksel als de bak in de kast staat", () => {
+    const d = uitMatrix("modulair-ddw-013@klein");
+    expect(d.modulair!.basis).toBe("magneet");
+    expect(d.modulair!.klepstop).toBeDefined();
+    const bm = maakBeeldmodel(d, berekenTemplate(d), { camera: false }).model;
+    const notities = (id: string) => (bm.stappen.find((s) => s.id === id)?.nodig.notities ?? []).map((z) => z.sleutel).filter((s) => s.startsWith("klepstop."));
+    expect(notities("bak.binnen:bak.binnen")).toContain("klepstop.lintZijkantEerst");
+    expect(notities("samen.bakOpKast")).toEqual(["klepstop.lintDeksel"]);
+  });
+});
+
+describe("27.26 V357 (PH-093-2): het klaar-beeld van de valse bodem en de losse wand zonder pijl en zonder actiecontour", () => {
+  const beelden = (o: Ontwerp) => maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model.stappen.flatMap((s) => s.beelden);
+  const ddw = beelden(voorbeeld("dekDeurWand", "nl"));
+  it("de valse bodem: 'Klaar: … ligt los' is een beeld controleren, zonder pijl en zonder actie; de bovenkant is het doel", () => {
+    const b = ddw.find((x) => x.zin.sleutel === "beeld.valsLigt")!;
+    expect(b.soort).toBe("controleren");
+    expect(b.pijlen).toEqual([]);
+    expect(b.delen.some((d) => d.rol === "actie")).toBe(false);
+    expect(b.doel!.length).toBeGreaterThan(0);
+    // het beeld ervoor (leggen) houdt de handeling
+    const leg = ddw.find((x) => x.zin.sleutel === "beeld.valsLeg")!;
+    expect(leg.pijlen.length).toBeGreaterThan(0);
+    expect(leg.delen.some((d) => d.rol === "actie")).toBe(true);
+  });
+  it("de losse wand: 'Klaar: … staat los' net zo", () => {
+    const b = beelden(uitMatrix("modulair-wand-001@standaard")).find((x) => x.zin.sleutel === "beeld.losseWandStaat")!;
+    expect(b.soort).toBe("controleren");
+    expect(b.pijlen).toEqual([]);
+    expect(b.delen.some((d) => d.rol === "actie")).toBe(false);
+  });
+  it("G22: het dekseltje van 0.8.6 (Theedoos) houdt zijn klaar-beeld met pijl en actie", () => {
+    const b = beelden(voorbeeld("theedoos", "nl")).find((x) => x.zin.sleutel === "beeld.dekseltjeLigt")!;
+    expect(b.soort).toBe("schuiven");
+    expect(b.pijlen.length).toBeGreaterThan(0);
+    expect(b.delen.some((d) => d.rol === "actie")).toBe(true);
+  });
+});

@@ -3436,7 +3436,7 @@
   "box.deur.scharnier.boven": "Top",
   "weiger.losseWandGeen.reden": "There is no continuous divider between two rows here.",
   "weiger.losseWandGeen.remedie": "Choose a division with at least two rows.",
-  "weiger.klepstopKlep.reden": "A lid stay belongs to a flap, a drop flap, the lid of the hinged box or the front flap of the magnetic box.",
+  "weiger.klepstopKlep.reden": "A lid stay belongs to a flap, a drop flap or the lid of the hinged box or the magnetic box.",
   "weiger.klepstopKlep.remedie": "Choose a flap first.",
   "weiger.klepstopBereik.reden": "The opening angle of a lid stay is between {min}° and {max}°; it has one or two ribbons.",
   "weiger.klepstopBereik.remedie": "Choose an angle between {min}° and {max}°.",

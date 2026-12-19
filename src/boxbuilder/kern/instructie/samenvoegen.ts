@@ -602,8 +602,16 @@ function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[
     });
     return uit.lijst;
   }
-  const inBeeld = uit.voeg({ soort: "schuiven", zin: dekseltjes || losseWand ? zin(ligt, { nr: alle }, { actie: wie }) : nrs.length > 1 ? zin("beeld.schuifAlle", { nr: alle }, { actie: wie }) : zin("beeld.schuif", { nr: alle }, { actie: wie }), noemt: [wie], delen: [...delenVan(rest, () => "rest"), ...delenVan(actie, () => "actie")], ...(c.stap.meetNa ? { symbolen: [{ soort: "meetNa" as const }] } : {}) });
+  // V357 (PH-093-2): het klaar-beeld van een valse bodem en een losse wand (0.9.3) toont geen handeling meer: geen pijl
+  // en geen actiecontour (een beeld "controleren", zoals WS4). Het doel (de bovenkant) houdt de camera en de geesten
+  // (KH5a) zoals ze waren. HM6b geldt hier niet. Het dekseltje (0.8.6) blijft zoals het was (G22).
+  const klaarLos = vals || losseWand;
+  const inBeeld = uit.voeg({ soort: klaarLos ? "controleren" : "schuiven", zin: dekseltjes || losseWand ? zin(ligt, { nr: alle }, { actie: wie }) : nrs.length > 1 ? zin("beeld.schuifAlle", { nr: alle }, { actie: wie }) : zin("beeld.schuif", { nr: alle }, { actie: wie }), noemt: [wie], delen: [...delenVan(rest, () => "rest"), ...delenVan(actie, () => (klaarLos ? "rest" : "actie"))], ...(c.stap.meetNa ? { symbolen: [{ soort: "meetNa" as const }] } : {}) });
   if (vals || losseWand) Object.assign(inBeeld, { inBak: true, vanBinnen: true });
+  if (klaarLos) {
+    inBeeld.doel = actie.flatMap((b) => vlakkenVan(b).filter((f) => f.normaal[1] > 0.999).map((f) => ({ blok: b.id, index: f.index })));
+    return uit.lijst;
+  }
   // HM6b (plan 0.8.1, P7, blinde lezer): het beeld "helemaal in" toont de handeling: per richting een pijl die op het
   // front van de lade eindigt, in de richting van het vak
   for (const gr of groepen) {

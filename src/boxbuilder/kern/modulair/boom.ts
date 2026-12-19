@@ -245,7 +245,7 @@ export interface Modulair {
   /** MR15: alleen bij de basis bak. */
   deksel?: boolean;
   ruimte: Ruimte;
-  /** H27.25, KT1 (V330): de klepstop van het deksel (basis scharnier) of de voorklep (basis magneet); ontbreekt = geen. */
+  /** H27.25, KT1 (V330, V356): de klepstop van het deksel K3 (basis scharnier of magneet; de voorklep K4 heeft geen lint); ontbreekt = geen. */
   klepstop?: KlepStop;
 }
 

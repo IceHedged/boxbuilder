@@ -2000,16 +2000,15 @@
     },
     {
      "id": "28b",
-     "soort": "schuiven",
+     "soort": "controleren",
      "zin": "Klaar: de valse bodem ligt los en vlak in vak 2, het lusje erop.",
      "camera": {
       "kijk": "boven-voor-rechts",
       "vanBinnen": true
      },
      "delen": {
-      "rest": ["A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "B2-g6", "B2-g7", "B2-g8", "C2", "SK1", "SK2", "ST1a", "ST1b", "ST2a", "ST2b", "ST3a", "ST3b", "KL1a", "KS1a", "lipje.KL1a.onder", "lipje.KL1a.rand", "lipje.KL1a.boven", "DE1a", "AS1a", "lipje.DE1a.onder", "lipje.DE1a.rand", "lipje.DE1a.boven", "klep.scharnier:a", "klep.scharnier:b", "deurtje.scharnier.buiten:a", "deurtje.scharnier.buiten:b", "deurtje.scharnier.binnen:a", "deurtje.scharnier.binnen:b"],
-      "geest": ["B2-g6", "B2-g7"],
-      "actie": ["VB1a", "lusjeLint.VB1a.onder", "lusjeLint.VB1a.rand", "lusjeLint.VB1a.boven"]
+      "rest": ["A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "B2-g6", "B2-g7", "B2-g8", "C2", "SK1", "SK2", "ST1a", "ST1b", "ST2a", "ST2b", "ST3a", "ST3b", "KL1a", "KS1a", "lipje.KL1a.onder", "lipje.KL1a.rand", "lipje.KL1a.boven", "DE1a", "AS1a", "lipje.DE1a.onder", "lipje.DE1a.rand", "lipje.DE1a.boven", "klep.scharnier:a", "klep.scharnier:b", "deurtje.scharnier.buiten:a", "deurtje.scharnier.buiten:b", "deurtje.scharnier.binnen:a", "deurtje.scharnier.binnen:b", "VB1a", "lusjeLint.VB1a.onder", "lusjeLint.VB1a.rand", "lusjeLint.VB1a.boven"],
+      "geest": ["B2-g6", "B2-g7"]
      }
     }
    ]
@@ -2047,7 +2046,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "8f96db0de1976068",
+  "hash": "520249c10410eeb9",
   "stappen": 29,
   "beelden": 101,
   "fouten": []

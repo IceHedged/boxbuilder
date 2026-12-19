@@ -150,7 +150,7 @@ describe("H27.25, KT1, KT3, VL2: de linten in 3D (klepstopLinten)", () => {
 });
 
 describe("27.26 V349 (stap G, O-093-6): het lint van de klepstop van de basis scharnier in 3D", () => {
-  it("de Naaidoos (K3 250,5 breed): twee linten aan het scharnier K3; de basis magneet nog geen (O-093-13)", () => {
+  it("de Naaidoos (K3 250,5 breed): twee linten aan het scharnier K3; de basis magneet ook aan K3 (V356, O-093-13)", () => {
     const o = voorbeeld("naaidoos");
     expect(o.modulair!.basis).toBe("scharnier");
     const l = klepstopLinten(berekenTemplate(doe(o, { soort: "klepstop", klepstop: {} }, "")));
@@ -158,7 +158,7 @@ describe("27.26 V349 (stap G, O-093-6): het lint van de klepstop van de basis sc
     expect(l[0]!.zijkant[1]).toBeLessThan(l[0]!.klep[1]);
     const m = voorbeeld("magneetLade");
     expect(m.modulair!.basis).toBe("magneet");
-    expect(klepstopLinten(berekenTemplate(doe(m, { soort: "klepstop", klepstop: {} }, "")))).toEqual([]);
+    expect(new Set(klepstopLinten(berekenTemplate(doe(m, { soort: "klepstop", klepstop: {} }, ""))).map((x) => x.draai))).toEqual(new Set(["K3"]));
   });
 });
 

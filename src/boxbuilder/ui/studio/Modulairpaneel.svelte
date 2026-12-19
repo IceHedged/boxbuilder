@@ -78,7 +78,7 @@
   {#if m.basis === "bak"}
     <label class="vink"><input type="checkbox" data-eg-deksel checked={!!m.deksel} onchange={(e) => doe({ soort: "deksel", aan: e.currentTarget.checked }, "", t("box.cel.deksel"))} />{t("box.cel.deksel")}</label>
   {/if}
-  <!-- H27.25, KT1 (bouwplan 0.9, 0.9.3): de klepstop van het deksel (scharnierdoos) of de voorklep (magneetdoos) -->
+  <!-- H27.25, KT1 (bouwplan 0.9, 0.9.3; V356): de klepstop van het deksel K3 (scharnierdoos of magneetdoos) -->
   {@render klepstop("", "basis")}
   <!-- H27.25, LW1: de losse wanden van de doos -->
   {@render losseWanden("")}

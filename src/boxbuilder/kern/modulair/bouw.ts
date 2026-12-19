@@ -104,8 +104,8 @@ function metLintAnkers(r: TemplateResultaat): TemplateResultaat {
 
 
 /**
- * H27.25, KT1–KT4 (V316–V320, V330): de klepstop van het deksel van de basis scharnier of de voorklep van de basis
- * magneet. Het scharnier draait tot de hoek waarop het lint spant; de linten (2 boven 150) staan in de stuklijst. Het
+ * H27.25, KT1–KT4 (V316–V320, V330): de klepstop van het deksel K3 van de basis scharnier of (V356, O-093-13) van de
+ * basis magneet. Het scharnier draait tot de hoek waarop het lint spant; de linten (2 boven 150) staan in de stuklijst. Het
  * lint zit aan de zijwand (links, V320); a = b = c = 30 (V317).
  */
 function metBasisKlepstop(r: TemplateResultaat, m: Modulair, keuze: NonNullable<Modulair["klepstop"]>, p: number): TemplateResultaat {
@@ -119,11 +119,11 @@ function metBasisKlepstop(r: TemplateResultaat, m: Modulair, keuze: NonNullable<
   voegBandToe({ band }, "klepstop", stop.lengte, LINT.breedte, stop.linten);
   // V349 (ronde 0.9.3; KT1, KT3, O-093-6): bij de basis scharnier hangt het deksel K3 aan de achterkant en
   // staat de bak stil: het lint loopt van de onderkant van K3 (a van de as) naar de binnenkant van de zijwand van de bak
-  // (b onder en c vóór de as), links (en rechts bij 2 linten); op K3 4 + p van de wand (het midden van het lint). Bij de
-  // basis magneet hangt K4 aan K3: geen punten (O-093-13).
+  // (b onder en c vóór de as), links (en rechts bij 2 linten); op K3 4 + p van de wand (het midden van het lint).
+  // V356 (O-093-13): bij de basis magneet net zo op K3; de voorklep K4 hangt aan K3 en heeft geen lint (MG21).
   const A = r.blokken.find((b) => b.id === "A");
   const deksel = r.blokken.find((b) => b.id === basis.id);
-  const punten = m.basis === "scharnier" && A && deksel && !s.ouder
+  const punten = A && deksel && !s.ouder
     ? stop.zijden.map((z) => {
         const wand = z === "links" ? A.min[0] : A.max[0];
         const x = z === "links" ? wand + p + LINT.breedte / 2 : wand - p - LINT.breedte / 2;

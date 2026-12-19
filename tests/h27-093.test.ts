@@ -329,6 +329,9 @@ describe("27.25: de losse tussenwand (LW)", () => {
   });
 });
 
+/** Het hoogste V-nummer van het herstel na stap I (V356 …). */
+const HERSTEL_TOT = 357;
+
 describe("27.25 en 27.26: het gegevensmodel en de besluiten", () => {
   it("het gegevensmodel noemt elk nieuw veld en elke nieuwe melding", () => {
     for (const x of ["`DekSoort`", "`vals`", "`schuif`", "`Dek.klepstop`", "`Modulair.klepstop`", "`DeurScharnier`", "`onder`", "`boven`", "`Deur.klepstop`", "`Deur.schot`", "`Ruimte.losseWanden`", "`kern/bestand.ts`", "`klepstopLus`", "`klepValt`", "`klepstopHoek`", "`deurSchotCel`", "`losseWandSchot`"]) expect(h2725, x).toContain(x);
@@ -338,9 +341,15 @@ describe("27.25 en 27.26: het gegevensmodel en de besluiten", () => {
     expect(r, v).not.toBe("");
     expect(r.split("|").length).toBeGreaterThanOrEqual(6);
   });
-  it("het hoogste V-nummer van het regeldocument is V355 (stap H); V335 is vervallen (G22)", () => {
+  // het herstel na stap I (docs/status/0.9.4-overdracht.md, tabel A): V356 … HERSTEL_TOT, voorlopig tot STOP R
+  it.each(reeks("V", 356, HERSTEL_TOT))("%s (herstel na stap I) staat in 27.26 met een regel en de punt van tabel A", (v) => {
+    const r = rij(h2726, v);
+    expect(r, v).toMatch(/^\| V\d+ \| Herstel \((O|PH)-093-\d+/);
+    expect(r.split("|").length).toBeGreaterThanOrEqual(6);
+  });
+  it("het hoogste V-nummer van het regeldocument is dat van het herstel na stap I; V335 is vervallen (G22)", () => {
     const nummers = [...heel.matchAll(/\| V(\d+) \|/g)].map((m) => Number(m[1]));
-    expect(Math.max(...nummers)).toBe(355);
+    expect(Math.max(...nummers)).toBe(HERSTEL_TOT);
     expect(rij(h2726, "V335")).toContain("Vervallen");
   });
   it("de verschillen met het bouwplan (E2) staan als besluit: KT2, KT3, SF3, LW2 en DT7", () => {

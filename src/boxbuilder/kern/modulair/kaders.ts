@@ -55,7 +55,7 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
   const p = 0.2;
   const uit: Kaderfout[] = [];
   const eps = 1e-9;
-  // H27.25, KT4, V318: de klepstop van de basis: ten hoogste de vrije hoek (K3 105°, K4 90°)
+  // H27.25, KT4, V318: de klepstop van de basis: ten hoogste de vrije hoek van K3 (105°; V356: ook bij de basis magneet)
   const mb = o.modulair ?? STANDAARD_MODULAIR;
   const bk = BASIS_KLEP[mb.basis];
   if (mb.klepstop?.hoek !== undefined && bk && mb.klepstop.hoek > bk.vrij + eps) uit.push({ code: "klepstopHoek", pad: "", waarden: { vak: 0, hoek: mb.klepstop.hoek, max: bk.vrij } });
