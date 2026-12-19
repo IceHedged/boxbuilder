@@ -3470,11 +3470,11 @@
   "hkop.lusjeLint": "{onderdeel}: lusje",
   "huitleg.lusjeLint": "Knip een lint van 8 × 40 mm en vouw het dubbel tot 8 × 20. Lijm 10 mm midden op de rand met het lusje; 10 mm steekt uit. Daarna pas de andere zijde bekleden: dat papier dekt het gelijmde deel.",
   "beeld.lusjeLintLijm": "Vouw het lint dubbel. Lijm {l} mm midden op de rand; {v} mm steekt uit.",
-  "klepstop.lintKlep": "Klepstop: {n} × lint {maat} mm. Lijm {l} mm op de klep, {a} mm van het scharnier.",
+  "klepstop.lintKlep": "Klepstop: {n} × lint {maat} mm. Lijm {l} mm op {klep}, {a} mm van het scharnier.",
   "klepstop.lintLos": "Het andere eind blijft los tot het zijn plaats krijgt.",
   "klepstop.lintZijkant": "Klepstop: lijm het losse lint {l} mm op {deel}, {h} mm onder de bovenkant.",
   "preset.dekDeurWand": "Doos met klepstop, valklep en geheim vak",
-  "klepstop.lintKlepLos": "Klepstop: lijm het losse lint {l} mm op de klep, {a} mm van het scharnier.",
+  "klepstop.lintKlepLos": "Klepstop: lijm het losse lint {l} mm op {klep}, {a} mm van het scharnier.",
   "klepstop.lintZijkantEerst": "Klepstop: {n} × lint {maat} mm. Lijm {l} mm op {deel}, {h} mm onder de bovenkant.",
   "deel.modulair.VB#": "Valse bodem",
   "deel.modulair.SH#": "Schuifdeksel",
@@ -3494,5 +3494,8 @@
   "vlak.losseWand.tegenzijde": "Losse wand, tweede zijde",
   "vlak.losseWand.geleiders": "Geleiders van de losse wand",
   "beeld.uitsparingLinksboven": "Snijd linksboven uit {code} een uitsparing van {l} × {b} mm.",
-  "beeld.uitsparingRechtsboven": "Snijd rechtsboven uit {code} een uitsparing van {l} × {b} mm."
+  "beeld.uitsparingRechtsboven": "Snijd rechtsboven uit {code} een uitsparing van {l} × {b} mm.",
+  "beeld.klepstopLintKlep": "Lijm het lint {l} mm op {deel}, {a} mm van het scharnier.",
+  "beeld.klepstopLintZijkant": "Lijm het lint {l} mm op {deel}, {h} mm onder de bovenkant.",
+  "rolkort.lint": "lint"
 }

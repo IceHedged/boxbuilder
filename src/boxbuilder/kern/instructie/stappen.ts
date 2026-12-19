@@ -33,6 +33,7 @@ import { metWatVastzit, velOpTafel } from "./geheel";
 import { klepStand } from "./bekleden";
 import { samenvoegen } from "./samenvoegen";
 import { greepStap } from "./greep";
+import { lintBeelden, type LintEind } from "./klepstop";
 import { GROEP_KNOP } from "../modulair/modules";
 import { materiaalVan, metVastePanelen, vastePanelen, werkstukStaat, type Staat, type VastPaneel } from "./werkstuk";
 import { KRAFT_KLEUR, KRAFT_RAND, tegenkasjerenKanten } from "../materiaal";
@@ -321,6 +322,18 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
     // aan zijn blok, in elk later beeld
     for (const b of beelden) metVastePanelen(b, vast);
     vast = vastePanelen(vast, beelden, staat[stap.nummer] ?? voor, stap.nummer);
+    // V359 (O-093-15): het lint van een klepstop in het beeld, vooraan in de stap waarin een eind vast gaat (na de vaste
+    // panelen: het lint gaat niet als paneel mee naar latere beelden)
+    const einden: LintEind[] = [];
+    klepstopNotities(c, stap.vlak, einden);
+    const bk = r.modulair?.klepstop;
+    const dekselBlok = bk?.scharnier;
+    if (stap.id === "samen.bakOpKast" && bk?.punten?.length && dekselBlok) {
+      const sch = r.scharnieren?.find((x) => x.id === bk.scharnier);
+      for (const l of bk.punten) einden.push({ blok: dekselBlok, punt: l.klep, ander: l.zijkant, ...(sch ? { as: { punt: sch.punt, richting: sch.as } } : {}), maat: { naam: "a", waarde: bk.a }, deel: naamOpTekening(alle, dekselBlok).replace(/^([A-Z]+\d+)[a-z]$/, "$1") });
+    }
+    const lintStof = einden.length ? o.papiersoorten?.find((p) => p.soort === "linnen") : undefined;
+    if (lintStof) beelden = lintBeelden(beelden, einden, alle, { soort: "linnen", rol: lintStof.id, kleur: lintStof.kleur, vlak: stap.vlak ?? stap.id, stap: stap.nummer }, stap.nummer);
     if (stap.greep === "lipje") for (const id of stap.nieuw) lipjes.add(id);
     else if (stap.samenvoeging && lipjes.size) {
       const eerste = beelden.find((b) => b.delen.some((d) => lipjes.has(d.blok.id) && !d.geest));
@@ -421,13 +434,13 @@ function reserve(c: ReceptContext): Beeld[] {
  * de wand, vóór zijn bekleden), dan de klep in de cel, dan het losse eind op de klep, onder haar onderzijde. Een valklep
  * (het deurtje zit al in de wand): eerst de klep, onder haar binnenzijde; het losse eind op de zijkant.
  */
-function klepstopNotities(c: ReceptContext, vlakId: string | undefined): Tekst[] {
+function klepstopNotities(c: ReceptContext, vlakId: string | undefined, einden?: LintEind[]): Tekst[] {
   const m = c.r.modulair;
   const vlak = vlakId ? c.r.bekleding.find((v) => v.id === vlakId) : undefined;
   if (!m || !vlak) return [];
   const ids = new Set(vlak.blokken.map((b) => b.id));
   const uit: Tekst[] = [];
-  type Soort = { klepstop?: { a: number; lengte: number }; exemplaren: { blok: string; linten?: { klep: Vec3; zijkant: Vec3 }[] }[] };
+  type Soort = { klepstop?: { a: number; lengte: number }; exemplaren: { blok: string; pad?: string; draai?: string; linten?: { klep: Vec3; zijkant: Vec3 }[] }[] };
   // V349: de klepstop van het deksel van de basis scharnier: het eind op de wand van de bak, vóór binnen bekleden
   const bk = m.klepstop?.punten?.length ? [{ k: { klepstop: m.klepstop, exemplaren: [{ blok: m.klepstop.scharnier, linten: m.klepstop.punten }] } as Soort, zijkantEerst: true, basis: true }] : [];
   const soorten = [...((m.kleppen ?? []) as Soort[]).map((k) => ({ k, zijkantEerst: true, basis: false })), ...((m.deuren ?? []) as Soort[]).map((k) => ({ k, zijkantEerst: false, basis: false })), ...bk];
@@ -435,6 +448,12 @@ function klepstopNotities(c: ReceptContext, vlakId: string | undefined): Tekst[]
     const ks = k.klepstop;
     for (const e of k.exemplaren) {
       if (!ks || !e.linten?.length) continue;
+      // V359 (O-093-15): de as van het scharnier (een klep: `klep.<pad>`; een deurtje: zijn `draai`; de basis: K3)
+      const asId = basis ? m.klepstop?.scharnier : zijkantEerst ? `klep.${e.pad}` : e.draai;
+      const sch = c.r.scharnieren?.find((x) => x.id === asId);
+      // PH-093-1 (V359): de klep heet zoals op de tekening ("op DE1", niet "op de klep")
+      const klep = naamOpTekening(c.alle, e.blok).replace(/^([A-Z]+\d+)[a-z]$/, "$1");
+      const opKlep = (i: number) => einden?.push({ blok: e.blok, punt: e.linten![i]!.klep, ander: e.linten![i]!.zijkant, ...(sch ? { as: { punt: sch.punt, richting: sch.as } } : {}), maat: { naam: "a", waarde: ks.a }, deel: klep });
       // de gastheer van het eind op de zijkant: het dichtstbijzijnde karton (niet de klep zelf)
       const gast = e.linten.map((l) => {
         const afstand = (b: Blok3D) => Math.hypot(...([0, 1, 2] as const).map((i) => Math.max(0, b.min[i] - l.zijkant[i], l.zijkant[i] - b.max[i])));
@@ -454,11 +473,14 @@ function klepstopNotities(c: ReceptContext, vlakId: string | undefined): Tekst[]
       const zijkantVoor = (i: number) => zijkantEerst || (klepNr !== undefined && gastNr[i] !== undefined && gastNr[i]! < klepNr);
       if (!basis && /\.(onderzijde|binnen)$/.test(vlak.id) && ids.has(e.blok)) {
         // V348: de klep komt pas als laatste aan de beurt, in de doos: de doos ligt op de kant van het scharnier
-        if (zijkantEerst) uit.push(zin("klepstop.doosOpScharnier"), zin("klepstop.lintKlepLos", { l: g(LINT.lijm), a: g(ks.a) }));
-        else {
+        if (zijkantEerst) {
+          uit.push(zin("klepstop.doosOpScharnier"), zin("klepstop.lintKlepLos", { l: g(LINT.lijm), klep, a: g(ks.a) }));
+          e.linten.forEach((_, i) => opKlep(i));
+        } else {
           const later = gast.filter((_, i) => !zijkantVoor(i)).length;
-          if (later) uit.push(zin("klepstop.lintKlep", { n: String(later), maat, l: g(LINT.lijm), a: g(ks.a) }), zin("klepstop.lintLos"));
-          if (later < e.linten.length) uit.push(zin("klepstop.lintKlepLos", { l: g(LINT.lijm), a: g(ks.a) }));
+          if (later) uit.push(zin("klepstop.lintKlep", { n: String(later), maat, l: g(LINT.lijm), klep, a: g(ks.a) }), zin("klepstop.lintLos"));
+          if (later < e.linten.length) uit.push(zin("klepstop.lintKlepLos", { l: g(LINT.lijm), klep, a: g(ks.a) }));
+          e.linten.forEach((_, i) => opKlep(i));
         }
       }
       for (const [i, x] of gast.entries()) {
@@ -471,6 +493,7 @@ function klepstopNotities(c: ReceptContext, vlakId: string | undefined): Tekst[]
         const deel = naamOpTekening(c.alle, x.b.id).replace(/^([A-Z]+\d+)[a-z]$/, "$1");
         if (zijkantVoor(i)) uit.push(zin("klepstop.lintZijkantEerst", { n: "1", maat, l: g(LINT.lijm), deel, h: g(x.h) }), zin("klepstop.lintLos"));
         else uit.push(zin("klepstop.lintZijkant", { deel, l: g(LINT.lijm), h: g(x.h) }));
+        einden?.push({ blok: x.b.id, punt: e.linten[i]!.zijkant, ander: e.linten[i]!.klep, maat: { naam: "h", waarde: x.h }, deel });
       }
     }
   }

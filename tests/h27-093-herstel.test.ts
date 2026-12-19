@@ -125,3 +125,55 @@ describe("27.26 V358 (O-093-16): de naam van een smal deel ligt niet over de naa
       }
   });
 });
+
+describe("27.26 V359 (O-093-15, PH-093-1): het lint van de klepstop in het beeld; de klep heet zoals op de tekening", () => {
+  const model = (o: Ontwerp) => maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model;
+  const ddw = model(uitMatrix("modulair-ddw-003@klein"));
+  const kaart = model(voorbeeld("dekDeurWand", "nl"));
+  const notitie = (m: ReturnType<typeof model>, id: string) => (m.stappen.find((s) => s.id === id)?.nodig.notities ?? []).filter((z) => z.sleutel.startsWith("klepstop.")).map((z) => [z.sleutel, z.waarden]);
+  it("PH-093-1: de valklep noemt haar code: 'op DE1', niet 'op de klep'", () => {
+    expect(notitie(ddw, "deurtje.binnen:deurtje.binnen")).toEqual([["klepstop.lintKlepLos", { l: "20", klep: "DE1", a: "30" }]]);
+  });
+  it("elke stap met een lint-notitie begint met een beeld 'lijm het lint': het lint als linnen (8 × 20), de maten l = 20 en a of h", () => {
+    for (const m of [ddw, kaart]) {
+      const stappen = m.stappen.filter((s) => (s.nodig.notities ?? []).some((z) => /^klepstop\.(lintKlep|lintKlepLos|lintZijkant|lintZijkantEerst|lintDeksel)$/.test(z.sleutel)));
+      expect(stappen.length).toBeGreaterThan(1);
+      for (const s of stappen) {
+        const b = s.beelden[0]!;
+        expect(b.zin.sleutel, s.id).toMatch(/^beeld\.klepstopLint(Klep|Zijkant)$/);
+        const lint = b.papier.filter((p) => p.id.startsWith("lint."));
+        expect(lint.length, s.id).toBeGreaterThan(0);
+        for (const p of lint) expect(p.materiaal.soort).toBe("linnen");
+        const gelijmd = lint.find((p) => !p.breuk)!;
+        const [p0, p1, p2] = gelijmd.punten;
+        expect(Math.hypot(p1![0] - p0![0], p1![1] - p0![1], p1![2] - p0![2])).toBeCloseTo(8, 6);
+        expect(Math.hypot(p2![0] - p1![0], p2![1] - p1![1], p2![2] - p1![2])).toBeCloseTo(20, 6);
+        expect(b.maten.find((x) => x.naam === "l")!.waarde).toBe(20);
+        const maat = b.maten.find((x) => x.naam === "a" || x.naam === "h")!;
+        expect(String(maat.waarde).replace(".", ",")).toBe(String(b.zin.waarden![maat.naam]));
+        expect(b.delen.some((d) => d.rol === "actie")).toBe(false);
+        expect(b.doel!.length).toBeGreaterThan(0);
+        // de letters van de stap lopen door
+        expect(s.beelden.map((x) => x.letter).join("")).toBe("abcdefghijklmnopqrstuvwxyz".slice(0, s.beelden.length));
+      }
+    }
+  });
+  it("het lint ligt op het vlak van zijn karton (dichte stand: het gelijmde stuk binnen 0,2 mm van het zijvlak)", () => {
+    const o = voorbeeld("dekDeurWand", "nl");
+    const r = berekenTemplate(o);
+    const m = maakBeeldmodel(o, r, { camera: false }).model;
+    const s = m.stappen.find((x) => x.id === "bak.binnen:bak.binnen")!;
+    const b = s.beelden[0]!;
+    const lint = b.papier.find((p) => p.id.startsWith("lint.") && !p.breuk)!;
+    const deel = b.delen.find((d) => lint.doel!.includes(d.blok.id))!;
+    const k = deel.blok;
+    const afstand = (p: number[]) => Math.min(...[0, 1, 2].flatMap((i) => [Math.abs(p[i]! - k.min[i]!), Math.abs(p[i]! - k.max[i]!)]));
+    for (const p of lint.punten) expect(afstand(p)).toBeLessThan(0.2);
+  });
+  it("G22: zonder klepstop geen lint en geen extra beeld (de Doos met luikjes, de Naaidoos)", () => {
+    for (const naam of ["luikjes", "naaidoos"] as const) {
+      const m = model(voorbeeld(naam, "nl"));
+      expect(m.stappen.flatMap((s) => s.beelden).some((b) => b.papier.some((p) => p.id.startsWith("lint.")) || b.zin.sleutel.startsWith("beeld.klepstopLint"))).toBe(false);
+    }
+  });
+});

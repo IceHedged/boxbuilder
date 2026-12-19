@@ -652,6 +652,17 @@
    "beelden": [
     {
      "id": "3a",
+     "soort": "plaatsen",
+     "zin": "Lijm het lint 20 mm op SK2, 31,5 mm onder de bovenkant.",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "gastheer": ["SK1"]
+     }
+    },
+    {
+     "id": "3b",
      "soort": "lijmen",
      "zin": "Leg vel P5 plat, lijmkant boven, en smeer het in.",
      "camera": {
@@ -662,7 +673,7 @@
      }
     },
     {
-     "id": "3b",
+     "id": "3c",
      "soort": "plaatsen",
      "zin": "Leg SK1 plat op het vel, op de merktekens.",
      "camera": {
@@ -673,7 +684,7 @@
      }
     },
     {
-     "id": "3c",
+     "id": "3d",
      "soort": "vouwen",
      "zin": "Vouw het vel over de bovenrand en wrijf aan.",
      "camera": {
@@ -685,7 +696,7 @@
      }
     },
     {
-     "id": "3d",
+     "id": "3e",
      "soort": "vouwen",
      "zin": "Houd het schot rechtop. Vouw de flappen van 8 mm haaks naar buiten.",
      "camera": {
@@ -1360,6 +1371,32 @@
    "beelden": [
     {
      "id": "17a",
+     "soort": "plaatsen",
+     "zin": "Lijm het lint 20 mm op C2, 33 mm onder de bovenkant.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "B2-g6", "B2-g7", "B2-g8", "deurtje.scharnier.buiten:a", "deurtje.scharnier.binnen:a", "DE1a", "lipje.DE1a.onder", "lipje.DE1a.rand", "lipje.DE1a.boven", "deurtje.scharnier.buiten:b", "deurtje.scharnier.binnen:b"],
+      "gastheer": ["C2"]
+     }
+    },
+    {
+     "id": "17b",
+     "soort": "plaatsen",
+     "zin": "Lijm het lint 20 mm op C2, 33 mm onder de bovenkant.",
+     "camera": {
+      "kijk": "boven-achter-links",
+      "vanAchter": true
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "B2-g6", "B2-g7", "B2-g8", "deurtje.scharnier.buiten:a", "deurtje.scharnier.binnen:a", "DE1a", "lipje.DE1a.onder", "lipje.DE1a.rand", "lipje.DE1a.boven", "deurtje.scharnier.buiten:b", "deurtje.scharnier.binnen:b"],
+      "geest": ["B1"],
+      "gastheer": ["C2"]
+     }
+    },
+    {
+     "id": "17c",
      "soort": "lijmen",
      "zin": "Leg vel P4 plat naast de bak, lijmkant boven, en smeer het in.",
      "camera": {
@@ -1370,7 +1407,7 @@
      }
     },
     {
-     "id": "17b",
+     "id": "17d",
      "soort": "plaatsen",
      "zin": "Vouw vel P4 losjes voor en laat het in de opening zakken.",
      "camera": {
@@ -1381,7 +1418,7 @@
      }
     },
     {
-     "id": "17c",
+     "id": "17e",
      "soort": "aandrukken",
      "zin": "Strijk vel P4 glad op de bodem.",
      "camera": {
@@ -1393,7 +1430,7 @@
      }
     },
     {
-     "id": "17d",
+     "id": "17f",
      "soort": "aandrukken",
      "zin": "Druk de lange wand van vel P4 aan tegen de wand.",
      "camera": {
@@ -1404,7 +1441,7 @@
      }
     },
     {
-     "id": "17e",
+     "id": "17g",
      "soort": "aandrukken",
      "zin": "Druk de flap van vel P4 aan tegen de wand.",
      "camera": {
@@ -1416,7 +1453,7 @@
      }
     },
     {
-     "id": "17f",
+     "id": "17h",
      "soort": "aandrukken",
      "zin": "Druk de korte wand van vel P4 aan tegen de wand.",
      "camera": {
@@ -1428,7 +1465,7 @@
      }
     },
     {
-     "id": "17g",
+     "id": "17i",
      "soort": "snijden",
      "zin": "Snijd na het drogen het binnenpapier in de opening langs de rand weg.",
      "camera": {
@@ -1451,6 +1488,19 @@
    "beelden": [
     {
      "id": "18a",
+     "soort": "plaatsen",
+     "zin": "Lijm het lint 20 mm op DE1, 18,5 mm van het scharnier.",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "gastheer": ["DE1a"],
+      "rest": ["lipje.DE1a.onder", "lipje.DE1a.rand", "lipje.DE1a.boven", "deurtje.scharnier.buiten:b", "deurtje.scharnier.binnen:b", "A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "B2-g6", "B2-g7", "B2-g8", "C2", "deurtje.scharnier.buiten:a", "deurtje.scharnier.binnen:a"],
+      "geest": ["deurtje.scharnier.binnen:b"]
+     }
+    },
+    {
+     "id": "18b",
      "soort": "lijmen",
      "zin": "Leg vel P19 plat naast het deurtje, lijmkant boven, en smeer het in.",
      "camera": {
@@ -1461,7 +1511,7 @@
      }
     },
     {
-     "id": "18b",
+     "id": "18c",
      "soort": "plaatsen",
      "zin": "Leg vel P19 op DE1, op de merktekens, en wrijf het glad.",
      "camera": {
@@ -1626,6 +1676,17 @@
    "beelden": [
     {
      "id": "22a",
+     "soort": "plaatsen",
+     "zin": "Lijm het lint 20 mm op ST1, 30 mm onder de bovenkant.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "gastheer": ["ST1a"]
+     }
+    },
+    {
+     "id": "22b",
      "soort": "lijmen",
      "zin": "Leg vel P7 plat, lijmkant boven, en smeer het in.",
      "camera": {
@@ -1636,7 +1697,7 @@
      }
     },
     {
-     "id": "22b",
+     "id": "22c",
      "soort": "plaatsen",
      "zin": "Leg ST1a plat op het vel, op de merktekens.",
      "camera": {
@@ -1647,7 +1708,7 @@
      }
     },
     {
-     "id": "22c",
+     "id": "22d",
      "soort": "vouwen",
      "zin": "Vouw het vel over de bovenrand en wrijf aan.",
      "camera": {
@@ -1659,7 +1720,7 @@
      }
     },
     {
-     "id": "22d",
+     "id": "22e",
      "soort": "vouwen",
      "zin": "Houd de steun rechtop. Vouw de flappen van 8 mm haaks naar buiten.",
      "camera": {
@@ -1952,6 +2013,19 @@
    "beelden": [
     {
      "id": "27a",
+     "soort": "plaatsen",
+     "zin": "Lijm het lint 20 mm op KL1, 30 mm van het scharnier.",
+     "camera": {
+      "kijk": "boven-achter-links",
+      "omgedraaid": true
+     },
+     "delen": {
+      "gastheer": ["KL1a"],
+      "rest": ["lipje.KL1a.onder", "lipje.KL1a.rand", "lipje.KL1a.boven", "klep.scharnier:a", "ST1a", "ST1b", "A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "B2-g6", "B2-g7", "B2-g8", "C2", "deurtje.scharnier.buiten:a", "deurtje.scharnier.binnen:a", "SK1", "SK2", "ST2a", "ST2b", "ST3a", "ST3b", "DE1a", "lipje.DE1a.onder", "lipje.DE1a.rand", "lipje.DE1a.boven", "deurtje.scharnier.buiten:b", "deurtje.scharnier.binnen:b", "AS1a", "KS1a", "klep.scharnier:b"]
+     }
+    },
+    {
+     "id": "27b",
      "soort": "lijmen",
      "zin": "Leg vel P14 plat naast de klep, lijmkant boven, en smeer het in.",
      "camera": {
@@ -1964,7 +2038,7 @@
      }
     },
     {
-     "id": "27b",
+     "id": "27c",
      "soort": "plaatsen",
      "zin": "Leg vel P14 op KL1, op de merktekens, en wrijf het glad.",
      "camera": {
@@ -2046,9 +2120,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "520249c10410eeb9",
+  "hash": "1f2611db37b2cf7b",
   "stappen": 29,
-  "beelden": 101,
+  "beelden": 107,
   "fouten": []
  }
 }

@@ -330,7 +330,7 @@ describe("27.25: de losse tussenwand (LW)", () => {
 });
 
 /** Het hoogste V-nummer van het herstel na stap I (V356 …). */
-const HERSTEL_TOT = 358;
+const HERSTEL_TOT = 359;
 
 describe("27.25 en 27.26: het gegevensmodel en de besluiten", () => {
   it("het gegevensmodel noemt elk nieuw veld en elke nieuwe melding", () => {

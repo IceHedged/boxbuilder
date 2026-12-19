@@ -24,7 +24,7 @@ describe("27.25 KT1 (V343, V320): het lint van de klepstop in de handleiding", (
       ["klepstop.lintZijkantEerst", { n: "1", maat: "8 × 109", l: "20", deel: "ST1", h: "30" }],
       ["klepstop.lintLos", {}],
     ]);
-    expect(notities("klep.binnen:klep.onderzijde").map((z) => [z.sleutel, z.waarden])).toEqual([["klepstop.doosOpScharnier", {}], ["klepstop.lintKlepLos", { l: "20", a: "30" }]]);
+    expect(notities("klep.binnen:klep.onderzijde").map((z) => [z.sleutel, z.waarden])).toEqual([["klepstop.doosOpScharnier", {}], ["klepstop.lintKlepLos", { l: "20", klep: "KL1", a: "30" }]]);
     // V320: deksteun bekleden → klep in de cel → onderzijde van de klep (als laatste)
     const nr = (id: string) => m.stappen.findIndex((s) => s.id === id);
     expect(nr("steunen.bak.1.buiten:steunen.bak.1")).toBeGreaterThanOrEqual(0);
@@ -213,7 +213,7 @@ describe("27.26 V349, V350 (stap G): de klepstop van de basis en de volgorde van
     expect(notities("schotten.bak.buiten:schotten")).toEqual([["klepstop.lintZijkantEerst", { n: "1", maat: "8 × 107", l: "20", deel: "SK2", h: "40" }], ["klepstop.lintLos", {}]]);
     expect(notities("bak.buiten:bak.buiten")).toEqual([]);
     expect(notities("bak.binnen:bak.binnen").filter(([s]) => s === "klepstop.lintLos").length).toBe(1);
-    expect(notities("deurtje.binnen:deurtje.binnen")).toEqual([["klepstop.lintKlepLos", { l: "20", a: "30" }]]);
+    expect(notities("deurtje.binnen:deurtje.binnen")).toEqual([["klepstop.lintKlepLos", { l: "20", klep: "DE1", a: "30" }]]);
   });
 });
 
