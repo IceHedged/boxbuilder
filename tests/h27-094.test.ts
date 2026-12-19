@@ -299,20 +299,22 @@ describe("27.27 en 27.28: het gegevensmodel, de raakvlakken en de besluiten", ()
   it("de raakvlakken met 0.9.3 (de overdracht, hoofdstuk 3) hebben elk een besluit", () => {
     for (const v of ["V364", "V366", "V369", "V371", "V372", "V374"]) {
       expect(h2727, v).toContain(v);
-      expect(rij(h2728, v), v).toContain("Voorlopig");
+      expect(rij(h2728, v), v).toContain("akkoord bij STOP 1");
     }
     for (const v of ["V366", "V369", "V371", "V372", "V374"]) expect(rij(h2728, v), v).toContain("raakvlak");
   });
-  it.each(reeks("V", 363, 377))("%s staat in 27.28, voorlopig, met een regel", (v) => {
+  it.each(reeks("V", 363, 377))("%s staat in 27.28, akkoord bij STOP 1, met een regel", (v) => {
     const r = rij(h2728, v);
-    expect(r, v).toContain("Voorlopig (stap B");
+    expect(r, v).toContain("Stap B; akkoord bij STOP 1");
     expect(r.split("|").length, v).toBe(6);
   });
   it("de V-nummers gaan door na het herstel van 0.9.3 (V362); geen gat in de reeks", () => {
     const nummers = [...h2728.matchAll(/\| V(\d+) \|/g)].map((m) => Number(m[1]));
-    expect(nummers).toEqual(reeks("V", 363, 377).map((v) => Number(v.slice(1))));
+    // stap C en verder voegen besluiten toe (W6): de reeks begint op V363 en heeft geen gat
+    expect(nummers.slice(0, 15)).toEqual(reeks("V", 363, 377).map((v) => Number(v.slice(1))));
+    expect(nummers).toEqual(nummers.map((_, i) => 363 + i));
     const alle = [...heel.matchAll(/\| V(\d+) \|/g)].map((m) => Number(m[1]));
-    expect(Math.max(...alle)).toBe(377);
+    expect(Math.max(...alle)).toBe(nummers[nummers.length - 1]);
   });
   it("de verschillen met het bouwplan (E2) staan als besluit: VV2, VV3, VV7, SPI3, BE3 en VM2", () => {
     for (const [v, x] of [["V364", "VV2"], ["V365", "VV3"], ["V368", "VV7"], ["V370", "SPI3"], ["V373", "BE3"], ["V375", "VM2"]] as const) expect(rij(h2728, v), v).toContain(`Verschil met ${x}`);
