@@ -3,7 +3,7 @@
 // plat op tafel, de onderrand naar de lezer).
 import type { Gat } from "../../bouwstenen/karton";
 import { gatBlokken, vrijGatBlokken } from "../../bouwstenen/opening";
-import { BOOG_VV2, omtrekVan, verschuifOmtrek, type Vorm } from "../../bouwstenen/vorm";
+import { BOOG_VV2, omtrekVan, verschuifOmtrek, verschuivingKan, type Vorm } from "../../bouwstenen/vorm";
 import type { Blok3D } from "../../ruimte";
 import type { ModuleDelen } from "./gedeeld";
 import { klepDeel, magneetRand } from "../../bouwstenen/magneet";
@@ -64,12 +64,37 @@ export function vensterStandaard(L: number, B: number, minimum?: Record<Kant, nu
   return { x: r("links"), y: r("voor"), l, b };
 }
 
-/** VN2, VN5: waarom een venster niet past: "rand" (kleiner dan 20 of minder dan 15 rondom) of "afstand" (VN5); anders undefined. */
-export function vensterFout(v: Pick<Gat, "x" | "y" | "l" | "b">, L: number, B: number, minimum: Record<Kant, number> | null): "rand" | "afstand" | undefined {
-  const randen = vensterRanden(v, L, B);
-  if (v.l < VENSTER.min - 1e-9 || v.b < VENSTER.min - 1e-9 || Object.values(randen).some((x) => x < VENSTER.minRand - 1e-9)) return "rand";
+/** De velden van een venster die VN2, VN5 en VV6 toetsen (de vorm is optioneel, G21). */
+type VensterMaat = Pick<DekVenster, "x" | "y" | "l" | "b"> & Partial<Pick<DekVenster, "vorm" | "straal" | "punten" | "bron">>;
+
+/**
+ * VN2, VN5: waarom een venster niet past: "rand" (kleiner dan 20 of minder dan 15 rondom) of "afstand" (VN5); anders
+ * undefined. VV6 (zoals OP3 voor het vrije gat): een venster met een vorm wordt ook getoetst op de omvattende rechthoek
+ * van zijn omtrek (VV2): een veelhoek of SVG-vorm wordt niet naar l × b geschaald. Een omtrek van minder dan 3 punten,
+ * zonder oppervlak, of waarop het gat in het binnenvel (1 groter rondom, V367) niet kan: "rand".
+ */
+export function vensterFout(v: VensterMaat, L: number, B: number, minimum: Record<Kant, number> | null): "rand" | "afstand" | undefined {
+  const kaders = [{ x: v.x, y: v.y, l: v.l, b: v.b }];
+  const vorm = vensterVorm(v);
+  if (vorm) {
+    const omtrek = omtrekVan(vorm, BOOG_VV2);
+    // VV2, V367: geen gat zonder omtrek; het gat in het binnenvel volgt de omtrek 1 naar buiten
+    if (omtrek.length < 3 || !verschuivingKan(omtrek, VENSTER.spiegelRand)) return "rand";
+    const xs = omtrek.map((q) => q[0]);
+    const ys = omtrek.map((q) => q[1]);
+    const x = Math.min(...xs);
+    const y = Math.min(...ys);
+    kaders.push({ x, y, l: Math.max(...xs) - x, b: Math.max(...ys) - y });
+  }
+  for (const k of kaders) {
+    const randen = vensterRanden(k, L, B);
+    if (k.l < VENSTER.min - 1e-9 || k.b < VENSTER.min - 1e-9 || Object.values(randen).some((x) => x < VENSTER.minRand - 1e-9)) return "rand";
+  }
   if (minimum === null) return "afstand";
-  if ((Object.keys(randen) as Kant[]).some((k) => randen[k] < minimum[k] - 1e-9)) return "afstand";
+  for (const k of kaders) {
+    const randen = vensterRanden(k, L, B);
+    if ((Object.keys(randen) as Kant[]).some((z) => randen[z] < minimum[z] - 1e-9)) return "afstand";
+  }
   return undefined;
 }
 
@@ -78,7 +103,7 @@ export function vensterFout(v: Pick<Gat, "x" | "y" | "l" | "b">, L: number, B: n
  * de hoek van de omvattende rechthoek, V189). Een venster zonder vorm of met de vorm rechthoek: undefined (het venster van
  * VN1–VN4, G22).
  */
-export function vensterVorm(v: DekVenster): Vorm | undefined {
+export function vensterVorm(v: VensterMaat): Vorm | undefined {
   if (!v.vorm || v.vorm === "rechthoek") return undefined;
   return { vorm: v.vorm, x: r6(v.x + v.l / 2), y: r6(v.y + v.b / 2), l: v.l, b: v.b, ...(v.straal !== undefined ? { straal: v.straal } : {}), ...(v.punten ? { punten: v.punten.map(([a, b]) => [a, b] as [number, number]) } : {}), ...(v.bron ? { bron: v.bron } : {}) };
 }

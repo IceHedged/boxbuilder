@@ -26,7 +26,8 @@ import { VOORBEELDEN } from "./voorbeeld-bomen";
 import { BASIS_KLEP, klepstopPlan, voegBandToe } from "./module/klep";
 import { LINT } from "../bouwstenen/lint";
 import { metLosseWanden } from "./module/wand";
-import { ACRYLSPIEGEL, basisSpiegelPlaat, RONDOM, spiegelBlok, spiegelHulpmiddel, spiegelPlan } from "./module/acrylspiegel";
+import { ACRYLSPIEGEL, basisSpiegelDikte, basisSpiegelPlaat, RONDOM, spiegelBlok, spiegelHulpmiddel, spiegelPlan } from "./module/acrylspiegel";
+import { VENSTER } from "./module/venster";
 import { verschuifOmtrek } from "../bouwstenen/vorm";
 
 /** H27, MA2: de template die de basisdoos uitrekent; MG17 (bouwplan 0.8.7): de basis magneet = de Magneetdoos. */
@@ -62,12 +63,30 @@ function meldingenZonderVak(m: Modulair): TemplateMelding[] {
 
 function bereken(o: Ontwerp): TemplateResultaat {
   const m = o.modulair ?? STANDAARD_MODULAIR;
+  const r = berekenZonderBasisSpiegel(o);
+  if (!m.acrylspiegel) return r;
+  const met = metBasisAcrylspiegel(r, m, m.acrylspiegel, dikten(o).p);
+  if (!("melding" in met)) return met;
+  // H27.27, SPI3 (b), V381: een acrylspiegel van F of K3 die niet gebouwd wordt, zet niets lager: de doos zoals zonder
+  // acrylspiegel (cellen.ts rekent met `basisSpiegelDikte` vóór de plaat bekend is), met de melding
+  const zonderSpiegel = basisSpiegelDikte(m) ? berekenZonderBasisSpiegel({ ...o, modulair: zonderVeld(m, "acrylspiegel") }) : r;
+  return { ...zonderSpiegel, meldingen: [...zonderSpiegel.meldingen, met.melding] };
+}
+
+/** Een object zonder het veld `k`. */
+function zonderVeld<T extends object, K extends keyof T>(x: T, k: K): Omit<T, K> {
+  const { [k]: _w, ...rest } = x;
+  void _w;
+  return rest;
+}
+
+function berekenZonderBasisSpiegel(o: Ontwerp): TemplateResultaat {
+  const m = o.modulair ?? STANDAARD_MODULAIR;
   const r0 = berekenModules(o);
   // H27.25, LW1–LW3: de losse tussenwanden vervangen hun doorlopende schot (in de doos en in een losse bak)
   const r = alleRuimtes(m).some((x) => x.ruimte.losseWanden?.length) ? metLosseWanden(r0, doosMaten(o), dikten(o).t, dikten(o).p) : r0;
   const r1 = r.modulair?.deuren?.some((d) => d.exemplaren.some((e) => e.linten?.length)) ? metLintAnkers(r) : r;
-  const r2 = m.klepstop ? metBasisKlepstop(r1, m, m.klepstop, dikten(o).p) : r1;
-  return m.acrylspiegel ? metBasisAcrylspiegel(r2, m, m.acrylspiegel, dikten(o).p) : r2;
+  return m.klepstop ? metBasisKlepstop(r1, m, m.klepstop, dikten(o).p) : r1;
 }
 
 /**
@@ -75,18 +94,24 @@ function bereken(o: Ontwerp): TemplateResultaat {
  * deksel) of K3 (de basis scharnier en de basis magneet). Het blok hangt d onder de beklede binnenkant van de plaat en
  * volgt haar (K3 draait); de acrylspiegel bij de hulpmiddelen; het venster van 3 kleiner in het binnenvel van F
  * (`deksel.binnen`) of in het deel K3 van het gedeelde binnenvel (BB9, `kast.binnen`). Een basis zonder deksel, of een
- * acrylspiegel die niet (meer) past: een melding en geen acrylspiegel.
+ * acrylspiegel die niet (meer) past: een melding en geen acrylspiegel (`melding`).
+ * SPI3 (b), V381 (herstel na nakijken, voorstel): de acrylspiegel hangt d onder de plaat; wat de knop niet lager zet (een
+ * schot, een losse bak of inzet zonder dek, de geleider van een schuifdeksel) mag daar niet boven uitkomen: anders de
+ * melding `acrylspiegel-ruimte` (gemeten in 3D, met de omvattende rechthoek van de acrylspiegel).
  */
-function metBasisAcrylspiegel(r: TemplateResultaat, m: Modulair, a: NonNullable<Modulair["acrylspiegel"]>, p: number): TemplateResultaat {
+function metBasisAcrylspiegel(r: TemplateResultaat, m: Modulair, a: NonNullable<Modulair["acrylspiegel"]>, p: number): TemplateResultaat | { melding: TemplateMelding } {
   const pl = basisSpiegelPlaat(r, m);
-  if (!pl) return { ...r, meldingen: [...r.meldingen, { code: "acrylspiegel-basis", waarden: {} }] };
+  if (!pl) return { melding: { code: "acrylspiegel-basis", waarden: {} } };
   const plan = spiegelPlan(a, pl.L, pl.B, RONDOM);
-  if (!plan) return { ...r, meldingen: [...r.meldingen, { code: "acrylspiegel-rand", waarden: { code: pl.code } }] };
+  if (!plan) return { melding: { code: "acrylspiegel-rand", waarden: { code: pl.code, min: VENSTER.minRand, binnenvel: ACRYLSPIEGEL.binnenvel } } };
   const b = pl.blok;
   // de assen van de plaat (V380, zoals het venster): x vanaf de linkerrand, y vanaf de voorrand (de wereld-z naar voren)
   const links = (b.min[0] + b.max[0]) / 2 - pl.L / 2;
   const voor = (b.min[2] + b.max[2]) / 2 + pl.B / 2;
   const blok = spiegelBlok(`acrylspiegel.${b.id}`, plan, links, voor, b.min[1] - p, b.id);
+  const e = 1e-6;
+  const raakt = r.blokken.find((x) => x.min[0] < blok.max[0] - e && x.max[0] > blok.min[0] + e && x.min[2] < blok.max[2] - e && x.max[2] > blok.min[2] + e && x.max[1] > blok.min[1] + e && x.min[1] < blok.max[1] - e);
+  if (raakt) return { melding: { code: "acrylspiegel-ruimte", waarden: { code: pl.code, blok: raakt.code } } };
   const hulpmiddelen = (r.hulpmiddelen ?? []).map((h) => ({ ...h }));
   voegHulpmiddelToe(hulpmiddelen, spiegelHulpmiddel(plan, 1));
   // SPI2, V385: het venster in het binnenvel, 3 kleiner rondom, in de assen van het karton van de plaat

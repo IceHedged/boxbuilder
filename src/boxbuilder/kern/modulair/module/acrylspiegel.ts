@@ -6,7 +6,7 @@ import { BOOG_VV2, omtrekVan, verschuifOmtrek, verschuivingKan, type Punt, type 
 import { rechthoekLangsAssen } from "../../bouwstenen/opening";
 import { blokTussen, prismaBlok, type Blok3D } from "../../ruimte";
 import type { Hulpmiddel, TemplateResultaat } from "../../templates/type";
-import { VENSTER, vensterStandaard } from "./venster";
+import { VENSTER, vensterMinimum, vensterStandaard } from "./venster";
 
 /** SPI1: standaard 1 dik; SPI2: het venster in het binnenvel 3 kleiner rondom. */
 export const ACRYLSPIEGEL = { dikte: 1, binnenvel: 3 } as const;
@@ -22,13 +22,28 @@ export const spiegelSoort = (d: Pick<Dek, "soort">): boolean => d.soort === "kle
 
 /**
  * SPI3 (a), V370: hoeveel de onderkant van een dek lager ligt door zijn eigen acrylspiegel (DK8: een module eronder
- * rekent met de onderkant van de acrylspiegel). Geen acrylspiegel of een soort die haar niet draagt: 0.
+ * rekent met de onderkant van de acrylspiegel). 0 als de acrylspiegel niet gebouwd wordt (zoals in klep.ts): geen
+ * acrylspiegel, een soort die haar niet draagt, een venster in de plaat (spiegelVenster), of (met de plaat L × B en de
+ * zijden met een deksteun) een acrylspiegel die niet past (spiegelRand, spiegelKnop). De maten volgen alleen een
+ * onderdeel dat er is.
  */
-export const eigenSpiegelDikte = (d: Dek | undefined): number => (d?.acrylspiegel && spiegelSoort(d) ? spiegelDikte(d.acrylspiegel) : 0);
+export function eigenSpiegelDikte(d: Dek | undefined, plaat?: { lengte: number; breedte: number }, deksteunZijden?: ReadonlySet<string>): number {
+  if (!d?.acrylspiegel || !spiegelSoort(d) || d.venster) return 0;
+  if (plaat) {
+    // KP3, GP2: de vrije rand: een klep tegenover het scharnier, een dekseltje de eerste rand zonder deksteun (vrijeZijde)
+    const vrij: Kant = d.soort === "klep" ? TEGENOVER_KANT[d.kant ?? "achter"] : ((["voor", "rechts", "achter", "links"] as const).find((z) => !deksteunZijden?.has(z)) ?? "voor");
+    if (!spiegelPlan(d.acrylspiegel, plaat.lengte, plaat.breedte, vensterMinimum(d, vrij))) return 0;
+  }
+  return spiegelDikte(d.acrylspiegel);
+}
+
+const TEGENOVER_KANT: Record<Kant, Kant> = { voor: "achter", achter: "voor", links: "rechts", rechts: "links" };
 
 /**
  * SPI3 (b), V381, V384: de dikte van de acrylspiegel van het deksel van de basisdoos (F of K3): alles wat onder dat deksel
- * ligt, ligt d lager (zoals een knop, KP8). Een basis bak zonder deksel heeft geen deksel: 0.
+ * ligt, ligt d lager (zoals een knop, KP8). Een basis bak zonder deksel heeft geen deksel: 0. Past de acrylspiegel niet
+ * op de plaat (acrylspiegel-rand) of raakt zij iets eronder (acrylspiegel-ruimte), dan rekent bouw.ts de doos opnieuw
+ * zonder haar (de maat van F of K3 is hier nog niet bekend).
  */
 export const basisSpiegelDikte = (m: Pick<Modulair, "basis" | "deksel" | "acrylspiegel">): number => (m.acrylspiegel && (m.basis !== "bak" || m.deksel) ? spiegelDikte(m.acrylspiegel) : 0);
 

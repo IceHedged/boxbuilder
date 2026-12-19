@@ -146,15 +146,17 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
     case "deksel":
       // MR15: het deksel hoort bij de basis bak
       if (m.basis !== "bak") return weiger("deksel");
-      // H27.27, V384: zonder deksel geen acrylspiegel van het deksel
-      nieuw = g.aan ? { ...m, deksel: g.aan } : { ...zonder(m, "acrylspiegel"), deksel: g.aan };
+      // H27.27, V384 (herstel na nakijken, voorstel): zonder deksel wordt de acrylspiegel van het deksel niet gebouwd; het
+      // veld blijft (zoals de klepstop), het bouwen meldt het (acrylspiegel-basis) en het deksel weer aan zet haar terug
+      nieuw = { ...m, deksel: g.aan };
       break;
     case "basis": {
       const { deksel: _d, ...rest } = m;
       void _d;
       // MR15: het deksel hoort bij de basis bak; MD23 (bouwplan 0.8.7): de basis magneet (MG17)
-      // H27.27, V384: de basis bak zonder deksel verliest de acrylspiegel; scharnier en magneet (K3) houden haar
-      nieuw = g.basis === "bak" ? (m.deksel ? { ...m, basis: "bak" } : { ...zonder(m, "acrylspiegel"), basis: "bak" }) : { ...rest, basis: g.basis };
+      // H27.27, V384: de basis bak zonder deksel bouwt de acrylspiegel niet (de melding acrylspiegel-basis; het veld
+      // blijft, zoals de klepstop); scharnier en magneet (K3) houden haar
+      nieuw = g.basis === "bak" ? { ...m, basis: "bak" } : { ...rest, basis: g.basis };
       break;
     }
     case "acrylspiegel": {
@@ -607,6 +609,16 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
   const al = new Set(kaderFouten(o).map(kaderSleutel));
   const fout = kaderFouten(uit).find((f) => !al.has(kaderSleutel(f)));
   if (fout) return weiger(KADER_WEIGERING[fout.code], fout.waarden);
+  // H27.27, SPI1, SPI3 (b), V381 (herstel na nakijken): de acrylspiegel van F of K3 heeft geen kader (de maat van de plaat
+  // komt uit de template); een gereedschap waarna zij niet meer past (acrylspiegel-rand) of een schot, een module of een
+  // geleider eronder raakt (acrylspiegel-ruimte), wordt geweigerd. Wat al zo was, telt niet (zoals MR22).
+  if (nieuw.acrylspiegel) {
+    const codes = (x: Ontwerp) => new Set(berekenTemplate(x).meldingen.map((w) => w.code));
+    const na = codes(uit);
+    const voor = na.has("acrylspiegel-ruimte") || na.has("acrylspiegel-rand") ? codes(o) : na;
+    if (na.has("acrylspiegel-ruimte") && !voor.has("acrylspiegel-ruimte")) return weiger("spiegelRuimte");
+    if (na.has("acrylspiegel-rand") && !voor.has("acrylspiegel-rand")) return weiger("spiegelRand");
+  }
   return uit;
 }
 
@@ -902,10 +914,10 @@ function nieuweSpiegel(g: Extract<Gereedschap, { soort: "acrylspiegel" }>, huidi
 function metAcrylspiegel(o: Ontwerp, m: Modulair, g: Extract<Gereedschap, { soort: "acrylspiegel" }>, pad: string): Modulair | Weigering {
   if (g.dikte !== undefined && g.dikte !== null && !DIKTEN.includes(g.dikte)) return weiger("dikte", { min: DIKTEN[0]!, max: DIKTEN[DIKTEN.length - 1]! });
   if (pad === "") {
-    // SPI1, V384: het deksel F (de basis bak met deksel) of K3 (de basis scharnier en de basis magneet)
-    if (m.basis === "bak" && !m.deksel) return weiger("spiegelDek");
+    // SPI1, V384: het deksel F (de basis bak met deksel) of K3 (de basis scharnier en de basis magneet); uit kan altijd
     const a = nieuweSpiegel(g, m.acrylspiegel);
     if (!a) return zonder(m, "acrylspiegel");
+    if (m.basis === "bak" && !m.deksel) return weiger("spiegelDek");
     const pl = basisSpiegelPlaat(berekenTemplate(o), m);
     if (!pl) return weiger("spiegelDek");
     if (!spiegelPlan(a, pl.L, pl.B, RONDOM)) return weiger("spiegelRand");

@@ -177,6 +177,13 @@ export function klepGereedschap(o: Ontwerp, pad: string, soort: DekSoort, kant?:
   const schuifkant = soort === "schuif" ? (kant ?? (nu?.soort === "schuif" ? nu.kant : undefined)) : undefined;
   const extra: Partial<Dek> = soort === "schuif" ? { greep: blijft.greep, knop: blijft.knop, straal: greepBlijft === "duim" ? nu?.straal : undefined } : { ...blijft, ...(soort === "klep" && nu?.soort === "klep" ? { klepstop: nu.klepstop } : {}) };
   const dek: Dek = { soort, ...Object.fromEntries(Object.entries(extra).filter(([, w]) => w !== undefined)), ...(scharnier && scharnier !== "achter" ? { kant: scharnier } : {}), ...(schuifkant ? { kant: schuifkant } : {}) };
+  // H27.27, SPI1 (herstel na nakijken): klep ↔ dekseltje houdt de acrylspiegel (beide dragen haar), behalve als zij dan
+  // niet past (spiegelKnop, spiegelRand: een kader, MR22); dan valt zij weg en lukt de wissel, zoals het venster
+  if (nu?.acrylspiegel && (nu.soort === "klep" || nu.soort === "los") && (soort === "klep" || soort === "los")) {
+    const met: Gereedschap = { soort: "dek", dek: { ...dek, acrylspiegel: structuredClone(nu.acrylspiegel) } };
+    const proef = pasToe(o, met, pad);
+    if (!isWeigering(proef) || !proef.reden.startsWith("weiger.spiegel")) return met;
+  }
   return { soort: "dek", dek };
 }
 

@@ -247,7 +247,10 @@ export function ruimteCellen(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: nu
       const onderDek = boven ? boven.basis + boven.top + p : plafond;
       // H27.27, SPI3 (a), V370: onder een klep of dekseltje met een acrylspiegel rekent DK8 met de onderkant van de
       // acrylspiegel (d lager); de deksteun blijft
-      const moduleTop = richel ? richel.basis + richel.voet : i === N - 1 && dekOp ? onderDek - eigenSpiegelDikte(bron.dek) : undefined;
+      // (alleen een acrylspiegel die gebouwd wordt: de plaat van het dek en de zijden met een deksteun, zoals kaders.ts)
+      const eigenPlaat = dekOp && boven ? dekPlaat(bron.dek!.soort, bron.dek!.soort === "schuif" ? schuifKant(bron.dek!, netto) : bron.dek!.kant, v.b, v.h, bron.dek!.soort === "schuif" ? t : klepDikte(bron.dek!, t), p, bron.dek!.speling?.waarde) : undefined;
+      const spiegelD = i === N - 1 && eigenPlaat ? eigenSpiegelDikte(bron.dek, eigenPlaat, new Set(steunen.filter((s) => s.niveau === i + 1).map((s) => s.zijde as string))) : 0;
+      const moduleTop = richel ? richel.basis + richel.voet : i === N - 1 && dekOp ? onderDek - spiegelD : undefined;
       // DR3, DK8, V38: de richels direct boven deze cel (een richel hangt alleen in de cel eronder, DR2)
       const r = (zijde: Steun["zijde"]) => somTs(steunen.filter((s) => s.zijde === zijde && s.niveau === i + 1 && s.richel), t, p);
       // H27.25, LW4 (V327): naast een losse wand verliest de cel ts aan de wanden met geleiders (zoals een steun, MR2)
@@ -269,7 +272,7 @@ export function ruimteCellen(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: nu
         ...(moduleTop !== undefined ? { moduleHoogte: moduleTop - vloer[i]! } : {}),
         ...(bakRuimte ? { bakRuimte } : {}),
         ...(boven ? { draagTop: boven.basis + boven.top - vloer[i]! } : {}),
-        ...(dekOp && boven ? { dek: { tussen: i < N - 1, basis: boven.basis, top: boven.top, soort: bron.dek!.soort, plaat: dekPlaat(bron.dek!.soort, bron.dek!.soort === "schuif" ? schuifKant(bron.dek!, netto) : bron.dek!.kant, v.b, v.h, bron.dek!.soort === "schuif" ? t : klepDikte(bron.dek!, t), p, bron.dek!.speling?.waarde), ...(boven.verlaagd ? { verlaagd: boven.verlaagd } : {}) } } : {}),
+        ...(dekOp && boven ? { dek: { tussen: i < N - 1, basis: boven.basis, top: boven.top, soort: bron.dek!.soort, plaat: eigenPlaat!, ...(boven.verlaagd ? { verlaagd: boven.verlaagd } : {}) } } : {}),
         bron,
       };
     });

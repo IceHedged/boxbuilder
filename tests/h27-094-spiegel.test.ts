@@ -19,6 +19,7 @@ import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
 import { metNiveau } from "./helpers/ontwerpen-093";
 import type { TemplateResultaat } from "../src/boxbuilder/kern/templates/type";
 import { knopMaat, LIPJE } from "../src/boxbuilder/kern/modulair/grepen";
+import { klepGereedschap } from "../src/boxbuilder/kern/modulair/bediening";
 
 const p = 0.2;
 const luikjes = () => voorbeeld("luikjes", "nl");
@@ -130,10 +131,11 @@ describe("SPI1: waar, de standaard en de weigeringen", () => {
     expect(isWeigering(pasToe(naaidoos(), { soort: "acrylspiegel" }, ""))).toBe(false);
     expect(weigering(pasToe(voorbeeld("leeg", "nl"), { soort: "acrylspiegel" }, ""))).toBe("weiger.spiegelDek.reden");
     // V384: de basis zonder deksel verliest de acrylspiegel; scharnier en magneet houden haar
+    // (herstel na nakijken: het veld blijft, het bouwen meldt het; zie "V384" hieronder)
     const zonder = pasToe(bak, { soort: "deksel", aan: false }, "") as Ontwerp;
-    expect(zonder.modulair!.acrylspiegel).toBeUndefined();
+    expect(acryl(berekenTemplate(zonder))).toEqual([]);
     const naarBak = pasToe(n, { soort: "basis", basis: "bak" }, "") as Ontwerp;
-    expect(naarBak.modulair!.acrylspiegel).toBeUndefined();
+    expect(acryl(berekenTemplate(naarBak))).toEqual([]);
     expect((pasToe(n, { soort: "basis", basis: "magneet" }, "") as Ontwerp).modulair!.acrylspiegel).toEqual({});
     // uit een bestand: een acrylspiegel op een basis zonder deksel wordt niet gebouwd, met een melding
     const los = berekenTemplate(metBasis(voorbeeld("leeg", "nl"), { acrylspiegel: {} }));
@@ -322,5 +324,147 @@ describe("VV6, V367: het venster met een vorm", () => {
     expect(gat.omtrek!.length).toBeGreaterThanOrEqual(36);
     expect(gat.l).toBeCloseTo(32, 1);
     expect(gat.b).toBeCloseTo(32, 1);
+  });
+});
+
+describe("herstel na nakijken (C4)", () => {
+  const dekseltje = (o: Ontwerp) => metDek(o, "0.1", 0, { soort: "los" });
+  /** De blokken onder het deksel die boven de onderkant van de acrylspiegel uitkomen (SPI3 b, V381). */
+  const botsingen = (r: TemplateResultaat) => {
+    const a = r.blokken.find((b) => b.groep === "acrylspiegel")!;
+    const e = 1e-6;
+    return r.blokken.filter((b) => b !== a && b.min[0] < a.max[0] - e && b.max[0] > a.min[0] + e && b.min[2] < a.max[2] - e && b.max[2] > a.min[2] + e && b.max[1] > a.min[1] + e && b.min[1] < a.max[1] - e).map((b) => b.id);
+  };
+  it("VV6: een venster met een vorm wordt getoetst op de omtrek: geen punten, 2 punten of punten buiten l × b: vensterRand", () => {
+    const o = metDek(luikjes(), "0.0", 0, { soort: "klep" });
+    const basis = { x: 20, y: 20, l: 35.5, b: 45, vorm: "veelhoek" as const };
+    const fout: Dek["venster"][] = [
+      { ...basis, punten: [] },
+      { ...basis },
+      { ...basis, bron: "svg" },
+      { ...basis, punten: [[-10, 0], [10, 0]] },
+      { ...basis, x: 22.75, y: 27.5, l: 30, b: 30, punten: [[-35, -35], [35, -35], [35, 35], [-35, 35]] },
+    ];
+    for (const v of fout) {
+      expect(weigering(pasToe(o, { soort: "venster", maat: v! }, "0.0.0")), JSON.stringify(v)).toBe("weiger.vensterRand.reden");
+      // uit een bestand: de melding venster-rand en geen venster (geen gat in het karton, geen gat in het binnenvel)
+      const r = berekenTemplate(metDek(luikjes(), "0.0", 0, { soort: "klep", venster: v }));
+      expect(r.meldingen.map((m) => m.code)).toContain("venster-rand");
+      expect(r.karton.find((k) => k.code === "KL1")!.gaten).toBeUndefined();
+      expect(r.bekleding.find((x) => x.id === "klep.onderzijde")!.extra?.plaat?.gat).toBeUndefined();
+    }
+    // een veelhoek die past (punten binnen l × b): aangenomen
+    const goed = { ...basis, punten: [[-17.75, -22.5], [17.75, -22.5], [0, 22.5]] as [number, number][] };
+    expect(isWeigering(pasToe(o, { soort: "venster", maat: goed }, "0.0.0"))).toBe(false);
+  });
+  it("SPI3 (b), V381: geen blok onder het deksel komt boven de onderkant van de acrylspiegel (d = 1); d = 2 botst: spiegelRuimte", () => {
+    const luikDeksel = metBasis(luikjes(), { deksel: true });
+    for (const o of [naaidoos(), luikDeksel, voorbeeld("venster", "nl")]) {
+      const r = berekenTemplate(metBasis(o, { acrylspiegel: {} }));
+      expect(acryl(r), o.naam).toHaveLength(1);
+      expect(botsingen(r), o.naam).toEqual([]);
+    }
+    for (const o of [naaidoos(), luikDeksel]) {
+      expect(weigering(pasToe(o, { soort: "acrylspiegel", dikte: 2 }, "")), o.naam).toBe("weiger.spiegelRuimte.reden");
+      // uit een bestand: de melding, geen acrylspiegel en niets lager (de doos zoals zonder acrylspiegel)
+      const r = berekenTemplate(metBasis(o, { acrylspiegel: { dikte: 2 } }));
+      expect(r.meldingen.map((m) => m.code)).toContain("acrylspiegel-ruimte");
+      expect(acryl(r)).toEqual([]);
+      expect(r.blokken).toEqual(berekenTemplate(o).blokken);
+    }
+    // een dekseltje (dat d lager ligt) botst niet: d = 2 past daar; in de Naaidoos raken het schot en de bak ernaast wel
+    const rl = berekenTemplate(metBasis(dekseltje(voorbeeld("leeg", "nl")), { deksel: true, acrylspiegel: { dikte: 2 } }));
+    expect(botsingen(rl)).toEqual([]);
+    expect(acryl(rl)).toHaveLength(1);
+    expect(weigering(pasToe(dekseltje(naaidoos()), { soort: "acrylspiegel", dikte: 2 }, ""))).toBe("weiger.spiegelRuimte.reden");
+    expect(berekenTemplate(metBasis(naaidoos(), { acrylspiegel: { dikte: 2 } })).meldingen.find((m) => m.code === "acrylspiegel-ruimte")?.waarden).toEqual({ code: "K3", blok: "SK" });
+    // een andere wijziging die een botsing maakt, wordt ook geweigerd (een acrylspiegel van 2 op een lege bak met deksel, dan een schot)
+    const leeg = metBasis(voorbeeld("leeg", "nl"), { deksel: true, acrylspiegel: { dikte: 2 } });
+    expect(acryl(berekenTemplate(leeg))).toHaveLength(1);
+    const twee = { richting: "lengte" as const, methode: "doorlopend" as const, rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }, { aandeel: 1 }] }] };
+    expect(weigering(pasToe(leeg, { soort: "indeling", vakindeling: twee }, ""))).toBe("weiger.spiegelRuimte.reden");
+    expect(isWeigering(pasToe(metBasis(leeg, { acrylspiegel: {} }), { soort: "indeling", vakindeling: twee }, ""))).toBe(false);
+  });
+  it("DK8, V381: een acrylspiegel die niet gebouwd wordt, zet niets lager (venster, spiegelRand, de melding van F of K3)", () => {
+    const bak = { soort: "bak" as const, lussen: true, ruimte: { vakindeling: { richting: "lengte" as const, methode: "doorlopend" as const, rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }] }] }, inhoud: {} } };
+    const met = (dek: Dek) => metNiveau(naaidoos(), "0.1", 0, (n) => ({ ...n, dek, module: bak }));
+    expect(cel(met({ soort: "los" }), "0.1.0").bak!.maten.Hi).toBe(93.5);
+    // met een venster: het venster wordt gebouwd, de acrylspiegel niet
+    expect(cel(met({ soort: "los", acrylspiegel: {}, venster: { x: 20, y: 20, l: 30, b: 30 } }), "0.1.0").bak!.maten.Hi).toBe(93.5);
+    // te groot (spiegelRand)
+    expect(cel(met({ soort: "los", acrylspiegel: { vorm: { vorm: "rechthoek", x: 40, y: 40, l: 79, b: 79 } } }), "0.1.0").bak!.maten.Hi).toBe(93.5);
+    // F of K3: past niet (acrylspiegel-rand): de doos is die zonder acrylspiegel
+    const r = berekenTemplate(metBasis(dekseltje(naaidoos()), { acrylspiegel: { vorm: { vorm: "rechthoek", x: 125, y: 80, l: 240, b: 150 } } }));
+    expect(r.meldingen.find((m) => m.code === "acrylspiegel-rand")?.waarden).toEqual({ code: "K3", min: 15, binnenvel: 3 });
+    expect(r.blokken).toEqual(berekenTemplate(dekseltje(naaidoos())).blokken);
+  });
+  it("V384: de basis zonder deksel houdt het veld (zoals de klepstop): het bouwen meldt acrylspiegel-basis; deksel weer aan: de acrylspiegel terug", () => {
+    const bak = metBasis(voorbeeld("leeg", "nl"), { deksel: true, acrylspiegel: {} });
+    const zonder = pasToe(bak, { soort: "deksel", aan: false }, "") as Ontwerp;
+    expect(zonder.modulair!.acrylspiegel).toEqual({});
+    const r = berekenTemplate(zonder);
+    expect(r.meldingen.map((m) => m.code)).toContain("acrylspiegel-basis");
+    expect(acryl(r)).toEqual([]);
+    const weer = pasToe(zonder, { soort: "deksel", aan: true }, "") as Ontwerp;
+    expect(acryl(berekenTemplate(weer))).toHaveLength(1);
+    // scharnier → bak (zonder deksel): het veld blijft, de melding; terug naar scharnier: weer gebouwd
+    const n = metBasis(naaidoos(), { acrylspiegel: {} });
+    const naarBak = pasToe(n, { soort: "basis", basis: "bak" }, "") as Ontwerp;
+    expect(naarBak.modulair!.acrylspiegel).toEqual({});
+    expect(berekenTemplate(naarBak).meldingen.map((m) => m.code)).toContain("acrylspiegel-basis");
+    const terug = pasToe(naarBak, { soort: "basis", basis: "scharnier" }, "") as Ontwerp;
+    expect(acryl(berekenTemplate(terug))).toHaveLength(1);
+    // zonder deksel kan de acrylspiegel wel uit
+    const uit = pasToe(zonder, { soort: "acrylspiegel", aan: false }, "") as Ontwerp;
+    expect(uit.modulair!.acrylspiegel).toBeUndefined();
+  });
+  it("V385: het venster in het binnenvel van F en K3 ligt op de plaats van het blok in 3D (een rechthoek uit het midden)", () => {
+    const vorm = (x: number, y: number): Vorm => ({ vorm: "rechthoek", x, y, l: 30, b: 20 });
+    const sneden = (o: Ontwerp, r: TemplateResultaat, id: string) =>
+      vlakUit(o, r, id).opties.map((op) => kader(op.delen.flatMap((d) => d.uitslag!.sneden ?? [])));
+    // F: x vanaf links, y vanaf de voorrand (in 3D); in het vel: x + de rand, en vanaf de achterrand
+    const f0 = metBasis(voorbeeld("leeg", "nl"), { deksel: true, acrylspiegel: { vorm: vorm(40, 30) } });
+    const rf = berekenTemplate(f0);
+    const a = rf.blokken.find((b) => b.groep === "acrylspiegel")!;
+    const plaat = rf.blokken.find((b) => b.id === a.volgt)!;
+    const F = rf.karton.find((k) => k.code === "F")!;
+    const links = a.min[0] - plaat.min[0];
+    const voor = plaat.max[2] - a.max[2];
+    expect([r2(links), r2(voor)]).toEqual([25, 20]);
+    const u = vlakUit(f0, rf, "deksel.binnen").opties[0]!.delen[0]!.uitslag!;
+    const rand = (u.breedte - F.lengte) / 2;
+    expect(r2((u.hoogte - F.breedte) / 2)).toBe(r2(rand));
+    expect(sneden(f0, rf, "deksel.binnen")[0]).toEqual({ x0: r2(rand + links + 3), y0: r2(rand + F.breedte - voor - 20 + 3), l: 24, b: 14 });
+    // K3 (BB9): de lengte van K3 langs y van het vel (2 binnen de rand), de breedte langs x vanaf de scharnierrand (achter)
+    const k0 = metBasis(naaidoos(), { acrylspiegel: { vorm: vorm(40, 30) } });
+    const rk = berekenTemplate(k0);
+    const ak = rk.blokken.find((b) => b.groep === "acrylspiegel")!;
+    const k3 = rk.blokken.find((b) => b.id === "K3")!;
+    expect([r2(ak.min[0] - k3.min[0]), r2(k3.max[2] - ak.max[2])]).toEqual([25, 20]);
+    const s0 = sneden(k0, rk, "kast.binnen");
+    // 5 naar rechts en 5 naar achter
+    const k1 = metBasis(naaidoos(), { acrylspiegel: { vorm: vorm(45, 35) } });
+    const s1 = sneden(k1, berekenTemplate(k1), "kast.binnen");
+    expect(s0.length).toBeGreaterThan(0);
+    s0.forEach((s, i) => {
+      expect([s.l, s.b]).toEqual([14, 24]);
+      expect(r2(s.y0)).toBe(25 + 3 - 2);
+      expect([r2(s1[i]!.x0 - s.x0), r2(s1[i]!.y0 - s.y0)]).toEqual([-5, 5]);
+    });
+  });
+  it("klep ↔ dekseltje: de acrylspiegel blijft (SPI1), behalve als zij dan niet past (een knop op het dekseltje)", () => {
+    const klep = klepMet({ dikte: 2 });
+    const g = klepGereedschap(klep, "0.0.0", "los");
+    expect(g).toMatchObject({ soort: "dek", dek: { soort: "los", acrylspiegel: { dikte: 2 } } });
+    const los = pasToe(klep, g, "0.0.0") as Ontwerp;
+    expect(los.modulair!.ruimte.inhoud["0.0"]![0]!.dek!.acrylspiegel).toEqual({ dikte: 2 });
+    expect(klepGereedschap(los, "0.0.0", "klep")).toMatchObject({ dek: { soort: "klep", acrylspiegel: { dikte: 2 } } });
+    // een klep met een knop: als dekseltje past de acrylspiegel niet (spiegelKnop): zij valt weg, de wissel lukt
+    const knop = klepMet({}, { greep: "knop" });
+    const g2 = klepGereedschap(knop, "0.0.0", "los");
+    expect((g2 as { dek: Dek }).dek.acrylspiegel).toBeUndefined();
+    expect(isWeigering(pasToe(knop, g2, "0.0.0"))).toBe(false);
+    // dicht of schuifdeksel: geen acrylspiegel
+    expect((klepGereedschap(klep, "0.0.0", "schuif") as { dek: Dek }).dek.acrylspiegel).toBeUndefined();
   });
 });
