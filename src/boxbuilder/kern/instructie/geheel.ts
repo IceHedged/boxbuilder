@@ -179,6 +179,8 @@ export function metWatVastzit(beelden: Beeld[], c: GeheelContext): Beeld[] {
   let helemaalOpen: Blok3D[] | undefined;
   // (N57: haaks open, 90°, als het scharnier verder open kan)
   let haaksOpen: Blok3D[] | undefined;
+  // V337 (ronde 0.9.3, voorlopig; BC31): staat in de stand "open" een valklep boven open (VL3), dan draagt het deurtje de doos
+  let valklepBoven = false;
   if (kast && (c.r.scharnieren?.length ?? 0) > 0) {
     const { matrix } = platMetVolgers(c.alle, kast, [eigen, ...erbij], c.r.linnenScharnieren ?? [], c.samen, 0, c.vastePlaat);
     keuzes.push(c.alle.map((b) => transformeer(b, matrix(b))));
@@ -191,6 +193,8 @@ export function metWatVastzit(beelden: Beeld[], c: GeheelContext): Beeld[] {
       const n = kartonInGroep.filter((b) => s.blokken.includes(b.id)).length;
       return n > 0 && n < kartonInGroep.length;
     });
+    const boven = new Set((c.r.modulair?.deuren ?? []).filter((d) => d.scharnier === "boven").flatMap((d) => d.exemplaren.map((e) => e.draai)));
+    valklepBoven = open.some((s) => boven.has(s.id));
     // N57: open tot de tafel (het deel dat draait zakt niet onder de doos)
     if (open.length) keuzes.push(standVan(c.r, { open: 0, lades: {}, deksel: 0, scharnieren: Object.fromEntries(open.map((s) => [s.id, openOpTafel(c.r, s.id, c.alle)])) }, c.alle));
     const recht = (s: (typeof open)[number]) => Math.min(openOpTafel(c.r, s.id, c.alle), Math.PI / 2 / Math.abs(s.hoek));
@@ -216,6 +220,12 @@ export function metWatVastzit(beelden: Beeld[], c: GeheelContext): Beeld[] {
   //  3. haaks open (90°: de rest staat op een vlak, niet op een rand);
   //  4. open tot de tafel.
   // De beste: de minste botsingen (BC3), dan rust op een vlak (BC31), dan deze volgorde.
+  // V337: alleen als de rest in die stand hoger ligt dan het deurtje (het deurtje draagt haar); bij binnen bekleden ligt de doos eronder
+  if (valklepBoven) {
+    const laag = (b: Beeld, eigenDeel: boolean) => Math.min(...b.delen.filter((d) => d.blok.materiaal === "karton" && !d.blok.volgt && eigenIds.has(d.blok.id) === eigenDeel).map((d) => d.blok.min[1]));
+    const b0 = uitkomsten[0]![0];
+    valklepBoven = eigen.soort === "deur" && !!b0 && laag(b0, false) > laag(b0, true) + 6;
+  }
   const openPer = new Map(keuzes[0]!.map((z) => [z.id, z]));
   const bewogen = new Set(c.alle.filter((z) => openPer.get(z.id) !== z).map((z) => z.id));
   const anker = c.alle.find((z) => eigenIds.has(z.id) && bewogen.has(z.id) && z.materiaal === "karton" && !z.volgt && standTussen(z, openPer.get(z.id)!));
@@ -236,7 +246,7 @@ export function metWatVastzit(beelden: Beeld[], c: GeheelContext): Beeld[] {
         // (alleen een vouwbeeld: een vel plat op de tafel of een onderdeel dat op het vel komt, draait niet mee)
         if (T && R && z.soort === "vouwen") kandidaten.push(draaiBeeld(z, matMaal(matMaal(T, R), starOmgekeerd(T)), bewogen));
         if (haaks) kandidaten.push(haaks[i]!);
-        kandidaten.push(uitkomsten[0]![i]!);
+        if (!valklepBoven) kandidaten.push(uitkomsten[0]![i]!);
         for (const k of kandidaten) {
           const w = maat(k);
           if (w < laagst) [best, laagst] = [k, w];
@@ -247,6 +257,8 @@ export function metWatVastzit(beelden: Beeld[], c: GeheelContext): Beeld[] {
   }
   if (helemaalOpen) uitkomsten.push(bouw(helemaalOpen));
   const tel = uitkomsten.map(botsingen);
+  // V337: die stand (de doos boven het rechtop staande deurtje) komt pas na de andere
+  if (valklepBoven) tel[0] = tel[0]! + 0.5;
   // (bij gelijke stand: open, dan dicht, dan gemengd, dan helemaal open)
   return uitkomsten[tel.indexOf(Math.min(...tel))]!;
 
@@ -347,6 +359,9 @@ export function metWatVastzit(beelden: Beeld[], c: GeheelContext): Beeld[] {
         const d = keuzes.sort((p, q) => Math.hypot(...p) - Math.hypot(...q))[0]!;
         papier = papier.map((p) => ({ ...p, punten: p.punten.map((q) => [q[0] + d[0], q[1] + d[1], q[2] + d[2]] as Vec3), ...(p.breuk ? { breuk: p.breuk.map((q) => [q[0] + d[0], q[1] + d[1], q[2] + d[2]] as Vec3) as [Vec3, Vec3] } : {}) }));
       }
+      // V337 (BC31, BR4): bij een valklep boven reikt de doos onder het deurtje: het vel ligt op de tafel van het werkstuk
+      const onder = Math.min(...nieuw.map((z) => z.min[1])) - Math.min(...papier.flatMap((p) => p.punten.map((q) => q[1])));
+      if (valklepBoven && onder < -0.5) papier = papier.map((p) => ({ ...p, punten: p.punten.map((q) => [q[0], q[1] + onder, q[2]] as Vec3), ...(p.breuk ? { breuk: p.breuk.map((q) => [q[0], q[1] + onder, q[2]] as Vec3) as [Vec3, Vec3] } : {}) }));
     }
     // HM3: beweegt het hele onderdeel in dit beeld (de bak op het vel zetten), dan beweegt wat vastzit mee
     const eigenKarton = getekend.filter((d) => d.blok.materiaal === "karton" && !d.blok.volgt).map((d) => d.blok.id);

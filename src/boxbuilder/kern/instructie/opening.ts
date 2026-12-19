@@ -357,7 +357,7 @@ function liggend(c: ReceptContext, plaat: Plaat, id: string, vorige: Beeld, beel
   const L = plaat.lengte;
   const H = plaat.breedte;
   const plat = Math.abs(h.max[0]! - h.min[0]! - L) < 0.5 && Math.abs(h.max[2]! - h.min[2]! - H) < 0.5 && Math.abs(h.max[1]! - h.min[1]! - c.t) < 0.5;
-  if (!plat) return beelden;
+  if (!plat) return staandSchot(c, plaat, stukken, vorige, beelden);
   // van het beeld naar de tafel van het recept (180° om z): X = L − (x − min x), Y = de diepte vanaf de bovenkant,
   // Z = H − (de afstand tot de voorrand) = z − max z + H
   const M: Mat = [-1, 0, 0, L + h.min[0]!, 0, -1, 0, h.max[1]!, 0, 0, 1, H - h.max[2]!];
@@ -391,6 +391,56 @@ function liggend(c: ReceptContext, plaat: Plaat, id: string, vorige: Beeld, beel
   const terugDelen = laatste.delen.map((d): BeeldDeel => ({ ...d, blok: transformeer(d.blok, terug), ...(d.vol ? { vol: transformeer(d.vol, terug) } : {}) }));
   const terugPapier = laatste.papier.map((q): BeeldPapier => ({ ...q, punten: q.punten.map((pt) => matPunt(terug, pt)), actie: false, lijm: false }));
   return [draai("om", vorige.delen, papierV), ...recept, draai("terug", terugDelen, terugPapier)];
+}
+
+/**
+ * V340 (ronde 0.9.3, voorlopig; DH2, BC10): een schot met een gat staat in het laatste beeld van zijn bekleedstap rechtop
+ * (de maker houdt het vast, SC6 c). Insnijden en omvouwen gaan dan met het schot plat op de tafel van het recept: de
+ * stukken van het werkstuk (en wat eraan vastzit) komen op de plaats van de plaat van het recept, met hun eigen namen.
+ * Past geen stand (elk stuk op een stuk van het recept), dan blijven de beelden van het recept zoals zij zijn.
+ */
+function staandSchot(c: ReceptContext, plaat: Plaat, stukken: Blok3D[], vorige: Beeld, beelden: Beeld[]): Beeld[] {
+  const x = c.stap.onderdeel ? c.onderdelen.find((o) => o.id === c.stap.onderdeel) : undefined;
+  if (x?.soort !== "schotten") return beelden;
+  const eigenRecept = (b: Blok3D) => b.id === plaat.code || b.id.startsWith(`${plaat.code}-g`);
+  const doelen = beelden[0]?.delen.filter((d) => eigenRecept(d.blok)).map((d) => d.blok) ?? [];
+  if (doelen.length !== stukken.length) return beelden;
+  const h = omhulling(stukken);
+  const maat = (k: number) => h.max[k]! - h.min[k]!;
+  const [a0, a1, a2] = [0, 1, 2].sort((p, q) => maat(q) - maat(p)) as [number, number, number];
+  const hr = omhulling(doelen);
+  // (een rij van de matrix: de as van de wereld die op deze as van de tafel komt, met teken, en de verschuiving)
+  const rij = (as: number, teken: number, doel: number): number[] => {
+    const r = [0, 0, 0, 0];
+    r[as] = teken;
+    r[3] = teken > 0 ? doel - h.min[as]! : doel + h.max[as]!;
+    return r;
+  };
+  const past = (M: Mat) => stukken.every((z) => {
+    const t = transformeer(z, M);
+    return doelen.some((d) => [0, 1, 2].every((k) => Math.abs(t.min[k]! - d.min[k]!) < 0.5 && Math.abs(t.max[k]! - d.max[k]!) < 0.5));
+  });
+  let M: Mat | undefined;
+  for (const sx of [1, -1]) for (const sz of [1, -1]) for (const sy of [1, -1]) {
+    if (M) break;
+    const kandidaat = [...rij(a0, sx, hr.min[0]!), ...rij(a2, sy, hr.min[1]!), ...rij(a1, sz, hr.min[2]!)] as unknown as Mat;
+    if (past(kandidaat)) M = kandidaat;
+  }
+  if (!M) return beelden;
+  const T = M;
+  const ids = new Set(stukken.map((z) => z.id));
+  const doos = vorige.delen.filter((d) => !ids.has(d.blok.id)).map((d): BeeldDeel => ({ ...d, blok: transformeer(d.blok, T), ...(d.vol ? { vol: transformeer(d.vol, T) } : {}), rol: "rest" }));
+  const codeVan = new Map(vorige.delen.filter((d) => ids.has(d.blok.id) && d.code).map((d) => [d.blok.id, d.code!] as const));
+  return beelden.map((b) => {
+    const vorm = b.delen.find((d) => eigenRecept(d.blok));
+    const plaatW = stukken.map((z): BeeldDeel => {
+      const { code: _c, ...v } = vorm ?? { rol: "rest" as const };
+      void _c;
+      const code = codeVan.get(z.id);
+      return { ...v, blok: transformeer(z, T), ...(code ? { code } : {}) };
+    });
+    return { ...b, delen: [...b.delen.filter((d) => !eigenRecept(d.blok)), ...plaatW, ...doos] };
+  });
 }
 
 /**

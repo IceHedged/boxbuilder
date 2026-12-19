@@ -15,6 +15,7 @@ import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
 import { existsSync } from "node:fs";
 import nl from "../src/i18n/nl.json";
 import en from "../src/i18n/en.json";
+import { metNiveau, metRuimte, nieuweOntwerpen, tweeRijen, tweeVakken, vastgezet } from "./helpers/ontwerpen-093";
 import { contractFouten } from "../src/boxbuilder/kern/modulair/contract";
 import { DEURTJE, KLEP, LOSSE_WAND } from "../src/boxbuilder/kern/modulair/soorten";
 import { MODULES } from "../src/boxbuilder/kern/modulair/register";
@@ -26,24 +27,12 @@ const p = 0.2;
 const t = 2;
 const graad = (r: number) => Math.round(((r * 180) / Math.PI) * 10) / 10;
 
-/** Een ontwerp met een veranderd niveau `i` in vak `sleutel` van de doos. */
-const metNiveau = (o: Ontwerp, sleutel: string, i: number, f: (n: Niveau) => Niveau): Ontwerp => {
-  const m = o.modulair!;
-  const vak = m.ruimte.inhoud[sleutel] ?? [{}];
-  return { ...o, modulair: { ...m, ruimte: { ...m.ruimte, inhoud: { ...m.ruimte.inhoud, [sleutel]: vak.map((n, k) => (k === i ? f(n) : n)) } } } };
-};
-/** Een variant van een voorbeeld met een andere ruimte van de doos. */
-const metRuimte = (naam: VoorbeeldNaam, ruimte: Ruimte): Ontwerp => {
-  const o = voorbeeld(naam, "nl") as Ontwerp & { modulair: Modulair };
-  return { ...o, modulair: { ...o.modulair, ruimte } };
-};
 const kaart = (o: Ontwerp, code: string) => {
   const k = berekenTemplate(o).karton.find((x) => x.code === code);
   if (!k) throw new Error(`geen ${code}`);
   return k;
 };
 const cel = (o: Ontwerp, pad: string) => cellenVan(o).find((c) => c.pad === pad)!;
-const vastgezet = (waarde: number) => ({ waarde, bron: "gebruiker" as const, status: "vastgezet" as const });
 /** Na een bestand opslaan en weer openen (G21): hetzelfde ontwerp. */
 const heen = (o: Ontwerp) => {
   const r = leesOntwerp(schrijfOntwerp(o));
@@ -189,33 +178,9 @@ describe("27.25 VZ1–VZ4: de valse bodem", () => {
 });
 
 /** De Lege basisdoos met 1 rij en vakken in de verhouding `aandelen` (DH1). */
-const tweeVakken = (aandelen: number[]): Ruimte["vakindeling"] => ({ richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: aandelen.map((aandeel) => ({ aandeel })) }] });
 
 /** De Lege basisdoos met 2 rijen van één vak (LW1). */
-const tweeRijen = (richting: "lengte" | "breedte" = "lengte"): Ruimte["vakindeling"] => ({ richting, methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }] }, { aandeel: 1, vakken: [{ aandeel: 1 }] }] });
 
-/** INV1–INV7 (KB, MT54): de nieuwe ontwerpen houden de invarianten (open en dicht, de banen van de bewegingen). */
-const nieuweOntwerpen = (): [string, Ontwerp][] => {
-  const naai = voorbeeld("naaidoos", "nl") as Ontwerp & { modulair: Modulair };
-  const luik = metNiveau(voorbeeld("luikjes", "nl"), "0.0", 0, (n) => ({ ...n, dek: { ...n.dek!, klepstop: {} } }));
-  const bak: Niveau = { module: { soort: "bak", ruimte: { vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }] }] }, inhoud: {} } } };
-  return [
-    ["klepstop", luik],
-    ["klepstop basis", { ...naai, modulair: { ...naai.modulair, klepstop: {} } }],
-    ["vals", metRuimte("naaidoos", { ...naai.modulair.ruimte, inhoud: { ...naai.modulair.ruimte.inhoud, "0.1": [{ hoogte: vastgezet(15), dek: { soort: "vals" } }, {}] } })],
-    ["schuif", metNiveau(voorbeeld("leeg", "nl"), "0.0", 0, (n) => ({ ...n, dek: { soort: "schuif" } }))],
-    ["schuif in een vak", metRuimte("leeg", { vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }, { aandeel: 1 }] }] }, inhoud: { "0.1": [{ dek: { soort: "schuif", kant: "rechts" } }] } })],
-    ["valklep onder", metNiveau(voorbeeld("luikjes", "nl"), "0.2", 0, (n) => ({ ...n, deur: { ...n.deur!, scharnier: "onder" } }))],
-    ["valklep boven", metNiveau(voorbeeld("luikjes", "nl"), "0.2", 0, (n) => ({ ...n, deur: { ...n.deur!, scharnier: "boven" } }))],
-    ["vals met bak", metRuimte("naaidoos", { ...naai.modulair.ruimte, inhoud: { ...naai.modulair.ruimte.inhoud, "0.1": [{ hoogte: vastgezet(15), dek: { soort: "vals" } }, bak] } })],
-    ["deurtje in een schot", metRuimte("leeg", { vakindeling: tweeVakken([2, 1]), inhoud: { "0.1": [{ dek: { soort: "vast" }, deur: { kant: "links", scharnier: "links", schot: true } }] } })],
-    ["deurtje in een schot (rechts)", metRuimte("leeg", { vakindeling: tweeVakken([1, 2]), inhoud: { "0.0": [{ dek: { soort: "vast" }, deur: { kant: "rechts", scharnier: "rechts", schot: true } }] } })],
-    ["deurtje in een doorlopend schot", metRuimte("leeg", { vakindeling: { richting: "breedte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }] }, { aandeel: 2, vakken: [{ aandeel: 1 }] }] }, inhoud: { "0.0": [{ dek: { soort: "vast" }, deur: { kant: "rechts", scharnier: "links", schot: true } }] } })],
-    ["losse wand", metRuimte("leeg", { vakindeling: tweeRijen(), inhoud: {}, losseWanden: [0] })],
-    ["losse wand (breedte)", metRuimte("leeg", { vakindeling: tweeRijen("breedte"), inhoud: {}, losseWanden: [0] })],
-    ["losse wand in een losse bak", metRuimte("leeg", { vakindeling: tweeRijen(), inhoud: { "0.0": [{ module: { soort: "bak", ruimte: { vakindeling: tweeRijen(), inhoud: {}, losseWanden: [0] } } }] }, losseWanden: [0] })],
-  ];
-};
 describe("INV1–INV7, MT54: de nieuwe ontwerpen, dicht en open (INV5 met KB1–KB4 per graad; de lade, het schuifdeksel en de losse wand langs hun baan)", () => {
   it.each(nieuweOntwerpen())("%s", (_naam, o) => {
     expect(invarianten(berekenTemplate(o))).toEqual([]);

@@ -113,7 +113,9 @@ export function metLosseWanden(r: TemplateResultaat, doos: RuimteMaten, t: numbe
     const groot = s.exemplaren.length && blokken.find((b) => b.id === ids[0])!;
     // de grote zijden van de wand: achter en voor (richting lengte) of links en rechts
     const langsX = groot && groot.max[0] - groot.min[0] > groot.max[2] - groot.min[2];
-    const [z1, z2] = langsX ? (["achter", "voor"] as const) : (["links", "rechts"] as const);
+    // LI2: het lusje is gelijmd onder het papier van de onderzijde (de tegenzijde); het zit aan de kant − t/2 (achter
+    // of links), dus de eerste zijde is voor of rechts
+    const [z1, z2] = langsX ? (["voor", "achter"] as const) : (["rechts", "links"] as const);
     // LW2, V329, BK3: aan beide zijden en de randen bekleed (zoals een dek, DK9): de eerste zijde met een omslag van 15,
     // de andere zijde een spiegel 2 binnen de rand
     karton.push({ ...plaat(s.code, s.lengte, s.hoogte, "in"), aantal: n });

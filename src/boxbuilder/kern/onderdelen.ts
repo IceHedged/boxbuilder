@@ -115,6 +115,8 @@ export function vlakFase(v: Pick<Bekledingsvlak, "id" | "type">): 3 | 4 | 6 | 7 
   if (/\.binnen$|binnenbodem$/.test(v.id)) return 6;
   // KP6 (bouwplan 0.8.6): de onderzijde van een dekseltje of klep: ná het linnen en het lipje
   if (/\.onderzijde$/.test(v.id)) return 6;
+  // H27.25, LW2 (V341): de tweede zijde van een losse wand ook (het lusje ligt eronder, LI2)
+  if (/^losseWand\d*\.tegenzijde$/.test(v.id)) return 6;
   return 3;
 }
 
