@@ -3563,7 +3563,7 @@
   "weiger.plateauCel.remedie": "Kies een lege cel met een vloer.",
   "melding.kader-plateauCel": "Het plateau in vak {vak}, niveau {niveau} past niet in deze cel.",
   "melding.kader-plateauCel.remedie": "Kies een lege cel met een vloer.",
-  "weiger.plateauHoog.reden": "Het voorwerp is hoger dan de cel min 3 mm: het plateau past er niet in.",
+  "weiger.plateauHoog.reden": "De bovenkant van het voorwerp komt minder dan 3 mm onder de bovenkant van de cel: het plateau past er niet in.",
   "weiger.plateauHoog.remedie": "Maak de doos hoger.",
   "melding.kader-plateauHoog": "Het voorwerp op het plateau in vak {vak}, niveau {niveau} is te hoog voor de cel.",
   "melding.kader-plateauHoog.remedie": "Maak de doos hoger.",

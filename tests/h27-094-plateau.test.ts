@@ -430,6 +430,14 @@ describe("C9: V403, plateauHoog bij een bed met de echte bovenkant P; V402 nagel
     expect(weigering(bed(94.5))).toBe("weiger.plateauHoog.reden");
   });
 
+  it("V403, AR10: de reden van plateauHoog noemt de bovenkant van het voorwerp (niet h tegen Hc − 3); de remedie blijft", () => {
+    // bij h 95 is het voorwerp lager dan Hc − 3 (96,8): de reden mag dat niet tegenspreken
+    expect(vertaal("nl", "weiger.plateauHoog.reden" as never)).toBe("De bovenkant van het voorwerp komt minder dan 3 mm onder de bovenkant van de cel: het plateau past er niet in.");
+    expect(vertaal("en", "weiger.plateauHoog.reden" as never)).toBe("The top of the object comes less than 3 mm below the top of the cell: the platform does not fit.");
+    expect(vertaal("nl", "weiger.plateauHoog.remedie" as never)).toBe("Maak de doos hoger.");
+    expect(vertaal("en", "weiger.plateauHoog.remedie" as never)).toBe("Make the box taller.");
+  });
+
   it("V403: met een steun blijft het voorbeeld van BE3 (bovenkant 96,6) en een steun die net vervalt (h 92: P 6,4, 94,4) geldig", () => {
     expect(codes(metPlateau("bed"))).toEqual([]);
     const o = bed(92) as Ontwerp;

@@ -3563,7 +3563,7 @@
   "weiger.plateauCel.remedie": "Choose an empty cell with a floor.",
   "melding.kader-plateauCel": "The platform in compartment {vak}, level {niveau} does not fit in this cell.",
   "melding.kader-plateauCel.remedie": "Choose an empty cell with a floor.",
-  "weiger.plateauHoog.reden": "The object is taller than the cell minus 3 mm: the platform does not fit.",
+  "weiger.plateauHoog.reden": "The top of the object comes less than 3 mm below the top of the cell: the platform does not fit.",
   "weiger.plateauHoog.remedie": "Make the box taller.",
   "melding.kader-plateauHoog": "The object on the platform in compartment {vak}, level {niveau} is too tall for the cell.",
   "melding.kader-plateauHoog.remedie": "Make the box taller.",
