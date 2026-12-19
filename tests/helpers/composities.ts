@@ -875,6 +875,34 @@ export function matrix093DekDeurWand(): (Compositie & { combinatie: Combinatie09
   ];
 }
 
+/**
+ * O-093-4, V360 (herstel na stap I van ronde 0.9.2): vaste ontwerpen met de duimuitsparing van een schuifdeksel, achter
+ * de matrix van 0.9.3 (niet in MATRIX093_ASSEN: dan blijven de andere hashes gelijk). De Lege basisdoos met een
+ * schuifdeksel naar elke kant; één met de straal 14.
+ */
+export function matrix093Duim(): Compositie[] {
+  const maat = MATRIX092_MATEN.find((m) => m.id === "standaard")!;
+  return [
+    { kaart: "modulair-ddw-duim-rechts", kant: undefined, straal: undefined },
+    { kaart: "modulair-ddw-duim-links", kant: "links", straal: 14 },
+    { kaart: "modulair-ddw-duim-voor", kant: "voor", straal: undefined },
+    { kaart: "modulair-ddw-duim-achter", kant: "achter", straal: undefined },
+  ].map(({ kaart, kant, straal }) => ({
+    id: `${kaart}@standaard`,
+    kaart,
+    variant: "standaard" as Variant,
+    // MK4: met het gereedschap, zoals in de app (het papier van de nieuwe vlakken komt erbij)
+    maak: () => {
+      const stappen: Gereedschap[] = [{ soort: "dek", dek: { soort: "schuif", ...(kant ? { kant } : {}) } } as unknown as Gereedschap, { soort: "greep", greep: "duim" } as Gereedschap, ...(straal ? [{ soort: "straal", waarde: straal } as Gereedschap] : [])];
+      return stappen.reduce((o, g) => {
+        const n = metGereedschap(o, g, "0.0.0");
+        if (n.geweigerd) throw new Error(`${kaart}: ${g.soort} geweigerd`);
+        return n.o;
+      }, basisdoos(maat, kaart));
+    },
+  }));
+}
+
 /** Staat er een lade in het ontwerp (in de boom, op elke diepte)? */
 function heeftLade(o: Ontwerp): boolean {
   const zoek = (r: { inhoud: Record<string, { module?: { soort: string }; ruimte?: unknown }[]> } | undefined): boolean =>

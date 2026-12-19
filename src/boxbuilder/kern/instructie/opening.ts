@@ -160,7 +160,9 @@ export function boogPapierNaBekleden(c: ReceptContext, eerder: Beeld[]): Beeld[]
   const vorige = eerder.at(-1);
   const vlak = c.stap.vlak;
   const v = vlak ? c.vlakken.find((x) => x.id === vlak) : undefined;
-  if (!vorige || !v || !v.openingen?.some((o) => o.boog)) return [];
+  // GP3, SF3, V360 (O-093-4): ook de duimuitsparing van een schuifdeksel (een liggende plaat; het bovenvel, met omslag)
+  const liggend = !!v?.extra?.plaat?.boog && (v.extra.plaat.omslag ?? 15) > 0;
+  if (!vorige || !v || !(v.openingen?.some((o) => o.boog) || liggend)) return [];
   const mat = c.materiaalVan(v.id, c.stap.nummer);
   if (!mat) return [];
   const ids = new Set(v.blokken.map((z) => z.id));
@@ -184,10 +186,16 @@ export function boogPapierNaBekleden(c: ReceptContext, eerder: Beeld[]): Beeld[]
     if (!vorm.prisma) continue;
     const as = vorm.prisma.as;
     const [a, b] = vlakAssen(as);
-    // de buitenkant: de kant van de plaat die het verst van het midden van het vlak ligt
+    // de buitenkant: de kant van de plaat die het verst van het midden van het vlak ligt; V360: bij een liggende plaat
+    // de kant waar het vel van deze stap ligt (in het beeld, terug in de assen van de plaat)
     const m = (doos.min[as]! + doos.max[as]!) / 2;
-    const buiten = Math.abs(w.max[as]! - m) > Math.abs(w.min[as]! - m) ? w.max[as]! : w.min[as]!;
-    const binnen = buiten === w.max[as]! ? w.min[as]! : w.max[as]!;
+    const terug = inverseMat(vorm.matrix);
+    const velKant = liggend ? vorige.papier.filter((q) => !q.geest && q.materiaal?.vlak === v.id).flatMap((q) => q.punten.map((pt) => matPunt(terug, pt)[as]!)) : [];
+    const velM = velKant.length ? velKant.reduce((x, y) => x + y, 0) / velKant.length : undefined;
+    // (een liggende plaat ligt in het beeld op een andere plaats dan in de doos: dan de maten van het beeld)
+    const z = liggend ? vorm : w;
+    const buiten = velM !== undefined ? (Math.abs(z.max[as]! - velM) < Math.abs(z.min[as]! - velM) ? z.max[as]! : z.min[as]!) : Math.abs(w.max[as]! - m) > Math.abs(w.min[as]! - m) ? w.max[as]! : w.min[as]!;
+    const binnen = buiten === z.max[as]! ? z.min[as]! : z.max[as]!;
     const naarBuiten = Math.sign(buiten - binnen);
     const P = (u: number, x: number, f: number): Vec3 => {
       const q: Vec3 = [0, 0, 0];
@@ -242,7 +250,7 @@ export function boogPapierNaBekleden(c: ReceptContext, eerder: Beeld[]): Beeld[]
   const vel = keuze?.optie.delen.find((d) => d.uitslag?.gatRanden?.length)?.label;
   const naam = vel ? { actieNaam: { code: vel } } : {};
   const insnijden: Beeld = { ...basis, ...leeg, ...naam, soort: "snijden", zin: zin("beeld.boogInsnijden", { t: g(t) }), noemt: codes, delen: rest, papier: [...papierRest, ...vellen], symbolen: [{ soort: "snijden" }], richtlijnen: lijnen };
-  const omvouwen: Beeld = { ...basis, ...leeg, ...naam, soort: "vouwen", zin: zin("beeld.boogOmvouwen"), noemt: codes, delen: rest, papier: [...papierRest, ...gevouwen], symbolen: [{ soort: "aandrukken" }], pijlen };
+  const omvouwen: Beeld = { ...basis, ...leeg, ...naam, soort: "vouwen", zin: zin(liggend ? "beeld.boogOmvouwenPlaat" : "beeld.boogOmvouwen"), noemt: codes, delen: rest, papier: [...papierRest, ...gevouwen], symbolen: [{ soort: "aandrukken" }], pijlen };
   // VT1 (0.9.0): de vouwlijn volgt de boog; één boogpijl per boog, bij de flap onderaan (zoals de pijl van BT6)
   {
     const alle = vouwenOmRand(gevouwen);
@@ -496,8 +504,24 @@ export function openingSnijden(x: { platen: readonly Plaat[]; stap: number; groe
     });
     // OP5: de maten van elke opening, op de buitenkant (boven)
     const maten: BeeldMaat[] = [];
+    // GP3, SF3, V360 (O-093-4): een boog in de linker- of rechterrand (de duimuitsparing van een schuifdeksel): de maten
+    // langs die rand, zoals een boog in de bovenrand een kwartslag gedraaid: "onder" tot het midden (het diepste punt),
+    // l langs de rand (tussen de einden van de boog), b de diepte (met een peillijn van het diepste punt)
+    const zijBoog = (o: Gat, i: number) => i >= gaten.length && boogVan(p, o).length !== 4 && (o.x <= 1e-6 || o.x + o.l >= p.lengte - 1e-6);
     [...gaten, ...uitsparingen].forEach((o, i) => {
       const hoofd = i === 0 ? { hoofd: true } : {};
+      if (zijBoog(o, i)) {
+        const rechts = o.x + o.l >= p.lengte - 1e-6;
+        const rand = rechts ? p.lengte : 0;
+        const diep = rechts ? o.x : o.x + o.l;
+        const ym = o.y + o.b / 2;
+        const buiten: Vec3 = [rechts ? 1 : -1, 0, 0];
+        maten.push({ van: W(diep, 0, t), naar: W(diep, ym, t), waarde: r1(ym), naam: "onder", opzij: buiten });
+        maten.push({ van: W(rand, o.y, t), naar: W(rand, o.y + o.b, t), waarde: r1(o.b), naam: "l", ...hoofd, opzij: buiten });
+        maten.push({ van: W(diep, o.y + o.b, t), naar: W(rand, o.y + o.b, t), waarde: r1(o.l), naam: "b", opzij: [0, 0, -1] });
+        richtlijnen.push({ van: W(diep, ym, t), naar: W(diep, o.y + o.b, t) });
+        return;
+      }
       // HS6, V107 (bouwplan 0.8.7): bij een halve maan (een boog) meet "links" tot het midden, zoals de zin (V48)
       const xm = i >= gaten.length && boogVan(p, o).length !== 4 ? o.x + o.l / 2 : o.x;
       // V355: een uitsparing tot het eind van de plaat (de lage wand van een schuifdeksel) heeft geen maat
@@ -528,6 +552,8 @@ export function openingSnijden(x: { platen: readonly Plaat[]; stap: number; groe
     const maat = { code: p.code, l: g(eerste.l), b: g(eerste.b), x: g(midden), y: g(eerste.y) };
     const tekst =
       gaten.length + uitsparingen.length > 1 ? zin("beeld.openingenSnijden", { code: p.code, n: gaten.length + uitsparingen.length })
+      // V360: een boog in de zijrand: 2r × r, het midden vanaf de onderrand
+      : zijBoog(eerste, gaten.length) ? zin("beeld.uitsparingSnijdenZij", { code: p.code, l: g(eerste.b), b: g(eerste.l), y: g(eerste.y + eerste.b / 2) })
       : gaten.length === 1 ? zin("beeld.openingSnijden", maat)
       : rechthoekig && eerste.y > 1e-6 && eerste.x <= 1e-6 ? zin("beeld.uitsparingLinksboven", maat)
       : rechthoekig && eerste.y > 1e-6 && eerste.x + eerste.l >= p.lengte - 1e-6 ? zin("beeld.uitsparingRechtsboven", maat)
@@ -547,7 +573,7 @@ export function openingSnijden(x: { platen: readonly Plaat[]; stap: number; groe
     // HS23, V212 (bouwplan 0.8.8, blinde lezer B-7): "links" van een halve maan loopt tot het midden van de boog: een
     // middenlijn in de boog, van het diepste punt tot de rand
     const bogen = uitsparingen.filter((o) => boogVan(p, o).length !== 4);
-    if (bogen.length) b.middenlijnen = bogen.map((o) => ({ van: W(o.x + o.l / 2, o.y, t), naar: W(o.x + o.l / 2, o.y + o.b, t) }));
+    if (bogen.length) b.middenlijnen = bogen.map((o) => (zijBoog(o, gaten.length) ? { van: W(o.x, o.y + o.b / 2, t), naar: W(o.x + o.l, o.y + o.b / 2, t) } : { van: W(o.x + o.l / 2, o.y, t), naar: W(o.x + o.l / 2, o.y + o.b, t) }));
     b.pijlen = stukken.map((s) => {
       const c: Vec3 = [(s.min[0] + s.max[0]) / 2, s.max[1], (s.min[2] + s.max[2]) / 2];
       return { soort: "recht", van: c, naar: [c[0], c[1] + 1, c[2]], vast: "begin" };

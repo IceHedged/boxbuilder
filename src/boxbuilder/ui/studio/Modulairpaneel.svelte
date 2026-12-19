@@ -229,9 +229,11 @@
         onwijzig={(x) => x !== undefined && probeer({ soort: "knop", [veld]: x }, pad, t(`box.knop.${veld}`))} />
     {/each}
   {/if}
-  <!-- GP3, V86 (stap K): de straal van de halve maan of de duimuitsparing (10, of vastgezet) -->
-  {#if lade?.greep === "halveMaan" || (!lade && bak?.bron.duim)}
-    {@const boogEigenaar = lade?.greep === "halveMaan" ? lade : bak!.bron}
+  <!-- GP3, V86 (stap K): de straal van de halve maan of de duimuitsparing (10, of vastgezet); V360: ook de duimuitsparing
+       van een schuifdeksel (zoals pasToe: eerst de lade, dan de bak, dan het dek) -->
+  {@const dekDuim = !lade && !bak?.bron.duim && dek?.soort === "schuif" && dek.greep === "duim" ? dek : undefined}
+  {#if lade?.greep === "halveMaan" || (!lade && bak?.bron.duim) || dekDuim}
+    {@const boogEigenaar = lade?.greep === "halveMaan" ? lade : !lade && bak?.bron.duim ? bak.bron : dekDuim!}
     {@const vastS = boogEigenaar.straal?.status === "vastgezet"}
     {@const ws = boogEigenaar.straal?.waarde ?? HALVE_MAAN}
     <Getalveld id="greep-straal" label={t("box.greep.straal")} icoon="b-y" tip={t("box.greep.straal.tip")} waarde={ws}

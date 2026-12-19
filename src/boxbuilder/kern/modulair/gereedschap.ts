@@ -5,7 +5,7 @@ import { bewerk, type Bewerking } from "../bouwstenen/vakindeling";
 import { EEN_VAK } from "../templates/lades";
 import type { Ontwerp, Parameter, Vakindeling } from "../ontwerp";
 import type { Uitsnede } from "../bouwstenen/inzet";
-import { BAK_GREPEN, bakGreep, bakIn, celOp, deurIn, DIKTEN, inzetIn, herindeel, KADERS, DEK_GREPEN, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, ruimteOp, STANDAARD_MODULAIR, wijzigNiveaus, wijzigRuimte, type BakGreep, type Dek, type DekGreep, type Deur, type DeurScharnier, type KlepStop, type DragerSoort, type DragerZijden, type Inzet, type Kant, type KnopMaat, type LadeGreep, type LosseBak, type ModuleMagneet, type Modulair, type Niveau, type Ruimte } from "./boom";
+import { BAK_GREPEN, bakGreep, bakIn, celOp, deurIn, DIKTEN, inzetIn, herindeel, KADERS, DEK_GREPEN, dekGrepen, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, ruimteOp, STANDAARD_MODULAIR, wijzigNiveaus, wijzigRuimte, type BakGreep, type Dek, type DekGreep, type Deur, type DeurGreep, type DeurScharnier, type KlepStop, type DragerSoort, type DragerZijden, type Inzet, type Kant, type KnopMaat, type LadeGreep, type LosseBak, type ModuleMagneet, type Modulair, type Niveau, type Ruimte } from "./boom";
 import { alleRuimteMaten, buitenwanden, cellenVan, doosMaten, vakInDoos } from "./cellen";
 import { celHaaks, MAGNEET_CEL, vrijeZijde } from "./module/klep";
 import { MAGNEET_STANDAARD } from "../bouwstenen/magneet";
@@ -117,7 +117,7 @@ function wijzigBak(m: Modulair, pad: string, f: (bak: LosseBak) => LosseBak): Mo
 }
 
 /** De kaders die een weigering geven, met hun tekst (MA8, MR18). */
-const KADER_WEIGERING: Record<Kadercode, string> = { klepstopHoek: "klepstopHoek", valsNiveau: "valsNiveau", schuifKant: "schuifKant", valklepSchot: "valklepSchot", deurSchotKruis: "deurSchotKruis", deurSchotCel: "deurSchotCel", deurLosseWand: "deurLosseWand", losseWandKruis: "losseWandKruis", losseWandSchot: "losseWandSchot", losseWandDrager: "losseWandDrager", bakken: "bakken", vak: "vak", bakhoogte: "bakhoogte", niveaus: "niveaus", niveauhoogte: "niveauhoogte", vast: "niveauhoogte", richel: "richel", lussen: "lussen", lade: "lade", ladeDeksel: "ladeDeksel", klep: "klep", openingLaag: "openingLaag", openingSmal: "openingSmal", deurDeksel: "deurDeksel", straal: "straalPast", inzetPlateau: "inzetPlateau", inzetLaag: "inzetLaag", inzetHoog: "inzetHoog", inzetVoorwerp: "inzetVoorwerp", inzetRand: "inzetRand", inzetOverlap: "inzetOverlap", inzetAfstand: "inzetAfstand", inzetStraal: "inzetStraal", inzetVel: "inzetVel", inzetLooprichting: "inzetLooprichting", inzetSmal: "inzetSmal" };
+const KADER_WEIGERING: Record<Kadercode, string> = { klepstopHoek: "klepstopHoek", valsNiveau: "valsNiveau", schuifKant: "schuifKant", valklepSchot: "valklepSchot", deurSchotKruis: "deurSchotKruis", deurSchotCel: "deurSchotCel", deurLosseWand: "deurLosseWand", losseWandKruis: "losseWandKruis", losseWandSchot: "losseWandSchot", losseWandDrager: "losseWandDrager", bakken: "bakken", vak: "vak", bakhoogte: "bakhoogte", niveaus: "niveaus", niveauhoogte: "niveauhoogte", vast: "niveauhoogte", richel: "richel", lussen: "lussen", lade: "lade", ladeDeksel: "ladeDeksel", klep: "klep", openingLaag: "openingLaag", openingSmal: "openingSmal", deurDeksel: "deurDeksel", straal: "straalPast", duimSamen: "duimSamen", inzetPlateau: "inzetPlateau", inzetLaag: "inzetLaag", inzetHoog: "inzetHoog", inzetVoorwerp: "inzetVoorwerp", inzetRand: "inzetRand", inzetOverlap: "inzetOverlap", inzetAfstand: "inzetAfstand", inzetStraal: "inzetStraal", inzetVel: "inzetVel", inzetLooprichting: "inzetLooprichting", inzetSmal: "inzetSmal" };
 
 /**
  * H27, MR22, MK4: past een gereedschap toe op de cel (of de ruimte) op `pad`. Geeft het nieuwe ontwerp terug; het
@@ -256,16 +256,21 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
             const nu = deur.greep ?? "lipje";
             const greep = g.greep ?? DEK_GREPEN[(DEK_GREPEN.indexOf(nu) + 1) % DEK_GREPEN.length]!;
             if (!DEK_GREPEN.includes(greep as DekGreep)) return weiger("greep");
-            nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, deur: greep === "lipje" ? zonder(deur, "greep") : { ...deur, greep: greep as DekGreep } } : n)));
+            nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, deur: greep === "lipje" ? zonder(deur, "greep") : { ...deur, greep: greep as DeurGreep } } : n)));
             break;
           }
           // H27.25, VZ3: een valse bodem heeft alleen haar lusje
           if (!lade && dek?.soort === "vals") return weiger("greep");
           if (!lade && dek && dek.soort !== "vast") {
             const nu = dek.greep ?? "lipje";
-            const greep = g.greep ?? DEK_GREPEN[(DEK_GREPEN.indexOf(nu) + 1) % DEK_GREPEN.length]!;
-            if (!DEK_GREPEN.includes(greep as DekGreep)) return weiger("greep");
-            nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, dek: greep === "lipje" ? zonder(dek, "greep") : { ...dek, greep: greep as DekGreep } } : n)));
+            // SF3, V360 (O-093-4): het schuifdeksel: lipje · knop · duimuitsparing; met een magneet slaat de cyclus de
+            // duimuitsparing over (V361: niet met een magneet of een venster; de kaderregel weigert een keuze)
+            const lijst = dekGrepen(dek.soort).filter((x) => g.greep !== undefined || !(x === "duim" && (dek.magneet || dek.venster)));
+            const greep = g.greep ?? lijst[(lijst.indexOf(nu) + 1) % lijst.length]!;
+            if (!dekGrepen(dek.soort).includes(greep as DekGreep)) return weiger("greep");
+            // GP3, V86: weg van de duimuitsparing gaat haar straal mee weg
+            const kaal = greep === "duim" ? dek : zonder(dek, "straal");
+            nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, dek: greep === "lipje" ? zonder(kaal, "greep") : { ...kaal, greep: greep as DekGreep } } : n)));
             break;
           }
           // GP1, GP3 (stap K): de losse bak: lussen · duimuitsparing · geen (de duimuitsparing in de twee korte wanden)
@@ -381,6 +386,12 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
           }
           if (!lade && bak?.duim) {
             nieuw = wijzigBak(m, pad, (b) => (g.waarde === null ? zonder(b, "straal") : { ...b, straal: vast(g.waarde) }));
+            break;
+          }
+          // SF3, V360: de duimuitsparing van een schuifdeksel
+          const dek = cel.niveau.dek;
+          if (!lade && dek?.soort === "schuif" && dek.greep === "duim") {
+            nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, dek: g.waarde === null ? zonder(dek, "straal") : { ...dek, straal: vast(g.waarde) } } : n)));
             break;
           }
           return weiger("geenUitsparing");

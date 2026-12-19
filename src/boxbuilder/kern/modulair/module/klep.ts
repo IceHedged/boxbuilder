@@ -2,7 +2,9 @@
 import { binnen, vlak } from "../../bekleding/vlakken";
 import { plaat } from "../../bouwstenen/karton";
 import { schotDikte } from "../../bouwstenen/schotten";
-import { blokTussen, type Blok3D, type Vec3 } from "../../ruimte";
+import { blokTussen, prismaBlok, type Blok3D, type Vec3 } from "../../ruimte";
+import { HALVE_MAAN, randMaan, type PlaatRand } from "../../bouwstenen/uitsparing";
+import type { Plaat } from "../../bouwstenen/karton";
 import { STROOK_PER_KANT, type LinnenScharnier } from "../../scharnieren";
 import { type CelMaten, klepDikte } from "../cellen";
 import type { Kant } from "../boom";
@@ -94,7 +96,7 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
     const d = c.cel.bron.dek!;
     const pl = c.cel.dek!.plaat;
     const ks = deksteunen(c).find((s) => s.scharnier);
-    const sleutel = [d.soort, c.gast, pl.lengte, pl.breedte, dekGreep(d.greep), d.soort === "klep" ? (d.kant ?? "achter") : "", JSON.stringify(knopMaat(d.knop)), ks ? `${ks.lengte}×${ks.hoogte}×${!!ks.richel}` : "", JSON.stringify(d.magneet ?? null), JSON.stringify(d.venster ?? null), d.dikte ?? "", d.dragerDikte ?? "", JSON.stringify(d.klepstop ?? null)].join("|");
+    const sleutel = [d.soort, c.gast, pl.lengte, pl.breedte, dekGreep(d.greep), d.soort === "klep" ? (d.kant ?? "achter") : "", JSON.stringify(knopMaat(d.knop)), ks ? `${ks.lengte}×${ks.hoogte}×${!!ks.richel}` : "", JSON.stringify(d.magneet ?? null), JSON.stringify(d.venster ?? null), d.dikte ?? "", d.dragerDikte ?? "", JSON.stringify(d.klepstop ?? null), ...(d.greep === "duim" ? [d.straal?.waarde ?? HALVE_MAAN] : [])].join("|");
     const g = groepen.find((x) => x.sleutel === sleutel);
     if (g) g.cellen.push(c);
     else groepen.push({ sleutel, cellen: [c] });
@@ -123,6 +125,11 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
     const n = g.cellen.length;
     const greep = dekGreep(bron.greep);
     const knop = greep === "knop" && bron.soort !== "vals" ? knopMaat(bron.knop) : undefined;
+    // GP3, SF3, V360 (O-093-4): de duimuitsparing van een schuifdeksel, midden in de rand aan de schuifkant; past zij
+    // niet (OP3), of met een magneet of een venster (V361), dan geen uitsparing: de kaderregel meldt het
+    const duimStraal = greep === "duim" && sk && !bron.magneet && !bron.venster ? (bron.straal?.waarde ?? HALVE_MAAN) : undefined;
+    const duimPlaat = duimStraal !== undefined && sk ? randMaanPlaat(plaat(code, L, B, "in"), duimStraal, sk) : undefined;
+    const duim = duimPlaat && sk && duimStraal !== undefined ? { rand: sk, midden: sk === "voor" || sk === "achter" ? L / 2 : B / 2, straal: duimStraal } : undefined;
     const kant: Kant | undefined = bron.soort === "klep" ? (bron.kant ?? "achter") : undefined;
     const ks0 = deksteunen(eerste).find((s) => s.scharnier);
     const ksCode = ks0 ? `KS${++nr.ks}` : undefined;
@@ -146,6 +153,7 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
       ...(ks0 && ksCode ? { scharniersteun: { code: ksCode, lengte: ks0.lengte, hoogte: ks0.hoogte, richel: !!ks0.richel, ...(ks0.richel ? { mal: ks0.voet } : {}) } } : {}),
       ...(linnen ? { linnen } : {}),
       ...(knop ? { knop } : {}),
+      ...(duim ? { duim } : {}),
       exemplaren: [],
     };
     const plaatIds: string[] = [];
@@ -180,7 +188,11 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
       const Z0 = o[2] + z0;
       const y0 = o[1] + dm.basis + dm.top + 2 * p;
       const blok = `${code}${letter(e)}`;
-      const plaatBlok = blokTussen(blok, code, GROEP_DEK, [X0, y0, Z0], [X0 + L, y0 + td, Z0 + B]);
+      // GP3, V360: met de duimuitsparing is de plaat een liggend prisma met de vorm van het karton (x vanaf links, y vanaf
+      // de voorrand: z = de voorrand − y)
+      const plaatBlok = duimPlaat?.vorm
+        ? prismaBlok(blok, code, GROEP_DEK, 1, duimPlaat.vorm.map(([a, y]) => [X0 + a, Z0 + B - y] as [number, number]), y0, y0 + td)
+        : blokTussen(blok, code, GROEP_DEK, [X0, y0, Z0], [X0 + L, y0 + td, Z0 + B]);
       // DK10, KP5: de deksteunen waarop het dek rust (de bovenkant van hun papier onder het papier van het dek)
       const dragers = uit.blokken
         .filter((z) => (z.groep === GROEP_STEUN || z.groep === "schot") && Math.abs(z.max[1] + 2 * p - y0) < 1e-6)
@@ -293,7 +305,7 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
     });
     if (venster) soort.venster = venster;
     // DK6, KP3: het karton van het dek; KP4: de scharniersteun (MR2: lengte × hoogte)
-    uit.karton.push({ ...plaat(code, L, B, "in"), exact: pl.exact, aantal: n, ...(venster ? { gaten: [{ x: venster.x, y: venster.y, l: venster.l, b: venster.b }] } : {}), ...(eigenDikte !== undefined ? { dikte: eigenDikte } : {}) });
+    uit.karton.push({ ...(duimPlaat ?? plaat(code, L, B, "in")), exact: pl.exact, aantal: n, ...(venster ? { gaten: [{ x: venster.x, y: venster.y, l: venster.l, b: venster.b }] } : {}), ...(eigenDikte !== undefined ? { dikte: eigenDikte } : {}) });
     // VN4: de folie bij de hulpmiddelen
     if (venster?.folie) uit.hulpmiddelen.push({ code: "folie", ...folieMaat(venster), aantal: n });
     if (ks0 && ksCode) uit.karton.push({ ...plaat(ksCode, ks0.lengte, ks0.hoogte, "in"), exact: { lengte: ks0.vrij, breedte: ks0.hoogte }, aantal: n, ...(ks0.dikte !== undefined ? { dikte: ks0.dikte } : {}) });
@@ -303,10 +315,12 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
       vlak(`${id}.boven`, "binnen", "vrij-plaat", { Lo: L, Wo: td, Ho: B }, plaatIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["boven", "links", "rechts", "achter", "voor"] })), "plaatBekleden", {
         randen: { boven: "omslag", onder: "omslag" },
         // H27.23, DI3: het recept rekent met de eigen dikte van de klep
-        extra: { ...(eigenDikte !== undefined ? { t: eigenDikte } : {}), plaat: { lengte: L, breedte: B, ...(venster ? { gat: { x: venster.x, y: venster.y, l: venster.l, b: venster.b } } : {}) } },
+        extra: { ...(eigenDikte !== undefined ? { t: eigenDikte } : {}), plaat: { lengte: L, breedte: B, ...(venster ? { gat: { x: venster.x, y: venster.y, l: venster.l, b: venster.b } } : {}), ...(duim ? { boog: duim } : {}) } },
       }),
       vlak(`${id}.onderzijde`, "binnen", "vrij-plaat", { Lo: L - 4, Wo: td, Ho: B - 4 }, plaatIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["onder"] })), "plaatBekleden", {
-        extra: { ...(eigenDikte !== undefined ? { t: eigenDikte } : {}), plaat: { lengte: L - 4, breedte: B - 4, omslag: 0, ...(venster ? { gat: spiegelGat(venster, 2) } : {}) } },
+        // GP3, V360 (zoals VN3: 1 groter, vooraf uitgesneden): de spiegel ligt 2 binnen de rand; haar boog heeft het
+        // midden op haar eigen rand (− 2) en de straal + 1: overal ten minste 1 ruimer dan de boog in het karton
+        extra: { ...(eigenDikte !== undefined ? { t: eigenDikte } : {}), plaat: { lengte: L - 4, breedte: B - 4, omslag: 0, ...(venster ? { gat: spiegelGat(venster, 2) } : {}), ...(duim ? { boog: { rand: duim.rand, midden: duim.midden - 2, straal: duim.straal + 1 } } : {}) } },
       }),
     );
     // KP4, MR2: de scharniersteun bekleed als een schot (H11.2), vóór hij op het linnen komt
@@ -554,4 +568,13 @@ function schuifOpening(c: KlepCel, kant: Kant, sleuf: number, t: number, p: numb
   const [a, b] = [Math.min(naar(u0), naar(u1)), Math.max(naar(u0), naar(u1))];
   const gebied = { x0: a < STROOK_MIN ? 0 : a, x1: wand.lengte - b < STROOK_MIN ? wand.lengte : b, y0: laag, y1: wand.hoogte };
   return { kant, pad: c.cel.pad, z0: laag, z1: wand.hoogte, wand, strookOnder: 0, strookBoven: 0, soort: "uitsparing", gebied };
+}
+
+/** GP3, SF3, V360: het karton van het schuifdeksel met de duimuitsparing; past zij niet (OP3), dan undefined (kaders.ts meldt het). */
+function randMaanPlaat(p: Plaat, straal: number, rand: PlaatRand): Plaat | undefined {
+  try {
+    return randMaan(p, straal, rand);
+  } catch {
+    return undefined;
+  }
 }

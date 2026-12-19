@@ -149,7 +149,19 @@ export interface VlakExtra {
    * VN3 (bouwplan 0.8.7): `gat` = het venster in de plaat (x vanaf de linkerrand, y vanaf de voorrand van de plaat; bij
    * een spiegel in de assen van de spiegel). Het bovenvel krijgt de flappen van OP6, de spiegel een uitgesneden gat.
    */
-  plaat?: { lengte: number; breedte: number; omslag?: number; inslag?: { rand: "boven" | "onder"; maat: number }; zonderOmslag?: "links" | "rechts" | "onder" | "boven"; gat?: { x: number; y: number; l: number; b: number } };
+  plaat?: {
+    lengte: number;
+    breedte: number;
+    omslag?: number;
+    inslag?: { rand: "boven" | "onder"; maat: number };
+    zonderOmslag?: "links" | "rechts" | "onder" | "boven";
+    gat?: { x: number; y: number; l: number; b: number };
+    /**
+     * GP3, SF3, V360 (O-093-4): de duimuitsparing in een rand van de plaat (achter = de bovenrand, y = breedte; x vanaf
+     * de linkerrand, y vanaf de voorrand), het midden langs die rand (vanaf links of vanaf de voorrand) en de straal.
+     */
+    boog?: { rand: "achter" | "voor" | "links" | "rechts"; midden: number; straal: number };
+  };
   /** VK1 (plan 0.6.1): kraag van de veelhoekbak: n delen van breedte w, spleet g, kraaghoogte kh, dikte t. */
   veelhoekKraag?: { n: number; w: number; g: number; kh: number; t: number };
   /** 6.1 (plan 0.6.1): legplanken (lengte, diepte, dikte, aantal). */

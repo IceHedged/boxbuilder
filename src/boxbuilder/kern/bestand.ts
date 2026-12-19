@@ -92,9 +92,11 @@ const ruimte: RuimteSchema = z.lazy(() =>
                 drager: z.enum(["kort", "lang", "rondom", "geen"]).optional(),
                 dragerSoort: z.enum(["steun", "richel", "vakken"]).optional(),
                 kant: z.enum(["links", "rechts", "achter", "voor"]).optional(),
-                // bouwplan 0.8.6, GP1, GP4, MD12: lipje of knop, met de maat van de knop
-                greep: z.enum(["lipje", "knop"]).optional(),
+                // bouwplan 0.8.6, GP1, GP4, MD12: lipje of knop, met de maat van de knop; SF3, V360: + duim (alleen bij
+                // een schuifdeksel), met de straal (GP3, V86)
+                greep: z.enum(["lipje", "knop", "duim"]).optional(),
                 knop: knopMaat.optional(),
+                straal: parameter(positief).optional(),
                 speling: parameter(nietNegatief).optional(),
                 // bouwplan 0.8.7, MD24, MG23: de magneet onder de vrije rand
                 magneet: moduleMagneet.optional(),
@@ -106,6 +108,8 @@ const ruimte: RuimteSchema = z.lazy(() =>
                 // H27.25, KT1: de klepstop van een klep
                 klepstop: klepstop.optional(),
               })
+              // SF3, V360 (G21): de duimuitsparing alleen bij een schuifdeksel
+              .refine((d) => d.greep !== "duim" || d.soort === "schuif", { message: "SF3: een duimuitsparing alleen bij een schuifdeksel", path: ["greep"] })
               .optional(),
             // bouwplan 0.8.6, MD10, MD16: het deurtje van de cel: de wand, de scharnierzijde en de greep (GP1)
             deur: z

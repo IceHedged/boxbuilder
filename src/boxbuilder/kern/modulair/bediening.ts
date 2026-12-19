@@ -5,7 +5,7 @@ import { schotDikte, schotHoogte } from "../bouwstenen/schotten";
 import { vakMaten } from "../bouwstenen/vakindeling";
 import { P, standaardInstellingen, type Ontwerp } from "../ontwerp";
 import type { SegmentResultaat, TemplateResultaat } from "../templates/type";
-import { BAK_GREPEN, bakGreep, bakIn, celOp, DEK_GREPEN, deurIn, DRAGERS, DRAGERSOORTEN, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, STANDAARD_MODULAIR, type Dek, type DekSoort, type DragerSoort, type DeurScharnier, type DragerZijden, type Kant, type KlepStop, ruimteOp } from "./boom";
+import { BAK_GREPEN, bakGreep, bakIn, celOp, DEK_GREPEN, dekGrepen, deurIn, DRAGERS, DRAGERSOORTEN, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, STANDAARD_MODULAIR, type Dek, type DekSoort, type DragerSoort, type DeurScharnier, type DragerZijden, type Kant, type KlepStop, ruimteOp } from "./boom";
 import { cellenVan } from "./cellen";
 import { MAGNEET_LIJST } from "../bouwstenen/magneet";
 import { KLEPSTOP } from "../bouwstenen/lint";
@@ -168,12 +168,14 @@ export function klepGereedschap(o: Ontwerp, pad: string, soort: DekSoort, kant?:
   // H27.25, VZ1, V324: een valse bodem is een losse plaat met een lusje: geen greep, geen deksteunen
   if (soort === "vals") return { soort: "dek", dek: { soort: "vals" } };
   const nu = celOp(modulair(o), pad)?.niveau.dek;
-  const blijft: Partial<Dek> = nu && nu.soort !== "vast" ? { drager: nu.drager, dragerSoort: nu.dragerSoort, greep: nu.greep, knop: nu.knop, speling: nu.speling } : {};
+  // SF3, V360: de duimuitsparing (en haar straal) blijft alleen bij een schuifdeksel
+  const greepBlijft = nu && nu.soort !== "vast" && (nu.greep !== "duim" || soort === "schuif") ? nu.greep : undefined;
+  const blijft: Partial<Dek> = nu && nu.soort !== "vast" ? { drager: nu.drager, dragerSoort: nu.dragerSoort, greep: greepBlijft, knop: nu.knop, speling: nu.speling } : {};
   // KP3: de scharnierzijde van een klep (achter: geen veld); SF1 (V323): de schuifkant van een schuifdeksel (afgeleid:
   // geen veld); SF2: de deksteunen van een schuifdeksel zijn afgeleid (geen drager of soort); KT1: de klepstop blijft
   const scharnier = soort === "klep" ? (kant ?? (nu?.soort === "klep" ? nu.kant : undefined)) : undefined;
   const schuifkant = soort === "schuif" ? (kant ?? (nu?.soort === "schuif" ? nu.kant : undefined)) : undefined;
-  const extra: Partial<Dek> = soort === "schuif" ? { greep: blijft.greep, knop: blijft.knop } : { ...blijft, ...(soort === "klep" && nu?.soort === "klep" ? { klepstop: nu.klepstop } : {}) };
+  const extra: Partial<Dek> = soort === "schuif" ? { greep: blijft.greep, knop: blijft.knop, straal: greepBlijft === "duim" ? nu?.straal : undefined } : { ...blijft, ...(soort === "klep" && nu?.soort === "klep" ? { klepstop: nu.klepstop } : {}) };
   const dek: Dek = { soort, ...Object.fromEntries(Object.entries(extra).filter(([, w]) => w !== undefined)), ...(scharnier && scharnier !== "achter" ? { kant: scharnier } : {}), ...(schuifkant ? { kant: schuifkant } : {}) };
   return { soort: "dek", dek };
 }
@@ -248,7 +250,7 @@ export function greepKeuzes(o: Ontwerp, pad: string, proef = false): Keuze[] {
   const dek = n?.dek && n.dek.soort !== "vast" && n.dek.soort !== "vals" ? n.dek : undefined;
   // GP1 (stap K): de losse bak: lussen · duimuitsparing · geen (na het dek: de volgorde van pasToe)
   const bak = bakIn(n);
-  const [lijst, nu]: [readonly string[], string] | [[], ""] = lade ? [LADE_GREPEN, lade.greep ?? "lusje"] : deur ? [DEK_GREPEN, deur.greep ?? "lipje"] : dek ? [DEK_GREPEN, dek.greep ?? "lipje"] : bak ? [BAK_GREPEN, bakGreep(bak)] : [[], ""];
+  const [lijst, nu]: [readonly string[], string] | [[], ""] = lade ? [LADE_GREPEN, lade.greep ?? "lusje"] : deur ? [DEK_GREPEN, deur.greep ?? "lipje"] : dek ? [dekGrepen(dek.soort), dek.greep ?? "lipje"] : bak ? [BAK_GREPEN, bakGreep(bak)] : [[], ""];
   return lijst.map((g) => keuze(o, pad, g, g === nu, { soort: "greep", greep: g }, !proef && GREPEN_PROEF.includes(g) ? greepProef : undefined));
 }
 

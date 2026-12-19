@@ -8,11 +8,17 @@ import { isWeigering, pasToe, type Gereedschap } from "../src/boxbuilder/kern/mo
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
-import { matrix093DekDeurWand } from "./helpers/composities";
+import { matrix093DekDeurWand, matrix093Duim } from "./helpers/composities";
 import { effectieveStuklijst } from "../src/boxbuilder/kern/stuklijst";
 import { grijsbordKeuze, grijsbordPerDikte } from "../src/boxbuilder/kern/kartonindeling";
 import { opmaakAftekening } from "../src/boxbuilder/teken/aftekentekening";
 import { overlappen } from "../src/boxbuilder/teken/labels";
+import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
+import { DEK_GREPEN, dekGrepen } from "../src/boxbuilder/kern/modulair/boom";
+import { halveMaan, randMaan } from "../src/boxbuilder/kern/bouwstenen/uitsparing";
+import type { Plaat } from "../src/boxbuilder/kern/bouwstenen/karton";
+import { uitslagenPerVlak } from "../src/boxbuilder/kern/bekleding/uitslagen";
+import { alleVlakken } from "../src/boxbuilder/kern/bekleding/toewijzing";
 
 const doe = (o: Ontwerp, g: Gereedschap, pad: string): Ontwerp => {
   const uit = pasToe(o, g, pad);
@@ -175,5 +181,129 @@ describe("27.26 V359 (O-093-15, PH-093-1): het lint van de klepstop in het beeld
       const m = model(voorbeeld(naam, "nl"));
       expect(m.stappen.flatMap((s) => s.beelden).some((b) => b.papier.some((p) => p.id.startsWith("lint.")) || b.zin.sleutel.startsWith("beeld.klepstopLint"))).toBe(false);
     }
+  });
+});
+
+// O-093-4 (V360, V361, voorlopig): de duimuitsparing van het schuifdeksel (SF3, GP1, GP3, GP5). De Lege basisdoos met
+// een schuifdeksel naar rechts: SH1 200,5 × 127 (SF3, 27.25). Eerst rood: de greep "duim" bestond niet bij het dek.
+describe("V360, V361 (O-093-4): de duimuitsparing van het schuifdeksel", () => {
+  const met = (o: Ontwerp, ...stappen: Gereedschap[]): Ontwerp =>
+    stappen.reduce((x, g) => {
+      const n = pasToe(x, g, "0.0.0");
+      if (isWeigering(n)) throw new Error(`${g.soort}: ${n.reden}`);
+      return n;
+    }, o);
+  const leeg = () => voorbeeld("leeg", "nl");
+  const schuif = (kant?: string) => met(leeg(), { soort: "dek", dek: { soort: "schuif", ...(kant ? { kant } : {}) } } as unknown as Gereedschap);
+  const duim = (kant?: string) => met(schuif(kant), { soort: "greep", greep: "duim" } as Gereedschap);
+  const dek = (o: Ontwerp) => o.modulair!.ruimte.inhoud["0.0"]![0]!.dek!;
+  const kaart = (o: Ontwerp, code: string) => berekenTemplate(o).karton.find((k) => k.code === code)!;
+
+  it("GP1, GP5: het schuifdeksel: lipje → knop → duim → lipje; de klep blijft lipje ↔ knop; een duim op een klep weigert", () => {
+    let o = schuif();
+    const reeks: (string | undefined)[] = [];
+    for (let i = 0; i < 3; i++) {
+      o = met(o, { soort: "greep" } as Gereedschap);
+      reeks.push(dek(o).greep);
+    }
+    expect(reeks).toEqual(["knop", "duim", undefined]);
+    let k = met(leeg(), { soort: "dek", dek: { soort: "klep" } } as unknown as Gereedschap);
+    k = met(k, { soort: "greep" } as Gereedschap);
+    expect(dek(k).greep).toBe("knop");
+    expect(dek(met(k, { soort: "greep" } as Gereedschap)).greep).toBeUndefined();
+    const w = pasToe(k, { soort: "greep", greep: "duim" } as Gereedschap, "0.0.0");
+    expect(isWeigering(w) && w.reden).toBe("weiger.greep.reden");
+  });
+
+  it("SF3, GP3: SH1 is het karton met een halve maan in de rand rechts (20 × 10, midden op 63,5); geen lipje; het deksel is een liggend prisma", () => {
+    const o = duim();
+    const r = berekenTemplate(o);
+    const sh = kaart(o, "SH1");
+    expect([sh.lengte, sh.breedte]).toEqual([200.5, 127]);
+    expect(sh.vorm).toHaveLength(23);
+    expect(sh.uitsparingen).toEqual([{ x: 190.5, y: 53.5, l: 10, b: 20 }]);
+    expect((r.band ?? []).some((b) => b.code === "lipje")).toBe(false);
+    const blok = r.blokken.find((b) => b.id === "SH1a")!;
+    expect(blok.prisma?.as).toBe(1);
+    expect(r.lades!.find((l) => l.id === "schuif.0.0.0")!.blokken).toContain("SH1a");
+    expect(r.modulair!.kleppen![0]!.duim).toEqual({ rand: "rechts", midden: 63.5, straal: 10 });
+  });
+
+  it("randMaan: achter is precies halveMaan; links, voor en rechts: 23 punten, de boog in de plaat, 8 tot de zijrand (OP3)", () => {
+    const p = { code: "X", lengte: 200.5, breedte: 127, aantal: 1 } as Plaat;
+    expect(randMaan(p, 10, "achter")).toEqual(halveMaan(p, 10));
+    for (const rand of ["links", "voor", "rechts"] as const) {
+      const v = randMaan(p, 10, rand).vorm!;
+      expect(v, rand).toHaveLength(23);
+      for (const [x, y] of v) expect(x >= -1e-9 && x <= 200.5 + 1e-9 && y >= -1e-9 && y <= 127 + 1e-9, rand).toBe(true);
+    }
+    expect(() => randMaan(p, 60, "rechts")).toThrow(/OP3/);
+  });
+
+  it("V86: de straal 14 komt door; 60 weigert met het kader straal (ten hoogste 55,5); zonder duim weigert het gereedschap straal", () => {
+    const o = met(duim(), { soort: "straal", waarde: 14 } as Gereedschap);
+    expect(kaart(o, "SH1").uitsparingen).toEqual([{ x: 186.5, y: 49.5, l: 14, b: 28 }]);
+    const w = pasToe(duim(), { soort: "straal", waarde: 60 } as Gereedschap, "0.0.0");
+    expect(isWeigering(w) && w.reden).toBe("weiger.straalPast.reden");
+    expect(isWeigering(w) && w.waarden).toMatchObject({ max: 55.5 });
+    const z = pasToe(schuif(), { soort: "straal", waarde: 14 } as Gereedschap, "0.0.0");
+    expect(isWeigering(z) && z.reden).toBe("weiger.geenUitsparing.reden");
+  });
+
+  it("V361: geen duim met een magneet of een venster (kader duimSamen); met een magneet slaat de cyclus de duim over", () => {
+    const m = met(schuif(), { soort: "magneet" } as Gereedschap);
+    const w = pasToe(m, { soort: "greep", greep: "duim" } as Gereedschap, "0.0.0");
+    expect(isWeigering(w) && w.reden).toBe("weiger.duimSamen.reden");
+    const k = met(m, { soort: "greep" } as Gereedschap);
+    expect(dek(k).greep).toBe("knop");
+    expect(dek(met(k, { soort: "greep" } as Gereedschap)).greep).toBeUndefined();
+    const z = pasToe(duim(), { soort: "magneet" } as Gereedschap, "0.0.0");
+    expect(isWeigering(z) && z.reden).toBe("weiger.duimSamen.reden");
+    expect(kaderFouten({ ...duim(), modulair: { ...duim().modulair!, ruimte: { ...duim().modulair!.ruimte, inhoud: { "0.0": [{ dek: { ...dek(duim()), venster: { x: 30, y: 30, l: 40, b: 40 } } }] } } } } as Ontwerp).map((f) => f.code)).toContain("duimSamen");
+  });
+
+  it("G21: de duim en de straal blijven bewaard; een duim op een klep is geen geldig bestand; weg van het schuifdeksel valt de duim weg", () => {
+    const o = met(duim(), { soort: "straal", waarde: 14 } as Gereedschap);
+    const r = leesOntwerp(schrijfOntwerp(o));
+    expect(r.ok && dek(r.ontwerp)).toMatchObject({ soort: "schuif", greep: "duim", straal: { waarde: 14 } });
+    const fout = JSON.parse(schrijfOntwerp(o));
+    fout.modulair.ruimte.inhoud["0.0"][0].dek.soort = "klep";
+    expect(leesOntwerp(JSON.stringify(fout)).ok).toBe(false);
+    const klep = met(o, { soort: "dek", dek: { soort: "klep" } } as unknown as Gereedschap);
+    expect(dek(klep).greep).toBeUndefined();
+    expect(dek(klep).straal).toBeUndefined();
+  });
+
+  it("BK4, VN3: het bovenvel heeft geen omslag boven de boog, de boog als vouwlijn en 17 sneden; de spiegel een boog r + 1, vooraf uitgesneden", () => {
+    const o = duim();
+    const r = berekenTemplate(o);
+    const vl = uitslagenPerVlak(o, alleVlakken(o, r), r.blokken);
+    const boven = vl.find((x) => x.vlak.id === "schuifdeksel.boven")!;
+    expect(boven.vlak.extra?.plaat?.boog).toEqual({ rand: "rechts", midden: 63.5, straal: 10 });
+    const u = boven.opties[0]!.delen[0]!.uitslag!;
+    // de omslag (15) rechts in de plaat ligt in het vel links (gespiegeld langs x): de inkeping van 20 breed, 15 diep
+    expect(u.contour.filter((p) => Math.abs(p.x - 15) < 1e-6)).toHaveLength(2);
+    expect(u.naDrogenSnijden).toHaveLength(17);
+    expect(u.gatRanden).toHaveLength(18);
+    const onder = vl.find((x) => x.vlak.id === "schuifdeksel.onderzijde")!;
+    expect(onder.vlak.extra?.plaat?.boog).toEqual({ rand: "rechts", midden: 61.5, straal: 11 });
+    expect(onder.opties[0]!.delen[0]!.uitslag!.sneden).toHaveLength(18);
+  });
+
+  it("OP8, BK4: de handleiding: de halve maan snijden (midden van onder), het papier in de boog insnijden en naar de onderzijde vouwen", () => {
+    // (met het papier van de nieuwe vlakken, zoals de app na het gereedschap: de vaste ontwerpen van de matrix)
+    const o = matrix093Duim()[0]!.maak();
+    const m = maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model;
+    const zinnen = m.stappen.flatMap((s) => s.beelden.map((b) => `${s.id} ${b.zin.sleutel}`));
+    expect(zinnen).toContain("karton beeld.uitsparingSnijdenZij");
+    expect(zinnen).toContain("schuifdeksel.buiten:schuifdeksel.boven beeld.boogInsnijden");
+    expect(zinnen).toContain("schuifdeksel.buiten:schuifdeksel.boven beeld.boogOmvouwenPlaat");
+    expect(zinnen.some((z) => z.includes("lipje"))).toBe(false);
+  });
+
+  it("G22: de klep, het dekseltje en het deurtje houden lipje · knop (DEK_GREPEN)", () => {
+    expect(dekGrepen("klep")).toEqual(["lipje", "knop"]);
+    expect(dekGrepen("los")).toEqual(["lipje", "knop"]);
+    expect(DEK_GREPEN).toEqual(["lipje", "knop"]);
   });
 });

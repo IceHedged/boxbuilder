@@ -61,8 +61,8 @@ describe("H27.25, MU16, SF1, VZ1: de chips van het dek", () => {
     expect(g).toEqual({ soort: "dek", dek: { soort: "schuif", kant: "voor" } });
     const na = doe(o, g, "0.0.0");
     expect(niveau(na, "0.0.0").dek?.soort).toBe("schuif");
-    // SF3: een greep (lipje, knop); VN1: geen venster
-    expect(greepKeuzes(na, "0.0.0", false).map((k) => k.waarde)).toEqual(["lipje", "knop"]);
+    // SF3: een greep (lipje, knop; V360: en de duimuitsparing); VN1: geen venster
+    expect(greepKeuzes(na, "0.0.0", false).map((k) => k.waarde)).toEqual(["lipje", "knop", "duim"]);
     expect(vensterKeuzes(na, "0.0.0")).toBeNull();
     // de schuifkant: een buitenwand kan, een schot niet (kader schuifKant)
     expect(reden(na, { soort: "dek", dek: { soort: "schuif", kant: "links" } }, "0.0.0")).toBeUndefined();

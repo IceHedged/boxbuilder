@@ -216,6 +216,8 @@ export interface KlepSoort {
   lengte: number;
   breedte: number;
   greep: DekGreep;
+  /** GP3, SF3, V360 (O-093-4): de duimuitsparing van een schuifdeksel: de rand (de schuifkant), het midden langs die rand en de straal. */
+  duim?: { rand: Kant; midden: number; straal: number };
   /** KP3: de scharnierzijde van een klep. */
   kant?: Kant;
   /** KP4: de scharniersteun (karton), met de mal als hij een richel is (DR4). */

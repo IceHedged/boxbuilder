@@ -20,7 +20,7 @@ export function straalPast(lengte: number, hoogte: number, r: number): { past: b
   return { past: r <= lengte / 2 - OPENING.rand + 1e-9 && r < hoogte - 1e-9, max: Math.max(0, Math.floor(max * 2) / 2) };
 }
 
-export type Kadercode = "klepstopHoek" | "valsNiveau" | "schuifKant" | "valklepSchot" | "deurSchotKruis" | "deurSchotCel" | "deurLosseWand" | "losseWandKruis" | "losseWandSchot" | "losseWandDrager" | "bakken" | "vak" | "bakhoogte" | "niveaus" | "niveauhoogte" | "vast" | "richel" | "lussen" | "lade" | "ladeDeksel" | "klep" | "openingLaag" | "openingSmal" | "deurDeksel" | "straal" | InzetKadercode;
+export type Kadercode = "klepstopHoek" | "valsNiveau" | "schuifKant" | "valklepSchot" | "deurSchotKruis" | "deurSchotCel" | "deurLosseWand" | "losseWandKruis" | "losseWandSchot" | "losseWandDrager" | "bakken" | "vak" | "bakhoogte" | "niveaus" | "niveauhoogte" | "vast" | "richel" | "lussen" | "lade" | "ladeDeksel" | "klep" | "openingLaag" | "openingSmal" | "deurDeksel" | "straal" | "duimSamen" | InzetKadercode;
 
 /** H27.25, VZ2 (V324): het geheime vak onder een valse bodem is standaard 15 en ten minste 8 hoog. */
 export const VALS = { hoogte: 15 } as const;
@@ -130,6 +130,18 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
           // daar ligt de rug van de kast (K2)
           const rug = sk === "achter" && (md.basis === "scharnier" || md.basis === "magneet");
           if (r.diepte > 0 || n.niveau !== v.niveaus.length - 1 || !buitenwanden(v, r.netto).some((w) => w.kant === sk) || (md.basis === "bak" && md.deksel) || rug) uit.push({ code: "schuifKant", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak) } });
+          // GP3, SF3, V360 (O-093-4): de duimuitsparing past in de rand aan de schuifkant (OP3: 8 tot elke hoek)
+          const d = n.bron.dek;
+          if (d.greep === "duim" && n.dek) {
+            const pl = n.dek.plaat;
+            const langs = sk === "links" || sk === "rechts";
+            const straal = d.straal?.waarde ?? HALVE_MAAN;
+            const s = straalPast(langs ? pl.breedte : pl.lengte, langs ? pl.lengte : pl.breedte, straal);
+            if (!s.past) uit.push({ code: "straal", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, straal, max: s.max } });
+            // V361 (voorstel): geen magneet onder de rand met de duimuitsparing (het magneetvlak ligt midden onder die rand)
+            // en geen venster (de plaat met de boog is één stuk, OP7)
+            if (d.magneet || d.venster) uit.push({ code: "duimSamen", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak) } });
+          }
         }
         // H27.25, KT4, V318: de hoek van de klepstop is ten hoogste de hoek tot waar de klep vrij draait
         const ks = n.bron.dek?.soort === "klep" ? n.bron.dek.klepstop : undefined;

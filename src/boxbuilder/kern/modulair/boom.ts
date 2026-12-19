@@ -46,8 +46,10 @@ export interface Dek {
   kant?: "links" | "rechts" | "achter" | "voor";
   /** H27.25, KT1 (V330): de klepstop van een klep; ontbreekt = geen. */
   klepstop?: KlepStop;
-  /** GP1, GP2, GP4 (bouwplan 0.8.6): de greep van een dekseltje of een klep; ontbreekt = het lipje (K8). */
+  /** GP1, GP2, GP4 (bouwplan 0.8.6): de greep van een dekseltje of een klep; ontbreekt = het lipje (K8). SF3, V360: de duimuitsparing alleen bij het schuifdeksel. */
   greep?: DekGreep;
+  /** GP3, SF3, V360 (O-093-4): de straal van de duimuitsparing van een schuifdeksel; ontbreekt = 10 (V25). */
+  straal?: Parameter;
   /** GP4, MD12: de maat van de knop (doorsnee × hoogte); ontbreekt = 10 × 10 (voorstel). */
   knop?: KnopMaat;
   /** MS5, MS7, ME2: de speling per zijde; ontbreekt of afgeleid = de pasregel. */
@@ -74,11 +76,23 @@ export interface DekVenster {
   folie?: boolean;
 }
 
-/** H27, GP1 (bouwplan 0.8.6, MD9, MD12): de greep van een dekseltje of een klep: lipje (standaard, K8) of knop. */
-export type DekGreep = "lipje" | "knop";
+/**
+ * H27, GP1 (bouwplan 0.8.6, MD9, MD12): de greep van een dekseltje of een klep: lipje (standaard, K8) of knop. SF3, V360
+ * (O-093-4): het schuifdeksel kan ook de duimuitsparing hebben (GP3, in de rand aan de schuifkant).
+ */
+export type DekGreep = "lipje" | "knop" | "duim";
 
-/** GP1, GP5: de grepen van een dekseltje of een klep, in de volgorde van het gereedschap Greep. */
+/** GP1, GP5: de grepen van een dekseltje, een klep of een deurtje, in de volgorde van het gereedschap Greep. */
 export const DEK_GREPEN: readonly DekGreep[] = ["lipje", "knop"];
+
+/** GP1: de greep van een deurtje: lipje of knop (geen duimuitsparing, V360). */
+export type DeurGreep = Exclude<DekGreep, "duim">;
+
+/** SF3, GP1, GP5, V360: de grepen van een schuifdeksel: lipje · knop · duimuitsparing. */
+export const SCHUIF_GREPEN: readonly DekGreep[] = ["lipje", "knop", "duim"];
+
+/** GP1, V360: de grepen van een dek naar zijn soort. */
+export const dekGrepen = (soort: DekSoort): readonly DekGreep[] => (soort === "schuif" ? SCHUIF_GREPEN : DEK_GREPEN);
 
 /** H27, GP4, MD12 (bouwplan 0.8.6): de maat van een knop; elke maat is een Parameter (B15). */
 export interface KnopMaat {
@@ -197,7 +211,7 @@ export type DeurScharnier = "links" | "rechts" | "onder" | "boven";
 export interface Deur {
   kant: Kant;
   scharnier: DeurScharnier;
-  greep?: DekGreep;
+  greep?: DeurGreep;
   /** GP4, MD12: de maat van de knop (alleen bij de greep knop); ontbreekt = 10 × 10. */
   knop?: KnopMaat;
   /** MD24, MG24 (bouwplan 0.8.7): een magneet in de aanslag van het deurtje; ontbreekt = geen (MG26). */
