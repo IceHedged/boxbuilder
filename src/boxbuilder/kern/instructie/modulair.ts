@@ -11,7 +11,7 @@ import type { Beeld, BeeldPapier, BeeldSymbool, Richtlijn } from "./handeling";
 import { CAMERAS, zichtNaSnijden } from "./camera";
 import { vlakkenVan } from "../zicht";
 import { afstandVan, baanVrij, contactVlakken, dot, maal, middenVan, plus, verplaats, voorPunt } from "./geometrie";
-import { delenVan, g, richtlijnen, zin, type Beelden, type ReceptContext } from "./recept";
+import { delenVan, g, herzien, richtlijnen, zin, type Beelden, type ReceptContext } from "./recept";
 import { schotFlappen } from "./samenvoegen";
 
 const OMLAAG: Vec3 = [0, -1, 0];
@@ -204,6 +204,8 @@ export function dekPlaatsen(c: ReceptContext, s: Samenvoeging, uit: Beelden, ges
   a.lijm = lijm;
   a.doel = doel;
   a.inBak = true;
+  // H27.23 (V312): de lijm op de drager: zoals V274 de camera waarin de drager 60 % te zien is als de geest afdekt
+  if (herzien(c.r)) a.kiesZicht = true;
   // HS1 (bouwplan 0.8.7, V122): dekt een module in de cel de drager af (in een camera minder dan 60 % te zien, ook na
   // het afsnijden van de wanden, MR20; de camera van de groep ligt nog niet vast), dan ligt de lijm op de onderkant van
   // het dek, langs de rand: het dek ligt omgedraaid naast de doos. Alleen op steunen (HS1); richels en schotten houden hun
@@ -512,6 +514,9 @@ export function bakPassen(c: ReceptContext, s: Samenvoeging, uit: Beelden): Beel
     symbolen: meetNa,
   });
   b.inBak = true;
+  // H27.23 (V312): is de bak in de camera van de groep geen 60 % te zien als de geest afdekt (BC2b), dan kiest dit
+  // beeld de camera waarin dat wel zo is (zoals V274; een beeld dat 60 % haalt, verandert niet)
+  if (herzien(c.r)) b.kiesZicht = true;
   // (aan de linkerkant en aan de achterkant: daar kijkt de lezer van boven in de spleet)
   // (MH5: in een camera van de andere kant aan de rechterkant en aan de voorkant: `overkant`, camera.ts)
   b.maten.push({ van: [h.min[0] - p - sl, h.max[1], mz], naar: [h.min[0] - p, h.max[1], mz], waarde: sl, naam: "s", hoofd: true, overkant: { van: [h.max[0] + p + sl, h.max[1], mz], naar: [h.max[0] + p, h.max[1], mz] } });

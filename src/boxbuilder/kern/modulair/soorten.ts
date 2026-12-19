@@ -9,6 +9,7 @@ import type { Dek, Deur, Kant } from "./boom";
 import { doosMaten } from "./cellen";
 import { GASTHEER, type ModuleSamen, type ModuleSoort, type ModuleUitvoer } from "./contract";
 import { GROEP_LUS } from "./modules";
+import { TEGENOVER } from "./module/gedeeld";
 import { pasToe, type Gereedschap } from "./gereedschap";
 import type { Uitsnede } from "../bouwstenen/inzet";
 import { DEK_PAS } from "./pasregels";
@@ -121,16 +122,21 @@ function dekUitvoer(o: Ontwerp): ModuleUitvoer {
 function klepUitvoer(o: Ontwerp): ModuleUitvoer {
   const r = MODULAIR.bereken(o);
   const soorten = r.modulair?.kleppen ?? [];
-  const codes = new Set(soorten.flatMap((k) => [k.code, ...(k.scharniersteun ? [k.scharniersteun.code] : [])]));
-  const bewegingIds = soorten.flatMap((k) => k.exemplaren.map((e) => `${k.id}.${e.pad}`));
+  // H27.25, SF2: de geleiders boven een schuifdeksel horen bij de module
+  const codes = new Set(soorten.flatMap((k) => [k.code, ...(k.scharniersteun ? [k.scharniersteun.code] : []), ...(k.geleiders ? [k.geleiders.code] : [])]));
+  // de beweging heet naar de soort: dekseltje, klep, vals (VZ4) of schuif (SF4), met het pad van de cel
+  const BEWEGING = { los: "dekseltje", klep: "klep", vals: "vals", schuif: "schuif" } as const;
+  const bewegingIds = soorten.flatMap((k) => k.exemplaren.map((e) => `${BEWEGING[k.soort]}.${e.pad}`));
   const naarWand: Record<Kant, [number, number, number]> = { achter: [0, 0, -1], voor: [0, 0, 1], links: [-1, 0, 0], rechts: [1, 0, 0] };
   const soortVan = (id: string) => soorten.find((k) => id.endsWith(`.${k.id}`))!;
+  // SF2, SF4: een schuifdeksel schuift van de schuifkant naar binnen; zijn geleiders liggen op de wanden langs die richting
+  const schuifKant = (id: string) => (soortVan(id).soort === "schuif" ? soortVan(id).exemplaren[0]!.vrij : undefined);
   const deel = deelVan(
-    { r, ids: soorten.map((k) => k.id) },
+    { r, ids: soorten.flatMap((k) => [k.id, ...(k.geleiders ? [k.geleiders.id] : [])]) },
     // KP2: het dekseltje zakt in zijn cel; KP4: de scharniersteun van de klep gaat naar de wand toe
-    (id) => (soortVan(id).soort === "klep" ? naarWand[soortVan(id).kant ?? "achter"] : [0, -1, 0]),
+    (id) => (soortVan(id).soort === "klep" ? naarWand[soortVan(id).kant ?? "achter"] : schuifKant(id) && id.startsWith("schuifPassen.") ? naarWand[TEGENOVER[schuifKant(id)!]] : [0, -1, 0]),
     // KP4, MR23: de wand van de scharniersteun: de lange wand (achter, voor) of de korte wand (links, rechts)
-    (id) => (["achter", "voor"].includes(soortVan(id).kant ?? "achter") ? "B" : "C"),
+    (id) => (schuifKant(id) ? (["links", "rechts"].includes(schuifKant(id)!) ? "B" : "C") : ["achter", "voor"].includes(soortVan(id).kant ?? "achter") ? "B" : "C"),
   );
   const eerste = soorten[0];
   const knop = soorten.find((k) => k.knop)?.knop;
@@ -201,6 +207,12 @@ function deurUitvoer(o: Ontwerp): ModuleUitvoer {
   };
 }
 
+/** H27.25, DH1: de Lege basisdoos met 2 vakken (2 : 1); het deurtje van vak 2 in het schot links, het draait in vak 1. */
+const metDeurInSchot = (): Ontwerp => {
+  const o = voorbeeld("leeg");
+  return { ...o, modulair: { ...o.modulair!, ruimte: { vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 2 }, { aandeel: 1 }] }] }, inhoud: { "0.1": [{ dek: { soort: "vast" }, deur: { kant: "links", scharnier: "links", schot: true } }] } } } };
+};
+
 /** Een ander deurtje op één niveau van een voorbeeld (de Doos met luikjes met het scharnier rechts en een knop). */
 const metDeur = (o: Ontwerp, sleutel: string, deur: Deur): Ontwerp => {
   const m = o.modulair!;
@@ -240,6 +252,8 @@ export const STEUN: ModuleSoort<Ontwerp> = {
     { code: "kader-vast", remedie: "melding.kader-vast.remedie" },
     // DR2 (bouwplan 0.8.6): de cel onder een richel is te laag
     { code: "kader-richel", remedie: "weiger.richel.remedie" },
+    // H27.23, DI2, V303 (bouwplan 0.9, 0.9.2): een dikkere drager maakt de cel eronder smaller
+    { code: "dikteCel", remedie: "melding.dikteCel.remedie" },
   ],
   tests: ["tests/h27-modulair.test.ts", "tests/h27-modules.test.ts"],
 };
@@ -296,10 +310,18 @@ export const KLEP: ModuleSoort<Ontwerp> = {
   id: "klep",
   naam: "module.klep",
   bereken: klepUitvoer,
-  voorbeelden: [voorbeeld("theedoos"), metDek(voorbeeld("theedoos"), "0.1", { soort: "klep", greep: "knop" })],
+  // H27.25: met een klepstop (KT1), een valse bodem (VZ1) en een schuifdeksel (SF1)
+  voorbeelden: [voorbeeld("theedoos"), metDek(voorbeeld("theedoos"), "0.1", { soort: "klep", greep: "knop" }), metDek(voorbeeld("luikjes"), "0.0", { soort: "klep", kant: "achter", klepstop: {} }), metDek(voorbeeld("leeg"), "0.0", { soort: "schuif" })],
   begrippen: { [MAAT_DEKSPELING]: { begrip: "speling", plaats: "binnen" }, [MAAT_KNOP.doorsnee]: { begrip: "lengte" }, [MAAT_KNOP.hoogte]: { begrip: "y" } },
   teksten: ["beeld.dekseltjeLeg", "beeld.dekseltjeLigt", "beeld.klepLijm", "beeld.klepPlaats", "beeld.klepAan", "beeld.lipjeLijm", "beeld.lipjePen", "beeld.knop", "beeld.vouwOverOnderrand"],
-  meldingen: [{ code: "kader-klep", remedie: "melding.kader-klep.remedie" }],
+  meldingen: [
+    { code: "kader-klep", remedie: "melding.kader-klep.remedie" },
+    // H27.25, KT3, KT4, VZ1, SF1
+    { code: "klepstopLus", remedie: "melding.klepstopLus.remedie" },
+    { code: "kader-klepstopHoek", remedie: "melding.kader-klepstopHoek.remedie" },
+    { code: "kader-valsNiveau", remedie: "melding.kader-valsNiveau.remedie" },
+    { code: "kader-schuifKant", remedie: "melding.kader-schuifKant.remedie" },
+  ],
   tests: ["tests/h27-klep.test.ts", "tests/h27-greep-f.test.ts", "tests/h27-beeld-f.test.ts", "tests/h27-bediening-g.test.ts"],
 };
 
@@ -308,15 +330,69 @@ export const DEURTJE: ModuleSoort<Ontwerp> = {
   id: "deurtje",
   naam: "module.deurtje",
   bereken: deurUitvoer,
-  voorbeelden: [voorbeeld("luikjes"), metDeur(voorbeeld("luikjes"), "0.2", { kant: "voor", scharnier: "rechts", greep: "knop" })],
+  // H27.25: een valklep onder (VL1, VL2) en een deurtje in een schot (DH1)
+  voorbeelden: [voorbeeld("luikjes"), metDeur(voorbeeld("luikjes"), "0.2", { kant: "voor", scharnier: "rechts", greep: "knop" }), metDeur(voorbeeld("luikjes"), "0.2", { kant: "voor", scharnier: "onder" }), metDeurInSchot()],
   begrippen: { [MAAT_KNOP.doorsnee]: { begrip: "lengte" }, [MAAT_KNOP.hoogte]: { begrip: "y" } },
   teksten: ["huitleg.deurtjeBuiten", "huitleg.deurtjeBinnen", "huitleg.aanslagBekleden", "beeld.lipjeLijm", "beeld.lipjePen", "beeld.knop"],
   meldingen: [
     { code: "kader-openingLaag", remedie: "weiger.openingLaag.remedie" },
     { code: "kader-openingSmal", remedie: "weiger.openingSmal.remedie" },
     { code: "kader-deurDeksel", remedie: "melding.kader-deurDeksel.remedie" },
+    // H27.25, VL1, VL2, DH2, DH4
+    { code: "klepValt", remedie: "melding.klepValt.remedie" },
+    { code: "klepstopLus", remedie: "melding.klepstopLus.remedie" },
+    { code: "kader-valklepSchot", remedie: "melding.kader-valklepSchot.remedie" },
+    { code: "kader-deurSchotKruis", remedie: "melding.kader-deurSchotKruis.remedie" },
+    { code: "kader-deurSchotCel", remedie: "melding.kader-deurSchotCel.remedie" },
+    { code: "kader-deurLosseWand", remedie: "melding.kader-deurLosseWand.remedie" },
   ],
   tests: ["tests/h27-deurtje.test.ts", "tests/h27-bediening-g.test.ts"],
+};
+
+/** H27.25, LW1–LW4 (V330): de losse tussenwand met haar geleiders; zij gaat recht omhoog uit de doos (LW3). */
+function losseWandUitvoer(o: Ontwerp): ModuleUitvoer {
+  const r = MODULAIR.bereken(o);
+  const soorten = r.modulair?.losseWanden ?? [];
+  const codes = new Set(soorten.flatMap((w) => [w.code, w.geleiders.code]));
+  const blok = (id: string) => r.blokken.find((b) => b.id === id);
+  // de wanden met de geleiders: aan de einden van de losse wand (richting lengte: links en rechts, C; breedte: B)
+  const plaat = (samen: string) => {
+    const w = soorten.find((x) => samen.endsWith(`.${x.id}`))!;
+    const b = blok(w.exemplaren[0]!.blok)!;
+    return b.max[0] - b.min[0] > b.max[2] - b.min[2] ? "C" : "B";
+  };
+  return {
+    karton: r.karton.filter((k) => codes.has(k.code)),
+    afgeleid: {},
+    // GL1: de geleiders gaan tegen de wand; LW3: de wand zakt van boven in de sleuven
+    ...deelVan({ r, ids: soorten.flatMap((w) => [w.id, w.geleiders.id]) }, (id) => (id.startsWith("losseWandPassen.") ? [0, -1, 0] : plaat(id) === "C" ? [-1, 0, 0] : [0, 0, -1]), plaat),
+    beweging: (r.lades ?? []).filter((l) => l.id.startsWith("losseWand.")).map((l) => ({ soort: "schuif" as const, schuif: l, volgorde: 1 })),
+    grepen: [],
+    maatlijnen: [],
+    meldingen: r.meldingen.filter((m) => LOSSE_WAND.meldingen.some((x) => x.code === m.code)),
+  };
+}
+
+/** De Lege basisdoos met 2 rijen en de losse wand ertussen (LW1). */
+const metLosseWand = (richting: "lengte" | "breedte"): Ontwerp => {
+  const o = voorbeeld("leeg");
+  return { ...o, modulair: { ...o.modulair!, ruimte: { vakindeling: { richting, methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }] }, { aandeel: 1, vakken: [{ aandeel: 1 }] }] }, inhoud: {}, losseWanden: [0] } } };
+};
+
+/** H27.25, LW1–LW4 (V330): de losse tussenwand. */
+export const LOSSE_WAND: ModuleSoort<Ontwerp> = {
+  id: "losseWand",
+  naam: "module.losseWand",
+  bereken: losseWandUitvoer,
+  voorbeelden: [metLosseWand("lengte"), metLosseWand("breedte")],
+  begrippen: {},
+  teksten: ["band.lusjeLint"],
+  meldingen: [
+    { code: "kader-losseWandKruis", remedie: "melding.kader-losseWandKruis.remedie" },
+    { code: "kader-losseWandSchot", remedie: "melding.kader-losseWandSchot.remedie" },
+    { code: "kader-losseWandDrager", remedie: "melding.kader-losseWandDrager.remedie" },
+  ],
+  tests: ["tests/h27-093-kern.test.ts"],
 };
 
 /** MD18 (bouwplan 0.8.7): de hoogte en de speling van een inzet; vrij te geven. */

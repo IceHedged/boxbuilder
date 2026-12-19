@@ -14,8 +14,9 @@ const haalt = (bron: string, uit: string): string[] => (new RegExp(`import (?:ty
 
 describe("MT42: npm run meet (SD1, SD4, SD24)", () => {
   it("SD1: de 14 voorbeelden van de tabel van stap K van 0.8.7 en de 2 kaarten van 0.9.0 (MT55), elk één keer", () => {
-    expect(MEET_VOORBEELDEN).toHaveLength(17);
-    expect(MEET_VOORBEELDEN.slice(14)).toEqual(["magneetPen", "magneetFolie", "inzetEigen"]); // hotfix 0.9.1, SV11 g
+    expect(MEET_VOORBEELDEN).toHaveLength(19);
+    // hotfix 0.9.1, SV11 g; bouwplan 0.9, MT55 (ronde 0.9.2): de Doos met eigen dikten; (versie 0.9.3) dekDeurWand
+    expect(MEET_VOORBEELDEN.slice(14)).toEqual(["magneetPen", "magneetFolie", "inzetEigen", "materiaal", "dekDeurWand"]);
     expect([...MEET_VOORBEELDEN].sort()).toEqual(Object.keys(VOORBEELDEN).sort());
     expect(MEET_KEREN).toBe(5);
   });

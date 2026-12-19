@@ -43,6 +43,8 @@ export interface ReceptContext {
   t: number;
   /** HM3: per onderdeel de onderdelen die er (vóór deze stap) al aan vastzitten, het onderdeel zelf erbij. */
   samen?: Map<string, Set<string>>;
+  /** V350 (KT1): per bekledingsvlak het nummer van zijn (eerste) stap. */
+  vlakStap?: Map<string, number>;
 }
 
 /** Een recept: stap → beelden. Een fout (bijv. geen vrije baan, HM2) is een harde fout. */

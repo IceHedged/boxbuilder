@@ -73,7 +73,7 @@ export function laagNaam(tk: HandleidingTeksten, laag: string): string {
   if (/^inzet\./.test(laag)) return tk.t("stuklijst.vouwkarton");
   // K14, TS4: een exemplaar heet naar zijn vlak met een nummer: lade2.buiten → "Lade buiten 2", bak3.binnen → "Bak binnen 3"
   // stap K (0.8.7): ook klep2.boven → "Klep boven 2", dekseltje2.…, deurtje2.… (zoals de app, ui/namen.ts)
-  const nr = /^(lade|bak|klep|dekseltje|deurtje)(\d+)\.(.+)$/.exec(laag);
+  const nr = /^(lade|bak|klep|dekseltje|deurtje|valseBodem|schuifdeksel|losseWand)(\d+)\.(.+)$/.exec(laag);
   if (nr) return `${laagNaam(tk, `${nr[1]}.${nr[3]}`)} ${nr[2]}`;
   const tekst = tk.t(`laag.${laag}`);
   if (tekst !== `laag.${laag}`) return tekst;
@@ -189,6 +189,8 @@ export function papierPaginas(papier: PapierResultaat[], tk: HandleidingTeksten,
               deelnaam: (label) => namen.get(label) ?? label,
               ...(naamBuiten ? { naamBuiten } : {}),
               ...(ht6 ? { ht6: ht6Van(tk, voet) } : {}),
+              // H27.23, LP2 (V306, V309): de pijl van de looprichting, alleen op de kaarten van `herzien`
+              ...(ht6 ? { looprichting: true, looprichtingNaam: tk.t("afteken.looprichting") } : {}),
             },
             r.papier.kleur,
           ),
@@ -245,6 +247,10 @@ export function grijsbordPaginas(stuklijst: Stuklijst, tk: HandleidingTeksten, k
               kompact: true,
               // HT6 (0.9.0): `stukLetter` staat alleen aan voor de kaarten met `herzien` (grijsbordKeuze)
               ...(instelling.stukLetter ? { ht6: ht6Van(tk, voet) } : {}),
+              // H27.23, LP2 (V306, V309): de pijl van de looprichting, alleen op de kaarten van `herzien`
+              ...(instelling.stukLetter ? { looprichting: true, looprichtingNaam: tk.t("afteken.looprichting") } : {}),
+              // H27.26, V358 (O-093-16): geen naam over een andere naam, alleen op de kaarten van `herzien`
+              ...(instelling.stukLetter ? { naamVrij: true } : {}),
             },
             KARTON_VEL,
             // H28, MG9 (MM5): de inkepingen voor de magneten
@@ -325,7 +331,7 @@ export function handleidingDelen(ontwerp: Ontwerp, parametrisch: TemplateResulta
   const open = standVan(r, 1, werkstukBlokken(r));
   // GB4: het voorblad noemt de vellen grijsbord ("4 × A5, 1 × A4, dikte 2")
   // GB8, GB13 (plan 0.6.1): de gekozen formaten (standaard, A4 of een eigen formaat) en de velrand
-  const { formaten, instelling } = grijsbordKeuze(ontwerp.grijsbord, ontwerp.template);
+  const { formaten, instelling } = grijsbordKeuze(ontwerp.grijsbord, ontwerp.template, ontwerp.looprichting);
   const reeksen = grijsbordPerDikte(stuklijst, formaten, instelling);
   const grijsbordRegel = reeksen
     .map((x) => {
@@ -345,7 +351,8 @@ export function handleidingDelen(ontwerp: Ontwerp, parametrisch: TemplateResulta
     bij("handleiding", [{ titel: ontwerp.naam, maak: (voet) => voorbladTemplate(ontwerp.naam, r, { dicht, open }, tk, voet, stuklijst, papierLijst, [grijsbordRegel, ...grijsMeldingen], kaartNaam(ontwerp), vouwkartonLijst) }]);
   // HL3: snijoverzicht grijsbord (pagina 2)
   if (hand && hand.snijoverzicht) {
-    const snij = snijoverzicht(stuklijst);
+    // H27.23, LP2 (V309): de kolom Looprichting noemt de looprichting die de gebruiker voor een kartondeel vastzette
+    const snij = snijoverzicht(stuklijst, instelling.looprichting);
     bij("handleiding", [{ titel: tk.t("snijoverzicht.kop"), maak: (voet) => snijoverzichtPagina(ontwerp.naam, r.template, snij, tk, voet, velVan, instelling.velrand ?? 0) }]);
   }
 

@@ -39,6 +39,23 @@ export interface Steun {
   vanaf: number;
   /** KP4, KP5 (bouwplan 0.8.6): de scharniersteun van een klep: hij hoort bij de klep (op het linnen), niet bij de steunen. */
   scharnier?: true;
+  /** H27.23, DI1, DI2 (bouwplan 0.9, 0.9.2): de eigen dikte (karton) van deze steun of richel; ontbreekt = t. */
+  dikte?: number;
+}
+
+/** H27.23, DI2: de beklede dikte van een steun: zijn eigen dikte (of t) + 2p (MR2: ts = t + 2p). */
+export const steunTs = (s: Pick<Steun, "dikte">, t: number, p: number): number => (s.dikte ?? t) + 2 * p;
+
+/**
+ * H27.23, DI2: de beklede dikte van een rij steunen samen. Per dikte het aantal × ts (zoals vóór 0.9.2: n × ts), zodat
+ * een rij zonder eigen dikte exact dezelfde som geeft (DI6, H1.1).
+ */
+export function somTs(xs: readonly Pick<Steun, "dikte">[], t: number, p: number): number {
+  const per = new Map<number, number>();
+  for (const x of xs) per.set(x.dikte ?? t, (per.get(x.dikte ?? t) ?? 0) + 1);
+  let som = 0;
+  for (const [d, n] of per) som += n * (d + 2 * p);
+  return som;
 }
 
 /**
@@ -76,6 +93,8 @@ export interface DragerInvoer {
   scharnier?: Zijde;
   /** KP8 (bouwplan 0.8.6): zoveel ligt het dek lager voor zijn knop (knophoogte + 1); ontbreekt = 0. */
   verlaagd?: number;
+  /** H27.23, DI1 (bouwplan 0.9, 0.9.2): de eigen dikte van deze drager; ontbreekt = t. */
+  dikte?: number;
 }
 
 /**
@@ -88,15 +107,15 @@ export interface DragerInvoer {
  * als de zijden "geen" zijn. DK4: een steun boven een tussenbodem staat op de tussenbodem; hij duwt geen steun eronder op.
  */
 export function steunenVan(b: number, h: number, dragers: (DragerInvoer | undefined)[], t: number, p: number): Steun[] {
-  void p;
-  const ts = t + 2 * p;
   const uit: Steun[] = [];
+  // H27.23, DI2: elke steun telt met zijn eigen beklede dikte (ts = de eigen dikte + 2p; zonder: t + 2p)
+  const som = (xs: Steun[]) => somTs(xs, t, p);
   // MR12: alleen een steun staat van de vloer tot zijn bovenkant; een richel (DR2) hangt hoger en schuift niets op.
   // DK4: een steun op een tussenbodem hoger dan niveau j − 1 staat niet naast de steun van niveau j.
-  const aantal = (z: Zijde, j: number) => uit.filter((s) => s.zijde === z && !s.richel && s.vanaf <= j - 1).length;
+  const aantal = (z: Zijde, j: number) => som(uit.filter((s) => s.zijde === z && !s.richel && s.vanaf <= j - 1));
   // MR13, KP5 (bouwplan 0.8.6): richels van één niveau op twee dwarse zijden (rondom, of de scharniersteun van een klep
   // als richel) liggen op dezelfde hoogte: de latere ligt tussen de eerdere, zoals steunen
-  const dwarsRichels = (z: Zijde, j: number) => uit.filter((s) => s.zijde === z && s.richel && s.niveau === j).length;
+  const dwarsRichels = (z: Zijde, j: number) => som(uit.filter((s) => s.zijde === z && s.richel && s.niveau === j));
   for (let j = dragers.length - 1; j >= 1; j--) {
     const d = dragers[j];
     if (!d || d.zijden === "geen") continue;
@@ -106,14 +125,16 @@ export function steunenVan(b: number, h: number, dragers: (DragerInvoer | undefi
       // van de vloer tot het dek en is daar de drager (KP4)
       if (richel && uit.some((s) => s.scharnier && s.zijde === zijde && s.vanaf <= j - 1)) continue;
       const [a, c] = dwars(zijde) as [Zijde, Zijde];
-      const begin = (aantal(a, j) + (richel ? dwarsRichels(a, j) : 0)) * ts;
-      const vrij = (zijde === "links" || zijde === "rechts" ? h : b) - begin - (aantal(c, j) + (richel ? dwarsRichels(c, j) : 0)) * ts;
+      const begin = aantal(a, j) + (richel ? dwarsRichels(a, j) : 0);
+      const vrij = (zijde === "links" || zijde === "rechts" ? h : b) - begin - (aantal(c, j) + (richel ? dwarsRichels(c, j) : 0));
       // MR2: lengte = de vrije lengte, naar beneden op 0,5 (H1.1); de hoogte (top) komt al afgerond uit cellen.ts
       const lengte = rondKarton(vrij, "in");
       // DR1, DR2: de richel heeft de bovenkant van de steun en is MS9 = 12 hoog; de mal (DR4) = top − 12
       const hoogte = richel ? RICHEL_HOOGTE : d.top;
       const voet = richel ? d.top - RICHEL_HOOGTE : 0;
-      uit.push({ zijde, niveau: j, lengte, hoogte, vrij, afstand: aantal(zijde, j) * ts, begin, papier: { lengte: lengte + 2 * 8, breedte: 2 * hoogte + t }, voet, basis: d.basis, vanaf: d.vanaf, ...(richel ? { richel: true as const } : {}), ...(d.scharnier === zijde ? { scharnier: true as const } : {}) });
+      // H27.23, DI2: het papier met de eigen dikte: (lengte + 2 × 8) × (2 × hoogte + t_d)
+      const td = d.dikte ?? t;
+      uit.push({ zijde, niveau: j, lengte, hoogte, vrij, afstand: aantal(zijde, j), begin, papier: { lengte: lengte + 2 * 8, breedte: 2 * hoogte + td }, voet, basis: d.basis, vanaf: d.vanaf, ...(richel ? { richel: true as const } : {}), ...(d.scharnier === zijde ? { scharnier: true as const } : {}), ...(d.dikte !== undefined ? { dikte: d.dikte } : {}) });
     }
   }
   return uit;

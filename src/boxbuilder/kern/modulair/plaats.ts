@@ -102,24 +102,39 @@ export function grepen(r: Pick<TemplateResultaat, "modulair" | "blokken">): Map<
 /** De ruimte boven de rand van de gastheer waar een bak bij "Uit elkaar" komt te hangen. */
 const LUCHT = 12;
 
-/** Per losse bak (exemplaar): hoe ver hij stijgt ten opzichte van zijn gastheer, en wat er met hem meegaat. */
-function banen(r: Pick<TemplateResultaat, "modulair" | "blokken">): { bak: BakPlaats; weg: number }[] {
+/**
+ * Per losse bak (exemplaar): hoe ver hij stijgt ten opzichte van zijn gastheer, en wat er met hem meegaat. H27.25, LW2
+ * (bouwplan 0.9, 0.9.3): ook per losse wand: zij stijgt uit haar sleuven (met haar lusje), zoals een bak.
+ */
+function banen(r: Pick<TemplateResultaat, "modulair" | "blokken">): { weg: number; bevat: (b: Blok3D) => boolean }[] {
   const plan = r.modulair;
   if (!plan) return [];
   const alle = plan.bakken.flatMap((b) => b.exemplaren);
+  // LW2: de wand, haar lusje en haar geleiders gaan mee met de bak waarin zij staan
+  const wanden = (plan.losseWanden ?? []).flatMap((s) => s.exemplaren);
+  const wandIds = new Set(wanden.flatMap((e) => [...e.blokken, ...e.geleiders]));
   // de bovenrand van de basisdoos: de hoogste wand van de bak (zonder kast en deksel: die gaan open)
   const randDoos = Math.max(0, ...r.blokken.filter((b) => b.groep === "bak").map((b) => b.max[1]));
-  return alle.map((bak) => {
+  const bakken = alle.map((bak) => {
     const ouder = ouderCel(bak.pad);
     const gast = ouder === null ? undefined : alle.find((x) => x.pad === ouder);
     // MU9: de bak stijgt langs zijn eigen baan (recht omhoog, MR24) tot zijn bodem boven de rand van zijn gastheer hangt
-    return { bak, weg: (gast ? gast.max[1] : randDoos) - bak.min[1] + LUCHT };
+    return { weg: (gast ? gast.max[1] : randDoos) - bak.min[1] + LUCHT, bevat: (b: Blok3D) => inBak(b, bak, wandIds) };
   });
+  const losse = wanden.flatMap((e) => {
+    const wand = r.blokken.find((b) => b.id === e.blok);
+    if (!wand) return [];
+    // LW2: recht omhoog (de lade van de wand, MR24) tot haar onderkant boven de rand van haar gastheer hangt
+    const gast = alle.filter((bak) => inBak(wand, bak, wandIds)).reduce<BakPlaats | undefined>((a, x) => (!a || x.min[1] > a.min[1] ? x : a), undefined);
+    const ids = new Set(e.blokken);
+    return [{ weg: (gast ? gast.max[1] : randDoos) - wand.min[1] + LUCHT, bevat: (b: Blok3D) => ids.has(b.id) }];
+  });
+  return [...bakken, ...losse];
 }
 
-/** Alles wat met een bak meegaat: de bak zelf en wat erin staat (schotten, steunen, lussen, bakken). */
-function inBak(b: Blok3D, bak: BakPlaats): boolean {
-  if (![GROEP_LOSSE_BAK, GROEP_LUS, GROEP_STEUN, "schot"].includes(b.groep)) return false;
+/** Alles wat met een bak meegaat: de bak zelf en wat erin staat (schotten, steunen, lussen, bakken, losse wanden). */
+function inBak(b: Blok3D, bak: BakPlaats, wandIds: ReadonlySet<string> = new Set()): boolean {
+  if (![GROEP_LOSSE_BAK, GROEP_LUS, GROEP_STEUN, "schot"].includes(b.groep) && !wandIds.has(b.id)) return false;
   const x = (b.min[0] + b.max[0]) / 2;
   const z = (b.min[2] + b.max[2]) / 2;
   return x > bak.min[0] && x < bak.max[0] && z > bak.min[2] && z < bak.max[2] && b.min[1] >= bak.min[1] - 1e-6;
@@ -136,7 +151,7 @@ export function uitElkaar(r: Pick<TemplateResultaat, "modulair" | "blokken">, bl
   return blokken.map((b) => {
     // een blok dat een ander volgt (een lus), staat waar zijn wand staat
     const bron = origineel.get(b.volgt ?? b.id) ?? origineel.get(b.id) ?? b;
-    const dy = lijst.filter((x) => inBak(bron, x.bak)).reduce((s, x) => s + x.weg * f, 0);
+    const dy = lijst.filter((x) => x.bevat(bron)).reduce((s, x) => s + x.weg * f, 0);
     if (dy === 0) return b;
     const op = (v: Vec3): Vec3 => [v[0], v[1] + dy, v[2]];
     return { ...b, min: op(b.min), max: op(b.max) };
@@ -177,7 +192,7 @@ export function celMaat(o: Ontwerp, pad: string): CelMaten | undefined {
 
 /** MU8: een knoop van het venster Opbouw. Een klik op een niveau of een bak kiest de cel (`pad`). */
 export interface OpbouwKnoop {
-  soort: "doos" | "vak" | "niveau" | "bak" | "lade" | "deur" | "dek" | "inzet" | "uitsnede" | "magneet" | "venster";
+  soort: "doos" | "vak" | "niveau" | "bak" | "lade" | "deur" | "dek" | "inzet" | "uitsnede" | "magneet" | "venster" | "wand";
   /** TS4: het nummer van het vak of van het niveau, vanaf 1. */
   nummer?: number;
   pad?: string;
@@ -207,7 +222,7 @@ function inhoudVan(n: Niveau, pad: string, bovenste: boolean): OpbouwKnoop[] {
   const bak = bakIn(n);
   const lade = ladeIn(n);
   const uit: OpbouwKnoop[] = [];
-  if (bak) uit.push({ soort: "bak", pad, schuif: !!bak.schuif, kinderen: vakkenVan(bak.ruimte, `${pad}/`) });
+  if (bak) uit.push({ soort: "bak", pad, schuif: !!bak.schuif, kinderen: [...wandenVan(bak.ruimte, pad), ...vakkenVan(bak.ruimte, `${pad}/`)] });
   if (lade) uit.push({ soort: "lade", pad, kant: lade.kant, greep: lade.greep ?? "lusje", kinderen: magneetKnoop(lade.vanger, pad) });
   // MU44 (bouwplan 0.8.7): de inzet met haar uitsnedes
   const inzet = inzetIn(n);
@@ -243,5 +258,14 @@ function vakkenVan(ruimte: Ruimte, voor: string): OpbouwKnoop[] {
 
 /** MU8: de boom van een modulair ontwerp: doos → vak → niveau → bak → vak → … */
 export function opbouwBoom(o: Ontwerp): OpbouwKnoop {
-  return { soort: "doos", kinderen: vakkenVan((o.modulair ?? STANDAARD_MODULAIR).ruimte, "") };
+  const ruimte = (o.modulair ?? STANDAARD_MODULAIR).ruimte;
+  return { soort: "doos", kinderen: [...wandenVan(ruimte, undefined), ...vakkenVan(ruimte, "")] };
+}
+
+/**
+ * H27.25, LW1 (O-093-7, stap G): de losse wanden van een ruimte, vóór haar vakken; het nummer is dat van de chip
+ * "Schot n" (het schot vanaf 1). Een klik kiest de doos of de losse bak, waar de chip staat.
+ */
+function wandenVan(ruimte: Ruimte, pad: string | undefined): OpbouwKnoop[] {
+  return [...(ruimte.losseWanden ?? [])].sort((a, b) => a - b).map((i) => ({ soort: "wand", nummer: i + 1, ...(pad !== undefined ? { pad } : {}), kinderen: [] }));
 }

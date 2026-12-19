@@ -76,8 +76,8 @@ export interface Opening {
    */
   x0?: number;
   x1?: number;
-  /** DT4, N54 (stap J): het gat van een deurtje: aan de scharnierzijde (van buiten gezien) geen flap; het papier stopt op de rand. */
-  zonderFlap?: "links" | "rechts";
+  /** DT4, N54 (stap J): het gat van een deurtje: aan de scharnierzijde (van buiten gezien) geen flap; het papier stopt op de rand. H27.25, VL1: ook onder of boven. */
+  zonderFlap?: "links" | "rechts" | "onder" | "boven";
   /**
    * GP3, BK4 (stap K): een halve maan of duimuitsparing in de bovenrand (z1 = de hoogte van de wand, z0 = z1 − straal):
    * de omvattende rechthoek is x0 … x1 × z0 … z1; de rand is een boog om het midden van de bovenrand.
@@ -87,6 +87,11 @@ export interface Opening {
 
 /** Gegevens die een vlaktype nodig heeft voor zijn uitslag (H15.3). */
 export interface VlakExtra {
+  /**
+   * H27.23, DI3: de eigen dikte van het deel dat dit vlak bekleedt (een losse bak of een lade met het veld `dikte`). De
+   * uitslag (H3, H15: de omslag over de rand, de wanden) rekent met deze dikte in plaats van t van het ontwerp.
+   */
+  t?: number;
   /**
    * N55 (besluit V19): aan de onderrand van de korte wanden (wandC) hangt een deel met een scharnier onder het papier
    * (D2: de deuren aan de achterranden van de zijwanden). Het vlak wordt dan stuk per stuk bekleed, en het stuk van zo'n
@@ -144,7 +149,19 @@ export interface VlakExtra {
    * VN3 (bouwplan 0.8.7): `gat` = het venster in de plaat (x vanaf de linkerrand, y vanaf de voorrand van de plaat; bij
    * een spiegel in de assen van de spiegel). Het bovenvel krijgt de flappen van OP6, de spiegel een uitgesneden gat.
    */
-  plaat?: { lengte: number; breedte: number; omslag?: number; inslag?: { rand: "boven" | "onder"; maat: number }; zonderOmslag?: "links" | "rechts"; gat?: { x: number; y: number; l: number; b: number } };
+  plaat?: {
+    lengte: number;
+    breedte: number;
+    omslag?: number;
+    inslag?: { rand: "boven" | "onder"; maat: number };
+    zonderOmslag?: "links" | "rechts" | "onder" | "boven";
+    gat?: { x: number; y: number; l: number; b: number };
+    /**
+     * GP3, SF3, V360 (O-093-4): de duimuitsparing in een rand van de plaat (achter = de bovenrand, y = breedte; x vanaf
+     * de linkerrand, y vanaf de voorrand), het midden langs die rand (vanaf links of vanaf de voorrand) en de straal.
+     */
+    boog?: { rand: "achter" | "voor" | "links" | "rechts"; midden: number; straal: number };
+  };
   /** VK1 (plan 0.6.1): kraag van de veelhoekbak: n delen van breedte w, spleet g, kraaghoogte kh, dikte t. */
   veelhoekKraag?: { n: number; w: number; g: number; kh: number; t: number };
   /** 6.1 (plan 0.6.1): legplanken (lengte, diepte, dikte, aantal). */

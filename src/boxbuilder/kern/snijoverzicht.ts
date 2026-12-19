@@ -24,7 +24,12 @@ export interface Snijregel {
 
 const sleutelVorm = (v?: Punt2[]) => (v ? v.map(([x, y]) => `${x},${y}`).join(";") : "");
 
-export function snijoverzicht(stuklijst: Stuklijst): Snijregel[] {
+/**
+ * `looprichting` (H27.23, LP1, LP2; V309: alleen de kaarten van `herzien`): de looprichting per kartondeel
+ * (`karton:<code>`); x loopt langs de lengte van de plaat (de x van haar uitslag). In de regel: "lengte" of "breedte"
+ * van de regel (lengte ≥ breedte). Een deel met een looprichting is een eigen regel.
+ */
+export function snijoverzicht(stuklijst: Stuklijst, looprichting?: Record<string, "x" | "y" | "vrij">): Snijregel[] {
   const regels = new Map<string, Snijregel>();
   for (const d of [...stuklijst.karton, ...stuklijst.vrij]) {
     if (d.aantal <= 0 || d.doorgestreept) continue;
@@ -34,14 +39,16 @@ export function snijoverzicht(stuklijst: Stuklijst): Snijregel[] {
     // H30, OP4: een plaat met een gat is een eigen regel (de omvattende rechthoek is dezelfde, het snijden niet)
     const gedraaid = d.lengte < d.breedte;
     const gaten = d.gaten?.map((g) => (gedraaid ? { x: g.y, y: g.x, l: g.b, b: g.l } : { ...g }));
-    const sleutel = `${lengte}×${breedte}×${d.dikte}|${sleutelVorm(d.vorm)}${gaten?.length ? `|${gaten.map((g) => `${g.x},${g.y},${g.l},${g.b}`).join(";")}` : ""}`;
+    const lr = looprichting?.[`karton:${d.code}`];
+    const loop: Snijregel["looprichting"] = lr === "x" || lr === "y" ? ((lr === "x") !== gedraaid ? "lengte" : "breedte") : null;
+    const sleutel = `${lengte}×${breedte}×${d.dikte}|${sleutelVorm(d.vorm)}${gaten?.length ? `|${gaten.map((g) => `${g.x},${g.y},${g.l},${g.b}`).join(";")}` : ""}${loop ? `|${loop}` : ""}`;
     const r = regels.get(sleutel);
     if (r) {
       if (!r.codes.includes(d.label)) r.codes.push(d.label);
       if (d.naam) r.namen = { ...r.namen, [d.label]: d.naam };
       r.aantal += d.aantal;
     } else {
-      regels.set(sleutel, { codes: [d.label], ...(d.naam ? { namen: { [d.label]: d.naam } } : {}), lengte, breedte, dikte: d.dikte, aantal: d.aantal, ...(d.vorm ? { vorm: d.vorm } : {}), ...(gaten?.length ? { gaten } : {}), looprichting: null });
+      regels.set(sleutel, { codes: [d.label], ...(d.naam ? { namen: { [d.label]: d.naam } } : {}), lengte, breedte, dikte: d.dikte, aantal: d.aantal, ...(d.vorm ? { vorm: d.vorm } : {}), ...(gaten?.length ? { gaten } : {}), looprichting: loop });
     }
   }
   // grootste eerst (zo legt de tekening ze ook neer)

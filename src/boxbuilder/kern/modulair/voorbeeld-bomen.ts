@@ -45,6 +45,11 @@ export interface Voorbeeld {
   kaart: boolean;
   /** Bouwplan 0.9, MT55 (ronde 0.9.0): de sluiting van de basis magneet (PN1, MF1). Ontbreekt: de magneten van MG1. */
   sluiting?: Sluiting;
+  /**
+   * Bouwplan 0.9, MT55 (ronde 0.9.2; H27.23, TG2): de kale kanten met kraftpapier: het vlak krijgt geen papier en het
+   * ontwerp de keuze "Tegenkasjeren" (`Ontwerp.tegenkasjeren`, V308).
+   */
+  tegenkasjeren?: string[];
 }
 
 /** De losse bak van de Naaidoos: lussen aan (MR20). */
@@ -287,6 +292,47 @@ export const VOORBEELDEN = {
   inzetEigen: {
     invoer: { Li: 200, Wi: 130, Hi: 70 },
     modulair: { basis: "bak", ruimte: { vakindeling: gelijkeIndeling("lengte", [1]), inhoud: { "0.0": [{ module: { soort: "inzet", uitsnedes: [sleutel()] } }] } } },
+    kaart: true,
+  },
+  /**
+   * Doos met eigen dikten (bouwplan 0.9, ronde 0.9.2, MT55; regeldocument 27.23, DI1–DI3, TG1, TG2): bak 240 × 150 × 100,
+   * twee vakken. Vak 1: niveau 1 van 48, op niveau 2 een losse bak van grijsbord 1,5 (DI3: de buitenmaat volgt de cel,
+   * de binnenmaat groeit). Vak 2: niveau 1 van 48 met een lade voor onder een tussenbodem van 3 (DK3, DI2: de bovenkant
+   * blijft), alleen boven bekleed; de kale onderkant krijgt kraftpapier (TG2).
+   */
+  materiaal: {
+    invoer: { Li: 240, Wi: 150, Hi: 100 },
+    modulair: {
+      basis: "bak",
+      ruimte: {
+        vakindeling: gelijkeIndeling("lengte", [2]),
+        inhoud: {
+          "0.0": [{ hoogte: vast(48) }, { drager: "kort", module: { soort: "bak", lussen: false, dikte: 1.5, ruimte: legeRuimte() } }],
+          "0.1": [{ hoogte: vast(48), module: { soort: "lade", kant: "voor" }, dek: { soort: "vast", dikte: 3 } }, {}],
+        },
+      },
+    },
+    tegenkasjeren: ["tussenbodem.bak.2.1.onder"],
+    kaart: true,
+  },
+  /**
+   * Doos met klepstop, valklep en geheim vak (bouwplan 0.9, ronde 0.9.2, versie 0.9.3, MT55; regeldocument 27.25): de
+   * Doos met luikjes (240 × 90 × 70, drie vakken). Vak 1: de klep met een klepstop (KT1: 1 lint, 100°). Vak 2: een valse
+   * bodem op 20 (VZ1–VZ4) met het geheime vak eronder. Vak 3: het deurtje als valklep onder (VL1, VL2: 2 linten, 90°).
+   */
+  dekDeurWand: {
+    invoer: { Li: 240, Wi: 90, Hi: 60 },
+    modulair: {
+      basis: "bak",
+      ruimte: {
+        vakindeling: gelijkeIndeling("lengte", [3]),
+        inhoud: {
+          "0.0": [{ dek: { soort: "klep", klepstop: {} } }],
+          "0.1": [{ hoogte: vast(20), dek: { soort: "vals" } }, {}],
+          "0.2": [{ deur: { kant: "voor", scharnier: "onder" } }],
+        },
+      },
+    },
     kaart: true,
   },
 } satisfies Record<string, Voorbeeld>;

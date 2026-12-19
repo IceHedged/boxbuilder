@@ -17,7 +17,7 @@ import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { maakHandleidingVan, teksten } from "../src/boxbuilder/pdf/handleiding";
 import { zinTekst } from "../src/boxbuilder/teken/stapblad";
 import { pasToe, type Gereedschap } from "../src/boxbuilder/kern/modulair/gereedschap";
-import { gereedschapReeksen086, matrix090Magneetdoos, matrix090Sluiting, modulaireVoorbeelden, sluiting090 } from "./helpers/composities";
+import { gereedschapReeksen086, matrix090Magneetdoos, matrix090Sluiting, matrix092Materiaal, matrix093DekDeurWand, matrix093Duim, modulaireVoorbeelden, sluiting090 } from "./helpers/composities";
 
 const metGereedschap = (o: Ontwerp, g: Gereedschap, pad: string): Ontwerp => {
   const n = pasToe(o, g, pad);
@@ -78,6 +78,22 @@ const ontwerpen: [string, () => Ontwerp][] = [
   ["magneetdoos-folie", () => matrix090Magneetdoos().find((c) => c.id === "magneetdoos-sl-folie@standaard")!.maak()],
   ["folie-op-papier", () => ({ ...voorbeeld("magneetFolie", TAAL), sluiting: sluiting090("folie-papier") })],
   ["klep-andere-camera", () => matrix090Sluiting().find((c) => c.id === "modulair-sl-012@standaard")!.maak()],
+  // bouwplan 0.9, ronde 0.9.1 (versie 0.9.2), stap G (blinde lezer): de nieuwe kaart staat bij de voorbeelden
+  // ("materiaal"); drie ontwerpen van de matrix met een gewijzigd beeld: een klep van 2,5 die tot 97,5° opent (V311 a),
+  // een lade van 4 met haar front als actiedeel (V311 b) en "bak passen" met een andere camera (V312)
+  ["klep-dik", () => matrix092Materiaal().find((c) => c.id === "modulair-mat-032@standaard")!.maak()],
+  ["lade-dik", () => matrix092Materiaal().find((c) => c.id === "modulair-mat-037@groot")!.maak()],
+  ["bak-camera", () => matrix092Materiaal().find((c) => c.id === "modulair-mat-025@klein")!.maak()],
+  // bouwplan 0.9, ronde 0.9.2 (versie 0.9.3), stappen G en H: vijf ontwerpen van de matrix "dek, deur en wand" naast de
+  // kaart dekDeurWand: het schuifdeksel met een valklep onder en de klepstop van de basis (V349), de valklep boven, het
+  // deurtje in een schot (met een klep met klepstop), het deurtje in een schot met een knop (V346) en de losse wanden
+  ["ddw-schuif-onder", () => matrix093DekDeurWand().find((c) => c.id === "modulair-ddw-003@klein")!.maak()],
+  ["ddw-boven", () => matrix093DekDeurWand().find((c) => c.id === "modulair-ddw-021@klein")!.maak()],
+  ["ddw-schot", () => matrix093DekDeurWand().find((c) => c.id === "modulair-ddw-005@standaard")!.maak()],
+  ["ddw-schot-knop", () => matrix093DekDeurWand().find((c) => c.id === "modulair-ddw-006@klein")!.maak()],
+  ["ddw-wand", () => matrix093DekDeurWand().find((c) => c.id === "modulair-wand-012@standaard")!.maak()],
+  // herstel na stap I (V360, V361): de duimuitsparing van een schuifdeksel
+  ["ddw-duim", () => matrix093Duim()[0]!.maak()],
 ];
 const namen = ontwerpen.filter(([n]) => !process.env.KAART || process.env.KAART.split(",").includes(n));
 

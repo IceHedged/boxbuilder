@@ -2,7 +2,7 @@
 // De app toont alleen `vrij` (`vrijeModules`). Een module wordt `vrij` als zij haar contract nakomt (AR3,
 // `contractFouten`) en de matrix nul fouten geeft (AR6, tests/helpers/composities.ts). Geen DOM.
 import type { ModuleSoort } from "./contract";
-import { DEK, DEURTJE, INZET, KLEP, LADE, LOSSE_BAK, STEUN } from "./soorten";
+import { DEK, DEURTJE, INZET, KLEP, LADE, LOSSE_BAK, LOSSE_WAND, STEUN } from "./soorten";
 
 export type ModuleStatus = "proef" | "vrij";
 
@@ -25,14 +25,16 @@ export const MODULES: readonly RegisterRegel[] = [
   { soort: DEURTJE as ModuleSoort<unknown>, status: "vrij" },
   // H29 (bouwplan 0.8.7): de inzet was `proef` tot zijn bediening klaar was; stap F (MU34–MU45): `vrij`
   { soort: INZET as ModuleSoort<unknown>, status: "vrij" },
+  // H27.25, LW1–LW4 (bouwplan 0.9, ronde 0.9.2): `proef` tot de bediening klaar was; stap D (W16): `vrij`
+  { soort: LOSSE_WAND as ModuleSoort<unknown>, status: "vrij" },
 ];
 
 /**
  * Bouwplan 0.8.6, MU14: elk modulair gereedschap en de modules die het plaatst of bedient, in de volgorde van het venster.
  * MU15, MU16, MU18, MU19: Lade, Klep (ook het dekseltje en de dichte bovenkant), Deurtje en Greep (van elke module met
- * een greep). Bouwplan 0.8.7, MU34: Inzet.
+ * een greep). Bouwplan 0.8.7, MU34: Inzet. Bouwplan 0.9 (0.9.2), DI5: Dikte (de modules en dragers met een eigen dikte).
  */
-export const GEREEDSCHAP_MODULE = { niveau: ["steun"], bak: ["losseBak"], lade: ["lade"], klep: ["klep"], deur: ["deurtje"], greep: ["lade", "klep", "deurtje"], inzet: ["inzet"] } as const satisfies Record<string, readonly string[]>;
+export const GEREEDSCHAP_MODULE = { niveau: ["steun"], bak: ["losseBak"], lade: ["lade"], klep: ["klep"], deur: ["deurtje"], greep: ["lade", "klep", "deurtje"], inzet: ["inzet"], dikte: ["steun", "losseBak", "lade", "dek", "klep", "deurtje"] } as const satisfies Record<string, readonly string[]>;
 export type ModulairGereedschap = keyof typeof GEREEDSCHAP_MODULE;
 
 /**

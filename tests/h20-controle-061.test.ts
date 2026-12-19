@@ -86,7 +86,9 @@ function controle(naam: string, o: Ontwerp): Uitslag[] {
     if (!x) continue;
     const u = tekst(st.uitleg).toLowerCase();
     const heeftSchotten = x.soort === "schotten" || onderdelen.some((d) => d.gastheer?.id === x.id) || (o.template === "d6" && x.id === "romp");
-    if ((/schot/.test(u) && !heeftSchotten) || (/lusje/.test(u) && x.soort !== "lade")) tx = false;
+    // H27.25, LI2 (0.9.3): een valse bodem en een losse wand hebben een lusje van lint (een blok "lusjeLint.…")
+    const lusjeLint = x.blokken.some((id) => id.startsWith("lusjeLint."));
+    if ((/schot/.test(u) && !heeftSchotten) || (/lusje/.test(u) && x.soort !== "lade" && !lusjeLint)) tx = false;
   }
   uit.push(tx ? "✓" : "✗ tekst");
   // 7. linnen stroken op de pagina Linnen (geen scharnierstrook bij een ander papier)

@@ -168,7 +168,8 @@ export function strookRondom(
     // van het gat komen na het drogen
     const plaat = deel ? { x0: ribben[i]!, y0: rand, x1: ribben[i]! + wanden[i]!, y1: rib } : { x0: -Infinity, y0: rand, x1: Infinity, y1: rib };
     // N54 (stap J): de scharnierzijde van een deurtje zonder flap; in de strook ligt de linkerrand van de wand rechts
-    const zonder = op.zonderFlap ? (op.zonderFlap === "links" ? "rechts" : "links") : undefined;
+    // H27.25, VL1: en de onderrand van de wand boven (y = rib − z)
+    const zonder = op.zonderFlap ? ({ links: "rechts", rechts: "links", onder: "boven", boven: "onder" } as const)[op.zonderFlap] : undefined;
     const lijnen = gatLijnen(gat, gatFlappen(gat, t, o, plaat, zonder));
     const naar = ([a, b]: [[number, number], [number, number]]): Lijn => ({ van: { x: a[0], y: a[1] }, naar: { x: b[0], y: b[1] } });
     vouwlijnen.push(...lijnen.vouwlijnen.map(naar));
@@ -571,7 +572,13 @@ export function legplankPapier(laag: Laag, lengte: number, diepte: number, t: nu
  * Plaat met omslag rondom en hoeken van 45° (H3, buitenhoek bol: punt t buiten het hoekpunt van de plaat).
  * BK2: frontplaat, omslag 12; BK3: vrije plaat, omslag 15.
  */
-export function plaatMetOmslag(laag: Laag, naam: string, lengte: number, breedte: number, omslag: number, t: number, zonder?: "links" | "rechts"): Uitslagdeel {
+export function plaatMetOmslag(laag: Laag, naam: string, lengte: number, breedte: number, omslag: number, t: number, zonder?: "links" | "rechts" | "onder" | "boven"): Uitslagdeel {
+  // H27.25, VL1: de valklep: de scharnierrand onder (y = 0) of boven: het vel van links of rechts, gespiegeld om x = y
+  if (zonder === "onder" || zonder === "boven") {
+    const d = plaatZonderOmslag(laag, naam, breedte, lengte, omslag, t, zonder === "onder" ? "links" : "rechts");
+    const om = (q: Punt): Punt => ({ x: q.y, y: q.x });
+    return normaliseer({ ...d, contour: d.contour.map(om).reverse(), vouwlijnen: d.vouwlijnen.map((l) => ({ van: om(l.van), naar: om(l.naar) })) });
+  }
   if (zonder) return plaatZonderOmslag(laag, naam, lengte, breedte, omslag, t, zonder);
   const B = lengte + 2 * omslag;
   const H = breedte + 2 * omslag;
@@ -849,4 +856,95 @@ export function spiegelMetVenster(u: Uitslagdeel, gat: { x: number; y: number; l
   const y1 = breedte - gat.y;
   const l = (a: [number, number], b: [number, number]): Lijn => ({ van: { x: a[0], y: a[1] }, naar: { x: b[0], y: b[1] } });
   return { ...u, sneden: [...(u.sneden ?? []), l([x0, y0], [x1, y0]), l([x1, y0], [x1, y1]), l([x1, y1], [x0, y1]), l([x0, y1], [x0, y0])] };
+}
+
+/**
+ * GP3, SF3, V360 (O-093-4): de punten van de boog van een duimuitsparing in de assen van de plaat (x vanaf links, y vanaf
+ * de voorrand; achter = y = breedte), van 0° tot 180° in stappen van 10° (D7), en het midden op de rand.
+ */
+function plaatBoog(boog: { rand: "achter" | "voor" | "links" | "rechts"; midden: number; straal: number }, lengte: number, breedte: number): { midden: [number, number]; punt: (g: number, s: number) => [number, number] } {
+  const m = boog.midden;
+  const [c, u, n]: [[number, number], [number, number], [number, number]] =
+    boog.rand === "achter" ? [[m, breedte], [1, 0], [0, -1]] : boog.rand === "voor" ? [[m, 0], [-1, 0], [0, 1]] : boog.rand === "rechts" ? [[lengte, m], [0, -1], [-1, 0]] : [[0, m], [0, 1], [1, 0]];
+  return {
+    midden: c,
+    punt: (g, s) => {
+      const h = (g * Math.PI) / 180;
+      return [c[0] + s * (Math.cos(h) * u[0] + Math.sin(h) * n[0]), c[1] + s * (Math.cos(h) * u[1] + Math.sin(h) * n[1])];
+    },
+  };
+}
+
+/**
+ * GP3, BK4, SF3, V360 (O-093-4): het bovenvel van een schuifdeksel met de duimuitsparing (zoals VN3: de lijmkant naar de
+ * lezer, gespiegeld langs x; de voorrand onder). Boven de boog valt de omslag weg (er is geen rand om omheen te slaan);
+ * de boog is een vouwlijn in stappen van 10°; het papier erin wordt na het drogen van het midden van de rand uit
+ * ingesneden, om de 10°, tot t van de boog; de flappen gaan om de boog onder de plaat (onder de spiegel), zoals de
+ * halve maan van een front (GP3).
+ */
+export function plaatMetBoog(u: Uitslagdeel, boog: { rand: "achter" | "voor" | "links" | "rechts"; midden: number; straal: number }, lengte: number, breedte: number, omslag: number, t: number): Uitslagdeel {
+  const U = (p: [number, number]): Punt => ({ x: omslag + lengte - p[0], y: omslag + breedte - p[1] });
+  const b = plaatBoog(boog, lengte, breedte);
+  const r = boog.straal;
+  const c = U(b.midden);
+  const a0 = U(b.punt(0, r));
+  const a1 = U(b.punt(180, r));
+  // de rand van de plaat in het vel: horizontaal (achter, voor) of verticaal (links, rechts)
+  const horizontaal = boog.rand === "achter" || boog.rand === "voor";
+  const as = horizontaal ? "x" : "y";
+  const dwars = horizontaal ? "y" : "x";
+  const lo = Math.min(a0[as], a1[as]);
+  const hi = Math.max(a0[as], a1[as]);
+  // de buitenrand van de omslag aan deze rand: de kant van het vel waar de plaatrand het dichtst bij ligt
+  const maxDwars = Math.max(...u.contour.map((p) => p[dwars]));
+  const buiten = c[dwars] < maxDwars / 2 ? 0 : maxDwars;
+  const maak = (langs: number, d: number): Punt => (horizontaal ? { x: langs, y: d } : { x: d, y: langs });
+  // de inkeping in de contour: op de rand van het vel waar langs = lo … hi ligt
+  const contour: Punt[] = [];
+  const n = u.contour.length;
+  for (let i = 0; i < n; i++) {
+    const p = u.contour[i]!;
+    const q = u.contour[(i + 1) % n]!;
+    contour.push(p);
+    if (Math.abs(p[dwars] - buiten) < 1e-6 && Math.abs(q[dwars] - buiten) < 1e-6) {
+      const op = q[as] > p[as];
+      const [v, w] = op ? [lo, hi] : [hi, lo];
+      if (Math.min(p[as], q[as]) < lo - 1e-6 && Math.max(p[as], q[as]) > hi + 1e-6) contour.push(maak(v, buiten), maak(v, c[dwars]), maak(w, c[dwars]), maak(w, buiten));
+    }
+  }
+  // de vouwlijn langs deze rand is onderbroken over de boog; de boog zelf is een vouwlijn
+  const vouwlijnen: Lijn[] = [];
+  for (const l of u.vouwlijnen) {
+    const opRand = Math.abs(l.van[dwars] - c[dwars]) < 1e-6 && Math.abs(l.naar[dwars] - c[dwars]) < 1e-6;
+    if (!opRand) {
+      vouwlijnen.push(l);
+      continue;
+    }
+    const [s, e] = [l.van[as], l.naar[as]];
+    const klein = Math.min(s, e);
+    const groot = Math.max(s, e);
+    if (klein < lo - 1e-6) vouwlijnen.push({ van: maak(klein, c[dwars]), naar: maak(lo, c[dwars]) });
+    if (groot > hi + 1e-6) vouwlijnen.push({ van: maak(hi, c[dwars]), naar: maak(groot, c[dwars]) });
+  }
+  const gatRanden: Lijn[] = [...(u.gatRanden ?? [])];
+  const naDrogenSnijden: Lijn[] = [...u.naDrogenSnijden];
+  for (let g = 0; g < 180; g += BOOGSTAP) {
+    const l = { van: U(b.punt(g, r)), naar: U(b.punt(g + BOOGSTAP, r)) };
+    vouwlijnen.push(l);
+    gatRanden.push({ van: { ...l.van }, naar: { ...l.naar } });
+  }
+  for (let g = BOOGSTAP; g < 180; g += BOOGSTAP) naDrogenSnijden.push({ van: { ...c }, naar: U(b.punt(g, r - t)) });
+  return { ...u, contour, vouwlijnen, gatRanden, naDrogenSnijden };
+}
+
+/**
+ * GP3, SF3, V360 (zoals VN3): de spiegel van een schuifdeksel met de duimuitsparing: de boog vooraf uitgesneden (sneden in
+ * stappen van 10°). De spiegel ligt met de lijmkant naar de lezer onder de plaat: niet gespiegeld; de voorrand onder.
+ */
+export function spiegelMetBoog(u: Uitslagdeel, boog: { rand: "achter" | "voor" | "links" | "rechts"; midden: number; straal: number }, lengte: number, breedte: number): Uitslagdeel {
+  const b = plaatBoog(boog, lengte, breedte);
+  const U = (p: [number, number]): Punt => ({ x: p[0], y: breedte - p[1] });
+  const sneden: Lijn[] = [];
+  for (let g = 0; g < 180; g += BOOGSTAP) sneden.push({ van: U(b.punt(g, boog.straal)), naar: U(b.punt(g + BOOGSTAP, boog.straal)) });
+  return { ...u, sneden: [...(u.sneden ?? []), ...sneden] };
 }

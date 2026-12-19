@@ -16,6 +16,7 @@
   import { kiesEnSchrijf } from "./bestanden";
   import PapierMenu from "./PapierMenu.svelte";
   import Keuzelijst from "../../gedeeld/ui/raam/Keuzelijst.svelte";
+  import Looprichtingkeuze from "./Looprichtingkeuze.svelte";
   import Kleurkiezer from "../../gedeeld/ui/raam/Kleurkiezer.svelte";
   import { bib } from "./bibliotheekopslag.svelte";
   import { koppelLos, type BibliotheekVerschil } from "../kern/papierbibliotheek";
@@ -287,6 +288,15 @@
             </li>
           {/each}
         </ul>
+        {#if herzien(o) && r.keuzes.length}
+          <!-- H27.23, LP1 (V309: alleen modulair en magneetdoos): de looprichting per papierdeel -->
+          <p class="sub">{t("looprichting.kop")}</p>
+          <ul class="looprichting" data-testid={`looprichting-${r.papier.id}`}>
+            {#each r.keuzes.flatMap((k) => k.optie.delen) as d (d.id)}
+              <Looprichtingkeuze sleutel={d.id} naam={`${d.label ?? ""} ${laagNaam(d.laag)} – ${d.naam}`.trim()} app={"appLooprichting" in d ? (d.appLooprichting ?? null) : d.looprichting} />
+            {/each}
+          </ul>
+        {/if}
         {#each r.redenen as reden, i (i)}<p class="reden">{redenTekst(reden)}</p>{/each}
         {#each r.meldingen as m, i (i)}<p class="reden">⚠ {vul(t(`melding.${m.code}` as Sleutel), waarden(m.waarden))}</p>{/each}
         {#each r.alternatieven as a, i (i)}<p class="alternatief">→ {alternatiefTekst(a)}</p>{/each}
@@ -510,6 +520,11 @@
   .keuzes {
     margin: 0.2rem 0;
     padding-left: 1.1rem;
+  }
+  .looprichting {
+    list-style: none;
+    margin: 0.2rem 0;
+    padding-left: 0.4rem;
   }
   .maat {
     color: var(--inkt-55);

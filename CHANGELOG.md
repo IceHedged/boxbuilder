@@ -1,5 +1,52 @@
 # Wijzigingen
 
+## 0.9.3 – 19 december 2026 – bouwplan 0.9, ronde 0.9.2 (dek, deur en wand)
+
+Bouwplan 0.9, ronde 0.9.2 (stappen A t/m I, branch `0.9.3-dek-deur-wand`, gemaakt van `0.9.2-materiaal`; VO1): de klepstop, de valse bodem, het schuifdeksel, de valklep, het deurtje in een schot en de losse tussenwand, met lint en geleider als bouwstenen (regels LI1–LI2, GL1, KT1–KT4, VZ1–VZ4, SF1–SF4, VL1–VL3, DH1–DH4 en LW1–LW4 in 27.25 van het regeldocument). De regels gelden voor de kaarten met `herzien` (modulair en Magneetdoos). **Een bestand van 0.8.8 opent met dezelfde uitvoer (G21); de oude kaarten veranderen niet (G22): de 37 oude referenties zijn byte-gelijk, de matrixhash van elk bestaand ontwerp is gelijk en de 794 pagina's van de oude kaarten zijn gelijk aan 0.9.2.** Bij STOP 1, STOP 2 en STOP 3 (18 en 19 december 2026) heeft de gebruiker de voorstellen overgenomen (V316–V330, V331–V347 en V348–V355; V335 is vervallen). Geen nieuwe bibliotheken (W7). Details per stap: `docs/changelog/0.9.3-dek-deur-wand.md`; de stand, de metingen en de open punten: `docs/status/0.9.3-dek-deur-wand.md`.
+
+**Versie:** 0.9.3 in `package.json`, `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` en `src-tauri/Cargo.lock` (test B15).
+
+- **Lint en geleider (LI1–LI2, GL1):** nieuwe bouwstenen. Het lint staat in de stuklijst onder Linnen; het lusje van lint gaat zoals het lipje (V342).
+- **Klepstop (KT1–KT4):** twee linten houden een klep op 100° (V316–V318). Ook voor het deksel K3 van de basis scharnier (V349). 3D: de linten bewegen mee. De handleiding zegt waar elk eind komt, onder "Let op" (V343, V350, V353). De onderzijde van de klep komt als laatste, met de doos op de kant van het scharnier (V320, V348).
+- **Valse bodem (VZ1–VZ4):** een losse plaat VB op steunen, aan twee kanten bekleed, met een lusje van lint.
+- **Schuifdeksel (SF1–SF4):** het deksel SH schuift tussen de geleiders GE; de wand aan de schuifkant is lager. De chip kiest de eerste buitenwand die kan (V334); niet naar achter bij de basis scharnier of magneet (V344). De uitsparing van de lage wand laat geen strook onder 8 mm staan (V355).
+- **Valklep (VL1–VL3):** een deurtje met het scharnier onder of boven; onder standaard met een klepstop, anders de melding `klepValt`.
+- **Deurtje in een schot (DH1–DH4):** het schot wordt een plaat met een gat (SG, V332), in stukken gesneden (V345); het deurtje draait tot 90° (V326). De knop op het open deurtje (V346, V352).
+- **Losse tussenwand (LW1–LW4):** de wand TW tussen vier geleiders GW, met een lusje; in Opbouw en in "Uit elkaar".
+- Gereedschappen Klepstop en Losse wand; chips in Eigenschappen en in de optiezone van Klep en Deurtje.
+- **Nieuwe voorbeeldkaart in de groep Modulair: "Doos met klepstop, valklep en geheim vak"** (`dekDeurWand`, 240 × 90 × 60).
+- De matrix kreeg de groep "dek, deur en wand" (64 ontwerpen); samen met de kaart 68 nieuwe hashes. Matrix: 1472 van 1472.
+- **Snapshots (W4), nieuwe referenties met naam en reden:** nieuw `tests/referenties/modulair-dekDeurWand.json` (de nieuwe kaart); `tests/referenties/matrix-088.json` 68 hashes erbij (de nieuwe groep en de kaart), 0 veranderd.
+- Blinde lezer: `docs/0.9.3/blinde-lezer.md`. PDF's: `docs/0.9.3/pdf/` (7, met de Engelse `dekDeurWand-en.pdf`), contactbladen `docs/0.9.3/contact/`, eigen paginacontrole `docs/0.9.3/paginacontrole.md`. Schetsen: `docs/0.9.3/schets/`.
+- Nieuwe tests: `tests/h27-093.test.ts`, `tests/h27-093-kern.test.ts`, `tests/h27-093-bediening.test.ts`, `tests/h27-093-handleiding.test.ts`, `tests/h27-matrix-093.test.ts`, `tests/ui/dek-deur-wand-093.spec.ts`. `npm test`: 6153 groen.
+- **Herstel na stap I** (de open punten van 0.9.3, tabel A van `docs/status/0.9.4-overdracht.md`; de versie blijft 0.9.3; V356–V362 voorlopig tot STOP R):
+  - V356 (O-093-13): de klepstop van de basis magneet zit op het deksel K3, zoals bij de basis scharnier; de voorklep K4 zonder lint.
+  - V357 (PH-093-2): het klaar-beeld van de valse bodem en de losse wand zonder pijl en zonder oranje contour.
+  - V358 (O-093-16): op een kartonvel van een herziene kaart ligt de naam van een smal deel niet meer over een andere naam (90° of ernaast).
+  - V359 (O-093-15, PH-093-1): het lint van de klepstop staat in het eerste beeld van elke stap met een klepstop, met de maten; de zin noemt de klep met haar code ("op DE1").
+  - V360, V361 (O-093-4): de duimuitsparing als greep van het schuifdeksel (lipje → knop → duimuitsparing), aan de rand van de schuifkant, met de bekleding aan twee kanten; niet samen met een magneet of een venster (kader `duimSamen`).
+  - V362 (O-093-18): het bijschrift van een loep ligt niet op "Schaal 1:n" in het beeld.
+  - O-093-8: drie zware tests naar `*.zwaar.test.ts` (T11 PDF per template, `m7-pdf`, de proef van HS2), ook in `test:zwaar:boxbuilder`; geen controle verruimd. `npm test`: 89–93 s (was 101–126 s).
+  - **Snapshots (W4):** `tests/referenties/modulair-dekDeurWand.json` opnieuw (V356–V359: het lint in de beelden, de klaar-beelden); `tests/referenties/matrix-088.json`: 46 van de 68 hashes van de groep "dek, deur en wand" veranderd (V357–V359), 4 erbij (`modulair-ddw-duim-rechts/-links/-voor/-achter`); de 1404 oude hashes en de 37 oude referenties gelijk (G22). Matrix: 1476 van 1476.
+  - PDF's in `docs/0.9.3/pdf/` opnieuw, met `ddw-duim.pdf` (nieuw); de 18 oude kaarten op papier gelijk aan 0.9.2 (794 pagina's).
+- Open na 0.9.3 (na het herstel): de pijl bij "op de tafel" (O-093-14), de maten van een uitsparing over de snijmaten (O-093-3, O-092-9), de kleine punten PH-093-3 … 6, de blinde lezer en de paginacontrole van 0.9.2 (O-092-8, PH-092-1 … 13): ronde 0.9.6 (G22). De snelheid van de kaart `dekDeurWand` (RS2) op een trage machine.
+
+## 0.9.2 – 18 december 2026 – bouwplan 0.9, ronde 0.9.1 (materiaal)
+
+Bouwplan 0.9, ronde 0.9.1 (stappen A t/m I, branch `0.9.2-materiaal`): een eigen borddikte per deel (DI1–DI6), de looprichting (LP1–LP3) en tegenkasjeren (TG1–TG2; regels in 27.23 van het regeldocument). De regels gelden voor de kaarten met `herzien` (modulair en Magneetdoos). **Een bestand van 0.8.8 opent met dezelfde uitvoer (G21); de oude kaarten veranderen niet (G22), op de pijl ≋ van de looprichting na (LP2): geen tekst en geen maatgetal van een oude kaart is anders, en de matrixhash van elk bestaand ontwerp is gelijk.** Bij STOP 1, STOP 2 en STOP 3 (18 december 2026) heeft de gebruiker de voorstellen overgenomen (V297–V309, V310 en V313, V311–V315 en mat-007 als bekend). Geen nieuwe bibliotheken (W7). Details per stap: `docs/changelog/0.9.2-materiaal.md`; de stand, de metingen en de open punten: `docs/status/0.9.2-materiaal.md`.
+
+**Versie:** 0.9.2 in `package.json`, `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` en `src-tauri/Cargo.lock` (test B15).
+
+- **Eigen dikte:** het gereedschap Dikte (toets A) op een losse bak, lade, steun, klep, dek, scharniersteun of deurtje: 1 tot en met 4 mm in stappen van 0,5. De maten, de bekleding (V310), 3D en de handleiding rekenen met de dikte van het deel; elke dikte krijgt eigen vellen grijsbord; NODIG noemt een eigen dikte ("3 mm dik", V314). De melding "de cel eronder is smaller" (`dikteCel`).
+- **Looprichting:** per kartondeel en per papierdeel vast te zetten (x, y, vrij) in de panelen Grijsbord en Papier. Een pijl met ≋ toont de looprichting op de vellen, met een regel in de legenda (V306, V315); het snijoverzicht heeft de kolom "Loop". De melding "looprichting dwars".
+- **Tegenkasjeren:** een vrije plaat groter dan 100 cm² die aan één kant bekleed is, krijgt de melding "Deze plaat kan krom trekken" met de knop "Tegenkasjeren": kraftpapier (de plaat min 2 mm rondom) in de stuklijst en een eigen stap in de handleiding.
+- **Nieuwe voorbeeldkaart in de groep Modulair: "Doos met eigen dikten"** (een losse bak van 1,5 en een vast dek van 3 met kraftpapier).
+- De matrix kreeg de groep "materiaal" (133 ontwerpen, met de nieuwe maat groot); twee ontwerpen met een gebrek van vóór deze ronde staan als bekend (V313, `BEKEND_092`).
+- **Snapshots (W4):** nieuw `tests/referenties/modulair-materiaal.json` (de nieuwe kaart); `tests/referenties/matrix-088.json` 137 ontwerpen erbij, 0 veranderd.
+- Blinde lezer: `docs/0.9.2/blinde-lezer.md`. PDF's: `docs/0.9.2/pdf/` (22, met de Engelse `materiaal-en.pdf`), contactbladen `docs/0.9.2/contact/`, eigen paginacontrole `docs/0.9.2/paginacontrole.md`.
+- Nieuwe tests: `tests/h27-092.test.ts`, `tests/h27-092-kern.test.ts`, `tests/h27-092-lp2.test.ts`, `tests/h27-matrix-092.test.ts`, `tests/ui/materiaal-092.spec.ts`. `npm test`: 5874 groen; matrix 1404 van 1404.
+- Open na 0.9.2: de maten van een uitsparing over de snijmaten (O-092-9, al zo in 0.8.7), mat-007 en mat-034 (O-092-4), en de punten van de paginacontrole (PH-092-1 … 13): de tabel "Open" in het statusbestand.
+
 ## 0.9.1 – 15 december 2026 – hotfix: SVG-pad als uitsnede
 
 Hotfix 0.9.1 (stappen A t/m F, branch `hotfix-0.9.1-svg`): een eigen vorm uit een SVG-bestand als uitsnede van een inzet (F5, BL2, I16; regels SV1–SV11 in H29.9). **Geen bestaande uitvoer verandert (HG2): de referenties van alle kaarten en de matrixhash van elk ontwerp van 0.9.0 zijn gelijk; een bestand van 0.9.0 of 0.8.8 opent met dezelfde uitvoer (HG3).** Geen nieuwe bibliotheken (W7). Details per stap: `docs/changelog/0.9.1-svg.md`; de stand en de open punten: `docs/status/0.9.1-svg.md`.

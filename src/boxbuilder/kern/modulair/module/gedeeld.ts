@@ -174,6 +174,32 @@ export interface KlepPlaats {
   scharniersteun?: string;
   /** MG23 (bouwplan 0.8.7): het magneetvlak en zijn steun (blok-ids), en de vrije zijde. */
   magneet?: { vlak: string; steun: string; vrij: Kant };
+  /**
+   * H27.25, KT1, KT3: de linten van de klepstop in de dichte stand: het punt onder de klep (draait mee) en het punt op de
+   * zijkant (de deksteun of het schot), per lint. 3D tekent het lint ertussen.
+   */
+  linten?: { klep: Vec3; zijkant: Vec3 }[];
+  /** H27.25, SF2: de geleiders boven een schuifdeksel (blok-ids). */
+  geleiders?: string[];
+  /** H27.25, LI2, VZ3, LW2: het lusje van lint (blok-id). */
+  lusje?: string;
+}
+
+/**
+ * H27.25, KT1–KT4 (V316–V320): de klepstop van een klep (of het deksel en de voorklep van de basis): de hoek, de punten
+ * a, b, c, de vrije lengte L, de lengte van het lint (L + 40), de hoek waarop het lint spant en de linten.
+ */
+export interface KlepstopPlan {
+  hoek: number;
+  a: number;
+  b: number;
+  c: number;
+  L: number;
+  lengte: number;
+  stopt: number;
+  linten: 1 | 2;
+  /** V320: de zijden van de cel waar de linten zitten. */
+  zijden: Kant[];
 }
 
 /**
@@ -190,6 +216,8 @@ export interface KlepSoort {
   lengte: number;
   breedte: number;
   greep: DekGreep;
+  /** GP3, SF3, V360 (O-093-4): de duimuitsparing van een schuifdeksel: de rand (de schuifkant), het midden langs die rand en de straal. */
+  duim?: { rand: Kant; midden: number; straal: number };
   /** KP3: de scharnierzijde van een klep. */
   kant?: Kant;
   /** KP4: de scharniersteun (karton), met de mal als hij een richel is (DR4). */
@@ -205,6 +233,10 @@ export interface KlepSoort {
   magneet?: { bron: ModuleMagneet; vlak: { id: string; code: string; lengte: number; breedte: number }; steun: { id: string; code: string; lengte: number; hoogte: number } };
   /** MD25, VN1 (bouwplan 0.8.7): het venster in de klep of het dekseltje (als het past, VN2, VN5). */
   venster?: DekVenster;
+  /** H27.25, KT1–KT4: de klepstop van een klep. */
+  klepstop?: KlepstopPlan;
+  /** H27.25, SF2, GL1: de geleiders boven een schuifdeksel (karton lengte × 5). */
+  geleiders?: { id: string; code: string; lengte: number; breedte: number; aantal: number };
   exemplaren: KlepPlaats[];
 }
 
@@ -288,14 +320,28 @@ export interface DeurPlaats {
   blokken: string[];
   /** DT5: de aanslag (karton). */
   aanslag: string;
+  /** H27.25, KT1, VL2: de linten van de klepstop van een valklep onder (dichte stand), zoals bij een klep. */
+  linten?: { klep: Vec3; zijkant: Vec3 }[];
   /** DT7: het scharnier (de beweging), `deurtje.<pad>`. */
   draai: string;
 }
 
 /** DT1–DT7, GP1 (bouwplan 0.8.6): gelijke deurtjes zijn één soort: één onderdeel, hun stappen samen (× n). */
+/** H27.25, DH2 (V332): een gat in een schot voor een deurtje (x vanaf links gezien vanuit de cel ervoor, y vanaf de bodem). */
+export interface SchotOpening {
+  /** Het blok van het schot (SK1, SL1 …). */
+  schot: string;
+  kant: Kant;
+  pad: string;
+  gebied: Gebied;
+  scharnier: DeurScharnier;
+}
+
 export interface DeurSoort {
   /** Het onderdeel: "deurtje" (één soort), anders met een nummer. */
   id: string;
+  /** H27.25, DH1: het deurtje ligt in een schot (het blok van het eerste exemplaar). */
+  schot?: string;
   /** De code van het karton (DE1 …). */
   code: string;
   lengte: number;
@@ -312,10 +358,46 @@ export interface DeurSoort {
   aanslag: { id: string; code: string; lengte: number; hoogte: number };
   /** MD24, MG24 (bouwplan 0.8.7): de magneet in de aanslag; de aanslag heeft dan een uitstek (voor de opening, in het midden). */
   magneet?: { bron: ModuleMagneet; uitstek: { breedte: number; hoogte: number } };
+  /** H27.25, VL2: de klepstop van een valklep onder. */
+  klepstop?: KlepstopPlan;
   exemplaren: DeurPlaats[];
 }
 
+/** H27.25, LW1–LW4 (V327, V331): een losse tussenwand (één soort per gastheer en maat), met haar vier geleiders. */
+export interface LosseWandSoort {
+  /** "losseWand", "losseWand2" … */
+  id: string;
+  /** TW1, TW2 … */
+  code: string;
+  /** "bak" (de doos) of de id van de losse bak. */
+  gastheer: string;
+  lengte: number;
+  hoogte: number;
+  /** GL1: de wijdte van de sleuf (t + 2p + 0,5). */
+  sleuf: number;
+  /** GL1: de geleiders (karton hoogte × 5), 4 per wand. */
+  geleiders: { id: string; code: string; lengte: number; breedte: number; aantal: number };
+  exemplaren: {
+    /** Het segment van de ruimte (MA7) en het nummer van het doorlopende schot (0 = tussen rij 1 en rij 2). */
+    segment: string;
+    wand: number;
+    /** Het blok van de wand en wat ermee omhoog gaat (het lusje). */
+    blok: string;
+    blokken: string[];
+    geleiders: string[];
+    lusje: string;
+    /** Het doorlopende schot dat de wand vervangt. */
+    schot: string;
+  }[];
+}
+
 export interface ModulairPlan {
+  /** H27.25, KT1 (V330): de klepstop van het deksel (basis scharnier, K3) of de voorklep (basis magneet, K4). */
+  klepstop?: KlepstopPlan & { scharnier: string; /** V349: de punten van de linten (basis scharnier). */ punten?: { klep: Vec3; zijkant: Vec3 }[] };
+  /** H27.25, DH2: de gaten in de schotten voor de deurtjes. */
+  schotOpeningen?: SchotOpening[];
+  /** H27.25, LW1 (V330): de losse tussenwanden. */
+  losseWanden?: LosseWandSoort[];
   bakken: BakSoort[];
   steunen: SteunSoort[];
   /** MR27, DR6 (bouwplan 0.8.6): de cellen met een eigen ruimte. */

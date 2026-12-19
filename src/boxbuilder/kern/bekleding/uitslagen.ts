@@ -26,6 +26,8 @@ import {
   spiegel,
   spiegelMetInslag,
   plaatMetVenster,
+  plaatMetBoog,
+  spiegelMetBoog,
   spiegelMetVenster,
   binnenVelKeuzes,
   wand3,
@@ -103,7 +105,8 @@ function metUitzonderingen(v: Bekledingsvlak, ctx: VlakContext): { Lo: number; W
     const st = ctx.blokken!.filter((x) => x.stuk === id);
     return st.length ? Math.max(...st.map((x) => x.max[as])) - Math.min(...st.map((x) => x.min[as])) : 0;
   };
-  const t = ctx.t;
+  // H27.23, DI3: de eigen dikte van het deel (een losse bak of een lade)
+  const t = v.extra?.t ?? ctx.t;
   // achter en voor: lengte langs x; links en rechts: langs z, met de dikte van de lange wanden erbij
   const wanden: Wandmaten = [maat(w.achter, 0), maat(w.rechts, 2) + 2 * t, maat(w.voor, 0), maat(w.links, 2) + 2 * t];
   const om = omhulling(leden);
@@ -119,7 +122,8 @@ function metUitzonderingen(v: Bekledingsvlak, ctx: VlakContext): { Lo: number; W
 /** H15.3: de mogelijke vormen van één vlak, met meldingen (F5). */
 export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaag, "methode" | "o" | "f">, ctx: VlakContext): VlakOpties {
   const meldingen: TemplateMelding[] = [];
-  const t = ctx.t;
+  // H27.23, DI3: de eigen dikte van het deel (een losse bak of een lade)
+  const t = v.extra?.t ?? ctx.t;
   const o = instelling.o ?? ctx.o;
   const f = instelling.f ?? ctx.f;
   const laag = v.id;
@@ -305,6 +309,9 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
       let deel = plaatMetOmslag(laag, "plaat", p.lengte, p.breedte, omslag, v.maat.Ho || t, p.zonderOmslag);
       // VN3 (bouwplan 0.8.7): het venster: in het bovenvel de flappen van OP6; in de spiegel (omslag 0) een uitgesneden gat
       if (p.gat) deel = omslag > 0 ? plaatMetVenster(deel, p.gat, p.lengte, p.breedte, omslag, t, omslag) : spiegelMetVenster(deel, p.gat, p.breedte);
+      // GP3, SF3, V360 (O-093-4): de duimuitsparing van een schuifdeksel: in het bovenvel de boog met de flappen van BK4;
+      // in de spiegel een vooraf uitgesneden boog
+      if (p.boog) deel = omslag > 0 ? plaatMetBoog(deel, p.boog, p.lengte, p.breedte, omslag, t) : spiegelMetBoog(deel, p.boog, p.lengte, p.breedte);
       return { opties: enkel("rechthoek", [alsDeel(laag, deel, "plaat")]), meldingen };
     }
   }
