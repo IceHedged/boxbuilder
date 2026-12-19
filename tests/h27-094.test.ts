@@ -110,7 +110,8 @@ describe("27.27: één vorm, de boog, het gat en het venster (VV)", () => {
     expect(rij(h2727, "VV1")).toContain(`midden x = ${g(x)}, y = ${g(y)}; omvattende rechthoek 30 × 30, van ${g(x - 15)} tot ${g(x + 15)} en van ${g(y - 15)} tot ${g(y + 15)}; de omtrek heeft ${zijden(15)} punten`);
     expect(y - 15).toBeGreaterThanOrEqual(8);
     expect(rij(h2727, "VV5")).toContain(`${g(y - 15)} boven de onderrand en ${g(x - 15)} van de zijrand (≥ 8)`);
-    expect(rij(h2727, "VV5")).toContain(`"B voor ${b.lengte} × ${b.breedte} met gat (cirkel) 30 × 30"`);
+    // V397: de wand met een gat heet WG# (OP4)
+    expect(rij(h2727, "VV5")).toContain(`"WG1 Wand met gat ${b.lengte} × ${b.breedte} met gat (cirkel) 30 × 30"`);
   });
 
   it("VV2: de zijden van een boog: ten hoogste 10° en ten hoogste 3", () => {
