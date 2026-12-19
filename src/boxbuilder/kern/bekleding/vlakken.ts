@@ -6,6 +6,7 @@ import type { Kast } from "../bouwstenen/kast";
 import type { Lade } from "../bouwstenen/lade";
 import type { Romp } from "../bouwstenen/romp";
 import type { Schotten, Schotpapier } from "../bouwstenen/schotten";
+import type { Vorm } from "../bouwstenen/vorm";
 import type { Maten } from "../maten";
 import type { Onderdeel } from "../ontwerp";
 import type { Blok3D } from "../ruimte";
@@ -83,6 +84,12 @@ export interface Opening {
    * de omvattende rechthoek is x0 … x1 × z0 … z1; de rand is een boog om het midden van de bovenrand.
    */
   boog?: { straal: number };
+  /**
+   * H27.27, VV1, VV3, VV5 (0.9.4): een vrij gat met een vorm: x en y het midden in de assen van de wand (x vanaf de
+   * linkerrand, van buiten gezien; y vanaf de onderrand, zoals z). x0 … x1 × z0 … z1 blijft de omvattende rechthoek.
+   * Ontbreekt (of een rechthoek zonder draai) = het gat van OP6 (G22).
+   */
+  vorm?: Vorm;
 }
 
 /** Gegevens die een vlaktype nodig heeft voor zijn uitslag (H15.3). */

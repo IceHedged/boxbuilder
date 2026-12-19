@@ -114,9 +114,27 @@ export function inzetStap(c: ReceptContext): Beeld[] {
       { van: W([hoek[0], hoek[1] + s.b]), naar: W([hoek[0] + s.l, hoek[1] + s.b]), waarde: s.l, naam: "l", opzij: [0, 0, -1] },
     ];
     b.maten = maten;
-    // HS23, BC37 (bouwplan 0.8.8; V233): bij een uitsnede die geen rechthoek is (ovaal, cirkel, veelhoek)
-    // liggen de hoek en de zijden van de maten niet op de snede: de omvattende rechthoek is een richtlijn (hoek naar hoek)
-    if (s.vorm !== "rechthoek" && s.vorm !== "afgerond") {
+    if (s.svgNaam !== undefined && s.omtrek.length >= 3) {
+      // H27.27, VV7 (V368): een ingelezen vorm (bron "svg"): de echte omtrek (de punten van de parser, al getekend als
+      // snede) vervangt de omvattende rechthoek als richtlijn. BC37 (HS23, V233): de maten beginnen op de uiterste punten
+      // van de omtrek; x en y lopen van de rillijn tot het linkse en het voorste punt, l en b van het linkse en het voorste
+      // punt tot een korte peillijn uit het rechtse en het achterste punt
+      const uiterst = (f: (p: Punt) => number) => s.omtrek.reduce((a, p) => (f(p) < f(a) - 1e-9 ? p : a));
+      const lp = uiterst((p) => p[0]);
+      const rp = uiterst((p) => -p[0]);
+      const vp = uiterst((p) => p[1]);
+      const ap = uiterst((p) => -p[1]);
+      b.maten = [
+        { van: W([p0.x, lp[1]]), naar: W(lp), waarde: s.links, naam: "x", opzij: [0, 0, 1] },
+        { van: W([vp[0], p0.y]), naar: W(vp), waarde: s.voor, naam: "y", hoofd: true, opzij: [1, 0, 0] },
+        { van: W(vp), naar: W([vp[0], ap[1]]), waarde: s.b, naam: "b", opzij: [1, 0, 0] },
+        { van: W(lp), naar: W([rp[0], lp[1]]), waarde: s.l, naam: "l", opzij: [0, 0, -1] },
+      ];
+      for (const [van, naar] of [[ap, [vp[0], ap[1]]], [rp, [rp[0], lp[1]]]] as [Punt, Punt][])
+        if (Math.hypot(naar[0] - van[0], naar[1] - van[1]) > 1e-6) b.richtlijnen.push({ van: W(van), naar: W(naar) });
+    } else if (s.vorm !== "rechthoek" && s.vorm !== "afgerond") {
+      // HS23, BC37 (bouwplan 0.8.8; V233): bij een uitsnede die geen rechthoek is (ovaal, cirkel, veelhoek)
+      // liggen de hoek en de zijden van de maten niet op de snede: de omvattende rechthoek is een richtlijn (hoek naar hoek)
       const q: [number, number][] = [hoek, [hoek[0] + s.l, hoek[1]], [hoek[0] + s.l, hoek[1] + s.b], [hoek[0], hoek[1] + s.b]];
       b.richtlijnen.push(...q.map((p, i) => ({ van: W(p), naar: W(q[(i + 1) % 4]!) })));
     }

@@ -1,5 +1,13 @@
 # Wijzigingen
 
+## 0.9.4 (in de maak) – bouwplan 0.9, ronde 0.9.3 (vrije vorm)
+
+Branch `0.9.4-vrije-vorm`. Stap C (de kern); de versie in `package.json` volgt aan het eind van de ronde.
+
+- **Bekleden van een vrije opening (VV3, V365; BE4, V383):** `vrijeOpening` en `vrijGatLijnen` in `kern/bouwstenen/opening.ts`: één flap rondom (V33, V44; met de diepte van het plateau), inkepingen langs een boog (⌈lengte ÷ 5⌉, loodrecht op de rand, tot 1 van de rand), een snede naar elke hoek onder 180°, een inkeping op de bissectrice tot t bij een hoek boven 180° en de binnenrand. Een rechthoek zonder draai blijft OP6; de halve maan en de duimuitsparing blijven BK4. De strook rondom (`bekleding/vormen.ts`) kent een gat met een vorm (`Opening.vorm`). Test: `tests/h27-094-bekleden.test.ts`.
+- **VV7 (V368):** in de inzet toont het beeld "uitsnede snijden" van een ingelezen vorm (bron "svg") de echte omtrek in plaats van de omvattende rechthoek; de maten x, y, l en b beginnen op de uiterste punten van de omtrek, met een korte peillijn (BC37).
+- **Snapshots (W4), veranderd met naam en reden (VV7, V368):** `tests/referenties/modulair-inzetEigen.json` (de kaart "Inzet met eigen vorm": de hash van het beeldmodel; de stuklijst en de stappen zijn gelijk); `tests/referenties/matrix-088.json`: 28 hashes van ontwerpen met een ingelezen vorm in een inzet (`modulair-inzetEigen@standaard/@klein/@groot`, `modulair-vb-inzetEigen@standaard` en 24 × `modulair-svg-*`). Daarvan verandert alleen het beeldmodel, behalve bij `modulair-svg-009@standaard`: daar valt de bekende BC39 (4, V294, O-091-1) weg. Alle andere hashes en de 37 andere referenties zijn gelijk (G22).
+
 ## 0.9.3 – 19 december 2026 – bouwplan 0.9, ronde 0.9.2 (dek, deur en wand)
 
 Bouwplan 0.9, ronde 0.9.2 (stappen A t/m I, branch `0.9.3-dek-deur-wand`, gemaakt van `0.9.2-materiaal`; VO1): de klepstop, de valse bodem, het schuifdeksel, de valklep, het deurtje in een schot en de losse tussenwand, met lint en geleider als bouwstenen (regels LI1–LI2, GL1, KT1–KT4, VZ1–VZ4, SF1–SF4, VL1–VL3, DH1–DH4 en LW1–LW4 in 27.25 van het regeldocument). De regels gelden voor de kaarten met `herzien` (modulair en Magneetdoos). **Een bestand van 0.8.8 opent met dezelfde uitvoer (G21); de oude kaarten veranderen niet (G22): de 37 oude referenties zijn byte-gelijk, de matrixhash van elk bestaand ontwerp is gelijk en de 794 pagina's van de oude kaarten zijn gelijk aan 0.9.2.** Bij STOP 1, STOP 2 en STOP 3 (18 en 19 december 2026) heeft de gebruiker de voorstellen overgenomen (V316–V330, V331–V347 en V348–V355; V335 is vervallen). Geen nieuwe bibliotheken (W7). Details per stap: `docs/changelog/0.9.3-dek-deur-wand.md`; de stand, de metingen en de open punten: `docs/status/0.9.3-dek-deur-wand.md`.

@@ -25,7 +25,8 @@ import {
   type Uitslagdeel,
 } from "../uitslag";
 import type { Opening } from "./vlakken";
-import { gatFlappen, gatLijnen } from "../bouwstenen/opening";
+import { gatFlappen, gatLijnen, vrijeOpening } from "../bouwstenen/opening";
+import { BOOG_VV2, omtrekVan } from "../bouwstenen/vorm";
 import { BOOGSTAP } from "../templates/d7-middenklep";
 
 /** Wandmaten van een bak, in de volgorde van de strook: achter, rechts, voor, links (F5: elk zijn eigen maat). */
@@ -170,8 +171,20 @@ export function strookRondom(
     // N54 (stap J): de scharnierzijde van een deurtje zonder flap; in de strook ligt de linkerrand van de wand rechts
     // H27.25, VL1: en de onderrand van de wand boven (y = rib − z)
     const zonder = op.zonderFlap ? ({ links: "rechts", rechts: "links", onder: "boven", boven: "onder" } as const)[op.zonderFlap] : undefined;
-    const lijnen = gatLijnen(gat, gatFlappen(gat, t, o, plaat, zonder));
     const naar = ([a, b]: [[number, number], [number, number]]): Lijn => ({ van: { x: a[0], y: a[1] }, naar: { x: b[0], y: b[1] } });
+    // H27.27, VV3 (V365): een vrij gat met een vorm: de omtrek is de vouwlijn (en de rand van het gat); de inkepingen langs
+    // een boog, de sneden naar de hoeken en de binnenrand komen na het drogen (V47). Een rechthoek zonder draai blijft OP6.
+    if (deel && op.vorm && !(op.vorm.vorm === "rechthoek" && !op.vorm.draai)) {
+      // MD15: x van de linkerrand van de wand (van buiten gezien) naar de strook; y = de hoogte vanaf de onderrand
+      const punten = omtrekVan(op.vorm, BOOG_VV2).map(([x, y]) => [opStrook(i, x), rib - y] as [number, number]);
+      const v = vrijeOpening(punten, t, o, { plaat, kleinste: Math.min(op.vorm.l, op.vorm.b) });
+      vouwlijnen.push(...v.vouwlijnen.map(naar));
+      gatRanden.push(...v.vouwlijnen.map(naar));
+      const binnen = v.binnenrand ?? [];
+      naDrogenSnijden.push(...[...v.inkepingen, ...v.sneden, ...binnen.map((a, k) => [a, binnen[(k + 1) % binnen.length]!] as [[number, number], [number, number]])].map(naar));
+      continue;
+    }
+    const lijnen = gatLijnen(gat, gatFlappen(gat, t, o, plaat, zonder));
     vouwlijnen.push(...lijnen.vouwlijnen.map(naar));
     gatRanden.push(...lijnen.vouwlijnen.map(naar));
     naDrogenSnijden.push(...lijnen.sneden.map(naar));
