@@ -73,7 +73,7 @@ export function laagNaam(tk: HandleidingTeksten, laag: string): string {
   if (/^inzet\./.test(laag)) return tk.t("stuklijst.vouwkarton");
   // K14, TS4: een exemplaar heet naar zijn vlak met een nummer: lade2.buiten → "Lade buiten 2", bak3.binnen → "Bak binnen 3"
   // stap K (0.8.7): ook klep2.boven → "Klep boven 2", dekseltje2.…, deurtje2.… (zoals de app, ui/namen.ts)
-  const nr = /^(lade|bak|klep|dekseltje|deurtje)(\d+)\.(.+)$/.exec(laag);
+  const nr = /^(lade|bak|klep|dekseltje|deurtje|valseBodem|schuifdeksel|losseWand)(\d+)\.(.+)$/.exec(laag);
   if (nr) return `${laagNaam(tk, `${nr[1]}.${nr[3]}`)} ${nr[2]}`;
   const tekst = tk.t(`laag.${laag}`);
   if (tekst !== `laag.${laag}`) return tekst;

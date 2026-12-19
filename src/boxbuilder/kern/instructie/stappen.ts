@@ -326,7 +326,8 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
       const eerste = beelden.find((b) => b.delen.some((d) => lipjes.has(d.blok.id) && !d.geest));
       const ids = eerste ? eerste.delen.filter((d) => lipjes.has(d.blok.id) && !d.geest).map((d) => d.blok.id) : [];
       if (eerste && ids.length) {
-        eerste.namen = [...(eerste.namen ?? []), { blokken: ids, rol: "lipje" }];
+        // LI2 (paginacontrole 0.9.3, stap H): een lusje van lint heet "lusje", zoals in de zin (alleen nieuwe ontwerpen, G22)
+        eerste.namen = [...(eerste.namen ?? []), { blokken: ids, rol: ids.some((id) => id.startsWith("lusjeLint.")) ? "lusje" : "lipje" }];
         for (const id of ids) lipjes.delete(id);
       }
     }

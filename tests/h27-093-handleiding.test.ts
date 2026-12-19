@@ -133,6 +133,47 @@ describe("27.25 (stap F): elk nieuw kartondeel heeft een naam in nl en en (geen 
   });
 });
 
+describe("27.25 (stap H, paginacontrole): elk nieuw papiervlak heeft een naam in nl en en (geen 'valseBodem.boven' in de PDF)", () => {
+  it("valse bodem, schuifdeksel en losse wand; ook een tweede exemplaar", async () => {
+    const { laagNaam, teksten } = await import("../src/boxbuilder/pdf/handleiding");
+    const zonder = new Set<string>();
+    const ids = new Set<string>();
+    for (const taal of ["nl", "en"] as const) {
+      const tk = teksten(taal);
+      for (const [naam, o] of nieuweOntwerpen()) {
+        for (const v of berekenTemplate(o).bekleding) {
+          ids.add(v.id);
+          const tekst = laagNaam(tk, v.id);
+          if (tekst === v.id || /^[a-z]+[A-Z]?[a-z]*\.|\w\.\w/.test(tekst)) zonder.add(`${taal} ${naam} ${v.id}: ${tekst}`);
+        }
+      }
+      expect(laagNaam(tk, "valseBodem2.boven"), taal).toMatch(/ 2$/);
+    }
+    expect([...zonder]).toEqual([]);
+    for (const id of ["valseBodem.boven", "schuifdeksel.geleiders", "losseWand.tegenzijde"]) expect(ids, id).toContain(id);
+  });
+});
+
+describe("27.25 LI2 (stap H, paginacontrole): het lusje van lint heet in het beeld 'lusje', zoals in de zin", () => {
+  it("de valse bodem: het eerste beeld na het lijmen noemt het deel 'lusje', niet 'lipje'", () => {
+    const o = ontwerp("vals");
+    const m = maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model;
+    const namen = m.stappen.flatMap((s) => s.beelden.flatMap((b) => b.namen ?? []));
+    expect(namen.some((n) => n.rol === "lusje" && n.blokken.every((id) => id.startsWith("lusjeLint.")))).toBe(true);
+    expect(namen.some((n) => n.rol === "lipje" && n.blokken.some((id) => id.startsWith("lusjeLint.")))).toBe(false);
+  });
+});
+
+describe("BC22 (stap H, paginacontrole): de zinnen van de klepstop hebben ten hoogste 15 woorden", () => {
+  it("nl en en", async () => {
+    const nl = (await import("../src/i18n/nl.json")).default as Record<string, string>;
+    const en = (await import("../src/i18n/en.json")).default as Record<string, string>;
+    for (const j of [nl, en])
+      for (const [k, v] of Object.entries(j).filter(([k]) => k.startsWith("klepstop.")))
+        for (const zin of v.split(/(?<=\.)\s+/)) expect(zin.split(/\s+/).filter((w) => w && w !== "×").length, `${k}: ${zin}`).toBeLessThanOrEqual(15);
+  });
+});
+
 describe("27.26 V354 (stap G, blinde lezer): de lijm voor de geleiders van een schuifdeksel, van binnen gezien", () => {
   it("de lijm ligt op de binnenkant van de wand; het beeld kijkt op dat vlak (de camera aan de kant van de cel)", () => {
     const o = matrix093DekDeurWand().find((c) => c.id === "modulair-ddw-003@klein")!.maak();
@@ -173,5 +214,15 @@ describe("27.26 V349, V350 (stap G, voorlopig): de klepstop van de basis en de v
     expect(notities("bak.buiten:bak.buiten")).toEqual([]);
     expect(notities("bak.binnen:bak.binnen").filter(([s]) => s === "klepstop.lintLos").length).toBe(1);
     expect(notities("deurtje.binnen:deurtje.binnen")).toEqual([["klepstop.lintKlepLos", { l: "20", a: "30" }]]);
+  });
+});
+
+describe("27.26 V355 (stap H, voorlopig): het snijden van een uitsparing tot het eind van de wand", () => {
+  it("ddw-003@klein: zin 'linksboven', geen maat 'links' (0), de maten l en b", () => {
+    const o = matrix093DekDeurWand().find((c) => c.id === "modulair-ddw-003@klein")!.maak();
+    const m = maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model;
+    const b = m.stappen.flatMap((s) => s.beelden).find((x) => x.soort === "snijden" && x.noemt?.includes("WU1"))!;
+    expect(b.zin.sleutel).toBe("beeld.uitsparingLinksboven");
+    expect(b.maten.map((x) => [x.naam, x.waarde])).toEqual([["l", 58.8], ["b", 9]]);
   });
 });

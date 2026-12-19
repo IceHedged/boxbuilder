@@ -56,7 +56,13 @@ function plaatDelen(blokken: Blok3D[]): BeeldDeel[] {
  * rechthoekige uitsparing (stap I) geeft haar vier hoeken.
  */
 function boogVan(p: Plaat, u: Gat): Punt2[] {
-  return (p.vorm ?? []).filter(([x, y]) => x >= u.x - 1e-6 && x <= u.x + u.l + 1e-6 && y >= u.y - 1e-6 && y <= u.y + u.b + 1e-6);
+  const punten = (p.vorm ?? []).filter(([x, y]) => x >= u.x - 1e-6 && x <= u.x + u.l + 1e-6 && y >= u.y - 1e-6 && y <= u.y + u.b + 1e-6);
+  // V355 (voorlopig): een rechthoekige uitsparing tot het eind van de plaat mist in de vorm haar hoek op de rand; die
+  // komt erbij (een rechthoek, geen boog). Alleen bij minder dan 4 punten, alle op een hoek (G22).
+  const hoeken: Punt2[] = [[u.x, u.y], [u.x + u.l, u.y], [u.x + u.l, u.y + u.b], [u.x, u.y + u.b]];
+  const isHoek = (q: Punt2) => hoeken.some((h) => Math.abs(h[0] - q[0]) <= 1e-6 && Math.abs(h[1] - q[1]) <= 1e-6);
+  if (punten.length === 3 && punten.every(isHoek)) return [...punten, hoeken.find((h) => !punten.some((q) => Math.abs(h[0] - q[0]) <= 1e-6 && Math.abs(h[1] - q[1]) <= 1e-6))!];
+  return punten;
 }
 
 /**
@@ -494,12 +500,16 @@ export function openingSnijden(x: { platen: readonly Plaat[]; stap: number; groe
       const hoofd = i === 0 ? { hoofd: true } : {};
       // HS6, V107 (bouwplan 0.8.7): bij een halve maan (een boog) meet "links" tot het midden, zoals de zin (V48)
       const xm = i >= gaten.length && boogVan(p, o).length !== 4 ? o.x + o.l / 2 : o.x;
-      maten.push({ van: W(0, o.y, t), naar: W(xm, o.y, t), waarde: r1(xm), naam: "links", opzij: [0, 0, 1] });
+      // V355 (voorlopig): een uitsparing tot het eind van de plaat (de lage wand van een schuifdeksel) heeft geen maat
+      // "links" (de hoek geeft de plaats, zoals de zin); haar maat l staat op haar onderrand (de hoek bovenaan is weggesneden). Alleen dan (G22).
+      const aanEind = i >= gaten.length && (o.x <= 1e-6 || o.x + o.l >= p.lengte - 1e-6);
+      if (!aanEind) maten.push({ van: W(0, o.y, t), naar: W(xm, o.y, t), waarde: r1(xm), naam: "links", opzij: [0, 0, 1] });
       // een uitsparing in de onderrand (stap I) heeft geen maat van onder (0); V106 (stap K): een uitsparing in de
       // bovenrand (halve maan, duimuitsparing) raakt de bovenrand en heeft er ook geen
       const inBovenrand = i >= gaten.length && o.y + o.b >= p.breedte - 1e-6;
       if (o.y > 1e-6 && !inBovenrand) maten.push({ van: W(o.x, 0, t), naar: W(o.x, o.y, t), waarde: r1(o.y), naam: "onder", opzij: [-1, 0, 0] });
-      maten.push({ van: W(o.x, o.y + o.b, t), naar: W(o.x + o.l, o.y + o.b, t), waarde: r1(o.l), naam: "l", ...hoofd, opzij: [0, 0, -1] });
+      const yl = aanEind && inBovenrand ? o.y : o.y + o.b;
+      maten.push({ van: W(o.x, yl, t), naar: W(o.x + o.l, yl, t), waarde: r1(o.l), naam: "l", ...hoofd, opzij: [0, 0, -1] });
       maten.push({ van: W(o.x + o.l, o.y, t), naar: W(o.x + o.l, o.y + o.b, t), waarde: r1(o.b), naam: "b", opzij: [1, 0, 0] });
       // HS23, BC37 (bouwplan 0.8.8; V233): bij een boog (halve maan) ligt het diepste punt in het midden, niet
       // op de lijn van de maat b: een peillijn van het diepste punt tot de maat (de raaklijn aan de boog)
@@ -519,6 +529,8 @@ export function openingSnijden(x: { platen: readonly Plaat[]; stap: number; groe
     const tekst =
       gaten.length + uitsparingen.length > 1 ? zin("beeld.openingenSnijden", { code: p.code, n: gaten.length + uitsparingen.length })
       : gaten.length === 1 ? zin("beeld.openingSnijden", maat)
+      : rechthoekig && eerste.y > 1e-6 && eerste.x <= 1e-6 ? zin("beeld.uitsparingLinksboven", maat)
+      : rechthoekig && eerste.y > 1e-6 && eerste.x + eerste.l >= p.lengte - 1e-6 ? zin("beeld.uitsparingRechtsboven", maat)
       : rechthoekig ? zin(eerste.y > 1e-6 ? "beeld.uitsparingRechthoekBoven" : "beeld.uitsparingRechthoek", maat)
       : zin("beeld.uitsparingSnijden", maat);
     const b = nieuwBeeld(x.stap, uit.length, {

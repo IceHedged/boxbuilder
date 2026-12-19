@@ -415,3 +415,20 @@ describe("MT52, AR3: het contract van de nieuwe en uitgebreide modules", () => {
     expect(MODULES.find((x) => x.soort.id === "losseWand")?.status).toBeDefined();
   });
 });
+
+describe("27.26 V355 (stap H, paginacontrole, voorlopig; HS4): de lage wand van een schuifdeksel houdt geen strook onder 8", () => {
+  it("ddw-003@klein: de uitsparing in WU1 loopt tot het eind (eerst bleef 0,2 staan); de vorm heeft geen dubbele punten", async () => {
+    const { matrix093DekDeurWand } = await import("./helpers/composities");
+    const o = matrix093DekDeurWand().find((c) => c.id === "modulair-ddw-003@klein")!.maak();
+    const wu = berekenTemplate(o).karton.find((x) => x.code === "WU1")!;
+    expect(wu.uitsparingen).toEqual([{ x: 0, y: 73, l: 58.8, b: 9 }]);
+    expect(wu.vorm).toEqual([[0, 0], [120, 0], [120, 82], [58.8, 82], [58.8, 73], [0, 73]]);
+    // geen strook van minder dan 8 naast een uitsparing van een lage wand, in geen enkel nieuw ontwerp
+    for (const [naam, x] of nieuweOntwerpen())
+      for (const p of berekenTemplate(x).karton)
+        for (const u of p.uitsparingen ?? []) {
+          if (u.x > 0) expect(u.x, `${naam} ${p.code}`).toBeGreaterThanOrEqual(8);
+          if (u.x + u.l < p.lengte) expect(p.lengte - u.x - u.l, `${naam} ${p.code}`).toBeGreaterThanOrEqual(8);
+        }
+  });
+});

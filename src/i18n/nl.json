@@ -3474,7 +3474,7 @@
   "klepstop.lintLos": "Het andere eind blijft los tot het zijn plaats krijgt.",
   "klepstop.lintZijkant": "Klepstop: lijm het losse lint {l} mm op {deel}, {h} mm onder de bovenkant.",
   "preset.dekDeurWand": "Doos met klepstop, valklep en geheim vak",
-  "klepstop.lintKlepLos": "Klepstop: lijm eerst het losse lint {l} mm op de klep, {a} mm van het scharnier.",
+  "klepstop.lintKlepLos": "Klepstop: lijm het losse lint {l} mm op de klep, {a} mm van het scharnier.",
   "klepstop.lintZijkantEerst": "Klepstop: {n} × lint {maat} mm. Lijm {l} mm op {deel}, {h} mm onder de bovenkant.",
   "deel.modulair.VB#": "Valse bodem",
   "deel.modulair.SH#": "Schuifdeksel",
@@ -3484,5 +3484,15 @@
   "deel.modulair.SG#": "Schot met deuropening",
   "klepstop.doosOpScharnier": "Leg de doos op de kant van het scharnier: de klep ligt open, onderkant boven.",
   "klepstop.lintDeksel": "Klepstop: zet na het drogen het deksel recht open. Lijm het losse lint {l} mm binnen op het deksel, {a} mm van het scharnier.",
-  "box.opbouw.wand": "Losse wand · schot {n}"
+  "box.opbouw.wand": "Losse wand · schot {n}",
+  "vlak.valseBodem.boven": "Valse bodem boven",
+  "vlak.valseBodem.onderzijde": "Valse bodem onder",
+  "vlak.schuifdeksel.boven": "Schuifdeksel boven",
+  "vlak.schuifdeksel.onderzijde": "Schuifdeksel onder",
+  "vlak.schuifdeksel.geleiders": "Geleiders van het schuifdeksel",
+  "vlak.losseWand.zijde": "Losse wand, eerste zijde",
+  "vlak.losseWand.tegenzijde": "Losse wand, tweede zijde",
+  "vlak.losseWand.geleiders": "Geleiders van de losse wand",
+  "beeld.uitsparingLinksboven": "Snijd linksboven uit {code} een uitsparing van {l} × {b} mm.",
+  "beeld.uitsparingRechtsboven": "Snijd rechtsboven uit {code} een uitsparing van {l} × {b} mm."
 }

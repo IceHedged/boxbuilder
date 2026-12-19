@@ -261,6 +261,25 @@ export function openingRuimte(r: Pick<TemplateResultaat, "blokken">, op: Pick<Wa
   return ruimte ? { min: ruimte.min, max: ruimte.max } : undefined;
 }
 const EPS = 1e-9;
+
+/** V355: een veelhoek zonder dubbele punten, zonder heen-en-terug (spies) en zonder punten midden op een rechte zijde. */
+function schoneVorm(punten: Punt2[]): Punt2[] {
+  let v = [...punten];
+  for (let wijziging = true; wijziging && v.length > 3; ) {
+    wijziging = false;
+    for (let i = 0; i < v.length; i++) {
+      const [a, b, c] = [v[(i + v.length - 1) % v.length]!, v[i]!, v[(i + 1) % v.length]!];
+      const kruis = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]);
+      const gelijk = Math.abs(a[0] - b[0]) <= EPS && Math.abs(a[1] - b[1]) <= EPS;
+      if (gelijk || Math.abs(kruis) <= EPS) {
+        v.splice(i, 1);
+        wijziging = true;
+        break;
+      }
+    }
+  }
+  return v;
+}
 const r6 = (n: number) => Math.round(n * 1e6) / 1e6 + 0;
 
 /**
@@ -299,7 +318,11 @@ function metOpeningen(basis: TemplateResultaat, alle: WandOpening[], t: number):
     // OP1, MD14: een uitsparing staat in de vorm van de plaat (onderrand van links naar rechts, bovenrand terug)
     const onder = uitsparingen.filter((g) => g.y <= EPS).flatMap((g): Punt2[] => [[g.x, 0], [g.x, g.b], [g.x + g.l, g.b], [g.x + g.l, 0]]);
     const boven = uitsparingen.filter((g) => g.y > EPS).reverse().flatMap((g): Punt2[] => [[g.x + g.l, H], [g.x + g.l, g.y], [g.x, g.y], [g.x, H]]);
-    const vorm: Punt2[] | undefined = uitsparingen.length ? [[0, 0], ...onder, [L, 0], [L, H], ...boven, [0, H]] : undefined;
+    const ruw: Punt2[] | undefined = uitsparingen.length ? [[0, 0], ...onder, [L, 0], [L, H], ...boven, [0, H]] : undefined;
+    // V355 (voorlopig): een uitsparing tot het eind van de wand (de lage wand van een schuifdeksel) geeft dubbele en
+    // overbodige punten; alleen dan wordt de vorm opgeruimd (G22)
+    const totEind = uitsparingen.some((g) => g.x <= EPS || g.x + g.l >= L - EPS);
+    const vorm = ruw && totEind ? schoneVorm(ruw) : ruw;
     const soort = echt.length ? "WG" : "WU";
     const maat = `${soort}|${L}|${H}|${gaten.map((g) => `${g.x},${g.y},${g.l},${g.b}${g.zonderFlap ? `,${g.zonderFlap}` : ""}`).join(";")}`;
     if (!codes.has(maat)) {

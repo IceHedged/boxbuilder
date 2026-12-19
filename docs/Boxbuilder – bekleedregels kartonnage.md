@@ -2882,7 +2882,7 @@ Alle pasregels gelden **na** het bekleden; de app telt p al mee. Door het afrond
 
 **Stand 0.9.2** (bouwplan 0.9, ronde 0.9.1 "materiaal", versie 0.9.2; de rijen hierboven blijven staan). F8a (eigen borddikte, MR10) is DI1–DI6 en F11c (looprichting en tegenkasjeren, I12) is LP1–LP3 en TG1–TG2, in 27.23; de besluiten in 27.24 (V297–V315; akkoord bij STOP 1, 2 en 3).
 
-**Stand 0.9.3** (bouwplan 0.9, ronde 0.9.2 "dek, deur en wand", versie 0.9.3; de rijen hierboven blijven staan). F1 (klepstop, valse bodem, schuifdeksel, valklep) is KT1–KT4, VZ1–VZ4, SF1–SF4 en VL1–VL3; F4a (deurtje in een schot, 30.2) is DH1–DH4; F11a (losse tussenwand, I3) is LW1–LW4; de bouwstenen lint en geleider zijn LI1, LI2 en GL1; alle in 27.25. De voorlopige besluiten staan in 27.26 (V316–V354; V335 vervallen).
+**Stand 0.9.3** (bouwplan 0.9, ronde 0.9.2 "dek, deur en wand", versie 0.9.3; de rijen hierboven blijven staan). F1 (klepstop, valse bodem, schuifdeksel, valklep) is KT1–KT4, VZ1–VZ4, SF1–SF4 en VL1–VL3; F4a (deurtje in een schot, 30.2) is DH1–DH4; F11a (losse tussenwand, I3) is LW1–LW4; de bouwstenen lint en geleider zijn LI1, LI2 en GL1; alle in 27.25. De voorlopige besluiten staan in 27.26 (V316–V355; V335 vervallen).
 
 ### 27.11 Botsingen met het plan en de mockup
 
@@ -3418,6 +3418,7 @@ De gebruiker is akkoord met elk voorstel. Bij V2 geldt: zo laten, en het draagvl
 | V352 | Stap G (MT57, blinde lezer 005). GP4, DH4: bij een knop op een deurtje dat 90° open staat, is het vlak onder de knop het doel. Het schot ervoor wordt laag afgesneden (KH5a), zoals binnen in een bak. Eerst wees de lezer het schot aan in plaats van het deurtje. Alleen gedraaid (G22). | – | GP4, DH4 |
 | V353 | Stap G (MT57, NODIG 1–3). KT1: de notities van de klepstop noemen het deel zoals het op de tekening staat (ST1, niet ST1a). "Deze kant" en "de as" worden "de klep" en "het scharnier". Het losse eind op het deksel gaat vast ná het drogen, met het deksel recht open. | – | KT1 |
 | V354 | Stap G (MT57, blinde lezer 031). SF2, GL1: bij het lijmen voor de geleiders kijkt de camera tegen de lijmkant aan, binnen in de bak (`inBak`, `kijkOp`). Eerst zag de lezer de buitenkant van de bak. | – | SF2, GL1 |
+| V355 | Stap H (paginacontrole). SF2, HS4: de uitsparing van de lage wand aan de schuifkant volgt de cel. Ligt zij minder dan 8 van een eind van de wand, dan breekt die strook (HS4): de uitsparing loopt tot het eind. Eerst bleef een strook van 0,2 staan. De zin zegt dan "linksboven" of "rechtsboven", zonder maat "links". | < 8 → tot het eind | SF2 |
 
 ## 28. Magneetsluiting (vanaf 0.8.5)
 

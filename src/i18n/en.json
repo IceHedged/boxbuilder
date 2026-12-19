@@ -3474,7 +3474,7 @@
   "klepstop.lintLos": "The other end stays loose until it gets its place.",
   "klepstop.lintZijkant": "Check strap: glue the loose ribbon {l} mm onto {deel}, {h} mm below the top.",
   "preset.dekDeurWand": "Box with check strap, drop flap and secret compartment",
-  "klepstop.lintKlepLos": "Check strap: first glue the loose ribbon {l} mm to the flap, {a} mm from the hinge.",
+  "klepstop.lintKlepLos": "Check strap: glue the loose ribbon to the flap. Glue {l} mm, {a} mm from the hinge.",
   "klepstop.lintZijkantEerst": "Check strap: {n} × ribbon {maat} mm. Glue {l} mm onto {deel}, {h} mm below the top.",
   "deel.modulair.VB#": "False bottom",
   "deel.modulair.SH#": "Sliding lid",
@@ -3484,5 +3484,15 @@
   "deel.modulair.SG#": "Divider with door opening",
   "klepstop.doosOpScharnier": "Lay the box on its hinge side: the flap lies open, underside up.",
   "klepstop.lintDeksel": "Check strap: when dry, open the lid upright. Glue the loose ribbon {l} mm inside the lid, {a} mm from the hinge.",
-  "box.opbouw.wand": "Removable wall · divider {n}"
+  "box.opbouw.wand": "Removable wall · divider {n}",
+  "vlak.valseBodem.boven": "False bottom top",
+  "vlak.valseBodem.onderzijde": "False bottom underside",
+  "vlak.schuifdeksel.boven": "Sliding lid top",
+  "vlak.schuifdeksel.onderzijde": "Sliding lid underside",
+  "vlak.schuifdeksel.geleiders": "Sliding lid guides",
+  "vlak.losseWand.zijde": "Loose wall, first side",
+  "vlak.losseWand.tegenzijde": "Loose wall, second side",
+  "vlak.losseWand.geleiders": "Loose wall guides",
+  "beeld.uitsparingLinksboven": "Cut a {l} × {b} mm notch in the top left corner of {code}.",
+  "beeld.uitsparingRechtsboven": "Cut a {l} × {b} mm notch in the top right corner of {code}."
 }

@@ -17,7 +17,7 @@ import { folieMaat, spiegelGat, vensterBlokken, vensterFout, vensterMinimum, ven
 import { GROEP_DEK, GROEP_STEUN, type KlepPlaats, type KlepSoort, type KlepstopPlan, type ModuleDelen, TEGENOVER, letter } from "./gedeeld";
 import { GELEIDER, KLEPSTOP, LINT, LUSJE_LINT, klepstopMaat, standaardLinten } from "../../bouwstenen/lint";
 import { rondKarton as rond } from "../../afronden";
-import { buitenwanden, naarPlaat, schuifKant } from "../cellen";
+import { buitenwanden, naarPlaat, schuifKant, STROOK_MIN } from "../cellen";
 import type { WandOpening } from "./gedeeld";
 
 /** KP2, KP3, H27.25 (VZ1, SF1): het onderdeel en de code van elke soort dek die niet vast is. */
@@ -546,6 +546,9 @@ function schuifOpening(c: KlepCel, kant: Kant, sleuf: number, t: number, p: numb
   if (vol) return { kant, pad: c.cel.pad, z0: laag, z1: wand.hoogte, wand, strookOnder: laag, strookBoven: 0, soort: "vol" };
   const naar = naarPlaat(kant, { lengte: c.netto.lengte, breedte: c.netto.breedte }, t, p);
   const [u0, u1] = langsY ? [R.x, R.x + R.b] : [R.y, R.y + R.h];
-  const gebied = { x0: Math.min(naar(u0), naar(u1)), x1: Math.max(naar(u0), naar(u1)), y0: laag, y1: wand.hoogte };
+  // V355 (paginacontrole 0.9.3, voorlopig; HS4): een strook naast de uitsparing smaller dan 8 breekt; zij vervalt en de
+  // uitsparing loopt tot het eind van de wand (de cel begint p na de plaat: eerst bleef 0,2 staan)
+  const [a, b] = [Math.min(naar(u0), naar(u1)), Math.max(naar(u0), naar(u1))];
+  const gebied = { x0: a < STROOK_MIN ? 0 : a, x1: wand.lengte - b < STROOK_MIN ? wand.lengte : b, y0: laag, y1: wand.hoogte };
   return { kant, pad: c.cel.pad, z0: laag, z1: wand.hoogte, wand, strookOnder: 0, strookBoven: 0, soort: "uitsparing", gebied };
 }
