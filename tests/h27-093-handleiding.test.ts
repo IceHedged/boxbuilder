@@ -17,11 +17,11 @@ const beeldmodel = (naam: string) => {
 const zinnen = (m: ReturnType<typeof beeldmodel>) => m.stappen.flatMap((s) => s.beelden.map((b) => b.zin.sleutel));
 
 describe("27.25 KT1 (V343, V320): het lint van de klepstop in de handleiding", () => {
-  it("eerst op de deksteun, onder zijn papier; de klep komt in de cel; dan het lint op de klep en de onderzijde", () => {
+  it("eerst op de deksteun, onder zijn papier (V353: met de naam van het beeld, ST1); de klep komt in de cel; dan het lint op de klep en de onderzijde", () => {
     const m = beeldmodel("klepstop");
     const notities = (id: string) => (m.stappen.find((s) => s.id === id)?.nodig.notities ?? []).filter((z) => z.sleutel.startsWith("klepstop."));
     expect(notities("steunen.bak.1.buiten:steunen.bak.1").map((z) => [z.sleutel, z.waarden])).toEqual([
-      ["klepstop.lintZijkantEerst", { n: "1", maat: "8 × 109", l: "20", deel: "ST1a", h: "30" }],
+      ["klepstop.lintZijkantEerst", { n: "1", maat: "8 × 109", l: "20", deel: "ST1", h: "30" }],
       ["klepstop.lintLos", {}],
     ]);
     expect(notities("klep.binnen:klep.onderzijde").map((z) => [z.sleutel, z.waarden])).toEqual([["klepstop.doosOpScharnier", {}], ["klepstop.lintKlepLos", { l: "20", a: "30" }]]);
@@ -107,6 +107,9 @@ describe("27.26 V345, V346 (stap F, voorlopig): uit de matrix van dek, deur en w
     const knop = b.delen.find((d) => d.blok.id.startsWith("knop."))!.blok;
     const plaat = b.delen.find((d) => d.rol === "gastheer")!.blok;
     expect(knop.max[2] < plaat.min[2] || knop.min[2] > plaat.max[2]).toBe(true);
+    // V352 (blinde lezer, stap G): het vlak onder de knop is het doel; het schot ervoor wordt laag afgesneden (KH5a)
+    expect(b.doel?.map((d) => d.blok)).toEqual([plaat.id]);
+    expect(b.inBak).toBe(true);
   });
 });
 
@@ -127,6 +130,19 @@ describe("27.25 (stap F): elk nieuw kartondeel heeft een naam in nl en en (geen 
     }
     expect([...zonder]).toEqual([]);
     for (const c of ["VB", "SH", "GE", "TW", "GW", "SG"]) expect(codes, c).toContain(c);
+  });
+});
+
+describe("27.26 V354 (stap G, blinde lezer): de lijm voor de geleiders van een schuifdeksel, van binnen gezien", () => {
+  it("de lijm ligt op de binnenkant van de wand; het beeld kijkt op dat vlak (de camera aan de kant van de cel)", () => {
+    const o = matrix093DekDeurWand().find((c) => c.id === "modulair-ddw-003@klein")!.maak();
+    const m = maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model;
+    const b = m.stappen.find((s) => s.id === "samen.geleidersPlaatsen.schuifdeksel")!.beelden[0]!;
+    expect(b.zin.sleutel).toBe("beeld.lijmOp");
+    expect(b.doel).toEqual([{ blok: "B1", index: 4 }]);
+    // B1 is de achterwand (z −62 … −60): zijn binnenkant kijkt naar voren; het beeld kijkt op dat vlak (de camera
+    // kiest dan een camera van voren: docs/0.9.3/blinde-lezer.md)
+    expect((b as { kijkOp?: number[] }).kijkOp).toEqual([0, 0, 1]);
   });
 });
 

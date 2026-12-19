@@ -263,6 +263,15 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
       // DT5, KH5a (MR25): de lijm voor de aanslag komt binnen in de bak, tegen de wand: een wand die hem bedekt, is laag
       // afgesneden, zoals bij een steun
       if (herzien(c.r) && !strak.length) Object.assign(a, { inBak: true, vanBinnen: true });
+      // V354 (blinde lezer 0.9.3, voorlopig; SF2): de geleiders van een schuifdeksel komen binnen tegen de wand: de lijm
+      // ligt op de binnenkant, dus ook van binnen gezien (eerst zag de lezer de buitenkant van de wand)
+      if (s.id.startsWith("geleidersPlaatsen.")) {
+        Object.assign(a, { inBak: true, vanBinnen: true });
+        const l = a.lijm[0];
+        const z = l ? rest.find((x) => x.id === l.blok) : undefined;
+        const n = z && l ? vlakkenVan(z).find((f) => f.index === l.index)?.normaal : undefined;
+        if (n) a.kijkOp = n;
+      }
     }
     // HM7 b: erboven, richtlijnen, pijl, aanslagmaten
     // H11.2, SC6 c: de flappen van het schotpapier gaan mee met het schot en komen op de wanden

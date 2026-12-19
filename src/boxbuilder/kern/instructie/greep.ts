@@ -7,7 +7,7 @@ import { LINT, LUSJE_LINT } from "../bouwstenen/lint";
 import type { Blok3D, Vec3 } from "../ruimte";
 import type { Beeld } from "./handeling";
 import { contactVlakken, maal, middenVan, plus, verplaats } from "./geometrie";
-import { Beelden, delenVan, g, zin, type ReceptContext } from "./recept";
+import { Beelden, delenVan, g, zijvlakMet, zin, type ReceptContext } from "./recept";
 
 /** De as van de kleinste maat van een blok (de dikte van een plaat). */
 function dunsteAs(b: Blok3D): 0 | 1 | 2 {
@@ -156,6 +156,14 @@ function knopBeelden(uit: Beelden, actie: Blok3D[], rest: Blok3D[]): Beeld[] {
     voet[as] = naarBuiten > 0 ? knop.min[as] : knop.max[as];
     const normaal: Vec3 = [0, 0, 0];
     normaal[as] = naarBuiten;
+    // V352 (blinde lezer 0.9.3, voorlopig; GP4, DH4): het deurtje staat 90° open, evenwijdig aan het schot ernaast, dat
+    // het verbergt. Het vlak onder de knop is dan het doel: wat het bedekt, wordt een geest (alleen gedraaid, G22)
+    if (gedraaid !== undefined) {
+      const index = zijvlakMet(plaat, normaal);
+      if (index !== undefined) a.doel = [{ blok: plaat.id, index }];
+      // BC2b: het schot ervoor wordt laag afgesneden (KH5a), zoals binnen in een bak, in plaats van een geest
+      a.inBak = true;
+    }
     // (blinde lezer F) de knop hangt boven zijn gat (2 × zijn hoogte): het gat en de maten ernaar blijven zichtbaar
     const hoog = knop.max[as] - knop.min[as];
     a.delen.push(...delenVan(verplaats(actie, maal(normaal, 2 * hoog)), () => "actie"));

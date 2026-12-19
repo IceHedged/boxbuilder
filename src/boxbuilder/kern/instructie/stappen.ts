@@ -466,7 +466,8 @@ function klepstopNotities(c: ReceptContext, vlakId: string | undefined): Tekst[]
         // niet bij de buitenkant als een ander vlak de binnenkant van dat karton bekleedt
         const zijde = vlak.blokken.find((b) => b.id === x.b.id)?.zijde;
         if (zijde === "buiten" && c.r.bekleding.some((v) => v !== vlak && v.blokken.some((b) => b.id === x.b.id && b.zijde === "binnen"))) continue;
-        const deel = naamOpTekening(c.alle, x.b.id);
+        // V353 (blinde lezer 0.9.3): de naam zoals op het beeld: een exemplaar (ST1a) heet daar met zijn code (ST1)
+        const deel = naamOpTekening(c.alle, x.b.id).replace(/^([A-Z]+\d+)[a-z]$/, "$1");
         if (zijkantVoor(i)) uit.push(zin("klepstop.lintZijkantEerst", { n: "1", maat, l: g(LINT.lijm), deel, h: g(x.h) }), zin("klepstop.lintLos"));
         else uit.push(zin("klepstop.lintZijkant", { deel, l: g(LINT.lijm), h: g(x.h) }));
       }

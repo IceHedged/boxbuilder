@@ -3470,11 +3470,11 @@
   "hkop.lusjeLint": "{onderdeel}: loop",
   "huitleg.lusjeLint": "Cut a ribbon of 8 × 40 mm and fold it double to 8 × 20. Glue 10 mm to the middle of the edge with the loop; 10 mm sticks out. Only then cover the other side: that paper covers the glued part.",
   "beeld.lusjeLintLijm": "Fold the ribbon double. Glue {l} mm to the edge centre; {v} mm sticks out.",
-  "klepstop.lintKlep": "Check strap: {n} × ribbon {maat} mm. Glue {l} mm onto this side, {a} mm from the axis.",
+  "klepstop.lintKlep": "Check strap: {n} × ribbon {maat} mm. Glue {l} mm to the flap, {a} mm from the hinge.",
   "klepstop.lintLos": "The other end stays loose until it gets its place.",
   "klepstop.lintZijkant": "Check strap: glue the loose ribbon {l} mm onto {deel}, {h} mm below the top.",
   "preset.dekDeurWand": "Box with check strap, drop flap and secret compartment",
-  "klepstop.lintKlepLos": "Check strap: first glue the loose ribbon {l} mm onto this side, {a} mm from the axis.",
+  "klepstop.lintKlepLos": "Check strap: first glue the loose ribbon {l} mm to the flap, {a} mm from the hinge.",
   "klepstop.lintZijkantEerst": "Check strap: {n} × ribbon {maat} mm. Glue {l} mm onto {deel}, {h} mm below the top.",
   "deel.modulair.VB#": "False bottom",
   "deel.modulair.SH#": "Sliding lid",
@@ -3483,6 +3483,6 @@
   "deel.modulair.GW#": "Guide of the loose divider",
   "deel.modulair.SG#": "Divider with door opening",
   "klepstop.doosOpScharnier": "Lay the box on its hinge side: the flap lies open, underside up.",
-  "klepstop.lintDeksel": "Check strap: open the lid upright. Glue the loose ribbon {l} mm to the lid, {a} mm from the axis.",
+  "klepstop.lintDeksel": "Check strap: when dry, open the lid upright. Glue the loose ribbon {l} mm inside the lid, {a} mm from the hinge.",
   "box.opbouw.wand": "Removable wall · divider {n}"
 }

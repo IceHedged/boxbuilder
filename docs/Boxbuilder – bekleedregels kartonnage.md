@@ -2882,7 +2882,7 @@ Alle pasregels gelden **na** het bekleden; de app telt p al mee. Door het afrond
 
 **Stand 0.9.2** (bouwplan 0.9, ronde 0.9.1 "materiaal", versie 0.9.2; de rijen hierboven blijven staan). F8a (eigen borddikte, MR10) is DI1–DI6 en F11c (looprichting en tegenkasjeren, I12) is LP1–LP3 en TG1–TG2, in 27.23; de besluiten in 27.24 (V297–V315; akkoord bij STOP 1, 2 en 3).
 
-**Stand 0.9.3** (bouwplan 0.9, ronde 0.9.2 "dek, deur en wand", versie 0.9.3; de rijen hierboven blijven staan). F1 (klepstop, valse bodem, schuifdeksel, valklep) is KT1–KT4, VZ1–VZ4, SF1–SF4 en VL1–VL3; F4a (deurtje in een schot, 30.2) is DH1–DH4; F11a (losse tussenwand, I3) is LW1–LW4; de bouwstenen lint en geleider zijn LI1, LI2 en GL1; alle in 27.25. De voorlopige besluiten staan in 27.26 (V316–V351; V335 vervallen).
+**Stand 0.9.3** (bouwplan 0.9, ronde 0.9.2 "dek, deur en wand", versie 0.9.3; de rijen hierboven blijven staan). F1 (klepstop, valse bodem, schuifdeksel, valklep) is KT1–KT4, VZ1–VZ4, SF1–SF4 en VL1–VL3; F4a (deurtje in een schot, 30.2) is DH1–DH4; F11a (losse tussenwand, I3) is LW1–LW4; de bouwstenen lint en geleider zijn LI1, LI2 en GL1; alle in 27.25. De voorlopige besluiten staan in 27.26 (V316–V354; V335 vervallen).
 
 ### 27.11 Botsingen met het plan en de mockup
 
@@ -3415,6 +3415,9 @@ De gebruiker is akkoord met elk voorstel. Bij V2 geldt: zo laten, en het draagvl
 | V349 | Stap G (O-093-6, W16). KT1, KT3: de klepstop van het deksel K3 van de basis scharnier. Het lint loopt van de onderkant van K3 (a van de as) naar de binnenkant van de zijwand van de bak (b onder en c vóór de as), links en bij 2 linten ook rechts. In 3D hangt het lint aan het scharnier K3. In de handleiding: het eind op de wand vóór binnen bekleden (`klepstop.lintZijkantEerst`), het losse eind op het deksel als de bak in de kast staat (`klepstop.lintDeksel`, op het binnenpapier). De voorklep K4 van de basis magneet krijgt nog geen punten (O-093-13). | a = b = c = 30 | KT1, KT3 |
 | V350 | Stap G (MT57). KT1, V343: het eind van een lint aan de zijkant staat alleen in de stap die de kant naar de cel bekleedt (niet bij de buitenkant). Bij een valklep gaat het eind dat het eerst bekleed wordt het eerst vast: een schot wordt bekleed vóór het deurtje. "Het andere eind blijft los" staat één keer per stap. | – | KT1, VL2 |
 | V351 | Stap G (O-093-10). KT1, VL2: het eind van het lint van een valklep aan de zijkant ligt op het karton dat er langs de as het dichtst bij ligt (wand, steun of schot), ten hoogste 20 ver. De cel is breder dan de klep; eerst hing het eind 6–11,5 mm naast de klep in de lucht. | ≤ 20 | KT1, VL2 |
+| V352 | Stap G (MT57, blinde lezer 005). GP4, DH4: bij een knop op een deurtje dat 90° open staat, is het vlak onder de knop het doel. Het schot ervoor wordt laag afgesneden (KH5a), zoals binnen in een bak. Eerst wees de lezer het schot aan in plaats van het deurtje. Alleen gedraaid (G22). | – | GP4, DH4 |
+| V353 | Stap G (MT57, NODIG 1–3). KT1: de notities van de klepstop noemen het deel zoals het op de tekening staat (ST1, niet ST1a). "Deze kant" en "de as" worden "de klep" en "het scharnier". Het losse eind op het deksel gaat vast ná het drogen, met het deksel recht open. | – | KT1 |
+| V354 | Stap G (MT57, blinde lezer 031). SF2, GL1: bij het lijmen voor de geleiders kijkt de camera tegen de lijmkant aan, binnen in de bak (`inBak`, `kijkOp`). Eerst zag de lezer de buitenkant van de bak. | – | SF2, GL1 |
 
 ## 28. Magneetsluiting (vanaf 0.8.5)
 

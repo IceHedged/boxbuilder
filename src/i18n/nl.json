@@ -3470,11 +3470,11 @@
   "hkop.lusjeLint": "{onderdeel}: lusje",
   "huitleg.lusjeLint": "Knip een lint van 8 × 40 mm en vouw het dubbel tot 8 × 20. Lijm 10 mm midden op de rand met het lusje; 10 mm steekt uit. Daarna pas de andere zijde bekleden: dat papier dekt het gelijmde deel.",
   "beeld.lusjeLintLijm": "Vouw het lint dubbel. Lijm {l} mm midden op de rand; {v} mm steekt uit.",
-  "klepstop.lintKlep": "Klepstop: {n} × lint {maat} mm. Lijm {l} mm op deze kant, {a} mm van de as.",
+  "klepstop.lintKlep": "Klepstop: {n} × lint {maat} mm. Lijm {l} mm op de klep, {a} mm van het scharnier.",
   "klepstop.lintLos": "Het andere eind blijft los tot het zijn plaats krijgt.",
   "klepstop.lintZijkant": "Klepstop: lijm het losse lint {l} mm op {deel}, {h} mm onder de bovenkant.",
   "preset.dekDeurWand": "Doos met klepstop, valklep en geheim vak",
-  "klepstop.lintKlepLos": "Klepstop: lijm eerst het losse lint {l} mm op deze kant, {a} mm van de as.",
+  "klepstop.lintKlepLos": "Klepstop: lijm eerst het losse lint {l} mm op de klep, {a} mm van het scharnier.",
   "klepstop.lintZijkantEerst": "Klepstop: {n} × lint {maat} mm. Lijm {l} mm op {deel}, {h} mm onder de bovenkant.",
   "deel.modulair.VB#": "Valse bodem",
   "deel.modulair.SH#": "Schuifdeksel",
@@ -3483,6 +3483,6 @@
   "deel.modulair.GW#": "Geleider van de losse wand",
   "deel.modulair.SG#": "Schot met deuropening",
   "klepstop.doosOpScharnier": "Leg de doos op de kant van het scharnier: de klep ligt open, onderkant boven.",
-  "klepstop.lintDeksel": "Klepstop: zet het deksel recht open. Lijm het losse lint {l} mm op het deksel, {a} mm van de as.",
+  "klepstop.lintDeksel": "Klepstop: zet na het drogen het deksel recht open. Lijm het losse lint {l} mm binnen op het deksel, {a} mm van het scharnier.",
   "box.opbouw.wand": "Losse wand · schot {n}"
 }

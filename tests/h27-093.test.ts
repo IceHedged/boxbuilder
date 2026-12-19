@@ -83,7 +83,7 @@ describe("27.25: de regels staan er, elk met een voorbeeld (MT50)", () => {
     expect(r).toMatch(/Voorbeeld:.*\d/);
   });
   it("de stand 0.9.3 in 27.10 noemt F1, F4a en F11a met hun regels", () => {
-    for (const x of ["F1", "KT1–KT4", "VZ1–VZ4", "SF1–SF4", "VL1–VL3", "F4a", "DH1–DH4", "F11a", "LW1–LW4", "LI1, LI2 en GL1", "27.25", "V316–V351"]) expect(stand, x).toContain(x);
+    for (const x of ["F1", "KT1–KT4", "VZ1–VZ4", "SF1–SF4", "VL1–VL3", "F4a", "DH1–DH4", "F11a", "LW1–LW4", "LI1, LI2 en GL1", "27.25", "V316–V354"]) expect(stand, x).toContain(x);
   });
   it("G25: LI, GL, KT, VZ, SF, VL, DH en LW staan alleen in 27.25, 27.26 en de stand 0.9.3", () => {
     const tel = (bron: string, v: string) => [...bron.matchAll(new RegExp(`(?<![A-Za-z0-9])${v}\\d`, "g"))].length;
@@ -333,14 +333,14 @@ describe("27.25 en 27.26: het gegevensmodel en de besluiten", () => {
   it("het gegevensmodel noemt elk nieuw veld en elke nieuwe melding", () => {
     for (const x of ["`DekSoort`", "`vals`", "`schuif`", "`Dek.klepstop`", "`Modulair.klepstop`", "`DeurScharnier`", "`onder`", "`boven`", "`Deur.klepstop`", "`Deur.schot`", "`Ruimte.losseWanden`", "`kern/bestand.ts`", "`klepstopLus`", "`klepValt`", "`klepstopHoek`", "`deurSchotCel`", "`losseWandSchot`"]) expect(h2725, x).toContain(x);
   });
-  it.each(reeks("V", 316, 351))("%s staat in 27.26 met een regel", (v) => {
+  it.each(reeks("V", 316, 354))("%s staat in 27.26 met een regel", (v) => {
     const r = rij(h2726, v);
     expect(r, v).not.toBe("");
     expect(r.split("|").length).toBeGreaterThanOrEqual(6);
   });
-  it("het hoogste V-nummer van het regeldocument is V351 (stap G); V335 is vervallen (G22)", () => {
+  it("het hoogste V-nummer van het regeldocument is V354 (stap G); V335 is vervallen (G22)", () => {
     const nummers = [...heel.matchAll(/\| V(\d+) \|/g)].map((m) => Number(m[1]));
-    expect(Math.max(...nummers)).toBe(351);
+    expect(Math.max(...nummers)).toBe(354);
     expect(rij(h2726, "V335")).toContain("Vervallen");
   });
   it("de verschillen met het bouwplan (E2) staan als besluit: KT2, KT3, SF3, LW2 en DT7", () => {
