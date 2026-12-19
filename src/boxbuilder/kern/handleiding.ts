@@ -529,7 +529,7 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
     // H27, MR23: steunen bekleden gebruikt het recept van het schot (SC4, SC6)
     // DK9 (bouwplan 0.8.6): een dek is één plaat: geen skelet (geen opvulbeeld, MH7); snijden en bekleden in één stap
     // KP6 (bouwplan 0.8.6): een dekseltje of klep ook (de klep met zijn scharniersteun)
-    // H27.25, LW2 (V341, voorlopig): een losse wand ook (één plaat, aan beide zijden bekleed, zoals een dek)
+    // H27.25, LW2 (V341): een losse wand ook (één plaat, aan beide zijden bekleed, zoals een dek)
     const dek = (x.soort === "plaat" && !!r.modulair?.dekken?.some((d) => d.id === x.id)) || !!r.modulair?.kleppen?.some((d) => d.id === x.id) || !!r.modulair?.losseWanden?.some((w) => w.id === x.id);
     const samen = (x.soort === "kast" || x.soort === "schotten" || x.soort === "steun" || x.soort === "legplank" || opPapier || dek) && vanFase(3).length > 0;
     const eigen = x.scharnieren.map((id) => scharnierPer.get(id)!).filter(Boolean);
@@ -734,7 +734,7 @@ function platteSchotten(blokken: Blok3D[], metVorm = false): Blok3D[] {
   for (const code of [...new Set(blokken.map((b) => b.code))]) {
     const b = blokken.find((x) => x.code === code)!;
     if (gedaan.has(b.id)) continue;
-    // V340 (ronde 0.9.3, voorlopig; OP7, DH2): een schot met een gat is één plaat in stukken: alle stukken (en de stroken
+    // V340 (ronde 0.9.3; OP7, DH2): een schot met een gat is één plaat in stukken: alle stukken (en de stroken
     // die erop liggen) liggen samen plat, als één plaat
     if (b.stuk !== undefined) {
       const stukken = blokken.filter((x) => x.stuk === b.stuk);

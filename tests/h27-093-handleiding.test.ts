@@ -90,7 +90,7 @@ describe("27.25 LI2, VZ3, LW3 (V336, V342): de zinnen van lusje, valse bodem en 
   });
 });
 
-describe("27.26 V345, V346 (stap F, voorlopig): uit de matrix van dek, deur en wand", () => {
+describe("27.26 V345, V346 (stap F): uit de matrix van dek, deur en wand", () => {
   const ontwerpVan = (id: string) => matrix093DekDeurWand().find((c) => c.id === id)!.maak();
   it("V345: het stuk van het SG-schot boven de opening hoort bij de gastheer van zijn schot (geen kring, N45)", () => {
     const o = ontwerpVan("modulair-ddw-005@standaard");
@@ -187,7 +187,7 @@ describe("27.26 V354 (stap G, blinde lezer): de lijm voor de geleiders van een s
   });
 });
 
-describe("27.26 V349, V350 (stap G, voorlopig): de klepstop van de basis en de volgorde van de linten", () => {
+describe("27.26 V349, V350 (stap G): de klepstop van de basis en de volgorde van de linten", () => {
   const ontwerpVan = (id: string) => matrix093DekDeurWand().find((c) => c.id === id)!.maak();
   const o = ontwerpVan("modulair-ddw-003@klein");
   const r = berekenTemplate(o);
@@ -217,7 +217,7 @@ describe("27.26 V349, V350 (stap G, voorlopig): de klepstop van de basis en de v
   });
 });
 
-describe("27.26 V355 (stap H, voorlopig): het snijden van een uitsparing tot het eind van de wand", () => {
+describe("27.26 V355 (stap H): het snijden van een uitsparing tot het eind van de wand", () => {
   it("ddw-003@klein: zin 'linksboven', geen maat 'links' (0), de maten l en b", () => {
     const o = matrix093DekDeurWand().find((c) => c.id === "modulair-ddw-003@klein")!.maak();
     const m = maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model;

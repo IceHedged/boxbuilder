@@ -55,7 +55,7 @@ describe("H27.25, MU16, SF1, VZ1: de chips van het dek", () => {
     expect(k.gereedschap).toEqual({ soort: "dek", dek: { soort: "schuif", kant: "voor" } });
   });
 
-  it("SF1, V334 (voorlopig): vak 1 van de luikjes schuift naar links (de afgeleide kant rechts is een schot)", () => {
+  it("SF1, V334: vak 1 van de luikjes schuift naar links (de afgeleide kant rechts is een schot)", () => {
     const o = voorbeeld("luikjes");
     const g = schuifGereedschap(o, "0.0.0");
     expect(g).toEqual({ soort: "dek", dek: { soort: "schuif", kant: "voor" } });
@@ -69,7 +69,7 @@ describe("H27.25, MU16, SF1, VZ1: de chips van het dek", () => {
     expect(reden(na, { soort: "dek", dek: { soort: "schuif", kant: "rechts" } }, "0.0.0")).toBe("weiger.schuifKant.reden");
   });
 
-  it("V344 (voorlopig; zoals LC1 a en MG19): met de basis scharnier of magneet niet naar achter (de rug van de kast)", () => {
+  it("V344 (zoals LC1 a en MG19): met de basis scharnier of magneet niet naar achter (de rug van de kast)", () => {
     for (const basis of ["scharnier", "magneet"] as const) {
       const o = doe(voorbeeld("luikjes"), { soort: "basis", basis }, "");
       expect(reden(o, { soort: "dek", dek: { soort: "schuif", kant: "achter" } }, "0.0.0"), basis).toBe("weiger.schuifKant.reden");

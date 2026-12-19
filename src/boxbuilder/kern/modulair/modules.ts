@@ -206,7 +206,7 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
       // V181: de steun staat in de lege cel, ná de dragers en de tussenbodem van het vak: ook een plaat (geen inzet, GV4)
       if (k.magneet) delen.push({ ...def(k.magneet.steun.id, "plaat"), lid: "lid.magneetsteun" }, { ...def(k.magneet.vlak.id, "plaat"), lid: "lid.magneetvlak" });
       if (k.geleiders) delen.push({ ...def(k.geleiders.id, "steun"), lid: "lid.geleider" });
-      // V336 (ronde 0.9.3, voorlopig): een valse bodem en een schuifdeksel heten in een zin naar hun soort (VZ1, SF1)
+      // V336 (ronde 0.9.3): een valse bodem en een schuifdeksel heten in een zin naar hun soort (VZ1, SF1)
       delen.push({ ...def(k.id, k.soort === "klep" ? "klep" : "plaat"), ...(k.soort === "vals" ? { lid: "lid.valseBodem" } : k.soort === "schuif" ? { lid: "lid.schuifdeksel" } : {}) });
     }
     for (const b of plan.bakken.filter((x) => x.gastheer === gast)) {
@@ -440,7 +440,7 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
         fase: { [gast]: 1, [d.id]: 1 },
         voor: { [gast]: 3, [d.id]: 3 },
         kop: { sleutel: `samen.deurtjeInOpening.kop${meer ? "Meer" : ""}`, sleutels: { onderdeel: `onderdeel.${d.id}` }, waarden: { vak } },
-        // V338 (ronde 0.9.3, voorlopig; DH3): een deurtje in een schot: het schot ligt plat, niet de doos
+        // V338 (ronde 0.9.3; DH3): een deurtje in een schot: het schot ligt plat, niet de doos
         uitleg: { sleutel: `samen.deurtjeInOpening.uitleg${d.schot ? "Schot" : ""}.${d.scharnier}`, waarden: { g: g(d.spleet.bekleed), s: g(d.spleet.kaal), b: g(d.linnen.breedte), l: g(d.linnen.lengte) } },
       },
       {
@@ -448,7 +448,7 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
         delen: [gast, d.id],
         verbinding: "linnen",
         vlak: `${d.id}.linnen.binnen`,
-        // V339 (ronde 0.9.3, voorlopig; DH3 zoals DT4): in een schot ligt de binnenstrook ook onder het papier van het
+        // V339 (ronde 0.9.3; DH3 zoals DT4): in een schot ligt de binnenstrook ook onder het papier van het
         // schot: na de buitenstrook en het buiten bekleden van het deurtje, vóór het schot bekleden
         fase: d.schot ? { [gast]: 1, [d.id]: 3 } : { [gast]: 3, [d.id]: 3 },
         voor: d.schot ? { [gast]: 3, [d.id]: 6 } : { bak: 6, [d.id]: 6 },

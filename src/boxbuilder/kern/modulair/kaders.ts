@@ -126,7 +126,7 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
         if (n.bron.dek?.soort === "schuif") {
           const sk = schuifKant(n.bron.dek, r.netto);
           const md = o.modulair ?? STANDAARD_MODULAIR;
-          // V344 (ronde 0.9.3, voorlopig; zoals LC1 a, MG19 bij de lade): niet naar achter bij de basis scharnier of magneet,
+          // V344 (ronde 0.9.3; zoals LC1 a, MG19 bij de lade): niet naar achter bij de basis scharnier of magneet,
           // daar ligt de rug van de kast (K2)
           const rug = sk === "achter" && (md.basis === "scharnier" || md.basis === "magneet");
           if (r.diepte > 0 || n.niveau !== v.niveaus.length - 1 || !buitenwanden(v, r.netto).some((w) => w.kant === sk) || (md.basis === "bak" && md.deksel) || rug) uit.push({ code: "schuifKant", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak) } });

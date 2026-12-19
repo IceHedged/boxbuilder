@@ -416,7 +416,7 @@ describe("MT52, AR3: het contract van de nieuwe en uitgebreide modules", () => {
   });
 });
 
-describe("27.26 V355 (stap H, paginacontrole, voorlopig; HS4): de lage wand van een schuifdeksel houdt geen strook onder 8", () => {
+describe("27.26 V355 (stap H, paginacontrole; HS4): de lage wand van een schuifdeksel houdt geen strook onder 8", () => {
   it("ddw-003@klein: de uitsparing in WU1 loopt tot het eind (eerst bleef 0,2 staan); de vorm heeft geen dubbele punten", async () => {
     const { matrix093DekDeurWand } = await import("./helpers/composities");
     const o = matrix093DekDeurWand().find((c) => c.id === "modulair-ddw-003@klein")!.maak();

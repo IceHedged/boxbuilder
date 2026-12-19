@@ -263,7 +263,7 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
       // DT5, KH5a (MR25): de lijm voor de aanslag komt binnen in de bak, tegen de wand: een wand die hem bedekt, is laag
       // afgesneden, zoals bij een steun
       if (herzien(c.r) && !strak.length) Object.assign(a, { inBak: true, vanBinnen: true });
-      // V354 (blinde lezer 0.9.3, voorlopig; SF2): de geleiders van een schuifdeksel komen binnen tegen de wand: de lijm
+      // V354 (blinde lezer 0.9.3; SF2): de geleiders van een schuifdeksel komen binnen tegen de wand: de lijm
       // ligt op de binnenkant, dus ook van binnen gezien (eerst zag de lezer de buitenkant van de wand)
       if (s.id.startsWith("geleidersPlaatsen.")) {
         Object.assign(a, { inBak: true, vanBinnen: true });
@@ -515,7 +515,7 @@ function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[
   const celLade = (id: string) => c.r.modulair?.lades?.flatMap((x) => x.exemplaren).find((e) => e.pad === id);
   // KP2 (bouwplan 0.8.6): een dekseltje (beweging `dekseltje.<pad>`) ook; het wordt op de deksteunen gelegd, niet geschoven
   const celDekseltje = (id: string) => c.r.modulair?.kleppen?.flatMap((x) => x.exemplaren).find((e) => `dekseltje.${e.pad}` === id);
-  // V336 (ronde 0.9.3, voorlopig): een valse bodem wordt op haar steunen gelegd (VZ2, zoals een dekseltje); een
+  // V336 (ronde 0.9.3): een valse bodem wordt op haar steunen gelegd (VZ2, zoals een dekseltje); een
   // schuifdeksel en een losse wand heten naar hun soort; het vak is dat van de cel (TS4), niet een getal uit het id
   const celKlep = (id: string) => c.r.modulair?.kleppen?.flatMap((x) => x.exemplaren).find((e) => `vals.${e.pad}` === id || `schuif.${e.pad}` === id);
   const vals = lades.every((l) => l.id.startsWith("vals."));

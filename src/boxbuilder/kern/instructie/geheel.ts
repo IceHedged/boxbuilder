@@ -179,9 +179,9 @@ export function metWatVastzit(beelden: Beeld[], c: GeheelContext): Beeld[] {
   let helemaalOpen: Blok3D[] | undefined;
   // (N57: haaks open, 90°, als het scharnier verder open kan)
   let haaksOpen: Blok3D[] | undefined;
-  // V337 (ronde 0.9.3, voorlopig; BC31): staat in de stand "open" een valklep boven open (VL3), dan draagt het deurtje de doos
+  // V337 (ronde 0.9.3; BC31): staat in de stand "open" een valklep boven open (VL3), dan draagt het deurtje de doos
   let valklepBoven = false;
-  // V348 (ronde 0.9.3, voorlopig; V320, KT1): de onderzijde van een klep met een klepstop komt als laatste, in de cel.
+  // V348 (ronde 0.9.3; V320, KT1): de onderzijde van een klep met een klepstop komt als laatste, in de cel.
   // Dan ligt de doos op haar achterkant en de klep haaks open op de tafel, de onderzijde boven. De scharniersteun
   // draait niet mee: hij zit al vast aan de doos (hoort hier bij de doos)
   const klepOnder = eigen.soort === "klep" && /\.onderzijde$/.test(c.stap.vlak ?? "") && ((c.r.modulair?.kleppen ?? []) as { exemplaren: { blok: string; linten?: unknown[] }[] }[]).some((k) => k.exemplaren.some((e) => (e.linten?.length ?? 0) > 0 && eigenIds.has(e.blok)));
@@ -220,7 +220,7 @@ export function metWatVastzit(beelden: Beeld[], c: GeheelContext): Beeld[] {
     return bc3(m).length + bc31(m).length / 1000;
   };
   const standPer = new Map<Beeld, Mat>();
-  // V347 (ronde 0.9.3, voorlopig; BC30): een beeld waarin het onderdeel geen star geheel is, krijgt niets erbij
+  // V347 (ronde 0.9.3; BC30): een beeld waarin het onderdeel geen star geheel is, krijgt niets erbij
   const mislukt = new Set<Beeld>();
   const uitkomsten = keuzes.map((basis) => bouw(basis));
   if (uitkomsten.length === 1) return uitkomsten[0]!;

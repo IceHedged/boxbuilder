@@ -68,7 +68,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
 }
 
 /**
- * V351 (ronde 0.9.3, voorlopig; KT1, VL2, O-093-10): het eind van het lint van een valklep aan de zijkant ligt op het
+ * V351 (ronde 0.9.3; KT1, VL2, O-093-10): het eind van het lint van een valklep aan de zijkant ligt op het
  * karton dat er langs de as het dichtst bij ligt (de wand, de steun of het schot), niet naast de klep in de lucht: de
  * cel is breder dan de klep. Ten hoogste 20 ver; anders blijft het punt.
  */
@@ -117,7 +117,7 @@ function metBasisKlepstop(r: TemplateResultaat, m: Modulair, keuze: NonNullable<
   const hoek = Math.sign(s.hoek) * ((stop.stopt * Math.PI) / 180);
   const band = (r.band ?? []).map((b) => ({ ...b }));
   voegBandToe({ band }, "klepstop", stop.lengte, LINT.breedte, stop.linten);
-  // V349 (ronde 0.9.3, voorlopig; KT1, KT3, O-093-6): bij de basis scharnier hangt het deksel K3 aan de achterkant en
+  // V349 (ronde 0.9.3; KT1, KT3, O-093-6): bij de basis scharnier hangt het deksel K3 aan de achterkant en
   // staat de bak stil: het lint loopt van de onderkant van K3 (a van de as) naar de binnenkant van de zijwand van de bak
   // (b onder en c vóór de as), links (en rechts bij 2 linten); op K3 4 + p van de wand (het midden van het lint). Bij de
   // basis magneet hangt K4 aan K3: geen punten (O-093-13).
@@ -319,7 +319,7 @@ function metOpeningen(basis: TemplateResultaat, alle: WandOpening[], t: number):
     const onder = uitsparingen.filter((g) => g.y <= EPS).flatMap((g): Punt2[] => [[g.x, 0], [g.x, g.b], [g.x + g.l, g.b], [g.x + g.l, 0]]);
     const boven = uitsparingen.filter((g) => g.y > EPS).reverse().flatMap((g): Punt2[] => [[g.x + g.l, H], [g.x + g.l, g.y], [g.x, g.y], [g.x, H]]);
     const ruw: Punt2[] | undefined = uitsparingen.length ? [[0, 0], ...onder, [L, 0], [L, H], ...boven, [0, H]] : undefined;
-    // V355 (voorlopig): een uitsparing tot het eind van de wand (de lage wand van een schuifdeksel) geeft dubbele en
+    // V355: een uitsparing tot het eind van de wand (de lage wand van een schuifdeksel) geeft dubbele en
     // overbodige punten; alleen dan wordt de vorm opgeruimd (G22)
     const totEind = uitsparingen.some((g) => g.x <= EPS || g.x + g.l >= L - EPS);
     const vorm = ruw && totEind ? schoneVorm(ruw) : ruw;

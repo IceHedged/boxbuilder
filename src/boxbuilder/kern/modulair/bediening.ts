@@ -190,7 +190,7 @@ export function klepKeuzes(o: Ontwerp, pad: string): Keuze<DekSoort>[] {
 }
 
 /**
- * H27.25, SF1, V334 (voorlopig): de chip Schuifdeksel. De schuifkant is afgeleid (V323: een korte wand); is daar geen
+ * H27.25, SF1, V334: de chip Schuifdeksel. De schuifkant is afgeleid (V323: een korte wand); is daar geen
  * buitenwand, dan de eerste buitenwand die kan, in de volgorde voor, rechts, achter, links (de kant wordt dan gekozen).
  */
 export function schuifGereedschap(o: Ontwerp, pad: string): Gereedschap {

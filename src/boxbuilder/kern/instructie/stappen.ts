@@ -416,7 +416,7 @@ function reserve(c: ReceptContext): Beeld[] {
 
 /** LY2: wat de lezer nodig heeft: kartondelen, papier en linnen, hulpmiddelen, droogtijd. */
 /**
- * H27.25, KT1, V320 (V343, voorlopig): de linten van een klepstop in de handleiding, als regel onder "Let op", in de stap
+ * H27.25, KT1, V320 (V343): de linten van een klepstop in de handleiding, als regel onder "Let op", in de stap
  * die het vlak bekleedt waar een eind onder het papier komt. Een klep (V320): eerst de zijkant (de deksteun, het schot of
  * de wand, vóór zijn bekleden), dan de klep in de cel, dan het losse eind op de klep, onder haar onderzijde. Een valklep
  * (het deurtje zit al in de wand): eerst de klep, onder haar binnenzijde; het losse eind op de zijkant.
@@ -443,7 +443,7 @@ function klepstopNotities(c: ReceptContext, vlakId: string | undefined): Tekst[]
       });
       const maat = `${g(LINT.breedte)} × ${g(ks.lengte)}`;
       const n = String(e.linten.length);
-      // V350 (blinde lezer 0.9.3, voorlopig; KT1): bij een valklep gaat het eind dat het eerst bekleed wordt het eerst
+      // V350 (blinde lezer 0.9.3; KT1): bij een valklep gaat het eind dat het eerst bekleed wordt het eerst
       // vast; een schot wordt bekleed vóór het deurtje, dan komt het eind op het schot eerst
       const klepVlak = c.r.bekleding.find((v) => /\.(onderzijde|binnen)$/.test(v.id) && v.blokken.some((b) => b.id === e.blok));
       const klepNr = klepVlak ? c.vlakStap?.get(klepVlak.id) : undefined;
@@ -463,7 +463,7 @@ function klepstopNotities(c: ReceptContext, vlakId: string | undefined): Tekst[]
       }
       for (const [i, x] of gast.entries()) {
         if (!x || !ids.has(x.b.id)) continue;
-        // V350 (blinde lezer 0.9.3, voorlopig; KT1): het eind gaat onder het papier van de kant die naar de cel kijkt:
+        // V350 (blinde lezer 0.9.3; KT1): het eind gaat onder het papier van de kant die naar de cel kijkt:
         // niet bij de buitenkant als een ander vlak de binnenkant van dat karton bekleedt
         const zijde = vlak.blokken.find((b) => b.id === x.b.id)?.zijde;
         if (zijde === "buiten" && c.r.bekleding.some((v) => v !== vlak && v.blokken.some((b) => b.id === x.b.id && b.zijde === "binnen"))) continue;

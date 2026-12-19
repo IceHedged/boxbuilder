@@ -172,7 +172,7 @@ function schottenPerSegment(
     const metBodem = binnen.filter(staatOp);
     return (metBodem.length ? metBodem : binnen).sort((a, x) => a.volume - x.volume)[0];
   };
-  // H27.25, DH2 (V345, voorlopig): een schot met de opening van een deurtje is in stukken gesneden (SK2-g1 …); elk stuk
+  // H27.25, DH2 (V345): een schot met de opening van een deurtje is in stukken gesneden (SK2-g1 …); elk stuk
   // hoort bij de gastheer van het eerste stuk (op de bodem), ook het stuk boven de opening (onder een deksel)
   // (de plaat van zo'n schot heeft de code SG, V332)
   const stukVan = (b: Blok3D) => (b.code.startsWith("SG") ? /^(.+)-g\d+$/.exec(b.id)?.[1] : undefined);

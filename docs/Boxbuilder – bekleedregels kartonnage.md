@@ -2882,7 +2882,7 @@ Alle pasregels gelden **na** het bekleden; de app telt p al mee. Door het afrond
 
 **Stand 0.9.2** (bouwplan 0.9, ronde 0.9.1 "materiaal", versie 0.9.2; de rijen hierboven blijven staan). F8a (eigen borddikte, MR10) is DI1–DI6 en F11c (looprichting en tegenkasjeren, I12) is LP1–LP3 en TG1–TG2, in 27.23; de besluiten in 27.24 (V297–V315; akkoord bij STOP 1, 2 en 3).
 
-**Stand 0.9.3** (bouwplan 0.9, ronde 0.9.2 "dek, deur en wand", versie 0.9.3; de rijen hierboven blijven staan). F1 (klepstop, valse bodem, schuifdeksel, valklep) is KT1–KT4, VZ1–VZ4, SF1–SF4 en VL1–VL3; F4a (deurtje in een schot, 30.2) is DH1–DH4; F11a (losse tussenwand, I3) is LW1–LW4; de bouwstenen lint en geleider zijn LI1, LI2 en GL1; alle in 27.25. De voorlopige besluiten staan in 27.26 (V316–V355; V335 vervallen).
+**Stand 0.9.3** (bouwplan 0.9, ronde 0.9.2 "dek, deur en wand", versie 0.9.3; de rijen hierboven blijven staan). F1 (klepstop, valse bodem, schuifdeksel, valklep) is KT1–KT4, VZ1–VZ4, SF1–SF4 en VL1–VL3; F4a (deurtje in een schot, 30.2) is DH1–DH4; F11a (losse tussenwand, I3) is LW1–LW4; de bouwstenen lint en geleider zijn LI1, LI2 en GL1; alle in 27.25. De besluiten staan in 27.26 (V316–V355; V335 vervallen; akkoord bij STOP 1, 2 en 3).
 
 ### 27.11 Botsingen met het plan en de mockup
 
@@ -3293,7 +3293,7 @@ De gebruiker is akkoord met elk voorstel. Bij V2 geldt: zo laten, en het draagvl
 
 ### 27.25 Dek, deur en wand: lint, geleider, klepstop, valse bodem, schuifdeksel, valklep, deurtje in een schot en losse tussenwand (vanaf 0.9.3)
 
-**Voorstel 0.9.3** (bouwplan 0.9, ronde 0.9.2 "dek, deur en wand", versie 0.9.3; 6.2; keuzes K8, K9 en K10 volgens het voorstel). Bron: F1, F4a, F11a, I2, I3, I4, I5, 30.2. De regels gelden voor de modulaire doos en de Magneetdoos (`herzien`); de oude kaarten veranderen niet tot ronde 0.9.6 (G22). Een bestaande regel gaat voor (E2): waar het bouwplan iets anders zegt, staat het verschil in de regel en in 27.26. Een besluit met een V-nummer staat in 27.26 (W6; voorlopig tot het akkoord van de gebruiker). De test `tests/h27-093.test.ts` rekent elk voorbeeld na (MT50). Schetsen: `docs/0.9.3/schets/`.
+**Voorstel 0.9.3** (bouwplan 0.9, ronde 0.9.2 "dek, deur en wand", versie 0.9.3; 6.2; keuzes K8, K9 en K10 volgens het voorstel). Bron: F1, F4a, F11a, I2, I3, I4, I5, 30.2. De regels gelden voor de modulaire doos en de Magneetdoos (`herzien`); de oude kaarten veranderen niet tot ronde 0.9.6 (G22). Een bestaande regel gaat voor (E2): waar het bouwplan iets anders zegt, staat het verschil in de regel en in 27.26. Een besluit met een V-nummer staat in 27.26 (W6; eerst voorlopig, akkoord bij STOP 1, 2 en 3). De test `tests/h27-093.test.ts` rekent elk voorbeeld na (MT50). Schetsen: `docs/0.9.3/schets/`.
 
 - De voorbeelden rekenen met t = 2, p = 0,2, ts = t + 2p = 2,4, l = 0,3 (de dikte van linnen en lint) en de voorbeelden van 27.13 en 27.20: de **Doos met luikjes** (vak 1: klep KL1 75,5 × 85, scharnier achter, de as 66,7 boven de vloer; vak 3: deurtje DE1 in de voorwand B 244 × 72, opening 70 × 56 van 166 tot 236 en van 8 tot 64), de **Naaidoos** (vak 2: 118,6 × 149,6, Hr = 99,8) en de **Lege basisdoos** (200 × 130 × 70; netto 199,6 × 129,6, Hr = 69,8).
 - De dikte van een dek, een deurtje en een drager is de eigen dikte van 27.23 (zonder veld: t).
@@ -3373,11 +3373,11 @@ De gebruiker is akkoord met elk voorstel. Bij V2 geldt: zo laten, en het draagvl
 | `kern/bestand.ts` (zod) | het schema van 0.9.2 | + de velden hierboven | G21 |
 | Meldingen en weigeringen | `kader-*`, `dikteCel`, … | + `klepstopLus` (KT3), `klepValt` (VL2); weigeringen `klepstopHoek` (KT4), `valsNiveau` (VZ1, VZ4), `schuifKant` (SF1), `valklepSchot` (VL1), `deurSchotKruis` (DH2), `deurSchotCel` (DH4), `losseWandKruis`, `losseWandSchot`, `losseWandDrager` (LW1), elk met reden en remedie (AR10) | 27.25 |
 
-### 27.26 Besluiten 0.9.3 (voorlopig)
+### 27.26 Besluiten 0.9.3
 
-**Voorlopig 0.9.3** (bouwplan 0.9, ronde 0.9.2, W6). Elk besluit staat ook in de tabel "Voorlopig" van `docs/status/0.9.3-dek-deur-wand.md`, met de stap. De gebruiker ziet ze bij STOP 1.
+**Besluiten 0.9.3** (bouwplan 0.9, ronde 0.9.2, W6). Elk besluit was eerst voorlopig en staat ook in de tabel "Voorlopig" van `docs/status/0.9.3-dek-deur-wand.md`, met de stap. Akkoord van de gebruiker: V316–V330 bij STOP 1 (18 december 2026, "Ja"), V331–V347 bij STOP 2 (19 december 2026, "Ja"), V348–V355 bij STOP 3 (19 december 2026, "ja"). V335 is vervallen (G22).
 
-| # | Besluit (voorlopig 0.9.3) | Getal | Regel |
+| # | Besluit 0.9.3 | Getal | Regel |
 | --- | --- | --- | --- |
 | V316 | **Verschil met het bouwplan (KT2).** De formule L = √(a² + b² + 2ab·sin α) met het punt recht onder de as geeft de afstand bij α goed, maar die afstand is het grootst bij 90° (a + b). Een lint voor een hoek boven 90° spant dan al bij 180° − α: de klep stopt op 80° in plaats van 100°. Voorstel: het punt op de zijkant ligt recht onder het punt op de klep in de dichte stand (c = a vóór de as). Dan L = √(a² + b² + c² − 2ac·cos α + 2ab·sin α); de afstand groeit tot 180° − atan(b ÷ a) (135° bij a = b) | a = b = 30, α = 100°: plan 59,77 (stopt op 80,0°); voorstel 69,18 → 69 (stopt op 99,1°) | KT2 |
 | V317 | KT2: a = b = c = 30 (bouwplan); a ten hoogste de diepte van de klep haaks op de as − 20 (het lijmvlak), b + 20 ten hoogste de hoogte van het vlak onder de as; b = c = a. L naar beneden op 0,5 (de klep gaat niet voorbij α); het lint is L + 2 × 20 | valklep 48,5 hoog: a = 28,5 | KT2, VL2 |

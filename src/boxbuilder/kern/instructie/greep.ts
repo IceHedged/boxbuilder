@@ -39,7 +39,7 @@ export function greepStap(c: ReceptContext): Beeld[] {
  * onderzijde, midden op de vrije rand; 15 mm steekt uit. De plaat ligt omgedraaid (de onderzijde boven).
  */
 function lipjeBeelden(uit: Beelden, actie: Blok3D[], rest: Blok3D[]): Beeld[] {
-  // H27.25, LI2 (V342, voorlopig): het lusje van lint (valse bodem, losse wand) gaat zoals het lipje: 10 gelijmd, 10 vrij
+  // H27.25, LI2 (V342): het lusje van lint (valse bodem, losse wand) gaat zoals het lipje: 10 gelijmd, 10 vrij
   const lint = actie.some((b) => b.id.startsWith("lusjeLint."));
   const M = lint ? { lijm: LUSJE_LINT.lijm, vrij: LUSJE_LINT.vrij, dikte: 2 * LINT.dikte } : LIPJE;
   const plaatId = actie[0]!.volgt;
@@ -125,7 +125,7 @@ function uitgevouwen(onder: Blok3D, actie: Blok3D[], anderen: Blok3D[], M: { lij
 function knopBeelden(uit: Beelden, actie: Blok3D[], rest: Blok3D[]): Beeld[] {
   const knop = actie[0]!;
   const plaat = rest.find((b) => b.id === knop.volgt);
-  // V346 (ronde 0.9.3, voorlopig): een gedraaide knop (het deurtje in een schot staat open, DH4) heeft zijn prisma in
+  // V346 (ronde 0.9.3): een gedraaide knop (het deurtje in een schot staat open, DH4) heeft zijn prisma in
   // `vorm`: de as in de wereld is de gedraaide as van het prisma (alleen een rechte draaiing; een deurtje dat 110° open
   // staat, houdt de oude maten, G22)
   const gedraaid = knop.vorm?.prisma ? ([0, 1, 2] as const).find((k) => Math.abs(knop.vorm!.matrix[k * 4 + knop.vorm!.prisma!.as]!) > 0.999) : undefined;
@@ -156,7 +156,7 @@ function knopBeelden(uit: Beelden, actie: Blok3D[], rest: Blok3D[]): Beeld[] {
     voet[as] = naarBuiten > 0 ? knop.min[as] : knop.max[as];
     const normaal: Vec3 = [0, 0, 0];
     normaal[as] = naarBuiten;
-    // V352 (blinde lezer 0.9.3, voorlopig; GP4, DH4): het deurtje staat 90° open, evenwijdig aan het schot ernaast, dat
+    // V352 (blinde lezer 0.9.3; GP4, DH4): het deurtje staat 90° open, evenwijdig aan het schot ernaast, dat
     // het verbergt. Het vlak onder de knop is dan het doel: wat het bedekt, wordt een geest (alleen gedraaid, G22)
     if (gedraaid !== undefined) {
       const index = zijvlakMet(plaat, normaal);

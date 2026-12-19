@@ -57,7 +57,7 @@ function plaatDelen(blokken: Blok3D[]): BeeldDeel[] {
  */
 function boogVan(p: Plaat, u: Gat): Punt2[] {
   const punten = (p.vorm ?? []).filter(([x, y]) => x >= u.x - 1e-6 && x <= u.x + u.l + 1e-6 && y >= u.y - 1e-6 && y <= u.y + u.b + 1e-6);
-  // V355 (voorlopig): een rechthoekige uitsparing tot het eind van de plaat mist in de vorm haar hoek op de rand; die
+  // V355: een rechthoekige uitsparing tot het eind van de plaat mist in de vorm haar hoek op de rand; die
   // komt erbij (een rechthoek, geen boog). Alleen bij minder dan 4 punten, alle op een hoek (G22).
   const hoeken: Punt2[] = [[u.x, u.y], [u.x + u.l, u.y], [u.x + u.l, u.y + u.b], [u.x, u.y + u.b]];
   const isHoek = (q: Punt2) => hoeken.some((h) => Math.abs(h[0] - q[0]) <= 1e-6 && Math.abs(h[1] - q[1]) <= 1e-6);
@@ -118,7 +118,7 @@ export function gatPapierNaBekleden(c: ReceptContext, eerder: Beeld[]): Beeld[] 
     const kant = Object.entries(WAND).find(([, w]) => w === stuk)?.[0];
     return platen.length > 1 && kant ? { wand: `wand.${kant}` } : {};
   };
-  // V340 (ronde 0.9.3, voorlopig): bij schotten bekleden toont elk vel zijn eigen schot (SC4); het schot met het gat (SG)
+  // V340 (ronde 0.9.3): bij schotten bekleden toont elk vel zijn eigen schot (SC4); het schot met het gat (SG)
   // staat dan niet altijd in het laatste beeld van de stap, maar in het laatste beeld met zijn stukken
   const vorigeVan = (plaat: Plaat): Beeld | undefined => {
     if (!plaat.code.startsWith("SG")) return vorige;
@@ -415,7 +415,7 @@ function liggend(c: ReceptContext, plaat: Plaat, id: string, vorige: Beeld, beel
 }
 
 /**
- * V340 (ronde 0.9.3, voorlopig; DH2, BC10): een schot met een gat staat in het laatste beeld van zijn bekleedstap rechtop
+ * V340 (ronde 0.9.3; DH2, BC10): een schot met een gat staat in het laatste beeld van zijn bekleedstap rechtop
  * (de maker houdt het vast, SC6 c). Insnijden en omvouwen gaan dan met het schot plat op de tafel van het recept: de
  * stukken van het werkstuk (en wat eraan vastzit) komen op de plaats van de plaat van het recept, met hun eigen namen.
  * Past geen stand (elk stuk op een stuk van het recept), dan blijven de beelden van het recept zoals zij zijn.
@@ -500,7 +500,7 @@ export function openingSnijden(x: { platen: readonly Plaat[]; stap: number; groe
       const hoofd = i === 0 ? { hoofd: true } : {};
       // HS6, V107 (bouwplan 0.8.7): bij een halve maan (een boog) meet "links" tot het midden, zoals de zin (V48)
       const xm = i >= gaten.length && boogVan(p, o).length !== 4 ? o.x + o.l / 2 : o.x;
-      // V355 (voorlopig): een uitsparing tot het eind van de plaat (de lage wand van een schuifdeksel) heeft geen maat
+      // V355: een uitsparing tot het eind van de plaat (de lage wand van een schuifdeksel) heeft geen maat
       // "links" (de hoek geeft de plaats, zoals de zin); haar maat l staat op haar onderrand (de hoek bovenaan is weggesneden). Alleen dan (G22).
       const aanEind = i >= gaten.length && (o.x <= 1e-6 || o.x + o.l >= p.lengte - 1e-6);
       if (!aanEind) maten.push({ van: W(0, o.y, t), naar: W(xm, o.y, t), waarde: r1(xm), naam: "links", opzij: [0, 0, 1] });
