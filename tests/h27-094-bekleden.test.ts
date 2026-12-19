@@ -1,7 +1,8 @@
 // Bouwplan 0.9, ronde 0.9.3 "vrije vorm" (versie 0.9.4), stap C, deel C2 (MT50): het bekleden van een vrije opening
 // als bouwsteen (VV3, V365, V383, BE4) en de richtlijn van een ingelezen vorm in de inzet (VV7, V368).
 import { describe, expect, it } from "vitest";
-import { gatFlappen, gatLijnen, vrijeOpening, vrijeOpeningFlap, vrijGatLijnen, VRIJE_OPENING } from "../src/boxbuilder/kern/bouwstenen/opening";
+import { gatFlappen, gatLijnen, vrijeOpening, vrijeOpeningFlap, vrijGatLijnen, VRIJE_OPENING, type VrijeOpening } from "../src/boxbuilder/kern/bouwstenen/opening";
+import { leesSvgPad, svgVeelhoek } from "../src/boxbuilder/kern/svgpad";
 import { BOOG_VV2, omtrekVan, type Punt, type Vorm } from "../src/boxbuilder/kern/bouwstenen/vorm";
 import { strookRondom } from "../src/boxbuilder/kern/bekleding/vormen";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
@@ -42,6 +43,37 @@ function plaatsen(omtrek: Punt[], inkepingen: L[]): number[] {
 }
 
 const omtrekLengte = (p: Punt[]) => p.reduce((s, a, i) => s + Math.hypot(p[(i + 1) % p.length]![0] - a[0], p[(i + 1) % p.length]![1] - a[1]), 0);
+
+/**
+ * VV3: het papier in de opening valt in losse flappen uiteen: alle sneden in de opening (inkepingen, sneden, middensneden
+ * en de binnenrand) vormen één samenhangend net (twee lijnen hangen samen als een eind van de een op de ander ligt).
+ */
+function eenNet(v: VrijeOpening): boolean {
+  const br = v.binnenrand ?? [];
+  const lijnen: L[] = [...v.inkepingen, ...v.sneden, ...v.middensneden, ...br.map((a, i) => [a, br[(i + 1) % br.length]!] as L)];
+  const ouder = lijnen.map((_, i) => i);
+  const wortel = (i: number): number => (ouder[i] === i ? i : (ouder[i] = wortel(ouder[i]!)));
+  const op = (p: Punt, [a, b]: L) => {
+    const l2 = (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2;
+    const k = l2 > 0 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / l2)) : 0;
+    return Math.hypot(a[0] + k * (b[0] - a[0]) - p[0], a[1] + k * (b[1] - a[1]) - p[1]) < 1e-5;
+  };
+  lijnen.forEach((a, i) =>
+    lijnen.forEach((b, j) => {
+      if (j > i && (op(a[0], b) || op(a[1], b) || op(b[0], a) || op(b[1], a))) ouder[wortel(i)] = wortel(j);
+    }),
+  );
+  return new Set(lijnen.map((_, i) => wortel(i))).size === 1;
+}
+
+/** SV5: een SVG-pad (in mm) via de parser als vorm met bron "svg" (VV7). */
+function svgVorm(d: string, w: number, h: number, x = 0, y = 0): Vorm {
+  const r = leesSvgPad({ d, width: `${w}mm`, height: `${h}mm`, viewBox: `0 0 ${w} ${h}` });
+  if (!r.ok) throw new Error(r.weigering.reden);
+  const v = svgVeelhoek(r.waarde, w);
+  if (!v.ok) throw new Error(v.weigering.reden);
+  return { vorm: "veelhoek", bron: "svg", x, y, l: v.waarde.l, b: v.waarde.b, punten: v.waarde.punten };
+}
 
 describe("VV3: de flap van een vrije opening (V33, V44; BE4, V383)", () => {
   it("t + o, ten hoogste de helft van de kleinste zijde (V33) en t + de afstand tot de rand − 1 (V44)", () => {
@@ -97,11 +129,15 @@ describe("VV3: het cirkelgat Ø 30 in de wand B (204 × 72)", () => {
       expect(Math.hypot(x[0][0] - 102, x[0][1] - 36)).toBeLessThan(2.61 / 2 + 0.1);
     }
   });
-  it("geen sneden naar hoeken (een cirkel heeft geen hoek)", () => {
+  it("geen sneden naar hoeken (een cirkel heeft geen hoek); de middensnede verbindt de binnenste einden (V-voorstel)", () => {
     expect(v.sneden).toHaveLength(0);
+    // de hele cirkel is flap: de binnenste einden van de 19 inkepingen liggen tot 1,3 naast het midden; een snede verbindt ze
+    expect(v.middensneden).toHaveLength(19);
+    for (const [a, b] of v.middensneden) for (const q of [a, b]) expect(Math.hypot(q[0] - 102, q[1] - 36)).toBeLessThan(2.61 / 2 + 0.1);
+    expect(eenNet(v)).toBe(true);
   });
   it("VRIJE_OPENING: inkepingen om de 5, tot 1 van de rand; een boog: zijden ≤ 3 en ≤ 10°", () => {
-    expect(VRIJE_OPENING).toEqual({ inkeping: 5, totRand: 1, boogZijde: 3, boogHoek: 10 });
+    expect(VRIJE_OPENING).toEqual({ inkeping: 5, totRand: 1, boogZijde: 3, boogHoek: 10, svgAfwijking: 0.5, svgHoek: 45 });
   });
 });
 
@@ -146,17 +182,56 @@ describe("VV3: rechte randen, hoeken en de binnenrand", () => {
       expect(hoeken.some((h) => Math.hypot(h[0] - s[1][0], h[1] - s[1][1]) < 1e-6)).toBe(true);
       expect(lengte(s)).toBeCloseTo(15 * Math.SQRT2, 5);
     }
-    // de binnenrand: de rechthoek 40 − 30 × 30 − 30 = 10 × 0 is leeg
+    // de binnenrand: de rechthoek 40 − 30 × 30 − 30 = 10 × 0 is een lijnstuk (de middenas): geen binnenrand, wel een
+    // middensnede langs die as van 10, zodat de twee lange flappen los van elkaar komen
     expect(v.binnenrand).toBeUndefined();
+    expect(v.middensneden).toHaveLength(1);
+    expect(lengte(v.middensneden[0]!)).toBeCloseTo(10, 5);
+    // de sneden en de middensnede samen scheiden alle flappen
+    expect(eenNet(v)).toBe(true);
+  });
+  it("de staande ovaal 20 × 80 (f = 10, de helft van de kleinste zijde): de middensnede verbindt alle inkepingen", () => {
+    const ovaal: Vorm = { vorm: "ovaal", x: 0, y: 0, l: 20, b: 80 };
+    const v = vrijeOpening(ovaal, t, o, {});
+    expect(v.flap).toBe(10);
+    expect(v.binnenrand).toBeUndefined();
+    expect(v.inkepingen.length).toBe(Math.ceil(omtrekLengte(omtrekVan(ovaal, BOOG_VV2)) / 5 - 1e-9));
+    // elk binnenste eind van een inkeping ligt op de middensnede
+    const einden = v.middensneden.flatMap(([a, b]) => [a, b]);
+    for (const [binnen] of v.inkepingen) expect(einden.some((q) => Math.hypot(q[0] - binnen[0], q[1] - binnen[1]) < 1e-6)).toBe(true);
+    expect(eenNet(v)).toBe(true);
+  });
+  it("met een binnenrand geen middensnede (het papier binnen de flappen gaat weg)", () => {
+    const v = vrijeOpening({ vorm: "ovaal", x: 37.75, y: 42.5, l: 35.5, b: 45 }, t, o, { plaat: { x0: 0, y0: 0, x1: 75.5, y1: 85 } });
+    expect(v.binnenrand).toBeDefined();
+    expect(v.middensneden).toEqual([]);
   });
   it("de binnenrand: wat binnen de flappen ligt, wordt weggesneden (de rechthoek − 2f rondom)", () => {
-    const r: Vorm = { vorm: "rechthoek", x: 0, y: 0, l: 60, b: 40, draai: 90 };
+    const r: Vorm = { vorm: "rechthoek", x: 0, y: 0, l: 60, b: 40, draai: 30 };
     const v = vrijeOpening(r, t, 5, {});
     expect(v.flap).toBe(7);
-    const xs = v.binnenrand!.map((p) => p[0]);
-    const ys = v.binnenrand!.map((p) => p[1]);
-    expect(Math.max(...xs) - Math.min(...xs)).toBeCloseTo(40 - 14, 6);
-    expect(Math.max(...ys) - Math.min(...ys)).toBeCloseTo(60 - 14, 6);
+    const br = v.binnenrand!;
+    const zijden = br.map((a, i) => lengte([a, br[(i + 1) % br.length]!])).sort((a, b) => a - b);
+    expect(zijden).toHaveLength(4);
+    [40 - 14, 40 - 14, 60 - 14, 60 - 14].forEach((z, i) => expect(zijden[i]).toBeCloseTo(z, 6));
+    expect(v.middensneden).toEqual([]);
+  });
+  it("V365, G22: een rechthoek met een draai van 90°, 180° of 270° ligt langs de assen en houdt de lijnen van OP6", () => {
+    const plaat = { x0: 0, y0: 0, x1: 100, y1: 80 };
+    const staand = { x: 35, y: 20, l: 30, b: 40 };
+    const op6 = gatLijnen(staand, gatFlappen(staand, t, o, plaat));
+    for (const draai of [90, 270, -90]) {
+      const v = vrijeOpening({ vorm: "rechthoek", x: 50, y: 40, l: 40, b: 30, draai }, t, o, { plaat });
+      expect(v.vouwlijnen).toEqual(op6.vouwlijnen);
+      expect(v.sneden).toEqual(op6.sneden);
+      expect(v.inkepingen).toEqual([]);
+      expect(v.middensneden).toEqual([]);
+    }
+    const liggend = { x: 30, y: 25, l: 40, b: 30 };
+    const v180 = vrijeOpening({ vorm: "rechthoek", x: 50, y: 40, l: 40, b: 30, draai: 180 }, t, o, { plaat });
+    expect(v180.sneden).toEqual(gatLijnen(liggend, gatFlappen(liggend, t, o, plaat)).sneden);
+    // vrijGatLijnen: het gat (de omvattende rechthoek) met een rechthoek van 90° houdt OP6
+    expect(vrijGatLijnen({ ...staand, vorm: { vorm: "rechthoek", x: 50, y: 40, l: 40, b: 30, draai: 90 } }, t, o, plaat)).toEqual(op6);
   });
   it("H19.4: een hoek groter dan 180° (het karton steekt in de opening) krijgt een inkeping op de bissectrice tot t van het hoekpunt", () => {
     // een L: vijf hoeken onder 180°, één erboven (in 0, 0)
@@ -197,12 +272,105 @@ describe("VV3: rechte randen, hoeken en de binnenrand", () => {
     const gat = { x: 87, y: 21, l: 30, b: 30 };
     expect(vrijGatLijnen(gat, t, o, plaat)).toEqual(gatLijnen(gat, gatFlappen(gat, t, o, plaat)));
     const cirkel: Vorm = { vorm: "cirkel", x: 102, y: 36, l: 30, b: 30 };
+    // 19 inkepingen en 19 middensneden
     const metVorm = vrijGatLijnen({ ...gat, vorm: cirkel }, t, o, plaat);
     expect(metVorm.vouwlijnen).toHaveLength(36);
-    expect(metVorm.sneden).toHaveLength(19);
+    expect(metVorm.sneden).toHaveLength(38);
     const metOmtrek = vrijGatLijnen({ ...gat, omtrek: omtrekVan(cirkel, BOOG_VV2) }, t, o, plaat);
     expect(metOmtrek.vouwlijnen).toHaveLength(36);
-    expect(metOmtrek.sneden).toHaveLength(19);
+    expect(metOmtrek.sneden).toHaveLength(38);
+  });
+  it("vrijGatLijnen: Gat.omtrek (de echte snijlijn, VV2) gaat voor de omtrek uit de vorm", () => {
+    const plaat = { x0: 0, y0: 0, x1: 204, y1: 72 };
+    const cirkel: Vorm = { vorm: "cirkel", x: 102, y: 36, l: 30, b: 30 };
+    // een eigen omtrek: een achthoek (geen boog: zijden van 11,5)
+    const acht = Array.from({ length: 8 }, (_, i) => [102 + 15 * Math.cos((i * Math.PI) / 4), 36 + 15 * Math.sin((i * Math.PI) / 4)] as Punt);
+    const l = vrijGatLijnen({ x: 87, y: 21, l: 30, b: 30, vorm: cirkel, omtrek: acht }, t, o, plaat);
+    expect(l.vouwlijnen).toHaveLength(8);
+    expect(l.vouwlijnen.map(([a]) => a)).toEqual(vrijeOpening(acht, t, o, { plaat, kleinste: 30 }).omtrek);
+  });
+});
+
+describe("VV3, VV7: een vrije opening uit een SVG-pad (de punten van de parser, SV5)", () => {
+  // SV5: een boog uit de parser heeft zijden tot 2 × √(2 r × 0,5) en draait tot 2 acos(1 − 0,5 ÷ r) per punt; de VV2-grenzen
+  // (3 en 10°) herkennen hem niet. Voorstel: een punt is een boogpunt als de cirkel door het punt en zijn buren ten hoogste
+  // 0,5 van de zijden ernaast afwijkt (de tolerantie van SV5) en de rand er ten hoogste 45° draait.
+  const cirkel = (D: number) => svgVorm(`M0 ${D / 2} A${D / 2} ${D / 2} 0 1 0 ${D} ${D / 2} A${D / 2} ${D / 2} 0 1 0 0 ${D / 2} Z`, D, D);
+  for (const D of [30, 60]) {
+    it(`een SVG-cirkel Ø ${D}: ⌈L ÷ 5⌉ inkepingen langs de hele omtrek, geen sneden naar hoeken`, () => {
+      const vorm = cirkel(D);
+      expect(vorm.punten!.some((p, i, r) => lengte([p, r[(i + 1) % r.length]!]) > 3)).toBe(true);
+      const v = vrijeOpening(vorm, t, o, {});
+      expect(v.flap).toBeCloseTo(Math.min(17, D / 2), 1);
+      const L = omtrekLengte(v.omtrek);
+      expect(v.inkepingen).toHaveLength(Math.ceil(L / 5 - 1e-9));
+      expect(v.sneden).toEqual([]);
+      const s = plaatsen(v.omtrek, v.inkepingen);
+      for (let i = 1; i < s.length; i++) expect(s[i]! - s[i - 1]!).toBeCloseTo(L / v.inkepingen.length, 4);
+      for (const x of v.inkepingen) expect(lengte(x)).toBeCloseTo(v.flap - 1, 5);
+      // Ø 30: de flap is de halve kleinste zijde, geen binnenrand: de middensnede maakt elke flap los; Ø 60: een binnenrand
+      if (D === 30) {
+        expect(v.binnenrand).toBeUndefined();
+        expect(eenNet(v)).toBe(true);
+      } else expect(v.binnenrand).toBeDefined();
+    });
+  }
+  it("een SVG-ovaal 20 × 80 (bogen A): alles boog, geen sneden", () => {
+    const v = vrijeOpening(svgVorm("M0 40 A10 40 0 1 0 20 40 A10 40 0 1 0 0 40 Z", 20, 80), t, o, {});
+    expect(v.sneden).toEqual([]);
+    expect(v.inkepingen).toHaveLength(Math.ceil(omtrekLengte(v.omtrek) / 5 - 1e-9));
+    expect(eenNet(v)).toBe(true);
+  });
+  it("een afgeronde rechthoek uit een SVG (60 × 40, r = 10): rechte flappen, inkepingen in de bogen, geen sneden", () => {
+    const d = "M10 0 H50 A10 10 0 0 1 60 10 V30 A10 10 0 0 1 50 40 H10 A10 10 0 0 1 0 30 V10 A10 10 0 0 1 10 0 Z";
+    const vorm = svgVorm(d, 60, 40);
+    const v = vrijeOpening(vorm, t, 5, {});
+    expect(v.flap).toBe(7);
+    expect(v.sneden).toEqual([]);
+    // een boog van r = 10 (15,7): ⌈15,7 ÷ 5⌉ = 4, dus 3 binnen de boog en één op elke aansluiting: 5 per hoek
+    expect(v.inkepingen).toHaveLength(4 * 5);
+    // geen inkeping langs een rechte zijde: elke inkeping komt op de rand in een hoek van 10 × 10 (de boog)
+    for (const x of v.inkepingen) {
+      const r = opRand(x);
+      expect(Math.max(30 - Math.abs(r[0]), 20 - Math.abs(r[1]))).toBeLessThan(10 + 1e-6);
+    }
+    expect(v.binnenrand).toBeDefined();
+  });
+  it("een SVG met rechte zijden (het kruis): sneden naar de hoeken, inkepingen alleen op de bissectrice van de hoeken > 180°", () => {
+    const v = vrijeOpening(svgVorm("M20 0 h20 v20 h20 v20 h-20 v20 h-20 v-20 h-20 v-20 h20 z", 60, 60), t, 5, {});
+    expect(v.inkepingen).toEqual([]);
+    expect(v.vouwlijnen).toHaveLength(12);
+    expect(v.sneden).toHaveLength(12);
+  });
+  it("vrijGatLijnen met een SVG-vorm: dezelfde lijnen als vrijeOpening", () => {
+    const vorm = cirkel(30);
+    const g = vrijGatLijnen({ x: -15, y: -15, l: 30, b: 30, vorm }, t, o);
+    const v = vrijeOpening(vorm, t, o, { kleinste: 30 });
+    expect(g.sneden.length).toBe(v.inkepingen.length + v.middensneden.length);
+  });
+});
+
+describe("VV3: de grenzen van de bouwsteen (OP3 en VV5 weigeren dit vooraf)", () => {
+  it("een vorm groter dan de plaat: flap 0, de binnenrand is de omtrek zelf (niets buiten de omtrek), geen inkepingen", () => {
+    expect(vrijeOpeningFlap(200, t, o, -50)).toBe(0);
+    const v = vrijeOpening({ vorm: "cirkel", x: 50, y: 50, l: 200, b: 200 }, t, o, { plaat: { x0: 0, y0: 0, x1: 100, y1: 100 } });
+    expect(v.flap).toBe(0);
+    expect(v.inkepingen).toEqual([]);
+    expect(v.sneden).toEqual([]);
+    const xs = v.binnenrand!.map((p) => p[0]);
+    expect(Math.min(...xs)).toBeGreaterThanOrEqual(-50 - 1e-6);
+    expect(Math.max(...xs)).toBeLessThanOrEqual(150 + 1e-6);
+  });
+  it("een lege vorm (minder dan 3 punten of geen oppervlak): geen lijnen, flap 0", () => {
+    for (const p of [[], [[0, 0], [10, 0]], [[0, 0], [10, 0], [20, 0]]] as Punt[][]) {
+      const v = vrijeOpening(p, t, o, {});
+      expect(v.flap).toBe(0);
+      expect(v.vouwlijnen).toEqual([]);
+      expect(v.inkepingen).toEqual([]);
+      expect(v.sneden).toEqual([]);
+      expect(v.middensneden).toEqual([]);
+      expect(v.binnenrand).toBeUndefined();
+    }
   });
 });
 
@@ -215,7 +383,8 @@ describe("VV3 in de uitslag: de strook rondom met een vrij gat (bekleding/vormen
     expect(s.contour).toEqual(gewoon.contour);
     expect(s.vouwlijnen.length).toBe(gewoon.vouwlijnen.length + 36);
     expect(s.gatRanden).toHaveLength(36);
-    expect(s.naDrogenSnijden.length).toBe(gewoon.naDrogenSnijden.length + 19);
+    // 19 inkepingen en 19 middensneden
+    expect(s.naDrogenSnijden.length).toBe(gewoon.naDrogenSnijden.length + 38);
     // de cirkel in de strook: x van rechts naar links (MD15), y naar beneden; het midden op 100 van de linkerrand van de wand voor
     const xs = s.gatRanden!.map((l) => l.van.x);
     const ys = s.gatRanden!.map((l) => l.van.y);
@@ -226,6 +395,11 @@ describe("VV3 in de uitslag: de strook rondom met een vrij gat (bekleding/vormen
     const oud = strookRondom("buiten", 200, 130, m, { openingen: [{ wand: "voor", z0: 10, z1: 50, x0: 60, x1: 120 }] })[0]!;
     const rechthoek = strookRondom("buiten", 200, 130, m, { openingen: [{ wand: "voor", z0: 10, z1: 50, x0: 60, x1: 120, vorm: { vorm: "rechthoek", x: 90, y: 30, l: 60, b: 40 } }] })[0]!;
     expect(rechthoek).toEqual(oud);
+    // V365: een draai van 180° (of 90° met l en b omgewisseld) ligt ook langs de assen
+    const r180 = strookRondom("buiten", 200, 130, m, { openingen: [{ wand: "voor", z0: 10, z1: 50, x0: 60, x1: 120, vorm: { vorm: "rechthoek", x: 90, y: 30, l: 60, b: 40, draai: 180 } }] })[0]!;
+    expect(r180).toEqual(oud);
+    const r90 = strookRondom("buiten", 200, 130, m, { openingen: [{ wand: "voor", z0: 10, z1: 50, x0: 60, x1: 120, vorm: { vorm: "rechthoek", x: 90, y: 30, l: 40, b: 60, draai: 90 } }] })[0]!;
+    expect(r90).toEqual(oud);
   });
 });
 

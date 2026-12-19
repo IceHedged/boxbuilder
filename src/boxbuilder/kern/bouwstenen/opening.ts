@@ -5,6 +5,7 @@
 import type { Tekst } from "../instructie/handeling";
 import type { Blok3D, Vec3 } from "../ruimte";
 import type { Gat, Plaat, Rechthoek } from "./karton";
+import { SVG } from "../svgpad";
 import { BOOG_VV2, omtrekVan, verschuifOmtrek, verschuivingKan, type Punt, type Vorm } from "./vorm";
 
 /** H30, OP3 (voorstel V17): gat tot de rand 8 (ook een uitsparing tot een zijrand); tussen twee openingen 10; kleinste opening 20. */
@@ -264,9 +265,22 @@ function verstekVan(g: Pick<Gat, "l" | "b">, f: Flappen): { links: number; recht
 /**
  * H27.27, VV3 (V365): de vrije opening. `inkeping`: de inkepingen langs een boog ten hoogste 5 uit elkaar; `totRand`: een
  * inkeping stopt 1 van de rand van het karton; `boogZijde` en `boogHoek`: een zijde hoort bij een boog als zij niet langer
- * is dan 3 en als zij aan een boogpunt ten hoogste 10° draait (VV2: de stappen van een boog).
+ * is dan 3 en als zij aan een boogpunt ten hoogste 10° draait (VV2: de stappen van een boog). VV7, SV5 (voorstel): bij een
+ * vorm uit het SVG-pad is een punt een boogpunt als de cirkel door het punt en zijn buren ten hoogste `svgAfwijking` (de
+ * grootste tolerantie van SV5) van de zijden ernaast afwijkt en de rand er ten hoogste `svgHoek`° draait.
  */
-export const VRIJE_OPENING = { inkeping: 5, totRand: 1, boogZijde: 3, boogHoek: 10 } as const;
+export const VRIJE_OPENING = { inkeping: 5, totRand: 1, boogZijde: 3, boogHoek: 10, svgAfwijking: SVG.tolerantie.eind, svgHoek: 45 } as const;
+
+/**
+ * VV3, V365, OP6: een rechthoek die langs de assen ligt (geen draai, of een veelvoud van 90°) is het gat van OP6. Geeft
+ * de maat langs de assen (bij 90° en 270° l en b omgewisseld); anders undefined.
+ */
+export function rechthoekLangsAssen(v: Vorm | undefined): { l: number; b: number } | undefined {
+  if (!v || v.vorm !== "rechthoek") return undefined;
+  const k = (v.draai ?? 0) / 90;
+  if (Math.abs(k - Math.round(k)) > 1e-9) return undefined;
+  return Math.abs(Math.round(k)) % 2 === 1 ? { l: v.b, b: v.l } : { l: v.l, b: v.b };
+}
 
 /**
  * VV3 (V33, V44); BE4, V383: de flap van een vrije opening, één flap rondom: `diepte` + o (de diepte is t van de plaat;
@@ -275,7 +289,8 @@ export const VRIJE_OPENING = { inkeping: 5, totRand: 1, boogZijde: 3, boogHoek: 
  * bed van een plateau, BE4).
  */
 export function vrijeOpeningFlap(kleinste: number, t: number, o: number, afstand?: number, diepte: number = t): number {
-  return r6(Math.min(diepte + o, kleinste / 2, afstand === undefined ? Infinity : diepte + afstand - 1));
+  // (een vorm groter dan de plaat: geen flap; OP3 en VV5 weigeren dat vooraf)
+  return r6(Math.max(0, Math.min(diepte + o, kleinste / 2, afstand === undefined ? Infinity : diepte + afstand - 1)));
 }
 
 /** VV3: de opties van een vrije opening. */
@@ -288,6 +303,10 @@ export interface VrijeOpeningOpties {
   diepte?: number;
   /** V33: de kleinste zijde van de omvattende rechthoek (bij een omtrek zonder vorm: de omvattende rechthoek van de punten). */
   kleinste?: number;
+  /** VV7, SV5: de punten komen uit het SVG-pad (bij een vorm: `bron: "svg"`); de bogen volgen de regel van SV5. */
+  svg?: boolean;
+  /** VV3: de punten zijn een cirkel of een ovaal (helemaal boog; bij een vorm: uit `vorm`). */
+  rond?: boolean;
 }
 
 /** VV3: de lijnen van een vrije opening in het papier, in de assen van de vorm (of van de gegeven omtrek). */
@@ -307,6 +326,12 @@ export interface VrijeOpening {
   sneden: [P2, P2][];
   /** Wat binnen de flappen ligt, wordt weggesneden: de rand daarvan (gesloten). Geen: de flappen sluiten (de cirkel). */
   binnenrand?: P2[];
+  /**
+   * VV3 (voorstel): zonder binnenrand (de flappen raken elkaar: de cirkel, of een flap van de halve kleinste zijde) verbindt
+   * een snede de binnenste einden van de inkepingen en de sneden, in de volgorde langs de omtrek; bij een rechthoek is dat
+   * de middenas. Zo komt elke flap los. Met een binnenrand leeg.
+   */
+  middensneden: [P2, P2][];
 }
 
 const opp = (p: readonly P2[]) => p.reduce((s, a, i) => s + a[0] * p[(i + 1) % p.length]![1] - p[(i + 1) % p.length]![0] * a[1], 0) / 2;
@@ -343,31 +368,39 @@ function knip(p: P2[], a: P2, b: P2): P2[] {
  * H27.27, VV3 (V365; BE4, V383): het bekleden van een vrije opening (een vrij gat, een venster, het gat van een plateau).
  * Het papier in de opening wordt van het midden uit ingesneden; de omtrek is de vouwlijn.
  * - De flap: `vrijeOpeningFlap` (één flap rondom).
- * - Een rechte rand: één flap (OP6). Een rechthoek zonder draai blijft het gat van OP6: dezelfde lijnen (V365, G22).
- * - Een boog (cirkel en ovaal helemaal; anders een rij zijden van ten hoogste 3 met boogpunten van ten hoogste 10°, VV2):
+ * - Een rechte rand: één flap (OP6). Een rechthoek langs de assen (geen draai of een veelvoud van 90°) blijft het gat van
+ *   OP6: dezelfde lijnen (V365, G22).
+ * - Een boog (cirkel en ovaal helemaal; anders een rij zijden van ten hoogste 3 met boogpunten van ten hoogste 10°, VV2;
+ *   bij de punten van het SVG-pad de regel van SV5, zie `VRIJE_OPENING`):
  *   n = ⌈lengte ÷ 5⌉ inkepingen, gelijk verdeeld langs de boog, elk loodrecht op de rand, van de diepte van de flap tot 1
  *   van de rand. Een gesloten boog begint op het eerste punt van de omtrek; een open boog heeft ook een inkeping op elk
  *   eind dat geen hoek is (de aansluiting op een rechte rand).
  * - Een hoek kleiner dan 180°: één snede tot de hoek (V46); groter dan 180°: een inkeping op de bissectrice tot t (H19.4).
- * - Het papier binnen de flappen wordt weggesneden (`binnenrand`).
+ * - Het papier binnen de flappen wordt weggesneden (`binnenrand`); raken de flappen elkaar, dan verbindt de middensnede
+ *   de binnenste einden (`middensneden`).
+ * - Een lege vorm (minder dan 3 punten, geen oppervlak) geeft geen lijnen; de flap is nooit kleiner dan 0.
  * `vorm`: x en y het midden (VV1); of de punten van de omtrek zelf (in de assen van de uitslag).
  */
 export function vrijeOpening(vorm: Vorm | readonly P2[], t: number, o: number, opties: VrijeOpeningOpties = {}): VrijeOpening {
   const diepte = opties.diepte ?? t;
   const isVorm = !Array.isArray(vorm);
   const v = isVorm ? (vorm as Vorm) : undefined;
-  // V365, G22: een rechthoek zonder draai is het gat van OP6 (de flap per zijde, de diagonalen)
-  if (v && v.vorm === "rechthoek" && !v.draai) {
-    const gat: Gat = { x: r6(v.x - v.l / 2), y: r6(v.y - v.b / 2), l: v.l, b: v.b };
+  // V365, G22: een rechthoek langs de assen (geen draai of een veelvoud van 90°) is het gat van OP6 (de flap per zijde, de
+  // diagonalen)
+  const langs = rechthoekLangsAssen(v);
+  if (v && langs) {
+    const gat: Gat = { x: r6(v.x - langs.l / 2), y: r6(v.y - langs.b / 2), l: langs.l, b: langs.b };
     const a = opties.afstand;
     const plaat = a !== undefined ? { x0: gat.x - a, y0: gat.y - a, x1: gat.x + gat.l + a, y1: gat.y + gat.b + a } : opties.plaat;
     const f = gatFlappen(gat, diepte, o, plaat);
     const l = gatLijnen(gat, f);
     const omtrek: P2[] = [[gat.x, gat.y], [gat.x + gat.l, gat.y], [gat.x + gat.l, gat.y + gat.b], [gat.x, gat.y + gat.b]];
-    return { flap: Math.min(f.onder, f.boven, f.links, f.rechts), omtrek: omtrek.map(([x, y]) => [r6(x), r6(y)]), vouwlijnen: l.vouwlijnen, inkepingen: [], sneden: l.sneden };
+    return { flap: Math.min(f.onder, f.boven, f.links, f.rechts), omtrek: omtrek.map(([x, y]) => [r6(x), r6(y)]), vouwlijnen: l.vouwlijnen, inkepingen: [], sneden: l.sneden, middensneden: [] };
   }
   const p = schoon(v ? omtrekVan(v, BOOG_VV2) : (vorm as readonly P2[]));
   const n = p.length;
+  // een lege vorm (minder dan 3 punten of geen oppervlak): geen lijnen (OP3 en VV5 weigeren dat vooraf)
+  if (n < 3 || opp(p) <= 1e-9) return { flap: 0, omtrek: p.map(([x, y]) => [r6(x), r6(y)]), vouwlijnen: [], inkepingen: [], sneden: [], middensneden: [] };
   const xs = p.map((q) => q[0]);
   const ys = p.map((q) => q[1]);
   const kader = { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
@@ -392,22 +425,47 @@ export function vrijeOpening(vorm: Vorm | readonly P2[], t: number, o: number, o
     const d2 = [z2.b[0] - z2.a[0], z2.b[1] - z2.a[1]];
     return Math.atan2(d1[0]! * d2[1]! - d1[1]! * d2[0]!, d1[0]! * d2[0]! + d1[1]! * d2[1]!);
   });
-  // VV3, VV2: welke zijden bij een boog horen. Een cirkel en een ovaal: alle; een rechthoek: geen; anders een zijde van
-  // ten hoogste 3 (een boog heeft geen langere zijden)
-  const rond = v?.vorm === "cirkel" || v?.vorm === "ovaal";
-  const boog = zijde.map((z) => rond || (v?.vorm !== "rechthoek" && z.l <= VRIJE_OPENING.boogZijde + 1e-6));
+  // VV3, VV2: welke punten op een boog liggen. Een cirkel en een ovaal: alle; een rechthoek: geen. Anders (VV2) een punt
+  // tussen twee zijden van ten hoogste 3 dat ten hoogste 10° draait. VV7, SV5 (voorstel): de punten van de parser hebben
+  // langere zijden en grotere stappen (tot 2 acos(1 − 0,5 ÷ r)); daar is een punt een boogpunt als de cirkel door het
+  // punt en zijn buren ten hoogste 0,5 van de zijden ernaast afwijkt en de rand er ten hoogste 45° draait
+  const rond = opties.rond ?? (v?.vorm === "cirkel" || v?.vorm === "ovaal");
+  const svg = opties.svg ?? v?.bron === "svg";
   const grens = (VRIJE_OPENING.boogHoek * Math.PI) / 180 + 1e-6;
+  const svgGrens = (VRIJE_OPENING.svgHoek * Math.PI) / 180 + 1e-6;
+  const boogpunt = p.map((_, i) => {
+    if (rond) return true;
+    if (v?.vorm === "rechthoek") return false;
+    const z1 = zijde[(i - 1 + n) % n]!;
+    const z2 = zijde[i]!;
+    const d = Math.abs(draai[i]!);
+    if (!svg) return z1.l <= VRIJE_OPENING.boogZijde + 1e-6 && z2.l <= VRIJE_OPENING.boogZijde + 1e-6 && d <= grens;
+    // een punt op een rechte lijn (een gesplitste zijde) is geen boogpunt
+    if (d < 1e-6 || d > svgGrens) return false;
+    // de straal van de cirkel door de drie punten (R = abc ÷ 4A, met sin(draai) = 2A ÷ (a·b)) en de pijl van elke zijde
+    const c = Math.hypot(z2.b[0] - z1.a[0], z2.b[1] - z1.a[1]);
+    const R = c / (2 * Math.sin(d));
+    const pijl = (l: number) => R - Math.sqrt(Math.max(0, R * R - (l * l) / 4));
+    return Math.max(pijl(z1.l), pijl(z2.l)) <= VRIJE_OPENING.svgAfwijking + 1e-6;
+  });
+  // een zijde hoort bij een boog als een van haar einden een boogpunt is
+  const boog = zijde.map((_, i) => boogpunt[i]! || boogpunt[(i + 1) % n]!);
   type Soort = "boog" | "eind" | "hoek" | "recht";
   const soort: Soort[] = p.map((_, i) => {
     const b1 = boog[(i - 1 + n) % n]!;
     const b2 = boog[i]!;
     const d = Math.abs(draai[i]!);
-    if (rond) return "boog";
-    if (b1 && b2 && d <= grens) return "boog";
+    if (boogpunt[i]) return "boog";
     if (!b1 && !b2 && d < 1e-9) return "recht";
-    if (b1 !== b2 && d <= grens) return "eind";
+    // de aansluiting van een boog op een rechte rand: de rand draait er niet meer dan in het boogpunt ernaast (glad)
+    const buur = b1 ? (i - 1 + n) % n : (i + 1) % n;
+    if (b1 !== b2 && d <= Math.max(grens, Math.abs(draai[buur]!) + 1e-6)) return "eind";
     return "hoek";
   });
+  // de plaats langs de omtrek (vanaf het eerste punt) van elk punt: de volgorde van de middensnede
+  const plaats: number[] = [];
+  zijde.reduce((s, z, i) => ((plaats[i] = s), s + z.l), 0);
+  const binnenEinden: { s: number; q: P2 }[] = [];
   const inkepingen: [P2, P2][] = [];
   const sneden: [P2, P2][] = [];
   // de bissectrice naar binnen in punt i (het gemiddelde van de twee normalen) en het snijpunt van de verschoven zijden
@@ -420,22 +478,27 @@ export function vrijeOpening(vorm: Vorm | readonly P2[], t: number, o: number, o
     return { e: [m[0] / lm, m[1] / lm] as P2, diep: (d: number) => (d * lm) / (1 + cos) };
   };
   // VV3: een inkeping loodrecht op de rand, van de diepte van de flap tot 1 van de rand
-  const inkeping = (q: P2, e: P2) => {
+  const inkeping = (q: P2, e: P2, s: number) => {
     if (f <= VRIJE_OPENING.totRand + 1e-9) return;
-    inkepingen.push([punt([q[0] + f * e[0], q[1] + f * e[1]]), punt([q[0] + VRIJE_OPENING.totRand * e[0], q[1] + VRIJE_OPENING.totRand * e[1]])]);
+    const binnen = punt([q[0] + f * e[0], q[1] + f * e[1]]);
+    inkepingen.push([binnen, punt([q[0] + VRIJE_OPENING.totRand * e[0], q[1] + VRIJE_OPENING.totRand * e[1]])]);
+    binnenEinden.push({ s, q: binnen });
   };
   // de hoeken en de einden van een boog
   p.forEach((q, i) => {
     const s = soort[i]!;
-    if (s === "eind") inkeping(q, bissectrice(i).e);
+    if (s === "eind") inkeping(q, bissectrice(i).e, plaats[i]!);
     if (s !== "hoek") return;
     const b = bissectrice(i);
     const diep = b.diep(f);
+    if (diep <= 1e-9) return;
     const binnen: P2 = [q[0] + diep * b.e[0], q[1] + diep * b.e[1]];
     // V46: een hoek kleiner dan 180° (gezien vanuit de opening): één snede van de binnenrand tot de hoek
     if (draai[i]! > 0) sneden.push([punt(binnen), punt(q)]);
     // H19.4: een hoek groter dan 180° (het karton steekt in de opening): een inkeping op de bissectrice tot t van het hoekpunt
     else if (diep > t + 1e-9) sneden.push([punt(binnen), punt([q[0] + t * b.e[0], q[1] + t * b.e[1]])]);
+    else return;
+    binnenEinden.push({ s: plaats[i]!, q: punt(binnen) });
   });
   // VV3: de bogen: een rij zijden tussen twee punten die geen boogpunt zijn (of rondom: een gesloten boog)
   const opBoog = (begin: number, aantal: number, gesloten: boolean) => {
@@ -449,11 +512,11 @@ export function vrijeOpening(vorm: Vorm | readonly P2[], t: number, o: number, o
         const i = (begin + m) % n;
         const z = zijde[i]!;
         if (s <= 1e-9) {
-          inkeping(z.a, bissectrice(i).e);
+          inkeping(z.a, bissectrice(i).e, plaats[i]!);
           break;
         }
         if (s < z.l - 1e-9 || m === aantal - 1) {
-          inkeping([z.a[0] + ((z.b[0] - z.a[0]) * s) / z.l, z.a[1] + ((z.b[1] - z.a[1]) * s) / z.l], z.n);
+          inkeping([z.a[0] + ((z.b[0] - z.a[0]) * s) / z.l, z.a[1] + ((z.b[1] - z.a[1]) * s) / z.l], z.n, plaats[i]! + s);
           break;
         }
         s -= z.l;
@@ -481,6 +544,19 @@ export function vrijeOpening(vorm: Vorm | readonly P2[], t: number, o: number, o
     const r = schoon(q.map(punt));
     if (r.length >= 3 && opp(r) > 1e-6) binnenrand = r;
   } else if (verschuivingKan(p as Punt[], -f)) binnenrand = verschuifOmtrek(p as Punt[], -f).map(punt);
+  // VV3 (voorstel): geen binnenrand (de flappen raken elkaar): de middensnede verbindt de binnenste einden, in de volgorde
+  // langs de omtrek (bij een rechthoek van de halve kleinste zijde de middenas)
+  const middensneden: [P2, P2][] = [];
+  if (!binnenrand) {
+    const e: P2[] = [];
+    for (const { q } of [...binnenEinden].sort((a, b) => a.s - b.s)) {
+      const w = e[e.length - 1];
+      if (!w || Math.hypot(q[0] - w[0], q[1] - w[1]) > 1e-6) e.push(q);
+    }
+    while (e.length > 1 && Math.hypot(e[0]![0] - e[e.length - 1]![0], e[0]![1] - e[e.length - 1]![1]) <= 1e-6) e.pop();
+    if (e.length === 2) middensneden.push([e[0]!, e[1]!]);
+    else if (e.length > 2) e.forEach((a, i) => middensneden.push([a, e[(i + 1) % e.length]!]));
+  }
   const omtrek = p.map(punt);
   return {
     flap: f,
@@ -489,6 +565,7 @@ export function vrijeOpening(vorm: Vorm | readonly P2[], t: number, o: number, o
     inkepingen,
     sneden,
     ...(binnenrand ? { binnenrand } : {}),
+    middensneden,
   };
 }
 
@@ -498,10 +575,19 @@ export function vrijeOpening(vorm: Vorm | readonly P2[], t: number, o: number, o
  * omtrek (of een rechthoek zonder draai) houdt precies gatLijnen van OP6 (G22).
  */
 export function vrijGatLijnen(gat: Gat, t: number, o: number, plaat?: PlaatRand): { vouwlijnen: [P2, P2][]; sneden: [P2, P2][] } {
-  const vorm = gat.vorm ?? (gat.omtrek ? undefined : null);
-  if (vorm === null || (vorm && vorm.vorm === "rechthoek" && !vorm.draai)) return gatLijnen(gat, gatFlappen(gat, t, o, plaat, gat.zonderFlap));
-  const v = vrijeOpening(vorm ?? gat.omtrek!, t, o, { ...(plaat ? { plaat } : {}), kleinste: vorm ? Math.min(vorm.l, vorm.b) : Math.min(gat.l, gat.b) });
-  return { vouwlijnen: v.vouwlijnen, sneden: [...v.inkepingen, ...v.sneden, ...(v.binnenrand ?? []).map((a, i, r) => [a, r[(i + 1) % r.length]!] as [P2, P2])] };
+  const vorm = gat.vorm;
+  // V365, G22: zonder vorm en zonder omtrek, of een rechthoek langs de assen: OP6 (x, y, l, b zijn de omvattende rechthoek)
+  if ((!vorm && !gat.omtrek) || rechthoekLangsAssen(vorm)) return gatLijnen(gat, gatFlappen(gat, t, o, plaat, gat.zonderFlap));
+  // VV2: de echte snijlijn (Gat.omtrek) gaat voor de omtrek uit de vorm; V33 rekent met de vorm (vóór de draai)
+  const bron = gat.omtrek ?? vorm!;
+  const v = vrijeOpening(bron, t, o, { ...(plaat ? { plaat } : {}), kleinste: vorm ? Math.min(vorm.l, vorm.b) : Math.min(gat.l, gat.b), svg: vorm?.bron === "svg", rond: vorm?.vorm === "cirkel" || vorm?.vorm === "ovaal" });
+  return { vouwlijnen: v.vouwlijnen, sneden: vrijeSneden(v) };
+}
+
+/** VV3, V47: alles wat na het drogen gesneden wordt: de inkepingen, de sneden, de middensneden en de binnenrand. */
+export function vrijeSneden(v: VrijeOpening): [P2, P2][] {
+  const br = v.binnenrand ?? [];
+  return [...v.inkepingen, ...v.sneden, ...v.middensneden, ...br.map((a, i) => [a, br[(i + 1) % br.length]!] as [P2, P2])];
 }
 
 /**
