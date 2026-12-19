@@ -13,7 +13,7 @@ import { BASIS_KLEP, klepSteunHoek, vrijeZijde } from "./module/klep";
 import { dekGreep } from "./grepen";
 import { vensterMinimum } from "./module/venster";
 import { spiegelPlan, spiegelSoort } from "./module/acrylspiegel";
-import { PLATEAU_REGELS } from "./module/plateau";
+import { PLATEAU_REGELS, plateauTeHoog } from "./module/plateau";
 
 /**
  * GP3, V86, H30 OP3 (bouwplan 0.8.6, stap K): de halve maan of duimuitsparing (straal r, midden in de bovenrand) past in
@@ -111,7 +111,7 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
       // H27.27, BE1, V372, V387 (0.9.4): het plateau van grijsbord: alleen in een cel van de doos (niet in een losse bak
       // of een eigen ruimte), met een vloer (de bodem of een tussenbodem, zoals IZ12), niet in een vak met een valse
       // bodem, niet naast een losse wand en niet met een deurtje (voorstel bij V372: de aanslag DT5) (plateauCel; vóór valsNiveau: één oorzaak, één melding). Daarna BE2 (een bed
-      // heeft ten minste 2 lagen), BE3 (het voorwerp ten hoogste Hc − 3) en OP3 (het gat ten minste 8 tot de rand)
+      // heeft ten minste 2 lagen), BE3 en V403 (het voorwerp ten hoogste Hc − 3; bij een bed met de echte bovenkant P) en OP3 (het gat ten minste 8 tot de rand)
       for (const n of v.niveaus) {
         const pl = plateauIn(n.bron);
         if (!pl) continue;
@@ -121,7 +121,8 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
         const losseWand = (r.bron.losseWanden ?? []).some((i) => v.rij === i || v.rij === i + 1);
         if (r.pad !== "" || n.bron.ruimte || n.bron.deur || zonderVloer || vals || losseWand || !n.plateau) uit.push({ code: "plateauCel", pad: n.pad, waarden });
         else if (pl.type === "bed" && pl.lagen < 2) uit.push({ code: "plateauLagen", pad: n.pad, waarden });
-        else if (n.plateau.maten.h > n.plateau.maten.Hc - PLATEAU_REGELS.vrij + eps) uit.push({ code: "plateauHoog", pad: n.pad, waarden });
+        // BE3, V403: bij een bed met de echte bovenkant P
+        else if (plateauTeHoog(n.plateau.maten, eps)) uit.push({ code: "plateauHoog", pad: n.pad, waarden });
         else if (n.plateau.maten.gatRand !== undefined && n.plateau.maten.gatRand < PLATEAU_REGELS.rand - eps) uit.push({ code: "plateauGat", pad: n.pad, waarden });
       }
       // H27.25, VZ1, VZ4 (V324): een valse bodem ligt op niveau 1, met precies één niveau erboven; niveau 1 heeft geen

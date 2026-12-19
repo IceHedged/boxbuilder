@@ -1,5 +1,5 @@
 // Bouwplan 0.9, ronde 0.9.3 "vrije vorm" (versie 0.9.4), stap C, deel C5: het plateau van grijsbord met een bed (BE1–BE5;
-// V372, V373, V379, V380, V382, V383, V387). MT50: eerst rood (er was nog geen module plateau). De voorbeelden van 27.27
+// V372, V373, V379, V380, V382, V383, V387; deel C9: V402, V403). MT50: eerst rood (er was nog geen module plateau). De voorbeelden van 27.27
 // (de Naaidoos, vak 2, met het flesje) komen uit de echte uitvoer: `cellenVan`, `kaderFouten`, `pasToe`,
 // `berekenTemplate`, de stuklijst, de kartonindeling, de uitslag, het bouwplan en het contract.
 import { existsSync } from "node:fs";
@@ -13,12 +13,12 @@ import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import { MODULAIR } from "../src/boxbuilder/kern/modulair/bouw";
 import { STANDAARD_VOORWERPEN } from "../src/boxbuilder/kern/voorwerpen";
-import { plateauFlap, plateauMaten, plateauPlaat, plateauUitsnede, PLATEAU_REGELS } from "../src/boxbuilder/kern/modulair/module/plateau";
+import { plateauFlap, plateauMaten, plateauPlaat, plateauSpeling, plateauUitsnede, PLATEAU_REGELS } from "../src/boxbuilder/kern/modulair/module/plateau";
 import { PLATEAU } from "../src/boxbuilder/kern/modulair/soorten";
 import { MODULES } from "../src/boxbuilder/kern/modulair/register";
 import { contractFouten } from "../src/boxbuilder/kern/modulair/contract";
 import { invarianten } from "../src/boxbuilder/kern/invarianten";
-import { onderdelenVan } from "../src/boxbuilder/kern/onderdelen";
+import { onderdelenVan, vlakFase } from "../src/boxbuilder/kern/onderdelen";
 import { alleVlakken } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import { uitslagenPerVlak } from "../src/boxbuilder/kern/bekleding/uitslagen";
 import { effectieveStuklijst } from "../src/boxbuilder/kern/stuklijst";
@@ -406,5 +406,53 @@ describe("AR3, AR4, MT52, G21: het register, het contract en het bestand", () =>
   it("een ontwerp zonder plateau heeft geen veld plateaus (G22)", () => {
     expect(berekenTemplate(naaidoos()).modulair!.plateaus).toBeUndefined();
     expect(cellenVan(naaidoos()).some((c) => c.plateau)).toBe(false);
+  });
+});
+
+describe("C9: V403, plateauHoog bij een bed met de echte bovenkant P; V402 nagelopen", () => {
+  // De Naaidoos, vak 2 (Hc 99,8, Hc − 3 = 96,8), bed met 3 lagen (diepte 4, n × t + 2p = 6,4). De steun vervalt zodra
+  // doel − 6,6 < 5. Het voorwerp staat op de bodem van het bed: P − diepte + h.
+  const bed = (h: number) => pasToe(naaidoos(), { soort: "plateau", type: "bed", lagen: 3, voorwerp: { ...fles, h } }, "0.1.0");
+
+  it("V403: h 95 (≤ 96,8): doel 5,8, de steun vervalt, P = 6,4; de bovenkant 6,4 − 4 + 95 = 97,4 > 96,8: plateauHoog", () => {
+    const m = plateauMaten({ soort: "plateau", type: "bed", lagen: 3, uitsnede: plateauUitsnede({ ...fles, h: 95 }, { lengte: 116, breedte: 147 }) }, { lengte: 118.6, breedte: 149.6 }, 99.8, t, p);
+    expect(m).toMatchObject({ doel: 5.8, steun: 0, P: 6.4, diepte: 4 });
+    expect(r2(m.P - m.diepte + m.h)).toBe(97.4);
+    expect(weigering(bed(95))).toBe("weiger.plateauHoog.reden");
+    // uit een bestand: het kader plateauHoog (één melding)
+    const o = zet(naaidoos(), "0.1", 0, { soort: "plateau", type: "bed", lagen: 3, uitsnede: plateauUitsnede({ ...fles, h: 95 }, { lengte: 116, breedte: 147 }) });
+    expect(codes(o)).toEqual(["plateauHoog"]);
+  });
+
+  it("V403: de grens: h 94,4 geeft de bovenkant precies 96,8 (past); h 94,5 geeft 96,9 (geweigerd)", () => {
+    expect(weigering(bed(94.4))).toBe("ontwerp");
+    expect(r2(cel(bed(94.4) as Ontwerp, "0.1.0").plateau!.maten.P)).toBe(6.4);
+    expect(weigering(bed(94.5))).toBe("weiger.plateauHoog.reden");
+  });
+
+  it("V403: met een steun blijft het voorbeeld van BE3 (bovenkant 96,6) en een steun die net vervalt (h 92: P 6,4, 94,4) geldig", () => {
+    expect(codes(metPlateau("bed"))).toEqual([]);
+    const o = bed(92) as Ontwerp;
+    expect(weigering(o)).toBe("ontwerp");
+    const m = cel(o, "0.1.0").plateau!.maten;
+    expect(m).toMatchObject({ steun: 0, P: 6.4 });
+    expect(r2(m.P - m.diepte + m.h)).toBe(94.4);
+  });
+
+  it("V403 geldt alleen voor een bed: bij door staat het voorwerp op de vloer (h ≤ Hc − 3 blijft de grens)", () => {
+    expect(weigering(pasToe(naaidoos(), { soort: "plateau", type: "door", lagen: 3, voorwerp: { ...fles, h: 96.8 } }, "0.1.0"))).toBe("ontwerp");
+  });
+
+  it("V402: de vlakken: boven en bedvel fase 3, de onderzijde fase 6 (na boven en bedvel, BE5)", () => {
+    expect(["plateau.boven", "plateau.bedvel", "plateau.onderzijde"].map((id) => vlakFase({ id, type: "vrij-plaat" }))).toEqual([3, 3, 6]);
+  });
+
+  it("V402: de bediening begint met een bed van 3 lagen; Plateau.speling gaat voor de speling van de uitsnede (anders 1,0)", () => {
+    const o = pasToe(naaidoos(), { soort: "plateau" }, "0.1.0") as Ontwerp;
+    expect(o.modulair!.ruimte.inhoud["0.1"]![0]!.module).toEqual({ soort: "plateau", type: "bed", lagen: 3 });
+    const u = plateauUitsnede(fles, { lengte: 116, breedte: 147 }, 2);
+    expect(plateauSpeling({ soort: "plateau", type: "bed", lagen: 3, uitsnede: u })).toBe(2);
+    expect(plateauSpeling({ soort: "plateau", type: "bed", lagen: 3, uitsnede: u, speling: { waarde: 1.5, bron: "gebruiker", status: "vastgezet" } })).toBe(1.5);
+    expect(plateauSpeling({ soort: "plateau", type: "bed", lagen: 3 })).toBe(1);
   });
 });

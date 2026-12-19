@@ -169,6 +169,18 @@ export function plateauMaten(bron: Plateau, vlak: { lengte: number; breedte: num
 }
 
 /**
+ * H27.27, BE3, V403: is het voorwerp te hoog (`plateauHoog`)? Door: het voorwerp staat op de vloer: h > Hc − 3. Bed: met de
+ * echte bovenkant P (ook als de steun vervalt en het plateau op de vloer ligt): de bovenkant van het voorwerp
+ * P − diepte + h (V382) hoger dan Hc − 3. Zonder voorwerp (h = 0) de grens van door (er is geen voorwerp dat uitsteekt).
+ */
+export function plateauTeHoog(m: PlateauMaten, eps = 1e-9): boolean {
+  const grens = m.Hc - PLATEAU_REGELS.vrij + eps;
+  if (m.h > grens) return true;
+  // V403: bij een bed met een voorwerp de echte bovenkant P (een vervallen steun legt het plateau hoger dan het doel)
+  return m.type === "bed" && m.h > 0 && m.P - m.diepte + m.h > grens;
+}
+
+/**
  * BE4: het bedvel: het gat − 2p − 2 × 1 (de omvattende rechthoek), naar beneden op 0,5. De vorm: de omtrek van het gat,
  * naar binnen verschoven met p + 1 en met de helft van het grootste stuk dat het afronden afneemt (zo past de vorm in de
  * afgeronde maat; bij een rechthoek precies). In de assen van het vel (x langs de lengte van de plaat, y langs de breedte),
