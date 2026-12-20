@@ -32,7 +32,11 @@ function boom(r: Ruimte, uit: { niveaus: Niveau[]; ruimten: Ruimte[] } = { nivea
 
 describe("MT53 (ronde 0.9.3, versie 0.9.4): vrije vorm paarsgewijs", () => {
   const vv = paarsgewijs094();
-  const reeks = matrix094VrijeVorm();
+  // RS3, W1: elk ontwerp één keer gemaakt (het gereedschap); de telling hieronder en de proef per ontwerp delen het
+  const reeks = matrix094VrijeVorm().map((c) => {
+    let o: ReturnType<typeof c.maak> | undefined;
+    return { ...c, maak: () => structuredClone((o ??= c.maak())) };
+  });
 
   it("de assen", () => {
     expect(Object.keys(MATRIX094_ASSEN)).toEqual(["maat", "basis", "gat", "dek", "basisAcryl", "plateau", "voorwerp"]);
@@ -53,6 +57,13 @@ describe("MT53 (ronde 0.9.3, versie 0.9.4): vrije vorm paarsgewijs", () => {
     expect(new Set(reeks.map((c) => c.id)).size).toBe(35);
     for (const c of reeks) expect(c.kaart).toMatch(/^modulair-vv-\d{3}$/);
   });
+
+  for (const c of reeks) {
+    it(`${c.id}: rekent zonder fout en houdt de invarianten`, () => {
+      const t = telling(proefLicht(c).fouten);
+      expect(Object.entries(t).filter(([, n]) => n > 0)).toEqual([]);
+    });
+  }
 
   it("elke nieuwe functie staat in ten minste twee ontwerpen (het gereedschap nam haar aan)", () => {
     const tel = { gatCirkel: 0, gatOvaal: 0, gatAfgerond: 0, gatSchot: 0, vensterOvaal: 0, vensterCirkel: 0, acrylKlep: 0, acrylBasis: 0, bed2: 0, bed3: 0, door1: 0, door3: 0, voorwerpMaat: 0 };
@@ -77,13 +88,6 @@ describe("MT53 (ronde 0.9.3, versie 0.9.4): vrije vorm paarsgewijs", () => {
     }
     for (const [k, n] of Object.entries(tel)) expect(n, k).toBeGreaterThanOrEqual(2);
   });
-
-  for (const c of reeks) {
-    it(`${c.id}: rekent zonder fout en houdt de invarianten`, () => {
-      const t = telling(proefLicht(c).fouten);
-      expect(Object.entries(t).filter(([, n]) => n > 0)).toEqual([]);
-    });
-  }
 });
 
 describe("MT55 (V423): de kaart Doos met grijpgat, bed en acrylspiegel", () => {

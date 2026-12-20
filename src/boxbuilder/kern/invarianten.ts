@@ -4,7 +4,7 @@
 // bewegingen, buitenmaat). Geen DOM. Alle maten in mm.
 import { VOUWSOORT } from "./bekleding/vouwreeks";
 import { controleerBotsing } from "./botsing";
-import { doos, kruisMetInkeping, overlapVolume, vast } from "./instructie/geometrie";
+import { doos, kruisMetInkeping, overlapMetDozen, overlapVolume, vast } from "./instructie/geometrie";
 import { alleBlokken, onderdelenVan } from "./onderdelen";
 import { blokMaten, omhulling, schuifMat, transformeer, vormVan, type Blok3D, type Vec3 } from "./ruimte";
 import { dekselMaten, eerstSchuiven, losDeksel, standBij, standVan } from "./stand";
@@ -174,11 +174,28 @@ function baanFout(actie: Blok3D[], rest: Blok3D[], richting: Vec3, afstand: numb
     for (const a of actie) if (!kruisMetInkeping(a, b) && overlapVolume(a, b) <= INV_OVERLAP) paren.push([a, b]);
   }
   if (paren.length === 0) return undefined;
+  const dozen = new Map(paren.map(([, b]) => [b, doos(b)] as const));
   const n = Math.max(2, Math.ceil(afstand / BAAN_STAP));
   for (let i = 1; i <= n; i++) {
     const d = (afstand * i) / n;
     const m = schuifMat([richting[0] * d, richting[1] * d, richting[2] * d]);
-    for (const [a, b] of paren) if (overlapVolume(transformeer(a, m), b) > INV_OVERLAP) return `${a.id} raakt ${b.id} na ${mm(d)} mm`;
+    // V427: elk blok van de actie één keer per stap verschoven en zijn doos één keer berekend (niet per paar); de dozen
+    // van de rest één keer voor de hele baan. `overlapMetDozen` is `overlapVolume` met die dozen: dezelfde uitkomst,
+    // dezelfde paren in dezelfde volgorde.
+    const verschoven = new Map<Blok3D, [Blok3D, { min: Vec3; max: Vec3 }]>();
+    const naar = (a: Blok3D) => {
+      let v = verschoven.get(a);
+      if (!v) {
+        const t = transformeer(a, m);
+        v = [t, doos(t)];
+        verschoven.set(a, v);
+      }
+      return v;
+    };
+    for (const [a, b] of paren) {
+      const [t, dt] = naar(a);
+      if (overlapMetDozen(t, b, dt, dozen.get(b)!) > INV_OVERLAP) return `${a.id} raakt ${b.id} na ${mm(d)} mm`;
+    }
   }
   return undefined;
 }

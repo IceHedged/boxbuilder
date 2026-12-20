@@ -128,6 +128,26 @@ export function oppervlak(punten: Vec3[]): number {
 }
 
 /**
+ * De diepte van vlak `v` als functie van (x, y) op papier, uit drie punten: punt 0 en het eerste paar daarna dat in
+ * beeld niet met punt 0 op één lijn ligt (V426). Een bol stuk (VV4) kan beginnen met drie punten op één rand; met de
+ * eerste drie kreeg het hele vlak de diepte van punt 0 en lag het in een schuine kijkhoek vóór zijn buren. Liggen de
+ * eerste drie niet op één lijn, dan is de uitkomst dezelfde als eerst.
+ */
+function diepteOpPapier(v: Vlak3, p2: { x: number; y: number }[]): (x: number, y: number) => number {
+  const opLijn = (j: number) => Math.abs((p2[j]!.x - p2[0]!.x) * (p2[j + 1]!.y - p2[0]!.y) - (p2[j + 1]!.x - p2[0]!.x) * (p2[j]!.y - p2[0]!.y)) < 1e-12;
+  let j0 = 1;
+  while (j0 + 2 < p2.length && opLijn(j0)) j0++;
+  const [a, b, c] = [0, j0, j0 + 1].map((j) => ({ ...p2[j]!, d: diepte(v.punten[j]!) }));
+  const det = (b!.x - a!.x) * (c!.y - a!.y) - (c!.x - a!.x) * (b!.y - a!.y);
+  return (x: number, y: number) => {
+    if (Math.abs(det) < 1e-12) return diepte(v.punten[0]!);
+    const u = ((x - a!.x) * (c!.y - a!.y) - (c!.x - a!.x) * (y - a!.y)) / det;
+    const w = ((b!.x - a!.x) * (y - a!.y) - (x - a!.x) * (b!.y - a!.y)) / det;
+    return a!.d + u * (b!.d - a!.d) + w * (c!.d - a!.d);
+  };
+}
+
+/**
  * AZ1: welk deel van de doelvlakken zichtbaar is in een kijkhoek (0 … 1), met verdekking door alle andere vlakken.
  * 1 = elk doelvlak volledig zichtbaar zoals een vlak dat recht naar de isometrische kijker gekeerd is.
  */
@@ -151,14 +171,7 @@ export function zichtbaarheid(vlakken: Vlak3[], doel: (v: Vlak3) => boolean, k: 
   voor.forEach((v, i) => {
     const p2 = v.punten.map(projecteer);
     // diepte als vlakfunctie van (x, y) op papier: uit drie punten
-    const [a, b, c] = [0, 1, 2].map((j) => ({ ...p2[j]!, d: diepte(v.punten[j]!) }));
-    const det = (b!.x - a!.x) * (c!.y - a!.y) - (c!.x - a!.x) * (b!.y - a!.y);
-    const dz = (x: number, y: number) => {
-      if (Math.abs(det) < 1e-12) return diepte(v.punten[0]!);
-      const u = ((x - a!.x) * (c!.y - a!.y) - (c!.x - a!.x) * (y - a!.y)) / det;
-      const w = ((b!.x - a!.x) * (y - a!.y) - (x - a!.x) * (b!.y - a!.y)) / det;
-      return a!.d + u * (b!.d - a!.d) + w * (c!.d - a!.d);
-    };
+    const dz = diepteOpPapier(v, p2);
     const x0 = Math.max(0, Math.floor((Math.min(...p2.map((p) => p.x)) - minX) / stap));
     const x1 = Math.min(nx - 1, Math.ceil((Math.max(...p2.map((p) => p.x)) - minX) / stap));
     const y0 = Math.max(0, Math.floor((Math.min(...p2.map((p) => p.y)) - minY) / stap));
@@ -284,14 +297,7 @@ export function zichtPerZijvlak(vlakken: Vlak3[], k: Kijk, raster = 200): Map<st
   const wie = new Int32Array(nx * ny).fill(-1);
   voor.forEach((v, i) => {
     const p2 = v.punten.map(projecteer);
-    const [a, b, c] = [0, 1, 2].map((j) => ({ ...p2[j]!, d: diepte(v.punten[j]!) }));
-    const det = (b!.x - a!.x) * (c!.y - a!.y) - (c!.x - a!.x) * (b!.y - a!.y);
-    const dz = (x: number, y: number) => {
-      if (Math.abs(det) < 1e-12) return diepte(v.punten[0]!);
-      const u = ((x - a!.x) * (c!.y - a!.y) - (c!.x - a!.x) * (y - a!.y)) / det;
-      const w = ((b!.x - a!.x) * (y - a!.y) - (x - a!.x) * (b!.y - a!.y)) / det;
-      return a!.d + u * (b!.d - a!.d) + w * (c!.d - a!.d);
-    };
+    const dz = diepteOpPapier(v, p2);
     const x0 = Math.max(0, Math.floor((Math.min(...p2.map((p) => p.x)) - minX) / stap));
     const x1 = Math.min(nx - 1, Math.ceil((Math.max(...p2.map((p) => p.x)) - minX) / stap));
     const y0 = Math.max(0, Math.floor((Math.min(...p2.map((p) => p.y)) - minY) / stap));

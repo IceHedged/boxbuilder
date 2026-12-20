@@ -101,7 +101,8 @@ describe("V390, SD13: BC2c in het geheugen van het zicht van de beeldproef (haak
     const ook: Beeldmodel[] = [];
     let binnen: string[] = [];
     proef(
-      { id: "ladedoos", kaart: "ladedoos", variant: "standaard", maak: () => voorbeeld("ladedoos") },
+      // W1, RS3: de Lege basisdoos (de kleinste proef; het gaat om het mechanisme, niet om de bevindingen)
+      { id: "leeg", kaart: "leeg", variant: "standaard", maak: () => voorbeeld("leeg") },
       (m) => gezien.push(m),
       (m) => {
         ook.push(m);
