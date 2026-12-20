@@ -649,6 +649,16 @@ describe("C13: V411, de dragers en aansluitingen rond een vrij gat", () => {
     expect(codes(o(111.6, "rechts"))).toEqual(["gatRand"]);
   });
 
+  it("V413, BE5, VZ2: de steunen rondom een plateau zijn dragers (bed, 3 lagen: steun 60, beklede bovenkant B2 62,4)", () => {
+    // MT50: eerst rood (de steunen van het plateau werden niet getoetst)
+    const o = (kant: VrijGat["kant"], vorm: Vorm, plateau = true) => metRuimte("leeg", { vakindeling: tweeVakken([1]), inhoud: { "0.0": [{ ...(plateau ? { module: { soort: "plateau", type: "bed", lagen: 3 } as Niveau["module"] } : {}), gaten: [gat(vorm, kant)] }] } });
+    expect(cel(o("voor", cirkel()), "0.0.0").plateau!.maten.steun).toBe(60);
+    for (const [kant, vorm] of [["voor", cirkel()], ["achter", cirkel()], ["links", cirkel(64, 36, 20)]] as const) {
+      expect(codes(o(kant, vorm, false)), kant).toEqual([]);
+      expect(codes(o(kant, vorm)), kant).toEqual(["gatRand"]);
+    }
+  });
+
   it("V411, MG22: de ladevanger van een lade in een eigen ruimte, met de achtergrens B1 (inkepingen x 50 en 154, y 37)", () => {
     // de eigen ruimte in twee rijen; de lade voor in rij 1 (achter): haar achtergrens is de wand B1 van de doos
     const o = (rij: "0.0" | "1.0", ...gaten: VrijGat[]) => metRuimte("leeg", { vakindeling: tweeVakken([1]), inhoud: { "0.0": [{ ruimte: { vakindeling: tweeRijen(), inhoud: { [rij]: [{ module: ladeMetVanger }] } }, gaten }] } });

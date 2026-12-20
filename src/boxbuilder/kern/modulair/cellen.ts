@@ -698,12 +698,14 @@ function celDeel(g: VrijGat, v: VakCellen, n: NiveauMaat, maten: VakMaten, vakke
     if (los.includes(v.rij)) aansluitingen.push(gebiedVan(u1 - d - GELEIDER.breedte - p, u1 - d + p, 0, hs));
     if (los.includes(v.rij - 1)) aansluitingen.push(gebiedVan(u0 + d - p, u0 + d + GELEIDER.breedte + p, 0, hs));
   }
-  // MR2, MR12, DR1, DR2: de steunen en richels die tegen de plaat staan of er met hun kop tegenaan staan
+  // MR2, MR12, DR1, DR2: de steunen en richels die tegen de plaat staan of er met hun kop tegenaan staan; V413, BE5, VZ2:
+  // ook de steunen rondom een plateau (in de netto ruimte van zijn cel, zoals modules.ts ze bouwt)
   for (const { vak, zijde } of kanten)
-    for (const s of vak.steunen) {
+    for (const { r: vk, steunen } of [{ r: vak, steunen: vak.steunen }, ...plateauSteunenVan(vak, t, p)])
+    for (const s of steunen) {
       const st = steunTs(s, t, p);
       const langsX = zijde === "voor" || zijde === "achter";
-      const [b0, lengte, dwars] = langsX ? [vak.x, vak.b, vak.h] : [vak.y, vak.h, vak.b];
+      const [b0, lengte, dwars] = langsX ? [vk.x, vk.b, vk.h] : [vk.y, vk.h, vk.b];
       let u: [number, number] | undefined;
       if (s.zijde === zijde) u = [b0 + s.begin, b0 + s.begin + s.vrij];
       else if (s.zijde !== TEGENOVER[zijde]) {
@@ -737,6 +739,21 @@ function celDeel(g: VrijGat, v: VakCellen, n: NiveauMaat, maten: VakMaten, vakke
     }
   }
   return { deel, aansluitingen };
+}
+
+/**
+ * V413, BE5, VZ2 (0.9.4): de steunen rondom het plateau van elke cel van een vak (een steun lager dan 5 vervalt, BE3), in
+ * de netto ruimte van de cel, zoals modules.ts ze bouwt: zij houden een vrij gat in de wand erachter 8 (V411).
+ */
+function plateauSteunenVan(vak: VakCellen, t: number, p: number): { r: { x: number; y: number; b: number; h: number }; steunen: Steun[] }[] {
+  const uit: { r: { x: number; y: number; b: number; h: number }; steunen: Steun[] }[] = [];
+  for (const n of vak.niveaus as CelMaten[]) {
+    const st = n.plateau?.maten.steun ?? 0;
+    if (st <= 0) continue;
+    const steunen = steunenVan(n.netto.lengte, n.netto.breedte, [undefined, { zijden: "rondom", soort: "steun", top: st, basis: n.vloer, vanaf: n.niveau }], t, p);
+    uit.push({ r: { x: n.x, y: n.y, b: n.netto.lengte, h: n.netto.breedte }, steunen });
+  }
+  return uit;
 }
 
 /**

@@ -430,10 +430,10 @@ describe("C9: V403, plateauHoog bij een bed met de echte bovenkant P; V402 nagel
     expect(weigering(bed(94.5))).toBe("weiger.plateauHoog.reden");
   });
 
-  it("V403, AR10: de reden van plateauHoog noemt de bovenkant van het voorwerp (niet h tegen Hc − 3); de remedie blijft", () => {
+  it("V403, V410, V413, AR10: de reden van plateauHoog noemt het voorwerp (3) en het plateau (1); de remedie blijft", () => {
     // bij h 95 is het voorwerp lager dan Hc − 3 (96,8): de reden mag dat niet tegenspreken
-    expect(vertaal("nl", "weiger.plateauHoog.reden" as never)).toBe("De bovenkant van het voorwerp komt minder dan 3 mm onder de bovenkant van de cel: het plateau past er niet in.");
-    expect(vertaal("en", "weiger.plateauHoog.reden" as never)).toBe("The top of the object comes less than 3 mm below the top of the cell: the platform does not fit.");
+    expect(vertaal("nl", "weiger.plateauHoog.reden" as never)).toBe("Het voorwerp of het plateau komt te dicht onder de bovenkant van de cel: het voorwerp moet ten minste 3 mm eronder blijven, het plateau ten minste 1 mm.");
+    expect(vertaal("en", "weiger.plateauHoog.reden" as never)).toBe("The object or the platform comes too close to the top of the cell: the object must stay at least 3 mm below it, the platform at least 1 mm.");
     expect(vertaal("nl", "weiger.plateauHoog.remedie" as never)).toBe("Maak de doos hoger.");
     expect(vertaal("en", "weiger.plateauHoog.remedie" as never)).toBe("Make the box taller.");
   });
