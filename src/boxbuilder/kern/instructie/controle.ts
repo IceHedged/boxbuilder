@@ -508,8 +508,17 @@ export function bc15(m: Beeldmodel, r: Pick<TemplateResultaat, "linnenScharniere
     // al die stukken samen; ligt zij op één stuk (het deurtje, DT4), dan alleen dat stuk
     const heel = (p: Blok3D, helft: Blok3D): Blok3D => {
       if (!p.stuk) return p;
-      const st = laatst!.delen.map((d) => d.blok).filter((x) => x.stuk === p.stuk && (x.id === p.id || overlapVolume(verdikt(x, 0.1), verdikt(helft, 0.1)) > 0));
-      return { ...p, min: [0, 1, 2].map((i) => Math.min(...st.map((x) => x.min[i]!))) as Vec3, max: [0, 1, 2].map((i) => Math.max(...st.map((x) => x.max[i]!))) as Vec3 };
+      // H27.27, VV4, V386 (0.9.4): de bolle stukken rond een vrij gat (prisma's) zijn samen één plaat: hun omvattende
+      // dozen zeggen niet welk stuk onder de strook ligt; de hele plaat telt
+      const st = laatst!.delen.map((d) => d.blok).filter((x) => x.stuk === p.stuk && (p.prisma !== undefined || x.id === p.id || overlapVolume(verdikt(x, 0.1), verdikt(helft, 0.1)) > 0));
+      const doos = { min: [0, 1, 2].map((i) => Math.min(...st.map((x) => x.min[i]!))) as Vec3, max: [0, 1, 2].map((i) => Math.max(...st.map((x) => x.max[i]!))) as Vec3 };
+      // (de plaat rond een vrij gat: de omvattende doos van de stukken, zonder de veelhoek van één stuk)
+      if (p.prisma) {
+        const { prisma: _p, ...q } = p;
+        void _p;
+        return { ...q, ...doos };
+      }
+      return { ...p, ...doos };
     };
     const [A, B] = [blok(ida), blok(idb)];
     const [PA, PB] = [heel(blok(pa), A), heel(blok(pb), B)];
@@ -920,7 +929,9 @@ export function bc19(m: Beeldmodel, grens = 0.95): string[] {
       else if (doel.length > 1 && !groot.doelEen) {
         // H30, OP7 (stap I): de blokken van een plaat met een gat (`stuk`) zijn samen één doelplaat
         const platen = new Map<string, Blok3D[]>();
-        for (const z of doel) platen.set(z.stuk ?? z.id, [...(platen.get(z.stuk ?? z.id) ?? []), z]);
+        // H27.27, BE5 (0.9.4): de gelijmde lagen van een plateau zijn samen één doelplaat
+        const plaatVan = (z: Blok3D) => (z.groep === "plateau" ? (z.stuk ?? z.id).replace(/\.laag\d+/, ".lagen") : (z.stuk ?? z.id));
+        for (const z of doel) platen.set(plaatVan(z), [...(platen.get(plaatVan(z)) ?? []), z]);
         const mist = [...platen].filter(([, zs]) => !panelen.some((p) => opBlokken(p.punten, zs, true) >= 0.5)).map(([id]) => id);
         if (mist.length) uit.push(`${fmt(b)}: vel ${vel} ligt niet op ${mist.join(", ")} (doel: ${groot.doel!.join(", ")})`);
       }
@@ -1495,7 +1506,15 @@ export function bc41(m: Beeldmodel): string[] {
     const lijnen = vouwen.flatMap((v) => [[v.van, v.naar] as [Vec3, Vec3], ...(v.extra ?? [])]);
     // een vel om de rand van een bord ligt de dikte van het bord naast zijn vouwlijn (schuin over de rand: × √2)
     const dikte = Math.max(2, ...b.delen.filter((d) => d.blok.materiaal === "karton").map((d) => Math.min(...[0, 1, 2].map((i) => d.blok.max[i]! - d.blok.min[i]!))));
-    const tol = Math.min(dikte, 4) * Math.SQRT2 + 0.6;
+    // H27.27, BE5 (0.9.4): de gelijmde lagen van een plateau zijn één bord van n × t
+    const lagen = new Map<string, [number, number]>();
+    for (const d of b.delen) if (d.blok.groep === "plateau") {
+      const k = d.blok.id.replace(/\.laag\d+(-v\d+)?/, "");
+      const [lo, hi] = lagen.get(k) ?? [Infinity, -Infinity];
+      lagen.set(k, [Math.min(lo, d.blok.min[1]), Math.max(hi, d.blok.max[1])]);
+    }
+    const stapel = Math.max(0, ...[...lagen.values()].map(([lo, hi]) => hi - lo));
+    const tol = (stapel ? Math.max(Math.min(dikte, 4), stapel) : Math.min(dikte, 4)) * Math.SQRT2 + 0.6;
     const panelen = b.papier.filter((p) => p.actie && !p.geest && p.punten.length >= 3);
     // de panelen met een rand op een vouwlijn, en wat daaraan vastzit
     const goed = new Set(panelen.filter((p) => lijnen.some(([a, c]) => randOpLijn(p.punten, a, c, tol))));

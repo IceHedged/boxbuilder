@@ -2,6 +2,7 @@
 // welk papier. Eén bron (WS2): na een bekleedstap van vlak v zijn de zijvlakken van vlakIndexen(v) bekleed met het
 // papier van v; na een scharnierstap zijn de stroken linnen; na de sluitingstap bestaan pen, lus en lipje. Geen DOM.
 import { GROEP_FOLIE } from "../modulair/module/venster";
+import { GROEP_ACRYL } from "../modulair/module/acrylspiegel";
 import { GROEP_KNOP, GROEP_LIPJE, GROEP_LUS } from "../modulair/modules";
 import type { Bekledingsvlak } from "../bekleding/vlakken";
 import { toewijzing } from "../bekleding/toewijzing";
@@ -51,8 +52,8 @@ export function werkstukStaat(o: Ontwerp, r: TemplateResultaat, stappen: HStap[]
   // H27, MR20: de lussen van een losse bak bestaan na hun eigen stap (ná buiten bekleden); GP2, GP4: het lipje en de
   // knop van een dekseltje, klep of lade ook
   const lussen = new Set(alle.filter((b) => b.groep === GROEP_LUS).map((b) => b.id));
-  // VN4 (bouwplan 0.8.7): de folie van een venster bestaat ook pas na haar stap
-  const grepen = new Set(alle.filter((b) => b.groep === GROEP_LIPJE || b.groep === GROEP_KNOP || b.groep === GROEP_FOLIE).map((b) => b.id));
+  // VN4 (bouwplan 0.8.7): de folie van een venster bestaat ook pas na haar stap; SPI2 (0.9.4): de acrylspiegel ook
+  const grepen = new Set(alle.filter((b) => b.groep === GROEP_LIPJE || b.groep === GROEP_KNOP || b.groep === GROEP_FOLIE || b.groep === GROEP_ACRYL).map((b) => b.id));
   const later = (id: string) => strookIds.has(id) || sluiting.has(id) || lusjes.has(id) || lussen.has(id) || grepen.has(id);
 
   let nu: Staat = { na: 0, blokken: new Set(), materiaal: new Map() };

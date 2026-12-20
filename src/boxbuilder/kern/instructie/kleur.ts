@@ -18,6 +18,8 @@ export const KLEUR = {
   goed: "#2b8a3e",
   /** HS21 (bouwplan 0.8.8, blinde lezer J-8): folie, lichtblauw en half doorzichtig (de legenda: "Folie: doorzichtig"). */
   folie: "#cfe6ee",
+  /** H27.27, SPI1, W17 (0.9.4): de acrylspiegel: licht blauwgrijs, niet doorzichtig, met witte glansstrepen. */
+  acryl: "#dfe8ef",
 } as const;
 
 function hex(c: string): [number, number, number] {

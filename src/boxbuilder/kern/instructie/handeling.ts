@@ -196,7 +196,7 @@ export const isProefZin = (sleutel: string, nieuw: boolean): boolean => PROEF_ZI
  * kleur van karton heeft stippen) en "magneetfolie" (MF3: de donkere strook met het gele merk), alleen als de beelden
  * ze gebruiken en alleen op een kaart met `herzien` (G22).
  */
-export type Staal = "karton" | "papier" | "stippen" | "linnen" | "vouwkarton" | "folie" | "magneetfolie";
+export type Staal = "karton" | "papier" | "stippen" | "linnen" | "vouwkarton" | "folie" | "acrylspiegel" | "magneetfolie";
 export const STALEN_VAST: readonly Staal[] = ["karton", "papier", "linnen"];
 /** HS21: de pijlsoorten die altijd in de legenda staan; "heenEnTerug" alleen als de handleiding hem gebruikt (MH9). */
 export const PIJLEN_VAST: readonly PijlSoort[] = ["recht", "boog", "zigzag", "draai"];
@@ -229,6 +229,8 @@ export function gebruiktInBeelden(model: Pick<Beeldmodel, "stappen"> & Partial<P
     for (const p of b.pijlen) pijlen.add(p.soort);
     for (const d of b.delen) {
       if (d.blok.groep === GROEP_FOLIE_BEELD) stalen.add("folie");
+      // H27.27, W17 (0.9.4): de acrylspiegel (glansstrepen)
+      else if (d.blok.groep === "acrylspiegel") stalen.add("acrylspiegel");
       // V288: de strook magneetfolie (MF3)
       else if (d.blok.code === "magneetfolie" && !d.geest && model.template && HERZIEN_085.includes(model.template)) stalen.add("magneetfolie");
       else if (d.blok.materiaal === "karton") stalen.add("karton");
@@ -263,7 +265,7 @@ export function legendaInhoud(model: Pick<Beeldmodel, "stappen"> & Partial<Pick<
     symbolen: [...SYMBOLEN, ...SYMBOLEN_EXTRA.filter((x) => g.symbolen.includes(x))],
     pijlen: [...PIJLEN_VAST, ...(g.pijlen.includes("heenEnTerug") ? (["heenEnTerug"] as const) : [])],
     // V288: "stippen" direct na "papier"; "magneetfolie" als laatste
-    stalen: (["karton", "papier", "stippen", "linnen", "vouwkarton", "folie", "magneetfolie"] as const).filter((x) => STALEN_VAST.includes(x) || g.stalen.includes(x)),
+    stalen: (["karton", "papier", "stippen", "linnen", "vouwkarton", "folie", "acrylspiegel", "magneetfolie"] as const).filter((x) => STALEN_VAST.includes(x) || g.stalen.includes(x)),
     // VT1 d: de regel "Vouw" (en "Klappen" voor de boogpijl) als de handleiding het vouwsymbool gebruikt
     vouw: g.vouw,
     // HT8, V287: de uitleg van de inzet "van boven" als een beeld haar heeft

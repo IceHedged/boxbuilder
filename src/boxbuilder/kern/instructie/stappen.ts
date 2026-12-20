@@ -1,6 +1,7 @@
 // H25 (plan 0.8, AR1): stap → beelden. handleidingStappen() blijft de bron voor de volgorde en de droogtijd; dit
 // bestand kiest per stap het recept, geeft elk deel het materiaal uit de werkstukstaat (WS3) en vult de kolom
 // "Nodig" (LY2). Camera, geest, schaal en loep komen daarna uit camera.ts. Geen DOM.
+import { plateauLagen, plateauPlaatsen } from "./plateau";
 import { herzien } from "../herzien";
 import { zetVouwsymbolen } from "./vouw";
 import { nummerPijlen } from "./pijlnummers";
@@ -73,7 +74,8 @@ const RECEPT: Record<HStap["soort"], Recept> = {
     const a = kartonSnijden(c);
     return [...a, ...openingenInKarton(c, a.length)];
   },
-  bouw: skeletBouwen,
+  // H27.27, BE5 (0.9.4): de lagen van een plateau op elkaar lijmen (instructie/plateau.ts)
+  bouw: (c) => (c.stap.lagen ? plateauLagen(c) : skeletBouwen(c)),
   // OP6 (stap I): na het buitenvel het papier in elk gat insnijden en omvouwen; na het binnenvel (V93) het papier in
   // een gedeeltelijke opening na het drogen afsnijden
   bekleed: (c) => {
@@ -89,7 +91,8 @@ const RECEPT: Record<HStap["soort"], Recept> = {
   // GP2, GP4 (bouwplan 0.8.6): het lipje en de knop (instructie/greep.ts)
   greep: greepStap,
   // H29, IZ10 (f), (g) (bouwplan 0.8.7): de inzet in zijn vak (instructie/inzet.ts)
-  samenvoegen: (c) => (c.stap.samenvoeging?.startsWith("inzetPlaatsen.") ? inzetPlaatsen(c) : samenvoegen(c)),
+  // H27.27, BE5 (0.9.4): het plateau in zijn vak (instructie/plateau.ts)
+  samenvoegen: (c) => (c.stap.samenvoeging?.startsWith("inzetPlaatsen.") ? inzetPlaatsen(c) : c.stap.samenvoeging?.startsWith("plateauPlaatsen.") ? plateauPlaatsen(c) : samenvoegen(c)),
   klaar,
   // H29, IZ10 (bouwplan 0.8.7): de inzet van vouwkarton (instructie/inzet.ts)
   vouwkarton: inzetStap,
@@ -550,6 +553,16 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
   // H28, MF2, MF3 (0.9.0, V259): zelfklevende folie op het papier: geen lijm
   else if (s.magneet && r0.magneet?.paar === "folie" && r0.magneet.opPapier) hulp.push(zin("hulp.vouwbeen"));
   else if (s.soort !== "klaar" && !((sv) => sv?.cel || sv?.blijftIn || sv?.id.startsWith("ladePassen"))(c.samenvoegingen.find((x) => x.id === s.samenvoeging))) hulp.push(zin("hulp.lijm"));
+  // H27.27, SPI2, SPI3 (0.9.4): de stap van de acrylspiegel noemt haar maat (l × b × d, zoals de stuklijst)
+  if (s.soort === "greep" && s.greep === "acrylspiegel") {
+    const a = c.alle.find((b) => s.nieuw.includes(b.id));
+    if (a) {
+      const m = [0, 1, 2].map((i) => a.max[i]! - a.min[i]!);
+      const d = m.indexOf(Math.min(...m));
+      const [l, b] = m.filter((_, i) => i !== d);
+      hulp.unshift(zin("hulp.acrylspiegel", { maat: `${g(l!)} × ${g(b!)} × ${g(m[d]!)}` }));
+    }
+  }
   if (s.soort === "bekleed" || s.soort === "scharnieren" || s.scharnieren.length) hulp.push(zin("hulp.vouwbeen"));
   if (s.soort === "bouw") hulp.push(zin("hulp.winkelhaak"));
   if (kraft) hulp.push(zin("hulp.kraft", { maat: `${g(kraft.b)} × ${g(kraft.h)}` }));

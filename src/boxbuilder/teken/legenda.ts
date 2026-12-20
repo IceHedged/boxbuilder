@@ -42,7 +42,8 @@ export function legendaPagina(model: Beeldmodel, tk: HandleidingTeksten, papier:
   const vouwkarton = vouwkartonMateriaal(model);
   const n = inhoud.stalen.length;
   // V288 (0.9.0): met "stippen" en "magneetfolie" kunnen het zes of zeven stalen zijn (alleen met `herzien`)
-  const [kb, ks] = n <= 3 ? [56, 60] : n === 4 ? [42, 45] : n === 5 ? [33, 36] : n === 6 ? [28, 29.5] : [24, 25.5];
+  const [kb, ks] = n <= 3 ? [56, 60] : n === 4 ? [42, 45] : n === 5 ? [33, 36] : n === 6 ? [28, 29.5] : n === 7 ? [24, 25.5] : [21, 22.3];
+  // (H27.27, W17, 0.9.4: met de acrylspiegel kunnen het acht stalen zijn)
   // V288: op een kaart met `herzien` en vijf of meer stalen is het kader 36 hoog en de tekst ten hoogste vier regels
   // (een smal kader breekt "Vouwkarton (de inzet): met streepjes; niet bekleed" in vier regels)
   const [kh, regels] = nieuweTaal && n >= 5 ? [36, 4] : [40, 3];
@@ -64,6 +65,11 @@ export function legendaPagina(model: Beeldmodel, tk: HandleidingTeksten, papier:
       const rand = [doos("F1", [0, 0, 0], [60, 2, 10], "A"), doos("F2", [0, 0, 30], [60, 2, 40]), doos("F3", [0, 0, 10], [12, 2, 30]), doos("F4", [48, 0, 10], [60, 2, 30])];
       const folie: Blok3D = { id: "folie.legenda", code: "", groep: "folie", materiaal: "papier", min: [8, 2, 6], max: [52, 2.3, 34] };
       return { beeld: { delen: [...rand.map((b) => deel(b)), deel(folie)] }, tekst: tk.t("legenda.folie") };
+    }
+    // H27.27, W17 (0.9.4): een plaat met de acrylspiegel erop (groep "acrylspiegel": de kleur en de glansstrepen)
+    if (x === "acrylspiegel") {
+      const spiegel: Blok3D = { id: "acrylspiegel.legenda", code: "", groep: "acrylspiegel", materiaal: "papier", min: [8, 2, 6], max: [52, 3, 34] };
+      return { beeld: { delen: [deel(doos("P", [0, 0, 0], [60, 2, 40])), deel(spiegel)] }, tekst: tk.t("legenda.acrylspiegel") };
     }
     return { beeld: { delen: [deel(plaat)] }, tekst: tk.t("legenda.karton") };
   };

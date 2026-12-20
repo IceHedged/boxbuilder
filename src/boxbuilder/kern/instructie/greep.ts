@@ -24,7 +24,7 @@ export function greepStap(c: ReceptContext): Beeld[] {
   const actie = blokken.filter((b) => ids.has(b.id));
   const rest = blokken.filter((b) => !ids.has(b.id));
   if (actie.length === 0) throw new Error(`HM1: de stap ${c.stap.id} heeft geen greep`);
-  const lijst = c.stap.greep === "knop" ? knopBeelden(uit, actie, rest) : c.stap.greep === "folie" ? folieBeelden(uit, actie, rest) : lipjeBeelden(uit, actie, rest);
+  const lijst = c.stap.greep === "knop" ? knopBeelden(uit, actie, rest) : c.stap.greep === "folie" ? folieBeelden(uit, actie, rest) : c.stap.greep === "acrylspiegel" ? acrylBeelden(uit, actie, rest) : lipjeBeelden(uit, actie, rest);
   for (const b of lijst) {
     if (c.stap.aanzicht.omgedraaid) b.omgedraaid = true;
     // KH4, BC2b: de greep moet te zien zijn als de geest afdekt (de scharniersteun van een klep staat ervoor); anders
@@ -238,5 +238,44 @@ function folieBeelden(uit: Beelden, actie: Blok3D[], rest: Blok3D[]): Beeld[] {
   const m = middenVan([folie]);
   const voet: Vec3 = [m[0], m[1], m[2]];
   b.pijlen.push({ soort: "recht", van: plus(voet, maal(normaal, hoog)), naar: voet, vast: "eind" });
+  return uit.lijst;
+}
+
+/**
+ * H27.27, SPI2 (0.9.4): de acrylspiegel op het kale karton van de binnenkant: (a) lijm op het karton waar de acrylspiegel
+ * komt (alleen binnen haar omtrek); (b) de acrylspiegel erop leggen en aandrukken. Daarna het binnenvel met het venster
+ * (3 kleiner rondom), de volgende stap.
+ */
+function acrylBeelden(uit: Beelden, actie: Blok3D[], rest: Blok3D[]): Beeld[] {
+  const spiegel = actie[0]!;
+  const plaat = rest.filter((b) => b.id === spiegel.volgt || (b.stuk !== undefined && b.stuk === spiegel.volgt));
+  const contact = contactVlakken([spiegel], plaat, "alle", 0.5);
+  const d = dunsteAs(spiegel);
+  const onder = middenVan(plaat)[d] > middenVan([spiegel])[d] ? -1 : 1;
+  const [u, v] = ([0, 1, 2] as const).filter((i) => i !== d) as [0 | 1 | 2, 0 | 1 | 2];
+  const maat = { l: g(spiegel.max[u] - spiegel.min[u]), b: g(spiegel.max[v] - spiegel.min[v]) };
+  const a = uit.voeg({
+    soort: "lijmen",
+    zin: zin("beeld.acrylLijm", { code: plaat[0]?.code ?? "" }),
+    noemt: plaat[0] ? [plaat[0].code] : [],
+    delen: delenVan(rest, (z) => (plaat.includes(z) ? "actie" : "rest")),
+    symbolen: [{ soort: "lijm" }],
+  });
+  // de lijm binnen de omtrek van de acrylspiegel (haar zijvlak tegen het karton)
+  a.lijm = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
+  a.doel = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index }));
+  const normaal: Vec3 = [0, 0, 0];
+  normaal[d] = onder;
+  const hoog = 20;
+  const b = uit.voeg({
+    soort: "plaatsen",
+    zin: zin("beeld.acrylLeggen", maat),
+    noemt: ["rolkort.acrylspiegel"],
+    delen: [...delenVan(rest, (z) => (plaat.includes(z) ? "gastheer" : "rest")), ...delenVan(verplaats(actie, maal(normaal, hoog)), () => "actie")],
+    symbolen: [{ soort: "aandrukken" }],
+  });
+  b.actieNaam = { sleutel: "rolkort.acrylspiegel" };
+  const m = middenVan([spiegel]);
+  b.pijlen.push({ soort: "recht", van: plus(m, maal(normaal, hoog)), naar: m, vast: "eind" });
   return uit.lijst;
 }

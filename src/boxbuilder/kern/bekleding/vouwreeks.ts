@@ -459,17 +459,56 @@ export interface Geplaatst {
  * hetzelfde `stuk` worden één blok (hun omhulling) met de zijden van die blokken samen.
  */
 function heleStukken(skelet: Blok3D[], zijden: VlakIndexen): { skelet: Blok3D[]; zijden: VlakIndexen } {
-  if (!skelet.some((b) => b.stuk)) return { skelet, zijden };
+  // H27.27, BE5 (0.9.4): de lagen van een plateau zijn na het lijmen één plaat (groep "plateau", modulair/module/plateau.ts):
+  // voor het bekleden één doos van n × t, met het gat van de bolle stukken (VV4) erin
+  // (alleen als het vlak meer lagen raakt: het bedvel ligt op de onderste laag alleen, in de bodem van het bed)
+  const laagRe = (b: Blok3D) => (b.groep === "plateau" ? /^(.+)\.laag(\d+)(\.\d+)?(-v\d+)?$/.exec(b.id) : null);
+  const geraakt = new Map<string, Set<string>>();
+  for (const b of skelet) {
+    const l = laagRe(b);
+    if (l && zijden.get(b.id)?.size) geraakt.set(`${l[1]}${l[3] ?? ""}`, new Set([...(geraakt.get(`${l[1]}${l[3] ?? ""}`) ?? []), l[2]!]));
+  }
+  const laagVan = (b: Blok3D) => {
+    const l = laagRe(b);
+    return l && (geraakt.get(`${l[1]}${l[3] ?? ""}`)?.size ?? 0) > 1 ? ([l[0], l[1], l[3]] as const) : null;
+  };
+  const stukVan = (b: Blok3D) => {
+    const l = laagVan(b);
+    return l ? `${l[1]}${l[2] ?? ""}.lagen` : b.stuk;
+  };
+  if (!skelet.some((b) => stukVan(b))) return { skelet, zijden };
   const stukken = new Map<string, Blok3D[]>();
   const uit: Blok3D[] = [];
   for (const b of skelet) {
-    if (!b.stuk) uit.push(b);
-    else stukken.set(b.stuk, [...(stukken.get(b.stuk) ?? []), b]);
+    const st = stukVan(b);
+    if (!st) uit.push(b);
+    else stukken.set(st, [...(stukken.get(st) ?? []), b]);
   }
   const z = new Map(zijden);
   for (const [id, delen] of stukken) {
     const min: Vec3 = [0, 1, 2].map((k) => Math.min(...delen.map((d) => d.min[k]!))) as Vec3;
     const max: Vec3 = [0, 1, 2].map((k) => Math.max(...delen.map((d) => d.max[k]!))) as Vec3;
+    // H27.27, VV4, V386 (0.9.4): de bolle stukken rond een vrij gat (prisma's) worden ook één doos; hun vlaknummers
+    // (de zijden van een prisma) worden die van de doos met dezelfde richting. Zonder prisma's niets anders (G22).
+    if (delen.some((d) => d.prisma || laagVan(d))) {
+      const { stuk: _s, vorm: _v, prisma: _p, ...los } = delen[0]!;
+      void [_s, _v, _p];
+      const doos: Blok3D = { ...los, id, min, max };
+      const doosVlakken = vlakkenVan(doos);
+      const samen = new Set<number>();
+      for (const d of delen) {
+        const eigen = zijden.get(d.id);
+        if (!eigen) continue;
+        for (const v of vlakkenVan(d)) {
+          if (!eigen.has(v.index)) continue;
+          const zelfde = doosVlakken.find((w) => w.normaal[0] * v.normaal[0] + w.normaal[1] * v.normaal[1] + w.normaal[2] * v.normaal[2] > 0.999);
+          if (zelfde) samen.add(zelfde.index);
+        }
+      }
+      uit.push(doos);
+      if (samen.size) z.set(id, samen);
+      continue;
+    }
     const { stuk: _stuk, vorm: _vorm, ...rest } = delen[0]!;
     void _stuk;
     // VN3 (stap J): een gedraaide plaat (de klep, omgedraaid): de vormen van de stukken samen, met hun ene matrix (niet

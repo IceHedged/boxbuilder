@@ -150,6 +150,14 @@ export function arcering(p: P2[], kleur: string, afstand = 1.2, dikte = 0.15, ve
   return l.length ? `<path d="${l.map(([a, b]) => `M${n3(a.x)} ${n3(a.y)} L${n3(b.x)} ${n3(b.y)}`).join(" ")}" stroke="${kleur}" stroke-width="${n3(dikte)}" fill="none" data-lijm="1"/>` : "";
 }
 
+/** H27.27, W17 (0.9.4): de glans van de acrylspiegel: witte strepen op −35°, om de 3,3 mm, afwisselend 0,5 en 0,25 dik. */
+export function glans(p: P2[], venster?: Venster): string {
+  const l = lijnenIn(p, 3.3, -35, venster);
+  const pad2 = (x: [P2, P2][]) => x.map(([a, b]) => `M${n3(a.x)} ${n3(a.y)} L${n3(b.x)} ${n3(b.y)}`).join(" ");
+  const [dik, dun] = [l.filter((_, i) => i % 2 === 0), l.filter((_, i) => i % 2 === 1)];
+  return [dik.length ? `<path d="${pad2(dik)}" stroke="#ffffff" stroke-width="0.5" fill="none" data-glans="1"/>` : "", dun.length ? `<path d="${pad2(dun)}" stroke="#ffffff" stroke-width="0.25" fill="none" data-glans="1"/>` : ""].join("");
+}
+
 /** BT4: weefsel van linnen: fijne kruislijnen. */
 function weefsel(p: P2[], kleur: string, venster?: Venster): string {
   const l = [...lijnenIn(p, 0.7, 0, venster), ...lijnenIn(p, 0.7, 90, venster)];
@@ -212,6 +220,8 @@ interface Stijl {
   /** HS25 (bouwplan 0.8.8, blinde lezer K-7): het rollabel "plaat" met de code van de plaat erbij. */
   labelCode?: string;
   code?: string;
+  /** H27.27, W17 (0.9.4): de acrylspiegel: witte glansstrepen. */
+  glans?: true;
 }
 
 /** De stijl van elke veelhoek: materiaal uit de werkstukstaat, rol uit het beeld. */
@@ -228,7 +238,9 @@ function stijlen(b: Beeld, vh: Veelhoek[]): Map<string, Stijl> {
       const m = snede.has(index) ? undefined : per.get(index);
       // HS21 (bouwplan 0.8.8): folie is lichtblauw en half doorzichtig, zoals de staal in de legenda
       const folie = d.blok.groep === "folie";
-      uit.set(v.id, { kleur: snede.has(index) ? KLEUR.snede : folie ? KLEUR.folie : m?.kleur ?? KLEUR.karton, linnen: m?.soort === "linnen", ...(m?.rol === "vouwkarton" ? { vouwkarton: true } : {}), geest: !!d.geest, actie: d.rol === "actie", ...(d.dekking ? { dekking: d.dekking } : folie ? { dekking: 0.55 } : {}), lijm: lijm.has(v.id), ...(d.code ? { code: d.code } : {}) });
+      // H27.27, W17 (0.9.4): de acrylspiegel heeft haar eigen kleur en glansstrepen (geen papier, geen karton)
+      const acryl = d.blok.groep === "acrylspiegel" && !snede.has(index);
+      uit.set(v.id, { ...(acryl ? { glans: true as const } : {}), kleur: snede.has(index) ? KLEUR.snede : acryl ? KLEUR.acryl : folie ? KLEUR.folie : m?.kleur ?? KLEUR.karton, linnen: m?.soort === "linnen", ...(m?.rol === "vouwkarton" ? { vouwkarton: true } : {}), geest: !!d.geest, actie: d.rol === "actie", ...(d.dekking ? { dekking: d.dekking } : folie ? { dekking: 0.55 } : {}), lijm: lijm.has(v.id), ...(d.code ? { code: d.code } : {}) });
     }
   }
   // BB8a: de band boven de spleet in de kleur van de strook, donkerder (het linnen zakt in de gleuf: schaduw)
@@ -559,7 +571,8 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
       const dekking = dek !== undefined ? ` fill-opacity="${n3(dek)}"` : "";
       uit.push(`<path d="${pad(q)}" fill="${vul}"${dekking} stroke="${s.geest ? "none" : vul}" stroke-width="0.08" stroke-linejoin="round"/>`);
       if (!s.geest && !t.alleenPlaats) {
-        if (s.linnen) uit.push(weefsel(q, s.kleur, opties.venster));
+        if (s.glans) uit.push(glans(q, opties.venster));
+        else if (s.linnen) uit.push(weefsel(q, s.kleur, opties.venster));
         // HT4 (H25.13, 0.9.0): vouwkarton heeft altijd zijn streepjes, ook in een kleur die ver van karton ligt (de
         // legenda zegt "met streepjes")
         else if (t.patroon.has(s.kleur.toLowerCase()) || s.vouwkarton) uit.push(stippels(q, s.kleur, opties.venster, s.vouwkarton));

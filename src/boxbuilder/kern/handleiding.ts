@@ -14,10 +14,11 @@ import { openOpTafel, standVan } from "./stand";
 import type { TemplateResultaat } from "./templates";
 import { GROEP_KNOP, GROEP_LIPJE, GROEP_LUS } from "./modulair/modules";
 import { GROEP_FOLIE } from "./modulair/module/venster";
+import { GROEP_ACRYL } from "./modulair/module/acrylspiegel";
 import { tegenkasjerenKanten } from "./materiaal";
 
 /** H27, MR20, GP2, GP4: lussen, lipjes en knoppen bestaan pas na hun eigen stap. */
-export const LATER_GROEPEN: readonly string[] = [GROEP_LUS, GROEP_LIPJE, GROEP_KNOP, GROEP_FOLIE];
+export const LATER_GROEPEN: readonly string[] = [GROEP_LUS, GROEP_LIPJE, GROEP_KNOP, GROEP_FOLIE, GROEP_ACRYL];
 
 export type HStapSoort = "karton" | "bouw" | "bekleed" | "scharnieren" | "sluiting" | "lusje" | "greep" | "samenvoegen" | "klaar"
   // H29, IZ10 (bouwplan 0.8.7): een inzet van vouwkarton maken (een eigen recept)
@@ -77,7 +78,7 @@ export interface HStap {
    */
   vanger?: { index: number; paar: number };
   /** GP2, GP4 (bouwplan 0.8.6): de greep van een dekseltje, klep of lade (soort `greep`): het lipje of de knop. */
-  greep?: "lipje" | "knop" | "folie";
+  greep?: "lipje" | "knop" | "folie" | "acrylspiegel";
   segment?: string;
   meetNa?: boolean;
   /** HL4: blok-ids in de tekening; `nieuw` in de accentkleur, de rest grijs. */
@@ -92,6 +93,8 @@ export interface HStap {
    * het bekleden van de andere kant. Het recept is dat van de plaat (BK3) met het kraftpapier als vel.
    */
   kraft?: boolean;
+  /** H27.27, BE5 (0.9.4): de lagen van een plateau op elkaar lijmen (soort `bouw`, in plaats van het skelet). */
+  lagen?: true;
   /** H20.9, GV6: droogtijd (kort: 10 min onder gewicht; lang: 24 uur), met het volgende onderdeel om aan te werken. */
   drogen?: Tekst;
   aanzicht: Aanzicht;
@@ -522,6 +525,15 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
       const eerste = new Set(x.exemplaren[0] ?? x.blokken);
       stap(x, f0, { id: `${x.id}.folie`, soort: "greep", greep: "folie", kop: { sleutel: "hkop.folie", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.folie" }, bouw: [], codes: [], scharnieren: [], nieuw: ids.filter((id) => eerste.has(id)) });
     };
+    // H27.27, SPI2 (0.9.4): de acrylspiegel op het kale karton van de binnenkant, vlak vóór het binnenvel (het eerste
+    // vlak in fase 6 van het onderdeel: de onderzijde van een klep of dekseltje, de binnenkant van het deksel)
+    const acrylStap = (x: Onderdeel, f0: number) => {
+      const ids = x.blokken.filter((id) => perBlok.get(id)?.groep === GROEP_ACRYL);
+      if (ids.length === 0 || laterGedaan.has(`${x.id}|${GROEP_ACRYL}`)) return;
+      laterGedaan.add(`${x.id}|${GROEP_ACRYL}`);
+      const eerste = new Set(x.exemplaren[0] ?? x.blokken);
+      stap(x, f0, { id: `${x.id}.acrylspiegel`, soort: "greep", greep: "acrylspiegel", kop: { sleutel: "hkop.acrylspiegel", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.acrylspiegel" }, bouw: [], codes: [], scharnieren: [], nieuw: ids.filter((id) => eerste.has(id)) });
+    };
     const codes = codesVan(x);
     // een kast, schotten en legplanken: snijden en bekleden in één stap (geen skelet)
     // VK5 (plan 0.6.1): de kraag van de veelhoekbak wordt op het papier gemaakt: één stap "Kraag maken en bekleden"
@@ -530,7 +542,9 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
     // DK9 (bouwplan 0.8.6): een dek is één plaat: geen skelet (geen opvulbeeld, MH7); snijden en bekleden in één stap
     // KP6 (bouwplan 0.8.6): een dekseltje of klep ook (de klep met zijn scharniersteun)
     // H27.25, LW2 (V341): een losse wand ook (één plaat, aan beide zijden bekleed, zoals een dek)
-    const dek = (x.soort === "plaat" && !!r.modulair?.dekken?.some((d) => d.id === x.id)) || !!r.modulair?.kleppen?.some((d) => d.id === x.id) || !!r.modulair?.losseWanden?.some((w) => w.id === x.id);
+    // H27.27, BE5 (0.9.4): een plateau van één laag ook; met meer lagen: eerst de lagen op elkaar lijmen (`lagen`)
+    const plateau = r.modulair?.plateaus?.find((z) => z.id === x.id);
+    const dek = (x.soort === "plaat" && !!r.modulair?.dekken?.some((d) => d.id === x.id)) || !!r.modulair?.kleppen?.some((d) => d.id === x.id) || !!r.modulair?.losseWanden?.some((w) => w.id === x.id) || plateau?.lagen === 1;
     const samen = (x.soort === "kast" || x.soort === "schotten" || x.soort === "steun" || x.soort === "legplank" || opPapier || dek) && vanFase(3).length > 0;
     const eigen = x.scharnieren.map((id) => scharnierPer.get(id)!).filter(Boolean);
     // K14, TS4 (plan 0.8.1, P5, O12): het vlak van één lade ("lade2.buiten") heet in de kop "Lade buiten 2", zoals in de app
@@ -548,7 +562,8 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
       // H27, MR4: een losse bak heeft zijn eigen codes (MA, MB, MC): de uitleg noemt ze
       const los = r.modulair?.bakken.find((b) => b.id === x.id);
       const uitleg: Tekst = los ? { sleutel: "huitleg.skelet.losseBak", waarden: { b: los.codes.B, c: los.codes.C } } : { sleutel: skeletUitleg(r, x), ...(x.soort === "lade" && lusjes.length ? { waarden: {} } : {}) };
-      stap(x, 1, { id: `${x.id}.skelet`, soort: "bouw", kop: { sleutel: "hkop.skelet", sleutels: naam(x) }, uitleg, bouw: codes, codes, scharnieren: [], nieuw });
+      if (plateau) stap(x, 1, { id: `${x.id}.lagen`, soort: "bouw", lagen: true, kop: { sleutel: "hkop.plateauLagen", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.plateauLagen", waarden: { n: String(plateau.lagen) } }, bouw: codes, codes, scharnieren: [], nieuw });
+      else stap(x, 1, { id: `${x.id}.skelet`, soort: "bouw", kop: { sleutel: "hkop.skelet", sleutels: naam(x) }, uitleg, bouw: codes, codes, scharnieren: [], nieuw });
     }
     if (f === 2) {
       // BV5: scharnieren die onder het papier liggen (N22: buitenstroken onder sierpapier); en buitenscharnieren
@@ -578,6 +593,7 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
         // VN4 (stap J): bij een dek (niet een klep) liggen boven- en onderzijde in fase 3; de folie komt tussen beide
         // (vóór de spiegel, die over haar rand ligt)
         if (f === 3 && dek && v.id.endsWith(".onder")) folieStap(x, 3);
+        if (f === 6 && i === 0) acrylStap(x, 6);
         const bouw = samen && f === 3 && i === 0 && !kraftGesneden ? codes : [];
         for (const c of bouw) gebouwd.add(c);
         const hier = eigen.filter((s) => s.vlak === v.id && s.zijde === "buiten" && !s.onderPapier).map((s) => s.id);
