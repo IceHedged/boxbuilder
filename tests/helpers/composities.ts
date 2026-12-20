@@ -989,6 +989,52 @@ export function matrix094VrijeVorm(): (Compositie & { combinatie: Combinatie094 
   });
 }
 
+/**
+ * Stap G (V428, V429; O-094-10): de voorbeeldkaart vrijeVorm met het plateau in het smalle vak 0.2 als bed en als door,
+ * met een rechthoekige, ovale en ronde uitsnede (de kaart zelf: bed, rechthoek); V430 (O-094-9): de kaart in 220 × 120.
+ * Nieuwe ids: de oude hashes blijven (G22).
+ */
+export function matrix094Kaart(): Compositie[] {
+  const uit: Compositie[] = [];
+  for (const type of ["bed", "door"] as const)
+    for (const vorm of ["rechthoek", "ovaal", "cirkel"] as const) {
+      if (type === "bed" && vorm === "rechthoek") continue;
+      const kaart = `modulair-vv-kaart-${type}-${vorm}`;
+      uit.push({
+        id: kaart,
+        kaart,
+        variant: "standaard",
+        maak: () => {
+          const o = structuredClone(voorbeeld("vrijeVorm"));
+          const m = o.modulair!.ruimte.inhoud["0.2"]![0]!.module as unknown as { type: string; uitsnede?: { vorm: string; voorwerp?: { vorm: string } } };
+          m.type = type;
+          if (m.uitsnede) {
+            m.uitsnede.vorm = vorm;
+            if (m.uitsnede.voorwerp) m.uitsnede.voorwerp.vorm = vorm;
+          }
+          return o;
+        },
+      });
+    }
+  // V430 (O-094-9): de kaart in 220 × 120 × 60, maat klein, met en zonder acrylspiegel ("deksel binnen bekleden")
+  for (const acryl of [true, false]) {
+    const kaart = `modulair-vv-kaart-220x120${acryl ? "" : "-zonder-acryl"}`;
+    uit.push({
+      id: `${kaart}@klein`,
+      kaart,
+      variant: "klein",
+      maak: () => {
+        const o = structuredClone(voorbeeld("vrijeVorm"));
+        o.parameters.Li!.waarde = 220;
+        o.parameters.Wi!.waarde = 120;
+        if (!acryl) delete o.modulair!.acrylspiegel;
+        return schaal(o, 0.8);
+      },
+    });
+  }
+  return uit;
+}
+
 /** Staat er een lade in het ontwerp (in de boom, op elke diepte)? */
 function heeftLade(o: Ontwerp): boolean {
   const zoek = (r: { inhoud: Record<string, { module?: { soort: string }; ruimte?: unknown }[]> } | undefined): boolean =>

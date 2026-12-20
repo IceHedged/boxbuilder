@@ -490,7 +490,31 @@ function heleStukken(skelet: Blok3D[], zijden: VlakIndexen): { skelet: Blok3D[];
     const max: Vec3 = [0, 1, 2].map((k) => Math.max(...delen.map((d) => d.max[k]!))) as Vec3;
     // H27.27, VV4, V386 (0.9.4): de bolle stukken rond een vrij gat (prisma's) worden ook één doos; hun vlaknummers
     // (de zijden van een prisma) worden die van de doos met dezelfde richting. Zonder prisma's niets anders (G22).
-    if (delen.some((d) => d.prisma || laagVan(d))) {
+    // V429 (stap G, O-094-10): de stukken van een plateau-laag met een prisma in hun vorm (de rechte stukken rond een
+    // rechthoekige uitsnede, de laag omgekeerd): wijst een vlaknummer van een stuk op de samengevoegde doos (hieronder)
+    // een andere kant op dan op het stuk (het vel kwam op de zijkant), dan de vlaknummers als bij de bolle stukken.
+    // Wijzen ze dezelfde kant op, dan blijft het zoals het was.
+    // (alleen een vel zonder rand in het gat: zijn vlakken liggen alle plat, ±y; een vel met een rand in een bolle
+    // uitsnede houdt zijn stand)
+    const zoalsDoos = (doos: Blok3D) => {
+      const opDoos = new Map(vlakkenVan(doos).map((v) => [v.index, v.normaal]));
+      const plaat = delen.filter((d) => zijden.get(d.id)?.size && d.groep === "plateau" && d.vorm?.prisma);
+      const vlakken = plaat.flatMap((d) => vlakkenVan(d).filter((v) => zijden.get(d.id)!.has(v.index)));
+      if (vlakken.length === 0 || vlakken.some((v) => Math.abs(v.normaal[1]) < 0.999)) return true;
+      return vlakken.every((v) => {
+        const w = opDoos.get(v.index);
+        return !!w && w[0] * v.normaal[0] + w[1] * v.normaal[1] + w[2] * v.normaal[2] > 0.999;
+      });
+    };
+    const { stuk: _stuk, vorm: _vorm, ...rest } = delen[0]!;
+    void _stuk;
+    // VN3 (stap J): een gedraaide plaat (de klep, omgedraaid): de vormen van de stukken samen, met hun ene matrix (niet
+    // de vorm van het eerste stuk alleen)
+    const vormen = delen.map((d) => d.vorm);
+    const zelfde = vormen.every((v) => v && v.matrix.every((w, i) => Math.abs(w - vormen[0]!.matrix[i]!) < 1e-9) && !v.prisma);
+    const vorm = vormen[0] && zelfde ? { min: [0, 1, 2].map((k) => Math.min(...vormen.map((v) => v!.min[k]!))) as Vec3, max: [0, 1, 2].map((k) => Math.max(...vormen.map((v) => v!.max[k]!))) as Vec3, matrix: vormen[0].matrix } : undefined;
+    const oud: Blok3D = { ...rest, id, min, max, ...(vorm ? { vorm } : {}) };
+    if (delen.some((d) => d.prisma || laagVan(d)) || !zoalsDoos(oud)) {
       const { stuk: _s, vorm: _v, prisma: _p, ...los } = delen[0]!;
       void [_s, _v, _p];
       const doos: Blok3D = { ...los, id, min, max };
@@ -509,14 +533,7 @@ function heleStukken(skelet: Blok3D[], zijden: VlakIndexen): { skelet: Blok3D[];
       if (samen.size) z.set(id, samen);
       continue;
     }
-    const { stuk: _stuk, vorm: _vorm, ...rest } = delen[0]!;
-    void _stuk;
-    // VN3 (stap J): een gedraaide plaat (de klep, omgedraaid): de vormen van de stukken samen, met hun ene matrix (niet
-    // de vorm van het eerste stuk alleen)
-    const vormen = delen.map((d) => d.vorm);
-    const zelfde = vormen.every((v) => v && v.matrix.every((w, i) => Math.abs(w - vormen[0]!.matrix[i]!) < 1e-9) && !v.prisma);
-    const vorm = vormen[0] && zelfde ? { min: [0, 1, 2].map((k) => Math.min(...vormen.map((v) => v!.min[k]!))) as Vec3, max: [0, 1, 2].map((k) => Math.max(...vormen.map((v) => v!.max[k]!))) as Vec3, matrix: vormen[0].matrix } : undefined;
-    uit.push({ ...rest, id, min, max, ...(vorm ? { vorm } : {}) });
+    uit.push(oud);
     const samen = new Set(delen.flatMap((d) => [...(zijden.get(d.id) ?? [])]));
     if (samen.size) z.set(id, samen);
   }

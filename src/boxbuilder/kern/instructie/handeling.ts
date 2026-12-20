@@ -357,6 +357,12 @@ export interface Beeld {
    */
   kiesZicht?: true;
   /**
+   * V428 (ronde 0.9.3, versie 0.9.4, stap G; O-094-10): haalt het beeld binnen in de bak geen 60 % als de geest afdekt
+   * (BC2b), dan worden de delen die het doel het meest bedekken één voor één laag afgesneden, ook onder de grens van
+   * 15 % (KH5). camera.ts haalt de vlag na gebruik weg (DI6).
+   */
+  snijTotZicht?: true;
+  /**
    * HS6, V125 (bouwplan 0.8.7): deze codes staan altijd in het beeld; is het deel afgedekt (BT12a), dan staat de code
    * naast het deel met een korte lijn.
    */

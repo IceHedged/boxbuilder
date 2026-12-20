@@ -117,6 +117,9 @@ export function steunenPlaatsen(c: ReceptContext, s: Samenvoeging, uit: Beelden,
     // O5-1 (ronde 0.9.3, versie 0.9.4; O-093-12): haalt de steun in de camera van de groep geen 60 % als de geest afdekt
     // (BC2b), dan kiest dit beeld de camera op die meting, zoals V274 en V312 (alleen herzien, G22)
     if (herzien(c.r)) b.kiesZicht = true;
+    // V428 (stap G, O-094-10): een lage steun (een door-plateau) tegen twee wanden: de schotten in een smal vak bedekken
+    // elk minder dan 15 % van de achterwand, samen meer dan 40 %. Dan worden zij laag afgesneden tot het beeld 60 % haalt.
+    if (herzien(c.r)) b.snijTotZicht = true;
     if (flappen.length) b.papier = flappen.map((f) => ({ ...f, punten: f.punten.map((q) => plus(q, maal(OMHOOG, d))) }));
     geplaatst.push(...blokken);
   });

@@ -17,7 +17,7 @@ import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { maakHandleidingVan, teksten } from "../src/boxbuilder/pdf/handleiding";
 import { zinTekst } from "../src/boxbuilder/teken/stapblad";
 import { pasToe, type Gereedschap } from "../src/boxbuilder/kern/modulair/gereedschap";
-import { gereedschapReeksen086, matrix090Magneetdoos, matrix090Sluiting, matrix092Materiaal, matrix093DekDeurWand, matrix093Duim, modulaireVoorbeelden, sluiting090 } from "./helpers/composities";
+import { gereedschapReeksen086, matrix090Magneetdoos, matrix090Sluiting, matrix092Materiaal, matrix093DekDeurWand, matrix093Duim, matrix094Kaart, matrix094VrijeVorm, modulaireVoorbeelden, sluiting090 } from "./helpers/composities";
 
 const metGereedschap = (o: Ontwerp, g: Gereedschap, pad: string): Ontwerp => {
   const n = pasToe(o, g, pad);
@@ -94,6 +94,15 @@ const ontwerpen: [string, () => Ontwerp][] = [
   ["ddw-wand", () => matrix093DekDeurWand().find((c) => c.id === "modulair-wand-012@standaard")!.maak()],
   // herstel na stap I (V360, V361): de duimuitsparing van een schuifdeksel
   ["ddw-duim", () => matrix093Duim()[0]!.maak()],
+  // bouwplan 0.9, ronde 0.9.3 (versie 0.9.4), stappen G en H: vier ontwerpen van de matrix "vrije vorm" naast de kaart
+  // vrijeVorm: een afgerond gat met een rond venster en een door-plateau (vv-001), een gat in een schot met een
+  // acrylspiegel op het dek en op de basis en een bed van drie lagen (vv-022), een ovaal gat met een ovaal venster en een
+  // bed (vv-008), een ovaal gat met een door van drie lagen in de maat groot (vv-028); en de kaart met een door (V428, V429)
+  ["vv-afgerond-door", () => matrix094VrijeVorm().find((c) => c.id === "modulair-vv-001@standaard")!.maak()],
+  ["vv-schot-acryl", () => matrix094VrijeVorm().find((c) => c.id === "modulair-vv-022@standaard")!.maak()],
+  ["vv-ovaal-bed", () => matrix094VrijeVorm().find((c) => c.id === "modulair-vv-008@standaard")!.maak()],
+  ["vv-ovaal-groot", () => matrix094VrijeVorm().find((c) => c.id === "modulair-vv-028@groot")!.maak()],
+  ["vv-kaart-door", () => matrix094Kaart().find((c) => c.id === "modulair-vv-kaart-door-rechthoek")!.maak()],
 ];
 const namen = ontwerpen.filter(([n]) => !process.env.KAART || process.env.KAART.split(",").includes(n));
 

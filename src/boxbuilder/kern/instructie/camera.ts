@@ -393,6 +393,78 @@ export function kijkNaar(k: Kijk, n: Vec3): Kijk {
 }
 
 /**
+ * V428 (ronde 0.9.3, versie 0.9.4, stap G; O-094-10): haalt b binnen in een bak geen 60 % als de geest afdekt (BC2b),
+ * dan wordt het deel dat het zicht het meest verbetert laag afgesneden (MR20, zoals de wanden die het doel bedekken), tot
+ * 60 % of tot er niets meer te winnen is (ten hoogste vier delen). Elk deel telt, ook onder de grens van 15 % (KH5): in
+ * een smal vak bedekken drie schotten elk minder, samen de helft. Niet het doel, niet het actiedeel en geen plaat die het
+ * beeld dicht houdt (HT8). Het papier op een afgesneden deel gaat mee (V94). Een beeld dat 60 % haalt, verandert niet.
+ */
+function snijTotZicht(b: Beeld): void {
+  if (!heeftActie(b) || !b.inBak) return;
+  const doelBlokken = new Set([...(b.doel ?? []).map((d) => d.blok), ...b.delen.filter((d) => d.rol === "actie").map((d) => d.blok.id)]);
+  const meet = () => {
+    const doel = doelVan(b);
+    return zichtDeel(veelhoekenVan(b).map((v) => (doel(v) ? v : { ...v, geest: false })), doel, b.camera);
+  };
+  let nu = meet();
+  if (nu >= 0.6) return;
+  let gesneden = false;
+  for (let ronde = 0; ronde < 4 && nu < 0.6; ronde++) {
+    let beste: { d: Beeld["delen"][number]; zicht: number } | undefined;
+    for (const d of b.delen) {
+      if (d.doorsnede || doelBlokken.has(d.blok.id) || b.dicht?.includes(d.blok.id) || !kanSnijden(d.blok, true)) continue;
+      const blok = d.blok;
+      d.blok = snijAf(blok);
+      const z = meet();
+      d.blok = blok;
+      if (z > nu + 0.01 && (!beste || z > beste.zicht)) beste = { d, zicht: z };
+    }
+    if (!beste) break;
+    beste.d.vol = beste.d.blok;
+    beste.d.blok = snijAf(beste.d.blok);
+    beste.d.doorsnede = true;
+    beste.d.geest = false;
+    gesneden = true;
+    nu = beste.zicht;
+  }
+  if (gesneden) snijPapierMee(b);
+}
+
+/**
+ * V430 (stap G, O-094-9): zie `pasCameraToe`. Geeft true als het beeld met de nieuwe geesten 60 % haalt; anders blijft
+ * het beeld gelijk.
+ */
+function geestTotZicht(b: Beeld, zicht: (x: Beeld) => number): boolean {
+  const gezet: { geest?: boolean }[] = [];
+  const zet = (x: { geest?: boolean }) => {
+    x.geest = true;
+    gezet.push(x);
+  };
+  for (const p of b.papier) {
+    if (p.geest || p.actie || p.vastOp || p.punten.length < 3) continue;
+    if (b.delen.some((x) => (x.geest || x.doorsnede) && ligtOp(p.punten, { ...(x.vol ?? x.blok), vorm: undefined }))) zet(p);
+  }
+  let nu = zicht(b);
+  const doelBlokken = new Set([...(b.doel ?? []).map((d) => d.blok), ...b.delen.filter((d) => d.rol === "actie").map((d) => d.blok.id)]);
+  for (let ronde = 0; ronde < 4 && nu < 0.6; ronde++) {
+    let beste: { x: { geest?: boolean }; zicht: number } | undefined;
+    const kandidaten: { geest?: boolean }[] = [...b.delen.filter((d) => !d.geest && !doelBlokken.has(d.blok.id) && !b.dicht?.includes(d.blok.id)), ...b.papier.filter((p) => !p.geest && !p.actie && p.punten.length >= 3)];
+    for (const x of kandidaten) {
+      x.geest = true;
+      const z = zicht(b);
+      delete x.geest;
+      if (z > nu + 0.01 && (!beste || z > beste.zicht)) beste = { x, zicht: z };
+    }
+    if (!beste) break;
+    zet(beste.x);
+    nu = beste.zicht;
+  }
+  if (nu >= 0.6) return true;
+  for (const x of gezet) delete x.geest;
+  return false;
+}
+
+/**
  * KH1–KH5, SH1–SH3 op een heel beeldmodel: per groep één camera (een samenvoeging: de camera van haar gastheer, als
  * die een eigen groep heeft), geesten, een beeld van achter waar nodig, één schaal per groep en een loep.
  */
@@ -476,6 +548,8 @@ export function pasCameraToe(m: Beeldmodel): void {
         }
       }
       maakGeesten(b, 90, binnen || !!b.inBak);
+      if (b.snijTotZicht) snijTotZicht(b);
+      delete b.snijTotZicht;
       if (v94) snijPapierMee(b);
       // KH5a: haalt het beeld met de doorsnede geen 60 %, dan zijn de afgesneden stukken ook doorzichtig
       if (heeftActie(b) && b.delen.some((d) => d.doorsnede) && zichtDeel(veelhoekenVan(b), doelVan(b), b.camera) < 0.6) for (const d of b.delen) if (d.doorsnede) d.geest = true;
@@ -505,6 +579,14 @@ export function pasCameraToe(m: Beeldmodel): void {
           if (!beste || z > beste.zicht + 0.05) beste = { achter, zicht: z };
           if (z >= 0.6) break;
         }
+        // V430 (ronde 0.9.3, versie 0.9.4, stap G; O-094-9): haalt ook geen beeld van achter 60 % (BC2 zou rood zijn), dan
+        // eerst het papier van deze stap dat al op een wand ligt die een geest is: het volgt die wand (O7; de wanden van een
+        // omgekeerde deksel hebben een vorm, de doos van de wand telt). Daarna het deel dat het doel het meest bedekt, één
+        // voor één een geest (KH5, ook onder 15 %: de rand van een acrylspiegel over het binnenvel), ten hoogste vier.
+        // Haalt het beeld zo 60 %, dan komt er geen beeld van achter; anders blijft alles zoals het was. Een beeld dat 60 %
+        // haalt (of een beeld van achter dat 60 % haalt) verandert niet.
+        // (alleen de herziene templates, G1: de oude kaarten houden hun beelden en hun referenties)
+        if (!(beste && beste.zicht >= 0.6) && HERZIEN_085.includes(m.template) && geestTotZicht(b, zicht)) continue;
         if (beste && beste.zicht > nu) nieuw.push(beste.achter);
       }
     }
