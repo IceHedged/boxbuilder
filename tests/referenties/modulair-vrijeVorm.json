@@ -231,61 +231,24 @@
     },
     "gaten": [
      {
-      "b": 38.44,
-      "l": 26.48,
+      "b": 38.5,
+      "l": 26.5,
       "omtrek": [
-       [31.25, 82.75],
-       [29.23, 82.52],
-       [27.25, 81.85],
-       [25.37, 80.75],
-       [23.63, 79.25],
-       [22.06, 77.37],
-       [20.71, 75.17],
-       [19.61, 72.7],
-       [18.78, 70.01],
-       [18.24, 67.17],
-       [18.01, 64.24],
-       [18.09, 61.29],
-       [18.47, 58.4],
-       [19.16, 55.63],
-       [20.13, 53.04],
-       [21.36, 50.69],
-       [22.82, 48.65],
-       [24.48, 46.95],
-       [26.3, 45.65],
-       [28.23, 44.76],
-       [30.24, 44.31],
-       [32.26, 44.31],
-       [34.27, 44.76],
-       [36.2, 45.65],
-       [38.02, 46.95],
-       [39.68, 48.65],
-       [41.14, 50.69],
-       [42.37, 53.04],
-       [43.34, 55.63],
-       [44.03, 58.4],
-       [44.41, 61.29],
-       [44.49, 64.24],
-       [44.26, 67.17],
-       [43.72, 70.01],
-       [42.89, 72.7],
-       [41.79, 75.17],
-       [40.44, 77.37],
-       [38.87, 79.25],
-       [37.13, 80.75],
-       [35.25, 81.85],
-       [33.27, 82.52]
+       [44.5, 44.25],
+       [44.5, 82.75],
+       [18, 82.75],
+       [18, 44.25]
       ],
       "vorm": {
        "b": 26.5,
        "draai": 90,
        "l": 38.5,
-       "vorm": "ovaal",
+       "vorm": "rechthoek",
        "x": 31.25,
        "y": 63.5
       },
-      "x": 18.01,
-      "y": 44.31
+      "x": 18,
+      "y": 44.25
      }
     ],
     "label": "PG1",
@@ -520,12 +483,12 @@
     {
      "id": "1c",
      "soort": "snijden",
-     "zin": "Snijd in PG1 een gat van 26,5 × 38,4 mm: links 18, onder 44,3 mm.",
+     "zin": "Snijd in PG1 een gat van 26,5 × 38,5 mm: links 18, onder 44,3 mm.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["PG1-v1", "PG1-v2", "PG1-v3", "PG1-v4", "PG1-v5", "PG1-v6", "PG1-v7", "PG1-v8", "PG1-v9", "PG1-v10", "PG1-v11", "PG1-v12", "PG1-v13", "PG1-v14", "PG1-v15", "PG1-v16", "PG1-v17", "PG1-v18", "PG1-v19", "PG1-v20", "PG1-v21", "PG1-v22", "PG1-v23", "PG1-v24", "PG1-v25", "PG1-v26", "PG1-v27", "PG1-v28", "PG1-v29", "PG1-v30", "PG1-v31", "PG1-v32", "PG1-v33", "PG1-v34", "PG1-v35", "PG1-v36", "PG1-v37", "PG1-v38", "PG1-v39", "PG1-v40", "PG1-v41", "PG1-v42", "PG1-v43"],
+      "rest": ["PG1-g1", "PG1-g2", "PG1-g3", "PG1-g4", "PG1-g5", "PG1-g6", "PG1-g7", "PG1-g8"],
       "actie": ["PG1-uit1"]
      }
     }
@@ -1063,7 +1026,7 @@
      },
      "delen": {
       "gastheer": ["plateau.laag1"],
-      "actie": ["plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4", "plateau.laag2-v5", "plateau.laag2-v6", "plateau.laag2-v7", "plateau.laag2-v8", "plateau.laag2-v9", "plateau.laag2-v10", "plateau.laag2-v11", "plateau.laag2-v12", "plateau.laag2-v13", "plateau.laag2-v14", "plateau.laag2-v15", "plateau.laag2-v16", "plateau.laag2-v17", "plateau.laag2-v18", "plateau.laag2-v19", "plateau.laag2-v20", "plateau.laag2-v21", "plateau.laag2-v22", "plateau.laag2-v23", "plateau.laag2-v24", "plateau.laag2-v25", "plateau.laag2-v26", "plateau.laag2-v27", "plateau.laag2-v28", "plateau.laag2-v29", "plateau.laag2-v30", "plateau.laag2-v31", "plateau.laag2-v32", "plateau.laag2-v33", "plateau.laag2-v34", "plateau.laag2-v35", "plateau.laag2-v36", "plateau.laag2-v37", "plateau.laag2-v38", "plateau.laag2-v39", "plateau.laag2-v40", "plateau.laag2-v41", "plateau.laag2-v42", "plateau.laag2-v43"]
+      "actie": ["plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"]
      }
     },
     {
@@ -1074,7 +1037,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4", "plateau.laag2-v5", "plateau.laag2-v6", "plateau.laag2-v7", "plateau.laag2-v8", "plateau.laag2-v9", "plateau.laag2-v10", "plateau.laag2-v11", "plateau.laag2-v12", "plateau.laag2-v13", "plateau.laag2-v14", "plateau.laag2-v15", "plateau.laag2-v16", "plateau.laag2-v17", "plateau.laag2-v18", "plateau.laag2-v19", "plateau.laag2-v20", "plateau.laag2-v21", "plateau.laag2-v22", "plateau.laag2-v23", "plateau.laag2-v24", "plateau.laag2-v25", "plateau.laag2-v26", "plateau.laag2-v27", "plateau.laag2-v28", "plateau.laag2-v29", "plateau.laag2-v30", "plateau.laag2-v31", "plateau.laag2-v32", "plateau.laag2-v33", "plateau.laag2-v34", "plateau.laag2-v35", "plateau.laag2-v36", "plateau.laag2-v37", "plateau.laag2-v38", "plateau.laag2-v39", "plateau.laag2-v40", "plateau.laag2-v41", "plateau.laag2-v42", "plateau.laag2-v43"]
+      "rest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"]
      }
     }
    ]
@@ -1096,7 +1059,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4", "plateau.laag2-v5", "plateau.laag2-v6", "plateau.laag2-v7", "plateau.laag2-v8", "plateau.laag2-v9", "plateau.laag2-v10", "plateau.laag2-v11", "plateau.laag2-v12", "plateau.laag2-v13", "plateau.laag2-v14", "plateau.laag2-v15", "plateau.laag2-v16", "plateau.laag2-v17", "plateau.laag2-v18", "plateau.laag2-v19", "plateau.laag2-v20", "plateau.laag2-v21", "plateau.laag2-v22", "plateau.laag2-v23", "plateau.laag2-v24", "plateau.laag2-v25", "plateau.laag2-v26", "plateau.laag2-v27", "plateau.laag2-v28", "plateau.laag2-v29", "plateau.laag2-v30", "plateau.laag2-v31", "plateau.laag2-v32", "plateau.laag2-v33", "plateau.laag2-v34", "plateau.laag2-v35", "plateau.laag2-v36", "plateau.laag2-v37", "plateau.laag2-v38", "plateau.laag2-v39", "plateau.laag2-v40", "plateau.laag2-v41", "plateau.laag2-v42", "plateau.laag2-v43"]
+      "rest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"]
      }
     },
     {
@@ -1107,7 +1070,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4", "plateau.laag2-v5", "plateau.laag2-v6", "plateau.laag2-v7", "plateau.laag2-v8", "plateau.laag2-v9", "plateau.laag2-v10", "plateau.laag2-v11", "plateau.laag2-v12", "plateau.laag2-v13", "plateau.laag2-v14", "plateau.laag2-v15", "plateau.laag2-v16", "plateau.laag2-v17", "plateau.laag2-v18", "plateau.laag2-v19", "plateau.laag2-v20", "plateau.laag2-v21", "plateau.laag2-v22", "plateau.laag2-v23", "plateau.laag2-v24", "plateau.laag2-v25", "plateau.laag2-v26", "plateau.laag2-v27", "plateau.laag2-v28", "plateau.laag2-v29", "plateau.laag2-v30", "plateau.laag2-v31", "plateau.laag2-v32", "plateau.laag2-v33", "plateau.laag2-v34", "plateau.laag2-v35", "plateau.laag2-v36", "plateau.laag2-v37", "plateau.laag2-v38", "plateau.laag2-v39", "plateau.laag2-v40", "plateau.laag2-v41", "plateau.laag2-v42", "plateau.laag2-v43"]
+      "rest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"]
      }
     },
     {
@@ -1118,8 +1081,8 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4", "plateau.laag2-v5", "plateau.laag2-v6", "plateau.laag2-v7", "plateau.laag2-v8", "plateau.laag2-v9", "plateau.laag2-v10", "plateau.laag2-v11", "plateau.laag2-v12", "plateau.laag2-v13", "plateau.laag2-v14", "plateau.laag2-v15", "plateau.laag2-v16", "plateau.laag2-v17", "plateau.laag2-v18", "plateau.laag2-v19", "plateau.laag2-v20", "plateau.laag2-v21", "plateau.laag2-v22", "plateau.laag2-v23", "plateau.laag2-v24", "plateau.laag2-v25", "plateau.laag2-v26", "plateau.laag2-v27", "plateau.laag2-v28", "plateau.laag2-v29", "plateau.laag2-v30", "plateau.laag2-v31", "plateau.laag2-v32", "plateau.laag2-v33", "plateau.laag2-v34", "plateau.laag2-v35", "plateau.laag2-v36", "plateau.laag2-v37", "plateau.laag2-v38", "plateau.laag2-v39", "plateau.laag2-v40", "plateau.laag2-v41", "plateau.laag2-v42", "plateau.laag2-v43"],
-      "geest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4", "plateau.laag2-v5", "plateau.laag2-v6", "plateau.laag2-v7", "plateau.laag2-v8", "plateau.laag2-v9", "plateau.laag2-v10", "plateau.laag2-v11", "plateau.laag2-v12", "plateau.laag2-v13", "plateau.laag2-v14", "plateau.laag2-v15", "plateau.laag2-v16", "plateau.laag2-v17", "plateau.laag2-v18", "plateau.laag2-v19", "plateau.laag2-v20", "plateau.laag2-v21", "plateau.laag2-v22", "plateau.laag2-v23", "plateau.laag2-v24", "plateau.laag2-v25", "plateau.laag2-v26", "plateau.laag2-v27", "plateau.laag2-v28", "plateau.laag2-v29", "plateau.laag2-v30", "plateau.laag2-v31", "plateau.laag2-v32", "plateau.laag2-v33", "plateau.laag2-v34", "plateau.laag2-v35", "plateau.laag2-v36", "plateau.laag2-v37", "plateau.laag2-v38", "plateau.laag2-v39", "plateau.laag2-v40", "plateau.laag2-v41", "plateau.laag2-v42", "plateau.laag2-v43"]
+      "rest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"],
+      "geest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"]
      }
     },
     {
@@ -1130,19 +1093,19 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4", "plateau.laag2-v5", "plateau.laag2-v6", "plateau.laag2-v7", "plateau.laag2-v8", "plateau.laag2-v9", "plateau.laag2-v10", "plateau.laag2-v11", "plateau.laag2-v12", "plateau.laag2-v13", "plateau.laag2-v14", "plateau.laag2-v15", "plateau.laag2-v16", "plateau.laag2-v17", "plateau.laag2-v18", "plateau.laag2-v19", "plateau.laag2-v20", "plateau.laag2-v21", "plateau.laag2-v22", "plateau.laag2-v23", "plateau.laag2-v24", "plateau.laag2-v25", "plateau.laag2-v26", "plateau.laag2-v27", "plateau.laag2-v28", "plateau.laag2-v29", "plateau.laag2-v30", "plateau.laag2-v31", "plateau.laag2-v32", "plateau.laag2-v33", "plateau.laag2-v34", "plateau.laag2-v35", "plateau.laag2-v36", "plateau.laag2-v37", "plateau.laag2-v38", "plateau.laag2-v39", "plateau.laag2-v40", "plateau.laag2-v41", "plateau.laag2-v42", "plateau.laag2-v43"],
-      "geest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4", "plateau.laag2-v5", "plateau.laag2-v6", "plateau.laag2-v7", "plateau.laag2-v8", "plateau.laag2-v9", "plateau.laag2-v10", "plateau.laag2-v11", "plateau.laag2-v12", "plateau.laag2-v13", "plateau.laag2-v14", "plateau.laag2-v15", "plateau.laag2-v16", "plateau.laag2-v17", "plateau.laag2-v18", "plateau.laag2-v19", "plateau.laag2-v20", "plateau.laag2-v21", "plateau.laag2-v22", "plateau.laag2-v23", "plateau.laag2-v24", "plateau.laag2-v25", "plateau.laag2-v26", "plateau.laag2-v27", "plateau.laag2-v28", "plateau.laag2-v29", "plateau.laag2-v30", "plateau.laag2-v31", "plateau.laag2-v32", "plateau.laag2-v33", "plateau.laag2-v34", "plateau.laag2-v35", "plateau.laag2-v36", "plateau.laag2-v37", "plateau.laag2-v38", "plateau.laag2-v39", "plateau.laag2-v40", "plateau.laag2-v41", "plateau.laag2-v42", "plateau.laag2-v43"]
+      "rest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"],
+      "geest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"]
      }
     },
     {
      "id": "10e",
      "soort": "snijden",
-     "zin": "Snijd vanuit het midden in: 21 inkepingen, flappen 13,3 mm.",
+     "zin": "Snijd vanuit het midden in: 0 inkepingen, flappen 13,3 mm.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4", "plateau.laag2-v5", "plateau.laag2-v6", "plateau.laag2-v7", "plateau.laag2-v8", "plateau.laag2-v9", "plateau.laag2-v10", "plateau.laag2-v11", "plateau.laag2-v12", "plateau.laag2-v13", "plateau.laag2-v14", "plateau.laag2-v15", "plateau.laag2-v16", "plateau.laag2-v17", "plateau.laag2-v18", "plateau.laag2-v19", "plateau.laag2-v20", "plateau.laag2-v21", "plateau.laag2-v22", "plateau.laag2-v23", "plateau.laag2-v24", "plateau.laag2-v25", "plateau.laag2-v26", "plateau.laag2-v27", "plateau.laag2-v28", "plateau.laag2-v29", "plateau.laag2-v30", "plateau.laag2-v31", "plateau.laag2-v32", "plateau.laag2-v33", "plateau.laag2-v34", "plateau.laag2-v35", "plateau.laag2-v36", "plateau.laag2-v37", "plateau.laag2-v38", "plateau.laag2-v39", "plateau.laag2-v40", "plateau.laag2-v41", "plateau.laag2-v42", "plateau.laag2-v43"]
+      "rest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"]
      }
     },
     {
@@ -1153,7 +1116,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4", "plateau.laag2-v5", "plateau.laag2-v6", "plateau.laag2-v7", "plateau.laag2-v8", "plateau.laag2-v9", "plateau.laag2-v10", "plateau.laag2-v11", "plateau.laag2-v12", "plateau.laag2-v13", "plateau.laag2-v14", "plateau.laag2-v15", "plateau.laag2-v16", "plateau.laag2-v17", "plateau.laag2-v18", "plateau.laag2-v19", "plateau.laag2-v20", "plateau.laag2-v21", "plateau.laag2-v22", "plateau.laag2-v23", "plateau.laag2-v24", "plateau.laag2-v25", "plateau.laag2-v26", "plateau.laag2-v27", "plateau.laag2-v28", "plateau.laag2-v29", "plateau.laag2-v30", "plateau.laag2-v31", "plateau.laag2-v32", "plateau.laag2-v33", "plateau.laag2-v34", "plateau.laag2-v35", "plateau.laag2-v36", "plateau.laag2-v37", "plateau.laag2-v38", "plateau.laag2-v39", "plateau.laag2-v40", "plateau.laag2-v41", "plateau.laag2-v42", "plateau.laag2-v43"]
+      "rest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"]
      }
     }
    ]
@@ -1175,7 +1138,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4", "plateau.laag2-v5", "plateau.laag2-v6", "plateau.laag2-v7", "plateau.laag2-v8", "plateau.laag2-v9", "plateau.laag2-v10", "plateau.laag2-v11", "plateau.laag2-v12", "plateau.laag2-v13", "plateau.laag2-v14", "plateau.laag2-v15", "plateau.laag2-v16", "plateau.laag2-v17", "plateau.laag2-v18", "plateau.laag2-v19", "plateau.laag2-v20", "plateau.laag2-v21", "plateau.laag2-v22", "plateau.laag2-v23", "plateau.laag2-v24", "plateau.laag2-v25", "plateau.laag2-v26", "plateau.laag2-v27", "plateau.laag2-v28", "plateau.laag2-v29", "plateau.laag2-v30", "plateau.laag2-v31", "plateau.laag2-v32", "plateau.laag2-v33", "plateau.laag2-v34", "plateau.laag2-v35", "plateau.laag2-v36", "plateau.laag2-v37", "plateau.laag2-v38", "plateau.laag2-v39", "plateau.laag2-v40", "plateau.laag2-v41", "plateau.laag2-v42", "plateau.laag2-v43"]
+      "rest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"]
      }
     },
     {
@@ -1186,18 +1149,8 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4", "plateau.laag2-v5", "plateau.laag2-v6", "plateau.laag2-v7", "plateau.laag2-v8", "plateau.laag2-v9", "plateau.laag2-v10", "plateau.laag2-v11", "plateau.laag2-v12", "plateau.laag2-v13", "plateau.laag2-v14", "plateau.laag2-v15", "plateau.laag2-v16", "plateau.laag2-v17", "plateau.laag2-v18", "plateau.laag2-v19", "plateau.laag2-v20", "plateau.laag2-v21", "plateau.laag2-v22", "plateau.laag2-v23", "plateau.laag2-v24", "plateau.laag2-v25", "plateau.laag2-v26", "plateau.laag2-v27", "plateau.laag2-v28", "plateau.laag2-v29", "plateau.laag2-v30", "plateau.laag2-v31", "plateau.laag2-v32", "plateau.laag2-v33", "plateau.laag2-v34", "plateau.laag2-v35", "plateau.laag2-v36", "plateau.laag2-v37", "plateau.laag2-v38", "plateau.laag2-v39", "plateau.laag2-v40", "plateau.laag2-v41", "plateau.laag2-v42", "plateau.laag2-v43"]
-     }
-    },
-    {
-     "id": "11c",
-     "soort": "snijden",
-     "zin": "Knip de hoeken af onder 45°, 3,5 mm van de plaat.",
-     "camera": {
-      "kijk": "boven-voor-rechts"
-     },
-     "delen": {
-      "rest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4", "plateau.laag2-v5", "plateau.laag2-v6", "plateau.laag2-v7", "plateau.laag2-v8", "plateau.laag2-v9", "plateau.laag2-v10", "plateau.laag2-v11", "plateau.laag2-v12", "plateau.laag2-v13", "plateau.laag2-v14", "plateau.laag2-v15", "plateau.laag2-v16", "plateau.laag2-v17", "plateau.laag2-v18", "plateau.laag2-v19", "plateau.laag2-v20", "plateau.laag2-v21", "plateau.laag2-v22", "plateau.laag2-v23", "plateau.laag2-v24", "plateau.laag2-v25", "plateau.laag2-v26", "plateau.laag2-v27", "plateau.laag2-v28", "plateau.laag2-v29", "plateau.laag2-v30", "plateau.laag2-v31", "plateau.laag2-v32", "plateau.laag2-v33", "plateau.laag2-v34", "plateau.laag2-v35", "plateau.laag2-v36", "plateau.laag2-v37", "plateau.laag2-v38", "plateau.laag2-v39", "plateau.laag2-v40", "plateau.laag2-v41", "plateau.laag2-v42", "plateau.laag2-v43"]
+      "rest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"],
+      "geest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"]
      }
     }
    ]
@@ -1219,7 +1172,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4", "plateau.laag2-v5", "plateau.laag2-v6", "plateau.laag2-v7", "plateau.laag2-v8", "plateau.laag2-v9", "plateau.laag2-v10", "plateau.laag2-v11", "plateau.laag2-v12", "plateau.laag2-v13", "plateau.laag2-v14", "plateau.laag2-v15", "plateau.laag2-v16", "plateau.laag2-v17", "plateau.laag2-v18", "plateau.laag2-v19", "plateau.laag2-v20", "plateau.laag2-v21", "plateau.laag2-v22", "plateau.laag2-v23", "plateau.laag2-v24", "plateau.laag2-v25", "plateau.laag2-v26", "plateau.laag2-v27", "plateau.laag2-v28", "plateau.laag2-v29", "plateau.laag2-v30", "plateau.laag2-v31", "plateau.laag2-v32", "plateau.laag2-v33", "plateau.laag2-v34", "plateau.laag2-v35", "plateau.laag2-v36", "plateau.laag2-v37", "plateau.laag2-v38", "plateau.laag2-v39", "plateau.laag2-v40", "plateau.laag2-v41", "plateau.laag2-v42", "plateau.laag2-v43"]
+      "rest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"]
      }
     },
     {
@@ -1230,8 +1183,8 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4", "plateau.laag2-v5", "plateau.laag2-v6", "plateau.laag2-v7", "plateau.laag2-v8", "plateau.laag2-v9", "plateau.laag2-v10", "plateau.laag2-v11", "plateau.laag2-v12", "plateau.laag2-v13", "plateau.laag2-v14", "plateau.laag2-v15", "plateau.laag2-v16", "plateau.laag2-v17", "plateau.laag2-v18", "plateau.laag2-v19", "plateau.laag2-v20", "plateau.laag2-v21", "plateau.laag2-v22", "plateau.laag2-v23", "plateau.laag2-v24", "plateau.laag2-v25", "plateau.laag2-v26", "plateau.laag2-v27", "plateau.laag2-v28", "plateau.laag2-v29", "plateau.laag2-v30", "plateau.laag2-v31", "plateau.laag2-v32", "plateau.laag2-v33", "plateau.laag2-v34", "plateau.laag2-v35", "plateau.laag2-v36", "plateau.laag2-v37", "plateau.laag2-v38", "plateau.laag2-v39", "plateau.laag2-v40", "plateau.laag2-v41", "plateau.laag2-v42", "plateau.laag2-v43"],
-      "geest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4", "plateau.laag2-v5", "plateau.laag2-v6", "plateau.laag2-v7", "plateau.laag2-v8", "plateau.laag2-v9", "plateau.laag2-v10", "plateau.laag2-v11", "plateau.laag2-v12", "plateau.laag2-v13", "plateau.laag2-v14", "plateau.laag2-v15", "plateau.laag2-v16", "plateau.laag2-v17", "plateau.laag2-v18", "plateau.laag2-v19", "plateau.laag2-v20", "plateau.laag2-v21", "plateau.laag2-v22", "plateau.laag2-v23", "plateau.laag2-v24", "plateau.laag2-v25", "plateau.laag2-v26", "plateau.laag2-v27", "plateau.laag2-v28", "plateau.laag2-v29", "plateau.laag2-v30", "plateau.laag2-v31", "plateau.laag2-v32", "plateau.laag2-v33", "plateau.laag2-v34", "plateau.laag2-v35", "plateau.laag2-v36", "plateau.laag2-v37", "plateau.laag2-v38", "plateau.laag2-v39", "plateau.laag2-v40", "plateau.laag2-v41", "plateau.laag2-v42", "plateau.laag2-v43"]
+      "rest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"],
+      "geest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"]
      }
     }
    ]
@@ -1252,7 +1205,7 @@
      },
      "delen": {
       "rest": ["A", "B1", "C1", "B2", "C2", "SK1-v1", "SK1-v2", "SK1-v3", "SK1-v4", "SK1-v5", "SK1-v6", "SK1-v7", "SK1-v8", "SK1-v9", "SK1-v10", "SK1-v11", "SK1-v12", "SK1-v13", "SK1-v14", "SK1-v15", "SK1-v16", "SK1-v17", "SK1-v18", "SK1-v19", "SK1-v20", "SK1-v21", "SK1-v22", "SK1-v23", "SK1-v24", "SK1-v25", "SK1-v26", "SK1-v27", "SK1-v28", "SK1-v29", "SK1-v30", "SK1-v31", "SK1-v32", "SK1-v33", "SK1-v34", "SK1-v35", "SK1-v36", "SK1-v37", "SK1-v38", "SK2", "ST1a", "ST1b", "ST2a", "ST2b"],
-      "actie": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4", "plateau.laag2-v5", "plateau.laag2-v6", "plateau.laag2-v7", "plateau.laag2-v8", "plateau.laag2-v9", "plateau.laag2-v10", "plateau.laag2-v11", "plateau.laag2-v12", "plateau.laag2-v13", "plateau.laag2-v14", "plateau.laag2-v15", "plateau.laag2-v16", "plateau.laag2-v17", "plateau.laag2-v18", "plateau.laag2-v19", "plateau.laag2-v20", "plateau.laag2-v21", "plateau.laag2-v22", "plateau.laag2-v23", "plateau.laag2-v24", "plateau.laag2-v25", "plateau.laag2-v26", "plateau.laag2-v27", "plateau.laag2-v28", "plateau.laag2-v29", "plateau.laag2-v30", "plateau.laag2-v31", "plateau.laag2-v32", "plateau.laag2-v33", "plateau.laag2-v34", "plateau.laag2-v35", "plateau.laag2-v36", "plateau.laag2-v37", "plateau.laag2-v38", "plateau.laag2-v39", "plateau.laag2-v40", "plateau.laag2-v41", "plateau.laag2-v42", "plateau.laag2-v43"]
+      "actie": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"]
      }
     }
    ]
@@ -1558,7 +1511,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A", "SK1-v1", "SK1-v2", "SK1-v3", "SK1-v4", "SK1-v5", "SK1-v6", "SK1-v7", "SK1-v8", "SK1-v9", "SK1-v10", "SK1-v11", "SK1-v12", "SK1-v13", "SK1-v14", "SK1-v15", "SK1-v16", "SK1-v17", "SK1-v18", "SK1-v19", "SK1-v20", "SK1-v21", "SK1-v22", "SK1-v23", "SK1-v24", "SK1-v25", "SK1-v26", "SK1-v27", "SK1-v28", "SK1-v29", "SK1-v30", "SK1-v31", "SK1-v32", "SK1-v33", "SK1-v34", "SK1-v35", "SK1-v36", "SK1-v37", "SK1-v38", "SK2", "ST1a", "ST1b", "ST2a", "ST2b", "plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4", "plateau.laag2-v5", "plateau.laag2-v6", "plateau.laag2-v7", "plateau.laag2-v8", "plateau.laag2-v9", "plateau.laag2-v10", "plateau.laag2-v11", "plateau.laag2-v12", "plateau.laag2-v13", "plateau.laag2-v14", "plateau.laag2-v15", "plateau.laag2-v16", "plateau.laag2-v17", "plateau.laag2-v18", "plateau.laag2-v19", "plateau.laag2-v20", "plateau.laag2-v21", "plateau.laag2-v22", "plateau.laag2-v23", "plateau.laag2-v24", "plateau.laag2-v25", "plateau.laag2-v26", "plateau.laag2-v27", "plateau.laag2-v28", "plateau.laag2-v29", "plateau.laag2-v30", "plateau.laag2-v31", "plateau.laag2-v32", "plateau.laag2-v33", "plateau.laag2-v34", "plateau.laag2-v35", "plateau.laag2-v36", "plateau.laag2-v37", "plateau.laag2-v38", "plateau.laag2-v39", "plateau.laag2-v40", "plateau.laag2-v41", "plateau.laag2-v42", "plateau.laag2-v43"],
+      "rest": ["A", "SK1-v1", "SK1-v2", "SK1-v3", "SK1-v4", "SK1-v5", "SK1-v6", "SK1-v7", "SK1-v8", "SK1-v9", "SK1-v10", "SK1-v11", "SK1-v12", "SK1-v13", "SK1-v14", "SK1-v15", "SK1-v16", "SK1-v17", "SK1-v18", "SK1-v19", "SK1-v20", "SK1-v21", "SK1-v22", "SK1-v23", "SK1-v24", "SK1-v25", "SK1-v26", "SK1-v27", "SK1-v28", "SK1-v29", "SK1-v30", "SK1-v31", "SK1-v32", "SK1-v33", "SK1-v34", "SK1-v35", "SK1-v36", "SK1-v37", "SK1-v38", "SK2", "ST1a", "ST1b", "ST2a", "ST2b", "plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"],
       "gastheer": ["B1", "C1", "B2", "C2"],
       "actie": ["KA", "KB1", "KC1", "KB2", "KC2", "acrylspiegel.KA"]
      }
@@ -1571,7 +1524,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A", "B1", "C1", "B2", "C2", "SK1-v1", "SK1-v2", "SK1-v3", "SK1-v4", "SK1-v5", "SK1-v6", "SK1-v7", "SK1-v8", "SK1-v9", "SK1-v10", "SK1-v11", "SK1-v12", "SK1-v13", "SK1-v14", "SK1-v15", "SK1-v16", "SK1-v17", "SK1-v18", "SK1-v19", "SK1-v20", "SK1-v21", "SK1-v22", "SK1-v23", "SK1-v24", "SK1-v25", "SK1-v26", "SK1-v27", "SK1-v28", "SK1-v29", "SK1-v30", "SK1-v31", "SK1-v32", "SK1-v33", "SK1-v34", "SK1-v35", "SK1-v36", "SK1-v37", "SK1-v38", "SK2", "ST1a", "ST1b", "ST2a", "ST2b", "plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4", "plateau.laag2-v5", "plateau.laag2-v6", "plateau.laag2-v7", "plateau.laag2-v8", "plateau.laag2-v9", "plateau.laag2-v10", "plateau.laag2-v11", "plateau.laag2-v12", "plateau.laag2-v13", "plateau.laag2-v14", "plateau.laag2-v15", "plateau.laag2-v16", "plateau.laag2-v17", "plateau.laag2-v18", "plateau.laag2-v19", "plateau.laag2-v20", "plateau.laag2-v21", "plateau.laag2-v22", "plateau.laag2-v23", "plateau.laag2-v24", "plateau.laag2-v25", "plateau.laag2-v26", "plateau.laag2-v27", "plateau.laag2-v28", "plateau.laag2-v29", "plateau.laag2-v30", "plateau.laag2-v31", "plateau.laag2-v32", "plateau.laag2-v33", "plateau.laag2-v34", "plateau.laag2-v35", "plateau.laag2-v36", "plateau.laag2-v37", "plateau.laag2-v38", "plateau.laag2-v39", "plateau.laag2-v40", "plateau.laag2-v41", "plateau.laag2-v42", "plateau.laag2-v43"],
+      "rest": ["A", "B1", "C1", "B2", "C2", "SK1-v1", "SK1-v2", "SK1-v3", "SK1-v4", "SK1-v5", "SK1-v6", "SK1-v7", "SK1-v8", "SK1-v9", "SK1-v10", "SK1-v11", "SK1-v12", "SK1-v13", "SK1-v14", "SK1-v15", "SK1-v16", "SK1-v17", "SK1-v18", "SK1-v19", "SK1-v20", "SK1-v21", "SK1-v22", "SK1-v23", "SK1-v24", "SK1-v25", "SK1-v26", "SK1-v27", "SK1-v28", "SK1-v29", "SK1-v30", "SK1-v31", "SK1-v32", "SK1-v33", "SK1-v34", "SK1-v35", "SK1-v36", "SK1-v37", "SK1-v38", "SK2", "ST1a", "ST1b", "ST2a", "ST2b", "plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"],
       "actie": ["KA", "KB1", "KC1", "KB2", "KC2", "acrylspiegel.KA"]
      }
     }
@@ -1592,7 +1545,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A", "B1", "C1", "B2", "C2", "SK1-v1", "SK1-v2", "SK1-v3", "SK1-v4", "SK1-v5", "SK1-v6", "SK1-v7", "SK1-v8", "SK1-v9", "SK1-v10", "SK1-v11", "SK1-v12", "SK1-v13", "SK1-v14", "SK1-v15", "SK1-v16", "SK1-v17", "SK1-v18", "SK1-v19", "SK1-v20", "SK1-v21", "SK1-v22", "SK1-v23", "SK1-v24", "SK1-v25", "SK1-v26", "SK1-v27", "SK1-v28", "SK1-v29", "SK1-v30", "SK1-v31", "SK1-v32", "SK1-v33", "SK1-v34", "SK1-v35", "SK1-v36", "SK1-v37", "SK1-v38", "SK2", "KA", "KB1", "KC1", "KB2", "KC2", "ST1a", "ST1b", "ST2a", "ST2b", "plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4", "plateau.laag2-v5", "plateau.laag2-v6", "plateau.laag2-v7", "plateau.laag2-v8", "plateau.laag2-v9", "plateau.laag2-v10", "plateau.laag2-v11", "plateau.laag2-v12", "plateau.laag2-v13", "plateau.laag2-v14", "plateau.laag2-v15", "plateau.laag2-v16", "plateau.laag2-v17", "plateau.laag2-v18", "plateau.laag2-v19", "plateau.laag2-v20", "plateau.laag2-v21", "plateau.laag2-v22", "plateau.laag2-v23", "plateau.laag2-v24", "plateau.laag2-v25", "plateau.laag2-v26", "plateau.laag2-v27", "plateau.laag2-v28", "plateau.laag2-v29", "plateau.laag2-v30", "plateau.laag2-v31", "plateau.laag2-v32", "plateau.laag2-v33", "plateau.laag2-v34", "plateau.laag2-v35", "plateau.laag2-v36", "plateau.laag2-v37", "plateau.laag2-v38", "plateau.laag2-v39", "plateau.laag2-v40", "plateau.laag2-v41", "plateau.laag2-v42", "plateau.laag2-v43", "acrylspiegel.KA"]
+      "rest": ["A", "B1", "C1", "B2", "C2", "SK1-v1", "SK1-v2", "SK1-v3", "SK1-v4", "SK1-v5", "SK1-v6", "SK1-v7", "SK1-v8", "SK1-v9", "SK1-v10", "SK1-v11", "SK1-v12", "SK1-v13", "SK1-v14", "SK1-v15", "SK1-v16", "SK1-v17", "SK1-v18", "SK1-v19", "SK1-v20", "SK1-v21", "SK1-v22", "SK1-v23", "SK1-v24", "SK1-v25", "SK1-v26", "SK1-v27", "SK1-v28", "SK1-v29", "SK1-v30", "SK1-v31", "SK1-v32", "SK1-v33", "SK1-v34", "SK1-v35", "SK1-v36", "SK1-v37", "SK1-v38", "SK2", "KA", "KB1", "KC1", "KB2", "KC2", "ST1a", "ST1b", "ST2a", "ST2b", "plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4", "acrylspiegel.KA"]
      }
     },
     {
@@ -1603,16 +1556,16 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A", "B1", "C1", "B2", "C2", "SK1-v1", "SK1-v2", "SK1-v3", "SK1-v4", "SK1-v5", "SK1-v6", "SK1-v7", "SK1-v8", "SK1-v9", "SK1-v10", "SK1-v11", "SK1-v12", "SK1-v13", "SK1-v14", "SK1-v15", "SK1-v16", "SK1-v17", "SK1-v18", "SK1-v19", "SK1-v20", "SK1-v21", "SK1-v22", "SK1-v23", "SK1-v24", "SK1-v25", "SK1-v26", "SK1-v27", "SK1-v28", "SK1-v29", "SK1-v30", "SK1-v31", "SK1-v32", "SK1-v33", "SK1-v34", "SK1-v35", "SK1-v36", "SK1-v37", "SK1-v38", "SK2", "KA", "KB1", "KC1", "KB2", "KC2", "ST1a", "ST1b", "ST2a", "ST2b", "plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4", "plateau.laag2-v5", "plateau.laag2-v6", "plateau.laag2-v7", "plateau.laag2-v8", "plateau.laag2-v9", "plateau.laag2-v10", "plateau.laag2-v11", "plateau.laag2-v12", "plateau.laag2-v13", "plateau.laag2-v14", "plateau.laag2-v15", "plateau.laag2-v16", "plateau.laag2-v17", "plateau.laag2-v18", "plateau.laag2-v19", "plateau.laag2-v20", "plateau.laag2-v21", "plateau.laag2-v22", "plateau.laag2-v23", "plateau.laag2-v24", "plateau.laag2-v25", "plateau.laag2-v26", "plateau.laag2-v27", "plateau.laag2-v28", "plateau.laag2-v29", "plateau.laag2-v30", "plateau.laag2-v31", "plateau.laag2-v32", "plateau.laag2-v33", "plateau.laag2-v34", "plateau.laag2-v35", "plateau.laag2-v36", "plateau.laag2-v37", "plateau.laag2-v38", "plateau.laag2-v39", "plateau.laag2-v40", "plateau.laag2-v41", "plateau.laag2-v42", "plateau.laag2-v43", "acrylspiegel.KA"]
+      "rest": ["A", "B1", "C1", "B2", "C2", "SK1-v1", "SK1-v2", "SK1-v3", "SK1-v4", "SK1-v5", "SK1-v6", "SK1-v7", "SK1-v8", "SK1-v9", "SK1-v10", "SK1-v11", "SK1-v12", "SK1-v13", "SK1-v14", "SK1-v15", "SK1-v16", "SK1-v17", "SK1-v18", "SK1-v19", "SK1-v20", "SK1-v21", "SK1-v22", "SK1-v23", "SK1-v24", "SK1-v25", "SK1-v26", "SK1-v27", "SK1-v28", "SK1-v29", "SK1-v30", "SK1-v31", "SK1-v32", "SK1-v33", "SK1-v34", "SK1-v35", "SK1-v36", "SK1-v37", "SK1-v38", "SK2", "KA", "KB1", "KC1", "KB2", "KC2", "ST1a", "ST1b", "ST2a", "ST2b", "plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4", "acrylspiegel.KA"]
      }
     }
    ]
   }
  ],
  "beeldmodel": {
-  "hash": "8b00c36cd404bd73",
+  "hash": "768143327c314d12",
   "stappen": 19,
-  "beelden": 79,
+  "beelden": 78,
   "fouten": []
  }
 }

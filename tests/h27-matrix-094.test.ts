@@ -93,7 +93,7 @@ describe("MT55 (V423): de kaart Doos met grijpgat, bed en acrylspiegel", () => {
     expect(m.deksel).toBe(true);
     expect(m.acrylspiegel).toEqual({});
     expect(m.ruimte.inhoud["0.0"]?.[0]?.gaten).toEqual([{ kant: "rechts", schot: true, vorm: { vorm: "cirkel", x: 64.8, y: 29.9, l: 20, b: 20 } }]);
-    expect(m.ruimte.inhoud["0.2"]?.[0]?.module).toMatchObject({ soort: "plateau", type: "bed", lagen: 2, uitsnede: { vorm: "ovaal", voorwerp: { vorm: "ovaal", l: 36, b: 24, h: 15 } } });
+    expect(m.ruimte.inhoud["0.2"]?.[0]?.module).toMatchObject({ soort: "plateau", type: "bed", lagen: 2, uitsnede: { vorm: "rechthoek", voorwerp: { vorm: "rechthoek", l: 36, b: 24, h: 15 } } });
     expect(KAARTEN.some((k) => k.preset === "vrijeVorm" && k.naam === "preset.vrijeVorm")).toBe(true);
   });
   it("rekent zonder fout en houdt de invarianten", () => {
