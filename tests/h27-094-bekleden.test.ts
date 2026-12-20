@@ -514,6 +514,10 @@ describe("V395: een inkeping loopt van de binnenrand tot 1 van de rand; raakt zi
     expect(eindeOpBinnenrandOfMidden(v)).toBe(true);
     expect(geenKruising(v)).toBe(true);
     expect(eenNet(v)).toBe(true);
+    // (nakijken) de einden van beide kanten vallen samen: per punt één keten van 5 stukken op de lange as, van 3,87 tot
+    // 8,46 van het midden en één keer getekend: 10 middensneden, samen 2 × (8,46 − 3,87)
+    expect(v.middensneden).toHaveLength(10);
+    expect(v.middensneden.map(lengte).reduce((s, l) => s + l, 0)).toBeCloseTo(2 * (8.46 - 3.87), 1);
   });
   for (const [naam, opties, f] of [["bed", { diepte: 4 }, 19], ["door", { diepte: 6, plaat: { x0: 0, y0: 0, x1: 147, y1: 116 } }, 17.25]] as const) {
     it(`BE4, het gat van het plateau 122,5 × 42,5 (r 5), ${naam} (f ${f}): de inkepingen in de hoeken lopen tot het middelpunt van de boog (r − 1 = 4)`, () => {
@@ -534,6 +538,9 @@ describe("V395: een inkeping loopt van de binnenrand tot 1 van de rand; raakt zi
         expect(naarBr).toHaveLength(1);
         expect(Math.abs(lengte(naarBr[0]!) - (f - 5) * Math.SQRT2)).toBeLessThan(0.1);
       }
+      // (nakijken) per hoekboog één middensnede, geen stukjes korter dan 0,01
+      expect(v.middensneden).toHaveLength(4);
+      for (const x of v.middensneden) expect(lengte(x)).toBeGreaterThan(0.01);
       expect(eindeOpBinnenrandOfMidden(v)).toBe(true);
       expect(geenKruising(v)).toBe(true);
       expect(eenNet(v)).toBe(true);
@@ -566,6 +573,36 @@ describe("V395: een inkeping loopt van de binnenrand tot 1 van de rand; raakt zi
     for (const s of v.sneden) expect(lengte(s)).toBeLessThan(7 / Math.sin((42.5 * Math.PI) / 180) - 0.5);
     expect(eindeOpBinnenrandOfMidden(v)).toBe(true);
     expect(eenNet(v)).toBe(true);
+  });
+});
+
+describe("V395, V46 (nakijken): een boog met r ≤ 1 heeft geen inkeping, maar wel een middensnede naar de binnenrand", () => {
+  /** Elke hoek van de binnenrand is het eind van een middensnede of een snede (daar komen de flappen los). */
+  const hoekenVerbonden = (v: VrijeOpening) =>
+    v.binnenrand!.every((h) => [...v.middensneden, ...v.sneden].some(([a, b]) => [a, b].some((q) => Math.hypot(q[0] - h[0], q[1] - h[1]) < 1e-6)));
+  for (const r of [0.5, 1]) {
+    it(`een afgeronde rechthoek 60 × 40 met r ${r} (f 17): vier middensneden van het middelpunt van de boog naar de hoek van de binnenrand, (17 − r)·√2`, () => {
+      const v = vrijeOpening({ vorm: "afgerond", x: 0, y: 0, l: 60, b: 40, straal: r }, t, o, {});
+      expect(v.flap).toBe(17);
+      expect(v.binnenrand).toHaveLength(4);
+      expect(v.inkepingen).toEqual([]);
+      expect(v.middensneden).toHaveLength(4);
+      for (const x of v.middensneden) expect(lengte(x)).toBeCloseTo((17 - r) * Math.SQRT2, 2);
+      expect(hoekenVerbonden(v)).toBe(true);
+      expect(eenNet(v)).toBe(true);
+    });
+  }
+  it("een veelhoek met straal 1 (IZ4; V394: de hoeken zijn bogen): elke hoek van de binnenrand is met de rand verbonden", () => {
+    const vorm: Vorm = { vorm: "veelhoek", x: 0, y: 0, l: 60, b: 40, straal: 1, punten: [[-30, -20], [30, -20], [20, 20], [-30, 20]] };
+    const v = vrijeOpening(vorm, t, o, {});
+    expect(v.binnenrand).toHaveLength(4);
+    expect(v.middensneden.length + v.sneden.length).toBeGreaterThanOrEqual(4);
+    expect(hoekenVerbonden(v)).toBe(true);
+    expect(eenNet(v)).toBe(true);
+    // dezelfde veelhoek zonder straal: vier sneden naar de hoeken (V46)
+    const zonder = vrijeOpening({ ...vorm, straal: 0 }, t, o, {});
+    expect(zonder.sneden).toHaveLength(4);
+    expect(hoekenVerbonden(zonder)).toBe(true);
   });
 });
 

@@ -277,6 +277,9 @@ function verstekVan(g: Pick<Gat, "l" | "b">, f: Flappen): { links: number; recht
  * hoogste `svgAfwijking` (de grootste tolerantie van 29.9) van de zijden ernaast afwijkt en de rand er ten hoogste
  * `svgHoek`° draait.
  */
+/** V395: einden op de middensnede die dichter dan dit bij elkaar liggen, vallen samen (de nauwkeurigheid van de middensnede). */
+const MIDDEN_SAMEN = 0.01;
+
 export const VRIJE_OPENING = { inkeping: 5, totRand: 1, boogZijde: 3, boogHoek: 10, svgAfwijking: SVG.tolerantie.eind, svgHoek: 45 } as const;
 
 /**
@@ -488,8 +491,9 @@ export function vrijeOpening(vorm: Vorm | readonly P2[], t: number, o: number, o
   // de plaats langs de omtrek (vanaf het eerste punt) van elk punt: de volgorde van de middensnede
   const plaats: number[] = [];
   zijde.reduce((s, z, i) => ((plaats[i] = s), s + z.l), 0);
-  // V395: `midden`: het binnenste eind ligt op de middensnede (de inkeping raakt de binnenrand niet)
-  const binnenEinden: { s: number; q: P2; midden: boolean }[] = [];
+  // V395: `midden`: het binnenste eind ligt op de middensnede (de inkeping raakt de binnenrand niet); `lijn`: de inkeping of
+  // snede waarvan het eerste punt dit eind is (geen lijn: een boog met r ≤ 1, waar de inkeping wegvalt)
+  const binnenEinden: { s: number; q: P2; midden: boolean; lijn?: [P2, P2] }[] = [];
   const inkepingen: [P2, P2][] = [];
   const sneden: [P2, P2][] = [];
   // de bissectrice naar binnen in punt i (het gemiddelde van de twee normalen) en het snijpunt van de verschoven zijden
@@ -608,10 +612,17 @@ export function vrijeOpening(vorm: Vorm | readonly P2[], t: number, o: number, o
     // V395: van de binnenrand: waar de inkeping de binnenrand snijdt (die is met de zijden gerekend; het verschil met f is
     // ten hoogste de pijl). Zonder binnenrand: de diepte van de flap
     const diep = midden ? m : (opBinnenrand(q, e) ?? f);
-    if (diep <= VRIJE_OPENING.totRand + 1e-9) return;
+    if (diep <= VRIJE_OPENING.totRand + 1e-9) {
+      // V395, V46: een boog met r ≤ 1 (de middensnede ligt niet verder dan 1 van de rand): geen inkeping, maar het eind
+      // op de middensnede blijft, zodat de middensnede van het middelpunt van de boog naar de binnenrand loopt (zoals een
+      // snede naar een hoek) en de flappen aan weerszijden loskomen
+      if (midden) binnenEinden.push({ s, q: punt([q[0] + Math.max(0, m) * e[0], q[1] + Math.max(0, m) * e[1]]), midden });
+      return;
+    }
     const binnen = punt([q[0] + diep * e[0], q[1] + diep * e[1]]);
-    inkepingen.push([binnen, punt([q[0] + VRIJE_OPENING.totRand * e[0], q[1] + VRIJE_OPENING.totRand * e[1]])]);
-    binnenEinden.push({ s, q: binnen, midden });
+    const lijn: [P2, P2] = [binnen, punt([q[0] + VRIJE_OPENING.totRand * e[0], q[1] + VRIJE_OPENING.totRand * e[1]])];
+    inkepingen.push(lijn);
+    binnenEinden.push({ s, q: binnen, midden, lijn });
   };
   // de hoeken en de einden van een boog
   p.forEach((q, i) => {
@@ -628,12 +639,14 @@ export function vrijeOpening(vorm: Vorm | readonly P2[], t: number, o: number, o
     const diep = midden ? m : b.diep(f);
     if (diep <= 1e-9) return;
     const binnen: P2 = [q[0] + diep * b.e[0], q[1] + diep * b.e[1]];
+    let lijn: [P2, P2];
     // V46: een hoek kleiner dan 180° (gezien vanuit de opening): één snede van de binnenrand tot de hoek
-    if (draai[i]! > 0) sneden.push([punt(binnen), punt(q)]);
+    if (draai[i]! > 0) lijn = [punt(binnen), punt(q)];
     // H19.4: een hoek groter dan 180° (het karton steekt in de opening): een inkeping op de bissectrice tot t van het hoekpunt
-    else if (diep > t + 1e-9) sneden.push([punt(binnen), punt([q[0] + t * b.e[0], q[1] + t * b.e[1]])]);
+    else if (diep > t + 1e-9) lijn = [punt(binnen), punt([q[0] + t * b.e[0], q[1] + t * b.e[1]])];
     else return;
-    binnenEinden.push({ s: plaats[i]!, q: punt(binnen), midden });
+    sneden.push(lijn);
+    binnenEinden.push({ s: plaats[i]!, q: lijn[0], midden, lijn });
   });
   // VV3: de bogen: een rij zijden tussen twee punten die geen boogpunt zijn (of rondom: een gesloten boog)
   const opBoog = (begin: number, aantal: number, gesloten: boolean) => {
@@ -701,29 +714,86 @@ export function vrijeOpening(vorm: Vorm | readonly P2[], t: number, o: number, o
     const rechtTussen = (a: number, b: number) => recht.some((k) => (a <= b ? plaats[k]! >= a - 1e-9 && plaats[k]! < b - 1e-9 : plaats[k]! >= a - 1e-9 || plaats[k]! < b - 1e-9));
     const breekNa = gesorteerd.map((x, k) => !x.midden || rechtTussen(x.s, gesorteerd[(k + 1) % m]!.s));
     const start = breekNa.findIndex(Boolean);
-    const rijen: P2[][] = [];
-    if (start < 0) rijen.push(gesorteerd.map((x) => x.q));
+    type Eind = (typeof gesorteerd)[number];
+    const rijen: Eind[][] = [];
+    if (start < 0) rijen.push(gesorteerd);
     else
-      for (let k = 1, rij: P2[] = []; k <= m; k++) {
+      for (let k = 1, rij: Eind[] = []; k <= m; k++) {
         const x = gesorteerd[(start + k) % m]!;
-        if (x.midden) rij.push(x.q);
+        if (x.midden) rij.push(x);
         if ((breekNa[(start + k) % m] || k === m) && rij.length > 0) {
           rijen.push(rij);
           rij = [];
         }
       }
     for (const rij of rijen) {
-      const e = zonderDubbel(rij, start < 0);
-      for (let k = 0; k + 1 < e.length; k++) middensneden.push([e[k]!, e[k + 1]!]);
-      if (start < 0 && e.length > 2) middensneden.push([e[e.length - 1]!, e[0]!]);
-      let beste: { d: number; a: P2; b: P2 } | undefined;
-      for (const a of e)
+      // V395: de einden van twee kanten van een boog vallen op de middensnede samen (gespiegeld, op de nauwkeurigheid van
+      // de middensnede na): einden binnen MIDDEN_SAMEN worden één punt, en de inkeping of snede eindigt daar, zodat elke
+      // middensnede één keer getekend wordt. Dat punt is het snijpunt van hun lijnen (het punt dat het dichtst bij alle
+      // lijnen ligt), zodat een inkeping alleen langer of korter wordt en loodrecht op de rand blijft (VV3); zonder twee
+      // lijnen die elkaar snijden: het gemiddelde
+      const groepen: { som: P2; leden: Eind[] }[] = [];
+      for (const x of rij) {
+        const g = groepen.find((g) => Math.hypot(g.som[0] / g.leden.length - x.q[0], g.som[1] / g.leden.length - x.q[1]) <= MIDDEN_SAMEN);
+        if (g) {
+          g.som = [g.som[0] + x.q[0], g.som[1] + x.q[1]];
+          g.leden.push(x);
+        } else groepen.push({ som: [x.q[0], x.q[1]], leden: [x] });
+      }
+      const punten = groepen.map((g) => {
+        const gem: P2 = [g.som[0] / g.leden.length, g.som[1] / g.leden.length];
+        const lijnen = g.leden.flatMap((x) => (x.lijn ? [x.lijn] : []));
+        let c: P2 = lijnen.length === 1 ? lijnen[0]![0] : gem;
+        if (lijnen.length > 1) {
+          // Σ (I − d·dᵀ) · c = Σ (I − d·dᵀ) · a, met d de richting en a het binnenste eind van elke lijn
+          let [axx, axy, ayy, bx, by] = [0, 0, 0, 0, 0];
+          for (const [a, z] of lijnen) {
+            const l = Math.hypot(z[0] - a[0], z[1] - a[1]);
+            const d: P2 = [(z[0] - a[0]) / l, (z[1] - a[1]) / l];
+            const [mxx, mxy, myy] = [1 - d[0] * d[0], -d[0] * d[1], 1 - d[1] * d[1]];
+            axx += mxx;
+            axy += mxy;
+            ayy += myy;
+            bx += mxx * a[0] + mxy * a[1];
+            by += mxy * a[0] + myy * a[1];
+          }
+          const det = axx * ayy - axy * axy;
+          const s: P2 = [(ayy * bx - axy * by) / det, (axx * by - axy * bx) / det];
+          if (Math.abs(det) > 1e-9 && Math.hypot(s[0] - gem[0], s[1] - gem[1]) <= MIDDEN_SAMEN) c = s;
+        }
+        const q = punt(c);
+        for (const x of g.leden) if (x.lijn) x.lijn[0] = q;
+        return q;
+      });
+      // het punt dat het dichtst bij een hoek van de binnenrand ligt (daar komen de flappen samen)
+      let beste: { d: number; a: number; b: P2 } | undefined;
+      punten.forEach((a, k) => {
         for (const b of binnenrand) {
           const d = Math.hypot(b[0] - a[0], b[1] - a[1]);
-          if (!beste || d < beste.d - 1e-9) beste = { d, a, b };
+          if (!beste || d < beste.d - 1e-9) beste = { d, a: k, b };
         }
-      if (beste && beste.d > 1e-6) middensneden.push([beste.a, beste.b]);
+      });
+      if (start < 0) {
+        // rondom (geen rechte zijde, alle einden op de middensnede): in de volgorde langs de omtrek, gesloten
+        if (punten.length === 2) middensneden.push([punten[0]!, punten[1]!]);
+        else if (punten.length > 2) punten.forEach((a, k) => middensneden.push([a, punten[(k + 1) % punten.length]!]));
+      } else {
+        // één keten langs de middensnede: van het eind bij de binnenrand steeds naar het dichtstbijzijnde volgende eind
+        const over = punten.map((_, k) => k).filter((k) => k !== (beste?.a ?? 0));
+        for (let a = beste?.a ?? 0; over.length > 0; ) {
+          const q = punten[a]!;
+          const k = over.reduce((x, y) => (Math.hypot(punten[y]![0] - q[0], punten[y]![1] - q[1]) < Math.hypot(punten[x]![0] - q[0], punten[x]![1] - q[1]) ? y : x));
+          middensneden.push([q, punten[k]!]);
+          over.splice(over.indexOf(k), 1);
+          a = k;
+        }
+      }
+      const b = beste as { d: number; a: number; b: P2 } | undefined;
+      if (b && b.d > MIDDEN_SAMEN) middensneden.push([punten[b.a]!, b.b]);
     }
+    // (geen stukken korter dan MIDDEN_SAMEN)
+    const lang = middensneden.filter(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]) > MIDDEN_SAMEN);
+    middensneden.splice(0, middensneden.length, ...lang);
   }
   // een snede die er al is (ook omgekeerd), telt één keer
   const gezien = new Set<string>();
