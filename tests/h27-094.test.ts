@@ -311,6 +311,13 @@ describe("27.27 en 27.28: het gegevensmodel, de raakvlakken en de besluiten", ()
     expect(r, v).toContain("Stap B; akkoord bij STOP 1");
     expect(r.split("|").length, v).toBe(6);
   });
+  // STOP 2 ("ja", 20 december 2026): de besluiten van stap C tot en met F
+  it.each(reeks("V", 378, 427))("%s staat in 27.28, akkoord bij STOP 2, met een regel", (v) => {
+    const r = rij(h2728, v);
+    expect(r, v).toMatch(/^\| V\d+ \| Stap [C-F](;[^.]*)?; akkoord bij STOP 2\./);
+    expect(r, v).not.toContain("Voorlopig");
+    expect(r.split("|").length, v).toBe(6);
+  });
   it("de V-nummers gaan door na het herstel van 0.9.3 (V362); geen gat in de reeks", () => {
     const nummers = [...h2728.matchAll(/\| V(\d+) \|/g)].map((m) => Number(m[1]));
     // stap C en verder voegen besluiten toe (W6): de reeks begint op V363 en heeft geen gat
