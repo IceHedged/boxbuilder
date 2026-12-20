@@ -9,7 +9,7 @@ import { berekenTemplate } from "../templates";
 import type { TemplateResultaat } from "../templates/type";
 import { vakRechthoeken, vakMaten } from "../bouwstenen/vakindeling";
 import { doosMaten, type CelMaten, type RuimteMaten } from "./cellen";
-import { bakIn, inzetIn, ladeIn, niveausVan, SEGMENT_DOOS, STANDAARD_MODULAIR, type DekSoort, type DeurScharnier, type Kant, type ModuleMagneet, type Niveau, type Ruimte } from "./boom";
+import { bakIn, inzetIn, ladeIn, plateauIn, niveausVan, SEGMENT_DOOS, STANDAARD_MODULAIR, type DekSoort, type DeurScharnier, type Kant, type ModuleMagneet, type Niveau, type Ruimte } from "./boom";
 import type { Uitsnede, UitsnedeVorm } from "../bouwstenen/inzet";
 import { isWeigering, pasToe, type Gereedschap, type Weigering } from "./gereedschap";
 import { GROEP_LOSSE_BAK, GROEP_LUS, GROEP_STEUN, type BakPlaats, type ModulairPlan } from "./modules";
@@ -192,7 +192,7 @@ export function celMaat(o: Ontwerp, pad: string): CelMaten | undefined {
 
 /** MU8: een knoop van het venster Opbouw. Een klik op een niveau of een bak kiest de cel (`pad`). */
 export interface OpbouwKnoop {
-  soort: "doos" | "vak" | "niveau" | "bak" | "lade" | "deur" | "dek" | "inzet" | "uitsnede" | "magneet" | "venster" | "wand";
+  soort: "doos" | "vak" | "niveau" | "bak" | "lade" | "deur" | "dek" | "inzet" | "uitsnede" | "magneet" | "venster" | "wand" | "plateau" | "gat" | "acrylspiegel";
   /** TS4: het nummer van het vak of van het niveau, vanaf 1. */
   nummer?: number;
   pad?: string;
@@ -214,6 +214,9 @@ export interface OpbouwKnoop {
   /** MU44 (stap J): de magneet op een module (MD24: de maat en het paar) en de folie van een venster (VN4). */
   magneet?: { vorm: "blok" | "schijf"; l: number; b: number; d: number; paar: "magneet" | "staal" };
   folie?: boolean;
+  /** H27.27 (0.9.4): het plateau (bed of door, de lagen), een vrij gat in een schot (`kant` en `schot`). */
+  plateau?: { type: "bed" | "door"; lagen: number };
+  schot?: boolean;
   kinderen: OpbouwKnoop[];
 }
 
@@ -227,14 +230,21 @@ function inhoudVan(n: Niveau, pad: string, bovenste: boolean): OpbouwKnoop[] {
   // MU44 (bouwplan 0.8.7): de inzet met haar uitsnedes
   const inzet = inzetIn(n);
   if (inzet) uit.push({ soort: "inzet", pad, kinderen: inzet.uitsnedes.map((u) => ({ soort: "uitsnede", pad, vorm: u.vorm, uitsnede: u.soort, ...(u.voorwerp ? { voorwerp: u.voorwerp.naam } : {}), kinderen: [] })) });
+  // H27.27, BE1 (0.9.4): het plateau met het voorwerp van zijn gat
+  const pl = plateauIn(n);
+  if (pl) uit.push({ soort: "plateau", pad, plateau: { type: pl.type, lagen: pl.lagen }, ...(pl.uitsnede?.voorwerp ? { voorwerp: pl.uitsnede.voorwerp.naam } : {}), kinderen: [] });
   // GP1: een deurtje heeft een greep (standaard het lipje)
   if (n.deur) uit.push({ soort: "deur", pad, kant: n.deur.kant, scharnier: n.deur.scharnier, greep: n.deur.greep ?? "lipje", kinderen: magneetKnoop(n.deur.magneet, pad) });
   // GP1: een dekseltje of klep heeft een greep (standaard het lipje, K8); een vast dek niet
   // MU44 (bouwplan 0.8.7, stap J): onder het dek de magneet (MG23) en het venster (VN1, met de folie VN4)
   if (n.dek) {
     const venster: OpbouwKnoop[] = n.dek.venster ? [{ soort: "venster", pad, ...(n.dek.venster.folie ? { folie: true } : {}), kinderen: [] }] : [];
+    // H27.27, SPI1 (0.9.4): de acrylspiegel onder de klep of het dekseltje
+    if (n.dek.acrylspiegel) venster.push({ soort: "acrylspiegel", pad, kinderen: [] });
     uit.push({ soort: "dek", pad, dek: n.dek.soort, tussen: !bovenste, ...(n.dek.soort !== "vast" ? { greep: n.dek.greep ?? "lipje" } : {}), kinderen: [...magneetKnoop(n.dek.magneet, pad), ...venster] });
   }
+  // H27.27, VV5 (0.9.4): de vrije gaten van de cel, met hun wand of schot
+  for (const g of n.gaten ?? []) uit.push({ soort: "gat", pad, kant: g.kant, ...(g.schot ? { schot: true } : {}), vorm: g.vorm.vorm, kinderen: [] });
   return uit;
 }
 

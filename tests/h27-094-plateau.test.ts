@@ -391,8 +391,8 @@ describe("BE4: het bedvel in de vorm van het gat; BE1–BE5: een soort per steun
 
 describe("AR3, AR4, MT52, G21: het register, het contract en het bestand", () => {
   const echt = { heeftTekst: (taal: "nl" | "en", x: string) => Object.hasOwn(taal === "nl" ? nl : en, x), bestaat: (pad: string) => existsSync(pad) };
-  it("de module plateau staat in het register als proef, met het gereedschap plateau", () => {
-    expect(MODULES.find((m) => m.soort.id === "plateau")?.status).toBe("proef");
+  it("de module plateau staat in het register, vrij sinds stap D (W16: de bediening), met het gereedschap plateau", () => {
+    expect(MODULES.find((m) => m.soort.id === "plateau")?.status).toBe("vrij");
   });
   it("MT52: contractFouten = 0", () => {
     expect(contractFouten(PLATEAU, echt)).toEqual([]);

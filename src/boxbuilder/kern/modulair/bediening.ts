@@ -5,8 +5,10 @@ import { schotDikte, schotHoogte } from "../bouwstenen/schotten";
 import { vakMaten } from "../bouwstenen/vakindeling";
 import { P, standaardInstellingen, type Ontwerp } from "../ontwerp";
 import type { SegmentResultaat, TemplateResultaat } from "../templates/type";
-import { BAK_GREPEN, bakGreep, bakIn, celOp, DEK_GREPEN, dekGrepen, deurIn, DRAGERS, DRAGERSOORTEN, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, STANDAARD_MODULAIR, type Dek, type DekSoort, type DragerSoort, type DeurScharnier, type DragerZijden, type Kant, type KlepStop, ruimteOp } from "./boom";
-import { cellenVan } from "./cellen";
+import { BAK_GREPEN, bakGreep, bakIn, celOp, DEK_GREPEN, dekGrepen, deurIn, DRAGERS, DRAGERSOORTEN, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, STANDAARD_MODULAIR, type Dek, type DekSoort, type DragerSoort, type DeurScharnier, type DragerZijden, type Kant, type KlepStop, ruimteOp, plateauIn, type VrijGat } from "./boom";
+import { cellenVan, gatVoorstel } from "./cellen";
+import { PLATEAU_REGELS, type PlateauMaten } from "./module/plateau";
+import type { Voorwerp } from "../bouwstenen/uitsnede";
 import { MAGNEET_LIJST } from "../bouwstenen/magneet";
 import { KLEPSTOP } from "../bouwstenen/lint";
 import { isWeigering, pasToe, type DikteDoel, type Gereedschap, type Weigering } from "./gereedschap";
@@ -180,7 +182,8 @@ export function klepGereedschap(o: Ontwerp, pad: string, soort: DekSoort, kant?:
   // H27.27, SPI1 (herstel na nakijken): klep ↔ dekseltje houdt de acrylspiegel (beide dragen haar), behalve als zij dan
   // niet past (spiegelKnop, spiegelRand: een kader, MR22); dan valt zij weg en lukt de wissel, zoals het venster
   if (nu?.acrylspiegel && (nu.soort === "klep" || nu.soort === "los") && (soort === "klep" || soort === "los")) {
-    const met: Gereedschap = { soort: "dek", dek: { ...dek, acrylspiegel: structuredClone(nu.acrylspiegel) } };
+    // geen structuredClone: `o` kan het reactieve ontwerp van de UI zijn (een proxy; 0.9.4, stap D)
+    const met: Gereedschap = { soort: "dek", dek: { ...dek, acrylspiegel: JSON.parse(JSON.stringify(nu.acrylspiegel)) as typeof nu.acrylspiegel } };
     const proef = pasToe(o, met, pad);
     if (!isWeigering(proef) || !proef.reden.startsWith("weiger.spiegel")) return met;
   }
@@ -468,4 +471,68 @@ export function klepstopLinten(r: TemplateResultaat): { draai: string; klep: [nu
   // V349: de klepstop van het deksel van de basis scharnier (K3)
   const basis = (m.klepstop?.punten ?? []).map((l) => ({ draai: m.klepstop!.scharnier, klep: l.klep, zijkant: l.zijkant }));
   return [...kleppen, ...deuren, ...basis];
+}
+
+/**
+ * H27.27, VV5, V414 (0.9.4): de keuzes van de vrije gaten van de cel. `kanten`: per zijde een chip "gat erbij" met het
+ * voorstel van `gatVoorstel` (een cirkel Ø 20 midden in het deel van de cel; het schot aan die zijde als er een is), grijs
+ * met de reden (gatDeur, gatPlaats, gatRand, …: MB2). `gaten`: de gaten die er zijn, met hun index (de getallen en de vorm
+ * van Eigenschappen gaan door het gereedschap `gat` met `index`). Geen cel: null.
+ */
+export function gatKeuzes(o: Ontwerp, pad: string): { kanten: Keuze<Kant>[]; gaten: { index: number; gat: VrijGat }[] } | null {
+  const cel = celOp(modulair(o), pad);
+  if (!cel) return null;
+  const kanten = (["voor", "achter", "links", "rechts"] as const).map((k) => {
+    const voorstel = gatVoorstel(o, pad, k, true) ?? gatVoorstel(o, pad, k);
+    // geen plaat aan die zijde (een cel in een losse bak of een eigen ruimte): het kader gatPlaats
+    return keuze(o, pad, k, false, { soort: "gat", gat: voorstel ?? { kant: k, vorm: { vorm: "cirkel", x: 0, y: 0, l: 20, b: 20 } } }, voorstel ? undefined : { reden: "weiger.gatPlaats.reden", remedie: "weiger.gatPlaats.remedie" });
+  });
+  return { kanten, gaten: (cel.niveau.gaten ?? []).map((gat, index) => ({ index, gat })) };
+}
+
+/**
+ * H27.27, SPI1–SPI3, V381, V401 (0.9.4): de schakelaar Acrylspiegel van de klep of het dekseltje van de cel, of (pad "")
+ * van het deksel F of K3 van de basis; grijs met de reden (spiegelDek, spiegelVenster, spiegelKnop, spiegelRand). Met een
+ * acrylspiegel ook de dikte (berekend = die van het karton, V301). Een cel zonder dek: null.
+ */
+export function acrylspiegelKeuzes(o: Ontwerp, pad: string): { aan: Keuze<"acrylspiegel">; dikte?: { waarde: number; vrij: boolean } } | null {
+  const m = modulair(o);
+  const huidig = pad === "" ? m.acrylspiegel : celOp(m, pad)?.niveau.dek?.acrylspiegel;
+  if (pad !== "") {
+    const dek = celOp(m, pad)?.niveau.dek;
+    // SPI1, V369: geen chip bij een valse bodem of een tussenbodem (zoals het venster, VN1)
+    if (!dek || dek.soort === "vals" || dek.soort === "schuif") return null;
+  } else if (m.basis === "bak" && !m.deksel) return null;
+  const aan = keuze(o, pad, "acrylspiegel" as const, !!huidig, { soort: "acrylspiegel", aan: !huidig });
+  if (!huidig) return { aan };
+  const t = o.instellingen.t ?? standaardInstellingen.t;
+  return { aan, dikte: { waarde: huidig.dikte ?? t, vrij: huidig.dikte !== undefined } };
+}
+
+/**
+ * H27.27, BE1–BE3, V373 (0.9.4): de keuzes van het plateau in de cel: bed of door, 1–3 lagen (bed met 1 laag grijs:
+ * plateauLagen), en de maten die de kern rekent (P, de steun, de speling; alleen te lezen, behalve de speling). Geen
+ * plateau: null.
+ */
+export function plateauKeuzes(o: Ontwerp, pad: string): { typen: Keuze<"bed" | "door">[]; lagen: Keuze<"1" | "2" | "3">[]; maten?: PlateauMaten; speling: { waarde: number; vrij: boolean } } | null {
+  const pl = plateauIn(celOp(modulair(o), pad)?.niveau);
+  if (!pl) return null;
+  const typen = (["bed", "door"] as const).map((w) => keuze(o, pad, w, pl.type === w, { soort: "plateau", type: w }));
+  const lagen = (["1", "2", "3"] as const).map((w) => keuze(o, pad, w, String(pl.lagen) === w, { soort: "plateau", lagen: Number(w) as 1 | 2 | 3 }));
+  const maten = cellenVan(o).find((c) => c.pad === pad)?.plateau?.maten;
+  return { typen, lagen, ...(maten ? { maten } : {}), speling: { waarde: maten?.speling ?? PLATEAU_REGELS.speling, vrij: pl.speling?.status === "vastgezet" } };
+}
+
+/**
+ * H27.27, VM1–VM4, V374, V389 (0.9.4): het voorwerp van het vak van de cel en de schakelaar "Maat van het voorwerp"
+ * (grijs zonder voorwerp). Geen cel: null.
+ */
+export function voorwerpKeuzes(o: Ontwerp, pad: string): { voorwerp?: Voorwerp; maat: Keuze<"maat"> } | null {
+  const cel = celOp(modulair(o), pad);
+  if (!cel) return null;
+  const vak = cel.ruimte.vakindeling.rijen[cel.stap.rij]?.vakken[cel.stap.vak];
+  if (!vak) return null;
+  const v = vak.voorwerp;
+  const maat = keuze(o, pad, "maat" as const, !!vak.voorwerpMaat, { soort: "voorwerp", maat: !vak.voorwerpMaat }, v ? undefined : { reden: "weiger.voorwerpGeen.reden", remedie: "weiger.voorwerpGeen.remedie" });
+  return { ...(v ? { voorwerp: v } : {}), maat };
 }

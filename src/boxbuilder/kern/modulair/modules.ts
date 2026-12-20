@@ -181,7 +181,7 @@ function vrijGatPlan(pad: string, g: VrijGatInCel): VrijGatPlan {
     pad,
     plaat: g.plaat,
     ...(g.bron.schot ? { schot: true as const } : {}),
-    gat: { x: b.x0, y: b.y0, l: r6(b.x1 - b.x0), b: r6(b.y1 - b.y0), vorm: structuredClone(g.bron.vorm), omtrek: g.omtrek.map(([x, y]) => [r6(x), r6(y)] as [number, number]) },
+    gat: { x: b.x0, y: b.y0, l: r6(b.x1 - b.x0), b: r6(b.y1 - b.y0), vorm: JSON.parse(JSON.stringify(g.bron.vorm)), omtrek: g.omtrek.map(([x, y]) => [r6(x), r6(y)] as [number, number]) },
   };
 }
 

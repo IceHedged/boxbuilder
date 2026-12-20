@@ -127,6 +127,12 @@ export interface Weigering {
   waarden?: Record<string, string | number>;
 }
 
+/**
+ * 0.9.4, stap D: een kopie van gegevens uit een gereedschap (een voorwerp, een gat, een vorm). Niet `structuredClone`: de
+ * bediening geeft soms delen van het reactieve ontwerp van de UI mee (een proxy), en die kan structuredClone niet kopiëren.
+ */
+const kopie = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
+
 const weiger = (code: string, waarden?: Weigering["waarden"]): Weigering => ({ reden: `weiger.${code}.reden`, remedie: `weiger.${code}.remedie`, ...(waarden ? { waarden } : {}) });
 
 export const isWeigering = (x: object): x is Weigering => "reden" in x && "remedie" in x;
@@ -281,7 +287,7 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
           // kruis of naast een losse wand een melding, geen weigering
           const zetVak = (vak: Vak): Vak => {
             if (g.voorwerp === null) return zonder(zonder(vak, "voorwerp"), "voorwerpMaat");
-            const v = g.voorwerp ? { ...vak, voorwerp: structuredClone(g.voorwerp) } : vak;
+            const v = g.voorwerp ? { ...vak, voorwerp: kopie(g.voorwerp) } : vak;
             return g.maat === undefined ? v : g.maat ? { ...v, voorwerpMaat: true } : zonder(v, "voorwerpMaat");
           };
           const { rij, vak } = cel.stap;
@@ -292,7 +298,7 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
           // H27.27, VV5: de app kiest niets (vorm, maat en midden komen van de gebruiker); de kaders toetsen hieronder
           const oud = cel.niveau.gaten ?? [];
           if (g.index !== undefined && (!Number.isInteger(g.index) || g.index < 0 || g.index >= oud.length)) return weiger("gatGeen");
-          const gaten = g.gat === null ? (g.index === undefined ? [] : oud.filter((_, k) => k !== g.index)) : g.index === undefined ? [...oud, structuredClone(g.gat)] : oud.map((x, k) => (k === g.index ? structuredClone(g.gat!) : x));
+          const gaten = g.gat === null ? (g.index === undefined ? [] : oud.filter((_, k) => k !== g.index)) : g.index === undefined ? [...oud, kopie(g.gat)] : oud.map((x, k) => (k === g.index ? kopie(g.gat!) : x));
           nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j !== i ? n : gaten.length ? { ...n, gaten } : zonder(n, "gaten"))));
           break;
         }
@@ -957,7 +963,7 @@ function nieuweSpiegel(g: Extract<Gereedschap, { soort: "acrylspiegel" }>, huidi
   if (g.aan === undefined && g.vorm === undefined && g.dikte === undefined && !g.standaard && huidig) return null;
   const vorm = g.vorm ?? (g.standaard ? undefined : huidig?.vorm);
   const dikte = g.dikte === null ? undefined : (g.dikte ?? huidig?.dikte);
-  return { ...(vorm ? { vorm: structuredClone(vorm) } : {}), ...(dikte !== undefined ? { dikte } : {}) };
+  return { ...(vorm ? { vorm: kopie(vorm) } : {}), ...(dikte !== undefined ? { dikte } : {}) };
 }
 
 /**

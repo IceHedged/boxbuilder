@@ -10,3 +10,5 @@ export const GEEST_WEG = "#e34234";
 export const PEN = "#efe6cf";
 /** PS1: de standaardkleur van linnen (zoals het palet), als het ontwerp geen linnen heeft */
 export const LINNEN = "#9c8f7a";
+/** H27.27, SPI3 (0.9.4): de acrylspiegel in 3D: een koele, lichte kleur (geen karton, geen papier) */
+export const ACRYL = "#bcd3dc";

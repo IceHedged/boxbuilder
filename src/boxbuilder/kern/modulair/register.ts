@@ -27,16 +27,17 @@ export const MODULES: readonly RegisterRegel[] = [
   { soort: INZET as ModuleSoort<unknown>, status: "vrij" },
   // H27.25, LW1–LW4 (bouwplan 0.9, ronde 0.9.2): `proef` tot de bediening klaar was; stap D (W16): `vrij`
   { soort: LOSSE_WAND as ModuleSoort<unknown>, status: "vrij" },
-  // H27.27, BE1–BE5 (bouwplan 0.9, ronde 0.9.3, 0.9.4): `proef` tot de bediening klaar is (stap D)
-  { soort: PLATEAU as ModuleSoort<unknown>, status: "proef" },
+  // H27.27, BE1–BE5 (bouwplan 0.9, ronde 0.9.3, 0.9.4): `proef` tot de bediening klaar was; stap D (W16): `vrij`
+  { soort: PLATEAU as ModuleSoort<unknown>, status: "vrij" },
 ];
 
 /**
  * Bouwplan 0.8.6, MU14: elk modulair gereedschap en de modules die het plaatst of bedient, in de volgorde van het venster.
  * MU15, MU16, MU18, MU19: Lade, Klep (ook het dekseltje en de dichte bovenkant), Deurtje en Greep (van elke module met
- * een greep). Bouwplan 0.8.7, MU34: Inzet. Bouwplan 0.9 (0.9.2), DI5: Dikte (de modules en dragers met een eigen dikte).
+ * een greep). Bouwplan 0.8.7, MU34: Inzet. Bouwplan 0.9 (0.9.2), DI5: Dikte (de modules en dragers met een eigen dikte). 0.9.4, BE1: Plateau (V387: geen
+ * eigen dikte).
  */
-export const GEREEDSCHAP_MODULE = { niveau: ["steun"], bak: ["losseBak"], lade: ["lade"], klep: ["klep"], deur: ["deurtje"], greep: ["lade", "klep", "deurtje"], inzet: ["inzet"], dikte: ["steun", "losseBak", "lade", "dek", "klep", "deurtje"] } as const satisfies Record<string, readonly string[]>;
+export const GEREEDSCHAP_MODULE = { niveau: ["steun"], bak: ["losseBak"], lade: ["lade"], klep: ["klep"], deur: ["deurtje"], greep: ["lade", "klep", "deurtje"], inzet: ["inzet"], plateau: ["plateau"], dikte: ["steun", "losseBak", "lade", "dek", "klep", "deurtje"] } as const satisfies Record<string, readonly string[]>;
 export type ModulairGereedschap = keyof typeof GEREEDSCHAP_MODULE;
 
 /**

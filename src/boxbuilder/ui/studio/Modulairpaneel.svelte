@@ -8,14 +8,14 @@
   import { staat } from "../staat.svelte";
   import { t } from "../../../i18n/taal.svelte";
   import { begripVeld } from "../namen";
-  import { celOp, LADE_KANTEN, ladeIn, STANDAARD_MODULAIR } from "../../kern/modulair/boom";
+  import { celOp, LADE_KANTEN, ladeIn, plateauIn, STANDAARD_MODULAIR } from "../../kern/modulair/boom";
   import { celMaat } from "../../kern/modulair/plaats";
   import { draagvlakVan } from "../../kern/modulair/cellen";
   import { knopMaat } from "../../kern/modulair/grepen";
   import { HALVE_MAAN } from "../../kern/bouwstenen/uitsparing";
   import { MAAT_NIVEAU, MAAT_SPELING } from "../../kern/modulair/soorten";
   import { isWeigering, pasToe, type Gereedschap } from "../../kern/modulair/gereedschap";
-  import { basisKeuzes, dekSchakelaar, deurKeuzes, dragerKeuzes, greepKeuzes, klepGereedschap, klepKeuzes, klepstopKeuzes, ladeKanten, losseWandKeuzes, vensterKeuzes, type Keuze } from "../../kern/modulair/bediening";
+  import { basisKeuzes, dekSchakelaar, deurKeuzes, dragerKeuzes, greepKeuzes, klepGereedschap, klepKeuzes, klepstopKeuzes, ladeKanten, losseWandKeuzes, vensterKeuzes, acrylspiegelKeuzes, gatKeuzes, plateauKeuzes, voorwerpKeuzes, type Keuze } from "../../kern/modulair/bediening";
   import { proefAan } from "../../kern/modulair/register";
   import { weigerTekst } from "../namen";
   import type { Sleutel } from "../../../i18n";
@@ -27,8 +27,23 @@
   import { voegBibliotheekPapierToe } from "../../kern/papierbibliotheek";
   import { bib } from "../bibliotheekopslag.svelte";
   import { uitsnedeEditor } from "./uitsnede-editor.svelte";
+  import { voorwerpen } from "../voorwerpen.svelte";
+  import type { VrijGat } from "../../kern/modulair/boom";
+  import type { UitsnedeVorm } from "../../kern/bouwstenen/vorm";
 
-  let { deel, cel, doe }: { deel: "basisdoos" | "cel" | "lossebak" | "lade" | "dek" | "deurtje" | "greep" | "inzet"; cel: string | null; doe: (g: Gereedschap, pad: string, naam: string) => boolean } = $props();
+  // H27.27, VV1, VV5, VV6 (0.9.4): de vormen die Eigenschappen zet (de veelhoek en een SVG: de vorm-editor van de inzet)
+  const VORMEN: UitsnedeVorm[] = ["rechthoek", "afgerond", "cirkel", "ovaal"];
+  /** IZ5, VM1: een kopie van het voorwerp uit de lijst (geen $state-proxy in het ontwerp); "" of onbekend = geen. */
+  const kopieVoorwerp = (id: string) => {
+    const v = voorwerpen.lijst.find((x) => x.id === id);
+    return v ? ($state.snapshot(v) as typeof v) : null;
+  };
+  /** VV5: het gat op `index` met een ander veld (vorm, midden, maat), door het gereedschap (MK4). */
+  function zetGat(pad: string, index: number, gat: VrijGat) {
+    probeer({ soort: "gat", gat, index }, pad, t("box.gat"));
+  }
+
+  let { deel, cel, doe }: { deel: "basisdoos" | "cel" | "lossebak" | "lade" | "dek" | "deurtje" | "greep" | "inzet" | "plateau"; cel: string | null; doe: (g: Gereedschap, pad: string, naam: string) => boolean } = $props();
 
   const PROEF = typeof location === "undefined" ? false : proefAan(location.search);
   /** MB2: de reden van de laatste weigering in deze groep (een grijze chip of een veld buiten de kaders). */
@@ -80,7 +95,9 @@
   {/if}
   <!-- H27.25, KT1 (bouwplan 0.9, 0.9.3; V356): de klepstop van het deksel K3 (scharnierdoos of magneetdoos) -->
   {@render klepstop("", "basis")}
-  <!-- H27.25, LW1: de losse wanden van de doos -->
+  <!-- H27.27, SPI1, V381, V401 (0.9.4): de acrylspiegel van het deksel F of K3 -->
+  {@render acrylspiegel("", "basis")}
+  <!-- H27.27, LW1: de losse wanden van de doos -->
   {@render losseWanden("")}
 {:else if deel === "cel" && cel && maat}
   <!-- MR1: de netto maat van de cel (berekend); MR18, ME1: de hoogte van het niveau; MR13: de drager -->
@@ -116,6 +133,8 @@
   {#if draagvlak.length}
     <Getalveld id="cel-draagvlak" label={t("box.cel.draagvlak")} tip={t("box.cel.draagvlak.tip")} icoon={speling.icoon} waarde={Math.round(Math.min(...draagvlak.map((x) => x.mm)) * 100) / 100} slot="alleen" uit onwijzig={() => {}} />
   {/if}
+  {@render vrijeGaten(pad)}
+  {@render voorwerp(pad)}
 {:else if deel === "lossebak" && cel && bak}
   {@const pad = cel}
   {@const vast = bak.bron.speling?.status === "vastgezet"}
@@ -187,10 +206,17 @@
       {@const vm = vk.maat}
       {#each [["x", "b-x"], ["y", "b-z"], ["l", "b-x"], ["b", "b-z"]] as const as [veld, icoon] (veld)}
         <Getalveld id={`venster-${veld}`} label={t(`box.klep.venster.${veld}`)} {icoon} tip={t("box.klep.venster.tip")} waarde={vm[veld]} slot="vrij"
-          onwijzig={(w) => w !== undefined && probeer({ soort: "venster", maat: { ...vm, [veld]: w } }, pad, t("box.klep.venster"))} />
+          onwijzig={(w) => w !== undefined && probeer({ soort: "venster", maat: { ...vm, vorm: dek.venster?.vorm ?? "rechthoek", [veld]: w } }, pad, t("box.klep.venster"))} />
       {/each}
+      <!-- H27.27, VV6 (0.9.4): de vorm van het venster (x en y blijven de hoek van de omvattende rechthoek, V189) -->
+      <div class="kies"><span>{t("box.vorm")}</span>
+        <Keuzelijst label={t("box.vorm")} testid="eg-venster-vorm" waarde={dek.venster?.vorm ?? "rechthoek"} kies={(w) => probeer({ soort: "venster", maat: { ...vm, vorm: w as UitsnedeVorm } }, pad, t("box.klep.venster"))}
+          opties={VORMEN.map((v) => ({ waarde: v, tekst: t(`box.inzet.vorm.${v}`) }))} />
+      </div>
     {/if}
   {/if}
+  <!-- H27.27, SPI1–SPI3 (0.9.4): de acrylspiegel van de klep of het dekseltje -->
+  {@render acrylspiegel(pad, "dek")}
   <!-- MS5, MS7, MU21: de speling per zijde: de pasregel (berekend) of vastgezet -->
   <Getalveld id="dek-speling" label={t("box.dek.speling")} icoon="b-speling" tip={t("box.dek.speling.tip")} begrip="speling" waarde={s}
     slot={vast ? "vrij" : "berekend"} onslot={() => probeer({ soort: "dekSpeling", waarde: vast ? null : s }, pad, t("box.dek.speling"))}
@@ -267,6 +293,31 @@
     {/each}
   </ul>
   <button type="button" class="chip" data-eg-uitsnedes-bewerken onclick={() => (uitsnedeEditor.pad = pad)}>{t("box.inzet.bewerken")}</button>
+{:else if deel === "plateau" && cel}
+  {@const pad = cel}
+  {@const pk = plateauKeuzes(o, pad)}
+  {#if pk}
+    <!-- H27.27, BE1–BE3 (0.9.4): bed · door, de lagen, het gat voor het voorwerp en de speling; P en de steun berekend -->
+    <div class="rij" role="group" aria-label={t("bb.groep.plateau")}>
+      {#each pk.typen as k (k.waarde)}{@render chip(k, pad, t(`box.plateau.${k.waarde}`), "data-eg-plateau-type")}{/each}
+    </div>
+    <div class="rij" role="group" aria-label={t("box.plateau.lagen")}>
+      <span class="woord">{t("box.plateau.lagen")}</span>
+      {#each pk.lagen as k (k.waarde)}{@render chip(k, pad, k.waarde, "data-eg-plateau-lagen")}{/each}
+    </div>
+    <div class="kies"><span>{t("box.uitsnede.voorwerp")}</span>
+      <Keuzelijst label={t("box.uitsnede.voorwerp")} testid="eg-plateau-voorwerp" waarde={plateauIn(niveau)?.uitsnede?.voorwerp?.id ?? ""}
+        kies={(w) => probeer({ soort: "plateau", voorwerp: w ? kopieVoorwerp(w) : null }, pad, t("box.uitsnede.voorwerp"))}
+        opties={[{ waarde: "", tekst: t("box.uitsnede.geenVoorwerp") }, ...voorwerpen.lijst.map((v) => ({ waarde: v.id, tekst: `${v.naam} (${g(v.l)} × ${g(v.b)} × ${g(v.h)})` }))]} />
+    </div>
+    <Getalveld id="plateau-speling" label={t("box.inzet.speling")} icoon="b-speling" tip={t("box.plateau.speling.tip")} begrip="speling" waarde={pk.speling.waarde}
+      slot={pk.speling.vrij ? "vrij" : "berekend"} onslot={() => probeer({ soort: "plateau", speling: pk.speling.vrij ? null : pk.speling.waarde }, pad, t("box.inzet.speling"))}
+      onwijzig={(x) => x !== undefined && probeer({ soort: "plateau", speling: x }, pad, t("box.inzet.speling"))} />
+    {#if pk.maten}
+      <Getalveld id="plateau-hoogte" label={t("box.plateau.hoogte")} icoon="b-y" tip={t("box.plateau.hoogte.tip")} waarde={pk.maten.P} slot="alleen" uit onwijzig={() => {}} />
+      <Getalveld id="plateau-steun" label={t("box.plateau.steun")} icoon="b-y" tip={t("box.plateau.steun.tip")} waarde={pk.maten.steun} slot="alleen" uit onwijzig={() => {}} />
+    {/if}
+  {/if}
 {/if}
 {#if fout}<p class="fout" role="alert">{fout}</p>{/if}
 
@@ -296,6 +347,61 @@
       <span class="woord">{t("box.losseWand")}</span>
       {#each lw as k (k.waarde)}{@render chip(k, pad, vul(t("box.losseWand.wand"), { n: k.waarde }), "data-eg-losse-wand")}{/each}
     </div>
+  {/if}
+{/snippet}
+
+{#snippet acrylspiegel(pad: string, waar: "basis" | "dek")}
+  {@const ak = acrylspiegelKeuzes(o, pad)}
+  {#if ak}
+    <div class="rij" role="group" aria-label={t("box.acrylspiegel")}>{@render chip(ak.aan, pad, t("box.acrylspiegel"), "data-eg-acrylspiegel")}</div>
+    {#if ak.dikte}
+      {@const d = ak.dikte}
+      <!-- SPI3, V301: de dikte zoals het karton (berekend) of vastgezet (1 tot en met 4, stap 0,5) -->
+      <Getalveld id={`acrylspiegel-dikte-${waar}`} label={t("box.acrylspiegel.dikte")} icoon="b-dikte" begrip="dikte" tip={t("box.acrylspiegel.dikte.tip")} waarde={d.waarde} min={1} groter={false} max={4}
+        slot={d.vrij ? "vrij" : "berekend"} onslot={() => probeer({ soort: "acrylspiegel", aan: true, dikte: d.vrij ? null : d.waarde }, pad, t("box.acrylspiegel.dikte"))}
+        onwijzig={(w) => w !== undefined && probeer({ soort: "acrylspiegel", aan: true, dikte: Math.round(w * 2) / 2 }, pad, t("box.acrylspiegel.dikte"))} />
+    {/if}
+  {/if}
+{/snippet}
+
+{#snippet vrijeGaten(pad: string)}
+  {@const gk = gatKeuzes(o, pad)}
+  {#if gk}
+    <!-- H27.27, VV5, V414 (0.9.4): een vrij gat erbij in een wand of schot (een cirkel Ø 20 in het midden); per gat de vorm,
+         het midden en de maat (door het gereedschap; grijs of een fout met de reden, MB2) -->
+    <div class="rij" role="group" aria-label={t("box.gat")}>
+      <span class="woord">{t("box.gat")}</span>
+      {#each gk.kanten as k (k.waarde)}{@render chip(k, pad, t(`box.lade.kant.${k.waarde}`), "data-eg-gat-kant")}{/each}
+    </div>
+    {#each gk.gaten as { index, gat } (index)}
+      <div class="gat" data-eg-gat={index}>
+        <div class="rij">
+          <span class="woord">{vul(t(gat.schot ? "box.gat.schot" : "box.gat.wand"), { n: String(index + 1), kant: t(`box.lade.kant.${gat.kant}`).toLowerCase() })}</span>
+          <button type="button" class="chip" data-eg-gat-weg={index} onclick={() => probeer({ soort: "gat", gat: null, index }, pad, t("box.gat"))}>{t("box.gat.weg")}</button>
+        </div>
+        <div class="kies"><span>{t("box.vorm")}</span>
+          <Keuzelijst label={t("box.vorm")} testid={`eg-gat-vorm-${index}`} waarde={gat.vorm.vorm} kies={(w) => zetGat(pad, index, { ...gat, vorm: { ...gat.vorm, vorm: w as UitsnedeVorm } })}
+            opties={VORMEN.map((v) => ({ waarde: v, tekst: t(`box.inzet.vorm.${v}`) }))} />
+        </div>
+        {#each [["x", "b-x"], ["y", "b-y"], ["l", "b-x"], ["b", "b-y"]] as const as [veld, icoon] (veld)}
+          <Getalveld id={`gat-${index}-${veld}`} label={t(`box.gat.${veld}`)} {icoon} tip={t("box.gat.tip")} waarde={gat.vorm[veld]} slot="vrij"
+            onwijzig={(w) => w !== undefined && zetGat(pad, index, { ...gat, vorm: { ...gat.vorm, [veld]: w } })} />
+        {/each}
+      </div>
+    {/each}
+  {/if}
+{/snippet}
+
+{#snippet voorwerp(pad: string)}
+  {@const vk = voorwerpKeuzes(o, pad)}
+  {#if vk}
+    <!-- H27.27, VM1, V389 (0.9.4): het voorwerp van het vak (een kopie uit de lijst) en "Maat van het voorwerp" -->
+    <div class="kies"><span>{t("box.voorwerp")}</span>
+      <Keuzelijst label={t("box.voorwerp")} testid="eg-voorwerp" waarde={vk.voorwerp?.id ?? ""}
+        kies={(w) => probeer({ soort: "voorwerp", voorwerp: w ? kopieVoorwerp(w) : null }, pad, t("box.voorwerp"))}
+        opties={[{ waarde: "", tekst: t("box.uitsnede.geenVoorwerp") }, ...voorwerpen.lijst.map((v) => ({ waarde: v.id, tekst: `${v.naam} (${g(v.l)} × ${g(v.b)} × ${g(v.h)})` }))]} />
+    </div>
+    <div class="rij">{@render chip(vk.maat, pad, t("box.voorwerp.maat"), "data-eg-voorwerp-maat")}</div>
   {/if}
 {/snippet}
 
@@ -354,6 +460,11 @@
   .uitsnedes {
     margin: 2px 0 4px;
     padding-left: 18px;
+  }
+  .gat {
+    border-left: 2px solid var(--rand);
+    padding-left: 6px;
+    margin: 2px 0;
   }
   .uitleg {
     margin: 2px 0;

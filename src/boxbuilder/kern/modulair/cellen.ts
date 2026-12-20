@@ -1281,6 +1281,30 @@ export function alleRuimteMaten(r: RuimteMaten): RuimteMaten[] {
 }
 
 /** H27, MR1: alle cellen van een ontwerp, per ruimte (de doos eerst), per vak en per niveau. */
+/**
+ * VV5, V414 (0.9.4, voorstel): het beginvoorstel van de bediening voor een vrij gat aan `kant` van de cel op `pad` (een
+ * cel van de doos): een cirkel Ø 20 midden in het deel van de cel op die plaat (V398; in de hoogte midden in het niveau).
+ * De gebruiker zet daarna vorm, maat en midden (VV5: de app kiest niets); de kaders toetsen het. `schot`: het schot aan die
+ * zijde (undefined als daar geen schot is). Geen cel van de doos: undefined.
+ */
+export function gatVoorstel(o: Ontwerp, pad: string, kant: Kant, schot?: true): VrijGat | undefined {
+  const t = o.instellingen.t ?? standaardInstellingen.t;
+  const doos = doosMaten(o);
+  const vakken = doos.vakken as unknown as VakCellen[];
+  for (const v of vakken)
+    for (const c of v.niveaus as CelMaten[]) {
+      if (c.pad !== pad) continue;
+      const g: VrijGat = { kant, ...(schot ? { schot } : {}), vorm: { vorm: "cirkel", x: 0, y: 0, l: 20, b: 20 } };
+      const as = plaatAssen(g, v, doos.maten, vakken, doos.bron, doos.netto, t, P);
+      if (!as) return undefined;
+      const [u0, u1] = as.langs === 0 ? [v.x, v.x + v.b] : [v.y, v.y + v.h];
+      const x = Math.round(((as.X(u0) + as.X(u1)) / 2) * 10) / 10;
+      const y = Math.round(as.Y(c.vloer + c.netto.hoogte / 2) * 10) / 10;
+      return { ...g, vorm: { ...g.vorm, x, y } };
+    }
+  return undefined;
+}
+
 export function cellenVan(o: Ontwerp): CelMaten[] {
   return alleRuimteMaten(doosMaten(o)).flatMap((r) => r.vakken.flatMap((v) => v.niveaus));
 }

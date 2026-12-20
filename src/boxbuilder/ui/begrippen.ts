@@ -61,6 +61,8 @@ export type GroepId =
   | "greep"
   // bouwplan 0.8.7, MU35: de inzet van de cel
   | "inzet"
+  // H27.27, BE1 (0.9.4): het plateau van de cel
+  | "plateau"
   | "materiaal";
 
 export interface Regel {
@@ -134,6 +136,7 @@ export const GROEPEN: readonly { id: GroepId; icoon: string }[] = [
   { id: "deurtje", icoon: "deur" },
   { id: "greep", icoon: "greep" },
   { id: "inzet", icoon: "inzet" },
+  { id: "plateau", icoon: "plateau" },
   { id: "materiaal", icoon: "materiaal" },
 ];
 

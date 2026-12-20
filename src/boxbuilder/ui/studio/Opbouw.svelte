@@ -20,6 +20,10 @@
     if (k.soort === "deur") return vul(t("box.opbouw.deur"), { kant: t(`box.lade.kant.${k.kant ?? "voor"}` as Sleutel).toLowerCase(), scharnier: t(`box.deur.scharnier.${k.scharnier ?? "links"}` as Sleutel).toLowerCase(), greep: greep(k).toLowerCase() });
     // MU44 (bouwplan 0.8.7): de inzet en haar uitsnedes (de vorm of het voorwerp, en de soort)
     if (k.soort === "inzet") return t("box.opbouw.inzet");
+    // H27.27 (0.9.4): het plateau (bed of door, de lagen, het voorwerp), een vrij gat (wand of schot, vorm), de acrylspiegel
+    if (k.soort === "plateau") return vul(t("box.opbouw.plateau"), { type: t(`box.plateau.${k.plateau?.type ?? "bed"}`).toLowerCase(), lagen: String(k.plateau?.lagen ?? 3), voorwerp: k.voorwerp ? ` · ${k.voorwerp}` : "" });
+    if (k.soort === "gat") return vul(t(k.schot ? "box.opbouw.gatSchot" : "box.opbouw.gatWand"), { kant: t(`box.lade.kant.${k.kant ?? "voor"}` as Sleutel).toLowerCase(), vorm: t(`box.inzet.vorm.${k.vorm ?? "cirkel"}`).toLowerCase() });
+    if (k.soort === "acrylspiegel") return t("box.acrylspiegel");
     // H27.25, LW1 (O-093-7): de losse wand met het nummer van haar schot
     if (k.soort === "wand") return vul(t("box.opbouw.wand"), { n: String(k.nummer ?? 1) });
     if (k.soort === "uitsnede") return vul(t("box.opbouw.uitsnede"), { vorm: k.voorwerp ?? t(`box.inzet.vorm.${k.vorm ?? "rechthoek"}`), soort: t(`box.inzet.soort.${k.uitsnede ?? "open"}`) });
@@ -38,7 +42,7 @@
     }
     return vul(t(k.soort === "vak" ? "box.opbouw.vak" : "box.opbouw.niveau"), { n: String(k.nummer ?? 1) });
   };
-  const ICOON = { doos: "box", vak: "vakken", niveau: "niveau", bak: "bak", lade: "lade", deur: "deur", dek: "klep", inzet: "inzet", uitsnede: "b-straal", magneet: "magneet", venster: "hole", wand: "vakken" } as const;
+  const ICOON = { doos: "box", vak: "vakken", niveau: "niveau", bak: "bak", lade: "lade", deur: "deur", dek: "klep", inzet: "inzet", uitsnede: "b-straal", magneet: "magneet", venster: "hole", wand: "vakken", plateau: "plateau", gat: "hole", acrylspiegel: "hole" } as const;
   /** MU24: een klik op een module kiest haar cel (zoals een niveau of een bak). */
   const kiesbaar = (k: OpbouwKnoop) => k.soort !== "vak";
 </script>

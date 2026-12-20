@@ -352,7 +352,7 @@ export function bouwPlateaus(cellen: PlateauCelPlaats[], uit: ModuleDelen, gastI
     // BE1: het karton: de volle laag (bed) en de lagen met het gat, × het aantal plateaus van deze soort
     const aantal = s.cellen.length;
     if (codes.vol) uit.karton.push({ code: codes.vol, lengte: L, breedte: B, aantal: vol * aantal, afronding: "in", meetNa: false, exact: { ...m.plaat.exact } });
-    if (codes.gat) uit.karton.push({ code: codes.gat, lengte: L, breedte: B, aantal: metGat * aantal, afronding: "in", meetNa: false, exact: { ...m.plaat.exact }, gaten: [{ x: gat!.x, y: gat!.y, l: gat!.l, b: gat!.b, vorm: structuredClone(gat!.vorm), omtrek: gat!.omtrek.map(([x, y]) => [x, y] as [number, number]) }] });
+    if (codes.gat) uit.karton.push({ code: codes.gat, lengte: L, breedte: B, aantal: metGat * aantal, afronding: "in", meetNa: false, exact: { ...m.plaat.exact }, gaten: [{ x: gat!.x, y: gat!.y, l: gat!.l, b: gat!.b, vorm: JSON.parse(JSON.stringify(gat!.vorm)), omtrek: gat!.omtrek.map(([x, y]) => [x, y] as [number, number]) }] });
     plan.push(soort);
   });
   uit.plan.plateaus = plan;

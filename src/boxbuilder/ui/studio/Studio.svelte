@@ -32,9 +32,11 @@
   import { vul, type Sleutel } from "../../../i18n";
   import { maatlijnen, type Maat } from "../../kern/maatlijnen";
   import Maatinvoer from "../Maatinvoer.svelte";
-  import { LINNEN, OPLICHTEN, PEN } from "../../drie-d/kleuren";
+  import { ACRYL, LINNEN, OPLICHTEN, PEN } from "../../drie-d/kleuren";
   import Vouwkartonpaneel from "../Vouwkartonpaneel.svelte";
   import { GROEP_INZET } from "../../kern/modulair/module/inzet";
+  import { GROEP_PLATEAU } from "../../kern/modulair/module/plateau";
+  import { GROEP_ACRYL } from "../../kern/modulair/module/acrylspiegel";
   import { vouwkartonVan } from "../../kern/vouwkarton";
   import type { VeldOpModel } from "../getalregels";
   import { berekenMaten } from "../../kern/maten";
@@ -94,7 +96,7 @@
   import { cellenOnder, celMaat, celMaten, geest as geestVan, greepEigenaar, grepen, ouderCel, opbouwBoom, sleepNiveau, uitElkaar, uitElkaarWeg, zetVakindeling } from "../../kern/modulair/plaats";
   import { GROEP_AANSLAG, GROEP_DEK, GROEP_KNOP, GROEP_LADE, GROEP_LIPJE, GROEP_LOSSE_BAK, GROEP_LUS, GROEP_STEUN } from "../../kern/modulair/modules";
   import { SEGMENT_DOOS, STANDAARD_MODULAIR, celOp } from "../../kern/modulair/boom";
-  import { celVanBlok, deurGereedschap, dikteDoel, dikteVanDoel, deurKeuzes, deurRand, dekSchakelaar, dragerKeuzes, greepCel, greepKeuzes, klepGereedschap, klepKant, klepKeuzes, klepstopKeuzes, klepstopLinten, ladeKanten, magneetNaam, openDeel, vakkenDoel, vangerKeuzes, vensterKeuzes, volgendeGreep, type Keuze } from "../../kern/modulair/bediening";
+  import { celVanBlok, deurGereedschap, dikteDoel, dikteVanDoel, deurKeuzes, deurRand, dekSchakelaar, dragerKeuzes, greepCel, greepKeuzes, klepGereedschap, klepKant, klepKeuzes, klepstopKeuzes, klepstopLinten, ladeKanten, magneetNaam, openDeel, vakkenDoel, vangerKeuzes, vensterKeuzes, volgendeGreep, type Keuze, acrylspiegelKeuzes, plateauKeuzes } from "../../kern/modulair/bediening";
   import { sleepVanger, vangerAssen, vangerBlokken } from "../../kern/modulair/module/vanger";
   import { proefAan, zichtbareGereedschappen } from "../../kern/modulair/register";
   import { vulBekleding } from "../../kern/bekleding/toewijzing";
@@ -625,7 +627,7 @@
         if (!doeCel(actie.gr, actie.pad, naam)) return;
         // de optiezone toont de keuzes van de cel waar Lade, Klep, Greep of Vakken op werkte; Niveau en Bak kiezen
         // geen cel (zoals 0.8.5: de volgende klik gaat naar de cel onder de muis, MT7)
-        if (["lade", "klep", "deur", "greep", "vakken", "inzet", "sluiting"].includes(gereedschap)) gekozenCel = actie.pad;
+        if (["lade", "klep", "deur", "greep", "vakken", "inzet", "plateau", "sluiting"].includes(gereedschap)) gekozenCel = actie.pad;
         // MU31: de vakken van de cel: de groep Vakken van haar eigen ruimte
         if (gereedschap === "vakken") staat.segment = actie.pad;
         // MB3: zonder vasthouden gaan Niveau en Bak na één keer terug naar Kiezen; Lade, Klep, Greep en Vakken blijven
@@ -731,7 +733,7 @@
   }
 
   // ---------------------------------------------------------------- 6.3 gereedschap
-  type Gereedschap = "kiezen" | "penseel" | "pipet" | "gum" | "draaien" | "sluiting" | "deellijn" | "vakken" | "meten" | "vrij" | "niveau" | "bak" | "lade" | "klep" | "deur" | "greep" | "inzet" | "dikte";
+  type Gereedschap = "kiezen" | "penseel" | "pipet" | "gum" | "draaien" | "sluiting" | "deellijn" | "vakken" | "meten" | "vrij" | "niveau" | "bak" | "lade" | "klep" | "deur" | "greep" | "inzet" | "plateau" | "dikte";
   const GEREEDSCHAP: [Gereedschap, string, string][] = [
     ["kiezen", "selection", "V"],
     ["penseel", "penseel", "B"],
@@ -755,6 +757,8 @@
     ["greep", "greep", "G"],
     // bouwplan 0.8.7, MU34: Inzet (X)
     ["inzet", "inzet", "X"],
+    // H27.27, BE1 (0.9.4): Plateau (Z)
+    ["plateau", "plateau", "Z"],
     // H27.23, DI5, V302 (bouwplan 0.9, 0.9.2): Dikte (A)
     ["dikte", "b-dikte", "A"],
   ];
@@ -953,7 +957,7 @@
   });
   // MU20 (bouwplan 0.8.6): ook de lade, het dek, het dekseltje, de klep, het lipje en de knop; stap J: het deurtje en zijn aanslag
   // bouwplan 0.8.7, MU34: ook de inzet (de gum haalt haar weg)
-  const MODULE_GROEPEN: readonly (string | undefined)[] = [GROEP_LOSSE_BAK, GROEP_LUS, GROEP_STEUN, GROEP_DEK, GROEP_LADE, GROEP_LIPJE, GROEP_KNOP, GROEP_AANSLAG, GROEP_INZET];
+  const MODULE_GROEPEN: readonly (string | undefined)[] = [GROEP_LOSSE_BAK, GROEP_LUS, GROEP_STEUN, GROEP_DEK, GROEP_LADE, GROEP_LIPJE, GROEP_KNOP, GROEP_AANSLAG, GROEP_INZET, GROEP_PLATEAU];
   const isModuleBlok = (b: Blok3D) => MODULE_GROEPEN.includes(b.groep) || celVanBlok(resultaat, b.id, b.volgt) !== undefined;
   /** MU1–MU3, MU15, MU16, MU19, MU31: het gereedschap dat een klik op dit blok op een cel toepast (null = een ander gereedschap). */
   function gereedschapOp(b: Blok3D | null): CelGereedschap | null {
@@ -969,6 +973,8 @@
     if (gereedschap === "greep") return { soort: "greep" };
     // MU34: een inzet zonder uitsnede in de cel (IZ11, IZ12)
     if (gereedschap === "inzet") return { soort: "inzet" };
+    // H27.27, BE1: een plateau (bed, 3 lagen) in de cel; type, lagen en voorwerp in Eigenschappen › Plateau
+    if (gereedschap === "plateau") return { soort: "plateau" };
     // MU41: Sluiting op een lade: de ladevanger aan of uit (op een ander deel: het gereedschap van de basis)
     if (gereedschap === "sluiting") {
       const pad = b ? celVanBlok(resultaat, b.id, b.volgt) : undefined;
@@ -1608,6 +1614,9 @@
               {@render keuzeChip(vk.venster, t("box.klep.venster"), "data-venster")}
               {#if vk.folie}{@render keuzeChip(vk.folie, t("box.klep.folie"), "data-folie")}{/if}
             {/if}
+            <!-- H27.27, SPI1 (0.9.4): de acrylspiegel van de klep of het dekseltje (de dikte in Eigenschappen › Dek) -->
+            {@const ak = acrylspiegelKeuzes(staat.ontwerp, gekozenCel)}
+            {#if ak}{@render keuzeChip(ak.aan, t("box.acrylspiegel"), "data-acrylspiegel")}{/if}
           {/if}
           {#if gekozenCel && gereedschap === "deur"}
             <!-- MU18: de wand en de scharnierzijde van het deurtje (grijs met de reden) -->
@@ -1626,6 +1635,14 @@
             <span class="zacht">{t("box.greep")}</span>
             {#each greepKeuzes(staat.ontwerp, gekozenCel, PROEF) as k (k.waarde)}{@render keuzeChip(k, t(`box.greep.${k.waarde}` as Sleutel), "data-greep")}{/each}
           {/if}
+        {:else if gereedschap === "plateau"}
+          <!-- H27.27, BE1–BE3 (0.9.4): bed · door en 1 · 2 · 3 lagen (grijs met de reden); het voorwerp in Eigenschappen › Plateau -->
+          {@const pk = gekozenCel ? plateauKeuzes(staat.ontwerp, gekozenCel) : null}
+          {#if pk}
+            {#each pk.typen as k (k.waarde)}{@render keuzeChip(k, t(`box.plateau.${k.waarde}`), "data-plateau-type")}{/each}
+            <span class="zacht">{t("box.plateau.lagen")}</span>
+            {#each pk.lagen as k (k.waarde)}{@render keuzeChip(k, k.waarde, "data-plateau-lagen")}{/each}
+          {:else}<span class="zacht">{t("box.hulp.plateau")}</span>{/if}
         {:else if gekozenCel}
           {@const dk = dragerKeuzes(staat.ontwerp, gekozenCel, "niveau")}
           {@const sch = dekSchakelaar(staat.ontwerp, gekozenCel)}
@@ -1658,7 +1675,7 @@
     {#if staat.weergave === "3d"}
       <Weergave3D bind:this={drieD} wijzen={modulair && !vrij && (IS_MODULAIR_GEREEDSCHAP(gereedschap) || gereedschap === "gum" || gereedschap === "vakken")} onwijs={opWijs} geest={celGeest}
         blokken={[...blokkenInBeeld, ...sluitDelen, ...magneetDelen, ...vangerDelen, ...(toonScharnieren ? linnenScharnieren.flatMap((x) => x.stroken) : [])]} {zijden}
-        kleuren={{ pen: PEN, band: linnenKleur, [GROEP_INZET]: inzetKleur }} onsluiting={opSluiting} onsluitingauto={opSluitingAuto} penseel={staat.penseel !== null && !vrij} onzweef={opZweef}
+        kleuren={{ pen: PEN, band: linnenKleur, [GROEP_INZET]: inzetKleur, [GROEP_ACRYL]: ACRYL }} onsluiting={opSluiting} onsluitingauto={opSluitingAuto} penseel={staat.penseel !== null && !vrij} onzweef={opZweef}
         scharnierWeergave={{ aan: toonScharnieren, gekozen: gekozenScharnier, assen: linnenScharnieren.filter((x) => x.zijde === "buiten").map((x) => ({ punt: x.as.punt, richting: x.as.richting, lengte: x.lengte, ...(x.draai ? { draai: x.draai } : {}) })) }}
         vasteHoek={halfOpen && toonScharnieren ? 45 : null} dekselOpen={staat.dekselOpen} bovenaanzicht={staat.bovenaanzicht} doorsnede={modulair && staat.weergave === "3d" ? doorsnede : 0}
         beweging={{ ...(resultaat.scharnieren ? { scharnieren: resultaat.scharnieren } : {}), ...(resultaat.lades ? { lades: resultaat.lades } : {}), ...(linten.length ? { linten } : {}) }}
