@@ -506,6 +506,13 @@ function staandSchot(c: ReceptContext, plaat: Plaat, stukken: Blok3D[], vorige: 
   });
 }
 
+/** V432 (G-2): de zin van een vrij gat met een vorm (BC22: ten hoogste 15 woorden); een cirkel met haar middellijn. */
+function gatZin(o: Gat): string {
+  const v = o.vorm!.vorm;
+  if (v === "cirkel" && Math.abs(o.l - o.b) < 1e-6) return "beeld.openingSnijdenRond";
+  return v === "afgerond" ? "beeld.openingSnijdenAfgerond" : v === "veelhoek" ? "beeld.openingSnijdenVeelhoek" : "beeld.openingSnijdenOvaal";
+}
+
 /**
  * H30, OP8: "opening snijden": één beeld per plaat met een gat of een uitsparing, met de maten van OP5 (twee plaatsmaten
  * vanaf de linkerrand en de onderrand, en de lengte en hoogte). Het uitgesneden stuk hangt boven zijn plaats (actie).
@@ -524,6 +531,16 @@ export function openingSnijden(x: { platen: readonly Plaat[]; stap: number; groe
     const stukken: Blok3D[] = [];
     const richtlijnen: Richtlijn[] = [];
     gatRuimte(blok, gaten, assen).forEach((r, i) => {
+      // V432 (stap G, blinde lezer G-2): een vrij gat (VV1) met een vorm: het stuk in die vorm, niet de omvattende
+      // rechthoek (de lezer sneed een vierkant). Een gat zonder vorm of met een rechthoek blijft een blok (G22).
+      const gv = gaten[i]!;
+      if (gv.vorm && gv.vorm.vorm !== "rechthoek") {
+        const punten = gatOmtrek(gv).map(([gx, gy]) => [W(gx, gy, 0)[0], W(gx, gy, 0)[2]] as [number, number]);
+        stukken.push(prismaBlok(`${p.code}-uit${i + 1}`, p.code, "uitgesneden", 1, punten, t + AFSTAND, 2 * t + AFSTAND));
+        const n = punten.length;
+        for (const k of [0, Math.floor(n / 4), Math.floor(n / 2), Math.floor((3 * n) / 4)]) richtlijnen.push({ van: [punten[k]![0], t + AFSTAND, punten[k]![1]], naar: [punten[k]![0], t, punten[k]![1]] });
+        return;
+      }
       stukken.push({ ...blokTussen(`${p.code}-uit${i + 1}`, p.code, "uitgesneden", [r.min[0], t + AFSTAND, r.min[2]], [r.max[0], 2 * t + AFSTAND, r.max[2]]) });
       for (const [a, c] of [[r.min[0], r.min[2]], [r.max[0], r.min[2]], [r.max[0], r.max[2]], [r.min[0], r.max[2]]] as const) richtlijnen.push({ van: [a, t + AFSTAND, c], naar: [a, t, c] });
     });
@@ -586,6 +603,8 @@ export function openingSnijden(x: { platen: readonly Plaat[]; stap: number; groe
       gaten.length + uitsparingen.length > 1 ? zin("beeld.openingenSnijden", { code: p.code, n: gaten.length + uitsparingen.length })
       // V360: een boog in de zijrand: 2r × r, het midden vanaf de onderrand
       : zijBoog(eerste, gaten.length) ? zin("beeld.uitsparingSnijdenZij", { code: p.code, l: g(eerste.b), b: g(eerste.l), y: g(eerste.y + eerste.b / 2) })
+      // V432 (G-2): een vrij gat met een vorm noemt die vorm; een cirkel met haar middellijn
+      : gaten.length === 1 && eerste.vorm && eerste.vorm.vorm !== "rechthoek" ? zin(gatZin(eerste), maat)
       : gaten.length === 1 ? zin("beeld.openingSnijden", maat)
       : rechthoekig && eerste.y > 1e-6 && eerste.x <= 1e-6 ? zin("beeld.uitsparingLinksboven", maat)
       : rechthoekig && eerste.y > 1e-6 && eerste.x + eerste.l >= p.lengte - 1e-6 ? zin("beeld.uitsparingRechtsboven", maat)
@@ -778,7 +797,10 @@ export function vrijPapierInsnijden(x: { plaat: Plaat; stap: number; groep: stri
   });
   const flappen = [...new Set(openingen.map(({ v }) => r6(v.flap)))].sort((a, b) => a - b);
   const n = openingen.reduce((s, { v }) => s + v.inkepingen.length, 0);
-  const zinA = flappen.length === 1 ? zin(`beeld.vrijInsnijden${In}`, { f: g(flappen[0]!), n: String(n) }, welke) : zin(`beeld.vrijInsnijdenMaten${In}`, { n: String(n) }, welke);
+  // V433 (stap G, blinde lezer G-5): zonder inkepingen (een rechthoek) geen "0 inkepingen": van hoek naar hoek
+  const zinA = n === 0 && flappen.length === 1 ? zin(`beeld.papierInsnijden${In}`, { f: g(flappen[0]!) }, welke)
+    : n === 0 ? zin(`beeld.papierInsnijdenMaten${In}`, {}, welke)
+    : flappen.length === 1 ? zin(`beeld.vrijInsnijden${In}`, { f: g(flappen[0]!), n: String(n) }, welke) : zin(`beeld.vrijInsnijdenMaten${In}`, { n: String(n) }, welke);
   const a = nieuwBeeld(x.stap, 0, { soort: "snijden", camera: "boven-voor-rechts", groep: x.groep, omgedraaid: true, zin: zinA, noemt: x.noemt ?? [p.code], delen: delen(), papier: vellen, symbolen: [{ soort: "snijden" }] });
   a.richtlijnen = lijnen;
   a.maten = maten;
@@ -858,7 +880,8 @@ function plateauPapier(c: ReceptContext, gat: NonNullable<NonNullable<NonNullabl
   // a. insnijden: het vel over het gat, de sneden vanuit het midden
   const vel: BeeldPapier = { id: `${code}-papier-gat1`, punten: omtrek.map(([a, b]) => W(a, b, boven)), materiaal, actie: true, vouw: omtrek.map(() => true) };
   const laag = omtrek.reduce((a, q) => (q[1] < a[1] ? q : a));
-  const a = nieuwBeeld(c.stap.nummer, 0, { soort: "snijden", camera: "boven-voor-rechts", groep, zin: zin("beeld.vrijInsnijden", { f: g(r1(vo.flap)), n: String(vo.inkepingen.length) }), noemt: [code], delen, papier: [...eerder, vel], symbolen: [{ soort: "snijden" }] });
+  // V433 (G-5): zonder inkepingen de zin van hoek naar hoek
+  const a = nieuwBeeld(c.stap.nummer, 0, { soort: "snijden", camera: "boven-voor-rechts", groep, zin: vo.inkepingen.length === 0 ? zin("beeld.papierInsnijden", { f: g(r1(vo.flap)) }) : zin("beeld.vrijInsnijden", { f: g(r1(vo.flap)), n: String(vo.inkepingen.length) }), noemt: [code], delen, papier: [...eerder, vel], symbolen: [{ soort: "snijden" }] });
   a.richtlijnen = vrijeSneden(vo).map(([p, q]): Richtlijn => ({ van: W(p[0], p[1], boven), naar: W(q[0], q[1], boven) }));
   if (vo.flap > 1e-9) a.maten = [{ van: W(laag[0], laag[1], boven), naar: W(laag[0], laag[1] + vo.flap, boven), waarde: r1(vo.flap), naam: "flap", opzij: [1, 0, 0], hoofd: true }];
   // b. de flappen in het gat

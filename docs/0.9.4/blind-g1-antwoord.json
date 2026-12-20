@@ -1,0 +1,332 @@
+{
+ "beelden": [
+  {
+   "bestand": "beeld-001.png",
+   "doen": "Snijd het papier P11 in het venster van PG1 kruiselings in (X van hoek naar hoek), sla de vier driehoekige flappen naar binnen door het gat om naar PV1 en wrijf ze aan met het vouwbeen.",
+   "tekens": "Code 10f; codes PG1, PV1, P11; P11 met dikke oranje contour (dit bewerk je nu); witte streepjeslijnen in een X; vier oranje pijlen schuin naar buiten/beneden; gestippeld papier op de hoeken van de plaat; symbolen oog (doorzichtig getekend) en aandrukken/wrijven; kubus B boven, V voor.",
+   "onduidelijk": "De witte streepjes in een X: zijn dat snijlijnen of vouwlijnen? Ik zie geen schaar/mes-symbool, dus het snijden is misschien al gebeurd (10e?). De pijlen zijn gewone 'verplaatsen'-pijlen, geen vouwpijlen met streep-punt-lijn, dus ik weet niet zeker of ik de flappen naar binnen of naar achteren omsla. Welk deel doorzichtig getekend is, zie ik niet."
+  },
+  {
+   "bestand": "beeld-002.png",
+   "doen": "Laat het plateau (de stapel PG1 op PV1, bekleed) recht naar beneden in de doos zakken, in het vak naast scheidingswand SO1, tussen de wanden B en C, tot het op de steunen rust.",
+   "tekens": "Code 13a; codes PG1 (twee keer), PV1, ST1, ST2, SO1, B (twee keer), C (twee keer); oranje dikke contour om het plateau; oranje pijl naar beneden bij het ovale gat; oranje streepjeslijnen naar beneden langs de hoeken (waar het terechtkomt); blauw papier buiten, gestippeld papier binnen; kubus B/V.",
+   "onduidelijk": "PG1 staat twee keer in het beeld, een keer met een lange aanwijslijn: wijst die naar een andere laag? ST1 en ST2 ken ik niet (steunlatten?); ik zie niet goed waar ST2 zit. Moet er lijm op de steunen? Er is geen lijmsymbool. Het gat is hier ovaal, maar in 9b is het venster in PG1 rechthoekig."
+  },
+  {
+   "bestand": "beeld-003.png",
+   "doen": "Zet de scheidingswand SO1 (met het grijpgat) en de wand SK rechtop in de bak, haaks op bodem A, op de plaats waar de oranje streepjeslijnen op de bodem uitkomen; SK zakt naar beneden zoals de pijl wijst.",
+   "tekens": "Code 6a; codes SO1, SK, A, B (twee keer), C (twee keer); dikke oranje contouren om SO1 en SK; oranje pijl naar beneden op SK; oranje streepjeslijnen van de wanden naar bodem en zijkant; ovaal gat in SO1; gestippeld papier binnen, blauw buiten; kubus B/V.",
+   "onduidelijk": "Geen maat voor de afstand van de wanden tot de zijwand; ik moet raden waar ze precies staan. Geen lijmsymbool: lijm ik ze vast of zet ik ze alleen los? SO1 heeft geen pijl, SK wel: gaan ze allebei tegelijk naar binnen? Wat SK betekent, weet ik niet."
+  },
+  {
+   "bestand": "beeld-004.png",
+   "doen": "Snijd het papier P11 binnen het venster van PG1 in langs de oranje streepjeslijnen: een kruis vanuit het midden naar de hoeken, en laat 13,3 mm papier staan langs de rand van het venster.",
+   "tekens": "Code 10e; codes P11, PG1, PV1; loep 3:1 met maat 13,3 tussen twee pijlpunten; oranje streepjeslijnen (snijlijnen) in het venster en in de loep; symbolen oog (doorzichtig) en mes (snijden); kubus B/V.",
+   "onduidelijk": "Waarvandaan de 13,3 gemeten wordt (rand van het venster tot de snijlijn? of de breedte van de omslag?) zie ik niet zeker. In de loep zie ik een rechte hoek en een schuine lijn: snijd ik in de hoeken schuin of recht? Het hele kruis is niet goed te zien in het kleine beeld."
+  },
+  {
+   "bestand": "beeld-005.png",
+   "doen": "Ik denk: schuif of til het papier P12 over de plaat met het ovale gat naar achteren (pijl omhoog op de tekening), zodat de oranje randen op de randen van de plaat vallen.",
+   "tekens": "Code 12b; code P12; oranje contour langs twee randen (links en rechtsonder); oranje pijl recht omhoog; ovaal gat met kartelrand; alles onder het papier in streepjes (doorzichtig); oogsymbool; kubus B/V.",
+   "onduidelijk": "Ik begrijp niet wat ik moet doen. De pijl wijst omhoog (naar achteren?): is dat verplaatsen, of het papier optillen? Geen lijm- of wrijfsymbool. Waarom zijn maar twee randen oranje en is de rest niet zo dik? Welke plaat ligt eronder (geen code)?"
+  },
+  {
+   "bestand": "beeld-006.png",
+   "doen": "Sla de ingesneden stroken van papier P17 rond het ovale gat in PG1 één voor één naar binnen door het gat om en wrijf ze aan.",
+   "tekens": "Code 18f; codes P17, PG1, PV1; loep 2:1 met oranje-wit gestreepte stroken rond het gat en oranje pijlen naar binnen/beneden; oranje aanwijslijn bij P17; symbolen oog en aandrukken/wrijven; kubus B/V.",
+   "onduidelijk": "In de loep zie ik witte streepjeslijnen met pijlen: zijn dat vouwen of snijlijnen? Welke kant gaan de stroken op (naar onder, achter de plaat)? Het label PV1 hangt bij de loep, niet bij een deel dat ik zie."
+  },
+  {
+   "bestand": "beeld-007.png",
+   "doen": "Laat het plateau PG1 met het ovale gat recht naar beneden in het rechtervak van de doos zakken, tussen wand B en de zijwand C, op de steunen SK.",
+   "tekens": "Code 19a; codes WG1, KL1, PG1, SL, SK (twee keer), B (twee keer), C; dikke oranje contour om PG1; oranje pijl naar beneden in het gat; oranje streepjeslijnen naar beneden; links een plaat KL1 met rond gat en een klein grijs vierkantje; kubus B/V.",
+   "onduidelijk": "Wat SL en SK zijn weet ik niet. Het kleine grijze vierkantje bij KL1 heeft geen code. Moet PG1 vastgelijmd worden? Er is geen lijmsymbool. 13a en 19a lijken dezelfde handeling: twee keer een plateau in de doos?"
+  },
+  {
+   "bestand": "beeld-008.png",
+   "doen": "Leg KL1 met de onderkant naar boven en snijd het papier P13 in het ronde gat stervormig in (radiale snijlijnen vanuit het midden), tot 14,5 mm van de rand.",
+   "tekens": "Code 11f; codes P13, KL1; kubus met V en B in grijze streepjes (omgedraaid, B onder); doorzichtige staande wand in streepjes; loep 2:1 met maat 14,5; oranje streepjeslijnen stervormig; symbolen oog en mes.",
+   "onduidelijk": "Wat 14,5 meet (straal van het gat, of lengte van de insnijding?) is niet duidelijk; de pijl loopt van de rand naar het midden. Hoeveel insnijdingen? Beeld-017 heeft dezelfde code 11f met een andere maat (17) en schaal (3:1): welke is juist?"
+  },
+  {
+   "bestand": "beeld-009.png",
+   "doen": "Snijd P11 in het venster in langs de oranje streepjeslijnen (kruis naar de hoeken) en houd 13,3 mm aan langs de rand, net als in het andere beeld 10e.",
+   "tekens": "Code 10e; code P11; loep 3:1 met maat 13,3; oranje streepjeslijnen; bijna alle andere lijnen grijs gestreept (doorzichtig); symbolen oog en mes; kubus B/V.",
+   "onduidelijk": "Dit beeld heeft dezelfde code als beeld-004, maar hier zijn PG1 en PV1 niet benoemd en is alles doorzichtig. Ik weet niet of het een andere stap is of een tweede versie. Zonder codes weet ik niet in welk deel het venster zit."
+  },
+  {
+   "bestand": "beeld-010.png",
+   "doen": "Snijd in de bodem van de staande bak, bij het grijpgat WG1, het papier P1 kruis- en stervormig in langs de oranje streepjeslijnen; de maat 10 geeft de lengte van de omslag aan.",
+   "tekens": "Code 3h; codes C (boven), B (twee keer), A, WG1, P1; loep 8:1 met maat 10; oranje streepjeslijnen stervormig in een blauw ovaal; oranje aanwijslijn bij P1; symbolen oog en mes; kubus alleen met V (B zit onder of achter).",
+   "onduidelijk": "De kubus toont alleen V: is de bak op zijn kant of ondersteboven gelegd? C staat bovenop, maar is C dan eigenlijk de bodem? Het gat zit diep in de bak: hoe kom ik daar met een mes? Wat de 10 precies meet (van de rand van het gat tot waar?) is niet duidelijk."
+  },
+  {
+   "bestand": "beeld-011.png",
+   "doen": "Leg het papier P12 recht naar beneden in het midden van de plaat, over het venster.",
+   "tekens": "Code 11b; code P12; dikke oranje contour om P12; oranje pijl naar beneden; de plaat en alles eronder in grijze streepjes (doorzichtig); oogsymbool; kubus B/V.",
+   "onduidelijk": "Welke plaat dit is, staat er niet bij (geen code). Geen lijmsymbool: komt P12 met lijm of los? P12 komt ook in 12b voor met een ander formaat (de hele plaat): is dat hetzelfde papier?"
+  },
+  {
+   "bestand": "beeld-012.png",
+   "doen": "Smeer lijm op de bodem F binnen in de bak, binnen de wanden H, G en H, tot een paar mm van de wanden.",
+   "tekens": "Code 16b; codes F, G, H (twee keer); groene arcering op F (lijm); oranje lijnen langs de onderkant van G en van de voorste (doorzichtige) wand; voorste wand doorzichtig in streepjes; symbolen oog en lijm; kubus alleen met V.",
+   "onduidelijk": "De kubus toont alleen V, terwijl ik de bak van boven zie; is hij omgedraaid? De arcering houdt een strook vrij langs de wanden: hoe breed? Er staat geen maat. Wat betekenen de oranje lijnen langs de onderranden: daar ook lijm, of daar komt een deel?"
+  },
+  {
+   "bestand": "beeld-013.png",
+   "doen": "Draai SO1 om (B onder) en snijd het papier P5 in het grijpgat stervormig in vanuit het midden, met een omslag van 10 mm.",
+   "tekens": "Code 5m; codes SO1, P5; kubus met V en B grijs gestreept (omgedraaid); loep 5:1 met maat 10; oranje streepjeslijnen stervormig; papier deels doorzichtig getekend; symbolen oog en mes.",
+   "onduidelijk": "Wat de 10 meet (pijl van rand naar het midden: straal of omslag?). Hoeveel insnijdingen? Het papier steekt links buiten de plaat uit (streepjes); moet dat nu ook al iets?"
+  },
+  {
+   "bestand": "beeld-014.png",
+   "doen": "Teken het grijpgat af op WG1: 37,3 mm vanaf de linkerrand, 20 mm vanaf de bovenrand, en snijd een opening van 34,1 bij 29,7 mm uit; haal het stuk eruit.",
+   "tekens": "Code 1b; code WG1; maten 37,3, 20, 34,1, 29,7; dikke oranje contour om het uitgesneden stuk; oranje pijl omhoog (eruit halen); oranje streepjeslijnen naar het gat; 'Schaal 1:2,5'; messymbool; kubus B/V.",
+   "onduidelijk": "De maten 37,3 en 20 liggen dicht op elkaar en bijna in dezelfde richting; ik weet niet zeker welke van welke rand gemeten wordt. Het gat in de plaat heeft afgeronde hoeken, het uitgenomen stuk is rechthoekig getekend: snijd ik de hoeken rond, en met welke straal?"
+  },
+  {
+   "bestand": "beeld-015.png",
+   "doen": "Sla de ingesneden stroken van P17 rond het ovale gat naar binnen door het gat om en wrijf ze aan.",
+   "tekens": "Code 17f; code P17; oranje-wit gestreepte stroken rond een ovaal; drie oranje gebogen pijlen; plaat doorzichtig getekend; symbolen oog en aandrukken/wrijven; kubus B/V.",
+   "onduidelijk": "De gebogen pijlen kruisen elkaar en wijzen verschillende kanten op; ik weet niet in welke volgorde ik moet werken (geen nummers 1, 2). Geen code voor de plaat. 17f en 18f lijken dezelfde handeling op verschillende delen."
+  },
+  {
+   "bestand": "beeld-016.png",
+   "doen": "Leg PG1 (de laag met het rechthoekige venster) recht naar beneden op PV1, randen gelijk, en druk aan.",
+   "tekens": "Code 9b; codes PG1, PV1; dikke oranje contour om PG1 en het venster; oranje pijl naar beneden; symbool aandrukken/wrijven; kubus B/V.",
+   "onduidelijk": "Er is geen lijmsymbool en geen arcering, terwijl de NODIG-lijst lijm noemt: moet er lijm tussen PG1 en PV1? Het venster is hier rechthoekig, in andere beelden is het gat ovaal."
+  },
+  {
+   "bestand": "beeld-017.png",
+   "doen": "Ik zou in het ronde papier P13 dat over het gat in KL1 ligt, het binnenste rondje uitsnijden langs de dikke oranje cirkel. Daarna zou ik vanaf die cirkel straalsgewijs naar buiten insnijden langs de oranje streepjes, tot ongeveer 17 mm ver, tot aan de rand van het gat in het karton. Zo ontstaan lipjes die ik daarna in het gat kan omvouwen.",
+   "tekens": "Stapnummer 11f. Oog en mes. KL1, P13; dikke oranje cirkel en oranje streepjes als spaken; doorzichtige staande wand; loep 3:1 met maat 17; kubus V linksboven, B onder (omgedraaid).",
+   "onduidelijk": "Oranje streepjes staan niet in de legenda (snijlijn of vouw?). Is de dikke oranje cirkel een snijlijn? Waar de 17 mm begint en eindigt. Hoeveel insnijdingen? Waarom omgedraaid terwijl er een wand op lijkt te staan."
+  },
+  {
+   "bestand": "beeld-018.png",
+   "doen": "Niets bewerken: dit is een overzicht van een (bijna) klare doos. Ik controleer of mijn doos er zo uitziet: deksel K3 met acrylspiegel open, klep KL1 met rond gat WG1 en een lipje, plateau PG1 met grijpgat in het rechtervak, vakken ST1, KS1, SK.",
+   "tekens": "Stapcode 26b; kubus B/V; codes K3, KL1, WG1, ST1, KS1, PG1, SK, B, C; acrylspiegel (blauwgrijs met witte strepen); gestippeld papier binnenin; blauwe buitenkant; geen oranje contour, geen pijlen, geen symbool rechtsboven.",
+   "onduidelijk": "Geen handeling te zien: is dit alleen een tussenstand of eindbeeld? Wat is het kleine grijze blokje bovenaan KL1 (magneet, lipje)? Waar KS1 precies zit (klep-steun?) is niet te zien. B staat twee keer (buitenwand en binnenwand achter): is dat dezelfde wand?"
+  },
+  {
+   "bestand": "beeld-019.png",
+   "doen": "Leg de acrylspiegel in de bak op bodem F, tussen de wanden G en H, en druk hem aan.",
+   "tekens": "Stapcode 16c; oranje dikke contour om de acrylspiegel; oranje pijl naar beneden (verplaatsen); tekst 'acrylspiegel'; codes F, G, H; symbool aandrukken rechtsboven; kubus met alleen V (bovenkant ligt onder of achter?).",
+   "onduidelijk": "Geen arcering: komt er lijm onder de spiegel of ligt hij los? De kubus toont geen B; betekent dat de bak omgedraaid ligt? Dat klopt niet met het beeld (open bak naar boven). Het oranje kader dekt alleen drie zijden duidelijk, de linkerzijde is half."
+  },
+  {
+   "bestand": "beeld-020.png",
+   "doen": "Snijd uit het grijsbord een rechthoek PG1 van 38,5 × 26,5 mm, op 18 mm van de ene rand (en 44,3 mm tot de andere maatlijn), en til hem eruit.",
+   "tekens": "Stapcode 1c; mes (snijden) rechtsboven; oranje contour om PG1; oranje pijl omhoog (eruit halen); maten 44,3, 18, 38,5, 26,5; oranje gestreepte hulplijnen; Schaal 1:2; kubus B/V.",
+   "onduidelijk": "Waar 44,3 precies vanaf wordt gemeten is onduidelijk: de maatlijn begint aan de linkerrand van het bord, maar eindigt bij een lijn ergens in het midden, niet bij een rand van de uitsparing. Het bord is ook groter dan de uitsparing: is PG1 het uitgesneden stuk of het bord met het gat? De afstand tot de andere zijde (achter) ontbreekt."
+  },
+  {
+   "bestand": "beeld-021.png",
+   "doen": "Vouw de ingesneden lipjes van papier P10 in het ronde gat naar binnen (door het gat, om de rand) en wrijf ze aan.",
+   "tekens": "Stapcode 10f; loep 2:1; code P10; oranje lipjes in een ovaal (rond gat in isometrie) met gebogen oranje pijlen naar onder/buiten; oog (doorzichtig getekend) en aandrukken rechtsboven; kubus B/V; vierkant plateau met gestippeld papier en hoekstukken.",
+   "onduidelijk": "Gaan de lipjes naar beneden door het gat, of omhoog? De pijlen in de loep wijzen naar onder/buiten, maar het is niet duidelijk welke kant ze op omvouwen. Wat doorzichtig getekend is, zie ik niet. Er staat geen code bij het bord zelf."
+  },
+  {
+   "bestand": "beeld-022.png",
+   "doen": "Snijd het papier P4 binnen het ronde gat in SO1 stervormig in, met lipjes van 10 mm (vanuit het midden naar de rand).",
+   "tekens": "Stapcode 5e; loep 4:1; maat 10; oranje streep-lijnen als stralen (snijlijnen); codes SO1, P4; oog en mes rechtsboven; kubus met alleen V; gestreepte omtrek van een tweede deel rechts (doorzichtig).",
+   "onduidelijk": "Is 10 mm de lengte van elke insnede of de afstand tot de rand die blijft staan? Hoeveel stralen? Het gestreepte vlak rechts: is dat papier P4 dat verder doorloopt of een deel dat in de weg staat? Kubus zonder B: ligt het werkstuk met de bovenkant naar beneden?"
+  },
+  {
+   "bestand": "beeld-023.png",
+   "doen": "Plak papier P12 (met een rechthoekige opening) op plaat PG1, opening op de opening van PG1.",
+   "tekens": "Stapcode 11c; oranje contour om P12 en om de opening; oranje pijl naar beneden; codes P12, PG1 (twee keer); gestippeld papier; kubus met alleen V.",
+   "onduidelijk": "Geen lijmarcering en geen symbool: lijm op P12 of op PG1? Komt P12 over de rand om (randen omslaan) of niet? Geen maten. Kubus zonder B: is dit de onderkant van PG1?"
+  },
+  {
+   "bestand": "beeld-024.png",
+   "doen": "Snijd uit het grijsbord KL1 een rechthoek van 76 × 29 mm, op 20 mm van de linker- en 20 mm van de voorrand, en haal hem eruit (onder de opening zit een ovaal/rond gat).",
+   "tekens": "Stapcode 1c; mes; oranje contour; oranje pijl omhoog; maten 20, 20, 76, 29; code KL1; Schaal 1:2; kubus B/V; ovaal gat gearceerd zwart aan de rand.",
+   "onduidelijk": "Er staat twee keer 20, maar ik zie niet goed welke 20 bij welke rand hoort (een bovenste 20 zonder duidelijke maatlijn). Het ovaal onder de rechthoek: moet ik dat rond gat ook snijden, en met welke maat? Rechthoek en rond gat passen niet bij elkaar, dat verwart. Ook dezelfde stapcode 1c als beeld-020: twee verschillende stappen met dezelfde code?"
+  },
+  {
+   "bestand": "beeld-025.png",
+   "doen": "Laat plateau PG1 (met opening voor SK) van boven in het rechtervak van de bak zakken, op steunen ST2.",
+   "tekens": "Stapcode 12a; oranje contour om PG1 (dubbele laag); oranje pijl naar beneden; oranje gestreepte hulplijnen naar de wanden; codes C, B, SO1, PG1 (twee keer), SK, ST2; kubus B/V; rond gat in SO1.",
+   "onduidelijk": "Geen lijm getekend: wordt PG1 vastgelijmd op ST2 of ligt hij los? PG1 staat twee keer: is het een plaat van twee lagen? SK is de opening of een deel daaronder?"
+  },
+  {
+   "bestand": "beeld-026.png",
+   "doen": "Wrijf de acrylspiegel en het papier P6 (de rand rond de spiegel, ook over bodem F) aan, zodat P6 goed tegen de wanden G en H ligt.",
+   "tekens": "Stapcode 17c; oranje zigzagpijl in twee richtingen (aandrukken, wrijven); oog en aandrukken rechtsboven; codes H, G, F, P6; gestreepte lage voorwanden (doorzichtig); kubus alleen V.",
+   "onduidelijk": "Wat wordt precies aangedrukt: de spiegel of P6? Geen oranje contour, dus welk deel bewerk ik nu? P6 is een smalle rand met hoeken (verstek?): hoe die in de hoeken loopt is niet te zien."
+  },
+  {
+   "bestand": "beeld-027.png",
+   "doen": "Zet twee steunen ST3 van boven in de bak (een in vak SK/SL bij wand B), op de gelijmde plek.",
+   "tekens": "Stapcode 10d; oranje contour om twee ST3-latten; oranje pijlen naar beneden; oranje gestreepte hulplijnen; groene arcering (lijm) bij A; codes ST1, ST3 (twee keer), SK (twee keer), SL, B (twee keer), A, C; kubus B/V.",
+   "onduidelijk": "Waar precies de ST3-latten komen en op welke hoogte, staat er niet bij (geen maat). De lijmarcering zit op A (voorwand van een vak?), niet op ST3: waar komt de lijm echt? SK staat twee keer met verschillende plaatsen."
+  },
+  {
+   "bestand": "beeld-028.png",
+   "doen": "Lijm twee steunen ST1 rechtop in de bak: één in het vak bij SK, één tegen wand B in het rechtervak (lijm op de groene plek); ST2 (twee stuks) ligt klaar voor later.",
+   "tekens": "Stapcode 8b; oranje contour om twee ST1; oranje pijlen naar beneden; oranje gestreepte hulplijnen; groene arcering; codes C, SO1, B, ST1 (twee), SK, ST2 (twee); kubus B/V.",
+   "onduidelijk": "Geen lijmsymbool rechtsboven, alleen arcering bij één ST1: komt er bij de andere ST1 ook lijm? Op welke hoogte komen de steunen (op de bodem of hoger)? Geen maten."
+  },
+  {
+   "bestand": "beeld-029.png",
+   "doen": "Leg de plaat PG1 (met ovaal gat) op de andere laag PG1 en druk aan, gaten op elkaar.",
+   "tekens": "Stapcode 9d; oranje contour om bovenste plaat; oranje pijl naar beneden in het gat; codes PG1 twee keer; aandrukken rechtsboven; kubus B/V.",
+   "onduidelijk": "Twee delen met dezelfde code PG1: welk is welk? Onder ligt een stapel van meerdere lagen. Is lijm al aangebracht (eerdere stap)? De pijl staat in het gat: betekent dat het gat op het gat moet of dat er een gat ingeduwd wordt?"
+  },
+  {
+   "bestand": "beeld-030.png",
+   "doen": "Draai plaat PG1 (met ovaal gat, beplakt met papier) 180 graden om.",
+   "tekens": "Stapcode 18a; omdraaien-pijl 180° oranje; symbool werkstuk omdraaien rechtsboven; oranje contour om PG1; code PG1; gestippeld papier; kubus B/V.",
+   "onduidelijk": "Om welke as omdraaien (lange of korte zijde)? Na het omdraaien zou de kubus B onder moeten tonen; hier staat nog B boven (vóór de handeling?). Tekst '180°' valt over 'PG1'."
+  },
+  {
+   "bestand": "beeld-031.png",
+   "doen": "Vouw de ingesneden lipjes van P4 in het ronde gat van SO1 om de rand van het gat naar de andere kant en wrijf ze aan.",
+   "tekens": "Stapcode 5f; loep 2:1; codes SO1, P4; oranje lipjes met gebogen pijlen naar buiten/onder; aandrukken rechtsboven; kubus alleen V.",
+   "onduidelijk": "Richting van omvouwen (door het gat naar de achterkant?) niet zeker. Geen lijmteken: moeten de lipjes gelijmd worden? Kubus zonder B."
+  },
+  {
+   "bestand": "beeld-032.png",
+   "doen": "Zet de twee steunen ST2 van boven in de bak: één tegen SO1 en één tegen wand C in het rechtervak.",
+   "tekens": "Stapcode 8d; oranje contour om twee ST2; oranje pijlen naar beneden; oranje gestreepte hulplijnen; groene arcering bij SK; codes SO1, C (twee), B (twee), ST2 (twee), SK; kubus B/V.",
+   "onduidelijk": "Hoogte van ST2 ten opzichte van de bodem niet aangegeven. Lijm alleen bij SK te zien. ST2 lijkt over ST1 heen te gaan; volgorde met beeld-028 (8b) onduidelijk."
+  },
+  {
+   "bestand": "beeld-033.png",
+   "doen": "Niets bewerken: controleer de stand van de bak met klep KL1 (met rond gat en lipje), plateau PG1 met grijpgat SL en vakken ST1, KS1, SK.",
+   "tekens": "Stapcode 20b; kubus B/V; codes KL1, WG1, ST1, KS1, PG1, SK (twee), SL, B (twee), C; geen oranje, geen pijlen, geen symbool.",
+   "onduidelijk": "Geen handeling. WG1 wijst met een lijn naar de linkerbovenrand: is WG1 het gat in KL1 of iets aan de wand? (In beeld-018 staat WG1 bij het gat.) SK staat twee keer."
+  },
+  {
+   "bestand": "beeld-034.png",
+   "doen": "Smeer lijm op plaat (bovenkant) rondom PV1, behalve op het grijze rechthoekje PV1 in het midden.",
+   "tekens": "Stapcode 9a; lijm (kwast) rechtsboven; groene arcering over bijna het hele vlak; oranje contour om de plaat; code PV1 op een grijs vlak zonder lijm; dunne groene lijnen (vouwlijnen?) in kruis; kubus B/V.",
+   "onduidelijk": "Wat is het onderdeel met de oranje contour (geen code)? Is PV1 een vlak waar geen lijm mag komen of een deel dat erop komt? Wat betekenen de dunne lijnen door de arcering (vouwlijnen of grens van stukken)?"
+  },
+  {
+   "bestand": "beeld-035.png",
+   "doen": "Plak de strookjes ST1 (twee korte) en ST2 (twee lange) als een rand rondom het vak A tussen SK en de wand C, met de bovenkant op 39 mm hoogte (volgens de loep), wrijf ze aan met het vouwbeen en laat 24 uur drogen.",
+   "tekens": "Stapcode 8e; klok met gewicht en '24 u' (drogen); aandruksymbool; codes SK, ST1, ST2, SO1, A, B, C; oranje dikke contour om ST1/ST2 (deze bewerk je nu); oranje zigzagpijl in de loep-cirkel (aandrukken); loep 2:1 met maat 39 (verticaal); gestippeld papier op de wanden; blauwe rand onder; kubus B/V.",
+   "onduidelijk": "Meet 39 mm vanaf de bodem van het vak tot de bovenkant van ST1/ST2, of is 39 de hoogte van het strookje zelf? De maatlijn loopt van de bovenrand van de strook naar beneden, maar ik zie niet goed waar hij eindigt (bodem of onderkant strook). Is SK een deel of de naam van het vak? Ook onduidelijk of de strookjes al in 8b/8c erin gezet zijn en hier alleen worden aangedrukt."
+  },
+  {
+   "bestand": "beeld-036.png",
+   "doen": "Snij in het papier P18 een ovaal gat uit (de oranje omlijnde ovaal), en zorg dat de rand op 3,5 mm van de rand van het karton/de onderlaag ligt, zoals de loep laat zien.",
+   "tekens": "Stapcode 19c; oog met streepjes (doorzichtig getekend); mes (snijden); code P18; oranje dikke ovaal met gestippeld papier; doorzichtige gestreepte platen eronder met een ovaal gat met kartelrand; loep 5:1 met maat 3,5; kubus B/V.",
+   "onduidelijk": "Wat is precies de 3,5 mm: de overmaat van het papier buiten de rand van het karton (omslag), of iets anders? De loep zit op een hoek van de plaat, niet bij de ovaal, dus ik weet niet of de maat bij het snijden van de ovaal hoort. De oranje ovaal ligt verschoven naast het ovale gat in het karton: moet ik P18 eerst zo leggen en dan verschuiven? Waar snijd ik: in P18 zelf, of door het hele pakket?"
+  },
+  {
+   "bestand": "beeld-037.png",
+   "doen": "Snij uit het tussenschot SO1 een vierkant van 20 × 20 mm (volgens de cirkel is het een rond gat; het oranje vierkant geeft de te snijden plek), op 54,8 mm van de linker korte rand en 19,9 mm van de lange onderrand.",
+   "tekens": "Stapcode 1b; mes (snijden); schaal 1:2; code SO1; oranje dubbel vierkant met pijl omhoog (wegnemen/verplaatsen); maten 54,8, 19,9, 20, 20; oranje streepjeslijnen naar beneden; rond gat met kartelrand; loep 2:1 met oranje streepjeslijn door het midden; kubus B/V.",
+   "onduidelijk": "Er is een rond gat getekend, maar een vierkant oranje deel van 20 × 20 mm met pijl omhoog. Snij ik een rond gat (doorsnede 20?) of een vierkant? Meten 54,8 en 19,9 tot de rand van het gat, tot het midden, of tot de hoek van het vierkant? Wat betekent de oranje streeplijn in de loep (midden of vouw?)."
+  },
+  {
+   "bestand": "beeld-038.png",
+   "doen": "Snij in de staande doos binnenin, onderaan bij de bodem (WG1), het papier P2 in volgens de oranje streepjeslijnen in de loep, met een inkeping van 10 mm bij de hoek.",
+   "tekens": "Stapcode 3j; oog (doorzichtig getekend); mes (snijden); schaal 1:6; codes A, B, C, WG1, P2; blauw papier aan de buitenkant; loep 5:1 met oranje streepjeslijnen (snijlijnen) en maat 10; kartelrand rondom (doorgesneden rand?); kubus alleen V (dus de doos staat op zijn kant, B zit onder of achter).",
+   "onduidelijk": "Ik begrijp niet wat ik precies snij: de lijnen in de loep vormen een kruis/raster van oranje strepen en het vlak is afgerond. Is 10 mm de afstand vanaf de rand, of de lengte van de insnede? Waar zit P2 precies: is het het blauwe papier op de bodem of in de hoek? De kubus heeft geen B: hoe ligt de doos dan, met de bovenkant naar achter?"
+  },
+  {
+   "bestand": "beeld-039.png",
+   "doen": "Zet de twee strookjes ST1 (oranje omlijnd) tegen de korte wanden in het vak A achter SK, het rechter op de groene lijmstrook; de twee ST2 liggen nog klaar op tafel.",
+   "tekens": "Stapcode 8b; codes ST1 (2x), ST2 (2x), SK, SO1, A, B, C; oranje dikke contour met pijlen omlaag (verplaatsen naar beneden); groene arcering (lijm) op de wand rechts; streepjeslijnen (richtlijn); kubus B/V.",
+   "onduidelijk": "Er is geen lijmsymbool in de hoek, maar wel groene arcering: moet ik hier lijm aanbrengen of is die al aangebracht? Komt de lijm op de wand of op het strookje? Hoe hoog moet het strookje komen (geen maat; pas in 8e zie ik 39)?"
+  },
+  {
+   "bestand": "beeld-040.png",
+   "doen": "Leg het plateau (PG1 met PV1 erin) in het vak rechts in de doos, op de strookjes ST1 en ST2.",
+   "tekens": "Stapcode 13a; codes PG1, PV1, ST1, ST2, SO1, B, C; oranje dikke contour om PG1 en om PV1; pijl omlaag (verplaatsen); oranje streepjeslijnen naar beneden; kubus B/V; geen symbolen rechtsboven.",
+   "onduidelijk": "Geen lijmsymbool: leg ik het plateau los neer of plak ik het vast? Het binnenste vak PV1 heeft ook een oranje rand: is het een apart deel dat ik eerst moet invoegen, of een uitsparing (vakje) in PG1?"
+  },
+  {
+   "bestand": "beeld-041.png",
+   "doen": "Leg de acrylspiegel in het vak K3 van het linnen bord (oranje omlijnd, pijl omlaag) en wrijf hem aan.",
+   "tekens": "Stapcode 23b; aandruksymbool; codes K1, K2, K3, 'acrylspiegel'; blauwgrijs met witte glansstrepen (acryl); linnen randen; oranje dikke contour met pijl omlaag; kubus B/V.",
+   "onduidelijk": "Het lijmsymbool ontbreekt in dit beeld, maar volgens NODIG (lijm en kwast, 10 minuten onder gewicht) wordt hij gelijmd: is de lijm al in 23a aangebracht? Ik zie geen maat of afstand tot de rand van K3. Aandrukken op acryl met het vouwbeen: kan dat krassen?"
+  },
+  {
+   "bestand": "beeld-042.png",
+   "doen": "Niets te doen: dit lijkt het klaarbeeld; bekijk de bak met tussenschot SO1 en het plateau PG1/PV1, en de deksel/bak met H, F, G en de acrylspiegel in de bodem.",
+   "tekens": "Stapcode 19b; codes B, C, SO1, PV1, PG1, F, G, H; blauw papier buiten; gestippeld papier binnen; acryl met glansstrepen; geen pijlen, geen oranje contour; kubus B/V.",
+   "onduidelijk": "Er is geen handeling (geen pijl, geen oranje): is dit alleen een overzicht/controle? Is de tweede bak de deksel (omgekeerd erop?) of een tweede lade? Het staat als 19b tussen snij-stappen, dus ik weet niet wat ik hier moet doen."
+  },
+  {
+   "bestand": "beeld-043.png",
+   "doen": "Snij in het papier P17 in het ovale gat stervormige inkepingen (oranje streepjes) vanaf het midden naar buiten; de lengte van de middenlijn of inkeping is 13,3 mm.",
+   "tekens": "Stapcode 17e; oog (doorzichtig); mes (snijden); code P17; oranje streepjeslijnen in een stralenpatroon met een middenlijn; loep 3:1 met maat 13,3; gestippeld papier; kubus B/V.",
+   "onduidelijk": "Wat meet 13,3 precies: van de middenlijn tot de rand van de ovaal, of tot waar de inkeping stopt? Hoe ver mogen de stralen gaan: tot de rand van het karton-gat of verder? Het aantal stralen is niet goed te tellen."
+  },
+  {
+   "bestand": "beeld-044.png",
+   "doen": "Til het papier P13 (oranje omlijnd, pijl omhoog) van de plaat, of draai het om; het doorzichtig getekende deel eronder is de onderlaag.",
+   "tekens": "Stapcode 12b; oog (doorzichtig getekend); code P13 op een doorzichtig getekend kleiner vak; oranje dikke rand om het grote gestippelde vel; pijl omhoog; streepjeslijnen; kubus B/V.",
+   "onduidelijk": "Waarom staat P13 op het kleine doorzichtige vak in het midden, terwijl het grote vel oranje is omlijnd? Welk deel beweeg ik? Wat betekent de pijl omhoog: optillen, of naar achteren schuiven? Geen lijm- of snijsymbool, dus ik weet niet wat de handeling is."
+  },
+  {
+   "bestand": "beeld-045.png",
+   "doen": "Snij uit het papier P11 een ovaal (oranje omlijnd), dat later in het ovale gat in het karton komt, met 3,5 mm (zie loep) als maat bij de rand.",
+   "tekens": "Stapcode 11c; oog; mes; code P11; oranje dikke ovaal; doorzichtig gestreepte platen met ovaal gat met kartelrand; loep 6:1 met maat 3,5 bij een hoek van de plaat; kubus B/V.",
+   "onduidelijk": "Zelfde twijfel als bij 19c: de loep met 3,5 staat bij de hoek van de plaat, niet bij de ovaal. Waarvoor geldt die 3,5? Ligt de ovaal P11 verschoven naast het gat met reden? Is de ovaal groter dan het gat (omslag)?"
+  },
+  {
+   "bestand": "beeld-046.png",
+   "doen": "Vouw de flappen van P11 rond het gat in het midden naar binnen/achter (twee gebogen pijlen) en wrijf ze aan.",
+   "tekens": "Stapcode 10f; oog; aandruksymbool; code P11; oranje rechthoekige contouren in het midden; twee oranje gebogen pijlen (klappen); hoekstukjes gestippeld papier; streepjeslijnen; kubus B/V.",
+   "onduidelijk": "Erg klein getekend en er is geen loep: ik zie niet hoeveel flappen er zijn en in welke volgorde. Klap ik naar beneden door het gat (achter het karton) of naar boven? Het gat is hier rechthoekig, in andere beelden ovaal: is dit een ander deel? Geen lijmsymbool, maar wel aandrukken."
+  },
+  {
+   "bestand": "beeld-047.png",
+   "doen": "Til of keer het vel P18 met het ovale gat (oranje omlijnd, pijl omhoog); de stervormige insneden rond het gat zijn doorzichtig getekend.",
+   "tekens": "Stapcode 18c; oog; code P18; oranje dikke rand om het vel en om het ovale gat; pijl omhoog; gestreepte stralen rond het gat; kubus met alleen V (dus het werkstuk is omgedraaid, B onder).",
+   "onduidelijk": "Wat is de handeling: geen lijm, geen aandrukken, geen snijden. Betekent de pijl omhoog 'optillen' of 'omdraaien'? Omdat de kubus geen B heeft, lijkt het werkstuk omgedraaid, maar er is geen omdraaipijl. Moet ik de stralen hier omvouwen?"
+  },
+  {
+   "bestand": "beeld-048.png",
+   "doen": "Snij uit de plaat het deel KL1 van 64 × 64 mm, op 46 mm van de linker rand en 20 mm van de voorrand; neem het weg (pijl omhoog).",
+   "tekens": "Stapcode 1c; mes; schaal 1:2,5; code KL1; oranje dubbel vierkant met pijl omhoog; maten 46, 20, 64, 64; oranje streepjeslijnen naar beneden; een rond/halfrond gat onder het vierkant; kubus B/V.",
+   "onduidelijk": "Onder het vierkant is een rond gat getekend dat groter lijkt dan het vierkant: snij ik een vierkant of een rond gat? Meet 46 tot de hoek van het vierkant? Wat is het deel waarin ik snij (geen code op de grote plaat)?"
+  },
+  {
+   "bestand": "beeld-049.png",
+   "doen": "Breng lijm aan op de buitenkant van de wanden B en C van de bak (oranje omlijnde randen) en de groene strook in het vak rechts; het ringetje ST1/ST2 staat ernaast klaar.",
+   "tekens": "Stapcode 8a; lijmsymbool (kwast); codes A, B, C, SK, SO1, ST1, ST2; oranje dikke contour langs de bovenranden van de bak en de rand C; groene arcering in het rechter vak (lijm); kubus B/V.",
+   "onduidelijk": "Waar precies komt de lijm: alleen op de groen gearceerde strook, of ook op de oranje omlijnde wanden? Het oranje lijkt de hele bak te omlijnen, wat volgens de legenda 'dit deel bewerk je nu' is, maar de lijm zit alleen in het vak. Is het ringetje ST1/ST2 al een gesloten rand (vooraf gelijmd) terwijl in 8b de stroken los liggen? Dat spreekt elkaar tegen."
+  },
+  {
+   "bestand": "beeld-050.png",
+   "doen": "Leg het vel papier (PG1/PV1/P11) plat neer en leg (pijl omlaag) het karton erop volgens de streep-punt-lijnen.",
+   "tekens": "Stapcode 10b; codes PG1, PV1, P11; gestippeld papier; dunne streep-punt-lijnen en streepjes (richtlijnen); oranje pijl omlaag; kubus B/V; geen symbolen rechtsboven.",
+   "onduidelijk": "Er zijn drie codes op één vel: is dit één stuk papier (P11) met daarop de karton-delen PG1 en PV1 getekend? Wat zakt er naar beneden: er is geen oranje omlijnd deel, alleen een pijl. Geen lijmsymbool."
+  }
+ ],
+ "nodig": [
+  {
+   "bestand": "nodig-2.png",
+   "gelezen": "NODIG. Papier en linnen: binnenpapier P11, 100,5 × 165 (crèmekleurig rondje). Hulpmiddelen: lijm en kwast, vouwbeen, gewicht. Droogtijd: 10 minuten onder gewicht.",
+   "onduidelijk": "Eenheid (mm) staat er niet bij. Geen karton genoemd: waar komt P11 op? Welke kwast (breed/smal)?"
+  },
+  {
+   "bestand": "vel-1.png",
+   "gelezen": "Binnenpapier P11 Plateau, bovenkant, Plaat, kleinste vel 101 × 165 mm. Legenda: snijlijn (blauw), vouwlijn (grijs gestreept), na drogen snijden (rood gestreept). Buitenmaat 100,5 × 165. Vouwlijnen: rechthoek van 19 tot 81,5 (vanaf links) en 19 tot 146 (vanaf boven); binnenrechthoek 37 tot 63,5 en 63,25 tot 101,75 met een rood kruis (na drogen insnijden). Maten 80,25 en 84,75 bij het midden. Controleblok: P11 100,5 × 165, x 0 · y 0. Schaal 1:1,1.",
+   "onduidelijk": "Schaal 1:1,1 is niet ware grootte, dus ik kan niet direct overtrekken. Vel 101 maar deel 100,5: snijd ik 0,5 mm af? Waar 80,25 en 84,75 voor dienen zie ik niet (alleen een klein streepje bij het label P11). Wat 'x 0 · y 0' betekent is onduidelijk. De rechterrand is dik zwart in plaats van blauw."
+  },
+  {
+   "bestand": "nodig-3.png",
+   "gelezen": "NODIG – Hulpmiddelen: Acrylspiegel 165,5 × 95,5 × 1 mm; Lijm en kwast; Gewicht. Droogtijd (klok met gewicht): 10 minuten onder gewicht.",
+   "onduidelijk": "Bij welke stap hoort dit (waarschijnlijk 23b, acrylspiegel in K3)? Hoe zwaar moet het gewicht zijn en mag het direct op het acryl (krassen)? Welke lijm voor acryl op karton/linnen (gewone boekbinderslijm of iets anders)? Lijm op het acryl of in het vak K3? De acrylspiegel staat onder 'Hulpmiddelen' terwijl het een onderdeel van het werkstuk is."
+  },
+  {
+   "bestand": "nodig-1.png",
+   "gelezen": "Karton: PV1 Plateau, volle laag, 1× 62,5 × 127; PG1 Plateau, laag met gat, 1× 62,5 × 127; twee grijze rechthoeken; schaalstreep 50 mm · 1:5. Hulpmiddelen: lijm en kwast, winkelhaak, gewicht. Droogtijd: 10 minuten onder gewicht (klok-symbool).",
+   "onduidelijk": "Het plaatje van PG1 heeft geen gat, terwijl het 'laag met gat' heet. Ik weet niet hoe groot het gat is en waar het zit. Welke maat breedte en welke lengte is, staat er niet bij. In de beelden 9b (gat rechthoekig) en 13a/19a (gat ovaal) zie ik verschillende vormen. Er wordt lijm genoemd, maar in beeld 9b staat geen lijmsymbool."
+  }
+ ],
+ "algemeen": [
+  "lezer 1: De legenda is helder (kleuren, contour, arcering, pijlen, symbolen). Herhaalde twijfels: (1) vaak geen lijmteken of arcering bij een plaatsingsstap, dus ik weet niet of en waar ik lijm; (2) kubus met alleen V (zonder B) komt vaak voor bij beelden die gewoon met de open kant naar boven liggen, dat verwart; (3) dezelfde code twee keer in één beeld (PG1, SK, B, C, ST2) zonder te zeggen welk deel welk is; (4) geen maten voor hoogte van steunen ST1/ST2/ST3; (5) dezelfde stapcode 1c bij twee verschillende snijbeelden; (6) bij lipjes in een rond gat is de vouwrichting niet duidelijk; (7) overzichtsbeelden (26b, 20b) zonder handeling. Codes die ik niet ken: SL, KS1, WG1, PV1, SO1 (betekenis van de letters ontbreekt). Tekst '180°' overlapt het label PG1.",
+  "lezer 2: De legenda is duidelijk (kleuren, oranje contour, arcering, kubus, loep). Wat steeds terugkomt: (1) Bij de snijbeelden (19c, 11c) staat de loep met 3,5 mm op een hoek van de plaat en niet bij het deel dat ik snij; ik weet niet waar die maat bij hoort. (2) Een pijl omhoog zonder ander symbool (12b, 18c, 1b, 1c) kan ik niet goed lezen: optillen, wegnemen of omdraaien? 'Pijl omhoog' staat niet apart in de legenda. (3) Bij 1b en 1c staat een vierkant oranje deel boven een rond gat: is het gat rond of vierkant? (4) Er zijn beelden met groene arcering (lijm) maar zonder lijmsymbool (8b), en met aandrukken zonder lijm (10f, 23b); ik weet dan niet of de lijm al in een vorige stap kwam. (5) Bij 'klaar'-achtige beelden zonder pijl of oranje (19b) weet ik niet wat ik moet doen. (6) Een kubus met alleen V (3j, 18c) begrijp ik als 'ligt omgedraaid/op zijn kant', maar er staat geen omdraaipijl bij. (7) Codes als SK, PG1, PV1, WG1, KL1 worden niet uitgelegd; ik raad naar de betekenis. (8) Sommige beelden zijn erg klein (10f) zonder loep, waardoor flappen niet te tellen zijn. (9) De ene legenda heeft 'Proef' (vinkje in cirkel) en de andere 'Volgorde van de pijlen (1, 2)'; in mijn beelden kwam geen van beide voor.",
+  "lezer 3: De legenda is helder: kleuren, oranje contour, arcering, pijlen en symbolen herken ik. Wat steeds terugkomt:\n1. Codes die ik niet ken: SK, SL, ST1, ST2, KL1, WG1, SO1. Er is geen lijst die zegt wat ze zijn. PG1 staat in 13a twee keer.\n2. Dezelfde stapcode in twee beelden met een ander beeld en een andere maat: 10e (beeld-004 en beeld-009) en 11f (beeld-008: 14,5 bij 2:1, beeld-017: 17 bij 3:1). Dat verwart me.\n3. Bij snijbeelden met een loep weet ik vaak niet wat de maat meet: de straal van het gat, de lengte van de insnijding of de breedte van de omslag (13,3, 14,5, 17, 10). Ook staat er nergens hoeveel insnijdingen ik moet maken.\n4. Lijm: bij het opleggen of plaatsen van delen (9b, 11b, 6a, 13a, 19a) staat geen lijmsymbool en geen arcering. Ik weet dan niet of het deel vastgelijmd wordt.\n5. Een kubus met alleen V (3h, 16b) begrijp ik niet goed. Hoe ligt het werkstuk dan?\n6. Een groot deel van de beelden is doorzichtig getekend (oogsymbool). Dan is soms niet te zien welk deel het is, omdat het geen code heeft (11b, 12b, 17f, 10e-tweede).\n7. Witte streepjeslijnen op oranje papier (10f, 18f) staan niet in de legenda.\n8. De pijl recht omhoog in 12b kan ik niet uitleggen."
+ ],
+ "opmerking": "beeld-017 apart gelezen door een vierde lezer (lezer 1 gaf het niet terug)"
+}

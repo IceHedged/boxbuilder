@@ -319,7 +319,7 @@ describe("27.27 en 27.28: het gegevensmodel, de raakvlakken en de besluiten", ()
     expect(r.split("|").length, v).toBe(6);
   });
   // stap G: de besluiten van het herstel (O-094-10) en van de blinde lezer zijn voorlopig tot STOP 3
-  it.each(reeks("V", 428, 430))("%s staat in 27.28, voorlopig (stap G), met een regel", (v) => {
+  it.each(reeks("V", 428, 435))("%s staat in 27.28, voorlopig (stap G), met een regel", (v) => {
     const r = rij(h2728, v);
     expect(r, v).toMatch(/^\| V\d+ \| Voorlopig \(stap G\)\./);
     expect(r.split("|").length, v).toBe(6);

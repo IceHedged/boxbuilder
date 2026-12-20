@@ -1,0 +1,47 @@
+{
+ "naam": "nA",
+ "datum": "2026-12-20T22:23:24.675Z",
+ "commit": "68a66d70",
+ "machine": {
+  "platform": "linux x64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "kernen": 4,
+  "geheugenGb": 16,
+  "node": "v22.23.5"
+ },
+ "keren": 15,
+ "voorbeelden": [
+  {
+   "id": "dekDeurWand",
+   "naam": "Doos met klepstop, valklep en geheim vak",
+   "totaal": 1313.4,
+   "delen": {
+    "template": 1.7,
+    "beeldmodel": 631.3,
+    "beeldcontrole": 110,
+    "BC8": 116.5,
+    "extra": 458,
+    "rest": 1.7
+   },
+   "keren": [
+    1638.7,
+    1705.9,
+    2038.5,
+    1598.7,
+    1274,
+    1325.8,
+    1399.8,
+    1411.9,
+    1313.4,
+    1283.5,
+    1268.8,
+    1309.1,
+    1281.1,
+    1278.6,
+    1305.2
+   ],
+   "fouten": 0,
+   "bekend": 25
+  }
+ ]
+}

@@ -741,7 +741,8 @@ export function bekleden(c: ReceptContext): Beeld[] {
     const basisVlak = eenheid(matRichting(g0[0]!.gevouwen, [0, 1, 0]));
     const liggend = Math.abs(basisVlak[1]) > 0.9;
     const kastAchtig = soort === "kast" || soort === "plaat";
-    const hoeken = kastAchtig && Math.abs(opp(u.contour)) < u.breedte * u.hoogte - 1;
+    // V435 (stap G, blinde lezer G-3): het bedvel (BE4) heeft een eigen omtrek en geen omslag: geen hoeken af te knippen
+    const hoeken = kastAchtig && Math.abs(opp(u.contour)) < u.breedte * u.hoogte - 1 && !v.extra?.plaat?.omtrek;
     // BR4: a. het echte vel plat op de tafel, lijmkant boven; het skelet ernaast
     // W10 (STOP 2): een binnenvlak dat ligt (de binnenkant van de bodemdriehoek) krijgt het vel erop, niet eronder
     const opVel = liggend && soort !== "binnen" && v.groep !== "binnen";
@@ -872,7 +873,17 @@ export function bekleden(c: ReceptContext): Beeld[] {
       // BR1, N56: heeft het vel een doel, dan is de plaat in de zin een doelplaat (bij een gedraaide deur ligt het midden
       // van het vel ook in de omhulling van de buurwand)
       const opDoelplaat = doelIds ? kartonD.filter((z) => doelIds.has(z.id)) : [];
-      const onder = [...(opDoelplaat.length ? opDoelplaat : kartonD)].sort((p, q) => afstand(p) - afstand(q))[0];
+      const naast = [...(opDoelplaat.length ? opDoelplaat : kartonD)].sort((p, q) => afstand(p) - afstand(q));
+      // V434 (stap G, blinde lezer G-4): ligt het midden van het vel boven een gat (de bovenlaag van een plateau met een
+      // vrij gat), dan is geen plaat op afstand 0: de plaat waar de omtrek van het vel op ligt (niet de laag onder het gat)
+      const omtrekV = g0[0]!.paneel.punten.map((p) => matPunt(g0[0]!.gevouwen, lokaal(p)));
+      const opOmtrek = (z: Blok3D) => Math.min(...omtrekV.map((q) => Math.hypot(...[0, 1, 2].map((i) => Math.max(z.min[i]! - q[i]!, 0, q[i]! - z.max[i]!)))));
+      // (alleen een laag van een plateau, BE4: een vel boven een deur of een venster van een oudere kaart houdt zijn plaat, G22)
+      const opLaag = naast.length && afstand(naast[0]!) > 1e-6 ? [...naast].sort((p, q) => opOmtrek(p) - opOmtrek(q) || afstand(p) - afstand(q))[0] : undefined;
+      // BE4: het bedvel ligt op de bodem van het bed, de onderste laag (bij drie lagen raakt het ook de bolle stukken van
+      // de laag erboven)
+      const bodem = v.extra?.plaat?.omtrek ? naast.find((z) => z.id === "plateau.laag1") : undefined;
+      const onder = bodem ?? (opLaag?.id.startsWith("plateau.") ? opLaag : naast[0]);
       const b = strookAchtig || !onder
         ? uit.voeg({ soort: "plaatsen", zin: zin("beeld.strookBegin", {}, { rol: rolSleutel(wandNr([g0[0]!], g0, rol).rol), actie: naam }), noemt: [naam], delen: delenVan(vast, () => "rest") })
         : uit.voeg({ soort: "plaatsen", zin: zin("beeld.velOpPlaat", { code, plaat: onder.code || naamOpTekening(c.alle, onder.id) }), noemt: [code, onder.code || naamOpTekening(c.alle, onder.id)], delen: delenVan(vast, () => "rest") });

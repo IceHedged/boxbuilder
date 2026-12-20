@@ -3,7 +3,8 @@
 // (BEKEND_IN_BEKLEEDSTAP, zoals de proef); alle andere tellen.
 import { describe, expect, it } from "vitest";
 import { nieuweOntwerpen094 } from "./helpers/ontwerpen-094";
-import { proef, BEKEND_IN_BEKLEEDSTAP } from "./helpers/composities";
+import { proef, BEKEND_IN_BEKLEEDSTAP, matrix094VrijeVorm } from "./helpers/composities";
+import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
@@ -83,5 +84,62 @@ describe("27.27 SPI2: de beelden van de acrylspiegel", () => {
 
   it("zonder acrylspiegel geen staal", () => {
     expect(legendaInhoud(model("gat cirkel")).stalen).not.toContain("acrylspiegel");
+  });
+});
+
+// Stap G (blinde lezer, MT57): de herstellingen V431–V435 (voorlopig tot STOP 3)
+describe("27.27, stap G: wat de blinde lezer vond (V431–V435)", () => {
+  const kaart = () => model("kaart vrijeVorm");
+  if (!modellen.has("kaart vrijeVorm")) {
+    const o = voorbeeld("vrijeVorm");
+    modellen.set("kaart vrijeVorm", maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model);
+  }
+  const van = (id: string) => kaart().stappen.find((s) => s.id === id)!.beelden;
+
+  it("V431: het vel op de onderkant van een bed: omdraaien, het vel, terugdraaien", () => {
+    const z = van("plateau.binnen:plateau.onderzijde").map((b) => b.zin.sleutel);
+    expect(z[0]).toBe("beeld.omdraaien");
+    expect(z.at(-1)).toBe("beeld.draaiTerug");
+  });
+
+  it("V432: een rond gat: het stuk is rond (een prisma, geen doos) en de zin geeft de middellijn", () => {
+    const b = van("karton").find((x) => x.zin.sleutel === "beeld.openingSnijdenRond")!;
+    expect(b.zin.waarden).toMatchObject({ code: "SO1", l: "20" });
+    const stuk = b.delen.find((d) => d.rol === "actie")!.blok;
+    expect(stuk.prisma?.punten.length).toBeGreaterThan(8);
+  });
+
+  it("V432: een ovaal gat noemt de vorm; een rechthoekig gat blijft zoals het was", () => {
+    const o = ontwerpen.find(([n]) => n === "gat ovaal")![1];
+    const m = maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model;
+    const z = m.stappen.find((s) => s.id === "karton")!.beelden.map((b) => b.zin);
+    expect(z.some((t) => t.sleutel === "beeld.openingSnijdenOvaal")).toBe(true);
+    expect(van("karton").some((b) => b.zin.sleutel === "beeld.openingSnijden" && b.zin.waarden?.code === "PG1")).toBe(true);
+  });
+
+  it("V433: een rechthoekige uitsnede zonder inkepingen: van hoek naar hoek, niet '0 inkepingen'", () => {
+    const z = van("plateau.buiten:plateau.boven").map((b) => b.zin.sleutel);
+    expect(z).toContain("beeld.papierInsnijden");
+    expect(z).not.toContain("beeld.vrijInsnijden");
+  });
+
+  it("V434: het bovenvel van het plateau ligt op PG1 (de bovenste laag), niet op PV1 onder het gat", () => {
+    const b = van("plateau.buiten:plateau.boven").find((x) => x.zin.sleutel === "beeld.velOpPlaat")!;
+    expect(b.zin.waarden?.plaat).toBe("PG1");
+  });
+
+  it("V434: het bedvel ligt op de bodem van het bed (PV1), ook bij drie lagen", () => {
+    const o = matrix094VrijeVorm().find((c) => c.id === "modulair-vv-022@standaard")!.maak();
+    const m = maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model;
+    const b = m.stappen.find((s) => s.id === "plateau.buiten:plateau.bedvel")!.beelden.find((x) => x.zin.sleutel === "beeld.velOpPlaat")!;
+    expect(b.zin.waarden?.plaat).toBe("PV1");
+  });
+
+  it("V435: het bedvel (zonder omslag) krijgt geen beeld 'hoeken afknippen'", () => {
+    const o = matrix094VrijeVorm().find((c) => c.id === "modulair-vv-008@standaard")!.maak();
+    const m = maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model;
+    const z = m.stappen.find((s) => s.id === "plateau.buiten:plateau.bedvel")!.beelden.map((b) => b.zin.sleutel);
+    expect(z.length).toBeGreaterThan(0);
+    expect(z).not.toContain("beeld.hoeken");
   });
 });

@@ -839,7 +839,8 @@ function aanzichtVan(r: TemplateResultaat, stap: Omit<HStap, "aanzicht">, onderd
   // H27.23, TG2: tegenkasjeren op een onderkant: de plaat ligt omgedraaid, de kale kant boven
   const kraftOnder = !!stap.kraft && /\.onder(zijde)?$/.test(stap.vlak ?? "");
   // H27.27, BE4 (0.9.4): een plateau met een gat ligt omgedraaid voor de onderzijde (zoals het dek met een venster)
-  const plateauOnder = !!x && !!r.modulair?.plateaus?.some((z) => z.id === x.id && z.type === "door") && !!stap.vlak?.endsWith(".onderzijde");
+  // V431 (stap G, blinde lezer G-1): ook een bed; het vel van de onderkant kwam anders van onder, met een pijl omhoog
+  const plateauOnder = !!x && !!r.modulair?.plateaus?.some((z) => z.id === x.id) && !!stap.vlak?.endsWith(".onderzijde");
   const omgedraaid = klep || dekVenster || kraftOnder || plateauOnder || (!!x && stap.fase === 6 && (x.soort === "deksel" || x.soort === "dekselbak"));
   // KH2b: een kast (open zijkant, dichte bovenkant) ligt bij het bekleden op zijn rug, de opening boven
   // (alleen een romp of een bak: een helft, deur, kap of schaal heeft een schuine of open zijde, maar is geen kast)
