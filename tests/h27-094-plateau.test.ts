@@ -13,7 +13,7 @@ import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import { MODULAIR } from "../src/boxbuilder/kern/modulair/bouw";
 import { STANDAARD_VOORWERPEN } from "../src/boxbuilder/kern/voorwerpen";
-import { plateauFlap, plateauMaten, plateauPlaat, plateauSpeling, plateauUitsnede, PLATEAU_REGELS } from "../src/boxbuilder/kern/modulair/module/plateau";
+import { plateauFlap, plateauMaten, plateauPlaat, plateauSpeling, plateauTeHoog, plateauUitsnede, PLATEAU_REGELS } from "../src/boxbuilder/kern/modulair/module/plateau";
 import { PLATEAU } from "../src/boxbuilder/kern/modulair/soorten";
 import { MODULES } from "../src/boxbuilder/kern/modulair/register";
 import { contractFouten } from "../src/boxbuilder/kern/modulair/contract";
@@ -462,5 +462,61 @@ describe("C9: V403, plateauHoog bij een bed met de echte bovenkant P; V402 nagel
     expect(plateauSpeling({ soort: "plateau", type: "bed", lagen: 3, uitsnede: u })).toBe(2);
     expect(plateauSpeling({ soort: "plateau", type: "bed", lagen: 3, uitsnede: u, speling: { waarde: 1.5, bron: "gebruiker", status: "vastgezet" } })).toBe(1.5);
     expect(plateauSpeling({ soort: "plateau", type: "bed", lagen: 3 })).toBe(1);
+  });
+});
+
+// Deel C13: V410, plateauHoog ook als de echte bovenkant P hoger komt dan Hc − 1,0 (BE3), ook zonder voorwerp. MT50: eerst
+// rood (zonder voorwerp gaf een lage cel geen kader).
+describe("C13: V410, plateauHoog als P hoger komt dan Hc − 1,0 (ook zonder voorwerp)", () => {
+  // De Lege basisdoos met een lage Hi: Hc = Hi − p. Zonder gat (geen uitsnede): n × t + 2p = 6,4; de steun vervalt (doel −
+  // 6,6 < 5), het plateau ligt op de vloer: P = 6,4.
+  const laag = (Hi: number, type: "bed" | "door" = "bed", extra: Partial<Plateau> = {}): Ontwerp => {
+    const o0 = voorbeeld("leeg", "nl");
+    const o = { ...o0, parameters: { ...o0.parameters, Hi: { ...o0.parameters.Hi!, waarde: Hi } } };
+    return zet(o, "0.0", 0, { soort: "plateau", type, lagen: 3, ...extra });
+  };
+  const leegLaag = (Hi: number): Ontwerp => {
+    const o0 = voorbeeld("leeg", "nl");
+    return { ...o0, parameters: { ...o0.parameters, Hi: { ...o0.parameters.Hi!, waarde: Hi } } };
+  };
+
+  it("V410: Hc 7,0 (Hi 7,2): de steun vervalt, P = 6,4 > Hc − 1,0 = 6,0: plateauHoog, ook zonder voorwerp (bed en door)", () => {
+    for (const type of ["bed", "door"] as const) {
+      const m = cel(laag(7.2, type), "0.0.0").plateau!.maten;
+      expect(m, type).toMatchObject({ h: 0, Hc: 7, steun: 0, P: 6.4 });
+      expect(codes(laag(7.2, type)), type).toEqual(["plateauHoog"]);
+      expect(kaderFouten(laag(7.2, type))[0], type).toEqual({ code: "plateauHoog", pad: "0.0.0", waarden: { vak: 1, niveau: 1 } });
+      // het gereedschap weigert (MR22)
+      expect(weigering(pasToe(leegLaag(7.2), { soort: "plateau", type, lagen: 3 }, "0.0.0")), type).toBe("weiger.plateauHoog.reden");
+    }
+  });
+
+  it("V410: de grens: Hc 7,4 (Hi 7,6) geeft P = Hc − 1,0 precies (past); Hc 7,3 (Hi 7,5) niet", () => {
+    expect(codes(laag(7.6))).toEqual([]);
+    expect(weigering(pasToe(leegLaag(7.6), { soort: "plateau", type: "bed", lagen: 3 }, "0.0.0"))).toBe("ontwerp");
+    expect(codes(laag(7.5))).toEqual(["plateauHoog"]);
+    expect(codes(laag(7.5, "door"))).toEqual(["plateauHoog"]);
+  });
+
+  it("V410: met minder lagen is het plateau dunner: 2 lagen (4,4) past in Hc 7,0; Hc 5,3 niet", () => {
+    expect(codes(laag(7.2, "bed", { lagen: 2 }))).toEqual([]);
+    expect(cel(laag(5.5, "bed", { lagen: 2 }), "0.0.0").plateau!.maten.P).toBe(4.4);
+    expect(codes(laag(5.6, "bed", { lagen: 2 }))).toEqual([]);
+    expect(codes(laag(5.5, "bed", { lagen: 2 }))).toEqual(["plateauHoog"]);
+  });
+
+  it("V410: met een steun ligt P nooit hoger dan het doel (ten hoogste Hc − 1,0): de voorbeelden van BE3 blijven geldig", () => {
+    expect(codes(metPlateau("bed"))).toEqual([]);
+    expect(codes(metPlateau("door"))).toEqual([]);
+    const m = plateauMaten({ soort: "plateau", type: "bed", lagen: 3 }, { lengte: 118.6, breedte: 149.6 }, 99.8, t, p);
+    expect(m.steun).toBeGreaterThan(0);
+    expect(m.P).toBeLessThanOrEqual(m.Hc - PLATEAU_REGELS.bovenrand);
+  });
+
+  it("V410: plateauTeHoog rechtstreeks (de grens 1,0 van BE3 uit PLATEAU_REGELS)", () => {
+    const m = (Hc: number) => plateauMaten({ soort: "plateau", type: "door", lagen: 3 }, { lengte: 100, breedte: 100 }, Hc, t, p);
+    expect(plateauTeHoog(m(7))).toBe(true);
+    expect(plateauTeHoog(m(7.4))).toBe(false);
+    expect(plateauTeHoog(m(7.35))).toBe(true);
   });
 });

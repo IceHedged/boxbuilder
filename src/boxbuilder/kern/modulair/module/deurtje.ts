@@ -83,7 +83,7 @@ function wandBlok(w: (X: number, Y: number, D: number) => Vec3, id: string, code
  * opening. Voorbeeld: vrije rand 236, de cel tot 239,4: 239,4 − 231 = 8,4 → 8 × 56. V117: zonder wand eronder tegen de
  * rand van de cel.
  */
-function aanslagVan(d: NonNullable<CelMaten["deur"]>): { X: [number, number]; Y?: [number, number]; exact: { lengte: number; breedte: number }; lengte: number; hoogte: number } {
+export function aanslagVan(d: NonNullable<CelMaten["deur"]>): { X: [number, number]; Y?: [number, number]; exact: { lengte: number; breedte: number }; lengte: number; hoogte: number } {
   const gb = d.gebied;
   // H27.25, VL1: bij een valklep ligt de aanslag langs de vrije rand (boven bij scharnier onder, onder bij boven), over
   // de breedte van de opening

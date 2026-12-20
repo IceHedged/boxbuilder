@@ -172,8 +172,12 @@ export function plateauMaten(bron: Plateau, vlak: { lengte: number; breedte: num
  * H27.27, BE3, V403: is het voorwerp te hoog (`plateauHoog`)? Door: het voorwerp staat op de vloer: h > Hc − 3. Bed: met de
  * echte bovenkant P (ook als de steun vervalt en het plateau op de vloer ligt): de bovenkant van het voorwerp
  * P − diepte + h (V382) hoger dan Hc − 3. Zonder voorwerp (h = 0) de grens van door (er is geen voorwerp dat uitsteekt).
+ * V410: ook als de echte bovenkant P zelf hoger komt dan Hc − 1,0 (BE3), bij elk type, ook zonder voorwerp (een lage
+ * cel waar de steun vervalt en het plateau op de vloer ligt).
  */
 export function plateauTeHoog(m: PlateauMaten, eps = 1e-9): boolean {
+  // V410, BE3: het plateau ten hoogste 1,0 onder de bovenkant van de cel (met een steun ligt P nooit boven het doel)
+  if (m.P > m.Hc - PLATEAU_REGELS.bovenrand + eps) return true;
   const grens = m.Hc - PLATEAU_REGELS.vrij + eps;
   if (m.h > grens) return true;
   // V403: bij een bed met een voorwerp de echte bovenkant P (een vervallen steun legt het plateau hoger dan het doel)

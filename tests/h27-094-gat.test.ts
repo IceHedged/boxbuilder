@@ -560,3 +560,118 @@ describe("V397 nagelopen: de stuklijst van het voorbeeld van VV5", () => {
     expect(teksten("en").t("deel.modulair.WG#")).not.toBe("deel.modulair.WG#");
   });
 });
+
+// Deel C13: V411, V398 aangevuld. Een drager is ook de magneetsteun en het magneetvlak van een klep of dekseltje (V151)
+// en de aanslag van een deurtje (DT5); de onderkant van een tussenbodem of vast dek is een aansluiting (8); de
+// ladevanger van een lade in een eigen ruimte telt mee (10) als haar achtergrens een plaat van de doos is. MT50: eerst
+// rood (die delen werden niet getoetst; de geleider zonder zijn papier).
+describe("C13: V411, de dragers en aansluitingen rond een vrij gat", () => {
+  const magneet = { magneet: { vorm: "blok", l: 10, b: 10, d: 1.5 }, paar: "magneet" } as const;
+  const ladeMetVanger = { soort: "lade", kant: "voor", vanger: magneet } as Niveau["module"];
+  /** De Lege basisdoos met een dek op de enige cel en vrije gaten. */
+  const metDek = (dek: Niveau["dek"], ...gaten: VrijGat[]) => metRuimte("leeg", { vakindeling: tweeVakken([1]), inhoud: { "0.0": [{ dek, gaten }] } });
+  /** De Lege basisdoos met een andere Hi (de wand is Hi + t hoog). */
+  const hoog = (o: Ontwerp, Hi: number): Ontwerp => ({ ...o, parameters: { ...o.parameters, Hi: { ...o.parameters.Hi!, waarde: Hi } } });
+
+  it("V411, V151: het magneetvlak en de magneetsteun van een klep (scharnier achter): de wand voor (B2) is helemaal bezet", () => {
+    // 3D: de steun MS1a (karton y 2,2 … 66,2) en het vlak MV1a (66,7 … 68,7) over x −97 … 97, tegen B2; beklede bovenkant 68,9
+    const r = berekenTemplate(metDek({ soort: "klep", kant: "achter", magneet }));
+    expect(r.blokken.find((b) => b.id === "MS1a")).toMatchObject({ min: [-97, 2.2, 62.6], max: [97, 66.2, 64.6] });
+    expect(r.blokken.find((b) => b.id === "MV1a")).toMatchObject({ min: [-97, 66.7, 43.1], max: [97, 68.7, 64.6] });
+    // zonder magneet past het gat van VV5 in B2; met magneet nergens in B2 (4,8 … 199,2 × 2,2 … 68,9 op de plaat 204 × 72)
+    expect(codes(metDek({ soort: "klep", kant: "achter" }, gat(cirkel())))).toEqual([]);
+    expect(kaderFouten(metDek({ soort: "klep", kant: "achter", magneet }, gat(cirkel())))).toEqual([{ code: "gatRand", pad: "0.0.0", waarden: { vak: 1, niveau: 1 } }]);
+    for (const [x, y] of [[20, 30], [184, 30], [102, 54]] as const) expect(codes(metDek({ soort: "klep", kant: "achter", magneet }, gat(cirkel(x, y, 20)))), `${x} ${y}`).toEqual(["gatRand"]);
+    // het gereedschap weigert (MR22)
+    expect(pasToe(metDek({ soort: "klep", kant: "achter", magneet }), { soort: "gat", gat: gat(cirkel()) }, "0.0.0")).toMatchObject({ reden: "weiger.gatRand.reden" });
+  });
+
+  it("V411, V154: het magneetvlak van een dekseltje ligt onder de rand met de greep (voor); de wand achter blijft vrij", () => {
+    expect(codes(metDek({ soort: "los" }, gat(cirkel())))).toEqual([]);
+    expect(codes(metDek({ soort: "los", magneet }, gat(cirkel())))).toEqual(["gatRand"]);
+    expect(codes(metDek({ soort: "los", magneet }, gat(cirkel(102, 36, 30), "achter")))).toEqual([]);
+  });
+
+  it("V411 nagelopen: de scharniersteun van een klep is een drager (B1 bij scharnier achter)", () => {
+    expect(codes(metDek({ soort: "klep", kant: "achter" }, gat(cirkel(102, 36, 30), "achter")))).toEqual(["gatRand"]);
+    expect(codes(metDek({ soort: "klep", kant: "voor" }, gat(cirkel(102, 36, 30), "achter")))).toEqual([]);
+  });
+
+  it("V411, V181: geen magneetvlak in een cel zonder vloer eronder: dan telt het niet (de klep op niveau 2 zonder tussenbodem)", () => {
+    // het gereedschap weigert de magneet daar (magneetCel); uit een bestand wordt het vlak niet gebouwd
+    const o = metRuimte("leeg", { vakindeling: tweeVakken([1]), inhoud: { "0.0": [{ hoogte: vastgezet(30) }, { dek: { soort: "klep", kant: "achter", magneet }, gaten: [gat(cirkel(102, 52, 20))] }] } });
+    expect(berekenTemplate(o).blokken.some((b) => b.id.startsWith("MV"))).toBe(false);
+    expect(codes(o)).toEqual([]);
+  });
+
+  it("V411: de onderkant van een vast dek (de bovenkant van de doos dicht): 8 eronder (68,9 − 8 = 60,9 op B2)", () => {
+    expect(codes(metDek({ soort: "vast" }, gat(cirkel(102, 50.9, 20))))).toEqual([]);
+    expect(codes(metDek({ soort: "vast" }, gat(cirkel(102, 51, 20))))).toEqual(["gatRand"]);
+    // een klep, dekseltje of schuifdeksel is geen vast dek: OP3 (8 tot de bovenrand, 64)
+    expect(codes(metDek({ soort: "klep", kant: "achter" }, gat(cirkel(102, 54, 20))))).toEqual([]);
+    expect(codes(metDek({ soort: "los" }, gat(cirkel(102, 54, 20), "achter")))).toEqual([]);
+  });
+
+  it("V411: de onderkant van een tussenbodem (Hi 120, niveau 1 vast 50: de onderkant op 47,2, B2 49,4): 8 eronder; erboven niet", () => {
+    const o = (i: 0 | 1, g: VrijGat) => hoog(metRuimte("leeg", { vakindeling: tweeVakken([1]), inhoud: { "0.0": [{ hoogte: vastgezet(50), dek: { soort: "vast" }, ...(i === 0 ? { gaten: [g] } : {}) }, i === 1 ? { gaten: [g] } : {}] } }), 120);
+    expect(codes(o(0, gat(cirkel(102, 31.4, 20))))).toEqual([]);
+    expect(codes(o(0, gat(cirkel(102, 31.5, 20))))).toEqual(["gatRand"]);
+    // niveau 2 begint op de beklede bovenkant van de tussenbodem (49,6; B2 51,8): de bovenkant is geen aansluiting
+    expect(codes(o(1, gat(cirkel(102, 61.8, 20))))).toEqual([]);
+    expect(codes(o(1, gat(cirkel(102, 61.7, 20))))).toEqual(["gatRand"]);
+  });
+
+  it("V411: in een schot telt ook de tussenbodem van het vak aan de andere kant (SK1, vak 2 met een tussenbodem op 47,2)", () => {
+    const o = (y: number) => hoog(metRuimte("leeg", { vakindeling: tweeVakken([1, 1]), inhoud: { "0.0": [{ gaten: [gat(cirkel(64.8, y, 20), "rechts", true)] }], "0.1": [{ hoogte: vastgezet(50), dek: { soort: "vast" } }, {}] } }), 120);
+    expect(cel(o(29.2), "0.0.0").gaten![0]!.plaat).toBe("SK1");
+    expect(codes(o(29.2))).toEqual([]);
+    expect(codes(o(29.3))).toEqual(["gatRand"]);
+    expect(codes(o(40))).toEqual(["gatRand"]);
+    // boven de tussenbodem (49,6): geen aansluiting
+    expect(codes(o(59.6))).toEqual([]);
+  });
+
+  it("V411, DT5: de aanslag van een deurtje met haar kop tegen het schot SK1 (5 × 56 op x 127,2 … 129,6 van SK1)", () => {
+    // vak 1 met een deurtje voor, scharnier links: de vrije rand rechts tegen SK1; de aanslag AS1a tegen het schot
+    const o = (x: number, scharnier: "links" | "rechts" = "links", pad: "0.0" | "0.1" = "0.0") =>
+      metRuimte("leeg", { vakindeling: tweeVakken([1, 1]), inhoud: { "0.0": [{ deur: { kant: "voor", scharnier }, ...(pad === "0.0" ? { gaten: [gat(cirkel(x, 30, 20), "rechts", true)] } : {}) }], ...(pad === "0.1" ? { "0.1": [{ gaten: [gat(cirkel(x, 30, 20), "links", true)] }] } : {}) } });
+    const r = berekenTemplate(o(60));
+    const as = r.blokken.find((b) => b.id === "AS1a")!;
+    expect([...as.min, ...as.max].map((x) => Math.round(x * 100) / 100)).toEqual([-6.2, 8, 62.6, -1.2, 64, 64.6]);
+    expect(r.blokken.find((b) => b.id === "SK1" || b.stuk === "SK1")!.min[0]).toBe(-1);
+    // ten minste 8 van de beklede aanslag (64,8 − 2,4 = 62,4 in de ruimte, x 127,2 op SK1): x1 ten hoogste 119,2
+    for (const pad of ["0.0", "0.1"] as const) {
+      expect(codes(o(109.2, "links", pad)), pad).toEqual([]);
+      expect(codes(o(109.3, "links", pad)), pad).toEqual(["gatRand"]);
+    }
+    // scharnier rechts: de vrije rand links (8 van de rand van B2): de aanslag raakt SK1 niet; OP3 (129,5 − 8 = 121,5)
+    expect(codes(o(111.5, "rechts"))).toEqual([]);
+    expect(codes(o(111.6, "rechts"))).toEqual(["gatRand"]);
+  });
+
+  it("V411, MG22: de ladevanger van een lade in een eigen ruimte, met de achtergrens B1 (inkepingen x 50 en 154, y 37)", () => {
+    // de eigen ruimte in twee rijen; de lade voor in rij 1 (achter): haar achtergrens is de wand B1 van de doos
+    const o = (rij: "0.0" | "1.0", ...gaten: VrijGat[]) => metRuimte("leeg", { vakindeling: tweeVakken([1]), inhoud: { "0.0": [{ ruimte: { vakindeling: tweeRijen(), inhoud: { [rij]: [{ module: ladeMetVanger }] } }, gaten }] } });
+    expect(berekenTemplate(o("0.0")).karton.find((k) => k.code === "B")!.inkepingen).toEqual([{ x: 50, y: 37, l: 10.5, b: 10.5, diepte: 1.5, exemplaar: 0 }, { x: 154, y: 37, l: 10.5, b: 10.5, diepte: 1.5, exemplaar: 0 }]);
+    // B1 van buiten gezien gespiegeld: de inkepingen op 44,75 … 55,25 en 148,75 … 159,25 (x 47 en 157 van rechts)
+    expect(codes(o("0.0", gat(cirkel(128.75, 36, 20), "achter")))).toEqual([]);
+    expect(codes(o("0.0", gat(cirkel(129, 36, 20), "achter")))).toEqual(["gatRand"]);
+    expect(codes(o("0.0", gat(cirkel(75.25, 36, 20), "achter")))).toEqual([]);
+    expect(codes(o("0.0", gat(cirkel(75, 36, 20), "achter")))).toEqual(["gatRand"]);
+    // de lade in rij 2: haar achtergrens is het schot van de eigen ruimte (geen plaat van de doos): B1 blijft vrij
+    expect(berekenTemplate(o("1.0")).karton.find((k) => k.code === "B")!.inkepingen ?? []).toEqual([]);
+    expect(codes(o("1.0", gat(cirkel(129, 36, 20), "achter")))).toEqual([]);
+  });
+
+  it("V411, GL1: de geleider van een losse wand met haar papier (C1, rij 1: 58,15 … 63,55 op de plaat; rij 2: 66,45 … 71,85)", () => {
+    const o = (pad: "0.0" | "1.0", x: number) => metRuimte("leeg", { vakindeling: tweeRijen(), losseWanden: [0], inhoud: { [pad]: [{ gaten: [gat(cirkel(x, 36, 20), "links")] }] } });
+    expect(codes(o("0.0", 40.15))).toEqual([]);
+    expect(codes(o("0.0", 40.2))).toEqual(["gatRand"]);
+    expect(codes(o("1.0", 89.85))).toEqual([]);
+    expect(codes(o("1.0", 89.8))).toEqual(["gatRand"]);
+  });
+
+  it("G22: de voorbeelden hebben geen vrij gat; zonder vrije gaten blijven de cellen gelijk", () => {
+    for (const naam of VOORBEELD_NAMEN) expect(kaderFouten(voorbeeld(naam, "nl")).some((f) => f.code.startsWith("gat")), naam).toBe(false);
+  });
+});
