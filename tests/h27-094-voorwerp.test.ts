@@ -466,3 +466,112 @@ describe("V405 (herstel C8): de ondergrens van een deurtje of lade hangt niet af
     expect(invarianten(berekenTemplate(o))).toEqual([]);
   });
 });
+
+// Deel C12: V408 (V405 aangevuld): een vrij vak met een klep of ander dek, een inzet, een plateau of een vrij gat vraagt
+// ten minste de kleinste maat volgens zijn kaders (KP9: een klep 30; IZ13: het plateau van de inzet 40; OP3: het gat
+// van een plateau of een vrij gat 8 tot de rand); elk ander vrij vak houdt ten minste vmin. En V409 (V404 g aangevuld):
+// doet de keuze in een losse bak of eigen ruimte niets, dan vallen ook de afgeleide maten binnen weg. MT50: eerst rood
+// (de Doos met luikjes met het voorwerp op vak 2 gaf weiger.klep).
+// De uitkomsten (Li en de vakken langs de rij), uit de echte uitvoer, nagerekend:
+// - luikjes: de klep 30,1 = vak − 2,4 (spleet 3 aan het scharnier, 1 aan de andere kant) → vak 1 ten minste 32,5;
+//   Li = 32,5 + 2,4 + 222 + 2,4 + 28,5 + 0,4 = 288,2 → 288,5; het deurtje (het laatste vrije vak) neemt de rest, 28,8.
+// - klep en dekseltje in vak 2: ten minste 32,5; Li = 222 + 2,4 + 32,5 + 0,4 = 257,3 → 257,5; vak 2 de rest, 32,7.
+// - inzet: het plateau ten minste 40 (IZ13) → vak 2 ten minste 41; Li = 265,8 → 266; vak 2 41,2.
+// - plateau (het gat ligt waar de gebruiker het zette, V380): vak 2 ten minste 144,5; Li = 369,3 → 369,5; vak 2 144,7.
+// - vrij gat Ø 30 op x 60 (75 + 8 tot het schot, dat bij 2,2 + vak begint, V398): vak 1 ten minste 81; Li = 305,8 → 306;
+//   vak 1 81,2.
+const LUIK = { Li: 288.5, vakken: [32.5, 222, 28.8] };
+const KLEP: Record<"klep" | "los", number[]> = { klep: [257.5, 222, 32.7], los: [257.5, 222, 32.7] };
+const INZET = [266, 222, 41.2];
+const PLATEAU = [369.5, 222, 144.7];
+const GAT = [306, 81.2, 222];
+describe("V408: een vrij vak met een dek, inzet, plateau of vrij gat houdt de kleinste maat volgens zijn kaders", () => {
+  const zet = (o: Ontwerp, pad: string, v: Voorwerp = groot) => pasToe(o, { soort: "voorwerp", voorwerp: v, maat: true }, pad);
+  const vakken = (o: Ontwerp) => doosMaten(o).maten.rijen[0]!.vakken.map(r6);
+  const twee = (inhoud: Ruimte["inhoud"], aandelen = [1, 1]): Ontwerp => ruimte({ vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: aandelen.map((aandeel) => ({ aandeel })) }] }, inhoud });
+  const klepPlaat = (o: Ontwerp, pad: string) => cellenVan(o).find((c) => c.pad === pad)!.dek!.plaat;
+  /** De kleinste maat langs de rij: 0,5 smaller breekt een kader van de cel op `pad`. */
+  const smaller = (o: Ontwerp, vk: number, x: number, pad: string) => {
+    const b = metVoorwerpMaat(o);
+    const m = b.modulair!;
+    const rij = m.ruimte.vakindeling.rijen[0]!;
+    const vakken = rij.vakken.map(({ voorwerpMaat: _m, vastMm: _v, ...v }, i) => (i === vk ? { ...v, vastMm: x } : v));
+    const o2: Ontwerp = { ...b, modulair: { ...m, ruimte: { ...m.ruimte, vakindeling: { ...m.ruimte.vakindeling, rijen: [{ ...rij, vakken }] } } } };
+    return kaderFouten(o2).filter((f) => f.pad === pad).map((f) => f.code);
+  };
+
+  it("de Doos met luikjes, het voorwerp 220 × 60 × 80 op vak 2: geen weigering (was weiger.klep), kaders leeg", () => {
+    const x = zet(voorbeeld("luikjes", "nl"), "0.1.0");
+    expect(weigering(x)).toBe("ontwerp");
+    const o = x as Ontwerp;
+    expect(kaderFouten(o)).toEqual([]);
+    expect(meldingen(o).filter((m) => m.code.startsWith("kader-"))).toEqual([]);
+    // KP9: de klep in vak 1 ten minste 30; het voorwerp 222; het deurtje in vak 3 zijn kleinste maat 28,5 (V405)
+    expect(par(o, "Li")).toBe(LUIK.Li);
+    expect(vakken(o)).toEqual(LUIK.vakken);
+    expect(klepPlaat(o, "0.0.0").lengte).toBe(30);
+    expect(smaller(o, 0, LUIK.vakken[0]! - 0.5, "0.0.0")).toContain("klep");
+    expect(invarianten(berekenTemplate(o))).toEqual([]);
+  });
+  it("de Lege basisdoos met een klep (of een dekseltje) in vak 2 naast het voorwerp: de klep 30", () => {
+    for (const soort of ["klep", "los"] as const) {
+      const x = zet(twee({ "0.1": [{ dek: { soort } }] }), "0.0.0");
+      expect(weigering(x), soort).toBe("ontwerp");
+      const o = x as Ontwerp;
+      expect(kaderFouten(o)).toEqual([]);
+      expect(Math.min(klepPlaat(o, "0.1.0").lengte, klepPlaat(o, "0.1.0").breedte)).toBe(30);
+      expect([par(o, "Li"), ...vakken(o)]).toEqual(KLEP[soort]);
+      expect(smaller(o, 1, KLEP[soort][2]! - 0.5, "0.1.0")).toContain("klep");
+    }
+  });
+  it("een inzet in vak 2 naast het voorwerp: het plateau van de inzet ten minste 40 (IZ13)", () => {
+    const x = zet(twee({ "0.1": [{ module: { soort: "inzet", uitsnedes: [] } }] }), "0.0.0");
+    expect(weigering(x)).toBe("ontwerp");
+    const o = x as Ontwerp;
+    expect(kaderFouten(o)).toEqual([]);
+    expect([par(o, "Li"), ...vakken(o)]).toEqual(INZET);
+    expect(smaller(o, 1, INZET[2]! - 0.5, "0.1.0")).toContain("inzetPlateau");
+    expect(invarianten(berekenTemplate(o))).toEqual([]);
+  });
+  it("een plateau met het flesje in vak 2 naast het voorwerp: het gat ten minste 8 tot de rand (OP3, plateauGat)", () => {
+    const pl = pasToe(twee({}, [1, 3]), { soort: "plateau", type: "bed", lagen: 3, voorwerp: fles }, "0.1.0");
+    expect(weigering(pl)).toBe("ontwerp");
+    const x = zet(pl as Ontwerp, "0.0.0");
+    expect(weigering(x)).toBe("ontwerp");
+    const o = x as Ontwerp;
+    expect(kaderFouten(o)).toEqual([]);
+    expect([par(o, "Li"), ...vakken(o)]).toEqual(PLATEAU);
+    expect(smaller(o, 1, PLATEAU[2]! - 0.5, "0.1.0")).toContain("plateauGat");
+    expect(invarianten(berekenTemplate(o))).toEqual([]);
+  });
+  it("een vrij gat (Ø 30, x 60) in de voorwand van vak 1, het voorwerp in vak 2: het gat ten minste 8 tot de rand (OP3, V398)", () => {
+    const g = pasToe(twee({}), { soort: "gat", gat: { kant: "voor", vorm: { vorm: "cirkel", x: 60, y: 36, l: 30, b: 30 } } }, "0.0.0");
+    expect(weigering(g)).toBe("ontwerp");
+    const x = zet(g as Ontwerp, "0.1.0");
+    expect(weigering(x)).toBe("ontwerp");
+    const o = x as Ontwerp;
+    expect(kaderFouten(o)).toEqual([]);
+    expect([par(o, "Li"), ...vakken(o)]).toEqual(GAT);
+    expect(smaller(o, 0, GAT[1]! - 0.5, "0.0.0")).toContain("gatRand");
+    expect(invarianten(berekenTemplate(o))).toEqual([]);
+  });
+  it("een vrij vak met een vast dek of zonder inhoud houdt vmin (245, zoals in C6)", () => {
+    expect(par(zet(twee({ "0.1": [{ dek: { soort: "vast" } }] }), "0.0.0") as Ontwerp, "Li")).toBe(245);
+    expect(par(zet(twee({}), "0.0.0") as Ontwerp, "Li")).toBe(245);
+  });
+});
+
+describe("V409: doet de keuze in een losse bak of eigen ruimte niets, dan vallen ook de afgeleide maten binnen weg", () => {
+  it("losse wand: de bak met het voorwerp naast de losse wand, een ander voorwerp in de rij ernaast: binnen geen vastMm", () => {
+    const binnen = () => ({ vakindeling: { richting: "lengte" as const, methode: "doorlopend" as const, rijen: [{ aandeel: 1, vakken: [met(fles), { aandeel: 1 }] }] }, inhoud: {} });
+    for (const n of [[{ module: { soort: "bak" as const, lussen: true, ruimte: binnen() } }], [{ ruimte: binnen() }]] as Niveau[][]) {
+      const o = ruimte({ vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }] }, { aandeel: 1, vakken: [{ aandeel: 1 }] }, { aandeel: 1, vakken: [met(pen)] }] }, inhoud: { "1.0": n }, losseWanden: [0] });
+      expect(voorwerpMeldingen(o)).toEqual([{ code: "voorwerpLosseWand", waarden: { vak: 2, pad: "1.0.0" } }]);
+      const b = metVoorwerpMaat(o);
+      expect(b).not.toBe(o);
+      const r = b.modulair!.ruimte.inhoud["1.0"]![0]!;
+      const vi = (r.ruimte ?? (r.module as { ruimte: Ruimte }).ruimte).vakindeling;
+      expect(JSON.stringify(vi)).not.toContain("vastMm");
+    }
+  });
+});

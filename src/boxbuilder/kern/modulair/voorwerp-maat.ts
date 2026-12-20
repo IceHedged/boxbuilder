@@ -95,13 +95,23 @@ interface Ctx {
  * schot (DH4, deurSchotCel).
  */
 const KADER_BREEDTE: ReadonlySet<Kadercode> = new Set<Kadercode>(["openingSmal", "lade", "straal", "deurSchotCel"]);
+/**
+ * V408 (V405 aangevuld): de kaders die de maat van een vrij vak met een dek (niet vast), een inzet, een plateau of een
+ * vrij gat begrenzen: KP9 (klep, ten minste 30), SPI1 (spiegelRand), IZ13 en IZ8 (inzetPlateau, inzetRand), OP3 bij een
+ * plateau (plateauGat) en bij een vrij gat (gatRand, ook V398). Alleen kaders die wegvallen als het vak groter wordt (de
+ * zoektocht van `kaderVloer`); niet inzetVel of inzetHoog (een groter vak kan die juist breken) en niet de kaders die
+ * niet van de maat afhangen (gatPlaats, gatKlein, plateauCel, ...): die meldt het kader zoals zonder voorwerp.
+ */
+const KADER_INHOUD: ReadonlySet<Kadercode> = new Set<Kadercode>([...KADER_BREEDTE, "klep", "spiegelRand", "inzetPlateau", "inzetRand", "plateauGat", "gatRand"]);
+/** V405, V408: heeft deze cel inhoud met een kleinste maat volgens zijn kaders? */
+const heeftKaderInhoud = (n: Niveau): boolean => !!(deurIn(n) || ladeIn(n) || (n.dek && n.dek.soort !== "vast") || inzetIn(n) || plateauIn(n) || n.gaten?.length);
 /** V405: de doos van de proef (groot genoeg voor de buren) en de grootste maat die de zoektocht probeert. */
 const PROEF = { doos: 2000, vak: 1000 } as const;
 const vloerGeheugen = new Map<string, number>();
 
 /**
- * V405 (herstel C8, voorstel): de ondergrens van een vak met een deurtje of lade: de kleinste maat (op 0,5) waarbij het
- * deurtje of de lade op `pad` geen kader van `KADER_BREEDTE` breekt. Die hangt niet af van de ingevoerde Li en Wi (de
+ * V405 (herstel C8, voorstel), V408: de ondergrens van een vak met een deurtje of lade (of een dek, inzet, plateau of vrij
+ * gat): de kleinste maat (op 0,5) waarbij de inhoud op `pad` geen kader van `KADER_INHOUD` breekt. Die hangt niet af van de ingevoerde Li en Wi (de
  * greep op een wand kan zo altijd terug naar een maat die goed was, V375). `as` "a": de maat van het vak langs de rij
  * (de andere vakken van de rij nemen de rest); "b": de maat van de rij (de andere rijen nemen de rest). Staat het vak
  * alleen in zijn rij (of de rij alleen in de ruimte), dan kan die maat niet krimpen: vmin. Breekt het deurtje een kader
@@ -125,7 +135,7 @@ function kaderVloer(c: Ctx, ruimtePad: string, rij: number, vak: number, pad: st
     }));
     const groot = { waarde: PROEF.doos, bron: "gebruiker" as const, status: "vastgezet" as const };
     const o: Ontwerp = { ...c.basis, parameters: { ...c.basis.parameters, Li: groot, Wi: groot }, modulair: m };
-    return !kaderFouten(o, doosMatenVan(o)).some((f) => f.pad === pad && KADER_BREEDTE.has(f.code));
+    return !kaderFouten(o, doosMatenVan(o)).some((f) => f.pad === pad && KADER_INHOUD.has(f.code));
   };
   const op = (x: number) => Math.ceil(x * 2 - EPS) / 2;
   const uit = ((): number => {
@@ -230,9 +240,10 @@ function ruimteVraag(r0: Ruimte, rm: RuimteMaten, c: Ctx): RuimteUitkomst {
     // VM4: de keten van binnen naar buiten: een losse bak of een eigen ruimte in een cel van dit vak
     v.niveaus.forEach((n, k) => {
       const n0 = niveaus0[k]!;
-      // V405 (herstel C8, voorstel): een deurtje of een lade: ten minste de kleinste maat volgens zijn kaders (niet de
-      // maat bij de ingevoerde Li en Wi: die groeit mee met de doos)
-      if (deurIn(n0) || ladeIn(n0)) minVan(v.rij, v.vak, kaderVloer(c, rm.pad, v.rij, v.vak, n.pad, "a", lengte ? v.b : v.h), kaderVloer(c, rm.pad, v.rij, v.vak, n.pad, "b", lengte ? v.h : v.b));
+      // V405 (herstel C8, voorstel), V408: een deurtje of een lade, een dek (niet vast; bijv. een klep 30, KP9), een
+      // inzet, een plateau of een vrij gat: ten minste de kleinste maat volgens zijn kaders (niet de maat bij de
+      // ingevoerde Li en Wi: die groeit mee met de doos)
+      if (heeftKaderInhoud(n0)) minVan(v.rij, v.vak, kaderVloer(c, rm.pad, v.rij, v.vak, n.pad, "a", lengte ? v.b : v.h), kaderVloer(c, rm.pad, v.rij, v.vak, n.pad, "b", lengte ? v.h : v.b));
       const bak0 = bakIn(n0);
       const binnen0 = n0.ruimte ?? bak0?.ruimte;
       const binnenMaten = n.eigen?.ruimte ?? n.bak?.ruimte;
