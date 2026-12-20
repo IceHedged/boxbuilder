@@ -335,6 +335,37 @@ export const VOORBEELDEN = {
     },
     kaart: true,
   },
+  /**
+   * Doos met grijpgat, bed en acrylspiegel (bouwplan 0.9, ronde 0.9.3, versie 0.9.4, MT55; regeldocument 27.27, V423):
+   * de bak met deksel (200 × 130 × 60, drie vakken). Het deksel heeft een acrylspiegel (SPI1, standaard: het deksel − 20
+   * rondom). In het schot tussen vak 1 en vak 2 een rond grijpgat van 20 (VV5). Vak 3: een plateau met een bed van twee
+   * lagen (BE1, BE2) voor een ovaal doosje van 36 × 24 × 15 (de vorm van het voorwerp, VV1; BE3: speling 1).
+   */
+  vrijeVorm: {
+    invoer: { Li: 200, Wi: 130, Hi: 60 },
+    modulair: {
+      basis: "bak",
+      deksel: true,
+      acrylspiegel: {},
+      ruimte: {
+        vakindeling: gelijkeIndeling("lengte", [3]),
+        inhoud: {
+          "0.0": [{ gaten: [{ kant: "rechts", schot: true, vorm: { vorm: "cirkel", x: 64.8, y: 29.9, l: 20, b: 20 } }] }],
+          "0.2": [
+            {
+              module: {
+                soort: "plateau",
+                type: "bed",
+                lagen: 2,
+                uitsnede: { vorm: "ovaal", x: 31.25, y: 63.5, l: 38, b: 26, soort: "open", voorwerp: { id: "doosje", naam: "Doosje", vorm: "ovaal", l: 36, b: 24, h: 15 }, speling: 1, draai: 90 },
+              },
+            },
+          ],
+        },
+      },
+    },
+    kaart: true,
+  },
 } satisfies Record<string, Voorbeeld>;
 
 export type VoorbeeldNaam = keyof typeof VOORBEELDEN;

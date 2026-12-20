@@ -25,7 +25,7 @@ export function schotFlappen(c: ReceptContext, blokken: Blok3D[]): BeeldPapier[]
   for (const v of c.vlakken.filter((x) => x.type === "schotpapier")) {
     const mat = c.materiaalVan(v.id, c.stap.nummer);
     if (!mat) continue;
-    for (const b of blokken.filter((z) => z.materiaal === "karton")) {
+    for (const b of hele(blokken.filter((z) => z.materiaal === "karton"))) {
       const s = v.extra?.schotten?.find((x) => x.code === b.code);
       const dx = b.max[0] - b.min[0];
       const dz = b.max[2] - b.min[2];
@@ -44,6 +44,22 @@ export function schotFlappen(c: ReceptContext, blokken: Blok3D[]): BeeldPapier[]
         }
       }
     }
+  }
+  return uit;
+}
+
+/**
+ * V421 (ronde 0.9.4, stap F; H27.27): een schot met een vrij gat bestaat uit stukken (prisma's, `stuk` = het schot); de
+ * flappen horen aan de einden van het hele schot: de stukken samen als één doos met het id van het schot.
+ */
+function hele(blokken: Blok3D[]): Blok3D[] {
+  const vrij = new Set(blokken.filter((b) => b.stuk !== undefined && b.prisma).map((b) => b.stuk!));
+  const uit = blokken.filter((b) => b.stuk === undefined || !vrij.has(b.stuk));
+  for (const id of vrij) {
+    const stukken = blokken.filter((b) => b.stuk === id);
+    const { prisma: _p, ...eerste } = stukken[0]!;
+    void _p;
+    uit.push({ ...eerste, id, ...omhulling(stukken) });
   }
   return uit;
 }

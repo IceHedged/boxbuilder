@@ -136,7 +136,8 @@ export function gatPapierNaBekleden(c: ReceptContext, eerder: Beeld[]): Beeld[] 
   // V340 (ronde 0.9.3): bij schotten bekleden toont elk vel zijn eigen schot (SC4); het schot met het gat (SG)
   // staat dan niet altijd in het laatste beeld van de stap, maar in het laatste beeld met zijn stukken
   const vorigeVan = (plaat: Plaat): Beeld | undefined => {
-    if (!plaat.code.startsWith("SG")) return vorige;
+    // V420 (ronde 0.9.4, stap F): ook een schot met een vrij gat (stukken met een prisma, H27.27)
+    if (!plaat.code.startsWith("SG") && !((plaat.gaten ?? []).some(isVrijGat) && c.alle.some((b) => b.code === plaat.code && b.stuk && b.groep === "schot"))) return vorige;
     const stuk = c.alle.find((b) => b.code === plaat.code && b.stuk)?.stuk;
     const met = [...eerder].reverse().find((b) => b.delen.some((d) => d.blok.stuk === stuk));
     if (met || !vorige) return met ?? vorige;
@@ -411,6 +412,16 @@ function liggend(c: ReceptContext, plaat: Plaat, id: string, vorige: Beeld, beel
   // van het beeld naar de tafel van het recept (180° om z): X = L − (x − min x), Y = de diepte vanaf de bovenkant,
   // Z = H − (de afstand tot de voorrand) = z − max z + H
   const M: Mat = [-1, 0, 0, L + h.min[0]!, 0, -1, 0, h.max[1]!, 0, 0, 1, H - h.max[2]!];
+  // V425 (ronde 0.9.4, stap F): een schot met een vrij gat (prisma's) dat buiten het midden zit: komen de stukken met
+  // deze draaiing niet op de stukken van het recept (het gat gespiegeld), dan de stand die past, zoals bij een staand schot
+  if (stukken.some((z) => z.prisma)) {
+    const doelen = beelden[0]?.delen.filter((d) => isPlaatStuk(d.blok, plaat.code)).map((d) => d.blok) ?? [];
+    const past = stukken.every((z) => {
+      const t = transformeer(z, M);
+      return doelen.some((d) => [0, 1, 2].every((k) => Math.abs(t.min[k]! - d.min[k]!) < 0.5 && Math.abs(t.max[k]! - d.max[k]!) < 0.5));
+    });
+    if (!past) return staandSchot(c, plaat, stukken, vorige, beelden);
+  }
   const naam = lidSleutel(c.stap.onderdeel ? c.onderdelen.find((x) => x.id === c.stap.onderdeel) : undefined);
   const { beweging: _b, loep: _l, loepDelen: _ld, actieNaam: _a, vak: _v, vakken: _vk, doel: _d, zonderGeest: _z, papierMetActie: _p, ...basis } = vorige;
   const papierV = vorige.papier.filter((q) => !q.geest).map((q): BeeldPapier => ({ ...q, actie: false, lijm: false }));

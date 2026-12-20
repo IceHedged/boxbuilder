@@ -35,7 +35,8 @@ import { vertaal, vul } from "../src/i18n";
 /** Een tekst uit nl.json met de waarden ingevuld (een waarde die een sleutel is, wordt vertaald; een getal met een komma). */
 const vt = (s: string, w: Record<string, string | number> = {}) => vul(vertaal("nl", s as never), Object.fromEntries(Object.entries(w).map(([k, v]) => [k, typeof v === "number" ? String(v).replace(".", ",") : vertaal("nl", v as never)])));
 
-const VOORBEELD_NAMEN = Object.keys(VOORBEELDEN) as VoorbeeldNaam[];
+// MT55, V423 (stap F): de kaart vrijeVorm heeft een vrij gat (in een schot); de andere voorbeelden geen
+const VOORBEELD_NAMEN = (Object.keys(VOORBEELDEN) as VoorbeeldNaam[]).filter((n) => n !== "vrijeVorm");
 const cirkel = (x = 102, y = 36, d = 30): Vorm => ({ vorm: "cirkel", x, y, l: d, b: d });
 const gat = (vorm: Vorm, kant: VrijGat["kant"] = "voor", schot?: true): VrijGat => ({ kant, vorm, ...(schot ? { schot } : {}) });
 /** De Lege basisdoos met vrije gaten in de enige cel (vak 1, niveau 1). */

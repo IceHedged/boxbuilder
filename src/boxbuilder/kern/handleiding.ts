@@ -758,11 +758,18 @@ function platteSchotten(blokken: Blok3D[], metVorm = false): Blok3D[] {
       const groep = [...stukken, ...blokken.filter((x) => x.volgt !== undefined && ids.has(x.volgt))];
       const h = omhulling(stukken);
       const [a0, a1, a2] = ([0, 1, 2] as (0 | 1 | 2)[]).sort((p, q) => h.max[q] - h.min[q] - (h.max[p] - h.min[p])) as [0 | 1 | 2, 0 | 1 | 2, 0 | 1 | 2];
+      // nieuwe as k ← oude as van[k], met verschuiving
+      const van = [a0, a2, a1] as const;
+      const schuif = [-h.min[a0], -h.min[a2], z - h.min[a1]];
       for (const x of groep) {
         gedaan.add(x.id);
-        const { vorm: _v, ...rest } = x;
+        const { vorm: _v, prisma, ...rest } = x;
         void _v;
-        uit.push({ ...rest, min: [x.min[a0] - h.min[a0], x.min[a2] - h.min[a2], z + x.min[a1] - h.min[a1]], max: [x.max[a0] - h.min[a0], x.max[a2] - h.min[a2], z + x.max[a1] - h.min[a1]] });
+        const plat: Blok3D = { ...rest, min: [x.min[a0] - h.min[a0], x.min[a2] - h.min[a2], z + x.min[a1] - h.min[a1]], max: [x.max[a0] - h.min[a0], x.max[a2] - h.min[a2], z + x.max[a1] - h.min[a1]] };
+        // V419 (ronde 0.9.4, stap F): een stuk van een vrij gat (een prisma) draait mee met de plaat: de as en de punten
+        // van het prisma volgen dezelfde verwisseling van de assen
+        if (prisma) plat.prisma = prismaPlat(prisma, van, schuif);
+        uit.push(plat);
       }
       z += h.max[a1] - h.min[a1] + 15;
       continue;
@@ -792,6 +799,19 @@ function platteSchotten(blokken: Blok3D[], metVorm = false): Blok3D[] {
   return uit;
 }
 
+/** V419: een prisma na een verwisseling van de assen (nieuwe as k = oude as van[k], plus schuif[k]); de draairichting blijft. */
+function prismaPlat(p: NonNullable<Blok3D["prisma"]>, van: readonly (0 | 1 | 2)[], schuif: readonly number[]): NonNullable<Blok3D["prisma"]> {
+  const as = van.indexOf(p.as) as 0 | 1 | 2;
+  const [pa, pb] = vlakAssen(p.as);
+  const [qa, qb] = vlakAssen(as);
+  const punten = p.punten.map(([u, w]): [number, number] => {
+    const oud = (i: number) => (i === pa ? u : w);
+    return [oud(van[qa]!) + schuif[qa]!, oud(van[qb]!) + schuif[qb]!];
+  });
+  const opp = (q: [number, number][]) => q.reduce((t, [x1, y1], i) => { const [x2, y2] = q[(i + 1) % q.length]!; return t + x1 * y2 - x2 * y1; }, 0);
+  return { as, punten: Math.sign(opp(punten)) === Math.sign(opp(p.punten)) ? punten : punten.reverse() };
+}
+
 /** Gedeelde gegevens voor de aanzichten van één ontwerp. */
 export function context(r: TemplateResultaat, bekleding: Bekledingsvlak[] = r.bekleding) {
   const { onderdelen, samenvoegingen } = onderdelenVan(r, bekleding);
@@ -818,7 +838,9 @@ function aanzichtVan(r: TemplateResultaat, stap: Omit<HStap, "aanzicht">, onderd
   const dekVenster = !!x && !!r.modulair?.dekken?.some((d) => d.id === x.id) && eigenBlokken(r, x).some((b) => b.groep === GROEP_FOLIE) && (stap.greep === "folie" || !!stap.vlak?.endsWith(".onder"));
   // H27.23, TG2: tegenkasjeren op een onderkant: de plaat ligt omgedraaid, de kale kant boven
   const kraftOnder = !!stap.kraft && /\.onder(zijde)?$/.test(stap.vlak ?? "");
-  const omgedraaid = klep || dekVenster || kraftOnder || (!!x && stap.fase === 6 && (x.soort === "deksel" || x.soort === "dekselbak"));
+  // H27.27, BE4 (0.9.4): een plateau met een gat ligt omgedraaid voor de onderzijde (zoals het dek met een venster)
+  const plateauOnder = !!x && !!r.modulair?.plateaus?.some((z) => z.id === x.id && z.type === "door") && !!stap.vlak?.endsWith(".onderzijde");
+  const omgedraaid = klep || dekVenster || kraftOnder || plateauOnder || (!!x && stap.fase === 6 && (x.soort === "deksel" || x.soort === "dekselbak"));
   // KH2b: een kast (open zijkant, dichte bovenkant) ligt bij het bekleden op zijn rug, de opening boven
   // (alleen een romp of een bak: een helft, deur, kap of schaal heeft een schuine of open zijde, maar is geen kast)
   const kantel = x && stap.vlak && !omgedraaid && (x.soort === "romp" || x.soort === "bak") ? openZijkant(eigenBlokken(r, x)) : undefined;

@@ -203,7 +203,8 @@ export function schrijfNullijn(perOntwerp: Nullijn["perOntwerp"], voorbeelden: N
 import { handleidingStappen } from "../../src/boxbuilder/kern/handleiding";
 import { gelijkeIndeling } from "../../src/boxbuilder/kern/bouwstenen/vakindeling";
 import { DRAGERS, type Drager } from "../../src/boxbuilder/kern/modulair/boom";
-import { cellenVan, alleRuimteMaten, doosMaten } from "../../src/boxbuilder/kern/modulair/cellen";
+import { cellenVan, alleRuimteMaten, doosMaten, gatVoorstel } from "../../src/boxbuilder/kern/modulair/cellen";
+import { STANDAARD_VOORWERPEN } from "../../src/boxbuilder/kern/voorwerpen";
 import { isWeigering, pasToe, type DikteDoel, type Gereedschap } from "../../src/boxbuilder/kern/modulair/gereedschap";
 import { schuifGereedschap } from "../../src/boxbuilder/kern/modulair/bediening";
 import { voorbeeld, VOORBEELDEN, type VoorbeeldNaam } from "../../src/boxbuilder/kern/modulair/voorbeelden";
@@ -903,6 +904,89 @@ export function matrix093Duim(): Compositie[] {
       }, basisdoos(maat, kaart));
     },
   }));
+}
+
+/**
+ * MT53 (bouwplan 0.9, ronde 0.9.3, versie 0.9.4; H27.27): vrije vorm paarsgewijs, met het gereedschap (MK4) zoals in de
+ * app. Eén eigen reeks `modulair-vv-NNN` (2 × 2 vakken); de oudere blijven gelijk (G22).
+ * - gat: een vrij gat (VV5) in vak 0.0, aan de voorzijde (het beginvoorstel van de bediening, V414, met een andere vorm)
+ *   of in het schot naar het buurvak;
+ * - dek: in vak 1.0 een klep, met een venster met een vorm (VV6) of een acrylspiegel (SPI1);
+ * - acrylspiegel van de basis (pad "", alleen met een deksel);
+ * - plateau (BE1–BE5) in vak 1.1 met het flesje; voorwerp met "maat van het voorwerp" (VM1) in vak 0.1.
+ * Een keuze die niet kan, weigert het gereedschap (zoals in de app): het ontwerp heeft haar dan niet.
+ */
+export const MATRIX094_ASSEN = {
+  maat: ["standaard", "klein", "groot"],
+  basis: ["bak", "bak-deksel", "scharnier", "magneet"],
+  gat: ["geen", "cirkel", "ovaal", "afgerond", "schot"],
+  dek: ["open", "klep", "venster-ovaal", "venster-cirkel", "acrylspiegel"],
+  basisAcryl: ["geen", "aan"],
+  plateau: ["geen", "bed-2", "bed-3", "door-1", "door-3"],
+  voorwerp: ["geen", "maat"],
+} as const;
+export type Combinatie094 = { [K in keyof typeof MATRIX094_ASSEN]: (typeof MATRIX094_ASSEN)[K][number] };
+
+export function paarsgewijs094(seed = SEED): Combinatie094[] {
+  return paarsgewijs(MATRIX094_ASSEN as unknown as Record<string, readonly string[]>, seed * 1000 + 94) as Combinatie094[];
+}
+
+/** Een klein voorwerp (een ovaal doosje): het past in een vak van alle drie de maten (het flesje van 120 niet in klein). */
+const doosje094 = { id: "doosje", naam: "Doosje", vorm: "ovaal" as const, l: 36, b: 24, h: 15 };
+void STANDAARD_VOORWERPEN;
+
+/**
+ * VV5, V414: het beginvoorstel van een vrij gat in vak 0.0, met een andere vorm (en maat) op hetzelfde midden. De eerste
+ * zijde (voor, links, achter, rechts) waar het gereedschap het gat aanneemt; bij "schot" alleen in een schot.
+ */
+function gat094(o: Ontwerp, c: Combinatie094): Gereedschap {
+  const schot = c.gat === "schot";
+  for (const kant of ["voor", "links", "achter", "rechts"] as const) {
+    const v = gatVoorstel(o, "0.0.0", kant, schot ? true : undefined);
+    if (!v || (schot && !v.schot)) continue;
+    const vorm = c.gat === "ovaal" ? { ...v.vorm, vorm: "ovaal" as const, l: 30, b: 20 } : c.gat === "afgerond" ? { ...v.vorm, vorm: "afgerond" as const, l: 32, b: 20, straal: 5, draai: 30 } : v.vorm;
+    const g: Gereedschap = { soort: "gat", gat: { ...v, vorm } };
+    if (!isWeigering(pasToe(o, g, "0.0.0"))) return g;
+  }
+  return { soort: "gat", gat: null };
+}
+
+/** VV6: het venster van de klep in vak 1.0 krijgt een vorm (de omvattende rechthoek blijft, V189). */
+function venster094(o: Ontwerp, vorm: "ovaal" | "cirkel"): Gereedschap {
+  const v = o.modulair?.ruimte.inhoud["1.0"]?.[0]?.dek?.venster;
+  if (!v) return { soort: "venster", aan: false };
+  const z = Math.min(v.l, v.b);
+  return { soort: "venster", maat: vorm === "cirkel" ? { x: v.x + (v.l - z) / 2, y: v.y + (v.b - z) / 2, l: z, b: z, vorm } : { x: v.x, y: v.y, l: v.l, b: v.b, vorm } };
+}
+
+export function stappenCombinatie094(c: Combinatie094): Stap093[] {
+  const stappen: Stap093[] = [];
+  if (c.basis === "scharnier" || c.basis === "magneet") stappen.push([{ soort: "basis", basis: c.basis }, ""]);
+  if (c.basis === "bak-deksel") stappen.push([{ soort: "deksel", aan: true }, ""]);
+  stappen.push([{ soort: "indeling", vakindeling: gelijkeIndeling("lengte", [2, 2]) }, ""]);
+  if (c.gat !== "geen") stappen.push([(o) => gat094(o, c), "0.0.0"]);
+  const dekCel = "1.0.0";
+  if (c.dek !== "open") stappen.push([{ soort: "dek", dek: { soort: "klep" } } as unknown as Gereedschap, dekCel]);
+  if (c.dek.startsWith("venster")) {
+    stappen.push([{ soort: "venster", aan: true }, dekCel]);
+    stappen.push([(o) => venster094(o, c.dek === "venster-cirkel" ? "cirkel" : "ovaal"), dekCel]);
+  }
+  if (c.dek === "acrylspiegel") stappen.push([{ soort: "acrylspiegel", aan: true }, dekCel]);
+  if (c.basisAcryl === "aan") stappen.push([{ soort: "acrylspiegel", aan: true }, ""]);
+  if (c.plateau !== "geen") {
+    const [type, lagen] = c.plateau.split("-") as ["bed" | "door", string];
+    stappen.push([{ soort: "plateau", type, lagen: Number(lagen) as 1 | 2 | 3, voorwerp: doosje094 }, "1.1.0"]);
+  }
+  if (c.voorwerp === "maat") stappen.push([{ soort: "voorwerp", voorwerp: doosje094, maat: true }, "0.1.0"]);
+  return stappen;
+}
+
+export function matrix094VrijeVorm(): (Compositie & { combinatie: Combinatie094 })[] {
+  const maatVan = (id: string) => MATRIX092_MATEN.find((m) => m.id === id)!;
+  return paarsgewijs094().map((c, i) => {
+    const kaart = `modulair-vv-${String(i + 1).padStart(3, "0")}`;
+    return { id: `${kaart}@${c.maat}`, kaart, variant: c.maat, combinatie: c, maak: () => maakCombinatie093(stappenCombinatie094(c), maatVan(c.maat), kaart).o };
+  });
 }
 
 /** Staat er een lade in het ontwerp (in de boom, op elke diepte)? */

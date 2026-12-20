@@ -24,13 +24,33 @@ function perStuk(blokken: readonly Blok3D[]): Blok3D[][] {
 export function stukNaden(blokken: readonly Blok3D[]): Map<string, "binnen" | boolean[]> {
   const uit = new Map<string, "binnen" | boolean[]>();
   for (const groep of perStuk(blokken)) {
+    // V422: dezelfde blokken (dezelfde objecten) geven dezelfde naden; de beelden van een stap delen hun blokken
+    const oud = NADEN.get(groep[0]!);
+    if (oud && oud.groep.length === groep.length && oud.groep.every((b, i) => b === groep[i])) {
+      for (const [k, v] of oud.naden) uit.set(k, v);
+      continue;
+    }
+    const eigen = new Map<string, "binnen" | boolean[]>();
+    nadenVan(groep, eigen);
+    NADEN.set(groep[0]!, { groep, naden: [...eigen] });
+    for (const [k, v] of eigen) uit.set(k, v);
+  }
+  return uit;
+}
+
+/** V422: de naden per groep, onthouden bij het eerste blok (een blok verandert niet; een nieuw blok is een nieuw object). */
+const NADEN = new WeakMap<Blok3D, { groep: readonly Blok3D[]; naden: [string, "binnen" | boolean[]][] }>();
+
+function nadenVan(groep: readonly Blok3D[], uit: Map<string, "binnen" | boolean[]>): void {
+  {
     const vlakken = groep.flatMap((b) => vlakkenVan(b));
     // de hoeken van elk vlak als getallen op een rij (zelfde uitkomst als `zelfde` op de punten; alleen sneller: de
     // vergelijking blijft snel, ook als de punten elders in het programma andere soorten rijen zijn)
     const hoeken = new Map<Vlak3, Float64Array>(vlakken.map((v) => [v, plat(v)]));
     const binnen = new Set<Vlak3>();
+    const kandidaten = hoekBuren(vlakken, hoeken);
     // de raakvlakken: tegengestelde normaal, in hetzelfde vlak, dezelfde hoeken (de delen liggen in een raster)
-    for (const x of vlakken) for (const y of vlakken) {
+    for (const x of vlakken) for (const y of kandidaten.get(x)!) {
       if (x.blok === y.blok || dot(x.normaal, y.normaal) > -0.999 || !inVlak(x, y)) continue;
       if (x.punten.length !== y.punten.length) continue;
       const [hx, hy] = [hoeken.get(x)!, hoeken.get(y)!];
@@ -46,7 +66,7 @@ export function stukNaden(blokken: readonly Blok3D[]): Map<string, "binnen" | bo
     // de naad: een rand die ook een rand is van een vlak van een ander deel, met dezelfde normaal, in hetzelfde vlak
     const buiten = vlakken.filter((v) => !binnen.has(v));
     for (const x of buiten) {
-      const buren = buiten.filter((y) => y.blok !== x.blok && dot(x.normaal, y.normaal) > 0.999 && inVlak(x, y));
+      const buren = [...kandidaten.get(x)!].filter((y) => !binnen.has(y) && y.blok !== x.blok && dot(x.normaal, y.normaal) > 0.999 && inVlak(x, y));
       const hx = hoeken.get(x)!;
       const n = x.punten.length;
       const geen = x.punten.map((_, i) => buren.some((y) => {
@@ -56,6 +76,43 @@ export function stukNaden(blokken: readonly Blok3D[]): Map<string, "binnen" | bo
         return false;
       }));
       if (geen.some(Boolean)) uit.set(`${x.blok}#${x.index}`, geen);
+    }
+  }
+}
+
+/**
+ * V422 (ronde 0.9.4, stap F; RS2): de vlakken met ten minste één hoek op (bijna, 1e-6) dezelfde plaats als een hoek van
+ * het vlak. Een raakvlak en een naad vragen allebei zo'n hoek; de vergelijking daarna blijft dezelfde. De hoeken
+ * gesorteerd op x; alleen hoeken met een x binnen 1e-6 worden vergeleken. (Een plaat met een vrij gat heeft tientallen
+ * stukken: elk vlak met elk ander vlak vergelijken kostte seconden per ontwerp.)
+ */
+function hoekBuren(vlakken: readonly Vlak3[], hoeken: ReadonlyMap<Vlak3, Float64Array>): Map<Vlak3, Set<Vlak3>> {
+  const uit = new Map<Vlak3, Set<Vlak3>>(vlakken.map((v) => [v, new Set([v])]));
+  let n = 0;
+  for (const v of vlakken) n += v.punten.length;
+  const xyz = new Float64Array(3 * n);
+  const vanVlak = new Int32Array(n);
+  let k = 0;
+  vlakken.forEach((v, i) => {
+    const h = hoeken.get(v)!;
+    for (let j = 0; j < v.punten.length; j++, k++) {
+      xyz[3 * k] = h[3 * j]!;
+      xyz[3 * k + 1] = h[3 * j + 1]!;
+      xyz[3 * k + 2] = h[3 * j + 2]!;
+      vanVlak[k] = i;
+    }
+  });
+  const volgorde = Uint32Array.from({ length: n }, (_, i) => i).sort((a, b) => xyz[3 * a]! - xyz[3 * b]!);
+  for (let i = 0; i < n; i++) {
+    const a = volgorde[i]!;
+    for (let j = i + 1; j < n; j++) {
+      const b = volgorde[j]!;
+      if (xyz[3 * b]! - xyz[3 * a]! >= 1e-6) break;
+      const [va, vb] = [vanVlak[a]!, vanVlak[b]!];
+      if (va !== vb && Math.abs(xyz[3 * a + 1]! - xyz[3 * b + 1]!) < 1e-6 && Math.abs(xyz[3 * a + 2]! - xyz[3 * b + 2]!) < 1e-6) {
+        uit.get(vlakken[va]!)!.add(vlakken[vb]!);
+        uit.get(vlakken[vb]!)!.add(vlakken[va]!);
+      }
     }
   }
   return uit;

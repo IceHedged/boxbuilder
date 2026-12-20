@@ -122,7 +122,8 @@ function controle(naam: string, o: Ontwerp): Uitslag[] {
     uit.push(kraag.optie.delen.length === 1 && u.vouwlijnen.length > 1 && u.contour.length > 8 ? "✓" : "✗ kraag");
   }
   // 11. vrij boetseren: maten in stuklijst en tekeningen = maten in 3D (het vrij-bestand is na Doorvoeren geëxporteerd)
-  uit.push(/vrij/.test(naam) ? (s.karton.find((d) => d.code === "RA")?.breedte === 35 ? "✓" : "✗ vrij") : "n.v.t.");
+  // (MT55, V423: de kaart modulair-vrijeVorm is geen vrij boetseren)
+  uit.push(/vrij/.test(naam) && !naam.startsWith("modulair-") ? (s.karton.find((d) => d.code === "RA")?.breedte === 35 ? "✓" : "✗ vrij") : "n.v.t.");
   return uit;
 }
 

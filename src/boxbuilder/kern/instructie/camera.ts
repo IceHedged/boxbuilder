@@ -250,7 +250,12 @@ export function maakGeesten(b: Beeld, raster = 90, doorsnede = false): void {
     // V104 (stap J, BC2b): binnen in de bak (doorsnede) is een wand met een gat één wand: zijn stukken (B2-g1 …) tellen
     // samen. Elk stuk apart blijft onder de grens, ook als de wand samen het doel half bedekt.
     // VN3 (stap J, BC2): ook buiten de bak: een plaat met een gat (het dek met een venster, onder de spiegel) is één plaat
-    const wandVan = (deel: string) => b.delen.find((x) => x.blok.id === deel)?.blok.stuk;
+    // H27.27, BE5 (0.9.4): de gelijmde lagen van een plateau zijn samen één plaat (en worden samen een geest)
+  const plateauVan = (blok: { id: string; groep: string }) => (blok.groep === "plateau" ? `lagen:${blok.id.replace(/\.laag\d+(-v\d+)?/, "")}` : undefined);
+  const wandVan = (deel: string) => {
+    const blok = b.delen.find((x) => x.blok.id === deel)?.blok;
+    return blok ? (plateauVan(blok) ?? blok.stuk) : undefined;
+  };
     const perWand = new Map<string, number>();
     for (const [deel, n] of dekt) {
       const w = wandVan(deel);
@@ -272,6 +277,9 @@ export function maakGeesten(b: Beeld, raster = 90, doorsnede = false): void {
           d.blok = snijAf(d.blok);
           d.doorsnede = true;
         } else d.geest = true; // KH5a: dekt het afgesneden stuk nog, dan is het ook doorzichtig
+        // BE5: de andere stukken van het plateau ook
+        const pl = plateauVan(d.blok);
+        if (pl && d.geest) for (const x of b.delen) if (!x.geest && !doelBlokken.has(x.blok.id) && plateauVan(x.blok) === pl) x.geest = true;
         nieuw = true;
       }
       const p = b.papier.find((x) => x.id === deel);

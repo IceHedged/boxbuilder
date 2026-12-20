@@ -276,6 +276,9 @@ export const KAARTEN: readonly { template: TemplateId; preset?: string; naam: st
   { template: "modulair", preset: "materiaal", naam: "preset.materiaal" },
   // Bouwplan 0.9, MT55 (ronde 0.9.2, versie 0.9.3): de klepstop (KT1), de valse bodem (VZ1) en de valklep (VL2)
   { template: "modulair", preset: "dekDeurWand", naam: "preset.dekDeurWand" },
+  // Bouwplan 0.9, MT55 (ronde 0.9.3, versie 0.9.4): een vrij gat in een schot (VV5), een plateau met een bed (BE1–BE5)
+  // en een acrylspiegel in het deksel (SPI1)
+  { template: "modulair", preset: "vrijeVorm", naam: "preset.vrijeVorm" },
 ];
 
 /**

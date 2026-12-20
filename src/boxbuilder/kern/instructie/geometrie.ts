@@ -248,9 +248,17 @@ export function papierBuitenKarton(papier: { punten: Vec3[]; lijmkant?: Vec3 }[]
     const c = middenPunten(pts);
     const proef = [...pts.map((q) => [q[0] + (c[0] - q[0]) * 0.02, q[1] + (c[1] - q[1]) * 0.02, q[2] + (c[2] - q[2]) * 0.02] as Vec3), c];
     let uit = { diep: 0, n: [0, 1, 0] as Vec3 };
+    // V422 (ronde 0.9.4, stap F; RS2): de doos om de proefpunten; een lichaam buiten die doos bevat geen proefpunt
+    const lo: Vec3 = [Infinity, Infinity, Infinity];
+    const hi: Vec3 = [-Infinity, -Infinity, -Infinity];
+    for (const q of proef) for (let i = 0; i < 3; i++) {
+      if (q[i]! < lo[i]!) lo[i] = q[i]!;
+      if (q[i]! > hi[i]!) hi[i] = q[i]!;
+    }
     for (const { l, d } of lichamen) {
+      if (hi[0] < d.min[0]! - 1e-9 || lo[0] > d.max[0]! + 1e-9 || hi[1] < d.min[1]! - 1e-9 || lo[1] > d.max[1]! + 1e-9 || hi[2] < d.min[2]! - 1e-9 || lo[2] > d.max[2]! + 1e-9) continue;
       for (const q of proef) {
-        if ([0, 1, 2].some((i) => q[i]! < d.min[i]! - 1e-9 || q[i]! > d.max[i]! + 1e-9)) continue;
+        if (q[0] < d.min[0]! - 1e-9 || q[0] > d.max[0]! + 1e-9 || q[1] < d.min[1]! - 1e-9 || q[1] > d.max[1]! + 1e-9 || q[2] < d.min[2]! - 1e-9 || q[2] > d.max[2]! + 1e-9) continue;
         let diep = Infinity;
         let n: Vec3 = [0, 1, 0];
         for (const v of l) {

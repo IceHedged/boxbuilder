@@ -3,7 +3,7 @@
 // docs/0.9.4/png/studio/.
 import { mkdirSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
-import { nieuwOntwerp, toonVenster } from "./helpers/box";
+import { nieuwOntwerp, openDicht, toonVenster } from "./helpers/box";
 
 const gereedschap = (page: Page) => page.getByRole("toolbar", { name: "Gereedschap" });
 const werkbalk = (page: Page) => page.getByRole("toolbar", { name: "Werkbalk" });
@@ -139,4 +139,26 @@ test("VM1: Naaidoos → vak 2 → het voorwerp Flesje → Maat van het voorwerp 
   await foto(page, "voorwerp-maat");
   await ongedaan(page).click();
   await expect(maat).toHaveAttribute("aria-pressed", "false");
+});
+
+// Bouwplan 0.9, MT55 (ronde 0.9.3, versie 0.9.4, stap F, V423): de kaart Doos met grijpgat, bed en acrylspiegel opent
+// met het gat in het schot (SK1-v1), het bed van twee lagen en de acrylspiegel op het deksel; de kaart staat in het menu.
+test("MT55, V423: de kaart Doos met grijpgat, bed en acrylspiegel: schot met gat, bed, acrylspiegel, de kaart in het menu", async ({ page }) => {
+  test.setTimeout(180_000);
+  await nieuwOntwerp(page, "modulair", "vrijeVorm");
+  await expect.poll(() => blok(page, "SK1-v1")).toBe(true);
+  await expect.poll(() => blok(page, "plateau.laag1")).toBe(true);
+  await expect.poll(() => blok(page, "acrylspiegel.KA")).toBe(true);
+  // het deksel open (de schuif), zodat het schot met het gat en het bed te zien zijn
+  await openDicht(page);
+  await page.locator("[data-open-dicht]").getByRole("slider", { name: "Alles", exact: true }).fill("1");
+  await page.waitForTimeout(800);
+  await foto(page, "kaart-vrijeVorm");
+
+  await page.getByRole("button", { name: "Nieuw" }).first().click();
+  const kaart = page.locator('[data-groep="modulair"] button[data-template="modulair"][data-preset="vrijeVorm"]');
+  await expect(kaart).toContainText("Doos met grijpgat, bed en acrylspiegel");
+  await kaart.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `${MAP}/kaarten-094.png` });
 });

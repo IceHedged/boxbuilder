@@ -175,12 +175,19 @@ function schottenPerSegment(
   // H27.25, DH2 (V345): een schot met de opening van een deurtje is in stukken gesneden (SK2-g1 …); elk stuk
   // hoort bij de gastheer van het eerste stuk (op de bodem), ook het stuk boven de opening (onder een deksel)
   // (de plaat van zo'n schot heeft de code SG, V332)
-  const stukVan = (b: Blok3D) => (b.code.startsWith("SG") ? /^(.+)-g\d+$/.exec(b.id)?.[1] : undefined);
+  // H27.27, VV4 (0.9.4): een schot met een vrij gat (SO#) bestaat uit bolle stukken (…-v1 …) rond het gat: de stukken
+  // samen (hun omhullende doos) zoeken één gastheer
+  const vrijStuk = (b: Blok3D) => (b.stuk && /-v\d+$/.test(b.id) ? b.stuk : undefined);
+  const stukVan = (b: Blok3D) => (b.code.startsWith("SG") ? /^(.+)-g\d+$/.exec(b.id)?.[1] : vrijStuk(b));
   const eersteStuk = new Map<string, ReturnType<typeof gastheerVan>>();
   const gastheerVanStuk = (b: Blok3D) => {
     const s = stukVan(b);
     if (!s) return gastheerVan(b);
-    if (!eersteStuk.has(s)) eersteStuk.set(s, gastheerVan(schotten.find((x) => x.id === `${s}-g1`) ?? b));
+    if (!eersteStuk.has(s)) {
+      const alle = vrijStuk(b) ? schotten.filter((x) => x.stuk === s) : [];
+      const doos = alle.length ? { ...b, min: [0, 1, 2].map((k) => Math.min(...alle.map((x) => x.min[k]!))) as Vec3, max: [0, 1, 2].map((k) => Math.max(...alle.map((x) => x.max[k]!))) as Vec3 } : undefined;
+      eersteStuk.set(s, gastheerVan(doos ?? schotten.find((x) => x.id === `${s}-g1`) ?? b));
+    }
     return eersteStuk.get(s);
   };
   // MR27, DR6, DR11 (bouwplan 0.8.6): de schotten van een cel met een eigen ruimte zijn een eigen onderdeel bij hun
