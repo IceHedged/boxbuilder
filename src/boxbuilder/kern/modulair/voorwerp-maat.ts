@@ -114,7 +114,7 @@ const vloerGeheugen = new Map<string, number>();
  * gat): de kleinste maat (op 0,5) waarbij de inhoud op `pad` geen kader van `KADER_INHOUD` breekt. Die hangt niet af van de ingevoerde Li en Wi (de
  * greep op een wand kan zo altijd terug naar een maat die goed was, V375). `as` "a": de maat van het vak langs de rij
  * (de andere vakken van de rij nemen de rest); "b": de maat van de rij (de andere rijen nemen de rest). Staat het vak
- * alleen in zijn rij (of de rij alleen in de ruimte), dan kan die maat niet krimpen: vmin. Breekt het deurtje een kader
+ * alleen in zijn rij (of de rij alleen in de ruimte), dan kan die maat niet krimpen: vmin. Breekt de inhoud een kader
  * dat niet van die maat afhangt: vmin (het kader meldt het, zoals zonder voorwerp).
  */
 function kaderVloer(c: Ctx, ruimtePad: string, rij: number, vak: number, pad: string, as: "a" | "b", huidig: number): number {

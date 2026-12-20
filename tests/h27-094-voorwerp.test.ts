@@ -485,6 +485,16 @@ const KLEP: Record<"klep" | "los", number[]> = { klep: [257.5, 222, 32.7], los: 
 const INZET = [266, 222, 41.2];
 const PLATEAU = [369.5, 222, 144.7];
 const GAT = [306, 81.2, 222];
+// Herstel na nakijken (C12):
+// - een klep met een acrylspiegel (de standaard: de plaat − 20 rondom, ten minste 20, SPI1 met VN2) in vak 2: de plaat
+//   ten minste 20 + 2 × 20 = 60 → vak 2 ten minste 62,4 → 62,5 (de spiegel breekt vóór de klep van 30);
+//   Li = 222 + 2,4 + 62,5 + 0,4 = 287,3 → 287,5; vak 2 de rest, 62,7; de plaat 60 (exact 60,3).
+// - twee rijen, het voorwerp 100 × 110 × 40 in rij 1 (112), de inhoud in rij 2: de maat haaks op de rij (as "b").
+//   Een klep: rij 2 ten minste 34,5; Wi = 112 + 2,4 + 34,5 + 0,4 = 149,3 → 149,5; rij 2 34,7. Een inzet: rij 2 ten
+//   minste 41 (IZ13); Wi = 155,8 → 156; rij 2 41,2. Zonder inhoud: vmin 20; Wi = 134,8 → 135; rij 2 20,2.
+const SPIEGEL = [287.5, 222, 62.7];
+const breed: Voorwerp = { id: "breed", naam: "Breed", vorm: "rechthoek", l: 100, b: 110, h: 40 };
+const RIJEN: Record<"klep" | "inzet" | "leeg", { Wi: number; rijen: number[] }> = { klep: { Wi: 149.5, rijen: [112, 34.7] }, inzet: { Wi: 156, rijen: [112, 41.2] }, leeg: { Wi: 135, rijen: [112, 20.2] } };
 describe("V408: een vrij vak met een dek, inzet, plateau of vrij gat houdt de kleinste maat volgens zijn kaders", () => {
   const zet = (o: Ontwerp, pad: string, v: Voorwerp = groot) => pasToe(o, { soort: "voorwerp", voorwerp: v, maat: true }, pad);
   const vakken = (o: Ontwerp) => doosMaten(o).maten.rijen[0]!.vakken.map(r6);
@@ -554,6 +564,37 @@ describe("V408: een vrij vak met een dek, inzet, plateau of vrij gat houdt de kl
     expect([par(o, "Li"), ...vakken(o)]).toEqual(GAT);
     expect(smaller(o, 0, GAT[1]! - 0.5, "0.0.0")).toContain("gatRand");
     expect(invarianten(berekenTemplate(o))).toEqual([]);
+  });
+  it("een klep met een acrylspiegel in vak 2 naast het voorwerp: de spiegel 20 met 20 rondom (SPI1, spiegelRand)", () => {
+    const x = zet(twee({ "0.1": [{ dek: { soort: "klep", acrylspiegel: {} } }] }), "0.0.0");
+    expect(weigering(x)).toBe("ontwerp");
+    const o = x as Ontwerp;
+    expect(kaderFouten(o)).toEqual([]);
+    expect([par(o, "Li"), ...vakken(o)]).toEqual(SPIEGEL);
+    expect(klepPlaat(o, "0.1.0").lengte).toBe(60);
+    // 0,5 smaller: alleen de spiegel breekt (de klep van 30 past nog)
+    expect(smaller(o, 1, SPIEGEL[2]! - 0.5, "0.1.0")).toEqual(["spiegelRand"]);
+    expect(invarianten(berekenTemplate(o))).toEqual([]);
+  });
+  it("twee rijen, het voorwerp in rij 1, een klep of inzet in rij 2: de maat haaks op de rij (Wi) houdt de kleinste maat", () => {
+    const rijen = (inhoud: Ruimte["inhoud"]): Ontwerp => ruimte({ vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }] }, { aandeel: 1, vakken: [{ aandeel: 1 }] }] }, inhoud });
+    const inhoud: Record<keyof typeof RIJEN, Ruimte["inhoud"]> = { klep: { "1.0": [{ dek: { soort: "klep" } }] }, inzet: { "1.0": [{ module: { soort: "inzet", uitsnedes: [] } }] }, leeg: {} };
+    const kader = { klep: "klep", inzet: "inzetPlateau", leeg: "vak" } as const;
+    for (const k of ["klep", "inzet", "leeg"] as const) {
+      const x = zet(rijen(inhoud[k]), "0.0.0", breed);
+      expect(weigering(x), k).toBe("ontwerp");
+      const o = x as Ontwerp;
+      expect(kaderFouten(o), k).toEqual([]);
+      expect(par(o, "Wi"), k).toBe(RIJEN[k].Wi);
+      expect(doosMaten(o).maten.rijen.map((r) => r6(r.maat)), k).toEqual(RIJEN[k].rijen);
+      expect(invarianten(berekenTemplate(o)), k).toEqual([]);
+      // rij 2 0,5 smaller (rij 1 zonder vaste maat): het kader van de inhoud breekt
+      const b = metVoorwerpMaat(o);
+      const m = b.modulair!;
+      const rs = m.ruimte.vakindeling.rijen.map(({ vastMm: _v, ...r }, i) => (i === 1 ? { ...r, vastMm: RIJEN[k].rijen[1]! - 0.5 } : { ...r, vakken: r.vakken.map(({ voorwerpMaat: _m, vastMm: _w, ...v }) => v) }));
+      const o2: Ontwerp = { ...b, modulair: { ...m, ruimte: { ...m.ruimte, vakindeling: { ...m.ruimte.vakindeling, rijen: rs } } } };
+      expect(kaderFouten(o2).filter((f) => f.pad === "1.0.0").map((f) => f.code), k).toEqual([kader[k]]);
+    }
   });
   it("een vrij vak met een vast dek of zonder inhoud houdt vmin (245, zoals in C6)", () => {
     expect(par(zet(twee({ "0.1": [{ dek: { soort: "vast" } }] }), "0.0.0") as Ontwerp, "Li")).toBe(245);
