@@ -3641,7 +3641,7 @@ De gebruiker is akkoord met elk voorstel. Bij V2 geldt: zo laten, en het draagvl
 
 ### 27.30 Besluiten 0.9.5
 
-**Besluiten 0.9.5** (bouwplan 0.9, ronde 0.9.4, W6). Elk besluit is eerst voorlopig en staat ook in de tabel "Voorlopig" van `docs/status/0.9.5-lades.md`, met de stap. Akkoord van de gebruiker: V443–V457 bij STOP 1 (21 december 2026, "ja"): de halve maan met een frontplaat wordt geweigerd (V449), de ladeplank ligt tussen de beklede wanden (V452, V453), V276, F-2 en O-092-4 gaan naar ronde 0.9.6 (omzetten en herzien). V458–V473 (stap C) zijn voorlopig tot STOP 2.
+**Besluiten 0.9.5** (bouwplan 0.9, ronde 0.9.4, W6). Elk besluit is eerst voorlopig en staat ook in de tabel "Voorlopig" van `docs/status/0.9.5-lades.md`, met de stap. Akkoord van de gebruiker: V443–V457 bij STOP 1 (21 december 2026, "ja"): de halve maan met een frontplaat wordt geweigerd (V449), de ladeplank ligt tussen de beklede wanden (V452, V453), V276, F-2 en O-092-4 gaan naar ronde 0.9.6 (omzetten en herzien). V458–V473 (stap C) zijn voorlopig tot STOP 2. V474 (de uitzondering op V455 voor LK1) kreeg akkoord na stap C (W7, "ja voorstel A").
 
 | # | Besluit 0.9.5 | Getal | Regel |
 | --- | --- | --- | --- |
@@ -3676,6 +3676,7 @@ De gebruiker is akkoord met elk voorstel. Bij V2 geldt: zo laten, en het draagvl
 | V471 | Stap C; voorlopig. Een LK-groep breekt door een deurtje, een vrij gat, een lade in een eigen ruimte of een schuifdeksel in die wand, of een klep of dekseltje op een lade-cel; een deurtje naast de groep geeft `openingVol`. 4 lades kunnen met het gereedschap niet (MA8 d); uit een bestand: `openingBoven`. | 2 of 3 | LK1 |
 | V472 | Stap C; voorlopig. Ladeplanken en bovenplaat hebben één code (LG1, 3×) en één vel "legplank"; een mal (GV3) alleen onder een ladeplank, één per maat; elke lade schuift door haar eigen deel van de ene opening (INV7); de steunen van een niveau boven de groep staan op de bovenste ladeplank. | LG1 159,5 × 124,5 (3×); mal 157,5 × 41,5 | LK1, LK2 |
 | V473 | Stap C; voorlopig. Een lade in een losse bak kan een ruimte hebben (LR1 geldt voor elke lade in een cel). | – | LR1, LN1 |
+| V474 | Na stap C; akkoord ("ja voorstel A", 21 december 2026; W7). Uitzondering op V455: een oude matrixreeks met een stap die 0.9.4 weigerde (`openingBoven`) en die LK1 nu toelaat, mag veranderen: `modulair-reeks086-029@standaard` (de lade op 0.0.0 schuift door naar rechts, onder een lade rechts: een LK-groep). Zijn matrixhash wordt opnieuw geschreven, met naam en reden. Het vel van "bak buiten bekleden" (V276) wordt alleen voor een LK-groep hersteld (stap E); de 9 oude ontwerpen van V276 blijven tot 0.9.6. | 1 ontwerp van 1522 | LK1, V455 |
 
 ## 28. Magneetsluiting (vanaf 0.8.5)
 
