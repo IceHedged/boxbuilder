@@ -236,8 +236,11 @@ describe("27.29, tabel Gegevensmodel 0.9.5: elke nieuwe code heeft een tekst met
     expect(NL["weiger.ladeVakindeling.reden"]).toMatch(/ruimte/);
     expect(EN["weiger.frontplaatBak.reden"]).toContain("3.4");
   });
-  it("V454 (deel 4): ladeInBak bestaat nog (deel 1 verwijdert haar niet)", () => {
-    beide("weiger.ladeInBak.reden");
+  // 0.9.5, V454 (deel 4): ladeInBak is nu verwijderd; in de plaats komen de weigeringen van LN1 en LN3
+  it("V454 (deel 4): ladeInBak bestaat niet meer; de weigeringen van LN1 en LN3 wel", () => {
+    expect(NL["weiger.ladeInBak.reden"]).toBeUndefined();
+    expect(EN["weiger.ladeInBak.reden"]).toBeUndefined();
+    for (const k of ["ladeInSchuifbak", "ladeBakDiep", "ladeLosseWand", "ladeBakGreep", "ladeGreepwand", "ladeBakDek", "ladeBakKnop", "ladeBakOnderDek"]) beide(`weiger.${k}.reden`);
   });
   it("V443: de delen LF# (frontplaat) en LG# (ladeplank) in de stuklijst", () => {
     expect(NL["deel.modulair.LF#"]).toBe("Frontplaat lade");

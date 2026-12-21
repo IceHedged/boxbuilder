@@ -12,7 +12,10 @@ import { doosMaten, type CelMaten, type RuimteMaten } from "./cellen";
 import { bakIn, inzetIn, ladeIn, plateauIn, niveausVan, SEGMENT_DOOS, STANDAARD_MODULAIR, type DekSoort, type DeurScharnier, type Kant, type ModuleMagneet, type Niveau, type Ruimte } from "./boom";
 import type { Uitsnede, UitsnedeVorm } from "../bouwstenen/inzet";
 import { isWeigering, pasToe, type Gereedschap, type Weigering } from "./gereedschap";
-import { GROEP_LOSSE_BAK, GROEP_LUS, GROEP_STEUN, type BakPlaats, type ModulairPlan } from "./modules";
+import { type BakPlaats, type ModulairPlan } from "./modules";
+// B4 (0.9.5): LUCHT en inBak staan in module/gedeeld.ts (ook voor de beweging van een bak met een lade, LN2)
+import { inBak, LUCHT } from "./module/gedeeld";
+import { BAK_BEWEGING } from "./module/lade";
 
 /** MU5: de cel om een cel in een bak (Alt + klik); een cel van de doos heeft er geen. */
 export function ouderCel(pad: string): string | null {
@@ -99,14 +102,12 @@ export function grepen(r: Pick<TemplateResultaat, "modulair" | "blokken">): Map<
   return uit;
 }
 
-/** De ruimte boven de rand van de gastheer waar een bak bij "Uit elkaar" komt te hangen. */
-const LUCHT = 12;
 
 /**
  * Per losse bak (exemplaar): hoe ver hij stijgt ten opzichte van zijn gastheer, en wat er met hem meegaat. H27.25, LW2
  * (bouwplan 0.9, 0.9.3): ook per losse wand: zij stijgt uit haar sleuven (met haar lusje), zoals een bak.
  */
-function banen(r: Pick<TemplateResultaat, "modulair" | "blokken">): { weg: number; bevat: (b: Blok3D) => boolean }[] {
+function banen(r: Pick<TemplateResultaat, "modulair" | "blokken" | "lades">): { weg: number; bevat: (b: Blok3D) => boolean; eigen?: true }[] {
   const plan = r.modulair;
   if (!plan) return [];
   const alle = plan.bakken.flatMap((b) => b.exemplaren);
@@ -119,7 +120,11 @@ function banen(r: Pick<TemplateResultaat, "modulair" | "blokken">): { weg: numbe
     const ouder = ouderCel(bak.pad);
     const gast = ouder === null ? undefined : alle.find((x) => x.pad === ouder);
     // MU9: de bak stijgt langs zijn eigen baan (recht omhoog, MR24) tot zijn bodem boven de rand van zijn gastheer hangt
-    return { weg: (gast ? gast.max[1] : randDoos) - bak.min[1] + LUCHT, bevat: (b: Blok3D) => inBak(b, bak, wandIds) };
+    // LN2, B6 (0.9.5): een bak met een lade neemt die lade mee (`naBak`); hij heeft een eigen beweging (`eigen`)
+    const lade = new Set((r.lades ?? []).filter((l) => l.naBak === `${BAK_BEWEGING}${bak.pad}`).flatMap((l) => l.blokken));
+    const weg = (gast ? gast.max[1] : randDoos) - bak.min[1] + LUCHT;
+    if (lade.size) return { weg, bevat: (b: Blok3D) => inBak(b, bak, wandIds) || lade.has(b.id), eigen: true as const };
+    return { weg, bevat: (b: Blok3D) => inBak(b, bak, wandIds) };
   });
   const losse = wanden.flatMap((e) => {
     const wand = r.blokken.find((b) => b.id === e.blok);
@@ -132,26 +137,23 @@ function banen(r: Pick<TemplateResultaat, "modulair" | "blokken">): { weg: numbe
   return [...bakken, ...losse];
 }
 
-/** Alles wat met een bak meegaat: de bak zelf en wat erin staat (schotten, steunen, lussen, bakken, losse wanden). */
-function inBak(b: Blok3D, bak: BakPlaats, wandIds: ReadonlySet<string> = new Set()): boolean {
-  if (![GROEP_LOSSE_BAK, GROEP_LUS, GROEP_STEUN, "schot"].includes(b.groep) && !wandIds.has(b.id)) return false;
-  const x = (b.min[0] + b.max[0]) / 2;
-  const z = (b.min[2] + b.max[2]) / 2;
-  return x > bak.min[0] && x < bak.max[0] && z > bak.min[2] && z < bak.max[2] && b.min[1] >= bak.min[1] - 1e-6;
-}
 
 /**
  * MU9: Uit elkaar (f van 0 tot 1): elke losse bak stijgt langs zijn eigen baan; een bak in een bak stijgt mee met
  * zijn ouder en daarna verder. De basisdoos blijft staan (zijn kast of deksel opent met `standBij`, in de app).
  */
-export function uitElkaar(r: Pick<TemplateResultaat, "modulair" | "blokken">, blokken: Blok3D[], f: number): Blok3D[] {
+export function uitElkaar(r: Pick<TemplateResultaat, "modulair" | "blokken" | "lades">, blokken: Blok3D[], f: number): Blok3D[] {
   const lijst = banen(r);
   if (f <= 0 || lijst.length === 0) return blokken;
   const origineel = new Map(r.blokken.map((b) => [b.id, b]));
   return blokken.map((b) => {
     // een blok dat een ander volgt (een lus), staat waar zijn wand staat
     const bron = origineel.get(b.volgt ?? b.id) ?? origineel.get(b.id) ?? b;
-    const dy = lijst.filter((x) => x.bevat(bron)).reduce((s, x) => s + x.weg * f, 0);
+    const mee = lijst.filter((x) => x.bevat(bron));
+    const vol = mee.reduce((s, x) => s + x.weg * f, 0);
+    // LN2, B6 (0.9.5): een bak die al met zijn eigen beweging omhoog is, gaat niet nog eens omhoog (geen dubbele lift)
+    const al = mee.some((x) => x.eigen) ? Math.max(0, (origineel.get(b.id) ? b.min[1] - origineel.get(b.id)!.min[1] : 0)) : 0;
+    const dy = al ? Math.max(0, vol - al) : vol;
     if (dy === 0) return b;
     const op = (v: Vec3): Vec3 => [v[0], v[1] + dy, v[2]];
     return { ...b, min: op(b.min), max: op(b.max) };
@@ -159,7 +161,7 @@ export function uitElkaar(r: Pick<TemplateResultaat, "modulair" | "blokken">, bl
 }
 
 /** MU9: de grootste weg van "Uit elkaar" (0 = er is niets om uit elkaar te halen: de schuif is grijs). */
-export function uitElkaarWeg(r: Pick<TemplateResultaat, "modulair" | "blokken">): number {
+export function uitElkaarWeg(r: Pick<TemplateResultaat, "modulair" | "blokken" | "lades">): number {
   return Math.max(0, ...banen(r).map((x) => x.weg));
 }
 

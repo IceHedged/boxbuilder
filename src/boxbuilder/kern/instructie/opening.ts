@@ -155,9 +155,10 @@ export function gatPapierNaBekleden(c: ReceptContext, eerder: Beeld[]): Beeld[] 
   // tussen de zijwanden (t van elke hoek). Het krijgt "papier insnijden" zoals een gat, in de doos. Er is geen plaat met
   // een gat: het recept krijgt de hele wand (buitenmaat, zoals de strook) met dat gat; de zijflappen gaan om de kopse
   // kant van de zijwand (niet ingekort, zoals de uitslag)
-  const volBoven = (c.r.modulair?.openingen ?? []).filter((op) => !((op.gebied && op.soort !== "vol") || op.z0 <= 1e-9) && (v.openingen ?? []).some((x) => x.wand === op.kant && x.x0 === undefined && Math.abs(x.z0 - op.z0) < 1e-9));
+  // LN1 (0.9.5): een opening in de wand van een losse bak hoort bij het vlak van die bak (niet bij dat van de doos)
+  const volBoven = (c.r.modulair?.openingen ?? []).filter((op) => !((op.gebied && op.soort !== "vol") || op.z0 <= 1e-9) && (!op.gastheer || v.id.startsWith(`${op.gastheer.vlak}.`)) && (v.openingen ?? []).some((x) => x.wand === op.kant && x.x0 === undefined && Math.abs(x.z0 - op.z0) < 1e-9));
   for (const op of volBoven) {
-    const id = WAND[op.kant];
+    const id = op.gastheer?.blok ?? WAND[op.kant];
     const stroken = c.alle.filter((b) => b.id.startsWith(`${id}.`) && /^W[OB]\d/.test(b.code));
     if (stroken.length === 0) continue;
     const lang = op.kant === "voor" || op.kant === "achter";

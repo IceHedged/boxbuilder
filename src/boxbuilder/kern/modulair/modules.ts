@@ -388,7 +388,9 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
   for (const b of plan.bakken) {
     const eerste = b.exemplaren[0]!;
     // KP2, KP4 (bouwplan 0.8.6): ook de dekseltjes en kleppen in de bak zitten er al in
-    const kinderen = [...plan.bakken.filter((x) => x.gastheer === b.id).map(passen), ...(plan.kleppen ?? []).filter((k) => k.gastheer === b.id).map((k) => `${passenVan(k.soort)}.${k.id}`)];
+    // LN1, MR24 (0.9.5): een lade in deze bak wordt gebouwd en gepast vóór de bak in de doos gaat
+    const ladesIn = (plan.lades ?? []).filter((l) => l.gastheer === b.id).map((l) => ((plan.lades ?? []).length > 1 ? `ladePassen.${l.id}` : "ladePassen"));
+    const kinderen = [...plan.bakken.filter((x) => x.gastheer === b.id).map(passen), ...ladesIn, ...(plan.kleppen ?? []).filter((k) => k.gastheer === b.id).map((k) => `${passenVan(k.soort)}.${k.id}`)];
     const lager = plan.bakken.filter((x) => x !== b && x.gastheer === b.gastheer && x.exemplaren.some((e) => b.exemplaren.some((y) => y.vak === e.vak && e.niveau < y.niveau))).map(passen);
     const s = String(Math.round(Math.max(eerste.speling.lengte, eerste.speling.breedte) * 10) / 10).replace(".", ",");
     samen.push({
@@ -439,17 +441,19 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
   const ladePassen = (l: LadeSoort) => ((plan.lades ?? []).length > 1 ? `ladePassen.${l.id}` : "ladePassen");
   for (const l of plan.lades ?? []) {
     const vakken = new Set(l.exemplaren.map((e) => e.vak));
-    const dragers = plan.steunen.filter((x) => x.gastheer === "bak" && vakken.has(x.vak)).map((x) => `${x.richel ? "richelsPlaatsen" : "steunenPlaatsen"}.${x.id.slice(x.id.indexOf(".") + 1)}`);
-    const dekken = (plan.dekken ?? []).filter((d) => d.gastheer === "bak" && vakken.has(d.vak)).map((d) => `dekPlaatsen.${d.id}`);
+    // LN1, MR24 (0.9.5): een lade in een losse bak past in die bak (zijn dragers en dekken), niet in de doos
+    const gast = l.gastheer ?? "bak";
+    const dragers = plan.steunen.filter((x) => x.gastheer === gast && vakken.has(x.vak)).map((x) => `${x.richel ? "richelsPlaatsen" : "steunenPlaatsen"}.${x.id.slice(x.id.indexOf(".") + 1)}`);
+    const dekken = (plan.dekken ?? []).filter((d) => d.gastheer === gast && vakken.has(d.vak)).map((d) => `dekPlaatsen.${d.id}`);
     samen.push({
       id: ladePassen(l),
-      delen: ["bak", l.id],
+      delen: [gast, l.id],
       verbinding: "schuif",
       meetNa: true,
       // LC8: de lade blijft daarna in de doos (zij staat erbij als het deksel komt)
       blijftIn: true,
       // LR3, MR24 (0.9.5): de lade is helemaal klaar (de dragers en de bakjes in haar ruimte) voor zij in de doos gaat
-      na: [...dragers, ...dekken, ...basisNa, ...plan.steunen.filter((x) => x.gastheer === l.id).map(plaatsenId), ...plan.bakken.filter((b) => b.gastheer === l.id).map(passen)],
+      na: [...dragers, ...dekken, ...(gast === "bak" ? basisNa : []), ...plan.steunen.filter((x) => x.gastheer === l.id).map(plaatsenId), ...plan.bakken.filter((b) => b.gastheer === l.id).map(passen)],
       // AZ5 (stap L): met meer lades noemt de kop de lade ("Lade 2 passen")
       kop: (plan.lades ?? []).length > 1 ? { sleutel: "samen.ladePassen.kopMeer", sleutels: { onderdeel: `onderdeel.${l.id}` } } : { sleutel: "samen.ladePassen.kop" },
       uitleg: { sleutel: "samen.ladePassen.uitleg" },

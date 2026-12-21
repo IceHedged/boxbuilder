@@ -251,11 +251,22 @@ export function inv5(r: TemplateResultaat): string[] {
     const nuAlle = (r.scharnieren?.length ?? 0) > 0 && stand.open > 0 ? standVan(r, stand, karton) : karton;
     // MR29: een dekseltje gaat omhoog als het deksel weg is en de kast open staat
     const naDeksel = (r.scharnieren?.length ?? 0) > 0 ? standVan(r, { ...stand, open: 1 }, karton) : karton;
+    // LN2, B5 (0.9.5): een losse bak met een lade (`bak.<pad>`) gaat omhoog met zijn inhoud en de lade dicht, als het
+    // deksel weg is en de kast open staat; de lade (`naBak`) schuift uit als de bak boven is
+    const metLade = (id: string) => lades.filter((x) => x.naBak === id).flatMap((x) => x.blokken);
+    const bakBoven = (id: string): Blok3D[] => {
+      const bak = lades.find((x) => x.id === id);
+      const ids = new Set([...(bak?.blokken ?? []), ...metLade(id)]);
+      const d = bak ? (open.lades[bak.id] ?? 0) * bak.afstand : 0;
+      const m = bak ? schuifMat([bak.richting[0] * d, bak.richting[1] * d, bak.richting[2] * d]) : undefined;
+      return naDeksel.filter((b) => !losIds.has(b.id)).map((b) => (m && ids.has(b.id) ? transformeer(b, m) : b));
+    };
+    const bakIds = new Set(lades.flatMap((x) => (x.naBak ? [x.naBak] : [])));
     for (const l of lades) {
       const afstand = (open.lades[l.id] ?? 0) * l.afstand;
-      const heen = new Set(l.blokken);
+      const heen = new Set(bakIds.has(l.id) ? [...l.blokken, ...metLade(l.id)] : l.blokken);
       const terug = new Set(l.tegen ?? []);
-      const nu = l.naDeksel ? naDeksel.filter((b) => !losIds.has(b.id)) : nuAlle;
+      const nu = l.naBak ? bakBoven(l.naBak) : l.naDeksel || bakIds.has(l.id) ? naDeksel.filter((b) => !losIds.has(b.id)) : nuAlle;
       const rest = nu.filter((b) => !heen.has(b.id) && !terug.has(b.id));
       const fout =
         baanFout(nu.filter((b) => heen.has(b.id)), rest, l.richting, afstand) ??
@@ -302,7 +313,8 @@ export function inv7Doos(r: TemplateResultaat): string[] {
   if (plan.length === 0) return [];
   const openingen: OpeningInRuimte[] = [];
   for (const op of plan) {
-    const id = WAND[op.kant];
+    // LN1 (0.9.5): een opening in de wand van een losse bak (`gastheer`): de stroken van die wand
+    const id = op.gastheer?.blok ?? WAND[op.kant];
     const lade = (r.lades ?? []).find((l) => l.id === op.pad || l.id === `schuif.${op.pad}`); // H27.25, SF4: het schuifdeksel schuift door de lage wand
     const deur = (r.scharnieren ?? []).find((s) => s.id === `deurtje.${op.pad}`);
     const draait = deur ? new Set(deur.blokken) : undefined;

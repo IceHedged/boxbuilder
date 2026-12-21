@@ -134,8 +134,10 @@ describe("LC1, MR26, LC2 (stap L): een lade in een vak van de eigen ruimte", () 
   it("DR10, LC2: de cel met de eigen ruimte zelf heeft geen lade: weigert (zoals in 0.8.6, stap D)", () => {
     weigert(zonderBoven(), g({ soort: "lade" }), "0.0.1", "ladeVakken");
   });
-  it("LC1 (c): een cel in een losse bak blijft geweigerd", () => {
-    weigert(voorbeeld("naaidoos"), g({ soort: "lade" }), "0.0.1/0.0.0", "ladeInBak");
+  // 0.9.5, LN1, LN3 (V454): ladeInBak vervalt; een lade in een losse bak mag nu, maar in de Naaidoos (één niveau, lussen)
+  // ligt het dek van de lade minder dan 15 onder de rand: nog steeds geweigerd, nu met ladeBakDek
+  it("LC1 (c), LN3: een cel in de losse bak van de Naaidoos blijft geweigerd (ladeBakDek)", () => {
+    weigert(voorbeeld("naaidoos"), g({ soort: "lade" }), "0.0.1/0.0.0", "ladeBakDek");
   });
   it("LC3: het ladevak: dwars de cel tussen de deksteunen, diepte van de buitenkant van de rechterwand tot het schot", () => {
     const d = doosMaten(doos());

@@ -1195,8 +1195,6 @@
   "weiger.ladeBuitenwand.remedie": "Choose a cell at the outer wall, or another side.",
   "weiger.ladeKast.reden": "The spine of the case is behind the box: no drawer can come out there.",
   "weiger.ladeKast.remedie": "Choose another side: front, left or right.",
-  "weiger.ladeInBak.reden": "A drawer sits in a cell of the box, not in a loose tray.",
-  "weiger.ladeInBak.remedie": "Choose a cell of the box at an outer wall.",
   "weiger.ladeInSchuifbak.reden": "A sliding tray slides over the dividers: it cannot hold a drawer.",
   "weiger.ladeInSchuifbak.remedie": "Turn off sliding for the tray, or choose a cell of the box.",
   "weiger.ladeBakDiep.reden": "A drawer sits only in a loose tray in a cell of the box, not in a tray in a tray, a small tray or a cell's own space.",

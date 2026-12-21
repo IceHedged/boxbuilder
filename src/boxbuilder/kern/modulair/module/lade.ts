@@ -16,6 +16,12 @@ import { knopBlok, maanPlaat, voegKnopToe } from "./greep";
 import { GROEP_LADE, type LadeSoort, type ModuleDelen, letter } from "./gedeeld";
 import { ladeInkepingen, vangerPast } from "./vanger";
 
+/** LN2, V445 (0.9.5): het voorvoegsel van de beweging van een losse bak met een lade ("bak.<pad>"). */
+export const BAK_BEWEGING = "bak.";
+
+/** LN1 (0.9.5): de plaats van de wand per kant in de blokken van een bak (bakBlokken: A, B1 achter, B2 voor, C1 links, C2 rechts). */
+const BAKWAND: Record<Kant, number> = { achter: 1, voor: 2, links: 3, rechts: 4 };
+
 /** LC7: de schuifrichting van een lade per kant (−z = achter). */
 const RICHTING: Record<Kant, Vec3> = { voor: [0, 0, 1], achter: [0, 0, -1], rechts: [1, 0, 0], links: [-1, 0, 0] };
 
@@ -37,13 +43,14 @@ const r6 = (n: number) => Math.round(n * 1e6) / 1e6 + 0;
  * LC8: gelijke lades zijn één soort. De sleutel: maten, greep, straal, vakindeling, vanger en dikte; LR1–LR3 (0.9.5): en
  * de ruimte, alleen als die er is (G22: de sleutel van een lade zonder ruimte blijft gelijk). B7, FP2 (0.9.5): en de
  * maat en de dikte van de frontplaat, alleen als die er is (twee gelijke lades met verschillende frontplaten zijn twee
- * soorten).
+ * soorten). LN1 (0.9.5): een lade in een losse bak: en de bak, alleen dan (een lade in een bak en een gelijke in de doos, of
+ * in een andere bak, zijn twee soorten).
  */
 export function ladeSoorten<C extends { cel: CelMaten }>(cellen: C[]): { sleutel: string; cellen: C[]; id: string }[] {
   const soorten: { sleutel: string; cellen: C[] }[] = [];
   for (const c of cellen) {
     const l = c.cel.lade!;
-    const sleutel = `${l.maten.lengte}|${l.maten.hoogte}|${l.maten.diepte}|${l.bron.greep ?? "lusje"}|${l.bron.greep === "halveMaan" ? (l.bron.straal?.waarde ?? HALVE_MAAN) : ""}|${JSON.stringify(l.bron.vakindeling ?? EEN_VAK)}|${JSON.stringify(l.bron.vanger ?? null)}|${l.bron.dikte ?? ""}${l.bron.ruimte ? `|r${JSON.stringify(l.bron.ruimte)}` : ""}${l.frontplaat ? `|f${r6(l.frontplaat.gebied.x1 - l.frontplaat.gebied.x0)}x${r6(l.frontplaat.gebied.y1 - l.frontplaat.gebied.y0)}x${l.frontplaat.dikte}` : ""}`;
+    const sleutel = `${l.maten.lengte}|${l.maten.hoogte}|${l.maten.diepte}|${l.bron.greep ?? "lusje"}|${l.bron.greep === "halveMaan" ? (l.bron.straal?.waarde ?? HALVE_MAAN) : ""}|${JSON.stringify(l.bron.vakindeling ?? EEN_VAK)}|${JSON.stringify(l.bron.vanger ?? null)}|${l.bron.dikte ?? ""}${l.bron.ruimte ? `|r${JSON.stringify(l.bron.ruimte)}` : ""}${l.frontplaat ? `|f${r6(l.frontplaat.gebied.x1 - l.frontplaat.gebied.x0)}x${r6(l.frontplaat.gebied.y1 - l.frontplaat.gebied.y0)}x${l.frontplaat.dikte}` : ""}${l.bak ? `|b${l.bak.sleutel}` : ""}`;
     const s = soorten.find((x) => x.sleutel === sleutel);
     if (s) s.cellen.push(c);
     else soorten.push({ sleutel, cellen: [c] });
@@ -64,7 +71,9 @@ export function ladeAssen(c: LadeCel, t: number, p: number): { langsZ: boolean; 
   const kant = lc.kant;
   const langsZ = kant === "voor" || kant === "achter";
   // de voorkant (karton) van de lade = de buitenkant van de wand; dwars midden in de cel; in de hoogte midden in het vak
-  const F = kant === "voor" ? o[2] + c.netto.breedte + p + t : kant === "achter" ? o[2] - p - t : kant === "rechts" ? o[0] + c.netto.lengte + p + t : o[0] - p - t;
+  // LN1 (0.9.5): in een losse bak de wand van de bak, met zijn dikte
+  const tw = lc.bak?.dikte ?? t;
+  const F = kant === "voor" ? o[2] + c.netto.breedte + p + tw : kant === "achter" ? o[2] - p - tw : kant === "rechts" ? o[0] + c.netto.lengte + p + tw : o[0] - p - tw;
   const inwaarts = kant === "voor" || kant === "rechts" ? -1 : 1;
   // OP3 (stap I): volgt de lade een smallere opening, dan staat zij midden voor die opening (vak.van)
   const vakVan = lc.vak.van ?? ((langsZ ? cel.netto.lengte : cel.netto.breedte) - lc.vak.lengte) / 2;
@@ -131,7 +140,16 @@ export function bouwLades(cellen: LadeCel[], uit: ModuleDelen, t: number, p: num
       // FP1: LF met de dikte op de reeks van die dikte (27.23); de maat uit FP2 (al op 0,5)
       ...(fp ? [{ ...plaat(codes.F!, r6(fp.gebied.x1 - fp.gebied.x0), r6(fp.gebied.y1 - fp.gebied.y0), "overig", n), dikte: fp.dikte }] : []),
     );
-    const soort: LadeSoort = { id, codes, maten: eerste, exemplaren: [], lusje: (eerste.bron.greep ?? "lusje") === "lusje", ...(eerste.bron.greep === "knop" ? { knop: knopMaat(eerste.bron.knop) } : {}), ...(fp ? { frontplaat: { id: id.replace(/^lade/, "frontplaat"), lengte: r6(fp.gebied.x1 - fp.gebied.x0), hoogte: r6(fp.gebied.y1 - fp.gebied.y0), dikte: fp.dikte } } : {}) };
+    // LN1, MR24 (0.9.5): de losse bak waarin de lade staat (de soort van de bak en zijn exemplaar met zijn wanden)
+    const bakVan = (pad: string) => {
+      for (const b of uit.plan.bakken) {
+        const ex = b.exemplaren.find((x) => x.pad === pad);
+        if (ex) return { soort: b, ex };
+      }
+      return undefined;
+    };
+    const gastBak = eerste.bak ? bakVan(eerste.bak.pad) : undefined;
+    const soort: LadeSoort = { id, codes, maten: eerste, exemplaren: [], lusje: (eerste.bron.greep ?? "lusje") === "lusje", ...(eerste.bron.greep === "knop" ? { knop: knopMaat(eerste.bron.knop) } : {}), ...(fp ? { frontplaat: { id: id.replace(/^lade/, "frontplaat"), lengte: r6(fp.gebied.x1 - fp.gebied.x0), hoogte: r6(fp.gebied.y1 - fp.gebied.y0), dikte: fp.dikte } } : {}), ...(gastBak ? { gastheer: gastBak.soort.id } : {}) };
     const ids: { front: string; voorwand: string; achter: string; zij: [string, string]; bodem: string }[] = [];
     const schotIds: string[] = [];
     let schotPapier: { code: string; lengte: number; breedte: number; aantal: number }[] = [];
@@ -230,10 +248,14 @@ export function bouwLades(cellen: LadeCel[], uit: ModuleDelen, t: number, p: num
       const knopIds = knop ? [knop.id] : [];
       // LC7: de lade schuift langs haar kant over haar hele diepte; GP1: zonder lusje bij een andere greep
       const fpIds = fpBlok ? [fpBlok.id] : [];
-      uit.lades.push({ id: cel.pad, blokken: [...eigen.map((b) => b.id), ...fpIds, ...schotten.map((z) => z.id), ...knopIds], richting: RICHTING[kant], afstand: D, ...(soort.lusje ? {} : { zonderLusje: true as const }) });
+      // LN2, V445 (0.9.5): een lade in een losse bak schuift pas als de bak boven is (volgorde 2): `naBak`
+      uit.lades.push({ id: cel.pad, blokken: [...eigen.map((b) => b.id), ...fpIds, ...schotten.map((z) => z.id), ...knopIds], richting: RICHTING[kant], afstand: D, ...(soort.lusje ? {} : { zonderLusje: true as const }), ...(lc.bak ? { naBak: `${BAK_BEWEGING}${lc.bak.pad}` } : {}) });
       soort.exemplaren.push({ pad: cel.pad, kant, blokken: [...eigen.map((b) => b.id), ...knopIds], vak: c.vak, niveau: cel.niveau + 1, vol: lc.vol, ...(fpBlok ? { frontplaat: fpBlok.id } : {}) });
       // LC4, OP2: de wand aan de kant van de lade krijgt de opening
-      (uit.plan.openingen ??= []).push({ kant, pad: cel.pad, z0: lc.opening.z0, z1: lc.opening.z1, wand: lc.wand, strookOnder: lc.strookOnder, strookBoven: lc.strookBoven, soort: lc.soort, ...(lc.gebied && !lc.vol ? { gebied: lc.gebied } : {}) });
+      // LN1, V444 (0.9.5): in een losse bak de wand van de bak (MB of MC; de blokken van de bak: A, B1, B2, C1, C2)
+      const inBak = lc.bak ? bakVan(lc.bak.pad) : undefined;
+      const gastheer = inBak && lc.bak ? { pad: lc.bak.pad, blok: inBak.ex.blokken[BAKWAND[kant]]!, vlak: inBak.soort.id, dikte: lc.bak.dikte } : undefined;
+      (uit.plan.openingen ??= []).push({ kant, pad: cel.pad, z0: lc.opening.z0, z1: lc.opening.z1, wand: lc.wand, strookOnder: lc.strookOnder, strookBoven: lc.strookBoven, soort: lc.soort, ...(lc.gebied && !lc.vol ? { gebied: lc.gebied } : {}), ...(gastheer ? { gastheer } : {}) });
     });
     // H11.5, BK2: de bekleding van de lade (buiten, binnen, front), per exemplaar haar eigen vel (BR1, N56)
     // GP3, BK4 (stap K): de halve maan is een boog in de bovenrand van de voorwand in het buitenvel

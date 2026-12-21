@@ -1195,8 +1195,6 @@
   "weiger.ladeBuitenwand.remedie": "Kies een cel aan de buitenwand, of een andere kant.",
   "weiger.ladeKast.reden": "Achter de doos zit de rug van de kast: daar kan geen lade uit.",
   "weiger.ladeKast.remedie": "Kies een andere kant: voor, links of rechts.",
-  "weiger.ladeInBak.reden": "Een lade staat in een cel van de doos, niet in een losse bak.",
-  "weiger.ladeInBak.remedie": "Kies een cel van de doos aan een buitenwand.",
   "weiger.ladeInSchuifbak.reden": "Een schuifbak schuift over de schotten: er kan geen lade in.",
   "weiger.ladeInSchuifbak.remedie": "Zet de schuif van de bak uit, of kies een cel van de doos.",
   "weiger.ladeBakDiep.reden": "Een lade staat alleen in een losse bak in een cel van de doos, niet in een bak in een bak, een bakje of een eigen ruimte.",

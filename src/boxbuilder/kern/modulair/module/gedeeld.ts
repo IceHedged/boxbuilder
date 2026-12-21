@@ -300,6 +300,8 @@ export interface LadeSoort {
   knop?: { doorsnee: number; hoogte: number };
   /** FP1–FP3 (0.9.5): de frontplaat: het onderdeel ("frontplaat", "frontplaat2" …), haar maat (FP2) en dikte. */
   frontplaat?: { id: string; lengte: number; hoogte: number; dikte: number };
+  /** LN1, MR24 (0.9.5): de lade staat in een losse bak: het onderdeel van die bak ("losseBak" …); ontbreekt = de doos. */
+  gastheer?: string;
 }
 
 /** LC4, OP2 (bouwplan 0.8.6): een wand met een volle opening: de wandplaat wordt een strook boven (en onder). */
@@ -319,6 +321,12 @@ export interface WandOpening {
   gebied?: Gebied;
   /** DT4, N54 (stap J): het gat van een deurtje: de scharnierzijde (van buiten gezien) heeft geen flap; het linnen ligt daar. */
   scharnier?: DeurScharnier;
+  /**
+   * LN1, V444 (0.9.5): de opening ligt in een wand van een losse bak (MB of MC), niet in de doos: het pad van de cel met de
+   * bak, het blok van de wand, het onderdeel van de bak (zijn bekledingsvlakken `<vlak>.buiten` en `.binnen`) en de dikte
+   * van de bak. Ontbreekt = een wand van de doos.
+   */
+  gastheer?: { pad: string; blok: string; vlak: string; dikte: number };
 }
 
 /** DT1–DT7 (bouwplan 0.8.6): één deurtje in een cel van de doos. */
@@ -539,4 +547,15 @@ export const TEGENOVER: Record<Kant, Kant> = { achter: "voor", voor: "achter", l
 export function leesStap(pad: string): { voor: string; rij: number; vak: number; niveau: number } | undefined {
   const m = /^(.*\/)?(\d+)\.(\d+)\.(\d+)$/.exec(pad);
   return m ? { voor: m[1] ?? "", rij: Number(m[2]), vak: Number(m[3]), niveau: Number(m[4]) } : undefined;
+}
+
+/** De ruimte boven de rand van de gastheer waar een bak bij "Uit elkaar" komt te hangen; LN2, B4 (0.9.5): en waar een bak met een lade heen gaat. */
+export const LUCHT = 12;
+
+/** Alles wat met een bak meegaat: de bak zelf en wat erin staat (schotten, steunen, lussen, bakken, losse wanden). */
+export function inBak(b: Blok3D, bak: Pick<BakPlaats, "min" | "max">, wandIds: ReadonlySet<string> = new Set()): boolean {
+  if (![GROEP_LOSSE_BAK, GROEP_LUS, GROEP_STEUN, "schot"].includes(b.groep) && !wandIds.has(b.id)) return false;
+  const x = (b.min[0] + b.max[0]) / 2;
+  const z = (b.min[2] + b.max[2]) / 2;
+  return x > bak.min[0] && x < bak.max[0] && z > bak.min[2] && z < bak.max[2] && b.min[1] >= bak.min[1] - 1e-6;
 }

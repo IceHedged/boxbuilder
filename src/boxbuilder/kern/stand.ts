@@ -51,6 +51,20 @@ export function standBij(r: Pick<Beweging, "scharnieren" | "lades">, t: number):
   // Stap J (de Doos met luikjes): zonder deksel en zonder kast gaat er niets eerst open; dan bewegen de kleppen en het
   // deurtje meteen, zoals in de 3D-weergave (AZ4: voorblad open = 3D open).
   const scharnieren = r.scharnieren ?? [];
+  // LN2, B5 (0.9.5): met een lade in een losse bak drie fasen: (1) t 0–1/3 het deksel, de kast, de scharnieren en de
+  // dekseltjes; (2) t 1/3–2/3 de bak omhoog (`bak.<pad>`); (3) t 2/3–1 de lade 60 % uit. Alleen dan (G22).
+  if (lades.some((l) => l.naBak)) {
+    const fase = (k: number) => Math.min(1, Math.max(0, 3 * t - k));
+    const [f1, f2, f3] = [fase(0), fase(1), fase(2)];
+    const bakken = new Set(lades.flatMap((l) => (l.naBak ? [l.naBak] : [])));
+    const hoek = (lijst: Scharnier[], open: number) => Object.entries(scharnierHoeken(lijst, open)).map(([id, h]) => [id, (lijst.find((s) => s.id === id)!.hoek === 0 ? 0 : h / lijst.find((s) => s.id === id)!.hoek) + 0] as const);
+    return {
+      open: f1,
+      lades: Object.fromEntries(lades.map((l) => [l.id, bakken.has(l.id) ? f2 : l.naBak ? LADE_OPEN * f3 : l.naDeksel ? f1 : heelUit(l) ? t : LADE_OPEN * t])),
+      deksel: f1,
+      ...(scharnieren.length ? { scharnieren: Object.fromEntries(hoek(scharnieren, f1)) } : {}),
+    };
+  }
   const ietsEerst = scharnieren.some((s) => !s.module) || ("blokken" in r && losDeksel(r as Beweging).length > 0);
   if ((scharnieren.some((s) => s.module) || lades.some((l) => l.naDeksel)) && ietsEerst) {
     const eerst = Math.min(1, 2 * t);
@@ -146,6 +160,7 @@ export function standMatrices(r: Beweging, stand: Stand): Map<string, Mat> {
   const vanBlok = new Map<string, Scharnier>();
   for (const s of scharnieren) for (const b of s.blokken) vanBlok.set(b, s);
   const ladeVan = new Map<string, { l: Ladebeweging; teken: number }>();
+  const perLade = new Map((r.lades ?? []).map((l) => [l.id, l]));
   for (const l of r.lades ?? []) {
     for (const b of l.blokken) ladeVan.set(b, { l, teken: 1 });
     for (const b of l.tegen ?? []) ladeVan.set(b, { l, teken: -1 });
@@ -164,6 +179,10 @@ export function standMatrices(r: Beweging, stand: Stand): Map<string, Mat> {
     if (lade) {
       const f = (stand.lades[lade.l.id] ?? 0) * lade.l.afstand * lade.teken;
       if (f !== 0) m = matMaal(schuifMat([lade.l.richting[0] * f, lade.l.richting[1] * f, lade.l.richting[2] * f]), m);
+      // LN2, B5 (0.9.5): een lade in een losse bak gaat eerst met de bak mee omhoog
+      const bak = lade.l.naBak ? perLade.get(lade.l.naBak) : undefined;
+      const fb = bak ? (stand.lades[bak.id] ?? 0) * bak.afstand : 0;
+      if (bak && fb !== 0) m = matMaal(schuifMat([bak.richting[0] * fb, bak.richting[1] * fb, bak.richting[2] * fb]), m);
     }
     if (dm && deksel.has(id)) m = matMaal(dekselMatrix(dm, stand.deksel), m);
     uit.set(b.id, m);

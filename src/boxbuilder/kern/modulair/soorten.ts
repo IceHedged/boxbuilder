@@ -10,6 +10,7 @@ import { doosMaten } from "./cellen";
 import { GASTHEER, type ModuleSamen, type ModuleSoort, type ModuleUitvoer } from "./contract";
 import { GROEP_LUS } from "./modules";
 import { TEGENOVER } from "./module/gedeeld";
+import { BAK_BEWEGING } from "./module/lade";
 import { pasToe, type Gereedschap } from "./gereedschap";
 import type { Uitsnede } from "../bouwstenen/inzet";
 import { DEK_PAS } from "./pasregels";
@@ -77,13 +78,16 @@ function bakUitvoer(o: Ontwerp): ModuleUitvoer {
   const soorten = r.modulair?.bakken ?? [];
   const codes = new Set(soorten.flatMap((b) => [b.codes.A, b.codes.B, b.codes.C]));
   const eerste = soorten[0]?.exemplaren[0];
+  const deel = deelVan({ r, ids: soorten.map((b) => b.id) }, () => [0, -1, 0]);
+  const eigen = new Set(deel.blokken.map((b) => b.id));
   return {
     karton: r.karton.filter((d) => codes.has(d.code)),
     afgeleid: eerste ? { [MAAT_SPELING]: Math.max(eerste.speling.lengte, eerste.speling.breedte) } : {},
     // MR24: de bak zakt recht in zijn cel
-    ...deelVan({ r, ids: soorten.map((b) => b.id) }, () => [0, -1, 0]),
+    ...deel,
     // MR19: de beweging van de schuifbak (schuifweg) komt met de bediening (stap I)
-    beweging: [],
+    // LN2, V445 (0.9.5): een bak met een lade gaat omhoog (`bak.<pad>`, volgorde 1), met alleen zijn eigen blokken
+    beweging: schuiven(r, soorten.flatMap((b) => b.exemplaren.map((e) => `${BAK_BEWEGING}${e.pad}`))).map((w) => (w.soort === "schuif" ? { ...w, schuif: { ...w.schuif, blokken: w.schuif.blokken.filter((id) => eigen.has(id)) } } : w)),
     grepen: [],
     maatlijnen: [],
     meldingen: r.meldingen.filter((m) => LOSSE_BAK.meldingen.some((x) => x.code === m.code)),
@@ -98,7 +102,8 @@ export const MAAT_KNOP = { doorsnee: "knopDoorsnee", hoogte: "knopHoogte" } as c
 export const MAAT_LADESPELING = "ladeSpeling";
 
 /** MR29: een schuif van een module; AR3 (6): binnen de module sluit zij als eerste (1). */
-const schuiven = (r: TemplateResultaat, ids: string[]): ModuleUitvoer["beweging"] => (r.lades ?? []).filter((l) => ids.includes(l.id)).map((schuif) => ({ soort: "schuif" as const, schuif, volgorde: 1 }));
+// LN2, B5 (0.9.5): een lade in een losse bak (`naBak`) schuift pas als de bak boven is: volgorde 2
+const schuiven = (r: TemplateResultaat, ids: string[]): ModuleUitvoer["beweging"] => (r.lades ?? []).filter((l) => ids.includes(l.id)).map((schuif) => ({ soort: "schuif" as const, schuif, volgorde: schuif.naBak ? 2 : 1 }));
 
 /** DK1–DK10 (bouwplan 0.8.6): de vaste dekken (tussenbodem, dichte bovenkant). */
 function dekUitvoer(o: Ontwerp): ModuleUitvoer {
@@ -173,6 +178,17 @@ function ladeMetRuimte(): Ontwerp {
 }
 
 /** FP1–FP3 (0.9.5): de Sieradendoos met een frontplaat (standaard 3) en een knop erop (GP4). */
+/** LN1 (0.9.5): de Naaidoos met een niveau in de bak van vak 1 en een lade rechts daarin (de lade in een losse bak). */
+function ladeInBak(): Ontwerp {
+  let o = voorbeeld("naaidoos");
+  for (const g of [{ soort: "niveau" }, { soort: "lade", kant: "rechts" }] as Gereedschap[]) {
+    const n = pasToe(o, g, "0.0.1/0.0.0");
+    if ("reden" in n) throw new Error(`LN1: het voorbeeld wordt geweigerd: ${n.reden}`);
+    o = n;
+  }
+  return o;
+}
+
 function ladeMetFrontplaat(): Ontwerp {
   let o = voorbeeld("sieradendoos");
   for (const g of [{ soort: "frontplaat" }, { soort: "greep", greep: "knop" }] as Gereedschap[]) {
@@ -296,7 +312,7 @@ export const LOSSE_BAK: ModuleSoort<Ontwerp> = {
   id: "losseBak",
   naam: "module.losseBak",
   bereken: bakUitvoer,
-  voorbeelden: [voorbeeld("naaidoos"), voorbeeld("schrijfdoos"), voorbeeld("bakInBak"), metNiveau1(voorbeeld("naaidoos"), 82)],
+  voorbeelden: [voorbeeld("naaidoos"), voorbeeld("schrijfdoos"), voorbeeld("bakInBak"), metNiveau1(voorbeeld("naaidoos"), 82), ladeInBak()],
   begrippen: { [MAAT_SPELING]: { begrip: "speling", plaats: "binnen" } },
   teksten: ["beeld.bakOpSteunen", "beeld.bakInVak", "beeld.bakPast", "beeld.schuifbakPast", "beeld.lusLijm", "beeld.lusLijmVolgende", "beeld.lusAan"],
   meldingen: [
@@ -308,7 +324,7 @@ export const LOSSE_BAK: ModuleSoort<Ontwerp> = {
     // MR20, V39 (bouwplan 0.8.6): lussen onder een vast dek
     { code: "kader-lussen", remedie: "melding.kader-lussen.remedie" },
   ],
-  tests: ["tests/h27-modulair.test.ts", "tests/h27-modules.test.ts"],
+  tests: ["tests/h27-modulair.test.ts", "tests/h27-modules.test.ts", "tests/h27-095-bak.test.ts"],
 };
 
 /** H27, DK1–DK10 (bouwplan 0.8.6): het vaste dek: de tussenbodem en de dichte bovenkant. */
@@ -330,7 +346,7 @@ export const LADE: ModuleSoort<Ontwerp> = {
   bereken: ladeUitvoer,
   // LR1–LR3 (0.9.5): de Sieradendoos met een ruimte in de lade: twee vakken, in elk vak een bakje (LR1 a)
   // FP1–FP3 (0.9.5): de Sieradendoos met een frontplaat en een knop
-  voorbeelden: [voorbeeld("sieradendoos"), ladeMetRuimte(), ladeMetFrontplaat()],
+  voorbeelden: [voorbeeld("sieradendoos"), ladeMetRuimte(), ladeMetFrontplaat(), ladeInBak()],
   begrippen: { [MAAT_LADESPELING]: { begrip: "speling", plaats: "binnen" }, [MAAT_KNOP.doorsnee]: { begrip: "lengte" }, [MAAT_KNOP.hoogte]: { begrip: "y" } },
   teksten: ["beeld.ladeLoopt", "beeld.lusje", "beeld.lusjeDoor", "beeld.lusjeSnede", "beeld.lusjeVast", "beeld.knop"],
   meldingen: [
@@ -339,7 +355,7 @@ export const LADE: ModuleSoort<Ontwerp> = {
     // LR2, V448 (0.9.5): de inhoud van de lade past niet (één melding per lade)
     { code: "ladeInhoud", remedie: "melding.ladeInhoud.remedie" },
   ],
-  tests: ["tests/h27-lade.test.ts", "tests/h27-bediening-g.test.ts", "tests/h27-095-ruimte.test.ts", "tests/h27-095-frontplaat.test.ts"],
+  tests: ["tests/h27-lade.test.ts", "tests/h27-bediening-g.test.ts", "tests/h27-095-ruimte.test.ts", "tests/h27-095-frontplaat.test.ts", "tests/h27-095-bak.test.ts"],
 };
 
 /** H27, KP1–KP9, GP2, GP4 (bouwplan 0.8.6): het dekseltje en de klep (met lipje of knop). */

@@ -244,8 +244,9 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
         const l = n.lade.maten;
         if (l.hoogte < LADE_KADER.hoogte - eps || l.lengte < LADE_KADER.lengte - eps) uit.push({ code: "lade", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, lengte: l.lengte, hoogte: l.hoogte, minLengte: LADE_KADER.lengte, minHoogte: LADE_KADER.hoogte } });
         // MR28 (V30): bij de basis bak met deksel ligt de opening ten hoogste op (Hi + t) − (hd − t) − 1
+        // LN1, V444 (0.9.5): niet in een losse bak (de bak is al uit de doos als de lade opent, LN2)
         const m = o.modulair ?? STANDAARD_MODULAIR;
-        if (m.basis === "bak" && m.deksel) {
+        if (m.basis === "bak" && m.deksel && !n.lade.bak) {
           const max = n.lade.wand.hoogte - (dekselHoogte(o) - t) - 1;
           if (n.lade.opening.z1 > max + eps) uit.push({ code: "ladeDeksel", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, opening: n.lade.opening.z1, max } });
         }

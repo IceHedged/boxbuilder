@@ -9,7 +9,9 @@ import type { Uitsnede } from "../bouwstenen/inzet";
 import type { Voorwerp } from "../bouwstenen/uitsnede";
 import { plateauPlaat, plateauUitsnede } from "./module/plateau";
 import { alleRuimtes, BAK_GREPEN, bakGreep, bakIn, celOp, deurIn, DIKTEN, inzetIn, plateauIn, herindeel, KADERS, DEK_GREPEN, dekGrepen, FRONTPLAAT_DIKTE, LADE_GREPEN, LADE_KANTEN, ladeIn, leesPad, legeRuimte, maakPad, niveausVan, ruimteIn, ruimteOp, STANDAARD_MODULAIR, wijzigNiveaus, wijzigRuimte, type Lade, type BakGreep, type Dek, type DekGreep, type Deur, type DeurGreep, type DeurScharnier, type KlepStop, type DragerSoort, type DragerZijden, type Inzet, type Kant, type KnopMaat, type LadeGreep, type LosseBak, type ModuleMagneet, type Modulair, type Niveau, type Ruimte, type VrijGat, type Acrylspiegel, type DekVenster, type Plateau } from "./boom";
-import { alleRuimteMaten, buitenwanden, cellenVan, doosMaten, vakInDoos } from "./cellen";
+import { alleRuimteMaten, buitenwanden, cellenVan, doosMaten, vakInDoos, type CelMaten, type RuimteMaten } from "./cellen";
+import { LUS } from "./module/gedeeld";
+import { HALVE_MAAN } from "../bouwstenen/uitsparing";
 import { celHaaks, MAGNEET_CEL, vrijeZijde } from "./module/klep";
 import { MAGNEET_STANDAARD } from "../bouwstenen/magneet";
 import { berekenTemplate } from "../templates";
@@ -717,6 +719,13 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
   // van een kast voor de opening zet (Basis), wordt geweigerd
   const moduleAl = moduleFouten(o);
   for (const [cel, w] of moduleFouten(uit)) if (!moduleAl.has(cel)) return w;
+  // LN1–LN3, V444–V446 (0.9.5; MR22): de regels van een lade in een losse bak gelden ook na een ander gereedschap (de
+  // schuif aan, de greep geen, een vast dek op de bak, het niveau boven de lade weg, een knop …). Wat al zo was, telt niet.
+  const bakNa = ladeInBakFouten(uit);
+  if (bakNa.size) {
+    const bakAl = ladeInBakFouten(o);
+    for (const [k, w] of bakNa) if (!bakAl.has(k)) return w;
+  }
   // V120 (stap M, voorstel): een dekseltje of klep op een losse bak onder een vast dek kan niet open (INV5)
   const dekAl = dekOnderDek(o);
   const dekFout = dekOnderDek(uit).find((pad) => !dekAl.includes(pad));
@@ -930,6 +939,107 @@ function normaliseerCel(m: Modulair, pad: string): Modulair {
 }
 
 /**
+ * LN1, B2 (bouwplan 0.9, 0.9.5): de losse bak om de cel op `pad`: de eerste bak op de weg ernaartoe (zijn pad en de bak)
+ * en `diep`: er ligt meer dan één laag om de cel (een bak in een bak, een bak in een eigen ruimte, een bakje). Geen bak
+ * op de weg: undefined.
+ */
+function bakRond(m: Modulair, pad: string): { pad: string; bak: LosseBak; diep: boolean } | undefined {
+  const stappen = leesPad(pad);
+  if (!stappen || stappen.length < 2) return undefined;
+  let ruimte: Ruimte | undefined = m.ruimte;
+  let eerste: { pad: string; bak: LosseBak } | undefined;
+  for (let i = 0; i < stappen.length - 1; i++) {
+    const s = stappen[i]!;
+    const n: Niveau | undefined = ruimte ? niveausVan(ruimte, s.rij, s.vak)[s.niveau] : undefined;
+    if (!n) return undefined;
+    const bak = bakIn(n);
+    if (bak && !eerste) eerste = { pad: maakPad(stappen.slice(0, i + 1)), bak };
+    ruimte = ruimteIn(n);
+  }
+  return eerste ? { ...eerste, diep: stappen.length > 2 } : undefined;
+}
+
+/** LN1: ligt rij `rij` in of naast een losse wand (de losse wand i ligt tussen rij i en rij i + 1, zoals BE1)? */
+const naastLosseWand = (wanden: readonly number[] | undefined, rij: number) => (wanden ?? []).some((i) => rij === i || rij === i + 1);
+
+/** LN3, MR20, GP3: de korte wanden van de bak (de lussen of de duimuitsparing), zoals `bouwBakken`: C als A.lengte ≥ A.breedte. */
+const korteKanten = (bak: NonNullable<CelMaten["bak"]>): Kant[] => (bak.maten.bak.A.lengte >= bak.maten.bak.A.breedte ? ["links", "rechts"] : ["voor", "achter"]);
+
+/**
+ * LN1 (0.9.5): de bak in de cel `bakPad` van de doos en, in zijn ruimte, het vak en de maten van de cel `pad`. Geen bak
+ * (of de cel ligt niet direct in zijn ruimte): undefined.
+ */
+function bakCelIn(doos: RuimteMaten, bakPad: string, pad: string): { bak: NonNullable<CelMaten["bak"]>; ruimte: RuimteMaten; vak: { x: number; y: number; b: number; h: number }; cel: CelMaten } | undefined {
+  const bak = doos.vakken.flatMap((v) => v.niveaus).find((n) => n.pad === bakPad)?.bak;
+  if (!bak) return undefined;
+  for (const v of bak.ruimte.vakken) {
+    const cel = v.niveaus.find((n) => n.pad === pad);
+    if (cel) return { bak, ruimte: bak.ruimte, vak: { x: v.x, y: v.y, b: v.b, h: v.h }, cel };
+  }
+  return undefined;
+}
+
+/**
+ * LN1–LN3, V444–V446 (bouwplan 0.9, 0.9.5): de lades in een losse bak die een regel van LN1 of LN3 breken, met een sleutel
+ * per lade en regel (`pad|code`): ladeBakDiep, ladeInSchuifbak, ladeLosseWand, ladeBakGreep, ladeBakOnderDek, frontplaatBak
+ * (FP1), ladeBakKnop, ladeBuitenwand (MR26 met de netto maat van de bak), ladeGreepwand en ladeBakDek (de bovenkant van het
+ * beklede dek boven de lade ten minste 15 onder de rand bij lussen (MR20: de lus is 15 op de wand gelijmd), ten minste de
+ * straal bij een duimuitsparing). Zonder lade in een bak: niets (en geen `doosMaten`).
+ */
+function ladeInBakFouten(o: Ontwerp): Map<string, Weigering> {
+  const uit = new Map<string, Weigering>();
+  const m = o.modulair;
+  if (!m) return uit;
+  const lades: { pad: string; lade: Lade; rond: NonNullable<ReturnType<typeof bakRond>> }[] = [];
+  for (const r of alleRuimtes(m)) {
+    // (een lade in de ruimte van een lade: ladeRuimte, LR1)
+    if (r.pad === "" || r.lade) continue;
+    for (const [sleutel, niveaus] of Object.entries(r.ruimte.inhoud))
+      niveaus.forEach((n, i) => {
+        const lade = ladeIn(n);
+        if (!lade) return;
+        const pad = `${r.pad}/${sleutel}.${i}`;
+        const rond = bakRond(m, pad);
+        if (rond) lades.push({ pad, lade, rond });
+      });
+  }
+  if (lades.length === 0) return uit;
+  const doos = doosMaten(o);
+  const { t, p } = dikten(o);
+  const fout = (pad: string, code: string) => uit.set(`${pad}|${code}`, weiger(code));
+  for (const { pad, lade, rond } of lades) {
+    if (rond.diep) {
+      fout(pad, "ladeBakDiep");
+      continue;
+    }
+    const bak = rond.bak;
+    if (bak.schuif) fout(pad, "ladeInSchuifbak");
+    const stap = leesPad(pad)!.at(-1)!;
+    if (naastLosseWand(bak.ruimte.losseWanden, stap.rij)) fout(pad, "ladeLosseWand");
+    const greep = bakGreep(bak);
+    if (greep === "geen") fout(pad, "ladeBakGreep");
+    if (celOp(m, rond.pad)?.niveau.dek?.soort === "vast") fout(pad, "ladeBakOnderDek");
+    // FP1: de frontplaat steekt in de speling tussen de bak en de doos
+    if (lade.frontplaat) fout(pad, "frontplaatBak");
+    // LN3, MS1: de knop steekt in de speling van 1,1
+    if (lade.greep === "knop") fout(pad, "ladeBakKnop");
+    const x = bakCelIn(doos, rond.pad, pad);
+    if (!x) continue;
+    const w = buitenwanden(x.vak, x.ruimte.netto).find((y) => y.kant === lade.kant);
+    if (!w) fout(pad, "ladeBuitenwand");
+    else if (korteKanten(x.bak).includes(lade.kant)) fout(pad, "ladeGreepwand");
+    // LN3, V446: het beklede dek boven de lade (de bovenkant van de drager + p + het dek met zijn papier)
+    const dek = x.cel.dek;
+    if (dek && greep !== "geen") {
+      const boven = dek.basis + dek.top + p + (x.cel.bron.dek?.dikte ?? t) + 2 * p;
+      const grens = greep === "lussen" ? LUS.lijm : (bak.straal?.waarde ?? HALVE_MAAN);
+      if (boven > x.ruimte.Hr - grens + 1e-9) fout(pad, "ladeBakDek");
+    }
+  }
+  return uit;
+}
+
+/**
  * H27, LC1, LC2, MR26 (bouwplan 0.8.6, MD16): een lade in de cel op `pad`, aan de kant `kant`; zonder kant: de eerste
  * buitenwand die mag, in de volgorde voor, rechts, achter, links, na de kant van de lade die er al staat. Het gereedschap
  * zet er een vast dek boven (een tussenbodem, of op het bovenste niveau een dichte bovenkant) en, op niveau 2 of hoger,
@@ -938,26 +1048,42 @@ function normaliseerCel(m: Modulair, pad: string): Modulair {
 function metLade(o: Ontwerp, m: Modulair, pad: string, kant?: Kant): Modulair | Weigering {
   const cel = celOp(m, pad);
   if (!cel) return weiger("cel");
-  // LC1 (c): een cel in een losse bak staat niet aan een wand van de doos. K5, MR26 (stap L): een cel in de eigen ruimte
-  // van een cel van de doos (MD13) wel, als haar vak een buitenwand raakt; dieper (een eigen ruimte in een eigen
-  // ruimte) niet
-  if (cel.bakken > 0 && bakIn(celOp(m, pad.split("/")[0]!)?.niveau)) return weiger("ladeInBak");
-  if (cel.bakken > 1) return weiger("ladeVakken");
+  // LC1 (c), LN1, V444 (0.9.5): een lade in een cel van een losse bak, als die bak in een cel van de doos staat (B2) en
+  // geen schuifbak is (MR19); een bak in een bak, een bak in een eigen ruimte of een bakje: ladeBakDiep. K5, MR26 (stap
+  // L): een cel in de eigen ruimte van een cel van de doos (MD13) ook, als haar vak een buitenwand raakt; dieper (een
+  // eigen ruimte in een eigen ruimte) niet
+  const inBak = bakRond(m, pad);
+  if (inBak?.diep) return weiger("ladeBakDiep");
+  if (inBak?.bak.schuif) return weiger("ladeInSchuifbak");
+  if (!inBak && cel.bakken > 1) return weiger("ladeVakken");
   if (bakIn(cel.niveau)) return weiger("celVol");
   if (inzetIn(cel.niveau)) return weiger("celInzet");
   // BE1, V379: geen lade in een cel met een plateau
   if (plateauIn(cel.niveau)) return weiger("celPlateau");
   // DR10, LC2: een cel met een eigen ruimte heeft geen lade
   if (cel.niveau.ruimte) return weiger("ladeVakken");
+  if (inBak) {
+    // LN1: niet in of naast een losse wand van de bak (27.25: zij schuift in een gleuf van de bak)
+    if (naastLosseWand(cel.ruimte.losseWanden, cel.stap.rij)) return weiger("ladeLosseWand");
+    // LN3, GP1: de bak moet eruit: lussen of een duimuitsparing
+    if (bakGreep(inBak.bak) === "geen") return weiger("ladeBakGreep");
+    // LN3, DK7: niet onder een vast dek van de doos (de bak kan er niet uit)
+    if (celOp(m, inBak.pad)?.niveau.dek?.soort === "vast") return weiger("ladeBakOnderDek");
+  }
   const doos = doosMaten({ ...o, modulair: m });
-  const v = vakInDoos(doos, pad);
+  // LN1, MR26: in een bak rekent de kant met de wanden en de netto maat van de bak
+  const inRuimte = inBak ? bakCelIn(doos, inBak.pad, pad) : undefined;
+  const v = inBak ? inRuimte?.vak : vakInDoos(doos, pad);
   if (!v) return weiger("cel");
-  const wanden = buitenwanden(v, doos.netto);
+  const wanden = buitenwanden(v, inRuimte ? inRuimte.ruimte.netto : doos.netto);
   // de reden waarom een kant niet kan; undefined: hij kan
   const kanNiet = (k: Kant): Weigering | undefined => {
     const w = wanden.find((x) => x.kant === k);
     // LC1 (a), MR26
     if (!w) return weiger("ladeBuitenwand");
+    // LN3, MR20, GP3: in de korte wanden van de bak zitten de lussen of de duimuitsparing. LN1: LC1 (b) en MG19 (de rug
+    // van de kast) gelden niet in een bak: de bak is al uit de doos als de lade opent (LN2)
+    if (inRuimte) return korteKanten(inRuimte.bak).includes(k) ? weiger("ladeGreepwand") : undefined;
     // LC1 (b): de rug van de kast ligt voor de achterwand
     if (k === "achter" && m.basis === "scharnier") return weiger("ladeKast");
     // MG19 (bouwplan 0.8.7): de rug van de kast van de Magneetdoos
