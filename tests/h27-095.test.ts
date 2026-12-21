@@ -1,7 +1,7 @@
 // H27, 27.29 en 27.30 (bouwplan 0.9, ronde 0.9.4 "lades", versie 0.9.5; stap B): de regels LN1–LN3 (lade in een losse
 // bak), LR1–LR3 (ruimte in een lade), FP1–FP3 (frontplaat) en LK1–LK3 (lades boven elkaar). MT50: elk voorbeeld met
 // getallen wordt nagerekend, met de echte functies waar ze er zijn (bouwLade, losseBakMaten, cellenVan, de Ladekast O5)
-// en met de formule van de regel waar de code nog niet bestaat (stap C). Ook de voorlopige besluiten V443–V457, het
+// en met de formule van de regel waar de code nog niet bestaat (stap C). Ook de besluiten V443–V457 (akkoord bij STOP 1), het
 // gegevensmodel, de stand 0.9.5 (27.10) en G25 (de nieuwe voorvoegsels staan alleen hier).
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -379,9 +379,9 @@ describe("27.29: raakvlakken en gegevensmodel 0.9.5 (G21)", () => {
 });
 
 describe("27.30: de besluiten 0.9.5 (W6)", () => {
-  it.each(reeks("V", 443, 457))("%s staat in 27.30, voorlopig, met een regel", (v) => {
+  it.each(reeks("V", 443, 457))("%s staat in 27.30, akkoord bij STOP 1, met een regel", (v) => {
     const r = rij(h2730, v);
-    expect(r, v).toMatch(new RegExp(`^\\| ${v} \\| Stap B; voorlopig`));
+    expect(r, v).toMatch(new RegExp(`^\\| ${v} \\| Stap B; akkoord bij STOP 1`));
     expect(r.split("|").length, v).toBe(6);
   });
   it("de V-nummers gaan door na 0.9.4 (V442); geen gat; het hoogste nummer van het document", () => {
