@@ -10,6 +10,7 @@ import type { Lijn, Punt } from "../kern/uitslag";
 import { dichtstePunt, lijnRaaktKader, nieuwePlaatser, overlappen, plaatsBijLijn, spreid, tekstKader, type GeplaatstLabel, type Kader } from "./labels";
 import { STIJL } from "./uitslag";
 import { BOOG_VV2, omtrekVan, type UitsnedeVorm, type Vorm } from "../kern/bouwstenen/vorm";
+import { getoondeGatMaat } from "../kern/bouwstenen/opening";
 
 export interface AftekenTeksten {
   titel: string;
@@ -833,21 +834,23 @@ export function tekenAftekening(a0: Aftekening, t: AftekenTeksten, papierKleur: 
       uit.push(`<rect x="${n3(x - b / 2)}" y="${n3(y - 1.1)}" width="${n3(b)}" height="2.2" fill="white" fill-opacity="0.85"/>`);
       uit.push(tekst(x, y, inhoud, `font-size="1.9" fill="${INKEPING_KLEUR}" text-anchor="middle" dominant-baseline="central" data-gat-maat="${soort}"`));
     };
-    const maat = (l: { van: Punt; naar: Punt }, waarde: number, soort: "links" | "onder") => {
+    // V442 (PH-094-1): een vrij gat met een vorm: de getallen op 0,5 (H1.1, zoals V204); de lijnen en de omtrek exact
+    const toon = getoondeGatMaat({ x: k.vanLinks, y: k.vanOnder, l: k.l, b: k.b, vorm: k.vrij });
+    const maat = (l: { van: Punt; naar: Punt }, waarde: number, getoond: number, soort: "links" | "onder") => {
       if (waarde < 1e-6) return;
       const van = P(l.van);
       const naar = P(l.naar);
       uit.push(`<line x1="${n3(van.x)}" y1="${n3(van.y)}" x2="${n3(naar.x)}" y2="${n3(naar.y)}" stroke="${INKEPING_KLEUR}" stroke-width="0.15" data-gat-lijn="${soort}"/>`);
       const ligt = Math.abs(naar.x - van.x) >= Math.abs(naar.y - van.y);
-      const inhoud = g(waarde);
+      const inhoud = g(getoond);
       const b = tekstKader(0, 0, inhoud, 1.9).b;
       label(ligt ? (van.x + naar.x) / 2 : (van.x + naar.x) / 2 + 0.6 + b / 2, ligt ? (van.y + naar.y) / 2 - 1.3 : (van.y + naar.y) / 2, inhoud, soort);
     };
-    maat(k.maatLinks, k.vanLinks, "links");
-    maat(k.maatOnder, k.vanOnder, "onder");
+    maat(k.maatLinks, k.vanLinks, toon.x, "links");
+    maat(k.maatOnder, k.vanOnder, toon.y, "onder");
     const m = P(k.midden);
     // V436: een rond gat met zijn middellijn
-    label(m.x, m.y, k.vorm === "cirkel" && Math.abs(k.l - k.b) < 1e-6 ? `Ø ${g(k.l)}` : `${g(k.l)} × ${g(k.b)}`, "maat");
+    label(m.x, m.y, k.vorm === "cirkel" && Math.abs(k.l - k.b) < 1e-6 ? `Ø ${g(toon.l)}` : `${g(toon.l)} × ${g(toon.b)}`, "maat");
   }
 
   // H5, H6: controleblok met totaalmaten (nameten vóór het snijden).

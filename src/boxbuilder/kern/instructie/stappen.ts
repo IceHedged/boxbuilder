@@ -276,6 +276,10 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
       b.pijlen = [{ soort: "draai", van: [h.min[0]!, m[1], h.max[2]! + 5], naar: [h.max[0]!, m[1], h.max[2]! + 5], tekst: "180°" }];
       beelden = [...beelden, b];
     }
+    // V441 (PH-094-3): het omdraaien van een plateau (BE4, V431): de hoek van elke draaipijl buiten de boog. Op één plaats,
+    // omdat "Draai om" uit het recept bekleden komt (KH2, OM1) en "Draai terug" uit OM1 hierboven. Alleen een plateau (G22)
+    if (stap.onderdeel && r.modulair?.plateaus?.some((z) => z.id === stap.onderdeel))
+      for (const b of beelden) if (b.soort === "omdraaien") b.pijlen = b.pijlen.map((p) => (p.soort === "draai" ? { ...p, hoekBuiten: true as const } : p));
     // KH2b: na het werk aan een gekantelde kast: "Zet … weer rechtop", tenzij de volgende stap hem ook gekanteld wil
     const kantel = stap.aanzicht.kantel;
     const laatst = beelden.at(-1);
@@ -393,7 +397,11 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
   for (const st of model.stappen) for (const b of st.beelden) zetVouwsymbolen(b, nieuwTeken);
   if (opties.camera !== false) {
     pasCameraToe(model);
-    for (const st of model.stappen) for (const b of st.beelden) codeOpZichtbaarStuk(b);
+    for (const st of model.stappen)
+      for (const b of st.beelden) {
+        codeOpZichtbaarStuk(b);
+        plaatUitZinOpVel(b);
+      }
   }
   return { model, staat, stappen, fouten };
 }
@@ -618,6 +626,28 @@ export { RECEPT };
  * camera van het beeld het meest te zien is (karton, zonder papier en geesten; BC38), niet op het grootste blok: dat kan
  * achter de rest liggen (de plaat in "gat snijden", de inzet, een steun met een uitsparing).
  */
+/**
+ * V440 (PH-094-2; W10, V434, HS25 K-7, BR1a): "Leg vel … op PV1": is de plaat uit de zin een laag van een plateau en is
+ * zij in het beeld helemaal een geest (BE5, KH5), dan draagt het vel haar code: het rollabel "plaat PV1", of de code alleen
+ * als dat niet past (HS25). Ook het vel op de onderkant van een door (PG1). Alleen de lagen van een plateau (groep
+ * "plateau", 0.9.4); is de plaat te zien, dan verandert niets (G22).
+ */
+function plaatUitZinOpVel(b: Beeld): void {
+  if (b.zin.sleutel !== "beeld.velOpPlaat") return;
+  const plaat = b.zin.waarden?.plaat;
+  if (typeof plaat !== "string") return;
+  const lagen = b.delen.filter((d) => d.blok.groep === "plateau" && d.blok.code === plaat);
+  if (!lagen.length || lagen.some((d) => !d.geest)) return;
+  b.papier = b.papier.map((p) => {
+    if (!p.actie || !p.kaal || p.geest || p.rol !== "plaat") return p;
+    // de code die de tekening bij "plaat" zet (de eerste kartonplaat van het doel) moet de plaat uit de zin zijn
+    const code = b.delen.find((d) => d.blok.materiaal === "karton" && p.doel?.includes(d.blok.id) && d.blok.code)?.blok.code;
+    if (code !== plaat) return p;
+    const { kaal: _kaal, ...rest } = p;
+    return rest;
+  });
+}
+
 function codeOpZichtbaarStuk(b: Beeld): void {
   const stukken = new Map<string, BeeldDeel[]>();
   for (const d of b.delen) if (d.blok.stuk && d.blok.materiaal === "karton") stukken.set(d.blok.stuk, [...(stukken.get(d.blok.stuk) ?? []), d]);

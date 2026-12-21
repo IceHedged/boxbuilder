@@ -514,7 +514,10 @@ function heleStukken(skelet: Blok3D[], zijden: VlakIndexen): { skelet: Blok3D[];
     const zelfde = vormen.every((v) => v && v.matrix.every((w, i) => Math.abs(w - vormen[0]!.matrix[i]!) < 1e-9) && !v.prisma);
     const vorm = vormen[0] && zelfde ? { min: [0, 1, 2].map((k) => Math.min(...vormen.map((v) => v!.min[k]!))) as Vec3, max: [0, 1, 2].map((k) => Math.max(...vormen.map((v) => v!.max[k]!))) as Vec3, matrix: vormen[0].matrix } : undefined;
     const oud: Blok3D = { ...rest, id, min, max, ...(vorm ? { vorm } : {}) };
-    if (delen.some((d) => d.prisma || laagVan(d)) || !zoalsDoos(oud)) {
+    // V438 (O-094-13): na het omdraaien of kantelen zit het prisma in vorm.prisma (transformeer); de vlaknummers van een
+    // prisma betekenen op de omhulling niets: dan altijd vlak voor vlak via de normalen (de onderkant van een door-plateau
+    // en van een klep met een venster met een vorm, VV6). Daarvoor lag het vel onder de plaat, met een pijl omhoog
+    if (delen.some((d) => d.prisma || d.vorm?.prisma || laagVan(d)) || !zoalsDoos(oud)) {
       const { stuk: _s, vorm: _v, prisma: _p, ...los } = delen[0]!;
       void [_s, _v, _p];
       const doos: Blok3D = { ...los, id, min, max };
@@ -565,8 +568,19 @@ function doelGroepen(skelet: Blok3D[], zijden: VlakIndexen, apart = false): { n:
   return groepen;
 }
 
+/**
+ * V438 (O-094-13): het midden van elk gat van het vel (het gemiddelde van de punten van zijn ring). Alleen een midden dat
+ * in zijn ring ligt: een holle vorm (een ingelezen veelhoek) geeft geen midden, en dus geen straf (geen gespiegelde stand).
+ */
+function gatMiddens(u: Uitslagdeel): Punt[] {
+  return gatRingen(u)
+    .map((g) => ({ g, c: g.punten.reduce((a, q) => ({ x: a.x + q.x / g.punten.length, y: a.y + q.y / g.punten.length }), { x: 0, y: 0 }) }))
+    .filter(({ g, c }) => binnenVeelhoek(g.punten, c.x, c.y))
+    .map(({ c }) => c);
+}
+
 /** Het basispaneel op zijn zijde van het skelet: de groep en de stand die het best passen. */
-function plaatsBasis(basis: Paneel, groepen: { n: Vec3; punten: Vec3[]; opp?: number }[], skelet: Blok3D[], binnen: boolean, voorkeur?: Vec3, doel: Blok3D[] = skelet, gatRand?: { punten: Punt[]; stukken: Blok3D[] }): { score: number; m: Mat }[] {
+function plaatsBasis(basis: Paneel, groepen: { n: Vec3; punten: Vec3[]; opp?: number }[], skelet: Blok3D[], binnen: boolean, voorkeur?: Vec3, doel: Blok3D[] = skelet, gatRand?: { punten: Punt[]; stukken: Blok3D[]; middens?: Punt[] }): { score: number; m: Mat }[] {
   const alle: { score: number; m: Mat }[] = [];
   const xs = basis.punten.map((p) => p.x);
   const ys = basis.punten.map((p) => p.y);
@@ -597,6 +611,11 @@ function plaatsBasis(basis: Paneel, groepen: { n: Vec3; punten: Vec3[]; opp?: nu
   // stukken): een rechthoekig vel past in twee standen even goed, maar bij een venster uit het midden alleen in één
   const stukLichamen = (gatRand?.stukken ?? []).map(lichaamVan);
   const gatNaast = (m: Mat) => (gatRand && stukLichamen.length ? gatRand.punten.reduce((s0, q) => s0 + afstand(matPunt(m, lokaal(q)), stukLichamen), 0) : 0);
+  // V438 (O-094-13): het midden van een gat van het vel ligt boven het gat van de plaat, niet op karton (VN3 kijkt alleen
+  // 0,5 buiten het gat, en het gat van het vel is 1 groter rondom, V367: in 0° en 180° lagen die punten allebei op karton,
+  // en het gat lag gespiegeld). Alleen stukken met een vorm (bolle stukken, V386; 0.9.4): een rechthoekig venster niet (G22)
+  const metVorm = (gatRand?.stukken ?? []).some((b) => !!vormVan(b).prisma);
+  const gatDicht = (m: Mat) => (metVorm && gatRand?.middens ? gatRand.middens.filter((q) => afstand(matPunt(m, lokaal(q)), stukLichamen) < 0.5).length : 0);
   const heeftBodem = binnen && skelet.some((bl) => vlakkenVan(bl).some((v) => dot(v.normaal, [0, 1, 0]) > 0.9 && vlakOpp(v.punten) >= 0.5 * w * h));
   for (const g of kandidaten) {
     // assen in het vlak van de groep
@@ -673,7 +692,7 @@ function plaatsBasis(basis: Paneel, groepen: { n: Vec3; punten: Vec3[]; opp?: nu
           // KH2b (STOP 2): een groep die vooral uit randen bestaat (de voorranden van een gekantelde kast) is geen zijde
           // (de echte oppervlakte van het paneel: een driehoek vult de helft van zijn omhulling)
           const rand = (g.opp ?? Infinity) < 0.5 * Math.abs(oppervlak2(basis.punten)) ? 30 : 0;
-          const s = score + boven + rand + naast(mm) + 10 * gatNaast(mm) + 2 * ongedekt(ax, bz, mm) + (dot(ny, n) > 0 ? 0 : 1e-3) - (voorkeur ? 2e-4 * dot(n, voorkeur) : 0);
+          const s = score + boven + rand + naast(mm) + 10 * gatNaast(mm) + 10 * gatDicht(mm) + 2 * ongedekt(ax, bz, mm) + (dot(ny, n) > 0 ? 0 : 1e-3) - (voorkeur ? 2e-4 * dot(n, voorkeur) : 0);
           alle.push({ score: s, m: mm });
           if (!best || s < best.score - 1e-9) best = { score: s, m: mm };
           // HS18 (bouwplan 0.8.8): een plaat die geen rechthoek is (de T van een aanslag met uitstek) en een paneel dat
@@ -686,7 +705,7 @@ function plaatsBasis(basis: Paneel, groepen: { n: Vec3; punten: Vec3[]; opp?: nu
               if ((fa && da < 0.25) || (fb && db < 0.25)) continue;
               const sch: Vec3 = [0, 1, 2].map((i) => ax[i]! * fa * da + bz[i]! * fb * db) as Vec3;
               const m2: Mat = mm.map((x0, i) => (i === 3 ? x0 + sch[0] : i === 7 ? x0 + sch[1] : i === 11 ? x0 + sch[2] : x0)) as unknown as Mat;
-              const s2 = score + boven + rand + naast(m2) + 10 * gatNaast(m2) + 2 * ongedekt(ax, bz, m2) + (dot(ny, n) > 0 ? 0 : 1e-3) - (voorkeur ? 2e-4 * dot(n, voorkeur) : 0) + 1e-3;
+              const s2 = score + boven + rand + naast(m2) + 10 * gatNaast(m2) + 10 * gatDicht(m2) + 2 * ongedekt(ax, bz, m2) + (dot(ny, n) > 0 ? 0 : 1e-3) - (voorkeur ? 2e-4 * dot(n, voorkeur) : 0) + 1e-3;
               if (s2 > s - 0.5) continue;
               alle.push({ score: s2, m: m2 });
               if (s2 < best.score - 1e-9) best = { score: s2, m: m2 };
@@ -765,7 +784,7 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
     });
   });
   const stukken = skelet0.filter((b) => b.stuk !== undefined && zijden.has(b.stuk));
-  const kandidaten0 = plaatsBasis(soort === "kast" ? { id: basis.id, punten: binnenRand(u) } : zonderOvermaat(basis), groepen, skelet, soort === "binnen", voorkeur, skelet.filter((b) => zijden.has(b.id)), gatPunten.length && stukken.length ? { punten: gatPunten, stukken } : undefined);
+  const kandidaten0 = plaatsBasis(soort === "kast" ? { id: basis.id, punten: binnenRand(u) } : zonderOvermaat(basis), groepen, skelet, soort === "binnen", voorkeur, skelet.filter((b) => zijden.has(b.id)), gatPunten.length && stukken.length ? { punten: gatPunten, stukken, middens: gatMiddens(u) } : undefined);
   // VK4, N57 (plan 0.8.1, P3): een strook staat niet ondersteboven: de stand waarbij een groot deel van het platte vel
   // (meer dan 0,4 × de hoogte van de uitslag: de binnenkant van een kraag) onder het karton uitsteekt, komt achteraan
   const onderKarton = (m: Mat): boolean => {

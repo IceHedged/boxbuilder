@@ -3,12 +3,16 @@
 // (BEKEND_IN_BEKLEEDSTAP, zoals de proef); alle andere tellen.
 import { describe, expect, it } from "vitest";
 import { nieuweOntwerpen094 } from "./helpers/ontwerpen-094";
-import { proef, BEKEND_IN_BEKLEEDSTAP, matrix094VrijeVorm } from "./helpers/composities";
+import { proef, BEKEND_IN_BEKLEEDSTAP, matrix094Kaart, matrix094VrijeVorm } from "./helpers/composities";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import { legendaInhoud } from "../src/boxbuilder/kern/instructie/handeling";
+import { teksten } from "../src/boxbuilder/pdf/handleiding";
+import { beeldSvg, type BeeldVerslag } from "../src/boxbuilder/teken/beeld";
+import { labelFoutenVan } from "../src/boxbuilder/teken/labelcontrole";
+import { kadersVanStap, tekenInstelling } from "../src/boxbuilder/teken/stapblad";
 
 const ontwerpen = nieuweOntwerpen094();
 const modellen = new Map<string, ReturnType<typeof maakBeeldmodel>["model"]>();
@@ -141,5 +145,106 @@ describe("27.27, stap G: wat de blinde lezer vond (V431–V435)", () => {
     const z = m.stappen.find((s) => s.id === "plateau.buiten:plateau.bedvel")!.beelden.map((b) => b.zin.sleutel);
     expect(z.length).toBeGreaterThan(0);
     expect(z).not.toContain("beeld.hoeken");
+  });
+});
+
+describe("Herstel na stap I (V438–V442): de open punten van 0.9.4", () => {
+  const vv = (id: string) => [...matrix094VrijeVorm(), ...matrix094Kaart()].find((c) => c.id === id)!.maak();
+  const modelVan = (id: string) => {
+    if (!modellen.has(id)) {
+      const o = id === "vrijeVorm" ? voorbeeld("vrijeVorm") : vv(id);
+      modellen.set(id, maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model);
+    }
+    return modellen.get(id)!;
+  };
+  type P3 = readonly number[];
+  const doos = (pts: P3[]) => ({ x0: Math.min(...pts.map((q) => q[0]!)), x1: Math.max(...pts.map((q) => q[0]!)), z0: Math.min(...pts.map((q) => q[2]!)), z1: Math.max(...pts.map((q) => q[2]!)) });
+
+  it.each(["modulair-vv-022@standaard", "modulair-vv-008@standaard", "vrijeVorm", "modulair-vv-006@standaard"])("V439 (O-094-15): het bedvel ligt in het gat (%s): het midden op het midden van het gat, binnen de rand", (id) => {
+    const b = modelVan(id).stappen.find((s) => s.id === "plateau.buiten:plateau.bedvel")!.beelden.find((x) => x.zin.sleutel === "beeld.velOpPlaat")!;
+    const vel = doos(b.papier.find((p) => p.actie)!.punten);
+    // het gat: de rand van het papier in het gat (de flappen van het bovenvel, al geplakt)
+    const rand = b.papier.filter((p) => /-rand$/.test(p.id)).flatMap((p) => p.punten);
+    expect(rand.length).toBeGreaterThan(0);
+    const gat = doos(rand);
+    expect(Math.abs((vel.x0 + vel.x1) / 2 - (gat.x0 + gat.x1) / 2)).toBeLessThan(0.5);
+    expect(Math.abs((vel.z0 + vel.z1) / 2 - (gat.z0 + gat.z1) / 2)).toBeLessThan(0.5);
+    expect(vel.x0 > gat.x0 && vel.x1 < gat.x1 && vel.z0 > gat.z0 && vel.z1 < gat.z1).toBe(true);
+    expect(b.zin.waarden?.plaat).toBe("PV1");
+  });
+  // met de camera (de geesten), zoals in de PDF
+  const metCamera = new Map<string, ReturnType<typeof maakBeeldmodel>["model"]>();
+  const cameraModel = (id: string) => {
+    if (!metCamera.has(id)) {
+      const o = id === "vrijeVorm" ? voorbeeld("vrijeVorm") : vv(id);
+      metCamera.set(id, maakBeeldmodel(o, berekenTemplate(o)).model);
+    }
+    return metCamera.get(id)!;
+  };
+  const getekend = (id: string, stap: string) => {
+    const m = cameraModel(id);
+    const st = m.stappen.find((s) => s.id === stap)!;
+    return kadersVanStap(st).map(({ beeld, kader }) => {
+      const verslag: BeeldVerslag = { teksten: [], hindernissen: [] };
+      beeldSvg(beeld, { ...tekenInstelling(m, teksten("nl"), kader), verslag });
+      return { beeld, verslag };
+    });
+  };
+
+  it.each([
+    ["vrijeVorm", "plateau.buiten:plateau.bedvel", "PV1"],
+    ["modulair-vv-022@standaard", "plateau.buiten:plateau.bedvel", "PV1"],
+    ["modulair-vv-001@standaard", "plateau.binnen:plateau.onderzijde", "PG1"],
+  ])("V440 (PH-094-2): 'Leg vel … op PV1': de plaat uit de zin staat in het beeld, ook als zij doorzichtig is (%s)", (id, stap, plaat) => {
+    const b = getekend(id, stap).find((x) => x.beeld.zin.sleutel === "beeld.velOpPlaat")!;
+    expect(b.beeld.zin.waarden?.plaat).toBe(plaat);
+    const tk = b.verslag.teksten.map((x) => x.tekst);
+    expect(tk.some((x) => x === plaat || x.endsWith(` ${plaat}`)), tk.join(", ")).toBe(true);
+    expect(labelFoutenVan(b.beeld.id, b.verslag)).toEqual([]);
+  });
+
+  it("V440, G22: is de plaat te zien, dan verandert het vel niet (kaart 12c: P13 blijft zonder rollabel)", () => {
+    const b = cameraModel("vrijeVorm").stappen.find((s) => s.id === "plateau.binnen:plateau.onderzijde")!.beelden.find((x) => x.zin.sleutel === "beeld.velOpPlaat")!;
+    expect(b.papier.find((p) => p.actie)!.kaal).toBe(true);
+  });
+  it.each(["vrijeVorm", "modulair-vv-001@standaard"])("V441 (PH-094-3): bij het omdraaien van een plateau staat '180°' buiten de boog, vrij van PG1 en de randen (%s)", (id) => {
+    const m = cameraModel(id);
+    const plateau = m.stappen.find((s) => s.id === "plateau.binnen:plateau.onderzijde")!;
+    const draai = plateau.beelden.filter((b) => b.soort === "omdraaien");
+    expect(draai.map((b) => b.zin.sleutel)).toEqual(["beeld.omdraaien", "beeld.draaiTerug"]);
+    // beide: "Draai om" (recept bekleden) en "Draai terug" (OM1)
+    for (const b of draai) expect(b.pijlen.every((p) => p.soort === "draai" && p.hoekBuiten), b.id).toBe(true);
+    // G22: de andere draaipijlen (klep, deksel) houden de oude stand
+    for (const s of m.stappen) if (s !== plateau) for (const b of s.beelden) for (const p of b.pijlen) expect(p.hoekBuiten, `${s.id} ${b.id}`).toBeUndefined();
+    for (const { beeld, verslag } of getekend(id, "plateau.binnen:plateau.onderzijde")) {
+      if (beeld.soort !== "omdraaien") continue;
+      const hoek = verslag.teksten.find((x) => x.tekst === "180°");
+      expect(hoek, `${beeld.id}: "180°" in het verslag`).toBeDefined();
+      expect(hoek!.op ?? [], `${beeld.id}: "180°" op een lijn`).toEqual([]);
+      expect(labelFoutenVan(beeld.id, verslag), beeld.id).toEqual([]);
+    }
+  });
+  it.each([
+    ["modulair-vv-001@standaard", "plateau"],
+    ["modulair-vv-014@klein", "plateau"],
+    ["modulair-vv-kaart-door-ovaal", "plateau"],
+    ["modulair-vv-001@standaard", "klep"],
+    ["modulair-vv-030@standaard", "klep"],
+  ] as const)("V438 (O-094-13): %s %s: het vel van de onderkant ligt na het omdraaien bovenop, het gat boven het gat", (id, wat) => {
+    const st = modelVan(id).stappen.find((s) => s.id === `${wat}.binnen:${wat}.onderzijde`)!;
+    if (wat === "plateau") expect(st.beelden[0]!.zin.sleutel).toBe("beeld.omdraaien");
+    const b = st.beelden.find((x) => x.zin.sleutel === "beeld.velOpPlaat")!;
+    const plaat = b.delen.filter((d) => (wat === "plateau" ? /^plateau\.laag/.test(d.blok.id) : d.blok.code?.startsWith("KL")));
+    const boven = Math.max(...plaat.map((d) => d.blok.max[1]));
+    const vel = b.papier.filter((p) => p.id.startsWith(`${b.zin.waarden!.code}:`));
+    expect(Math.min(...vel.flatMap((p) => p.punten.map((q) => q[1]!)))).toBeCloseTo(boven, 2);
+    // de pijl wijst omlaag, naar het vel op de plaat
+    expect(b.pijlen[0]!.naar[1]).toBeLessThan(b.pijlen[0]!.van[1]);
+    // het gat van het vel ligt boven het gat van de plaat, niet gespiegeld op karton
+    for (const g of vel.flatMap((p) => p.gaten ?? [])) {
+      const x = g.reduce((t, q) => t + q[0]!, 0) / g.length;
+      const z = g.reduce((t, q) => t + q[2]!, 0) / g.length;
+      expect(plaat.filter((d) => d.blok.min[0] < x && x < d.blok.max[0] && d.blok.min[2] < z && z < d.blok.max[2]).map((d) => d.blok.id)).toEqual([]);
+    }
   });
 });

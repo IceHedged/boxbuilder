@@ -110,6 +110,11 @@ export interface BeeldPijl {
   /** Draai: "180°". */
   tekst?: string;
   /**
+   * V441 (PH-094-3, 0.9.4): de hoek ("180°") buiten de boog, op een vrije plek, als tekst die BC39 keurt. Alleen het
+   * omdraaien van een plateau (BE4, V431); de andere draaipijlen niet (G22, PH-9).
+   */
+  hoekBuiten?: true;
+  /**
    * BT6a (STOP 1): een rechte pijl heeft een vaste lengte op papier. "begin": de pijl begint in `van` (aan het
    * actiedeel) en wijst naar `naar`; "eind": de pijl eindigt in `naar` (op het doel).
    */

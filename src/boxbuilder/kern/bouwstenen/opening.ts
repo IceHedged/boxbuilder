@@ -3,6 +3,7 @@
 // Hier: de soort (OP2), de randen (OP3), de toevoeging in de stuklijst (OP4), de flappen en lijnen in het papier (OP6),
 // de plaat met een gat als blokken zonder naad (OP7) en de invariant INV7 (OP9). Zuiver, geen DOM. Alle maten in mm.
 import type { Tekst } from "../instructie/handeling";
+import { rondKarton } from "../afronden";
 import { prismaBlok, vlakAssen, type Blok3D, type Vec3 } from "../ruimte";
 import { stukken } from "./uitsnede";
 import type { Gat, Plaat, Rechthoek } from "./karton";
@@ -105,6 +106,17 @@ export function metGaten(p: Plaat, gaten: readonly Gat[]): Plaat {
 }
 
 /**
+ * V442 (PH-094-1; H1.1, aan het eind; zoals V204): de getoonde maten van een vrij gat met een vorm (VV5, BE2, VV6; ook een
+ * rechthoek met een vorm) op 0,5: de plaatsmaten (links, onder) naar beneden, de maat (l, b) naar boven. Op het snijvel,
+ * in de stuklijst en in de zin dezelfde getallen. De vorm, de omtrek en de lijnen blijven exact (print 1:1). Een gat
+ * zonder vorm en een uitsparing houden hun exacte maten (G22).
+ */
+export function getoondeGatMaat(g: { x: number; y: number; l: number; b: number; vorm?: unknown }): { x: number; y: number; l: number; b: number } {
+  if (!g.vorm) return { x: g.x, y: g.y, l: g.l, b: g.b };
+  return { x: rondKarton(g.x, "in"), y: rondKarton(g.y, "in"), l: rondKarton(g.l, "om"), b: rondKarton(g.b, "om") };
+}
+
+/**
  * H30, OP4: de toevoeging in de stuklijst: "met gat l × b" (meer gaten: "met n gaten") of "met uitsparing". H27.27, VV5
  * (0.9.4): een vrij gat met een vorm die geen rechthoek is: "met gat (vorm) l × b" (de omvattende rechthoek); de vorm is
  * een tekstsleutel (vorm.cirkel …).
@@ -112,8 +124,10 @@ export function metGaten(p: Plaat, gaten: readonly Gat[]): Plaat {
 export function plaatToevoeging(p: Pick<Plaat, "gaten" | "uitsparingen">): Tekst | undefined {
   const gaten = p.gaten ?? [];
   const vorm = gaten[0]?.vorm?.vorm;
-  if (gaten.length === 1 && vorm && vorm !== "rechthoek") return { sleutel: "stuklijst.metGatVorm", waarden: { vorm: `vorm.${vorm}`, l: gaten[0]!.l, b: gaten[0]!.b } };
-  if (gaten.length === 1) return { sleutel: "stuklijst.metGat", waarden: { l: gaten[0]!.l, b: gaten[0]!.b } };
+  // V442 (PH-094-1): een vrij gat met een vorm met de getoonde maten (op 0,5)
+  const getoond = gaten.length === 1 ? getoondeGatMaat(gaten[0]!) : undefined;
+  if (gaten.length === 1 && vorm && vorm !== "rechthoek") return { sleutel: "stuklijst.metGatVorm", waarden: { vorm: `vorm.${vorm}`, l: getoond!.l, b: getoond!.b } };
+  if (gaten.length === 1) return { sleutel: "stuklijst.metGat", waarden: { l: getoond!.l, b: getoond!.b } };
   if (gaten.length > 1) return { sleutel: "stuklijst.metGaten", waarden: { n: gaten.length } };
   if (p.uitsparingen?.length) return { sleutel: "stuklijst.metUitsparing", waarden: {} };
   return undefined;

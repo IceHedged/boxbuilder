@@ -471,7 +471,7 @@
     {
      "id": "1b",
      "soort": "snijden",
-     "zin": "Snijd in SO1 een rond gat, Ø 20 mm: links 54,8, onder 19,9 mm.",
+     "zin": "Snijd in SO1 een rond gat, Ø 20 mm: links 54,5, onder 19,5 mm.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -483,7 +483,7 @@
     {
      "id": "1c",
      "soort": "snijden",
-     "zin": "Snijd in PG1 een gat van 26,5 × 38,5 mm: links 18, onder 44,3 mm.",
+     "zin": "Snijd in PG1 een gat van 26,5 × 38,5 mm: links 18, onder 44 mm.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1149,8 +1149,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"],
-      "geest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"]
+      "rest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"]
      }
     }
    ]
@@ -1586,7 +1585,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "80f00e8a0c264779",
+  "hash": "d3f0a5ffcd98ef5f",
   "stappen": 19,
   "beelden": 80,
   "fouten": []

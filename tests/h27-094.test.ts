@@ -330,6 +330,12 @@ describe("27.27 en 27.28: het gegevensmodel, de raakvlakken en de besluiten", ()
     expect(r).toMatch(/^\| V437 \| Stap I; voorgesteld bij STOP 3 \(O-094-16\), akkoord\./);
     expect(r.split("|").length).toBe(6);
   });
+  // het herstel na stap I (docs/status/0.9.5-overdracht.md, tabel A): V438 … V442, voorlopig tot STOP R
+  it.each(reeks("V", 438, 442))("%s (herstel na stap I) staat in 27.28 met een regel en het punt van tabel A", (v) => {
+    const r = rij(h2728, v);
+    expect(r, v).toMatch(/^\| V\d+ \| Herstel \((O|PH)-094-\d+/);
+    expect(r.split("|").length, v).toBe(6);
+  });
   it("de V-nummers gaan door na het herstel van 0.9.3 (V362); geen gat in de reeks", () => {
     const nummers = [...h2728.matchAll(/\| V(\d+) \|/g)].map((m) => Number(m[1]));
     // stap C en verder voegen besluiten toe (W6): de reeks begint op V363 en heeft geen gat

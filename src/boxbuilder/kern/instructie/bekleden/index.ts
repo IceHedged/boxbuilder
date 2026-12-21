@@ -512,6 +512,28 @@ export function bekleden(c: ReceptContext): Beeld[] {
       }
     }
     if (g0.length === 0) continue;
+    // V439 (O-094-15; BE4, blinde lezer g2 003): het bedvel ligt op de bodem van het bed, in het gat. vouw() legt een vel in
+    // het midden van zijn zijde (de bovenkant van PV1) en kiest de draaiing op de maat alleen (een vel kleiner dan de plaat
+    // past in beide standen even goed): het lag dan naast het gat of dwars. Nu: het midden van het vel op het midden van
+    // het gat, de lengte van het vel langs de lengte van de plaat (x). De omtrek van het vel is in de assen van het vel
+    // (bedvelVan), die van het gat in de assen van de plaat: daarom de middens van beide. Alleen het bedvel van een
+    // plateau, niet in een omgedraaide, gekantelde of gedraaide stand (G22).
+    if (v.extra?.plaat?.omtrek && !c.stap.aanzicht.omgedraaid && !kantel && stand0 === EENHEID) {
+      const pl = (c.r.modulair?.plateaus ?? []).find((z) => v.id === `${z.id}.bedvel`);
+      const laag1 = pl ? kartonE.find((b) => b.id === `${pl.id}.laag1`) : undefined;
+      const gat = pl?.maten.gat;
+      const recht = !!laag1 && !!pl && Math.abs(laag1.max[0] - laag1.min[0] - pl.maten.plaat.lengte) < 0.01 && Math.abs(laag1.max[2] - laag1.min[2] - pl.maten.plaat.breedte) < 0.01;
+      if (pl && laag1 && gat && recht) {
+        const tussen = (xs: number[]) => (Math.min(...xs) + Math.max(...xs)) / 2;
+        const gx = tussen(gat.omtrek.map((q) => q[0]));
+        const gy = tussen(gat.omtrek.map((q) => q[1]));
+        const cx = tussen(u.contour.map((q) => q.x));
+        const cy = tussen(u.contour.map((q) => q.y));
+        // (x van het gat vanaf links: +X; y vanaf de voorrand: tegen Z in, zoals de plaat (vTegen); het vel: Y = breedte − y)
+        const M = [1, 0, 0, laag1.min[0] + gx - cx, 0, 1, 0, laag1.max[1], 0, 0, 1, laag1.max[2] - gy - cy] as unknown as Mat;
+        g0 = g0.map((y) => ({ ...y, plat: M, gevouwen: M }));
+      }
+    }
     // CH4 (STOP 2): een strook binnenlinnen ligt over zijn eigen dunne plaat (de strook heet naar de plaat: S1, S2, E1),
     // niet op het midden van alle binnenvlakken samen
     if (v.type === "binnenlinnen") {

@@ -2,7 +2,7 @@
 // "papier in de opening insnijden" (bij het bekleden). De plaat ligt plat op de tafel, de onderrand naar de lezer. Een
 // plaat met een gat bestaat uit blokken van één stuk (OP7, `gatBlokken`): de tekening toont één plaat zonder naad.
 // Eén handeling per beeld (H25). Geen DOM. Alle maten in mm.
-import { flapVormen, gatBlokken, gatFlappen, gatLijnen, gatRuimte, rechthoekLangsAssen, uitPunten, vrijeOpening, vrijeSneden, vrijGatBlokken, type FlapRand, type Flappen, type PlaatAssen, type PlaatRand } from "../bouwstenen/opening";
+import { flapVormen, gatBlokken, gatFlappen, gatLijnen, gatRuimte, getoondeGatMaat, rechthoekLangsAssen, uitPunten, vrijeOpening, vrijeSneden, vrijGatBlokken, type FlapRand, type Flappen, type PlaatAssen, type PlaatRand } from "../bouwstenen/opening";
 import { BOOG_VV2, omtrekVan } from "../bouwstenen/vorm";
 import { plaat as nieuwePlaat, type Gat, type Plaat, type Punt2 } from "../bouwstenen/karton";
 import { blokTussen, inverseMat, matPunt, omhulling, prismaBlok, transformeer, vlakAssen, vormVan, type Blok3D, type Mat, type Vec3 } from "../ruimte";
@@ -571,19 +571,21 @@ export function openingSnijden(x: { platen: readonly Plaat[]; stap: number; groe
         richtlijnen.push({ van: W(diep, ym, t), naar: W(diep, o.y + o.b, t) });
         return;
       }
+      // V442 (PH-094-1): een vrij gat met een vorm: de getallen op 0,5 (zoals het snijvel); de lijnen exact
+      const toon = i < gaten.length ? getoondeGatMaat(o) : o;
       // HS6, V107 (bouwplan 0.8.7): bij een halve maan (een boog) meet "links" tot het midden, zoals de zin (V48)
       const xm = i >= gaten.length && boogVan(p, o).length !== 4 ? o.x + o.l / 2 : o.x;
       // V355: een uitsparing tot het eind van de plaat (de lage wand van een schuifdeksel) heeft geen maat
       // "links" (de hoek geeft de plaats, zoals de zin); haar maat l staat op haar onderrand (de hoek bovenaan is weggesneden). Alleen dan (G22).
       const aanEind = i >= gaten.length && (o.x <= 1e-6 || o.x + o.l >= p.lengte - 1e-6);
-      if (!aanEind) maten.push({ van: W(0, o.y, t), naar: W(xm, o.y, t), waarde: r1(xm), naam: "links", opzij: [0, 0, 1] });
+      if (!aanEind) maten.push({ van: W(0, o.y, t), naar: W(xm, o.y, t), waarde: r1(i < gaten.length ? toon.x : xm), naam: "links", opzij: [0, 0, 1] });
       // een uitsparing in de onderrand (stap I) heeft geen maat van onder (0); V106 (stap K): een uitsparing in de
       // bovenrand (halve maan, duimuitsparing) raakt de bovenrand en heeft er ook geen
       const inBovenrand = i >= gaten.length && o.y + o.b >= p.breedte - 1e-6;
-      if (o.y > 1e-6 && !inBovenrand) maten.push({ van: W(o.x, 0, t), naar: W(o.x, o.y, t), waarde: r1(o.y), naam: "onder", opzij: [-1, 0, 0] });
+      if (o.y > 1e-6 && !inBovenrand) maten.push({ van: W(o.x, 0, t), naar: W(o.x, o.y, t), waarde: r1(toon.y), naam: "onder", opzij: [-1, 0, 0] });
       const yl = aanEind && inBovenrand ? o.y : o.y + o.b;
-      maten.push({ van: W(o.x, yl, t), naar: W(o.x + o.l, yl, t), waarde: r1(o.l), naam: "l", ...hoofd, opzij: [0, 0, -1] });
-      maten.push({ van: W(o.x + o.l, o.y, t), naar: W(o.x + o.l, o.y + o.b, t), waarde: r1(o.b), naam: "b", opzij: [1, 0, 0] });
+      maten.push({ van: W(o.x, yl, t), naar: W(o.x + o.l, yl, t), waarde: r1(toon.l), naam: "l", ...hoofd, opzij: [0, 0, -1] });
+      maten.push({ van: W(o.x + o.l, o.y, t), naar: W(o.x + o.l, o.y + o.b, t), waarde: r1(toon.b), naam: "b", opzij: [1, 0, 0] });
       // HS23, BC37 (bouwplan 0.8.8; V233): bij een boog (halve maan) ligt het diepste punt in het midden, niet
       // op de lijn van de maat b: een peillijn van het diepste punt tot de maat (de raaklijn aan de boog)
       const bg = i >= gaten.length ? boogVan(p, o) : [];
@@ -598,7 +600,9 @@ export function openingSnijden(x: { platen: readonly Plaat[]; stap: number; groe
     const rechthoekig = gaten.length === 0 && boogVan(p, eerste).length === 4;
     // besluit V48: de zin van een uitsparing (halve maan) noemt het midden; het beeld ook (V107)
     const midden = gaten.length === 0 && !rechthoekig ? eerste.x + eerste.l / 2 : eerste.x;
-    const maat = { code: p.code, l: g(eerste.l), b: g(eerste.b), x: g(midden), y: g(eerste.y) };
+    // V442 (PH-094-1): een vrij gat met een vorm met de getoonde maten (op 0,5)
+    const toonE = gaten.length ? getoondeGatMaat(eerste) : eerste;
+    const maat = { code: p.code, l: g(toonE.l), b: g(toonE.b), x: g(gaten.length ? toonE.x : midden), y: g(toonE.y) };
     const tekst =
       gaten.length + uitsparingen.length > 1 ? zin("beeld.openingenSnijden", { code: p.code, n: gaten.length + uitsparingen.length })
       // V360: een boog in de zijrand: 2r × r, het midden vanaf de onderrand

@@ -61,7 +61,7 @@ export type Vak = { x0: number; x1: number; y0: number; y1: number };
 /** HS26, BC39: wat een beeld op papier zet en wat een label niet mag raken. */
 export interface BeeldVerslag {
   /** `lijn`: de korte lijn naar het deel; `eigenDelen`: de delen van de tekst; `eindDelen`: wat vooraan ligt waar de lijn eindigt. */
-  teksten: { tekst: string; soort: "code" | "label" | "naam" | "vaknummer" | "maat"; vak: Vak; lijn?: [P2, P2]; eigenDelen?: string[]; eindDelen?: string[]; op?: LijnSoort[]; deel?: string; groep?: string }[];
+  teksten: { tekst: string; soort: "code" | "label" | "naam" | "vaknummer" | "maat" | "hoek"; vak: Vak; lijn?: [P2, P2]; eigenDelen?: string[]; eindDelen?: string[]; op?: LijnSoort[]; deel?: string; groep?: string }[];
   hindernissen: { soort: "symbool" | "letter" | "kubus" | "loep" | "loepvak" | "loepdoel" | "pijl" | "nummer"; vak?: Vak; cirkel?: { x: number; y: number; r: number }; lijn?: P2[] }[];
   /**
    * HT3 (H25.13, 0.9.0): het beeld is getekend met de strengere regels van `herzien`: `op` (de lijnen onder een tekst),
@@ -1262,7 +1262,7 @@ export function vouwPlaatsen(vouwen: Vouw[], P: (x: Vec3) => P2, s: number): (nu
   return uit;
 }
 
-function pijlSvg(p: BeeldPijl, P: (x: Vec3) => P2, kleur: string, vorm?: P2[][], nummers?: { x: number; y: number; r: number; svg?: string }[]): string {
+function pijlSvg(p: BeeldPijl, P: (x: Vec3) => P2, kleur: string, vorm?: P2[][], nummers?: { x: number; y: number; r: number; svg?: string }[], hoeken?: { tekst: string; top: P2; kleur: string }[]): string {
   let a = P(p.van);
   const b = P(p.naar);
   const kop = PIJL.kop;
@@ -1353,6 +1353,14 @@ function pijlSvg(p: BeeldPijl, P: (x: Vec3) => P2, kleur: string, vorm?: P2[][],
   const u: [number, number] = [(b.x - c.x) / tl, (b.y - c.y) / tl];
   const e = { x: b.x - u[0] * kop * 0.95, y: b.y - u[1] * kop * 0.95 };
   vorm?.push(boogPunten(a, c, b));
+  // V441 (PH-094-3): de hoek buiten de boog: de tekst komt later, op een vrije plek boven het hoogste punt van de boog
+  if (p.hoekBuiten && hoeken) {
+    const den = a.y - 2 * c.y + b.y;
+    const t0 = Math.abs(den) > 1e-9 ? Math.min(1, Math.max(0, (a.y - c.y) / den)) : 0.5;
+    const top = { x: (1 - t0) ** 2 * a.x + 2 * (1 - t0) * t0 * c.x + t0 * t0 * b.x, y: (1 - t0) ** 2 * a.y + 2 * (1 - t0) * t0 * c.y + t0 * t0 * b.y };
+    hoeken.push({ tekst: p.tekst ?? "180°", top, kleur });
+    return `<g data-pijl="draai"><path d="M${n3(a.x)} ${n3(a.y)} Q${n3(c.x)} ${n3(c.y)} ${n3(e.x)} ${n3(e.y)}" stroke="${kleur}" stroke-width="${PIJL.dikte}" fill="none"/>${punt([b.x, b.y], u, kop, kleur)}</g>`;
+  }
   return `<g data-pijl="draai"><path d="M${n3(a.x)} ${n3(a.y)} Q${n3(c.x)} ${n3(c.y)} ${n3(e.x)} ${n3(e.y)}" stroke="${kleur}" stroke-width="${PIJL.dikte}" fill="none"/>${punt([b.x, b.y], u, kop, kleur)}<text x="${n3(m.x)}" y="${n3(m.y - h - 1.5)}" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold" fill="${kleur}">${esc(p.tekst ?? "180°")}</text></g>`;
 }
 
@@ -1620,7 +1628,8 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
   const hind: BeeldVerslag["hindernissen"] = [];
   const pijlVorm: P2[][] = [];
   const pijlNummers: { x: number; y: number; r: number; svg?: string }[] = [];
-  const pijlen = b.pijlen.map((p) => pijlSvg(p, P, t.actie, pijlVorm, pijlNummers));
+  const pijlHoeken: { tekst: string; top: P2; kleur: string }[] = [];
+  const pijlen = b.pijlen.map((p) => pijlSvg(p, P, t.actie, pijlVorm, pijlNummers, pijlHoeken));
   // VT1 (0.9.0): de vouwsymbolen (de vouwlijn en de boog om haar midden)
   if (b.vouwen?.length) {
     const naarKijker: Vec3 = [m[0] + m[4] + m[8], m[1] + m[5] + m[9], m[2] + m[6] + m[10]];
@@ -1665,6 +1674,19 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
   // HT3 a (0.9.0): de maatlijnen en de middenlijnen zijn hindernissen voor een label, zoals de randen van de delen
   const hulplijnen: { soort: LijnSoort; a: P2; e: P2 }[] = (b.middenlijnen ?? []).map((r) => middenlijnOpPapier(P(r.van), P(r.naar))).flatMap((l) => (l ? [{ soort: "middenlijn" as const, a: l[0], e: l[1] }] : []));
   const opLijnen = maakLijnProef(frags, st, Pk, hulplijnen);
+  // V441 (PH-094-3): "180°" boven het hoogste punt van de boog; is dat niet vrij, dan opzij of hoger (tot 6 mm): binnen
+  // het tekenvlak, vrij van hindernissen (ook de boog zelf) en op geen lijn (HT3 a). Daarna een bezet vak: de codes en
+  // de getallen van de maten ontwijken het. Alleen met de vlag (een plateau, G22)
+  for (const h of pijlHoeken) {
+    const plekken = [0, 0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6].flatMap((d) => [0, -2, 2, -4, 4].map((dx) => ({ x: h.top.x + dx, y: h.top.y - 1 - 1.8 - d })));
+    const binnen = (v: Vak) => v.x0 >= g.x && v.x1 <= g.x + g.b && v.y0 >= g.y && v.y1 <= g.y + g.h;
+    const w = plekken.find((x) => { const v = tekstVak(x, h.tekst, 3); return binnen(v) && tekstVrij(v, hind, maatVakken) && !opLijnen(inkt(v)).length; }) ?? plekken[0]!;
+    const vak = tekstVak(w, h.tekst, 3);
+    const op = t.herzien ? opLijnen(inkt(vak)) : [];
+    maatVakken.push(vak);
+    t.verslag?.teksten.push({ tekst: h.tekst, soort: "hoek", vak, ...(op.length ? { op } : {}) });
+    pijlen.push(`<text x="${n3(w.x)}" y="${n3(w.y + 1.05)}" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold" fill="${h.kleur}">${esc(h.tekst)}</text>`);
+  }
   const matenHier = b.maten.filter((x) => !b.loep || (!inLoep(x) && x.waarde * s >= 8));
   // HT3 a (alleen `herzien`): een getal ligt ook niet op de maatlijn van een maat die later komt (haar eerste richting)
   const later = t.herzien && !t.klein ? matenHier.map((x) => { const g = maatRichting(x, P, midden); return g ? maatLijnen(g.a, g.b, g.nrm) : []; }) : [];
