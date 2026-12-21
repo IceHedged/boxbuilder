@@ -8,14 +8,14 @@ import { SEGMENT_DOOS } from "./boom";
 import { vlak } from "../bekleding/vlakken";
 import type { Bouwplan, OnderdeelDef, SamenDef } from "../bouwplan";
 import { HALVE_MAAN } from "../bouwstenen/uitsparing";
-import { type Vec3 } from "../ruimte";
+import { type Blok3D, type Vec3 } from "../ruimte";
 import type { TemplateResultaat } from "../templates/type";
 import { type CelMaten, type RuimteMaten, type VrijGatInCel } from "./cellen";
 import { nummer } from "./kaders";
 import { type DeurCel, AANSLAG, bouwDeuren } from "./module/deurtje";
 import { bouwDekken } from "./module/dek";
 import { bouwBakken } from "./module/bak";
-import { bouwLades } from "./module/lade";
+import { bouwLades, ladeRuimteHoek, ladeSoorten, type LadeCel } from "./module/lade";
 import { bouwCelSchotten, bouwSteunen, meldKantelen } from "./module/drager";
 import { type KlepCel, bouwKleppen } from "./module/klep";
 import { type InzetCelPlaats, bouwInzetten } from "./module/inzet";
@@ -41,7 +41,7 @@ export function bouwModules(doos: RuimteMaten, oorsprong: Vec3, t: number, p: nu
   const celRuimtes: EigenRuimteCel[] = [];
   const dekken: DekCel[] = [];
   const kleppen: KlepCel[] = [];
-  const ladeCellen: { cel: CelMaten; vak: number; oorsprong: Vec3; netto: RuimteMaten["netto"] }[] = [];
+  const ladeCellen: LadeCel[] = [];
   const deurCellen: DeurCel[] = [];
   const inzetCellen: InzetCelPlaats[] = [];
   // H27.27, BE1, BE5 (0.9.4): de plateaus en hun steunen rondom (na de gewone steunen: hun codes schuiven niet op)
@@ -124,10 +124,26 @@ export function bouwModules(doos: RuimteMaten, oorsprong: Vec3, t: number, p: nu
     }
   };
   loop(doos, oorsprong, -1);
+  // LR1–LR3 (0.9.5): de ruimte van een lade, in haar hoek (de beklede bodem van de lade, dicht). Gastheer: de soort van
+  // de lade (gast −2 − k). Bij een lade links of rechts zijn x en z van de ruimte gewisseld: de cellen en de blokken
+  // komen eerst in het gespiegelde stelsel en worden daarna terug gewisseld (`ladeInhoud`)
+  const ladeSoort = ladeSoorten(ladeCellen);
+  const ladeRuimtes: { pad: string; wissel: boolean }[] = [];
+  ladeSoort.forEach((s, k) =>
+    s.cellen.forEach((c) => {
+      const rm = c.cel.lade!.ruimte;
+      if (!rm) return;
+      const { hoek, wissel } = ladeRuimteHoek(c, t, p);
+      const i0 = cellen.length;
+      loop(rm, wissel ? [hoek[2], hoek[1], hoek[0]] : hoek, -2 - k);
+      if (wissel) for (const x of cellen.slice(i0)) [x.min, x.max] = [wisselXZ(x.min), wisselXZ(x.max)];
+      ladeRuimtes.push({ pad: c.cel.pad, wissel });
+    }),
+  );
 
   // TS4, MH4: één losse bak heet "Losse bak"; meer soorten krijgen een nummer
   const bakId = (k: number) => `${bakken[k]!.schuif ? "schuifbak" : "losseBak"}${bakken.length > 1 ? k + 1 : ""}`;
-  const gastId = (g: number) => (g < 0 ? "bak" : bakId(g));
+  const gastId = (g: number) => (g < -1 ? ladeSoort[-2 - g]!.id : g < 0 ? "bak" : bakId(g));
   // K5, DK4 (stap L): de samenvoeging "dek plaatsen" van een tussenbodem (zie de dekken hieronder)
   const dekPlaatsenVan = (x: Vloerplaat) => `dekPlaatsen.tussenbodem.${gastId(x.gast)}.${x.vak}.${x.niveau}`;
 
@@ -147,6 +163,8 @@ export function bouwModules(doos: RuimteMaten, oorsprong: Vec3, t: number, p: nu
 
   // 7. LC1–LC9 (bouwplan 0.8.6): de lades in de cellen
   bouwLades(ladeCellen, uit, t, p);
+  // LR3, MR24 (0.9.5): de inhoud van de ruimte van een lade schuift mee met de lade
+  for (const x of ladeRuimtes) ladeInhoud(uit, x.pad, x.wissel);
 
   // 8. KP2–KP9, GP1–GP4 (bouwplan 0.8.6): de dekseltjes en de kleppen
   bouwKleppen(kleppen, uit, gastId, t, p);
@@ -172,6 +190,40 @@ export function bouwModules(doos: RuimteMaten, oorsprong: Vec3, t: number, p: nu
 }
 
 const r6 = (n: number) => Math.round(n * 1e6) / 1e6 + 0;
+
+/** LR1 (0.9.5): x en z omgewisseld (de ruimte van een lade links of rechts). */
+const wisselXZ = (v: Vec3): Vec3 => [v[2], v[1], v[0]];
+
+/** LR1 (0.9.5): een blok met x en z omgewisseld; een prisma krijgt de as en de punten van het gewisselde stelsel. */
+function wisselBlok(b: Blok3D): Blok3D {
+  const uit: Blok3D = { ...b, min: wisselXZ(b.min), max: wisselXZ(b.max) };
+  if (!b.prisma) return uit;
+  const { as, punten } = b.prisma;
+  // as 0: punten (y, z) → as 2: (x, y); as 2: (x, y) → as 0: (y, z); as 1: (x, z) → (z, x)
+  const nieuw = as === 0 ? { as: 2 as const, punten: punten.map(([y, z]) => [z, y] as [number, number]) } : as === 2 ? { as: 0 as const, punten: punten.map(([x, y]) => [y, x] as [number, number]) } : { as: 1 as const, punten: punten.map(([x, z]) => [z, x] as [number, number]) };
+  return { ...uit, prisma: nieuw };
+}
+
+/**
+ * LR3, MR24 (bouwplan 0.9, 0.9.5): de inhoud van de ruimte van de lade op `pad` (de steunen, de bakjes met hun schotten
+ * en wat aan hen vastzit) schuift mee met de lade: hun blokken komen in de beweging van de lade. Bij een lade links of
+ * rechts (`wissel`) worden de blokken en de plaatsen eerst terug gewisseld naar het stelsel van de doos.
+ */
+function ladeInhoud(uit: ModuleDelen, pad: string, wissel: boolean): void {
+  const onder = (x: string | undefined) => x !== undefined && x.startsWith(`${pad}/`);
+  const ids = new Set<string>();
+  for (const s of uit.plan.steunen) for (const ex of s.exemplaren) for (const x of ex) if (onder(x.eigenaar)) ids.add(x.blok);
+  for (const b of uit.plan.bakken) for (const ex of b.exemplaren) if (onder(ex.pad)) ex.blokken.forEach((id) => ids.add(id));
+  for (const b of uit.blokken) if (onder(b.segment)) ids.add(b.id);
+  for (const b of uit.blokken) if (b.volgt && ids.has(b.volgt)) ids.add(b.id);
+  if (wissel) {
+    uit.blokken = uit.blokken.map((b) => (ids.has(b.id) ? wisselBlok(b) : b));
+    for (const b of uit.plan.bakken) for (const ex of b.exemplaren) if (onder(ex.pad)) [ex.min, ex.max] = [wisselXZ(ex.min), wisselXZ(ex.max)];
+    for (const s of uit.plan.steunen) for (const ex of s.exemplaren) for (const x of ex) if (onder(x.eigenaar)) x.richting = wisselXZ(x.richting);
+  }
+  const l = uit.lades.find((x) => x.id === pad);
+  if (l) l.blokken.push(...[...ids].filter((id) => !l.blokken.includes(id)));
+}
 
 /** H27.27, VV5, OP5: het gat in de plaat: de omvattende rechthoek (x, y vanaf links onder), de vorm en de omtrek. */
 function vrijGatPlan(pad: string, g: VrijGatInCel): VrijGatPlan {
@@ -257,7 +309,11 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
   };
   na("bak");
   // LC8 (bouwplan 0.8.6): de lades (soort lade), na de bakken van de doos; gelijke lades zijn één onderdeel (× n)
-  for (const l of plan.lades ?? []) delen.push(def(l.id, "lade"));
+  // LR3, MR24 (0.9.5): na de lade de inhoud van haar ruimte (de steunen, dan de bakjes), zoals bij een losse bak
+  for (const l of plan.lades ?? []) {
+    delen.push(def(l.id, "lade"));
+    na(l.id);
+  }
   // DT3, DT5 (bouwplan 0.8.6): het deurtje (soort deur) en zijn aanslag (soort steun), na de lades
   // (blinde lezer J: in een zin "het deurtje" en "de aanslag", niet "de deur" en "de steunen")
   for (const d of plan.deuren ?? []) delen.push({ ...def(d.id, "deur"), lid: "lid.deurtje" }, { ...def(d.aanslag.id, "steun"), lid: "lid.aanslag" });
@@ -388,7 +444,8 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
       meetNa: true,
       // LC8: de lade blijft daarna in de doos (zij staat erbij als het deksel komt)
       blijftIn: true,
-      na: [...dragers, ...dekken, ...basisNa],
+      // LR3, MR24 (0.9.5): de lade is helemaal klaar (de dragers en de bakjes in haar ruimte) voor zij in de doos gaat
+      na: [...dragers, ...dekken, ...basisNa, ...plan.steunen.filter((x) => x.gastheer === l.id).map(plaatsenId), ...plan.bakken.filter((b) => b.gastheer === l.id).map(passen)],
       // AZ5 (stap L): met meer lades noemt de kop de lade ("Lade 2 passen")
       kop: (plan.lades ?? []).length > 1 ? { sleutel: "samen.ladePassen.kopMeer", sleutels: { onderdeel: `onderdeel.${l.id}` } } : { sleutel: "samen.ladePassen.kop" },
       uitleg: { sleutel: "samen.ladePassen.uitleg" },

@@ -8,7 +8,7 @@ import type { Ontwerp, Parameter, Vak, Vakindeling } from "../ontwerp";
 import type { Uitsnede } from "../bouwstenen/inzet";
 import type { Voorwerp } from "../bouwstenen/uitsnede";
 import { plateauPlaat, plateauUitsnede } from "./module/plateau";
-import { BAK_GREPEN, bakGreep, bakIn, celOp, deurIn, DIKTEN, inzetIn, plateauIn, herindeel, KADERS, DEK_GREPEN, dekGrepen, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, ruimteOp, STANDAARD_MODULAIR, wijzigNiveaus, wijzigRuimte, type BakGreep, type Dek, type DekGreep, type Deur, type DeurGreep, type DeurScharnier, type KlepStop, type DragerSoort, type DragerZijden, type Inzet, type Kant, type KnopMaat, type LadeGreep, type LosseBak, type ModuleMagneet, type Modulair, type Niveau, type Ruimte, type VrijGat, type Acrylspiegel, type DekVenster, type Plateau } from "./boom";
+import { alleRuimtes, BAK_GREPEN, bakGreep, bakIn, celOp, deurIn, DIKTEN, inzetIn, plateauIn, herindeel, KADERS, DEK_GREPEN, dekGrepen, LADE_GREPEN, LADE_KANTEN, ladeIn, leesPad, legeRuimte, maakPad, niveausVan, ruimteIn, ruimteOp, STANDAARD_MODULAIR, wijzigNiveaus, wijzigRuimte, type Lade, type BakGreep, type Dek, type DekGreep, type Deur, type DeurGreep, type DeurScharnier, type KlepStop, type DragerSoort, type DragerZijden, type Inzet, type Kant, type KnopMaat, type LadeGreep, type LosseBak, type ModuleMagneet, type Modulair, type Niveau, type Ruimte, type VrijGat, type Acrylspiegel, type DekVenster, type Plateau } from "./boom";
 import { alleRuimteMaten, buitenwanden, cellenVan, doosMaten, vakInDoos } from "./cellen";
 import { celHaaks, MAGNEET_CEL, vrijeZijde } from "./module/klep";
 import { MAGNEET_STANDAARD } from "../bouwstenen/magneet";
@@ -161,7 +161,25 @@ const KADER_WEIGERING: Record<Kadercode, string> = { gatRand: "gatRand", gatKlei
  * origineel blijft gelijk. Kan het niet, dan een weigering met reden en remedie; het ontwerp verandert dan niet.
  */
 export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weigering {
-  const m = o.modulair ?? STANDAARD_MODULAIR;
+  const m0 = o.modulair ?? STANDAARD_MODULAIR;
+  // LR1–LR3, B1, V447 (0.9.5): een gereedschap op een lade of in haar ruimte
+  const inLade = pad !== "" ? ladeBoven(m0, pad) : undefined;
+  let m = m0;
+  if (inLade && g.soort !== "gum") {
+    const { lade, diep } = inLade;
+    // LR3, B1: een lade met een ruimte én een vakindeling (uit een bestand): eerst één van beide weg
+    if (lade.ruimte && lade.vakindeling && (diep > 0 || g.soort === "vakken" || g.soort === "indeling" || g.soort === "losseWand")) return weiger("ladeVakindeling");
+    if (diep > 0 || (g.soort === "losseWand" && g.aan && lade.ruimte)) {
+      // LR1, V447: in de ruimte van een lade alleen een vak, een niveau, een schot en een bakje
+      if (nietInLade(g, diep)) return weiger("ladeRuimte");
+      // B1: een niveau of een bakje in een cel van een lade zonder ruimte geeft de lade een ruimte; haar vakindeling
+      // (LC5) verhuist mee (de lade houdt nooit beide)
+      if (!lade.ruimte && diep === 1 && (g.soort === "niveau" || g.soort === "bak")) {
+        const { vakindeling, ...rest } = lade;
+        m = wijzigNiveaus(m0, inLade.pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, module: { ...rest, ruimte: legeRuimte(vakindeling) } } : n)));
+      }
+    }
+  }
   let nieuw: Modulair;
   switch (g.soort) {
     case "deksel":
@@ -533,6 +551,11 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
           if (cel.niveau.ruimte) return weiger("eigenRuimte");
           // MA8 (a)
           if (cel.bakken + 1 > KADERS.bakken) return weiger("bakken", { max: KADERS.bakken });
+          // LR1, V447 (0.9.5): een bakje in een lade: geen lussen, standaard een duimuitsparing (geen schuifbak: hierboven)
+          if (inLade?.diep === 1) {
+            nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, module: { soort: "bak", lussen: false, duim: true, ruimte: legeRuimte() } } : n)));
+            break;
+          }
           // MR20: lussen aan; bij een schuifbak standaard uit; GP1, V39 (bouwplan 0.8.6): onder een vast dek ook uit (DK7)
           nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, module: { soort: "bak", ...(g.schuif ? { schuif: true, lussen: false } : { lussen: n.dek?.soort !== "vast" }), ruimte: legeRuimte() } } : n)));
           break;
@@ -655,6 +678,13 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
     }
   }
   const uit: Ontwerp = { ...o, modulair: nieuw };
+  // LR1, V447 (0.9.5): wat een gereedschap in de ruimte van een lade zet dat er niet mag (een schuifbak, lussen, een
+  // derde niveau, een eigen ruimte, een bak in een bakje …): `ladeRuimte`. Wat al zo was (uit een bestand), telt niet.
+  const ladeNa = ladeRuimteFouten(nieuw);
+  if (ladeNa.size) {
+    const ladeAl = ladeRuimteFouten(m0);
+    for (const f of ladeNa) if (!ladeAl.has(f)) return weiger("ladeRuimte");
+  }
   // LC1, DT1, MR22, V116 (bouwplan 0.8.6, stap M): LC1 en DT1 gelden ook na de lade of het deurtje: een gereedschap dat
   // een steun voor de opening zet, iets in de cel van een deurtje, de cel van haar buitenwand haalt (Vakken) of de rug
   // van een kast voor de opening zet (Basis), wordt geweigerd
@@ -677,6 +707,94 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
     const voor = na.has("acrylspiegel-ruimte") || na.has("acrylspiegel-rand") ? codes(o) : na;
     if (na.has("acrylspiegel-ruimte") && !voor.has("acrylspiegel-ruimte")) return weiger("spiegelRuimte");
     if (na.has("acrylspiegel-rand") && !voor.has("acrylspiegel-rand")) return weiger("spiegelRand");
+  }
+  return uit;
+}
+
+/** LR1, V447 (bouwplan 0.9, 0.9.5): ten hoogste 2 niveaus per vak in de ruimte van een lade. */
+export const LADE_NIVEAUS = 2;
+
+/**
+ * LR1–LR3, B1 (0.9.5): de lade in de cel op `pad` of in een cel op weg ernaartoe: het pad van de cel van de lade, de lade
+ * en hoe diep `pad` erin ligt (0 = de cel van de lade zelf, 1 = een cel in haar ruimte). Geen lade: undefined.
+ */
+function ladeBoven(m: Modulair, pad: string): { pad: string; lade: Lade; diep: number } | undefined {
+  const stappen = leesPad(pad);
+  if (!stappen) return undefined;
+  let ruimte: Ruimte | undefined = m.ruimte;
+  for (const [i, stap] of stappen.entries()) {
+    if (!ruimte || (ruimte.vakindeling.rijen[stap.rij]?.vakken.length ?? 0) <= stap.vak) return undefined;
+    const n = niveausVan(ruimte, stap.rij, stap.vak)[stap.niveau];
+    if (!n) return undefined;
+    const lade = ladeIn(n);
+    if (lade) return { pad: maakPad(stappen.slice(0, i + 1)), lade, diep: stappen.length - i - 1 };
+    ruimte = ruimteIn(n);
+  }
+  return undefined;
+}
+
+/**
+ * LR1, V447 (0.9.5): een gereedschap dat iets in de ruimte van een lade zet dat er niet mag: een lade, een deurtje, een
+ * klep, dekseltje of vast dek, een inzet, een plateau, een losse wand, een vrij gat, een schuifbak, lussen, een bak in
+ * een bakje (`diep` > 1), een eigen ruimte (de drager vakken), en ook een magneet, venster, acrylspiegel, klepstop of
+ * voorwerp (alleen een vak, een niveau, een schot en een bakje mogen).
+ */
+function nietInLade(g: Gereedschap, diep: number): boolean {
+  switch (g.soort) {
+    case "lade":
+    case "deur":
+    case "inzet":
+    case "plateau":
+    case "venster":
+    case "acrylspiegel":
+    case "klepstop":
+    case "magneet":
+    case "voorwerp":
+      return true;
+    case "dek":
+      return g.dek !== null;
+    case "gat":
+      return g.gat !== null;
+    case "losseWand":
+    case "schuif":
+    case "lussen":
+      return g.aan;
+    case "bak":
+      return !!g.schuif || diep > 1;
+    case "greep":
+      return g.greep === "lussen";
+    case "dragerSoort":
+      return g.dragerSoort === "vakken";
+    default:
+      return false;
+  }
+}
+
+/**
+ * LR1, V447 (0.9.5): de plaatsen in de ruimte van een lade die LR1 breken (een sleutel per plaats en soort): meer dan 2
+ * niveaus in een vak; een dek, deurtje, vrij gat, eigen ruimte, drager vakken of een andere module dan een bakje in een
+ * cel; een bakje met een schuif of lussen; iets in een bakje dat geen vak, niveau of schot is; een losse wand.
+ */
+function ladeRuimteFouten(m: Modulair): Set<string> {
+  const uit = new Set<string>();
+  for (const r of alleRuimtes(m)) {
+    if (!r.lade) continue;
+    const lr = r.ruimte;
+    if (lr.losseWanden?.length) uit.add(`${r.pad}:wand`);
+    lr.vakindeling.rijen.forEach((rij, ri) =>
+      rij.vakken.forEach((_v, vi) => {
+        const niveaus = niveausVan(lr, ri, vi);
+        const plek = `${r.pad}/${ri}.${vi}`;
+        if (niveaus.length > LADE_NIVEAUS) uit.add(`${plek}:niveaus`);
+        niveaus.forEach((n, ni) => {
+          const c = `${plek}.${ni}`;
+          const bak = bakIn(n);
+          if (n.dek || n.deur || n.ruimte || n.gaten?.length || n.dragerSoort === "vakken" || (n.module && !bak)) uit.add(`${c}:inhoud`);
+          if (bak?.schuif || bak?.lussen) uit.add(`${c}:bakje`);
+          if (bak && (bak.ruimte.losseWanden?.length || Object.values(bak.ruimte.inhoud).some((ns) => ns.some((x) => x.module || x.dek || x.deur || x.ruimte || x.gaten?.length)))) uit.add(`${c}:inBakje`);
+        });
+      }),
+    );
   }
   return uit;
 }

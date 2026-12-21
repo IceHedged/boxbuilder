@@ -95,7 +95,8 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
       if (Math.min(v.b, v.h) < vmin - eps) uit.push({ code: "vak", pad: v.niveaus[0]!.pad, waarden: { vak: nummer(r, v.rij, v.vak), maat: Math.min(v.b, v.h), vmin } });
       // MA8 (d): ten hoogste 3 niveaus per vak
       if (v.niveaus.length > KADERS.niveaus) uit.push({ code: "niveaus", pad: v.niveaus[0]!.pad, waarden: { vak: nummer(r, v.rij, v.vak), max: KADERS.niveaus } });
-      if (v.niveaus.length > 1) {
+      // LR2, V448 (0.9.5): in de ruimte van een lade geven MR18 en MA8 (c) één melding per lade (`ladeInhoudMeldingen`)
+      if (v.niveaus.length > 1 && !r.lade) {
         // H27.23 (Welke dikte): MR18 met de dikte van de losse bak in die cel
         // H27.25, VZ2: het geheime vak onder een valse bodem is ten minste 8 hoog (MR18 geldt daar niet)
         const min = (n: (typeof v.niveaus)[number]) => (n.bron.dek?.soort === "vals" ? VALS_MIN : kleinsteNiveauhoogte(n.bak?.bron.dikte ?? t, p));
@@ -153,7 +154,7 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
           else if (n.dek && !spiegelPlan(sd.acrylspiegel, n.dek.plaat.lengte, n.dek.plaat.breedte, vensterMinimum(sd, vrijeZijde(sd.soort === "klep" ? (sd.kant ?? "achter") : undefined, zijden)))) uit.push({ code: "spiegelRand", pad: n.pad, waarden });
         }
         // MA8 (c): de binnenhoogte van een losse bak ≥ 15
-        if (n.bak && n.bak.maten.Hi < KADERS.bakhoogte - eps) uit.push({ code: "bakhoogte", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, hoogte: n.bak.maten.Hi, min: KADERS.bakhoogte } });
+        if (n.bak && !r.lade && n.bak.maten.Hi < KADERS.bakhoogte - eps) uit.push({ code: "bakhoogte", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, hoogte: n.bak.maten.Hi, min: KADERS.bakhoogte } });
         // GP3, V86 (stap K): de duimuitsparing past in de korte wanden van de losse bak (OP3)
         if (n.bak?.bron.duim) {
           const b = n.bak.maten.bak;
@@ -251,6 +252,34 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
       }
     }
   }
+  return uit;
+}
+
+/**
+ * LR2, V448 (bouwplan 0.9, 0.9.5): de inhoud van een lade past niet: een niveau in de ruimte van de lade is lager dan
+ * MR18 (15 + t + p + 1,0) of een bakje is binnen lager dan 15 (MA8 c). Eén melding per lade (niet per bakje of niveau),
+ * met het vak en het niveau van de lade in haar gastheer; de remedie: de lade hoger maken (LC3). Geen weigering (AR10).
+ */
+export function ladeInhoudMeldingen(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): { code: string; waarden: Record<string, number> }[] {
+  const t = o.instellingen.t ?? standaardInstellingen.t;
+  const p = 0.2;
+  const eps = 1e-9;
+  const uit: { code: string; waarden: Record<string, number> }[] = [];
+  for (const r of alleRuimteMaten(doos))
+    for (const v of r.vakken)
+      for (const n of v.niveaus) {
+        const lr = n.lade?.ruimte;
+        if (!lr) continue;
+        const past = lr.vakken.every((lv) =>
+          lv.niveaus.every((c) => {
+            // MA8 (c): een bakje is binnen ten minste 15 hoog
+            if (c.bak && c.bak.maten.Hi < KADERS.bakhoogte - eps) return false;
+            // MR18: elk niveau (als er meer dan één is) ten minste 15 + t + p + 1,0 (met de dikte van het bakje)
+            return lv.niveaus.length < 2 || c.netto.hoogte >= kleinsteNiveauhoogte(c.bak?.bron.dikte ?? t, p) - eps;
+          }),
+        );
+        if (!past) uit.push({ code: "ladeInhoud", waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1 } });
+      }
   return uit;
 }
 

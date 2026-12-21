@@ -11,7 +11,7 @@ import type { Preset, TemplateInfo, TemplateMelding, TemplateResultaat } from ".
 import { dikten } from "../templates/gemeen";
 import { alleRuimtes, SEGMENT_DOOS, STANDAARD_MODULAIR, zonderVak, type Modulair } from "./boom";
 import { doosMaten, WAND } from "./cellen";
-import { dikteMeldingen, kaderFouten, straalMeldingen } from "./kaders";
+import { dikteMeldingen, kaderFouten, ladeInhoudMeldingen, straalMeldingen } from "./kaders";
 import { bouwModules, modulesBouwplan, type WandOpening } from "./modules";
 import type { SchotOpening, VrijGatPlan } from "./module/gedeeld";
 import type { DeurScharnier, Kant } from "./boom";
@@ -203,6 +203,8 @@ function berekenModules(o: Ontwerp): TemplateResultaat {
   kaders.push(...straalMeldingen(o, doos));
   // H27.23, DI2, V303: een dikkere drager maakt de cel eronder smaller: een melding, geen weigering
   kaders.push(...dikteMeldingen(o, doos));
+  // LR2, V448 (0.9.5): de inhoud van een lade past niet: één melding per lade, geen weigering
+  kaders.push(...ladeInhoudMeldingen(o, doos));
   // H27.27, VM3, V374, V388 (0.9.4): de meldingen van de maat van het voorwerp (geen weigering, AR10)
   kaders.push(...voorwerpMeldingen(o));
   // de modules in de cellen (MK5–MK8): de netto ruimte van de doos begint p binnen de bodem A, op de beklede bodem

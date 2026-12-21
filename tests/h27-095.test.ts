@@ -371,7 +371,10 @@ describe("27.29: raakvlakken en gegevensmodel 0.9.5 (G21)", () => {
     for (const x of ["`Lade.ruimte`", "`Lade.frontplaat`", "`Ladebeweging`", "`naBak?: string`", "`kern/bestand.ts` (zod)", "`ladeInhoud`", "`ladeInSchuifbak`", "`frontplaatMaan`"]) expect(m, x).toContain(x);
     expect(m).toContain("Elk nieuw veld is optioneel");
   });
-  it("een lade heeft nu geen ruimte en geen frontplaat (het veld bestaat nog niet; stap C)", () => {
+  // 0.9.5, stap C deel 2, LR1 (V455, G22): de naam zei "het veld bestaat nog niet; stap C"; sinds deel 1 bestaan de
+  // velden en sinds deel 2 krijgt een lade een ruimte met het gereedschap (B1). De toets blijft: een oude lade (de
+  // Sieradendoos) heeft geen ruimte en geen frontplaat
+  it("een oude lade (de Sieradendoos) heeft geen ruimte en geen frontplaat (G22, V455)", () => {
     const bron = sierLade.bron as unknown as Record<string, unknown>;
     expect(bron.ruimte).toBeUndefined();
     expect(bron.frontplaat).toBeUndefined();

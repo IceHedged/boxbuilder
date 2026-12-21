@@ -158,6 +158,20 @@ function klepUitvoer(o: Ontwerp): ModuleUitvoer {
   };
 }
 
+/**
+ * LR1 (a), B1 (0.9.5): de Sieradendoos met een ruimte in de lade, zoals de gebruiker het doet: een bakje in de cel van
+ * de lade (de lade krijgt een ruimte), twee vakken (Vakken op de lade), een bakje in het tweede vak.
+ */
+function ladeMetRuimte(): Ontwerp {
+  const stap = (o: Ontwerp, g: Gereedschap, pad: string): Ontwerp => {
+    const n = pasToe(o, g, pad);
+    if ("reden" in n) throw new Error(`LR1: het voorbeeld wordt geweigerd: ${n.reden}`);
+    return n;
+  };
+  const een = stap(voorbeeld("sieradendoos"), { soort: "bak" }, "0.0.0/0.0.0");
+  return stap(stap(een, { soort: "vakken", bewerking: { soort: "vak-erbij", rij: 0 } }, "0.0.0"), { soort: "bak" }, "0.0.0/0.1.0");
+}
+
 /** LC1–LC9, GP1 (bouwplan 0.8.6): de lades in de cellen. */
 function ladeUitvoer(o: Ontwerp): ModuleUitvoer {
   const r = MODULAIR.bereken(o);
@@ -166,12 +180,16 @@ function ladeUitvoer(o: Ontwerp): ModuleUitvoer {
   // LC1: de lade schuift door haar opening de cel in (tegen de kant in)
   const erin: Record<Kant, [number, number, number]> = { voor: [0, 0, -1], achter: [0, 0, 1], links: [1, 0, 0], rechts: [-1, 0, 0] };
   const knop = soorten.find((l) => l.knop)?.knop;
+  const deel = deelVan({ r, ids: soorten.map((l) => l.id) }, (id) => erin[soorten.find((l) => id === `ladePassen${l.id === "lade" ? "" : `.${l.id}`}` || id.endsWith(`.${l.id}`))?.exemplaren[0]?.kant ?? soorten[0]!.exemplaren[0]!.kant]);
+  const eigen = new Set(deel.blokken.map((b) => b.id));
   return {
     karton: r.karton.filter((d) => codes.has(d.code)),
     // MS8: de speling van de lade per zijde (sl)
     afgeleid: { ...(soorten.length ? { [MAAT_LADESPELING]: o.parameters.sl?.waarde ?? 1 } : {}), ...(knop ? { [MAAT_KNOP.doorsnee]: knop.doorsnee, [MAAT_KNOP.hoogte]: knop.hoogte } : {}) },
-    ...deelVan({ r, ids: soorten.map((l) => l.id) }, (id) => erin[soorten.find((l) => id === `ladePassen${l.id === "lade" ? "" : `.${l.id}`}` || id.endsWith(`.${l.id}`))?.exemplaren[0]?.kant ?? soorten[0]!.exemplaren[0]!.kant]),
-    beweging: schuiven(r, soorten.flatMap((l) => l.exemplaren.map((e) => e.pad))),
+    ...deel,
+    // LR3 (0.9.5): de inhoud van de ruimte van een lade (steunen, bakjes) schuift mee, maar hoort bij haar eigen module
+    // (steun, losse bak): de beweging van de module lade noemt alleen haar eigen blokken (AR3 (6))
+    beweging: schuiven(r, soorten.flatMap((l) => l.exemplaren.map((e) => e.pad))).map((w) => (w.soort === "schuif" ? { ...w, schuif: { ...w.schuif, blokken: w.schuif.blokken.filter((id) => eigen.has(id)) } } : w)),
     grepen: [],
     maatlijnen: [],
     meldingen: r.meldingen.filter((m) => LADE.meldingen.some((x) => x.code === m.code)),
@@ -296,14 +314,17 @@ export const LADE: ModuleSoort<Ontwerp> = {
   id: "lade",
   naam: "module.lade",
   bereken: ladeUitvoer,
-  voorbeelden: [voorbeeld("sieradendoos")],
+  // LR1–LR3 (0.9.5): de Sieradendoos met een ruimte in de lade: twee vakken, in elk vak een bakje (LR1 a)
+  voorbeelden: [voorbeeld("sieradendoos"), ladeMetRuimte()],
   begrippen: { [MAAT_LADESPELING]: { begrip: "speling", plaats: "binnen" }, [MAAT_KNOP.doorsnee]: { begrip: "lengte" }, [MAAT_KNOP.hoogte]: { begrip: "y" } },
   teksten: ["beeld.ladeLoopt", "beeld.lusje", "beeld.lusjeDoor", "beeld.lusjeSnede", "beeld.lusjeVast", "beeld.knop"],
   meldingen: [
     { code: "kader-lade", remedie: "melding.kader-lade.remedie" },
     { code: "kader-ladeDeksel", remedie: "melding.kader-ladeDeksel.remedie" },
+    // LR2, V448 (0.9.5): de inhoud van de lade past niet (één melding per lade)
+    { code: "ladeInhoud", remedie: "melding.ladeInhoud.remedie" },
   ],
-  tests: ["tests/h27-lade.test.ts", "tests/h27-bediening-g.test.ts"],
+  tests: ["tests/h27-lade.test.ts", "tests/h27-bediening-g.test.ts", "tests/h27-095-ruimte.test.ts"],
 };
 
 /** H27, KP1–KP9, GP2, GP4 (bouwplan 0.8.6): het dekseltje en de klep (met lipje of knop). */

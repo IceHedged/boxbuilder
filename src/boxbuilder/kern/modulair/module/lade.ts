@@ -23,21 +23,75 @@ const RICHTING: Record<Kant, Vec3> = { voor: [0, 0, 1], achter: [0, 0, -1], rech
  * cellen.ts) en staat in de dichte stand met haar front gelijk met de buitenkant van de wand (tf = 0, r = 0), dwars
  * midden in haar cel en in de hoogte midden in haar vak (zoals de romp, H11.4). Gelijke lades zijn één soort (LC8).
  */
-export function bouwLades(cellen: { cel: CelMaten; vak: number; oorsprong: Vec3; netto: RuimteMaten["netto"] }[], uit: ModuleDelen, t: number, p: number): void {
-  if (cellen.length === 0) return;
-  const ts = schotDikte(t, p);
-  const soorten: { sleutel: string; cellen: typeof cellen }[] = [];
+export interface LadeCel {
+  cel: CelMaten;
+  vak: number;
+  oorsprong: Vec3;
+  netto: RuimteMaten["netto"];
+}
+
+/**
+ * LC8: gelijke lades zijn één soort. De sleutel: maten, greep, straal, vakindeling, vanger en dikte; LR1–LR3 (0.9.5): en
+ * de ruimte, alleen als die er is (G22: de sleutel van een lade zonder ruimte blijft gelijk).
+ */
+export function ladeSoorten<C extends { cel: CelMaten }>(cellen: C[]): { sleutel: string; cellen: C[]; id: string }[] {
+  const soorten: { sleutel: string; cellen: C[] }[] = [];
   for (const c of cellen) {
     const l = c.cel.lade!;
-    const sleutel = `${l.maten.lengte}|${l.maten.hoogte}|${l.maten.diepte}|${l.bron.greep ?? "lusje"}|${l.bron.greep === "halveMaan" ? (l.bron.straal?.waarde ?? HALVE_MAAN) : ""}|${JSON.stringify(l.bron.vakindeling ?? EEN_VAK)}|${JSON.stringify(l.bron.vanger ?? null)}|${l.bron.dikte ?? ""}`;
+    const sleutel = `${l.maten.lengte}|${l.maten.hoogte}|${l.maten.diepte}|${l.bron.greep ?? "lusje"}|${l.bron.greep === "halveMaan" ? (l.bron.straal?.waarde ?? HALVE_MAAN) : ""}|${JSON.stringify(l.bron.vakindeling ?? EEN_VAK)}|${JSON.stringify(l.bron.vanger ?? null)}|${l.bron.dikte ?? ""}${l.bron.ruimte ? `|r${JSON.stringify(l.bron.ruimte)}` : ""}`;
     const s = soorten.find((x) => x.sleutel === sleutel);
     if (s) s.cellen.push(c);
     else soorten.push({ sleutel, cellen: [c] });
   }
+  return soorten.map((s, k) => ({ ...s, id: soorten.length > 1 ? `lade${k + 1}` : "lade" }));
+}
+
+/**
+ * H27, LC3 (bouwplan 0.8.6): het assenstelsel van een lade in de dichte stand: de voorkant (karton) van de lade = de
+ * buitenkant van de wand; dwars midden in de cel (of voor haar opening, OP3); in de hoogte midden in het vak. Lokaal: a
+ * dwars (0 … lengte), y omhoog, d van de voorkant naar binnen (0 … diepte).
+ */
+export function ladeAssen(c: LadeCel, t: number, p: number): { langsZ: boolean; inwaarts: number; F: number; wereld: (a: number, y: number, d: number) => Vec3 } {
+  const cel = c.cel;
+  const lc = cel.lade!;
+  const l = lc.maten;
+  const o = c.oorsprong;
+  const kant = lc.kant;
+  const langsZ = kant === "voor" || kant === "achter";
+  // de voorkant (karton) van de lade = de buitenkant van de wand; dwars midden in de cel; in de hoogte midden in het vak
+  const F = kant === "voor" ? o[2] + c.netto.breedte + p + t : kant === "achter" ? o[2] - p - t : kant === "rechts" ? o[0] + c.netto.lengte + p + t : o[0] - p - t;
+  const inwaarts = kant === "voor" || kant === "rechts" ? -1 : 1;
+  // OP3 (stap I): volgt de lade een smallere opening, dan staat zij midden voor die opening (vak.van)
+  const vakVan = lc.vak.van ?? ((langsZ ? cel.netto.lengte : cel.netto.breedte) - lc.vak.lengte) / 2;
+  const A0 = (langsZ ? o[0] + cel.x : o[2] + cel.y) + vakVan + (lc.vak.lengte - l.lengte) / 2;
+  const y0 = o[1] + cel.vloer + (lc.vak.hoogte - l.hoogte) / 2;
+  const wereld = (a: number, y: number, d: number): Vec3 => (langsZ ? [A0 + a, y0 + y, F + inwaarts * d] : [F + inwaarts * d, y0 + y, A0 + a]);
+  return { langsZ, inwaarts, F, wereld };
+}
+
+/**
+ * LR1, LR3 (bouwplan 0.9, 0.9.5): de hoek van de ruimte van de lade (de netto ruimte op de beklede bodem, de laagste
+ * x, y en z) en of haar assen gewisseld zijn: de ruimte heeft x dwars en y in de schuifrichting; bij een lade links of
+ * rechts is dwars de z-as van de doos (`wissel`).
+ */
+export function ladeRuimteHoek(c: LadeCel, t: number, p: number): { hoek: Vec3; wissel: boolean } {
+  const lc = c.cel.lade!;
+  const l = lc.maten;
+  const td = lc.bron.dikte ?? t;
+  const { langsZ, wereld } = ladeAssen(c, t, p);
+  const a = wereld(td + p, td + p, td + p);
+  const b = wereld(l.lengte - td - p, td + p, l.diepte - td - p);
+  return { hoek: [Math.min(a[0], b[0]), a[1], Math.min(a[2], b[2])], wissel: !langsZ };
+}
+
+export function bouwLades(cellen: LadeCel[], uit: ModuleDelen, t: number, p: number): void {
+  if (cellen.length === 0) return;
+  const ts = schotDikte(t, p);
+  const soorten = ladeSoorten(cellen);
   const lades: LadeSoort[] = [];
   soorten.forEach((s, k) => {
     const nr = k + 1;
-    const id = soorten.length > 1 ? `lade${nr}` : "lade";
+    const id = s.id;
     const eerste = s.cellen[0]!.cel.lade!;
     const l = eerste.maten;
     const n = s.cellen.length;
@@ -71,18 +125,10 @@ export function bouwLades(cellen: { cel: CelMaten; vak: number; oorsprong: Vec3;
       const sfx = e === 0 ? "" : `.${e + 1}`;
       const cel = c.cel;
       const lc = cel.lade!;
-      const o = c.oorsprong;
       const kant = lc.kant;
-      const langsZ = kant === "voor" || kant === "achter";
-      // de voorkant (karton) van de lade = de buitenkant van de wand; dwars midden in de cel; in de hoogte midden in het vak
-      const F = kant === "voor" ? o[2] + c.netto.breedte + p + t : kant === "achter" ? o[2] - p - t : kant === "rechts" ? o[0] + c.netto.lengte + p + t : o[0] - p - t;
-      const inwaarts = kant === "voor" || kant === "rechts" ? -1 : 1;
-      // OP3 (stap I): volgt de lade een smallere opening, dan staat zij midden voor die opening (vak.van)
-      const vakVan = lc.vak.van ?? ((langsZ ? cel.netto.lengte : cel.netto.breedte) - lc.vak.lengte) / 2;
-      const A0 = (langsZ ? o[0] + cel.x : o[2] + cel.y) + vakVan + (lc.vak.lengte - l.lengte) / 2;
-      const y0 = o[1] + cel.vloer + (lc.vak.hoogte - l.hoogte) / 2;
       // lokaal: a dwars (0 … lengte), y omhoog, d van de voorkant naar binnen (0 … diepte)
-      const wereld = (a: number, y: number, d: number): Vec3 => (langsZ ? [A0 + a, y0 + y, F + inwaarts * d] : [F + inwaarts * d, y0 + y, A0 + a]);
+      const { langsZ, inwaarts, F, wereld } = ladeAssen(c, t, p);
+      const y0 = wereld(0, 0, 0)[1];
       const blok = (bid: string, code: string, a: [number, number], y: [number, number], d: [number, number]): Blok3D => {
         const p0 = wereld(a[0], y[0], d[0]);
         const p1 = wereld(a[1], y[1], d[1]);
@@ -115,7 +161,8 @@ export function bouwLades(cellen: { cel: CelMaten; vak: number; oorsprong: Vec3;
       // LC5, LD1–LD4: de lade is een segment met het pad van haar cel: netto = de bodem − 2p, op de beklede bodem; de
       // schotten H11.2 met hs = de binnenhoogte − p − 1 (LD4); zij schuiven mee met de lade
       const netto = { lengte: l.bodem.lengte - 2 * p, breedte: l.bodem.breedte - 2 * p };
-      const vakindeling = lc.bron.vakindeling ?? EEN_VAK;
+      // LR3 (0.9.5): een lade met een ruimte heeft geen vakindeling van LC5: het segment is de ruimte (haar vakken)
+      const vakindeling = lc.bron.ruimte?.vakindeling ?? lc.bron.vakindeling ?? EEN_VAK;
       const maten = vakMaten(vakindeling, netto, ts);
       const hs = schotHoogte(H - td, p);
       hsLade = hs;

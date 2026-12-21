@@ -12,7 +12,7 @@ import { rondKarton } from "../afronden";
 import { inzetMaten, type InzetCel, type InzetMaten } from "../bouwstenen/inzet";
 import { BOOG_VV2, omtrekVan, type Punt } from "../bouwstenen/vorm";
 import { OPENING } from "../bouwstenen/opening";
-import { bakIn, deurIn, inzetIn, ladeIn, plateauIn, maakPad, niveausVan, SEGMENT_DOOS, STANDAARD_MODULAIR, zonderDikteT, type DekSoort, type Deur, type Drager, type DragerSoort, type DragerZijden, type Kant, type Inzet, type Lade, type LosseBak, type Modulair, type Niveau, type Ruimte, type Stap, type VrijGat } from "./boom";
+import { bakIn, deurIn, inzetIn, ladeIn, plateauIn, leesPad, maakPad, niveausVan, SEGMENT_DOOS, STANDAARD_MODULAIR, zonderDikteT, type DekSoort, type Deur, type Drager, type DragerSoort, type DragerZijden, type Kant, type Inzet, type Lade, type LosseBak, type Modulair, type Niveau, type Ruimte, type Stap, type VrijGat } from "./boom";
 import { losseBakMaten, type CelNetto, type LosseBakMaten } from "./losse-bak";
 import { DEK_PAS, pasregels, STANDAARD_PASREGELS, type Pasregels } from "./pasregels";
 import { knopMaat } from "./grepen";
@@ -326,6 +326,12 @@ export interface LadeInCel {
   opening: { z0: number; z1: number };
   strookOnder: number;
   strookBoven: number;
+  /**
+   * LR1–LR3, V447 (bouwplan 0.9, 0.9.5): de eigen ruimte van de lade, na de plaatsing van de opening (OP3: de ruimte volgt
+   * de lade). Netto = de lade binnen (de bodem) − 2p, Hr = H − t − p. In het lokale assenstelsel van de lade: x (lengte)
+   * dwars op de schuifrichting, y (breedte) van de achterwand van de lade naar het front. Ontbreekt = geen ruimte.
+   */
+  ruimte?: RuimteMaten;
 }
 
 /**
@@ -436,6 +442,8 @@ export interface RuimteMaten {
   Hr: number;
   maten: VakMaten;
   vakken: (Omit<VakCellen, "niveaus"> & { niveaus: CelMaten[] })[];
+  /** LR1, LR2 (0.9.5): dit is de ruimte van een lade (V448: MR18 en MA8 (c) geven er één melding `ladeInhoud`). */
+  lade?: true;
 }
 
 /**
@@ -529,17 +537,40 @@ export function ruimteMaten(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: num
   const per = new Map(geplaatst.map((c) => [c.pad, c]));
   // (een cel in een eigen ruimte houdt haar eigen maten; alleen haar lade komt uit de plaatsing)
   const binnenLade = (c: CelMaten): CelMaten => (c.lade && per.get(c.pad)?.lade ? { ...c, lade: per.get(c.pad)!.lade! } : c);
+  // LR1, V447 (0.9.5): de ruimte van een lade, na de plaatsing (de lade kan lager zijn geworden)
+  const metRuimte = (c: CelMaten): CelMaten => metLadeRuimte(c, t, p, pas, sl);
   return controleerVrijeGaten({
     ...uit,
     vakken: metBinnen.map((v) => ({
       ...v,
       niveaus: v.niveaus.map((c) => {
-        const x = per.get(c.pad) ?? c;
+        const x = metRuimte(per.get(c.pad) ?? c);
         if (!x.eigen) return x;
-        return { ...x, eigen: { ...x.eigen, ruimte: { ...x.eigen.ruimte, vakken: x.eigen.ruimte.vakken.map((iv) => ({ ...iv, niveaus: iv.niveaus.map(binnenLade) })) } } };
+        return { ...x, eigen: { ...x.eigen, ruimte: { ...x.eigen.ruimte, vakken: x.eigen.ruimte.vakken.map((iv) => ({ ...iv, niveaus: iv.niveaus.map((y) => metRuimte(binnenLade(y))) })) } } };
       }),
     })),
   });
+}
+
+/**
+ * LR1–LR3, V447 (bouwplan 0.9, 0.9.5): de eigen ruimte van de lade in een cel (zoals de ruimte van een losse bak, MR16):
+ * netto = de lade binnen (de bodem, karton) − 2p (LD4), Hr = H − t − p (de lade op haar bodem, met haar eigen dikte; zo
+ * blijft de schothoogte van LD4 gelijk). De schotten en de dragers erin houden t van het ontwerp (zoals in een bak).
+ * Een cel zonder lade of een lade zonder ruimte: dezelfde cel (G22).
+ */
+function metLadeRuimte(c: CelMaten, t: number, p: number, pas: Pasregels, sl: number): CelMaten {
+  const lc = c.lade;
+  const bron = lc?.bron.ruimte;
+  if (!lc || !bron) return c;
+  const stappen = leesPad(c.pad);
+  if (!stappen) return c;
+  const l = lc.maten;
+  // LR1: netto = de bodem − 2p; Hr = H − td − p
+  const netto = { lengte: l.bodem.lengte - 2 * p, breedte: l.bodem.breedte - 2 * p };
+  const Hr = l.hoogte - (lc.bron.dikte ?? t) - p;
+  // LR1: boven de ruimte ligt de doos (dicht)
+  const ruimte: RuimteMaten = { ...ruimteMaten(bron, netto, Hr, t, p, pas, stappen, sl, true), lade: true };
+  return { ...c, lade: { ...lc, ruimte } };
 }
 
 const r6 = (n: number) => Math.round(n * 1e6) / 1e6 + 0;
@@ -1277,7 +1308,8 @@ function metSluitingWand(doos: RuimteMaten, kant: Kant): RuimteMaten {
 
 /** Alle ruimtes van een boom met maten, de doos eerst. */
 export function alleRuimteMaten(r: RuimteMaten): RuimteMaten[] {
-  return [r, ...r.vakken.flatMap((v) => v.niveaus.flatMap((n) => (n.bak ? alleRuimteMaten(n.bak.ruimte) : n.eigen ? alleRuimteMaten(n.eigen.ruimte) : [])))];
+  // LR3 (0.9.5): ook de ruimte van een lade (MA7: na de cel van de lade)
+  return [r, ...r.vakken.flatMap((v) => v.niveaus.flatMap((n) => (n.bak ? alleRuimteMaten(n.bak.ruimte) : n.eigen ? alleRuimteMaten(n.eigen.ruimte) : n.lade?.ruimte ? alleRuimteMaten(n.lade.ruimte) : [])))];
 }
 
 /** H27, MR1: alle cellen van een ontwerp, per ruimte (de doos eerst), per vak en per niveau. */
