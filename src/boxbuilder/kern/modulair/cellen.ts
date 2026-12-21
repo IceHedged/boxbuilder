@@ -12,7 +12,8 @@ import { rondKarton } from "../afronden";
 import { inzetMaten, type InzetCel, type InzetMaten } from "../bouwstenen/inzet";
 import { BOOG_VV2, omtrekVan, type Punt } from "../bouwstenen/vorm";
 import { OPENING } from "../bouwstenen/opening";
-import { bakIn, deurIn, inzetIn, ladeIn, plateauIn, leesPad, maakPad, niveausVan, SEGMENT_DOOS, STANDAARD_MODULAIR, zonderDikteT, type DekSoort, type Deur, type Drager, type DragerSoort, type DragerZijden, type Kant, type Inzet, type Lade, type LosseBak, type Modulair, type Niveau, type Ruimte, type Stap, type VrijGat } from "./boom";
+import { dekselHoogte } from "../templates/o1-vakkenbak";
+import { bakIn, deurIn, FRONTPLAAT_DIKTE, inzetIn, ladeIn, plateauIn, leesPad, maakPad, niveausVan, SEGMENT_DOOS, STANDAARD_MODULAIR, zonderDikteT, type DekSoort, type Deur, type Drager, type DragerSoort, type DragerZijden, type Kant, type Inzet, type Lade, type LosseBak, type Modulair, type Niveau, type Ruimte, type Stap, type VrijGat } from "./boom";
 import { losseBakMaten, type CelNetto, type LosseBakMaten } from "./losse-bak";
 import { DEK_PAS, pasregels, STANDAARD_PASREGELS, type Pasregels } from "./pasregels";
 import { knopMaat } from "./grepen";
@@ -332,6 +333,12 @@ export interface LadeInCel {
    * dwars op de schuifrichting, y (breedte) van de achterwand van de lade naar het front. Ontbreekt = geen ruimte.
    */
   ruimte?: RuimteMaten;
+  /**
+   * FP1, FP2, V449, V450 (bouwplan 0.9, 0.9.5): de frontplaat óp de wand, in de assen van de wandplaat (zoals `gebied`):
+   * de opening + 2 × 3, binnen de wandplaat, ten minste 0,5 boven de onderkant, 2 tot een buur, MR28. `dikte`: d.
+   * Ontbreekt = geen frontplaat.
+   */
+  frontplaat?: { gebied: Gebied; dikte: number };
 }
 
 /**
@@ -451,7 +458,7 @@ export interface RuimteMaten {
  * boven de bovenrand van deze ruimte ligt iets: het deksel of de kast van de doos; voor een losse bak of een eigen
  * ruimte altijd (de doos, of het niveau of dek erboven).
  */
-export function ruimteMaten(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: number, p: number, pas: Pasregels = STANDAARD_PASREGELS, voor: Stap[] = [], sl = 1, dicht = voor.length > 0, acryl = 0): RuimteMaten {
+export function ruimteMaten(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: number, p: number, pas: Pasregels = STANDAARD_PASREGELS, voor: Stap[] = [], sl = 1, dicht = voor.length > 0, acryl = 0, frontBoven = Infinity): RuimteMaten {
   const { maten, vakken } = ruimteCellen(ruimte, netto, Hr, t, p, dicht, acryl);
   const pad = maakPad(voor);
   const uit: RuimteMaten = {
@@ -533,7 +540,8 @@ export function ruimteMaten(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: num
   }));
   // OP3, LC4 (stap I), DT2 (stap J): de gedeeltelijke openingen van de lades en de deurtjes per wand samen plaatsen; de
   // lade volgt haar opening, het deurtje past erin
-  const geplaatst = plaatsLadeOpeningen([...metBinnen.flatMap((v) => v.niveaus), ...binnen], netto, t, p, sl);
+  // FP2 (0.9.5): daarna de frontplaten, per wand samen met de openingen
+  const geplaatst = metFrontplaten(plaatsLadeOpeningen([...metBinnen.flatMap((v) => v.niveaus), ...binnen], netto, t, p, sl), frontBoven);
   const per = new Map(geplaatst.map((c) => [c.pad, c]));
   // (een cel in een eigen ruimte houdt haar eigen maten; alleen haar lade komt uit de plaatsing)
   const binnenLade = (c: CelMaten): CelMaten => (c.lade && per.get(c.pad)?.lade ? { ...c, lade: per.get(c.pad)!.lade! } : c);
@@ -1154,6 +1162,64 @@ function plaatsLadeOpeningen(cellen: CelMaten[], netto: Rechthoek, t: number, p:
   return cellen.map((c) => (nieuw.has(c.pad) ? { ...c, lade: nieuw.get(c.pad)! } : nieuweDeur.has(c.pad) ? { ...c, deur: nieuweDeur.get(c.pad)! } : c));
 }
 
+/** FP2, V450: de frontplaat ligt rondom 3 over de opening. */
+export const FRONTPLAAT_OVER = 3;
+/** FP2, V450: de frontplaat ligt ten minste 0,5 boven de onderkant van de doos (de doos staat op haar bodem). */
+export const FRONTPLAAT_VOET = 0.5;
+/** FP2, V450: ten minste 2 tussen twee frontplaten, of tussen een frontplaat en een andere opening in dezelfde wand. */
+export const FRONTPLAAT_AFSTAND = 2;
+
+/**
+ * FP1, FP2, V449, V450 (bouwplan 0.9, 0.9.5): de frontplaten van de lades, per wand samen met de andere openingen. De
+ * plaat = de opening (vol: de wand tussen de stroken) + 2 × 3, binnen de wandplaat, ten minste 0,5 boven de onderkant en
+ * (MR28) met haar bovenkant ten hoogste op `boven`. Liggen twee frontplaten minder dan 2 uit elkaar, dan wijkt elk de
+ * helft; tegen een opening zonder frontplaat (een lade, een deurtje) wijkt de frontplaat alleen (voorlopig besluit: de
+ * opening kan niet wijken); naar binnen op 0,5. Zonder frontplaat: dezelfde cellen (G22).
+ */
+function metFrontplaten(cellen: CelMaten[], boven: number): CelMaten[] {
+  const met = cellen.filter((c) => c.lade?.bron.frontplaat);
+  if (met.length === 0) return cellen;
+  const opening = (lc: LadeInCel): Gebied => (lc.vol || !lc.gebied ? { x0: 0, x1: lc.wand.lengte, y0: lc.opening.z0, y1: lc.opening.z1 } : lc.gebied);
+  const nieuw = new Map<string, LadeInCel>();
+  for (const kant of ["voor", "rechts", "achter", "links"] as const) {
+    const hier = met.filter((c) => c.lade!.kant === kant);
+    if (hier.length === 0) continue;
+    const wand = hier[0]!.lade!.wand;
+    const platen = hier.map((c): Gebied => {
+      const o = opening(c.lade!);
+      // FP2: rondom 3 over de opening; binnen de wandplaat; 0,5 boven de onderkant; MR28 voor de bovenkant
+      return { x0: Math.max(0, o.x0 - FRONTPLAAT_OVER), x1: Math.min(wand.lengte, o.x1 + FRONTPLAAT_OVER), y0: Math.max(FRONTPLAAT_VOET, o.y0 - FRONTPLAAT_OVER), y1: Math.min(wand.hoogte, boven, o.y1 + FRONTPLAAT_OVER) };
+    });
+    // de andere openingen in die wand: lades zonder frontplaat en deurtjes
+    const anderen = cellen.filter((c) => (c.lade && !c.lade.bron.frontplaat && c.lade.kant === kant) || (c.deur && !c.deur.schot && c.deur.kant === kant)).map((c) => (c.lade ? opening(c.lade) : c.deur!.gebied));
+    // FP2: ten minste 2 tot een buur, langs de as met de grootste vrije ruimte (zoals OP3); gemeten tussen de platen
+    // vóór het wijken: elk wijkt zijn deel (de helft, of alles tegen een opening), naar binnen op 0,5
+    const eerst = platen.map((x) => ({ ...x }));
+    const neer = (x: number) => Math.floor(x * 2 + EPS) / 2;
+    const op = (x: number) => Math.ceil(x * 2 - EPS) / 2;
+    const wijk = (a: Gebied, a0: Gebied, b: Gebied, deel: number) => {
+      const gx = Math.max(b.x0 - a0.x1, a0.x0 - b.x1);
+      const gy = Math.max(b.y0 - a0.y1, a0.y0 - b.y1);
+      const gat = Math.max(gx, gy);
+      if (gat >= FRONTPLAAT_AFSTAND - EPS) return;
+      const w = (FRONTPLAAT_AFSTAND - gat) * deel;
+      if (gx >= gy) {
+        if (b.x0 - a0.x1 >= a0.x0 - b.x1) a.x1 = Math.min(a.x1, neer(a0.x1 - w));
+        else a.x0 = Math.max(a.x0, op(a0.x0 + w));
+      } else if (b.y0 - a0.y1 >= a0.y0 - b.y1) a.y1 = Math.min(a.y1, neer(a0.y1 - w));
+      else a.y0 = Math.max(a.y0, op(a0.y0 + w));
+    };
+    platen.forEach((a, i) => {
+      eerst.forEach((b, j) => {
+        if (j !== i) wijk(a, eerst[i]!, b, 0.5);
+      });
+      for (const b of anderen) wijk(a, eerst[i]!, b, 1);
+    });
+    hier.forEach((c, i) => nieuw.set(c.pad, { ...c.lade!, frontplaat: { gebied: platen[i]!, dikte: c.lade!.bron.frontplaat!.dikte ?? FRONTPLAAT_DIKTE } }));
+  }
+  return cellen.map((c) => (nieuw.has(c.pad) ? { ...c, lade: nieuw.get(c.pad)! } : c));
+}
+
 /**
  * H27, MR26, MR27 (bouwplan 0.8.6, stap L): het vak van een cel in de ruimte van de doos (x langs de lengte, y langs de
  * breedte, vanaf de hoek van de netto ruimte). Een cel van de doos: haar vak. Een cel in de eigen ruimte van een cel van
@@ -1193,7 +1259,9 @@ export function doosMatenVan(o: Ontwerp): RuimteMaten {
   // MS8: sl uit het ontwerp (H11.5, standaard 1)
   // KP8 (bouwplan 0.8.6): boven de doos ligt het deksel (basis bak met deksel) of de kast (basis scharnier; MG17: magneet)
   // H27.27, SPI3 (b), V381: de acrylspiegel van het deksel F of K3 (alleen de doos zelf)
-  const doos = ruimteMaten(m.ruimte, bak.netto, Hi - P, t, P, pasregels(o), [], o.parameters.sl?.waarde ?? 1, m.basis !== "bak" || !!m.deksel, basisSpiegelDikte(m));
+  // FP2, MR28 (0.9.5): bij de basis bak met deksel ligt de bovenkant van een frontplaat ten hoogste op (Hi + t) − (hd − t) − 1
+  const frontBoven = m.basis === "bak" && m.deksel ? Hi + t - (dekselHoogte(o) - t) - 1 : Infinity;
+  const doos = ruimteMaten(m.ruimte, bak.netto, Hi - P, t, P, pasregels(o), [], o.parameters.sl?.waarde ?? 1, m.basis !== "bak" || !!m.deksel, basisSpiegelDikte(m), frontBoven);
   // MG17, MG20, PN2: bij de basis magneet zitten de magneten, de folie of de lus in de voorwand
   // V398: daarna het deel van de plaat van de cel (de laatste weigering van een vrij gat)
   return metCelDelen(m.basis === "magneet" ? metSluitingWand(doos, "voor") : doos, t, P);

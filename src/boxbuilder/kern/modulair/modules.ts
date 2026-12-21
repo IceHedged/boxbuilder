@@ -252,6 +252,8 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
   // LC8: de lade zelf; haar schotten zijn een eigen onderdeel (zoals bij een losse bak, H11.2), in de lade geplaatst; in
   // het passen schuiven zij mee (LC5)
   for (const l of plan.lades ?? []) l.exemplaren.forEach((ex, e) => ex.blokken.forEach((id) => vanBlok.set(id, { deel: l.id, exemplaar: String(e + 1) })));
+  // FP1, FP3 (0.9.5): de frontplaat is een eigen onderdeel (apart bekleed, daarna op de lade gelijmd)
+  for (const l of plan.lades ?? []) l.exemplaren.forEach((ex, e) => ex.frontplaat && l.frontplaat && vanBlok.set(ex.frontplaat, { deel: l.frontplaat.id, exemplaar: String(e + 1) }));
   // KP2, KP3 (bouwplan 0.8.6): een dekseltje of klep met haar lipje, knop en scharniersteun
   for (const k of plan.kleppen ?? []) k.exemplaren.forEach((ex, e) => ex.blokken.forEach((id) => vanBlok.set(id, { deel: k.id, exemplaar: String(e + 1) })));
   // MG23 (bouwplan 0.8.7): het magneetvlak en zijn steun zijn elk een eigen onderdeel (soort steun), zoals de aanslag
@@ -313,6 +315,8 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
   for (const l of plan.lades ?? []) {
     delen.push(def(l.id, "lade"));
     na(l.id);
+    // FP1 (0.9.5): de frontplaat (een plaat), na de lade
+    if (l.frontplaat) delen.push({ ...def(l.frontplaat.id, "plaat"), lid: "lid.frontplaat" });
   }
   // DT3, DT5 (bouwplan 0.8.6): het deurtje (soort deur) en zijn aanslag (soort steun), na de lades
   // (blinde lezer J: in een zin "het deurtje" en "de aanslag", niet "de deur" en "de steunen")
@@ -450,6 +454,17 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
       kop: (plan.lades ?? []).length > 1 ? { sleutel: "samen.ladePassen.kopMeer", sleutels: { onderdeel: `onderdeel.${l.id}` } } : { sleutel: "samen.ladePassen.kop" },
       uitleg: { sleutel: "samen.ladePassen.uitleg" },
     });
+    // FP3, V451 (0.9.5): frontplaat passen: de lade in de opening, de frontplaat tegen de wand, lijm op het front, drukken
+    // met de lade dicht; ná lade passen (B8: het lusje en de knop komen erna)
+    if (l.frontplaat)
+      samen.push({
+        id: (plan.lades ?? []).length > 1 ? `frontplaatPassen.${l.id}` : "frontplaatPassen",
+        delen: [l.id, l.frontplaat.id],
+        verbinding: "lijm",
+        na: [ladePassen(l)],
+        kop: { sleutel: "samen.frontplaatPassen.kop" },
+        uitleg: { sleutel: "samen.frontplaatPassen.uitleg" },
+      });
   }
   // KP2 (bouwplan 0.8.6): dekseltje past: schuif, zoals "deksel passen"; het blijft in de doos (geen lijm). KP4: klep in de
   // cel: lijm (de scharniersteun tegen de wand). Beide ná de deksteunen van hun vak en ná wat in de cel eronder hoort.

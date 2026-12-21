@@ -279,6 +279,8 @@ export interface LadePlaats {
   niveau: number;
   /** OP2: vol of gedeeltelijk. */
   vol: boolean;
+  /** FP1 (0.9.5): het blok van de frontplaat (een eigen onderdeel); ontbreekt = geen frontplaat. */
+  frontplaat?: string;
 }
 
 /** H27, LC8: gelijke lades zijn één soort: één onderdeel, hun stappen samen (× n). */
@@ -289,13 +291,15 @@ export interface LadeSoort {
    * De codes van bodem, voor- en achterwand en zijwand in de stuklijst (LB1, LV1, LZ1 …). GP3, V105 (stap K): een front
    * met een halve maan heeft een eigen code (LH1 …); LV is dan alleen de achterwand.
    */
-  codes: { B: string; V: string; Z: string; H?: string; /** MG22 (bouwplan 0.8.7): de achterwand met de magneten van de ladevanger (LA1 …). */ A?: string };
+  codes: { B: string; V: string; Z: string; H?: string; /** MG22 (bouwplan 0.8.7): de achterwand met de magneten van de ladevanger (LA1 …). */ A?: string; /** FP1 (0.9.5): de frontplaat (LF1 …). */ F?: string };
   maten: LadeInCel;
   exemplaren: LadePlaats[];
   /** GP1: zonder lusje (de greep is een halve maan of een knop). */
   lusje: boolean;
   /** GP4, V59: de knop in het midden van het front (alleen bij de greep knop). */
   knop?: { doorsnee: number; hoogte: number };
+  /** FP1–FP3 (0.9.5): de frontplaat: het onderdeel ("frontplaat", "frontplaat2" …), haar maat (FP2) en dikte. */
+  frontplaat?: { id: string; lengte: number; hoogte: number; dikte: number };
 }
 
 /** LC4, OP2 (bouwplan 0.8.6): een wand met een volle opening: de wandplaat wordt een strook boven (en onder). */

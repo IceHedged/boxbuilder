@@ -8,7 +8,7 @@ import type { Ontwerp, Parameter, Vak, Vakindeling } from "../ontwerp";
 import type { Uitsnede } from "../bouwstenen/inzet";
 import type { Voorwerp } from "../bouwstenen/uitsnede";
 import { plateauPlaat, plateauUitsnede } from "./module/plateau";
-import { alleRuimtes, BAK_GREPEN, bakGreep, bakIn, celOp, deurIn, DIKTEN, inzetIn, plateauIn, herindeel, KADERS, DEK_GREPEN, dekGrepen, LADE_GREPEN, LADE_KANTEN, ladeIn, leesPad, legeRuimte, maakPad, niveausVan, ruimteIn, ruimteOp, STANDAARD_MODULAIR, wijzigNiveaus, wijzigRuimte, type Lade, type BakGreep, type Dek, type DekGreep, type Deur, type DeurGreep, type DeurScharnier, type KlepStop, type DragerSoort, type DragerZijden, type Inzet, type Kant, type KnopMaat, type LadeGreep, type LosseBak, type ModuleMagneet, type Modulair, type Niveau, type Ruimte, type VrijGat, type Acrylspiegel, type DekVenster, type Plateau } from "./boom";
+import { alleRuimtes, BAK_GREPEN, bakGreep, bakIn, celOp, deurIn, DIKTEN, inzetIn, plateauIn, herindeel, KADERS, DEK_GREPEN, dekGrepen, FRONTPLAAT_DIKTE, LADE_GREPEN, LADE_KANTEN, ladeIn, leesPad, legeRuimte, maakPad, niveausVan, ruimteIn, ruimteOp, STANDAARD_MODULAIR, wijzigNiveaus, wijzigRuimte, type Lade, type BakGreep, type Dek, type DekGreep, type Deur, type DeurGreep, type DeurScharnier, type KlepStop, type DragerSoort, type DragerZijden, type Inzet, type Kant, type KnopMaat, type LadeGreep, type LosseBak, type ModuleMagneet, type Modulair, type Niveau, type Ruimte, type VrijGat, type Acrylspiegel, type DekVenster, type Plateau } from "./boom";
 import { alleRuimteMaten, buitenwanden, cellenVan, doosMaten, vakInDoos } from "./cellen";
 import { celHaaks, MAGNEET_CEL, vrijeZijde } from "./module/klep";
 import { MAGNEET_STANDAARD } from "../bouwstenen/magneet";
@@ -74,6 +74,12 @@ export type Gereedschap =
    * (null = 1) wijzigen haar; `standaard`: terug naar de standaardvorm.
    */
   | { soort: "acrylspiegel"; aan?: boolean; vorm?: Vorm; dikte?: number | null; standaard?: boolean }
+  /**
+   * FP1, V449 (bouwplan 0.9, 0.9.5): de frontplaat van de lade in de cel. Zonder velden: aan (standaard 3 dik) of uit;
+   * `aan` zet haar aan of uit; `dikte` (27.23: 1 tot en met 4 in stappen van 0,5; null of 3 = de standaard) zet haar aan
+   * met die dikte. Een keuze van de groep Lade (zoals de acrylspiegel), geen gereedschap van het venster (MU14).
+   */
+  | { soort: "frontplaat"; aan?: boolean; dikte?: number | null }
   | { soort: "magneet"; paar?: "magneet" | "staal"; magneet?: ModuleMagneet["magneet"]; plaats?: { x: number; y: number }[] | null }
   /** GP1, GP5 (bouwplan 0.8.6): de greep van de module in de cel; zonder greep: de volgende in de lijst van GP1. */
   | { soort: "greep"; greep?: string }
@@ -375,8 +381,11 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
           }
           if (!lade) return weiger("greep");
           const nu = lade.greep ?? "lusje";
-          const greep = g.greep ?? LADE_GREPEN[(LADE_GREPEN.indexOf(nu) + 1) % LADE_GREPEN.length]!;
+          // FP1, V449: met een frontplaat slaat de cyclus de halve maan over; een gekozen halve maan wordt geweigerd
+          const lijst = lade.frontplaat && g.greep === undefined ? LADE_GREPEN.filter((x) => x !== "halveMaan") : LADE_GREPEN;
+          const greep = g.greep ?? lijst[(lijst.indexOf(nu) + 1) % lijst.length]!;
           if (!LADE_GREPEN.includes(greep as LadeGreep)) return weiger("greep");
+          if (greep === "halveMaan" && lade.frontplaat) return weiger("frontplaatMaan");
           // V86: de straal hoort bij de halve maan; een andere greep laat hem weg
           const zonderStraal = greep === "halveMaan" ? lade : zonder(lade, "straal");
           nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, module: greep === "lusje" ? zonder(zonderStraal, "greep") : { ...zonderStraal, greep: greep as LadeGreep } } : n)));
@@ -667,6 +676,24 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
           nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j !== i ? n : eigenaar === lade ? { ...n, module: met(lade!) } : eigenaar === deur ? { ...n, deur: met(deur!) } : { ...n, dek: met(dek!) })));
           break;
         }
+        case "frontplaat": {
+          // FP1, V449 (0.9.5): de frontplaat van een lade in een cel, standaard 3, eigen dikte 1–4 (27.23)
+          const lade = ladeIn(cel.niveau);
+          if (!lade) return weiger("frontplaatGeen");
+          if (g.dikte !== undefined && g.dikte !== null && !DIKTEN.includes(g.dikte)) return weiger("dikte", { min: DIKTEN[0]!, max: DIKTEN[DIKTEN.length - 1]! });
+          const aan = g.aan ?? (g.dikte !== undefined ? true : !lade.frontplaat);
+          if (aan) {
+            // FP1: geen frontplaat op een lade in een losse bak (zij steekt d + 2p = 3,4 in de speling van 1,1)
+            if (pad.split("/").slice(0, -1).some((_, i, a) => bakIn(celOp(m, a.slice(0, i + 1).join("/"))?.niveau))) return weiger("frontplaatBak");
+            // FP1: geen halve maan met een frontplaat (de bogen van de plaat en het front liggen d + spleet uit elkaar)
+            if (lade.greep === "halveMaan") return weiger("frontplaatMaan");
+          }
+          // FP1, DI6: de standaard (3) is geen eigen dikte
+          const dikte = g.dikte === undefined ? lade.frontplaat?.dikte : g.dikte === null || g.dikte === FRONTPLAAT_DIKTE ? undefined : g.dikte;
+          const met: Lade = aan ? { ...lade, frontplaat: dikte !== undefined ? { dikte } : {} } : zonder(lade, "frontplaat");
+          nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, module: met } : n)));
+          break;
+        }
         case "dekSpeling": {
           // MS5, MS7, ME2: de speling per zijde van het dek; vastgezet of de pasregel
           const dek = cel.niveau.dek;
@@ -831,6 +858,8 @@ function moduleFouten(o: Ontwerp): Map<string, Weigering> {
       // MG19 (bouwplan 0.8.7): achter ligt de rug van de kast (K2); voor ligt de voorklep K4: een knop raakt haar
       else if (kant === "achter" && m.basis === "magneet") uit.set(n.pad, weiger(`${soort}MagneetRug`));
       else if (kant === "voor" && m.basis === "magneet" && (d ?? l)?.greep === "knop") uit.set(n.pad, weiger("knopVoorklep"));
+      // FP1, V449 (0.9.5): een frontplaat aan de voorkant raakt de voorklep K4, zoals een knop
+      else if (kant === "voor" && m.basis === "magneet" && l?.frontplaat) uit.set(n.pad, weiger("frontplaatVoorklep"));
       else if (d && (bakIn(cel.niveau) || cel.niveau.ruimte || l)) uit.set(n.pad, weiger("celDeur"));
       else if (d && v.steunen.some((s) => s.niveau === cel.stap.niveau + 1 && s.zijde === kant)) uit.set(n.pad, weiger("deurSteun"));
     }

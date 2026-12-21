@@ -172,15 +172,29 @@ function ladeMetRuimte(): Ontwerp {
   return stap(stap(een, { soort: "vakken", bewerking: { soort: "vak-erbij", rij: 0 } }, "0.0.0"), { soort: "bak" }, "0.0.0/0.1.0");
 }
 
+/** FP1–FP3 (0.9.5): de Sieradendoos met een frontplaat (standaard 3) en een knop erop (GP4). */
+function ladeMetFrontplaat(): Ontwerp {
+  let o = voorbeeld("sieradendoos");
+  for (const g of [{ soort: "frontplaat" }, { soort: "greep", greep: "knop" }] as Gereedschap[]) {
+    const n = pasToe(o, g, "0.0.0");
+    if ("reden" in n) throw new Error(`FP1: het voorbeeld wordt geweigerd: ${n.reden}`);
+    o = n;
+  }
+  return o;
+}
+
 /** LC1–LC9, GP1 (bouwplan 0.8.6): de lades in de cellen. */
 function ladeUitvoer(o: Ontwerp): ModuleUitvoer {
   const r = MODULAIR.bereken(o);
   const soorten = r.modulair?.lades ?? [];
-  const codes = new Set(soorten.flatMap((l) => [l.codes.B, l.codes.V, l.codes.Z, ...(l.codes.H ? [l.codes.H] : [])]));
+  // FP1 (0.9.5): ook de frontplaat (LF1 …), alleen als die er is
+  const codes = new Set(soorten.flatMap((l) => [l.codes.B, l.codes.V, l.codes.Z, ...(l.codes.H ? [l.codes.H] : []), ...(l.codes.F ? [l.codes.F] : [])]));
   // LC1: de lade schuift door haar opening de cel in (tegen de kant in)
   const erin: Record<Kant, [number, number, number]> = { voor: [0, 0, -1], achter: [0, 0, 1], links: [1, 0, 0], rechts: [-1, 0, 0] };
   const knop = soorten.find((l) => l.knop)?.knop;
-  const deel = deelVan({ r, ids: soorten.map((l) => l.id) }, (id) => erin[soorten.find((l) => id === `ladePassen${l.id === "lade" ? "" : `.${l.id}`}` || id.endsWith(`.${l.id}`))?.exemplaren[0]?.kant ?? soorten[0]!.exemplaren[0]!.kant]);
+  const deel0 = deelVan({ r, ids: soorten.flatMap((l) => [l.id, ...(l.frontplaat ? [l.frontplaat.id] : [])]) }, (id) => erin[soorten.find((l) => id === `ladePassen${l.id === "lade" ? "" : `.${l.id}`}` || id.endsWith(`.${l.id}`))?.exemplaren[0]?.kant ?? soorten[0]!.exemplaren[0]!.kant]);
+  // FP3 (0.9.5): frontplaat passen: de plaat wordt op het front van de lade gelijmd (de plaat LV of LH)
+  const deel = { ...deel0, samen: deel0.samen.map((x) => (x.id.startsWith("frontplaatPassen") ? { ...x, plaat: soorten.find((l) => x.delen.includes(l.id))?.codes.V ?? soorten[0]!.codes.V } : x)) };
   const eigen = new Set(deel.blokken.map((b) => b.id));
   return {
     karton: r.karton.filter((d) => codes.has(d.code)),
@@ -315,7 +329,8 @@ export const LADE: ModuleSoort<Ontwerp> = {
   naam: "module.lade",
   bereken: ladeUitvoer,
   // LR1–LR3 (0.9.5): de Sieradendoos met een ruimte in de lade: twee vakken, in elk vak een bakje (LR1 a)
-  voorbeelden: [voorbeeld("sieradendoos"), ladeMetRuimte()],
+  // FP1–FP3 (0.9.5): de Sieradendoos met een frontplaat en een knop
+  voorbeelden: [voorbeeld("sieradendoos"), ladeMetRuimte(), ladeMetFrontplaat()],
   begrippen: { [MAAT_LADESPELING]: { begrip: "speling", plaats: "binnen" }, [MAAT_KNOP.doorsnee]: { begrip: "lengte" }, [MAAT_KNOP.hoogte]: { begrip: "y" } },
   teksten: ["beeld.ladeLoopt", "beeld.lusje", "beeld.lusjeDoor", "beeld.lusjeSnede", "beeld.lusjeVast", "beeld.knop"],
   meldingen: [
@@ -324,7 +339,7 @@ export const LADE: ModuleSoort<Ontwerp> = {
     // LR2, V448 (0.9.5): de inhoud van de lade past niet (één melding per lade)
     { code: "ladeInhoud", remedie: "melding.ladeInhoud.remedie" },
   ],
-  tests: ["tests/h27-lade.test.ts", "tests/h27-bediening-g.test.ts", "tests/h27-095-ruimte.test.ts"],
+  tests: ["tests/h27-lade.test.ts", "tests/h27-bediening-g.test.ts", "tests/h27-095-ruimte.test.ts", "tests/h27-095-frontplaat.test.ts"],
 };
 
 /** H27, KP1–KP9, GP2, GP4 (bouwplan 0.8.6): het dekseltje en de klep (met lipje of knop). */
