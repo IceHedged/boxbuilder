@@ -85,8 +85,16 @@ describe("HS3 (V115, K3): twee volle openingen boven elkaar in één wand: weige
   const leeg = basisdoos(MODULAIR_MATEN[0]!, "proef");
   const twee = toe(leeg, { soort: "niveau" }, "0.0.0");
   const boven = toe(twee, { soort: "lade", kant: "voor" }, "0.0.1");
-  it("een tweede lade voor, onder de eerste: geweigerd met reden en remedie (K3)", () => {
-    const w = pasToe(boven, { soort: "lade", kant: "voor" } as Gereedschap, "0.0.0");
+  // 0.9.5, stap C deel 5, LK1 (V452, V454, B9): een tweede lade voor direct onder de eerste (opeenvolgende niveaus van
+  // één vak, elk een volle opening) is nu een groep lades boven elkaar en mag. openingBoven blijft voor twee volle
+  // openingen met iets ertussen (hier: een niveau zonder lade) en voor 4 of meer lades
+  it("LK1: een tweede lade voor, direct onder de eerste, mag nu (lades boven elkaar)", () => {
+    expect(isWeigering(pasToe(boven, { soort: "lade", kant: "voor" } as Gereedschap, "0.0.0"))).toBe(false);
+  });
+  it("een tweede lade voor, met een niveau ertussen: geweigerd met reden en remedie (K3)", () => {
+    const drie = toe(twee, { soort: "niveau" }, "0.0.1");
+    const hoog = toe(drie, { soort: "lade", kant: "voor" }, "0.0.2");
+    const w = pasToe(hoog, { soort: "lade", kant: "voor" } as Gereedschap, "0.0.0");
     expect(isWeigering(w) && w.reden).toBe("weiger.openingBoven.reden");
     expect(isWeigering(w) && w.remedie).toBe("weiger.openingBoven.remedie");
     expect((nl as Record<string, string>)["weiger.openingBoven.remedie"]).toBe("Zet de tweede lade aan een andere kant, of gebruik de Ladekast.");

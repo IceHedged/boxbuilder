@@ -310,7 +310,8 @@ describe("MT49 (FB2–FB4): bewaard voor 0.9", () => {
     expect(tussen("### 29.6", "### 29.7")).toMatch(/\| BL2: een SVG-pad inlezen als uitsnede van een inzet.*\| 0\.9 \(kandidaat\) \(F5\)/);
   });
   it("FB4: de verwijzingen // BL1 en // BL2 staan in de code", () => {
-    expect(readFileSync("src/boxbuilder/kern/modulair/gereedschap.ts", "utf8")).toContain("// BL1: later, zoals de Ladekast (bouwplan 0.8.7, 2.1)");
+    // 0.9.5, stap C deel 5, LK3 (V454): de verwijzing // BL1 werd een verwijzing naar LK1–LK3 (BL1 is klaar)
+    expect(readFileSync("src/boxbuilder/kern/modulair/gereedschap.ts", "utf8")).toContain("// LK1–LK3 (bouwplan 0.9, 6.4; was BL1)");
     // hotfix 0.9.1, SV10: de verwijzing // BL2 werd een verwijzing naar SV1–SV10 (BL2 is klaar)
     expect(readFileSync("src/boxbuilder/kern/bouwstenen/uitsnede.ts", "utf8")).toContain("// SV1–SV10 (hotfix 0.9.1, H29.9): een SVG-pad inlezen als uitsnede");
   });

@@ -111,9 +111,12 @@ describe("27.29: de regels staan er, elk met een voorbeeld (MT50)", () => {
   });
   it("G25: LN, LR, FP en LK staan alleen in 27.29, 27.30 en de stand 0.9.5; de voorvoegsels van andere rondes niet", () => {
     const tel = (bron: string, v: string) => [...bron.matchAll(new RegExp(`(?<![A-Za-z0-9])${v}\\d`, "g"))].length;
+    // 0.9.5, stap C deel 5, LK3 (V454): LK3 zelf zet "klaar in 0.9.5 (LK1–LK3)" in de rij van BL1 (27.10 en 30.2) en
+    // "Stand 0.9.5: … (LK1)" in HS3 (27.21); die drie rijen tellen mee, verder blijft G25 gelijk
+    const lk3 = heel.split(/\r?\n/).filter((r) => r.startsWith("| BL1: lades boven elkaar") || r.startsWith("| HS3 |")).join("\n");
     for (const v of ["LN", "LR", "FP", "LK"]) {
       expect(tel(heel, v), v).toBeGreaterThan(0);
-      expect(tel(heel, v), v).toBe(tel(h2729 + h2730 + stand, v));
+      expect(tel(heel, v), v).toBe(tel(h2729 + h2730 + stand + (v === "LK" ? lk3 : ""), v));
     }
     for (const v of ["VV", "SPI", "BE", "VM", "LI", "GL", "KT", "VZ", "SF", "VL", "DH", "LW", "DI", "LP", "TG", "HT", "VT", "PN", "MF", "SV", "RS", "VO", "SI", "TO", "ZN", "LO", "EG", "OZ"]) expect(tel(h2729 + h2730 + stand, v), v).toBe(0);
   });
@@ -351,10 +354,13 @@ describe("27.29 LK: lades boven elkaar en de Ladekast (O5)", () => {
     const r = rij(h2729, "LK2");
     for (const x of ["LB 154 × 119 (3×), LV 158 × 40 (6×), LZ 119 × 40 (6×), buitenmaat 164 × 127 × 134", "LB1 154 × 119 (3×), LV1 158 × 40 (6×), LZ1 119 × 40 (6×), buitenmaat 164 × 127 × 134", "de ladeplanken 159,5 × 124,5 (P: 160 × 125)", "**Verschil met het bouwplan (V453):**"]) expect(r, x).toContain(x);
   });
-  it("LK3: de verwijzing `// BL1` staat nu één keer in de code (bij HS3); de rij van BL1 blijft", () => {
+  // 0.9.5, stap C deel 5, LK3 (V454): de naam zei "staat nu één keer in de code"; stap C maakte er
+  // `// LK1–LK3 (bouwplan 0.9, 6.4; was BL1)` van (het voorbeeld: "na stap C 0")
+  it("LK3: de verwijzing `// BL1` staat na stap C niet meer in de code (0), wel `// LK1–LK3`; de rij van BL1 blijft", () => {
     const code = readFileSync("src/boxbuilder/kern/modulair/gereedschap.ts", "utf8");
-    expect([...code.matchAll(/\/\/ BL1/g)].length).toBe(1);
-    expect(code).toContain("// BL1: later, zoals de Ladekast (bouwplan 0.8.7, 2.1)");
+    expect([...code.matchAll(/\/\/ BL1/g)].length).toBe(0);
+    expect(code).toContain("// LK1–LK3 (bouwplan 0.9, 6.4; was BL1)");
+    expect(heel.split(/\r?\n/).filter((r) => r.startsWith("| BL1: lades boven elkaar aan dezelfde kant")).length).toBe(2);
     expect(rij(h2729, "LK3")).toContain("`// LK1–LK3 (bouwplan 0.9, 6.4; was BL1)`");
     expect(rij(h2729, "LK3")).toContain("na stap C 0");
   });

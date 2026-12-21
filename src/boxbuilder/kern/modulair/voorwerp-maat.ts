@@ -461,7 +461,8 @@ function hoogteVraag(ruimte: Ruimte, rm: RuimteMaten, netto: { lengte: number; b
   let x = soort === "exact" ? max : rondKarton(max + c.p, "om");
   for (let i = 0; i < 40; i++) {
     const Hr = soort === "exact" ? x : x - c.p;
-    const { vakken } = ruimteCellen(calc, netto, Hr, c.t, c.p, dicht, acryl);
+    // LK1 (0.9.5): de doos kent lades boven elkaar (B9)
+    const { vakken } = ruimteCellen(calc, netto, Hr, c.t, c.p, dicht, acryl, soort === "doos");
     let tekort = 0;
     for (const b of boven) {
       const v = vakken.find((y) => y.rij === b.rij && y.vak === b.vak);

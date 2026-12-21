@@ -16,6 +16,7 @@ import { type DeurCel, AANSLAG, bouwDeuren } from "./module/deurtje";
 import { bouwDekken } from "./module/dek";
 import { bouwBakken } from "./module/bak";
 import { bouwLades, ladeRuimteHoek, ladeSoorten, type LadeCel } from "./module/lade";
+import { bouwLadeplanken } from "./module/ladeplank";
 import { bouwCelSchotten, bouwSteunen, meldKantelen } from "./module/drager";
 import { type KlepCel, bouwKleppen } from "./module/klep";
 import { type InzetCelPlaats, bouwInzetten } from "./module/inzet";
@@ -163,6 +164,8 @@ export function bouwModules(doos: RuimteMaten, oorsprong: Vec3, t: number, p: nu
 
   // 7. LC1–LC9 (bouwplan 0.8.6): de lades in de cellen
   bouwLades(ladeCellen, uit, t, p);
+  // 7b. LK1, V452 (0.9.5): de ladeplanken en de bovenplaat van lades boven elkaar: module/ladeplank.ts
+  bouwLadeplanken(ladeCellen, uit, t, p);
   // LR3, MR24 (0.9.5): de inhoud van de ruimte van een lade schuift mee met de lade
   for (const x of ladeRuimtes) ladeInhoud(uit, x.pad, x.wissel);
 
@@ -247,6 +250,8 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
   const vanBlok = new Map<string, { deel: string; exemplaar: string }>();
   // VN6, OP7 (bouwplan 0.8.7): een dek met een venster is stukken (en de folie); elk hoort bij het dek
   for (const d of plan.dekken ?? []) for (const id of d.blokken ?? [d.blok]) vanBlok.set(id, { deel: d.id, exemplaar: "1" });
+  // LK1 (0.9.5): de ladeplanken en de bovenplaat zijn samen het onderdeel legplank (elk een exemplaar, zoals O5)
+  for (const lp of plan.ladeplanken ?? []) vanBlok.set(lp.blok, { deel: "legplank", exemplaar: lp.blok });
   for (const s of plan.steunen) s.exemplaren.forEach((ex, e) => ex.forEach((x) => vanBlok.set(x.blok, { deel: s.id, exemplaar: String(e + 1) })));
   for (const b of plan.bakken) b.exemplaren.forEach((ex, e) => ex.blokken.forEach((id) => vanBlok.set(id, { deel: b.id, exemplaar: String(e + 1) })));
   // LC8: de lade zelf; haar schotten zijn een eigen onderdeel (zoals bij een losse bak, H11.2), in de lade geplaatst; in
@@ -310,6 +315,8 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
     for (const z of (plan.plateaus ?? []).filter((x) => x.gastheer === gast)) delen.push({ ...def(z.id, "plaat"), lid: "lid.plateau" });
   };
   na("bak");
+  // LK1, N27 (0.9.5): de ladeplanken (soort legplank, los bekleed, daarna met de mal in de doos), vóór de lades
+  if (plan.ladeplanken?.length) delen.push(def("legplank", "legplank"));
   // LC8 (bouwplan 0.8.6): de lades (soort lade), na de bakken van de doos; gelijke lades zijn één onderdeel (× n)
   // LR3, MR24 (0.9.5): na de lade de inhoud van haar ruimte (de steunen, dan de bakjes), zoals bij een losse bak
   for (const l of plan.lades ?? []) {
@@ -325,7 +332,21 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
   const plaatsenId = (x: SteunSoort) => `${x.richel ? "richelsPlaatsen" : "steunenPlaatsen"}.${x.id.slice(x.id.indexOf(".") + 1)}`;
   // DK4, DK10 (bouwplan 0.8.6): steunen op een tussenbodem komen ná "dek plaatsen" van die tussenbodem (niet `eerst`)
   // K5 (stap L): steunen in een eigen ruimte op een tussenbodem: ná "dek plaatsen" van die tussenbodem
-  const opTussenbodem = (x: SteunSoort) => (x.op ? { na: [`dekPlaatsen.tussenbodem.${x.gastheer}.${x.vak}.${x.op}`] } : x.opDek ? { na: [x.opDek] } : { eerst: true as const });
+  // LK1 (0.9.5): steunen op een ladeplank (het dek boven de bovenste lade van een groep, B10) komen ná legplanken plaatsen
+  const opLadeplank = (x: SteunSoort) => x.gastheer === "bak" && (plan.ladeplanken ?? []).some((lp) => lp.vak === x.vak && lp.niveau === x.op);
+  const opTussenbodem = (x: SteunSoort) => (x.op ? { na: [opLadeplank(x) ? "legplankenPlaatsen" : `dekPlaatsen.tussenbodem.${x.gastheer}.${x.vak}.${x.op}`] } : x.opDek ? { na: [x.opDek] } : { eerst: true as const });
+  // LK1, GV3 (zoals legplankenPlaatsen van O5, kern/bouwplan.ts): legplanken plaatsen: van onder naar boven met de mal,
+  // tussen de beklede wanden (een inzet, zonder drager); vóór lade passen
+  if (plan.ladeplanken?.length) {
+    const mallen = [...new Set(plan.ladeplanken.flatMap((lp) => (lp.mal !== undefined ? [lp.mal] : [])))];
+    samen.push({
+      id: "legplankenPlaatsen",
+      delen: ["bak", "legplank"],
+      verbinding: "inzet",
+      eerst: true,
+      uitleg: { sleutel: "samen.legplankenPlaatsen.uitleg", waarden: { h: mallen.map((h) => String(h).replace(".", ",")).join(" / ") } },
+    });
+  }
   // MR23: steunen plaatsen: lijm, ná binnen bekleden van de gastheer en ná zijn schotten, vóór elke andere samenvoeging
   for (const s of plan.steunen.filter((x) => !x.richel)) {
     const zijden = new Set(s.exemplaren[0]!.map((x) => x.zijde));
@@ -453,7 +474,7 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
       // LC8: de lade blijft daarna in de doos (zij staat erbij als het deksel komt)
       blijftIn: true,
       // LR3, MR24 (0.9.5): de lade is helemaal klaar (de dragers en de bakjes in haar ruimte) voor zij in de doos gaat
-      na: [...dragers, ...dekken, ...(gast === "bak" ? basisNa : []), ...plan.steunen.filter((x) => x.gastheer === l.id).map(plaatsenId), ...plan.bakken.filter((b) => b.gastheer === l.id).map(passen)],
+      na: [...dragers, ...dekken, ...(gast === "bak" ? basisNa : []), ...plan.steunen.filter((x) => x.gastheer === l.id).map(plaatsenId), ...plan.bakken.filter((b) => b.gastheer === l.id).map(passen), ...(gast === "bak" && plan.ladeplanken?.some((lp) => vakken.has(lp.vak)) ? ["legplankenPlaatsen"] : [])],
       // AZ5 (stap L): met meer lades noemt de kop de lade ("Lade 2 passen")
       kop: (plan.lades ?? []).length > 1 ? { sleutel: "samen.ladePassen.kopMeer", sleutels: { onderdeel: `onderdeel.${l.id}` } } : { sleutel: "samen.ladePassen.kop" },
       uitleg: { sleutel: "samen.ladePassen.uitleg" },

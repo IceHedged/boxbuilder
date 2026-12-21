@@ -67,6 +67,12 @@ export interface NiveauMaat {
    */
   dek?: { tussen: boolean; basis: number; top: number; soort: DekSoort; plaat: DekPlaat; /** KP8: lager voor de knop. */ verlaagd?: number };
   bron: Niveau;
+  /**
+   * LK1, B9, B10 (bouwplan 0.9, 0.9.5): de lade van deze cel hoort bij lades boven elkaar aan de kant `kant` (de niveaus
+   * `van` … `tot` van het vak, vanaf 0). `plank`: op de cel ligt een ladeplank LG zonder drager ("tussen") of de
+   * bovenplaat LG gelijk met de rand ("boven"); ontbreekt: het dek erboven blijft zoals het is (B10). Ontbreekt = geen groep.
+   */
+  ladeGroep?: { kant: Kant; van: number; tot: number; plank?: "tussen" | "boven" };
 }
 
 /** DK6, KP3 (bouwplan 0.8.6): het karton van een dek, met de exacte maat vóór het afronden en de spleten per zijde. */
@@ -177,13 +183,89 @@ export function wandZijde(maten: VakMaten, rij: number, i: number): Kant | undef
   return rij === i ? (lengte ? "voor" : "rechts") : rij === i + 1 ? (lengte ? "achter" : "links") : undefined;
 }
 
-export function ruimteCellen(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: number, p: number, dicht = false, acryl = 0): { maten: VakMaten; vakken: VakCellen[] } {
+/**
+ * LK1, B9 (bouwplan 0.9, 0.9.5): wat in een wand van de doos een opening maakt (een lade, een deurtje, een vrij gat, een
+ * lade in een eigen ruimte, een schuifdeksel), met het vak ("rij.vak"), het niveau, of het een lade met een volle
+ * opening is en de soort van het dek op haar cel.
+ */
+export interface WandDeel {
+  vak: string;
+  niveau: number;
+  lade: boolean;
+  vol: boolean;
+  dek?: DekSoort;
+}
+
+/**
+ * LK1, B9 (bouwplan 0.9, 0.9.5): lades boven elkaar aan dezelfde kant: 2 of 3 lades (meer: HS3 blijft), alle met een
+ * volle opening, in hetzelfde vak, op opeenvolgende niveaus, met een vast dek (of geen) op hun cel.
+ */
+export function ladeKetting(delen: WandDeel[]): boolean {
+  if (delen.length < 2 || delen.length > 3) return false;
+  const eerste = delen[0]!;
+  if (!delen.every((d) => d.lade && d.vol && d.vak === eerste.vak && (d.dek === undefined || d.dek === "vast"))) return false;
+  const n = delen.map((d) => d.niveau).sort((a, b) => a - b);
+  return n.every((x, i) => i === 0 || x === n[i - 1]! + 1);
+}
+
+/**
+ * LK1, B9 (bouwplan 0.9, 0.9.5): de groepen lades boven elkaar in de doos, per vak ("rij.vak") en niveau. Een groep: de
+ * wand aan die kant heeft niets anders dan de lades van de groep (`ladeKetting` over alles in die wand). Eén keer per
+ * ruimte (de doos); een vak zonder groep staat er niet in.
+ */
+function ladeGroepen(ruimte: Ruimte, rechthoeken: { rij: number; vak: number; x: number; y: number; b: number; h: number }[], netto: Rechthoek): Map<string, Map<number, { kant: Kant; van: number; tot: number }>> {
+  const uit = new Map<string, Map<number, { kant: Kant; van: number; tot: number }>>();
+  const perKant = new Map<Kant, WandDeel[]>();
+  const voeg = (kant: Kant, d: WandDeel) => perKant.set(kant, [...(perKant.get(kant) ?? []), d]);
+  for (const v of rechthoeken) {
+    const vak = `${v.rij}.${v.vak}`;
+    const wanden = buitenwanden(v, netto);
+    niveausVan(ruimte, v.rij, v.vak).forEach((n, niveau) => {
+      const lade = ladeIn(n);
+      if (lade) voeg(lade.kant, { vak, niveau, lade: true, vol: wanden.find((w) => w.kant === lade.kant)?.vol ?? false, ...(n.dek ? { dek: n.dek.soort } : {}) });
+      const deur = deurIn(n);
+      if (deur && !deur.schot) voeg(deur.kant, { vak, niveau, lade: false, vol: false });
+      for (const g of n.gaten ?? []) if (!g.schot) voeg(g.kant, { vak, niveau, lade: false, vol: false });
+      if (n.dek?.soort === "schuif") voeg(schuifKant(n.dek, netto), { vak, niveau, lade: false, vol: false });
+      // een lade in een eigen ruimte van de cel (MD13) staat ook in een wand van de doos
+      for (const x of Object.values(n.ruimte?.inhoud ?? {}).flat()) {
+        const l = ladeIn(x);
+        if (l) voeg(l.kant, { vak, niveau, lade: false, vol: false });
+      }
+    });
+  }
+  for (const [kant, delen] of perKant) {
+    if (!ladeKetting(delen)) continue;
+    const niveaus = delen.map((d) => d.niveau);
+    const groep = { kant, van: Math.min(...niveaus), tot: Math.max(...niveaus) };
+    const vak = delen[0]!.vak;
+    const m = uit.get(vak) ?? new Map<number, { kant: Kant; van: number; tot: number }>();
+    for (const k of niveaus) m.set(k, groep);
+    uit.set(vak, m);
+  }
+  return uit;
+}
+
+/**
+ * `doos` (LK1, 0.9.5): dit is de ruimte van de doos; alleen daar staan lades boven elkaar (B9).
+ */
+export function ruimteCellen(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: number, p: number, dicht = false, acryl = 0, doos = false): { maten: VakMaten; vakken: VakCellen[] } {
   const ts = schotDikte(t, p);
   const maten = vakMaten(ruimte.vakindeling, netto, ts);
-  const vakken = vakRechthoeken(maten).map((v): VakCellen => {
+  const rechthoeken = vakRechthoeken(maten);
+  // LK1, B9: de groepen lades boven elkaar, één keer per ruimte (alleen de doos, en alleen als er een lade in staat)
+  const groepen = doos && Object.values(ruimte.inhoud).some((ns) => ns.some((n) => ladeIn(n))) ? ladeGroepen(ruimte, rechthoeken, netto) : undefined;
+  const vakken = rechthoeken.map((v): VakCellen => {
     const niveaus = niveausVan(ruimte, v.rij, v.vak);
     const hoogten = niveauHoogten(niveaus, Hr);
     const N = niveaus.length;
+    // LK1, B10: de groep van dit vak; `plankOp(k)`: op niveau k ligt een ladeplank (tussen twee lades van de groep) of de
+    // bovenplaat (de bovenste lade is het bovenste niveau van de cel)
+    const groep = groepen?.get(`${v.rij}.${v.vak}`);
+    const plankOp = (k: number): "tussen" | "boven" | undefined => {
+      const g = groep?.get(k);
+      return !g ? undefined : k < g.tot ? "tussen" : k === N - 1 ? "boven" : undefined;
+    };
     // DK1: een dek op een niveau onder het bovenste is een tussenbodem; op het bovenste niveau een dek met deksteunen
     const tussen = (k: number) => k < N - 1 && !!niveaus[k]!.dek;
     // H27.23, DI3, DK3, DK5, DK9: de beklede dikte van het dek op niveau k (zijn eigen dikte + 2p; zonder: ts)
@@ -202,6 +284,16 @@ export function ruimteCellen(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: nu
     for (let j = 1; j <= N; j++) {
       const f = vanaf(j);
       const basis = vloer[f]!;
+      // LK1, V452: tussen twee lades van de groep ligt een ladeplank zonder drager. Het ladevak = de hoogte van het niveau
+      // − (t + 2p), naar beneden op 0,5 (zoals DK3, zonder − p); de vloer erboven = de vloer + het ladevak + t + 2p
+      if (j < N && plankOp(j - 1) === "tussen") {
+        dragers.push(undefined);
+        vloer.push(vloer[j - 1]! + rondKarton(hoogten[j - 1]!.hoogte! - ts, "in") + ts);
+        continue;
+      }
+      // LK1, B10: de bovenste lade van de groep is het bovenste niveau: de bovenplaat ligt gelijk met de rand, geen
+      // deksteunen (DK5 vervalt)
+      if (j === N && plankOp(N - 1) === "boven") break;
       if (j < N) {
         const som = hoogten.slice(f, j).reduce((s, x) => s + (x.hoogte ?? 0), 0);
         const top = rondKarton(som - p - (tussen(j - 1) ? tsDek(j - 1) : 0), "in");
@@ -249,7 +341,9 @@ export function ruimteCellen(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: nu
       const boven = dragers[i + 1];
       // DK3, DK8: onder een dek eindigt de cel aan de onderkant van het beklede dek (de bovenkant van de drager + p)
       const dekOp = !!bron.dek && (i < N - 1 || !!boven);
-      const plafond = i < N - 1 ? vloer[i + 1]! - (tussen(i) ? tsDek(i) : 0) : Hr;
+      // LK1, V452, B10: onder een ladeplank de vloer erboven − (t + 2p); onder de bovenplaat Hr + p − (t + 2p)
+      const plank = plankOp(i);
+      const plafond = plank === "tussen" ? vloer[i + 1]! - ts : plank === "boven" ? Hr + p - ts : i < N - 1 ? vloer[i + 1]! - (tussen(i) ? tsDek(i) : 0) : Hr;
       const onderDek = boven ? boven.basis + boven.top + p : plafond;
       // H27.27, SPI3 (a), V370: onder een klep of dekseltje met een acrylspiegel rekent DK8 met de onderkant van de
       // acrylspiegel (d lager); de deksteun blijft
@@ -274,12 +368,14 @@ export function ruimteCellen(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: nu
         netto: { lengte, breedte, hoogte: plafond - vloer[i]! },
         x,
         y,
-        ...(i > 0 ? { drager: dragers[i]!.zijden, ...(bron.dragerSoort ? { dragerSoort: bron.dragerSoort } : {}) } : {}),
+        // LK1: een lade van de groep boven de onderste heeft geen drager
+        ...(i > 0 && dragers[i] ? { drager: dragers[i]!.zijden, ...(bron.dragerSoort ? { dragerSoort: bron.dragerSoort } : {}) } : {}),
         ...(moduleTop !== undefined ? { moduleHoogte: moduleTop - vloer[i]! } : {}),
         ...(bakRuimte ? { bakRuimte } : {}),
         ...(boven ? { draagTop: boven.basis + boven.top - vloer[i]! } : {}),
         ...(dekOp && boven ? { dek: { tussen: i < N - 1, basis: boven.basis, top: boven.top, soort: bron.dek!.soort, plaat: eigenPlaat!, ...(boven.verlaagd ? { verlaagd: boven.verlaagd } : {}) } } : {}),
         bron,
+        ...(groep?.get(i) ? { ladeGroep: { ...groep.get(i)!, ...(plank ? { plank } : {}) } } : {}),
       };
     });
     return { rij: v.rij, vak: v.vak, x: v.x, y: v.y, b: v.b, h: v.h, niveaus: uit, steunen };
@@ -465,7 +561,7 @@ export interface RuimteMaten {
  * ruimte altijd (de doos, of het niveau of dek erboven).
  */
 export function ruimteMaten(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: number, p: number, pas: Pasregels = STANDAARD_PASREGELS, voor: Stap[] = [], sl = 1, dicht = voor.length > 0, acryl = 0, frontBoven = Infinity, bakLade?: { dikte: number; sleutel: string }): RuimteMaten {
-  const { maten, vakken } = ruimteCellen(ruimte, netto, Hr, t, p, dicht, acryl);
+  const { maten, vakken } = ruimteCellen(ruimte, netto, Hr, t, p, dicht, acryl, voor.length === 0);
   const pad = maakPad(voor);
   const uit: RuimteMaten = {
     pad,

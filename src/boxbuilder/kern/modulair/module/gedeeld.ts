@@ -327,6 +327,11 @@ export interface WandOpening {
    * van de bak. Ontbreekt = een wand van de doos.
    */
   gastheer?: { pad: string; blok: string; vlak: string; dikte: number };
+  /**
+   * LK1, V452 (0.9.5): één opening over lades boven elkaar: het deel van de opening per lade (van haar vloer tot haar
+   * plafond; de onderste vanaf z0, de bovenste tot z1), van onder naar boven. Ontbreekt = één lade (of deurtje).
+   */
+  lades?: { pad: string; z0: number; z1: number }[];
 }
 
 /** DT1–DT7 (bouwplan 0.8.6): één deurtje in een cel van de doos. */
@@ -457,6 +462,25 @@ export interface ModulairPlan {
   plateaus?: PlateauSoort[];
   /** Alle cellen van het ontwerp, de doos eerst (ook van een lege basisdoos). */
   cellen: CelPlaats[];
+  /** LK1 (0.9.5): de ladeplanken en bovenplaten LG van lades boven elkaar (alleen als er een groep is). */
+  ladeplanken?: LadeplankPlaats[];
+}
+
+/**
+ * LK1, V452 (bouwplan 0.9, 0.9.5): een ladeplank (tussen twee lades van een groep, `soort` "tussen") of de bovenplaat
+ * ("boven") in de doos: het blok, de code (LG1 …), de cel eronder (`pad`, `vak`, `niveau` vanaf 1) en de maat (karton).
+ */
+export interface LadeplankPlaats {
+  blok: string;
+  code: string;
+  soort: "tussen" | "boven";
+  pad: string;
+  vak: number;
+  niveau: number;
+  lengte: number;
+  breedte: number;
+  /** GV3: de hoogte van de mal (het ladevak eronder); alleen bij een ladeplank. */
+  mal?: number;
 }
 
 export interface ModuleDelen {

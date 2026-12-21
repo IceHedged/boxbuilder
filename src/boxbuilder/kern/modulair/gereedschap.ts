@@ -9,7 +9,7 @@ import type { Uitsnede } from "../bouwstenen/inzet";
 import type { Voorwerp } from "../bouwstenen/uitsnede";
 import { plateauPlaat, plateauUitsnede } from "./module/plateau";
 import { alleRuimtes, BAK_GREPEN, bakGreep, bakIn, celOp, deurIn, DIKTEN, inzetIn, plateauIn, herindeel, KADERS, DEK_GREPEN, dekGrepen, FRONTPLAAT_DIKTE, LADE_GREPEN, LADE_KANTEN, ladeIn, leesPad, legeRuimte, maakPad, niveausVan, ruimteIn, ruimteOp, STANDAARD_MODULAIR, wijzigNiveaus, wijzigRuimte, type Lade, type BakGreep, type Dek, type DekGreep, type Deur, type DeurGreep, type DeurScharnier, type KlepStop, type DragerSoort, type DragerZijden, type Inzet, type Kant, type KnopMaat, type LadeGreep, type LosseBak, type ModuleMagneet, type Modulair, type Niveau, type Ruimte, type VrijGat, type Acrylspiegel, type DekVenster, type Plateau } from "./boom";
-import { alleRuimteMaten, buitenwanden, cellenVan, doosMaten, vakInDoos, type CelMaten, type RuimteMaten } from "./cellen";
+import { alleRuimteMaten, buitenwanden, cellenVan, doosMaten, ladeKetting, vakInDoos, type CelMaten, type RuimteMaten } from "./cellen";
 import { LUS } from "./module/gedeeld";
 import { HALVE_MAAN } from "../bouwstenen/uitsparing";
 import { celHaaks, MAGNEET_CEL, vrijeZijde } from "./module/klep";
@@ -874,13 +874,20 @@ function moduleFouten(o: Ontwerp): Map<string, Weigering> {
     }
   }
   // OP2, V118 (stap M, voorstel): een wand met een volle opening (de wand wordt stroken, H11.4) heeft geen tweede opening
-  const openingen = doos.vakken.flatMap((v) => v.niveaus.flatMap((n) => (n.lade ? [{ pad: n.pad, kant: n.lade.kant, vol: n.lade.vol }] : n.deur && !n.deur.schot ? [{ pad: n.pad, kant: n.deur.kant, vol: false }] : [])));
+  // LK1 (0.9.5): met het vak, het niveau en het dek (voor de groep lades boven elkaar)
+  const openingen = doos.vakken.flatMap((v) => v.niveaus.flatMap((n) => (n.lade ? [{ pad: n.pad, kant: n.lade.kant, vol: n.lade.vol, vak: `${v.rij}.${v.vak}`, niveau: n.niveau, dek: n.bron.dek?.soort, groep: !!n.ladeGroep }] : n.deur && !n.deur.schot ? [{ pad: n.pad, kant: n.deur.kant, vol: false, vak: `${v.rij}.${v.vak}`, niveau: n.niveau, dek: undefined, groep: false }] : [])));
   for (const x of openingen) {
     const wand = openingen.filter((y) => y.kant === x.kant);
+    const vol = wand.filter((y) => y.vol);
     // HS3 (bouwplan 0.8.7, V115, K3): twee volle openingen boven elkaar in één wand: eigen weigering
-    // BL1: later, zoals de Ladekast (bouwplan 0.8.7, 2.1)
-    if (wand.filter((y) => y.vol).length > 1 && !uit.has(x.pad)) uit.set(x.pad, weiger("openingBoven"));
-    else if (wand.length > 1 && wand.some((y) => y.vol) && !uit.has(x.pad)) uit.set(x.pad, weiger("openingVol"));
+    // LK1–LK3 (bouwplan 0.9, 6.4; was BL1)
+    // LK1, B9: HS3 vervalt voor 2 of 3 lades boven elkaar aan dezelfde kant (opeenvolgende niveaus van één vak, elk een
+    // volle opening); 4 of meer, of iets anders ertussen: openingBoven
+    const ketting = vol.length > 1 && ladeKetting(vol.map((y) => ({ vak: y.vak, niveau: y.niveau, lade: true, vol: true, ...(y.dek ? { dek: y.dek } : {}) })));
+    if (vol.length > 1 && !ketting && !uit.has(x.pad)) uit.set(x.pad, weiger("openingBoven"));
+    // OP2, V118, LK1: een deurtje (of een andere opening) naast of boven een volle opening blijft openingVol; de lades van
+    // een groep (niets anders in die wand, `ladeGroep`) niet
+    else if (wand.length > 1 && wand.some((y) => y.vol) && !x.groep && !uit.has(x.pad)) uit.set(x.pad, weiger("openingVol"));
   }
   return uit;
 }

@@ -255,7 +255,18 @@ export function bouwLades(cellen: LadeCel[], uit: ModuleDelen, t: number, p: num
       // LN1, V444 (0.9.5): in een losse bak de wand van de bak (MB of MC; de blokken van de bak: A, B1, B2, C1, C2)
       const inBak = lc.bak ? bakVan(lc.bak.pad) : undefined;
       const gastheer = inBak && lc.bak ? { pad: lc.bak.pad, blok: inBak.ex.blokken[BAKWAND[kant]]!, vlak: inBak.soort.id, dikte: lc.bak.dikte } : undefined;
-      (uit.plan.openingen ??= []).push({ kant, pad: cel.pad, z0: lc.opening.z0, z1: lc.opening.z1, wand: lc.wand, strookOnder: lc.strookOnder, strookBoven: lc.strookBoven, soort: lc.soort, ...(lc.gebied && !lc.vol ? { gebied: lc.gebied } : {}), ...(gastheer ? { gastheer } : {}) });
+      // LK1, V452 (0.9.5): lades boven elkaar hebben één opening over alle lades (geen strook ertussen): de onderste lade
+      // geeft haar, met de bovenkant en de strook boven van de bovenste; de andere lades van de groep geen
+      const groep = cel.ladeGroep;
+      const leden = groep ? cellen.filter((x) => x.cel.segment === cel.segment && x.cel.rij === cel.rij && x.cel.vak === cel.vak && x.cel.niveau >= groep.van && x.cel.niveau <= groep.tot).sort((a, b) => a.cel.niveau - b.cel.niveau) : [];
+      const bovenste = leden.at(-1)?.cel.lade;
+      if (!groep) (uit.plan.openingen ??= []).push({ kant, pad: cel.pad, z0: lc.opening.z0, z1: lc.opening.z1, wand: lc.wand, strookOnder: lc.strookOnder, strookBoven: lc.strookBoven, soort: lc.soort, ...(lc.gebied && !lc.vol ? { gebied: lc.gebied } : {}), ...(gastheer ? { gastheer } : {}) });
+      else if (cel.niveau === groep.van) {
+        const z1 = bovenste?.opening.z1 ?? lc.opening.z1;
+        // INV7, OP9: elke lade beweegt door haar eigen deel van de opening (de ladeplanken liggen ertussen)
+        const lades = leden.map((x, i) => ({ pad: x.cel.pad, z0: i === 0 ? lc.opening.z0 : r6(t + p + x.cel.vloer), z1: i === leden.length - 1 ? z1 : r6(t + p + x.cel.vloer + x.cel.lade!.vak.hoogte) }));
+        (uit.plan.openingen ??= []).push({ kant, pad: cel.pad, z0: lc.opening.z0, z1, wand: lc.wand, strookOnder: lc.strookOnder, strookBoven: bovenste?.strookBoven ?? lc.strookBoven, soort: lc.soort, lades });
+      }
     });
     // H11.5, BK2: de bekleding van de lade (buiten, binnen, front), per exemplaar haar eigen vel (BR1, N56)
     // GP3, BK4 (stap K): de halve maan is een boog in de bovenrand van de voorwand in het buitenvel

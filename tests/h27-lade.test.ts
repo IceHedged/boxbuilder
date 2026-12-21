@@ -329,7 +329,11 @@ describe("LC1: waar: in elke cel van de doos die een buitenwand raakt; anders ge
     const twee = alsOntwerp(pasToe(leeg, { soort: "niveau" } as Gereedschap, "0.0.0"));
     const boven = alsOntwerp(pasToe(twee, ladeKant("voor"), "0.0.1"));
     // HS3 (bouwplan 0.8.7, V115, K3): twee volle openingen boven elkaar hebben een eigen weigering
-    weigert(boven, ladeKant("voor"), "0.0.0", "openingBoven");
+    // 0.9.5, stap C deel 5, LK1 (V452, B9): direct onder de eerste lade is het nu een groep lades boven elkaar (mag);
+    // openingBoven blijft met iets ertussen (een niveau zonder lade)
+    expect(ladeOp(pasToe(boven, ladeKant("voor"), "0.0.0"), "0.0.0")).toBe(true);
+    const drie = alsOntwerp(pasToe(twee, { soort: "niveau" } as Gereedschap, "0.0.1"));
+    weigert(alsOntwerp(pasToe(drie, ladeKant("voor"), "0.0.2")), ladeKant("voor"), "0.0.0", "openingBoven");
     weigert(boven, { soort: "deur", kant: "voor" } as Gereedschap, "0.0.0", "openingVol");
     // een andere wand mag
     expect(ladeOp(pasToe(boven, ladeKant("links"), "0.0.0"), "0.0.0")).toBe(true);

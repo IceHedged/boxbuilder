@@ -189,6 +189,29 @@ function ladeInBak(): Ontwerp {
   return o;
 }
 
+/**
+ * LK1–LK3 (0.9.5): de doos van LK1: de lege basisdoos van binnen 160 × 123 × 132, één vak, niveaus 44, 44 en de rest, 3
+ * lades voor (de ladeplanken en de bovenplaat LG).
+ */
+function ladesBovenElkaar(): Ontwerp {
+  const leeg = voorbeeld("leeg");
+  const par = (waarde: number) => ({ waarde, bron: "gebruiker" as const, status: "vastgezet" as const });
+  let o: Ontwerp = { ...leeg, parameters: { ...leeg.parameters, Li: par(160), Wi: par(123), Hi: par(132) } };
+  const stappen: [Gereedschap, string][] = [
+    [{ soort: "niveau" } as Gereedschap, "0.0.0"],
+    [{ soort: "niveau" } as Gereedschap, "0.0.1"],
+    [{ soort: "hoogte", waarde: 44 } as Gereedschap, "0.0.0"],
+    [{ soort: "hoogte", waarde: 44 } as Gereedschap, "0.0.1"],
+    ...["0.0.0", "0.0.1", "0.0.2"].map((pad): [Gereedschap, string] => [{ soort: "lade", kant: "voor" } as Gereedschap, pad]),
+  ];
+  for (const [g, pad] of stappen) {
+    const n = pasToe(o, g, pad);
+    if ("reden" in n) throw new Error(`LK1: het voorbeeld wordt geweigerd: ${n.reden}`);
+    o = n;
+  }
+  return o;
+}
+
 function ladeMetFrontplaat(): Ontwerp {
   let o = voorbeeld("sieradendoos");
   for (const g of [{ soort: "frontplaat" }, { soort: "greep", greep: "knop" }] as Gereedschap[]) {
@@ -346,7 +369,8 @@ export const LADE: ModuleSoort<Ontwerp> = {
   bereken: ladeUitvoer,
   // LR1–LR3 (0.9.5): de Sieradendoos met een ruimte in de lade: twee vakken, in elk vak een bakje (LR1 a)
   // FP1–FP3 (0.9.5): de Sieradendoos met een frontplaat en een knop
-  voorbeelden: [voorbeeld("sieradendoos"), ladeMetRuimte(), ladeMetFrontplaat(), ladeInBak()],
+  // LK1–LK3 (0.9.5): 3 lades boven elkaar aan de voorkant (ladeplanken en bovenplaat LG)
+  voorbeelden: [voorbeeld("sieradendoos"), ladeMetRuimte(), ladeMetFrontplaat(), ladeInBak(), ladesBovenElkaar()],
   begrippen: { [MAAT_LADESPELING]: { begrip: "speling", plaats: "binnen" }, [MAAT_KNOP.doorsnee]: { begrip: "lengte" }, [MAAT_KNOP.hoogte]: { begrip: "y" } },
   teksten: ["beeld.ladeLoopt", "beeld.lusje", "beeld.lusjeDoor", "beeld.lusjeSnede", "beeld.lusjeVast", "beeld.knop"],
   meldingen: [
@@ -355,7 +379,7 @@ export const LADE: ModuleSoort<Ontwerp> = {
     // LR2, V448 (0.9.5): de inhoud van de lade past niet (één melding per lade)
     { code: "ladeInhoud", remedie: "melding.ladeInhoud.remedie" },
   ],
-  tests: ["tests/h27-lade.test.ts", "tests/h27-bediening-g.test.ts", "tests/h27-095-ruimte.test.ts", "tests/h27-095-frontplaat.test.ts", "tests/h27-095-bak.test.ts"],
+  tests: ["tests/h27-lade.test.ts", "tests/h27-bediening-g.test.ts", "tests/h27-095-ruimte.test.ts", "tests/h27-095-frontplaat.test.ts", "tests/h27-095-bak.test.ts", "tests/h27-095-boven.test.ts"],
 };
 
 /** H27, KP1–KP9, GP2, GP4 (bouwplan 0.8.6): het dekseltje en de klep (met lipje of knop). */

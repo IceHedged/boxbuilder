@@ -330,6 +330,14 @@ export function inv7Doos(r: TemplateResultaat): string[] {
       // de onderrand van de wand: die van de strook onder, of (zonder strook onder) z1 onder de strook boven
       const so = stroken.find((b) => b.id === `${id}.onder`);
       const onder = so ? so.min[1] : h.min[1] - op.z1;
+      // LK1, V452 (0.9.5): één opening over lades boven elkaar: elke lade beweegt door haar eigen deel
+      if (op.lades) {
+        for (const x of op.lades) {
+          const l = (r.lades ?? []).find((y) => y.id === x.pad);
+          openingen.push({ id: `${op.kant}:${x.pad}`, min: [h.min[0], onder + x.z0, h.min[2]], max: [h.max[0], onder + x.z1, h.max[2]], delen: l ? [{ id: l.id, blokken: l.blokken }] : [] });
+        }
+        continue;
+      }
       const min: Vec3 = [h.min[0], onder + op.z0, h.min[2]];
       const max: Vec3 = [h.max[0], onder + op.z1, h.max[2]];
       openingen.push({ id: `${op.kant}:${op.pad}`, min, max, delen });
