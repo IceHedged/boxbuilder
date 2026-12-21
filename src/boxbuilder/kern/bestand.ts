@@ -90,7 +90,9 @@ const ruimte: RuimteSchema = z.lazy(() =>
               .union([
                 z.object({ soort: z.literal("bak"), ruimte, lussen: z.boolean().optional(), schuif: z.boolean().optional(), speling: parameter(nietNegatief).optional(), duim: z.boolean().optional(), straal: parameter(positief).optional(), dikte: eigenDikte.optional() }),
                 // bouwplan 0.8.6, MD8: een lade met haar kant, vakindeling (LC5) en greep (GP1)
-                z.object({ soort: z.literal("lade"), kant: z.enum(["voor", "achter", "links", "rechts"]), vakindeling: vakindeling.optional(), greep: z.enum(["lusje", "halveMaan", "knop"]).optional(), knop: knopMaat.optional(), straal: parameter(positief).optional() , vanger: moduleMagneet.optional(), dikte: eigenDikte.optional() }),
+                // LR1, FP1, V457 (0.9.5, G21): + de eigen ruimte en de frontplaat, achteraan (de tekst van een oude lade
+                // blijft gelijk); B1: geen refine voor ruimte + vakindeling (LR3: de weigering ladeVakindeling)
+                z.object({ soort: z.literal("lade"), kant: z.enum(["voor", "achter", "links", "rechts"]), vakindeling: vakindeling.optional(), greep: z.enum(["lusje", "halveMaan", "knop"]).optional(), knop: knopMaat.optional(), straal: parameter(positief).optional() , vanger: moduleMagneet.optional(), dikte: eigenDikte.optional(), ruimte: ruimte.optional(), frontplaat: z.object({ dikte: eigenDikte.optional() }).optional() }),
                 // bouwplan 0.8.7, MD18, MD19, MD20: een gevouwen inzet met haar uitsnedes
                 z.object({ soort: z.literal("inzet"), materiaal: z.string().max(80).optional(), hoogte: parameter(positief).optional(), speling: parameter(nietNegatief).optional(), uitsnedes: z.array(uitsnede) }),
                 // H27.27, BE1–BE3 (0.9.4, V377): een plateau van grijsbord met 1, 2 of 3 lagen; het gat met een voorwerp

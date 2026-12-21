@@ -212,7 +212,23 @@ export interface Lade {
   vanger?: ModuleMagneet;
   /** H27.23, DI1, LC3 (bouwplan 0.9, 0.9.2): de eigen dikte van de lade; ontbreekt = t. De buitenmaat blijft (V297). */
   dikte?: number;
+  /**
+   * LR1–LR3, V447, V457 (bouwplan 0.9, 0.9.5): de eigen ruimte van de lade (zoals `LosseBak.ruimte`): vakken, niveaus,
+   * schotten en bakjes. LR3: niet samen met `vakindeling` (weigering `ladeVakindeling`; het bestand opent wel, B1).
+   */
+  ruimte?: Ruimte;
+  /** FP1, V449, V457 (bouwplan 0.9, 0.9.5): de frontplaat óp de wand, voor het front van de lade; ontbreekt = geen. */
+  frontplaat?: Frontplaat;
 }
+
+/** FP1, V449 (bouwplan 0.9, 0.9.5): de frontplaat van een lade in een cel; `dikte` ontbreekt = FRONTPLAAT_DIKTE. */
+export interface Frontplaat {
+  /** FP1: de eigen dikte van 27.23 (DIKTEN: 1 tot en met 4 in stappen van 0,5). */
+  dikte?: number;
+}
+
+// FP1, V449: standaard 3; eigen dikte 1–4 (DIKTEN)
+export const FRONTPLAAT_DIKTE = 3;
 
 /**
  * MD24 (bouwplan 0.8.7, 28.11): een magneet op een module (de ladevanger; later de klep, het dekseltje en het deurtje),
@@ -406,8 +422,9 @@ export function celOp(m: Modulair, pad: string): Cel | undefined {
   return uit;
 }
 
-/** MA6, MD13 (bouwplan 0.8.6): de ruimte ín een cel: haar eigen ruimte (MR27), of de ruimte van haar losse bak. */
-export const ruimteIn = (n: Niveau): Ruimte | undefined => n.ruimte ?? bakIn(n)?.ruimte;
+/** MA6, MD13 (bouwplan 0.8.6): de ruimte ín een cel: haar eigen ruimte (MR27), of de ruimte van haar losse bak of lade. */
+// LR3, MA7 (0.9.5): ook de eigen ruimte van een lade (LR1)
+export const ruimteIn = (n: Niveau): Ruimte | undefined => n.ruimte ?? bakIn(n)?.ruimte ?? ladeIn(n)?.ruimte;
 
 /** De ruimte op een pad: "" = de doos; anders de eigen ruimte van die cel (MD13) of de ruimte van de bak erin. */
 export function ruimteOp(m: Modulair, ruimtePad: string): Ruimte | undefined {
@@ -429,8 +446,11 @@ export function wijzigRuimte(m: Modulair, ruimtePad: string, f: (r: Ruimte) => R
     // MD13: de eigen ruimte van de cel; anders de ruimte van de bak
     if (cel?.ruimte) return { ...ruimte, inhoud: { ...ruimte.inhoud, [sleutel]: niveaus.map((n, i) => (i === stap.niveau ? { ...n, ruimte: in_(cel.ruimte!, verder) } : n)) } };
     const bak = bakIn(cel);
-    if (!bak) return ruimte;
-    return { ...ruimte, inhoud: { ...ruimte.inhoud, [sleutel]: niveaus.map((n, i) => (i === stap.niveau ? { ...n, module: { ...bak, ruimte: in_(bak.ruimte, verder) } } : n)) } };
+    // LR3 (0.9.5): de ruimte van een lade (LR1); een lade zonder ruimte: niets verandert
+    const lade = ladeIn(cel);
+    if (!bak && !lade?.ruimte) return ruimte;
+    const module = bak ? { ...bak, ruimte: in_(bak.ruimte, verder) } : { ...lade!, ruimte: in_(lade!.ruimte!, verder) };
+    return { ...ruimte, inhoud: { ...ruimte.inhoud, [sleutel]: niveaus.map((n, i) => (i === stap.niveau ? { ...n, module } : n)) } };
   };
   return { ...m, ruimte: in_(m.ruimte, stappen) };
 }
@@ -461,6 +481,8 @@ export interface RuimteInBoom {
   bak?: LosseBak;
   /** MD13: de eigen ruimte van een cel (geen bak); zij telt als één laag in MA8 (a). */
   cel?: true;
+  /** LR1, LR3 (0.9.5): de ruimte van een lade; B3: zij telt als één laag in MA8 (a), zoals een bak. */
+  lade?: Lade;
 }
 
 /** H27, MA7: alle ruimtes van de boom, de doos eerst, daarna per vak en per niveau (van onder naar boven). */
@@ -475,7 +497,7 @@ export function alleRuimtes(m: Modulair): RuimteInBoom[] {
           const stappen = [...voor, { rij: ri, vak: vi, niveau: ni }];
           const pad = maakPad(stappen);
           // MD13, MA7: de eigen ruimte van een cel is een segment met het pad van de cel als id
-          uit.push({ pad, segment: pad, ruimte: binnen, diepte: stappen.length, ...(n.ruimte ? { cel: true as const } : { bak: bakIn(n)! }) });
+          uit.push({ pad, segment: pad, ruimte: binnen, diepte: stappen.length, ...(n.ruimte ? { cel: true as const } : bakIn(n) ? { bak: bakIn(n)! } : { lade: ladeIn(n)! }) });
           loop(binnen, stappen);
         }),
       ),
@@ -565,6 +587,11 @@ export function zonderDikteT(r: Ruimte, t: number, weg: (veld: string, waarde: u
         if (n.module && n.module.soort !== "inzet") {
           let module = zonder(n.module, ["dikte"]);
           if (module.soort === "bak") {
+            const ruimte = zonderDikteT(module.ruimte, t, weg);
+            if (ruimte !== module.ruimte) module = { ...module, ruimte };
+          }
+          // LR1 (0.9.5): ook de ruimte van een lade; de dikte van de frontplaat blijft (FP1: de standaard is 3, niet t)
+          if (module.soort === "lade" && module.ruimte) {
             const ruimte = zonderDikteT(module.ruimte, t, weg);
             if (ruimte !== module.ruimte) module = { ...module, ruimte };
           }

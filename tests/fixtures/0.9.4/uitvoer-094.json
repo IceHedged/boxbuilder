@@ -1,0 +1,10 @@
+{
+ "tests/fixtures/0.9.4/sieradendoos.boxbuilder": "71770b372a3e7f6dcb21315d0f6980e6c72d184afd4d010fda7019014455eb10",
+ "tests/fixtures/0.9.4/magneet-lade.boxbuilder": "623816456a855d0de763ac4372ada8515a6b92a4276fe8ae61e5123b6fd75227",
+ "tests/fixtures/0.9.4/naaidoos.boxbuilder": "c06ad78a11219d22db15a886084148932639190461196bcdda9eabbee878e5ab",
+ "tests/fixtures/0.9.3/deurtje-buitenwand.boxbuilder": "7f31741b1c77395ad2a8d972182c764d25a1effb8663c4b99caaf94f206dffca",
+ "tests/fixtures/0.9.3/twee-rijen.boxbuilder": "eb2324c2605147ef39009820ffb415daa3fdc1790c89bfc6799d8827a63b249c",
+ "tests/fixtures/0.9.2/dichte-bovenkant.boxbuilder": "d67245c9fd9d9f5c2b49cc77bffd085a5015ef50da6c5435d25188ef24e24f2b",
+ "tests/fixtures/0.8.8/sieradendoos-vanger.boxbuilder": "75c3be703ed4307c3648b696f6efccf6d9a3744c48de21c0ad448e3ead2cacba",
+ "tests/fixtures/0.8.8/ladedoos.boxbuilder": "d7774b38e10dcda09436cdd1b3226abc13de72cafa82f0214356900643b3069f"
+}

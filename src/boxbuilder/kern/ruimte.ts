@@ -299,6 +299,11 @@ export interface Ladebeweging {
   zonderLusje?: true;
   /** MR29, KP2 (bouwplan 0.8.6): een dekseltje: het gaat helemaal omhoog, na het deksel of de kast van de basisdoos. */
   naDeksel?: true;
+  /**
+   * LN2, V445, V457 (bouwplan 0.9, 0.9.5): een lade in een losse bak: de id van de beweging van de bak (`bak.<pad>`);
+   * de lade schuift pas als de bak boven is (volgorde 2). Ontbreekt = geen.
+   */
+  naBak?: string;
 }
 
 /**
