@@ -1053,7 +1053,8 @@ describe("27.10 (MT49): de stand van 0.9.0; G25: de voorvoegsels", () => {
     // ronde 0.9.1 (versie 0.9.2): DI, LP en TG staan in 27.23, 27.24 en de stand 0.9.2 (G25 daarvan: tests/h27-092.test.ts)
     // ronde 0.9.2 (versie 0.9.3): LI, GL, KT, VZ, SF, VL, DH en LW staan in 27.25, 27.26 en de stand 0.9.3 (tests/h27-093.test.ts)
     // ronde 0.9.3 (versie 0.9.4): VV, SPI, BE en VM staan in 27.27, 27.28 en de stand 0.9.4 (tests/h27-094.test.ts)
-    const LATER = ["VO", "LN", "LR", "FP", "LK", "SI", "TO", "ZN", "LO", "EG", "OZ"];
+    // ronde 0.9.4 (versie 0.9.5): LN, LR, FP en LK staan in 27.29, 27.30 en de stand 0.9.5 (tests/h27-095.test.ts)
+    const LATER = ["VO", "SI", "TO", "ZN", "LO", "EG", "OZ"];
     const tel = (bron: string, v: string) => [...bron.matchAll(new RegExp(`(?<![A-Za-z0-9])${v}\\d`, "g"))].length;
     for (const v of LATER) expect(tel(heel, v), v).toBe(0);
     const stand = heel.split(/\r?\n/).filter((r) => /^\*\*Stand 0\.9\.0:?\*\*/.test(r)).join("\n");
