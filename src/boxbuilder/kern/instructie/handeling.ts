@@ -401,7 +401,7 @@ export interface Beeld {
   actieNaam?: { code?: string; sleutel?: string };
   /** V81, F-8 (stap M2): delen zonder code (blok-ids) met hun naam (een rol: `rolkort.<rol>`), zoals BT13. */
   namen?: { blokken: string[]; rol: string }[];
-  /** KH4a (plan 0.8.1, P6, O15): de handeling gebeurt aan de binnenkant: de camera waarin het actiedeel het best te zien is. */
+  /** KH4b (plan 0.8.1, P6, O15): de handeling gebeurt aan de binnenkant: de camera waarin het actiedeel het best te zien is. */
   vanBinnen?: boolean;
   /**
    * V43, D-3 (blinde lezer D, stap M2): de normaal van het vlak waar de lezer tegenaan moet kijken (de binnenkant van de

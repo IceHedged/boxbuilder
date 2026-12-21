@@ -337,7 +337,7 @@ export function maatOpPapier(b: Beeld): { w: number; h: number } {
   return { w: Math.max(...p.map((q) => q.x)) - Math.min(...p.map((q) => q.x)), h: Math.max(...p.map((q) => q.y)) - Math.min(...p.map((q) => q.y)) };
 }
 
-/** KH4a, KH5a: het deel van het doel dat in camera `k` te zien is als de bedekkende wanden laag zijn afgesneden (een geest dekt af, zoals in BC2b). */
+/** KH4b, KH5a: het deel van het doel dat in camera `k` te zien is als de bedekkende wanden laag zijn afgesneden (een geest dekt af, zoals in BC2b). */
 export function zichtNaSnijden(b: Beeld, k: Kijk): number {
   const kopie: Beeld = { ...b, camera: k, delen: b.delen.map((d) => ({ ...d })), papier: b.papier.map((p) => ({ ...p })) };
   maakGeesten(kopie, 90, true);
@@ -481,7 +481,7 @@ export function pasCameraToe(m: Beeldmodel): void {
       b.camera = camera.get(b.groep) ?? "boven-voor-rechts";
       // V43, D-3: de camera kijkt tegen de binnenkant van de wand van een richel aan
       if (b.kijkOp) b.camera = kijkNaar(b.camera, b.kijkOp);
-      // KH4a (plan 0.8.1, P6, O15): een handeling aan de binnenkant: is het actiedeel in de camera van de groep geen
+      // KH4b (plan 0.8.1, P6, O15): een handeling aan de binnenkant: is het actiedeel in de camera van de groep geen
       // 60 % te zien, dan de tegenovergestelde camera, of de camera waarin het zonder geest het best te zien is
       // H27, MR20 (bouwplan 0.8.5, BC2b): binnen in een bak (`inBak`) telt wat te zien is ná het afsnijden van de wanden
       // die het doel bedekken: in een smalle, diepe bak is zonder afsnijden in geen enkele camera iets te zien

@@ -86,7 +86,7 @@ describe("IZ4 (K6): de vormen van een uitsnede", () => {
     expect(opp(g.omtrek)).toBeLessThan(600);
     expect(zelfKruisend(g.omtrek)).toBe(false);
   });
-  it("BL2, BL5: geen SVG-pad; de veelhoek bewaart haar punten in mm", () => {
+  it("BL2, BL5: de veelhoek bewaart haar punten in mm (het SVG-pad: 29.9, vanaf 0.9.1)", () => {
     expect(vormen[4]!.punten).toEqual([[-20, -15], [20, -15], [0, 15]]);
   });
 });

@@ -538,7 +538,7 @@ export function bakPassen(c: ReceptContext, s: Samenvoeging, uit: Beelden): Beel
 
 /**
  * H27, MR20: de lussen van een losse bak: van band, dubbel gevouwen, in het midden van de korte wanden aan de
- * binnenkant. Per lus één beeld (elke wand in de camera waarin haar binnenkant te zien is, KH4a): de uiteinden 15 mm
+ * binnenkant. Per lus één beeld (elke wand in de camera waarin haar binnenkant te zien is, KH4b): de uiteinden 15 mm
  * op de wand, met lijm; de maat staat in het beeld. Tot slot aandrukken: de lus steekt 25 mm boven de rand uit.
  */
 export function lussenBeelden(uit: Beelden, lussen: Blok3D[], rest: Blok3D[]): Beeld[] {
@@ -555,7 +555,7 @@ export function lussenBeelden(uit: Beelden, lussen: Blok3D[], rest: Blok3D[]): B
       noemt: ["rolkort.lus"],
       delen: [...delenVan(rest, (z) => (z === wand ? "gastheer" : "rest")), ...delenVan(lussen.slice(0, i), () => "rest"), ...delenVan([lus], () => "actie")],
       // MH5 (blinde lezer): de tweede lus zit op de wand ertegenover; de bak heeft een halve slag om de staande as
-      // gedraaid (de camera van KH4a). Bouwplan 0.8.6, MH9 (blinde lezer, punt 7): het symbool "halve slag", niet
+      // gedraaid (de camera van KH4b). Bouwplan 0.8.6, MH9 (blinde lezer, punt 7): het symbool "halve slag", niet
       // "omdraaien" (dat is op de kop).
       symbolen: [...(i > 0 ? [{ soort: "halveSlag" as const }] : []), { soort: "lijm" }],
     });

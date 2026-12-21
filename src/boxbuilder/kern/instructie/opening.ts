@@ -367,7 +367,7 @@ function inDeDoos(c: ReceptContext, plaat: Plaat, vorige: Beeld | undefined, bee
   const eigen = (b: Blok3D) => isPlaatStuk(b, plaat.code);
   // V103 (stap J, BC31): een gat met een deurtje (de scharnierzijde zonder flap). Het deurtje staat open, zoals de wanden
   // van D2 met de deuren open bekleed worden (N55); de bak kan dan niet op die wand liggen (het deurtje hangt door de
-  // tafel). De bak blijft op zijn bodem staan; het recept gaat terug naar de doos en wordt van binnen bekeken (KH4a).
+  // tafel). De bak blijft op zijn bodem staan; het recept gaat terug naar de doos en wordt van binnen bekeken (KH4b).
   if (plaat.gaten?.some((x) => x.zonderFlap)) {
     const terug = inverseMat(M);
     // (de doos op haar eindplaats: in het vorige beeld hangt zij boven het vel)

@@ -318,17 +318,17 @@ describe("27.27 en 27.28: het gegevensmodel, de raakvlakken en de besluiten", ()
     expect(r, v).not.toContain("Voorlopig");
     expect(r.split("|").length, v).toBe(6);
   });
-  // stap G: de besluiten van het herstel (O-094-10) en van de blinde lezer zijn voorlopig tot STOP 3
-  it.each(reeks("V", 428, 435))("%s staat in 27.28, voorlopig (stap G), met een regel", (v) => {
+  // STOP 3 ("Ja", 21 december 2026): de besluiten van stap G en H; V437 (stap I) is het herstel van O-094-16 zoals voorgesteld
+  it.each(reeks("V", 428, 436))("%s staat in 27.28, akkoord bij STOP 3, met een regel", (v) => {
     const r = rij(h2728, v);
-    expect(r, v).toMatch(/^\| V\d+ \| Voorlopig \(stap G\)\./);
+    expect(r, v).toMatch(/^\| V\d+ \| Stap [GH]; akkoord bij STOP 3\./);
+    expect(r, v).not.toContain("Voorlopig");
     expect(r.split("|").length, v).toBe(6);
   });
-  // stap H: het herstel na de paginacontrole is voorlopig tot STOP 3
-  it.each(reeks("V", 436, 436))("%s staat in 27.28, voorlopig (stap H), met een regel", (v) => {
-    const r = rij(h2728, v);
-    expect(r, v).toMatch(/^\| V\d+ \| Voorlopig \(stap H\)\./);
-    expect(r.split("|").length, v).toBe(6);
+  it("V437 staat in 27.28 (stap I, O-094-16), met een regel", () => {
+    const r = rij(h2728, "V437");
+    expect(r).toMatch(/^\| V437 \| Stap I; voorgesteld bij STOP 3 \(O-094-16\), akkoord\./);
+    expect(r.split("|").length).toBe(6);
   });
   it("de V-nummers gaan door na het herstel van 0.9.3 (V362); geen gat in de reeks", () => {
     const nummers = [...h2728.matchAll(/\| V(\d+) \|/g)].map((m) => Number(m[1]));

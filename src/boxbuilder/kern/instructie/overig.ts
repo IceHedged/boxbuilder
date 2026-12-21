@@ -229,7 +229,7 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
   b.pijlen.push({ soort: "recht", van: vb, naar: plus(vb, maal(baan.weg, -1)), vast: "begin" });
   // c. binnen vastlijmen
   // SU2b (O15): de uiteinden van de band liggen aan de binnenkant, elk 15 mm van zijn snede af (S5a); het beeld
-  // toont de binnenkant (KH4a)
+  // toont de binnenkant (KH4b)
   const einden = poten.map((p) => {
     const d0 = dunsteAs(plaat);
     const ander = poten.find((q) => q !== p && q.id.slice(0, -1) === p.id.slice(0, -1)) ?? p; // de andere poot van dezelfde lus
@@ -434,7 +434,7 @@ export function lusjeStap(c: ReceptContext): Beeld[] {
   const vp = voorPunt(begin, maal(baan.weg, -1));
   b.pijlen.push({ soort: "recht", van: vp, naar: plus(vp, maal(baan.weg, -1)), vast: "begin" });
   // SU2b (O15), BV3: de twee uiteinden van het lusje liggen aan de binnenkant van het front, 15 mm naar boven en
-  // 15 mm naar beneden vanaf de snede; het beeld toont de binnenkant (KH4a)
+  // 15 mm naar beneden vanaf de snede; het beeld toont de binnenkant (KH4b)
   const df = dunsteAs(front);
   const asE = ([0, 1, 2] as const).find((i) => i !== df && i !== asL)!;
   const einden = actie.flatMap((lj) => ([-1, 1] as const).map((k) => uiteindeBinnen(`${lj.id}-eind-${k < 0 ? "a" : "b"}`, lj, front, asE, middenAs(lj, asE), k)));

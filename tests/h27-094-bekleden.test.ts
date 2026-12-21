@@ -454,6 +454,40 @@ describe("VV7 (V368): in de inzet toont het beeld \"uitsnede snijden\" van een i
   });
 });
 
+describe("V437 (O-094-16, akkoord bij STOP 3): de maten van een ingelezen vorm in de inzet zijn één ketting", () => {
+  const o2 = voorbeeld("inzetEigen");
+  const zoek = (camera: boolean) => maakBeeldmodel(o2, berekenTemplate(o2), { camera }).model.stappen.flatMap((s) => s.beelden).find((b) => (b.zin as unknown as { sleutel: string }).sleutel === "beeld.inzetUitsnedeSvg")!;
+  const gelijk = (p: number[], q: number[]) => Math.hypot(p[0]! - q[0]!, p[1]! - q[1]!, p[2]! - q[2]!) < 1e-6;
+
+  it("x en y komen samen in de hoek (linkse punt, voorste punt) en b begint daar (SH3b), zoals bij de rechthoek; l door het linkse punt (V368)", () => {
+    const b = zoek(false);
+    const m = Object.fromEntries(b.maten.map((x) => [x.naam, x]));
+    expect(gelijk(m.x!.naar, m.y!.naar)).toBe(true);
+    expect(gelijk(m.y!.naar, m.b!.van)).toBe(true);
+    // l begint op de lijn van b (het linkse punt ligt tussen de hoek en de hoogte van het achterste punt)
+    expect(m.l!.van[0]).toBeCloseTo(m.b!.van[0]!, 6);
+    expect(m.l!.van[2]!).toBeLessThanOrEqual(Math.max(m.b!.van[2]!, m.b!.naar[2]!) + 1e-6);
+    expect(m.l!.van[2]!).toBeGreaterThanOrEqual(Math.min(m.b!.van[2]!, m.b!.naar[2]!) - 1e-6);
+    // x loopt evenwijdig aan de voorste rillijn (dezelfde z), y loodrecht erop (dezelfde x)
+    expect(m.x!.van[2]).toBeCloseTo(m.x!.naar[2]!, 6);
+    expect(m.y!.van[0]).toBeCloseTo(m.y!.naar[0]!, 6);
+    expect(m.x!.waarde).toBe(35.5);
+    // BC37: elk einde op een getekende lijn (de rillijn of een peillijn uit een uiterst punt)
+    const model = maakBeeldmodel(o2, berekenTemplate(o2), { camera: false }).model;
+    expect(bc37({ ...model, stappen: model.stappen.map((s) => ({ ...s, beelden: s.beelden.filter((x) => (x.zin as unknown as { sleutel: string }).sleutel === "beeld.inzetUitsnedeSvg") })) })).toEqual([]);
+  });
+
+  it("met de camera: x staat in de loep, met y (was: x viel buiten de loep)", () => {
+    const b = zoek(true);
+    expect(b.loep).toBeDefined();
+    const binnen = (p: number[]) => Math.hypot(p[0]! - b.loep!.midden[0], p[1]! - b.loep!.midden[1], p[2]! - b.loep!.midden[2]) <= b.loep!.straal + 1e-6;
+    for (const naam of ["x", "y"]) {
+      const m = b.maten.find((x) => x.naam === naam)!;
+      expect(binnen(m.van) && binnen(m.naar), naam).toBe(true);
+    }
+  });
+});
+
 /** Snijden twee lijnstukken elkaar echt (niet in een gedeeld eind en niet als zij elkaar alleen raken)? */
 function kruisen([a, b]: L, [c, d]: L): boolean {
   const k = (p: Punt, q: Punt, r: Punt) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);

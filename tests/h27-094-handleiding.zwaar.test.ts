@@ -87,7 +87,7 @@ describe("27.27 SPI2: de beelden van de acrylspiegel", () => {
   });
 });
 
-// Stap G (blinde lezer, MT57): de herstellingen V431–V435 (voorlopig tot STOP 3)
+// Stap G (blinde lezer, MT57): de herstellingen V431–V435 (akkoord bij STOP 3)
 describe("27.27, stap G: wat de blinde lezer vond (V431–V435)", () => {
   const kaart = () => model("kaart vrijeVorm");
   if (!modellen.has("kaart vrijeVorm")) {
