@@ -324,6 +324,12 @@ describe("27.27 en 27.28: het gegevensmodel, de raakvlakken en de besluiten", ()
     expect(r, v).toMatch(/^\| V\d+ \| Voorlopig \(stap G\)\./);
     expect(r.split("|").length, v).toBe(6);
   });
+  // stap H: het herstel na de paginacontrole is voorlopig tot STOP 3
+  it.each(reeks("V", 436, 436))("%s staat in 27.28, voorlopig (stap H), met een regel", (v) => {
+    const r = rij(h2728, v);
+    expect(r, v).toMatch(/^\| V\d+ \| Voorlopig \(stap H\)\./);
+    expect(r.split("|").length, v).toBe(6);
+  });
   it("de V-nummers gaan door na het herstel van 0.9.3 (V362); geen gat in de reeks", () => {
     const nummers = [...h2728.matchAll(/\| V(\d+) \|/g)].map((m) => Number(m[1]));
     // stap C en verder voegen besluiten toe (W6): de reeks begint op V363 en heeft geen gat

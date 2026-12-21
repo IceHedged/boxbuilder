@@ -9,6 +9,7 @@ import { INZET_VERGROTING, MAAT_GRENS } from "../kern/aftekenen";
 import type { Lijn, Punt } from "../kern/uitslag";
 import { dichtstePunt, lijnRaaktKader, nieuwePlaatser, overlappen, plaatsBijLijn, spreid, tekstKader, type GeplaatstLabel, type Kader } from "./labels";
 import { STIJL } from "./uitslag";
+import { BOOG_VV2, omtrekVan, type UitsnedeVorm, type Vorm } from "../kern/bouwstenen/vorm";
 
 export interface AftekenTeksten {
   titel: string;
@@ -548,6 +549,10 @@ export interface GatOpVel {
   maatOnder: { van: Punt; naar: Punt };
   /** Het midden van de opening (voor de maat l × b). */
   midden: Punt;
+  /** V436 (stap H): de vorm van een vrij gat dat geen rechthoek is (VV1, VV5); ontbreekt bij een rechthoek (G22). */
+  vorm?: UitsnedeVorm;
+  /** V436: een vrij gat (met een vorm, ook een rechthoek: VV1, BE4); de naam van de plaat ligt dan niet onder het gat. */
+  vrij?: true;
 }
 
 /** Wat `gatenOpVel` van een regel van de stuklijst leest (Plaat of Stukregel). */
@@ -560,9 +565,15 @@ interface PlaatMetGaten {
   blokken?: string[];
   vorm?: [number, number][];
   /** H27.27, VV5: een vrij gat heeft ook zijn omtrek (VV2, in de assen van de plaat). */
-  gaten?: { x: number; y: number; l: number; b: number; omtrek?: [number, number][] }[];
+  gaten?: { x: number; y: number; l: number; b: number; omtrek?: [number, number][]; vorm?: Vorm }[];
   uitsparingen?: { x: number; y: number; l: number; b: number }[];
 }
+
+/** V436: de vorm van een vrij gat, als het geen rechthoek is (een uitsparing heeft geen vorm). */
+const vrijeVorm = (g: object): Vorm | undefined => {
+  const v = "vorm" in g ? (g.vorm as Vorm | undefined) : undefined;
+  return v && v.vorm !== "rechthoek" ? v : undefined;
+};
 
 /**
  * H30, OP5: de gaten en uitsparingen van de platen op dit vel, met hun twee plaatsmaten (vanaf de linkerrand en vanaf de
@@ -593,7 +604,11 @@ export function gatenOpVel(a: Aftekening, stuklijst: { karton: PlaatMetGaten[]; 
           l: g.l,
           b: g.b,
           // H27.27, VV5, OP5: een vrij gat met een vorm: de echte omtrek 1:1 (de plaatsmaten blijven die van de omvattende rechthoek)
-          omtrek: "omtrek" in g && g.omtrek?.length ? g.omtrek.map(([u, v]) => T(u, V(v))) : [T(g.x, V(g.y)), T(g.x + g.l, V(g.y)), T(g.x + g.l, V(g.y + g.b)), T(g.x, V(g.y + g.b))],
+          // V436 (stap H, paginacontrole): een gat met een vorm en zonder omtrek (het venster van een klep): de omtrek uit
+          // de vorm (VV2), niet de omvattende rechthoek
+          omtrek: "omtrek" in g && g.omtrek?.length ? g.omtrek.map(([u, v]) => T(u, V(v))) : vrijeVorm(g) ? omtrekVan(vrijeVorm(g)!, BOOG_VV2).map(([u, v]) => T(u, V(v))) : [T(g.x, V(g.y)), T(g.x + g.l, V(g.y)), T(g.x + g.l, V(g.y + g.b)), T(g.x, V(g.y + g.b))],
+          ...(vrijeVorm(g) ? { vorm: vrijeVorm(g)!.vorm } : {}),
+          ...("vorm" in g && g.vorm ? { vrij: true as const } : {}),
           maatLinks: { van: T(0, vm), naar: T(g.x, vm) },
           maatOnder: { van: T(um, V(0)), naar: T(um, V(g.y)) },
           midden: T(um, vm),
@@ -745,7 +760,21 @@ export function tekenAftekening(a0: Aftekening, t: AftekenTeksten, papierKleur: 
 
   // namen van delen; R5: geen nummers of rondjes op de hoofdtekening. SM19: in de veelhoek; B5: een smalle strook
   // heeft haar naam ernaast, met een lijntje
-  for (const n of opmaak.namen) {
+  // V436 (stap H, paginacontrole): ligt de naam van een plaat in een vrij gat met een vorm, dan verdween hij onder het
+  // witte gat: hij staat dan midden tussen de bovenrand van de plaat en het gat (daar ligt geen maat). Alleen bij een vrij
+  // gat (met een vorm, ook een rechthoek; G22).
+  const opVel = (q: Punt) => ({ x: (q.x - VLAK.x) / s, y: (q.y - VLAK.y) / s });
+  const naamPlek = (n: (typeof opmaak.namen)[number]): Punt => {
+    if (n.leider || n.staand) return n.midden;
+    const q = opVel(n.midden);
+    const k = gaten.find((x) => x.vrij && x.label === n.label && q.x >= Math.min(...x.omtrek.map((p) => p.x)) && q.x <= Math.max(...x.omtrek.map((p) => p.x)) && q.y >= Math.min(...x.omtrek.map((p) => p.y)) && q.y <= Math.max(...x.omtrek.map((p) => p.y)));
+    const d = k && a.delen.find((x) => x.label === n.label);
+    if (!k || !d) return n.midden;
+    const boven = Math.min(...k.omtrek.map((p) => p.y));
+    return boven - d.y >= 8 ? P({ x: q.x, y: (d.y + boven) / 2 }) : n.midden;
+  };
+  for (const n0 of opmaak.namen) {
+    const n = { ...n0, midden: naamPlek(n0) };
     if (n.leider) uit.push(`<line x1="${n3(n.leider.van.x)}" y1="${n3(n.leider.van.y)}" x2="${n3(n.leider.naar.x)}" y2="${n3(n.leider.naar.y)}" stroke="#111" stroke-width="0.15"/><circle cx="${n3(n.leider.van.x)}" cy="${n3(n.leider.van.y)}" r="0.4" fill="#111"/>`);
     // V358 (O-093-16): een naam langs een staand deel, 90° gedraaid (leest van onder naar boven, zoals een maat)
     uit.push(tekst(n.midden.x, n.midden.y, n.label, `font-size="4" font-weight="bold" text-anchor="middle" dominant-baseline="central"${n.staand ? ` transform="rotate(-90 ${n3(n.midden.x)} ${n3(n.midden.y)})"` : ""}`));
@@ -817,7 +846,8 @@ export function tekenAftekening(a0: Aftekening, t: AftekenTeksten, papierKleur: 
     maat(k.maatLinks, k.vanLinks, "links");
     maat(k.maatOnder, k.vanOnder, "onder");
     const m = P(k.midden);
-    label(m.x, m.y, `${g(k.l)} × ${g(k.b)}`, "maat");
+    // V436: een rond gat met zijn middellijn
+    label(m.x, m.y, k.vorm === "cirkel" && Math.abs(k.l - k.b) < 1e-6 ? `Ø ${g(k.l)}` : `${g(k.l)} × ${g(k.b)}`, "maat");
   }
 
   // H5, H6: controleblok met totaalmaten (nameten vóór het snijden).

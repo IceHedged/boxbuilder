@@ -96,3 +96,40 @@ describe("GP3: halve maan en duimuitsparing (uitsparing, OP1; boog van D7)", () 
     expect(tekenAftekening(a, tt, "#ccc")).toContain(">Details<");
   });
 });
+
+describe("V436 (stap H, paginacontrole): een vrij gat met een vorm en zonder omtrek op het vel", () => {
+  const tt = { titel: "Grijsbord", vanafLinks: "", vanafBoven: "", controleblok: "Controle", details: "Details", recht: "recht", schuin: "schuin", inzetPunt: () => "", gedeeldeSnee: () => "", gedeeldeSchuin: () => "", snijSchuinNa: () => "", inzetAantal: () => "", legenda: [] as [string, "snij"][], getal: g, deelnaam: (l: string) => l };
+  // een klep van 120 × 80 met een rond venster van Ø 29 in het midden (zoals KL1 van de kaart vrijeVorm)
+  const kl = { ...plaat("KL1", 120, 80, "overig"), gaten: [{ x: 45.5, y: 25.5, l: 29, b: 29, vorm: { vorm: "cirkel" as const, x: 60, y: 40, l: 29, b: 29 } }] };
+  const rh = { ...plaat("KL2", 120, 80, "overig"), gaten: [{ x: 45.5, y: 25.5, l: 29, b: 29 }] };
+
+  it("de omtrek volgt de cirkel (VV2), niet de omvattende rechthoek; de maat is Ø 29", () => {
+    const a = kartonAftekeningen([kl])[0]!;
+    const op = gatenOpVel(a, { karton: [kl] });
+    expect(op[0]!.vorm).toBe("cirkel");
+    expect(op[0]!.vrij).toBe(true);
+    expect(op[0]!.omtrek.length).toBeGreaterThan(8);
+    for (const q of op[0]!.omtrek) expect(Math.hypot(q.x - op[0]!.midden.x, q.y - op[0]!.midden.y)).toBeCloseTo(14.5, 6);
+    const svg = tekenAftekening(a, tt, "#ccc", [], op);
+    expect(svg).toContain(">Ø 29<");
+    expect(svg).not.toContain(">29 × 29<");
+  });
+
+  it("de naam van de plaat ligt niet in het gat, maar tussen de bovenrand en het gat", () => {
+    const a = kartonAftekeningen([kl])[0]!;
+    const svg = tekenAftekening(a, tt, "#ccc", [], gatenOpVel(a, { karton: [kl] }));
+    const zonder = tekenAftekening(a, tt, "#ccc");
+    const plek = (s: string) => s.match(/<text x="([\d.]+)" y="([\d.]+)"[^>]*font-weight="bold"[^>]*>KL1</)!.slice(1).map(Number);
+    expect(plek(svg)[0]).toBeCloseTo(plek(zonder)[0]!, 3);
+    expect(plek(svg)[1]).toBeLessThan(plek(zonder)[1]!);
+  });
+
+  it("G22: een gat zonder vorm blijft een rechthoek met zijn maat l × b, de naam blijft waar hij was", () => {
+    const a = kartonAftekeningen([rh])[0]!;
+    const op = gatenOpVel(a, { karton: [rh] });
+    expect(op[0]!.omtrek).toHaveLength(4);
+    expect(op[0]!.vorm).toBeUndefined();
+    expect(op[0]!.vrij).toBeUndefined();
+    expect(tekenAftekening(a, tt, "#ccc", [], op)).toContain(">29 × 29<");
+  });
+});

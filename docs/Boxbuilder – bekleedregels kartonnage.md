@@ -3577,6 +3577,7 @@ De gebruiker is akkoord met elk voorstel. Bij V2 geldt: zo laten, en het draagvl
 | V433 | Voorlopig (stap G). Blinde lezer G-5: Het papier in een vrije opening zonder inkepingen (een rechthoek): "Snijd het papier in het gat van hoek naar hoek; flappen … mm" in plaats van "vanuit het midden in: 0 inkepingen". | – | VV3, OP8 |
 | V434 | Voorlopig (stap G). Blinde lezer G-4: "Leg vel … op …" (W10): ligt het midden van het vel boven een gat (de bovenlaag van een plateau met een uitsnede), dan is de plaat in de zin de plaat waar de omtrek van het vel op ligt (PG1), niet de laag onder het gat (PV1). Het bedvel (BE4) ligt op de bodem van het bed: de onderste laag (PV1), ook bij drie lagen (daar noemde de zin PG1). Alleen de lagen van een plateau; ligt het midden op een plaat, dan verandert niets (G22). | – | W10, BE4 |
 | V435 | Voorlopig (stap G). Blinde lezer G-3: Het bedvel (BE4) heeft een eigen omtrek en geen omslag: geen beeld "Knip de hoeken af". | – | BE4 |
+| V436 | Voorlopig (stap H). Paginacontrole: op de aftekentekening (OP5) heeft een vrij gat met een vorm en zonder eigen omtrek (het venster van een klep) de omtrek van die vorm (VV2), niet de omvattende rechthoek; een rond gat (cirkel, l = b) heeft de maat "Ø 29" in plaats van "29 × 29". Ligt de naam van de plaat in een vrij gat, dan staat hij midden tussen de bovenrand van de plaat en het gat (daar ligt geen maat), als daar 8 mm is; anders blijft hij waar hij was. Een gat zonder vorm en een uitsparing blijven zoals ze waren (G22). | – | OP5, VV1, VV2 |
 
 ## 28. Magneetsluiting (vanaf 0.8.5)
 
