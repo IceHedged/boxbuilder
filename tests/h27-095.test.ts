@@ -165,6 +165,8 @@ describe("27.29 LN: lade in een losse bak (de Naaidoos)", () => {
     const schrijf = voorbeeld("schrijfdoos");
     expect(cellenVan(schrijf).some((c) => c.bak?.bron.schuif)).toBe(true);
   });
+  // B4 (open voor de gebruiker, W5): dit rekent de tekst van 27.29 na (64,1, vanaf de beklede bodem); de code gebruikt
+  // de formule van "Uit elkaar" vanaf het karton van de bodem van de bak: 63,9 (tests/h27-095-bak.test.ts)
   it("LN2: de bak gaat 99,8 − 47,7 + 12 = 64,1 omhoog; daarna de lade 112 naar rechts", () => {
     const weg = doosMaten(naai).Hr - naaiBak.vloer + 12;
     expect(r6(weg)).toBe(64.1);

@@ -685,8 +685,9 @@ export function pasToe(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weige
           if (g.dikte !== undefined && g.dikte !== null && !DIKTEN.includes(g.dikte)) return weiger("dikte", { min: DIKTEN[0]!, max: DIKTEN[DIKTEN.length - 1]! });
           const aan = g.aan ?? (g.dikte !== undefined ? true : !lade.frontplaat);
           if (aan) {
-            // FP1: geen frontplaat op een lade in een losse bak (zij steekt d + 2p = 3,4 in de speling van 1,1)
-            if (pad.split("/").slice(0, -1).some((_, i, a) => bakIn(celOp(m, a.slice(0, i + 1).join("/"))?.niveau))) return weiger("frontplaatBak");
+            // FP1: geen frontplaat op een lade in een losse bak (zij steekt d + 2p, standaard 3,4, in de speling van 1,1)
+            if (pad.split("/").slice(0, -1).some((_, i, a) => bakIn(celOp(m, a.slice(0, i + 1).join("/"))?.niveau)))
+              return weiger("frontplaatBak", { uitsteek: frontplaatUitsteek(g.dikte ?? lade.frontplaat?.dikte, dikten(o).p) });
             // FP1: geen halve maan met een frontplaat (de bogen van de plaat en het front liggen d + spleet uit elkaar)
             if (lade.greep === "halveMaan") return weiger("frontplaatMaan");
           }
@@ -966,6 +967,9 @@ function bakRond(m: Modulair, pad: string): { pad: string; bak: LosseBak; diep: 
   return eerste ? { ...eerste, diep: stappen.length > 2 } : undefined;
 }
 
+/** FP1, V449: hoe ver de frontplaat voor de wand uitsteekt: d + 2p (d ontbreekt of null = de standaard 3). */
+const frontplaatUitsteek = (d: number | null | undefined, p: number): number => Math.round(((d ?? FRONTPLAAT_DIKTE) + 2 * p) * 1e6) / 1e6;
+
 /** LN1: ligt rij `rij` in of naast een losse wand (de losse wand i ligt tussen rij i en rij i + 1, zoals BE1)? */
 const naastLosseWand = (wanden: readonly number[] | undefined, rij: number) => (wanden ?? []).some((i) => rij === i || rij === i + 1);
 
@@ -976,12 +980,13 @@ const korteKanten = (bak: NonNullable<CelMaten["bak"]>): Kant[] => (bak.maten.ba
  * LN1 (0.9.5): de bak in de cel `bakPad` van de doos en, in zijn ruimte, het vak en de maten van de cel `pad`. Geen bak
  * (of de cel ligt niet direct in zijn ruimte): undefined.
  */
-function bakCelIn(doos: RuimteMaten, bakPad: string, pad: string): { bak: NonNullable<CelMaten["bak"]>; ruimte: RuimteMaten; vak: { x: number; y: number; b: number; h: number }; cel: CelMaten } | undefined {
+function bakCelIn(doos: RuimteMaten, bakPad: string, pad: string): { bak: NonNullable<CelMaten["bak"]>; ruimte: RuimteMaten; vak: { x: number; y: number; b: number; h: number }; cel: CelMaten; erboven: CelMaten[] } | undefined {
   const bak = doos.vakken.flatMap((v) => v.niveaus).find((n) => n.pad === bakPad)?.bak;
   if (!bak) return undefined;
   for (const v of bak.ruimte.vakken) {
-    const cel = v.niveaus.find((n) => n.pad === pad);
-    if (cel) return { bak, ruimte: bak.ruimte, vak: { x: v.x, y: v.y, b: v.b, h: v.h }, cel };
+    const i = v.niveaus.findIndex((n) => n.pad === pad);
+    // LN3: `erboven` = de cel van de lade en de niveaus erboven in hetzelfde vak (hun dekken liggen boven de lade)
+    if (i >= 0) return { bak, ruimte: bak.ruimte, vak: { x: v.x, y: v.y, b: v.b, h: v.h }, cel: v.niveaus[i]!, erboven: v.niveaus.slice(i) };
   }
   return undefined;
 }
@@ -1013,7 +1018,7 @@ function ladeInBakFouten(o: Ontwerp): Map<string, Weigering> {
   if (lades.length === 0) return uit;
   const doos = doosMaten(o);
   const { t, p } = dikten(o);
-  const fout = (pad: string, code: string) => uit.set(`${pad}|${code}`, weiger(code));
+  const fout = (pad: string, code: string, waarden?: Weigering["waarden"]) => uit.set(`${pad}|${code}`, weiger(code, waarden));
   for (const { pad, lade, rond } of lades) {
     if (rond.diep) {
       fout(pad, "ladeBakDiep");
@@ -1026,8 +1031,8 @@ function ladeInBakFouten(o: Ontwerp): Map<string, Weigering> {
     const greep = bakGreep(bak);
     if (greep === "geen") fout(pad, "ladeBakGreep");
     if (celOp(m, rond.pad)?.niveau.dek?.soort === "vast") fout(pad, "ladeBakOnderDek");
-    // FP1: de frontplaat steekt in de speling tussen de bak en de doos
-    if (lade.frontplaat) fout(pad, "frontplaatBak");
+    // FP1: de frontplaat steekt d + 2p in de speling tussen de bak en de doos
+    if (lade.frontplaat) fout(pad, "frontplaatBak", { uitsteek: frontplaatUitsteek(lade.frontplaat.dikte, p) });
     // LN3, MS1: de knop steekt in de speling van 1,1
     if (lade.greep === "knop") fout(pad, "ladeBakKnop");
     const x = bakCelIn(doos, rond.pad, pad);
@@ -1035,12 +1040,12 @@ function ladeInBakFouten(o: Ontwerp): Map<string, Weigering> {
     const w = buitenwanden(x.vak, x.ruimte.netto).find((y) => y.kant === lade.kant);
     if (!w) fout(pad, "ladeBuitenwand");
     else if (korteKanten(x.bak).includes(lade.kant)) fout(pad, "ladeGreepwand");
-    // LN3, V446: het beklede dek boven de lade (de bovenkant van de drager + p + het dek met zijn papier)
-    const dek = x.cel.dek;
-    if (dek && greep !== "geen") {
-      const boven = dek.basis + dek.top + p + (x.cel.bron.dek?.dikte ?? t) + 2 * p;
+    // LN3, V446: het beklede dek boven de lade (de bovenkant van de drager + p + het dek met zijn papier): het dek van de
+    // cel van de lade en elk dek (tussenbodem of dichte bovenkant) op een hoger niveau van hetzelfde vak van de bak
+    if (greep !== "geen") {
       const grens = greep === "lussen" ? LUS.lijm : (bak.straal?.waarde ?? HALVE_MAAN);
-      if (boven > x.ruimte.Hr - grens + 1e-9) fout(pad, "ladeBakDek");
+      const teHoog = x.erboven.some((c) => c.dek !== undefined && c.dek.basis + c.dek.top + p + (c.bron.dek?.dikte ?? t) + 2 * p > x.ruimte.Hr - grens + 1e-9);
+      if (teHoog) fout(pad, "ladeBakDek");
     }
   }
   return uit;

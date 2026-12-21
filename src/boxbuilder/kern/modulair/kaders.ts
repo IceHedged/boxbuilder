@@ -1,7 +1,7 @@
 // H27, MA8, MR18, MR9 (bouwplan 0.8.5 MD5, MK11): de kaders van de modulaire doos. Elk gereedschap toetst ze (MR22);
 // een maat die een kader breekt, geeft een melding met een remedie. Geen DOM.
 import { standaardInstellingen, type Ontwerp } from "../ontwerp";
-import { KADERS, ladeIn, plateauIn, STANDAARD_MODULAIR, zonderDikteT } from "./boom";
+import { alleRuimtes, KADERS, ladeIn, plateauIn, STANDAARD_MODULAIR, zonderDikteT } from "./boom";
 import { dekselHoogte } from "../templates/o1-vakkenbak";
 import { alleRuimteMaten, buitenwanden, deurSpleet, doosMaten, geleiderZijden, schuifKant, wandZijde, type RuimteMaten } from "./cellen";
 import { RICHEL_HOOGTE } from "./steun";
@@ -281,6 +281,23 @@ export function ladeInhoudMeldingen(o: Ontwerp, doos: RuimteMaten = doosMaten(o)
         );
         if (!past) uit.push({ code: "ladeInhoud", waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1 } });
       }
+  return uit;
+}
+
+/**
+ * LR3, B1 (bouwplan 0.9, 0.9.5): een lade met een ruimte én een vakindeling (LC5), bijvoorbeeld uit een bestand (het
+ * bestand opent, geen refine): één melding `ladeVakindeling` per lade, met het vak en het niveau van de lade in haar
+ * gastheer. De lade rekent met de vakken van haar ruimte; het gereedschap weigert tot één van beide weg is. Zonder zo'n
+ * lade: niets (en geen `doosMaten`).
+ */
+export function ladeVakindelingMeldingen(o: Ontwerp): { code: string; waarden: Record<string, number> }[] {
+  const m = o.modulair;
+  if (!m || !alleRuimtes(m).some((r) => r.lade?.ruimte && r.lade.vakindeling)) return [];
+  const uit: { code: string; waarden: Record<string, number> }[] = [];
+  for (const r of alleRuimteMaten(doosMaten(o)))
+    for (const v of r.vakken)
+      for (const n of v.niveaus)
+        if (n.lade?.bron.ruimte && n.lade.bron.vakindeling) uit.push({ code: "ladeVakindeling", waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1 } });
   return uit;
 }
 

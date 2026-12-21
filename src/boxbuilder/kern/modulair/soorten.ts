@@ -177,7 +177,6 @@ function ladeMetRuimte(): Ontwerp {
   return stap(stap(een, { soort: "vakken", bewerking: { soort: "vak-erbij", rij: 0 } }, "0.0.0"), { soort: "bak" }, "0.0.0/0.1.0");
 }
 
-/** FP1–FP3 (0.9.5): de Sieradendoos met een frontplaat (standaard 3) en een knop erop (GP4). */
 /** LN1 (0.9.5): de Naaidoos met een niveau in de bak van vak 1 en een lade rechts daarin (de lade in een losse bak). */
 function ladeInBak(): Ontwerp {
   let o = voorbeeld("naaidoos");
@@ -191,7 +190,8 @@ function ladeInBak(): Ontwerp {
 
 /**
  * LK1–LK3 (0.9.5): de doos van LK1: de lege basisdoos van binnen 160 × 123 × 132, één vak, niveaus 44, 44 en de rest, 3
- * lades voor (de ladeplanken en de bovenplaat LG).
+ * lades voor (de ladeplanken en de bovenplaat LG). LK2, V453: dezelfde lades als de Ladekast O5 (Bi 160, D 125, n 3,
+ * Hk 42) met hetzelfde ladevak: LB1, LV1, LZ1 (3×, 6×, 6×) en de buitenmaat 164 × 127 × 134 (tests/h27-095-boven.test.ts).
  */
 function ladesBovenElkaar(): Ontwerp {
   const leeg = voorbeeld("leeg");
@@ -212,6 +212,7 @@ function ladesBovenElkaar(): Ontwerp {
   return o;
 }
 
+/** FP1–FP3 (0.9.5): de Sieradendoos met een frontplaat (standaard 3) en een knop erop (GP4). */
 function ladeMetFrontplaat(): Ontwerp {
   let o = voorbeeld("sieradendoos");
   for (const g of [{ soort: "frontplaat" }, { soort: "greep", greep: "knop" }] as Gereedschap[]) {
@@ -378,6 +379,8 @@ export const LADE: ModuleSoort<Ontwerp> = {
     { code: "kader-ladeDeksel", remedie: "melding.kader-ladeDeksel.remedie" },
     // LR2, V448 (0.9.5): de inhoud van de lade past niet (één melding per lade)
     { code: "ladeInhoud", remedie: "melding.ladeInhoud.remedie" },
+    // LR3, B1 (0.9.5): een ruimte én een vakindeling op één lade (uit een bestand)
+    { code: "ladeVakindeling", remedie: "melding.ladeVakindeling.remedie" },
   ],
   tests: ["tests/h27-lade.test.ts", "tests/h27-bediening-g.test.ts", "tests/h27-095-ruimte.test.ts", "tests/h27-095-frontplaat.test.ts", "tests/h27-095-bak.test.ts", "tests/h27-095-boven.test.ts"],
 };

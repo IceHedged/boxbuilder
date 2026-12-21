@@ -231,10 +231,11 @@ describe("27.29, tabel Gegevensmodel 0.9.5: elke nieuwe code heeft een tekst met
     expect(NL["weiger.ladeGreepwand.reden"]).toMatch(/korte wand/);
     expect(NL["weiger.ladeBakDek.reden"]).toContain("15");
     expect(NL["weiger.frontplaatMaan.reden"]).toMatch(/frontplaat/);
-    expect(NL["weiger.frontplaatBak.reden"]).toContain("3,4");
+    // 0.9.5, FP1 (herstel na de controle): de uitsteek is d + 2p voor elke dikte (1 … 4), niet vast 3,4: een veld
+    expect(NL["weiger.frontplaatBak.reden"]).toContain("{uitsteek} mm");
     expect(NL["weiger.frontplaatVoorklep.reden"]).toMatch(/voorklep K4/);
     expect(NL["weiger.ladeVakindeling.reden"]).toMatch(/ruimte/);
-    expect(EN["weiger.frontplaatBak.reden"]).toContain("3.4");
+    expect(EN["weiger.frontplaatBak.reden"]).toContain("{uitsteek} mm");
   });
   // 0.9.5, V454 (deel 4): ladeInBak is nu verwijderd; in de plaats komen de weigeringen van LN1 en LN3
   it("V454 (deel 4): ladeInBak bestaat niet meer; de weigeringen van LN1 en LN3 wel", () => {
