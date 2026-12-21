@@ -154,7 +154,7 @@ describe("LN2: de beweging (B4, B5, B6)", () => {
     expect(r.lades![0]!.naBak).toBe("bak.0.0.1");
     expect(b.naBak).toBeUndefined();
   });
-  it("B4: de afstand is die van Uit elkaar (rand − karton van de bodem + 12): 63,9; het document zegt 64,1 (verschil p)", () => {
+  it("B4: de afstand is die van Uit elkaar (rand − karton van de bodem + 12): 63,9, zoals het document (LN2, V458)", () => {
     const b = r.lades![1]!;
     expect([r6(Hr), r6(vloer)]).toEqual([99.8, 47.7]);
     expect(r6(b.afstand)).toBe(r6(Hr - vloer - p + 12));

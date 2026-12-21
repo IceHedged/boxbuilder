@@ -286,6 +286,8 @@ export function ruimteCellen(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: nu
       const basis = vloer[f]!;
       // LK1, V452: tussen twee lades van de groep ligt een ladeplank zonder drager. Het ladevak = de hoogte van het niveau
       // − (t + 2p), naar beneden op 0,5 (zoals DK3, zonder − p); de vloer erboven = de vloer + het ladevak + t + 2p
+      // LK2, V453: met dit ladevak zijn de lades (LB, LV, LZ), hun aantal en de buitenmaat die van de Ladekast (O5) met
+      // hetzelfde ladevak (de test: tests/h27-095-boven.test.ts, zoals LC9)
       if (j < N && plankOp(j - 1) === "tussen") {
         dragers.push(undefined);
         vloer.push(vloer[j - 1]! + rondKarton(hoogten[j - 1]!.hoogte! - ts, "in") + ts);

@@ -165,12 +165,12 @@ describe("27.29 LN: lade in een losse bak (de Naaidoos)", () => {
     const schrijf = voorbeeld("schrijfdoos");
     expect(cellenVan(schrijf).some((c) => c.bak?.bron.schuif)).toBe(true);
   });
-  // B4 (open voor de gebruiker, W5): dit rekent de tekst van 27.29 na (64,1, vanaf de beklede bodem); de code gebruikt
-  // de formule van "Uit elkaar" vanaf het karton van de bodem van de bak: 63,9 (tests/h27-095-bak.test.ts)
-  it("LN2: de bak gaat 99,8 − 47,7 + 12 = 64,1 omhoog; daarna de lade 112 naar rechts", () => {
-    const weg = doosMaten(naai).Hr - naaiBak.vloer + 12;
-    expect(r6(weg)).toBe(64.1);
-    expect(rij(h2729, "LN2")).toContain(`99,8 − 47,7 + 12 = ${g(weg)} omhoog; daarna schuift de lade ${l.diepte} naar rechts`);
+  // V458 (stap C): het voorbeeld van STOP 1 rekende vanaf de beklede bodem (64,1); de beweging rekent zoals "Uit elkaar"
+  // vanaf het karton van de bodem van de bak (vloer + p): 63,9 (tests/h27-095-bak.test.ts, B4)
+  it("LN2: de bak gaat 99,8 − 47,9 + 12 = 63,9 omhoog; daarna de lade 112 naar rechts", () => {
+    const weg = doosMaten(naai).Hr - (naaiBak.vloer + 0.2) + 12;
+    expect(r6(weg)).toBe(63.9);
+    expect(rij(h2729, "LN2")).toContain(`99,8 − 47,9 + 12 = ${g(weg)} omhoog (de formule van "Uit elkaar", vanaf het karton; V458); daarna schuift de lade ${l.diepte} naar rechts`);
   });
   it("LN3: LC6 in de bak; het dek 24,7 onder de rand (≥ 15); met één niveau 0,7 (geweigerd)", () => {
     expect(l.hoogte).toBeGreaterThanOrEqual(LADE_KADER.hoogte);

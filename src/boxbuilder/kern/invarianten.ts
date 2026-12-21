@@ -286,11 +286,15 @@ export function inv5(r: TemplateResultaat): string[] {
 
 /**
  * INV6: alle kartonblokken liggen binnen de buitenmaat van de gesloten doos: hun omhulling is langs geen as groter
- * (x = lengte, y = hoogte, z = breedte).
+ * (x = lengte, y = hoogte, z = breedte). FP1 (0.9.5): behalve de frontplaat in haar dikte (zij steekt uit zoals de knop).
  */
 export function inv6(r: TemplateResultaat): string[] {
   const uit: string[] = [];
-  const karton = kartonVan(r);
+  // FP1, V449 (0.9.5): de frontplaat ligt óp de wand en steekt d + 2p voor de wand uit, zoals de knop (GP4; die is van
+  // papier en telt hier niet mee): de buitenmaat van de doos blijft die van het karton. Dwars op haar dikte blijft zij
+  // binnen de doos (FP2: binnen de buitenmaat van die kant); dat toetst INV6 apart. Zonder frontplaat: zoals vóór 0.9.5.
+  const fpIds = new Set((r.modulair?.lades ?? []).flatMap((l) => l.exemplaren.flatMap((e) => (e.frontplaat ? [e.frontplaat] : []))));
+  const karton = kartonVan(r).filter((b) => !fpIds.has(b.id));
   if (karton.length === 0) return uit;
   const h = omhulling(karton);
   const assen: [string, number, number][] = [
@@ -299,6 +303,13 @@ export function inv6(r: TemplateResultaat): string[] {
     ["hoogte", h.max[1] - h.min[1], r.buitenmaat.hoogte],
   ];
   for (const [naam, blokken, buiten] of assen) if (blokken > buiten + INV_MAAT) uit.push(`${naam}: de blokken meten ${mm(blokken)}, de buitenmaat is ${mm(buiten)}`);
+  // FP2: de frontplaat dwars op haar dikte (de twee assen waarin zij het grootst is) binnen het karton van de doos
+  for (const b of r.blokken.filter((x) => fpIds.has(x.id))) {
+    const maten = [0, 1, 2].map((k) => b.max[k]! - b.min[k]!);
+    const dik = maten.indexOf(Math.min(...maten));
+    for (const k of [0, 1, 2].filter((k) => k !== dik))
+      if (b.min[k]! < h.min[k]! - INV_MAAT || b.max[k]! > h.max[k]! + INV_MAAT) uit.push(`frontplaat ${b.id}: zij steekt buiten de doos (as ${k})`);
+  }
   return uit;
 }
 

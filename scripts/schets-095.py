@@ -100,13 +100,13 @@ s.wijzer(bx + 20 * kb, yv - 22.4 * kb, 20, 110, "tussenbodem: bovenkant 23,6; 24
 s.wijzer(bx + 20 * kb, yv - 40 * kb, 0, -20, "niveau 2: 24,2 hoog, vrij")
 # c. de volgorde (LN2): drie kleine beelden
 cx0, cy0, kc = 470, 560, 1.0
-titels = ["1  de bak in de doos", "2  de bak omhoog: 99,8 − 47,7 + 12 = 64,1", "3  de lade 112 naar rechts"]
+titels = ["1  de bak in de doos", "2  de bak omhoog: 99,8 − 47,9 + 12 = 63,9", "3  de lade 112 naar rechts"]
 for i, tt in enumerate(titels):
     x = cx0 + i * 230
     s.tekst(x + 60, cy0 - 12, tt, grootte=11)
     s.rect(x, cy0 + 70, 4, 99.8 * kc, "url(#kras)", GRIJS); s.rect(x + 124 * kc, cy0 + 70, 4, 99.8 * kc, "url(#kras)", GRIJS)
     s.lijn(x, cy0 + 70 + 99.8 * kc, x + 124 * kc + 4, cy0 + 70 + 99.8 * kc, GRIJS)
-    til = 64.1 * kc if i > 0 else 0
+    til = 63.9 * kc if i > 0 else 0
     by0 = cy0 + 70 + (99.8 - 47.7 - 50.5) * kc - til
     s.rect(x + 6, by0, 116 * kc, 50.5 * kc, "none", RAND)
     open_ = 112 * kc if i == 2 else 0
