@@ -153,7 +153,9 @@ describe("V442 (PH-094-1): de maten van een vrij gat met een vorm op 0,5 (H1.1, 
     expect(plaatToevoeging(pg)!.waarden).toMatchObject({ l: 38.5, b: 26.5 });
     const b = openingSnijden({ platen: [pg], stap: 2, groep: "proef", t: 2 })[0]!;
     expect(b.zin.waarden).toMatchObject({ l: "38,5", b: "26,5", x: "38,5", y: "22" });
-    for (const m of b.maten) expect((m.waarde * 2) % 1, m.naam).toBe(0);
+    // het getal in het beeld op 0,5; de waarde (de lengte voor de loep, SH3b) blijft die van de geometrie
+    for (const m of b.maten) expect(((m.getoond ?? m.waarde) * 2) % 1, m.naam).toBe(0);
+    expect(b.maten.find((m) => m.naam === "links")!.waarde).toBeCloseTo(38.8, 6);
   });
 
   it("G22: een gat zonder vorm houdt zijn exacte maten", () => {

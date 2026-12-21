@@ -1374,7 +1374,7 @@ function maatSvg(m: BeeldMaat, P: (x: Vec3) => P2, midden: P2, t: BeeldTeken, ve
   const { a, b, l, u } = geo;
   let nrm = geo.nrm;
   const off = MAAT_AF;
-  const tekst = m.tegen ? m.tegen : t.getal(m.waarde);
+  const tekst = m.tegen ? m.tegen : t.getal(m.getoond ?? m.waarde);
   const vakVan = (T: P2): Vak => ({ x0: T.x - tekst.length * 0.9 - 0.4, x1: T.x + tekst.length * 0.9 + 0.4, y0: T.y - 2.5, y1: T.y + 0.8 });
   const lijn = (n: P2) => ({ A: { x: a.x + n.x * off, y: a.y + n.y * off }, B: { x: b.x + n.x * off, y: b.y + n.y * off } });
   const plek = (n: P2, f: number, o: number) => {

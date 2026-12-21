@@ -411,7 +411,7 @@ export function bc12(m: Beeldmodel, ctx: Pick<ControleContext, "tekst" | "sleute
       if (actie.length && mist.length === actie.length && !genoemd) uit.push(`${fmt(b)}: zin noemt ${mist.join(", ")} niet`);
       for (const maat of b.maten) {
         if (maat.tegen) continue;
-        const g = String(Math.round(maat.waarde * 10) / 10).replace(".", ",");
+        const g = String(Math.round((maat.getoond ?? maat.waarde) * 10) / 10).replace(".", ",");
         if (!z.includes(g) && !nodig.includes(g) && !z.includes(maat.naam)) uit.push(`${fmt(b)}: maat ${maat.naam} (${g}) niet in de zin`);
       }
     }

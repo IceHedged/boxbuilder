@@ -157,6 +157,11 @@ export interface BeeldMaat {
   naar: Vec3;
   /** De waarde uit de geometrie (mm). */
   waarde: number;
+  /**
+   * V442 (PH-094-1): het getal dat in het beeld staat, als het anders is dan de waarde (een vrij gat met een vorm: op 0,5,
+   * zoals de zin en het snijvel). De waarde blijft de lengte voor de loep en de camera (SH3b).
+   */
+  getoond?: number;
   /** De naam van de maat (template): "uk", "j", "spleet" … */
   naam: string;
   /** HM8: een aanslag (maat 0): "tegen de rug". Een i18n-sleutel. */
