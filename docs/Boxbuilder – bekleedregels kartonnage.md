@@ -2886,7 +2886,7 @@ Alle pasregels gelden **na** het bekleden; de app telt p al mee. Door het afrond
 
 **Stand 0.9.4** (bouwplan 0.9, ronde 0.9.3 "vrije vorm", versie 0.9.4; de rijen hierboven blijven staan). F4b (vrije vorm, gat) is VV1–VV5, F4c (venster met een vorm) is VV6, F4d (spiegel) is SPI1–SPI3 (de acrylspiegel), F5 (SVG-pad overal) is VV7, F6 (verdiept bed, de maat van het voorwerp; MR8, I14, 29.6) is BE1–BE5 en VM1–VM4; O5 (V100) is O5-1; alle in 27.27. De besluiten staan in 27.28 (V363–V437; akkoord bij STOP 1, 2 en 3).
 
-**Stand 0.9.5** (bouwplan 0.9, ronde 0.9.4 "lades", versie 0.9.5; de rijen hierboven blijven staan). F2 (lade in een losse bak, ruimte in een lade, frontplaat) is LN1–LN3, LR1–LR3 en FP1–FP3; F3 (lades boven elkaar; BL1, I15) is LK1–LK3; alle in 27.29. De besluiten staan in 27.30 (V443–V457; akkoord bij STOP 1; V458 en verder voorlopig tot STOP 2).
+**Stand 0.9.5** (bouwplan 0.9, ronde 0.9.4 "lades", versie 0.9.5; de rijen hierboven blijven staan). F2 (lade in een losse bak, ruimte in een lade, frontplaat) is LN1–LN3, LR1–LR3 en FP1–FP3; F3 (lades boven elkaar; BL1, I15) is LK1–LK3; alle in 27.29. De besluiten staan in 27.30 (V443–V457 akkoord bij STOP 1, V458–V490 bij STOP 2; V491 en verder voorlopig tot STOP 3).
 
 ### 27.11 Botsingen met het plan en de mockup
 
@@ -3641,7 +3641,7 @@ De gebruiker is akkoord met elk voorstel. Bij V2 geldt: zo laten, en het draagvl
 
 ### 27.30 Besluiten 0.9.5
 
-**Besluiten 0.9.5** (bouwplan 0.9, ronde 0.9.4, W6). Elk besluit is eerst voorlopig en staat ook in de tabel "Voorlopig" van `docs/status/0.9.5-lades.md`, met de stap. Akkoord van de gebruiker: V443–V457 bij STOP 1 (21 december 2026, "ja"): de halve maan met een frontplaat wordt geweigerd (V449), de ladeplank ligt tussen de beklede wanden (V452, V453), V276, F-2 en O-092-4 gaan naar ronde 0.9.6 (omzetten en herzien). V474 (de uitzondering op V455 voor LK1) kreeg akkoord na stap C (W7, "ja voorstel A"). V458–V473 (stap C) en V475–V489 (stap D, E en F) kregen akkoord bij STOP 2 ("akkoord", 22 december 2026); "voorlopig" in die rijen is de stand vóór STOP 2. V490 kreeg akkoord bij STOP 2.
+**Besluiten 0.9.5** (bouwplan 0.9, ronde 0.9.4, W6). Elk besluit is eerst voorlopig en staat ook in de tabel "Voorlopig" van `docs/status/0.9.5-lades.md`, met de stap. Akkoord van de gebruiker: V443–V457 bij STOP 1 (21 december 2026, "ja"): de halve maan met een frontplaat wordt geweigerd (V449), de ladeplank ligt tussen de beklede wanden (V452, V453), V276, F-2 en O-092-4 gaan naar ronde 0.9.6 (omzetten en herzien). V474 (de uitzondering op V455 voor LK1) kreeg akkoord na stap C (W7, "ja voorstel A"). V458–V473 (stap C) en V475–V489 (stap D, E en F) kregen akkoord bij STOP 2 ("akkoord", 22 december 2026); "voorlopig" in die rijen is de stand vóór STOP 2. V490 kreeg akkoord bij STOP 2. V491 en verder (stap G en H) zijn voorlopig tot STOP 3.
 
 | # | Besluit 0.9.5 | Getal | Regel |
 | --- | --- | --- | --- |
@@ -3690,9 +3690,31 @@ De gebruiker is akkoord met elk voorstel. Bij V2 geldt: zo laten, en het draagvl
 | V485 | Stap F; voorlopig. In een losse bak gelden LC1 (b) en MG19 wel: een lade achter in een bak onder een scharnier of magneet wordt geweigerd (LN1 zet alleen LC1 (d) en MR28 uit). Ook in de code van de wanden van de bak stonden voor en links verwisseld (hersteld). | – | LN1, LC1 |
 | V486 | Stap F; voorlopig. Bij "klaar, open" ligt een los deksel 10 voorbij de open lade, alleen voor een lade met een frontplaat, een ruimte, in een LK-groep of in een losse bak. Het oude gebrek (deksel in de baan van een lade rechts) blijft in oude ontwerpen (zoals V313). | 10 | LN2, FP1 |
 | V487 | Stap F; voorlopig. De kaart **Ladekastje met frontplaten** (210 × 150 × 100): twee lades voor boven elkaar met ladeplank en bovenplaat, elk met een frontplaat (dikte 3) en een knop; in de bovenste lade een ruimte met twee vakken 1 : 2 en een bakje. Drie lades waren te traag. De achterkant van een frontplaat hoort bij haar vlak (de omslag van 12 bekleedt haar). | 210 × 150 × 100 | LK1, FP1, LR1 |
-| V488 | Stap F; voorlopig; valt onder V474. Het buitenvel van een bak met een LK-groep: ontbreekt een wand helemaal (volle opening), dan vouwt het vel met een spiegelbeeld van de tegenoverliggende wand als steun (alleen voor de vouwreeks); een kruis wordt dan een strook om drie wanden. Alleen bij een ladeplank; oude ontwerpen blijven gelijk. | – | LK1, V474 |
+| V488 | Stap F; voorlopig; valt onder V474; de steunwand is vervangen door V499. Het buitenvel van een bak met een LK-groep: ontbreekt een wand helemaal (volle opening), dan vouwt het vel met een spiegelbeeld van de tegenoverliggende wand als steun (alleen voor de vouwreeks); een kruis wordt dan een strook om drie wanden. Alleen bij een ladeplank; oude ontwerpen blijven gelijk. | – | LK1, V474 |
 | V489 | Stap F; voorlopig. Sneller rekenen van het zicht (z-buffer per stuk tussen kruisingen, veelhoeken één keer in de kijkruimte, alleen de gevulde vakjes), met precies dezelfde uitkomst: alle matrixhashes en referenties gelijk. | kaart 1740 → 1488 ms | MT53, V445 |
 | V490 | Akkoord bij STOP 2. Uitbreiding van V474: ook het vel van "bak binnen bekleden" wordt voor een LK-groep hersteld (bij een vierkante bodem lag het binnenkruis een kwart gedraaid). Alleen bij een ladeplank; oude ontwerpen blijven gelijk. | bodem 160 × 160 | LK1, V474, V488 |
+| V491 | Stap G; voorlopig. Bij "schuif de lade helemaal in" is alleen het front het actiedeel; de pijl duwt naast het lusje tegen het front. Reden: de lezer nam het lusje als het deel dat geplaatst wordt. | – | LN2, LK3 |
+| V492 | Stap G; voorlopig. Het lusje gaat zichtbaar van buiten door de gleuf: het hangt 28 van het front en de pijl eindigt op de gleuf. Reden: de gleuf was niet te zien. | 28 | FP3, LN1 |
+| V493 | Stap G; voorlopig. De gleuf krijgt behalve de maat van opzij ook haar hoogte vanaf de onderrand, in zin en beeld: bij een frontplaat, in een losse bak en bij een LK-groep. Oude lades houden hun zin. | opzij 60, onder 26 | FP3, LN1, LK1 |
+| V494 | Stap G; voorlopig. De maat bij het afknippen van de hoeken van de frontplaat ligt in het vlak van het vel, haaks op de knip, afgerond op 0,1. Reden: hij stond verticaal of in het karton. | 4,2 | FP3 |
+| V495 | Stap G; voorlopig. Elk beeld van de strook om de bak en van de band om een losse bak noemt het vel met zijn P-code; de band noemt ook de wand met haar code. Reden: het vel las als de wand zelf. | – | LK1, LN1 |
+| V496 | Stap G; voorlopig. De losse hoekjes van 45° bij een opening staan alleen in het beeld van het insmeren. Reden: zij bleven op de tafel liggen. | – | LN1, LK1 |
+| V497 | Stap G; voorlopig. De ladeplank komt op de lijm van het vel en het vel vouwt om de rand die in de opening te zien is. Reden: het las als een vel dat dubbel gaat, en de vouw lag soms aan de verkeerde rand. | – | LK1 |
+| V498 | Stap G; voorlopig. De frontplaat hangt bij het aandrukken 36 van het front (was 20). Reden: het lijmvlak met zijn code moet te zien zijn. | 36 | FP3 |
+| V499 | Stap G; voorlopig. **Verandert een vel; vervangt de steunwand van V488.** Loopt de opening van een LK-groep van de onderrand tot de bovenrand, dan is het buitenvel een strook om de drie andere wanden, zonder naad, met aan elk eind t + 15 om de kopse kant. Ontbreekt een lange wand, dan zijn de twee korte wanden op het vel t korter. De rand van de bodem in de opening blijft van karton (O-095-27). Reden: het vel stak in de lucht. | vel P1 van de kaart 552 × 134 (was 743 breed) | LK1, V474, V488 |
+| V500 | Stap G; voorlopig. Bij de lades van 0.9.5 heeft elke wand van de strook een eigen beeld en nummer: het begin is wand 1, dan 2, 3 (en 4). De omslagen naast de opening vouwen naar binnen. Reden: wanden ontbraken of waren verkeerd geteld. | – | LK1, V474 |
+| V501 | Stap G; voorlopig. De frontplaat hangt bij het passen los voor de wand, met een pijl en de maat 3. Is de opening zo breed als de wand, dan noemt de zin de hoogte vanaf de onderrand, want "rondom 3" klopt daar niet. | 3; 52 van de onderrand | FP2, FP3 |
+| V502 | Stap G; voorlopig. De mal onder de ladeplank staat in het beeld, met haar hoogte in beeld en zin. Reden: de lezer kon de hoogte niet zien. | mal 47,5 | LK1 |
+| V503 | Stap G; voorlopig. Bij het insmeren van het bodemvel is de strook die al om de bak zit te zien. Reden: de bak leek weer kaal. | – | LN1, LK1 |
+| V504 | Stap G; voorlopig. De strook en de band staan rechtop, met de bovenrand van het vel boven. Reden: in enkele ontwerpen lag het vel ondersteboven, zodat de zin de verkeerde rand noemde. | – | LK1, LN1 |
+| V505 | Stap G; voorlopig. De overlap van 5 gaat haaks om de hoek op de volgende wand, in een eigen beeld, vóór die wand. Reden: hij ging te laat en naar de verkeerde kant. | 5 | LK1 |
+| V506 | Stap G; voorlopig. De zin noemt precies wat er vouwt: "tegen de andere MC1" bij twee gelijke codes, en "de onderrand" als er niets om de opening vouwt. | – | LN1, LK1 |
+| V507 | Stap G; voorlopig. Bij de nieuwe keuzes ligt het binnenpapier van de strook boven of onder een opening ook links en achter aan de binnenkant. Oude ontwerpen houden het beeld (O-095-26). | – | LK1, LN1 |
+| V508 | Stap G; voorlopig. **Verandert een vel.** Ontbreekt een wand, dan is het bodemvel aan die kant t korter, zodat het ook daar 1 binnen de rand ligt. | bodemvel van de kaart 150 (was 152) | LK1, V499 |
+| V509 | Stap G; voorlopig. Het deel van de strook dat vouwt heeft een hele contour, behalve langs zijn eigen vouwlijn. Reden: de lezer zag niet welk deel beweegt. | – | LK1 |
+| V510 | Stap G; voorlopig. Bij "schuif de lade helemaal in" van een losse bak steekt de lade nog 40 uit, of een derde van haar diepte als dat minder is. Reden: de lade las als een los front. | 40 | LN2 |
+| V511 | Stap G; voorlopig. Het vel onder de ladeplank draagt zijn P-code, de mal heet "mal" en de maat 3 van de frontplaat ligt bij de bovenhoek van de opening. | – | LK1, FP3 |
+| V512 | Stap G; voorlopig. De nieuwe Engelse teksten van 0.9.5 zeggen overal "front panel". De vier oude teksten houden "front plate" (O-095-29). | – | FP1 |
 
 ## 28. Magneetsluiting (vanaf 0.8.5)
 
