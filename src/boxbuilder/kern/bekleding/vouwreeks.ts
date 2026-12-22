@@ -727,7 +727,7 @@ function plaatsBasis(basis: Paneel, groepen: { n: Vec3; punten: Vec3[]; opp?: nu
 }
 
 /** Vouwt alle panelen: breedte-eerst vanaf het basispaneel, elke vouw de hoek die het best op het skelet past. */
-export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, soort: VouwSoort, t: number, kiesBasis?: (panelen: Paneel[]) => Paneel | undefined, voorkeur?: Vec3, spook: Blok3D[] = [], opWanden = false): Geplaatst[] {
+export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, soort: VouwSoort, t: number, kiesBasis?: (panelen: Paneel[]) => Paneel | undefined, voorkeur?: Vec3, spook: Blok3D[] = [], opWanden = false, mis?: (g: Geplaatst[]) => number): Geplaatst[] {
   const { skelet, zijden } = heleStukken(skelet0, zijden0);
   const opties0 = { t };
   const { panelen: lijst, scharnieren } = panelen(u);
@@ -926,6 +926,33 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
       gekozen = r;
       gekozenM = k.m;
       minst = naast(r.lijst);
+    }
+  }
+  // Stap G, tweede lezing (0.9.5, blinde lezer G-17; LN1, BK1): de band om een losse bak met een lade past op een volle wand
+  // ook ondersteboven of vanaf de wand ertegenover even goed; de opening van het vel ligt dan niet bij de opening van de
+  // bak. `mis` telt het papier dat niet op karton ligt; de stand met het minste telt. Zonder `mis` verandert er niets (G22)
+  if (mis) {
+    let minst = mis(gekozen!.lijst);
+    const proefStand = (m: Mat) => {
+      const r = vouwVanaf(m);
+      const n = mis(r.lijst);
+      if (n >= minst - 1) return;
+      gekozen = r;
+      gekozenM = m;
+      minst = n;
+    };
+    for (const k of kandidaten.filter((x) => x.score < kandidaten[0]!.score + 0.5)) proefStand(k.m);
+    // (begint het vel met het paneel mét de opening, dan past dat paneel ook op de volle wand ertegenover: de stand komt
+    // dan van een ander paneel, op zijn eigen wand; het vel begint nog steeds met hetzelfde paneel)
+    const eerste = basis;
+    for (const ander of lijst.filter((x) => x !== eerste && opp(x) >= 0.4 * opp(eerste))) {
+      const op = plaatsBasis(ander, groepen, skelet, false, voorkeur, skelet.filter((b) => zijden.has(b.id)));
+      for (const k of op.filter((x) => x.score < op[0]!.score + 0.5)) {
+        basis = ander;
+        const m = vouwVanaf(k.m).lijst.find((x) => x.paneel.id === eerste.id)?.gevouwen;
+        basis = eerste;
+        if (m) proefStand(m);
+      }
     }
   }
   if (spook.length && gekozenM) return vouwVanaf(gekozenM, lichamenSpook).lijst;

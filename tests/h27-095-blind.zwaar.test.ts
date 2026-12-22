@@ -1,5 +1,5 @@
 // Bouwplan 0.9, ronde 0.9.4 "lades" (versie 0.9.5), stap G (MT57, MH13): het herstel na de blinde lezer
-// (docs/0.9.5/blinde-lezer.md, G-1 … G-8). Eerst rood (MT50). Alleen de nieuwe keuzes van 0.9.5 (een frontplaat, een
+// (docs/0.9.5/blinde-lezer.md, G-1 … G-7, en na de tweede lezing G-17 … G-20). Eerst rood (MT50). Alleen de nieuwe keuzes van 0.9.5 (een frontplaat, een
 // ruimte in een lade, een lade in een losse bak, een LK-groep) veranderen; oude ontwerpen houden hun beelden (G22).
 // Zwaar: het beeldmodel van elk ontwerp > 1 s (in test:zwaar:boxbuilder).
 import { describe, expect, it } from "vitest";
@@ -22,6 +22,14 @@ const bron: Record<string, () => Ontwerp> = {
   "lade-012": uitReeks("modulair-lade-012@klein"),
   "lade-008": uitReeks("modulair-lade-008@klein"),
   "lade-016": uitReeks("modulair-lade-016@klein"),
+  "lade-001": uitReeks("modulair-lade-001@standaard"),
+  "lade-009": uitReeks("modulair-lade-009@groot"),
+  "lade-023": uitReeks("modulair-lade-023@klein"),
+  "lade-024": uitReeks("modulair-lade-024@groot"),
+  "lade-029": uitReeks("modulair-lade-029@groot"),
+  "lade-010": uitReeks("modulair-lade-010@standaard"),
+  "lade-014": uitReeks("modulair-lade-014@groot"),
+  "lade-021": uitReeks("modulair-lade-021@klein"),
   sieradendoos: () => voorbeeld("sieradendoos", "nl"),
 };
 const cache = new Map<string, ReturnType<typeof maakBeeldmodel>["model"]>();
@@ -85,6 +93,23 @@ describe("G-2: het lusje door de gleuf (LT4, B8): de pijl eindigt op de gleuf, d
   }, 60000);
 });
 
+describe("G-2, tweede lezing (O-095-15): de gleuf in het front van een lade in een losse bak", () => {
+  it("in-bak: ook de hoogte vanaf de onderrand; het bekleedpapier van het front is te zien", () => {
+    const b = beelden("in-bak", /\.lusje$/)[0]!;
+    expect(b.zin.sleutel).toBe("beeld.lusjeSnedeHoogte");
+    const front = blok(b, (c, id) => c === "LV1" && b.delen.some((d) => d.blok.id === id && d.rol === "actie"));
+    const o = b.maten.find((m) => m.naam === "o")!;
+    expect(o.waarde).toBeCloseTo(b.richtlijnen[0]!.van[1] - front.min[1], 1);
+    const vel = b.papier.filter((p) => p.vastOp?.startsWith(`${front.id}#`));
+    expect(vel.length).toBeGreaterThan(0);
+    expect(vel.filter((p) => p.geest).map((p) => p.id)).toEqual([]);
+    for (const t of [nl, en] as Record<string, string>[]) for (const v of ["{l}", "{p}", "{o}", "{front}"]) expect(t["beeld.lusjeSnedeHoogte"]).toContain(v);
+  }, 60000);
+  it("sieradendoos (oud): de oude zin (G22)", () => {
+    expect(beelden("sieradendoos", /\.lusje$/)[0]!.zin.sleutel).toBe("beeld.lusjeSnede");
+  }, 60000);
+});
+
 describe("G-3: hoeken afknippen van de frontplaat (FP3, V479): de maat ligt in het vlak van het vel, van de hoek naar buiten", () => {
   it.each([["ladekastje", 4.2], ["lade-008", 5.7], ["lade-016", 2.1]] as [string, number][])("%s: %d mm, haaks op de knip", (naam, maat) => {
     const b = beelden(naam, /^frontplaat1\.front:/).find((x) => x.zin.sleutel === "beeld.hoeken")!;
@@ -119,6 +144,7 @@ describe("G-4: het buitenvel van een LK-groep en van een losse bak met een lade:
     const z = beelden("in-bak", /^losseBak1\.buiten:/).map((b) => b.zin.sleutel);
     expect(z).toContain("beeld.bandOmHoek");
     expect(z).not.toContain("beeld.vouwOp");
+    expect(z.filter((k) => k.startsWith("beeld.strookWand"))).toEqual([]);
     for (const t of [nl, en] as Record<string, string>[]) expect(t["beeld.bandOmHoek"]).toContain("{plaat}");
   }, 60000);
 });
@@ -138,6 +164,103 @@ describe("G-6: het vel om de ladeplank gaat om de voorrand (LK1), niet over de b
     expect(z).toContain("beeld.vouwOmVoorrand");
     expect(z).not.toContain("beeld.vouwOverRand");
   }, 60000);
+  // Tweede lezing (g2, 018, 019, 026): "vouw het vel dubbel": de plank was niet te zien
+  it("ladekastje: de plank komt op de lijm van het vel; daarna gaat het vel over de plank, met de code van de plank", () => {
+    const bs = beelden("ladekastje", /^legplank\.buiten:/);
+    const leg = bs.find((b) => b.zin.sleutel === "beeld.plankOpVel")!;
+    expect(leg.delen.filter((d) => d.rol === "actie").map((d) => d.blok.code)).toEqual(["LG1"]);
+    expect(leg.papier.every((p) => p.lijm && p.lijmkant![1] > 0.99)).toBe(true);
+    expect(leg.zin.waarden!.code).toMatch(/^P\d+$/);
+    const laag = blok(leg, (c) => c === "LG1").min[1];
+    expect(Math.max(...leg.papier.flatMap((p) => p.punten.map((q) => q[1])))).toBeLessThan(laag);
+    const om = bs.find((b) => b.zin.sleutel === "beeld.vouwOmVoorrand")!;
+    expect(om.zin.waarden!.plaat).toBe("LG1");
+    expect(om.codeNaast).toContain("LG1");
+    // de helft die omgaat, komt boven op de plank
+    const plank = blok(om, (c) => c === "LG1");
+    expect(Math.max(...om.papier.filter((p) => p.actie).flatMap((p) => p.punten.map((q) => q[1])))).toBeGreaterThanOrEqual(plank.max[1] - 0.01);
+    for (const t of [nl, en] as Record<string, string>[]) {
+      expect(t["beeld.vouwOmVoorrand"]).toContain("{plaat}");
+      expect(t["beeld.plankOpVel"]).toContain("{code}");
+    }
+  }, 60000);
+});
+
+describe("G-20 (tweede lezing, g2-019; LK1, B10): het vel van een ladeplank vouwt om de zichtbare rand (de kant van de lades)", () => {
+  it.each([["ladekastje", [0, 1]], ["lade-008", [0, 1]], ["lade-010", [-1, 0]], ["lade-014", [0, -1]], ["lade-021", [1, 0]]] as [string, [number, number]][])("%s", (naam, [nx, nz]) => {
+    const b = beelden(naam, /^legplank\.buiten:/).find((x) => x.zin.sleutel === "beeld.vouwOmVoorrand")!;
+    const plank = blok(b, (c) => c === "LG1");
+    const v = b.vouwen![0]!;
+    const af = [0, 2].map((i) => (v.van[i]! + v.naar[i]!) / 2 - (plank.min[i]! + plank.max[i]!) / 2) as [number, number];
+    expect(af[0] * nx + af[1] * nz).toBeGreaterThan(20);
+  }, 60000);
+});
+
+describe("G-17 (tweede lezing, g2-007; LN1, BK1): de band om een losse bak met een lade", () => {
+  const stap = /^losseBak1?\.buiten:/;
+  it("in-bak: het begin tegen een wand, dan om de hoek langs elke volgende wand, elke wand met haar code", () => {
+    const bs = beelden("in-bak", stap);
+    expect(bs.find((b) => b.zin.sleutel === "beeld.bandBegin")!.zin.waarden).toMatchObject({ code: "P2", plaat: "MB1" });
+    expect(bs.filter((b) => b.zin.sleutel === "beeld.bandOmHoek").map((b) => b.zin.waarden!.plaat)).toEqual(["WB1", "MB1", "MC1"]);
+  }, 60000);
+  // (de opening achter, links, rechts en voor: het vel lag ook ondersteboven of vanaf de wand ertegenover)
+  it.each(["in-bak", "lade-001", "lade-009", "lade-023", "lade-024", "lade-029"])("%s: geen omslag door een wand of door de bodem; de opening van het vel ligt bij de opening van de bak", (naam) => {
+    const bs = beelden(naam, stap);
+    const vel = `${bs.find((b) => b.zin.sleutel === "beeld.bandBegin")!.zin.waarden!.code}:`;
+    const b = bs.filter((x) => x.zin.sleutel === "beeld.omslagBoven" && x.papier.some((p) => p.id.startsWith(vel))).at(-1)!;
+    const karton = b.delen.map((d) => d.vol ?? d.blok).filter((z) => z.materiaal === "karton");
+    const lo = [0, 1, 2].map((i) => Math.min(...karton.map((z) => z.min[i]!)));
+    const hi = [0, 1, 2].map((i) => Math.max(...karton.map((z) => z.max[i]!)));
+    const panelen = b.papier.filter((p) => p.id.startsWith(vel) && !p.id.endsWith(":voor"));
+    const eruit = panelen.filter((p) => p.punten.some((q) => q.some((w, i) => w < lo[i]! - 3 || w > hi[i]! + 3)));
+    expect(eruit.map((p) => p.id)).toEqual([]);
+    // de omslagen onder de bodem liggen plat onder de bodem: drie wanden (de vierde is de opening)
+    expect(panelen.filter((p) => p.punten.every((q) => Math.abs(q[1] - lo[1]!) < 0.6)).length).toBeGreaterThanOrEqual(3);
+    // het midden van de opening onder WB1 is vrij; dezelfde plek op de wand ertegenover is bekleed
+    const wb = karton.find((z) => z.code === "WB1")!;
+    const as = wb.max[0] - wb.min[0] < 5 ? 0 : 2;
+    const dwars = 2 - as;
+    const y0 = (lo[1]! + wb.min[1]) / 2;
+    const m0 = (lo[dwars]! + hi[dwars]!) / 2;
+    const opVlak = (vlak: number) => panelen.filter((p) => {
+      if (!p.punten.every((q) => Math.abs(q[as]! - vlak) < 1.5)) return false;
+      let binnen = false;
+      p.punten.forEach((q, i) => {
+        const r = p.punten[(i + 1) % p.punten.length]!;
+        if (q[1] > y0 !== r[1] > y0 && m0 < ((r[dwars]! - q[dwars]!) * (y0 - q[1])) / (r[1] - q[1]) + q[dwars]!) binnen = !binnen;
+      });
+      return binnen;
+    }).length;
+    const bijLo = Math.abs(wb.min[as]! - lo[as]!) < 0.5;
+    expect(opVlak(bijLo ? lo[as]! : hi[as]!)).toBe(0);
+    expect(opVlak(bijLo ? hi[as]! : lo[as]!)).toBeGreaterThan(0);
+  }, 60000);
+});
+
+describe("G-18 (tweede lezing, g2-011, g2-025; FP3): de hoeken afknippen: de oranje lijn loopt ook langs de knip", () => {
+  it.each(["ladekastje", "lade-008", "lade-016"])("%s: elk stuk van de omslag is een actiedeel, ook de hoekjes", (naam) => {
+    const b = beelden(naam, /^frontplaat1\.front:/).find((x) => x.zin.sleutel === "beeld.hoeken")!;
+    expect(b.papier.filter((p) => !p.actie).length).toBe(1);
+  }, 60000);
+});
+
+describe("G-19 (tweede lezing, g2-006): de omslagen onder de bodem en om de opening in één beeld: de zin noemt beide", () => {
+  it.each([["ladekastje", /^bak\.buiten:bak\.buiten/], ["in-bak", /^losseBak1\.buiten:/]] as [string, RegExp][])("%s", (naam, stap) => {
+    const z = beelden(naam, stap).map((b) => b.zin.sleutel);
+    expect(z).toContain("beeld.omslagOnderOpening");
+    expect(z).not.toContain("beeld.omslagOpening");
+  }, 60000);
+});
+
+describe("G-10, G-13 (tweede lezing, g2-003, g2-020; LN1): de lade in de losse bak passen", () => {
+  it("in-bak: de lussen en het lusje hebben hun naam; bij helemaal in staat geen meet na zonder maat", () => {
+    const bs = beelden("in-bak", /^samen\.ladePassen$/);
+    for (const k of ["beeld.schuifIn", "beeld.ladeLooptIn"]) {
+      const b = bs.find((x) => x.zin.sleutel === k)!;
+      expect(b.namen?.map((n) => n.rol), k).toEqual(["lus", "lusje"]);
+      expect(b.symbolen.map((x) => x.soort), k).not.toContain("meetNa");
+    }
+  }, 60000);
 });
 
 describe("G-7: de frontplaat aandrukken: het lijmvlak van het front blijft te zien naast de plaat (FP3)", () => {
@@ -151,7 +274,7 @@ describe("G22: een oude kaart met een lade houdt haar beelden", () => {
   it("sieradendoos: de oude zinnen en de oude pijlen", () => {
     const alle = model("sieradendoos").stappen.flatMap((s) => s.beelden);
     const sleutels = new Set(alle.map((b) => b.zin.sleutel));
-    for (const s of ["beeld.bandOmHoek", "beeld.vouwOmVoorrand"]) expect(sleutels.has(s)).toBe(false);
+    for (const s of ["beeld.bandOmHoek", "beeld.vouwOmVoorrand", "beeld.plankOpVel", "beeld.bandBegin", "beeld.omslagOnderOpening", "beeld.lusjeSnedeHoogte"]) expect(sleutels.has(s)).toBe(false);
     const lusje = alle.find((b) => b.zin.sleutel === "beeld.lusjeDoor")!;
     expect(lusje.pijlen[0]!.vast).toBe("begin");
     expect(alle.find((b) => b.zin.sleutel === "beeld.schuif")!.delen.filter((d) => d.rol === "actie").length).toBe(2);

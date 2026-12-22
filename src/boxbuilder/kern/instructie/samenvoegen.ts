@@ -2,6 +2,7 @@
 // De richting komt uit het contactvlak en een vrije baan (HM1, HM2), nooit uit middelpunten. Een kast met scharnieren
 // ligt plat open (HM4). Met lijm drie beelden: lijm, erboven met richtlijnen en aanslagmaten, op zijn plaats (HM7).
 // Een lade schuift vóór haar eigen vak in (HM4, HM6). Geen DOM.
+import { GROEP_LUS } from "../modulair/modules";
 import { frontplaatPassen } from "./frontplaat";
 import { lidSleutel, platteKast } from "../onderdelen";
 import { EENHEID, hoekenVan, omhulling, transformeer, type Blok3D, type Mat, type Vec3 } from "../ruimte";
@@ -613,6 +614,7 @@ function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[
       const isLusje = (b: Blok3D) => b.id.startsWith("lusje-");
       const nieuwe = gr.blokken.some(isLusje) && lades.some((l) => (l.vrijVanDeksel || l.naBak) && gr.blokken.some((b) => l.blokken.includes(b.id)));
       const front = new Set(frontBlokken(gr.blokken, gr.r).filter((b) => !nieuwe || !isLusje(b)).map((b) => b.id));
+      const inLosseBak = lades.some((l) => l.naBak && gr.blokken.some((b) => l.blokken.includes(b.id)));
       const pijlOp = (blokken: Blok3D[]): Vec3 => {
         if (!nieuwe) return voorPunt(blokken, gr.r);
         const plaat = blokken.filter((b) => front.has(b.id));
@@ -627,7 +629,7 @@ function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[
       const andere = groepen.flatMap((x, j) => (j < i ? x.blokken : j > i ? voorVan[j]!.voor : []));
       const nr = opsomming(gr.nrs);
       const half = verplaats(gr.blokken, maal(gr.r, (voorVan[i]!.d - 15) / 2));
-      const inBeeld = uit.voeg({ soort: "schuiven", zin: zin(inBak("beeld.schuif"), { nr }, metGast({ actie: wie })), noemt: [wie], delen: [...delenVan(rest, () => "rest"), ...delenVan(andere, () => "rest"), ...delenVan(gr.blokken, rol)], ...(c.stap.meetNa ? { symbolen: [{ soort: "meetNa" as const }] } : {}) });
+      const inBeeld = uit.voeg({ soort: "schuiven", zin: zin(inBak("beeld.schuif"), { nr }, metGast({ actie: wie })), noemt: [wie], delen: [...delenVan(rest, () => "rest"), ...delenVan(andere, () => "rest"), ...delenVan(gr.blokken, rol)], ...(c.stap.meetNa && !inLosseBak ? { symbolen: [{ soort: "meetNa" as const }] } : {}) });
       inBeeld.doel = voorkant(gr.blokken);
       inBeeld.zonderGeest = true;
       const f0 = pijlOp(gr.blokken);
@@ -637,6 +639,15 @@ function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[
       loopt.zonderGeest = true;
       const f1 = pijlOp(half);
       loopt.pijlen.push({ soort: "heenEnTerug", van: f1, naar: plus(f1, gr.r) });
+      // Stap G, tweede lezing (G-10, G-13): bij een lade in een losse bak (LN1) lazen de lussen van de bak en het lusje als
+      // vulstrookjes om de speling te meten. Zij hebben nu hun naam, en "meet na" staat niet bij "helemaal in" (er is geen
+      // maat; het beeld erna is de controle). Andere lades: zoals het was (G22)
+      if (inLosseBak) for (const b of [inBeeld, loopt]) {
+        const ids = (test: (z: Blok3D) => boolean) => b.delen.filter((d) => test(d.blok)).map((d) => d.blok.id);
+        const lussen = ids((z) => z.groep === GROEP_LUS);
+        const lusje = ids(isLusje);
+        b.namen = [...(lussen.length ? [{ blokken: lussen, rol: "lus" }] : []), ...(lusje.length ? [{ blokken: lusje, rol: "lusje" }] : [])];
+      }
     });
     return uit.lijst;
   }

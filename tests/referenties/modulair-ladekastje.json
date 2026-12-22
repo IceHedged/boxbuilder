@@ -641,7 +641,7 @@
     {
      "id": "3e",
      "soort": "vouwen",
-     "zin": "Vouw de omslagen om de randen van de opening en wrijf aan (vel P1).",
+     "zin": "Vouw de omslagen onder de bodem en om de opening, en wrijf aan (vel P1).",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -786,24 +786,23 @@
     {
      "id": "5b",
      "soort": "plaatsen",
-     "zin": "Leg vel P14 op LG1, op de merktekens, en wrijf het glad.",
+     "zin": "Leg LG1 op de lijm van vel P14, op de merktekens.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["LG1"]
+      "actie": ["LG1"]
      }
     },
     {
      "id": "5c",
      "soort": "vouwen",
-     "zin": "Vouw het vel om de voorrand naar de onderkant en wrijf aan.",
+     "zin": "Vouw het vel om de voorrand over LG1 en wrijf aan.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["LG1"],
-      "geest": ["LG1"]
+      "rest": ["LG1"]
      }
     }
    ]
@@ -2116,7 +2115,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "fa83255ee81bb13a",
+  "hash": "d70b6a71a01995d8",
   "stappen": 29,
   "beelden": 114,
   "fouten": []

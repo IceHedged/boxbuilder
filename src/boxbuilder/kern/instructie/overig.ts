@@ -14,6 +14,7 @@ import { BAND } from "../sluiting3d";
 import { LUSJE } from "../bouwstenen/lade";
 import { lidVan } from "./samenvoegen";
 import { lussenBeelden } from "./modulair";
+import { vlakkenVan } from "../zicht";
 import { GROEP_LUS } from "../modulair/modules";
 import { GROEP_LADEPLANK } from "../modulair/module/ladeplank";
 
@@ -435,31 +436,33 @@ export function lusjeStap(c: ReceptContext): Beeld[] {
   rand[asL] = buitenst.min[asL]!;
   const plaats = mid[asL]! - buitenst.min[asL]!;
   const l = Math.hypot(s0.naar[0] - s0.van[0], s0.naar[1] - s0.van[1], s0.naar[2] - s0.van[2]);
+  // V474 (0.9.5, stap E; BC2b), stap F (MT53): een lade met een nieuwe keuze van 0.9.5: een frontplaat, een ruimte in de
+  // lade, een LK-groep (`vrijVanDeksel`, een ladeplank) of een lade in een losse bak (`naBak`). Andere lades: zoals het was (G22)
+  const nieuw095 = (c.r.lades ?? []).some((x) => (x.vrijVanDeksel || x.naBak) && x.blokken.includes(front0.id));
+  const zicht095 = herzien(c.r) && !!c.r.modulair && (nieuw095 || c.alle.some((z) => z.groep === GROEP_LADEPLANK));
   // Stap G (0.9.5, blinde lezer G-2): bij de gleuf door frontplaat en front ook de hoogte: van de onderrand van de plaat.
   // (aan het begin van de gleuf: zij sluit aan op de lengte, dus de loep toont een kleine hoogte mee, SH3b)
   const onder = [...s0.van] as [number, number, number];
   onder[1] = buitenst.min[1];
   const hoogOp = mid[1] - onder[1];
   const op: [number, number, number] = [0, 1, 0];
+  // (tweede lezing, O-095-15: ook bij een lade zonder frontplaat met een andere nieuwe keuze van 0.9.5; andere lades niet, G22)
+  const metHoogte = (!!plaat && plaat !== front) || (zicht095 && asL !== 1);
   const a =
     plaat && plaat !== front
       ? uit.voeg({ soort: "snijden", zin: zin("beeld.lusjeSnedeFrontplaat", { l: g(l), p: g(plaats), o: g(hoogOp), plaat: plaat.code, front: front.code }), noemt: [plaat.code, front.code], delen: delenVan(rest, (z) => (z.id === front.id || z.id === plaat.id ? "actie" : "rest")), symbolen: [{ soort: "snijden" }] })
-      : uit.voeg({ soort: "snijden", zin: zin("beeld.lusjeSnede", { l: g(l), p: g(plaats), front: front.code }), noemt: [front.code], delen: delenVan(rest, (z) => (z.id === front.id ? "actie" : "rest")), symbolen: [{ soort: "snijden" }] }); // N39
+      : uit.voeg({ soort: "snijden", zin: metHoogte ? zin("beeld.lusjeSnedeHoogte", { l: g(l), p: g(plaats), o: g(hoogOp), front: front.code }) : zin("beeld.lusjeSnede", { l: g(l), p: g(plaats), front: front.code }), noemt: [front.code], delen: delenVan(rest, (z) => (z.id === front.id ? "actie" : "rest")), symbolen: [{ soort: "snijden" }] }); // N39
   a.richtlijnen = sneden;
   // SU3c (plan 0.8.1, P7, blinde lezer ronde 4): de lengte van de snede staat in het beeld (zij stond alleen in de zin).
   // Zij is de hoofdmaat: de loep staat op de snede. De plaats vanaf de rand is een gewone maat in het beeld zelf.
-  a.maten.push({ van: s0.van, naar: s0.naar, waarde: Math.round(l * 10) / 10, naam: "l", hoofd: true, opzij: plaat && plaat !== front ? maal(op, -1) : op }); // (met de hoogte erbij onder de gleuf: boven viel het getal buiten de loep)
+  a.maten.push({ van: s0.van, naar: s0.naar, waarde: Math.round(l * 10) / 10, naam: "l", hoofd: true, opzij: metHoogte ? maal(op, -1) : op }); // (met de hoogte erbij onder de gleuf: boven viel het getal buiten de loep)
   a.maten.push({ van: rand, naar: mid, waarde: Math.round(plaats * 10) / 10, naam: "p", opzij: op });
-  if (plaat && plaat !== front && asL !== 1) a.maten.push({ van: onder, naar: s0.van, waarde: Math.round(hoogOp * 10) / 10, naam: "o", opzij: maal(langs, -1) });
+  if (metHoogte && asL !== 1) a.maten.push({ van: onder, naar: s0.van, waarde: Math.round(hoogOp * 10) / 10, naam: "o", opzij: maal(langs, -1) });
   const baan0 = vrijeBaan(actie, rest);
   if ("fout" in baan0) throw new Error(`HM2: ${baan0.fout} (${c.stap.id})`);
   // SU3d (plan 0.8.1, P7, blinde lezer ronde 4; als SU2e): het lusje komt haaks op het front, van de kant waar het
   // blijft uitsteken; niet van boven langs de wand. Alleen als die baan vrij is (HM2)
   const baan = haaksOfVrij(actie, rest, asRichting(dunsteAs(front), middenVan(actie), middenVan([front])), baan0);
-  // V474 (0.9.5, stap E; BC2b), stap F (MT53): een lade met een nieuwe keuze van 0.9.5: een frontplaat, een ruimte in de
-  // lade, een LK-groep (`vrijVanDeksel`, een ladeplank) of een lade in een losse bak (`naBak`). Andere lades: zoals het was (G22)
-  const nieuw095 = (c.r.lades ?? []).some((x) => (x.vrijVanDeksel || x.naBak) && x.blokken.includes(front0.id));
-  const zicht095 = herzien(c.r) && !!c.r.modulair && (nieuw095 || c.alle.some((z) => z.groep === GROEP_LADEPLANK));
   // Stap G (0.9.5, blinde lezer G-2, LT4, B8): de pijl bedekte de gleuf, en het lusje hing vlak voor het front: het las als
   // "onder het front". Bij de nieuwe keuzes hangt het verder van het front, en de pijl eindigt op de gleuf.
   const ver = zicht095 && baan.afstand < LUSJE_LOS && !baanVrij(actie, rest, baan.weg, LUSJE_LOS) ? LUSJE_LOS : baan.afstand;
@@ -477,6 +480,12 @@ export function lusjeStap(c: ReceptContext): Beeld[] {
   // de pijl liep over de bovenrand
   if (zicht095) {
     a.kijkOp = baan.weg;
+    // Tweede lezing (O-095-15; g2-013): het bekleedpapier van het front hoort bij het doel en blijft dicht; het front stond
+    // kaal en grijs in het beeld. Alleen een lade in een losse bak: bij een LK-groep verandert anders de camera van de lade
+    if ((c.r.lades ?? []).some((x) => x.naBak && x.blokken.includes(front0.id))) {
+      a.papierMetActie = true;
+      a.doel = vlakkenVan(buitenst).filter((f) => dot(f.normaal, baan.weg) > 0.999).map((f) => ({ blok: buitenst.id, index: f.index }));
+    }
     b.kijkOp = baan.weg;
     b.kiesZicht = true;
   }

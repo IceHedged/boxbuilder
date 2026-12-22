@@ -5,7 +5,7 @@ Stap G van ronde 0.9.4 "lades" (versie 0.9.5). De blinde lezer leest de nieuwe e
 | Ronde | Map | Echte zinnen | Antwoord | Inhoud |
 | --- | --- | --- | --- | --- |
 | g1 | `docs/0.9.5/blind-g1/` | `blind-g1-steekproef.json` | `blind-g1-antwoord.json` | 60 beelden van zeven ontwerpen, 3 keer NODIG, 2 vellen, de legenda's |
-| g2 | `docs/0.9.5/blind-g2/` | `blind-g2-steekproef.json` | nog niet gelezen | 26 herstelde of verwante beelden, 7 legenda's |
+| g2 | `docs/0.9.5/blind-g2/` | `blind-g2-steekproef.json` | `blind-g2-antwoord.json` | 26 herstelde of verwante beelden, 7 legenda's |
 
 De zeven ontwerpen:
 
@@ -27,20 +27,19 @@ BEELDEN="ladekastje:3e,5b,5c,6a,6b,10a,11a,12c,12e,13a,13b,13c,14a,19a,23a,24a,2
 BEELDEN="ladekastje:3e,5c,12c,13c;lade-niveau-lusje:24a,24b;lade-in-bak:10c,10d,21a,21b,27b,27c;lk-niveau-boven:9c,24c,25c;lk-scharnier:3b,3d,32a,32b;lk-magneet:4c,4d,16c,33a,33b;lk-vierkant:3d,5c" ZAAD=96 node scripts/blind-090.cjs docs/0.9.5/svg docs/0.9.5/blind-g2 docs/0.9.5/blind-g2-steekproef.json
 ```
 
-De beelden van g1 zijn gemaakt vóór het herstel; dezelfde opdracht geeft nu de herstelde beelden.
+De beelden van g1 en g2 zijn gemaakt vóór het herstel dat op hun lezing volgde; dezelfde opdracht geeft nu de herstelde beelden. (stap 10 van lade-in-bak heeft nu tien beelden, 10a–10j.)
 
 ## Uitkomst
 
-| | g1 |
-| --- | --- |
-| Beelden met een zin | 60 |
-| Goed gelezen (handeling, deel en plaats gelijk) | 56 |
-| Verschil in handeling, deel of plaats (MH13) | **4** (011, 016, 032, 041), alle vier van deze ronde, alle vier hersteld |
-| Een zin die niet klopt, maar een beeld dat goed gelezen is | 2 (015, 024); hersteld |
-| Een maat of hulplijn die verkeerd staat of ontbreekt | 5 (031, 046, 055: de hoekmaat; 037: de hoogte van de gleuf; 019: de code van het front); hersteld |
-| NODIG (3) en vel (2) | goed gelezen; één vraag over een oude naam (nodig-3, O-095-10) |
-| Tweede lezing (g2) | klaargezet: 26 beelden |
-| Bevindingen | G-1 … G-7 hersteld; G-8 … G-14 en G-16 open; G-15 gesloten met een reden |
+| | g1 | g2 |
+| --- | --- | --- |
+| Beelden met een zin | 60 | 26 |
+| Goed gelezen (handeling, deel en plaats gelijk) | 56 | 22 |
+| Verschil in handeling, deel of plaats (MH13) | **4** (011, 016, 032, 041), alle vier van deze ronde, alle vier hersteld | **4** (007, 018, 019, 026), alle vier van deze ronde, alle vier hersteld |
+| Een zin die niet klopt, maar een beeld dat goed gelezen is | 2 (015, 024); hersteld | 1 (006); hersteld |
+| Een maat of hulplijn die verkeerd staat of ontbreekt | 5 (031, 046, 055: de hoekmaat; 037: de hoogte van de gleuf; 019: de code van het front); hersteld | 3 (011, 025: de oranje lijn op de knip; 013: de hoogte van de gleuf); hersteld |
+| NODIG (3) en vel (2) | goed gelezen; één vraag over een oude naam (nodig-3, O-095-10) | niet in de steekproef |
+| Bevindingen | G-1 … G-7 hersteld; G-8 … G-14 en G-16 open; G-15 gesloten met een reden | G-1 … G-5 en G-7 goed gelezen; G-6 opnieuw hersteld; G-17 … G-20 hersteld; G-10, G-13 en O-095-15 hersteld bij een lade in een losse bak |
 
 ## Verschillen (MH13)
 
@@ -109,3 +108,56 @@ De snede voor een lusje zonder frontplaat geeft nog geen hoogte in de zin (lade-
 ### G-16: gewicht op een staand front (open, O-095-16)
 
 Twee keer vraagt de lezer hoe hij gewicht legt op een front dat rechtop staat (008, 019). De zin en de uitleg van frontplaat passen zeggen alleen "laat drogen onder gewicht" (FP3). Geen verschil in handeling, deel of plaats. Voorstel, een keuze voor de gebruiker: "Leg de doos op zijn achterkant, met het gewicht op de frontplaat", of klemmen in plaats van gewicht.
+
+## Tweede lezing (g2)
+
+Een andere lezer zonder context las 26 beelden: de herstelde beelden van g1 en verwante beelden uit andere ontwerpen. Van de vier verschillen van g1 zijn er drie weg: de lade schuift nu met haar front naar binnen (003), het lusje gaat door de gleuf (004, 016, 017, 023) en de strook leest als vel (002, 014, 021, 024). Het vierde, de losse bak, toonde een nieuw gebrek (007).
+
+### Verschillen (MH13)
+
+| Nr. | Beeld | Zin | De lezer | Oordeel |
+| --- | --- | --- | --- | --- |
+| 018, 019, 026 | lk-vierkant 5c, lk-niveau-boven 9c, ladekastje 5c | "Vouw het vel om de voorrand naar de onderkant en wrijf aan." | vouw het vel dubbel op zichzelf; "of er iets tussen zit"; 019 vouwt van achter naar voren | **Verschil in deel en handeling** (019 ook in plaats). De plank LG1 was niet te zien. **Hersteld (G-6, G-20).** |
+| 007 | lade-in-bak 10d | "Vouw de omslagen om de randen van de opening en wrijf aan." | acht pijlen; "een uitstekend stukje links, niet te begrijpen" | **Verschil in plaats.** Het beeld was fout: de opening van het vel lag bij de achterwand. **Hersteld (G-17).** |
+
+003, 011, 020 en 025 zijn goed gelezen, met een twijfel die ook hersteld is. De andere 18 zijn goed gelezen.
+
+### G-6, opnieuw: het vel om de ladeplank (hersteld)
+
+Het vel lag boven op de plank en ging er onderdoor. Van boven gezien is dat een vel dat dubbel gaat. Nu ligt het vel met de lijm naar boven, komt LG1 op de achterste helft ("Leg LG1 op de lijm van vel P14, op de merktekens") en gaat de voorste helft over de plank ("Vouw het vel om de voorrand over LG1 en wrijf aan"). De code LG1 staat in beide beelden. De plank is aan beide kanten geheel bekleed, dus het werkstuk is hetzelfde.
+
+### G-17: de band om een losse bak met een lade (hersteld)
+
+De band vouwde als een kruis vanaf het midden van het vel. De opening van het vel kwam zo bij MC1, tegenover de opening van de bak, en een omslag ging door de bodem omhoog. Nu gaat de band als strook om de bak: begin tegen MB1, dan om de hoek tegen WB1, MB1 en MC1, dan de omslagen. Elke zin noemt de wand met haar code. In de andere ontwerpen met een lade in een losse bak paste de band ook ondersteboven (lade-009, -023, -024) of vanaf de wand ertegenover (lade-001, -029) even goed. De stand telt nu waarbij de opening van het vel bij de opening van de bak ligt; de omslagen gaan haaks onder de bodem en haaks om de kopse kant van de wand.
+
+### G-18: de hoeken van de frontplaat (hersteld)
+
+De oranje lijn liep langs het vel, maar niet langs de vier schuine hoeken: juist daar wordt gesneden (011, 025). Bij een plaat van 1,5 (015) liep zij wel door. Nu altijd.
+
+### G-19: de zin bij de omslagen onder en om de opening (hersteld)
+
+In 006 vouwen drie omslagen onder de bodem en één om de rand van de opening. De zin noemde alleen de opening. Nu: "Vouw de omslagen onder de bodem en om de opening, en wrijf aan."
+
+### G-20: de vouw aan de zichtbare rand van de ladeplank (hersteld)
+
+De lezer van 019 vouwde van achter naar voren, en zo stond het in het beeld: de vouw lag aan de achterrand van de plank, de zin zei voorrand. Een vel past in twee standen even goed op de plank. In 14 van de 27 bekeken ontwerpen met een ladeplank lag de vouw aan de verkeerde kant (de rand die in de opening te zien is, bleef dan kaal in de beelden). Nu ligt zij altijd aan de kant van de lades.
+
+### Lade in een losse bak: G-10, G-13 en O-095-15 (hersteld, alleen daar)
+
+De lezer zag de lussen van de bak en het lusje als strookjes om de speling te vullen (003, 020), en "meet na" zonder maat. In 27b en 27c staan nu de namen "lus" en "lusje"; "meet na" staat niet meer bij 27b (het beeld erna is de controle). De gleuf in het front (013) heeft nu ook haar hoogte: "Snijd een snede van 6 mm in LV1: opzij 68, onder 11,7 mm"; dat geldt ook bij een LK-groep zonder frontplaat. Het front is niet langer kaal grijs.
+
+### Open na g2
+
+| Bevinding | Beelden | Punt | Voorstel |
+| --- | --- | --- | --- |
+| O-095-17 | 006, 007 | Meer pijlen dan nummers: een pijl zonder nummer heeft geen vaste volgorde (HS28). De lezer weet dat niet; ook een oud recept. | een regel in de legenda, of elke pijl een nummer |
+| O-095-18 | 006, 010, 014 | De zigzaglijn (het vel is afgebroken getekend, BB6) staat niet in de legenda. | een regel in de legenda |
+| O-095-19 | 004, 005, 008, 016, 017, 022, 023 | Hoe ver het lusje naar binnen gaat, staat niet in dit beeld; de maat p loopt tot het midden van de gleuf, maar dat staat er niet. De zinnen van alle lades (G22). | "tot het midden" in de uitleg van lusje |
+| O-095-15 | – | De oude lades zonder nieuwe keuze houden de snede zonder hoogte (G22). | dezelfde zin als nu bij een losse bak |
+| O-095-20 | 013 | Bij een LK-groep zonder frontplaat kan het front in het snijbeeld nog kaal grijs zijn. Met het doelvlak verandert daar de camera van de hele lade, en worden twee binnenbeelden slechter. | een doelvlak dat niet meetelt voor de camera van de groep |
+
+G-8 … G-14 en G-16 (gewicht op een staand front: 001, 009) blijven staan. Zonder verschil en gesloten zoals in G-15: geen lijmteken bij het vouwen (002, 006, 010, 012, 014, 018, 021, 024, 026: de lijm staat in het beeld ervoor), de V-kant van de kubus (004, 008, 020), LG1 of LV1 op twee delen (001, 013, 016), één hoek bemaat (011, 015, 025: de zin zegt "de hoeken"), "wand C" bij een vierkante bodem (010: alle wanden zijn even lang; de zin zegt "lange wand").
+
+### Zelf nagekeken
+
+De nieuwe beelden: ladekastje 3e, 5a–5c, 12c, 13c, 23a; lade-in-bak 10a–10h, 21a, 21b, 27b, 27c; lk-niveau-boven 9b, 9c, 25c; lk-magneet 16c; lade-niveau-lusje 24a; en de band om de losse bak in lade-001, -009, -023, -024 en -029.
