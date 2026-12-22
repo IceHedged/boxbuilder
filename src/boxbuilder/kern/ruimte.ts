@@ -304,6 +304,11 @@ export interface Ladebeweging {
    * de lade schuift pas als de bak boven is (volgorde 2). Ontbreekt = geen.
    */
   naBak?: string;
+  /**
+   * FP1, LR1, LK1 (0.9.5; herstel na de controle van stap F): een lade met een frontplaat, een ruimte of in een LK-groep:
+   * het losse deksel ligt in de eindstand buiten haar baan (`dekselMaten`). Ontbreekt = zoals vóór 0.9.5 (G22, V455).
+   */
+  vrijVanDeksel?: true;
 }
 
 /**

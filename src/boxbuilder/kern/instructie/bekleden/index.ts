@@ -1061,6 +1061,10 @@ export function bekleden(c: ReceptContext): Beeld[] {
       if (klepCode && rollen.includes("klep") && zinR.sleutel === "beeld.vouwOp") zinR = zin("beeld.vouwOpKlep", { klep: klepCode }, { rol: rolSleutel(hoofdRol), actie: naam });
       if (klepCode && zinR.sleutel === "beeld.vouwBinnen" && hier.some((y) => y.ouder && rol.get(y.ouder) === "klep")) zinR = zin("beeld.vouwBinnenKlep", { klep: klepCode }, { rol: rolSleutel(hoofdRol) });
       const b = uit.voeg({ soort: soort === "binnen" ? "aandrukken" : "vouwen", zin: zinR, noemt: [naam, rolSleutel(hoofdRol)], delen: doelDelen() });
+      // O5-1, V406 (herstel na de controle van stap F, MT53, BC2c): het buitenvel van de bak van een doos met een lade met
+      // de nieuwe keuzes van 0.9.5 (frontplaat, ruimte, LK1, LN1): elk vouwbeeld kiest de camera waarin de wand te zien
+      // is als de geest afdekt (`kiesZicht`, zoals V312). De oude ontwerpen houden hun beelden (G22; BEKEND_094).
+      if (soort !== "binnen" && c.stap.onderdeel === "bak" && (c.r.lades ?? []).some((l) => l.vrijVanDeksel || l.naBak)) b.kiesZicht = true;
       // BB6: afgebroken na de laatste gevouwen wand; de overlap (het eind van de strook) blijft heel (W10: actiedeel)
       const tk = totNa(k);
       b.papier = [...klaarD(), ...papier(soort === "binnen" ? binnenStand(k) : stand(g0, r, k), { actie: (y) => (r.get(y.paneel.id) ?? 0) === k, ...(tk !== undefined ? { tot: tk } : {}) })];

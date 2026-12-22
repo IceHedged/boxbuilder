@@ -160,7 +160,9 @@ function knopBeelden(uit: Beelden, actie: Blok3D[], rest: Blok3D[], naFrontplaat
   });
   a.actieNaam = { sleutel: "rolkort.knop" };
   // V346: zit de knop op de kant die van de camera af ligt, dan kiest het beeld de camera die hem ziet (BC2b)
-  if (gedraaid !== undefined) a.kiesZicht = true;
+  // B8, FP1 (0.9.5; herstel na de controle van stap F, BC37): de knop op een frontplaat staat op de buitenkant van de
+  // lade; de camera van de groep kan haar achterkant tonen (de frontplaat een geest, de maten zonder lijn)
+  if (gedraaid !== undefined || naFrontplaat) a.kiesZicht = true;
   if (plaat) {
     // de knop staat op de buitenkant van de plaat: de richting van de plaat naar de knop
     const naarBuiten = m[as] >= middenVan([plaat])[as] ? 1 : -1;
@@ -170,6 +172,12 @@ function knopBeelden(uit: Beelden, actie: Blok3D[], rest: Blok3D[], naFrontplaat
     normaal[as] = naarBuiten;
     // V352 (blinde lezer 0.9.3; GP4, DH4): het deurtje staat 90° open, evenwijdig aan het schot ernaast, dat
     // het verbergt. Het vlak onder de knop is dan het doel: wat het bedekt, wordt een geest (alleen gedraaid, G22)
+    // B8, FP1 (herstel na de controle van stap F): met een frontplaat is haar buitenkant (onder de knop) het doel; de
+    // camera kiest het zicht daarop (`kiesZicht`)
+    if (naFrontplaat && gedraaid === undefined) {
+      const index = zijvlakMet(plaat, normaal);
+      if (index !== undefined) a.doel = [{ blok: plaat.id, index }];
+    }
     if (gedraaid !== undefined) {
       const index = zijvlakMet(plaat, normaal);
       if (index !== undefined) a.doel = [{ blok: plaat.id, index }];

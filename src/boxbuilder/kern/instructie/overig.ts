@@ -455,7 +455,11 @@ export function lusjeStap(c: ReceptContext): Beeld[] {
   b.actieNaam = { sleutel: "rolkort.lusje" }; // BT13
   // V474 (0.9.5, stap E; BC2b): een lade van een LK-groep (lades boven elkaar, LK1): de camera waarin het lusje te zien is
   // als de geest afdekt (V312, `kiesZicht`); een lange lade achter liet het lusje achter haar front. Andere lades: zoals het was (G22)
-  if (herzien(c.r) && c.r.modulair && c.alle.some((z) => z.groep === GROEP_LADEPLANK)) b.kiesZicht = true;
+  // Herstel na de controle van stap F (MT53): ook een lade met de andere nieuwe keuzes van 0.9.5 (een frontplaat, een
+  // ruimte in de lade, LK1: `vrijVanDeksel`; een lade in een losse bak, LN1: `naBak`)
+  const nieuw095 = (c.r.lades ?? []).some((x) => (x.vrijVanDeksel || x.naBak) && x.blokken.includes(front0.id));
+  const zicht095 = herzien(c.r) && !!c.r.modulair && (nieuw095 || c.alle.some((z) => z.groep === GROEP_LADEPLANK));
+  if (zicht095) b.kiesZicht = true;
   b.beweging = { actie: actie.map((z) => z.id), richting: maal(baan.weg, -1), afstand: baan.afstand, begin: middenVan(begin), eind: middenVan(actie) };
   const vp = voorPunt(begin, maal(baan.weg, -1));
   b.pijlen.push({ soort: "recht", van: vp, naar: plus(vp, maal(baan.weg, -1)), vast: "begin" });
@@ -467,6 +471,9 @@ export function lusjeStap(c: ReceptContext): Beeld[] {
   const vastBeeld = uit.voeg({ soort: "lijmen", zin: zin("beeld.lusjeVast"), noemt: ["lusje"], delen: [...delenVan(rest, (z) => (z.id === front.id ? "gastheer" : "rest")), ...delenVan(actie, () => "rest"), ...delenVan(einden, () => "actie")], symbolen: [{ soort: "lijm" }, { soort: "aandrukken" }] });
   vastBeeld.vanBinnen = true;
   vastBeeld.actieNaam = { sleutel: "rolkort.lusje" }; // BT13
+  // herstel na de controle van stap F (MT53, BC2b): bij een lade met de nieuwe keuzes (B8: het lusje ná frontplaat
+  // passen, dus ná de schotten en bakjes van LR1) wordt een schot dat de uiteinden bedekt laag afgesneden (V428)
+  if (zicht095) vastBeeld.snijTotZicht = true;
   // N40: lijm op het front, onder de uiteinden
   vastBeeld.lijm = contactVlakken(einden, [front], "alle", 0.5).map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
   return uit.lijst;

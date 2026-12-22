@@ -1041,7 +1041,7 @@ export function matrix094Kaart(): Compositie[] {
  * - plek: een lade in een vak (één vak, niveau 1 van 50, de lade op niveau 1), een lade in een losse bak (LN1: de bak
  *   op de bodem van het vak aan haar kant; een niveau van 48 in de bak, de lade eronder), of een LK-groep van 2 of 3
  *   lades boven elkaar (LK1: één vak, de lades op de onderste niveaus; 2 lades met een deksel nog een niveau erboven,
- *   B10);
+ *   B10); of twee lades naast elkaar in dezelfde wand (FP2: elk in een eigen vak, niveau 1 van 50);
  * - kant: de wand van de lade (in de bak: de wand van de bak; links en rechts in een vak van twee, zodat het een lange
  *   wand van de bak is, LN3);
  * - ruimte (LR1–LR3) in de (onderste) lade: een bakje, twee niveaus met een bakje op niveau 2, of twee vakken met elk
@@ -1050,13 +1050,14 @@ export function matrix094Kaart(): Compositie[] {
  *   lusje, 4 met een knop);
  * - dikte (27.23): de eigen dikte 1,5 van de module (de lade, of de bak met de lade);
  * - materiaal (LP1): de looprichting van elk kartondeel op x, of van elk papierdeel vrij.
- * Een keuze die een regel verbiedt (een lade aan de scharnierzijde, een frontplaat op een lade in een bak, een knop op
- * een lade in een bak, …), weigert het gereedschap zoals in de app: het ontwerp heeft haar dan niet.
+ * Een keuze die een regel verbiedt (een lade aan de scharnierzijde, een frontplaat op een lade in een bak, …) staat niet
+ * in de reeks (`verbodenLade095`, herstel na de controle van stap F): het gereedschap weigert geen stap, en elk paar dat
+ * kan, staat in een echt ontwerp.
  */
 export const MATRIX095_ASSEN = {
   maat: ["standaard", "klein", "groot"],
   basis: ["bak", "bak-deksel", "scharnier", "magneet"],
-  plek: ["vak", "bak", "lk-2", "lk-3"],
+  plek: ["vak", "bak", "lk-2", "lk-3", "naast"],
   kant: ["voor", "links", "rechts", "achter"],
   ruimte: ["geen", "bakje", "niveau", "vakken"],
   frontplaat: ["geen", "lusje", "knop", "dikte-1.5", "dikte-4"],
@@ -1065,8 +1066,78 @@ export const MATRIX095_ASSEN = {
 } as const;
 export type Combinatie095 = { [K in keyof typeof MATRIX095_ASSEN]: (typeof MATRIX095_ASSEN)[K][number] };
 
+/**
+ * MT53 (herstel na de controle van stap F): een combinatie die een regel verbiedt; het gereedschap weigert haar, zoals
+ * in de app. Met de regel (en de weigering). De reeks heeft zulke combinaties niet: elk ontwerp heeft dan echt wat het
+ * vraagt, en elk paar dat in een geldige combinatie kan, komt in een echt ontwerp voor.
+ */
+export function verbodenLade095(c: Combinatie095): string | undefined {
+  // FP1, V449 (frontplaatBak, ladeBakKnop): geen frontplaat op een lade in een losse bak
+  if (c.plek === "bak" && c.frontplaat !== "geen") return "FP1: frontplaatBak";
+  // LC1 (b) (ladeKast): geen lade aan de scharnierzijde
+  if (c.basis === "scharnier" && c.kant === "achter") return "LC1 b: ladeKast";
+  // MG19 (ladeMagneetRug): geen lade aan de rug van de Magneetdoos
+  if (c.basis === "magneet" && c.kant === "achter") return "MG19: ladeMagneetRug";
+  // FP1, V449 (frontplaatVoorklep): geen frontplaat aan de voorkant van de Magneetdoos
+  if (c.basis === "magneet" && c.kant === "voor" && c.frontplaat !== "geen") return "FP1: frontplaatVoorklep";
+  // MR28 (ladeDeksel): drie lades boven elkaar vullen het vak tot de rand (ten hoogste 3 niveaus); de bovenste opening
+  // reikt dan onder het deksel
+  if (c.basis === "bak-deksel" && c.plek === "lk-3") return "MR28: ladeDeksel";
+  return undefined;
+}
+
+/** MT53: de paren van twee assen die in geen enkele geldige combinatie voorkomen (`as=x × as=y`). */
+export function onmogelijkeParen095(): string[] {
+  const assen = Object.keys(MATRIX095_ASSEN) as (keyof typeof MATRIX095_ASSEN)[];
+  const geldig = alleCombinaties(MATRIX095_ASSEN as unknown as Record<string, readonly string[]>).filter((c) => !verbodenLade095(c as Combinatie095));
+  const kan = new Set<string>();
+  for (const c of geldig) for (let i = 0; i < assen.length; i++) for (let j = i + 1; j < assen.length; j++) kan.add(`${assen[i]}=${c[assen[i]!]} × ${assen[j]}=${c[assen[j]!]}`);
+  const uit: string[] = [];
+  for (let i = 0; i < assen.length; i++)
+    for (let j = i + 1; j < assen.length; j++)
+      for (const x of MATRIX095_ASSEN[assen[i]!]) for (const y of MATRIX095_ASSEN[assen[j]!]) if (!kan.has(`${assen[i]}=${x} × ${assen[j]}=${y}`)) uit.push(`${assen[i]}=${x} × ${assen[j]}=${y}`);
+  return uit;
+}
+
+/** Alle combinaties van de assen (het product), in de volgorde van de assen. */
+function alleCombinaties(ASSEN: Record<string, readonly string[]>): Record<string, string>[] {
+  let uit: Record<string, string>[] = [{}];
+  for (const [a, w] of Object.entries(ASSEN)) uit = uit.flatMap((c) => w.map((x) => ({ ...c, [a]: x })));
+  return uit;
+}
+
 export function paarsgewijs095(seed = SEED): Combinatie095[] {
-  return paarsgewijs(MATRIX095_ASSEN as unknown as Record<string, readonly string[]>, seed * 1000 + 95) as Combinatie095[];
+  // herstel na de controle van stap F: alleen geldige combinaties (het gereedschap weigert geen stap)
+  return paarsgewijsGeldig(MATRIX095_ASSEN as unknown as Record<string, readonly string[]>, seed * 1000 + 95, (c) => !verbodenLade095(c as Combinatie095)) as Combinatie095[];
+}
+
+/**
+ * MT12, MT53: paarsgewijs zoals `paarsgewijs`, maar alleen met combinaties die `geldig` aanneemt: elk paar dat in een
+ * geldige combinatie kan, komt ten minste één keer voor. Gulzig: per ronde het eerste open paar, en van 40 geldige
+ * combinaties met dat paar (willekeurig, met een vaste seed) die met de meeste open paren.
+ */
+export function paarsgewijsGeldig(ASSEN: Record<string, readonly string[]>, zaad: number, geldig: (c: Record<string, string>) => boolean): Record<string, string>[] {
+  const assen = Object.keys(ASSEN);
+  const alle = alleCombinaties(ASSEN).filter(geldig);
+  const paren = (c: Record<string, string>) => assen.flatMap((a, i) => assen.slice(i + 1).map((b) => `${a}=${c[a]}|${b}=${c[b]}`));
+  const open = new Set(alle.flatMap(paren));
+  const kans = willekeur(zaad);
+  const uit: Record<string, string>[] = [];
+  while (open.size) {
+    const [eerste] = open;
+    const [[a, x], [b, y]] = eerste!.split("|").map((d) => d.split("=")) as [[string, string], [string, string]];
+    const met = alle.filter((c) => c[a] === x && c[b] === y);
+    let beste = met[0]!;
+    let score = -1;
+    for (let k = 0; k < 40; k++) {
+      const c = met[Math.floor(kans() * met.length)]!;
+      const n = paren(c).filter((p) => open.has(p)).length;
+      if (n > score) [beste, score] = [c, n];
+    }
+    for (const p of paren(beste)) open.delete(p);
+    uit.push(beste);
+  }
+  return uit;
 }
 
 /** MT53, V456: de gereedschappen van één ontwerp van `modulair-lade`, met hun pad. */
@@ -1092,6 +1163,14 @@ export function stappenCombinatie095(c: Combinatie095, maat: Maat092): Stap093[]
     stappen.push([{ soort: "bak" }, bak], [{ soort: "niveau" }, lade], [{ soort: "hoogte", waarde: 48 }, lade], [g({ soort: "lade", kant: c.kant }), lade]);
     lades = [lade];
     module = bak;
+  } else if (c.plek === "naast") {
+    // FP2 (herstel na de controle van stap F): twee lades naast elkaar in dezelfde wand, elk in een eigen vak op niveau 1
+    // van 50 (voor en achter: twee vakken in de lengte; links en rechts: twee in de breedte)
+    const zij = c.kant === "links" || c.kant === "rechts";
+    stappen.push([{ soort: "indeling", vakindeling: gelijkeIndeling(zij ? "breedte" : "lengte", [2]) }, ""]);
+    lades = ["0.0.0", "0.1.0"];
+    for (const l of lades) stappen.push([{ soort: "niveau" }, l], [{ soort: "hoogte", waarde: 50 }, l], [g({ soort: "lade", kant: c.kant }), l]);
+    module = "0.0.0";
   } else {
     // LK1, B9, B10: n lades op de onderste niveaus van één vak; 2 lades met een deksel nog een niveau erboven (B10: het
     // dek erboven blijft); 3 lades altijd tot de rand (ten hoogste 3 niveaus per vak; B10: de bovenplaat gelijk met de rand)
@@ -1123,13 +1202,17 @@ export function stappenCombinatie095(c: Combinatie095, maat: Maat092): Stap093[]
   return stappen;
 }
 
-export function matrix095Lades(): (Compositie & { combinatie: Combinatie095 })[] {
+export function matrix095Lades(): (Compositie & { combinatie: Combinatie095; maakMet: () => { o: Ontwerp; geweigerd: string[] } })[] {
   const maatVan = (id: string) => MATRIX092_MATEN.find((m) => m.id === id)!;
   return paarsgewijs095().map((c, i) => {
     const kaart = `modulair-lade-${String(i + 1).padStart(3, "0")}`;
     const maat = maatVan(c.maat);
     // LP1: het materiaal (de looprichting) zoals de panelen het schrijven, na het gereedschap
-    return { id: `${kaart}@${c.maat}`, kaart, variant: c.maat, combinatie: c, maak: () => materiaal092(maakCombinatie093(stappenCombinatie095(c, maat), maat, kaart).o, { looprichting: c.materiaal, tegenkasjeren: "geen" }) };
+    const maakMet = () => {
+      const m = maakCombinatie093(stappenCombinatie095(c, maat), maat, kaart);
+      return { o: materiaal092(m.o, { looprichting: c.materiaal, tegenkasjeren: "geen" }), geweigerd: m.geweigerd };
+    };
+    return { id: `${kaart}@${c.maat}`, kaart, variant: c.maat, combinatie: c, maak: () => maakMet().o, maakMet };
   });
 }
 
@@ -1497,8 +1580,8 @@ export const BEKEND_090: Readonly<Record<string, Readonly<Record<string, number>
  */
 export const HERSCHREVEN_095: Readonly<Record<string, { reden: string; hash: MatrixHash }>> = {
   "modulair-reeks086-029@standaard": {
-    reden: "V474: een LK-groep sinds LK1 (0.9.4 weigerde de stap, openingBoven); het vel van bak buiten bekleden (V276, BC41) en het lusje achter (BC2b) hersteld; herstel na de controle van stap D/E (V443): de plank heet ladeplank en bovenplaat (alleen de naam-sleutels, de lijst fouten gelijk; model was d3955eefca7d272c)",
-    hash: { model: "721b396117481b34", fouten: "bab0093da7bf6a20", telling: { BC2b: 17, BC3x: 5 } },
+    reden: "V474: een LK-groep sinds LK1 (0.9.4 weigerde de stap, openingBoven); het vel van bak buiten bekleden (V276, BC41) en het lusje achter (BC2b) hersteld; herstel na de controle van stap D/E (V443): de plank heet ladeplank en bovenplaat (alleen de naam-sleutels, de lijst fouten gelijk; model was d3955eefca7d272c); herstel na de controle van stap F: een LK-groep krijgt in bak buiten bekleden en bij het lusje de camera met zicht (kiesZicht, snijTotZicht): 2 bekende BC2b minder (was 721b396117481b34, bab0093da7bf6a20, BC2b 17)",
+    hash: { model: "85e69d798e9ba953", fouten: "dabc08dad627b4d2", telling: { BC2b: 15, BC3x: 5 } },
   },
 };
 

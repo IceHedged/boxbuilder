@@ -259,7 +259,7 @@ export function bouwLades(cellen: LadeCel[], uit: ModuleDelen, t: number, p: num
       // LC7: de lade schuift langs haar kant over haar hele diepte; GP1: zonder lusje bij een andere greep
       const fpIds = fpBlok ? [fpBlok.id] : [];
       // LN2, V445 (0.9.5): een lade in een losse bak schuift pas als de bak boven is (volgorde 2): `naBak`
-      uit.lades.push({ id: cel.pad, blokken: [...eigen.map((b) => b.id), ...fpIds, ...schotten.map((z) => z.id), ...knopIds], richting: RICHTING[kant], afstand: D, ...(soort.lusje ? {} : { zonderLusje: true as const }), ...(lc.bak ? { naBak: `${BAK_BEWEGING}${lc.bak.pad}` } : {}) });
+      uit.lades.push({ id: cel.pad, blokken: [...eigen.map((b) => b.id), ...fpIds, ...schotten.map((z) => z.id), ...knopIds], richting: RICHTING[kant], afstand: D, ...(soort.lusje ? {} : { zonderLusje: true as const }), ...(lc.bak ? { naBak: `${BAK_BEWEGING}${lc.bak.pad}` } : {}), ...(fpBlok || lc.bron.ruimte || cel.ladeGroep ? { vrijVanDeksel: true as const } : {}) });
       soort.exemplaren.push({ pad: cel.pad, kant, blokken: [...eigen.map((b) => b.id), ...knopIds], vak: c.vak, niveau: cel.niveau + 1, vol: lc.vol, ...(fpBlok ? { frontplaat: fpBlok.id } : {}) });
       // LC4, OP2: de wand aan de kant van de lade krijgt de opening
       // LN1, V444 (0.9.5): in een losse bak de wand van de bak (MB of MC; de blokken van de bak: A, B1, B2, C1, C2)

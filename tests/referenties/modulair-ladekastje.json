@@ -620,11 +620,10 @@
      "soort": "vouwen",
      "zin": "Vouw de omslag naar binnen en wrijf aan (vel P1).",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
-      "rest": ["A", "B1", "C1", "C2"],
-      "geest": ["C2"]
+      "rest": ["A", "B1", "C1", "C2"]
      }
     },
     {
@@ -632,20 +631,7 @@
      "soort": "vouwen",
      "zin": "Vouw de flap om de hoek en wrijf aan (vel P1).",
      "camera": {
-      "kijk": "boven-voor-rechts"
-     },
-     "delen": {
-      "rest": ["A", "B1", "C1", "C2"],
-      "geest": ["A"]
-     }
-    },
-    {
-     "id": "3e",
-     "soort": "vouwen",
-     "zin": "Vouw de flap om de hoek en wrijf aan (vel P1).",
-     "camera": {
-      "kijk": "boven-achter-links",
-      "vanAchter": true
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "rest": ["A", "B1", "C1", "C2"],
@@ -653,7 +639,7 @@
      }
     },
     {
-     "id": "3f",
+     "id": "3e",
      "soort": "vouwen",
      "zin": "Vouw de lange wand omhoog tegen de bak en wrijf aan (vel P1).",
      "camera": {
@@ -665,7 +651,7 @@
      }
     },
     {
-     "id": "3g",
+     "id": "3f",
      "soort": "lijmen",
      "zin": "Leg vel P2 plat, lijmkant boven, en smeer het in.",
      "camera": {
@@ -677,7 +663,7 @@
      }
     },
     {
-     "id": "3h",
+     "id": "3g",
      "soort": "plaatsen",
      "zin": "Zet de bak met de bodem op het vel, op de merktekens (vel P2).",
      "camera": {
@@ -2120,9 +2106,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "4914fc78635a21fe",
+  "hash": "3e13e8f0e0beb4b1",
   "stappen": 29,
-  "beelden": 114,
+  "beelden": 113,
   "fouten": []
  }
 }
