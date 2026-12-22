@@ -3544,6 +3544,7 @@
   "klepstop.lintZijkant": "Klepstop: lijm het losse lint {l} mm op {deel}, {h} mm onder de bovenkant.",
   "preset.dekDeurWand": "Doos met klepstop, valklep en geheim vak",
   "preset.vrijeVorm": "Doos met grijpgat, bed en acrylspiegel",
+  "preset.ladekastje": "Ladekastje met frontplaten",
   "klepstop.lintKlepLos": "Klepstop: lijm het losse lint {l} mm op {klep}, {a} mm van het scharnier.",
   "klepstop.lintZijkantEerst": "Klepstop: {n} × lint {maat} mm. Lijm {l} mm op {deel}, {h} mm onder de bovenkant.",
   "deel.modulair.VB#": "Valse bodem",

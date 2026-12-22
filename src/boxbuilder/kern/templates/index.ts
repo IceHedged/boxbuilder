@@ -279,6 +279,9 @@ export const KAARTEN: readonly { template: TemplateId; preset?: string; naam: st
   // Bouwplan 0.9, MT55 (ronde 0.9.3, versie 0.9.4): een vrij gat in een schot (VV5), een plateau met een bed (BE1–BE5)
   // en een acrylspiegel in het deksel (SPI1)
   { template: "modulair", preset: "vrijeVorm", naam: "preset.vrijeVorm" },
+  // Bouwplan 0.9, MT55 (ronde 0.9.4, versie 0.9.5): lades boven elkaar (LK1), frontplaten met een knop (FP1–FP3) en
+  // een ruimte met een bakje in een lade (LR1–LR3)
+  { template: "modulair", preset: "ladekastje", naam: "preset.ladekastje" },
 ];
 
 /**

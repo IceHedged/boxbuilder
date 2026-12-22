@@ -963,11 +963,22 @@ export function volgordeFouten(o: Ontwerp, r: TemplateResultaat, stappen: HStap[
     const klepStap = klepCode ? stappen.find((z) => z.soort !== "karton" && z.bouw.includes(klepCode)) : undefined;
     if (klepStap && klepStap.nummer < magneetStap.nummer) fouten.push(`magneet (stap ${magneetStap.nummer}) na de voorklep ${klepCode} (stap ${klepStap.nummer})`);
   }
+  // B8 (0.9.5): het lusje en de knop van een lade met een frontplaat komen bewust ná frontplaat passen; zij tellen niet
+  // voor de samenvoegingen tot en met frontplaat passen van die lade (wel voor latere), en zij liggen er altijd na
+  const fpStap = new Map<string, number>();
+  for (const sv of samenvoegingen.filter((x) => x.frontplaat)) {
+    const s = stappen.find((z) => z.samenvoeging === sv.id);
+    if (s) fpStap.set(sv.delen[0]!, s.nummer);
+  }
+  for (const z of stappen.filter((x) => x.naFrontplaat)) {
+    const f = fpStap.get(z.onderdeel ?? "");
+    if (f === undefined || z.nummer < f) fouten.push(`${z.onderdeel}: ${z.id} (stap ${z.nummer}) niet na frontplaat passen (B8)`);
+  }
   for (const s of stappen.filter((z) => z.samenvoeging)) {
     const sv = samenvoegingen.find((x) => x.id === s.samenvoeging)!;
     for (const d of sv.delen) {
       const nodig = sv.fase?.[d] ?? 7;
-      const laatste = stappen.filter((z) => z.onderdeel === d && (z.fase ?? 0) <= nodig).map((z) => z.nummer);
+      const laatste = stappen.filter((z) => z.onderdeel === d && (z.fase ?? 0) <= nodig && !(z.naFrontplaat && s.nummer <= (fpStap.get(d) ?? -Infinity))).map((z) => z.nummer);
       if (laatste.length && Math.max(...laatste) > s.nummer) fouten.push(`samenvoeging ${sv.id} (stap ${s.nummer}) vóór ${d} klaar is`);
     }
     for (const [d, f] of Object.entries(sv.voor ?? {})) {
@@ -994,8 +1005,13 @@ export function gvFouten(o: Ontwerp, r: TemplateResultaat, stappen: HStap[] = ha
   const fouten: string[] = [];
   const { onderdelen, samenvoegingen } = onderdelenVan(r, handleidingVlakken(o, r));
   const stapVan = (id: string) => stappen.find((s) => s.samenvoeging === id);
-  // B8 (0.9.5): frontplaat passen en het lade passen ervoor
-  const naFp = new Set(samenvoegingen.filter((x) => x.frontplaat).flatMap((x) => [x.id, ...(x.na ?? [])]));
+  // B8 (0.9.5): het lusje en de knop van de lade komen bewust ná frontplaat passen: niet opnieuw opgepakt na een
+  // samenvoeging tot en met frontplaat passen van die lade (lade passen, en ook een bakje of schot in de lade, LR1)
+  const fpStap = new Map<string, number>();
+  for (const x of samenvoegingen.filter((y) => y.frontplaat)) {
+    const f = stapVan(x.id);
+    if (f) fpStap.set(x.delen[0]!, f.nummer);
+  }
   for (const sv of samenvoegingen) {
     const s = stapVan(sv.id);
     if (!s) continue;
@@ -1015,7 +1031,7 @@ export function gvFouten(o: Ontwerp, r: TemplateResultaat, stappen: HStap[] = ha
     // BV5: een scharnier onder het papier (`voor`) komt bewust vóór de verdere fases van zijn onderdelen
     for (const d of sv.voor ? [] : sv.delen) {
       // B8 (0.9.5): het lusje en de knop van de lade komen bewust ná frontplaat passen
-      for (const x of stappen.filter((z) => z.onderdeel === d && z.nummer > s.nummer && !(z.naFrontplaat && naFp.has(sv.id)))) fouten.push(`GV8: ${d} stap ${x.nummer} na ${sv.id} (stap ${s.nummer})`);
+      for (const x of stappen.filter((z) => z.onderdeel === d && z.nummer > s.nummer && !(z.naFrontplaat && s.nummer <= (fpStap.get(d) ?? -Infinity)))) fouten.push(`GV8: ${d} stap ${x.nummer} na ${sv.id} (stap ${s.nummer})`);
     }
   }
   for (const x of onderdelen.filter((d) => (d.herhaling ?? 1) > 1)) {

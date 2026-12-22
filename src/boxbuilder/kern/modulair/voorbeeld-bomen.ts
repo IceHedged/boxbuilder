@@ -367,6 +367,45 @@ export const VOORBEELDEN = {
     },
     kaart: true,
   },
+  /**
+   * Ladekastje met frontplaten (bouwplan 0.9, ronde 0.9.4 "lades", versie 0.9.5, MT55; regeldocument 27.29): een bak
+   * zonder deksel, 210 × 150 × 100, één vak met twee niveaus van 50 en twee lades voor boven elkaar (LK1: één opening,
+   * de ladeplank LG ertussen; B10: de bovenste lade is het bovenste niveau, dus de bovenplaat ligt gelijk met de rand).
+   * Elke lade heeft een frontplaat (FP1, dikte 3) met een knop (GP4, FP3). De bovenste lade heeft een ruimte (LR1, LR3):
+   * twee vakken (1 : 2) met een schot, in het smalle vak een bakje (LR2: ten minste 15 hoog) met een duimuitsparing.
+   * Voor het gereedschap van de boekbinder: het bakje voor naalden en garen, het brede vak voor vouwbeen en priem.
+   * RS2: met drie lades van 42 (200 × 150 × 126) duurde de kaart 1757 ms (mediaan van drie metingen; grens 1500). De
+   * maat 210 (niet 200): in de maat klein van de matrix (160 × 120 × 80) gaf de LK-groep BC3 in "bak buiten bekleden".
+   */
+  ladekastje: {
+    invoer: { Li: 210, Wi: 150, Hi: 100 },
+    modulair: {
+      basis: "bak",
+      ruimte: {
+        vakindeling: gelijkeIndeling("lengte", [1]),
+        inhoud: {
+          "0.0": [
+            { hoogte: vast(50), dek: { soort: "vast" }, module: { soort: "lade", kant: "voor", greep: "knop", frontplaat: {} } },
+            {
+              drager: "kort",
+              dek: { soort: "vast" },
+              module: {
+                soort: "lade",
+                kant: "voor",
+                greep: "knop",
+                frontplaat: {},
+                ruimte: {
+                  vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }, { aandeel: 2 }] }] },
+                  inhoud: { "0.0": [{ module: { soort: "bak", lussen: false, duim: true, ruimte: legeRuimte() } }] },
+                },
+              },
+            },
+          ],
+        },
+      },
+    },
+    kaart: true,
+  },
 } satisfies Record<string, Voorbeeld>;
 
 export type VoorbeeldNaam = keyof typeof VOORBEELDEN;

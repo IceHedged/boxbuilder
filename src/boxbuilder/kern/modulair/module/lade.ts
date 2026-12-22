@@ -108,7 +108,10 @@ export function ladeRuimteHoek(c: LadeCel, t: number, p: number): { hoek: Vec3; 
  */
 function frontplaatVlak(v: Bekledingsvlak, f: { lengte: number; hoogte: number; dikte: number }): Bekledingsvlak {
   const e = v.extra!;
-  return { ...v, maat: { ...v.maat, Lo: f.lengte, Ho: f.hoogte }, extra: { ...e, front: { ...e.front!, lengte: f.lengte, hoogte: f.hoogte, tf: f.dikte }, lades: (e.lades ?? []).map((x) => ({ ...x, lengte: f.lengte, hoogte: f.hoogte })), hm: f.dikte * Math.SQRT2 } };
+  // FP3, BK2, PZ3: de omslag van 12 ligt rondom op de achterkant van de plaat; de rand die om het front van de lade
+  // uitsteekt (3 over de opening, FP2) is daarmee bekleed. De achterkant hoort bij dit vlak (de rest ligt op het front).
+  const blokken = [...v.blokken, ...v.blokken.map((z) => ({ ...z, zijde: "binnen" as const }))];
+  return { ...v, blokken, maat: { ...v.maat, Lo: f.lengte, Ho: f.hoogte }, extra: { ...e, front: { ...e.front!, lengte: f.lengte, hoogte: f.hoogte, tf: f.dikte }, lades: (e.lades ?? []).map((x) => ({ ...x, lengte: f.lengte, hoogte: f.hoogte })), hm: f.dikte * Math.SQRT2 } };
 }
 
 export function bouwLades(cellen: LadeCel[], uit: ModuleDelen, t: number, p: number): void {

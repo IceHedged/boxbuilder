@@ -226,7 +226,9 @@ describe("FP3: bekleden en het recept", () => {
     const buiten = rSierFp.bekleding.find((v) => v.id === "lade.buiten")!;
     expect(buiten.blokken.find((b) => b.id === "LV1a")?.alleen).toEqual(["boven", "onder"]);
     const front = rSierFp.bekleding.find((v) => v.id === "lade.front")!;
-    expect(front.blokken.map((b) => b.id)).toEqual(["LF1"]);
+    // 0.9.5, stap F (PZ3, FP3): ook de achterkant van LF1 hoort bij het vlak: de omslag van 12 bekleedt de rand die om
+    // het front van de lade uitsteekt (was alleen de buitenkant: "LF1#5 (achter) open")
+    expect(front.blokken.map((b) => [b.id, b.zijde])).toEqual([["LF1", "buiten"], ["LF1", "binnen"]]);
   });
   it("de samenvoeging frontplaat passen: lijm, ná lade passen; het onderdeel frontplaat (soort plaat)", () => {
     const { onderdelen, samenvoegingen, fouten } = onderdelenVan(rSierFp);

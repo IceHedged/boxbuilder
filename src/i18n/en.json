@@ -3544,6 +3544,7 @@
   "klepstop.lintZijkant": "Check strap: glue the loose ribbon {l} mm onto {deel}, {h} mm below the top.",
   "preset.dekDeurWand": "Box with check strap, drop flap and secret compartment",
   "preset.vrijeVorm": "Box with finger hole, bed and acrylic mirror",
+  "preset.ladekastje": "Small chest of drawers with drawer fronts",
   "klepstop.lintKlepLos": "Check strap: glue the loose ribbon to {klep}. Glue {l} mm, {a} mm from the hinge.",
   "klepstop.lintZijkantEerst": "Check strap: {n} × ribbon {maat} mm. Glue {l} mm onto {deel}, {h} mm below the top.",
   "deel.modulair.VB#": "False bottom",
