@@ -9,7 +9,7 @@ import { matPunt, vlakAssen, type Vec3 } from "../ruimte";
 import { KIJK_MAT, projecteer, type Kijk } from "../zicht";
 import type { Beeld, BeeldDeel, BeeldMaat, Beeldmodel, Nodig, Vouw } from "./handeling";
 import { letterVan } from "./handeling";
-import { diepteFunctie, inCamera, zichtbaarVanKijker, gevuldeVakken, maakRaster, omhullingOpPapier, veelhoekenVan, zichtDeel, type Veelhoek } from "./raster";
+import { diepteFunctie, inCamera, zichtbaarVanKijker, gevuldeVakken, maakRasterInKijk, omhullingOpPapier, veelhoekenVan, zichtDeel, type Veelhoek } from "./raster";
 
 /** KH1: alleen de vier camera's van boven. */
 export const CAMERAS: readonly Kijk[] = ["boven-voor-rechts", "boven-voor-links", "boven-achter-rechts", "boven-achter-links"];
@@ -227,15 +227,18 @@ export function maakGeesten(b: Beeld, raster = 90, doorsnede = false): void {
   const doelBlokken = new Set([...(b.doel ?? []).map((d) => d.blok), ...b.delen.filter((d) => d.rol === "actie").map((d) => d.blok.id)]);
   for (let ronde = 0; ronde < 6; ronde++) {
     const vh = veelhoekenVan(b);
-    const kader = omhullingOpPapier(vh.map((v) => inCamera(v, b.camera)));
-    const alleen = maakRaster(vh.filter(doel), b.camera, { raster, kader, mee: () => true });
+    // SD14 d (0.9.5, stap F): de veelhoeken één keer in de kijkruimte
+    const inKijk = vh.map((v) => inCamera(v, b.camera));
+    const kader = omhullingOpPapier(inKijk);
+    const alleen = maakRasterInKijk(inKijk.filter(doel), { raster, kader, mee: () => true });
     // SD14 a (bouwplan 0.8.8): het volle raster alleen in de vakjes van het doel (alleen die tellen); geen: totaal 0
     const vakken = gevuldeVakken(alleen);
     if (!vakken) return;
-    const alles = maakRaster(vh, b.camera, { raster, kader, mee: (v) => !v.geest || doel(v), vakken });
+    const alles = maakRasterInKijk(inKijk, { raster, kader, mee: (v) => !v.geest || doel(v), vakken });
     let totaal = 0;
     const dekt = new Map<string, number>();
-    for (let c = 0; c < alleen.winnaar.length; c++) {
+    // SD14 e (0.9.5, stap F): buiten `vakken` ligt in `alleen` niets; dezelfde vakjes, in dezelfde volgorde
+    for (let gy = vakken.y0; gy <= vakken.y1; gy++) for (let c = gy * alleen.nx + vakken.x0, eind = gy * alleen.nx + vakken.x1; c <= eind; c++) {
       if (alleen.winnaar[c]! < 0) continue;
       totaal++;
       const w = alles.winnaar[c]!;

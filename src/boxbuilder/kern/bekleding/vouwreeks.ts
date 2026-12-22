@@ -420,8 +420,14 @@ function afstand(p: Vec3, lichamen: Lichaam[]): number {
         const s = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy || 1)));
         rand = Math.min(rand, Math.hypot(x - a.x - s * dx, y - a.y - s * dy));
       }
-      sd = Math.max(binnenVeelhoek(punten, x, y) ? -rand : rand, ...kappen.map((v) => dot(v.n, p) - v.c));
-    } else sd = Math.max(...l.vlakken.map((v) => dot(v.n, p) - v.c));
+      // SD14 g (0.9.5, stap F, RS2): Math.max één voor één, zonder een lijst per punt; Math.max(a, b, c) is
+      // Math.max(Math.max(a, b), c), ook bij NaN en ±0 (G15)
+      sd = binnenVeelhoek(punten, x, y) ? -rand : rand;
+      for (const v of kappen) sd = Math.max(sd, dot(v.n, p) - v.c);
+    } else {
+      sd = -Infinity;
+      for (const v of l.vlakken) sd = Math.max(sd, dot(v.n, p) - v.c);
+    }
     best = Math.min(best, sd >= 0 ? sd : -3 * sd);
   }
   return best;
