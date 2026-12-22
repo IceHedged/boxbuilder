@@ -67,7 +67,13 @@ export function frontplaatPassen(c: ReceptContext, s: Samenvoeging, uit: Beelden
   opWand[d] = weg[d]! > 0 ? plaat.min[d]! : plaat.max[d]!;
   const tot: Vec3 = [...opWand];
   if (vol) opWand[1] = bak.min[1];
-  else tot[langs] = tot[langs]! + FRONTPLAAT_OVER;
+  else {
+    // (slot van stap G, blinde lezer G-30: aan de onderrand hing de plaat voor de maat, en de loep toonde alleen blauw. De
+    // maat ligt nu op de bovenhoek van de opening: de kijker staat hoger (KH1), de plaat dekt haar daar niet af)
+    opWand[1] = plaat.max[1] - FRONTPLAAT_OVER;
+    tot[1] = opWand[1];
+    tot[langs] = tot[langs]! + FRONTPLAAT_OVER;
+  }
   if (!vol || voet >= 1) a.maten.push({ van: opWand, naar: tot, waarde: vol ? voet : FRONTPLAAT_OVER, naam: vol ? "m" : "over", hoofd: true });
   a.kiesZicht = true;
   // b. lijm op het front van de lade; de frontplaat ligt ervoor, van de wand af

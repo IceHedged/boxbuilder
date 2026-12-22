@@ -80,6 +80,8 @@ export interface BeeldPapier {
    * hoofdpaneel (een kruis, een strook, een kast): het label in het beeld is dan "op BV", niet de rolnaam.
    */
   op?: string;
+  /** Slot van stap G (0.9.5, G-28; BT13): de P-code van het vel op dit paneel, in plaats van de rolnaam. */
+  code?: string;
   /** BR1a (V7): het enige hoofdpaneel van zijn vel: geen rolnaam in het beeld (het vel heeft zijn P-code). */
   kaal?: boolean;
   /** Een dekking voor stroken die elkaar overlappen (SN4: 0,7). */

@@ -3741,6 +3741,7 @@
   "onderdeel.frontplaatLade": "Frontplaat",
   "beeld.bandBegin": "Leg het begin van vel {code} buiten tegen {plaat}, op de merktekens.",
   "beeld.bandOmHoek": "Vouw het vel om de hoek tegen {plaat} en wrijf aan.",
+  "beeld.bandOmHoekAnder": "Vouw het vel om de hoek tegen de andere {plaat} en wrijf aan.",
   "beeld.omslagOnderOpening": "Vouw de omslagen onder de bodem en om de opening, en wrijf aan.",
   "beeld.plankOpVel": "Leg {plaat} op de lijm van vel {code}, op de merktekens.",
   "beeld.vouwOmVoorrand": "Vouw het vel om de voorrand over {plaat} en wrijf aan.",

@@ -116,6 +116,11 @@ const ontwerpen: [string, () => Ontwerp][] = [
   ["lk-scharnier", () => matrix095Lades().find((c) => c.id === "modulair-lade-031@klein")!.maak()],
   ["lk-magneet", () => matrix095Lades().find((c) => c.id === "modulair-lade-016@klein")!.maak()],
   ["lk-vierkant", () => matrix095Vierkant().find((c) => c.id === "modulair-lade-vierkant-2-voor")!.maak()],
+  // (de derde lezing, blind-g3: een lade achter en links in een losse bak, en een frontplaat naast een andere, links en rechts)
+  ["bak-achter", () => matrix095Lades().find((c) => c.id.startsWith("modulair-lade-001@"))!.maak()],
+  ["bak-links", () => matrix095Lades().find((c) => c.id.startsWith("modulair-lade-029@"))!.maak()],
+  ["fp-naast-links", () => matrix095Lades().find((c) => c.id.startsWith("modulair-lade-022@"))!.maak()],
+  ["fp-naast-rechts", () => matrix095Lades().find((c) => c.id.startsWith("modulair-lade-017@"))!.maak()],
 ];
 const namen = ontwerpen.filter(([n]) => !process.env.KAART || process.env.KAART.split(",").includes(n));
 

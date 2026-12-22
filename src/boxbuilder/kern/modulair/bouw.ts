@@ -231,13 +231,15 @@ function berekenModules(o: Ontwerp): TemplateResultaat {
   const alleOpeningen = mod.plan.openingen ?? [];
   const inBak = alleOpeningen.filter((o) => o.gastheer);
   const nr = { WB: 0, WO: 0, WU: 0, WG: 0 };
-  const wanden = metVrijeGaten(metSchotOpeningen(metOpeningen(basis, inBak.length ? alleOpeningen.filter((o) => !o.gastheer) : alleOpeningen, t, undefined, nr), mod.plan.schotOpeningen ?? []), mod.plan.vrijeGaten ?? [], t);
+  // (de lades met een keuze van 0.9.5: frontplaat, ruimte, LK1, LN1; G22)
+  const nieuweLades = new Set(mod.lades.filter((l) => l.vrijVanDeksel || l.naBak).map((l) => l.id));
+  const wanden = metVrijeGaten(metSchotOpeningen(metOpeningen(basis, inBak.length ? alleOpeningen.filter((o) => !o.gastheer) : alleOpeningen, t, undefined, nr, nieuweLades), mod.plan.schotOpeningen ?? []), mod.plan.vrijeGaten ?? [], t);
   if (inBak.length) {
     const nieuw = new Map<string, string[]>();
     let deel: Pick<TemplateResultaat, "karton" | "blokken" | "bekleding"> = { karton: mod.karton, blokken: mod.blokken, bekleding: mod.bekleding };
     for (const vlakId of [...new Set(inBak.map((o) => o.gastheer!.vlak))]) {
       const lijst = inBak.filter((o) => o.gastheer!.vlak === vlakId);
-      deel = metOpeningen(deel, lijst, t, { vlak: vlakId, dikte: lijst[0]!.gastheer!.dikte, nr, nieuw });
+      deel = metOpeningen(deel, lijst, t, { vlak: vlakId, dikte: lijst[0]!.gastheer!.dikte, nr, nieuw }, undefined, nieuweLades);
     }
     // de stroken vervangen de wand ook in de bewegingen (de lade, de bak) en in de exemplaren van de bak
     const ids = (l: string[]) => l.flatMap((id) => nieuw.get(id) ?? [id]);
@@ -403,7 +405,7 @@ interface OpeningGast {
   nieuw: Map<string, string[]>;
 }
 
-function metOpeningen(basis: Pick<TemplateResultaat, "karton" | "blokken" | "bekleding">, alle: WandOpening[], t: number, gast?: OpeningGast, nrIn?: OpeningGast["nr"]): Pick<TemplateResultaat, "karton" | "blokken" | "bekleding"> {
+function metOpeningen(basis: Pick<TemplateResultaat, "karton" | "blokken" | "bekleding">, alle: WandOpening[], t: number, gast?: OpeningGast, nrIn?: OpeningGast["nr"], nieuweLades: ReadonlySet<string> = new Set()): Pick<TemplateResultaat, "karton" | "blokken" | "bekleding"> {
   if (alle.length === 0) return basis;
   // LN1, V444 (0.9.5): in een losse bak het blok van zijn wand, zijn bekledingsvlakken en zijn dikte; anders de doos
   const wandVan = (o: WandOpening) => o.gastheer?.blok ?? WAND[o.kant];
@@ -492,9 +494,13 @@ function metOpeningen(basis: Pick<TemplateResultaat, "karton" | "blokken" | "bek
       // strook onder begint op de bodem (t boven de onderrand)
       const lengte = op.wand.lengte - (op.kant === "voor" || op.kant === "achter" ? 2 * t : 0) - 4;
       const hoogte = soort === "WB" ? h - 2 : h - t - 2;
+      // Slot van stap G (0.9.5, controle D; V55): "binnen" van één strook heeft geen midden van de doos; bij links en
+      // achter lag de spiegel aan de buitenkant. Bij een lade met een keuze van 0.9.5 noemt het vlak zijn zijde (G22)
+      const nieuweLade = [op.pad, ...(op.lades ?? []).map((l) => l.pad)].some((x) => nieuweLades.has(x));
+      const binnenkant = !nieuweLade ? undefined : op.kant === "links" ? ("rechts" as const) : op.kant === "achter" ? ("voor" as const) : undefined;
       if (lengte > 0 && hoogte > 0) {
         spiegels.push(
-          vlak(`spiegel.strook.${gast ? `${id}.` : ""}${op.kant}.${soort === "WB" ? "boven" : "onder"}.binnen`, "binnen", "vrij-plaat", { Lo: lengte, Wo: t, Ho: hoogte }, [{ id: sid, zijde: "binnen" }], "spiegelStrook", {
+          vlak(`spiegel.strook.${gast ? `${id}.` : ""}${op.kant}.${soort === "WB" ? "boven" : "onder"}.binnen`, "binnen", "vrij-plaat", { Lo: lengte, Wo: t, Ho: hoogte }, [{ id: sid, zijde: "binnen", ...(binnenkant ? { alleen: [binnenkant] } : {}) }], "spiegelStrook", {
             extra: { plaat: { lengte, breedte: hoogte, omslag: 0, inslag: { rand: soort === "WB" ? "onder" : "boven", maat: t } } },
           }),
         );

@@ -6,6 +6,7 @@ Stap G van ronde 0.9.4 "lades" (versie 0.9.5). De blinde lezer leest de nieuwe e
 | --- | --- | --- | --- | --- |
 | g1 | `docs/0.9.5/blind-g1/` | `blind-g1-steekproef.json` | `blind-g1-antwoord.json` | 60 beelden van zeven ontwerpen, 3 keer NODIG, 2 vellen, de legenda's |
 | g2 | `docs/0.9.5/blind-g2/` | `blind-g2-steekproef.json` | `blind-g2-antwoord.json` | 26 herstelde of verwante beelden, 7 legenda's |
+| g3 | `docs/0.9.5/blind-g3/` | `blind-g3-steekproef.json` | `blind-g3-antwoord.json` | 34 herstelde of verwante beelden van elf ontwerpen, gelezen door twee lezers (ieder de helft), met de legenda's |
 
 De zeven ontwerpen:
 
@@ -19,27 +20,30 @@ De zeven ontwerpen:
 | lk-magneet | `modulair-lade-016@klein`, een LK-groep in een Magneetdoos | strook om de bak, frontplaat van 1,5 | 5 |
 | lk-vierkant | `modulair-lade-vierkant-2-voor` | binnenvel bij een vierkante bodem (V490) | 5 |
 
+Bij g3 komen er vier bij: bak-achter (`modulair-lade-001`, een lade achter in een losse bak), bak-links (`modulair-lade-029`, links), fp-naast-links en fp-naast-rechts (`modulair-lade-022` en `-017`, twee frontplaten naast elkaar, links en rechts).
+
 Beelden maken:
 
 ```
 MAP=docs/0.9.5 EXPORT085=1 ZWAAR=1 KAART=ladekastje,lade-niveau-lusje,lade-in-bak,lk-niveau-boven,lk-scharnier,lk-magneet,lk-vierkant npx vitest run tests/h27-export-085.zwaar.test.ts
 BEELDEN="ladekastje:3e,5b,5c,6a,6b,10a,11a,12c,12e,13a,13b,13c,14a,19a,23a,24a,27a,29b;lade-niveau-lusje:15b,15c,19a,20a,23a,23b,24a,24b,24c,29b;lade-in-bak:9d,10c,13c,18b,21b,26a,27a,27b,27c,32a,33b;lk-niveau-boven:5b,10a,11b,12b,24c,25c,39b;lk-scharnier:3e,6a,31a,39b;lk-magneet:4d,4e,16c,38a,40b;lk-vierkant:3d,4b,4d,4e,4f" NODIG="ladekastje:10,17;lade-in-bak:13" BLADEN="ladekastje:38,42" ZAAD=95 node scripts/blind-090.cjs docs/0.9.5/svg docs/0.9.5/blind-g1 docs/0.9.5/blind-g1-steekproef.json
 BEELDEN="ladekastje:3e,5c,12c,13c;lade-niveau-lusje:24a,24b;lade-in-bak:10c,10d,21a,21b,27b,27c;lk-niveau-boven:9c,24c,25c;lk-scharnier:3b,3d,32a,32b;lk-magneet:4c,4d,16c,33a,33b;lk-vierkant:3d,5c" ZAAD=96 node scripts/blind-090.cjs docs/0.9.5/svg docs/0.9.5/blind-g2 docs/0.9.5/blind-g2-steekproef.json
+BEELDEN="ladekastje:3b,3c,3d,3e,3f,3g,27a;lade-niveau-lusje:3g;lade-in-bak:10b,10c,10d,10e,10f,10g,10h,10i,27b;lk-niveau-boven:3g,10a,24c;lk-scharnier:5b,6b,32a,37a;lk-magneet:4d,4e,16c;lk-vierkant:5c,9a;fp-naast-rechts:27a;fp-naast-links:35a;bak-links:19a,25b;bak-achter:6f" ZAAD=97 node scripts/blind-090.cjs docs/0.9.5/svg docs/0.9.5/blind-g3 docs/0.9.5/blind-g3-steekproef.json
 ```
 
-De beelden van g1 en g2 zijn gemaakt vóór het herstel dat op hun lezing volgde; dezelfde opdracht geeft nu de herstelde beelden. (stap 10 van lade-in-bak heeft nu tien beelden, 10a–10j.)
+De beelden van g1, g2 en g3 zijn gemaakt vóór het herstel dat op hun lezing volgde; dezelfde opdracht geeft nu de herstelde beelden. (stap 10 van lade-in-bak heeft nu tien beelden, 10a–10j.)
 
 ## Uitkomst
 
-| | g1 | g2 |
-| --- | --- | --- |
-| Beelden met een zin | 60 | 26 |
-| Goed gelezen (handeling, deel en plaats gelijk) | 54 | 22 |
-| Verschil in handeling, deel of plaats (MH13) | **6** (011, 016, 027, 032, 034, 041), alle zes van deze ronde, alle zes hersteld (027 en 034 pas na de controle van stap G) | **4** (007, 018, 019, 026), alle vier van deze ronde, alle vier hersteld |
-| Een zin die niet klopt, maar een beeld dat goed gelezen is | 2 (015, 024); hersteld | 1 (006); hersteld |
-| Een maat of hulplijn die verkeerd staat of ontbreekt | 5 (031, 046, 055: de hoekmaat; 037: de hoogte van de gleuf; 019: de code van het front); hersteld | 3 (011, 025: de oranje lijn op de knip; 013: de hoogte van de gleuf); hersteld |
-| NODIG (3) en vel (2) | goed gelezen; één vraag over een oude naam (nodig-3, O-095-10) | niet in de steekproef |
-| Bevindingen | G-1 … G-7, G-11 en G-13 (de frontplaat) hersteld; G-8, G-9, G-10, G-12, G-14 en G-16 open; G-15 gesloten met een reden | G-1 … G-5 en G-7 goed gelezen; G-6 opnieuw hersteld; G-17 … G-20 hersteld; G-10, G-13 en O-095-15 hersteld bij een lade in een losse bak |
+| | g1 | g2 | g3 |
+| --- | --- | --- | --- |
+| Beelden met een zin | 60 | 26 | 34 |
+| Goed gelezen (handeling, deel en plaats gelijk) | 54 | 22 | 30 |
+| Verschil in handeling, deel of plaats (MH13) | **6** (011, 016, 027, 032, 034, 041), alle zes van deze ronde, alle zes hersteld (027 en 034 pas na de controle van stap G) | **4** (007, 018, 019, 026), alle vier van deze ronde, alle vier hersteld | **4** (004, 005, 017, 031), alle vier van deze ronde, alle vier hersteld |
+| Een zin die niet klopt, maar een beeld dat goed gelezen is | 2 (015, 024); hersteld | 1 (006); hersteld | 1 (017, ook bij de verschillen geteld); hersteld |
+| Een maat of hulplijn die verkeerd staat of ontbreekt | 5 (031, 046, 055: de hoekmaat; 037: de hoogte van de gleuf; 019: de code van het front); hersteld | 3 (011, 025: de oranje lijn op de knip; 013: de hoogte van de gleuf); hersteld | 1 (028: de maat achter de plaat); hersteld |
+| NODIG (3) en vel (2) | goed gelezen; één vraag over een oude naam (nodig-3, O-095-10) | niet in de steekproef | niet in de steekproef |
+| Bevindingen | G-1 … G-7, G-11 en G-13 (de frontplaat) hersteld; G-8, G-9, G-10, G-12, G-14 en G-16 open; G-15 gesloten met een reden | G-1 … G-5 en G-7 goed gelezen; G-6 opnieuw hersteld; G-17 … G-20 hersteld; G-10, G-13 en O-095-15 hersteld bij een lade in een losse bak | G-25 … G-30 hersteld (lezers); G-31 … G-35 hersteld (controle); open O-095-23 … O-095-29 |
 
 ## Verschillen (MH13)
 
@@ -198,3 +202,79 @@ De twaalf beelden van g1 met een opmerking die hierboven nog niet genoemd zijn, 
 De punten van deze ronde uit de lezingen zijn O-095-9 … O-095-22. Hersteld binnen 0.9.5: O-095-12 (ladeplank), O-095-14 (frontplaat, losse bak), O-095-15 (losse bak en LK-groep); hun rest in oude ontwerpen blijft open. De andere zijn open.
 
 Zelf nagekeken na dit herstel: ladekastje stap 3, 6, 13 en 27; lk-niveau-boven 3, 10, 25 en 33; lk-scharnier 3, 6, 31, 34 en 37; lade-in-bak 10a–10j; en stap 3 van lade-005 en -019.
+
+## Derde lezing (g3)
+
+Twee andere lezers zonder context lazen samen 34 beelden (ieder 17): het herstel na de controle, de tweede keer herstelde beelden en verwante beelden uit andere ontwerpen. Goed gelezen: de ladeplank (007, 019, 022, 024), de frontplaat op haar plaats (008, 020, 023, 028), de gleuf met haar hoogte (001, 002, 027), de hoeken (032, 034) en de meeste beelden van de strook en de band.
+
+### Verschillen (MH13)
+
+| Nr. | Beeld | Zin | De lezer | Oordeel |
+| --- | --- | --- | --- | --- |
+| 004 | ladekastje 3c | "Vouw de strook om naar wand 2, de lange wand, en wrijf aan." | het papier gaat links tegen C; het zit al op B | **Verschil in deel en plaats.** Het deel dat vouwt had geen contour: al zijn randen zijn vouwlijnen. **Hersteld (G-25).** |
+| 005, 031 | bak-links 25b, lade-in-bak 27b | "Schuif de lade helemaal in vak 1 van losse bak 1." | zet de losse ladevoorkant in de opening | **Verschil in deel.** De lade stond al dicht; alleen haar front was te zien. **Hersteld (G-27).** |
+| 017 | bak-achter 6f | "Vouw de lange zijden om en wrijf aan." | vouw het laatste stuk om de hoek tegen MC1 | **Verschil in handeling:** het beeld is goed en goed gelezen, de zin was fout. **Hersteld (G-26).** |
+
+### Hersteld na g3
+
+- **G-25, de contour van de strook:** het deel dat vouwt heeft nu rondom een oranje lijn; alleen zijn eigen vouwlijn blijft een streep-puntlijn. Ook de losse stukjes oranje lijn (010, 011, 017) en het begin zonder contour (012, 021) zijn weg.
+- **G-26, twee wanden met dezelfde code:** "Vouw het vel om de hoek tegen de andere MC1 en wrijf aan."
+- **G-27, de lade in de losse bak:** zij steekt in dit beeld nog 40 uit. De zijden en het bakje zijn te zien en de pijl duwt haar erin.
+- **G-28, het vel onder de ladeplank (022):** het vrije deel draagt zijn code (P16), niet "omslag".
+- **G-29, de mal (007, 024):** het grijze strookje heet in het beeld "mal".
+- **G-30, de maat 3 van de frontplaat (028, 023):** de maat ligt bij de bovenhoek van de opening. De loep toont nu die hoek.
+
+### Alle andere opmerkingen van g3
+
+| Beelden | Vraag van de lezer | Afgehandeld |
+| --- | --- | --- |
+| 003, 013, 018, 033 | waarop komen de onderflappen: binnen op de wand of onder de bodem | open, O-095-23. De bodem is weggelaten om de flappen te tonen; de zin zegt "onder de bodem" |
+| 003, 013, 018, 026, 029, 033 | pijlen zonder nummer | open, O-095-17 |
+| 004, 009, 012, 016, 021, 030 | de zigzaglijn staat niet in de legenda | open, O-095-18 |
+| 001, 002, 027 | loopt de maat tot het midden of tot het begin van de gleuf; waarvoor is de gleuf | open, O-095-19 (de maat); gesloten: het lusje komt in het volgende beeld, en de zin noemt wat gesneden wordt |
+| 027 | LV1 is grijs aan de buitenkant | open, O-095-20 |
+| 003, 013, 014, 025, 026, 033 | een doorzichtige wand heeft geen code | gesloten: een geest draagt geen code (KH5); hij staat er alleen om erdoorheen te kijken |
+| 006, 009, 010, 011, 012, 016, 017, 021, 025, 030 | geen lijm- of wrijfteken | gesloten (G-15): de lijm staat in het beeld ervoor, "wrijf aan" in de zin |
+| 008, 020, 023, 028 | passen of ook lijmen | gesloten (G-15): het vinkje is passen; de lijm komt in het volgende beeld |
+| 005, 018, 023, 028, 030, 031 | de kant V van de kubus; het werkstuk is gedraaid zonder teken | gesloten (G-15): de lade gaat open aan de kant van het ontwerp; de kubus is het teken van de camera |
+| 005, 031 | de lussen zweven | gesloten voor deze beelden: zij heten "lus"; de rest: O-095-11 |
+| 005 | WB1 is buiten gestippeld | een echte fout, hersteld (G-34) |
+| 007 | de hoogte staat alleen bij het onderste LG1 | gesloten: de mallen zijn gelijk en de zin noemt de maat; de andere twee liggen op dezelfde mal |
+| 008, 016, 020, 028, 030 | codes en hulplijnen lopen door elkaar | open, O-095-13 |
+| 012, 021 | geen maat van de overstek | gesloten: de merktekens op het vel geven de plaats (H25) |
+| 014, 015 | waar komt het vel; P3 ligt deels achter de bak | gesloten: goed gelezen; de plaats staat in het volgende beeld |
+| 014 | "Schaal 1:5" staat niet in de legenda | open, O-095-24 |
+| 019 | P8 en LG1 op hetzelfde vlak | gesloten: goed gelezen; LG1 ligt tussen de twee helften (G-6) |
+| 020 | 54 valt samen met de bovenrand van LF3 | open, O-095-25 |
+| 021 | P1 en C staan naast elkaar | gesloten: het vel en de wand waar het op komt (BR1a) |
+| 022 | geen maat voor de plaats | gesloten: de merktekens |
+| 032, 034 | één hoek bemaat; de contour loopt om het hele vel; de plaat staat rechtop of ligt achter het papier | gesloten: "de hoeken" in de zin; de contour loopt om het actiedeel met de knippen (G-18); de stand is die van het recept, en de streeplijn is de rand van de plaat |
+
+## Slot van stap G: de tweede controle
+
+De tweede controle vond fouten die geen lezer zag: het beeld was te lezen, maar het klopte niet. Alles alleen bij de nieuwe keuzes van 0.9.5 (G22).
+
+- **G-31, de strook lag ondersteboven (hersteld):** in lade-025, -028, -030, twee vierkante ontwerpen en `modulair-reeks086-029` lag de bovenrand van het vel onder. De omslagen zijn 17 en 15, dus het verschil viel niet op. "Vouw de bovenrand" vouwde dan de onderrand.
+- **G-32, de zin bij de onderrand (hersteld):** in lade-006, -011, -017, -022 en -033 zei 3g "om de randen van de opening", maar alles vouwt onder de bodem.
+- **G-33, de overlap van 5 (hersteld):** ligt de opening naast de naad, dan vouwde de overlap naar binnen. Nu gaat hij om de hoek, in een eigen beeld (lade-004, -018, -020, -029 en een vierkant ontwerp).
+- **G-34, het binnenpapier van de strook boven de opening (hersteld):** bij links en achter lag het vel op de buitenkant. In oude ontwerpen is dit nog zo: O-095-26.
+- **G-35, het bodemvel (hersteld):** waar een wand ontbreekt, stak het vel 1 over de rand van de bodem. Het is daar nu 2 korter en ligt overal 1 binnen de rand.
+- **Engels:** de nieuwe teksten van 0.9.5 zeggen overal "front panel". Vier oude teksten zeggen "front plate": O-095-29.
+
+### Open na g3
+
+| Bevinding | Beelden | Punt | Voorstel |
+| --- | --- | --- | --- |
+| O-095-23 | 003, 013, 018, 033 | Bij de omslagen onder de bodem is de bodem niet te zien. | de bodem doorzichtig met zijn code |
+| O-095-24 | 014 | "Schaal 1:5" staat niet in de legenda. | een regel in de legenda |
+| O-095-25 | 020 | De maat van de voet (54) loopt naast de zwevende plaat en eindigt op dezelfde hoogte als haar bovenrand. | een loep, of de maat aan de andere kant |
+| O-095-26 | – | Oude ontwerpen met een lade links of achter: het binnenpapier van de strook boven de opening ligt in de beelden op de buitenkant (bijvoorbeeld `modulair-reeks086-087` en `-130`). | hetzelfde herstel als G-34; het verandert oude kaarten |
+| O-095-27 | – | Ontbreekt een wand (LK-groep over de volle hoogte), dan blijft de rand van de bodem (2 hoog) in de opening van karton: de strook gaat er niet om, het bodemvel ligt eronder. | een omslag aan het bodemvel, om die rand op de bodem |
+| O-095-28 | – | NODIG geeft één maat voor twee vellen ("P1, P2 · 676 × 134"), ook als zij verschillen. Een oud recept. | de maat per vel |
+| O-095-29 | – | Engels: "front plate" in vier oude teksten, "front panel" in de nieuwe. | overal "front panel" |
+
+De losse punten O-095-9 … O-095-22 blijven open zoals hierboven. O-095-22 (`modulair-lade-032`) houdt het oude recept.
+
+### Niet opnieuw blind gelezen
+
+Alles wat na g3 is hersteld (G-25 … G-35) is **niet opnieuw blind gelezen**. Het is zelf nagekeken en met tests vastgelegd (`tests/h27-095-herstel-g3.zwaar.test.ts`, `tests/h27-095-strook-drie.test.ts`). Zelf nagekeken: ladekastje 3b–3d; fp-naast-links 3g, 27a en 35a; fp-naast-rechts 27a; bak-achter 6c, 6f en 23b; bak-links 8b, 8c en 25b; lade-in-bak 10b, 10d en 27b; lk-scharnier 5b, 6a en 6b; lk-niveau-boven 10a; lade-004 3c, 3g en 5b; lade-025 3b, 3c, 3e en 3f; en 3f–3h van lade-030 en van het vierkante ontwerp met drie lades rechts.

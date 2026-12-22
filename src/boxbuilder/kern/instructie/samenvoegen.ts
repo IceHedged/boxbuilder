@@ -361,6 +361,8 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
       b.zin = zin("beeld.ladeplankOpMal", { m: [...new Set(mallen.map((m) => g(m.hoogte)))].join(" / ") }, { actie: naam });
       const eerste = mallen[0]!;
       b.delen.push(...delenVan([eerste.blok], () => "rest"));
+      // (slot van stap G, blinde lezer G-29: de lezer kende het grijze strookje niet: het heeft nu zijn naam)
+      b.namen = [...(b.namen ?? []), { blokken: [eerste.blok.id], rol: "mal" }];
       // (komt de plank door de opening, dan dekt zij de voorkant van de mal af: de maat staat in het volgende beeld)
       if (Math.abs(baan.weg[1]) > 0.9) b.maten.push(eerste.maat);
     }
@@ -405,6 +407,7 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     if (mallen.length) {
       cc.delen.push(...delenVan(mallen.map((m) => m.blok), () => "rest"));
       cc.maten.push(...mallen.map((m) => m.maat));
+      cc.namen = [...(cc.namen ?? []), ...mallen.map((m) => ({ blokken: [m.blok.id], rol: "mal" }))];
       cc.zin = zin("beeld.ladeplankAan", { m: [...new Set(mallen.map((m) => g(m.hoogte)))].join(" / ") }, { actie: naam });
     }
     const top = middenVan(eind);
@@ -675,10 +678,13 @@ function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[
       const andere = groepen.flatMap((x, j) => (j < i ? x.blokken : j > i ? voorVan[j]!.voor : []));
       const nr = opsomming(gr.nrs);
       const half = verplaats(gr.blokken, maal(gr.r, (voorVan[i]!.d - 15) / 2));
-      const inBeeld = uit.voeg({ soort: "schuiven", zin: zin(inBak("beeld.schuif"), { nr }, metGast({ actie: wie })), noemt: [wie], delen: [...delenVan(rest, () => "rest"), ...delenVan(andere, () => "rest"), ...delenVan(gr.blokken, rol)], ...(c.stap.meetNa && !inLosseBak ? { symbolen: [{ soort: "meetNa" as const }] } : {}) });
-      inBeeld.doel = voorkant(gr.blokken);
+      // Slot van stap G (blinde lezer G-27): in een losse bak las de dichte lade als een los front. Zij steekt nog een stuk
+      // uit (de zijden en de bodem zijn te zien) en de pijl duwt haar erin. Andere lades: zoals het was
+      const inVak = inLosseBak ? verplaats(gr.blokken, maal(gr.r, Math.min(40, (voorVan[i]!.d - 15) / 3))) : gr.blokken;
+      const inBeeld = uit.voeg({ soort: "schuiven", zin: zin(inBak("beeld.schuif"), { nr }, metGast({ actie: wie })), noemt: [wie], delen: [...delenVan(rest, () => "rest"), ...delenVan(andere, () => "rest"), ...delenVan(inVak, rol)], ...(c.stap.meetNa && !inLosseBak ? { symbolen: [{ soort: "meetNa" as const }] } : {}) });
+      inBeeld.doel = voorkant(inVak);
       inBeeld.zonderGeest = true;
-      const f0 = pijlOp(gr.blokken);
+      const f0 = pijlOp(inVak);
       inBeeld.pijlen.push({ soort: "recht", van: plus(f0, gr.r), naar: f0, vast: "eind" });
       const loopt = uit.voeg({ soort: "schuiven", zin: zin(inBak("beeld.ladeLoopt"), { nr }, metGast({ actie: wie })), noemt: [wie], delen: [...delenVan(rest, () => "rest"), ...delenVan(andere, () => "rest"), ...delenVan(half, rol)] });
       loopt.doel = voorkant(half);

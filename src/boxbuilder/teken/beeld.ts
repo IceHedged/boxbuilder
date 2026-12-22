@@ -262,7 +262,8 @@ function stijlen(b: Beeld, vh: Veelhoek[]): Map<string, Stijl> {
  * BR1a (plan 0.8.1, P5; V7, O17): het label van een paneel. Geen label op een paneel dat al geplakt is (vastOp) en op
  * het enige hoofdpaneel van een vel (kaal). Op een vel met meer hoofdpanelen: de plaat waar het paneel op komt (op).
  */
-function labelVanPapier(p: BeeldPapier): { label?: string; op?: string } {
+function labelVanPapier(p: BeeldPapier): { label?: string; op?: string; code?: string } {
+  if (p.code) return { code: p.code };
   if (p.vastOp || p.kaal) return {};
   if (p.op) return { op: p.op };
   return p.rol ? { label: p.rol } : {};

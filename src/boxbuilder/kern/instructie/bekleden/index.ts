@@ -488,8 +488,9 @@ export function bekleden(c: ReceptContext): Beeld[] {
     // V490 (0.9.5, stap G; V474): ook het binnenvel van de bak bij een LK-groep (een ladeplank) zoekt de stand met elk
     // wandpaneel op een wand (een vierkante bodem: het vel lag een kwart gedraaid). Andere ontwerpen niet (G22).
     const opWanden = soort === "binnen" && !!c.r.modulair && c.stap.onderdeel === "bak" && c.alle.some((b) => b.groep === GROEP_LADEPLANK);
-    let g0 = vouw(u, kartonE, opDoel(vrij()), soort, c.t, kies, voorkeuren[0], opWanden, strookMetLade ? (g) => naastKarton(g, kartonE) : undefined);
+    let g0 = vouw(u, kartonE, opDoel(vrij()), soort, c.t, kies, voorkeuren[0], opWanden, strookMetLade ? (g) => naastKarton(g, kartonE) + ondersteboven(g) : undefined);
     if (c.r.modulair && c.stap.onderdeel === "legplank" && c.alle.some((z) => z.groep === GROEP_LADEPLANK)) g0 = omZichtbareRand(g0, kartonE, zijden);
+    if (c.stap.onderdeel === "bak" && v.openingen?.some((o) => o.weg) && g0.length === 1) g0 = bodemvelOpRand(g0, kartonE, v.openingen.filter((o) => o.weg).map((o) => o.wand));
     if (soort === "polygoon" && !metDoel && x && x.exemplaren.length > 1 && !c.stap.aanzicht.omgedraaid && !kantel) {
       // (alleen de vrije zijden: een zijde met een vel telt niet als passend)
       let beste = pasVorm(g0, karton, vrij());
@@ -573,7 +574,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
       }
     }
     if (g0.length === 0) continue;
-    if (strookMetLade) g0 = bandOmslagen(g0, kartonD);
+    if (strookMetLade) g0 = bandOmslagen(g0, kartonD, u);
     // V439 (O-094-15; BE4, blinde lezer g2 003): het bedvel ligt op de bodem van het bed, in het gat. vouw() legt een vel in
     // het midden van zijn zijde (de bovenkant van PV1) en kiest de draaiing op de maat alleen (een vel kleiner dan de plaat
     // past in beide standen even goed): het lag dan naast het gat of dwars. Nu: het midden van het vel op het midden van
@@ -996,6 +997,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
         : uit.voeg({ soort: "plaatsen", zin: zin("beeld.velOpPlaat", { code, plaat: onder.code || naamOpTekening(c.alle, onder.id) }), noemt: [code, onder.code || naamOpTekening(c.alle, onder.id)], delen: delenVan(vast, () => "rest") });
       const tb = totNa(0);
       b.papier = [...klaarD(), ...papier(plat, { actie: (y) => (r.get(y.paneel.id) ?? 0) === 0, ...(tb !== undefined ? { tot: tb } : {}) })];
+      if (strookMetLade) contourStrook(b, g0, u);
       // HM6c (plan 0.8.1, P7, blinde lezer ronde 3): het vel of het begin van de strook ligt al op zijn plaats; een pijl
       // van buiten, haaks op het vlak, tot op het midden van het paneel toont de handeling "leggen"
       const pts = g0[0]!.paneel.punten.map((p) => matPunt(g0[0]!.gevouwen, lokaal(p)));
@@ -1071,6 +1073,8 @@ export function bekleden(c: ReceptContext): Beeld[] {
         const af = (z: Blok3D) => Math.hypot(...[0, 1, 2].map((i) => Math.max(z.min[i]! - m1[i]!, 0, m1[i]! - z.max[i]!)));
         const wand = [...kartonD].sort((p0, q0) => af(p0) - af(q0))[0];
         if (wand) zinR = zin("beeld.bandOmHoek", { plaat: wand.code || naamOpTekening(c.alle, wand.id) });
+        // (slot van stap G, blinde lezer G-26: twee wanden met dezelfde code: de zin noemt de andere, niet "de lange zijden")
+        if (bandMetLade && gelijk(zinR)) zinR = { ...zinR, sleutel: "beeld.bandOmHoekAnder" };
       }
       // DT6, N54 (blinde lezer J): het buitenvel van een deurtje heeft één omslag aan de vrije rand; de zin noemt die rand
       const wortel = g0.find((y) => !y.ouder)?.paneel.id;
@@ -1126,7 +1130,8 @@ export function bekleden(c: ReceptContext): Beeld[] {
       }
       // G4, BK1 (plan 0.8.1, P3): de omslagen van een opening in een wand zijn geen onderrand: ze liggen niet onderaan
       if (zinR.sleutel === "beeld.omslagOnder" && v.openingen?.length) {
-        const onderY = Math.min(...g0.flatMap((y) => y.paneel.punten.map((p) => matPunt(y.gevouwen, lokaal(p))[1])));
+        // (slot van stap G, controle B: de losse hoekjes van twee openingen liggen plat onder de bak: zij tellen niet)
+        const onderY = Math.min(...g0.filter((y) => !losHoekje.has(y.paneel.id)).flatMap((y) => y.paneel.punten.map((p) => matPunt(y.gevouwen, lokaal(p))[1])));
         if (hier.some((y) => hoogte(y) > onderY + 5)) zinR = zin("beeld.omslagOpening");
         // Stap G, tweede lezing (0.9.5, blinde lezer G-19): bij een LK-groep en bij een losse bak met een lade gaan in deze ronde
         // ook de omslagen onder de bodem om: de zin noemt beide
@@ -1136,7 +1141,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
       // omslag raakt de bovenrand van de wand niet en ligt niet op de bodem.
       // (GP3, stap K: een halve maan heeft geen omslag; het papier in de boog komt na het bekleden, boogPapierNaBekleden)
       if (hoofdRol === "omslag" && zinR.sleutel !== "beeld.omslagOpening" && v.openingen?.some((o) => o.x0 !== undefined && !o.boog)) {
-        const ys = g0.flatMap((y) => y.paneel.punten.map((p) => matPunt(y.gevouwen, lokaal(p))[1]));
+        const ys = g0.filter((y) => !losHoekje.has(y.paneel.id)).flatMap((y) => y.paneel.punten.map((p) => matPunt(y.gevouwen, lokaal(p))[1]));
         const [laag, hoog] = [Math.min(...ys), Math.max(...ys)];
         const bijOpening = (y: Geplaatst) => {
           const top = Math.max(...y.paneel.punten.map((p) => matPunt(y.gevouwen, lokaal(p))[1]));
@@ -1158,6 +1163,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
       // BB6: afgebroken na de laatste gevouwen wand; de overlap (het eind van de strook) blijft heel (W10: actiedeel)
       const tk = totNa(k);
       b.papier = [...klaarD(), ...papier(soort === "binnen" ? binnenStand(k) : stand(g0, r, k), { actie: (y) => (r.get(y.paneel.id) ?? 0) === k, ...(tk !== undefined ? { tot: tk } : {}) })];
+      if (strookMetLade) contourStrook(b, g0, u);
       if (soort === "binnen") b.symbolen.push({ soort: "aandrukken" });
       // BR6: binnen: aandrukken (zigzag op het paneel), geen vouwboog
       if (soort === "binnen") {
@@ -1415,12 +1421,85 @@ function naastKarton(g0: Geplaatst[], karton: Blok3D[]): number {
 }
 
 /**
+ * Stap G, slot (0.9.5, controle A; LK1, V499): een strook om drie wanden is op 2 mm na gelijk boven en onder (omslag o + t
+ * boven, o onder): `naastKarton` ziet het verschil niet, en de strook lag soms ondersteboven ("Vouw de bovenrand" vouwde
+ * dan de onderrand). De bovenrand van de uitslag (y = 0) hoort boven: een stand met de bovenrand onder telt alleen als er
+ * geen andere is.
+ */
+function ondersteboven(g0: Geplaatst[]): number {
+  return g0.length && matRichting(g0[0]!.gevouwen, [0, 0, 1])[1] > 0.5 ? 1e6 : 0;
+}
+
+/**
+ * Stap G, slot (0.9.5, blinde lezer G-25; MH1, H25.2): een wand van de strook ligt tussen vouwlijnen, en een vouwlijn
+ * kreeg geen contour: het deel dat beweegt had een halve oranje lijn of geen, en de lezer nam de verkeerde wand. De hele
+ * omtrek van wat in dit beeld vouwt, is nu contour, behalve de vouwlijn zelf (het scharnier, streep-punt) en de vouwen
+ * tussen twee panelen die samen bewegen.
+ */
+function contourStrook(b: Beeld, g0: Geplaatst[], u: Uitslagdeel): void {
+  const actie = new Map(b.papier.filter((p) => p.actie).map((p) => [p, g0.find((y) => p.id.endsWith(`:${y.paneel.id}`))] as const));
+  const ids = new Set([...actie.values()].map((y) => y?.paneel.id));
+  const op = (q: Paneel["punten"][number], van: Paneel["punten"][number], naar: Paneel["punten"][number]) => {
+    const [dx, dy] = [naar.x - van.x, naar.y - van.y];
+    const l = Math.hypot(dx, dy);
+    if (l < 1e-6) return false;
+    const k = ((q.x - van.x) * dx + (q.y - van.y) * dy) / (l * l);
+    return k > -1e-3 && k < 1 + 1e-3 && Math.abs((q.x - van.x) * dy - (q.y - van.y) * dx) / l < 1e-2;
+  };
+  for (const [p, y] of actie) {
+    const pts = y?.paneel.punten;
+    if (!y || !pts || pts.length !== p.punten.length) continue;
+    const samen = g0.filter((z) => z !== y && ids.has(z.paneel.id));
+    p.vouw = vouwRanden(pts, u).map((vouw, i) => {
+      const [a, e] = [pts[i]!, pts[(i + 1) % pts.length]!];
+      const m = { x: (a.x + e.x) / 2, y: (a.y + e.y) / 2 };
+      if (!vouw) return false;
+      if (y.scharnier && op(m, y.scharnier.van, y.scharnier.naar)) return true;
+      return samen.some((z) => z.paneel.punten.some((q, j) => op(m, q, z.paneel.punten[(j + 1) % z.paneel.punten.length]!)));
+    });
+  }
+}
+
+/**
+ * Slot van stap G (0.9.5, controle E, G-35; H2, LK1): ontbreekt de wand van de opening, dan is het bodemvel aan die kant t
+ * korter. Het past dan niet meer om het midden van A, en bij een vierkante bodem lag het een kwart gedraaid. Het ligt recht
+ * en even ver (1) binnen de rand, rondom: de rand van de bak, en aan de kant van de opening de rand van A (bij links en
+ * rechts steken de koppen van de wanden B daar t voorbij A).
+ */
+function bodemvelOpRand(g0: Geplaatst[], karton: Blok3D[], weg: readonly string[]): Geplaatst[] {
+  const y = g0[0]!;
+  const bodemA = karton.find((z) => z.id === "A");
+  if (!bodemA) return g0;
+  const om = omhulling(karton.filter((z) => z.groep === "bak"));
+  const h: { min: Vec3; max: Vec3 } = { min: [...om.min], max: [...om.max] };
+  if (weg.includes("links")) h.min[0] = bodemA.min[0];
+  if (weg.includes("rechts")) h.max[0] = bodemA.max[0];
+  if (weg.includes("achter")) h.min[2] = bodemA.min[2];
+  if (weg.includes("voor")) h.max[2] = bodemA.max[2];
+  const doos = (m: Mat) => {
+    const q = y.paneel.punten.map((p) => matPunt(m, lokaal(p)));
+    return { min: [0, 1, 2].map((i) => Math.min(...q.map((r) => r[i]!))) as Vec3, max: [0, 1, 2].map((i) => Math.max(...q.map((r) => r[i]!))) as Vec3 };
+  };
+  const d0 = doos(y.gevouwen);
+  if (d0.max[1] - d0.min[1] > 0.5) return g0;
+  // (hoe ver de lucht rondom niet gelijk is, in x en in z)
+  const scheef = (d: { min: Vec3; max: Vec3 }) => Math.abs(h.max[0] - h.min[0] - (d.max[0] - d.min[0]) - (h.max[2] - h.min[2] - (d.max[2] - d.min[2])));
+  const kwart = matMaal(draaiMat(maal(plus(d0.min, d0.max), 0.5), [0, 1, 0], Math.PI / 2), y.gevouwen);
+  const m = scheef(doos(kwart)) < scheef(d0) - 0.5 ? kwart : y.gevouwen;
+  const d = doos(m);
+  const af = [0, 2].map((i) => (h.min[i]! + h.max[i]! - d.min[i]! - d.max[i]!) / 2);
+  const schuif: Mat = [1, 0, 0, af[0]!, 0, 1, 0, 0, 0, 0, 1, af[1]!];
+  return [{ ...y, gevouwen: matMaal(schuif, m) }];
+}
+
+/**
  * Stap G, tweede lezing (0.9.5, blinde lezer G-17; LN1, BK1): de omslagen van de band om een losse bak met een lade. De
  * vouwreeks weegt "plat om" (180°) en "haaks" (90°) hier even zwaar. De onderste omslag gaat haaks onder de bodem (niet door de
  * bodem heen langs de binnenkant van de wand); de zijomslag van de opening gaat haaks om de kopse kant van de wand
- * ernaast naar binnen (niet door die wand naar buiten).
+ * ernaast naar binnen (niet door die wand naar buiten). Slot (controle C; H2, B7): de overlap van 5 gaat haaks om de hoek
+ * op de volgende wand; ligt daar de opening, dan vouwde zij plat om de kop van de wand naar binnen.
  */
-function bandOmslagen(g0: Geplaatst[], karton: Blok3D[]): Geplaatst[] {
+function bandOmslagen(g0: Geplaatst[], karton: Blok3D[], u: Uitslagdeel): Geplaatst[] {
   const h = omhulling(karton);
   const m0: Vec3 = maal(plus(h.min, h.max), 0.5);
   const perId = new Map(g0.map((y) => [y.paneel.id, y]));
@@ -1431,12 +1510,13 @@ function bandOmslagen(g0: Geplaatst[], karton: Blok3D[]): Geplaatst[] {
     const mee = o && nieuw.get(o.paneel.id);
     if (mee) nieuw.set(y.paneel.id, mee);
     uit.set(y.paneel.id, mee ? { ...y, gevouwen: matMaal(mee, y.gevouwen) } : y);
-    if (!o || !y.scharnier || mee || graden(y.hoek) < 175) continue;
+    const overlap = isOverlap(y.paneel, u) && !u.drieWanden && !!o && !o.ouder && graden(y.hoek) > 135;
+    if (!o || !y.scharnier || mee || (graden(y.hoek) < 175 && !overlap)) continue;
     const [a, e] = [matPunt(o.gevouwen, lokaal(y.scharnier.van)), matPunt(o.gevouwen, lokaal(y.scharnier.naar))];
     const pts = y.paneel.punten.map((p) => matPunt(y.gevouwen, lokaal(p)));
     const onder = Math.abs(a[1] - h.min[1]) < 0.5 && Math.abs(e[1] - h.min[1]) < 0.5;
     const eruit = pts.some((q) => [0, 2].some((i) => q[i]! < h.min[i]! - 3 || q[i]! > h.max[i]! + 3));
-    if (!onder && !eruit) continue;
+    if (!onder && !eruit && !overlap) continue;
     // (haaks: de kant op waar het midden van de bak ligt)
     const as = eenheid(min(e, a));
     const c0 = midden(y.paneel.punten.map((p) => matPunt(o.gevouwen, lokaal(p))));
@@ -1490,7 +1570,8 @@ function plankOpVel(beelden: Beeld[], g0: Geplaatst[], karton: Blok3D[], vel: Be
   leg.zin = zin("beeld.plankOpVel", { plaat: plank.code, code });
   leg.noemt = [plank.code, code];
   leg.delen = delenVan(boven, () => "actie");
-  leg.papier = vel.map(draai);
+  // (slot van stap G, blinde lezer G-28: het vrije deel van het vel draagt zijn code, niet "omslag")
+  leg.papier = vel.map(draai).map((q) => (q.rol === "omslag" ? { ...q, code } : q));
   delete leg.actieNaam;
   leg.beweging = { actie: [plank.id], richting: [0, -1, 0], afstand: TIL, begin: middenVan(boven), eind: middenVan([plank]) };
   const vp = voorPunt(boven, [0, -1, 0]);

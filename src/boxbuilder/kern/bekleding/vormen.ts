@@ -270,7 +270,10 @@ export function strookRondom(
   if (sneden.length) strook.sneden = sneden.map((l) => ({ van: { x: l.van.x, y: l.van.y }, naar: { x: l.naar.x, y: l.naar.y } }));
   if (onder === "verborgen") return [strook];
   // H2: losse bodem 1 mm kleiner rondom, op de grootste maat (F5)
-  return [strook, bouwBodem(laag, "strook", Math.max(alle[0], alle[2]), Math.max(alle[1], alle[3]))];
+  // LK1 (slot van stap G, controle E): ontbreekt een wand (`weg`), dan ligt de bodem A daar bloot, zonder de dikte van die
+  // wand: het bodemvel is aan die kant t korter (1 kleiner dan de onderkant, rondom)
+  const [kL, kW] = wegOp ? (wegOp.wand === "voor" || wegOp.wand === "achter" ? [0, t] : [t, 0]) : [0, 0];
+  return [strook, bouwBodem(laag, "strook", Math.max(alle[0], alle[2]) - kL, Math.max(alle[1], alle[3]) - kW)];
 }
 
 /** H2 stuk per stuk met een eigen maat per wand (F5). Zonder verschil precies `bouwStukPerStuk`. */
