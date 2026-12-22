@@ -254,6 +254,8 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     };
     // LK1, GV3 (herstel na de controle van stap G, P2, G-11): de mal onder elke ladeplank, met haar hoogte in het beeld
     const mallen = ladeplankMallen(c, eind, naam);
+    // (stap H, paginacontrole: komt de bovenplaat in hetzelfde beeld, dan noemt de zin haar ook; zij heeft geen mal)
+    const metBoven = mallen.length > 0 && eind.some((z) => c.r.modulair?.ladeplanken?.some((lp) => lp.blok === z.id && lp.soort === "boven"));
     const baan = vast ?? vrijeBaan(eind, rest, s.open);
     if ("fout" in baan) throw new Error(`HM2: ${baan.fout} voor ${s.id}`);
     const begin = verplaats(eind, maal(baan.weg, baan.afstand));
@@ -358,7 +360,7 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     b.richtlijnen = richtlijnen(begin, eind, naar);
     if (mallen.length) {
       // (de mal staat al op de bodem; een plank die op een andere ladeplank komt, krijgt haar mal in het volgende beeld)
-      b.zin = zin("beeld.ladeplankOpMal", { m: [...new Set(mallen.map((m) => g(m.hoogte)))].join(" / ") }, { actie: naam });
+      b.zin = zin(metBoven ? "beeld.ladeplankOpMalBoven" : "beeld.ladeplankOpMal", { m: [...new Set(mallen.map((m) => g(m.hoogte)))].join(" / ") }, { actie: naam });
       const eerste = mallen[0]!;
       b.delen.push(...delenVan([eerste.blok], () => "rest"));
       // (slot van stap G, blinde lezer G-29: de lezer kende het grijze strookje niet: het heeft nu zijn naam)
@@ -408,7 +410,7 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
       cc.delen.push(...delenVan(mallen.map((m) => m.blok), () => "rest"));
       cc.maten.push(...mallen.map((m) => m.maat));
       cc.namen = [...(cc.namen ?? []), ...mallen.map((m) => ({ blokken: [m.blok.id], rol: "mal" }))];
-      cc.zin = zin("beeld.ladeplankAan", { m: [...new Set(mallen.map((m) => g(m.hoogte)))].join(" / ") }, { actie: naam });
+      cc.zin = zin(metBoven ? "beeld.ladeplankAanBoven" : "beeld.ladeplankAan", { m: [...new Set(mallen.map((m) => g(m.hoogte)))].join(" / ") }, { actie: naam });
     }
     const top = middenVan(eind);
     const h = omhulling(eind);
@@ -595,6 +597,18 @@ function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[
   // LN1 (0.9.5): een lade in een losse bak schuift in een vak van die bak: de zin noemt de bak
   const gastIn = lades.map((l) => c.r.modulair?.lades?.find((x) => x.exemplaren.some((e) => e.pad === l.id))?.gastheer).find((x) => x && x !== "bak");
   const inBak = (sleutel: string) => (gastIn ? `${sleutel}In` : sleutel);
+  // LK1, V443 (0.9.5, stap H; paginacontrole): bij lades boven elkaar aan dezelfde kant is "vak 1" niet genoeg: de zin noemt
+  // ook het niveau, zoals het venster ("vak 1 · niveau 2"). Andere lades: zoals het was (G22)
+  const exemplaren = (c.r.modulair?.lades ?? []).flatMap((x) => x.exemplaren.map((e) => ({ ...e, gast: x.gastheer })));
+  const niveauVan = (blokken: Blok3D[]): string | undefined => {
+    const hier = lades.filter((l) => l.vrijVanDeksel && blokken.some((b) => l.blokken.includes(b.id))).flatMap((l) => exemplaren.filter((e) => e.pad === l.id));
+    if (!hier.some((e) => exemplaren.some((y) => y.vak === e.vak && y.kant === e.kant && y.gast === e.gast && y.niveau !== e.niveau))) return undefined;
+    return opsomming([...new Set(hier.map((e) => String(e.niveau)))].sort());
+  };
+  const metNiveau = (sleutel: string, nr: string, blokken: Blok3D[]): [string, Record<string, string>] => {
+    const niveau = gastIn ? undefined : niveauVan(blokken);
+    return niveau ? [`${sleutel}Niveau`, { nr, niveau }] : [inBak(sleutel), { nr }];
+  };
   const metGast = (s: Record<string, string>) => (gastIn ? { ...s, gastheer: `gastheer.${gastIn}` } : s);
   const [leg, ligt] = vals ? ["beeld.valsLeg", "beeld.valsLigt"] : losseWand ? ["beeld.losseWandZak", "beeld.losseWandStaat"] : ["beeld.dekseltjeLeg", "beeld.dekseltjeLigt"];
   lades.forEach((l, i) => {
@@ -625,7 +639,8 @@ function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[
     const nr = opsomming(gr.nrs);
     // de lades die al in zitten, staan in hun vak; de lades die nog komen, vóór hun vak
     const andere = groepen.flatMap((x, j) => (j < i ? x.blokken : j > i ? voorVan[j]!.voor : []));
-    const a = uit.voeg({ soort: "schuiven", zin: zin(dekseltjes || losseWand ? leg : inBak("beeld.schuifVoor"), { nr }, metGast({ actie: wie })), noemt: [wie], delen: [...delenVan(rest, () => "gastheer"), ...delenVan(andere, () => "rest"), ...delenVan(voor, () => "actie")], ...(losseWand ? {} : { vak: { punten: vakVoor(gr.blokken, gr.r), nummer: nr } }) });
+    const voorZin: [string, Record<string, string>] = dekseltjes || losseWand ? [leg!, { nr }] : metNiveau("beeld.schuifVoor", nr, gr.blokken);
+    const a = uit.voeg({ soort: "schuiven", zin: zin(...voorZin, metGast({ actie: wie })), noemt: [wie], delen: [...delenVan(rest, () => "gastheer"), ...delenVan(andere, () => "rest"), ...delenVan(voor, () => "actie")], ...(losseWand ? {} : { vak: { punten: vakVoor(gr.blokken, gr.r), nummer: nr } }) });
     a.beweging = { actie: gr.blokken.map((b) => b.id), richting: maal(gr.r, -1), afstand: d, begin: middenVan(voor), eind: middenVan(gr.blokken) };
     // V336, MR25 (KH5a): een valse bodem en een losse wand gaan diep in hun vak: de wanden die ze bedekken, zijn laag afgesneden
     if (vals || losseWand) Object.assign(a, { inBak: true, vanBinnen: true });
@@ -681,12 +696,12 @@ function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[
       // Slot van stap G (blinde lezer G-27): in een losse bak las de dichte lade als een los front. Zij steekt nog een stuk
       // uit (de zijden en de bodem zijn te zien) en de pijl duwt haar erin. Andere lades: zoals het was
       const inVak = inLosseBak ? verplaats(gr.blokken, maal(gr.r, Math.min(40, (voorVan[i]!.d - 15) / 3))) : gr.blokken;
-      const inBeeld = uit.voeg({ soort: "schuiven", zin: zin(inBak("beeld.schuif"), { nr }, metGast({ actie: wie })), noemt: [wie], delen: [...delenVan(rest, () => "rest"), ...delenVan(andere, () => "rest"), ...delenVan(inVak, rol)], ...(c.stap.meetNa && !inLosseBak ? { symbolen: [{ soort: "meetNa" as const }] } : {}) });
+      const inBeeld = uit.voeg({ soort: "schuiven", zin: zin(...metNiveau("beeld.schuif", nr, gr.blokken), metGast({ actie: wie })), noemt: [wie], delen: [...delenVan(rest, () => "rest"), ...delenVan(andere, () => "rest"), ...delenVan(inVak, rol)], ...(c.stap.meetNa && !inLosseBak ? { symbolen: [{ soort: "meetNa" as const }] } : {}) });
       inBeeld.doel = voorkant(inVak);
       inBeeld.zonderGeest = true;
       const f0 = pijlOp(inVak);
       inBeeld.pijlen.push({ soort: "recht", van: plus(f0, gr.r), naar: f0, vast: "eind" });
-      const loopt = uit.voeg({ soort: "schuiven", zin: zin(inBak("beeld.ladeLoopt"), { nr }, metGast({ actie: wie })), noemt: [wie], delen: [...delenVan(rest, () => "rest"), ...delenVan(andere, () => "rest"), ...delenVan(half, rol)] });
+      const loopt = uit.voeg({ soort: "schuiven", zin: zin(...metNiveau("beeld.ladeLoopt", nr, gr.blokken), metGast({ actie: wie })), noemt: [wie], delen: [...delenVan(rest, () => "rest"), ...delenVan(andere, () => "rest"), ...delenVan(half, rol)] });
       loopt.doel = voorkant(half);
       loopt.zonderGeest = true;
       const f1 = pijlOp(half);

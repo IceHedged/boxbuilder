@@ -144,7 +144,7 @@ export interface VlakExtra {
   schotten?: Schotpapier[];
   /** BK2: front van de lade(s). */
   /** V109 (voorlopig V139): `boog` = de halve maan in de bovenrand van het front (midden vanaf links, straal). */
-  front?: { lengte: number; hoogte: number; tf: number; aantal: number; boog?: { midden: number; straal: number } };
+  front?: { lengte: number; hoogte: number; tf: number; aantal: number; boog?: { midden: number; straal: number }; /** FP3 (0.9.5): dit vel hoort bij de frontplaat van een lade. */ frontplaat?: true };
   /** O5: alle lades samen (G2). */
   /** `blokken`, `front`: de platen van deze lade (BR1, N56: het doel van het vel van deze lade). */
   lades?: { lengte: number; diepte: number; hoogte: number; blokken?: string[]; front?: string }[];
@@ -205,7 +205,7 @@ export interface VlakExtra {
   /** VK1 (plan 0.6.1): kraag van de veelhoekbak: n delen van breedte w, spleet g, kraaghoogte kh, dikte t. */
   veelhoekKraag?: { n: number; w: number; g: number; kh: number; t: number };
   /** 6.1 (plan 0.6.1): legplanken (lengte, diepte, dikte, aantal). */
-  legplank?: { lengte: number; diepte: number; t: number; aantal: number };
+  legplank?: { lengte: number; diepte: number; t: number; aantal: number; /** LK1 (0.9.5): ladeplanken: het vel heet daarnaar (V443). */ lade?: true };
   /** H19.4, BK4: polygoondelen met omslag per rand (nieuwe templates van 0.4). */
   polygonen?: PolyDeel[];
 }

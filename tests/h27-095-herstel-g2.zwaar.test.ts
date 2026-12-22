@@ -74,8 +74,9 @@ describe("G-13 (P1): de frontplaat hangt los voor de wand; de maat staat in het 
 describe("G-11 (P2): een ladeplank staat op haar mal, met de hoogte in het beeld (LK1, GV3)", () => {
   it.each([["ladekastje", 1], ["lade-008", 1], ["lade-031", 2]] as [string, number][])("%s", (naam, n) => {
     const bs = beelden(naam, /^samen\.legplankenPlaatsen/);
-    const op = bs.find((b) => b.zin.sleutel === "beeld.ladeplankOpMal")!;
-    const aan = bs.find((b) => b.zin.sleutel === "beeld.ladeplankAan")!;
+    // (stap H, paginacontrole: komt de bovenplaat in hetzelfde beeld, dan noemt de zin haar ook: `…Boven`)
+    const op = bs.find((b) => ["beeld.ladeplankOpMal", "beeld.ladeplankOpMalBoven"].includes(b.zin.sleutel))!;
+    const aan = bs.find((b) => ["beeld.ladeplankAan", "beeld.ladeplankAanBoven"].includes(b.zin.sleutel))!;
     expect(op.delen.filter((d) => d.blok.groep === "mal")).toHaveLength(1);
     expect(aan.delen.filter((d) => d.blok.groep === "mal")).toHaveLength(n);
     expect(aan.maten).toHaveLength(n);

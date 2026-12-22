@@ -7,7 +7,7 @@ import { zetVouwsymbolen } from "./vouw";
 import { nummerPijlen } from "./pijlnummers";
 import { berekenPapier } from "../bekleding/papier";
 import { toewijzing } from "../bekleding/toewijzing";
-import { handleidingBlokken, LATER_GROEPEN, handleidingStappen, handleidingVlakken, type HStap } from "../handleiding";
+import { handleidingBlokken, LATER_GROEPEN, handleidingStappen, handleidingVlakken, isFrontplaat, type HStap } from "../handleiding";
 import { standaardInstellingen, type Ontwerp } from "../ontwerp";
 import { eigenBlokken, kantelen, kantelMat, lidSleutel, omdraaien, onderdelenVan, openZijkant } from "../onderdelen";
 import { omhulling, transformeer, type Blok3D, type Vec3 } from "../ruimte";
@@ -545,6 +545,8 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
     }
   }
   const hulp: Tekst[] = [];
+  // FP3 (0.9.5, stap H; paginacontrole): het "skelet" van een frontplaat is één plaat op maat: geen lijm en geen winkelhaak
+  const frontSkelet = s.soort === "bouw" && isFrontplaat(c.onderdelen, s.onderdeel);
   // H29, IZ2, IZ10 (bouwplan 0.8.7): het vel vouwkarton van de inzet, met de maat van de uitslag
   const inzet = s.soort === "vouwkarton" ? inzetVan(c) : undefined;
   if (inzet) {
@@ -560,7 +562,7 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
   // HS8, V57 (bouwplan 0.8.7): ook "lade passen" in de oudere templates: schuiven, geen lijm
   // H28, MF2, MF3 (0.9.0, V259): zelfklevende folie op het papier: geen lijm
   else if (s.magneet && r0.magneet?.paar === "folie" && r0.magneet.opPapier) hulp.push(zin("hulp.vouwbeen"));
-  else if (s.soort !== "klaar" && !((sv) => sv?.cel || sv?.blijftIn || sv?.id.startsWith("ladePassen"))(c.samenvoegingen.find((x) => x.id === s.samenvoeging))) hulp.push(zin("hulp.lijm"));
+  else if (s.soort !== "klaar" && !((sv) => sv?.cel || sv?.blijftIn || sv?.id.startsWith("ladePassen"))(c.samenvoegingen.find((x) => x.id === s.samenvoeging)) && !frontSkelet) hulp.push(zin("hulp.lijm"));
   // H27.27, SPI2, SPI3 (0.9.4): de stap van de acrylspiegel noemt haar maat (l × b × d, zoals de stuklijst)
   if (s.soort === "greep" && s.greep === "acrylspiegel") {
     const a = c.alle.find((b) => s.nieuw.includes(b.id));
@@ -572,7 +574,9 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
     }
   }
   if (s.soort === "bekleed" || s.soort === "scharnieren" || s.scharnieren.length) hulp.push(zin("hulp.vouwbeen"));
-  if (s.soort === "bouw") hulp.push(zin("hulp.winkelhaak"));
+  if (s.soort === "bouw" && !frontSkelet) hulp.push(zin("hulp.winkelhaak"));
+  // FP3, N10 (0.9.5, stap H): "Knip de hoeken af": het mes (de kast van oudere kaarten blijft, PH-095-2, G22)
+  if (s.soort === "bekleed" && isFrontplaat(c.onderdelen, s.onderdeel)) hulp.push(zin("hulp.mes"));
   if (kraft) hulp.push(zin("hulp.kraft", { maat: `${g(kraft.b)} × ${g(kraft.h)}` }));
   if (s.drogen) hulp.push(zin("hulp.gewicht"));
   // LK1, GV3 (0.9.5): legplanken plaatsen in de modulaire doos: de mal met haar maat (uit de hulpmiddelen; O5 blijft, G22)

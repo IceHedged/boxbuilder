@@ -4,6 +4,7 @@
 // vlak (HL5), scharnieren (HL6), sluiting en lusjes (HL7), herhaling (HL8), dekkingstest (HL9), volgordetest (BV6).
 // Geen DOM.
 import type { Bekledingsvlak } from "./bekleding/vlakken";
+import { vlakZonderBlok } from "./bekleding/velnaam";
 import { alleVlakken, toewijzing } from "./bekleding/toewijzing";
 import type { Ontwerp } from "./ontwerp";
 import { alleBlokken, eigenBlokken, kantelen, omdraaien, onderdelenVan, openZijkant, opTafel, vlakFase, type Onderdeel, type Samenvoeging } from "./onderdelen";
@@ -595,12 +596,11 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
     const eigen = x.scharnieren.map((id) => scharnierPer.get(id)!).filter(Boolean);
     // LN1 (0.9.5): de strook boven of onder de opening in een wand van een losse bak heeft de wand in haar id
     // ("spiegel.strook.MC1b.rechts.boven.binnen"); haar naam is die van de strook in de doos (BC12: geen intern id)
-    const vlakNaam = (id: string) => id.replace(/^spiegel\.strook\.[^.]+\.(voor|achter|links|rechts)\.(boven|onder)\.binnen$/, "spiegel.strook.$1.$2.binnen");
     // K14, TS4 (plan 0.8.1, P5, O12): het vlak van één lade ("lade2.buiten") heet in de kop "Lade buiten 2", zoals in de app
     const genummerd = (v: Bekledingsvlak) => /^(lade|bak)(\d+)\.(.+)$/.exec(v.id);
     const vlakKop = (v: Bekledingsvlak, basis: string, n: number): Tekst =>
       n > 1 && genummerd(v) ? { sleutel: `${basis}VlakNr`, sleutels: { ...naam(x), vlak: `vlak.${genummerd(v)![1]}.${genummerd(v)![3]}` }, waarden: { nr: genummerd(v)![2]! } } :
-      n > 1 ? { sleutel: `${basis}Vlak`, sleutels: { ...naam(x), vlak: `vlak.${vlakNaam(v.id)}` } } : { sleutel: basis, sleutels: naam(x) };
+      n > 1 ? { sleutel: `${basis}Vlak`, sleutels: { ...naam(x), vlak: `vlak.${vlakZonderBlok(v.id)}` } } : { sleutel: basis, sleutels: naam(x) };
     // H29, IZ10 (bouwplan 0.8.7): een inzet heeft geen skelet: snijden, rillen, vouwen en lijmen in één stap
     if (f === 1 && x.soort === "inzet") stap(x, 1, { id: `${x.id}.maken`, soort: "vouwkarton", kop: { sleutel: "hkop.inzet", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.inzet" }, bouw: [], codes: [], scharnieren: [], nieuw: x.exemplaren[0] ?? x.blokken });
     // HS17, V207 (O2): een steun of een richel is een losse plaat (zij raken elkaar niet): geen skelet, ook zonder papier.
@@ -739,6 +739,8 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
     if (s.soort === "greep" && s.greep === GROEP_KNOP) return;
     // H28, MF2, MF3 (0.9.0, V259): zelfklevende folie op het papier: geen lijm, geen droogtijd
     if (s.magneet && r.magneet?.paar === "folie" && r.magneet.opPapier) return;
+    // FP3 (0.9.5, stap H; paginacontrole): het "skelet" van een frontplaat is één losse plaat: geen lijm, geen droogtijd
+    if (s.soort === "bouw" && isFrontplaat(onderdelen, s.onderdeel)) return;
     const sv = s.samenvoeging ? samenvoegingen.find((x) => x.id === s.samenvoeging) : undefined;
     if (sv && sv.verbinding === "schuif") return;
     const lang = (sv?.verbinding === "lijm") || (s.vlak !== undefined && perVlak.get(s.vlak)?.type === "kast-buiten");
@@ -747,7 +749,9 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
       return;
     }
     const hier = s.onderdeel ?? sv?.delen.at(-1);
-    const volgende = uit.slice(i + 1).find((x) => x.onderdeel && x.onderdeel !== hier);
+    // (FP3, stap H: bij "frontplaat passen" droogt ook de lade zelf: "ga intussen verder met" noemt die lade niet)
+    const droogt = !!sv && isFrontplaat(onderdelen, sv.delen.at(-1));
+    const volgende = uit.slice(i + 1).find((x) => x.onderdeel && x.onderdeel !== hier && !(droogt && sv!.delen.includes(x.onderdeel)));
     const x = volgende ? onderdelen.find((d) => d.id === volgende.onderdeel) : undefined;
     s.drogen = x ? { sleutel: "drogen.langVerder", sleutels: { onderdeel: x.naam ?? `onderdeel.${x.id}` } } : { sleutel: "drogen.lang" };
   });
@@ -756,6 +760,9 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
 }
 
 // ------------------------------------------------------------------ aanzicht (AZ1–AZ3, OD2, OD3)
+
+/** FP1 (0.9.5): dit onderdeel is de frontplaat van een lade. */
+export const isFrontplaat = (onderdelen: readonly Onderdeel[], id: string | undefined): boolean => !!id && onderdelen.find((x) => x.id === id)?.lid === "lid.frontplaat";
 
 /** AZ2: de scharnieren die helemaal binnen een onderdeel liggen (de klep van de binnendoos van D7). */
 function eigenDraaiing(r: TemplateResultaat, x: Onderdeel): string[] {

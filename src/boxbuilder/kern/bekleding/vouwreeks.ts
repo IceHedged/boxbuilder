@@ -370,7 +370,7 @@ export function panelen(u: Uitslagdeel): { panelen: Paneel[]; scharnieren: { a: 
 interface Lichaam {
   vlakken: { n: Vec3; c: number }[];
   /** Een prisma met een inspringende rand: de omtrek in het vlak van de kap (assen e1, e2) en de twee kappen. */
-  omtrek?: { e1: Vec3; e2: Vec3; punten: Punt[]; kappen: { n: Vec3; c: number }[] };
+  omtrek?: { e1: Vec3; e2: Vec3; punten: Punt[]; kappen: { n: Vec3; c: number }[]; min: Punt; max: Punt };
 }
 
 const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -399,12 +399,16 @@ function lichaamVan(b: Blok3D): Lichaam {
       if (k > 1e-6) plus++;
       else if (k < -1e-6) minT++;
     }
-    if (plus && minT) uit.omtrek = { e1, e2, punten: p2, kappen: uit.vlakken.slice(0, 2) };
+    if (plus && minT) uit.omtrek = { e1, e2, punten: p2, kappen: uit.vlakken.slice(0, 2), min: { x: Math.min(...p2.map((q) => q.x)), y: Math.min(...p2.map((q) => q.y)) }, max: { x: Math.max(...p2.map((q) => q.x)), y: Math.max(...p2.map((q) => q.y)) } };
   }
   return uit;
 }
 
-/** Afstand van een punt tot het skelet: buiten = afstand, binnen = 3 × de diepte (straf). */
+/**
+ * Afstand van een punt tot het skelet: buiten = afstand, binnen = 3 × de diepte (straf).
+ * Stap H (0.9.5, RS2): een lichaam dat al verder ligt dan het beste (een van zijn vlakken, of de rechthoek om zijn omtrek)
+ * wordt overgeslagen. De uitkomst is dezelfde (G15); een bakje met een duimuitsparing rekende vier keer zo lang.
+ */
 function afstand(p: Vec3, lichamen: Lichaam[]): number {
   let best = Infinity;
   for (const l of lichamen) {
@@ -412,6 +416,8 @@ function afstand(p: Vec3, lichamen: Lichaam[]): number {
     if (l.omtrek) {
       const { e1, e2, punten, kappen } = l.omtrek;
       const [x, y] = [dot(p, e1), dot(p, e2)];
+      const { min, max } = l.omtrek;
+      if (Math.max(min.x - x, x - max.x, min.y - y, y - max.y, dot(kappen[0]!.n, p) - kappen[0]!.c, dot(kappen[1]!.n, p) - kappen[1]!.c) > best + 1e-9) continue;
       let rand = Infinity;
       for (let i = 0; i < punten.length; i++) {
         const a = punten[i]!;
@@ -426,7 +432,10 @@ function afstand(p: Vec3, lichamen: Lichaam[]): number {
       for (const v of kappen) sd = Math.max(sd, dot(v.n, p) - v.c);
     } else {
       sd = -Infinity;
-      for (const v of l.vlakken) sd = Math.max(sd, dot(v.n, p) - v.c);
+      for (const v of l.vlakken) {
+        sd = Math.max(sd, dot(v.n, p) - v.c);
+        if (sd > best) break;
+      }
     }
     best = Math.min(best, sd >= 0 ? sd : -3 * sd);
   }
@@ -1007,7 +1016,13 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
         // (alleen een vouw van meer dan 135° kan terugvouwen; een smalle strook die 90° om een rand gaat, de bovenrand
         // van een schot, heeft zijn midden op de rand van de ouder en telde anders aan één kant als "terug")
         const terug = (soort !== "schot" || Math.abs(hoek) > Math.PI * 0.75) && !smalleRand && Math.abs(cm[1]) < opties0.t * 0.75 && binnenVeelhoek(perId.get(id)!.punten, cm[0], cm[2]) ? 5 : 0;
-        const score = monsters.reduce((sum, p) => sum + afstand(matPunt(m, p), lichamen), 0) / monsters.length + 0.02 * Math.abs(hoek) + terug;
+        // (RS2: elke afstand is ≥ 0: is het gemiddelde nu al slechter dan het beste, dan verandert de rest niets)
+        let som = 0;
+        for (const p of monsters) {
+          som += afstand(matPunt(m, p), lichamen);
+          if (som / monsters.length > best.score) return;
+        }
+        const score = som / monsters.length + 0.02 * Math.abs(hoek) + terug;
         if (score < best.score - 1e-6) best = { score, m, hoek };
       };
       // H2.1: in kastlinnen zijn de hulplijnen de randen van de spleten; daar vouwt niets

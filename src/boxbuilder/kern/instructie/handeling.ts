@@ -194,7 +194,7 @@ export const SYMBOLEN_EXTRA: readonly SymboolSoort[] = ["merk", "halveSlag", "ri
  * houdt de winkelhaak. FP3 (0.9.5): de maat van de frontplaat tegen de opening; LN1: de lade loopt in de losse bak (nieuwe zinnen: geen oud
  * beeld verandert).
  */
-export const PROEF_ZINNEN: readonly string[] = ["beeld.bakPast", "beeld.bakPast2", "beeld.bakkenPassen", "beeld.bakkenPassen2", "beeld.zitOp", "beeld.ladeLoopt", "beeld.proef", "beeld.magneetProef", "beeld.folieProef", "beeld.folieProefDicht", "beeld.vangerProef", "beeld.inzetControle", "beeld.inzetVoorwerp", "beeld.inzetVoorwerpen", "beeld.frontplaatMaat", "beeld.frontplaatMaatVol", "beeld.ladeLooptIn"];
+export const PROEF_ZINNEN: readonly string[] = ["beeld.bakPast", "beeld.bakPast2", "beeld.bakkenPassen", "beeld.bakkenPassen2", "beeld.zitOp", "beeld.ladeLoopt", "beeld.proef", "beeld.magneetProef", "beeld.folieProef", "beeld.folieProefDicht", "beeld.vangerProef", "beeld.inzetControle", "beeld.inzetVoorwerp", "beeld.inzetVoorwerpen", "beeld.frontplaatMaat", "beeld.frontplaatMaatVol", "beeld.ladeLooptIn", "beeld.ladeLooptNiveau"];
 /**
  * PN3, V279 (bouwplan 0.9, stap G, blinde lezer G-3): op een kaart met `herzien` is ook de proef van pen en lus ("Sluit
  * de doos: de lus gaat over de pen") een proef met het symbool "controleer". De oude kaarten houden hun beeld (G22).
@@ -369,6 +369,11 @@ export interface Beeld {
    * zo staat zij niet in het beeldmodel en blijft een beeld dat 60 % haalt gelijk (DI6).
    */
   kiesZicht?: true;
+  /**
+   * Stap H (0.9.5, paginacontrole P1; BC2): bij `kiesZicht`: het zicht op een fijn raster. Een flap van 2,5 mm valt anders
+   * tussen de vakjes: geen wand werd doorzichtig en de flap was niet te zien. Gaat na het kiezen weg, zoals `kiesZicht`.
+   */
+  fijnZicht?: true;
   /**
    * V428 (ronde 0.9.3, versie 0.9.4, stap G; O-094-10): haalt het beeld binnen in de bak geen 60 % als de geest afdekt
    * (BC2b), dan worden de delen die het doel het meest bedekken één voor één laag afgesneden, ook onder de grens van

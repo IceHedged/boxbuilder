@@ -62,7 +62,7 @@ export function bouwLadeplanken(cellen: LadeCel[], uit: ModuleDelen, t: number, 
     uit.bekleding.push(
       vlak(k === 0 ? "legplank" : `legplank${k + 1}`, "binnen", "legplank", { Lo: s.lengte, Wo: s.breedte, Ho: t }, s.ids.map((id) => ({ id, zijde: "buiten" as const, alleen: ["boven", "onder", s.kant] as Zijde6[] })), "legplankBekleden", {
         zichtbaar: "open",
-        extra: { legplank: { lengte: s.lengte, diepte: s.breedte, t, aantal: s.ids.length } },
+        extra: { legplank: { lengte: s.lengte, diepte: s.breedte, t, aantal: s.ids.length, lade: true } },
       }),
     );
   });

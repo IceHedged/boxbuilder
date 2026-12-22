@@ -170,7 +170,8 @@ describe("LK1: bouwen (de ladeplank LG, de bovenplaat, de mal, het vel, één op
   it("het vel om de plank: boven, onder en de zichtbare kant (zoals het vlak legplank van O5)", () => {
     const v = r.bekleding.find((x) => x.id === "legplank")!;
     expect(v.type).toBe("legplank");
-    expect(v.extra?.legplank).toEqual({ lengte: 159.5, diepte: 124.5, t, aantal: 3 });
+    // (stap H, paginacontrole: `lade` geeft het vel de naam "Ladeplank" in plaats van "Legplank"; de maten zijn gelijk)
+    expect(v.extra?.legplank).toEqual({ lengte: 159.5, diepte: 124.5, t, aantal: 3, lade: true });
     expect(v.blokken.map((b) => [b.id, b.alleen])).toEqual(lg().map((b) => [b.id, ["boven", "onder", "voor"]]));
   });
   it("de invarianten gelden (INV1–INV7)", () => {

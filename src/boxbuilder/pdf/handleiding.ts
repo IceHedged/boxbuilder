@@ -11,6 +11,7 @@ import { tegelsMetInhoud, verdeelInTegels } from "../kern/tegels";
 import { inhoudVan, overzichtSvg, tegelSvg, type TegelTeksten } from "../teken/tegel";
 import { snijoverzichtPagina, voorbladTemplate, type HandleidingTeksten, type PapierInfo, type VouwkartonInfo } from "../teken/handleiding";
 import { berekenVouwkarton, vouwkartonVan } from "../kern/vouwkarton";
+import { plaatSleutel, vlakZonderBlok } from "../kern/bekleding/velnaam";
 import { berekenPapier } from "../kern/bekleding/papier";
 import { werkstukBlokken } from "../kern/handleiding";
 import { standVan } from "../kern/stand";
@@ -77,9 +78,15 @@ export function laagNaam(tk: HandleidingTeksten, laag: string): string {
   if (nr) return `${laagNaam(tk, `${nr[1]}.${nr[3]}`)} ${nr[2]}`;
   const tekst = tk.t(`laag.${laag}`);
   if (tekst !== `laag.${laag}`) return tekst;
-  const vlak = tk.t(`vlak.${laag}`);
-  return vlak !== `vlak.${laag}` ? vlak : laag;
+  const vlak = tk.t(`vlak.${vlakZonderBlok(laag)}`);
+  return vlak !== `vlak.${vlakZonderBlok(laag)}` ? vlak : laag;
 }
+
+/** De naam van het vlak in de titel van een vel (0.9.5: een ladeplank en een frontplaat heten naar hun plaat). */
+const velNaam = (tk: HandleidingTeksten, d: PapierDeel | undefined): string => {
+  const plaat = d && plaatSleutel(d);
+  return plaat ? tk.t(plaat) : laagNaam(tk, d?.laag ?? "");
+};
 
 /**
  * H6: aftekentekening per vel (of per deel zonder velmaat) van elke papiersoort, ook linnen (H16.5);
@@ -135,12 +142,12 @@ export function papierPaginas(papier: PapierResultaat[], tk: HandleidingTeksten,
         r.status === "geen-maat"
           ? tk.t("afteken.deel", {
               soort: r.papier.naam,
-              deel: `${a.delen[0]?.label ?? ""} ${laagNaam(tk, a.delen[0]?.deel.laag ?? "")} – ${a.delen[0] ? uitslagdeelNaam(tk, a.delen[0].deel, ht6) : ""}`,
+              deel: `${a.delen[0]?.label ?? ""} ${velNaam(tk, a.delen[0]?.deel)} – ${a.delen[0] ? uitslagdeelNaam(tk, a.delen[0].deel, ht6) : ""}`,
               breedte: tk.g(a.vel.breedte),
               hoogte: tk.g(a.vel.hoogte),
             })
           : tk.t("afteken.vel", { soort: r.papier.naam, nr: String(i + 1), totaal: String(lijstA.length), breedte: tk.g(a.vel.breedte), hoogte: tk.g(a.vel.hoogte) });
-      const namen = new Map(a.delen.map((d) => [d.label, `${laagNaam(tk, d.deel.laag)} – ${uitslagdeelNaam(tk, d.deel, ht6)}`]));
+      const namen = new Map(a.delen.map((d) => [d.label, `${velNaam(tk, d.deel)} – ${uitslagdeelNaam(tk, d.deel, ht6)}`]));
       if (druk) {
         // P2, P5: tegels met inhoud, en een overzichtspagina met het tegelraster
         const ind = verdeelInTegels(a.vel);

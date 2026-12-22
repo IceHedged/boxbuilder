@@ -319,7 +319,7 @@
       "laag": "lade1.front",
       "label": "P6",
       "methode": "rechthoek",
-      "naam": "front"
+      "naam": "frontplaat"
      },
      {
       "b": 334,
@@ -335,7 +335,7 @@
       "laag": "lade2.front",
       "label": "P8",
       "methode": "rechthoek",
-      "naam": "front"
+      "naam": "frontplaat"
      }
     ],
     "id": "p1",
@@ -422,7 +422,7 @@
       "laag": "legplank",
       "label": "P14",
       "methode": "rechthoek",
-      "naam": "legplank.1"
+      "naam": "ladeplank.1"
      },
      {
       "b": 207.5,
@@ -430,7 +430,7 @@
       "laag": "legplank",
       "label": "P15",
       "methode": "rechthoek",
-      "naam": "legplank.2"
+      "naam": "ladeplank.2"
      }
     ],
     "id": "p2",
@@ -820,7 +820,7 @@
     {
      "id": "6a",
      "soort": "plaatsen",
-     "zin": "Zet de ladeplank op de mal van 47,5 mm, tussen de wanden.",
+     "zin": "Zet de ladeplank op de mal van 47,5 mm, de bovenplaat gelijk met de rand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -832,7 +832,7 @@
     {
      "id": "6b",
      "soort": "aandrukken",
-     "zin": "Druk de ladeplank aan op de mal van 47,5 mm. Laat drogen onder gewicht.",
+     "zin": "Leg gewicht op de ladeplank (mal 47,5 mm) en de bovenplaat. Laat drogen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1068,7 +1068,7 @@
     {
      "id": "10a",
      "soort": "schuiven",
-     "zin": "Schuif de lade in vak 1.",
+     "zin": "Schuif de lade in vak 1, niveau 1.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1080,7 +1080,7 @@
     {
      "id": "10b",
      "soort": "schuiven",
-     "zin": "Schuif de lade helemaal in vak 1.",
+     "zin": "Schuif de lade helemaal in vak 1, niveau 1.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1092,7 +1092,7 @@
     {
      "id": "10c",
      "soort": "schuiven",
-     "zin": "Schuif de lade in vak 1 heen en terug: zij loopt vrij.",
+     "zin": "Controleer of de lade in vak 1, niveau 1 vrij loopt.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1110,7 +1110,6 @@
    "fase": 1,
    "kop": "Frontplaat 1 bouwen",
    "uitleg": "De frontplaat is één plaat grijsbord: snijd haar op maat en schuur de randen haaks. Zij wordt los bekleed en daarna op het front van de lade gelijmd.",
-   "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "11a",
@@ -1199,12 +1198,12 @@
    "soort": "samenvoegen",
    "kop": "Frontplaat 1 passen",
    "uitleg": "Schuif de lade in de opening en houd de frontplaat tegen de wand. Controleer de maat van de frontplaat tegen de opening: rondom 3 over de opening. Is de opening zo breed als de wand, dan is de frontplaat zo breed als de wand; tussen twee frontplaten blijft 2 vrij. Smeer lijm op het front van de lade, druk de frontplaat erop met de lade dicht en laat drogen onder gewicht.",
-   "drogen": "Laat 24 uur drogen onder gewicht; ga intussen verder met: Lade 1.",
+   "drogen": "Laat 24 uur drogen onder gewicht; ga intussen verder met: Lade 2.",
    "beelden": [
     {
      "id": "13a",
      "soort": "controleren",
-     "zin": "Houd LF1 los voor de opening, in het midden, 0,5 van de onderrand.",
+     "zin": "Houd LF1 los voor de opening, in het midden, 0,5 mm van de onderrand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1582,7 +1581,7 @@
      "soort": "plaatsen",
      "zin": "Leg MA1 plat op de tafel.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "actie": ["MA1"]
@@ -1593,7 +1592,7 @@
      "soort": "plaatsen",
      "zin": "Lijm de zijranden van MC1a en MC1b en zet ze tegen MA1.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "gastheer": ["MA1"],
@@ -1605,7 +1604,7 @@
      "soort": "plaatsen",
      "zin": "Lijm de zijranden van MB1a en MB1b en zet ze tegen MA1, MC1a en MC1b.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "gastheer": ["MA1", "MC1a", "MC1b"],
@@ -1617,7 +1616,7 @@
      "soort": "controleren",
      "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "rest": ["MA1", "MC1a", "MC1b", "MB1a", "MB1b"]
@@ -1639,7 +1638,7 @@
      "soort": "lijmen",
      "zin": "Leg vel P3 plat naast de bak, lijmkant boven, en smeer het in.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "rest": ["MA1", "MB1a", "MC1a", "MB1b", "MC1b"]
@@ -1648,9 +1647,9 @@
     {
      "id": "21b",
      "soort": "plaatsen",
-     "zin": "Leg vel P3 op MC1, op de merktekens, en wrijf het glad.",
+     "zin": "Leg het begin van vel P3 buiten tegen MB1, op de merktekens.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "rest": ["MA1", "MB1a", "MC1a", "MB1b", "MC1b"]
@@ -1659,69 +1658,65 @@
     {
      "id": "21c",
      "soort": "vouwen",
-     "zin": "Vouw de lange wand omhoog tegen de bak en wrijf aan (vel P3).",
+     "zin": "Vouw de overlap van 5 mm om de hoek en lijm hem vast (vel P3).",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
-      "rest": ["MA1", "MB1a", "MC1a", "MB1b", "MC1b"],
-      "geest": ["MA1", "MC1b"]
+      "rest": ["MA1", "MB1a", "MC1a", "MB1b", "MC1b"]
      }
     },
     {
      "id": "21d",
      "soort": "vouwen",
-     "zin": "Vouw de korte wand omhoog tegen de bak en wrijf aan (vel P3).",
+     "zin": "Vouw het vel om de hoek tegen MC1 en wrijf aan (vel P3).",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-rechts"
      },
      "delen": {
-      "rest": ["MA1", "MB1a", "MC1a", "MB1b", "MC1b"],
-      "geest": ["MB1a", "MC1b"]
+      "rest": ["MA1", "MB1a", "MC1a", "MB1b", "MC1b"]
      }
     },
     {
      "id": "21e",
      "soort": "vouwen",
-     "zin": "Vouw de omslag naar binnen en wrijf aan (vel P3).",
+     "zin": "Vouw het vel om de hoek tegen MB1 en wrijf aan (vel P3).",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-rechts"
      },
      "delen": {
-      "rest": ["MA1", "MB1a", "MC1a", "MB1b", "MC1b"],
-      "geest": ["MC1a", "MC1b"]
+      "rest": ["MA1", "MB1a", "MC1a", "MB1b", "MC1b"]
      }
     },
     {
      "id": "21f",
      "soort": "vouwen",
-     "zin": "Vouw de flap om de hoek en wrijf aan (vel P3).",
+     "zin": "Vouw het vel om de hoek tegen de andere MC1 en wrijf aan (vel P3).",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
-      "rest": ["MA1", "MB1a", "MC1a", "MB1b", "MC1b"],
-      "geest": ["MA1", "MB1b"]
+      "rest": ["MA1", "MB1a", "MC1a", "MB1b", "MC1b"]
      }
     },
     {
      "id": "21g",
      "soort": "vouwen",
-     "zin": "Vouw de onderrand om en wrijf aan (vel P3).",
+     "zin": "Knip de inkepingen en vouw de onderrand om, op de bodem (vel P3).",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "rest": ["MA1", "MB1a", "MC1a", "MB1b", "MC1b"],
-      "geest": ["MA1", "MB1b", "MC1b"]
+      "geest": ["MA1", "MC1a", "MB1b"]
      }
     },
     {
      "id": "21h",
-     "soort": "lijmen",
-     "zin": "Leg vel P4 plat, lijmkant boven, en smeer het in.",
+     "soort": "vouwen",
+     "zin": "Vouw de bovenrand naar binnen en wrijf aan (vel P3).",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "rest": ["MA1", "MB1a", "MC1a", "MB1b", "MC1b"],
@@ -1730,32 +1725,43 @@
     },
     {
      "id": "21i",
-     "soort": "plaatsen",
-     "zin": "Zet de bak met de bodem op het vel, op de merktekens (vel P4).",
+     "soort": "lijmen",
+     "zin": "Leg vel P4 plat, lijmkant boven, en smeer het in.",
      "camera": {
-      "kijk": "boven-voor-rechts"
-     },
-     "delen": {
-      "actie": ["MA1", "MB1a", "MC1a", "MB1b", "MC1b"]
-     }
-    },
-    {
-     "id": "21j",
-     "soort": "snijden",
-     "zin": "Snijd het papier in de boog stervormig in, tot 2 mm van de rand.",
-     "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "rest": ["MA1", "MB1a", "MC1a", "MB1b", "MC1b"]
      }
     },
     {
+     "id": "21j",
+     "soort": "plaatsen",
+     "zin": "Zet de bak met de bodem op het vel, op de merktekens (vel P4).",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "actie": ["MA1", "MB1a", "MC1a", "MB1b", "MC1b"]
+     }
+    },
+    {
      "id": "21k",
+     "soort": "snijden",
+     "zin": "Snijd het papier in de boog stervormig in, tot 2 mm van de rand.",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["MA1", "MB1a", "MC1a", "MB1b", "MC1b"]
+     }
+    },
+    {
+     "id": "21l",
      "soort": "vouwen",
      "zin": "Vouw de flappen om de boog naar binnen en wrijf ze aan.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "rest": ["MA1", "MB1a", "MC1a", "MB1b", "MC1b"]
@@ -1777,7 +1783,7 @@
      "soort": "lijmen",
      "zin": "Leg vel P10 plat naast de bak, lijmkant boven, en smeer het in.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "rest": ["MA1", "MB1a", "MC1a", "MB1b", "MC1b"]
@@ -1788,7 +1794,7 @@
      "soort": "plaatsen",
      "zin": "Vouw vel P10 losjes voor en laat het in de opening zakken.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "rest": ["MA1", "MB1a", "MC1a", "MB1b", "MC1b"]
@@ -1799,7 +1805,7 @@
      "soort": "aandrukken",
      "zin": "Strijk vel P10 glad op de bodem.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "rest": ["MA1", "MB1a", "MC1a", "MB1b", "MC1b"],
@@ -1811,7 +1817,7 @@
      "soort": "aandrukken",
      "zin": "Druk de korte wand van vel P10 aan tegen de wand.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "rest": ["MA1", "MB1a", "MC1a", "MB1b", "MC1b"],
@@ -1823,7 +1829,7 @@
      "soort": "aandrukken",
      "zin": "Druk de flap van vel P10 aan tegen de wand.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "rest": ["MA1", "MB1a", "MC1a", "MB1b", "MC1b"],
@@ -1835,7 +1841,7 @@
      "soort": "aandrukken",
      "zin": "Druk de lange wand van vel P10 aan tegen de wand.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "rest": ["MA1", "MB1a", "MC1a", "MB1b", "MC1b"]
@@ -1888,7 +1894,7 @@
     {
      "id": "24a",
      "soort": "schuiven",
-     "zin": "Schuif de lade in vak 1.",
+     "zin": "Schuif de lade in vak 1, niveau 2.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1900,7 +1906,7 @@
     {
      "id": "24b",
      "soort": "schuiven",
-     "zin": "Schuif de lade helemaal in vak 1.",
+     "zin": "Schuif de lade helemaal in vak 1, niveau 2.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1912,7 +1918,7 @@
     {
      "id": "24c",
      "soort": "schuiven",
-     "zin": "Schuif de lade in vak 1 heen en terug: zij loopt vrij.",
+     "zin": "Controleer of de lade in vak 1, niveau 2 vrij loopt.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1930,7 +1936,6 @@
    "fase": 1,
    "kop": "Frontplaat 2 bouwen",
    "uitleg": "De frontplaat is één plaat grijsbord: snijd haar op maat en schuur de randen haaks. Zij wordt los bekleed en daarna op het front van de lade gelijmd.",
-   "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "25a",
@@ -2019,12 +2024,12 @@
    "soort": "samenvoegen",
    "kop": "Frontplaat 2 passen",
    "uitleg": "Schuif de lade in de opening en houd de frontplaat tegen de wand. Controleer de maat van de frontplaat tegen de opening: rondom 3 over de opening. Is de opening zo breed als de wand, dan is de frontplaat zo breed als de wand; tussen twee frontplaten blijft 2 vrij. Smeer lijm op het front van de lade, druk de frontplaat erop met de lade dicht en laat drogen onder gewicht.",
-   "drogen": "Laat 24 uur drogen onder gewicht; ga intussen verder met: Lade 2.",
+   "drogen": "Laat 24 uur drogen onder gewicht.",
    "beelden": [
     {
      "id": "27a",
      "soort": "controleren",
-     "zin": "Houd LF2 los voor de opening, in het midden, 52 van de onderrand.",
+     "zin": "Houd LF2 los voor de opening, in het midden, 52 mm van de onderrand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2116,9 +2121,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "88eae16f7a3ea376",
+  "hash": "8d47ba610e4c071e",
   "stappen": 29,
-  "beelden": 114,
+  "beelden": 115,
   "fouten": []
  }
 }

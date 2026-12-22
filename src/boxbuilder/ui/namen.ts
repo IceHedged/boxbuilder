@@ -1,6 +1,7 @@
 // Namen van bekledingsvlakken in de taal van de app (H15.2).
 import { getal, vul, type Sleutel } from "../../i18n";
 import { t, taal } from "../../i18n/taal.svelte";
+import { vlakZonderBlok } from "../kern/bekleding/velnaam";
 import type { CelPlaats } from "../kern/modulair/modules";
 import type { TemplateId } from "../kern/ontwerp";
 import { BEGRIP_ICOON, begripVan, woordSleutel } from "./begrippen";
@@ -9,7 +10,7 @@ export function vlakNaam(id: string): string {
   // K14: lade2.buiten → "Lade buiten 2"; TS4: bak3.binnen → "Bak binnen 3" (bakkentoren)
   const nr = /^(lade|bak|dekseltje|klep|deurtje|valseBodem|schuifdeksel|losseWand)(\d+)\.(.+)$/.exec(id);
   if (nr) return `${vlakNaam(`${nr[1]}.${nr[3]}`)} ${nr[2]}`;
-  const sleutel = `vlak.${id}`;
+  const sleutel = `vlak.${vlakZonderBlok(id)}`;
   const tekst = t(sleutel as Sleutel);
   if (tekst !== sleutel) return tekst;
   const vrij = /^vrij\.(.+)$/.exec(id);

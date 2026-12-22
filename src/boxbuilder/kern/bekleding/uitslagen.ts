@@ -285,8 +285,10 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
     case "legplank": {
       // 6.1 (plan 0.6.1): één vel om elke legplank
       const l = v.extra!.legplank!;
+      // LK1, V443 (0.9.5, stap H): het vel van een ladeplank heet daarnaar, niet "legplank" (de plank van O5)
+      const naam = l.lade ? "ladeplank" : "legplank";
       const delen: PapierDeel[] = [];
-      for (let i = 0; i < l.aantal; i++) delen.push(alsDeel(laag, legplankPapier(laag, l.lengte, l.diepte, l.t), l.aantal > 1 ? `legplank.${i + 1}` : "legplank"));
+      for (let i = 0; i < l.aantal; i++) delen.push(alsDeel(laag, legplankPapier(laag, l.lengte, l.diepte, l.t, naam), l.aantal > 1 ? `${naam}.${i + 1}` : naam));
       return { opties: enkel("rechthoek", delen), meldingen };
     }
 
@@ -296,10 +298,12 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
       // BK2: met frontplaat apart bekleden (omslag 12, hoek 45°); zonder frontplaat een opleg (front − 1
       // rondom), alleen als het papier anders is dan dat van lade.buiten
       if (fr.tf === 0 && !ctx.anderFrontpapier) return { opties: enkel("rechthoek", []), meldingen };
+      // FP3 (0.9.5, stap H): het vel van de frontplaat heet daarnaar, niet naar het front van de lade
+      const naam = fr.frontplaat ? "frontplaat" : "front";
       const delen = lades.map((l, i) => {
-        const u = fr.tf > 0 ? plaatMetOmslag(laag, "front", l.lengte, l.hoogte, 12, fr.tf) : opleg(laag, l.lengte, l.hoogte, fr.boog);
+        const u = fr.tf > 0 ? plaatMetOmslag(laag, naam, l.lengte, l.hoogte, 12, fr.tf) : opleg(laag, l.lengte, l.hoogte, fr.boog);
         const doel = "front" in l && l.front ? [l.front] : undefined;
-        return { ...alsDeel(laag, u, lades.length > 1 ? `front (${i + 1})` : "front"), ...(doel ? { doel } : {}) };
+        return { ...alsDeel(laag, u, lades.length > 1 ? `${naam} (${i + 1})` : naam), ...(doel ? { doel } : {}) };
       });
       return { opties: enkel("rechthoek", delen), meldingen };
     }

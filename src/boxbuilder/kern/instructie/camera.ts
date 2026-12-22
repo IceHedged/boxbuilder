@@ -532,10 +532,12 @@ export function pasCameraToe(m: Beeldmodel): void {
       // V312: ook `kiesZicht` (bak passen, dek plaatsen); die vlag gaat daarna weg (niet in het beeldmodel, DI6)
       const kies = b.kiesCamera || b.kiesZicht;
       delete b.kiesZicht;
+      const raster = b.fijnZicht ? 360 : 90;
+      delete b.fijnZicht;
       if (kies && heeftActie(b)) {
         const alsGeestAfdekt = (k: Kijk) => {
           const kopie: Beeld = { ...b, camera: k, delen: b.delen.map((d) => ({ ...d })), papier: b.papier.map((p) => ({ ...p })) };
-          maakGeesten(kopie, 90, binnen || !!b.inBak);
+          maakGeesten(kopie, raster, binnen || !!b.inBak);
           const doel = doelVan(kopie);
           return zichtDeel(veelhoekenVan(kopie).map((v) => (doel(v) ? v : { ...v, geest: false })), doel, k);
         };
@@ -550,7 +552,7 @@ export function pasCameraToe(m: Beeldmodel): void {
           b.camera = beste.k;
         }
       }
-      maakGeesten(b, 90, binnen || !!b.inBak);
+      maakGeesten(b, raster, binnen || !!b.inBak);
       if (b.snijTotZicht) snijTotZicht(b);
       delete b.snijTotZicht;
       if (v94) snijPapierMee(b);

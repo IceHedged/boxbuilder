@@ -6,7 +6,8 @@
   import { taal, t } from "../../i18n/taal.svelte";
   import type { Ontwerp, Papiersoort, Vel } from "../kern/ontwerp";
   import { palet, voegPapierToe, zorgVoorPalet } from "../kern/bekleding/palet";
-  import type { Alternatief, PapierResultaat, Reden } from "../kern/papier";
+  import type { Alternatief, PapierDeel, PapierResultaat, Reden } from "../kern/papier";
+  import { plaatSleutel } from "../kern/bekleding/velnaam";
   import type { PapierPerVlak } from "../kern/bekleding/papier";
   import { vlakNaam } from "./namen";
   import { aftekeningen, opVel, type Aftekening } from "../kern/aftekenen";
@@ -28,13 +29,13 @@
     const w = { soort: r.papier.naam, breedte: g(a.vel.breedte), hoogte: g(a.vel.hoogte) };
     if (r.status === "geen-maat") {
       const d = a.delen[0];
-      return vul(t("afteken.deel"), { ...w, deel: d ? `${d.label} ${laagNaam(d.deel.laag)} – ${d.deel.naam}` : "" });
+      return vul(t("afteken.deel"), { ...w, deel: d ? `${d.label} ${deelLaag(d.deel)} – ${d.deel.naam}` : "" });
     }
     return vul(t("afteken.vel"), { ...w, nr: String(i + 1), totaal: String(totaal) });
   }
 
   function aftekenSvg(r: PapierResultaat, a: Aftekening, i: number, totaal: number): string {
-    const namen = new Map(a.delen.map((d) => [d.label, `${laagNaam(d.deel.laag)} – ${d.deel.naam}`]));
+    const namen = new Map(a.delen.map((d) => [d.label, `${deelLaag(d.deel)} – ${d.deel.naam}`]));
     return tekenAftekening(
       a,
       {
@@ -81,6 +82,11 @@
   const laagNaam = (l: string) => {
     const tekst = t(`laag.${l}` as Sleutel);
     return tekst === `laag.${l}` ? vlakNaam(l) : tekst;
+  };
+  // 0.9.5 (V443, FP3): het vel van een ladeplank en van een frontplaat heet naar zijn plaat
+  const deelLaag = (d: PapierDeel) => {
+    const plaat = plaatSleutel(d);
+    return plaat ? t(plaat as Sleutel) : laagNaam(d.laag);
   };
   const waarden = (w: Record<string, number | string> = {}) => Object.fromEntries(Object.entries(w).map(([k, v]) => [k, typeof v === "number" ? g(v) : v]));
   const methodeNaam = (m: string) => t(`methode.${m}` as Sleutel);
@@ -293,7 +299,7 @@
           <p class="sub">{t("looprichting.kop")}</p>
           <ul class="looprichting" data-testid={`looprichting-${r.papier.id}`}>
             {#each r.keuzes.flatMap((k) => k.optie.delen) as d (d.id)}
-              <Looprichtingkeuze sleutel={d.id} naam={`${d.label ?? ""} ${laagNaam(d.laag)} – ${d.naam}`.trim()} app={"appLooprichting" in d ? (d.appLooprichting ?? null) : d.looprichting} />
+              <Looprichtingkeuze sleutel={d.id} naam={`${d.label ?? ""} ${deelLaag(d)} – ${d.naam}`.trim()} app={"appLooprichting" in d ? (d.appLooprichting ?? null) : d.looprichting} />
             {/each}
           </ul>
         {/if}
@@ -305,7 +311,7 @@
           <p class="sub">{t("papier.kleinsteVel")}</p>
           <ul class="keuzes">
             {#each r.kleinsteVellen as k (k.deel.id)}
-              <li>{laagNaam(k.deel.laag)} – {k.deel.naam}: {g(k.breedte)} × {g(k.hoogte)} mm</li>
+              <li>{deelLaag(k.deel)} – {k.deel.naam}: {g(k.breedte)} × {g(k.hoogte)} mm</li>
             {/each}
           </ul>
           {#if r.minimaleVelmaat}

@@ -2,6 +2,7 @@
 import type { Sleutel } from "../../i18n";
 import { t } from "../../i18n/taal.svelte";
 import type { PapierDeel } from "../kern/papier";
+import { plaatSleutel } from "../kern/bekleding/velnaam";
 import { vlakNaam } from "./namen";
 
 /** Naam van een laag (kraagdoos) of een vlak. */
@@ -20,7 +21,13 @@ export function deelNaam(d: PapierDeel): string {
   return d.naam !== naam && !d.naam.startsWith(naam) && !eigen ? `${basis} ${d.naam}` : basis;
 }
 
-export const uitslagTitel = (d: PapierDeel) => `${deelNaam(d)} – ${laagNaam(d.uitslag!.laag)}`;
+/** 0.9.5 (V443, FP3): een ladeplank en een frontplaat heten naar hun plaat. */
+export const velNaam = (d: PapierDeel): string => {
+  const plaat = plaatSleutel(d);
+  return plaat ? t(plaat as Sleutel) : laagNaam(d.uitslag!.laag);
+};
+
+export const uitslagTitel = (d: PapierDeel) => `${deelNaam(d)} – ${velNaam(d)}`;
 
 /** H29, IZ16 (bouwplan 0.8.7): de naam van een inzet (Inzet, Inzet 2 …). */
 export function inzetNaam(id: string): string {

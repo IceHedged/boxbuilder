@@ -159,7 +159,7 @@ De lezer zag de lussen van de bak en het lusje als strookjes om de speling te vu
 | O-095-18 | 006, 010, 014 | De zigzaglijn (het vel is afgebroken getekend, BB6) staat niet in de legenda. | een regel in de legenda |
 | O-095-19 | 004, 005, 008, 016, 017, 022, 023 | Hoe ver het lusje naar binnen gaat, staat niet in dit beeld; de maat p loopt tot het midden van de gleuf, maar dat staat er niet. De zinnen van alle lades (G22). | "tot het midden" in de uitleg van lusje |
 | O-095-15 | – | De oude lades zonder nieuwe keuze houden de snede zonder hoogte (G22). | dezelfde zin als nu bij een losse bak |
-| O-095-20 | 013 | Bij een LK-groep zonder frontplaat kan het front in het snijbeeld nog kaal grijs zijn. Met het doelvlak verandert daar de camera van de hele lade, en worden twee binnenbeelden slechter. | een doelvlak dat niet meetelt voor de camera van de groep |
+| O-095-20 | 013 | **Hersteld in stap H** (`werkstukStaat`: het buitenvel van elke lade zonder frontplaat dekt ook het front; zie `paginacontrole.md`). Was: Bij een LK-groep zonder frontplaat kan het front in het snijbeeld nog kaal grijs zijn. Met het doelvlak verandert daar de camera van de hele lade, en worden twee binnenbeelden slechter. | een doelvlak dat niet meetelt voor de camera van de groep |
 
 | O-095-21 | g1: 040 | Bij een frontplaat rechts ligt de plaat die wacht links achter de doos, en is zij grotendeels verborgen (`naast` in `frontplaat.ts`). De handeling leest de lezer goed. | de plaat vóór de doos leggen |
 | O-095-22 | – | `modulair-lade-032@klein`: een lade met een opening van een deel van de wand, zonder keuze van 0.9.5, houdt het oude recept: de vierde wand zit in "Vouw alle omslagen", en de losse hoekjes blijven liggen (G22). | hetzelfde recept als bij de nieuwe lades (G-5, G-22) |
@@ -232,7 +232,7 @@ Twee andere lezers zonder context lazen samen 34 beelden (ieder 17): het herstel
 | 003, 013, 018, 026, 029, 033 | pijlen zonder nummer | open, O-095-17 |
 | 004, 009, 012, 016, 021, 030 | de zigzaglijn staat niet in de legenda | open, O-095-18 |
 | 001, 002, 027 | loopt de maat tot het midden of tot het begin van de gleuf; waarvoor is de gleuf | open, O-095-19 (de maat); gesloten: het lusje komt in het volgende beeld, en de zin noemt wat gesneden wordt |
-| 027 | LV1 is grijs aan de buitenkant | open, O-095-20 |
+| 027 | LV1 is grijs aan de buitenkant | hersteld in stap H, O-095-20 |
 | 003, 013, 014, 025, 026, 033 | een doorzichtige wand heeft geen code | gesloten: een geest draagt geen code (KH5); hij staat er alleen om erdoorheen te kijken |
 | 006, 009, 010, 011, 012, 016, 017, 021, 025, 030 | geen lijm- of wrijfteken | gesloten (G-15): de lijm staat in het beeld ervoor, "wrijf aan" in de zin |
 | 008, 020, 023, 028 | passen of ook lijmen | gesloten (G-15): het vinkje is passen; de lijm komt in het volgende beeld |
@@ -271,7 +271,7 @@ De tweede controle vond fouten die geen lezer zag: het beeld was te lezen, maar 
 | O-095-26 | – | Oude ontwerpen met een lade links of achter: het binnenpapier van de strook boven de opening ligt in de beelden op de buitenkant (bijvoorbeeld `modulair-reeks086-087` en `-130`). | hetzelfde herstel als G-34; het verandert oude kaarten |
 | O-095-27 | – | Ontbreekt een wand (LK-groep over de volle hoogte), dan blijft de rand van de bodem (2 hoog) in de opening van karton: de strook gaat er niet om, het bodemvel ligt eronder. | een omslag aan het bodemvel, om die rand op de bodem |
 | O-095-28 | – | NODIG geeft één maat voor twee vellen ("P1, P2 · 676 × 134"), ook als zij verschillen. Een oud recept. | de maat per vel |
-| O-095-29 | – | Engels: "front plate" in vier oude teksten, "front panel" in de nieuwe. | overal "front panel" |
+| O-095-29 | – | Engels: "front plate" in vier oude teksten, "front panel" in de nieuwe. (Stap H: er stonden nog twee nieuwe teksten met "front plate"; die zijn hersteld.) | overal "front panel" |
 
 De losse punten O-095-9 … O-095-22 blijven open zoals hierboven. O-095-22 (`modulair-lade-032`) houdt het oude recept.
 

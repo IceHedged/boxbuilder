@@ -592,11 +592,11 @@ export function veelhoekKraagPapier(laag: Laag, n: number, w: number, g: number,
  * H20.9, 6.1 (plan 0.6.1): papier om een legplank: boven, over de voorrand (dikte t) en onder; de zijkanten en de
  * achterkant blijven vrij (tegen de wanden). Breedte = plaatlengte − 2 (1 mm vrij aan elke wand).
  */
-export function legplankPapier(laag: Laag, lengte: number, diepte: number, t: number): Uitslagdeel {
+export function legplankPapier(laag: Laag, lengte: number, diepte: number, t: number, naam = "legplank"): Uitslagdeel {
   const h = 2 * diepte + t;
   return vlakDeel(
     laag,
-    "legplank",
+    naam,
     lengte - 2,
     h,
     [
