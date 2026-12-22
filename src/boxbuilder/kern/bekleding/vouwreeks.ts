@@ -418,13 +418,22 @@ function afstand(p: Vec3, lichamen: Lichaam[]): number {
       const [x, y] = [dot(p, e1), dot(p, e2)];
       const { min, max } = l.omtrek;
       if (Math.max(min.x - x, x - max.x, min.y - y, y - max.y, dot(kappen[0]!.n, p) - kappen[0]!.c, dot(kappen[1]!.n, p) - kappen[1]!.c) > best + 1e-9) continue;
+      // (RS2: Math.hypot alleen voor een rand die volgens het kwadraat de dichtste kan zijn; de marge van 1e-9 is veel
+      // groter dan de afronding, dus de kleinste is dezelfde)
       let rand = Infinity;
-      for (let i = 0; i < punten.length; i++) {
+      let grens = Infinity;
+      for (let i = 0, j = 1; i < punten.length; i++, j++) {
         const a = punten[i]!;
-        const c = punten[(i + 1) % punten.length]!;
-        const [dx, dy] = [c.x - a.x, c.y - a.y];
+        const c = punten[j === punten.length ? 0 : j]!;
+        const dx = c.x - a.x;
+        const dy = c.y - a.y;
         const s = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy || 1)));
-        rand = Math.min(rand, Math.hypot(x - a.x - s * dx, y - a.y - s * dy));
+        const vx = x - a.x - s * dx;
+        const vy = y - a.y - s * dy;
+        const k = vx * vx + vy * vy;
+        if (k > grens) continue;
+        rand = Math.min(rand, Math.hypot(vx, vy));
+        grens = Math.min(grens, k * (1 + 1e-9) + 1e-18);
       }
       // SD14 g (0.9.5, stap F, RS2): Math.max één voor één, zonder een lijst per punt; Math.max(a, b, c) is
       // Math.max(Math.max(a, b), c), ook bij NaN en ±0 (G15)
@@ -741,7 +750,10 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
   const opties0 = { t };
   const { panelen: lijst, scharnieren } = panelen(u);
   if (lijst.length === 0) return [];
-  const lichamen = skelet.map(lichaamVan);
+  // (RS2: de platen met een inspringende rand achteraan: de andere geven dan al een grens; de kleinste afstand hangt niet van
+  // de volgorde af)
+  const alle = skelet.map(lichaamVan);
+  const lichamen = [...alle.filter((l) => !l.omtrek), ...alle.filter((l) => l.omtrek)];
   const opp = (p: Paneel) => Math.abs(oppervlak2(p.punten));
   // het basispaneel: het grootste (een strook: de grootste volle wand)
   let basis = [...lijst].sort((a, b) => opp(b) - opp(a))[0]!;
@@ -934,7 +946,13 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
   // bak. `mis` telt het papier dat niet op karton ligt; de stand met het minste telt. Zonder `mis` verandert er niets (G22)
   if (mis) {
     let minst = mis(gekozen!.lijst);
+    // (RS2: `mis` is nooit kleiner dan 0: onder 1 kan geen andere stand meer winnen; een stand die al geprobeerd is, geeft
+    // hetzelfde getal en wint ook niet)
+    const gehad = new Set<string>();
     const proefStand = (m: Mat) => {
+      const sleutel = JSON.stringify(m);
+      if (minst < 1 || gehad.has(sleutel)) return;
+      gehad.add(sleutel);
       const r = vouwVanaf(m);
       const n = mis(r.lijst);
       if (n >= minst - 1) return;
@@ -946,6 +964,7 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
     // dan van een ander paneel, op zijn eigen wand; het vel begint nog steeds met hetzelfde paneel)
     const eerste = basis;
     for (const ander of lijst.filter((x) => x !== eerste && opp(x) >= 0.4 * opp(eerste))) {
+      if (minst < 1) break;
       const op = plaatsBasis(zonderOvermaat(ander), groepen, skelet, false, voorkeur, skelet.filter((b) => zijden.has(b.id)));
       for (const k of op.filter((x) => x.score < op[0]!.score + 0.5)) {
         basis = ander;
