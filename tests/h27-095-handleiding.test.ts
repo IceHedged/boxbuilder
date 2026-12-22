@@ -119,8 +119,10 @@ describe("FP1–FP3, B8: frontplaat passen ná lade passen; lusje en knop daarna
     expect(PROEF_ZINNEN).toContain("beeld.frontplaatMaat");
   });
   it("B8: de zin van de gleuf noemt plaat en front (nl en en dezelfde velden)", () => {
-    expect(velden(NL["beeld.lusjeSnedeFrontplaat"]!)).toEqual(["front", "l", "p", "plaat"]);
-    expect(velden(EN["beeld.lusjeSnedeFrontplaat"]!)).toEqual(["front", "l", "p", "plaat"]);
+    // V493 (stap G, blinde lezer G-2): de zin geeft ook de hoogte van de gleuf ({o}: van de onderrand); was zonder "o"
+    expect(velden(NL["beeld.lusjeSnedeFrontplaat"]!)).toEqual(["front", "l", "o", "p", "plaat"]);
+    // V493 (stap G, blinde lezer G-2): de zin geeft ook de hoogte van de gleuf ({o}: van de onderrand); was zonder "o"
+    expect(velden(EN["beeld.lusjeSnedeFrontplaat"]!)).toEqual(["front", "l", "o", "p", "plaat"]);
   });
   it("lk 3 voor frontplaat: met meer lades noemt de kop de frontplaat", () => {
     expect(sv("lk 3 voor frontplaat", "frontplaatPassen.lade1").kop).toEqual({ sleutel: "samen.frontplaatPassen.kopMeer", sleutels: { onderdeel: "onderdeel.frontplaat1" } });

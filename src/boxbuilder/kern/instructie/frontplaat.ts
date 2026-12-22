@@ -47,7 +47,8 @@ export function frontplaatPassen(c: ReceptContext, s: Samenvoeging, uit: Beelden
   const a = uit.voeg({ soort: "controleren", zin: zin("beeld.frontplaatMaat", { code: codes }), noemt: [codes], delen: [...delenVan(rest, () => "rest"), ...delenVan(actie, () => "actie")], symbolen: [{ soort: "controleer" }] });
   a.kiesZicht = true;
   // b. lijm op het front van de lade; de frontplaat ligt ervoor, van de wand af
-  const afstand = Math.max(20, afstandVan(actie, rest, weg));
+  // (stap G, blinde lezer G-7: 36, zodat het front met de lijm boven de plaat te zien blijft, met zijn code)
+  const afstand = Math.max(36, afstandVan(actie, rest, weg));
   const voor = verplaats(actie, maal(weg, afstand));
   // (de frontplaat wacht naast de doos, HM7 a: zij dekt het front niet af; bij een front rechts links ernaast)
   const frontCodes = [...new Set(rest.filter((z) => frontIds.has(z.id)).map((z) => z.code))].join(", ");

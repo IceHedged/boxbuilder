@@ -643,11 +643,11 @@
      "soort": "vouwen",
      "zin": "Vouw de omslagen om de randen van de opening en wrijf aan (vel P1).",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "rest": ["A", "B1", "C1", "C2"],
-      "geest": ["A", "B1"]
+      "geest": ["A", "C1"]
      }
     },
     {
@@ -797,7 +797,7 @@
     {
      "id": "5c",
      "soort": "vouwen",
-     "zin": "Vouw het vel over de bovenrand en wrijf aan.",
+     "zin": "Vouw het vel om de voorrand naar de onderkant en wrijf aan.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2116,7 +2116,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "3b4ec52fe550bcc0",
+  "hash": "fa83255ee81bb13a",
   "stappen": 29,
   "beelden": 114,
   "fouten": []

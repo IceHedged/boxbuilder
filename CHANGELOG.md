@@ -57,6 +57,17 @@
   - Matrix: `matrix095Vierkant` (`tests/helpers/composities.ts`), 7 ontwerpen `modulair-lade-vierkant-…` (elke kant, 2 en 3 lades, kale bak, kap, scharnier, Magneetdoos, met en zonder frontplaat); `modulair-lade-001` … `035` blijven.
   - Tests: `tests/h27-095-herstel-g.zwaar.test.ts` (in `test:zwaar:boxbuilder`), eerst rood: 20 van 23; licht in `tests/h27-matrix-095.test.ts`. DI6 (`tests/h27-092.test.ts`) telt de nieuwe ids apart.
   - Snapshot (W4): `tests/referenties/matrix-088.json`, alleen 7 nieuwe ids; geen andere hash of referentie veranderd. Geen nieuwe bibliotheken (W7).
+- **Stap G: blinde lezer (MT57, MH13) en herstel (voorstel V491–V498; MT50):** een lezer zonder context las 60 beelden van zeven ontwerpen met lades: 56 goed, 4 met een verschil in handeling, deel of plaats, alle 4 hersteld (`docs/0.9.5/blinde-lezer.md`, antwoord in `blind-g1-antwoord.json`). Alles alleen bij de nieuwe keuzes van 0.9.5 (een frontplaat, een ruimte in een lade, een lade in een losse bak, een LK-groep); oude ontwerpen houden hun beelden (G22). De 26 beelden voor een tweede lezing staan in `docs/0.9.5/blind-g2/`.
+  - G-1 (`kern/instructie/samenvoegen.ts`): de lade helemaal inschuiven: het lusje is geen actiedeel meer en de pijl duwt naast het lusje tegen het front.
+  - G-2 (`overig.ts`): het lusje door de gleuf: de pijl eindigt op de gleuf, het lusje hangt 28 van het front, het front staat naar de kijker (`kijkOp`), de loep toont lusje en gleuf. De gleuf door frontplaat en front krijgt ook haar hoogte, in de zin en in het beeld.
+  - G-3 (`bekleden/index.ts`): hoeken afknippen van de frontplaat: de maat ligt in het vlak van het vel, van een bovenhoek van de plaat haaks op de knip, op 0,1 (was 4,24 in het beeld en 4,2 in de zin).
+  - G-4: de strook om de bak bij een LK-groep noemt het vel (P-code) in het beeld en in de zin; de band om een losse bak met een lade gaat "om de hoek tegen MB1" (was "Vouw de korte wand omhoog").
+  - G-5: de losse hoekjes van 45° bij een opening staan alleen nog in het beeld van het insmeren. Daardoor kiest de camera van een paar groepen een andere kant.
+  - G-6: het vel om de ladeplank gaat "om de voorrand naar de onderkant" (was "over de bovenrand").
+  - G-7 (`frontplaat.ts`): de frontplaat hangt 36 van het front (was 20), zodat het lijmvlak met zijn code te zien is.
+  - Teksten (nl en en): nieuw `beeld.bandOmHoek` en `beeld.vouwOmVoorrand`; gewijzigd `beeld.lusjeSnedeFrontplaat` (veld `{o}` erbij).
+  - Tests: `tests/h27-095-blind.zwaar.test.ts` (in `test:zwaar:boxbuilder`), eerst rood: 17 van 19. `tests/h27-095-handleiding.test.ts` (B8): de zin van de gleuf heeft nu ook `{o}`.
+  - Snapshot (W4): `tests/referenties/matrix-088.json`: 46 ids opnieuw (`modulair-lade-NNN`, `-vierkant-…`, `ladekastje`, en `modulair-reeks086-029@standaard`, V474, met de reden in `HERSCHREVEN_095`); de andere 1522 gelijk. `modulair-lade-004@klein`: BC2b in de bekleedstap 17 → 19 (andere camera, de beelden zijn nagekeken); `-023@klein`: 40 → 39. `tests/referenties/modulair-ladekastje.json` opnieuw (zin 5c, een andere camera in stap 3). Geen nieuwe bibliotheken (W7).
 
 ## 0.9.4 – 21 december 2026 – bouwplan 0.9, ronde 0.9.3 (vrije vorm)
 

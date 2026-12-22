@@ -607,7 +607,21 @@ function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[
   // Het front moet te zien zijn als de geest afdekt; anders komt er een beeld van achter bij (KH4).
   if (lades.some((l) => celLade(l.id))) {
     groepen.forEach((gr, i) => {
-      const front = new Set(frontBlokken(gr.blokken, gr.r).map((b) => b.id));
+      // Stap G (0.9.5, blinde lezer G-1; LN1, LC8): bij een lade met een nieuwe keuze van 0.9.5 stond de pijl op het lusje,
+      // met een eigen contour: het las als "breng het lusje aan". Het lusje is dan geen actiedeel en de pijl duwt naast
+      // het lusje tegen het front. Andere lades: zoals het was (G22)
+      const isLusje = (b: Blok3D) => b.id.startsWith("lusje-");
+      const nieuwe = gr.blokken.some(isLusje) && lades.some((l) => (l.vrijVanDeksel || l.naBak) && gr.blokken.some((b) => l.blokken.includes(b.id)));
+      const front = new Set(frontBlokken(gr.blokken, gr.r).filter((b) => !nieuwe || !isLusje(b)).map((b) => b.id));
+      const pijlOp = (blokken: Blok3D[]): Vec3 => {
+        if (!nieuwe) return voorPunt(blokken, gr.r);
+        const plaat = blokken.filter((b) => front.has(b.id));
+        const h = omhulling(plaat);
+        const dwars = [0, 2].find((i) => Math.abs(gr.r[i]!) < 0.5)!;
+        const p = voorPunt(plaat, gr.r);
+        p[dwars] = p[dwars]! + (h.max[dwars]! - h.min[dwars]!) / 4;
+        return p;
+      };
       const voorkant = (blokken: Blok3D[]) => blokken.filter((b) => front.has(b.id)).flatMap((b) => vlakkenVan(b).filter((f) => dot(f.normaal, gr.r) > 0.999).map((f) => ({ blok: b.id, index: f.index })));
       const rol = (b: Blok3D) => (front.has(b.id) ? "actie" : "rest");
       const andere = groepen.flatMap((x, j) => (j < i ? x.blokken : j > i ? voorVan[j]!.voor : []));
@@ -616,12 +630,12 @@ function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[
       const inBeeld = uit.voeg({ soort: "schuiven", zin: zin(inBak("beeld.schuif"), { nr }, metGast({ actie: wie })), noemt: [wie], delen: [...delenVan(rest, () => "rest"), ...delenVan(andere, () => "rest"), ...delenVan(gr.blokken, rol)], ...(c.stap.meetNa ? { symbolen: [{ soort: "meetNa" as const }] } : {}) });
       inBeeld.doel = voorkant(gr.blokken);
       inBeeld.zonderGeest = true;
-      const f0 = voorPunt(gr.blokken, gr.r);
+      const f0 = pijlOp(gr.blokken);
       inBeeld.pijlen.push({ soort: "recht", van: plus(f0, gr.r), naar: f0, vast: "eind" });
       const loopt = uit.voeg({ soort: "schuiven", zin: zin(inBak("beeld.ladeLoopt"), { nr }, metGast({ actie: wie })), noemt: [wie], delen: [...delenVan(rest, () => "rest"), ...delenVan(andere, () => "rest"), ...delenVan(half, rol)] });
       loopt.doel = voorkant(half);
       loopt.zonderGeest = true;
-      const f1 = voorPunt(half, gr.r);
+      const f1 = pijlOp(half);
       loopt.pijlen.push({ soort: "heenEnTerug", van: f1, naar: plus(f1, gr.r) });
     });
     return uit.lijst;
