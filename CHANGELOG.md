@@ -117,7 +117,8 @@
   - Tests: nieuw `tests/h27-095-herstel-h.zwaar.test.ts` (43, in `test:zwaar:boxbuilder`), eerst rood: 41. Gewijzigd met reden: `tests/h25-tekening-088.test.ts` (`beeld.ladeLooptNiveau` is ook een proefzin) `tests/h27-095-boven.test.ts` (het vel van de ladeplank draagt `lade`) en `tests/h27-095-herstel-g2.zwaar.test.ts` (kent ook de zin met de bovenplaat).
   - Snapshot (W4): `tests/referenties/matrix-088.json`: 46 ids opnieuw (dezelfde 46 als in stap G, met `modulair-reeks086-029@standaard`, V474, de reden in `HERSCHREVEN_095`); de andere 1522 gelijk. `tests/referenties/modulair-ladekastje.json` opnieuw (de namen van de vellen, de nieuwe zinnen, de beelden van het bakje en de hash van het beeldmodel).
   - Tellingen van bekende fouten, samen over die 46: BC2b 1227 → 1168, BC3x 242 → 216. Bij twaalf stijgt er één met 1. BC2b (`lade-014`, `-019`, `-021`): de band heeft nu een beeld per wand, dus meer beelden. BC3x (`lade-001`, `-029`): één beeld meer, met minder doorsnijding (23 in plaats van 54 mm²). BC3x (`lade-006`, `-011`, `-015`, `-017`, `-022`, `-033`, `-035`): de omslagen van P2 vouwen nu om, en hun onderste 2 mm steekt tussen de bodem en de wand (36 mm²): PH-095-6, een besluit over het vel.
-  - Open: PH-095-1 … PH-095-20 in `docs/0.9.5/paginacontrole.md`. Geen nieuwe bibliotheken (W7).
+  - Sneller vouwen (RS2): na het herstel van stap G en H duurde de kaart Ladekastje met frontplaten 2048 ms; nu 1184 ms. `vouw` in `kern/bekleding/vouwreeks.ts` stopt als geen andere stand meer kan winnen, vouwt een stand niet twee keer en rekent de afstand tot een plaat met een boog goedkoper uit. De uitkomst is gelijk: de hash van alle 1568 ontwerpen van de matrix.
+  - Open: PH-095-1 … PH-095-22 in `docs/0.9.5/paginacontrole.md`. Geen nieuwe bibliotheken (W7).
 
 ## 0.9.4 – 21 december 2026 – bouwplan 0.9, ronde 0.9.3 (vrije vorm)
 
