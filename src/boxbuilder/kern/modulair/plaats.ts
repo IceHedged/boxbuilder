@@ -286,7 +286,7 @@ export function opbouwBoom(o: Ontwerp): OpbouwKnoop {
 }
 
 /**
- * LK1, V452, B9, B10 (bouwplan 0.9, 0.9.5): per lade van een groep boven elkaar de plank eronder: "tussen" (ladeplank LG)
+ * LK1, V452, B9, B10 (bouwplan 0.9, 0.9.5): per lade van een groep boven elkaar de plank erboven: "tussen" (ladeplank LG)
  * of "boven" (de bovenplaat). Alleen een vak van de doos met ten minste twee lades kan een groep hebben; anders wordt er
  * niets gerekend (snelheid: geen doosMaten, G22).
  */

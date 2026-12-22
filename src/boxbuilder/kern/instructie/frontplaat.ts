@@ -25,7 +25,8 @@ function naast(delen: Blok3D[], werkstuk: Blok3D[]): Blok3D[] {
 export function frontplaatPassen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dicht: Blok3D[]): Beeld[] {
   const plaatIds = new Set(c.onderdelen.find((x) => x.id === s.delen.at(-1))?.blokken ?? []);
   const ladeIds = new Set(c.onderdelen.find((x) => x.id === s.delen[0])?.blokken ?? []);
-  const actie = dicht.filter((b) => plaatIds.has(b.id));
+  // B8: alleen de plaat zelf is het actiedeel; wat haar volgt (het lusje) komt pas na deze stap (herstel na de controle)
+  const actie = dicht.filter((b) => plaatIds.has(b.id) && !b.volgt);
   const rest = dicht.filter((b) => !plaatIds.has(b.id));
   if (actie.length === 0) return [];
   const codes = [...new Set(actie.map((b) => b.code))].join(", ");

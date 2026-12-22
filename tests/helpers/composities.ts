@@ -1399,8 +1399,8 @@ export const BEKEND_090: Readonly<Record<string, Readonly<Record<string, number>
  */
 export const HERSCHREVEN_095: Readonly<Record<string, { reden: string; hash: MatrixHash }>> = {
   "modulair-reeks086-029@standaard": {
-    reden: "V474: een LK-groep sinds LK1 (0.9.4 weigerde de stap, openingBoven); het vel van bak buiten bekleden (V276, BC41) en het lusje achter (BC2b) hersteld",
-    hash: { model: "d3955eefca7d272c", fouten: "bab0093da7bf6a20", telling: { BC2b: 17, BC3x: 5 } },
+    reden: "V474: een LK-groep sinds LK1 (0.9.4 weigerde de stap, openingBoven); het vel van bak buiten bekleden (V276, BC41) en het lusje achter (BC2b) hersteld; herstel na de controle van stap D/E (V443): de plank heet ladeplank en bovenplaat (alleen de naam-sleutels, de lijst fouten gelijk; model was d3955eefca7d272c)",
+    hash: { model: "721b396117481b34", fouten: "bab0093da7bf6a20", telling: { BC2b: 17, BC3x: 5 } },
   },
 };
 

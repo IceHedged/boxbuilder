@@ -585,7 +585,7 @@ export function bakKeuzes(o: Ontwerp, pad: string): { bakje: boolean; lussen: Ke
 }
 
 /**
- * LK1, V452, B10 (bouwplan 0.9, 0.9.5): de plank onder een lade van een groep boven elkaar: "tussen" (een ladeplank LG)
+ * LK1, V452, B10 (bouwplan 0.9, 0.9.5): de plank boven een lade van een groep boven elkaar: "tussen" (een ladeplank LG)
  * of "boven" (de bovenplaat gelijk met de rand). Geen groep (of geen lade): undefined; dan blijven de tussenbodem en
  * het dek van LC2 (G22).
  */

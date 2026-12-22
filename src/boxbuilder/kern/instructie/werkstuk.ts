@@ -80,7 +80,9 @@ export function werkstukStaat(o: Ontwerp, r: TemplateResultaat, stappen: HStap[]
     // LC8 (bouwplan 0.8.6): de stap "lussen" van een losse bak maakt geen lusje van een lade (dat komt in de stap van
     // de lade); heeft het onderdeel eigen lusjesblokken, dan alleen die. Anders (de oude templates) alle, zoals eerst.
     if ((s.lusjes ?? 0) > 0 && !s.id.endsWith(".lussen")) {
-      const eigen = (onderdelen.find((x) => x.id === s.onderdeel)?.blokken ?? []).filter((id) => lusjes.has(id));
+      // B8 (0.9.5, herstel na de controle): het lusje ná frontplaat passen hoort bij de frontplaat: alleen dát lusje
+      // (de lusjes van de andere lades komen in hun eigen stap)
+      const eigen = (s.naFrontplaat ? s.nieuw : onderdelen.find((x) => x.id === s.onderdeel)?.blokken ?? []).filter((id) => lusjes.has(id));
       for (const id of eigen.length ? eigen : lusjes) blokken.add(id);
     }
     if (s.soort === "lusje" && s.onderdeel) for (const id of onderdelen.find((x) => x.id === s.onderdeel)?.blokken ?? []) if (lussen.has(id)) blokken.add(id);

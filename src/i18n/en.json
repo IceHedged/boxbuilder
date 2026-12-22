@@ -3710,7 +3710,7 @@
   "box.opbouw.frontplaat": "Front plate · {dikte} mm",
   "box.opbouw.ladeplank": "Drawer shelf",
   "box.opbouw.bovenplaat": "Top plate",
-  "box.cel.plank.tussen": "Drawers stacked: a drawer shelf lies below this drawer, no intermediate floor.",
+  "box.cel.plank.tussen": "Drawers stacked: a drawer shelf lies above this drawer (below the drawer above it), no intermediate floor.",
   "box.cel.plank.boven": "Drawers stacked: the top plate lies above this drawer, flush with the rim.",
   "box.lossebak.bakje": "A tray in a drawer has no loops and is not a sliding tray.",
   "samen.frontplaatPassen.kopMeer": "Fit {onderdeel}",
@@ -3730,6 +3730,16 @@
   "samen.steunenPlaatsen.uitleg.linksRechtsLade": "Glue one support against the left wall and one against the right wall. Each support stands on the covered base; its top is at {h} mm. The 8 mm flaps go on the walls beside it. In a drawer these are supports: a ledge only fits if the cell below is at least 27 mm high.",
   "samen.steunenPlaatsen.uitleg.rondomLade": "First glue the supports against the short walls, then the supports against the long walls between them. Each support stands on the covered base; its top is at {h} mm. In a drawer these are supports: a ledge only fits if the cell below is at least 27 mm high.",
   "samen.steunenPlaatsen.uitleg.meerLade": "First glue the high supports against the wall, then the low supports inside them. Each support stands on the covered base. Heights: {h} mm. In a drawer these are supports: a ledge only fits if the cell below is at least 27 mm high.",
-  "samen.legplankenPlaatsen.uitlegBoven": "From bottom to top: put a spacer of {h} mm on the floor of the compartment; set the shelf on it and glue its sides and back against the lined walls. Remove the spacer once the glue grips. Glue the top plate last, flush with the rim of the box.",
-  "hulp.malMaat": "Spacer {maat} (strip of board, from the offcuts)"
+  "hulp.malMaat": "Spacer {maat} (strip of board, from the offcuts)",
+  "huitleg.skelet.frontplaat": "The front plate is a single board: cut it to size and sand the edges square. It is covered separately and then glued onto the front of the drawer.",
+  "huitleg.skelet.ladeFrontplaat": "Glue the drawer: bottom, front and back, sides. Do not cut a slot in the front wall yet: it comes after fitting the front plate, one slot through the front plate and the front together.",
+  "huitleg.skelet.ladeFrontplaatKnop": "Glue the drawer: bottom, front and back, sides. The knob comes after fitting the front plate, through the front plate and the front together.",
+  "onderdeel.frontplaatLade": "Front plate",
+  "onderdeel.ladeplank": "Drawer shelf",
+  "onderdeel.ladeplankBoven": "Drawer shelf and top plate",
+  "lid.ladeplank": "the drawer shelf",
+  "samen.ladeplankenPlaatsen.kop": "Place the drawer shelves",
+  "samen.ladeplankenPlaatsen.kopBoven": "Place the drawer shelves and the top plate",
+  "samen.ladeplankenPlaatsen.uitleg": "From bottom to top: put a spacer of {h} mm on the floor of the compartment; set the drawer shelf on it and glue its sides and back against the lined walls. Remove the spacer once the glue grips.",
+  "samen.ladeplankenPlaatsen.uitlegBoven": "From bottom to top: put a spacer of {h} mm on the floor of the compartment; set the drawer shelf on it and glue its sides and back against the lined walls. Remove the spacer once the glue grips. Glue the top plate last, flush with the rim of the box."
 }

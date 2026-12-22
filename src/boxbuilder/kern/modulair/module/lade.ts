@@ -98,10 +98,14 @@ export function ladeRuimteHoek(c: LadeCel, t: number, p: number): { hoek: Vec3; 
   return { hoek: [Math.min(a[0], b[0]), a[1], Math.min(a[2], b[2])], wissel: !langsZ };
 }
 
-/** FP3, BK2: het vlak van het front met de maat van de frontplaat (de lade-maten van ladeVlakken zijn die van de lade). */
+/**
+ * FP3, BK2: het vlak van het front met de maat van de frontplaat (de lade-maten van ladeVlakken zijn die van de lade).
+ * FP3, N10 (0.9.5, herstel na de controle): de hoek van het vel is k = 2 × (12 − d) (plaatMetOmslag): de knip ligt
+ * d × √2 van de hoek van de plaat. Die hoekmarge krijgt de zin "Knip de hoeken af" (niet 1,5 × t + 0,5 van de doos).
+ */
 function frontplaatVlak(v: Bekledingsvlak, f: { lengte: number; hoogte: number; dikte: number }): Bekledingsvlak {
   const e = v.extra!;
-  return { ...v, maat: { ...v.maat, Lo: f.lengte, Ho: f.hoogte }, extra: { ...e, front: { ...e.front!, lengte: f.lengte, hoogte: f.hoogte, tf: f.dikte }, lades: (e.lades ?? []).map((x) => ({ ...x, lengte: f.lengte, hoogte: f.hoogte })) } };
+  return { ...v, maat: { ...v.maat, Lo: f.lengte, Ho: f.hoogte }, extra: { ...e, front: { ...e.front!, lengte: f.lengte, hoogte: f.hoogte, tf: f.dikte }, lades: (e.lades ?? []).map((x) => ({ ...x, lengte: f.lengte, hoogte: f.hoogte })), hm: f.dikte * Math.SQRT2 } };
 }
 
 export function bouwLades(cellen: LadeCel[], uit: ModuleDelen, t: number, p: number): void {

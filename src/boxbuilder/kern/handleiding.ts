@@ -163,6 +163,8 @@ export function vlakkenMetPapier(o: Ontwerp, r: TemplateResultaat): Bekledingsvl
 /** Tekstsleutel van de uitleg bij het skelet, per template en onderdeel (de bestaande teksten van 0.5). */
 function skeletUitleg(r: TemplateResultaat, o: Onderdeel): string {
   if (r.template === "d3" && (o.id === "bak" || o.id === "klep")) return "tstap.kubusBouwen.uitleg";
+  // FP3 (0.9.5, herstel na de controle): de frontplaat van een lade in een cel is één plaat (niet de middendriehoeken)
+  if (o.lid === "lid.frontplaat") return "huitleg.skelet.frontplaat";
   if (o.soort === "romp") return r.template === "d6" ? "tstap.kokerBouwen.uitleg" : r.template === "o5" || r.template === "d2" ? "tstap.kastBouwen.uitleg" : "tstap.rompBouwen.uitleg";
   const vast: Partial<Record<Onderdeel["soort"], string>> = {
     helft: "tstap.helftBouwen.uitleg",
@@ -333,6 +335,24 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
   const lusjes = lusjeBlokken(r);
   // B8, FP3 (0.9.5): de lades met een frontplaat: hun lusje en knop komen ná "frontplaat passen"
   const metFrontplaat = new Map(samenvoegingen.filter((s) => s.frontplaat).map((s) => [s.delen[0]!, s.id]));
+  // B8 (0.9.5, herstel na de controle): het lusje van zo'n lade verschijnt pas na haar eigen stap "lusje" (bij meer
+  // lades met een frontplaat telde het lusje van lade 1 anders al voor lade 2 en 3); de andere lusjes zoals het was (G22)
+  const lusjeNaFrontplaat = new Set(
+    samenvoegingen
+      .filter((s) => s.frontplaat)
+      .flatMap((s) => s.delen.flatMap((d) => onderdelen.find((x) => x.id === d)?.blokken ?? []))
+      .filter((id) => lusjes.some((l) => l.id === id)),
+  );
+  const lusjeKlaar = new Set<string>();
+  // FP1, LT4 (0.9.5, herstel na de controle): met een frontplaat één gleuf door plaat en front, ná frontplaat passen;
+  // "Lade bouwen" noemt dan geen gleuf in de voorwand
+  const skeletSleutel = (x: Onderdeel): string => {
+    const fp = samenvoegingen.find((s) => s.frontplaat && s.delen[0] === x.id);
+    if (x.soort !== "lade" || !fp) return skeletUitleg(r, x);
+    const metLusje = fp.delen.some((d) => onderdelen.find((y) => y.id === d)?.blokken.some((id) => lusjeNaFrontplaat.has(id)));
+    return metLusje ? "huitleg.skelet.ladeFrontplaat" : "huitleg.skelet.ladeFrontplaatKnop";
+  };
+  const lusjeZichtbaar = (id: string) => (lusjeNaFrontplaat.has(id) ? lusjeKlaar.has(id) : lusjeGedaan);
   // H28, MG8: de onderdelen met de voorwand en met de voorklep
   const magneetWand = r.magneet ? vanBlok.get(r.magneet.wand) : undefined;
   const magneetKlep = r.magneet ? vanBlok.get(r.magneet.klep) : undefined;
@@ -368,7 +388,7 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
       const b = perBlok.get(id)!;
       if (b.groep === "scharnier-buiten" || b.groep === "scharnier-binnen") return gedaanStroken.has(id.split(":")[0]!);
       if (sluitingIds.includes(id)) return sluitingGedaan;
-      if (lusjes.some((l) => l.id === id)) return lusjeGedaan;
+      if (lusjes.some((l) => l.id === id)) return lusjeZichtbaar(id);
       return lusZichtbaar(id);
     });
   };
@@ -382,7 +402,7 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
         const b = perBlok.get(id)!;
         if (b.groep === "scharnier-buiten" || b.groep === "scharnier-binnen") return gedaanStroken.has(id.split(":")[0]!);
         if (sluitingIds.includes(id)) return sluitingGedaan;
-        if (lusjes.some((l) => l.id === id)) return lusjeGedaan;
+        if (lusjes.some((l) => l.id === id)) return lusjeZichtbaar(id);
         return lusZichtbaar(id);
       });
   const strokenVan = (ids: string[]) => ids.flatMap((id) => scharnierPer.get(id)?.stroken.map((s) => s.id) ?? []);
@@ -430,6 +450,7 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
     const lus = lusjes.filter((l) => eerste.has(l.id) || eerste.has(l.volgt ?? ""));
     if (lus.length) {
       lusjeGedaan = true;
+      for (const l of lus) lusjeKlaar.add(l.id);
       stap(x, 7, { id: `${x.id}.lusje`, soort: "lusje", kop: { sleutel: "hkop.lusje", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.lusjeFrontplaat" }, bouw: [], codes: [], scharnieren: [], lusjes: lus.length, nieuw: lus.map((l) => l.id), naFrontplaat: true });
     }
     const knop = x.blokken.filter((id) => perBlok.get(id)?.groep === GROEP_KNOP);
@@ -502,7 +523,7 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
         const b = perBlok.get(id)!;
         if (b.groep === "scharnier-buiten" || b.groep === "scharnier-binnen") return gedaanStroken.has(id.split(":")[0]!);
         if (sluitingIds.includes(id)) return sluitingGedaan;
-        if (lusjes.some((l) => l.id === id)) return lusjeGedaan;
+        if (lusjes.some((l) => l.id === id)) return lusjeZichtbaar(id);
         return lusZichtbaar(id);
       });
       const vlak = s.vlak && metPapier.has(s.vlak) ? s.vlak : undefined;
@@ -589,7 +610,7 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
       for (const c of codes) gebouwd.add(c);
       // H27, MR4: een losse bak heeft zijn eigen codes (MA, MB, MC): de uitleg noemt ze
       const los = r.modulair?.bakken.find((b) => b.id === x.id);
-      const uitleg: Tekst = los ? { sleutel: "huitleg.skelet.losseBak", waarden: { b: los.codes.B, c: los.codes.C } } : { sleutel: skeletUitleg(r, x), ...(x.soort === "lade" && lusjes.length ? { waarden: {} } : {}) };
+      const uitleg: Tekst = los ? { sleutel: "huitleg.skelet.losseBak", waarden: { b: los.codes.B, c: los.codes.C } } : { sleutel: skeletSleutel(x), ...(x.soort === "lade" && lusjes.length ? { waarden: {} } : {}) };
       if (plateau) stap(x, 1, { id: `${x.id}.lagen`, soort: "bouw", lagen: true, kop: { sleutel: "hkop.plateauLagen", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.plateauLagen", waarden: { n: String(plateau.lagen) } }, bouw: codes, codes, scharnieren: [], nieuw });
       else stap(x, 1, { id: `${x.id}.skelet`, soort: "bouw", kop: { sleutel: "hkop.skelet", sleutels: naam(x) }, uitleg, bouw: codes, codes, scharnieren: [], nieuw });
     }
@@ -689,7 +710,7 @@ export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
     if (f === 7 && x.soort !== "steun" && codes.some((c) => !gebouwd.has(c))) {
       const rest = codes.filter((c) => !gebouwd.has(c));
       for (const c of rest) gebouwd.add(c);
-      stap(x, 7, { id: `${x.id}.skelet`, soort: "bouw", kop: { sleutel: "hkop.skelet", sleutels: naam(x) }, uitleg: { sleutel: skeletUitleg(r, x) }, bouw: rest, codes, scharnieren: [], nieuw: (x.exemplaren[0] ?? x.blokken).filter((id) => kaal(perBlok.get(id)!)) });
+      stap(x, 7, { id: `${x.id}.skelet`, soort: "bouw", kop: { sleutel: "hkop.skelet", sleutels: naam(x) }, uitleg: { sleutel: skeletSleutel(x) }, bouw: rest, codes, scharnieren: [], nieuw: (x.exemplaren[0] ?? x.blokken).filter((id) => kaal(perBlok.get(id)!)) });
     }
   }
   // HL6: scharnieren die nergens gemaakt worden, in een eigen stap vóór "Klaar"

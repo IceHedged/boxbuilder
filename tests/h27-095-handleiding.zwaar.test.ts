@@ -52,6 +52,24 @@ describe("FP3, B8: de beelden van frontplaat passen, lusje en knop", () => {
   });
 });
 
+describe("herstel na de controle van stap D/E: B8 bij meer frontplaten; FP3 de hoekmarge volgt de dikte", () => {
+  it.each([1, 2, 3])("lk 3 voor frontplaat, lade %i: frontplaat passen noemt alleen de plaat (het lusje komt erna)", (n) => {
+    const st = stapVan("lk 3 voor frontplaat", `samen.frontplaatPassen.lade${n}`);
+    const [maat, , druk] = st.beelden;
+    expect(maat!.zin).toEqual({ sleutel: "beeld.frontplaatMaat", waarden: { code: `LF${n}` } });
+    expect(druk!.zin.waarden).toEqual({ code: `LF${n}` });
+    expect(druk!.beweging!.actie.some((id) => id.startsWith("lusje"))).toBe(false);
+  });
+  it.each([
+    ["frontplaat dikte 1,5", "2,1"],
+    ["frontplaat lusje", "4,2"],
+    ["frontplaat dikte 4 knop", "5,7"],
+  ])("%s: Knip de hoeken af, %s mm van de plaat (d × √2, het vel: k = 2 × (12 − d))", (naam, hm) => {
+    const z = stapVan(naam, "frontplaat.front:lade.front").beelden.map((b) => b.zin).find((x) => x.sleutel === "beeld.hoeken");
+    expect(z?.waarden).toEqual({ hm });
+  });
+});
+
 describe("LN1: lade passen in de losse bak; LK1: de mal bij legplanken plaatsen", () => {
   it("de zinnen van lade passen noemen de bak (nl)", () => {
     const tk = teksten("nl");

@@ -182,9 +182,11 @@ describe("LK1–LK3: legplanken plaatsen met de mal, vóór lade passen; de bove
     const s = sv("lk 3 voor", "legplankenPlaatsen");
     expect(s.mallen).toEqual([{ lengte: 157.5, breedte: 41.5 }]);
     expect(van("lk 3 voor").r.hulpmiddelen).toContainEqual({ code: "mal", lengte: 157.5, breedte: 41.5, aantal: 1 });
-    expect(s.uitleg).toEqual({ sleutel: "samen.legplankenPlaatsen.uitlegBoven", waarden: { h: "41,5" } });
-    expect(NL["samen.legplankenPlaatsen.uitlegBoven"]).toContain("gelijk met de rand");
-    expect(EN["samen.legplankenPlaatsen.uitlegBoven"]).toContain("flush with the rim");
+    // V443 (herstel na de controle van stap D/E): de sleutel heet nu samen.ladeplankenPlaatsen.uitlegBoven (de zin noemt
+    // de ladeplank, niet de legplank van O5); de eis (gelijk met de rand) blijft
+    expect(s.uitleg).toEqual({ sleutel: "samen.ladeplankenPlaatsen.uitlegBoven", waarden: { h: "41,5" } });
+    expect(NL["samen.ladeplankenPlaatsen.uitlegBoven"]).toContain("gelijk met de rand");
+    expect(EN["samen.ladeplankenPlaatsen.uitlegBoven"]).toContain("flush with the rim");
     expect(velden(NL["hulp.malMaat"]!)).toEqual(["maat"]);
     expect(velden(EN["hulp.malMaat"]!)).toEqual(["maat"]);
   });

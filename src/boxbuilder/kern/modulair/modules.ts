@@ -316,14 +316,17 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
   };
   na("bak");
   // LK1, N27 (0.9.5): de ladeplanken (soort legplank, los bekleed, daarna met de mal in de doos), vóór de lades
-  if (plan.ladeplanken?.length) delen.push(def("legplank", "legplank"));
+  // V443, LK1 (0.9.5, herstel na de controle): in de handleiding heet zij ladeplank (met de bovenplaat: "Ladeplank en
+  // bovenplaat"), niet legplank (dat is de plank van O5)
+  if (plan.ladeplanken?.length) delen.push({ ...def("legplank", "legplank"), naam: plan.ladeplanken.some((lp) => lp.soort === "boven") ? "onderdeel.ladeplankBoven" : "onderdeel.ladeplank", lid: "lid.ladeplank" });
   // LC8 (bouwplan 0.8.6): de lades (soort lade), na de bakken van de doos; gelijke lades zijn één onderdeel (× n)
   // LR3, MR24 (0.9.5): na de lade de inhoud van haar ruimte (de steunen, dan de bakjes), zoals bij een losse bak
   for (const l of plan.lades ?? []) {
     delen.push(def(l.id, "lade"));
     na(l.id);
     // FP1 (0.9.5): de frontplaat (een plaat), na de lade
-    if (l.frontplaat) delen.push({ ...def(l.frontplaat.id, "plaat"), lid: "lid.frontplaat" });
+    // (één soort: "Frontplaat", niet de O5-sleutel onderdeel.frontplaat "Frontplaten"; met meer: onderdeel.frontplaat#)
+    if (l.frontplaat) delen.push({ ...def(l.frontplaat.id, "plaat"), lid: "lid.frontplaat", ...(l.frontplaat.id === "frontplaat" ? { naam: "onderdeel.frontplaatLade" } : {}) });
   }
   // DT3, DT5 (bouwplan 0.8.6): het deurtje (soort deur) en zijn aanslag (soort steun), na de lades
   // (blinde lezer J: in een zin "het deurtje" en "de aanslag", niet "de deur" en "de steunen")
@@ -339,6 +342,7 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
   // tussen de beklede wanden (een inzet, zonder drager); vóór lade passen
   if (plan.ladeplanken?.length) {
     const mallen = [...new Set(plan.ladeplanken.flatMap((lp) => (lp.mal !== undefined ? [lp.mal] : [])))];
+    const boven = plan.ladeplanken.some((lp) => lp.soort === "boven");
     samen.push({
       id: "legplankenPlaatsen",
       delen: ["bak", "legplank"],
@@ -346,7 +350,9 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
       eerst: true,
       mallen: [...new Map(plan.ladeplanken.flatMap((lp) => (lp.mal !== undefined && lp.malLengte !== undefined ? [[`${lp.malLengte}|${lp.mal}`, { lengte: lp.malLengte, breedte: lp.mal }] as const] : []))).values()],
       // LK1, V452: de bovenplaat ligt gelijk met de rand (zonder mal): de uitleg noemt haar als laatste
-      uitleg: { sleutel: plan.ladeplanken.some((lp) => lp.soort === "boven") ? "samen.legplankenPlaatsen.uitlegBoven" : "samen.legplankenPlaatsen.uitleg", waarden: { h: mallen.map((h) => String(h).replace(".", ",")).join(" / ") } },
+      // V443 (herstel na de controle): de kop en de uitleg noemen de ladeplank (en de bovenplaat), niet de legplank
+      kop: { sleutel: boven ? "samen.ladeplankenPlaatsen.kopBoven" : "samen.ladeplankenPlaatsen.kop" },
+      uitleg: { sleutel: boven ? "samen.ladeplankenPlaatsen.uitlegBoven" : "samen.ladeplankenPlaatsen.uitleg", waarden: { h: mallen.map((h) => String(h).replace(".", ",")).join(" / ") } },
     });
   }
   // MR23: steunen plaatsen: lijm, ná binnen bekleden van de gastheer en ná zijn schotten, vóór elke andere samenvoeging
