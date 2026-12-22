@@ -1,6 +1,6 @@
 # 0.9.5, stap H – eigen controle van elke pagina van twee kaarten
 
-Ik heb twee kaarten pagina voor pagina gecontroleerd. Per deel bekeek een aparte agent zonder kennis van de ronde elke losse pagina op volle grootte (100 dpi). Daarna heb ik de punten nagekeken: is het fout, en komt het door deze ronde of was het al zo in 0.9.2, 0.9.3 of 0.9.4 (`docs/0.9.2/pdf/`, `docs/0.9.3/pdf/`, `docs/0.9.4/pdf/`)? Wat door deze ronde komt en echt fout is, is hersteld (eerst een rode test). Wat al zo was, blijft staan (G22) en heeft hieronder een nummer.
+Ik heb twee kaarten pagina voor pagina gecontroleerd. Per deel bekeek een aparte agent zonder kennis van de ronde elke losse pagina op volle grootte (100 dpi). Daarna heb ik de punten nagekeken: is het fout, en komt het door deze ronde of was het al zo in 0.9.2, 0.9.3 of 0.9.4 (`docs/0.9.2/pdf/`, `docs/0.9.3/pdf/`, `docs/0.9.4/pdf/`)? Wat door deze ronde komt en echt fout is, is hersteld (eerst een rode test). Wat al zo was, blijft staan (G22) en heeft hieronder een nummer. Kleine punten die geen eigen rij kregen, staan bij elkaar in "Kleine punten" (PH-095-22).
 
 | Kaart | Pagina's | Contactbladen | Verslag van de agent |
 |---|---|---|---|
@@ -55,7 +55,7 @@ Zelf nagekeken op 100 dpi, na het herstel: ladekastje p. 7, 8, 10, 14–17, 25, 
 |---|---|
 | V513 | **Het niveau in de zin.** Zitten er lades boven elkaar in hetzelfde vak, dan noemt "lade passen" ook het niveau: "vak 1, niveau 2" (zoals in het venster). Andere lades houden "vak 1". Gebouwd, voorlopig. |
 
-Rijen van 27.30 die een aanvulling vragen (het regeldocument is in deze stap niet gewijzigd):
+Rijen van 27.30 die een aanvulling vroegen (verwerkt in 27.30, met V513):
 
 | Rij | Voorstel |
 |---|---|
@@ -80,6 +80,8 @@ Rijen van 27.30 die een aanvulling vragen (het regeldocument is in deze stap nie
 | PH-095-10 | **Het front droogt "onder gewicht", maar staat rechtop.** | ladekastje p. 17 en 32 | De zin aanvullen: "leg de doos op de rug". |
 | PH-095-11 | **Bij een laag bakje heet de laatste ronde van het binnenvel "Vouw de lange zijden om"** (20g) of "Druk de omslag aan" (25g), terwijl het om de lage wanden gaat. Het binnenvel van een losse bak is een oud recept. | lk-niveau-boven p. 26; lade-in-bak p. 32 | De rol per paneel bepalen zoals nu bij het buitenvel. Met O-095-9 en -10. |
 | O-095-9 … -29 | De lijst van de blinde lezer blijft gelden, onder meer het losse vaknummer "1" in 10a en 24a (-9), de lussen (-11), "meet na" zonder maat (-14) en NODIG met één maat (-28). O-095-20 is hersteld. | `docs/0.9.5/blinde-lezer.md` | Zie daar. |
+
+| PH-095-21 | **Een interne naam op twee vellen:** "steunen.bak.1.1 – Schotpapier ST1a" (P15) en ST1b (P16), in de titel en het controleblok. De naam voor steunen boven een niveau van de bak ontbreekt in de teksten. Oud: `docs/0.9.2/pdf/lade-dik.pdf` p. 62 en 63 heeft "steunen.bak.2.1". | lk-niveau-boven p. 72 en 73 | De ontbrekende naam toevoegen. Dat verandert een vel van oude ontwerpen (G22): met de andere oude punten in 0.9.6. |
 
 Verder gezien en bewust zo: de lade staat in lade-in-bak 27b nog 40 open bij "helemaal in vak 1" (V510).
 
@@ -110,6 +112,32 @@ Achter elk punt staat een plaats in een oude PDF, of het oude recept.
 | – | "Schaal 1:x" over de kaderlijn; "van boven" past niet in zijn vakje; verwijslijnen over codes; de loep bij de halve maan voegt niets toe. | verspreid | de indeling van het beeld, ongewijzigd (`bak-camera` p. 3) | Klein; met PH-9. |
 | – | "Meet na" zonder maat; "op de merktekens" zonder merktekens in beeld; "× 2" ontbreekt bij de halve maan; enkelvoud bij twee wanden; "schotten" bij één schot. | verspreid | 26 tot 28 oude PDF's | O-095-14; de rest later. |
 | – | Leg vel P17 "op TB1", terwijl het van onder komt; "Losse bak 1 binnen bekleden – Losse bak 1 binnen"; "vak 1", "niveau 1" en "spiegel" zonder uitleg. | lade-in-bak p. 17, 18, 20–22 | `lade-dik` p. 18, `ladedoos` p. 15; "Bak binnen bekleden – Bak binnen" in twee oude PDF's | Later. |
+
+## Kleine punten (PH-095-22)
+
+De eindcontrole legde de vijf verslagen naast dit bestand en vond punten zonder oordeel. Geen ervan is hersteld. Ik heb ze niet elk op de pagina nagemeten; "onzeker" is het woord van de agent.
+
+| Pagina | Punt | Hoort bij |
+|---|---|---|
+| ladekastje p. 1 | De dikte 3 van LF1 en LF2 staat niet op het voorblad. | deze ronde; met PH-095-9 |
+| ladekastje p. 9 | P15 staat bij NODIG, maar in geen beeld of zin. | deze ronde |
+| ladekastje p. 10 (6b) | Er staat niet wanneer de mal weg mag; de mal staat alleen vooraan. | deze ronde; met PH-095-7 |
+| ladekastje p. 31 (26d, 26e) | Het vouwen gebeurt achter, de kubus toont voor; de hoekvouw is niet te zien. | deze ronde |
+| ladekastje p. 33 (28a) | De losse bak is weg uit lade 2, en geen zin zegt dat de lade eruit gaat. | deze ronde |
+| ladekastje p. 56, 57 | De naam van de vellen is hersteld, maar de code LG1 en de plank waar het vel bij hoort staan er niet op. | deze ronde |
+| lade-in-bak p. 26 (21a) | "opzij 68, onder 11,7 mm": er staat niet van welke rand. | deze ronde; met O-095-19 |
+| lade-in-bak p. 40 (33b) | Er staat niet wanneer de lade en losse bak 2 erin gaan (onzeker). | deze ronde |
+| lade-in-bak p. 13 (9d) | "27,5 mm boven de vloer" is gemeten vanaf de tafel; de loep bedekt de pijl. | oude zin (`ladedoos`: 29,5 mm) |
+| lade-in-bak p. 18 (13b, 13c) | Geen maat voor de hoogte van P19 en de inslag. | waarschijnlijk oud recept (BK1) |
+| ladekastje p. 23 | De maat 67,5 tegenover een vak van 67. | waarschijnlijk oud recept |
+| ladekastje p. 38, 39, 46 | Stroken van 0,5 mm om af te snijden; maten als 141,75. | waarschijnlijk oud; met PH-094-1 |
+| ladekastje p. 45; lade-in-bak p. 54 | Rode halve cirkels ("na drogen snijden") zonder straal. | waarschijnlijk oud |
+| lade-in-bak p. 38 | 3,3 mm en de afstand links en rechts staan niet in het beeld. | waarschijnlijk oud |
+| lade-in-bak p. 52, 59, 65, 66 | Schuine sneden zonder maat; vier vouwlijnen per spleet zonder uitleg; misschien 5 mm karton bloot onder de boog (onzeker); P16 zonder hoeksneden (onzeker). | waarschijnlijk oud |
+| lade-in-bak p. 23, 36 | Het groen of oranje ligt op een ander deel dan de zin zegt. | met PH-095-16 |
+| verspreid | "wrijf aan" zonder teken; "Bodem van losse bak 1 1×" op p. 1. | waarschijnlijk oud |
+
+Voorstel: samen bekijken in de ronde voor oude recepten (0.9.6, omzetten en herzien).
 
 ## De Engelse PDF
 
