@@ -3641,7 +3641,7 @@ De gebruiker is akkoord met elk voorstel. Bij V2 geldt: zo laten, en het draagvl
 
 ### 27.30 Besluiten 0.9.5
 
-**Besluiten 0.9.5** (bouwplan 0.9, ronde 0.9.4, W6). Elk besluit is eerst voorlopig en staat ook in de tabel "Voorlopig" van `docs/status/0.9.5-lades.md`, met de stap. Akkoord van de gebruiker: V443–V457 bij STOP 1 (21 december 2026, "ja"): de halve maan met een frontplaat wordt geweigerd (V449), de ladeplank ligt tussen de beklede wanden (V452, V453), V276, F-2 en O-092-4 gaan naar ronde 0.9.6 (omzetten en herzien). V458–V473 (stap C) zijn voorlopig tot STOP 2. V474 (de uitzondering op V455 voor LK1) kreeg akkoord na stap C (W7, "ja voorstel A"). V475–V489 (stap D, E en F) zijn voorlopig tot STOP 2.
+**Besluiten 0.9.5** (bouwplan 0.9, ronde 0.9.4, W6). Elk besluit is eerst voorlopig en staat ook in de tabel "Voorlopig" van `docs/status/0.9.5-lades.md`, met de stap. Akkoord van de gebruiker: V443–V457 bij STOP 1 (21 december 2026, "ja"): de halve maan met een frontplaat wordt geweigerd (V449), de ladeplank ligt tussen de beklede wanden (V452, V453), V276, F-2 en O-092-4 gaan naar ronde 0.9.6 (omzetten en herzien). V474 (de uitzondering op V455 voor LK1) kreeg akkoord na stap C (W7, "ja voorstel A"). V458–V473 (stap C) en V475–V489 (stap D, E en F) kregen akkoord bij STOP 2 ("akkoord", 22 december 2026); "voorlopig" in die rijen is de stand vóór STOP 2. V490 kreeg akkoord bij STOP 2.
 
 | # | Besluit 0.9.5 | Getal | Regel |
 | --- | --- | --- | --- |
@@ -3692,6 +3692,7 @@ De gebruiker is akkoord met elk voorstel. Bij V2 geldt: zo laten, en het draagvl
 | V487 | Stap F; voorlopig. De kaart **Ladekastje met frontplaten** (210 × 150 × 100): twee lades voor boven elkaar met ladeplank en bovenplaat, elk met een frontplaat (dikte 3) en een knop; in de bovenste lade een ruimte met twee vakken 1 : 2 en een bakje. Drie lades waren te traag. De achterkant van een frontplaat hoort bij haar vlak (de omslag van 12 bekleedt haar). | 210 × 150 × 100 | LK1, FP1, LR1 |
 | V488 | Stap F; voorlopig; valt onder V474. Het buitenvel van een bak met een LK-groep: ontbreekt een wand helemaal (volle opening), dan vouwt het vel met een spiegelbeeld van de tegenoverliggende wand als steun (alleen voor de vouwreeks); een kruis wordt dan een strook om drie wanden. Alleen bij een ladeplank; oude ontwerpen blijven gelijk. | – | LK1, V474 |
 | V489 | Stap F; voorlopig. Sneller rekenen van het zicht (z-buffer per stuk tussen kruisingen, veelhoeken één keer in de kijkruimte, alleen de gevulde vakjes), met precies dezelfde uitkomst: alle matrixhashes en referenties gelijk. | kaart 1740 → 1488 ms | MT53, V445 |
+| V490 | Akkoord bij STOP 2. Uitbreiding van V474: ook het vel van "bak binnen bekleden" wordt voor een LK-groep hersteld (bij een vierkante bodem lag het binnenkruis een kwart gedraaid). Alleen bij een ladeplank; oude ontwerpen blijven gelijk. | bodem 160 × 160 | LK1, V474, V488 |
 
 ## 28. Magneetsluiting (vanaf 0.8.5)
 
