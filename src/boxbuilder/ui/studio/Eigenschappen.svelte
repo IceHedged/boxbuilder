@@ -26,7 +26,7 @@
   import Modulairpaneel from "./Modulairpaneel.svelte";
   import { isStandaardPas, PASVELDEN, pasregels } from "../../kern/modulair/pasregels";
   import { bakIn, celOp, inzetIn, ladeIn, plateauIn } from "../../kern/modulair/boom";
-  import { vakkenSegment } from "../../kern/modulair/bediening";
+  import { ladePlank, vakkenSegment } from "../../kern/modulair/bediening";
   import type { Gereedschap as CelGereedschap } from "../../kern/modulair/gereedschap";
   import { staat } from "../staat.svelte";
   import { profielen, voegToe, werkBij, uniekeNaam } from "../materiaalprofielen.svelte";
@@ -356,7 +356,8 @@
         if (celBestaat) extra.push("cel");
         if (celMetBak) extra.push("lossebak");
         if (celLade) extra.push("lade");
-        if (celDek) extra.push("dek");
+        // LK1, V452 (0.9.5): een lade van een groep boven elkaar heeft geen dek (de ladeplank of de bovenplaat, in Cel)
+        if (celDek && !ladePlank(o, cel!)) extra.push("dek");
         if (celDeur) extra.push("deurtje");
         if (celGreep) extra.push("greep");
         if (celInzet) extra.push("inzet");

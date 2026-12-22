@@ -96,7 +96,7 @@
   import { cellenOnder, celMaat, celMaten, geest as geestVan, greepEigenaar, grepen, ouderCel, opbouwBoom, sleepNiveau, uitElkaar, uitElkaarWeg, zetVakindeling } from "../../kern/modulair/plaats";
   import { GROEP_AANSLAG, GROEP_DEK, GROEP_KNOP, GROEP_LADE, GROEP_LIPJE, GROEP_LOSSE_BAK, GROEP_LUS, GROEP_STEUN } from "../../kern/modulair/modules";
   import { SEGMENT_DOOS, STANDAARD_MODULAIR, celOp } from "../../kern/modulair/boom";
-  import { celVanBlok, deurGereedschap, dikteDoel, dikteVanDoel, deurKeuzes, deurRand, dekSchakelaar, dragerKeuzes, greepCel, greepKeuzes, klepGereedschap, klepKant, klepKeuzes, klepstopKeuzes, klepstopLinten, ladeKanten, magneetNaam, openDeel, vakkenDoel, vangerKeuzes, vensterKeuzes, volgendeGreep, type Keuze, acrylspiegelKeuzes, plateauKeuzes } from "../../kern/modulair/bediening";
+  import { celVanBlok, deurGereedschap, dikteDoel, dikteVanDoel, deurKeuzes, deurRand, dekSchakelaar, dragerKeuzes, greepCel, greepKeuzes, klepGereedschap, klepKant, klepKeuzes, klepstopKeuzes, klepstopLinten, ladeKanten, magneetNaam, openDeel, vakkenDoel, vangerKeuzes, vensterKeuzes, volgendeGreep, type Keuze, acrylspiegelKeuzes, plateauKeuzes, bewegingNamen, frontplaatKeuzes, ladeRuimteDoel, uitElkaarStand } from "../../kern/modulair/bediening";
   import { sleepVanger, vangerAssen, vangerBlokken } from "../../kern/modulair/module/vanger";
   import { proefAan, zichtbareGereedschappen } from "../../kern/modulair/register";
   import { vulBekleding } from "../../kern/bekleding/toewijzing";
@@ -1014,8 +1014,18 @@
       if (doel === "" || resultaat.segmenten[doel]) return { segment: doel || SEGMENT_DOOS };
       return { gr, pad: doel };
     }
+    // LR1, V459 (0.9.5): Bak op een cel met een lade (de lade onder de muis of de gekozen cel; vroeger geweigerd,
+    // celLade), of Niveau op de bodem in de lade, maakt de ruimte van de lade: de cel in de lade onder de muis. Heeft
+    // de lade al een ruimte, dan liggen haar cellen in `lijst`. Niveau op een andere plek van de cel: zoals vroeger.
+    const lade = gr.soort === "bak" || (gr.soort === "niveau" && b.code.startsWith("LB")) ? celVanBlok(resultaat, b.id, b.volgt) : undefined;
+    const ladeDoel = lade ? ladeRuimteDoel(o, resultaat, lade, punt[0], punt[2]) : undefined;
+    if (ladeDoel) return { gr, pad: ladeDoel };
     const pad = celVoor(gr, b, lijst);
     if (pad === undefined) return null;
+    if (gr.soort === "bak") {
+      const doel = ladeRuimteDoel(o, resultaat, pad, punt[0], punt[2]);
+      if (doel) return { gr, pad: doel };
+    }
     if (gr.soort === "greep") {
       const volgende = volgendeGreep(o, pad, PROEF);
       return volgende ? { gr: volgende, pad } : null;
@@ -1137,17 +1147,19 @@
   const uitDeel = $derived.by(() => (heeftBeweging ? (OPEN_DEEL >= 1 ? 0 : Math.max(0, (uit - OPEN_DEEL) / (1 - OPEN_DEEL))) : uit));
   function zetUit(v: number) {
     uit = v;
-    if (heeftBeweging) zetAlles(Math.min(1, v / OPEN_DEEL));
+    // LN2, B6, V469 (0.9.5): onder Uit elkaar staan de beweging van een bak met een lade en die lade op 0; Uit elkaar
+    // tilt de bak met zijn lade (één bron, MU9: geen dubbele lift)
+    if (heeftBeweging) zetAlles(Math.min(1, v / OPEN_DEEL), true);
   }
 
   // ---------------------------------------------------------------- 6.2 Open en dicht (DW4: de schuif Alles volgt standBij)
   let alles = $state(0);
   let openDichtOpen = $state(false);
   const heeftBeweging = $derived(!!resultaat.scharnieren?.length || !!resultaat.lades?.length || losDeksel(resultaat).length > 0);
-  function zetAlles(v: number) {
+  function zetAlles(v: number, uitElkaar = false) {
     alles = v;
     halfOpen = false;
-    const s = standBij(resultaat, v);
+    const s = uitElkaar ? uitElkaarStand(resultaat, standBij(resultaat, v)) : standBij(resultaat, v);
     if (resultaat.scharnieren?.length) (openStand = s.open), (scharnierStand = s.scharnieren ?? {});
     if (resultaat.lades?.length) ladeStand = s.lades;
     if (losDeksel(resultaat).length) staat.dekselOpen = s.deksel;
@@ -1593,6 +1605,9 @@
             <!-- MU15: de kant van de lade (4 chips; grijs met de reden) -->
             <span class="zacht">{t("box.lade.kant")}</span>
             {#each ladeKanten(staat.ontwerp, gekozenCel) as k (k.waarde)}{@render keuzeChip(k, t(`box.lade.kant.${k.waarde}`), "data-lade-kant")}{/each}
+            <!-- FP1, V465 (0.9.5): de frontplaat (de dikte in Eigenschappen › Lade); grijs met de reden -->
+            {@const fk = frontplaatKeuzes(staat.ontwerp, gekozenCel)}
+            {#if fk}{@render keuzeChip(fk.aan, t("box.frontplaat"), "data-frontplaat")}{/if}
           {/if}
           {#if gekozenCel && gereedschap === "klep"}
             <!-- MU16: Klep · Dekseltje · Schuifdeksel · Dicht, lager Tussenbodem · Valse bodem (H27.25, SF1, VZ1); de
@@ -1813,10 +1828,12 @@
             <label><span>{t("drie-d.openDicht")}</span>
               <input type="range" min="0" max="1" step="0.01" bind:value={openStand} oninput={() => ((halfOpen = false), (scharnierStand = {}))} aria-label={t("drie-d.openDicht")} /></label>
           {/if}
-          {#each resultaat.lades ?? [] as l, i (l.id)}
-            <label><span>{l.id === "deksel" ? t("drie-d.deksel") : l.id === "kappen" ? t("drie-d.kappen") : (resultaat.lades?.length ?? 0) > 1 ? `${t("drie-d.lade")} ${i + 1}` : t("drie-d.lade")}</span>
-              <input type="range" min="0" max="1" step="0.01" value={ladeStand[l.id] ?? 0}
-                oninput={(e) => (ladeStand = { ...ladeStand, [l.id]: Number(e.currentTarget.value) })} aria-label={l.id === "kappen" ? t("drie-d.kappen") : t("drie-d.lade")} /></label>
+          <!-- LN2, V469 (0.9.5): de namen uit de kern; de losse bak met een lade heeft een eigen schuif (drie-d.bak) -->
+          {#each bewegingNamen(resultaat) as l (l.id)}
+            {@const naam = l.nummer ? `${t(l.sleutel)} ${l.nummer}` : t(l.sleutel)}
+            <label><span>{naam}</span>
+              <input type="range" min="0" max="1" step="0.01" value={ladeStand[l.id] ?? 0} data-beweging={l.id}
+                oninput={(e) => (ladeStand = { ...ladeStand, [l.id]: Number(e.currentTarget.value) })} aria-label={l.sleutel === "drie-d.lade" ? t("drie-d.lade") : t(l.sleutel)} /></label>
           {/each}
           {#if losDeksel(resultaat).length}
             <label><span>{t("drie-d.deksel")}</span>

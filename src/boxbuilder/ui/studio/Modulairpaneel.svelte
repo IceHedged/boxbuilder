@@ -15,7 +15,7 @@
   import { HALVE_MAAN } from "../../kern/bouwstenen/uitsparing";
   import { MAAT_NIVEAU, MAAT_SPELING } from "../../kern/modulair/soorten";
   import { isWeigering, pasToe, type Gereedschap } from "../../kern/modulair/gereedschap";
-  import { basisKeuzes, dekSchakelaar, deurKeuzes, dragerKeuzes, greepKeuzes, klepGereedschap, klepKeuzes, klepstopKeuzes, ladeKanten, losseWandKeuzes, vensterKeuzes, acrylspiegelKeuzes, gatKeuzes, plateauKeuzes, voorwerpKeuzes, type Keuze } from "../../kern/modulair/bediening";
+  import { basisKeuzes, dekSchakelaar, deurKeuzes, dragerKeuzes, greepKeuzes, klepGereedschap, klepKeuzes, klepstopKeuzes, ladeKanten, losseWandKeuzes, vensterKeuzes, acrylspiegelKeuzes, gatKeuzes, plateauKeuzes, voorwerpKeuzes, frontplaatKeuzes, bakKeuzes, ladePlank, type Keuze } from "../../kern/modulair/bediening";
   import { proefAan } from "../../kern/modulair/register";
   import { weigerTekst } from "../namen";
   import type { Sleutel } from "../../../i18n";
@@ -126,6 +126,11 @@
       {#each dk.zijden as k (k.waarde)}{@render chip(k, pad, t(`box.cel.drager.${k.waarde}`), "data-eg-drager")}{/each}
     </div>
   {/if}
+  {@const plank = ladePlank(o, pad)}
+  {#if plank}
+    <!-- LK1, V452, B10 (0.9.5): lades boven elkaar: een ladeplank of de bovenplaat (afgeleid), geen tussenbodem of dek -->
+    <p class="uitleg" data-eg-ladeplank={plank}>{t(`box.cel.plank.${plank}`)}</p>
+  {/if}
   {#if sch}
     <!-- MU17: Bovenkant dicht (bovenste niveau) of Tussenbodem, zoals Deksel -->
     <label class="vink" data-tip={sch.weigering ? weigerTekst(sch.weigering) : undefined}><input type="checkbox" data-eg-dek-schakel={sch.waarde} checked={sch.aan} onchange={(e) => { e.currentTarget.checked = sch.aan; kies(sch, pad, t(sch.waarde === "dicht" ? "box.cel.dicht" : "box.cel.tussenbodem")); }} />{t(sch.waarde === "dicht" ? "box.cel.dicht" : "box.cel.tussenbodem")}</label>
@@ -138,9 +143,17 @@
 {:else if deel === "lossebak" && cel && bak}
   {@const pad = cel}
   {@const vast = bak.bron.speling?.status === "vastgezet"}
+  {@const bk = bakKeuzes(o, pad)}
   <!-- MR20: lussen; MR19: schuifbak; MS4, ME2: de speling per zijde (de pasregel, of vastgezet) -->
-  <label class="vink"><input type="checkbox" data-eg-lussen checked={!!bak.bron.lussen} onchange={(e) => doe({ soort: "lussen", aan: e.currentTarget.checked }, pad, t("box.cel.lussen"))} />{t("box.cel.lussen")}</label>
-  <label class="vink"><input type="checkbox" data-eg-schuif checked={!!bak.bron.schuif} onchange={(e) => doe({ soort: "schuif", aan: e.currentTarget.checked }, pad, t("box.opbouw.schuifbak"))} />{t("box.opbouw.schuifbak")}</label>
+  {#if bk?.bakje}
+    <!-- LR1, V447 (0.9.5): een bakje in een lade: geen lussen en geen schuif (grijs met de reden, MB2) -->
+    <label class="vink grijs" data-tip={bk.lussen.weigering ? weigerTekst(bk.lussen.weigering) : undefined}><input type="checkbox" data-eg-lussen checked={false} disabled />{t("box.cel.lussen")}</label>
+    <label class="vink grijs" data-tip={bk.schuif.weigering ? weigerTekst(bk.schuif.weigering) : undefined}><input type="checkbox" data-eg-schuif checked={false} disabled />{t("box.opbouw.schuifbak")}</label>
+    <p class="uitleg" data-eg-bakje>{t("box.lossebak.bakje")}</p>
+  {:else}
+    <label class="vink"><input type="checkbox" data-eg-lussen checked={!!bak.bron.lussen} onchange={(e) => doe({ soort: "lussen", aan: e.currentTarget.checked }, pad, t("box.cel.lussen"))} />{t("box.cel.lussen")}</label>
+    <label class="vink"><input type="checkbox" data-eg-schuif checked={!!bak.bron.schuif} onchange={(e) => doe({ soort: "schuif", aan: e.currentTarget.checked }, pad, t("box.opbouw.schuifbak"))} />{t("box.opbouw.schuifbak")}</label>
+  {/if}
   <Getalveld id="bak-speling" label={speling.label} icoon={speling.icoon} tip={speling.tip} begrip={speling.begrip} waarde={vast ? bak.bron.speling!.waarde : bak.maten.speling.lengte}
     slot={vast ? "vrij" : "berekend"} onslot={() => doe({ soort: "speling", waarde: vast ? null : bak.maten.speling.lengte }, pad, speling.label)}
     onwijzig={(w) => w !== undefined && doe({ soort: "speling", waarde: w }, pad, speling.label)} />
@@ -154,6 +167,18 @@
     <span class="woord">{t("box.lade.kant")}</span>
     {#each ladeKanten(o, pad) as k (k.waarde)}{@render chip(k, pad, t(`box.lade.kant.${k.waarde}`), "data-eg-lade-kant")}{/each}
   </div>
+  {@const fk = frontplaatKeuzes(o, pad)}
+  {#if fk}
+    <!-- FP1, V449, V465 (0.9.5): de frontplaat óp de wand (grijs met de reden: frontplaatMaan, frontplaatBak, frontplaatVoorklep) -->
+    <div class="rij" role="group" aria-label={t("box.frontplaat")}>{@render chip(fk.aan, pad, t("box.frontplaat"), "data-eg-frontplaat")}</div>
+    {#if fk.dikte}
+      {@const d = fk.dikte}
+      <!-- FP1 (27.23): standaard 3 (berekend) of een eigen dikte 1 tot en met 4, stap 0,5 (vrij); door pasToe (één stap) -->
+      <Getalveld id="frontplaat-dikte" label={t("box.frontplaat.dikte")} icoon="b-dikte" begrip="dikte" tip={t("box.frontplaat.dikte.tip")} waarde={d.waarde} min={1} groter={false} max={4}
+        slot={d.vrij ? "vrij" : "berekend"} onslot={() => probeer({ soort: "frontplaat", aan: true, dikte: d.vrij ? null : d.waarde }, pad, t("box.frontplaat.dikte"))}
+        onwijzig={(w) => w !== undefined && probeer({ soort: "frontplaat", aan: true, dikte: Math.round(w * 2) / 2 }, pad, t("box.frontplaat.dikte"))} />
+    {/if}
+  {/if}
   <Getalveld id="lade-speling" label={t("box.lade.speling")} icoon="b-speling" tip={t("box.lade.speling.tip")} begrip="speling" waarde={sl?.waarde ?? 1}
     slot={sl?.status === "vastgezet" ? "vrij" : "berekend"}
     onslot={() => (sl?.status === "vastgezet" ? delete staat.ontwerp.parameters.sl : (staat.ontwerp.parameters.sl = { waarde: sl?.waarde ?? 1, bron: "gebruiker", status: "vastgezet" }))}
@@ -435,6 +460,9 @@
     background: var(--inkt);
     color: var(--papier);
     border-color: var(--inkt);
+  }
+  .vink.grijs {
+    opacity: 0.45;
   }
   .vink {
     display: flex;

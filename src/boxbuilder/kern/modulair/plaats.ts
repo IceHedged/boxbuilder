@@ -9,7 +9,7 @@ import { berekenTemplate } from "../templates";
 import type { TemplateResultaat } from "../templates/type";
 import { vakRechthoeken, vakMaten } from "../bouwstenen/vakindeling";
 import { doosMaten, type CelMaten, type RuimteMaten } from "./cellen";
-import { bakIn, inzetIn, ladeIn, plateauIn, niveausVan, SEGMENT_DOOS, STANDAARD_MODULAIR, type DekSoort, type DeurScharnier, type Kant, type ModuleMagneet, type Niveau, type Ruimte } from "./boom";
+import { bakIn, FRONTPLAAT_DIKTE, inzetIn, ladeIn, plateauIn, niveausVan, SEGMENT_DOOS, STANDAARD_MODULAIR, type DekSoort, type DeurScharnier, type Kant, type ModuleMagneet, type Niveau, type Ruimte } from "./boom";
 import type { Uitsnede, UitsnedeVorm } from "../bouwstenen/inzet";
 import { isWeigering, pasToe, type Gereedschap, type Weigering } from "./gereedschap";
 import { type BakPlaats, type ModulairPlan } from "./modules";
@@ -184,7 +184,9 @@ export function celMaat(o: Ontwerp, pad: string): CelMaten | undefined {
     for (const v of rm.vakken)
       for (const n of v.niveaus) {
         if (n.pad === pad) return n;
-        const dieper = n.bak && pad.startsWith(`${n.pad}/`) ? zoek(n.bak.ruimte) : undefined;
+        // LR1, LR3 (0.9.5): ook een cel in de ruimte van een lade
+        const binnen = pad.startsWith(`${n.pad}/`) ? (n.bak?.ruimte ?? n.lade?.ruimte) : undefined;
+        const dieper = binnen ? zoek(binnen) : undefined;
         if (dieper) return dieper;
       }
     return undefined;
@@ -194,7 +196,7 @@ export function celMaat(o: Ontwerp, pad: string): CelMaten | undefined {
 
 /** MU8: een knoop van het venster Opbouw. Een klik op een niveau of een bak kiest de cel (`pad`). */
 export interface OpbouwKnoop {
-  soort: "doos" | "vak" | "niveau" | "bak" | "lade" | "deur" | "dek" | "inzet" | "uitsnede" | "magneet" | "venster" | "wand" | "plateau" | "gat" | "acrylspiegel";
+  soort: "doos" | "vak" | "niveau" | "bak" | "lade" | "deur" | "dek" | "inzet" | "uitsnede" | "magneet" | "venster" | "wand" | "plateau" | "gat" | "acrylspiegel" | "frontplaat" | "ladeplank";
   /** TS4: het nummer van het vak of van het niveau, vanaf 1. */
   nummer?: number;
   pad?: string;
@@ -219,16 +221,22 @@ export interface OpbouwKnoop {
   /** H27.27 (0.9.4): het plateau (bed of door, de lagen), een vrij gat in een schot (`kant` en `schot`). */
   plateau?: { type: "bed" | "door"; lagen: number };
   schot?: boolean;
+  /** FP1 (0.9.5): de dikte van de frontplaat van een lade (standaard 3). */
+  dikte?: number;
+  /** LK1, B10 (0.9.5): onder een lade van een groep boven elkaar een ladeplank (`tussen`) of de bovenplaat (`boven`). */
+  plank?: "tussen" | "boven";
   kinderen: OpbouwKnoop[];
 }
 
 /** MU24 (bouwplan 0.8.6): de module (bak of lade), het deurtje en het dek van een niveau, in die volgorde (MR30). */
-function inhoudVan(n: Niveau, pad: string, bovenste: boolean): OpbouwKnoop[] {
+function inhoudVan(n: Niveau, pad: string, bovenste: boolean, planken: ReadonlyMap<string, "tussen" | "boven">): OpbouwKnoop[] {
   const bak = bakIn(n);
   const lade = ladeIn(n);
   const uit: OpbouwKnoop[] = [];
-  if (bak) uit.push({ soort: "bak", pad, schuif: !!bak.schuif, kinderen: [...wandenVan(bak.ruimte, pad), ...vakkenVan(bak.ruimte, `${pad}/`)] });
-  if (lade) uit.push({ soort: "lade", pad, kant: lade.kant, greep: lade.greep ?? "lusje", kinderen: magneetKnoop(lade.vanger, pad) });
+  if (bak) uit.push({ soort: "bak", pad, schuif: !!bak.schuif, kinderen: [...wandenVan(bak.ruimte, pad), ...vakkenVan(bak.ruimte, `${pad}/`, planken)] });
+  // FP1, LR1 (0.9.5): onder de lade haar frontplaat (met de dikte) en de vakken van haar ruimte (zoals een bak)
+  const frontplaat: OpbouwKnoop[] = lade?.frontplaat ? [{ soort: "frontplaat", pad, dikte: lade.frontplaat.dikte ?? FRONTPLAAT_DIKTE, kinderen: [] }] : [];
+  if (lade) uit.push({ soort: "lade", pad, kant: lade.kant, greep: lade.greep ?? "lusje", kinderen: [...magneetKnoop(lade.vanger, pad), ...frontplaat, ...(lade.ruimte ? vakkenVan(lade.ruimte, `${pad}/`, planken) : [])] });
   // MU44 (bouwplan 0.8.7): de inzet met haar uitsnedes
   const inzet = inzetIn(n);
   if (inzet) uit.push({ soort: "inzet", pad, kinderen: inzet.uitsnedes.map((u) => ({ soort: "uitsnede", pad, vorm: u.vorm, uitsnede: u.soort, ...(u.voorwerp ? { voorwerp: u.voorwerp.naam } : {}), kinderen: [] })) });
@@ -239,7 +247,10 @@ function inhoudVan(n: Niveau, pad: string, bovenste: boolean): OpbouwKnoop[] {
   if (n.deur) uit.push({ soort: "deur", pad, kant: n.deur.kant, scharnier: n.deur.scharnier, greep: n.deur.greep ?? "lipje", kinderen: magneetKnoop(n.deur.magneet, pad) });
   // GP1: een dekseltje of klep heeft een greep (standaard het lipje, K8); een vast dek niet
   // MU44 (bouwplan 0.8.7, stap J): onder het dek de magneet (MG23) en het venster (VN1, met de folie VN4)
-  if (n.dek) {
+  // LK1, B10 (0.9.5): een lade van een groep boven elkaar: de ladeplank of de bovenplaat in plaats van het dek
+  const plank = planken.get(pad);
+  if (plank) uit.push({ soort: "ladeplank", pad, plank, kinderen: [] });
+  else if (n.dek) {
     const venster: OpbouwKnoop[] = n.dek.venster ? [{ soort: "venster", pad, ...(n.dek.venster.folie ? { folie: true } : {}), kinderen: [] }] : [];
     // H27.27, SPI1 (0.9.4): de acrylspiegel onder de klep of het dekseltje
     if (n.dek.acrylspiegel) venster.push({ soort: "acrylspiegel", pad, kinderen: [] });
@@ -255,7 +266,7 @@ function magneetKnoop(m: ModuleMagneet | undefined, pad: string): OpbouwKnoop[] 
   return m ? [{ soort: "magneet", pad, magneet: { ...m.magneet, paar: m.paar }, kinderen: [] }] : [];
 }
 
-function vakkenVan(ruimte: Ruimte, voor: string): OpbouwKnoop[] {
+function vakkenVan(ruimte: Ruimte, voor: string, planken: ReadonlyMap<string, "tussen" | "boven">): OpbouwKnoop[] {
   // alleen de volgorde en de sleutels van de vakken tellen: de maat doet er hier niet toe
   const vakken = vakRechthoeken(vakMaten(ruimte.vakindeling, { lengte: 1000, breedte: 1000 }, 0));
   return vakken.map((v, i): OpbouwKnoop => ({
@@ -263,7 +274,7 @@ function vakkenVan(ruimte: Ruimte, voor: string): OpbouwKnoop[] {
     nummer: i + 1,
     kinderen: niveausVan(ruimte, v.rij, v.vak).map((n, j, alle): OpbouwKnoop => {
       const pad = `${voor}${v.rij}.${v.vak}.${j}`;
-      return { soort: "niveau", nummer: j + 1, pad, kinderen: inhoudVan(n, pad, j === alle.length - 1) };
+      return { soort: "niveau", nummer: j + 1, pad, kinderen: inhoudVan(n, pad, j === alle.length - 1, planken) };
     }),
   }));
 }
@@ -271,7 +282,20 @@ function vakkenVan(ruimte: Ruimte, voor: string): OpbouwKnoop[] {
 /** MU8: de boom van een modulair ontwerp: doos → vak → niveau → bak → vak → … */
 export function opbouwBoom(o: Ontwerp): OpbouwKnoop {
   const ruimte = (o.modulair ?? STANDAARD_MODULAIR).ruimte;
-  return { soort: "doos", kinderen: [...wandenVan(ruimte, undefined), ...vakkenVan(ruimte, "")] };
+  return { soort: "doos", kinderen: [...wandenVan(ruimte, undefined), ...vakkenVan(ruimte, "", ladePlanken(o))] };
+}
+
+/**
+ * LK1, V452, B9, B10 (bouwplan 0.9, 0.9.5): per lade van een groep boven elkaar de plank eronder: "tussen" (ladeplank LG)
+ * of "boven" (de bovenplaat). Alleen een vak van de doos met ten minste twee lades kan een groep hebben; anders wordt er
+ * niets gerekend (snelheid: geen doosMaten, G22).
+ */
+export function ladePlanken(o: Ontwerp): Map<string, "tussen" | "boven"> {
+  const uit = new Map<string, "tussen" | "boven">();
+  const ruimte = (o.modulair ?? STANDAARD_MODULAIR).ruimte;
+  if (!Object.values(ruimte.inhoud).some((ns) => ns.filter((n) => ladeIn(n)).length > 1)) return uit;
+  for (const v of doosMaten(o).vakken) for (const n of v.niveaus) if (n.ladeGroep?.plank) uit.set(n.pad, n.ladeGroep.plank);
+  return uit;
 }
 
 /**

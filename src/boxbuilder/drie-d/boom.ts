@@ -34,17 +34,21 @@ export function maakBoom(model: THREE.Group, deksel: THREE.Group, blokken: Blok3
     for (const b of volgende.blokken) blokNaarScharnier.set(b, volgende);
   }
   const blokNaarLade = new Map<string, THREE.Group>();
-  for (const l of beweging?.lades ?? []) {
+  const lades = beweging?.lades ?? [];
+  // LN2, V469 (0.9.5): een lade in een losse bak (`naBak`) hangt onder de groep van de bak: haar verschuiving stapelt op
+  // die van de bak, zoals in standMatrices. Daarom eerst de andere bewegingen, dan de lades met `naBak`.
+  for (const l of [...lades.filter((x) => !x.naBak), ...lades.filter((x) => x.naBak)]) {
+    const ouder = (l.naBak ? ladeGroepen.get(l.naBak)?.groep : undefined) ?? model;
     const groep = new THREE.Group();
     groep.name = `lade:${l.id}`;
-    model.add(groep);
+    ouder.add(groep);
     for (const b of l.blokken) blokNaarLade.set(b, groep);
     // 8.6 (D7): de tweede kap schuift dezelfde afstand de andere kant op
     let tegen: THREE.Group | undefined;
     if (l.tegen?.length) {
       tegen = new THREE.Group();
       tegen.name = `lade:${l.id}:tegen`;
-      model.add(tegen);
+      ouder.add(tegen);
       for (const b of l.tegen) blokNaarLade.set(b, tegen);
     }
     ladeGroepen.set(l.id, tegen ? { groep, tegen, l } : { groep, l });

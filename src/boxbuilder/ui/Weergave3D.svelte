@@ -132,6 +132,8 @@
       const b = blokken.find((x) => x.id === id);
       return b ? [0, 1, 2].map((i) => Math.round((b.max[i]! - b.min[i]!) * 1000) / 1000) : null;
     };
+    // rooktest (bouwplan 0.9, 0.9.5, MT56): het midden van een blok in de stand van nu (een lade, een bak, een bakje)
+    (houder as HTMLDivElement & { blokMidden?: unknown }).blokMidden = (id: string) => w.blokMidden(id);
     // H26, PR6: het werkbeeld van een bibliotheekpapier; PR9: de UV's van een zijvlak (rooktest)
     w.papierBron = werkbeeld;
     // PR9: na elk beeld (ook als een textuur later klaar is) de kleuren en papieren in beeld

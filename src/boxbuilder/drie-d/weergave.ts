@@ -825,6 +825,21 @@ export class Weergave {
     return { x: r.left + ((q.x + 1) / 2) * r.width, y: r.top + ((1 - q.y) / 2) * r.height };
   }
 
+  /**
+   * Rooktest (bouwplan 0.9, 0.9.5, MT56): het midden van een blok in de stand van nu (lades, bak, scharnieren), in de
+   * maten van het ontwerp (mm). Geen blok in beeld: null.
+   */
+  blokMidden(id: string): [number, number, number] | null {
+    let deel: THREE.Object3D | undefined;
+    this.model.traverse((o) => {
+      if (!deel && o.name === id) deel = o;
+    });
+    if (!deel) return null;
+    deel.updateWorldMatrix(true, false);
+    const p = this.model.worldToLocal(new THREE.Vector3().setFromMatrixPosition(deel.matrixWorld));
+    return [p.x, p.y, p.z];
+  }
+
   /** H16.4, punt 4: penseel aan of uit. */
   zetPenseel(aan: boolean): void {
     this.penseel = aan;

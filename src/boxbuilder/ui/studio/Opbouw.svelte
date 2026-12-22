@@ -24,6 +24,9 @@
     if (k.soort === "plateau") return vul(t("box.opbouw.plateau"), { type: t(`box.plateau.${k.plateau?.type ?? "bed"}`).toLowerCase(), lagen: String(k.plateau?.lagen ?? 3), voorwerp: k.voorwerp ? ` · ${k.voorwerp}` : "" });
     if (k.soort === "gat") return vul(t(k.schot ? "box.opbouw.gatSchot" : "box.opbouw.gatWand"), { kant: t(`box.lade.kant.${k.kant ?? "voor"}` as Sleutel).toLowerCase(), vorm: t(`box.inzet.vorm.${k.vorm ?? "cirkel"}`).toLowerCase() });
     if (k.soort === "acrylspiegel") return t("box.acrylspiegel");
+    // FP1, LK1 (0.9.5): de frontplaat van een lade (met de dikte); de ladeplank of de bovenplaat van lades boven elkaar
+    if (k.soort === "frontplaat") return vul(t("box.opbouw.frontplaat"), { dikte: getal(taal.huidig, k.dikte ?? 3) });
+    if (k.soort === "ladeplank") return t(k.plank === "boven" ? "box.opbouw.bovenplaat" : "box.opbouw.ladeplank");
     // H27.25, LW1 (O-093-7): de losse wand met het nummer van haar schot
     if (k.soort === "wand") return vul(t("box.opbouw.wand"), { n: String(k.nummer ?? 1) });
     if (k.soort === "uitsnede") return vul(t("box.opbouw.uitsnede"), { vorm: k.voorwerp ?? t(`box.inzet.vorm.${k.vorm ?? "rechthoek"}`), soort: t(`box.inzet.soort.${k.uitsnede ?? "open"}`) });
@@ -42,7 +45,7 @@
     }
     return vul(t(k.soort === "vak" ? "box.opbouw.vak" : "box.opbouw.niveau"), { n: String(k.nummer ?? 1) });
   };
-  const ICOON = { doos: "box", vak: "vakken", niveau: "niveau", bak: "bak", lade: "lade", deur: "deur", dek: "klep", inzet: "inzet", uitsnede: "b-straal", magneet: "magneet", venster: "hole", wand: "vakken", plateau: "plateau", gat: "hole", acrylspiegel: "hole" } as const;
+  const ICOON = { doos: "box", vak: "vakken", niveau: "niveau", bak: "bak", lade: "lade", deur: "deur", dek: "klep", inzet: "inzet", uitsnede: "b-straal", magneet: "magneet", venster: "hole", wand: "vakken", plateau: "plateau", gat: "hole", acrylspiegel: "hole", frontplaat: "lade", ladeplank: "niveau" } as const;
   /** MU24: een klik op een module kiest haar cel (zoals een niveau of een bak). */
   const kiesbaar = (k: OpbouwKnoop) => k.soort !== "vak";
 </script>

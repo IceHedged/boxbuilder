@@ -2,10 +2,10 @@
 // de kern vraagt. De keuzes van de optiezone en van Eigenschappen, elk met het gereedschap dat zij toepast en, als het
 // niet kan, de weigering van `pasToe` (MB2: grijs met de reden). De UI rekent zelf niets uit (MK4). Geen DOM.
 import { schotDikte, schotHoogte } from "../bouwstenen/schotten";
-import { vakMaten } from "../bouwstenen/vakindeling";
+import { vakMaten, vakRechthoeken } from "../bouwstenen/vakindeling";
 import { P, standaardInstellingen, type Ontwerp } from "../ontwerp";
 import type { SegmentResultaat, TemplateResultaat } from "../templates/type";
-import { BAK_GREPEN, bakGreep, bakIn, celOp, DEK_GREPEN, dekGrepen, deurIn, DRAGERS, DRAGERSOORTEN, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, STANDAARD_MODULAIR, type Dek, type DekSoort, type DragerSoort, type DeurScharnier, type DragerZijden, type Kant, type KlepStop, ruimteOp, plateauIn, type VrijGat } from "./boom";
+import { BAK_GREPEN, bakGreep, bakIn, celOp, DEK_GREPEN, dekGrepen, deurIn, DRAGERS, DRAGERSOORTEN, FRONTPLAAT_DIKTE, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, STANDAARD_MODULAIR, type Dek, type DekSoort, type DragerSoort, type DeurScharnier, type DragerZijden, type Kant, type KlepStop, ruimteOp, plateauIn, type VrijGat } from "./boom";
 import { cellenVan, gatVoorstel } from "./cellen";
 import { PLATEAU_REGELS, type PlateauMaten } from "./module/plateau";
 import type { Voorwerp } from "../bouwstenen/uitsnede";
@@ -13,6 +13,8 @@ import { MAGNEET_LIJST } from "../bouwstenen/magneet";
 import { KLEPSTOP } from "../bouwstenen/lint";
 import { isWeigering, pasToe, type DikteDoel, type Gereedschap, type Weigering } from "./gereedschap";
 import type { ModulairPlan } from "./modules";
+import { ladePlanken } from "./plaats";
+import type { Stand } from "../stand";
 
 /** MB2: een chip van de optiezone: de waarde, of zij aan staat, wat een klik doet en (als het niet kan) waarom niet. */
 export interface Keuze<T extends string = string> {
@@ -196,6 +198,8 @@ export function klepGereedschap(o: Ontwerp, pad: string, soort: DekSoort, kant?:
  */
 export function klepKeuzes(o: Ontwerp, pad: string): Keuze<DekSoort>[] {
   const cel = celOp(modulair(o), pad);
+  // LK1, V452 (0.9.5): op een lade van een groep boven elkaar geen dek (de ladeplank of de bovenplaat is afgeleid)
+  if (cel && ladePlank(o, pad)) return [];
   const nu = cel?.niveau.dek?.soort;
   const bovenste = !cel || cel.stap.niveau === cel.niveaus.length - 1;
   return (bovenste ? (["klep", "los", "schuif", "vast"] as const) : (["vast", "vals"] as const)).map((s) => keuze(o, pad, s, nu === s, s === "schuif" && nu !== "schuif" ? schuifGereedschap(o, pad) : klepGereedschap(o, pad, s)));
@@ -223,6 +227,9 @@ export function schuifGereedschap(o: Ontwerp, pad: string): Gereedschap {
 export function dekSchakelaar(o: Ontwerp, pad: string): Keuze<"dicht" | "tussenbodem"> | undefined {
   const cel = celOp(modulair(o), pad);
   if (!cel) return undefined;
+  // LK1, V452, B10 (0.9.5): een lade van een groep boven elkaar heeft geen tussenbodem of dek, maar een ladeplank of
+  // de bovenplaat (afgeleid, geen schakelaar)
+  if (ladePlank(o, pad)) return undefined;
   const bovenste = cel.stap.niveau === cel.niveaus.length - 1;
   const aan = cel.niveau.dek?.soort === "vast";
   return keuze(o, pad, bovenste ? "dicht" : "tussenbodem", aan, { soort: "dek", dek: aan ? null : { soort: "vast" } });
@@ -355,8 +362,17 @@ export function celVanBlok(r: TemplateResultaat, id: string, volgt?: string): st
     plan.lades?.flatMap((l) => l.exemplaren).find((e) => e.blokken.some((b) => ids.includes(b)))?.pad ??
     plan.deuren?.flatMap((d) => d.exemplaren).find((e) => [...e.blokken, e.aanslag].some((b) => ids.includes(b)))?.pad ??
     // bouwplan 0.8.7, MU34: de inzet
-    plan.inzetten?.flatMap((i) => i.exemplaren).find((e) => e.blokken.some((b) => ids.includes(b)))?.pad
+    plan.inzetten?.flatMap((i) => i.exemplaren).find((e) => e.blokken.some((b) => ids.includes(b)))?.pad ??
+    // FP1 (0.9.5): de frontplaat (LF) hoort bij de cel van haar lade (haar segment)
+    frontplaatCel(r, ids)
   );
+}
+
+/** FP1 (0.9.5): de cel van een frontplaat LF<nr> van een lade in een cel: het segment van het blok, als daar een lade is. */
+function frontplaatCel(r: TemplateResultaat, ids: string[]): string | undefined {
+  const b = r.blokken.find((x) => ids.includes(x.id) && x.code.startsWith("LF"));
+  const pad = b?.segment;
+  return pad && r.modulair?.lades?.some((l) => l.exemplaren.some((e) => e.pad === pad)) ? pad : undefined;
 }
 
 /**
@@ -535,4 +551,108 @@ export function voorwerpKeuzes(o: Ontwerp, pad: string): { voorwerp?: Voorwerp; 
   const v = vak.voorwerp;
   const maat = keuze(o, pad, "maat" as const, !!vak.voorwerpMaat, { soort: "voorwerp", maat: !vak.voorwerpMaat }, v ? undefined : { reden: "weiger.voorwerpGeen.reden", remedie: "weiger.voorwerpGeen.remedie" });
   return { ...(v ? { voorwerp: v } : {}), maat };
+}
+
+/**
+ * FP1, V449, V465 (bouwplan 0.9, 0.9.5): de chip Frontplaat van de lade in de cel en, met een frontplaat, haar dikte
+ * (standaard 3 = berekend, eigen dikte 1 tot en met 4 in stappen van 0,5 = vrij, 27.23). Grijs met de reden
+ * (frontplaatMaan, frontplaatBak met de uitsteek, frontplaatVoorklep). Een cel zonder lade: null.
+ */
+export function frontplaatKeuzes(o: Ontwerp, pad: string): { aan: Keuze<"frontplaat">; dikte?: { waarde: number; vrij: boolean } } | null {
+  const lade = ladeIn(celOp(modulair(o), pad)?.niveau);
+  if (!lade) return null;
+  const nu = lade.frontplaat;
+  const aan = keuze(o, pad, "frontplaat" as const, !!nu, { soort: "frontplaat", aan: !nu });
+  if (!nu) return { aan };
+  return { aan, dikte: { waarde: nu.dikte ?? FRONTPLAAT_DIKTE, vrij: nu.dikte !== undefined } };
+}
+
+/**
+ * MR19, MR20; LR1, V447 (0.9.5): de schakelaars Lussen en Schuifbak van de losse bak in de cel. Een bakje in een lade
+ * (`bakje`): geen lussen en geen schuif, dus beide grijs met de reden (ladeRuimte). Een cel zonder bak: null.
+ */
+export function bakKeuzes(o: Ontwerp, pad: string): { bakje: boolean; lussen: Keuze<"lussen">; schuif: Keuze<"schuif"> } | null {
+  const m = modulair(o);
+  const bak = bakIn(celOp(m, pad)?.niveau);
+  if (!bak) return null;
+  const ouder = ruimteVan(pad);
+  const bakje = ouder !== "" && !!ladeIn(celOp(m, ouder)?.niveau);
+  return {
+    bakje,
+    lussen: keuze(o, pad, "lussen" as const, !!bak.lussen, { soort: "lussen", aan: !bak.lussen }),
+    schuif: keuze(o, pad, "schuif" as const, !!bak.schuif, { soort: "schuif", aan: !bak.schuif }),
+  };
+}
+
+/**
+ * LK1, V452, B10 (bouwplan 0.9, 0.9.5): de plank onder een lade van een groep boven elkaar: "tussen" (een ladeplank LG)
+ * of "boven" (de bovenplaat gelijk met de rand). Geen groep (of geen lade): undefined; dan blijven de tussenbodem en
+ * het dek van LC2 (G22).
+ */
+export function ladePlank(o: Ontwerp, pad: string): "tussen" | "boven" | undefined {
+  const cel = celOp(modulair(o), pad);
+  // snelle eerste toets: een lade in een cel van de doos, met een tweede lade in hetzelfde vak
+  if (!cel || pad.includes("/") || !ladeIn(cel.niveau) || cel.niveaus.filter((n) => ladeIn(n)).length < 2) return undefined;
+  return ladePlanken(o).get(pad);
+}
+
+/**
+ * LR1, V459 (bouwplan 0.9, 0.9.5): het doel van Niveau of Bak bij een klik op de lade in de cel `pad`: de cel in de lade
+ * (`<pad>/r.v.0`) die de lade haar ruimte geeft. Heeft de lade vakken (LC5), dan het vak onder de muis (x, z in mm, in
+ * de ruimte van het model), zoals de ruimte ze krijgt (B1: de vakindeling verhuist naar de ruimte). Een lade die al een
+ * ruimte heeft (haar cellen staan in het plan), of een cel zonder lade: undefined.
+ */
+export function ladeRuimteDoel(o: Ontwerp, r: Pick<TemplateResultaat, "blokken" | "modulair">, pad: string, x: number, z: number): string | undefined {
+  const lade = ladeIn(celOp(modulair(o), pad)?.niveau);
+  if (!lade || lade.ruimte) return undefined;
+  const vi = lade.vakindeling;
+  if (!vi) return `${pad}/0.0.0`;
+  const ex = r.modulair?.lades?.flatMap((l) => l.exemplaren).find((e) => e.pad === pad);
+  const bodem = ex ? r.blokken.find((b) => ex.blokken.includes(b.id) && b.code.startsWith("LB")) : undefined;
+  if (!bodem) return `${pad}/0.0.0`;
+  // LR1: de ruimte heeft x dwars en y in de schuifrichting; bij een lade links of rechts is dwars de z-as (gewisseld)
+  const wissel = lade.kant === "links" || lade.kant === "rechts";
+  const [u0, u1, pu] = wissel ? [bodem.min[2], bodem.max[2], z] : [bodem.min[0], bodem.max[0], x];
+  const [v0, v1, pv] = wissel ? [bodem.min[0], bodem.max[0], x] : [bodem.min[2], bodem.max[2], z];
+  const t = o.instellingen.t ?? standaardInstellingen.t;
+  const vakken = vakRechthoeken(vakMaten(vi, { lengte: u1 - u0, breedte: v1 - v0 }, schotDikte(t, P)));
+  const [a, b] = [pu - u0, pv - v0];
+  const afstand = (q: (typeof vakken)[number]) => Math.hypot(Math.max(q.x - a, 0, a - q.x - q.b), Math.max(q.y - b, 0, b - q.y - q.h));
+  const vak = vakken.reduce((beste, q) => (afstand(q) < afstand(beste) ? q : beste));
+  return `${pad}/${vak.rij}.${vak.vak}.0`;
+}
+
+/** De bewegingen van de bakken met een lade (LN2: `bak.<pad>`) en de lades die erin staan (`naBak`). */
+function bakBewegingen(r: Pick<TemplateResultaat, "lades">): { bakken: Set<string>; lades: Set<string> } {
+  const lades = (r.lades ?? []).filter((l) => l.naBak);
+  return { bakken: new Set(lades.map((l) => l.naBak!)), lades: new Set(lades.map((l) => l.id)) };
+}
+
+/**
+ * 6.2, LN2, V469 (bouwplan 0.9, 0.9.5): de naam van elke schuif in het venster Open en dicht, in de volgorde van
+ * `r.lades`: het deksel, de kappen, een lade (met een nummer als er meer zijn) of (nieuw) de losse bak met een lade
+ * (`drie-d.bak`). Zonder bak met een lade zoals vroeger (G22).
+ */
+export function bewegingNamen(r: Pick<TemplateResultaat, "lades">): { id: string; sleutel: "drie-d.deksel" | "drie-d.kappen" | "drie-d.lade" | "drie-d.bak"; nummer?: number }[] {
+  const lades = r.lades ?? [];
+  const { bakken } = bakBewegingen(r);
+  const gewoon = lades.filter((l) => !bakken.has(l.id));
+  const bak = lades.filter((l) => bakken.has(l.id));
+  return lades.map((l) => {
+    if (bakken.has(l.id)) return { id: l.id, sleutel: "drie-d.bak" as const, ...(bak.length > 1 ? { nummer: bak.indexOf(l) + 1 } : {}) };
+    if (l.id === "deksel") return { id: l.id, sleutel: "drie-d.deksel" as const };
+    if (l.id === "kappen") return { id: l.id, sleutel: "drie-d.kappen" as const };
+    return { id: l.id, sleutel: "drie-d.lade" as const, ...(gewoon.length > 1 ? { nummer: gewoon.indexOf(l) + 1 } : {}) };
+  });
+}
+
+/**
+ * MU9, LN2, B6, V469 (bouwplan 0.9, 0.9.5): de stand onder Uit elkaar. Uit elkaar tilt de bak en zijn lade (`uitElkaar`);
+ * de beweging van de bak (`bak.<pad>`) en de lade met `naBak` staan dan op 0, anders gaat de bak twee keer omhoog (geen
+ * dubbele lift). De rest volgt `standBij`. Zonder bak met een lade: dezelfde stand (G22).
+ */
+export function uitElkaarStand(r: Pick<TemplateResultaat, "lades">, s: Stand): Stand {
+  const { bakken, lades } = bakBewegingen(r);
+  if (bakken.size === 0) return s;
+  return { ...s, lades: Object.fromEntries(Object.entries(s.lades).map(([id, f]) => [id, bakken.has(id) || lades.has(id) ? 0 : f])) };
 }
