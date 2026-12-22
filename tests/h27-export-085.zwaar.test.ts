@@ -17,13 +17,14 @@ import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { maakHandleidingVan, teksten } from "../src/boxbuilder/pdf/handleiding";
 import { zinTekst } from "../src/boxbuilder/teken/stapblad";
 import { pasToe, type Gereedschap } from "../src/boxbuilder/kern/modulair/gereedschap";
-import { gereedschapReeksen086, matrix090Magneetdoos, matrix090Sluiting, matrix092Materiaal, matrix093DekDeurWand, matrix093Duim, matrix094Kaart, matrix094VrijeVorm, modulaireVoorbeelden, sluiting090 } from "./helpers/composities";
+import { gereedschapReeksen086, matrix090Magneetdoos, matrix090Sluiting, matrix092Materiaal, matrix093DekDeurWand, matrix093Duim, matrix094Kaart, matrix094VrijeVorm, matrix095Lades, matrix095Vierkant, modulaireVoorbeelden, sluiting090 } from "./helpers/composities";
 
 const metGereedschap = (o: Ontwerp, g: Gereedschap, pad: string): Ontwerp => {
   const n = pasToe(o, g, pad);
   if ("reden" in n) throw new Error(`geweigerd: ${n.reden}`);
   return n;
 };
+import { nieuweOntwerpen095 } from "./helpers/ontwerpen-095";
 import { maakPdf } from "../src/boxbuilder/pdf/pdf";
 import { testLetters } from "./helpers/letters";
 
@@ -103,6 +104,18 @@ const ontwerpen: [string, () => Ontwerp][] = [
   ["vv-ovaal-bed", () => matrix094VrijeVorm().find((c) => c.id === "modulair-vv-008@standaard")!.maak()],
   ["vv-ovaal-groot", () => matrix094VrijeVorm().find((c) => c.id === "modulair-vv-028@groot")!.maak()],
   ["vv-kaart-door", () => matrix094Kaart().find((c) => c.id === "modulair-vv-kaart-door-rechthoek")!.maak()],
+  // bouwplan 0.9, ronde 0.9.4 (versie 0.9.5), stap G (MT57): zes ontwerpen van "lades" naast de kaart ladekastje (LK-groep
+  // van 2 met ladeplank en bovenplaat, frontplaten met een knop, twee vakken en een bakje): een lade rechts met een
+  // niveau en een bakje erop, een frontplaat met een lusje en een los deksel ("klaar, open", V486; lade-012); een lade in
+  // een losse bak met een bakje in de lade (LN1–LN3, V473); een LK-groep van 2 met een niveau erboven (geen bovenplaat),
+  // frontplaten van 4 en een deksel (lade-008); een LK-groep van 3 bij een scharnier (V488; lade-031) en bij de
+  // Magneetdoos (lade-016); en een vierkante bodem (V490)
+  ["lade-niveau-lusje", () => matrix095Lades().find((c) => c.id === "modulair-lade-012@klein")!.maak()],
+  ["lade-in-bak", () => nieuweOntwerpen095().find(([n]) => n === "lade in een bak met een ruimte")![1]],
+  ["lk-niveau-boven", () => matrix095Lades().find((c) => c.id === "modulair-lade-008@klein")!.maak()],
+  ["lk-scharnier", () => matrix095Lades().find((c) => c.id === "modulair-lade-031@klein")!.maak()],
+  ["lk-magneet", () => matrix095Lades().find((c) => c.id === "modulair-lade-016@klein")!.maak()],
+  ["lk-vierkant", () => matrix095Vierkant().find((c) => c.id === "modulair-lade-vierkant-2-voor")!.maak()],
 ];
 const namen = ontwerpen.filter(([n]) => !process.env.KAART || process.env.KAART.split(",").includes(n));
 
