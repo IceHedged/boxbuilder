@@ -727,7 +727,7 @@ function plaatsBasis(basis: Paneel, groepen: { n: Vec3; punten: Vec3[]; opp?: nu
 }
 
 /** Vouwt alle panelen: breedte-eerst vanaf het basispaneel, elke vouw de hoek die het best op het skelet past. */
-export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, soort: VouwSoort, t: number, kiesBasis?: (panelen: Paneel[]) => Paneel | undefined, voorkeur?: Vec3, spook: Blok3D[] = []): Geplaatst[] {
+export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, soort: VouwSoort, t: number, kiesBasis?: (panelen: Paneel[]) => Paneel | undefined, voorkeur?: Vec3, spook: Blok3D[] = [], opWanden = false): Geplaatst[] {
   const { skelet, zijden } = heleStukken(skelet0, zijden0);
   const opties0 = { t };
   const { panelen: lijst, scharnieren } = panelen(u);
@@ -913,6 +913,21 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
     if (!gekozen || r.totaal < gekozen.totaal - (soort === "strook" ? 5 : 1e-4)) gekozen = r;
     if (gekozen !== vorig) gekozenM = k.m;
   }
+  // V490 (0.9.5, stap G; uitbreiding van V474): het binnenvel van een bak bij een LK-groep mist de wand van de opening. Bij
+  // een vierkante bodem past het basispaneel een kwart gedraaid even goed (dezelfde score); een wandpaneel lag dan in de
+  // opening en vouwde om de rand van de bodem. De stand telt waarbij elk wandpaneel haaks omhoog gaat, langs een wand.
+  // Alleen als `opWanden` (een LK-groep); bij een gelijk aantal blijft de eerste stand (G22)
+  if (opWanden) {
+    const naast = (g: Geplaatst[]) => g.filter((x) => x.ouder && smalste(x.paneel) >= 20 && Math.abs(Math.abs(x.hoek) - Math.PI / 2) > 1e-6).length;
+    let minst = naast(gekozen!.lijst);
+    for (const k of minst > 0 ? kandidaten.slice(1).filter((x) => x.score < kandidaten[0]!.score + 0.5) : []) {
+      const r = vouwVanaf(k.m);
+      if (naast(r.lijst) >= minst) continue;
+      gekozen = r;
+      gekozenM = k.m;
+      minst = naast(r.lijst);
+    }
+  }
   if (spook.length && gekozenM) return vouwVanaf(gekozenM, lichamenSpook).lijst;
   return gekozen!.lijst;
 
@@ -1048,6 +1063,12 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
   for (const p of lijst) if (!uit.has(p.id)) uit.set(p.id, { paneel: p, plat: m0, gevouwen: m0, hoek: 0, diepte: 0 });
   return { totaal, lijst: [...uit.values()] };
   }
+}
+
+/** De kleinste maat van een paneel op het vel (de breedte of de hoogte van zijn omhullende rechthoek). */
+function smalste(p: Paneel): number {
+  const maat = (w: number[]) => Math.max(...w) - Math.min(...w);
+  return Math.min(maat(p.punten.map((q) => q.x)), maat(p.punten.map((q) => q.y)));
 }
 
 /** De hoekpunten van een veelhoek zonder de punten die op een rechte rand liggen (tussen twee punten op één lijn). */

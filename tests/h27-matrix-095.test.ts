@@ -9,7 +9,7 @@ import type { Lade, Ruimte } from "../src/boxbuilder/kern/modulair/boom";
 import { botsingVan } from "../src/boxbuilder/kern/botsing";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import type { TemplateResultaat } from "../src/boxbuilder/kern/templates/type";
-import { MATRIX095_ASSEN, matrix095Lades, onmogelijkeParen095, paarsgewijs086, paarsgewijs094, paarsgewijs095, proefLicht, telling, verbodenLade095, type Combinatie095 } from "./helpers/composities";
+import { MATRIX095_ASSEN, matrix095Lades, matrix095Vierkant, onmogelijkeParen095, paarsgewijs086, paarsgewijs094, paarsgewijs095, proefLicht, telling, verbodenLade095, type Combinatie095 } from "./helpers/composities";
 
 /** Elk paar waarden van twee assen komt ten minste één keer voor (MT12). */
 function ontbrekendeParen(assen: Record<string, readonly string[]>, combinaties: Record<string, string>[]): string[] {
@@ -182,4 +182,28 @@ describe("MT53, V456 (ronde 0.9.4, versie 0.9.5): de matrixgroep lade-* paarsgew
     }
     for (const [k, n] of Object.entries(tel)) expect(n, k).toBeGreaterThanOrEqual(2);
   });
+});
+
+// V490 (O-095-5, stap G): een LK-groep met een vierkante bodem (het binnenvel lag een kwart gedraaid); de volledige proef:
+// tests/h27-095-herstel-g.zwaar.test.ts en de matrix
+describe("MT53, V490: een LK-groep met een vierkante bodem (matrix095Vierkant)", () => {
+  const reeks = matrix095Vierkant();
+
+  it("eigen ids naast de reeks modulair-lade-NNN; elke kant, 2 en 3 lades, elke basis", () => {
+    const ids = reeks.map((c) => c.id);
+    expect(new Set([...ids, ...matrix095Lades().map((c) => c.id)]).size).toBe(ids.length + 35);
+    for (const id of ids) expect(id).toMatch(/^modulair-lade-vierkant-[23]-/);
+    for (const kant of ["voor", "achter", "links", "rechts"]) expect(ids.some((id) => id.includes(`-${kant}`)), kant).toBe(true);
+  });
+
+  for (const c of reeks) {
+    it(`${c.id}: vierkant, een ladeplank, geen stap geweigerd, rekent zonder fout`, () => {
+      const { o, geweigerd } = c.maakMet();
+      expect(geweigerd).toEqual([]);
+      expect(o.parameters.Li!.waarde).toBe(o.parameters.Wi!.waarde);
+      const { r, fouten } = proefLicht(c);
+      expect(Object.entries(telling(fouten)).filter(([, n]) => n > 0)).toEqual([]);
+      expect(r!.karton.some((k) => k.code.startsWith("LG"))).toBe(true);
+    });
+  }
 });

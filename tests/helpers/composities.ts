@@ -1216,6 +1216,31 @@ export function matrix095Lades(): (Compositie & { combinatie: Combinatie095; maa
   });
 }
 
+/**
+ * V490 (O-095-5; stap G van ronde 0.9.4): een LK-groep in een doos met een vierkante bodem. Het binnenvel van de bak past
+ * daar een kwart gedraaid even goed (BC19 in stap 4). Enkele ontwerpen naast de reeks, zoals `matrix094Kaart`: elke kant,
+ * 2 en 3 lades, een kale bak, een niveau erboven, een scharnierdeksel, een kap en een Magneetdoos. Nieuwe ids; de ids
+ * modulair-lade-001 … 035 blijven (G22).
+ */
+export function matrix095Vierkant(): (Compositie & { maakMet: () => { o: Ontwerp; geweigerd: string[] } })[] {
+  const geen = { maat: "standaard", ruimte: "geen", frontplaat: "geen", dikte: "standaard", materiaal: "geen" } as const;
+  const lijst: [string, Pick<Combinatie095, "basis" | "plek" | "kant"> & Partial<Combinatie095>, [number, number, number]][] = [
+    ["2-voor", { basis: "bak", plek: "lk-2", kant: "voor" }, [160, 160, 100]],
+    ["2-achter", { basis: "bak", plek: "lk-2", kant: "achter" }, [200, 200, 80]],
+    ["3-links", { basis: "bak", plek: "lk-3", kant: "links" }, [160, 160, 132]],
+    ["3-rechts-frontplaat", { basis: "bak", plek: "lk-3", kant: "rechts", frontplaat: "knop" }, [200, 200, 132]],
+    ["2-voor-deksel", { basis: "bak-deksel", plek: "lk-2", kant: "voor" }, [160, 160, 130]],
+    ["3-voor-scharnier", { basis: "scharnier", plek: "lk-3", kant: "voor" }, [160, 160, 132]],
+    ["2-links-magneet", { basis: "magneet", plek: "lk-2", kant: "links", frontplaat: "lusje" }, [200, 200, 130]],
+  ];
+  return lijst.map(([naam, c, [Li, Wi, Hi]]) => {
+    const kaart = `modulair-lade-vierkant-${naam}`;
+    const maat = { id: "standaard", Li, Wi, Hi } as Maat092;
+    const maakMet = () => maakCombinatie093(stappenCombinatie095({ ...geen, ...c }, maat), maat, kaart);
+    return { id: kaart, kaart, variant: "standaard", maak: () => maakMet().o, maakMet };
+  });
+}
+
 /** Staat er een lade in het ontwerp (in de boom, op elke diepte)? */
 function heeftLade(o: Ontwerp): boolean {
   const zoek = (r: { inhoud: Record<string, { module?: { soort: string }; ruimte?: unknown }[]> } | undefined): boolean =>

@@ -477,7 +477,10 @@ export function bekleden(c: ReceptContext): Beeld[] {
     // vouwreeks scheef aan de smalle rand van 2 mm. Alleen voor het vouwen: een spookwand (de wand ertegenover, gespiegeld
     // om het midden van de bodem) waar het vel langs vouwt. Niet in de beelden; alleen voor een LK-groep (G22).
     const spook = spookwanden(c, v, soort, kartonE);
-    let g0 = vouw(u, kartonE, opDoel(vrij()), soort, c.t, kies, voorkeuren[0], spook);
+    // V490 (0.9.5, stap G; V474): ook het binnenvel van de bak bij een LK-groep (een ladeplank) zoekt de stand met elk
+    // wandpaneel op een wand (een vierkante bodem: het vel lag een kwart gedraaid). Andere ontwerpen niet (G22).
+    const opWanden = soort === "binnen" && !!c.r.modulair && c.stap.onderdeel === "bak" && c.alle.some((b) => b.groep === GROEP_LADEPLANK);
+    let g0 = vouw(u, kartonE, opDoel(vrij()), soort, c.t, kies, voorkeuren[0], spook, opWanden);
     if (soort === "polygoon" && !metDoel && x && x.exemplaren.length > 1 && !c.stap.aanzicht.omgedraaid && !kantel) {
       // (alleen de vrije zijden: een zijde met een vel telt niet als passend)
       let beste = pasVorm(g0, karton, vrij());
