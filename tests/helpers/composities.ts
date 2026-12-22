@@ -1580,8 +1580,8 @@ export const BEKEND_090: Readonly<Record<string, Readonly<Record<string, number>
  */
 export const HERSCHREVEN_095: Readonly<Record<string, { reden: string; hash: MatrixHash }>> = {
   "modulair-reeks086-029@standaard": {
-    reden: "V474: een LK-groep sinds LK1 (0.9.4 weigerde de stap, openingBoven); het vel van bak buiten bekleden (V276, BC41) en het lusje achter (BC2b) hersteld; herstel na de controle van stap D/E (V443): de plank heet ladeplank en bovenplaat (alleen de naam-sleutels, de lijst fouten gelijk; model was d3955eefca7d272c); herstel na de controle van stap F: een LK-groep krijgt in bak buiten bekleden en bij het lusje de camera met zicht (kiesZicht, snijTotZicht): 2 bekende BC2b minder (was 721b396117481b34, bab0093da7bf6a20, BC2b 17)",
-    hash: { model: "85e69d798e9ba953", fouten: "dabc08dad627b4d2", telling: { BC2b: 15, BC3x: 5 } },
+    reden: "V474: een LK-groep sinds LK1 (0.9.4 weigerde de stap, openingBoven); het vel van bak buiten bekleden (V276, BC41) en het lusje achter (BC2b) hersteld; herstel na de controle van stap D/E (V443): de plank heet ladeplank en bovenplaat (alleen de naam-sleutels, de lijst fouten gelijk; model was d3955eefca7d272c); herstel na de controle van stap F: een LK-groep krijgt in bak buiten bekleden en bij het lusje de camera met zicht (kiesZicht, snijTotZicht): 2 bekende BC2b minder (was 721b396117481b34, bab0093da7bf6a20, BC2b 17); herstel na de metingen van stap F (V276 binnen V474): het buitenvel van de bak vouwt langs een spookwand op de plaats van de ontbrekende wand en als strook (niet als kruis), het eind van de strook niet vóór zijn rand: 1 bekende BC2b en 2 bekende BC3x minder (was 85e69d798e9ba953, dabc08dad627b4d2, BC2b 15, BC3x 5)",
+    hash: { model: "b386d3e16373e26d", fouten: "a577bf00bd765b23", telling: { BC2b: 14, BC3x: 3 } },
   },
 };
 
