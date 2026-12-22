@@ -727,15 +727,12 @@ function plaatsBasis(basis: Paneel, groepen: { n: Vec3; punten: Vec3[]; opp?: nu
 }
 
 /** Vouwt alle panelen: breedte-eerst vanaf het basispaneel, elke vouw de hoek die het best op het skelet past. */
-export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, soort: VouwSoort, t: number, kiesBasis?: (panelen: Paneel[]) => Paneel | undefined, voorkeur?: Vec3, spook: Blok3D[] = [], opWanden = false, mis?: (g: Geplaatst[]) => number): Geplaatst[] {
+export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, soort: VouwSoort, t: number, kiesBasis?: (panelen: Paneel[]) => Paneel | undefined, voorkeur?: Vec3, opWanden = false, mis?: (g: Geplaatst[]) => number): Geplaatst[] {
   const { skelet, zijden } = heleStukken(skelet0, zijden0);
   const opties0 = { t };
   const { panelen: lijst, scharnieren } = panelen(u);
   if (lijst.length === 0) return [];
   const lichamen = skelet.map(lichaamVan);
-  // V474, V276 (0.9.5, stap F): de spookwanden van een LK-groep tellen alleen bij het vouwen van de gekozen stand
-  // (vouwVanaf, aan het eind); de keuze van de stand blijft zoals zonder spookwand
-  const lichamenSpook = spook.length ? [...lichamen, ...spook.map(lichaamVan)] : lichamen;
   const opp = (p: Paneel) => Math.abs(oppervlak2(p.punten));
   // het basispaneel: het grootste (een strook: de grootste volle wand)
   let basis = [...lijst].sort((a, b) => opp(b) - opp(a))[0]!;
@@ -886,10 +883,8 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
   const proef = (naad || metKlep || kraagvel || uitstekVel || soort === "strook" || soort === "veelhoekKraag" || (soort === "polygoon" && nodig)) && lijst.length > 1 ? kandidaten.filter((x) => x.score < kandidaten[0]!.score + 0.5).slice(0, 8) : kandidaten.slice(0, 1);
   let gekozen: { totaal: number; lijst: Geplaatst[] } | undefined;
   let naadGekozen = Infinity;
-  let gekozenM: Mat | undefined;
   for (const k of proef) {
     const r = vouwVanaf(k.m);
-    const vorig = gekozen;
     if (naad) {
       // (alleen de stand met de naad het dichtst bij de hoek; bij gelijke afstand de best passende)
       const d = naadAf(r.lijst);
@@ -898,7 +893,6 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
         gekozen = r;
         naadGekozen = d;
       }
-      if (gekozen !== vorig) gekozenM = k.m;
       continue;
     }
     // (bij een gelijke pasvorm de stand met de lijmkant naar het karton: de score van het basispaneel)
@@ -911,7 +905,6 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
     // (een strook rondom past in twee richtingen bijna even goed: de eerste stand blijft, tenzij een andere duidelijk
     // beter past, zoals bij een strook om drie wanden die anders van het karton af loopt)
     if (!gekozen || r.totaal < gekozen.totaal - (soort === "strook" ? 5 : 1e-4)) gekozen = r;
-    if (gekozen !== vorig) gekozenM = k.m;
   }
   // V490 (0.9.5, stap G; uitbreiding van V474): het binnenvel van een bak bij een LK-groep mist de wand van de opening. Bij
   // een vierkante bodem past het basispaneel een kwart gedraaid even goed (dezelfde score); een wandpaneel lag dan in de
@@ -924,7 +917,6 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
       const r = vouwVanaf(k.m);
       if (naast(r.lijst) >= minst) continue;
       gekozen = r;
-      gekozenM = k.m;
       minst = naast(r.lijst);
     }
   }
@@ -938,7 +930,6 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
       const n = mis(r.lijst);
       if (n >= minst - 1) return;
       gekozen = r;
-      gekozenM = m;
       minst = n;
     };
     for (const k of kandidaten.filter((x) => x.score < kandidaten[0]!.score + 0.5)) proefStand(k.m);
@@ -946,7 +937,7 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
     // dan van een ander paneel, op zijn eigen wand; het vel begint nog steeds met hetzelfde paneel)
     const eerste = basis;
     for (const ander of lijst.filter((x) => x !== eerste && opp(x) >= 0.4 * opp(eerste))) {
-      const op = plaatsBasis(ander, groepen, skelet, false, voorkeur, skelet.filter((b) => zijden.has(b.id)));
+      const op = plaatsBasis(zonderOvermaat(ander), groepen, skelet, false, voorkeur, skelet.filter((b) => zijden.has(b.id)));
       for (const k of op.filter((x) => x.score < op[0]!.score + 0.5)) {
         basis = ander;
         const m = vouwVanaf(k.m).lijst.find((x) => x.paneel.id === eerste.id)?.gevouwen;
@@ -955,7 +946,6 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
       }
     }
   }
-  if (spook.length && gekozenM) return vouwVanaf(gekozenM, lichamenSpook).lijst;
   return gekozen!.lijst;
 
   // H11.2: een flap aan een eind van het schotpapier: smal (8) en aan de linker- of rechterrand van het vel. Alleen als
@@ -968,8 +958,7 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
     const [x0, x1] = [Math.min(...xs), Math.max(...xs)];
     return x1 - x0 <= SCHOT_FLAP + 0.5 && (x0 < 0.5 || x1 > u.breedte - 0.5) && u.vouwlijnen.some((l) => Math.abs(l.van.x - l.naar.x) < EPS);
   }
-  function vouwVanaf(m0: Mat, lichamen0: typeof lichamen = lichamen): { totaal: number; lijst: Geplaatst[] } {
-  const metSpook = lichamen0 !== lichamen;
+  function vouwVanaf(m0: Mat): { totaal: number; lijst: Geplaatst[] } {
   let totaal = 0;
   const uit = new Map<string, Geplaatst>([[basis.id, { paneel: basis, plat: m0, gevouwen: m0, hoek: 0, diepte: 0 }]]);
   const rij = [basis.id];
@@ -1004,10 +993,10 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
       const c = hoeken.reduce((a, r) => ({ x: a.x + r.x / hoeken.length, y: a.y + r.y / hoeken.length }), { x: 0, y: 0 });
       monsters.push(lokaal(c));
       let best = { score: Infinity, m: ouder.gevouwen, hoek: 0 };
-      // V474, V276 (0.9.5, stap F): met een spookwand (een LK-groep) is een paneel zo smal als de dikte (de rand van 2 mm
+      // V474, V276 (0.9.5, stap F): bij een strook om drie wanden (een LK-groep) is een paneel zo smal als de dikte (de rand van 2 mm
       // om de kopse kant van een wand) geen terugvouw: zijn midden ligt na 90° altijd binnen t/2 van de ouder
       // (alleen een staande rand: smal in x, de richting van de strook; de rand over de bovenkant blijft zoals hij was)
-      const smalleRand = metSpook && Math.max(...P.punten.map((q) => q.x)) - Math.min(...P.punten.map((q) => q.x)) <= t * 1.5;
+      const smalleRand = !!u.drieWanden && Math.max(...P.punten.map((q) => q.x)) - Math.min(...P.punten.map((q) => q.x)) <= t * 1.5;
       const probeer = (hoek: number, verschuif: number) => {
         // H23: een omslag van 180° gaat om de dikte van het karton (draaias t/2 naar de lijmkant)
         const as0: Vec3 = [steun[0], steun[1] + verschuif, steun[2]];
@@ -1018,7 +1007,7 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
         // (alleen een vouw van meer dan 135° kan terugvouwen; een smalle strook die 90° om een rand gaat, de bovenrand
         // van een schot, heeft zijn midden op de rand van de ouder en telde anders aan één kant als "terug")
         const terug = (soort !== "schot" || Math.abs(hoek) > Math.PI * 0.75) && !smalleRand && Math.abs(cm[1]) < opties0.t * 0.75 && binnenVeelhoek(perId.get(id)!.punten, cm[0], cm[2]) ? 5 : 0;
-        const score = monsters.reduce((sum, p) => sum + afstand(matPunt(m, p), lichamen0), 0) / monsters.length + 0.02 * Math.abs(hoek) + terug;
+        const score = monsters.reduce((sum, p) => sum + afstand(matPunt(m, p), lichamen), 0) / monsters.length + 0.02 * Math.abs(hoek) + terug;
         if (score < best.score - 1e-6) best = { score, m, hoek };
       };
       // H2.1: in kastlinnen zijn de hulplijnen de randen van de spleten; daar vouwt niets
@@ -1039,7 +1028,7 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
         let ver = -Infinity;
         for (const h of [Math.PI / 2, -Math.PI / 2]) {
           const m = matMaal(ouder.gevouwen, draaiMat(steun, as, h));
-          const d = monsters.reduce((sum, q) => sum + afstand(matPunt(m, q), lichamen0), 0) / monsters.length;
+          const d = monsters.reduce((sum, q) => sum + afstand(matPunt(m, q), lichamen), 0) / monsters.length;
           if (d > ver + 1e-6) { ver = d; best = { score: 0, m, hoek: h }; }
         }
       } else {

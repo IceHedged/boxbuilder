@@ -2,9 +2,9 @@
 // Het buitenvel van de bak bij lades boven elkaar (LK1) met een volle opening over de hele hoogte: de bak mist de wand
 // van de opening (V276). V474 (akkoord): "het vel van bak buiten bekleden wordt alleen voor een LK-groep hersteld".
 // Het herstel (alleen met een ladeplank, GROEP_LADEPLANK; de oude ontwerpen houden hun beelden, G22):
-// - de vouwreeks vouwt het vel langs een spookwand (de wand ertegenover, gespiegeld; `spookwanden` in
-//   kern/instructie/bekleden/index.ts, `vouw(…, spook)` in kern/bekleding/vouwreeks.ts): wand C2 hing anders via de smalle
-//   rand van 2 mm onder de opening scheef (BC19, beeld 3f);
+// - wand C2 hing via de smalle rand van 2 mm onder de opening scheef (BC19, beeld 3f). Het herstel van stap F (vouwen
+//   langs een spookwand) is na de controle van stap G vervangen: het vel is een strook om de drie wanden (`weg` in
+//   kern/bekleding/vormen.ts, G-21); deze tests gelden onveranderd;
 // - het kruis van een kale doos (een strook om drie wanden met een eigen bodemvel) vouwt als een strook; als kruis lag
 //   het gespiegeld en stak het door B1 en C2 (BC3, BC16);
 // - het eind van de strook vouwt niet vóór de rand waaraan het hangt (BC41, beeld 4e: de overmaat en de omslag van de

@@ -77,6 +77,12 @@ export interface Opening {
    */
   x0?: number;
   x1?: number;
+  /**
+   * LK1, BK1 (0.9.5, herstel na de controle van stap G): de volle opening van een LK-groep van de onderrand tot de
+   * bovenrand: de wand ontbreekt helemaal, en het buitenvel is een strook om de drie andere wanden. Alleen bij een groep
+   * (G22: een lade over een hele korte wand van vóór 0.9.5 houdt haar vel, V276).
+   */
+  weg?: true;
   /** DT4, N54 (stap J): het gat van een deurtje: aan de scharnierzijde (van buiten gezien) geen flap; het papier stopt op de rand. H27.25, VL1: ook onder of boven. */
   zonderFlap?: "links" | "rechts" | "onder" | "boven";
   /**

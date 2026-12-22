@@ -58,6 +58,8 @@ export interface Uitslagdeel {
   gatRanden?: Lijn[];
   /** HS5, V99 (bouwplan 0.8.7): de wanden met een inkeping voor een volle opening (BK1); de naad ligt dan achter-links. */
   volleOpening?: ("achter" | "voor" | "links" | "rechts")[];
+  /** LK1, BK1 (0.9.5): de strook om drie wanden: de kant van de wand die ontbreekt (de opening van een LK-groep). */
+  drieWanden?: "achter" | "voor" | "links" | "rechts";
   /** H18.5, N50: een punt in het basispaneel, als dat niet het grootste paneel is (de bodem van een kruis met een klep). */
   basis?: Punt;
 }

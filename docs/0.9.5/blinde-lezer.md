@@ -34,12 +34,12 @@ De beelden van g1 en g2 zijn gemaakt vóór het herstel dat op hun lezing volgde
 | | g1 | g2 |
 | --- | --- | --- |
 | Beelden met een zin | 60 | 26 |
-| Goed gelezen (handeling, deel en plaats gelijk) | 56 | 22 |
-| Verschil in handeling, deel of plaats (MH13) | **4** (011, 016, 032, 041), alle vier van deze ronde, alle vier hersteld | **4** (007, 018, 019, 026), alle vier van deze ronde, alle vier hersteld |
+| Goed gelezen (handeling, deel en plaats gelijk) | 54 | 22 |
+| Verschil in handeling, deel of plaats (MH13) | **6** (011, 016, 027, 032, 034, 041), alle zes van deze ronde, alle zes hersteld (027 en 034 pas na de controle van stap G) | **4** (007, 018, 019, 026), alle vier van deze ronde, alle vier hersteld |
 | Een zin die niet klopt, maar een beeld dat goed gelezen is | 2 (015, 024); hersteld | 1 (006); hersteld |
 | Een maat of hulplijn die verkeerd staat of ontbreekt | 5 (031, 046, 055: de hoekmaat; 037: de hoogte van de gleuf; 019: de code van het front); hersteld | 3 (011, 025: de oranje lijn op de knip; 013: de hoogte van de gleuf); hersteld |
 | NODIG (3) en vel (2) | goed gelezen; één vraag over een oude naam (nodig-3, O-095-10) | niet in de steekproef |
-| Bevindingen | G-1 … G-7 hersteld; G-8 … G-14 en G-16 open; G-15 gesloten met een reden | G-1 … G-5 en G-7 goed gelezen; G-6 opnieuw hersteld; G-17 … G-20 hersteld; G-10, G-13 en O-095-15 hersteld bij een lade in een losse bak |
+| Bevindingen | G-1 … G-7, G-11 en G-13 (de frontplaat) hersteld; G-8, G-9, G-10, G-12, G-14 en G-16 open; G-15 gesloten met een reden | G-1 … G-5 en G-7 goed gelezen; G-6 opnieuw hersteld; G-17 … G-20 hersteld; G-10, G-13 en O-095-15 hersteld bij een lade in een losse bak |
 
 ## Verschillen (MH13)
 
@@ -48,6 +48,7 @@ De beelden van g1 en g2 zijn gemaakt vóór het herstel dat op hun lezing volgde
 | 011 | lade-in-bak 27b | "Schuif de lade helemaal in vak 1 van losse bak 1." | plaats het kleine stukje en meet na | **Verschil in handeling en deel.** Het lusje had een oranje contour en de pijl wees erop. **Hersteld (G-1).** |
 | 016, 032 | lade-in-bak 21b, lade-niveau-lusje 24b | "Steek het lusje door de snede." | het lusje onder of achter de wand; geen sleuf te zien | **Verschil in plaats.** De pijl bedekte de gleuf en het lusje hing vlak voor het front. **Hersteld (G-2).** |
 | 041 | lk-magneet 4d | "Vouw de strook om naar wand 1, de lange wand, en wrijf aan." | klap wand B op | **Verschil in deel.** Het vel had het label "strook" en geen P-code; het las als de wand zelf. **Hersteld (G-4).** |
+| 027, 034 | lk-magneet 38a, lk-scharnier 31a | "Houd LF3 (LF1) tegen de wand: rondom 3 over de opening." | controleer of de lade past of loopt | **Verschil in handeling en deel.** De plaat stond al op haar plaats, zonder pijl en zonder maat. Eerst ten onrechte als goed geteld. **Hersteld na de controle (G-13).** 049 (ladekastje 27a) is een grensgeval: de lezer noemt de plaat, maar vraagt of zij al vastzit; hetzelfde herstel. |
 
 ## Bevindingen
 
@@ -81,16 +82,16 @@ De frontplaat hing 20 mm van het front en de lijn van LV1 eindigde op de plaat (
 
 ### Open: oude recepten (niet hersteld, G22)
 
-Een herstel verandert de beelden van bestaande kaarten. Geen van deze punten gaf een verschil in handeling, deel of plaats.
+Een herstel verandert de beelden van bestaande kaarten. Geen van deze punten gaf een verschil in handeling, deel of plaats. G-11 en een deel van G-13 stonden hier ten onrechte: de ladeplank en de frontplaat zijn nieuw in 0.9.5. Zij zijn na de controle hersteld (zie "Herstel na de controle").
 
 | Bevinding | Beelden | Punt | Voorstel |
 | --- | --- | --- | --- |
 | G-8, O-095-9 | 003, 017, 018, 023, 056 | Een los cijfer 1 zonder cirkel is het vaknummer (HM6); het leest als een volgorde. | "vak 1" in plaats van "1" |
 | G-9, O-095-10 | nodig-3 | Een losse bak die breder dan lang is: "Lange wand" 116 en "Korte wand" 143. | de namen naar de maat, of "zijwand" en "voor- en achterwand" |
 | G-10, O-095-11 | 001, 011, 018, 051, 052, 060 | De lussen van een losse bak zijn grijs en hebben geen code. | in elk beeld één keer het label "lus" |
-| G-11, O-095-12 | 039, 050, 054 | De hoogte van een lade- of legplank staat in de uitleg (de mal), niet in het beeld. | een beeld met de mal, zoals bij richels |
+| G-11, O-095-12 | – | De hoogte van een **legplank** (oude kaarten) staat in de uitleg (de mal), niet in het beeld. De ladeplank (039, 050, 054, 035): hersteld. | een beeld met de mal, zoals nu bij de ladeplank |
 | G-12, O-095-13 | 018, 019, 022, 025, 044, 052, 060 | Lange aanwijslijnen kruisen het beeld en elkaar. | een code zonder zichtbaar vlak van betekenis weglaten |
-| G-13, O-095-14 | 011, 005, 010 | Het teken "meet na" of een controle zonder maat of pijl in het beeld (de maat staat in de zin of de uitleg). | het teken alleen met een maat |
+| G-13, O-095-14 | – | Het teken "meet na" zonder maat in het beeld, bij de oude lades. De frontplaat (005, 010, 027, 034, 049) en de lade in een losse bak (011): hersteld. | het teken alleen met een maat |
 | G-14, O-094-14 | 036, 053, 059 | Steunen: de lijm op de achterkant is niet te zien, en de wrijfpijl staat op de bodem. | met O-094-14: de wand als rest, de pijl op de steun |
 
 De snede voor een lusje zonder frontplaat geeft nog geen hoogte in de zin (lade-in-bak 21a); dat is de zin van alle oude lades (O-095-15; voorstel: dezelfde zin als bij de frontplaat).
@@ -156,8 +157,44 @@ De lezer zag de lussen van de bak en het lusje als strookjes om de speling te vu
 | O-095-15 | – | De oude lades zonder nieuwe keuze houden de snede zonder hoogte (G22). | dezelfde zin als nu bij een losse bak |
 | O-095-20 | 013 | Bij een LK-groep zonder frontplaat kan het front in het snijbeeld nog kaal grijs zijn. Met het doelvlak verandert daar de camera van de hele lade, en worden twee binnenbeelden slechter. | een doelvlak dat niet meetelt voor de camera van de groep |
 
-G-8 … G-14 en G-16 (gewicht op een staand front: 001, 009) blijven staan. Zonder verschil en gesloten zoals in G-15: geen lijmteken bij het vouwen (002, 006, 010, 012, 014, 018, 021, 024, 026: de lijm staat in het beeld ervoor), de V-kant van de kubus (004, 008, 020), LG1 of LV1 op twee delen (001, 013, 016), één hoek bemaat (011, 015, 025: de zin zegt "de hoeken"), "wand C" bij een vierkante bodem (010: alle wanden zijn even lang; de zin zegt "lange wand").
+| O-095-21 | g1: 040 | Bij een frontplaat rechts ligt de plaat die wacht links achter de doos, en is zij grotendeels verborgen (`naast` in `frontplaat.ts`). De handeling leest de lezer goed. | de plaat vóór de doos leggen |
+| O-095-22 | – | `modulair-lade-032@klein`: een lade met een opening van een deel van de wand, zonder keuze van 0.9.5, houdt het oude recept: de vierde wand zit in "Vouw alle omslagen", en de losse hoekjes blijven liggen (G22). | hetzelfde recept als bij de nieuwe lades (G-5, G-22) |
+
+G-8, G-9, G-10, G-12, G-14 en G-16 (gewicht op een staand front: 001, 009) blijven staan. Zonder verschil en gesloten zoals in G-15: geen lijmteken bij het vouwen (002, 006, 010, 012, 014, 018, 021, 024, 026: de lijm staat in het beeld ervoor), de V-kant van de kubus (004, 008, 020), LG1 of LV1 op twee delen (001, 013, 016), één hoek bemaat (011, 015, 025: de zin zegt "de hoeken"), "wand C" bij een vierkante bodem (010: alle wanden zijn even lang; de zin zegt "lange wand").
 
 ### Zelf nagekeken
 
 De nieuwe beelden: ladekastje 3e, 5a–5c, 12c, 13c, 23a; lade-in-bak 10a–10h, 21a, 21b, 27b, 27c; lk-niveau-boven 9b, 9c, 25c; lk-magneet 16c; lade-niveau-lusje 24a; en de band om de losse bak in lade-001, -009, -023, -024 en -029.
+
+### Herstel na de controle (niet blind gelezen)
+
+De controle van stap G vond fouten die beide lezers niet zagen of die verkeerd geteld waren. Het herstel hieronder, en alles wat na g2 is hersteld (G-6 opnieuw, G-10, G-17 … G-20 en de gleufhoogte), is **niet opnieuw blind gelezen**; het is alleen zelf nagekeken en met tests vastgelegd (`tests/h27-095-herstel-g2.zwaar.test.ts`, `tests/h27-095-strook-drie.test.ts`).
+
+- **G-13, de frontplaat passen (hersteld):** de plaat hangt 36 mm los voor de wand, met een pijl, richtlijnen en de maat 3 in het beeld: "Houd LF1 los tegen de wand: rondom 3 over de opening." Is de opening zo breed als de wand (elke LK-groep over de hele wand), dan klopt "rondom 3 over de opening" niet: de plaat stopt aan het eind van de wand (FP2). Dan: "Houd LF2 los voor de opening, in het midden, 52 van de onderrand", met die hoogte in het beeld (0,5 staat alleen in de zin).
+- **G-11, de ladeplank (hersteld):** de mal ligt in het beeld onder de voorrand van de plank, met haar hoogte: "Zet de ladeplank op de mal van 47,5 mm, tussen de wanden" en "Druk de ladeplank aan op de mal van 47,5 mm."
+- **G-21, het buitenvel van een LK-groep (hersteld):** ontbreekt de wand van de opening helemaal, dan was het vel toch een strook om vier wanden, en een stuk stak in de lucht (lade-025, lade-028). Nu is het vel een strook om de drie wanden, zonder naad, met aan elk eind een omslag om de kopse kant (2) en 15 naar binnen. De maat van dit vel verandert dus ook op de vellen.
+- **G-22, de wanden van de strook (hersteld):** een wand zat in "Vouw de bovenrand" of "Vouw de omslagen", of de telling begon bij 1 of sloeg een nummer over. Nu heeft elke wand een eigen beeld: het begin is wand 1, dan wand 2, 3 (en 4).
+- **G-23, de omslagen naast de opening (hersteld):** in lade-007, -008 en -012 stak een omslag van 13 mm naar buiten. Hij vouwt nu om de rand naar binnen. Oude kaarten met hetzelfde beeld (Ladedoos) blijven zoals zij zijn (G22).
+- **G-24, het vel van de bodem (hersteld):** in lade-in-bak 10i was de losse bak weer kaal; in het insmeerbeeld staat de strook er nu om, ook bij een LK-groep. In 10j is het voorste stuk MB1 doorzichtig: het dekt de bodem af die op het vel komt (KH5). Dat blijft; het oogteken staat erbij.
+
+De twaalf beelden van g1 met een opmerking die hierboven nog niet genoemd zijn, en 051:
+
+| Beeld | Vraag van de lezer | Afgehandeld |
+| --- | --- | --- |
+| 012 (knop) | geen teken voor prikken of vastzetten; 24,8 is lastig af te zetten | gesloten: de zin zegt beide ("Prik een gat …", "Zet de knop vast"); het recept van elke knop (G22); de maat is het midden van de lade |
+| 020 (schot in lade) | van waar tot waar loopt 67,5; geen lijm | gesloten: de maat loopt van de wand tot de peillijn van het schot (HS23), hetzelfde recept als in elke bak (G22); de lijm: G-15 |
+| 028 (spiegel boven de opening) | de richting van de vouw; grijze stroken zonder code | gesloten: goed gelezen; het recept van BK1 bij elke lade (G22). De grijze stroken zijn de lussen: G-10 |
+| 029 (front van de frontplaat) | het karton heeft geen code; geen volgorde bij de pijlen | gesloten: het vel dekt de plaat af en 12c noemt LF1; de volgorde: O-095-17 |
+| 030 (losse bak in de lade) | waarop rust de bak | gesloten: de zin zegt "tot op de steunen"; de steunen zijn in de stappen ervoor geplaatst |
+| 033 (WB1 lijmen) | de loep bedekt de punt van de pijl; weinig groen | gesloten: goed gelezen, met de juiste maat; het recept van elke strook boven een opening (G22) |
+| 034 (frontplaat) | past de lade | een verschil: hersteld (G-13) |
+| 035 (ladeplank aandrukken) | hoogte; de pijl alleen op de bovenste plank | de hoogte: hersteld (G-11); één wrijfpijl per beeld (MH1), de zin noemt het deel |
+| 040 (lijm op LV1) | de streeplijn binnen de lijm; LF1 verborgen | de streeplijn is de rand waar de plaat komt (gesloten); LF1 verborgen: open, O-095-21 |
+| 042 (lusje binnen) | geen maat, geen groen | gesloten: het lusje zit al in de gleuf, die de plaats geeft; het recept van alle lades (G22), met O-095-19 |
+| 048 (strook lk-scharnier 3e) | om de hoek of naar binnen; het lange stuk steekt los uit | hersteld (G-21, G-22): elke wand eerst, dan de omslag om de kopse kant |
+| 049 (frontplaat 2) | zit de plaat al vast; geen maat | hersteld (G-13) |
+| 051 (klaar, open) | de losse bak zweeft boven de doos | gesloten: een klaar-beeld (G-15). De lade in een losse bak schuift pas als de bak uit de doos is (LN2, B5); het open beeld toont hem daarom erboven |
+
+De punten van deze ronde uit de lezingen zijn O-095-9 … O-095-22. Hersteld binnen 0.9.5: O-095-12 (ladeplank), O-095-14 (frontplaat, losse bak), O-095-15 (losse bak en LK-groep); hun rest in oude ontwerpen blijft open. De andere zijn open.
+
+Zelf nagekeken na dit herstel: ladekastje stap 3, 6, 13 en 27; lk-niveau-boven 3, 10, 25 en 33; lk-scharnier 3, 6, 31, 34 en 37; lade-in-bak 10a–10j; en stap 3 van lade-005 en -019.

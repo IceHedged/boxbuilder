@@ -513,7 +513,7 @@ function metOpeningen(basis: Pick<TemplateResultaat, "karton" | "blokken" | "bek
         ...v,
         blokken: vervang(v.blokken),
         // BK1: de opening krijgt de omslag naar binnen, zoals een bovenrand
-        openingen: [...(v.openingen ?? []), ...uniek(openingen).map((o) => ({ wand: o.kant, z0: o.z0, z1: o.z1 })), ...uniek(delen).map((o) => opBuitenmaat(o, t))],
+        openingen: [...(v.openingen ?? []), ...uniek(openingen).map((o) => ({ wand: o.kant, z0: o.z0, z1: o.z1, ...(o.lades && o.z0 === 0 && o.z1 >= o.wand.hoogte - 1e-6 ? { weg: true as const } : {}) })), ...uniek(delen).map((o) => opBuitenmaat(o, t))],
         ...(w ? { extra: { ...v.extra, wanden: Object.fromEntries(Object.entries(w).map(([k, x]) => [k, nieuw.has(x) && !openingen.some((o) => wandVan(o) === x) ? x : (nieuw.get(x)?.at(-1) ?? x)])) as typeof w } } : {}),
       };
     }

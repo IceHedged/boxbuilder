@@ -109,7 +109,7 @@ describe("FP1–FP3, B8: frontplaat passen ná lade passen; lusje en knop daarna
   it("FP3: de uitleg van frontplaat passen noemt de maat letterlijk (nl) en de lade dicht, drogen onder gewicht", () => {
     expect(NL["samen.frontplaatPassen.uitleg"]).toContain("Controleer de maat van de frontplaat tegen de opening: rondom 3 over de opening.");
     expect(sv("frontplaat lusje", "frontplaatPassen").uitleg!.sleutel).toBe("samen.frontplaatPassen.uitleg");
-    for (const k of ["beeld.frontplaatMaat", "beeld.frontplaatLijm", "beeld.frontplaatDrukken"]) {
+    for (const k of ["beeld.frontplaatMaat", "beeld.frontplaatMaatVol", "beeld.frontplaatLijm", "beeld.frontplaatDrukken"]) {
       expect(NL[k], k).toBeTruthy();
       expect(velden(NL[k]!), k).toEqual(velden(EN[k]!));
     }
@@ -117,6 +117,8 @@ describe("FP1–FP3, B8: frontplaat passen ná lade passen; lusje en knop daarna
     expect(NL["beeld.frontplaatDrukken"]).toContain("lade dicht");
     expect(NL["beeld.frontplaatDrukken"]).toContain("gewicht");
     expect(PROEF_ZINNEN).toContain("beeld.frontplaatMaat");
+    // herstel na de controle van stap G (G-13): een opening zo breed als de wand: niet "rondom 3 over de opening" (FP2)
+    expect(PROEF_ZINNEN).toContain("beeld.frontplaatMaatVol");
   });
   it("B8: de zin van de gleuf noemt plaat en front (nl en en dezelfde velden)", () => {
     // V493 (stap G, blinde lezer G-2): de zin geeft ook de hoogte van de gleuf ({o}: van de onderrand); was zonder "o"

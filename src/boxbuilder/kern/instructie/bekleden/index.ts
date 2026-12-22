@@ -146,6 +146,8 @@ function receptRondes(g0: Geplaatst[], soort: VouwSoort, rol: Map<string, Rol>, 
       if (ruw.has(x.paneel.id)) continue;
       // een stuk zonder vouw (overmaat) met zijn buur; omslag boven (kleine y) als laatste
       if (Math.abs(x.hoek) < 1e-6 && x.ouder) ruw.set(x.paneel.id, ruw.get(x.ouder) ?? max);
+      // LK1 (strook om drie wanden): de omslag aan elk eind (om de kop van de wand) hoort bij de ronde van de opening
+      else if (u.drieWanden && hoogteVan(x.paneel) > u.hoogte * 0.4) ruw.set(x.paneel.id, max + 1);
       else ruw.set(x.paneel.id, ys(x.paneel) > u.hoogte / 2 ? max + 1 : max + 2);
     }
     // kinderen van een omslag of overmaat: met hun ouder
@@ -153,7 +155,7 @@ function receptRondes(g0: Geplaatst[], soort: VouwSoort, rol: Map<string, Rol>, 
       const o = x.ouder ? perId.get(x.ouder) : undefined;
       if (o && Math.abs(x.hoek) < 1e-6 && ruw.get(o.paneel.id)! > ruw.get(x.paneel.id)!) ruw.set(x.paneel.id, ruw.get(o.paneel.id)!);
     }
-    // V474, V276 (0.9.5, stap F): bij een LK-groep met een spookwand (een volle opening aan de naad) hangt het eind van de
+    // V474, V276 (0.9.5, stap F): bij een bak met een lade van 0.9.5 (een volle opening aan de naad) hangt het eind van de
     // strook (de overmaat en de omslag van de opening) aan de rand over de ontbrekende wand. Het vouwt niet vóór die rand:
     // een kind gaat mee met een ouder die later vouwt (in de volgorde van de boom)
     if (ouderEerst) {
@@ -340,15 +342,21 @@ export function bekleden(c: ReceptContext): Beeld[] {
   // W10 (STOP 2): een zijde die al een vel heeft, krijgt geen tweede (twee even grote wanden van een helft)
   const bezet = new Map<string, Set<number>>();
   const vrij = (): typeof zijden => soortVlak !== "polygoon" ? zijden : new Map([...zijden].map(([id, set]) => [id, new Set([...set].filter((i) => !bezet.get(id)?.has(i)))]));
+  const nieuweLade = (c.r.lades ?? []).some((l) => l.vrijVanDeksel || l.naBak);
   for (const deel of delen) {
     const u = deel.uitslag!;
-    // V474, V276 (0.9.5, stap F): het kruis van een kale bak bij een LK-groep met een spookwand is een strook om drie
-    // wanden met een eigen bodemvel. Die strook vouwt als een strook (vanaf zijn eerste volle wand, de wanden een voor een);
-    // als kruis lag hij gespiegeld, met het gat op de achterwand (BC3, BC16). De negen oude ontwerpen van V276 blijven (G22)
-    // Stap G, tweede lezing (0.9.5, blinde lezer G-17; LN1): ook de band om een losse bak met een lade: als kruis vouwde
+    // V474, V276 (0.9.5, stap F; stap G, herstel na de controle: P7, P8): het vel om de bak met een lade van 0.9.5 (een
+    // LK-groep, een frontplaat, een ruimte) is een strook met een eigen bodemvel. Die strook vouwt als een strook (vanaf
+    // zijn eerste volle wand, de wanden een voor een); als kruis vouwde een hele wand mee met de omslag, zonder zin, en
+    // staken de zijomslagen van de opening buiten de bak. Oude ontwerpen (ook de negen van V276) blijven (G22)
+    // (LN1, blinde lezer G-17) ook de band om een losse bak met een lade: als kruis vouwde
     // hij vanaf het midden van het vel, en kwam de opening ondersteboven op de achterwand. Andere losse bakken: zoals het was (G22)
     const bandMetLade = /^losseBak/.test(c.stap.onderdeel ?? "") && (c.r.lades ?? []).some((l) => l.naBak) && !!v.openingen?.some((o) => !o.boog);
-    const soort: VouwSoort = soortVlak === "kruis" && u.naam === "strook" && (bandMetLade || spookwanden(c, v, soortVlak, karton).length > 0) ? "strook" : soortVlak;
+    // (`vrijVanDeksel`, `naBak`: alleen lades met een keuze van 0.9.5)
+    const bakMetLade = (soortVlak === "kruis" || soortVlak === "strook") && u.naam === "strook" && c.stap.onderdeel === "bak" && !!c.r.modulair && nieuweLade && !!v.openingen?.some((o) => !o.boog);
+    const strookMetLade = bandMetLade || bakMetLade;
+    const bodemMetLade = u.naam === "bodem" && !!v.openingen?.some((o) => !o.boog) && ((c.stap.onderdeel === "bak" && !!c.r.modulair && nieuweLade) || (/^losseBak/.test(c.stap.onderdeel ?? "") && (c.r.lades ?? []).some((l) => l.naBak)));
+    const soort: VouwSoort = soortVlak === "kruis" && u.naam === "strook" && strookMetLade ? "strook" : soortVlak;
     const code = deel.label ?? "";
     const eerste = uit.lijst.length;
     // H2, BR1 (bouwplan 0.8.5, BC16): het kruis om een bak begint op de bodem: het paneel in het midden van het vel. Bij
@@ -477,15 +485,10 @@ export function bekleden(c: ReceptContext): Beeld[] {
       return alleen.size ? alleen : z;
     };
     const metDoel = opDoel(zijden) !== zijden;
-    // V474, V276 (0.9.5, stap F): bij lades boven elkaar (LK1) met een volle opening mist de bak een wand; het buitenvel
-    // loopt daar toch langs (de band om de opening). Zonder die wand hing de wand na de opening (C2, of de overlap) in de
-    // vouwreeks scheef aan de smalle rand van 2 mm. Alleen voor het vouwen: een spookwand (de wand ertegenover, gespiegeld
-    // om het midden van de bodem) waar het vel langs vouwt. Niet in de beelden; alleen voor een LK-groep (G22).
-    const spook = spookwanden(c, v, soort, kartonE);
     // V490 (0.9.5, stap G; V474): ook het binnenvel van de bak bij een LK-groep (een ladeplank) zoekt de stand met elk
     // wandpaneel op een wand (een vierkante bodem: het vel lag een kwart gedraaid). Andere ontwerpen niet (G22).
     const opWanden = soort === "binnen" && !!c.r.modulair && c.stap.onderdeel === "bak" && c.alle.some((b) => b.groep === GROEP_LADEPLANK);
-    let g0 = vouw(u, kartonE, opDoel(vrij()), soort, c.t, kies, voorkeuren[0], spook, opWanden, bandMetLade ? (g) => naastKarton(g, kartonE) : undefined);
+    let g0 = vouw(u, kartonE, opDoel(vrij()), soort, c.t, kies, voorkeuren[0], opWanden, strookMetLade ? (g) => naastKarton(g, kartonE) : undefined);
     if (c.r.modulair && c.stap.onderdeel === "legplank" && c.alle.some((z) => z.groep === GROEP_LADEPLANK)) g0 = omZichtbareRand(g0, kartonE, zijden);
     if (soort === "polygoon" && !metDoel && x && x.exemplaren.length > 1 && !c.stap.aanzicht.omgedraaid && !kantel) {
       // (alleen de vrije zijden: een zijde met een vel telt niet als passend)
@@ -507,10 +510,10 @@ export function bekleden(c: ReceptContext): Beeld[] {
         }
       }
     }
-    // (de band om een losse bak met een lade: de opening bepaalt de stand, niet de overlap)
-    if (soort === "strook" && !bandMetLade && !zichtbareOverlap(g0)) {
+    // (de strook om een bak met een lade van 0.9.5: de opening bepaalt de stand, niet de overlap)
+    if (soort === "strook" && !strookMetLade && !zichtbareOverlap(g0)) {
       for (const vk of voorkeuren.slice(1)) {
-        const g = vouw(u, kartonE, zijden, soort, c.t, kies, vk, spook);
+        const g = vouw(u, kartonE, zijden, soort, c.t, kies, vk);
         if (g.length && zichtbareOverlap(g)) {
           g0 = g;
           break;
@@ -570,7 +573,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
       }
     }
     if (g0.length === 0) continue;
-    if (bandMetLade) g0 = bandOmslagen(g0, kartonD);
+    if (strookMetLade) g0 = bandOmslagen(g0, kartonD);
     // V439 (O-094-15; BE4, blinde lezer g2 003): het bedvel ligt op de bodem van het bed, in het gat. vouw() legt een vel in
     // het midden van zijn zijde (de bovenkant van PV1) en kiest de draaiing op de maat alleen (een vel kleiner dan de plaat
     // past in beide standen even goed): het lag dan naast het gat of dwars. Nu: het midden van het vel op het midden van
@@ -633,7 +636,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
     const opVlak = [...zijden.keys()].filter((id) => kartonE.some((z) => z.id === id));
     const opCode = opVlak.filter((id) => kartonE.find((z) => z.id === id)!.code === deel.naam.split(".")[0]);
     const vellen = keuze.optie.delen.filter((d) => d.uitslag && (d.uitslag.naam !== "scharnier" || v.id === "scharnier")).length;
-    // V474, V276 (0.9.5, stap F): bij een LK-groep met een spookwand ligt de kopse rand van de bodem bloot in de opening
+    // V474, V276 (0.9.5, stap F): bij een LK-groep zonder strook boven ligt de kopse rand van de bodem bloot in de opening
     // (de wand ervoor ontbreekt). Het vel bedekt die rand niet (de opening begint aan de onderrand): een plaat waarvan
     // het vlak alleen een kopse rand noemt, is geen doel van het vel
     const alleenRand = (id: string): boolean => {
@@ -648,18 +651,17 @@ export function bekleden(c: ReceptContext): Beeld[] {
       const hier = vl.filter((f) => zijden.get(id)?.has(f.index));
       return hier.length > 0 && hier.every((f) => opp(f) < 0.5 * max);
     };
-    const opVlakDoel = spook.length ? opVlak.filter((id) => !alleenRand(id)) : opVlak;
+    const opVlakDoel = v.openingen?.some((o) => o.weg) ? opVlak.filter((id) => !alleenRand(id)) : opVlak;
     const doelVlak = deel.doel ?? (opCode.length ? opCode : vellen === Math.max(1, x?.exemplaren.length ?? 1) ? opVlakDoel : []);
     // H15.3 (besluit 2 december 2026): een binnenkruis zonder armen (arm lager dan 3) is alleen een bodemvel. Zijn doel
     // is de plaat waar het op ligt (de bodem), niet de wanden: de omslag van het buitenvel dekt die.
     const alleenBodem = v.type === "binnen-kruis" && g0.length === 1;
     const doelVel = alleenBodem ? naastePlaat(g0[0]!, kartonE.filter((z) => doelVlak.includes(z.id))) : doelVlak;
     const doelEen = !deel.doel && opCode.length > 1;
-    const r = receptRondes(g0, soort, rol, u, spook.length > 0 || bandMetLade);
+    const r = receptRondes(g0, soort, rol, u, strookMetLade);
     const ringen = gatRingen(u);
     // Stap G (0.9.5, blinde lezer G-5; BK1): de sneden van 45° bij een opening maken losse hoekjes (geen vouwlijn naar de
     // rest). Zij vallen eraf; zij bleven plat op de tafel liggen. Alleen bij een lade met een nieuwe keuze van 0.9.5 (G22)
-    const nieuweLade = (c.r.lades ?? []).some((l) => l.vrijVanDeksel || l.naBak);
     const losHoekje = new Set(nieuweLade ? g0.filter((y) => !y.ouder && y !== g0[0] && y.paneel.punten.length === 3 && Math.abs(opp(y.paneel.punten)) < LOS_HOEKJE).map((y) => y.paneel.id) : []);
     const max = Math.max(0, ...r.values());
     const papier = (sel: (y: Geplaatst) => Mat, opties: { actie?: (y: Geplaatst) => boolean; lijm?: boolean; schuif?: Vec3; contour?: boolean; tot?: number } = {}): BeeldPapier[] =>
@@ -823,7 +825,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
     // BB6: een strook die langer is dan twee wanden + 30 mm wordt afgebroken getekend
     const strookAchtig = soort === "strook";
     const midX = (p: Paneel) => p.punten.reduce((s0, q) => s0 + q.x, 0) / p.punten.length;
-    const wandenX = g0.filter((y) => rol.get(y.paneel.id) === "wand").map((y) => ({ y, x0: Math.min(...y.paneel.punten.map((q) => q.x)), x1: Math.max(...y.paneel.punten.map((q) => q.x)) })).sort((a, b) => a.x0 - b.x0);
+    const wandenX = g0.filter((y) => rol.get(y.paneel.id) === "wand" && !losHoekje.has(y.paneel.id)).map((y) => ({ y, x0: Math.min(...y.paneel.punten.map((q) => q.x)), x1: Math.max(...y.paneel.punten.map((q) => q.x)) })).sort((a, b) => a.x0 - b.x0);
     // BR7c: begint de strook rechts (bij de overlap), dan wordt hij aan de linkerkant afgebroken
     const vanRechts = strookAchtig && wandenX.length > 1 && midX(g0.find((y) => !y.ouder)!.paneel) > (wandenX[0]!.x0 + wandenX.at(-1)!.x1) / 2;
     const totNa = (k: number): number | undefined => {
@@ -852,6 +854,9 @@ export function bekleden(c: ReceptContext): Beeld[] {
       const naast = vast.length ? naastVel(vast, papier(plat)) : [0, 0, 0];
       const a = uit.voeg({ soort: "lijmen", zin: zin("beeld.velLijm", { code }), noemt: [code], delen: delenVan(verplaats(vast, naast as Vec3), () => "rest"), symbolen: [{ soort: "lijm" }], eigenSchaal: true }); // SH1b
       a.papier = hoeken ? heelVel(plat, { actie: true, lijm: true }) : papier(plat, { actie: () => true, lijm: true });
+      // (herstel na de controle van stap G, P9; WS1: het bodemvel van een bak met een lade van 0.9.5: de strook die er al om
+      // zit, staat ook in dit beeld; de bak leek weer kaal. Andere ontwerpen: zoals het was, G22)
+      if (bodemMetLade) a.papier.unshift(...klaarD().map((q) => ({ ...q, punten: q.punten.map((pt) => plus(pt, naast as Vec3)) })));
     } else {
       const op = opTafelNaast(g0, skeletD, eersteTot, vanRechts);
       const a = uit.voeg({ soort: "lijmen", zin: zin("beeld.velNaast", { code }, { actie: naam }), noemt: [code, naam], delen: delenVan(vast, () => "rest"), symbolen: [{ soort: "lijm" }], eigenSchaal: true }); // SH1b
@@ -987,7 +992,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
       const bodem = v.extra?.plaat?.omtrek ? naast.find((z) => z.id === "plateau.laag1") : undefined;
       const onder = bodem ?? (opLaag?.id.startsWith("plateau.") ? opLaag : naast[0]);
       const b = strookAchtig || !onder
-        ? uit.voeg({ soort: "plaatsen", zin: bandMetLade && onder ? zin("beeld.bandBegin", { code, plaat: onder.code || naamOpTekening(c.alle, onder.id) }) : zin("beeld.strookBegin", {}, { rol: rolSleutel(wandNr([g0[0]!], g0, rol).rol), actie: naam }), noemt: [naam], delen: delenVan(vast, () => "rest") })
+        ? uit.voeg({ soort: "plaatsen", zin: bandMetLade && onder ? zin("beeld.bandBegin", { code, plaat: onder.code || naamOpTekening(c.alle, onder.id) }) : zin("beeld.strookBegin", {}, { rol: rolSleutel(wandNr([g0[0]!], g0, rol, losHoekje).rol), actie: naam }), noemt: [naam], delen: delenVan(vast, () => "rest") })
         : uit.voeg({ soort: "plaatsen", zin: zin("beeld.velOpPlaat", { code, plaat: onder.code || naamOpTekening(c.alle, onder.id) }), noemt: [code, onder.code || naamOpTekening(c.alle, onder.id)], delen: delenVan(vast, () => "rest") });
       const tb = totNa(0);
       b.papier = [...klaarD(), ...papier(plat, { actie: (y) => (r.get(y.paneel.id) ?? 0) === 0, ...(tb !== undefined ? { tot: tb } : {}) })];
@@ -1048,7 +1053,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
       // BC11, BR7: zou de zin gelijk zijn aan een eerdere zin van dit vel, dan noemt hij de wand waaraan de omslag of
       // flap vastzit; is ook die gelijk, dan de lange of de korte zijden (de lengte van de vouwlijn)
       const gelijk = (z: ReturnType<typeof zin>) => uit.lijst.slice(eerste).some((x) => JSON.stringify(x.zin) === JSON.stringify(z));
-      let zinR = zinVan(soort, hoofdRol, k, max, naam, u, code, wandNr(hier, g0, rol));
+      let zinR = zinVan(soort, hoofdRol, k, max, naam, u, code, wandNr(hier, g0, rol, losHoekje, strookMetLade));
       // H2, BK1 (stap I, blinde lezer I2 3c): een strook om een wand met openingen vouwt als kruis vanaf een wand; elke
       // vouwlijn is dan zo lang als de wand hoog is, dus de rol zegt niet of de wand lang of kort is. De zin noemt de
       // wand naar de breedte van de panelen langs de strook (de rondes en de stand blijven gelijk).
@@ -1125,7 +1130,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
         if (hier.some((y) => hoogte(y) > onderY + 5)) zinR = zin("beeld.omslagOpening");
         // Stap G, tweede lezing (0.9.5, blinde lezer G-19): bij een LK-groep en bij een losse bak met een lade gaan in deze ronde
         // ook de omslagen onder de bodem om: de zin noemt beide
-        if (zinR.sleutel === "beeld.omslagOpening" && (spook.length || bandMetLade) && hier.some((y) => Math.abs(matRichting(y.gevouwen, [0, 1, 0])[1]) > 0.9)) zinR = zin("beeld.omslagOnderOpening");
+        if (zinR.sleutel === "beeld.omslagOpening" && strookMetLade && hier.some((y) => Math.abs(matRichting(y.gevouwen, [0, 1, 0])[1]) > 0.9)) zinR = zin("beeld.omslagOnderOpening");
       }
       // OP6 (stap I): een ronde omslagen die ook om de randen van een gedeeltelijke opening gaat, noemt de opening. Zo'n
       // omslag raakt de bovenrand van de wand niet en ligt niet op de bodem.
@@ -1286,7 +1291,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
     klaar.push(...nu);
     // Stap G (0.9.5, blinde lezer G-4; LK1, V488): de strook om de bak van een LK-groep las als de wand zelf: elk beeld van
     // de strook noemt het vel met zijn code, in de zin en in het beeld (BT13)
-    if (spook.length || bandMetLade) for (const b of uit.lijst.slice(eerste)) if (/strook|band/i.test(b.zin.sleutel)) {
+    if (strookMetLade) for (const b of uit.lijst.slice(eerste)) if (/strook|band/i.test(b.zin.sleutel)) {
       b.actieNaam = { code };
       if (!Object.values(b.zin.waarden ?? {}).includes(code)) b.zin = { ...b.zin, vel: code };
     }
@@ -1365,9 +1370,13 @@ function zinVan(soort: VouwSoort, rol: Rol, k: number, max: number, naam: string
 }
 
 /** Strook: het nummer van de wand (1 = de eerste wand, het basispaneel) en lang of kort. */
-function wandNr(hier: Geplaatst[], g0: Geplaatst[], rol: Map<string, Rol>): { n: number; rol: Rol; aantal: number } {
+function wandNr(hier: Geplaatst[], g0: Geplaatst[], rol: Map<string, Rol>, los: ReadonlySet<string> = new Set(), vanafBegin = false): { n: number; rol: Rol; aantal: number } {
   const midX = (p: Paneel) => p.punten.reduce((s, q) => s + q.x, 0) / p.punten.length;
-  const wanden = g0.filter((y) => rol.get(y.paneel.id) === "wand").sort((a, b) => midX(a.paneel) - midX(b.paneel));
+  // (de losse hoekjes van een opening zijn geen wand: zij vallen eraf, G-5)
+  const wanden = g0.filter((y) => rol.get(y.paneel.id) === "wand" && !los.has(y.paneel.id)).sort((a, b) => midX(a.paneel) - midX(b.paneel));
+  // Stap G, herstel na de controle (P7; bak met een lade van 0.9.5): begint de strook rechts, dan telt hij van rechts naar
+  // links: het begin is wand 1, de volgende wand om de hoek wand 2, dan 3 en 4
+  if (vanafBegin && wanden.length > 1 && wanden.at(-1) === g0[0]) wanden.reverse();
   const w = hier.find((y) => rol.get(y.paneel.id) === "wand") ?? hier[0]!;
   const i = wanden.indexOf(w);
   const max = Math.max(...wanden.map((y) => breedteVan(y.paneel)));
@@ -1382,36 +1391,6 @@ function isOverlap(p: Paneel, u: Uitslagdeel): boolean {
   if (hoogteVan(p) <= u.hoogte * 0.4 || breedteVan(p) >= 20) return false;
   const xs = p.punten.map((q) => q.x);
   return Math.min(...xs) < 0.5 || Math.max(...xs) > u.breedte - 0.5;
-}
-
-/**
- * V474, V276 (0.9.5, stap F): de spookwanden van de bak van een LK-groep (LK1, de ladeplank: `GROEP_LADEPLANK`). Mist
- * een wand van het vlak (`extra.wanden`) en ligt er geen ander karton op zijn plaats (een volle opening over de hele
- * hoogte), dan krijgt de vouwreeks de wand ertegenover, gespiegeld om het midden van de bodem A. Zonder LK-groep, of
- * zonder ontbrekende wand: geen (G22).
- */
-function spookwanden(c: ReceptContext, v: { extra?: { wanden?: { achter: string; voor: string; links: string; rechts: string } } }, soort: VouwSoort, karton: Blok3D[]): Blok3D[] {
-  const wanden = v.extra?.wanden;
-  if (!wanden || (soort !== "strook" && soort !== "kruis") || c.stap.onderdeel !== "bak" || !c.r.modulair || !c.alle.some((b) => b.groep === GROEP_LADEPLANK)) return [];
-  const A = karton.find((b) => b.code === "A" && !b.vorm && !b.prisma);
-  if (!A) return [];
-  const tegenover: Record<string, [string, number]> = { achter: ["voor", 2], voor: ["achter", 2], links: ["rechts", 0], rechts: ["links", 0] };
-  const spook: Blok3D[] = [];
-  for (const [kant, id] of Object.entries(wanden)) {
-    if (karton.some((b) => b.id === id) || !tegenover[kant]) continue;
-    const [ander, as] = tegenover[kant]!;
-    const o = karton.find((b) => b.id === wanden[ander as keyof typeof wanden]);
-    if (!o || o.vorm || o.prisma || o.stuk) continue;
-    const m = A.min[as]! + A.max[as]!;
-    const min = [...o.min] as Vec3;
-    const max = [...o.max] as Vec3;
-    min[as] = m - o.max[as]!;
-    max[as] = m - o.min[as]!;
-    // (alleen als de plaats leeg is: een wand met een deel boven de opening (LK1 met 2 lades) houdt zijn eigen karton)
-    const raakt = karton.some((b) => [0, 1, 2].every((i) => b.min[i]! < max[i]! - 0.1 && b.max[i]! > min[i]! + 0.1));
-    if (!raakt) spook.push({ ...o, id: `${id}.spook`, min, max });
-  }
-  return spook;
 }
 
 /**

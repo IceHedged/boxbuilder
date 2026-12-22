@@ -34,7 +34,8 @@ describe("27.29: de beeldcontroles op de nieuwe ontwerpen", () => {
 
 describe("FP3, B8: de beelden van frontplaat passen, lusje en knop", () => {
   it("frontplaat passen: maat controleren, lijm op het front (lade dicht), aandrukken en drogen", () => {
-    expect(zinnen("frontplaat lusje", "samen.frontplaatPassen")).toEqual(["beeld.frontplaatMaat", "beeld.frontplaatLijm", "beeld.frontplaatDrukken"]);
+    expect(zinnen("frontplaat lusje", "samen.frontplaatPassen")).toEqual(["beeld.frontplaatMaatVol", "beeld.frontplaatLijm", "beeld.frontplaatDrukken"]);
+    // (herstel na de controle van stap G, G-13: deze opening is zo breed als de wand; was "beeld.frontplaatMaat")
     const [maat, lijm, druk] = stapVan("frontplaat lusje", "samen.frontplaatPassen").beelden;
     expect(maat!.symbolen.map((s) => s.soort)).toContain("controleer");
     expect(lijm!.lijm.length).toBeGreaterThan(0);
@@ -56,7 +57,9 @@ describe("herstel na de controle van stap D/E: B8 bij meer frontplaten; FP3 de h
   it.each([1, 2, 3])("lk 3 voor frontplaat, lade %i: frontplaat passen noemt alleen de plaat (het lusje komt erna)", (n) => {
     const st = stapVan("lk 3 voor frontplaat", `samen.frontplaatPassen.lade${n}`);
     const [maat, , druk] = st.beelden;
-    expect(maat!.zin).toEqual({ sleutel: "beeld.frontplaatMaat", waarden: { code: `LF${n}` } });
+    // (herstel na de controle van stap G, G-13: de opening is zo breed als de wand; was "rondom 3 over de opening")
+    expect(maat!.zin.sleutel).toBe("beeld.frontplaatMaatVol");
+    expect(maat!.zin.waarden!.code).toBe(`LF${n}`);
     expect(druk!.zin.waarden).toEqual({ code: `LF${n}` });
     expect(druk!.beweging!.actie.some((id) => id.startsWith("lusje"))).toBe(false);
   });

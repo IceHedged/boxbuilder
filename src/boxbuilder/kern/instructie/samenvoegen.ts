@@ -66,6 +66,37 @@ function hele(blokken: Blok3D[]): Blok3D[] {
   return uit;
 }
 
+/**
+ * LK1, GV3 (0.9.5): de mallen onder de ladeplanken (niet onder de bovenplaat), van onder naar boven: een strook grijsbord
+ * op haar kant, 1 korter dan het vak aan elk eind, onder de voorrand (daar haal je haar eruit), met de maat van haar
+ * hoogte midden op haar voorkant (aan een eind viel het getal buiten het kader). Een legplank van een ander recept: geen (G22).
+ */
+function ladeplankMallen(c: ReceptContext, planken: Blok3D[], naam: string): { blok: Blok3D; hoogte: number; maat: Beeld["maten"][number] }[] {
+  if (naam !== "lid.ladeplank") return [];
+  const t = c.t;
+  return planken
+    .flatMap((z) => {
+      const lp = c.r.modulair?.ladeplanken?.find((x) => x.blok === z.id);
+      if (!lp || lp.mal === undefined || lp.malLengte === undefined) return [];
+      const kant = c.r.modulair?.lades?.flatMap((l) => l.exemplaren).find((e) => e.pad === lp.pad)?.kant ?? "voor";
+      const as = kant === "voor" || kant === "achter" ? 2 : 0;
+      const dwars = as === 2 ? 0 : 2;
+      const min: Vec3 = [...z.min];
+      const max: Vec3 = [...z.max];
+      const midden = (z.min[dwars]! + z.max[dwars]!) / 2;
+      [min[dwars], max[dwars]] = [midden - lp.malLengte / 2, midden + lp.malLengte / 2];
+      if (kant === "voor" || kant === "rechts") min[as] = z.max[as]! - t;
+      else max[as] = z.min[as]! + t;
+      [min[1], max[1]] = [z.min[1] - lp.mal, z.min[1]];
+      const blok: Blok3D = { id: `mal.${z.id}`, code: "", groep: "mal", materiaal: "karton", min, max };
+      const hoek: Vec3 = [min[0], min[1], min[2]];
+      hoek[as] = kant === "voor" || kant === "rechts" ? max[as]! : min[as]!;
+      hoek[dwars] = midden;
+      return [{ blok, hoogte: lp.mal, maat: { van: hoek, naar: [hoek[0], max[1], hoek[2]] as Vec3, waarde: lp.mal, naam: "m", hoofd: true } }];
+    })
+    .sort((a, b) => a.blok.min[1] - b.blok.min[1]);
+}
+
 /** De naam van een onderdeel in een zin ("de bak"), als sleutel. */
 export function lidVan(c: ReceptContext, id: string): string {
   const x = c.onderdelen.find((d) => d.id === id);
@@ -221,6 +252,8 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
       void _a;
       return zinR(sleutel, { ...w, actie: stuk }, rest0);
     };
+    // LK1, GV3 (herstel na de controle van stap G, P2, G-11): de mal onder elke ladeplank, met haar hoogte in het beeld
+    const mallen = ladeplankMallen(c, eind, naam);
     const baan = vast ?? vrijeBaan(eind, rest, s.open);
     if ("fout" in baan) throw new Error(`HM2: ${baan.fout} voor ${s.id}`);
     const begin = verplaats(eind, maal(baan.weg, baan.afstand));
@@ -323,6 +356,14 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     const vp = voorPunt(begin, naar);
     b.pijlen.push({ soort: "recht", van: vp, naar: plus(vp, naar), vast: "begin" });
     b.richtlijnen = richtlijnen(begin, eind, naar);
+    if (mallen.length) {
+      // (de mal staat al op de bodem; een plank die op een andere ladeplank komt, krijgt haar mal in het volgende beeld)
+      b.zin = zin("beeld.ladeplankOpMal", { m: [...new Set(mallen.map((m) => g(m.hoogte)))].join(" / ") }, { actie: naam });
+      const eerste = mallen[0]!;
+      b.delen.push(...delenVan([eerste.blok], () => "rest"));
+      // (komt de plank door de opening, dan dekt zij de voorkant van de mal af: de maat staat in het volgende beeld)
+      if (Math.abs(baan.weg[1]) > 0.9) b.maten.push(eerste.maat);
+    }
     // HS23, BC37 (bouwplan 0.8.8; V233): de maat tot de wand begint op de plaats van het schot op de vloer; het
     // schot hangt erboven: een peillijn op de vloer (10 mm, dwars op de maat) waar het schot komt
     const wm = b.maten.find((x) => x.naam === "wand");
@@ -361,6 +402,11 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     // DT5: de aanslag van een deurtje ook (de lijm op het contact op 1 mm, binnen tegen de wand)
     if (herzien(c.r) && (s.verbinding === "inzet" || s.klep || (s.verbinding === "lijm" && !strak.length))) cc.inBak = true;
     if (herzien(c.r) && s.verbinding === "lijm" && !strak.length && !klepKs) cc.vanBinnen = true;
+    if (mallen.length) {
+      cc.delen.push(...delenVan(mallen.map((m) => m.blok), () => "rest"));
+      cc.maten.push(...mallen.map((m) => m.maat));
+      cc.zin = zin("beeld.ladeplankAan", { m: [...new Set(mallen.map((m) => g(m.hoogte)))].join(" / ") }, { actie: naam });
+    }
     const top = middenVan(eind);
     const h = omhulling(eind);
     if (dragend) {
