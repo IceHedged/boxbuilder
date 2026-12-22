@@ -395,6 +395,15 @@ describe("27.30: de besluiten 0.9.5 (W6)", () => {
     expect(r, v).toMatch(new RegExp(`^\\| ${v} \\| Stap B; akkoord bij STOP 1`));
     expect(r.split("|").length, v).toBe(6);
   });
+  // V474 kreeg akkoord na stap C (W7), V490 bij STOP 2 als uitbreiding van V474
+  it.each(reeks("V", 458, 513).filter((v) => v !== "V474" && v !== "V490"))("%s staat in 27.30 met een akkoord (STOP 2 of 3), met een regel", (v) => {
+    const r = rij(h2730, v);
+    expect(r, v).toMatch(Number(v.slice(1)) < 490 ? /^\| V\d+ \| Stap [C-F]; akkoord bij STOP 2[.;]/ : /^\| V\d+ \| Stap [GH]; akkoord bij STOP 3[.;]/);
+    expect(r.split("|").length, v).toBe(6);
+  });
+  it("na STOP 3 is geen besluit van 0.9.5 nog voorlopig", () => {
+    expect([...h2730.matchAll(/^\| V\d+ \|.*voorlopig.*$/gim)].map((m) => m[0].slice(0, 80))).toEqual([]);
+  });
   it("de V-nummers gaan door na 0.9.4 (V442); geen gat; het hoogste nummer van het document", () => {
     const vorige = [...tussen("### 27.28 Besluiten 0.9.4", "### 27.29").matchAll(/\| V(\d+) \|/g)].map((m) => Number(m[1]));
     const nummers = [...h2730.matchAll(/\| V(\d+) \|/g)].map((m) => Number(m[1]));

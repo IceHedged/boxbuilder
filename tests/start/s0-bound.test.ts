@@ -45,17 +45,17 @@ describe("3.1: keuze onthouden", () => {
   });
 });
 
-describe("B15: versie 0.9.4 (bouwplan 0.9, ronde 0.9.3 vrije vorm), naam Bound", () => {
+describe("B15: versie 0.9.5 (bouwplan 0.9, ronde 0.9.4 lades), naam Bound", () => {
   it("package.json, package-lock.json, tauri.conf.json, Cargo.toml en Cargo.lock", () => {
-    expect(json("package.json").version).toBe("0.9.4");
+    expect(json("package.json").version).toBe("0.9.5");
     const slot = json("package-lock.json") as { version: string; packages: Record<string, { version?: string }> };
-    expect([slot.version, slot.packages[""]?.version]).toEqual(["0.9.4", "0.9.4"]);
-    expect(readFileSync("src-tauri/Cargo.lock", "utf8")).toContain('name = "bound"\nversion = "0.9.4"');
+    expect([slot.version, slot.packages[""]?.version]).toEqual(["0.9.5", "0.9.5"]);
+    expect(readFileSync("src-tauri/Cargo.lock", "utf8")).toContain('name = "bound"\nversion = "0.9.5"');
     expect(json("package.json").name).toBe("bound");
     const conf = json("src-tauri/tauri.conf.json");
-    expect(conf.version).toBe("0.9.4");
+    expect(conf.version).toBe("0.9.5");
     expect(conf.productName).toBe("Bound");
-    expect(readFileSync("src-tauri/Cargo.toml", "utf8")).toMatch(/^version = "0.9.4"$/m);
+    expect(readFileSync("src-tauri/Cargo.toml", "utf8")).toMatch(/^version = "0.9.5"$/m);
   });
   it("startvenster in beide talen", () => {
     for (const t of [nl, en] as Record<string, string>[]) {

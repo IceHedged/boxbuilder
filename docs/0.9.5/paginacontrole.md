@@ -49,11 +49,11 @@ Test: `tests/h27-095-herstel-h.zwaar.test.ts` (43 tests, waarvan 41 eerst rood o
 
 Zelf nagekeken op 100 dpi, na het herstel: ladekastje p. 7, 8, 10, 14–17, 25, 26 en 28; lk-niveau-boven p. 6–10, 23, 24, 26 en 28; lade-in-bak p. 14, 15, 19, 20 en 29–32; lk-magneet p. 5, 8, 11, 16, 17, 21, 36 en 45; lk-vierkant p. 10 en 12–16; lk-scharnier p. 9, 14–16 en 34; lade-niveau-lusje p. 6–9 en 12–15; ladekastje-en p. 3, 4, 10, 14, 16, 17, 27 en 53.
 
-## Voorstel voor besluiten (de gebruiker beslist bij STOP 3)
+## Besluit bij STOP 3 (akkoord: "Ja", 22 december 2026)
 
 | # | Voorstel |
 |---|---|
-| V513 | **Het niveau in de zin.** Zitten er lades boven elkaar in hetzelfde vak, dan noemt "lade passen" ook het niveau: "vak 1, niveau 2" (zoals in het venster). Andere lades houden "vak 1". Gebouwd, voorlopig. |
+| V513 | **Het niveau in de zin.** Zitten er lades boven elkaar in hetzelfde vak, dan noemt "lade passen" ook het niveau: "vak 1, niveau 2" (zoals in het venster). Andere lades houden "vak 1". Gebouwd. |
 
 Rijen van 27.30 die een aanvulling vroegen (verwerkt in 27.30, met V513):
 
@@ -67,6 +67,8 @@ Rijen van 27.30 die een aanvulling vroegen (verwerkt in 27.30, met V513):
 | V512 | Er staan zes teksten met "front plate", niet vier. De twee van 0.9.5 zijn nu "front panel"; de vier oude blijven (O-095-29). |
 
 ## Gezien bij de regels van deze ronde, niet hersteld
+
+Besluit bij STOP 3: PH-095-3, -4 en -6 gaan naar ronde 0.9.6, met de andere open punten.
 
 | # | Punt | Waar | Voorstel |
 |---|---|---|---|
