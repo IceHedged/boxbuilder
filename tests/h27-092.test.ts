@@ -128,8 +128,9 @@ describe("27.23: DI, de voorbeelden rekenen na", () => {
     // MT53, MT55 (stap F): de nieuwe ontwerpen van deze ronde (de reeks modulair-mat en de kaart Doos met eigen dikten)
     // komen erbij; DI6 gaat over de bestaande
     // ronde 0.9.2 (versie 0.9.3): ook de reeksen modulair-ddw en modulair-wand en de kaart dekDeurWand
-    // ronde 0.9.3 (versie 0.9.4): de reeks modulair-vv en de kaart vrijeVorm
-    const nieuw = (id: string) => id.startsWith("modulair-mat-") || id.includes("materiaal") || /^modulair-(ddw|wand)-/.test(id) || id.includes("dekDeurWand") || /^modulair-vv-/.test(id) || id.includes("vrijeVorm");
+    // ronde 0.9.3 (versie 0.9.4): de reeks modulair-vv en de kaart vrijeVorm; ronde 0.9.4 (versie 0.9.5, MT53, V456): de
+    // reeks modulair-lade-NNN
+    const nieuw = (id: string) => id.startsWith("modulair-mat-") || id.includes("materiaal") || /^modulair-(ddw|wand)-/.test(id) || id.includes("dekDeurWand") || /^modulair-vv-/.test(id) || id.includes("vrijeVorm") || /^modulair-lade-\d{3}@/.test(id);
     const n = Object.keys((hash as { hashes?: Record<string, unknown> }).hashes ?? hash).filter((id) => !nieuw(id)).length;
     expect(rij(h2723, "DI6")).toContain(`de ${n} ontwerpen van de matrix`);
     const refs = readdirSync("tests/referenties").filter((f) => f.endsWith(".json") && f !== "matrix-088.json" && !nieuw(f)).length;

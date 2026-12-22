@@ -1035,6 +1035,104 @@ export function matrix094Kaart(): Compositie[] {
   return uit;
 }
 
+/**
+ * MT53, V456 (bouwplan 0.9, ronde 0.9.4 "lades", versie 0.9.5; H27.29): de matrixgroep `lade-*`, paarsgewijs, met het
+ * gereedschap (MK4) zoals in de app. Eén eigen reeks `modulair-lade-NNN`; de oudere blijven gelijk (G22, V455).
+ * - plek: een lade in een vak (één vak, niveau 1 van 50, de lade op niveau 1), een lade in een losse bak (LN1: de bak
+ *   op de bodem van het vak aan haar kant; een niveau van 48 in de bak, de lade eronder), of een LK-groep van 2 of 3
+ *   lades boven elkaar (LK1: één vak, de lades op de onderste niveaus; 2 lades met een deksel nog een niveau erboven,
+ *   B10);
+ * - kant: de wand van de lade (in de bak: de wand van de bak; links en rechts in een vak van twee, zodat het een lange
+ *   wand van de bak is, LN3);
+ * - ruimte (LR1–LR3) in de (onderste) lade: een bakje, twee niveaus met een bakje op niveau 2, of twee vakken met elk
+ *   een bakje;
+ * - frontplaat (FP1–FP3) op elke lade: met het lusje (de standaard), met een knop, met een eigen dikte (1,5 met het
+ *   lusje, 4 met een knop);
+ * - dikte (27.23): de eigen dikte 1,5 van de module (de lade, of de bak met de lade);
+ * - materiaal (LP1): de looprichting van elk kartondeel op x, of van elk papierdeel vrij.
+ * Een keuze die een regel verbiedt (een lade aan de scharnierzijde, een frontplaat op een lade in een bak, een knop op
+ * een lade in een bak, …), weigert het gereedschap zoals in de app: het ontwerp heeft haar dan niet.
+ */
+export const MATRIX095_ASSEN = {
+  maat: ["standaard", "klein", "groot"],
+  basis: ["bak", "bak-deksel", "scharnier", "magneet"],
+  plek: ["vak", "bak", "lk-2", "lk-3"],
+  kant: ["voor", "links", "rechts", "achter"],
+  ruimte: ["geen", "bakje", "niveau", "vakken"],
+  frontplaat: ["geen", "lusje", "knop", "dikte-1.5", "dikte-4"],
+  dikte: ["standaard", "module-1.5"],
+  materiaal: ["geen", "karton-x", "papier-vrij"],
+} as const;
+export type Combinatie095 = { [K in keyof typeof MATRIX095_ASSEN]: (typeof MATRIX095_ASSEN)[K][number] };
+
+export function paarsgewijs095(seed = SEED): Combinatie095[] {
+  return paarsgewijs(MATRIX095_ASSEN as unknown as Record<string, readonly string[]>, seed * 1000 + 95) as Combinatie095[];
+}
+
+/** MT53, V456: de gereedschappen van één ontwerp van `modulair-lade`, met hun pad. */
+export function stappenCombinatie095(c: Combinatie095, maat: Maat092): Stap093[] {
+  const g = (x: Record<string, unknown>) => x as unknown as Gereedschap;
+  const stappen: Stap093[] = [];
+  if (c.basis === "scharnier" || c.basis === "magneet") stappen.push([{ soort: "basis", basis: c.basis }, ""]);
+  if (c.basis === "bak-deksel") stappen.push([{ soort: "deksel", aan: true }, ""]);
+  // de lades (hun pad) en de module met de eigen dikte
+  let lades: string[];
+  let module: string;
+  if (c.plek === "vak") {
+    // de lade op niveau 1 van 50 (LR2: twee niveaus in de lade vanaf H = 40,5)
+    stappen.push([{ soort: "niveau" }, "0.0.0"], [{ soort: "hoogte", waarde: 50 }, "0.0.0"], [g({ soort: "lade", kant: c.kant }), "0.0.0"]);
+    lades = ["0.0.0"];
+    module = "0.0.0";
+  } else if (c.plek === "bak") {
+    // LN1, LN3: de lade in een lange wand van de bak; links en rechts: de bak in het vak aan die kant (twee vakken)
+    const zij = c.kant === "links" || c.kant === "rechts";
+    if (zij) stappen.push([{ soort: "indeling", vakindeling: gelijkeIndeling("lengte", [2]) }, ""]);
+    const bak = c.kant === "rechts" ? "0.1.0" : "0.0.0";
+    const lade = `${bak}/0.0.0`;
+    stappen.push([{ soort: "bak" }, bak], [{ soort: "niveau" }, lade], [{ soort: "hoogte", waarde: 48 }, lade], [g({ soort: "lade", kant: c.kant }), lade]);
+    lades = [lade];
+    module = bak;
+  } else {
+    // LK1, B9, B10: n lades op de onderste niveaus van één vak; 2 lades met een deksel nog een niveau erboven (B10: het
+    // dek erboven blijft); 3 lades altijd tot de rand (ten hoogste 3 niveaus per vak; B10: de bovenplaat gelijk met de rand)
+    const n = Number(c.plek.slice(3));
+    const niveaus = n + (n === 2 && c.basis !== "bak" ? 1 : 0);
+    const h = Math.floor(maat.Hi / niveaus);
+    for (let i = 0; i < niveaus - 1; i++) stappen.push([{ soort: "niveau" }, `0.0.${i}`]);
+    for (let i = 0; i < niveaus - 1; i++) stappen.push([{ soort: "hoogte", waarde: h }, `0.0.${i}`]);
+    lades = Array.from({ length: n }, (_, i) => `0.0.${i}`);
+    for (const l of lades) stappen.push([g({ soort: "lade", kant: c.kant }), l]);
+    module = "0.0.0";
+  }
+  // LR1: de ruimte in de (onderste) lade
+  const l0 = lades[0]!;
+  if (c.ruimte === "bakje") stappen.push([{ soort: "bak" }, `${l0}/0.0.0`]);
+  if (c.ruimte === "niveau") stappen.push([{ soort: "niveau" }, `${l0}/0.0.0`], [{ soort: "bak" }, `${l0}/0.0.1`]);
+  if (c.ruimte === "vakken") stappen.push([{ soort: "bak" }, `${l0}/0.0.0`], [{ soort: "indeling", vakindeling: gelijkeIndeling("lengte", [2]) }, l0], [{ soort: "bak" }, `${l0}/0.1.0`]);
+  // FP1: de frontplaat op elke lade (de knop eerst, GP4)
+  if (c.frontplaat !== "geen") {
+    const dikte = c.frontplaat.startsWith("dikte-") ? Number(c.frontplaat.slice(6)) : undefined;
+    const knop = c.frontplaat === "knop" || c.frontplaat === "dikte-4";
+    for (const l of lades) {
+      if (knop) stappen.push([g({ soort: "greep", greep: "knop" }), l]);
+      stappen.push([g({ soort: "frontplaat", ...(dikte ? { dikte } : {}) }), l]);
+    }
+  }
+  // 27.23: de eigen dikte van de module
+  if (c.dikte !== "standaard") stappen.push([{ soort: "dikte", doel: "module", waarde: Number(c.dikte.split("-")[1]) }, module]);
+  return stappen;
+}
+
+export function matrix095Lades(): (Compositie & { combinatie: Combinatie095 })[] {
+  const maatVan = (id: string) => MATRIX092_MATEN.find((m) => m.id === id)!;
+  return paarsgewijs095().map((c, i) => {
+    const kaart = `modulair-lade-${String(i + 1).padStart(3, "0")}`;
+    const maat = maatVan(c.maat);
+    // LP1: het materiaal (de looprichting) zoals de panelen het schrijven, na het gereedschap
+    return { id: `${kaart}@${c.maat}`, kaart, variant: c.maat, combinatie: c, maak: () => materiaal092(maakCombinatie093(stappenCombinatie095(c, maat), maat, kaart).o, { looprichting: c.materiaal, tegenkasjeren: "geen" }) };
+  });
+}
+
 /** Staat er een lade in het ontwerp (in de boom, op elke diepte)? */
 function heeftLade(o: Ontwerp): boolean {
   const zoek = (r: { inhoud: Record<string, { module?: { soort: string }; ruimte?: unknown }[]> } | undefined): boolean =>

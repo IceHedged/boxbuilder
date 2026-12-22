@@ -19,8 +19,11 @@ import { ladeInkepingen, vangerPast } from "./vanger";
 /** LN2, V445 (0.9.5): het voorvoegsel van de beweging van een losse bak met een lade ("bak.<pad>"). */
 export const BAK_BEWEGING = "bak.";
 
-/** LN1 (0.9.5): de plaats van de wand per kant in de blokken van een bak (bakBlokken: A, B1 achter, B2 voor, C1 links, C2 rechts). */
-const BAKWAND: Record<Kant, number> = { achter: 1, voor: 2, links: 3, rechts: 4 };
+/**
+ * LN1 (0.9.5): de plaats van de wand per kant in de blokken van een bak. bakBlokken geeft A, B1 (achter), C1 (links), B2
+ * (voor), C2 (rechts); stap F (MT53, V456): voor en links stonden verwisseld (de opening lag in de verkeerde wand).
+ */
+const BAKWAND: Record<Kant, number> = { achter: 1, links: 2, voor: 3, rechts: 4 };
 
 /** LC7: de schuifrichting van een lade per kant (−z = achter). */
 const RICHTING: Record<Kant, Vec3> = { voor: [0, 0, 1], achter: [0, 0, -1], rechts: [1, 0, 0], links: [-1, 0, 0] };

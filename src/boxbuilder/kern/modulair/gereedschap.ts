@@ -996,7 +996,8 @@ function bakCelIn(doos: RuimteMaten, bakPad: string, pad: string): { bak: NonNul
 /**
  * LN1–LN3, V444–V446 (bouwplan 0.9, 0.9.5): de lades in een losse bak die een regel van LN1 of LN3 breken, met een sleutel
  * per lade en regel (`pad|code`): ladeBakDiep, ladeInSchuifbak, ladeLosseWand, ladeBakGreep, ladeBakOnderDek, frontplaatBak
- * (FP1), ladeBakKnop, ladeBuitenwand (MR26 met de netto maat van de bak), ladeGreepwand en ladeBakDek (de bovenkant van het
+ * (FP1), ladeBakKnop, ladeBuitenwand (MR26 met de netto maat van de bak), ladeGreepwand, ladeKast en ladeMagneetRug (LC1 b,
+ * MG19) en ladeBakDek (de bovenkant van het
  * beklede dek boven de lade ten minste 15 onder de rand bij lussen (MR20: de lus is 15 op de wand gelijmd), ten minste de
  * straal bij een duimuitsparing). Zonder lade in een bak: niets (en geen `doosMaten`).
  */
@@ -1042,6 +1043,10 @@ function ladeInBakFouten(o: Ontwerp): Map<string, Weigering> {
     const w = buitenwanden(x.vak, x.ruimte.netto).find((y) => y.kant === lade.kant);
     if (!w) fout(pad, "ladeBuitenwand");
     else if (korteKanten(x.bak).includes(lade.kant)) fout(pad, "ladeGreepwand");
+    // LC1 (b), MG19; stap F (MT53, V456): de rug van de kast ligt ook achter een lade in een losse bak (LN1 zet alleen
+    // LC1 (d) en MR28 uit), ook na het gereedschap Basis
+    if (lade.kant === "achter" && m.basis === "scharnier") fout(pad, "ladeKast");
+    else if (lade.kant === "achter" && m.basis === "magneet") fout(pad, "ladeMagneetRug");
     // LN3, V446: het beklede dek boven de lade (de bovenkant van de drager + p + het dek met zijn papier): het dek van de
     // cel van de lade en elk dek (tussenbodem of dichte bovenkant) op een hoger niveau van hetzelfde vak van de bak
     if (greep !== "geen") {
@@ -1095,13 +1100,14 @@ function metLade(o: Ontwerp, m: Modulair, pad: string, kant?: Kant): Modulair | 
     const w = wanden.find((x) => x.kant === k);
     // LC1 (a), MR26
     if (!w) return weiger("ladeBuitenwand");
-    // LN3, MR20, GP3: in de korte wanden van de bak zitten de lussen of de duimuitsparing. LN1: LC1 (b) en MG19 (de rug
-    // van de kast) gelden niet in een bak: de bak is al uit de doos als de lade opent (LN2)
-    if (inRuimte) return korteKanten(inRuimte.bak).includes(k) ? weiger("ladeGreepwand") : undefined;
-    // LC1 (b): de rug van de kast ligt voor de achterwand
+    // LN3, MR20, GP3: in de korte wanden van de bak zitten de lussen of de duimuitsparing
+    if (inRuimte && korteKanten(inRuimte.bak).includes(k)) return weiger("ladeGreepwand");
+    // LC1 (b): de rug van de kast ligt voor de achterwand. LN1 zet alleen LC1 (d) en MR28 uit; stap F (MT53, V456): ook in
+    // een losse bak (het open deksel staat achter de doos, boven de bak die LUCHT boven de rand hangt: INV5)
     if (k === "achter" && m.basis === "scharnier") return weiger("ladeKast");
-    // MG19 (bouwplan 0.8.7): de rug van de kast van de Magneetdoos
+    // MG19 (bouwplan 0.8.7): de rug van de kast van de Magneetdoos (LN1: ook in een losse bak, zoals LC1 (b))
     if (k === "achter" && m.basis === "magneet") return weiger("ladeMagneetRug");
+    if (inRuimte) return undefined;
     // OP2, V53 (stap I): een gedeeltelijke opening (uitsparing of gat) en een lade op niveau 2 of hoger kunnen; een
     // opening die niet past (OP3), weigert als kader (openingLaag, openingSmal)
     return undefined;

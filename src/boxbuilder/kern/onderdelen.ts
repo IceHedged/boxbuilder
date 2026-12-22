@@ -99,6 +99,11 @@ export interface Samenvoeging {
   frontplaat?: { gastheer: string };
   /** LK1, GV3 (0.9.5): legplanken plaatsen in de modulaire doos: de mallen (lengte × hoogte) voor de hulpmiddelen van de stap. */
   mallen?: { lengte: number; breedte: number }[];
+  /**
+   * LK1, B10, HM2 (0.9.5, stap F): de richtingen waarlangs het nieuwe deel ook kan komen, na "van boven" (de vrije baan):
+   * de kant van de lades, als er een strook boven de opening ligt (de ladeplank komt dan door de opening).
+   */
+  open?: Vec3[];
   /** Kop en uitleg (standaard samen.<id>.kop en .uitleg). */
   kop?: SamenTekst;
   uitleg?: SamenTekst;

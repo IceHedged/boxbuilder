@@ -200,7 +200,8 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
   }
   // HM2: geen vrije baan voor het hele actiedeel, maar bestaat het uit losse stukken (D2: de middendriehoek onder en
   // boven de romp), dan elk stuk apart, in de volgorde van onder naar boven
-  const heel = onderKlep ?? vrijeBaan(eind, rest);
+  // LK1, B10 (0.9.5, stap F): de ladeplank onder een strook komt door de opening (`open`, alleen dan)
+  const heel = onderKlep ?? vrijeBaan(eind, rest, s.open);
   const groepen = "fout" in heel ? losseStukken(eind) : [eind];
   if ("fout" in heel && groepen.length < 2) throw new Error(`HM2: ${heel.fout} voor ${s.id}`);
   const geplaatst: Blok3D[] = [];
@@ -219,7 +220,7 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
       void _a;
       return zinR(sleutel, { ...w, actie: stuk }, rest0);
     };
-    const baan = vast ?? vrijeBaan(eind, rest);
+    const baan = vast ?? vrijeBaan(eind, rest, s.open);
     if ("fout" in baan) throw new Error(`HM2: ${baan.fout} voor ${s.id}`);
     const begin = verplaats(eind, maal(baan.weg, baan.afstand));
     const naar = maal(baan.weg, -1);

@@ -14,11 +14,14 @@ function dunsteAs(b: Blok3D): 0 | 1 | 2 {
   return m.indexOf(Math.min(...m)) as 0 | 1 | 2;
 }
 
-/** HM7 a: een deel dat wacht, ligt rechts naast het werkstuk (20 mm vrij), op de tafel. */
-function naast(delen: Blok3D[], werkstuk: Blok3D[]): Blok3D[] {
+/**
+ * HM7 a: een deel dat wacht, ligt rechts naast het werkstuk (20 mm vrij), op de tafel. Stap F (MT53, BC2b): ligt het
+ * front met de lijm rechts (`links`), dan links naast het werkstuk (rechts zou de plaat het front afdekken).
+ */
+function naast(delen: Blok3D[], werkstuk: Blok3D[], links = false): Blok3D[] {
   const hd = omhulling(delen);
   const hw = omhulling(werkstuk.length ? werkstuk : delen);
-  return verplaats(delen, [hw.max[0] + 20 - hd.min[0], hw.min[1] - hd.min[1], 0]);
+  return verplaats(delen, [links ? hw.min[0] - 20 - hd.max[0] : hw.max[0] + 20 - hd.min[0], hw.min[1] - hd.min[1], 0]);
 }
 
 /** FP3 (V451): frontplaat passen: controleren, lijm op het front, aandrukken met de lade dicht en drogen onder gewicht. */
@@ -46,9 +49,9 @@ export function frontplaatPassen(c: ReceptContext, s: Samenvoeging, uit: Beelden
   // b. lijm op het front van de lade; de frontplaat ligt ervoor, van de wand af
   const afstand = Math.max(20, afstandVan(actie, rest, weg));
   const voor = verplaats(actie, maal(weg, afstand));
-  // (de frontplaat wacht naast de doos, HM7 a: zij dekt het front niet af)
+  // (de frontplaat wacht naast de doos, HM7 a: zij dekt het front niet af; bij een front rechts links ernaast)
   const frontCodes = [...new Set(rest.filter((z) => frontIds.has(z.id)).map((z) => z.code))].join(", ");
-  const b = uit.voeg({ soort: "lijmen", zin: zin("beeld.frontplaatLijm", { front: frontCodes }), noemt: [frontCodes], delen: [...delenVan(rest, (z) => (frontIds.has(z.id) ? "actie" : "rest")), ...delenVan(naast(actie, rest), () => "rest")], symbolen: [{ soort: "lijm" }] });
+  const b = uit.voeg({ soort: "lijmen", zin: zin("beeld.frontplaatLijm", { front: frontCodes }), noemt: [frontCodes], delen: [...delenVan(rest, (z) => (frontIds.has(z.id) ? "actie" : "rest")), ...delenVan(naast(actie, rest, weg[0] > 0), () => "rest")], symbolen: [{ soort: "lijm" }] });
   b.lijm = front.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
   b.doel = front.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index }));
   b.kiesZicht = true;

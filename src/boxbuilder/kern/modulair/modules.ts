@@ -9,6 +9,7 @@ import { vlak } from "../bekleding/vlakken";
 import type { Bouwplan, OnderdeelDef, SamenDef } from "../bouwplan";
 import { HALVE_MAAN } from "../bouwstenen/uitsparing";
 import { type Blok3D, type Vec3 } from "../ruimte";
+import type { Kant } from "./boom";
 import type { TemplateResultaat } from "../templates/type";
 import { type CelMaten, type RuimteMaten, type VrijGatInCel } from "./cellen";
 import { nummer } from "./kaders";
@@ -23,6 +24,9 @@ import { type InzetCelPlaats, bouwInzetten } from "./module/inzet";
 import { type PlateauCelPlaats, bouwPlateaus } from "./module/plateau";
 import { steunenVan } from "./steun";
 import { type BakSoort, type KlepSoort, type BakVerzameld, type CelPlaats, type DekCel, type DekPlaats, type EigenRuimteCel, type LadeSoort, type ModuleDelen, type SteunSoort, type SteunVerzameld, type Vloerplaat, type VrijGatPlan } from "./module/gedeeld";
+
+/** LK1, HM2 (0.9.5, stap F): de richting naar buiten door de wand aan elke kant (zoals de schuifrichting van een lade, LC7). */
+const NAAR_BUITEN: Record<Kant, Vec3> = { voor: [0, 0, 1], achter: [0, 0, -1], rechts: [1, 0, 0], links: [-1, 0, 0] };
 
 export * from "./module/gedeeld";
 export { KLEP_HOEK, klepHoek, klepSteunHoek } from "./module/klep";
@@ -343,6 +347,13 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
   if (plan.ladeplanken?.length) {
     const mallen = [...new Set(plan.ladeplanken.flatMap((lp) => (lp.mal !== undefined ? [lp.mal] : [])))];
     const boven = plan.ladeplanken.some((lp) => lp.soort === "boven");
+    // LK1, B10, HM2 (stap F, MT53): blijft het niveau boven een groep (geen bovenplaat), dan ligt er een strook boven de
+    // opening en kan de ladeplank (tot de buitenkant van die wand) niet van boven: zij komt door de opening, van de kant
+    // van de lades. Alleen dan (G22: een groep met een bovenplaat blijft gelijk)
+    const groepen = [...new Set(plan.ladeplanken.map((lp) => lp.vak))];
+    const zonderBoven = groepen.filter((v) => !plan.ladeplanken!.some((lp) => lp.vak === v && lp.soort === "boven"));
+    const exemplaren = (plan.lades ?? []).flatMap((l) => l.exemplaren);
+    const kanten = [...new Set(plan.ladeplanken.filter((lp) => zonderBoven.includes(lp.vak)).flatMap((lp) => exemplaren.filter((e) => e.pad === lp.pad).map((e) => e.kant)))];
     samen.push({
       id: "legplankenPlaatsen",
       delen: ["bak", "legplank"],
@@ -353,6 +364,7 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
       // V443 (herstel na de controle): de kop en de uitleg noemen de ladeplank (en de bovenplaat), niet de legplank
       kop: { sleutel: boven ? "samen.ladeplankenPlaatsen.kopBoven" : "samen.ladeplankenPlaatsen.kop" },
       uitleg: { sleutel: boven ? "samen.ladeplankenPlaatsen.uitlegBoven" : "samen.ladeplankenPlaatsen.uitleg", waarden: { h: mallen.map((h) => String(h).replace(".", ",")).join(" / ") } },
+      ...(kanten.length ? { open: kanten.map((k) => NAAR_BUITEN[k]) } : {}),
     });
   }
   // MR23: steunen plaatsen: lijm, ná binnen bekleden van de gastheer en ná zijn schotten, vóór elke andere samenvoeging
