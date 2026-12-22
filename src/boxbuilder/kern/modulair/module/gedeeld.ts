@@ -481,6 +481,8 @@ export interface LadeplankPlaats {
   breedte: number;
   /** GV3: de hoogte van de mal (het ladevak eronder); alleen bij een ladeplank. */
   mal?: number;
+  /** GV3, LK1 (stap E): de lengte van de mal (de netto maat dwars − 2, naar beneden op 0,5); alleen bij een ladeplank. */
+  malLengte?: number;
 }
 
 export interface ModuleDelen {

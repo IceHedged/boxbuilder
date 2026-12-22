@@ -92,6 +92,13 @@ export interface Samenvoeging {
   klep?: KlepSoort;
   /** H27, MR24: bak passen: per exemplaar de cel (vak, niveau, speling). */
   cel?: BakPlaats[];
+  /**
+   * FP3, V451 (0.9.5): frontplaat passen: de lade staat dicht in deze gastheer (de doos) en de frontplaat komt tegen de
+   * wand; de beelden tonen de gastheer met zijn inhoud. B8: het lusje en de knop van de lade komen erna.
+   */
+  frontplaat?: { gastheer: string };
+  /** LK1, GV3 (0.9.5): legplanken plaatsen in de modulaire doos: de mallen (lengte × hoogte) voor de hulpmiddelen van de stap. */
+  mallen?: { lengte: number; breedte: number }[];
   /** Kop en uitleg (standaard samen.<id>.kop en .uitleg). */
   kop?: SamenTekst;
   uitleg?: SamenTekst;

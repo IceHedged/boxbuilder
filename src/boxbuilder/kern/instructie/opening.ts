@@ -162,10 +162,12 @@ export function gatPapierNaBekleden(c: ReceptContext, eerder: Beeld[]): Beeld[] 
     const stroken = c.alle.filter((b) => b.id.startsWith(`${id}.`) && /^W[OB]\d/.test(b.code));
     if (stroken.length === 0) continue;
     const lang = op.kant === "voor" || op.kant === "achter";
-    const L = op.wand.lengte + (lang ? 0 : 2 * c.t);
-    const plaat: Plaat = { ...nieuwePlaat(id, L, op.wand.hoogte, "overig"), gaten: [{ x: c.t, y: op.z0, l: L - 2 * c.t, b: op.z1 - op.z0 }] };
-    const beelden = papierInsnijden({ plaat, stap: c.stap.nummer, groep: c.stap.onderdeel ?? c.stap.id, t: c.t, o, kleur: mat.kleur, rand: { x0: -Infinity, y0: 0, x1: Infinity, y1: op.wand.hoogte }, noemt: [...new Set(stroken.map((b) => b.code))], ...(volBoven.length > 1 ? { wand: `wand.${op.kant}` } : {}) });
-    uit.push(...inDeDoos(c, plaat, vorige, beelden, { stukken: stroken, langs: lang ? 0 : c.t }));
+    // LN1 (0.9.5, 27.23): in de wand van een losse bak geldt de dikte van de bak (zijn eigen dikte), niet die van de doos
+    const t = op.gastheer?.dikte ?? c.t;
+    const L = op.wand.lengte + (lang ? 0 : 2 * t);
+    const plaat: Plaat = { ...nieuwePlaat(id, L, op.wand.hoogte, "overig"), gaten: [{ x: t, y: op.z0, l: L - 2 * t, b: op.z1 - op.z0 }] };
+    const beelden = papierInsnijden({ plaat, stap: c.stap.nummer, groep: c.stap.onderdeel ?? c.stap.id, t, o, kleur: mat.kleur, rand: { x0: -Infinity, y0: 0, x1: Infinity, y1: op.wand.hoogte }, noemt: [...new Set(stroken.map((b) => b.code))], ...(volBoven.length > 1 ? { wand: `wand.${op.kant}` } : {}) });
+    uit.push(...inDeDoos(c, plaat, vorige, beelden, { stukken: stroken, langs: lang ? 0 : t, ...(op.gastheer ? { kant: op.kant } : {}) }));
   }
   return verder(uit, c.stap.nummer, eerder.length);
 }
@@ -341,7 +343,7 @@ export function binnenpapierNaDrogen(c: ReceptContext, eerder: Beeld[]): Beeld[]
  * zit de wand al vast: de doos ligt op die wand, de binnenkant boven. De delen en het geplakte papier van het laatste
  * beeld van de stap gaan mee (zelfde stand als de plaat in het recept); de plaat van het recept vervalt.
  */
-function inDeDoos(c: ReceptContext, plaat: Plaat, vorige: Beeld | undefined, beelden: Beeld[], wand?: { stukken: Blok3D[]; langs: number }): Beeld[] {
+function inDeDoos(c: ReceptContext, plaat: Plaat, vorige: Beeld | undefined, beelden: Beeld[], wand?: { stukken: Blok3D[]; langs: number; kant?: Kant }): Beeld[] {
   // V96: een wand met een volle opening: de stroken (het recept heeft de hele wand, `langs` verder aan elke kant)
   const rust = c.alle.filter((b) => b.code === plaat.code && b.stuk);
   // H27.27, VV5 (0.9.4): een vrij gat: de stukken zoals zij in het vorige beeld staan (daar staan de delen die meegaan);
@@ -349,7 +351,8 @@ function inDeDoos(c: ReceptContext, plaat: Plaat, vorige: Beeld | undefined, bee
   const inBeeld = (plaat.gaten ?? []).some(isVrijGat) ? (vorige?.delen.map((d) => d.blok).filter((b) => b.code === plaat.code && b.stuk) ?? []) : [];
   const stukken = wand?.stukken ?? (inBeeld.length ? inBeeld : rust);
   const id = wand ? plaat.code : stukken[0]?.stuk;
-  const kant = (Object.entries(WAND).find(([, w]) => w === id)?.[0] ?? undefined) as Kant | undefined;
+  // LN1 (0.9.5): de wand van een losse bak (geen wand van de doos) geeft haar kant mee
+  const kant = wand?.kant ?? ((Object.entries(WAND).find(([, w]) => w === id)?.[0] ?? undefined) as Kant | undefined);
   if (vorige && id && !kant) return liggend(c, plaat, id, vorige, beelden);
   if (!vorige || !id || !kant) return beelden;
   const as = kant === "voor" || kant === "achter" ? 0 : 2;

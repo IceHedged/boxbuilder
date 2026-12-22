@@ -2,6 +2,7 @@
 // De richting komt uit het contactvlak en een vrije baan (HM1, HM2), nooit uit middelpunten. Een kast met scharnieren
 // ligt plat open (HM4). Met lijm drie beelden: lijm, erboven met richtlijnen en aanslagmaten, op zijn plaats (HM7).
 // Een lade schuift vóór haar eigen vak in (HM4, HM6). Geen DOM.
+import { frontplaatPassen } from "./frontplaat";
 import { lidSleutel, platteKast } from "../onderdelen";
 import { EENHEID, hoekenVan, omhulling, transformeer, type Blok3D, type Mat, type Vec3 } from "../ruimte";
 import { standVan, tafelHoeken } from "../stand";
@@ -97,6 +98,8 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
   // DK10, N49: staat een klep of deksel (aan een scharnier) dicht boven het vak, dan staat hij in deze stap open
   if (s.dek) return dekPlaatsen(c, s, uit, dicht, () => standVan(c.r, { open: 1, lades: {}, deksel: 0, scharnieren: tafelHoeken(c.r, c.alle) }, c.alle).filter((b) => zicht.has(b.id)));
   if (s.cel) return bakPassen(c, s, uit);
+  // FP3 (0.9.5, V451): frontplaat passen
+  if (s.frontplaat) return frontplaatPassen(c, s, uit, dicht);
   const nieuw = s.delen.at(-1)!;
   // HM3: wat al aan het nieuwe onderdeel vastzit, beweegt mee
   const mee = c.samen?.get(nieuw) ?? new Set([nieuw]);
@@ -538,6 +541,10 @@ function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[
   const losseWand = lades.every((l) => l.id.startsWith("losseWand."));
   const dekseltjes = lades.every((l) => celDekseltje(l.id)) || vals;
   const wie = dekseltjes && !vals ? "lid.dekseltje" : naam;
+  // LN1 (0.9.5): een lade in een losse bak schuift in een vak van die bak: de zin noemt de bak
+  const gastIn = lades.map((l) => c.r.modulair?.lades?.find((x) => x.exemplaren.some((e) => e.pad === l.id))?.gastheer).find((x) => x && x !== "bak");
+  const inBak = (sleutel: string) => (gastIn ? `${sleutel}In` : sleutel);
+  const metGast = (s: Record<string, string>) => (gastIn ? { ...s, gastheer: `gastheer.${gastIn}` } : s);
   const [leg, ligt] = vals ? ["beeld.valsLeg", "beeld.valsLigt"] : losseWand ? ["beeld.losseWandZak", "beeld.losseWandStaat"] : ["beeld.dekseltjeLeg", "beeld.dekseltjeLigt"];
   lades.forEach((l, i) => {
     const vak = celLade(l.id) ?? celDekseltje(l.id) ?? celKlep(l.id);
@@ -567,7 +574,7 @@ function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[
     const nr = opsomming(gr.nrs);
     // de lades die al in zitten, staan in hun vak; de lades die nog komen, vóór hun vak
     const andere = groepen.flatMap((x, j) => (j < i ? x.blokken : j > i ? voorVan[j]!.voor : []));
-    const a = uit.voeg({ soort: "schuiven", zin: zin(dekseltjes || losseWand ? leg : "beeld.schuifVoor", { nr }, { actie: wie }), noemt: [wie], delen: [...delenVan(rest, () => "gastheer"), ...delenVan(andere, () => "rest"), ...delenVan(voor, () => "actie")], ...(losseWand ? {} : { vak: { punten: vakVoor(gr.blokken, gr.r), nummer: nr } }) });
+    const a = uit.voeg({ soort: "schuiven", zin: zin(dekseltjes || losseWand ? leg : inBak("beeld.schuifVoor"), { nr }, metGast({ actie: wie })), noemt: [wie], delen: [...delenVan(rest, () => "gastheer"), ...delenVan(andere, () => "rest"), ...delenVan(voor, () => "actie")], ...(losseWand ? {} : { vak: { punten: vakVoor(gr.blokken, gr.r), nummer: nr } }) });
     a.beweging = { actie: gr.blokken.map((b) => b.id), richting: maal(gr.r, -1), afstand: d, begin: middenVan(voor), eind: middenVan(gr.blokken) };
     // V336, MR25 (KH5a): een valse bodem en een losse wand gaan diep in hun vak: de wanden die ze bedekken, zijn laag afgesneden
     if (vals || losseWand) Object.assign(a, { inBak: true, vanBinnen: true });
@@ -605,12 +612,12 @@ function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[
       const andere = groepen.flatMap((x, j) => (j < i ? x.blokken : j > i ? voorVan[j]!.voor : []));
       const nr = opsomming(gr.nrs);
       const half = verplaats(gr.blokken, maal(gr.r, (voorVan[i]!.d - 15) / 2));
-      const inBeeld = uit.voeg({ soort: "schuiven", zin: zin("beeld.schuif", { nr }, { actie: wie }), noemt: [wie], delen: [...delenVan(rest, () => "rest"), ...delenVan(andere, () => "rest"), ...delenVan(gr.blokken, rol)], ...(c.stap.meetNa ? { symbolen: [{ soort: "meetNa" as const }] } : {}) });
+      const inBeeld = uit.voeg({ soort: "schuiven", zin: zin(inBak("beeld.schuif"), { nr }, metGast({ actie: wie })), noemt: [wie], delen: [...delenVan(rest, () => "rest"), ...delenVan(andere, () => "rest"), ...delenVan(gr.blokken, rol)], ...(c.stap.meetNa ? { symbolen: [{ soort: "meetNa" as const }] } : {}) });
       inBeeld.doel = voorkant(gr.blokken);
       inBeeld.zonderGeest = true;
       const f0 = voorPunt(gr.blokken, gr.r);
       inBeeld.pijlen.push({ soort: "recht", van: plus(f0, gr.r), naar: f0, vast: "eind" });
-      const loopt = uit.voeg({ soort: "schuiven", zin: zin("beeld.ladeLoopt", { nr }, { actie: wie }), noemt: [wie], delen: [...delenVan(rest, () => "rest"), ...delenVan(andere, () => "rest"), ...delenVan(half, rol)] });
+      const loopt = uit.voeg({ soort: "schuiven", zin: zin(inBak("beeld.ladeLoopt"), { nr }, metGast({ actie: wie })), noemt: [wie], delen: [...delenVan(rest, () => "rest"), ...delenVan(andere, () => "rest"), ...delenVan(half, rol)] });
       loopt.doel = voorkant(half);
       loopt.zonderGeest = true;
       const f1 = voorPunt(half, gr.r);

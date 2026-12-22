@@ -53,7 +53,7 @@ export function bouwLadeplanken(cellen: LadeCel[], uit: ModuleDelen, t: number, 
     // GV3: de mal onder een ladeplank (niet onder de bovenplaat: die ligt gelijk met de rand); één per maat
     const mal = soort === "tussen" ? { lengte: rondKarton(dwars - 2, "in"), breedte: rondKarton(cel.netto.hoogte, "in") } : undefined;
     if (mal && !uit.hulpmiddelen.some((h) => h.code === "mal" && h.lengte === mal.lengte && h.breedte === mal.breedte)) uit.hulpmiddelen.push({ code: "mal", ...mal, aantal: 1 });
-    planken.push({ blok: id, code, soort, pad: cel.pad, vak: c.vak, niveau: cel.niveau + 1, lengte: L, breedte: B, ...(mal ? { mal: mal.breedte } : {}) });
+    planken.push({ blok: id, code, soort, pad: cel.pad, vak: c.vak, niveau: cel.niveau + 1, lengte: L, breedte: B, ...(mal ? { mal: mal.breedte, malLengte: mal.lengte } : {}) });
   }
   soorten.forEach((s, k) => {
     const code = `LG${k + 1}`;

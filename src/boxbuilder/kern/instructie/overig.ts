@@ -15,6 +15,7 @@ import { LUSJE } from "../bouwstenen/lade";
 import { lidVan } from "./samenvoegen";
 import { lussenBeelden } from "./modulair";
 import { GROEP_LUS } from "../modulair/modules";
+import { GROEP_LADEPLANK } from "../modulair/module/ladeplank";
 
 /** S4: het lijmvlak van het lipje op de plaat met de pen (≥ 25). */
 const LIJMVLAK = 25;
@@ -135,6 +136,19 @@ export function klaar(c: ReceptContext): Beeld[] {
 function dunsteAs(b: Blok3D): 0 | 1 | 2 {
   const m = [0, 1, 2].map((i) => b.max[i]! - b.min[i]!);
   return m.indexOf(Math.min(...m)) as 0 | 1 | 2;
+}
+
+/**
+ * B8, FP1 (0.9.5): het front van de lade achter de frontplaat: de plaat die tegen de binnenkant van de frontplaat ligt,
+ * op de plaats van het lusje (de wand van de doos rond de opening raakt de frontplaat ook, maar niet daar).
+ */
+function frontAchter(plaat: Blok3D, lusje: Blok3D, rest: Blok3D[]): Blok3D | undefined {
+  const d = dunsteAs(plaat);
+  const buiten = (lusje.min[d]! + lusje.max[d]!) / 2 >= (plaat.min[d]! + plaat.max[d]!) / 2 ? 1 : -1;
+  const vlak = buiten > 0 ? plaat.min[d]! : plaat.max[d]!;
+  const m = middenVan([lusje]);
+  const assen = ([0, 1, 2] as const).filter((i) => i !== d);
+  return rest.find((b) => b !== plaat && dunsteAs(b) === d && Math.abs((buiten > 0 ? b.max[d]! : b.min[d]!) - vlak) < 0.6 && assen.every((i) => b.min[i]! < m[i]! && m[i]! < b.max[i]!));
 }
 
 /** SU1: een snede als lijn op het zijvlak van de plaat: de voet van een poot (langs zijn langste vlakke as). */
@@ -400,20 +414,29 @@ export function lusjeStap(c: ReceptContext): Beeld[] {
   const rest = blokken.filter((b) => !ids.has(b.id));
   // H27, MR20: de lussen van een losse bak liggen op de binnenkant van de korte wanden (geen snede)
   if (actie.length && actie.every((b) => b.groep === GROEP_LUS)) return lussenBeelden(uit, actie, rest);
-  const front = actie[0]?.volgt ? rest.find((b) => b.id === actie[0]!.volgt) : undefined;
-  if (actie.length === 0 || !front) return opPlaats(c);
-  const sneden = actie.map((l) => snedeOp(l, front));
+  const front0 = actie[0]?.volgt ? rest.find((b) => b.id === actie[0]!.volgt) : undefined;
+  if (actie.length === 0 || !front0) return opPlaats(c);
+  // B8, FP1, LT4 (0.9.5): met een frontplaat volgt het lusje de frontplaat; de gleuf gaat door de frontplaat en door het
+  // front van de lade erachter, en de uiteinden komen binnen op het front (niet tussen frontplaat en front)
+  const plaat = c.stap.naFrontplaat ? front0 : undefined;
+  const front = (plaat && frontAchter(plaat, actie[0]!, rest)) || front0;
+  // (de snede en haar maten op de frontplaat: het front ligt erachter, de gleuf loopt recht door)
+  const buitenst = plaat ?? front;
+  const sneden = actie.map((l) => snedeOp(l, buitenst));
   // de plaats van de snede: van de rand van het front tot het midden van de snede, langs de snede
   const s0 = sneden[0]!;
   const langs = eenheidVan(s0.van, s0.naar);
   const asL = langs.findIndex((v) => Math.abs(v) > 0.9) as 0 | 1 | 2;
   const mid = s0.van.map((v, i) => (v + s0.naar[i]!) / 2) as [number, number, number];
   const rand = [...mid] as [number, number, number];
-  rand[asL] = front.min[asL]!;
-  const plaats = mid[asL]! - front.min[asL]!;
+  rand[asL] = buitenst.min[asL]!;
+  const plaats = mid[asL]! - buitenst.min[asL]!;
   const l = Math.hypot(s0.naar[0] - s0.van[0], s0.naar[1] - s0.van[1], s0.naar[2] - s0.van[2]);
   const op: [number, number, number] = [0, 1, 0];
-  const a = uit.voeg({ soort: "snijden", zin: zin("beeld.lusjeSnede", { l: g(l), p: g(plaats), front: front.code }), noemt: [front.code], delen: delenVan(rest, (z) => (z.id === front.id ? "actie" : "rest")), symbolen: [{ soort: "snijden" }] }); // N39
+  const a =
+    plaat && plaat !== front
+      ? uit.voeg({ soort: "snijden", zin: zin("beeld.lusjeSnedeFrontplaat", { l: g(l), p: g(plaats), plaat: plaat.code, front: front.code }), noemt: [plaat.code, front.code], delen: delenVan(rest, (z) => (z.id === front.id || z.id === plaat.id ? "actie" : "rest")), symbolen: [{ soort: "snijden" }] })
+      : uit.voeg({ soort: "snijden", zin: zin("beeld.lusjeSnede", { l: g(l), p: g(plaats), front: front.code }), noemt: [front.code], delen: delenVan(rest, (z) => (z.id === front.id ? "actie" : "rest")), symbolen: [{ soort: "snijden" }] }); // N39
   a.richtlijnen = sneden;
   // SU3c (plan 0.8.1, P7, blinde lezer ronde 4): de lengte van de snede staat in het beeld (zij stond alleen in de zin).
   // Zij is de hoofdmaat: de loep staat op de snede. De plaats vanaf de rand is een gewone maat in het beeld zelf.
@@ -427,9 +450,12 @@ export function lusjeStap(c: ReceptContext): Beeld[] {
   const begin = verplaats(actie, maal(baan.weg, baan.afstand));
   // SU3d: het lusje hangt buiten het front. Dit beeld heeft zijn eigen groep en dus zijn eigen camera (KH1): de camera
   // waarin het lusje te zien is. De camera van de andere beelden van de lade verandert niet.
-  const b = uit.voeg({ soort: "plaatsen", groep: `${c.stap.onderdeel ?? c.stap.id}.lusje`, zin: zin("beeld.lusjeDoor"), noemt: ["lusje"], delen: [...delenVan(rest, (z) => (z.id === front.id ? "gastheer" : "rest")), ...delenVan(begin, () => "actie")] });
+  const b = uit.voeg({ soort: "plaatsen", groep: `${c.stap.onderdeel ?? c.stap.id}.lusje`, zin: zin("beeld.lusjeDoor"), noemt: ["lusje"], delen: [...delenVan(rest, (z) => (z.id === front.id || z.id === plaat?.id ? "gastheer" : "rest")), ...delenVan(begin, () => "actie")] });
   b.richtlijnen = sneden;
   b.actieNaam = { sleutel: "rolkort.lusje" }; // BT13
+  // V474 (0.9.5, stap E; BC2b): een lade van een LK-groep (lades boven elkaar, LK1): de camera waarin het lusje te zien is
+  // als de geest afdekt (V312, `kiesZicht`); een lange lade achter liet het lusje achter haar front. Andere lades: zoals het was (G22)
+  if (herzien(c.r) && c.r.modulair && c.alle.some((z) => z.groep === GROEP_LADEPLANK)) b.kiesZicht = true;
   b.beweging = { actie: actie.map((z) => z.id), richting: maal(baan.weg, -1), afstand: baan.afstand, begin: middenVan(begin), eind: middenVan(actie) };
   const vp = voorPunt(begin, maal(baan.weg, -1));
   b.pijlen.push({ soort: "recht", van: vp, naar: plus(vp, maal(baan.weg, -1)), vast: "begin" });

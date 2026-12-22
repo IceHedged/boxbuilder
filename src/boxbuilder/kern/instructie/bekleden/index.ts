@@ -19,6 +19,7 @@ import { Beelden, delenVan, g, herzien, kantelPijl, naamOpTekening, zin, type Re
 import { vouwenMet, vouwVan } from "../vouw";
 import { vlakOnderPaneel } from "../werkstuk";
 import { kastBinnenVel } from "./kastbinnen";
+import { GROEP_LADEPLANK } from "../../modulair/module/ladeplank";
 
 /** BR3: de vlaktypen met een recept (alle soorten van VOUWSOORT). */
 export const RECEPTEN: ReadonlySet<string> = new Set(Object.keys(VOUWSOORT));
@@ -337,7 +338,33 @@ export function bekleden(c: ReceptContext): Beeld[] {
       const ys = u.contour.map((q) => q.y);
       return p.find((q) => binnenVeelhoek(q.punten, (Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2));
     };
-    const kies = soort === "strook" || soort === "veelhoekKraag" ? (p: Paneel[]) => eersteWand(p, u) : soort === "kruis" && herzien(c.r) ? middenVanVel : undefined;
+    // V474 (0.9.5, stap E; V276): bij lades boven elkaar (LK1) mist de bak de wand van de opening: het buitenvel is een
+    // band om drie wanden (de bodem heeft een eigen vel). Valt het midden van het vel dan op een smalle strook (niet op een
+    // wand), dan ligt het vel scheef (BC41). Voor een LK-groep begint het vel in dat geval op de bodem (het paneel met de
+    // maat van A) of op de wand in het midden van de wanden. De negen oude ontwerpen van V276 blijven (G22, tot 0.9.6).
+    const bodemA = soort === "kruis" && c.r.modulair && c.stap.onderdeel === "bak" && c.alle.some((b) => b.groep === GROEP_LADEPLANK) ? karton.find((b) => b.code === "A") : undefined;
+    const opBodem = (p: Paneel[]) => {
+      const maat = (q: Paneel) => {
+        const xs = q.punten.map((r) => r.x);
+        const ys = q.punten.map((r) => r.y);
+        return [Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)].sort((a, b) => a - b) as [number, number];
+      };
+      const hoog = Math.max(...p.map((q) => maat(q)[0]));
+      const wanden = p.filter((q) => maat(q)[0] > 0.5 * hoog);
+      // (ligt het midden van het vel al op een wand of op de bodem, dan blijft het zoals het was)
+      const eerst = middenVanVel(p);
+      if (eerst && wanden.includes(eerst)) return eerst;
+      const m = [0, 2].map((i) => bodemA!.max[i]! - bodemA!.min[i]!).sort((a, b) => a - b);
+      const af = (q: Paneel) => Math.max(...maat(q).map((x, i) => Math.abs(x - m[i]!)));
+      const bodem = [...p].sort((a, b) => af(a) - af(b))[0];
+      if (bodem && af(bodem) < 6) return bodem;
+      const mid = (q: Paneel) => [0, 1].map((k) => q.punten.reduce((s0, r) => s0 + (k ? r.y : r.x), 0) / q.punten.length);
+      const xs = wanden.flatMap((q) => q.punten.map((r) => r.x));
+      const ys = wanden.flatMap((q) => q.punten.map((r) => r.y));
+      const c0 = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+      return [...wanden].sort((a, b) => Math.hypot(mid(a)[0]! - c0[0]!, mid(a)[1]! - c0[1]!) - Math.hypot(mid(b)[0]! - c0[0]!, mid(b)[1]! - c0[1]!))[0] ?? middenVanVel(p);
+    };
+    const kies = soort === "strook" || soort === "veelhoekKraag" ? (p: Paneel[]) => eersteWand(p, u) : soort === "kruis" && herzien(c.r) ? (bodemA ? opBodem : middenVanVel) : undefined;
     // de strook begint aan de wand aan de kant van de kijker (voor, rechts)
     // BR7c, KH4 (STOP 2): heeft de strook een overlap, dan begint hij aan de wand waarbij de overlap op een zichtbare
     // wand komt (voor of rechts): de overlap wordt in het vooraanzicht vastgezet, geen beeld van achter

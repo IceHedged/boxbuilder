@@ -189,9 +189,10 @@ export const SYMBOLEN_EXTRA: readonly SymboolSoort[] = ["merk", "halveSlag", "ri
 /**
  * HS22, V209 (bouwplan 0.8.8): de zinnen van een proef: de lezer controleert of iets past, loopt, draait of aantrekt.
  * Elk beeld met een van deze zinnen heeft het symbool "controleer" (BC36). "Haaks" (beeld.haaks) hoort er niet bij: dat
- * houdt de winkelhaak.
+ * houdt de winkelhaak. FP3 (0.9.5): de maat van de frontplaat tegen de opening; LN1: de lade loopt in de losse bak (nieuwe zinnen: geen oud
+ * beeld verandert).
  */
-export const PROEF_ZINNEN: readonly string[] = ["beeld.bakPast", "beeld.bakPast2", "beeld.bakkenPassen", "beeld.bakkenPassen2", "beeld.zitOp", "beeld.ladeLoopt", "beeld.proef", "beeld.magneetProef", "beeld.folieProef", "beeld.folieProefDicht", "beeld.vangerProef", "beeld.inzetControle", "beeld.inzetVoorwerp", "beeld.inzetVoorwerpen"];
+export const PROEF_ZINNEN: readonly string[] = ["beeld.bakPast", "beeld.bakPast2", "beeld.bakkenPassen", "beeld.bakkenPassen2", "beeld.zitOp", "beeld.ladeLoopt", "beeld.proef", "beeld.magneetProef", "beeld.folieProef", "beeld.folieProefDicht", "beeld.vangerProef", "beeld.inzetControle", "beeld.inzetVoorwerp", "beeld.inzetVoorwerpen", "beeld.frontplaatMaat", "beeld.ladeLooptIn"];
 /**
  * PN3, V279 (bouwplan 0.9, stap G, blinde lezer G-3): op een kaart met `herzien` is ook de proef van pen en lus ("Sluit
  * de doos: de lus gaat over de pen") een proef met het symbool "controleer". De oude kaarten houden hun beeld (G22).

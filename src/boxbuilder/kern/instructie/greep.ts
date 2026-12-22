@@ -15,6 +15,16 @@ function dunsteAs(b: Blok3D): 0 | 1 | 2 {
   return m.indexOf(Math.min(...m)) as 0 | 1 | 2;
 }
 
+/** B8, FP1 (0.9.5): de buitenste plaat onder de knop (de frontplaat vóór het front van de lade). */
+function frontplaatVoor(knop: Blok3D, rest: Blok3D[]): Blok3D | undefined {
+  const as = knop.prisma?.as ?? 1;
+  const m = middenVan([knop]);
+  const assen = ([0, 1, 2] as const).filter((i) => i !== as);
+  const onder = rest.filter((b) => dunsteAs(b) === as && assen.every((i) => b.min[i]! < m[i]! && m[i]! < b.max[i]!));
+  const buiten = (b: Blok3D) => (m[as]! >= (b.min[as]! + b.max[as]!) / 2 ? b.max[as]! : -b.min[as]!);
+  return onder.filter((b) => buiten(b) <= (m[as]! >= (b.min[as]! + b.max[as]!) / 2 ? knop.min[as]! + 0.6 : -knop.max[as]! + 0.6)).sort((a, b) => buiten(b) - buiten(a))[0];
+}
+
 /** GP2, GP4: de stap "lipje" of "knop" van een dekseltje, klep of lade. */
 export function greepStap(c: ReceptContext): Beeld[] {
   const uit = new Beelden(c, c.stap.onderdeel ?? c.stap.id);
@@ -24,7 +34,7 @@ export function greepStap(c: ReceptContext): Beeld[] {
   const actie = blokken.filter((b) => ids.has(b.id));
   const rest = blokken.filter((b) => !ids.has(b.id));
   if (actie.length === 0) throw new Error(`HM1: de stap ${c.stap.id} heeft geen greep`);
-  const lijst = c.stap.greep === "knop" ? knopBeelden(uit, actie, rest) : c.stap.greep === "folie" ? folieBeelden(uit, actie, rest) : c.stap.greep === "acrylspiegel" ? acrylBeelden(uit, actie, rest) : lipjeBeelden(uit, actie, rest);
+  const lijst = c.stap.greep === "knop" ? knopBeelden(uit, actie, rest, c.stap.naFrontplaat) : c.stap.greep === "folie" ? folieBeelden(uit, actie, rest) : c.stap.greep === "acrylspiegel" ? acrylBeelden(uit, actie, rest) : lipjeBeelden(uit, actie, rest);
   for (const b of lijst) {
     if (c.stap.aanzicht.omgedraaid) b.omgedraaid = true;
     // KH4, BC2b: de greep moet te zien zijn als de geest afdekt (de scharniersteun van een klep staat ervoor); anders
@@ -122,9 +132,11 @@ function uitgevouwen(onder: Blok3D, actie: Blok3D[], anderen: Blok3D[], M: { lij
  * GP4: de knop. Eén beeld: prik een gat (midden op de plek van de knop) en zet de knop vast. De maten geven het midden
  * van de knop vanaf de dichtstbijzijnde randen van de plaat waar hij op staat.
  */
-function knopBeelden(uit: Beelden, actie: Blok3D[], rest: Blok3D[]): Beeld[] {
+function knopBeelden(uit: Beelden, actie: Blok3D[], rest: Blok3D[], naFrontplaat?: true): Beeld[] {
   const knop = actie[0]!;
-  const plaat = rest.find((b) => b.id === knop.volgt);
+  // B8, FP1 (0.9.5): met een frontplaat staat de knop op de frontplaat (de pen gaat door frontplaat en front): de maten
+  // gaan van de randen van de frontplaat, die vóór het front ligt
+  const plaat = (naFrontplaat && frontplaatVoor(knop, rest)) || rest.find((b) => b.id === knop.volgt);
   // V346 (ronde 0.9.3): een gedraaide knop (het deurtje in een schot staat open, DH4) heeft zijn prisma in
   // `vorm`: de as in de wereld is de gedraaide as van het prisma (alleen een rechte draaiing; een deurtje dat 110° open
   // staat, houdt de oude maten, G22)

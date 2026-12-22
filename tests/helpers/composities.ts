@@ -1391,6 +1391,20 @@ export const BEKEND_090: Readonly<Record<string, Readonly<Record<string, number>
 };
 
 /**
+ * V474 (0.9.5, stap E; akkoord "ja voorstel A", 21 december 2026): de uitzondering op V455. Een oude matrixreeks met een
+ * stap die 0.9.4 weigerde (`openingBoven`) en die LK1 nu toelaat, mag veranderen: de lade op 0.0.0 schuift door naar
+ * rechts, onder een lade rechts (een LK-groep, lades boven elkaar). Haar vel van "bak buiten bekleden" (V276) en het
+ * lusje achter (BC2b) zijn voor een LK-groep hersteld; haar hash in tests/referenties/matrix-088.json is opnieuw
+ * geschreven (MATRIXHASH=schrijf GEVAL=modulair-reeks086-029). Elke andere hash blijft (G22).
+ */
+export const HERSCHREVEN_095: Readonly<Record<string, { reden: string; hash: MatrixHash }>> = {
+  "modulair-reeks086-029@standaard": {
+    reden: "V474: een LK-groep sinds LK1 (0.9.4 weigerde de stap, openingBoven); het vel van bak buiten bekleden (V276, BC41) en het lusje achter (BC2b) hersteld",
+    hash: { model: "d3955eefca7d272c", fouten: "bab0093da7bf6a20", telling: { BC2b: 17, BC3x: 5 } },
+  },
+};
+
+/**
  * V294 (hotfix 0.9.1, SV11 h; besluit van de gebruiker bij de STOP na stap E, 15 december 2026: "leg vast als bekend"):
  * twee ontwerpen van de as "uitsnede uit SVG" waar BC39 een gebrek van het bestaande recept "uitsnede snijden" (IZ9,
  * V148, HS23/BC37) zichtbaar maakt: twee maten in het snijbeeld van de inzet botsen. Per ontwerp het beeld en het

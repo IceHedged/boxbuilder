@@ -600,7 +600,9 @@ export function ruimteMaten(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: num
         // steunen in de bak houden t)
         const lade = ladeIn(n.bron);
         if (lade && voor.length === 0) return { ...cel, lade: ladeInCel(lade, n, v, netto, Hr, t, p, sl) };
-        if (lade && bakLade) return { ...cel, lade: { ...ladeInCel(lade, n, v, netto, Hr, bakLade.dikte, p, sl), bak: { pad: maakPad(voor), ...bakLade } } };
+        // (DI1: de lade zelf zonder eigen dikte heeft t van het ontwerp, niet die van de bak; stap E, INV3: zo zijn de
+        // stuklijst en 3D gelijk)
+        if (lade && bakLade) return { ...cel, lade: { ...ladeInCel(lade, n, v, netto, Hr, bakLade.dikte, p, sl, t), bak: { pad: maakPad(voor), ...bakLade } } };
         // IZ12: een inzet staat op de vloer van een cel van de doos of van een losse bak; onder richels tussen de richels
         const inzet = inzetIn(n.bron);
         if (inzet) return { ...cel, inzet: inzetInCel(inzet, n.bakRuimte ?? { lengte: n.netto.lengte, breedte: n.netto.breedte, x: n.x, y: n.y }, n.moduleHoogte ?? n.netto.hoogte) };
@@ -1053,7 +1055,7 @@ export function buitenwanden(v: { x: number; y: number; b: number; h: number }, 
  * H27, LC3, LC4 (bouwplan 0.8.6): de lade in een cel van de doos. Coördinaten zoals de ruimte: x langs de lengte, y
  * langs de breedte, vanaf de hoek van de netto ruimte; de binnenkant van de wand ligt p daarbuiten, de buitenkant t verder.
  */
-function ladeInCel(bron: Lade, n: NiveauMaat, v: { x: number; y: number; b: number; h: number }, netto: Rechthoek, Hr: number, t: number, p: number, sl: number): LadeInCel {
+function ladeInCel(bron: Lade, n: NiveauMaat, v: { x: number; y: number; b: number; h: number }, netto: Rechthoek, Hr: number, t: number, p: number, sl: number, tLade = t): LadeInCel {
   const kant = bron.kant;
   const langsY = kant === "voor" || kant === "achter";
   // LC3: dwars op de schuifrichting de netto maat van de cel (tussen de steunen; onder richels de volle maat, DR3)
@@ -1066,7 +1068,8 @@ function ladeInCel(bron: Lade, n: NiveauMaat, v: { x: number; y: number; b: numb
     kant === "voor" || kant === "rechts" ? A + p + t - (a0 < EPS ? -p : a0) : (a1 > A - EPS ? A + p : a1) - (-p - t);
   // V32: het ladevak is gemeten na bekleden; in H11.5 is het vak de kartonmaat: + 2p
   // H27.23, DI3, LC3, V297: de lade met haar eigen dikte (de bodem en de zijwanden); het vak en de diepte houden t
-  const td = bron.dikte ?? t;
+  // DI1 (0.9.5, LN1): in een losse bak is `t` de dikte van de bak (het vak, de diepte, de wand); de lade houdt t van het ontwerp
+  const td = bron.dikte ?? tLade;
   const zonder = bouwLade({ B: lengte + 2 * p, H: hoogte + 2 * p, D: diepte, t: td, p, sl, tf: 0, r: 0 });
   // MG22, V150 (bouwplan 0.8.7): met een ladevanger (die past, MG6) vervalt de stopstrook: de lade is dieper
   const maten = bron.vanger && vangerPast(zonder.voorAchter, bron.vanger) ? bouwLade({ B: lengte + 2 * p, H: hoogte + 2 * p, D: diepte, t: td, p, sl, tf: 0, r: 0, stop: VANGER_STOP }) : zonder;

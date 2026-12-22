@@ -575,6 +575,8 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
   if (s.soort === "bouw") hulp.push(zin("hulp.winkelhaak"));
   if (kraft) hulp.push(zin("hulp.kraft", { maat: `${g(kraft.b)} × ${g(kraft.h)}` }));
   if (s.drogen) hulp.push(zin("hulp.gewicht"));
+  // LK1, GV3 (0.9.5): legplanken plaatsen in de modulaire doos: de mal met haar maat (uit de hulpmiddelen; O5 blijft, G22)
+  for (const h of c.samenvoegingen.find((x) => x.id === s.samenvoeging)?.mallen ?? []) hulp.push(zin("hulp.malMaat", { maat: `${g(h.lengte)} × ${g(h.breedte)}` }));
   // H28, MG4, MG10: de magneetstap: het mes voor de inkepingen en de magneten (en staalplaatjes, MG3) uit de stuklijst
   if (s.magneet || s.vanger) {
     hulp.push(zin("hulp.mes"));

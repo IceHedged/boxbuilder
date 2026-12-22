@@ -344,7 +344,9 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
       delen: ["bak", "legplank"],
       verbinding: "inzet",
       eerst: true,
-      uitleg: { sleutel: "samen.legplankenPlaatsen.uitleg", waarden: { h: mallen.map((h) => String(h).replace(".", ",")).join(" / ") } },
+      mallen: [...new Map(plan.ladeplanken.flatMap((lp) => (lp.mal !== undefined && lp.malLengte !== undefined ? [[`${lp.malLengte}|${lp.mal}`, { lengte: lp.malLengte, breedte: lp.mal }] as const] : []))).values()],
+      // LK1, V452: de bovenplaat ligt gelijk met de rand (zonder mal): de uitleg noemt haar als laatste
+      uitleg: { sleutel: plan.ladeplanken.some((lp) => lp.soort === "boven") ? "samen.legplankenPlaatsen.uitlegBoven" : "samen.legplankenPlaatsen.uitleg", waarden: { h: mallen.map((h) => String(h).replace(".", ",")).join(" / ") } },
     });
   }
   // MR23: steunen plaatsen: lijm, ná binnen bekleden van de gastheer en ná zijn schotten, vóór elke andere samenvoeging
@@ -359,7 +361,8 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
       ...opTussenbodem(s),
       steunen: s.exemplaren[0]!,
       kop: { sleutel: "samen.steunenPlaatsen.kop", sleutels: { onderdeel: `onderdeel.${s.id}` } },
-      uitleg: { sleutel: `samen.steunenPlaatsen.uitleg.${hoogten.length > 1 ? "meer" : soort}`, waarden: { h: hoogten.map((h) => String(h).replace(".", ",")).join(" / ") } },
+      // DR2, V461 (0.9.5, LR1): in een lade noemt de uitleg waarom het steunen zijn (een richel vraagt een cel van 27 eronder)
+      uitleg: { sleutel: `samen.steunenPlaatsen.uitleg.${hoogten.length > 1 ? "meer" : soort}${s.gastheer.startsWith("lade") ? "Lade" : ""}`, waarden: { h: hoogten.map((h) => String(h).replace(".", ",")).join(" / ") } },
     });
   }
   // H27.25, GL1, LW1: de geleiders van een losse wand: lijm, zoals de steunen (MR23); daarna schuift de wand erin (LW3)
@@ -476,8 +479,13 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
       // LR3, MR24 (0.9.5): de lade is helemaal klaar (de dragers en de bakjes in haar ruimte) voor zij in de doos gaat
       na: [...dragers, ...dekken, ...(gast === "bak" ? basisNa : []), ...plan.steunen.filter((x) => x.gastheer === l.id).map(plaatsenId), ...plan.bakken.filter((b) => b.gastheer === l.id).map(passen), ...(gast === "bak" && plan.ladeplanken?.some((lp) => vakken.has(lp.vak)) ? ["legplankenPlaatsen"] : [])],
       // AZ5 (stap L): met meer lades noemt de kop de lade ("Lade 2 passen")
-      kop: (plan.lades ?? []).length > 1 ? { sleutel: "samen.ladePassen.kopMeer", sleutels: { onderdeel: `onderdeel.${l.id}` } } : { sleutel: "samen.ladePassen.kop" },
-      uitleg: { sleutel: "samen.ladePassen.uitleg" },
+      // LN1, MR24 (0.9.5, V445): een lade in een losse bak: in de bak passen, vóór de bak in de doos gaat
+      ...(gast === "bak"
+        ? { kop: (plan.lades ?? []).length > 1 ? { sleutel: "samen.ladePassen.kopMeer", sleutels: { onderdeel: `onderdeel.${l.id}` } } : { sleutel: "samen.ladePassen.kop" }, uitleg: { sleutel: "samen.ladePassen.uitleg" } }
+        : {
+            kop: (plan.lades ?? []).length > 1 ? { sleutel: "samen.ladePassen.kopMeerIn", sleutels: { onderdeel: `onderdeel.${l.id}`, gastheer: `gastheer.${gast}` } } : { sleutel: "samen.ladePassen.kopIn", sleutels: { gastheer: `gastheer.${gast}` } },
+            uitleg: { sleutel: "samen.ladePassen.uitlegIn", sleutels: { gastheer: `gastheer.${gast}` } },
+          }),
     });
     // FP3, V451 (0.9.5): frontplaat passen: de lade in de opening, de frontplaat tegen de wand, lijm op het front, drukken
     // met de lade dicht; ná lade passen (B8: het lusje en de knop komen erna)
@@ -487,7 +495,9 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
         delen: [l.id, l.frontplaat.id],
         verbinding: "lijm",
         na: [ladePassen(l)],
-        kop: { sleutel: "samen.frontplaatPassen.kop" },
+        frontplaat: { gastheer: gast },
+        // (met meer lades noemt de kop de frontplaat: "Frontplaat 2 passen", zoals AZ5)
+        kop: (plan.lades ?? []).length > 1 ? { sleutel: "samen.frontplaatPassen.kopMeer", sleutels: { onderdeel: `onderdeel.${l.frontplaat.id}` } } : { sleutel: "samen.frontplaatPassen.kop" },
         uitleg: { sleutel: "samen.frontplaatPassen.uitleg" },
       });
   }

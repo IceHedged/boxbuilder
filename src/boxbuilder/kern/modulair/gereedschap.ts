@@ -867,9 +867,11 @@ function moduleFouten(o: Ontwerp): Map<string, Weigering> {
       else if (kant === "achter" && m.basis === "scharnier") uit.set(n.pad, weiger(`${soort}Kast`));
       // MG19 (bouwplan 0.8.7): achter ligt de rug van de kast (K2); voor ligt de voorklep K4: een knop raakt haar
       else if (kant === "achter" && m.basis === "magneet") uit.set(n.pad, weiger(`${soort}MagneetRug`));
-      else if (kant === "voor" && m.basis === "magneet" && (d ?? l)?.greep === "knop") uit.set(n.pad, weiger("knopVoorklep"));
-      // FP1, V449 (0.9.5): een frontplaat aan de voorkant raakt de voorklep K4, zoals een knop
+      // FP1, V449 (0.9.5): een frontplaat aan de voorkant raakt de voorklep K4, zoals een knop. Stap E: zij gaat vóór
+      // knopVoorklep, want de remedie daarvan ("Kies een lusje of een halve maan") helpt met een frontplaat niet (een
+      // halve maan wordt geweigerd, frontplaatMaan; een lusje laat de frontplaat staan). Zonder frontplaat: zoals het was.
       else if (kant === "voor" && m.basis === "magneet" && l?.frontplaat) uit.set(n.pad, weiger("frontplaatVoorklep"));
+      else if (kant === "voor" && m.basis === "magneet" && (d ?? l)?.greep === "knop") uit.set(n.pad, weiger("knopVoorklep"));
       else if (d && (bakIn(cel.niveau) || cel.niveau.ruimte || l)) uit.set(n.pad, weiger("celDeur"));
       else if (d && v.steunen.some((s) => s.niveau === cel.stap.niveau + 1 && s.zijde === kant)) uit.set(n.pad, weiger("deurSteun"));
     }
