@@ -157,7 +157,7 @@ G1 tot en met G19 van de vorige bouwplannen blijven gelden, behalve G17. Aanvull
 | G22 | **De oude kaarten.** De 19 oude kaarten houden hun referenties tot en met ronde 0.9.5. Alleen ronde 0.9.6 verandert ze (HZ1, OZ3). Beeldtaal (0.9.0) en materiaal (0.9.1) gelden in die rondes alleen voor `herzien`-kaarten (`modulair`, `magneetdoos`). |
 | G23 | **Geen controle minder.** Geen beeldcontrole, invariant of test verdwijnt of wordt ruimer (G16). Een nieuwe functie krijgt haar eigen controles. Elke nieuwe module voldoet aan het contract AR3. |
 | G24 | **Eén weg.** Een nieuwe module is een `ModuleSoort` in het register (AR3, AR4). De worker, de matrix, `npm run meet` en de export gebruiken dezelfde motor (G6, SD24). |
-| G25 | **Nieuwe voorvoegsels.** Claude Code controleert in stap B van elke ronde dat elk voorvoegsel van dit plan (VO, HT, VT, PN, MF, DI, LP, TG, LI, GL, KT, VZ, SF, VL, DH, LW, VV, SV, SPI, BE, VM, LN, LR, FP, LK, SI, TO, ZN, LO, EG, OZ, HZ, RS) vrij is in het regeldocument. Is een voorvoegsel bezet, dan kiest hij een ander, meldt hij het en past hij dit plan aan. |
+| G25 | **Nieuwe voorvoegsels.** Claude Code controleert in stap B van elke ronde dat elk voorvoegsel van dit plan (VO, HT, VT, PN, MF, DI, LP, TG, LI, GL, KT, VZ, SF, VL, DH, LW, VV, SV, SPI, BE, VM, LN, LR, FP, LK, SI, TO, ZN, LO, EG, RP, OZ, HZ, RS) vrij is in het regeldocument. Is een voorvoegsel bezet, dan kiest hij een ander, meldt hij het en past hij dit plan aan. |
 
 ---
 

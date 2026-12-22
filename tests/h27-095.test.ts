@@ -24,7 +24,8 @@ const tussen = (van: string, tot?: string) => {
   return heel.slice(a, b < 0 ? undefined : b);
 };
 const h2729 = tussen("### 27.29 Lades", "### 27.30");
-const h2730 = tussen("### 27.30 Besluiten 0.9.5", "## 28. Magneetsluiting");
+// 0.9.6, stap B: 27.31 en 27.32 staan nu tussen 27.30 en hoofdstuk 28; 27.30 eindigt bij 27.31
+const h2730 = tussen("### 27.30 Besluiten 0.9.5", "### 27.31");
 const stand = heel.split(/\r?\n/).find((r) => r.startsWith("**Stand 0.9.5**")) ?? "";
 const rij = (deel: string, c: string) => deel.split(/\r?\n/).find((r) => r.startsWith(`| ${c} |`)) ?? "";
 const reeks = (v: string, a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => `${v}${a + i}`);
@@ -404,13 +405,15 @@ describe("27.30: de besluiten 0.9.5 (W6)", () => {
   it("na STOP 3 is geen besluit van 0.9.5 nog voorlopig", () => {
     expect([...h2730.matchAll(/^\| V\d+ \|.*voorlopig.*$/gim)].map((m) => m[0].slice(0, 80))).toEqual([]);
   });
-  it("de V-nummers gaan door na 0.9.4 (V442); geen gat; het hoogste nummer van het document", () => {
+  it("de V-nummers gaan door na 0.9.4 (V442); geen gat; 0.9.6 gaat door op V514", () => {
     const vorige = [...tussen("### 27.28 Besluiten 0.9.4", "### 27.29").matchAll(/\| V(\d+) \|/g)].map((m) => Number(m[1]));
     const nummers = [...h2730.matchAll(/\| V(\d+) \|/g)].map((m) => Number(m[1]));
     expect(Math.max(...vorige)).toBe(442);
     expect(nummers).toEqual(nummers.map((_, i) => 443 + i));
-    const alle = [...heel.matchAll(/\| V(\d+) \|/g)].map((m) => Number(m[1]));
-    expect(Math.max(...alle)).toBe(nummers[nummers.length - 1]);
+    // 0.9.6, stap B: de besluiten van 0.9.6 (27.32) gaan door op V514; daarvóór is V513 het hoogste nummer
+    const later = [...tussen("### 27.32 Besluiten 0.9.6", "## 28. Magneetsluiting").matchAll(/\| V(\d+) \|/g)].map((m) => Number(m[1]));
+    expect(nummers[nummers.length - 1]).toBe(513);
+    expect(Math.min(...later)).toBe(514);
   });
   it("de verschillen met het bouwplan (E2) staan als besluit: LN3, FP1 en LK2", () => {
     for (const v of ["V446", "V449", "V453"]) expect(rij(h2730, v), v).toContain("**Verschil met het bouwplan (E2):**");

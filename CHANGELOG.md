@@ -1,5 +1,11 @@
 # Wijzigingen
 
+## 0.9.6 – in bewerking – bouwplan 0.9, ronde 0.9.5 (nieuwe vormen)
+
+Bouwplan 0.9, ronde 0.9.5 (branch `0.9.6-vormen`, gemaakt van `0.9.5-lades`; VO1). De ronde staat bij STOP 1: de regels zijn een voorstel en er is nog geen code.
+
+- **Regels en schetsen (stap B):** 27.31 en 27.32 in het regeldocument: meer rompen (RP), toren (TO), zwenkniveaus (ZN), ladetoren (LO), eigen modules (EG) en sierkeuzes (SI), elk met een nagerekend voorbeeld; de besluiten V514–V545 (voorlopig). Schetsen in `docs/0.9.6/schets/`. Test: `tests/h27-096.test.ts`. Twee oude documenttests aangepast aan de nieuwe paragrafen (`h25-090`, `h27-095`; niet ruimer). Geen snapshot veranderd (W4); geen nieuwe bibliotheken (W7).
+
 ## 0.9.5 – 22 december 2026 – bouwplan 0.9, ronde 0.9.4 (lades)
 
 Bouwplan 0.9, ronde 0.9.4 (stappen A t/m I, branch `0.9.5-lades`, gemaakt van `0.9.4-vrije-vorm`; VO1): een lade in een losse bak (LN), een ruimte met vakken, niveaus en bakjes in een lade (LR), een frontplaat op een lade (FP) en lades boven elkaar aan dezelfde kant (LK). De regels staan in 27.29 van het regeldocument, de besluiten V443–V513 in 27.30 (akkoord bij STOP 1, 2 en 3). Verslag: `docs/status/0.9.5-lades.md`.
