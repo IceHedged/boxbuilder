@@ -9,6 +9,7 @@
   import Keuzelijst from "../../gedeeld/ui/raam/Keuzelijst.svelte";
   import { FOLIE_STANDAARD, MAGNEET_LIJST, MAGNEET_STANDAARD, magneetVan, sleepMagneet } from "../kern/bouwstenen/magneet";
   import type { Magneet, Sluiting } from "../kern/ontwerp";
+  import { BASIS } from "../kern/modulair/basis";
 
   let { resultaat, symmetrie = $bindable(true) }: { resultaat: TemplateResultaat; symmetrie?: boolean } = $props();
 
@@ -37,7 +38,7 @@
   // H28 (bouwplan 0.8.5, MM10): de magneetsluiting van de Magneetdoos.
   // H28.12, PN1 (bouwplan 0.9, ronde 0.9.0): ook "Pen en lus"; H28.13, MF1: het paar "folie + folie".
   // MG17, MU40 (bouwplan 0.8.7): ook de modulaire doos met de basis Magneetdoos (de sluiting gaat mee naar de basis)
-  const magneetdoos = $derived(o.template === "magneetdoos" || (o.template === "modulair" && o.modulair?.basis === "magneet"));
+  const magneetdoos = $derived(o.template === "magneetdoos" || (o.template === "modulair" && !!o.modulair && BASIS[o.modulair.basis].template === "magneetdoos"));
   const m = $derived(resultaat.magneet);
   const soort = $derived(o.sluiting?.soort ?? "magneet");
   const basis = (): Sluiting => ({ ...(o.sluiting ?? { aantal: "auto", penLengte: PEN.lengte }) });

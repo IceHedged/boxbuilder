@@ -26,6 +26,7 @@ import { GELEIDER, sleufWijdte } from "../bouwstenen/lint";
 import { metVoorwerpMaat } from "./voorwerp-maat";
 import { aanslagVan } from "./module/deurtje";
 import { MAGNEET_CEL } from "./module/klep";
+import { BASIS, ietsBoven, losDeksel } from "./basis";
 
 export interface NiveauMaat {
   /** Vanaf 0. */
@@ -197,15 +198,24 @@ export interface WandDeel {
 }
 
 /**
- * LK1, B9 (bouwplan 0.9, 0.9.5): lades boven elkaar aan dezelfde kant: 2 of 3 lades (meer: HS3 blijft), alle met een
- * volle opening, in hetzelfde vak, op opeenvolgende niveaus, met een vast dek (of geen) op hun cel.
+ * LK1, B9 (bouwplan 0.9, 0.9.5): lades boven elkaar aan dezelfde kant: 2 of meer lades, alle met een volle opening, in
+ * hetzelfde vak, op opeenvolgende niveaus, met een vast dek (of geen) op hun cel.
+ * LO3, V546 (0.9.6): het aantal is vrij (was 2 of 3); de hoogte begrenst het (elke lade ten minste 15, LC6).
  */
 export function ladeKetting(delen: WandDeel[]): boolean {
-  if (delen.length < 2 || delen.length > 3) return false;
+  if (delen.length < 2) return false;
   const eerste = delen[0]!;
   if (!delen.every((d) => d.lade && d.vol && d.vak === eerste.vak && (d.dek === undefined || d.dek === "vast"))) return false;
   const n = delen.map((d) => d.niveau).sort((a, b) => a - b);
   return n.every((x, i) => i === 0 || x === n[i - 1]! + 1);
+}
+
+/**
+ * LO3, V546 (0.9.6), MA8 (d): het aantal niveaus van een vak voor het kader "ten hoogste 3 niveaus per vak": de niveaus
+ * van één reeks lades boven elkaar (een LK-groep, `ladeGroep`) tellen samen als één niveau. Zonder reeks: het aantal.
+ */
+export function telNiveaus(niveaus: readonly { niveau: number; ladeGroep?: { van: number } }[]): number {
+  return niveaus.filter((n) => !n.ladeGroep || n.niveau === n.ladeGroep.van).length;
 }
 
 /**
@@ -1380,11 +1390,11 @@ export function doosMatenVan(o: Ontwerp): RuimteMaten {
   // KP8 (bouwplan 0.8.6): boven de doos ligt het deksel (basis bak met deksel) of de kast (basis scharnier; MG17: magneet)
   // H27.27, SPI3 (b), V381: de acrylspiegel van het deksel F of K3 (alleen de doos zelf)
   // FP2, MR28 (0.9.5): bij de basis bak met deksel ligt de bovenkant van een frontplaat ten hoogste op (Hi + t) − (hd − t) − 1
-  const frontBoven = m.basis === "bak" && m.deksel ? Hi + t - (dekselHoogte(o) - t) - 1 : Infinity;
-  const doos = ruimteMaten(m.ruimte, bak.netto, Hi - P, t, P, pasregels(o), [], o.parameters.sl?.waarde ?? 1, m.basis !== "bak" || !!m.deksel, basisSpiegelDikte(m), frontBoven);
+  const frontBoven = losDeksel(m) ? Hi + t - (dekselHoogte(o) - t) - 1 : Infinity;
+  const doos = ruimteMaten(m.ruimte, bak.netto, Hi - P, t, P, pasregels(o), [], o.parameters.sl?.waarde ?? 1, ietsBoven(m), basisSpiegelDikte(m), frontBoven);
   // MG17, MG20, PN2: bij de basis magneet zitten de magneten, de folie of de lus in de voorwand
   // V398: daarna het deel van de plaat van de cel (de laatste weigering van een vrij gat)
-  return metCelDelen(m.basis === "magneet" ? metSluitingWand(doos, "voor") : doos, t, P);
+  return metCelDelen(BASIS[m.basis].voorklep ? metSluitingWand(doos, "voor") : doos, t, P);
 }
 
 /**

@@ -10,12 +10,13 @@
   import { begripVeld } from "../namen";
   import { celOp, LADE_KANTEN, ladeIn, plateauIn, STANDAARD_MODULAIR } from "../../kern/modulair/boom";
   import { celMaat } from "../../kern/modulair/plaats";
+  import { BASIS } from "../../kern/modulair/basis";
   import { draagvlakVan } from "../../kern/modulair/cellen";
   import { knopMaat } from "../../kern/modulair/grepen";
   import { HALVE_MAAN } from "../../kern/bouwstenen/uitsparing";
   import { MAAT_NIVEAU, MAAT_SPELING } from "../../kern/modulair/soorten";
   import { isWeigering, pasToe, type Gereedschap } from "../../kern/modulair/gereedschap";
-  import { basisKeuzes, dekSchakelaar, deurKeuzes, dragerKeuzes, greepKeuzes, klepGereedschap, klepKeuzes, klepstopKeuzes, ladeKanten, losseWandKeuzes, vensterKeuzes, acrylspiegelKeuzes, gatKeuzes, plateauKeuzes, voorwerpKeuzes, frontplaatKeuzes, bakKeuzes, ladePlank, type Keuze } from "../../kern/modulair/bediening";
+  import { basisKeuzes, dekSchakelaar, deurKeuzes, dragerKeuzes, greepKeuzes, klepGereedschap, klepKeuzes, klepstopKeuzes, ladeBovenKeuze, ladeKanten, losseWandKeuzes, vensterKeuzes, acrylspiegelKeuzes, gatKeuzes, plateauKeuzes, voorwerpKeuzes, frontplaatKeuzes, bakKeuzes, ladePlank, type Keuze } from "../../kern/modulair/bediening";
   import { proefAan } from "../../kern/modulair/register";
   import { weigerTekst } from "../namen";
   import type { Sleutel } from "../../../i18n";
@@ -90,7 +91,7 @@
       {@render chip(k, "", t(`box.cel.basis.${k.waarde}`), "data-basis")}
     {/each}
   </div>
-  {#if m.basis === "bak"}
+  {#if BASIS[m.basis].deksel === "keuze"}
     <label class="vink"><input type="checkbox" data-eg-deksel checked={!!m.deksel} onchange={(e) => doe({ soort: "deksel", aan: e.currentTarget.checked }, "", t("box.cel.deksel"))} />{t("box.cel.deksel")}</label>
   {/if}
   <!-- H27.25, KT1 (bouwplan 0.9, 0.9.3; V356): de klepstop van het deksel K3 (scharnierdoos of magneetdoos) -->
@@ -167,6 +168,11 @@
     <span class="woord">{t("box.lade.kant")}</span>
     {#each ladeKanten(o, pad) as k (k.waarde)}{@render chip(k, pad, t(`box.lade.kant.${k.waarde}`), "data-eg-lade-kant")}{/each}
   </div>
+  <!-- LO3, V546 (0.9.6): Lade "boven elkaar": het niveau en de lade in één stap; grijs met de reden -->
+  {@const lb = ladeBovenKeuze(o, pad)}
+  {#if lb}
+    <div class="rij">{@render chip(lb, pad, t("box.lade.bovenElkaar"), "data-eg-lade-boven")}</div>
+  {/if}
   {@const fk = frontplaatKeuzes(o, pad)}
   {#if fk}
     <!-- FP1, V449, V465 (0.9.5): de frontplaat óp de wand (grijs met de reden: frontplaatMaan, frontplaatBak, frontplaatVoorklep) -->

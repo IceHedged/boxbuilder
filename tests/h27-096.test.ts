@@ -1131,6 +1131,32 @@ describe("27.31 LO: de ladetoren (LO1, LO2) en de besluiten V531 en V532", () =>
       "MA8 d",
       "Een oud ontwerp verandert niet (G22)",
     ]);
+    // LO3: de echte kern (27.15, 27.29): één romp als modulaire doos met 5 lades voor, met het gereedschap Lade "boven
+    // elkaar" (het niveau en de lade in één stap), niveaus 26, 26, 26, 26 en de rest
+    let o5: Ontwerp = { ...voorbeeld("leeg") };
+    o5 = { ...o5, parameters: { ...o5.parameters, Li: { ...o5.parameters.Li!, waarde: Li }, Wi: { ...o5.parameters.Wi!, waarde: Wi }, Hi: { ...o5.parameters.Hi!, waarde: Hi } } };
+    const doe = (x: Record<string, unknown>, pad: string) => {
+      const n = pasToe(o5, gr(x), pad);
+      if ("reden" in n) throw new Error(`LO3: geweigerd: ${n.reden}`);
+      o5 = n;
+    };
+    doe({ soort: "lade", kant: "voor" }, "0.0.0");
+    doe({ soort: "lade", boven: true }, "0.0.0");
+    doe({ soort: "hoogte", waarde: 26 }, "0.0.0");
+    for (const pad of ["0.0.1", "0.0.2", "0.0.3"]) doe({ soort: "lade", boven: true }, pad);
+    const cellen5 = cellenVan(o5);
+    expect(cellen5.map((x) => x.pad)).toEqual(["0.0.0", "0.0.1", "0.0.2", "0.0.3", "0.0.4"]);
+    expect(cellen5.slice(0, 4).map((x) => r6(x.netto.hoogte))).toEqual([ladevak, ladevak, ladevak, ladevak]);
+    for (const x of cellen5.slice(0, 4)) expect([x.lade!.maten.lengte, x.lade!.maten.hoogte, x.lade!.maten.diepte]).toEqual([98, hoogte, 80]);
+    // LO3, LK1: de bovenste in de rest, onder de bovenplaat: Hr + p − (t + 2p) − 4 × (23,5 + 2,4) = 26; de lade 24,5
+    const rest = r6(Hi - p + p - ts - 4 * (ladevak + ts));
+    expect([rest, r6(cellen5[4]!.netto.hoogte), cellen5[4]!.lade!.maten.hoogte]).toEqual([26, 26, neer(r6(rest - sl - 2 * p))]);
+    expect(cellen5[4]!.lade!.maten.hoogte).toBe(24.5);
+    // LO3, RP5: per romp 4 ladeplanken en 1 bovenplaat van 99,5 × 81,5 (LG1 × 5); geen kader (MA8 d: de reeks telt als één)
+    const lg5 = berekenTemplate(o5).karton.find((k) => k.code === "LG1")!;
+    expect([lg5.lengte, lg5.breedte, lg5.aantal]).toEqual([99.5, 81.5, perRomp]);
+    expect(cellen5.map((x) => x.ladeGroep?.plank)).toEqual(["tussen", "tussen", "tussen", "tussen", "boven"]);
+    expect(kaderFouten(o5)).toEqual([]);
     // LO3, LC6: de kleinste lade is 15: het ladevak 15 + sl + 2p = 16,4 → 16,5 (naar boven), het niveau 16,5 + ts = 18,9 → 19
     const vakMin = op(r6(LADE_KADER.hoogte + sl + 2 * p));
     const niveauMin = Math.ceil(r6(vakMin + ts));

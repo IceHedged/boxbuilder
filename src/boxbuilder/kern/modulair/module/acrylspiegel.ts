@@ -2,6 +2,7 @@
 // binnenkant van een klep, een dekseltje of het deksel van de basisdoos (F of K3). Gekocht: een hulpmiddel. Geen DOM.
 // De maten in de assen van de plaat (zoals het venster, V189, V380): x vanaf de linkerrand, y vanaf de voorrand.
 import type { Acrylspiegel, Dek, Kant, Modulair } from "../boom";
+import { dekselPlaat, ietsBoven } from "../basis";
 import { BOOG_VV2, omtrekVan, verschuifOmtrek, verschuivingKan, type Punt, type Vorm } from "../../bouwstenen/vorm";
 import { rechthoekLangsAssen } from "../../bouwstenen/opening";
 import { blokTussen, prismaBlok, type Blok3D } from "../../ruimte";
@@ -45,7 +46,7 @@ const TEGENOVER_KANT: Record<Kant, Kant> = { voor: "achter", achter: "voor", lin
  * op de plaat (acrylspiegel-rand) of raakt zij iets eronder (acrylspiegel-ruimte), dan rekent bouw.ts de doos opnieuw
  * zonder haar (de maat van F of K3 is hier nog niet bekend).
  */
-export const basisSpiegelDikte = (m: Pick<Modulair, "basis" | "deksel" | "acrylspiegel">): number => (m.acrylspiegel && (m.basis !== "bak" || m.deksel) ? spiegelDikte(m.acrylspiegel) : 0);
+export const basisSpiegelDikte = (m: Pick<Modulair, "basis" | "deksel" | "acrylspiegel">): number => (m.acrylspiegel && ietsBoven(m) ? spiegelDikte(m.acrylspiegel) : 0);
 
 /** SPI1: de acrylspiegel op een plaat: haar vorm (VV1), de omtrek (VV2) en de dikte. */
 export interface SpiegelPlan {
@@ -128,7 +129,7 @@ export function spiegelHulpmiddel(plan: SpiegelPlan, aantal: number): Hulpmiddel
  * K3 (de basis scharnier en de basis magneet; V378: de modulaire doos). Het karton (L × B) en het blok in 3D.
  */
 export function basisSpiegelPlaat(r: Pick<TemplateResultaat, "karton" | "blokken">, m: Pick<Modulair, "basis" | "deksel">): { code: "F" | "K3"; L: number; B: number; blok: Blok3D } | undefined {
-  const code = m.basis === "bak" ? (m.deksel ? "F" : undefined) : "K3";
+  const code = dekselPlaat(m);
   if (!code) return undefined;
   const karton = r.karton.find((k) => k.code === code);
   const blok = r.blokken.find((b) => (code === "K3" ? b.id === "K3" : b.code === "F" && b.groep === "deksel"));

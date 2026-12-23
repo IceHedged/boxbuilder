@@ -9,6 +9,7 @@ import { schotDikte } from "../bouwstenen/schotten";
 import { UITSNEDE } from "../bouwstenen/uitsnede";
 import { P, standaardInstellingen, waarde, type Ontwerp, type Vak, type Vakindeling } from "../ontwerp";
 import type { TemplateMelding } from "../templates/type";
+import { ietsBoven } from "./basis";
 import { alleRuimtes, bakIn, deurIn, inzetIn, ladeIn, niveausVan, plateauIn, ruimteOp, STANDAARD_MODULAIR, wijzigRuimte, type Modulair, type Niveau, type Ruimte } from "./boom";
 import { alleRuimteMaten, doosMatenVan, ruimteCellen, type CelMaten, type RuimteMaten } from "./cellen";
 import { kaderFouten, type Kadercode } from "./kaders";
@@ -504,7 +505,7 @@ function uitkomst(o: Ontwerp): Uitkomst {
   // V405: de vrije vakken en rijen met inhoud houden hun ondergrens in de doos zoals zij gebouwd wordt
   const ruimte = r.netto ? metVloer(r, { lengte: Li2 - 2 * p, breedte: Wi2 - 2 * p }, c) : r.ruimte;
   // V388: alleen het bovenste niveau van een vak van de doos laat Hi groeien (KP8, SPI3: met het deksel erboven)
-  if (r.boven.length) doos.Hi = hoogteVraag(ruimte, rm, { lengte: Li2 - 2 * p, breedte: Wi2 - 2 * p }, r.boven, c, "doos", m.basis !== "bak" || !!m.deksel, basisSpiegelDikte(m));
+  if (r.boven.length) doos.Hi = hoogteVraag(ruimte, rm, { lengte: Li2 - 2 * p, breedte: Wi2 - 2 * p }, r.boven, c, "doos", ietsBoven(m), basisSpiegelDikte(m));
   const Hi2 = Math.max(Hi, doos.Hi ?? 0);
   const par = (naam: "Li" | "Wi" | "Hi", w: number, oud: number) => (w === oud ? {} : { [naam]: { ...(o.parameters[naam] ?? { bron: "gebruiker" as const, status: "vastgezet" as const }), waarde: w } });
   const veranderd = ruimte !== m.ruimte || Li2 !== Li || Wi2 !== Wi || Hi2 !== Hi;

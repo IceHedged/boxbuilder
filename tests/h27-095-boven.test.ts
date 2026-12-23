@@ -3,7 +3,8 @@
 // 160 × 123 × 132, één vak, niveaus 44, 44 en de rest, 3 lades voor). LK1: geen drager onder een lade van de groep
 // behalve de onderste, het ladevak, de vloeren, de bovenste lade onder de bovenplaat (B10), één opening over alle lades,
 // de ladeplanken LG met hun mal (GV3) en hun vel (zoals de legplank van O5), en het bouwplan; LK2 (zoals LC9): dezelfde
-// lades en buitenmaat als de Ladekast (O5); B9: 4 lades, iets ertussen of een deurtje blijven geweigerd; LK3: de
+// lades en buitenmaat als de Ladekast (O5); B9: iets ertussen of een deurtje blijven geweigerd (4 lades: zie LO3,
+// tests/h27-096-lades.test.ts); LK3: de
 // verwijzing in de code en de stand in het regeldocument. Zonder groep verandert niets (G22: de referenties).
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -74,12 +75,14 @@ describe("LK1, B9 (0.9.5): 2 of 3 lades boven elkaar aan dezelfde kant zijn toeg
     const twee = stappen(basis, [[NIVEAU, "0.0.0"], [LADE_VOOR, "0.0.1"]]);
     expect(reden(twee, LADE_VOOR, "0.0.0")).toBe("toegestaan");
   });
-  // MA8 (d): ten hoogste 3 niveaus per vak; 4 lades boven elkaar komen alleen uit een bestand
-  it("B9: 4 lades boven elkaar zijn geen groep (ladeKetting; zij blijven openingBoven); uit een bestand: geen ladeGroep", () => {
+  // LO3, V546 (0.9.6; besluit van de gebruiker bij STOP 1): "2 of 3" in 27.29 vervalt, het aantal is vrij. Deze test eiste
+  // de oude regel (B9: 4 lades zijn geen groep, uit een bestand geen ladeGroep) en is daarom met naam en reden veranderd:
+  // 4 lades boven elkaar zijn nu een groep. De rest van B9 (opeenvolgend, één vak, volle opening, vast dek) blijft.
+  it("B9, LO3 (V546): 4 lades boven elkaar zijn een groep (was: geen groep, openingBoven); uit een bestand: ladeGroep 1 … 4", () => {
     const d = (niveau: number, vak = "0.0") => ({ vak, niveau, lade: true, vol: true, dek: "vast" as const });
     expect(ladeKetting([d(0), d(1)])).toBe(true);
     expect(ladeKetting([d(0), d(1), d(2)])).toBe(true);
-    expect(ladeKetting([d(0), d(1), d(2), d(3)])).toBe(false);
+    expect(ladeKetting([d(0), d(1), d(2), d(3)])).toBe(true);
     expect(ladeKetting([d(0), d(2)])).toBe(false);
     expect(ladeKetting([d(0), d(1, "0.1")])).toBe(false);
     expect(ladeKetting([d(0), { ...d(1), vol: false }])).toBe(false);
@@ -88,7 +91,7 @@ describe("LK1, B9 (0.9.5): 2 of 3 lades boven elkaar aan dezelfde kant zijn toeg
     const lade = { soort: "lade" as const, kant: "voor" as const };
     const m = { ...lk.modulair!, ruimte: { ...lk.modulair!.ruimte, inhoud: { "0.0": [0, 1, 2, 3].map((i) => ({ ...(i < 3 ? { hoogte: par(32) } : {}), dek: { soort: "vast" as const }, module: lade })) } } };
     const vier: Ontwerp = { ...lk, modulair: m };
-    expect(cellenVan(vier).map((c) => c.ladeGroep)).toEqual([undefined, undefined, undefined, undefined]);
+    expect(cellenVan(vier).map((c) => [c.ladeGroep?.van, c.ladeGroep?.tot, c.ladeGroep?.plank])).toEqual([[0, 3, "tussen"], [0, 3, "tussen"], [0, 3, "tussen"], [0, 3, "boven"]]);
   });
   it("LK1: twee volle openingen met iets ertussen (een niveau zonder lade) blijven openingBoven", () => {
     const o = stappen(drie, [[LADE_VOOR, "0.0.2"]]);

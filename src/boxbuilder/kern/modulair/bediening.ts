@@ -7,6 +7,7 @@ import { P, standaardInstellingen, type Ontwerp } from "../ontwerp";
 import type { SegmentResultaat, TemplateResultaat } from "../templates/type";
 import { BAK_GREPEN, bakGreep, bakIn, celOp, DEK_GREPEN, dekGrepen, deurIn, DRAGERS, DRAGERSOORTEN, FRONTPLAAT_DIKTE, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, STANDAARD_MODULAIR, type Dek, type DekSoort, type DragerSoort, type DeurScharnier, type DragerZijden, type Kant, type KlepStop, ruimteOp, plateauIn, type VrijGat } from "./boom";
 import { cellenVan, gatVoorstel } from "./cellen";
+import { BASIS, BASISSEN, ietsBoven, type Basis } from "./basis";
 import { PLATEAU_REGELS, type PlateauMaten } from "./module/plateau";
 import type { Voorwerp } from "../bouwstenen/uitsnede";
 import { MAGNEET_LIJST } from "../bouwstenen/magneet";
@@ -41,10 +42,20 @@ export function ladeKanten(o: Ontwerp, pad: string): Keuze<Kant>[] {
   return LADE_KANTEN.map((k) => keuze(o, pad, k, nu === k, { soort: "lade", kant: k }));
 }
 
+/**
+ * LO3, V546 (0.9.6): de keuze Lade "boven elkaar" op de lade in de cel `pad` (een cel van de doos): het niveau en de lade
+ * in één stap, grijs met de reden van `pasToe`. Geen lade in de cel (of een cel in een bak of lade): undefined.
+ */
+export function ladeBovenKeuze(o: Ontwerp, pad: string): Keuze<"boven"> | undefined {
+  if (pad.includes("/") || !ladeIn(celOp(modulair(o), pad)?.niveau)) return undefined;
+  return keuze(o, pad, "boven", false, { soort: "lade", boven: true });
+}
+
 /** MA2, MU40 (bouwplan 0.8.7): de keuzes van de basisdoos: Bak · Scharnierdoos · Magneetdoos, grijs met de reden (MG19). */
-export function basisKeuzes(o: Ontwerp): Keuze<"bak" | "scharnier" | "magneet">[] {
+export function basisKeuzes(o: Ontwerp): Keuze<Basis>[] {
   const nu = modulair(o).basis;
-  return (["bak", "scharnier", "magneet"] as const).map((b) => keuze(o, "", b, nu === b, { soort: "basis", basis: b }));
+  // RP2 (V517): de basissen uit de tabel BASIS, in haar volgorde
+  return BASISSEN.map((b) => keuze(o, "", b, nu === b, { soort: "basis", basis: b }));
 }
 
 /**
@@ -125,7 +136,7 @@ export function klepstopKeuzes(o: Ontwerp, pad: string): KlepstopKeuze | undefin
   let ks: KlepStop | undefined;
   let valklep = false;
   if (pad === "") {
-    if (m.basis === "bak") return undefined;
+    if (!BASIS[m.basis].klepstop) return undefined;
     ks = m.klepstop;
   } else {
     const n = celOp(m, pad)?.niveau;
@@ -518,7 +529,7 @@ export function acrylspiegelKeuzes(o: Ontwerp, pad: string): { aan: Keuze<"acryl
     const dek = celOp(m, pad)?.niveau.dek;
     // SPI1, V369: geen chip bij een valse bodem of een tussenbodem (zoals het venster, VN1)
     if (!dek || dek.soort === "vals" || dek.soort === "schuif") return null;
-  } else if (m.basis === "bak" && !m.deksel) return null;
+  } else if (!ietsBoven(m)) return null;
   const aan = keuze(o, pad, "acrylspiegel" as const, !!huidig, { soort: "acrylspiegel", aan: !huidig });
   if (!huidig) return { aan };
   const t = o.instellingen.t ?? standaardInstellingen.t;

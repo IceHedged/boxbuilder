@@ -409,7 +409,9 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     if (mallen.length) {
       cc.delen.push(...delenVan(mallen.map((m) => m.blok), () => "rest"));
       cc.maten.push(...mallen.map((m) => m.maat));
-      cc.namen = [...(cc.namen ?? []), ...mallen.map((m) => ({ blokken: [m.blok.id], rol: "mal" }))];
+      // LO3, V546 (0.9.6), BC39: met meer dan 2 mallen (4 of meer lades boven elkaar) krijgt alleen de onderste mal haar
+      // naam: de namen van veel mallen boven elkaar vallen over elkaar en over de randen. Tot en met 2: zoals het was (G22)
+      cc.namen = [...(cc.namen ?? []), ...(mallen.length > 2 ? mallen.slice(0, 1) : mallen).map((m) => ({ blokken: [m.blok.id], rol: "mal" }))];
       cc.zin = zin(metBoven ? "beeld.ladeplankAanBoven" : "beeld.ladeplankAan", { m: [...new Set(mallen.map((m) => g(m.hoogte)))].join(" / ") }, { actie: naam });
     }
     const top = middenVan(eind);
@@ -603,7 +605,18 @@ function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[
   const niveauVan = (blokken: Blok3D[]): string | undefined => {
     const hier = lades.filter((l) => l.vrijVanDeksel && blokken.some((b) => l.blokken.includes(b.id))).flatMap((l) => exemplaren.filter((e) => e.pad === l.id));
     if (!hier.some((e) => exemplaren.some((y) => y.vak === e.vak && y.kant === e.kant && y.gast === e.gast && y.niveau !== e.niveau))) return undefined;
-    return opsomming([...new Set(hier.map((e) => String(e.niveau)))].sort());
+    // LO3, V546 (0.9.6), TS1, BC22: met een vrij aantal lades boven elkaar: de niveaus op getal (10 na 9), en vier of
+    // meer op een rij als een reeks ("1–7", zoals "B1–B4"): de zin blijft binnen 15 woorden. Tot en met 3: zoals het was
+    const nrs = [...new Set(hier.map((e) => e.niveau))].sort((a, b) => a - b);
+    const delen: string[] = [];
+    for (let i = 0; i < nrs.length; ) {
+      let j = i + 1;
+      while (j < nrs.length && nrs[j] === nrs[j - 1]! + 1) j++;
+      if (j - i >= 4) delen.push(`${nrs[i]}–${nrs[j - 1]}`);
+      else delen.push(...nrs.slice(i, j).map(String));
+      i = j;
+    }
+    return opsomming(delen);
   };
   const metNiveau = (sleutel: string, nr: string, blokken: Blok3D[]): [string, Record<string, string>] => {
     const niveau = gastIn ? undefined : niveauVan(blokken);

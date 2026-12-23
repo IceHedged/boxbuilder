@@ -3,13 +3,14 @@
 import { standaardInstellingen, type Ontwerp } from "../ontwerp";
 import { alleRuimtes, KADERS, ladeIn, plateauIn, STANDAARD_MODULAIR, zonderDikteT } from "./boom";
 import { dekselHoogte } from "../templates/o1-vakkenbak";
-import { alleRuimteMaten, buitenwanden, deurSpleet, doosMaten, geleiderZijden, schuifKant, wandZijde, type RuimteMaten } from "./cellen";
+import { alleRuimteMaten, buitenwanden, deurSpleet, doosMaten, geleiderZijden, schuifKant, telNiveaus, wandZijde, type RuimteMaten } from "./cellen";
 import { RICHEL_HOOGTE } from "./steun";
 import { HALVE_MAAN } from "../bouwstenen/uitsparing";
 import { OPENING } from "../bouwstenen/opening";
 import { inzetKaders, type InzetKadercode } from "../bouwstenen/inzet";
 import { vouwkartonVan } from "../vouwkarton";
-import { BASIS_KLEP, klepSteunHoek, vrijeZijde } from "./module/klep";
+import { klepSteunHoek, vrijeZijde } from "./module/klep";
+import { BASIS, losDeksel } from "./basis";
 import { dekGreep } from "./grepen";
 import { vensterMinimum } from "./module/venster";
 import { spiegelPlan, spiegelSoort } from "./module/acrylspiegel";
@@ -69,7 +70,7 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
   const eps = 1e-9;
   // H27.25, KT4, V318: de klepstop van de basis: ten hoogste de vrije hoek van K3 (105°; V356: ook bij de basis magneet)
   const mb = o.modulair ?? STANDAARD_MODULAIR;
-  const bk = BASIS_KLEP[mb.basis];
+  const bk = BASIS[mb.basis].klepstop;
   if (mb.klepstop?.hoek !== undefined && bk && mb.klepstop.hoek > bk.vrij + eps) uit.push({ code: "klepstopHoek", pad: "", waarden: { vak: 0, hoek: mb.klepstop.hoek, max: bk.vrij } });
   for (const r of alleRuimteMaten(doos)) {
     // MA8 (a): ten hoogste 3 bakken in elkaar
@@ -94,13 +95,16 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
       // MA8 (b): elke zijde van een vak ≥ vmin (V4)
       if (Math.min(v.b, v.h) < vmin - eps) uit.push({ code: "vak", pad: v.niveaus[0]!.pad, waarden: { vak: nummer(r, v.rij, v.vak), maat: Math.min(v.b, v.h), vmin } });
       // MA8 (d): ten hoogste 3 niveaus per vak
-      if (v.niveaus.length > KADERS.niveaus) uit.push({ code: "niveaus", pad: v.niveaus[0]!.pad, waarden: { vak: nummer(r, v.rij, v.vak), max: KADERS.niveaus } });
+      // LO3, V546 (0.9.6): de niveaus van één reeks lades boven elkaar tellen samen als één niveau
+      if (v.niveaus.length > KADERS.niveaus && telNiveaus(v.niveaus) > KADERS.niveaus) uit.push({ code: "niveaus", pad: v.niveaus[0]!.pad, waarden: { vak: nummer(r, v.rij, v.vak), max: KADERS.niveaus } });
       // LR2, V448 (0.9.5): in de ruimte van een lade geven MR18 en MA8 (c) één melding per lade (`ladeInhoudMeldingen`)
       if (v.niveaus.length > 1 && !r.lade) {
         // H27.23 (Welke dikte): MR18 met de dikte van de losse bak in die cel
         // H27.25, VZ2: het geheime vak onder een valse bodem is ten minste 8 hoog (MR18 geldt daar niet)
         const min = (n: (typeof v.niveaus)[number]) => (n.bron.dek?.soort === "vals" ? VALS_MIN : kleinsteNiveauhoogte(n.bak?.bron.dikte ?? t, p));
-        const laag = v.niveaus.filter((n) => (n.bron.dek?.soort === "vals" ? (n.hoogte ?? Infinity) : n.netto.hoogte) < min(n) - eps);
+        // LO3, V546 (0.9.6): een niveau van een reeks lades boven elkaar houdt een lade, geen bak: zijn hoogte begrenst
+        // alleen LC6 (de lade ten minste 15, hieronder); MR18 geldt daar niet (zes lades van 15 bij niveaus van 19)
+        const laag = v.niveaus.filter((n) => !n.ladeGroep && (n.bron.dek?.soort === "vals" ? (n.hoogte ?? Infinity) : n.netto.hoogte) < min(n) - eps);
         const vast = v.niveaus.filter((n) => n.vastgezet);
         // MR9: twee vastgezette hoogten die samen niet passen: de app noemt beide
         const som = vast.reduce((s, n) => s + (n.hoogte ?? 0), 0);
@@ -172,8 +176,8 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
           const md = o.modulair ?? STANDAARD_MODULAIR;
           // V344 (ronde 0.9.3; zoals LC1 a, MG19 bij de lade): niet naar achter bij de basis scharnier of magneet,
           // daar ligt de rug van de kast (K2)
-          const rug = sk === "achter" && (md.basis === "scharnier" || md.basis === "magneet");
-          if (r.diepte > 0 || n.niveau !== v.niveaus.length - 1 || !buitenwanden(v, r.netto).some((w) => w.kant === sk) || (md.basis === "bak" && md.deksel) || rug) uit.push({ code: "schuifKant", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak) } });
+          const rug = sk === "achter" && BASIS[md.basis].rug !== null;
+          if (r.diepte > 0 || n.niveau !== v.niveaus.length - 1 || !buitenwanden(v, r.netto).some((w) => w.kant === sk) || losDeksel(md) || rug) uit.push({ code: "schuifKant", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak) } });
           // GP3, SF3, V360 (O-093-4): de duimuitsparing past in de rand aan de schuifkant (OP3: 8 tot elke hoek)
           const d = n.bron.dek;
           if (d.greep === "duim" && n.dek) {
@@ -217,7 +221,7 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
           if (dw) uit.push({ code: dw.reden.includes("Laag") ? "openingLaag" : "openingSmal", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, ...(dw.waarden ?? {}) } });
           // DT1, LC1 (d), MR28 (V30): de opening ligt niet achter de rand van het deksel
           const m = o.modulair ?? STANDAARD_MODULAIR;
-          if (m.basis === "bak" && m.deksel) {
+          if (losDeksel(m)) {
             const max = n.deur.wand.hoogte - (dekselHoogte(o) - t) - 1;
             if (n.deur.gebied.y1 > max + eps) uit.push({ code: "deurDeksel", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, opening: n.deur.gebied.y1, max } });
           }
@@ -246,7 +250,7 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
         // MR28 (V30): bij de basis bak met deksel ligt de opening ten hoogste op (Hi + t) − (hd − t) − 1
         // LN1, V444 (0.9.5): niet in een losse bak (de bak is al uit de doos als de lade opent, LN2)
         const m = o.modulair ?? STANDAARD_MODULAIR;
-        if (m.basis === "bak" && m.deksel && !n.lade.bak) {
+        if (losDeksel(m) && !n.lade.bak) {
           const max = n.lade.wand.hoogte - (dekselHoogte(o) - t) - 1;
           if (n.lade.opening.z1 > max + eps) uit.push({ code: "ladeDeksel", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, opening: n.lade.opening.z1, max } });
         }

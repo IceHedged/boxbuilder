@@ -25,7 +25,8 @@ import { bouwModuleVangers, bouwVangers, voegHulpmiddelToe } from "./module/vang
 import { vlak, type Bekledingsvlak, type Blokzijde } from "../bekleding/vlakken";
 import type { LinnenScharnier } from "../scharnieren";
 import { VOORBEELDEN } from "./voorbeeld-bomen";
-import { BASIS_KLEP, klepstopPlan, voegBandToe } from "./module/klep";
+import { klepstopPlan, voegBandToe } from "./module/klep";
+import { BASIS, BASISSEN, losDeksel, type BasisRegel } from "./basis";
 import { LINT } from "../bouwstenen/lint";
 import { metLosseWanden } from "./module/wand";
 import { metVoorwerpMaat, voorwerpMeldingen } from "./voorwerp-maat";
@@ -34,7 +35,9 @@ import { VENSTER } from "./module/venster";
 import { verschuifOmtrek } from "../bouwstenen/vorm";
 
 /** H27, MA2: de template die de basisdoos uitrekent; MG17 (bouwplan 0.8.7): de basis magneet = de Magneetdoos. */
-const basisTemplate = (m: Modulair): TemplateInfo => (m.basis === "bak" ? O1 : m.basis === "magneet" ? MAGNEETDOOS : O2);
+// RP2 (V517): de template staat per basis in de tabel BASIS; hier alleen de naam naar de template zelf
+const TEMPLATE_VAN: Record<BasisRegel["template"], TemplateInfo> = { o1: O1, o2: O2, magneetdoos: MAGNEETDOOS };
+const basisTemplate = (m: Modulair): TemplateInfo => TEMPLATE_VAN[BASIS[m.basis].template];
 
 /** MG20 (bouwplan 0.8.7): de openingen in de voorwand, in de maten van de magneet (x van links, y van de onderrand). */
 function voorOpeningen(openingen: readonly WandOpening[]): MagneetOpening[] {
@@ -54,7 +57,7 @@ export function basisOntwerp(o: Ontwerp): Ontwerp {
   return {
     ...o,
     template: basisTemplate(m).id,
-    parameters: { ...parameters, ...(m.basis === "bak" && m.deksel ? { deksel: { waarde: 1, bron: "gebruiker", status: "vastgezet" } } : {}) },
+    parameters: { ...parameters, ...(losDeksel(m) ? { deksel: { waarde: 1, bron: "gebruiker", status: "vastgezet" } } : {}) },
     segmenten: { ...(o.segmenten ?? {}), [SEGMENT_DOOS]: { ...(o.segmenten?.[SEGMENT_DOOS] ?? {}), vakindeling: m.ruimte.vakindeling } },
   };
 }
@@ -169,7 +172,7 @@ function metLintAnkers(r: TemplateResultaat): TemplateResultaat {
  * lint zit aan de zijwand (links, V320); a = b = c = 30 (V317).
  */
 function metBasisKlepstop(r: TemplateResultaat, m: Modulair, keuze: NonNullable<Modulair["klepstop"]>, p: number): TemplateResultaat {
-  const basis = BASIS_KLEP[m.basis];
+  const basis = BASIS[m.basis].klepstop;
   const s = basis && r.scharnieren?.find((x) => x.id === basis.id);
   const plaat = basis && r.karton.find((k) => k.code === basis.id);
   if (!basis || !s || !plaat) return r;
@@ -217,7 +220,8 @@ function berekenModules(o: Ontwerp): TemplateResultaat {
   const seg = basis0.segmenten[SEGMENT_DOOS];
   const mod = A && seg ? bouwModules(doos, [A.min[0] + p, seg.voet, A.min[2] + p], t, p, o.instellingen.o ?? standaardInstellingen.o) : undefined;
   // MG20 (bouwplan 0.8.7): de magneten liggen boven de openingen in de voorwand; de bak en de kast blijven gelijk
-  const voor = m.basis === "magneet" ? voorOpeningen(mod?.plan.openingen ?? []) : [];
+  // RP2: de basis met de voorklep (de tabel BASIS)
+  const voor = BASIS[m.basis].voorklep ? voorOpeningen(mod?.plan.openingen ?? []) : [];
   const basis = voor.length ? berekenMagneetdoos(basisOntwerp(o), voor) : basis0;
   const meldingen = [...basis.meldingen, ...meldingenZonderVak(m), ...kaders];
   // DR7 (bouwplan 0.8.6): de meldingen van de modules (de bak kan kantelen)
@@ -686,8 +690,11 @@ function opBuitenmaat(o: WandOpening, t: number): { wand: Kant; z0: number; z1: 
 
 /** OD4, AR2: de onderdelen en samenvoegingen: die van de basisdoos (O1 of O2), en daarna die van de modules (stap G). */
 function bouwplan(r: TemplateResultaat, bekleding: Parameters<TemplateInfo["bouwplan"]>[1]): Bouwplan {
-  // de basisdoos is te herkennen aan zijn kast (O2) of het ontbreken ervan (O1)
-  const basis = r.blokken.some((b) => b.groep === "kast") ? O2 : O1;
+  // de basisdoos is te herkennen aan zijn kast (O2) of het ontbreken ervan (O1). RP2 (V517): het resultaat draagt de
+  // basis niet; de eerste basis van de tabel met (of zonder) kast geeft het bouwplan (bak: O1; scharnier: O2; de
+  // Magneetdoos heeft hetzelfde bouwplan als O2)
+  const metKast = r.blokken.some((b) => b.groep === "kast");
+  const basis = TEMPLATE_VAN[BASIS[BASISSEN.find((b) => BASIS[b].kast === metKast)!].template];
   // MR21, MR23, MR24: daarna de steunen en de losse bakken
   return modulesBouwplan(r, basis.bouwplan(r, bekleding));
 }

@@ -4,6 +4,7 @@ import { z } from "zod";
 import { INVOER, SCHEMAVERSIE, TEMPLATES, type Ontwerp } from "./ontwerp";
 import { migreerBekleding } from "./bekleding/toewijzing";
 import { DIKTEN, type Ruimte } from "./modulair/boom";
+import { BASISSEN } from "./modulair/basis";
 
 const maat = z.number().finite();
 const positief = maat.positive();
@@ -160,7 +161,7 @@ const ruimte: RuimteSchema = z.lazy(() =>
 ) as RuimteSchema;
 // H27.25, KT1 (V330): de klepstop van het deksel of de voorklep van de basis
 // H27.27, SPI1 (0.9.4, V377): de acrylspiegel van het deksel F of K3
-const modulair = z.object({ basis: z.enum(["bak", "scharnier", "magneet"]), deksel: z.boolean().optional(), ruimte, klepstop: klepstop.optional(), acrylspiegel: acrylspiegel.optional() });
+const modulair = z.object({ basis: z.enum(BASISSEN), deksel: z.boolean().optional(), ruimte, klepstop: klepstop.optional(), acrylspiegel: acrylspiegel.optional() });
 
 // H9.1, B5: onderdeel (uitzondering of vrij)
 const onderdeel = z.object({

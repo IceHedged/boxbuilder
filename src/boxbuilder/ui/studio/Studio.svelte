@@ -96,7 +96,8 @@
   import { cellenOnder, celMaat, celMaten, geest as geestVan, greepEigenaar, grepen, ouderCel, opbouwBoom, sleepNiveau, uitElkaar, uitElkaarWeg, zetVakindeling } from "../../kern/modulair/plaats";
   import { GROEP_AANSLAG, GROEP_DEK, GROEP_KNOP, GROEP_LADE, GROEP_LIPJE, GROEP_LOSSE_BAK, GROEP_LUS, GROEP_STEUN } from "../../kern/modulair/modules";
   import { SEGMENT_DOOS, STANDAARD_MODULAIR, celOp } from "../../kern/modulair/boom";
-  import { celVanBlok, deurGereedschap, dikteDoel, dikteVanDoel, deurKeuzes, deurRand, dekSchakelaar, dragerKeuzes, greepCel, greepKeuzes, klepGereedschap, klepKant, klepKeuzes, klepstopKeuzes, klepstopLinten, ladeKanten, magneetNaam, openDeel, vakkenDoel, vangerKeuzes, vensterKeuzes, volgendeGreep, type Keuze, acrylspiegelKeuzes, plateauKeuzes, bewegingNamen, frontplaatKeuzes, ladeRuimteDoel, uitElkaarStand } from "../../kern/modulair/bediening";
+  import { BASIS } from "../../kern/modulair/basis";
+  import { celVanBlok, deurGereedschap, dikteDoel, dikteVanDoel, deurKeuzes, deurRand, dekSchakelaar, dragerKeuzes, greepCel, greepKeuzes, klepGereedschap, klepKant, klepKeuzes, klepstopKeuzes, klepstopLinten, ladeBovenKeuze, ladeKanten, magneetNaam, openDeel, vakkenDoel, vangerKeuzes, vensterKeuzes, volgendeGreep, type Keuze, acrylspiegelKeuzes, plateauKeuzes, bewegingNamen, frontplaatKeuzes, ladeRuimteDoel, uitElkaarStand } from "../../kern/modulair/bediening";
   import { sleepVanger, vangerAssen, vangerBlokken } from "../../kern/modulair/module/vanger";
   import { proefAan, zichtbareGereedschappen } from "../../kern/modulair/register";
   import { vulBekleding } from "../../kern/bekleding/toewijzing";
@@ -809,7 +810,7 @@
   // MU41: ook een modulaire doos met een lade (de ladevanger)
   // Bouwplan 0.9, ronde 0.9.0 (besluit 4 bij STOP 2): ook een modulaire doos met de basis Magneetdoos, zoals de
   // template Magneetdoos (magneten, folie of pen en lus zijn daar met dit gereedschap te slepen)
-  const heeftSluiting = $derived(!!resultaat.sluiting || !!templateInfo(staat.ontwerp.template).sluitingKeuze || sluitDelen.length > 0 || staat.ontwerp.template === "magneetdoos" || staat.ontwerp.modulair?.basis === "magneet" || (!!staat.ontwerp.modulair && !!(resultaat.modulair?.lades?.length || resultaat.modulair?.kleppen?.length || resultaat.modulair?.deuren?.length)));
+  const heeftSluiting = $derived(!!resultaat.sluiting || !!templateInfo(staat.ontwerp.template).sluitingKeuze || sluitDelen.length > 0 || staat.ontwerp.template === "magneetdoos" || (!!staat.ontwerp.modulair && BASIS[staat.ontwerp.modulair.basis].template === "magneetdoos") || (!!staat.ontwerp.modulair && !!(resultaat.modulair?.lades?.length || resultaat.modulair?.kleppen?.length || resultaat.modulair?.deuren?.length)));
   function grijsVan(id: Gereedschap): string | null {
     if (vrij && id !== "kiezen" && id !== "vrij") return t("box.gr.inVrij");
     // MU1 (besluit B8): Vrij boetseren is grijs bij een modulaire doos; Niveau en Bak bestaan alleen daar
@@ -1605,6 +1606,9 @@
             <!-- MU15: de kant van de lade (4 chips; grijs met de reden) -->
             <span class="zacht">{t("box.lade.kant")}</span>
             {#each ladeKanten(staat.ontwerp, gekozenCel) as k (k.waarde)}{@render keuzeChip(k, t(`box.lade.kant.${k.waarde}`), "data-lade-kant")}{/each}
+            <!-- LO3, V546 (0.9.6): Lade "boven elkaar": het niveau en de lade in één stap; grijs met de reden -->
+            {@const lb = ladeBovenKeuze(staat.ontwerp, gekozenCel)}
+            {#if lb}{@render keuzeChip(lb, t("box.lade.bovenElkaar"), "data-lade-boven")}{/if}
             <!-- FP1, V465 (0.9.5): de frontplaat (de dikte in Eigenschappen › Lade); grijs met de reden -->
             {@const fk = frontplaatKeuzes(staat.ontwerp, gekozenCel)}
             {#if fk}{@render keuzeChip(fk.aan, t("box.frontplaat"), "data-frontplaat")}{/if}
@@ -1672,7 +1676,7 @@
             {@render keuzeChip(sch, t(sch.waarde === "dicht" ? "box.cel.dicht" : "box.cel.tussenbodem"), "data-dek-schakel")}
           {/if}
         {/if}
-        {#if basis === "bak"}
+        {#if BASIS[basis].deksel === "keuze"}
           <button type="button" class="tknop" data-deksel aria-pressed={heeftDeksel} onclick={() => doeCel({ soort: "deksel", aan: !heeftDeksel }, "", t("box.cel.deksel"))}>{t("box.cel.deksel")}</button>
         {/if}
         {#if vast}<span class="label" data-vast>{t("box.gr.vast")}</span>{/if}

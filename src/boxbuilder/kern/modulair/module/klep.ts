@@ -44,11 +44,7 @@ export interface KlepCel {
 /** KP7: de draaias van een klep per scharnierzijde: de vrije rand gaat omhoog (rechterhand-regel). */
 const KLEP_AS: Record<Kant, Vec3> = { achter: [-1, 0, 0], voor: [1, 0, 0], links: [0, 0, 1], rechts: [0, 0, -1] };
 
-/**
- * H27.25, KT1, V330: de vrije hoek (graden) van het deksel van de basis scharnier (K3, 105°, O2). V356 (O-093-13): bij
- * de basis magneet zit de klepstop ook op het deksel K3 (105°, MG16); de voorklep K4 hangt aan K3 en krijgt geen lint.
- */
-export const BASIS_KLEP: Partial<Record<"bak" | "scharnier" | "magneet", { id: string; vrij: number }>> = { scharnier: { id: "K3", vrij: 105 }, magneet: { id: "K3", vrij: 105 } };
+// H27.25, KT1, V330, V356: de vrije hoek van het deksel van de basis (K3, 105°) staat in de tabel BASIS (RP2, basis.ts).
 
 /** KP7 (bouwplan 0.8.6): de klep draait van 0 tot ten minste 100°. */
 export const KLEP_HOEK = (100 * Math.PI) / 180;
