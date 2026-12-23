@@ -6,13 +6,19 @@ import { type Ontwerp, standaardInstellingen } from "../ontwerp";
 import { O1 } from "../templates/o1-vakkenbak";
 import { O2 } from "../templates/o2-scharnierdoos";
 import { berekenMagneetdoos, MAGNEETDOOS } from "../templates/magneetdoos";
+import { BAKKENTOREN, torenMaten } from "../templates/bakkentoren";
+import { alleRompen, laagVan, metTorenInvoer, rompenZonderPlaats } from "./rompen";
+import { torenFouten, torenKaderRemedie } from "./toren";
+import { bouwLadetoren, ladetorenBouwplan } from "./ladetoren";
+import { bouwZwenk, zwenkBouwplan } from "./zwenk";
+import { rompOntwerp } from "./rompen";
 import type { WandOpening as MagneetOpening } from "../bouwstenen/magneet";
 import type { Preset, TemplateInfo, TemplateMelding, TemplateResultaat } from "../templates/type";
 import { dikten } from "../templates/gemeen";
 import { alleRuimtes, SEGMENT_DOOS, STANDAARD_MODULAIR, zonderVak, type Modulair } from "./boom";
 import { doosMaten, WAND } from "./cellen";
 import { dikteMeldingen, kaderFouten, ladeInhoudMeldingen, ladeVakindelingMeldingen, straalMeldingen } from "./kaders";
-import { bouwModules, modulesBouwplan, type WandOpening } from "./modules";
+import { bouwModules, modulesBouwplan, type ModulairPlan, type WandOpening } from "./modules";
 import type { SchotOpening, VrijGatPlan } from "./module/gedeeld";
 import type { DeurScharnier, Kant } from "./boom";
 import { plaat } from "../bouwstenen/karton";
@@ -33,10 +39,11 @@ import { metVoorwerpMaat, voorwerpMeldingen } from "./voorwerp-maat";
 import { ACRYLSPIEGEL, basisSpiegelDikte, basisSpiegelPlaat, RONDOM, spiegelBlok, spiegelHulpmiddel, spiegelPlan } from "./module/acrylspiegel";
 import { VENSTER } from "./module/venster";
 import { verschuifOmtrek } from "../bouwstenen/vorm";
+import { metEtiketvakken, metSier } from "./sier";
 
 /** H27, MA2: de template die de basisdoos uitrekent; MG17 (bouwplan 0.8.7): de basis magneet = de Magneetdoos. */
 // RP2 (V517): de template staat per basis in de tabel BASIS; hier alleen de naam naar de template zelf
-const TEMPLATE_VAN: Record<BasisRegel["template"], TemplateInfo> = { o1: O1, o2: O2, magneetdoos: MAGNEETDOOS };
+const TEMPLATE_VAN: Record<BasisRegel["template"], TemplateInfo> = { o1: O1, o2: O2, magneetdoos: MAGNEETDOOS, bakkentoren: BAKKENTOREN };
 const basisTemplate = (m: Modulair): TemplateInfo => TEMPLATE_VAN[BASIS[m.basis].template];
 
 /** MG20 (bouwplan 0.8.7): de openingen in de voorwand, in de maten van de magneet (x van links, y van de onderrand). */
@@ -52,6 +59,13 @@ function voorOpeningen(openingen: readonly WandOpening[]): MagneetOpening[] {
  */
 export function basisOntwerp(o: Ontwerp): Ontwerp {
   const m = o.modulair ?? STANDAARD_MODULAIR;
+  // 27.31, TO1 (0.9.6), RP1: de toren: de template Bakkentoren met de invoer van H17.2; de vakindeling van elke romp is
+  // de vakindeling van het segment van haar bak (laag1 … laagN, K6), zoals MA7 bij het segment "bak"
+  if (BASIS[m.basis].rompen === "lagen") {
+    const ot = metTorenInvoer(o);
+    const segmenten = Object.fromEntries(alleRompen(ot).map((r) => [r.romp, { ...(o.segmenten?.[r.romp] ?? {}), vakindeling: r.ontwerp.modulair!.ruimte.vakindeling }]));
+    return { ...ot, template: basisTemplate(m).id, segmenten: { ...(o.segmenten ?? {}), ...segmenten } };
+  }
   const { deksel: _d, ...parameters } = o.parameters;
   void _d;
   return {
@@ -68,9 +82,34 @@ function meldingenZonderVak(m: Modulair): TemplateMelding[] {
 }
 
 function bereken(o0: Ontwerp): TemplateResultaat {
+  // 27.31, SI1, SI2 (0.9.6, V536, V537): na het bouwen van de basis en alle rompen: de vulling van het deksel F, de
+  // voetjes en de meldingen van de sierkeuzes; zonder sierkeuze hetzelfde resultaat (hetzelfde object, G22)
+  return metSier(o0, berekenBasis(o0), voegHulpmiddelToe);
+}
+
+function berekenBasis(o0: Ontwerp): TemplateResultaat {
   // H27.27, VM1–VM4, V375, V389 (0.9.4): de maat van het voorwerp: de doos en de vakken zoals het voorwerp ze vraagt
   // (afgeleid; zonder voorwerp met die keuze hetzelfde ontwerp, G22)
   const o = metVoorwerpMaat(o0);
+  const m = o.modulair ?? STANDAARD_MODULAIR;
+  // 27.31, TO1 (0.9.6), RP2: een basis met lagen (de toren) heeft haar eigen opbouw, zonder het deksel F of K3 (geen
+  // klepstop en geen acrylspiegel van de basis); elke andere basis: de code van altijd
+  if (BASIS[m.basis].rompen === "lagen") return berekenToren(o);
+  // 27.31, LO1, LO2 (0.9.6): de ladetoren: elke romp door dezelfde motor (`berekenDoos`), daarna op haar plaats
+  if (BASIS[m.basis].rompen === "twee") return bouwLadetoren(o, berekenDoos, voegHulpmiddelToe);
+  // 27.31, ZN1–ZN4 (0.9.6): de zwenkniveaus: de doos en elke bak door dezelfde motor, daarna de bakken op de rand en de armen
+  if (BASIS[m.basis].rompen === "zwenk") return bouwZwenk(o, berekenDoos, voegHulpmiddelToe);
+  return berekenDoos(o);
+}
+
+/** De doos met één romp (alles van vóór 0.9.6); ook één romp van de ladetoren, in haar eigen assen (RP1). */
+function berekenDoos(o: Ontwerp, romp?: string): TemplateResultaat {
+  // 27.31, SI3 (0.9.6, V538): de etiketvakken van deze romp, in haar eigen assen; zonder etiketvak hetzelfde object (G22).
+  // `romp`: haar naam (RP1), voor de wanden die alleen bij die romp bedekt zijn (de binnenwand van een zwenkbak)
+  return metEtiketvakken(o, berekenDoosZonderEtiket(o), romp);
+}
+
+function berekenDoosZonderEtiket(o: Ontwerp): TemplateResultaat {
   const m = o.modulair ?? STANDAARD_MODULAIR;
   const r = berekenZonderBasisSpiegel(o);
   if (!m.acrylspiegel) return r;
@@ -80,6 +119,15 @@ function bereken(o0: Ontwerp): TemplateResultaat {
   // acrylspiegel (cellen.ts rekent met `basisSpiegelDikte` vóór de plaat bekend is), met de melding
   const zonderSpiegel = basisSpiegelDikte(m) ? berekenZonderBasisSpiegel({ ...o, modulair: zonderVeld(m, "acrylspiegel") }) : r;
   return { ...zonderSpiegel, meldingen: [...zonderSpiegel.meldingen, met.melding] };
+}
+
+/**
+ * 27.31, RP1, RP5, LO1 (0.9.6): één romp van een doos met meer rompen, uitgerekend in haar eigen assen (voor = +z), zoals
+ * een doos met één ruimte: voor de handleiding (de romp wordt één keer gebouwd, × 2) en de tests. De ladetoren en (ZN1)
+ * de zwenkniveaus (de doos of een zwenkbak).
+ */
+export function berekenRompVan(o: Ontwerp, romp: string): TemplateResultaat {
+  return berekenDoos(rompOntwerp(metVoorwerpMaat(o), romp));
 }
 
 /** Een object zonder het veld `k`. */
@@ -195,6 +243,54 @@ function metBasisKlepstop(r: TemplateResultaat, m: Modulair, keuze: NonNullable<
       })
     : undefined;
   return { ...r, scharnieren: r.scharnieren!.map((x) => (x === s ? { ...x, hoek } : x)), band, modulair: { ...(r.modulair ?? { bakken: [], steunen: [], cellen: [] }), klepstop: { ...stop, scharnier: basis.id, ...(punten ? { punten } : {}) } } };
+}
+
+/**
+ * 27.31, TO1, TO3 (0.9.6, V516, V524): de basis toren. De constructie is die van de Bakkentoren, ongewijzigd: zonder
+ * modules dezelfde uitvoer (TO3). Elke bak is een romp (RP1): haar vakindeling bouwt de toren als de schotten van haar
+ * segment (K6); haar cellen staan in het plan, met het pad van de romp ervoor (`laag2~0.0.0`). De kaders van MA8 gelden
+ * per bak, met de remedie van de toren (TO1); de regels van TO2 komen erbij als melding (een bestand; het gereedschap
+ * weigert ze). Met de scharnierhoek voor spiegelt de toren (M9), met de cellen mee.
+ *
+ * Stap C bouwt de modules IN een bak (niveaus, dekken, losse bakken, lades, kleppen) nog niet in de toren: de cel, haar
+ * maten, de kaders en de weigeringen kloppen, en de app meldt per bak wat niet gebouwd is (`toren-inhoud`).
+ */
+function berekenToren(o: Ontwerp): TemplateResultaat {
+  const m = o.modulair ?? STANDAARD_MODULAIR;
+  const ot = metTorenInvoer(o);
+  const basis = basisTemplate(m).bereken(basisOntwerp(o));
+  const { t, p } = dikten(o);
+  const achter = torenMaten(ot).achter;
+  const meldingen: TemplateMelding[] = [...basis.meldingen];
+  const cellen: ModulairPlan["cellen"] = [];
+  for (const r of alleRompen(ot)) {
+    const k = laagVan(r.romp)!;
+    const doos = doosMaten(r.ontwerp);
+    // TO1: de kaders per bak; de bak telt als de doos
+    for (const f of kaderFouten(r.ontwerp, doos)) {
+      const remedie = torenKaderRemedie(f.code, f.waarden);
+      meldingen.push(remedie ? { code: `toren-${remedie === "torenKaderHoogte" ? "kader-hoogte" : "kader-breedte"}`, waarden: { ...f.waarden, bak: k } } : { code: `kader-${f.code}`, waarden: { ...f.waarden, bak: k } });
+    }
+    meldingen.push(...meldingenZonderVak(r.ontwerp.modulair!));
+    // de cellen van de bak (MK5): de netto ruimte begint p binnen de bodem A van de bak, op de beklede bodem
+    const A = basis.blokken.find((b) => b.id === `L${k}A`);
+    const seg = basis.segmenten[r.romp];
+    if (!A || !seg) continue;
+    // M9: de blokken zijn bij de scharnierhoek voor gespiegeld in z; de cellen rekenen in de bak vóór het spiegelen
+    const z0 = achter ? A.min[2] : -A.max[2];
+    const mod = bouwModules(doos, [A.min[0] + p, seg.voet, z0 + p], t, p, o.instellingen.o ?? standaardInstellingen.o);
+    for (const c of mod.plan.cellen) {
+      const [min, max]: [Vec3, Vec3] = achter ? [c.min, c.max] : [[c.min[0], c.min[1], -c.max[2] + 0], [c.max[0], c.max[1], -c.min[2] + 0]];
+      cellen.push({ ...c, pad: `${r.voor}${c.pad}`, min, max });
+    }
+    const ruimte = r.ontwerp.modulair!.ruimte;
+    if (Object.values(ruimte.inhoud).some((niveaus) => niveaus.length > 1 || niveaus.some((n) => n.module || n.dek || n.deur || n.ruimte || n.gaten?.length)) || ruimte.losseWanden?.length) meldingen.push({ code: "toren-inhoud", waarden: { bak: k } });
+  }
+  // TO2: wat in een toren niet mag (uit een bestand): een melding met de reden
+  for (const f of torenFouten(ot)) meldingen.push({ code: `toren-${f.code}`, waarden: f.waarden });
+  // RP1, RP6: een romp zonder plaats (een laag boven n): bewaard, niet gebouwd
+  for (const naam of rompenZonderPlaats(ot)) meldingen.push({ code: "romp-zonder-plaats", waarden: { romp: naam } });
+  return { ...basis, template: "modulair", meldingen, modulair: { bakken: [], steunen: [], cellen } };
 }
 
 function berekenModules(o: Ontwerp): TemplateResultaat {
@@ -693,8 +789,14 @@ function bouwplan(r: TemplateResultaat, bekleding: Parameters<TemplateInfo["bouw
   // de basisdoos is te herkennen aan zijn kast (O2) of het ontbreken ervan (O1). RP2 (V517): het resultaat draagt de
   // basis niet; de eerste basis van de tabel met (of zonder) kast geeft het bouwplan (bak: O1; scharnier: O2; de
   // Magneetdoos heeft hetzelfde bouwplan als O2)
+  // LO1 (0.9.6): de ladetoren heeft zijn eigen plan (het resultaat draagt het)
+  if (r.modulair?.ladetoren) return ladetorenBouwplan(r);
+  // ZN1 (0.9.6): ook de zwenkniveaus, als de bakken gebouwd zijn (anders staat er een gewone doos)
+  if (r.modulair?.zwenk?.bakken.length) return zwenkBouwplan(r);
   const metKast = r.blokken.some((b) => b.groep === "kast");
-  const basis = TEMPLATE_VAN[BASIS[BASISSEN.find((b) => BASIS[b].kast === metKast)!].template];
+  // TO1 (0.9.6): de toren is te herkennen aan zijn lagen (H17)
+  const metLagen = !!r.lagen;
+  const basis = TEMPLATE_VAN[BASIS[BASISSEN.find((b) => BASIS[b].kast === metKast && (BASIS[b].rompen === "lagen") === metLagen)!].template];
   // MR21, MR23, MR24: daarna de steunen en de losse bakken
   return modulesBouwplan(r, basis.bouwplan(r, bekleding));
 }

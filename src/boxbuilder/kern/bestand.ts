@@ -3,8 +3,8 @@
 import { z } from "zod";
 import { INVOER, SCHEMAVERSIE, TEMPLATES, type Ontwerp } from "./ontwerp";
 import { migreerBekleding } from "./bekleding/toewijzing";
-import { DIKTEN, type Ruimte } from "./modulair/boom";
-import { BASISSEN } from "./modulair/basis";
+import { DIKTEN, ETIKET, VULLING, type Niveau, type Ruimte } from "./modulair/boom";
+import { BASIS, BASISSEN } from "./modulair/basis";
 
 const maat = z.number().finite();
 const positief = maat.positive();
@@ -73,6 +73,97 @@ const eigenDikte = z.number().refine((d) => DIKTEN.includes(d), { params: { fout
 // H27.25, KT1, KT2 (V318, V330): de klepstop: de hoek 90–120 en 1 of 2 linten
 const klepstop = z.object({ hoek: z.number().min(90).max(120).optional(), linten: z.union([z.literal(1), z.literal(2)]).optional() });
 const knopMaat = z.object({ doorsnee: parameter(positief).optional(), hoogte: parameter(positief).optional() });
+// 27.31, SI1 (0.9.6, V536, V542): de dikte van de vulling van een gevuld dek of deksel: 1 tot en met 5
+const vulling = z.number().min(VULLING.min).max(VULLING.max);
+// 27.31, SI3 (0.9.6, V538, V542): het etiketvak: het venster (ten minste 10 × 10), de rand en de plaats; elk veld optioneel
+const etiketVelden = { venster: z.object({ b: z.number().min(ETIKET.min), h: z.number().min(ETIKET.min) }).optional(), rand: positief.optional(), plaats: z.object({ x: maat, y: maat }).optional() };
+// SI3: op een frontplaat (de lade); op een wand van het vak (met de kant)
+const etiketLade = z.object(etiketVelden);
+const etiketWand = z.object({ kant: z.enum(["voor", "achter", "links", "rechts"]), ...etiketVelden });
+// 27.31, SI2 (0.9.6, V537, V542): de voetjes: blokjes van grijsbord of gekocht (doorsnee en hoogte)
+const voetjes = z.union([z.object({ soort: z.literal("blokjes") }), z.object({ soort: z.literal("gekocht"), doorsnee: positief.optional(), hoogte: positief.optional() })]);
+// 27.31, EG3 (0.9.6, V535): het schema van een cel (een niveau van een vak, MA5) heeft een naam: het ontwerp en de eigen
+// modules (modules.json) lezen een cel met hetzelfde schema, met dezelfde melding over onbekende velden (G21). De
+// velden en hun volgorde zijn die van vóór 0.9.6: een bestand leest en schrijft letter voor letter gelijk (G22).
+export const celSchema: z.ZodType<Niveau> = z.lazy(
+  () =>
+    z.object({
+      hoogte: parameter(positief).optional(),
+      // bouwplan 0.8.6, MD17: de zijden "geen" (alleen bij de soort vakken) en de soort van de drager
+      drager: z.enum(["kort", "lang", "rondom", "geen"]).optional(),
+      dragerSoort: z.enum(["steun", "richel", "vakken"]).optional(),
+      // H27.23, DI1, DI2: de eigen dikte van de drager van het niveau
+      dragerDikte: eigenDikte.optional(),
+      module: z
+        .union([
+          z.object({ soort: z.literal("bak"), ruimte, lussen: z.boolean().optional(), schuif: z.boolean().optional(), speling: parameter(nietNegatief).optional(), duim: z.boolean().optional(), straal: parameter(positief).optional(), dikte: eigenDikte.optional() }),
+          // bouwplan 0.8.6, MD8: een lade met haar kant, vakindeling (LC5) en greep (GP1)
+          // LR1, FP1, V457 (0.9.5, G21): + de eigen ruimte en de frontplaat, achteraan (de tekst van een oude lade
+          // blijft gelijk); B1: geen refine voor ruimte + vakindeling (LR3: de weigering ladeVakindeling)
+          z.object({ soort: z.literal("lade"), kant: z.enum(["voor", "achter", "links", "rechts"]), vakindeling: vakindeling.optional(), greep: z.enum(["lusje", "halveMaan", "knop"]).optional(), knop: knopMaat.optional(), straal: parameter(positief).optional() , vanger: moduleMagneet.optional(), dikte: eigenDikte.optional(), ruimte: ruimte.optional(), frontplaat: z.object({ dikte: eigenDikte.optional() }).optional(), etiketvak: etiketLade.optional() }),
+          // bouwplan 0.8.7, MD18, MD19, MD20: een gevouwen inzet met haar uitsnedes
+          z.object({ soort: z.literal("inzet"), materiaal: z.string().max(80).optional(), hoogte: parameter(positief).optional(), speling: parameter(nietNegatief).optional(), uitsnedes: z.array(uitsnede) }),
+          // H27.27, BE1–BE3 (0.9.4, V377): een plateau van grijsbord met 1, 2 of 3 lagen; het gat met een voorwerp
+          z.object({ soort: z.literal("plateau"), type: z.enum(["bed", "door"]), lagen: z.union([z.literal(1), z.literal(2), z.literal(3)]), uitsnede: uitsnede.optional(), speling: parameter(nietNegatief).optional() }),
+        ])
+        .optional(),
+      // bouwplan 0.8.6, MD7, MD9: het dek op de cel
+      dek: z
+        .object({
+          // H27.25, VZ1, SF1 (V330): + vals en schuif
+          soort: z.enum(["vast", "los", "klep", "vals", "schuif"]),
+          drager: z.enum(["kort", "lang", "rondom", "geen"]).optional(),
+          dragerSoort: z.enum(["steun", "richel", "vakken"]).optional(),
+          kant: z.enum(["links", "rechts", "achter", "voor"]).optional(),
+          // bouwplan 0.8.6, GP1, GP4, MD12: lipje of knop, met de maat van de knop; SF3, V360: + duim (alleen bij
+          // een schuifdeksel), met de straal (GP3, V86)
+          greep: z.enum(["lipje", "knop", "duim"]).optional(),
+          knop: knopMaat.optional(),
+          straal: parameter(positief).optional(),
+          speling: parameter(nietNegatief).optional(),
+          // bouwplan 0.8.7, MD24, MG23: de magneet onder de vrije rand
+          magneet: moduleMagneet.optional(),
+          // bouwplan 0.8.7, MD25, VN1: het venster (x, y vanaf de linker- en de voorrand), met of zonder folie
+          // H27.27, VV6 (0.9.4, V377): + de vorm van het venster (VV1); ontbreekt = een rechthoek
+          venster: z.object({ x: z.number().nonnegative(), y: z.number().nonnegative(), l: z.number().positive(), b: z.number().positive(), folie: z.boolean().optional(), vorm: vormUitsnede.optional(), straal: nietNegatief.optional(), punten: punten.optional(), bron: z.literal("svg").optional() }).optional(),
+          // H27.23, DI1: de eigen dikte van het dek en van zijn deksteunen (en de scharniersteun, V298)
+          dikte: eigenDikte.optional(),
+          dragerDikte: eigenDikte.optional(),
+          // H27.25, KT1: de klepstop van een klep
+          klepstop: klepstop.optional(),
+          // H27.27, SPI1 (0.9.4, V377): de acrylspiegel van een klep of een dekseltje
+          acrylspiegel: acrylspiegel.optional(),
+          // 27.31, SI1 (0.9.6, V542): de vulling van een klep of een dekseltje (achteraan: een oud dek blijft gelijk)
+          vulling: vulling.optional(),
+        })
+        // SF3, V360 (G21): de duimuitsparing alleen bij een schuifdeksel
+        .refine((d) => d.greep !== "duim" || d.soort === "schuif", { message: "SF3: een duimuitsparing alleen bij een schuifdeksel", path: ["greep"] })
+        .optional(),
+      // bouwplan 0.8.6, MD10, MD16: het deurtje van de cel: de wand, de scharnierzijde en de greep (GP1)
+      deur: z
+        .object({
+          kant: z.enum(["voor", "achter", "links", "rechts"]),
+          // H27.25, VL1 (V330): + onder en boven (de valklep)
+          scharnier: z.enum(["links", "rechts", "onder", "boven"]),
+          greep: z.enum(["lipje", "knop"]).optional(),
+          knop: knopMaat.optional(),
+          // bouwplan 0.8.7, MD24, MG24: de magneet in de aanslag
+          magneet: moduleMagneet.optional(),
+          // H27.23, DI1: de eigen dikte van het deurtje
+          dikte: eigenDikte.optional(),
+          // H27.25, VL2, DH1 (V330): de klepstop van een valklep onder; het deurtje in een schot
+          klepstop: z.union([klepstop, z.literal("geen")]).optional(),
+          schot: z.boolean().optional(),
+        })
+        .optional(),
+      // bouwplan 0.8.6, MD13: de eigen ruimte van de cel
+      ruimte: ruimte.optional(),
+      // H27.27, VV5 (0.9.4, V377): de vrije gaten in een wand of een schot van de cel
+      gaten: z.array(z.object({ kant: z.enum(["voor", "achter", "links", "rechts"]), schot: z.literal(true).optional(), vorm })).optional(),
+      // 27.31, SI3 (0.9.6, V542): het etiketvak op een wand van het vak
+      etiketvak: etiketWand.optional(),
+    })
+) as z.ZodType<Niveau>;
 const ruimte: RuimteSchema = z.lazy(() =>
   z.object({
     vakindeling,
@@ -80,78 +171,7 @@ const ruimte: RuimteSchema = z.lazy(() =>
       z.string().regex(/^\d+\.\d+$/),
       z
         .array(
-          z.object({
-            hoogte: parameter(positief).optional(),
-            // bouwplan 0.8.6, MD17: de zijden "geen" (alleen bij de soort vakken) en de soort van de drager
-            drager: z.enum(["kort", "lang", "rondom", "geen"]).optional(),
-            dragerSoort: z.enum(["steun", "richel", "vakken"]).optional(),
-            // H27.23, DI1, DI2: de eigen dikte van de drager van het niveau
-            dragerDikte: eigenDikte.optional(),
-            module: z
-              .union([
-                z.object({ soort: z.literal("bak"), ruimte, lussen: z.boolean().optional(), schuif: z.boolean().optional(), speling: parameter(nietNegatief).optional(), duim: z.boolean().optional(), straal: parameter(positief).optional(), dikte: eigenDikte.optional() }),
-                // bouwplan 0.8.6, MD8: een lade met haar kant, vakindeling (LC5) en greep (GP1)
-                // LR1, FP1, V457 (0.9.5, G21): + de eigen ruimte en de frontplaat, achteraan (de tekst van een oude lade
-                // blijft gelijk); B1: geen refine voor ruimte + vakindeling (LR3: de weigering ladeVakindeling)
-                z.object({ soort: z.literal("lade"), kant: z.enum(["voor", "achter", "links", "rechts"]), vakindeling: vakindeling.optional(), greep: z.enum(["lusje", "halveMaan", "knop"]).optional(), knop: knopMaat.optional(), straal: parameter(positief).optional() , vanger: moduleMagneet.optional(), dikte: eigenDikte.optional(), ruimte: ruimte.optional(), frontplaat: z.object({ dikte: eigenDikte.optional() }).optional() }),
-                // bouwplan 0.8.7, MD18, MD19, MD20: een gevouwen inzet met haar uitsnedes
-                z.object({ soort: z.literal("inzet"), materiaal: z.string().max(80).optional(), hoogte: parameter(positief).optional(), speling: parameter(nietNegatief).optional(), uitsnedes: z.array(uitsnede) }),
-                // H27.27, BE1–BE3 (0.9.4, V377): een plateau van grijsbord met 1, 2 of 3 lagen; het gat met een voorwerp
-                z.object({ soort: z.literal("plateau"), type: z.enum(["bed", "door"]), lagen: z.union([z.literal(1), z.literal(2), z.literal(3)]), uitsnede: uitsnede.optional(), speling: parameter(nietNegatief).optional() }),
-              ])
-              .optional(),
-            // bouwplan 0.8.6, MD7, MD9: het dek op de cel
-            dek: z
-              .object({
-                // H27.25, VZ1, SF1 (V330): + vals en schuif
-                soort: z.enum(["vast", "los", "klep", "vals", "schuif"]),
-                drager: z.enum(["kort", "lang", "rondom", "geen"]).optional(),
-                dragerSoort: z.enum(["steun", "richel", "vakken"]).optional(),
-                kant: z.enum(["links", "rechts", "achter", "voor"]).optional(),
-                // bouwplan 0.8.6, GP1, GP4, MD12: lipje of knop, met de maat van de knop; SF3, V360: + duim (alleen bij
-                // een schuifdeksel), met de straal (GP3, V86)
-                greep: z.enum(["lipje", "knop", "duim"]).optional(),
-                knop: knopMaat.optional(),
-                straal: parameter(positief).optional(),
-                speling: parameter(nietNegatief).optional(),
-                // bouwplan 0.8.7, MD24, MG23: de magneet onder de vrije rand
-                magneet: moduleMagneet.optional(),
-                // bouwplan 0.8.7, MD25, VN1: het venster (x, y vanaf de linker- en de voorrand), met of zonder folie
-                // H27.27, VV6 (0.9.4, V377): + de vorm van het venster (VV1); ontbreekt = een rechthoek
-                venster: z.object({ x: z.number().nonnegative(), y: z.number().nonnegative(), l: z.number().positive(), b: z.number().positive(), folie: z.boolean().optional(), vorm: vormUitsnede.optional(), straal: nietNegatief.optional(), punten: punten.optional(), bron: z.literal("svg").optional() }).optional(),
-                // H27.23, DI1: de eigen dikte van het dek en van zijn deksteunen (en de scharniersteun, V298)
-                dikte: eigenDikte.optional(),
-                dragerDikte: eigenDikte.optional(),
-                // H27.25, KT1: de klepstop van een klep
-                klepstop: klepstop.optional(),
-                // H27.27, SPI1 (0.9.4, V377): de acrylspiegel van een klep of een dekseltje
-                acrylspiegel: acrylspiegel.optional(),
-              })
-              // SF3, V360 (G21): de duimuitsparing alleen bij een schuifdeksel
-              .refine((d) => d.greep !== "duim" || d.soort === "schuif", { message: "SF3: een duimuitsparing alleen bij een schuifdeksel", path: ["greep"] })
-              .optional(),
-            // bouwplan 0.8.6, MD10, MD16: het deurtje van de cel: de wand, de scharnierzijde en de greep (GP1)
-            deur: z
-              .object({
-                kant: z.enum(["voor", "achter", "links", "rechts"]),
-                // H27.25, VL1 (V330): + onder en boven (de valklep)
-                scharnier: z.enum(["links", "rechts", "onder", "boven"]),
-                greep: z.enum(["lipje", "knop"]).optional(),
-                knop: knopMaat.optional(),
-                // bouwplan 0.8.7, MD24, MG24: de magneet in de aanslag
-                magneet: moduleMagneet.optional(),
-                // H27.23, DI1: de eigen dikte van het deurtje
-                dikte: eigenDikte.optional(),
-                // H27.25, VL2, DH1 (V330): de klepstop van een valklep onder; het deurtje in een schot
-                klepstop: z.union([klepstop, z.literal("geen")]).optional(),
-                schot: z.boolean().optional(),
-              })
-              .optional(),
-            // bouwplan 0.8.6, MD13: de eigen ruimte van de cel
-            ruimte: ruimte.optional(),
-            // H27.27, VV5 (0.9.4, V377): de vrije gaten in een wand of een schot van de cel
-            gaten: z.array(z.object({ kant: z.enum(["voor", "achter", "links", "rechts"]), schot: z.literal(true).optional(), vorm })).optional(),
-          }),
+          celSchema,
         )
         .min(1),
     ),
@@ -161,7 +181,19 @@ const ruimte: RuimteSchema = z.lazy(() =>
 ) as RuimteSchema;
 // H27.25, KT1 (V330): de klepstop van het deksel of de voorklep van de basis
 // H27.27, SPI1 (0.9.4, V377): de acrylspiegel van het deksel F of K3
-const modulair = z.object({ basis: z.enum(BASISSEN), deksel: z.boolean().optional(), ruimte, klepstop: klepstop.optional(), acrylspiegel: acrylspiegel.optional() });
+// 27.31, SI1, SI2 (0.9.6, V542): de vulling van het deksel F en de voetjes; elk optioneel, achteraan
+// 27.31, RP1 (0.9.6, V515): de andere rompen onder hun naam (toren: laag2 … laag12), elk met een eigen ruimte; alleen bij
+// een basis met meer rompen (de tabel BASIS). Het veld is optioneel: een bestand zonder is zoals vóór 0.9.6 (G2, G22).
+// LO1 (0.9.6): de rechter romp van de ladetoren heet rompRechts
+// ZN1 (0.9.6): de twee bakken van de zwenkniveaus heten zwenkLinks en zwenkRechts
+const rompNaam = z.string().regex(/^(laag([2-9]|1[0-2])|rompRechts|zwenkLinks|zwenkRechts)$/);
+// 27.31, ZN1, ZN3 (0.9.6, V525, V529): de zwenkniveaus: de hoogte van de bakken en de doorsnee van de splitpen; elk veld optioneel
+const zwenk = z.object({ hb: positief.optional(), splitpen: positief.optional() });
+// 27.31, LO1 (0.9.6, V531): het middendeel van de ladetoren: de diepte, de lade onderin en de sluiting; elk veld optioneel
+const ladetoren = z.object({ dm: positief.optional(), lade: z.object({ hoogte: positief.optional() }).optional(), sluiting: z.enum(["penLus"]).optional() });
+const modulair = z
+  .object({ basis: z.enum(BASISSEN), deksel: z.boolean().optional(), ruimte, rompen: z.record(rompNaam, z.object({ ruimte })).optional(), ladetoren: ladetoren.optional(), zwenk: zwenk.optional(), klepstop: klepstop.optional(), acrylspiegel: acrylspiegel.optional(), vulling: vulling.optional(), voetjes: voetjes.optional() })
+  .refine((m) => m.rompen === undefined || BASIS[m.basis].rompen !== "een", { message: "rompen: deze basis heeft één romp", path: ["rompen"] });
 
 // H9.1, B5: onderdeel (uitzondering of vrij)
 const onderdeel = z.object({
@@ -172,6 +204,35 @@ const onderdeel = z.object({
   positie: punt3,
   rotatie: punt3,
   status: z.enum(["uitzondering", "vrij", "verwijderd"]),
+});
+
+// H16.1: een papiersoort van het ontwerp. 27.31, EG1, EG3 (0.9.6): het schema heeft een naam: een eigen module bewaart
+// een kopie van het vouwkarton van haar inzet met hetzelfde schema (de velden en hun volgorde zijn niet veranderd, G22).
+export const papiersoortSchema = z.object({
+  id: z.string(),
+  naam: z.string(),
+  kleur: z.string(),
+  // H16.1, F3
+  soort: z.enum(["papier", "linnen", "vouwkarton"]).optional(),
+  // bouwplan 0.8.7, MD21: gewicht en dikte van vouwkarton
+  gewicht: positief.optional(),
+  dikte: positief.optional(),
+  // K15: linnen op rol (breedte)
+  rol: positief.optional(),
+  // H16.6, PS1: vaste rol in het palet
+  palet: z.enum(["sier1", "sier2", "sier3", "binnen", "linnen"]).optional(),
+  // PB15 (H26): verwijzing naar de papierbibliotheek
+  bibliotheek: z.string().optional(),
+  // SM21 (H5.1): schuine delen samen plaatsen; ontbreekt = aan
+  samenPlaatsen: z.boolean().optional(),
+  vellen: z.array(
+    z.object({
+      breedte: positief,
+      hoogte: positief,
+      aantal: z.number().int().positive(),
+      looprichting: z.enum(["breedte", "hoogte"]).optional(),
+    }),
+  ),
 });
 
 const ontwerpSchema = z.object({
@@ -199,34 +260,7 @@ const ontwerpSchema = z.object({
   // Plan 0.2, 2.3: namen per template; de invoer wordt hieronder per template gecontroleerd.
   parameters: z.record(z.string(), parameter(nietNegatief)),
   papiersoorten: z
-    .array(
-      z.object({
-        id: z.string(),
-        naam: z.string(),
-        kleur: z.string(),
-        // H16.1, F3
-        soort: z.enum(["papier", "linnen", "vouwkarton"]).optional(),
-        // bouwplan 0.8.7, MD21: gewicht en dikte van vouwkarton
-        gewicht: positief.optional(),
-        dikte: positief.optional(),
-        // K15: linnen op rol (breedte)
-        rol: positief.optional(),
-        // H16.6, PS1: vaste rol in het palet
-        palet: z.enum(["sier1", "sier2", "sier3", "binnen", "linnen"]).optional(),
-        // PB15 (H26): verwijzing naar de papierbibliotheek
-        bibliotheek: z.string().optional(),
-        // SM21 (H5.1): schuine delen samen plaatsen; ontbreekt = aan
-        samenPlaatsen: z.boolean().optional(),
-        vellen: z.array(
-          z.object({
-            breedte: positief,
-            hoogte: positief,
-            aantal: z.number().int().positive(),
-            looprichting: z.enum(["breedte", "hoogte"]).optional(),
-          }),
-        ),
-      }),
-    )
+    .array(papiersoortSchema)
     .optional(),
   // K14: "Per lade"
   ladesApart: z.boolean().optional(),
@@ -328,7 +362,9 @@ const ontwerpSchema = z.object({
     .optional(),
 }).superRefine((o, ctx) => {
   // H11: de invoer van de template is verplicht en groter dan 0.
-  for (const naam of INVOER[o.template]) {
+  // 27.31, TO1 (0.9.6): de basis toren van de modulaire doos heeft de invoer van de Bakkentoren (H17.2), niet Li, Wi, Hi
+  const invoer = o.template === "modulair" && o.modulair && BASIS[o.modulair.basis].invoer === "toren" ? INVOER[BASIS[o.modulair.basis].template] : INVOER[o.template];
+  for (const naam of invoer) {
     const par = o.parameters[naam];
     if (!par) ctx.addIssue({ code: "custom", path: ["parameters", naam], params: { fout: "ontbreekt" } });
     else if (par.waarde === 0) // negatief meldt het schema zelf al

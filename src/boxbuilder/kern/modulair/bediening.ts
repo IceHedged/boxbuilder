@@ -55,7 +55,9 @@ export function ladeBovenKeuze(o: Ontwerp, pad: string): Keuze<"boven"> | undefi
 export function basisKeuzes(o: Ontwerp): Keuze<Basis>[] {
   const nu = modulair(o).basis;
   // RP2 (V517): de basissen uit de tabel BASIS, in haar volgorde
-  return BASISSEN.map((b) => keuze(o, "", b, nu === b, { soort: "basis", basis: b }));
+  // 27.31, TO1 (0.9.6, stap C): de basissen met meer rompen (de toren) hebben nog geen chip: de bediening is stap D. Zij
+  // staan in de tabel en in de kern (`pasToe` met het gereedschap Basis); MU40 houdt zijn drie chips
+  return BASISSEN.filter((b) => BASIS[b].rompen === "een" || b === nu).map((b) => keuze(o, "", b, nu === b, { soort: "basis", basis: b }));
 }
 
 /**

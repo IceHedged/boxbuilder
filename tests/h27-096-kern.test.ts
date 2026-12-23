@@ -32,9 +32,9 @@ const met = (o: Ontwerp, g: Gereedschap, pad: string): Ontwerp => {
 const OUD = ["bak", "scharnier", "magneet"];
 
 describe("RP2: de tabel van de basissen", () => {
-  it("heeft precies de drie bestaande basissen, in de volgorde van de keuze (MA2, MU40)", () => {
-    expect(Object.keys(BASIS)).toEqual(OUD);
-    expect([...BASISSEN]).toEqual(OUD);
+  it("heeft de drie bestaande basissen, in de volgorde van de keuze (MA2, MU40), en daarna de toren (TO1), de ladetoren (LO1) en de zwenkniveaus (ZN1, stap C)", () => {
+    expect(Object.keys(BASIS)).toEqual([...OUD, "toren", "ladetoren", "zwenk"]);
+    expect([...BASISSEN]).toEqual([...OUD, "toren", "ladetoren", "zwenk"]);
   });
 
   it("de tabel is een Record over Modulair[\"basis\"]: TypeScript meldt een basis die ontbreekt", () => {
@@ -98,9 +98,10 @@ describe("RP2: de tabel van de basissen", () => {
 });
 
 describe("RP2: de echte functies geven op de voorbeelden wat de tabel zegt", () => {
-  const VOORBEELD = { bak: "leeg", scharnier: "schrijfdoos", magneet: "magneetInzet" } as const satisfies Record<Basis, string>;
+  // de drie bestaande basissen; de toren (TO1) heeft zijn eigen tests in tests/h27-096-toren.test.ts
+  const VOORBEELD = { bak: "leeg", scharnier: "schrijfdoos", magneet: "magneetInzet" } as const;
 
-  for (const basis of BASISSEN) {
+  for (const basis of ["bak", "scharnier", "magneet"] as const) {
     const regel = BASIS[basis];
     const o = voorbeeld(VOORBEELD[basis]);
     describe(`basis ${basis} (${VOORBEELD[basis]})`, () => {
@@ -191,14 +192,25 @@ describe("RP2: de echte functies geven op de voorbeelden wat de tabel zegt", () 
   });
 
   it("MU40: de keuzes van de basis zijn de basissen van de tabel, in haar volgorde", () => {
+    // (stap C: de toren staat in de tabel, maar heeft nog geen chip; de bediening is stap D)
     expect(basisKeuzes(voorbeeld("leeg")).map((k) => k.waarde)).toEqual(OUD);
+    expect(basisKeuzes(voorbeeld("leeg")).map((k) => k.waarde)).toEqual(BASISSEN.filter((b) => BASIS[b].rompen === "een"));
     expect(basisKeuzes(voorbeeld("schrijfdoos")).filter((k) => k.aan).map((k) => k.waarde)).toEqual(["scharnier"]);
   });
 
   it("het bestand weigert een basis die niet in de tabel staat (de nieuwe basissen komen later)", () => {
     const tekst = schrijfOntwerp(voorbeeld("leeg"));
     expect(tekst).toContain('"basis": "bak"');
-    for (const b of ["toren", "zwenk", "ladetoren", "kast"]) expect(leesOntwerp(tekst.replace('"basis": "bak"', `"basis": "${b}"`)).ok).toBe(false);
+    // TO1 (stap C): de toren staat nu in de tabel en wordt gelezen
+    // (de toren vraagt zijn eigen invoer, H17.2: Ab, Db, n; de naam van de basis zelf is geen fout meer)
+    const toren = leesOntwerp(tekst.replace('"basis": "bak"', '"basis": "toren"'));
+    expect(toren.ok ? [] : toren.fouten.filter((f) => f.pad.startsWith("modulair"))).toEqual([]);
+    expect(toren.ok ? [] : toren.fouten.every((f) => f.code === "ontbreekt" && f.pad.startsWith("parameters."))).toBe(true);
+    // LO1 (stap C): ook de ladetoren staat nu in de tabel en wordt gelezen (Li, Wi en Hi van de bak zijn haar invoer)
+    expect(leesOntwerp(tekst.replace('"basis": "bak"', '"basis": "ladetoren"')).ok).toBe(true);
+    // ZN1 (stap C): ook de zwenkniveaus staan nu in de tabel en worden gelezen (Li, Wi en Hi van de doos zijn hun invoer)
+    expect(leesOntwerp(tekst.replace('"basis": "bak"', '"basis": "zwenk"')).ok).toBe(true);
+    for (const b of ["kast", "zwenkniveaus"]) expect(leesOntwerp(tekst.replace('"basis": "bak"', `"basis": "${b}"`)).ok).toBe(false);
   });
 });
 
@@ -265,7 +277,7 @@ describe("RP2: geen stille terugval op de basis in src/boxbuilder", () => {
         .forEach((regel, i) => {
           for (const [naam, re] of VERBODEN) {
             // het type Modulair["basis"] zelf staat in boom.ts (de enige plaats met de namen naast elkaar)
-            if (pad === TYPE && naam === "een eigen lijst van basissen" && /^\s*basis: "bak" \| "scharnier" \| "magneet";$/.test(regel)) continue;
+            if (pad === TYPE && naam === "een eigen lijst van basissen" && /^\s*basis: "bak" \| "scharnier" \| "magneet" \| "toren" \| "ladetoren" \| "zwenk";$/.test(regel)) continue;
             if (re.test(regel)) fout.push(`${pad}:${i + 1} (${naam}): ${regel.trim().slice(0, 120)}`);
           }
         });

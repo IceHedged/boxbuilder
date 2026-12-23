@@ -7,7 +7,7 @@ import { HALVE_MAAN, randMaan, type PlaatRand } from "../../bouwstenen/uitsparin
 import type { Plaat } from "../../bouwstenen/karton";
 import { STROOK_PER_KANT, type LinnenScharnier } from "../../scharnieren";
 import { type CelMaten, klepDikte } from "../cellen";
-import type { Kant } from "../boom";
+import { dekVulling, VULLING, type Kant } from "../boom";
 import { dekGreep, knopMaat, LIPJE } from "../grepen";
 import { type Steun, steunTs } from "../steun";
 import { klepDeel, magneetRand } from "../../bouwstenen/magneet";
@@ -40,6 +40,12 @@ export interface KlepCel {
   /** H27.25, SF1, SF2: de netto maat van de ruimte (de schuifkant, de wand met de opening). */
   netto: { lengte: number; breedte: number };
 }
+
+/** BK3, DK9, KP6: de omslag van het buitenvel van een dek (de standaard van een vrije plaat). */
+export const OMSLAG_DEK = 15;
+/** 27.31, SI1 (0.9.6, V536): de code van de vulling (het blok in 3D en de regel onder Hulpmiddelen) en haar groep. */
+export const VULLING_CODE = "vulling";
+export const GROEP_VULLING = "vulling";
 
 /** KP7: de draaias van een klep per scharnierzijde: de vrije rand gaat omhoog (rechterhand-regel). */
 const KLEP_AS: Record<Kant, Vec3> = { achter: [-1, 0, 0], voor: [1, 0, 0], links: [0, 0, 1], rechts: [0, 0, -1] };
@@ -93,7 +99,8 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
     const d = c.cel.bron.dek!;
     const pl = c.cel.dek!.plaat;
     const ks = deksteunen(c).find((s) => s.scharnier);
-    const sleutel = [d.soort, c.gast, pl.lengte, pl.breedte, dekGreep(d.greep), d.soort === "klep" ? (d.kant ?? "achter") : "", JSON.stringify(knopMaat(d.knop)), ks ? `${ks.lengte}×${ks.hoogte}×${!!ks.richel}` : "", JSON.stringify(d.magneet ?? null), JSON.stringify(d.venster ?? null), d.dikte ?? "", d.dragerDikte ?? "", JSON.stringify(d.klepstop ?? null), ...(d.greep === "duim" ? [d.straal?.waarde ?? HALVE_MAAN] : []), ...(d.acrylspiegel ? [JSON.stringify(d.acrylspiegel)] : [])].join("|");
+    // 27.31, SI1 (0.9.6): een gevuld dek is een eigen soort (alleen met vulling: de sleutel van elk ander dek blijft, G22)
+    const sleutel = [d.soort, c.gast, pl.lengte, pl.breedte, dekGreep(d.greep), d.soort === "klep" ? (d.kant ?? "achter") : "", JSON.stringify(knopMaat(d.knop)), ks ? `${ks.lengte}×${ks.hoogte}×${!!ks.richel}` : "", JSON.stringify(d.magneet ?? null), JSON.stringify(d.venster ?? null), d.dikte ?? "", d.dragerDikte ?? "", JSON.stringify(d.klepstop ?? null), ...(d.greep === "duim" ? [d.straal?.waarde ?? HALVE_MAAN] : []), ...(d.acrylspiegel ? [JSON.stringify(d.acrylspiegel)] : []), ...(dekVulling(d) ? [`vulling${dekVulling(d)}`] : [])].join("|");
     const g = groepen.find((x) => x.sleutel === sleutel);
     if (g) g.cellen.push(c);
     else groepen.push({ sleutel, cellen: [c] });
@@ -134,6 +141,11 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
     const eigenDikte = bron.dikte;
     const td = eigenDikte ?? t;
     const spleet = klepDikte(bron, t) + 1;
+    // 27.31, SI1 (0.9.6, V536): de vulling op de plaat, onder het buitenpapier: 5 binnen de rand, bij een klep 10 vrij
+    // van de scharnierrand; 0 = niet gevuld (G22)
+    const vul = dekVulling(bron);
+    const vulRand = (z: Kant) => (z === kant ? VULLING.scharnier : VULLING.rand);
+    const vulling = vul ? { dikte: vul, lengte: L - vulRand("links") - vulRand("rechts"), breedte: B - vulRand("achter") - vulRand("voor") } : undefined;
     const tsKs = ks0 ? steunTs(ks0, t, p) : ts;
     // KP4, BB8: de strook = de spleet tussen klep en scharniersteun (g − ts) + 2 × 10; lengte = de klep − 4
     const langsX = kant === "achter" || kant === "voor";
@@ -200,6 +212,12 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
         .map((z) => z.id);
       uit.blokken.push(plaatBlok);
       const blokken = [blok];
+      // SI1: de vulling ligt óp de plaat (de plaat ligt zoveel lager, cellen.ts) en gaat met haar mee
+      if (vulling) {
+        const vb: Blok3D = { ...blokTussen(`vulling.${blok}`, VULLING_CODE, GROEP_VULLING, [X0 + vulRand("links"), y0 + td, Z0 + vulRand("achter")], [X0 + L - vulRand("rechts"), y0 + td + vulling.dikte, Z0 + B - vulRand("voor")]), materiaal: "papier", volgt: blok };
+        uit.blokken.push(vb);
+        blokken.push(vb.id);
+      }
       const plaats: KlepPlaats = { pad: c.cel.pad, vak: c.vak, niveau: c.cel.niveau + 1, blok, blokken, dragers };
       // KP4: de scharniersteun, op de plaats van een steun aan de scharnierzijde (MR2, MR12)
       const ks = deksteunen(c).find((s) => s.scharnier);
@@ -313,6 +331,11 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
       soort.exemplaren.push(plaats);
     });
     if (venster) soort.venster = venster;
+    // SI1: de vulling in het plan en bij de hulpmiddelen ("Vulling 106,5 × 99,5 × 3")
+    if (vulling) {
+      soort.vulling = vulling;
+      voegHulpmiddelToe(uit.hulpmiddelen, { code: VULLING_CODE, lengte: vulling.lengte, breedte: vulling.breedte, dikte: vulling.dikte, aantal: n });
+    }
     if (spiegel) soort.acrylspiegel = { vorm: spiegel.vorm, dikte: spiegel.dikte };
     // DK6, KP3: het karton van het dek; KP4: de scharniersteun (MR2: lengte × hoogte)
     // H27.27, VV6: een venster met een vorm: het gat met de vorm (de stuklijst en de aftekentekening volgen de omtrek)
@@ -328,7 +351,8 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
       vlak(`${id}.boven`, "binnen", "vrij-plaat", { Lo: L, Wo: td, Ho: B }, plaatIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["boven", "links", "rechts", "achter", "voor"] })), "plaatBekleden", {
         randen: { boven: "omslag", onder: "omslag" },
         // H27.23, DI3: het recept rekent met de eigen dikte van de klep
-        extra: { ...(eigenDikte !== undefined ? { t: eigenDikte } : {}), plaat: { lengte: L, breedte: B, ...(venster ? { gat: bovenGat(venster) } : {}), ...(duim ? { boog: duim } : {}) } },
+        // 27.31, SI1 (0.9.6, V536): het buitenvel is rondom de dikte van de vulling groter: vel = de plaat + 2 × (de omslag + de vulling)
+        extra: { ...(eigenDikte !== undefined ? { t: eigenDikte } : {}), plaat: { lengte: L, breedte: B, ...(vulling ? { omslag: OMSLAG_DEK + vulling.dikte, vulling: vulling.dikte } : {}), ...(venster ? { gat: bovenGat(venster) } : {}), ...(duim ? { boog: duim } : {}) } },
       }),
       vlak(`${id}.onderzijde`, "binnen", "vrij-plaat", { Lo: L - 4, Wo: td, Ho: B - 4 }, plaatIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["onder"] })), "plaatBekleden", {
         // GP3, V360 (zoals VN3: 1 groter, vooraf uitgesneden): de spiegel ligt 2 binnen de rand; haar boog heeft het
@@ -403,7 +427,8 @@ function vrijeHoek(c: KlepCel, kant: Kant, td: number, spleet: number, p: number
   const dm = c.cel.dek!;
   const y0 = c.oorsprong[1] + dm.basis + dm.top + 2 * p;
   void kant;
-  return Math.min(dm.verlaagd ? klepHoek(c.oorsprong[1] + c.Hr + p - (y0 - p), spleet, td + 2 * p) : KLEP_HOEK, klepSteunHoek(td, p));
+  // 27.31, SI1 (0.9.6): een gevulde klep is met haar vulling dikker (de plaat + de vulling rust tegen de rand van de wand)
+  return Math.min(dm.verlaagd ? klepHoek(c.oorsprong[1] + c.Hr + p - (y0 - p), spleet, td + dekVulling(c.cel.bron.dek) + 2 * p) : KLEP_HOEK, klepSteunHoek(td, p));
 }
 
 /**

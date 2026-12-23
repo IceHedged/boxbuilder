@@ -9,7 +9,7 @@ import { schotDikte } from "../bouwstenen/schotten";
 import { UITSNEDE } from "../bouwstenen/uitsnede";
 import { P, standaardInstellingen, waarde, type Ontwerp, type Vak, type Vakindeling } from "../ontwerp";
 import type { TemplateMelding } from "../templates/type";
-import { ietsBoven } from "./basis";
+import { BASIS, ietsBoven } from "./basis";
 import { alleRuimtes, bakIn, deurIn, inzetIn, ladeIn, niveausVan, plateauIn, ruimteOp, STANDAARD_MODULAIR, wijzigRuimte, type Modulair, type Niveau, type Ruimte } from "./boom";
 import { alleRuimteMaten, doosMatenVan, ruimteCellen, type CelMaten, type RuimteMaten } from "./cellen";
 import { kaderFouten, type Kadercode } from "./kaders";
@@ -483,7 +483,10 @@ function uitkomst(o: Ontwerp): Uitkomst {
   const al = cache.get(o);
   if (al) return al;
   const m = o.modulair ?? STANDAARD_MODULAIR;
-  if (!o.modulair || !heeftVoorwerpMaat(m)) {
+  // 27.31, TO1 (0.9.6): een bak van de toren volgt uit Ab, Db en hb en groeit niet met een voorwerp mee (de maat van
+  // het voorwerp vraagt Li, Wi en Hi, die de toren niet heeft): de toren blijft zoals de invoer hem geeft
+  // LO1 (0.9.6): ook de ladetoren niet: Li, Wi en Hi gelden voor beide rompen, en de maat van het voorwerp kent één ruimte
+  if (!o.modulair || !heeftVoorwerpMaat(m) || BASIS[m.basis].invoer !== "doos" || BASIS[m.basis].rompen !== "een") {
     const u: Uitkomst = { ontwerp: o, vragen: [], meldingen: [], doos: {} };
     cache.set(o, u);
     return u;

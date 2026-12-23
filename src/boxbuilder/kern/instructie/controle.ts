@@ -1132,7 +1132,8 @@ export function bc31(m: Beeldmodel): string[] {
   for (const b of alleBeelden(m)) {
     if (b.vanAchter || b.fout) continue;
     const los = new Set(b.beweging?.actie ?? []);
-    const karton = b.delen.filter((d) => d.blok.materiaal === "karton" && !d.blok.volgt && !d.geest && !los.has(d.blok.id));
+    // 27.31, SI2 (0.9.6, V537): de voetjes tellen mee, ook gekochte: de doos staat op de voetjes (de grens blijft 100 mm²)
+    const karton = b.delen.filter((d) => ((d.blok.materiaal === "karton" && !d.blok.volgt) || d.blok.groep === "voetje") && !d.geest && !los.has(d.blok.id));
     if (!karton.length) continue;
     const punten = karton.flatMap((d) => vlakkenVan(d.vol ?? d.blok).flatMap((v) => v.punten));
     const laag = Math.min(...punten.map((p) => p[1]));

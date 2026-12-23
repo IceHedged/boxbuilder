@@ -46,7 +46,7 @@ const TEGENOVER_KANT: Record<Kant, Kant> = { voor: "achter", achter: "voor", lin
  * op de plaat (acrylspiegel-rand) of raakt zij iets eronder (acrylspiegel-ruimte), dan rekent bouw.ts de doos opnieuw
  * zonder haar (de maat van F of K3 is hier nog niet bekend).
  */
-export const basisSpiegelDikte = (m: Pick<Modulair, "basis" | "deksel" | "acrylspiegel">): number => (m.acrylspiegel && ietsBoven(m) ? spiegelDikte(m.acrylspiegel) : 0);
+export const basisSpiegelDikte = (m: Pick<Modulair, "basis" | "deksel" | "acrylspiegel">): number => (m.acrylspiegel && ietsBoven(m) && dekselPlaat(m) !== undefined ? spiegelDikte(m.acrylspiegel) : 0);
 
 /** SPI1: de acrylspiegel op een plaat: haar vorm (VV1), de omtrek (VV2) en de dikte. */
 export interface SpiegelPlan {

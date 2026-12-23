@@ -119,6 +119,11 @@ export interface VlakExtra {
   /** Kraagdoos: de oude laag-id (H16.3) en de maten (H4). */
   laag?: "buiten-bak" | "buiten-deksel" | "kraag" | "binnenbodem" | "binnen-deksel";
   maten?: Maten;
+  /**
+   * 27.31, LO1 (0.9.6): het vlak "scharnier" noemt per scharnier van de beweging (in haar volgorde) de twee platen van
+   * de strook: de plaat die draait en de vaste plaat. Ontbreekt = de platen het dichtst bij de as (zoals altijd).
+   */
+  strookPlaten?: [string, string][];
   /** F5: welke 3D-blokken welke wand zijn (lengte langs x voor achter en voor, langs z voor links en rechts). */
   wanden?: { achter: string; voor: string; links: string; rechts: string };
   /** H2 punt 5: dekselbak met 3 wanden, kruis zonder arm aan de open kant. */
@@ -166,6 +171,8 @@ export interface VlakExtra {
     lengte: number;
     breedte: number;
     omslag?: number;
+    /** 27.31, SI1 (0.9.6, V536): onder dit vel ligt een laag vulling van deze dikte (de omslag is al zoveel langer); voor de handleiding (drogen zonder gewicht). */
+    vulling?: number;
     inslag?: { rand: "boven" | "onder"; maat: number };
     zonderOmslag?: "links" | "rechts" | "onder" | "boven";
     /**

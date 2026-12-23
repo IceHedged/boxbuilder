@@ -16,8 +16,19 @@ import { gedeeld, groep, type Bouwplan } from "../bouwplan";
 import { binnen, buiten, polyVlak, schuineRand, schuineRanden, type Bekledingsvlak } from "../bekleding/vlakken";
 import { rechthoekDeel, type PolyDeel } from "../bekleding/schuin";
 
-/** H18.1: deuren open tot 110°. */
-const OPEN = 110;
+/** H18.1: deuren open tot 110°. 27.31, LO2 (0.9.6): ook de grootste hoek van een romp van de ladetoren. */
+export const DEUR_OPEN = 110;
+const OPEN = DEUR_OPEN;
+
+/**
+ * BB15, BB16 (besluit gebruiker): het vlak "scharnier" van een deur: per deur twee stroken van linnen, 10 mm op elk vlak:
+ * buiten 10 + t + 10 (om de achterrand van de deurwand op de achterwand van de romp), binnen 2 × 10 (tussen de deurwand
+ * en de zijwand van de romp), elk (de hoogte − 4) lang. 27.31, LO1 (0.9.6, V532): de rompen van de ladetoren scharnieren
+ * met dezelfde stroken aan het middendeel.
+ */
+export function deurScharnierVlak(t: number, hoogte: number, deuren = 2): Bekledingsvlak {
+  return polyVlak("scharnier", "kast", [rechthoekDeel("scharnier", 2 * STROOK_PER_KANT + t, hoogte - 4, [0, 0, 0, 0], deuren), rechthoekDeel("scharnier binnen", 2 * STROOK_PER_KANT, hoogte - 4, [0, 0, 0, 0], deuren)], [], "scharnierMaken");
+}
 
 function bereken(o: Ontwerp): TemplateResultaat {
   const { t } = dikten(o);
@@ -108,7 +119,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
     polyVlak("deur.binnen", "binnen", binnenDelen, binnen("DZL", "DVL", "DZR", "DVR", ...deur.L.filter((id) => id.startsWith("DD")), ...deur.R.filter((id) => id.startsWith("DD"))), "deurenBekleden", { zichtbaar: "open" }),
     // BB15, BB16 (besluit gebruiker): per deur twee stroken, 10 mm op elk vlak: buiten 10 + t + 10 (om de achterrand
     // van de deurwand op de achterwand van de romp), binnen 2 × 10 (tussen de deurwand en de zijwand van de romp)
-    polyVlak("scharnier", "kast", [rechthoekDeel("scharnier", 2 * STROOK_PER_KANT + t, Mh - 4, [0, 0, 0, 0], 2), rechthoekDeel("scharnier binnen", 2 * STROOK_PER_KANT, Mh - 4, [0, 0, 0, 0], 2)], [], "scharnierMaken"),
+    deurScharnierVlak(t, Mh),
   ];
 
   return {

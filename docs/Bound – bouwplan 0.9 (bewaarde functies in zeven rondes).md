@@ -125,7 +125,7 @@ Elke keuze heeft een voorstel. **Zonder antwoord geldt het voorstel.** De gebrui
 | K14 | **De cel neemt de maat van het voorwerp** (F6, MR8). | Aan of uit per vak. Aan: het voorwerp is de eigenaar van de netto maat van het vak (ME), en de doos groeit mee. Een rij neemt de grootste maat van haar vakken. | Eén eigenaar per maat (ME1). |
 | K15 | **Lade in een losse bak** (F2). | De lade opent pas als de bak uit de doos is. De doos krijgt geen opening. | Een opening door twee wanden tegelijk (de bak en de doos) vraagt een eigen constructie. |
 | K16 | **Sierkeuzes** (F11b). | Gevuld deksel, voetjes en etiketvak. De schuine onderplaat is bewaard voor 1.0. | De schuine onderplaat vraagt een schuine wand. Dat hoort bij K3. |
-| K17 | **Zwenkniveaus** (F10a). | Eén vorm: twee bakken boven de doos op twee paar armen, die naar links en naar rechts zwenken (de klassieke naaidoos). De armen zijn drie lagen grijsbord. De draaipunten zijn splitpennen (een hulpmiddel). | De bronnen tonen deze vorm het meest (K14, K23). |
+| K17 | **Zwenkniveaus** (F10a). | Eén vorm: twee bakken boven de doos op twee paar armen, die naar links en naar rechts zwenken (de klassieke naaidoos). De armen zijn drie lagen grijsbord. De draaipunten zijn splitpennen (een hulpmiddel). | De bronnen tonen deze vorm het meest (de bronnen K14 en K23 van de brainstorm 0.8.5, hoofdstuk 15; niet de keuze K14 van dit bouwplan). |
 | K18 | **Welke oude templates omzetten** (F10b). | O1 Vakkenbak, O2 Scharnierdoos, O5 Ladekast (met F3) en de Bakkentoren (met de toren van 0.9.5). De rest krijgt `herzien` (F9). | Deze vier passen in het modulaire model zonder nieuwe soort. |
 | K19 | **Eigen modules** (F10a). | De gebruiker bewaart een cel met haar inhoud als module in de bibliotheek "Eigen modules", met een naam. Slepen in een andere cel past de maten aan. Bewaard in de instellingen van de app, met export en import als JSON. | Zoals de papierbibliotheek (H26). |
 
@@ -300,12 +300,12 @@ De regels hieronder zijn **voorstellen**. In stap B van elke ronde schrijft Clau
 
 | # | Regel | Bron |
 | --- | --- | --- |
-| TO1 | **Toren.** Een nieuwe basis `toren`: de constructie van de Bakkentoren (H17), waarbij elke bak een cel is met een modulaire inhoud. | F10a, I8 |
+| TO1 | **Toren.** Een nieuwe basis `toren`: de constructie van de Bakkentoren (H17), waarbij elke bak een ruimte is met een modulaire inhoud. | F10a, I8 |
 | TO2 | **Modules in de toren:** een klep op de bovenste bak; een lade onderin. De andere regels van H27 gelden per bak. | F10a, I8 |
 | TO3 | **Gelijkheid.** Een toren zonder modules geeft dezelfde delen als de Bakkentoren met dezelfde maten (zoals MG18). | F10a |
 | ZN1 | **Zwenkniveaus** (K17). Een nieuwe basis `zwenk`: een doos met twee losse bakken erop. Elke bak hangt aan twee paar armen. De armen draaien om splitpennen in de wanden van de doos en de bakken. | F10a, I7 |
 | ZN2 | **Armen.** Drie lagen grijsbord, gelijmd (een eigen dikte, DI1), bekleed. Lengte en plaats van de draaipunten: zo dat de bak open naast de doos staat en dicht precies op de doos ligt (een parallellogram). Claude Code rekent het uit in stap B en toont de stand open en dicht als schets. | F10a |
-| ZN3 | **Spel.** Een draaipunt heeft een gat van de doorsnee van de splitpen + 0,5. Te strak is stroef (K14, K23). De splitpennen staan in de stuklijst onder Hulpmiddelen. | F10a |
+| ZN3 | **Spel.** Een draaipunt heeft een gat van de doorsnee van de splitpen + 0,5. Te strak is stroef (de bronnen K14 en K23 van de brainstorm 0.8.5, hoofdstuk 15). De splitpennen staan in de stuklijst onder Hulpmiddelen. | F10a |
 | ZN4 | **Beweging en botsing.** De bakken draaien van dicht naar open. INV5 en KB controleren de baan. | F10a |
 | LO1 | **Ladetoren.** Een nieuwe basis `ladetoren`: twee rompen met lades, die met linnen om een middendeel scharnieren (zoals de deuren van D2). | F10a, I9 |
 | LO2 | De lades van elke romp volgen 27.15 en LK1. De scharnieren volgen DT4. | F10a |

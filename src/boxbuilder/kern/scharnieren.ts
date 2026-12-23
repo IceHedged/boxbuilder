@@ -348,6 +348,14 @@ function strookParen(vlak: Bekledingsvlak, blokken: Blok3D[], beweging: Scharnie
       return [...lijst].filter((b) => langs(b) >= max * 0.5).sort((x, y) => afstandTotAs(x, s.punt, s.as) - afstandTotAs(y, s.punt, s.as))[0];
     };
     const karton = blokken.filter((b) => b.materiaal === "karton");
+    // 27.31, LO1 (0.9.6): het vlak noemt de platen zelf (de romp van de ladetoren: de wand met het scharnier en de
+    // zijwand van het middendeel liggen in één vlak, BB8); een scharnier zonder platen in die lijst heeft geen strook
+    const eigen = vlak.extra?.strookPlaten;
+    if (eigen) {
+      const [pa, pb] = eigen[i] ?? [];
+      if (pa && pb && karton.some((x) => x.id === pa) && karton.some((x) => x.id === pb)) paren.push({ a: pa, b: pb, zijde: "buiten", ...maat, spleet: Math.max(0, maat.breedte - 2 * STROOK_PER_KANT), apart: true, vlak: vlak.id, stap: vlak.stap, draai: s });
+      return;
+    }
     const a = dichtst(karton.filter((b) => bewegend.has(b.id)));
     // de vaste plaat: niet in een ander scharnier en niet in een lade of kap (die schuift; plan 0.6: D2, D7)
     const b = dichtst(karton.filter((b) => !bewegend.has(b.id) && !schuivend.has(b.id) && !beweging.some((x) => x !== s && x.blokken.includes(b.id))));

@@ -37,7 +37,7 @@ export function helftVan(o: Ontwerp, i: number): Helft {
 export const EEN_VAK: Vakindeling = gelijkeIndeling("lengte", [1]);
 
 /** Spiegel in z (scharnierhoek "voor", M9). */
-function spiegelZ(b: Blok3D): Blok3D {
+export function spiegelZ(b: Blok3D): Blok3D {
   const uit: Blok3D = { ...b, min: [b.min[0], b.min[1], -b.max[2] + 0], max: [b.max[0], b.max[1], -b.min[2] + 0] };
   if (b.prisma) {
     const z = b.prisma.as === 1 ? 1 : b.prisma.as === 0 ? 1 : -1;
@@ -46,9 +46,13 @@ function spiegelZ(b: Blok3D): Blok3D {
   return uit;
 }
 
-function bereken(o: Ontwerp): TemplateResultaat {
-  const { t, p } = dikten(o);
-  const meldingen: TemplateMelding[] = [];
+/**
+ * H17.3 (K2, K3, BA1–BA7): de maten van de toren uit de invoer van H17.2: Sx, Sy, het aantal lagen, de bakhoogte hb, de
+ * hoogte H en de afstanden vo, vb en v′. 27.31, TO1 (0.9.6): ook de basis toren van de modulaire doos rekent hiermee (de
+ * ruimte van een torenbak volgt uit Ab, Db en hb); de formules staan alleen hier.
+ */
+export function torenMaten(o: Ontwerp): { c: number; v: number; j: number; Ab: number; Db: number; dak: boolean; achter: boolean; nGevraagd: number; n: number; Sx: number; Sy: number; vo: number; vb: number; vTussen: number; hb: number; H: number } {
+  const { t } = dikten(o);
   const c = afgeleidOf(o, "c", 1);
   const v = afgeleidOf(o, "v", 1);
   const j = afgeleidOf(o, "j", 1);
@@ -59,7 +63,6 @@ function bereken(o: Ontwerp): TemplateResultaat {
   // K3: 2 ≤ n ≤ 12; daarbuiten zet de app n op de grens
   const nGevraagd = Math.round(o.parameters.n!.waarde);
   const n = Math.min(LAGEN.max, Math.max(LAGEN.min, nGevraagd));
-  if (n !== nGevraagd) meldingen.push({ code: "lagen-grens", waarden: { n, min: LAGEN.min, max: LAGEN.max } });
 
   // H17.3: Sx = Ab + c + 2t; Sy = Db + c + 2t
   const Sx = Ab + c + 2 * t;
@@ -94,6 +97,15 @@ function bereken(o: Ontwerp): TemplateResultaat {
       else vTussen = v + over / (n - 1);
     }
   }
+  return { c, v, j, Ab, Db, dak, achter, nGevraagd, n, Sx, Sy, vo, vb, vTussen, hb, H };
+}
+
+function bereken(o: Ontwerp): TemplateResultaat {
+  const { t, p } = dikten(o);
+  const meldingen: TemplateMelding[] = [];
+  const { c: _c, v, j, Ab, Db, dak, achter, nGevraagd, n, Sx, Sy, vo, vb, vTussen, hb, H } = torenMaten(o);
+  void _c;
+  if (n !== nGevraagd) meldingen.push({ code: "lagen-grens", waarden: { n, min: LAGEN.min, max: LAGEN.max } });
   // K3, M1: binnenhoogte hb − t < 20 → waarschuwing
   if (hb - t < BAK_MIN) meldingen.push({ code: "bak-te-laag", waarden: { hb, binnen: hb - t, min: BAK_MIN } });
 
@@ -262,14 +274,19 @@ function bereken(o: Ontwerp): TemplateResultaat {
   };
 }
 
+/** H17.2: standaard D1: Ab = Db = 117, n = 5, dak, H = 160. 27.31, RP6 (0.9.6): ook de standaard van de basis toren. */
+export const BAKKENTOREN_INVOER = { Ab: 117, Db: 117, n: 5, H: 160 } as const;
+/** BA3, B1 (plan 0.8.2): een nieuw ontwerp: onderste en bovenste bak blijven op hun plaats, vo = vb = 1. */
+export const BAKKENTOREN_NIEUW = { meeOnder: 0, meeBoven: 0, vo: 1, vb: 1 } as const;
+
 export const BAKKENTOREN: TemplateInfo = {
   id: "bakkentoren",
   // H17.2: standaard D1: Ab = Db = 117, n = 5, dak, H = 160
-  invoer: { Ab: 117, Db: 117, n: 5, H: 160 },
+  invoer: { ...BAKKENTOREN_INVOER },
   afgeleid: [],
   segmenten: {},
   // BA3, B1 (plan 0.8.2): een nieuw ontwerp: onderste en bovenste bak blijven op hun plaats, vo = vb = 1
-  nieuw: { meeOnder: 0, meeBoven: 0, vo: 1, vb: 1 },
+  nieuw: { ...BAKKENTOREN_NIEUW },
   presets: [
     { id: "d1", parameters: {} },
     // BT-e: D5: Ab = Db = 124, n = 2, deksel, hb = 62 (bakhoogte vast)
@@ -307,7 +324,8 @@ function bouwplan(r: TemplateResultaat, bekleding: Bekledingsvlak[]): Bouwplan {
   return {
     delen,
     samen: [
-      // H17.5, BV5: het linnen scharnier over de volle hoogte komt vóór de buitenbekleding van de helften
+      // H17.5 (N28, H20.9), BV5: het linnen scharnier over de volle hoogte komt op het kale karton, na het skelet (fase 1)
+      // en vóór de buitenbekleding (fase 3) van de helften
       { id: "helftenScharnier", delen: ["helftA", "helftB"], verbinding: "linnen", vlak: "scharnier", fase: { helftA: 1, helftB: 1 }, voor: { helftA: 3, helftB: 3 } },
       // N28, GV1 (plan 0.6.1, correctie van plan 0.6, 6.9): de helften binnen bekleed vóór de bakken erin komen
       { id: "bakkenVerlijmen", delen: ["helftA", "helftB", ...bakDefs.map((d) => d.id)], verbinding: "lijm" },

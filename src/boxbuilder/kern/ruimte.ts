@@ -283,6 +283,37 @@ export interface Scharnier {
   volgorde: number;
   /** MR29, KP7 (bouwplan 0.8.6): de klep van een module: zij opent na het deksel of de kast van de basisdoos. */
   module?: true;
+  /**
+   * 27.31, RP3 (a) (0.9.6, V518): de fase van openen (1 = eerst); de fasen openen na elkaar, in gelijke delen van de
+   * schuif; binnen één fase geldt `volgorde`. Ontbreekt op elk scharnier en elke lade = de code van vóór 0.9.6 (G22).
+   */
+  fase?: number;
+  /**
+   * 27.31, RP3 (c), ZN4 (0.9.6, V518, V530): een scharnier met een ouder waarvan de hoek altijd min de hoek van de ouder
+   * is: het deel blijft recht (de zwenkbak op zijn arm; een arm aan de bak draait zo weer met de eerste arm mee). Het
+   * veld `hoek` en de stand van dit scharnier tellen dan niet. Ontbreekt = een vrij scharnier (G22).
+   */
+  recht?: true;
+}
+
+/**
+ * 27.31, RP3 (c) (0.9.6, V518): de hoeken met de rechte scharnieren ingevuld: de hoek van een scharnier met `recht` is
+ * min de hoek van zijn ouder (ouders eerst). Zonder rechte scharnieren: hetzelfde object (G22).
+ */
+export function rechteHoeken(scharnieren: readonly Scharnier[], hoeken: Record<string, number>): Record<string, number> {
+  if (!scharnieren.some((s) => s.recht)) return hoeken;
+  const perId = new Map(scharnieren.map((s) => [s.id, s]));
+  const uit: Record<string, number> = { ...hoeken };
+  const klaar = new Set<string>();
+  const zet = (s: Scharnier, diepte = 0): number => {
+    if (klaar.has(s.id) || diepte > scharnieren.length) return uit[s.id] ?? 0;
+    klaar.add(s.id);
+    const ouder = s.recht && s.ouder ? perId.get(s.ouder) : undefined;
+    if (ouder) uit[s.id] = -zet(ouder, diepte + 1) + 0;
+    return uit[s.id] ?? 0;
+  };
+  for (const s of scharnieren) zet(s);
+  return uit;
 }
 
 /** Een lade die uitschuift langs een richting. */
@@ -309,6 +340,14 @@ export interface Ladebeweging {
    * het losse deksel ligt in de eindstand buiten haar baan (`dekselMaten`). Ontbreekt = zoals vóór 0.9.5 (G22, V455).
    */
   vrijVanDeksel?: true;
+  /** 27.31, RP3 (a) (0.9.6, V518): de fase van openen, zoals `Scharnier.fase`. */
+  fase?: number;
+  /**
+   * 27.31, RP3 (b), LO2 (0.9.6, V518): de id van het scharnier waarin deze lade zit (de romp van de ladetoren): de lade
+   * schuift eerst in de assen van haar romp (`richting` in de dichte stand) en draait dan met de romp mee. Haar blokken
+   * staan ook in dat scharnier (KB1: elk blok in ten hoogste één scharnier). Ontbreekt = geen.
+   */
+  inScharnier?: string;
 }
 
 /**
@@ -335,7 +374,8 @@ export function scharnierHoeken(scharnieren: Scharnier[], open: number): Record<
  */
 export function blokkenInStand(blokken: Blok3D[], scharnieren: Scharnier[], open: number): Blok3D[] {
   if (open === 0 || scharnieren.length === 0) return blokken;
-  const hoeken = scharnierHoeken(scharnieren, open);
+  // RP3 (c): een recht scharnier volgt zijn ouder
+  const hoeken = rechteHoeken(scharnieren, scharnierHoeken(scharnieren, open));
   const perId = new Map(scharnieren.map((s) => [s.id, s]));
   const vanBlok = new Map<string, Scharnier>();
   for (const s of scharnieren) for (const b of s.blokken) vanBlok.set(b, s);

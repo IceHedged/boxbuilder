@@ -2,6 +2,7 @@
 // een `TemplateResultaat` (met het bouwplan van zijn template) en geeft een lijst fouten als tekst; leeg = goed. De
 // invarianten rekenen niets nieuws uit: ze vergelijken wat de kern al weet (blokken, stuklijst, onderdelen, vlakken,
 // bewegingen, buitenmaat). Geen DOM. Alle maten in mm.
+import { kb5Van } from "./botsing-baan";
 import { VOUWSOORT } from "./bekleding/vouwreeks";
 import { controleerBotsing } from "./botsing";
 import { doos, kruisMetInkeping, overlapMetDozen, overlapVolume, vast } from "./instructie/geometrie";
@@ -214,6 +215,10 @@ function baanFout(actie: Blok3D[], rest: Blok3D[], richting: Vec3, afstand: numb
  *   losse deksel is dan weg, de kast staat open.
  */
 export function inv5(r: TemplateResultaat): string[] {
+  // 27.31, RP4 (0.9.6, V519): een beweging met fasen (de nieuwe basissen) loopt door KB5: de hele baan in de ruimte. De
+  // oude ontwerpen (zonder fasen) lopen door de code hieronder, zoals vóór 0.9.6 (G22, G23)
+  const baan = kb5Van(r);
+  if (baan) return baan.map((b) => `${b.deel}: ${b.a} en ${b.b} botsen (${mm(b.diep)} mm, bij ${mm(b.bij * 100)} %)`);
   const uit: string[] = [];
   const karton = kartonVan(r);
   const open = standBij(r, 1);
@@ -293,7 +298,9 @@ export function inv6(r: TemplateResultaat): string[] {
   // FP1, V449 (0.9.5): de frontplaat ligt óp de wand en steekt d + 2p voor de wand uit, zoals de knop (GP4; die is van
   // papier en telt hier niet mee): de buitenmaat van de doos blijft die van het karton. Dwars op haar dikte blijft zij
   // binnen de doos (FP2: binnen de buitenmaat van die kant); dat toetst INV6 apart. Zonder frontplaat: zoals vóór 0.9.5.
-  const fpIds = new Set((r.modulair?.lades ?? []).flatMap((l) => l.exemplaren.flatMap((e) => (e.frontplaat ? [e.frontplaat] : []))));
+  // 27.31, SI3 (0.9.6, V538): het bord van een etiketvak ligt net zo óp de wand of óp de frontplaat (1 + 2p ervoor):
+  // dezelfde toets als de frontplaat (dwars op zijn dikte binnen de doos). Zonder etiketvak: zoals vóór 0.9.6.
+  const fpIds = new Set([...(r.modulair?.lades ?? []).flatMap((l) => l.exemplaren.flatMap((e) => (e.frontplaat ? [e.frontplaat] : []))), ...r.blokken.filter((b) => b.groep === "etiketvak").map((b) => b.id)]);
   const karton = kartonVan(r).filter((b) => !fpIds.has(b.id));
   if (karton.length === 0) return uit;
   const h = omhulling(karton);

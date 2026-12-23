@@ -304,3 +304,116 @@ describe("LO3, LK2 (MT11, V453): de gelijkheid met de Ladekast (O5) geldt voor e
     });
   }
 });
+
+// LO3, V546, MA8 (d), MR30 (0.9.6, stap C, O-096-6): de gum op de bovenste lade van een reeks, en "Lade erboven" met een
+// vastgezette hoogte die niet meer past.
+describe("LO3, O-096-6: de gum op de bovenste lade van een reeks; Lade erboven valt terug op de afgeleide hoogte", () => {
+  const HOOG = doos(160, 123, 200);
+  /** 2 gewone niveaus en daarboven een reeks van n lades voor (het kader MA8 d is vol: 2 + 1 = 3). */
+  const tweeEnReeks = (n: number): Ontwerp => {
+    let o = stappen(HOOG, [[NIVEAU, "0.0.0"], [NIVEAU, "0.0.1"], [LADE_VOOR, "0.0.2"]]);
+    for (let i = 1; i < n; i++) o = stappen(o, [[BOVEN, `0.0.${i + 1}`]]);
+    return o;
+  };
+  const niveaus = (o: Ontwerp) => o.modulair!.ruimte.inhoud["0.0"]!;
+  const GUM = { soort: "gum" };
+
+  it("2 gewone niveaus en een reeks van 3 lades: het kader telt 3; alleen de bovenste lade weghalen zou 4 geven", () => {
+    const o = tweeEnReeks(3);
+    expect(niveaus(o).length).toBe(5);
+    expect(telNiveaus(doosMaten(o).vakken[0]!.niveaus)).toBe(3);
+    expect(kaderFouten(o).filter((f) => f.code === "niveaus")).toEqual([]);
+    // alleen de lade weg (zoals de gum vóór dit herstel): 2 gewone niveaus, een reeks van 2 en een leeg niveau = 4
+    const alleenLade: Ontwerp = { ...o, modulair: { ...o.modulair!, ruimte: { ...o.modulair!.ruimte, inhoud: { "0.0": niveaus(o).map((n, i) => (i === 4 ? { drager: n.drager!, dek: n.dek! } : n)) } } } };
+    expect(telNiveaus(doosMaten(alleenLade).vakken[0]!.niveaus)).toBe(4);
+    expect(kaderFouten(alleenLade).filter((f) => f.code === "niveaus").map((f) => f.waarden.max)).toEqual([KADERS.niveaus]);
+  });
+
+  it("de gum op de bovenste lade van de reeks haalt de lade, haar dek en het niveau in één stap weg", () => {
+    const o = tweeEnReeks(3);
+    const na = stappen(o, [[GUM, "0.0.4"]]);
+    expect(niveaus(na).length).toBe(4);
+    // de rest van het vak is letterlijk gelijk; het niveau dat nu het bovenste is, heeft geen hoogte (MA5)
+    expect(niveaus(na).slice(0, 3)).toEqual(niveaus(o).slice(0, 3));
+    expect(niveaus(na)[3]).toEqual({ drager: "kort", dek: { soort: "vast" }, module: { soort: "lade", kant: "voor" } });
+    expect(niveaus(na)[3]!.hoogte).toBeUndefined();
+    expect(cellenVan(na).map((c) => !!c.lade)).toEqual([false, false, true, true]);
+    expect(telNiveaus(doosMaten(na).vakken[0]!.niveaus)).toBe(3);
+    expect(kaderFouten(na)).toEqual([]);
+    // het ontwerp van vóór de stap blijft gelijk (MR22)
+    expect(niveaus(o).length).toBe(5);
+    // nog een keer: de reeks van 2 wordt één lade; daarna is het geen reeks meer en haalt de gum alleen de lade weg (MR30)
+    const een = stappen(na, [[GUM, "0.0.3"]]);
+    expect(niveaus(een).map((n) => n.module?.soort)).toEqual([undefined, undefined, "lade"]);
+    const geen = stappen(een, [[GUM, "0.0.2"]]);
+    expect(niveaus(geen).length).toBe(3);
+    expect(niveaus(geen)[2]).toEqual({ drager: "kort", dek: { soort: "vast" } });
+  });
+
+  it("een vastgezette hoogte op het niveau onder de bovenste lade blijft; die van het nieuwe bovenste niveau vervalt (MA5)", () => {
+    let o = tweeEnReeks(3);
+    o = stappen(o, [[{ soort: "hoogte", waarde: 30 }, "0.0.2"], [{ soort: "hoogte", waarde: 30 }, "0.0.3"]]);
+    const na = stappen(o, [[GUM, "0.0.4"]]);
+    expect(niveaus(na).map((n) => n.hoogte?.waarde)).toEqual([niveaus(o)[0]!.hoogte?.waarde, niveaus(o)[1]!.hoogte?.waarde, 30, undefined]);
+  });
+
+  it("breekt het kader niet, dan haalt de gum alleen de lade weg (MR30, ongewijzigd): het dek en het niveau blijven", () => {
+    // een reeks van 3 lades op niveau 1 … 3, zonder gewone niveaus: zonder de bovenste lade 1 + 1 = 2 niveaus
+    const drie = reeks(LK, 3);
+    const na = stappen(drie, [[GUM, "0.0.2"]]);
+    expect(na.modulair!.ruimte.inhoud["0.0"]!.length).toBe(3);
+    expect(na.modulair!.ruimte.inhoud["0.0"]![2]).toEqual({ drager: "kort", dek: { soort: "vast" } });
+    // 1 gewoon niveau en een reeks van 2: zonder de bovenste lade 1 + 1 + 1 = 3: mag
+    let o = stappen(HOOG, [[NIVEAU, "0.0.0"], [LADE_VOOR, "0.0.1"]]);
+    o = stappen(o, [[BOVEN, "0.0.1"]]);
+    const weg = stappen(o, [[GUM, "0.0.2"]]);
+    expect(niveaus(weg).length).toBe(3);
+    expect(niveaus(weg)[2]!.module).toBeUndefined();
+  });
+
+  it("een lade midden in de reeks blijft geweigerd (met reden en remedie); alleen de bovenste op het bovenste niveau gaat in één stap", () => {
+    const o = tweeEnReeks(3);
+    for (const pad of ["0.0.2", "0.0.3"]) {
+      const w = pasToe(o, gr(GUM), pad);
+      expect(isWeigering(w), pad).toBe(true);
+      if (isWeigering(w)) for (const taal of [nl, en] as Record<string, string>[]) for (const k of [w.reden, w.remedie]) expect(taal[k], k).toBeTruthy();
+    }
+    // de reeks onderin met 2 gewone niveaus erboven: de bovenste lade ligt niet op het bovenste niveau: geweigerd
+    const onder = stappen(reeks(HOOG, 3, 20), [[NIVEAU, "0.0.2"], [NIVEAU, "0.0.3"]]);
+    expect(telNiveaus(doosMaten(onder).vakken[0]!.niveaus)).toBe(3);
+    expect(reden(onder, GUM, "0.0.2")).not.toBe("toegestaan");
+  });
+
+  it("Lade erboven neemt de vastgezette hoogte van de reeks over als die past", () => {
+    const o = reeks(ROMP, 4, 26);
+    expect(niveaus(o).map((n) => n.hoogte?.waarde)).toEqual([26, 26, 26, undefined]);
+    expect(niveaus(stappen(o, [[BOVEN, "0.0.3"]])).map((n) => n.hoogte?.waarde)).toEqual([26, 26, 26, 26, undefined]);
+  });
+
+  it("past de vastgezette hoogte niet, dan komt de lade er met de afgeleide hoogte (MR18), zonder weigering", () => {
+    // de romp van LO2: binnen 132 hoog, niveaus 44, 44 en de rest (41,8): een vierde lade met 44 laat 0 over
+    const drie = reeks(ROMP, 3, 44);
+    expect(niveaus(drie).map((n) => n.hoogte?.waarde)).toEqual([44, 44, undefined]);
+    // met de overgenomen hoogte past het niet: het niveau van 44 erbij laat voor de bovenste lade te weinig over (LC6)
+    const metVast: Ontwerp = { ...drie, modulair: { ...drie.modulair!, ruimte: { ...drie.modulair!.ruimte, inhoud: { "0.0": [...niveaus(drie).map((n, i) => (i === 2 ? { ...n, hoogte: par(44) } : n)), { drager: "kort" as const, dek: { soort: "vast" as const }, module: { soort: "lade" as const, kant: "voor" as const } }] } } } };
+    expect(kaderFouten(metVast).length).toBeGreaterThan(0);
+    // het gereedschap valt terug op de afgeleide hoogte: het derde niveau blijft afgeleid
+    const vier = stappen(drie, [[BOVEN, "0.0.2"]]);
+    expect(niveaus(vier).map((n) => n.hoogte?.waarde)).toEqual([44, 44, undefined, undefined]);
+    expect(cellenVan(vier).map((c) => !!c.lade)).toEqual([true, true, true, true]);
+    expect(cellenVan(vier).map((c) => c.ladeGroep?.tot)).toEqual([3, 3, 3, 3]);
+    expect(kaderFouten(vier)).toEqual([]);
+    for (const c of cellenVan(vier)) expect(c.lade!.maten.hoogte).toBeGreaterThanOrEqual(LADE_KADER.hoogte);
+    // de vastgezette niveaus van de reeks zijn niet veranderd
+    expect(niveaus(vier).slice(0, 2)).toEqual(niveaus(drie).slice(0, 2));
+  });
+
+  it("past ook de afgeleide hoogte niet, dan de weigering van de lade (LC6), met reden en remedie", () => {
+    const vier = stappen(reeks(ROMP, 3, 44), [[BOVEN, "0.0.2"]]);
+    const w = pasToe(vier, gr(BOVEN), "0.0.3");
+    expect(isWeigering(w) && w.reden).toBe("weiger.lade.reden");
+    if (isWeigering(w)) for (const taal of [nl, en] as Record<string, string>[]) for (const k of [w.reden, w.remedie]) expect(taal[k], k).toBeTruthy();
+    // de bediening toont dezelfde weigering
+    expect(ladeBovenKeuze(vier, "0.0.3")?.weigering?.reden).toBe("weiger.lade.reden");
+  });
+});

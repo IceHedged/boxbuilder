@@ -13,7 +13,7 @@ import { inzetMaten, type InzetCel, type InzetMaten } from "../bouwstenen/inzet"
 import { BOOG_VV2, omtrekVan, type Punt } from "../bouwstenen/vorm";
 import { OPENING } from "../bouwstenen/opening";
 import { dekselHoogte } from "../templates/o1-vakkenbak";
-import { bakIn, deurIn, FRONTPLAAT_DIKTE, inzetIn, ladeIn, plateauIn, leesPad, maakPad, niveausVan, SEGMENT_DOOS, STANDAARD_MODULAIR, zonderDikteT, type DekSoort, type Deur, type Drager, type DragerSoort, type DragerZijden, type Kant, type Inzet, type Lade, type LosseBak, type Modulair, type Niveau, type Ruimte, type Stap, type VrijGat } from "./boom";
+import { bakIn, dekVulling, deurIn, FRONTPLAAT_DIKTE, inzetIn, ladeIn, plateauIn, leesPad, maakPad, niveausVan, SEGMENT_DOOS, STANDAARD_MODULAIR, zonderDikteT, type DekSoort, type Deur, type Drager, type DragerSoort, type DragerZijden, type Kant, type Inzet, type Lade, type LosseBak, type Modulair, type Niveau, type Ruimte, type Stap, type VrijGat } from "./boom";
 import { losseBakMaten, type CelNetto, type LosseBakMaten } from "./losse-bak";
 import { DEK_PAS, pasregels, STANDAARD_PASREGELS, type Pasregels } from "./pasregels";
 import { knopMaat } from "./grepen";
@@ -27,6 +27,7 @@ import { metVoorwerpMaat } from "./voorwerp-maat";
 import { aanslagVan } from "./module/deurtje";
 import { MAGNEET_CEL } from "./module/klep";
 import { BASIS, ietsBoven, losDeksel } from "./basis";
+import { torenBak } from "./rompen";
 
 export interface NiveauMaat {
   /** Vanaf 0. */
@@ -327,7 +328,9 @@ export function ruimteCellen(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: nu
         // H27.27, SPI3 (b), V370, V381: de acrylspiegel van het deksel van de basisdoos hangt d onder de bovenrand van de
         // wand: een dek eronder (ook een vaste bovenkant, MS6) ligt d lager, zoals een knop; knop en acrylspiegel tellen op.
         // (Een schuifdeksel ligt in zijn sleuf onder de geleider: niet hier.)
-        const lager = knop + (dicht && dek.soort !== "schuif" ? acryl : 0);
+        // 27.31, SI1 (0.9.6, V536): een gevulde klep of een gevuld dekseltje ligt de dikte van de vulling lager (zoals de
+        // knop, KP8): de vulling ligt óp de plaat en komt zo niet boven de rand. Zonder vulling: + 0 (G22)
+        const lager = knop + (dicht && dek.soort !== "schuif" ? acryl : 0) + dekVulling(dek);
         // H27.25, SF2 (V322): een schuifdeksel ligt in de sleuf onder de geleider boven (5, met haar bovenkant gelijk met
         // de wand): de deksteun = de onderkant van de sleuf − p
         const schuif = dek.soort === "schuif";
@@ -1383,9 +1386,12 @@ export function doosMatenVan(o: Ontwerp): RuimteMaten {
   // H27.23, DI6: een eigen dikte gelijk aan t is geen eigen dikte
   const ruimte = zonderDikteT(m0.ruimte, t);
   const m: Modulair = ruimte === m0.ruimte ? m0 : { ...m0, ruimte };
-  const Hi = waarde(o, "Hi");
+  // 27.31, TO1 (0.9.6, V516), RP2: bij de basis toren is de doos van MR16 een bak van de toren: Li, Wi en Hi volgen uit
+  // de invoer van H17.2 (`torenBak`); bij elke andere basis zijn zij de invoer (ongewijzigd)
+  const maat = BASIS[m.basis].invoer === "toren" ? torenBak(o) : { Li: waarde(o, "Li"), Wi: waarde(o, "Wi"), Hi: waarde(o, "Hi") };
+  const Hi = maat.Hi;
   // MR1: netto Li − 2p × Wi − 2p (H11.1), Hr = Hi − p
-  const bak = bouwBak(waarde(o, "Li"), waarde(o, "Wi"), Hi, t, P);
+  const bak = bouwBak(maat.Li, maat.Wi, Hi, t, P);
   // MS8: sl uit het ontwerp (H11.5, standaard 1)
   // KP8 (bouwplan 0.8.6): boven de doos ligt het deksel (basis bak met deksel) of de kast (basis scharnier; MG17: magneet)
   // H27.27, SPI3 (b), V381: de acrylspiegel van het deksel F of K3 (alleen de doos zelf)

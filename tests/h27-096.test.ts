@@ -9,15 +9,30 @@ import { rondKarton } from "../src/boxbuilder/kern/afronden";
 import { bouwBak } from "../src/boxbuilder/kern/bouwstenen/bak";
 import { bouwLade, DIKTE_LUSJE } from "../src/boxbuilder/kern/bouwstenen/lade";
 import { cellenVan, dekPlaat, doosMaten, FRONTPLAAT_OVER, FRONTPLAAT_VOET } from "../src/boxbuilder/kern/modulair/cellen";
-import { pasToe, type Gereedschap, type Weigering } from "../src/boxbuilder/kern/modulair/gereedschap";
+import { pasToe, zetDoosMaat, type Gereedschap, type Weigering } from "../src/boxbuilder/kern/modulair/gereedschap";
 import { kaderFouten, kleinsteNiveauhoogte, LADE_KADER } from "../src/boxbuilder/kern/modulair/kaders";
 import { losseBakMaten } from "../src/boxbuilder/kern/modulair/losse-bak";
 import { LUCHT } from "../src/boxbuilder/kern/modulair/module/gedeeld";
+import { rompNamen, rompOntwerp, rompSoorten, torenBak, zwenkBak } from "../src/boxbuilder/kern/modulair/rompen";
+import { vrijeHoogte } from "../src/boxbuilder/kern/modulair/toren";
+import { kb5Van, KB5_GRENS, KB5_STAP } from "../src/boxbuilder/kern/botsing-baan";
+import { invarianten } from "../src/boxbuilder/kern/invarianten";
+import { FRONTPLAAT_DIKTE, VULLING as VULLING_KERN, ZWENK } from "../src/boxbuilder/kern/modulair/boom";
+import { ladetorenMaten, ladetorenStand, ladeUitsteek } from "../src/boxbuilder/kern/modulair/ladetoren";
+import { armAfstand, zwenkFouten, zwenkKleinsteLengte, zwenkMaten, zwenkPlaats, zwenkStand } from "../src/boxbuilder/kern/modulair/zwenk";
+import { omhulling } from "../src/boxbuilder/kern/ruimte";
+import { standBij, standVan } from "../src/boxbuilder/kern/stand";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
+import { voorbeeldRomp } from "../src/boxbuilder/kern/modulair/voorbeeld-rompen";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { STROOK_PER_KANT } from "../src/boxbuilder/kern/scharnieren";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { LAGEN } from "../src/boxbuilder/kern/templates/bakkentoren";
+import { uitslagenPerVlak } from "../src/boxbuilder/kern/bekleding/uitslagen";
+import { handleidingBlokken, handleidingVlakken } from "../src/boxbuilder/kern/handleiding";
+import { voetjesPlaatsen, vullingMaat, vullingVel } from "../src/boxbuilder/kern/modulair/sier";
+import { bewaarAlsModule, leesModules, meldingSleutels, MODULE_BESTAND, MODULE_MAP, MODULE_VERSIE, plaatsModule, type EigenModule } from "../src/boxbuilder/kern/modulair/eigen-module";
+import nlTeksten from "../src/i18n/nl.json";
 
 describe("27.31 en 27.32: opbouw, stand 0.9.6, besluiten en G25", () => {
   const heel = readFileSync("docs/Boxbuilder – bekleedregels kartonnage.md", "utf8");
@@ -1286,6 +1301,20 @@ describe("27.31 EG-SI: eigen modules (EG1–EG3) en sierkeuzes (SI1–SI3), elk 
     expect(naaiCel.hoogte).toBeUndefined();
     expect(v).toContain(`de drager (${naaiCel.drager}) van niveau 2 gaat niet mee; niveau 2 heeft geen eigen hoogte (het is de rest boven niveau 1 van ${g(onder.hoogte!)}).`);
     expect(getal("V533")).toBe("–");
+    // EG1, de echte kern (stap C): `bewaarAlsModule` bewaart de bak met lussen en zijn ruimte en onthoudt dezelfde maat;
+    // de drager gaat niet mee en de melding `moduleNietMee` zegt dat
+    const bewaard = bewaarAlsModule(naai, "0.0.1", "Bak met lussen");
+    if ("reden" in bewaard) throw new Error(bewaard.reden);
+    const m = bewaard.module;
+    expect(v).toContain(`de module "${m.naam}" bewaart de bak en zijn ruimte`);
+    expect(v).toContain(`en de maat ${maat(m.maat.lengte, m.maat.breedte, m.maat.hoogte)}`);
+    expect([m.maat.lengte, m.maat.breedte, m.maat.hoogte]).toEqual([r6(n.lengte), r6(n.breedte), r6(n.hoogte)]);
+    expect(m.cel).toEqual({ module: naaiCel.bak!.bron });
+    expect(m.cel.module?.soort === "bak" && m.cel.module.lussen && m.cel.module.ruimte !== undefined).toBe(true);
+    expect(m.cel).not.toHaveProperty("drager");
+    expect(m.cel).not.toHaveProperty("hoogte");
+    expect(bewaard.meldingen).toEqual([{ code: "moduleNietMee", delen: ["drager", "papier"], waarden: { naam: "Bak met lussen", aantal: 2 } }]);
+    expect(rij(h2731, "EG1")).toContain("(`moduleNietMee`)");
   });
 
   it("EG2: 'Bak met lussen' in de enige cel van de Lege basisdoos (199,6 × 129,6 × 69,8): de bak wordt binnen 193 × 123 × 66,5", () => {
@@ -1317,6 +1346,27 @@ describe("27.31 EG-SI: eigen modules (EG1–EG3) en sierkeuzes (SI1–SI3), elk 
     expect(rij(heel, "MR26")).toContain("Een cel raakt een buitenwand als er geen ander vak tussen de cel en die wand ligt");
     expect(rij(h2731, "EG2")).toContain("`moduleCelVol`");
     expect(getal("V534")).toBe("–");
+    // EG2, de echte kern (stap C): `plaatsModule` speelt de gereedschappen na; de bak in de cel van de Lege basisdoos
+    // heeft dezelfde maten als het voorbeeld
+    const bewaard = bewaarAlsModule(naai, "0.0.1", "Bak met lussen");
+    if ("reden" in bewaard) throw new Error(bewaard.reden);
+    const geplaatst = plaatsModule(leeg, bewaard.module, "0.0.0");
+    if ("reden" in geplaatst) throw new Error(geplaatst.reden);
+    const bak = cel(geplaatst, "0.0.0").bak!;
+    expect([bak.maten.Li, bak.maten.Wi, bak.maten.Hi]).toEqual([m.Li, m.Wi, m.Hi]);
+    expect(v).toContain(`de bak wordt binnen ${maat(bak.maten.Li, bak.maten.Wi, bak.maten.Hi)}`);
+    expect(bak.bron.lussen).toBe(true);
+    // een cel die niet leeg is: `moduleCelVol` met de reden en de remedie van de regel
+    const vol = plaatsModule(geplaatst, bewaard.module, "0.0.0");
+    expect(vol).toEqual({ reden: "weiger.moduleCelVol.reden", remedie: "weiger.moduleCelVol.remedie" });
+    const nlTekst = nlTeksten as Record<string, string>;
+    expect(rij(h2731, "EG2")).toContain(`reden "${nlTekst["weiger.moduleCelVol.reden"]!.replace(/\.$/, "")}", remedie "${nlTekst["weiger.moduleCelVol.remedie"]!.replace(/\.$/, "")}"`);
+    // een module met een lade voor in een cel die de voorwand niet raakt (het middelste vak van 3 × 3): de reden van de lade
+    const lade: EigenModule = { id: "module-2", naam: "Lade voor", maat: { lengte: 100, breedte: 100, hoogte: 30 }, cel: { module: { soort: "lade", kant: "voor" }, dek: { soort: "vast" } } };
+    const rooster = pasToe(leeg, { soort: "indeling", vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [0, 1, 2].map(() => ({ aandeel: 1, vakken: [{ aandeel: 1 }, { aandeel: 1 }, { aandeel: 1 }] })) } }, "") as Ontwerp;
+    const geweigerd = plaatsModule(rooster, lade, "1.1.0");
+    expect(geweigerd).toEqual(pasToe(rooster, { soort: "lade", kant: "voor" }, "1.1.0"));
+    expect(geweigerd).toMatchObject({ reden: "weiger.ladeBuitenwand.reden" });
   });
 
   it("EG3: modules.json met versie 1 en 2 modules, de tweede kapot: 1 module en de melding '1 module is niet gelezen'", () => {
@@ -1331,6 +1381,19 @@ describe("27.31 EG-SI: eigen modules (EG1–EG3) en sierkeuzes (SI1–SI3), elk 
     expect(v).toContain(`de app toont ${goed} module en de melding "${kapot} module is niet gelezen"`);
     expect(rij(h2731, "EG3")).toContain("`Documenten\\Bound\\Boxbuilder\\Modules\\modules.json`");
     expect(getal("V535")).toBe(`versie ${versie}`);
+    // EG3, de echte kern (stap C): `leesModules` leest het bestand van het voorbeeld: 1 module en de melding
+    expect(MODULE_VERSIE).toBe(versie);
+    expect(rij(h2731, "EG3")).toContain(`\`Documenten\\${[...MODULE_MAP, MODULE_BESTAND].join("\\")}\``);
+    const bewaard = bewaarAlsModule(naai, "0.0.1", "Bak met lussen");
+    if ("reden" in bewaard) throw new Error(bewaard.reden);
+    const bestand = JSON.stringify({ versie, modules: [bewaard.module, { id: "module-2", naam: "Kapot", cel: { module: { soort: "onbekend" } } }] });
+    const gelezen = leesModules(bestand);
+    expect(gelezen.versie).toBe(versie);
+    expect(gelezen.modules).toHaveLength(goed);
+    expect(gelezen.overgeslagen).toHaveLength(kapot);
+    expect(gelezen.modules).toEqual([bewaard.module]);
+    expect(gelezen.meldingen).toEqual([{ code: "moduleNietGelezen", waarden: { aantal: kapot, reden: "module" } }]);
+    expect(v).toContain(`de melding "${(nlTeksten as Record<string, string>)[meldingSleutels(gelezen.meldingen[0]!).tekst]!.replace(/\.$/, "")}" (\`moduleNietGelezen\`)`);
   });
 
   it("SI1: de klep van TO2 (116,5 × 114,5, omslag 15) met vulling 3: vulling 106,5 × 99,5, vel 152,5 × 150,5, deksteunen 53,5", () => {
@@ -1451,5 +1514,443 @@ describe("27.31 EG-SI: eigen modules (EG1–EG3) en sierkeuzes (SI1–SI3), elk 
     expect([m0, m1]).toEqual([97, 167]);
     expect(m0 < lus[1] + ETIKET_AFSTAND && m1 > lus[0] - ETIKET_AFSTAND).toBe(true);
     expect(lus[0] - ETIKET_AFSTAND - klein.b).toBeGreaterThanOrEqual(ETIKET_AFSTAND);
+  });
+});
+
+// Stap C: de voorbeelden van RP1, RP5, RP6 en TO1–TO3 hierboven zijn nagerekend met de formule van de regel; hier geeft
+// de ECHTE kern (basis toren, `modulair.rompen`) dezelfde getallen. Meer tests per onderwerp: tests/h27-096-rompen.test.ts
+// en tests/h27-096-toren.test.ts.
+describe("27.31, stap C: de echte kern geeft de getallen van de voorbeelden (RP1, RP5, RP6, TO1–TO3)", () => {
+  const isW = (x: unknown): x is Weigering => typeof x === "object" && x !== null && "reden" in x && "remedie" in x;
+  const doe = (o: Ontwerp, g: Gereedschap, pad: string): Ontwerp => {
+    const x = pasToe(o, g, pad);
+    if (isW(x)) throw new Error(`weigering: ${x.reden}`);
+    return x;
+  };
+  const nee = (o: Ontwerp, g: Gereedschap, pad: string): Weigering => {
+    const x = pasToe(o, g, pad);
+    if (!isW(x)) throw new Error("geen weigering");
+    return x;
+  };
+  const BTA = voorbeeldRomp("toren");
+  const BTE = voorbeeldRomp("torenDeksel");
+
+  it("RP1: BT-a heeft 5 rompen; de cel van bak 3 is laag3~0.0.0; een cel in een losse bak in bak 2 van BT-e is laag2~0.0.0/0.0.0", () => {
+    expect(rompNamen(BTA)).toEqual(["laag1", "laag2", "laag3", "laag4", "laag5"]);
+    expect(berekenTemplate(BTA).modulair!.cellen.map((c) => c.pad)).toEqual(["0.0.0", "laag2~0.0.0", "laag3~0.0.0", "laag4~0.0.0", "laag5~0.0.0"]);
+    const o = doe(BTE, { soort: "bak" }, "laag2~0.0.0");
+    const cel = berekenTemplate(o).modulair!.cellen.find((c) => c.pad === "laag2~0.0.0/0.0.0");
+    expect(cel?.diepte).toBe(1);
+  });
+
+  it("RP5: BT-a zonder modules: één soort Bak (× 5), A × 5, B × 10, C × 10; met iets eigens in bak 1: Bak 1 en Bak (× 4)", () => {
+    expect(rompSoorten(BTA).map((s) => s.rompen.length)).toEqual([5]);
+    const k = berekenTemplate(BTA).karton;
+    expect(["A", "B", "C"].map((c) => k.find((x) => x.code === c)!.aantal)).toEqual([5, 10, 10]);
+    const o = doe(BTA, { soort: "vakken", bewerking: { soort: "vak-erbij", rij: 0 } }, "");
+    expect(rompSoorten(o).map((s) => [s.rompen.length, s.eigen])).toEqual([[1, true], [4, false]]);
+  });
+
+  it("RP6: de Naaidoos naar de toren: 2 vakken in laag 1, netto 112,1 × 112,1, Hr = 27,8; het niveau van 48 past niet en het wisselen gaat door", () => {
+    const o = doe(voorbeeld("naaidoos"), { soort: "basis", basis: "toren" }, "");
+    const d = doosMaten(o);
+    expect([d.vakken.length, Math.round(d.netto.lengte * 10) / 10, Math.round(d.netto.breedte * 10) / 10, Math.round(d.Hr * 10) / 10]).toEqual([2, 112.1, 112.1, 27.8]);
+    expect(berekenTemplate(o).meldingen.some((m) => m.code === "toren-kader-hoogte")).toBe(true);
+    expect(nee(doe(BTE, { soort: "bak" }, "laag2~0.0.0"), { soort: "basis", basis: "bak" }, "").reden).toBe("weiger.basisRompen.reden");
+  });
+
+  it("TO1: BT-a 112,5 × 112,5 × 28, netto 112,1, Hr 27,8, één niveau; BT-e netto 119,1, Hr 59,8, twee niveaus (29 en 31,1 – de regel; de kern: zie open)", () => {
+    expect(torenBak(BTA)).toEqual({ Li: 112.5, Wi: 112.5, Hi: 28 });
+    expect(torenBak(BTE)).toEqual({ Li: 119.5, Wi: 119.5, Hi: 60 });
+    expect(doosMaten(BTE).Hr).toBeCloseTo(59.8, 9);
+    expect(nee(BTA, { soort: "niveau" }, "0.0.0").remedie).toBe("weiger.torenKaderHoogte.remedie");
+    const twee = doosMaten(doe(BTE, { soort: "niveau" }, "0.0.0")).vakken[0]!.niveaus;
+    expect(twee).toHaveLength(2);
+    // TO1: de twee niveaus van BT-e: 29 (vastgezet door het gereedschap) en 31,1 netto erboven
+    expect([twee[0]!.hoogte, Math.round(twee[1]!.netto.hoogte * 10) / 10]).toEqual([29, 31.1]);
+  });
+
+  it("TO2: (a) BT-a klep op bak 5: geweigerd; BT-e klep op bak 2: 116,5 × 114,5; (b) de lade alleen voor in bak 1; (c) BT-a losse bak in bak 2: 38,5 > 32", () => {
+    expect(nee(BTA, { soort: "dek", dek: { soort: "klep" } }, "laag5~0.0.0").reden).toBe("weiger.torenKlepDak.reden");
+    const klep = doe(BTE, { soort: "dek", dek: { soort: "klep", kant: "achter" } }, "laag2~0.0.0");
+    const bak2 = doosMaten(rompOntwerp(klep, "laag2"));
+    expect(bak2.vakken[0]!.niveaus[0]!.dek).toBeDefined();
+    const plaat = dekPlaat("klep", "achter", bak2.netto.lengte, bak2.netto.breedte, 2, 0.2);
+    expect([plaat.lengte, plaat.breedte]).toEqual([116.5, 114.5]);
+    // de deksteunen 56,5 hoog (59,8 − 0,5 − 2,4 − 0,2 = 56,7 → 56,5)
+    expect(bak2.vakken[0]!.niveaus[0]!.dek!.top).toBe(56.5);
+    const dicht = doe(BTE, { soort: "dek", dek: { soort: "vast" } }, "0.0.0");
+    expect(nee(dicht, { soort: "lade", kant: "links" }, "0.0.0").reden).toBe("weiger.torenLadeWand.reden");
+    expect(isW(pasToe(dicht, { soort: "lade", kant: "voor" }, "0.0.0"))).toBe(false);
+    // TO2 (b): BT-e: deksteun 56,5; het ladevak 114,3 breed en 56,7 hoog, D = 121,5; lade 112,5 × 55 × 119,5; de
+    // voorwand van bak 1 (123,5 × 62) is helemaal opening (de strook van 3 vervalt)
+    const ladeE = doosMaten(doe(BTE, { soort: "lade", kant: "voor" }, "0.0.0")).vakken[0]!.niveaus[0]!;
+    const r1 = (x: number) => Math.round(x * 10) / 10;
+    expect(ladeE.dek!.top).toBe(56.5);
+    expect([r1(ladeE.lade!.vak.lengte), r1(ladeE.lade!.vak.hoogte), r1(ladeE.lade!.vak.diepte)]).toEqual([114.3, 56.7, 121.5]);
+    expect([ladeE.lade!.maten.lengte, ladeE.lade!.maten.hoogte, ladeE.lade!.maten.diepte]).toEqual([112.5, 55, 119.5]);
+    expect([ladeE.lade!.wand, ladeE.lade!.opening, ladeE.lade!.strookBoven]).toEqual([{ lengte: 123.5, hoogte: 62 }, { z0: 0, z1: 62 }, 0]);
+    // TO2 (b): BT-a (hb 30): deksteun 24,5; lade 105,5 × 23 × 112,5; ook hier is de voorwand helemaal opening
+    const ladeA = doosMaten(doe(BTA, { soort: "lade", kant: "voor" }, "0.0.0")).vakken[0]!.niveaus[0]!;
+    expect(ladeA.dek!.top).toBe(24.5);
+    expect([ladeA.lade!.maten.lengte, ladeA.lade!.maten.hoogte, ladeA.lade!.maten.diepte]).toEqual([105.5, 23, 112.5]);
+    expect([ladeA.lade!.opening, ladeA.lade!.strookBoven]).toEqual([{ z0: 0, z1: 30 }, 0]);
+    // TO2 (c): de losse bak in bak 2 van BT-a is binnen 105,5 × 105,5 × 24,5 (karton 26,5 hoog)
+    const metBak: Ontwerp = { ...BTA, modulair: { ...BTA.modulair!, rompen: { laag2: { ruimte: { ...BTA.modulair!.ruimte, inhoud: { "0.0": [{ module: { soort: "bak", ruimte: BTA.modulair!.ruimte } }] } } } } } };
+    const los = doosMaten(rompOntwerp(metBak, "laag2")).vakken[0]!.niveaus[0]!.bak!.maten;
+    expect([los.Li, los.Wi, los.Hi, los.bak.karton.hoogte]).toEqual([105.5, 105.5, 24.5, 26.5]);
+    const w = nee(BTA, { soort: "bak" }, "laag2~0.0.0");
+    expect([w.reden, w.waarden?.nodig, w.waarden?.vrij]).toEqual(["weiger.torenVrijeHoogte.reden", 38.5, 32]);
+    expect(vrijeHoogte(BTA, 2)).toBeCloseTo(32, 9);
+  });
+
+  it("TO3: BT-a als toren geeft de uitvoer van de kaart Bakkentoren: WL 122 × 160, WK 118 × 160, buitenmaat 122 × 122 × 160", () => {
+    const oud = berekenTemplate(nieuwOntwerpVan("bakkentoren", "nl", "d1"));
+    const nieuw = berekenTemplate(BTA);
+    for (const k of ["karton", "bekleding", "blokken", "buitenmaat", "afgeleid", "scharnieren", "sluiting", "lagen", "segmenten"] as const) expect(nieuw[k], k).toEqual(oud[k]);
+    expect(nieuw.buitenmaat).toEqual({ lengte: 122, breedte: 122, hoogte: 160 });
+  });
+});
+
+// H27, 27.31 (stap C): de ladetoren in de echte kern. De voorbeelden van LO1–LO3 zijn hierboven met de formules van de
+// regels nagerekend; hier geeft de kern (de basis ladetoren, kern/modulair/ladetoren.ts) dezelfde getallen. De opbouw
+// (standen, beweging, KB5, weigeringen, stuklijst) staat in tests/h27-096-ladetoren.test.ts.
+describe("27.31, stap C: de echte kern geeft de getallen van de voorbeelden van de ladetoren (LO1–LO3, RP3–RP5)", () => {
+  const isW = (x: unknown): x is Weigering => typeof x === "object" && x !== null && "reden" in x && "remedie" in x;
+  const doe = (o: Ontwerp, g: Gereedschap, pad: string): Ontwerp => {
+    const x = pasToe(o, g, pad);
+    if (isW(x)) throw new Error(`weigering: ${x.reden}`);
+    return x;
+  };
+  const r3 = (x: number) => Math.round(x * 1000) / 1000;
+  const LT = voorbeeldRomp("ladetoren");
+  const R = berekenTemplate(LT);
+  const plan = R.modulair!.ladetoren!;
+  const regel = (codes: string[], r = R) => r.karton.filter((k) => codes.includes(k.code)).map((k) => [k.code, k.lengte, k.breedte, k.aantal]);
+  /** Een ladetoren met `n` lades voor per romp, met het gereedschap Lade "boven elkaar"; de onderste n − 1 op `hoogte`. */
+  const metLades = (n: number, hoogte: number): Ontwerp => {
+    let o = doe(voorbeeld("leeg"), { soort: "basis", basis: "ladetoren" }, "");
+    for (const romp of ["", "rompRechts~"]) {
+      o = doe(o, { soort: "lade", kant: "voor" }, `${romp}0.0.0`);
+      o = doe(o, { soort: "lade", boven: true }, `${romp}0.0.0`);
+      o = doe(o, { soort: "hoogte", waarde: hoogte }, `${romp}0.0.0`);
+      for (let i = 1; i < n - 1; i++) o = doe(o, { soort: "lade", boven: true }, `${romp}0.0.${i}`);
+    }
+    return o;
+  };
+
+  it("LO1: de romp: karton 104 × 84 × 134, bekleed 104,4 × 84,4 × 134,2; de naad 2 × 0,6 + 1 = 2,2 en met een knop van 10: 21,4", () => {
+    const m = ladetorenMaten(LT);
+    expect(m.romp.karton).toEqual({ lengte: 104, breedte: 84, hoogte: 134 });
+    expect([m.romp.bekleed.lengte, m.romp.bekleed.breedte, m.romp.bekleed.hoogte].map(r3)).toEqual([104.4, 84.4, 134.2]);
+    expect([ladeUitsteek(LT), m.naadFormule, plan.naadFormule]).toEqual([DIKTE_LUSJE, 2.2, 2.2]);
+    // LO1: een knop van 10 op één lade: wat het verst uitsteekt is 10 + p; de naad 2 × 10,2 + 1
+    const knop = doe(LT, { soort: "greep", greep: "knop" }, "rompRechts~0.0.3");
+    expect([ladeUitsteek(knop), ladetorenMaten(knop).naadFormule]).toEqual([10.2, 21.4]);
+    // LO1: een frontplaat (dikte 3) met een lusje: 3 + 2p + 0,6 = 4 → de naad 9
+    const front = doe(LT, { soort: "frontplaat", aan: true }, "0.0.0");
+    expect([FRONTPLAAT_DIKTE, ladeUitsteek(front), ladetorenMaten(front).naadFormule]).toEqual([3, 4, 9]);
+    expect(kb5Van(berekenTemplate(front))).toEqual([]);
+    // LO1 (het derde getal van het voorbeeld, toegevoegd bij de controle): een frontplaat van 3 met een knop van 10 op
+    // dezelfde lade: 3,4 + 10,2 = 13,6 → de naad 2 × 13,6 + 1 = 28,2
+    const frontKnop = doe(front, { soort: "greep", greep: "knop" }, "0.0.0");
+    expect([ladeUitsteek(frontKnop), ladetorenMaten(frontKnop).naadFormule]).toEqual([13.6, 28.2]);
+  });
+
+  it("LO1: het middendeel 170,6 → 171 breed, 60 diep, 134 hoog: A 167 × 130, B 171 × 60 (2×), C 130 × 60 (2×); de naad is 2,6", () => {
+    expect(plan.midden).toEqual({ breed: 171, diep: 60, hoog: 134 });
+    expect(regel(["NA", "NB", "NC"])).toEqual([["NA", 167, 130, 1], ["NB", 171, 60, 2], ["NC", 130, 60, 2]]);
+    expect([plan.naad, plan.c]).toEqual([2.6, 1]);
+    // het middendeel is de bouwsteen bak (H11.1) op zijn kant: dezelfde platen
+    const bak = bouwBak(171 - 4, 134 - 4, 60 - 2, 2, 0.2);
+    expect([[bak.A.lengte, bak.A.breedte], [bak.B.lengte, bak.B.breedte], [bak.C.lengte, bak.C.breedte]]).toEqual(regel(["NA", "NB", "NC"]).map((k) => [k[1], k[2]]));
+  });
+
+  it("LO1: dicht 171,4 × 165,6 × 134,4 en open 382,2 breed (bekleed); de blokken in de ruimte geven dezelfde maat", () => {
+    expect(plan.dicht).toEqual({ breed: 171.4, diep: 165.6, hoog: 134.4 });
+    expect(plan.open).toEqual({ breed: 382.2 });
+    // de buitenmaat van het karton (dicht): de beklede maat − 2p (de hoogte: het middendeel 134 + 2p)
+    expect(R.buitenmaat).toEqual({ lengte: 171, breedte: 165.2, hoogte: 134 });
+    const karton = (stand: "dicht" | "open") => omhulling(standVan(R, ladetorenStand(R, stand)).filter((b) => b.materiaal === "karton"));
+    const dicht = karton("dicht");
+    expect([0, 2, 1].map((i) => r3(dicht.max[i]! - dicht.min[i]! + 0.4))).toEqual([171.4, 165.6, 134.4]);
+    const open = karton("open");
+    expect(r3(open.max[0] - open.min[0] + 0.4)).toBe(382.2);
+  });
+
+  it("LO1: de scharnierstroken volgen D2 (BB15, BB16): buiten 22 × 130 en binnen 20 × 130, elk 2×", () => {
+    expect(plan.stroken).toEqual({ buiten: { breedte: 2 * STROOK_PER_KANT + 2, lengte: 130 }, binnen: { breedte: 2 * STROOK_PER_KANT, lengte: 130 }, aantal: 2 });
+    const vlak = R.bekleding.find((v) => v.id === "scharnier")!;
+    expect(vlak.extra!.polygonen!.map((d) => [d.punten[2]![0], d.punten[2]![1], d.aantal])).toEqual([[22, 130, 2], [20, 130, 2]]);
+    expect(R.linnenScharnieren!.map((s) => [s.breedte, s.lengte])).toEqual([[22, 130], [22, 130]]);
+  });
+
+  it("LO2: 3 lades voor per romp (niveaus 44, 44 en de rest): lades 98 × 40 × 80, 6 stuks; ladeplanken en bovenplaat 99,5 × 81,5, 6 stuks", () => {
+    const o = metLades(3, 44);
+    const cellen = cellenVan(rompOntwerp(o, "rompRechts"));
+    expect(cellen.map((x) => Math.round(x.netto.hoogte * 1e6) / 1e6)).toEqual([41.5, 41.5, 41.8]);
+    const r = berekenTemplate(o);
+    expect(regel(["LB1", "LV1", "LZ1", "LG1"], r)).toEqual([["LB1", 94, 76, 6], ["LV1", 98, 40, 12], ["LZ1", 76, 40, 12], ["LG1", 99.5, 81.5, 6]]);
+    expect(r.lades!.length).toBe(6);
+    // LO1: het middendeel hangt niet van het aantal lades af
+    expect(regel(["NA", "NB", "NC"], r)).toEqual(regel(["NA", "NB", "NC"]));
+    expect(invarianten(r)).toEqual([]);
+  });
+
+  it("LO3, V546: het voorbeeld Ladetoren: 5 lades per romp: lades 98 × 22 × 80 (4 per romp) en 98 × 24,5 × 80; samen 10 lades, 8 ladeplanken en 2 bovenplaten van 99,5 × 81,5", () => {
+    // het voorbeeld is hetzelfde ontwerp als met het gereedschap Lade "boven elkaar" (het niveau en de lade in één stap)
+    expect(metLades(5, 26).modulair).toEqual(LT.modulair);
+    expect(regel(["LB1", "LV1", "LZ1", "LB2", "LV2", "LZ2", "LG1"])).toEqual([
+      ["LB1", 94, 76, 8], ["LV1", 98, 22, 16], ["LZ1", 76, 22, 16],
+      ["LB2", 94, 76, 2], ["LV2", 98, 24.5, 4], ["LZ2", 76, 24.5, 4],
+      ["LG1", 99.5, 81.5, 10],
+    ]);
+    expect(R.lades!.length).toBe(10);
+    expect(R.modulair!.cellen.length).toBe(10);
+    expect(R.blokken.filter((b) => b.code === "LG1").length).toBe(10);
+    expect(rompSoorten(LT).length).toBe(1);
+    expect(kaderFouten(rompOntwerp(LT, "rompRechts"))).toEqual([]);
+    expect(R.meldingen).toEqual([]);
+    expect(invarianten(R)).toEqual([]);
+  });
+
+  it("LO2: de romp draait 90° open, ten hoogste 110°; een lade schuift pas als haar romp open is (RP3); `ladeTorenWand`", () => {
+    expect(R.scharnieren!.map((s) => Math.round((s.hoek * 180) / Math.PI))).toEqual([90, 90]);
+    expect([plan.hoek, plan.maxHoek]).toEqual([90, 110]);
+    // RP3 (a): fase 1 de rompen, fase 2 de lades; RP3 (b): elke lade in het scharnier van haar romp
+    expect(R.scharnieren!.map((s) => s.fase)).toEqual([1, 1]);
+    expect(R.lades!.every((l) => l.fase === 2 && l.inScharnier === (l.id.startsWith("rompRechts~") ? "rompRechts" : "rompLinks"))).toBe(true);
+    expect(standBij(R, 0.5).lades["0.0.0"]).toBe(0);
+    expect(standBij(R, 0.5).scharnieren).toEqual({ rompLinks: 1, rompRechts: 1 });
+    // LO2: een lade in de wand tegen het middendeel (of een andere dichte wand): geweigerd
+    const leeg = doe(voorbeeld("leeg"), { soort: "basis", basis: "ladetoren" }, "");
+    for (const kant of ["achter", "links", "rechts"] as const) {
+      const w = pasToe(leeg, { soort: "lade", kant }, "0.0.0");
+      expect(isW(w) && [w.reden, w.remedie]).toEqual(["weiger.ladeTorenWand.reden", "weiger.ladeTorenWand.remedie"]);
+    }
+  });
+
+  it("RP4 (V519, V550): KB5 op het voorbeeld: geen botsing (elke romp apart, beide samen, beide open met alle lades uit); twee knoppen van 10 bij een naad van 2,6 botsen", () => {
+    expect([KB5_STAP, KB5_GRENS]).toEqual([1, 0.05]);
+    expect(kb5Van(R)).toEqual([]);
+    // rood (RP4): de botsing rechtstreeks in de berekende blokken, buiten de naad om
+    const knop = (id: string, volgt: string, x0: number, x1: number) => ({ id, code: "knop", groep: "knop", materiaal: "papier" as const, min: [x0, 8, 25] as [number, number, number], max: [x1, 20, 37] as [number, number, number], volgt });
+    const blokken = [...R.blokken, knop("knop.L", "LV1a", -1.5, 8.5), knop("knop.R", "rompRechts~LV1a", -8.5, 1.5)];
+    const lades = R.lades!.map((l) => (l.id === "0.0.0" ? { ...l, blokken: [...l.blokken, "knop.L"] } : l.id === "rompRechts~0.0.0" ? { ...l, blokken: [...l.blokken, "knop.R"] } : l));
+    const fout = kb5Van({ ...R, blokken, lades })!;
+    expect(fout.some((f) => f.deel === "dicht" && [f.a, f.b].sort().join() === "knop.L,knop.R")).toBe(true);
+  });
+
+  it("RP5: twee gelijke rompen: één set met × 2 (A × 2, B × 2, C × 4); de rechter romp heeft dezelfde codes", () => {
+    expect(regel(["A", "B", "C"])).toEqual([["A", 100, 80, 2], ["B", 104, 134, 2], ["C", 80, 134, 4]]);
+    expect(R.blokken.find((b) => b.id === "rompRechts~A")!.code).toBe("A");
+    expect(rompNamen(LT)).toEqual(["bak", "rompRechts"]);
+  });
+});
+
+// H27, 27.31 (stap C): de zwenkniveaus in de echte kern. De voorbeelden van ZN1–ZN4 zijn hierboven met de formules van
+// de regels nagerekend; hier geeft de kern (de basis zwenk, kern/modulair/zwenk.ts) dezelfde getallen. De opbouw
+// (standen, beweging, KB5, weigeringen, stuklijst) staat in tests/h27-096-zwenk.test.ts.
+describe("27.31, stap C: de echte kern geeft de getallen van de voorbeelden van de zwenkniveaus (ZN1–ZN4, RP3–RP6)", () => {
+  const isW = (x: unknown): x is Weigering => typeof x === "object" && x !== null && "reden" in x && "remedie" in x;
+  const r1 = (x: number) => Math.round(x * 10) / 10;
+  const r2 = (x: number) => Math.round(x * 100) / 100;
+  const r3 = (x: number) => Math.round(x * 1000) / 1000 + 0;
+  const graden = (x: number) => r1((x * 180) / Math.PI);
+  const ZD = voorbeeldRomp("zwenk");
+  const R = berekenTemplate(ZD);
+  const M = zwenkMaten(ZD);
+  const plan = R.modulair!.zwenk!;
+  const bak = (blokken: typeof R.blokken, romp: string) => omhulling(blokken.filter((b) => b.id.startsWith(`${romp}~`) && b.groep !== "arm"));
+
+  it("ZN1: de doos 240 × 150 × 60 → bekleed 244,4 × 154,4 × 62,2; de bak Li 117, bekleed 121,4 × 154,4 × 40,2; netto 116,6 × 149,6, Hr 37,8; de naad 1,6", () => {
+    expect([M.doos.bekleed.lengte, M.doos.bekleed.breedte, M.doos.bekleed.hoogte].map(r3)).toEqual([244.4, 154.4, 62.2]);
+    expect(zwenkBak(ZD)).toEqual({ Li: 117, Wi: 150, Hi: 38 });
+    expect([M.bak.bekleed.lengte, M.bak.bekleed.breedte, M.bak.bekleed.hoogte].map(r3)).toEqual([121.4, 154.4, 40.2]);
+    expect([plan.bak.netto, plan.bak.hr, plan.naad]).toEqual([{ lengte: 116.6, breedte: 149.6 }, 37.8, 1.6]);
+    // de doos en twee bakken; geen deksel, geen kast, geen sluiting
+    expect(rompNamen(ZD)).toEqual(["bak", "zwenkLinks", "zwenkRechts"]);
+    expect(R.karton.map((k) => [k.code, k.lengte, k.breedte, k.aantal])).toEqual([["A", 240, 150, 1], ["B", 244, 62, 2], ["C", 150, 62, 2], ["AZ", 117, 150, 2], ["BZ", 121, 40, 4], ["CZ", 150, 40, 4], ["ZA", 85.5, 15, 24]]);
+    expect(R.sluiting).toBeUndefined();
+    // 4 armen per bak, 8 armen, 16 splitpennen
+    expect([plan.bakken.map((b) => b.armen.length), M.armplaat.armen, M.splitpen.aantal]).toEqual([[4, 4], 8, 16]);
+    // de voorwand en de achterwand zijn dicht: `zwenkArmWand`
+    for (const pad of ["0.0.0", "zwenkLinks~0.0.0", "zwenkRechts~0.0.0"]) {
+      for (const kant of ["voor", "achter"] as const) {
+        const w = pasToe(ZD, { soort: "lade", kant }, pad);
+        expect(isW(w) && [w.reden, w.remedie], `${pad} ${kant}`).toEqual(["weiger.zwenkArmWand.reden", "weiger.zwenkArmWand.remedie"]);
+      }
+      expect(isW(pasToe(ZD, { soort: "lade", kant: "links" }, pad)), pad).toBe(false);
+    }
+  });
+
+  it("ZN2: de arm 70,5 (exact 70,87); opzij 116,1; rust 5,3 ≥ 4,4; beginhoek 34,6°, draai 110,9°; halverwege 30,5 omhoog; e = 28,5; de draaipunten 12 en 40,5, 70,05 en 98,55 ≤ 109,4", () => {
+    expect([r3(M.stop), M.hoogte, r2(M.armExact), M.arm]).toEqual([4.4, 40, 70.87, 70.5]);
+    expect([r2(M.half), r1(M.opzij), r1(M.rust), graden(M.beginhoek), graden(M.draai), r1(M.omhoog)]).toEqual([58.05, 116.1, 5.3, 34.6, 110.9, 30.5]);
+    expect(M.rust).toBeGreaterThanOrEqual(M.stop);
+    expect([M.e, M.inDoos, M.inBak.map(r2), M.past]).toEqual([28.5, [12, 40.5], [70.05, 98.55], true]);
+    expect(M.inBak[1]).toBeLessThanOrEqual(M.bak.bekleed.lengte - ZWENK.rand);
+    expect(r3(M.bak.bekleed.lengte - ZWENK.rand)).toBe(109.4);
+    // de armplaat: 70,5 + 15 = 85,5 lang, 15 breed, 3 lagen (6 dik); 8 armen = 24 platen
+    expect(M.armplaat).toEqual({ lengte: 85.5, breedte: 15, lagen: 3, dikte: 6, armen: 8, platen: 24 });
+    // de kleinste doos: 177,5 (177 past niet)
+    expect([zwenkKleinsteLengte(ZD), zwenkMaten(ZD, 177).past, zwenkMaten(ZD, 177.5).past]).toEqual([177.5, false, true]);
+    // de kaders: `zwenkLengte` en `zwenkHoogte` (hb < 32)
+    const kort = zetDoosMaat(ZD, "Li", 177);
+    expect(!isW(kort) && zwenkFouten(kort).map((f) => [f.code, f.waarden])).toEqual([["zwenkLengte", { lengte: 177, min: 177.5 }]]);
+    const laag = pasToe(ZD, { soort: "zwenk", hb: 31 }, "");
+    expect(isW(laag) && [laag.reden, laag.remedie]).toEqual(["weiger.zwenkHoogte.reden", "weiger.zwenkHoogte.remedie"]);
+  });
+
+  it("ZN3: het gat 4,5; de lengte 6,4 + 2,4 + 6 = 14,8 → 15; \"Splitpen 4 × 15, 16 stuks\"; per kant 7,9 → 170,2 breed", () => {
+    expect(M.splitpen).toEqual({ doorsnee: 4, gat: 4.5, lengte: 15, aantal: 16 });
+    expect(R.hulpmiddelen).toEqual([{ code: "splitpen", lengte: 15, breedte: 4, aantal: 16 }]);
+    expect([r3(M.perKant), r3(M.dicht.breedte), r3(M.dicht.lengte), r3(M.dicht.hoogte)]).toEqual([7.9, 170.2, 244.4, 102.4]);
+    expect(plan.dicht).toEqual({ lengte: 244.4, breedte: 170.2, hoogte: 102.4 });
+  });
+
+  it("ZN4: bij 34,6° 0 / 0; bij 90° 58,05 opzij en 30,5 omhoog; bij 145,4° 116,1 opzij en 0 omhoog; de armafstand 28,5 × sin 34,6° = 16,2", () => {
+    const op = (hoek: number) => [r2(zwenkPlaats(M, hoek).opzij), r1(zwenkPlaats(M, hoek).omhoog) + 0];
+    expect([op(M.beginhoek), op(Math.PI / 2), op(Math.PI - M.beginhoek)]).toEqual([[0, 0], [58.05, 30.5], [116.11, 0]]);
+    expect([graden(M.beginhoek), graden(Math.PI - M.beginhoek), plan.eindhoek === undefined ? 0 : r1(plan.eindhoek)]).toEqual([34.6, 145.4, 145.4]);
+    expect(r1(armAfstand(M, M.beginhoek))).toBe(16.2);
+    // de berekende blokken in de drie standen (de linker bak): dezelfde getallen
+    const dicht = bak(R.blokken, "zwenkLinks");
+    const half = bak(standVan(R, zwenkStand(R, "half")), "zwenkLinks");
+    const open = bak(standVan(R, zwenkStand(R, "open")), "zwenkLinks");
+    expect([r2(dicht.min[0] - half.min[0]), r1(half.min[1] - dicht.min[1])]).toEqual([58.05, 30.5]);
+    expect([r1(dicht.min[0] - open.min[0]), r3(open.min[1] - dicht.min[1])]).toEqual([116.1, 0]);
+    // de arm is het scharnier, de bak zijn kind met de tegengestelde hoek (`recht`, RP3 c)
+    const s = new Map(R.scharnieren!.map((x) => [x.id, x]));
+    expect([s.get("zwenkLinks.arm.voor1")!.recht, s.get("zwenkLinks")!.recht, s.get("zwenkLinks")!.ouder]).toEqual([undefined, true, "zwenkLinks.arm.voor1"]);
+    // KB5: elke bak apart, beide samen, de armen van een paar en de eindstand: geen botsing
+    expect(kb5Van(R)).toEqual([]);
+    expect(invarianten(R)).toEqual([]);
+  });
+
+  it("RP3 (a): de bakken zijn fase 1; wat in de doos zit fase 2, ook de lade van een zwenkbak (in het scharnier van haar bak)", () => {
+    let o = pasToe(ZD, { soort: "lade", kant: "links" }, "0.0.0");
+    if (!isW(o)) o = pasToe(o, { soort: "lade", kant: "rechts" }, "zwenkRechts~0.0.0");
+    if (isW(o)) throw new Error("weigering");
+    const r = berekenTemplate(o);
+    expect(r.scharnieren!.every((x) => x.fase === 1)).toBe(true);
+    expect(r.lades!.map((l) => [l.id, l.fase, l.inScharnier])).toEqual([["0.0.0", 2, undefined], ["zwenkRechts~0.0.0", 2, "zwenkRechts"]]);
+    expect(standBij(r, 0.5).lades["0.0.0"]).toBe(0);
+    expect(kb5Van(r)).toEqual([]);
+  });
+
+  it("RP6: wisselen naar de zwenkniveaus: Li, Wi en Hi blijven; hb en de splitpen krijgen hun standaard (40 en 4)", () => {
+    const o = pasToe(voorbeeld("leeg"), { soort: "basis", basis: "zwenk" }, "");
+    if (isW(o)) throw new Error("weigering");
+    for (const k of ["Li", "Wi", "Hi"] as const) expect(o.parameters[k]).toEqual(voorbeeld("leeg").parameters[k]);
+    expect([zwenkMaten(o).hb, zwenkMaten(o).splitpen.doorsnee]).toEqual([ZWENK.hb, ZWENK.splitpen]);
+    expect([ZWENK.hb, ZWENK.splitpen]).toEqual([40, 4]);
+  });
+});
+
+// Stap C: de voorbeelden van SI1–SI3 hierboven zijn nagerekend met de formule van de regel; hier geeft de ECHTE kern
+// (`kern/modulair/sier.ts`, de vulling in `module/klep.ts`) dezelfde getallen. Meer tests: tests/h27-096-sier.test.ts
+describe("27.31, stap C: de echte kern geeft de getallen van de voorbeelden van de sierkeuzes (SI1–SI3)", () => {
+  const isW = (x: unknown): x is Weigering => typeof x === "object" && x !== null && "reden" in x && "remedie" in x;
+  const doe = (o: Ontwerp, g: Gereedschap, pad: string): Ontwerp => {
+    const x = pasToe(o, g, pad);
+    if (isW(x)) throw new Error(`weigering: ${x.reden}`);
+    return x;
+  };
+  const nee = (o: Ontwerp, g: Gereedschap, pad: string): Weigering => {
+    const x = pasToe(o, g, pad);
+    if (!isW(x)) throw new Error("geen weigering");
+    return x;
+  };
+  const LEEG = voorbeeld("leeg");
+  const vel = (o: Ontwerp, id: string) => {
+    const r = berekenTemplate(o);
+    const d = uitslagenPerVlak(o, handleidingVlakken(o, r), handleidingBlokken(r)).find((u) => u.vlak.id === id)!.opties[0]!.delen[0]!;
+    return [d.b, d.h];
+  };
+
+  it("SI1: de klep van TO2 (116,5 × 114,5) met vulling 3: vulling 106,5 × 99,5, vel 152,5 × 150,5 (zonder 146,5 × 144,5), deksteunen 56,5 → 53,5", () => {
+    // TO2: BT-e, de klep op bak 2 met het scharnier achter; SI1: de klep ligt de dikte van de vulling lager
+    const BTE = voorbeeldRomp("torenDeksel");
+    const klep = doe(BTE, { soort: "dek", dek: { soort: "klep", kant: "achter" } }, "laag2~0.0.0");
+    const gevuld = doe(klep, { soort: "vulling" }, "laag2~0.0.0");
+    const dek = (o: Ontwerp) => doosMaten(rompOntwerp(o, "laag2")).vakken[0]!.niveaus[0]!.dek!;
+    expect([dek(klep).plaat!.lengte, dek(klep).plaat!.breedte, dek(klep).top]).toEqual([116.5, 114.5, 56.5]);
+    expect([dek(gevuld).plaat!.lengte, dek(gevuld).plaat!.breedte, dek(gevuld).top]).toEqual([116.5, 114.5, 53.5]);
+    expect(vullingMaat(dek(gevuld).plaat!, "achter")).toMatchObject({ lengte: 106.5, breedte: 99.5 });
+    expect(vullingVel(dek(gevuld).plaat!, 15, VULLING_KERN.dikte)).toEqual({ lengte: 152.5, breedte: 150.5 });
+    expect(vullingVel(dek(gevuld).plaat!, 15, 0)).toEqual({ lengte: 146.5, breedte: 144.5 });
+    // de toren bouwt de modules in een bak nog niet (melding toren-inhoud): dezelfde bak (119,5 × 119,5 × 60) als doos
+    // met de basis bak geeft de klep, de vulling, het vel en de steunen zoals de kern ze bouwt
+    const bak: Ontwerp = { ...LEEG, parameters: { ...LEEG.parameters, Li: { ...LEEG.parameters.Li!, waarde: 119.5 }, Wi: { ...LEEG.parameters.Wi!, waarde: 119.5 }, Hi: { ...LEEG.parameters.Hi!, waarde: 60 } } };
+    const k0 = doe(bak, { soort: "dek", dek: { soort: "klep", kant: "achter" } }, "0.0.0");
+    const k3 = doe(k0, { soort: "vulling" }, "0.0.0");
+    const r0 = berekenTemplate(k0);
+    const r3 = berekenTemplate(k3);
+    const soort = r3.modulair!.kleppen![0]!;
+    expect([soort.lengte, soort.breedte, soort.vulling]).toEqual([116.5, 114.5, { dikte: 3, lengte: 106.5, breedte: 99.5 }]);
+    expect(r3.hulpmiddelen!.find((h) => h.code === "vulling")).toEqual({ code: "vulling", lengte: 106.5, breedte: 99.5, dikte: 3, aantal: 1 });
+    expect(vel(k3, "klep.boven")).toEqual([152.5, 150.5]);
+    expect(vel(k0, "klep.boven")).toEqual([146.5, 144.5]);
+    const steun = (r: typeof r0) => r.modulair!.steunen.flatMap((s) => s.exemplaren.flat().map((e) => e.hoogte));
+    expect([steun(r0), steun(r3)]).toEqual([[56.5, 56.5], [53.5, 53.5]]);
+    // het blok van de vulling ligt op de plaat: 5 van de rand, 10 van de scharnierrand (achter), 3 dik
+    const plaat = r3.blokken.find((b) => b.id === soort.exemplaren[0]!.blok)!;
+    const v = r3.blokken.find((b) => b.code === "vulling")!;
+    const r6 = (x: number) => Math.round(x * 1e6) / 1e6;
+    expect([v.min[0] - plaat.min[0], plaat.max[0] - v.max[0], v.min[2] - plaat.min[2], plaat.max[2] - v.max[2], v.min[1] - plaat.max[1], v.max[1] - v.min[1]].map(r6)).toEqual([5, 5, 10, 5, 0, 3]);
+    expect([v.materiaal, v.volgt]).toEqual(["papier", plaat.id]);
+    expect(invarianten(r3)).toEqual([]);
+  });
+
+  it("SI2: de Lege basisdoos (onderkant 204 × 134): 4 voetjes op (10, 10), (184, 10), (10, 114) en (184, 114); VJ 10 × 10, 12 plaatjes; buiten 72 + 6 = 78", () => {
+    const o = doe(LEEG, { soort: "voetjes", voetjes: { soort: "blokjes" } }, "");
+    const r = berekenTemplate(o);
+    const v = r.modulair!.voetjes!;
+    expect([v.onderkant.lengte, v.onderkant.breedte]).toEqual([204, 134]);
+    expect(v.plaatsen).toEqual([[10, 10], [184, 10], [10, 114], [184, 114]]);
+    expect(voetjesPlaatsen(204, 134)).toEqual(v.plaatsen);
+    const vj = r.karton.find((k) => k.code === "VJ")!;
+    expect([vj.lengte, vj.breedte, vj.aantal]).toEqual([10, 10, 12]);
+    expect(r.blokken.filter((b) => b.code === "VJ")).toHaveLength(12);
+    expect([berekenTemplate(LEEG).buitenmaat.hoogte, r.buitenmaat.hoogte, v.hoogte]).toEqual([72, 78, 6]);
+    expect(invarianten(r)).toEqual([]);
+    // SI2: niet onder de toren en de ladetoren
+    for (const basis of ["toren", "ladetoren"] as const) expect(nee(doe(LEEG, { soort: "basis", basis }, ""), { soort: "voetjes", voetjes: { soort: "blokjes" } }, "").reden).toBe("weiger.voetjesBasis.reden");
+  });
+
+  it("SI3: de Lege basisdoos, voorwand B 204 × 72: bord 70 × 45 × 1, x 67 tot 137, y 13,5 tot 58,5; vel 94 × 69 (omslag 12)", () => {
+    const o = doe(LEEG, { soort: "etiketvak", kant: "voor" }, "0.0.0");
+    const r = berekenTemplate(o);
+    const s = r.modulair!.etiketvakken![0]!;
+    expect(s.bord).toEqual({ b: 70, h: 45, dikte: 1 });
+    expect(s.exemplaren[0]!.gebied).toEqual({ x0: 67, x1: 137, y0: 13.5, y1: 58.5 });
+    expect(s.vel).toEqual({ lengte: 94, breedte: 69 });
+    expect(vel(o, "etiketvak1.buiten")).toEqual([94, 69]);
+    const ev = r.karton.find((k) => k.code === s.code)!;
+    expect([ev.lengte, ev.breedte, ev.dikte, ev.aantal, ev.gaten]).toEqual([70, 45, 1, 1, [{ x: 15, y: 15, l: 40, b: 15 }]]);
+    // het bord ligt op het papier van de voorwand (z = 67 + p) en steekt 1 + p voor de wand uit
+    const b = r.blokken.find((x) => x.id === s.exemplaren[0]!.blok)!;
+    expect([b.min[0], b.max[0], b.min[1], b.max[1], b.min[2], b.max[2]]).toEqual([-35, 35, 13.5, 58.5, 67.2, 68.2]);
+    expect(b.volgt).toBe("B2");
+    expect(invarianten(r)).toEqual([]);
+  });
+
+  it("SI3: op de frontplaat van de Sieradendoos (264 × 44): het standaardbord (45 hoog) is geweigerd; een venster van 40 × 10 (bord 70 × 40) past, links van het lusje", () => {
+    const S = voorbeeld("sieradendoos");
+    // SI3: zonder frontplaat ligt het front in de opening: etiketFront
+    expect(nee(S, { soort: "etiketvak" }, "0.0.0").reden).toBe("weiger.etiketFront.reden");
+    const fp = doe(S, { soort: "frontplaat", aan: true }, "0.0.0");
+    const g = cellenVan(fp).find((c) => c.pad === "0.0.0")!.lade!.frontplaat!.gebied;
+    expect([g.x1 - g.x0, g.y1 - g.y0]).toEqual([264, 44]);
+    expect(nee(fp, { soort: "etiketvak" }, "0.0.0").reden).toBe("weiger.etiketPast.reden");
+    const o = doe(fp, { soort: "etiketvak", venster: { b: 40, h: 10 } }, "0.0.0");
+    const r = berekenTemplate(o);
+    const s = r.modulair!.etiketvakken![0]!;
+    expect([s.bord.b, s.bord.h]).toEqual([70, 40]);
+    // links van het lusje (6 breed, midden: x 129 tot 135), 2 ervan af: x 57 tot 127; midden in de hoogte: y 2 tot 42
+    expect(s.exemplaren[0]!.plaats).toEqual({ x0: 57, x1: 127, y0: 2, y1: 42 });
+    expect(s.exemplaren[0]!.op).toBe("frontplaat");
+    expect(invarianten(r)).toEqual([]);
   });
 });

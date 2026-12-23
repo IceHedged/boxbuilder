@@ -65,6 +65,11 @@ export interface Dek {
   dragerDikte?: number;
   /** H27.27, SPI1–SPI3 (0.9.4, V377): een acrylspiegel aan de binnenkant van een klep of een dekseltje; ontbreekt = geen. */
   acrylspiegel?: Acrylspiegel;
+  /**
+   * 27.31, SI1 (0.9.6, V536): een gevulde klep of een gevuld dekseltje: de dikte van de laag vulling (vilt of watten, 1
+   * tot en met 5) op de plaat, onder het buitenpapier; ontbreekt = niet gevuld (G22).
+   */
+  vulling?: number;
 }
 
 /**
@@ -144,6 +149,11 @@ export interface Niveau {
   ruimte?: Ruimte;
   /** H27.27, VV5 (0.9.4, V377): de vrije gaten in de wanden en de schotten van deze cel; ontbreekt = geen. */
   gaten?: VrijGat[];
+  /**
+   * 27.31, SI3 (0.9.6, V538): het etiketvak op de buitenkant van een wand van het vak (`kant`: een buitenwand van de
+   * doos); ontbreekt = geen (G22). Het hoort bij het vak, niet bij een eigen module (EG1).
+   */
+  etiketvak?: Etiketvak & { kant: Kant };
 }
 
 /**
@@ -219,7 +229,56 @@ export interface Lade {
   ruimte?: Ruimte;
   /** FP1, V449, V457 (bouwplan 0.9, 0.9.5): de frontplaat óp de wand, voor het front van de lade; ontbreekt = geen. */
   frontplaat?: Frontplaat;
+  /** 27.31, SI3 (0.9.6, V538): het etiketvak op de frontplaat van de lade (zonder frontplaat: `etiketFront`); ontbreekt = geen. */
+  etiketvak?: Omit<Etiketvak, "kant">;
 }
+
+/**
+ * 27.31, SI3 (0.9.6, V538): een etiketvak: een dun bord (1 dik) met een venster, op een wand of een frontplaat gelijmd.
+ * `venster`: breed × hoog (ontbreekt = 40 × 15; ten minste 10 × 10); `rand`: het bord is rondom zoveel groter (ontbreekt
+ * = 15); `plaats`: de hoek linksonder van het bord in de assen van de wandplaat of de frontplaat (x vanaf de linkerrand,
+ * van buiten gezien; y vanaf de onderrand); ontbreekt = midden op de wand, of op een frontplaat links van de greep.
+ */
+export interface Etiketvak {
+  kant?: Kant;
+  venster?: { b: number; h: number };
+  rand?: number;
+  plaats?: { x: number; y: number };
+}
+
+/**
+ * SI3 (V538): de vaste maten van het etiketvak. `venster`: 40 × 15; `rand`: het bord rondom 15 groter; `bord`: 1 dik;
+ * `omslag`: bekleed zoals de frontplaat (FP3: 12 rondom); `afstand`: 2 binnen de rand van de wand of de frontplaat en 2
+ * van een opening, een andere frontplaat, een greep of de rand van een deksel (MR28); `min`: het venster ten minste 10 × 10.
+ */
+export const ETIKET = { venster: { b: 40, h: 15 }, rand: 15, bord: 1, omslag: 12, afstand: 2, min: 10 } as const;
+
+/**
+ * 27.31, SI1 (0.9.6, V536): de vaste maten van de vulling. `dikte`: standaard 3 (1 tot en met 5); `rand`: de vulling
+ * ligt 5 binnen de rand van de plaat; `scharnier`: bij een klep 10 vrij van de scharnierrand.
+ */
+export const VULLING = { dikte: 3, min: 1, max: 5, rand: 5, scharnier: 10 } as const;
+
+/**
+ * SI1 (V536): de dikte van de vulling die op dit dek GEBOUWD wordt: alleen op een klep of een dekseltje, zonder knop
+ * (`vullingGreep`) en zonder venster (`vullingVenster`); anders 0 (de app meldt of weigert het, sier.ts). Zonder het
+ * veld `vulling`: 0 (G22).
+ */
+export const dekVulling = (dek: Dek | undefined): number =>
+  // herstel na de controle: een dikte buiten 1 tot en met 5 (`vullingDikte`) wordt ook niet gebouwd (NaN valt hier ook af)
+  dek?.vulling !== undefined && (dek.soort === "klep" || dek.soort === "los") && dek.greep !== "knop" && !dek.venster && dek.vulling >= VULLING.min && dek.vulling <= VULLING.max ? dek.vulling : 0;
+
+/**
+ * 27.31, SI2 (0.9.6, V537): de voetjes onder de doos: blokjes van grijsbord (3 lagen van t, 10 × 10) of gekochte voetjes
+ * (een hulpmiddel, met `doorsnee` en `hoogte` als invoer; ontbreken zij bij gekocht: 10 en 5, voorstel).
+ */
+export type Voetjes = { soort: "blokjes" } | { soort: "gekocht"; doorsnee?: number; hoogte?: number };
+
+/**
+ * SI2 (V537): de vaste maten van de voetjes. `maat`: het blokje 10 × 10; `hoek`: op 10 van elke hoek; `lagen`: 3 lagen
+ * van t; `gekocht`: de standaard van een gekocht voetje (doorsnee 10, hoogte 5; voorstel, de regel noemt geen standaard).
+ */
+export const VOETJES = { maat: 10, hoek: 10, lagen: 3, gekocht: { doorsnee: 10, hoogte: 5 } } as const;
 
 /** FP1, V449 (bouwplan 0.9, 0.9.5): de frontplaat van een lade in een cel; `dikte` ontbreekt = FRONTPLAAT_DIKTE. */
 export interface Frontplaat {
@@ -323,16 +382,96 @@ export const ladeIn = (n: Niveau | undefined): Lade | undefined => (n?.module?.s
 
 /** H27, MA1 (MD1): het veld `modulair` van een ontwerp. */
 export interface Modulair {
-  /** MA2; MD23 (bouwplan 0.8.7): "magneet" = de bak in de kast van de Magneetdoos (MG17). */
-  basis: "bak" | "scharnier" | "magneet";
+  /** MA2; MD23 (bouwplan 0.8.7): "magneet" = de bak in de kast van de Magneetdoos (MG17). 27.31, TO1 (0.9.6): "toren" = de Bakkentoren (H17). LO1 (0.9.6): "ladetoren" = een vast middendeel met twee rompen met lades. ZN1 (0.9.6): "zwenk" = een doos met twee bakken erop die op armen uitzwenken. */
+  basis: "bak" | "scharnier" | "magneet" | "toren" | "ladetoren" | "zwenk";
   /** MR15: alleen bij de basis bak. */
   deksel?: boolean;
+  /** MA4; 27.31, RP1 (0.9.6): de ruimte van de doos; bij een basis met meer rompen de ruimte van de eerste romp. */
   ruimte: Ruimte;
+  /**
+   * 27.31, RP1 (0.9.6, V515): de andere rompen, onder hun naam (toren: laag2 … laag12). Ontbreekt het veld of een naam:
+   * die romp is een lege ruimte met één vak. De basissen bak, scharnier en magneet hebben precies één romp (geen veld).
+   * LO1 (0.9.6): bij de ladetoren is `ruimte` de linker romp en heet de andere `rompRechts`.
+   * ZN1 (0.9.6): bij de zwenkniveaus is `ruimte` de doos en heten de bakken `zwenkLinks` en `zwenkRechts`.
+   */
+  rompen?: Record<string, Romp>;
+  /** 27.31, LO1 (0.9.6, V531): het middendeel van de ladetoren: zijn diepte, de lade onderin en de sluiting; ontbreekt = de standaard. */
+  ladetoren?: Ladetoren;
+  /** 27.31, ZN1–ZN3 (0.9.6, V525–V529): de zwenkniveaus: de hoogte van de bakken en de doorsnee van de splitpen; ontbreekt = de standaard. */
+  zwenk?: Zwenk;
   /** H27.25, KT1 (V330, V356): de klepstop van het deksel K3 (basis scharnier of magneet; de voorklep K4 heeft geen lint); ontbreekt = geen. */
   klepstop?: KlepStop;
   /** H27.27, SPI1 (0.9.4, V377, V378): de acrylspiegel van het deksel F (basis bak met deksel) of K3; ontbreekt = geen. */
   acrylspiegel?: Acrylspiegel;
+  /** 27.31, SI1 (0.9.6, V536): het gevulde deksel F van de basis bak: de dikte van de vulling (1 tot en met 5); ontbreekt = niet gevuld. */
+  vulling?: number;
+  /** 27.31, SI2 (0.9.6, V537): de voetjes onder de doos; ontbreekt = geen. */
+  voetjes?: Voetjes;
 }
+
+/**
+ * 27.31, RP1 (0.9.6, V515): een romp: een deel van de doos met een eigen ruimte (MA4): een bak van de toren. Wat een romp
+ * EIGEN heeft: haar ruimte (de vakindeling en de inhoud per vak, met alles erin). Wat zij DEELT met de doos: de basis en
+ * haar invoer (de maten van de toren), de dikten t en p, de pasregels, de instellingen, de sluiting en de bekleding.
+ */
+export interface Romp {
+  ruimte: Ruimte;
+}
+
+/**
+ * 27.31, LO1 (0.9.6, V531): het middendeel van de ladetoren (geen romp: het heeft geen eigen ruimte). Elk veld is
+ * optioneel; een veld dat ontbreekt, is de standaard (G21).
+ */
+export interface Ladetoren {
+  /** LO1: de diepte Dm van het middendeel (karton); ontbreekt = 60. */
+  dm?: number;
+  /** LO1 (H11.4, H11.5): de lade onderin het middendeel; `hoogte` = de hoogte van het ladevak (ontbreekt = 42, L1); ontbreekt = geen lade. */
+  lade?: { hoogte?: number };
+  /** LO1 (H13): de sluiting over de naad; ontbreekt = geen. */
+  sluiting?: "penLus";
+}
+
+/** LO1: de standaard van het middendeel: Dm = 60; de lade onderin: een ladevak van 42 hoog (H18.1, L1). */
+export const LADETOREN = { dm: 60, ladevak: 42, dmMin: 30, dmMax: 300 } as const;
+
+/** 27.31, LO1, RP6 (0.9.6): de standaardinvoer van de ladetoren: één romp van binnen 100 × 80 × 132 (het voorbeeld Ladetoren). */
+export const LADETOREN_INVOER = { Li: 100, Wi: 80, Hi: 132 } as const;
+
+/**
+ * 27.31, ZN1–ZN3 (0.9.6, V525–V529): de zwenkniveaus (de basis zwenk). Elk veld is optioneel; een veld dat ontbreekt, is
+ * de standaard (G21).
+ */
+export interface Zwenk {
+  /** ZN1: de hoogte hb van de twee bakken (karton: de wand B); ontbreekt = 40. */
+  hb?: number;
+  /** ZN3: de doorsnee van de splitpen; ontbreekt = 4. */
+  splitpen?: number;
+}
+
+/**
+ * ZN1–ZN3 (V525–V529): de vaste maten van de zwenkniveaus. `hb`: de bak 40 hoog; `splitpen`: doorsnee 4; `c`: 1 tussen
+ * de bakken; `draai`: het draaipunt 20 onder de rand van de doos en 20 boven de onderkant van de bak; `rand`: elk
+ * draaipunt ten minste 12 van een rand; `armBreed` 15, `armLagen` 3 lagen grijsbord, `armSpel` 1 tussen de armen van een
+ * paar; `stop`: de bak rust open ten minste ts + 2 op de rand; `gatSpel`: het gat = de splitpen + 0,5; `spreiden`: 6 om
+ * de benen te spreiden; `kop`: de kop van de splitpen steekt 1,5 uit.
+ */
+export const ZWENK = { hb: 40, splitpen: 4, c: 1, draai: 20, rand: 12, armBreed: 15, armLagen: 3, armSpel: 1, stop: 2, gatSpel: 0.5, spreiden: 6, kop: 1.5 } as const;
+
+/** 27.31, RP1 (V515): het teken tussen de naam van een romp en het gewone pad: `laag2~0.0.0`. */
+export const ROMP_TEKEN = "~";
+
+/**
+ * 27.31, RP1: een pad met de naam van een romp ervoor. "laag2~0.0.0/0.0.0" → de romp laag2 en het pad "0.0.0/0.0.0";
+ * "laag2~" → de ruimte van die romp zelf (pad ""). Een pad zonder tilde: de eerste romp (`romp` ontbreekt), zoals altijd.
+ * De naam zit aan de eerste stap vast: de diepte (MA8 a) blijft het aantal schuine strepen.
+ */
+export function splitsRompPad(pad: string): { romp?: string; pad: string } {
+  const i = pad.indexOf(ROMP_TEKEN);
+  return i < 0 ? { pad } : { romp: pad.slice(0, i), pad: pad.slice(i + 1) };
+}
+
+/** 27.31, RP1: het pad van een cel (of, met pad "", van de ruimte) in een romp; zonder romp (de eerste): het pad zelf. */
+export const rompPad = (romp: string | undefined, pad: string): string => (romp === undefined ? pad : `${romp}${ROMP_TEKEN}${pad}`);
 
 /** H27, MA8 (MD5): de kaders. */
 export const KADERS = {

@@ -14,6 +14,8 @@ import type { LosseBakMaten } from "../losse-bak";
 import type { Hulpmiddel } from "../../templates/type";
 import { type Steun, type Zijde } from "../steun";
 import type { Vorm } from "../../bouwstenen/vorm";
+import type { LadetorenPlan } from "../ladetoren";
+import type { ZwenkPlan } from "../zwenk";
 
 /** De groep van de blokken van een losse bak en van een steun (kleur, keuze in 3D). */
 export const GROEP_LOSSE_BAK = "losseBak";
@@ -242,6 +244,8 @@ export interface KlepSoort {
   magneet?: { bron: ModuleMagneet; vlak: { id: string; code: string; lengte: number; breedte: number }; steun: { id: string; code: string; lengte: number; hoogte: number } };
   /** MD25, VN1 (bouwplan 0.8.7): het venster in de klep of het dekseltje (als het past, VN2, VN5). */
   venster?: DekVenster;
+  /** 27.31, SI1 (0.9.6, V536): de vulling op de plaat (onder het buitenpapier): dikte en maat; ontbreekt = niet gevuld. */
+  vulling?: { dikte: number; lengte: number; breedte: number };
   /** H27.27, SPI1, SPI3 (0.9.4): de acrylspiegel aan de binnenkant (als zij past): de vorm (VV1) en de dikte. */
   acrylspiegel?: { vorm: Vorm; dikte: number };
   /** H27.25, KT1–KT4: de klepstop van een klep. */
@@ -434,6 +438,12 @@ export interface VrijGatPlan {
 }
 
 export interface ModulairPlan {
+  /** 27.31, SI3 (0.9.6, V538): de etiketvakken per soort bord (op een wand of op een frontplaat). */
+  etiketvakken?: import("../sier").EtiketSoort[];
+  /** 27.31, SI2 (0.9.6, V537): de voetjes onder de doos. */
+  voetjes?: import("../sier").VoetjesPlan;
+  /** 27.31, SI1 (0.9.6, V536): de vulling op het deksel F van de basis bak. */
+  dekselVulling?: { dikte: number; lengte: number; breedte: number; blok: string };
   /** H27.27, VV5 (0.9.4): de vrije gaten (alleen die de kaders toelaten). */
   vrijeGaten?: VrijGatPlan[];
   /** H27.25, KT1 (V330): de klepstop van het deksel (basis scharnier, K3) of de voorklep (basis magneet, K4). */
@@ -464,6 +474,10 @@ export interface ModulairPlan {
   cellen: CelPlaats[];
   /** LK1 (0.9.5): de ladeplanken en bovenplaten LG van lades boven elkaar (alleen als er een groep is). */
   ladeplanken?: LadeplankPlaats[];
+  /** 27.31, LO1, LO2 (0.9.6): de berekende gegevens van de ladetoren (alleen bij de basis ladetoren). */
+  ladetoren?: LadetorenPlan;
+  /** 27.31, ZN1–ZN4 (0.9.6): de berekende gegevens van de zwenkniveaus (alleen bij de basis zwenk). */
+  zwenk?: ZwenkPlan;
 }
 
 /**

@@ -1,0 +1,614 @@
+// H27, 27.31 LO1, LO2 (V531, V532; met RP1, RP3 en RP5; ronde 0.9.5 "nieuwe vormen", versie 0.9.6, stap C): de basis
+// ladetoren, naar de afbeelding van de gebruiker (docs/0.9.6/bron/ladetoren.jpg): een vast middendeel (een bak op zijn
+// kant, open naar voren) met twee rompen met lades. De rompen scharnieren als deuren (D2: BB15, BB16) aan de twee
+// voorranden van het middendeel. Dicht staan zij vóór het middendeel, met de ladefronten naar elkaar; open staan zij
+// links en rechts ernaast, met de lades naar voren.
+//
+// Zo werkt de kern ermee: elke romp is een gewone modulaire doos met één ruimte (RP1, `rompOntwerp`): de bestaande motor
+// rekent haar uit in haar eigen assen (voor = de kant met de lades). Dit bestand zet de twee uitkomsten op hun plaats
+// (een kwartslag om de verticale as: een draaiing, geen spiegeling), bouwt het middendeel en de beweging (RP3: de rompen
+// in fase 1, de lades in fase 2, `inScharnier`) en telt de stuklijst op (RP5: gelijke rompen één set met × 2).
+// Zuivere functies, geen DOM.
+import { rondKarton } from "../afronden";
+import type { Bouwplan, OnderdeelDef } from "../bouwplan";
+import { bouwBak, type Bak } from "../bouwstenen/bak";
+import { bouwLade, DIKTE_LUSJE, type Lade as LadeMaten } from "../bouwstenen/lade";
+import { karton, type Plaat } from "../bouwstenen/karton";
+import { bakBinnen, bakBuiten, binnen, buiten, ladeVlakken, type Bekledingsvlak } from "../bekleding/vlakken";
+import { P, standaardInstellingen, waarde, type Ontwerp } from "../ontwerp";
+import { blokTussen, matPunt, matRichting, transformeer, vlakAssen, type Blok3D, type Ladebeweging, type Mat, type Scharnier, type Vec3 } from "../ruimte";
+import type { LinnenScharnier } from "../scharnieren";
+import { standInFasen, type Beweging, type Stand } from "../stand";
+import { DEUR_OPEN, deurScharnierVlak } from "../templates/d2-diagonale-deuren";
+import { ladeDelen, metCode, voegSamen } from "../templates/gemeen";
+import type { Hulpmiddel, Linnendeel, TemplateMelding, TemplateResultaat, VangerResultaat } from "../templates/type";
+import { BASIS } from "./basis";
+import { alleRuimtes, ETIKET, FRONTPLAAT_DIKTE, ladeIn, LADETOREN, STANDAARD_MODULAIR, type Kant, type Ladetoren, type Niveau } from "./boom";
+import { dekGreep, knopMaat, LIPJE } from "./grepen";
+import { LADE_KADER } from "./kaders";
+import type { CelPlaats } from "./module/gedeeld";
+import { vangerAssen } from "./module/vanger";
+import { alleRompen, dichteWandenVan, padInRomp, rompenZonderPlaats, rompSoorten, type RompSoort } from "./rompen";
+
+/** LO2: een romp draait 90° open. */
+export const ROMP_OPEN = 90;
+/** LO2 (H18.1): ten hoogste 110°, zoals de deuren van D2. */
+export const ROMP_MAX = DEUR_OPEN;
+/** LO1: tussen het middendeel en de dichte rompen ligt c = 1. */
+export const ROMP_C = 1;
+/** LO1: de ids van de scharnieren van de linker en de rechter romp. */
+export const ROMP_SCHARNIER = { links: "rompLinks", rechts: "rompRechts" } as const;
+/** LO1 (H11.4, H11.5): de id van de beweging van de lade onderin het middendeel. */
+export const MIDDEN_LADE = "middenLade";
+/** RP5: de codes van een rechter romp met een eigen inhoud krijgen deze letter erachter (A → AR, LB1 → LB1R). */
+export const ROMP_CODE = "R";
+
+const r6 = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
+
+/** Is dit de basis ladetoren (de tabel BASIS: twee rompen)? */
+export const isLadetoren = (o: Pick<Ontwerp, "modulair">): boolean => BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].rompen === "twee";
+
+/** De cellen van een romp die aan haar eigen wanden liggen: de cellen van haar ruimte en van de eigen ruimte van een cel (MR27). */
+export function* wandCellen(o: Ontwerp): Generator<{ romp: string; pad: string; niveau: Niveau }> {
+  for (const r of alleRompen(o)) {
+    const m = r.ontwerp.modulair ?? STANDAARD_MODULAIR;
+    for (const x of alleRuimtes(m)) {
+      if (x.pad !== "" && !x.cel) continue;
+      for (const [sleutel, niveaus] of Object.entries(x.ruimte.inhoud)) {
+        for (const [i, niveau] of niveaus.entries()) yield { romp: r.romp, pad: padInRomp(o, r.romp, `${x.pad ? `${x.pad}/` : ""}${sleutel}.${i}`), niveau };
+      }
+    }
+  }
+}
+
+/**
+ * LO1: wat het verst voor een front uitsteekt, over de lades voor van beide rompen: de frontplaat (haar dikte + 2p, als
+ * zij er is) plus de greep erop (een lusje 0,6; een knop zijn hoogte + p; een halve maan niets). Zonder lades: 0.
+ * LO1, LO2 (herstel na de controle; voorstel, nog geen besluit): een deurtje in de voorwand (LO2 sluit alleen de drie
+ * andere wanden) ligt ook aan de naad: zijn greep telt mee zoals die van een lade (GP2: het lipje 0,6; GP4: de knop zijn
+ * hoogte + p). Zonder dat raken twee knoppen elkaar in de dichte stand (KB5).
+ */
+export function ladeUitsteek(o: Ontwerp): number {
+  let uit = 0;
+  for (const { niveau } of wandCellen(o)) {
+    // LO1 (GP2, GP4): het deurtje in de voorwand (niet in een schot, DH1): zijn lipje of zijn knop
+    const d = niveau.deur;
+    if (d && d.kant === "voor" && !d.schot) {
+      const greep = dekGreep(d.greep);
+      uit = Math.max(uit, r6(greep === "knop" ? knopMaat(d.knop).hoogte + P : greep === "lipje" ? LIPJE.dikte : 0));
+    }
+    const l = ladeIn(niveau);
+    if (!l || l.kant !== "voor") continue;
+    const greep = l.greep ?? "lusje";
+    // SI3 (0.9.6, V538): een etiketvak op de frontplaat steekt met zijn beklede bord 1 + 2p = 1,4 voor de frontplaat uit
+    const etiket = l.frontplaat && l.etiketvak ? ETIKET.bord + 2 * P : 0;
+    const u = (l.frontplaat ? (l.frontplaat.dikte ?? FRONTPLAAT_DIKTE) + 2 * P : 0) + Math.max(greep === "knop" ? knopMaat(l.knop).hoogte + P : greep === "lusje" ? DIKTE_LUSJE : 0, etiket);
+    uit = Math.max(uit, r6(u));
+  }
+  return uit;
+}
+
+/** LO1: de maten van de ladetoren (alle in mm; "bekleed" = met het papier, zoals het voorbeeld van LO1). */
+export interface LadetorenMaten {
+  t: number;
+  p: number;
+  /** LO1, H11.1: één romp: een bak van binnen Li × Wi × Hi (de breedte van het front, de diepte, de hoogte). */
+  romp: Bak;
+  /** LO1: wat het verst voor een front uitsteekt (`ladeUitsteek`). */
+  uitsteek: number;
+  /** LO1: de naad van de formule: 2 × wat het verst uitsteekt + 1. */
+  naadFormule: number;
+  /** LO1: de naad zoals gebouwd: de beklede breedte van het middendeel − 2 × de beklede diepte van een romp (nooit krapper dan de formule). */
+  naad: number;
+  /** LO1: de diepte Dm van het middendeel (karton). */
+  dm: number;
+  /** LO1, H11.1: het middendeel: een bak op zijn kant: `karton.lengte` = de breedte, `karton.breedte` = de hoogte, `karton.hoogte` = de diepte. */
+  midden: Bak;
+  /** LO1: c = 1 tussen het middendeel en de dichte rompen. */
+  c: number;
+  /** LO1: de beklede buitenmaat dicht: breed × diep × hoog. */
+  dicht: { breed: number; diep: number; hoog: number };
+  /** LO1: de beklede breedte open: de breedte + 2 × (de beklede breedte van het front + c). */
+  open: { breed: number };
+  /** LO1, BB15, BB16 (V532): de stroken van linnen per romp: buiten (2 × 10 + t) × (de hoogte − 4), binnen 2 × 10 × (de hoogte − 4). */
+  stroken: { buiten: { breedte: number; lengte: number }; binnen: { breedte: number; lengte: number }; aantal: number };
+  /** LO1 (H11.4, H11.5): de lade onderin het middendeel, als zij er is: het ladevak en de lade. */
+  lade?: { vak: { lengte: number; hoogte: number; diepte: number }; maten: LadeMaten };
+}
+
+/** LO1: het veld `modulair.ladetoren` met de standaard voor wat ontbreekt. */
+export function ladetorenKeuze(o: Pick<Ontwerp, "modulair">): Required<Pick<Ladetoren, "dm">> & Ladetoren {
+  const k = o.modulair?.ladetoren ?? {};
+  return { ...k, dm: k.dm ?? LADETOREN.dm };
+}
+
+/**
+ * LO1 (V531): de maten van de ladetoren uit de invoer (Li, Wi en Hi van één romp, Dm van het middendeel). De naad = 2 ×
+ * wat het verst uitsteekt + 1; de breedte van het middendeel (karton) = 2 × de beklede diepte van een romp + de naad −
+ * 2p, naar boven op 0,5 (H1.1: het ligt óm de rompen); zijn hoogte = de hoogte van de romp (karton).
+ */
+export function ladetorenMaten(o: Ontwerp): LadetorenMaten {
+  const t = o.instellingen.t ?? standaardInstellingen.t;
+  const p = P;
+  // LO1, H11.1: de romp is een bak: karton Li + 2t × Wi + 2t × Hi + t; bekleed + 2p, + 2p, + p
+  const romp = bouwBak(waarde(o, "Li"), waarde(o, "Wi"), waarde(o, "Hi"), t, p);
+  const uitsteek = ladeUitsteek(o);
+  // LO1: de naad tussen de fronten = 2 × wat het verst uitsteekt + 1
+  const naadFormule = r6(2 * uitsteek + 1);
+  // LO1: de breedte van het middendeel (karton), naar boven op 0,5
+  const breed = rondKarton(r6(2 * romp.bekleed.breedte + naadFormule - 2 * p), "om");
+  const keuze = ladetorenKeuze(o);
+  const dm = keuze.dm;
+  // LO1, H11.1: een bak op zijn kant, open naar voren: zijn bodem A is de achterwand (Li = de breedte − 2t, Wi = de
+  // hoogte − 2t, Hi = de diepte − t)
+  const midden = bouwBak(breed - 2 * t, romp.karton.hoogte - 2 * t, dm - t, t, p);
+  const naad = r6(midden.bekleed.lengte - 2 * romp.bekleed.breedte);
+  // LO1: dicht staan de rompen vóór het middendeel, met c ertussen; het middendeel is bekleed Ho = Hi + t + p diep (de
+  // open voorkant krijgt geen p) en Wo = Wi + 2t + 2p hoog
+  const dicht = { breed: r6(midden.bekleed.lengte), diep: r6(midden.bekleed.hoogte + ROMP_C + romp.bekleed.lengte), hoog: Math.max(r6(midden.bekleed.breedte), r6(romp.bekleed.hoogte)) };
+  const open = { breed: r6(dicht.breed + 2 * (romp.bekleed.lengte + ROMP_C)) };
+  // LO1, BB16 (V532): de stroken van D2 (`deurScharnierVlak`), per romp één buiten en één binnen
+  const [buitenStrook, binnenStrook] = deurScharnierVlak(t, romp.karton.hoogte).extra!.polygonen!.map((d) => ({ breedte: d.punten[2]![0], lengte: d.punten[2]![1] })) as [{ breedte: number; lengte: number }, { breedte: number; lengte: number }];
+  let lade: LadetorenMaten["lade"];
+  if (keuze.lade) {
+    // LO1, H11.4: het ladevak onderin: de breedte van binnen × Hk × de diepte van binnen (er is geen voorwand: D = Dm − t)
+    const vak = { lengte: midden.A.lengte, hoogte: keuze.lade.hoogte ?? LADETOREN.ladevak, diepte: dm - t };
+    // LO1, H11.5: de lade = het vak − 2p − sl − 2p, naar beneden; zonder frontplaat, met een lusje
+    lade = { vak, maten: bouwLade({ B: vak.lengte, H: vak.hoogte, D: vak.diepte, t, p, sl: o.parameters.sl?.waarde ?? 1, tf: 0, r: 0 }) };
+  }
+  return { t, p, romp, uitsteek, naadFormule, naad, dm, midden, c: ROMP_C, dicht, open, stroken: { buiten: buitenStrook, binnen: binnenStrook, aantal: 2 }, ...(lade ? { lade } : {}) };
+}
+
+/** LO1, LO2: een fout van de ladetoren: de code (i18n `weiger.<code>.reden` en `.remedie`), het pad van de cel en de waarden. */
+export interface Ladetorenfout {
+  code: "ladeTorenWand" | "ladetorenDiepte" | "ladetorenLade";
+  pad: string;
+  waarden: Record<string, number | string>;
+}
+
+/**
+ * LO2 (RP2): wat in een ladetoren niet mag. (a) `ladeTorenWand`: een lade, een deurtje of een vrij gat in een dichte wand
+ * van een romp (de tabel BASIS, `dichteWandenVan`): de wand tegen het middendeel, de wand met het scharnier en de wand die
+ * dicht de voorkant van de toren is. (b) LO1: het middendeel: `ladetorenDiepte` (Dm buiten 30 … 300) en `ladetorenLade`
+ * (de lade onderin past niet: zij is lager dan 15 of korter dan 30 (LC6), of haar ladevak met de tussenbodem komt boven
+ * de binnenhoogte van het middendeel). Een andere basis: geen.
+ */
+export function ladetorenFouten(o: Ontwerp): Ladetorenfout[] {
+  if (!isLadetoren(o)) return [];
+  const uit: Ladetorenfout[] = [];
+  const dicht = new Map<string, Kant[]>();
+  for (const { romp, pad, niveau } of wandCellen(o)) {
+    if (!dicht.has(romp)) dicht.set(romp, dichteWandenVan(o, romp));
+    const wanden = dicht.get(romp)!;
+    const l = ladeIn(niveau);
+    const kanten = [...(l ? [l.kant] : []), ...(niveau.deur ? [niveau.deur.kant] : []), ...(niveau.gaten ?? []).filter((g) => !g.schot).map((g) => g.kant)];
+    const kant = kanten.find((k) => wanden.includes(k));
+    if (kant) uit.push({ code: "ladeTorenWand", pad, waarden: { kant } });
+  }
+  const m = ladetorenMaten(o);
+  if (m.dm < LADETOREN.dmMin - 1e-9 || m.dm > LADETOREN.dmMax + 1e-9) uit.push({ code: "ladetorenDiepte", pad: "", waarden: { dm: m.dm, min: LADETOREN.dmMin, max: LADETOREN.dmMax } });
+  if (m.lade) {
+    const binnenhoogte = m.midden.A.breedte;
+    const nodig = m.lade.vak.hoogte + m.t;
+    if (m.lade.maten.hoogte < LADE_KADER.hoogte - 1e-9 || m.lade.maten.lengte < LADE_KADER.lengte - 1e-9 || m.lade.maten.diepte < LADE_KADER.lengte - 1e-9 || nodig > binnenhoogte + 1e-9)
+      uit.push({ code: "ladetorenLade", pad: "", waarden: { hoogte: m.lade.maten.hoogte, lengte: m.lade.maten.lengte, diepte: m.lade.maten.diepte, minHoogte: LADE_KADER.hoogte, minLengte: LADE_KADER.lengte, nodig, vrij: binnenhoogte } });
+  }
+  return uit;
+}
+
+/** Het gereedschap Ladetoren (LO1): de diepte van het middendeel, de lade onderin en de sluiting; null = terug naar de standaard. */
+export interface LadetorenWijziging {
+  dm?: number | null;
+  lade?: { hoogte?: number } | null;
+  sluiting?: "penLus" | null;
+}
+
+/** LO1: het veld `modulair.ladetoren` na een wijziging; een leeg veld verdwijnt uit het ontwerp (ontbreekt = de standaard). */
+export function metLadetoren(o: Ontwerp, w: LadetorenWijziging): Ontwerp {
+  const m = o.modulair ?? STANDAARD_MODULAIR;
+  const nu: Ladetoren = { ...(m.ladetoren ?? {}) };
+  if (w.dm === null) delete nu.dm;
+  else if (w.dm !== undefined) nu.dm = w.dm;
+  if (w.lade === null) delete nu.lade;
+  else if (w.lade !== undefined) nu.lade = w.lade.hoogte !== undefined ? { hoogte: w.lade.hoogte } : {};
+  if (w.sluiting === null) delete nu.sluiting;
+  else if (w.sluiting !== undefined) nu.sluiting = w.sluiting;
+  const { ladetoren: _l, ...rest } = m;
+  void _l;
+  return { ...o, modulair: Object.keys(nu).length ? { ...rest, ladetoren: nu } : rest };
+}
+
+/** RP1, LO1: wat de kern per romp van het resultaat bijhoudt. */
+export interface LadetorenRomp {
+  /** De naam van de romp ("bak" = links, "rompRechts"). */
+  romp: string;
+  /** Het voorvoegsel van haar ids en paden ("" voor de linker romp, "rompRechts~"). */
+  voor: string;
+  /** De id van haar scharnier. */
+  scharnier: string;
+  /** De matrix van haar eigen assen (voor = +z, het midden van de romp op x = z = 0) naar de dichte stand in de toren. */
+  matrix: Mat;
+  /** RP5: het nummer van haar soort (0 = de eerste). */
+  soort: number;
+}
+
+/** LO1, LO2, RP3, RP5: de berekende gegevens van de ladetoren in het plan (`TemplateResultaat.modulair.ladetoren`). */
+export interface LadetorenPlan {
+  /** LO1: de naad (gebouwd en volgens de formule) en wat het verst uitsteekt. */
+  naad: number;
+  naadFormule: number;
+  uitsteek: number;
+  c: number;
+  /** LO1: de beklede buitenmaat dicht en de beklede breedte open. */
+  dicht: { breed: number; diep: number; hoog: number };
+  open: { breed: number };
+  /** LO1: het middendeel (karton): breed × diep × hoog. */
+  midden: { breed: number; diep: number; hoog: number };
+  /** LO2: de hoek open (90°) en de grootste hoek (110°), in graden. */
+  hoek: number;
+  maxHoek: number;
+  rompen: LadetorenRomp[];
+  /** RP5 (V520): de soorten: gelijke rompen samen (× 2). */
+  soorten: RompSoort[];
+  /** LO1, BB16: de stroken van linnen (per romp één buiten en één binnen). */
+  stroken: LadetorenMaten["stroken"];
+}
+
+/** Een blok een kwartslag (of een andere starre stand) verder: een rechte doos blijft een rechte doos zonder `vorm`. */
+export function plaatsBlok(b: Blok3D, m: Mat): Blok3D {
+  if (b.vorm) return transformeer(b, m);
+  const { sleep: _s, greep: _g, prisma, ...rest } = b;
+  void _s;
+  void _g;
+  const a = matPunt(m, b.min);
+  const c = matPunt(m, b.max);
+  const min: Vec3 = [r6(Math.min(a[0], c[0])), r6(Math.min(a[1], c[1])), r6(Math.min(a[2], c[2]))];
+  const max: Vec3 = [r6(Math.max(a[0], c[0])), r6(Math.max(a[1], c[1])), r6(Math.max(a[2], c[2]))];
+  if (!prisma) return { ...rest, min, max };
+  // het prisma draait mee: zijn as wordt de as waar de oude as heen wijst; de punten in het vlak van de nieuwe as
+  const e: Vec3 = [0, 0, 0];
+  e[prisma.as] = 1;
+  const naar = matRichting(m, e).map(Math.abs);
+  const as = naar.indexOf(Math.max(...naar)) as 0 | 1 | 2;
+  const [u, v] = vlakAssen(prisma.as);
+  const [nu, nv] = vlakAssen(as);
+  const punten = prisma.punten.map(([x, y]) => {
+    const q: Vec3 = [0, 0, 0];
+    q[u] = x;
+    q[v] = y;
+    q[prisma.as] = b.min[prisma.as];
+    const w = matPunt(m, q);
+    return [r6(w[nu]), r6(w[nv])] as [number, number];
+  });
+  return { ...rest, min, max, prisma: { as, punten } };
+}
+
+/**
+ * MG22–MG24, LO1 (herstel na de controle): een ladevanger (of het magneetpaar van een klep of een deurtje) van een romp
+ * op haar plaats in de toren. De plaatsen `inLade` en `inWand` zijn gemeten vanaf het minimum van de plaat langs de assen
+ * van de romp; de romp staat een kwartslag gedraaid, dus de assen draaien mee (`assen`) en een as die omkeert, meet
+ * vanaf het andere eind van de plaat. `blokken`: de platen in de assen van de romp (vóór het plaatsen).
+ */
+function plaatsVanger(v: VangerResultaat, m: Mat, blokken: ReadonlyMap<string, Blok3D>): VangerResultaat {
+  const eigen = vangerAssen(v);
+  const naar = (i: 0 | 1 | 2): { as: 0 | 1 | 2; teken: 1 | -1 } => {
+    const e: Vec3 = [0, 0, 0];
+    e[i] = 1;
+    const w = matRichting(m, e);
+    const grootte = w.map(Math.abs);
+    const as = grootte.indexOf(Math.max(...grootte)) as 0 | 1 | 2;
+    return { as, teken: w[as]! < 0 ? -1 : 1 };
+  };
+  const a = naar(eigen.a);
+  const h = naar(eigen.h);
+  const d = naar(eigen.d);
+  const keer = (plaat: Blok3D | undefined, q: { x: number; y: number }): { x: number; y: number } => {
+    if (!plaat) return q;
+    const maat = (as: 0 | 1 | 2) => plaat.max[as]! - plaat.min[as]!;
+    return { ...q, x: a.teken < 0 ? r6(maat(eigen.a) - q.x) : q.x, y: h.teken < 0 ? r6(maat(eigen.h) - q.y) : q.y };
+  };
+  return {
+    ...v,
+    inLade: v.inLade.map((q) => keer(blokken.get(v.lade), q)),
+    inWand: v.inWand.map((q) => keer(blokken.get(v.wand), q)),
+    assen: { a: a.as, h: h.as, d: d.as, naar: (eigen.naar * d.teken) as 1 | -1, onder: matRichting(m, eigen.onder).map(r6) as Vec3 },
+  };
+}
+
+const PAD = /^\d+\.\d+\.\d+(\/\d+\.\d+\.\d+)*$/;
+/** Velden met een vaste betekenis: hun tekst is geen id of pad, ook niet als zij toevallig gelijk is aan een id (de code A, het blok A). */
+const GEEN_ID = new Set(["code", "groep", "materiaal", "type", "stap", "soort", "kant", "zijde", "deel", "vorm", "paar", "naam", "laag", "zichtbaar", "methode", "richting", "alleen", "randen", "greep", "plank", "module"]);
+
+/** De velden die een eigen naam binnen één romp dragen: een id, de plaat van een blok in delen (`stuk`) en het vel van een strook. */
+const NAAM_VELD = new Set(["id", "stuk", "vel"]);
+
+/** Alle teksten onder een veld met een naam (`NAAM_VELD`) in een structuur. */
+function idsIn(x: unknown, uit: Set<string>): void {
+  if (Array.isArray(x)) for (const y of x) idsIn(y, uit);
+  else if (x && typeof x === "object") {
+    for (const [k, v] of Object.entries(x)) {
+      if (NAAM_VELD.has(k) && typeof v === "string") uit.add(v);
+      else idsIn(v, uit);
+    }
+  }
+}
+
+/**
+ * RP1: de ids en de paden van de rechter romp met haar naam ervoor ("rompRechts~B1", "rompRechts~0.0.0"), zodat elk blok,
+ * elk vlak, elke lade en elk scharnier in de toren één id heeft. Het segment "bak" wordt de naam van de romp. RP5: met
+ * `codes` krijgen de codes van haar kartondelen de letter R erachter (een romp met een eigen inhoud: eigen codes).
+ */
+function metRompNaam<T>(x: T, ids: ReadonlySet<string>, romp: string, voor: string, codes: ReadonlySet<string> | undefined, letter: string, sleutel = ""): T {
+  if (typeof x === "string") {
+    if (sleutel === "code") return (codes?.has(x) ? `${x}${letter}` : x) as unknown as T;
+    if (sleutel === "segment") return (x === BASIS.ladetoren.segment ? romp : `${voor}${x}`) as unknown as T;
+    if (GEEN_ID.has(sleutel)) return x;
+    if (ids.has(x) || PAD.test(x)) return `${voor}${x}` as unknown as T;
+    const bak = /^bak\.(.+)$/.exec(x);
+    if (bak && PAD.test(bak[1]!)) return `bak.${voor}${bak[1]}` as unknown as T;
+    return x;
+  }
+  if (Array.isArray(x)) return x.map((y) => metRompNaam(y, ids, romp, voor, codes, letter, sleutel)) as unknown as T;
+  if (x && typeof x === "object") return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, metRompNaam(v, ids, romp, voor, codes, letter, k)])) as T;
+  return x;
+}
+
+/** De delen van één romp op haar plaats in de toren. */
+export interface GeplaatsteRomp {
+  info: LadetorenRomp;
+  r: TemplateResultaat;
+  blokken: Blok3D[];
+  scharnier: Scharnier;
+  scharnieren: Scharnier[];
+  lades: Ladebeweging[];
+  linnenScharnieren: LinnenScharnier[];
+  cellen: CelPlaats[];
+  vangers: VangerResultaat[];
+}
+
+/**
+ * LO1, LO2, RP3: één romp op haar plaats: de blokken een kwartslag gedraaid naar de dichte stand, haar scharnier op de
+ * voorrand van het middendeel (fase 1), haar lades in dat scharnier (`inScharnier`, fase 2; een lade in een losse bak
+ * fase 3) en de scharnieren van haar modules met de romp als ouder (fase 2).
+ * ZN1, ZN4 (0.9.6): ook een zwenkbak: `as` is dan haar eigen scharnier (recht, met haar arm als ouder); `letter` is de
+ * letter achter de codes van haar kartondelen (RP5; leeg = dezelfde codes), ook voor een romp zonder voorvoegsel.
+ */
+export function plaatsRomp(r0: TemplateResultaat, info: LadetorenRomp, as: Omit<Scharnier, "id" | "blokken">, letter: string): GeplaatsteRomp {
+  let r = r0;
+  const eigenCodes = letter !== "";
+  if (info.voor) {
+    const ids = new Set<string>();
+    idsIn({ blokken: r0.blokken, bekleding: r0.bekleding, lades: r0.lades, scharnieren: r0.scharnieren, linnenScharnieren: r0.linnenScharnieren, vouwkarton: r0.vouwkarton }, ids);
+    const codes = eigenCodes ? new Set(r0.karton.map((k) => k.code)) : undefined;
+    const { karton, modulair: _m, afgeleid, meldingen, ...rest } = r0;
+    void _m;
+    const cellen = (r0.modulair?.cellen ?? []).map((c) => ({ ...c, pad: `${info.voor}${c.pad}` }));
+    r = { ...metRompNaam(rest, ids, info.romp, info.voor, codes, letter), karton: codes ? karton.map((k) => ({ ...k, code: `${k.code}${letter}` })) : karton, afgeleid, meldingen, modulair: { bakken: [], steunen: [], cellen } };
+    // de sleutels van de segmenten: het segment "bak" heet naar de romp; een pad krijgt het voorvoegsel
+    r.segmenten = Object.fromEntries(Object.entries(r0.segmenten).map(([k, v]) => [k === BASIS.ladetoren.segment ? info.romp : `${info.voor}${k}`, v]));
+  }
+  const m = info.matrix;
+  const blokken = r.blokken.map((b) => plaatsBlok(b, m));
+  const eigen = (r.scharnieren ?? []).map((s): Scharnier => ({ ...s, punt: matPunt(m, s.punt).map(r6) as Vec3, as: matRichting(m, s.as).map(r6) as Vec3, ...(s.ouder ? {} : { ouder: info.scharnier }), fase: 2 }));
+  const inEigen = new Set(eigen.flatMap((s) => s.blokken));
+  // KB1: elk blok in ten hoogste één scharnier: de blokken van een klep of een deurtje draaien met hun eigen scharnier,
+  // dat de romp als ouder heeft; al het andere (ook de lades, RP3 b) zit in het scharnier van de romp
+  const scharnier: Scharnier = { id: info.scharnier, blokken: blokken.filter((b) => !b.volgt && !inEigen.has(b.id)).map((b) => b.id), ...as };
+  const lades = (r.lades ?? []).map((l): Ladebeweging => ({ ...l, richting: matRichting(m, l.richting).map(r6) as Vec3, inScharnier: info.scharnier, fase: l.naBak ? 3 : 2 }));
+  const linnenScharnieren = (r.linnenScharnieren ?? []).map((s): LinnenScharnier => ({ ...s, as: { punt: matPunt(m, s.as.punt).map(r6) as Vec3, richting: matRichting(m, s.as.richting).map(r6) as Vec3 }, stroken: s.stroken.map((b) => plaatsBlok(b, m)) as [Blok3D, Blok3D] }));
+  const cellen = (r.modulair?.cellen ?? []).map((c) => {
+    const a = matPunt(m, c.min);
+    const b = matPunt(m, c.max);
+    return { ...c, min: [0, 1, 2].map((i) => r6(Math.min(a[i]!, b[i]!))) as Vec3, max: [0, 1, 2].map((i) => r6(Math.max(a[i]!, b[i]!))) as Vec3 };
+  });
+  // MG22 (herstel na de controle): de magneten van de vangers draaien met de romp mee
+  const perId = new Map(r.blokken.map((b) => [b.id, b]));
+  const vangers = (r.vangers ?? []).map((v) => plaatsVanger(v, m, perId));
+  return { info, r, blokken, scharnier, scharnieren: eigen, lades, linnenScharnieren, cellen, vangers };
+}
+
+/** Gelijke regels band of lint samen (code en maat gelijk: de aantallen opgeteld). */
+export function voegBand(lijsten: Linnendeel[][]): Linnendeel[] {
+  const uit: Linnendeel[] = [];
+  for (const b of lijsten.flat()) {
+    const al = uit.find((x) => x.code === b.code && x.lengte === b.lengte && x.breedte === b.breedte);
+    if (al) al.aantal += b.aantal;
+    else uit.push({ ...b });
+  }
+  return uit;
+}
+
+/**
+ * LO1, LO2 (V531, V532): de ladetoren. `berekenRomp` rekent één romp uit als een modulaire doos met één ruimte (de motor
+ * van bouw.ts); `voegHulpmiddel` telt gelijke hulpmiddelen op (MG4).
+ */
+export function bouwLadetoren(o: Ontwerp, berekenRomp: (o: Ontwerp) => TemplateResultaat, voegHulpmiddel: (lijst: Hulpmiddel[], h: Hulpmiddel) => void): TemplateResultaat {
+  const maten = ladetorenMaten(o);
+  const { t, p, romp, midden, dm } = maten;
+  const rompen = alleRompen(o);
+  const soorten = rompSoorten(o);
+  const gelijk = soorten.length === 1;
+  // de assen van de toren: x = de breedte (0 = het midden), z = de diepte (+z voor), y omhoog; het karton ligt om z = 0
+  const mb = midden.karton.lengte;
+  const H = romp.karton.hoogte;
+  const diepKarton = r6(maten.dicht.diep - 2 * p);
+  const zAchter = -diepKarton / 2;
+  // LO1: de voorrand van het middendeel (zijn open voorkant heeft geen p); daar ligt de as, op de beklede buitenkant
+  const zVoor = r6(zAchter + dm);
+  // LO1: c tussen het middendeel en de beklede romp; het karton van de romp ligt p verder
+  const zRomp = r6(zVoor + ROMP_C + p);
+  const Lk = romp.karton.lengte;
+  const Wk = romp.karton.breedte;
+  // LO1: een draaiing om de verticale as (geen spiegeling). Links: het front (+z van de romp) naar +x (de naad), de wand
+  // met het scharnier (achter) in het vlak van de linker zijwand van het middendeel, de rechter wand tegen het
+  // middendeel. Rechts: het front naar −x, de linker wand tegen het middendeel
+  const matrices: Mat[] = [
+    [0, 0, 1, r6(-mb / 2 + Wk / 2), 0, 1, 0, 0, -1, 0, 0, r6(zRomp + Lk / 2)],
+    [0, 0, -1, r6(mb / 2 - Wk / 2), 0, 1, 0, 0, 1, 0, 0, r6(zRomp + Lk / 2)],
+  ];
+  const assen: { punt: Vec3; as: Vec3; id: string }[] = [
+    // LO1: de as op de voorrand van het middendeel; LO2 (H18.1): de linker romp draait naar links, de rechter naar rechts
+    { id: ROMP_SCHARNIER.links, punt: [r6(-mb / 2 - p), 0, zVoor], as: [0, -1, 0] },
+    { id: ROMP_SCHARNIER.rechts, punt: [r6(mb / 2 + p), 0, zVoor], as: [0, 1, 0] },
+  ];
+  const geplaatst = rompen.map((x, i) => {
+    const info: LadetorenRomp = { romp: x.romp, voor: x.voor, scharnier: assen[i]!.id, matrix: matrices[i]!, soort: soorten.findIndex((s) => s.rompen.includes(x.romp)) };
+    return plaatsRomp(berekenRomp(x.ontwerp), info, { punt: assen[i]!.punt, as: assen[i]!.as, hoek: (ROMP_OPEN * Math.PI) / 180, volgorde: 1, fase: 1 }, !gelijk && !x.eerste ? ROMP_CODE : "");
+  });
+
+  // ---- LO1, H11.1: het middendeel (de codes met N van nis: NA, NB, NC; de bak van een module heet al MA1 …): A = de achterwand (tussen de wanden), B = bodem en dak (over de volle breedte en
+  // diepte), C = de zijwanden (tussen bodem en dak)
+  const blok = (id: string, code: string, a: Vec3, b: Vec3, groep = "midden"): Blok3D => blokTussen(id, code, groep, a, b);
+  const middenBlokken: Blok3D[] = [
+    blok("NA", "NA", [-mb / 2 + t, t, zAchter], [mb / 2 - t, H - t, zAchter + t]),
+    blok("NB1", "NB", [-mb / 2, 0, zAchter], [mb / 2, t, zVoor]),
+    blok("NB2", "NB", [-mb / 2, H - t, zAchter], [mb / 2, H, zVoor]),
+    blok("NC1", "NC", [-mb / 2, t, zAchter], [-mb / 2 + t, H - t, zVoor]),
+    blok("NC2", "NC", [mb / 2 - t, t, zAchter], [mb / 2, H - t, zVoor]),
+  ];
+  const middenIds = middenBlokken.map((b) => b.id);
+  const middenKarton: Plaat[] = [metCode("NA", midden.A), metCode("NB", midden.B), metCode("NC", midden.C)];
+  const middenBekleding: Bekledingsvlak[] = [
+    { ...bakBuiten(midden, { id: "midden.buiten", stap: "bakBekleden" }), blokken: buiten(...middenIds), extra: { wanden: { achter: "NB2", voor: "NB1", links: "NC1", rechts: "NC2" } } },
+    bakBinnen(midden.A.lengte, midden.A.breedte, dm - t, binnen(...middenIds), "bakBinnen", "midden.binnen"),
+  ];
+  const middenLades: Ladebeweging[] = [];
+  const band: Linnendeel[] = [];
+  // LO1 (V553; herstel na de controle): een lade onderin die niet past (`ladetorenLade`: uit een bestand, of na een
+  // kleinere romp, MR22) wordt gemeld en NIET gebouwd: anders steekt zij door het dak of de wanden van het middendeel
+  const fouten = ladetorenFouten(o);
+  if (maten.lade && !fouten.some((f) => f.code === "ladetorenLade")) {
+    // LO1, H11.4: de tussenbodem boven het ladevak (zoals T van de romp: de breedte × de diepte van binnen)
+    const { vak, maten: lade } = maten.lade;
+    const T = karton(vak.lengte, vak.diepte, "overig", 1);
+    middenKarton.push(metCode("NT", T), ...ladeDelen(lade).map((k) => ({ ...k, code: `N${k.code}` })));
+    middenBlokken.push(blok("NT", "NT", [-vak.lengte / 2, t + vak.hoogte, zAchter + t], [vak.lengte / 2, 2 * t + vak.hoogte, zVoor]));
+    // LO1, H11.5: de lade in het ladevak, haar front gelijk met de voorrand van het middendeel
+    const ly = t + (vak.hoogte - lade.hoogte) / 2;
+    const lz1 = zVoor;
+    const lz0 = lz1 - lade.diepte;
+    const lx = lade.lengte / 2;
+    const ladeBlokken = [
+      blok("NLB", "NLB", [-lx + t, ly, lz0 + t], [lx - t, ly + t, lz1 - t], "lade"),
+      blok("NLV1", "NLV", [-lx, ly, lz0], [lx, ly + lade.hoogte, lz0 + t], "lade"),
+      blok("NLV2", "NLV", [-lx, ly, lz1 - t], [lx, ly + lade.hoogte, lz1], "lade"),
+      blok("NLZ1", "NLZ", [-lx, ly, lz0 + t], [-lx + t, ly + lade.hoogte, lz1 - t], "lade"),
+      blok("NLZ2", "NLZ", [lx - t, ly, lz0 + t], [lx, ly + lade.hoogte, lz1 - t], "lade"),
+    ];
+    middenBlokken.push(...ladeBlokken);
+    middenBekleding.push(...ladeVlakken([lade], [{ front: "NLV2", voorwand: "NLV2", achter: "NLV1", zij: ["NLZ1", "NLZ2"], bodem: "NLB" }], t, 0).map((v) => ({ ...v, id: `midden.${v.id}` })));
+    // RP3 (a): de lade onderin schuift naar voren als de rompen open zijn (fase 2)
+    middenLades.push({ id: MIDDEN_LADE, blokken: ladeBlokken.map((b) => b.id), richting: [0, 0, 1], afstand: lade.diepte, fase: 2 });
+    band.push({ code: "lusje", lengte: lade.lusje.lengte, breedte: lade.lusje.breedte, aantal: 1 });
+  }
+
+  // ---- LO1, BB15, BB16 (V532): de scharnieren volgen de deuren van D2: per romp een buitenstrook en een binnenstrook
+  // van linnen (`deurScharnierVlak`). De buitenstrook ligt op de wand met het scharnier (achter, B1) en op de zijwand van
+  // het middendeel: die liggen in één vlak (BB8)
+  const scharnierVlak = deurScharnierVlak(t, H);
+  const strookPlaten: [string, string][] = geplaatst.map((g, i) => [`${g.info.voor}B1`, i === 0 ? "NC1" : "NC2"]);
+  const bekleding: Bekledingsvlak[] = [...geplaatst.flatMap((g) => g.r.bekleding), ...middenBekleding, { ...scharnierVlak, extra: { ...scharnierVlak.extra, strookPlaten } }];
+
+  // ---- de meldingen: per romp (gelijke meldingen één keer), de regels van de ladetoren (uit een bestand) en de sluiting
+  const meldingen: TemplateMelding[] = [];
+  const gezien = new Set<string>();
+  for (const x of geplaatst.flatMap((g) => g.r.meldingen)) {
+    const k = JSON.stringify(x);
+    if (!gezien.has(k)) meldingen.push(x);
+    gezien.add(k);
+  }
+  for (const f of fouten) meldingen.push({ code: `ladetoren-${f.code}`, waarden: f.waarden });
+  // RP1, RP6 (herstel na de controle): een romp zonder plaats (een naam van een andere basis, uit een bestand): bewaard,
+  // niet gebouwd, en gemeld zoals bij de toren
+  for (const naam of rompenZonderPlaats(o)) meldingen.push({ code: "romp-zonder-plaats", waarden: { romp: naam } });
+  // LO1 (H13): de sluiting met pen en lus over de naad staat in het ontwerp, maar wordt in stap C niet gebouwd
+  if (ladetorenKeuze(o).sluiting) meldingen.push({ code: "ladetoren-sluiting" });
+
+  const hulpmiddelen: Hulpmiddel[] = [];
+  for (const h of geplaatst.flatMap((g) => g.r.hulpmiddelen ?? [])) voegHulpmiddel(hulpmiddelen, { ...h });
+  const alleBand = voegBand([...geplaatst.map((g) => g.r.band ?? []), band]);
+  const vangers = geplaatst.flatMap((g) => g.vangers);
+  const vouwkarton = geplaatst.flatMap((g) => g.r.vouwkarton ?? []);
+  const linnenScharnieren = geplaatst.flatMap((g) => g.linnenScharnieren);
+  const plan: LadetorenPlan = {
+    naad: maten.naad,
+    naadFormule: maten.naadFormule,
+    uitsteek: maten.uitsteek,
+    c: maten.c,
+    dicht: maten.dicht,
+    open: maten.open,
+    midden: { breed: mb, diep: dm, hoog: midden.karton.breedte },
+    hoek: ROMP_OPEN,
+    maxHoek: ROMP_MAX,
+    rompen: geplaatst.map((g) => g.info),
+    soorten,
+    stroken: maten.stroken,
+  };
+  const eerste = geplaatst[0]!.r;
+  return {
+    template: "modulair",
+    // RP5 (V520): gelijke rompen: één set met × 2 (dezelfde codes, de aantallen opgeteld); een rechter romp met een eigen
+    // inhoud heeft eigen codes (… R). Daarna het middendeel
+    karton: [...voegSamen(geplaatst.flatMap((g) => g.r.karton)), ...middenKarton],
+    blokken: [...geplaatst.flatMap((g) => g.blokken), ...middenBlokken],
+    bekleding,
+    // de buitenmaat van het karton, dicht (zoals elke template; de beklede maat van LO1 staat in het plan)
+    buitenmaat: { lengte: mb, breedte: diepKarton, hoogte: Math.max(H, midden.karton.breedte) },
+    afgeleid: { ...eerste.afgeleid, naad: maten.naad, Mb: mb, Dm: dm },
+    segmenten: Object.assign({}, ...geplaatst.map((g) => g.r.segmenten)) as TemplateResultaat["segmenten"],
+    meldingen,
+    // RP3 (a): fase 1 de rompen; fase 2 de lades en de kleppen van de modules
+    scharnieren: [...geplaatst.map((g) => g.scharnier), ...geplaatst.flatMap((g) => g.scharnieren)],
+    ...(geplaatst.some((g) => g.lades.length) || middenLades.length ? { lades: [...geplaatst.flatMap((g) => g.lades), ...middenLades] } : {}),
+    ...(alleBand.length ? { band: alleBand } : {}),
+    ...(hulpmiddelen.length ? { hulpmiddelen } : {}),
+    ...(vangers.length ? { vangers } : {}),
+    ...(vouwkarton.length ? { vouwkarton } : {}),
+    ...(linnenScharnieren.length ? { linnenScharnieren } : {}),
+    modulair: { bakken: [], steunen: [], cellen: geplaatst.flatMap((g) => g.cellen), ladetoren: plan },
+  };
+}
+
+/** LO2: de standen van de ladetoren: dicht, open (de rompen 90°, de lades dicht) en lade uit (de rompen open, de lades 60 % uit). */
+export type LadetorenStand = "dicht" | "open" | "ladeUit";
+
+/**
+ * LO2, RP3: de stand van de beweging voor een stand van de ladetoren. "ladeUit" met `lade`: alleen die lade uit (de id
+ * van de beweging: het pad van de cel, of `MIDDEN_LADE`); zonder: alle lades.
+ */
+export function ladetorenStand(r: Pick<Beweging, "scharnieren" | "lades">, stand: LadetorenStand, lade?: string): Stand {
+  if (stand === "dicht") return standInFasen(r, 0);
+  const open = standInFasen(r, 0, [1]);
+  if (stand === "open") return open;
+  const uit = standInFasen(r, 1);
+  return lade === undefined ? uit : { ...open, lades: { ...open.lades, [lade]: uit.lades[lade] ?? 0 } };
+}
+
+/**
+ * OD4, AR2, RP5 (stap C: het kleinste dat klopt; de handleiding van de ladetoren is stap E): de onderdelen en de
+ * samenvoegingen van de ladetoren. De romp (soort bak, × 2: per romp een exemplaar) met alles wat erin vastzit, de
+ * ladeplanken, het middendeel (soort bak) en de lades (per lade een exemplaar). De rompen komen met de stroken van linnen
+ * aan het middendeel als de skeletten klaar zijn (BB16, zoals de deuren van D2), vóór het bekleden.
+ */
+export function ladetorenBouwplan(r: TemplateResultaat): Bouwplan {
+  const voorvoegsels = (r.modulair?.ladetoren?.rompen ?? []).map((x) => x.voor).filter((v) => v !== "");
+  const rompVan = (b: Blok3D) => voorvoegsels.find((v) => b.id.startsWith(v)) ?? "";
+  const ladeVan = new Map((r.lades ?? []).flatMap((l) => l.blokken.map((b) => [b, l.id] as const)));
+  const inLade = (b: Blok3D) => ladeVan.has(b.volgt ?? b.id);
+  const midden = (b: Blok3D) => b.groep === "midden";
+  const legplank = (b: Blok3D) => b.groep === "legplank";
+  const delen: OnderdeelDef[] = [
+    { id: "midden", soort: "bak", bij: midden, naam: "onderdeel.ladetorenMidden", lid: "lid.ladetorenMidden" },
+    { id: "bak", soort: "bak", bij: (b) => !midden(b) && !legplank(b) && !inLade(b), exemplaar: rompVan, naam: "onderdeel.ladetorenRomp", lid: "lid.ladetorenRomp" },
+    { id: "legplank", soort: "legplank", bij: (b) => legplank(b) && !inLade(b), exemplaar: (b) => b.id, naam: "onderdeel.ladeplankBoven", lid: "lid.ladeplank" },
+    { id: "lade", soort: "lade", bij: inLade, exemplaar: (b) => ladeVan.get(b.volgt ?? b.id) ?? "1" },
+  ];
+  const heeft = (d: OnderdeelDef) => r.blokken.some(d.bij);
+  return {
+    delen: delen.filter(heeft),
+    samen: [
+      { id: "rompenOpMidden", delen: ["midden", "bak"], verbinding: "linnen", vlak: "scharnier", fase: { midden: 1, bak: 1 }, voor: { midden: 3, bak: 3 } },
+      ...(heeft(delen[3]!) ? [{ id: "ladePassen", delen: ["bak", "lade"], verbinding: "schuif" as const, meetNa: true }] : []),
+    ],
+  };
+}
