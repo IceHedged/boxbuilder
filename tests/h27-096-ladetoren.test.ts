@@ -385,7 +385,7 @@ describe("LO1: het middendeel: de nis en de lade onderin", () => {
     expect(R.bekleding.find((v) => v.id === "midden.binnen")!.maat).toEqual({ Lo: 167, Wo: 130, Ho: 58 });
   });
 
-  it("met de lade onderin (H11.4, H11.5): het ladevak 167 × 42 × 58, de tussenbodem NT 167 × 58, de lade 165 × 40,5 × 56", () => {
+  it("met de lade onderin (H11.4, H11.5): het ladevak 167 × 42 × 58, de tussenbodem NT 167 × 58, de lade 165 × 40 × 56", () => {
     const m = ladetorenMaten(metLade);
     expect(m.lade!.vak).toEqual({ lengte: 167, hoogte: 42, diepte: 58 });
     // H11.5: de lade = het vak − 2p − sl − 2p = − 1,8, naar beneden op 0,5: 165,2 → 165; 40,2 → 40; de diepte 58 − 1,8 → 56

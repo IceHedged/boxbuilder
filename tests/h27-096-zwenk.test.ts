@@ -204,7 +204,8 @@ describe("ZN1, ZN2: de plaats van elk deel in de ruimte, per stand", () => {
     // bekleed: elke bak p breder aan elke kant: de naad 2 − 2 × 0,2 = 1,6
     expect(r3(rechts.min[0] - links.max[0] - 2 * M.p)).toBe(1.6);
     expect(R.modulair!.zwenk!.naad).toBe(1.6);
-    expect(R.buitenmaat).toEqual({ lengte: 244, breedte: 166.8, hoogte: 102.2 });
+    // ZN3 (V529): de buitenmaat telt de armen en de koppen mee: 154 + 2 × 7,9 (tests/h27-096-volledig-zwenk.test.ts)
+    expect(R.buitenmaat).toEqual({ lengte: 244, breedte: 169.8, hoogte: 102.2 });
     expect(R.modulair!.zwenk!.dicht).toEqual({ lengte: 244.4, breedte: 170.2, hoogte: 102.4 });
   });
 
@@ -523,7 +524,7 @@ describe("ZN1, ZN2: de weigeringen, elk met een code, een reden en een remedie (
     expect(zwenkFouten(laag).map((f) => [f.code, f.waarden])).toEqual([["zwenkHoogte", { deel: "doos", hoogte: 31.7, min: 32 }]]);
     expect(zwenkFouten({ ...ZD, parameters: { ...ZD.parameters, Hi: { waarde: 30, bron: "gebruiker", status: "vastgezet" } } })).toEqual([]);
     const r = berekenTemplate(laag);
-    expect(r.meldingen.map((m) => m.code)).toEqual(["zwenk-zwenkHoogte"]);
+    expect(r.meldingen.map((m) => m.code)).toEqual(["zwenk-zwenkHoogteDoos"]);
     expect(r.modulair!.zwenk!.bakken).toEqual([]);
     expect(r.blokken.some((b) => b.id.includes("~"))).toBe(false);
     expect(invarianten(r)).toEqual([]);
@@ -532,7 +533,7 @@ describe("ZN1, ZN2: de weigeringen, elk met een code, een reden en een remedie (
     expect(nee(laag, { soort: "zwenk", hb: 20 }, "").waarden).toMatchObject({ deel: "bak" });
     heeft("zwenkHoogte");
     expect([nl["weiger.zwenkHoogte.reden"], nl["weiger.zwenkHoogte.remedie"]]).toEqual(["De draaipunten passen niet in de wand.", "Maak de bak of de doos hoger."]);
-    for (const t of teksten) expect(t["melding.zwenk-zwenkHoogte"]).toBeTruthy();
+    for (const t of teksten) for (const deel of ["Bak", "Doos"]) expect(t[`melding.zwenk-zwenkHoogte${deel}`]).toBeTruthy();
   });
 
   it("`zwenkLengte` (V528): een doos van 177 lang: gemeld, de bakken en de armen niet gebouwd; 177,5 wordt gebouwd", () => {

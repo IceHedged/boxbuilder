@@ -14,7 +14,7 @@ import { kaderFouten, kleinsteNiveauhoogte, LADE_KADER } from "../src/boxbuilder
 import { losseBakMaten } from "../src/boxbuilder/kern/modulair/losse-bak";
 import { LUCHT } from "../src/boxbuilder/kern/modulair/module/gedeeld";
 import { rompNamen, rompOntwerp, rompSoorten, torenBak, zwenkBak } from "../src/boxbuilder/kern/modulair/rompen";
-import { vrijeHoogte } from "../src/boxbuilder/kern/modulair/toren";
+import { TOREN_ANDERE_HELFT, vrijeHoogte } from "../src/boxbuilder/kern/modulair/toren";
 import { kb5Van, KB5_GRENS, KB5_STAP } from "../src/boxbuilder/kern/botsing-baan";
 import { invarianten } from "../src/boxbuilder/kern/invarianten";
 import { FRONTPLAAT_DIKTE, VULLING as VULLING_KERN, ZWENK } from "../src/boxbuilder/kern/modulair/boom";
@@ -908,9 +908,10 @@ describe("27.31 ZN: zwenkniveaus (ZN1–ZN4, V525–V530)", () => {
 });
 
 describe("27.31 LO: de ladetoren (LO1, LO2) en de besluiten V531 en V532", () => {
-  // H27, 27.31 en 27.32 (bouwplan 0.9, ronde 0.9.5 "nieuwe vormen", versie 0.9.6; stap B): de code van de ladetoren
-  // bestaat nog niet. MT50: elk getal van LO1 en LO2 wordt nagerekend, met de echte functies waar ze er zijn (bouwBak,
-  // pasToe en cellenVan met de lades van 27.29, de stroken van D2) en met de formule van de regel waar de code ontbreekt.
+  // H27, 27.31 en 27.32 (bouwplan 0.9, ronde 0.9.5 "nieuwe vormen", versie 0.9.6; stap B): de documenttest
+  // van LO1 en LO2, geschreven vóór de code van de ladetoren bestond. MT50: elk getal wordt nagerekend met de bouwstenen
+  // (bouwBak, pasToe en cellenVan met de lades van 27.29, de stroken van D2) en met de formule van de regel. De basis
+  // ladetoren zelf (stap C) staat in tests/h27-096-ladetoren.test.ts en verderop in dit bestand (RP4, V550).
   const heel = readFileSync("docs/Boxbuilder – bekleedregels kartonnage.md", "utf8");
   const tussen = (van: string, tot?: string) => {
     const a = heel.indexOf(van);
@@ -955,7 +956,7 @@ describe("27.31 LO: de ladetoren (LO1, LO2) en de besluiten V531 en V532", () =>
 
   const isWeigering = (x: unknown): x is Weigering => typeof x === "object" && x !== null && "reden" in x && "remedie" in x;
   const gr = (x: Record<string, unknown>) => x as unknown as Gereedschap;
-  /** LO2: één romp als modulaire doos (de code van de basis `ladetoren` bestaat nog niet): één vak, 3 lades voor, niveaus 44, 44 en de rest. */
+  /** LO2: één romp als modulaire doos (de basis bak met de maten van een romp; de basis `ladetoren` zelf: tests/h27-096-ladetoren.test.ts): één vak, 3 lades voor, niveaus 44, 44 en de rest. */
   const rompMetLades = (): Ontwerp => {
     const o = voorbeeld("leeg");
     const m = o.parameters as unknown as Record<string, { waarde: number }>;
@@ -1880,8 +1881,8 @@ describe("27.31, stap C: de echte kern geeft de getallen van de voorbeelden van 
     expect(vullingMaat(dek(gevuld).plaat!, "achter")).toMatchObject({ lengte: 106.5, breedte: 99.5 });
     expect(vullingVel(dek(gevuld).plaat!, 15, VULLING_KERN.dikte)).toEqual({ lengte: 152.5, breedte: 150.5 });
     expect(vullingVel(dek(gevuld).plaat!, 15, 0)).toEqual({ lengte: 146.5, breedte: 144.5 });
-    // de toren bouwt de modules in een bak nog niet (melding toren-inhoud): dezelfde bak (119,5 × 119,5 × 60) als doos
-    // met de basis bak geeft de klep, de vulling, het vel en de steunen zoals de kern ze bouwt
+    // dezelfde bak (119,5 × 119,5 × 60) als doos met de basis bak geeft de klep, de vulling, het vel en de steunen
+    // zoals de kern ze bouwt; de toren bouwt de bak op dezelfde weg (V565; tests/h27-096-toren-inhoud.test.ts)
     const bak: Ontwerp = { ...LEEG, parameters: { ...LEEG.parameters, Li: { ...LEEG.parameters.Li!, waarde: 119.5 }, Wi: { ...LEEG.parameters.Wi!, waarde: 119.5 }, Hi: { ...LEEG.parameters.Hi!, waarde: 60 } } };
     const k0 = doe(bak, { soort: "dek", dek: { soort: "klep", kant: "achter" } }, "0.0.0");
     const k3 = doe(k0, { soort: "vulling" }, "0.0.0");
@@ -1952,5 +1953,95 @@ describe("27.31, stap C: de echte kern geeft de getallen van de voorbeelden van 
     expect(s.exemplaren[0]!.plaats).toEqual({ x0: 57, x1: 127, y0: 2, y1: 42 });
     expect(s.exemplaren[0]!.op).toBe("frontplaat");
     expect(invarianten(r)).toEqual([]);
+  });
+});
+
+// H27, 27.32 (0.9.6, stap C; herstel na de volledigheidscontrole): de rijen V548, V549 en V551–V553 hadden geen
+// documenttest; V569–V572 zijn de besluiten van het herstel. De kolommen "Getal" en "Regel", en elk getal en elke code
+// in de rij tegen de echte kern en de teksten.
+describe("27.32: de besluiten V548, V549, V551–V553 en V569–V572 (stap C, voorlopig)", () => {
+  const heel = readFileSync("docs/Boxbuilder – bekleedregels kartonnage.md", "utf8");
+  const h2732 = heel.slice(heel.indexOf("### 27.32"));
+  const rij = (v: string) => h2732.split(/\r?\n/).find((r) => r.startsWith(`| ${v} |`)) ?? "";
+  const cellen = (v: string) => rij(v).split("|").map((x) => x.trim());
+  const nl = nlTeksten as Record<string, string>;
+  const g = (x: number) => String(x).replace(".", ",");
+  it("de kolommen Getal en Regel", () => {
+    const verwacht: [string, string, string][] = [
+      ["V548", "ladevak ≥ 16,5", "LO3"],
+      ["V549", "0,1 per lade", "LO3"],
+      ["V551", "22 × 130; 20 × 130", "LO1"],
+      ["V552", "× 2; R", "LO1, LO2, RP5"],
+      ["V553", "Dm 60; ladevak 42", "LO1"],
+      ["V562", "2 stappen buiten de volgorde", "EG2"],
+      ["V568", "2; 1,39; 93 %", "ZN1, ZN4, RP3, RP4"],
+      ["V569", "3 codes; 4 namen", "RP1, RP3, RP5, RP6, TO1, ZN1, LO1"],
+      ["V570", "30; 0,6", "LO1, LO2"],
+      ["V571", "169,8; 1,39", "ZN2, ZN3, ZN4"],
+      ["V572", "3 controles", "SI1, SI2, SI3, EG2"],
+      ["V573", "2; 94 %", "TO2, RP4"],
+    ];
+    for (const [v, getalVan, regel] of verwacht) {
+      expect(cellen(v)[2], v).toMatch(/^Stap C; voorlopig[.;]/);
+      expect([cellen(v)[3], cellen(v)[4]], v).toEqual([getalVan, regel]);
+    }
+  });
+  it("V548, V549: de kleinste lade 15 (LC6), de kleinste niveauhoogte 18,2 en het ladevak 16,5; de hoogte 43,9n + 2,3 tegen 44n + 2", () => {
+    expect(rij("V548")).toContain(`alleen de kleinste lade (${LADE_KADER.hoogte}, LC6)`);
+    expect(rij("V548")).toContain(`(${g(kleinsteNiveauhoogte(2, 0.2))}, voor een losse bak van 15)`);
+    // het ladevak = de lade + 2p + sl + 2p − … : 15 + 1,5 (de speling van H11.5 met het afronden)
+    expect(rij("V548")).toContain("een ladevak van 16,5");
+    // V549: bij 6 lades 43,9 × 6 + 2,3 = 265,7 → 265,5 (naar beneden op 0,5) tegen 44 × 6 + 2 = 266
+    expect([Math.floor((43.9 * 6 + 2.3) * 2) / 2, 44 * 6 + 2]).toEqual([265.5, 266]);
+    expect(rij("V549")).toContain("bij 6 lades is het 265,5 tegen 266");
+  });
+  it("V551, V552, V553: de stroken 22 × 130 en 20 × 130, c + p = 1,2, de set × 2, Dm 60 en het ladevak 42 (de kern van de Ladetoren)", () => {
+    const o = voorbeeldRomp("ladetoren");
+    const st = ladetorenMaten(o).stroken;
+    expect(`${g(st.buiten.breedte)} × ${g(st.buiten.lengte)}; ${g(st.binnen.breedte)} × ${g(st.binnen.lengte)}`).toBe(cellen("V551")[3]);
+    expect(rij("V551")).toContain("c + p = 1,2");
+    expect(rompSoorten(o).map((s) => s.rompen.length)).toEqual([2]);
+    const m = ladetorenMaten(pasToe(o, { soort: "ladetoren", lade: {} } as unknown as Gereedschap, "") as Ontwerp);
+    expect([m.dm, m.lade!.vak.hoogte]).toEqual([60, 42]);
+    expect(rij("V553")).toContain("De sluiting met pen en lus over de naad wordt bewaard en gemeld, maar nog niet gebouwd");
+  });
+  it("V569–V572: elke code in de rij heeft haar tekst (nl), en de teksten die de rij aanhaalt staan er letterlijk", () => {
+    for (const code of ["rompOnbekend", "torenKaderHoogte", "torenKaderBreedte", "zwenkDeksel", "torenDeksel", "ladetorenDeksel", "deksel", "ladetorenDiepte", "ladetorenLade", "ladetorenBasis", "ladetorenSluiting", "ladeTorenWand", "zwenkRand", "zwenkHoogte"]) {
+      expect(rij("V569") + rij("V570") + rij("V571"), code).toContain(`\`${code}\``);
+      expect(nl[`weiger.${code}.reden`], code).toBeTruthy();
+      expect(nl[`weiger.${code}.remedie`], code).toBeTruthy();
+    }
+    for (const code of ["romp-zonder-plaats", "basisMaat", "ladetoren-sluiting", "ladetoren-ladetorenLade", "zwenk-zwenkHoogteBak", "zwenk-zwenkHoogteDoos"]) {
+      expect(rij("V569") + rij("V570") + rij("V571"), code).toContain(`\`${code}\``);
+      expect(nl[`melding.${code}`], code).toBeTruthy();
+    }
+    expect(rij("V569")).toContain(`"${nl["weiger.rompOnbekend.reden"]!.replace(/\.$/, "")}"`);
+    expect(rij("V569")).toContain(`"${nl["weiger.torenKaderHoogte.remedie"]!.replace(/\.$/, "")}"`);
+    expect(rij("V569")).toContain(`"${nl["weiger.torenKaderBreedte.remedie"]!.replace(/\.$/, "")}"`);
+    for (const naam of ["ladetorenRompLinks", "ladetorenRompRechts", "zwenkBakLinks", "zwenkBakRechts"]) expect(rij("V569"), naam).toContain(`"${nl[`onderdeel.${naam}`]}"`);
+    expect(rij("V570")).toContain(`reden "${nl["weiger.ladetorenSluiting.reden"]!.replace(/\.$/, "")}", remedie "${nl["weiger.ladetorenSluiting.remedie"]!.replace(/\.$/, "")}"`);
+    for (const s of ["", ".deur", ".gat"]) expect(rij("V570"), s).toContain(`"${nl[`weiger.ladeTorenWand.remedie${s}`]!.replace(/\.$/, "")}"`);
+    expect(rij("V570")).toContain(`dan ${LADE_KADER.lengte} (het kader van elke lade, LC6), niet alleen lager dan ${LADE_KADER.hoogte}`);
+    expect(rij("V570")).toContain(`(het lipje ${g(DIKTE_LUSJE)}; een knop zijn hoogte + p)`);
+    expect(rij("V572")).toContain(`"${nl["deel.EV#"]}" (sleutel \`deel.EV#\``);
+  });
+  it("V573: de codes torenKnop en torenDeurBoven met hun teksten (nl), letterlijk in de rij; V571 (2) noemt de ene remedie van zwenkHoogte", () => {
+    for (const code of ["torenKnop", "torenDeurBoven"]) {
+      expect(rij("V573")).toContain(`\`${code}\` (reden "${nl[`weiger.${code}.reden`]!.replace(/\.$/, "")}", remedie "${nl[`weiger.${code}.remedie`]!.replace(/\.$/, "")}")`);
+      expect(rij("V573")).toContain(`\`toren-${code}\``);
+      expect(nl[`melding.toren-${code}`], code).toBeTruthy();
+    }
+    // de wanden van de regel zijn die van de kern
+    expect(rij("V573")).toContain(`een bak van helft A: ${TOREN_ANDERE_HELFT.A}; een bak van helft B: ${TOREN_ANDERE_HELFT.B}`);
+    expect(rij("V571")).toContain(`("${nl["weiger.zwenkHoogte.remedie"]!.replace(/\.$/, "")}"`);
+  });
+  it("V571: 154 + 2 × 7,9 = 169,8 (bekleed 170,2); de blokken 166,8", () => {
+    const o = voorbeeldRomp("zwenk");
+    const r = berekenTemplate(o);
+    const m = zwenkMaten(o);
+    expect(rij("V571")).toContain(`het karton 154 + 2 × ${g(m.perKant)} = ${g(r.buitenmaat.breedte)} breed (bekleed ${g(r.modulair!.zwenk!.dicht.breedte)}, het getal van ZN3)`);
+    expect(r.buitenmaat.breedte).toBe(169.8);
+    const om = omhulling(r.blokken.filter((b) => b.materiaal === "karton"));
+    expect(rij("V571")).toContain(`De blokken meten ${g(Math.round((om.max[2] - om.min[2]) * 10) / 10)}`);
   });
 });

@@ -69,11 +69,14 @@ export function splitsLades(vlakken: Bekledingsvlak[]): Bekledingsvlak[] {
 export function splitsBakken(vlakken: Bekledingsvlak[]): Bekledingsvlak[] {
   return vlakken.flatMap((v) => {
     const lades = v.extra?.lades;
-    if (!/^bak\.(buiten|binnen)$/.test(v.id) || !lades || lades.length < 2) return [v];
+    // TO1 (N35) met RP5 (0.9.6): een bak die de basis toren zelf bouwt, zit niet in dit vlak: de andere houden hun
+    // eigen nummer (`nr`), ook als er maar één over is
+    if (!/^bak\.(buiten|binnen)$/.test(v.id) || !lades || (lades.length < 2 && lades[0]?.nr === undefined)) return [v];
     return lades.map((l, i) => ({
       ...v,
-      id: v.id.replace(/^bak\./, `bak${i + 1}.`),
-      blokken: v.blokken.filter((z) => z.exemplaar === `bak${i + 1}`),
+      id: v.id.replace(/^bak\./, `bak${l.nr ?? i + 1}.`),
+      // het exemplaar telt op volgorde (`metExemplaren`: het eerste exemplaar van het onderdeel is bak1); één bak: alles
+      blokken: lades.length < 2 ? v.blokken : v.blokken.filter((z) => z.exemplaar === `bak${i + 1}`),
       extra: { ...v.extra, lades: [l] },
     }));
   });
@@ -81,11 +84,12 @@ export function splitsBakken(vlakken: Bekledingsvlak[]): Bekledingsvlak[] {
 
 /** N35: schakelaar uit: elke bak een eigen toewijzing, met eerst het papier van "alle bakken". */
 export function perBak(ontwerp: Ontwerp, r: TemplateResultaat = berekenTemplate(ontwerp)): Ontwerp {
-  const n = r.bekleding.find((v) => v.id === "bak.buiten")?.extra?.lades?.length ?? 1;
+  // TO1 (N35) met RP5 (0.9.6): de nummers van de bakken van dit vlak (`nr`); zonder: 1 … n
+  const nrs = (r.bekleding.find((v) => v.id === "bak.buiten")?.extra?.lades ?? [{}]).map((l: { nr?: number }, i) => l.nr ?? i + 1);
   const bekleding = [...(ontwerp.bekleding ?? [])];
   for (const soort of ["buiten", "binnen"]) {
     const oud = laagVoor(ontwerp, `bak.${soort}`);
-    for (let i = 1; i <= n; i++) {
+    for (const i of nrs) {
       if (!bekleding.some((b) => b.vlakken === `bak${i}.${soort}`)) bekleding.push({ ...(oud ?? { methode: "automatisch" as const, papier: null }), vlakken: `bak${i}.${soort}` });
     }
   }
@@ -96,7 +100,9 @@ export function perBak(ontwerp: Ontwerp, r: TemplateResultaat = berekenTemplate(
 export function alleBakken(ontwerp: Ontwerp): Ontwerp {
   const bekleding = (ontwerp.bekleding ?? []).filter((b) => !/^bak\d+\./.test(b.vlakken));
   for (const soort of ["buiten", "binnen"]) {
-    const eerste = laagVoor(ontwerp, `bak1.${soort}`);
+    // TO1 (N35) met RP5 (0.9.6): is bak 1 een bak die de basis toren zelf bouwt, dan de eerste bak die er is
+    const nr = Math.min(...(ontwerp.bekleding ?? []).map((b) => Number(new RegExp(`^bak(\\d+)\\.${soort}$`).exec(b.vlakken)?.[1] ?? NaN)).filter((x) => !Number.isNaN(x)), Infinity);
+    const eerste = laagVoor(ontwerp, `bak${Number.isFinite(nr) ? nr : 1}.${soort}`);
     if (eerste) bekleding.push({ ...eerste, vlakken: `bak.${soort}` });
   }
   const { bakkenApart: _weg, ...rest } = ontwerp;

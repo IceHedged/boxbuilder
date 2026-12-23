@@ -102,7 +102,7 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
         // H27.23 (Welke dikte): MR18 met de dikte van de losse bak in die cel
         // H27.25, VZ2: het geheime vak onder een valse bodem is ten minste 8 hoog (MR18 geldt daar niet)
         const min = (n: (typeof v.niveaus)[number]) => (n.bron.dek?.soort === "vals" ? VALS_MIN : kleinsteNiveauhoogte(n.bak?.bron.dikte ?? t, p));
-        // LO3, V546 (0.9.6): een niveau van een reeks lades boven elkaar houdt een lade, geen bak: zijn hoogte begrenst
+        // LO3, V546, V548 (0.9.6): een niveau van een reeks lades boven elkaar houdt een lade, geen bak: zijn hoogte begrenst
         // alleen LC6 (de lade ten minste 15, hieronder); MR18 geldt daar niet (zes lades van 15 bij niveaus van 19)
         const laag = v.niveaus.filter((n) => !n.ladeGroep && (n.bron.dek?.soort === "vals" ? (n.hoogte ?? Infinity) : n.netto.hoogte) < min(n) - eps);
         const vast = v.niveaus.filter((n) => n.vastgezet);

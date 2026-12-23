@@ -30,6 +30,8 @@ export function bouwLadeplanken(cellen: LadeCel[], uit: ModuleDelen, t: number, 
     const soort = cel.ladeGroep!.plank!;
     const { langsZ, inwaarts, F } = ladeAssen(c, t, p);
     // LK1: dwars de netto maat van de cel (van wand tot wand); diep het ladevak − p (het papier om de voorrand)
+    // LO3, V549 (0.9.6): de beklede ladeplank telt t + 2p = 2,4 in de hoogte (de plaat van de Ladekast telt 2,5): de
+    // modulaire doos is daardoor 0,1 per lade lager dan de Ladekast (bij 6 lades 265,5 tegen 266)
     const dwars = langsZ ? cel.netto.lengte : cel.netto.breedte;
     const exact = { lengte: dwars, breedte: lc.vak.diepte - p };
     const L = rondKarton(exact.lengte, "in");

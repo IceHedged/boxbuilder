@@ -15,12 +15,13 @@ import { HALVE_MAAN } from "../bouwstenen/uitsparing";
 import { celHaaks, MAGNEET_CEL, vrijeZijde } from "./module/klep";
 import { BASIS, ietsBoven } from "./basis";
 import { inRomp, meerRompen, uitRompOntwerp } from "./rompen";
-import { isZwenk, metZwenk, zwenkFouten, zwenkfoutSleutel, type ZwenkWijziging } from "./zwenk";
-import { splitsRompPad, ZWENK } from "./boom";
+import { isZwenk, metZwenk, splitpenPast, zwenkFouten, zwenkfoutSleutel, type ZwenkWijziging } from "./zwenk";
+import { splitsRompPad, ZWENK, ZWENK_SPLITPEN } from "./boom";
 import { basisWissel, torenFouten, torenKaderRemedie } from "./toren";
 import { isLadetoren, ladetorenFouten, metLadetoren, type LadetorenWijziging } from "./ladetoren";
 import { MAGNEET_STANDAARD } from "../bouwstenen/magneet";
 import { berekenTemplate } from "../templates";
+import type { TemplateMelding } from "../templates/type";
 import { VENSTER, vensterFout, vensterMinimum, vensterStandaard } from "./module/venster";
 import { vangerPast } from "./module/vanger";
 import { kaderFouten, kaderSleutel, type Kadercode } from "./kaders";
@@ -200,6 +201,22 @@ function wijzigBak(m: Modulair, pad: string, f: (bak: LosseBak) => LosseBak): Mo
 /** De kaders die een weigering geven, met hun tekst (MA8, MR18). */
 const KADER_WEIGERING: Record<Kadercode, string> = { gatRand: "gatRand", gatKlein: "gatKlein", gatDeur: "gatDeur", gatVorm: "gatVorm", gatPlaats: "gatPlaats", gatSluiting: "gatSluiting", spiegelRand: "spiegelRand", spiegelDek: "spiegelDek", spiegelVenster: "spiegelVenster", spiegelKnop: "spiegelKnop", plateauCel: "plateauCel", plateauHoog: "plateauHoog", plateauLagen: "plateauLagen", plateauGat: "plateauGat", klepstopHoek: "klepstopHoek", valsNiveau: "valsNiveau", schuifKant: "schuifKant", valklepSchot: "valklepSchot", deurSchotKruis: "deurSchotKruis", deurSchotCel: "deurSchotCel", deurLosseWand: "deurLosseWand", losseWandKruis: "losseWandKruis", losseWandSchot: "losseWandSchot", losseWandDrager: "losseWandDrager", bakken: "bakken", vak: "vak", bakhoogte: "bakhoogte", niveaus: "niveaus", niveauhoogte: "niveauhoogte", vast: "niveauhoogte", richel: "richel", lussen: "lussen", lade: "lade", ladeDeksel: "ladeDeksel", klep: "klep", openingLaag: "openingLaag", openingSmal: "openingSmal", deurDeksel: "deurDeksel", straal: "straalPast", duimSamen: "duimSamen", inzetPlateau: "inzetPlateau", inzetLaag: "inzetLaag", inzetHoog: "inzetHoog", inzetVoorwerp: "inzetVoorwerp", inzetRand: "inzetRand", inzetOverlap: "inzetOverlap", inzetAfstand: "inzetAfstand", inzetStraal: "inzetStraal", inzetVel: "inzetVel", inzetLooprichting: "inzetLooprichting", inzetSmal: "inzetSmal" };
 
+/** MR15; ZN1, TO1, LO1 (V569, voorlopig): de weigering van het gereedschap Deksel per soort deksel van de basis (de tabel BASIS). */
+const DEKSEL_WEIGERING = { vast: "deksel", bakken: "zwenkDeksel", toren: "torenDeksel", geen: "ladetorenDeksel" } as const;
+
+/**
+ * RP6 (V521; V569, voorlopig), MK4: wat de app MELDT bij een gereedschap dat doorgaat. `pasToe` geeft alleen het nieuwe
+ * ontwerp; de melding `basisMaat` ("deze maten kregen hun standaard") hoort bij het wisselen zelf en is na het wisselen
+ * niet meer uit het ontwerp af te leiden. De bediening roept dit naast `pasToe` aan, met hetzelfde gereedschap. Een
+ * weigering, een ander gereedschap of een wissel zonder nieuwe maten: geen melding.
+ */
+export function pasToeMeldingen(o: Ontwerp, g: Gereedschap, pad: string): TemplateMelding[] {
+  if (g.soort !== "basis" || isWeigering(pasToe(o, g, pad))) return [];
+  if (!(meerRompen(o) || BASIS[g.basis].rompen !== "een")) return [];
+  const uit = basisWissel(o, g.basis);
+  return "weigering" in uit ? [] : uit.meldingen;
+}
+
 /**
  * H27, MR22, MK4: past een gereedschap toe op de cel (of de ruimte) op `pad`. Geeft het nieuwe ontwerp terug; het
  * origineel blijft gelijk. Kan het niet, dan een weigering met reden en remedie; het ontwerp verandert dan niet.
@@ -258,7 +275,8 @@ function pasToeRomp(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weigerin
   const ladetorenFout = (nieuw: Ontwerp): Weigering | undefined => {
     const oud = new Set(ladetorenFouten(o).map((f) => `${f.code}|${f.pad}`));
     const fout = ladetorenFouten(nieuw).find((f) => !oud.has(`${f.code}|${f.pad}`));
-    return fout ? weiger(fout.code, fout.waarden) : undefined;
+    // LO2 (V570, voorlopig): een deurtje of een gat in een dichte wand heeft zijn eigen woord in de remedie
+    return fout ? { ...weiger(fout.code, fout.waarden), ...(fout.remedie ? { remedie: fout.remedie } : {}) } : undefined;
   };
   if (g.soort === "ladetoren") {
     // LO1: het middendeel hoort bij de basis ladetoren
@@ -281,7 +299,8 @@ function pasToeRomp(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weigerin
     void _s;
     // ZN3 (V556; herstel na de controle): de doorsnee van de splitpen is een getal groter dan 0 (`zwenkSplitpen`); het
     // bestand leest niets anders (`positief`), dus het gereedschap laat het ook niet in het ontwerp
-    if (wijziging.splitpen !== undefined && wijziging.splitpen !== null && !(Number.isFinite(wijziging.splitpen) && wijziging.splitpen > 0)) return weiger("zwenkSplitpen", { doorsnee: String(wijziging.splitpen) });
+    // ZN3 (V567, voorlopig): het kader: 2 tot en met 8 (het gat past dan in de arm met 3 karton aan elke kant)
+    if (wijziging.splitpen !== undefined && wijziging.splitpen !== null && !splitpenPast(wijziging.splitpen)) return weiger("zwenkSplitpen", { doorsnee: String(wijziging.splitpen), min: ZWENK_SPLITPEN.min, max: ZWENK_SPLITPEN.max });
     // ZN1, ZN2: een hoogte die geen getal is, is geen hoogte (`zwenkHoogte`; de vergelijking met 32 ziet NaN niet)
     if (wijziging.hb !== undefined && wijziging.hb !== null && !Number.isFinite(wijziging.hb)) return weiger("zwenkHoogte", { deel: "bak", hoogte: String(wijziging.hb), min: ZWENK.draai + ZWENK.rand });
     const nieuw = metZwenk(o, wijziging);
@@ -292,8 +311,9 @@ function pasToeRomp(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weigerin
   if (!r) return weiger("rompOnbekend");
   const uit = pasToeDoos(r.ontwerp, g, r.pad);
   if (isWeigering(uit)) {
-    // TO1: de remedie van een kader in een torenbak
-    const code = /^weiger\.(.+)\.reden$/.exec(uit.reden)?.[1];
+    // TO1: de remedie van een kader in een torenbak. LO3, V570 (herstel na de volledigheidscontrole): alleen in de
+    // toren; een romp van de ladetoren en een zwenkbak hebben geen lagen: daar houdt het kader zijn eigen remedie
+    const code = BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].rompen === "lagen" ? /^weiger\.(.+)\.reden$/.exec(uit.reden)?.[1] : undefined;
     const remedie = code ? torenKaderRemedie(code, uit.waarden) : undefined;
     return remedie ? { ...uit, remedie: `weiger.${remedie}.remedie` } : uit;
   }
@@ -356,7 +376,10 @@ function pasToeEen(o: Ontwerp, g: Gereedschap, pad: string, vastOvernemen: boole
       return weiger("zwenkBasis");
     case "deksel":
       // MR15: het deksel hoort bij de basis bak
-      if (BASIS[m.basis].deksel !== "keuze") return weiger("deksel");
+      // ZN1, TO1, LO1 (V569, voorlopig): een nieuwe basis heeft haar eigen reden (de tekst van de kast, "Een scharnierdoos
+      // heeft geen los deksel", klopt daar niet): de zwenkbakken liggen op de doos, de toren heeft zijn dak of deksel,
+      // de ladetoren heeft er geen
+      if (BASIS[m.basis].deksel !== "keuze") return weiger(DEKSEL_WEIGERING[BASIS[m.basis].deksel as Exclude<(typeof BASIS)[Modulair["basis"]]["deksel"], "keuze">]);
       // H27.27, V384 (herstel na nakijken, voorstel): zonder deksel wordt de acrylspiegel van het deksel niet gebouwd; het
       // veld blijft (zoals de klepstop), het bouwen meldt het (acrylspiegel-basis) en het deksel weer aan zet haar terug
       nieuw = { ...m, deksel: g.aan };

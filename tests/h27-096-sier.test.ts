@@ -68,7 +68,7 @@ describe("SI1–SI3: de getallen van de regel, de teksten en een oud ontwerp (G2
   it("elke weigering en elke melding van de sierkeuzes heeft een tekst in nl en en (reden en remedie)", () => {
     for (const c of [...CODES, "etiketLade"]) for (const s of [`weiger.${c}.reden`, `weiger.${c}.remedie`]) expect([NL[s]?.length ?? 0, EN[s]?.length ?? 0].every((n) => n > 5), s).toBe(true);
     for (const c of CODES) expect([NL[`melding.sier-${c}`]?.length ?? 0, EN[`melding.sier-${c}`]?.length ?? 0].every((n) => n > 5), c).toBe(true);
-    for (const s of ["hulpmiddel.vulling", "hulpmiddel.voetje", "deel.VJ", "deel.EV"]) expect(NL[s] && EN[s], s).toBeTruthy();
+    for (const s of ["hulpmiddel.vulling", "hulpmiddel.voetje", "deel.VJ", "deel.EV#"]) expect(NL[s] && EN[s], s).toBeTruthy();
     // de teksten van de regel
     expect(NL["weiger.vullingVenster.reden"]).toBe("Een venster kan niet door de vulling.");
     expect(NL["weiger.vullingVenster.remedie"]).toBe("Haal het venster of de vulling weg.");

@@ -152,7 +152,8 @@ export interface VlakExtra {
   front?: { lengte: number; hoogte: number; tf: number; aantal: number; boog?: { midden: number; straal: number }; /** FP3 (0.9.5): dit vel hoort bij de frontplaat van een lade. */ frontplaat?: true };
   /** O5: alle lades samen (G2). */
   /** `blokken`, `front`: de platen van deze lade (BR1, N56: het doel van het vel van deze lade). */
-  lades?: { lengte: number; diepte: number; hoogte: number; blokken?: string[]; front?: string }[];
+  /** `nr` (0.9.6, TO1 met RP5, N35): het nummer van de bak in de toren als de bakken niet 1 … n zijn (de basis toren bouwt een bak met inhoud zelf); ontbreekt: de plaats in de lijst + 1. */
+  lades?: { lengte: number; diepte: number; hoogte: number; blokken?: string[]; front?: string; nr?: number }[];
   /** BK3: vrije plaat. */
   /** BK3: de plaat; `omslag` (standaard 15): 0 = een spiegel zonder omslag (DK9: de onderkant van een dek). */
   /**

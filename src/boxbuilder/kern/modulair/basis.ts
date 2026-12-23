@@ -79,6 +79,12 @@ export interface BasisRegel {
    * twee borden van 1,4.
    */
   etiketBedektRomp?: Readonly<Record<string, readonly Kant[]>>;
+  /**
+   * RP2, ZN1 (V567, voorlopig): per romp de wanden aan de naad: een ander deel staat er dicht vlak voor (de andere
+   * zwenkbak, 1,6). Zo'n wand is dicht voor wat uitsteekt, opendraait of erdoor schuift: een lade, een deurtje en een
+   * schuifdeksel (`zwenkNaadWand`). Een vrij gat mag (er beweegt niets). Ontbreekt = geen.
+   */
+  naadWanden?: Readonly<Record<string, readonly Kant[]>>;
 }
 
 /** 27.31, RP2 (V517): de tabel van de basissen, in de volgorde van de keuze (MA2, MU40). */
@@ -103,8 +109,9 @@ export const BASIS: Record<Basis, BasisRegel> = {
   ladetoren: { template: "o1", deksel: "geen", dekselPlaat: null, klepstop: null, rug: null, voorklep: false, kast: false, dichteWanden: ["achter", "links", "rechts"], segment: "bak", rompen: "twee", invoer: "doos", voetjes: false, etiketBedekt: ["voor", "achter", "links", "rechts"] },
   // 27.31, ZN1 (0.9.6, V525): de zwenkniveaus: een doos (de bak O1, H11.1) met twee bakken erop die op armen uitzwenken;
   // geen deksel (de bakken liggen op de rand: "bakken"), geen kast, geen klepstop, geen acrylspiegel van de basis; ZN1:
-  // op de voorwand en de achterwand van de doos en van de bakken draaien de armen: dichte wanden; SI2: voetjes mogen
-  zwenk: { template: "o1", deksel: "bakken", dekselPlaat: null, klepstop: null, rug: null, voorklep: false, kast: false, dichteWanden: ["voor", "achter"], segment: "bak", rompen: "zwenk", invoer: "doos", voetjes: true, etiketBedekt: ["voor", "achter"], etiketBedektRomp: { zwenkLinks: ["rechts"], zwenkRechts: ["links"] } },
+  // op de voorwand en de achterwand van de doos en van de bakken draaien de armen: dichte wanden; SI2: voetjes mogen;
+  // V567: de wand van een zwenkbak aan de naad (`naadWanden`): dicht voor een lade, een deurtje en een schuifdeksel
+  zwenk: { template: "o1", deksel: "bakken", dekselPlaat: null, klepstop: null, rug: null, voorklep: false, kast: false, dichteWanden: ["voor", "achter"], segment: "bak", rompen: "zwenk", invoer: "doos", voetjes: true, etiketBedekt: ["voor", "achter"], etiketBedektRomp: { zwenkLinks: ["rechts"], zwenkRechts: ["links"] }, naadWanden: { zwenkLinks: ["rechts"], zwenkRechts: ["links"] } },
 };
 
 /** RP2: de basissen, in de volgorde van de tabel (de keuzes van MU40, het schema van het bestand). */

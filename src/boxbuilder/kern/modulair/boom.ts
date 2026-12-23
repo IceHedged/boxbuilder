@@ -457,6 +457,12 @@ export interface Zwenk {
  */
 export const ZWENK = { hb: 40, splitpen: 4, c: 1, draai: 20, rand: 12, armBreed: 15, armLagen: 3, armSpel: 1, stop: 2, gatSpel: 0.5, spreiden: 6, kop: 1.5 } as const;
 
+/**
+ * ZN3 (V567, voorlopig): het kader van de doorsnee van de splitpen: `min` 2 tot en met `max` 8; `rand`: naast het gat
+ * blijft aan elke kant ten minste 3 karton van de arm (het grootste gat 8,5 in een arm van 15: 3,25 aan elke kant).
+ */
+export const ZWENK_SPLITPEN = { min: 2, max: 8, rand: 3 } as const;
+
 /** 27.31, RP1 (V515): het teken tussen de naam van een romp en het gewone pad: `laag2~0.0.0`. */
 export const ROMP_TEKEN = "~";
 

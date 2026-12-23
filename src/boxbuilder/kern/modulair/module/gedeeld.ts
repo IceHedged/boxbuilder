@@ -16,6 +16,7 @@ import { type Steun, type Zijde } from "../steun";
 import type { Vorm } from "../../bouwstenen/vorm";
 import type { LadetorenPlan } from "../ladetoren";
 import type { ZwenkPlan } from "../zwenk";
+import type { TorenPlan } from "../toren";
 
 /** De groep van de blokken van een losse bak en van een steun (kleur, keuze in 3D). */
 export const GROEP_LOSSE_BAK = "losseBak";
@@ -478,6 +479,8 @@ export interface ModulairPlan {
   ladetoren?: LadetorenPlan;
   /** 27.31, ZN1–ZN4 (0.9.6): de berekende gegevens van de zwenkniveaus (alleen bij de basis zwenk). */
   zwenk?: ZwenkPlan;
+  /** 27.31, TO1, TO2 (0.9.6, stap C deel 3): de berekende gegevens van een toren met inhoud in een bak (alleen dan). */
+  toren?: TorenPlan;
 }
 
 /**

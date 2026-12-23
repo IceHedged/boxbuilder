@@ -163,10 +163,11 @@ describe("TO3: een toren zonder modules is de Bakkentoren met dezelfde invoer", 
       expect(stappen.map((s) => s.id)).toEqual(handleidingStappen(oud, ro).map((s) => s.id));
       expect(invarianten(rn)).toEqual(invarianten(ro));
     }
-    // met inhoud in een bak (nog niet gebouwd, de melding toren-inhoud): ook geen crash
+    // met inhoud in een bak (V565: nu gebouwd, de melding toren-inhoud is vervallen): ook geen crash
     const o = met(TE, { soort: "bak" }, "laag2~0.0.0");
     const r = berekenTemplate(o);
-    expect(r.meldingen).toContainEqual({ code: "toren-inhoud", waarden: { bak: 2 } });
+    expect(r.meldingen).toEqual([]);
+    expect(r.karton.map((k) => k.code)).toEqual(expect.arrayContaining(["MA1T2", "MB1T2", "MC1T2"]));
     expect(handleidingStappen(o, r).length).toBeGreaterThan(0);
     expect(invarianten(r)).toEqual(invarianten(berekenTemplate(bte)));
   });
@@ -244,8 +245,9 @@ describe("TO2: modules in de toren", () => {
     const o: Ontwerp = { ...TA, modulair: { basis: "toren", ruimte: legeRuimte(), rompen: { laag5: { ruimte: { ...legeRuimte(), inhoud: { "0.0": [{ dek: { soort: "klep" } }] } } } } } };
     expect(torenFouten(o).map((f) => `${f.code}|${f.pad}`)).toEqual(["torenKlepDak|laag5~0.0.0"]);
     const r = berekenTemplate(o);
-    expect(r.meldingen.map((m) => m.code)).toContain("toren-torenKlepDak");
-    expect(r.meldingen.map((m) => m.code)).toContain("toren-inhoud");
+    // V565: de melding toren-inhoud is vervallen: de klep wordt gebouwd en gemeld (KB5 meldt de botsing met het dak)
+    expect(r.meldingen.map((m) => m.code)).toEqual(["toren-torenKlepDak"]);
+    expect(r.blokken.some((x) => x.id === "laag5~KL1a")).toBe(true);
     for (const m of r.meldingen) expect((nl as Record<string, string>)[`melding.${m.code}`], m.code).toBeTruthy();
   });
 });

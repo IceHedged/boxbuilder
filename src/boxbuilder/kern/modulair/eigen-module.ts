@@ -248,7 +248,8 @@ function opbouw(k: Naspeler, pad: string, c: ModuleCel): void {
   if (m?.soort === "bak") {
     k.stap({ soort: "bak", ...(m.schuif ? { schuif: true } : {}) }, pad);
     // GP1, GP3: het gereedschap Greep werkt op een dekseltje, klep of schuifdeksel vóór de bak (GP5). De duimuitsparing
-    // van een bak onder zo'n dek komt daarom meteen na de bak, vóór het dek (de enige stap buiten de vaste volgorde)
+    // van een bak onder zo'n dek komt daarom meteen na de bak, vóór het dek (V562: één van de twee stappen buiten de vaste
+    // volgorde; de andere is de vastgezette speling van het dek hieronder)
     if (m.duim && c.dek && c.dek.soort !== "vast") k.stap({ soort: "greep", greep: "duim" }, pad);
   }
   // EG2: een lade houdt de kant die zij had; raakt de cel die wand niet, dan weigert het gereedschap Lade (LC1 a, MR26)

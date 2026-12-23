@@ -2,7 +2,7 @@
 // een `TemplateResultaat` (met het bouwplan van zijn template) en geeft een lijst fouten als tekst; leeg = goed. De
 // invarianten rekenen niets nieuws uit: ze vergelijken wat de kern al weet (blokken, stuklijst, onderdelen, vlakken,
 // bewegingen, buitenmaat). Geen DOM. Alle maten in mm.
-import { kb5Van } from "./botsing-baan";
+import { blokkenInTweeScharnieren, kb5Van } from "./botsing-baan";
 import { VOUWSOORT } from "./bekleding/vouwreeks";
 import { controleerBotsing } from "./botsing";
 import { doos, kruisMetInkeping, overlapMetDozen, overlapVolume, vast } from "./instructie/geometrie";
@@ -31,12 +31,30 @@ function kartonVan(r: TemplateResultaat): Blok3D[] {
 }
 
 /**
+ * 27.31, SI1 (0.9.6, V536; V572, voorlopig): "de controles op botsing en buitenmaat rekenen met plaat plus vulling": de
+ * vulling (een blok van papier op de klep, het dekseltje of het deksel F) telt als karton in INV1, INV5 en INV6, bij
+ * elke basis (KB5 telt haar zelf). Niet in INV3: zij staat onder Hulpmiddelen, niet in de kartonstuklijst. Een ontwerp
+ * zonder vulling heeft zo'n blok niet (G22).
+ */
+function metVulling(r: TemplateResultaat): Blok3D[] {
+  return r.blokken.filter((b) => vast(b) || b.code === "vulling");
+}
+
+/** SI1: de vulling beweegt met haar plaat mee (`volgt`): zij komt in het scharnier of de lade van die plaat. Zonder vulling: `r` zelf (G22). */
+function vullingInBeweging(r: TemplateResultaat): TemplateResultaat {
+  const vul = r.blokken.filter((b) => b.code === "vulling" && b.volgt);
+  if (vul.length === 0) return r;
+  const erbij = (ids: string[]) => [...ids, ...vul.filter((v) => ids.includes(v.volgt!) && !ids.includes(v.id)).map((v) => v.id)];
+  return { ...r, ...(r.scharnieren ? { scharnieren: r.scharnieren.map((x) => ({ ...x, blokken: erbij(x.blokken) })) } : {}), ...(r.lades ? { lades: r.lades.map((x) => ({ ...x, blokken: erbij(x.blokken) })) } : {}) };
+}
+
+/**
  * INV1: geen twee kartonblokken overlappen in de dichte stand (meer dan 0,01 mm³). BC3b: twee schotten in een kruis
  * met inkepingen grijpen in elkaar; dat is geen overlap.
  */
 export function inv1(r: TemplateResultaat): string[] {
   const uit: string[] = [];
-  const karton = kartonVan(r);
+  const karton = metVulling(r);
   const dozen = karton.map(doos);
   for (let i = 0; i < karton.length; i++) {
     for (let j = i + 1; j < karton.length; j++) {
@@ -218,12 +236,17 @@ export function inv5(r: TemplateResultaat): string[] {
   // 27.31, RP4 (0.9.6, V519): een beweging met fasen (de nieuwe basissen) loopt door KB5: de hele baan in de ruimte. De
   // oude ontwerpen (zonder fasen) lopen door de code hieronder, zoals vóór 0.9.6 (G22, G23)
   const baan = kb5Van(r);
-  if (baan) return baan.map((b) => `${b.deel}: ${b.a} en ${b.b} botsen (${mm(b.diep)} mm, bij ${mm(b.bij * 100)} %)`);
+  // RP3, KB1 (V518): elk blok in ten hoogste één scharnier; KB5 rekent per blok met één scharnier
+  if (baan) return [...blokkenInTweeScharnieren(r).map((x) => `KB1: blok ${x.blok} staat in twee scharnieren (${x.scharnieren.join(" en ")})`), ...baan.map((b) => `${b.deel}: ${b.a} en ${b.b} botsen (${mm(b.diep)} mm, bij ${mm(b.bij * 100)} %)`)];
   const uit: string[] = [];
-  const karton = kartonVan(r);
+  // SI1: plaat plus vulling
+  r = vullingInBeweging(r);
+  const karton = metVulling(r);
   const open = standBij(r, 1);
   const lades = r.lades ?? [];
   const losIds = new Set(losDeksel(r));
+  // SI1: de vulling op het losse deksel F gaat met het deksel mee
+  for (const b of karton) if (b.code === "vulling" && b.volgt && losIds.has(b.volgt)) losIds.add(b.id);
   // scharnieren
   if ((r.scharnieren?.length ?? 0) > 0) {
     // MR29: het losse deksel is weg voordat een klep van een module opengaat
@@ -301,7 +324,7 @@ export function inv6(r: TemplateResultaat): string[] {
   // 27.31, SI3 (0.9.6, V538): het bord van een etiketvak ligt net zo óp de wand of óp de frontplaat (1 + 2p ervoor):
   // dezelfde toets als de frontplaat (dwars op zijn dikte binnen de doos). Zonder etiketvak: zoals vóór 0.9.6.
   const fpIds = new Set([...(r.modulair?.lades ?? []).flatMap((l) => l.exemplaren.flatMap((e) => (e.frontplaat ? [e.frontplaat] : []))), ...r.blokken.filter((b) => b.groep === "etiketvak").map((b) => b.id)]);
-  const karton = kartonVan(r).filter((b) => !fpIds.has(b.id));
+  const karton = metVulling(r).filter((b) => !fpIds.has(b.id));
   if (karton.length === 0) return uit;
   const h = omhulling(karton);
   const assen: [string, number, number][] = [
