@@ -144,8 +144,8 @@ s.voet(["ZN1: 4 armen per bak (2 voor, 2 achter), 8 in totaal, 16 splitpennen. Z
         "De bak blijft recht (parallellogram). De armen liggen buiten op de voor- en achterwand: de doos wordt per kant 7,9 dikker. Kleinste doos: 177,5 lang."])
 s.schrijf("zwenkniveaus.svg")
 
-# 3. Ladetoren (LO1–LO2): middendeel 171 × 60 × 134 met twee rompen 104 × 84 × 134, 3 lades elk ---------------------
-s = S("LO1–LO2: ladetoren: een vast middendeel met twee rompen met lades als deuren")
+# 3. Ladetoren (LO1–LO2): middendeel 171 × 60 × 134 met twee rompen 104 × 84 × 134, 5 lades elk ---------------------
+s = S("LO1–LO3: ladetoren: een vast middendeel met twee rompen met lades als deuren")
 k = 1.9; Mx, Dm, Xo, Zo, Mh = 171.4, 60.4, 104.4, 84.4, 134.2
 def midden(x0, y0):
     s.rect(x0, y0, Mx * k, Dm * k, PAPIER); s.rect(x0, y0, Mx * k, 2 * k); s.rect(x0, y0, 2 * k, Dm * k); s.rect(x0 + (Mx - 2) * k, y0, 2 * k, Dm * k)
@@ -175,12 +175,12 @@ y0 = 775; x0 = 300
 s.kop(594, 492, "open (van voren)")
 for i, xx in enumerate([x0, x0 + (Xo + 1 + Mx + 1) * k]):
     s.rect(xx, y0 - Mh * k, Xo * k, Mh * k, KARTON)
-    for j in range(3): s.rect(xx + 3 * k, y0 - (2.2 + 43.9 * j + 40) * k, 98 * k, 40 * k, "#e4dccb"); s.cirkel(xx + 52 * k, y0 - (2.2 + 43.9 * j + 20) * k, 3, RAND)
+    for j in range(5): s.rect(xx + 3 * k, y0 - (2.2 + 26.2 * j + 22) * k, 98 * k, 22 * k, "#e4dccb"); s.cirkel(xx + 52 * k, y0 - (2.2 + 26.2 * j + 11) * k, 3, RAND)
 s.rect(x0 + (Xo + 1) * k, y0 - Mh * k, Mx * k, Mh * k, PAPIER); s.rect(x0 + (Xo + 1) * k, y0 - Mh * k, Mx * k, Mh * k, "none")
 s.rect(x0 + (Xo + 3) * k, y0 - 44 * k, (Mx - 4) * k, 40 * k, "#e4dccb"); s.tekst(x0 + (Xo + 1 + Mx / 2) * k, y0 - 22 * k, "lade onderin (keuze)")
 s.tekst(x0 + (Xo + 1 + Mx / 2) * k, y0 - 95 * k, "nis")
 s.maat(x0 - 12, y0 - Mh * k, x0 - 12, y0, "134,2", "links")
-s.tekst(60, 560, "lades 98 × 40 × 80, 3 per romp", "start", GRIJS)
+s.tekst(60, 560, "lades 98 × 22 × 80, 5 per romp (LO3)", "start", GRIJS)
 s.voet(["LO1: het middendeel is een bak op zijn kant (171 × 60 × 134), open naar voren. Elke romp scharniert met linnen aan een voorrand van het middendeel (zoals de deuren van D2).",
         "LO2: de lades zitten aan de kant die dicht naar de naad wijst; zij schuiven pas als de romp open is. Bron: de afbeelding van de gebruiker (docs/0.9.6/bron/ladetoren.jpg)."])
 s.schrijf("ladetoren.svg")

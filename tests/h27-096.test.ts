@@ -28,7 +28,7 @@ describe("27.31 en 27.32: opbouw, stand 0.9.6, besluiten en G25", () => {
   const stand = heel.split(/\r?\n/).find((r) => r.startsWith("**Stand 0.9.6**")) ?? "";
   const rij = (deel: string, c: string) => deel.split(/\r?\n/).find((r) => r.startsWith(`| ${c} |`)) ?? "";
   const tel = (bron: string, v: string) => [...bron.matchAll(new RegExp(`(?<![A-Za-z0-9])${v}\\d`, "g"))].length;
-  const REGELS = ["RP1", "RP2", "RP3", "RP4", "RP5", "RP6", "TO1", "TO2", "TO3", "ZN1", "ZN2", "ZN3", "ZN4", "LO1", "LO2", "EG1", "EG2", "EG3", "SI1", "SI2", "SI3"];
+  const REGELS = ["RP1", "RP2", "RP3", "RP4", "RP5", "RP6", "TO1", "TO2", "TO3", "ZN1", "ZN2", "ZN3", "ZN4", "LO1", "LO2", "LO3", "EG1", "EG2", "EG3", "SI1", "SI2", "SI3"];
   const besluiten = [...h2732.matchAll(/^\| V(\d+) \|/gm)].map((m) => Number(m[1]));
 
   it("de koppen staan na 27.30 en vóór hoofdstuk 28, in volgorde", () => {
@@ -54,7 +54,7 @@ describe("27.31 en 27.32: opbouw, stand 0.9.6, besluiten en G25", () => {
     expect(a).toBeGreaterThan(0);
     expect(b).toBeGreaterThan(a!);
     expect(c).toBeGreaterThan(b!);
-    for (const x of ["F10a", "F11b", "RP1–RP6", "TO1–TO3", "ZN1–ZN4", "LO1–LO2", "EG1–EG3", "SI1–SI3", "27.31", "27.32", "V514"]) expect(stand, x).toContain(x);
+    for (const x of ["F10a", "F11b", "RP1–RP6", "TO1–TO3", "ZN1–ZN4", "LO1–LO3", "EG1–EG3", "SI1–SI3", "27.31", "27.32", "V514"]) expect(stand, x).toContain(x);
     expect(stand).toContain(`V514–V${besluiten[besluiten.length - 1]}`);
   });
   it("G25: RP, TO, ZN, LO, EG en SI staan alleen in 27.31, 27.32 en de stand 0.9.6; RP is in het bouwplan bijgeschreven (V514)", () => {
@@ -1109,10 +1109,41 @@ describe("27.31 LO: de ladetoren (LO1, LO2) en de besluiten V531 en V532", () =>
       `het ladevak ${g(ladevak)}`,
       `lades ${g(l.lengte)} × ${g(l.hoogte)} × ${g(l.diepte)} (${g(nettoL)} + ${g(2 * p)} − ${g(af)} = ${g(nettoL + 2 * p - af)} → ${g(l.lengte)}; ${g(D)} − ${g(af)} = ${g(D - af)} → ${g(l.diepte)}), ${stuks} stuks`,
       `ladeplanken en bovenplaat ${g(lg.lengte)} × ${g(lg.breedte)}, ${2 * lg.aantal} stuks`,
-      "(2 of 3 per vak)",
+      "met een vrij aantal per vak (LO3)",
     ]);
   });
 
+  it("LO3, V546: een vrij aantal lades boven elkaar: 5 lades per romp, het ladevak 23,5, lades 98 × 22 × 80; zes lades van 15 vragen niveaus van 19", () => {
+    const r = rij(h2731, "LO3");
+    // LO3, LK1: het ladevak = de hoogte van het niveau − (t + 2p), naar beneden op 0,5
+    const ladevak = neer(26 - ts);
+    // LO3, H11.5: de lade = het ladevak − sl − 2p, naar beneden op 0,5
+    const hoogte = neer(r6(ladevak - sl - 2 * p));
+    expect([r6(26 - ts), ladevak, r6(ladevak - sl - 2 * p), hoogte]).toEqual([23.6, 23.5, 22.1, 22]);
+    expect(hoogte).toBeGreaterThanOrEqual(LADE_KADER.hoogte);
+    // LO3, RP5: twee gelijke rompen met elk 5 lades: 10 lades, 8 ladeplanken en 2 bovenplaten
+    const perRomp = 5;
+    bevat(r, [
+      "niveaus 26, 26, 26, 26 en de rest",
+      `het ladevak 26 − ${g(ts)} = ${g(26 - ts)} → ${g(ladevak)}`,
+      `lades 98 × ${g(hoogte)} × 80 (${g(ladevak)} − ${g(sl + 2 * p)} = ${g(ladevak - sl - 2 * p)} → ${g(hoogte)}), ${perRomp - 1} per romp`,
+      `samen ${2 * perRomp} lades, ${2 * (perRomp - 1)} ladeplanken en 2 bovenplaten van 99,5 × 81,5`,
+      "MA8 d",
+      "Een oud ontwerp verandert niet (G22)",
+    ]);
+    // LO3, LC6: de kleinste lade is 15: het ladevak 15 + sl + 2p = 16,4 → 16,5 (naar boven), het niveau 16,5 + ts = 18,9 → 19
+    const vakMin = op(r6(LADE_KADER.hoogte + sl + 2 * p));
+    const niveauMin = Math.ceil(r6(vakMin + ts));
+    expect([vakMin, r6(vakMin + ts), niveauMin]).toEqual([16.5, 18.9, 19]);
+    expect(neer(r6(neer(niveauMin - ts) - sl - 2 * p))).toBe(15);
+    expect(neer(r6(neer(niveauMin - 1 - ts) - sl - 2 * p))).toBeLessThan(15);
+    bevat(r, [`${g(LADE_KADER.hoogte)} + ${g(sl + 2 * p)} = 16,4 → ladevak ${g(vakMin)}; ${g(vakMin)} + ${g(ts)} = 18,9 → ${niveauMin}`]);
+    // V546, V547: het besluit van de gebruiker bij STOP 1
+    bevat(rij(h2732, "V546"), ["| ≥ 2; lade ≥ 15 |", "| LO3 |", "Oude ontwerpen veranderen niet"]);
+    bevat(rij(h2732, "V547"), ["| LO3 |", "snelheidstest"]);
+    // 27.29: de rij van de lades boven elkaar verwijst naar 27.31, zonder een regelcode van 0.9.6 (G25)
+    expect(rij(heel, "LK1")).toContain("**Stand 0.9.6:** het aantal is vrij, 2 of meer (27.31;");
+  });
   it("LO2: de romp draait 90° open, ten hoogste 110° zoals de deuren van D2; de weigering `ladeTorenWand`", () => {
     // LO2, H18.1: de deuren van D2 draaien 0–110°
     const d2 = berekenTemplate(nieuwOntwerpVan("d2", "nl"));
