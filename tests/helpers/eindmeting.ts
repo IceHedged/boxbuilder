@@ -4,7 +4,7 @@
 // rijen van de tabel af, met `METING_MAP=<map>` schrijft hij elke PDF weg en met `METING_F=<regex>` alleen die voorbeelden.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { JSDOM } from "jsdom";
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { handleidingStappen } from "../../src/boxbuilder/kern/handleiding";
 import { BEELDPROEF, splitsBekend } from "../../src/boxbuilder/kern/instructie/proef";
 import type { Ontwerp } from "../../src/boxbuilder/kern/ontwerp";
@@ -24,6 +24,13 @@ beforeAll(() => {
   proto.getBBox ??= function (this: { textContent: string | null }) {
     return { x: 0, y: 0, width: (this.textContent?.length ?? 0) * 1.3, height: 2.5 };
   };
+});
+
+// jsdom houdt de SVG van een export vast tot de eerstvolgende beurt van de lus (WeakRef). Zonder pauze stapelden de exports
+// zich in de CI op tot boven 4 GB; mét pauze komt het geheugen na elke export vrij (gemeten: 160 tot 420 MB erna).
+afterEach(async () => {
+  await new Promise((klaar) => setTimeout(klaar, 20));
+  if (process.env.METING) console.log(`#G| ${Math.round(process.memoryUsage().heapUsed / 1e6)} MB`);
 });
 
 const F = new RegExp(process.env.METING_F ?? ".");
