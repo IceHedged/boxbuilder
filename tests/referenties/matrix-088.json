@@ -1507,7 +1507,7 @@
  "modulair-vn-069@standaard": {"model":"6af19fc53932e6a7","fouten":"bb994264802fce90","telling":{"BC2b":31,"BC3x":16}},
  "modulair-vorm-001@standaard": {"model":"f3257fee1577f00c","fouten":"ff13fb397e06df66","telling":{"BC2b":24,"BC3x":6}},
  "modulair-vorm-002@standaard": {"model":"feb360a80855de95","fouten":"9d78bec779c61eef","telling":{"BC2b":23}},
- "modulair-vorm-003@klein": {"model":"2373bfe1f6572ded","fouten":"b5ad6e7dde4a1a16","telling":{"BC2b":14,"BC3x":7}},
+ "modulair-vorm-003@klein": {"model":"0bb15a1a0fad41e6","fouten":"242eb1ca02717a2d","telling":{"BC2b":15,"BC3x":8}},
  "modulair-vorm-004@groot": {"model":"e8da91ffbf11cb90","fouten":"13774511296502a6","telling":{"BC2b":17}},
  "modulair-vorm-005@standaard": {"model":"ff92c6439ebd5ffa","fouten":"7f4a2be3b47c63db","telling":{"BC2b":43,"BC3x":8}},
  "modulair-vorm-006@klein": {"model":"3efc1bfabffeba51","fouten":"57a70b4434a9ab90","telling":{"BC2b":19}},

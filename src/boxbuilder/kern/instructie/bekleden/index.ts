@@ -20,6 +20,7 @@ import { vouwenMet, vouwVan } from "../vouw";
 import { vlakOnderPaneel } from "../werkstuk";
 import { kastBinnenVel } from "./kastbinnen";
 import { GROEP_LADEPLANK } from "../../modulair/module/ladeplank";
+import { inLagen } from "../../modulair/romp-los";
 
 /** BR3: de vlaktypen met een recept (alle soorten van VOUWSOORT). */
 export const RECEPTEN: ReadonlySet<string> = new Set(Object.keys(VOUWSOORT));
@@ -559,7 +560,11 @@ export function bekleden(c: ReceptContext): Beeld[] {
     const kruisRomp = losseRomp && soort === "kruis" && c.stap.onderdeel === "bak";
     const mis = strookMetLade || u.scharnierWanden
       ? (g: Geplaatst[]) => (strookMetLade ? naastKarton(g, kartonE) + ondersteboven(g) + naastOnderrand(g, kartonE, u) : ondersteboven(g)) + opVerkeerdeWand(g, kartonE, rompWanden ?? u.scharnierWanden)
-      : kruisRomp ? (g: Geplaatst[]) => (g.length && Math.abs(matRichting(g[0]!.gevouwen, [0, 1, 0])[1]) < 0.5 ? 1e5 : 0) : undefined;
+      : kruisRomp ? (g: Geplaatst[]) => (g.length && Math.abs(matRichting(g[0]!.gevouwen, [0, 1, 0])[1]) < 0.5 ? 1e5 : 0)
+      // V620 (0.9.6, stap F; BR4): het vel om een driehoek van de basis toren past gespiegeld bijna even goed (een vierkante
+      // toren: twee gelijke rechte zijden). Dan ligt de lijmkant van het karton af, en keerde het recept de helft op haar kop,
+      // met het vel erbovenop. De stand met de lijmkant op het karton telt
+      : soort === "polygoon" && v.groep === "buiten" && inLagen(c.o) ? (g: Geplaatst[]) => lijmkantNaast(g, kartonE) : undefined;
     let g0 = vouw(u, kartonE, opDoel(vrij()), soort, c.t, kies, voorkeuren[0], opWanden, mis);
     if (vanLadeplank(c)) g0 = omZichtbareRand(g0, kartonE, zijden);
     if (c.stap.onderdeel === "bak" && v.openingen?.some((o) => o.weg) && g0.length === 1) g0 = bodemvelOpRand(g0, kartonE, v.openingen.filter((o) => o.weg).map((o) => o.wand));
@@ -1447,12 +1452,16 @@ function pasVorm(g: Geplaatst[], karton: Blok3D[], zijden?: Map<string, Set<numb
     maat = !vl ? 10 : Math.abs(vlakOpp(vl.punten) - pOpp) / Math.max(pOpp, 1) > 0.25 ? 10 : 0;
   }
   const af = (c0: Vec3) => Math.min(...karton.map((z) => Math.hypot(...[0, 1, 2].map((i) => Math.max(z.min[i]! - c0[i]!, 0, c0[i]! - z.max[i]!)))));
-  // (een gespiegeld vel past even goed, maar met de lijmkant van het karton af: 1 mm voorbij het basispaneel, naar
-  // de lijmkant, moet karton zijn)
+  // (een gespiegeld vel past even goed, maar met de lijmkant van het karton af)
+  const verkeerd = lijmkantNaast(g, karton);
+  return maat + verkeerd + g.reduce((s0, y) => s0 + af(midden(y.paneel.punten.map((p) => matPunt(y.gevouwen, lokaal(p))))), 0) / g.length;
+}
+
+/** De lijmkant van het basispaneel: 1 mm voorbij het paneel moet karton zijn (0 = goed, 10 = een gespiegeld vel). */
+function lijmkantNaast(g: Geplaatst[], karton: Blok3D[]): number {
   const b0 = g[0]!;
   const lijm = plus(midden(b0.paneel.punten.map((p) => matPunt(b0.gevouwen, lokaal(p)))), maal(eenheid(matRichting(b0.gevouwen, [0, -1, 0])), 1));
-  const verkeerd = karton.some((z) => [0, 1, 2].every((i) => lijm[i]! >= z.min[i]! - 1e-6 && lijm[i]! <= z.max[i]! + 1e-6)) ? 0 : 10;
-  return maat + verkeerd + g.reduce((s0, y) => s0 + af(midden(y.paneel.punten.map((p) => matPunt(y.gevouwen, lokaal(p))))), 0) / g.length;
+  return karton.some((z) => [0, 1, 2].every((i) => lijm[i]! >= z.min[i]! - 1e-6 && lijm[i]! <= z.max[i]! + 1e-6)) ? 0 : 10;
 }
 
 /** De zin van een ronde (TS2: uit de rol van het actiedeel, geen tekst per index). */

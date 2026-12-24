@@ -11,7 +11,7 @@ import { kb5Van } from "../src/boxbuilder/kern/botsing-baan";
 import { isWeigering, pasToe } from "../src/boxbuilder/kern/modulair/gereedschap";
 import { MIDDEN_LADE, middenLadeTerug } from "../src/boxbuilder/kern/modulair/ladetoren";
 import { uitElkaar } from "../src/boxbuilder/kern/modulair/plaats";
-import { etiketKeuzes, gespiegeld, kantInBeeld, matenOpRomp, opbouwBomen, scharnierInBeeld } from "../src/boxbuilder/kern/modulair/romp-bediening";
+import { etiketKeuzes, gespiegeld, kantInBeeld, kernMeldingenVan, matenOpRomp, opbouwBomen, scharnierInBeeld } from "../src/boxbuilder/kern/modulair/romp-bediening";
 import { torenKeuzeFout } from "../src/boxbuilder/kern/modulair/toren";
 import { zwenkFouten, zwenkHoogsteBak } from "../src/boxbuilder/kern/modulair/zwenk";
 import { vakkenVeranderd } from "../src/boxbuilder/ui/geschiedenis";
@@ -520,5 +520,23 @@ describe("27.32, V581–V584: de teksten en de getallen van de rijen tegen de te
     expect(rij("V583")).toContain(`"${nl["box.toren.keuzeBreekt"]}"`);
     expect(rij("V583")).toContain(`"${zin("weiger.torenKlepDak.reden")}"`);
     expect(rij("V583")).toContain(`"${zin("weiger.torenLadeLaag.reden")}"`);
+  });
+});
+
+// 27.32, V621 (O-096-26, besluit van de gebruiker bij STOP 2): DK7 staat ook bij één romp in het venster Meldingen
+describe("V621, V576 (3), DK7: 'niet bereikbaar' ook bij een doos met één romp in het venster Meldingen", () => {
+  const bestand = (): Ontwerp => {
+    const gelezen = leesOntwerp(readFileSync("tests/fixtures/0.9.6/een-romp-onbereikbaar.boxbuilder", "utf8"));
+    if (!gelezen.ok) throw new Error(JSON.stringify(gelezen.fouten));
+    return gelezen.ontwerp;
+  };
+  it("de Ladedoos zonder de lade in vak 3: precies die melding", () => {
+    const o = bestand();
+    expect(kernMeldingenVan(o, berekenTemplate(o).meldingen).map((m) => m.code)).toEqual(["niet-bereikbaar"]);
+  });
+  it("één romp: een andere melding van de kern en een melding over het materiaal komen er niet bij; meer rompen: alles behalve het materiaal", () => {
+    const m = [{ code: "niet-bereikbaar" }, { code: "ladeInhoud" }, { code: "kromTrekken" }];
+    expect(kernMeldingenVan(bestand(), m).map((x) => x.code)).toEqual(["niet-bereikbaar"]);
+    expect(kernMeldingenVan(voorbeeldRomp("toren"), m).map((x) => x.code)).toEqual(["niet-bereikbaar", "ladeInhoud"]);
   });
 });

@@ -7,7 +7,7 @@ import { plaatOnderVel } from "./gat";
 import { HERZIEN_085 } from "../herzien";
 import { hoekenVan, matPunt, vlakAssen, type Blok3D, type Vec3 } from "../ruimte";
 import { KIJK_MAT, projecteer, type Kijk } from "../zicht";
-import type { Beeld, BeeldDeel, BeeldMaat, Beeldmodel, Nodig, Vouw } from "./handeling";
+import type { Beeld, BeeldDeel, BeeldMaat, Beeldmodel, BeeldPapier, Nodig, Vouw } from "./handeling";
 import { letterVan } from "./handeling";
 import { diepteFunctie, inCamera, zichtbaarVanKijker, gevuldeVakken, maakRasterInKijk, omhullingOpPapier, veelhoekenVan, zichtDeel, type Veelhoek } from "./raster";
 
@@ -497,7 +497,8 @@ function zichtGeestDekt(b: Beeld): number {
  * V614 (0.9.6, stap F, de matrix met 4 tot 12 lades boven elkaar): het laatste vangnet, op de beelden zoals zij nu zijn.
  * (1) Een beeld van een samenvoeging dat BC2b niet haalt, ook niet met een beeld van achter: dezelfde handeling uit de
  * camera waarin het wel lukt, met de delen die het doel het meest bedekken laag afgesneden (MR20, `snijTotZicht`).
- * (2) Een beeld in de bekleding van een helft van een toren dat BC2c niet haalt: zijn eigen beeld van achter (KH4).
+ * (2) Een beeld in de bekleding van een helft van een toren dat BC2c niet haalt: zijn eigen beeld van achter (KH4); laat geen
+ * camera alle omslagen zien, dan de omslagen die het beeld zelf niet laat zien (V620, `vouwenAchter`).
  * Een beeld dat de controles haalt, verandert niet (G22).
  */
 function vangnetZicht(stap: string, beelden: Beeld[]): Beeld[] {
@@ -533,8 +534,45 @@ function vangnetZicht(stap: string, beelden: Beeld[]): Beeld[] {
       else uit.push({ ...x, vanAchter: true });
       return;
     }
+    if (!samen) {
+      const rest = vouwenAchter(b, opnieuw);
+      if (rest) uit.push(rest);
+    }
   });
   return uit;
+}
+
+/**
+ * V620 (0.9.6, stap F), KH4: de omslagen op twee evenwijdige kanten (de driehoeken links en rechts van een helft) zijn vanuit
+ * geen enkele camera samen te zien. Het eigen beeld van achter toont dan de omslagen die b niet laat zien, in dezelfde volgorde;
+ * de omslagen die b wel laat zien, zijn daar al gevouwen. Alleen als b en dit beeld samen elke omslag voor ten minste 60 %
+ * laten zien, en er in elk van de twee iets te vouwen is; anders komt er geen beeld bij.
+ */
+function vouwenAchter(b: Beeld, opnieuw: (b: Beeld, k: Kijk, snij: boolean) => Beeld): Beeld | undefined {
+  const actie = b.papier.filter((p) => p.actie);
+  if (b.soort !== "vouwen" || actie.length < 2 || !b.vouwen?.length || b.delen.some((d) => d.rol === "actie") || b.doel?.length) return undefined;
+  // (het paneel in zijn stand voor de vouw is een contour (`:voor`): het dekt het paneel erna niet af)
+  const vh = veelhoekenVan({ ...b, papier: b.papier.filter((p) => !p.id.endsWith(":voor")) }).map((v) => ({ ...v, geest: false }));
+  const ziet = (p: BeeldPapier, k: Kijk) => zichtDeel(vh, (v) => v.id === `papier:${p.id}`, k, 360) >= 0.6;
+  const over = actie.filter((p) => !ziet(p, b.camera));
+  if (!over.length || over.length === actie.length) return undefined;
+  const klaar = new Set(actie.filter((p) => !over.includes(p)).map((p) => p.id));
+  const midden = (p: BeeldPapier): Vec3 => [0, 1, 2].map((i) => p.punten.reduce((s, q) => s + q[i]!, 0) / p.punten.length) as Vec3;
+  // (een vouw hoort bij het paneel waarvan het midden het dichtst bij het midden van de vouw ligt)
+  const van = (v: Vouw) => actie.map((p) => ({ p, d: Math.hypot(...midden(p).map((x, i) => x - v.paneel[i]!)) })).sort((x, y) => x.d - y.d)[0]!.p;
+  const rest: Beeld = {
+    ...b,
+    papier: b.papier.filter((p) => !(p.id.endsWith(":voor") && klaar.has(p.id.slice(0, -5)))).map((p) => (klaar.has(p.id) ? { ...p, actie: false } : p)),
+    vouwen: b.vouwen.filter((v) => !klaar.has(van(v).id)).map((v) => ({ ...v })),
+  };
+  // (HS28, BC40: in elk beeld lopen de nummers van 1 tot n, in dezelfde volgorde)
+  rest.vouwen!.filter((v) => v.nummer !== undefined).sort((x, y) => x.nummer! - y.nummer!).forEach((v, i) => (v.nummer = i + 1));
+  for (const k of [TEGENOVER[b.camera]!, ...CAMERAS.filter((x) => x !== b.camera && x !== TEGENOVER[b.camera])]) {
+    if (!over.every((p) => ziet(p, k))) continue;
+    const x = opnieuw(rest, k, false);
+    if (zichtGeestDekt(x) >= 0.6) return { ...x, vanAchter: true };
+  }
+  return undefined;
 }
 
 /**

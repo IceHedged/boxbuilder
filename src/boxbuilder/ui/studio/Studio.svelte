@@ -4,7 +4,7 @@
   import Weergave3D from "../Weergave3D.svelte";
   import VlakUitslagen from "../VlakUitslagen.svelte";
   import Papierpaneel from "../Papierpaneel.svelte";
-  import { kantInBeeld, scharnierInBeeld } from "../../kern/modulair/romp-bediening";
+  import { kantInBeeld, kernMeldingenVan, scharnierInBeeld } from "../../kern/modulair/romp-bediening";
   import { matenOpRomp } from "../../kern/modulair/romp-bediening";
   import { ladetorenKeuze, MIDDEN_LADE } from "../../kern/modulair/ladetoren";
   import { schuiven, type Schuif } from "../../kern/modulair/schuiven";
@@ -1517,20 +1517,19 @@
   const materiaalMeldingen = $derived(resultaat.meldingen.filter((m) => MATERIAALMELDINGEN.includes(m.code)));
   // 27.31 (0.9.6, stap D; V576): bij een doos met meer rompen (toren, zwenkniveaus, ladetoren) staat elke melding van de
   // kern in het venster Meldingen (een regel uit een bestand die TO2, ZN1–ZN4 of LO1–LO3 breekt, een romp zonder plaats,
-  // een kader), met reden en remedie. Een doos met één romp: zoals altijd (het venster Stuklijst toont ze, G22)
+  // een kader), met reden en remedie. Een doos met één romp: alleen "niet bereikbaar" (DK7; V621, O-096-26); de andere
+  // zoals altijd (het venster Stuklijst toont ze, G22)
   const kernMeldingen = $derived(
-    modulair && meerRompen(staat.ontwerp)
-      ? resultaat.meldingen
-          .filter((m) => !MATERIAALMELDINGEN.includes(m.code))
-          .map((m) => {
-            const tekst = vul(t(`melding.${m.code}` as Sleutel), Object.fromEntries(Object.entries(m.waarden ?? {}).map(([k, v]) => [k, typeof v === "number" ? g(v) : v])));
-            // RP5, MR22 (stap D, V581): een melding van een romp noemt haar romp; een kader dat brak (na een kleinere
-            // maat) krijgt de remedie erbij
-            if (!m.rompen?.length) return tekst;
-            const romp = m.rompen.map((r) => rompTekstVan(r)).join(", ");
-            const metRomp = vul(t("box.melding.metRomp"), { romp, tekst });
-            return m.code.startsWith("kader-") ? `${metRomp} ${vul(t("box.melding.kaderRemedie"), { romp })}` : metRomp;
-          })
+    modulair
+      ? kernMeldingenVan(staat.ontwerp, resultaat.meldingen).map((m) => {
+          const tekst = vul(t(`melding.${m.code}` as Sleutel), Object.fromEntries(Object.entries(m.waarden ?? {}).map(([k, v]) => [k, typeof v === "number" ? g(v) : v])));
+          // RP5, MR22 (stap D, V581): een melding van een romp noemt haar romp; een kader dat brak (na een kleinere
+          // maat) krijgt de remedie erbij
+          if (!m.rompen?.length) return tekst;
+          const romp = m.rompen.map((r) => rompTekstVan(r)).join(", ");
+          const metRomp = vul(t("box.melding.metRomp"), { romp, tekst });
+          return m.code.startsWith("kader-") ? `${metRomp} ${vul(t("box.melding.kaderRemedie"), { romp })}` : metRomp;
+        })
       : [],
   );
   /** RP5: de naam van een romp ("Romp links", "Bak 2"), voor code boven `rompTekst`. */
@@ -2255,7 +2254,7 @@
         <div class="vensterlijf" data-meldingen>
           {#if aantalMeldingen}
             <ul class="meldingen">{#each meldingen as m, i (i)}<li><Icoon naam="waarschuwing" maat={14} accent />{m}</li>{/each}
-              <!-- 27.31 (stap D, V576): de meldingen van de kern bij een doos met meer rompen (TO2, ZN1–ZN4, LO1–LO3, RP6) -->
+              <!-- 27.31 (stap D, V576): de meldingen van de kern bij een doos met meer rompen (TO2, ZN1–ZN4, LO1–LO3, RP6); V621: DK7 ook bij één romp -->
               {#each kernMeldingen as m, i (i)}<li data-kernmelding><Icoon naam="waarschuwing" maat={14} accent />{m}</li>{/each}
               <!-- KB5, RP4 (stap D, V576): de twee delen die botsen; een klik kiest de cel van het deel -->
               {#each botsToon as { r, tekst }, i (i)}

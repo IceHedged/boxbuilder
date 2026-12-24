@@ -2183,6 +2183,11 @@ describe("27.32: de besluiten V611–V619 (stap F, voorlopig)", () => {
     expect(nl["beeld.laagInPen"]).toContain("Buig de pen opzij.");
     expect(nl["hoofdmenu.nietsGevonden"]).toContain("Niets gevonden");
   });
+  it("V621: akkoord; de tekst van de melding staat in de rij", () => {
+    expect(cellen("V621")[2]).toMatch(/^Stap F; akkoord bij STOP 2; /);
+    expect([cellen("V621")[3], cellen("V621")[4]]).toEqual(["1 melding", "DK7, V576"]);
+    expect(cellen("V621")[2]).toContain((nlTeksten as Record<string, string>)["melding.niet-bereikbaar"]!.split(" Maak")[0]!);
+  });
   it("V612: de matrix heeft 112 ontwerpen meer dan vóór deze ronde", () => {
     const ids = Object.keys(JSON.parse(readFileSync("tests/referenties/matrix-088.json", "utf8")) as Record<string, unknown>);
     expect(ids.length).toBe(1568 + 112);
@@ -2213,7 +2218,8 @@ describe("27.32: de besluiten V574–V584 (stap D, voorlopig)", () => {
       ["V584", "121", "ZN1, ZN2"],
     ];
     for (const [v, getalVan, regel] of verwacht) {
-      expect(cellen(v)[2], v).toMatch(/^Stap D; voorlopig[.;]/);
+      // (V583 en V584: de gebruiker gaf akkoord op 24 december 2026, vooruitlopend op STOP 2)
+      expect(cellen(v)[2], v).toMatch(["V583", "V584"].includes(v) ? /^Stap D; akkoord bij STOP 2;/ : /^Stap D; voorlopig[.;]/);
       expect([cellen(v)[3], cellen(v)[4]], v).toEqual([getalVan, regel]);
     }
     expect(heel.split(/\r?\n/).find((r) => r.startsWith("**Stand 0.9.6**"))).toContain("V574–V584 voorlopig uit stap D");

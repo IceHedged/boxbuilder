@@ -1,9 +1,9 @@
 // Bouwplan 0.9, ronde 0.9.5 "nieuwe vormen" (versie 0.9.6), stap D, de rest (besluiten V581–V584): de punten in de
 // bediening en 3D die na het gebruik van de draaiende app nog open stonden, elk nagespeeld in de app.
 // Schermbeelden van de draaiende app in docs/0.9.6/scherm/ (1280 × 800, deviceScaleFactor 1).
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
-import { nieuwOntwerp, openDicht, toonVenster } from "./helpers/box";
+import { nieuwOntwerp, openDicht, toonVenster, zorgVoorVenster } from "./helpers/box";
 
 const werkbalk = (page: Page) => page.getByRole("toolbar", { name: "Werkbalk" });
 const ongedaan = (page: Page) => werkbalk(page).getByRole("button", { name: /^Ongedaan maken/ });
@@ -321,4 +321,15 @@ test("één romp (G22): Esc legt Lade niet weg (zoals 0.9.5), wel Bak; de hulpte
   await expect.poll(() => blok(page, "L5A")).toBe(true);
   await gereedschap(page, "gum").click();
   await expect(page.locator("[data-hulp]")).toContainText("weghalen");
+});
+
+test("V621, DK7: een doos met één romp en een cel die niet bereikbaar is: de melding staat ook in het venster Meldingen, met de remedie", async ({ page }) => {
+  await nieuwOntwerp(page, "modulair", "leeg");
+  await zorgVoorVenster(page, "Meldingen");
+  await expect(page.locator("[data-kernmelding]")).toHaveCount(0);
+  const kiezer = page.waitForEvent("filechooser");
+  await werkbalk(page).getByRole("button", { name: "Openen" }).click();
+  await (await kiezer).setFiles({ name: "onbereikbaar.boxbuilder", mimeType: "application/json", buffer: readFileSync("tests/fixtures/0.9.6/een-romp-onbereikbaar.boxbuilder") });
+  await expect(page.locator("[data-meldingen] [data-kernmelding]")).toHaveText(["Deze cel is niet bereikbaar (vak 4, niveau 1): er ligt een vast dek op. Maak een lade of een deurtje, of kies een dekseltje of een klep."]);
+  await foto(page, "een-romp-niet-bereikbaar");
 });

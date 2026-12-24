@@ -3,6 +3,7 @@
 // en een pad met de naam van de romp ("laag2~0.0.0"): zij lezen in het ontwerp gezien vanuit die romp (`rompOntwerp`),
 // en elke keuze wordt daarna gekeurd met `pasToe` op het HELE ontwerp (de regels van TO2, ZN1–ZN4 en LO1–LO3 gelden
 // tussen de rompen). Een ontwerp met één romp loopt door precies dezelfde code als vóór 0.9.6 (G22). Geen DOM.
+import { MATERIAALMELDINGEN } from "../materiaal";
 import type { Ontwerp } from "../ontwerp";
 import { matPunt, type Blok3D, type Vec3 } from "../ruimte";
 import type { SegmentResultaat, TemplateResultaat } from "../templates/type";
@@ -527,4 +528,17 @@ export function kantInBeeld(o: Ontwerp, kant: Kant): Kant {
 export function scharnierInBeeld(o: Ontwerp, scharnier: DeurScharnier): DeurScharnier {
   if (!gespiegeld(o)) return scharnier;
   return scharnier === "links" ? "rechts" : scharnier === "rechts" ? "links" : scharnier;
+}
+
+/** DK7, V576 (3), V621: de meldingen van de kern die ook bij een doos met één romp in het venster Meldingen staan. */
+const EEN_ROMP_MELDINGEN: readonly string[] = ["niet-bereikbaar"];
+
+/**
+ * 27.32, V576 (3) en V621 (0.9.6; O-096-26, besluit van de gebruiker): de meldingen van de kern voor het venster
+ * Meldingen. Bij een doos met meer rompen elke melding; bij één romp alleen DK7 (een cel onder een vast dek die niet
+ * bereikbaar is). De meldingen over het materiaal hebben hun eigen regel met een knop (H27.23, LP3, TG1).
+ */
+export function kernMeldingenVan<M extends { code: string }>(o: Ontwerp, meldingen: readonly M[]): M[] {
+  const meer = meerRompen(o);
+  return meldingen.filter((m) => !MATERIAALMELDINGEN.includes(m.code) && (meer || EEN_ROMP_MELDINGEN.includes(m.code)));
 }
