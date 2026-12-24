@@ -4,6 +4,11 @@
   import Weergave3D from "../Weergave3D.svelte";
   import VlakUitslagen from "../VlakUitslagen.svelte";
   import Papierpaneel from "../Papierpaneel.svelte";
+  import { kantInBeeld, scharnierInBeeld } from "../../kern/modulair/romp-bediening";
+  import { matenOpRomp } from "../../kern/modulair/romp-bediening";
+  import { ladetorenKeuze, MIDDEN_LADE } from "../../kern/modulair/ladetoren";
+  import { schuiven, type Schuif } from "../../kern/modulair/schuiven";
+  import { metVullingKleuren } from "../../drie-d/vulling";
   import { botsingVan, rodeDelen } from "../../kern/botsing";
   import { scharnierHoeken } from "../../kern/ruimte";
   import Templateresultaat from "../Templateresultaat.svelte";
@@ -13,7 +18,7 @@
   import Vrijpaneel from "../Vrijpaneel.svelte";
   import Eigenschappen from "./Eigenschappen.svelte";
   import Materiaalprofielen from "./Materiaalprofielen.svelte";
-  import { Geschiedenis, handelingVan } from "../geschiedenis";
+  import { Geschiedenis, handelingVan, vakkenVeranderd } from "../geschiedenis";
   import { standaardVoorNieuw } from "../materiaalprofielen.svelte";
   import { pasProfielToe } from "../../kern/materiaalprofiel";
   import { begripVeld } from "../namen";
@@ -185,7 +190,8 @@
     if (veld) maatBewerk = { naam, x, y, veld };
   }
   const actieveMaat = $derived(maatBewerk?.naam ?? maatMuis ?? maatFocus);
-  const alleMaten = $derived(maatlijnen(staat.ontwerp, resultaat));
+  // MO1, RP1 (0.9.6, stap D; V581): bij de ladetoren staan de maten op de romp waarin gewerkt wordt
+  const alleMaten = $derived(staat.ontwerp.template === "modulair" && meerRompen(staat.ontwerp) ? matenOpRomp(staat.ontwerp, resultaat, maatlijnen(staat.ontwerp, resultaat), rompNu()) : maatlijnen(staat.ontwerp, resultaat));
   /** MO3: de velden van Eenvoudig (uit Eigenschappen) en de invoer van de template (de panelen, bijv. bakkentoren). */
   let eenvoudig = $state<string[]>([]);
   const eenvoudigeMaten = $derived(new Set([...eenvoudig, ...Object.keys(TEMPLATE_INFO[staat.ontwerp.template]?.invoer ?? {})]));
@@ -281,7 +287,8 @@
         for (const i of set) uit[blok]![i] = waarde;
       }
     }
-    return uit;
+    // H27.31, SI1 (stap D, V581): de vulling ligt onder het buitenpapier: geen kale plaat op het deksel
+    return metVullingKleuren(blokken, uit);
   });
 
   // H26 (plan 0.8.2, E): de bibliotheek één keer lezen (miniaturen, texturen)
@@ -520,7 +527,8 @@
     // ("Bovenkant: Deksel", "Helft van laag 4: A"), niet naar de naam van de parameter
     if (h.soort === "parameter") {
       const helft = /^helft(\d+)$/.exec(h.naam);
-      if (helft) return `${vul(t("bt.helftVan"), { i: helft[1]! })}: ${h.waarde === 1 ? "B" : "A"}`;
+      // TO1, RP5 (V581): in de modulaire toren heet een laag "Bak n": een eigen tekst (die van de Bakkentoren blijft, G22)
+      if (helft) return `${vul(t(b.template === "modulair" ? "box.toren.helftVan" : "bt.helftVan"), { i: helft[1]! })}: ${h.waarde === 1 ? "B" : "A"}`;
       if (h.naam === "bovenkant") return `${t("bt.bovenkant")}: ${t(h.waarde === 1 ? "bt.deksel" : "bt.dak")}`;
       if (h.naam === "scharnierhoek") return `${t("bt.scharnierhoek")}: ${t(h.waarde === 1 ? "bt.voor" : "bt.achter")}`;
       return `${begripVeld(b.template, h.naam).label} ${getal(taal.huidig, h.waarde)}`;
@@ -528,11 +536,16 @@
     if (h.soort === "keuze") return begripVeld(b.template, h.naam).label;
     if (h.soort === "materiaalprofiel") return vul(t("box.handeling.profiel"), { naam: h.naam });
     // MU13: de handeling heet naar haar gereedschap (Niveau, Bak, Gum …)
+    // MU13, MU31 (stap D, V581): de vakindeling van een ruimte veranderde (de groep Vakken, een schot slepen): "Vakken",
+    // niet de naam van de vorige handeling
+    if (h.soort === "modulair" && vakkenVeranderd(a.modulair, b.modulair)) return t("box.gr.vakken");
     if (h.soort === "modulair" && celNaam) return celNaam;
     return t(`box.handeling.${h.soort}` as Sleutel);
   }
   const geschiedenis = new Geschiedenis({
-    zet: (tekst) => (staat.ontwerp = JSON.parse(tekst) as Ontwerp),
+    zet: (tekst) => {
+      staat.ontwerp = JSON.parse(tekst) as Ontwerp;
+    },
     naam: handelingTekst,
     bij: () => geschiedenisVersie++,
   });
@@ -643,8 +656,20 @@
         return;
       }
       const lijst = cellenOnderRomp(staat.ontwerp, resultaat.modulair, extra.punt[0], extra.punt[2], werkRomp, rompVanBlok(staat.ontwerp, b));
+      // LO1, GP4 (0.9.6, stap D; V582): Greep op de lade onderin het middendeel van de ladetoren (geen cel): haar greep
+      // wisselt (lusje ↔ knop), door `pasToe` (een weigering met reden en remedie)
+      if (gereedschap === "greep") {
+        const ml = resultaat.lades?.find((l) => l.id === MIDDEN_LADE);
+        if (ml && (ml.blokken.includes(b.id) || (b.volgt !== undefined && ml.blokken.includes(b.volgt)))) {
+          const nu = ladetorenKeuze(staat.ontwerp).lade;
+          doeCel({ soort: "ladetoren", lade: { ...(nu?.hoogte !== undefined ? { hoogte: nu.hoogte } : {}), greep: nu?.greep === "knop" ? "lusje" : "knop" } }, "", t("box.gr.greep"));
+          return;
+        }
+      }
       if (gereedschapOp(b)) {
         const actie = celActie(b, extra.punt, extra.alt);
+        // GP5 (stap D, V582): Greep op een deel zonder greep doet niet stil niets (bij meer rompen): reden en remedie
+        if (!actie && gereedschap === "greep" && meerRompen(staat.ontwerp)) toonWeigering({ reden: "weiger.greepDoel.reden", remedie: "weiger.greepDoel.remedie" });
         if (!actie) return;
         // MU31: Vakken op een ruimte: de groep Vakken van die ruimte (zoals 0.8.5)
         if ("segment" in actie) {
@@ -663,7 +688,15 @@
         return;
       }
       if (gereedschap === "kiezen") {
-        kiesCelBijKlik(lijst, extra.alt);
+        // MU5, LO3, RP1 (0.9.6, stap D; V581): bij meer rompen kiest een klik op een lade de cel van DIE lade (lades
+        // boven elkaar liggen op dezelfde plaats in het bovenaanzicht en een open romp staat gedraaid: de gekozen cel
+        // en de maatlijnen bleven op de vorige cel). Alt + klik en elk ander deel: zoals het was. Eén romp: zoals 0.9.5
+        const lade = meerRompen(staat.ontwerp) && !extra.alt ? resultaat.lades?.find((l) => l.blokken.includes(b.id) || (b.volgt !== undefined && l.blokken.includes(b.volgt))) : undefined;
+        if (lade && celMaat(staat.ontwerp, lade.id)) {
+          gekozenCel = lade.id;
+          werkRomp = rompVanPad(staat.ontwerp, lade.id);
+          laatsteCelKlik = { x: muis.x, y: muis.y };
+        } else kiesCelBijKlik(lijst, extra.alt);
         // MU30: Kiezen op een steun, richel of dragend schot: de groep Vakken van de cel die hij draagt
         const eigenaar = greepEigenaar(resultaat, b.id);
         if (eigenaar !== null) {
@@ -728,7 +761,7 @@
    * RP3 (a) (0.9.6, stap D; V577): één schuif van Open en dicht in een beweging met fasen: de fasen blijven op orde (een
    * lade schuift pas als haar romp open is, LO2; de klep pas als het deksel af is, TO2 a). De regel staat in de kern.
    */
-  function zetFase(wat: { scharnieren?: number; lades?: Record<string, number> }) {
+  function zetFase(wat: { scharnieren?: number; scharnier?: Record<string, number>; lades?: Record<string, number> }) {
     halfOpen = false;
     const per = Object.keys(scharnierStand).length ? { scharnieren: scharnierStand } : {};
     const s = zetInFasen(resultaat, { open: openStand, lades: ladeStand, deksel: 0, ...per }, wat);
@@ -736,6 +769,15 @@
     scharnierStand = s.scharnieren ?? {};
     ladeStand = s.lades;
   }
+  // RP3, RP5 (0.9.6, stap D; V581): de schuiven bij meer rompen (de kern, schuiven.ts); een scharnier apart alleen in een
+  // beweging met fasen. Eén romp: een lege lijst (de namen van `bewegingNamen`, G22)
+  const rompSchuiven = $derived(schuiven(staat.ontwerp, resultaat).filter((x) => x.soort === "lade" || fasen));
+  const schuifNaam = (x: Schuif): string => {
+    const romp = x.romp ? vul(t(x.romp.sleutel), { n: String(x.romp.nummer ?? "") }) : "";
+    if (x.sleutel === "box.schuif.romp") return romp;
+    const naam = x.nummer ? `${t(x.sleutel)} ${x.nummer}` : t(x.sleutel);
+    return romp ? `${romp} · ${naam}` : naam;
+  };
   /** De schuif Open – dicht (ook in Eigenschappen › Deellijn): met fasen door `zetFase`, anders zoals altijd. */
   function zetOpenDicht(v: number) {
     if (fasen) return zetFase({ scharnieren: v });
@@ -838,6 +880,17 @@
   const gereedschap = $derived<Gereedschap>(
     vrij ? "vrij" : staat.penseel === GUM ? "gum" : staat.penseel ? "penseel" : keuze === "penseel" || keuze === "gum" ? "kiezen" : keuze,
   );
+  // GP5 (0.9.6, stap D; V581): met het gereedschap Greep is een klik op het lusje zelf een klik met Greep (de greep van
+  // die lade wisselt): het lusje is dan niet te verslepen (SG3), anders slikt het slepen de klik in
+  const sluitBeeld = $derived(
+    staat.ontwerp.template === "modulair" && gereedschap === "greep"
+      ? sluitDelen.map((b): Blok3D => {
+          if (b.sleep?.soort !== "lusje") return b;
+          const { sleep: _sleep, ...rest } = b;
+          return rest;
+        })
+      : sluitDelen,
+  );
   let laatstePapier: string | null = null;
   $effect(() => {
     if (staat.penseel && staat.penseel !== GUM) laatstePapier = staat.penseel;
@@ -931,6 +984,10 @@
   let gekozenCel = $state<string | null>(null);
   /** RP1 (0.9.6, stap D; V574): de romp waarin gewerkt wordt (null = de eerste); alleen bij een doos met meer rompen. */
   let werkRomp = $state<string | null>(null);
+  /** De romp waarin gewerkt wordt, voor code die boven deze regel staat (Maten tonen). */
+  function rompNu(): string | null {
+    return werkRomp;
+  }
   /** RP1 (stap D): alleen de romp waarin gewerkt wordt in beeld (de rompen van de toren en de zwenkniveaus liggen op elkaar). */
   let alleenRomp = $state(false);
   /** MB3: het gereedschap blijft staan na een klik */
@@ -1354,6 +1411,16 @@
     }
     return modulair && uitDeel > 0 ? uitElkaar(resultaat, lijst, uitDeel) : lijst;
   });
+  // H27.31, RP1 (0.9.6, stap D; V581): het beeld past zich aan bij "Alleen deze" en bij een andere romp terwijl "Alleen
+  // deze" aan staat: het kader van de camera op de delen van die romp; uit: weer op het hele model
+  let kaderRomp: string | null = null;
+  $effect(() => {
+    const nu = alleenRomp && rompChips.length ? (rompChips.find((r) => r.aan)?.romp ?? null) : null;
+    if (nu === kaderRomp) return;
+    kaderRomp = nu;
+    const lijst = nu === null ? null : untrack(() => blokkenInBeeld);
+    drieD?.kaderOp(lijst);
+  });
   // MU9: zelfde bron als Open en dicht (`standBij`): het eerste kwart van de schuif opent de doos (klep of deksel),
   // de rest tilt de bakken. Een doos zonder klep of deksel: de hele schuif tilt. MU23 (bouwplan 0.8.6): met kleppen,
   // dekseltjes of lades het eerste kwart de doos, het tweede de modules (standBij: t 0–0,5 en 0,5–1); zonder bakken
@@ -1453,9 +1520,24 @@
   // een kader), met reden en remedie. Een doos met één romp: zoals altijd (het venster Stuklijst toont ze, G22)
   const kernMeldingen = $derived(
     modulair && meerRompen(staat.ontwerp)
-      ? resultaat.meldingen.filter((m) => !MATERIAALMELDINGEN.includes(m.code)).map((m) => vul(t(`melding.${m.code}` as Sleutel), Object.fromEntries(Object.entries(m.waarden ?? {}).map(([k, v]) => [k, typeof v === "number" ? g(v) : v]))))
+      ? resultaat.meldingen
+          .filter((m) => !MATERIAALMELDINGEN.includes(m.code))
+          .map((m) => {
+            const tekst = vul(t(`melding.${m.code}` as Sleutel), Object.fromEntries(Object.entries(m.waarden ?? {}).map(([k, v]) => [k, typeof v === "number" ? g(v) : v])));
+            // RP5, MR22 (stap D, V581): een melding van een romp noemt haar romp; een kader dat brak (na een kleinere
+            // maat) krijgt de remedie erbij
+            if (!m.rompen?.length) return tekst;
+            const romp = m.rompen.map((r) => rompTekstVan(r)).join(", ");
+            const metRomp = vul(t("box.melding.metRomp"), { romp, tekst });
+            return m.code.startsWith("kader-") ? `${metRomp} ${vul(t("box.melding.kaderRemedie"), { romp })}` : metRomp;
+          })
       : [],
   );
+  /** RP5: de naam van een romp ("Romp links", "Bak 2"), voor code boven `rompTekst`. */
+  function rompTekstVan(romp: string): string {
+    const n = rompNaam(staat.ontwerp, romp);
+    return vul(t(n.sleutel), { n: String(n.nummer ?? "") });
+  }
   /** KB5, RP4 (stap D, V576): de paren die botsen, uit de worker (na de rust; het typen wacht er niet op). */
   const botsRijen = $derived(controle?.botsingen?.length ? botsRegels(staat.ontwerp, resultaat, controle.botsingen) : []);
   /** De naam van een deel zoals in de stuklijst, met zijn code ("Bodem zwenkbak (AZ)"); zonder naam alleen de code. */
@@ -1636,7 +1718,8 @@
     }
     // MU4 (MB3): Esc = Kiezen
     // stap D (V580): ook Lade, Klep, Deurtje, Greep, Inzet en Plateau (hun hulpregel zegt "Esc: Kiezen")
-    if (e.key === "Escape" && IS_MODULAIR_GEREEDSCHAP(keuze)) {
+    // G22 (stap D, V581): bij één romp zoals in 0.9.5: Esc legt alleen Niveau en Bak weg; bij meer rompen elk gereedschap
+    if (e.key === "Escape" && (meerRompen(staat.ontwerp) ? IS_MODULAIR_GEREEDSCHAP(keuze) : keuze === "niveau" || keuze === "bak")) {
       kiesGereedschap("kiezen");
       return;
     }
@@ -1824,7 +1907,7 @@
         {#if actiefPapier}<span class="staal" style={`background:${actiefPapier.kleur}`}></span>{/if}
         {#if modulair && staat.penseel === GUM}
           <!-- bouwplan 0.8.6, B6 (MU20): de gum op een modulaire doos haalt een bak of een niveau weg -->
-          <span role="status" data-gum-status>{#if gumZweef}<b>{gumZweef}</b>{:else}{t("box.gum.uitleg")}{#if zweef} · <b>{naamIn(zweef, true)}</b>{/if}{/if}</span>
+          <span role="status" data-gum-status>{#if gumZweef}<b>{gumZweef}</b>{:else}{t(modulair && meerRompen(staat.ontwerp) ? "box.gum.uitlegModulair" : "box.gum.uitleg")}{#if zweef} · <b>{naamIn(zweef, true)}</b>{/if}{/if}</span>
         {:else}
           <span role="status">{staat.penseel === GUM ? t("palet.gumAan") : t("papier.penseelAan").replace("{papier}", actiefPapier?.naam ?? "")}{#if zweef} · <b>{naamIn(zweef, true)}</b>{/if}</span>
         {/if}
@@ -1902,7 +1985,7 @@
           {#if gekozenCel && gereedschap === "lade" && ladeKanten(staat.ontwerp, gekozenCel).some((k) => k.aan)}
             <!-- MU15: de kant van de lade (4 chips; grijs met de reden) -->
             <span class="zacht">{t("box.lade.kant")}</span>
-            {#each ladeKanten(staat.ontwerp, gekozenCel) as k (k.waarde)}{@render keuzeChip(k, t(`box.lade.kant.${k.waarde}`), "data-lade-kant")}{/each}
+            {#each ladeKanten(staat.ontwerp, gekozenCel) as k (k.waarde)}{@render keuzeChip(k, t(`box.lade.kant.${kantInBeeld(staat.ontwerp, k.waarde)}`), "data-lade-kant")}{/each}
             <!-- LO3, V546 (0.9.6): Lade "boven elkaar": het niveau en de lade in één stap; grijs met de reden -->
             {@const lb = ladeBovenKeuze(staat.ontwerp, gekozenCel)}
             {#if lb}{@render keuzeChip(lb, t("box.lade.bovenElkaar"), "data-lade-boven")}{/if}
@@ -1938,10 +2021,10 @@
             <!-- MU18: de wand en de scharnierzijde van het deurtje (grijs met de reden) -->
             {@const dk = deurKeuzes(staat.ontwerp, gekozenCel)}
             <span class="zacht">{t("box.lade.kant")}</span>
-            {#each dk.kanten as k (k.waarde)}{@render keuzeChip(k, t(`box.lade.kant.${k.waarde}`), "data-deur-kant")}{/each}
+            {#each dk.kanten as k (k.waarde)}{@render keuzeChip(k, t(`box.lade.kant.${kantInBeeld(staat.ontwerp, k.waarde)}`), "data-deur-kant")}{/each}
             {#if dk.scharnieren.length}
               <span class="zacht">{t("box.deur.scharnier")}</span>
-              {#each dk.scharnieren as k (k.waarde)}{@render keuzeChip(k, t(`box.deur.scharnier.${k.waarde}`), "data-deur-scharnier")}{/each}
+              {#each dk.scharnieren as k (k.waarde)}{@render keuzeChip(k, t(`box.deur.scharnier.${scharnierInBeeld(staat.ontwerp, k.waarde)}`), "data-deur-scharnier")}{/each}
             {/if}
             <!-- H27.25, DH1: het deurtje in een schot -->
             {#if dk.schot}{@render keuzeChip(dk.schot, t("box.deur.schot"), "data-deur-schot")}{/if}
@@ -1994,7 +2077,7 @@
           {@const ek = etiketKeuzes(staat.ontwerp, gekozenCel)}
           {#if ek}
             <span class="sierlijst"><Keuzelijst testid="etiket-wand" label={t("box.etiket.wand")} waarde={ek.wand?.kant ?? ""}
-              opties={[{ waarde: "", tekst: `${t("box.etiket")}: ${t("box.etiket.geen").toLowerCase()}` }, ...ek.kanten.map((k) => ({ waarde: k.waarde, tekst: `${t("box.etiket")}: ${t(`box.lade.kant.${k.waarde}`).toLowerCase()}` }))]}
+              opties={[{ waarde: "", tekst: `${t("box.etiket")}: ${t("box.etiket.geen").toLowerCase()}` }, ...ek.kanten.map((k) => ({ waarde: k.waarde, tekst: `${t("box.etiket")}: ${t(`box.lade.kant.${kantInBeeld(staat.ontwerp, k.waarde)}`).toLowerCase()}` }))]}
               kies={(w) => {
                 const k = ek.kanten.find((x) => x.waarde === (w || ek.wand?.kant));
                 if (!k || !gekozenCel || w === (ek.wand?.kant ?? "")) return;
@@ -2039,7 +2122,7 @@
   <div class="werk" data-werk>
     {#if staat.weergave === "3d"}
       <Weergave3D bind:this={drieD} wijzen={modulair && !vrij && (IS_MODULAIR_GEREEDSCHAP(gereedschap) || gereedschap === "gum" || gereedschap === "vakken" || !!plaatsMod)} onwijs={opWijs} geest={celGeest}
-        blokken={[...blokkenInBeeld, ...(alleenRomp ? [] : [...sluitDelen, ...magneetDelen, ...vangerDelen, ...splitpenDelen]), ...(toonScharnieren && !alleenRomp ? linnenScharnieren.flatMap((x) => x.stroken) : [])]} {zijden}
+        blokken={[...blokkenInBeeld, ...(alleenRomp ? [] : [...sluitBeeld, ...magneetDelen, ...vangerDelen, ...splitpenDelen]), ...(toonScharnieren && !alleenRomp ? linnenScharnieren.flatMap((x) => x.stroken) : [])]} {zijden}
         kleuren={{ pen: PEN, band: linnenKleur, [GROEP_INZET]: inzetKleur, [GROEP_ACRYL]: ACRYL, [GROEP_SPLITPEN]: MESSING }} onsluiting={opSluiting} onsluitingauto={opSluitingAuto} penseel={staat.penseel !== null && !vrij} onzweef={opZweef}
         scharnierWeergave={{ aan: toonScharnieren, gekozen: gekozenScharnier, assen: linnenScharnieren.filter((x) => x.zijde === "buiten").map((x) => ({ punt: x.as.punt, richting: x.as.richting, lengte: x.lengte, ...(x.draai ? { draai: x.draai } : {}) })) }}
         vasteHoek={halfOpen && toonScharnieren ? 45 : null} dekselOpen={staat.dekselOpen} bovenaanzicht={staat.bovenaanzicht} doorsnede={modulair && staat.weergave === "3d" ? doorsnede : 0}
@@ -2200,7 +2283,15 @@
               <input type="range" min="0" max="1" step="0.01" value={openStand} data-open-dicht-schuif oninput={(e) => zetOpenDicht(Number(e.currentTarget.value))} aria-label={t("drie-d.openDicht")} /></label>
           {/if}
           <!-- LN2, V469 (0.9.5): de namen uit de kern; de losse bak met een lade heeft een eigen schuif (drie-d.bak) -->
-          {#each bewegingNamen(resultaat) as l (l.id)}
+          <!-- RP3, RP5 (0.9.6, stap D; V581): bij meer rompen heet elke schuif naar haar romp ("Romp links · Lade 3"), en
+               een romp, een zwenkbak, een klep of een deurtje heeft een eigen schuif -->
+          {#each rompSchuiven as l (l.id)}
+            {@const naam = schuifNaam(l)}
+            <label data-tip={naam}><span>{naam}</span>
+              <input type="range" min="0" max="1" step="0.01" value={l.soort === "lade" ? (ladeStand[l.id] ?? 0) : (scharnierStand[l.id] ?? 0)} data-beweging={l.id} data-schuif-soort={l.soort}
+                oninput={(e) => (fasen ? zetFase(l.soort === "lade" ? { lades: { [l.id]: Number(e.currentTarget.value) } } : { scharnier: { [l.id]: Number(e.currentTarget.value) } }) : (ladeStand = { ...ladeStand, [l.id]: Number(e.currentTarget.value) }))} aria-label={naam} /></label>
+          {/each}
+          {#each rompSchuiven.length ? [] : bewegingNamen(resultaat) as l (l.id)}
             {@const naam = l.nummer ? `${t(l.sleutel)} ${l.nummer}` : t(l.sleutel)}
             <label><span>{naam}</span>
               <input type="range" min="0" max="1" step="0.01" value={ladeStand[l.id] ?? 0} data-beweging={l.id}
@@ -2244,7 +2335,7 @@
 
   <!-- 6.9: de statusbalk (vervangt de rechterkolom) -->
   <Statusbalk data-studio-status>
-    <div class="hulp"><span data-hulp>{plaatsMod ? vul(t("box.module.hulp"), { naam: plaatsMod.naam }) : t((gereedschap === "sluiting" && resultaat.magneet?.paar === "folie" ? "box.hulp.folie" : gereedschap === "sluiting" && resultaat.magneet ? "box.hulp.magneet" : gereedschap === "sluiting" && modulair && (resultaat.modulair?.lades?.length || resultaat.modulair?.kleppen?.length || resultaat.modulair?.deuren?.length) ? "box.hulp.vanger" : `box.hulp.${gereedschap}`) as Sleutel)}</span></div>
+    <div class="hulp"><span data-hulp>{plaatsMod ? vul(t("box.module.hulp"), { naam: plaatsMod.naam }) : t((gereedschap === "sluiting" && resultaat.magneet?.paar === "folie" ? "box.hulp.folie" : gereedschap === "sluiting" && resultaat.magneet ? "box.hulp.magneet" : gereedschap === "sluiting" && modulair && (resultaat.modulair?.lades?.length || resultaat.modulair?.kleppen?.length || resultaat.modulair?.deuren?.length) ? "box.hulp.vanger" : gereedschap === "gum" && modulair && meerRompen(staat.ontwerp) ? "box.hulp.gumModulair" : `box.hulp.${gereedschap}`) as Sleutel)}</span></div>
     <div class="vak" data-gekozen>{gekozenTekst}</div>
     <div class="vak">
       <button type="button" class="chip" data-meldingen-chip data-botsingen={controle?.botsingen ? botsRijen.length : undefined} data-botsing-ms={controle?.kbMs} data-tip={t("box.venster.meldingen")} onclick={() => wissel("meldingen")}>

@@ -315,9 +315,20 @@ test("nacontrole: een naam noemt de romp één keer (statusbalk, botsmelding); d
   await page.keyboard.press("Escape");
   await page.locator("[data-alleen-romp]").first().click();
   await page.locator("[data-kruimel-wortel]").click();
-  await bakken.getByRole("radio", { name: "Dak" }).check();
+  // TO2, MR22 (stap D, de rest; V583): Dak kiezen met een klep op de bovenste bak is een keuze die TO2 breekt: geweigerd
+  // onder de keuze (vóór V583 ging zij door en stond de botsing in Meldingen). Een maat gaat wel door (MR22): met een
+  // bak erbij staat de klep onder bak 4 en staat de melding in Meldingen, met de naam van de romp één keer
+  await bakken.getByRole("radio", { name: "Dak" }).click();
+  await expect(page.locator('[data-toren-keuze-fout="bovenkant"]')).toContainText("bak 3: Het dak ligt te dicht boven de bak.");
+  await expect(bakken.getByRole("radio", { name: "Deksel" })).toBeChecked();
+  await n.fill("4");
+  await n.blur();
+  await expect.poll(() => blok(page, "L4A")).toBe(true);
   await zorgVoorVenster(page, "Meldingen");
   const meldingen = page.getByRole("dialog", { name: "Meldingen", exact: true });
-  await expect(meldingen.locator("[data-botsing]").first()).toContainText("Bak 3 · Klep (KL1T3)");
+  // (de botsing "Bak 3 · Klep (KL1T3)" van vóór V583 is in de app niet meer te maken: de keuze is geweigerd; de naam van
+  // een botsend deel in een romp is daarmee hier niet meer nagespeeld: zie Open in het statusbestand)
+  await expect(meldingen).toContainText("Bak 3: boven deze bak staat een andere bak. Zet de klep op de bovenste bak.");
   await expect(meldingen).not.toContainText("Klep · Bak 3");
+  await expect(meldingen).not.toContainText("laag3");
 });

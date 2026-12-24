@@ -745,7 +745,7 @@ function plaatsBasis(basis: Paneel, groepen: { n: Vec3; punten: Vec3[]; opp?: nu
 }
 
 /** Vouwt alle panelen: breedte-eerst vanaf het basispaneel, elke vouw de hoek die het best op het skelet past. */
-export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, soort: VouwSoort, t: number, kiesBasis?: (panelen: Paneel[]) => Paneel | undefined, voorkeur?: Vec3, opWanden = false, mis?: (g: Geplaatst[]) => number): Geplaatst[] {
+export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, soort: VouwSoort, t: number, kiesBasis?: (panelen: Paneel[]) => Paneel | undefined, voorkeur?: Vec3, opWanden: boolean | number = false, mis?: (g: Geplaatst[]) => number): Geplaatst[] {
   const { skelet, zijden } = heleStukken(skelet0, zijden0);
   const opties0 = { t };
   const { panelen: lijst, scharnieren } = panelen(u);
@@ -932,7 +932,9 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
   // opening en vouwde om de rand van de bodem. De stand telt waarbij elk wandpaneel haaks omhoog gaat, langs een wand.
   // Alleen als `opWanden` (een LK-groep); bij een gelijk aantal blijft de eerste stand (G22)
   if (opWanden) {
-    const naast = (g: Geplaatst[]) => g.filter((x) => x.ouder && smalste(x.paneel) >= 20 && Math.abs(Math.abs(x.hoek) - Math.PI / 2) > 1e-6).length;
+    // (V590, 0.9.6: de losse doos van een romp geeft haar eigen kleinste paneel mee: een lage torenbak heeft armen onder 20)
+    const klein = typeof opWanden === "number" ? opWanden : 20;
+    const naast = (g: Geplaatst[]) => g.filter((x) => x.ouder && smalste(x.paneel) >= klein && Math.abs(Math.abs(x.hoek) - Math.PI / 2) > 1e-6).length;
     let minst = naast(gekozen!.lijst);
     for (const k of minst > 0 ? kandidaten.slice(1).filter((x) => x.score < kandidaten[0]!.score + 0.5) : []) {
       const r = vouwVanaf(k.m);

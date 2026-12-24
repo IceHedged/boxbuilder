@@ -25,6 +25,7 @@ import type { Hulpmiddel, Linnendeel, TemplateMelding, TemplateResultaat, Vanger
 import { BASIS } from "./basis";
 import { alleRuimtes, ETIKET, FRONTPLAAT_DIKTE, ladeIn, LADETOREN, STANDAARD_MODULAIR, type Kant, type Ladetoren, type Niveau } from "./boom";
 import { dekGreep, knopMaat, LIPJE } from "./grepen";
+import { knopBlok } from "./module/greep";
 import { LADE_KADER } from "./kaders";
 import type { CelPlaats, RompBak } from "./module/gedeeld";
 import { BAK_BEWEGING } from "./module/lade";
@@ -114,7 +115,16 @@ export interface LadetorenMaten {
   /** LO1, BB15, BB16 (V532): de stroken van linnen per romp: buiten (2 × 10 + t) × (de hoogte − 4), binnen 2 × 10 × (de hoogte − 4). */
   stroken: { buiten: { breedte: number; lengte: number }; binnen: { breedte: number; lengte: number }; aantal: number };
   /** LO1 (H11.4, H11.5): de lade onderin het middendeel, als zij er is: het ladevak en de lade. */
-  lade?: { vak: { lengte: number; hoogte: number; diepte: number }; maten: LadeMaten };
+  lade?: { vak: { lengte: number; hoogte: number; diepte: number }; maten: LadeMaten; /** GP4 (V582): met een knop: zo ver ligt het front terug, en de knop. */ terug?: number; knop?: { doorsnee: number; hoogte: number } };
+}
+
+/**
+ * LO1, GP4 (0.9.6, stap D; V582): zo ver ligt het front van de lade onderin terug van de voorrand van het middendeel. Met
+ * een lusje: 0 (het lusje is 0,6 en past in c = 1). Met een knop: de hoogte van de knop + 2p − c, naar boven op 0,5
+ * (10 + 0,4 − 1 → 9,5): de dichte rompen staan c voor het middendeel en raken de knop niet (KB5).
+ */
+export function middenLadeTerug(greep: "lusje" | "knop" | undefined): number {
+  return greep === "knop" ? Math.max(0, Math.ceil((knopMaat().hoogte + 2 * P - ROMP_C) * 2 - 1e-9) / 2) : 0;
 }
 
 /** LO1: het veld `modulair.ladetoren` met de standaard voor wat ontbreekt. */
@@ -155,7 +165,9 @@ export function ladetorenMaten(o: Ontwerp): LadetorenMaten {
     // LO1, H11.4: het ladevak onderin: de breedte van binnen × Hk × de diepte van binnen (er is geen voorwand: D = Dm − t)
     const vak = { lengte: midden.A.lengte, hoogte: keuze.lade.hoogte ?? LADETOREN.ladevak, diepte: dm - t };
     // LO1, H11.5: de lade = het vak − 2p − sl − 2p, naar beneden; zonder frontplaat, met een lusje
-    lade = { vak, maten: bouwLade({ B: vak.lengte, H: vak.hoogte, D: vak.diepte, t, p, sl: o.parameters.sl?.waarde ?? 1, tf: 0, r: 0 }) };
+    // LO1, GP4 (stap D, V582): met een knop ligt haar front terug (`middenLadeTerug`): de lade is zoveel korter
+    const terug = middenLadeTerug(keuze.lade.greep);
+    lade = { vak, maten: bouwLade({ B: vak.lengte, H: vak.hoogte, D: vak.diepte - terug, t, p, sl: o.parameters.sl?.waarde ?? 1, tf: 0, r: 0 }), ...(keuze.lade.greep === "knop" ? { terug, knop: knopMaat() } : {}) };
   }
   return { t, p, romp, uitsteek, naadFormule, naad, dm, midden, c: ROMP_C, dicht, open, stroken: { buiten: buitenStrook, binnen: binnenStrook, aantal: 2 }, ...(lade ? { lade } : {}) };
 }
@@ -218,7 +230,7 @@ export function ladetorenFouten(o: Ontwerp): Ladetorenfout[] {
 /** Het gereedschap Ladetoren (LO1): de diepte van het middendeel, de lade onderin en de sluiting; null = terug naar de standaard. */
 export interface LadetorenWijziging {
   dm?: number | null;
-  lade?: { hoogte?: number } | null;
+  lade?: { hoogte?: number; greep?: "lusje" | "knop" } | null;
   sluiting?: "penLus" | null;
 }
 
@@ -229,7 +241,11 @@ export function metLadetoren(o: Ontwerp, w: LadetorenWijziging): Ontwerp {
   if (w.dm === null) delete nu.dm;
   else if (w.dm !== undefined) nu.dm = w.dm;
   if (w.lade === null) delete nu.lade;
-  else if (w.lade !== undefined) nu.lade = w.lade.hoogte !== undefined ? { hoogte: w.lade.hoogte } : {};
+  else if (w.lade !== undefined) {
+    // LO1, GP4 (stap D, V582): de greep blijft staan als de wijziging haar niet noemt; "lusje" is de standaard (geen veld)
+    const greep = w.lade.greep ?? nu.lade?.greep;
+    nu.lade = { ...(w.lade.hoogte !== undefined ? { hoogte: w.lade.hoogte } : {}), ...(greep === "knop" ? { greep } : {}) };
+  }
   if (w.sluiting === null) delete nu.sluiting;
   else if (w.sluiting !== undefined) nu.sluiting = w.sluiting;
   const { ladetoren: _l, ...rest } = m;
@@ -577,6 +593,7 @@ export function bouwLadetoren(o: Ontwerp, berekenRomp: (o: Ontwerp) => TemplateR
     bakBinnen(midden.A.lengte, midden.A.breedte, dm - t, binnen(...middenIds), "bakBinnen", "midden.binnen"),
   ];
   const middenLades: Ladebeweging[] = [];
+  const middenKnoppen: { doorsnee: number; hoogte: number }[] = [];
   const band: Linnendeel[] = [];
   // LO1 (V553, V570; herstel na de controle): een lade onderin die niet past (`ladetorenLade`: uit een bestand, of na een
   // kleinere romp, MR22) wordt gemeld en NIET gebouwd: anders steekt zij door het dak of de wanden van het middendeel
@@ -598,7 +615,8 @@ export function bouwLadetoren(o: Ontwerp, berekenRomp: (o: Ontwerp) => TemplateR
     );
     // LO1, H11.5: de lade in het ladevak, haar front gelijk met de voorrand van het middendeel
     const ly = t + (vak.hoogte - lade.hoogte) / 2;
-    const lz1 = zVoor;
+    // LO1, GP4 (stap D, V582): met een knop ligt het front terug, zodat de knop achter de dichte rompen blijft
+    const lz1 = zVoor - (maten.lade.terug ?? 0);
     const lz0 = lz1 - lade.diepte;
     const lx = lade.lengte / 2;
     const ladeBlokken = [
@@ -611,8 +629,14 @@ export function bouwLadetoren(o: Ontwerp, berekenRomp: (o: Ontwerp) => TemplateR
     middenBlokken.push(...ladeBlokken);
     middenBekleding.push(...ladeVlakken([lade], [{ front: "NLV2", voorwand: "NLV2", achter: "NLV1", zij: ["NLZ1", "NLZ2"], bodem: "NLB" }], t, 0).map((v) => ({ ...v, id: `midden.${v.id}` })));
     // RP3 (a): de lade onderin schuift naar voren als de rompen open zijn (fase 2)
-    middenLades.push({ id: MIDDEN_LADE, blokken: ladeBlokken.map((b) => b.id), richting: [0, 0, 1], afstand: lade.diepte, fase: 2 });
-    band.push({ code: "lusje", lengte: lade.lusje.lengte, breedte: lade.lusje.breedte, aantal: 1 });
+    // GP4 (V582): de knop midden op het front, op het papier, naar voren; hij schuift met de lade mee
+    const knop = maten.lade.knop ? knopBlok("knop.NLV2", [0, ly + lade.hoogte / 2, lz1 + p], 2, 1, maten.lade.knop, "NLV2") : undefined;
+    if (knop) {
+      middenBlokken.push(knop);
+      middenKnoppen.push(maten.lade.knop!);
+    }
+    middenLades.push({ id: MIDDEN_LADE, blokken: [...ladeBlokken.map((b) => b.id), ...(knop ? [knop.id] : [])], richting: [0, 0, 1], afstand: lade.diepte, fase: 2, ...(knop ? { zonderLusje: true as const } : {}) });
+    if (!knop) band.push({ code: "lusje", lengte: lade.lusje.lengte, breedte: lade.lusje.breedte, aantal: 1 });
   }
 
   // ---- LO1, BB15, BB16 (V532, V551): de scharnieren volgen de deuren van D2: per romp een buitenstrook (22 breed, niet
@@ -626,10 +650,20 @@ export function bouwLadetoren(o: Ontwerp, berekenRomp: (o: Ontwerp) => TemplateR
   // ---- de meldingen: per romp (gelijke meldingen één keer), de regels van de ladetoren (uit een bestand) en de sluiting
   const meldingen: TemplateMelding[] = [];
   const gezien = new Set<string>();
-  for (const x of geplaatst.flatMap((g) => g.r.meldingen)) {
-    const k = JSON.stringify(x);
-    if (!gezien.has(k)) meldingen.push(x);
-    gezien.add(k);
+  // RP5, MR22 (stap D, V581): elke melding van een romp noemt haar romp (een gelijke melding van beide: beide rompen)
+  const perMelding = new Map<string, TemplateMelding>();
+  for (const g of geplaatst) {
+    for (const x of g.r.meldingen) {
+      const k = JSON.stringify(x);
+      const al = perMelding.get(k);
+      if (al) al.rompen!.push(g.info.romp);
+      else {
+        const nieuw: TemplateMelding = { ...x, rompen: [g.info.romp] };
+        perMelding.set(k, nieuw);
+        meldingen.push(nieuw);
+      }
+      gezien.add(k);
+    }
   }
   for (const f of fouten) meldingen.push({ code: `ladetoren-${f.code}`, waarden: f.waarden });
   // RP1, RP6 (herstel na de controle): een romp zonder plaats (een naam van een andere basis, uit een bestand): bewaard,
@@ -640,6 +674,8 @@ export function bouwLadetoren(o: Ontwerp, berekenRomp: (o: Ontwerp) => TemplateR
 
   const hulpmiddelen: Hulpmiddel[] = [];
   for (const h of geplaatst.flatMap((g) => g.r.hulpmiddelen ?? [])) voegHulpmiddel(hulpmiddelen, { ...h });
+  // GP4 (V582): de knop van de lade onderin bij de hulpmiddelen
+  for (const k of middenKnoppen) voegHulpmiddel(hulpmiddelen, { code: "knop", lengte: k.doorsnee, breedte: k.hoogte, aantal: 1 });
   const alleBand = voegBand([...geplaatst.map((g) => g.r.band ?? []), band]);
   const vangers = geplaatst.flatMap((g) => g.vangers);
   const vouwkarton = geplaatst.flatMap((g) => g.r.vouwkarton ?? []);

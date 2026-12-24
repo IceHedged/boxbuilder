@@ -108,7 +108,7 @@ describe("(b) de invoer per basis (TO1, ZN1, ZN3, LO1)", () => {
     metTekst(w);
   });
   it("ladetoren: Dm (standaard 60; 30 tot en met 300), de lade onderin (ladevak 42) en de sluiting, door het gereedschap Ladetoren", () => {
-    expect(rb.basisInvoer(L)).toEqual({ soort: "ladetoren", dm: { waarde: LADETOREN.dm, vrij: false, min: LADETOREN.dmMin, max: LADETOREN.dmMax }, lade: { aan: false, hoogte: { waarde: LADETOREN.ladevak, vrij: false } }, sluiting: false });
+    expect(rb.basisInvoer(L)).toEqual({ soort: "ladetoren", dm: { waarde: LADETOREN.dm, vrij: false, min: LADETOREN.dmMin, max: LADETOREN.dmMax }, lade: { aan: false, hoogte: { waarde: LADETOREN.ladevak, vrij: false }, greep: "lusje" }, sluiting: false });
     const o = doe(doe(doe(L, { soort: "ladetoren", dm: 80 }, ""), { soort: "ladetoren", lade: {} }, ""), { soort: "ladetoren", sluiting: "penLus" }, "");
     expect(rb.basisInvoer(o)).toMatchObject({ dm: { waarde: 80, vrij: true }, lade: { aan: true, hoogte: { waarde: 42, vrij: false } }, sluiting: true });
     expect(rb.basisInvoer(doe(o, { soort: "ladetoren", lade: null }, ""))).toMatchObject({ lade: { aan: false } });

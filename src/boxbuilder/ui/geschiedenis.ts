@@ -157,3 +157,17 @@ export function handelingVan(oud: Ontwerp, nieuw: Ontwerp): Handeling {
   if (!gelijk(nieuw.tegenkasjeren, oud.tegenkasjeren)) return { soort: "tegenkasjeren" };
   return { soort: "anders" };
 }
+
+/**
+ * MU13, MU31 (0.9.6, stap D; V581): is tussen twee opbouwen (`modulair`) de vakindeling van een ruimte die in beide
+ * bestaat veranderd (de groep Vakken, de schuiven van Vakkenopties, slepen aan een schot)? Dan heet de handeling
+ * "Vakken", ook als zij niet door een gereedschap ging (de naam van de vorige handeling bleef anders staan). Een nieuwe
+ * of verdwenen ruimte (Bak, Gum, een eigen module) telt niet.
+ */
+export function vakkenVeranderd(oud: unknown, nieuw: unknown): boolean {
+  if (oud === null || nieuw === null || typeof oud !== "object" || typeof nieuw !== "object") return false;
+  const a = oud as Record<string, unknown>;
+  const b = nieuw as Record<string, unknown>;
+  if ("vakindeling" in a && "vakindeling" in b && "inhoud" in a && "inhoud" in b && !gelijk(a.vakindeling, b.vakindeling)) return true;
+  return Object.keys(b).some((k) => k !== "vakindeling" && k in a && vakkenVeranderd(a[k], b[k]));
+}

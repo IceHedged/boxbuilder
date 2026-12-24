@@ -446,6 +446,16 @@
   });
 
   const plaatsTekst = (p: string) => t(`bb.plaats.${p}` as Sleutel);
+  // RP5 (0.9.6, stap D; V581): de groep met de binnenmaten heet naar wat die maten zijn: bij de ladetoren één romp
+  // ("Romp binnen"), bij de zwenkniveaus de doos ("Doos binnen"); elke andere doos: "Bak", zoals altijd (G22)
+  const groepNaam = (id: string): string => {
+    if (id === "bak" && modulair && meerRompen(o)) {
+      const rompen = BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].rompen;
+      if (rompen === "twee") return t("bb.groep.romp");
+      if (rompen === "zwenk") return t("box.romp.doos");
+    }
+    return t(`bb.groep.${id}` as Sleutel);
+  };
 </script>
 
 <div class="eigenschappen" bind:this={lijf}>
@@ -466,7 +476,7 @@
       <button type="button" class="kop" aria-expanded={open} onclick={() => wissel(g.sleutel)}>
         <svg class="pijltje" class:open viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.5L7.5 6L4 9.5" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
         <Icoon naam={g.icoon} maat={16} />
-        <span class="naam">{t(`bb.groep.${g.id}` as Sleutel)}</span>
+        <span class="naam" data-groepnaam>{groepNaam(g.id)}</span>
         {#if g.plaats}<span class="plaats"><Icoon naam={PLAATS_ICOON[g.plaats as keyof typeof PLAATS_ICOON]} maat={13} /><span data-plaats>{plaatsTekst(g.plaats)}</span></span>{/if}
         <span class="sam" data-samenvatting>{samenvatting(g)}</span>
       </button>

@@ -520,7 +520,10 @@ export function bekleden(c: ReceptContext): Beeld[] {
     const metDoel = opDoel(zijden) !== zijden;
     // V490 (0.9.5, stap G; V474): ook het binnenvel van de bak bij een LK-groep (een ladeplank) zoekt de stand met elk
     // wandpaneel op een wand (een vierkante bodem: het vel lag een kwart gedraaid). Andere ontwerpen niet (G22).
-    const opWanden = soort === "binnen" && !!c.r.modulair && c.stap.onderdeel === "bak" && c.alle.some((b) => b.groep === GROEP_LADEPLANK);
+    // H27.31, RP5, V523 (0.9.6, stap E; V590): ook in de losse doos van een romp met drie wanden (de voorwand is helemaal
+    // opening): bij een vierkante bodem lag de arm van een wand anders in de opening (BC19)
+    const losseRomp = c.o.modulair?.losVan !== undefined;
+    const opWanden = soort === "binnen" && !!c.r.modulair && c.stap.onderdeel === "bak" && (losseRomp ? 5 : c.alle.some((b) => b.groep === GROEP_LADEPLANK));
     let g0 = vouw(u, kartonE, opDoel(vrij()), soort, c.t, kies, voorkeuren[0], opWanden, strookMetLade ? (g) => naastKarton(g, kartonE) + ondersteboven(g) + naastOnderrand(g, kartonE, u) : undefined);
     if (c.r.modulair && c.stap.onderdeel === "legplank" && c.alle.some((z) => z.groep === GROEP_LADEPLANK)) g0 = omZichtbareRand(g0, kartonE, zijden);
     if (c.stap.onderdeel === "bak" && v.openingen?.some((o) => o.weg) && g0.length === 1) g0 = bodemvelOpRand(g0, kartonE, v.openingen.filter((o) => o.weg).map((o) => o.wand));

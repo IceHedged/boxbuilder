@@ -189,8 +189,10 @@ test("ZN3, V557, V577: op elk draaipunt van een arm staat een messing kop van ee
   await inStand(page, PLAATSEN.splitpennen.open, "open");
 });
 
-test("SI1–SI3: de vulling, de voetjes en het etiketvak staan in 3D (basis bak en zwenkniveaus)", async ({ page }) => {
-  for (const [naam, ids] of Object.entries(PLAATSEN.sier)) {
+// Eén test per doos: elk beeld van de draaiende doos kost zonder grafische kaart (de CI-runner) enkele seconden.
+for (const [naam, ids] of Object.entries(PLAATSEN.sier)) {
+  test(`SI1–SI3: de vulling, de voetjes en het etiketvak staan in 3D (${naam})`, async ({ page }) => {
+    test.setTimeout(120_000);
     await open(page, naam, ids[0]!);
     expect(ids.length, naam).toBeGreaterThanOrEqual(6);
     for (const id of ids) expect(await heeft(page, id), id).toBe(true);
@@ -198,8 +200,8 @@ test("SI1–SI3: de vulling, de voetjes en het etiketvak staan in 3D (basis bak 
     const vak = (await doek(page).boundingBox())!;
     await page.mouse.move(vak.x + vak.width / 2, vak.y + vak.height / 2);
     await page.mouse.down();
-    await page.mouse.move(vak.x + vak.width / 2, vak.y + vak.height / 2 - 170, { steps: 8 });
+    await page.mouse.move(vak.x + vak.width / 2, vak.y + vak.height / 2 - 170, { steps: 4 });
     await page.mouse.up();
     await foto(page, `3d-${naam}-6-voetjes`);
-  }
-});
+  });
+}

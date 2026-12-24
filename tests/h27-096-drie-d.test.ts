@@ -170,11 +170,16 @@ describe("RP3 (a), V577: één schuif van Open en dicht houdt de fasen op orde (
 
   it("toren (TO2 a): de schuif van de scharnieren speelt helft B (fase 2) en dan de klep (fase 3), en neemt eerst het deksel af; het deksel terugzetten sluit alles", () => {
     const r = R("toren-deksel");
-    const half = zetInFasen(r, DICHT, { scharnieren: 0.25 });
+    // stap D, de rest (V581): het deksel is het eerste deel van de schuif (het gaat zichtbaar omhoog): drie delen van
+    // 1/3: het deksel, helft B, de klep. Vóór V581 sprong het deksel in één keer af en telde de schuif twee delen
+    const begin = zetInFasen(r, DICHT, { scharnieren: 0.25 });
+    expect(begin.scharnieren).toEqual({ helftB: 0, "laag2~klep.0.0.0": 0 });
+    expect(begin.lades).toEqual({ deksel: 0.75, "0.0.0": 0 });
+    const half = zetInFasen(r, DICHT, { scharnieren: 0.5 });
     expect(half.scharnieren).toEqual({ helftB: 0.5, "laag2~klep.0.0.0": 0 });
     expect(half.lades).toEqual({ deksel: 1, "0.0.0": 0 });
     const klep = zetInFasen(r, half, { scharnieren: 0.75 });
-    expect(klep.scharnieren).toEqual({ helftB: 1, "laag2~klep.0.0.0": 0.5 });
+    expect(klep.scharnieren).toEqual({ helftB: 1, "laag2~klep.0.0.0": 0.25 });
     expect(klep.open).toBe(0.75);
     // de lade (fase 3) uit: het deksel af en helft B open (RP3: zij opent pas als helft B open is)
     const lade = zetInFasen(r, DICHT, { lades: { "0.0.0": 0.6 } });

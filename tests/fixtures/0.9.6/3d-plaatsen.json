@@ -929,7 +929,7 @@
  },
  "deksel": {
   "lade": {
-   "open": 0.5,
+   "open": 0.667,
    "lades": "0.0.0:0.6 deksel:1",
    "af": "deksel",
    "plaats": {
@@ -951,7 +951,7 @@
    }
   },
   "terug": {
-   "open": 0,
+   "open": 0.167,
    "lades": "deksel:0.5",
    "af": "",
    "plaats": {

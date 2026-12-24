@@ -125,6 +125,7 @@
     // rooktest (SG3): schermpunt en px per mm van een pen, lus of lusje
     (houder as HTMLDivElement & { sleepinfo?: unknown }).sleepinfo = (id: string) => w.sleepInfo(id);
     // rooktest (MT7): het schermpunt van een punt in de maten van het ontwerp (een cel aanwijzen)
+    (houder as HTMLDivElement & { kaderInfo?: unknown }).kaderInfo = () => w.kaderInfo();
     (houder as HTMLDivElement & { puntOpScherm?: unknown }).puntOpScherm = (p: [number, number, number]) => w.schermpuntVanPunt(p);
     // rooktest (bouwplan 0.8.6, MT23): het blok onder een schermpunt (een steun onder een bak aanwijzen)
     (houder as HTMLDivElement & { blokOp?: unknown }).blokOp = (x: number, y: number) => w.blokOp(x, y);
@@ -200,6 +201,10 @@
   });
 
   /** Bouwplan 0.8.4, Ctrl+0: Passend. */
+  /** H27.31, RP1 (0.9.6, stap D; V581): het kader op deze blokken (Alleen deze), of (null) weer op het hele model. */
+  export function kaderOp(lijst: Blok3D[] | null) {
+    weergave?.kaderOp(lijst);
+  }
   export function passend() {
     weergave?.passend();
   }

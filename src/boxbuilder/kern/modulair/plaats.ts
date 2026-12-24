@@ -150,7 +150,9 @@ function banen(r: Pick<TemplateResultaat, "modulair" | "blokken" | "lades">): { 
     // MU9: de bak stijgt langs zijn eigen baan (recht omhoog, MR24) tot zijn bodem boven de rand van zijn gastheer hangt
     // LN2, B6 (0.9.5): een bak met een lade neemt die lade mee (`naBak`); hij heeft een eigen beweging (`eigen`)
     const lade = new Set((r.lades ?? []).filter((l) => l.naBak === (bak.beweging ?? `${BAK_BEWEGING}${bak.pad}`)).flatMap((l) => l.blokken));
-    const weg = (gast ? gast.max[1] : (bak.rand ?? randDoos)) - bak.min[1] + LUCHT;
+    const vrij = (gast ? gast.max[1] : (bak.rand ?? randDoos)) - bak.min[1] + LUCHT;
+    // TO2 (c) (0.9.6, stap D; V581): hangt er een bak van de toren boven de romp, dan stijgt de bak tot daar, niet erin
+    const weg = bak.plafond === undefined ? vrij : Math.max(0, Math.min(vrij, bak.plafond - bak.max[1]));
     if (lade.size) return { weg, bevat: (b: Blok3D) => (vanRomp(b, bak.voor) && inBak(b, bak, wandIds)) || lade.has(b.id), eigen: true as const };
     return { weg, bevat: (b: Blok3D) => vanRomp(b, bak.voor) && inBak(b, bak, wandIds) };
   });

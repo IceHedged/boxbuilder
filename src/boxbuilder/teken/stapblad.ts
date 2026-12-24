@@ -43,7 +43,9 @@ export function zinTekst(tk: HandleidingTeksten, t: Tekst): string {
     const w = tk.t(s);
     waarden[k] = new RegExp(`[a-z] \{${k}\}`).test(vorm) && /^[A-Z][a-z]/.test(w) ? w[0]!.toLowerCase() + w.slice(1) : w;
   }
-  const z = tk.t(t.sleutel, waarden);
+  const z0 = tk.t(t.sleutel, waarden);
+  // RP5 (0.9.6, V585): de romp vóór de kop ("Bak 1: Bak bouwen")
+  const z = t.voor ? tk.t("romp.voor", { romp: zinTekst(tk, t.voor), tekst: z0 }) : z0;
   // BR8: met meer vellen in een stap noemt de zin het vel
   return t.vel ? `${z.replace(/\.$/, "")} ${tk.t("beeld.velAchter", { code: t.vel })}.` : z;
 }

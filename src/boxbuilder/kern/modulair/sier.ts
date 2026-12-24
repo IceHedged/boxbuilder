@@ -346,7 +346,8 @@ export function metEtiketvakken(o: Ontwerp, r: TemplateResultaat, romp?: string)
     const stukken = r.blokken.filter((b) => b.id === wandId || b.stuk === wandId || b.id.startsWith(`${wandId}.`));
     const frontplaat = e.op === "frontplaat" ? (r.modulair?.lades ?? []).flatMap((l) => l.exemplaren).find((x) => x.pad === e.pad)?.frontplaat : undefined;
     const volgt = frontplaat ?? (stukken.find(achter) ?? stukken[0] ?? A).id;
-    blokken.push({ ...blokTussen(id, soort.code, GROEP_ETIKET, min.map(r6) as Vec3, max.map(r6) as Vec3), volgt });
+    // SI3 (stap D, V581): het venster van het bord, voor 3D (`venster`): de rand rondom
+    blokken.push({ ...blokTussen(id, soort.code, GROEP_ETIKET, min.map(r6) as Vec3, max.map(r6) as Vec3), volgt, venster: { rand: e.rand } });
     soort.exemplaren.push({ pad: e.pad, op: e.op, kant: e.kant, plaats: e.plaats, gebied: e.gebied, blok: id, volgt });
   }
   // SI3: het bord in de stuklijst (1 dik), met het venster als gat (x vanaf de linkerrand, y vanaf de onderrand)

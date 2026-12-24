@@ -13,6 +13,7 @@ import { herzien } from "./herzien";
 import { lusjeBlokken, sluitingBlokken } from "./sluiting3d";
 import { openOpTafel, standVan } from "./stand";
 import type { TemplateResultaat } from "./templates";
+import { losseRompen, type LosseRomp } from "./modulair/romp-los";
 import { GROEP_KNOP, GROEP_LIPJE, GROEP_LUS } from "./modulair/modules";
 import { GROEP_FOLIE } from "./modulair/module/venster";
 import { GROEP_ACRYL } from "./modulair/module/acrylspiegel";
@@ -27,6 +28,8 @@ export type HStapSoort = "karton" | "bouw" | "bekleed" | "scharnieren" | "sluiti
 
 /** Een tekst uit i18n: de sleutel, plaatshouders die zelf een sleutel zijn (`sleutels`) en vaste waarden. */
 export interface Tekst {
+  /** RP5 (0.9.6, V585): de naam van de romp vóór de tekst ("Bak 1: Bak bouwen"); alleen bij een doos met meer rompen. */
+  voor?: Tekst;
   sleutel: string;
   sleutels?: Record<string, string>;
   waarden?: Record<string, string>;
@@ -92,6 +95,11 @@ export interface HStap {
   /** HM3, N52: bij een stap van een onderdeel: de blok-ids van de onderdelen die er al aan vastzitten (lijm, inzet, linnen). */
   vast?: string[];
   nieuw: string[];
+  /**
+   * RP5 (0.9.6, V585): de stap komt uit de losse doos van deze romp (de id van haar onderdeel in het geheel,
+   * "torenbak1"). Haar blokken, vlakken en onderdelen zijn die van de losse doos (zonder het voorvoegsel van de romp).
+   */
+  romp?: string;
   /** HL8: herhaalde bouwsteen: de stap één keer, met "× n". */
   herhaling?: number;
   /**
@@ -321,6 +329,54 @@ function plan(onderdelen: Onderdeel[], samen: Samenvoeging[], sluiting: string[]
  * buiten, binnenscharnieren, lusjes en sluiting, binnen, front (BV2) → samenvoegingen waar ze klaar voor zijn → Klaar.
  */
 export function handleidingStappen(o: Ontwerp, r: TemplateResultaat): HStap[] {
+  const los = losseRompen(o, r);
+  return los.length ? metLosseRompen(stappenVanGeheel(o, r), los).stappen : stappenVanGeheel(o, r);
+}
+
+/** RP5 (V585): waar een stap van een samengestelde handleiding vandaan komt: uit het geheel of uit een losse romp, met haar nummer daar. */
+export interface StapBron {
+  /** De index van de losse romp in `losseRompen`; ontbreekt = het geheel. */
+  romp?: number;
+  /** Het nummer van de stap in haar eigen reeks (het geheel met de rompen als één onderdeel, of de losse doos). */
+  nummer: number;
+}
+
+/**
+ * H27.31, RP5 (V585, V586; 0.9.6, stap E): de handleiding van een doos met meer rompen. `geheel` is de reeks van het
+ * geheel, waarin elke romp met eigen inhoud één onderdeel is. Op de plaats van de eerste stap van dat onderdeel komen
+ * de stappen van de losse doos van de romp (zonder "Karton snijden" en "Klaar": die staan één keer, voor het geheel),
+ * met de romp in de kop ("Bak 1: Bak bouwen") en, bij gelijke rompen, "× n". De andere stappen van de romp in het
+ * geheel (haar lades, haar ladeplanken, lade passen) vervallen: de losse doos bouwt ze. Daarna gaat de romp als één
+ * deel het geheel in (bakken verlijmen). De stappen zijn doorlopend genummerd; `bron` zegt per stap waar zij vandaan komt.
+ */
+export function metLosseRompen(geheel: HStap[], los: LosseRomp[]): { stappen: HStap[]; bron: StapBron[] } {
+  const stappen: HStap[] = [];
+  const bron: StapBron[] = [];
+  const gedaan = new Set<number>();
+  const zet = (s: HStap, b: StapBron) => {
+    stappen.push({ ...s, nummer: stappen.length + 1 });
+    bron.push(b);
+  };
+  for (const s of geheel) {
+    const i = los.findIndex((d) => d.id === s.onderdeel);
+    if (i >= 0 && !gedaan.has(i)) {
+      gedaan.add(i);
+      const d = los[i]!;
+      const voor: Tekst = { sleutel: d.naam.sleutel, ...(d.naam.waarden ? { waarden: d.naam.waarden } : {}) };
+      for (const x of handleidingStappen(d.ontwerp, d.r)) {
+        if (x.soort === "karton" || x.soort === "klaar") continue;
+        const herhaling = (x.herhaling ?? 1) * d.aantal;
+        zet({ ...x, id: `${d.id}~${x.id}`, kop: { ...x.kop, voor }, romp: d.id, ...(herhaling > 1 ? { herhaling } : {}) }, { romp: i, nummer: x.nummer });
+      }
+    }
+    if ((s.onderdeel && los.some((d) => d.onderdelen.includes(s.onderdeel!))) || (s.samenvoeging && los.some((d) => d.samen.includes(s.samenvoeging!)))) continue;
+    zet(s, { nummer: s.nummer });
+  }
+  return { stappen, bron };
+}
+
+/** De stappen van het geheel (bij meer rompen: elke romp met eigen inhoud als één onderdeel; zie `metLosseRompen`). */
+export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
   const vlakkenAlle = handleidingVlakken(o, r);
   const metPapier = new Set(vlakkenMetPapier(o, r).map((v) => v.id));
   const { onderdelen, samenvoegingen } = onderdelenVan(r, vlakkenAlle);
@@ -913,6 +969,10 @@ function aanzichtVan(r: TemplateResultaat, stap: Omit<HStap, "aanzicht">, onderd
  * Klaar. Geeft elk ontbrekend item als tekst (leeg = gedekt).
  */
 export function dekking(o: Ontwerp, r: TemplateResultaat, stappen: HStap[] = handleidingStappen(o, r)): string[] {
+  return perDoos(o, r, stappen, dekkingVan);
+}
+
+function dekkingVan(o: Ontwerp, r: TemplateResultaat, stappen: HStap[]): string[] {
   const fouten: string[] = [];
   const gebouwd = new Set(stappen.flatMap((s) => s.bouw));
   for (const d of r.karton) if (!gebouwd.has(d.code)) fouten.push(`karton ${d.code} in geen bouwstap`);
@@ -941,6 +1001,10 @@ export function dekking(o: Ontwerp, r: TemplateResultaat, stappen: HStap[] = han
  * samenvoeging komt na de onderdelen die erin samenkomen. Geeft elke fout als tekst.
  */
 export function volgordeFouten(o: Ontwerp, r: TemplateResultaat, stappen: HStap[] = handleidingStappen(o, r)): string[] {
+  return perDoos(o, r, stappen, volgordeFoutenVan);
+}
+
+function volgordeFoutenVan(o: Ontwerp, r: TemplateResultaat, stappen: HStap[]): string[] {
   const fouten: string[] = [];
   const { onderdelen, samenvoegingen } = onderdelenVan(r, handleidingVlakken(o, r));
   for (const x of onderdelen) {
@@ -1009,6 +1073,10 @@ export function isInzet(s: Samenvoeging, onderdelen: Onderdeel[]): boolean {
  * × n; GV8: een onderdeel wordt na een samenvoeging niet opnieuw opgepakt. Geeft elke fout als tekst.
  */
 export function gvFouten(o: Ontwerp, r: TemplateResultaat, stappen: HStap[] = handleidingStappen(o, r)): string[] {
+  return perDoos(o, r, stappen, gvFoutenVan);
+}
+
+function gvFoutenVan(o: Ontwerp, r: TemplateResultaat, stappen: HStap[]): string[] {
   const fouten: string[] = [];
   const { onderdelen, samenvoegingen } = onderdelenVan(r, handleidingVlakken(o, r));
   const stapVan = (id: string) => stappen.find((s) => s.samenvoeging === id);
@@ -1045,4 +1113,15 @@ export function gvFouten(o: Ontwerp, r: TemplateResultaat, stappen: HStap[] = ha
     for (const s of stappen.filter((z) => z.onderdeel === x.id && z.herhaling !== x.herhaling)) fouten.push(`GV5: ${x.id} stap ${s.nummer} zonder × ${x.herhaling}`);
   }
   return fouten;
+}
+
+/**
+ * RP5 (V585): een test over de stappen (HL9, BV6, GV9) bij een doos met meer rompen: de test van het geheel (elke romp
+ * met eigen inhoud als één onderdeel) en dezelfde test van elke losse doos, elk met haar eigen onderdelen en vlakken.
+ * Een doos met één romp: de test zoals hij was.
+ */
+function perDoos(o: Ontwerp, r: TemplateResultaat, stappen: HStap[], test: (o: Ontwerp, r: TemplateResultaat, stappen: HStap[]) => string[]): string[] {
+  const los = losseRompen(o, r);
+  if (!los.length || !stappen.some((s) => s.romp)) return test(o, r, stappen);
+  return [...test(o, r, stappenVanGeheel(o, r)), ...los.flatMap((d) => test(d.ontwerp, d.r, handleidingStappen(d.ontwerp, d.r)).map((x) => `${d.romp}: ${x}`))];
 }

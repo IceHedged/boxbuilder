@@ -190,7 +190,7 @@ const rompNaam = z.string().regex(/^(laag([2-9]|1[0-2])|rompRechts|zwenkLinks|zw
 // 27.31, ZN1, ZN3 (0.9.6, V525, V529): de zwenkniveaus: de hoogte van de bakken en de doorsnee van de splitpen; elk veld optioneel
 const zwenk = z.object({ hb: positief.optional(), splitpen: positief.optional() });
 // 27.31, LO1 (0.9.6, V531): het middendeel van de ladetoren: de diepte, de lade onderin en de sluiting; elk veld optioneel
-const ladetoren = z.object({ dm: positief.optional(), lade: z.object({ hoogte: positief.optional() }).optional(), sluiting: z.enum(["penLus"]).optional() });
+const ladetoren = z.object({ dm: positief.optional(), lade: z.object({ hoogte: positief.optional(), greep: z.enum(["lusje", "knop"]).optional() }).optional(), sluiting: z.enum(["penLus"]).optional() });
 const modulair = z
   .object({ basis: z.enum(BASISSEN), deksel: z.boolean().optional(), ruimte, rompen: z.record(rompNaam, z.object({ ruimte })).optional(), ladetoren: ladetoren.optional(), zwenk: zwenk.optional(), klepstop: klepstop.optional(), acrylspiegel: acrylspiegel.optional(), vulling: vulling.optional(), voetjes: voetjes.optional() })
   .refine((m) => m.rompen === undefined || BASIS[m.basis].rompen !== "een", { message: "rompen: deze basis heeft één romp", path: ["rompen"] });

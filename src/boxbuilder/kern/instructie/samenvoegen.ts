@@ -17,6 +17,7 @@ import { scharnierBeelden } from "./scharnier";
 import { bakPassen, dekPlaatsen, peilLijnen, richelsPlaatsen, steunenPlaatsen } from "./modulair";
 import { GROEP_KNOP } from "../modulair/modules";
 import { DIKTEN } from "../modulair/boom";
+import { inLagen } from "../modulair/romp-los";
 
 /**
  * H11.2, SC6 c (plan 0.8.1, P3): de flappen van het schotpapier, haaks naar buiten aan beide einden van het schot. Bij
@@ -141,6 +142,12 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
   if (actie.length === 0) return [];
   const naam = lidVan(c, nieuw);
   const gastNaam = lidVan(c, s.delen[0]!);
+  // H27.31, TO1, RP5 (0.9.6, stap E; V588): een toren met inhoud: alle bakken van de samenvoeging (de lege en die met
+  // inhoud) gaan per laag de helften in, zoals in de Bakkentoren. Een bak met inhoud is dan al af (zijn losse doos).
+  if (c.r.modulair?.toren && (c.r.lagen?.length ?? 0) > 0 && c.onderdelen.find((x) => x.id === nieuw)?.soort === "bak") {
+    const bakken = s.delen.map((d) => c.onderdelen.find((x) => x.id === d)).filter((x) => x?.soort === "bak");
+    if (bakken.length) return lagenVerlijmen(c, uit, new Set(bakken.flatMap((x) => x!.blokken)), zicht);
+  }
   // 6.3, HM4: bakken in de helften van een bakkentoren: per laag, met de helften open
   if ((c.r.lagen?.length ?? 0) > 0 && actie.some((b) => /^L\d+/.test(b.id))) return lagenVerlijmen(c, uit, actieIds, zicht);
   // HM4: een kast met scharnieren plat open op de tafel; het actiedeel volgt de plaat waar het op staat
@@ -800,16 +807,21 @@ function vakVoor(actie: Blok3D[], r: Vec3): Vec3[] {
   return [p(h.min[u]!, h.min[v]!), p(h.max[u]!, h.min[v]!), p(h.max[u]!, h.max[v]!), p(h.min[u]!, h.max[v]!)];
 }
 
+/** 6.3: hoort blok `id` bij de bak van laag `i`? (L2B1; TO1, RP1 (0.9.6): een bak met inhoud heet `laag2~…`) */
+const vanLaag = (i: number, id: string): boolean => new RegExp(`^(L${i}(?!\\d)|laag${i}~)`).test(id);
+
 /**
  * 6.3 (bakkentoren, D5): bakken verlijmen per laag. De helften staan open (HM4); elke bak komt van boven of van de
  * open kant van zijn helft (HM2: vrije baan), in de volgorde van de lagen; eindstand = de hoogte uit `r.lagen` (y0).
  */
 function lagenVerlijmen(c: ReceptContext, uit: Beelden, actieIds: Set<string>, zicht: Set<string>): Beeld[] {
-  const open = standVan(c.r, { open: 1, lades: {}, deksel: 0, scharnieren: tafelHoeken(c.r, c.alle) }, c.alle).filter((b) => zicht.has(b.id));
+  // H27.31, TO1 (0.9.6, stap E; V588): alleen de helften staan open; een klep of een deurtje ín een bak blijft dicht
+  const inBak = Object.fromEntries((c.r.modulair?.toren?.bakken ?? []).flatMap((x) => (c.r.scharnieren ?? []).filter((q) => q.id.startsWith(x.idVoor)).map((q) => [q.id, 0])));
+  const open = standVan(c.r, { open: 1, lades: {}, deksel: 0, scharnieren: { ...tafelHoeken(c.r, c.alle), ...inBak } }, c.alle).filter((b) => zicht.has(b.id));
   const lagen = [...(c.r.lagen ?? [])].sort((a, b) => a.y0 - b.y0);
   const geplaatst = new Set<string>();
   for (const laag of lagen) {
-    const ids = new Set([...actieIds].filter((id) => new RegExp(`^L${laag.i}(?!\\d)`).test(id)));
+    const ids = new Set([...actieIds].filter((id) => vanLaag(laag.i, id)));
     const eind = open.filter((b) => ids.has(b.id));
     if (eind.length === 0) continue;
     const rest = open.filter((b) => !actieIds.has(b.id) || geplaatst.has(b.id));
@@ -846,7 +858,7 @@ function lagenVerlijmen(c: ReceptContext, uit: Beelden, actieIds: Set<string>, z
     const contact = contactVlakken(eind, rest, false, 1.5);
     const helft = `helft ${laag.helft}`;
     // BC10: de bakken die nog komen, staan als stapel naast het werkstuk (rechts, 20 mm vrij)
-    const wachtend = stapelNaast([...rest, ...begin], lagen.filter((x) => x.y0 > laag.y0).map((x) => open.filter((z) => actieIds.has(z.id) && new RegExp(`^L${x.i}(?!\\d)`).test(z.id))));
+    const wachtend = stapelNaast([...rest, ...begin], lagen.filter((x) => x.y0 > laag.y0).map((x) => open.filter((z) => actieIds.has(z.id) && vanLaag(x.i, z.id))));
     // HM4e (plan 0.8.1, P8): een bak die niet op de tafel staat, hangt aan de wanden van zijn helft. De zin en een
     // maat noemen de hoogte van zijn onderkant boven de tafel (de onderrand van de wanden).
     // (de helften staan gedraaid: de hoeken in de wereld, niet de omhulling van het blok)
@@ -875,6 +887,9 @@ function lagenVerlijmen(c: ReceptContext, uit: Beelden, actieIds: Set<string>, z
       b.maten.push({ van: [hoek[0], tafel, hoek[2]], naar: [hoek[0], onder, hoek[2]], waarde: hoog, naam: "hoog", hoofd: true });
       // HS23, BC37 (bouwplan 0.8.8; V233): de maat begint op de tafel, waar geen rand is: een korte peillijn op de tafel
       b.richtlijnen.push(...peilLijnen([[hoek[0], tafel, hoek[2]]], 0));
+      // H27.31, TO3 (0.9.6, stap E; V591): de basis toren (niet de Bakkentoren van vóór 0.9.6, G22): ook het einde van de
+      // maat ligt op een lijn: waar de onderkant van de bak komt (de bak zelf staat in dit beeld nog naast de helft, BC37)
+      if (inLagen(c.o)) b.richtlijnen.push(...peilLijnen([[hoek[0], onder, hoek[2]]], 0));
     }
     for (const id of ids) geplaatst.add(id);
   }

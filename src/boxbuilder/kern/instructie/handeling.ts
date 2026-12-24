@@ -21,6 +21,8 @@ export const HANDELINGEN: readonly HandelingSoort[] = ["plaatsen", "schuiven", "
 
 /** Een tekst uit i18n (zoals `Tekst` van kern/handleiding.ts). */
 export interface Tekst {
+  /** RP5 (0.9.6, V585): de naam van de romp vóór de tekst ("Bak 1: Bak bouwen"); alleen bij een doos met meer rompen. */
+  voor?: Tekst;
   sleutel: string;
   /** Plaatshouders die zelf een sleutel zijn. */
   sleutels?: Record<string, string>;
@@ -469,6 +471,8 @@ export interface Nodig {
 }
 
 export interface StapBeelden {
+  /** RP5 (0.9.6, V585): de stap komt uit de losse doos van een romp: de id van haar onderdeel en het voorvoegsel van haar blokken in het geheel. */
+  romp?: { id: string; voor: string };
   nummer: number;
   /** Het id van de stap (kern/handleiding.ts). */
   id: string;

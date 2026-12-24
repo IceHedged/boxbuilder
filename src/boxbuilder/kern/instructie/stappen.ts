@@ -7,7 +7,9 @@ import { zetVouwsymbolen } from "./vouw";
 import { nummerPijlen } from "./pijlnummers";
 import { berekenPapier } from "../bekleding/papier";
 import { toewijzing } from "../bekleding/toewijzing";
-import { handleidingBlokken, LATER_GROEPEN, handleidingStappen, handleidingVlakken, isFrontplaat, type HStap } from "../handleiding";
+import { handleidingBlokken, LATER_GROEPEN, handleidingStappen, handleidingVlakken, isFrontplaat, stappenVanGeheel, type HStap } from "../handleiding";
+import { losseRompen } from "../modulair/romp-los";
+import { stelSamen, type Samengesteld } from "./rompen";
 import { standaardInstellingen, type Ontwerp } from "../ontwerp";
 import { eigenBlokken, kantelen, kantelMat, lidSleutel, omdraaien, onderdelenVan, openZijkant } from "../onderdelen";
 import { omhulling, transformeer, type Blok3D, type Vec3 } from "../ruimte";
@@ -104,11 +106,29 @@ export interface BeeldmodelUit {
   stappen: HStap[];
   /** HM2 en andere harde fouten van de recepten (de export stopt, N45). */
   fouten: string[];
+  /** RP5 (0.9.6, V585): bij een doos met meer rompen de delen van het model (het geheel en elke losse doos). */
+  samengesteld?: Samengesteld;
 }
 
 /** H25: het beeldmodel van een ontwerp (alle stappen, alle beelden). `camera: false` slaat camera.ts over. */
 export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; /** N52: false = alleen het eigen onderdeel van elke stap (om een recept los te testen). */ geheel?: boolean } = {}): BeeldmodelUit {
-  const stappen = handleidingStappen(o, r);
+  // H27.31, RP5 (V585; 0.9.6, stap E): een doos met meer rompen: het geheel en elke losse doos, samen één handleiding
+  const los = losseRompen(o, r);
+  if (!los.length) return modelVan(o, r, opties, handleidingStappen(o, r));
+  const ruw = stappenVanGeheel(o, r);
+  // (de stappen die de losse dozen bouwen: geen recept in het geheel, wel hun plaats in de staat van het werkstuk)
+  const sla = new Set(ruw.filter((s) => (s.onderdeel && los.some((d) => d.onderdelen.includes(s.onderdeel!))) || (s.samenvoeging && los.some((d) => d.samen.includes(s.samenvoeging!)))).map((s) => s.nummer));
+  const g = modelVan(o, r, opties, ruw, sla);
+  const geheel = { o, r, model: g.model, staat: g.staat, stappen: ruw, fouten: g.fouten };
+  const rompen = los.map((deel) => {
+    const u = maakBeeldmodel(deel.ontwerp, deel.r, opties);
+    return { deel, uit: { o: deel.ontwerp, r: deel.r, model: u.model, staat: u.staat, stappen: u.stappen, fouten: u.fouten } };
+  });
+  return stelSamen(o, r, geheel, rompen);
+}
+
+/** Het beeldmodel van één doos (bij meer rompen: het geheel; `sla` = de nummers van de stappen zonder recept, RP5). */
+function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; geheel?: boolean }, stappen: HStap[], sla?: Set<number>): BeeldmodelUit {
   const staat = werkstukStaat(o, r, stappen);
   const vlakken = handleidingVlakken(o, r);
   const { onderdelen, samenvoegingen } = onderdelenVan(r, vlakken);
@@ -151,6 +171,15 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
   const vlakStap = new Map<string, number>();
   for (const s of stappen) if (s.vlak && !vlakStap.has(s.vlak)) vlakStap.set(s.vlak, s.nummer);
   for (const stap of stappen) {
+    // RP5 (V585): een stap die een losse doos bouwt: geen beeld in het geheel; wat zij samenvoegt, zit daarna vast
+    if (sla?.has(stap.nummer)) {
+      const sv = stap.samenvoeging ? samenvoegingen.find((x) => x.id === stap.samenvoeging) : undefined;
+      if (sv) {
+        const alleDelen = new Set(sv.delen.flatMap((d) => [...(samen.get(d) ?? [d])]));
+        for (const d of alleDelen) samen.set(d, alleDelen);
+      }
+      continue;
+    }
     const index = stappen.indexOf(stap);
     const kd = kantelDeel(stap);
     const alGekanteld = !!kd && ligt.has(kd);

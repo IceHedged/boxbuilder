@@ -114,7 +114,8 @@
             <button type="button" class="chip" onclick={() => (hernoem = null)}>{t("box.module.annuleren")}</button>
           </form>
         {:else}
-          <button type="button" class="chip naam" class:grijs={!!kan} aria-pressed={eigen.plaats === m.id} aria-disabled={kan ? "true" : undefined} data-module-kies data-tip={kan ?? t("box.module.kiesTip")} onclick={() => kies(m)}>{m.naam}</button>
+          <!-- EG1 (0.9.6, stap D; V581): een lange naam is in de lijst afgekapt: de tip begint met de hele naam -->
+          <button type="button" class="chip naam" class:grijs={!!kan} aria-pressed={eigen.plaats === m.id} aria-disabled={kan ? "true" : undefined} data-module-kies data-module-naam={m.naam} data-tip={`${m.naam} · ${kan ?? t("box.module.kiesTip")}`} onclick={() => kies(m)}>{m.naam}</button>
           <span class="maat" data-module-maat data-tip={t("box.module.maatTip")}>{maat(m)}</span>
           <span class="knoppen">
             <Knop icoon="rename" tip={t("box.module.hernoemen")} grijs={slot ? weigerTekst(slot) : null} maat={22} icoonMaat={14} data-module-hernoem onclick={() => { zeg(""); weg = null; hernoem = { id: m.id, naam: m.naam }; }} />

@@ -131,7 +131,7 @@
       "methode": "automatisch"
     },
     {
-      "papier": "p2",
+      "papier": "p1",
       "vlakken": "rompRechts~lade1.buiten",
       "methode": "automatisch"
     },
@@ -141,12 +141,12 @@
       "methode": "automatisch"
     },
     {
-      "papier": "p2",
+      "papier": "p1",
       "vlakken": "rompRechts~lade1.front",
       "methode": "automatisch"
     },
     {
-      "papier": "p2",
+      "papier": "p1",
       "vlakken": "rompRechts~lade2.buiten",
       "methode": "automatisch"
     },
@@ -156,7 +156,7 @@
       "methode": "automatisch"
     },
     {
-      "papier": "p2",
+      "papier": "p1",
       "vlakken": "rompRechts~lade2.front",
       "methode": "automatisch"
     },

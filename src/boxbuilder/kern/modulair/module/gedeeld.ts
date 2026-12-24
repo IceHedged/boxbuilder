@@ -68,6 +68,11 @@ export interface RompBak {
   voor: string;
   rand: number;
   beweging: string;
+  /**
+   * TO2 (c), MU9 (0.9.6, stap D; V581): de onderkant van wat er vast boven de romp hangt (de eerstvolgende bak van
+   * dezelfde helft van de toren): "Uit elkaar" tilt de bak niet verder dan daar. Ontbreekt = vrij naar boven.
+   */
+  plafond?: number;
 }
 
 /** H27, MR24: een losse bak in de samenvoeging "bak passen". */
@@ -501,6 +506,35 @@ export interface ModulairPlan {
   rompBakken?: RompBak[];
   /** 27.31, TO1, TO2 (0.9.6, stap C deel 3): de berekende gegevens van een toren met inhoud in een bak (alleen dan). */
   toren?: TorenPlan;
+  /**
+   * 27.31, RP5 (0.9.6, stap E; V585): de rompen met eigen inhoud die de handleiding als een losse doos bouwt, per soort
+   * (alleen bij een doos met meer rompen; ontbreekt = elk ontwerp van vóór 0.9.6, G22).
+   */
+  rompDelen?: RompDeel[];
+}
+
+/**
+ * 27.31, RP5 (0.9.6, stap E; V585): één soort romp met eigen inhoud in het bouwplan van een doos met meer rompen. De
+ * handleiding bouwt haar als een losse modulaire doos (`losseRomp`, kern/modulair/romp-los.ts) en zet haar daarna in
+ * het geheel. De template vult deze lijst; de handleiding (kern/handleiding.ts, kern/instructie/rompen.ts) leest haar.
+ */
+export interface RompDeel {
+  /** De id van haar onderdeel in het bouwplan van het geheel ("torenbak1"): op de plaats van zijn eerste stap komen haar stappen. */
+  id: string;
+  /** De naam van de (eerste) romp van de soort ("laag1", "rompRechts"). */
+  romp: string;
+  /** Het voorvoegsel van haar blok-ids en van haar bekledingsvlakken in het geheel ("laag1~"; "" = geen). */
+  voor: string;
+  /** RP5 (V520): het aantal gelijke rompen van deze soort (× n). */
+  aantal: number;
+  /** RP5: de naam van de romp voor de lezer: de sleutel van de tekst en haar waarden ("box.romp.laag", { n: 1 }). */
+  naam: { sleutel: string; waarden?: Record<string, string> };
+  /**
+   * Alle onderdelen en samenvoegingen van het bouwplan van het geheel die ín deze romp horen (zijzelf, haar lades, haar
+   * ladeplanken; "lade passen"): hun stappen staan niet los in de handleiding, de losse doos bouwt ze.
+   */
+  onderdelen: string[];
+  samen: string[];
 }
 
 /**

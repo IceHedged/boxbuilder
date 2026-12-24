@@ -184,9 +184,17 @@ export const armAfstand = (m: Pick<ZwenkMaten, "e">, hoek: number): number => m.
 
 /** ZN1, ZN2: een fout van de zwenkniveaus: de code (i18n `weiger.<code>.reden` en `.remedie`), het pad van de cel en de waarden. */
 export interface Zwenkfout {
-  code: "zwenkArmWand" | "zwenkLengte" | "zwenkHoogte" | "zwenkNaadWand" | "zwenkKlepNaad" | "zwenkRand" | "zwenkFrontplaat" | "zwenkSplitpen" | "zwenkKlepWand" | "zwenkDeurBoven" | "zwenkKnop" | "zwenkDeurKnop";
+  code: "zwenkArmWand" | "zwenkLengte" | "zwenkHoogte" | "zwenkHoog" | "zwenkNaadWand" | "zwenkKlepNaad" | "zwenkRand" | "zwenkFrontplaat" | "zwenkSplitpen" | "zwenkKlepWand" | "zwenkDeurBoven" | "zwenkKnop" | "zwenkDeurKnop";
   pad: string;
   waarden: Record<string, number | string>;
+}
+
+/**
+ * ZN1 (0.9.6, stap D; V584, voorlopig): de grootste hoogte hb van een zwenkbak: de lengte van de bak (karton, Li + 2t).
+ * De Zwenkdoos: 117 + 4 = 121.
+ */
+export function zwenkHoogsteBak(o: Ontwerp): number {
+  return r6(zwenkMaten(o).bak.karton.lengte);
 }
 
 /** De sleutel van een fout: dezelfde fout op dezelfde plaats (bij `zwenkHoogte`: de bak of de doos). */
@@ -320,6 +328,11 @@ export function zwenkFouten(o: Ontwerp): Zwenkfout[] {
   const min = ZWENK.draai + ZWENK.rand;
   if (m.hb < min - 1e-9) uit.push({ code: "zwenkHoogte", pad: "", waarden: { deel: "bak", hoogte: m.hb, min } });
   if (m.doos.bekleed.hoogte < min - 1e-9) uit.push({ code: "zwenkHoogte", pad: "", waarden: { deel: "doos", hoogte: r6(m.doos.bekleed.hoogte), min } });
+  // ZN1 (0.9.6, stap D; V584, voorlopig): de grens naar boven: een zwenkbak is niet hoger dan hij lang is (karton: hb ≤
+  // de lengte van de bak). ZN1 en ZN2 geven geen grens naar boven; het gereedschap weigert, een maat of een bestand
+  // wordt gemeld (MR22) en de bakken worden wel gebouwd
+  const max = zwenkHoogsteBak(o);
+  if (m.past && Number.isFinite(m.hb) && m.hb > max + 1e-9) uit.push({ code: "zwenkHoog", pad: "", waarden: { hoogte: m.hb, max } });
   // (h) ZN3 (V567): de doorsnee van de splitpen 2 tot en met 8 (uit een bestand: gemeld)
   if (!splitpenPast(m.splitpen.doorsnee)) uit.push({ code: "zwenkSplitpen", pad: "", waarden: { doorsnee: m.splitpen.doorsnee, min: ZWENK_SPLITPEN.min, max: ZWENK_SPLITPEN.max } });
   return uit;
@@ -411,10 +424,19 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
   const doosR = berekenRomp(rompen[0]!.ontwerp);
   const meldingen: TemplateMelding[] = [];
   const gezien = new Set<string>();
-  const meld = (lijst: TemplateMelding[]) => {
+  // RP5, MR22 (stap D, V581): een melding van een romp (de doos, een zwenkbak) noemt haar romp (`romp`); een gelijke
+  // melding van een andere romp staat er één keer, met beide rompen
+  const perMelding = new Map<string, TemplateMelding>();
+  const meld = (lijst: TemplateMelding[], romp?: string) => {
     for (const x of lijst) {
       const k = JSON.stringify(x);
-      if (!gezien.has(k)) meldingen.push(x);
+      const al = perMelding.get(k);
+      if (al && romp !== undefined && al.rompen && !al.rompen.includes(romp)) al.rompen.push(romp);
+      if (!gezien.has(k)) {
+        const nieuw: TemplateMelding = romp !== undefined ? { ...x, rompen: [romp] } : x;
+        perMelding.set(k, nieuw);
+        meldingen.push(nieuw);
+      }
       gezien.add(k);
     }
   };
@@ -446,7 +468,7 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
     return { ...r, meldingen };
   };
   if (!metBakken) {
-    meld(doosR.meldingen);
+    meld(doosR.meldingen, rompen[0]!.romp);
     return eind({ ...doosR, modulair: { ...(doosR.modulair ?? { bakken: [], steunen: [], cellen: [] }), zwenk: plan } });
   }
 
@@ -520,8 +542,8 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
   const later = onderDek(doosR);
   const doosScharnieren = (doosR.scharnieren ?? []).map((s): Scharnier => ({ ...s, fase: 2 + (later.get(s.id) ?? 0) }));
   const doosLades = (doosR.lades ?? []).map((l): Ladebeweging => ({ ...l, fase: ladeFase(l, 2, later) }));
-  meld(doosR.meldingen);
-  meld(geplaatst.flatMap((g) => g.r.meldingen));
+  meld(doosR.meldingen, rompen[0]!.romp);
+  for (const g of geplaatst) meld(g.r.meldingen, g.info.romp);
 
   // MU9 (stap D, V577): de losse bakken van de doos en van de zwenkbakken, voor "Uit elkaar"
   const rompBakken = [...rompBakkenVan(doosR, schuif([0, 0, 0]), "", ""), ...geplaatst.flatMap((g) => g.bakken)];

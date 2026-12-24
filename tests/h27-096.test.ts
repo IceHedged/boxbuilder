@@ -2052,14 +2052,14 @@ describe("27.32: de besluiten V548, V549, V551–V553 en V569–V572 (stap C, vo
 
 // 27.32, V574–V576 (stap D, voorlopig): de bediening van de nieuwe basissen. De kolommen "Getal" en "Regel", en elk
 // getal, elke code en elke tekst in de rij tegen de echte kern en de teksten. De bediening zelf: tests/h27-096-bediening.
-describe("27.32: de besluiten V574–V580 (stap D, voorlopig)", () => {
+describe("27.32: de besluiten V574–V584 (stap D, voorlopig)", () => {
   const heel = readFileSync("docs/Boxbuilder – bekleedregels kartonnage.md", "utf8");
   const h2732 = heel.slice(heel.indexOf("### 27.32"));
   const rij = (v: string) => h2732.split(/\r?\n/).find((r) => r.startsWith(`| ${v} |`)) ?? "";
   const cellen = (v: string) => rij(v).split("|").map((x) => x.trim());
   const nl = nlTeksten as Record<string, string>;
   const zin = (sleutel: string) => nl[sleutel]!.replace(/\.$/, "");
-  it("de kolommen Getal en Regel; de stand 0.9.6 noemt V574–V580 als voorlopig uit stap D", () => {
+  it("de kolommen Getal en Regel; de stand 0.9.6 noemt V574–V584 als voorlopig uit stap D", () => {
     const verwacht: [string, string, string][] = [
       ["V574", "6 chips", "RP1, RP6, TO1, ZN1, LO1, LO3"],
       ["V575", "2; 0,42; hb 44", "ZN2, RP4"],
@@ -2068,12 +2068,16 @@ describe("27.32: de besluiten V574–V580 (stap D, voorlopig)", () => {
       ["V578", "3 doelen; 12 s", "SI1, SI2, SI3, LO3, GP5, MU31"],
       ["V579", "80 tekens; 3 nieuwe codes", "EG1, EG2, EG3"],
       ["V580", "15; 3", "RP1, RP5, RP6, TO2, ZN2, LO3, SI3, MU15"],
+      ["V581", "3 delen van 1/3", "RP1, RP3, RP5, TO1, LO1, LO3, SI1, SI3, EG1"],
+      ["V582", "9,5", "LO1, LO2"],
+      ["V583", "3 keuzes", "TO1, TO2"],
+      ["V584", "121", "ZN1, ZN2"],
     ];
     for (const [v, getalVan, regel] of verwacht) {
       expect(cellen(v)[2], v).toMatch(/^Stap D; voorlopig[.;]/);
       expect([cellen(v)[3], cellen(v)[4]], v).toEqual([getalVan, regel]);
     }
-    expect(heel.split(/\r?\n/).find((r) => r.startsWith("**Stand 0.9.6**"))).toContain("V574–V580 voorlopig uit stap D");
+    expect(heel.split(/\r?\n/).find((r) => r.startsWith("**Stand 0.9.6**"))).toContain("V574–V584 voorlopig uit stap D");
   });
   it("V580: de teksten van de nieuwe weigeringen staan letterlijk in de rij; de marge van de wand tegen de kern", () => {
     const r = rij("V580");

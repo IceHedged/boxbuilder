@@ -7,6 +7,7 @@ import { GEEST_NIEUW, GEEST_WEG } from "./kleuren";
 import { type Ladebeweging, type Scharnier, type SleepAs, type Vec3 } from "../kern/ruimte";
 import { eigenDoos, maakBoom, zetDekselGroep, zetLadeGroep, zetScharnieren, type Boom } from "./boom";
 import { lusPlat } from "./lus";
+import { raamGeometrie } from "./raam";
 import { GROEP_LUS } from "../kern/modulair/modules";
 import { ZIJDEN6, type Zijde6 } from "../kern/bekleding/vlakken";
 import { vlakkenVan } from "../kern/zicht";
@@ -142,6 +143,7 @@ export class Weergave {
     doek.addEventListener("pointerdown", this.neer);
     doek.addEventListener("pointermove", this.beweeg);
     doek.addEventListener("pointerup", this.op);
+    doek.addEventListener("pointerleave", this.verlaat);
     doek.addEventListener("dblclick", this.dubbel);
 
     this.waarneming = new ResizeObserver(() => this.pasGrootteAan());
@@ -404,7 +406,9 @@ export class Weergave {
       // de omvattende doos. Alleen de armen: elk ander blok met een vorm blijft zoals het was (G22)
       const echt = eigenDoos(b);
       const maat = echt ? new THREE.Vector3(...echt.maat) : new THREE.Vector3(b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]);
-      const geometrie = b.prisma ? Weergave.prisma(b) : new THREE.BoxGeometry(maat.x, maat.y, maat.z);
+      // SI3 (0.9.6, stap D; V581): het bord van een etiketvak met zijn venster (een echt gat), niet als dichte plaat
+      const raam = b.venster && !b.prisma && !echt ? raamGeometrie([maat.x, maat.y, maat.z], b.venster.rand) : null;
+      const geometrie = b.prisma ? Weergave.prisma(b) : (raam?.vlak ?? new THREE.BoxGeometry(maat.x, maat.y, maat.z));
       // Kleur van het papier van de laag; zonder papier grijsbord grijs (H6).
       // B5: een uitzondering (eigen maat) en een vrij onderdeel vallen op
       const basis = b.uitzondering ? 0xd9a441 : b.vrij ? 0x8fb3a0 : (kleuren[b.groep] ?? (b.materiaal === "karton" ? KLEUR_KARTON : KLEUR_PAPIER));
@@ -439,7 +443,7 @@ export class Weergave {
       this.vlakPerId.set(b.id, vlak);
       const lijnen = stukLijnen.get(b.id);
       const rand = new THREE.LineSegments(
-        lijnen ? Weergave.lijnenRond(lijnen, b) : new THREE.EdgesGeometry(geometrie),
+        lijnen ? Weergave.lijnenRond(lijnen, b) : (raam?.rand ?? new THREE.EdgesGeometry(geometrie)),
         new THREE.LineBasicMaterial({ color: KLEUR_RAND }),
       );
       const deel = new THREE.Group();
@@ -517,7 +521,7 @@ export class Weergave {
    * Camera zo plaatsen dat het model in beeld past, ook in een smal venster.
    * Met open deksel schuift het kader mee, zodat bak en deksel allebei te zien zijn.
    */
-  private kaderIn(): void {
+  private kaderIn(kijk?: THREE.Vector3): void {
     if (this.kader.straal === 0) return;
     const zacht = this.zacht();
     const midden = this.kader.midden.clone();
@@ -526,7 +530,7 @@ export class Weergave {
     const vfov = THREE.MathUtils.degToRad(this.camera.fov);
     const hfov = 2 * Math.atan(Math.tan(vfov / 2) * this.camera.aspect);
     const afstand = (straal * 1.15) / Math.sin(Math.min(vfov, hfov) / 2);
-    const richting = new THREE.Vector3(1.6, 1.2, 2.2).normalize();
+    const richting = kijk ?? new THREE.Vector3(1.6, 1.2, 2.2).normalize();
     this.controls.target.copy(midden);
     this.camera.position.copy(midden).addScaledVector(richting, afstand);
     this.controls.update();
@@ -583,6 +587,30 @@ export class Weergave {
     }
     this.vraagTeken();
   }
+
+  /**
+   * SG3 (0.9.6, stap D; V581): de greep (het bolletje) hoort bij zijn deel: hij staat op het midden van zijn blok, ook
+   * als dat blok daarna beweegt (een schuif van Open en dicht, Uit elkaar); is het blok er niet meer: weg.
+   */
+  private volgGreep(): void {
+    if (!this.greep.visible || this.greepBlok === null) return;
+    const b = this.blokPerId.get(this.greepBlok);
+    const w = b?.sleep ? this.blokInWereld(b.id, b.sleep.as) : null;
+    if (w) this.greep.position.copy(w.punt);
+    else {
+      this.greep.visible = false;
+      this.greepBlok = null;
+    }
+  }
+
+  /** SG3 (V581): de muis verlaat het doek: de greep hoort bij het deel onder de muis en is dan weg (niet tijdens het slepen). */
+  private verlaat = (): void => {
+    if (this.sluitSleep || !this.greep.visible) return;
+    this.greep.visible = false;
+    this.greepBlok = null;
+    this.renderer.domElement.style.cursor = "";
+    this.vraagTeken();
+  };
 
   /** SG3: midden (wereld) van een blok en de wereldrichting van een as van dat blok (volgt open kleppen). */
   private blokInWereld(id: string, as: 0 | 1 | 2): { punt: THREE.Vector3; richting: THREE.Vector3 } | null {
@@ -1141,6 +1169,29 @@ export class Weergave {
     this.vraagTeken();
   }
 
+  /**
+   * H27.31, RP1 (0.9.6, stap D; V581): het kader van de camera op deze blokken ("Alleen deze": de delen van één romp),
+   * of (null) weer op het hele model. Wie zelf gedraaid heeft, houdt zijn kijkrichting; de afstand en het midden passen
+   * zich aan, zodat de romp het beeld vult en niet buiten beeld valt.
+   */
+  kaderOp(blokken: Blok3D[] | null): void {
+    const lijst = blokken?.length ? blokken : this.laatste.blokken;
+    if (lijst.length === 0) return;
+    const alles = omhulling(lijst);
+    const midY = (alles.max[1] + alles.min[1]) / 2;
+    if (blokken?.length) this.kader.midden.set((alles.max[0] + alles.min[0]) / 2, midY, (alles.max[2] + alles.min[2]) / 2);
+    else this.kader.midden.set(0, midY, 0);
+    this.kader.straal = 0.5 * Math.hypot(alles.max[0] - alles.min[0], alles.max[1] - alles.min[1], alles.max[2] - alles.min[2]);
+    const kijk = this.camera.position.clone().sub(this.controls.target);
+    this.kaderIn(this.zelfBewogen && kijk.lengthSq() > 0 ? kijk.normalize() : undefined);
+    this.vraagTeken();
+  }
+
+  /** RP1 (V581): het kader van de camera (voor de tests): het midden en de straal. */
+  kaderInfo(): { midden: Vec3; straal: number; doel: Vec3 } {
+    return { midden: this.kader.midden.toArray() as Vec3, straal: this.kader.straal, doel: this.controls.target.toArray() as Vec3 };
+  }
+
   /** Bouwplan 0.8.4, Ctrl+0: Passend. De camera volgt het model weer. */
   passend(): void {
     this.zelfBewogen = false;
@@ -1168,6 +1219,7 @@ export class Weergave {
     doek.removeEventListener("pointerdown", this.neer);
     doek.removeEventListener("pointermove", this.beweeg);
     doek.removeEventListener("pointerup", this.op);
+    doek.removeEventListener("pointerleave", this.verlaat);
     doek.removeEventListener("dblclick", this.dubbel);
     this.toon([]);
     this.renderer.dispose();
@@ -1269,6 +1321,7 @@ export class Weergave {
     }
     // met demping blijft de camera nog even uitlopen; update() meldt dat
     if (this.controls.update()) bezig = true;
+    this.volgGreep();
     this.renderer.render(this.scene, this.camera);
     this.onTeken?.();
     if (bezig) this.vraagTeken();

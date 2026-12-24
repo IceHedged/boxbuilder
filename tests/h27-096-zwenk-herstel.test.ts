@@ -58,7 +58,7 @@ describe("ZN3 (V556), herstel: de doorsnee van de splitpen is een getal groter d
   });
 
   it("wat het gereedschap aanvaardt, leest het bestand terug: geen ontwerp dat na het opslaan niet meer opent", () => {
-    for (const w of [{ splitpen: 0 }, { splitpen: -1 }, { splitpen: Number.NaN }, { hb: Number.NaN }, { hb: Number.POSITIVE_INFINITY }, { splitpen: 0.5 }, { splitpen: 2 }, { splitpen: 5 }, { hb: 32 }, { hb: 500 }]) {
+    for (const w of [{ splitpen: 0 }, { splitpen: -1 }, { splitpen: Number.NaN }, { hb: Number.NaN }, { hb: Number.POSITIVE_INFINITY }, { splitpen: 0.5 }, { splitpen: 2 }, { splitpen: 5 }, { hb: 32 }, { hb: 121 }, { hb: 500 }]) {
       const o = zwenk(w);
       if (isW(o)) continue;
       const terug = leesOntwerp(schrijfOntwerp(o));
@@ -67,7 +67,9 @@ describe("ZN3 (V556), herstel: de doorsnee van de splitpen is een getal groter d
     }
     // de vier goede waarden zijn echt aanvaard (de lus hierboven sloeg ze niet over)
     // (V567: 0,5 ligt nu buiten het kader en wordt geweigerd; 2 is de kleinste)
-    for (const w of [{ splitpen: 2 }, { splitpen: 5 }, { hb: 32 }, { hb: 500 }]) expect(isW(zwenk(w)), JSON.stringify(w)).toBe(false);
+    // (V584: 500 ligt nu boven de grens naar boven (de lengte van de bak, 121) en wordt geweigerd; 121 is de grootste)
+    for (const w of [{ splitpen: 2 }, { splitpen: 5 }, { hb: 32 }, { hb: 121 }]) expect(isW(zwenk(w)), JSON.stringify(w)).toBe(false);
+    expect(isW(zwenk({ hb: 500 }))).toBe(true);
     expect(isW(zwenk({ splitpen: 0.5 }))).toBe(true);
   });
 });

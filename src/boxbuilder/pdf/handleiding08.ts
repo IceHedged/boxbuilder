@@ -20,6 +20,8 @@ function locator(o: Ontwerp, r: TemplateResultaat, s: StapBeelden): Beeld | unde
   if (blokken.length === 0) return undefined;
   const actie = new Set(s.beelden.flatMap((b) => b.delen.filter((d) => d.rol === "actie" || d.rol === "gastheer").map((d) => d.blok.id)));
   if (actie.size === 0) for (const b of s.beelden) for (const d of b.delen) actie.add(d.blok.id);
+  // RP5 (0.9.6, V585): een stap van een losse romp: haar blokken staan in het geheel met het voorvoegsel van de romp
+  if (s.romp) for (const id of [...actie]) actie.add(s.romp.voor + id);
   const { onderdelen } = onderdelenVan(r, handleidingVlakken(o, r));
   const onderdeel = s.id.split(/[.:]/)[0];
   const x = onderdelen.find((d) => d.id === onderdeel);

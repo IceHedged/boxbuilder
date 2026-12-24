@@ -44,6 +44,12 @@ export interface Blok3D {
    * 3D en de beelden tekenen ze zonder naad (kern/stuk.ts). Zonder `stuk`: elk blok is zijn eigen plaat (zoals vóór 0.8.6).
    */
   stuk?: string;
+  /**
+   * H27.31, SI3 (0.9.6, stap D; V581): dit bord (van een etiketvak) heeft een venster: een rechthoekig gat `rand` binnen
+   * de omtrek van zijn twee grote maten. Alleen 3D tekent het gat; elke controle (botsing, baan, buitenmaat) rekent met
+   * het dichte bord (strenger). Ontbreekt = een dicht blok (elk blok van vóór 0.9.6, G22).
+   */
+  venster?: { rand: number };
 }
 
 /** AZ7: affiene matrix (3 × 4, rij voor rij): [r00 r01 r02 tx, r10 r11 r12 ty, r20 r21 r22 tz]. */

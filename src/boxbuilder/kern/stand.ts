@@ -135,14 +135,15 @@ export function ladeOpen(l: Ladebeweging): number {
 }
 
 /**
- * 27.31, RP3 (a) (0.9.6, stap D; V577): één schuif van het venster Open en dicht verzetten in een beweging met fasen.
- * `wat.scharnieren` (0 … 1) speelt de fasen van de scharnieren na elkaar af, in gelijke delen; `wat.lades` zet een lade
+ * 27.31, RP3 (a) (0.9.6, stap D; V577, V581): één schuif van het venster Open en dicht verzetten in een beweging met fasen.
+ * `wat.scharnieren` (0 … 1) speelt de fasen van de scharnieren na elkaar af, in gelijke delen (met ervoor het deksel van
+ * de toren, als het er is); `wat.scharnier` zet één vrij scharnier op zijn eigen stand; `wat.lades` zet een lade
  * op haar eigen stand. De fasen blijven op orde: gaat een beweging van fase k open, dan staat elke eerdere fase open
  * (een lade schuift pas als haar romp open is, LO2; de klep pas als het deksel af is, TO2 a); gaat een beweging van
  * fase k dicht, dan is elke latere fase dicht. Elk scharnier krijgt zijn eigen stand (`scharnieren`), zoals
  * `standInFasen`; `open` is het deel van de schuif van de scharnieren dat daarbij hoort. Geen DOM.
  */
-export function zetInFasen(r: Pick<Beweging, "scharnieren" | "lades">, s: Stand, wat: { scharnieren?: number; lades?: Record<string, number> }): Stand {
+export function zetInFasen(r: Pick<Beweging, "scharnieren" | "lades">, s: Stand, wat: { scharnieren?: number; scharnier?: Record<string, number>; lades?: Record<string, number> }): Stand {
   const scharnieren = r.scharnieren ?? [];
   const lades = r.lades ?? [];
   const klem = (v: number) => Math.min(1, Math.max(0, v));
@@ -152,13 +153,27 @@ export function zetInFasen(r: Pick<Beweging, "scharnieren" | "lades">, s: Stand,
   const lad: Record<string, number> = Object.fromEntries(lades.map((l) => [l.id, s.lades[l.id] ?? 0]));
   // de fasen met een scharnier, van eerst naar laatst (een recht scharnier volgt zijn ouder en telt mee met zijn fase)
   const fasen = [...new Set(scharnieren.map((x) => x.fase ?? 1))].sort((a, b) => a - b);
+  // TO2 (a), M10 (stap D, V581): een fase vóór het eerste scharnier met alleen iets dat helemaal af gaat (het deksel van
+  // de toren) is het eerste deel van de schuif van de scharnieren: het deksel gaat zichtbaar omhoog, het springt niet weg
+  const eerste = fasen.length ? fasen[0]! : Infinity;
+  const vooraf = [...new Set(lades.filter((l) => heelUit(l) && (l.fase ?? 1) < eerste).map((l) => l.fase ?? 1))].sort((a, b) => a - b);
+  const delen = [...vooraf, ...fasen];
   const gezet = new Set<string>();
   let hoogste = 0;
   let laagste = Infinity;
   if (wat.scharnieren !== undefined) {
     const v = klem(wat.scharnieren);
-    fasen.forEach((k, i) => {
-      const f = klem(fasen.length * v - i);
+    delen.forEach((k, i) => {
+      const f = klem(delen.length * v - i);
+      if (i < vooraf.length) {
+        for (const l of lades.filter((x) => heelUit(x) && (x.fase ?? 1) === k)) {
+          lad[l.id] = f;
+          gezet.add(`l:${l.id}`);
+        }
+        if (f > 0) hoogste = Math.max(hoogste, k);
+        if (f < 1) laagste = Math.min(laagste, k);
+        return;
+      }
       const lijst = scharnieren.filter((x) => (x.fase ?? 1) === k);
       for (const [id, h] of Object.entries(scharnierHoeken(lijst, f))) {
         const x = lijst.find((y) => y.id === id)!;
@@ -168,6 +183,17 @@ export function zetInFasen(r: Pick<Beweging, "scharnieren" | "lades">, s: Stand,
       if (f > 0) hoogste = Math.max(hoogste, k);
       if (f < 1) laagste = Math.min(laagste, k);
     });
+  }
+  // RP3 (a), RP4 (stap D, V581): één vrij scharnier apart (een romp van de ladetoren, een zwenkbak, een klep): KB5 keurt
+  // elk scharnier van een fase ook apart (`baandelen`: de eerdere fasen open, de rest dicht). De fasen blijven op orde
+  for (const [id, w] of Object.entries(wat.scharnier ?? {})) {
+    const x = scharnieren.find((y) => y.id === id);
+    if (!x || x.recht) continue;
+    sch[id] = klem(w);
+    gezet.add(`s:${id}`);
+    const k = x.fase ?? 1;
+    if (sch[id]! > 0) hoogste = Math.max(hoogste, k);
+    if (sch[id]! < 1) laagste = Math.min(laagste, k);
   }
   for (const [id, w] of Object.entries(wat.lades ?? {})) {
     const l = lades.find((x) => x.id === id);
@@ -190,8 +216,8 @@ export function zetInFasen(r: Pick<Beweging, "scharnieren" | "lades">, s: Stand,
     else if (k < hoogste) lad[l.id] = Math.max(lad[l.id] ?? 0, ladeOpen(l));
   }
   // het deel van de schuif van de scharnieren: per fase het verste vrije scharnier
-  const per = fasen.map((k) => Math.max(0, ...scharnieren.filter((x) => (x.fase ?? 1) === k && !x.recht).map((x) => sch[x.id] ?? 0)));
-  const open = fasen.length ? per.reduce((a, b) => a + b, 0) / fasen.length : s.open;
+  const per = delen.map((k, i) => (i < vooraf.length ? Math.max(0, ...lades.filter((l) => heelUit(l) && (l.fase ?? 1) === k).map((l) => lad[l.id] ?? 0)) : Math.max(0, ...scharnieren.filter((x) => (x.fase ?? 1) === k && !x.recht).map((x) => sch[x.id] ?? 0))));
+  const open = fasen.length ? per.reduce((a, b) => a + b, 0) / delen.length : s.open;
   return { open, lades: lad, deksel: s.deksel, ...(scharnieren.length ? { scharnieren: sch } : {}) };
 }
 

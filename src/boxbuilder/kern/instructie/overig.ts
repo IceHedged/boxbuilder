@@ -17,6 +17,7 @@ import { lussenBeelden } from "./modulair";
 import { vlakkenVan } from "../zicht";
 import { GROEP_LUS } from "../modulair/modules";
 import { GROEP_LADEPLANK } from "../modulair/module/ladeplank";
+import { inLagen } from "../modulair/romp-los";
 
 /** S4: het lijmvlak van het lipje op de plaat met de pen (≥ 25). */
 const LIJMVLAK = 25;
@@ -126,6 +127,36 @@ export function klaar(c: ReceptContext): Beeld[] {
     for (const s of (c.r.scharnieren ?? []).filter((x) => x.id.startsWith("deurtje."))) {
       const deur = nu.filter((b) => s.blokken.includes(b.id) && b.materiaal === "karton");
       if (nu.some((b) => ladeIds.has(b.id) && b.materiaal === "karton" && deur.some((d) => overlapt(d, b)))) hoeken[s.id] = 0;
+    }
+    // H27.31, TO1, TO3 (0.9.6, stap E; V589): de basis toren (niet de Bakkentoren van vóór 0.9.6, G22). Het deksel is
+    // van de toren af: het staat naast de open toren op de tafel (niet erboven, waar een open klep van de bovenste bak
+    // komt). Een lade die uitgeschoven de pen of de band van de sluiting zou raken, staat zo ver uit als vrij is.
+    if (inLagen(c.o)) {
+      const stand = { ...standBij(c.r, 1), scharnieren: hoeken };
+      const deksel = (c.r.lades ?? []).find((l) => l.id === "deksel");
+      if (deksel) stand.lades = { ...stand.lades, deksel: 0 };
+      const sluiting = (lijst: Blok3D[]) => lijst.filter((b) => b.groep === "pen" || b.groep === "band");
+      for (const l of (c.r.lades ?? []).filter((x) => x !== deksel)) {
+        const uitschuif = stand.lades[l.id] ?? 0;
+        for (let k = 10; k >= 0; k--) {
+          stand.lades = { ...stand.lades, [l.id]: (uitschuif * k) / 10 };
+          const nu = standVan(c.r, stand, [...w, ...ook]);
+          const eigen = nu.filter((b) => l.blokken.includes(b.id) && b.materiaal === "karton");
+          if (!sluiting(nu).some((p) => eigen.some((b) => overlapt(b, p)))) break;
+        }
+      }
+      let blokken = standVan(c.r, stand, [...w, ...ook]);
+      if (deksel) {
+        const van = new Set(deksel.blokken);
+        const bij = (b: Blok3D) => van.has(b.id) || (b.volgt !== undefined && van.has(b.volgt));
+        const rest = omhulling(blokken.filter((b) => !bij(b)));
+        const d = omhulling(blokken.filter(bij));
+        const weg: [number, number, number] = [rest.max[0] + 20 - d.min[0], rest.min[1] - d.min[1], rest.max[2] - d.max[2]];
+        const naast = new Map(verplaats(blokken.filter(bij), weg).map((b) => [b.id, b]));
+        blokken = blokken.map((b) => naast.get(b.id) ?? b);
+      }
+      uit.voeg({ soort: "controleren", zin: zin("beeld.klaarOpen"), delen: delenVan(blokken, () => "rest") });
+      return uit.lijst;
     }
     uit.voeg({ soort: "controleren", zin: zin("beeld.klaarOpen"), delen: delenVan(open(), () => "rest") });
   }
@@ -261,6 +292,17 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
   cc.actieNaam = { sleutel: "rolkort.band" }; // BT13
   // N40: lijm op de plaat, onder de uiteinden
   cc.lijm = contactVlakken(einden, [plaat], "alle", 0.5).map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
+  // H27.31, TO3 (0.9.6, stap E; V591): de basis toren (niet de Bakkentoren van vóór 0.9.6, G22): de helften staan in dit
+  // beeld open, zodat de lezer de binnenkant van de wand met de uiteinden ziet (dicht dekten de andere wanden ze af, BC2b)
+  if (inLagen(c.o) && !lusDeel) {
+    const los = cc.delen.map((d) => d.blok);
+    const open = standVan(c.r, { open: 1, lades: {}, deksel: 0, scharnieren: tafelHoeken(c.r, c.alle) }, los.map((z) => (z.id.endsWith("-eind") && !z.volgt ? { ...z, volgt: plaat.id } : z)));
+    const M = new Map(open.map((z, i) => [los[i]!, z]));
+    cc.delen = cc.delen.map((d) => ({ ...d, blok: M.get(d.blok) ?? d.blok, geest: false }));
+    const plaatOpen = open.find((z) => z.id === plaat.id) ?? plaat;
+    cc.lijm = contactVlakken(open.filter((z) => z.id.endsWith("-eind")), [plaatOpen], "alle", 0.5).map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
+    cc.kiesCamera = true;
+  }
   const boog = lus.find((z) => !/[ab]$/.test(z.id));
   if (boog) {
     const d = dunsteAs(plaat);

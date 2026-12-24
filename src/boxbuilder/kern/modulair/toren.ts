@@ -17,7 +17,7 @@ import { BASIS, type Basis } from "./basis";
 import { alleRuimtes, LADETOREN_INVOER, STANDAARD_MODULAIR, type Kant, type Modulair, type Niveau, type Ruimte } from "./boom";
 import { doosMaten, schuifKant } from "./cellen";
 import { plaatsRomp, voegBand, type GeplaatsteRomp, type LadetorenRomp } from "./ladetoren";
-import { LUCHT } from "./module/gedeeld";
+import { LUCHT, type RompBak, type RompDeel } from "./module/gedeeld";
 import { BAK_BEWEGING } from "./module/lade";
 import { alleRompen, dichteWandenVan, laagVan, meerRompen, metTorenInvoer, padInRomp, rompenMetInhoud, rompSoorten, type RompSoort } from "./rompen";
 
@@ -214,6 +214,15 @@ export function plaatsTorenBak(o: Ontwerp, romp: string, r: TemplateResultaat, s
 }
 
 /**
+ * TO2 (c), MU9 (stap D, V581): hangt er een bak van dezelfde helft boven bak `laag` (de vrije hoogte is eindig), dan
+ * tilt "Uit elkaar" een losse bak niet in die bak: het plafond is de bovenrand van de romp + de vrije hoogte.
+ */
+function metPlafond(o: Ontwerp, laag: number, b: RompBak): RompBak {
+  const vrij = vrijeHoogte(o, laag);
+  return Number.isFinite(vrij) ? { ...b, plafond: r6(b.rand + vrij) } : b;
+}
+
+/**
  * TO1, RP3, RP5 (stap C deel 3): de Bakkentoren (`kaal`: zonder de bakken met inhoud, `berekenBakkentoren`) met de
  * geplaatste bakken erbij. De beweging krijgt fasen (RP3 a: het deksel, helft B, de modules) en loopt daarmee door KB5
  * (RP4); een bak in helft B draait met de helft mee. De stuklijst: de bakken van de Bakkentoren (× het aantal lege),
@@ -232,6 +241,12 @@ export function torenMetBakken(o: Ontwerp, kaal: TemplateResultaat, geplaatst: (
   const vouwkarton = [...(kaal.vouwkarton ?? []), ...geplaatst.flatMap((g) => g.r.vouwkarton ?? [])];
   const linnenScharnieren = [...(kaal.linnenScharnieren ?? []), ...geplaatst.flatMap((g) => g.linnenScharnieren)];
   const plan: TorenPlan = { bakken: geplaatst.map((g) => g.info), soorten: rompSoorten(metTorenInvoer(o)), fasen };
+  // RP5 (V585, stap E): per soort bak met inhoud één losse doos in de handleiding; haar lades en ladeplanken horen erbij
+  const rompDelen: RompDeel[] = [...new Set(plan.bakken.map((x) => x.soort))].map((soort) => {
+    const van = plan.bakken.filter((x) => x.soort === soort);
+    const eerste = van[0]!;
+    return { id: `torenbak${eerste.laag}`, romp: eerste.romp, voor: eerste.idVoor, aantal: van.length, naam: { sleutel: "box.romp.laag", waarden: { n: String(eerste.laag) } }, onderdelen: [`torenbak${eerste.laag}`, "legplank", "lade"], samen: ["ladePassen"] };
+  });
   return {
     ...kaal,
     karton: [...kaal.karton, ...voegSamen(geplaatst.flatMap((g) => g.r.karton))],
@@ -245,7 +260,7 @@ export function torenMetBakken(o: Ontwerp, kaal: TemplateResultaat, geplaatst: (
     ...(vangers.length ? { vangers } : {}),
     ...(vouwkarton.length ? { vouwkarton } : {}),
     ...(linnenScharnieren.length ? { linnenScharnieren } : {}),
-    modulair: { ...(kaal.modulair ?? { bakken: [], steunen: [], cellen: [] }), toren: plan, ...(geplaatst.some((g) => g.bakken.length) ? { rompBakken: geplaatst.flatMap((g) => g.bakken) } : {}) },
+    modulair: { ...(kaal.modulair ?? { bakken: [], steunen: [], cellen: [] }), toren: plan, ...(rompDelen.length ? { rompDelen } : {}), ...(geplaatst.some((g) => g.bakken.length) ? { rompBakken: geplaatst.flatMap((g) => g.bakken.map((b) => metPlafond(o, g.info.laag, b))) } : {}) },
   };
 }
 
@@ -291,7 +306,7 @@ export function torenBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan {
     .filter((x) => x.delen.length > 1);
   return {
     delen,
-    samen: [...samen, ...(er.has("lade") && metLade.length ? [{ id: "ladePassen", delen: [metLade[0]!.id, "lade"], verbinding: "schuif" as const, meetNa: true }] : [])],
+    samen: [...samen, ...(er.has("lade") && metLade.length ? [{ id: "ladePassen", delen: [metLade[0]!.id, "lade"], verbinding: "schuif" as const, meetNa: true, blijftIn: true as const }] : [])],
   };
 }
 
@@ -395,3 +410,20 @@ export function basisWissel(o: Ontwerp, basis: Basis): BasisWissel | { weigering
  * tabel BASIS (`voetjes`).
  */
 export const voetjesFout = (o: Pick<Ontwerp, "modulair">): "voetjesBasis" | undefined => (BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].voetjes ? undefined : "voetjesBasis");
+
+/** TO1 (H17.2): de KEUZES van de invoer van de toren (geen maat): dak of deksel, de scharnierhoek en de helft per laag. */
+export const TOREN_KEUZE = /^(bovenkant|scharnierhoek|helft\d+)$/;
+
+/**
+ * TO2, MR22, 27.32 V574 (2) (0.9.6, stap D; V583): een KEUZE van de toren (dak of deksel, de scharnierhoek, de helft van
+ * een laag) die een regel van TO2 breekt voor wat er al in een bak staat, is geweigerd met reden en remedie: het ontwerp
+ * verandert niet (MR22: "een gereedschap dat niet kan, wordt geweigerd"; V574 (2): "elk veld gaat door het gereedschap;
+ * een weigering staat onder het veld"). Een MAAT (Ab, Db, n, H, hb …) gaat wel door, met de melding (MR22). Geeft de
+ * eerste fout die de keuze erbij maakt, of undefined (de keuze mag).
+ */
+export function torenKeuzeFout(o: Ontwerp, naam: string, waarde: number): Torenfout | undefined {
+  if (!TOREN_KEUZE.test(naam) || BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].rompen !== "lagen") return undefined;
+  const nieuw: Ontwerp = { ...o, parameters: { ...o.parameters, [naam]: { waarde, bron: "gebruiker", status: "vastgezet" } } };
+  const oud = new Set(torenFouten(o).map((f) => `${f.code}|${f.pad}`));
+  return torenFouten(nieuw).find((f) => !oud.has(`${f.code}|${f.pad}`));
+}

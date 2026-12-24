@@ -337,5 +337,7 @@ export function tekstVan(tk: HandleidingTeksten, t: Tekst): string {
     const v = tk.t(s);
     waarden[k] = v === s ? s.replace(/^[a-z]+\./, "") : v;
   }
-  return tk.t(t.sleutel, waarden);
+  const z = tk.t(t.sleutel, waarden);
+  // RP5 (0.9.6, V585): de romp vóór de kop ("Bak 1: Bak bouwen")
+  return t.voor ? tk.t("romp.voor", { romp: tekstVan(tk, t.voor), tekst: z }) : z;
 }

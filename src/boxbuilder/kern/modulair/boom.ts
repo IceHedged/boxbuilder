@@ -407,6 +407,11 @@ export interface Modulair {
   vulling?: number;
   /** 27.31, SI2 (0.9.6, V537): de voetjes onder de doos; ontbreekt = geen. */
   voetjes?: Voetjes;
+  /**
+   * 27.31, RP5 (0.9.6, stap E; V585): alleen in de losse doos van een romp (`losseRomp`, romp-los.ts): de naam van de
+   * romp in het geheel ("laag1"). Nooit in een bestand; de handleiding leest het (V590: het binnenvel bij drie wanden).
+   */
+  losVan?: string;
 }
 
 /**
@@ -426,7 +431,11 @@ export interface Ladetoren {
   /** LO1: de diepte Dm van het middendeel (karton); ontbreekt = 60. */
   dm?: number;
   /** LO1 (H11.4, H11.5): de lade onderin het middendeel; `hoogte` = de hoogte van het ladevak (ontbreekt = 42, L1); ontbreekt = geen lade. */
-  lade?: { hoogte?: number };
+  lade?: {
+    hoogte?: number;
+    /** LO1, GP4 (0.9.6, stap D; V582): de greep van de lade onderin: een lusje (ontbreekt) of een knop (haar front ligt dan terug). */
+    greep?: "lusje" | "knop";
+  };
   /** LO1 (H13): de sluiting over de naad; ontbreekt = geen. */
   sluiting?: "penLus";
 }

@@ -42,6 +42,8 @@
      * reden met de remedie staat in de tooltip, en bij het verlaten van het veld komt de waarde van het ontwerp terug.
      */
     weigering?: string | undefined;
+    /** RP6 (0.9.6, stap D; V581): een lang label breekt over twee regels in plaats van af te kappen ("Hoogte zwenkbakken"). */
+    heel?: boolean;
   }
 
   let {
@@ -58,6 +60,7 @@
     icoon,
     tip,
     begrip,
+    heel = false,
     slot,
     onslot,
     meet,
@@ -152,7 +155,7 @@
   />
 {/snippet}
 
-<div class="veld" class:fout class:aantal={isAantal} class:metIcoon={icoon !== undefined} data-soort={soort} data-begrip={begrip} data-tip={tip}>
+<div class="veld" class:fout class:heel class:aantal={isAantal} class:metIcoon={icoon !== undefined} data-soort={soort} data-begrip={begrip} data-tip={tip}>
   {#if icoon !== undefined}<span class="ic"><Icoon naam={icoon} maat={20} /></span>{/if}
   <label for={id}>{label}{#if meet?.waarde !== undefined}<span class="stip" data-nagemeten data-tip={t("bb.nagemeten")}></span>{/if}</label>
   {#if isAantal}
@@ -229,6 +232,11 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .veld.heel label {
+    white-space: normal;
+    overflow: visible;
+    line-height: 1.15;
   }
   .vak {
     display: flex;

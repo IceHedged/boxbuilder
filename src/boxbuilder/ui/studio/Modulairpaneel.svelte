@@ -27,6 +27,9 @@
   import type { Kant } from "../../kern/modulair/boom";
   // RP1 (0.9.6, stap D; V574): de keuzes in elke romp (een pad met de naam van de romp), gekeurd op het hele ontwerp
   import { basisInvoer, celIn, celMaat, dekSchakelaar, deurKeuzes, draagvlakVan, dragerKeuzes, greepKeuzes, klepGereedschap, klepKeuzes, klepstopKeuzes, ladeBovenKeuze, ladeKanten, ladesInRomp, losseWandKeuzes, rompKeuzes, vensterKeuzes, acrylspiegelKeuzes, gatKeuzes, plateauKeuzes, voorwerpKeuzes, frontplaatKeuzes, bakKeuzes, ladePlank, vullingKeuzes, voetjesKeuzes, etiketKeuzes, greepDoelen, knopVanCel, ZWENK_HB, type RompNaam } from "../../kern/modulair/romp-bediening";
+  import { middenLadeTerug } from "../../kern/modulair/ladetoren";
+  // TO1 (0.9.6, stap D; V581): met de scharnierhoek voor noemt de tekst de kant zoals de gebruiker haar ziet
+  import { kantInBeeld, scharnierInBeeld } from "../../kern/modulair/romp-bediening";
   import { proefAan } from "../../kern/modulair/register";
   import { weigerTekst } from "../namen";
   import type { Sleutel } from "../../../i18n";
@@ -80,7 +83,7 @@
   let etiketVooraf = $state<{ pad: string; venster: { b: number; h: number }; rand: number } | null>(null);
   const voorafVan = (pad: string) => (etiketVooraf?.pad === pad ? { venster: etiketVooraf.venster, rand: etiketVooraf.rand } : undefined);
   /** De plaatsen met een eigen regel voor de weigering (`foutOnder`); elke andere weigering staat onderaan de groep. */
-  const BIJ = ["basis", "zwenk-hb", "zwenk-splitpen", "ladetoren-dm", "ladetoren-lade", "ladetoren-ladevak"];
+  const BIJ = ["basis", "zwenk-hb", "zwenk-splitpen", "ladetoren-dm", "ladetoren-lade", "ladetoren-ladevak", "ladetoren-greep"];
   /** De weigering van het veld `id` (voor het veld zelf: rood tijdens het typen). */
   const foutVan = (id: string) => (fout && foutBij === id ? fout : undefined);
   // V580: een weigering hoort bij de poging: na de volgende wijziging van het ontwerp (hier of elders) is zij weg
@@ -170,27 +173,36 @@
   {#each kern as regel, i (i)}<p class="fout" role="alert" data-basis-kern>{regel}</p>{/each}
   {#if invoer?.soort === "zwenk"}
     <!-- ZN1, ZN3 (V525, V529): de hoogte van de zwenkbakken en de doorsnee van de splitpen; door pasToe (één stap) -->
-    <Getalveld id="zwenk-hb" label={t("box.zwenk.hb")} icoon="b-y" begrip="hoogte" tip={t("box.zwenk.hb.tip")} waarde={invoer.hb.waarde} weigering={foutVan("zwenk-hb")}
+    <Getalveld id="zwenk-hb" heel label={t("box.zwenk.hb")} icoon="b-y" begrip="hoogte" tip={t("box.zwenk.hb.tip")} waarde={invoer.hb.waarde} weigering={foutVan("zwenk-hb")}
       slot={invoer.hb.vrij ? "vrij" : "berekend"} onslot={() => probeer({ soort: "zwenk", hb: invoer.hb.vrij ? null : invoer.hb.waarde }, "", t("box.zwenk.hb"), "zwenk-hb")}
       onwijzig={(w) => w !== undefined && probeer({ soort: "zwenk", hb: w === ZWENK_HB && !invoer.hb.vrij ? null : w }, "", t("box.zwenk.hb"), "zwenk-hb")} />
     {@render foutOnder("zwenk-hb")}
-    <Getalveld id="zwenk-splitpen" label={t("box.zwenk.splitpen")} icoon="b-straal" tip={t("box.zwenk.splitpen.tip")} waarde={invoer.splitpen.waarde} groter={false} weigering={foutVan("zwenk-splitpen")}
+    <Getalveld id="zwenk-splitpen" heel label={t("box.zwenk.splitpen")} icoon="b-straal" tip={t("box.zwenk.splitpen.tip")} waarde={invoer.splitpen.waarde} groter={false} weigering={foutVan("zwenk-splitpen")}
       slot={invoer.splitpen.vrij ? "vrij" : "berekend"} onslot={() => probeer({ soort: "zwenk", splitpen: invoer.splitpen.vrij ? null : invoer.splitpen.waarde }, "", t("box.zwenk.splitpen"), "zwenk-splitpen")}
       onwijzig={(w) => w !== undefined && probeer({ soort: "zwenk", splitpen: w }, "", t("box.zwenk.splitpen"), "zwenk-splitpen")} />
     {@render foutOnder("zwenk-splitpen")}
   {:else if invoer?.soort === "ladetoren"}
     <!-- LO1 (V530–V533): de diepte van het middendeel, de lade onderin en de sluiting over de naad; door pasToe -->
-    <Getalveld id="ladetoren-dm" label={t("box.ladetoren.dm")} icoon="b-z" begrip="breedte" tip={t("box.ladetoren.dm.tip")} waarde={invoer.dm.waarde} weigering={foutVan("ladetoren-dm")}
+    <Getalveld id="ladetoren-dm" heel label={t("box.ladetoren.dm")} icoon="b-z" begrip="breedte" tip={t("box.ladetoren.dm.tip")} waarde={invoer.dm.waarde} weigering={foutVan("ladetoren-dm")}
       slot={invoer.dm.vrij ? "vrij" : "berekend"} onslot={() => probeer({ soort: "ladetoren", dm: invoer.dm.vrij ? null : invoer.dm.waarde }, "", t("box.ladetoren.dm"), "ladetoren-dm")}
       onwijzig={(w) => w !== undefined && probeer({ soort: "ladetoren", dm: w }, "", t("box.ladetoren.dm"), "ladetoren-dm")} />
     {@render foutOnder("ladetoren-dm")}
     <label class="vink"><input type="checkbox" data-eg-ladetoren-lade checked={invoer.lade.aan} onchange={(e) => { const aan = e.currentTarget.checked; e.currentTarget.checked = invoer.lade.aan; probeer({ soort: "ladetoren", lade: aan ? {} : null }, "", t("box.ladetoren.lade"), "ladetoren-lade"); }} />{t("box.ladetoren.lade")}</label>
     {@render foutOnder("ladetoren-lade")}
     {#if invoer.lade.aan}
-      <Getalveld id="ladetoren-ladevak" label={t("box.ladetoren.ladevak")} icoon="b-y" begrip="hoogte" waarde={invoer.lade.hoogte.waarde} weigering={foutVan("ladetoren-ladevak")}
+      <Getalveld id="ladetoren-ladevak" heel label={t("box.ladetoren.ladevak")} icoon="b-y" begrip="hoogte" waarde={invoer.lade.hoogte.waarde} weigering={foutVan("ladetoren-ladevak")}
         slot={invoer.lade.hoogte.vrij ? "vrij" : "berekend"} onslot={() => probeer({ soort: "ladetoren", lade: invoer.lade.hoogte.vrij ? {} : { hoogte: invoer.lade.hoogte.waarde } }, "", t("box.ladetoren.ladevak"), "ladetoren-ladevak")}
         onwijzig={(w) => w !== undefined && probeer({ soort: "ladetoren", lade: { hoogte: w } }, "", t("box.ladetoren.ladevak"), "ladetoren-ladevak")} />
       {@render foutOnder("ladetoren-ladevak")}
+      <!-- LO1, GP4 (0.9.6, stap D; V582): de greep van de lade onderin: een lusje of een knop (het front ligt dan terug) -->
+      <div class="rij" role="group" aria-label={t("box.ladetoren.greep")} data-eg-ladetoren-greep={invoer.lade.greep}>
+        <span class="woord">{t("box.ladetoren.greep")}</span>
+        {#each ["lusje", "knop"] as const as gk (gk)}
+          <button type="button" class="chip" aria-pressed={invoer.lade.greep === gk} data-midden-greep={gk} data-tip={gk === "knop" ? vul(t("box.ladetoren.greep.tip"), { terug: getal(taal.huidig, middenLadeTerug("knop")) }) : undefined}
+            onclick={() => invoer.lade.greep !== gk && probeer({ soort: "ladetoren", lade: { ...(invoer.lade.hoogte.vrij ? { hoogte: invoer.lade.hoogte.waarde } : {}), greep: gk } }, "", t("box.ladetoren.greep"), "ladetoren-greep")}>{t(`box.greep.${gk}`)}</button>
+        {/each}
+      </div>
+      {@render foutOnder("ladetoren-greep")}
     {/if}
     <label class="vink"><input type="checkbox" data-eg-ladetoren-sluiting checked={invoer.sluiting} onchange={(e) => { const aan = e.currentTarget.checked; e.currentTarget.checked = invoer.sluiting; probeer({ soort: "ladetoren", sluiting: aan ? "penLus" : null }, "", t("box.ladetoren.sluiting")); }} />{t("box.ladetoren.sluiting")}</label>
   {/if}
@@ -288,7 +300,7 @@
   {#if ek}
     <div class="rij" role="group" aria-label={t("box.etiket.wand")}>
       <span class="woord">{t("box.etiket")}</span>
-      {#each ek.kanten as k (k.waarde)}{@render chip(k, pad, `${t("box.etiket")}: ${t(`box.lade.kant.${k.waarde}`)}`, "data-eg-etiket-kant", t(`box.lade.kant.${k.waarde}`))}{/each}
+      {#each ek.kanten as k (k.waarde)}{@render chip(k, pad, `${t("box.etiket")}: ${t(`box.lade.kant.${kantInBeeld(o, k.waarde)}`)}`, "data-eg-etiket-kant", t(`box.lade.kant.${kantInBeeld(o, k.waarde)}`))}{/each}
     </div>
     {#if ek.wand}{@render etiketMaten(pad, ek.wand, ek.wand.kant)}{:else}{@render etiketVoorafVelden(pad, "wand")}{/if}
   {/if}
@@ -317,7 +329,7 @@
   <!-- MU15, MU21: de kant van de lade; MS8: de speling van de lade per zijde (sl) -->
   <div class="rij" role="group" aria-label={t("box.lade.kant")}>
     <span class="woord">{t("box.lade.kant")}</span>
-    {#each ladeKanten(o, pad) as k (k.waarde)}{@render chip(k, pad, t(`box.lade.kant.${k.waarde}`), "data-eg-lade-kant")}{/each}
+    {#each ladeKanten(o, pad) as k (k.waarde)}{@render chip(k, pad, t(`box.lade.kant.${kantInBeeld(o, k.waarde)}`), "data-eg-lade-kant")}{/each}
   </div>
   <!-- LO3, V546 (0.9.6): Lade "boven elkaar": het niveau en de lade in één stap; grijs met de reden -->
   {@const lb = ladeBovenKeuze(o, pad)}
@@ -361,7 +373,7 @@
     <div class="rij" role="group" aria-label={t("box.klep.schuifkant")}>
       <span class="woord">{t("box.klep.schuifkant")}</span>
       {#each LADE_KANTEN as k (k)}
-        <button type="button" class="chip" data-eg-schuifkant={k} aria-pressed={dek.kant === k} onclick={() => probeer(klepGereedschap(o, pad, "schuif", k), pad, t("box.klep.schuifkant"))}>{t(`box.lade.kant.${k}`)}</button>
+        <button type="button" class="chip" data-eg-schuifkant={k} aria-pressed={dek.kant === k} onclick={() => probeer(klepGereedschap(o, pad, "schuif", k), pad, t("box.klep.schuifkant"))}>{t(`box.lade.kant.${kantInBeeld(o, k)}`)}</button>
       {/each}
     </div>
   {/if}
@@ -370,7 +382,7 @@
     <div class="rij" role="group" aria-label={t("box.klep.scharnier")}>
       <span class="woord">{t("box.klep.scharnier")}</span>
       {#each LADE_KANTEN as k (k)}
-        <button type="button" class="chip" data-eg-scharnier={k} aria-pressed={(dek.kant ?? "achter") === k} onclick={() => probeer(klepGereedschap(o, pad, "klep", k), pad, t("box.klep.scharnier"))}>{t(`box.lade.kant.${k}`)}</button>
+        <button type="button" class="chip" data-eg-scharnier={k} aria-pressed={(dek.kant ?? "achter") === k} onclick={() => probeer(klepGereedschap(o, pad, "klep", k), pad, t("box.klep.scharnier"))}>{t(`box.lade.kant.${kantInBeeld(o, k)}`)}</button>
       {/each}
     </div>
   {/if}
@@ -417,11 +429,11 @@
   <!-- MU18, MU21: de wand en de scharnierzijde van het deurtje (grijs met de reden) -->
   <div class="rij" role="group" aria-label={t("box.lade.kant")}>
     <span class="woord">{t("box.lade.kant")}</span>
-    {#each dk.kanten as k (k.waarde)}{@render chip(k, pad, t(`box.lade.kant.${k.waarde}`), "data-eg-deur-kant")}{/each}
+    {#each dk.kanten as k (k.waarde)}{@render chip(k, pad, t(`box.lade.kant.${kantInBeeld(o, k.waarde)}`), "data-eg-deur-kant")}{/each}
   </div>
   <div class="rij" role="group" aria-label={t("box.deur.scharnier")}>
     <span class="woord">{t("box.deur.scharnier")}</span>
-    {#each dk.scharnieren as k (k.waarde)}{@render chip(k, pad, t(`box.deur.scharnier.${k.waarde}`), "data-eg-deur-scharnier")}{/each}
+    {#each dk.scharnieren as k (k.waarde)}{@render chip(k, pad, t(`box.deur.scharnier.${scharnierInBeeld(o, k.waarde)}`), "data-eg-deur-scharnier")}{/each}
   </div>
   <!-- H27.25, DH1: het deurtje in een schot; VL2: de klepstop van de valklep -->
   {#if dk.schot}
@@ -630,12 +642,12 @@
          het midden en de maat (door het gereedschap; grijs of een fout met de reden, MB2) -->
     <div class="rij" role="group" aria-label={t("box.gat")}>
       <span class="woord">{t("box.gat")}</span>
-      {#each gk.kanten as k (k.waarde)}{@render chip(k, pad, t(`box.lade.kant.${k.waarde}`), "data-eg-gat-kant")}{/each}
+      {#each gk.kanten as k (k.waarde)}{@render chip(k, pad, t(`box.lade.kant.${kantInBeeld(o, k.waarde)}`), "data-eg-gat-kant")}{/each}
     </div>
     {#each gk.gaten as { index, gat } (index)}
       <div class="gat" data-eg-gat={index}>
         <div class="rij">
-          <span class="woord">{vul(t(gat.schot ? "box.gat.schot" : "box.gat.wand"), { n: String(index + 1), kant: t(`box.lade.kant.${gat.kant}`).toLowerCase() })}</span>
+          <span class="woord">{vul(t(gat.schot ? "box.gat.schot" : "box.gat.wand"), { n: String(index + 1), kant: t(`box.lade.kant.${kantInBeeld(o, gat.kant)}`).toLowerCase() })}</span>
           <button type="button" class="chip" data-eg-gat-weg={index} onclick={() => probeer({ soort: "gat", gat: null, index }, pad, t("box.gat"))}>{t("box.gat.weg")}</button>
         </div>
         <div class="kies"><span>{t("box.vorm")}</span>

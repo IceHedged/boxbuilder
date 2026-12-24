@@ -156,6 +156,12 @@ export function toewijzing(ontwerp: Ontwerp, vlakken: Bekledingsvlak[]): Record<
 /** H16.2: rol van een vlak in de standaardtoewijzing. */
 function rol(v: Bekledingsvlak): "sier" | "binnen" | "linnen" | null {
   if (v.groep === "vrij" || v.zichtbaar === "nooit") return null;
+  // H27.31, RP1, LO1 (0.9.6, stap D; V581): een vlak van een andere romp ("rompRechts~lade.front") heeft dezelfde rol als
+  // dat van de eerste romp: de naam van de romp telt niet mee (de ladefronten links en rechts krijgen hetzelfde papier).
+  // Een id zonder tilde (elk ontwerp van vóór 0.9.6) loopt zoals altijd (G22)
+  if (v.id.includes("~")) return rol({ ...v, id: v.id.slice(v.id.lastIndexOf("~") + 1) });
+  // LO1 (V581): ook de lade onderin het middendeel van de ladetoren ("midden.lade.front")
+  if (/^midden\.lade\d*\./.test(v.id)) return rol({ ...v, id: v.id.slice("midden.".length) });
   // M8: de linnen scharnieren van de nieuwe templates (0.4) zijn linnen, zoals kast.buiten
   // CH4 (plan 0.5, 8.5): ook het binnenlinnen op de dunne platen van een chitsu
   if (v.id === "kast.buiten" || v.id === "scharnier" || v.id === "binnenscharnier" || v.id === "binnenlinnen" || v.id === "kast.scharnieren") return "linnen";

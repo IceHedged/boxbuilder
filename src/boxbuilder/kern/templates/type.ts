@@ -15,6 +15,11 @@ export interface TemplateMelding {
   /** Sleutel in i18n onder "melding." */
   code: string;
   waarden?: Record<string, number | string>;
+  /**
+   * RP5, MR22 (0.9.6, stap D; V581): de rompen waar de melding over gaat (een doos met meer rompen: de ladetoren en de
+   * zwenkniveaus): het venster Meldingen noemt ze. Ontbreekt = de hele doos (elk ontwerp van vóór 0.9.6, G22).
+   */
+  rompen?: string[];
 }
 
 export interface SegmentResultaat {
