@@ -387,6 +387,30 @@ export const KB5_LOS_DEK = /^(?:[^~]*~)?(?:dekseltje|vals)\./;
 /** ZN4 (V567): het voorvoegsel van een deel van de baan met de zwenkbakken dicht ("bakken dicht: fase 2"). */
 export const KB5_BAKKEN_DICHT = "bakken dicht: ";
 
+/** Wat KB5 van het plan van een modulaire doos leest (de ladetoren, de toren en de zwenkniveaus). */
+type Kb5Plan = { modulair?: { ladetoren?: { maxHoek: number; rompen: { scharnier: string }[] }; toren?: { fasen: { deksel?: number } }; zwenk?: { bakken: { voor: string; naadLades?: string[] }[] } } };
+
+/**
+ * TO2 (a), M10 (V565), RP3 (a), MR29 (V568): de bewegingen die na hun eigen fase WEG zijn: het deksel van een toren met
+ * inhoud (het gaat eerst af), een dekseltje en een valse bodem (je neemt ze eraf). Leeg = geen.
+ */
+export function kb5Weg(r: Pick<Beweging, "lades"> & Kb5Plan): string[] {
+  const los = (r.lades ?? []).filter((l) => KB5_LOS_DEK.test(l.id)).map((l) => l.id);
+  return [...(r.modulair?.toren?.fasen.deksel !== undefined && (r.lades ?? []).some((l) => l.id === TOREN_DEKSEL) ? [TOREN_DEKSEL] : []), ...los];
+}
+
+/**
+ * TO2 (a), V565 (0.9.6, stap D; V577): de bewegingen die in deze stand AF zijn (uit beeld in 3D): zij zijn na hun fase
+ * weg (`kb5Weg`) en een beweging van een latere fase is begonnen. Zo rekent KB5 ook: het deksel telt mee in de dichte
+ * stand en in zijn eigen fase, daarna niet meer. Alleen bij een beweging met fasen; anders leeg (G22).
+ */
+export function afInStand(r: Pick<Beweging, "scharnieren" | "lades"> & Kb5Plan, stand: Pick<Stand, "lades" | "scharnieren">): string[] {
+  if (!heeftFasen(r)) return [];
+  const begonnen = (fase: number) =>
+    (r.scharnieren ?? []).some((s) => (s.fase ?? 1) > fase && !s.recht && (stand.scharnieren?.[s.id] ?? 0) > 0) || (r.lades ?? []).some((l) => (l.fase ?? 1) > fase && (stand.lades[l.id] ?? 0) > 0);
+  return kb5Weg(r).filter((id) => begonnen((r.lades ?? []).find((l) => l.id === id)?.fase ?? 1));
+}
+
 /**
  * RP4: KB5 voor een berekend ontwerp. null = dit ontwerp loopt niet door KB5 (geen fasen: alles van vóór 0.9.6, G22).
  * LO2: de rompen van de ladetoren draaien in de toets tot hun grootste hoek (110°).
@@ -395,7 +419,7 @@ export const KB5_BAKKEN_DICHT = "bakken dicht: ";
  * zit, ligt dan onder de bakken en beweegt in die tweede toets niet.
  */
 export function kb5Van(
-  r: Beweging & { modulair?: { ladetoren?: { maxHoek: number; rompen: { scharnier: string }[] }; toren?: { fasen: { deksel?: number } }; zwenk?: { bakken: { voor: string; naadLades?: string[] }[] } } },
+  r: Beweging & Kb5Plan,
   opties: Kb5Opties = {},
 ): BaanBotsing[] | null {
   if (!heeftFasen(r)) return null;
@@ -404,8 +428,7 @@ export function kb5Van(
   // TO2 (a), M10 (V565): het deksel van een toren met inhoud gaat eerst af: na zijn fase is het weg
   // RP3 (a), MR29 (V568, voorlopig): een dekseltje en een valse bodem neem je eraf: na hun fase zijn zij weg (zoals het
   // losse deksel in de oude controle, MR29); wat eronder ligt, opent een fase later (`onderDek`) en raakt ze niet meer
-  const los = (r.lades ?? []).filter((l) => KB5_LOS_DEK.test(l.id)).map((l) => l.id);
-  const weg = [...(r.modulair?.toren?.fasen.deksel !== undefined ? [TOREN_DEKSEL] : []), ...los];
+  const weg = kb5Weg(r);
   const alle: Kb5Opties = { ...opties, maxHoek: { ...maxHoek, ...opties.maxHoek }, ...(weg.length || opties.weg ? { weg: [...weg, ...(opties.weg ?? [])] } : {}) };
   const uit = kb5(r, alle);
   // ZN4 (V567): de inhoud van de zwenkbakken met de bakken dicht: de vrije armen (fase 1) draaien niet (hoek 0; de bak

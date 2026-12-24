@@ -5,7 +5,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { omhulling, type Blok3D } from "./blokken";
 import { GEEST_NIEUW, GEEST_WEG } from "./kleuren";
 import { type Ladebeweging, type Scharnier, type SleepAs, type Vec3 } from "../kern/ruimte";
-import { maakBoom, zetDekselGroep, zetLadeGroep, zetScharnieren, type Boom } from "./boom";
+import { eigenDoos, maakBoom, zetDekselGroep, zetLadeGroep, zetScharnieren, type Boom } from "./boom";
 import { lusPlat } from "./lus";
 import { GROEP_LUS } from "../kern/modulair/modules";
 import { ZIJDEN6, type Zijde6 } from "../kern/bekleding/vlakken";
@@ -86,6 +86,12 @@ export class Weergave {
   private boven = false;
   private sleep: { blok: Blok3D; as: 0 | 2; start: number; y: number } | null = null;
   private klik: { blok: Blok3D; x: number; y: number; zijde?: number | null; punt?: Vec3 | null } | null = null;
+  /** SG3: het deel waar de greep (het bolletje) bij hoort. */
+  private greepBlok: string | null = null;
+  /** Rooktest (V580): de greep staat in beeld. */
+  get greepInBeeld(): boolean {
+    return this.greep.visible;
+  }
   onKies?: (b: Blok3D, zijde?: number, extra?: { punt: Vec3 | null; alt: boolean; dubbel: boolean }) => void;
   // H27, MU2–MU5: een gereedschap dat een cel aanwijst: het punt onder de muis (in de maten van het ontwerp)
   private wijzen = false;
@@ -348,6 +354,12 @@ export class Weergave {
   toon(blokken: Blok3D[], kleuren: Record<string, string> = {}, beweging?: Beweging, zijden?: Zijdekleuren, scharnierWeergave?: ScharnierWeergave): void {
     this.laatste = { blokken, kleuren, ...(beweging ? { beweging } : {}), ...(zijden ? { zijden } : {}), ...(scharnierWeergave ? { scharnierWeergave } : {}) };
     this.scharnierAan = scharnierWeergave?.aan ?? false;
+    // SG3 (0.9.6, stap D; V580): de greep (het bolletje) hoort bij een pen, lus of lusje onder de muis: is dat deel er niet
+    // meer (een ander ontwerp geopend, het lusje weg), dan is de greep ook weg
+    if (this.greep.visible && !blokken.some((b) => b.id === this.greepBlok && b.sleep)) {
+      this.greep.visible = false;
+      this.greepBlok = null;
+    }
     for (const groep of [this.model, this.deksel]) {
       for (const kind of [...groep.children]) {
         if (kind === this.deksel) continue;
@@ -388,7 +400,10 @@ export class Weergave {
     // H30, OP7: een plaat met een gat (blokken van één stuk) krijgt één omtrek, zonder naad
     const stukLijnen = metPlat.some((b) => b.stuk !== undefined) ? stukRanden(metPlat) : new Map<string, [Vec3, Vec3][]>();
     for (const b of metPlat) {
-      const maat = new THREE.Vector3(b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]);
+      // ZN2 (0.9.6, stap D; V577): een arm van de zwenkniveaus staat schuin: 3D tekent zijn echte doos (`vorm`, AZ7), niet
+      // de omvattende doos. Alleen de armen: elk ander blok met een vorm blijft zoals het was (G22)
+      const echt = eigenDoos(b);
+      const maat = echt ? new THREE.Vector3(...echt.maat) : new THREE.Vector3(b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]);
       const geometrie = b.prisma ? Weergave.prisma(b) : new THREE.BoxGeometry(maat.x, maat.y, maat.z);
       // Kleur van het papier van de laag; zonder papier grijsbord grijs (H6).
       // B5: een uitzondering (eigen maat) en een vrij onderdeel vallen op
@@ -435,6 +450,11 @@ export class Weergave {
         (b.min[1] + b.max[1]) / 2,
         (b.min[2] + b.max[2]) / 2,
       );
+      if (echt) {
+        // het midden van de eigen doos in de wereld, en haar draaiing op het deel
+        deel.position.set(...echt.midden);
+        deel.quaternion.copy(echt.draai);
+      }
       // SZ2: een strook volgt zijn plaat
       boom.plaats(b, deel);
       if (lussen.has(b.id) || plat.has(b.id)) this.lusDelen.push({ deel, plat: plat.has(b.id) });
@@ -471,6 +491,7 @@ export class Weergave {
     this.zetDekselStand();
     this.zetOpen(this.openStand);
     for (const [id, f] of Object.entries(this.ladeStand)) this.zetLade(id, f);
+    this.zetAf(this.af);
     this.tekenGrepen();
     this.zetRood(this.rood);
     this.zetGekozen(this.gekozen);
@@ -658,6 +679,28 @@ export class Weergave {
     this.vraagTeken();
   }
 
+  /** TO2 (a), V565 (0.9.6, stap D; V577): de bewegingen (lades) die af zijn: uit beeld en niet aan te klikken. */
+  private af: string[] = [];
+
+  /**
+   * TO2 (a), V565 (0.9.6, stap D; V577): het deksel van de toren (en een dekseltje of een valse bodem) is na zijn fase af:
+   * zodra een latere fase begint, is het uit beeld (de kern: `afInStand`; KB5 telt het dan ook niet meer mee).
+   */
+  zetAf(ids: string[]): void {
+    this.af = ids;
+    const set = new Set(ids);
+    for (const [id, x] of this.ladeGroepen) {
+      x.groep.visible = !set.has(id);
+      if (x.tegen) x.tegen.visible = !set.has(id);
+    }
+    this.vraagTeken();
+  }
+
+  /** De bewegingen die uit beeld zijn (voor de rooktest). */
+  afInBeeld(): string[] {
+    return [...this.ladeGroepen].filter(([, x]) => !x.groep.visible).map(([id]) => id);
+  }
+
   /**
    * K7, MU27 (bouwplan 0.8.6, stap L): de doorsnede. Een snijvlak evenwijdig aan de voorwand; wat ervoor ligt, valt weg.
    * 0 = geen doorsnede, 1 = tot de achterwand. Alleen de weergave: geen kern, geen invloed op de handleiding.
@@ -780,7 +823,10 @@ export class Weergave {
       if (!i.object.visible || !(i.object instanceof THREE.Mesh)) continue;
       let o: THREE.Object3D | null = i.object;
       while (o && !this.blokPerId.has(o.name)) o = o.parent;
-      if (o) {
+      // V577: een deel in een groep die af is (het deksel van de toren na zijn fase), is niet aan te klikken
+      let zichtbaar = true;
+      for (let x: THREE.Object3D | null = o; x; x = x.parent) zichtbaar &&= x.visible;
+      if (o && zichtbaar) {
         const index = i.face?.materialIndex;
         const blok = this.blokPerId.get(o.name)!;
         // het punt in de maten van het ontwerp: een deel staat om zijn midden, ook als zijn groep open staat
@@ -1007,6 +1053,7 @@ export class Weergave {
       const b = this.trefSleep(e);
       const w = b?.sleep ? this.blokInWereld(b.id, b.sleep.as) : null;
       this.greep.visible = w !== null;
+      this.greepBlok = w && b ? b.id : null;
       if (w) this.greep.position.copy(w.punt);
       this.renderer.domElement.style.cursor = w ? "grab" : "";
       this.vraagTeken();

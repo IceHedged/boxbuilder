@@ -378,7 +378,8 @@ describe("SI3: het etiketvak", () => {
     // een lade in de voorwand: het bord op de wand ligt over de opening; en andersom: een lade erbij is geweigerd
     const lade = doe(LEEG, { soort: "lade", kant: "voor" }, "0.0.0");
     expect(nee(lade, { soort: "etiketvak", kant: "voor" }, "0.0.0")).toBe("etiketPast");
-    expect(nee(doe(LEEG, { soort: "etiketvak", kant: "voor" }, "0.0.0"), { soort: "lade", kant: "voor" }, "0.0.0")).toBe("etiketPast");
+    // V580: het andere gereedschap noemt het etiketvak dat er is (`etiketInDeWeg`), niet "Kies een kleiner etiketvak"
+    expect(nee(doe(LEEG, { soort: "etiketvak", kant: "voor" }, "0.0.0"), { soort: "lade", kant: "voor" }, "0.0.0")).toBe("etiketInDeWeg");
     // een wand van het vak die geen buitenwand is: het linkervak heeft geen rechterwand buiten
     const twee = doe(LEEG, { soort: "vakken", bewerking: { soort: "vak-erbij", rij: 0 } }, "");
     expect(nee(twee, { soort: "etiketvak", kant: "rechts" }, "0.0.0")).toBe("etiketPast");

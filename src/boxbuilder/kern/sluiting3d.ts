@@ -108,7 +108,13 @@ export function sluitingBlokken(r: TemplateResultaat): Blok3D[] {
 }
 
 /** SG2: het lusje van elke lade (band 6, vrije lengte 25), op halve fronthoogte; plaats uit `lusjes` (SG5). */
-export function lusjeBlokken(r: TemplateResultaat, lusjes: Record<string, number> = {}): Blok3D[] {
+/**
+ * 27.32, V580 (0.9.6, stap D): `plat`: het lusje hangt plat tegen het front (band 0,6 dik, de halve vrije lengte omlaag),
+ * zoals de regel het telt (TO2, LO2: een lusje is 0,6). Bij een doos met meer rompen staat er dicht een wand of een
+ * andere romp vlak voor de lade (1,1 in de toren, 2,2 in de ladetoren): een lusje dat recht vooruit staat, stak daar
+ * in de tekening doorheen. Zonder `plat` (elke doos met één romp): zoals altijd (G22).
+ */
+export function lusjeBlokken(r: TemplateResultaat, lusjes: Record<string, number> = {}, plat = false): Blok3D[] {
   const uit: Blok3D[] = [];
   for (const l of r.lades ?? []) {
     // alleen lades: het deksel van D5 en de kappen van D7 (8.6) schuiven ook, maar hebben geen lusje
@@ -135,6 +141,13 @@ export function lusjeBlokken(r: TemplateResultaat, lusjes: Record<string, number
     maat[breedteAs] = LUSJE.breedte;
     maat[1] = BAND;
     maat[voor] = uitsteek;
+    if (plat) {
+      const hang = Math.min(uitsteek, (front.max[1]! - front.min[1]!) / 2);
+      m[voor] = (teken > 0 ? front.max[voor]! : front.min[voor]!) + (teken * BAND) / 2;
+      m[1] -= hang / 2;
+      maat[voor] = BAND;
+      maat[1] = hang;
+    }
     uit.push({ ...doos(`lusje-${l.id}`, "lusje", front.id, m, maat), sleep: { soort: "lusje", sleutel: l.id, as: breedteAs, begin: front.min[breedteAs]! } });
   }
   return uit;

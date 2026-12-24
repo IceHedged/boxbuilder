@@ -14,7 +14,7 @@ import { LUS } from "./module/gedeeld";
 import { HALVE_MAAN } from "../bouwstenen/uitsparing";
 import { celHaaks, MAGNEET_CEL, vrijeZijde } from "./module/klep";
 import { BASIS, ietsBoven } from "./basis";
-import { inRomp, meerRompen, uitRompOntwerp } from "./rompen";
+import { inRomp, meerRompen, uitRompOntwerp, type InRomp } from "./rompen";
 import { isZwenk, metZwenk, splitpenPast, zwenkFouten, zwenkfoutSleutel, type ZwenkWijziging } from "./zwenk";
 import { splitsRompPad, ZWENK, ZWENK_SPLITPEN } from "./boom";
 import { basisWissel, torenFouten, torenKaderRemedie } from "./toren";
@@ -97,9 +97,15 @@ export type Gereedschap =
   | { soort: "frontplaat"; aan?: boolean; dikte?: number | null }
   | { soort: "magneet"; paar?: "magneet" | "staal"; magneet?: ModuleMagneet["magneet"]; plaats?: { x: number; y: number }[] | null }
   /** GP1, GP5 (bouwplan 0.8.6): de greep van de module in de cel; zonder greep: de volgende in de lijst van GP1. */
-  | { soort: "greep"; greep?: string }
+  /**
+   * GP5 (0.9.6, stap D; V578, O-096-8): `doel`: het deel van de cel waarop de greep werkt (de lade of de losse bak, het
+   * deurtje, het dek), zoals het gereedschap Dikte. Zonder doel: het eerste deel van de cel (lade, deurtje, dek, losse
+   * bak), zoals altijd.
+   */
+  | { soort: "greep"; greep?: string; doel?: GreepDoel }
   /** GP4, MU21 (bouwplan 0.8.6): de maat van de knop van de lade of het dek in de cel; null = vrijgeven (berekend). */
-  | { soort: "knop"; doorsnee?: number | null; hoogte?: number | null }
+  /** GP5 (0.9.6, V578): `doel`: de knop van dat deel; zonder doel: de eerste knop van de cel (lade, deurtje, dek). */
+  | { soort: "knop"; doorsnee?: number | null; hoogte?: number | null; doel?: GreepDoel }
   /** MS5, MS7, MU21 (bouwplan 0.8.6): de speling per zijde van het dek op de cel; null = vrijgeven (de pasregel). */
   | { soort: "dekSpeling"; waarde: number | null }
   /**
@@ -165,6 +171,12 @@ export type Gereedschap =
 /** H27.23, DI5: waar het gereedschap Dikte op werkt (zie `dikteDoel` in bediening.ts). */
 export type DikteDoel = "module" | "drager" | "dek" | "dekDrager" | "deur";
 
+/**
+ * GP5 (0.9.6, stap D; V578): waar het gereedschap Greep en het gereedschap Knop op werken: de module (de lade of de losse
+ * bak), het deurtje of het dek (een klep, een dekseltje of een schuifdeksel). Zie `greepDoelen` in bediening.ts.
+ */
+export type GreepDoel = "module" | "deur" | "dek";
+
 /** MR22: een weigering: de sleutels van de reden en de remedie (nl.json en en.json), met hun waarden. */
 export interface Weigering {
   reden: string;
@@ -211,10 +223,36 @@ const DEKSEL_WEIGERING = { vast: "deksel", bakken: "zwenkDeksel", toren: "torenD
  * weigering, een ander gereedschap of een wissel zonder nieuwe maten: geen melding.
  */
 export function pasToeMeldingen(o: Ontwerp, g: Gereedschap, pad: string): TemplateMelding[] {
-  if (g.soort !== "basis" || isWeigering(pasToe(o, g, pad))) return [];
+  if (g.soort !== "basis") return sierWeg(o, g, pad);
+  if (isWeigering(pasToe(o, g, pad))) return [];
   if (!(meerRompen(o) || BASIS[g.basis].rompen !== "een")) return [];
   const uit = basisWissel(o, g.basis);
   return "weigering" in uit ? [] : uit.meldingen;
+}
+
+/**
+ * 27.31, SI1, SI3 (0.9.6, stap D; V559, V578): een sierkeuze die met een ander gereedschap mee weggaat, wordt gemeld
+ * (niets verandert stil): het etiketvak van een lade als haar frontplaat weggaat (`etiketWeg`), en de vulling van een dek
+ * dat een schuifdeksel, een dicht dek of een valse bodem wordt (`vullingWeg`). De lade of het dek zelf weg (de gum): geen
+ * melding. Een ontwerp zonder die sierkeuze in de cel: niets, en geen tweede berekening.
+ */
+function sierWeg(o: Ontwerp, g: Gereedschap, pad: string): TemplateMelding[] {
+  if ((g.soort !== "frontplaat" && g.soort !== "dek") || pad === "") return [];
+  const niveauOp = (x: Ontwerp): Niveau | undefined => {
+    const z = meerRompen(x) ? inRomp(x, pad) : { ontwerp: x, pad };
+    return z ? celOp(z.ontwerp.modulair ?? STANDAARD_MODULAIR, z.pad)?.niveau : undefined;
+  };
+  const voor = niveauOp(o);
+  const etiket = g.soort === "frontplaat" && ladeIn(voor)?.etiketvak !== undefined;
+  const vulling = g.soort === "dek" && voor?.dek?.vulling !== undefined;
+  if (!etiket && !vulling) return [];
+  const na = pasToe(o, g, pad);
+  if (isWeigering(na)) return [];
+  const nu = niveauOp(na);
+  const lade = ladeIn(nu);
+  if (etiket && lade && lade.etiketvak === undefined) return [{ code: "etiketWeg", waarden: { pad } }];
+  if (vulling && nu?.dek && nu.dek.vulling === undefined) return [{ code: "vullingWeg", waarden: { pad } }];
+  return [];
 }
 
 /**
@@ -239,6 +277,10 @@ function sierWeigering(o: Ontwerp, nieuw: Ontwerp, g: Gereedschap): Weigering | 
   if (g.soort === "basis" || !heeftSier(nieuw)) return undefined;
   const oud = new Set(sierFouten(o).map(sierfoutSleutel));
   const fout = sierFouten(nieuw).find((f) => !oud.has(sierfoutSleutel(f)));
+  // SI3 (0.9.6, stap D; V580): een ANDER gereedschap (een gat, een lade, geen frontplaat meer) dat een etiketvak dat er
+  // al is in de weg zit: de reden noemt dat etiketvak ("Kies een kleiner etiketvak of een andere wand" hoort bij het
+  // plaatsen van het etiketvak zelf, niet bij een gat)
+  if (fout && g.soort !== "etiketvak" && (fout.code === "etiketPast" || fout.code === "etiketBedekt" || fout.code === "etiketFront")) return weiger("etiketInDeWeg", fout.waarden);
   if (fout) return weiger(fout.code, fout.waarden);
   if (g.soort === "voetjes" && nieuw.modulair?.voetjes) {
     const klein = berekenTemplate(nieuw).meldingen.find((x) => x.code === "sier-voetjesKlein");
@@ -309,6 +351,42 @@ function pasToeRomp(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weigerin
   // MR15, SPI1, KT1: het deksel, de klepstop en de acrylspiegel van de basis horen niet bij een toren (de tabel BASIS)
   const r = inRomp(o, pad);
   if (!r) return weiger("rompOnbekend");
+  // MR26, MU15, MU18, ZN1, LO2, TO2 (0.9.6, stap D; V580): Lade of Deurtje zonder kant kiest "de volgende buitenwand die
+  // mag". De wand die de romp alleen aanvaardt (voor), kan door een regel tussen de rompen geweigerd zijn (de armen van de
+  // zwenkniveaus, de dichte wand van de ladetoren, de wand van de andere helft van de toren): dan de volgende kant die het
+  // hele ontwerp aanvaardt. Kan geen kant, dan de eerste weigering (bij de armen met de remedie van een ander vak)
+  if ((g.soort === "lade" || g.soort === "deur") && Object.keys(g).length === 1) {
+    const eerste = inRompToe(o, g, pad, r);
+    if (!isWeigering(eerste)) return eerste;
+    const niveau = celOp(r.ontwerp.modulair ?? STANDAARD_MODULAIR, r.pad)?.niveau;
+    const nu = g.soort === "lade" ? ladeIn(niveau)?.kant : deurIn(niveau)?.kant;
+    const start = nu ? LADE_KANTEN.indexOf(nu) + 1 : 0;
+    for (let i = 0; i < LADE_KANTEN.length; i++) {
+      const kant = LADE_KANTEN[(start + i) % LADE_KANTEN.length]!;
+      if (kant === nu) continue;
+      const uit = inRompToe(o, { ...g, kant }, pad, r);
+      if (!isWeigering(uit)) return uit;
+    }
+    return eerste.reden === "weiger.zwenkArmWand.reden" ? { ...eerste, reden: "weiger.zwenkArmVak.reden", remedie: "weiger.zwenkArmVak.remedie" } : eerste;
+  }
+  return inRompToe(o, g, pad, r);
+}
+
+/** RP1: één gereedschap in zijn romp (`pasToeDoos` op het ontwerp gezien vanuit de romp), daarna de regels tussen de rompen. */
+function inRompToe(o: Ontwerp, g: Gereedschap, pad: string, r: InRomp): Ontwerp | Weigering {
+  void pad;
+  // LO1, LO2 (0.9.6): alleen een NIEUWE fout van de ladetoren weigert (MR22)
+  const ladetorenFout = (nieuw: Ontwerp): Weigering | undefined => {
+    const oud = new Set(ladetorenFouten(o).map((f) => `${f.code}|${f.pad}`));
+    const fout = ladetorenFouten(nieuw).find((f) => !oud.has(`${f.code}|${f.pad}`));
+    return fout ? { ...weiger(fout.code, fout.waarden), ...(fout.remedie ? { remedie: fout.remedie } : {}) } : undefined;
+  };
+  // ZN1, ZN2 (0.9.6): alleen een NIEUWE fout van de zwenkniveaus weigert (MR22)
+  const zwenkFout = (nieuw: Ontwerp): Weigering | undefined => {
+    const oud = new Set(zwenkFouten(o).map(zwenkfoutSleutel));
+    const fout = zwenkFouten(nieuw).find((f) => !oud.has(zwenkfoutSleutel(f)));
+    return fout ? weiger(fout.code, fout.waarden) : undefined;
+  };
   const uit = pasToeDoos(r.ontwerp, g, r.pad);
   if (isWeigering(uit)) {
     // TO1: de remedie van een kader in een torenbak. LO3, V570 (herstel na de volledigheidscontrole): alleen in de
@@ -470,7 +548,8 @@ function pasToeEen(o: Ontwerp, g: Gereedschap, pad: string, vastOvernemen: boole
       if (plateauIn(cel.niveau)) return weiger("celPlateau");
       const boven = cel.niveaus[cel.stap.niveau + 1];
       // MU31: in een vak met één niveau en zonder dek werkt Vakken op de ruimte (de app kiest dan de ruimte, pad "")
-      if (!boven && cel.niveaus.length === 1 && !cel.niveau.dek) return weiger("cel");
+      // V578 (0.9.6, stap D; O-096-9): de cel bestaat wel: zij is het hele vak. Een eigen tekst die zegt wat wel kan
+      if (!boven && cel.niveaus.length === 1 && !cel.niveau.dek) return weiger("vakkenCel");
       // DR6, MR27: de cel heeft een vloer: de bodem (niveau 1) of een tussenbodem (DK1: het dek van de cel eronder)
       if (cel.stap.niveau > 0 && !cel.niveaus[cel.stap.niveau - 1]?.dek) return weiger("vloer");
       const leeg = legeRuimte();
@@ -573,10 +652,16 @@ function pasToeEen(o: Ontwerp, g: Gereedschap, pad: string, vastOvernemen: boole
         }
         case "greep": {
           // GP1, GP5: lade: lusje · halve maan · knop; dekseltje en klep: lipje · knop (de losse bak volgt met zijn stap)
-          const lade = ladeIn(cel.niveau);
-          const dek = cel.niveau.dek;
+          // GP5 (0.9.6, V578; O-096-8): met een doel alleen dat deel (de andere delen tellen dan niet); zonder doel het
+          // eerste deel, zoals altijd (G22)
+          const kies = g.doel;
+          const lade = kies && kies !== "module" ? undefined : ladeIn(cel.niveau);
+          const dek = kies && kies !== "dek" ? undefined : cel.niveau.dek;
           // GP1, GP5: deurtje: lipje · knop (na de module, vóór het dek: de volgorde van de gum, MR30)
-          const deur = deurIn(cel.niveau);
+          const deur = kies && kies !== "deur" ? undefined : deurIn(cel.niveau);
+          const bak = kies && kies !== "module" ? undefined : bakIn(cel.niveau);
+          // GP5 (V578): het doel staat niet in de cel
+          if (kies && !(kies === "module" ? lade || bak : kies === "deur" ? deur : dek && dek.soort !== "vast")) return weiger("greepDoel");
           if (!lade && deur) {
             const nu = deur.greep ?? "lipje";
             const greep = g.greep ?? DEK_GREPEN[(DEK_GREPEN.indexOf(nu) + 1) % DEK_GREPEN.length]!;
@@ -827,9 +912,17 @@ function pasToeEen(o: Ontwerp, g: Gereedschap, pad: string, vastOvernemen: boole
             // bovenste en heeft geen hoogte, MA5). Anders blijft het bij de lade (MR30)
             const top = cel.stap.niveau === cel.niveaus.length - 1;
             const kant = ladeIn(cel.niveau)?.kant;
-            if (top && kant && cel.stap.niveau > 0 && ladeIn(cel.niveaus[cel.stap.niveau - 1])?.kant === kant && getelNiveaus(o, m, pad, cel.niveaus.length) <= KADERS.niveaus && getelNiveaus(o, nieuw, pad, cel.niveaus.length) > KADERS.niveaus) {
+            // Stap D (V580): "Lade erboven" maakt het niveau en de lade in één stap; de gum op de bovenste lade van de reeks
+            // haalt ze daarom altijd in één stap weg (anders blijft er een dicht, leeg niveau boven de reeks staan dat
+            // nergens meer weg te halen is)
+            const reeksOnder = kant !== undefined && cel.stap.niveau > 0 && ladeIn(cel.niveaus[cel.stap.niveau - 1])?.kant === kant;
+            if (top && reeksOnder) {
               nieuw = wijzigNiveaus(m, pad, (niveaus) => niveaus.slice(0, -1).map((n, j, alle) => (j === alle.length - 1 ? zonder(n, "hoogte") : n)));
             }
+            // LO3, O-096-4 (stap D, V580): de onderste lade van een reeks van drie of meer: zonder haar begint de reeks boven
+            // een dicht, leeg niveau (de bovenplaat van die cel ligt in de opening van de lade erboven, INV7): geweigerd
+            const boven = (d: number) => kant !== undefined && ladeIn(cel.niveaus[cel.stap.niveau + d])?.kant === kant;
+            if (!reeksOnder && boven(1) && boven(2)) return weiger("gumReeksOnder");
           } else if (cel.niveau.deur) {
             // MR30: na de module het deurtje
             nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? zonder(n, "deur") : n)));
@@ -905,9 +998,10 @@ function pasToeEen(o: Ontwerp, g: Gereedschap, pad: string, vastOvernemen: boole
           break;
         case "knop": {
           // GP4, MU21: de knop van de lade (in het front) of van het dekseltje of de klep; alleen bij de greep knop
-          const lade = ladeIn(cel.niveau);
-          const dek = cel.niveau.dek;
-          const deur = deurIn(cel.niveau);
+          // GP5 (0.9.6, V578; O-096-8): met een doel de knop van dat deel; zonder doel de eerste knop van de cel (G22)
+          const lade = g.doel && g.doel !== "module" ? undefined : ladeIn(cel.niveau);
+          const dek = g.doel && g.doel !== "dek" ? undefined : cel.niveau.dek;
+          const deur = g.doel && g.doel !== "deur" ? undefined : deurIn(cel.niveau);
           const eigenaar = lade?.greep === "knop" ? lade : deur?.greep === "knop" ? deur : dek?.greep === "knop" ? dek : undefined;
           if (!eigenaar) return weiger("geenKnop");
           const knop: KnopMaat = { ...eigenaar.knop };
@@ -962,7 +1056,9 @@ function pasToeEen(o: Ontwerp, g: Gereedschap, pad: string, vastOvernemen: boole
   // een steun voor de opening zet, iets in de cel van een deurtje, de cel van haar buitenwand haalt (Vakken) of de rug
   // van een kast voor de opening zet (Basis), wordt geweigerd
   const moduleAl = moduleFouten(o);
-  for (const [cel, w] of moduleFouten(uit)) if (!moduleAl.has(cel)) return w;
+  // LO3, V546 (0.9.6, stap D; V578, O-096-7): de gum op een lade midden in haar reeks laat twee volle openingen met een
+  // leeg niveau ertussen achter (`openingBoven`): de eigen tekst zegt wat wel kan (van boven af weghalen)
+  for (const [cel, w] of moduleFouten(uit)) if (!moduleAl.has(cel)) return g.soort === "gum" && w.reden === "weiger.openingBoven.reden" ? weiger("gumReeks") : w;
   // LN1–LN3, V444–V446 (0.9.5; MR22): de regels van een lade in een losse bak gelden ook na een ander gereedschap (de
   // schuif aan, de greep geen, een vast dek op de bak, het niveau boven de lade weg, een knop …). Wat al zo was, telt niet.
   const bakNa = ladeInBakFouten(uit);
@@ -1010,7 +1106,9 @@ function getelNiveaus(o: Ontwerp, m: Modulair, pad: string, aantal: number): num
 function metLadeBoven(o: Ontwerp, m: Modulair, pad: string, vastOvernemen = true): Modulair | Weigering {
   const cel = celOp(m, pad);
   const lade = ladeIn(cel?.niveau);
-  if (!cel || !lade || pad.includes("/")) return weiger("ladeBovenElkaar");
+  // B9 (V578, O-096-7): een reeks lades boven elkaar staat alleen in een vak van de doos zelf: een eigen tekst
+  if (cel && lade && pad.includes("/")) return weiger("ladeBovenBak");
+  if (!cel || !lade) return weiger("ladeBovenElkaar");
   // de bovenste lade van de reeks: de opeenvolgende niveaus met een lade aan dezelfde kant
   let top = cel.stap.niveau;
   while (ladeIn(cel.niveaus[top + 1])?.kant === lade.kant) top++;

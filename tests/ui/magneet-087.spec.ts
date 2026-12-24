@@ -22,8 +22,11 @@ test("MU40, MT37: Basis Magneetdoos → Lade voor → de magneten staan boven de
   await nieuwOntwerp(page, "modulair", "leeg");
   await toonVenster(page, "Opbouw");
 
-  // MU40: drie chips; Bak staat aan
-  await expect(page.locator("[data-basis]")).toHaveCount(3);
+  // MU40: Bak · Scharnierdoos · Magneetdoos; 27.31, V574 (0.9.6, stap D): en Toren · Ladetoren · Zwenkniveaus; Bak staat aan
+  await expect(page.locator("[data-basis]")).toHaveCount(6);
+  await expect(basis(page, "toren")).toHaveText("Toren");
+  await expect(basis(page, "ladetoren")).toHaveText("Ladetoren");
+  await expect(basis(page, "zwenk")).toHaveText("Zwenkniveaus");
   await expect(basis(page, "bak")).toHaveText("Bak");
   await expect(basis(page, "scharnier")).toHaveText("Scharnierdoos");
   await expect(basis(page, "magneet")).toHaveText("Magneetdoos");

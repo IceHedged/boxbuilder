@@ -56,6 +56,20 @@ export interface SteunPlaats {
   mal?: number;
 }
 
+/**
+ * MU9 (0.9.6, stap D; V577): een losse bak in een romp (RP1), in de dichte stand: zijn pad (met de naam van de romp), zijn
+ * karton, het voorvoegsel van de ids van zijn romp ("" = geen tilde in het id), de bovenrand van zijn romp en de id van
+ * zijn eigen beweging (een bak met een lade, LN2).
+ */
+export interface RompBak {
+  pad: string;
+  min: Vec3;
+  max: Vec3;
+  voor: string;
+  rand: number;
+  beweging: string;
+}
+
 /** H27, MR24: een losse bak in de samenvoeging "bak passen". */
 export interface BakPlaats {
   /** De blokken van dit exemplaar (alleen de bak zelf). */
@@ -479,6 +493,12 @@ export interface ModulairPlan {
   ladetoren?: LadetorenPlan;
   /** 27.31, ZN1–ZN4 (0.9.6): de berekende gegevens van de zwenkniveaus (alleen bij de basis zwenk). */
   zwenk?: ZwenkPlan;
+  /**
+   * MU9 (0.9.6, stap D; V577): de losse bakken in een doos met meer rompen, op hun plaats in de dichte stand, voor
+   * "Uit elkaar" (`banen`, plaats.ts). `bakken` blijft bij meer rompen leeg (de handleiding bouwt per romp). Ontbreekt =
+   * geen losse bak in een romp (elk ontwerp van vóór 0.9.6, G22).
+   */
+  rompBakken?: RompBak[];
   /** 27.31, TO1, TO2 (0.9.6, stap C deel 3): de berekende gegevens van een toren met inhoud in een bak (alleen dan). */
   toren?: TorenPlan;
 }

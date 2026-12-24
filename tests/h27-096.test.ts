@@ -14,10 +14,11 @@ import { kaderFouten, kleinsteNiveauhoogte, LADE_KADER } from "../src/boxbuilder
 import { losseBakMaten } from "../src/boxbuilder/kern/modulair/losse-bak";
 import { LUCHT } from "../src/boxbuilder/kern/modulair/module/gedeeld";
 import { rompNamen, rompOntwerp, rompSoorten, torenBak, zwenkBak } from "../src/boxbuilder/kern/modulair/rompen";
+import { WAND_MARGE } from "../src/boxbuilder/kern/modulair/romp-bediening";
 import { TOREN_ANDERE_HELFT, vrijeHoogte } from "../src/boxbuilder/kern/modulair/toren";
 import { kb5Van, KB5_GRENS, KB5_STAP } from "../src/boxbuilder/kern/botsing-baan";
 import { invarianten } from "../src/boxbuilder/kern/invarianten";
-import { FRONTPLAAT_DIKTE, VULLING as VULLING_KERN, ZWENK } from "../src/boxbuilder/kern/modulair/boom";
+import { FRONTPLAAT_DIKTE, VOETJES as VOETJES_KERN, VULLING as VULLING_KERN, ZWENK } from "../src/boxbuilder/kern/modulair/boom";
 import { ladetorenMaten, ladetorenStand, ladeUitsteek } from "../src/boxbuilder/kern/modulair/ladetoren";
 import { armAfstand, zwenkFouten, zwenkKleinsteLengte, zwenkMaten, zwenkPlaats, zwenkStand } from "../src/boxbuilder/kern/modulair/zwenk";
 import { omhulling } from "../src/boxbuilder/kern/ruimte";
@@ -31,7 +32,10 @@ import { LAGEN } from "../src/boxbuilder/kern/templates/bakkentoren";
 import { uitslagenPerVlak } from "../src/boxbuilder/kern/bekleding/uitslagen";
 import { handleidingBlokken, handleidingVlakken } from "../src/boxbuilder/kern/handleiding";
 import { voetjesPlaatsen, vullingMaat, vullingVel } from "../src/boxbuilder/kern/modulair/sier";
-import { bewaarAlsModule, leesModules, meldingSleutels, MODULE_BESTAND, MODULE_MAP, MODULE_VERSIE, plaatsModule, type EigenModule } from "../src/boxbuilder/kern/modulair/eigen-module";
+import { bewaarAlsModule, bewaarWeigering, leesModules, meldingSleutels, MODULE_BESTAND, MODULE_MAP, MODULE_NAAM_MAX, MODULE_VERSIE, moduleDoel, plaatsModule, type EigenModule } from "../src/boxbuilder/kern/modulair/eigen-module";
+import { ONLEESBAAR } from "../src/boxbuilder/ui/modulesopslag";
+import { basisKeuzes } from "../src/boxbuilder/kern/modulair/bediening";
+import { RUST_MS } from "../src/boxbuilder/ui/studio/handleidingcontrole";
 import nlTeksten from "../src/i18n/nl.json";
 
 describe("27.31 en 27.32: opbouw, stand 0.9.6, besluiten en G25", () => {
@@ -2043,5 +2047,139 @@ describe("27.32: de besluiten V548, V549, V551–V553 en V569–V572 (stap C, vo
     expect(r.buitenmaat.breedte).toBe(169.8);
     const om = omhulling(r.blokken.filter((b) => b.materiaal === "karton"));
     expect(rij("V571")).toContain(`De blokken meten ${g(Math.round((om.max[2] - om.min[2]) * 10) / 10)}`);
+  });
+});
+
+// 27.32, V574–V576 (stap D, voorlopig): de bediening van de nieuwe basissen. De kolommen "Getal" en "Regel", en elk
+// getal, elke code en elke tekst in de rij tegen de echte kern en de teksten. De bediening zelf: tests/h27-096-bediening.
+describe("27.32: de besluiten V574–V580 (stap D, voorlopig)", () => {
+  const heel = readFileSync("docs/Boxbuilder – bekleedregels kartonnage.md", "utf8");
+  const h2732 = heel.slice(heel.indexOf("### 27.32"));
+  const rij = (v: string) => h2732.split(/\r?\n/).find((r) => r.startsWith(`| ${v} |`)) ?? "";
+  const cellen = (v: string) => rij(v).split("|").map((x) => x.trim());
+  const nl = nlTeksten as Record<string, string>;
+  const zin = (sleutel: string) => nl[sleutel]!.replace(/\.$/, "");
+  it("de kolommen Getal en Regel; de stand 0.9.6 noemt V574–V580 als voorlopig uit stap D", () => {
+    const verwacht: [string, string, string][] = [
+      ["V574", "6 chips", "RP1, RP6, TO1, ZN1, LO1, LO3"],
+      ["V575", "2; 0,42; hb 44", "ZN2, RP4"],
+      ["V576", "400 ms; 60–150 ms", "RP4, TO2, ZN2, LO2"],
+      ["V577", "60 %; 86; 85,5 × 15 × 2; Ø + 4 × 1,5; 16; 12; 1,39", "RP3, RP4, TO2, ZN2, ZN3, LO2, MU9"],
+      ["V578", "3 doelen; 12 s", "SI1, SI2, SI3, LO3, GP5, MU31"],
+      ["V579", "80 tekens; 3 nieuwe codes", "EG1, EG2, EG3"],
+      ["V580", "15; 3", "RP1, RP5, RP6, TO2, ZN2, LO3, SI3, MU15"],
+    ];
+    for (const [v, getalVan, regel] of verwacht) {
+      expect(cellen(v)[2], v).toMatch(/^Stap D; voorlopig[.;]/);
+      expect([cellen(v)[3], cellen(v)[4]], v).toEqual([getalVan, regel]);
+    }
+    expect(heel.split(/\r?\n/).find((r) => r.startsWith("**Stand 0.9.6**"))).toContain("V574–V580 voorlopig uit stap D");
+  });
+  it("V580: de teksten van de nieuwe weigeringen staan letterlijk in de rij; de marge van de wand tegen de kern", () => {
+    const r = rij("V580");
+    for (const code of ["zwenkArmVak", "gumReeksOnder", "etiketInDeWeg"]) expect(r, code).toContain(`(\`${code}\`: "${nl[`weiger.${code}.reden`]} ${nl[`weiger.${code}.remedie`]}")`);
+    expect(r).toContain(`tot ${WAND_MARGE} mm buiten de cel`);
+    expect(r).toContain(`"${nl["box.zwenk.hb"]}, ${nl["box.zwenk.splitpen"]}"`);
+  });
+  it("V578: de teksten van de sierkeuzes, de meldingen en de nieuwe weigeringen staan letterlijk in de rij; de getallen tegen de kern", () => {
+    const r = rij("V578");
+    for (const s of ["box.vulling", "box.voetjes", "box.etiket", "box.lade.bovenElkaar", "box.greep.van"]) expect(r, s).toContain(`"${nl[s]}"`);
+    expect(r).toContain(`${nl["box.voetjes.geen"]} · ${nl["box.voetjes.blokjes"]} · ${nl["box.voetjes.gekocht"]}`);
+    for (const m of ["vullingWeg", "etiketWeg"]) expect(r, m).toContain(`(\`${m}\`: "${nl[`melding.${m}`]}")`);
+    for (const w of ["ladeBovenBak", "gumReeks", "greepDoel", "vakkenCel"]) expect(r, w).toContain(`\`${w}\`: "${nl[`weiger.${w}.reden`]} ${nl[`weiger.${w}.remedie`]}"`);
+    expect(r).toContain(`houdt "${nl["weiger.cel.reden"]}"`);
+    // de drie doelen van Greep en Knop: zoals de kern ze kent
+    const doelen = ["module", "deur", "dek"] as const;
+    for (const d of doelen) expect(r, d).toContain(`\`${d}\``);
+    expect(doelen.length).toBe(3);
+    // de standaarden die de rij noemt
+    expect(r).toContain(`(${VULLING_KERN.dikte} berekend, ${VULLING_KERN.min} tot en met ${VULLING_KERN.max})`);
+    expect(r).toContain(`(${VOETJES_KERN.gekocht.doorsnee} × ${VOETJES_KERN.gekocht.hoogte} berekend)`);
+    // 12 s: zo lang staat de melding bij de muis (de Studio)
+    expect(r).toContain("De melding staat 12 s bij de muis");
+    expect(readFileSync("src/boxbuilder/ui/studio/Studio.svelte", "utf8")).toContain("sierKlok = setTimeout(() => (sierMelding = null), 12000)");
+    // een doel dat niet in de cel staat, weigert de kern met de code van de rij
+    expect(pasToe(voorbeeld("leeg"), { soort: "greep", greep: "knop", doel: "deur" }, "0.0.0")).toMatchObject({ reden: "weiger.greepDoel.reden" });
+  });
+  it("V579: de teksten van de eigen modules staan letterlijk in de rij; de grens van de naam en de codes tegen de kern en de opslag", () => {
+    const r = rij("V579");
+    for (const s of ["box.module.bewaar", "box.module.bibliotheek", "box.venster.modules", "box.module.importeren", "box.module.exporteerAlles", "box.module.import.niets", "box.module.exportNaam"]) expect(r, s).toContain(`"${nl[s]}"`);
+    for (const s of ["box.module.hernoemen", "box.module.exporteren", "box.module.weghalen"]) expect(r, s).toContain(nl[s]!);
+    expect(r).toContain(`(nieuwe code \`moduleKies\`: "${nl["weiger.moduleKies.reden"]} ${nl["weiger.moduleKies.remedie"]}")`);
+    expect(r).toContain(`("${nl["box.module.import.meer"]!.replace("{n}", "2")}")`);
+    expect(r).toContain(`("${nl["box.module.onleesbaarBewaard"]!.replace("{naam}", "…")}")`);
+    expect(r).toContain(`("… ${nl["box.module.wegVraag"]!.replace('"{naam}" ', "")}"`);
+    // elke code die de rij noemt, heeft een reden en een remedie (nl)
+    for (const w of ["moduleKies", "moduleLeeg", "moduleNieuwer", "moduleNaam", "moduleOpslag", "moduleExport", "moduleImport"]) {
+      expect(r, w).toContain(`\`${w}\``);
+      for (const deel of ["reden", "remedie"]) expect(nl[`weiger.${w}.${deel}`], `${w} ${deel}`).toBeTruthy();
+    }
+    expect(nl["melding.moduleNietGelezen.reden.opslag"]).toBeTruthy();
+    expect(r).toContain("`melding.moduleNietGelezen.reden.opslag`");
+    // 80 tekens: de langste naam van de kern; de naam van het bewaarde bestand: die van de opslag
+    expect(r).toContain(`ten hoogste ${MODULE_NAAM_MAX} tekens`);
+    expect(r).toContain(`\`${ONLEESBAAR}\``);
+    // zonder cel weigert de kern met de code van de rij; de melding basisMaat komt bij het plaatsen niet voor
+    expect(bewaarWeigering(voorbeeld("leeg"), null)).toMatchObject({ reden: "weiger.moduleKies.reden" });
+    const bak = bewaarAlsModule(voorbeeld("naaidoos"), "0.0.1", "Bak met lussen") as { module: EigenModule };
+    expect(moduleDoel(voorbeeld("leeg"), ["0.0.0"], null)).toBe("0.0.0");
+    expect("reden" in (plaatsModule(voorbeeld("leeg"), bak.module, "0.0.0") as object)).toBe(false);
+    // in src-tauri is niets veranderd: de rechten die de rij noemt, staan er
+    const rechten = readFileSync("src-tauri/capabilities/default.json", "utf8");
+    for (const x of ["dialog:allow-open", "dialog:allow-save", "$DOCUMENT/Bound/**"]) expect(rechten, x).toContain(x);
+  });
+  it("V574: zes chips in de volgorde van de tabel; de teksten van de invoer en van de weigering staan letterlijk in de rij", () => {
+    const namen = basisKeuzes(voorbeeld("leeg")).map((k) => nl[`box.cel.basis.${k.waarde}`]!);
+    expect(namen.length).toBe(6);
+    expect(rij("V574")).toContain(`zes chips: ${namen.join(" · ")} (eerder drie`);
+    expect(rij("V574")).toContain(`(\`basisRompen\`: "${nl["weiger.basisRompen.reden"]} ${nl["weiger.basisRompen.remedie"]}")`);
+    for (const s of ["box.zwenk.hb", "box.zwenk.splitpen", "box.ladetoren.dm", "box.ladetoren.lade", "box.ladetoren.sluiting", "box.romp.werk", "box.romp.alleen", "box.lade.bovenElkaar", "box.gr.lade"]) expect(rij("V574"), s).toContain(`"${nl[s]}"`);
+    expect(rij("V574")).toContain(`("${nl["segment.zwenkLinks"]}", "${nl["segment.rompRechts"]}")`);
+    // het pad van RP1 in de rij is een echt pad
+    expect(rompNamen(voorbeeldRomp("toren"))).toContain("laag2");
+    expect(rij("V574")).toContain("`laag2~0.0.0`");
+  });
+  /** Het voorbeeld Zwenkdoos met een deurtje in de buitenwand van de zwenkbak links, zoals uit een bestand (niet gekeurd). */
+  const metDeur = (hb: number | null, deur: object): Ontwerp => {
+    const o = JSON.parse(JSON.stringify(pasToe(voorbeeldRomp("zwenk"), { soort: "deur", kant: "links" } as Gereedschap, "zwenkLinks~0.0.0"))) as Ontwerp;
+    Object.assign(o.modulair!.rompen!.zwenkLinks!.ruimte.inhoud["0.0"]![0]!.deur!, deur);
+    return hb === null ? o : (pasToe(o, { soort: "zwenk", hb } as unknown as Gereedschap, "") as Ontwerp);
+  };
+  it("V575: de code zwenkDeurKnop met haar teksten; uit een bestand gemeld; KB5: 2 diep bij 41 % (scharnier onder, hb 40)", () => {
+    expect(rij("V575")).toContain(`\`zwenkDeurKnop\` (reden "${zin("weiger.zwenkDeurKnop.reden")}", remedie "${zin("weiger.zwenkDeurKnop.remedie")}")`);
+    expect(rij("V575")).toContain("`zwenk-zwenkDeurKnop`");
+    expect(nl["melding.zwenk-zwenkDeurKnop"]).toContain(nl["weiger.zwenkDeurKnop.remedie"]!);
+    expect(ZWENK.hb).toBe(40);
+    expect(rij("V575")).toContain(`(hb ${ZWENK.hb})`);
+    const r = berekenTemplate(metDeur(null, { scharnier: "onder", greep: "knop" }));
+    expect(r.meldingen.map((m) => m.code)).toContain("zwenk-zwenkDeurKnop");
+    const b = kb5Van(r)!;
+    const diepst = b.reduce((a, x) => (x.diep > a.diep ? x : a));
+    expect([Math.round(diepst.diep * 100) / 100, Math.round(Math.min(...b.map((x) => x.bij)) * 100)]).toEqual([2, 41]);
+    expect(rij("V575")).toContain("(KB5: 2 diep, bij 41 %)");
+  });
+  it("V575: vanaf hb 44 raakt de knop niets meer (bij 43 nog wel); de regel blijft gemeld: zij kijkt niet naar de maten", () => {
+    const hoog = berekenTemplate(metDeur(44, { scharnier: "onder", greep: "knop" }));
+    expect(kb5Van(hoog)).toEqual([]);
+    expect(hoog.meldingen.map((m) => m.code)).toContain("zwenk-zwenkDeurKnop");
+    expect(kb5Van(berekenTemplate(metDeur(43, { scharnier: "onder", greep: "knop" })))!.length).toBeGreaterThan(0);
+    expect(rij("V575")).toContain("vanaf hb 44 niets meer");
+  });
+  it("V575: met een lipje, of met het scharnier links: geen melding en KB5 0", () => {
+    for (const deur of [{ scharnier: "onder", greep: "lipje" }, { scharnier: "links", greep: "knop" }]) {
+      const goed = berekenTemplate(metDeur(null, deur));
+      expect(goed.meldingen.map((m) => m.code), JSON.stringify(deur)).not.toContain("zwenk-zwenkDeurKnop");
+      expect(kb5Van(goed), JSON.stringify(deur)).toEqual([]);
+    }
+    expect(rij("V575")).toContain("Met een lipje, of met het scharnier links of rechts, mag het (KB5: 0)");
+  });
+  it("V576: de rust van 400 ms; de teksten van de melding staan letterlijk in de rij; een deel heet naar de stuklijst", () => {
+    expect(RUST_MS).toBe(400);
+    expect(rij("V576")).toContain(`na de rust van ${RUST_MS} ms`);
+    const [kop, staart] = nl["box.melding.botsing"]!.split("{a} en {b} ");
+    expect(kop).toBe("");
+    expect(rij("V576")).toContain(`"… en … ${staart!.replace("{diep}", "…").replace("{bij}", "…")}"`);
+    expect(rij("V576")).toContain(`("${nl["box.melding.botsingTijd"]!.replace("{ms}", "…")}")`);
+    expect(rij("V576")).toContain(`("${nl["box.romp.zwenkLinks"]} · ${nl["deel.AZ"]} (AZ)")`);
   });
 });

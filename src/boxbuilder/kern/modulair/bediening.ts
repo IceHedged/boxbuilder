@@ -5,14 +5,15 @@ import { schotDikte, schotHoogte } from "../bouwstenen/schotten";
 import { vakMaten, vakRechthoeken } from "../bouwstenen/vakindeling";
 import { P, standaardInstellingen, type Ontwerp } from "../ontwerp";
 import type { SegmentResultaat, TemplateResultaat } from "../templates/type";
-import { BAK_GREPEN, bakGreep, bakIn, celOp, DEK_GREPEN, dekGrepen, deurIn, DRAGERS, DRAGERSOORTEN, FRONTPLAAT_DIKTE, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, STANDAARD_MODULAIR, type Dek, type DekSoort, type DragerSoort, type DeurScharnier, type DragerZijden, type Kant, type KlepStop, ruimteOp, plateauIn, type VrijGat } from "./boom";
+import { BAK_GREPEN, bakGreep, bakIn, celOp, DEK_GREPEN, dekGrepen, deurIn, DRAGERS, DRAGERSOORTEN, ETIKET, FRONTPLAAT_DIKTE, LADE_GREPEN, LADE_KANTEN, ladeIn, legeRuimte, STANDAARD_MODULAIR, VOETJES, VULLING, type Dek, type DekSoort, type Etiketvak, type DragerSoort, type DeurScharnier, type DragerZijden, type Kant, type KlepStop, ruimteOp, plateauIn, type VrijGat } from "./boom";
 import { cellenVan, gatVoorstel } from "./cellen";
 import { BASIS, BASISSEN, ietsBoven, type Basis } from "./basis";
 import { PLATEAU_REGELS, type PlateauMaten } from "./module/plateau";
 import type { Voorwerp } from "../bouwstenen/uitsnede";
 import { MAGNEET_LIJST } from "../bouwstenen/magneet";
 import { KLEPSTOP } from "../bouwstenen/lint";
-import { isWeigering, pasToe, type DikteDoel, type Gereedschap, type Weigering } from "./gereedschap";
+import { isWeigering, pasToe, type DikteDoel, type Gereedschap, type GreepDoel, type Weigering } from "./gereedschap";
+import { etiketPlannen } from "./sier";
 import type { ModulairPlan } from "./modules";
 import { ladePlanken } from "./plaats";
 import type { Stand } from "../stand";
@@ -44,20 +45,23 @@ export function ladeKanten(o: Ontwerp, pad: string): Keuze<Kant>[] {
 
 /**
  * LO3, V546 (0.9.6): de keuze Lade "boven elkaar" op de lade in de cel `pad` (een cel van de doos): het niveau en de lade
- * in één stap, grijs met de reden van `pasToe`. Geen lade in de cel (of een cel in een bak of lade): undefined.
+ * in één stap, grijs met de reden van `pasToe`. Geen lade in de cel: undefined.
  */
 export function ladeBovenKeuze(o: Ontwerp, pad: string): Keuze<"boven"> | undefined {
-  if (pad.includes("/") || !ladeIn(celOp(modulair(o), pad)?.niveau)) return undefined;
+  // V578 (stap D, O-096-7): een lade in een losse bak: de chip staat er, grijs met de eigen reden (`ladeBovenBak`)
+  if (!ladeIn(celOp(modulair(o), pad)?.niveau)) return undefined;
   return keuze(o, pad, "boven", false, { soort: "lade", boven: true });
 }
 
-/** MA2, MU40 (bouwplan 0.8.7): de keuzes van de basisdoos: Bak · Scharnierdoos · Magneetdoos, grijs met de reden (MG19). */
+/**
+ * MA2, MU40 (bouwplan 0.8.7): de keuzes van de basisdoos: Bak · Scharnierdoos · Magneetdoos, grijs met de reden (MG19).
+ * 27.31, TO1, ZN1, LO1, RP6 (0.9.6, stap D; V574): ook Toren · Ladetoren · Zwenkniveaus: elke basis uit de tabel BASIS,
+ * in haar volgorde (RP2, V517). Een basis die niet kan (`basisRompen`: de andere rompen hebben nog inhoud): grijs met de
+ * reden en de remedie.
+ */
 export function basisKeuzes(o: Ontwerp): Keuze<Basis>[] {
   const nu = modulair(o).basis;
-  // RP2 (V517): de basissen uit de tabel BASIS, in haar volgorde
-  // 27.31, TO1 (0.9.6, stap C): de basissen met meer rompen (de toren) hebben nog geen chip: de bediening is stap D. Zij
-  // staan in de tabel en in de kern (`pasToe` met het gereedschap Basis); MU40 houdt zijn drie chips
-  return BASISSEN.filter((b) => BASIS[b].rompen === "een" || b === nu).map((b) => keuze(o, "", b, nu === b, { soort: "basis", basis: b }));
+  return BASISSEN.map((b) => keuze(o, "", b, nu === b, { soort: "basis", basis: b }));
 }
 
 /**
@@ -193,7 +197,10 @@ export function klepGereedschap(o: Ontwerp, pad: string, soort: DekSoort, kant?:
   const scharnier = soort === "klep" ? (kant ?? (nu?.soort === "klep" ? nu.kant : undefined)) : undefined;
   const schuifkant = soort === "schuif" ? (kant ?? (nu?.soort === "schuif" ? nu.kant : undefined)) : undefined;
   const extra: Partial<Dek> = soort === "schuif" ? { greep: blijft.greep, knop: blijft.knop, straal: greepBlijft === "duim" ? nu?.straal : undefined } : { ...blijft, ...(soort === "klep" && nu?.soort === "klep" ? { klepstop: nu.klepstop } : {}) };
-  const dek: Dek = { soort, ...Object.fromEntries(Object.entries(extra).filter(([, w]) => w !== undefined)), ...(scharnier && scharnier !== "achter" ? { kant: scharnier } : {}), ...(schuifkant ? { kant: schuifkant } : {}) };
+  // SI1 (0.9.6, stap D; V578): klep ↔ dekseltje (en een klep met een andere scharnierzijde) houdt de vulling: beide
+  // dragen haar. Naar een schuifdeksel, een dicht dek of een valse bodem gaat zij mee weg (V559; de app meldt het)
+  const vulling = nu?.vulling !== undefined && (nu.soort === "klep" || nu.soort === "los") && (soort === "klep" || soort === "los") ? { vulling: nu.vulling } : {};
+  const dek: Dek = { soort, ...Object.fromEntries(Object.entries(extra).filter(([, w]) => w !== undefined)), ...vulling, ...(scharnier && scharnier !== "achter" ? { kant: scharnier } : {}), ...(schuifkant ? { kant: schuifkant } : {}) };
   // H27.27, SPI1 (herstel na nakijken): klep ↔ dekseltje houdt de acrylspiegel (beide dragen haar), behalve als zij dan
   // niet past (spiegelKnop, spiegelRand: een kader, MR22); dan valt zij weg en lukt de wissel, zoals het venster
   if (nu?.acrylspiegel && (nu.soort === "klep" || nu.soort === "los") && (soort === "klep" || soort === "los")) {
@@ -272,21 +279,65 @@ const greepProef: Weigering = { reden: "weiger.greepProef.reden", remedie: "weig
  * dek: lipje · knop; losse bak: lussen · duimuitsparing · geen). Zoals `pasToe` (GP5): eerst de lade, dan het deurtje,
  * dan het dek, dan de losse bak.
  */
-export function greepKeuzes(o: Ontwerp, pad: string, proef = false): Keuze[] {
+export function greepKeuzes(o: Ontwerp, pad: string, proef = false, doel?: GreepDoel): Keuze[] {
   const n = celOp(modulair(o), pad)?.niveau;
+  // GP5 (0.9.6, V578; O-096-8): met een doel de greep van dat deel. Het eerste deel van de cel krijgt geen doel in zijn
+  // gereedschap: dat is dezelfde keuze als vóór 0.9.6 (G22)
+  const delen = greepDoelen(o, pad);
+  const kies = doel !== undefined && delen.some((d) => d.doel === doel) && delen[0]!.doel !== doel ? doel : undefined;
+  const lade = kies && kies !== "module" ? undefined : ladeIn(n);
+  const deur = kies && kies !== "deur" ? undefined : deurIn(n);
+  // H27.25, VZ3: een valse bodem heeft geen greep (het lusje)
+  const dek = (!kies || kies === "dek") && n?.dek && n.dek.soort !== "vast" && n.dek.soort !== "vals" ? n.dek : undefined;
+  // GP1 (stap K): de losse bak: lussen · duimuitsparing · geen (na het dek: de volgorde van pasToe)
+  const bak = kies && kies !== "module" ? undefined : bakIn(n);
+  const [lijst, nu]: [readonly string[], string] | [[], ""] = lade ? [LADE_GREPEN, lade.greep ?? "lusje"] : deur ? [DEK_GREPEN, deur.greep ?? "lipje"] : dek ? [dekGrepen(dek.soort), dek.greep ?? "lipje"] : bak ? [BAK_GREPEN, bakGreep(bak)] : [[], ""];
+  return lijst.map((g) => keuze(o, pad, g, g === nu, { soort: "greep", greep: g, ...(kies ? { doel: kies } : {}) }, !proef && GREPEN_PROEF.includes(g) ? greepProef : undefined));
+}
+
+/** GP5 (0.9.6, V578): een deel van de cel met een greep: het doel van Greep en Knop, en wat het is (voor de naam van de chip). */
+export interface GreepDeel {
+  doel: GreepDoel;
+  deel: "lade" | "deur" | "dek" | "bak";
+}
+
+/**
+ * GP5 (0.9.6, stap D; V578, O-096-8): de delen van de cel met een greep, in de volgorde van `pasToe`: de lade, het
+ * deurtje, het dek (een klep, een dekseltje of een schuifdeksel), de losse bak. Het eerste is het deel waarop Greep en
+ * Knop zonder doel werken. Eén deel (of geen): de bediening van vóór 0.9.6, zonder keuze.
+ */
+export function greepDoelen(o: Ontwerp, pad: string): GreepDeel[] {
+  const n = celOp(modulair(o), pad)?.niveau;
+  if (!n) return [];
+  const uit: GreepDeel[] = [];
+  if (ladeIn(n)) uit.push({ doel: "module", deel: "lade" });
+  if (deurIn(n)) uit.push({ doel: "deur", deel: "deur" });
+  if (n.dek && n.dek.soort !== "vast" && n.dek.soort !== "vals") uit.push({ doel: "dek", deel: "dek" });
+  if (bakIn(n) && !ladeIn(n)) uit.push({ doel: "module", deel: "bak" });
+  return uit;
+}
+
+/**
+ * GP4, GP5 (0.9.6, V578): de knop van de cel: van het deel `doel`, of (zonder doel) de eerste knop van de cel (lade,
+ * deurtje, dek), zoals `pasToe`. `doel` in de uitkomst: het doel voor het gereedschap Knop (undefined = zonder doel, de
+ * eerste knop: het gereedschap van vóór 0.9.6). Geen knop: undefined.
+ */
+export function knopVanCel(o: Ontwerp, pad: string, doel?: GreepDoel): { knop: Dek["knop"]; doel?: GreepDoel } | undefined {
+  const n = celOp(modulair(o), pad)?.niveau;
+  if (!n) return undefined;
   const lade = ladeIn(n);
   const deur = deurIn(n);
-  // H27.25, VZ3: een valse bodem heeft geen greep (het lusje)
-  const dek = n?.dek && n.dek.soort !== "vast" && n.dek.soort !== "vals" ? n.dek : undefined;
-  // GP1 (stap K): de losse bak: lussen · duimuitsparing · geen (na het dek: de volgorde van pasToe)
-  const bak = bakIn(n);
-  const [lijst, nu]: [readonly string[], string] | [[], ""] = lade ? [LADE_GREPEN, lade.greep ?? "lusje"] : deur ? [DEK_GREPEN, deur.greep ?? "lipje"] : dek ? [dekGrepen(dek.soort), dek.greep ?? "lipje"] : bak ? [BAK_GREPEN, bakGreep(bak)] : [[], ""];
-  return lijst.map((g) => keuze(o, pad, g, g === nu, { soort: "greep", greep: g }, !proef && GREPEN_PROEF.includes(g) ? greepProef : undefined));
+  const delen: [GreepDoel, { greep?: string; knop?: Dek["knop"] } | undefined][] = [["module", lade], ["deur", deur], ["dek", n.dek]];
+  const eerste = delen.find(([, x]) => x?.greep === "knop");
+  if (doel === undefined) return eerste ? { knop: eerste[1]!.knop } : undefined;
+  const eigen = delen.find(([d]) => d === doel)?.[1];
+  if (eigen?.greep !== "knop") return undefined;
+  return { knop: eigen.knop, ...(eerste && eerste[0] === doel ? {} : { doel }) };
 }
 
 /** GP5: het gereedschap Greep wisselt de greep van de cel: de volgende keuze die kan, in de volgorde van GP1. */
-export function volgendeGreep(o: Ontwerp, pad: string, proef = false): Gereedschap | undefined {
-  const k = greepKeuzes(o, pad, proef);
+export function volgendeGreep(o: Ontwerp, pad: string, proef = false, doel?: GreepDoel): Gereedschap | undefined {
+  const k = greepKeuzes(o, pad, proef, doel);
   const i = k.findIndex((x) => x.aan);
   for (let j = 1; j < k.length; j++) {
     const x = k[(i + j) % k.length]!;
@@ -668,4 +719,96 @@ export function uitElkaarStand(r: Pick<TemplateResultaat, "lades">, s: Stand): S
   const { bakken, lades } = bakBewegingen(r);
   if (bakken.size === 0) return s;
   return { ...s, lades: Object.fromEntries(Object.entries(s.lades).map(([id, f]) => [id, bakken.has(id) || lades.has(id) ? 0 : f])) };
+}
+
+/**
+ * GP5 (0.9.6, stap D; V578): het doel van Greep voor het blok onder de muis: de lade of de losse bak (module), het
+ * deurtje of het dek waar het blok bij hoort (ook zijn lipje of knop: `volgt`). Een ander blok: undefined (het eerste
+ * deel van de cel, zoals altijd).
+ */
+export function greepDoelVanBlok(r: Pick<TemplateResultaat, "modulair">, id: string, volgt?: string): GreepDoel | undefined {
+  const plan = r.modulair;
+  if (!plan) return undefined;
+  const ids = volgt ? [id, volgt] : [id];
+  const in_ = (blokken: readonly (string | undefined)[]) => blokken.some((b) => b !== undefined && ids.includes(b));
+  if (plan.kleppen?.some((k) => k.exemplaren.some((e) => in_(e.blokken))) || plan.dekken?.some((d) => in_([d.blok]))) return "dek";
+  if (plan.deuren?.some((d) => d.exemplaren.some((e) => in_([...e.blokken, e.aanslag])))) return "deur";
+  if (plan.lades?.some((l) => l.exemplaren.some((e) => in_(e.blokken))) || plan.bakken.some((b) => b.exemplaren.some((e) => in_(e.blokken)))) return "module";
+  return undefined;
+}
+
+// ------------------------------------------------------------------ 27.31, SI1–SI3 (0.9.6, stap D; V578): de sierkeuzes
+
+/**
+ * SI1 (V536, V559): de chip Vulling van de klep of het dekseltje van de cel, of (pad "") van het losse deksel F van de
+ * basis bak; grijs met de reden (`vullingDek`, `vullingGreep`, `vullingVenster`). Met een vulling ook haar dikte
+ * (standaard 3 = berekend; 1 tot en met 5). Een cel zonder dek, of een doos zonder los deksel: null.
+ */
+export function vullingKeuzes(o: Ontwerp, pad: string): { aan: Keuze<"vulling">; dikte?: { waarde: number; vrij: boolean; min: number; max: number } } | null {
+  const m = modulair(o);
+  let huidig: number | undefined;
+  if (pad === "") {
+    huidig = m.vulling;
+    // zonder deksel geen chip (de schakelaar Deksel staat ernaast); een vulling die er nog staat, blijft weg te halen
+    if (BASIS[m.basis].deksel !== "keuze" || (!m.deksel && huidig === undefined)) return null;
+  } else {
+    const dek = celOp(m, pad)?.niveau.dek;
+    if (!dek) return null;
+    huidig = dek.vulling;
+  }
+  const aan = keuze(o, pad, "vulling" as const, huidig !== undefined, { soort: "vulling", aan: huidig === undefined });
+  if (huidig === undefined) return { aan };
+  return { aan, dikte: { waarde: huidig, vrij: huidig !== VULLING.dikte, min: VULLING.min, max: VULLING.max } };
+}
+
+/**
+ * SI2 (V537, V558): de voetjes onder de doos: Geen · Blokjes · Gekocht, grijs met de reden (`voetjesBasis`,
+ * `voetjesKlein`). Bij gekochte voetjes de doorsnee en de hoogte (standaard 10 × 5 = berekend).
+ */
+export function voetjesKeuzes(o: Ontwerp): { soorten: Keuze<"geen" | "blokjes" | "gekocht">[]; maat?: Record<"doorsnee" | "hoogte", { waarde: number; vrij: boolean }> } {
+  const v = modulair(o).voetjes;
+  const nu = v?.soort ?? "geen";
+  const soorten = [
+    keuze(o, "", "geen" as const, nu === "geen", { soort: "voetjes", voetjes: null }),
+    keuze(o, "", "blokjes" as const, nu === "blokjes", { soort: "voetjes", voetjes: { soort: "blokjes" } }),
+    keuze(o, "", "gekocht" as const, nu === "gekocht", { soort: "voetjes", voetjes: v?.soort === "gekocht" ? { ...v } : { soort: "gekocht" } }),
+  ];
+  if (v?.soort !== "gekocht") return { soorten };
+  return { soorten, maat: { doorsnee: { waarde: v.doorsnee ?? VOETJES.gekocht.doorsnee, vrij: v.doorsnee !== undefined }, hoogte: { waarde: v.hoogte ?? VOETJES.gekocht.hoogte, vrij: v.hoogte !== undefined } } };
+}
+
+/** SI3: een etiketvak zoals het nu is: het venster, de rand (de standaard = berekend) en de plaats van het bord (afgeleid of eigen). */
+export interface EtiketStand {
+  venster: { b: number; h: number; vrij: boolean };
+  rand: { waarde: number; vrij: boolean };
+  /** De linkeronderhoek van het bord op de wand of de frontplaat; ontbreekt als het etiketvak niet gebouwd wordt (een melding). */
+  plaats?: { x: number; y: number; vrij: boolean };
+}
+
+/**
+ * SI3 (V538, V559): het etiketvak van de cel. `kanten`: op een wand van het vak (één per cel; een klik op de kant die aan
+ * staat, haalt het weg), grijs met de reden (`etiketPast`, `etiketBedekt`). `front`: op de frontplaat van de lade in de
+ * cel (grijs met `etiketFront` zonder frontplaat); geen lade: geen chip. `wand` en `lade`: het etiketvak dat er is. `romp`:
+ * de naam van de romp (voor de wanden die alleen daar bedekt zijn). Geen cel: null.
+ */
+export function etiketKeuzes(o: Ontwerp, pad: string, romp?: string, vooraf?: { venster?: { b: number; h: number }; rand?: number }): { kanten: Keuze<Kant>[]; front: Keuze<"front"> | null; wand?: EtiketStand & { kant: Kant }; lade?: EtiketStand } | null {
+  const n = celOp(modulair(o), pad)?.niveau;
+  if (!n) return null;
+  const lade = ladeIn(n);
+  const e = n.etiketvak;
+  // SI3 (stap D, V580): `vooraf`: de maten van een etiketvak dat er nog niet is (het venster en de rand vóór het
+  // plaatsen: "Kies een kleiner etiketvak" is dan uit te voeren); het etiketvak dat er is, houdt zijn eigen maten
+  const nieuw = (aan: boolean) => (aan || !vooraf ? {} : { ...(vooraf.venster ? { venster: vooraf.venster } : {}), ...(vooraf.rand !== undefined ? { rand: vooraf.rand } : {}) });
+  const kanten = (["voor", "achter", "links", "rechts"] as const).map((k) => keuze(o, pad, k, e?.kant === k, { soort: "etiketvak", kant: k, ...nieuw(e?.kant === k) }));
+  const front = lade ? keuze(o, pad, "front" as const, lade.etiketvak !== undefined, { soort: "etiketvak", ...nieuw(lade.etiketvak !== undefined) }) : null;
+  const plannen = e || lade?.etiketvak ? etiketPlannen(o, romp).plannen.filter((x) => x.pad === pad) : [];
+  const stand = (x: Pick<Etiketvak, "venster" | "rand" | "plaats">, op: "wand" | "frontplaat"): EtiketStand => {
+    const plan = plannen.find((q) => q.op === op);
+    return {
+      venster: { b: x.venster?.b ?? ETIKET.venster.b, h: x.venster?.h ?? ETIKET.venster.h, vrij: x.venster !== undefined },
+      rand: { waarde: x.rand ?? ETIKET.rand, vrij: x.rand !== undefined },
+      ...(plan ? { plaats: { x: plan.plaats.x0, y: plan.plaats.y0, vrij: x.plaats !== undefined } } : x.plaats ? { plaats: { ...x.plaats, vrij: true } } : {}),
+    };
+  };
+  return { kanten, front, ...(e?.kant ? { wand: { ...stand(e, "wand"), kant: e.kant } } : {}), ...(lade?.etiketvak ? { lade: stand(lade.etiketvak, "frontplaat") } : {}) };
 }

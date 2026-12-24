@@ -1,3 +1,11 @@
+<script lang="ts" module>
+  // RP6 (V521, V569; stap D): de melding van het wisselen van basis (`basisMaat`) blijft staan zolang die basis gekozen
+  // is, ook als de groep dicht en weer open gaat
+  // V580 (stap D): de melding hoort bij de stap van het wisselen: zij staat er tot de volgende wijziging van het ontwerp
+  // (`na`: het ontwerp direct na het wisselen), en volgt de taal (de codes, niet de tekst)
+  let basisMelding = $state<{ basis: string; na: string; meldingen: { code: string; waarden?: Record<string, string | number> }[] } | null>(null);
+</script>
+
 <script lang="ts">
   // H27, bouwplan 0.8.5 MU6: de groepen Basisdoos, Cel en Losse bak in Eigenschappen. Elke wijziging gaat door
   // `pasToe` (MK4, via `doe`): een weigering toont reden en remedie en verandert niets (MB2). Bouwplan 0.8.6, MU17,
@@ -8,15 +16,17 @@
   import { staat } from "../staat.svelte";
   import { t } from "../../../i18n/taal.svelte";
   import { begripVeld } from "../namen";
-  import { celOp, LADE_KANTEN, ladeIn, plateauIn, STANDAARD_MODULAIR } from "../../kern/modulair/boom";
-  import { celMaat } from "../../kern/modulair/plaats";
+  import { LADE_KANTEN, ladeIn, plateauIn, STANDAARD_MODULAIR } from "../../kern/modulair/boom";
   import { BASIS } from "../../kern/modulair/basis";
-  import { draagvlakVan } from "../../kern/modulair/cellen";
   import { knopMaat } from "../../kern/modulair/grepen";
+  import { ETIKET, VOETJES, VULLING } from "../../kern/modulair/boom";
   import { HALVE_MAAN } from "../../kern/bouwstenen/uitsparing";
   import { MAAT_NIVEAU, MAAT_SPELING } from "../../kern/modulair/soorten";
-  import { isWeigering, pasToe, type Gereedschap } from "../../kern/modulair/gereedschap";
-  import { basisKeuzes, dekSchakelaar, deurKeuzes, dragerKeuzes, greepKeuzes, klepGereedschap, klepKeuzes, klepstopKeuzes, ladeBovenKeuze, ladeKanten, losseWandKeuzes, vensterKeuzes, acrylspiegelKeuzes, gatKeuzes, plateauKeuzes, voorwerpKeuzes, frontplaatKeuzes, bakKeuzes, ladePlank, type Keuze } from "../../kern/modulair/bediening";
+  import { isWeigering, pasToe, pasToeMeldingen, type Gereedschap, type GreepDoel } from "../../kern/modulair/gereedschap";
+  import { basisKeuzes, type EtiketStand, type Keuze } from "../../kern/modulair/bediening";
+  import type { Kant } from "../../kern/modulair/boom";
+  // RP1 (0.9.6, stap D; V574): de keuzes in elke romp (een pad met de naam van de romp), gekeurd op het hele ontwerp
+  import { basisInvoer, celIn, celMaat, dekSchakelaar, deurKeuzes, draagvlakVan, dragerKeuzes, greepKeuzes, klepGereedschap, klepKeuzes, klepstopKeuzes, ladeBovenKeuze, ladeKanten, ladesInRomp, losseWandKeuzes, rompKeuzes, vensterKeuzes, acrylspiegelKeuzes, gatKeuzes, plateauKeuzes, voorwerpKeuzes, frontplaatKeuzes, bakKeuzes, ladePlank, vullingKeuzes, voetjesKeuzes, etiketKeuzes, greepDoelen, knopVanCel, ZWENK_HB, type RompNaam } from "../../kern/modulair/romp-bediening";
   import { proefAan } from "../../kern/modulair/register";
   import { weigerTekst } from "../namen";
   import type { Sleutel } from "../../../i18n";
@@ -44,21 +54,42 @@
     probeer({ soort: "gat", gat, index }, pad, t("box.gat"));
   }
 
-  let { deel, cel, doe }: { deel: "basisdoos" | "cel" | "lossebak" | "lade" | "dek" | "deurtje" | "greep" | "inzet" | "plateau"; cel: string | null; doe: (g: Gereedschap, pad: string, naam: string) => boolean } = $props();
+  let { deel, cel, doe, romp = null, kiesRomp, kern = [], gebouwd = null }: { deel: "basisdoos" | "cel" | "lossebak" | "lade" | "dek" | "deurtje" | "greep" | "inzet" | "plateau"; cel: string | null; doe: (g: Gereedschap, pad: string, naam: string) => boolean; romp?: string | null; kiesRomp?: (romp: string) => void;
+    /** V580 (stap D): de meldingen van de kern over de basis zelf (een kader van ZN2: de bakken en de armen zijn niet gebouwd), als tekst. */
+    kern?: string[];
+    /** V580: de rompen die gebouwd zijn (null: alle); een romp die er niet staat, is niet te kiezen. */
+    gebouwd?: string[] | null } = $props();
 
   const PROEF = typeof location === "undefined" ? false : proefAan(location.search);
   /** MB2: de reden van de laatste weigering in deze groep (een grijze chip of een veld buiten de kaders). */
   let fout = $state<string | null>(null);
-  function kies(k: Keuze, pad: string, tekst: string) {
-    if (k.weigering) fout = weigerTekst(k.weigering);
+  /** V574 (2), V580: het veld (of de rij) waar de weigering bij hoort: de reden staat daar direct onder; null: onderaan de groep. */
+  let foutBij = $state<string | null>(null);
+  function kies(k: Keuze, pad: string, tekst: string, bij: string | null = null) {
+    if (k.weigering) (fout = weigerTekst(k.weigering)), (foutBij = bij);
     else if (doe(k.gereedschap, pad, tekst)) fout = null;
   }
   /** Een gereedschap dat niet uit een chip komt: eerst de proef, zodat de reden hier staat (MB2). */
-  function probeer(g: Gereedschap, pad: string, tekst: string) {
+  function probeer(g: Gereedschap, pad: string, tekst: string, bij: string | null = null) {
     const na = pasToe($state.snapshot(o) as Ontwerp, g, pad);
     fout = isWeigering(na) ? weigerTekst(na) : null;
+    foutBij = bij;
     if (!fout) doe(g, pad, tekst);
   }
+  // SI3 (stap D, V580): de maten van een etiketvak dat er nog niet is (per cel; alleen in het paneel, niet in het ontwerp)
+  let etiketVooraf = $state<{ pad: string; venster: { b: number; h: number }; rand: number } | null>(null);
+  const voorafVan = (pad: string) => (etiketVooraf?.pad === pad ? { venster: etiketVooraf.venster, rand: etiketVooraf.rand } : undefined);
+  /** De plaatsen met een eigen regel voor de weigering (`foutOnder`); elke andere weigering staat onderaan de groep. */
+  const BIJ = ["basis", "zwenk-hb", "zwenk-splitpen", "ladetoren-dm", "ladetoren-lade", "ladetoren-ladevak"];
+  /** De weigering van het veld `id` (voor het veld zelf: rood tijdens het typen). */
+  const foutVan = (id: string) => (fout && foutBij === id ? fout : undefined);
+  // V580: een weigering hoort bij de poging: na de volgende wijziging van het ontwerp (hier of elders) is zij weg
+  let ontwerpTekst = "";
+  $effect(() => {
+    const nu = JSON.stringify(o.modulair ?? null) + JSON.stringify(o.parameters);
+    if (ontwerpTekst !== "" && nu !== ontwerpTekst) fout = null;
+    ontwerpTekst = nu;
+  });
 
   const g = (n: number) => getal(taal.huidig, Math.round(n * 100) / 100);
   /** MU35, MU39: een vouwkarton uit de bibliotheek komt eerst in het ontwerp (als papiersoort), dan bij de inzet. */
@@ -77,10 +108,49 @@
   const draagvlak = $derived(cel ? draagvlakVan(o, cel) : []);
   const hoogte = $derived(begripVeld("modulair", MAAT_NIVEAU));
   const speling = $derived(begripVeld("modulair", MAAT_SPELING));
-  const niveau = $derived(cel ? celOp(m, cel)?.niveau : undefined);
+  const niveau = $derived(cel ? celIn(o, cel)?.niveau : undefined);
+  // RP1 (stap D, V574): de rompen waarin gewerkt kan worden (leeg bij een doos met één romp) en de invoer van de basis
+  const rompen = $derived(deel === "basisdoos" ? rompKeuzes(o, romp) : []);
+  const werk = $derived(rompen.find((r) => r.aan));
+  const invoer = $derived(deel === "basisdoos" ? basisInvoer(o) : null);
+  const rompTekst = (n: RompNaam) => vul(t(n.sleutel), { n: String(n.nummer ?? "") });
+  /** RP6 (V521, V569): wisselen van basis: de melding van de kern (`basisMaat`: de maten die hun standaard kregen) blijft in beeld. */
+  function kiesBasis(k: Keuze) {
+    if (k.weigering) {
+      fout = weigerTekst(k.weigering);
+      foutBij = "basis";
+      return;
+    }
+    const meldingen = pasToeMeldingen($state.snapshot(o) as Ontwerp, k.gereedschap, "");
+    if (!doe(k.gereedschap, "", t(`box.cel.basis.${k.waarde}` as Sleutel))) return;
+    fout = null;
+    basisMelding = meldingen.length ? { basis: k.waarde, na: JSON.stringify($state.snapshot(staat.ontwerp)), meldingen: meldingen.map((x) => ({ code: x.code, ...(x.waarden ? { waarden: x.waarden as Record<string, string | number> } : {}) })) } : null;
+  }
+  /** RP6 (V580): een maat in de melding van het wisselen met de naam van haar veld ("Hoogte bakken", "lengte"), niet haar letter. */
+  function maatNaam(naam: string): string {
+    if (invoer?.soort === "zwenk" && naam === "hb") return t("box.zwenk.hb");
+    if (naam === "splitpen") return t("box.zwenk.splitpen");
+    if (naam === "dm") return t("box.ladetoren.dm");
+    const label = begripVeld(o.template, naam).label;
+    return label.startsWith("param.") ? naam : label;
+  }
+  const basisRegels = $derived(
+    basisMelding && basisMelding.basis === m.basis && basisMelding.na === JSON.stringify($state.snapshot(o))
+      ? basisMelding.meldingen.map((x) =>
+          vul(t(`melding.${x.code}` as Sleutel), Object.fromEntries(Object.entries(x.waarden ?? {}).map(([n, w]) => [n, typeof w === "number" ? g(w) : x.code === "basisMaat" && n === "maten" ? String(w).split(", ").map(maatNaam).join(", ") : w]))),
+        )
+      : [],
+  );
   const lade = $derived(ladeIn(niveau));
   const dek = $derived(niveau?.dek);
   const deur = $derived(niveau?.deur);
+  // GP5 (0.9.6, stap D; V578, O-096-8): het deel van de cel waarop Greep en Knop hier werken. Eén deel in de cel: geen
+  // keuze (de groep van vóór 0.9.6). Meer delen: het eerste (zoals altijd), tot de gebruiker een ander kiest
+  let doelKeuze = $state<{ cel: string; doel: GreepDoel } | null>(null);
+  const delen = $derived(deel === "greep" && cel ? greepDoelen(o, cel) : []);
+  const greepDeel = $derived(delen.find((d) => doelKeuze?.cel === cel && d.doel === doelKeuze.doel) ?? delen[0]);
+  /** Het doel voor het gereedschap: undefined voor het eerste deel van de cel (het gereedschap van vóór 0.9.6, G22). */
+  const greepDoel = $derived(greepDeel && greepDeel !== delen[0] ? greepDeel.doel : undefined);
 </script>
 
 {#if deel === "basisdoos"}
@@ -88,9 +158,62 @@
   <div class="rij" role="group" aria-label={t("bb.groep.basisdoos")}>
     <!-- MU40 (bouwplan 0.8.7): drie chips; een keuze die een module breekt (MG19) is grijs met de reden -->
     {#each basisKeuzes(o) as k (k.waarde)}
-      {@render chip(k, "", t(`box.cel.basis.${k.waarde}`), "data-basis")}
+      <!-- TO1, ZN1, LO1, RP6 (0.9.6, stap D; V574): ook Toren · Ladetoren · Zwenkniveaus; `basisRompen` grijs met de reden -->
+      <button type="button" class="chip" class:grijs={!!k.weigering} aria-pressed={k.aan} aria-disabled={k.weigering ? "true" : undefined} data-basis={k.waarde}
+        data-tip={k.weigering ? weigerTekst(k.weigering) : undefined} onclick={() => kiesBasis(k)}>{t(`box.cel.basis.${k.waarde}`)}</button>
     {/each}
   </div>
+  {@render foutOnder("basis")}
+  <!-- RP6 (V521, V569): wat het wisselen veranderde -->
+  {#each basisRegels as regel, i (i)}<p class="melding" role="status" data-basis-melding>{regel}</p>{/each}
+  <!-- ZN2 (V580): een kader van de basis is gebroken (de bakken en de armen zijn niet gebouwd): de reden en de remedie hier, bij de maten -->
+  {#each kern as regel, i (i)}<p class="fout" role="alert" data-basis-kern>{regel}</p>{/each}
+  {#if invoer?.soort === "zwenk"}
+    <!-- ZN1, ZN3 (V525, V529): de hoogte van de zwenkbakken en de doorsnee van de splitpen; door pasToe (één stap) -->
+    <Getalveld id="zwenk-hb" label={t("box.zwenk.hb")} icoon="b-y" begrip="hoogte" tip={t("box.zwenk.hb.tip")} waarde={invoer.hb.waarde} weigering={foutVan("zwenk-hb")}
+      slot={invoer.hb.vrij ? "vrij" : "berekend"} onslot={() => probeer({ soort: "zwenk", hb: invoer.hb.vrij ? null : invoer.hb.waarde }, "", t("box.zwenk.hb"), "zwenk-hb")}
+      onwijzig={(w) => w !== undefined && probeer({ soort: "zwenk", hb: w === ZWENK_HB && !invoer.hb.vrij ? null : w }, "", t("box.zwenk.hb"), "zwenk-hb")} />
+    {@render foutOnder("zwenk-hb")}
+    <Getalveld id="zwenk-splitpen" label={t("box.zwenk.splitpen")} icoon="b-straal" tip={t("box.zwenk.splitpen.tip")} waarde={invoer.splitpen.waarde} groter={false} weigering={foutVan("zwenk-splitpen")}
+      slot={invoer.splitpen.vrij ? "vrij" : "berekend"} onslot={() => probeer({ soort: "zwenk", splitpen: invoer.splitpen.vrij ? null : invoer.splitpen.waarde }, "", t("box.zwenk.splitpen"), "zwenk-splitpen")}
+      onwijzig={(w) => w !== undefined && probeer({ soort: "zwenk", splitpen: w }, "", t("box.zwenk.splitpen"), "zwenk-splitpen")} />
+    {@render foutOnder("zwenk-splitpen")}
+  {:else if invoer?.soort === "ladetoren"}
+    <!-- LO1 (V530–V533): de diepte van het middendeel, de lade onderin en de sluiting over de naad; door pasToe -->
+    <Getalveld id="ladetoren-dm" label={t("box.ladetoren.dm")} icoon="b-z" begrip="breedte" tip={t("box.ladetoren.dm.tip")} waarde={invoer.dm.waarde} weigering={foutVan("ladetoren-dm")}
+      slot={invoer.dm.vrij ? "vrij" : "berekend"} onslot={() => probeer({ soort: "ladetoren", dm: invoer.dm.vrij ? null : invoer.dm.waarde }, "", t("box.ladetoren.dm"), "ladetoren-dm")}
+      onwijzig={(w) => w !== undefined && probeer({ soort: "ladetoren", dm: w }, "", t("box.ladetoren.dm"), "ladetoren-dm")} />
+    {@render foutOnder("ladetoren-dm")}
+    <label class="vink"><input type="checkbox" data-eg-ladetoren-lade checked={invoer.lade.aan} onchange={(e) => { const aan = e.currentTarget.checked; e.currentTarget.checked = invoer.lade.aan; probeer({ soort: "ladetoren", lade: aan ? {} : null }, "", t("box.ladetoren.lade"), "ladetoren-lade"); }} />{t("box.ladetoren.lade")}</label>
+    {@render foutOnder("ladetoren-lade")}
+    {#if invoer.lade.aan}
+      <Getalveld id="ladetoren-ladevak" label={t("box.ladetoren.ladevak")} icoon="b-y" begrip="hoogte" waarde={invoer.lade.hoogte.waarde} weigering={foutVan("ladetoren-ladevak")}
+        slot={invoer.lade.hoogte.vrij ? "vrij" : "berekend"} onslot={() => probeer({ soort: "ladetoren", lade: invoer.lade.hoogte.vrij ? {} : { hoogte: invoer.lade.hoogte.waarde } }, "", t("box.ladetoren.ladevak"), "ladetoren-ladevak")}
+        onwijzig={(w) => w !== undefined && probeer({ soort: "ladetoren", lade: { hoogte: w } }, "", t("box.ladetoren.ladevak"), "ladetoren-ladevak")} />
+      {@render foutOnder("ladetoren-ladevak")}
+    {/if}
+    <label class="vink"><input type="checkbox" data-eg-ladetoren-sluiting checked={invoer.sluiting} onchange={(e) => { const aan = e.currentTarget.checked; e.currentTarget.checked = invoer.sluiting; probeer({ soort: "ladetoren", sluiting: aan ? "penLus" : null }, "", t("box.ladetoren.sluiting")); }} />{t("box.ladetoren.sluiting")}</label>
+  {/if}
+  {#if rompen.length}
+    <!-- RP1 (stap D, V574): de romp waarin gewerkt wordt: elke klik, de optiezone en Eigenschappen gaan over haar cellen -->
+    <div class="rij" role="group" aria-label={t("box.romp.werk")} data-rompen>
+      <span class="woord">{t("box.romp.werk")}</span>
+      {#each rompen as r (r.romp)}
+        {@const weg = gebouwd !== null && !gebouwd.includes(r.romp)}
+        <button type="button" class="chip" class:leeg={r.leeg} class:grijs={weg} aria-pressed={r.aan && !weg} aria-disabled={weg ? "true" : undefined} data-tip={weg ? (kern[0] ?? t("box.romp.nietGebouwd")) : undefined} data-romp={r.romp} onclick={() => !weg && kiesRomp?.(r.romp)}>{rompTekst(r.naam)}</button>
+      {/each}
+    </div>
+    {#if werk}
+      {@const lr = ladesInRomp(o, werk.romp)}
+      {#if lr}
+        <!-- LO3, V546: het aantal lades van de romp; "Lade erboven" zet het niveau en de lade in één stap -->
+        <div class="rij" data-eg-lades={lr.aantal}>
+          <span class="woord">{vul(t(lr.aantal === 1 ? "box.ladetoren.ladesEen" : "box.ladetoren.lades"), { romp: rompTekst(werk.naam), n: String(lr.aantal) })}</span>
+          {@render chip(lr.keuze, lr.pad, t(lr.keuze.waarde === "boven" ? "box.lade.bovenElkaar" : "box.gr.lade"), "data-eg-lade-erbij")}
+        </div>
+      {/if}
+    {/if}
+  {/if}
   {#if BASIS[m.basis].deksel === "keuze"}
     <label class="vink"><input type="checkbox" data-eg-deksel checked={!!m.deksel} onchange={(e) => doe({ soort: "deksel", aan: e.currentTarget.checked }, "", t("box.cel.deksel"))} />{t("box.cel.deksel")}</label>
   {/if}
@@ -98,8 +221,27 @@
   {@render klepstop("", "basis")}
   <!-- H27.27, SPI1, V381, V401 (0.9.4): de acrylspiegel van het deksel F of K3 -->
   {@render acrylspiegel("", "basis")}
+  <!-- 27.31, SI1 (0.9.6, stap D; V536, V578): de vulling van het losse deksel F (basis bak) -->
+  {@render vulling("", "basis")}
+  <!-- 27.31, SI2 (V537, V558): de voetjes onder de doos: geen · blokjes · gekocht (grijs met de reden: voetjesBasis, voetjesKlein) -->
+  {@const vo = voetjesKeuzes(o)}
+  <div class="rij" role="group" aria-label={t("box.voetjes")}>
+    <span class="woord">{t("box.voetjes")}</span>
+    {#each vo.soorten as k (k.waarde)}{@render chip(k, "", `${t("box.voetjes")}: ${t(`box.voetjes.${k.waarde}`)}`, "data-eg-voetjes", t(`box.voetjes.${k.waarde}`))}{/each}
+  </div>
+  {#if vo.maat}
+    <!-- SI2 (V558): de maat van een gekocht voetje: 10 × 5 (berekend) of de eigen maat (voetjesMaat: groter dan 0; voetjesKlein: de onderkant te klein) -->
+    {#each ["doorsnee", "hoogte"] as const as veld (veld)}
+      {@const vm = vo.maat[veld]}
+      {@const ander = veld === "doorsnee" ? "hoogte" : "doorsnee"}
+      {@const rest = vo.maat[ander].vrij ? { [ander]: vo.maat[ander].waarde } : {}}
+      <Getalveld id={`voetjes-${veld}`} label={t(`box.voetjes.${veld}`)} icoon={veld === "doorsnee" ? "b-x" : "b-y"} tip={t("box.voetjes.tip")} waarde={vm.waarde} groter={false}
+        slot={vm.vrij ? "vrij" : "berekend"} onslot={() => probeer({ soort: "voetjes", voetjes: { soort: "gekocht", ...rest, ...(vm.vrij ? {} : { [veld]: vm.waarde }) } }, "", t(`box.voetjes.${veld}`))}
+        onwijzig={(w) => w !== undefined && probeer({ soort: "voetjes", voetjes: { soort: "gekocht", ...rest, ...(w === VOETJES.gekocht[veld] && !vm.vrij ? {} : { [veld]: w }) } }, "", t(`box.voetjes.${veld}`))} />
+    {/each}
+  {/if}
   <!-- H27.27, LW1: de losse wanden van de doos -->
-  {@render losseWanden("")}
+  {@render losseWanden(werk?.pad ?? "")}
 {:else if deel === "cel" && cel && maat}
   <!-- MR1: de netto maat van de cel (berekend); MR18, ME1: de hoogte van het niveau; MR13: de drager -->
   <Getalveld id="cel-lengte" label={t("bb.begrip.lengte")} icoon="b-x" waarde={maat.netto.lengte} slot="alleen" uit onwijzig={() => {}} />
@@ -141,6 +283,15 @@
   {/if}
   {@render vrijeGaten(pad)}
   {@render voorwerp(pad)}
+  <!-- 27.31, SI3 (0.9.6, stap D; V538, V578): het etiketvak op een wand van het vak (grijs met de reden: etiketPast, etiketBedekt) -->
+  {@const ek = etiketKeuzes(o, pad, voorafVan(pad))}
+  {#if ek}
+    <div class="rij" role="group" aria-label={t("box.etiket.wand")}>
+      <span class="woord">{t("box.etiket")}</span>
+      {#each ek.kanten as k (k.waarde)}{@render chip(k, pad, `${t("box.etiket")}: ${t(`box.lade.kant.${k.waarde}`)}`, "data-eg-etiket-kant", t(`box.lade.kant.${k.waarde}`))}{/each}
+    </div>
+    {#if ek.wand}{@render etiketMaten(pad, ek.wand, ek.wand.kant)}{:else}{@render etiketVoorafVelden(pad, "wand")}{/if}
+  {/if}
 {:else if deel === "lossebak" && cel && bak}
   {@const pad = cel}
   {@const vast = bak.bron.speling?.status === "vastgezet"}
@@ -184,6 +335,12 @@
         slot={d.vrij ? "vrij" : "berekend"} onslot={() => probeer({ soort: "frontplaat", aan: true, dikte: d.vrij ? null : d.waarde }, pad, t("box.frontplaat.dikte"))}
         onwijzig={(w) => w !== undefined && probeer({ soort: "frontplaat", aan: true, dikte: Math.round(w * 2) / 2 }, pad, t("box.frontplaat.dikte"))} />
     {/if}
+  {/if}
+  <!-- 27.31, SI3 (0.9.6, stap D; V538, V559): het etiketvak op de frontplaat (grijs met de reden: etiketFront zonder frontplaat) -->
+  {@const ek = etiketKeuzes(o, pad, voorafVan(pad))}
+  {#if ek?.front}
+    <div class="rij" role="group" aria-label={t("box.etiket.front")}>{@render chip(ek.front, pad, t("box.etiket.front"), "data-eg-etiket-front", t("box.etiket"))}</div>
+    {#if ek.lade}{@render etiketMaten(pad, ek.lade, undefined)}{:else}{@render etiketVoorafVelden(pad, "front")}{/if}
   {/if}
   <Getalveld id="lade-speling" label={t("box.lade.speling")} icoon="b-speling" tip={t("box.lade.speling.tip")} begrip="speling" waarde={sl?.waarde ?? 1}
     slot={sl?.status === "vastgezet" ? "vrij" : "berekend"}
@@ -248,6 +405,8 @@
   {/if}
   <!-- H27.27, SPI1–SPI3 (0.9.4): de acrylspiegel van de klep of het dekseltje -->
   {@render acrylspiegel(pad, "dek")}
+  <!-- 27.31, SI1 (0.9.6, stap D; V536, V559): de vulling van de klep of het dekseltje (grijs: vullingDek, vullingGreep, vullingVenster) -->
+  {@render vulling(pad, "dek")}
   <!-- MS5, MS7, MU21: de speling per zijde: de pasregel (berekend) of vastgezet -->
   <Getalveld id="dek-speling" label={t("box.dek.speling")} icoon="b-speling" tip={t("box.dek.speling.tip")} begrip="speling" waarde={s}
     slot={vast ? "vrij" : "berekend"} onslot={() => probeer({ soort: "dekSpeling", waarde: vast ? null : s }, pad, t("box.dek.speling"))}
@@ -271,19 +430,30 @@
   {@render klepstop(pad, "deur")}
 {:else if deel === "greep" && cel}
   {@const pad = cel}
-  <!-- GP5: de eigenaar van de knop: eerst de lade, dan het deurtje, dan het dek (zoals pasToe) -->
-  {@const eigenaar = lade?.greep === "knop" ? lade : deur?.greep === "knop" ? deur : dek?.greep === "knop" ? dek : undefined}
+  <!-- GP5 (0.9.6, stap D; V578, O-096-8): meer delen met een greep in de cel (een deurtje en een dekseltje, een dekseltje
+       op een losse bak): de keuze van het deel, zoals het doel van Dikte. Eén deel: geen keuze, zoals altijd -->
+  {#if delen.length > 1}
+    <div class="rij" role="group" aria-label={t("box.greep.van")} data-eg-greep-doelen>
+      <span class="woord">{t("box.greep.van")}</span>
+      {#each delen as d (d.deel)}
+        <button type="button" class="chip" aria-pressed={d === greepDeel} data-eg-greep-doel={d.deel} onclick={() => { doelKeuze = { cel: pad, doel: d.doel }; fout = null; }}>{t(`box.greep.van.${d.deel}`)}</button>
+      {/each}
+    </div>
+  {/if}
+  <!-- GP5: de eigenaar van de knop: van het gekozen deel; zonder keuze eerst de lade, dan het deurtje, dan het dek (zoals pasToe) -->
+  {@const eigenaar = knopVanCel(o, pad, delen.length > 1 ? greepDeel?.doel : undefined)}
   <!-- GP1, GP5: de greep; GP4, MU21: de maat van de knop (berekend of vastgezet) -->
   <div class="rij" role="group" aria-label={t("box.greep")}>
-    {#each greepKeuzes(o, pad, PROEF) as k (k.waarde)}{@render chip(k, pad, t(`box.greep.${k.waarde}` as Sleutel), "data-eg-greep")}{/each}
+    {#each greepKeuzes(o, pad, PROEF, greepDoel) as k (k.waarde)}{@render chip(k, pad, t(`box.greep.${k.waarde}` as Sleutel), "data-eg-greep")}{/each}
   </div>
   {#if eigenaar}
     {@const km = knopMaat(eigenaar.knop)}
+    {@const naar = eigenaar.doel ? { doel: eigenaar.doel } : {}}
     {#each [["doorsnee", km.doorsnee], ["hoogte", km.hoogte]] as const as [veld, w] (veld)}
       {@const vastK = eigenaar.knop?.[veld]?.status === "vastgezet"}
       <Getalveld id={`knop-${veld}`} label={t(`box.knop.${veld}`)} icoon={veld === "doorsnee" ? "b-x" : "b-y"} waarde={w}
-        slot={vastK ? "vrij" : "berekend"} onslot={() => probeer({ soort: "knop", [veld]: vastK ? null : w }, pad, t(`box.knop.${veld}`))}
-        onwijzig={(x) => x !== undefined && probeer({ soort: "knop", [veld]: x }, pad, t(`box.knop.${veld}`))} />
+        slot={vastK ? "vrij" : "berekend"} onslot={() => probeer({ soort: "knop", [veld]: vastK ? null : w, ...naar }, pad, t(`box.knop.${veld}`))}
+        onwijzig={(x) => x !== undefined && probeer({ soort: "knop", [veld]: x, ...naar }, pad, t(`box.knop.${veld}`))} />
     {/each}
   {/if}
   <!-- GP3, V86 (stap K): de straal van de halve maan of de duimuitsparing (10, of vastgezet); V360: ook de duimuitsparing
@@ -350,7 +520,7 @@
     {/if}
   {/if}
 {/if}
-{#if fout}<p class="fout" role="alert">{fout}</p>{/if}
+{#if fout && (foutBij === null || !BIJ.includes(foutBij))}<p class="fout" role="alert">{fout}</p>{/if}
 
 {#snippet klepstop(pad: string, waar: "basis" | "dek" | "deur")}
   {@const ks = klepstopKeuzes(o, pad)}
@@ -395,6 +565,64 @@
   {/if}
 {/snippet}
 
+{#snippet vulling(pad: string, waar: "basis" | "dek")}
+  {@const vk = vullingKeuzes(o, pad)}
+  {#if vk}
+    <div class="rij" role="group" aria-label={t(waar === "basis" ? "box.vulling.deksel" : "box.vulling")}>{@render chip(vk.aan, pad, t(waar === "basis" ? "box.vulling.deksel" : "box.vulling"), "data-eg-vulling")}</div>
+    {#if vk.dikte}
+      {@const d = vk.dikte}
+      <!-- SI1 (V536): standaard 3 (berekend) of een eigen dikte 1 tot en met 5 (vrij); door pasToe (één stap) -->
+      <Getalveld id={`vulling-dikte-${waar}`} label={t("box.vulling.dikte")} icoon="b-dikte" begrip="dikte" tip={t("box.vulling.dikte.tip")} waarde={d.waarde} min={d.min} groter={false} max={d.max}
+        slot={d.vrij ? "vrij" : "berekend"} onslot={() => probeer({ soort: "vulling", aan: true, dikte: d.vrij ? null : d.waarde }, pad, t("box.vulling.dikte"))}
+        onwijzig={(w) => w !== undefined && probeer({ soort: "vulling", aan: true, dikte: w === VULLING.dikte && !d.vrij ? null : w }, pad, t("box.vulling.dikte"))} />
+    {/if}
+  {/if}
+{/snippet}
+
+{#snippet etiketVoorafVelden(pad: string, waar: "wand" | "front")}
+  <!-- SI3 (stap D, V580): het standaard etiketvak (bord 70 × 45) past hier niet (`etiketPast`): het venster en de rand
+       vóór het plaatsen, zodat "Kies een kleiner etiketvak" uit te voeren is. Past de standaard: niets (zoals het was) -->
+  {@const standaard = etiketKeuzes(o, pad)}
+  {@const krap = (waar === "wand" ? (standaard?.kanten ?? []) : standaard?.front ? [standaard.front] : []).some((k) => k.weigering?.reden === "weiger.etiketPast.reden")}
+  {#if krap || voorafVan(pad)}
+    {@const v = voorafVan(pad) ?? { venster: { ...ETIKET.venster }, rand: ETIKET.rand }}
+    <p class="uitleg" data-etiket-vooraf>{t("box.etiket.vooraf")}</p>
+    <Getalveld id={`etiket-b-${waar}-nieuw`} label={t("box.etiket.b")} icoon="b-x" tip={t("box.etiket.tip")} waarde={v.venster.b} groter={false}
+      onwijzig={(w) => w !== undefined && (etiketVooraf = { pad, venster: { ...v.venster, b: w }, rand: v.rand })} />
+    <Getalveld id={`etiket-h-${waar}-nieuw`} label={t("box.etiket.h")} icoon="b-y" tip={t("box.etiket.tip")} waarde={v.venster.h} groter={false}
+      onwijzig={(w) => w !== undefined && (etiketVooraf = { pad, venster: { ...v.venster, h: w }, rand: v.rand })} />
+    <Getalveld id={`etiket-rand-${waar}-nieuw`} label={t("box.etiket.rand")} icoon="b-speling" tip={t("box.etiket.tip")} waarde={v.rand} groter={false}
+      onwijzig={(w) => w !== undefined && (etiketVooraf = { pad, venster: { ...v.venster }, rand: w })} />
+  {/if}
+{/snippet}
+
+{#snippet etiketMaten(pad: string, e: EtiketStand, kant: Kant | undefined)}
+  <!-- (een {#if}: een component met slot= direct in een snippet leest Svelte als een oud slot) -->
+  {#if e.venster}
+  {@const op = kant ? { kant } : {}}
+  {@const waar = kant ? "wand" : "front"}
+  <!-- SI3 (V538): het venster (40 × 15) en de rand (15): berekend of een eigen maat; de plaats van het bord: afgeleid
+       (midden op de wand, links van de greep op de frontplaat) of een eigen plaats. Buiten de regels: de reden hieronder -->
+  <Getalveld id={`etiket-b-${waar}`} label={t("box.etiket.b")} icoon="b-x" tip={t("box.etiket.tip")} waarde={e.venster.b} groter={false}
+    slot={e.venster.vrij ? "vrij" : "berekend"} onslot={() => probeer({ soort: "etiketvak", ...op, venster: e.venster.vrij ? null : { b: e.venster.b, h: e.venster.h } }, pad, t("box.etiket.b"))}
+    onwijzig={(w) => w !== undefined && probeer({ soort: "etiketvak", ...op, venster: { b: w, h: e.venster.h } }, pad, t("box.etiket.b"))} />
+  <Getalveld id={`etiket-h-${waar}`} label={t("box.etiket.h")} icoon="b-y" tip={t("box.etiket.tip")} waarde={e.venster.h} groter={false}
+    slot={e.venster.vrij ? "vrij" : "berekend"} onslot={() => probeer({ soort: "etiketvak", ...op, venster: e.venster.vrij ? null : { b: e.venster.b, h: e.venster.h } }, pad, t("box.etiket.h"))}
+    onwijzig={(w) => w !== undefined && probeer({ soort: "etiketvak", ...op, venster: { b: e.venster.b, h: w } }, pad, t("box.etiket.h"))} />
+  <Getalveld id={`etiket-rand-${waar}`} label={t("box.etiket.rand")} icoon="b-speling" tip={t("box.etiket.tip")} waarde={e.rand.waarde} groter={false}
+    slot={e.rand.vrij ? "vrij" : "berekend"} onslot={() => probeer({ soort: "etiketvak", ...op, rand: e.rand.vrij ? null : e.rand.waarde }, pad, t("box.etiket.rand"))}
+    onwijzig={(w) => w !== undefined && probeer({ soort: "etiketvak", ...op, rand: w === ETIKET.rand && !e.rand.vrij ? null : w }, pad, t("box.etiket.rand"))} />
+  {#if e.plaats}
+    {@const pl = e.plaats}
+    {#each ["x", "y"] as const as as_ (as_)}
+      <Getalveld id={`etiket-${as_}-${waar}`} label={t(`box.etiket.${as_}`)} icoon={as_ === "x" ? "b-x" : "b-y"} tip={t("box.etiket.tip")} waarde={Math.round(pl[as_] * 100) / 100} groter={false}
+        slot={pl.vrij ? "vrij" : "berekend"} onslot={() => probeer({ soort: "etiketvak", ...op, plaats: pl.vrij ? null : { x: pl.x, y: pl.y } }, pad, t(`box.etiket.${as_}`))}
+        onwijzig={(w) => w !== undefined && probeer({ soort: "etiketvak", ...op, plaats: { x: pl.x, y: pl.y, [as_]: w } }, pad, t(`box.etiket.${as_}`))} />
+    {/each}
+  {/if}
+  {/if}
+{/snippet}
+
 {#snippet vrijeGaten(pad: string)}
   {@const gk = gatKeuzes(o, pad)}
   {#if gk}
@@ -436,10 +664,15 @@
   {/if}
 {/snippet}
 
-{#snippet chip(k: Keuze, pad: string, tekst: string, data: string)}
-  <!-- MB2: grijs met de reden en de remedie -->
+{#snippet foutOnder(id: string)}
+  <!-- V574 (2), V580: de weigering direct onder haar veld, met reden en remedie -->
+  {#if fout && foutBij === id}<p class="fout" role="alert" data-fout-bij={id}>{fout}</p>{/if}
+{/snippet}
+
+{#snippet chip(k: Keuze, pad: string, tekst: string, data: string, kort?: string)}
+  <!-- MB2: grijs met de reden en de remedie. `kort`: de tekst op de chip als de naam van de stap (`tekst`) langer is -->
   <button type="button" class="chip" class:grijs={!!k.weigering} aria-pressed={k.aan} aria-disabled={k.weigering ? "true" : undefined} {...{ [data]: k.waarde }}
-    data-tip={k.weigering ? weigerTekst(k.weigering) : undefined} onclick={() => kies(k, pad, tekst)}>{tekst}</button>
+    data-tip={k.weigering ? weigerTekst(k.weigering) : undefined} onclick={() => kies(k, pad, tekst)}>{kort ?? tekst}</button>
 {/snippet}
 
 <style>
@@ -479,6 +712,15 @@
   .chip.grijs {
     opacity: 0.45;
     cursor: default;
+  }
+  .chip.leeg:not([aria-pressed="true"]) {
+    border-style: dashed;
+  }
+  .melding {
+    margin: 2px 0;
+    padding: 2px 6px;
+    border-left: 2px solid var(--vermiljoen);
+    font-size: 0.85em;
   }
   .fout {
     margin: 2px 0;

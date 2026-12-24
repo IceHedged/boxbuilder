@@ -356,16 +356,32 @@ describe("EG2: een module in een lege cel zetten", () => {
   });
 
   it("niets verandert stil: een module die na het naspelen niet precies zo in de cel staat, wordt geweigerd (`moduleAnders`)", () => {
-    // een module uit een bestand met een deurtje én een dekseltje met een knop: het gereedschap Greep werkt op het deurtje
-    // (GP1), de knop van het dekseltje is zo niet te zetten
+    // een module uit een bestand met een lade met een lusje én een straal: de straal hoort bij de halve maan (V86), het
+    // gereedschap Straal zet hem zo niet. (Tot stap D was het voorbeeld hier een deurtje met een dekseltje met een knop;
+    // dat is met het doel van Greep en Knop te plaatsen, GP5, V578: de test hieronder.)
     const o = rooster();
-    const module: EigenModule = { id: "module-1", naam: "Deur en knop", maat: { lengte: 60, breedte: 40, hoogte: 60 }, cel: { deur: { kant: "voor", scharnier: "links" }, dek: { soort: "los", greep: "knop" } } };
+    const module: EigenModule = { id: "module-1", naam: "Deur en knop", maat: { lengte: 60, breedte: 40, hoogte: 60 }, cel: { module: { soort: "lade", kant: "voor", straal: { waarde: 12, bron: "gebruiker", status: "vastgezet" } } } };
     const kan = cellenVan(o).map((c) => plaatsModule(o, module, c.pad)).filter((x) => isWeigering(x) && x.reden === "weiger.moduleAnders.reden");
     expect(kan.length).toBeGreaterThan(0);
     expect(kan[0]).toEqual({ reden: "weiger.moduleAnders.reden", remedie: "weiger.moduleAnders.remedie", waarden: { naam: "Deur en knop" } });
     heeftTekst(kan[0] as Weigering);
     // geen enkele cel krijgt de module half
     for (const c of cellenVan(o)) expect(isWeigering(plaatsModule(o, module, c.pad)), c.pad).toBe(true);
+  });
+
+  it("GP5, V578 (O-096-8): een deurtje én een dekseltje met een knop, of twee knoppen met een eigen maat in één cel, komen precies zo terug (Greep en Knop met een doel)", () => {
+    const knop = (veld: "doorsnee" | "hoogte", waarde: number) => ({ [veld]: { waarde, bron: "gebruiker" as const, status: "vastgezet" as const } });
+    const cellen: EigenModule["cel"][] = [
+      { deur: { kant: "voor", scharnier: "links" }, dek: { soort: "los", greep: "knop" } },
+      { deur: { kant: "voor", scharnier: "links", greep: "knop", knop: knop("doorsnee", 14) }, dek: { soort: "los", greep: "knop", knop: knop("hoogte", 9) } },
+    ];
+    for (const cel of cellen) {
+      const module: EigenModule = { id: "module-1", naam: "Deur en knop", maat: { lengte: 60, breedte: 40, hoogte: 60 }, cel };
+      const na = plaats(leeg, module, "0.0.0");
+      expect(vast(niveau(na, "0.0.0"))).toBe(vast(cel));
+      // en terug: dezelfde module uit de cel
+      expect(vast(bewaar(na, "0.0.0").module.cel)).toBe(vast(cel));
+    }
   });
 
   it("de kopie van het vouwkarton komt in het ontwerp als het er nog niet staat; een inzet zonder eigen materiaal houdt haar vouwkarton", () => {

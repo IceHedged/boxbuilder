@@ -25,8 +25,11 @@
   import Vakkenpaneel from "../Vakkenpaneel.svelte";
   import Modulairpaneel from "./Modulairpaneel.svelte";
   import { isStandaardPas, PASVELDEN, pasregels } from "../../kern/modulair/pasregels";
-  import { bakIn, celOp, inzetIn, ladeIn, plateauIn } from "../../kern/modulair/boom";
-  import { ladePlank, vakkenSegment } from "../../kern/modulair/bediening";
+  import { bakIn, inzetIn, ladeIn, plateauIn, STANDAARD_MODULAIR } from "../../kern/modulair/boom";
+  // RP1 (0.9.6, stap D; V574): de cel in elke romp (een pad met de naam van de romp)
+  import { celIn, ladePlank, rompVanPad, vakkenSegment } from "../../kern/modulair/romp-bediening";
+  import { meerRompen } from "../../kern/modulair/rompen";
+  import { BASIS } from "../../kern/modulair/basis";
   import type { Gereedschap as CelGereedschap } from "../../kern/modulair/gereedschap";
   import { staat } from "../staat.svelte";
   import { profielen, voegToe, werkBij, uniekeNaam } from "../materiaalprofielen.svelte";
@@ -57,16 +60,21 @@
     /** H27, MU6: de gekozen cel van een modulaire doos, en de ene weg naar het ontwerp (`pasToe`, via de Studio). */
     cel?: string | null;
     opcel?: (g: CelGereedschap, pad: string, naam: string) => boolean;
+    /** RP1 (stap D, V574): de romp waarin gewerkt wordt (een doos met meer rompen) en de weg om een andere te kiezen. */
+    romp?: string | null;
+    kiesRomp?: (romp: string) => void;
     /** MO3: de velden van Eenvoudig (namen), voor Maten tonen. */
     eenvoudig?: string[];
     /** MO4: het veld bij een maat (naam), voor typen op het model; null = geen veld dat je kunt invullen. */
     veldVan?: (naam: string) => VeldOpModel | null;
   }
-  let { resultaat, maten, botsing, openStand, onopen, symmetrie = $bindable(true), kies = null, cel = null, opcel = () => false, eenvoudig = $bindable([]), veldVan = $bindable(() => null) }: Props = $props();
+  let { resultaat, maten, botsing, openStand, onopen, symmetrie = $bindable(true), kies = null, cel = null, opcel = () => false, romp = null, kiesRomp = () => {}, eenvoudig = $bindable([]), veldVan = $bindable(() => null) }: Props = $props();
 
   const o = $derived(staat.ontwerp);
   const tpl = $derived(o.template as TemplateId);
   const info = $derived(templateInfo(o.template));
+  /** TO1 (0.9.6): een modulaire doos met de basis toren heeft de invoer van de Bakkentoren (H17.2). */
+  const torenInvoer = $derived(o.template === "modulair" && BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].invoer === "toren");
   const DEELLIJN = ["d2", "d3", "bakkentoren"];
 
   // EV2: Eenvoudig of Alles, onthouden
@@ -241,7 +249,8 @@
       const extraVol = (info.extra ?? []).length > 0 && (info.extra ?? []).every((n) => o.parameters[n] !== undefined);
       for (const n of Object.keys(info.invoer)) {
         const regel = regelVan(n);
-        if (!regel) continue;
+        // TO1 (0.9.6, stap D): bij de basis toren is de invoer die van H17.2 (het paneel Bakken), niet Li, Wi en Hi
+        if (!regel || torenInvoer) continue;
         const uitgezet = (n === "T" && extraVol) || (o.template === "d7" && (n === "e" || n === "ov") && o.parameters.heleKlep?.waarde === 1);
         uit.push({ soort: "veld", naam: n, id: n, regel, alles: false, waarde: o.parameters[n]?.waarde, uit: uitgezet, onwijzig: (w) => zet(n, w) });
       }
@@ -314,14 +323,24 @@
   const BIJZONDER: Record<string, string> = { sluiting: "sluiting", onderdelen: "stuklijst", vakken: "vakken", bakken: "box", deellijn: "deellijn", lade: "lade", basisdoos: "box", cel: "niveau", lossebak: "bak", dek: "klep", deurtje: "deur", greep: "greep", inzet: "inzet", plateau: "plateau" };
   // H27, MU6: de groepen van een modulaire doos
   const modulair = $derived(o.template === "modulair");
-  const celBestaat = $derived(modulair && !!cel && !!o.modulair && !!celOp(o.modulair, cel));
-  const celMetBak = $derived(celBestaat && !!bakIn(celOp(o.modulair!, cel!)?.niveau));
+  // ZN2 (0.9.6, stap D; V580): een maat die een kader van de basis breekt (de doos te kort of te laag voor de armen): de
+  // bakken en de armen worden niet gebouwd. De reden en de remedie staan in Basisdoos, bij de maten (niet alleen in het
+  // venster Meldingen), en een romp die er niet staat, is niet te kiezen
+  const BASIS_KADER = /^zwenk-zwenk(Lengte|Hoogte)/;
+  const basisKern = $derived(
+    resultaat && modulair && meerRompen(o)
+      ? resultaat.meldingen.filter((x) => BASIS_KADER.test(x.code)).map((x) => vul(t(`melding.${x.code}` as Sleutel), Object.fromEntries(Object.entries(x.waarden ?? {}).map(([k, v]) => [k, typeof v === "number" ? getal(taal.huidig, Math.round(v * 10) / 10) : v]))))
+      : [],
+  );
+  const rompenGebouwd = $derived(resultaat?.modulair && modulair && meerRompen(o) ? [...new Set(resultaat.modulair.cellen.map((c) => rompVanPad(o, c.pad)))] : null);
+  const celBestaat = $derived(modulair && !!cel && !!o.modulair && !!celIn(o, cel));
+  const celMetBak = $derived(celBestaat && !!bakIn(celIn(o, cel!)?.niveau));
   const ladeSegment = $derived(!!resultaat && !!staat.segment && /^lade\d+$/.test(staat.segment) && !!resultaat.segmenten[staat.segment]);
   // MU30 (bouwplan 0.8.6, K10): bij een modulaire doos ook de cel zonder eigen ruimte (één vak; de eerste wijziging maakt haar)
   const segmentNu = $derived(resultaat && staat.segment ? (resultaat.segmenten[staat.segment] ?? (modulair ? vakkenSegment(o, resultaat, staat.segment) : undefined)) : undefined);
   const vakSegment = $derived(!!segmentNu);
   // MU21: de groepen Lade, Dek, Deurtje en Greep van de gekozen cel
-  const celNiveau = $derived(celBestaat ? celOp(o.modulair!, cel!)?.niveau : undefined);
+  const celNiveau = $derived(celBestaat ? celIn(o, cel!)?.niveau : undefined);
   const celLade = $derived(!!ladeIn(celNiveau));
   const celDek = $derived(!!celNiveau?.dek);
   const celDeur = $derived(!!celNiveau?.deur);
@@ -350,6 +369,8 @@
     const extra: Groep["id"][] = [];
     if (!maten && resultaat) {
       if (o.template === "bakkentoren") extra.push("bakken");
+      // TO1 (0.9.6, stap D; V574): de invoer van de toren (Ab, Db, n, H of hb, dak of deksel, de helft per laag …)
+      if (torenInvoer) extra.push("basisdoos", "bakken");
       if (DEELLIJN.includes(o.template)) extra.push("deellijn");
       if (modulair) {
         extra.push("basisdoos");
@@ -371,6 +392,8 @@
     const volgorde = (g: Groep) => {
       const i = GROEPEN.findIndex((x) => x.id === g.id);
       // materiaal onderaan; sluiting, onderdelen en vakken net erboven
+      // TO1 (0.9.6, stap D): bij een modulaire doos met de basis toren staat Bakken (de invoer van H17.2) na Basisdoos
+      if (g.id === "bakken" && modulair) return 899.5;
       return g.id === "materiaal" ? 1000 : i >= 0 ? i : 900 + ["sluiting", "onderdelen", "vakken"].indexOf(g.id);
     };
     return [...per.values()].sort((a, b) => volgorde(a) - volgorde(b) || a.sleutel.localeCompare(b.sleutel));
@@ -491,8 +514,8 @@
             </label>
           {/if}
         {/each}
-        {#if (g.id === "basisdoos" || g.id === "cel" || g.id === "lossebak" || g.id === "lade" || g.id === "dek" || g.id === "deurtje" || g.id === "greep" || g.id === "inzet" || g.id === "plateau") && modulair}<Modulairpaneel deel={g.id} {cel} doe={opcel} />{/if}
-        {#if g.id === "bakken" && resultaat}<Bakkentorenpaneel {resultaat} {botsing} />{/if}
+        {#if (g.id === "basisdoos" || g.id === "cel" || g.id === "lossebak" || g.id === "lade" || g.id === "dek" || g.id === "deurtje" || g.id === "greep" || g.id === "inzet" || g.id === "plateau") && modulair}<Modulairpaneel deel={g.id} {cel} doe={opcel} {romp} {kiesRomp} kern={g.id === "basisdoos" ? basisKern : []} gebouwd={g.id === "basisdoos" ? rompenGebouwd : null} />{/if}
+        {#if g.id === "bakken" && resultaat}<Bakkentorenpaneel {resultaat} {botsing} inModulair={modulair} kiesLaag={modulair ? (i) => kiesRomp(`laag${i}`) : undefined} />{/if}
         {#if g.id === "deellijn" && resultaat && DEELLIJN.includes(o.template)}<Deellijnpaneel {resultaat} {botsing} open={openStand} {onopen} />{/if}
         {#if g.id === "sluiting" && resultaat}<Sluitingpaneel {resultaat} bind:symmetrie />{/if}
         {#if g.id === "onderdelen" && resultaat}<Onderdelenlijst {resultaat} />{/if}

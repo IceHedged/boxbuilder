@@ -26,7 +26,8 @@ import { BASIS } from "./basis";
 import { alleRuimtes, ETIKET, FRONTPLAAT_DIKTE, ladeIn, LADETOREN, STANDAARD_MODULAIR, type Kant, type Ladetoren, type Niveau } from "./boom";
 import { dekGreep, knopMaat, LIPJE } from "./grepen";
 import { LADE_KADER } from "./kaders";
-import type { CelPlaats } from "./module/gedeeld";
+import type { CelPlaats, RompBak } from "./module/gedeeld";
+import { BAK_BEWEGING } from "./module/lade";
 import { vangerAssen } from "./module/vanger";
 import { alleRompen, dichteWandenVan, padInRomp, ROMP_RECHTS, rompenZonderPlaats, rompSoorten, type RompSoort } from "./rompen";
 
@@ -407,6 +408,21 @@ export interface GeplaatsteRomp {
   linnenScharnieren: LinnenScharnier[];
   cellen: CelPlaats[];
   vangers: VangerResultaat[];
+  /** MU9 (stap D, V577): de losse bakken van de romp op hun plaats, voor "Uit elkaar". */
+  bakken: RompBak[];
+}
+
+/** MU9 (stap D, V577): de losse bakken van een berekende romp (`r0`, in haar eigen assen) op hun plaats (`m`). */
+export function rompBakkenVan(r0: Pick<TemplateResultaat, "modulair" | "blokken">, m: Mat, voor: string, idVoor: string): RompBak[] {
+  const exemplaren = (r0.modulair?.bakken ?? []).flatMap((b) => b.exemplaren);
+  if (!exemplaren.length) return [];
+  // de bovenrand van de romp: de hoogste wand van haar bak (zoals `randDoos` bij één romp)
+  const rand = Math.max(0, ...r0.blokken.filter((b) => b.groep === "bak").map((b) => plaatsBlok(b, m).max[1]));
+  return exemplaren.map((e) => {
+    const a = matPunt(m, e.min);
+    const b = matPunt(m, e.max);
+    return { pad: `${voor}${e.pad}`, min: [0, 1, 2].map((i) => r6(Math.min(a[i]!, b[i]!))) as Vec3, max: [0, 1, 2].map((i) => r6(Math.max(a[i]!, b[i]!))) as Vec3, voor: idVoor, rand: r6(rand), beweging: `${idVoor}${BAK_BEWEGING}${e.pad}` };
+  });
 }
 
 /**
@@ -490,7 +506,7 @@ export function plaatsRomp(r0: TemplateResultaat, info: LadetorenRomp, as: Omit<
   // MG22 (herstel na de controle): de magneten van de vangers draaien met de romp mee
   const perId = new Map(r.blokken.map((b) => [b.id, b]));
   const vangers = (r.vangers ?? []).map((v) => plaatsVanger(v, m, perId));
-  return { info, r, blokken, scharnier, scharnieren: eigen, lades, linnenScharnieren, cellen, vangers };
+  return { info, r, blokken, scharnier, scharnieren: eigen, lades, linnenScharnieren, cellen, vangers, bakken: rompBakkenVan(r0, m, info.voor, idVoor) };
 }
 
 /** Gelijke regels band of lint samen (code en maat gelijk: de aantallen opgeteld). */
@@ -663,7 +679,7 @@ export function bouwLadetoren(o: Ontwerp, berekenRomp: (o: Ontwerp) => TemplateR
     ...(vangers.length ? { vangers } : {}),
     ...(vouwkarton.length ? { vouwkarton } : {}),
     ...(linnenScharnieren.length ? { linnenScharnieren } : {}),
-    modulair: { bakken: [], steunen: [], cellen: geplaatst.flatMap((g) => g.cellen), ladetoren: plan },
+    modulair: { bakken: [], steunen: [], cellen: geplaatst.flatMap((g) => g.cellen), ladetoren: plan, ...(geplaatst.some((g) => g.bakken.length) ? { rompBakken: geplaatst.flatMap((g) => g.bakken) } : {}) },
   };
 }
 

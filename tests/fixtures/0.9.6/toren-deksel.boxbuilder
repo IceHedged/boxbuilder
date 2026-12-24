@@ -1,0 +1,231 @@
+{
+  "schema": 2,
+  "naam": "Toren met deksel",
+  "template": "modulair",
+  "modus": "parametrisch",
+  "taal": "nl",
+  "instellingen": {
+    "t": 2,
+    "l": 0.3,
+    "sk": 0.2,
+    "o": 15,
+    "f": 12,
+    "binnenbodem": "karton",
+    "vmin": 20,
+    "vmax": 4
+  },
+  "parameters": {
+    "meeOnder": {
+      "waarde": 0,
+      "bron": "gebruiker",
+      "status": "vastgezet"
+    },
+    "meeBoven": {
+      "waarde": 0,
+      "bron": "gebruiker",
+      "status": "vastgezet"
+    },
+    "vo": {
+      "waarde": 1,
+      "bron": "gebruiker",
+      "status": "vastgezet"
+    },
+    "vb": {
+      "waarde": 1,
+      "bron": "gebruiker",
+      "status": "vastgezet"
+    },
+    "Ab": {
+      "waarde": 124,
+      "bron": "gebruiker",
+      "status": "vastgezet"
+    },
+    "Db": {
+      "waarde": 124,
+      "bron": "gebruiker",
+      "status": "vastgezet"
+    },
+    "n": {
+      "waarde": 2,
+      "bron": "gebruiker",
+      "status": "vastgezet"
+    },
+    "bovenkant": {
+      "waarde": 1,
+      "bron": "gebruiker",
+      "status": "vastgezet"
+    },
+    "vast": {
+      "waarde": 1,
+      "bron": "gebruiker",
+      "status": "vastgezet"
+    },
+    "hb": {
+      "waarde": 62,
+      "bron": "gebruiker",
+      "status": "vastgezet"
+    }
+  },
+  "papiersoorten": [
+    {
+      "id": "p1",
+      "naam": "Sierpapier 1",
+      "kleur": "#7fb3d5",
+      "vellen": [],
+      "soort": "papier",
+      "palet": "sier1"
+    },
+    {
+      "id": "p3",
+      "naam": "Sierpapier 2",
+      "kleur": "#c98b6b",
+      "vellen": [],
+      "soort": "papier",
+      "palet": "sier2"
+    },
+    {
+      "id": "p4",
+      "naam": "Sierpapier 3",
+      "kleur": "#9fbf8f",
+      "vellen": [],
+      "soort": "papier",
+      "palet": "sier3"
+    },
+    {
+      "id": "p2",
+      "naam": "Binnenpapier",
+      "kleur": "#e8dcc8",
+      "vellen": [],
+      "soort": "papier",
+      "palet": "binnen"
+    },
+    {
+      "id": "linnen",
+      "naam": "Linnen",
+      "kleur": "#9c8f7a",
+      "vellen": [],
+      "soort": "linnen",
+      "rol": 1000,
+      "palet": "linnen"
+    }
+  ],
+  "bekleding": [
+    {
+      "papier": "p1",
+      "vlakken": "helftA.buiten",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p1",
+      "vlakken": "helftB.buiten",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p1",
+      "vlakken": "bak.buiten",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p2",
+      "vlakken": "bak.binnen",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p2",
+      "vlakken": "helftA.binnen",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p2",
+      "vlakken": "helftB.binnen",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p1",
+      "vlakken": "deksel.buiten",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p2",
+      "vlakken": "deksel.binnen",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "linnen",
+      "vlakken": "scharnier",
+      "methode": "automatisch"
+    }
+  ],
+  "modulair": {
+    "basis": "toren",
+    "ruimte": {
+      "vakindeling": {
+        "richting": "lengte",
+        "methode": "doorlopend",
+        "rijen": [
+          {
+            "aandeel": 1,
+            "vakken": [
+              {
+                "aandeel": 1
+              }
+            ]
+          }
+        ]
+      },
+      "inhoud": {
+        "0.0": [
+          {
+            "dek": {
+              "soort": "vast"
+            },
+            "module": {
+              "soort": "lade",
+              "kant": "voor",
+              "vanger": {
+                "magneet": {
+                  "vorm": "blok",
+                  "l": 10,
+                  "b": 10,
+                  "d": 1.5
+                },
+                "paar": "magneet"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "rompen": {
+      "laag2": {
+        "ruimte": {
+          "vakindeling": {
+            "richting": "lengte",
+            "methode": "doorlopend",
+            "rijen": [
+              {
+                "aandeel": 1,
+                "vakken": [
+                  {
+                    "aandeel": 1
+                  }
+                ]
+              }
+            ]
+          },
+          "inhoud": {
+            "0.0": [
+              {
+                "dek": {
+                  "soort": "klep",
+                  "kant": "achter",
+                  "vulling": 3
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

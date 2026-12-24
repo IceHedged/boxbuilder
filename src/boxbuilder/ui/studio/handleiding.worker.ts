@@ -6,13 +6,15 @@ import type { Taal } from "../../../i18n";
 import type { ProefFout } from "../../kern/instructie/proef";
 import type { Ontwerp } from "../../kern/ontwerp";
 import { werkerOordeel } from "./handleidingoordeel";
+import type { BaanBotsing } from "../../kern/botsing-baan";
+import { werkerBotsing } from "./botsingoordeel";
 
 export interface ControleVraag {
   nr: number;
   ontwerp: Ontwerp;
   taal: Taal;
 }
-export type ControleUitkomst = { nr: number; mislukt: true } | { nr: number; mislukt?: false; fouten: ProefFout[]; bekend: number; ms: number };
+export type ControleUitkomst = { nr: number; mislukt: true } | { nr: number; mislukt?: false; fouten: ProefFout[]; bekend: number; ms: number; botsingen?: BaanBotsing[]; kbMs?: number };
 
 const werker = self as unknown as { onmessage: ((e: MessageEvent<ControleVraag>) => void) | null; postMessage: (u: ControleUitkomst) => void };
 
@@ -21,7 +23,9 @@ werker.onmessage = (e) => {
   try {
     const t0 = performance.now();
     const u = werkerOordeel(ontwerp, taal);
-    werker.postMessage({ nr, ...u, ms: Math.round(performance.now() - t0) });
+    const ms = Math.round(performance.now() - t0);
+    // KB5, RP4 (0.9.6, stap D; V576): de botsingscontrole van een doos met meer rompen, na het oordeel (botsingoordeel.ts)
+    werker.postMessage({ nr, ...u, ms, ...(werkerBotsing(ontwerp) ?? {}) });
   } catch {
     werker.postMessage({ nr, mislukt: true });
   }

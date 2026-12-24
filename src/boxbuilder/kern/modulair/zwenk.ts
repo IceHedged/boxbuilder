@@ -13,20 +13,24 @@ import type { Bouwplan, OnderdeelDef } from "../bouwplan";
 import { bouwBak, type Bak } from "../bouwstenen/bak";
 import { karton, type Plaat } from "../bouwstenen/karton";
 import { P, standaardInstellingen, waarde, type Ontwerp } from "../ontwerp";
-import { blokTussen, draaiMat, transformeer, type Blok3D, type Ladebeweging, type Mat, type Scharnier, type Vec3 } from "../ruimte";
+import { blokTussen, draaiMat, prismaBlok, transformeer, type Blok3D, type Ladebeweging, type Mat, type Scharnier, type Vec3 } from "../ruimte";
 import { standInFasen, type Beweging, type Stand } from "../stand";
 import { metCode, voegSamen } from "../templates/gemeen";
 import type { Hulpmiddel, TemplateMelding, TemplateResultaat } from "../templates/type";
 import { BASIS } from "./basis";
 import { alleRuimtes, ladeIn, STANDAARD_MODULAIR, ZWENK, ZWENK_SPLITPEN, type Kant, type Zwenk } from "./boom";
 import { alleRuimteMaten, buitenwanden, doosMaten, schuifKant } from "./cellen";
-import { ladeFase, onderDek, plaatsRomp, voegBand, type GeplaatsteRomp, type LadetorenRomp } from "./ladetoren";
+import { ladeFase, onderDek, plaatsRomp, rompBakkenVan, voegBand, type GeplaatsteRomp, type LadetorenRomp } from "./ladetoren";
 import { alleRompen, dichteWandenVan, isZwenkbak, naadWandenVan, padInRomp, rompenZonderPlaats, rompSoorten, ruimteLeeg, zwenkBak, ZWENK_LINKS, ZWENK_RECHTS, type RompSoort } from "./rompen";
 
 /** ZN2: de code van de plaat van een arm (3 platen per arm). */
 export const ARM_CODE = "ZA";
 /** ZN3: de code van de splitpen bij de hulpmiddelen. */
 export const SPLITPEN_CODE = "splitpen";
+/** ZN2: de groep van de blokken van een arm (3D tekent een arm in zijn echte, schuine vorm: `Blok3D.vorm`). */
+export const GROEP_ARM = "arm";
+/** ZN3 (stap D, V577): de groep van de koppen van de splitpennen in 3D. */
+export const GROEP_SPLITPEN = "splitpen";
 /** RP5 (V554): de codes van de kartondelen van een zwenkbak krijgen deze letter erachter (A → AZ); een rechter bak met een eigen inhoud ook de R (A → AZR). */
 export const ZWENK_LETTER = "Z";
 export const ZWENK_LETTER_RECHTS = "ZR";
@@ -180,7 +184,7 @@ export const armAfstand = (m: Pick<ZwenkMaten, "e">, hoek: number): number => m.
 
 /** ZN1, ZN2: een fout van de zwenkniveaus: de code (i18n `weiger.<code>.reden` en `.remedie`), het pad van de cel en de waarden. */
 export interface Zwenkfout {
-  code: "zwenkArmWand" | "zwenkLengte" | "zwenkHoogte" | "zwenkNaadWand" | "zwenkKlepNaad" | "zwenkRand" | "zwenkFrontplaat" | "zwenkSplitpen" | "zwenkKlepWand" | "zwenkDeurBoven" | "zwenkKnop";
+  code: "zwenkArmWand" | "zwenkLengte" | "zwenkHoogte" | "zwenkNaadWand" | "zwenkKlepNaad" | "zwenkRand" | "zwenkFrontplaat" | "zwenkSplitpen" | "zwenkKlepWand" | "zwenkDeurBoven" | "zwenkKnop" | "zwenkDeurKnop";
   pad: string;
   waarden: Record<string, number | string>;
 }
@@ -211,6 +215,10 @@ export const splitpenPast = (doorsnee: number): boolean => Number.isFinite(doors
  * vak van de doos (op elk niveau: zij gaat er helemaal uit). (j) `zwenkDeurBoven`: een deurtje in de linker- of de
  * rechterwand van de DOOS met het scharnier boven: het draait omhoog tegen de open bak. (k) `zwenkKnop`: een knop op een
  * schuifdeksel op het bovenste niveau van de DOOS: de knop steekt in de bodem van de bak erboven.
+ * V575 (stap D, voorlopig; nagerekend met KB5): (l) `zwenkDeurKnop`: een knop op een deurtje met het scharnier onder of
+ * boven (een valklep, VL1) in een wand van een ZWENKBAK: de bak is laag (hb 40): onder valt het deurtje 180° open en de
+ * knop raakt de wand en de bodem van de bak (2 diep), boven raakt de knop de wandstrook erboven (0,42 bij 98 %). De regel
+ * kijkt niet naar de maten (zoals `zwenkDeurBoven`).
  */
 export function zwenkFouten(o: Ontwerp): Zwenkfout[] {
   if (!isZwenk(o)) return [];
@@ -274,6 +282,10 @@ export function zwenkFouten(o: Ontwerp): Zwenkfout[] {
             // (110°) tegen de bodem van de open bak, die buiten die wand op de rand rust (KB5: 2 bij 93 %)
             const zijDeur = !isBak && niveau.deur && !niveau.deur.schot && niveau.deur.scharnier === "boven" && (niveau.deur.kant === "links" || niveau.deur.kant === "rechts");
             if (zijDeur) uit.push({ code: "zwenkDeurBoven", pad, waarden: { kant: niveau.deur!.kant } });
+            // (l) V575: een knop op een valklep (het scharnier onder of boven) in een wand van een zwenkbak: de knop raakt
+            // de wand of de bodem van de lage bak als het deurtje opengaat (KB5: 2 bij 41 %; boven 0,42 bij 98 %)
+            const valKnop = isBak && niveau.deur && !niveau.deur.schot && niveau.deur.greep === "knop" && (niveau.deur.scharnier === "onder" || niveau.deur.scharnier === "boven");
+            if (valKnop) uit.push({ code: "zwenkDeurKnop", pad, waarden: { kant: niveau.deur!.kant } });
           }
           const kant = dek?.soort === "klep" ? (dek.kant ?? "achter") : undefined;
           // (e), (f): alleen een cel bovenaan: haar dek komt boven de rand van de romp
@@ -479,7 +491,7 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
         const id = `${x.voor}${ARM_CODE}.${naam}.${laag + 1}`;
         const a: Vec3 = [inDoos[0] - (naarMidden * ZWENK.armBreed) / 2, yDoos - ZWENK.armBreed / 2, voor * (z0 + laag * t)];
         const b: Vec3 = [inDoos[0] + naarMidden * (maten.arm + ZWENK.armBreed / 2), yDoos + ZWENK.armBreed / 2, voor * (z0 + (laag + 1) * t)];
-        armBlokken.push(transformeer(blokTussen(id, ARM_CODE, "arm", a, b), stand));
+        armBlokken.push(transformeer(blokTussen(id, ARM_CODE, GROEP_ARM, a, b), stand));
         blokken.push(id);
       }
       const eerste = naam === ARMEN[0];
@@ -511,6 +523,9 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
   meld(doosR.meldingen);
   meld(geplaatst.flatMap((g) => g.r.meldingen));
 
+  // MU9 (stap D, V577): de losse bakken van de doos en van de zwenkbakken, voor "Uit elkaar"
+  const rompBakken = [...rompBakkenVan(doosR, schuif([0, 0, 0]), "", ""), ...geplaatst.flatMap((g) => g.bakken)];
+
   // ---- ZN2: de armen in de stuklijst: 3 platen per arm; ZN3: de splitpennen onder Hulpmiddelen
   const armKarton: Plaat = metCode(ARM_CODE, karton(maten.armplaat.lengte, maten.armplaat.breedte, "overig", maten.armplaat.platen));
   const hulpmiddelen: Hulpmiddel[] = [];
@@ -541,8 +556,34 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
     ...(vangers.length ? { vangers } : {}),
     ...(vouwkarton.length ? { vouwkarton } : {}),
     ...(linnenScharnieren.length ? { linnenScharnieren } : {}),
-    modulair: { bakken: [], steunen: [], cellen: [...(doosR.modulair?.cellen ?? []), ...geplaatst.flatMap((g) => g.cellen)], zwenk: plan },
+    modulair: { bakken: [], steunen: [], cellen: [...(doosR.modulair?.cellen ?? []), ...geplaatst.flatMap((g) => g.cellen)], zwenk: plan, ...(rompBakken.length ? { rompBakken } : {}) },
   });
+}
+
+/**
+ * ZN3 (0.9.6, stap D; V557, V577): de koppen van de splitpennen voor de 3D-weergave: per arm twee ronde koppen, buiten op
+ * de arm, op zijn draaipunt in de doos en op dat in de bak (16 bij twee bakken). Een kop is een schijf van de doorsnee
+ * van de splitpen + 4, 1,5 dik (ZN3: de kop telt 1,5 in de buitenmaat). Hij volgt de buitenste laag van zijn arm
+ * (`volgt`): de kop ligt op een draaipunt en blijft daar in elke stand. De gaten liggen onder de koppen en worden niet
+ * getekend. Geen karton en niet in `blokken`: de stuklijst, de buitenmaat en KB5 veranderen niet.
+ */
+export function splitpenBlokken(r: Pick<TemplateResultaat, "modulair" | "blokken">): Blok3D[] {
+  const plan = r.modulair?.zwenk;
+  if (!plan) return [];
+  const straal = (plan.splitpen.doorsnee + 4) / 2;
+  const schijf = (x: number, y: number): [number, number][] => Array.from({ length: 16 }, (_, i) => [x + straal * Math.cos((i * Math.PI) / 8), y + straal * Math.sin((i * Math.PI) / 8)] as [number, number]);
+  return plan.bakken.flatMap((bak) =>
+    bak.armen.flatMap((arm) => {
+      const lagen = arm.blokken.flatMap((id) => r.blokken.filter((b) => b.id === id));
+      if (!lagen.length) return [];
+      // de buitenkant van de arm: voor op +z, achter op −z
+      const voor = arm.inDoos[2] >= 0 ? 1 : -1;
+      const buiten = voor > 0 ? Math.max(...lagen.map((b) => b.max[2])) : Math.min(...lagen.map((b) => b.min[2]));
+      const laag = lagen.find((b) => (voor > 0 ? b.max[2] : b.min[2]) === buiten) ?? lagen[lagen.length - 1]!;
+      const [z0, z1] = voor > 0 ? [buiten, buiten + ZWENK.kop] : [buiten - ZWENK.kop, buiten];
+      return ([["doos", arm.inDoos], ["bak", arm.inBak]] as const).map(([waar, punt]): Blok3D => ({ ...prismaBlok(`${arm.scharnier}.splitpen.${waar}`, SPLITPEN_CODE, GROEP_SPLITPEN, 2, schijf(punt[0], punt[1]), z0, z1), materiaal: "papier", volgt: laag.id }));
+    }),
+  );
 }
 
 /** ZN4: de standen van de zwenkniveaus: dicht, halverwege (de armen loodrecht), open (de bakken uit, de rest dicht) en alles open. */

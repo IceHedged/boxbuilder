@@ -20,6 +20,7 @@
     open = 0,
     scharnierStand = {},
     ladeStand = {},
+    af = [],
     rechts = 0,
     gekozen = null,
     onkies,
@@ -63,6 +64,8 @@
     /** AZ4, MR29: de stand per scharnier uit standBij (leeg = alle scharnieren volgen `open`). */
     scharnierStand?: Record<string, number>;
     ladeStand?: Record<string, number>;
+    /** TO2 (a), V565 (0.9.6, stap D; V577): de bewegingen die af zijn (het deksel van de toren na zijn fase): uit beeld. */
+    af?: string[];
     onkies?: (b: Blok3D, zijde?: number, extra?: { punt: [number, number, number] | null; alt: boolean; dubbel: boolean }) => void;
     /** H27, MU2–MU5: een gereedschap wijst een cel aan: het punt onder de muis; MU4: de geest vóór de klik. */
     wijzen?: boolean;
@@ -132,6 +135,9 @@
       const b = blokken.find((x) => x.id === id);
       return b ? [0, 1, 2].map((i) => Math.round((b.max[i]! - b.min[i]!) * 1000) / 1000) : null;
     };
+    // rooktest (0.9.6, stap D; V580): de blokken in beeld (Alleen deze) en of de greep (het bolletje van SG3) in beeld staat
+    (houder as HTMLDivElement & { blokIds?: unknown }).blokIds = () => blokken.map((x) => x.id);
+    (houder as HTMLDivElement & { greepInBeeld?: unknown }).greepInBeeld = () => w.greepInBeeld;
     // rooktest (bouwplan 0.9, 0.9.5, MT56): het midden van een blok in de stand van nu (een lade, een bak, een bakje)
     (houder as HTMLDivElement & { blokMidden?: unknown }).blokMidden = (id: string) => w.blokMidden(id);
     // H26, PR6: het werkbeeld van een bibliotheekpapier; PR9: de UV's van een zijvlak (rooktest)
@@ -218,11 +224,18 @@
   $effect(() => {
     weergave?.zetGeest(geest?.nieuw ?? [], geest?.weg ?? []);
     if (houder) houder.dataset.geest = geest ? `${geest.nieuw.length}+${geest.weg.length}` : "";
+    // EG2 (0.9.6, stap D; V579): de ids van de blokken van de geest (voor de tests: ook het vaste dek onder een lade)
+    if (houder) houder.dataset.geestBlokken = geest ? geest.nieuw.map((b) => b.id).join(" ") : "";
   });
 
   $effect(() => {
     for (const [id, f] of Object.entries(ladeStand)) weergave?.zetLade(id, f);
     if (houder) houder.dataset.lades = Object.entries(ladeStand).map(([id, f]) => `${id}:${Math.round(f * 1000) / 1000}`).join(" ");
+  });
+
+  $effect(() => {
+    weergave?.zetAf(af);
+    if (houder) houder.dataset.af = af.join(" ");
   });
 
   let vorigKader = "";

@@ -245,7 +245,7 @@ export function torenMetBakken(o: Ontwerp, kaal: TemplateResultaat, geplaatst: (
     ...(vangers.length ? { vangers } : {}),
     ...(vouwkarton.length ? { vouwkarton } : {}),
     ...(linnenScharnieren.length ? { linnenScharnieren } : {}),
-    modulair: { ...(kaal.modulair ?? { bakken: [], steunen: [], cellen: [] }), toren: plan },
+    modulair: { ...(kaal.modulair ?? { bakken: [], steunen: [], cellen: [] }), toren: plan, ...(geplaatst.some((g) => g.bakken.length) ? { rompBakken: geplaatst.flatMap((g) => g.bakken) } : {}) },
   };
 }
 

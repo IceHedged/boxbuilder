@@ -5,6 +5,7 @@
   import { taal, t } from "../../i18n/taal.svelte";
   import type { Stuklijst } from "../kern/stuklijst";
   import { vormNaam } from "../kern/bouwstenen/karton";
+  import { kartonNaam } from "./namen";
 
   let { stuklijst, template, dikte }: { stuklijst: Stuklijst; template: string; dikte: number } = $props();
 
@@ -13,13 +14,8 @@
   function naam(code: string, sleutel?: string): string {
     // HS9, V108 (bouwplan 0.8.7): de eigen naamsleutel van het deel gaat voor
     if (sleutel && t(sleutel as Sleutel) !== sleutel) return t(sleutel as Sleutel);
-    const groep = template.startsWith("chitsu") ? "chitsu" : template;
-    const eigen = `deel.${groep}.${code}`;
-    const tekst = t(eigen as Sleutel);
-    if (tekst !== eigen) return tekst;
-    const gewoon = `deel.${code}`;
-    const tekst2 = t(gewoon as Sleutel);
-    return tekst2 === gewoon ? code : tekst2;
+    // RP5 (V580): een deel van een romp met eigen codes (ST1ZR) heet naar het deel en de romp, niet naar zijn code
+    return kartonNaam(template.startsWith("chitsu") ? "chitsu" : template, code) ?? code;
   }
   const groepen = $derived([
     { kop: null as string | null, regels: stuklijst.karton },

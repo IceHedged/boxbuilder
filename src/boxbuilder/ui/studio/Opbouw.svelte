@@ -2,17 +2,19 @@
   // H27, bouwplan 0.8.5 MU8: het venster Opbouw: de boom van een modulaire doos (doos → vak → niveau → bak → vak …).
   // Een klik op een niveau of een bak kiest de cel (MU5). Alleen lezen: de boom volgt het ontwerp. Bouwplan 0.8.6, MU24:
   // ook de lade en het dek van een niveau, met hun greep.
-  import type { OpbouwKnoop } from "../../kern/modulair/plaats";
+  // RP1 (0.9.6, stap D; V574): in een doos met meer rompen een knoop per romp (een klik kiest de romp waarin gewerkt wordt).
+  import type { RompKnoop as OpbouwKnoop } from "../../kern/modulair/romp-bediening";
   import { t } from "../../../i18n/taal.svelte";
   import { getal, vul, type Sleutel } from "../../../i18n";
   import { taal } from "../../../i18n/taal.svelte";
   import Icoon from "../../../gedeeld/ui/raam/Icoon.svelte";
 
-  let { boom, gekozen, kies }: { boom: OpbouwKnoop; gekozen: string | null; kies: (pad: string | null) => void } = $props();
+  let { boom, gekozen, kies, romp = null }: { boom: OpbouwKnoop; gekozen: string | null; kies: (pad: string | null) => void; romp?: string | null } = $props();
 
   const greep = (k: OpbouwKnoop) => (k.greep ? t(`box.greep.${k.greep}` as Sleutel) : "");
   const naam = (k: OpbouwKnoop): string => {
     if (k.soort === "doos") return t("box.opbouw.doos");
+    if (k.soort === "romp") return vul(t(k.romp?.sleutel ?? "box.romp.doos"), { n: String(k.romp?.nummer ?? "") });
     if (k.soort === "bak") return t(k.schuif ? "box.opbouw.schuifbak" : "box.opbouw.bak");
     // MU24: de lade met haar kant en greep; het dek: dicht, tussenbodem, dekseltje of klep (met de greep)
     if (k.soort === "lade") return vul(t("box.opbouw.lade"), { kant: t(`box.lade.kant.${k.kant ?? "voor"}` as Sleutel).toLowerCase(), greep: greep(k).toLowerCase() });
@@ -45,7 +47,7 @@
     }
     return vul(t(k.soort === "vak" ? "box.opbouw.vak" : "box.opbouw.niveau"), { n: String(k.nummer ?? 1) });
   };
-  const ICOON = { doos: "box", vak: "vakken", niveau: "niveau", bak: "bak", lade: "lade", deur: "deur", dek: "klep", inzet: "inzet", uitsnede: "b-straal", magneet: "magneet", venster: "hole", wand: "vakken", plateau: "plateau", gat: "hole", acrylspiegel: "hole", frontplaat: "lade", ladeplank: "niveau" } as const;
+  const ICOON = { romp: "bak", doos: "box", vak: "vakken", niveau: "niveau", bak: "bak", lade: "lade", deur: "deur", dek: "klep", inzet: "inzet", uitsnede: "b-straal", magneet: "magneet", venster: "hole", wand: "vakken", plateau: "plateau", gat: "hole", acrylspiegel: "hole", frontplaat: "lade", ladeplank: "niveau" } as const;
   /** MU24: een klik op een module kiest haar cel (zoals een niveau of een bak). */
   const kiesbaar = (k: OpbouwKnoop) => k.soort !== "vak";
 </script>
@@ -53,8 +55,8 @@
 {#snippet tak(k: OpbouwKnoop)}
   <li>
     {#if kiesbaar(k)}
-      <button type="button" class="knoop" class:gekozen={k.soort !== "doos" && k.pad === gekozen} data-opbouw={k.soort} data-opbouw-pad={k.pad ?? ""}
-        aria-pressed={k.soort !== "doos" && k.pad === gekozen} onclick={() => kies(k.pad ?? null)}><Icoon naam={ICOON[k.soort]} maat={14} />{naam(k)}</button>
+      <button type="button" class="knoop" class:gekozen={k.soort !== "doos" && k.soort !== "romp" && k.pad === gekozen} class:werk={k.soort === "romp" && k.pad === romp} data-opbouw={k.soort} data-opbouw-pad={k.pad ?? ""}
+        aria-pressed={k.soort === "romp" ? k.pad === romp : k.soort !== "doos" && k.pad === gekozen} onclick={() => kies(k.pad ?? null)}><Icoon naam={ICOON[k.soort]} maat={14} />{naam(k)}</button>
     {:else}
       <span class="knoop vak"><Icoon naam={ICOON[k.soort]} maat={14} />{naam(k)}</span>
     {/if}
@@ -94,6 +96,10 @@
   }
   .knoop.vak {
     color: var(--inkt-55);
+  }
+  .knoop.werk {
+    font-weight: 600;
+    text-decoration: underline;
   }
   .knoop.gekozen {
     background: var(--inkt);

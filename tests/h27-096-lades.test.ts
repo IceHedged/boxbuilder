@@ -357,18 +357,36 @@ describe("LO3, O-096-6: de gum op de bovenste lade van een reeks; Lade erboven v
     expect(niveaus(na).map((n) => n.hoogte?.waarde)).toEqual([niveaus(o)[0]!.hoogte?.waarde, niveaus(o)[1]!.hoogte?.waarde, 30, undefined]);
   });
 
-  it("breekt het kader niet, dan haalt de gum alleen de lade weg (MR30, ongewijzigd): het dek en het niveau blijven", () => {
-    // een reeks van 3 lades op niveau 1 … 3, zonder gewone niveaus: zonder de bovenste lade 1 + 1 = 2 niveaus
+  it("stap D (V580): de gum op de bovenste lade van een reeks haalt altijd de lade, haar dek en het niveau in één stap weg (het spiegelbeeld van Lade erboven)", () => {
+    // een reeks van 3 lades op niveau 1 … 3: geen dicht, leeg niveau boven de reeks (dat was nergens meer weg te halen)
     const drie = reeks(LK, 3);
     const na = stappen(drie, [[GUM, "0.0.2"]]);
-    expect(na.modulair!.ruimte.inhoud["0.0"]!.length).toBe(3);
-    expect(na.modulair!.ruimte.inhoud["0.0"]![2]).toEqual({ drager: "kort", dek: { soort: "vast" } });
-    // 1 gewoon niveau en een reeks van 2: zonder de bovenste lade 1 + 1 + 1 = 3: mag
+    expect(na.modulair!.ruimte.inhoud["0.0"]!.map((n) => n.module?.soort)).toEqual(["lade", "lade"]);
+    // 1 gewoon niveau en een reeks van 2: de bovenste lade weg met haar niveau
     let o = stappen(HOOG, [[NIVEAU, "0.0.0"], [LADE_VOOR, "0.0.1"]]);
     o = stappen(o, [[BOVEN, "0.0.1"]]);
     const weg = stappen(o, [[GUM, "0.0.2"]]);
-    expect(niveaus(weg).length).toBe(3);
-    expect(niveaus(weg)[2]!.module).toBeUndefined();
+    expect(niveaus(weg).map((n) => n.module?.soort)).toEqual([undefined, "lade"]);
+    // van 6 lades terug naar 1, lade voor lade: nooit een weigering, nooit een leeg niveau (de blinde gebruiker liep vast bij 4)
+    let zes = reeks(LK, 6);
+    for (let n = 6; n > 1; n--) {
+      zes = stappen(zes, [[GUM, `0.0.${n - 1}`]]);
+      expect(zes.modulair!.ruimte.inhoud["0.0"]!.map((x) => x.module?.soort)).toEqual(Array.from({ length: n - 1 }, () => "lade"));
+    }
+    // één lade (geen reeks): de gum haalt alleen de lade weg (MR30, ongewijzigd)
+    const leeg = stappen(zes, [[GUM, "0.0.0"]]);
+    expect(leeg.modulair!.ruimte.inhoud["0.0"]!.length).toBe(1);
+    expect(leeg.modulair!.ruimte.inhoud["0.0"]![0]!.module).toBeUndefined();
+  });
+
+  it("stap D (V580, O-096-4): de gum op de onderste lade van een reeks van drie of meer is geweigerd met reden en remedie (`gumReeksOnder`); bij twee lades mag het", () => {
+    const zes = reeks(LK, 6);
+    const w = pasToe(zes, gr(GUM), "0.0.0");
+    expect(isWeigering(w) && [w.reden, w.remedie]).toEqual(["weiger.gumReeksOnder.reden", "weiger.gumReeksOnder.remedie"]);
+    for (const taal of [nl, en] as Record<string, string>[]) for (const k of ["weiger.gumReeksOnder.reden", "weiger.gumReeksOnder.remedie"]) expect(taal[k], k).toBeTruthy();
+    // twee lades: de onderste weg laat één lade op niveau 2 (geen reeks; zoals 0.9.5)
+    const twee = reeks(LK, 2);
+    expect(isWeigering(pasToe(twee, gr(GUM), "0.0.0"))).toBe(false);
   });
 
   it("een lade midden in de reeks blijft geweigerd (met reden en remedie); alleen de bovenste op het bovenste niveau gaat in één stap", () => {

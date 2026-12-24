@@ -5,6 +5,46 @@ import { vlakZonderBlok } from "../kern/bekleding/velnaam";
 import type { CelPlaats } from "../kern/modulair/modules";
 import type { TemplateId } from "../kern/ontwerp";
 import { BEGRIP_ICOON, begripVan, woordSleutel } from "./begrippen";
+import { rompNaam, rompVanPad } from "../kern/modulair/romp-bediening";
+import { meerRompen, rompNamen } from "../kern/modulair/rompen";
+import type { Ontwerp } from "../kern/ontwerp";
+import { staat } from "./staat.svelte";
+
+/** RP5 (V552; 0.9.6, stap D, V580): de naam van een romp voor de gebruiker ("Bak 2", "Doos", "Zwenkbak links", "Romp rechts"). */
+export function rompTekst(o: Ontwerp, romp: string): string {
+  const n = rompNaam(o, romp);
+  return vul(t(n.sleutel), { n: String(n.nummer ?? "") });
+}
+/**
+ * RP5 (V554, V559; 0.9.6, stap D, V580): de letters achter de code van een kartondeel in een romp met een eigen inhoud
+ * (ST1ZR, KL1T3, LB2R), met de naam van die romp. De kern zet ze (ZWENK_LETTER, ZWENK_LETTER_RECHTS, TOREN_LETTER,
+ * ROMP_CODE); hier alleen de naam voor de gebruiker.
+ */
+const ROMP_LETTERS: [RegExp, (n: string) => string][] = [
+  [/^(.+)ZR$/, () => t("box.romp.zwenkRechts")],
+  [/^(.+)Z$/, () => t("onderdeel.zwenkBak")],
+  [/^(.+)T(\d+)$/, (n) => vul(t("box.romp.laag"), { n })],
+  [/^(.+)R$/, () => t("box.romp.rechts")],
+];
+/**
+ * H14, F1, RP5 (V580): de naam van een kartondeel bij zijn code. Eerst de eigen naam van de template
+ * (`deel.<template>.<code>`), dan de gewone (`deel.<code>`); heeft de code de letters van een romp en geen eigen naam
+ * (ST1ZR), dan de naam van het deel met de romp erachter ("Steun · Zwenkbak rechts"). Geen naam: undefined.
+ */
+export function kartonNaam(groep: string, code: string): string | undefined {
+  // TO1: de delen van de toren zelf (WL, DD, V …) heten zoals in de Bakkentoren (H17)
+  const zoek = (c: string): string | undefined => [`deel.${groep}.${c}`, `deel.${c}`, ...(groep === "modulair" ? [`deel.bakkentoren.${c}`] : [])].map((k) => [k, t(k as Sleutel)] as const).find(([k, tekst]) => tekst !== k)?.[1];
+  const direct = zoek(code);
+  if (direct !== undefined || groep !== "modulair") return direct;
+  for (const [patroon, romp] of ROMP_LETTERS) {
+    const m = patroon.exec(code);
+    const naam = m ? zoek(m[1]!) : undefined;
+    if (naam !== undefined) return `${naam} · ${romp(m![2] ?? "")}`;
+  }
+  return undefined;
+}
+/** Het ontwerp in de Studio als het een modulaire doos met meer rompen is (toren, zwenkniveaus, ladetoren); anders null. */
+const metRompen = (): Ontwerp | null => (staat.ontwerp.template === "modulair" && meerRompen(staat.ontwerp) ? staat.ontwerp : null);
 
 export function vlakNaam(id: string): string {
   // K14: lade2.buiten → "Lade buiten 2"; TS4: bak3.binnen → "Bak binnen 3" (bakkentoren)
@@ -19,6 +59,9 @@ export function vlakNaam(id: string): string {
 
 /** Naam van een segment; de lagen van de bakkentoren (H17, K6) heten "Laag i". */
 export function segmentNaam(id: string): string {
+  // RP5 (V580): de ruimte van een romp heet naar de romp ("Bak 2", "Doos", "Romp links"), niet "Laag 2" of "Bak"
+  const o = metRompen();
+  if (o && rompNamen(o).includes(id)) return rompTekst(o, id);
   const laag = /^laag(\d+)$/.exec(id);
   if (laag) return vul(t("bt.laag"), { i: laag[1]! });
   // H12.8, LD1: elke lade is een segment
@@ -40,7 +83,9 @@ export function segmentNaamIn(id: string, cellen: readonly CelPlaats[], lades: r
     const c = cellen.find((x) => x.pad === delen.slice(0, i + 1).join("/"));
     return vul(t("box.cel.kruimel"), { vak: String(c?.vak ?? 1), niveau: String((c?.niveau ?? 0) + 1) });
   });
-  const pad = kruimels.join(" › ");
+  // RP5 (V580): een cel in een doos met meer rompen heet met haar romp ("Romp rechts · vak 1 · niveau 4")
+  const o = metRompen();
+  const pad = `${o ? `${rompTekst(o, rompVanPad(o, id))} · ` : ""}${kruimels.join(" › ")}`;
   return cel.bak ? `${t("box.opbouw.bak")} · ${pad}` : lades.includes(id) ? `${t("box.gr.lade")} · ${pad}` : pad;
 }
 

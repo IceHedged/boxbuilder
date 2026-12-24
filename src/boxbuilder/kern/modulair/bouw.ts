@@ -311,7 +311,9 @@ function berekenToren(o: Ontwerp): TemplateResultaat {
     }
   }
   // TO2: wat in een toren niet mag (uit een bestand): een melding met de reden
-  for (const f of torenFouten(ot)) meldingen.push({ code: `toren-${f.code}`, waarden: f.waarden });
+  // TO2 (c) (0.9.6, stap D; V580): bij een deksel is de remedie van `torenVrijeHoogte` alleen "zet dit in de bovenste bak"
+  // ("kies een deksel in plaats van een dak" klopt daar niet): een eigen tekst, zoals de weigering van het gereedschap
+  for (const f of torenFouten(ot)) meldingen.push({ code: `toren-${f.code}${f.code === "torenVrijeHoogte" && f.remedie?.endsWith(".deksel") ? "Deksel" : ""}`, waarden: f.waarden });
   // RP1, RP6: een romp zonder plaats (een laag boven n): bewaard, niet gebouwd
   for (const naam of rompenZonderPlaats(ot)) meldingen.push({ code: "romp-zonder-plaats", waarden: { romp: naam } });
   // KT1, SPI1 (V564): de klepstop en de acrylspiegel van de basis horen bij het deksel K3 of F; de toren heeft die

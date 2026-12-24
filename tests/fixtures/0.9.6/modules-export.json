@@ -1,0 +1,55 @@
+{
+  "versie": 1,
+  "modules": [
+    {
+      "id": "module-1",
+      "naam": "Bak met lussen",
+      "maat": {
+        "lengte": 118.6,
+        "breedte": 149.6,
+        "hoogte": 52.1
+      },
+      "cel": {
+        "module": {
+          "soort": "bak",
+          "lussen": true,
+          "ruimte": {
+            "vakindeling": {
+              "richting": "lengte",
+              "methode": "doorlopend",
+              "rijen": [
+                {
+                  "aandeel": 1,
+                  "vakken": [
+                    {
+                      "aandeel": 1
+                    }
+                  ]
+                }
+              ]
+            },
+            "inhoud": {}
+          }
+        }
+      }
+    },
+    {
+      "id": "module-2",
+      "naam": "Lade voor",
+      "maat": {
+        "lengte": 194.8,
+        "breedte": 129.6,
+        "hoogte": 36.2
+      },
+      "cel": {
+        "module": {
+          "soort": "lade",
+          "kant": "voor"
+        },
+        "dek": {
+          "soort": "vast"
+        }
+      }
+    }
+  ]
+}

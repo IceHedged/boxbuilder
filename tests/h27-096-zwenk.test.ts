@@ -89,8 +89,8 @@ describe("ZN1: de basis zwenk in de tabel, het type en het bestand (RP1, RP2)", 
     expect(o.modulair!.ruimte).toEqual(ZD.modulair!.ruimte);
   });
 
-  it("MU40: de keuze van de basis in de bediening blijft de drie van één romp (de bediening van de zwenkniveaus is stap D)", () => {
-    expect(basisKeuzes(voorbeeld("leeg")).map((k) => k.waarde)).toEqual(["bak", "scharnier", "magneet"]);
+  it("MU40, V574 (stap D): de keuze van de basis in de bediening heeft ook de zwenkniveaus, als laatste", () => {
+    expect(basisKeuzes(voorbeeld("leeg")).map((k) => k.waarde)).toEqual(["bak", "scharnier", "magneet", "toren", "ladetoren", "zwenk"]);
     expect(basisKeuzes(ZD).filter((k) => k.aan).map((k) => k.waarde)).toEqual(["zwenk"]);
   });
 

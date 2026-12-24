@@ -192,9 +192,10 @@ describe("RP2: de echte functies geven op de voorbeelden wat de tabel zegt", () 
   });
 
   it("MU40: de keuzes van de basis zijn de basissen van de tabel, in haar volgorde", () => {
-    // (stap C: de toren staat in de tabel, maar heeft nog geen chip; de bediening is stap D)
-    expect(basisKeuzes(voorbeeld("leeg")).map((k) => k.waarde)).toEqual(OUD);
-    expect(basisKeuzes(voorbeeld("leeg")).map((k) => k.waarde)).toEqual(BASISSEN.filter((b) => BASIS[b].rompen === "een"));
+    // (stap D, V574: ook de basissen met meer rompen hebben een chip; de drie van vóór 0.9.6 staan vooraan)
+    expect(basisKeuzes(voorbeeld("leeg")).map((k) => k.waarde)).toEqual([...BASISSEN]);
+    expect(basisKeuzes(voorbeeld("leeg")).map((k) => k.waarde).slice(0, OUD.length)).toEqual(OUD);
+    expect(basisKeuzes(voorbeeld("leeg")).map((k) => k.waarde).filter((b) => BASIS[b].rompen === "een")).toEqual(OUD);
     expect(basisKeuzes(voorbeeld("schrijfdoos")).filter((k) => k.aan).map((k) => k.waarde)).toEqual(["scharnier"]);
   });
 

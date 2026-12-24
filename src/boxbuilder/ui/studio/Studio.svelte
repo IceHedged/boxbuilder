@@ -32,7 +32,7 @@
   import { vul, type Sleutel } from "../../../i18n";
   import { maatlijnen, type Maat } from "../../kern/maatlijnen";
   import Maatinvoer from "../Maatinvoer.svelte";
-  import { ACRYL, LINNEN, OPLICHTEN, PEN } from "../../drie-d/kleuren";
+  import { ACRYL, LINNEN, MESSING, OPLICHTEN, PEN } from "../../drie-d/kleuren";
   import Vouwkartonpaneel from "../Vouwkartonpaneel.svelte";
   import { GROEP_INZET } from "../../kern/modulair/module/inzet";
   import { GROEP_PLATEAU } from "../../kern/modulair/module/plateau";
@@ -59,7 +59,7 @@
   import { PEN as SLUITPEN, sleepLusje, sleepSluiting } from "../../kern/bouwstenen/sluiting";
   import { MAGNEET_LIJST, magneetBlokken } from "../../kern/bouwstenen/magneet";
   import type { SleepAs } from "../../kern/ruimte";
-  import { vlakNaam, weigerTekst } from "../namen";
+  import { kartonNaam, segmentNaamIn, vlakNaam, weigerTekst } from "../namen";
   import Papierbibliotheek from "../Papierbibliotheek.svelte";
   import { bib, laadBibliotheek } from "../bibliotheekopslag.svelte";
   import { metBibliotheek, voegBibliotheekPapierToe, type PapierRegel } from "../../kern/papierbibliotheek";
@@ -83,7 +83,10 @@
   import Toast from "../../../gedeeld/ui/raam/Toast.svelte";
   import type { Menu, MenuRegel, Scherm } from "../../../gedeeld/ui/raam/menu";
   import { getal } from "../../../i18n";
-  import { standBij, losDeksel } from "../../kern/stand";
+  import { heeftFasen, standBij, standMatrices, losDeksel, zetInFasen } from "../../kern/stand";
+  import { matPunt } from "../../kern/ruimte";
+  import { afInStand } from "../../kern/botsing-baan";
+  import { GROEP_SPLITPEN, splitpenBlokken } from "../../kern/modulair/zwenk";
   import { sleepVenster, vensterGreep } from "../../kern/modulair/module/venster";
   import { kaartNaam } from "../../kern/templates";
   import { grijsbordKeuze, grijsbordPerDikte } from "../../kern/kartonindeling";
@@ -92,17 +95,24 @@
   import { nieuwDeel, verwijderDeel } from "./vrij";
   import { voorbeelden } from "../../kern/deellijn";
   import { tick } from "svelte";
-  import { gumDoel, isWeigering, pasToe, type Gereedschap as CelGereedschap, type Weigering } from "../../kern/modulair/gereedschap";
-  import { cellenOnder, celMaat, celMaten, geest as geestVan, greepEigenaar, grepen, ouderCel, opbouwBoom, sleepNiveau, uitElkaar, uitElkaarWeg, zetVakindeling } from "../../kern/modulair/plaats";
+  import { isWeigering, pasToe, pasToeMeldingen, type Gereedschap as CelGereedschap, type Weigering } from "../../kern/modulair/gereedschap";
+  import { celMaten, geest as geestVan, moduleGeest, greepEigenaar, grepen, ouderCel, sleepNiveau, uitElkaar, uitElkaarWeg, zetVakindeling } from "../../kern/modulair/plaats";
   import { GROEP_AANSLAG, GROEP_DEK, GROEP_KNOP, GROEP_LADE, GROEP_LIPJE, GROEP_LOSSE_BAK, GROEP_LUS, GROEP_STEUN } from "../../kern/modulair/modules";
-  import { SEGMENT_DOOS, STANDAARD_MODULAIR, celOp } from "../../kern/modulair/boom";
+  import { STANDAARD_MODULAIR } from "../../kern/modulair/boom";
   import { BASIS } from "../../kern/modulair/basis";
-  import { celVanBlok, deurGereedschap, dikteDoel, dikteVanDoel, deurKeuzes, deurRand, dekSchakelaar, dragerKeuzes, greepCel, greepKeuzes, klepGereedschap, klepKant, klepKeuzes, klepstopKeuzes, klepstopLinten, ladeBovenKeuze, ladeKanten, magneetNaam, openDeel, vakkenDoel, vangerKeuzes, vensterKeuzes, volgendeGreep, type Keuze, acrylspiegelKeuzes, plateauKeuzes, bewegingNamen, frontplaatKeuzes, ladeRuimteDoel, uitElkaarStand } from "../../kern/modulair/bediening";
+  import { deurRand, klepKant, klepstopLinten, magneetNaam, openDeel, type Keuze, bewegingNamen, uitElkaarStand } from "../../kern/modulair/bediening";
+  // RP1 (0.9.6, stap D; V574): de keuzes en de cellen in elke romp (een pad met de naam van de romp), gekeurd op het hele ontwerp
+  import { acrylspiegelKeuzes, celIn, celMaat, cellenOnderRomp, dekSchakelaar, deurGereedschap, deurKeuzes, dikteDoel, dikteVanDoel, dragerKeuzes, frontplaatKeuzes, greepCel, greepKeuzes, gumDoel, klepGereedschap, klepKeuzes, klepstopKeuzes, ladeBovenKeuze, ladeKanten, ladeRuimteDoel, opbouwBomen, padZonderRomp, plateauKeuzes, rompKeuzes, rompNaam, celVanBlok, botsRegels, type BotsDeel, rompVanBlok, rompVanPad, segmentVanPad, vakkenDoel, vangerKeuzes, vensterKeuzes, volgendeGreep, etiketKeuzes, greepDoelVanBlok, voetjesKeuzes, vullingKeuzes } from "../../kern/modulair/romp-bediening";
+  import { meerRompen } from "../../kern/modulair/rompen";
   import { sleepVanger, vangerAssen, vangerBlokken } from "../../kern/modulair/module/vanger";
   import { proefAan, zichtbareGereedschappen } from "../../kern/modulair/register";
   import { vulBekleding } from "../../kern/bekleding/toewijzing";
   import { sleepMagneet, magneetVan } from "../../kern/bouwstenen/magneet";
   import Opbouw from "./Opbouw.svelte";
+  import ModuleBewaren from "./ModuleBewaren.svelte";
+  import EigenModules from "./EigenModules.svelte";
+  import { eigen, plaatsModuleNu } from "../eigenmodules.svelte";
+  import { moduleDoel, plaatsModule } from "../../kern/modulair/eigen-module";
   import Bouwvolgorde from "./Bouwvolgorde.svelte";
 
   // Plan 0.7, 3.1: Boxbuilder is een module van Bound; de kop heeft een knop terug naar het startvenster,
@@ -350,7 +360,7 @@
   const linnenScharnieren = $derived(resultaat.linnenScharnieren ?? []);
   const toonScharnieren = $derived(scharnierAan && !vrij && linnenScharnieren.length > 0);
   // SG1, SG2: pen, lipje, lus en lusjes in 3D (niet in vrij boetseren)
-  const sluitDelen = $derived(vrij ? [] : [...sluitingBlokken(resultaat), ...lusjeBlokken(resultaat, staat.ontwerp.lusjes)]);
+  const sluitDelen = $derived(vrij ? [] : [...sluitingBlokken(resultaat), ...lusjeBlokken(resultaat, staat.ontwerp.lusjes, staat.ontwerp.template === "modulair" && meerRompen(staat.ontwerp))]);
   let symmetrie = $state(true);
   let sluitStart: number[] | number | null = null;
   // SG3–SG5: slepen langs de rand; de kern bewaakt stap, symmetrie en grenzen
@@ -506,7 +516,15 @@
     const a = JSON.parse(oud) as Ontwerp;
     const b = JSON.parse(nieuw) as Ontwerp;
     const h = handelingVan(a, b);
-    if (h.soort === "parameter") return `${begripVeld(b.template, h.naam).label} ${getal(taal.huidig, h.waarde)}`;
+    // H17.2, TO1 (0.9.6, stap D; V580): de keuzes van de toren en de Bakkentoren heten zoals in het paneel Bakken
+    // ("Bovenkant: Deksel", "Helft van laag 4: A"), niet naar de naam van de parameter
+    if (h.soort === "parameter") {
+      const helft = /^helft(\d+)$/.exec(h.naam);
+      if (helft) return `${vul(t("bt.helftVan"), { i: helft[1]! })}: ${h.waarde === 1 ? "B" : "A"}`;
+      if (h.naam === "bovenkant") return `${t("bt.bovenkant")}: ${t(h.waarde === 1 ? "bt.deksel" : "bt.dak")}`;
+      if (h.naam === "scharnierhoek") return `${t("bt.scharnierhoek")}: ${t(h.waarde === 1 ? "bt.voor" : "bt.achter")}`;
+      return `${begripVeld(b.template, h.naam).label} ${getal(taal.huidig, h.waarde)}`;
+    }
     if (h.soort === "keuze") return begripVeld(b.template, h.naam).label;
     if (h.soort === "materiaalprofiel") return vul(t("box.handeling.profiel"), { naam: h.naam });
     // MU13: de handeling heet naar haar gereedschap (Niveau, Bak, Gum …)
@@ -541,6 +559,8 @@
   }
   let profielenOpen = $state(false);
 
+  /** EG1 (V579): telt elk nieuw of geopend ontwerp: de melding van "Bewaar als module…" hoort bij het ontwerp waarin bewaard is. */
+  let ontwerpNr = $state(0);
   // 3.1: een dubbelgeklikt .boxbuilder-bestand opent direct
   // svelte-ignore state_referenced_locally
   if (startTekst !== undefined) laadTekst(startTekst);
@@ -573,6 +593,7 @@
           });
         // OM3: Openen wist de geschiedenis
         geschiedenis.wis(ontwerpTekst());
+        ontwerpNr++;
         return true;
       } else {
         staat.fout = { kop: t("bestand.fout"), regels: gelezen.fouten.map(foutregel) };
@@ -615,7 +636,13 @@
     }
     // H27, MU2–MU5: een klik op een modulaire doos gaat over de cel onder de muis
     if (modulair && !vrij && extra?.punt && resultaat.modulair) {
-      const lijst = cellenOnder(resultaat.modulair, extra.punt[0], extra.punt[2]);
+      // EG2 (V579): een eigen module is gekozen: de klik zet haar in de cel onder de muis
+      if (plaatsMod) {
+        const pad = modulePad(b, extra.punt);
+        if (pad !== undefined) doePlaats(pad);
+        return;
+      }
+      const lijst = cellenOnderRomp(staat.ontwerp, resultaat.modulair, extra.punt[0], extra.punt[2], werkRomp, rompVanBlok(staat.ontwerp, b));
       if (gereedschapOp(b)) {
         const actie = celActie(b, extra.punt, extra.alt);
         if (!actie) return;
@@ -690,8 +717,36 @@
   let openStand = $state(0);
   /** AZ4, MR29: de stand per scharnier uit standBij (alleen van de schuif Alles; de schuif Open en dicht wist hem). */
   let scharnierStand = $state<Record<string, number>>({});
-  const rood = $derived(rodeDelen(botsing, scharnierHoeken(resultaat.scharnieren ?? [], openStand)));
   let ladeStand = $state<Record<string, number>>({});
+  /** 27.31, RP3 (a): de beweging heeft fasen (toren met inhoud, ladetoren, zwenkniveaus); anders de code van vóór 0.9.6. */
+  const fasen = $derived(heeftFasen(resultaat));
+  // KB3: de delen die bij de stand van de schuif botsen, zijn rood. RP4, KB5 (0.9.6, stap D; V577): bij een beweging met
+  // fasen komen de rode delen uit KB5 (de worker, na de rust): elk deel van een paar dat ergens in de baan botst; de
+  // controle van H17.6 kent geen fasen en geen scharnier met een ouder en loopt daar niet
+  const rood = $derived.by(() => (fasen ? [...new Set((controle?.botsingen ?? []).flatMap((b) => [b.a, b.b]))] : rodeDelen(botsing, scharnierHoeken(resultaat.scharnieren ?? [], openStand))));
+  /**
+   * RP3 (a) (0.9.6, stap D; V577): één schuif van Open en dicht in een beweging met fasen: de fasen blijven op orde (een
+   * lade schuift pas als haar romp open is, LO2; de klep pas als het deksel af is, TO2 a). De regel staat in de kern.
+   */
+  function zetFase(wat: { scharnieren?: number; lades?: Record<string, number> }) {
+    halfOpen = false;
+    const per = Object.keys(scharnierStand).length ? { scharnieren: scharnierStand } : {};
+    const s = zetInFasen(resultaat, { open: openStand, lades: ladeStand, deksel: 0, ...per }, wat);
+    openStand = s.open;
+    scharnierStand = s.scharnieren ?? {};
+    ladeStand = s.lades;
+  }
+  /** De schuif Open – dicht (ook in Eigenschappen › Deellijn): met fasen door `zetFase`, anders zoals altijd. */
+  function zetOpenDicht(v: number) {
+    if (fasen) return zetFase({ scharnieren: v });
+    openStand = v;
+    halfOpen = false;
+    scharnierStand = {};
+  }
+  /** TO2 (a), V565 (V577): het deksel van de toren (een dekseltje, een valse bodem) is na zijn fase af: uit beeld. */
+  const af = $derived(fasen ? afInStand(resultaat, { lades: ladeStand, scharnieren: scharnierStand }) : []);
+  /** ZN3 (V557, V577): de koppen van de splitpennen op de armen van de zwenkniveaus. */
+  const splitpenDelen = $derived(vrij ? [] : splitpenBlokken(resultaat));
   function sleep3d(b: Blok3D, delta: number, klaar: boolean, fijn: boolean) {
     const seg = b.segment ? resultaat.segmenten[b.segment] : undefined;
     if (!seg || !b.greep || !b.segment) return;
@@ -728,6 +783,12 @@
     staat.weergave = "3d";
     staat.fout = null;
     gekozenDeel = null;
+    // stap D (V580): niets van het vorige ontwerp blijft staan (het vlak onder de muis, de romp, de weigering)
+    zweef = null;
+    werkRomp = null;
+    alleenRomp = false;
+    weigering = null;
+    ontwerpNr++;
     if (vrij) selectie = null;
     // OM3: Nieuw wist de geschiedenis
     geschiedenis.wis(ontwerpTekst());
@@ -839,6 +900,8 @@
       return;
     }
     keuze = id;
+    // EG2 (V579): een gereedschap kiezen stopt het plaatsen van een eigen module
+    stopPlaatsen();
     // MU4 (MB3): dubbelklik op het gereedschap houdt het vast
     vast = vasthouden && (id === "niveau" || id === "bak");
     // MU15, MU16, GP5: Lade, Klep en Greep blijven staan (nog een klik: de volgende wand, rand of greep)
@@ -866,6 +929,10 @@
   const modulair = $derived(staat.ontwerp.template === "modulair");
   /** MU5: de gekozen cel (pad, MA6) */
   let gekozenCel = $state<string | null>(null);
+  /** RP1 (0.9.6, stap D; V574): de romp waarin gewerkt wordt (null = de eerste); alleen bij een doos met meer rompen. */
+  let werkRomp = $state<string | null>(null);
+  /** RP1 (stap D): alleen de romp waarin gewerkt wordt in beeld (de rompen van de toren en de zwenkniveaus liggen op elkaar). */
+  let alleenRomp = $state(false);
   /** MB3: het gereedschap blijft staan na een klik */
   let vast = $state(false);
   /** MB1: de geest vóór de klik */
@@ -879,9 +946,20 @@
   /** MU13: de naam van de laatste handeling op de opbouw */
   let celNaam = "";
   // H27, MU10: de netto maat van de gekozen cel staat op het model (lengte, breedte, hoogte)
-  const celMaatlijnen = $derived(
-    !vrij && gekozenCel && resultaat.modulair && uit === 0 ? celMaten(resultaat, gekozenCel).map((m) => ({ maat: m as Maat, actief: true, tekst: maatTekst(m as Maat) })) : [],
-  );
+  const celMaatlijnen = $derived.by(() => {
+    if (vrij || !gekozenCel || !resultaat.modulair || uit !== 0) return [];
+    let lijnen = celMaten(resultaat, gekozenCel);
+    // RP3 (0.9.6, stap D; V580, O-096-13): de romp van de cel staat open (een zwenkbak naast de doos, een romp van de
+    // ladetoren 90° gedraaid, een bak van helft B): de maatlijnen gaan mee met de romp (dezelfde matrix als haar bodem)
+    if (meerRompen(staat.ontwerp)) {
+      const romp = rompVanPad(staat.ontwerp, gekozenCel);
+      const anker = resultaat.blokken.find((b) => rompVanBlok(staat.ontwerp, b) === romp && celVanBlok(staat.ontwerp, resultaat, b.id, b.volgt) === undefined);
+      const per = Object.keys(scharnierStand).length ? { scharnieren: scharnierStand } : {};
+      const m = anker ? standMatrices(resultaat, { open: openStand, lades: {}, deksel: 0, ...per }).get(anker.id) : undefined;
+      if (m) lijnen = lijnen.map((l) => ({ ...l, van: matPunt(m, l.van), naar: matPunt(m, l.naar) }));
+    }
+    return lijnen.map((m) => ({ maat: m as Maat, actief: true, tekst: maatTekst(m as Maat) }));
+  });
   let weigerKlok: ReturnType<typeof setTimeout> | undefined;
 
   // ---------------------------------------------------------------- H27, MU11 (AR9): controle tijdens het ontwerpen
@@ -953,13 +1031,18 @@
   $effect(() => {
     // een cel die niet meer bestaat (gum, ongedaan maken, een andere template) is niet meer gekozen
     if (gekozenCel && !cellen.some((c) => c.pad === gekozenCel)) gekozenCel = null;
+    // RP1: een romp die er niet meer is (minder lagen, een andere basis, of niet gebouwd: ZN2) is niet meer gekozen
+    if (werkRomp && (!rompChips.some((r) => r.romp === werkRomp) || !rompGebouwd(werkRomp))) werkRomp = null;
+    // ZN2 (V580): de statusbalk noemt geen romp die niet gebouwd is (het gekozen segment gaat terug naar de eerste romp)
+    if (staat.segment && rompChips.some((r) => r.romp === staat.segment) && !rompGebouwd(staat.segment) && rompChips[0] && resultaat.segmenten[rompChips[0].romp]) staat.segment = rompChips[0].romp;
+    if (alleenRomp && !rompChips.length) alleenRomp = false;
     if (!modulair && IS_MODULAIR_GEREEDSCHAP(keuze)) keuze = "kiezen";
-    if (uit > 0 && uitElkaarWeg(resultaat) === 0 && openDeel(resultaat) === 0.25) uit = 0;
+    if (uit > 0 && uitElkaarWeg(resultaat) === 0 && openDeel(resultaat) === 0.25 && !uitRompen) uit = 0;
   });
   // MU20 (bouwplan 0.8.6): ook de lade, het dek, het dekseltje, de klep, het lipje en de knop; stap J: het deurtje en zijn aanslag
   // bouwplan 0.8.7, MU34: ook de inzet (de gum haalt haar weg)
   const MODULE_GROEPEN: readonly (string | undefined)[] = [GROEP_LOSSE_BAK, GROEP_LUS, GROEP_STEUN, GROEP_DEK, GROEP_LADE, GROEP_LIPJE, GROEP_KNOP, GROEP_AANSLAG, GROEP_INZET, GROEP_PLATEAU];
-  const isModuleBlok = (b: Blok3D) => MODULE_GROEPEN.includes(b.groep) || celVanBlok(resultaat, b.id, b.volgt) !== undefined;
+  const isModuleBlok = (b: Blok3D) => MODULE_GROEPEN.includes(b.groep) || celVanBlok(staat.ontwerp, resultaat, b.id, b.volgt) !== undefined;
   /** MU1–MU3, MU15, MU16, MU19, MU31: het gereedschap dat een klik op dit blok op een cel toepast (null = een ander gereedschap). */
   function gereedschapOp(b: Blok3D | null): CelGereedschap | null {
     if (!modulair || vrij) return null;
@@ -978,7 +1061,7 @@
     if (gereedschap === "plateau") return { soort: "plateau" };
     // MU41: Sluiting op een lade: de ladevanger aan of uit (op een ander deel: het gereedschap van de basis)
     if (gereedschap === "sluiting") {
-      const pad = b ? celVanBlok(resultaat, b.id, b.volgt) : undefined;
+      const pad = b ? celVanBlok(staat.ontwerp, resultaat, b.id, b.volgt) : undefined;
       return pad && vangerKeuzes(staat.ontwerp, pad) ? { soort: "magneet" } : null;
     }
     if (gereedschap === "vakken") return { soort: "vakken", bewerking: { soort: "vak-erbij", rij: 0 } };
@@ -989,7 +1072,7 @@
   /** De cel waarop het gereedschap werkt: de gekozen cel als die onder de muis ligt, anders de binnenste (MU5). */
   function celVoor(gr: CelGereedschap, b: Blok3D, lijst: string[]): string | undefined {
     // MU20: de cel van de module onder de muis (een lade, een dek, een klep …)
-    const eigen = celVanBlok(resultaat, b.id, b.volgt);
+    const eigen = celVanBlok(staat.ontwerp, resultaat, b.id, b.volgt);
     if ((gr.soort === "gum" || gr.soort === "greep" || gr.soort === "deur" || gr.soort === "magneet") && eigen) return eigen;
     if (gr.soort === "gum" && b.groep !== GROEP_STEUN && b.segment && cellen.some((c) => c.pad === b.segment)) return b.segment;
     // MU19: van de cellen onder de muis de eerste met een greep
@@ -1004,21 +1087,22 @@
     const plan = resultaat.modulair;
     const gr = gereedschapOp(b);
     if (!gr || !plan) return null;
-    const lijst = cellenOnder(plan, punt[0], punt[2]);
     const o = staat.ontwerp;
+    const lijst = cellenOnderRomp(o, plan, punt[0], punt[2], werkRomp, rompVanBlok(o, b));
     if (gr.soort === "vakken") {
       // MU31: op een steun of richel: de cel die hij draagt (het niveau eronder); anders de cel onder de muis
       const pad = greepEigenaar(resultaat, b.id) ?? celVoor(gr, b, lijst);
       if (pad === undefined) return null;
       const doel = vakkenDoel(o, pad, alt);
       // de ruimte (zoals 0.8.5) of een cel die al vakken heeft: alleen kiezen
-      if (doel === "" || resultaat.segmenten[doel]) return { segment: doel || SEGMENT_DOOS };
+      // RP1: de ruimte van een romp heet naar de romp ("bak", "laag2", "zwenkLinks")
+      if (padZonderRomp(doel) === "" || resultaat.segmenten[doel]) return { segment: segmentVanPad(o, doel) };
       return { gr, pad: doel };
     }
     // LR1, V459 (0.9.5): Bak op een cel met een lade (de lade onder de muis of de gekozen cel; vroeger geweigerd,
     // celLade), of Niveau op de bodem in de lade, maakt de ruimte van de lade: de cel in de lade onder de muis. Heeft
     // de lade al een ruimte, dan liggen haar cellen in `lijst`. Niveau op een andere plek van de cel: zoals vroeger.
-    const lade = gr.soort === "bak" || (gr.soort === "niveau" && b.code.startsWith("LB")) ? celVanBlok(resultaat, b.id, b.volgt) : undefined;
+    const lade = gr.soort === "bak" || (gr.soort === "niveau" && b.code.startsWith("LB")) ? celVanBlok(staat.ontwerp, resultaat, b.id, b.volgt) : undefined;
     const ladeDoel = lade ? ladeRuimteDoel(o, resultaat, lade, punt[0], punt[2]) : undefined;
     if (ladeDoel) return { gr, pad: ladeDoel };
     const pad = celVoor(gr, b, lijst);
@@ -1028,22 +1112,30 @@
       if (doel) return { gr, pad: doel };
     }
     if (gr.soort === "greep") {
-      const volgende = volgendeGreep(o, pad, PROEF);
+      // GP5 (0.9.6, stap D; V578, O-096-8): een klik op een deel van deze cel (de lade of de losse bak, het deurtje, het
+      // dek) wisselt de greep van dat deel; een klik ernaast: het eerste deel van de cel, zoals altijd
+      const doel = celVanBlok(o, resultaat, b.id, b.volgt) === pad ? greepDoelVanBlok(o, resultaat, b.id, b.volgt) : undefined;
+      const volgende = volgendeGreep(o, pad, PROEF, doel);
       return volgende ? { gr: volgende, pad } : null;
     }
     if (gr.soort === "dek") return { gr: klepGereedschap(o, pad, "klep", klepKant(plan, pad, punt[0], punt[2]) ?? "achter"), pad };
     // MU18: een klik op het deurtje zelf, bij een verticale rand: die rand is de scharnierzijde
-    if (gr.soort === "deur") return { gr: deurGereedschap(o, pad, celVanBlok(resultaat, b.id, b.volgt) === pad ? deurRand(resultaat, pad, punt[0], punt[2]) : undefined), pad };
+    if (gr.soort === "deur") return { gr: deurGereedschap(o, pad, celVanBlok(staat.ontwerp, resultaat, b.id, b.volgt) === pad ? deurRand(resultaat, pad, punt[0], punt[2]) : undefined), pad };
     return { gr, pad };
   }
+  /** 27.31, SI1, SI3 (0.9.6, stap D; V559, V578): wat een gereedschap mee weghaalde (het etiketvak, de vulling): niets verandert stil. */
+  let sierMelding = $state<{ tekst: string; x: number; y: number } | null>(null);
+  let sierKlok: ReturnType<typeof setTimeout> | undefined;
   function toonWeigering(w: Weigering) {
+    sierMelding = null;
     weigering = { tekst: weigerTekst(w), x: muis.x, y: muis.y };
     clearTimeout(weigerKlok);
     weigerKlok = setTimeout(() => (weigering = null), 6000);
   }
   /** MK4: één weg naar het ontwerp: `pasToe`. Een weigering verandert niets (MB2). MU13: één stap Ongedaan maken. */
   function doeCel(gr: CelGereedschap, pad: string, naam: string): boolean {
-    const na = pasToe($state.snapshot(staat.ontwerp) as Ontwerp, gr, pad);
+    const voor = $state.snapshot(staat.ontwerp) as Ontwerp;
+    const na = pasToe(voor, gr, pad);
     celGeest = null;
     wijsSleutel = "";
     if (isWeigering(na)) {
@@ -1051,17 +1143,26 @@
       return false;
     }
     weigering = null;
+    // SI1, SI3 (V559, V578): het etiketvak of de vulling ging mee weg: de melding bij de muis (de basis: in Eigenschappen, RP6)
+    const weg = gr.soort === "basis" ? [] : pasToeMeldingen(voor, gr, pad);
+    clearTimeout(sierKlok);
+    sierMelding = weg.length ? { tekst: weg.map((m) => t(`melding.${m.code}` as Sleutel)).join(" "), x: muis.x, y: muis.y } : null;
+    if (sierMelding) sierKlok = setTimeout(() => (sierMelding = null), 12000);
     // de wijziging die nog wacht, eerst vastleggen: elke handeling is haar eigen stap
     geschiedenis.vastleggen();
     celNaam = naam;
     // H16.2: een nieuw vlak (een losse bak) krijgt het standaardpapier
     staat.ontwerp = vulBekleding(na);
+    // RP1 (stap D): wie in een romp werkt, blijft in die romp
+    // (een maat of keuze van de hele doos, pad "": de romp blijft gekozen)
+    if (meerRompen(na) && gr.soort !== "basis" && pad !== "") werkRomp = rompVanPad(na, pad);
     void tick().then(() => geschiedenis.vastleggen());
     return true;
   }
   let wijsSleutel = "";
   /** MU4 (MB1): de geest: het gereedschap op een kopie van het ontwerp; de blokken die anders zijn. */
   function opWijs(raak: { blok: Blok3D; punt: [number, number, number] } | null) {
+    if (plaatsMod) return wijsModule(raak);
     const actie = raak ? celActie(raak.blok, raak.punt, false) : null;
     const gr = actie && "gr" in actie ? actie.gr : null;
     const pad = actie && "gr" in actie ? actie.pad : undefined;
@@ -1086,6 +1187,88 @@
     celGeest = { nieuw: gr.soort === "gum" ? [] : uitkomst.nieuw, weg: resultaat.blokken.filter((x) => weg.has(x.id)) };
   }
   let gumZweef = $state("");
+
+  // ---------------------------------------------------------------- 27.31, EG2 (V534, V562, V579): een eigen module plaatsen
+  /** EG2: de module die met de volgende klik op een cel geplaatst wordt (gekozen in het venster Eigen modules). */
+  const plaatsMod = $derived(modulair && !vrij ? plaatsModuleNu() : null);
+  function stopPlaatsen() {
+    if (eigen.plaats === null) return;
+    eigen.plaats = null;
+    eigen.zweef = "";
+    wijsSleutel = "";
+    celGeest = null;
+  }
+  $effect(() => {
+    // EG2: plaatsen gaat met de muis van Kiezen (geen penseel, geen ander gereedschap)
+    if (!eigen.plaats) return;
+    untrack(() => {
+      const id = eigen.plaats;
+      if (keuze !== "kiezen" || staat.penseel !== null) kiesGereedschap("kiezen");
+      eigen.plaats = id;
+      weigering = null;
+    });
+  });
+  $effect(() => {
+    // het venster dicht (menu Venster, de knop in Opbouw, het kruisje): het plaatsen stopt (de reden van een weigering staat in het venster)
+    if (!eigen.venster && eigen.plaats) untrack(stopPlaatsen);
+  });
+  /** EG2: de cel onder de muis waar de module komt: de gekozen cel, anders de eerste lege (`moduleDoel`). */
+  function modulePad(b: Blok3D, punt: [number, number, number]): string | undefined {
+    const plan = resultaat.modulair;
+    if (!plan) return undefined;
+    return moduleDoel(staat.ontwerp, cellenOnderRomp(staat.ontwerp, plan, punt[0], punt[2], werkRomp, rompVanBlok(staat.ontwerp, b)), gekozenCel);
+  }
+  /** EG2, MU4 (MB1): de geest van de module vóór de klik; kan het niet, dan staat de reden en de remedie in het venster. */
+  function wijsModule(raak: { blok: Blok3D; punt: [number, number, number] } | null) {
+    const m = plaatsMod;
+    const pad = raak && m ? modulePad(raak.blok, raak.punt) : undefined;
+    if (!m || pad === undefined || uit > 0) {
+      wijsSleutel = "";
+      celGeest = null;
+      eigen.zweef = "";
+      return;
+    }
+    const sleutel = `module:${m.id}:${pad}`;
+    if (sleutel === wijsSleutel) return;
+    wijsSleutel = sleutel;
+    const uitkomst = moduleGeest($state.snapshot(staat.ontwerp) as Ontwerp, $state.snapshot(m) as typeof m, pad);
+    if (isWeigering(uitkomst)) {
+      celGeest = null;
+      eigen.zweef = weigerTekst(uitkomst);
+      return;
+    }
+    eigen.zweef = "";
+    const weg = new Set(uitkomst.weg);
+    celGeest = { nieuw: uitkomst.nieuw, weg: resultaat.blokken.filter((x) => weg.has(x.id)) };
+  }
+  /**
+   * EG2 (MR22, ME1): de klik zet de module in de cel: `plaatsModule` speelt de gereedschappen na op een kopie. Eén
+   * weigering weigert de hele module (reden en remedie bij de muis; er verandert niets). Eén stap in Ongedaan maken.
+   */
+  function doePlaats(pad: string): boolean {
+    const m = plaatsMod;
+    if (!m) return false;
+    const voor = $state.snapshot(staat.ontwerp) as Ontwerp;
+    const na = plaatsModule(voor, $state.snapshot(m) as typeof m, pad);
+    celGeest = null;
+    wijsSleutel = "";
+    if (isWeigering(na)) {
+      toonWeigering(na);
+      eigen.zweef = weigerTekst(na);
+      return false;
+    }
+    weigering = null;
+    geschiedenis.vastleggen();
+    celNaam = t("box.module.plaatsen");
+    // H16.2: een nieuw vlak (een losse bak) krijgt het standaardpapier
+    staat.ontwerp = vulBekleding(na);
+    if (meerRompen(na)) werkRomp = rompVanPad(na, pad);
+    gekozenCel = pad;
+    void tick().then(() => geschiedenis.vastleggen());
+    // MB3: na één keer plaatsen terug naar Kiezen
+    stopPlaatsen();
+    return true;
+  }
   let laatsteCelKlik: { x: number; y: number } | null = null;
   /** MU5: klik = de binnenste cel; Alt + klik = de cel eromheen; nog een klik op dezelfde plaats = de volgende cel eronder. */
   function kiesCelBijKlik(lijst: string[], alt: boolean) {
@@ -1100,6 +1283,7 @@
       const i = zelfde && gekozenCel ? lijst.indexOf(gekozenCel) : -1;
       gekozenCel = lijst[(i + 1) % lijst.length]!;
     }
+    if (gekozenCel && meerRompen(staat.ontwerp)) werkRomp = rompVanPad(staat.ontwerp, gekozenCel);
     laatsteCelKlik = { x: muis.x, y: muis.y };
   }
   /** MR18: de hoogte van het niveau van een cel (het bovenste niveau heeft er geen). */
@@ -1114,13 +1298,32 @@
       return { pad, tekst: vul(t("box.cel.kruimel"), { vak: String(c?.vak ?? 1), niveau: String((c?.niveau ?? 0) + 1) }) };
     });
   });
-  const boom = $derived(modulair ? opbouwBoom(staat.ontwerp) : null);
+  const boom = $derived(modulair ? opbouwBomen(staat.ontwerp) : null);
+  /** RP1 (stap D, V574): de rompen waarin gewerkt kan worden (leeg bij een doos met één romp). */
+  const rompChips = $derived(modulair ? rompKeuzes(staat.ontwerp, werkRomp) : []);
+  /** ZN2 (V580): een romp die niet gebouwd is (een kader van de basis is gebroken) heeft geen cel in het plan: niet te kiezen. */
+  const rompGebouwd = (romp: string): boolean => cellen.some((c) => rompVanPad(staat.ontwerp, c.pad) === romp);
+  /** RP1: een romp kiezen: de volgende klik, de optiezone, Eigenschappen en de groep Vakken gaan over die romp. */
+  function kiesRomp(romp: string) {
+    werkRomp = romp;
+    if (gekozenCel && rompVanPad(staat.ontwerp, gekozenCel) !== romp) gekozenCel = null;
+    if (resultaat.segmenten[romp]) staat.segment = romp;
+  }
+  /** MU8, RP1: het venster Opbouw kiest een cel, of (een pad dat op de tilde eindigt, of leeg) de ruimte van een romp. */
+  function kiesInOpbouw(pad: string | null) {
+    if (pad !== null && meerRompen(staat.ontwerp)) {
+      kiesRomp(rompVanPad(staat.ontwerp, pad));
+      gekozenCel = padZonderRomp(pad) === "" ? null : pad;
+      return;
+    }
+    gekozenCel = pad;
+  }
   const basis = $derived((staat.ontwerp.modulair ?? STANDAARD_MODULAIR).basis);
   const heeftDeksel = $derived(!!(staat.ontwerp.modulair ?? STANDAARD_MODULAIR).deksel);
   /** H27.25, KT1, KT3: de linten van de klepstoppen in 3D (uit de kern). */
   const linten = $derived(klepstopLinten(resultaat));
   /** MU2: de drager van het gekozen niveau (niveau 1 ligt op de bodem: geen drager) */
-  const gekozenNiveau = $derived(gekozenCel && staat.ontwerp.modulair ? celOp(staat.ontwerp.modulair, gekozenCel) : undefined);
+  const gekozenNiveau = $derived(gekozenCel && staat.ontwerp.modulair ? celIn(staat.ontwerp, gekozenCel) : undefined);
   const gekozenNr = $derived(cellen.find((c) => c.pad === gekozenCel)?.niveau ?? 0);
   const uitWeg = $derived(modulair ? uitElkaarWeg(resultaat) : 0);
   // MU2: met het gereedschap Niveau is een steun te slepen (langs y): de hoogte van het niveau eronder
@@ -1137,14 +1340,30 @@
       const plan = resultaat.modulair;
       lijst = lijst.map((b): Blok3D => (b.stuk && vensterGreep(plan, b) ? { ...b, sleep: { soort: "venster", sleutel: b.id, as: 0, as2: 2, begin: 0 } } : b));
     }
+    // RP1 (stap D, V574): "Alleen deze": de delen van de andere rompen en van de basis (wanden, dak, armen) uit beeld
+    if (alleenRomp && rompChips.length) {
+      const nu = rompChips.find((r) => r.aan)?.romp;
+      // stap D (V580): ook de inhoud van de romp (een inzet, een losse bak, een lade: de cel van het blok ligt in de romp)
+      const rompVan = (b: Blok3D): string | undefined => {
+        const romp = rompVanBlok(staat.ontwerp, b);
+        if (romp !== undefined || b.groep === "arm") return romp;
+        const cel = celVanBlok(staat.ontwerp, resultaat, b.id, b.volgt);
+        return cel !== undefined ? rompVanPad(staat.ontwerp, cel) : undefined;
+      };
+      lijst = lijst.filter((b) => rompVan(b) === nu);
+    }
     return modulair && uitDeel > 0 ? uitElkaar(resultaat, lijst, uitDeel) : lijst;
   });
   // MU9: zelfde bron als Open en dicht (`standBij`): het eerste kwart van de schuif opent de doos (klep of deksel),
   // de rest tilt de bakken. Een doos zonder klep of deksel: de hele schuif tilt. MU23 (bouwplan 0.8.6): met kleppen,
   // dekseltjes of lades het eerste kwart de doos, het tweede de modules (standBij: t 0–0,5 en 0,5–1); zonder bakken
   // de hele schuif.
-  const uitKan = $derived(uitWeg > 0 || openDeel(resultaat) > 0.25);
-  const OPEN_DEEL = $derived(uitWeg > 0 ? openDeel(resultaat) : 1);
+  /** V577: Uit elkaar bij een doos met meer rompen die beweegt. */
+  const uitRompen = $derived.by(() => modulair && meerRompen(staat.ontwerp) && heeftBeweging);
+  // 27.31 (0.9.6, stap D; V577): een doos met meer rompen (toren, zwenkniveaus, ladetoren) die beweegt: de schuif opent
+  // eerst alle fasen na elkaar (`standBij`), de tweede helft tilt de losse bakken; zonder losse bakken de hele schuif
+  const uitKan = $derived(uitWeg > 0 || openDeel(resultaat) > 0.25 || uitRompen);
+  const OPEN_DEEL = $derived(uitWeg > 0 ? (uitRompen ? 0.5 : openDeel(resultaat)) : 1);
   const uitDeel = $derived.by(() => (heeftBeweging ? (OPEN_DEEL >= 1 ? 0 : Math.max(0, (uit - OPEN_DEEL) / (1 - OPEN_DEEL))) : uit));
   function zetUit(v: number) {
     uit = v;
@@ -1157,6 +1376,7 @@
   let alles = $state(0);
   let openDichtOpen = $state(false);
   const heeftBeweging = $derived(!!resultaat.scharnieren?.length || !!resultaat.lades?.length || losDeksel(resultaat).length > 0);
+
   function zetAlles(v: number, uitElkaar = false) {
     alles = v;
     halfOpen = false;
@@ -1225,10 +1445,65 @@
   const aantalVellen = $derived(grijsbord.reduce((s, x) => s + x.vellen.length, 0));
   const meldingen = $derived([
     ...stuklijst.meldingen.map((m) => vul(t(`melding.${m.code}` as Sleutel), Object.fromEntries(Object.entries(m.waarden ?? {}).map(([k, v]) => [k, typeof v === "number" ? g(v) : v])))),
-    ...(onbekleed.length ? [vul(t("box.melding.nietBekleed"), { n: String(onbekleed.length) })] : []),
+    ...(onbekleed.length ? [onbekleed.length === 1 ? t("box.melding.nietBekleedEen") : vul(t("box.melding.nietBekleed"), { n: String(onbekleed.length) })] : []),
   ]);
   const materiaalMeldingen = $derived(resultaat.meldingen.filter((m) => MATERIAALMELDINGEN.includes(m.code)));
-  const gekozenTekst = $derived(vrij ? (selectie ?? "") : zweef ? vlakNaam(zweef) : staat.segment ? staat.segment : "");
+  // 27.31 (0.9.6, stap D; V576): bij een doos met meer rompen (toren, zwenkniveaus, ladetoren) staat elke melding van de
+  // kern in het venster Meldingen (een regel uit een bestand die TO2, ZN1–ZN4 of LO1–LO3 breekt, een romp zonder plaats,
+  // een kader), met reden en remedie. Een doos met één romp: zoals altijd (het venster Stuklijst toont ze, G22)
+  const kernMeldingen = $derived(
+    modulair && meerRompen(staat.ontwerp)
+      ? resultaat.meldingen.filter((m) => !MATERIAALMELDINGEN.includes(m.code)).map((m) => vul(t(`melding.${m.code}` as Sleutel), Object.fromEntries(Object.entries(m.waarden ?? {}).map(([k, v]) => [k, typeof v === "number" ? g(v) : v]))))
+      : [],
+  );
+  /** KB5, RP4 (stap D, V576): de paren die botsen, uit de worker (na de rust; het typen wacht er niet op). */
+  const botsRijen = $derived(controle?.botsingen?.length ? botsRegels(staat.ontwerp, resultaat, controle.botsingen) : []);
+  /** De naam van een deel zoals in de stuklijst, met zijn code ("Bodem zwenkbak (AZ)"); zonder naam alleen de code. */
+  function deelTekst(code: string): string {
+    // RP5 (V580): ook een deel met de letters van een romp (KL1T3, LZ1T1) heeft een naam
+    const naam = kartonNaam("modulair", code);
+    if (naam !== undefined) return `${naam} (${code})`;
+    const greep = t(`box.greep.${code}` as Sleutel);
+    return greep === `box.greep.${code}` ? code : greep;
+  }
+  // V576 (2): elk deel met zijn romp, zijn naam en zijn code ("Zwenkbak links · Bodem zwenkbak (AZ)"). Een naam die de
+  // romp al noemt (RP5, V580: "Klep · Bak 3 (KL1T3)", "Wand met gat · Zwenkbak (WG1Z)") krijgt haar niet twee keer: de
+  // romp staat vooraan, één keer ("Bak 3 · Klep (KL1T3)", "Zwenkbak links · Wand met gat (WG1Z)")
+  const botsDeel = (d: BotsDeel) => {
+    const deel = deelTekst(d.code);
+    if (!d.romp) return deel;
+    const romp = vul(t(d.romp.sleutel), { n: String(d.romp.nummer ?? "") });
+    const m = /^(.*) · ([^·(]+) (\([^()]*\))$/.exec(deel);
+    return m && romp.startsWith(m[2]!) ? `${romp} · ${m[1]} ${m[3]}` : `${romp} · ${deel}`;
+  };
+  const botsTekst = (r: (typeof botsRijen)[number]) => vul(t("box.melding.botsing"), { a: botsDeel(r.a), b: botsDeel(r.b), diep: g(Math.round(r.diep * 100) / 100), bij: g(Math.round(r.bij * 100)) });
+  // KB5 (V580): twee paren met dezelfde regel (twee blokken van één deel tegen hetzelfde deel) staan er één keer
+  const botsToon = $derived(botsRijen.map((r) => ({ r, tekst: botsTekst(r) })).filter((x, i, alle) => alle.findIndex((y) => y.tekst === x.tekst) === i));
+  const aantalMeldingen = $derived(meldingen.length + materiaalMeldingen.length + kernMeldingen.length + botsToon.length);
+  /** RP5 (0.9.6, stap D; V580): de naam van een romp voor de gebruiker ("Bak 2", "Zwenkbak links"). */
+  const rompTekst = (romp: string): string => {
+    const n = rompNaam(staat.ontwerp, romp);
+    return vul(t(n.sleutel), { n: String(n.nummer ?? "") });
+  };
+  /**
+   * RP5 (stap D, V580): een vlak, een cel of een romp van een doos met meer rompen met een naam voor de gebruiker
+   * ("Zwenkbak rechts · Bak buiten", "Romp rechts · vak 1 · niveau 4"), niet met het id ("zwenkRechts~bak.buiten").
+   * Een doos met één romp: zoals altijd (G22).
+   */
+  function naamIn(id: string, vlak: boolean): string {
+    const o = staat.ontwerp;
+    if (!modulair || !meerRompen(o)) return vlak ? vlakNaam(id) : id;
+    const namen = rompKeuzes(o, null).map((r) => r.romp);
+    if (namen.includes(id)) return rompTekst(id);
+    const romp = rompVanPad(o, id);
+    const rest = padZonderRomp(id);
+    // segmentNaamIn noemt de romp zelf al ("Lade · Romp rechts · vak 1 · niveau 4"): niet nog eens ervoor
+    if (cellen.some((c) => c.pad === id)) return segmentNaamIn(id, cellen, (resultaat.lades ?? []).map((l) => l.id));
+    const naam = vlakNaam(rest);
+    // een vlak zonder eigen naam: alleen de romp (nooit het id)
+    return naam === rest || rest === "" ? rompTekst(romp) : `${rompTekst(romp)} · ${naam}`;
+  }
+  const gekozenTekst = $derived(vrij ? (selectie ?? "") : zweef ? naamIn(zweef, true) : staat.segment ? naamIn(staat.segment, false) : "");
   const actiefPapier = $derived(staat.penseel && staat.penseel !== GUM ? staat.ontwerp.papiersoorten?.find((x) => x.id === staat.penseel) : undefined);
 
   // ---------------------------------------------------------------- 6.10 weergaven, Passend
@@ -1321,6 +1596,8 @@
         // MU8: Opbouw (alleen bij een modulaire doos) en Bouwvolgorde
         { icoon: "opbouw", naam: t("box.venster.opbouw"), vink: vensters.opbouw, grijs: modulair ? null : t("box.gr.alleenModulair"), doe: () => wissel("opbouw") },
         { icoon: "volgorde", naam: t("box.venster.bouwvolgorde"), vink: vensters.bouwvolgorde, doe: () => wissel("bouwvolgorde") },
+        // 27.31, EG3 (0.9.6, stap D; V579): de bibliotheek "Eigen modules"
+        { icoon: "modules", naam: t("box.venster.modules"), vink: eigen.venster, doe: () => (eigen.venster = !eigen.venster) },
         "-",
         { icoon: "meer", naam: t("box.venster.doorzichtig"), vink: vensters.doorzichtig, doe: () => wissel("doorzichtig") },
         { icoon: "meer", naam: t("box.venster.herstel"), doe: herstel },
@@ -1352,8 +1629,14 @@
     if (!actief) return;
     // H16.4, punt 4: Esc = penseel uit (het palet zet het penseel uit, PS4)
     if (e.key === "Escape") zweef = null;
+    // EG2 (V579): Esc stopt het plaatsen van een eigen module
+    if (e.key === "Escape" && eigen.plaats) {
+      stopPlaatsen();
+      return;
+    }
     // MU4 (MB3): Esc = Kiezen
-    if (e.key === "Escape" && (keuze === "niveau" || keuze === "bak")) {
+    // stap D (V580): ook Lade, Klep, Deurtje, Greep, Inzet en Plateau (hun hulpregel zegt "Esc: Kiezen")
+    if (e.key === "Escape" && IS_MODULAIR_GEREEDSCHAP(keuze)) {
       kiesGereedschap("kiezen");
       return;
     }
@@ -1372,8 +1655,10 @@
     // SZ1: de letters niet tijdens typen of op een schuif (de F-toetsen hierboven wel)
     const doel = e.target as HTMLElement | null;
     const typen = doel && (doel.tagName === "INPUT" || doel.tagName === "TEXTAREA" || doel.tagName === "SELECT" || doel.isContentEditable);
-    if (typen) return;
     const ctrl = e.ctrlKey || e.metaKey;
+    // stap D (V580): op een schuif, een vinkje of een keuzerondje typt niemand: Ctrl+Z, Ctrl+Y en Ctrl+0 werken daar
+    const tekstveld = typen && !(doel.tagName === "INPUT" && ["range", "checkbox", "radio"].includes((doel as HTMLInputElement).type));
+    if (typen && (tekstveld || !ctrl)) return;
     // PB25b: Ctrl+Z na "Loskoppelen van bibliotheek" koppelt het papier weer
     if (ctrl && !e.shiftKey && (e.key === "z" || e.key === "Z") && staat.losgekoppeld) {
       e.preventDefault();
@@ -1530,7 +1815,7 @@
     {/if}
     <span class="streep"></span>
     <!-- 6.4: de optiezone volgt het gereedschap en de keuze -->
-    <Optiezone>
+    <Optiezone pijlen={rompChips.length > 0}>
       {#if vrij}
         <span class="zacht">{gekozenTekst ? gekozenTekst : t("vrij.geen")}</span>
         <button type="button" class="tknop" onclick={wisselVrij}><Icoon naam="goed" maat={16} />{t("box.studio.doorvoeren")}</button>
@@ -1539,9 +1824,9 @@
         {#if actiefPapier}<span class="staal" style={`background:${actiefPapier.kleur}`}></span>{/if}
         {#if modulair && staat.penseel === GUM}
           <!-- bouwplan 0.8.6, B6 (MU20): de gum op een modulaire doos haalt een bak of een niveau weg -->
-          <span role="status" data-gum-status>{#if gumZweef}<b>{gumZweef}</b>{:else}{t("box.gum.uitleg")}{#if zweef} · <b>{vlakNaam(zweef)}</b>{/if}{/if}</span>
+          <span role="status" data-gum-status>{#if gumZweef}<b>{gumZweef}</b>{:else}{t("box.gum.uitleg")}{#if zweef} · <b>{naamIn(zweef, true)}</b>{/if}{/if}</span>
         {:else}
-          <span role="status">{staat.penseel === GUM ? t("palet.gumAan") : t("papier.penseelAan").replace("{papier}", actiefPapier?.naam ?? "")}{#if zweef} · <b>{vlakNaam(zweef)}</b>{/if}</span>
+          <span role="status">{staat.penseel === GUM ? t("palet.gumAan") : t("papier.penseelAan").replace("{papier}", actiefPapier?.naam ?? "")}{#if zweef} · <b>{naamIn(zweef, true)}</b>{/if}</span>
         {/if}
       {:else if gereedschap === "deellijn"}
         <span class="zacht">{t("dl.titel")}</span>
@@ -1587,7 +1872,19 @@
       {:else if modulair}
         <!-- MU5: het pad van de gekozen cel; MU7: de knop Deksel bij basis bak; MU2: de drager van het niveau -->
         <nav class="kruimels" data-celpad={gekozenCel ?? ""} aria-label={t("box.venster.opbouw")}>
-          <button type="button" class="tknop" aria-pressed={!gekozenCel} onclick={() => (gekozenCel = null)}>{t("box.opbouw.doos")}</button>
+          <!-- V580 (stap D): bij meer rompen heet de wortel naar de basis ("Zwenkniveaus › Doos …", niet "Doos › Doos") -->
+          <button type="button" class="tknop" data-kruimel-wortel aria-pressed={!gekozenCel} onclick={() => (gekozenCel = null)}>{rompChips.length ? t(`box.cel.basis.${basis}`) : t("box.opbouw.doos")}</button>
+          {#if rompChips.length}
+            <!-- RP1 (0.9.6, stap D; V574): de romp waarin gewerkt wordt (per laag, per zwenkbak, per romp van de ladetoren) -->
+            <span class="rompen" role="group" aria-label={t("box.romp.werk")} data-werkromp={rompChips.find((r) => r.aan)?.romp ?? ""}>
+              <span class="zacht">›</span>
+              {#each rompChips as r (r.romp)}
+                {@const weg = !rompGebouwd(r.romp)}
+                <button type="button" class="tknop" class:grijs={weg} data-werk-romp={r.romp} aria-pressed={r.aan && !weg} aria-disabled={weg ? "true" : undefined} data-tip={weg ? (kernMeldingen[0] ?? t("box.romp.nietGebouwd")) : undefined} onclick={() => !weg && kiesRomp(r.romp)}>{vul(t(r.naam.sleutel), { n: String(r.naam.nummer ?? "") })}</button>
+              {/each}
+              <button type="button" class="tknop" data-alleen-romp aria-pressed={alleenRomp} data-tip={t("box.romp.alleen.tip")} onclick={() => (alleenRomp = !alleenRomp)}>{t("box.romp.alleen")}</button>
+            </span>
+          {/if}
           {#each kruimels as k (k.pad)}<span class="zacht">›</span><button type="button" class="tknop" aria-pressed={k.pad === gekozenCel} onclick={() => (gekozenCel = k.pad)}>{k.tekst}</button>{/each}
         </nav>
         {#if gereedschap === "dikte"}
@@ -1616,7 +1913,7 @@
           {#if gekozenCel && gereedschap === "klep"}
             <!-- MU16: Klep · Dekseltje · Schuifdeksel · Dicht, lager Tussenbodem · Valse bodem (H27.25, SF1, VZ1); de
                  deksteunen (MU29); KT1: de klepstop (de hoek en de linten in Eigenschappen › Dek) -->
-            {@const boven = celOp(staat.ontwerp.modulair ?? STANDAARD_MODULAIR, gekozenCel)}
+            {@const boven = celIn(staat.ontwerp, gekozenCel)}
             {@const tussen = !!boven && boven.stap.niveau < boven.niveaus.length - 1}
             {#each klepKeuzes(staat.ontwerp, gekozenCel) as k (k.waarde)}{@render keuzeChip(k, t(tussen && k.waarde === "vast" ? "box.cel.tussenbodem" : `box.klep.${k.waarde}`), "data-klep")}{/each}
             {@const kst = klepstopKeuzes(staat.ontwerp, gekozenCel)}
@@ -1680,6 +1977,55 @@
           <button type="button" class="tknop" data-deksel aria-pressed={heeftDeksel} onclick={() => doeCel({ soort: "deksel", aan: !heeftDeksel }, "", t("box.cel.deksel"))}>{t("box.cel.deksel")}</button>
         {/if}
         {#if vast}<span class="label" data-vast>{t("box.gr.vast")}</span>{/if}
+        <!-- 27.31, SI1–SI3 (0.9.6, stap D; V578): de sierkeuzes staan achteraan, na de knop Deksel en het woord "vast": geen bestaande chip
+             verschuift (G22, WB1). Bij Klep de vulling, bij Lade het etiketvak op de frontplaat, bij een gekozen cel zonder
+             zo'n gereedschap het etiketvak op een wand -->
+        {#if gekozenCel && gereedschap === "klep"}
+          <!-- 27.31, SI1 (0.9.6, stap D; V536): de vulling van de klep of het dekseltje (de dikte in Eigenschappen › Dek) -->
+          {@const vuk = vullingKeuzes(staat.ontwerp, gekozenCel)}
+          {#if vuk}{@render keuzeChip(vuk.aan, t("box.vulling"), "data-vulling")}{/if}
+        {:else if gekozenCel && gereedschap === "lade"}
+          <!-- 27.31, SI3 (0.9.6, stap D; V538): het etiketvak op de frontplaat (de maten in Eigenschappen › Lade); grijs met de reden -->
+          {@const ek = etiketKeuzes(staat.ontwerp, gekozenCel)}
+          {#if ek?.front}{@render keuzeChip(ek.front, t("box.etiket"), "data-etiket-front")}{/if}
+        {:else if gekozenCel && !["dikte", "deur", "greep", "plateau"].includes(gereedschap)}
+          <!-- 27.31, SI3 (0.9.6, stap D; V538, V578): het etiketvak op een wand van het vak, als keuzelijst (vier chips passen
+               niet op één regel, WB1); een wand die niet kan: de reden en de remedie bij de muis. De maten in Eigenschappen › Cel -->
+          {@const ek = etiketKeuzes(staat.ontwerp, gekozenCel)}
+          {#if ek}
+            <span class="sierlijst"><Keuzelijst testid="etiket-wand" label={t("box.etiket.wand")} waarde={ek.wand?.kant ?? ""}
+              opties={[{ waarde: "", tekst: `${t("box.etiket")}: ${t("box.etiket.geen").toLowerCase()}` }, ...ek.kanten.map((k) => ({ waarde: k.waarde, tekst: `${t("box.etiket")}: ${t(`box.lade.kant.${k.waarde}`).toLowerCase()}` }))]}
+              kies={(w) => {
+                const k = ek.kanten.find((x) => x.waarde === (w || ek.wand?.kant));
+                if (!k || !gekozenCel || w === (ek.wand?.kant ?? "")) return;
+                if (k.weigering) toonWeigering(k.weigering);
+                else doeCel(k.gereedschap, gekozenCel, t("box.etiket.wand"));
+              }} /></span>
+          {/if}
+        {/if}
+        {#if !gekozenCel}
+          <!-- 27.31, SI1, SI2 (0.9.6, stap D; V536, V537, V578): de sierkeuzes van de hele doos: de vulling van het losse deksel
+               en de voetjes (een keuzelijst; een keuze die niet kan: de reden en de remedie bij de muis). Maten: Eigenschappen › Basisdoos -->
+          {@const vud = vullingKeuzes(staat.ontwerp, "")}
+          {#if vud && heeftDeksel}
+            <button type="button" class="tknop" class:grijs={!!vud.aan.weigering} aria-pressed={vud.aan.aan} aria-disabled={vud.aan.weigering ? "true" : undefined} data-vulling-deksel
+              data-tip={vud.aan.weigering ? weigerTekst(vud.aan.weigering) : undefined}
+              onclick={() => (vud.aan.weigering ? toonWeigering(vud.aan.weigering) : doeCel(vud.aan.gereedschap, "", t("box.vulling.deksel")))}>{t("box.vulling")}</button>
+          {/if}
+          {@const vo = voetjesKeuzes(staat.ontwerp)}
+          <!-- een basis zonder voetjes (toren, ladetoren: voetjesBasis): geen lijst hier; de grijze chips met de reden staan
+               in Eigenschappen › Basisdoos. Voetjes die er nog staan (uit een bestand): de lijst blijft, om ze weg te halen -->
+          {#if BASIS[basis].voetjes || !vo.soorten[0]?.aan}
+          <span class="sierlijst"><Keuzelijst testid="voetjes" label={t("box.voetjes")} waarde={vo.soorten.find((k) => k.aan)?.waarde ?? "geen"}
+            opties={vo.soorten.map((k) => ({ waarde: k.waarde, tekst: `${t("box.voetjes")}: ${t(`box.voetjes.${k.waarde}`).toLowerCase()}` }))}
+            kies={(w) => {
+              const k = vo.soorten.find((x) => x.waarde === w);
+              if (!k || k.aan) return;
+              if (k.weigering) toonWeigering(k.weigering);
+              else doeCel(k.gereedschap, "", `${t("box.voetjes")}: ${t(`box.voetjes.${k.waarde}`).toLowerCase()}`);
+            }} /></span>
+          {/if}
+        {/if}
       {:else if gekozenTekst}
         <b>{gekozenTekst}</b>
       {/if}
@@ -1692,13 +2038,13 @@
 
   <div class="werk" data-werk>
     {#if staat.weergave === "3d"}
-      <Weergave3D bind:this={drieD} wijzen={modulair && !vrij && (IS_MODULAIR_GEREEDSCHAP(gereedschap) || gereedschap === "gum" || gereedschap === "vakken")} onwijs={opWijs} geest={celGeest}
-        blokken={[...blokkenInBeeld, ...sluitDelen, ...magneetDelen, ...vangerDelen, ...(toonScharnieren ? linnenScharnieren.flatMap((x) => x.stroken) : [])]} {zijden}
-        kleuren={{ pen: PEN, band: linnenKleur, [GROEP_INZET]: inzetKleur, [GROEP_ACRYL]: ACRYL }} onsluiting={opSluiting} onsluitingauto={opSluitingAuto} penseel={staat.penseel !== null && !vrij} onzweef={opZweef}
+      <Weergave3D bind:this={drieD} wijzen={modulair && !vrij && (IS_MODULAIR_GEREEDSCHAP(gereedschap) || gereedschap === "gum" || gereedschap === "vakken" || !!plaatsMod)} onwijs={opWijs} geest={celGeest}
+        blokken={[...blokkenInBeeld, ...(alleenRomp ? [] : [...sluitDelen, ...magneetDelen, ...vangerDelen, ...splitpenDelen]), ...(toonScharnieren && !alleenRomp ? linnenScharnieren.flatMap((x) => x.stroken) : [])]} {zijden}
+        kleuren={{ pen: PEN, band: linnenKleur, [GROEP_INZET]: inzetKleur, [GROEP_ACRYL]: ACRYL, [GROEP_SPLITPEN]: MESSING }} onsluiting={opSluiting} onsluitingauto={opSluitingAuto} penseel={staat.penseel !== null && !vrij} onzweef={opZweef}
         scharnierWeergave={{ aan: toonScharnieren, gekozen: gekozenScharnier, assen: linnenScharnieren.filter((x) => x.zijde === "buiten").map((x) => ({ punt: x.as.punt, richting: x.as.richting, lengte: x.lengte, ...(x.draai ? { draai: x.draai } : {}) })) }}
         vasteHoek={halfOpen && toonScharnieren ? 45 : null} dekselOpen={staat.dekselOpen} bovenaanzicht={staat.bovenaanzicht} doorsnede={modulair && staat.weergave === "3d" ? doorsnede : 0}
         beweging={{ ...(resultaat.scharnieren ? { scharnieren: resultaat.scharnieren } : {}), ...(resultaat.lades ? { lades: resultaat.lades } : {}), ...(linten.length ? { linten } : {}) }}
-        open={openStand} {scharnierStand} {ladeStand} rood={rood} gekozen={vrij ? null : gekozenDeel} rechts={vensters.eigenschappen || vensters.bekleding ? EIGENSCHAPPEN_BREEDTE : 0}
+        open={openStand} {scharnierStand} {ladeStand} {af} rood={rood} gekozen={vrij ? null : gekozenDeel} rechts={vensters.eigenschappen || vensters.bekleding ? EIGENSCHAPPEN_BREEDTE : 0}
         kader={staat.ontwerp.template + staat.ontwerp.naam} onkies={kies3d}
         {vrij} {selectie} onvlak={opVlak} onverplaats={opVerplaats} onsleep={sleep3d} maten={[...getoondeMaten, ...celMaatlijnen]}
         {maatBewerkbaar} onmaat={bewerkMaat}>
@@ -1765,7 +2111,7 @@
             <Vrijpaneel {blokken} {selectie} onklaar={wisselVrij} />
           {:else}
             <!-- 6.5, 6.6: groepen per deel met begrippen (vervangt het Template- en Parameterpaneel) -->
-            <Eigenschappen {resultaat} {maten} {botsing} {openStand} onopen={(v) => ((openStand = v), (scharnierStand = {}))} bind:symmetrie bind:eenvoudig bind:veldVan kies={kiesVlak} cel={gekozenCel} opcel={doeCel} />
+            <Eigenschappen {resultaat} {maten} {botsing} {openStand} onopen={zetOpenDicht} bind:symmetrie bind:eenvoudig bind:veldVan kies={kiesVlak} cel={gekozenCel} opcel={doeCel} romp={werkRomp} {kiesRomp} />
           {/if}
         </div>
       </Zwevend>
@@ -1792,7 +2138,16 @@
     {#if vensters.opbouw && boom && !vrij}
       <!-- MU8: Opbouw: de boom; een klik kiest de cel -->
       <Zwevend sleutel="box.opbouw" titel={t("box.venster.opbouw")} woord={t("box.venster.opbouw")} x={90} y={200} breedte={240} doorzichtig={vensters.doorzichtig} sluit={() => wissel("opbouw")}>
-        <div class="vensterlijf" data-opbouw-venster><Opbouw {boom} gekozen={gekozenCel} kies={(pad) => (gekozenCel = pad)} /></div>
+        <div class="vensterlijf" data-opbouw-venster><Opbouw {boom} gekozen={gekozenCel} romp={rompChips.find((r) => r.aan)?.pad ?? null} kies={kiesInOpbouw} />
+          <!-- 27.31, EG1 (0.9.6, stap D; V579): "Bewaar als module…" en de bibliotheek "Eigen modules" -->
+          <ModuleBewaren ontwerp={staat.ontwerp} pad={gekozenCel} reeks={ontwerpNr} /></div>
+      </Zwevend>
+    {/if}
+
+    {#if eigen.venster}
+      <!-- 27.31, EG2, EG3 (0.9.6, stap D; V579): de bibliotheek "Eigen modules": kiezen om te plaatsen, hernoemen, weghalen, export en import -->
+      <Zwevend sleutel="box.modules" titel={t("box.venster.modules")} woord={t("box.venster.modules")} x={340} y={60} breedte={340} doorzichtig={vensters.doorzichtig} sluit={() => (eigen.venster = false)}>
+        <div class="vensterlijf" data-modules-venster><EigenModules kan={!modulair ? t("box.gr.alleenModulair") : vrij ? t("box.module.nietVrij") : null} /></div>
       </Zwevend>
     {/if}
 
@@ -1807,17 +2162,29 @@
       <!-- MU4 (MB2): de weigering bij de muis: reden en remedie; er verandert niets -->
       <span class="draaianker"><span class="weigering" role="alert" data-weigering use:plaats={{ punt: { x: weigering.x + 12, y: weigering.y + 12 } }}><Icoon naam="waarschuwing" maat={14} accent />{weigering.tekst}</span></span>
     {/if}
+    {#if sierMelding}
+      <!-- 27.31, SI1, SI3 (0.9.6, stap D; V559, V578): de stap is gedaan; wat mee wegging en hoe het terugkomt -->
+      <span class="draaianker"><span class="weigering" role="status" data-sier-melding use:plaats={{ punt: { x: sierMelding.x + 12, y: sierMelding.y + 12 } }}><Icoon naam="waarschuwing" maat={14} accent />{sierMelding.tekst}</span></span>
+    {/if}
 
     {#if vensters.meldingen}
       <Zwevend sleutel="box.meldingen" titel={t("box.venster.meldingen")} woord={t("box.venster.meldingen")} x={90} y={360} breedte={320} doorzichtig={vensters.doorzichtig} sluit={() => wissel("meldingen")}>
         <div class="vensterlijf" data-meldingen>
-          {#if meldingen.length || materiaalMeldingen.length}
+          {#if aantalMeldingen}
             <ul class="meldingen">{#each meldingen as m, i (i)}<li><Icoon naam="waarschuwing" maat={14} accent />{m}</li>{/each}
+              <!-- 27.31 (stap D, V576): de meldingen van de kern bij een doos met meer rompen (TO2, ZN1–ZN4, LO1–LO3, RP6) -->
+              {#each kernMeldingen as m, i (i)}<li data-kernmelding><Icoon naam="waarschuwing" maat={14} accent />{m}</li>{/each}
+              <!-- KB5, RP4 (stap D, V576): de twee delen die botsen; een klik kiest de cel van het deel -->
+              {#each botsToon as { r, tekst }, i (i)}
+                <li data-botsing data-botsing-a={r.a.id} data-botsing-b={r.b.id}><Icoon naam="waarschuwing" maat={14} accent />
+                  <button type="button" class="botsregel" disabled={r.cel === undefined} onclick={() => r.cel !== undefined && kiesInOpbouw(r.cel)}>{tekst}</button></li>
+              {/each}
               <!-- H27.23, LP3, TG1: de meldingen over het materiaal met hun remedie (TG2: de knop "Tegenkasjeren") -->
               {#each materiaalMeldingen as m, i (i)}<li><Icoon naam="waarschuwing" maat={14} accent /><Materiaalmelding melding={m} /></li>{/each}</ul>
           {:else}
             <p class="zacht"><Icoon naam="goed" maat={14} /> {t("box.status.goed")}</p>
           {/if}
+          {#if controle?.kbMs !== undefined}<p class="zacht" data-botsing-ms={controle.kbMs}>{vul(t("box.melding.botsingTijd"), { ms: String(controle.kbMs) })}</p>{/if}
         </div>
       </Zwevend>
     {/if}
@@ -1830,14 +2197,14 @@
             <input type="range" min="0" max="1" step="0.01" value={alles} oninput={(e) => zetAlles(Number(e.currentTarget.value))} aria-label={t("box.studio.alles")} /></label>
           {#if resultaat.scharnieren?.length}
             <label><span>{t("drie-d.openDicht")}</span>
-              <input type="range" min="0" max="1" step="0.01" bind:value={openStand} oninput={() => ((halfOpen = false), (scharnierStand = {}))} aria-label={t("drie-d.openDicht")} /></label>
+              <input type="range" min="0" max="1" step="0.01" value={openStand} data-open-dicht-schuif oninput={(e) => zetOpenDicht(Number(e.currentTarget.value))} aria-label={t("drie-d.openDicht")} /></label>
           {/if}
           <!-- LN2, V469 (0.9.5): de namen uit de kern; de losse bak met een lade heeft een eigen schuif (drie-d.bak) -->
           {#each bewegingNamen(resultaat) as l (l.id)}
             {@const naam = l.nummer ? `${t(l.sleutel)} ${l.nummer}` : t(l.sleutel)}
             <label><span>{naam}</span>
               <input type="range" min="0" max="1" step="0.01" value={ladeStand[l.id] ?? 0} data-beweging={l.id}
-                oninput={(e) => (ladeStand = { ...ladeStand, [l.id]: Number(e.currentTarget.value) })} aria-label={l.sleutel === "drie-d.lade" ? t("drie-d.lade") : t(l.sleutel)} /></label>
+                oninput={(e) => (fasen ? zetFase({ lades: { [l.id]: Number(e.currentTarget.value) } }) : (ladeStand = { ...ladeStand, [l.id]: Number(e.currentTarget.value) }))} aria-label={l.sleutel === "drie-d.lade" ? t("drie-d.lade") : t(l.sleutel)} /></label>
           {/each}
           {#if losDeksel(resultaat).length}
             <label><span>{t("drie-d.deksel")}</span>
@@ -1877,11 +2244,11 @@
 
   <!-- 6.9: de statusbalk (vervangt de rechterkolom) -->
   <Statusbalk data-studio-status>
-    <div class="hulp"><span>{t((gereedschap === "sluiting" && resultaat.magneet?.paar === "folie" ? "box.hulp.folie" : gereedschap === "sluiting" && resultaat.magneet ? "box.hulp.magneet" : gereedschap === "sluiting" && modulair && (resultaat.modulair?.lades?.length || resultaat.modulair?.kleppen?.length || resultaat.modulair?.deuren?.length) ? "box.hulp.vanger" : `box.hulp.${gereedschap}`) as Sleutel)}</span></div>
+    <div class="hulp"><span data-hulp>{plaatsMod ? vul(t("box.module.hulp"), { naam: plaatsMod.naam }) : t((gereedschap === "sluiting" && resultaat.magneet?.paar === "folie" ? "box.hulp.folie" : gereedschap === "sluiting" && resultaat.magneet ? "box.hulp.magneet" : gereedschap === "sluiting" && modulair && (resultaat.modulair?.lades?.length || resultaat.modulair?.kleppen?.length || resultaat.modulair?.deuren?.length) ? "box.hulp.vanger" : `box.hulp.${gereedschap}`) as Sleutel)}</span></div>
     <div class="vak" data-gekozen>{gekozenTekst}</div>
     <div class="vak">
-      <button type="button" class="chip" data-meldingen-chip data-tip={t("box.venster.meldingen")} onclick={() => wissel("meldingen")}>
-        {#if meldingen.length + materiaalMeldingen.length}<Icoon naam="waarschuwing" maat={12} accent />{meldingen.length + materiaalMeldingen.length}{:else}<Icoon naam="goed" maat={14} />{/if}
+      <button type="button" class="chip" data-meldingen-chip data-botsingen={controle?.botsingen ? botsRijen.length : undefined} data-botsing-ms={controle?.kbMs} data-tip={t("box.venster.meldingen")} onclick={() => wissel("meldingen")}>
+        {#if aantalMeldingen}<Icoon naam="waarschuwing" maat={12} accent />{aantalMeldingen}{:else}<Icoon naam="goed" maat={14} />{/if}
       </button>
     </div>
     {#if controle}
@@ -2008,6 +2375,11 @@
   }
   .zacht {
     color: var(--inkt-55);
+  }
+  /* SI2, SI3 (0.9.6, stap D): een keuzelijst van een sierkeuze houdt haar breedte (de tekst is de keuze zelf) */
+  .sierlijst {
+    display: inline-flex;
+    flex: none;
   }
   .staal {
     width: 14px;
@@ -2201,10 +2573,23 @@
     width: 84px;
     accent-color: var(--inkt);
   }
-  .kruimels {
+  .kruimels,
+  .rompen {
     display: inline-flex;
     align-items: center;
     gap: 4px;
+  }
+  .botsregel {
+    border: 0;
+    padding: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .botsregel:disabled {
+    cursor: default;
   }
   .weigering {
     position: fixed;

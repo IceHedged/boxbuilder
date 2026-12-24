@@ -12,10 +12,13 @@ import { doosMaten, type CelMaten, type RuimteMaten } from "./cellen";
 import { bakIn, FRONTPLAAT_DIKTE, inzetIn, ladeIn, plateauIn, niveausVan, SEGMENT_DOOS, STANDAARD_MODULAIR, type DekSoort, type DeurScharnier, type Kant, type ModuleMagneet, type Niveau, type Ruimte } from "./boom";
 import type { Uitsnede, UitsnedeVorm } from "../bouwstenen/inzet";
 import { isWeigering, pasToe, type Gereedschap, type Weigering } from "./gereedschap";
+import { plaatsModule, type EigenModule } from "./eigen-module";
 import { type BakPlaats, type ModulairPlan } from "./modules";
 // B4 (0.9.5): LUCHT en inBak staan in module/gedeeld.ts (ook voor de beweging van een bak met een lade, LN2)
-import { inBak, LUCHT } from "./module/gedeeld";
+import { inBak, LUCHT, type RompBak } from "./module/gedeeld";
 import { BAK_BEWEGING } from "./module/lade";
+import { meerRompen, padInRomp, rompNamen } from "./rompen";
+import { ROMP_TEKEN } from "./boom";
 
 /** MU5: de cel om een cel in een bak (Alt + klik); een cel van de doos heeft er geen. */
 export function ouderCel(pad: string): string | null {
@@ -53,10 +56,28 @@ const zelfde = (a: Blok3D, b: Blok3D): boolean => a.min.every((v, i) => Math.abs
 export function geest(o: Ontwerp, g: Gereedschap, pad: string): Geest | Weigering {
   const na = pasToe(o, g, pad);
   if (isWeigering(na)) return na;
+  return geestTussen(o, na);
+}
+
+/**
+ * MU4, EG2 (0.9.6, stap D; V579): de geest tussen twee ontwerpen: de blokken van `na` die nieuw of anders zijn, en de
+ * ids van de blokken van `o` die weg zijn. Voor elk gereedschap (`geest`) en voor een eigen module (`moduleGeest`).
+ */
+export function geestTussen(o: Ontwerp, na: Ontwerp): Geest {
   const oud = new Map(berekenTemplate(o).blokken.map((b) => [b.id, b]));
   const nieuw = berekenTemplate(na).blokken;
   const ids = new Set(nieuw.map((b) => b.id));
   return { ontwerp: na, nieuw: nieuw.filter((b) => !oud.has(b.id) || !zelfde(oud.get(b.id)!, b)), weg: [...oud.keys()].filter((id) => !ids.has(id)) };
+}
+
+/**
+ * 27.31, EG2 (V534, V579): de geest van een eigen module vóór de klik: `plaatsModule` op een kopie; de blokken die
+ * anders zijn (ook het vaste dek dat een lade op de cel eronder zet, LC2). Kan het niet: de weigering (reden en remedie).
+ */
+export function moduleGeest(o: Ontwerp, module: EigenModule, pad: string): Geest | Weigering {
+  const na = plaatsModule(o, module, pad);
+  if (isWeigering(na)) return na;
+  return geestTussen(o, na);
 }
 
 /**
@@ -65,6 +86,9 @@ export function geest(o: Ontwerp, g: Gereedschap, pad: string): Geest | Weigerin
  * kaders gelden (MR22). Bij elke andere template staat zij in `segmenten` (H12, ongewijzigd).
  */
 export function zetVakindeling(o: Ontwerp, segment: string, vakindeling: Vakindeling): Ontwerp | Weigering {
+  // RP1 (0.9.6, stap D; V574): in een doos met meer rompen is het segment van een romp haar naam ("laag1", "laag2",
+  // "zwenkLinks"): het pad van haar ruimte ("" voor de eerste, anders "laag2~"). Eén romp: zoals altijd (G22)
+  if (o.template === "modulair" && meerRompen(o) && rompNamen(o).includes(segment)) return pasToe(o, { soort: "indeling", vakindeling }, padInRomp(o, segment, ""));
   if (o.template === "modulair") return pasToe(o, { soort: "indeling", vakindeling }, segment === SEGMENT_DOOS ? "" : segment);
   return { ...o, segmenten: { ...(o.segmenten ?? {}), [segment]: { ...(o.segmenten?.[segment] ?? {}), vakindeling } } };
 }
@@ -110,7 +134,11 @@ export function grepen(r: Pick<TemplateResultaat, "modulair" | "blokken">): Map<
 function banen(r: Pick<TemplateResultaat, "modulair" | "blokken" | "lades">): { weg: number; bevat: (b: Blok3D) => boolean; eigen?: true }[] {
   const plan = r.modulair;
   if (!plan) return [];
-  const alle = plan.bakken.flatMap((b) => b.exemplaren);
+  // MU9 (0.9.6, stap D; V577): bij meer rompen de losse bakken van elke romp (`rompBakken`); één romp: zoals altijd (G22)
+  const rompBakken = plan.rompBakken ?? [];
+  const alle: (Pick<BakPlaats, "pad" | "min" | "max"> & Partial<RompBak>)[] = [...plan.bakken.flatMap((b) => b.exemplaren), ...rompBakken];
+  // een blok van een andere romp gaat niet mee (de bakken van de toren en de zwenkbakken liggen boven elkaar)
+  const vanRomp = (b: Blok3D, voor: string | undefined) => voor === undefined || (voor === "" ? !b.id.includes(ROMP_TEKEN) : b.id.startsWith(voor));
   // LW2: de wand, haar lusje en haar geleiders gaan mee met de bak waarin zij staan
   const wanden = (plan.losseWanden ?? []).flatMap((s) => s.exemplaren);
   const wandIds = new Set(wanden.flatMap((e) => [...e.blokken, ...e.geleiders]));
@@ -121,16 +149,16 @@ function banen(r: Pick<TemplateResultaat, "modulair" | "blokken" | "lades">): { 
     const gast = ouder === null ? undefined : alle.find((x) => x.pad === ouder);
     // MU9: de bak stijgt langs zijn eigen baan (recht omhoog, MR24) tot zijn bodem boven de rand van zijn gastheer hangt
     // LN2, B6 (0.9.5): een bak met een lade neemt die lade mee (`naBak`); hij heeft een eigen beweging (`eigen`)
-    const lade = new Set((r.lades ?? []).filter((l) => l.naBak === `${BAK_BEWEGING}${bak.pad}`).flatMap((l) => l.blokken));
-    const weg = (gast ? gast.max[1] : randDoos) - bak.min[1] + LUCHT;
-    if (lade.size) return { weg, bevat: (b: Blok3D) => inBak(b, bak, wandIds) || lade.has(b.id), eigen: true as const };
-    return { weg, bevat: (b: Blok3D) => inBak(b, bak, wandIds) };
+    const lade = new Set((r.lades ?? []).filter((l) => l.naBak === (bak.beweging ?? `${BAK_BEWEGING}${bak.pad}`)).flatMap((l) => l.blokken));
+    const weg = (gast ? gast.max[1] : (bak.rand ?? randDoos)) - bak.min[1] + LUCHT;
+    if (lade.size) return { weg, bevat: (b: Blok3D) => (vanRomp(b, bak.voor) && inBak(b, bak, wandIds)) || lade.has(b.id), eigen: true as const };
+    return { weg, bevat: (b: Blok3D) => vanRomp(b, bak.voor) && inBak(b, bak, wandIds) };
   });
   const losse = wanden.flatMap((e) => {
     const wand = r.blokken.find((b) => b.id === e.blok);
     if (!wand) return [];
     // LW2: recht omhoog (de lade van de wand, MR24) tot haar onderkant boven de rand van haar gastheer hangt
-    const gast = alle.filter((bak) => inBak(wand, bak, wandIds)).reduce<BakPlaats | undefined>((a, x) => (!a || x.min[1] > a.min[1] ? x : a), undefined);
+    const gast = alle.filter((bak) => inBak(wand, bak, wandIds)).reduce<(typeof alle)[number] | undefined>((a, x) => (!a || x.min[1] > a.min[1] ? x : a), undefined);
     const ids = new Set(e.blokken);
     return [{ weg: (gast ? gast.max[1] : randDoos) - wand.min[1] + LUCHT, bevat: (b: Blok3D) => ids.has(b.id) }];
   });

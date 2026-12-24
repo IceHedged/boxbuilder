@@ -62,8 +62,9 @@ describe("LO1: de basis ladetoren in de tabel, het type en het bestand (RP1, RP2
     expect(dichteWandenVan(LT, ROMP_RECHTS)).toEqual(["achter", "links", "rechts"]);
   });
 
-  it("MU40: de keuze van de basis in de bediening blijft de drie van één romp (de bediening van de ladetoren is stap D)", () => {
-    expect(basisKeuzes(voorbeeld("leeg")).map((k) => k.waarde)).toEqual(["bak", "scharnier", "magneet"]);
+  it("MU40, V574 (stap D): de keuze van de basis in de bediening heeft ook de ladetoren, na de toren", () => {
+    expect(basisKeuzes(voorbeeld("leeg")).map((k) => k.waarde)).toEqual(["bak", "scharnier", "magneet", "toren", "ladetoren", "zwenk"]);
+    expect(basisKeuzes(LT).filter((k) => k.aan).map((k) => k.waarde)).toEqual(["ladetoren"]);
   });
 
   it("het bestand: schrijven en lezen geeft hetzelfde ontwerp, met `rompRechts` en het veld `ladetoren`", () => {

@@ -1,7 +1,8 @@
 // Hoofdstuk 9, AZ4 (plan 0.6): de bewegingsboom van de 3D-weergave (scharnieren, lades, los deksel) als losse
 // functies, zonder renderer. De weergave bouwt er haar model mee; de test OS1 vergelijkt hem met standVan.
 import * as THREE from "three";
-import { rechteHoeken, scharnierHoeken, type Blok3D, type Ladebeweging, type Scharnier } from "../kern/ruimte";
+import { matPunt, rechteHoeken, scharnierHoeken, type Blok3D, type Ladebeweging, type Scharnier, type Vec3 } from "../kern/ruimte";
+import { GROEP_ARM } from "../kern/modulair/zwenk";
 import { dekselMaten, dekselPlaats, losDeksel, type DekselMaten } from "../kern/stand";
 
 export interface Boom {
@@ -117,4 +118,20 @@ export function zetDekselGroep(d: Boom["deksel"], f: number): void {
   const { plaats, hoek } = dekselPlaats(m, f);
   d.groep.position.set(...plaats);
   d.groep.rotation.z = hoek;
+}
+
+/**
+ * ZN2 (0.9.6, stap D; V577): een arm van de zwenkniveaus staat schuin: 3D tekent zijn echte doos (`vorm`, AZ7), niet de
+ * omvattende doos: haar maat, haar midden in de wereld en haar draaiing (dichte stand). Alleen de armen: elk ander blok
+ * (ook een ander blok met een vorm) blijft zoals het was: null (G22).
+ */
+export function eigenDoos(b: Blok3D): { maat: Vec3; midden: Vec3; draai: THREE.Quaternion } | null {
+  const v = b.vorm;
+  if (!v || b.groep !== GROEP_ARM || v.prisma) return null;
+  const m = v.matrix;
+  return {
+    maat: [v.max[0] - v.min[0], v.max[1] - v.min[1], v.max[2] - v.min[2]],
+    midden: matPunt(m, [(v.min[0] + v.max[0]) / 2, (v.min[1] + v.max[1]) / 2, (v.min[2] + v.max[2]) / 2]),
+    draai: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().set(m[0], m[1], m[2], 0, m[4], m[5], m[6], 0, m[8], m[9], m[10], 0, 0, 0, 0, 1)),
+  };
 }

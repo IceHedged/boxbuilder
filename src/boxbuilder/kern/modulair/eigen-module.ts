@@ -328,12 +328,13 @@ function details(k: Naspeler, pad: string, c: ModuleCel): void {
     if (deur.klepstop !== undefined) k.stap({ soort: "klepstop", klepstop: deur.klepstop === "geen" ? null : kopie(deur.klepstop) }, pad);
   } else if (dek?.klepstop) k.stap({ soort: "klepstop", klepstop: kopie(dek.klepstop) }, pad);
   // GP1, GP5: de greep werkt op de lade, anders op het deurtje, anders op een dek dat geen vast dek is, anders op de bak
+  // GP5 (0.9.6, stap D; V578, O-096-8): een deurtje én een dek met een greep in één cel: elk met zijn doel (het dek is
+  // dan niet het eerste deel van de cel); één deel: zonder doel, zoals altijd
   if (lade) {
     if (lade.greep && lade.greep !== "lusje") k.stap({ soort: "greep", greep: lade.greep }, pad);
-  } else if (deur) {
-    if (deur.greep && deur.greep !== "lipje") k.stap({ soort: "greep", greep: deur.greep }, pad);
-  } else if (los) {
-    if (los.greep && los.greep !== "lipje") k.stap({ soort: "greep", greep: los.greep }, pad);
+  } else if (deur || los) {
+    if (deur?.greep && deur.greep !== "lipje") k.stap({ soort: "greep", greep: deur.greep }, pad);
+    if (los?.greep && los.greep !== "lipje" && los.soort !== "vals") k.stap({ soort: "greep", greep: los.greep, ...(deur ? { doel: "dek" as const } : {}) }, pad);
   } else if (bak && bakGreep(bak) === "duim" && bakGreep(bakIn(k.nu(pad)) ?? {}) !== "duim") k.stap({ soort: "greep", greep: "duim" }, pad);
   // MR20: de lussen van de bak (aan of uit; de duimuitsparing staat hierboven)
   if (bak && bakGreep(bak) !== "duim") {
@@ -341,9 +342,12 @@ function details(k: Naspeler, pad: string, c: ModuleCel): void {
     if (nu && bakGreep(nu) !== bakGreep(bak)) k.stap({ soort: "lussen", aan: bakGreep(bak) === "lussen" }, pad);
   }
   // GP4: de knop van de lade, anders van het deurtje, anders van het dek
-  const metKnop = lade?.greep === "knop" ? lade : deur?.greep === "knop" ? deur : dek?.greep === "knop" ? dek : undefined;
-  if (metKnop?.knop && (metKnop.knop.doorsnee || metKnop.knop.hoogte))
-    k.stap({ soort: "knop", ...(metKnop.knop.doorsnee ? { doorsnee: metKnop.knop.doorsnee.waarde } : {}), ...(metKnop.knop.hoogte ? { hoogte: metKnop.knop.hoogte.waarde } : {}) }, pad);
+  // GP5 (V578): elke knop van de cel; een knop die niet de eerste is, met zijn doel
+  const knoppen = ([["module", lade], ["deur", deur], ["dek", dek]] as const).filter(([, x]) => x?.greep === "knop");
+  knoppen.forEach(([doel, metKnop], i) => {
+    if (metKnop?.knop && (metKnop.knop.doorsnee || metKnop.knop.hoogte))
+      k.stap({ soort: "knop", ...(metKnop.knop.doorsnee ? { doorsnee: metKnop.knop.doorsnee.waarde } : {}), ...(metKnop.knop.hoogte ? { hoogte: metKnop.knop.hoogte.waarde } : {}), ...(i > 0 ? { doel } : {}) }, pad);
+  });
   // GP3: de straal van de halve maan (lade), de duimuitsparing (bak) of de duimuitsparing van een schuifdeksel
   const straal = lade?.greep === "halveMaan" ? lade.straal : !lade && bak?.duim ? bak.straal : !lade && dek?.soort === "schuif" && dek.greep === "duim" ? dek.straal : undefined;
   if (straal) k.stap({ soort: "straal", waarde: straal.waarde }, pad);
@@ -424,6 +428,26 @@ export function plaatsModule(o: Ontwerp, module: EigenModule, pad: string): Ontw
 export function plaatsWeigering(o: Ontwerp, module: EigenModule, pad: string): Weigering | undefined {
   const x = plaatsModule(o, module, pad);
   return isWeigering(x) ? x : undefined;
+}
+
+/**
+ * EG2 (0.9.6, stap D; V579): de cel waar een klik de module zet, uit de cellen onder de muis (de binnenste eerst, MU5):
+ * de gekozen cel als die onder de muis ligt, anders de eerste lege cel, anders de eerste (die weigert: `moduleCelVol`).
+ */
+export function moduleDoel(o: Ontwerp, lijst: readonly string[], gekozen: string | null): string | undefined {
+  if (gekozen !== null && lijst.includes(gekozen)) return gekozen;
+  return lijst.find((pad) => {
+    const c = celIn(o, pad);
+    return c !== undefined && celLeeg(c.cel.niveau);
+  }) ?? lijst[0];
+}
+
+/** EG1 (stap D; V579): waarom "Bewaar als module…" grijs is: geen cel gekozen (`moduleKies`) of een lege cel (`moduleLeeg`). */
+export function bewaarWeigering(o: Ontwerp, pad: string | null): Weigering | undefined {
+  if (pad === null) return weiger("moduleKies");
+  const c = celIn(o, pad);
+  if (!c) return weiger("moduleKies");
+  return celLeeg(c.cel.niveau) ? weiger("moduleLeeg") : undefined;
 }
 
 // ---- EG3: de bibliotheek

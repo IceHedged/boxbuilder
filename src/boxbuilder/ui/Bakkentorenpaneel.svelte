@@ -10,8 +10,11 @@
   import { alleBakken, perBak } from "../kern/bekleding/toewijzing";
   import type { Botsresultaat } from "../kern/botsing";
   import type { TemplateResultaat } from "../kern/templates";
+  import { heeftFasen } from "../kern/stand";
 
-  let { resultaat, botsing }: { resultaat: TemplateResultaat; botsing: Botsresultaat | null } = $props();
+  // TO1 (0.9.6, stap D; V574): hetzelfde paneel bij een modulaire doos met de basis toren. Daar staat de vakindeling in
+  // de boom (per romp): "Vakken" kiest de bak (`kiesLaag`), "Naar alle lagen" en de dikte t (groep Materiaal) vervallen.
+  let { resultaat, botsing, inModulair = false, kiesLaag }: { resultaat: TemplateResultaat; botsing: Botsresultaat | null; inModulair?: boolean; kiesLaag?: (i: number) => void } = $props();
 
   const o = $derived(staat.ontwerp);
   const g = (w: number) => getal(taal.huidig, w);
@@ -54,6 +57,13 @@
   }
 
   const botsend = $derived(botsing ? Object.entries(botsing.samen) : []);
+  // RP4, V577 (3), V580 (0.9.6, stap D): een toren met inhoud beweegt in fasen (deksel, helft B, modules). De controle van
+  // H17.6 kent geen fasen en geen modules (zij meldde een losse bak tegen zijn eigen lus): daar geldt KB5, in het venster
+  // Meldingen. De Bakkentoren en de toren zonder inhoud: de controle van H17.6, zoals altijd
+  const kb5 = $derived(inModulair && heeftFasen(resultaat));
+  // BT3 (V580): de zin "Oneven lagen in helft A, even lagen in B" alleen als dat zo is (de helft per laag is te kiezen)
+  const standaardHelften = $derived((resultaat.lagen ?? []).every((l) => (l.helft === "A") === (l.i % 2 === 1)));
+  const helftLijst = (h: "A" | "B") => (resultaat.lagen ?? []).filter((l) => l.helft === h).map((l) => String(l.i)).join(", ") || "–";
 </script>
 
 <div class="paneel" data-testid="bakkentoren">
@@ -108,18 +118,23 @@
 
   <section>
     <h2>{t("bt.lagenKop")}</h2>
-    <p class="uitleg">{vul(t("bt.maat"), { Sx: g(resultaat.afgeleid.Sx ?? 0), Sy: g(resultaat.afgeleid.Sy ?? 0), hb: g(resultaat.afgeleid.hb ?? 0) })}</p>
+    {#if standaardHelften || !inModulair}
+      <p class="uitleg">{vul(t("bt.maat"), { Sx: g(resultaat.afgeleid.Sx ?? 0), Sy: g(resultaat.afgeleid.Sy ?? 0), hb: g(resultaat.afgeleid.hb ?? 0) })}</p>
+    {:else}
+      <p class="uitleg" data-bt-helften>{vul(t("bt.maatEigen"), { Sx: g(resultaat.afgeleid.Sx ?? 0), Sy: g(resultaat.afgeleid.Sy ?? 0), hb: g(resultaat.afgeleid.hb ?? 0), a: helftLijst("A"), b: helftLijst("B") })}</p>
+    {/if}
     <ul class="lagen">
       {#each lagen as l (l.i)}
         <li data-laag={l.i} class:gekozen={staat.segment === `laag${l.i}`}>
-          <span class="naam">{vul(t("bt.laag"), { i: String(l.i) })}</span>
+          <!-- RP5 (V552, V580): in de modulaire toren heet een laag overal "Bak n" (de chips, Opbouw, Meldingen) -->
+          <span class="naam">{inModulair ? vul(t("box.romp.laag"), { n: String(l.i) }) : vul(t("bt.laag"), { i: String(l.i) })}</span>
           <span class="helften" role="group" aria-label={vul(t("bt.helftVan"), { i: String(l.i) })}>
             {#each ["A", "B"] as const as h (h)}
               <button class:aan={l.helft === h} aria-pressed={l.helft === h} onclick={() => zetHelft(l.i, h)}>{h}</button>
             {/each}
           </span>
-          <button class="vakken" onclick={() => (staat.segment = `laag${l.i}`)}>{t("bt.vakken")}</button>
-          {#if staat.segment === `laag${l.i}`}
+          <button class="vakken" data-laag-vakken={l.i} onclick={() => ((staat.segment = `laag${l.i}`), kiesLaag?.(l.i))}>{t("bt.vakken")}</button>
+          {#if staat.segment === `laag${l.i}` && !inModulair}
             <button class="alle" onclick={() => naarAlle(`laag${l.i}`)}>{t("bt.naarAlle")}</button>
           {/if}
         </li>
@@ -127,7 +142,12 @@
     </ul>
   </section>
 
-  {#if botsing}
+  {#if kb5}
+    <section data-testid="botsing-kb5">
+      <h2>{t("bt.botsingKop")}</h2>
+      <p class="uitleg">{t("bt.botsingMeldingen")}</p>
+    </section>
+  {:else if botsing}
     <section data-testid="botsing">
       <h2>{t("bt.botsingKop")}</h2>
       {#if botsend.length === 0}
@@ -144,8 +164,10 @@
 
   <section>
     <h2>{t("paneel.instellingen")}</h2>
-    <Getalveld id="t" {...begripVeld(o.template, "t", t("inst.t"))} waarde={o.instellingen.t ?? standaardInstellingen.t}
-      onwijzig={(w) => w !== undefined && (o.instellingen.t = w)} />
+    {#if !inModulair}
+      <Getalveld id="t" {...begripVeld(o.template, "t", t("inst.t"))} waarde={o.instellingen.t ?? standaardInstellingen.t}
+        onwijzig={(w) => w !== undefined && (o.instellingen.t = w)} />
+    {/if}
     <Getalveld id="c" {...begripVeld(o.template, "c", t("bt.c"))} waarde={o.parameters.c?.waarde ?? 1} onwijzig={(w) => zet("c", w)} />
     <Getalveld id="v" {...begripVeld(o.template, "v", t("bt.v"))} waarde={o.parameters.v?.waarde ?? 1} onwijzig={(w) => zet("v", w)} />
     {#if keuze("bovenkant") === 0}

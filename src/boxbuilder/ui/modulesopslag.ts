@@ -2,7 +2,8 @@
 // (kern/modulair/eigen-module.ts: lezen, schrijven, export en import als tekst, zonder bijwerkingen) en de bestanden.
 // In de app (Tauri): Documenten\Bound\Boxbuilder\Modules\modules.json, naast de papierbibliotheek (PB2; de rechten van
 // src-tauri/capabilities/default.json gelden al voor heel Documenten\Bound). In de browser (ontwikkelen, Playwright) en in
-// de tests: in het geheugen (`GeheugenBestanden`). De bediening komt in stap D.
+// de tests: in het geheugen (`GeheugenBestanden`). De bediening (stap D, V579): ui/eigenmodules.svelte.ts en
+// ui/studio/EigenModules.svelte.
 import type { Bestanden } from "../../stab/bibliotheek/bibliotheek";
 import { hernoemModule, importeerModules, leesModules, metModule, MODULE_BESTAND, MODULE_MAP, moduleIds, nieuweModuleId, schrijfModules, zonderModule, exporteerModules, type EigenModule, type ModuleBibliotheek, type ModuleMelding } from "../kern/modulair/eigen-module";
 import type { Weigering } from "../kern/modulair/gereedschap";
@@ -13,7 +14,15 @@ const weiger = (code: string): Weigering => ({ reden: `weiger.${code}.reden`, re
 export const ONLEESBAAR = "modules.onleesbaar.json";
 
 /** De uitkomst van een wijziging: de bibliotheek zoals zij nu op schijf staat, of een weigering (er is niets geschreven). */
-export type Opslaguitkomst = { bibliotheek: ModuleBibliotheek; meldingen: ModuleMelding[]; module?: EigenModule } | Weigering;
+export type Opslaguitkomst =
+  | {
+      bibliotheek: ModuleBibliotheek;
+      meldingen: ModuleMelding[];
+      module?: EigenModule;
+      /** EG3 (stap D; V579): de naam waaronder het bestand dat niet te lezen was, bij deze wijziging bewaard is. */
+      onleesbaar?: string;
+    }
+  | Weigering;
 
 /** EG3: de bibliotheek "Eigen modules" in een map; `fs` is de laag die leest en schrijft (in tests het geheugen). */
 export class ModulesOpslag {
@@ -35,7 +44,9 @@ export class ModulesOpslag {
     try {
       return leesModules(await this.tekst());
     } catch {
-      return leesModules("{}");
+      // EG3 (stap D; V579): het bestand is er, maar is niet te openen: de reden en de remedie van `moduleOpslag`
+      // (niet "geen versienummer"); een wijziging weigert dan ook met `moduleOpslag` en schrijft niets
+      return { ...leesModules("{}"), meldingen: [{ code: "moduleNietGelezen", waarden: { aantal: 0, reden: "opslag" } }] };
     }
   }
 
@@ -52,14 +63,16 @@ export class ModulesOpslag {
       const uit = f(b);
       if ("reden" in uit) return uit;
       await this.fs.maakMap(this.map);
+      let onleesbaar: string | undefined;
       if ((b.staat === "geen-json" || b.staat === "ongeldig") && oud !== null) {
         let naam = ONLEESBAAR;
         for (let i = 2; await this.fs.bestaat(`${this.map}/${naam}`); i++) naam = ONLEESBAAR.replace(".json", `-${i}.json`);
         await this.fs.schrijf(`${this.map}/${naam}`, oud);
+        onleesbaar = naam;
       }
       const nieuw = schrijfModules(uit.modules, b.overgeslagen);
       await this.fs.schrijf(this.pad, nieuw);
-      return { bibliotheek: leesModules(nieuw), meldingen: uit.meldingen ?? [], ...(uit.module ? { module: uit.module } : {}) };
+      return { bibliotheek: leesModules(nieuw), meldingen: uit.meldingen ?? [], ...(uit.module ? { module: uit.module } : {}), ...(onleesbaar ? { onleesbaar } : {}) };
     } catch {
       return weiger("moduleOpslag");
     }
