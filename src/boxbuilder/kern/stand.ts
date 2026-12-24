@@ -308,8 +308,16 @@ export function standMatrices(r: Beweging, stand: Stand): Map<string, Mat> {
   }
   const deksel = new Set(losDeksel(r));
   const dm = deksel.size > 0 && stand.deksel > 0 ? dekselMaten(r) : null;
+  // RS5, V617 (0.9.6): blokken met hetzelfde scharnier en dezelfde lade hebben dezelfde matrix: één keer gerekend
+  const gerekend = new Map<string, Mat>();
   for (const b of r.blokken) {
     const id = b.volgt ?? b.id;
+    const zelfde = `${vanBlok.get(id)?.id ?? ""}|${ladeVan.get(id)?.l.id ?? ""}|${ladeVan.get(id)?.teken ?? 0}|${deksel.has(id)}`;
+    const al = gerekend.get(zelfde);
+    if (al) {
+      uit.set(b.id, al);
+      continue;
+    }
     let m: Mat = EENHEID;
     // hoofdstuk 9: eerst het eigen scharnier, dan de ouders (zoals de groepen in de 3D-weergave)
     const lade = ladeVan.get(id);
@@ -336,6 +344,7 @@ export function standMatrices(r: Beweging, stand: Stand): Map<string, Mat> {
       if (bak && fb !== 0) m = matMaal(schuifMat([bak.richting[0] * fb, bak.richting[1] * fb, bak.richting[2] * fb]), m);
     }
     if (dm && deksel.has(id)) m = matMaal(dekselMatrix(dm, stand.deksel), m);
+    gerekend.set(zelfde, m);
     uit.set(b.id, m);
   }
   return uit;

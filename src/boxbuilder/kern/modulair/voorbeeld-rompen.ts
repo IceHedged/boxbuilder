@@ -1,33 +1,19 @@
 // H27, 27.31 TO1, TO3 (ronde 0.9.5 "nieuwe vormen", versie 0.9.6, stap C): de voorbeelden van de basissen met meer
 // rompen. Een EIGEN lijst, niet in VOORBEELDEN (voorbeeld-bomen.ts): die lijst voedt de kaarten en de matrix, en die
-// veranderen in stap C niet (G22; de matrix is stap F). Zuivere gegevens en één functie, geen DOM.
+// veranderen in stap C niet (G22; de matrix is stap F: tests/helpers/matrix-096.ts; de kaarten: voorbeeld-vormen.ts). Zuivere gegevens en één functie, geen DOM.
 import { vulBekleding } from "../bekleding/toewijzing";
 import type { Ontwerp, Parameter } from "../ontwerp";
 import { nieuwOntwerpVan } from "../templates";
 import { BAKKENTOREN_NIEUW } from "../templates/bakkentoren";
 import { BASIS } from "./basis";
-import { legeRuimte, type Modulair, type Niveau, type Ruimte } from "./boom";
+import { legeRuimte, type Modulair } from "./boom";
+import { ladeReeks } from "./voorbeeld-vormen";
 
 export interface VoorbeeldRomp {
   naam: { nl: string; en: string };
   /** TO1: de invoer van H17.2 (wat ontbreekt, is de standaard van de Bakkentoren). LO1: Li, Wi en Hi van één romp. */
   invoer: Record<string, number>;
   modulair: Modulair;
-}
-
-/**
- * LO3 (V546), 27.29: één vak met `n` lades voor boven elkaar: de onderste n − 1 op een niveau van `hoogte`, de bovenste
- * in de rest; een ladeplank tussen twee lades (het vaste dek), een bovenplaat boven de bovenste. Zo zet het gereedschap
- * Lade "boven elkaar" ze neer (de test in tests/h27-096-ladetoren.test.ts bouwt hetzelfde met het gereedschap).
- */
-function ladeReeks(n: number, hoogte: number): Ruimte {
-  const niveaus: Niveau[] = Array.from({ length: n }, (_, i) => ({
-    ...(i > 0 ? { drager: "kort" as const } : {}),
-    dek: { soort: "vast" as const },
-    module: { soort: "lade" as const, kant: "voor" as const },
-    ...(i < n - 1 ? { hoogte: { waarde: hoogte, bron: "gebruiker" as const, status: "vastgezet" as const } } : {}),
-  }));
-  return { ...legeRuimte(), inhoud: { "0.0": niveaus } };
 }
 
 export const VOORBEELDEN_ROMPEN = {

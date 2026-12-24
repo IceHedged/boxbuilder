@@ -2,7 +2,7 @@
 // model eerst (veelvoud van 90°), zodat de kijker altijd aan de kant van +x, +y, +z staat. De zichtbaarheid van een
 // vlak telt de punten van een fijn raster die het vlak echt toont (met verdekking). Geen DOM.
 import { blokzijden, type Bekledingsvlak, type Zijde6 } from "./bekleding/vlakken";
-import { matPunt, matRichting, omhulling, vlakAssen, vormVan, type Blok3D, type Mat, type Vec3 } from "./ruimte";
+import { EENHEID, matPunt, matRichting, omhulling, vlakAssen, vormVan, type Blok3D, type Mat, type Vec3 } from "./ruimte";
 
 export type Kijk = "boven-voor-rechts" | "boven-voor-links" | "boven-achter-rechts" | "boven-achter-links" | "onder-voor-rechts" | "onder-voor-links";
 export const KIJKEN: readonly Kijk[] = ["boven-voor-rechts", "boven-voor-links", "boven-achter-rechts", "boven-achter-links", "onder-voor-rechts", "onder-voor-links"];
@@ -50,16 +50,18 @@ export function zijdenVan(v: Pick<Vlak3, "eigen">): Zijde6[] {
 }
 
 function norm(a: Vec3): Vec3 {
-  const l = Math.hypot(...a) || 1;
+  const l = Math.hypot(a[0], a[1], a[2]) || 1;
   return [a[0] / l, a[1] / l, a[2] / l];
 }
 
 /** AZ7: alle zijvlakken van een blok (doos: 6; prisma: 2 kappen + de zijden), met de echte vorm. */
 export function vlakkenVan(b: Blok3D): Vlak3[] {
   const v = vormVan(b);
-  const naar = (p: Vec3) => matPunt(v.matrix, p);
+  // RS5, V617 (0.9.6): een blok zonder draaiing staat al in de wereld; `+ 0` maakt van −0 een 0, zoals de matrix (G15)
+  const vrij = v.matrix === EENHEID;
+  const naar = (p: Vec3): Vec3 => (vrij ? [p[0] + 0, p[1] + 0, p[2] + 0] : matPunt(v.matrix, p));
   const uit: Vlak3[] = [];
-  const voeg = (eigen: Vec3[], n: Vec3) => uit.push({ blok: b.id, index: uit.length, punten: eigen.map(naar), normaal: norm(matRichting(v.matrix, n)), eigen: n });
+  const voeg = (eigen: Vec3[], n: Vec3) => uit.push({ blok: b.id, index: uit.length, punten: eigen.map(naar), normaal: vrij && !v.prisma ? [n[0] + 0, n[1] + 0, n[2] + 0] : norm(matRichting(v.matrix, n)), eigen: n });
   if (v.prisma) {
     const { as, punten } = v.prisma;
     const [a, c] = vlakAssen(as);

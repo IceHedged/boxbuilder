@@ -9,7 +9,7 @@
   import type { Alternatief, PapierDeel, PapierResultaat, Reden } from "../kern/papier";
   import { plaatSleutel } from "../kern/bekleding/velnaam";
   import type { PapierPerVlak } from "../kern/bekleding/papier";
-  import { vlakNaam } from "./namen";
+  import { namenMetRomp, vlakNaam } from "./namen";
   import { aftekeningen, opVel, type Aftekening } from "../kern/aftekenen";
   import { binnenPunt } from "../kern/polygoon";
   import { tekenAftekening } from "../teken/aftekentekening";
@@ -86,7 +86,8 @@
   // 0.9.5 (V443, FP3): het vel van een ladeplank en van een frontplaat heet naar zijn plaat
   const deelLaag = (d: PapierDeel) => {
     const plaat = plaatSleutel(d);
-    return plaat ? t(plaat as Sleutel) : laagNaam(d.laag);
+    // RP5 (V592): bij meer rompen de romp ervoor
+    return plaat ? (namenMetRomp({ blokken: [] })?.vlak(d.laag, () => t(plaat as Sleutel)) ?? t(plaat as Sleutel)) : laagNaam(d.laag);
   };
   const waarden = (w: Record<string, number | string> = {}) => Object.fromEntries(Object.entries(w).map(([k, v]) => [k, typeof v === "number" ? g(v) : v]));
   const methodeNaam = (m: string) => t(`methode.${m}` as Sleutel);

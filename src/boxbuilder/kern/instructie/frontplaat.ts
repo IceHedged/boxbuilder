@@ -89,7 +89,7 @@ export function frontplaatPassen(c: ReceptContext, s: Samenvoeging, uit: Beelden
     zin: zin("beeld.frontplaatDrukken", { code: codes }),
     noemt: [codes],
     delen: [...delenVan(rest, (z) => (frontIds.has(z.id) ? "gastheer" : "rest")), ...delenVan(voor, () => "actie")],
-    symbolen: [{ soort: "aandrukken" }, ...(c.stap.drogen ? [{ soort: "drogen" as const, tekst: c.stap.drogen.sleutel === "drogen.kort" ? "10 min" : "24 u" }] : [])],
+    symbolen: [{ soort: "aandrukken" }, ...(c.stap.drogen ? [{ soort: "drogen" as const, tekst: c.stap.drogen.sleutel.startsWith("drogen.kort") ? "10 min" : "24 u" }] : [])],
   });
   cc.beweging = { actie: actie.map((z) => z.id), richting: naar, afstand, begin: middenVan(voor), eind: middenVan(actie) };
   const vp = voorPunt(voor, naar);

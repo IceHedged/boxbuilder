@@ -1,7 +1,7 @@
 // H27, bouwplan 0.8.7 HS10: wat de modules delen: de groepen, de gegevens voor het bouwplan en de hulpjes. Geen DOM.
 import type { InzetSoort, Vouwkartondeel } from "./inzet";
 import type { PlateauSoort } from "./plateau";
-import { type Bekledingsvlak } from "../../bekleding/vlakken";
+import { type Bekledingsvlak, type VlakExtra } from "../../bekleding/vlakken";
 import { type Gat, type Plaat } from "../../bouwstenen/karton";
 import type { Gebied, OpeningSoort } from "../../bouwstenen/opening";
 import { LUSJE } from "../../bouwstenen/lade";
@@ -527,6 +527,8 @@ export interface RompDeel {
   voor: string;
   /** RP5 (V520): het aantal gelijke rompen van deze soort (× n). */
   aantal: number;
+  /** RP5 (V585): de voorvoegsels van de andere gelijke rompen van deze soort ("laag4~"): hun vellen horen bij dezelfde stap ("P6, P7"). */
+  ook?: string[];
   /** RP5: de naam van de romp voor de lezer: de sleutel van de tekst en haar waarden ("box.romp.laag", { n: 1 }). */
   naam: { sleutel: string; waarden?: Record<string, string> };
   /**
@@ -535,6 +537,21 @@ export interface RompDeel {
    */
   onderdelen: string[];
   samen: string[];
+  /**
+   * 27.31, LO1, V596 (0.9.6, stap E): de stappen van de losse doos staan op twee plaatsen in het geheel: wat vóór haar
+   * buitenvel komt (het vlak met deze id in de losse doos: het skelet) bij het skelet van de romp, en de rest bij het
+   * bekleden van de romp. Zo komen de scharnieren onder het papier (N49) ertussen. Ontbreekt = alle stappen op de plaats
+   * van de eerste (de toren).
+   */
+  splits?: string;
+  /**
+   * 27.31, ZN3, V601 (0.9.6, stap E): de samenvoeging van het geheel die tussen de buitenkant en de binnenkant van deze romp
+   * komt (de armen met de splitpennen): de stappen van de losse doos tot en met haar buitenvel staan bij haar eerste stap
+   * in het geheel, de rest (binnen bekleden en de inhoud) direct na deze samenvoeging.
+   */
+  montage?: string;
+  /** 27.31, LO1, V597 (0.9.6): `extra` van vlakken van de losse doos die alleen het geheel kent (de scharnierhoek). */
+  vlakExtra?: Record<string, Partial<VlakExtra>>;
 }
 
 /**

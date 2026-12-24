@@ -27,10 +27,12 @@ import { BAK_BEWEGING } from "./module/lade";
 import { inBak, LUCHT, type BakSoort } from "./module/gedeeld";
 import { gatBlokken, gatRuimte, vrijGatBlokken, type PlaatAssen } from "../bouwstenen/opening";
 import type { Gat, Inkeping, Punt2 } from "../bouwstenen/karton";
+import { mallenPerPlank } from "./module/ladeplank";
 import { bouwModuleVangers, bouwVangers, voegHulpmiddelToe } from "./module/vanger";
 import { vlak, type Bekledingsvlak, type Blokzijde } from "../bekleding/vlakken";
 import type { LinnenScharnier } from "../scharnieren";
 import { VOORBEELDEN } from "./voorbeeld-bomen";
+import { VOORBEELDEN_VORMEN, type VoorbeeldVorm } from "./voorbeeld-vormen";
 import { klepstopPlan, voegBandToe } from "./module/klep";
 import { BASIS, BASISSEN, losDeksel, type BasisRegel } from "./basis";
 import { LINT } from "../bouwstenen/lint";
@@ -96,9 +98,9 @@ function berekenBasis(o0: Ontwerp): TemplateResultaat {
   // klepstop en geen acrylspiegel van de basis); elke andere basis: de code van altijd
   if (BASIS[m.basis].rompen === "lagen") return berekenToren(o);
   // 27.31, LO1, LO2 (0.9.6): de ladetoren: elke romp door dezelfde motor (`berekenDoos`), daarna op haar plaats
-  if (BASIS[m.basis].rompen === "twee") return bouwLadetoren(o, berekenDoos, voegHulpmiddelToe);
+  if (BASIS[m.basis].rompen === "twee") return bouwLadetoren(o, berekenRompDoos, voegHulpmiddelToe);
   // 27.31, ZN1–ZN4 (0.9.6): de zwenkniveaus: de doos en elke bak door dezelfde motor, daarna de bakken op de rand en de armen
-  if (BASIS[m.basis].rompen === "zwenk") return bouwZwenk(o, berekenDoos, voegHulpmiddelToe);
+  if (BASIS[m.basis].rompen === "zwenk") return bouwZwenk(o, berekenRompDoos, voegHulpmiddelToe);
   return berekenDoos(o);
 }
 
@@ -106,7 +108,17 @@ function berekenBasis(o0: Ontwerp): TemplateResultaat {
 function berekenDoos(o: Ontwerp, romp?: string): TemplateResultaat {
   // 27.31, SI3 (0.9.6, V538): de etiketvakken van deze romp, in haar eigen assen; zonder etiketvak hetzelfde object (G22).
   // `romp`: haar naam (RP1), voor de wanden die alleen bij die romp bedekt zijn (de binnenwand van een zwenkbak)
-  return metEtiketvakken(o, berekenDoosZonderEtiket(o, romp), romp);
+  const r = metEtiketvakken(o, berekenDoosZonderEtiket(o, romp), romp);
+  // LK1, GV3, V618: een romp van een doos met meer rompen: een mal per ladeplank
+  return o.modulair?.losVan === undefined ? r : mallenPerPlank(r);
+}
+
+/**
+ * 27.31, RP5, V605 (0.9.6, stap E): een romp van een doos met meer rompen is gemerkt (`losVan`), in het geheel en los: ontbreekt
+ * een wand helemaal, dan is het buitenvel een strook om de drie andere wanden (27.29, LK1), ook bij één lade.
+ */
+function berekenRompDoos(o: Ontwerp, romp?: string): TemplateResultaat {
+  return berekenDoos({ ...o, modulair: { ...(o.modulair ?? STANDAARD_MODULAIR), losVan: romp ?? "romp" } }, romp);
 }
 
 function berekenDoosZonderEtiket(o: Ontwerp, romp?: string): TemplateResultaat {
@@ -127,7 +139,7 @@ function berekenDoosZonderEtiket(o: Ontwerp, romp?: string): TemplateResultaat {
  * de zwenkniveaus (de doos of een zwenkbak).
  */
 export function berekenRompVan(o: Ontwerp, romp: string): TemplateResultaat {
-  return berekenDoos(rompOntwerp(metVoorwerpMaat(o), romp), romp);
+  return berekenRompDoos(rompOntwerp(metVoorwerpMaat(o), romp), romp);
 }
 
 /** Een object zonder het veld `k`. */
@@ -290,7 +302,7 @@ function berekenToren(o: Ontwerp): TemplateResultaat {
       const { klepstop: _k, acrylspiegel: _a, ...zonder } = r.ontwerp.modulair!;
       void _k;
       void _a;
-      const g = plaatsTorenBak(ot, r.romp, berekenDoos({ ...r.ontwerp, modulair: zonder }, r.romp), soorten);
+      const g = plaatsTorenBak(ot, r.romp, berekenRompDoos({ ...r.ontwerp, modulair: zonder }, r.romp), soorten);
       geplaatst.push(g);
       cellen.push(...g.cellen);
       // de meldingen van de bak; die van de kaders en van een vak dat verdween staan er hierboven al, met de bak erbij
@@ -384,7 +396,7 @@ function berekenModules(o: Ontwerp, romp?: string): TemplateResultaat {
   const nr = { WB: 0, WO: 0, WU: 0, WG: 0 };
   // (de lades met een keuze van 0.9.5: frontplaat, ruimte, LK1, LN1; G22)
   const nieuweLades = new Set(mod.lades.filter((l) => l.vrijVanDeksel || l.naBak).map((l) => l.id));
-  const wanden = metVrijeGaten(metSchotOpeningen(metOpeningen(basis, inBak.length ? alleOpeningen.filter((o) => !o.gastheer) : alleOpeningen, t, undefined, nr, nieuweLades), mod.plan.schotOpeningen ?? []), mod.plan.vrijeGaten ?? [], t);
+  const wanden = metVrijeGaten(metSchotOpeningen(metOpeningen(basis, inBak.length ? alleOpeningen.filter((o) => !o.gastheer) : alleOpeningen, t, undefined, nr, nieuweLades, o.modulair?.losVan !== undefined), mod.plan.schotOpeningen ?? []), mod.plan.vrijeGaten ?? [], t);
   if (inBak.length) {
     const nieuw = new Map<string, string[]>();
     let deel: Pick<TemplateResultaat, "karton" | "blokken" | "bekleding"> = { karton: mod.karton, blokken: mod.blokken, bekleding: mod.bekleding };
@@ -556,7 +568,7 @@ interface OpeningGast {
   nieuw: Map<string, string[]>;
 }
 
-function metOpeningen(basis: Pick<TemplateResultaat, "karton" | "blokken" | "bekleding">, alle: WandOpening[], t: number, gast?: OpeningGast, nrIn?: OpeningGast["nr"], nieuweLades: ReadonlySet<string> = new Set()): Pick<TemplateResultaat, "karton" | "blokken" | "bekleding"> {
+function metOpeningen(basis: Pick<TemplateResultaat, "karton" | "blokken" | "bekleding">, alle: WandOpening[], t: number, gast?: OpeningGast, nrIn?: OpeningGast["nr"], nieuweLades: ReadonlySet<string> = new Set(), losseRomp = false): Pick<TemplateResultaat, "karton" | "blokken" | "bekleding"> {
   if (alle.length === 0) return basis;
   // LN1, V444 (0.9.5): in een losse bak het blok van zijn wand, zijn bekledingsvlakken en zijn dikte; anders de doos
   const wandVan = (o: WandOpening) => o.gastheer?.blok ?? WAND[o.kant];
@@ -670,7 +682,7 @@ function metOpeningen(basis: Pick<TemplateResultaat, "karton" | "blokken" | "bek
         ...v,
         blokken: vervang(v.blokken),
         // BK1: de opening krijgt de omslag naar binnen, zoals een bovenrand
-        openingen: [...(v.openingen ?? []), ...uniek(openingen).map((o) => ({ wand: o.kant, z0: o.z0, z1: o.z1, ...(o.lades && o.z0 === 0 && o.z1 >= o.wand.hoogte - 1e-6 ? { weg: true as const } : {}) })), ...uniek(delen).map((o) => opBuitenmaat(o, t))],
+        openingen: [...(v.openingen ?? []), ...uniek(openingen).map((o) => ({ wand: o.kant, z0: o.z0, z1: o.z1, ...((o.lades || losseRomp) && o.z0 === 0 && o.z1 >= o.wand.hoogte - 1e-6 ? { weg: true as const } : {}) })), ...uniek(delen).map((o) => opBuitenmaat(o, t))],
         ...(w ? { extra: { ...v.extra, wanden: Object.fromEntries(Object.entries(w).map(([k, x]) => [k, nieuw.has(x) && !openingen.some((o) => wandVan(o) === x) ? x : (nieuw.get(x)?.at(-1) ?? x)])) as typeof w } } : {}),
       };
     }
@@ -855,9 +867,13 @@ function bouwplan(r: TemplateResultaat, bekleding: Parameters<TemplateInfo["bouw
 }
 
 /** MU12: de kaarten van de groep Modulair: Lege basisdoos, Naaidoos en Schrijfdoos; MU26 (bouwplan 0.8.6): Sieradendoos en Theedoos. */
-const presets: Preset[] = Object.entries(VOORBEELDEN)
-  .filter(([, v]) => v.kaart)
-  .map(([id, v]) => ({ id, parameters: { ...v.invoer }, modulair: v.modulair, ...("sluiting" in v && v.sluiting ? { sluiting: v.sluiting } : {}), ...("tegenkasjeren" in v && v.tegenkasjeren ? { tegenkasjeren: v.tegenkasjeren } : {}) }));
+const presets: Preset[] = [
+  ...Object.entries(VOORBEELDEN)
+    .filter(([, v]) => v.kaart)
+    .map(([id, v]) => ({ id, parameters: { ...v.invoer }, modulair: v.modulair, ...("sluiting" in v && v.sluiting ? { sluiting: v.sluiting } : {}), ...("tegenkasjeren" in v && v.tegenkasjeren ? { tegenkasjeren: v.tegenkasjeren } : {}) })),
+  // MT55, 27.31 (0.9.6): de vier kaarten van de nieuwe vormen; TO1: de invoer van een toren is die van H17.2 (geen Li, Wi, Hi)
+  ...Object.entries<VoorbeeldVorm>(VOORBEELDEN_VORMEN).map(([id, v]): Preset => ({ id, parameters: { ...v.invoer }, modulair: v.modulair, ...(BASIS[v.modulair.basis].invoer === "toren" ? { heleInvoer: true as const } : {}) })),
+];
 
 export const MODULAIR: TemplateInfo = {
   id: "modulair",

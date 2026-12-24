@@ -202,7 +202,8 @@ describe("RP5: de stuklijst en de onderdelen van een toren met inhoud", () => {
     const { onderdelen, samenvoegingen, fouten } = onderdelenVan(R);
     expect(fouten).toEqual([]);
     expect(onderdelen.map((o) => [o.id, o.soort, o.exemplaren.length])).toEqual([["helftA", "helft", 1], ["helftB", "helft", 1], ["torenbak1", "bak", 1], ["torenbak2", "bak", 1], ["lade", "lade", 1], ["deksel", "deksel", 1]]);
-    expect(samenvoegingen.map((s) => [s.id, s.verbinding])).toEqual([["helftenScharnier", "linnen"], ["bakkenVerlijmen", "lijm"], ["dekselPassen", "schuif"], ["ladePassen", "schuif"]]);
+    // (stap E, V588: de lade zit in haar bak vóór de bak in de helft gaat; was: ladePassen als laatste)
+    expect(samenvoegingen.map((s) => [s.id, s.verbinding])).toEqual([["ladePassen", "schuif"], ["helftenScharnier", "linnen"], ["bakkenVerlijmen", "lijm"], ["dekselPassen", "schuif"]]);
   });
 });
 

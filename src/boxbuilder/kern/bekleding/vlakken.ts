@@ -100,6 +100,8 @@ export interface Opening {
 
 /** Gegevens die een vlaktype nodig heeft voor zijn uitslag (H15.3). */
 export interface VlakExtra {
+  /** H27.31, SI1 (0.9.6, V536): op het bovenvlak van dit losse deksel ligt een vulling van deze dikte (Ho van het kruisvel is al zoveel meer). */
+  vulling?: number;
   /**
    * H27.23, DI3: de eigen dikte van het deel dat dit vlak bekleedt (een losse bak of een lade met het veld `dikte`). De
    * uitslag (H3, H15: de omslag over de rand, de wanden) rekent met deze dikte in plaats van t van het ontwerp.
@@ -124,6 +126,22 @@ export interface VlakExtra {
    * de strook: de plaat die draait en de vaste plaat. Ontbreekt = de platen het dichtst bij de as (zoals altijd).
    */
   strookPlaten?: [string, string][];
+  /**
+   * 27.31, LO1, V596 (0.9.6, stap E): de twee platen van elke binnenstrook (BB16): de wand van de romp tegen het
+   * middendeel en de zijwand van het middendeel. Ontbreekt = geen eigen binnenstrook in de lijst van scharnieren.
+   */
+  strookBinnen?: [string, string][];
+  /**
+   * 27.31, LO1, V597 (0.9.6, stap E; N54): het buitenvel van een romp van de ladetoren stopt op deze hoek: daar loopt het
+   * linnen van de wand met het scharnier naar het middendeel. De strook rondom wordt op die ribbe geknipt.
+   */
+  scharnierHoek?: "achter-links" | "achter-rechts";
+  /**
+   * 27.31, LO1, V597 (0.9.6, stap E; N54, N55): aan de bovenrand (de open kant) van de korte wanden (wandC) hangt een deel
+   * met een scharnier onder het papier (het middendeel van de ladetoren): stuk per stuk, het stuk van die wand zonder
+   * omslag aan de bovenrand.
+   */
+  scharnierBoven?: "wandC";
   /** F5: welke 3D-blokken welke wand zijn (lengte langs x voor achter en voor, langs z voor links en rechts). */
   wanden?: { achter: string; voor: string; links: string; rechts: string };
   /** H2 punt 5: dekselbak met 3 wanden, kruis zonder arm aan de open kant. */
@@ -172,6 +190,9 @@ export interface VlakExtra {
     lengte: number;
     breedte: number;
     omslag?: number;
+    /** 27.31, ZN2, V602 (0.9.6): zoveel gelijke platen (de armen, × 8): een vel per plaat; `doel` = de blokken van elke plaat. Ontbreekt = 1. */
+    aantal?: number;
+    doel?: string[][];
     /** 27.31, SI1 (0.9.6, V536): onder dit vel ligt een laag vulling van deze dikte (de omslag is al zoveel langer); voor de handleiding (drogen zonder gewicht). */
     vulling?: number;
     inslag?: { rand: "boven" | "onder"; maat: number };

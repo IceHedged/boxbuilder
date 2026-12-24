@@ -104,6 +104,11 @@
       "papier": "p2",
       "vlakken": "zwenkRechts~bak.binnen",
       "methode": "automatisch"
+    },
+    {
+      "papier": "p1",
+      "vlakken": "arm.buiten",
+      "methode": "automatisch"
     }
   ],
   "modulair": {

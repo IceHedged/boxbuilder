@@ -255,8 +255,10 @@ describe("27.31 RP-TO: meer rompen (RP1–RP6) en toren (TO1–TO3), de voorbeel
     expect(rp2).toContain(`${bestaand.length} bestaande basissen (${bestaand.join(", ")}) en ${nieuw.length} nieuwe (${nieuw.join(", ")}): de tabel heeft ${bestaand.length + nieuw.length} rijen`);
     expect(rij(h2731, "`Modulair.basis`")).toContain(`| ${bestaand.join(", ")} | + ${nieuw.join(", ")} |`);
     // RP2, G22: de matrix (tests/referenties/matrix-088.json) en de referenties (de andere bestanden in die map)
-    const map = readdirSync("tests/referenties").filter((x) => x.endsWith(".json"));
-    const matrix = Object.keys(JSON.parse(readFileSync("tests/referenties/matrix-088.json", "utf8")) as Record<string, unknown>).length;
+    // (stap F, V611, V612: zonder de nieuwe ontwerpen en kaarten van deze ronde: RP2 gaat over de bestaande)
+    const oud = (id: string) => !/^modulair-(vorm-\d|vormdoos-\d|(toren|ladetoren|zwenkdoos|sierdoos)[@.])/.test(id);
+    const map = readdirSync("tests/referenties").filter((x) => x.endsWith(".json") && oud(x));
+    const matrix = Object.keys(JSON.parse(readFileSync("tests/referenties/matrix-088.json", "utf8")) as Record<string, unknown>).filter(oud).length;
     const referenties = map.filter((x) => x !== "matrix-088.json").length;
     expect([matrix, referenties]).toEqual([1568, 40]);
     expect(rp2).toContain(`de ${matrix} matrixhashes en de ${referenties} referenties`);
@@ -1687,7 +1689,8 @@ describe("27.31, stap C: de echte kern geeft de getallen van de voorbeelden van 
     expect(plan.stroken).toEqual({ buiten: { breedte: 2 * STROOK_PER_KANT + 2, lengte: 130 }, binnen: { breedte: 2 * STROOK_PER_KANT, lengte: 130 }, aantal: 2 });
     const vlak = R.bekleding.find((v) => v.id === "scharnier")!;
     expect(vlak.extra!.polygonen!.map((d) => [d.punten[2]![0], d.punten[2]![1], d.aantal])).toEqual([[22, 130, 2], [20, 130, 2]]);
-    expect(R.linnenScharnieren!.map((s) => [s.breedte, s.lengte])).toEqual([[22, 130], [22, 130]]);
+    // V596 (stap E): ook de binnenstroken staan in de lijst, elk met haar platen
+    expect(R.linnenScharnieren!.map((s) => [s.breedte, s.lengte])).toEqual([[22, 130], [20, 130], [22, 130], [20, 130]]);
   });
 
   it("LO2: 3 lades voor per romp (niveaus 44, 44 en de rest): lades 98 × 40 × 80, 6 stuks; ladeplanken en bovenplaat 99,5 × 81,5, 6 stuks", () => {
@@ -2007,7 +2010,7 @@ describe("27.32: de besluiten V548, V549, V551–V553 en V569–V572 (stap C, vo
     expect(rompSoorten(o).map((s) => s.rompen.length)).toEqual([2]);
     const m = ladetorenMaten(pasToe(o, { soort: "ladetoren", lade: {} } as unknown as Gereedschap, "") as Ontwerp);
     expect([m.dm, m.lade!.vak.hoogte]).toEqual([60, 42]);
-    expect(rij("V553")).toContain("De sluiting met pen en lus over de naad wordt bewaard en gemeld, maar nog niet gebouwd");
+    expect(rij("V553")).toContain("sinds stap E is zij gebouwd en is de melding weg (V600)");
   });
   it("V569–V572: elke code in de rij heeft haar tekst (nl), en de teksten die de rij aanhaalt staan er letterlijk", () => {
     for (const code of ["rompOnbekend", "torenKaderHoogte", "torenKaderBreedte", "zwenkDeksel", "torenDeksel", "ladetorenDeksel", "deksel", "ladetorenDiepte", "ladetorenLade", "ladetorenBasis", "ladetorenSluiting", "ladeTorenWand", "zwenkRand", "zwenkHoogte"]) {
@@ -2015,7 +2018,7 @@ describe("27.32: de besluiten V548, V549, V551–V553 en V569–V572 (stap C, vo
       expect(nl[`weiger.${code}.reden`], code).toBeTruthy();
       expect(nl[`weiger.${code}.remedie`], code).toBeTruthy();
     }
-    for (const code of ["romp-zonder-plaats", "basisMaat", "ladetoren-sluiting", "ladetoren-ladetorenLade", "zwenk-zwenkHoogteBak", "zwenk-zwenkHoogteDoos"]) {
+    for (const code of ["romp-zonder-plaats", "basisMaat", "ladetoren-ladetorenLade", "zwenk-zwenkHoogteBak", "zwenk-zwenkHoogteDoos"]) {
       expect(rij("V569") + rij("V570") + rij("V571"), code).toContain(`\`${code}\``);
       expect(nl[`melding.${code}`], code).toBeTruthy();
     }
@@ -2047,6 +2050,142 @@ describe("27.32: de besluiten V548, V549, V551–V553 en V569–V572 (stap C, vo
     expect(r.buitenmaat.breedte).toBe(169.8);
     const om = omhulling(r.blokken.filter((b) => b.materiaal === "karton"));
     expect(rij("V571")).toContain(`De blokken meten ${g(Math.round((om.max[2] - om.min[2]) * 10) / 10)}`);
+  });
+});
+
+// 27.32, V585–V595 (stap E, voorlopig): de handleiding van een doos met meer rompen, eerst de toren. Het gedrag zelf:
+// tests/h27-096-handleiding.test.ts en tests/h27-096-handleiding.zwaar.test.ts.
+describe("27.32: de besluiten V585–V595 (stap E, voorlopig)", () => {
+  const heel = readFileSync("docs/Boxbuilder – bekleedregels kartonnage.md", "utf8");
+  const h2732 = heel.slice(heel.indexOf("### 27.32"));
+  const cellen = (v: string) => (h2732.split(/\r?\n/).find((r) => r.startsWith(`| ${v} |`)) ?? "").split("|").map((x) => x.trim());
+  it.each([
+      ["V585", "2", "RP5, TO1"],
+      ["V586", "× 2", "RP5, TO3"],
+      ["V587", "0", "RP5"],
+      ["V588", "3 beelden; 63", "TO1, TO2, TO3"],
+      ["V589", "20", "TO1, TO2"],
+      ["V590", "5", "RP5, TO2"],
+      ["V591", "2 peillijnen", "TO1, TO3"],
+      ["V592", "–", "RP5"],
+      ["V593", "–", "TO1, TO3"],
+      ["V594", "–", "RP5"],
+      ["V595", "25", "TO1, TO2"],
+  ] as [string, string, string][])("%s: stap E, voorlopig; de kolommen Getal (%s) en Regel (%s)", (v, getalVan, regel) => {
+    expect(cellen(v)[2]).toMatch(/^Stap E; voorlopig\. /);
+    expect([cellen(v)[3], cellen(v)[4]]).toEqual([getalVan, regel]);
+    expect(readFileSync("docs/status/0.9.6-vormen.md", "utf8")).toContain(`| ${v} | Stap E (toren).`);
+  });
+  it("de stand 0.9.6 noemt V585–V595 als voorlopig uit stap E; V593: de zin staat zo in de teksten", () => {
+    expect(heel.split(/\r?\n/).find((r) => r.startsWith("**Stand 0.9.6**"))).toContain("V585–V595 voorlopig uit stap E");
+    expect(cellen("V593")[2]).toContain("Zet het deksel op de toren.");
+  });
+});
+
+describe("27.32: de besluiten V596–V600 (stap E, voorlopig): de ladetoren", () => {
+  const heel = readFileSync("docs/Boxbuilder – bekleedregels kartonnage.md", "utf8");
+  const h2732 = heel.slice(heel.indexOf("### 27.32"));
+  const cellen = (v: string) => (h2732.split(/\r?\n/).find((r) => r.startsWith(`| ${v} |`)) ?? "").split("|").map((x) => x.trim());
+  it.each([
+      ["V596", "10 mm", "LO1, RP5"],
+      ["V597", "203 × 166; 99 × 166; 376 × 166", "LO1, RP5"],
+      ["V598", "42", "LO1, V553"],
+      ["V599", "60", "LO3, V546"],
+      ["V600", "12", "LO1, V553"],
+  ] as [string, string, string][])("%s: stap E, voorlopig; de kolommen Getal (%s) en Regel (%s)", (v, getalVan, regel) => {
+    expect(cellen(v)[2]).toMatch(/^Stap E; voorlopig\. /);
+    expect([cellen(v)[3], cellen(v)[4]]).toEqual([getalVan, regel]);
+    expect(readFileSync("docs/status/0.9.6-vormen.md", "utf8")).toContain(`| ${v} | Stap E (ladetoren).`);
+  });
+  it("de stand 0.9.6 noemt V596–V600 als voorlopig uit stap E; V599: de zin staat zo in de teksten", () => {
+    expect(heel.split(/\r?\n/).find((r) => r.startsWith("**Stand 0.9.6**"))).toContain("V596–V600 voorlopig uit stap E");
+    expect(cellen("V599")[2]).toContain(`"${(nlTeksten as Record<string, string>)["beeld.snijdenEenKeer"]}"`);
+  });
+});
+
+// 27.32, V601–V605 (stap E, voorlopig): de handleiding van de zwenkniveaus. De getallen tegen de kern staan in
+// tests/h27-096-handleiding-zwenk.test.ts.
+describe("27.32: de besluiten V601–V605 (stap E, voorlopig): de zwenkniveaus", () => {
+  const heel = readFileSync("docs/Boxbuilder – bekleedregels kartonnage.md", "utf8");
+  const h2732 = heel.slice(heel.indexOf("### 27.32"));
+  const cellen = (v: string) => (h2732.split(/\r?\n/).find((r) => r.startsWith(`| ${v} |`)) ?? "").split("|").map((x) => x.trim());
+  it.each([
+      ["V601", "15", "ZN3, RP5"],
+      ["V602", "13; 111,5 × 41", "ZN2, V557"],
+      ["V603", "8 + 8", "ZN3, ZN4, V530"],
+      ["V604", "4,5; 8, 4 en 2", "ZN2, ZN3"],
+      ["V605", "676 × 94", "RP5, V590"],
+  ] as [string, string, string][])("%s: stap E, voorlopig; de kolommen Getal (%s) en Regel (%s)", (v, getalVan, regel) => {
+    expect(cellen(v)[2]).toMatch(/^Stap E; voorlopig\. /);
+    expect([cellen(v)[3], cellen(v)[4]]).toEqual([getalVan, regel]);
+    expect(readFileSync("docs/status/0.9.6-vormen.md", "utf8")).toContain(`| ${v} | Stap E (zwenkniveaus).`);
+  });
+  // (nakijken: V602 noemde een arm van 78, waar 111,5 bij 85,5 hoort: a = (Li ÷ 2 − 6) ÷ cos α op 0,5, V557)
+  it("V602: het voorbeeld telt op: de arm + 2 × de omslag = het vel", () => {
+    expect(cellen("V602")[2]).toContain("arm 85,5 × 15 × 6");
+    const omslag = 6 + 7.5 - 0.5;
+    expect([85.5 + 2 * omslag, 15 + 2 * omslag]).toEqual([111.5, 41]);
+  });
+  it("de stand 0.9.6 noemt V601–V605 als voorlopig uit stap E; V557: gebouwd", () => {
+    expect(heel.split(/\r?\n/).find((r) => r.startsWith("**Stand 0.9.6**"))).toContain("V601–V605 voorlopig uit stap E");
+    expect(cellen("V557")[2]).toContain("Sinds stap E is dit gebouwd");
+  });
+});
+
+// 27.32, V606–V610 (stap E, voorlopig): de handleiding van de sierkeuzes. De getallen tegen de kern staan in
+// tests/h27-096-handleiding-sier.test.ts en tests/h27-096-sier.test.ts.
+describe("27.32: de besluiten V606–V610 (stap E, voorlopig): de sierkeuzes", () => {
+  const heel = readFileSync("docs/Boxbuilder – bekleedregels kartonnage.md", "utf8");
+  const h2732 = heel.slice(heel.indexOf("### 27.32"));
+  const cellen = (v: string) => (h2732.split(/\r?\n/).find((r) => r.startsWith(`| ${v} |`)) ?? "").split("|").map((x) => x.trim());
+  it.each([
+      ["V606", "6", "SI3, V538, V558"],
+      ["V607", "45 × 6", "SI2, V537, V560"],
+      ["V608", "5; 10", "SI1, V536"],
+      ["V609", "9", "LO3, ZN2, V599"],
+      ["V610", "90 × 60", "SI3"],
+  ] as [string, string, string][])("%s: stap E, voorlopig; de kolommen Getal (%s) en Regel (%s)", (v, getalVan, regel) => {
+    expect(cellen(v)[2]).toMatch(/^Stap E; voorlopig\. /);
+    expect([cellen(v)[3], cellen(v)[4]]).toEqual([getalVan, regel]);
+    expect(readFileSync("docs/status/0.9.6-vormen.md", "utf8")).toContain(`| ${v} | Stap E (sierkeuzes).`);
+  });
+  it("de stand 0.9.6 noemt V606–V610 als voorlopig uit stap E; V560: gebouwd", () => {
+    expect(heel.split(/\r?\n/).find((r) => r.startsWith("**Stand 0.9.6**"))).toContain("V606–V610 voorlopig uit stap E");
+    expect(cellen("V560")[2]).toContain("Sinds stap E is dit gebouwd");
+  });
+});
+
+// 27.32, V611–V617 (stap F, voorlopig): de kaarten, de matrix en de snelheid. De getallen tegen de kern staan in
+// tests/h27-096-kaarten.test.ts, tests/h27-matrix-096.test.ts en tests/h27-096-stap-f.test.ts.
+describe("27.32: de besluiten V611–V619 (stap F, voorlopig)", () => {
+  const heel = readFileSync("docs/Boxbuilder – bekleedregels kartonnage.md", "utf8");
+  const h2732 = heel.slice(heel.indexOf("### 27.32"));
+  const cellen = (v: string) => (h2732.split(/\r?\n/).find((r) => r.startsWith(`| ${v} |`)) ?? "").split("|").map((x) => x.trim());
+  it.each([
+      ["V611", "4 kaarten", "TO1, LO1, ZN1, SI1, SI2, SI3"],
+      ["V612", "112", "MT53, LO3, EG2"],
+      ["V613", "45", "LO3, V599"],
+      ["V614", "8; 60 %", "TO1, LO3, KH4, KH5"],
+      ["V615", "139,5", "LO1, SI2, ZN3, H1.1"],
+      ["V616", "1°", "TO2, RP4"],
+      ["V617", "64 MB", "MU11, V547"],
+      ["V618", "52; 7 en 17; 8", "LO1, LO3, S5a, GV3, V600"],
+      ["V619", "60 × 10; 16", "SI2, ZN3, GV3, V607"],
+  ] as [string, string, string][])("%s: stap F, voorlopig; de kolommen Getal (%s) en Regel (%s)", (v, getalVan, regel) => {
+    expect(cellen(v)[2]).toMatch(/^Stap F; voorlopig\. /);
+    expect([cellen(v)[3], cellen(v)[4]]).toEqual([getalVan, regel]);
+    expect(readFileSync("docs/status/0.9.6-vormen.md", "utf8")).toContain(`| ${v} | Stap F. `);
+  });
+  it("de stand 0.9.6 noemt V611–V617 als voorlopig uit stap F; de nieuwe zin en \"niets gevonden\" staan zo in de teksten", () => {
+    expect(heel.split(/\r?\n/).find((r) => r.startsWith("**Stand 0.9.6**"))).toContain("V611–V617 voorlopig uit stap F");
+    expect(heel.split(/\r?\n/).find((r) => r.startsWith("**Stand 0.9.6**"))).toContain("V618 en V619 voorlopig uit het nakijken");
+    const nl = nlTeksten as Record<string, string>;
+    expect(nl["beeld.laagInPen"]).toContain("Buig de pen opzij.");
+    expect(nl["hoofdmenu.nietsGevonden"]).toContain("Niets gevonden");
+  });
+  it("V612: de matrix heeft 112 ontwerpen meer dan vóór deze ronde", () => {
+    const ids = Object.keys(JSON.parse(readFileSync("tests/referenties/matrix-088.json", "utf8")) as Record<string, unknown>);
+    expect(ids.length).toBe(1568 + 112);
   });
 });
 

@@ -276,9 +276,9 @@ export type Voetjes = { soort: "blokjes" } | { soort: "gekocht"; doorsnee?: numb
 
 /**
  * SI2 (V537): de vaste maten van de voetjes. `maat`: het blokje 10 × 10; `hoek`: op 10 van elke hoek; `lagen`: 3 lagen
- * van t; `gekocht`: de standaard van een gekocht voetje (doorsnee 10, hoogte 5; voorstel, de regel noemt geen standaard).
+ * van t; `mal`: de lengte van de mal voor de plaats (V607); `gekocht`: de standaard van een gekocht voetje (doorsnee 10, hoogte 5; voorstel, de regel noemt geen standaard).
  */
-export const VOETJES = { maat: 10, hoek: 10, lagen: 3, gekocht: { doorsnee: 10, hoogte: 5 } } as const;
+export const VOETJES = { maat: 10, hoek: 10, lagen: 3, mal: 60, gekocht: { doorsnee: 10, hoogte: 5 } } as const;
 
 /** FP1, V449 (bouwplan 0.9, 0.9.5): de frontplaat van een lade in een cel; `dikte` ontbreekt = FRONTPLAAT_DIKTE. */
 export interface Frontplaat {
@@ -409,7 +409,7 @@ export interface Modulair {
   voetjes?: Voetjes;
   /**
    * 27.31, RP5 (0.9.6, stap E; V585): alleen in de losse doos van een romp (`losseRomp`, romp-los.ts): de naam van de
-   * romp in het geheel ("laag1"). Nooit in een bestand; de handleiding leest het (V590: het binnenvel bij drie wanden).
+   * romp in het geheel ("laag1"). Nooit in een bestand; de kern leest het voor een wand die ontbreekt (V605), de handleiding voor het binnenvel (V590).
    */
   losVan?: string;
 }

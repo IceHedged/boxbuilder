@@ -1,8 +1,8 @@
 // H25.7, TV3; H25.3, KH3–KH5 (plan 0.8): de veelhoeken van een beeld en een z-buffer (raster). Het raster is het
 // orakel van de tekenvolgorde (TV3) en meet de zichtbaarheid van het actiedeel en het doelvlak (BC2), met de geesten
 // doorzichtig (KH5). Zuiver, geen DOM. Alle maten in mm.
-import { matPunt, matRichting, type Vec3 } from "../ruimte";
-import { diepte, KIJK_MAT, projecteer, vlakkenVan, type Kijk } from "../zicht";
+import { matPunt, matRichting, type Blok3D, type Vec3 } from "../ruimte";
+import { diepte, KIJK_MAT, projecteer, vlakkenVan, type Kijk, type Vlak3 } from "../zicht";
 import { stukNaden } from "../stuk";
 import type { Beeld } from "./handeling";
 
@@ -141,16 +141,44 @@ export function veelhoekenVan(b: Pick<Beeld, "delen" | "papier">): Veelhoek[] {
   return uit;
 }
 
+/** SI3: het venster in een groot vlak van het bord van een etiketvak (`rand` binnen elke rand); een zijkant van het bord heeft er geen. */
+function raamVan(b: Blok3D, v: Vlak3): Vec3[] | undefined {
+  const rand = b.venster!.rand;
+  const p = v.punten;
+  const naar = (a: Vec3, z: Vec3): { l: number; e: Vec3 } => {
+    const d: Vec3 = [z[0] - a[0], z[1] - a[1], z[2] - a[2]];
+    const l = Math.hypot(...d) || 1;
+    return { l, e: [d[0] / l, d[1] / l, d[2] / l] };
+  };
+  if (p.length !== 4 || Math.min(naar(p[0]!, p[1]!).l, naar(p[1]!, p[2]!).l) < 2 * rand + 0.01) return undefined;
+  return p.map((q, i) => {
+    const [a, z] = [naar(q, p[(i + 1) % 4]!).e, naar(q, p[(i + 3) % 4]!).e];
+    return [q[0] + rand * (a[0] + z[0]), q[1] + rand * (a[1] + z[1]), q[2] + rand * (a[2] + z[2])] as Vec3;
+  });
+}
+
+/** RS5, V617 (0.9.6, stap F; SD13): de vlakken van een blok, binnen `metZichtGeheugen` één keer (beelden delen hun blokken; alleen lezen). */
+export function vlakkenEenKeer(b: Blok3D): Vlak3[] {
+  if (!geheugen) return vlakkenVan(b);
+  let v = geheugen.blok.get(b);
+  if (!v) geheugen.blok.set(b, (v = vlakkenVan(b)));
+  return v;
+}
+
 function veelhoekenRekenen(b: Pick<Beeld, "delen" | "papier">): Veelhoek[] {
   const uit: Veelhoek[] = [];
   const naden = strookNaden(b.delen);
   // H30, OP7: een plaat met een gat (blokken met hetzelfde stuk) is één plaat: geen vlakken binnenin, geen naad
   if (b.delen.some((d) => d.blok.stuk !== undefined)) for (const [k, v] of stukNaden(b.delen.map((d) => d.blok))) naden.set(k, v);
   for (const d of b.delen) {
-    for (const v of vlakkenVan(d.blok)) {
+    for (const v of vlakkenEenKeer(d.blok)) {
       const n = naden.get(`${d.blok.id}#${v.index}`);
       // BB8a: het zijvlak waarmee een helft tegen de andere helft ligt, is binnenin het ene vel: weg
       if (n === "binnen") continue;
+      // H27.31, SI3, V606 (0.9.6, stap E): het bord van een etiketvak heeft een venster: de twee grote vlakken in stukken rond het gat
+      const raam = d.blok.venster ? raamVan(d.blok, v) : undefined;
+      for (const st of raam ? rondGat(v.punten, undefined, [raam], v.normaal) : []) uit.push({ id: `${d.blok.id}#${v.index}`, deel: d.blok.id, punten: st.punten, normaal: v.normaal, ...(st.geenRand ? { geenRand: st.geenRand } : {}), ...(d.geest ? { geest: true } : {}), ...(d.rol === "actie" ? { actie: true } : {}) });
+      if (raam) continue;
       uit.push({ ...(n ? { geenRand: n } : {}), id: `${d.blok.id}#${v.index}`, deel: d.blok.id, punten: v.punten, normaal: v.normaal, ...(d.geest ? { geest: true } : {}), ...(d.rol === "actie" ? { actie: true } : {}) });
     }
   }
@@ -519,15 +547,32 @@ export function eigenKarton(b: Pick<Beeld, "delen" | "papier" | "camera" | "scha
  * SD13 (bouwplan 0.8.8, stap H, G19): tijdens één proef verandert het beeldmodel niet meer; BC38 en BC39 (de tekening)
  * rekenen het zicht van een beeld dan één keer. Buiten `metZichtGeheugen` wordt niets onthouden. Dezelfde uitkomst.
  */
-let geheugen: { zicht: WeakMap<object, Map<string, number>>; eigen: WeakMap<object, Map<string, number>>; vlakken: WeakMap<object, Veelhoek[]> } | undefined;
+let geheugen: { zicht: WeakMap<object, Map<string, number>>; eigen: WeakMap<object, Map<string, number>>; vlakken: WeakMap<object, Veelhoek[]>; doel: WeakMap<object, [number?, number?]>; blok: WeakMap<object, Vlak3[]> } | undefined;
 export function metZichtGeheugen<T>(f: () => T): T {
   const oud = geheugen;
-  geheugen = { zicht: new WeakMap(), eigen: new WeakMap(), vlakken: new WeakMap() };
+  geheugen = { zicht: new WeakMap(), eigen: new WeakMap(), vlakken: new WeakMap(), doel: new WeakMap(), blok: new WeakMap() };
   try {
     return f();
   } finally {
     geheugen = oud;
   }
+}
+
+/**
+ * RS5, V617 (0.9.6, stap F; SD13): BC2, BC2b en BC2c meten hetzelfde doel van hetzelfde beeld. Binnen `metZichtGeheugen`
+ * één keer per beeld: het zicht met geest en het zicht als de geest afdekt. Een beeld zonder geest heeft voor beide
+ * dezelfde veelhoeken en dus dezelfde uitkomst. Buiten het geheugen rekent elke vraag opnieuw.
+ */
+export function doelZicht(b: Pick<Beeld, "delen" | "papier" | "camera">, doel: (v: Veelhoek) => boolean, geestDekt: boolean): number {
+  const oud = geheugen?.doel.get(b) ?? [];
+  const i = geestDekt ? 1 : 0;
+  if (oud[i] !== undefined) return oud[i];
+  const vh = veelhoekenVan(b);
+  const zelfde = !vh.some((v) => v.geest && !doel(v));
+  const z = (zelfde ? oud[1 - i] : undefined) ?? zichtDeel(geestDekt && !zelfde ? vh.map((v) => (doel(v) ? v : { ...v, geest: false })) : vh, doel, b.camera);
+  oud[i] = z;
+  geheugen?.doel.set(b, oud);
+  return z;
 }
 
 function eigenKartonRekenen(b: Pick<Beeld, "delen" | "papier" | "camera" | "schaal">): Map<string, number> {

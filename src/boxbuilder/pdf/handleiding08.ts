@@ -12,7 +12,7 @@ import { werkstukBlokken, handleidingVlakken } from "../kern/handleiding";
 import { legendaPagina } from "../teken/legenda";
 import { stapbladen, zinTekst } from "../teken/stapblad";
 import { verdeling } from "../kern/instructie/camera";
-import { teksten } from "./handleiding";
+import { teksten, tekstenVan } from "./handleiding";
 
 /** LY1: de locator: het hele werkstuk dicht, de blokken van de stap in de actiekleur, de rest doorzichtig. */
 function locator(o: Ontwerp, r: TemplateResultaat, s: StapBeelden): Beeld | undefined {
@@ -40,7 +40,7 @@ export interface Handleiding08 {
  * PDF (pdf/handleiding.ts) zet ze na het voorblad en het snijoverzicht.
  */
 export function paginas08(o: Ontwerp, r: TemplateResultaat, taal: Taal, opties: { stappen?: string[]; legenda?: boolean } = {}): { model: Beeldmodel; fouten: string[]; inhoud: { titel: string; maak: (voet: string) => string }[] } {
-  const tk = teksten(taal);
+  const tk = tekstenVan(taal, o, r);
   const { model, fouten } = maakBeeldmodel(o, r);
   const inhoud: { titel: string; maak: (voet: string) => string }[] = [];
   if (opties.legenda !== false) {

@@ -245,7 +245,9 @@ export function torenMetBakken(o: Ontwerp, kaal: TemplateResultaat, geplaatst: (
   const rompDelen: RompDeel[] = [...new Set(plan.bakken.map((x) => x.soort))].map((soort) => {
     const van = plan.bakken.filter((x) => x.soort === soort);
     const eerste = van[0]!;
-    return { id: `torenbak${eerste.laag}`, romp: eerste.romp, voor: eerste.idVoor, aantal: van.length, naam: { sleutel: "box.romp.laag", waarden: { n: String(eerste.laag) } }, onderdelen: [`torenbak${eerste.laag}`, "legplank", "lade"], samen: ["ladePassen"] };
+    return { id: `torenbak${eerste.laag}`, romp: eerste.romp, voor: eerste.idVoor, aantal: van.length, ...(van.length > 1 ? { ook: van.slice(1).map((x) => x.idVoor) } : {}),
+      // (RP5: dezelfde naam als in "Bakken verlijmen"; gelijke bakken samen: "Bakken 2, 3")
+      naam: van.length > 1 ? { sleutel: "onderdeel.bakkenNr", waarden: { n: van.map((x) => x.laag).join(", ") } } : { sleutel: `onderdeel.bakNr.${eerste.laag}` }, onderdelen: [`torenbak${eerste.laag}`, "legplank", "lade"], samen: ["ladePassen"] };
   });
   return {
     ...kaal,
@@ -306,7 +308,8 @@ export function torenBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan {
     .filter((x) => x.delen.length > 1);
   return {
     delen,
-    samen: [...samen, ...(er.has("lade") && metLade.length ? [{ id: "ladePassen", delen: [metLade[0]!.id, "lade"], verbinding: "schuif" as const, meetNa: true, blijftIn: true as const }] : [])],
+    // (V588: de lade zit in haar bak als de bak in de helft gelijmd wordt: de losse doos van de bak past haar)
+    samen: [...(er.has("lade") && metLade.length ? [{ id: "ladePassen", delen: [metLade[0]!.id, "lade"], verbinding: "schuif" as const, meetNa: true, blijftIn: true as const }] : []), ...samen],
   };
 }
 

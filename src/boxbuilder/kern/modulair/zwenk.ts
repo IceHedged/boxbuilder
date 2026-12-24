@@ -12,6 +12,7 @@ import { rondKarton } from "../afronden";
 import type { Bouwplan, OnderdeelDef } from "../bouwplan";
 import { bouwBak, type Bak } from "../bouwstenen/bak";
 import { karton, type Plaat } from "../bouwstenen/karton";
+import { vlak } from "../bekleding/vlakken";
 import { P, standaardInstellingen, waarde, type Ontwerp } from "../ontwerp";
 import { blokTussen, draaiMat, prismaBlok, transformeer, type Blok3D, type Ladebeweging, type Mat, type Scharnier, type Vec3 } from "../ruimte";
 import { standInFasen, type Beweging, type Stand } from "../stand";
@@ -19,6 +20,7 @@ import { metCode, voegSamen } from "../templates/gemeen";
 import type { Hulpmiddel, TemplateMelding, TemplateResultaat } from "../templates/type";
 import { BASIS } from "./basis";
 import { alleRuimtes, ladeIn, STANDAARD_MODULAIR, ZWENK, ZWENK_SPLITPEN, type Kant, type Zwenk } from "./boom";
+import type { RompDeel } from "./module/gedeeld";
 import { alleRuimteMaten, buitenwanden, doosMaten, schuifKant } from "./cellen";
 import { ladeFase, onderDek, plaatsRomp, rompBakkenVan, voegBand, type GeplaatsteRomp, type LadetorenRomp } from "./ladetoren";
 import { alleRompen, dichteWandenVan, isZwenkbak, naadWandenVan, padInRomp, rompenZonderPlaats, rompSoorten, ruimteLeeg, zwenkBak, ZWENK_LINKS, ZWENK_RECHTS, type RompSoort } from "./rompen";
@@ -31,6 +33,13 @@ export const SPLITPEN_CODE = "splitpen";
 export const GROEP_ARM = "arm";
 /** ZN3 (stap D, V577): de groep van de koppen van de splitpennen in 3D. */
 export const GROEP_SPLITPEN = "splitpen";
+/** ZN2, V602 (stap E): het bekledingsvlak van de armen (één vel per arm). */
+export const ARM_VLAK = "arm.buiten";
+/** ZN3, V603 (stap E): de twee samenvoegingen: de armen met splitpennen op de doos, dan de zwenkbakken op de armen. */
+export const ARMEN_OP_DOOS = "armenOpDoos";
+export const BAKKEN_OP_ARMEN = "bakkenOpArmen";
+/** RP5: het onderdeel van de (linker of twee gelijke) zwenkbak in het bouwplan. */
+const ZWENKBAK = "zwenkbak";
 /** RP5 (V554): de codes van de kartondelen van een zwenkbak krijgen deze letter erachter (A → AZ); een rechter bak met een eigen inhoud ook de R (A → AZR). */
 export const ZWENK_LETTER = "Z";
 export const ZWENK_LETTER_RECHTS = "ZR";
@@ -553,6 +562,36 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
   const hulpmiddelen: Hulpmiddel[] = [];
   for (const h of [...(doosR.hulpmiddelen ?? []), ...geplaatst.flatMap((g) => g.r.hulpmiddelen ?? [])]) voegHulpmiddel(hulpmiddelen, { ...h });
   hulpmiddelen.push({ code: SPLITPEN_CODE, lengte: maten.splitpen.lengte, breedte: maten.splitpen.doorsnee, aantal: maten.splitpen.aantal });
+  // ZN2, V602 (stap E): de bekleding van de armen: één vel per arm om de drie lagen heen. De omslag is de dikte van de arm
+  // en dan tot 0,5 voor het midden van de binnenkant: de twee lange flappen raken elkaar bijna en dekken de binnenkant
+  // (die tegen de wand ligt); een los vel op de binnenkant is niet nodig
+  const armen = plan.bakken.flatMap((x) => x.armen.map((a) => a.blokken));
+  const armDik = ZWENK.armLagen * t;
+  const RANDEN = ["boven", "onder", "links", "rechts"] as const;
+  const armVlak = vlak(ARM_VLAK, "buiten", "vrij-plaat", { Lo: maten.armplaat.lengte, Wo: maten.armplaat.breedte, Ho: armDik }, plan.bakken.flatMap((x) => x.armen.flatMap((a) => a.blokken.map((id, i) => {
+    // PZ3 (stap F): de binnenste laag heeft ook haar kant tegen de wand: de twee flappen dekken die (V602)
+    const [weg, naarWand] = a.naam.startsWith("voor") ? (["voor", "achter"] as const) : (["achter", "voor"] as const);
+    return { id, zijde: "buiten" as const, alleen: [...(i === 0 ? [naarWand] : []), ...(i === ZWENK.armLagen - 1 ? [weg] : []), ...RANDEN] };
+  }))), "plaatBekleden", {
+    randen: { boven: "omslag", onder: "omslag" },
+    extra: { t: armDik, plaat: { lengte: maten.armplaat.lengte, breedte: maten.armplaat.breedte, omslag: r6(armDik + maten.armplaat.breedte / 2 - 0.5), aantal: armen.length, doel: armen } },
+  });
+  // RP5, V585, V601 (stap E): de doos en elke soort zwenkbak zijn in de handleiding een losse doos; eerst hun buitenkant,
+  // dan de armen (ZN3), dan de binnenkant en de inhoud
+  const rompDelen: RompDeel[] = [
+    { id: BASIS.zwenk.segment, romp: rompen[0]!.romp, voor: "", aantal: 1, naam: { sleutel: "onderdeel.zwenkDoos" }, onderdelen: [BASIS.zwenk.segment, "legplank", "lade"], samen: ["ladePassen"], montage: ARMEN_OP_DOOS },
+    ...geplaatst.filter((_, i) => i === 0 || !gelijk).map((x, i): RompDeel => ({
+      id: i === 0 ? ZWENKBAK : ZWENK_RECHTS,
+      romp: x.info.romp,
+      voor: x.info.voor,
+      aantal: gelijk ? geplaatst.length : 1,
+      ...(gelijk ? { ook: geplaatst.slice(1).map((y) => y.info.voor) } : {}),
+      naam: { sleutel: gelijk ? "onderdeel.zwenkBak" : i === 0 ? "onderdeel.zwenkBakLinks" : "onderdeel.zwenkBakRechts" },
+      onderdelen: [i === 0 ? ZWENKBAK : ZWENK_RECHTS, "legplank", "lade"],
+      samen: ["ladePassen"],
+      montage: BAKKEN_OP_ARMEN,
+    })),
+  ];
   const band = voegBand([doosR.band ?? [], ...geplaatst.map((g) => g.r.band ?? [])]);
   const vangers = [...(doosR.vangers ?? []), ...geplaatst.flatMap((g) => g.vangers)];
   const vouwkarton = [...(doosR.vouwkarton ?? []), ...geplaatst.flatMap((g) => g.r.vouwkarton ?? [])];
@@ -563,7 +602,7 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
     // RP5 (V520, V554): de doos, dan de bakken (gelijke bakken: één set met × 2, de codes met Z), dan de armen
     karton: [...doosR.karton, ...voegSamen(geplaatst.flatMap((g) => g.r.karton)), armKarton],
     blokken: [...doosR.blokken, ...geplaatst.flatMap((g) => g.blokken), ...armBlokken],
-    bekleding: [...doosR.bekleding, ...geplaatst.flatMap((g) => g.r.bekleding)],
+    bekleding: [...doosR.bekleding, ...geplaatst.flatMap((g) => g.r.bekleding), armVlak],
     // de buitenmaat van het karton, dicht (zoals elke template; de beklede maat van ZN1 en ZN3 staat in het plan)
     // ZN3 (V529; herstel na de volledigheidscontrole, V571): "de buitenmaat van de doos telt de armen en de koppen mee:
     // per kant 3t + 2p + 1,5": het karton 154 + 2 × 7,9 = 169,8 (bekleed 170,2). Het scherm en het voorblad lezen deze
@@ -578,7 +617,7 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
     ...(vangers.length ? { vangers } : {}),
     ...(vouwkarton.length ? { vouwkarton } : {}),
     ...(linnenScharnieren.length ? { linnenScharnieren } : {}),
-    modulair: { bakken: [], steunen: [], cellen: [...(doosR.modulair?.cellen ?? []), ...geplaatst.flatMap((g) => g.cellen)], zwenk: plan, ...(rompBakken.length ? { rompBakken } : {}) },
+    modulair: { bakken: [], steunen: [], cellen: [...(doosR.modulair?.cellen ?? []), ...geplaatst.flatMap((g) => g.cellen)], zwenk: plan, rompDelen, ...(rompBakken.length ? { rompBakken } : {}) },
   });
 }
 
@@ -626,17 +665,17 @@ export function zwenkStand(r: Pick<Beweging, "scharnieren" | "lades">, stand: Zw
 }
 
 /**
- * OD4, AR2, RP5 (stap C: het kleinste dat klopt; de handleiding van de zwenkniveaus is stap E): de onderdelen en de
- * samenvoegingen: de doos (soort bak) met alles wat erin vastzit, de zwenkbak (soort bak, per bak een exemplaar), de
- * armen (soort plaat, per arm een exemplaar), de ladeplanken en de lades. ZN3: eerst buiten bekleden, dan de armen met
- * de splitpennen, dan binnen bekleden.
+ * OD4, AR2, RP5, ZN3 (stap E, V601, V603): de onderdelen en de samenvoegingen: de doos (soort bak) met alles wat erin
+ * vastzit, haar ladeplanken en lades, de zwenkbak (soort bak, per bak een exemplaar) en de armen (soort plaat, per arm een
+ * exemplaar). ZN3: eerst buiten bekleden, dan de armen met de splitpennen aan de doos, dan de doos binnen; dan de bakken
+ * aan de armen, dan de bakken binnen.
  */
 export function zwenkBouwplan(r: TemplateResultaat): Bouwplan {
   const voorvoegsels = (r.modulair?.zwenk?.bakken ?? []).map((x) => x.voor);
   const bakVan = (b: Blok3D) => voorvoegsels.find((v) => b.id.startsWith(v));
   const ladeVan = new Map((r.lades ?? []).flatMap((l) => l.blokken.map((b) => [b, l.id] as const)));
   const inLade = (b: Blok3D) => ladeVan.has(b.volgt ?? b.id);
-  const arm = (b: Blok3D) => b.groep === "arm";
+  const arm = (b: Blok3D) => b.groep === GROEP_ARM;
   const legplank = (b: Blok3D) => b.groep === "legplank";
   const rest = (b: Blok3D) => !arm(b) && !legplank(b) && !inLade(b);
   // RP5 (V520, V554; V569): gelijke bakken zijn één onderdeel "Zwenkbak" (× 2); heeft de rechter bak een andere inhoud,
@@ -646,24 +685,32 @@ export function zwenkBouwplan(r: TemplateResultaat): Bouwplan {
   const rechtsVoor = plan?.bakken.find((x) => x.romp === ZWENK_RECHTS)?.voor;
   const bakDelen: OnderdeelDef[] = apart
     ? [
-        { id: "zwenkbak", soort: "bak", bij: (b) => rest(b) && bakVan(b) !== undefined && bakVan(b) !== rechtsVoor, naam: "onderdeel.zwenkBakLinks", lid: "lid.zwenkBakLinks" },
+        { id: ZWENKBAK, soort: "bak", bij: (b) => rest(b) && bakVan(b) !== undefined && bakVan(b) !== rechtsVoor, naam: "onderdeel.zwenkBakLinks", lid: "lid.zwenkBakLinks" },
         { id: ZWENK_RECHTS, soort: "bak", bij: (b) => rest(b) && bakVan(b) === rechtsVoor, naam: "onderdeel.zwenkBakRechts", lid: "lid.zwenkBakRechts" },
       ]
-    : [{ id: "zwenkbak", soort: "bak", bij: (b) => rest(b) && bakVan(b) !== undefined, exemplaar: (b) => bakVan(b) ?? "", naam: "onderdeel.zwenkBak", lid: "lid.zwenkBak" }];
+    : [{ id: ZWENKBAK, soort: "bak", bij: (b) => rest(b) && bakVan(b) !== undefined, exemplaar: (b) => bakVan(b) ?? "", naam: "onderdeel.zwenkBak", lid: "lid.zwenkBak" }];
+  // (de ladeplanken en de lades vóór de zwenkbakken: zij zijn af als de bakken op de armen komen, V601)
   const delen: OnderdeelDef[] = [
     { id: "bak", soort: "bak", bij: (b) => rest(b) && bakVan(b) === undefined, naam: "onderdeel.zwenkDoos", lid: "lid.zwenkDoos" },
-    ...bakDelen,
-    { id: "arm", soort: "plaat", bij: arm, exemplaar: (b) => b.id.replace(/\.\d+$/, ""), naam: "onderdeel.zwenkArm", lid: "lid.zwenkArm" },
     { id: "legplank", soort: "legplank", bij: (b) => legplank(b) && !inLade(b), exemplaar: (b) => b.id, naam: "onderdeel.ladeplankBoven", lid: "lid.ladeplank" },
     { id: "lade", soort: "lade", bij: inLade, exemplaar: (b) => ladeVan.get(b.volgt ?? b.id) ?? "1" },
+    ...bakDelen,
+    { id: "arm", soort: "plaat", bij: arm, exemplaar: (b) => b.id.replace(/\.\d+$/, ""), naam: "onderdeel.zwenkArm", lid: "lid.zwenkArm" },
   ];
   const heeft = (d: OnderdeelDef) => r.blokken.some(d.bij);
   const deel = (id: string) => delen.find((d) => d.id === id)!;
   const bakIds = bakDelen.filter(heeft).map((d) => d.id);
+  const metArmen = bakIds.length > 0 && heeft(deel("arm"));
   return {
     delen: delen.filter(heeft),
     samen: [
-      ...(bakIds.length && heeft(deel("arm")) ? [{ id: "bakkenOpArmen", delen: ["bak", ...bakIds, "arm"], verbinding: "inzet" as const }] : []),
+      ...(metArmen
+        ? [
+            // ZN3, V603: de armen op de beklede buitenkant van de doos; daarna pas haar binnenkant
+            { id: ARMEN_OP_DOOS, delen: ["bak", "arm"], verbinding: "splitpen" as const, fase: { bak: 3, arm: 7 }, voor: { bak: 4 } },
+            { id: BAKKEN_OP_ARMEN, delen: ["bak", "arm", ...bakIds], verbinding: "splitpen" as const, na: [ARMEN_OP_DOOS], fase: { bak: 7, arm: 7, ...Object.fromEntries(bakIds.map((id) => [id, 3])) }, voor: Object.fromEntries(bakIds.map((id) => [id, 4])) },
+          ]
+        : []),
       ...(heeft(deel("lade")) ? [{ id: "ladePassen", delen: ["bak", "lade"], verbinding: "schuif" as const, meetNa: true }] : []),
     ],
   };

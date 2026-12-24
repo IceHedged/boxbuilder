@@ -71,7 +71,7 @@ test("TO1, TO2, RP1, RP6: Toren kiezen → n = 3 → Bak 2 → een inzet erin �
   await expect(page.locator("[data-basis]")).toHaveCount(6);
   await basis(page, "toren").click();
   await expect(basis(page, "toren")).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator("[data-basis-melding]")).toHaveText("De basis is gewisseld: deze maten kregen hun standaard: Bak buiten Ab, Bak buiten Db, aantal, Inhoud hoogte H.");
+  await expect(page.locator("[data-basis-melding]")).toHaveText("De basis is gewisseld: deze maten kregen hun standaard: lengte, breedte, aantal, hoogte.");
   // de toren staat er: vijf bakken, elk een romp (RP1); de chips "Werken in" en een knoop per romp in Opbouw
   await expect.poll(() => blok(page, "L5A")).toBe(true);
   await expect(page.locator("[data-werk-romp]")).toHaveCount(5);
@@ -286,10 +286,10 @@ test("LO1–LO3, RP1, RP6: Ladetoren kiezen → Dm 70 → Romp rechts → zes la
   await rechts.hover();
   await page.waitForTimeout(900);
   await page.screenshot({ path: `${MAP}/ladetoren-3-weigering-wand.png` });
-  // (d) LO1: de melding van de kern staat in het venster Meldingen (de sluiting wordt bewaard, nog niet gebouwd)
+  // (d) LO1: V600 (stap E): de sluiting met pen en lus wordt gebouwd: het venster Meldingen is leeg
   await zorgVoorVenster(page, "Meldingen");
   if (process.env.KIJK) console.log("LT meldingen", await page.locator("[data-kernmelding]").allTextContents());
-  await expect(page.locator("[data-kernmelding]")).toHaveText(["De sluiting met pen en lus over de naad staat in het ontwerp, maar wordt nog niet gebouwd (tekening, stuklijst en handleiding tonen de ladetoren zonder). Maak de sluiting zelf, of kies geen sluiting."]);
+  await expect(page.locator("[data-kernmelding]")).toHaveCount(0);
   await page.screenshot({ path: `${MAP}/ladetoren-4-melding.png` });
   await toonVenster(page, "Meldingen");
   await toonVenster(page, "Opbouw");

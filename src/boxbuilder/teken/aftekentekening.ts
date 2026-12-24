@@ -2,6 +2,7 @@
 // Alle maten vanaf de linker- en bovenrand van het vel (H5). Tekst minimaal: maten, namen van delen,
 // één regel per detail (H6). Alle maten blijven leesbaar: labels overlappen niet; staat een label niet
 // direct naast zijn lijn, dan wijst een verwijslijn naar de juiste lijn.
+import { VOETJE_CODE } from "../kern/modulair/sier";
 import { plaatLabels } from "../kern/kartonindeling";
 import type { Aftekening, AftekenDeel, GedeeldeSnee, Inzet, Segment } from "../kern/aftekenen";
 import { binnenPunt } from "../kern/polygoon";
@@ -36,6 +37,8 @@ export interface AftekenTeksten {
   getal: (n: number) => string;
   /** R8: compact controleblok zonder tweede regel per deel (kartondelen, waar het label de naam is). */
   kompact?: boolean;
+  /** H27.31, RP5 (0.9.6, stap E; V592): de codes van meer rompen zijn langer ("ST1T2a"): de kolom van de code schuift mee. */
+  langeCodes?: boolean;
   /** Naam van een deel bij een label, bijv. "kruis – buiten bak". */
   deelnaam: (label: string) => string;
   /**
@@ -107,7 +110,7 @@ export interface Opmaak {
   /** Overige tekst die niet mag overlappen met maatlabels (namen van delen). */
   vast: Kader[];
   /** De namen van de delen: het midden van de tekst, het kader en (B5) het lijntje van het deel naar de naam. */
-  namen: { label: string; midden: Punt; kader: Kader; leider?: { van: Punt; naar: Punt }; staand?: true }[];
+  namen: { label: string; midden: Punt; kader: Kader; leider?: { van: Punt; naar: Punt }; staand?: true; /** V607: een kleinere letter (mm), in het deel zelf. */ letter?: number }[];
   /** LP2 (V306): de pijlen van de looprichting (paginacoördinaten); leeg zonder `looprichting`. */
   pijlen: Looppijl[];
 }
@@ -178,6 +181,9 @@ function liniaalPast(aantal: number, optie: { n: number; f: number }, beschikbaa
   const perKolom = Math.ceil(aantal / optie.n);
   return perKolom * optie.f * 1.05 + Math.max(0, perKolom - 1) * TUSSEN <= beschikbaar;
 }
+
+/** SI2 (V607): de naam van een laagje van een voetje op het kartonvel ("VJ3"). */
+const VOETJE = new RegExp(`^${VOETJE_CODE}\\d*$`);
 
 /** Rekent de plaats van alle maatlabels uit (paginacoördinaten). Zuiver, voor tekenen en tests. */
 export function opmaakAftekening(a: Aftekening, t: Pick<AftekenTeksten, "getal" | "recht" | "schuin" | "naamBuiten" | "naamVrij" | "ht6" | "looprichting">): Opmaak {
@@ -288,6 +294,18 @@ export function opmaakAftekening(a: Aftekening, t: Pick<AftekenTeksten, "getal" 
     const m = P(labelPunt(d));
     const k = tekstKader(m.x, m.y, d.label, 4, true);
     // B5: past de naam niet in het deel (met 0,5 mm rand), dan komt hij ernaast
+    if ((t.naamBuiten || t.naamVrij) && VOETJE.test(d.label)) {
+      // H27.31, SI2, V607 (0.9.6, stap E): de laagjes van de voetjes (10 × 10, naast elkaar): twaalf namen ernaast vielen over
+      // elkaar, met kruisende lijntjes. De naam staat klein in het laagje zelf
+      const mid = P({ x: d.x + d.breedte / 2, y: d.y + d.hoogte / 2 });
+      const f = Math.min(1, (0.8 * d.breedte * s) / k.b, (0.8 * d.hoogte * s) / k.h);
+      if (f * 4 >= 1.2) {
+        const klein = { x: mid.x - (k.b * f) / 2, y: mid.y - (k.h * f) / 2, b: k.b * f, h: k.h * f };
+        vast.push(klein);
+        namen.push({ label: d.label, midden: mid, kader: klein, letter: 4 * f });
+        continue;
+      }
+    }
     if (t.naamBuiten && (k.b > d.breedte * s - 1 || k.h > d.hoogte * s - 1)) {
       smal.push(d);
       continue;
@@ -778,7 +796,7 @@ export function tekenAftekening(a0: Aftekening, t: AftekenTeksten, papierKleur: 
     const n = { ...n0, midden: naamPlek(n0) };
     if (n.leider) uit.push(`<line x1="${n3(n.leider.van.x)}" y1="${n3(n.leider.van.y)}" x2="${n3(n.leider.naar.x)}" y2="${n3(n.leider.naar.y)}" stroke="#111" stroke-width="0.15"/><circle cx="${n3(n.leider.van.x)}" cy="${n3(n.leider.van.y)}" r="0.4" fill="#111"/>`);
     // V358 (O-093-16): een naam langs een staand deel, 90° gedraaid (leest van onder naar boven, zoals een maat)
-    uit.push(tekst(n.midden.x, n.midden.y, n.label, `font-size="4" font-weight="bold" text-anchor="middle" dominant-baseline="central"${n.staand ? ` transform="rotate(-90 ${n3(n.midden.x)} ${n3(n.midden.y)})"` : ""}`));
+    uit.push(tekst(n.midden.x, n.midden.y, n.label, `font-size="${n.letter ? n3(n.letter) : 4}" font-weight="bold" text-anchor="middle" dominant-baseline="central"${n.staand ? ` transform="rotate(-90 ${n3(n.midden.x)} ${n3(n.midden.y)})"` : ""}`));
   }
 
   // H27.23, LP2 (V306): de pijl van de looprichting met ≋ in het midden
@@ -860,6 +878,9 @@ export function tekenAftekening(a0: Aftekening, t: AftekenTeksten, papierKleur: 
   // R8: bij veel delen (kartondelen) een compact blok: geen tweede regel als de naam gelijk is aan het label,
   // en zo nodig in twee kolommen met kleinere letters, zodat alles op de pagina blijft.
   const tweedeRegel = (_label: string) => !t.kompact;
+  // V592: de breedte van de kolom met de codes (zonder `langeCodes` zoals altijd, G22)
+  const codeBreedte = (basis: number, perTeken: number) => (t.langeCodes ? Math.max(basis, 1 + perTeken * Math.max(0, ...a.controle.map((c) => c.label.length))) : basis);
+  const [kolomKlein, kolomGroot] = [codeBreedte(6, 1.25), codeBreedte(9, 1.65)];
   const nodig = a.controle.reduce((s, c) => s + (tweedeRegel(c.label) ? 7.4 : 3.4), 0);
   const beschikbaar = PAGINA.h - 12 - ky - 4 * a.gedeeldeSneden.length - (a.inzetten.length > 0 ? 40 : 0);
   if (t.kompact && nodig > beschikbaar) {
@@ -870,14 +891,14 @@ export function tekenAftekening(a0: Aftekening, t: AftekenTeksten, papierKleur: 
       const kx = KOLOM.x + Math.floor(i / perKolom) * (KOLOM.b / kolommen);
       const y = ky + (i % perKolom) * regel;
       uit.push(tekst(kx, y, c.label, 'font-weight="bold" font-size="1.9"'));
-      uit.push(tekst(kx + 6, y, `${g(c.breedte)} × ${g(c.hoogte)}`, 'font-size="1.9"'));
-      uit.push(tekst(kx + 20, y, `x ${g(c.x)} · y ${g(c.y)}`, 'fill="#444" font-size="1.7"'));
+      uit.push(tekst(kx + kolomKlein, y, `${g(c.breedte)} × ${g(c.hoogte)}`, 'font-size="1.9"'));
+      uit.push(tekst(kx + kolomKlein + 14, y, `x ${g(c.x)} · y ${g(c.y)}`, 'fill="#444" font-size="1.7"'));
     });
     ky += perKolom * regel + 1;
   } else {
     for (const c of a.controle) {
       uit.push(tekst(KOLOM.x, ky, c.label, 'font-weight="bold"'));
-      uit.push(tekst(KOLOM.x + 9, ky, `${g(c.breedte)} × ${g(c.hoogte)}`));
+      uit.push(tekst(KOLOM.x + kolomGroot, ky, `${g(c.breedte)} × ${g(c.hoogte)}`));
       uit.push(tekst(KOLOM.x + 40, ky, `x ${g(c.x)} · y ${g(c.y)}`, 'fill="#444"'));
       ky += 3.4;
       if (tweedeRegel(c.label)) {

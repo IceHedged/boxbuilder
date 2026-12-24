@@ -365,13 +365,13 @@ describe("LO1, LO2: de weigeringen, elk met een code, een reden en een remedie (
     expect(isW(pasToe(LT, { soort: "klepstop", klepstop: {} }, ""))).toBe(true);
   });
 
-  it("de sluiting met pen en lus wordt bewaard en gemeld, niet gebouwd (`ladetoren-sluiting`)", () => {
+  it("V600 (stap E): de sluiting met pen en lus wordt gebouwd: de pen aan de rechter romp, de lus aan de linker; geen melding", () => {
     const o = doe(LT, { soort: "ladetoren", sluiting: "penLus" }, "");
     const r = berekenTemplate(o);
-    expect(r.meldingen.map((m) => m.code)).toEqual(["ladetoren-sluiting"]);
-    expect(r.sluiting).toBeUndefined();
+    expect(r.meldingen).toEqual([]);
+    expect([r.sluiting!.penAan, r.sluiting!.lusOp]).toEqual(["rompRechts~C2", "C1"]);
     expect(r.karton).toEqual(R.karton);
-    for (const t of teksten) expect(t["melding.ladetoren-sluiting"]).toBeTruthy();
+    for (const t of teksten) expect(t["melding.ladetoren-sluiting"]).toBeUndefined();
   });
 });
 
@@ -468,9 +468,12 @@ describe("RP5, LO1: de stuklijst, de vlakken en de onderdelen", () => {
     expect(vlak.extra!.strookPlaten).toEqual([["B1", "NC1"], ["rompRechts~B1", "NC2"]]);
     const d2 = berekenTemplate(nieuwOntwerpVan("d2", "nl")).bekleding.find((v) => v.id === "scharnier")!;
     expect([vlak.type, vlak.groep, vlak.stap]).toEqual([d2.type, d2.groep, d2.stap]);
+    // V596 (stap E): de binnenstrook heeft haar eigen platen (de zijwand C naast de open voorkant), voor de handleiding
     expect(R.linnenScharnieren!.map((s) => [s.id, s.platen, s.breedte, s.lengte])).toEqual([
       ["B1-NC1.buiten", ["B1", "NC1"], 22, 130],
+      ["C2-NC1.binnen", ["C2", "NC1"], 20, 130],
       ["rompRechts~B1-NC2.buiten", ["rompRechts~B1", "NC2"], 22, 130],
+      ["rompRechts~C1-NC2.binnen", ["rompRechts~C1", "NC2"], 20, 130],
     ]);
     expect(R.modulair!.ladetoren!.stroken).toEqual({ buiten: { breedte: 22, lengte: 130 }, binnen: { breedte: 20, lengte: 130 }, aantal: 2 });
   });
@@ -479,7 +482,7 @@ describe("RP5, LO1: de stuklijst, de vlakken en de onderdelen", () => {
     const { onderdelen, samenvoegingen, fouten } = onderdelenVan(R);
     expect(fouten).toEqual([]);
     expect(onderdelen.map((o) => [o.id, o.soort, o.exemplaren.length])).toEqual([["midden", "bak", 1], ["bak", "bak", 2], ["legplank", "legplank", 10], ["lade", "lade", 10]]);
-    expect(samenvoegingen.map((s) => [s.id, s.verbinding, s.scharnieren.length])).toEqual([["rompenOpMidden", "linnen", 2], ["ladePassen", "schuif", 0]]);
+    expect(samenvoegingen.map((s) => [s.id, s.verbinding, s.scharnieren.length])).toEqual([["rompenOpMidden", "linnen", 4], ["ladePassen", "schuif", 0]]);
     const stappen = handleidingStappen(LT, R);
     expect(stappen.length).toBeGreaterThan(10);
     for (const t of [nl, en] as Record<string, string>[]) {

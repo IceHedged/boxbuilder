@@ -3,7 +3,8 @@
   // handleiding, G6), met het onderdeel en de verbinding. Alleen lezen.
   import type { Ontwerp } from "../../kern/ontwerp";
   import type { TemplateResultaat } from "../../kern/templates/type";
-  import { handleidingStappen, handleidingVlakken } from "../../kern/handleiding";
+  import { handleidingStappen, handleidingVlakken, type HStap } from "../../kern/handleiding";
+  import { losseRompen } from "../../kern/modulair/romp-los";
   import { onderdelenVan } from "../../kern/onderdelen";
   import { tekstVan } from "../../teken/handleiding";
   import { taal, t } from "../../../i18n/taal.svelte";
@@ -15,7 +16,10 @@
     t: (sleutel: string, waarden?: Record<string, string>) => vul(vertaal(taal.huidig, sleutel as Sleutel), waarden ?? {}),
     g: (n: number) => getal(taal.huidig, n),
   });
-  const verbinding = $derived(new Map(onderdelenVan(resultaat, handleidingVlakken(ontwerp, resultaat)).samenvoegingen.map((s) => [s.id, s.verbinding])));
+  const verbindingen = (o: Ontwerp, r: TemplateResultaat) => new Map(onderdelenVan(r, handleidingVlakken(o, r)).samenvoegingen.map((s) => [s.id, s.verbinding]));
+  // RP5 (V585; 0.9.6, stap E): een stap van een romp met eigen inhoud hoort bij de samenvoegingen van haar losse doos
+  const verbinding = $derived(new Map([["", verbindingen(ontwerp, resultaat)] as const, ...losseRompen(ontwerp, resultaat).map((d) => [d.id, verbindingen(d.ontwerp, d.r)] as const)]));
+  const verbindingVan = (s: HStap) => (s.samenvoeging ? verbinding.get(s.romp ?? "")?.get(s.samenvoeging) : undefined);
   const stappen = $derived(handleidingStappen(ontwerp, resultaat));
 </script>
 
@@ -24,7 +28,7 @@
     <li class:kop={s.nieuwOnderdeel} data-stap={s.id}>
       <span class="nr">{s.nummer}</span>
       <span class="tekst">{tekstVan(tk, s.kop)}</span>
-      {#if s.samenvoeging && verbinding.get(s.samenvoeging)}<span class="label">{t(`box.volgorde.${verbinding.get(s.samenvoeging)!}`)}</span>{/if}
+      {#if verbindingVan(s)}<span class="label">{t(`box.volgorde.${verbindingVan(s)!}`)}</span>{/if}
     </li>
   {/each}
 </ol>

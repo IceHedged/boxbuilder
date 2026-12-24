@@ -1,21 +1,25 @@
 // H25 (plan 0.8, AR1): stap → beelden. handleidingStappen() blijft de bron voor de volgorde en de droogtijd; dit
 // bestand kiest per stap het recept, geeft elk deel het materiaal uit de werkstukstaat (WS3) en vult de kolom
 // "Nodig" (LY2). Camera, geest, schaal en loep komen daarna uit camera.ts. Geen DOM.
+import { GROEP_VULLING } from "../modulair/module/klep";
+import { etiketvakPlakken, voetjesPlakken, voetjeStrook } from "./sier";
 import { plateauLagen, plateauPlaatsen } from "./plateau";
 import { herzien } from "../herzien";
 import { zetVouwsymbolen } from "./vouw";
 import { nummerPijlen } from "./pijlnummers";
 import { berekenPapier } from "../bekleding/papier";
 import { toewijzing } from "../bekleding/toewijzing";
-import { handleidingBlokken, LATER_GROEPEN, handleidingStappen, handleidingVlakken, isFrontplaat, stappenVanGeheel, type HStap } from "../handleiding";
-import { losseRompen } from "../modulair/romp-los";
+import { handleidingBlokken, LATER_GROEPEN, handleidingStappen, handleidingVlakken, isFrontplaat, stappenVanGeheel, vanLosseRomp, type HStap } from "../handleiding";
+import { inLagen, losseRompen } from "../modulair/romp-los";
 import { stelSamen, type Samengesteld } from "./rompen";
 import { standaardInstellingen, type Ontwerp } from "../ontwerp";
-import { eigenBlokken, kantelen, kantelMat, lidSleutel, omdraaien, onderdelenVan, openZijkant } from "../onderdelen";
+import { eigenBlokken, kantelen, kantelMat, lidSleutel, naPlakken, omdraaien, onderdelenVan, openZijkant } from "../onderdelen";
 import { omhulling, transformeer, type Blok3D, type Vec3 } from "../ruimte";
 import { LINT } from "../bouwstenen/lint";
 import type { TemplateResultaat } from "../templates";
 import type { Hulpmiddel } from "../templates/type";
+import { lusBandVan, snedenTotRand } from "../sluiting3d";
+import { malAantal } from "../modulair/module/ladeplank";
 import { vlakkenVan } from "../zicht";
 import { bekleden } from "./bekleden";
 import { papierBuitenKarton, stapelStroken, verplaats } from "./geometrie";
@@ -29,7 +33,7 @@ import { magneetStap } from "./magneet";
 import { vangerStap } from "./vanger";
 import { vouwkartonVan } from "../vouwkarton";
 import { inzetPlaatsen, inzetStap, inzetVan, kleurVan, vouwkartonKleur } from "./inzet";
-import { kartonSnijden, klaar, lusjeStap, scharnierStap, sluitingStap } from "./overig";
+import { eenKeerOpTafel, kartonSnijden, klaar, lusjeStap, scharnierStap, sluitingStap } from "./overig";
 import { binnenpapierNaDrogen, boogPapierNaBekleden, gatPapierNaBekleden, openingenInKarton } from "./opening";
 import { Beelden, delenVan, g, kantelPijl, naamOpTekening, zin, type Recept, type ReceptContext } from "./recept";
 import { metWatVastzit, velOpTafel } from "./geheel";
@@ -38,7 +42,7 @@ import { samenvoegen } from "./samenvoegen";
 import { greepStap } from "./greep";
 import { lintBeelden, type LintEind } from "./klepstop";
 import { GROEP_KNOP } from "../modulair/modules";
-import { materiaalVan, metVastePanelen, vastePanelen, werkstukStaat, type Staat, type VastPaneel } from "./werkstuk";
+import { materiaalVan, metVastePanelen, vastePanelen, inzettenVanRompen, werkstukStaat, type Staat, type VastPaneel } from "./werkstuk";
 import { KRAFT_KLEUR, KRAFT_RAND, tegenkasjerenKanten } from "../materiaal";
 import type { Bekledingsvlak } from "../bekleding/vlakken";
 import type { PapierPerVlak } from "../bekleding/papier";
@@ -94,11 +98,12 @@ const RECEPT: Record<HStap["soort"], Recept> = {
   greep: greepStap,
   // H29, IZ10 (f), (g) (bouwplan 0.8.7): de inzet in zijn vak (instructie/inzet.ts)
   // H27.27, BE5 (0.9.4): het plateau in zijn vak (instructie/plateau.ts)
-  samenvoegen: (c) => (c.stap.samenvoeging?.startsWith("inzetPlaatsen.") ? inzetPlaatsen(c) : c.stap.samenvoeging?.startsWith("plateauPlaatsen.") ? plateauPlaatsen(c) : samenvoegen(c)),
+  samenvoegen: (c) => (c.stap.samenvoeging?.startsWith("inzetPlaatsen.") ? inzetPlaatsen(c) : c.stap.samenvoeging?.startsWith("plateauPlaatsen.") ? plateauPlaatsen(c) : c.stap.samenvoeging?.startsWith("etiketvakPlakken.") ? etiketvakPlakken(c) : c.stap.samenvoeging === "voetjesPlakken" ? voetjesPlakken(c) : samenvoegen(c)),
   klaar,
   // H29, IZ10 (bouwplan 0.8.7): de inzet van vouwkarton (instructie/inzet.ts)
   vouwkarton: inzetStap,
 };
+
 
 export interface BeeldmodelUit {
   model: Beeldmodel;
@@ -110,6 +115,9 @@ export interface BeeldmodelUit {
   samengesteld?: Samengesteld;
 }
 
+/** V609 (0.9.6): met meer dan zoveel gelijke lades boven elkaar staat er in "lade passen" één code op de stapel. */
+const VEEL_LADES = 9;
+
 /** H25: het beeldmodel van een ontwerp (alle stappen, alle beelden). `camera: false` slaat camera.ts over. */
 export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; /** N52: false = alleen het eigen onderdeel van elke stap (om een recept los te testen). */ geheel?: boolean } = {}): BeeldmodelUit {
   // H27.31, RP5 (V585; 0.9.6, stap E): een doos met meer rompen: het geheel en elke losse doos, samen één handleiding
@@ -117,7 +125,7 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
   if (!los.length) return modelVan(o, r, opties, handleidingStappen(o, r));
   const ruw = stappenVanGeheel(o, r);
   // (de stappen die de losse dozen bouwen: geen recept in het geheel, wel hun plaats in de staat van het werkstuk)
-  const sla = new Set(ruw.filter((s) => (s.onderdeel && los.some((d) => d.onderdelen.includes(s.onderdeel!))) || (s.samenvoeging && los.some((d) => d.samen.includes(s.samenvoeging!)))).map((s) => s.nummer));
+  const sla = new Set(ruw.filter((s) => vanLosseRomp(s, los)).map((s) => s.nummer));
   const g = modelVan(o, r, opties, ruw, sla);
   const geheel = { o, r, model: g.model, staat: g.staat, stappen: ruw, fouten: g.fouten };
   const rompen = los.map((deel) => {
@@ -127,19 +135,45 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
   return stelSamen(o, r, geheel, rompen);
 }
 
+/**
+ * H27.31, LO1, V597, V618 (0.9.6): de helft van een linnen strook op een plaat waarvan het zijvlak al bekleed is, ligt onder
+ * het papier: alleen wat buiten de plaat steekt (de spleet van het scharnier) is nog te zien.
+ */
+export function linnenOnderPapier(alle: Blok3D[], voor: Staat): Blok3D[] {
+  const perId = new Map(alle.map((b) => [b.id, b]));
+  return alle.flatMap((b) => {
+    const plaat = b.groep.startsWith("scharnier-") && b.volgt ? perId.get(b.volgt) : undefined;
+    if (!plaat) return [b];
+    const dik = [0, 1, 2].map((i) => plaat.max[i]! - plaat.min[i]!);
+    const d = dik.indexOf(Math.min(...dik)) as 0 | 1 | 2;
+    const naar = (b.min[d] + b.max[d]) / 2 >= (plaat.min[d] + plaat.max[d]) / 2 ? 1 : -1;
+    const zijvlak = vlakkenVan(plaat).find((v) => v.normaal[d]! * naar > 0.999);
+    if (!zijvlak || materiaalVan(voor, plaat.id, zijvlak.index).soort === "karton") return [b];
+    for (const i of ([0, 1, 2] as const).filter((k) => k !== d)) {
+      if (b.min[i] < plaat.min[i] - 0.05) return [{ ...b, max: b.max.map((v, k) => (k === i ? plaat.min[i] : v)) as Vec3 }];
+      if (b.max[i] > plaat.max[i] + 0.05) return [{ ...b, min: b.min.map((v, k) => (k === i ? plaat.max[i] : v)) as Vec3 }];
+    }
+    // (helemaal eronder: de strook blijft een deel van het werkstuk, BC3x, maar is niet te zien: een punt in de plaat)
+    const erin = plaat.min.map((v, i) => Math.min(v + 0.5, plaat.max[i]!)) as Vec3;
+    return [{ ...b, min: erin, max: [...erin] as Vec3 }];
+  });
+}
+
 /** Het beeldmodel van één doos (bij meer rompen: het geheel; `sla` = de nummers van de stappen zonder recept, RP5). */
 function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; geheel?: boolean }, stappen: HStap[], sla?: Set<number>): BeeldmodelUit {
   const staat = werkstukStaat(o, r, stappen);
   const vlakken = handleidingVlakken(o, r);
-  const { onderdelen, samenvoegingen } = onderdelenVan(r, vlakken);
+  const { onderdelen: onderdelen0, samenvoegingen } = onderdelenVan(r, vlakken);
+  // H27.31, SI2, SI3 (0.9.6): na het plakken horen het etiketvak en de voetjes bij het deel waar zij op zitten
+  let onderdelen = onderdelen0;
   const papier = berekenPapier(o, r);
   const papierVan = toewijzing(o, vlakken);
   const soort = new Map((o.papiersoorten ?? []).map((p) => [p.id, p]));
   // SN4: een strook over een andere strook ligt erbovenop
-  const alle = stapelStroken(handleidingBlokken(r), r.linnenScharnieren ?? []);
+  const alleHeel = stapelStroken(handleidingBlokken(r), r.linnenScharnieren ?? []);
   // BT1–BT3 (BB5): alleen het papier dat het ontwerp gebruikt
   // H29, IZ2 (bouwplan 0.8.7): ook de kleur van het vouwkarton van de inzetten (BT3: dicht bij karton → een patroon)
-  const gebruikt = [...[...new Set(Object.values(papierVan).filter((x): x is string => !!x))].map((id) => soort.get(id)?.kleur).filter((k): k is string => !!k), ...(r.modulair?.inzetten ?? []).map((z) => vouwkartonKleur(o, z)), ...(stappen.some((x) => x.kraft) ? [KRAFT_KLEUR] : [])];
+  const gebruikt = [...[...new Set(Object.values(papierVan).filter((x): x is string => !!x))].map((id) => soort.get(id)?.kleur).filter((k): k is string => !!k), ...(r.modulair?.inzetten ?? []).map((z) => vouwkartonKleur(o, z)), ...inzettenVanRompen(o, r).values(), ...(stappen.some((x) => x.kraft) ? [KRAFT_KLEUR] : [])];
   const kleuren = kiesKleuren(gebruikt);
   const fouten: string[] = [];
   // HM4, N52: de plaat van de kast per onderdeel, uit de samenvoegingen
@@ -176,7 +210,8 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
       const sv = stap.samenvoeging ? samenvoegingen.find((x) => x.id === stap.samenvoeging) : undefined;
       if (sv) {
         const alleDelen = new Set(sv.delen.flatMap((d) => [...(samen.get(d) ?? [d])]));
-        for (const d of alleDelen) samen.set(d, alleDelen);
+        if (!sv.plakt) for (const d of alleDelen) samen.set(d, alleDelen);
+        onderdelen = naPlakken(onderdelen, sv);
       }
       continue;
     }
@@ -187,6 +222,9 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
     const voor = staat[stap.nummer - 1]!;
     // H27.23, TG2: de stap Tegenkasjeren: het kraftvel op de kale kant
     const kraft = stap.kraft && stap.vlak ? kraftVel(o, r, stap.vlak) : undefined;
+    // H27.31, LO1, V597, V618 (0.9.6): het linnen van de ladetoren ligt onder het papier: waar de plaat al bekleed is, is het
+    // niet meer te zien (alleen in de spleet). Elke andere doos blijft zoals zij was (G22)
+    const alle = r.modulair?.ladetoren ? linnenOnderPapier(alleHeel, voor) : alleHeel;
     const c: ReceptContext = {
       o,
       r,
@@ -255,6 +293,23 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
       beelden = [];
     }
     if (beelden.length === 0) beelden = reserve(c);
+    // H27.31, SI1, V608 (0.9.6): met de vulling erbij droogt het deel zonder gewicht: een eigen zin, en niet het teken
+    // van drogen (dat toont een gewicht; W17: geen nieuw teken)
+    if (stap.drogen?.sleutel.endsWith("Vulling"))
+      for (const b of beelden) {
+        b.symbolen = b.symbolen.filter((x) => x.soort !== "drogen");
+        if (["beeld.klepAan", "beeld.aandrukken", "beeld.aandrukkenMeet", "beeld.voetjesDrukken", "beeld.etiketvakDrukken"].includes(b.zin.sleutel)) b.zin = { ...b.zin, sleutel: `${b.zin.sleutel}Vulling` };
+      }
+    // H27.31, LO3, V609 (0.9.6, stap E; O-096-5, BC39): meer dan 9 gelijke lades in één keer passen: per lade vier codes met een
+    // lijn vielen over elkaar. Dan staat de code van de voorkant één keer op de stapel (BT13). Tot en met 9: zoals het was (G22)
+    if (stap.samenvoeging?.startsWith("ladePassen"))
+      for (const b of beelden) {
+        const voorkant = b.delen.filter((d) => d.rol === "actie" && /^LV\d*$/.test(d.blok.code));
+        const ids = new Set(voorkant.map((d) => d.blok.id));
+        if (b.actieNaam || (c.r.lades ?? []).filter((l) => l.blokken.some((id) => ids.has(id))).length <= VEEL_LADES || new Set(voorkant.map((d) => d.blok.code)).size > 1) continue;
+        b.actieNaam = { code: voorkant[0]!.blok.code };
+        b.delen = b.delen.map((d) => { if (d.rol !== "actie") return d; const { code: _c, ...rest } = d; return rest; });
+      }
     if (kraft) beelden = kraftBeelden(c, beelden);
     // BR5: papier nooit door karton (afronding van de uitslag)
     for (const b of beelden) papierBuitenKarton(b.papier, b.delen.filter((x) => x.blok.materiaal === "karton" && !x.blok.volgt).map((x) => x.blok));
@@ -274,7 +329,7 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
       const b = nieuwBeeld(stap.nummer, 0, { soort: "omdraaien", camera: "boven-voor-rechts", groep: eerste.groep, zin: zin("beeld.omdraaien", {}, { actie: naam }), noemt: [naam] });
       // (de delen die in de stap pas komen, het lipje en de folie: niet in het beeld "Draai om")
       const nieuw = new Set(stap.nieuw);
-      const later = (z: Blok3D) => nieuw.has(z.id) || (z.groep !== undefined && LATER_GROEPEN.includes(z.groep));
+      const later = (z: Blok3D) => nieuw.has(z.id) || (z.groep !== undefined && z.groep !== GROEP_VULLING && LATER_GROEPEN.includes(z.groep)); // (SI1, V608: de vulling zit al onder het buitenpapier)
       b.delen = eerste.delen.flatMap((x, i) => (later(x.blok) ? [] : [{ ...x, rol: "actie" as const, geest: false, blok: recht[i]! }]));
       b.symbolen = [{ soort: "omdraaien" }];
       b.pijlen = [{ soort: "draai", van: [h.min[0]!, m[1], h.max[2]! + 5], naar: [h.max[0]!, m[1], h.max[2]! + 5], tekst: "180°" }];
@@ -320,6 +375,14 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
       b.delen = laatst.delen.map(({ vol: _v, ...x }, i) => ({ ...x, rol: "actie" as const, geest: false, doorsnede: false, blok: recht[i]! }));
       b.symbolen = [{ soort: "omdraaien" }];
       b.pijlen = [kantelPijl(omhulling(recht), kantel, true)];
+      // H27.31, LO1, V597 (0.9.6, stap E): het middendeel van de ladetoren: het papier dat deze stap plakte, gaat mee
+      // rechtop (het leek weer kaal); de punten draaien als blokjes zonder maat mee met de platen. Alleen de ladetoren (G22)
+      if (r.modulair?.ladetoren) {
+        const punten = laatst.papier.flatMap((q) => q.punten).map((q): Blok3D => ({ id: "punt", code: "", groep: "", materiaal: "papier", min: q, max: q }));
+        const mee = kantelen([...laatst.delen.map((y) => y.vol ?? y.blok), ...punten], kantel, true).slice(laatst.delen.length);
+        let n = 0;
+        b.papier = laatst.papier.map((q) => ({ id: q.id, materiaal: q.materiaal, kaal: true, ...(q.doel ? { doel: q.doel } : {}), punten: q.punten.map(() => mee[n++]!.min) }));
+      }
       beelden = [...beelden, b];
     }
     if (kd) {
@@ -330,7 +393,7 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
     // SU2a (plan 0.8.1, P6, O15): de lus op een plaat van een ander onderdeel: het recept toont al het hele werkstuk,
     // dicht. Een tweede stand zou de lus en zijn plaat uit elkaar halen.
     const eigenDeel = stap.onderdeel ? onderdelen.find((d) => d.id === stap.onderdeel) : undefined;
-    const lusElders = stap.soort === "sluiting" && !!r.sluiting && !!eigenDeel && !eigenDeel.blokken.includes(r.sluiting.lusOp);
+    const lusElders = stap.soort === "sluiting" && !!r.sluiting && !!eigenDeel && (!!r.modulair?.ladetoren || !eigenDeel.blokken.includes(r.sluiting.lusOp)); // (V600: de naad van de ladetoren)
     if (opties.geheel !== false && !lusElders) {
       const stand = stap.soort === "bekleed" ? klepStand(r, vlakken.find((x) => x.id === stap.vlak)) : undefined;
       beelden = metWatVastzit(beelden, { stap, r, alle, onderdelen, samen, vastePlaat, ...(stand ? { stand } : {}) });
@@ -384,7 +447,8 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
       const s = samenvoegingen.find((x) => x.id === stap.samenvoeging);
       if (s) {
         const alleDelen = new Set(s.delen.flatMap((d) => [...(samen.get(d) ?? [d])]));
-        for (const d of alleDelen) samen.set(d, alleDelen);
+        if (!s.plakt) for (const d of alleDelen) samen.set(d, alleDelen);
+        onderdelen = naPlakken(onderdelen, s);
       }
     }
     const x = stap.onderdeel ? onderdelen.find((d) => d.id === stap.onderdeel) : undefined;
@@ -400,7 +464,7 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
   }
   const model: Beeldmodel = { kaart: o.naam, template: o.template, actiekleur: kleuren.actie, lijmkleur: kleuren.lijm, patroon: kleuren.patroon, stappen: uit };
   // TS3a: platen met dezelfde code in twee gelijke stroken heten op de tekening "DZ L" en "DZ R", zoals in de zin
-  const namen = plaatNamen(r, alle);
+  const namen = plaatNamen(r, alleHeel);
   // (alleen in de beelden van de stroken: elders noemt de zin het exemplaar, Z1 en Z2)
   if (namen.size) for (const st of uit) for (const b of st.beelden) if (/strook/i.test(b.zin.sleutel)) for (const d of b.delen) if (namen.has(d.blok.id) && d.code) d.code = namen.get(d.blok.id)!;
   // BT13 (plan 0.8.1, P7): een vel dat het actiedeel is, draagt zijn P-code op de tekening (de zin noemt "vel P4").
@@ -573,6 +637,12 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
       uitPapier.push({ naam: l.naam, kleur: l.kleur, codes: stroken.map((x) => x.platen.map((id) => plaatCode(c.r, c.alle, id)).join("–")), linnen: true, ...(maten.length ? { maat: maten.join(", ") } : {}) });
     }
   }
+  // H27.31, SI2, V607 (0.9.6): de stroken voor de voetjes, uit een rest van het papier van de buitenkant
+  if (s.greep === "voetjeStrook") {
+    const m = c.materiaalVan("bak.buiten", s.nummer);
+    const v = r0.modulair!.voetjes!;
+    if (m) uitPapier.push({ naam: c.o.papiersoorten?.find((p) => p.id === m.rol)?.naam ?? "", kleur: m.kleur, codes: [`${v.plaatsen.length} ×`], maat: `${g(voetjeStrook(v).lengte)} × ${g(v.hoogte)}`, ...(m.soort === "linnen" ? { linnen: true } : {}) });
+  }
   const hulp: Tekst[] = [];
   // FP3 (0.9.5, stap H; paginacontrole): het "skelet" van een frontplaat is één plaat op maat: geen lijm en geen winkelhaak
   const frontSkelet = s.soort === "bouw" && isFrontplaat(c.onderdelen, s.onderdeel);
@@ -586,12 +656,38 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
   // H27, MR24: een losse bak passen: zonder lijm; LC8 (bouwplan 0.8.6): een lade in een cel passen ook
   // GP4 (bouwplan 0.8.6): de knop: een priem voor het gat, geen lijm
   else if (s.soort === "greep" && s.greep === GROEP_KNOP) hulp.push(zin("hulp.priem"));
+  // H27.31, ZN3, V604 (0.9.6, stap E): de gaten van de splitpennen: meten en prikken, geen lijm
+  else if (s.greep === "splitpengat") hulp.push(zin("hulp.meetlat"), zin("hulp.priem"));
+  // ZN3, V603: de splitpennen staan onder Hulpmiddelen, met hun aantal in deze stap (de helft op de doos, de helft op de bakken)
+  else if (c.samenvoegingen.find((x) => x.id === s.samenvoeging)?.verbinding === "splitpen") {
+    const pen = r0.modulair!.zwenk!.splitpen;
+    hulp.push(zin("hulp.splitpen", { n: String(pen.aantal / 2), maat: `${g(pen.doorsnee)} × ${g(pen.lengte)}` }));
+  }
   // VN4 (bouwplan 0.8.7): de stap van de folie
   else if (s.soort === "greep" && s.greep === "folie") hulp.push(zin("hulp.folie"));
   // HS8, V57 (bouwplan 0.8.7): ook "lade passen" in de oudere templates: schuiven, geen lijm
   // H28, MF2, MF3 (0.9.0, V259): zelfklevende folie op het papier: geen lijm
   else if (s.magneet && r0.magneet?.paar === "folie" && r0.magneet.opPapier) hulp.push(zin("hulp.vouwbeen"));
+  // H27.31, TO1 (0.9.6, stap E; V593): het deksel op de basis toren passen: geen lijm
+  else if (inLagen(c.o) && s.samenvoeging === "dekselPassen") void 0;
   else if (s.soort !== "klaar" && !((sv) => sv?.cel || sv?.blijftIn || sv?.id.startsWith("ladePassen"))(c.samenvoegingen.find((x) => x.id === s.samenvoeging)) && !frontSkelet) hulp.push(zin("hulp.lijm"));
+  // H27.31, SI1, V608 (0.9.6): de vulling met haar maat; SI2: de gekochte voetjes met hun aantal en maat
+  if (s.greep === "vulling") {
+    const a = c.alle.find((b) => s.nieuw.includes(b.id))!;
+    hulp.unshift(zin("hulp.vulling", { maat: `${g(a.max[0] - a.min[0])} × ${g(a.max[2] - a.min[2])} × ${g(a.max[1] - a.min[1])}` }));
+  }
+  const voet = s.samenvoeging === "voetjesPlakken" ? r0.modulair?.voetjes : undefined;
+  // SI2, V619: de gemaakte voetjes en het potlood voor het aftekenen
+  if (voet?.soort === "blokjes") hulp.unshift(zin("hulp.voetjesVJ", { n: String(voet.plaatsen.length) }));
+  if (voet) hulp.push(zin("hulp.meetlat"));
+  // H13, S5a, V600, V618: de sluiting over een naad (toren, ladetoren): pen, lipje, het band voor de lus en het mes
+  const lusBandLengte = s.soort === "sluiting" && !s.magneet && !s.vanger ? lusBandVan(r0) : undefined;
+  if (lusBandLengte !== undefined) {
+    const sl = r0.sluiting!;
+    const n = String(sl.posities.length);
+    hulp.unshift(zin("hulp.sluitPen", { n, maat: `${g(sl.pen.lengte)} × ${g(sl.pen.breedte)}` }), zin("hulp.sluitLipje", { n, maat: `${g(sl.lipje.lengte)} × ${g(sl.lipje.breedte)}` }), zin("hulp.sluitLus", { n, maat: `${g(lusBandLengte)} × ${g(sl.lus.breedte)}` }), zin("hulp.mes"), zin("hulp.meetlat"));
+  }
+  if (voet?.soort === "gekocht") hulp.unshift(zin("hulp.voetjes", { n: String(voet.plaatsen.length), maat: `Ø ${g(voet.zijde)} × ${g(voet.hoogte)}` }));
   // H27.27, SPI2, SPI3 (0.9.4): de stap van de acrylspiegel noemt haar maat (l × b × d, zoals de stuklijst)
   if (s.soort === "greep" && s.greep === "acrylspiegel") {
     const a = c.alle.find((b) => s.nieuw.includes(b.id));
@@ -603,13 +699,18 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
     }
   }
   if (s.soort === "bekleed" || s.soort === "scharnieren" || s.scharnieren.length) hulp.push(zin("hulp.vouwbeen"));
-  if (s.soort === "bouw" && !frontSkelet) hulp.push(zin("hulp.winkelhaak"));
+  // (ZN2, V602, 0.9.6: de drie lagen van een arm liggen plat op elkaar: geen winkelhaak)
+  if (s.soort === "bouw" && !frontSkelet && !(s.lagen && s.onderdeel === "arm")) hulp.push(zin("hulp.winkelhaak"));
   // FP3, N10 (0.9.5, stap H): "Knip de hoeken af": het mes (de kast van oudere kaarten blijft, PH-095-2, G22)
   if (s.soort === "bekleed" && isFrontplaat(c.onderdelen, s.onderdeel)) hulp.push(zin("hulp.mes"));
   if (kraft) hulp.push(zin("hulp.kraft", { maat: `${g(kraft.b)} × ${g(kraft.h)}` }));
-  if (s.drogen) hulp.push(zin("hulp.gewicht"));
+  if (s.drogen && !s.drogen.sleutel.endsWith("Vulling")) hulp.push(zin("hulp.gewicht"));
   // LK1, GV3 (0.9.5): legplanken plaatsen in de modulaire doos: de mal met haar maat (uit de hulpmiddelen; O5 blijft, G22)
-  for (const h of c.samenvoegingen.find((x) => x.id === s.samenvoeging)?.mallen ?? []) hulp.push(zin("hulp.malMaat", { maat: `${g(h.lengte)} × ${g(h.breedte)}` }));
+  for (const h of c.samenvoegingen.find((x) => x.id === s.samenvoeging)?.mallen ?? []) {
+    // V618: in een romp van een doos met meer rompen drogen de ladeplanken tegelijk: een mal per plank
+    const n = c.o.modulair?.losVan === undefined ? 1 : malAantal(r0.modulair?.ladeplanken ?? [], h);
+    hulp.push(zin(n > 1 ? "hulp.malMaten" : "hulp.malMaat", { ...(n > 1 ? { n: String(n) } : {}), maat: `${g(h.lengte)} × ${g(h.breedte)}` }));
+  }
   // H28, MG4, MG10: de magneetstap: het mes voor de inkepingen en de magneten (en staalplaatjes, MG3) uit de stuklijst
   if (s.magneet || s.vanger) {
     hulp.push(zin("hulp.mes"));
@@ -642,8 +743,15 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
   if (s.id === "helftA.skelet" && r.template === "bakkentoren") notities.push(zin("handleiding.diagonaal"));
   if (s.soort === "sluiting" && r.sluiting) {
     const sl = r.sluiting;
-    notities.push(zin("sluiting.regel", { n: String(sl.posities.length), pen: naamOpTekening(c.alle, sl.penAan), lus: naamOpTekening(c.alle, sl.lusOp), vrij: g(sl.vrijeLengte) }));
-    notities.push(zin("tstap.sluiting.plaats", { posities: sl.posities.map((p) => g(Math.round(p * 2) / 2)).join(", ") }));
+    const naam = (id: string) => naamOpTekening(c.alle, id);
+    const plaatsen = sl.posities.map((p) => g(Math.round(p * 2) / 2)).join(", ");
+    // LO1, V600, V618: beide rompen dragen dezelfde code op de tekening ("C"): de regel noemt de romp erbij
+    if (r.modulair?.ladetoren) notities.push(zin("sluiting.regelNaad", { n: String(sl.posities.length), pen: c.alle.find((b) => b.id === sl.penAan)!.code, lus: c.alle.find((b) => b.id === sl.lusOp)!.code, vrij: g(sl.vrijeLengte) }));
+    else notities.push(zin("sluiting.regel", { n: String(sl.posities.length), pen: naam(sl.penAan), lus: naam(sl.lusOp), vrij: g(sl.vrijeLengte) }));
+    // V618: van welke kant de plaats telt, en waar de sneden komen (V600: het midden van de lus 12 uit de rand)
+    const rand = lusBandLengte !== undefined ? snedenTotRand(r) : undefined;
+    if (rand) notities.push(zin("sluiting.plaatsNaad", { posities: plaatsen }), zin("sluiting.sneden", { a: g(rand.sneden[0]), b: g(rand.sneden[1]), lus: c.alle.find((b) => b.id === sl.lusOp)!.code }));
+    else notities.push(zin("tstap.sluiting.plaats", { posities: plaatsen }));
   }
   notities.push(...klepstopNotities(c, s.vlak));
   // V349: het losse eind van het lint van de basis scharnier op het deksel, als de bak in de kast staat
@@ -651,7 +759,7 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
   if (s.id === "samen.bakOpKast" && bk?.punten?.length) notities.push(zin("klepstop.lintDeksel", { l: g(LINT.lijm), a: g(bk.a) }));
   const segment = s.segment && s.soort === "samenvoegen" ? r.segmenten[s.segment] : undefined;
   const vak = segment ? { maten: segment.maten as unknown, netto: { lengte: segment.netto.lengte, breedte: segment.netto.breedte }, n: 0 } : undefined;
-  return { karton, papier: uitPapier, hulp, ...(s.drogen ? { drogen: s.drogen as Tekst } : {}), ...(notities.length ? { notities } : {}), ...(vak ? { vakdiagram: vak } : {}) };
+  return { karton, papier: uitPapier, hulp, ...(s.drogen ? { drogen: s.drogen as Tekst } : {}), ...(notities.length ? { notities } : {}), ...(vak ? { vakdiagram: vak } : {}), ...(s.soort === "karton" && eenKeerOpTafel(c) ? { kort: true as const } : {}) };
 }
 
 export { RECEPT };

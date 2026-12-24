@@ -5,13 +5,17 @@
   import { taal, t } from "../../i18n/taal.svelte";
   import type { Stuklijst } from "../kern/stuklijst";
   import { vormNaam } from "../kern/bouwstenen/karton";
+  import type { Rompnamen } from "../teken/rompnamen";
   import { kartonNaam } from "./namen";
 
-  let { stuklijst, template, dikte }: { stuklijst: Stuklijst; template: string; dikte: number } = $props();
+  // `namen` (RP5, V592; 0.9.6, stap E): bij een doos met meer rompen de namen met de romp, dezelfde als in de PDF
+  let { stuklijst, template, dikte, namen }: { stuklijst: Stuklijst; template: string; dikte: number; namen?: Rompnamen } = $props();
 
   const g = (w: number) => getal(taal.huidig, w);
   /** Naam van een deel; per template mag een code een eigen naam hebben (deel.<template>.<code>). */
   function naam(code: string, sleutel?: string): string {
+    const metRomp = namen?.deel(code, sleutel);
+    if (metRomp !== undefined) return metRomp;
     // HS9, V108 (bouwplan 0.8.7): de eigen naamsleutel van het deel gaat voor
     if (sleutel && t(sleutel as Sleutel) !== sleutel) return t(sleutel as Sleutel);
     // RP5 (V580): een deel van een romp met eigen codes (ST1ZR) heet naar het deel en de romp, niet naar zijn code

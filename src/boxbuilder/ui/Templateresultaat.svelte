@@ -8,9 +8,11 @@
   import Stuklijst from "./Stuklijst.svelte";
   import Papierlijst from "./Papierlijst.svelte";
   import type { PapierPerVlak } from "../kern/bekleding/papier";
+  import { lusBandVan } from "../kern/sluiting3d";
   import { vouwkartonVan } from "../kern/vouwkarton";
   import { staat } from "./staat.svelte";
   import { inzetNaam } from "./uitslagnamen";
+  import { namenMetRomp } from "./namen";
   import Materiaalmelding from "./Materiaalmelding.svelte";
   import { MATERIAALMELDINGEN } from "../kern/materiaal";
 
@@ -20,6 +22,8 @@
   const waarden = (w: Record<string, number | string> = {}) =>
     Object.fromEntries(Object.entries(w).map(([k, v]) => [k, typeof v === "number" ? g(v) : v]));
   const m = $derived(resultaat.buitenmaat);
+  /** V600: de code van een plaat op de tekening (de rompen van een ladetoren dragen dezelfde code). */
+  const plaatVan = (id: string): string => resultaat.blokken.find((b) => b.id === id)?.code ?? id;
   /** Naam van een deel; per template mag een code een eigen naam hebben (deel.<template>.<code>). */
   function naam(code: string): string {
     const groep = resultaat.template.startsWith("chitsu") ? "chitsu" : resultaat.template;
@@ -32,7 +36,7 @@
 <section>
   <h2>{t("paneel.resultaat")}</h2>
   <!-- H14, F1: de effectieve stuklijst -->
-  <Stuklijst {stuklijst} template={resultaat.template} {dikte} />
+  <Stuklijst {stuklijst} template={resultaat.template} {dikte} namen={namenMetRomp(resultaat)} />
   {#each stuklijst.meldingen as melding, i (i)}
     <p class="melding" role="status">⚠ {vul(t(`melding.${melding.code}` as Sleutel), waarden(melding.waarden))}</p>
   {/each}
@@ -49,10 +53,16 @@
   {/if}
   {#if resultaat.sluiting}
     {@const s = resultaat.sluiting}
+    <!-- V600, V618: de naad van een ladetoren of een toren: de naam van de romp en de lengte van het band voor de lus -->
+    {@const band = lusBandVan(resultaat)}
     <h3>{t("resultaat.sluiting")}</h3>
     <p class="sluiting">
-      {vul(t("sluiting.regel"), { n: String(s.posities.length), pen: s.penAan, lus: s.lusOp, vrij: g(s.vrijeLengte) })}<br />
-      {vul(t("sluiting.delen"), { pen: `${g(s.pen.lengte)} × ${g(s.pen.breedte)}`, lipje: `${g(s.lipje.lengte)} × ${g(s.lipje.breedte)}`, lus: g(s.lus.breedte) })}
+      {#if resultaat.modulair?.ladetoren}
+        {vul(t("sluiting.regelNaad"), { n: String(s.posities.length), pen: plaatVan(s.penAan), lus: plaatVan(s.lusOp), vrij: g(s.vrijeLengte) })}<br />
+      {:else}
+        {vul(t("sluiting.regel"), { n: String(s.posities.length), pen: s.penAan, lus: s.lusOp, vrij: g(s.vrijeLengte) })}<br />
+      {/if}
+      {vul(t(band === undefined ? "sluiting.delen" : "sluiting.delenBand"), { pen: `${g(s.pen.lengte)} × ${g(s.pen.breedte)}`, lipje: `${g(s.lipje.lengte)} × ${g(s.lipje.breedte)}`, lus: band === undefined ? g(s.lus.breedte) : `${g(band)} × ${g(s.lus.breedte)}` })}
     </p>
   {/if}
   {#if resultaat.band?.length}

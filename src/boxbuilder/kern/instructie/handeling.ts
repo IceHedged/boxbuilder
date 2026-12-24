@@ -202,8 +202,10 @@ export const PROEF_ZINNEN: readonly string[] = ["beeld.bakPast", "beeld.bakPast2
  * de doos: de lus gaat over de pen") een proef met het symbool "controleer". De oude kaarten houden hun beeld (G22).
  */
 export const PROEF_ZINNEN_090: readonly string[] = ["beeld.sluitProef"];
+/** H27.31, ZN1, ZN4, V603 (0.9.6): de controle en de proef van de zwenkbakken (nieuwe zinnen: geen oud beeld verandert). */
+export const PROEF_ZINNEN_096: readonly string[] = ["beeld.zwenkDicht", "beeld.zwenkOpen"];
 /** HS22, PN3: is dit de zin van een proef? `nieuw`: de kaart heeft `herzien`. */
-export const isProefZin = (sleutel: string, nieuw: boolean): boolean => PROEF_ZINNEN.includes(sleutel) || (nieuw && PROEF_ZINNEN_090.includes(sleutel));
+export const isProefZin = (sleutel: string, nieuw: boolean): boolean => PROEF_ZINNEN.includes(sleutel) || PROEF_ZINNEN_096.includes(sleutel) || (nieuw && PROEF_ZINNEN_090.includes(sleutel));
 
 /**
  * HS21: de stalen van de legenda (kleur = materiaal). Grijsbord, papier en linnen staan er altijd.
@@ -407,6 +409,8 @@ export interface Beeld {
   loepPunten?: Vec3[];
   /** HS24 (bouwplan 0.8.8): de loep staat op een punt van een vlak (`loepPunten`) met ten minste deze vergroting. */
   loepMin?: number;
+  /** SU2, V618 (0.9.6): de loep vergroot ten hoogste zoveel: het detail blijft in zijn omgeving te herkennen. */
+  loepMax?: number;
   /** HS24: de loep toont één van zoveel gelijke details ("× 4" naast de loep). */
   loepAantal?: number;
   beweging?: Beweging;
@@ -464,6 +468,8 @@ export interface Nodig {
   papier: { naam: string; kleur: string; codes: string[]; linnen?: boolean; maat?: string; vouwkarton?: true }[];
   hulp: Tekst[];
   drogen?: Tekst;
+  /** H27.31, LO1, V599 (0.9.6): karton snijden met elk deel één keer op de tafel: past de lijst niet op de bladzijde, dan zonder namen. */
+  kort?: true;
   /** W9 (X11, H17.5, H19.4, H13): korte regels onder "Let op": laaghoogte, deellijn, plaats van de sluitingen. */
   notities?: Tekst[];
   /** H12.7, W9: het vakdiagram met de netto vakmaten bij het plaatsen van de schotten (segment, data). */

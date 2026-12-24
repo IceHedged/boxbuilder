@@ -1,7 +1,7 @@
 // H13, SG1–SG2 (plan 0.5, Y4): pen, lipje en lus van elke sluiting en het lusje van elke lade als blokken in 3D.
 // De plaatsen komen uit de kern (sluiting.posities, ontwerp.lusjes); stuklijst en handleiding lezen dezelfde (SG7).
 import { LUSJE } from "./bouwstenen/lade";
-import { sleepLusje } from "./bouwstenen/sluiting";
+import { lusBand, sleepLusje } from "./bouwstenen/sluiting";
 import { omhulling, type Blok3D, type SleepAs, type Vec3 } from "./ruimte";
 import type { TemplateResultaat } from "./templates/type";
 
@@ -71,6 +71,29 @@ function ruimte(r: TemplateResultaat) {
   return { s, L, P, d, randAs, neerAs, vlakWaarde, normaal, klepkant, neer, begin };
 }
 
+/**
+ * S5a, V618 (0.9.6): de lengte van het band voor één lus, op de nieuwe vormen met een naad (de basis toren en de ladetoren);
+ * een andere doos: geen lengte (G22: de stuklijst en de handleiding blijven zoals zij waren).
+ */
+export function lusBandVan(r: Pick<TemplateResultaat, "sluiting" | "blokken" | "modulair">): number | undefined {
+  const plaat = r.modulair?.ladetoren || r.modulair?.toren ? r.blokken.find((b) => b.id === r.sluiting?.lusOp) : undefined;
+  return plaat ? lusBand(r.sluiting!.lus, lengte(plaat, dikteAs(plaat))) : undefined;
+}
+
+/**
+ * S5, V600, V618: de afstand van de twee sneden van een lus tot de rand van haar plaat bij de naad, van klein naar groot.
+ */
+export function snedenTotRand(r: TemplateResultaat): { sneden: [number, number]; as: 0 | 1 | 2; rand: number } | undefined {
+  const x = ruimte(r);
+  if (!x) return undefined;
+  const { s, L, neerAs, klepkant, neer } = x;
+  const midden = klepkant + neer * (s.vrijeLengte - 12);
+  const rand = Math.abs(midden - L.min[neerAs]!) <= Math.abs(midden - L.max[neerAs]!) ? L.min[neerAs]! : L.max[neerAs]!;
+  const a = Math.abs(midden - rand);
+  const r2 = (v: number) => Math.round(v * 100) / 100;
+  return { sneden: [r2(a - s.lus.afstandSneden / 2), r2(a + s.lus.afstandSneden / 2)], as: neerAs, rand };
+}
+
 /** SG1: pen (30 × 7 × 3, been), lipje (band 8) en lus (band 6, boog van pendikte + 1) van elke sluiting. */
 export function sluitingBlokken(r: TemplateResultaat): Blok3D[] {
   const x = ruimte(r);
@@ -121,7 +144,8 @@ export function lusjeBlokken(r: TemplateResultaat, lusjes: Record<string, number
     if (l.id === "deksel" || l.id === "kappen") continue;
     // GP1 (bouwplan 0.8.6): een lade met een halve maan of een knop
     if (l.zonderLusje) continue;
-    const blokken = r.blokken.filter((b) => l.blokken.includes(b.id));
+    // H27.31, SI3 (0.9.6, stap E): het bord van een etiketvak op de frontplaat is niet het front: het lusje zit op de plaat erachter
+    const blokken = r.blokken.filter((b) => l.blokken.includes(b.id) && !b.venster);
     if (blokken.length === 0) continue;
     const r3 = l.richting;
     const proj = (b: Blok3D) => [0, 1, 2].reduce((s, i) => s + r3[i]! * (r3[i]! > 0 ? b.max[i]! : b.min[i]!), 0);

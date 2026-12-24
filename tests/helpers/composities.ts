@@ -61,6 +61,19 @@ export interface Compositie {
 export function schaal(o: Ontwerp, factor: number): Ontwerp {
   if (factor === 1) return o;
   const n: Ontwerp = { ...o, parameters: { ...o.parameters } };
+  // TO1 (0.9.6): een modulaire toren heeft de invoer van de Bakkentoren (H17.2)
+  const toren = o.modulair?.basis === "toren";
+  if (toren) {
+    for (const k of ["Ab", "Db", "H", "hb"]) if (o.parameters[k]) n.parameters[k] = { ...o.parameters[k]!, waarde: Math.round(o.parameters[k]!.waarde * factor * 10) / 10 };
+    return vulBekleding(n);
+  }
+  // LO3 (0.9.6): de vaste niveaus van een ladetoren gaan mee; anders is er in de maat klein geen plaats voor de bovenste lade
+  if (o.modulair?.basis === "ladetoren") {
+    const m = structuredClone(o.modulair);
+    for (const r of [m.ruimte, ...Object.values(m.rompen ?? {}).map((x) => x.ruimte)])
+      for (const cel of Object.values(r.inhoud)) for (const nv of cel) if (nv.hoogte) nv.hoogte = { ...nv.hoogte, waarde: Math.round(nv.hoogte.waarde * factor * 10) / 10 };
+    n.modulair = m;
+  }
   for (const k of Object.keys(templateInfo(o.template).invoer)) {
     const p = o.parameters[k];
     if (!p || isAantal(o.template, k)) continue;
@@ -133,6 +146,9 @@ export function proefLicht(c: Compositie): { o?: Ontwerp; r?: TemplateResultaat;
   return { o, r, fouten };
 }
 
+/** RS5 (0.9.6): het ontwerp en het resultaat van de laatste `proef`; `proefNieuw` leest het direct daarna. */
+let laatste: { o: Ontwerp; r: TemplateResultaat } | undefined;
+
 /**
  * D3: de hele proef: licht, en daarna `maakBeeldmodel` zonder harde fout (N45; ook een recept dat gooit) en alle
  * beeldcontroles, zoals tests/h25-beeldcontrole-08 en -081: BC1–BC15 (BC8 op de beelden zonder overlap van karton),
@@ -141,6 +157,7 @@ export function proefLicht(c: Compositie): { o?: Ontwerp; r?: TemplateResultaat;
 export function proef(c: Compositie, zie?: ProefHulp["zie"], ook?: ProefHulp["ook"]): Uitkomst {
   const { o, r, fouten } = proefLicht(c);
   if (!o || !r) return fouten;
+  laatste = { o, r };
   // één bron met de controle tijdens het ontwerpen (MU11): kern/instructie/proef.ts
   const tk = teksten("nl");
   const tkEn = teksten("en");
@@ -1668,6 +1685,7 @@ export function proefNieuw(c: Compositie, hash?: (h: MatrixHash) => void): { fou
   let model = "geen";
   // O5-1, V390: BC2c naast de gehashte lijst, in het geheugen van het zicht van de beeldproef (SD13)
   let ruwBc2c: string[] = [];
+  laatste = undefined;
   const fouten = proef(
     c,
     (m) => {
@@ -1675,6 +1693,8 @@ export function proefNieuw(c: Compositie, hash?: (h: MatrixHash) => void): { fou
     },
     (m) => (ruwBc2c = bc2c(m)),
   );
+  const al = laatste as { o: Ontwerp; r: TemplateResultaat } | undefined;
+  laatste = undefined;
   // SD21: de hele lijst fouten van de proef, vóór de splitsing in "telt" en "bekend"
   hash?.(matrixHash(model, fouten));
   const bekend: Record<string, number> = Object.fromEntries(BEKEND_IN_BEKLEEDSTAP.map((k) => [k, 0]));
@@ -1683,8 +1703,9 @@ export function proefNieuw(c: Compositie, hash?: (h: MatrixHash) => void): { fou
   if (b094.bekend) bekend[BC2C] = b094.bekend;
   let bekleed = new Set<number>();
   try {
-    const o = c.maak();
-    bekleed = new Set(handleidingStappen(o, berekenTemplate(o)).filter((s) => s.soort === "bekleed").map((s) => s.nummer));
+    // (RS5, 0.9.6: het ontwerp en het resultaat van de proef zelf, niet nog een keer gerekend)
+    const o = al?.o ?? c.maak();
+    bekleed = new Set(handleidingStappen(o, al?.r ?? berekenTemplate(o)).filter((s) => s.soort === "bekleed").map((s) => s.nummer));
   } catch {
     return { fouten, bekend, bc2c: b094.rest };
   }

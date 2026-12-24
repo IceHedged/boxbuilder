@@ -1,0 +1,1226 @@
+{
+ "kaart": "Zwenkdoos",
+ "template": "modulair",
+ "buitenmaat": {
+  "breedte": 169.8,
+  "hoogte": 102.2,
+  "lengte": 244
+ },
+ "afgeleid": {
+  "hs": 58.5
+ },
+ "stuklijst": {
+  "karton": [
+   {
+    "aantal": 1,
+    "afronding": "overig",
+    "breedte": 150,
+    "code": "A",
+    "dikte": 2,
+    "exact": {
+     "breedte": 150,
+     "lengte": 240
+    },
+    "label": "A",
+    "lengte": 240,
+    "meetNa": false
+   },
+   {
+    "aantal": 2,
+    "afronding": "overig",
+    "breedte": 62,
+    "code": "B",
+    "dikte": 2,
+    "exact": {
+     "breedte": 62,
+     "lengte": 244
+    },
+    "label": "B",
+    "lengte": 244,
+    "meetNa": false
+   },
+   {
+    "aantal": 2,
+    "afronding": "overig",
+    "breedte": 62,
+    "code": "C",
+    "dikte": 2,
+    "exact": {
+     "breedte": 62,
+     "lengte": 150
+    },
+    "label": "C",
+    "lengte": 150,
+    "meetNa": false
+   },
+   {
+    "aantal": 2,
+    "afronding": "overig",
+    "breedte": 150,
+    "code": "AZ",
+    "dikte": 2,
+    "exact": {
+     "breedte": 150,
+     "lengte": 117
+    },
+    "label": "AZ",
+    "lengte": 117,
+    "meetNa": false
+   },
+   {
+    "aantal": 4,
+    "afronding": "overig",
+    "breedte": 40,
+    "code": "BZ",
+    "dikte": 2,
+    "exact": {
+     "breedte": 40,
+     "lengte": 121
+    },
+    "label": "BZ",
+    "lengte": 121,
+    "meetNa": false
+   },
+   {
+    "aantal": 4,
+    "afronding": "overig",
+    "breedte": 40,
+    "code": "CZ",
+    "dikte": 2,
+    "exact": {
+     "breedte": 40,
+     "lengte": 150
+    },
+    "label": "CZ",
+    "lengte": 150,
+    "meetNa": false
+   },
+   {
+    "aantal": 24,
+    "afronding": "overig",
+    "breedte": 15,
+    "code": "ZA",
+    "dikte": 2,
+    "exact": {
+     "breedte": 15,
+     "lengte": 85.5
+    },
+    "label": "ZA",
+    "lengte": 85.5,
+    "meetNa": false
+   }
+  ],
+  "vrij": [],
+  "papier": [
+   {
+    "delen": [
+     {
+      "b": 402,
+      "h": 312,
+      "laag": "bak.buiten",
+      "label": "P1",
+      "methode": "kruis",
+      "naam": "kruis"
+     },
+     {
+      "b": 235,
+      "h": 268,
+      "laag": "zwenkLinks~bak.buiten",
+      "label": "P2",
+      "methode": "kruis",
+      "naam": "kruis"
+     },
+     {
+      "b": 235,
+      "h": 268,
+      "laag": "zwenkRechts~bak.buiten",
+      "label": "P3",
+      "methode": "kruis",
+      "naam": "kruis"
+     },
+     {
+      "b": 111.5,
+      "h": 41,
+      "laag": "arm.buiten",
+      "label": "P4",
+      "methode": "rechthoek",
+      "naam": "plaat (1)"
+     },
+     {
+      "b": 111.5,
+      "h": 41,
+      "laag": "arm.buiten",
+      "label": "P5",
+      "methode": "rechthoek",
+      "naam": "plaat (2)"
+     },
+     {
+      "b": 111.5,
+      "h": 41,
+      "laag": "arm.buiten",
+      "label": "P6",
+      "methode": "rechthoek",
+      "naam": "plaat (3)"
+     },
+     {
+      "b": 111.5,
+      "h": 41,
+      "laag": "arm.buiten",
+      "label": "P7",
+      "methode": "rechthoek",
+      "naam": "plaat (4)"
+     },
+     {
+      "b": 111.5,
+      "h": 41,
+      "laag": "arm.buiten",
+      "label": "P8",
+      "methode": "rechthoek",
+      "naam": "plaat (5)"
+     },
+     {
+      "b": 111.5,
+      "h": 41,
+      "laag": "arm.buiten",
+      "label": "P9",
+      "methode": "rechthoek",
+      "naam": "plaat (6)"
+     },
+     {
+      "b": 111.5,
+      "h": 41,
+      "laag": "arm.buiten",
+      "label": "P10",
+      "methode": "rechthoek",
+      "naam": "plaat (7)"
+     },
+     {
+      "b": 111.5,
+      "h": 41,
+      "laag": "arm.buiten",
+      "label": "P11",
+      "methode": "rechthoek",
+      "naam": "plaat (8)"
+     }
+    ],
+    "id": "p1",
+    "minimaleVelmaat": {
+     "breedte": 402,
+     "hoogte": 312
+    },
+    "naam": "Sierpapier 1",
+    "soort": "papier",
+    "status": "geen-maat",
+    "vellen": 0,
+    "vlakken": [
+     {
+      "status": "geen-maat",
+      "vlak": "bak.buiten"
+     },
+     {
+      "status": "geen-maat",
+      "vlak": "zwenkLinks~bak.buiten"
+     },
+     {
+      "status": "geen-maat",
+      "vlak": "zwenkRechts~bak.buiten"
+     },
+     {
+      "status": "geen-maat",
+      "vlak": "arm.buiten"
+     }
+    ]
+   },
+   {
+    "delen": [
+     {
+      "b": 334,
+      "h": 244,
+      "laag": "bak.binnen",
+      "label": "P12",
+      "methode": "kruis",
+      "naam": "kruis"
+     },
+     {
+      "b": 167,
+      "h": 200,
+      "laag": "zwenkLinks~bak.binnen",
+      "label": "P13",
+      "methode": "kruis",
+      "naam": "kruis"
+     },
+     {
+      "b": 167,
+      "h": 200,
+      "laag": "zwenkRechts~bak.binnen",
+      "label": "P14",
+      "methode": "kruis",
+      "naam": "kruis"
+     }
+    ],
+    "id": "p2",
+    "minimaleVelmaat": {
+     "breedte": 334,
+     "hoogte": 244
+    },
+    "naam": "Binnenpapier",
+    "soort": "papier",
+    "status": "geen-maat",
+    "vellen": 0,
+    "vlakken": [
+     {
+      "status": "geen-maat",
+      "vlak": "bak.binnen"
+     },
+     {
+      "status": "geen-maat",
+      "vlak": "zwenkLinks~bak.binnen"
+     },
+     {
+      "status": "geen-maat",
+      "vlak": "zwenkRechts~bak.binnen"
+     }
+    ]
+   }
+  ],
+  "linnen": [],
+  "scharnieren": [],
+  "band": [],
+  "hulpmiddelen": [
+   {
+    "aantal": 16,
+    "breedte": 4,
+    "code": "splitpen",
+    "lengte": 15
+   }
+  ],
+  "sluiting": null
+ },
+ "meldingen": {
+  "papier": [],
+  "stuklijst": [],
+  "template": []
+ },
+ "stappen": [
+  {
+   "nummer": 1,
+   "id": "karton",
+   "soort": "karton",
+   "kop": "Karton snijden",
+   "uitleg": "Snijd alle kartondelen uit de stuklijst. Gebruik de aftekentekening van het karton achterin; meet vanaf de linker- en bovenrand van het vel.",
+   "beelden": [
+    {
+     "id": "1a",
+     "soort": "snijden",
+     "zin": "Snijd de delen zo vaak als op het snijoverzicht staat.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "actie": ["snij:A", "snij:B", "snij:C", "snij:AZ", "snij:BZ", "snij:CZ", "snij:ZA"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 2,
+   "id": "bak~bak.skelet",
+   "soort": "bouw",
+   "fase": 1,
+   "kop": "Doos: Bak bouwen",
+   "uitleg": "Lijm de wanden om de bodem: lange wanden B over de kopse kanten van de korte wanden C. Zet de bak haaks en laat drogen.",
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "2a",
+     "soort": "plaatsen",
+     "zin": "Leg A plat op de tafel.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "actie": ["A"]
+     }
+    },
+    {
+     "id": "2b",
+     "soort": "plaatsen",
+     "zin": "Lijm de zijranden van B1 en B2 en zet ze tegen A.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "gastheer": ["A"],
+      "actie": ["B1", "B2"]
+     }
+    },
+    {
+     "id": "2c",
+     "soort": "plaatsen",
+     "zin": "Lijm de zijranden van C1 en C2 en zet ze tegen A, B2 en B1.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "gastheer": ["A", "B1", "B2"],
+      "actie": ["C1", "C2"]
+     }
+    },
+    {
+     "id": "2d",
+     "soort": "controleren",
+     "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "B2", "C1", "C2"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 3,
+   "id": "bak~bak.buiten:bak.buiten",
+   "soort": "bekleed",
+   "fase": 3,
+   "kop": "Doos: Bak buiten bekleden",
+   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "3a",
+     "soort": "lijmen",
+     "zin": "Leg vel P1 plat, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"]
+     }
+    },
+    {
+     "id": "3b",
+     "soort": "plaatsen",
+     "zin": "Zet de bak met de bodem op het vel, op de merktekens.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "actie": ["A", "B1", "C1", "B2", "C2"]
+     }
+    },
+    {
+     "id": "3c",
+     "soort": "vouwen",
+     "zin": "Vouw de lange wand omhoog tegen de bak en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"],
+      "geest": ["B1"]
+     }
+    },
+    {
+     "id": "3d",
+     "soort": "vouwen",
+     "zin": "Vouw de flap om de hoek en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"],
+      "geest": ["C1", "B2"]
+     }
+    },
+    {
+     "id": "3e",
+     "soort": "vouwen",
+     "zin": "Vouw de korte wand omhoog tegen de bak en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"],
+      "geest": ["C1"]
+     }
+    },
+    {
+     "id": "3f",
+     "soort": "vouwen",
+     "zin": "Vouw de omslag naar binnen en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"],
+      "geest": ["B2"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 4,
+   "id": "bak.gaten",
+   "soort": "greep",
+   "fase": 3,
+   "kop": "Doos: gaten voor de splitpennen",
+   "uitleg": "Teken op de voorwand en de achterwand vier gaten af. Prik ze 4,5 mm wijd door het beklede bord.",
+   "beelden": [
+    {
+     "id": "4a",
+     "soort": "plaatsen",
+     "zin": "Merk op B2: 12 en 40,5 van elke hoek, 20 onder de rand (mm).",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "C2"],
+      "gastheer": ["B2"],
+      "actie": ["gat.0", "gat.1", "gat.2", "gat.3"]
+     }
+    },
+    {
+     "id": "4b",
+     "soort": "plaatsen",
+     "zin": "Merk ook op B1: 12 en 40,5 van elke hoek, 20 onder de rand (mm).",
+     "camera": {
+      "kijk": "boven-achter-rechts"
+     },
+     "delen": {
+      "rest": ["A", "C1", "B2", "C2"],
+      "gastheer": ["B1"],
+      "actie": ["gat.0", "gat.1", "gat.2", "gat.3"]
+     }
+    },
+    {
+     "id": "4c",
+     "soort": "plaatsen",
+     "zin": "Prik alle 8 gaten in B2 en B1 4,5 mm wijd.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "C2", "gat.0", "gat.1", "gat.2", "gat.3"],
+      "actie": ["B2"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 5,
+   "id": "zwenkbak~bak.skelet",
+   "soort": "bouw",
+   "fase": 1,
+   "kop": "Zwenkbak: Bak bouwen",
+   "uitleg": "Lijm de wanden om de bodem: lange wanden B over de kopse kanten van de korte wanden C. Zet de bak haaks en laat drogen.",
+   "herhaling": 2,
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "5a",
+     "soort": "plaatsen",
+     "zin": "Leg AZ plat op de tafel.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "actie": ["A"]
+     }
+    },
+    {
+     "id": "5b",
+     "soort": "plaatsen",
+     "zin": "Lijm de zijranden van CZ1 en CZ2 en zet ze tegen AZ.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "gastheer": ["A"],
+      "actie": ["C1", "C2"]
+     }
+    },
+    {
+     "id": "5c",
+     "soort": "plaatsen",
+     "zin": "Lijm de zijranden van BZ1 en BZ2 en zet ze tegen AZ, CZ1 en CZ2.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "gastheer": ["A", "C1", "C2"],
+      "actie": ["B1", "B2"]
+     }
+    },
+    {
+     "id": "5d",
+     "soort": "controleren",
+     "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "C1", "C2", "B1", "B2"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 6,
+   "id": "zwenkbak~bak.buiten:bak.buiten",
+   "soort": "bekleed",
+   "fase": 3,
+   "kop": "Zwenkbak: Bak buiten bekleden",
+   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "herhaling": 2,
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "6a",
+     "soort": "lijmen",
+     "zin": "Leg vel P2 plat, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"]
+     }
+    },
+    {
+     "id": "6b",
+     "soort": "plaatsen",
+     "zin": "Zet de bak met de bodem op het vel, op de merktekens.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "actie": ["A", "B1", "C1", "B2", "C2"]
+     }
+    },
+    {
+     "id": "6c",
+     "soort": "vouwen",
+     "zin": "Vouw de korte wand omhoog tegen de bak en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"],
+      "geest": ["B1"]
+     }
+    },
+    {
+     "id": "6d",
+     "soort": "vouwen",
+     "zin": "Vouw de flap om de hoek en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"],
+      "geest": ["C1", "B2"]
+     }
+    },
+    {
+     "id": "6e",
+     "soort": "vouwen",
+     "zin": "Vouw de lange wand omhoog tegen de bak en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"],
+      "geest": ["C1"]
+     }
+    },
+    {
+     "id": "6f",
+     "soort": "vouwen",
+     "zin": "Vouw de omslag naar binnen en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"],
+      "geest": ["C2"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 7,
+   "id": "zwenkbak.gaten",
+   "soort": "greep",
+   "fase": 3,
+   "kop": "Zwenkbak: gaten voor de splitpennen",
+   "uitleg": "Teken op de voorwand en de achterwand van de bak twee gaten af. Prik ze 4,5 mm wijd door het beklede bord.",
+   "herhaling": 2,
+   "beelden": [
+    {
+     "id": "7a",
+     "soort": "plaatsen",
+     "zin": "Merk op BZ: 70,1 en 98,6 van het buiteneind, 20 boven de onderkant (mm).",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["zwenkLinks~A", "zwenkLinks~B1", "zwenkLinks~C1", "zwenkLinks~C2"],
+      "gastheer": ["zwenkLinks~B2"],
+      "actie": ["gat.0", "gat.1"]
+     }
+    },
+    {
+     "id": "7b",
+     "soort": "plaatsen",
+     "zin": "Merk ook achter op BZ: 70,1 en 98,6 van hetzelfde eind, 20 hoog (mm).",
+     "camera": {
+      "kijk": "boven-achter-rechts"
+     },
+     "delen": {
+      "rest": ["zwenkLinks~A", "zwenkLinks~C1", "zwenkLinks~B2", "zwenkLinks~C2"],
+      "gastheer": ["zwenkLinks~B1"],
+      "actie": ["gat.0", "gat.1"]
+     }
+    },
+    {
+     "id": "7c",
+     "soort": "plaatsen",
+     "zin": "Prik alle 4 gaten in BZ 4,5 mm wijd.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["zwenkLinks~A", "zwenkLinks~B1", "zwenkLinks~C1", "zwenkLinks~C2", "gat.0", "gat.1"],
+      "actie": ["zwenkLinks~B2"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 8,
+   "id": "arm.lagen",
+   "soort": "bouw",
+   "fase": 1,
+   "kop": "Arm: lagen lijmen",
+   "uitleg": "Lijm de 3 lagen van elke arm op elkaar, de randen gelijk. Laat onder gewicht drogen voor je bekleedt.",
+   "herhaling": 8,
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "8a",
+     "soort": "lijmen",
+     "zin": "Lijm de bovenkant van laag 1 (ZA).",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "actie": ["zwenkLinks~ZA.voor1.1"]
+     }
+    },
+    {
+     "id": "8b",
+     "soort": "plaatsen",
+     "zin": "Leg laag 2 (ZA) erop, de randen gelijk.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "gastheer": ["zwenkLinks~ZA.voor1.1"],
+      "actie": ["zwenkLinks~ZA.voor1.2"]
+     }
+    },
+    {
+     "id": "8c",
+     "soort": "lijmen",
+     "zin": "Lijm de bovenkant van laag 2 (ZA).",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["zwenkLinks~ZA.voor1.1"],
+      "actie": ["zwenkLinks~ZA.voor1.2"]
+     }
+    },
+    {
+     "id": "8d",
+     "soort": "plaatsen",
+     "zin": "Leg laag 3 (ZA) erop, de randen gelijk.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["zwenkLinks~ZA.voor1.1"],
+      "gastheer": ["zwenkLinks~ZA.voor1.2"],
+      "actie": ["zwenkLinks~ZA.voor1.3"]
+     }
+    },
+    {
+     "id": "8e",
+     "soort": "controleren",
+     "zin": "Druk aan en laat onder gewicht drogen.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["zwenkLinks~ZA.voor1.1", "zwenkLinks~ZA.voor1.2", "zwenkLinks~ZA.voor1.3"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 9,
+   "id": "arm.buiten:arm.buiten",
+   "soort": "bekleed",
+   "fase": 3,
+   "kop": "Arm buiten bekleden",
+   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "herhaling": 8,
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "9a",
+     "soort": "lijmen",
+     "zin": "Leg vel P4 plat, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["zwenkLinks~ZA.voor1.1", "zwenkLinks~ZA.voor1.2", "zwenkLinks~ZA.voor1.3"]
+     }
+    },
+    {
+     "id": "9b",
+     "soort": "plaatsen",
+     "zin": "Leg ZA plat op het vel, op de merktekens.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "actie": ["zwenkLinks~ZA.voor1.1", "zwenkLinks~ZA.voor1.2", "zwenkLinks~ZA.voor1.3"]
+     }
+    },
+    {
+     "id": "9c",
+     "soort": "snijden",
+     "zin": "Knip de hoeken af onder 45°, 9,5 mm van de plaat.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["zwenkLinks~ZA.voor1.1", "zwenkLinks~ZA.voor1.2", "zwenkLinks~ZA.voor1.3"]
+     }
+    },
+    {
+     "id": "9d",
+     "soort": "vouwen",
+     "zin": "Vouw de lange zijden om en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["zwenkLinks~ZA.voor1.1", "zwenkLinks~ZA.voor1.2", "zwenkLinks~ZA.voor1.3"],
+      "geest": ["zwenkLinks~ZA.voor1.1", "zwenkLinks~ZA.voor1.2", "zwenkLinks~ZA.voor1.3"]
+     }
+    },
+    {
+     "id": "9e",
+     "soort": "vouwen",
+     "zin": "Vouw de korte zijden om en stop de hoekvouw in.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["zwenkLinks~ZA.voor1.1", "zwenkLinks~ZA.voor1.2", "zwenkLinks~ZA.voor1.3"],
+      "geest": ["zwenkLinks~ZA.voor1.1", "zwenkLinks~ZA.voor1.2", "zwenkLinks~ZA.voor1.3"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 10,
+   "id": "arm.gaten",
+   "soort": "greep",
+   "fase": 3,
+   "kop": "Arm: gaten voor de splitpennen",
+   "uitleg": "Teken op elke arm twee gaten af en prik ze 4,5 mm wijd, door de drie lagen en het papier.",
+   "herhaling": 8,
+   "beelden": [
+    {
+     "id": "10a",
+     "soort": "plaatsen",
+     "zin": "Merk twee gaten op ZA: 7,7 mm van elk eind, 70,5 mm hart op hart.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "gastheer": ["zwenkLinks~ZA.voor1.1", "zwenkLinks~ZA.voor1.2", "zwenkLinks~ZA.voor1.3"],
+      "actie": ["gat.0", "gat.1"]
+     }
+    },
+    {
+     "id": "10b",
+     "soort": "plaatsen",
+     "zin": "Prik beide gaten 4,5 mm wijd door de drie lagen van ZA.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "actie": ["zwenkLinks~ZA.voor1.1", "zwenkLinks~ZA.voor1.2", "zwenkLinks~ZA.voor1.3"],
+      "rest": ["gat.0", "gat.1"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 11,
+   "id": "samen.armenOpDoos",
+   "soort": "samenvoegen",
+   "kop": "Armen op de doos",
+   "uitleg": "Zet elke arm met een splitpen op de wand van de doos. Spreid de benen binnen plat tegen de wand. Het papier van de binnenkant dekt ze straks af.",
+   "beelden": [
+    {
+     "id": "11a",
+     "soort": "plaatsen",
+     "zin": "Steek een splitpen door elke arm (ZA) en door het gat in B2.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "C2", "zwenkLinks~ZA.achter1.1", "zwenkLinks~ZA.achter1.2", "zwenkLinks~ZA.achter1.3", "zwenkLinks~ZA.achter2.1", "zwenkLinks~ZA.achter2.2", "zwenkLinks~ZA.achter2.3", "zwenkRechts~ZA.achter1.1", "zwenkRechts~ZA.achter1.2", "zwenkRechts~ZA.achter1.3", "zwenkRechts~ZA.achter2.1", "zwenkRechts~ZA.achter2.2", "zwenkRechts~ZA.achter2.3"],
+      "gastheer": ["B2"],
+      "actie": ["zwenkLinks~ZA.voor1.1", "zwenkLinks~ZA.voor1.2", "zwenkLinks~ZA.voor1.3", "zwenkLinks~ZA.voor2.1", "zwenkLinks~ZA.voor2.2", "zwenkLinks~ZA.voor2.3", "zwenkRechts~ZA.voor1.1", "zwenkRechts~ZA.voor1.2", "zwenkRechts~ZA.voor1.3", "zwenkRechts~ZA.voor2.1", "zwenkRechts~ZA.voor2.2", "zwenkRechts~ZA.voor2.3", "zwenkLinks.arm.voor1.splitpen.doos", "zwenkLinks.arm.voor2.splitpen.doos", "zwenkRechts.arm.voor1.splitpen.doos", "zwenkRechts.arm.voor2.splitpen.doos"]
+     }
+    },
+    {
+     "id": "11b",
+     "soort": "plaatsen",
+     "zin": "Doe hetzelfde met de armen (ZA) op B1.",
+     "camera": {
+      "kijk": "boven-achter-rechts"
+     },
+     "delen": {
+      "rest": ["A", "C1", "B2", "C2", "zwenkLinks~ZA.voor1.1", "zwenkLinks~ZA.voor1.2", "zwenkLinks~ZA.voor1.3", "zwenkLinks~ZA.voor2.1", "zwenkLinks~ZA.voor2.2", "zwenkLinks~ZA.voor2.3", "zwenkRechts~ZA.voor1.1", "zwenkRechts~ZA.voor1.2", "zwenkRechts~ZA.voor1.3", "zwenkRechts~ZA.voor2.1", "zwenkRechts~ZA.voor2.2", "zwenkRechts~ZA.voor2.3", "zwenkLinks.arm.voor1.splitpen.doos", "zwenkLinks.arm.voor2.splitpen.doos", "zwenkRechts.arm.voor1.splitpen.doos", "zwenkRechts.arm.voor2.splitpen.doos"],
+      "gastheer": ["B1"],
+      "actie": ["zwenkLinks~ZA.achter1.1", "zwenkLinks~ZA.achter1.2", "zwenkLinks~ZA.achter1.3", "zwenkLinks~ZA.achter2.1", "zwenkLinks~ZA.achter2.2", "zwenkLinks~ZA.achter2.3", "zwenkRechts~ZA.achter1.1", "zwenkRechts~ZA.achter1.2", "zwenkRechts~ZA.achter1.3", "zwenkRechts~ZA.achter2.1", "zwenkRechts~ZA.achter2.2", "zwenkRechts~ZA.achter2.3", "zwenkLinks.arm.achter1.splitpen.doos", "zwenkLinks.arm.achter2.splitpen.doos", "zwenkRechts.arm.achter1.splitpen.doos", "zwenkRechts.arm.achter2.splitpen.doos"]
+     }
+    },
+    {
+     "id": "11c",
+     "soort": "aandrukken",
+     "zin": "Vouw binnen de benen van elke splitpen 6 mm plat tegen de wand.",
+     "camera": {
+      "kijk": "boven-voor-rechts",
+      "vanBinnen": true
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2", "zwenkLinks~ZA.voor1.1", "zwenkLinks~ZA.voor1.2", "zwenkLinks~ZA.voor1.3", "zwenkLinks~ZA.voor2.1", "zwenkLinks~ZA.voor2.2", "zwenkLinks~ZA.voor2.3", "zwenkLinks~ZA.achter1.1", "zwenkLinks~ZA.achter1.2", "zwenkLinks~ZA.achter1.3", "zwenkLinks~ZA.achter2.1", "zwenkLinks~ZA.achter2.2", "zwenkLinks~ZA.achter2.3", "zwenkRechts~ZA.voor1.1", "zwenkRechts~ZA.voor1.2", "zwenkRechts~ZA.voor1.3", "zwenkRechts~ZA.voor2.1", "zwenkRechts~ZA.voor2.2", "zwenkRechts~ZA.voor2.3", "zwenkRechts~ZA.achter1.1", "zwenkRechts~ZA.achter1.2", "zwenkRechts~ZA.achter1.3", "zwenkRechts~ZA.achter2.1", "zwenkRechts~ZA.achter2.2", "zwenkRechts~ZA.achter2.3", "zwenkLinks.arm.voor1.splitpen.doos", "zwenkLinks.arm.voor2.splitpen.doos", "zwenkLinks.arm.achter1.splitpen.doos", "zwenkLinks.arm.achter2.splitpen.doos", "zwenkRechts.arm.voor1.splitpen.doos", "zwenkRechts.arm.voor2.splitpen.doos", "zwenkRechts.arm.achter1.splitpen.doos", "zwenkRechts.arm.achter2.splitpen.doos"],
+      "actie": ["zwenkLinks.arm.achter1.benen.doos", "zwenkLinks.arm.achter2.benen.doos", "zwenkRechts.arm.achter1.benen.doos", "zwenkRechts.arm.achter2.benen.doos"]
+     }
+    },
+    {
+     "id": "11d",
+     "soort": "aandrukken",
+     "zin": "Vouw ook de benen van elke splitpen op de andere wand plat.",
+     "camera": {
+      "kijk": "boven-achter-rechts",
+      "vanBinnen": true
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2", "zwenkLinks~ZA.voor1.1", "zwenkLinks~ZA.voor1.2", "zwenkLinks~ZA.voor1.3", "zwenkLinks~ZA.voor2.1", "zwenkLinks~ZA.voor2.2", "zwenkLinks~ZA.voor2.3", "zwenkLinks~ZA.achter1.1", "zwenkLinks~ZA.achter1.2", "zwenkLinks~ZA.achter1.3", "zwenkLinks~ZA.achter2.1", "zwenkLinks~ZA.achter2.2", "zwenkLinks~ZA.achter2.3", "zwenkRechts~ZA.voor1.1", "zwenkRechts~ZA.voor1.2", "zwenkRechts~ZA.voor1.3", "zwenkRechts~ZA.voor2.1", "zwenkRechts~ZA.voor2.2", "zwenkRechts~ZA.voor2.3", "zwenkRechts~ZA.achter1.1", "zwenkRechts~ZA.achter1.2", "zwenkRechts~ZA.achter1.3", "zwenkRechts~ZA.achter2.1", "zwenkRechts~ZA.achter2.2", "zwenkRechts~ZA.achter2.3", "zwenkLinks.arm.voor1.splitpen.doos", "zwenkLinks.arm.voor2.splitpen.doos", "zwenkLinks.arm.achter1.splitpen.doos", "zwenkLinks.arm.achter2.splitpen.doos", "zwenkRechts.arm.voor1.splitpen.doos", "zwenkRechts.arm.voor2.splitpen.doos", "zwenkRechts.arm.achter1.splitpen.doos", "zwenkRechts.arm.achter2.splitpen.doos", "zwenkLinks.arm.achter1.benen.doos", "zwenkLinks.arm.achter2.benen.doos", "zwenkRechts.arm.achter1.benen.doos", "zwenkRechts.arm.achter2.benen.doos"],
+      "actie": ["zwenkLinks.arm.voor1.benen.doos", "zwenkLinks.arm.voor2.benen.doos", "zwenkRechts.arm.voor1.benen.doos", "zwenkRechts.arm.voor2.benen.doos"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 12,
+   "id": "bak~bak.binnen:bak.binnen",
+   "soort": "bekleed",
+   "fase": 6,
+   "kop": "Doos: Bak binnen bekleden",
+   "uitleg": "Bekleed de binnenkant in zo weinig mogelijk stukken, vóór er iets in komt. Lijm dun en strijk van het midden naar de hoeken.",
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "12a",
+     "soort": "lijmen",
+     "zin": "Leg vel P12 plat naast de bak, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"]
+     }
+    },
+    {
+     "id": "12b",
+     "soort": "plaatsen",
+     "zin": "Vouw vel P12 losjes voor en laat het in de opening zakken.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"]
+     }
+    },
+    {
+     "id": "12c",
+     "soort": "aandrukken",
+     "zin": "Strijk vel P12 glad op de bodem.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"]
+     }
+    },
+    {
+     "id": "12d",
+     "soort": "aandrukken",
+     "zin": "Druk de lange wand van vel P12 aan tegen de wand.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"]
+     }
+    },
+    {
+     "id": "12e",
+     "soort": "aandrukken",
+     "zin": "Druk de flap van vel P12 aan tegen de wand.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"]
+     }
+    },
+    {
+     "id": "12f",
+     "soort": "aandrukken",
+     "zin": "Druk de korte wand van vel P12 aan tegen de wand.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 13,
+   "id": "samen.bakkenOpArmen",
+   "soort": "samenvoegen",
+   "kop": "Zwenkbakken op de armen",
+   "uitleg": "Zet de bakken op de rand van de doos, tussen de armen. Zet elke arm met een splitpen aan de wand van de bak. Spreid de benen binnen plat tegen de wand. Bekleed daarna de binnenkant van de bakken.",
+   "beelden": [
+    {
+     "id": "13a",
+     "soort": "plaatsen",
+     "zin": "Zet de zwenkbakken tussen de armen, met de bodem op de rand van de doos.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2", "zwenkLinks~ZA.voor1.1", "zwenkLinks~ZA.voor1.2", "zwenkLinks~ZA.voor1.3", "zwenkLinks~ZA.voor2.1", "zwenkLinks~ZA.voor2.2", "zwenkLinks~ZA.voor2.3", "zwenkLinks~ZA.achter1.1", "zwenkLinks~ZA.achter1.2", "zwenkLinks~ZA.achter1.3", "zwenkLinks~ZA.achter2.1", "zwenkLinks~ZA.achter2.2", "zwenkLinks~ZA.achter2.3", "zwenkRechts~ZA.voor1.1", "zwenkRechts~ZA.voor1.2", "zwenkRechts~ZA.voor1.3", "zwenkRechts~ZA.voor2.1", "zwenkRechts~ZA.voor2.2", "zwenkRechts~ZA.voor2.3", "zwenkRechts~ZA.achter1.1", "zwenkRechts~ZA.achter1.2", "zwenkRechts~ZA.achter1.3", "zwenkRechts~ZA.achter2.1", "zwenkRechts~ZA.achter2.2", "zwenkRechts~ZA.achter2.3", "zwenkLinks.arm.voor1.splitpen.doos", "zwenkLinks.arm.voor2.splitpen.doos", "zwenkLinks.arm.achter1.splitpen.doos", "zwenkLinks.arm.achter2.splitpen.doos", "zwenkRechts.arm.voor1.splitpen.doos", "zwenkRechts.arm.voor2.splitpen.doos", "zwenkRechts.arm.achter1.splitpen.doos", "zwenkRechts.arm.achter2.splitpen.doos"],
+      "actie": ["zwenkLinks~A", "zwenkLinks~B1", "zwenkLinks~C1", "zwenkLinks~B2", "zwenkLinks~C2", "zwenkRechts~A", "zwenkRechts~B1", "zwenkRechts~C1", "zwenkRechts~B2", "zwenkRechts~C2"]
+     }
+    },
+    {
+     "id": "13b",
+     "soort": "plaatsen",
+     "zin": "Steek aan de voorkant een splitpen door elke arm en door de zwenkbakken.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2", "zwenkLinks~A", "zwenkLinks~B1", "zwenkLinks~C1", "zwenkLinks~C2", "zwenkRechts~A", "zwenkRechts~B1", "zwenkRechts~C1", "zwenkRechts~C2", "zwenkLinks~ZA.voor1.1", "zwenkLinks~ZA.voor1.2", "zwenkLinks~ZA.voor1.3", "zwenkLinks~ZA.voor2.1", "zwenkLinks~ZA.voor2.2", "zwenkLinks~ZA.voor2.3", "zwenkLinks~ZA.achter1.1", "zwenkLinks~ZA.achter1.2", "zwenkLinks~ZA.achter1.3", "zwenkLinks~ZA.achter2.1", "zwenkLinks~ZA.achter2.2", "zwenkLinks~ZA.achter2.3", "zwenkRechts~ZA.voor1.1", "zwenkRechts~ZA.voor1.2", "zwenkRechts~ZA.voor1.3", "zwenkRechts~ZA.voor2.1", "zwenkRechts~ZA.voor2.2", "zwenkRechts~ZA.voor2.3", "zwenkRechts~ZA.achter1.1", "zwenkRechts~ZA.achter1.2", "zwenkRechts~ZA.achter1.3", "zwenkRechts~ZA.achter2.1", "zwenkRechts~ZA.achter2.2", "zwenkRechts~ZA.achter2.3", "zwenkLinks.arm.voor1.splitpen.doos", "zwenkLinks.arm.voor2.splitpen.doos", "zwenkLinks.arm.achter1.splitpen.doos", "zwenkLinks.arm.achter2.splitpen.doos", "zwenkRechts.arm.voor1.splitpen.doos", "zwenkRechts.arm.voor2.splitpen.doos", "zwenkRechts.arm.achter1.splitpen.doos", "zwenkRechts.arm.achter2.splitpen.doos"],
+      "gastheer": ["zwenkLinks~B2", "zwenkRechts~B2"],
+      "actie": ["zwenkLinks.arm.voor1.splitpen.bak", "zwenkLinks.arm.voor2.splitpen.bak", "zwenkRechts.arm.voor1.splitpen.bak", "zwenkRechts.arm.voor2.splitpen.bak"]
+     }
+    },
+    {
+     "id": "13c",
+     "soort": "plaatsen",
+     "zin": "Steek ook aan de achterkant een splitpen door elke arm en door de zwenkbakken.",
+     "camera": {
+      "kijk": "boven-achter-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2", "zwenkLinks~A", "zwenkLinks~C1", "zwenkLinks~B2", "zwenkLinks~C2", "zwenkRechts~A", "zwenkRechts~C1", "zwenkRechts~B2", "zwenkRechts~C2", "zwenkLinks~ZA.voor1.1", "zwenkLinks~ZA.voor1.2", "zwenkLinks~ZA.voor1.3", "zwenkLinks~ZA.voor2.1", "zwenkLinks~ZA.voor2.2", "zwenkLinks~ZA.voor2.3", "zwenkLinks~ZA.achter1.1", "zwenkLinks~ZA.achter1.2", "zwenkLinks~ZA.achter1.3", "zwenkLinks~ZA.achter2.1", "zwenkLinks~ZA.achter2.2", "zwenkLinks~ZA.achter2.3", "zwenkRechts~ZA.voor1.1", "zwenkRechts~ZA.voor1.2", "zwenkRechts~ZA.voor1.3", "zwenkRechts~ZA.voor2.1", "zwenkRechts~ZA.voor2.2", "zwenkRechts~ZA.voor2.3", "zwenkRechts~ZA.achter1.1", "zwenkRechts~ZA.achter1.2", "zwenkRechts~ZA.achter1.3", "zwenkRechts~ZA.achter2.1", "zwenkRechts~ZA.achter2.2", "zwenkRechts~ZA.achter2.3", "zwenkLinks.arm.voor1.splitpen.doos", "zwenkLinks.arm.voor2.splitpen.doos", "zwenkLinks.arm.achter1.splitpen.doos", "zwenkLinks.arm.achter2.splitpen.doos", "zwenkRechts.arm.voor1.splitpen.doos", "zwenkRechts.arm.voor2.splitpen.doos", "zwenkRechts.arm.achter1.splitpen.doos", "zwenkRechts.arm.achter2.splitpen.doos", "zwenkLinks.arm.voor1.splitpen.bak", "zwenkLinks.arm.voor2.splitpen.bak", "zwenkRechts.arm.voor1.splitpen.bak", "zwenkRechts.arm.voor2.splitpen.bak"],
+      "gastheer": ["zwenkLinks~B1", "zwenkRechts~B1"],
+      "actie": ["zwenkLinks.arm.achter1.splitpen.bak", "zwenkLinks.arm.achter2.splitpen.bak", "zwenkRechts.arm.achter1.splitpen.bak", "zwenkRechts.arm.achter2.splitpen.bak"]
+     }
+    },
+    {
+     "id": "13d",
+     "soort": "aandrukken",
+     "zin": "Vouw binnen de benen van elke splitpen 6 mm plat tegen de wand.",
+     "camera": {
+      "kijk": "boven-voor-rechts",
+      "vanBinnen": true
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2", "zwenkLinks~A", "zwenkLinks~B1", "zwenkLinks~C1", "zwenkLinks~B2", "zwenkLinks~C2", "zwenkRechts~A", "zwenkRechts~B1", "zwenkRechts~C1", "zwenkRechts~B2", "zwenkRechts~C2", "zwenkLinks~ZA.voor1.1", "zwenkLinks~ZA.voor1.2", "zwenkLinks~ZA.voor1.3", "zwenkLinks~ZA.voor2.1", "zwenkLinks~ZA.voor2.2", "zwenkLinks~ZA.voor2.3", "zwenkLinks~ZA.achter1.1", "zwenkLinks~ZA.achter1.2", "zwenkLinks~ZA.achter1.3", "zwenkLinks~ZA.achter2.1", "zwenkLinks~ZA.achter2.2", "zwenkLinks~ZA.achter2.3", "zwenkRechts~ZA.voor1.1", "zwenkRechts~ZA.voor1.2", "zwenkRechts~ZA.voor1.3", "zwenkRechts~ZA.voor2.1", "zwenkRechts~ZA.voor2.2", "zwenkRechts~ZA.voor2.3", "zwenkRechts~ZA.achter1.1", "zwenkRechts~ZA.achter1.2", "zwenkRechts~ZA.achter1.3", "zwenkRechts~ZA.achter2.1", "zwenkRechts~ZA.achter2.2", "zwenkRechts~ZA.achter2.3", "zwenkLinks.arm.voor1.splitpen.doos", "zwenkLinks.arm.voor2.splitpen.doos", "zwenkLinks.arm.achter1.splitpen.doos", "zwenkLinks.arm.achter2.splitpen.doos", "zwenkRechts.arm.voor1.splitpen.doos", "zwenkRechts.arm.voor2.splitpen.doos", "zwenkRechts.arm.achter1.splitpen.doos", "zwenkRechts.arm.achter2.splitpen.doos", "zwenkLinks.arm.voor1.splitpen.bak", "zwenkLinks.arm.voor2.splitpen.bak", "zwenkLinks.arm.achter1.splitpen.bak", "zwenkLinks.arm.achter2.splitpen.bak", "zwenkRechts.arm.voor1.splitpen.bak", "zwenkRechts.arm.voor2.splitpen.bak", "zwenkRechts.arm.achter1.splitpen.bak", "zwenkRechts.arm.achter2.splitpen.bak"],
+      "actie": ["zwenkLinks.arm.achter1.benen.bak", "zwenkLinks.arm.achter2.benen.bak", "zwenkRechts.arm.achter1.benen.bak", "zwenkRechts.arm.achter2.benen.bak"]
+     }
+    },
+    {
+     "id": "13e",
+     "soort": "aandrukken",
+     "zin": "Vouw ook de benen van elke splitpen op de andere wand plat.",
+     "camera": {
+      "kijk": "boven-achter-rechts",
+      "vanBinnen": true
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2", "zwenkLinks~A", "zwenkLinks~B1", "zwenkLinks~C1", "zwenkLinks~B2", "zwenkLinks~C2", "zwenkRechts~A", "zwenkRechts~B1", "zwenkRechts~C1", "zwenkRechts~B2", "zwenkRechts~C2", "zwenkLinks~ZA.voor1.1", "zwenkLinks~ZA.voor1.2", "zwenkLinks~ZA.voor1.3", "zwenkLinks~ZA.voor2.1", "zwenkLinks~ZA.voor2.2", "zwenkLinks~ZA.voor2.3", "zwenkLinks~ZA.achter1.1", "zwenkLinks~ZA.achter1.2", "zwenkLinks~ZA.achter1.3", "zwenkLinks~ZA.achter2.1", "zwenkLinks~ZA.achter2.2", "zwenkLinks~ZA.achter2.3", "zwenkRechts~ZA.voor1.1", "zwenkRechts~ZA.voor1.2", "zwenkRechts~ZA.voor1.3", "zwenkRechts~ZA.voor2.1", "zwenkRechts~ZA.voor2.2", "zwenkRechts~ZA.voor2.3", "zwenkRechts~ZA.achter1.1", "zwenkRechts~ZA.achter1.2", "zwenkRechts~ZA.achter1.3", "zwenkRechts~ZA.achter2.1", "zwenkRechts~ZA.achter2.2", "zwenkRechts~ZA.achter2.3", "zwenkLinks.arm.voor1.splitpen.doos", "zwenkLinks.arm.voor2.splitpen.doos", "zwenkLinks.arm.achter1.splitpen.doos", "zwenkLinks.arm.achter2.splitpen.doos", "zwenkRechts.arm.voor1.splitpen.doos", "zwenkRechts.arm.voor2.splitpen.doos", "zwenkRechts.arm.achter1.splitpen.doos", "zwenkRechts.arm.achter2.splitpen.doos", "zwenkLinks.arm.voor1.splitpen.bak", "zwenkLinks.arm.voor2.splitpen.bak", "zwenkLinks.arm.achter1.splitpen.bak", "zwenkLinks.arm.achter2.splitpen.bak", "zwenkRechts.arm.voor1.splitpen.bak", "zwenkRechts.arm.voor2.splitpen.bak", "zwenkRechts.arm.achter1.splitpen.bak", "zwenkRechts.arm.achter2.splitpen.bak", "zwenkLinks.arm.achter1.benen.bak", "zwenkLinks.arm.achter2.benen.bak", "zwenkRechts.arm.achter1.benen.bak", "zwenkRechts.arm.achter2.benen.bak"],
+      "actie": ["zwenkLinks.arm.voor1.benen.bak", "zwenkLinks.arm.voor2.benen.bak", "zwenkRechts.arm.voor1.benen.bak", "zwenkRechts.arm.voor2.benen.bak"]
+     }
+    },
+    {
+     "id": "13f",
+     "soort": "controleren",
+     "zin": "Controleer of de zwenkbakken dicht precies op de rand van de doos liggen.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2", "zwenkLinks~ZA.voor1.1", "zwenkLinks~ZA.voor1.2", "zwenkLinks~ZA.voor1.3", "zwenkLinks~ZA.voor2.1", "zwenkLinks~ZA.voor2.2", "zwenkLinks~ZA.voor2.3", "zwenkLinks~ZA.achter1.1", "zwenkLinks~ZA.achter1.2", "zwenkLinks~ZA.achter1.3", "zwenkLinks~ZA.achter2.1", "zwenkLinks~ZA.achter2.2", "zwenkLinks~ZA.achter2.3", "zwenkRechts~ZA.voor1.1", "zwenkRechts~ZA.voor1.2", "zwenkRechts~ZA.voor1.3", "zwenkRechts~ZA.voor2.1", "zwenkRechts~ZA.voor2.2", "zwenkRechts~ZA.voor2.3", "zwenkRechts~ZA.achter1.1", "zwenkRechts~ZA.achter1.2", "zwenkRechts~ZA.achter1.3", "zwenkRechts~ZA.achter2.1", "zwenkRechts~ZA.achter2.2", "zwenkRechts~ZA.achter2.3", "zwenkLinks.arm.voor1.splitpen.doos", "zwenkLinks.arm.voor2.splitpen.doos", "zwenkLinks.arm.achter1.splitpen.doos", "zwenkLinks.arm.achter2.splitpen.doos", "zwenkRechts.arm.voor1.splitpen.doos", "zwenkRechts.arm.voor2.splitpen.doos", "zwenkRechts.arm.achter1.splitpen.doos", "zwenkRechts.arm.achter2.splitpen.doos", "zwenkLinks.arm.voor1.splitpen.bak", "zwenkLinks.arm.voor2.splitpen.bak", "zwenkLinks.arm.achter1.splitpen.bak", "zwenkLinks.arm.achter2.splitpen.bak", "zwenkRechts.arm.voor1.splitpen.bak", "zwenkRechts.arm.voor2.splitpen.bak", "zwenkRechts.arm.achter1.splitpen.bak", "zwenkRechts.arm.achter2.splitpen.bak"],
+      "actie": ["zwenkLinks~A", "zwenkLinks~B1", "zwenkLinks~C1", "zwenkLinks~B2", "zwenkLinks~C2", "zwenkRechts~A", "zwenkRechts~B1", "zwenkRechts~C1", "zwenkRechts~B2", "zwenkRechts~C2"]
+     }
+    },
+    {
+     "id": "13g",
+     "soort": "controleren",
+     "zin": "Zwenk de zwenkbakken open: zij blijven recht en rusten 5,3 mm op de rand.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2", "zwenkLinks~ZA.voor1.1", "zwenkLinks~ZA.voor1.2", "zwenkLinks~ZA.voor1.3", "zwenkLinks~ZA.voor2.1", "zwenkLinks~ZA.voor2.2", "zwenkLinks~ZA.voor2.3", "zwenkLinks~ZA.achter1.1", "zwenkLinks~ZA.achter1.2", "zwenkLinks~ZA.achter1.3", "zwenkLinks~ZA.achter2.1", "zwenkLinks~ZA.achter2.2", "zwenkLinks~ZA.achter2.3", "zwenkRechts~ZA.voor1.1", "zwenkRechts~ZA.voor1.2", "zwenkRechts~ZA.voor1.3", "zwenkRechts~ZA.voor2.1", "zwenkRechts~ZA.voor2.2", "zwenkRechts~ZA.voor2.3", "zwenkRechts~ZA.achter1.1", "zwenkRechts~ZA.achter1.2", "zwenkRechts~ZA.achter1.3", "zwenkRechts~ZA.achter2.1", "zwenkRechts~ZA.achter2.2", "zwenkRechts~ZA.achter2.3", "zwenkLinks.arm.voor1.splitpen.doos", "zwenkLinks.arm.voor1.splitpen.bak", "zwenkLinks.arm.voor2.splitpen.doos", "zwenkLinks.arm.voor2.splitpen.bak", "zwenkLinks.arm.achter1.splitpen.doos", "zwenkLinks.arm.achter1.splitpen.bak", "zwenkLinks.arm.achter2.splitpen.doos", "zwenkLinks.arm.achter2.splitpen.bak", "zwenkRechts.arm.voor1.splitpen.doos", "zwenkRechts.arm.voor1.splitpen.bak", "zwenkRechts.arm.voor2.splitpen.doos", "zwenkRechts.arm.voor2.splitpen.bak", "zwenkRechts.arm.achter1.splitpen.doos", "zwenkRechts.arm.achter1.splitpen.bak", "zwenkRechts.arm.achter2.splitpen.doos", "zwenkRechts.arm.achter2.splitpen.bak"],
+      "actie": ["zwenkLinks~A", "zwenkLinks~B1", "zwenkLinks~C1", "zwenkLinks~B2", "zwenkLinks~C2", "zwenkRechts~A", "zwenkRechts~B1", "zwenkRechts~C1", "zwenkRechts~B2", "zwenkRechts~C2"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 14,
+   "id": "zwenkbak~bak.binnen:bak.binnen",
+   "soort": "bekleed",
+   "fase": 6,
+   "kop": "Zwenkbak: Bak binnen bekleden",
+   "uitleg": "Bekleed de binnenkant in zo weinig mogelijk stukken, vóór er iets in komt. Lijm dun en strijk van het midden naar de hoeken.",
+   "herhaling": 2,
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "14a",
+     "soort": "lijmen",
+     "zin": "Leg vel P13 plat naast de bak, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"]
+     }
+    },
+    {
+     "id": "14b",
+     "soort": "plaatsen",
+     "zin": "Vouw vel P13 losjes voor en laat het in de opening zakken.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"]
+     }
+    },
+    {
+     "id": "14c",
+     "soort": "aandrukken",
+     "zin": "Strijk vel P13 glad op de bodem.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"]
+     }
+    },
+    {
+     "id": "14d",
+     "soort": "aandrukken",
+     "zin": "Druk de korte wand van vel P13 aan tegen de wand.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"]
+     }
+    },
+    {
+     "id": "14e",
+     "soort": "aandrukken",
+     "zin": "Druk de flap van vel P13 aan tegen de wand.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"]
+     }
+    },
+    {
+     "id": "14f",
+     "soort": "aandrukken",
+     "zin": "Druk de lange wand van vel P13 aan tegen de wand.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 15,
+   "id": "klaar",
+   "soort": "klaar",
+   "kop": "Klaar",
+   "uitleg": "Laat alle delen 24 uur drogen onder licht gewicht; sluit de doos pas daarna.",
+   "beelden": [
+    {
+     "id": "15a",
+     "soort": "controleren",
+     "zin": "Klaar: de doos dicht.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2", "zwenkLinks~A", "zwenkLinks~B1", "zwenkLinks~C1", "zwenkLinks~B2", "zwenkLinks~C2", "zwenkRechts~A", "zwenkRechts~B1", "zwenkRechts~C1", "zwenkRechts~B2", "zwenkRechts~C2", "zwenkLinks~ZA.voor1.1", "zwenkLinks~ZA.voor1.2", "zwenkLinks~ZA.voor1.3", "zwenkLinks~ZA.voor2.1", "zwenkLinks~ZA.voor2.2", "zwenkLinks~ZA.voor2.3", "zwenkLinks~ZA.achter1.1", "zwenkLinks~ZA.achter1.2", "zwenkLinks~ZA.achter1.3", "zwenkLinks~ZA.achter2.1", "zwenkLinks~ZA.achter2.2", "zwenkLinks~ZA.achter2.3", "zwenkRechts~ZA.voor1.1", "zwenkRechts~ZA.voor1.2", "zwenkRechts~ZA.voor1.3", "zwenkRechts~ZA.voor2.1", "zwenkRechts~ZA.voor2.2", "zwenkRechts~ZA.voor2.3", "zwenkRechts~ZA.achter1.1", "zwenkRechts~ZA.achter1.2", "zwenkRechts~ZA.achter1.3", "zwenkRechts~ZA.achter2.1", "zwenkRechts~ZA.achter2.2", "zwenkRechts~ZA.achter2.3", "zwenkLinks.arm.voor1.splitpen.doos", "zwenkLinks.arm.voor1.splitpen.bak", "zwenkLinks.arm.voor2.splitpen.doos", "zwenkLinks.arm.voor2.splitpen.bak", "zwenkLinks.arm.achter1.splitpen.doos", "zwenkLinks.arm.achter1.splitpen.bak", "zwenkLinks.arm.achter2.splitpen.doos", "zwenkLinks.arm.achter2.splitpen.bak", "zwenkRechts.arm.voor1.splitpen.doos", "zwenkRechts.arm.voor1.splitpen.bak", "zwenkRechts.arm.voor2.splitpen.doos", "zwenkRechts.arm.voor2.splitpen.bak", "zwenkRechts.arm.achter1.splitpen.doos", "zwenkRechts.arm.achter1.splitpen.bak", "zwenkRechts.arm.achter2.splitpen.doos", "zwenkRechts.arm.achter2.splitpen.bak"]
+     }
+    },
+    {
+     "id": "15b",
+     "soort": "controleren",
+     "zin": "Klaar: de doos open.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2", "zwenkLinks~A", "zwenkLinks~B1", "zwenkLinks~C1", "zwenkLinks~B2", "zwenkLinks~C2", "zwenkRechts~A", "zwenkRechts~B1", "zwenkRechts~C1", "zwenkRechts~B2", "zwenkRechts~C2", "zwenkLinks~ZA.voor1.1", "zwenkLinks~ZA.voor1.2", "zwenkLinks~ZA.voor1.3", "zwenkLinks~ZA.voor2.1", "zwenkLinks~ZA.voor2.2", "zwenkLinks~ZA.voor2.3", "zwenkLinks~ZA.achter1.1", "zwenkLinks~ZA.achter1.2", "zwenkLinks~ZA.achter1.3", "zwenkLinks~ZA.achter2.1", "zwenkLinks~ZA.achter2.2", "zwenkLinks~ZA.achter2.3", "zwenkRechts~ZA.voor1.1", "zwenkRechts~ZA.voor1.2", "zwenkRechts~ZA.voor1.3", "zwenkRechts~ZA.voor2.1", "zwenkRechts~ZA.voor2.2", "zwenkRechts~ZA.voor2.3", "zwenkRechts~ZA.achter1.1", "zwenkRechts~ZA.achter1.2", "zwenkRechts~ZA.achter1.3", "zwenkRechts~ZA.achter2.1", "zwenkRechts~ZA.achter2.2", "zwenkRechts~ZA.achter2.3", "zwenkLinks.arm.voor1.splitpen.doos", "zwenkLinks.arm.voor1.splitpen.bak", "zwenkLinks.arm.voor2.splitpen.doos", "zwenkLinks.arm.voor2.splitpen.bak", "zwenkLinks.arm.achter1.splitpen.doos", "zwenkLinks.arm.achter1.splitpen.bak", "zwenkLinks.arm.achter2.splitpen.doos", "zwenkLinks.arm.achter2.splitpen.bak", "zwenkRechts.arm.voor1.splitpen.doos", "zwenkRechts.arm.voor1.splitpen.bak", "zwenkRechts.arm.voor2.splitpen.doos", "zwenkRechts.arm.voor2.splitpen.bak", "zwenkRechts.arm.achter1.splitpen.doos", "zwenkRechts.arm.achter1.splitpen.bak", "zwenkRechts.arm.achter2.splitpen.doos", "zwenkRechts.arm.achter2.splitpen.bak"]
+     }
+    }
+   ]
+  }
+ ],
+ "beeldmodel": {
+  "hash": "ec9a2f9ca6020249",
+  "stappen": 15,
+  "beelden": 64,
+  "fouten": []
+ }
+}

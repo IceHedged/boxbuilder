@@ -640,6 +640,8 @@ describe("RP5, ZN2, ZN3: de stuklijst, de vlakken en de onderdelen", () => {
       ["bak.buiten", "bak-buiten"], ["bak.binnen", "binnen-kruis"],
       ["zwenkLinks~bak.buiten", "bak-buiten"], ["zwenkLinks~bak.binnen", "binnen-kruis"],
       ["zwenkRechts~bak.buiten", "bak-buiten"], ["zwenkRechts~bak.binnen", "binnen-kruis"],
+      // ZN2, V602 (stap E): de bekleding van de armen
+      ["arm.buiten", "vrij-plaat"],
     ]);
   });
 
@@ -647,7 +649,7 @@ describe("RP5, ZN2, ZN3: de stuklijst, de vlakken en de onderdelen", () => {
     const { onderdelen, samenvoegingen, fouten } = onderdelenVan(R);
     expect(fouten).toEqual([]);
     expect(onderdelen.map((o) => [o.id, o.soort, o.exemplaren.length])).toEqual([["bak", "bak", 1], ["zwenkbak", "bak", 2], ["arm", "plaat", 8]]);
-    expect(samenvoegingen.map((s) => [s.id, s.verbinding])).toEqual([["bakkenOpArmen", "inzet"]]);
+    expect(samenvoegingen.map((s) => [s.id, s.verbinding])).toEqual([["armenOpDoos", "splitpen"], ["bakkenOpArmen", "splitpen"]]); // V603 (stap E)
     expect(handleidingStappen(ZD, R).length).toBeGreaterThan(5);
     const vlakken = handleidingVlakken(ZD, R);
     expect(vlakken.map((v) => v.id)).toEqual(R.bekleding.map((v) => v.id));

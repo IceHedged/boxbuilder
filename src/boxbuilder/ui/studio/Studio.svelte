@@ -64,7 +64,7 @@
   import { PEN as SLUITPEN, sleepLusje, sleepSluiting } from "../../kern/bouwstenen/sluiting";
   import { MAGNEET_LIJST, magneetBlokken } from "../../kern/bouwstenen/magneet";
   import type { SleepAs } from "../../kern/ruimte";
-  import { kartonNaam, segmentNaamIn, vlakNaam, weigerTekst } from "../namen";
+  import { kartonNaam, segmentNaamIn, vlakNaam, vlakNaamKaal, weigerTekst } from "../namen";
   import Papierbibliotheek from "../Papierbibliotheek.svelte";
   import { bib, laadBibliotheek } from "../bibliotheekopslag.svelte";
   import { metBibliotheek, voegBibliotheekPapierToe, type PapierRegel } from "../../kern/papierbibliotheek";
@@ -1581,7 +1581,7 @@
     const rest = padZonderRomp(id);
     // segmentNaamIn noemt de romp zelf al ("Lade · Romp rechts · vak 1 · niveau 4"): niet nog eens ervoor
     if (cellen.some((c) => c.pad === id)) return segmentNaamIn(id, cellen, (resultaat.lades ?? []).map((l) => l.id));
-    const naam = vlakNaam(rest);
+    const naam = vlakNaamKaal(rest);
     // een vlak zonder eigen naam: alleen de romp (nooit het id)
     return naam === rest || rest === "" ? rompTekst(romp) : `${rompTekst(romp)} · ${naam}`;
   }

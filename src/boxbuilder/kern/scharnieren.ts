@@ -158,6 +158,22 @@ interface Paar {
   vel?: string;
   /** BB15: de platen staan evenwijdig tegen elkaar (D4). */
   evenwijdig?: boolean;
+  /** LO1, V596 (0.9.6): de binnenstrook van een romp van de ladetoren (platen haaks op elkaar, met de hoek binnen). */
+  hoek?: true;
+}
+
+/**
+ * 27.31, LO1, V596 (0.9.6, stap E; BB16): de binnenstrook van een romp van de ladetoren in de dichte stand: 10 mm op de
+ * wand van de romp tegen het middendeel (a, op de kant van het middendeel) en 10 mm op de binnenkant van de zijwand van
+ * het middendeel (b), vanaf zijn voorrand. Hij wordt gelegd met de romp open.
+ */
+function hoekHelften(id: string, A: Blok3D, B: Blok3D, lengte: number): [Blok3D, Blok3D] {
+  const S = STROOK_PER_KANT;
+  const teken = (A.min[0] + A.max[0]) / 2 > (B.min[0] + B.max[0]) / 2 ? 1 : -1;
+  const binnen = teken > 0 ? B.max[0] : B.min[0];
+  const m = (A.min[1] + A.max[1]) / 2;
+  const blok = (volgt: string, x: [number, number], z: [number, number]): Blok3D => ({ id: `${id}:${volgt}`, code: "scharnier", groep: "scharnier-binnen", materiaal: "papier", min: [Math.min(...x), m - lengte / 2, z[0]], max: [Math.max(...x), m + lengte / 2, z[1]], volgt });
+  return [blok(A.id, [binnen, binnen + teken * S], [A.min[2] - DIKTE, A.min[2]]), blok(B.id, [binnen, binnen + teken * DIKTE], [B.max[2] - S, B.max[2]])];
 }
 
 /** BB15: twee platen met dezelfde dunne as die met een groot vlak tegen elkaar liggen. */
@@ -233,7 +249,7 @@ function maak(p: Paar, blokPerId: Map<string, Blok3D>, midden: Vec3, beweging: S
     ...(draai ? { draai: draai.id } : {}),
     ...(p.spleet !== undefined ? { spleet: p.spleet } : {}),
     ...(p.evenwijdig ? { evenwijdig: true } : {}),
-    stroken: p.evenwijdig ? evenwijdigeHelften(id, A, B, as, p.zijde, p.lengte) : [halveStrook(`${id}:${p.a}`, A, as, p.breedte, p.lengte, p.zijde, midden, p.spleet, p.op?.[0], p.vel), halveStrook(`${id}:${p.b}`, B, as, p.breedte, p.lengte, p.zijde, midden, p.spleet, p.op?.[1], p.vel)],
+    stroken: p.hoek ? hoekHelften(id, A, B, p.lengte) : p.evenwijdig ? evenwijdigeHelften(id, A, B, as, p.zijde, p.lengte) : [halveStrook(`${id}:${p.a}`, A, as, p.breedte, p.lengte, p.zijde, midden, p.spleet, p.op?.[0], p.vel), halveStrook(`${id}:${p.b}`, B, as, p.breedte, p.lengte, p.zijde, midden, p.spleet, p.op?.[1], p.vel)],
   };
 }
 
@@ -354,6 +370,10 @@ function strookParen(vlak: Bekledingsvlak, blokken: Blok3D[], beweging: Scharnie
     if (eigen) {
       const [pa, pb] = eigen[i] ?? [];
       if (pa && pb && karton.some((x) => x.id === pa) && karton.some((x) => x.id === pb)) paren.push({ a: pa, b: pb, zijde: "buiten", ...maat, spleet: Math.max(0, maat.breedte - 2 * STROOK_PER_KANT), apart: true, vlak: vlak.id, stap: vlak.stap, draai: s });
+      // LO1, V596 (0.9.6, stap E; BB16): de binnenstrook, met zijn eigen twee platen (het recept van BB15: 10 op elk vlak)
+      const [qa, qb] = vlak.extra?.strookBinnen?.[i] ?? [];
+      const binnen = maten[i + eigen.length];
+      if (qa && qb && binnen && karton.some((x) => x.id === qa) && karton.some((x) => x.id === qb)) paren.push({ a: qa, b: qb, zijde: "binnen", ...binnen, apart: true, vlak: vlak.id, stap: vlak.stap, draai: s, evenwijdig: true, hoek: true });
       return;
     }
     const a = dichtst(karton.filter((b) => bewegend.has(b.id)));

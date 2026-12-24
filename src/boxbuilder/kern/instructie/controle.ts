@@ -4,18 +4,18 @@ import { overElkaar, paneelVanPijl } from "./pijlnummers";
 import { VOUWSOORT } from "../bekleding/vouwreeks";
 import type { Bekledingsvlak } from "../bekleding/vlakken";
 import { handleidingBlokken, type HStap } from "../handleiding";
-import { onderdelenVan, type Onderdeel, type Samenvoeging } from "../onderdelen";
+import { naPlakken, onderdelenVan, type Onderdeel, type Samenvoeging } from "../onderdelen";
 import { hoekenVan, matPunt, omhulling, schuifMat, transformeer, type Blok3D, type Vec3 } from "../ruimte";
 import { standVan } from "../stand";
 import type { TemplateResultaat } from "../templates";
-import { KIJK_MAT, projecteer, vlakkenVan } from "../zicht";
+import { KIJK_MAT, projecteer } from "../zicht";
 import { afstandTotVeelhoek, LOEP_DEEL, maatOpPapier, tekenGebied, VUL_MIN } from "./camera";
 import { gebruiktInBeelden, isProefZin, legendaInhoud, vouwkartonMateriaal, type Beeld, type BeeldMaat, type Beeldmodel, type StapBeelden, type Tekst } from "./handeling";
 import { HERZIEN_085 } from "../herzien";
 import { deltaE, KLEUR } from "./kleur";
 import { eindRichting } from "./vouw";
 import { doorsnedeOppervlak, doos, kruisMetInkeping, lichaam, overlapMetDozen, overlapVolume } from "./geometrie";
-import { dot, inCamera, orakel, orakelStukken, veelhoekenVan, eigenKarton, teZien, zichtbaarKarton, zichtDeel, type Stuk, type Veelhoek } from "./raster";
+import { dot, inCamera, orakel, orakelStukken, veelhoekenVan, eigenKarton, teZien, vlakkenEenKeer, zichtbaarKarton, doelZicht, type Stuk, type Veelhoek } from "./raster";
 import { gedekteVlakken, maatVan, vlakOnderPaneel, type Staat } from "./werkstuk";
 
 export type BcCode = "BC1" | "BC2" | "BC3" | "BC4" | "BC5" | "BC6" | "BC7" | "BC8" | "BC9" | "BC10" | "BC11" | "BC12" | "BC13" | "BC14" | "BC15";
@@ -62,7 +62,7 @@ function doelVan(b: Beeld): (v: Veelhoek) => boolean {
 export function bc2(m: Beeldmodel, grens = 0.6): string[] {
   const uit: string[] = [];
   for (const s of m.stappen) {
-    const zicht = s.beelden.map((b) => (heeftDoel(b) ? zichtDeel(veelhoekenVan(b), doelVan(b), b.camera) : 1));
+    const zicht = s.beelden.map((b) => (heeftDoel(b) ? doelZicht(b, doelVan(b), false) : 1));
     s.beelden.forEach((b, i) => {
       if (zicht[i]! >= grens) return;
       // KH4: een beeld "van achter" met dezelfde handeling (het volgende beeld)
@@ -268,7 +268,7 @@ export function bc9(m: Beeldmodel, ctx: Pick<ControleContext, "staat">): string[
       let mis = 0;
       for (const d of b.delen) {
         const eigen = new Map((d.bekleed ?? []).map((x) => [x.index, x.materiaal]));
-        for (const v of vlakkenVan(d.blok)) {
+        for (const v of vlakkenEenKeer(d.blok)) {
           const want = voor.materiaal.get(`${d.blok.id}#${v.index}`);
           if (!want) continue;
           const heeft = eigen.get(v.index);
@@ -335,6 +335,16 @@ export function werkstukPerStap(stappen: HStap[], onderdelen: Onderdeel[], samen
     } else if (s.samenvoeging) {
       const sv = samen.find((x) => x.id === s.samenvoeging);
       if (!sv) continue;
+      // H27.31, SI3, V606 (0.9.6, stap E): een etiketvak plakken: de borden van deze stap zitten vast aan hun drager; de
+      // andere borden van dezelfde soort (op een andere frontplaat) niet
+      if (sv.plakt) {
+        const gast = perId.get(sv.delen[0]!)!;
+        const vast = [...(groep.get(gast.id) ?? [gast.id])].flatMap((d) => (sv.plakt!.soort === "etiketvak" ? [...eerste(perId.get(d)!)] : (perId.get(d)?.blokken ?? [])));
+        ids = [...vast, ...sv.plakt.exemplaren.filter((e) => vast.includes(e.drager)).flatMap((e) => e.blokken)];
+        perId.set(gast.id, naPlakken([gast], sv)[0]!);
+        uit.set(s.nummer, new Set(ids.filter((id) => na.has(id))));
+        continue;
+      }
       const inzet = sv.eerst && perId.get(sv.delen.at(-1)!)?.gastheer;
       if (inzet) {
         const gast = perId.get(sv.delen[0]!)!;
@@ -460,8 +470,8 @@ function nabij(a: Blok3D, b: Blok3D): { m: Vec3; d: number } {
 
 /** Ligt een dun blok (strook) met een zijde op een zijde van een plaat (binnen tol)? */
 function ligtOp(strook: Blok3D, plaat: Blok3D, tol: number): boolean {
-  const vs = vlakkenVan(strook);
-  const vp = vlakkenVan(plaat);
+  const vs = vlakkenEenKeer(strook);
+  const vp = vlakkenEenKeer(plaat);
   for (const a of vs) for (const b of vp) {
     if (dot(a.normaal, b.normaal) > -0.999) continue;
     const ca = dot(b.normaal, a.punten[0]!);
@@ -650,8 +660,7 @@ export function bc2b(m: Beeldmodel, grens = 0.6): string[] {
   for (const s of m.stappen) {
     const zicht = s.beelden.map((b) => {
       if (!heeftDoel(b) || b.soort === "snijden") return 1;
-      const doel = doelVan(b);
-      return zichtDeel(veelhoekenVan(b).map((v) => (doel(v) ? v : { ...v, geest: false })), doel, b.camera);
+      return doelZicht(b, doelVan(b), true);
     });
     s.beelden.forEach((b, i) => {
       if (zicht[i]! >= grens || b.vanAchter) return;
@@ -676,11 +685,10 @@ export function bc2c(m: Beeldmodel, grens = 0.6): string[] {
   const uit: string[] = [];
   for (const s of m.stappen) {
     // (de metingen van BC2 en BC2b, ongewijzigd)
-    const z2 = s.beelden.map((b) => (heeftDoel(b) ? zichtDeel(veelhoekenVan(b), doelVan(b), b.camera) : 1));
+    const z2 = s.beelden.map((b) => (heeftDoel(b) ? doelZicht(b, doelVan(b), false) : 1));
     const z2b = s.beelden.map((b) => {
       if (!heeftDoel(b) || b.soort === "snijden") return 1;
-      const doel = doelVan(b);
-      return zichtDeel(veelhoekenVan(b).map((v) => (doel(v) ? v : { ...v, geest: false })), doel, b.camera);
+      return doelZicht(b, doelVan(b), true);
     });
     s.beelden.forEach((b, i) => {
       const volgende = s.beelden[i + 1];
@@ -843,7 +851,7 @@ function opBlokken(p: Vec3[], blokken: Blok3D[], alleenGroot = false, gaten: Vec
   // VN3 (stap J): een paneel met een gat (de spiegel van een venster) ligt op een plaat met een gat, die uit stukken
   // bestaat: het paneel buiten zijn gat telt tegen alle zijvlakken van de doelplaten in zijn vlak samen
   if (gaten.length) {
-    const vlakken = blokken.flatMap((b) => vlakkenVan(b)).filter((v) => Math.abs(dot(v.normaal, n)) >= 0.999 && Math.abs(dot(n, p[0]!) - dot(n, v.punten[0]!)) <= 0.5).map((v) => v.punten.map(plat));
+    const vlakken = blokken.flatMap((b) => vlakkenEenKeer(b)).filter((v) => Math.abs(dot(v.normaal, n)) >= 0.999 && Math.abs(dot(n, p[0]!) - dot(n, v.punten[0]!)) <= 0.5).map((v) => v.punten.map(plat));
     const gat = gaten.map((g) => g.map(plat));
     const xs = paneel.map((q) => q[0]);
     const ys = paneel.map((q) => q[1]);
@@ -866,7 +874,7 @@ function opBlokken(p: Vec3[], blokken: Blok3D[], alleenGroot = false, gaten: Vec
     return inP ? beide / inP : 1;
   }
   for (const b of blokken) {
-    const vl = vlakkenVan(b);
+    const vl = vlakkenEenKeer(b);
     // (alleenGroot: een kopse rand van 2 mm is geen zijde waar een vel op ligt)
     const max = alleenGroot ? Math.max(...vl.map((v) => oppervlak3(v.punten))) : 0;
     for (const v of vl) {
@@ -929,8 +937,8 @@ export function bc19(m: Beeldmodel, grens = 0.95): string[] {
       else if (doel.length > 1 && !groot.doelEen) {
         // H30, OP7 (stap I): de blokken van een plaat met een gat (`stuk`) zijn samen één doelplaat
         const platen = new Map<string, Blok3D[]>();
-        // H27.27, BE5 (0.9.4): de gelijmde lagen van een plateau zijn samen één doelplaat
-        const plaatVan = (z: Blok3D) => (z.groep === "plateau" ? (z.stuk ?? z.id).replace(/\.laag\d+/, ".lagen") : (z.stuk ?? z.id));
+        // H27.27, BE5 (0.9.4): de gelijmde lagen van een plateau zijn samen één doelplaat; ZN2, V602 (0.9.6): die van een arm ook
+        const plaatVan = (z: Blok3D) => (z.groep === "plateau" ? (z.stuk ?? z.id).replace(/\.laag\d+/, ".lagen") : z.groep === "arm" ? z.id.replace(/\.\d+$/, ".lagen") : (z.stuk ?? z.id));
         for (const z of doel) platen.set(plaatVan(z), [...(platen.get(plaatVan(z)) ?? []), z]);
         const mist = [...platen].filter(([, zs]) => !panelen.some((p) => opBlokken(p.punten, zs, true) >= 0.5)).map(([id]) => id);
         if (mist.length) uit.push(`${fmt(b)}: vel ${vel} ligt niet op ${mist.join(", ")} (doel: ${groot.doel!.join(", ")})`);
@@ -942,7 +950,7 @@ export function bc19(m: Beeldmodel, grens = 0.95): string[] {
 
 /** BC20: het zijvlak van een plaat waar een strookhelft op ligt. */
 function vlakOnder(strook: Blok3D, plaat: Blok3D): number | undefined {
-  for (const a of vlakkenVan(strook)) for (const f of vlakkenVan(plaat)) {
+  for (const a of vlakkenEenKeer(strook)) for (const f of vlakkenEenKeer(plaat)) {
     if (dot(a.normaal, f.normaal) > -0.999) continue;
     if (Math.abs(dot(f.normaal, a.punten[0]!) - dot(f.normaal, f.punten[0]!)) > 0.6) continue;
     if (doorsnedeOppervlak(a.punten, f.punten, f.normaal) > 1) return f.index;
@@ -1019,7 +1027,7 @@ export function bc23(m: Beeldmodel): string[] {
 /** BC27: wat de controle nodig heeft om te weten wat vastzit. */
 export interface VastGegevens {
   onderdelen: Pick<Onderdeel, "id" | "soort" | "blokken">[];
-  samenvoegingen: Pick<Samenvoeging, "id" | "delen" | "verbinding">[];
+  samenvoegingen: Pick<Samenvoeging, "id" | "delen" | "verbinding" | "plakt">[];
   /** De blokken in de gesloten stand. */
   dicht: Blok3D[];
   /** De blokken die om een scharnier draaien. */
@@ -1063,7 +1071,9 @@ export function bc27(m: Beeldmodel, g: VastGegevens, tol = 1): string[] {
       for (const x of los) uit.push(`${fmt(b)}: ${x} zitten vast aan elkaar, maar staan los van elkaar`);
     }
     const sv = g.samenvoegingen.find((x) => s.id === `samen.${x.id}`);
-    if (sv && (sv.verbinding === "lijm" || sv.verbinding === "inzet")) {
+    // SI3, V606 (0.9.6, stap E): een geplakt bord hoort bij zijn drager (dezelfde soort kan op meer frontplaten zitten)
+    if (sv?.plakt) for (const e of sv.plakt.exemplaren) for (const id of e.blokken) van.set(id, van.get(e.drager) ?? sv.delen[0]!);
+    else if (sv && (sv.verbinding === "lijm" || sv.verbinding === "inzet")) {
       const w = wortel(sv.delen[0]!);
       for (const d of sv.delen.slice(1)) groep.set(wortel(d), w);
     }
@@ -1093,7 +1103,7 @@ const LOS: ReadonlySet<string> = new Set(["kast", "schotten", "steun", "plaat", 
  * vastzit (lijm, inzet of linnen; niet een schuifverbinding) in elk beeld. Losse platen en een kast tellen niet als
  * het onderdeel van de stap.
  */
-export function bc30(m: Beeldmodel, g: { onderdelen: Pick<Onderdeel, "id" | "soort" | "blokken">[]; samenvoegingen: Pick<Samenvoeging, "id" | "delen" | "verbinding">[]; stappen: Pick<HStap, "nummer" | "soort" | "onderdeel">[]; karton: ReadonlySet<string> }): string[] {
+export function bc30(m: Beeldmodel, g: { onderdelen: Pick<Onderdeel, "id" | "soort" | "blokken">[]; samenvoegingen: Pick<Samenvoeging, "id" | "delen" | "verbinding" | "plakt">[]; stappen: Pick<HStap, "nummer" | "soort" | "onderdeel">[]; karton: ReadonlySet<string> }): string[] {
   const uit: string[] = [];
   const groep = new Map(g.onderdelen.map((x) => [x.id, x.id]));
   const wortel = (id: string): string => (groep.get(id) === id || !groep.has(id) ? id : wortel(groep.get(id)!));
@@ -1113,7 +1123,8 @@ export function bc30(m: Beeldmodel, g: { onderdelen: Pick<Onderdeel, "id" | "soo
       }
     }
     const sv = g.samenvoegingen.find((x) => s.id === `samen.${x.id}`);
-    if (sv && sv.verbinding !== "schuif") {
+    // SI3, V606 (0.9.6, stap E): een geplakt bord zit vast aan zijn drager, niet aan de andere dragers van dezelfde soort bord
+    if (sv && sv.verbinding !== "schuif" && !(sv.plakt && g.samenvoegingen.filter((y) => y.delen.at(-1) === sv.delen.at(-1)).length > 1)) {
       const w = wortel(sv.delen[0]!);
       for (const d of sv.delen.slice(1)) groep.set(wortel(d), w);
     }
@@ -1129,15 +1140,28 @@ export function bc30(m: Beeldmodel, g: { onderdelen: Pick<Onderdeel, "id" | "soo
  */
 export function bc31(m: Beeldmodel): string[] {
   const uit: string[] = [];
+  // RS5, V617 (0.9.6, stap F): de hoekpunten van elk blok één keer (veel beelden delen hun blokken)
+  const klaar = new WeakMap<Blok3D, Vec3[]>();
+  const hoekpunten = (b: Blok3D): Vec3[] => {
+    let p = klaar.get(b);
+    if (!p) klaar.set(b, (p = vlakkenEenKeer(b).flatMap((v) => v.punten)));
+    return p;
+  };
   for (const b of alleBeelden(m)) {
     if (b.vanAchter || b.fout) continue;
     const los = new Set(b.beweging?.actie ?? []);
     // 27.31, SI2 (0.9.6, V537): de voetjes tellen mee, ook gekochte: de doos staat op de voetjes (de grens blijft 100 mm²)
     const karton = b.delen.filter((d) => ((d.blok.materiaal === "karton" && !d.blok.volgt) || d.blok.groep === "voetje") && !d.geest && !los.has(d.blok.id));
     if (!karton.length) continue;
-    const punten = karton.flatMap((d) => vlakkenVan(d.vol ?? d.blok).flatMap((v) => v.punten));
+    const punten = karton.flatMap((d) => hoekpunten(d.vol ?? d.blok));
     const laag = Math.min(...punten.map((p) => p[1]));
-    const onder = punten.filter((p) => p[1] < laag + 0.5);
+    // (elk punt van een blok hoort bij drie vlakken: één keer, op de plaats van het eerste; de verste twee blijven dezelfde)
+    const al = new Set<string>();
+    const onder = punten.filter((p) => {
+      if (p[1] >= laag + 0.5) return false;
+      const k = `${p[0]},${p[2]}`;
+      return !al.has(k) && !!al.add(k);
+    });
     // (de omhullende rechthoek van de laagste punten langs hun langste richting: lengte × breedte)
     let ver: [Vec3, Vec3, number] = [onder[0]!, onder[0]!, 0];
     for (const p of onder) for (const q of onder) {
@@ -1150,10 +1174,10 @@ export function bc31(m: Beeldmodel): string[] {
     const vel = b.papier.filter((p) => p.actie && p.lijm && !p.geest);
     if (b.soort === "lijmen" && vel.length) {
       const ys = vel.flatMap((p) => p.punten.map((q) => q[1]));
-      const laagAlles = Math.min(...b.delen.filter((d) => d.blok.materiaal === "karton" && !d.geest).flatMap((d) => vlakkenVan(d.vol ?? d.blok).flatMap((v) => v.punten.map((q) => q[1]))));
+      const laagAlles = Math.min(...b.delen.filter((d) => d.blok.materiaal === "karton" && !d.geest).flatMap((d) => hoekpunten(d.vol ?? d.blok).map((q) => q[1])));
       if (Math.max(...ys) - Math.min(...ys) <= 0.5 && Math.abs(Math.min(...ys) - laagAlles) > 6) uit.push(`${fmt(b)}: het platte vel ligt ${Math.round(Math.min(...ys) - laagAlles)} mm boven de tafel`);
     }
-    if (lengte * breedte < 100) uit.push(`${fmt(b)}: het werkstuk staat op een ${lengte < 5 ? "punt" : "rand"} (${[...new Set(karton.filter((d) => vlakkenVan(d.vol ?? d.blok).some((v) => v.punten.some((p) => p[1] < laag + 0.5))).map((d) => d.blok.code || d.blok.id))].join(", ")})`);
+    if (lengte * breedte < 100) uit.push(`${fmt(b)}: het werkstuk staat op een ${lengte < 5 ? "punt" : "rand"} (${[...new Set(karton.filter((d) => vlakkenEenKeer(d.vol ?? d.blok).some((v) => v.punten.some((p) => p[1] < laag + 0.5))).map((d) => d.blok.code || d.blok.id))].join(", ")})`);
   }
   return uit;
 }
@@ -1507,10 +1531,10 @@ export function bc41(m: Beeldmodel): string[] {
     const lijnen = vouwen.flatMap((v) => [[v.van, v.naar] as [Vec3, Vec3], ...(v.extra ?? [])]);
     // een vel om de rand van een bord ligt de dikte van het bord naast zijn vouwlijn (schuin over de rand: × √2)
     const dikte = Math.max(2, ...b.delen.filter((d) => d.blok.materiaal === "karton").map((d) => Math.min(...[0, 1, 2].map((i) => d.blok.max[i]! - d.blok.min[i]!))));
-    // H27.27, BE5 (0.9.4): de gelijmde lagen van een plateau zijn één bord van n × t
+    // H27.27, BE5 (0.9.4): de gelijmde lagen van een plateau zijn één bord van n × t; ZN2, V602 (0.9.6): die van een arm ook
     const lagen = new Map<string, [number, number]>();
-    for (const d of b.delen) if (d.blok.groep === "plateau") {
-      const k = d.blok.id.replace(/\.laag\d+(-v\d+)?/, "");
+    for (const d of b.delen) if (d.blok.groep === "plateau" || d.blok.groep === "arm") {
+      const k = d.blok.groep === "arm" ? d.blok.id.replace(/\.\d+$/, "") : d.blok.id.replace(/\.laag\d+(-v\d+)?/, "");
       const [lo, hi] = lagen.get(k) ?? [Infinity, -Infinity];
       lagen.set(k, [Math.min(lo, d.blok.min[1]), Math.max(hi, d.blok.max[1])]);
     }

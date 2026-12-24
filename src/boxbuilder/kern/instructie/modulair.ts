@@ -26,7 +26,7 @@ function naast(delen: Blok3D[], werkstuk: Blok3D[]): Blok3D[] {
 }
 
 /** HM7 c: het symbool drogen van de stap. */
-const drogen = (c: ReceptContext): BeeldSymbool[] => (c.stap.drogen ? [{ soort: "drogen", tekst: c.stap.drogen.sleutel === "drogen.kort" ? "10 min" : "24 u" }] : []);
+const drogen = (c: ReceptContext): BeeldSymbool[] => (c.stap.drogen ? [{ soort: "drogen", tekst: c.stap.drogen.sleutel.startsWith("drogen.kort") ? "10 min" : "24 u" }] : []);
 
 /** De as waarlangs een steun ligt: langs de achter- en voorwand (x) of langs de zijwanden (z). */
 const langsX = (x: SteunPlaats) => x.zijde === "achter" || x.zijde === "voor";

@@ -87,6 +87,19 @@ class Bouw {
     return this.doos((b) => b.groep === "schot" && (b.segment ?? "bak") === "bak");
   }
 
+  /** 27.31 (0.9.6): de basis toren (TO1) en de basis ladetoren (LO1) van een modulaire doos. */
+  get isToren(): boolean {
+    return !!this.r.modulair?.toren;
+  }
+  get isLadetoren(): boolean {
+    return !!this.r.modulair?.ladetoren;
+  }
+
+  /** H17, TO1: bak i van een Bakkentoren, of de bak in laag i van een modulaire toren (zijn eigen wanden, zonder inhoud). */
+  laag(i: number): Doos | null {
+    return this.groep(`bak${i}`) ?? this.doos((b) => b.groep === "bak" && b.segment === `laag${i}`);
+  }
+
   alles(): Doos | null {
     return this.doos(() => true);
   }
@@ -159,6 +172,20 @@ function bakMaten(b: Bouw, bodem = "A", wand = "B1") {
 const PER_TEMPLATE: Record<string, (b: Bouw) => void> = {
   // H27, MA2 (bouwplan 0.8.5): de basisdoos van de modulaire doos heeft de maatlijnen van O1 (bak) of O2 (scharnierdoos)
   modulair: (b) => {
+    // TO1 (0.9.6, stap F): een toren heeft de invoer en de maatlijnen van de Bakkentoren (H17.2)
+    if (b.isToren) return PER_TEMPLATE.bakkentoren!(b);
+    // LO1 (0.9.6, stap F): de romp staat dicht een kwartslag gedraaid: Li (de breedte van het front) loopt langs z, Wi
+    // (de diepte) langs x
+    if (b.isLadetoren) {
+      const bin = b.binnen("A", "B1");
+      b.rand("Li", bin, 2);
+      b.rand("Wi", bin, 0);
+      b.rand("Hi", bin, 1);
+      const schot = b.schotVanDoos();
+      if (schot) b.rand("hs", schot, 1);
+      else b.vanaf("hs", bin ? [(bin.min[0] + bin.max[0]) / 2, bin.min[1], (bin.min[2] + bin.max[2]) / 2] : null, 1);
+      return;
+    }
     if (b.groep("kast")) PER_TEMPLATE.o2!(b);
     else PER_TEMPLATE.o1!(b);
     // MG17 (bouwplan 0.8.7): de basis magneet heeft ook de hoogte van de voorklep K4 (zoals de Magneetdoos, MG15)
@@ -237,18 +264,18 @@ const PER_TEMPLATE: Record<string, (b: Bouw) => void> = {
   bakkentoren: (b) => {
     const toren = b.groep("helft") ?? b.alles();
     b.rand("H", toren, 1);
-    const bak1 = b.groep("bak1");
-    const bodem = b.blok("L1A");
+    const bak1 = b.laag(1);
+    const bodem = b.blok("L1A") ?? b.blok("laag1~A");
     const vloer: Vec3 | null = bak1 && bodem ? [(bak1.min[0] + bak1.max[0]) / 2, bodem.max[1], bak1.max[2]] : null;
     b.midden("Ab", vloer, 0);
     b.midden("Db", bak1 && bodem ? [bak1.max[0], bodem.max[1], (bak1.min[2] + bak1.max[2]) / 2] : null, 2);
     b.rand("hb", bak1, 1);
-    b.punt("n", boven(b.groep(`bak${b.waarde("n") ?? 1}`)));
+    b.punt("n", boven(b.laag(b.waarde("n") ?? 1)));
     b.vanaf("vo", toren && bak1 ? [toren.max[0], bak1.min[1], toren.max[2]] : null, 1, -1);
-    const laatste = b.groep(`bak${b.waarde("n") ?? 1}`);
+    const laatste = b.laag(b.waarde("n") ?? 1);
     b.vanaf("vb", toren && laatste ? [toren.max[0], laatste.max[1], toren.max[2]] : null, 1);
     b.vanaf("c", bak1 ? [bak1.max[0], bak1.max[1], 0] : null, 0);
-    const bak2 = b.groep("bak2");
+    const bak2 = b.laag(2);
     b.vanaf("v", bak1 && bak2 ? [bak1.max[0], bak1.max[1], bak1.max[2]] : null, 1);
     const deksel = b.groep("deksel");
     b.vanaf("hd", deksel ? [deksel.max[0], deksel.max[1], deksel.max[2]] : null, 1, -1, "KA");

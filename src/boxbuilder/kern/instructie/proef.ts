@@ -10,6 +10,8 @@ import type { Tekst } from "./handeling";
 import { metZichtGeheugen, veelhoekenVan } from "./raster";
 import { maakBeeldmodel } from "./stappen";
 import { metNummers, type ModelDeel } from "./rompen";
+import { losseRompen } from "../modulair/romp-los";
+import { padInRomp } from "../modulair/rompen";
 
 /** Wat de proef van de tekenlaag nodig heeft (de kern kent geen SVG): de zin als tekst, de volgorde van de vlakken, en het aantal regels van een zin. */
 export interface ProefHulp {
@@ -127,7 +129,14 @@ export interface Oordeel {
  * MU11 ("een klik kiest de cel"): de cel van een stap. Een losse bak: de cel waarin hij staat; steunen: de cel waarvan
  * zij de hoogte dragen (ME1); schotten in een losse bak: de cel van die bak. Een stap van de basisdoos heeft geen cel.
  */
-export function celVanStap(r: TemplateResultaat, s: HStap): string | undefined {
+export function celVanStap(r: TemplateResultaat, s: HStap, o?: Ontwerp): string | undefined {
+  // RP5 (V585; 0.9.6, stap E): een stap van een romp met eigen inhoud: de cel uit haar losse doos, met het pad van de romp
+  if (s.romp !== undefined && o) {
+    const los = losseRompen(o, r).find((d) => d.id === s.romp);
+    const { romp: _romp, ...rest } = s;
+    const cel = los ? celVanStap(los.r, rest) : undefined;
+    return cel === undefined ? undefined : padInRomp(o, los!.romp, cel);
+  }
   const plan = r.modulair;
   const naam = s.onderdeel ?? s.samenvoeging;
   if (!plan || !naam) return undefined;
@@ -141,7 +150,7 @@ export function celVanStap(r: TemplateResultaat, s: HStap): string | undefined {
 }
 
 /** MT2, MU11: de fouten van de beeldproef, gesplitst in wat telt en wat bekend is; elke fout met stap, beeld en cel. */
-export function splitsBekend(ruw: Record<string, string[]>, stappen: HStap[], r: TemplateResultaat): Oordeel {
+export function splitsBekend(ruw: Record<string, string[]>, stappen: HStap[], r: TemplateResultaat, o?: Ontwerp): Oordeel {
   const perNummer = new Map(stappen.map((s) => [s.nummer, s]));
   const fouten: ProefFout[] = [];
   let bekend = 0;
@@ -153,7 +162,7 @@ export function splitsBekend(ruw: Record<string, string[]>, stappen: HStap[], r:
         bekend++;
         continue;
       }
-      const cel = stap ? celVanStap(r, stap) : undefined;
+      const cel = stap ? celVanStap(r, stap, o) : undefined;
       fouten.push({ code, tekst, ...(m ? { stap: Number(m[2]), beeld: m[1]! } : {}), ...(cel !== undefined ? { cel } : {}) });
     }
   }
@@ -169,5 +178,5 @@ export function oordeel(o: Ontwerp, r: TemplateResultaat, hulp: ProefHulp): Oord
   } catch {
     // de fout staat al in N45
   }
-  return splitsBekend(Object.fromEntries(BEELDPROEF.map((c) => [c, ruw[c] ?? []])), stappen, r);
+  return splitsBekend(Object.fromEntries(BEELDPROEF.map((c) => [c, ruw[c] ?? []])), stappen, r, o);
 }

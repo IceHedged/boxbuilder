@@ -216,6 +216,8 @@ export interface Preset {
   sluiting?: Sluiting;
   /** Bouwplan 0.9, MT55 (ronde 0.9.2; H27.23, TG2): de kale kanten met kraftpapier (V308). */
   tegenkasjeren?: string[];
+  /** 27.31, TO1 (0.9.6): `parameters` is de hele invoer; de standaardinvoer van de template komt er niet bij (een toren heeft geen Li, Wi en Hi). */
+  heleInvoer?: true;
 }
 
 export interface TemplateInfo {

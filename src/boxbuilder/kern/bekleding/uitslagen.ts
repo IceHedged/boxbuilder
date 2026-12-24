@@ -168,6 +168,9 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
         ...(v.randen.onder === "verborgen" ? { onder: "verborgen" as const } : {}),
         ...(v.openingen?.length ? { openingen: v.openingen } : {}),
         ...(v.extra?.scharnierOnder && !u ? { scharnierOnder: v.extra.scharnierOnder } : {}),
+        // LO1, V597 (0.9.6): de scharnierranden van de ladetoren (N54)
+        ...(v.extra?.scharnierBoven && !u ? { scharnierBoven: v.extra.scharnierBoven } : {}),
+        ...(v.extra?.scharnierHoek ? { scharnierHoek: v.extra.scharnierHoek } : {}),
         ...(v.extra?.klep ? { klep: { breedte: v.extra.klep.breedte, lengte: v.extra.klep.lengte, omslag: v.extra.klep.omslag } } : {}),
       };
       const laagNaam = kraag?.laag ?? laag;
@@ -333,6 +336,8 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
       if (p.boog) deel = omslag > 0 ? plaatMetBoog(deel, p.boog, p.lengte, p.breedte, omslag, t) : spiegelMetBoog(deel, p.boog, p.lengte, p.breedte);
       // H27.28, BE4 (0.9.4): een vel zonder omslag met een eigen vorm (het bedvel): de contour is de omtrek
       if (p.omtrek && omslag === 0) deel = velMetOmtrek(deel, p.omtrek, p.breedte);
+      // H27.31, ZN2, V602 (0.9.6): n gelijke platen (de armen): n gelijke vellen, elk met zijn eigen plaat
+      if ((p.aantal ?? 1) > 1) return { opties: enkel("rechthoek", Array.from({ length: p.aantal! }, (_, i) => ({ ...alsDeel(laag, deel, `plaat (${i + 1})`), ...(p.doel?.[i] ? { doel: p.doel[i]! } : {}) }))), meldingen };
       return { opties: enkel("rechthoek", [alsDeel(laag, deel, "plaat")]), meldingen };
     }
   }

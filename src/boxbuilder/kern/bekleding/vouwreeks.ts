@@ -486,7 +486,8 @@ function heleStukken(skelet: Blok3D[], zijden: VlakIndexen): { skelet: Blok3D[];
   // H27.27, BE5 (0.9.4): de lagen van een plateau zijn na het lijmen één plaat (groep "plateau", modulair/module/plateau.ts):
   // voor het bekleden één doos van n × t, met het gat van de bolle stukken (VV4) erin
   // (alleen als het vlak meer lagen raakt: het bedvel ligt op de onderste laag alleen, in de bodem van het bed)
-  const laagRe = (b: Blok3D) => (b.groep === "plateau" ? /^(.+)\.laag(\d+)(\.\d+)?(-v\d+)?$/.exec(b.id) : null);
+  // (H27.31, ZN2, V602, 0.9.6: ook de drie lagen van een arm van de zwenkniveaus: "ZA.voor1.2")
+  const laagRe = (b: Blok3D) => (b.groep === "arm" ? /^(.+)\.(\d+)$/.exec(b.id) : b.groep === "plateau" ? /^(.+)\.laag(\d+)(\.\d+)?(-v\d+)?$/.exec(b.id) : null);
   const geraakt = new Map<string, Set<string>>();
   for (const b of skelet) {
     const l = laagRe(b);
@@ -1000,7 +1001,8 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
   while (rij.length) {
     // H17.7 (STOP 2): een veelhoekig vel: het grootste paneel eerst, zodat een omslag aan zijn eigen wand hangt (lange
     // vouwlijn) en niet via het korte stukje rand van een inkeping aan de omslag van de buurwand
-    if (soort === "polygoon") rij.sort((a, b) => opp(perId.get(b)!) - opp(perId.get(a)!));
+    // H27.31, LO1, V597 (0.9.6, stap E): ook bij een stuk van de strook die op de hoek van het scharnier geknipt is
+    if (soort === "polygoon" || u.scharnierWanden) rij.sort((a, b) => opp(perId.get(b)!) - opp(perId.get(a)!));
     const eerst = soort === "kast" ? rij.findIndex((x) => vlakNet.has(x)) : -1;
     const id = eerst > 0 ? rij.splice(eerst, 1)[0]! : rij.shift()!;
     const ouder = uit.get(id)!;

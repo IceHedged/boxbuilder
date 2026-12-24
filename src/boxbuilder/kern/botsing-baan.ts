@@ -189,7 +189,11 @@ export function overlapDiepte(a: Blok3D, b: Blok3D, grens = KB5_GRENS): number {
   return diepte(lichaam(a, E), lichaam(b, E), grens);
 }
 
-const gelijk = (a: Mat, b: Mat): boolean => a === b || a.every((x, i) => Math.abs(x - b[i]!) < 1e-12);
+const gelijk = (a: Mat, b: Mat): boolean => {
+  if (a === b) return true;
+  for (let i = 0; i < 12; i++) if (!(Math.abs(a[i]! - b[i]!) < 1e-12)) return false;
+  return true;
+};
 
 /** Een stuk van de baan: van de ene stand naar de andere, met zijn naam en hoe ver het verste punt beweegt. */
 interface Baandeel {

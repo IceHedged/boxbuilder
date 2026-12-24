@@ -2,11 +2,13 @@
 // hulpen die de stappagina's (teken/stapblad.ts, H25) delen. De aftekentekeningen komen uit aftekentekening.ts.
 import { breedtePt } from "../../gedeeld/lettertype/maten";
 import { symboolSvg } from "./symbolen";
+import { lusBandVan } from "../kern/sluiting3d";
 import { hulpmiddelRegel } from "../kern/bouwstenen/magneet";
 import { plaatToevoeging } from "../kern/bouwstenen/opening";
 import type { Punt, Uitslagdeel } from "../kern/uitslag";
 import type { Tekst } from "../kern/handleiding";
 import { tafereelSvg } from "./tafereel";
+import type { Rompnamen } from "./rompnamen";
 import type { Snijregel } from "../kern/snijoverzicht";
 import type { Blok3D as KernBlok } from "../kern/ruimte";
 import type { Stuklijst as KernStuklijst } from "../kern/stuklijst";
@@ -19,6 +21,8 @@ export interface HandleidingTeksten {
   t: (sleutel: string, waarden?: Record<string, string>) => string;
   /** Getal in de schrijfwijze van de taal. */
   g: (n: number) => string;
+  /** H27.31, RP5 (0.9.6, V592): de namen van de rompen van dit ontwerp; ontbreekt bij een doos met één romp (G22). */
+  rompen?: Rompnamen | undefined;
 }
 
 /** Kleur per groep: bak, deksel, kraag, binnenbodem (papiersoort van die laag). */
@@ -108,7 +112,11 @@ export interface VouwkartonInfo {
 }
 
 /** Naam van een deel: per template mag een code een eigen naam hebben (deel.<template>.<code>). */
-export function deelNaamVan(tk: HandleidingTeksten, template: string, code: string, naam?: string): string {
+export function deelNaamVan(tk: HandleidingTeksten, template: string, code: string, naam?: string, zonderRomp = false): string {
+  // H27.31, RP5 (0.9.6, V592; O-096-24): een doos met meer rompen: de naam noemt de romp ("Klep · Bak 5"); in een stap
+  // van een romp staat zij al in de kop (`zonderRomp`)
+  const metRomp = tk.rompen?.deel(code, naam, { zonderRomp });
+  if (metRomp !== undefined) return metRomp;
   // HS9, V108 (bouwplan 0.8.7): de eigen naamsleutel van het deel gaat voor
   if (naam && tk.t(naam) !== naam) return tk.t(naam);
   const eigen = `deel.${template}.${code}`;
@@ -198,11 +206,14 @@ export function snijoverzichtPagina(naam: string, template: string, regels: Snij
     const loop = r.looprichting ? tk.t(`snijoverzicht.loop.${r.looprichting}`) : "–";
     const vel = vellen ? [...new Set(r.codes.flatMap((c) => vellen.get(c) ?? []))].sort((a, b) => a - b).join(", ") || "–" : null;
     const cellen = [r.codes.join(", "), "", `${g(r.lengte)} × ${g(r.breedte)}`, `${r.aantal}×`, g(r.dikte), ...(vel !== null ? [vel] : []), loop];
+    // H27.31, RP5 (0.9.6, stap E; V592): met meer rompen staan er meer codes en meer vellen bij één formaat: de cellen
+    // "Code" en "Vel" breken af in hun kolom, zoals de naam (één romp: zoals altijd op één regel, G22)
+    const breekCel = (i: number): string[] => (tk.rompen && (i === 0 || (vel !== null && i === 5)) ? breek(cellen[i]!, kol[i + 1]! - kol[i]! - 2.5, 2.2) : [cellen[i]!]);
     cellen.forEach((c, i) => {
-      if (c) uit.push(tekst(tx + kol[i]!, y, c, 2.2));
+      if (c) breekCel(i).forEach((d, j) => uit.push(tekst(tx + kol[i]!, y + j * 2.8, d, 2.2)));
     });
     naamRegels.forEach((n, i) => uit.push(tekst(tx + kol[1]!, y + i * 2.8, n, 2.2)));
-    y += Math.max(1, naamRegels.length) * 2.8 + 1.4;
+    y += Math.max(1, naamRegels.length, ...cellen.map((_, i) => breekCel(i).length)) * 2.8 + 1.4;
   }
   uit.push(tekst(MARGE, PAGINA.h - 5, voet, 2.5, 'fill="#555"'));
   return pagina(uit, `${naam} – ${kop}`);
@@ -297,7 +308,9 @@ export function voorbladTemplate(
   const overig: string[] = [];
   if (r.sluiting) {
     const s = r.sluiting;
-    overig.push(`${tk.t("sluiting.delen", { pen: `${g(s.pen.lengte)} × ${g(s.pen.breedte)}`, lipje: `${g(s.lipje.lengte)} × ${g(s.lipje.breedte)}`, lus: g(s.lus.breedte) })} (${s.posities.length}×)`);
+    // S5a, V618 (0.9.6): bij een naad (toren, ladetoren) ook de lengte van het band voor de lus
+    const band = lusBandVan(r);
+    overig.push(`${tk.t(band === undefined ? "sluiting.delen" : "sluiting.delenBand", { pen: `${g(s.pen.lengte)} × ${g(s.pen.breedte)}`, lipje: `${g(s.lipje.lengte)} × ${g(s.lipje.breedte)}`, lus: band === undefined ? g(s.lus.breedte) : `${g(band)} × ${g(s.lus.breedte)}` })} (${s.posities.length}×)`);
   }
   // LT5, M5: band en lint
   if (r.band?.length) overig.push(`${tk.t("resultaat.band")}:`);

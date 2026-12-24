@@ -8,6 +8,8 @@ import { BEGRIP_ICOON, begripVan, woordSleutel } from "./begrippen";
 import { rompNaam, rompVanPad } from "../kern/modulair/romp-bediening";
 import { meerRompen, rompNamen } from "../kern/modulair/rompen";
 import type { Ontwerp } from "../kern/ontwerp";
+import { rompnamen, type Rompnamen } from "../teken/rompnamen";
+import type { TemplateResultaat } from "../kern/templates";
 import { staat } from "./staat.svelte";
 
 /** RP5 (V552; 0.9.6, stap D, V580): de naam van een romp voor de gebruiker ("Bak 2", "Doos", "Zwenkbak links", "Romp rechts"). */
@@ -46,10 +48,23 @@ export function kartonNaam(groep: string, code: string): string | undefined {
 /** Het ontwerp in de Studio als het een modulaire doos met meer rompen is (toren, zwenkniveaus, ladetoren); anders null. */
 const metRompen = (): Ontwerp | null => (staat.ontwerp.template === "modulair" && meerRompen(staat.ontwerp) ? staat.ontwerp : null);
 
+/** RP5 (V592; 0.9.6, stap E): de namen met de romp erin, dezelfde als in de PDF (teken/rompnamen.ts); undefined bij één romp (G22). */
+export function namenMetRomp(r: Pick<TemplateResultaat, "blokken">): Rompnamen | undefined {
+  const o = metRompen();
+  return o ? rompnamen((sleutel, waarden) => vul(t(sleutel as Sleutel), waarden ?? {}), o, r) : undefined;
+}
+
+/** De naam van een vlak; bij meer rompen met de romp ervoor ("Bak 2 · Bak buiten", RP5, V592). */
 export function vlakNaam(id: string): string {
+  return namenMetRomp({ blokken: [] })?.vlak(id, vlakNaamKaal) ?? vlakNaamKaal(id);
+}
+
+/** De naam van een vlak zonder de romp (`id` zonder haar voorvoegsel). */
+export function vlakNaamKaal(id: string): string {
   // K14: lade2.buiten → "Lade buiten 2"; TS4: bak3.binnen → "Bak binnen 3" (bakkentoren)
-  const nr = /^(lade|bak|dekseltje|klep|deurtje|valseBodem|schuifdeksel|losseWand)(\d+)\.(.+)$/.exec(id);
-  if (nr) return `${vlakNaam(`${nr[1]}.${nr[3]}`)} ${nr[2]}`;
+  // H27.31, SI3 (0.9.6): etiketvak1.buiten → "Etiketvak 1"
+  const nr = /^(lade|bak|dekseltje|klep|deurtje|valseBodem|schuifdeksel|losseWand|etiketvak)(\d+)\.(.+)$/.exec(id);
+  if (nr) return `${vlakNaamKaal(`${nr[1]}.${nr[3]}`)} ${nr[2]}`;
   const sleutel = `vlak.${vlakZonderBlok(id)}`;
   const tekst = t(sleutel as Sleutel);
   if (tekst !== sleutel) return tekst;

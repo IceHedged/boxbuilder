@@ -122,6 +122,9 @@ export function voetjesPlaatsen(lengte: number, breedte: number, zijde: number =
   return ys.flatMap((y) => xs.map((x) => [x, y] as [number, number]));
 }
 
+/** SI2, GV3 (V607): de mal voor de plaats van de voetjes: zo breed als de afstand tot de rand (10), 60 lang. */
+export const voetjesMal = (v: Pick<VoetjesPlan, "plaatsen">): { lengte: number; breedte: number } => ({ lengte: VOETJES.mal, breedte: v.plaatsen[0]![0] });
+
 /** SI2: het plan van de voetjes in het resultaat (voor 3D, de stuklijst en, in stap E, de handleiding). */
 export interface VoetjesPlan {
   soort: "blokjes" | "gekocht";
@@ -145,8 +148,14 @@ export function etiketBord(e: Pick<Etiketvak, "venster" | "rand"> = {}): { b: nu
   return { b: r6(venster.b + 2 * rand), h: r6(venster.h + 2 * rand), venster: { b: venster.b, h: venster.h }, rand };
 }
 
-/** SI3, FP3: het vel van het bord: bekleed zoals de frontplaat, omslag 12 rondom. Standaard 94 × 69. */
-export const etiketVel = (bord: { b: number; h: number }): { lengte: number; breedte: number } => ({ lengte: r6(bord.b + 2 * ETIKET.omslag), breedte: r6(bord.h + 2 * ETIKET.omslag) });
+/**
+ * SI3, V610 (stap E): de omslag van het vel om het bord: 12, maar nooit breder dan de rand. Een bredere omslag valt aan de
+ * achterkant over het venster, en dan is het etiket niet te zien.
+ */
+export const etiketOmslag = (rand: number): number => Math.min(ETIKET.omslag, rand);
+
+/** SI3, FP3: het vel van het bord: bekleed zoals de frontplaat, omslag 12 rondom (V610). Standaard 94 × 69. */
+export const etiketVel = (bord: { b: number; h: number }, rand: number = ETIKET.rand): { lengte: number; breedte: number } => ({ lengte: r6(bord.b + 2 * etiketOmslag(rand)), breedte: r6(bord.h + 2 * etiketOmslag(rand)) });
 
 /** SI3: een etiketvak dat gebouwd wordt: op een wand van de doos of op de frontplaat van een lade. */
 export interface EtiketPlan {
@@ -322,7 +331,7 @@ export function metEtiketvakken(o: Ontwerp, r: TemplateResultaat, romp?: string)
     let soort = soorten.find((s) => s.bord.b === e.bord.b && s.bord.h === e.bord.h && s.venster.b === e.venster.b && s.venster.h === e.venster.h);
     if (!soort) {
       const k = soorten.length + 1;
-      soort = { id: `etiketvak${k}`, code: `${ETIKET_CODE}${k}`, bord: { ...e.bord, dikte: ETIKET.bord }, venster: e.venster, rand: e.rand, vel: etiketVel(e.bord), exemplaren: [] };
+      soort = { id: `etiketvak${k}`, code: `${ETIKET_CODE}${k}`, bord: { ...e.bord, dikte: ETIKET.bord }, venster: e.venster, rand: e.rand, vel: etiketVel(e.bord, e.rand), exemplaren: [] };
       soorten.push(soort);
     }
     // de assen van de wandplaat (MD15): x vanaf de linkerrand van buiten gezien, y vanaf de onderrand; de wand staat om A
@@ -356,7 +365,10 @@ export function metEtiketvakken(o: Ontwerp, r: TemplateResultaat, romp?: string)
   const bekleding: Bekledingsvlak[] = soorten.map((s) =>
     vlak(`${s.id}.buiten`, "buiten", "vrij-plaat", { Lo: s.bord.b, Wo: ETIKET.bord, Ho: s.bord.h }, s.exemplaren.map((x) => ({ id: x.blok, zijde: "buiten" as const })), "plaatBekleden", {
       randen: { boven: "omslag", onder: "omslag" },
-      extra: { t: ETIKET.bord, plaat: { lengte: s.bord.b, breedte: s.bord.h, omslag: ETIKET.omslag, gat: { x: s.rand, y: s.rand, l: s.venster.b, b: s.venster.h, diepte: ETIKET.bord } } },
+      extra: { t: ETIKET.bord, plaat: { lengte: s.bord.b, breedte: s.bord.h, omslag: etiketOmslag(s.rand), gat: { x: s.rand, y: s.rand, l: s.venster.b, b: s.venster.h, diepte: ETIKET.bord },
+        // H27.31, SI3, V606 (stap E): n gelijke borden: n gelijke vellen, elk met zijn eigen bord (zoals de armen, V602)
+        ...(s.exemplaren.length > 1 ? { aantal: s.exemplaren.length, doel: s.exemplaren.map((x) => [x.blok]) } : {}),
+      } },
     }),
   );
   // SI3, LA10: het bord op een frontplaat schuift met de lade mee (de beweging en de vrije baan, INV5 en KB5)
@@ -480,6 +492,8 @@ export function metSier(o: Ontwerp, r: TemplateResultaat, voegHulpmiddel: (lijst
         });
         if (voet.soort === "blokjes") karton = [...karton, plaat(VOETJE_CODE, voet.zijde, voet.zijde, "in", plaatsen.length * VOETJES.lagen)];
         else voegHulpmiddel(hulpmiddelen, { code: VOETJE_HULPMIDDEL, lengte: voet.zijde, breedte: voet.zijde, dikte: voet.hoogte, vorm: "schijf", aantal: plaatsen.length });
+        // SI2, GV3, V619: de mal staat ook in de stuklijst, zoals die van een ladeplank
+        voegHulpmiddel(hulpmiddelen, { code: "mal", ...voetjesMal({ plaatsen }), aantal: 1 });
         // SI2: de doos staat op de voetjes: de buitenmaat is zoveel hoger
         hoger += voet.hoogte;
         plan = { ...plan, voetjes: { soort: voet.soort, zijde: voet.zijde, hoogte: voet.hoogte, onderkant: { lengte, breedte, blok: onder.blok.id }, plaatsen, blokken: ids } };

@@ -60,6 +60,10 @@ export interface Uitslagdeel {
   volleOpening?: ("achter" | "voor" | "links" | "rechts")[];
   /** LK1, BK1 (0.9.5): de strook om drie wanden: de kant van de wand die ontbreekt (de opening van een LK-groep). */
   drieWanden?: "achter" | "voor" | "links" | "rechts";
+  /** LO1, V597 (0.9.6; N54): een stuk van de strook, geknipt op de hoek met het linnen scharnier: de hoek waar het stopt. */
+  scharnierRand?: "achter-links" | "achter-rechts";
+  /** LO1, V597: de wanden waar dit stuk op komt, van links naar rechts op het vel (voor de plaats in de handleiding). */
+  scharnierWanden?: ("achter" | "rechts" | "voor" | "links")[];
   /** H18.5, N50: een punt in het basispaneel, als dat niet het grootste paneel is (de bodem van een kruis met een klep). */
   basis?: Punt;
 }
@@ -776,7 +780,7 @@ export function bouwStrook(laag: Laag, Lo: number, Wo: number, m: Maat): Uitslag
  * H2 stuk per stuk: elk vlak los. Lange wanden (B) met een zijflap aan beide kanten (A13: elke verticale
  * naad één flap, bij de lange wanden); korte wanden (C) zonder flap. Boven half V-inkeping, onder verstek.
  */
-export function bouwStukPerStuk(laag: Laag, Lo: number, Wo: number, m: Maat, zonderOnder?: "wandC"): Uitslagdeel[] {
+export function bouwStukPerStuk(laag: Laag, Lo: number, Wo: number, m: Maat, zonderOnder?: "wandC", zonderBoven?: "wandC"): Uitslagdeel[] {
   const { Ho, t, o } = m;
   const fe = flapbreedte(m);
   const rand = o + t;
@@ -785,12 +789,16 @@ export function bouwStukPerStuk(laag: Laag, Lo: number, Wo: number, m: Maat, zon
   const boven = rand + FLAP_ONDER_OMSLAG;
   const d = Math.max(0, o - t);
   const wand = (naam: "wandB" | "wandC", w: number, naden?: [Naad, Naad]): Uitslagdeel => {
-    const contour: Punt[] = [
-      { x: t, y: 0 },
-      { x: w - t, y: 0 },
-      { x: w - t, y: o },
-      { x: w, y: rand },
-    ];
+    // LO1, V597 (0.9.6; N54): aan een scharnierrand boven stopt het stuk op de bovenrand (geen omslag)
+    const kaal = naam === zonderBoven;
+    const contour: Punt[] = kaal
+      ? [{ x: 0, y: rand }, { x: w, y: rand }]
+      : [
+          { x: t, y: 0 },
+          { x: w - t, y: 0 },
+          { x: w - t, y: o },
+          { x: w, y: rand },
+        ];
     const flappen: Flap[] = [];
     const vouwlijnen: Lijn[] = [
       { van: { x: 0, y: rand }, naar: { x: w, y: rand } },
@@ -807,14 +815,14 @@ export function bouwStukPerStuk(laag: Laag, Lo: number, Wo: number, m: Maat, zon
     if (naam === zonderOnder) contour.push({ x: w, y: rib }, { x: 0, y: rib });
     else contour.push({ x: w, y: rib }, { x: w, y: rib + t }, { x: w - d, y: eind }, { x: d, y: eind }, { x: 0, y: rib + t }, { x: 0, y: rib });
     if (naden) contour.push({ x: -fe, y: rib - fe }, { x: -fe, y: boven }, { x: 0, y: boven });
-    contour.push({ x: 0, y: rand }, { x: t, y: o });
+    if (!kaal) contour.push({ x: 0, y: rand }, { x: t, y: o });
     return normaliseer({
       naam,
       laag,
       methode: "stuk",
       contour: zonderDubbel(contour),
-      vouwlijnen: voegSamen(naam === zonderOnder ? vouwlijnen.filter((l) => !(l.van.y === rib && l.naar.y === rib)) : vouwlijnen),
-      hulpvouwen: [{ van: { x: t, y: o }, naar: { x: w - t, y: o } }],
+      vouwlijnen: voegSamen(naam === zonderOnder ? vouwlijnen.filter((l) => !(l.van.y === rib && l.naar.y === rib)) : kaal ? vouwlijnen.filter((l) => !(l.van.y === rand && l.naar.y === rand)) : vouwlijnen),
+      hulpvouwen: kaal ? [] : [{ van: { x: t, y: o }, naar: { x: w - t, y: o } }],
       naDrogenSnijden: [],
       flappen,
       looprichting: "y",

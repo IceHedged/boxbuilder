@@ -1,9 +1,10 @@
 // H20.4 (plan 0.6, OD1–OD4, N12): elk ontwerp bestaat uit onderdelen die los gebouwd, bekleed en getekend
 // worden, en samenvoegingen. Elk blok (ook sluiting, lusje en scharnierstrook) hoort bij precies één onderdeel.
 // Geen DOM.
+import { voetjesMal } from "./modulair/sier";
 import type { Bekledingsvlak } from "./bekleding/vlakken";
 import type { Bouwplan, OnderdeelDef as Def } from "./bouwplan";
-import { EENHEID, draaiMat, matMaal, matRichting, omhulling, schuifMat, transformeer, type Blok3D, type Mat, type Vec3 } from "./ruimte";
+import { EENHEID, draaiMat, inverseMat, matMaal, matRichting, omhulling, schuifMat, transformeer, type Blok3D, type Mat, type Vec3 } from "./ruimte";
 import { lusjeBlokken, sluitingBlokken } from "./sluiting3d";
 import type { LinnenScharnier } from "./scharnieren";
 import { templateInfo } from "./templates";
@@ -52,7 +53,8 @@ export interface SamenTekst {
   waarden?: Record<string, string>;
 }
 
-export type Verbinding = "lijm" | "linnen" | "schuif" | "inzet";
+/** H27.31, ZN3, V603 (0.9.6, stap E): "splitpen": de armen van de zwenkniveaus: door de gaten vast, zonder lijm; het draait. */
+export type Verbinding = "lijm" | "linnen" | "schuif" | "inzet" | "splitpen";
 
 export interface Samenvoeging {
   /** Tekstsleutel samen.<id>. */
@@ -97,6 +99,11 @@ export interface Samenvoeging {
    * wand; de beelden tonen de gastheer met zijn inhoud. B8: het lusje en de knop van de lade komen erna.
    */
   frontplaat?: { gastheer: string };
+  /**
+   * H27.31, SI2, SI3 (0.9.6, stap E; V606, V607): een etiketvak of de voetjes op een deel van het eerste onderdeel lijmen:
+   * per exemplaar zijn blokken en het blok waar hij op zit (`drager`). Daarna hoort hij bij dat onderdeel (`naPlakken`).
+   */
+  plakt?: { soort: "etiketvak" | "voetjes"; exemplaren: { blokken: string[]; drager: string }[] };
   /** LK1, GV3 (0.9.5): legplanken plaatsen in de modulaire doos: de mallen (lengte × hoogte) voor de hulpmiddelen van de stap. */
   mallen?: { lengte: number; breedte: number }[];
   /**
@@ -116,7 +123,26 @@ function definities(r: TemplateResultaat, bekleding: Bekledingsvlak[] = r.bekled
 
 /** Alle blokken van een ontwerp: de template, de sluiting, de lusjes en de stroken van de linnen scharnieren. */
 export function alleBlokken(r: TemplateResultaat): Blok3D[] {
-  return [...r.blokken, ...(r.sluiting ? sluitingBlokken(r) : []), ...lusjeBlokken(r), ...(r.linnenScharnieren ?? []).flatMap((s) => s.stroken)];
+  return [...sierLos(r), ...(r.sluiting ? sluitingBlokken(r) : []), ...lusjeBlokken(r), ...(r.linnenScharnieren ?? []).flatMap((s) => s.stroken)];
+}
+
+/** H27.31, SI3 (V606): de etiketvakken die een eigen onderdeel zijn; in het geheel van een doos met meer rompen niet (haar losse doos bouwt ze, RP5). */
+const eigenEtiketten = (r: TemplateResultaat) => (r.modulair?.rompDelen?.length ? [] : (r.modulair?.etiketvakken ?? []));
+
+/**
+ * H27.31, SI2, SI3 (0.9.6, stap E; V606, V607): in de handleiding zijn een etiketvak en de voetjes eigen onderdelen (los
+ * gemaakt en bekleed, daarna gelijmd): hun blokken volgen dan geen plaat. `r.blokken` (3D, de stuklijst) blijft gelijk;
+ * zonder etiketvak en zonder voetjes is dit dezelfde lijst (G22).
+ */
+function sierLos(r: TemplateResultaat): Blok3D[] {
+  const ids = new Set([...eigenEtiketten(r).flatMap((x) => x.exemplaren.map((e) => e.blok)), ...(r.modulair?.voetjes?.blokken ?? [])]);
+  if (!ids.size) return r.blokken;
+  return r.blokken.map((b) => {
+    if (!ids.has(b.id)) return b;
+    const { volgt: _v, ...rest } = b;
+    void _v;
+    return rest;
+  });
 }
 
 /** Vlak-id → binnen, buiten, binnenlinnen (BV2: fase 4) of front (na binnen). */
@@ -145,6 +171,91 @@ function frontplaatApart(r: TemplateResultaat, delen: Def[], samen: Omit<Samenvo
   delen[i] = { ...lade, bij: (b) => lade.bij(b) && !isFront(b) };
   delen.splice(i + 1, 0, { id: "frontplaat", soort: "plaat", bij: isFront, ...(lade.exemplaar ? { exemplaar: lade.exemplaar } : {}) });
   samen.push({ id: "frontOpLade", delen: ["lade", "frontplaat"], verbinding: "lijm", fase: { lade: 3, frontplaat: 7 }, voor: { lade: 5 } });
+}
+
+/**
+ * H27.31, SI2, SI3 (0.9.6, stap E; V606, V607): het etiketvak (per soort bord) en de voetjes als eigen onderdeel, met de
+ * samenvoeging die ze plakt. Een etiketvak: op de beklede wand of de beklede frontplaat, vóór elke andere samenvoeging met
+ * dat onderdeel (`eerst`: de frontplaat ligt dan nog los, de doos is nog leeg). De voetjes: als de doos buiten bekleed is
+ * (bij een kast: als de bak in de kast staat) en vóór elk los deel dat erin of erop schuift.
+ */
+function sierApart(r: TemplateResultaat, delen: Def[], samen: Omit<Samenvoeging, "scharnieren">[]): void {
+  const perId = new Map(r.blokken.map((b) => [b.id, b]));
+  const etiketten = eigenEtiketten(r);
+  const voetjes = r.modulair?.voetjes;
+  if (!etiketten.length && !voetjes) return;
+  const sier = new Set([...etiketten.flatMap((x) => x.exemplaren.map((e) => e.blok)), ...(voetjes?.blokken ?? [])]);
+  // (elk ander onderdeel laat deze blokken aan hun eigen onderdeel)
+  delen.forEach((d, i) => (delen[i] = { ...d, bij: (b) => !sier.has(b.id) && d.bij(b) }));
+  const gastVan = (id: string) => delen.find((d) => d.bij(perId.get(id)!));
+  for (const x of etiketten) {
+    const ids = x.exemplaren.map((e) => e.blok);
+    const groepen = new Map<string, { gast: Def; code: string; exemplaren: { blokken: string[]; drager: string }[] }>();
+    for (const e of x.exemplaren) {
+      const gast = gastVan(e.volgt);
+      if (!gast) continue;
+      const [b, d] = [perId.get(e.blok)!, perId.get(e.volgt)!];
+      // SI3: per wand één stap; gelijke frontplaten met het bord op dezelfde plaats samen (× n, HL8)
+      const plaats = [0, 1, 2].map((i) => (b.min[i]! - d.min[i]!).toFixed(1)).join();
+      const sleutel = e.op === "frontplaat" ? `${gast.id}|${plaats}` : `${gast.id}|${e.kant}`;
+      // (de naam van de wand zoals de tekening: het id als dat met de code begint, TS3)
+      const code = d.stuk ?? (d.id.startsWith(d.code) ? d.id : d.code);
+      const g = groepen.get(sleutel) ?? { gast, code: e.op === "frontplaat" ? d.code : code, exemplaren: [] };
+      g.exemplaren.push({ blokken: [e.blok], drager: e.volgt });
+      groepen.set(sleutel, g);
+    }
+    const lijst = [...groepen.values()];
+    if (!lijst.length) continue;
+    const na = Math.max(...lijst.map((g) => delen.indexOf(g.gast)));
+    delen.splice(na + 1, 0, { id: x.id, soort: "plaat", bij: (b) => ids.includes(b.id), exemplaar: (b) => b.id, ...(etiketten.length === 1 ? { naam: "onderdeel.etiketvak" } : {}), lid: "lid.etiketvak" });
+    lijst.forEach((g, i) =>
+      samen.push({
+        id: `etiketvakPlakken.${x.id}${lijst.length > 1 ? `.${i + 1}` : ""}`,
+        delen: [g.gast.id, x.id],
+        verbinding: "lijm",
+        eerst: true,
+        plakt: { soort: "etiketvak", exemplaren: g.exemplaren },
+        kop: { sleutel: "samen.etiketvakPlakken.kop", waarden: { code: x.code, op: g.code } },
+        uitleg: { sleutel: "samen.etiketvakPlakken.uitleg" },
+      }),
+    );
+  }
+  if (voetjes) {
+    const drager = voetjes.onderkant.blok;
+    const gast = gastVan(drager);
+    if (!gast) return;
+    const n = voetjes.plaatsen.length;
+    const per = voetjes.blokken.length / n;
+    const exemplaren = Array.from({ length: n }, (_, i) => voetjes.blokken.slice(i * per, (i + 1) * per));
+    delen.push({ id: "voetjes", soort: "plaat", bij: (b) => voetjes.blokken.includes(b.id), exemplaar: (b) => String(exemplaren.findIndex((x) => x.includes(b.id))), naam: "onderdeel.voetjes", lid: "lid.voetjes" });
+    // SI2: na het lijmen van de bak op de kast (scharnier, magneet); de basis zwenk: als de bakken aan de armen hangen
+    const vast = samen.filter((s) => s.delen.includes(gast.id) && ((s.verbinding === "lijm" && !s.plakt && !s.klep && !s.dek) || s.verbinding === "splitpen")).map((s) => s.id);
+    const id = "voetjesPlakken";
+    // (wat nodig is voor de samenvoegingen hierboven, kan niet op de voetjes wachten)
+    const eerder = new Set<string>();
+    const loop = (x: string) => {
+      if (eerder.has(x)) return;
+      eerder.add(x);
+      for (const y of samen.find((s) => s.id === x)?.na ?? []) loop(y);
+    };
+    vast.forEach(loop);
+    for (const s of samen) if (s.verbinding === "schuif" && !eerder.has(s.id) && s.delen.includes(gast.id)) s.na = [...(s.na ?? []), id];
+    samen.push({
+      id,
+      delen: [gast.id, "voetjes"],
+      verbinding: "lijm",
+      ...(vast.length ? { na: vast } : {}),
+      plakt: { soort: "voetjes", exemplaren: exemplaren.map((blokken) => ({ blokken, drager })) },
+      mallen: [voetjesMal(voetjes)],
+    });
+  }
+}
+
+/** H27.31, SI2, SI3 (V606, V607): de onderdelen nadat een etiketvak of de voetjes geplakt zijn: de blokken horen bij het exemplaar van hun drager. */
+export function naPlakken(onderdelen: Onderdeel[], s: Pick<Samenvoeging, "plakt" | "delen">): Onderdeel[] {
+  if (!s.plakt) return onderdelen;
+  const bij = (ids: string[]) => s.plakt!.exemplaren.flatMap((e) => (ids.includes(e.drager) ? e.blokken : []));
+  return onderdelen.map((x) => (x.id === s.delen[0] ? { ...x, blokken: [...x.blokken, ...bij(x.blokken)], exemplaren: x.exemplaren.map((e) => [...e, ...bij(e)]) } : x));
 }
 
 /**
@@ -265,6 +376,7 @@ export function onderdelenVan(r: TemplateResultaat, bekleding: Bekledingsvlak[] 
   const delen: (Def & { naam?: string; gastheer?: Onderdeel["gastheer"] })[] = [...def.delen];
   const samen: Omit<Samenvoeging, "scharnieren">[] = [...def.samen];
   frontplaatApart(r, delen, samen);
+  sierApart(r, delen, samen);
   const fouten: string[] = [];
   const blokken = alleBlokken(r);
   const perId = new Map(blokken.map((b) => [b.id, b]));
@@ -511,6 +623,14 @@ export function eigenBlokken(r: TemplateResultaat, o: Onderdeel, alle: Blok3D[] 
     const m = platteKast(blokken, r.linnenScharnieren ?? []);
     return opTafel(blokken.map((b) => transformeer(b, m.get(b.volgt ?? b.id) ?? EENHEID)));
   }
+  // H27.31, ZN2, V602 (0.9.6, stap E): een arm van de zwenkniveaus hangt schuin aan de doos; op de werkbank ligt hij recht
+  // en plat, met zijn buitenkant boven (de laag tegen de wand ligt onder)
+  // (de eerste arm hangt aan de voorkant: zijn buitenkant kijkt naar +z)
+  const schuin = blokken[0]?.groep === "arm" ? blokken[0].vorm?.matrix : undefined;
+  if (schuin) return kantelen(blokken.map((b) => transformeer(b, inverseMat(schuin))), [0, 0, 1]);
+  // H27.31, SI3, V606 (0.9.6, stap E): het bord van een etiketvak (1 dik) ligt op de werkbank plat, met zijn buitenkant boven
+  const etiket = eigenEtiketten(r).flatMap((x) => x.exemplaren).find((e) => e.blok === blokken[0]?.id);
+  if (etiket) return kantelen(blokken, etiket.kant === "voor" ? [0, 0, 1] : etiket.kant === "achter" ? [0, 0, -1] : etiket.kant === "rechts" ? [1, 0, 0] : [-1, 0, 0]);
   return opTafel(blokken);
 }
 

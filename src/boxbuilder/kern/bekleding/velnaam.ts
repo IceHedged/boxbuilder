@@ -7,6 +7,8 @@ export const vlakZonderBlok = (id: string) => id.replace(/^spiegel\.strook\.[^.]
 
 /** V443, FP3: het vel van een ladeplank en van een frontplaat heet naar zijn plaat (niet "Legplanken", "Ladefront"). */
 export function plaatSleutel(d: Pick<PapierDeel, "uitslag"> & { laag?: string }): string | undefined {
+  // (LO1, V598, 0.9.6: het vel van de tussenbodem van het middendeel heet naar zijn vlak)
+  if (d.uitslag?.naam === "ladeplank" && /^midden\./.test(d.uitslag.laag)) return undefined;
   if (d.uitslag?.naam === "ladeplank") return "onderdeel.ladeplank";
   if (d.uitslag?.naam !== "frontplaat") return undefined;
   const nr = /^lade(\d+)\./.exec(d.uitslag.laag);

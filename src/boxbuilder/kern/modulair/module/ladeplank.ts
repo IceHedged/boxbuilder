@@ -5,11 +5,25 @@ import type { Kant } from "../boom";
 import { plaat } from "../../bouwstenen/karton";
 import { rondKarton } from "../../afronden";
 import { blokTussen, type Vec3 } from "../../ruimte";
+import type { Hulpmiddel } from "../../templates/type";
 import { ladeAssen, type LadeCel } from "./lade";
 import type { LadeplankPlaats, ModuleDelen } from "./gedeeld";
 
 /** LK1, N27 (zoals de legplank van O5): de groep van de blokken van een ladeplank. */
 export const GROEP_LADEPLANK = "legplank";
+
+/**
+ * LK1, GV3, V618 (0.9.6): in een romp van een doos met meer rompen drogen de ladeplanken tegelijk, elk op haar eigen mal
+ * (zoals het beeld toont): de stuklijst telt een mal per plank. Een doos met één romp houdt één mal per maat (G22).
+ */
+export function mallenPerPlank<R extends { hulpmiddelen?: Hulpmiddel[]; modulair?: { ladeplanken?: LadeplankPlaats[] } }>(r: R): R {
+  const planken = r.modulair?.ladeplanken ?? [];
+  if (!planken.some((x) => x.mal !== undefined) || !r.hulpmiddelen) return r;
+  return { ...r, hulpmiddelen: r.hulpmiddelen.map((h) => (h.code === "mal" ? { ...h, aantal: Math.max(h.aantal, malAantal(planken, h)) } : h)) };
+}
+
+/** GV3, V618: hoeveel ladeplanken tegelijk op een mal van deze maat staan. */
+export const malAantal = (planken: LadeplankPlaats[], maat: { lengte: number; breedte: number }): number => planken.filter((x) => x.mal === maat.breedte && x.malLengte === maat.lengte).length;
 
 /**
  * LK1, V452, B10: op elke cel van een groep met een plank (`ladeGroep.plank`) een ladeplank LG zonder drager (tussen twee

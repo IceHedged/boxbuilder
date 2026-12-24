@@ -195,7 +195,8 @@ export function nieuwOntwerpVan(template: TemplateId, taal: "nl" | "en", presetI
   if (template === "kraagdoos") return naam ? { ...basis, naam } : basis;
   const info = templateInfo(template);
   const preset = info.presets.find((p) => p.id === presetId);
-  const invoer = { ...info.invoer, ...(preset?.parameters ?? {}) };
+  // TO1 (0.9.6): een kaart met de basis toren heeft haar hele invoer zelf (H17.2)
+  const invoer = { ...(preset?.heleInvoer ? {} : info.invoer), ...(preset?.parameters ?? {}) };
   const segmentIndeling = { ...info.segmenten, ...(preset?.segmenten ?? {}) };
   const ontwerp: Ontwerp = {
     ...basis,
@@ -282,6 +283,12 @@ export const KAARTEN: readonly { template: TemplateId; preset?: string; naam: st
   // Bouwplan 0.9, MT55 (ronde 0.9.4, versie 0.9.5): lades boven elkaar (LK1), frontplaten met een knop (FP1–FP3) en
   // een ruimte met een bakje in een lade (LR1–LR3)
   { template: "modulair", preset: "ladekastje", naam: "preset.ladekastje" },
+  // Bouwplan 0.9, MT55 (ronde 0.9.5, versie 0.9.6; 27.31): de toren met inhoud (TO1–TO3), de ladetoren van de foto
+  // (LO1–LO3), de zwenkniveaus (ZN1–ZN4) en de sierkeuzes (SI1–SI3)
+  { template: "modulair", preset: "toren", naam: "preset.toren" },
+  { template: "modulair", preset: "ladetoren", naam: "preset.ladetoren" },
+  { template: "modulair", preset: "zwenkdoos", naam: "preset.zwenkdoos" },
+  { template: "modulair", preset: "sierdoos", naam: "preset.sierdoos" },
 ];
 
 /**

@@ -1523,7 +1523,9 @@ function kubusSvg(b: Beeld, x: number, y: number, vak?: Vak[]): string {
   const z = 9 / 1.9; // H25.8: groot genoeg voor letters van 2,8 mm
   // HS6, J-9 (bouwplan 0.8.7): staat de doos gedraaid in het beeld (de bodem A heeft een matrix), dan draait de kubus mee:
   // V blijft de voorkant van de doos
-  const r = b.delen.find((d) => d.blok.code === "A" && d.blok.vorm)?.blok.vorm?.matrix;
+  // LO1 (0.9.6): bij de ladetoren draait de bodem van een open romp; daar is het middendeel (NA) de doos
+  const na = b.delen.find((d) => d.blok.code === "NA");
+  const r = (na ?? b.delen.find((d) => d.blok.code === "A" && d.blok.vorm))?.blok.vorm?.matrix;
   const draai = (p: Vec3): Vec3 => (r ? [r[0] * (p[0] - 0.5) + r[1] * (p[1] - 0.5) + r[2] * (p[2] - 0.5) + 0.5, r[4] * (p[0] - 0.5) + r[5] * (p[1] - 0.5) + r[6] * (p[2] - 0.5) + 0.5, r[8] * (p[0] - 0.5) + r[9] * (p[1] - 0.5) + r[10] * (p[2] - 0.5) + 0.5] : p);
   const hoek = (p: Vec3) => {
     const q = projecteer(matPunt(m, draai(p)));

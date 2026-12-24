@@ -151,6 +151,9 @@ export function gatPapierNaBekleden(c: ReceptContext, eerder: Beeld[]): Beeld[] 
   // H27.27, BE4 (0.9.4): het bovenvel van een plateau (de lagen samen, met de diepte van het bed of n × t): een eigen recept
   if (v.extra?.plaat?.gat?.diepte !== undefined && vorige?.delen.some((d) => d.blok.groep === "plateau")) return verder(plateauPapier(c, v.extra.plaat.gat, vorige, o, mat.kleur), c.stap.nummer, eerder.length);
   const uit = platen.flatMap((plaat) => inDeDoos(c, plaat, vorigeVan(plaat), papierInsnijden({ plaat, stap: c.stap.nummer, groep: c.stap.onderdeel ?? c.stap.id, t: c.t, o, kleur: mat.kleur, ...wandVan(plaat) })));
+  // H27.31, SI3, V606 (0.9.6, stap E): n gelijke borden: "× n" ook bij het insnijden en het omvouwen van het venster
+  const n = v.extra?.plaat?.gat ? (v.extra.plaat.aantal ?? 1) : 1;
+  if (n > 1) for (const b of uit) b.symbolen.push({ soort: "herhaal", tekst: `× ${n}` });
   // besluit V96 (stap J): een volle opening boven de onderrand (V53, een lade op niveau 2) is in het buitenvel een gat
   // tussen de zijwanden (t van elke hoek). Het krijgt "papier insnijden" zoals een gat, in de doos. Er is geen plaat met
   // een gat: het recept krijgt de hele wand (buitenmaat, zoals de strook) met dat gat; de zijflappen gaan om de kopse
@@ -353,6 +356,29 @@ function inDeDoos(c: ReceptContext, plaat: Plaat, vorige: Beeld | undefined, bee
   const id = wand ? plaat.code : stukken[0]?.stuk;
   // LN1 (0.9.5): de wand van een losse bak (geen wand van de doos) geeft haar kant mee
   const kant = wand?.kant ?? ((Object.entries(WAND).find(([, w]) => w === id)?.[0] ?? undefined) as Kant | undefined);
+  // H27.31, SI3, V606 (0.9.6, stap E): het bord van een etiketvak is één blok met een venster. Het ligt
+  // met de buitenkant onder, zoals de plaat van het recept: het bord van het werkstuk komt op haar plaats, met zijn papier
+  const bord = !id ? vorige?.delen.map((d) => d.vol ?? d.blok).find((b) => b.code === plaat.code && b.venster) : undefined;
+  if (vorige && bord) {
+    const h = omhulling([bord]);
+    const recept = omhulling((beelden[0]?.delen ?? []).filter((d) => isPlaatStuk(d.blok, plaat.code)).map((d) => d.blok));
+    // V606 (de eindmeting van stap E): een bord voor de linker- of rechterwand ligt met zijn lengte van voor naar achter:
+    // het recept draait een kwartslag mee (om y), anders lag het papier dwars op het bord
+    const dwars = Math.abs(h.max[0] - h.min[0] - (recept.max[0] - recept.min[0])) > 0.5;
+    const kwart: Mat = [0, 0, 1, 0, 0, 1, 0, 0, -1, 0, 0, 0];
+    const bron = dwars ? beelden.map((b) => draaiBeeld(b, kwart, new Set(b.delen.map((d) => d.blok.id)))) : beelden;
+    const doel = omhulling((bron[0]?.delen ?? []).filter((d) => isPlaatStuk(d.blok, plaat.code)).map((d) => d.blok));
+    // de buitenkant ligt op de tafel van het recept onder. In de vouwbeelden ligt zij boven (dan 180° om x) of al onder
+    // (een bord voor de linkerwand): dat zegt het grootste paneel van het vel
+    const vlakVan = (q: BeeldPapier) => ([0, 2] as const).reduce((m, i) => m * (Math.max(...q.punten.map((pt) => pt[i]!)) - Math.min(...q.punten.map((pt) => pt[i]!))), 1);
+    const front = [...vorige.papier].filter((q) => !q.id.endsWith(":voor")).sort((x, y) => vlakVan(y) - vlakVan(x))[0];
+    const boven = !front || front.punten[0]![1]! > (h.min[1] + h.max[1]) / 2;
+    const S: Mat = boven
+      ? [1, 0, 0, doel.min[0] - h.min[0], 0, -1, 0, doel.min[1] + h.max[1], 0, 0, -1, doel.min[2] + h.max[2]]
+      : [1, 0, 0, doel.min[0] - h.min[0], 0, 1, 0, doel.min[1] - h.min[1], 0, 0, 1, doel.min[2] - h.min[2]];
+    const omslag = vorige.papier.filter((q) => !q.geest && !q.id.endsWith(":voor")).map((q): BeeldPapier => ({ ...q, punten: q.punten.map((pt) => matPunt(S, pt)), actie: false, lijm: false }));
+    return bron.map((b) => ({ ...b, delen: [...b.delen.filter((d) => !isPlaatStuk(d.blok, plaat.code)), { blok: transformeer(bord, S), rol: "rest" as const, code: plaat.code }], papier: [...omslag, ...b.papier] }));
+  }
   if (vorige && id && !kant) return liggend(c, plaat, id, vorige, beelden);
   if (!vorige || !id || !kant) return beelden;
   const as = kant === "voor" || kant === "achter" ? 0 : 2;

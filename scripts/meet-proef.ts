@@ -9,8 +9,10 @@ import { execSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { cpus, totalmem } from "node:os";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
+import { nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import { vertaal } from "../src/i18n";
 import { werkerOordeel } from "../src/boxbuilder/ui/studio/handleidingoordeel";
-import { MEET_DELEN, MEET_KEREN, MEET_VOORBEELDEN, mediaan, meetTabel, type Meting, type MeetRij } from "./meet-tabel";
+import { MEET_DELEN, MEET_KEREN, MEET_VOORBEELDEN, MEET_VORMEN, mediaan, meetTabel, type Meting, type MeetRij } from "./meet-tabel";
 
 const MAP = process.env.MEET_MAP ?? "docs/0.9.0/snelheid";
 const kies = process.env.MEET_VOORBEELD?.split(",");
@@ -26,8 +28,13 @@ function commit(): string {
 }
 
 const rijen: MeetRij[] = [];
-for (const id of MEET_VOORBEELDEN.filter((v) => !kies || kies.includes(v))) {
-  const o = voorbeeld(id);
+const ontwerpen = [
+  ...MEET_VOORBEELDEN.map((id) => ({ id, maak: () => voorbeeld(id) })),
+  // MT55 (0.9.6): de vier kaarten van de nieuwe vormen, zoals het hoofdmenu ze opent
+  ...MEET_VORMEN.map((id) => ({ id, maak: () => nieuwOntwerpVan("modulair", "nl", id, vertaal("nl", `preset.${id}`)) })),
+];
+for (const { id, maak } of ontwerpen.filter((v) => !kies || kies.includes(v.id))) {
+  const o = maak();
   // één keer opwarmen (telt niet)
   werkerOordeel(o, "nl");
   const totalen: number[] = [];

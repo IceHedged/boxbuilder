@@ -140,10 +140,14 @@ export function nodigSchaal(platen: [number, number][]): 5 | 10 | 20 {
 export function nodigKolom(x: StapbladInhoud, tk: HandleidingTeksten): string[] {
   // LY2: past de kolom niet op de pagina met de tekeningetjes van de kartondelen, dan zonder (alleen de tekst)
   const met = nodigMet(x, tk, true);
-  return met.y <= PAGINA.h - 16 ? met.uit : nodigMet(x, tk, false).uit;
+  if (met.y <= PAGINA.h - 16) return met.uit;
+  const zonder = nodigMet(x, tk, false);
+  // H27.31, LO1, V599 (0.9.6, stap E): een ladetoren met twee ongelijke rompen heeft meer kartondelen dan er regels passen: dan
+  // één regel per deel, met de code, het aantal en de maat; de naam staat op het snijoverzicht en in de stuklijst
+  return zonder.y > PAGINA.h - 16 && x.stap.nodig.kort ? nodigMet(x, tk, false, true).uit : zonder.uit;
 }
 
-function nodigMet(x: StapbladInhoud, tk: HandleidingTeksten, tekeningen: boolean): { uit: string[]; y: number } {
+function nodigMet(x: StapbladInhoud, tk: HandleidingTeksten, tekeningen: boolean, kort = false): { uit: string[]; y: number } {
   const n = x.stap.nodig;
   const uit: string[] = [];
   const X = BLAD.marge;
@@ -164,7 +168,8 @@ function nodigMet(x: StapbladInhoud, tk: HandleidingTeksten, tekeningen: boolean
     const maten = n.karton.map((k) => k.maat.split(" × ").map((v) => Number(v.replace(",", "."))) as [number, number]);
     const schaal = nieuw ? nodigSchaal(maten) : 5;
     for (const [i, k] of n.karton.entries()) {
-      regel(`${k.code}  ${deelNaamVan(tk, x.template, k.code, k.naam.sleutel)}  ${k.aantal}×  ${maatTekst(tk, k.maat)}`, 2.9);
+      if (kort) regel(`${k.code}  ${k.aantal}×  ${maatTekst(tk, k.maat)}`, 2.9);
+      else regel(`${k.code}  ${deelNaamVan(tk, x.template, k.code, k.naam.sleutel, x.stap.romp !== undefined)}  ${k.aantal}×  ${maatTekst(tk, k.maat)}`, 2.9);
       // H27.23, DI4, V314: een deel met een eigen dikte: de dikte op een eigen regel eronder ("3 mm dik"), zodat zij
       // niet over twee regels breekt
       if (k.dikte !== undefined) regel(tk.t("nodig.dikte", { d: tk.g(k.dikte) }), 2.9, 'data-dikte="1"', 6);

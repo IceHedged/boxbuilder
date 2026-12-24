@@ -14,14 +14,33 @@
 // Zuivere functies, geen DOM.
 import { waarde, type Ontwerp, type Parameter } from "../ontwerp";
 import { berekenTemplate, type TemplateResultaat } from "../templates";
-import type { RompDeel } from "./module/gedeeld";
+import type { Blok3D } from "../ruimte";
+import { verplaats } from "../instructie/geometrie";
+import { GROEP_LUS, type RompDeel } from "./module/gedeeld";
 import { BASIS } from "./basis";
-import { STANDAARD_MODULAIR } from "./boom";
+import { STANDAARD_MODULAIR, type Ruimte } from "./boom";
 import { isZwenkbak, rompRuimte, torenBak, zwenkBak } from "./rompen";
 
 /** TO1, RP2: is dit ontwerp een modulaire doos met de rompen in lagen (de basis toren; niet de Bakkentoren van vóór 0.9.6, G22)? */
 export function inLagen(o: Ontwerp): boolean {
   return o.template === "modulair" && BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].rompen === "lagen";
+}
+
+/**
+ * H27.31, TO1 (0.9.6, stap E; V595): de dichte basis toren: de slappe lussen van een lade of een losse bak liggen dan
+ * naar binnen gevouwen, achter de helften en onder het deksel. In het beeld schuiven zij hun eigen lengte naar binnen:
+ * de lus van een lade terug langs haar weg, de lus van een bak naar beneden (anders steken zij door het karton heen).
+ */
+export function torenDicht(o: Ontwerp, r: Pick<TemplateResultaat, "lades">, blokken: Blok3D[]): Blok3D[] {
+  if (!inLagen(o)) return blokken;
+  return blokken.map((b) => {
+    if (b.groep === GROEP_LUS) return verplaats([b], [0, b.min[1] - b.max[1], 0])[0]!;
+    const lade = b.code === "lusje" ? (r.lades ?? []).find((l) => b.id === `lusje-${l.id}`) : undefined;
+    if (!lade) return b;
+    const maat = Math.max(...lade.richting.map((v, i) => Math.abs(v) * (b.max[i]! - b.min[i]!)));
+    // (1 mm verder dan het front: niets van de lus ligt in het vlak van het front)
+    return verplaats([b], lade.richting.map((v) => -v * (maat + 1)) as [number, number, number])[0]!;
+  });
 }
 
 /** RP5: de binnenmaten (karton) van een romp: de torenbak (TO1), de zwenkbak (ZN1) of Li, Wi en Hi van de invoer (LO1; de doos van de zwenkniveaus). */
@@ -42,7 +61,10 @@ export function losseRomp(o: Ontwerp, romp: string, vlakVoor: string, naam: stri
   const { Li, Wi, Hi } = rompMaten(o, romp);
   const { sluiting: _s, modulair: _m, bron: _b, lusjes: _l, bakkenApart: _a, tegenkasjeren, looprichting: _lr, wijzigingslog: _w, onderdelen: _o, nagemeten: _n, ...rest } = o;
   void [_s, _m, _b, _l, _a, _lr, _w, _o, _n];
-  const eigen = (id: string): string | undefined => (id.startsWith(vlakVoor) ? id.slice(vlakVoor.length) : undefined);
+  // (LO1: de linker romp van de ladetoren heeft geen voorvoegsel: de vlakken van het middendeel en van de andere romp niet;
+  // ZN2, V602: het vlak van de armen van de zwenkniveaus hoort ook bij geen romp)
+  const vanAnder = (id: string) => vlakVoor === "" && (id.includes("~") || /^(midden\.|scharnier|arm\.)/.test(id));
+  const eigen = (id: string): string | undefined => (id.startsWith(vlakVoor) && !vanAnder(id) ? id.slice(vlakVoor.length) : undefined);
   const bekleding = (o.bekleding ?? []).flatMap((b) => {
     const vlak = eigen(b.vlakken);
     return vlak === undefined ? [] : [{ ...b, vlakken: vlak }];
@@ -57,7 +79,8 @@ export function losseRomp(o: Ontwerp, romp: string, vlakVoor: string, naam: stri
     bekleding,
     ...(kraft.length ? { tegenkasjeren: kraft } : {}),
     segmenten: segment ? { bak: segment } : {},
-    modulair: { basis: "bak", deksel: false, ruimte: structuredClone(rompRuimte(o, romp)), losVan: romp },
+    // (geen structuredClone: de export geeft het reactieve ontwerp van de app, een proxy; 0.9.6, stap F)
+    modulair: { basis: "bak", deksel: false, ruimte: JSON.parse(JSON.stringify(rompRuimte(o, romp))) as Ruimte, losVan: romp },
   };
 }
 
@@ -82,7 +105,10 @@ export function losseRompen(o: Ontwerp, r: TemplateResultaat): LosseRomp[] {
   if (al) return al;
   const uit = delen.map((d): LosseRomp => {
     const ontwerp = losseRomp(o, d.romp, d.voor, o.naam);
-    return { ...d, ontwerp, r: berekenTemplate(ontwerp) };
+    const los = berekenTemplate(ontwerp);
+    // LO1, V597: wat alleen het geheel van een vlak weet (de hoek met het scharnier onder het papier)
+    const bekleding = d.vlakExtra ? los.bekleding.map((v) => (d.vlakExtra![v.id] ? { ...v, extra: { ...(v.extra ?? {}), ...d.vlakExtra![v.id] } } : v)) : los.bekleding;
+    return { ...d, ontwerp, r: d.vlakExtra ? { ...los, bekleding } : los };
   });
   GEHEUGEN.set(r, uit);
   return uit;

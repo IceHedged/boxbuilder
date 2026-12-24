@@ -2,6 +2,8 @@
 // welk papier. Eén bron (WS2): na een bekleedstap van vlak v zijn de zijvlakken van vlakIndexen(v) bekleed met het
 // papier van v; na een scharnierstap zijn de stroken linnen; na de sluitingstap bestaan pen, lus en lipje. Geen DOM.
 import { GROEP_FOLIE } from "../modulair/module/venster";
+import { GROEP_VULLING } from "../modulair/module/klep";
+import { GROEP_VOETJE } from "../modulair/sier";
 import { GROEP_ACRYL } from "../modulair/module/acrylspiegel";
 import { GROEP_KNOP, GROEP_LIPJE, GROEP_LUS } from "../modulair/modules";
 import type { Bekledingsvlak } from "../bekleding/vlakken";
@@ -11,6 +13,8 @@ import type { Ontwerp } from "../ontwerp";
 import { onderdelenVan } from "../onderdelen";
 import { lusjeBlokken, sluitingBlokken } from "../sluiting3d";
 import type { TemplateResultaat } from "../templates";
+import { MIDDEN_LADE } from "../modulair/ladetoren";
+import { losseRompen } from "../modulair/romp-los";
 import { matPunt, vormVan, type Blok3D, type Mat, type Vec3 } from "../ruimte";
 import { vouwkartonVan } from "../vouwkarton";
 import { vlakIndexen, vlakkenVan } from "../zicht";
@@ -33,6 +37,18 @@ export function materiaalVan(s: Staat, blok: string, index: number): Materiaal {
   return s.materiaal.get(sleutel(blok, index)) ?? { soort: "karton" };
 }
 
+/** RP5 (0.9.6, stap E): de blokken van de inzetten in de rompen van een doos met meer rompen, met de kleur van hun vouwkarton. */
+export function inzettenVanRompen(o: Ontwerp, r: TemplateResultaat): Map<string, string> {
+  const ids = new Set(r.modulair?.rompDelen?.length ? r.blokken.map((b) => b.id) : []);
+  return new Map(
+    losseRompen(o, r).flatMap((d) =>
+      (d.r.modulair?.inzetten ?? []).flatMap((z) =>
+        z.exemplaren.flatMap((e) => [d.voor, ...(d.ook ?? [])].flatMap((v) => e.blokken.map((id) => v + id))).filter((id) => ids.has(id)).map((id): [string, string] => [id, vouwkartonVan(d.ontwerp, z.materiaal).kleur]),
+      ),
+    ),
+  );
+}
+
 /**
  * WS1, WS2: de staat vóór en na elke stap. `uit[k]` = de staat na stap k (`uit[0]` vóór de eerste stap). De staat
  * vóór stap n is `uit[n − 1]`, na stap n `uit[n]` (WS3).
@@ -44,7 +60,7 @@ export function werkstukStaat(o: Ontwerp, r: TemplateResultaat, stappen: HStap[]
   const soortVan = new Map((o.papiersoorten ?? []).map((p) => [p.id, p]));
   const alle = handleidingBlokken(r);
   const perBlok = new Map(alle.map((b) => [b.id, b]));
-  const { onderdelen } = onderdelenVan(r, vlakken);
+  const { onderdelen, samenvoegingen } = onderdelenVan(r, vlakken);
   const stroken = new Map((r.linnenScharnieren ?? []).map((s) => [s.id, s.stroken.map((b) => b.id)]));
   const strookIds = new Set([...stroken.values()].flat());
   const sluiting = new Set(r.sluiting ? sluitingBlokken(r).map((b) => b.id) : []);
@@ -53,17 +69,20 @@ export function werkstukStaat(o: Ontwerp, r: TemplateResultaat, stappen: HStap[]
   // knop van een dekseltje, klep of lade ook
   const lussen = new Set(alle.filter((b) => b.groep === GROEP_LUS).map((b) => b.id));
   // VN4 (bouwplan 0.8.7): de folie van een venster bestaat ook pas na haar stap; SPI2 (0.9.4): de acrylspiegel ook
-  const grepen = new Set(alle.filter((b) => b.groep === GROEP_LIPJE || b.groep === GROEP_KNOP || b.groep === GROEP_FOLIE || b.groep === GROEP_ACRYL).map((b) => b.id));
+  const grepen = new Set(alle.filter((b) => b.groep === GROEP_LIPJE || b.groep === GROEP_KNOP || b.groep === GROEP_FOLIE || b.groep === GROEP_ACRYL || b.groep === GROEP_VULLING).map((b) => b.id));
   const later = (id: string) => strookIds.has(id) || sluiting.has(id) || lusjes.has(id) || lussen.has(id) || grepen.has(id);
 
   let nu: Staat = { na: 0, blokken: new Set(), materiaal: new Map() };
   const uit: Staat[] = [nu];
-  for (const s of stappen) {
+  const wacht = new Set<string>();
+  const vanRompen = inzettenVanRompen(o, r);
+  for (const [k, s] of stappen.entries()) {
+    const volgende = stappen[k + 1];
     const blokken = new Set(nu.blokken);
     const materiaal = new Map(nu.materiaal);
     // de kartondelen van een onderdeel bestaan vanaf zijn eerste stap (skelet, of snijden en bekleden in één stap)
     const delen = s.onderdeel ? [s.onderdeel] : [];
-    for (const d of delen) for (const id of onderdelen.find((x) => x.id === d)?.blokken ?? []) if (!later(id)) blokken.add(id);
+    for (const d of delen) for (const id of onderdelen.find((x) => x.id === d)?.blokken ?? []) if (!later(id) && !s.wacht?.includes(id)) blokken.add(id);
     // WS2: na een scharnierstap is de strook een blok met materiaal linnen
     for (const sid of s.scharnieren) {
       const sch = (r.linnenScharnieren ?? []).find((x) => x.id === sid);
@@ -87,6 +106,11 @@ export function werkstukStaat(o: Ontwerp, r: TemplateResultaat, stappen: HStap[]
     }
     if (s.soort === "lusje" && s.onderdeel) for (const id of onderdelen.find((x) => x.id === s.onderdeel)?.blokken ?? []) if (lussen.has(id)) blokken.add(id);
     if (s.soort === "greep" && s.onderdeel) for (const id of onderdelen.find((x) => x.id === s.onderdeel)?.blokken ?? []) if (grepen.has(id) && perBlok.get(id)?.groep === s.greep) blokken.add(id);
+    // H27.31, SI2, V607 (0.9.6, stap E): gekochte voetjes bestaan vanaf het plakken; een blokje heeft na zijn strook papier
+    // om de vier zijden (het papier van de buitenkant van de doos)
+    for (const e of s.samenvoeging ? (samenvoegingen.find((x) => x.id === s.samenvoeging)?.plakt?.exemplaren ?? []) : []) for (const id of e.blokken) blokken.add(id);
+    const strook = s.greep === "voetjeStrook" ? papierVan["bak.buiten"] : undefined;
+    if (strook) for (const b of alle.filter((x) => x.groep === GROEP_VOETJE)) for (const v of vlakkenVan(b)) if (Math.abs(v.normaal[1]) < 0.5) materiaal.set(sleutel(b.id, v.index), { soort: "papier", rol: strook, kleur: soortVan.get(strook)?.kleur ?? "", vlak: "bak.buiten", stap: s.nummer });
     // H29, IZ2 (bouwplan 0.8.7): na de vouwkartonstap bestaan alle exemplaren van de inzet, elk zijvlak in vouwkarton
     if (s.soort === "vouwkarton" && s.onderdeel) {
       const z = r.modulair?.inzetten?.find((x) => x.id === s.onderdeel);
@@ -98,25 +122,41 @@ export function werkstukStaat(o: Ontwerp, r: TemplateResultaat, stappen: HStap[]
       }
     }
     // WS2: na een bekleedstap van vlak v zijn de zijvlakken van vlakIndexen(v) bekleed met het papier van v
-    if (s.vlak) {
-      const v = perVlak.get(s.vlak);
-      const rol = papierVan[s.vlak];
+    // (H27.31, ZN3, V601: een vlak van een romp die na haar montage pas binnen bekleed wordt, telt vanaf de stap na de montage)
+    for (const id of [...(s.vlak && !s.vlakLater ? [s.vlak] : []), ...(s.af ?? [])]) {
+      const v = perVlak.get(id);
+      const rol = papierVan[id];
       const p = rol ? soortVan.get(rol) : undefined;
       if (v && rol && p) {
         for (const [blok, set] of vlakIndexen(v, alle)) {
           for (const i of set) materiaal.set(sleutel(blok, i), { soort: p.soort === "linnen" ? "linnen" : "papier", rol, kleur: p.kleur, vlak: v.id, stap: s.nummer });
         }
+        // H27.31, SI1, V608 (0.9.6, stap E): de vulling op de plaat zit na het bovenvel onder dat papier
+        if (v.extra?.vulling ?? v.extra?.plaat?.vulling) for (const b of alle) {
+          if (b.groep === GROEP_VULLING && b.volgt && v.blokken.some((z) => z.id === b.volgt)) for (const z of vlakkenVan(b)) materiaal.set(sleutel(b.id, z.index), { soort: p.soort === "linnen" ? "linnen" : "papier", rol, kleur: p.kleur, vlak: v.id, stap: s.nummer });
+        }
         // BK2, WS1 (0.9.5, stap H; paginacontrole, O-095-20): het buitenvel van een lade zonder frontplaat dekt ook het front
         // (geen eigen stap). Bij twee gelijke lades ("× 2") bleef het front van de tweede grijs, ook in "Klaar". Alleen de
-        // lades met een keuze van 0.9.5 (G22)
-        const front = /^lade\d*\.buiten$/.test(v.id) ? perVlak.get(v.id.replace(/buiten$/, "front")) : undefined;
+        // lades met een keuze van 0.9.5 (G22). RP5, LO1 (0.9.6, stap E): ook de lades van de tweede romp ("rompRechts~lade1")
+        // en de lade onderin het middendeel; ZN1: elke lade van een doos met meer rompen
+        const front = /^(?:[^~]+~|midden\.)?lade\d*\.buiten$/.test(v.id) ? perVlak.get(v.id.replace(/buiten$/, "front")) : undefined;
         if (front && (front.extra?.front?.tf ?? 0) === 0 && papierVan[front.id] === rol) {
           for (const [blok, set] of vlakIndexen(front, alle)) {
-            if (!(r.lades ?? []).some((l) => (l.vrijVanDeksel || l.naBak) && l.blokken.includes(blok))) continue;
+            if (!(r.lades ?? []).some((l) => (l.vrijVanDeksel || l.naBak || l.id === MIDDEN_LADE || !!r.modulair?.rompDelen?.length) && l.blokken.includes(blok))) continue;
             for (const i of set) materiaal.set(sleutel(blok, i), { soort: p.soort === "linnen" ? "linnen" : "papier", rol, kleur: p.kleur, vlak: v.id, stap: s.nummer });
           }
         }
       }
+    }
+    // H27.31, ZN3, V601 (0.9.6, stap E): de inhoud van een romp die na haar montage komt, bestaat vanaf de stap die haar toont
+    for (const id of s.wacht ?? []) wacht.add(id);
+    if (wacht.size) for (const id of wacht) if (s.zichtbaar.includes(id)) { wacht.delete(id); blokken.add(id); } else blokken.delete(id);
+    // H27.31, RP5 (0.9.6, stap E): de inzet van een romp is in haar losse doos van vouwkarton gemaakt; het geheel toont haar zo
+    for (const [id, kleur] of vanRompen) {
+      // (zij ligt erin vóór de volgende stap die haar in het geheel toont, zoals "Klaar" na de inzet in een zwenkbak)
+      if (volgende?.zichtbaar.includes(id)) blokken.add(id);
+      const b = blokken.has(id) ? perBlok.get(id) : undefined;
+      if (b) for (const v of vlakkenVan(b)) materiaal.set(sleutel(id, v.index), { soort: "papier", rol: "vouwkarton", kleur, vlak: "", stap: s.nummer });
     }
     nu = { na: s.nummer, blokken, materiaal };
     uit.push(nu);

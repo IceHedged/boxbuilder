@@ -81,7 +81,8 @@ export function matPunt(m: Mat, p: Vec3): Vec3 {
 }
 
 export function matRichting(m: Mat, p: Vec3): Vec3 {
-  return [0, 1, 2].map((r) => m[r * 4]! * p[0] + m[r * 4 + 1]! * p[1] + m[r * 4 + 2]! * p[2]) as Vec3;
+  // RS5, V617 (0.9.6): zonder tussenlijst; dezelfde som in dezelfde volgorde (G15)
+  return [m[0] * p[0] + m[1] * p[1] + m[2] * p[2], m[4] * p[0] + m[5] * p[1] + m[6] * p[2], m[8] * p[0] + m[9] * p[1] + m[10] * p[2]];
 }
 
 export function schuifMat(d: Vec3): Mat {
@@ -131,6 +132,8 @@ function hoekenEigen(v: Pick<Vorm, "min" | "max" | "prisma">): Vec3[] {
 /** AZ7: de hoekpunten van een blok in de wereld. */
 export function hoekenVan(b: Blok3D): Vec3[] {
   const v = vormVan(b);
+  // (RS5, V617: een blok zonder draaiing staat al in de wereld; `+ 0` maakt van −0 een 0, zoals de matrix)
+  if (v.matrix === EENHEID) return hoekenEigen(v).map((p): Vec3 => [p[0] + 0, p[1] + 0, p[2] + 0]);
   return hoekenEigen(v).map((p) => matPunt(v.matrix, p));
 }
 

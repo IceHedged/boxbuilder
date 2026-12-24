@@ -7,7 +7,9 @@ import { LINT, LUSJE_LINT } from "../bouwstenen/lint";
 import type { Blok3D, Vec3 } from "../ruimte";
 import type { Beeld } from "./handeling";
 import { contactVlakken, maal, middenVan, plus, verplaats } from "./geometrie";
+import { splitpenGaten } from "./zwenk";
 import { Beelden, delenVan, g, zijvlakMet, zin, type ReceptContext } from "./recept";
+import { strookBeelden, vullingBeelden } from "./sier";
 
 /** De as van de kleinste maat van een blok (de dikte van een plaat). */
 function dunsteAs(b: Blok3D): 0 | 1 | 2 {
@@ -27,14 +29,17 @@ function frontplaatVoor(knop: Blok3D, rest: Blok3D[]): Blok3D | undefined {
 
 /** GP2, GP4: de stap "lipje" of "knop" van een dekseltje, klep of lade. */
 export function greepStap(c: ReceptContext): Beeld[] {
+  // H27.31, ZN3, V604 (0.9.6, stap E): de gaten van de splitpennen
+  if (c.stap.greep === "splitpengat") return splitpenGaten(c);
   const uit = new Beelden(c, c.stap.onderdeel ?? c.stap.id);
   const ctx = { ...context(c.r), onderdelen: c.onderdelen, samenvoegingen: c.samenvoegingen, blokken: c.alle };
   const blokken = stapBlokken(c.r, c.stap, ctx);
   const ids = new Set(c.stap.nieuw);
   const actie = blokken.filter((b) => ids.has(b.id));
   const rest = blokken.filter((b) => !ids.has(b.id));
-  if (actie.length === 0) throw new Error(`HM1: de stap ${c.stap.id} heeft geen greep`);
-  const lijst = c.stap.greep === "knop" ? knopBeelden(uit, actie, rest, c.stap.naFrontplaat) : c.stap.greep === "folie" ? folieBeelden(uit, actie, rest) : c.stap.greep === "acrylspiegel" ? acrylBeelden(uit, actie, rest) : lipjeBeelden(uit, actie, rest);
+  if (actie.length === 0 && c.stap.greep !== "voetjeStrook") throw new Error(`HM1: de stap ${c.stap.id} heeft geen greep`);
+  // H27.31, SI1, SI2 (0.9.6, stap E; V607, V608): de vulling op de plaat, en de strook om een voetje
+  const lijst = c.stap.greep === "vulling" ? vullingBeelden(uit, actie, rest) : c.stap.greep === "voetjeStrook" ? strookBeelden(c, uit, blokken) : c.stap.greep === "knop" ? knopBeelden(uit, actie, rest, c.stap.naFrontplaat) : c.stap.greep === "folie" ? folieBeelden(uit, actie, rest) : c.stap.greep === "acrylspiegel" ? acrylBeelden(uit, actie, rest) : lipjeBeelden(uit, actie, rest);
   for (const b of lijst) {
     if (c.stap.aanzicht.omgedraaid) b.omgedraaid = true;
     // KH4, BC2b: de greep moet te zien zijn als de geest afdekt (de scharniersteun van een klep staat ervoor); anders

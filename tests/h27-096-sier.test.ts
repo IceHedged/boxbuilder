@@ -57,11 +57,13 @@ const CODES: SierCode[] = ["vullingGreep", "vullingVenster", "vullingDek", "vull
 describe("SI1–SI3: de getallen van de regel, de teksten en een oud ontwerp (G22)", () => {
   it("SI1–SI3: de vaste maten: vulling 3 (1 tot en met 5), 5 en 10; voetjes 10 × 10 op 10, 3 lagen, gekocht Ø 10 × 5; etiketvak 40 × 15, rand 15, bord 1, omslag 12, afstand 2", () => {
     expect(VULLING).toEqual({ dikte: 3, min: 1, max: 5, rand: 5, scharnier: 10 });
-    expect(VOETJES).toEqual({ maat: 10, hoek: 10, lagen: 3, gekocht: { doorsnee: 10, hoogte: 5 } });
+    expect(VOETJES).toEqual({ maat: 10, hoek: 10, lagen: 3, mal: 60, gekocht: { doorsnee: 10, hoogte: 5 } });
     expect(ETIKET).toEqual({ venster: { b: 40, h: 15 }, rand: 15, bord: 1, omslag: 12, afstand: 2, min: 10 });
     expect([1, 3, 5, 0.5, 5.5, NaN].map(vullingDikteGoed)).toEqual([true, true, true, false, false, false]);
     expect(etiketBord()).toMatchObject({ b: 70, h: 45 });
     expect(etiketVel({ b: 70, h: 45 })).toEqual({ lengte: 94, breedte: 69 });
+    // V610: een smalle rand: de omslag is hoogstens de rand (anders valt hij over het venster)
+    expect(etiketVel({ b: 50, h: 20 }, 5)).toEqual({ lengte: 60, breedte: 30 });
     expect(etiketUitsteek(0.2)).toBe(1.4);
   });
 
@@ -250,7 +252,7 @@ describe("SI1: de vulling", () => {
 });
 
 describe("SI2: de voetjes", () => {
-  it("de blokjes: 4 × 3 lagen van t onder de bodem, elk 10 × 10; ze horen bij de bodem (geen eigen onderdeel) en de doos staat 3 × t hoger", () => {
+  it("de blokjes: 4 × 3 lagen van t onder de bodem, elk 10 × 10; ze volgen de bodem (in de handleiding een eigen onderdeel, V607) en de doos staat 3 × t hoger", () => {
     const o = doe(LEEG, VOET, "");
     const r = berekenTemplate(o);
     const vj = r.blokken.filter((b) => b.code === "VJ");
@@ -259,7 +261,8 @@ describe("SI2: de voetjes", () => {
     expect(vj.every((b) => b.volgt === "A" && b.groep === "voetje" && b.materiaal === "karton")).toBe(true);
     expect(voetjeMaat(o)).toEqual({ soort: "blokjes", zijde: 10, hoogte: 6 });
     expect([invarianten(r), onderdelenVan(r).fouten]).toEqual([[], []]);
-    expect(onderdelenVan(r).onderdelen.length).toBe(onderdelenVan(berekenTemplate(LEEG)).onderdelen.length);
+    // V607 (stap E): in de handleiding zijn de voetjes een eigen onderdeel (lagen lijmen, strook, plakken); `r.blokken` blijft
+    expect(onderdelenVan(r).onderdelen.map((x) => x.id)).toEqual([...onderdelenVan(berekenTemplate(LEEG)).onderdelen.map((x) => x.id), "voetjes"]);
     // een andere kartondikte: 3 lagen van 3
     const dik = { ...o, instellingen: { ...o.instellingen, t: 3 } };
     expect(berekenTemplate(dik).buitenmaat.hoogte - berekenTemplate({ ...LEEG, instellingen: { ...LEEG.instellingen, t: 3 } }).buitenmaat.hoogte).toBe(9);
@@ -354,13 +357,13 @@ describe("SI3: het etiketvak", () => {
     }
   });
 
-  it("het vel: omslag 12 rondom en het papier in het venster omgeslagen (een gat in het vlak); een eigen venster, rand en plaats", () => {
+  it("het vel: omslag 12 rondom, niet breder dan de rand (V610) en het papier in het venster omgeslagen (een gat in het vlak); een eigen venster, rand en plaats", () => {
     const o = doe(LEEG, { soort: "etiketvak", kant: "voor", venster: { b: 50, h: 20 }, rand: 10, plaats: { x: 10, y: 5 } }, "0.0.0");
     const r = berekenTemplate(o);
     const s = r.modulair!.etiketvakken![0]!;
-    expect([s.bord, s.vel, s.exemplaren[0]!.gebied]).toEqual([{ b: 70, h: 40, dikte: 1 }, { lengte: 94, breedte: 64 }, { x0: 10, x1: 80, y0: 5, y1: 45 }]);
+    expect([s.bord, s.vel, s.exemplaren[0]!.gebied]).toEqual([{ b: 70, h: 40, dikte: 1 }, { lengte: 90, breedte: 60 }, { x0: 10, x1: 80, y0: 5, y1: 45 }]);
     const v = r.bekleding.find((x) => x.id === "etiketvak1.buiten")!;
-    expect(v.extra!.plaat).toMatchObject({ lengte: 70, breedte: 40, omslag: 12, gat: { x: 10, y: 10, l: 50, b: 20 } });
+    expect(v.extra!.plaat).toMatchObject({ lengte: 70, breedte: 40, omslag: 10, gat: { x: 10, y: 10, l: 50, b: 20 } });
     // null zet de standaard terug; `aan: false` haalt het weg
     const terug = doe(o, { soort: "etiketvak", kant: "voor", venster: null, rand: null, plaats: null }, "0.0.0");
     expect(terug.modulair!.ruimte.inhoud["0.0"]![0]!.etiketvak).toEqual({ kant: "voor" });
