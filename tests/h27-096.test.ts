@@ -7,7 +7,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { rondKarton } from "../src/boxbuilder/kern/afronden";
 import { bouwBak } from "../src/boxbuilder/kern/bouwstenen/bak";
-import { bouwLade, DIKTE_LUSJE } from "../src/boxbuilder/kern/bouwstenen/lade";
+import { bouwLade, DIKTE_LUSJE, kortLusje, LUSJE_TERUG } from "../src/boxbuilder/kern/bouwstenen/lade";
 import { cellenVan, dekPlaat, doosMaten, FRONTPLAAT_OVER, FRONTPLAAT_VOET } from "../src/boxbuilder/kern/modulair/cellen";
 import { pasToe, zetDoosMaat, type Gereedschap, type Weigering } from "../src/boxbuilder/kern/modulair/gereedschap";
 import { kaderFouten, kleinsteNiveauhoogte, LADE_KADER } from "../src/boxbuilder/kern/modulair/kaders";
@@ -297,7 +297,7 @@ describe("27.31 RP-TO: meer rompen (RP1–RP6) en toren (TO1–TO3), de voorbeel
     expect(rp3).toContain(`de klep ${klep}° en de lade (fase 3)`);
   });
 
-  it("RP4: de drie rode tests: de klep onder het dak van BT-a, twee knoppen in een naad van 2,6, een arm van 60", () => {
+  it("RP4: de drie rode tests: de klep onder het dak van BT-a, twee knoppen in een naad van 0,1, een arm van 60", () => {
     const rp4 = rij(h2731, "RP4");
     // RP4, V519: de stap van KB5: het verste punt beweegt ten hoogste 1 mm
     expect(rp4).toContain("ten hoogste 1 mm beweegt");
@@ -320,9 +320,9 @@ describe("27.31 RP-TO: meer rompen (RP1–RP6) en toren (TO1–TO3), de voorbeel
     expect(hoek).toBe("0,9");
     expect(rp4).toContain(`een klep op de bovenste bak van BT-a onder het dak (zij raakt het dak bij ${hoek}°)`);
     expect(getal("V522")).toBe(`${hoek}°`);
-    // RP4, LO1: de naad van de Ladetoren is 2,6 (LO1: 171,4 − 2 × 84,4); twee knoppen van 10 passen er niet in
-    const naad = r6(171.4 - 2 * 84.4);
-    expect(naad).toBe(2.6);
+    // RP4, LO1: de naad van de Ladetoren is 0,1 (V623; LO1: 168,9 − 2 × 84,4); twee knoppen van 10 passen er niet in
+    const naad = r6(168.9 - 2 * 84.4);
+    expect(naad).toBe(0.1);
     expect(rij(h2731, "LO1")).toContain(`de naad is ${g(naad)}`);
     expect(2 * 10).toBeGreaterThan(naad);
     expect(rp4).toContain(`twee knoppen van 10 tegenover elkaar in een ladetoren met een naad van ${g(naad)}`);
@@ -951,14 +951,16 @@ describe("27.31 LO: de ladetoren (LO1, LO2) en de besluiten V531 en V532", () =>
   const Dm = 60;
   // H11.1: de romp is een bak: karton Li + 2t × Wi + 2t × Hi + t; bekleed + 2p, + 2p, + p
   const romp = bouwBak(Li, Wi, Hi, t, p);
-  // LO1: de naad tussen de fronten = 2 × de grootste greep + 1
-  const naad = (greep: number) => r6(2 * greep + 1);
+  // LO1 (V623): de naad = 2 × wat uitsteekt, + 1 bij een harde greep (een knop); een lusje steekt niet uit (het front ligt terug)
+  const naad = (steekt: number, vrij = 0) => r6(2 * steekt + vrij);
+  /** V623: het front van een lade met een lusje ligt terug: de dikte van het lusje, naar boven op 0,5. */
+  const terug = op(DIKTE_LUSJE);
   // LO1: de breedte van het middendeel (karton) = 2 × de beklede diepte van een romp + de naad − 2p, naar boven op 0,5
-  const middenExact = (greep: number) => r6(2 * romp.bekleed.breedte + naad(greep) - 2 * p);
-  const middenBreed = (greep: number) => op(middenExact(greep));
+  const middenExact = r6(2 * romp.bekleed.breedte + naad(0) - 2 * p);
+  const middenBreed = op(middenExact);
   // LO1, H11.1: het middendeel is een bak op zijn kant, open naar voren; zijn bodem A is de achterwand. De bak van
   // H11.1 met Li = de breedte − 2t, Wi = de hoogte − 2t en Hi = de diepte − t
-  const midden = bouwBak(middenBreed(DIKTE_LUSJE) - 2 * t, romp.karton.hoogte - 2 * t, Dm - t, t, p);
+  const midden = bouwBak(middenBreed - 2 * t, romp.karton.hoogte - 2 * t, Dm - t, t, p);
 
   const isWeigering = (x: unknown): x is Weigering => typeof x === "object" && x !== null && "reden" in x && "remedie" in x;
   const gr = (x: Record<string, unknown>) => x as unknown as Gereedschap;
@@ -998,46 +1000,50 @@ describe("27.31 LO: de ladetoren (LO1, LO2) en de besluiten V531 en V532", () =>
     expect(h2731).toContain(`twee rompen van binnen ${Li} × ${Wi} × ${Hi} met elk 3 lades, en een middendeel van ${Dm} diep`);
   });
 
-  it("LO1: de naad 2 × 0,6 + 1 = 2,2 (lusje); met een knop van 10: 2 × 10,2 + 1 = 21,4", () => {
-    // LO1: de naad = 2 × de grootste greep + 1; een lusje 0,6 (LT3, M2: DIKTE_LUSJE); een knop zijn hoogte + p
-    expect(DIKTE_LUSJE).toBe(0.6);
-    expect(naad(DIKTE_LUSJE)).toBe(2.2);
+  it("LO1, V623: de naad 0 met een lusje (het front 1 terug) of een halve maan; met een knop van 10: 2 × 10,2 + 1 = 21,4; met een frontplaat 6,8, 8 of 28,2", () => {
+    // LO1: een lusje 0,6 (LT3, M2: DIKTE_LUSJE) past in de 1 die het front terug ligt; een knop: zijn hoogte + p, met 1 vrij
+    expect([DIKTE_LUSJE, terug]).toEqual([0.6, 1]);
+    expect(naad(0)).toBe(0);
     const knop = r6(10 + p);
     expect(knop).toBe(10.2);
-    expect(naad(knop)).toBe(21.4);
+    expect(naad(knop, 1)).toBe(21.4);
+    const plaat = r6(3 + 2 * p);
+    expect([naad(plaat), naad(plaat + DIKTE_LUSJE), naad(plaat + knop, 1)]).toEqual([6.8, 8, 28.2]);
     const r = rij(h2731, "LO1");
     bevat(r, [
       `een lusje ${g(DIKTE_LUSJE)}`,
-      `naad 2 × ${g(DIKTE_LUSJE)} + 1 = ${g(naad(DIKTE_LUSJE))}`,
-      `Met een knop van 10: naad 2 × ${g(knop)} + 1 = ${g(naad(knop))}`,
+      `ligt ${g(terug)} terug achter de voorrand van de romp`,
+      `met lusjes is de naad van de formule ${g(naad(0))}`,
+      `Met een knop van 10: naad 2 × ${g(knop)} + 1 = ${g(naad(knop, 1))}`,
+      `een halve maan: 2 × ${g(plaat)} = ${g(naad(plaat))}; met een lusje erop: 2 × (${g(plaat)} + ${g(DIKTE_LUSJE)}) = ${g(naad(plaat + DIKTE_LUSJE))}; met een knop van 10 erop: 2 × (${g(plaat)} + ${g(knop)}) + 1 = ${g(naad(plaat + knop, 1))}`,
       `c = ${g(c)}`,
     ]);
-    // V531: Dm 60; naad 2,2 (de formule); gebouwd 2,6 (de beklede breedte van het middendeel − 2 × de beklede diepte van een romp)
+    // V531, V623: Dm 60; naad 0 (de formule); gebouwd 0,1 (de beklede breedte van het middendeel − 2 × de beklede diepte van een romp)
     const gebouwd = r6(midden.bekleed.lengte - 2 * romp.bekleed.breedte);
-    expect(gebouwd).toBe(2.6);
+    expect(gebouwd).toBe(0.1);
     const v = rij(h2732, "V531");
-    bevat(v, [`| Dm ${g(Dm)}; naad ${g(naad(DIKTE_LUSJE))} (gebouwd ${g(gebouwd)}) |`, "| LO1 |", "**Verschil met het bouwplan (E2):**"]);
+    bevat(v, [`| Dm ${g(Dm)}; naad ${g(naad(0))} (gebouwd ${g(gebouwd)}) |`, "| LO1 |", "**Verschil met het bouwplan (E2):**"]);
     expect(r).toContain("**Verschil met het bouwplan (V531):**");
   });
 
-  it("LO1: het middendeel 170,6 → 171 breed, 60 diep, 134 hoog: A 167 × 130, B 171 × 60 (2×), C 130 × 60 (2×); de naad is 2,6", () => {
+  it("LO1: het middendeel 168,4 → 168,5 breed, 60 diep, 134 hoog: A 164,5 × 130, B 168,5 × 60 (2×), C 130 × 60 (2×); de naad is 0,1", () => {
     // LO1: de breedte (karton) = 2 × de beklede diepte van een romp + de naad − 2p, naar boven op 0,5 (H1.1: het ligt óm de rompen)
-    expect(middenExact(DIKTE_LUSJE)).toBe(170.6);
-    expect(middenBreed(DIKTE_LUSJE)).toBe(171);
+    expect(middenExact).toBe(168.4);
+    expect(middenBreed).toBe(168.5);
     // LO1: de hoogte = de hoogte van de romp (karton)
-    expect([midden.karton.lengte, midden.karton.breedte, midden.karton.hoogte]).toEqual([171, 134, Dm]);
+    expect([midden.karton.lengte, midden.karton.breedte, midden.karton.hoogte]).toEqual([168.5, 134, Dm]);
     // LO1, H11.1: A = Li × Wi (de achterwand); B = (Li + 2t) × (Hi + t), 2×; C = Wi × (Hi + t), 2×
     const delen = [midden.A, midden.B, midden.C].map((k) => [k.lengte, k.breedte, k.aantal]);
-    expect(delen).toEqual([[167, 130, 1], [171, 60, 2], [130, 60, 2]]);
+    expect(delen).toEqual([[164.5, 130, 1], [168.5, 60, 2], [130, 60, 2]]);
     // LO1, H11.1: bekleed + 2p; de echte naad = de beklede breedte − 2 × de beklede diepte van een romp
     const breedBekleed = r6(midden.bekleed.lengte);
     const echteNaad = r6(breedBekleed - 2 * romp.bekleed.breedte);
-    expect([breedBekleed, echteNaad]).toEqual([171.4, 2.6]);
+    expect([breedBekleed, echteNaad]).toEqual([168.9, 0.1]);
     // de naad is door het afronden naar boven ruimer dan de formule, nooit krapper
-    expect(echteNaad).toBeGreaterThanOrEqual(naad(DIKTE_LUSJE));
+    expect(echteNaad).toBeGreaterThanOrEqual(naad(0));
     const r = rij(h2731, "LO1");
     bevat(r, [
-      `middendeel 2 × ${g(romp.bekleed.breedte)} + ${g(naad(DIKTE_LUSJE))} − ${g(2 * p)} = ${g(middenExact(DIKTE_LUSJE))} → ${g(middenBreed(DIKTE_LUSJE))} breed, ${g(Dm)} diep, ${g(romp.karton.hoogte)} hoog`,
+      `middendeel 2 × ${g(romp.bekleed.breedte)} + ${g(naad(0))} − ${g(2 * p)} = ${g(middenExact)} → ${g(middenBreed)} breed, ${g(Dm)} diep, ${g(romp.karton.hoogte)} hoog`,
       `A ${g(midden.A.lengte)} × ${g(midden.A.breedte)}, B ${g(midden.B.lengte)} × ${g(midden.B.breedte)} (2×), C ${g(midden.C.lengte)} × ${g(midden.C.breedte)} (2×)`,
       `bekleed ${g(breedBekleed)} breed, dus de naad is ${g(echteNaad)}`,
     ]);
@@ -1055,10 +1061,10 @@ describe("27.31 LO: de ladetoren (LO1, LO2) en de besluiten V531 en V532", () =>
     const dichtDiep = r6(middenDiep + c + romp.bekleed.lengte);
     const dichtHoog = Math.max(middenHoog, r6(romp.bekleed.hoogte));
     expect([middenDiep, middenHoog]).toEqual([60.2, 134.4]);
-    expect([breed, dichtDiep, dichtHoog]).toEqual([171.4, 165.6, 134.4]);
+    expect([breed, dichtDiep, dichtHoog]).toEqual([168.9, 165.6, 134.4]);
     // LO1: open staan de rompen links en rechts ernaast: de breedte + 2 × (de beklede breedte van het front + c)
     const open = r6(breed + 2 * (romp.bekleed.lengte + c));
-    expect(open).toBe(382.2);
+    expect(open).toBe(379.7);
     const r = rij(h2731, "LO1");
     // LO1, H11.1: het middendeel is bekleed 60,2 diep (Ho = Hi + t + p: 58 + 2 + 0,2; de open voorkant krijgt geen p) en
     // 134,4 hoog (een bak op zijn kant: 130 + 2t + 2p), 0,2 hoger dan de romp (134,2)
@@ -1095,7 +1101,7 @@ describe("27.31 LO: de ladetoren (LO1, LO2) en de besluiten V531 en V532", () =>
     bevat(rij(heel, "BB16"), ["2 × 10", "10 + t + 10"]);
   });
 
-  it("LO2: 3 lades voor per romp: het ladevak 41,5; lades 98 × 40 × 80, 6 stuks; ladeplanken en bovenplaat 99,5 × 81,5, 6 stuks", () => {
+  it("LO2: 3 lades voor per romp: het ladevak 41,5; lades 98 × 40 × 79 (V623: 1 korter dan in een gewone doos), 6 stuks; ladeplanken en bovenplaat 99,5 × 81,5, 6 stuks", () => {
     // LO2, LK1: het ladevak = de hoogte van het niveau − (t + 2p), naar beneden op 0,5
     const ladevak = neer(44 - ts);
     expect(ladevak).toBe(41.5);
@@ -1129,13 +1135,13 @@ describe("27.31 LO: de ladetoren (LO1, LO2) en de besluiten V531 en V532", () =>
     bevat(r, [
       "niveaus 44, 44 en de rest",
       `het ladevak ${g(ladevak)}`,
-      `lades ${g(l.lengte)} × ${g(l.hoogte)} × ${g(l.diepte)} (${g(nettoL)} + ${g(2 * p)} − ${g(af)} = ${g(nettoL + 2 * p - af)} → ${g(l.lengte)}; ${g(D)} − ${g(af)} = ${g(D - af)} → ${g(l.diepte)}), ${stuks} stuks`,
+      `lades ${g(l.lengte)} × ${g(l.hoogte)} × ${g(l.diepte - terug)} (${g(nettoL)} + ${g(2 * p)} − ${g(af)} = ${g(nettoL + 2 * p - af)} → ${g(l.lengte)}; ${g(D)} − ${g(af)} − ${g(terug)} = ${g(D - af - terug)} → ${g(l.diepte - terug)}; de ${g(terug)} is het front terug, LO1), ${stuks} stuks`,
       `ladeplanken en bovenplaat ${g(lg.lengte)} × ${g(lg.breedte)}, ${2 * lg.aantal} stuks`,
       "met een vrij aantal per vak (LO3)",
     ]);
   });
 
-  it("LO3, V546: een vrij aantal lades boven elkaar: 5 lades per romp, het ladevak 23,5, lades 98 × 22 × 80; zes lades van 15 vragen niveaus van 19", () => {
+  it("LO3, V546: een vrij aantal lades boven elkaar: 5 lades per romp, het ladevak 23,5, lades 98 × 22 × 79; zes lades van 15 vragen niveaus van 19", () => {
     const r = rij(h2731, "LO3");
     // LO3, LK1: het ladevak = de hoogte van het niveau − (t + 2p), naar beneden op 0,5
     const ladevak = neer(26 - ts);
@@ -1148,7 +1154,7 @@ describe("27.31 LO: de ladetoren (LO1, LO2) en de besluiten V531 en V532", () =>
     bevat(r, [
       "niveaus 26, 26, 26, 26 en de rest",
       `het ladevak 26 − ${g(ts)} = ${g(26 - ts)} → ${g(ladevak)}`,
-      `lades 98 × ${g(hoogte)} × 80 (${g(ladevak)} − ${g(sl + 2 * p)} = ${g(ladevak - sl - 2 * p)} → ${g(hoogte)}), ${perRomp - 1} per romp`,
+      `lades 98 × ${g(hoogte)} × ${80 - terug} (${g(ladevak)} − ${g(sl + 2 * p)} = ${g(ladevak - sl - 2 * p)} → ${g(hoogte)}; ${terug} korter, LO1), ${perRomp - 1} per romp`,
       `samen ${2 * perRomp} lades, ${2 * (perRomp - 1)} ladeplanken en 2 bovenplaten van 99,5 × 81,5`,
       "MA8 d",
       "Een oud ontwerp verandert niet (G22)",
@@ -1646,17 +1652,17 @@ describe("27.31, stap C: de echte kern geeft de getallen van de voorbeelden van 
     return o;
   };
 
-  it("LO1: de romp: karton 104 × 84 × 134, bekleed 104,4 × 84,4 × 134,2; de naad 2 × 0,6 + 1 = 2,2 en met een knop van 10: 21,4", () => {
+  it("LO1: de romp: karton 104 × 84 × 134, bekleed 104,4 × 84,4 × 134,2; V623: de naad 0 met lusjes en met een knop van 10: 21,4", () => {
     const m = ladetorenMaten(LT);
     expect(m.romp.karton).toEqual({ lengte: 104, breedte: 84, hoogte: 134 });
     expect([m.romp.bekleed.lengte, m.romp.bekleed.breedte, m.romp.bekleed.hoogte].map(r3)).toEqual([104.4, 84.4, 134.2]);
-    expect([ladeUitsteek(LT), m.naadFormule, plan.naadFormule]).toEqual([DIKTE_LUSJE, 2.2, 2.2]);
+    expect([ladeUitsteek(LT), m.naadFormule, plan.naadFormule]).toEqual([0, 0, 0]);
     // LO1: een knop van 10 op één lade: wat het verst uitsteekt is 10 + p; de naad 2 × 10,2 + 1
     const knop = doe(LT, { soort: "greep", greep: "knop" }, "rompRechts~0.0.3");
     expect([ladeUitsteek(knop), ladetorenMaten(knop).naadFormule]).toEqual([10.2, 21.4]);
-    // LO1: een frontplaat (dikte 3) met een lusje: 3 + 2p + 0,6 = 4 → de naad 9
+    // LO1, V623: een frontplaat (dikte 3) met een lusje: 3 + 2p + 0,6 = 4 → de naad 8 (zonder 1 extra)
     const front = doe(LT, { soort: "frontplaat", aan: true }, "0.0.0");
-    expect([FRONTPLAAT_DIKTE, ladeUitsteek(front), ladetorenMaten(front).naadFormule]).toEqual([3, 4, 9]);
+    expect([FRONTPLAAT_DIKTE, ladeUitsteek(front), ladetorenMaten(front).naadFormule]).toEqual([3, 4, 8]);
     expect(kb5Van(berekenTemplate(front))).toEqual([]);
     // LO1 (het derde getal van het voorbeeld, toegevoegd bij de controle): een frontplaat van 3 met een knop van 10 op
     // dezelfde lade: 3,4 + 10,2 = 13,6 → de naad 2 × 13,6 + 1 = 28,2
@@ -1664,25 +1670,25 @@ describe("27.31, stap C: de echte kern geeft de getallen van de voorbeelden van 
     expect([ladeUitsteek(frontKnop), ladetorenMaten(frontKnop).naadFormule]).toEqual([13.6, 28.2]);
   });
 
-  it("LO1: het middendeel 170,6 → 171 breed, 60 diep, 134 hoog: A 167 × 130, B 171 × 60 (2×), C 130 × 60 (2×); de naad is 2,6", () => {
-    expect(plan.midden).toEqual({ breed: 171, diep: 60, hoog: 134 });
-    expect(regel(["NA", "NB", "NC"])).toEqual([["NA", 167, 130, 1], ["NB", 171, 60, 2], ["NC", 130, 60, 2]]);
-    expect([plan.naad, plan.c]).toEqual([2.6, 1]);
+  it("LO1: het middendeel 168,4 → 168,5 breed, 60 diep, 134 hoog: A 164,5 × 130, B 168,5 × 60 (2×), C 130 × 60 (2×); de naad is 0,1", () => {
+    expect(plan.midden).toEqual({ breed: 168.5, diep: 60, hoog: 134 });
+    expect(regel(["NA", "NB", "NC"])).toEqual([["NA", 164.5, 130, 1], ["NB", 168.5, 60, 2], ["NC", 130, 60, 2]]);
+    expect([plan.naad, plan.c]).toEqual([0.1, 1]);
     // het middendeel is de bouwsteen bak (H11.1) op zijn kant: dezelfde platen
-    const bak = bouwBak(171 - 4, 134 - 4, 60 - 2, 2, 0.2);
+    const bak = bouwBak(168.5 - 4, 134 - 4, 60 - 2, 2, 0.2);
     expect([[bak.A.lengte, bak.A.breedte], [bak.B.lengte, bak.B.breedte], [bak.C.lengte, bak.C.breedte]]).toEqual(regel(["NA", "NB", "NC"]).map((k) => [k[1], k[2]]));
   });
 
-  it("LO1: dicht 171,4 × 165,6 × 134,4 en open 382,2 breed (bekleed); de blokken in de ruimte geven dezelfde maat", () => {
-    expect(plan.dicht).toEqual({ breed: 171.4, diep: 165.6, hoog: 134.4 });
-    expect(plan.open).toEqual({ breed: 382.2 });
+  it("LO1: dicht 168,9 × 165,6 × 134,4 en open 379,7 breed (bekleed); de blokken in de ruimte geven dezelfde maat", () => {
+    expect(plan.dicht).toEqual({ breed: 168.9, diep: 165.6, hoog: 134.4 });
+    expect(plan.open).toEqual({ breed: 379.7 });
     // de buitenmaat van het karton (dicht): de beklede maat − 2p (de hoogte: het middendeel 134 + 2p)
-    expect(R.buitenmaat).toEqual({ lengte: 171, breedte: 165.2, hoogte: 134 });
+    expect(R.buitenmaat).toEqual({ lengte: 168.5, breedte: 165.2, hoogte: 134 });
     const karton = (stand: "dicht" | "open") => omhulling(standVan(R, ladetorenStand(R, stand)).filter((b) => b.materiaal === "karton"));
     const dicht = karton("dicht");
-    expect([0, 2, 1].map((i) => r3(dicht.max[i]! - dicht.min[i]! + 0.4))).toEqual([171.4, 165.6, 134.4]);
+    expect([0, 2, 1].map((i) => r3(dicht.max[i]! - dicht.min[i]! + 0.4))).toEqual([168.9, 165.6, 134.4]);
     const open = karton("open");
-    expect(r3(open.max[0] - open.min[0] + 0.4)).toBe(382.2);
+    expect(r3(open.max[0] - open.min[0] + 0.4)).toBe(379.7);
   });
 
   it("LO1: de scharnierstroken volgen D2 (BB15, BB16): buiten 22 × 130 en binnen 20 × 130, elk 2×", () => {
@@ -1693,24 +1699,24 @@ describe("27.31, stap C: de echte kern geeft de getallen van de voorbeelden van 
     expect(R.linnenScharnieren!.map((s) => [s.breedte, s.lengte])).toEqual([[22, 130], [20, 130], [22, 130], [20, 130]]);
   });
 
-  it("LO2: 3 lades voor per romp (niveaus 44, 44 en de rest): lades 98 × 40 × 80, 6 stuks; ladeplanken en bovenplaat 99,5 × 81,5, 6 stuks", () => {
+  it("LO2: 3 lades voor per romp (niveaus 44, 44 en de rest): lades 98 × 40 × 79, 6 stuks; ladeplanken en bovenplaat 99,5 × 81,5, 6 stuks", () => {
     const o = metLades(3, 44);
     const cellen = cellenVan(rompOntwerp(o, "rompRechts"));
     expect(cellen.map((x) => Math.round(x.netto.hoogte * 1e6) / 1e6)).toEqual([41.5, 41.5, 41.8]);
     const r = berekenTemplate(o);
-    expect(regel(["LB1", "LV1", "LZ1", "LG1"], r)).toEqual([["LB1", 94, 76, 6], ["LV1", 98, 40, 12], ["LZ1", 76, 40, 12], ["LG1", 99.5, 81.5, 6]]);
+    expect(regel(["LB1", "LV1", "LZ1", "LG1"], r)).toEqual([["LB1", 94, 75, 6], ["LV1", 98, 40, 12], ["LZ1", 75, 40, 12], ["LG1", 99.5, 81.5, 6]]);
     expect(r.lades!.length).toBe(6);
     // LO1: het middendeel hangt niet van het aantal lades af
     expect(regel(["NA", "NB", "NC"], r)).toEqual(regel(["NA", "NB", "NC"]));
     expect(invarianten(r)).toEqual([]);
   });
 
-  it("LO3, V546: het voorbeeld Ladetoren: 5 lades per romp: lades 98 × 22 × 80 (4 per romp) en 98 × 24,5 × 80; samen 10 lades, 8 ladeplanken en 2 bovenplaten van 99,5 × 81,5", () => {
+  it("LO3, V546: het voorbeeld Ladetoren: 5 lades per romp: lades 98 × 22 × 79 (4 per romp) en 98 × 24,5 × 79; samen 10 lades, 8 ladeplanken en 2 bovenplaten van 99,5 × 81,5", () => {
     // het voorbeeld is hetzelfde ontwerp als met het gereedschap Lade "boven elkaar" (het niveau en de lade in één stap)
     expect(metLades(5, 26).modulair).toEqual(LT.modulair);
     expect(regel(["LB1", "LV1", "LZ1", "LB2", "LV2", "LZ2", "LG1"])).toEqual([
-      ["LB1", 94, 76, 8], ["LV1", 98, 22, 16], ["LZ1", 76, 22, 16],
-      ["LB2", 94, 76, 2], ["LV2", 98, 24.5, 4], ["LZ2", 76, 24.5, 4],
+      ["LB1", 94, 75, 8], ["LV1", 98, 22, 16], ["LZ1", 75, 22, 16],
+      ["LB2", 94, 75, 2], ["LV2", 98, 24.5, 4], ["LZ2", 75, 24.5, 4],
       ["LG1", 99.5, 81.5, 10],
     ]);
     expect(R.lades!.length).toBe(10);
@@ -1738,19 +1744,19 @@ describe("27.31, stap C: de echte kern geeft de getallen van de voorbeelden van 
     }
   });
 
-  it("RP4 (V519, V550): KB5 op het voorbeeld: geen botsing (elke romp apart, beide samen, beide open met alle lades uit); twee knoppen van 10 bij een naad van 2,6 botsen", () => {
+  it("RP4 (V519, V550): KB5 op het voorbeeld: geen botsing (elke romp apart, beide samen, beide open met alle lades uit); twee knoppen van 10 bij een naad van 0,1 botsen", () => {
     expect([KB5_STAP, KB5_GRENS]).toEqual([1, 0.05]);
     expect(kb5Van(R)).toEqual([]);
     // rood (RP4): de botsing rechtstreeks in de berekende blokken, buiten de naad om
     const knop = (id: string, volgt: string, x0: number, x1: number) => ({ id, code: "knop", groep: "knop", materiaal: "papier" as const, min: [x0, 8, 25] as [number, number, number], max: [x1, 20, 37] as [number, number, number], volgt });
-    const blokken = [...R.blokken, knop("knop.L", "LV1a", -1.5, 8.5), knop("knop.R", "rompRechts~LV1a", -8.5, 1.5)];
+    const blokken = [...R.blokken, knop("knop.L", "LV1a", -1.25, 8.75), knop("knop.R", "rompRechts~LV1a", -8.75, 1.25)];
     const lades = R.lades!.map((l) => (l.id === "0.0.0" ? { ...l, blokken: [...l.blokken, "knop.L"] } : l.id === "rompRechts~0.0.0" ? { ...l, blokken: [...l.blokken, "knop.R"] } : l));
     const fout = kb5Van({ ...R, blokken, lades })!;
     expect(fout.some((f) => f.deel === "dicht" && [f.a, f.b].sort().join() === "knop.L,knop.R")).toBe(true);
   });
 
   it("RP5: twee gelijke rompen: één set met × 2 (A × 2, B × 2, C × 4); de rechter romp heeft dezelfde codes", () => {
-    expect(regel(["A", "B", "C"])).toEqual([["A", 100, 80, 2], ["B", 104, 134, 2], ["C", 80, 134, 4]]);
+    expect(regel(["A", "B", "C"])).toEqual([["A", 100, 82, 2], ["B", 104, 134, 2], ["C", 82, 134, 4]]); // V623: A en C lopen door tot de voorrand
     expect(R.blokken.find((b) => b.id === "rompRechts~A")!.code).toBe("A");
     expect(rompNamen(LT)).toEqual(["bak", "rompRechts"]);
   });
@@ -2088,7 +2094,7 @@ describe("27.32: de besluiten V596–V600 (stap E, voorlopig): de ladetoren", ()
   const cellen = (v: string) => (h2732.split(/\r?\n/).find((r) => r.startsWith(`| ${v} |`)) ?? "").split("|").map((x) => x.trim());
   it.each([
       ["V596", "10 mm", "LO1, RP5"],
-      ["V597", "203 × 166; 99 × 166; 376 × 166", "LO1, RP5"],
+      ["V597", "205 × 166; 101 × 166; 376 × 166", "LO1, RP5"],
       ["V598", "42", "LO1, V553"],
       ["V599", "60", "LO3, V546"],
       ["V600", "12", "LO1, V553"],
@@ -2187,6 +2193,45 @@ describe("27.32: de besluiten V611–V619 (stap F, voorlopig)", () => {
     expect(cellen("V621")[2]).toMatch(/^Stap F; akkoord bij STOP 2; /);
     expect([cellen("V621")[3], cellen("V621")[4]]).toEqual(["1 melding", "DK7, V576"]);
     expect(cellen("V621")[2]).toContain((nlTeksten as Record<string, string>)["melding.niet-bereikbaar"]!.split(" Maak")[0]!);
+  });
+  it("V622: voorlopig; TO1 en de stand 0.9.6 noemen haar; de statusrij en de open vraag over de oude Bakkentoren staan er", () => {
+    expect(cellen("V622")[2]).toMatch(/^Stap F; voorlopig\. /);
+    expect([cellen("V622")[3], cellen("V622")[4]]).toEqual(["2 vellen; t = 2", "TO1, V620, BR4, HL8a, M9"]);
+    const regels = heel.split(/\r?\n/);
+    expect(regels.find((r) => r.startsWith("| TO1 |"))).toContain("met de lijmkant op het karton (V620, V622)");
+    expect(regels.find((r) => r.startsWith("**Stand 0.9.6**"))).toContain("V622 voorlopig: het binnenvel van de driehoek");
+    const status = readFileSync("docs/status/0.9.6-vormen.md", "utf8");
+    expect(status).toContain("| V622 | Stap F. ");
+    expect(status).toContain("| O-096-46 |");
+  });
+  it("V623: de wens akkoord, de uitwerking voorlopig; LO1, V531, V570 en de stand 0.9.6 noemen haar; de statusrij staat er", () => {
+    expect(cellen("V623")[2]).toMatch(/^Stap F; akkoord bij STOP 2; vooraf, 24 december 2026\. /);
+    expect(cellen("V623")[2]).toContain("Ik wil niet dat er een naad is bij de ladetoren wanneer er linnen lusjes of uitsparingen als grepen gebruikt worden.");
+    expect(cellen("V623")[2]).toContain("**Voorlopige uitwerking:**");
+    expect([cellen("V623")[3], cellen("V623")[4]]).toEqual([`naad 0 (gebouwd 0 tot 0,4); front ${LUSJE_TERUG} terug; A en C 2 langer; lusje ten hoogste 80`, "LO1, LO2, LO3, LT5, BV3, V531, V553, V570, V597, V600"]);
+    const regels = heel.split(/\r?\n/);
+    for (const rij of ["| LO1 |", "| V531 |", "| V570 |"]) expect(regels.find((r) => r.startsWith(rij)), rij).toContain("V623");
+    expect(regels.find((r) => r.startsWith("**Stand 0.9.6**"))).toContain("V623 akkoord: geen naad bij lusjes en halve manen");
+    const status = readFileSync("docs/status/0.9.6-vormen.md", "utf8");
+    expect(status).toContain("| V623 | Stap F. ");
+    // (8) en (9), het herstel na het nalezen: het korte lusje (de maten van de kern) en wat ook in oude dozen speelt
+    const kort = kortLusje([{ hoogte: 22 }], 2, 0.2);
+    expect([kort.lengte, kort.boven, kort.onder, kortLusje([{ hoogte: 24.5 }], 2, 0.2).lengte, kortLusje([{ hoogte: 15 }], 2, 0.2).lengte, kortLusje([{ hoogte: 120 }], 2, 0.2).lengte]).toEqual([44.5, 11, 9, 49, 33.5, 80]);
+    expect(cellen("V623")[2]).toContain("snede op 11, buiten 9,85, lijmeinden 11 en 9, lengte 44,5; de bovenste (24,5 hoog): 49; de laagste lade (15 hoog): snede op 9, buiten 7,85, lengte 33,5; een hoge lade: 80.");
+    expect(regels.find((r) => r.startsWith("| LO1 |"))).toContain("Dat lusje is korter dan de 80 van LT5");
+    expect(cellen("V623")[2]).toContain("(10) **Het dek boven een lade**");
+    for (const n of [48, 49, 50, 51, 52, 53, 54]) expect(status).toContain(`| O-096-${n} |`);
+  });
+  it("V624: akkoord bij STOP 1, de uitwerking voorlopig; ZN4, V530, V603 en de stand 0.9.6 noemen haar; O-096-34 is opgelost", () => {
+    expect(cellen("V624")[2]).toMatch(/^Stap F; akkoord bij STOP 1; vraag 17 \(V530\); de uitwerking voorlopig\. /);
+    expect([cellen("V624")[3], cellen("V624")[4]]).toEqual(["2 tekens; 32; 2; 11,1", "ZN3, ZN4, V530, V603, 25.2.3"]);
+    const regels = heel.split(/\r?\n/);
+    for (const rij of ["| ZN4 |", "| V530 |", "| V603 |"]) expect(regels.find((r) => r.startsWith(rij)), rij).toContain("V624");
+    for (const rij of ["| V530 |", "| V603 |"]) expect(regels.find((r) => r.startsWith(rij)), rij).not.toContain("pas na akkoord");
+    expect(regels.find((r) => r.startsWith("**Stand 0.9.6**"))).toContain("V624 akkoord bij STOP 1");
+    const status = readFileSync("docs/status/0.9.6-vormen.md", "utf8");
+    expect(status).toContain("| V624 | Stap F. ");
+    expect(status).toContain("| O-096-34 | **Opgelost (stap F, V624).**");
   });
   it("V612: de matrix heeft 112 ontwerpen meer dan vóór deze ronde", () => {
     const ids = Object.keys(JSON.parse(readFileSync("tests/referenties/matrix-088.json", "utf8")) as Record<string, unknown>);

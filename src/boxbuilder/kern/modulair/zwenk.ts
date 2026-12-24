@@ -29,6 +29,8 @@ import { alleRompen, dichteWandenVan, isZwenkbak, naadWandenVan, padInRomp, romp
 export const ARM_CODE = "ZA";
 /** ZN3: de code van de splitpen bij de hulpmiddelen. */
 export const SPLITPEN_CODE = "splitpen";
+/** ZN3 (V577): de kop van een splitpen is 4 breder dan de splitpen. */
+export const SPLITPEN_KOP_RAND = 4;
 /** ZN2: de groep van de blokken van een arm (3D tekent een arm in zijn echte, schuine vorm: `Blok3D.vorm`). */
 export const GROEP_ARM = "arm";
 /** ZN3 (stap D, V577): de groep van de koppen van de splitpennen in 3D. */
@@ -631,7 +633,7 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
 export function splitpenBlokken(r: Pick<TemplateResultaat, "modulair" | "blokken">): Blok3D[] {
   const plan = r.modulair?.zwenk;
   if (!plan) return [];
-  const straal = (plan.splitpen.doorsnee + 4) / 2;
+  const straal = (plan.splitpen.doorsnee + SPLITPEN_KOP_RAND) / 2;
   const schijf = (x: number, y: number): [number, number][] => Array.from({ length: 16 }, (_, i) => [x + straal * Math.cos((i * Math.PI) / 8), y + straal * Math.sin((i * Math.PI) / 8)] as [number, number]);
   return plan.bakken.flatMap((bak) =>
     bak.armen.flatMap((arm) => {

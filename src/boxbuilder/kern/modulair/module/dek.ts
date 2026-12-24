@@ -19,9 +19,12 @@ export function bouwDekken(dekken: DekCel[], uit: ModuleDelen, gastId: (g: numbe
     const eigenDikte = d.cel.bron.dek?.dikte;
     const td = eigenDikte ?? t;
     const L = rondKarton(d.rect.b - 2 * DEK_PAS.vast - 2 * p, "in");
-    const B = rondKarton(d.rect.h - 2 * DEK_PAS.vast - 2 * p, "in");
+    // LO1, V623 (0.9.6): boven een lade in een romp van de ladetoren loopt het dek voor door tot de voorrand (`metDekDoor`)
+    const door = dek.door;
+    const exactB = door === undefined ? d.rect.h - 2 * DEK_PAS.vast - 2 * p : d.rect.h - DEK_PAS.vast + door - 2 * p;
+    const B = rondKarton(exactB, "in");
     const x0 = d.oorsprong[0] + d.rect.x + (d.rect.b - L) / 2;
-    const z0 = d.oorsprong[2] + d.rect.y + (d.rect.h - B) / 2;
+    const z0 = d.oorsprong[2] + d.rect.y + (door === undefined ? (d.rect.h - B) / 2 : d.rect.h + door - p - B);
     const y0 = d.oorsprong[1] + dek.basis + dek.top + 2 * p;
     const code = `${tussen ? "TB" : "DK"}${k + 1}`;
     const gastheer = gastId(d.gast);
@@ -50,7 +53,7 @@ export function bouwDekken(dekken: DekCel[], uit: ModuleDelen, gastId: (g: numbe
     }
     // H27.27, VV6: een venster met een vorm: het gat met de vorm in het karton; in het bovenvel ook de omtrek (VV3)
     const gat = venster ? bovenGat(venster) : undefined;
-    uit.karton.push({ ...plaat(code, L, B, "in"), exact: { lengte: d.rect.b - 2 * DEK_PAS.vast - 2 * p, breedte: d.rect.h - 2 * DEK_PAS.vast - 2 * p }, ...(venster ? { gaten: [vensterGat(venster)] } : {}), ...(eigenDikte !== undefined ? { dikte: eigenDikte } : {}) });
+    uit.karton.push({ ...plaat(code, L, B, "in"), exact: { lengte: d.rect.b - 2 * DEK_PAS.vast - 2 * p, breedte: exactB }, ...(venster ? { gaten: [vensterGat(venster)] } : {}), ...(eigenDikte !== undefined ? { dikte: eigenDikte } : {}) });
     // DK10: de drager: elk blok (steun, richel, dragend schot) waarvan de beklede bovenkant onder het dek ligt
     const dragers = uit.blokken
       .filter((z) => (z.groep === GROEP_STEUN || z.groep === "schot") && Math.abs(z.max[1] + 2 * p - y0) < 1e-6)

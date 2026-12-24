@@ -83,6 +83,8 @@ export interface Opening {
    * (G22: een lade over een hele korte wand van vóór 0.9.5 houdt haar vel, V276).
    */
   weg?: true;
+  /** LO1, V623 (0.9.6): bij `weg` in een romp van de ladetoren: de wanden C en de bodem A lopen t door tot de voorrand. */
+  door?: true;
   /** DT4, N54 (stap J): het gat van een deurtje: aan de scharnierzijde (van buiten gezien) geen flap; het papier stopt op de rand. H27.25, VL1: ook onder of boven. */
   zonderFlap?: "links" | "rechts" | "onder" | "boven";
   /**

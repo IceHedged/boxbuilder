@@ -40,6 +40,12 @@ export function zigzag(a: [number, number], b: [number, number], n: number, hoog
 /** HT5 (H25.13, 0.9.0): de tijd naast het symbool "drogen": 1 mm lucht; de breedte van de tekst (schreefloos, 0,55 × de grootte per teken). */
 export const DROGEN_TEKST = { lucht: 1, breedte: (tekst: string, s: number): number => tekst.length * Math.max(2.8, s * 0.26) * 0.55 };
 
+/** H27.31, ZN4, V530, V624 (W17: akkoord bij STOP 1): het draaipunt: een stip met een ring; de straal van de ring op papier (mm). */
+export const DRAAIPUNT_STRAAL = 1.1;
+export function draaipuntSvg(x: number, y: number, r = DRAAIPUNT_STRAAL): string {
+  return `<g data-draaipunt="1"><circle cx="${n3(x)}" cy="${n3(y)}" r="${n3(r * 1.3)}" fill="#ffffff"/><circle cx="${n3(x)}" cy="${n3(y)}" r="${n3(r)}" fill="#ffffff" stroke="#222" stroke-width="${n3(r * 0.28)}"/><circle cx="${n3(x)}" cy="${n3(y)}" r="${n3(r * 0.45)}" fill="#222"/></g>`;
+}
+
 /** 3.3: één symbool. `naast` (HT5): de tekst van "drogen" rechts van het symbool in plaats van eronder. */
 export function symboolSvg(soort: SymboolSoort, x: number, y: number, s: number, k: SymboolKleuren, tekst?: string, naast = false): string {
   const X = (f: number) => x + f * s;
@@ -135,6 +141,14 @@ export function symboolSvg(soort: SymboolSoort, x: number, y: number, s: number,
       const cirkel = `<circle cx="${n3(X(0.5))}" cy="${n3(Y(0.5))}" r="${n3(s * 0.4)}" fill="none" stroke="${zw}" stroke-width="${n3(d)}"/>`;
       const vink = lijn([[X(0.31), Y(0.52)], [X(0.45), Y(0.66)], [X(0.7), Y(0.36)]], zw, d * 1.4);
       return `<g data-symbool="controleer">${cirkel}${vink}</g>`;
+    }
+    case "draaipunt":
+      // H27.31, ZN4, V530, V624 (W17: akkoord bij STOP 1): een stip met een ring, zoals in de beelden
+      return `<g data-symbool="draaipunt">${draaipuntSvg(X(0.5), Y(0.5), s * 0.3)}</g>`;
+    case "doorsnede": {
+      // V624: een cirkel met een kleine doorsnede: de kop, een dik en een dun deel, de splitpen en de benen
+      const vak = (fx: number, fy: number, fb: number, fh: number, vul: string) => `<rect x="${n3(X(fx))}" y="${n3(Y(fy))}" width="${n3(fb * s)}" height="${n3(fh * s)}" fill="${vul}" stroke="${zw}" stroke-width="${n3(d * 0.4)}"/>`;
+      return `<g data-symbool="doorsnede">${vak(0.1, 0.3, 0.8, 0.26, "#e2dfd8")}${vak(0.06, 0.56, 0.88, 0.13, "#b9b5ab")}<path d="M${n3(X(0.32))} ${n3(Y(0.25))} h${n3(s * 0.36)} M${n3(X(0.5))} ${n3(Y(0.25))} V${n3(Y(0.74))}" stroke="${zw}" stroke-width="${n3(s * 0.09)}" fill="none"/><path d="M${n3(X(0.27))} ${n3(Y(0.74))} h${n3(s * 0.46)}" stroke="${k.actie}" stroke-width="${n3(s * 0.09)}" fill="none"/><circle cx="${n3(X(0.5))}" cy="${n3(Y(0.5))}" r="${n3(s * 0.48)}" fill="none" stroke="${zw}" stroke-width="${n3(d * 0.7)}"/></g>`;
     }
     case "herhaal":
       return `<g data-symbool="herhaal"><text x="${n3(X(0.5))}" y="${n3(Y(0.68))}" font-family="sans-serif" font-size="${n3(s * 0.5)}" text-anchor="middle" font-weight="bold" fill="${zw}">${tekst ?? "× n"}</text></g>`;

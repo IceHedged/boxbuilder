@@ -746,9 +746,25 @@ function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[
       // uit (de zijden en de bodem zijn te zien) en de pijl duwt haar erin. Andere lades: zoals het was
       // (LO1, V598, 0.9.6: de lade onderin het middendeel ook: de open romp staat ernaast)
       const inVak = inLosseBak || inMidden ? verplaats(gr.blokken, maal(gr.r, Math.min(40, (voorVan[i]!.d - 15) / 3))) : gr.blokken;
-      const inBeeld = uit.voeg({ soort: "schuiven", zin: zin(...metNiveau("beeld.schuif", nr, gr.blokken), metGast({ actie: wie })), noemt: [wie], delen: [...delenVan(rest, () => "rest"), ...delenVan(andere, () => "rest"), ...delenVan(inVak, rol)], ...(c.stap.meetNa && !inLosseBak ? { symbolen: [{ soort: "meetNa" as const }] } : {}) });
+      // LO1, V623 (0.9.6): in de ladetoren ligt het front van een lade met een lusje terug: de zin en het beeld zeggen hoever
+      // (de uitleg van een stap staat niet op de pagina)
+      const terug = (c.r.modulair?.lades ?? []).find((x) => x.exemplaren.some((e) => lades.some((l) => l.id === e.pad)))?.maten.terug;
+      const [sleutel, waarden] = metNiveau(terug ? "beeld.schuifTerug" : "beeld.schuif", nr, gr.blokken);
+      const inBeeld = uit.voeg({ soort: "schuiven", zin: zin(sleutel, terug ? { ...waarden, r: g(terug) } : waarden, metGast({ actie: wie })), noemt: [wie], delen: [...delenVan(rest, () => "rest"), ...delenVan(andere, () => "rest"), ...delenVan(inVak, rol)], ...(c.stap.meetNa && !inLosseBak ? { symbolen: [{ soort: "meetNa" as const }] } : {}) });
       inBeeld.doel = voorkant(inVak);
       inBeeld.zonderGeest = true;
+      if (terug) {
+        // (de maat ligt op de bovenrand van het bovenste front: van het front tot de voorrand van de wanden C)
+        const k = [0, 1, 2].find((i) => Math.abs(gr.r[i]!) > 0.5)!;
+        const dwars = k === 0 ? 2 : 0;
+        const hoogste = inVak.filter((b) => front.has(b.id) && !isLusje(b)).sort((x, y) => y.max[1] - x.max[1])[0]!;
+        const van: Vec3 = [...(gr.r[k]! > 0 ? hoogste.max : hoogste.min)];
+        van[1] = hoogste.max[1];
+        van[dwars] = hoogste.max[dwars];
+        const naar: Vec3 = [...van];
+        naar[k] = van[k]! + gr.r[k]! * terug;
+        inBeeld.maten.push({ van, naar, waarde: terug, naam: "r", hoofd: true, opzij: [0, 1, 0] });
+      }
       const f0 = pijlOp(inVak);
       inBeeld.pijlen.push({ soort: "recht", van: plus(f0, gr.r), naar: f0, vast: "eind" });
       const loopt = uit.voeg({ soort: "schuiven", zin: zin(...metNiveau("beeld.ladeLoopt", nr, gr.blokken), metGast({ actie: wie })), noemt: [wie], delen: [...delenVan(rest, () => "rest"), ...delenVan(andere, () => "rest"), ...delenVan(half, rol)] });

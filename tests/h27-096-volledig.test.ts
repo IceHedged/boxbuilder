@@ -406,9 +406,9 @@ describe("LO1 (H11.4, GV1): de tussenbodem boven de lade onderin het middendeel 
     expect(vlakken.map((v) => v.id)).toEqual(["midden.tussenbodem"]);
     const v = vlakken[0]!;
     expect(v.blokken).toEqual([{ id: "NT", zijde: "buiten", alleen: ["boven", "onder", "voor"] }]);
-    // LO1: de tussenbodem = de breedte × de diepte van binnen: 167 × 58, t = 2
-    expect(v.maat).toEqual({ Lo: 167, Wo: 58, Ho: 2 });
-    expect(v.extra?.legplank).toMatchObject({ lengte: 167, diepte: 58, t: 2, aantal: 1 });
+    // LO1: de tussenbodem = de breedte × de diepte van binnen: 164,5 × 58, t = 2 (V623)
+    expect(v.maat).toEqual({ Lo: 164.5, Wo: 58, Ho: 2 });
+    expect(v.extra?.legplank).toMatchObject({ lengte: 164.5, diepte: 58, t: 2, aantal: 1 });
     // GV1: het middendeel is binnen in één stuk bekleed vóór de tussenbodem erin komt: midden.binnen blijft de hele nis
     expect(r.bekleding.find((x) => x.id === "midden.binnen")!.blokken.some((z) => z.id === "NT")).toBe(false);
     const vl = handleidingVlakken(MET, r);

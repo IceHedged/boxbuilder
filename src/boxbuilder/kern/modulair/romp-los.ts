@@ -80,7 +80,7 @@ export function losseRomp(o: Ontwerp, romp: string, vlakVoor: string, naam: stri
     ...(kraft.length ? { tegenkasjeren: kraft } : {}),
     segmenten: segment ? { bak: segment } : {},
     // (geen structuredClone: de export geeft het reactieve ontwerp van de app, een proxy; 0.9.6, stap F)
-    modulair: { basis: "bak", deksel: false, ruimte: JSON.parse(JSON.stringify(rompRuimte(o, romp))) as Ruimte, losVan: romp },
+    modulair: { basis: "bak", deksel: false, ruimte: JSON.parse(JSON.stringify(rompRuimte(o, romp))) as Ruimte, losVan: romp, losUit: (o.modulair ?? STANDAARD_MODULAIR).basis },
   };
 }
 

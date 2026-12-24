@@ -67,7 +67,7 @@ describe("V618: de handleiding van de ladetoren", () => {
 
   it("H13, LO1: Nodig noemt pen, lipje, band met lengte, mes en potlood; Let op noemt de romp, de onderkant en de rand", () => {
     const s = x.model.stappen.find((y) => y.beelden.some((b) => b.zin.sleutel === "beeld.snedenLinks"))!;
-    expect(zinnen(s.nodig.hulp)).toEqual(expect.arrayContaining(["2× pen 30 × 7", "2× lipje 75 × 8 (linnen band)", "2× linnen band 52 × 6 (lus)", nl["hulp.mes"], nl["hulp.meetlat"]]));
+    expect(zinnen(s.nodig.hulp)).toEqual(expect.arrayContaining(["2× pen 30 × 7", "2× lipje 71 × 8 (linnen band)", "2× linnen band 52 × 6 (lus)", nl["hulp.mes"], nl["hulp.meetlat"]]));
     const op = zinnen(s.nodig.notities).join(" ");
     expect(op).toContain("pen op C van de rechter romp, lus op C van de linker romp");
     expect(op).toContain("vanaf de onderkant: 30, 104 mm");

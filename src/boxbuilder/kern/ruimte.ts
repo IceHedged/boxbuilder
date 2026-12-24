@@ -1,4 +1,5 @@
 // Delen als blokken in de ruimte, voor 3D en de isometrische tekeningen (zonder Three.js, zonder DOM).
+import type { LusjeMaat } from "./bouwstenen/lade";
 import type { Schotgreep } from "./bouwstenen/vakindeling";
 
 // Assen: x = lengte, y = omhoog, z = breedte (−z = rugkant). Oorsprong: midden onder de doos. Alle maten in mm.
@@ -337,6 +338,8 @@ export interface Ladebeweging {
   botsing?: boolean;
   /** GP1 (bouwplan 0.8.6): een lade met een andere greep (halve maan, knop) heeft geen lusje. */
   zonderLusje?: true;
+  /** LO1, V623 (0.9.6): in de ladetoren: de maten van het korte lusje (`kortLusje`). Ontbreekt = LT5 (elke andere doos, G22). */
+  lusje?: LusjeMaat;
   /** MR29, KP2 (bouwplan 0.8.6): een dekseltje: het gaat helemaal omhoog, na het deksel of de kast van de basisdoos. */
   naDeksel?: true;
   /**

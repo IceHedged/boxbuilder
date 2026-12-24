@@ -396,7 +396,12 @@ function berekenModules(o: Ontwerp, romp?: string): TemplateResultaat {
   const nr = { WB: 0, WO: 0, WU: 0, WG: 0 };
   // (de lades met een keuze van 0.9.5: frontplaat, ruimte, LK1, LN1; G22)
   const nieuweLades = new Set(mod.lades.filter((l) => l.vrijVanDeksel || l.naBak).map((l) => l.id));
-  const wanden = metVrijeGaten(metSchotOpeningen(metOpeningen(basis, inBak.length ? alleOpeningen.filter((o) => !o.gastheer) : alleOpeningen, t, undefined, nr, nieuweLades, o.modulair?.losVan !== undefined), mod.plan.schotOpeningen ?? []), mod.plan.vrijeGaten ?? [], t);
+  const doosOpeningen = inBak.length ? alleOpeningen.filter((o) => !o.gastheer) : alleOpeningen;
+  const geopend0 = metOpeningen(basis, doosOpeningen, t, undefined, nr, nieuweLades, o.modulair?.losVan !== undefined);
+  // LO1, V623 (0.9.6): een romp van de ladetoren: de wanden C lopen naast de lades door tot de voorrand
+  const lade = new Set((mod.plan.lades ?? []).flatMap((l) => l.exemplaren.map((e) => e.pad)));
+  const geopend = BASIS[m.losUit ?? m.basis].wandenDoor ? wandenTotVoorrand(geopend0, doosOpeningen.filter((x) => lade.has(x.pad)), t) : geopend0;
+  const wanden = metVrijeGaten(metSchotOpeningen(geopend, mod.plan.schotOpeningen ?? []), mod.plan.vrijeGaten ?? [], t);
   if (inBak.length) {
     const nieuw = new Map<string, string[]>();
     let deel: Pick<TemplateResultaat, "karton" | "blokken" | "bekleding"> = { karton: mod.karton, blokken: mod.blokken, bekleding: mod.bekleding };
@@ -698,6 +703,32 @@ function metOpeningen(basis: Pick<TemplateResultaat, "karton" | "blokken" | "bek
     return { ...v, blokken: vervang(v.blokken) };
   });
   return { karton: karton.filter((x) => x.aantal > 0), blokken, bekleding: [...bekleding, ...spiegels] };
+}
+
+/**
+ * LO1 (0.9.6, stap F; V623): een romp van de ladetoren waarvan de voorwand een volle opening voor lades is (LC4). De wanden
+ * C lopen door tot de voorrand (t langer): zij stonden 2 achter het vlak van de wand die er niet is, en dicht bleef daar
+ * tussen de rompen 2t open. (a) De voorwand ontbreekt helemaal (`weg`): ook de bodem A is t dieper; het vel om de drie
+ * wanden en het binnenvel volgen (de maat van de bak is dan t dieper, 27.29). (b) Er blijft een strook boven of onder de
+ * opening (WB, WO): zij komt tussen de wanden C (2t korter); de buitenmaat en de vellen blijven gelijk.
+ */
+function wandenTotVoorrand(w: Pick<TemplateResultaat, "karton" | "blokken" | "bekleding">, openingen: readonly WandOpening[], t: number): Pick<TemplateResultaat, "karton" | "blokken" | "bekleding"> {
+  if (!openingen.some((o) => o.kant === "voor" && (!o.gebied || o.soort === "vol"))) return w;
+  const weg = !!w.bekleding.find((v) => v.id === "bak.buiten")?.openingen?.some((o) => o.weg && o.wand === "voor");
+  const [A, C, B] = [w.blokken.find((b) => b.id === "A"), w.blokken.find((b) => b.id === WAND.links), w.blokken.filter((b) => b.id.startsWith(`${WAND.voor}.`))];
+  // (staat er nog iets anders van de voorwand, een wand met een gat ernaast, dan blijven de wanden C zoals zij waren)
+  if (!A || !C || w.blokken.some((b) => (b.id === WAND.voor || b.stuk === WAND.voor) && !B.includes(b))) return w;
+  const strook = new Set(B.map((b) => b.code));
+  const blok = (b: Blok3D): Blok3D => {
+    if (b.id === WAND.links || b.id === WAND.rechts || (weg && b.id === "A")) return { ...b, max: [b.max[0], b.max[1], r6(b.max[2] + t)] };
+    return B.includes(b) ? { ...b, min: [r6(b.min[0] + t), b.min[1], b.min[2]], max: [r6(b.max[0] - t), b.max[1], b.max[2]] } : b;
+  };
+  return {
+    // C = Wi × (Hi + t) en A = Li × Wi (H11.1): langs de diepte t erbij; WB en WO: hun lengte 2t minder
+    karton: w.karton.map((k) => (k.code === C.code ? { ...k, lengte: r6(k.lengte + t) } : weg && k.code === A.code ? { ...k, breedte: r6(k.breedte + t) } : strook.has(k.code) ? { ...k, lengte: r6(k.lengte - 2 * t) } : k)),
+    blokken: w.blokken.map(blok),
+    bekleding: weg ? w.bekleding.map((v) => (v.id === "bak.buiten" || v.id === "bak.binnen" ? { ...v, maat: { ...v.maat, Wo: r6(v.maat.Wo + t) }, ...(v.openingen ? { openingen: v.openingen.map((x) => (x.weg ? { ...x, door: true as const } : x)) } : {}) } : v)) : w.bekleding,
+  };
 }
 
 /**

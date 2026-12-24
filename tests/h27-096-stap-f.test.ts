@@ -7,8 +7,11 @@ import type { Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
 import { metZichtGeheugen } from "../src/boxbuilder/kern/instructie/raster";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
+import { uitslagenPerVlak } from "../src/boxbuilder/kern/bekleding/uitslagen";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
+import { voorbeeldRomp } from "../src/boxbuilder/kern/modulair/voorbeeld-rompen";
 import { matrix096Vormen } from "./helpers/matrix-096";
 
 const alle = new Map(matrix096Vormen().map((c) => [c.id, c]));
@@ -109,6 +112,71 @@ describe("V620 (V614, BC2c, KH4): een toren met dak van 73 × 73, helft B buiten
     expect(achter.vouwen!.map((v) => v.nummer).sort()).toEqual([1, 2]);
     // (de andere twee zijn daar al gevouwen, op dezelfde plaats)
     for (const p of actie(voor)) expect(achter.papier.find((q) => q.id === p.id)?.punten).toEqual(p.punten);
+  });
+});
+
+describe("V622 (V620, BR4, HL8a): het binnenvel van de driehoek DD ligt met de lijmkant op het karton", () => {
+  const par = (waarde: number) => ({ waarde, bron: "gebruiker" as const, status: "vastgezet" as const });
+  const toren = (p: Record<string, number>) => {
+    const o = voorbeeldRomp("toren");
+    return { ...o, parameters: { ...o.parameters, ...Object.fromEntries(Object.entries(p).map(([k, v]) => [k, par(v)])) } };
+  };
+  // (001 en 003: twee gelijke rechte zijden; 008 en 140 × 160: ongelijke, daar past alleen het spiegelbeeld van het vel)
+  const gevallen: [string, () => Ontwerp][] = [
+    ...["modulair-vorm-001@standaard", "modulair-vorm-003@klein", "modulair-vorm-008@groot"].map((id): [string, () => Ontwerp] => [id, () => alle.get(id)!.maak()]),
+    ["140 × 160", () => toren({ Ab: 140, Db: 160 })],
+  ];
+  it.each(gevallen)("%s: in beide helften staat de helft rechtop en ligt het vel op de bovenkant van de bodem", (_, maak) => {
+    const o = maak();
+    const { model } = maakBeeldmodel(o, berekenTemplate(o));
+    for (const h of ["A", "B"]) {
+      const b = model.stappen.find((s) => s.id.startsWith(`helft${h}.binnen`))!.beelden.filter((x) => x.soort === "plaatsen").at(-1)!;
+      const plaat = (n: number) => b.delen.find((d) => d.blok.id === `D${h}${n}`)!.blok;
+      // (niet op haar kop: de bodem D1 op de tafel, het dak D2 boven)
+      expect(plaat(1).min[1], h).toBeCloseTo(0, 6);
+      expect(plaat(2).min[1], h).toBeGreaterThan(plaat(1).max[1]);
+      const vel = b.papier.filter((p) => p.actie);
+      expect(vel, h).toHaveLength(1);
+      expect(vel[0]!.doel, h).toEqual([`D${h}1`]);
+      // elk punt op de bovenkant van D1, binnen haar driehoek (het vel is de spiegel − 2 rondom, H19.4)
+      const hoeken = plaat(1).prisma!.punten;
+      const naast = ([x, , z]: readonly number[]) => {
+        const af = hoeken.map((p, i) => {
+          const q = hoeken[(i + 1) % hoeken.length]!;
+          return ((q[0]! - p[0]!) * (z! - p[1]!) - (q[1]! - p[1]!) * (x! - p[0]!)) / Math.hypot(q[0]! - p[0]!, q[1]! - p[1]!);
+        });
+        return Math.min(Math.max(...af), -Math.min(...af));
+      };
+      for (const q of vel[0]!.punten) {
+        expect(q[1], h).toBeCloseTo(plaat(1).max[1], 3);
+        expect(naast(q), h).toBeLessThan(1e-6);
+      }
+    }
+  });
+  // oorzaak (1): zonder de proef op de lijmkant binnen lag P16 (helft B) er als het andere vel van het paar, P17
+  it.each(["modulair-vorm-001@standaard", "modulair-vorm-003@klein"])("%s: het vel dat de zin noemt ligt op de tafel: het eerste van het paar, niet zijn spiegelbeeld", (id) => {
+    const o = alle.get(id)!.maak();
+    const r = berekenTemplate(o);
+    const { model } = maakBeeldmodel(o, r);
+    const uitslagen = uitslagenPerVlak(o, r.bekleding, r.blokken);
+    for (const h of ["A", "B"]) {
+      const vel = uitslagen.find((u) => u.vlak.id === `helft${h}.binnen`)!.opties[0]!.delen.find((d) => d.naam === "driehoek.1")!.uitslag!;
+      const tafel = model.stappen.find((s) => s.id.startsWith(`helft${h}.binnen`))!.beelden.flatMap((b) => b.papier).find((p) => p.punten.length === 3 && p.punten.every((q) => q[1] === 0) && Math.max(...p.punten.map((q) => q[0])) - Math.min(...p.punten.map((q) => q[0])) > 50)!;
+      // de hoeken ten opzichte van de hoek linksvoor (op de tafel: x en z)
+      const los = (l: number[][]) => { const m = [0, 1].map((i) => Math.min(...l.map((q) => q[i]!))); return l.map((q) => q.map((v, i) => Math.round((v - m[i]!) * 100) / 100).join(" ")).sort(); };
+      expect(los(tafel.punten.map((q) => [q[0], q[2]])), h).toEqual(los(vel.contour.map((q) => [q.x, q.y])));
+    }
+  });
+  it("M9: met de scharnierhoek voor en ongelijke zijden (140 × 120) ligt ook het buitenvel onder de driehoek op de tafel", () => {
+    const o = toren({ Ab: 140, Db: 120, scharnierhoek: 1 });
+    const { model } = maakBeeldmodel(o, berekenTemplate(o));
+    for (const h of ["A", "B"]) {
+      const b = model.stappen.find((s) => s.id.startsWith(`helft${h}.buiten`))!.beelden.filter((x) => x.soort === "plaatsen").at(-1)!;
+      const vel = b.papier.filter((p) => p.doel?.[0] === `D${h}1`);
+      expect(vel.length, h).toBeGreaterThan(0);
+      for (const q of vel.flatMap((p) => p.punten)) expect(q[1], h).toBeCloseTo(0, 3);
+      for (const d of b.delen.filter((x) => x.rol === "actie")) expect(d.blok.min[1], `${h}: ${d.blok.id}`).toBeGreaterThanOrEqual(0);
+    }
   });
 });
 

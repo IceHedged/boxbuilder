@@ -396,7 +396,13 @@ export function bekleden(c: ReceptContext): Beeld[] {
   // H27.31, RP5, V605 (0.9.6, stap E): in de losse doos van een romp ook bij een gewone lade (de strook om drie wanden vouwde
   // als kruis: bij een lade rechts lag de lange wand schuin door de doos). De dozen met één romp blijven zoals zij waren (G22)
   const nieuweLade = (c.r.lades ?? []).some((l) => l.vrijVanDeksel || l.naBak || (c.o.modulair?.losVan !== undefined && l.richting[1] === 0));
-  for (const deel of delen) {
+  // LO1, V623 (0.9.6; BR1, BC19): in een romp van een nieuwe vorm: het buitenvel van een lade met een halve maan is een strook om
+  // de wanden en een los bodemvel (BK4). De strook past ook een halve slag gedraaid (de boog lag tegen de achterwand) en het
+  // bodemvel hoort alleen op de bodem. Een doos met één romp blijft zoals zij is (G22, O-096-53)
+  const ladeBoog = c.o.modulair?.losVan !== undefined && /^lade\d*\.buiten$/.test(v.id) && !!v.openingen?.some((o) => o.boog);
+  for (const deel0 of delen) {
+    const bodemVan = ladeBoog && deel0.uitslag!.naam === "bodem" ? karton.filter((b) => (deel0.doel ?? c.alle.map((z) => z.id)).includes(b.id) && b.max[1] - b.min[1] < Math.min(b.max[0] - b.min[0], b.max[2] - b.min[2])) : [];
+    const deel = bodemVan.length ? { ...deel0, doel: bodemVan.map((b) => b.id) } : deel0;
     let u = deel.uitslag!;
     if (v.extra?.vulling) u = zonderVulling(u, v.extra.vulling);
     // V474, V276 (0.9.5, stap F; stap G, herstel na de controle: P7, P8): het vel om de bak met een lade van 0.9.5 (een
@@ -560,12 +566,25 @@ export function bekleden(c: ReceptContext): Beeld[] {
     const kruisRomp = losseRomp && soort === "kruis" && c.stap.onderdeel === "bak";
     const mis = strookMetLade || u.scharnierWanden
       ? (g: Geplaatst[]) => (strookMetLade ? naastKarton(g, kartonE) + ondersteboven(g) + naastOnderrand(g, kartonE, u) : ondersteboven(g)) + opVerkeerdeWand(g, kartonE, rompWanden ?? u.scharnierWanden)
+      : ladeBoog && u.naam === "strook" ? (g: Geplaatst[]) => ondersteboven(g) + boogNaastFront(g, kartonE, u, c.alle)
       : kruisRomp ? (g: Geplaatst[]) => (g.length && Math.abs(matRichting(g[0]!.gevouwen, [0, 1, 0])[1]) < 0.5 ? 1e5 : 0)
       // V620 (0.9.6, stap F; BR4): het vel om een driehoek van de basis toren past gespiegeld bijna even goed (een vierkante
       // toren: twee gelijke rechte zijden). Dan ligt de lijmkant van het karton af, en keerde het recept de helft op haar kop,
-      // met het vel erbovenop. De stand met de lijmkant op het karton telt
-      : soort === "polygoon" && v.groep === "buiten" && inLagen(c.o) ? (g: Geplaatst[]) => lijmkantNaast(g, kartonE) : undefined;
+      // met het vel erbovenop. De stand met de lijmkant op het karton telt. V622: ook binnen (het vel op de binnenkant van DD)
+      : soort === "polygoon" && inLagen(c.o) ? (g: Geplaatst[]) => lijmkantNaast(g, kartonE) : undefined;
     let g0 = vouw(u, kartonE, opDoel(vrij()), soort, c.t, kies, voorkeuren[0], opWanden, mis);
+    // V622 (0.9.6, stap F; BR4, HL8a): van de twee gelijke vellen van een helft (DD onder en boven) is het tweede het spiegelbeeld.
+    // Het binnenvel ligt op de andere kant van DD dan het buitenvel: bij twee ongelijke rechte zijden past het eerste vel daar
+    // alleen met de lijmkant van het karton af (met de scharnierhoek voor, M9, juist het buitenvel). Dan toont het beeld het
+    // andere vel van het paar, dat wel past
+    if (soort === "polygoon" && inLagen(c.o) && g0.length && lijmkantNaast(g0, kartonE) > 0) {
+      const ander = keuze.optie.delen.find((d) => d !== deel && d.uitslag && sleutel(d.uitslag) === sleutel(u))?.uitslag;
+      const g = ander ? vouw(ander, kartonE, opDoel(vrij()), soort, c.t, kies, voorkeuren[0], opWanden, mis) : [];
+      if (ander && g.length && lijmkantNaast(g, kartonE) === 0) {
+        g0 = g;
+        u = ander;
+      }
+    }
     if (vanLadeplank(c)) g0 = omZichtbareRand(g0, kartonE, zijden);
     if (c.stap.onderdeel === "bak" && v.openingen?.some((o) => o.weg) && g0.length === 1) g0 = bodemvelOpRand(g0, kartonE, v.openingen.filter((o) => o.weg).map((o) => o.wand));
     if (soort === "polygoon" && !metDoel && x && x.exemplaren.length > 1 && !c.stap.aanzicht.omgedraaid && !kantel) {
@@ -1553,6 +1572,34 @@ function opVerkeerdeWand(g0: Geplaatst[], karton: Blok3D[], wanden: Uitslagdeel[
     const dx = dot(matRichting(y.gevouwen, [1, 0, 0]), langs[wanden[i]!]!);
     return som + (Math.abs(m[as] - waarde) > 3 ? 1e5 : 0) + (dx < 0.5 ? 1e5 : 0);
   }, 0);
+}
+
+/**
+ * LO1, V623 (0.9.6; BK4, BR1): de strook om een lade met een halve maan: de boog van het vel hoort bij het front (LH), niet bij de
+ * achterwand ertegenover (1e5), en elk wandpaneel ligt op het vlak van zijn wand, met de onderrib op de onderrand (elke 0,01 mm
+ * ernaast telt als 1: gerekend vanaf een zijwand, 2t korter dan het vel, lag de strook 1 verschoven; een lage strook 1,5 te laag).
+ */
+function boogNaastFront(g0: Geplaatst[], karton: Blok3D[], u: Uitslagdeel, alle: Blok3D[]): number {
+  const front = karton.find((z) => z.code.startsWith("LH")) ?? alle.find((z) => z.code.startsWith("LH"));
+  const boog = (u.gatRanden ?? []).filter((l) => Math.abs(l.van.x - l.naar.x) > 1e-6 && Math.abs(l.van.y - l.naar.y) > 1e-6).flatMap((l) => [l.van, l.naar]);
+  if (!front || !boog.length || !g0.length) return 0;
+  const [x, y] = [(Math.min(...boog.map((q) => q.x)) + Math.max(...boog.map((q) => q.x))) / 2, Math.max(...boog.map((q) => q.y)) + 1];
+  const wand = g0.find((z) => binnenVeelhoek(z.paneel.punten, x, y));
+  if (!wand) return 1e5;
+  const h = omhulling(karton);
+  // (de wandpanelen: dezelfde baan als het paneel met de boog; bij een lage lade zijn de omslagen bijna even hoog)
+  const baan = (z: Geplaatst) => [Math.min(...z.paneel.punten.map((p) => p.y)), Math.max(...z.paneel.punten.map((p) => p.y))] as const;
+  const [y0, y1] = baan(wand);
+  const naast = g0
+    .filter((z) => Math.abs(baan(z)[0] - y0) < 0.5 && Math.abs(baan(z)[1] - y1) < 0.5 && breedteVan(z.paneel) > 20)
+    .reduce((som, z) => {
+      const q = z.paneel.punten.map((p) => matPunt(z.gevouwen, lokaal(p)));
+      const m = midden(q);
+      const zij = Math.min(...[0, 2].flatMap((i) => [Math.abs(m[i]! - h.min[i]!), Math.abs(m[i]! - h.max[i]!)]));
+      return som + 100 * (zij + Math.abs(Math.min(...q.map((r) => r[1])) - h.min[1]));
+    }, 0);
+  const q = matPunt(wand.gevouwen, lokaal({ x, y }));
+  return naast + ([0, 1, 2].every((i) => q[i]! > front.min[i]! - 1.5 && q[i]! < front.max[i]! + 1.5) ? 0 : 1e5);
 }
 
 /**

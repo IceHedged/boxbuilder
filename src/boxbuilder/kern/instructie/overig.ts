@@ -33,11 +33,11 @@ export const UITEINDE = LUSJE.lijm;
  * `as` 15 mm in de richting `teken`, plat op het vlak van de plaat dat van de band af ligt. Het uiteinde blijft
  * binnen de plaat.
  */
-function uiteindeBinnen(id: string, band: Blok3D, plaat: Blok3D, as: 0 | 1 | 2, van: number, teken: 1 | -1): Blok3D {
+function uiteindeBinnen(id: string, band: Blok3D, plaat: Blok3D, as: 0 | 1 | 2, van: number, teken: 1 | -1, lengte: number = UITEINDE): Blok3D {
   const d = dunsteAs(plaat);
   const buiten = (band.min[d]! + band.max[d]!) / 2 >= (plaat.min[d]! + plaat.max[d]!) / 2 ? 1 : -1;
   const vlak = buiten > 0 ? plaat.min[d]! : plaat.max[d]!;
-  const naar = Math.max(plaat.min[as]!, Math.min(plaat.max[as]!, van + teken * UITEINDE));
+  const naar = Math.max(plaat.min[as]!, Math.min(plaat.max[as]!, van + teken * lengte));
   const min = [...band.min] as Blok3D["min"];
   const max = [...band.max] as Blok3D["max"];
   min[d] = Math.min(vlak, vlak - buiten * BAND);
@@ -556,7 +556,9 @@ export function lusjeStap(c: ReceptContext): Beeld[] {
   const hoogOp = mid[1] - onder[1];
   const op: [number, number, number] = [0, 1, 0];
   // (tweede lezing, O-095-15: ook bij een lade zonder frontplaat met een andere nieuwe keuze van 0.9.5; andere lades niet, G22)
-  const metHoogte = (!!plaat && plaat !== front) || (zicht095 && asL !== 1);
+  // LO1, V623 (0.9.6): in de ladetoren: het korte lusje, met zijn echte maten; de snede zit niet altijd op de halve hoogte
+  const kort = (c.r.lades ?? []).find((x) => x.lusje && x.blokken.includes(front0.id))?.lusje;
+  const metHoogte = (!!plaat && plaat !== front) || ((zicht095 || !!kort) && asL !== 1);
   const a =
     plaat && plaat !== front
       ? uit.voeg({ soort: "snijden", zin: zin("beeld.lusjeSnedeFrontplaat", { l: g(l), p: g(plaats), o: g(hoogOp), plaat: plaat.code, front: front.code }), noemt: [plaat.code, front.code], delen: delenVan(rest, (z) => (z.id === front.id || z.id === plaat.id ? "actie" : "rest")), symbolen: [{ soort: "snijden" }] })
@@ -578,7 +580,7 @@ export function lusjeStap(c: ReceptContext): Beeld[] {
   const begin = verplaats(actie, maal(baan.weg, ver));
   // SU3d: het lusje hangt buiten het front. Dit beeld heeft zijn eigen groep en dus zijn eigen camera (KH1): de camera
   // waarin het lusje te zien is. De camera van de andere beelden van de lade verandert niet.
-  const b = uit.voeg({ soort: "plaatsen", groep: `${c.stap.onderdeel ?? c.stap.id}.lusje`, zin: zin("beeld.lusjeDoor"), noemt: ["lusje"], delen: [...delenVan(rest, (z) => (z.id === front.id || z.id === plaat?.id ? "gastheer" : "rest")), ...delenVan(begin, () => "actie")] });
+  const b = uit.voeg({ soort: "plaatsen", groep: `${c.stap.onderdeel ?? c.stap.id}.lusje`, zin: kort ? zin("beeld.lusjeDoorKort", { l: g(kort.lengte), v: g(Math.round(kort.buiten)) }) : zin("beeld.lusjeDoor"), noemt: ["lusje"], delen: [...delenVan(rest, (z) => (z.id === front.id || z.id === plaat?.id ? "gastheer" : "rest")), ...delenVan(begin, () => "actie")] });
   b.richtlijnen = sneden;
   b.actieNaam = { sleutel: "rolkort.lusje" }; // BT13
   // V474 (0.9.5, stap E; BC2b): een lade van een LK-groep (lades boven elkaar, LK1): de camera waarin het lusje te zien is
@@ -610,9 +612,21 @@ export function lusjeStap(c: ReceptContext): Beeld[] {
   // 15 mm naar beneden vanaf de snede; het beeld toont de binnenkant (KH4b)
   const df = dunsteAs(front);
   const asE = ([0, 1, 2] as const).find((i) => i !== df && i !== asL)!;
-  const einden = actie.flatMap((lj) => ([-1, 1] as const).map((k) => uiteindeBinnen(`${lj.id}-eind-${k < 0 ? "a" : "b"}`, lj, front, asE, middenAs(lj, asE), k)));
-  const vastBeeld = uit.voeg({ soort: "lijmen", zin: zin("beeld.lusjeVast"), noemt: ["lusje"], delen: [...delenVan(rest, (z) => (z.id === front.id ? "gastheer" : "rest")), ...delenVan(actie, () => "rest"), ...delenVan(einden, () => "actie")], symbolen: [{ soort: "lijm" }, { soort: "aandrukken" }] });
+  const einden = actie.flatMap((lj) => ([-1, 1] as const).map((k) => uiteindeBinnen(`${lj.id}-eind-${k < 0 ? "a" : "b"}`, lj, front, asE, middenAs(lj, asE), k, kort ? (k < 0 ? kort.onder : kort.boven) : UITEINDE)));
+  const vastBeeld = uit.voeg({ soort: "lijmen", zin: kort ? zin("beeld.lusjeVastKort", { b: g(kort.boven), o: g(kort.onder) }) : zin("beeld.lusjeVast"), noemt: ["lusje"], delen: [...delenVan(rest, (z) => (z.id === front.id ? "gastheer" : "rest")), ...delenVan(actie, () => "rest"), ...delenVan(einden, () => "actie")], symbolen: [{ soort: "lijm" }, { soort: "aandrukken" }] });
   vastBeeld.vanBinnen = true;
+  // V623: de lijmeinden met hun maat; SH3h: de loep toont ze allebei (bij 15 en 15 stond zij op het bovenste alleen, en sneed zij
+  // dat af)
+  if (kort) {
+    vastBeeld.loepDelen = einden.map((z) => z.id);
+    const [onder0, boven0] = einden as [Blok3D, Blok3D];
+    for (const [e, waarde, naam] of [[boven0, kort.boven, "b"], [onder0, kort.onder, "o"]] as const) {
+      const [van, naar] = [middenVan([e]), middenVan([e])];
+      van[asE] = e.min[asE];
+      naar[asE] = e.max[asE];
+      vastBeeld.maten.push({ van, naar, waarde, naam, opzij: langs, ...(naam === "b" ? { hoofd: true } : {}) });
+    }
+  }
   vastBeeld.actieNaam = { sleutel: "rolkort.lusje" }; // BT13
   // herstel na de controle van stap F (MT53, BC2b): bij een lade met de nieuwe keuzes (B8: het lusje ná frontplaat
   // passen, dus ná de schotten en bakjes van LR1) wordt een schot dat de uiteinden bedekt laag afgesneden (V428)

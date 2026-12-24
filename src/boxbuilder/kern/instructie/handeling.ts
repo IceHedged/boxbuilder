@@ -182,13 +182,19 @@ export interface BeeldMaat {
 }
 
 /** H25.2.3: de vaste set symbolen. */
-export type SymboolSoort = "lijm" | "aandrukken" | "omdraaien" | "drogen" | "snijden" | "haaks" | "meetNa" | "geest" | "herhaal" | "merk" | "halveSlag" | "ril" | "controleer";
+export type SymboolSoort = "lijm" | "aandrukken" | "omdraaien" | "drogen" | "snijden" | "haaks" | "meetNa" | "geest" | "herhaal" | "merk" | "halveSlag" | "ril" | "controleer" | "draaipunt" | "doorsnede";
 export const SYMBOLEN: readonly SymboolSoort[] = ["lijm", "aandrukken", "omdraaien", "drogen", "snijden", "haaks", "meetNa", "geest", "herhaal"];
 /**
  * H25.2.3, bouwplan 0.8.6 MH9: de symbolen die erbij kwamen (merk met potlood, halve slag om de staande as). Zij staan
  * alleen in de legenda van een handleiding die ze gebruikt; zo blijft de legenda van de andere kaarten gelijk (G1).
  */
 export const SYMBOLEN_EXTRA: readonly SymboolSoort[] = ["merk", "halveSlag", "ril", "controleer"];
+/**
+ * H27.31, ZN4, V530, V624 (W17: akkoord bij STOP 1; 0.9.6): de twee tekens van de zwenkniveaus. Zij staan in het beeld zelf
+ * (`Beeld.draaipunten`, `Beeld.snede`), niet in de rij rechtsboven; hun regel staat in de legenda van een handleiding die ze
+ * gebruikt.
+ */
+export const SYMBOLEN_096: readonly SymboolSoort[] = ["draaipunt", "doorsnede"];
 
 /**
  * HS22, V209 (bouwplan 0.8.8): de zinnen van een proef: de lezer controleert of iets past, loopt, draait of aantrekt.
@@ -243,6 +249,9 @@ export function gebruiktInBeelden(model: Pick<Beeldmodel, "stappen"> & Partial<P
   const stalen = new Set<Staal>();
   for (const b of beelden) {
     for (const x of b.symbolen) symbolen.add(x.soort);
+    // V530, V624: de stip met de ring en de inzet met de doorsnede
+    if (b.draaipunten?.length) symbolen.add("draaipunt");
+    if (b.inzet === "doorsnede") symbolen.add("doorsnede");
     for (const p of b.pijlen) pijlen.add(p.soort);
     for (const d of b.delen) {
       if (d.blok.groep === GROEP_FOLIE_BEELD) stalen.add("folie");
@@ -258,7 +267,7 @@ export function gebruiktInBeelden(model: Pick<Beeldmodel, "stappen"> & Partial<P
   // V288: papier met stippen (BT3)
   if (stippelPapier(model)) stalen.add("stippen");
   // VT1 d (0.9.0): het vouwsymbool (alleen op de kaarten met `herzien`: de andere hebben het teken niet)
-  return { symbolen: [...symbolen], pijlen: [...pijlen], stalen: [...stalen], vouw: beelden.some((b) => !!b.vouwen?.length), inzet: beelden.some((b) => !!b.inzet) };
+  return { symbolen: [...symbolen], pijlen: [...pijlen], stalen: [...stalen], vouw: beelden.some((b) => !!b.vouwen?.length), inzet: beelden.some((b) => b.inzet === "vanBoven") };
 }
 
 /**
@@ -279,7 +288,7 @@ export function vouwkartonMateriaal(model: Pick<Beeldmodel, "stappen">): Exclude
 export function legendaInhoud(model: Pick<Beeldmodel, "stappen"> & Partial<Pick<Beeldmodel, "patroon" | "template">>): { symbolen: SymboolSoort[]; pijlen: PijlSoort[]; stalen: Staal[]; vouw: boolean; inzet: boolean } {
   const g = gebruiktInBeelden(model);
   return {
-    symbolen: [...SYMBOLEN, ...SYMBOLEN_EXTRA.filter((x) => g.symbolen.includes(x))],
+    symbolen: [...SYMBOLEN, ...[...SYMBOLEN_EXTRA, ...SYMBOLEN_096].filter((x) => g.symbolen.includes(x))],
     pijlen: [...PIJLEN_VAST, ...(g.pijlen.includes("heenEnTerug") ? (["heenEnTerug"] as const) : [])],
     // V288: "stippen" direct na "papier"; "magneetfolie" als laatste
     stalen: (["karton", "papier", "stippen", "linnen", "vouwkarton", "folie", "acrylspiegel", "magneetfolie"] as const).filter((x) => STALEN_VAST.includes(x) || g.stalen.includes(x)),
@@ -315,6 +324,18 @@ export interface Beweging {
   /** Midden van het actiedeel aan het begin en aan het eind. */
   begin: Vec3;
   eind: Vec3;
+}
+
+/** H27.31, ZN3, V530, V624: de doorsnede van arm, wand en splitpen: de lagen van buiten naar binnen (mm). */
+export interface SplitpenSnede {
+  lagen: { soort: "kop" | "papier" | "karton" | "benen"; van?: "arm" | "wand"; dik: number }[];
+  /** De doorsnee van de kop, de splitpen en het gat. */
+  kop: number;
+  pen: number;
+  gat: number;
+  /** Van het hart van de splitpen tot het eind van een been, en tot het (beklede) eind van de arm. */
+  been: number;
+  eind: number;
 }
 
 /** H25.1: één tekening in een kader, met een letter en één zin. */
@@ -362,7 +383,14 @@ export interface Beeld {
    * plaat) en in haar eindstand (haaks), met één kwartboog per flap en de maat van de flap. In het beeld zelf houden
    * de vouwen alleen hun lijn. Alleen als de vouwlijnen rechtop staan (de plaat staat op haar rand).
    */
-  inzet?: "vanBoven";
+  inzet?: "vanBoven" | "doorsnede";
+  /**
+   * H27.31, ZN3, ZN4, V530, V624 (0.9.6): bij de inzet "doorsnede": de delen op de as van een splitpen, op volgorde van
+   * buiten naar binnen, met hun echte dikte (`zwenkMaten`).
+   */
+  snede?: SplitpenSnede;
+  /** H27.31, ZN4, V530, V624 (0.9.6): de draaipunten die de lezer in dit beeld nodig heeft (wereld): een stip met een ring. */
+  draaipunten?: Vec3[];
   /**
    * V274 (bouwplan 0.9, MT53): haalt het actiedeel in de camera van de groep geen 60 % als de geest afdekt (BC2b), dan
    * kiest dit beeld de camera waarin dat wel zo is (eerst de tegenovergestelde). Een klep aandrukken (KP4).

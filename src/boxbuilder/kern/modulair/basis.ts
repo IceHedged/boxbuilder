@@ -6,6 +6,7 @@
 // van de basis met een naam (de test in tests/h27-096-kern.test.ts bewaakt dat): geen stille terugval op de
 // Scharnierdoos. Deze wijziging heeft geen nieuwe functie (G22: alle referenties en matrixhashes blijven gelijk).
 // Geen DOM, geen invoer van andere modules dan de typen (zo kan elke module van de kern de tabel lezen).
+import { LUSJE_TERUG } from "../bouwstenen/lade";
 import type { Kant, Modulair } from "./boom";
 
 /** MA2: de basis van een modulaire doos. */
@@ -85,6 +86,18 @@ export interface BasisRegel {
    * schuifdeksel (`zwenkNaadWand`). Een vrij gat mag (er beweegt niets). Ontbreekt = geen.
    */
   naadWanden?: Readonly<Record<string, readonly Kant[]>>;
+  /**
+   * LO1 (0.9.6, stap F; V623): zo ver ligt het front van een lade met een lusje (zonder frontplaat) terug van de voorrand
+   * van de romp: de rompen van de ladetoren sluiten dicht tegen elkaar en het lusje past in die ruimte. Ontbreekt = 0:
+   * het front ligt gelijk met de wand (LC3), zoals bij elke andere basis (G22).
+   */
+  lusjeTerug?: number;
+  /**
+   * LO1 (0.9.6, stap F; V623): is de voorwand van een romp (een volle) opening voor lades, dan lopen de wanden C door tot de
+   * voorrand van de romp (t langer) in plaats van tot de wand die er niet is. Bij de ladetoren staan zij dicht tegen de wanden
+   * van de andere romp: anders bleef daar 2t open. Ontbreekt = nee: zoals bij elke andere basis (LC4, G22).
+   */
+  wandenDoor?: true;
 }
 
 /** 27.31, RP2 (V517): de tabel van de basissen, in de volgorde van de keuze (MA2, MU40). */
@@ -106,7 +119,7 @@ export const BASIS: Record<Basis, BasisRegel> = {
   // middendeel; geen deksel, geen kast, geen klepstop, geen acrylspiegel van de basis; LO2: de drie andere wanden van een
   // romp zijn dicht (de wand met het scharnier is achter; links en rechts: de wand tegen het middendeel en de wand die
   // dicht de voorkant van de toren is); SI2: geen voetjes (de rompen draaien over de tafel)
-  ladetoren: { template: "o1", deksel: "geen", dekselPlaat: null, klepstop: null, rug: null, voorklep: false, kast: false, dichteWanden: ["achter", "links", "rechts"], segment: "bak", rompen: "twee", invoer: "doos", voetjes: false, etiketBedekt: ["voor", "achter", "links", "rechts"] },
+  ladetoren: { template: "o1", deksel: "geen", dekselPlaat: null, klepstop: null, rug: null, voorklep: false, kast: false, dichteWanden: ["achter", "links", "rechts"], segment: "bak", rompen: "twee", invoer: "doos", voetjes: false, etiketBedekt: ["voor", "achter", "links", "rechts"], lusjeTerug: LUSJE_TERUG, wandenDoor: true },
   // 27.31, ZN1 (0.9.6, V525): de zwenkniveaus: een doos (de bak O1, H11.1) met twee bakken erop die op armen uitzwenken;
   // geen deksel (de bakken liggen op de rand: "bakken"), geen kast, geen klepstop, geen acrylspiegel van de basis; ZN1:
   // op de voorwand en de achterwand van de doos en van de bakken draaien de armen: dichte wanden; SI2: voetjes mogen;

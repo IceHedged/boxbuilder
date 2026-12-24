@@ -481,6 +481,9 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
   }
   // LC8 (bouwplan 0.8.6): lade passen: schuif, meet na (H11.5: de stopstrook), ná de drager en het dek boven de lade
   const ladePassen = (l: LadeSoort) => ((plan.lades ?? []).length > 1 ? `ladePassen.${l.id}` : "ladePassen");
+  // LO1, V623 (0.9.6): in de ladetoren ligt het front van een lade met een lusje terug: de zin zegt hoever, anders vult de
+  // stopstrook die ruimte ook en houdt het lusje de rompen open
+  const passenUitleg = (l: LadeSoort) => (l.maten.terug ? { sleutel: "samen.ladePassen.uitlegTerug", waarden: { r: String(l.maten.terug).replace(".", ",") } } : { sleutel: "samen.ladePassen.uitleg" });
   for (const l of plan.lades ?? []) {
     const vakken = new Set(l.exemplaren.map((e) => e.vak));
     // LN1, MR24 (0.9.5): een lade in een losse bak past in die bak (zijn dragers en dekken), niet in de doos
@@ -499,7 +502,7 @@ export function modulesBouwplan(r: TemplateResultaat, basis: Bouwplan): Bouwplan
       // AZ5 (stap L): met meer lades noemt de kop de lade ("Lade 2 passen")
       // LN1, MR24 (0.9.5, V445): een lade in een losse bak: in de bak passen, vóór de bak in de doos gaat
       ...(gast === "bak"
-        ? { kop: (plan.lades ?? []).length > 1 ? { sleutel: "samen.ladePassen.kopMeer", sleutels: { onderdeel: `onderdeel.${l.id}` } } : { sleutel: "samen.ladePassen.kop" }, uitleg: { sleutel: "samen.ladePassen.uitleg" } }
+        ? { kop: (plan.lades ?? []).length > 1 ? { sleutel: "samen.ladePassen.kopMeer", sleutels: { onderdeel: `onderdeel.${l.id}` } } : { sleutel: "samen.ladePassen.kop" }, uitleg: passenUitleg(l) }
         : {
             kop: (plan.lades ?? []).length > 1 ? { sleutel: "samen.ladePassen.kopMeerIn", sleutels: { onderdeel: `onderdeel.${l.id}`, gastheer: `gastheer.${gast}` } } : { sleutel: "samen.ladePassen.kopIn", sleutels: { gastheer: `gastheer.${gast}` } },
             uitleg: { sleutel: "samen.ladePassen.uitlegIn", sleutels: { gastheer: `gastheer.${gast}` } },

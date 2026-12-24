@@ -67,7 +67,7 @@ export interface NiveauMaat {
    * DK1, DK3 (bouwplan 0.8.6): op deze cel ligt een dek: een tussenbodem, of een dek op het bovenste niveau. `plaat`: het
    * karton (DK6, KP3): `lengte` langs x, `breedte` langs z, exact en afgerond.
    */
-  dek?: { tussen: boolean; basis: number; top: number; soort: DekSoort; plaat: DekPlaat; /** KP8: lager voor de knop. */ verlaagd?: number };
+  dek?: { tussen: boolean; basis: number; top: number; soort: DekSoort; plaat: DekPlaat; /** KP8: lager voor de knop. */ verlaagd?: number; /** LO1, V623 (0.9.6): het vaste dek boven een lade in een romp van de ladetoren loopt zover door, tot de voorrand (`metDekDoor`). */ door?: number };
   bron: Niveau;
   /**
    * LK1, B9, B10 (bouwplan 0.9, 0.9.5): de lade van deze cel hoort bij lades boven elkaar aan de kant `kant` (de niveaus
@@ -431,8 +431,12 @@ export interface LadeInCel {
    * onderkant van de richels), `diepte` van de buitenkant van de wand tot de achtergrens van de cel.
    */
   vak: { lengte: number; hoogte: number; diepte: number; /** OP3: de lade volgt een smallere opening: het begin van het ladevak dwars, vanaf de hoek van de cel. */ van?: number };
-  /** LC3, H11.5: de bouwsteen lade met dit vak (+ 2p), sl uit het ontwerp, tf = 0, r = 0. */
+  /** LC3, H11.5: de bouwsteen lade met dit vak (+ 2p), sl uit het ontwerp, tf = 0, r = `terug` (of 0). */
   maten: LadeMaten;
+  /** LO1 (0.9.6, V623): zo ver ligt het front terug van de buitenkant van de wand (een lusje in de ladetoren); ontbreekt = 0. */
+  terug?: number;
+  /** LO1 (0.9.6, V623): een lade met een lusje in de ladetoren: het lusje blijft op zijn eigen front (`kortLusje`). */
+  kortLusje?: true;
   /** LC4, OP2: de wandplaat (karton) aan de kant van de lade, de opening erin (vanaf de onderrand) en de stroken. */
   wand: { lengte: number; hoogte: number };
   opening: { z0: number; z1: number };
@@ -575,7 +579,7 @@ export interface RuimteMaten {
  * boven de bovenrand van deze ruimte ligt iets: het deksel of de kast van de doos; voor een losse bak of een eigen
  * ruimte altijd (de doos, of het niveau of dek erboven).
  */
-export function ruimteMaten(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: number, p: number, pas: Pasregels = STANDAARD_PASREGELS, voor: Stap[] = [], sl = 1, dicht = voor.length > 0, acryl = 0, frontBoven = Infinity, bakLade?: { dikte: number; sleutel: string }): RuimteMaten {
+export function ruimteMaten(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: number, p: number, pas: Pasregels = STANDAARD_PASREGELS, voor: Stap[] = [], sl = 1, dicht = voor.length > 0, acryl = 0, frontBoven = Infinity, bakLade?: { dikte: number; sleutel: string }, lusjeTerug = 0): RuimteMaten {
   const { maten, vakken } = ruimteCellen(ruimte, netto, Hr, t, p, dicht, acryl, voor.length === 0);
   const pad = maakPad(voor);
   const uit: RuimteMaten = {
@@ -612,7 +616,7 @@ export function ruimteMaten(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: num
         // de bak is de gastheer, met zijn eigen dikte en sl van het ontwerp (alleen voor de lade: de schotten en de
         // steunen in de bak houden t)
         const lade = ladeIn(n.bron);
-        if (lade && voor.length === 0) return { ...cel, lade: ladeInCel(lade, n, v, netto, Hr, t, p, sl) };
+        if (lade && voor.length === 0) return { ...cel, lade: ladeInCel(lade, n, v, netto, Hr, t, p, sl, t, lusjeTerug) };
         // (DI1: de lade zelf zonder eigen dikte heeft t van het ontwerp, niet die van de bak; stap E, INV3: zo zijn de
         // stuklijst en 3D gelijk)
         if (lade && bakLade) return { ...cel, lade: { ...ladeInCel(lade, n, v, netto, Hr, bakLade.dikte, p, sl, t), bak: { pad: maakPad(voor), ...bakLade } } };
@@ -662,7 +666,7 @@ export function ruimteMaten(ruimte: Ruimte, netto: Rechthoek, Hr: number, t: num
           const lade = ladeIn(c.bron);
           if (!lade || c.bron.ruimte) return c;
           const inDoos: CelMaten = { ...c, x: n.x + c.x, y: n.y + c.y, vloer: n.vloer + c.vloer };
-          const lc = ladeInCel(lade, inDoos, { x: n.x + iv.x, y: n.y + iv.y, b: iv.b, h: iv.h }, netto, Hr, t, p, sl);
+          const lc = ladeInCel(lade, inDoos, { x: n.x + iv.x, y: n.y + iv.y, b: iv.b, h: iv.h }, netto, Hr, t, p, sl, t, lusjeTerug);
           binnen.push({ ...inDoos, lade: lc });
           return { ...c, lade: lc };
         }),
@@ -1068,7 +1072,7 @@ export function buitenwanden(v: { x: number; y: number; b: number; h: number }, 
  * H27, LC3, LC4 (bouwplan 0.8.6): de lade in een cel van de doos. Coördinaten zoals de ruimte: x langs de lengte, y
  * langs de breedte, vanaf de hoek van de netto ruimte; de binnenkant van de wand ligt p daarbuiten, de buitenkant t verder.
  */
-function ladeInCel(bron: Lade, n: NiveauMaat, v: { x: number; y: number; b: number; h: number }, netto: Rechthoek, Hr: number, t: number, p: number, sl: number, tLade = t): LadeInCel {
+function ladeInCel(bron: Lade, n: NiveauMaat, v: { x: number; y: number; b: number; h: number }, netto: Rechthoek, Hr: number, t: number, p: number, sl: number, tLade = t, lusjeTerug = 0): LadeInCel {
   const kant = bron.kant;
   const langsY = kant === "voor" || kant === "achter";
   // LC3: dwars op de schuifrichting de netto maat van de cel (tussen de steunen; onder richels de volle maat, DR3)
@@ -1083,9 +1087,12 @@ function ladeInCel(bron: Lade, n: NiveauMaat, v: { x: number; y: number; b: numb
   // H27.23, DI3, LC3, V297: de lade met haar eigen dikte (de bodem en de zijwanden); het vak en de diepte houden t
   // DI1 (0.9.5, LN1): in een losse bak is `t` de dikte van de bak (het vak, de diepte, de wand); de lade houdt t van het ontwerp
   const td = bron.dikte ?? tLade;
-  const zonder = bouwLade({ B: lengte + 2 * p, H: hoogte + 2 * p, D: diepte, t: td, p, sl, tf: 0, r: 0 });
+  // LO1 (0.9.6, V623): in de ladetoren ligt het front van een lade met een lusje terug (zonder frontplaat: die ligt op de
+  // wand en draagt het lusje); de lade is zoveel korter (H11.5: r), haar achterwand blijft staan. Elders: 0
+  const terug = (bron.greep ?? "lusje") === "lusje" && !bron.frontplaat ? lusjeTerug : 0;
+  const zonder = bouwLade({ B: lengte + 2 * p, H: hoogte + 2 * p, D: diepte, t: td, p, sl, tf: 0, r: terug });
   // MG22, V150 (bouwplan 0.8.7): met een ladevanger (die past, MG6) vervalt de stopstrook: de lade is dieper
-  const maten = bron.vanger && vangerPast(zonder.voorAchter, bron.vanger) ? bouwLade({ B: lengte + 2 * p, H: hoogte + 2 * p, D: diepte, t: td, p, sl, tf: 0, r: 0, stop: VANGER_STOP }) : zonder;
+  const maten = bron.vanger && vangerPast(zonder.voorAchter, bron.vanger) ? bouwLade({ B: lengte + 2 * p, H: hoogte + 2 * p, D: diepte, t: td, p, sl, tf: 0, r: terug, stop: VANGER_STOP }) : zonder;
   // LC4: de wandplaat: B (Li + 2t) × (Hi + t) voor en achter, C Wi × (Hi + t) links en rechts (H1); Hi + t = Hr + p + t
   const wand = { lengte: langsY ? netto.lengte + 2 * p + 2 * t : netto.breedte + 2 * p, hoogte: Hr + p + t };
   // LC4: de opening begint op de vloer (op niveau 1 tot de onderrand: geen strook onder); de strook boven = de wand −
@@ -1096,14 +1103,16 @@ function ladeInCel(bron: Lade, n: NiveauMaat, v: { x: number; y: number; b: numb
   const strookRuw = Math.max(0, rondKarton(wand.hoogte - (t + p + n.vloer + hoogte), "in"));
   const strookBoven = strookRuw < STROOK_MIN ? 0 : strookRuw;
   const vol = buitenwanden(v, netto).find((w) => w.kant === kant)?.vol ?? false;
-  if (vol) return { bron, kant, vol, soort: "vol", vak: { lengte, hoogte, diepte }, maten, wand, opening: { z0: strookOnder, z1: wand.hoogte - strookBoven }, strookOnder, strookBoven };
+  // V623: ook met een frontplaat: het lusje hangt dan op die plaat
+  const metTerug = { ...(terug > 0 ? { terug } : {}), ...(lusjeTerug > 0 && (bron.greep ?? "lusje") === "lusje" ? { kortLusje: true as const } : {}) };
+  if (vol) return { bron, kant, vol, soort: "vol", ...metTerug, vak: { lengte, hoogte, diepte }, maten, wand, opening: { z0: strookOnder, z1: wand.hoogte - strookBoven }, strookOnder, strookBoven };
   // LC4, OP2 (stap I): een gedeeltelijke opening: de ruwe doorsnede van het ladevak in de wandplaat (de plaatsing, OP3,
   // volgt per wand in `plaatsLadeOpeningen`). Op niveau 1 tot de onderrand (een uitsparing); hoger op de vloer (een gat)
   const naar = naarPlaat(kant, netto, t, p);
   const [u0, u1] = langsY ? [n.x, n.x + lengte] : [n.y, n.y + lengte];
   const y0 = n.vloer > EPS ? t + p + n.vloer : 0;
   const ruw: Gebied = { x0: Math.min(naar(u0), naar(u1)), x1: Math.max(naar(u0), naar(u1)), y0, y1: t + p + n.vloer + hoogte };
-  return { bron, kant, vol, soort: soortOpening({ lengte: wand.lengte, breedte: wand.hoogte }, ruw), gebied: ruw, vak: { lengte, hoogte, diepte }, maten, wand, opening: { z0: ruw.y0, z1: ruw.y1 }, strookOnder: 0, strookBoven: 0 };
+  return { bron, kant, vol, soort: soortOpening({ lengte: wand.lengte, breedte: wand.hoogte }, ruw), gebied: ruw, ...metTerug, vak: { lengte, hoogte, diepte }, maten, wand, opening: { z0: ruw.y0, z1: ruw.y1 }, strookOnder: 0, strookBoven: 0 };
 }
 
 /**
@@ -1280,7 +1289,7 @@ function plaatsLadeOpeningen(cellen: CelMaten[], netto: Rechthoek, t: number, p:
       const van = smal ? Math.min(u(gb.x0), u(gb.x1)) - (langsY ? c.x : c.y) : undefined;
       const vloer = t + p + c.vloer;
       const hoogte = Math.min(lc.vak.hoogte, gb.y1 - Math.max(vloer, gb.y0));
-      const maten = smal || hoogte < lc.vak.hoogte - EPS ? bouwLade({ B: lengte + 2 * p, H: hoogte + 2 * p, D: lc.vak.diepte, t: lc.bron.dikte ?? t, p, sl, tf: 0, r: 0 }) : lc.maten;
+      const maten = smal || hoogte < lc.vak.hoogte - EPS ? bouwLade({ B: lengte + 2 * p, H: hoogte + 2 * p, D: lc.vak.diepte, t: lc.bron.dikte ?? t, p, sl, tf: 0, r: lc.terug ?? 0 }) : lc.maten;
       nieuw.set(c.pad, {
         ...lc,
         soort: soortOpening({ lengte: wand.lengte, breedte: wand.hoogte }, gb),
@@ -1397,10 +1406,48 @@ export function doosMatenVan(o: Ontwerp): RuimteMaten {
   // H27.27, SPI3 (b), V381: de acrylspiegel van het deksel F of K3 (alleen de doos zelf)
   // FP2, MR28 (0.9.5): bij de basis bak met deksel ligt de bovenkant van een frontplaat ten hoogste op (Hi + t) − (hd − t) − 1
   const frontBoven = losDeksel(m) ? Hi + t - (dekselHoogte(o) - t) - 1 : Infinity;
-  const doos = ruimteMaten(m.ruimte, bak.netto, Hi - P, t, P, pasregels(o), [], o.parameters.sl?.waarde ?? 1, ietsBoven(m), basisSpiegelDikte(m), frontBoven);
+  const doos = ruimteMaten(m.ruimte, bak.netto, Hi - P, t, P, pasregels(o), [], o.parameters.sl?.waarde ?? 1, ietsBoven(m), basisSpiegelDikte(m), frontBoven, undefined, BASIS[m.losUit ?? m.basis].lusjeTerug);
   // MG17, MG20, PN2: bij de basis magneet zitten de magneten, de folie of de lus in de voorwand
   // V398: daarna het deel van de plaat van de cel (de laatste weigering van een vrij gat)
-  return metCelDelen(BASIS[m.basis].voorklep ? metSluitingWand(doos, "voor") : doos, t, P);
+  // LO1, V623 (0.9.6): in een romp van de ladetoren loopt ook het vaste dek boven een lade door tot de voorrand
+  const eind = BASIS[m.losUit ?? m.basis].wandenDoor ? metDekDoor(doos, t, P) : doos;
+  return metCelDelen(BASIS[m.basis].voorklep ? metSluitingWand(eind, "voor") : eind, t, P);
+}
+
+/**
+ * MS5, MS7: de speling van een dek zoals het paneel haar toont (de kleinste van de vier zijden). LO1, V623 (0.9.6): loopt het dek
+ * voor door tot de voorrand (`door`), dan telt die zijde niet mee: daar is geen spleet (het paneel toonde −2,2).
+ */
+export const spelingVanDek = (dek: NonNullable<CelMaten["dek"]>): number => {
+  const s = dek.plaat.spleet;
+  return Math.min(s.links, s.rechts, s.achter, ...(dek.door === undefined ? [s.voor] : []));
+};
+
+/**
+ * LO1, V623 (0.9.6, stap F; besluit van de gebruiker, 24 december 2026): een vast dek (DK1) op het bovenste niveau boven een
+ * lade in de voorkant van een romp van de ladetoren (`wandenDoor`). De opening van de lade loopt tot de bovenrand (geen
+ * strook WB): daar staat geen voorwand meer voor het dek. Zonder deze regel eindigt het 3 achter de voorrand, en is van
+ * boven tussen de dichte rompen nog 6,5 open. Het dek loopt nu door tot de voorrand (het karton p erachter, zoals de
+ * bovenplaat LG van LK1): de spleet voor (0,5, MS7) wordt − (t + p). Links, rechts en achter blijft 0,5.
+ */
+function metDekDoor(rm: RuimteMaten, t: number, p: number): RuimteMaten {
+  /** De lade in de voorkant onder het dek van deze cel (van de cel zelf, of van het bovenste niveau van haar eigen ruimte). */
+  const open = (n: CelMaten): boolean =>
+    n.lade ? n.lade.kant === "voor" && n.lade.soort === "vol" && n.lade.strookBoven === 0 : !!n.eigen?.ruimte.vakken.some((v) => open(v.niveaus.at(-1)!));
+  return {
+    ...rm,
+    vakken: rm.vakken.map((v) => ({
+      ...v,
+      niveaus: v.niveaus.map((n): CelMaten => {
+        const cel = n.eigen ? { ...n, eigen: { ...n.eigen, ruimte: metDekDoor(n.eigen.ruimte, t, p) } } : n;
+        if (!n.dek || n.dek.tussen || n.dek.soort !== "vast" || !open(n)) return cel;
+        const door = t + p;
+        const pl = n.dek.plaat;
+        const exact = { ...pl.exact, breedte: pl.exact.breedte + pl.spleet.voor + door };
+        return { ...cel, dek: { ...n.dek, door, plaat: { ...pl, exact, breedte: rondKarton(exact.breedte, "in"), spleet: { ...pl.spleet, voor: -door } } } };
+      }),
+    })),
+  };
 }
 
 /**

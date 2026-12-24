@@ -324,6 +324,9 @@ export function metEtiketvakken(o: Ontwerp, r: TemplateResultaat, romp?: string)
   const A = r.blokken.find((b) => b.id === "A");
   if (!plannen.length || !A) return r;
   const { t, p } = dikten(o);
+  // LO1, V623: in een romp van de ladetoren loopt A bij lades over de hele voorkant door tot de voorrand (`door`); anders
+  // ligt de voorrand t voor A
+  const voorrand = r6(A.max[2] + (r.bekleding.some((v) => v.id === "bak.buiten" && v.openingen?.some((x) => x.door)) ? 0 : t));
   const soorten: EtiketSoort[] = [];
   const blokken: Blok3D[] = [];
   const letter = (i: number) => String.fromCharCode(97 + (i % 26)) + (i >= 26 ? String(Math.floor(i / 26)) : "");
@@ -341,7 +344,7 @@ export function metEtiketvakken(o: Ontwerp, r: TemplateResultaat, romp?: string)
       e.kant === "voor" ? [A.min[0] - t + g.x0, A.min[0] - t + g.x1] : e.kant === "achter" ? [A.max[0] + t - g.x1, A.max[0] + t - g.x0] : e.kant === "links" ? [A.min[2] + g.x0, A.min[2] + g.x1] : [A.max[2] - g.x1, A.max[2] - g.x0];
     // het bord ligt op het papier van de wand (p), of op dat van de frontplaat (d + 2p)
     const naar = e.kant === "voor" || e.kant === "rechts" ? 1 : -1;
-    const vlakBuiten = e.kant === "voor" ? A.max[2] + t : e.kant === "achter" ? A.min[2] - t : e.kant === "rechts" ? A.max[0] + t : A.min[0] - t;
+    const vlakBuiten = e.kant === "voor" ? voorrand : e.kant === "achter" ? A.min[2] - t : e.kant === "rechts" ? A.max[0] + t : A.min[0] - t;
     const d0 = vlakBuiten + naar * (e.op === "frontplaat" ? e.onder : p);
     const d1 = d0 + naar * ETIKET.bord;
     const min: Vec3 = langsX ? [u0, A.min[1] + g.y0, Math.min(d0, d1)] : [Math.min(d0, d1), A.min[1] + g.y0, u0];

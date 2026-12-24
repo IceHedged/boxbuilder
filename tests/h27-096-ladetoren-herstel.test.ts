@@ -49,13 +49,14 @@ describe("LO1 (nakijken): de greep van een deurtje in de voorwand telt mee in de
   /** In beide rompen een deurtje in de voorwand (LO2: alleen de drie andere wanden zijn dicht). */
   const deurtjes = [["0.0.0"], [`${ROMP_RECHTS}~0.0.0`]].reduce((o, [pad]) => doe(o, { soort: "deur", kant: "voor" }, pad!), LEEG);
 
-  it("zonder lades en zonder deurtjes steekt er niets uit: de naad van de formule is 1", () => {
-    expect([ladeUitsteek(LEEG), ladetorenMaten(LEEG).naadFormule]).toEqual([0, 1]);
+  it("zonder lades en zonder deurtjes steekt er niets uit: de naad van de formule is 0 (V623)", () => {
+    expect([ladeUitsteek(LEEG), ladetorenMaten(LEEG).naadFormule]).toEqual([0, 0]);
   });
 
-  it("GP2: een deurtje met een lipje (0,6): de naad 2 × 0,6 + 1 = 2,2, zoals bij een lusje", () => {
+  it("GP2: een deurtje met een lipje (0,6): de naad 2 × 0,6 = 1,2 (V623)", () => {
     expect(LIPJE.dikte).toBe(0.6);
-    expect([ladeUitsteek(deurtjes), ladetorenMaten(deurtjes).naadFormule]).toEqual([0.6, 2.2]);
+    expect([ladeUitsteek(deurtjes), ladetorenMaten(deurtjes).naadFormule]).toEqual([0.6, 1.2]);
+    expect(kb5Van(berekenTemplate(deurtjes))).toEqual([]);
     expect(invarianten(berekenTemplate(deurtjes))).toEqual([]);
   });
 
@@ -69,8 +70,8 @@ describe("LO1 (nakijken): de greep van een deurtje in de voorwand telt mee in de
     expect(invarianten(r)).toEqual([]);
   });
 
-  it("het voorbeeld Ladetoren verandert niet: 0,6 en de naad 2,2", () => {
-    expect([ladeUitsteek(LT), ladetorenMaten(LT).naadFormule]).toEqual([0.6, 2.2]);
+  it("V623: het voorbeeld Ladetoren heeft lusjes: er steekt niets uit, de naad 0", () => {
+    expect([ladeUitsteek(LT), ladetorenMaten(LT).naadFormule]).toEqual([0, 0]);
   });
 });
 

@@ -289,6 +289,10 @@ export function boogPapierNaBekleden(c: ReceptContext, eerder: Beeld[]): Beeld[]
     });
     if (vouwen.length) omvouwen.vouwen = vouwen;
   }
+  // LO1, V623 (0.9.6; HL8): in een romp van een nieuwe vorm: het papier in de boog van elke gelijke lade ("× 4"). `maalN`
+  // maakt er met twee gelijke rompen × 8 van; het stond op × 2. Een doos met één romp heeft hier geen teken (G22, O-096-49)
+  const n = c.o.modulair?.losVan !== undefined ? (c.stap.herhaling ?? 1) : 1;
+  if (n > 1) for (const b of [insnijden, omvouwen]) b.symbolen = [...b.symbolen, { soort: "herhaal", tekst: `× ${n}` }];
   return verder([insnijden, omvouwen], c.stap.nummer, eerder.length);
 }
 

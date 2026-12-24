@@ -55,6 +55,7 @@ const NAAM: Record<BeeldVerslag["hindernissen"][number]["soort"], string> = {
   loepdoel: "het cirkeltje van de loep",
   pijl: "een pijl",
   nummer: "het nummer van een pijl",
+  draaipunt: "een draaipunt",
 };
 
 const LIJN: Record<LijnSoort, string> = {

@@ -314,7 +314,7 @@ export function voorbladTemplate(
   }
   // LT5, M5: band en lint
   if (r.band?.length) overig.push(`${tk.t("resultaat.band")}:`);
-  for (const b of r.band ?? []) overig.push(`${tk.t(`band.${b.code}`)}: ${b.aantal}× ${g(b.lengte)} × ${g(b.breedte)}`);
+  for (const b of r.band ?? []) overig.push(`${tk.t(`band.${b.code}`)}${b.bij ? ` (${b.bij.join(", ")})` : ""}: ${b.aantal}× ${g(b.lengte)} × ${g(b.breedte)}`);
   // GV3 (plan 0.6.1): hulpmiddelen (de mal voor de legplanken)
   if (r.hulpmiddelen?.length) overig.push(`${tk.t("stuklijst.hulpmiddelen")}:`);
   // H28, MG4 (MM6): de magneten en staalplaatjes staan onder Hulpmiddelen ("4 magneten blok 10 × 10 × 1,5")

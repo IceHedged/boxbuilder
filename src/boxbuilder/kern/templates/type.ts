@@ -165,6 +165,8 @@ export interface Linnendeel {
   lengte: number;
   breedte: number;
   aantal: number;
+  /** LT5, V623 (0.9.6): bij lusjes van meer lengten: de codes van de fronten waar deze lengte bij hoort (de stuklijst). */
+  bij?: string[];
 }
 
 export interface TemplateResultaat {

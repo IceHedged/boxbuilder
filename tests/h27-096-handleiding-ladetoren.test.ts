@@ -50,7 +50,7 @@ describe("V597: de vellen", () => {
   it("met lades: links geknipt op achter-rechts, rechts op achter-links; elk stuk noemt zijn wanden", () => {
     const links = vellen(FOTO, "bak.buiten");
     const rechts = vellen(FOTO, "rompRechts~bak.buiten");
-    expect(links.map((d) => [d.b, d.h])).toEqual([[203, 166], [99, 166], [102, 80]]);
+    expect(links.map((d) => [d.b, d.h])).toEqual([[205, 166], [101, 166], [102, 82]]); // V623: de wanden C lopen door tot de voorrand (+ 2)
     expect(rechts.map((d) => [d.b, d.h])).toEqual(links.map((d) => [d.b, d.h]));
     expect(links.slice(0, 2).map((d) => [d.uitslag!.scharnierRand, d.uitslag!.scharnierWanden])).toEqual([["achter-rechts", ["links", "achter"]], ["achter-rechts", ["rechts"]]]);
     expect(rechts.slice(0, 2).map((d) => [d.uitslag!.scharnierRand, d.uitslag!.scharnierWanden])).toEqual([["achter-links", ["achter", "rechts"]], ["achter-links", ["links"]]]);

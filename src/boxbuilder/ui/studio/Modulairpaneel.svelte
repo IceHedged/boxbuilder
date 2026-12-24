@@ -19,6 +19,7 @@
   import { LADE_KANTEN, ladeIn, plateauIn, STANDAARD_MODULAIR } from "../../kern/modulair/boom";
   import { BASIS } from "../../kern/modulair/basis";
   import { knopMaat } from "../../kern/modulair/grepen";
+  import { spelingVanDek } from "../../kern/modulair/cellen";
   import { ETIKET, VOETJES, VULLING } from "../../kern/modulair/boom";
   import { HALVE_MAAN } from "../../kern/bouwstenen/uitsparing";
   import { MAAT_NIVEAU, MAAT_SPELING } from "../../kern/modulair/soorten";
@@ -360,8 +361,7 @@
     onwijzig={(w) => w !== undefined && (staat.ontwerp.parameters.sl = { waarde: w, bron: "gebruiker", status: "vastgezet" })} />
 {:else if deel === "dek" && cel && dek && maat?.dek}
   {@const pad = cel}
-  {@const spleet = maat.dek.plaat.spleet}
-  {@const s = Math.min(spleet.links, spleet.rechts, spleet.achter, spleet.voor)}
+  {@const s = spelingVanDek(maat.dek)}
   {@const vast = dek.speling?.status === "vastgezet"}
   {@const dk = dragerKeuzes(o, pad, "dek")}
   <!-- MU16: Klep · Dekseltje · Schuifdeksel · Dicht (op het bovenste niveau), lager Tussenbodem · Valse bodem (H27.25,

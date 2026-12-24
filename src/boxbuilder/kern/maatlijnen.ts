@@ -178,6 +178,13 @@ const PER_TEMPLATE: Record<string, (b: Bouw) => void> = {
     // (de diepte) langs x
     if (b.isLadetoren) {
       const bin = b.binnen("A", "B1");
+      // V623: zonder voorwand loopt A door tot de voorrand (t dieper); Wi loopt van de achterwand B1 tot de plaats van B2
+      const wi = b.waarde("Wi");
+      const achter = b.blok("B1");
+      if (bin && wi !== undefined && achter) {
+        if (achter.min[0] < (bin.min[0] + bin.max[0]) / 2) bin.max[0] = Math.min(bin.max[0], bin.min[0] + wi);
+        else bin.min[0] = Math.max(bin.min[0], bin.max[0] - wi);
+      }
       b.rand("Li", bin, 2);
       b.rand("Wi", bin, 0);
       b.rand("Hi", bin, 1);

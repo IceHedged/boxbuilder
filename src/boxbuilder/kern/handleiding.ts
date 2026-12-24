@@ -561,13 +561,19 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
     vangerEerst.add(k);
     return { wand: vanBlok.get(v.wand) ?? "", lade: vanBlok.get(v.lade) ?? "", paren: eerste ? v.inLade.length : 0, herhaling: vangerAantal.get(k)! };
   });
+  // LO1, V623 (0.9.6): in de ladetoren de echte maten van het korte lusje
+  const lusjeUitleg = (id: string | undefined, sleutel: string) => {
+    const m = (r.lades ?? []).find((l) => `lusje-${l.id}` === id)?.lusje;
+    const g = (n: number) => String(n).replace(".", ",");
+    return m ? { sleutel: "huitleg.lusjeKort", waarden: { l: g(m.lengte), v: g(Math.round(m.buiten)), b: g(m.boven), o: g(m.onder) } } : { sleutel };
+  };
   const greepNaFrontplaat = (x: Onderdeel) => {
     const eerste = new Set([...(x.exemplaren[0] ?? x.blokken), ...(ingelijfd.get(x.id) ?? []).flatMap((p) => p.exemplaren[0] ?? p.blokken)]);
     const lus = lusjes.filter((l) => eerste.has(l.id) || eerste.has(l.volgt ?? ""));
     if (lus.length) {
       lusjeGedaan = true;
       for (const l of lus) lusjeKlaar.add(l.id);
-      stap(x, 7, { id: `${x.id}.lusje`, soort: "lusje", kop: { sleutel: "hkop.lusje", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.lusjeFrontplaat" }, bouw: [], codes: [], scharnieren: [], lusjes: lus.length, nieuw: lus.map((l) => l.id), naFrontplaat: true });
+      stap(x, 7, { id: `${x.id}.lusje`, soort: "lusje", kop: { sleutel: "hkop.lusje", sleutels: naam(x) }, uitleg: lusjeUitleg(lus[0]!.id, "huitleg.lusjeFrontplaat"), bouw: [], codes: [], scharnieren: [], lusjes: lus.length, nieuw: lus.map((l) => l.id), naFrontplaat: true });
     }
     const knop = x.blokken.filter((id) => perBlok.get(id)?.groep === GROEP_KNOP);
     if (knop.length && !laterGedaan.has(`${x.id}|${GROEP_KNOP}`)) {
@@ -847,7 +853,8 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
     if (f === 5 && x.soort === "lade" && lusjes.length && !metFrontplaat.has(x.id) && eigenLusje(x)) {
       lusjeGedaan = true;
       // BV3: lusje ná buiten, vóór binnen
-      stap(x, 5, { id: `${x.id}.lusje`, soort: "lusje", kop: { sleutel: "hkop.lusje", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.lusje" }, bouw: [], codes: [], scharnieren: [], lusjes: lusjes.length, nieuw: lusjes.filter((l) => [...(x.exemplaren[0] ?? []), ...(ingelijfd.get(x.id) ?? []).flatMap((p) => p.exemplaren[0] ?? p.blokken)].includes(l.id)).map((l) => l.id) });
+      const nieuw = lusjes.filter((l) => [...(x.exemplaren[0] ?? []), ...(ingelijfd.get(x.id) ?? []).flatMap((p) => p.exemplaren[0] ?? p.blokken)].includes(l.id)).map((l) => l.id);
+      stap(x, 5, { id: `${x.id}.lusje`, soort: "lusje", kop: { sleutel: "hkop.lusje", sleutels: naam(x) }, uitleg: lusjeUitleg(nieuw[0], "huitleg.lusje"), bouw: [], codes: [], scharnieren: [], lusjes: lusjes.length, nieuw });
     }
     // H27, MR20: de lussen van een losse bak: ná buiten bekleden, vóór binnen bekleden (zoals BV3)
     const lussen = f === 5 ? x.blokken.filter((id) => perBlok.get(id)?.groep === GROEP_LUS) : [];

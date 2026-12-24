@@ -134,7 +134,7 @@ describe("RP3 (a, b, c): de kern en 3D geven per fase dezelfde plaats", () => {
     expect(s3.lades).toEqual({ deksel: 1, "0.0.0": LADE_OPEN });
   });
 
-  it("ladetoren (LO2, RP3 b): een lade schuift in de assen van haar romp: met de romp 90° open gaat de lade van de linker romp naar voren (+z), niet opzij", () => {
+  it("ladetoren (LO2, RP3 b; V623: de lade is 79 diep): een lade schuift in de assen van haar romp: met de romp 90° open gaat de lade van de linker romp naar voren (+z), niet opzij", () => {
     const r = R("ladetoren");
     const { zet, plaats } = boomVan(r);
     const s = standBij(r, 1);
@@ -142,10 +142,10 @@ describe("RP3 (a, b, c): de kern en 3D geven per fase dezelfde plaats", () => {
     const dicht = plaats("LB1");
     zet(s);
     const uit = plaats("LB1");
-    expect([r3(uit[0] - dicht[0]), r3(uit[1] - dicht[1]), r3(uit[2] - dicht[2])]).toEqual([0, 0, r3(80 * LADE_OPEN)]);
+    expect([r3(uit[0] - dicht[0]), r3(uit[1] - dicht[1]), r3(uit[2] - dicht[2])]).toEqual([0, 0, r3(79 * LADE_OPEN)]);
     const rechts = plaats("rompRechts~LB1");
     zet({ ...s, lades: {} });
-    expect(r3(rechts[2] - plaats("rompRechts~LB1")[2])).toBe(r3(80 * LADE_OPEN));
+    expect(r3(rechts[2] - plaats("rompRechts~LB1")[2])).toBe(r3(79 * LADE_OPEN));
   });
 });
 

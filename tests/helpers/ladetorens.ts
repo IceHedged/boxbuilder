@@ -32,6 +32,7 @@ export const ladetoren = (links: Ruimte, rechts: Ruimte, keuze?: Ladetoren, mate
   return vulBekleding(o, berekenTemplate(o));
 };
 const KNOP = { greep: "knop" };
+const HALVE_MAAN = { greep: "halveMaan" };
 const VAKKEN = (): Ruimte => ({ ...LEEG(), vakindeling: gelijkeIndeling("lengte", [1, 1]) }) as unknown as Ruimte;
 
 export const LADETORENS: Record<string, () => Ontwerp> = {
@@ -48,5 +49,8 @@ export const LADETORENS: Record<string, () => Ontwerp> = {
   "12 lades per romp": () => ladetoren(reeks(12, 19), reeks(12, 19), undefined, { Hi: 240 }),
   "lades links, rechts leeg": () => ladetoren(reeks(2, 60), LEEG()),
   "één lade per romp": () => ladetoren(reeks(1, 0), reeks(1, 0)),
+  // V623, O-096-53 (BC19): lades met een halve maan; lusjes links
+  "5 halve manen links, 3 rechts": () => ladetoren(reeks(5, 26, HALVE_MAAN), reeks(3, 40, HALVE_MAAN)),
+  "5 lusjes links, 3 halve manen rechts": () => ladetoren(reeks(5, 26), reeks(3, 40, HALVE_MAAN)),
   vakken: () => ladetoren(VAKKEN(), VAKKEN()),
 };

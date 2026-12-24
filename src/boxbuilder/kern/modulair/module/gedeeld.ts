@@ -4,7 +4,7 @@ import type { PlateauSoort } from "./plateau";
 import { type Bekledingsvlak, type VlakExtra } from "../../bekleding/vlakken";
 import { type Gat, type Plaat } from "../../bouwstenen/karton";
 import type { Gebied, OpeningSoort } from "../../bouwstenen/opening";
-import { LUSJE } from "../../bouwstenen/lade";
+import { LUSJE, type LusjeMaat } from "../../bouwstenen/lade";
 import { type Blok3D, type Ladebeweging, type Scharnier, type Vec3 } from "../../ruimte";
 import { type LinnenScharnier } from "../../scharnieren";
 import type { Linnendeel, SegmentResultaat, TemplateMelding } from "../../templates/type";
@@ -320,6 +320,8 @@ export interface LadeSoort {
   exemplaren: LadePlaats[];
   /** GP1: zonder lusje (de greep is een halve maan of een knop). */
   lusje: boolean;
+  /** LO1, V623 (0.9.6): in de ladetoren: de maten van het korte lusje; ontbreekt = LT5. */
+  lusjeMaat?: LusjeMaat;
   /** GP4, V59: de knop in het midden van het front (alleen bij de greep knop). */
   knop?: { doorsnee: number; hoogte: number };
   /** FP1–FP3 (0.9.5): de frontplaat: het onderdeel ("frontplaat", "frontplaat2" …), haar maat (FP2) en dikte. */

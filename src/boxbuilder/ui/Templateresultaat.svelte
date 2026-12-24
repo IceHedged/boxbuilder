@@ -69,8 +69,8 @@
     <!-- LT5, M5: lusjes en lint -->
     <h3>{t("resultaat.band")}</h3>
     <ul class="band" data-testid="band">
-      {#each resultaat.band as b (b.code)}
-        <li>{t(`band.${b.code}` as Sleutel)}: {b.aantal}× {g(b.lengte)} × {g(b.breedte)}</li>
+      {#each resultaat.band as b (`${b.code} ${b.lengte} ${b.breedte}`)}
+        <li>{t(`band.${b.code}` as Sleutel)}{b.bij ? ` (${b.bij.join(", ")})` : ""}: {b.aantal}× {g(b.lengte)} × {g(b.breedte)}</li>
       {/each}
     </ul>
   {/if}

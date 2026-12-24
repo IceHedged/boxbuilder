@@ -57,3 +57,48 @@ export function bouwLade(l: LadeInvoer): Lade {
 export const LUSJE = { breedte: 6, vrij: 25, lijm: 15 } as const;
 /** LT3, M2: dikte van het lusje = 2l (dubbel linnen, l = 0,3). */
 export const DIKTE_LUSJE = 0.6;
+/**
+ * LO1 (0.9.6, stap F; V623): zo ver ligt het front van een lade met een lusje terug van de voorrand van een romp van de
+ * ladetoren: de dikte van het lusje, naar boven op 0,5 (0,6 → 1). Het lusje past dan in de opening van zijn eigen romp en
+ * de dichte rompen sluiten tegen elkaar. Alleen de ladetoren (de tabel BASIS, `lusjeTerug`); elke andere lade: 0 (G22).
+ */
+export const LUSJE_TERUG = rondKarton(DIKTE_LUSJE, "om");
+
+/** LO1, V623: het korte lusje van een lade in de ladetoren (`kortLusje`); alle maten in mm. */
+export interface LusjeMaat {
+  /** De lengte van het band in de stuklijst. */
+  lengte: number;
+  /** Zo ver hangt het dubbele lusje buiten de snede. */
+  buiten: number;
+  /** De lijmeinden aan de binnenkant van het front: boven en onder de snede. */
+  boven: number;
+  onder: number;
+  /** De snede: vanaf de onderrand van de buitenste plaat (het front, of de frontplaat erop). */
+  hoogte: number;
+}
+
+/** LO1, V623: het lusje steekt ten minste ongeveer 8 uit (om vast te pakken) en eindigt 1 boven de onderrand van zijn front. */
+export const LUSJE_KORT = { pak: 8, rand: 1 } as const;
+
+/**
+ * LO1 (0.9.6, stap F; V623, voorlopig): het lusje van een lade in de ladetoren hangt dicht plat voor zijn EIGEN front en komt
+ * niet voor een ladeplank, de bodem of de lade eronder: daar is dicht 0 tot 0,5 ruimte (V623). De snede zit op de halve
+ * hoogte (LT1), of hoger als het lusje dan korter dan 8 wordt. Buiten: ten hoogste de hoogte van de snede − 1, nooit langer
+ * dan het lusje van LT5. De lijmeinden zijn ten hoogste 15 (BV3), tot de bovenrand van het front en tot de ladebodem, naar
+ * beneden op 0,5 (met een frontplaat ligt het binnenpapier er dan al: p minder). De lengte = 2 × buiten + 2 × de dikte van
+ * het front (met papier, en de frontplaat) + de lijmeinden, naar beneden op 0,5. `front`: per exemplaar de hoogte van het front en, met een frontplaat, haar hoogte, haar dikte en hoe ver
+ * haar onderrand boven die van het front ligt (negatief: eronder); bij meer exemplaren telt overal het kleinste.
+ */
+export function kortLusje(front: readonly { hoogte: number; plaat?: { hoogte: number; dikte: number; onder: number } }[], t: number, p: number): LusjeMaat {
+  const klein = (f: (x: (typeof front)[number]) => number) => Math.min(...front.map(f));
+  const hoogte = Math.max(klein((x) => (x.plaat ?? x).hoogte) / 2, LUSJE_KORT.pak + LUSJE_KORT.rand);
+  // de snede vanaf de onderrand van het front van de lade (de gleuf loopt recht door de frontplaat en het front)
+  const opFront = (x: (typeof front)[number]) => hoogte + (x.plaat?.onder ?? 0);
+  const boven = rondKarton(Math.min(LUSJE.lijm, klein((x) => x.hoogte - opFront(x))), "in");
+  const onder = rondKarton(Math.min(LUSJE.lijm, klein((x) => opFront(x) - t - (x.plaat ? p : 0))), "in");
+  const dik = Math.max(...front.map((x) => t + 2 * p + (x.plaat ? x.plaat.dikte + 2 * p : 0)));
+  // LT5: 2 × 25 + 2 × 15 = 80: zo ver steekt dat lusje echt uit
+  const lang = (2 * LUSJE.vrij - 2 * dik) / 2;
+  const lengte = rondKarton(2 * Math.min(hoogte - LUSJE_KORT.rand, lang) + 2 * dik + boven + onder, "in");
+  return { lengte, buiten: Math.round(((lengte - boven - onder) / 2 - dik) * 1000) / 1000, boven, onder, hoogte };
+}

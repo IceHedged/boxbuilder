@@ -1,7 +1,7 @@
 // H25.8, LY7 (plan 0.8, N46): de legenda-pagina na het voorblad: de drie kanalen (kleur = materiaal, contour =
 // actie, arcering = lijm), de pijlen, alle symbolen (3.3), een voorbeeld van een geest, een loep, een richtlijn, een
 // maat en de oriëntatiekubus. De voorbeelden zijn echte beelden (beeld.ts), op de schaal van een echt beeld.
-import { legendaInhoud, nieuwBeeld, stippelPapier, vouwkartonMateriaal, type Beeld, type BeeldDeel, type Beeldmodel, type PijlSoort, type Staal } from "../kern/instructie/handeling";
+import { legendaInhoud, nieuwBeeld, stippelPapier, SYMBOLEN_096, vouwkartonMateriaal, type Beeld, type BeeldDeel, type Beeldmodel, type PijlSoort, type Staal } from "../kern/instructie/handeling";
 import { HERZIEN_085 } from "../kern/herzien";
 import { KLEUR } from "../kern/instructie/kleur";
 import { deel as magneetDeel } from "../kern/instructie/magneet";
@@ -136,9 +136,21 @@ export function legendaPagina(model: Beeldmodel, tk: HandleidingTeksten, papier:
   // Paginacontrole 0.9.0 (stap H): ook bij meer dan tien regels symbolen (met de regel van V282 erbij worden het er twaalf):
   // anders staan zij 4,9 mm uit elkaar en sluit de zin over de tafel zonder wit aan op de laatste regel.
   const pijlStap = nieuw ? (pijlSoorten.length > 5 || rijen > 10 ? 15.5 : 19) : 23;
-  const symKop = nieuw ? 33 + pijlSoorten.length * pijlStap + 4 : 132;
-  const symStap = nieuw ? Math.min(6.6, (194 - (symKop + 3)) / rijen) : 6.6;
+  // V624 (0.9.6): met de twee tekens van de zwenkniveaus zijn het 13 tot 15 regels symbolen. Dan krijgt elke pijl de hoogte
+  // die hij nodig heeft (boven en onder zijn as, met 1,5 lucht) in plaats van een vaste stap: de regels staan ten minste
+  // 5,6 mm uit elkaar, het symbool staat op de hoogte van zijn tekst en de zin over de tafel staat vrij
+  const vol = symbolen.some((s) => SYMBOLEN_096.includes(s));
+  const hoogte: Record<PijlSoort | "vouw", [number, number]> = { recht: [3, 3], vouw: [6, 6], boog: [6, 6], zigzag: [3.5, 3.5], draai: [9.5, 3.5], heenEnTerug: [4, 4.5] };
+  const pijlY: number[] = [];
+  let pijlEind = 33;
+  for (const [i, p] of pijlSoorten.entries()) {
+    pijlY.push(vol ? pijlEind + hoogte[p][0] - 11 : 33 + i * pijlStap);
+    pijlEind += hoogte[p][0] + hoogte[p][1] + 1.5;
+  }
+  const symKop = vol ? pijlEind + 4 : nieuw ? 33 + pijlSoorten.length * pijlStap + 4 : 132;
+  const symStap = vol ? Math.min(6.6, (193 - (symKop + 3)) / rijen) : nieuw ? Math.min(6.6, (194 - (symKop + 3)) / rijen) : 6.6;
   const symMaat = Math.min(5.6, symStap - 0.6);
+  const symTekst = vol ? symMaat / 2 + 1.05 : 4;
   const X = 190;
   uit.push(tekst(X, 30, tk.t("legenda.pijlen"), 3.6, 'font-weight="bold"'));
   const pk = (y: number) => kader(X, y, 34, 22);
@@ -166,20 +178,20 @@ export function legendaPagina(model: Beeldmodel, tk: HandleidingTeksten, papier:
             : { soort, van: [0, 2, 20] as Vec3, naar: [40, 2, 20] as Vec3 };
     uit.push(beeldSvg(voorbeeld({ pijlen: [p], schaal: 0.3 }), { ...tekenInstelling(model, tk, k), letter: false, klein: true }), tekst(X + 37, y + 12, tk.t(soort === "boog" && inhoud.vouw ? "legenda.pijlKlappen" : `legenda.pijl${soort[0]!.toUpperCase()}${soort.slice(1)}`), 3));
   };
-  pijlSoorten.forEach((p, i) => pijl(p, 33 + i * pijlStap));
+  pijlSoorten.forEach((p, i) => pijl(p, pijlY[i]!));
   uit.push(tekst(X, symKop, tk.t("legenda.symbolen"), 3.6, 'font-weight="bold"'));
   symbolen.forEach((s, i) => {
     const y = symKop + 3 + i * symStap;
     // HT5 (0.9.0): de tijd naast het symbool "drogen", zoals in de beelden; de tekst van de regel schuift op
     const naast = nieuweTaal && s === "drogen";
     uit.push(symboolSvg(s, X, y, symMaat, { actie: model.actiekleur, lijm: model.lijmkleur }, s === "drogen" ? kernTekst(tk, "24 u") : s === "herhaal" ? "× 3" : undefined, naast));
-    uit.push(tekst(X + 8 + (naast ? DROGEN_TEKST.lucht + DROGEN_TEKST.breedte(kernTekst(tk, "24 u"), symMaat) + 1 : 0), y + 4, tk.t(`symbool.${s}`), 3));
+    uit.push(tekst(X + 8 + (naast ? DROGEN_TEKST.lucht + DROGEN_TEKST.breedte(kernTekst(tk, "24 u"), symMaat) + 1 : 0), y + symTekst, tk.t(`symbool.${s}`), 3));
   });
   if (nummers) {
     const y = symKop + 3 + symbolen.length * symStap;
     const c = { x: X + symMaat / 2, y: y + symMaat / 2 };
     uit.push(`<g data-legenda-nummer="1"><circle cx="${c.x}" cy="${c.y}" r="2" fill="#ffffff" stroke="${model.actiekleur}" stroke-width="0.3"/>${tekst(c.x, c.y + 1, "1", 2.8, `font-weight="bold" fill="${model.actiekleur}" text-anchor="middle"`)}</g>`);
-    uit.push(tekst(X + 8, y + 4, tk.t("legenda.nummer"), 3));
+    uit.push(tekst(X + 8, y + symTekst, tk.t("legenda.nummer"), 3));
   }
   // HT7 b (0.9.0): een hele zin over de tafel (de kaarten met `herzien`)
   for (const [i, r] of breek(tk.t(nieuweTaal ? "legenda.tafelZin" : "legenda.tafel"), 95, 3).entries()) uit.push(tekst(X, 197 + i * 3.9, r, 3, `fill="${KLEUR.lijn}"`));

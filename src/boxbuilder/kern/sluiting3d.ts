@@ -134,8 +134,10 @@ export function sluitingBlokken(r: TemplateResultaat): Blok3D[] {
 /**
  * 27.32, V580 (0.9.6, stap D): `plat`: het lusje hangt plat tegen het front (band 0,6 dik, de halve vrije lengte omlaag),
  * zoals de regel het telt (TO2, LO2: een lusje is 0,6). Bij een doos met meer rompen staat er dicht een wand of een
- * andere romp vlak voor de lade (1,1 in de toren, 2,2 in de ladetoren): een lusje dat recht vooruit staat, stak daar
+ * andere romp vlak voor de lade (1,1 in de toren, 1 in de ladetoren, V623): een lusje dat recht vooruit staat, stak daar
  * in de tekening doorheen. Zonder `plat` (elke doos met één romp): zoals altijd (G22).
+ * LO1, V623 (0.9.6): in de ladetoren (`lusje` van de lade) heeft het blok de echte maat van het band uit de stuklijst: het
+ * steekt of hangt `buiten` ver uit de snede.
  */
 export function lusjeBlokken(r: TemplateResultaat, lusjes: Record<string, number> = {}, plat = false): Blok3D[] {
   const uit: Blok3D[] = [];
@@ -157,16 +159,16 @@ export function lusjeBlokken(r: TemplateResultaat, lusjes: Record<string, number
     const plaats = lusjes[l.id] !== undefined ? sleepLusje(frontLengte, lusjes[l.id]!) : frontLengte / 2;
     const m: Vec3 = [0, 0, 0];
     m[breedteAs] = front.min[breedteAs]! + plaats;
-    m[1] = (front.min[1]! + front.max[1]!) / 2;
+    m[1] = l.lusje ? front.min[1]! + l.lusje.hoogte : (front.min[1]! + front.max[1]!) / 2;
     // LT1: het lusje steekt uit het front (de helft van de vrije lengte, als een lus)
-    const uitsteek = LUSJE.vrij / 2;
+    const uitsteek = l.lusje?.buiten ?? LUSJE.vrij / 2;
     m[voor] = (teken > 0 ? front.max[voor]! : front.min[voor]!) + (teken * uitsteek) / 2;
     const maat: Vec3 = [0, 0, 0];
     maat[breedteAs] = LUSJE.breedte;
     maat[1] = BAND;
     maat[voor] = uitsteek;
     if (plat) {
-      const hang = Math.min(uitsteek, (front.max[1]! - front.min[1]!) / 2);
+      const hang = l.lusje?.buiten ?? Math.min(uitsteek, (front.max[1]! - front.min[1]!) / 2);
       m[voor] = (teken > 0 ? front.max[voor]! : front.min[voor]!) + (teken * BAND) / 2;
       m[1] -= hang / 2;
       maat[voor] = BAND;

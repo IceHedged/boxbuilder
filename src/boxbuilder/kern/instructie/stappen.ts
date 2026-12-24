@@ -1,6 +1,7 @@
 // H25 (plan 0.8, AR1): stap → beelden. handleidingStappen() blijft de bron voor de volgorde en de droogtijd; dit
 // bestand kiest per stap het recept, geeft elk deel het materiaal uit de werkstukstaat (WS3) en vult de kolom
 // "Nodig" (LY2). Camera, geest, schaal en loep komen daarna uit camera.ts. Geen DOM.
+import { LUSJE } from "../bouwstenen/lade";
 import { GROEP_VULLING } from "../modulair/module/klep";
 import { etiketvakPlakken, voetjesPlakken, voetjeStrook } from "./sier";
 import { plateauLagen, plateauPlaatsen } from "./plateau";
@@ -710,6 +711,13 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
     // V618: in een romp van een doos met meer rompen drogen de ladeplanken tegelijk: een mal per plank
     const n = c.o.modulair?.losVan === undefined ? 1 : malAantal(r0.modulair?.ladeplanken ?? [], h);
     hulp.push(zin(n > 1 ? "hulp.malMaten" : "hulp.malMaat", { ...(n > 1 ? { n: String(n) } : {}), maat: `${g(h.lengte)} × ${g(h.breedte)}` }));
+  }
+  // LT5, BV3, V623 (0.9.6): het korte lusje van de ladetoren: het band met zijn lengte (die verschilt per lade) en het mes voor de
+  // snede. Een ander lusje: zoals het was (O-096-51; G22)
+  const lusjeKort = s.soort === "lusje" ? (r0.lades ?? []).find((l) => l.lusje && s.nieuw.includes(`lusje-${l.id}`))?.lusje : undefined;
+  if (lusjeKort) {
+    hulp.unshift(zin("hulp.lusje", { maat: `${g(lusjeKort.lengte)} × ${g(LUSJE.breedte)}` }));
+    hulp.push(zin("hulp.mes"));
   }
   // H28, MG4, MG10: de magneetstap: het mes voor de inkepingen en de magneten (en staalplaatjes, MG3) uit de stuklijst
   if (s.magneet || s.vanger) {

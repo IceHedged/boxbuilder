@@ -412,6 +412,11 @@ export interface Modulair {
    * romp in het geheel ("laag1"). Nooit in een bestand; de kern leest het voor een wand die ontbreekt (V605), de handleiding voor het binnenvel (V590).
    */
   losVan?: string;
+  /**
+   * LO1, V623 (0.9.6, stap F): alleen in de losse doos van een romp (`losseRomp`): de basis van het geheel. De regels van
+   * die basis voor haar rompen (`lusjeTerug`, `wandenDoor` van de tabel BASIS) gelden ook als de romp los gebouwd wordt.
+   */
+  losUit?: Modulair["basis"];
 }
 
 /**

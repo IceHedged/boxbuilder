@@ -144,9 +144,9 @@ s.voet(["ZN1: 4 armen per bak (2 voor, 2 achter), 8 in totaal, 16 splitpennen. Z
         "De bak blijft recht (parallellogram). De armen liggen buiten op de voor- en achterwand: de doos wordt per kant 7,9 dikker. Kleinste doos: 177,5 lang."])
 s.schrijf("zwenkniveaus.svg")
 
-# 3. Ladetoren (LO1–LO2): middendeel 171 × 60 × 134 met twee rompen 104 × 84 × 134, 5 lades elk ---------------------
+# 3. Ladetoren (LO1–LO2): middendeel 168,5 × 60 × 134 met twee rompen 104 × 84 × 134, 5 lades elk ---------------------
 s = S("LO1–LO3: ladetoren: een vast middendeel met twee rompen met lades als deuren")
-k = 1.9; Mx, Dm, Xo, Zo, Mh = 171.4, 60.4, 104.4, 84.4, 134.2
+k = 1.9; Mx, Dm, Xo, Zo, Mh = 168.9, 60.4, 104.4, 84.4, 134.2
 def midden(x0, y0):
     s.rect(x0, y0, Mx * k, Dm * k, PAPIER); s.rect(x0, y0, Mx * k, 2 * k); s.rect(x0, y0, 2 * k, Dm * k); s.rect(x0 + (Mx - 2) * k, y0, 2 * k, Dm * k)
     s.tekst(x0 + Mx * k / 2, y0 + Dm * k / 2 + 4, "middendeel (nis)")
@@ -155,7 +155,7 @@ def romp(x0, y0, hoek, links, lade_uit=0):
     hx = x0 if links else x0 + Mx * k; hy = y0 + Dm * k + 1 * k
     rx = x0 if links else x0 + (Mx - Zo) * k
     lijf = rh(rx, hy, Zo * k, Xo * k)
-    fx = rx + Zo * k - 3 if links else rx
+    fx = rx + Zo * k - 3 - 1 * k if links else rx + 1 * k  # V623: het front ligt 1 terug
     front = rh(fx, hy + 3, 3, Xo * k - 6)
     lade = rh(rx + (Zo * k if links else -lade_uit * k), hy + 4 * k, lade_uit * k, (Xo - 8) * k) if lade_uit else None
     g = hoek if links else -hoek
@@ -165,11 +165,11 @@ def romp(x0, y0, hoek, links, lade_uit=0):
     m = draai([(rx + Zo * k / 2, hy + Xo * k / 2)], hx, hy, g)[0]
     s.tekst(m[0], m[1] + 4, "romp " + ("links" if links else "rechts"))
 s.kop(210, 66, "dicht (van boven)"); midden(50, 90); romp(50, 90, 0, True); romp(50, 90, 0, False)
-s.maat(50, 82, 50 + Mx * k, 82, "171,4"); s.maat(40, 90, 40, 90 + (Dm + 1 + Xo) * k, "165,6", "links")
-s.wijzer(50 + Mx * k / 2, 90 + (Dm + 40) * k, 60, 150, "naad 2,6 (front naar front)")
+s.maat(50, 82, 50 + Mx * k, 82, "168,9"); s.maat(40, 90, 40, 90 + (Dm + 1 + Xo) * k, "165,6", "links")
+s.wijzer(50 + Mx * k / 2, 90 + (Dm + 40) * k, 60, 150, "naad 0 (gebouwd 0,1; V623)")
 s.wijzer(50, 90 + Dm * k, 20, 238, "scharnier (linnen), 2×")
 s.kop(800, 66, "open (van boven): de rompen 90° gedraaid, lades naar voren"); midden(640, 90); romp(640, 90, 90, True, 40); romp(640, 90, 90, False)
-s.maat(640 - (Xo + 1) * k, 82, 640 + (Mx + Xo + 1) * k, 82, "382,2")
+s.maat(640 - (Xo + 1) * k, 82, 640 + (Mx + Xo + 1) * k, 82, "379,7")
 # vooraanzicht open
 y0 = 775; x0 = 300
 s.kop(594, 492, "open (van voren)")
@@ -180,9 +180,9 @@ s.rect(x0 + (Xo + 1) * k, y0 - Mh * k, Mx * k, Mh * k, PAPIER); s.rect(x0 + (Xo 
 s.rect(x0 + (Xo + 3) * k, y0 - 44 * k, (Mx - 4) * k, 40 * k, "#e4dccb"); s.tekst(x0 + (Xo + 1 + Mx / 2) * k, y0 - 22 * k, "lade onderin (keuze)")
 s.tekst(x0 + (Xo + 1 + Mx / 2) * k, y0 - 95 * k, "nis")
 s.maat(x0 - 12, y0 - Mh * k, x0 - 12, y0, "134,2", "links")
-s.tekst(60, 560, "lades 98 × 22 × 80, 5 per romp (LO3)", "start", GRIJS)
-s.voet(["LO1: het middendeel is een bak op zijn kant (171 × 60 × 134), open naar voren. Elke romp scharniert met linnen aan een voorrand van het middendeel (zoals de deuren van D2).",
-        "LO2: de lades zitten aan de kant die dicht naar de naad wijst; zij schuiven pas als de romp open is. Bron: de afbeelding van de gebruiker (docs/0.9.6/bron/ladetoren.jpg)."])
+s.tekst(60, 560, "lades 98 × 22 × 79, 5 per romp (LO3)", "start", GRIJS)
+s.voet(["LO1: het middendeel is een bak op zijn kant (168,5 × 60 × 134), open naar voren. Elke romp scharniert met linnen aan een voorrand van het middendeel (zoals de deuren van D2).",
+        "V623: met lusjes of halve manen geen naad (een front met een lusje ligt 1 terug). LO2: de lades schuiven pas als de romp open is. Bron: docs/0.9.6/bron/ladetoren.jpg."])
 s.schrijf("ladetoren.svg")
 
 # 4. Sierkeuzes (SI1–SI3) ------------------------------------------------------------------------------------------

@@ -3,15 +3,16 @@
 // en van elke zwenkbak, met hun maten (ZN2), en het prikken (ZN3: door het beklede bord). (2) De armen met de
 // splitpennen op de doos. (3) De zwenkbakken tussen de armen, de controle dat zij dicht precies op de rand van de doos
 // liggen, en de proef van de beweging (ZN4). De bestaande beeldtaal: het merk, het kruisje van twee peillijnen, de
-// maten, de halve slag (W17: geen nieuw teken). De splitpen is een getekend deel: zijn kop buiten op de arm, zijn benen
+// maten, de halve slag. V530, V624 (W17: akkoord bij STOP 1): een stip met een ring op elk draaipunt en een inzet met de
+// doorsnede van arm, wand en splitpen, daar waar de lezer ze nodig heeft. De splitpen is een getekend deel: zijn kop buiten op de arm, zijn benen
 // plat binnen op de wand. Eén handeling per beeld (H25). Geen DOM. Alle maten in mm.
 import { context, stapBlokken } from "../handleiding";
 import { ZWENK } from "../modulair/boom";
-import { ARMEN_OP_DOOS, GROEP_ARM, GROEP_SPLITPEN, splitpenBlokken, SPLITPEN_CODE, zwenkMaten, zwenkStand, type ZwenkArm } from "../modulair/zwenk";
+import { ARMEN_OP_DOOS, GROEP_ARM, GROEP_SPLITPEN, splitpenBlokken, SPLITPEN_CODE, SPLITPEN_KOP_RAND, zwenkMaten, zwenkStand, type ZwenkArm } from "../modulair/zwenk";
 import { kantelen, type Samenvoeging } from "../onderdelen";
 import { blokTussen, inverseMat, omhulling, prismaBlok, transformeer, vlakAssen, type Blok3D, type Vec3 } from "../ruimte";
 import { standVan } from "../stand";
-import type { Beeld, BeeldMaat } from "./handeling";
+import type { Beeld, BeeldMaat, SplitpenSnede } from "./handeling";
 import { maal, middenVan, plus, verplaats } from "./geometrie";
 import { Beelden, delenVan, g, naamOpTekening, opsomming, richtlijnen, zijvlakMet, zin, type ReceptContext } from "./recept";
 
@@ -21,6 +22,8 @@ const KRUIS = 4;
 const VOOR = 25;
 /** De afstand waarop een losse splitpen voor de arm hangt (de arm hangt er al). */
 const VOOR_PEN = 30;
+/** V624: de afstand waarop de splitpen los voor een arm hangt die zelf nog voor de wand hangt: ruim naast de stip en de pijl. */
+const VOOR_ARM_PEN = 60;
 
 type Gat = { punt: Vec3; as: 0 | 2; naar: 1 | -1 };
 
@@ -129,6 +132,31 @@ export function splitpenGaten(c: ReceptContext): Beeld[] {
   return uit.lijst;
 }
 
+/** ZN3: de benen van een splitpen zijn 1 dik getekend. */
+const BEEN_DIK = 1;
+
+/**
+ * ZN3, ZN4, V530, V624: de doorsnede door het hart van een splitpen, van buiten naar binnen: de kop, de beklede arm (drie
+ * lagen), de wand met haar buitenpapier, de benen. Het binnenpapier komt er pas in de volgende stap over (V601).
+ */
+export function splitpenSnede(c: Pick<ReceptContext, "o">): SplitpenSnede {
+  const m = zwenkMaten(c.o);
+  const karton = (van: "arm" | "wand") => ({ soort: "karton" as const, van, dik: m.t });
+  const papier = (van: "arm" | "wand") => ({ soort: "papier" as const, van, dik: m.p });
+  return {
+    lagen: [{ soort: "kop", dik: ZWENK.kop }, papier("arm"), ...Array.from({ length: m.armplaat.lagen }, () => karton("arm")), papier("arm"), papier("wand"), karton("wand"), { soort: "benen", dik: BEEN_DIK }],
+    kop: m.splitpen.doorsnee + SPLITPEN_KOP_RAND,
+    pen: m.splitpen.doorsnee,
+    gat: m.splitpen.gat,
+    been: ZWENK.spreiden,
+    eind: m.armplaat.breedte / 2 + m.p,
+  };
+}
+
+/** ZN4, V530, V624: het hart van elke kop aan de kant van de kijker (op haar buitenkant): daar staat de stip met de ring. */
+const draaipunten = (koppen: Blok3D[], naar: 1 | -1): Vec3[] =>
+  koppen.flatMap((k) => { const m = middenVan([k]); return m[2] * naar > 0 ? [met(m, 2, naar > 0 ? k.max[2] : k.min[2])] : []; });
+
 /** ZN3: de benen van een splitpen, binnen plat tegen de wand: twee stroken in elkaars verlengde, zo breed als de pen. */
 function benen(c: ReceptContext, waar: "doos" | "bak"): Blok3D[] {
   const m = zwenkMaten(c.o);
@@ -138,7 +166,7 @@ function benen(c: ReceptContext, waar: "doos" | "bak"): Blok3D[] {
     bak.armen.map((a) => {
       const naar = a.inDoos[2] >= 0 ? 1 : -1;
       const [x, y] = waar === "doos" ? a.inDoos : a.inBak;
-      return { ...blokTussen(`${a.scharnier}.benen.${waar}`, SPLITPEN_CODE, GROEP_SPLITPEN, [x - ZWENK.spreiden, y - half, naar * (z - 1)], [x + ZWENK.spreiden, y + half, naar * z]), materiaal: "papier" as const };
+      return { ...blokTussen(`${a.scharnier}.benen.${waar}`, SPLITPEN_CODE, GROEP_SPLITPEN, [x - ZWENK.spreiden, y - half, naar * (z - BEEN_DIK)], [x + ZWENK.spreiden, y + half, naar * z]), materiaal: "papier" as const };
     }),
   );
 }
@@ -207,7 +235,7 @@ export function zwenkSamen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dich
     // (BC10: de armen van de achterkant liggen nog plat naast de doos)
     const later = opDoos && i === 0 ? naastDoos(armen.filter((b) => !mijn(b)), doosBak) : [];
     const rest = [...doosBak, ...later, ...(opDoos ? (i > 0 ? armen.filter((b) => !mijn(b)) : []) : armen), ...klaar];
-    const begin = opDoos ? [...verplaats(armenHier, maal(n, VOOR)), ...verplaats(pennen, maal(n, VOOR))] : verplaats(pennen, maal(n, VER));
+    const begin = opDoos ? [...verplaats(armenHier, maal(n, VOOR)), ...verplaats(pennen, maal(n, VOOR + VOOR_ARM_PEN))] : verplaats(pennen, maal(n, VER));
     const b = uit.voeg({
       soort: "plaatsen",
       zin: zin(`beeld.zwenkPen${opDoos ? "Doos" : "Bak"}${i === 0 ? "" : "Achter"}`, { arm: codeArm, wand: opsomming(wand.map((w) => naamOpTekening(c.alle, w.id))) }, opDoos ? undefined : { actie: lidBak }),
@@ -216,12 +244,17 @@ export function zwenkSamen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dich
       symbolen: i > 0 ? [{ soort: "halveSlag" }] : [],
     });
     b.kijkOp = n;
-    if (!opDoos) b.actieNaam = { sleutel: pen };
+    // ZN4, V624: de arm draait om deze punten: op de doos het gat in elke arm die komt, op de bakken de plaats van elke pen
+    // en de pennen die al vastzitten. De pen die nog onderweg is, hangt er los voor, zonder stip en met zijn naam
+    b.draaipunten = draaipunten(opDoos ? verplaats(pennen, maal(n, VOOR)) : [...alVast, ...pennen], naar);
+    if (opDoos) b.namen = [{ blokken: pennen.map((x) => x.id), rol: "splitpen" }];
+    else b.actieNaam = { sleutel: pen };
     b.doel = wand.flatMap((w) => { const index = zijvlakMet(w, n); return index === undefined ? [] : [{ blok: w.id, index }]; });
     b.beweging = { actie: (opDoos ? armenHier : actieE).map((x) => x.id), richting: maal(n, -1), afstand: VER, begin: middenVan(opDoos ? begin.slice(0, armenHier.length) : begin), eind: middenVan(opDoos ? armenHier : actieE) };
     for (const q of pennen) {
       const m = middenVan([q]);
-      b.pijlen.push({ soort: "recht", van: plus(m, maal(n, VER + 12)), naar: m, vast: "eind" });
+      // (op de doos gaat de pen eerst in het gat van zijn arm)
+      b.pijlen.push({ soort: "recht", van: plus(m, maal(n, opDoos ? VOOR + VOOR_ARM_PEN : VER + 12)), naar: opDoos ? plus(m, maal(n, VOOR)) : m, vast: "eind" });
     }
   }
   // (c) ZN3: binnen de benen plat
@@ -240,6 +273,11 @@ export function zwenkSamen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dich
     binnen.inBak = true;
     // (de lezer kijkt over de voorste wand heen op de binnenkant van de wand erachter)
     binnen.kijkOp = [0, 0, -naar];
+    // ZN3, V624: één keer per stap: wat zit er op de as van de splitpen, en in welke volgorde
+    if (i === 0) {
+      binnen.inzet = "doorsnede";
+      binnen.snede = splitpenSnede(c);
+    }
     for (const q of mijn) {
       const m = middenVan([q]);
       const vlakZ = naar < 0 ? q.max[2] : q.min[2];
@@ -260,6 +298,8 @@ export function zwenkSamen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dich
   const stand = zwenkStand(c.r, "open");
   const open = standVan(c.r, stand, [...c.alle, ...koppen]).filter((b) => zicht.has(b.id) || b.groep === GROEP_SPLITPEN);
   const p = uit.voeg({ soort: "controleren", zin: zin("beeld.zwenkOpen", { r: g(plan.rust) }, { actie: lidBak }), noemt: [lidBak], delen: delenVan(open, (z) => (bakIds.has(z.id) ? "actie" : "rest")), symbolen: [{ soort: "controleer" }] });
+  // ZN4, V624: de proef: elke bak draait om deze punten
+  p.draaipunten = draaipunten(open.filter((b) => b.groep === GROEP_SPLITPEN), 1);
   for (const x of plan.bakken) {
     const mid = (l: Blok3D[]) => { const h = omhulling(l.filter((b) => bakIds.has(b.id) && b.id.startsWith(x.voor))); return [(h.min[0] + h.max[0]) / 2, h.max[1] + 4, 0] as Vec3; };
     const [van, naar] = [mid(dicht), mid(open)];

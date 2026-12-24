@@ -13,7 +13,7 @@ import { rondKarton } from "../afronden";
 import type { Bouwplan, OnderdeelDef } from "../bouwplan";
 import { bouwBak, type Bak } from "../bouwstenen/bak";
 import { bouwSluiting } from "../bouwstenen/sluiting";
-import { bouwLade, DIKTE_LUSJE, type Lade as LadeMaten } from "../bouwstenen/lade";
+import { bouwLade, DIKTE_LUSJE, kortLusje, LUSJE, type Lade as LadeMaten } from "../bouwstenen/lade";
 import { karton, type Plaat } from "../bouwstenen/karton";
 import { bakBinnen, bakBuiten, binnen, buiten, ladeVlakken, vlak, type Bekledingsvlak, type Zijde6 } from "../bekleding/vlakken";
 import { P, standaardInstellingen, waarde, type Ontwerp } from "../ontwerp";
@@ -65,31 +65,44 @@ export function* wandCellen(o: Ontwerp): Generator<{ romp: string; pad: string; 
 }
 
 /**
- * LO1: wat het verst voor een front uitsteekt, over de lades voor van beide rompen: de frontplaat (haar dikte + 2p, als
- * zij er is) plus de greep erop (een lusje 0,6; een knop zijn hoogte + p; een halve maan niets). Zonder lades: 0.
- * LO1, LO2 (herstel na de controle; V570, voorlopig): een deurtje in de voorwand (LO2 sluit alleen de drie
- * andere wanden) ligt ook aan de naad: zijn greep telt mee zoals die van een lade (GP2: het lipje 0,6; GP4: de knop zijn
- * hoogte + p). Zonder dat raken twee knoppen elkaar in de dichte stand (KB5).
+ * LO1 (V623, besluit van de gebruiker, 24 december 2026): wat elke greep aan de naad van een romp vraagt: `uitsteek` =
+ * zo ver steekt zij voor de voorrand van de romp uit; `vrij` = 1 als de gebouwde naad daar 1 speling bij krijgt (een harde
+ * greep: een knop of een etiketvak), anders 0.
+ * - een halve maan: niets; een lusje zonder frontplaat: niets (het front ligt `LUSJE_TERUG` terug, `ladeInCel`);
+ * - een knop: zijn hoogte + p, met 1 vrij (GP4);
+ * - een frontplaat: haar dikte + 2p; met een lusje erop + 0,6; met een knop of een etiketvak (V538: 1 + 2p) erop zoals
+ *   altijd, met 1 vrij;
+ * - V570: een deurtje in de voorwand (LO2 sluit alleen de drie andere wanden; niet in een schot, DH1): het lipje 0,6
+ *   (GP2) of de knop zijn hoogte + p met 1 vrij. Zonder dat raken twee knoppen elkaar in de dichte stand (KB5).
  */
-export function ladeUitsteek(o: Ontwerp): number {
-  let uit = 0;
+export function naadGrepen(o: Ontwerp): { uitsteek: number; vrij: 0 | 1 }[] {
+  const uit: { uitsteek: number; vrij: 0 | 1 }[] = [];
   for (const { niveau } of wandCellen(o)) {
-    // LO1 (GP2, GP4): het deurtje in de voorwand (niet in een schot, DH1): zijn lipje of zijn knop
     const d = niveau.deur;
     if (d && d.kant === "voor" && !d.schot) {
       const greep = dekGreep(d.greep);
-      uit = Math.max(uit, r6(greep === "knop" ? knopMaat(d.knop).hoogte + P : greep === "lipje" ? LIPJE.dikte : 0));
+      uit.push(greep === "knop" ? { uitsteek: r6(knopMaat(d.knop).hoogte + P), vrij: 1 } : { uitsteek: greep === "lipje" ? LIPJE.dikte : 0, vrij: 0 });
     }
     const l = ladeIn(niveau);
     if (!l || l.kant !== "voor") continue;
     const greep = l.greep ?? "lusje";
+    const plaat = l.frontplaat ? (l.frontplaat.dikte ?? FRONTPLAAT_DIKTE) + 2 * P : 0;
     // SI3 (0.9.6, V538): een etiketvak op de frontplaat steekt met zijn beklede bord 1 + 2p = 1,4 voor de frontplaat uit
     const etiket = l.frontplaat && l.etiketvak ? ETIKET.bord + 2 * P : 0;
-    const u = (l.frontplaat ? (l.frontplaat.dikte ?? FRONTPLAAT_DIKTE) + 2 * P : 0) + Math.max(greep === "knop" ? knopMaat(l.knop).hoogte + P : greep === "lusje" ? DIKTE_LUSJE : 0, etiket);
-    uit = Math.max(uit, r6(u));
+    const op = greep === "knop" ? knopMaat(l.knop).hoogte + P : greep === "lusje" && l.frontplaat ? DIKTE_LUSJE : 0;
+    uit.push({ uitsteek: r6(plaat + Math.max(op, etiket)), vrij: greep === "knop" || etiket > 0 ? 1 : 0 });
   }
   return uit;
 }
+
+/** LO1: wat het verst voor de voorrand van een romp uitsteekt, over beide rompen (`naadGrepen`); niets: 0. */
+export const ladeUitsteek = (o: Ontwerp): number => Math.max(0, ...naadGrepen(o).map((g) => g.uitsteek));
+
+/**
+ * LO1 (V623): de naad van de formule: 2 × wat een greep uitsteekt, + 1 bij een harde greep; de grootste over beide rompen
+ * telt voor het geheel (één knop is genoeg). Niets steekt uit: 0, de beklede rompen sluiten tegen elkaar.
+ */
+export const ladetorenNaad = (o: Ontwerp): number => r6(Math.max(0, ...naadGrepen(o).map((g) => 2 * g.uitsteek + g.vrij)));
 
 /** LO1: de maten van de ladetoren (alle in mm; "bekleed" = met het papier, zoals het voorbeeld van LO1). */
 export interface LadetorenMaten {
@@ -97,9 +110,9 @@ export interface LadetorenMaten {
   p: number;
   /** LO1, H11.1: één romp: een bak van binnen Li × Wi × Hi (de breedte van het front, de diepte, de hoogte). */
   romp: Bak;
-  /** LO1: wat het verst voor een front uitsteekt (`ladeUitsteek`). */
+  /** LO1: wat het verst voor de voorrand van een romp uitsteekt (`ladeUitsteek`). */
   uitsteek: number;
-  /** LO1: de naad van de formule: 2 × wat het verst uitsteekt + 1. */
+  /** LO1 (V623): de naad van de formule (`ladetorenNaad`): 0 als niets uitsteekt. */
   naadFormule: number;
   /** LO1: de naad zoals gebouwd: de beklede breedte van het middendeel − 2 × de beklede diepte van een romp (nooit krapper dan de formule). */
   naad: number;
@@ -135,8 +148,8 @@ export function ladetorenKeuze(o: Pick<Ontwerp, "modulair">): Required<Pick<Lade
 }
 
 /**
- * LO1 (V531): de maten van de ladetoren uit de invoer (Li, Wi en Hi van één romp, Dm van het middendeel). De naad = 2 ×
- * wat het verst uitsteekt + 1; de breedte van het middendeel (karton) = 2 × de beklede diepte van een romp + de naad −
+ * LO1 (V531): de maten van de ladetoren uit de invoer (Li, Wi en Hi van één romp, Dm van het middendeel). De naad:
+ * `ladetorenNaad` (V623); de breedte van het middendeel (karton) = 2 × de beklede diepte van een romp + de naad −
  * 2p, naar boven op 0,5 (H1.1: het ligt óm de rompen); zijn hoogte = de hoogte van de romp (karton).
  */
 export function ladetorenMaten(o: Ontwerp): LadetorenMaten {
@@ -145,8 +158,8 @@ export function ladetorenMaten(o: Ontwerp): LadetorenMaten {
   // LO1, H11.1: de romp is een bak: karton Li + 2t × Wi + 2t × Hi + t; bekleed + 2p, + 2p, + p
   const romp = bouwBak(waarde(o, "Li"), waarde(o, "Wi"), waarde(o, "Hi"), t, p);
   const uitsteek = ladeUitsteek(o);
-  // LO1: de naad tussen de fronten = 2 × wat het verst uitsteekt + 1
-  const naadFormule = r6(2 * uitsteek + 1);
+  // LO1 (V623): de naad tussen de rompen: 2 × wat uitsteekt (+ 1 bij een harde greep); met lusjes of halve manen 0
+  const naadFormule = ladetorenNaad(o);
   // LO1: de breedte van het middendeel (karton), naar boven op 0,5
   const breed = rondKarton(r6(2 * romp.bekleed.breedte + naadFormule - 2 * p), "om");
   const keuze = ladetorenKeuze(o);
@@ -539,6 +552,20 @@ export function voegBand(lijsten: Linnendeel[][]): Linnendeel[] {
 }
 
 /**
+ * LT5, LO1, V623: zijn er lusjes van meer lengten, dan noemt de stuklijst bij elke lengte de code van het front (LV1, NLV…): de
+ * maker ziet dan bij welke lade een lusje hoort. Met één lengte verandert er niets.
+ */
+function metFront(band: Linnendeel[], lades: readonly { blokken: string[]; lusje?: { lengte: number } }[], blokken: readonly Blok3D[]): Linnendeel[] {
+  if (band.filter((b) => b.code === "lusje").length < 2) return band;
+  const code = new Map(blokken.map((b) => [b.id, b.code]));
+  return band.map((b) => {
+    if (b.code !== "lusje") return b;
+    const bij = [...new Set(lades.filter((l) => l.lusje?.lengte === b.lengte).flatMap((l) => l.blokken.map((id) => code.get(id) ?? "").filter((c) => /^N?LV\d*/.test(c)).slice(0, 1)))].sort();
+    return bij.length ? { ...b, bij } : b;
+  });
+}
+
+/**
  * LO1, LO2 (V531, V532): de ladetoren. `berekenRomp` rekent één romp uit als een modulaire doos met één ruimte (de motor
  * van bouw.ts); `voegHulpmiddel` telt gelijke hulpmiddelen op (MG4).
  */
@@ -647,8 +674,10 @@ export function bouwLadetoren(ingevoerd: Ontwerp, berekenRomp: (o: Ontwerp) => T
       middenBlokken.push(knop);
       middenKnoppen.push(maten.lade.knop!);
     }
-    middenLades.push({ id: MIDDEN_LADE, blokken: [...ladeBlokken.map((b) => b.id), ...(knop ? [knop.id] : [])], richting: [0, 0, 1], afstand: lade.diepte, fase: 2, ...(knop ? { zonderLusje: true as const } : {}) });
-    if (!knop) band.push({ code: "lusje", lengte: lade.lusje.lengte, breedte: lade.lusje.breedte, aantal: 1 });
+    // V623: ook hier het korte lusje: het hangt niet voor de bodem NB1 langs tot onder de toren
+    const lusje = knop ? undefined : kortLusje([{ hoogte: lade.hoogte }], t, p);
+    middenLades.push({ id: MIDDEN_LADE, blokken: [...ladeBlokken.map((b) => b.id), ...(knop ? [knop.id] : [])], richting: [0, 0, 1], afstand: lade.diepte, fase: 2, ...(lusje ? { lusje } : { zonderLusje: true as const }) });
+    if (lusje) band.push({ code: "lusje", lengte: lusje.lengte, breedte: LUSJE.breedte, aantal: 1 });
   }
 
   // ---- LO1, BB15, BB16 (V532, V551): de scharnieren volgen de deuren van D2: per romp een buitenstrook (22 breed, niet
@@ -700,7 +729,7 @@ export function bouwLadetoren(ingevoerd: Ontwerp, berekenRomp: (o: Ontwerp) => T
   for (const h of middenMallen) voegHulpmiddel(hulpmiddelen, h);
   // GP4 (V582): de knop van de lade onderin bij de hulpmiddelen
   for (const k of middenKnoppen) voegHulpmiddel(hulpmiddelen, { code: "knop", lengte: k.doorsnee, breedte: k.hoogte, aantal: 1 });
-  const alleBand = voegBand([...geplaatst.map((g) => g.r.band ?? []), band]);
+  const alleBand = metFront(voegBand([...geplaatst.map((g) => g.r.band ?? []), band]), [...geplaatst.flatMap((g) => g.lades), ...middenLades], [...geplaatst.flatMap((g) => g.blokken), ...middenBlokken]);
   const vangers = geplaatst.flatMap((g) => g.vangers);
   const vouwkarton = geplaatst.flatMap((g) => g.r.vouwkarton ?? []);
   const linnenScharnieren = geplaatst.flatMap((g) => g.linnenScharnieren);

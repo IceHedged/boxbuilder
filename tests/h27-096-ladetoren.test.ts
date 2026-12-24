@@ -86,10 +86,10 @@ describe("LO1: de basis ladetoren in de tabel, het type en het bestand (RP1, RP2
     expect(LEEG.modulair!.deksel).toBeUndefined();
     expect(rompNamen(LEEG)).toEqual(["bak", ROMP_RECHTS]);
     // een lege ladetoren rekent: twee lege rompen (een bak met vier wanden: zonder lade is er geen opening) en het
-    // middendeel. De naad zonder lades: 1; de breedte 2 × 84,4 + 1 − 0,4 = 169,4 → 169,5; gebouwd is de naad 1,1
+    // middendeel. De naad zonder lades: 0 (V623); de breedte 2 × 84,4 − 0,4 = 168,4 → 168,5; gebouwd is de naad 0,1
     const r = berekenTemplate(LEEG);
-    expect(r.karton.map((k) => [k.code, k.lengte, k.breedte, k.aantal])).toEqual([["A", 100, 80, 2], ["B", 104, 134, 4], ["C", 80, 134, 4], ["NA", 165.5, 130, 1], ["NB", 169.5, 60, 2], ["NC", 130, 60, 2]]);
-    expect([r.modulair!.ladetoren!.naadFormule, r.modulair!.ladetoren!.naad]).toEqual([1, 1.1]);
+    expect(r.karton.map((k) => [k.code, k.lengte, k.breedte, k.aantal])).toEqual([["A", 100, 80, 2], ["B", 104, 134, 4], ["C", 80, 134, 4], ["NA", 164.5, 130, 1], ["NB", 168.5, 60, 2], ["NC", 130, 60, 2]]);
+    expect([r.modulair!.ladetoren!.naadFormule, r.modulair!.ladetoren!.naad]).toEqual([0, 0.1]);
     expect(kb5Van(r)).toEqual([]);
     expect(invarianten(r)).toEqual([]);
     // terug naar de bak: het veld `ladetoren` gaat niet mee; met inhoud in de rechter romp weigert de app (`basisRompen`)
@@ -117,22 +117,23 @@ describe("LO1: de basis ladetoren in de tabel, het type en het bestand (RP1, RP2
 describe("LO1: de plaats van elk deel in de ruimte, per stand", () => {
   it("dicht: het middendeel achter, de rompen ervoor met c = 1, de fronten naar de naad; x = de breedte, z = de diepte", () => {
     const b = perId(R.blokken);
-    // het middendeel: karton 171 breed, 60 diep, 134 hoog; de achterwand tussen bodem, dak en zijwanden
-    expect(doos(R.blokken.filter((x) => x.groep === "midden"))).toEqual({ min: [-85.5, 0, -82.6], max: [85.5, 134, -22.6] });
-    expect([b.get("NA")!.min, b.get("NA")!.max]).toEqual([[-83.5, 2, -82.6], [83.5, 132, -80.6]]);
+    // het middendeel: karton 168,5 breed, 60 diep, 134 hoog; de achterwand tussen bodem, dak en zijwanden
+    expect(doos(R.blokken.filter((x) => x.groep === "midden"))).toEqual({ min: [-84.25, 0, -82.6], max: [84.25, 134, -22.6] });
+    expect([b.get("NA")!.min, b.get("NA")!.max]).toEqual([[-82.25, 2, -82.6], [82.25, 132, -80.6]]);
     // de linker romp: karton 84 (de diepte van de romp) × 104 (de breedte van het front), 1,2 vóór het middendeel
     // (c = 1 en p = 0,2 van de romp); haar buitenwand in het vlak van de zijwand van het middendeel
     const links = R.blokken.filter((x) => !x.id.startsWith("rompRechts~") && x.groep !== "midden");
     const rechts = R.blokken.filter((x) => x.id.startsWith("rompRechts~"));
-    expect(doos(links)).toEqual({ min: [-85.5, 0, -21.4], max: [-1.5, 134, 82.6] });
-    expect(doos(rechts)).toEqual({ min: [1.5, 0, -21.4], max: [85.5, 134, 82.6] });
-    // de naad: 2 × 1,5 (karton) − 2p = 2,6 bekleed
+    expect(doos(links)).toEqual({ min: [-84.25, 0, -21.4], max: [-0.25, 134, 82.6] });
+    expect(doos(rechts)).toEqual({ min: [0.25, 0, -21.4], max: [84.25, 134, 82.6] });
+    // de naad: 2 × 0,25 (karton) − 2p = 0,1 bekleed
     expect(r3(doos(rechts).min[0]! - doos(links).max[0]! - 2 * 0.2)).toBe(R.modulair!.ladetoren!.naad);
     // de wand met het scharnier (achter, B1) is de buitenwand; de fronten van de lades liggen aan de naad
-    expect([b.get("B1")!.min[0], b.get("B1")!.max[0]]).toEqual([-85.5, -83.5]);
-    expect([b.get("rompRechts~B1")!.min[0], b.get("rompRechts~B1")!.max[0]]).toEqual([83.5, 85.5]);
-    expect(b.get("LV1a")!.max[0]).toBe(-1.5);
-    expect(b.get("rompRechts~LV1a")!.min[0]).toBe(1.5);
+    expect([b.get("B1")!.min[0], b.get("B1")!.max[0]]).toEqual([-84.25, -82.25]);
+    expect([b.get("rompRechts~B1")!.min[0], b.get("rompRechts~B1")!.max[0]]).toEqual([82.25, 84.25]);
+    // V623: het front van een lade met een lusje ligt 1 achter de voorrand van zijn romp (0,25 + 1)
+    expect(b.get("LV1a")!.max[0]).toBe(-1.25);
+    expect(b.get("rompRechts~LV1a")!.min[0]).toBe(1.25);
     // de rechter romp is de linker, een halve slag om de verticale as gedraaid (geen spiegelbeeld): elk blok ligt op
     // (−x, y, −z + 2 × het midden van de romp)
     const zm = (doos(links).min[2]! + doos(links).max[2]!) / 2;
@@ -142,36 +143,36 @@ describe("LO1: de plaats van elk deel in de ruimte, per stand", () => {
     }
     // geen blok houdt een gedraaide vorm: in de dichte stand ligt alles recht
     expect(R.blokken.some((x) => x.vorm)).toBe(false);
-    expect(R.buitenmaat).toEqual({ lengte: 171, breedte: 165.2, hoogte: 134 });
+    expect(R.buitenmaat).toEqual({ lengte: 168.5, breedte: 165.2, hoogte: 134 });
   });
 
   it("open: de rompen 90° om de voorrand van het middendeel, links en rechts ernaast, de lades naar voren", () => {
     const open = standVan(R, ladetorenStand(R, "open"));
     const b = perId(open);
     const links = open.filter((x) => !x.id.startsWith("rompRechts~") && x.groep !== "midden");
-    // karton: 104 breed naast het middendeel, 84 diep; bekleed 382,2 breed (2 × 190,9 + 2p)
-    expect(doos(links)).toEqual({ min: [-190.9, 0, -22.4], max: [-86.9, 134, 61.6] });
-    expect(doos(open)).toEqual({ min: [-190.9, 0, -82.6], max: [190.9, 134, 61.6] });
+    // karton: 104 breed naast het middendeel, 84 diep; bekleed 379,7 breed (2 × 189,65 + 2p)
+    expect(doos(links)).toEqual({ min: [-189.65, 0, -22.4], max: [-85.65, 134, 61.6] });
+    expect(doos(open)).toEqual({ min: [-189.65, 0, -82.6], max: [189.65, 134, 61.6] });
     expect(r3(doos(open).max[0]! - doos(open).min[0]! + 2 * 0.2)).toBe(R.modulair!.ladetoren!.open.breed);
-    // het front van een lade wijst naar voren (+z); de wand met het scharnier ligt achter
+    // het front van een lade wijst naar voren (+z), 1 achter de voorrand (V623); de wand met het scharnier ligt achter
     const front = omhulling([b.get("LV1a")!]);
-    expect([r3(front.min[2]), r3(front.max[2])]).toEqual([59.6, 61.6]);
+    expect([r3(front.min[2]), r3(front.max[2])]).toEqual([58.6, 60.6]);
     expect(r3(omhulling([b.get("B1")!]).min[2])).toBe(-22.4);
-    // tussen het middendeel en de open romp ligt c = 1 (bekleed): 86,9 − 85,5 − 2p
-    expect(r3(-doos(links).max[0]! - 85.5 - 2 * 0.2)).toBe(1);
+    // tussen het middendeel en de open romp ligt c = 1 (bekleed): 85,65 − 84,25 − 2p
+    expect(r3(-doos(links).max[0]! - 84.25 - 2 * 0.2)).toBe(1);
   });
 
   it("lade uit: de lade schuift in de assen van haar romp (naar voren als de romp open is), 60 % of één lade apart", () => {
     const uit = standVan(R, ladetorenStand(R, "ladeUit"));
-    // 60 % van 80 = 48 verder naar voren dan open
-    expect(doos(uit).max[2]).toBe(109.6);
-    expect(doos(uit).min[0]).toBe(-190.9);
+    // 60 % van 79 = 47,4 verder naar voren dan open (het front op 60,6; V623)
+    expect(doos(uit).max[2]).toBe(108);
+    expect(doos(uit).min[0]).toBe(-189.65);
     const stand = ladetorenStand(R, "ladeUit", "rompRechts~0.0.2");
     expect(Object.entries(stand.lades).filter(([, f]) => f > 0)).toEqual([["rompRechts~0.0.2", 0.6]]);
     const een = perId(standVan(R, stand));
     const open = perId(standVan(R, ladetorenStand(R, "open")));
     const d = (id: string) => [0, 1, 2].map((i) => r3(omhulling([een.get(id)!]).min[i]! - omhulling([open.get(id)!]).min[i]!));
-    expect(d("rompRechts~LB1.3")).toEqual([0, 0, 48]);
+    expect(d("rompRechts~LB1.3")).toEqual([0, 0, 47.4]);
     expect(d("rompRechts~LB1.2")).toEqual([0, 0, 0]);
     expect(d("LB1.3")).toEqual([0, 0, 0]);
     expect(ladetorenStand(R, "dicht")).toEqual(standBij(R, 0));
@@ -185,9 +186,9 @@ describe("LO2, RP3: de beweging: de rompen in fase 1, de lades in fase 2, `inSch
     expect([ROMP_OPEN, ROMP_MAX]).toEqual([90, DEUR_OPEN]);
     expect(R.scharnieren!.map((s) => Math.round((s.hoek * 180) / Math.PI))).toEqual([90, 90]);
     expect([R.modulair!.ladetoren!.hoek, R.modulair!.ladetoren!.maxHoek]).toEqual([90, 110]);
-    // de as: verticaal, op de beklede buitenhoek van de voorrand van het middendeel (85,5 + p; z = de voorrand)
-    expect([links!.punt, links!.as]).toEqual([[-85.7, 0, -22.6], [0, -1, 0]]);
-    expect([rechts!.punt, rechts!.as]).toEqual([[85.7, 0, -22.6], [0, 1, 0]]);
+    // de as: verticaal, op de beklede buitenhoek van de voorrand van het middendeel (84,25 + p; z = de voorrand)
+    expect([links!.punt, links!.as]).toEqual([[-84.45, 0, -22.6], [0, -1, 0]]);
+    expect([rechts!.punt, rechts!.as]).toEqual([[84.45, 0, -22.6], [0, 1, 0]]);
     expect(R.scharnieren!.map((s) => s.fase)).toEqual([1, 1]);
   });
 
@@ -256,17 +257,17 @@ describe("RP4, LO2: KB5, de baan in de ruimte", () => {
     expect(invarianten(R, ["INV5"])).toEqual([]);
   });
 
-  it("rood (RP4): twee knoppen van 10 tegenover elkaar bij een naad van 2,6 botsen al in de dichte stand", () => {
+  it("rood (RP4): twee knoppen van 10 tegenover elkaar bij een naad van 0,1 botsen al in de dichte stand", () => {
     // de botsing rechtstreeks in de berekende blokken, buiten de afgeleide naad om: een knop van 10 hoog op het front
-    // van de onderste lade van elke romp (de fronten liggen 3 uit elkaar)
+    // van de onderste lade van elke romp (de fronten liggen 2,5 uit elkaar)
     const knop = (id: string, volgt: string, x0: number, x1: number): Blok3D => ({ id, code: "knop", groep: "knop", materiaal: "papier", min: [x0, 8, 25], max: [x1, 20, 37], volgt });
-    const blokken = [...R.blokken, knop("knop.L", "LV1a", -1.5, 8.5), knop("knop.R", "rompRechts~LV1a", -8.5, 1.5)];
+    const blokken = [...R.blokken, knop("knop.L", "LV1a", -1.25, 8.75), knop("knop.R", "rompRechts~LV1a", -8.75, 1.25)];
     const lades = R.lades!.map((l) => (l.id === "0.0.0" ? { ...l, blokken: [...l.blokken, "knop.L"] } : l.id === "rompRechts~0.0.0" ? { ...l, blokken: [...l.blokken, "knop.R"] } : l));
     const fout = kb5Van({ ...R, blokken, lades })!;
     expect(fout.length).toBeGreaterThan(0);
     const paren = fout.map((f) => `${[f.a, f.b].sort().join("|")}|${f.deel}`);
     expect(paren).toContain("knop.L|knop.R|dicht");
-    // elke knop zit ook in het front van de andere romp (10 > 3)
+    // elke knop zit ook in het front van de andere romp (10 > 2,5)
     expect(paren).toContain("knop.L|rompRechts~LV1a|dicht");
     expect(paren).toContain("LV1a|knop.R|dicht");
     expect(fout.find((f) => [f.a, f.b].sort().join() === "knop.L,knop.R")!.diep).toBe(10);
@@ -379,20 +380,20 @@ describe("LO1: het middendeel: de nis en de lade onderin", () => {
   const metLade = doe(LT, { soort: "ladetoren", lade: {} }, "");
   const r = berekenTemplate(metLade);
 
-  it("zonder lade: een nis (een bak op zijn kant): NA 167 × 130, NB 171 × 60 (2×), NC 130 × 60 (2×); twee vlakken", () => {
-    expect(R.karton.filter((k) => k.code.startsWith("N")).map((k) => [k.code, k.lengte, k.breedte, k.aantal])).toEqual([["NA", 167, 130, 1], ["NB", 171, 60, 2], ["NC", 130, 60, 2]]);
+  it("zonder lade: een nis (een bak op zijn kant): NA 164,5 × 130, NB 168,5 × 60 (2×), NC 130 × 60 (2×); twee vlakken", () => {
+    expect(R.karton.filter((k) => k.code.startsWith("N")).map((k) => [k.code, k.lengte, k.breedte, k.aantal])).toEqual([["NA", 164.5, 130, 1], ["NB", 168.5, 60, 2], ["NC", 130, 60, 2]]);
     const buiten = R.bekleding.find((v) => v.id === "midden.buiten")!;
-    expect([buiten.type, buiten.maat]).toEqual(["bak-buiten", { Lo: 171, Wo: 134, Ho: 60 }]);
-    expect(R.bekleding.find((v) => v.id === "midden.binnen")!.maat).toEqual({ Lo: 167, Wo: 130, Ho: 58 });
+    expect([buiten.type, buiten.maat]).toEqual(["bak-buiten", { Lo: 168.5, Wo: 134, Ho: 60 }]);
+    expect(R.bekleding.find((v) => v.id === "midden.binnen")!.maat).toEqual({ Lo: 164.5, Wo: 130, Ho: 58 });
   });
 
-  it("met de lade onderin (H11.4, H11.5): het ladevak 167 × 42 × 58, de tussenbodem NT 167 × 58, de lade 165 × 40 × 56", () => {
+  it("met de lade onderin (H11.4, H11.5): het ladevak 164,5 × 42 × 58, de tussenbodem NT 164,5 × 58, de lade 162,5 × 40 × 56", () => {
     const m = ladetorenMaten(metLade);
-    expect(m.lade!.vak).toEqual({ lengte: 167, hoogte: 42, diepte: 58 });
-    // H11.5: de lade = het vak − 2p − sl − 2p = − 1,8, naar beneden op 0,5: 165,2 → 165; 40,2 → 40; de diepte 58 − 1,8 → 56
-    expect([m.lade!.maten.lengte, m.lade!.maten.hoogte, m.lade!.maten.diepte]).toEqual([165, 40, 56]);
+    expect(m.lade!.vak).toEqual({ lengte: 164.5, hoogte: 42, diepte: 58 });
+    // H11.5: de lade = het vak − 2p − sl − 2p = − 1,8, naar beneden op 0,5: 162,7 → 162,5; 40,2 → 40; de diepte 58 − 1,8 → 56
+    expect([m.lade!.maten.lengte, m.lade!.maten.hoogte, m.lade!.maten.diepte]).toEqual([162.5, 40, 56]);
     const erbij = r.karton.filter((k) => !R.karton.some((x) => x.code === k.code)).map((k) => [k.code, k.lengte, k.breedte, k.aantal]);
-    expect(erbij).toEqual([["NT", 167, 58, 1], ["NLB", 161, 52, 1], ["NLV", 165, 40, 2], ["NLZ", 52, 40, 2]]);
+    expect(erbij).toEqual([["NT", 164.5, 58, 1], ["NLB", 158.5, 52, 1], ["NLV", 162.5, 40, 2], ["NLZ", 52, 40, 2]]);
     const b = perId(r.blokken);
     // de tussenbodem ligt op 2 + 42 boven de onderkant; de lade staat in het vak, haar front gelijk met de voorrand
     expect([b.get("NT")!.min[1], b.get("NT")!.max[1]]).toEqual([44, 46]);
@@ -404,7 +405,8 @@ describe("LO1: het middendeel: de nis en de lade onderin", () => {
     const l = r.lades!.find((x) => x.id === MIDDEN_LADE)!;
     expect([l.richting, l.afstand, l.fase, l.inScharnier]).toEqual([[0, 0, 1], 56, 2, undefined]);
     expect(kb5Van(r)).toEqual([]);
-    expect(r.band!.find((x) => x.code === "lusje")!.aantal).toBe(11);
+    // V623 (8): het lusje is zo lang als zijn front toelaat: 22, 24,5 en 40 hoog (was 11 × 80)
+    expect(r.band!.filter((x) => x.code === "lusje").map((x) => [x.lengte, x.aantal])).toEqual([[44.5, 8], [49, 2], [72.5, 1]]);
   });
 
   it("rood: schuift de lade onderin met de rompen dicht, dan botst zij tegen de romp", () => {
@@ -418,11 +420,12 @@ describe("RP5, LO1: de stuklijst, de vlakken en de onderdelen", () => {
   it("gelijke rompen: één set met × 2; daarna het middendeel", () => {
     expect(rompSoorten(LT).map((s) => s.rompen)).toEqual([["bak", ROMP_RECHTS]]);
     expect(R.karton.map((k) => [k.code, k.lengte, k.breedte, k.aantal])).toEqual([
-      ["A", 100, 80, 2], ["B", 104, 134, 2], ["C", 80, 134, 4],
-      ["LB1", 94, 76, 8], ["LV1", 98, 22, 16], ["LZ1", 76, 22, 16],
-      ["LB2", 94, 76, 2], ["LV2", 98, 24.5, 4], ["LZ2", 76, 24.5, 4],
+      // V623: de lades zijn de hele voorkant: A en C lopen door tot de voorrand (80 + 2)
+      ["A", 100, 82, 2], ["B", 104, 134, 2], ["C", 82, 134, 4],
+      ["LB1", 94, 75, 8], ["LV1", 98, 22, 16], ["LZ1", 75, 22, 16],
+      ["LB2", 94, 75, 2], ["LV2", 98, 24.5, 4], ["LZ2", 75, 24.5, 4],
       ["LG1", 99.5, 81.5, 10],
-      ["NA", 167, 130, 1], ["NB", 171, 60, 2], ["NC", 130, 60, 2],
+      ["NA", 164.5, 130, 1], ["NB", 168.5, 60, 2], ["NC", 130, 60, 2],
     ]);
     // elk blok heeft een regel en elke regel het goede aantal blokken (INV3)
     expect(invarianten(R, ["INV1", "INV2", "INV3", "INV4", "INV6"])).toEqual([]);
@@ -459,7 +462,7 @@ describe("RP5, LO1: de stuklijst, de vlakken en de onderdelen", () => {
     // V544 (stap E): de kern geeft nu per romp het vlak van een bak met een open voorkant; er is nog geen eigen regel
     // voor het papier onder de strook van het scharnier
     const buiten = R.bekleding.find((v) => v.id === "bak.buiten")!;
-    expect([buiten.type, buiten.maat]).toEqual(["bak-buiten", { Lo: 104, Wo: 84, Ho: 134 }]);
+    expect([buiten.type, buiten.maat]).toEqual(["bak-buiten", { Lo: 104, Wo: 86, Ho: 134 }]); // V623: 84 + 2; aan de open kant gaat er 2 af (27.29)
   });
 
   it("BB15, BB16 (V532): het vlak `scharnier` van D2: buiten 22 × 130 en binnen 20 × 130, elk 2×; de buitenstrook op B1 en de zijwand van het middendeel", () => {

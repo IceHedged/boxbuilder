@@ -141,6 +141,21 @@ test("ladetoren: de schuiven van Open en dicht noemen de romp en er is een schui
   }
 });
 
+test("ladetoren, V623, LT5: lusjes van meer lengten staan elk in de stuklijst, met de fronten waar zij bij horen", async ({ page }) => {
+  test.setTimeout(150_000);
+  const fouten: string[] = [];
+  page.on("pageerror", (e) => fouten.push(e.message));
+  await ladetoren(page, 5, 1);
+  await toonVenster(page, "Stuklijst");
+  // (dezelfde code met een andere lengte: elke regel heeft haar eigen sleutel in de lijst)
+  const lusjes = page.locator('[data-testid="band"] li', { hasText: "LV" });
+  await expect.poll(() => lusjes.count()).toBeGreaterThan(1);
+  const regels = await lusjes.allTextContents();
+  expect(new Set(regels.map((r) => r.replace(/^.*× (?=[\d,]+ × 6$)/, ""))).size).toBe(regels.length);
+  for (const r of regels) expect(r).toMatch(/ \(LV\d*R?(, LV\d*R?)*\): \d+× [\d,]+ × 6$/);
+  expect(fouten).toEqual([]);
+});
+
 test("ladetoren: Kiezen op een lade van de rechter romp kiest haar cel en de maatlijnen staan bij die lade; Alleen deze en een rompwissel passen het beeld aan; Maten tonen op de gekozen romp", async ({ page }) => {
   test.setTimeout(300_000);
   await ladetoren(page, 2, 2);
