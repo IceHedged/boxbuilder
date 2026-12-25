@@ -2,7 +2,7 @@
 // open; elke zijkant heeft één halve wand (achter de lade van de buurman). Kwadrant 1 (+x, +z) opent naar
 // voren; elk volgend kwadrant is 90° gedraaid (2: links, 3: achter, 4: rechts).
 import { plaat, type Plaat } from "../bouwstenen/karton";
-import { bouwLade, type Lade } from "../bouwstenen/lade";
+import { bouwLade, lusjeEindBoven, type Lade } from "../bouwstenen/lade";
 import { waarde, type Ontwerp, standaardInstellingen } from "../ontwerp";
 import { blokTussen, type Blok3D, type Ladebeweging, type Vec3 } from "../ruimte";
 import { afgeleidOf, dikten, ladeDelen, voegSamen } from "./gemeen";
@@ -94,7 +94,8 @@ function bereken(o: Ontwerp): TemplateResultaat {
       "kokerBekleden",
       { randen: { boven: "verborgen", onder: "bodem" }, zichtbaar: "open", extra: { lades: [1, 2, 3, 4].map(() => ({ lengte: vak, diepte: h, hoogte: vak + t })) } },
     ),
-    ...ladeVlakken([lade, lade, lade, lade], ladeIds, t, 0),
+    // BV3, O-096-50 (V679): het lusje onder het binnenvel
+    ...ladeVlakken([lade, lade, lade, lade], ladeIds, t, 0, [lade, lade, lade, lade].map((l) => lusjeEindBoven(l, t))),
   ];
   return {
     template: "d6",

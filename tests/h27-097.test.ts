@@ -631,10 +631,11 @@ describe("27.33: de voorbeelden van HZ1–HZ4 en HZ5n, nagerekend op de code van
   });
   // (stap C1, V670: BEKEND_090 had 9 ontwerpen, elk 1 × BC41; V276 met O-096-35 is hersteld en de lijst is leeg. De rij HZ5n
   // houdt de stand van stap B: 9, 2, 2 en 14, samen 27)
-  it("HZ5n: de vier lijsten: 0 ontwerpen (was 9 × BC41, hersteld in stap C1), 2 (BC39 4 + 3 = 7), 2 (BC3 1 + 12 = 13) en 14 (38 × BC2c: 13 modulaire met 36 en bakkentoren@standaard met 2)", () => {
+  // (stap C1, V680: BEKEND_092 had ook mat-007@klein met 12 × BC3; O-092-4 (a) is hersteld en die rij is uit de lijst)
+  it("HZ5n: de vier lijsten: 0 ontwerpen (was 9 × BC41, hersteld in stap C1), 2 (BC39 4 + 3 = 7), 1 (BC3 1; was 2 met 1 + 12 = 13, mat-007 hersteld in stap C1) en 14 (38 × BC2c: 13 modulaire met 36 en bakkentoren@standaard met 2)", () => {
     expect(BEKEND_090).toEqual({});
     expect(Object.values(BEKEND_091).map((b) => [b.code, b.aantal])).toEqual([["BC39", 4], ["BC39", 3]]);
-    expect(Object.values(BEKEND_092).map((b) => [b.code, b.aantal]).sort((a, b) => Number(a[1]) - Number(b[1]))).toEqual([["BC3", 1], ["BC3", 12]]);
+    expect(Object.values(BEKEND_092).map((b) => [b.code, b.aantal]).sort((a, b) => Number(a[1]) - Number(b[1]))).toEqual([["BC3", 1]]);
     const b094 = Object.entries(BEKEND_094);
     expect(b094).toHaveLength(14);
     for (const [, b] of b094) expect(b.code).toBe("BC2c");
@@ -642,7 +643,7 @@ describe("27.33: de voorbeelden van HZ1–HZ4 en HZ5n, nagerekend op de code van
     const oudeKaart = b094.filter(([id]) => !id.startsWith("modulair-"));
     expect(oudeKaart.map(([id, b]) => [id, b.aantal])).toEqual([["bakkentoren@standaard", 2]]);
     expect([b094.length - 1, 38 - 2]).toEqual([13, 36]);
-    expect(Object.keys(BEKEND_090).length + Object.keys(BEKEND_091).length + Object.keys(BEKEND_092).length + b094.length).toBe(27 - 9);
+    expect(Object.keys(BEKEND_090).length + Object.keys(BEKEND_091).length + Object.keys(BEKEND_092).length + b094.length).toBe(27 - 9 - 1);
     const r = rij(h2733, "HZ5n");
     for (const x of ["9 ontwerpen, elk 1 × BC41", "BC39 4 + 3 = 7", "BC3 1 + 12 = 13", "14 ontwerpen, 38 × BC2c", "13 modulaire ontwerpen met 36", "`bakkentoren@standaard` met 2", "Samen 27 regels", "stap C3", "mogen alleen dalen"]) expect(r, x).toContain(x);
     expect(rij(h2734, "V642").split("|")[3]!.trim()).toBe("9, 2, 2 en 14 ontwerpen; 8130");

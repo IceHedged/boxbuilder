@@ -15,6 +15,7 @@ import {
   binnenKruis,
   binnenKruisMetArmen,
   armTotScharnier,
+  ladeArmTotRand,
   binnenscharnier,
   opleg,
   plaatMetOmslag,
@@ -198,7 +199,11 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
       const maten = lades && lades.length > 1 ? lades.map((l) => ({ Li: l.lengte, Wi: l.diepte, Hi: l.hoogte })) : [{ Li: v.maat.Lo, Wi: v.maat.Wo, Hi: v.maat.Ho }];
       const delen = maten.map((m, i) => {
         // V93 (stap I): de gedeeltelijke openingen van de doos (niet bij een kruis per lade)
-        const u0 = binnenKruis(laag, m.Li, m.Wi, m.Hi, o, f, v.extra?.zonderArm, v.openingen?.length && maten.length === 1 ? { openingen: v.openingen, t } : undefined, v.extra?.totScharnier?.kanten);
+        // BV3, O-096-50 (0.9.7, stap C1; V662, V679): een lage lade met een lusje: de arm op de voorwand tot 2 van de rand
+        const lusje = lades?.[i]?.lusje;
+        const totRand = lusje && !v.extra?.zonderArm && ladeArmTotRand(m.Hi, o, lusje.tot);
+        const kruis = binnenKruis(laag, m.Li, m.Wi, m.Hi, o, f, v.extra?.zonderArm, v.openingen?.length && maten.length === 1 ? { openingen: v.openingen, t } : undefined, totRand ? ["voor"] : v.extra?.totScharnier?.kanten);
+        const u0: Uitslagdeel = totRand ? { ...kruis, lusjeArm: "voor" } : kruis;
         const armen = binnenKruisMetArmen(m.Hi, o);
         // H27.27, SPI2, V385 (0.9.4): het venster voor de acrylspiegel in de bodem van het binnenvel van het deksel F (de
         // bodem ligt op A … A + Li × A … A + Wi; de voorrand onder, zoals de arm voor), vooraf uitgesneden

@@ -1637,12 +1637,12 @@ export const BEKEND_091: Readonly<Record<string, { code: string; beeld: string; 
  * dat al in 0.8.8 bestond en dat geen bestaand ontwerp raakte. Per ontwerp de code, de beelden en het aantal; alleen die
  * bevindingen tellen apart als "bekend" en mogen alleen dalen. Herstel: een latere ronde (tabel "Open", O-092-4).
  * - mat-034 (de maat groot): in "klaar, open" schuift de lade (60 % uit) in de wand van het deksel naast de doos.
- * - mat-007 (besluit van de gebruiker bij STOP 3, V313): een lade van 4 met een halve maan in de maat klein: de vouw (`vouw`,
- *   vouwreeks.ts) legt het vel t/2 voorbij de hoek; bij 4 mm vouwt de korte wand scheef. Ook met t = 4 voor de hele doos.
+ * - mat-007 (een lade van 4 met een halve maan in de maat klein; 12 × BC3) is hersteld in 0.9.7, stap C1 (O-092-4 (a), met
+ *   O-096-53; V680): het buitenvel van een lade met een halve maan vouwt nu in elke modulaire doos als strook met een los
+ *   bodemvel. De rij is uit de lijst.
  */
 export const BEKEND_092: Readonly<Record<string, { code: string; beelden: readonly string[]; aantal: number }>> = {
   "modulair-mat-034@groot": { code: "BC3", beelden: ["31b"], aantal: 1 },
-  "modulair-mat-007@klein": { code: "BC3", beelden: ["12d", "12e", "12f", "12h", "12i", "12j"], aantal: 12 },
 };
 
 /**

@@ -429,8 +429,10 @@ export function bekleden(c: ReceptContext): Beeld[] {
   const ladeOfDrie = nieuweLade || wandWeg || naadVerlegd;
   // LO1, V623 (0.9.6; BR1, BC19): in een romp van een nieuwe vorm: het buitenvel van een lade met een halve maan is een strook om
   // de wanden en een los bodemvel (BK4). De strook past ook een halve slag gedraaid (de boog lag tegen de achterwand) en het
-  // bodemvel hoort alleen op de bodem. Een doos met één romp blijft zoals zij is (G22, O-096-53)
-  const ladeBoog = c.o.modulair?.losVan !== undefined && /^lade\d*\.buiten$/.test(v.id) && !!v.openingen?.some((o) => o.boog);
+  // bodemvel hoort alleen op de bodem.
+  // O-096-53 (0.9.7, stap C1; antwoord 8a; BC19): ook in een doos met één romp (eerst alleen in een romp van een nieuwe vorm:
+  // in een gewone doos lag de strook een kwart gedraaid om de lade en viel het bodemvel niet op de bodem)
+  const ladeBoog = !!c.r.modulair && /^lade\d*\.buiten$/.test(v.id) && !!v.openingen?.some((o) => o.boog);
   for (const deel0 of delen) {
     const bodemVan = ladeBoog && deel0.uitslag!.naam === "bodem" ? karton.filter((b) => (deel0.doel ?? c.alle.map((z) => z.id)).includes(b.id) && b.max[1] - b.min[1] < Math.min(b.max[0] - b.min[0], b.max[2] - b.min[2])) : [];
     const deel = bodemVan.length ? { ...deel0, doel: bodemVan.map((b) => b.id) } : deel0;
@@ -604,7 +606,9 @@ export function bekleden(c: ReceptContext): Beeld[] {
       // met het vel erbovenop. De stand met de lijmkant op het karton telt. V622: ook binnen (het vel op de binnenkant van DD)
       : soort === "polygoon" && inLagen(c.o) ? (g: Geplaatst[]) => lijmkantNaast(g, kartonE)
       // LO1, V625 (0.9.6): het binnenvel van het middendeel: de twee lange armen liggen op de wanden met het linnen
-      : v.extra?.totScharnier ? (g: Geplaatst[]) => naastScharnier(g, kartonE, v.extra!.totScharnier!.platen) : undefined;
+      : v.extra?.totScharnier ? (g: Geplaatst[]) => naastScharnier(g, kartonE, v.extra!.totScharnier!.platen)
+      // BV3, O-096-50 (0.9.7, V679): het binnenvel van een lage lade met een lusje: de lange arm ligt op de voorwand
+      : u.lusjeArm ? (g: Geplaatst[]) => naastLusje(g, kartonE, (v.extra?.lades ?? []).filter((l) => l.lusje && (!deel.doel || deel.doel.includes(l.lusje.voorwand))).map((l) => l.lusje!.voorwand)) : undefined;
     let g0 = vouw(u, kartonE, opDoel(vrij()), soort, c.t, kies, voorkeuren[0], opWanden, mis);
     // V622 (0.9.6, stap F; BR4, HL8a): van de twee gelijke vellen van een helft (DD onder en boven) is het tweede het spiegelbeeld.
     // Het binnenvel ligt op de andere kant van DD dan het buitenvel: bij twee ongelijke rechte zijden past het eerste vel daar
@@ -794,7 +798,10 @@ export function bekleden(c: ReceptContext): Beeld[] {
     // H15.3 (besluit 2 december 2026): een binnenkruis zonder armen (arm lager dan 3) is alleen een bodemvel. Zijn doel
     // is de plaat waar het op ligt (de bodem), niet de wanden: de omslag van het buitenvel dekt die.
     const alleenBodem = v.type === "binnen-kruis" && g0.length === 1;
-    const doelVel = alleenBodem ? naastePlaat(g0[0]!, kartonE.filter((z) => doelVlak.includes(z.id))) : doelVlak;
+    // BV3, O-096-50 (0.9.7, V679): zo'n vel van een lage lade met een lusje heeft één arm, op de voorwand: zijn doel is de
+    // bodem en die wand (twee panelen: de bodem en de arm)
+    const bodemEnVoor = v.type === "binnen-kruis" && !!u.lusjeArm && g0.length === 2;
+    const doelVel = alleenBodem ? naastePlaat(g0[0]!, kartonE.filter((z) => doelVlak.includes(z.id))) : bodemEnVoor ? g0.flatMap((y) => naastePlaat(y, kartonE.filter((z) => doelVlak.includes(z.id)))) : doelVlak;
     const doelEen = !deel.doel && opCode.length > 1;
     const r = receptRondes(g0, soort, rol, u, strookMetLade);
     const ringen = gatRingen(u);
@@ -1479,6 +1486,11 @@ export function bekleden(c: ReceptContext): Beeld[] {
     // wand dan de achterwand, en de camera van de groep kijkt daar niet altijd naar. Zo'n beeld telt niet mee voor de camera
     // van de groep (de andere beelden houden hun camera)
     if (u.wandVolgorde) for (const b of uit.lijst.slice(eerste)) if (b.soort !== "lijmen") Object.assign(b, { kiesZicht: true, buitenGroep: true });
+    // O-096-53 (0.9.7, stap C1; V680; BC2b, BC31): ook elk beeld van de strook om een lade met een halve maan in een doos met één
+    // romp: de strook begint op een zijwand van de lade, en lag die aan de kant van de camera af, dan werden bijna alle platen van
+    // de lade doorzichtig (bij een front smaller dan 50 "stond" de lade dan op de rand van haar front). De ladetoren houdt haar
+    // beelden (G22)
+    if (ladeBoog && u.naam === "strook" && c.o.modulair?.losVan === undefined) for (const b of uit.lijst.slice(eerste)) if (b.soort !== "lijmen") Object.assign(b, { kiesZicht: true, buitenGroep: true, voetVast: true });
     // Stap H (0.9.5, paginacontrole P1; BC2): ook het binnenvel van een bakje of losse bak: bij een laag bakje lagen de flappen
     // van enkele mm achter de voorste wand
     if (nieuweLade && soort === "binnen" && /^(losseBak|schuifbak)/.test(c.stap.onderdeel ?? "")) for (const b of uit.lijst.slice(eerste)) if (b.soort === "aandrukken") Object.assign(b, { kiesZicht: true, fijnZicht: true });
@@ -1679,6 +1691,26 @@ function boogNaastFront(g0: Geplaatst[], karton: Blok3D[], u: Uitslagdeel, alle:
     }, 0);
   const q = matPunt(wand.gevouwen, lokaal({ x, y }));
   return naast + ([0, 1, 2].every((i) => q[i]! > front.min[i]! - 1.5 && q[i]! < front.max[i]! + 1.5) ? 0 : 1e5);
+}
+
+/**
+ * BV3, O-096-50 (0.9.7, stap C1; V679): het binnenvel van een lage lade met een lusje heeft één langere arm (voor, + y in de
+ * uitslag). Het kruis past ook een halve slag gedraaid (en bij een vierkante bodem een kwart): de lange arm hoort op de
+ * voorwand, waar de einden van het lusje liggen.
+ */
+function naastLusje(g0: Geplaatst[], karton: Blok3D[], voorwanden: readonly string[]): number {
+  const wand = karton.find((b) => voorwanden.includes(b.id));
+  if (!g0.length || !wand) return 0;
+  const maat = wand.max.map((m, i) => m - wand.min[i]!);
+  const dikte = maat.indexOf(Math.min(...maat));
+  // (de bodem van het kruis is het eerste paneel: van zijn midden naar de voorwand)
+  const bodem = g0[0]!;
+  const n = bodem.paneel.punten.length;
+  const mid = matPunt(bodem.gevouwen, lokaal({ x: bodem.paneel.punten.reduce((s, q) => s + q.x, 0) / n, y: bodem.paneel.punten.reduce((s, q) => s + q.y, 0) / n }));
+  const naar = Math.sign((wand.min[dikte]! + wand.max[dikte]!) / 2 - mid[dikte]!);
+  // (+ y van de uitslag, de kant van de arm "voor")
+  const y = min(matPunt(bodem.gevouwen, lokaal({ x: 0, y: 1 })), matPunt(bodem.gevouwen, lokaal({ x: 0, y: 0 })));
+  return y[dikte]! * naar > 0.5 ? 0 : 1e5;
 }
 
 /**

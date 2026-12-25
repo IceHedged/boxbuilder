@@ -738,7 +738,7 @@
     {
      "id": "7a",
      "soort": "snijden",
-     "zin": "Snijd 4 sneden van 6 mm in B, 10 mm uit elkaar.",
+     "zin": "Snijd 4 sneden van 7 mm in B, 10 mm uit elkaar.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1083,7 +1083,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "6fb81c96efe3b5aa",
+  "hash": "9c6ce74e48385728",
   "stappen": 12,
   "beelden": 52,
   "fouten": []

@@ -113,7 +113,11 @@ describe("G22, V455, MT51: een bestand van 0.9.4, 0.9.3, 0.9.2 en 0.8.8 opent me
     const terug = heenEnTerug(r.ontwerp);
     expect(terug.waarschuwingen).toBeUndefined();
     expect(schrijfOntwerp(terug.ontwerp)).toBe(schrijfOntwerp(r.ontwerp));
-    const hash = createHash("sha256").update(JSON.stringify(berekenTemplate(r.ontwerp))).digest("hex");
+    // O-096-50 (0.9.7, stap C1; V662, V679): het binnenvlak van een lade met een lusje noemt nu haar lusje (`lusje` in
+    // `extra.lades`); het vel wordt daardoor 11 langer aan één kant. De hash telt dat ene veld niet mee: al het andere van de
+    // uitvoer is nog gelijk aan 0.9.4 (het vel zelf rekent tests/h27-097-lades.test.ts na)
+    const zonderLusje = (k: string, v: unknown) => (k === "lusje" && v !== null && typeof v === "object" && "voorwand" in v ? undefined : v);
+    const hash = createHash("sha256").update(JSON.stringify(berekenTemplate(r.ontwerp), zonderLusje)).digest("hex");
     expect(hash).toBe(UITVOER[bestand]);
   });
 });

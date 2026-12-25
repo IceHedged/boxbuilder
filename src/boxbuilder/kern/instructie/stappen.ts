@@ -727,10 +727,15 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
     hulp.push(zin(n > 1 ? "hulp.malMaten" : "hulp.malMaat", { ...(n > 1 ? { n: String(n) } : {}), maat: `${g(h.lengte)} × ${g(h.breedte)}` }));
   }
   // LT5, BV3, V623 (0.9.6): het korte lusje van de ladetoren: het band met zijn lengte (die verschilt per lade) en het mes voor de
-  // snede. Een ander lusje: zoals het was (O-096-51; G22)
-  const lusjeKort = s.soort === "lusje" ? (r0.lades ?? []).find((l) => l.lusje && s.nieuw.includes(`lusje-${l.id}`))?.lusje : undefined;
-  if (lusjeKort) {
-    hulp.unshift(zin("hulp.lusje", { maat: `${g(lusjeKort.lengte)} × ${g(LUSJE.breedte)}` }));
+  // snede.
+  // BV3, LT5, O-096-51 (0.9.7, stap C1; antwoord 8a): elke stap met het lusje van een lade noemt het band en het mes voor de
+  // snede, met de maat van het band uit de stuklijst (LT5: 2 × 25 + 2 × 15 = 80 lang, 6 breed). De lussen van een losse bak
+  // (MR20: geen snede) en een lusje van lint horen hier niet bij: hun blokken heten niet `lusje-<lade>`
+  const ladeMetLusje = s.soort === "lusje" ? (r0.lades ?? []).find((l) => s.nieuw.includes(`lusje-${l.id}`)) : undefined;
+  if (ladeMetLusje) {
+    const band = (r0.band ?? []).find((x) => x.code === "lusje");
+    const lang = ladeMetLusje.lusje?.lengte ?? band?.lengte ?? 2 * LUSJE.vrij + 2 * LUSJE.lijm;
+    hulp.unshift(zin("hulp.lusje", { maat: `${g(lang)} × ${g(band?.breedte ?? LUSJE.breedte)}` }));
     hulp.push(zin("hulp.mes"));
   }
   // H28, MG4, MG10: de magneetstap: het mes voor de inkepingen en de magneten (en staalplaatjes, MG3) uit de stuklijst

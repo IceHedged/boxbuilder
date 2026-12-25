@@ -468,7 +468,7 @@
      },
      {
       "b": 188.5,
-      "h": 195.5,
+      "h": 206.5,
       "laag": "laag1~lade.binnen",
       "label": "P18",
       "methode": "kruis",
@@ -1703,7 +1703,7 @@
     {
      "id": "19a",
      "soort": "snijden",
-     "zin": "Snijd een snede van 6 mm in LV1T1: opzij 56,3, onder 27,5 mm.",
+     "zin": "Snijd een snede van 7 mm in LV1T1: opzij 56,3, onder 27,5 mm.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2824,7 +2824,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "aa7c10e1a3644fc7",
+  "hash": "ec0c006a64923c2f",
   "stappen": 38,
   "beelden": 150,
   "fouten": []

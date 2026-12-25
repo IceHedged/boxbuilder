@@ -270,7 +270,7 @@
      },
      {
       "b": 220,
-      "h": 178,
+      "h": 189,
       "laag": "lade.binnen",
       "label": "P4",
       "methode": "kruis",
@@ -1058,7 +1058,7 @@
     {
      "id": "9a",
      "soort": "snijden",
-     "zin": "Snijd 4 sneden van 6 mm in K0, 10 mm uit elkaar.",
+     "zin": "Snijd 4 sneden van 7 mm in K0, 10 mm uit elkaar.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1410,7 +1410,7 @@
     {
      "id": "14a",
      "soort": "snijden",
-     "zin": "Snijd een snede van 6 mm in LV, 84 mm van de rand.",
+     "zin": "Snijd een snede van 7 mm in LV, 84 mm van de rand.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1592,7 +1592,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "043b4db467a6c43a",
+  "hash": "bd25098f5fe3b160",
   "stappen": 17,
   "beelden": 78,
   "fouten": []

@@ -1922,7 +1922,7 @@
     {
      "id": "15a",
      "soort": "snijden",
-     "zin": "Linker romp: snijd 4 sneden van 6 mm in C, 7 mm uit de rand.",
+     "zin": "Linker romp: snijd 4 sneden van 7 mm in C, 7 mm uit de rand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2797,7 +2797,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "9516c36721dbac43",
+  "hash": "ba1f8a4a60033f29",
   "stappen": 30,
   "beelden": 134,
   "fouten": []

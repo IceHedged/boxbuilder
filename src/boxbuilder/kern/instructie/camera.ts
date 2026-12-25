@@ -636,6 +636,39 @@ function voetDicht(b: Beeld): void {
 }
 
 /**
+ * O-096-53 (0.9.7, stap C1; V680), BC31, zoals V614: een beeld met `voetVast` (de strook om een lade met een halve maan in een
+ * doos met één romp). Ligt de handeling onder of achter de lade, dan worden bijna al haar platen een geest; blijft alleen een
+ * plaat op haar rand dicht (minder dan 100 mm² op de tafel, de grens van BC31), dan lijkt de lade op die rand te staan. De
+ * plaat op de tafel die het doel het minst bedekt, wordt weer dicht, als het doel dan nog voor 60 % te zien is (KH4); anders
+ * verandert er niets.
+ */
+function voetOpVlak(b: Beeld): void {
+  if (b.vanAchter || !heeftActie(b)) return;
+  const karton = b.delen.filter((d) => d.blok.materiaal === "karton" && d.rol !== "actie");
+  if (!karton.some((d) => d.geest) || !karton.some((d) => !d.geest)) return;
+  const laag = (d: Beeld["delen"][number]) => Math.min(...hoekenVan(d.vol ?? d.blok).map((q) => q[1]));
+  const tafel = Math.min(...karton.map(laag));
+  // (het vlak waarop het dichte karton staat: de omhullende rechthoek van zijn laagste punten, ± 0,5 mm)
+  const voet = (delen: typeof karton): number => {
+    const ps = delen.flatMap((d) => hoekenVan(d.vol ?? d.blok)).filter((q) => q[1] < tafel + 0.5);
+    if (!ps.length) return 0;
+    const [xs, zs] = [ps.map((q) => q[0]), ps.map((q) => q[2])];
+    return (Math.max(...xs) - Math.min(...xs)) * (Math.max(...zs) - Math.min(...zs));
+  };
+  if (voet(karton.filter((d) => !d.geest)) >= 100) return;
+  const zicht = () => zichtDeel(veelhoekenVan(b), doelVan(b), b.camera);
+  let beste: { d: Beeld["delen"][number]; zicht: number } | undefined;
+  for (const d of karton) {
+    if (!d.geest || d.doorsnede || laag(d) > tafel + 0.5) continue;
+    d.geest = false;
+    const z = voet(karton.filter((x) => !x.geest)) >= 100 ? zicht() : 0;
+    d.geest = true;
+    if (z >= 0.6 && (!beste || z > beste.zicht + 1e-9)) beste = { d, zicht: z };
+  }
+  if (beste) beste.d.geest = false;
+}
+
+/**
  * KH1–KH5, SH1–SH3 op een heel beeldmodel: per groep één camera (een samenvoeging: de camera van haar gastheer, als
  * die een eigen groep heeft), geesten, een beeld van achter waar nodig, één schaal per groep en een loep.
  */
@@ -724,6 +757,9 @@ export function pasCameraToe(m: Beeldmodel): void {
       }
       maakGeesten(b, raster, binnen || !!b.inBak);
       if (m.template === "modulair") voetDicht(b);
+      // O-096-53 (V680), BC31: de lade blijft in het beeld op een vlak staan
+      if (b.voetVast) voetOpVlak(b);
+      delete b.voetVast;
       if (b.snijTotZicht) snijTotZicht(b);
       delete b.snijTotZicht;
       if (b.elkDeelInZicht) snijPerDeel(b);

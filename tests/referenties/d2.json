@@ -367,7 +367,7 @@
      },
      {
       "b": 204,
-      "h": 167.5,
+      "h": 178.5,
       "laag": "lade.binnen",
       "label": "P20",
       "methode": "kruis",
@@ -375,7 +375,7 @@
      },
      {
       "b": 204,
-      "h": 167.5,
+      "h": 178.5,
       "laag": "lade.binnen",
       "label": "P21",
       "methode": "kruis",
@@ -383,7 +383,7 @@
      },
      {
       "b": 204,
-      "h": 167.5,
+      "h": 178.5,
       "laag": "lade.binnen",
       "label": "P22",
       "methode": "kruis",
@@ -1878,7 +1878,7 @@
     {
      "id": "16a",
      "soort": "snijden",
-     "zin": "Snijd een snede van 6 mm in LV, 79 mm van de rand.",
+     "zin": "Snijd een snede van 7 mm in LV, 79 mm van de rand.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -2062,7 +2062,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "43645d6ad0d2feee",
+  "hash": "5a6faabb9369b3ca",
   "stappen": 19,
   "beelden": 106,
   "fouten": []

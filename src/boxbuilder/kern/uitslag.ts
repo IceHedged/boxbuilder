@@ -64,6 +64,8 @@ export interface Uitslagdeel {
   wandVolgorde?: ("achter" | "rechts" | "voor" | "links")[];
   /** O-096-52 (0.9.7, V675): het bodemvel met een omslag om de rand van bodem A: de kant van de wand die ontbreekt. */
   omslagOmRand?: "achter" | "voor" | "links" | "rechts";
+  /** O-096-50 (0.9.7, V679): het binnenkruis van een lage lade met een lusje: deze arm is langer en hoort op de voorwand. */
+  lusjeArm?: "voor";
   /** LO1, V597 (0.9.6; N54): een stuk van de strook, geknipt op de hoek met het linnen scharnier: de hoek waar het stopt. */
   scharnierRand?: "achter-links" | "achter-rechts";
   /** LO1, V597: de wanden waar dit stuk op komt, van links naar rechts op het vel (voor de plaats in de handleiding). */

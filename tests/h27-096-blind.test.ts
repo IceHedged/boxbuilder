@@ -47,7 +47,8 @@ describe("V636 (1), G-1: het lusje van een lade in een nieuwe vorm", () => {
   it("de zwenkbak met een lade aan de naad: de zin van de snede noemt de hoogte en het beeld heeft haar maat", () => {
     const [a] = beelden(naad.model, /lade\.lusje$/).filter((b) => b.soort === "snijden");
     expect(a!.zin.sleutel).toBe("beeld.lusjeSnedeHoogte");
-    expect(zinVan(a!)).toMatch(/^Snijd een snede van 6 mm in LV1Z: opzij [\d,]+, onder [\d,]+ mm\.$/);
+    // O-096-44 (0.9.7, stap C1; V663): de zin noemde de breedte van het band (6); de snede is 6 + 1 = 7 (S5, BV3)
+    expect(zinVan(a!)).toMatch(/^Snijd een snede van 7 mm in LV1Z: opzij [\d,]+, onder [\d,]+ mm\.$/);
     expect(a!.maten.map((x) => x.naam).sort()).toEqual(["l", "o", "p"]);
   });
   it("het lusje hangt 28 mm voor het front; de pijl eindigt 4 mm voor de snede, die vrij blijft; de loep toont lusje en snede", () => {

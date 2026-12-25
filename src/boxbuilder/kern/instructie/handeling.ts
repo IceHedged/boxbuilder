@@ -414,6 +414,12 @@ export interface Beeld {
    */
   buitenGroep?: true;
   /**
+   * O-096-53 (0.9.7, stap C1; V680; BC31, V614): het werkstuk blijft in dit beeld op een vlak staan: is na het kiezen van de
+   * geesten alleen een plaat op haar rand nog dicht (minder dan 100 mm² op de tafel), dan wordt de plaat op de tafel die het
+   * doel het minst bedekt weer dicht, als het doel dan nog voor 60 % te zien is. Gaat na gebruik weg, zoals `kiesZicht`.
+   */
+  voetVast?: true;
+  /**
    * Stap H (0.9.5, paginacontrole P1; BC2): bij `kiesZicht`: het zicht op een fijn raster. Een flap van 2,5 mm valt anders
    * tussen de vakjes: geen wand werd doorzichtig en de flap was niet te zien. Gaat na het kiezen weg, zoals `kiesZicht`.
    */

@@ -13,6 +13,7 @@ import { Beelden, delenVan, g, isStrook, naamOpTekening, nieuweVorm096, richtlij
 import { scharnierBeelden } from "./scharnier";
 import { BAND, snedenTotRand } from "../sluiting3d";
 import { LUSJE } from "../bouwstenen/lade";
+import { SNEDE_SPELING } from "../bouwstenen/sluiting";
 import { lidVan } from "./samenvoegen";
 import { lussenBeelden } from "./modulair";
 import { vlakkenVan } from "../zicht";
@@ -219,7 +220,10 @@ function frontAchter(plaat: Blok3D, lusje: Blok3D, rest: Blok3D[]): Blok3D | und
   return rest.find((b) => b !== plaat && dunsteAs(b) === d && Math.abs((buiten > 0 ? b.max[d]! : b.min[d]!) - vlak) < 0.6 && assen.every((i) => b.min[i]! < m[i]! && m[i]! < b.max[i]!));
 }
 
-/** SU1: een snede als lijn op het zijvlak van de plaat: de voet van een poot (langs zijn langste vlakke as). */
+/**
+ * SU1: een snede als lijn op het zijvlak van de plaat: de voet van een poot (langs zijn langste vlakke as).
+ * S5, BV3 (O-096-44, V663; 0.9.7, stap C1): de snede is de breedte van het band + 1: aan elk eind 0,5 voorbij het band.
+ */
 function snedeOp(poot: Blok3D, plaat: Blok3D): { van: [number, number, number]; naar: [number, number, number] } {
   const d = dunsteAs(plaat);
   const vlak = Math.abs(poot.min[d]! - plaat.max[d]!) <= Math.abs(poot.max[d]! - plaat.min[d]!) ? plaat.max[d]! : plaat.min[d]!;
@@ -229,8 +233,8 @@ function snedeOp(poot: Blok3D, plaat: Blok3D): { van: [number, number, number]; 
   m[d] = vlak;
   const van = [...m] as [number, number, number];
   const naar = [...m] as [number, number, number];
-  van[langs] = poot.min[langs]!;
-  naar[langs] = poot.max[langs]!;
+  van[langs] = poot.min[langs]! - SNEDE_SPELING / 2;
+  naar[langs] = poot.max[langs]! + SNEDE_SPELING / 2;
   return { van, naar };
 }
 
@@ -293,7 +297,7 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
   const linkerRomp = naad ? [{ blokken: [plaat.id], rol: "rompLinks" }] : [];
   const rechterRomp = naad ? [{ blokken: [penPlaat.id], rol: "rompRechts" }] : [];
   // a. sneden aftekenen en snijden
-  const a = uit.voeg({ ...lusGroep, soort: "snijden", zin: zin(naad ? "beeld.snedenLinks" : "beeld.sneden", { n: 2 * n, l: g(s.lus.breedte), a: g(s.lus.afstandSneden), plaat: plaat.code, ...(tot ? { r: g(tot.sneden[0]) } : {}) }), noemt: [plaat.code], delen: delenVan(rest, (z) => (z.id === s.lusOp ? "actie" : "rest")), symbolen: [{ soort: "snijden" }, { soort: "meetNa" }] }); // N39: de plaat waarin gesneden wordt; S7, SU2f: de plaats van de lus is een "meet na"-maat
+  const a = uit.voeg({ ...lusGroep, soort: "snijden", zin: zin(naad ? "beeld.snedenLinks" : "beeld.sneden", { n: 2 * n, l: g(s.lus.snedeLengte), a: g(s.lus.afstandSneden), plaat: plaat.code, ...(tot ? { r: g(tot.sneden[0]) } : {}) }), noemt: [plaat.code], delen: delenVan(rest, (z) => (z.id === s.lusOp ? "actie" : "rest")), symbolen: [{ soort: "snijden" }, { soort: "meetNa" }] }); // N39: de plaat waarin gesneden wordt; S7, SU2f: de plaats van de lus is een "meet na"-maat
   a.richtlijnen = sneden;
   // SU2g (plan 0.8.1, P7, blinde lezer ronde 4): de loep toont de sneden van één lus; bij meer lussen zegt het symbool
   // "× n" dat de handeling op elke plaats gebeurt (de zin noemt alle sneden)
@@ -304,7 +308,7 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
     const m1 = middenVan([{ ...plaat, min: s1.van, max: s1.naar }]);
     const langs = eenheidVan(s0.van, s0.naar);
     a.maten.push({ van: m0, naar: m1, waarde: Math.round(s.lus.afstandSneden * 10) / 10, naam: "a", hoofd: true, opzij: langs });
-    a.maten.push({ van: s0.van, naar: s0.naar, waarde: Math.round(s.lus.breedte * 10) / 10, naam: "l", opzij: eenheidVan(m0, m1) });
+    a.maten.push({ van: s0.van, naar: s0.naar, waarde: Math.round(s.lus.snedeLengte * 10) / 10, naam: "l", opzij: eenheidVan(m0, m1) });
   }
   if (tot && sneden[0]) {
     // (de rand van de plaat bij de naad, op de hoogte van de eerste lus: de rand het dichtst bij de sneden)

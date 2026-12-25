@@ -184,7 +184,11 @@ export interface VlakExtra {
   /** O5: alle lades samen (G2). */
   /** `blokken`, `front`: de platen van deze lade (BR1, N56: het doel van het vel van deze lade). */
   /** `nr` (0.9.6, TO1 met RP5, N35): het nummer van de bak in de toren als de bakken niet 1 … n zijn (de basis toren bouwt een bak met inhoud zelf); ontbreekt: de plaats in de lijst + 1. */
-  lades?: { lengte: number; diepte: number; hoogte: number; blokken?: string[]; front?: string; nr?: number }[];
+  /**
+   * `lusje` (0.9.7, stap C1; BV3, O-096-50, V679; alleen in het binnenkruis): deze lade heeft een lusje waarvan de einden vóór
+   * het binnenvel op de binnenkant van `voorwand` gelijmd zijn; `tot` = zo hoog boven de ladebodem ligt het bovenste eind.
+   */
+  lades?: { lengte: number; diepte: number; hoogte: number; blokken?: string[]; front?: string; nr?: number; lusje?: { tot: number; voorwand: string } }[];
   /** BK3: vrije plaat. */
   /** BK3: de plaat; `omslag` (standaard 15): 0 = een spiegel zonder omslag (DK9: de onderkant van een dek). */
   /**
@@ -411,6 +415,8 @@ export function ladeVlakken(
   ids: { front: string; voorwand: string; achter: string; zij: [string, string]; bodem: string }[],
   t: number,
   tf: number,
+  /** BV3, O-096-50 (0.9.7, V679): per lade zo hoog boven de ladebodem ligt het bovenste eind van haar lusje (`lusjeEindBoven`); geen lusje onder het binnenvel: undefined. */
+  lusjeTot?: readonly (number | undefined)[],
 ): Bekledingsvlak[] {
   const l = lades[0]!;
   const blokBuiten: Blokzijde[] = [];
@@ -439,7 +445,8 @@ export function ladeVlakken(
     vlak("lade.binnen", "lade", "binnen-kruis", { Lo: l.lengte - 2 * t, Wo: l.diepte - 2 * t, Ho: l.hoogte - t }, blokBinnen, "ladeBekleden", {
       randen: { boven: "verborgen", onder: "bodem" },
       zichtbaar: "open",
-      extra: { lades: maten.map((x) => ({ ...x, lengte: x.lengte - 2 * t, diepte: x.diepte - 2 * t, hoogte: x.hoogte - t })) },
+      // BV3, O-096-50 (V679): het lusje van lade i, voor de arm van het binnenvel op haar voorwand
+      extra: { lades: maten.map((x, i) => ({ ...x, lengte: x.lengte - 2 * t, diepte: x.diepte - 2 * t, hoogte: x.hoogte - t, ...(lusjeTot?.[i] !== undefined && ids[i] ? { lusje: { tot: lusjeTot[i]!, voorwand: ids[i]!.voorwand } } : {}) })) },
     }),
     vlak("lade.front", "lade", "lade-front", { Lo: l.lengte, Wo: tf, Ho: l.hoogte }, blokFront, "ladeBekleden", {
       extra: { front: { lengte: l.lengte, hoogte: l.hoogte, tf, aantal: lades.length }, lades: maten },

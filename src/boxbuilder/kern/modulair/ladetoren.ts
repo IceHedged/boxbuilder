@@ -13,7 +13,7 @@ import { rondKarton } from "../afronden";
 import type { Bouwplan, OnderdeelDef } from "../bouwplan";
 import { bouwBak, type Bak } from "../bouwstenen/bak";
 import { bouwSluiting } from "../bouwstenen/sluiting";
-import { bouwLade, DIKTE_LUSJE, kortLusje, LUSJE, type Lade as LadeMaten } from "../bouwstenen/lade";
+import { bouwLade, DIKTE_LUSJE, kortLusje, LUSJE, lusjeEindBoven, type Lade as LadeMaten } from "../bouwstenen/lade";
 import { karton, type Plaat } from "../bouwstenen/karton";
 import { bakBinnen, bakBuiten, binnen, buiten, ladeVlakken, vlak, type Bekledingsvlak, type Zijde6 } from "../bekleding/vlakken";
 import { P, standaardInstellingen, waarde, type Ontwerp } from "../ontwerp";
@@ -706,7 +706,6 @@ export function bouwLadetoren(ingevoerd: Ontwerp, berekenRomp: (o: Ontwerp) => T
       blok("NLZ2", "NLZ", [lx - t, ly, lz0 + t], [lx, ly + lade.hoogte, lz1 - t], "lade"),
     ];
     middenBlokken.push(...ladeBlokken);
-    middenBekleding.push(...ladeVlakken([lade], [{ front: "NLV2", voorwand: "NLV2", achter: "NLV1", zij: ["NLZ1", "NLZ2"], bodem: "NLB" }], t, 0).map((v) => ({ ...v, id: `midden.${v.id}` })));
     // RP3 (a): de lade onderin schuift naar voren als de rompen open zijn (fase 2)
     // GP4 (V582): de knop midden op het front, op het papier, naar voren; hij schuift met de lade mee
     const knop = maten.lade.knop ? knopBlok("knop.NLV2", [0, ly + lade.hoogte / 2, lz1 + p], 2, 1, maten.lade.knop, "NLV2") : undefined;
@@ -716,6 +715,8 @@ export function bouwLadetoren(ingevoerd: Ontwerp, berekenRomp: (o: Ontwerp) => T
     }
     // V623: ook hier het korte lusje: het hangt niet voor de bodem NB1 langs tot onder de toren
     const lusje = knop ? undefined : kortLusje([{ hoogte: lade.hoogte }], t, p);
+    // BV3, O-096-50 (0.9.7, V679): met een lusje de arm van het binnenvel op de voorwand tot 2 van de rand
+    middenBekleding.push(...ladeVlakken([lade], [{ front: "NLV2", voorwand: "NLV2", achter: "NLV1", zij: ["NLZ1", "NLZ2"], bodem: "NLB" }], t, 0, [lusje ? lusjeEindBoven(lade, t, lusje) : undefined]).map((v) => ({ ...v, id: `midden.${v.id}` })));
     middenLades.push({ id: MIDDEN_LADE, blokken: [...ladeBlokken.map((b) => b.id), ...(knop ? [knop.id] : [])], richting: [0, 0, 1], afstand: lade.diepte, fase: 2, ...(lusje ? { lusje } : { zonderLusje: true as const }) });
     if (lusje) band.push({ code: "lusje", lengte: lusje.lengte, breedte: LUSJE.breedte, aantal: 1 });
   }

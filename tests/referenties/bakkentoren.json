@@ -854,7 +854,7 @@
     {
      "id": "7a",
      "soort": "snijden",
-     "zin": "Snijd 4 sneden van 6 mm in WL, 10 mm uit elkaar.",
+     "zin": "Snijd 4 sneden van 7 mm in WL, 10 mm uit elkaar.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1430,7 +1430,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "c088f54a2583c940",
+  "hash": "ba3d218eefe107ee",
   "stappen": 14,
   "beelden": 72,
   "fouten": []

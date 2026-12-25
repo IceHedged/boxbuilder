@@ -334,7 +334,7 @@
      },
      {
       "b": 210,
-      "h": 127,
+      "h": 138,
       "laag": "lade.binnen",
       "label": "P10",
       "methode": "kruis",
@@ -1320,7 +1320,7 @@
     {
      "id": "14a",
      "soort": "snijden",
-     "zin": "Snijd een snede van 6 mm in LV1, 96,5 mm van de rand.",
+     "zin": "Snijd een snede van 7 mm in LV1, 96,5 mm van de rand.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1803,7 +1803,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "296c0e3ad2563840",
+  "hash": "f10f2f86d333c9b8",
   "stappen": 21,
   "beelden": 91,
   "fouten": []

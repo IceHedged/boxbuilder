@@ -77,6 +77,15 @@ export interface LusjeMaat {
   hoogte: number;
 }
 
+/**
+ * BV3, O-096-50 (0.9.7, stap C1; V662, V679): zo hoog boven de ladebodem (van binnen gemeten) ligt het bovenste eind van het
+ * lusje op de binnenkant van de voorwand: de snede op de halve hoogte (LT1) + 15 (BV3), min de bodem t. Met een kort lusje
+ * (V623): zijn eigen snede en zijn eigen lijmeind boven.
+ */
+export function lusjeEindBoven(lade: { hoogte: number }, t: number, kort?: Pick<LusjeMaat, "hoogte" | "boven">): number {
+  return (kort ? kort.hoogte + kort.boven : lade.hoogte / 2 + LUSJE.lijm) - t;
+}
+
 /** LO1, V623: het lusje steekt ten minste ongeveer 8 uit (om vast te pakken) en eindigt 1 boven de onderrand van zijn front. */
 export const LUSJE_KORT = { pak: 8, rand: 1 } as const;
 

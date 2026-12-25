@@ -63,13 +63,31 @@ describe("OZ2 (plan 0.9.7, stap A): de stuklijst en de maten van elk bestand van
     expect(Object.keys(voor).sort()).toEqual(lijst.map((g) => g.naam).sort());
   });
 
+  // O-096-50 (stap C1; antwoord 1a; V662, V679): het enige verschil met 0.9.6 dat akkoord is voor deze bestanden: het binnenvel
+  // van een lage lade met een lusje (O5) is 11 langer aan één kant. De voor-stand (0.9.6) blijft staan; de test telt de 11 erbij
+  // op precies die vellen en eist dat al het andere gelijk is
+  type Deel = { laag: string; naam: string; h: number };
+  const metAkkoord = (lijst: ReturnType<typeof uitvoer>["stuklijst"], template: string): typeof lijst =>
+    template !== "o5" ? lijst : ({ ...lijst, papier: (lijst.papier as unknown as { delen: Deel[] }[]).map((x) => ({ ...x, delen: x.delen.map((d) => (d.laag === "lade.binnen" ? { ...d, h: d.h + 11 } : d)) })) } as unknown as typeof lijst);
   for (const g of lijst) {
     it(`${g.naam}: buitenmaat, afgeleide maten en stuklijst (karton, papier, linnen, band, hulpmiddelen, sluiting) gelijk aan 0.9.6`, () => {
       const nu = uitvoer(g.o);
       const was = voor[g.naam]!;
       expect(nu.buitenmaat).toEqual(was.buitenmaat);
       expect(nu.afgeleid).toEqual(was.afgeleid);
-      expect(nu.stuklijst).toEqual(was.stuklijst);
+      expect(nu.stuklijst).toEqual(metAkkoord(was.stuklijst, g.o.template));
+      // (het karton, het linnen, het band, de hulpmiddelen en de sluiting: zonder uitzondering gelijk)
+      for (const k of ["karton", "vrij", "linnen", "scharnieren", "band", "hulpmiddelen", "sluiting"] as const) expect(nu.stuklijst[k], k).toEqual(was.stuklijst[k]);
     });
   }
+  it("O-096-50 (V662): in de drie gevallen van O5 verandert alleen de hoogte van de drie binnenvellen van de lades, elk met 11", () => {
+    const o5 = lijst.filter((g) => g.o.template === "o5");
+    expect(o5).toHaveLength(3);
+    for (const g of o5) {
+      const delen = (x: ReturnType<typeof uitvoer>["stuklijst"]) => (x.papier as unknown as { delen: Deel[] }[]).flatMap((p) => p.delen.filter((d) => d.laag === "lade.binnen").map((d) => d.h));
+      const [nu, was] = [delen(uitvoer(g.o).stuklijst), delen(voor[g.naam]!.stuklijst)];
+      expect(nu, g.naam).toHaveLength(3);
+      expect(nu.map((h, i) => h - was[i]!), g.naam).toEqual([11, 11, 11]);
+    }
+  });
 });
