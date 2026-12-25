@@ -1055,7 +1055,9 @@ describe("27.10 (MT49): de stand van 0.9.0; G25: de voorvoegsels", () => {
     // ronde 0.9.3 (versie 0.9.4): VV, SPI, BE en VM staan in 27.27, 27.28 en de stand 0.9.4 (tests/h27-094.test.ts)
     // ronde 0.9.4 (versie 0.9.5): LN, LR, FP en LK staan in 27.29, 27.30 en de stand 0.9.5 (tests/h27-095.test.ts)
     // ronde 0.9.5 (versie 0.9.6): RP, TO, ZN, LO, EG en SI staan in 27.31, 27.32 en de stand 0.9.6 (tests/h27-096.test.ts)
-    const LATER = ["VO", "OZ"];
+    // ronde 0.9.6 (versie 0.9.7): OZ en HZ staan in 27.33, 27.34 en de stand 0.9.7 (G25 daarvan: tests/h27-097.test.ts).
+    // 0.9.7, stap B: OZ is daarom uit deze lijst (OZ1–OZ3 staan nu in het regeldocument); VO blijft: 0 keer in het document.
+    const LATER = ["VO"];
     const tel = (bron: string, v: string) => [...bron.matchAll(new RegExp(`(?<![A-Za-z0-9])${v}\\d`, "g"))].length;
     for (const v of LATER) expect(tel(heel, v), v).toBe(0);
     const stand = heel.split(/\r?\n/).filter((r) => /^\*\*Stand 0\.9\.0:?\*\*/.test(r)).join("\n");
