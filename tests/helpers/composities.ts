@@ -1636,14 +1636,15 @@ export const BEKEND_091: Readonly<Record<string, { code: string; beeld: string; 
  * dik karton herstellen, de andere vastleggen als bekend): twee ontwerpen van de matrixgroep "materiaal" met een gebrek
  * dat al in 0.8.8 bestond en dat geen bestaand ontwerp raakte. Per ontwerp de code, de beelden en het aantal; alleen die
  * bevindingen tellen apart als "bekend" en mogen alleen dalen. Herstel: een latere ronde (tabel "Open", O-092-4).
- * - mat-034 (de maat groot): in "klaar, open" schuift de lade (60 % uit) in de wand van het deksel naast de doos.
+ * - mat-034 (de maat groot; 1 × BC3 in beeld 31b): in "klaar, open" schoof de lade (60 % uit) in de wand van het deksel
+ *   naast de doos. Hersteld in 0.9.7, stap C1 (O-092-4 (b) met O-095-7; V664 draait V486 om): het deksel ligt 10 voorbij
+ *   elke open lade naar rechts. De rij is uit de lijst.
  * - mat-007 (een lade van 4 met een halve maan in de maat klein; 12 × BC3) is hersteld in 0.9.7, stap C1 (O-092-4 (a), met
  *   O-096-53; V680): het buitenvel van een lade met een halve maan vouwt nu in elke modulaire doos als strook met een los
  *   bodemvel. De rij is uit de lijst.
+ * De lijst is leeg (HZ5n) en mag niet meer groeien.
  */
-export const BEKEND_092: Readonly<Record<string, { code: string; beelden: readonly string[]; aantal: number }>> = {
-  "modulair-mat-034@groot": { code: "BC3", beelden: ["31b"], aantal: 1 },
-};
+export const BEKEND_092: Readonly<Record<string, { code: string; beelden: readonly string[]; aantal: number }>> = {};
 
 /**
  * V376, V390 (ronde 0.9.3, versie 0.9.4; O5-1): wat BC2c ("BC2b per beeld") vindt in de ontwerpen van vóór 0.9.4 (de

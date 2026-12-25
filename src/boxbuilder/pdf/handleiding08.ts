@@ -6,6 +6,8 @@ import { nieuwBeeld, type Beeld, type Beeldmodel, type StapBeelden } from "../ke
 import { maakBeeldmodel } from "../kern/instructie/stappen";
 import { onderdelenVan } from "../kern/onderdelen";
 import type { Ontwerp } from "../kern/ontwerp";
+import { lusBron } from "../kern/modulair/lus";
+import { doosDicht } from "../kern/modulair/romp-los";
 import { standVan } from "../kern/stand";
 import type { TemplateResultaat } from "../kern/templates";
 import { werkstukBlokken, handleidingVlakken } from "../kern/handleiding";
@@ -15,8 +17,9 @@ import { verdeling } from "../kern/instructie/camera";
 import { teksten, tekstenVan } from "./handleiding";
 
 /** LY1: de locator: het hele werkstuk dicht, de blokken van de stap in de actiekleur, de rest doorzichtig. */
-function locator(o: Ontwerp, r: TemplateResultaat, s: StapBeelden): Beeld | undefined {
-  const blokken = standVan(r, 0, werkstukBlokken(r));
+export function locator(o: Ontwerp, r: TemplateResultaat, s: StapBeelden): Beeld | undefined {
+  // 27.33, HZ4 (0.9.7, stap C1; V659): de lussen van een losse bak liggen plat onder het deksel of de klep (MR20)
+  const blokken = doosDicht(o, r, standVan(r, 0, werkstukBlokken(r)));
   if (blokken.length === 0) return undefined;
   const actie = new Set(s.beelden.flatMap((b) => b.delen.filter((d) => d.rol === "actie" || d.rol === "gastheer").map((d) => d.blok.id)));
   if (actie.size === 0) for (const b of s.beelden) for (const d of b.delen) actie.add(d.blok.id);
@@ -26,7 +29,7 @@ function locator(o: Ontwerp, r: TemplateResultaat, s: StapBeelden): Beeld | unde
   const onderdeel = s.id.split(/[.:]/)[0];
   const x = onderdelen.find((d) => d.id === onderdeel);
   const hier = x ? new Set(x.blokken) : actie;
-  return nieuwBeeld(s.nummer, 0, { soort: "controleren", camera: "boven-voor-rechts", groep: "locator", zin: { sleutel: "" }, delen: blokken.map((b) => (hier.has(b.id) ? { blok: b, rol: "actie" as const } : { blok: b, rol: "rest" as const, geest: true })) });
+  return nieuwBeeld(s.nummer, 0, { soort: "controleren", camera: "boven-voor-rechts", groep: "locator", zin: { sleutel: "" }, delen: blokken.map((b) => (hier.has(lusBron(b.id)) ? { blok: b, rol: "actie" as const } : { blok: b, rol: "rest" as const, geest: true })) });
 }
 
 export interface Handleiding08 {

@@ -21,7 +21,7 @@ import type { Blok3D } from "../src/boxbuilder/kern/ruimte";
 import { standVan } from "../src/boxbuilder/kern/stand";
 import { effectieveStuklijst } from "../src/boxbuilder/kern/stuklijst";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
-import { lusPlat } from "../src/boxbuilder/drie-d/lus";
+import { lusPlat } from "../src/boxbuilder/kern/modulair/lus";
 import { teksten } from "../src/boxbuilder/pdf/handleiding";
 import { opmaakAftekening } from "../src/boxbuilder/teken/aftekentekening";
 import { beeldSvg } from "../src/boxbuilder/teken/beeld";
@@ -278,7 +278,8 @@ describe("B6 (MU20, O9): de gum noemt wat hij weghaalt; de lussen liggen plat in
       expect(plat.length).toBeGreaterThan(0);
       for (const p of plat) {
         expect(rest.filter((b) => raakt(p, b)).map((b) => b.id), p.id).toEqual([]);
-        expect(p.max[1]).toBeLessThanOrEqual(wand.max[1] + 0.3 + 1e-9);
+        // 0.9.7, stap C1 (HZ4, V659): de grens volgt de regel MR20 (dikte 0,6, dubbel band), akkoord 8a; was 0,3
+        expect(p.max[1]).toBeLessThanOrEqual(wand.max[1] + 0.6 + 1e-9);
         expect(p.volgt).toBe(wand.id);
       }
       // het deel met lijm blijft op de wand

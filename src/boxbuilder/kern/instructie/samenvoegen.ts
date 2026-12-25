@@ -19,7 +19,7 @@ import { GROEP_KNOP } from "../modulair/modules";
 import { DIKTEN } from "../modulair/boom";
 import { MIDDEN_LADE } from "../modulair/ladetoren";
 import { zwenkSamen } from "./zwenk";
-import { inLagen, torenDicht } from "../modulair/romp-los";
+import { doosDicht, inLagen } from "../modulair/romp-los";
 
 /**
  * H11.2, SC6 c (plan 0.8.1, P3): de flappen van het schotpapier, haaks naar buiten aan beide einden van het schot. Bij
@@ -147,8 +147,10 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
   if (actie.length === 0) return [];
   const naam = lidVan(c, nieuw);
   const dekselOpToren = inLagen(c.o) && s.id === "dekselPassen";
-  // (V595: de lussen in de dichte toren staan niet in het beeld)
-  if (dekselOpToren) [dicht, rest] = [torenDicht(c.o, c.r, dicht), torenDicht(c.o, c.r, rest)];
+  // (V595: de lusjes van de lades in de dichte toren staan niet in het beeld)
+  // 27.33, HZ4 (0.9.7, stap C1; V659): in "Deksel passen" liggen de lussen van een losse bak plat op de rand (MR20), in
+  // elke modulaire doos en in de toren; zij staken door het deksel heen (O-096-38, PH-095-18)
+  if (s.id === "dekselPassen") [dicht, rest] = [doosDicht(c.o, c.r, dicht, c.alle), doosDicht(c.o, c.r, rest, c.alle)];
   const gastNaam = dekselOpToren ? "lid.toren" : lidVan(c, s.delen[0]!);
   // H27.31, TO1, RP5 (0.9.6, stap E; V588): een toren met inhoud: alle bakken van de samenvoeging (de lege en die met
   // inhoud) gaan per laag de helften in, zoals in de Bakkentoren. Een bak met inhoud is dan al af (zijn losse doos).

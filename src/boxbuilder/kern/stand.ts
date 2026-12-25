@@ -256,11 +256,13 @@ export function dekselMaten(r: Beweging): DekselMaten | null {
   // maat in het xy-vlak) 5 mm boven bak en kraag blijft
   const half = Math.max(deksel.max[0] - deksel.min[0], deksel.max[1] - deksel.min[1]) / 2;
   const optil = Math.max(0, bak.max[1] - deksel.min[1] + 5, bak.max[1] + half + 5 - midden[1]);
-  // FP1, LR1, LK1 (0.9.5; herstel na de controle van stap F): een lade met de nieuwe keuzes die naar het deksel toe (+x)
-  // uitschuift (LADE_OPEN): het deksel ligt 10 voorbij haar (de frontplaat en de knop inbegrepen). Het deksel draait om
-  // x = 0, dus zijn linkerrand ligt op opzij − deksel.max[0]. Zonder zo'n lade: zoals vroeger (G22, V455).
+  // FP1, LR1, LK1 (0.9.5; herstel na de controle van stap F): een lade die naar het deksel toe (+x) uitschuift
+  // (LADE_OPEN): het deksel ligt 10 voorbij haar (de frontplaat en de knop inbegrepen). Het deksel draait om x = 0, dus
+  // zijn linkerrand ligt op opzij − deksel.max[0]. Zonder zo'n lade: zoals vroeger (G22, V455).
+  // 27.33, groep M, O-095-7 en O-092-4 (b) (0.9.7, stap C1; V664 draait V486 om, antwoord 9a): dit geldt voor elke lade
+  // naar rechts, ook zonder de keuzes van 0.9.5 (`vrijVanDeksel`) en dus ook in oude ontwerpen.
   const reik = (r.lades ?? [])
-    .filter((l) => l.vrijVanDeksel && l.richting[0] > 0.5)
+    .filter((l) => l.richting[0] > 0.5)
     .flatMap((l) => r.blokken.filter((b) => l.blokken.includes(b.id)).map((b) => b.max[0] + LADE_OPEN * l.afstand * l.richting[0]));
   const opzij = Math.max(bak.max[0] - bak.min[0] + 30, ...reik.map((x) => x + 10 + deksel.max[0]));
   return { midden, opzij, hoogte: deksel.max[1] - deksel.min[1], optil };

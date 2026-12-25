@@ -19,7 +19,7 @@ import { lussenBeelden } from "./modulair";
 import { vlakkenVan } from "../zicht";
 import { GROEP_LUS } from "../modulair/modules";
 import { GROEP_LADEPLANK } from "../modulair/module/ladeplank";
-import { inLagen, torenDicht } from "../modulair/romp-los";
+import { doosDicht, inLagen } from "../modulair/romp-los";
 import { ladetorenStand } from "../modulair/ladetoren";
 import { splitpenBlokken } from "../modulair/zwenk";
 
@@ -178,7 +178,7 @@ export function klaar(c: ReceptContext): Beeld[] {
   const ook = c.alle.filter((b) => isStrook(b) && c.voor.blokken.has(b.id));
   // WS4a (plan 0.8.1, P8): een bak zonder deksel, scharnier of lade kan niet dicht: "Klaar: de bak."
   const kanOpen = (c.r.scharnieren?.length ?? 0) > 0 || (c.r.lades?.length ?? 0) > 0 || w.some((b) => b.groep === "deksel");
-  uit.voeg({ soort: "controleren", zin: zin(kanOpen ? "beeld.klaarDicht" : "beeld.klaarBak"), delen: delenVan(torenDicht(c.o, c.r, standVan(c.r, 0, [...w, ...ook])), () => "rest") });
+  uit.voeg({ soort: "controleren", zin: zin(kanOpen ? "beeld.klaarDicht" : "beeld.klaarBak"), delen: delenVan(doosDicht(c.o, c.r, standVan(c.r, 0, [...w, ...ook])), () => "rest") });
   if (kanOpen) {
     // MR29, V119 (stap M, MT12): lades en deurtjes zijn onafhankelijk; een deurtje dat een uitgeschoven lade zou raken, blijft dicht
     const hoeken = tafelHoeken(c.r, c.alle);

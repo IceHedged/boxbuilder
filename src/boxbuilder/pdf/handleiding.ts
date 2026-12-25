@@ -5,6 +5,7 @@ import { paginas08 } from "./handleiding08";
 import { getal, vertaal, vul, type Sleutel, type Taal } from "../../i18n";
 import { aftekeningen } from "../kern/aftekenen";
 import type { Ontwerp } from "../kern/ontwerp";
+import type { Blok3D } from "../kern/ruimte";
 import type { PapierDeel, PapierResultaat } from "../kern/papier";
 import { gatenOpVel, inkepingenOpVel, tekenAftekening, type AftekenTeksten } from "../teken/aftekentekening";
 import { tegelsMetInhoud, verdeelInTegels } from "../kern/tegels";
@@ -22,7 +23,7 @@ import { standaardInstellingen } from "../kern/ontwerp";
 import { snijoverzicht } from "../kern/snijoverzicht";
 import { rompnamen } from "../teken/rompnamen";
 import { openStand, torenOpen } from "../kern/instructie/overig";
-import { inLagen, torenDicht } from "../kern/modulair/romp-los";
+import { doosDicht, inLagen } from "../kern/modulair/romp-los";
 import { splitpenBlokken } from "../kern/modulair/zwenk";
 import { effectieveStuklijst, type Stuklijst } from "../kern/stuklijst";
 import type { TemplateResultaat } from "../kern/templates";
@@ -311,6 +312,17 @@ export function maakTemplateHandleiding(ontwerp: Ontwerp, parametrisch: Template
   return { paginas: paginas.map((p) => ({ titel: p.titel, svg: p.maak(), ...(p.formaat ? { formaat: p.formaat } : {}) })), pastNiet };
 }
 
+/** Het voorblad: de blokken van de doos dicht en open (de twee beelden bovenaan). */
+export function voorbladStanden(ontwerp: Ontwerp, r: TemplateResultaat): { dicht: Blok3D[]; open: Blok3D[] } {
+  // ZN3, V619: ook de koppen van de splitpennen (alleen de zwenkniveaus hebben ze)
+  const werkstuk = [...werkstukBlokken(r), ...splitpenBlokken(r)];
+  // 27.33, HZ4 (0.9.7, V659): de lussen van een losse bak liggen plat onder het deksel of de klep (MR20)
+  const dicht = doosDicht(ontwerp, r, standVan(r, 0, werkstuk));
+  // H27.31, V589 (0.9.6, stap E): bij de basis toren staat het deksel naast de open toren, zoals in de stap "Klaar"
+  const open = inLagen(ontwerp) ? torenOpen(r, werkstuk) : standVan(r, r.modulair?.zwenk ? openStand(r) : 1, werkstuk);
+  return { dicht, open };
+}
+
 /**
  * Bouwplan 0.8.4, EX3, EX4: de pagina's van de export, elk met zijn deel (handleiding, grijsbord, papier, print) en
  * pas getekend bij `maak()` (het voorbeeld in Export). Zelfde volgorde en inhoud als de PDF (HL10).
@@ -354,11 +366,7 @@ export function handleidingDelen(ontwerp: Ontwerp, parametrisch: TemplateResulta
       .filter((d) => vouwkartonVan(ontwerp, d.materiaal) === x.papier)
       .map((d) => `${d.code}  ${tk.t("stuklijst.vouwkartonDeel", { naam: tk.rompen ? tk.rompen.vlak(d.id, (id) => inzetNaam(tk, id)) : inzetNaam(tk, d.id), l: tk.g(d.uitslag.lengte), b: tk.g(d.uitslag.breedte), n: String(d.aantal) })}`),
   }));
-  // ZN3, V619: ook de koppen van de splitpennen (alleen de zwenkniveaus hebben ze)
-  const werkstuk = [...werkstukBlokken(r), ...splitpenBlokken(r)];
-  const dicht = torenDicht(ontwerp, r, standVan(r, 0, werkstuk));
-  // H27.31, V589 (0.9.6, stap E): bij de basis toren staat het deksel naast de open toren, zoals in de stap "Klaar"
-  const open = inLagen(ontwerp) ? torenOpen(r, werkstuk) : standVan(r, r.modulair?.zwenk ? openStand(r) : 1, werkstuk);
+  const { dicht, open } = voorbladStanden(ontwerp, r);
   // GB4: het voorblad noemt de vellen grijsbord ("4 × A5, 1 × A4, dikte 2")
   // GB8, GB13 (plan 0.6.1): de gekozen formaten (standaard, A4 of een eigen formaat) en de velrand
   const { formaten, instelling } = grijsbordKeuze(ontwerp.grijsbord, ontwerp.template, ontwerp.looprichting);

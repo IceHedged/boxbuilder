@@ -10,14 +10,20 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { referentieLicht } from "../scripts/referenties";
-import { lusPlat } from "../src/boxbuilder/drie-d/lus";
+import { LUS_PLAT_DIKTE, lusPlat } from "../src/boxbuilder/kern/modulair/lus";
 import { leesOntwerp } from "../src/boxbuilder/kern/bestand";
 import { lus, LUS_BREEDTE } from "../src/boxbuilder/kern/bouwstenen/sluiting";
 import { gelijkeIndeling } from "../src/boxbuilder/kern/bouwstenen/vakindeling";
 import { HERZIEN_085 } from "../src/boxbuilder/kern/herzien";
 import { inv1, inv3 } from "../src/boxbuilder/kern/invarianten";
 import { basisOntwerp } from "../src/boxbuilder/kern/modulair/bouw";
-import { LUS } from "../src/boxbuilder/kern/modulair/module/gedeeld";
+import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { pasToe } from "../src/boxbuilder/kern/modulair/gereedschap";
+import { GROEP_LUS, LUS } from "../src/boxbuilder/kern/modulair/module/gedeeld";
+import { doosDicht } from "../src/boxbuilder/kern/modulair/romp-los";
+import { voorbeeldRomp } from "../src/boxbuilder/kern/modulair/voorbeeld-rompen";
+import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
+import { standVan } from "../src/boxbuilder/kern/stand";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import type { Blok3D } from "../src/boxbuilder/kern/ruimte";
 import { berekenTemplate, KAARTEN, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
@@ -607,7 +613,8 @@ describe("27.33: de voorbeelden van HZ1–HZ4 en HZ5n, nagerekend op de code van
     const r = rij(h2733, "HZ3");
     for (const x of ["148 × 0,8 = 118,4", "120,4", "120,5", "0,1 in S2", "INV1 staat 12 keer in de nullijn (4 per variant)", "O-097-3"]) expect(r, x).toContain(x);
   });
-  it("HZ4: een lus steekt 25 boven de rand en heeft 15 lijm (MR20); plat ligt het vrije deel 25 naar binnen; 3D tekent het nu 0,3 hoog, MR20 zegt 0,6", () => {
+  // (stap C1, V659; antwoord 8a: de platte lus is 0,6 dik zoals MR20 zegt; deze test eiste de 0,3 van de code van stap B)
+  it("HZ4: een lus steekt 25 boven de rand en heeft 15 lijm (MR20); plat ligt het vrije deel 25 naar binnen, 0,6 hoog (was 0,3 in 3D; MR20 zegt 0,6)", () => {
     expect([LUS.vrij, LUS.lijm]).toEqual([25, 15]);
     // een wand van 2 dik en 50 hoog, de lus aan de binnenkant: van 15 onder de rand tot 25 erboven
     const wand: Blok3D = { id: "wand", code: "B", groep: "bak", min: [0, 0, 0], max: [2, 50, 100], materiaal: "karton" };
@@ -616,8 +623,9 @@ describe("27.33: de voorbeelden van HZ1–HZ4 en HZ5n, nagerekend op de code van
     expect([vast!.min[1], vast!.max[1]]).toEqual([35, 50]);
     expect(plat!.max[0] - plat!.min[0]).toBeCloseTo(25, 9);
     expect(plat!.min[1]).toBe(50);
-    // nu 0,3; HZ4 (V659) maakt er 0,6 van, na het akkoord van STOP 1: deze regel verandert dan mee, met naam en reden
-    expect(plat!.max[1] - plat!.min[1]).toBeCloseTo(0.3, 9);
+    // was 0,3; HZ4 (V659) maakt er 0,6 van, na het akkoord van STOP 1 (antwoord 8a): MR20, dubbel band
+    expect(plat!.max[1] - plat!.min[1]).toBeCloseTo(0.6, 9);
+    expect(LUS_PLAT_DIKTE).toBe(0.6);
     const mr20 = heel.split(/\r?\n/).find((x) => x.startsWith("| MR20 |")) ?? "";
     for (const x of ["de lus steekt 25 boven de rand uit en ligt plat naar binnen als de doos dicht is", "dikte 0,6, binnen MS3", "de twee uiteinden liggen 15 op de wand"]) expect(mr20, x).toContain(x);
     expect(heel.split(/\r?\n/).find((x) => x.startsWith("| MS3 |")) ?? "").toContain("1,0");
@@ -632,10 +640,11 @@ describe("27.33: de voorbeelden van HZ1–HZ4 en HZ5n, nagerekend op de code van
   // (stap C1, V670: BEKEND_090 had 9 ontwerpen, elk 1 × BC41; V276 met O-096-35 is hersteld en de lijst is leeg. De rij HZ5n
   // houdt de stand van stap B: 9, 2, 2 en 14, samen 27)
   // (stap C1, V680: BEKEND_092 had ook mat-007@klein met 12 × BC3; O-092-4 (a) is hersteld en die rij is uit de lijst)
-  it("HZ5n: de vier lijsten: 0 ontwerpen (was 9 × BC41, hersteld in stap C1), 2 (BC39 4 + 3 = 7), 1 (BC3 1; was 2 met 1 + 12 = 13, mat-007 hersteld in stap C1) en 14 (38 × BC2c: 13 modulaire met 36 en bakkentoren@standaard met 2)", () => {
+  // (stap C1, V664 (pakket P4): ook mat-034@groot met 1 × BC3 is hersteld (O-092-4 (b) met O-095-7); BEKEND_092 is leeg)
+  it("HZ5n: de vier lijsten: 0 ontwerpen (was 9 × BC41, hersteld in stap C1), 2 (BC39 4 + 3 = 7), 0 (was 2 met BC3 1 + 12 = 13; mat-007 en mat-034 hersteld in stap C1) en 14 (38 × BC2c: 13 modulaire met 36 en bakkentoren@standaard met 2)", () => {
     expect(BEKEND_090).toEqual({});
     expect(Object.values(BEKEND_091).map((b) => [b.code, b.aantal])).toEqual([["BC39", 4], ["BC39", 3]]);
-    expect(Object.values(BEKEND_092).map((b) => [b.code, b.aantal]).sort((a, b) => Number(a[1]) - Number(b[1]))).toEqual([["BC3", 1]]);
+    expect(BEKEND_092).toEqual({});
     const b094 = Object.entries(BEKEND_094);
     expect(b094).toHaveLength(14);
     for (const [, b] of b094) expect(b.code).toBe("BC2c");
@@ -643,7 +652,7 @@ describe("27.33: de voorbeelden van HZ1–HZ4 en HZ5n, nagerekend op de code van
     const oudeKaart = b094.filter(([id]) => !id.startsWith("modulair-"));
     expect(oudeKaart.map(([id, b]) => [id, b.aantal])).toEqual([["bakkentoren@standaard", 2]]);
     expect([b094.length - 1, 38 - 2]).toEqual([13, 36]);
-    expect(Object.keys(BEKEND_090).length + Object.keys(BEKEND_091).length + Object.keys(BEKEND_092).length + b094.length).toBe(27 - 9 - 1);
+    expect(Object.keys(BEKEND_090).length + Object.keys(BEKEND_091).length + Object.keys(BEKEND_092).length + b094.length).toBe(27 - 9 - 1 - 1);
     const r = rij(h2733, "HZ5n");
     for (const x of ["9 ontwerpen, elk 1 × BC41", "BC39 4 + 3 = 7", "BC3 1 + 12 = 13", "14 ontwerpen, 38 × BC2c", "13 modulaire ontwerpen met 36", "`bakkentoren@standaard` met 2", "Samen 27 regels", "stap C3", "mogen alleen dalen"]) expect(r, x).toContain(x);
     expect(rij(h2734, "V642").split("|")[3]!.trim()).toBe("9, 2, 2 en 14 ontwerpen; 8130");
@@ -696,8 +705,54 @@ describe("27.33: de voorbeelden van HZ1–HZ4 en HZ5n, nagerekend op de code van
   it.todo("HZ2 (stap C2): één commit per template, in de volgorde van klein naar groot; het getal per kaart is vooraf gemeten en vastgelegd");
   it.todo("HZ3 (stap C1, antwoord 2a): de binnenbodem van de Kraagdoos staat in de kartonstuklijst (111 × 71, t dik); INV3 geeft []");
   it.todo("HZ3 (stap C2): de blokken P1 en P3 van de Chitsu hebben de exacte maat; INV1 geeft [] bij klein en groot");
-  it.todo("HZ4 (stap C1): lusPlat staat in de kern; elk beeld dat de doos dicht toont, heeft de lussen plat, 0,6 dik, ook bij de toren (MR20; antwoord 8a)");
-  it.todo("HZ4 (stap C1): B-5: in het lijmbeeld van de lus is de lijm op de wand als arcering te zien (de lus opgetild)");
+  // (stap C1, pakket P4: de twee it.todo's van HZ4 zijn echte tests; per beeld nagerekend in tests/h27-097-lussen.test.ts)
+  it("HZ4 (stap C1; V683): lusPlat staat in de kern; elk beeld dat de doos dicht toont, heeft de lussen plat, 0,6 dik, ook bij de toren (MR20; antwoord 8a)", () => {
+    expect(existsSync("src/boxbuilder/kern/modulair/lus.ts")).toBe(true);
+    expect(existsSync("src/boxbuilder/drie-d/lus.ts")).toBe(false);
+    const toren = pasToe(voorbeeldRomp("torenDeksel"), { soort: "bak" }, "laag2~0.0.0") as Ontwerp;
+    for (const o of [voorbeeld("naaidoos"), toren]) {
+      const r = berekenTemplate(o);
+      const staand = standVan(r, 0).filter((b) => b.groep === GROEP_LUS);
+      expect(staand).toHaveLength(2);
+      const dicht = doosDicht(o, r, standVan(r, 0));
+      const lussen = dicht.filter((b) => b.groep === GROEP_LUS);
+      expect(lussen.map((b) => b.id)).toEqual(staand.flatMap((b) => [`${b.id}:vast`, `${b.id}:plat`]));
+      for (const l of lussen.filter((b) => b.id.endsWith(":plat"))) {
+        const wand = dicht.find((b) => b.id === l.volgt)!;
+        expect([l.min[1] - wand.max[1], l.max[1] - wand.max[1]].map((x) => Math.round(x * 10) / 10)).toEqual([0, 0.6]);
+        // niets van de platte lus zit in karton (zij stak door de klep of het deksel)
+        expect(dicht.filter((b) => b.materiaal === "karton" && b.min.every((v, i) => v < l.max[i]! - 1e-6 && b.max[i]! > l.min[i]! + 1e-6)).map((b) => b.id)).toEqual([]);
+      }
+    }
+    // de vier plaatsen van V659 roepen dezelfde functie aan
+    for (const [pad, tekst] of [["src/boxbuilder/kern/instructie/overig.ts", "doosDicht(c.o, c.r, standVan(c.r, 0, [...w, ...ook]))"], ["src/boxbuilder/kern/instructie/samenvoegen.ts", 'if (s.id === "dekselPassen") [dicht, rest] = [doosDicht('], ["src/boxbuilder/pdf/handleiding.ts", "const dicht = doosDicht(ontwerp, r, standVan(r, 0, werkstuk));"], ["src/boxbuilder/pdf/handleiding08.ts", "const blokken = doosDicht(o, r, standVan(r, 0, werkstukBlokken(r)));"]] as const) expect(readFileSync(pad, "utf8"), pad).toContain(tekst);
+    const c = rij(h2734, "V683").split("|").map((x) => x.trim());
+    expect(c[2]).toMatch(/^Stap C1; voorlopig\. O-096-38 met PH-095-18 en V37 \(antwoord 8a; V659\)\. \*\*/);
+    for (const x of ["`kern/modulair/lus.ts`", "25 naar binnen en 0,6 hoog op de rand (MR20)", '"Klaar: de doos dicht"', '"Deksel passen"', "het voorblad", "op elk stapblad", "alleen plat als iets de doos sluit", "De basis toren", "omgevouwen op de rand", "de controle is niet ruimer"]) expect(c[2], x).toContain(x);
+    expect([c[3], c[4]]).toEqual(["0,6 hoog, 25 naar binnen; 2 blokken per lus; 3 referenties (Naaidoos, Sieradendoos, Bak in bak)", "MR20, MS3; V37, V595, V659"]);
+  });
+  it("HZ4 (stap C1; V684): B-5: in het lijmbeeld van de lus is de lijm op de wand als arcering te zien (de lus opgetild)", () => {
+    const o = voorbeeld("naaidoos");
+    const { model } = maakBeeldmodel(o, berekenTemplate(o));
+    const lijm = model.stappen.find((s) => s.id.endsWith(".lussen"))!.beelden.filter((b) => b.soort === "lijmen");
+    expect(lijm).toHaveLength(2);
+    for (const b of lijm) {
+      const lusDeel = b.delen.find((d) => d.rol === "actie")!.blok;
+      const wand = b.delen.find((d) => d.rol === "gastheer")!.blok;
+      // de lijm: 15 hoog onder de rand, op de wand; de lus hangt er 5 boven (20 opgetild)
+      const ys = b.lijm!.flatMap((l) => l.punten!.map((q) => q[1]));
+      expect([Math.min(...ys) - wand.max[1], Math.max(...ys) - wand.max[1]]).toEqual([-LUS.lijm, 0]);
+      expect(lusDeel.min[1] - wand.max[1]).toBeCloseTo(5, 9);
+      expect(b.symbolen.some((s) => s.soort === "lijm")).toBe(true);
+      // geen loep erbij en geen nieuw teken (W17): geen eigen loeppunten, de pijl is een gewone rechte pijl
+      expect(b.loepPunten).toBeUndefined();
+      expect(b.pijlen.map((q) => q.soort)).toEqual(["recht"]);
+    }
+    const c = rij(h2734, "V684").split("|").map((x) => x.trim());
+    expect(c[2]).toMatch(/^Stap C1; voorlopig\. B-5 \(antwoord 8a; V660\)\. \*\*/);
+    for (const x of ["20 opgetild", "5 boven de rand", "als arcering te zien (N40)", "wijst recht omlaag", "Er komt geen loep bij en geen nieuw teken"]) expect(c[2], x).toContain(x);
+    expect([c[3], c[4]]).toEqual(["20 opgetild; 5 boven de rand; 15 lijm; 2 lijmbeelden per losse bak met lussen", "N40, MR20; V660"]);
+  });
   it.todo("HZ2 (stap C1, antwoord 3a): het vangnet van de camera geldt voor elke template in de lijst HERZIEN; de ene BC2c van de Bakkentoren is hersteld");
   it.todo("HZ5n (stap C1 en C3): BEKEND_090, BEKEND_091, BEKEND_092 en BEKEND_094 zijn leeg; de twee nullijnen zijn niet gestegen");
 });

@@ -291,7 +291,9 @@ describe("O-092-4 (a), V680: mat-007 in de maat klein (een lade van 4 dik met ee
     const lade = mat007.r.blokken.filter((b) => b.groep === "lade" && !b.prisma && /^LV/.test(b.id));
     expect(Math.min(...lade.map((b) => Math.min(...b.max.map((m, i) => m - b.min[i]!))))).toBe(4);
   });
-  it("BEKEND_092 is korter: alleen mat-034 staat er nog (O-092-4 (b))", () => {
-    expect(Object.keys(BEKEND_092)).toEqual(["modulair-mat-034@groot"]);
+  // (pakket P4, V664: ook mat-034 is hersteld (O-092-4 (b)); deze test eiste "alleen mat-034 staat er nog")
+  it("BEKEND_092 noemt mat-007 niet meer (de lijst is leeg sinds O-092-4 (b), tests/h27-097-lussen.test.ts)", () => {
+    expect(Object.keys(BEKEND_092)).not.toContain("modulair-mat-007@klein");
+    expect(Object.keys(BEKEND_092)).toEqual([]);
   });
 });

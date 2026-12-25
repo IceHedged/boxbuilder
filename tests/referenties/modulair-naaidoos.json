@@ -1416,7 +1416,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["K1", "K2", "K3", "A", "B1", "C1", "B2", "C2", "SK1", "ST1a", "ST1b", "MA1", "MB1a", "MC1a", "MB1b", "MC1b", "lus.MB1a", "lus.MB1b", "K1-K2.buiten:K1", "K1-K2.buiten:K2", "K2-K3.buiten:K2", "K2-K3.buiten:K3", "K1-K2.binnen:K1", "K1-K2.binnen:K2", "K2-K3.binnen:K2", "K2-K3.binnen:K3"]
+      "rest": ["K1", "K2", "K3", "A", "B1", "C1", "B2", "C2", "SK1", "ST1a", "ST1b", "MA1", "MB1a", "MC1a", "MB1b", "MC1b", "lus.MB1a:vast", "lus.MB1a:plat", "lus.MB1b:vast", "lus.MB1b:plat", "K1-K2.buiten:K1", "K1-K2.buiten:K2", "K2-K3.buiten:K2", "K2-K3.buiten:K3", "K1-K2.binnen:K1", "K1-K2.binnen:K2", "K2-K3.binnen:K2", "K2-K3.binnen:K3"]
      }
     },
     {
@@ -1434,7 +1434,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "db0f522bc2ceffb9",
+  "hash": "c526c7ead9929258",
   "stappen": 18,
   "beelden": 73,
   "fouten": []
