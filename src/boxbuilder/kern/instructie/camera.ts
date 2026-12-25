@@ -942,6 +942,20 @@ const SNEDE_VERGROTING = 6;
 
 export function zetLoep(b: Beeld): void {
   const s = b.schaal ?? 1;
+  // V637 (1) (0.9.6, stap G, tweede lezing van de blinde lezer, G-10): dit beeld wil geen loep (het bord van een etiketvak
+  // dat voor de wand hangt: de loep toonde het bord groter, zonder maat, en bedekte de hoek waar de maat begint)
+  // BC7, SH3e gaat voor: is het bord op papier een klein detail (korte zijde < 8 mm en het hele deel past in de loep) of
+  // is de hoofdmaat op papier korter dan 8 mm, dan houdt het beeld zijn loep en vervalt de vlag (de maten met `toon`
+  // staan dan ook in het beeld zelf, V636 (2))
+  if (b.zonderLoep) {
+    const pts = veelhoekenVan(b).filter((v) => v.actie).map((v) => inCamera(v, b.camera)).flatMap((v) => v.punten.map(projecteer));
+    const zijde = [Math.max(...pts.map((p) => p.x)) - Math.min(...pts.map((p) => p.x)), Math.max(...pts.map((p) => p.y)) - Math.min(...pts.map((p) => p.y))];
+    const kleinDeel = pts.length > 0 && Math.min(...zijde) * s < 8 && Math.max(...zijde) * s <= LOEP_DEEL;
+    const hoofdmaat = b.maten.find((x) => x.hoofd);
+    const kleineMaat = hoofdmaat !== undefined && hoofdmaat.waarde > 0 && hoofdmaat.waarde * s < 8;
+    if (!kleinDeel && !kleineMaat) return;
+    delete b.zonderLoep;
+  }
   // H27.31, ZN4, V624 (0.9.6): de inzet "doorsnede" staat in de cirkel van de loep. Het cirkeltje (straal 2,5 mm op papier)
   // staat op het actiedeel dat op papier het meest rechts ligt: daar staat de cirkel, zo kruist de lijn het minst.
   if (b.inzet === "doorsnede") {
@@ -1064,6 +1078,20 @@ export function zetLoep(b: Beeld): void {
   const nodig = Math.ceil(8 / Math.max(klein * s, 1e-6) - 1e-9);
   const past = lang > 0 ? Math.floor(LOEP_RUIMTE / (lang * s) + 1e-9) : LOEP_MAX;
   let vergroting = Math.max(2, Math.min(nodig, past, grens, b.loepMax ?? LOEP_MAX), b.loepMin ?? 0);
+  // V637 (2): het beeld wijst zelf het midden van de loep aan (de snede van een lusje). BC25 gaat voor: toont de loep
+  // daar geen actiedeel (2 mm op papier in de loep; een kleine tekening op een grote schaal), dan schuift het midden in
+  // acht stappen terug naar het gewone midden, tot het actiedeel in de loep staat
+  if (b.loepMidden) {
+    const [van, naar, straal, marge] = [b.loepMidden, midden, LOEP_STRAAL / (vergroting * s), 2 / (vergroting * s)];
+    const actie = veelhoekenVan(b).filter((v) => v.actie).map((v) => inCamera(v, b.camera).punten.map(projecteer));
+    for (let k = 0; k <= 8; k++) {
+      const p: Vec3 = [van[0] + ((naar[0] - van[0]) * k) / 8, van[1] + ((naar[1] - van[1]) * k) / 8, van[2] + ((naar[2] - van[2]) * k) / 8];
+      const c = projecteer(matPunt(KIJK_MAT[b.camera], p));
+      if (k < 8 && !actie.some((v) => afstandTotVeelhoek(c, v) <= straal - marge)) continue;
+      midden = p;
+      break;
+    }
+  }
   // HS24 (bouwplan 0.8.8, blinde lezer K-2): de stip op een magneet is in de loep ten minste 2 mm op papier
   const midden0 = midden;
   for (const d of b.delen) {

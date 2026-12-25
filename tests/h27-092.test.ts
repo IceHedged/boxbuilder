@@ -131,8 +131,8 @@ describe("27.23: DI, de voorbeelden rekenen na", () => {
     // ronde 0.9.3 (versie 0.9.4): de reeks modulair-vv en de kaart vrijeVorm; ronde 0.9.4 (versie 0.9.5, MT53, V456): de
     // reeks modulair-lade-NNN en de kaart ladekastje (MT55); stap G (V490): modulair-lade-vierkant-… (matrix095Vierkant)
     // ronde 0.9.5 (versie 0.9.6, V611, V612): de reeksen modulair-vorm en modulair-vormdoos en de vier kaarten (MT55);
-    // stap G (V630): de drie ontwerpen modulair-vormzwenk
-    const nieuw096 = (id: string) => /^modulair-(vorm-\d|vormdoos-\d|vormzwenk-\d|(toren|ladetoren|zwenkdoos|sierdoos)[@.])/.test(id);
+    // stap G (V630): de drie ontwerpen modulair-vormzwenk; (V633): de twee ontwerpen modulair-vormklep
+    const nieuw096 = (id: string) => /^modulair-(vorm-\d|vormdoos-\d|vormzwenk-\d|vormklep-\d|(toren|ladetoren|zwenkdoos|sierdoos)[@.])/.test(id);
     const nieuw = (id: string) => id.startsWith("modulair-mat-") || id.includes("materiaal") || /^modulair-(ddw|wand)-/.test(id) || id.includes("dekDeurWand") || /^modulair-vv-/.test(id) || id.includes("vrijeVorm") || /^modulair-lade-(\d{3}@|vierkant-)/.test(id) || id.includes("ladekastje") || nieuw096(id);
     const n = Object.keys((hash as { hashes?: Record<string, unknown> }).hashes ?? hash).filter((id) => !nieuw(id)).length;
     expect(rij(h2723, "DI6")).toContain(`de ${n} ontwerpen van de matrix`);

@@ -14,7 +14,7 @@
 // Zuivere functies, geen DOM.
 import { waarde, type Ontwerp, type Parameter } from "../ontwerp";
 import { berekenTemplate, type TemplateResultaat } from "../templates";
-import type { Blok3D } from "../ruimte";
+import type { Blok3D, Scharnier } from "../ruimte";
 import { verplaats } from "../instructie/geometrie";
 import { GROEP_LUS, type RompDeel } from "./module/gedeeld";
 import { BASIS } from "./basis";
@@ -108,7 +108,11 @@ export function losseRompen(o: Ontwerp, r: TemplateResultaat): LosseRomp[] {
     const los = berekenTemplate(ontwerp);
     // LO1, V597: wat alleen het geheel van een vlak weet (de hoek met het scharnier onder het papier)
     const bekleding = d.vlakExtra ? los.bekleding.map((v) => (d.vlakExtra![v.id] ? { ...v, extra: { ...(v.extra ?? {}), ...d.vlakExtra![v.id] } } : v)) : los.bekleding;
-    return { ...d, ontwerp, r: d.vlakExtra ? { ...los, bekleding } : los };
+    // V633 (O-096-61): een klep die in het geheel tot de wand opengaat (`metKlepTegenWand`), doet dat ook in de losse doos
+    const hoek = new Map((r.scharnieren ?? []).filter((s) => s.module).map((s) => [s.id, Math.abs(s.hoek)]));
+    const anders = (s: Scharnier) => s.module && hoek.has(d.voor + s.id) && Math.abs(hoek.get(d.voor + s.id)! - Math.abs(s.hoek)) > 1e-9;
+    const scharnieren = los.scharnieren?.some(anders) ? los.scharnieren.map((s) => (anders(s) ? { ...s, hoek: Math.sign(s.hoek || 1) * hoek.get(d.voor + s.id)! } : s)) : undefined;
+    return { ...d, ontwerp, r: d.vlakExtra || scharnieren ? { ...los, bekleding, ...(scharnieren ? { scharnieren } : {}) } : los };
   });
   GEHEUGEN.set(r, uit);
   return uit;

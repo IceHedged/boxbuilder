@@ -15,7 +15,7 @@ import { invarianten } from "../src/boxbuilder/kern/invarianten";
 import { legeRuimte } from "../src/boxbuilder/kern/modulair/boom";
 import { kleppenOnderRand } from "../src/boxbuilder/kern/modulair/klep-wand";
 import { ladetorenFouten } from "../src/boxbuilder/kern/modulair/ladetoren";
-import { botsRegels, celVanBlok, kernMeldingenVan } from "../src/boxbuilder/kern/modulair/romp-bediening";
+import { botsRegels, celVanBlok, kernMeldingenVan, rompNaam } from "../src/boxbuilder/kern/modulair/romp-bediening";
 import { schuiven } from "../src/boxbuilder/kern/modulair/schuiven";
 import { torenFouten } from "../src/boxbuilder/kern/modulair/toren";
 import { ZWENK_LINKS, ZWENK_RECHTS } from "../src/boxbuilder/kern/modulair/rompen";
@@ -190,32 +190,41 @@ describe("V631 (7b): een klep onder de rand die naar een wand scharniert, in de 
     ["de toren, bak 2", TOREN, "laag2~", "box.romp.laag"],
     ["de ladetoren, de linker romp", LT, "", "box.romp.links"],
     ["de ladetoren, de rechter romp", LT, "rompRechts~", "box.romp.rechts"],
-  ] as [string, Ontwerp, string, string][])("%s: toegestaan; KB5 meldt de botsing met de reden klepWand, één regel per klep", (_, basis, voor, romp) => {
+  ] as [string, Ontwerp, string, string][])("%s: toegestaan; V633: de klep gaat open tot de wand (gemeten, geen 100°), KB5 blijft leeg en de kern meldt klep-wand", (_, basis, voor, romp) => {
     const cel = `${voor}0.0.0/0.0.0`;
     for (const kant of ["voor", "achter", "links"] as const) {
       const o = eigen(basis, voor, kant);
       expect([...torenFouten(o), ...ladetorenFouten(o)], kant).toEqual([]);
       expect(kleppenOnderRand(o).map((k) => [k.pad, k.kant]), kant).toEqual([[cel, kant]]);
       const r = berekenTemplate(o);
-      const kb = kb5Van(r)!;
-      // V573 (3): de klep ligt voorbij rechtop 2 in de wand, bij meer dan 90 % van haar hoek
-      expect(kb.length, kant).toBeGreaterThan(0);
-      expect(Math.max(...kb.map((b) => b.diep)), kant).toBe(2);
-      expect(kb.every((b) => b.bij > 0.9), kant).toBe(true);
-      const uit = botsRegels(o, r, kb);
-      expect(uit.map((x) => [x.reden, x.diep, x.cel]), kant).toEqual([["klepWand", 2, cel]]);
-      expect([uit[0]!.a.romp?.sleutel, uit[0]!.b.romp?.sleutel], kant).toContain(romp);
-      expect([uit[0]!.a.code, uit[0]!.b.code].some((c) => c.startsWith("KL1")), kant).toBe(true);
+      // V573 (3): tot 100° lag de klep 2 in de wand. V633 (O-096-61): zij stopt 1° vóór de wand, ten minste rechtop
+      const s = r.scharnieren!.find((x) => x.id === `${voor}klep.0.0.0/0.0.0`)!;
+      const graden = (Math.abs(s.hoek) * 180) / Math.PI;
+      expect(graden, kant).toBeGreaterThanOrEqual(90 - 1e-9);
+      expect(graden, kant).toBeLessThan(95);
+      expect(kb5Van(r), kant).toEqual([]);
+      expect(invarianten(r), kant).toEqual([]);
+      expect(botsRegels(o, r, kb5Van(r) ?? []), kant).toEqual([]);
+      const meld = r.meldingen.filter((m) => m.code === "klep-wand");
+      expect(meld.map((m) => [m.waarden?.vol, m.rompen?.length]), kant).toEqual([[100, 1]]);
+      expect(meld[0]!.waarden!.hoek, kant).toBeCloseTo(graden, 6);
+      expect(String(meld[0]!.waarden!.code), kant).toMatch(/^KL1/);
+      expect(rompNaam(o, meld[0]!.rompen![0]!).sleutel, kant).toBe(romp);
     }
-    // naar het schot (rechts) kan de klep open: geen botsing, geen melding
+    // naar het schot (rechts) kan de klep open: geen botsing, geen melding, tot 100°
     const vrij = eigen(basis, voor, "rechts");
     expect(kleppenOnderRand(vrij)).toEqual([]);
     expect(regels(vrij)).toEqual([]);
+    const rv = berekenTemplate(vrij);
+    expect(rv.meldingen.filter((m) => m.code === "klep-wand")).toEqual([]);
+    expect(rv.scharnieren!.filter((x) => x.module).map((x) => Math.round((Math.abs(x.hoek) * 180) / Math.PI))).toEqual([100]);
   });
 
-  it("ook in een losse bak onder een hoger niveau (de wand en de speling van die bak zijn te weinig)", () => {
+  it("ook in een losse bak onder een hoger niveau (de wand en de speling van die bak zijn te weinig): V633, tot de wand", () => {
     const o = doe(LT, [N("0.0.0"), BAK("0.0.0"), dek("klep", "0.0.0/0.0.0", "achter")]);
-    expect(regels(o).map((x) => [x.reden, x.cel])).toEqual([["klepWand", "0.0.0/0.0.0"]]);
+    expect(regels(o)).toEqual([]);
+    const r = berekenTemplate(o);
+    expect(r.meldingen.filter((m) => m.code === "klep-wand").map((m) => m.waarden)).toEqual([{ code: "KL1", hoek: 91.7, vol: 100 }]);
   });
 
   it("de toren: de regels van de botsingscontrole komen er zonder fout (een torenbak heeft geen Li, Wi en Hi: die van TO1)", () => {
@@ -236,12 +245,25 @@ describe("V631 (7b): een klep onder de rand die naar een wand scharniert, in de 
   it("de zwenkniveaus weigeren zo'n klep nog steeds (V567 (4)); uit een bestand krijgt de botsing dezelfde reden", () => {
     const hoog = doe(ZD, [[{ soort: "zwenk", hb: 60 }, ""]]);
     expect(code(hoog, [N("0.0.0"), vak("0.0.0"), dek("klep", "0.0.0/0.0.0", "links")])).toBe("zwenkKlepWand");
+    // V633 geldt alleen in de toren en de ladetoren: uit een bestand draait de klep van de zwenkdoos tot 100° en meldt KB5
+    // de botsing met de reden klepWand (2 mm, bij meer dan 90 % van haar hoek)
+    const o = uitBestand("bak", [N("0.0.0"), vak("0.0.0"), dek("klep", "0.0.0/0.0.0", "voor")], hoog);
+    const r = berekenTemplate(o);
+    expect(r.meldingen.map((m) => m.code)).toEqual(["zwenk-zwenkKlepWand"]);
+    expect(r.scharnieren!.filter((x) => x.module).map((x) => Math.round((x.hoek * 180) / Math.PI))).toEqual([100]);
+    const wand = regels(o).filter((x) => x.reden === "klepWand");
+    expect(wand.map((x) => [x.diep, x.cel, x.bij > 0.9])).toEqual([[2, "0.0.0/0.0.0", true]]);
   });
 
   it("de teksten: reden en remedie, in nl en en", () => {
     for (const t of teksten) for (const veld of ["{a}", "{b}", "{diep}", "{bij}"]) expect(t["box.melding.botsingKlepWand"]).toContain(veld);
     expect(nl["box.melding.botsingKlepWand"]).toBe(
       "{a} en {b} botsen als de klep opengaat ({diep} mm, bij {bij} % van de beweging). De klep ligt onder de rand en scharniert tegen de wand: zij kan niet helemaal open. Kies een scharnierkant die niet tegen de wand ligt, of zet de klep op het bovenste niveau.",
+    );
+    // V633: de melding van de kern (de toren en de ladetoren): wat er gebeurt, met de gemeten hoek
+    for (const t of teksten) for (const veld of ["{code}", "{hoek}", "{vol}"]) expect(t["melding.klep-wand"]).toContain(veld);
+    expect(nl["melding.klep-wand"]).toBe(
+      "Klep {code} ligt onder de rand en scharniert tegen de wand: zij kan niet helemaal open (tot {hoek}°, niet tot {vol}°). Kies een scharnierkant die niet tegen de wand ligt, of zet de klep op het bovenste niveau.",
     );
   });
 });
@@ -270,8 +292,9 @@ describe("V630, V631: de ontwerpen van de UI-test (tests/fixtures/0.9.6/meldinge
       "meldingen-ladetoren-frontplaat": [["ladetoren-ladetorenFrontplaat"], []],
       "meldingen-ladetoren-lipje": [["ladetoren-ladetorenLipje", "ladetoren-ladetorenLipje"], []],
       "meldingen-zwenk-losse-bak": [["zwenk-zwenkLosseBak"], []],
-      "meldingen-toren-klep-wand": [[], ["klepWand"]],
-      "meldingen-ladetoren-klep-wand": [[], ["klepWand"]],
+      // V633 (O-096-61): de klep stopt vóór de wand: geen botsing meer, wel de melding van de kern
+      "meldingen-toren-klep-wand": [["klep-wand"], []],
+      "meldingen-ladetoren-klep-wand": [["klep-wand"], []],
     };
     expect([r.meldingen.map((m) => m.code), uit.map((x) => x.reden)]).toEqual(verwacht[naam]);
   });

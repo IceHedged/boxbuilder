@@ -19,6 +19,8 @@ const OVERLAP = 5;
 const LIJM = 6;
 /** De afstand waarop een deel boven of voor zijn plaats hangt. */
 const VER = 30;
+/** V637 (1): zo veel verder dan 1,6 keer zijn eigen hoogte hangt het bord van een etiketvak voor de wand, bij "houd … los voor". */
+export const PLAATS_VRIJ = 8;
 
 type As = 0 | 1 | 2;
 const dunsteAs = (b: Blok3D): As => {
@@ -77,7 +79,12 @@ export function etiketvakPlakken(c: ReceptContext): Beeld[] {
   const naast = (l: Blok3D[]) => verplaats(l, d === 0 && naar > 0 ? [wacht.min[0] - 20 - ha.max[0], wacht.min[1] - ha.min[1], 0] : [wacht.max[0] + 20 - ha.min[0], wacht.min[1] - ha.min[1], 0]);
   const doel = wand.flatMap((b) => { const index = zijvlakMet(b, weg); return index === undefined ? [] : [{ blok: b.id, index }]; });
   actie.forEach((b, i) => {
-    const voor = verplaats([b], maal(weg, VER));
+    // V637 (1) (0.9.6, stap G, tweede lezing van de blinde lezer, G-10; SI3, V606): het bord hing 30 voor de wand en lag op
+    // papier over zijn eigen plaats: de maten "van links" en "van onder" eindigden midden in het bord (de lezer las de
+    // 2 mm van onder niet als de plaats). Het bord hangt nu 1,6 keer zijn hoogte plus 8 voor de wand (ten minste 30):
+    // op papier ligt het dan onder zijn plaats. De plaats staat gestreept op de wand, en de maten lopen naar die omtrek.
+    const ver = Math.max(VER, 1.6 * (b.max[1] - b.min[1]) + PLAATS_VRIJ);
+    const voor = verplaats([b], maal(weg, ver));
     const a = uit.voeg({
       soort: "controleren",
       zin: zin("beeld.etiketvakPlaats", { code, op, x: g(maten[i]!.x), y: g(maten[i]!.y) }),
@@ -91,12 +98,22 @@ export function etiketvakPlakken(c: ReceptContext): Beeld[] {
     hoek[langs] = linksLaag ? b.min[langs] : b.max[langs];
     const rand: Vec3 = [...hoek];
     rand[langs] = linksLaag ? h.min[langs] : h.max[langs];
-    if (maten[i]!.x > 0.05) a.maten.push({ van: rand, naar: hoek, waarde: Math.round(maten[i]!.x * 10) / 10, naam: "x", hoofd: true });
-    const voet: Vec3 = [...hoek];
+    // V637 (1): de maat van links staat boven de plaats (aan de bovenrand, naar boven uitgezet): onder hangt het bord
+    const omhoog: Vec3 = [0, b.max[1] - b.min[1], 0];
+    if (maten[i]!.x > 0.05) a.maten.push({ van: plus(rand, omhoog), naar: plus(hoek, omhoog), waarde: Math.round(maten[i]!.x * 10) / 10, naam: "x", hoofd: true, toon: true, opzij: [0, 1, 0] });
+    // V637 (1): de maat van onder staat aan de andere kant van de plaats dan de maat van links: daar hangt het bord er op
+    // papier niet voor
+    const ver2: Vec3 = [...hoek];
+    ver2[langs] = linksLaag ? b.max[langs] : b.min[langs];
+    const voet: Vec3 = [...ver2];
     voet[1] = h.min[1];
-    if (maten[i]!.y > 0.05) a.maten.push({ van: voet, naar: hoek, waarde: Math.round(maten[i]!.y * 10) / 10, naam: "y" });
+    if (maten[i]!.y > 0.05) a.maten.push({ van: voet, naar: ver2, waarde: Math.round(maten[i]!.y * 10) / 10, naam: "y", toon: true }); // (V636 (2): ook een lage plaats staat in het beeld)
     a.doel = doel;
-    beweeg(a, voor, [b], maal(weg, -1));
+    beweeg(a, voor, [b], maal(weg, -1), ver);
+    // V637 (1): de plaats van het bord op de wand: vier gestreepte lijnen (BT7: een richtlijn, geen nieuw teken, W17)
+    const plaats = langs === 0 ? rechthoek(d, vlakH, [b.min[0], b.max[0]], [b.min[1], b.max[1]]) : rechthoek(d, vlakH, [b.min[1], b.max[1]], [b.min[2], b.max[2]]);
+    a.richtlijnen.push(...plaats.map((p, j) => ({ van: p, naar: plaats[(j + 1) % 4]! })));
+    a.zonderLoep = true;
     a.kijkOp = weg;
     a.kiesZicht = true;
   });
@@ -139,8 +156,8 @@ export function etiketvakPlakken(c: ReceptContext): Beeld[] {
   e.kijkOp = [...weg];
   e.kiesZicht = true;
   return uit.lijst;
-  function beweeg(x: Beeld, van: Blok3D[], tot: Blok3D[], r: Vec3) {
-    x.beweging = { actie: tot.map((z) => z.id), richting: r, afstand: VER, begin: middenVan(van), eind: middenVan(tot) };
+  function beweeg(x: Beeld, van: Blok3D[], tot: Blok3D[], r: Vec3, afstand = VER) {
+    x.beweging = { actie: tot.map((z) => z.id), richting: r, afstand, begin: middenVan(van), eind: middenVan(tot) };
     van.forEach((z, i) => {
       // (de pijl begint aan de onderrand van het bord, naast het venster)
       const p = middenVan([z]);
@@ -279,7 +296,7 @@ export function vullingBeelden(uit: Beelden, actie: Blok3D[], rest: Blok3D[]): B
   a.doel = vlakken;
   const eerste = vrij.at(-1);
   if (eerste) a.maten.push({ van: eerste.van, naar: eerste.naar, waarde: VULLING.rand, naam: "a", hoofd: true });
-  if (scharnier) a.maten.push({ van: scharnier.van, naar: scharnier.naar, waarde: VULLING.scharnier, naam: "b" });
+  if (scharnier) a.maten.push({ van: scharnier.van, naar: scharnier.naar, waarde: VULLING.scharnier, naam: "b", toon: true }); // (V636 (2): de 10 mm van het scharnier stond alleen in de zin)
   const hoog = 20;
   const b = uit.voeg({
     soort: "plaatsen",

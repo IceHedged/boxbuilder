@@ -164,3 +164,10 @@ export function kantelPijl(h: { min: readonly number[]; max: readonly number[] }
   const achter: Vec3 = [c[0]! - open[0]! * (half + 0.5 * H), h.min[1]! + 0.3 * H, c[2]! - open[2]! * (half + 0.5 * H)];
   return rechtop ? { soort: "draai", van: achter, naar: voor, tekst: "90°" } : { soort: "draai", van: voor, naar: achter, tekst: "90°" };
 }
+
+/**
+ * V636 (0.9.6, stap G, blinde lezer): is dit een nieuwe vorm van 0.9.6: de toren, de zwenkdoos of de ladetoren, of een
+ * losse romp daarvan (RP5: `losUit`)? Herstel na de blinde lezer in een recept dat ook een gewone doos bouwt, geldt alleen
+ * hier: een doos met één romp houdt haar uitvoer (G22).
+ */
+export const nieuweVorm096 = (c: Pick<ReceptContext, "o" | "r">): boolean => !!c.o.modulair?.losUit || !!c.r.modulair?.zwenk || !!c.r.modulair?.ladetoren || !!c.r.modulair?.toren;

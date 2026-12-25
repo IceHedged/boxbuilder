@@ -36,7 +36,7 @@ import { vouwkartonVan } from "../vouwkarton";
 import { inzetPlaatsen, inzetStap, inzetVan, kleurVan, vouwkartonKleur } from "./inzet";
 import { eenKeerOpTafel, kartonSnijden, klaar, lusjeStap, scharnierStap, sluitingStap } from "./overig";
 import { binnenpapierNaDrogen, boogPapierNaBekleden, gatPapierNaBekleden, openingenInKarton } from "./opening";
-import { Beelden, delenVan, g, kantelPijl, naamOpTekening, zin, type Recept, type ReceptContext } from "./recept";
+import { Beelden, delenVan, g, kantelPijl, naamOpTekening, nieuweVorm096, zin, type Recept, type ReceptContext } from "./recept";
 import { metWatVastzit, velOpTafel } from "./geheel";
 import { klepStand } from "./bekleden";
 import { samenvoegen } from "./samenvoegen";
@@ -610,11 +610,15 @@ function klepstopNotities(c: ReceptContext, vlakId: string | undefined, einden?:
 function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
   const s = c.stap;
   const r0 = c.r;
-  const codes = s.soort === "karton" ? s.codes : s.bouw;
+  // LO1, V628, V635 (0.9.6; O-096-69 (1)): een stap die alleen de platen van haar eigen vlak bekleedt (`aantalVlak`: de
+  // ladeplanken, de bovenplaat), noemt het karton van dat vlak met dat aantal: niet alle platen van het onderdeel in de
+  // eerste stap en geen in de tweede
+  const eigenVlak = s.soort === "bekleed" && s.aantalVlak !== undefined && s.vlak !== undefined ? new Set((c.vlakken.find((v) => v.id === s.vlak)?.blokken ?? []).map((b) => c.alle.find((x) => x.id === b.id)?.code)) : undefined;
+  const codes = eigenVlak ? s.codes.filter((x) => eigenVlak.has(x)) : s.soort === "karton" ? s.codes : s.bouw;
   // H27.23, DI4, V314 (blinde lezer 0.9.2, G-1): een deel met een eigen dikte noemt haar ("3 mm dik")
   const karton = c.r.karton
     .filter((d) => codes.includes(d.code) && d.aantal > 0)
-    .map((d) => ({ code: d.code, naam: { sleutel: d.naam ?? `deel.${c.r.template}.${d.code}`, sleutels: {} } as Tekst, aantal: s.delen?.[d.code]?.length ?? d.aantal, maat: `${String(d.lengte).replace(".", ",")} × ${String(d.breedte).replace(".", ",")}`, ...(d.dikte !== undefined && d.dikte !== (c.o.instellingen.t ?? standaardInstellingen.t) ? { dikte: d.dikte } : {}) }));
+    .map((d) => ({ code: d.code, naam: { sleutel: d.naam ?? `deel.${c.r.template}.${d.code}`, sleutels: {} } as Tekst, aantal: eigenVlak ? s.aantalVlak! : (s.delen?.[d.code]?.length ?? d.aantal), maat: `${String(d.lengte).replace(".", ",")} × ${String(d.breedte).replace(".", ",")}`, ...(d.dikte !== undefined && d.dikte !== (c.o.instellingen.t ?? standaardInstellingen.t) ? { dikte: d.dikte } : {}) }));
   const uitPapier: Nodig["papier"] = [];
   // H27.23, TG2 (V308): het kraftpapier staat onder Hulpmiddelen (niet in de papierlijst): "Kraftpapier 194 × 124"
   const kraft = s.kraft && s.vlak ? papier.flatMap((x) => x.keuzes).find((k) => k.laag === (c.vlakken.find((v) => v.id === s.vlak)?.extra?.laag ?? s.vlak))?.optie.delen[0] : undefined;
@@ -635,7 +639,12 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"]): Nodig {
     // W10 (STOP 2): het linnen van deze stap één keer: de stroken vervangen het vel van het scharniervlak
     if (l && stroken.length) {
       for (let i = uitPapier.length - 1; i >= 0; i--) if (uitPapier[i]!.linnen) uitPapier.splice(i, 1);
-      uitPapier.push({ naam: l.naam, kleur: l.kleur, codes: stroken.map((x) => x.platen.map((id) => plaatCode(c.r, c.alle, id)).join("–")), linnen: true, ...(maten.length ? { maat: maten.join(", ") } : {}) });
+      const codeVan = (x: (typeof stroken)[number]) => x.platen.map((id) => plaatCode(c.r, c.alle, id)).join("–");
+      // V636 (7) (0.9.6, stap G, blinde lezer G-7; LO1, V597): stroken van twee maten (de buiten- en de binnenstrook van de
+      // ladetoren) stonden op één regel, de namen en dan de maten: de lezer wist niet welke maat bij welke naad hoort.
+      // In de nieuwe vormen een regel per maat. Andere dozen: zoals het was (G22)
+      if (maten.length > 1 && nieuweVorm096(c)) for (const maat of maten) uitPapier.push({ naam: l.naam, kleur: l.kleur, codes: stroken.filter((x) => `${g(x.breedte)} × ${g(x.lengte)}` === maat).map(codeVan), linnen: true, maat });
+      else uitPapier.push({ naam: l.naam, kleur: l.kleur, codes: stroken.map(codeVan), linnen: true, ...(maten.length ? { maat: maten.join(", ") } : {}) });
     }
   }
   // H27.31, SI2, V607 (0.9.6): de stroken voor de voetjes, uit een rest van het papier van de buitenkant

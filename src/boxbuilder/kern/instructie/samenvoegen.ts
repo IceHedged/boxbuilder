@@ -11,7 +11,7 @@ import { vlakkenVan } from "../zicht";
 import { SCHOT_FLAP } from "../bekleding/vormen";
 import type { Beeld, BeeldMaat, BeeldPapier } from "./handeling";
 import { afstandVan, baanVrij, contactVlakken, dot, maal, middenVan, plus, verplaats, voorPunt, vrijeBaan, type Contact } from "./geometrie";
-import { Beelden, delenVan, g, herzien, opsomming, richtlijnen, zin, zin as zinR, type ReceptContext } from "./recept";
+import { Beelden, delenVan, g, herzien, nieuweVorm096, opsomming, richtlijnen, zin, zin as zinR, type ReceptContext } from "./recept";
 import { bekleden } from "./bekleden";
 import { scharnierBeelden } from "./scharnier";
 import { bakPassen, dekPlaatsen, peilLijnen, richelsPlaatsen, steunenPlaatsen } from "./modulair";
@@ -725,7 +725,9 @@ function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[
       // met een eigen contour: het las als "breng het lusje aan". Het lusje is dan geen actiedeel en de pijl duwt naast
       // het lusje tegen het front. Andere lades: zoals het was (G22)
       const isLusje = (b: Blok3D) => b.id.startsWith("lusje-");
-      const nieuwe = gr.blokken.some(isLusje) && lades.some((l) => (l.vrijVanDeksel || l.naBak) && gr.blokken.some((b) => l.blokken.includes(b.id)));
+      // V636 (1) (0.9.6, stap G, blinde lezer G-1): ook elke lade met een lusje in de toren, de zwenkdoos en de ladetoren (nieuwe vormen, ook hun losse rompen)
+      const vorm096 = nieuweVorm096(c);
+      const nieuwe = gr.blokken.some(isLusje) && (vorm096 || lades.some((l) => (l.vrijVanDeksel || l.naBak) && gr.blokken.some((b) => l.blokken.includes(b.id))));
       const front = new Set(frontBlokken(gr.blokken, gr.r).filter((b) => !nieuwe || !isLusje(b)).map((b) => b.id));
       const inLosseBak = lades.some((l) => l.naBak && gr.blokken.some((b) => l.blokken.includes(b.id)));
       const pijlOp = (blokken: Blok3D[]): Vec3 => {

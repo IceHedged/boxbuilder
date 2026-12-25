@@ -83,19 +83,21 @@ test("V630 (6a): een losse bak in de doos onder de open zwenkbak mag, met een me
   await foto(page, "meldingen-zwenk-losse-bak");
 });
 
-for (const [naam, klep, romp] of [
-  ["meldingen-toren-klep-wand", "laag2~KL1a", "Bak 2"],
-  ["meldingen-ladetoren-klep-wand", "KL1a", "Romp links"],
+for (const [naam, klep, romp, hoek] of [
+  ["meldingen-toren-klep-wand", "laag2~KL1a", "Bak 2", "90"],
+  ["meldingen-ladetoren-klep-wand", "KL1a", "Romp links", "92"],
 ] as const) {
-  test(`V631 (7b): ${naam}: een klep onder de rand die naar een wand scharniert mag; de botsing staat met reden en remedie in Meldingen en is rood in 3D`, async ({ page }) => {
+  // V633 (O-096-61): de klep stopt vóór de wand: geen botsing en niets rood meer; de kern meldt hoe ver zij open kan
+  test(`V631 (7b), V633: ${naam}: een klep onder de rand die naar een wand scharniert mag; zij gaat open tot de wand, met een melding (reden en remedie) en zonder botsing`, async ({ page }) => {
     await open(page, naam, klep);
-    await expect.poll(async () => (await rood(page)).length, { timeout: 30_000 }).toBeGreaterThanOrEqual(2);
-    expect(await rood(page)).toContain(klep);
     await zorgVoorVenster(page, "Meldingen");
-    await expect(botsingen(page)).toHaveCount(1);
-    await expect(botsingen(page)).toHaveAttribute("data-botsing-reden", "klepWand");
-    await expect(botsingen(page)).toContainText(romp);
-    await expect(botsingen(page)).toContainText(/botsen als de klep opengaat \(2 mm, bij \d+ % van de beweging\)\. De klep ligt onder de rand en scharniert tegen de wand: zij kan niet helemaal open\. Kies een scharnierkant die niet tegen de wand ligt, of zet de klep op het bovenste niveau\./);
+    const kern = page.locator("[data-meldingen] [data-kernmelding]");
+    await expect(kern).toHaveCount(1);
+    await expect(kern).toContainText(new RegExp(`ligt onder de rand en scharniert tegen de wand: zij kan niet helemaal open \\(tot ${hoek}°, niet tot 100°\\)\\. Kies een scharnierkant die niet tegen de wand ligt, of zet de klep op het bovenste niveau\\.`));
+    await expect(kern).toContainText(romp);
+    await expect(page.locator("[data-meldingen-chip]")).toHaveAttribute("data-botsingen", "0", { timeout: 30_000 });
+    await expect(botsingen(page)).toHaveCount(0);
+    expect(await rood(page)).toEqual([]);
     await foto(page, naam);
   });
 }

@@ -58,7 +58,10 @@ export function plateauLagen(c: ReceptContext): Beeld[] {
     b.pijlen.push({ soort: "recht", van: [m[0], m[1] + HOOG, m[2]], naar: m, vast: "eind" });
   }
   // c. aandrukken en drogen onder gewicht (BE5)
-  uit.voeg({ soort: "controleren", zin: zin("beeld.plateauDrogen", {}), noemt: [], delen: delenVan(nrs.flatMap((n) => lagen.get(n)!), () => "rest"), symbolen: [{ soort: "aandrukken" }] });
+  // V636 (5) (0.9.6, stap G, blinde lezer G-5): bij de arm en het voetje (nieuw in 0.9.6) staat het teken "drogen onder gewicht"
+  // met de tijd in het beeld; de lezer las alleen "aandrukken". De lagen van een plateau: zoals het was (G22)
+  const droog = (arm || blokken[0]?.groep === "voetje") && c.stap.drogen ? [{ soort: "drogen" as const, tekst: c.stap.drogen.sleutel.startsWith("drogen.kort") ? "10 min" : "24 u" }] : [];
+  uit.voeg({ soort: "controleren", zin: zin("beeld.plateauDrogen", {}), noemt: [], delen: delenVan(nrs.flatMap((n) => lagen.get(n)!), () => "rest"), symbolen: [{ soort: "aandrukken" }, ...droog] });
   return uit.lijst;
 }
 

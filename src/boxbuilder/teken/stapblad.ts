@@ -230,7 +230,9 @@ function nodigMet(x: StapbladInhoud, tk: HandleidingTeksten, tekeningen: boolean
     y += 1;
   }
   if (n.drogen) {
-    uit.push(symboolSvg("drogen", X + 2, y - 1, 7, { actie: x.model.actiekleur, lijm: x.model.lijmkleur }));
+    // V636 (6) (0.9.6, stap G, blinde lezer G-6; SI1, V608): "drogen zonder gewicht" (een gevuld deel) krijgt het teken
+    // met het gewicht niet: het teken zei het omgekeerde van de tekst. De tekst staat er wel, op dezelfde plaats
+    if (!n.drogen.sleutel.endsWith("Vulling")) uit.push(symboolSvg("drogen", X + 2, y - 1, 7, { actie: x.model.actiekleur, lijm: x.model.lijmkleur }));
     y += 1;
     const oud = y;
     for (const r of breek(zinTekst(tk, n.drogen), BLAD.nodigB - 13, 2.9)) {

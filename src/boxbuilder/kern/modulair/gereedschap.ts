@@ -1,6 +1,7 @@
 // H27, MR22 (bouwplan 0.8.5 MK4, MU2–MU4, MT3): `pasToe(ontwerp, gereedschap, pad)` is een zuivere functie. Uitkomst: het
 // nieuwe ontwerp, of een weigering met een reden en een remedie als tekstsleutels (AR10). Geen stille correctie: een
 // gereedschap dat een kader van MA8 zou breken, verandert niets. Geen DOM.
+import { volOnderDek } from "./dek-onder-dek";
 import { bewerk, type Bewerking } from "../bouwstenen/vakindeling";
 import { EEN_VAK } from "../templates/lades";
 import { dikten } from "../templates/gemeen";
@@ -395,6 +396,10 @@ function inRompToe(o: Ontwerp, g: Gereedschap, pad: string, r: InRomp): Ontwerp 
     const remedie = code ? torenKaderRemedie(code, uit.waarden) : undefined;
     return remedie ? { ...uit, remedie: `weiger.${remedie}.remedie` } : uit;
   }
+  // V634 (O-096-65; DR6, LC2): onder het dek van een cel met vakken blijft het bovenste niveau van elk vak leeg: een dek,
+  // een lade (met haar vaste dek) of een losse bak daar ligt in het dek van de cel. Alleen een NIEUWE fout weigert (MR22)
+  const vol = new Set(volOnderDek(r.ontwerp.modulair ?? STANDAARD_MODULAIR));
+  if (volOnderDek(uit.modulair ?? STANDAARD_MODULAIR).some((x) => !vol.has(x))) return weiger("vakOnderDek");
   // de uitkomst terug in haar romp: de eerste romp en de andere rompen blijven zoals zij waren
   const nieuw = uitRompOntwerp(o, r.romp, uit);
   // TO2: de regels van de toren; alleen een nieuwe fout weigert

@@ -112,7 +112,8 @@ describe("27.31 en 27.32: opbouw, stand 0.9.6, besluiten en G25", () => {
     const namen = [...(model.split(/\r?\n/).find((r) => r.startsWith("| Meldingen en weigeringen |")) ?? "").matchAll(/`([A-Za-z]+)`/g)].map((m) => m[1]!);
     // STOP 2 (antwoord 11a): de weigeringen en meldingen die V564–V575, V583 en V584 "bij akkoord" beloofden, en die van
     // V627–V631, zijn bijgeschreven: 23 van stap B, 47 weigeringen, 2 meldingen en 2 redenen van een botsing
-    expect(namen.length).toBe(74);
+    // vóór de blinde lezer (V634): de weigering `vakOnderDek` erbij
+    expect(namen.length).toBe(75);
     expect(new Set(namen).size).toBe(namen.length);
     const regels = h2731.slice(0, h2731.indexOf("**Raakvlakken met 0.9.5**"));
     for (const n of namen) expect(regels, n).toContain(`\`${n}\``);
@@ -149,15 +150,15 @@ describe("27.31 en 27.32: opbouw, stand 0.9.6, besluiten en G25", () => {
     expect(kern).toContain('export type BotsReden = "naadLade" | "klepWand";');
     // de beloften "bij akkoord" zijn ingelost: de regels zelf noemen de codes
     const inRij: Record<string, string[]> = {
-      RP1: ["rompOnbekend", "romp-zonder-plaats"],
+      RP1: ["rompOnbekend", "romp-zonder-plaats", "vakOnderDek"],
       RP4: ["naadLade", "klepWand"],
-      TO2: ["torenWand", "torenDeurGreep", "torenKnop", "torenDeurBoven", "torenDeksel", "torenKaderHoogte", "torenKaderBreedte", "klepWand", "toren-klepstop", "toren-acrylspiegel"],
+      TO2: ["torenWand", "torenDeurGreep", "torenKnop", "torenDeurBoven", "torenDeksel", "torenKaderHoogte", "torenKaderBreedte", "klepWand", "klep-wand", "toren-klepstop", "toren-acrylspiegel"],
       ZN1: ["zwenkDeksel", "zwenkBasis", "zwenkArmVak", "zwenkRand", "zwenk-zwenkLosseBak", "zwenkNaadWand", "zwenkFrontplaat", "zwenkKnop"],
       ZN2: ["zwenkHoog", "zwenkDeurKnop", "zwenk-zwenkHoogteBak", "zwenk-zwenkHoogteDoos"],
       ZN3: ["zwenkSplitpen"],
       ZN4: ["zwenkKlepNaad", "zwenkKlepWand", "zwenkDeurBoven", "naadLade"],
       LO1: ["ladetorenDiepte", "ladetorenLade", "ladetorenSluiting", "ladetorenBasis", "ladetorenDeksel", "ladetorenFrontplaat", "ladetorenLipje", "ladebovenplaat", "bovenBuiten"],
-      LO2: ["ladeTorenWand", "klepWand"],
+      LO2: ["ladeTorenWand", "klepWand", "klep-wand"],
       LO3: ["ladeBovenElkaar", "ladeBovenBak", "gumReeks", "gumReeksOnder"],
     };
     for (const [c, lijst] of Object.entries(inRij)) for (const n of lijst) expect(rij(h2731, c), `${c}: ${n}`).toContain(`\`${n}\``);
@@ -311,8 +312,8 @@ describe("27.31 RP-TO: meer rompen (RP1–RP6) en toren (TO1–TO3), de voorbeel
     expect(rij(h2731, "`Modulair.basis`")).toContain(`| ${bestaand.join(", ")} | + ${nieuw.join(", ")} |`);
     // RP2, G22: de matrix (tests/referenties/matrix-088.json) en de referenties (de andere bestanden in die map)
     // (stap F, V611, V612: zonder de nieuwe ontwerpen en kaarten van deze ronde: RP2 gaat over de bestaande)
-    // (stap G, V630: en zonder de drie ontwerpen modulair-vormzwenk)
-    const oud = (id: string) => !/^modulair-(vorm-\d|vormdoos-\d|vormzwenk-\d|(toren|ladetoren|zwenkdoos|sierdoos)[@.])/.test(id);
+    // (stap G, V630: en zonder de drie ontwerpen modulair-vormzwenk; V633: en zonder de twee modulair-vormklep)
+    const oud = (id: string) => !/^modulair-(vorm-\d|vormdoos-\d|vormzwenk-\d|vormklep-\d|(toren|ladetoren|zwenkdoos|sierdoos)[@.])/.test(id);
     const map = readdirSync("tests/referenties").filter((x) => x.endsWith(".json") && oud(x));
     const matrix = Object.keys(JSON.parse(readFileSync("tests/referenties/matrix-088.json", "utf8")) as Record<string, unknown>).filter(oud).length;
     const referenties = map.filter((x) => x !== "matrix-088.json").length;
@@ -2309,14 +2310,20 @@ describe("27.32: de besluiten V611–V619 (stap F, voorlopig)", () => {
   const statusG = () => readFileSync("docs/status/0.9.6-vormen.md", "utf8");
   const standG = () => heel.split(/\r?\n/).find((r) => r.startsWith("**Stand 0.9.6**")) ?? "";
   const rij2731 = (c: string) => heel.split(/\r?\n/).find((r) => r.startsWith(`| ${c} | **`)) ?? "";
-  it("STOP 2: de inleiding van 27.32 en de stand 0.9.6 noemen het akkoord (antwoord 11a) met de wijzigingen 2b, 5b en 7b; het hoogste nummer is V632 (het herstel na het nakijken)", () => {
+  it("STOP 2: de inleiding van 27.32 en de stand 0.9.6 noemen het akkoord (antwoord 11a) met de wijzigingen 2b, 5b en 7b; het hoogste nummer is V637 (V632: het herstel na het nakijken; V633–V635: drie open punten vóór de blinde lezer; V636 en V637: het herstel na de eerste en de tweede lezing)", () => {
     const inleiding = h2732.split(/\r?\n/).find((r) => r.startsWith("**Besluiten 0.9.6**")) ?? "";
     expect(inleiding).toContain('STOP 2 (25 december 2026): "1a 2b 3a 4a 5b 6a 7b 8a 9a 10a 11a 12a". Met antwoord 11a zijn V548–V582, V585–V620, V622, V624–V626 en de uitwerking van V623 akkoord');
     for (const w of ["2b (geen frontplaat in de ladetoren: V627; vervangt V623 (4))", "5b (", "V630", "7b (", "V631"]) expect(inleiding, w).toContain(w);
-    // geen gat: V627 … V632 volgen op V626 en zijn de laatste rijen van 27.32
+    // geen gat: V627 … V637 volgen op V626 en zijn de laatste rijen van 27.32
     const nrs = [...h2732.slice(0, h2732.indexOf("## 28. Magneetsluiting")).matchAll(/^\| V(\d+) \|/gm)].map((m) => Number(m[1]));
-    expect(nrs.slice(-7)).toEqual([626, 627, 628, 629, 630, 631, 632]);
-    expect(standG()).toContain("(V514–V632;");
+    expect(nrs.slice(-12)).toEqual([626, 627, 628, 629, 630, 631, 632, 633, 634, 635, 636, 637]);
+    expect(standG()).toContain("(V514–V637;");
+    expect(standG()).toContain("V637 voorlopig uit stap G: het herstel na de tweede lezing van de blinde lezer (niet opnieuw blind gelezen)");
+    expect(inleiding).toContain("Het herstel na de tweede lezing (stap G, voorlopig; niet opnieuw blind gelezen): V637.");
+    expect(standG()).toContain("V636 voorlopig uit stap G: het herstel na de eerste lezing van de blinde lezer");
+    expect(inleiding).toContain("Het herstel na de eerste lezing van de blinde lezer (stap G, voorlopig): V636.");
+    expect(standG()).toContain("V633–V635 voorlopig uit stap G: drie open punten hersteld vóór de blinde lezer");
+    expect(inleiding).toContain("Drie open punten zijn vóór de blinde lezer hersteld (stap G, voorlopig): V633–V635.");
     expect(standG()).toContain("met het herstel na het nakijken (V632)");
     expect(inleiding).toContain("Het herstel na het nakijken daarvan staat in V632.");
     expect(standG()).toContain("V627–V631 akkoord bij STOP 2 (25 december 2026) en gebouwd in stap G");
@@ -2382,16 +2389,16 @@ describe("27.32: de besluiten V611–V619 (stap F, voorlopig)", () => {
     expect(status.find((r) => r.startsWith("| – | Een lade in de wand waar de twee zwenkbakken elkaar raken"))).toContain("| **opgelost (V630, antwoord 5b bij STOP 2):** ");
     expect(status.find((r) => r.startsWith("| O-096-64 |"))).toContain("| open | 0.9.7 |");
   });
-  it("V631: een klep onder de rand naar een wand in de toren en de ladetoren: toegestaan, met een melding; de handleiding is niet af (O-096-61)", () => {
+  it("V631: een klep onder de rand naar een wand in de toren en de ladetoren: toegestaan, met een melding; de handleiding was niet af (O-096-61) en is hersteld met V633", () => {
     expect([cellen("V631")[3], cellen("V631")[4]]).toEqual(["2; > 90 %; 1 regel per klep", "TO2, LO2, RP4, V567, V573"]);
     expect(cellen("V631")[2]).toContain(nlT["box.melding.botsingKlepWand"]!);
-    for (const w of ["`klepWand`", "`kleppenOnderRand`", "`zwenkKlepWand`", "(5) **Niet af: de handleiding** (O-096-61)."]) expect(cellen("V631")[2], w).toContain(w);
+    for (const w of ["`klepWand`", "`kleppenOnderRand`", "`zwenkKlepWand`", "(5) **Niet af: de handleiding** (O-096-61). **Hersteld met V633:**"]) expect(cellen("V631")[2], w).toContain(w);
     expect(existsSync("src/boxbuilder/kern/modulair/klep-wand.ts")).toBe(true);
-    expect(rij2731("TO2")).toContain("KB5 meldt dat met de reden `klepWand` (RP4; V631, antwoord 7b bij STOP 2)");
-    expect(rij2731("LO2")).toContain("KB5 meldt de botsing met de reden `klepWand` (RP4; V631, antwoord 7b bij STOP 2)");
+    expect(rij2731("TO2")).toContain("is toegestaan (V631, antwoord 7b bij STOP 2). Zij gaat open tot waar zij die wand raakt: 1° eerder (KP8) en ten minste rechtop; de hoek is gemeten, geen vast getal (V633). De kern meldt `klep-wand`");
+    expect(rij2731("LO2")).toContain("is toegestaan (V631, antwoord 7b bij STOP 2). Zij gaat open tot waar zij die wand raakt: 1° eerder (KP8) en ten minste rechtop (V633); de kern meldt `klep-wand`");
     const status = statusG().split(/\r?\n/);
     expect(status.find((r) => r.startsWith("| – | Een klep onder de rand die naar een wand scharniert"))).toContain("| **opgelost (V631, antwoord 7b bij STOP 2):** ");
-    expect(status.find((r) => r.startsWith("| O-096-61 |"))).toMatch(/W16 niet gehaald.*\| open \| 0\.9\.6 \|$/);
+    expect(status.find((r) => r.startsWith("| O-096-61 |"))).toMatch(/W16 niet gehaald.*\| \*\*opgelost \(V633\):\*\* .*\| 0\.9\.6 \|$/);
     // de referenties van 0.9.6 zijn bij de eindcontrole van stap G opnieuw vastgelegd (G22, W4)
     expect(status.find((r) => r.startsWith("| O-096-62 |"))).toMatch(/matrix-088\.json.*modulair-ladetoren\.json.*\| \*\*opgelost \(eindcontrole van stap G\):\*\* .*de 1568 regels van vóór 0\.9\.6 zijn letterlijk gelijk/);
   });
@@ -2423,10 +2430,98 @@ describe("27.32: de besluiten V611–V619 (stap F, voorlopig)", () => {
     expect(status).toContain("| V624 | Stap F. ");
     expect(status).toContain("| O-096-34 | **Opgelost (stap F, V624).**");
   });
-  it("V612, V630: de matrix heeft 112 ontwerpen meer dan vóór deze ronde, en 3 van stap G (modulair-vormzwenk)", () => {
+  it("V612, V630, V633: de matrix heeft 112 ontwerpen meer dan vóór deze ronde, 3 van stap G (modulair-vormzwenk) en 2 met een klep tot de wand (modulair-vormklep)", () => {
     const ids = Object.keys(JSON.parse(readFileSync("tests/referenties/matrix-088.json", "utf8")) as Record<string, unknown>);
     expect(ids.filter((id) => id.startsWith("modulair-vormzwenk-")).length).toBe(3);
-    expect(ids.length).toBe(1568 + 112 + 3);
+    expect(ids.filter((id) => id.startsWith("modulair-vormklep-")).sort()).toEqual(["modulair-vormklep-001@standaard", "modulair-vormklep-002@standaard"]);
+    expect(ids.length).toBe(1568 + 112 + 3 + 2);
+  });
+  it("V633–V635: drie open punten hersteld vóór de blinde lezer; elke rij noemt haar regel, haar getallen en haar teksten letterlijk; het statusbestand en de changelogs noemen ze", () => {
+    for (const v of ["V633", "V634", "V635"]) {
+      expect(cellen(v)[2], v).toMatch(/^Stap G; voorlopig; herstel van O-096-6\d( \(\w+\))*? vóór de blinde lezer; 25 december 2026\. \*\*/);
+      expect(statusG(), v).toContain(`| ${v} | Stap G (voorlopig; herstel van O-096-6`);
+      for (const b of ["CHANGELOG.md", "docs/changelog/0.9.6-vormen.md"]) expect(readFileSync(b, "utf8"), `${b} ${v}`).toContain(`(${v}`);
+    }
+    // V633: de klep tot de wand
+    expect([cellen("V633")[3], cellen("V633")[4]]).toEqual(["1°; 0,05°; 90° tot 100°; 0,1°", "TO2, LO2, RP4, RP5, KP7, KP8, V631"]);
+    expect(cellen("V633")[2]).toContain(`"${nlT["melding.klep-wand"]}"`);
+    for (const w of ["`klep-wand`", "`kleppenOnderRand`", "`klepWand`", "`modulair-vormklep-001`", "(6) **Niet hersteld (O-096-70).**", "naar links raakt zij bij 93° en stopt op 92°", "naar links bij 95°, zij stopt op 94°", "naar achter 91,7°, naar links 93,6°"]) expect(cellen("V633")[2], w).toContain(w);
+    expect(rij2731("RP4")).toContain("Sinds V633 stopt zo'n klep in de toren en de ladetoren vóór de wand (de melding `klep-wand` van de kern, geen botsing)");
+    expect(rij2731("LO2")).toContain("Gemeten in het voorbeeld: naar voor of achter 90°, naar links 92° (in plaats van 100°).");
+    // V634: het vak onder het dek van zijn cel
+    expect([cellen("V634")[3], cellen("V634")[4]]).toEqual(["0 invariantfouten; 2 richtingen", "RP1, DR6, LC2, MR22, V120"]);
+    for (const w of ["`vakOnderDek`", "`dekOnderDek`", "(3) **Niet in de gewone doos (O-096-71).**", `Reden: "${nlT["weiger.vakOnderDek.reden"]}"`, `Remedie: "${nlT["weiger.vakOnderDek.remedie"]}"`]) expect(cellen("V634")[2], w).toContain(w);
+    expect(rij2731("RP1")).toContain(`(\`vakOnderDek\`, reden "${nlT["weiger.vakOnderDek.reden"]}", remedie "${nlT["weiger.vakOnderDek.remedie"]}")`);
+    expect(existsSync("src/boxbuilder/kern/modulair/dek-onder-dek.ts")).toBe(true);
+    // V635: Nodig
+    expect([cellen("V635")[3], cellen("V635")[4]]).toEqual(["8 + 2 = 10", "LO2, V628, V632"]);
+    for (const w of ["`aantalVlak`", "noemt de ladeplank × 8", "noemt haar × 2", "de plank van de linker romp × 4 en × 1, die van de rechter romp × 2 en × 1", "(O-096-69 (2)) blijft open"]) expect(cellen("V635")[2], w).toContain(w);
+    // het statusbestand: wat opgelost is en wat erbij kwam
+    const status = statusG().split(/\r?\n/);
+    expect(status.find((r) => r.startsWith("| O-096-65 |"))).toMatch(/\| \*\*opgelost voor de doos met meer rompen \(V634\):\*\* .*O-096-71.*\| 0\.9\.6 \|$/);
+    expect(status.find((r) => r.startsWith("| O-096-69 |"))).toMatch(/\| open: \(1\) \*\*opgelost \(V635\)\*\*; \(2\) open \| 0\.9\.7 \|$/);
+    for (const nr of [70, 71]) expect(status.find((r) => r.startsWith(`| O-096-${nr} |`)), String(nr)).toMatch(/\*\*Nieuw \(stap G, vóór de blinde lezer; V63[34]\)\.\*\* .*\| open \| 0\.9\.7 \|$/);
+    expect(statusG()).toContain("\n### Vóór de blinde lezer: drie open punten hersteld (V633–V635)\n");
+  });
+  it("V636: het herstel na de eerste lezing van de blinde lezer; de rij noemt haar acht punten, haar getallen en haar voorbeelden letterlijk; het statusbestand, de changelogs en het verslag noemen haar", () => {
+    const tekst = cellen("V636")[2]!;
+    expect(tekst).toMatch(/^Stap G; voorlopig; herstel na de eerste lezing van de blinde lezer \(MT57, MH13; `docs\/0\.9\.6\/blinde-lezer\.md`, G-1 … G-8\); 25 december 2026\. \*\*/);
+    expect([cellen("V636")[3], cellen("V636")[4]]).toEqual(["28; 4; 8 mm; 3 × 30; 8,5; 2 regels", "MT57, MH13, SH3b, BC38, N10, ZN2, ZN3, LO1, LO3, SI1, SI2, SI3, G22"]);
+    for (let i = 1; i <= 8; i++) expect(tekst, String(i)).toContain(`(${i}) **`);
+    // de getallen: de knip van hoek tot hoek van een omslag van 13 om een arm van 6 dik met 1 over (12 ÷ √2), tegenover N10
+    expect(12 / Math.SQRT2).toBeCloseTo(8.49, 2);
+    expect(1.5 * 6 + 0.5).toBe(9.5);
+    for (const w of ["`nieuweVorm096`", "`losUit`", "`toon`", "12 ÷ √2 = 8,49", "1,5 × 6 + 0,5 = 9,5 (N10)", "(O-096-72)", `de naam "${nlT["rolkort.priem"]}" (en: "${(enTeksten as Record<string, string>)["rolkort.priem"]}")`, '"Knip de hoeken af onder 45°, 8,5 mm van de plaat."', "B L–NC L, B R–NC R met 22 × 130 en C L–NC L, C R–NC R met 20 × 130", "een doos met één romp houdt haar uitvoer (G22)"]) expect(tekst, w).toContain(w);
+    expect(statusG()).toContain("| V636 | Stap G (voorlopig; herstel na de eerste lezing van de blinde lezer, G-1 … G-8). ");
+    for (const b of ["CHANGELOG.md", "docs/changelog/0.9.6-vormen.md"]) expect(readFileSync(b, "utf8"), b).toContain("(V636, voorlopig; MT57)");
+    // wat oude recepten raakt, staat open voor 0.9.7 (G22)
+    const status = statusG().split(/\r?\n/);
+    for (let nr = 72; nr <= 79; nr++) expect(status.find((r) => r.startsWith(`| O-096-${nr} |`)), String(nr)).toMatch(/\*\*Nieuw \(stap G, blinde lezer g1; (G22|V636 \(4\))\)\.\*\* .*\| open; .* \| 0\.9\.7 \|$/);
+    // het verslag: de bevindingen G-1 … G-8, de open rijen en de mappen van de tweede lezing
+    const verslag = readFileSync("docs/0.9.6/blinde-lezer.md", "utf8");
+    for (let i = 1; i <= 8; i++) expect(verslag, `G-${i}`).toContain(`| G-${i} |`);
+    for (let nr = 72; nr <= 79; nr++) expect(verslag, String(nr)).toContain(`O-096-${nr}`);
+    for (const m of ["docs/0.9.6/blind-g1-antwoord.json", "docs/0.9.6/blind-g2-steekproef.json", "docs/0.9.6/blind-g2/deel-1/uitleg.md", "docs/0.9.6/blind-g2/deel-2/uitleg.md"]) expect(existsSync(m), m).toBe(true);
+  });
+  it("V637: het herstel na de tweede lezing van de blinde lezer; de rij noemt haar vier punten en haar getallen letterlijk, en zegt dat zij niet opnieuw blind gelezen is; het statusbestand, de changelogs en het verslag noemen haar", () => {
+    const tekst = cellen("V637")[2]!;
+    expect(tekst).toMatch(/^Stap G; voorlopig; herstel na de tweede lezing van de blinde lezer \(MT57, MH13; `docs\/0\.9\.6\/blinde-lezer\.md`, G-10 … G-13\); 25 december 2026\. \*\*Vier punten in de beelden van de nieuwe vormen, niet opnieuw blind gelezen\.\*\* /);
+    expect([cellen("V637")[3], cellen("V637")[4]]).toEqual(["1,6 × h + 8, ten minste 30; 12; 1 × 16 en 4 × 14", "MT57, MH13, SH3e, BT7, BC7, BC25, BC38, W17, SI3, ZN2, ZN3, LO3, V636, G22"]);
+    for (let i = 1; i <= 4; i++) expect(tekst, String(i)).toContain(`(${i}) **`);
+    // de getallen van het voorbeeld
+    expect(1.6 * 40 + 8).toBe(72);
+    expect(1.6 * 30 + 8).toBe(56);
+    expect(16 + 14).toBe(30);
+    for (const w of ["van de 52 beelden zijn er 47 gelijk in handeling, deel en plaats", "`tests/h27-096-blind-g2.test.ts` legt het vast", "`zonderLoep`", "`loepMidden`", "dan gaat SH3e voor en houdt het beeld zijn loep (BC7)", "dan gaat BC25 voor: het midden schuift in acht stappen terug naar het gewone midden", "1,6 × 40 + 8 = 72", "hangt 56 voor B2", "vervangt de maat 3 × 30 van V636 (3)", "(O-096-80)", "(O-096-81)", "(O-096-82)", "(O-096-83)", "een doos met één romp houdt haar uitvoer (G22)"]) expect(tekst, w).toContain(w);
+    expect(statusG()).toContain("| V637 | Stap G (voorlopig; herstel na de tweede lezing van de blinde lezer, G-10 … G-13; niet opnieuw blind gelezen). ");
+    expect(statusG()).toContain("\n## Stap G – blinde lezer en herstel (MT57)\n");
+    expect(statusG().split(/\r?\n/).find((r) => r.startsWith("| G |"))).toMatch(/^\| G \| klaar\. .* \| – \|$/);
+    for (const b of ["CHANGELOG.md", "docs/changelog/0.9.6-vormen.md"]) expect(readFileSync(b, "utf8"), b).toContain("(V637, voorlopig; MT57)");
+    // de twee changelogs hebben hetzelfde blok
+    const blok = (b: string) => {
+      const r = readFileSync(b, "utf8").split(/\r?\n/);
+      const a = r.findIndex((x) => x.startsWith("  - **De blinde lezer, tweede lezing"));
+      let e = a + 1;
+      while (r[e]?.startsWith("    - ")) e++;
+      return r.slice(a, e).join("\n");
+    };
+    expect(blok("CHANGELOG.md").length).toBeGreaterThan(500);
+    expect(blok("docs/changelog/0.9.6-vormen.md")).toBe(blok("CHANGELOG.md"));
+    // wat niet hersteld is, staat open voor 0.9.7
+    const status = statusG().split(/\r?\n/);
+    for (let nr = 80; nr <= 83; nr++) expect(status.find((r) => r.startsWith(`| O-096-${nr} |`)), String(nr)).toMatch(/\*\*Nieuw \(stap G, blinde lezer g2(; G22)?\)\.\*\* .*\| open; .* \| 0\.9\.7 \|$/);
+    // het verslag: de uitkomst per ronde, de bevindingen G-10 … G-13, G-14 en de open rijen; de antwoorden van g2 letterlijk
+    const verslag = readFileSync("docs/0.9.6/blinde-lezer.md", "utf8");
+    expect(verslag).toContain("\n## Uitkomst per ronde\n");
+    expect(verslag).toContain("| Gelijk in handeling, deel en plaats (MH13) | 155 | 47 |");
+    expect(verslag).toContain("| Na het herstel opnieuw blind gelezen | ja: g2 | **nee**");
+    for (let i = 10; i <= 13; i++) expect(verslag, `G-${i}`).toContain(`| G-${i} |`);
+    expect(verslag).toContain("### G-14: gesloten met een reden");
+    for (let nr = 80; nr <= 83; nr++) expect(verslag, String(nr)).toContain(`| O-096-${nr} |`);
+    const g2 = JSON.parse(readFileSync("docs/0.9.6/blind-g2-antwoord.json", "utf8")) as { map: string; uitkomst: { antwoorden: { beeld: string }[] } }[];
+    expect(g2.map((d) => d.uitkomst.antwoorden.length)).toEqual([30, 29]);
+    const gelezen = g2.flatMap((d) => d.uitkomst.antwoorden.map((x) => x.beeld)).filter((x) => x.startsWith("beeld-"));
+    expect(new Set(gelezen).size).toBe(52);
   });
 });
 

@@ -15,7 +15,7 @@ import type { Uitslagdeel } from "../../uitslag";
 import { vlakIndexen, vlakkenVan } from "../../zicht";
 import type { Beeld, BeeldPapier } from "../handeling";
 import { doorsnedeOppervlak, dot, eenheid, lengte, papierBuitenKarton, papierInKarton, maal, midden, middenVan, min, plus, verplaats, voorPunt } from "../geometrie";
-import { Beelden, delenVan, g, herzien, kantelPijl, naamOpTekening, zin, type ReceptContext } from "../recept";
+import { Beelden, delenVan, g, herzien, kantelPijl, naamOpTekening, nieuweVorm096, zin, type ReceptContext } from "../recept";
 import { vouwenMet, vouwVan } from "../vouw";
 import { vlakOnderPaneel } from "../werkstuk";
 import { kastBinnenVel } from "./kastbinnen";
@@ -77,6 +77,25 @@ const richtingVan = (x: Geplaatst) => richting(x);
  * en een deel "bodem" liggen op de bodem; een strook, een band, een stuk "wand…" en het vel van een kraag liggen op een
  * wand; een strook binnenlinnen is een strook; elk ander deel (een stuk op één plaat) is een plaat.
  */
+/**
+ * V636 (4): de knip van een plat vel bij de hoek (max x, max z) van de plaat: het driehoekje van het vel dat in die hoek
+ * begint. Geeft de hoek van de plaat op de hoogte van het vel en de afstand van die hoek tot de knip (haaks erop).
+ */
+function knipBijHoek(panelen: Vec3[][], plaat: { min: Vec3; max: Vec3 }): { hoek: Vec3; afstand: number } | undefined {
+  for (const pts of panelen) {
+    if (pts.length !== 3) continue;
+    const i = pts.findIndex((q) => Math.abs(q[0] - plaat.max[0]) < 0.01 && Math.abs(q[2] - plaat.max[2]) < 0.01);
+    if (i < 0) continue;
+    const [a, e] = pts.filter((_, k) => k !== i) as [Vec3, Vec3];
+    if (a[0] < plaat.max[0] - 0.01 || e[0] < plaat.max[0] - 0.01 || a[2] < plaat.max[2] - 0.01 || e[2] < plaat.max[2] - 0.01) continue;
+    const l = Math.hypot(e[0] - a[0], e[2] - a[2]);
+    if (l < 1e-6) continue;
+    const hoek = pts[i]!;
+    return { hoek, afstand: Math.abs((e[0] - a[0]) * (a[2] - hoek[2]) - (a[0] - hoek[0]) * (e[2] - a[2])) / l };
+  }
+  return undefined;
+}
+
 export function basisRol(u: Pick<Uitslagdeel, "naam" | "methode">, type?: string): Rol {
   if (type === "binnenlinnen") return "strook";
   if (u.methode === "kruis" || u.naam === "kruis" || u.naam === "bodem" || u.naam === "binnenbodem" || u.naam === "binnenkruis") return "bodem";
@@ -1129,6 +1148,19 @@ export function bekleden(c: ReceptContext): Beeld[] {
         const e1 = min(pts[1]!, pts[0]!);
         const e2 = min(pts[2]!, pts[0]!);
         let n = eenheid([e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]]);
+        // V636 (8) (0.9.6, stap G, blinde lezer G-8; LO1, V597): het vel op de bovenplaat van het middendeel heeft zes
+        // hoeken en de eerste drie liggen op één lijn: de normaal was nul en de pijl had geen lengte (de lezer zag geen
+        // handeling). Dan de normaal van de hele omtrek. Alleen in de nieuwe vormen (G22)
+        if (Math.hypot(n[0], n[1], n[2]) < 0.5 && nieuweVorm096(c)) {
+          const nw: Vec3 = [0, 0, 0];
+          for (let i = 0; i < pts.length; i++) {
+            const [p, q] = [pts[i]!, pts[(i + 1) % pts.length]!];
+            nw[0] += (p[1] - q[1]) * (p[2] + q[2]);
+            nw[1] += (p[2] - q[2]) * (p[0] + q[0]);
+            nw[2] += (p[0] - q[0]) * (p[1] + q[1]);
+          }
+          n = eenheid(nw);
+        }
         // van de drager af: de pijl komt van de kant waar het vel ligt, niet door het karton
         if (drager && dot(n, min(c0, middenVan([drager]))) < 0) n = maal(n, -1);
         // niet op het midden: daar staat de code van de plaat of van het vel (BT12); halverwege het midden en een rand
@@ -1140,8 +1172,13 @@ export function bekleden(c: ReceptContext): Beeld[] {
     const doelDelen = () => delenVan(skeletD.filter((b) => alle.includes(b) || nieuw.has(b.id)), () => "rest");
     // c. hoeken afknippen (kast, plaat), met de hoekmarge
     if (hoeken) {
-      const hm = v.extra?.hm ?? 1.5 * c.t + 0.5;
-      const b = uit.voeg({ soort: "snijden", zin: zin("beeld.hoeken", { hm: g(hm) }), delen: doelDelen(), symbolen: [{ soort: "snijden" }] });
+      const hm0 = v.extra?.hm ?? 1.5 * c.t + 0.5;
+      // V636 (4) (0.9.6, stap G, blinde lezer G-4; ZN2, V602): de arm van de zwenkdoos is 6 dik met een omslag van 13: de knip
+      // van het vel loopt van hoek tot hoek van de omslag en ligt dichter bij de plaat dan 1,5 × de dikte + 0,5. De zin en
+      // de maat noemen de knip van het vel (het snijvel), gemeten op het vel: van de hoek van de plaat haaks op de knip
+      const armKnip = skeletD[0]?.groep === "arm" ? knipBijHoek(g0.map((y) => y.paneel.punten.map((q) => matPunt(plat(y), lokaal(q)))), omhulling(skeletD.filter((z) => z.materiaal === "karton"))) : undefined;
+      const hm = armKnip?.afstand ?? hm0;
+      const b = uit.voeg({ soort: "snijden", zin: zin("beeld.hoeken", { hm: g(armKnip ? Math.round(hm * 10) / 10 : hm) }), delen: doelDelen(), symbolen: [{ soort: "snijden" }] });
       // (plan 0.8.1, P3: de knip is in de omslag: de omslagen zijn het actiedeel, niet het vel onder de grootste plaat;
       // dat lag met het label "plaat" op die plaat en verborg haar code)
       const metOmslag = g0.some((y) => rol.get(y.paneel.id) === "omslag");
@@ -1167,7 +1204,8 @@ export function bekleden(c: ReceptContext): Beeld[] {
           return v;
         };
         b.maten.push({ van, naar: plus(van, maal(schuin(1), hm)), waarde: Math.round(hm * 10) / 10, naam: "hm", hoofd: true, opzij: schuin(-1) });
-      } else b.maten.push({ van: hoekP, naar: plus(hoekP, maal(diag, hm)), waarde: hm, naam: "hm", hoofd: true, opzij: [Math.SQRT1_2, 0, -Math.SQRT1_2] });
+      } else if (armKnip) b.maten.push({ van: armKnip.hoek, naar: plus(armKnip.hoek, maal(diag, hm)), waarde: Math.round(hm * 10) / 10, naam: "hm", hoofd: true, opzij: [Math.SQRT1_2, 0, -Math.SQRT1_2] });
+      else b.maten.push({ van: hoekP, naar: plus(hoekP, maal(diag, hm)), waarde: hm, naam: "hm", hoofd: true, opzij: [Math.SQRT1_2, 0, -Math.SQRT1_2] });
     }
     // de rondes: alles tot en met ronde k gevouwen
     for (let k = soort === "binnen" ? 0 : 1; k <= max; k++) {

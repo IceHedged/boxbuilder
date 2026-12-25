@@ -25,6 +25,12 @@ const metGereedschap = (o: Ontwerp, g: Gereedschap, pad: string): Ontwerp => {
   return n;
 };
 import { nieuweOntwerpen095 } from "./helpers/ontwerpen-095";
+import { matrix096Vormen } from "./helpers/matrix-096";
+import { TORENS } from "./helpers/torens";
+import { LADETORENS } from "./helpers/ladetorens";
+import { ZWENKDOZEN } from "./helpers/zwenkdozen";
+import { SIERDOZEN } from "./helpers/sierdozen";
+const uit096 = (id: string) => () => matrix096Vormen().find((c) => c.id === id)!.maak();
 import { maakPdf } from "../src/boxbuilder/pdf/pdf";
 import { testLetters } from "./helpers/letters";
 
@@ -121,6 +127,35 @@ const ontwerpen: [string, () => Ontwerp][] = [
   ["bak-links", () => matrix095Lades().find((c) => c.id.startsWith("modulair-lade-029@"))!.maak()],
   ["fp-naast-links", () => matrix095Lades().find((c) => c.id.startsWith("modulair-lade-022@"))!.maak()],
   ["fp-naast-rechts", () => matrix095Lades().find((c) => c.id.startsWith("modulair-lade-017@"))!.maak()],
+  // bouwplan 0.9, ronde 0.9.5 "nieuwe vormen" (versie 0.9.6), stap G (MT57): de vier kaarten van de ronde (TO1–TO3,
+  // LO1–LO3, ZN1–ZN4, SI1–SI3) en achttien ontwerpen voor wat de kaarten niet hebben: een toren met een dak, torens met
+  // inhoud in de bakken, ladetorens met halve manen, met een lade met een lusje onderin, met een klep en een dekseltje
+  // bovenop, de zwenkdoos met een splitpen van 2 en van 8, met een lade aan de naad (V630) en met een klep op een
+  // zwenkbak, de sierkeuzes op andere basissen, een reeks lades in een gewone doos (LO3), een eigen module (EG2) en de
+  // klep onder de rand die vóór de wand stopt (V633)
+  ["kaart-toren", () => nieuwOntwerpVan("modulair", TAAL, "toren", TAAL === "en" ? "Tower with drawer and flap" : "Toren met lade en klep")],
+  ["kaart-ladetoren", () => nieuwOntwerpVan("modulair", TAAL, "ladetoren", TAAL === "en" ? "Drawer tower" : "Ladetoren")],
+  ["kaart-zwenkdoos", () => nieuwOntwerpVan("modulair", TAAL, "zwenkdoos", TAAL === "en" ? "Cantilever box" : "Zwenkdoos")],
+  ["kaart-sierdoos", () => nieuwOntwerpVan("modulair", TAAL, "sierdoos", TAAL === "en" ? "Box with padded lid, feet and label holder" : "Doos met gevuld deksel, voetjes en etiketvak")],
+  ["toren-dak", () => TORENS.find(([n]) => n === "toren (dak)")![1]()],
+  ["toren-inzet", () => TORENS.find(([n]) => n === "inzet in de middelste bak")![1]()],
+  ["toren-bakken", uit096("modulair-vorm-019@klein")],
+  ["toren-klep-wand", uit096("modulair-vormklep-001@standaard")],
+  ["ladetoren-manen", () => LADETORENS["5 halve manen links, 3 rechts"]!()],
+  ["ladetoren-lusje-onderin", () => LADETORENS["de foto (5 lades met knoppen, een lade onderin)"]!()],
+  ["ladetoren-klep", uit096("modulair-vorm-060@standaard")],
+  ["ladetoren-dekseltje", uit096("modulair-vorm-030@standaard")],
+  ["ladetoren-klep-wand", uit096("modulair-vormklep-002@standaard")],
+  ["zwenk-pen-2", () => ZWENKDOZEN["splitpen 2"]!()],
+  ["zwenk-pen-8", () => ZWENKDOZEN["splitpen 8"]!()],
+  ["zwenk-naad-lusje", uit096("modulair-vormzwenk-001@standaard")],
+  ["zwenk-naad-maan", uit096("modulair-vormzwenk-002@klein")],
+  ["zwenk-klep", uit096("modulair-vorm-002@standaard")],
+  ["sier-scharnier", () => SIERDOZEN["scharnier met blokjes, een gevulde klep en een etiketvak"]!()],
+  ["sier-gekocht", () => SIERDOZEN["magneet met gekochte voetjes"]!()],
+  ["sier-frontplaat", () => SIERDOZEN["Sieradendoos met een etiketvak op de frontplaat"]!()],
+  ["reeks-doos", () => SIERDOZEN["8 lades boven elkaar"]!()],
+  ["eigen-module", () => SIERDOZEN["eigen module"]!()],
 ];
 const namen = ontwerpen.filter(([n]) => !process.env.KAART || process.env.KAART.split(",").includes(n));
 

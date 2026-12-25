@@ -1354,7 +1354,7 @@ export function bc37(m: Beeldmodel): string[] {
     const inLoep = (x: BeeldMaat) => !!b.loep && [x.van, x.naar].every((p) => Math.hypot(p[0] - b.loep!.midden[0], p[1] - b.loep!.midden[1], p[2] - b.loep!.midden[2]) <= b.loep!.straal * 1.05);
     for (const x of b.maten) {
       if (x.waarde === 0 || x.tegen) continue;
-      if (b.loep && (inLoep(x) || x.waarde * s < 8)) continue;
+      if (b.loep && !x.toon && (inLoep(x) || x.waarde * s < 8)) continue; // (V636 (2): een maat met `toon` staat in het beeld zelf)
       if (Math.hypot(x.naar[0] - x.van[0], x.naar[1] - x.van[1], x.naar[2] - x.van[2]) * s < 0.3) continue;
       for (const [eind, w] of [["begin", x.van], ["einde", x.naar]] as const) {
         const p = P(w);
@@ -1413,7 +1413,11 @@ export function bc38(m: Beeldmodel, raster = 160): string[] {
     // steun die de bak niet draagt, heeft bewust geen code ("tot op de steunen"). V225: een mal (DR4) is gereedschap
     // van restkarton, geen deel: hij heeft zijn naam (BT13), geen code; de pen van een sluiting en een deel dat een
     // ander volgt hebben geen code, zoals in `delenVan`
-    const karton = b.delen.filter((d) => d.blok.materiaal === "karton" && !isStrook(d.blok) && !d.geest && !d.blok.volgt && !["uitgesneden", "mal", "pen"].includes(d.blok.groep) && !(d.blok.groep === "steun" && !d.code && d.rol !== "gastheer"));
+    // V636 (3) (0.9.6, stap G): de priem is gereedschap, zoals de mal: geen code, wel zijn naam. Zonder die naam in het
+    // beeld (`namen`, rol "priem") telt hij als een deel zonder code
+    // V637 (3): de priem is een naald aan een heft; de naam wijst naar het heft en geldt voor de hele priem
+    const priemMetNaam = (d: Beeld["delen"][number]) => d.blok.groep === "priem" && !!b.namen?.some((x) => x.rol === "priem" && x.blokken.some((id) => id === d.blok.id || id === `${d.blok.id}.heft`));
+    const karton = b.delen.filter((d) => d.blok.materiaal === "karton" && !isStrook(d.blok) && !d.geest && !d.blok.volgt && !priemMetNaam(d) && !["uitgesneden", "mal", "pen"].includes(d.blok.groep) && !(d.blok.groep === "steun" && !d.code && d.rol !== "gastheer"));
     if (!karton.length) continue;
     const opp = zichtbaarKarton(b, raster);
     const eigen = eigenKarton(b);

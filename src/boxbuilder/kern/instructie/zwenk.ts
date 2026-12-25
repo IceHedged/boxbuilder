@@ -45,6 +45,31 @@ function schijf(id: string, p: Vec3, as: 1 | 2, naar: 1 | -1, doorsnee: number):
   return { ...prismaBlok(id, SPLITPEN_CODE, GROEP_SPLITPEN, as, punten, a, b), materiaal: "papier" };
 }
 
+/**
+ * V636 (3): de priem in het beeld van het prikken, 30 lang.
+ * V637 (3) (0.9.6, stap G, tweede lezing van de blinde lezer, G-12): de priem was één balk van 3 dik ("een dikke vierkante
+ * paal zonder punt; ik herkende hem alleen door het woord"). Nu een dunne naald (1 dik, 16 lang) aan een heft (4 dik, 14 lang).
+ */
+export const PRIEM = { lang: 30, naald: { dik: 1, lang: 16 }, heft: { dik: 4, lang: 14 } };
+
+/**
+ * V636 (3) (0.9.6, stap G, blinde lezer G-3): de priem boven of voor elk gat, met zijn naam. Het beeld van het prikken had
+ * alleen pijlen: de lezer las "een ringetje indrukken" of "pennen insteken". Een getekend gereedschap met zijn naam, zoals
+ * de mal (geen nieuw teken, W17).
+ */
+function priemen(b: Beeld, gaten: Vec3[], n: Vec3): void {
+  const balk = (id: string, q: Vec3, van: number, tot: number, dik: number): Blok3D => {
+    const [a, e] = [plus(q, maal(n, van)), plus(q, maal(n, tot))];
+    const dwars = (p: Vec3, k: 1 | -1): Vec3 => p.map((x, j) => (Math.abs(n[j]!) > 0.5 ? x : x + (k * dik) / 2)) as Vec3;
+    return { ...blokTussen(id, "", "priem", [0, 1, 2].map((j) => Math.min(dwars(a, -1)[j]!, dwars(e, 1)[j]!)) as Vec3, [0, 1, 2].map((j) => Math.max(dwars(a, -1)[j]!, dwars(e, 1)[j]!)) as Vec3), materiaal: "karton" };
+  };
+  const naalden = gaten.map((q, i) => balk(`priem.${i}`, q, VOOR, VOOR + PRIEM.naald.lang, PRIEM.naald.dik));
+  const heften = gaten.map((q, i) => ({ ...balk(`priem.${i}.heft`, q, VOOR + PRIEM.naald.lang, VOOR + PRIEM.lang, PRIEM.heft.dik), volgt: `priem.${i}` }));
+  b.delen.push(...delenVan([...naalden, ...heften], () => "rest"));
+  // (de naam wijst naar het heft: dat is te zien)
+  b.namen = [...(b.namen ?? []), { blokken: heften.map((x) => x.id), rol: "priem" }];
+}
+
 /** ZN2, ZN3, V604: de stap "gaten aftekenen en prikken" van de arm, de doos of een zwenkbak. */
 export function splitpenGaten(c: ReceptContext): Beeld[] {
   const plan = c.r.modulair!.zwenk!;
@@ -73,6 +98,7 @@ export function splitpenGaten(c: ReceptContext): Beeld[] {
       b.pijlen.push({ soort: "recht", van: plus(q, [0, VOOR, 0]), naar: q, vast: "eind" });
     }
     b.doel = a.doel;
+    priemen(b, gaten, [0, 1, 0]);
     return uit.lijst;
   }
   // de wanden van de doos of van de (eerste) bak: per kant de gaten op de buitenkant
@@ -113,9 +139,10 @@ export function splitpenGaten(c: ReceptContext): Beeld[] {
     const eind = (inDoos || bak!.kant === "links" ? h.min[0] - p : h.max[0] + p);
     const naarEind = [...links].sort((q, w) => Math.abs(q[0] - eind) - Math.abs(w[0] - eind));
     const hoogte: BeeldMaat = inDoos
-      ? { van: naarEind[0]!, naar: met(naarEind[0]!, 1, naarEind[0]![1] + ZWENK.draai), waarde: ZWENK.draai, naam: "h" }
+      ? { van: naarEind[0]!, naar: met(naarEind[0]!, 1, naarEind[0]![1] + ZWENK.draai), waarde: ZWENK.draai, naam: "h", toon: true }
       : // (op het gat het verst van het eind: bij een hoge bak valt het getal anders op de rand van de loep, SH3b)
-        { van: met(naarEind[1]!, 1, naarEind[1]![1] - ZWENK.draai), naar: naarEind[1]!, waarde: ZWENK.draai, naam: "h" };
+        // V636 (2) (blinde lezer G-2): de hoogte viel buiten de loep en was op papier korter dan 8 mm: zij stond nergens
+        { van: met(naarEind[1]!, 1, naarEind[1]![1] - ZWENK.draai), naar: naarEind[1]!, waarde: ZWENK.draai, naam: "h", toon: true };
     b.maten.push({ van: met(naarEind[1]!, 0, eind), naar: naarEind[1]!, waarde: x2, naam: "b", hoofd: true, ...getoond(x2) }, { van: met(naarEind[0]!, 0, eind), naar: naarEind[0]!, waarde: x1, naam: "a", ...getoond(x1) }, hoogte);
   }
   const voor = kanten[0]!;
@@ -129,6 +156,10 @@ export function splitpenGaten(c: ReceptContext): Beeld[] {
     kruis(b, q.punt, 2);
     b.pijlen.push({ soort: "recht", van: plus(q.punt, [0, 0, VOOR]), naar: q.punt, vast: "eind" });
   }
+  priemen(b, voor.gaten.map((q) => q.punt), [0, 0, 1]);
+  // V636 (3): het beeld toont de gaten van de voorwand; de zin noemt ze alle ("alle 8 gaten in B2 en B1"). De lezer prikte
+  // er 4. Het teken "herhaal voor n gelijke delen" met het aantal wanden (W17: een bestaand teken)
+  if (kanten.length > 1) b.symbolen.push({ soort: "herhaal", tekst: `× ${kanten.length}` });
   return uit.lijst;
 }
 

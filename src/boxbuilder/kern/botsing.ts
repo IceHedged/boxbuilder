@@ -43,7 +43,7 @@ export function overlap(a: P2[], b: P2[]): number {
 }
 
 /** Vlak loodrecht op as i, zo gekozen dat een draaiing om +as (rechterhand) linksom is in (u, v). */
-function vlak(as: 0 | 1 | 2): [0 | 1 | 2, 0 | 1 | 2] {
+export function vlak(as: 0 | 1 | 2): [0 | 1 | 2, 0 | 1 | 2] {
   return as === 0 ? [1, 2] : as === 1 ? [2, 0] : [0, 1];
 }
 
@@ -55,7 +55,7 @@ interface Deel {
 }
 
 /** Doorsnede van een blok in het vlak van as `as` (prisma langs dezelfde as: zijn polygoon; anders de doos). */
-function doorsnede(b: Blok3D, as: 0 | 1 | 2): P2[] {
+export function doorsnede(b: Blok3D, as: 0 | 1 | 2): P2[] {
   const [u, v] = vlak(as);
   if (b.prisma && b.prisma.as === as) {
     const [a] = vlakAssen(as);
@@ -70,7 +70,7 @@ function doorsnede(b: Blok3D, as: 0 | 1 | 2): P2[] {
   ];
 }
 
-function draai(pts: P2[], om: P2, graden: number): P2[] {
+export function draai(pts: P2[], om: P2, graden: number): P2[] {
   const h = (graden * Math.PI) / 180;
   const c = Math.cos(h);
   const s = Math.sin(h);

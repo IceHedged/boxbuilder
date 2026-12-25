@@ -1692,14 +1692,13 @@
     {
      "id": "19a",
      "soort": "snijden",
-     "zin": "Snijd een snede van 6 mm in LV1T1, 56,3 mm van de rand.",
+     "zin": "Snijd een snede van 6 mm in LV1T1: opzij 56,3, onder 27,5 mm.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "rest": ["LB1", "LV1b", "LZ1a", "LZ1b"],
-      "actie": ["LV1a"],
-      "geest": ["LZ1b"]
+      "actie": ["LV1a"]
      }
     },
     {
@@ -1835,8 +1834,8 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A", "B1", "C1", "C2", "ST1a", "ST1b", "DK1", "LB1", "LV1b", "LZ1a", "LZ1b"],
-      "actie": ["LV1a", "lusje-0.0.0"]
+      "rest": ["A", "B1", "C1", "C2", "ST1a", "ST1b", "DK1", "LB1", "LV1b", "LZ1a", "LZ1b", "lusje-0.0.0"],
+      "actie": ["LV1a"]
      }
     },
     {
@@ -1847,8 +1846,8 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A", "B1", "C1", "C2", "ST1a", "ST1b", "DK1", "LB1", "LV1b", "LZ1a", "LZ1b"],
-      "actie": ["LV1a", "lusje-0.0.0"]
+      "rest": ["A", "B1", "C1", "C2", "ST1a", "ST1b", "DK1", "LB1", "LV1b", "LZ1a", "LZ1b", "lusje-0.0.0"],
+      "actie": ["LV1a"]
      }
     }
    ]
@@ -2814,7 +2813,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "e7b5deae2d0b683e",
+  "hash": "9cee2701c0de5006",
   "stappen": 38,
   "beelden": 149,
   "fouten": []

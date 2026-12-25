@@ -502,7 +502,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A", "B1", "C1", "C2", "gat.0", "gat.1", "gat.2", "gat.3"],
+      "rest": ["A", "B1", "C1", "C2", "gat.0", "gat.1", "gat.2", "gat.3", "priem.0", "priem.1", "priem.2", "priem.3", "priem.0.heft", "priem.1.heft", "priem.2.heft", "priem.3.heft"],
       "actie": ["B2"]
      }
     }
@@ -691,7 +691,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["zwenkLinks~A", "zwenkLinks~B1", "zwenkLinks~C1", "zwenkLinks~C2", "gat.0", "gat.1"],
+      "rest": ["zwenkLinks~A", "zwenkLinks~B1", "zwenkLinks~C1", "zwenkLinks~C2", "gat.0", "gat.1", "priem.0", "priem.1", "priem.0.heft", "priem.1.heft"],
       "actie": ["zwenkLinks~B2"]
      }
     }
@@ -803,7 +803,7 @@
     {
      "id": "9c",
      "soort": "snijden",
-     "zin": "Knip de hoeken af onder 45°, 9,5 mm van de plaat.",
+     "zin": "Knip de hoeken af onder 45°, 8,5 mm van de plaat.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -867,7 +867,7 @@
      },
      "delen": {
       "actie": ["zwenkLinks~ZA.voor1.1", "zwenkLinks~ZA.voor1.2", "zwenkLinks~ZA.voor1.3"],
-      "rest": ["gat.0", "gat.1"]
+      "rest": ["gat.0", "gat.1", "priem.0", "priem.1", "priem.0.heft", "priem.1.heft"]
      }
     }
    ]
@@ -1218,7 +1218,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "c1a21858570246fb",
+  "hash": "89fd2ca7bf722b57",
   "stappen": 15,
   "beelden": 64,
   "fouten": []

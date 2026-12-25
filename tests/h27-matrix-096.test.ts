@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import { paarsgewijs095, proefLicht, telling } from "./helpers/composities";
-import { MATRIX096_ASSEN, MATRIX096_DOOS_ASSEN, matrix096Dozen, matrix096Rompen, matrix096Vormen, matrix096Zwenk, paarsgewijs096, paarsgewijs096Doos, verbodenDoos096, verbodenRomp096, type Combinatie096, type Combinatie096Doos } from "./helpers/matrix-096";
+import { MATRIX096_ASSEN, MATRIX096_DOOS_ASSEN, matrix096Dozen, matrix096Klep, matrix096Rompen, matrix096Vormen, matrix096Zwenk, paarsgewijs096, paarsgewijs096Doos, verbodenDoos096, verbodenRomp096, type Combinatie096, type Combinatie096Doos } from "./helpers/matrix-096";
 
 type Assen = Record<string, readonly string[]>;
 const alleParen = (assen: Assen): string[] => {
@@ -64,8 +64,13 @@ describe("MT53, V612 (ronde 0.9.5, versie 0.9.6): de matrixgroep vorm-* paarsgew
   it("eigen ids (modulair-vorm-NNN, modulair-vormdoos-NNN); de oudere reeksen zijn gelijk (G22)", () => {
     const ids = matrix096Vormen().map((c) => c.id);
     // V630 (stap G): drie vaste ontwerpen erbij (`modulair-vormzwenk-NNN`): een lade door de wand aan de naad van de zwenkbakken
-    expect(new Set(ids).size).toBe(rompen.length + dozen.length + 3);
-    for (const id of ids) expect(id).toMatch(/^modulair-vorm(doos|zwenk)?-\d{3}@(standaard|klein|groot)$/);
+    // V633 (stap G): twee erbij (`modulair-vormklep-NNN`): een klep onder de rand naar een wand, in de toren en de ladetoren
+    expect(new Set(ids).size).toBe(rompen.length + dozen.length + 3 + 2);
+    for (const id of ids) expect(id).toMatch(/^modulair-vorm(doos|zwenk|klep)?-\d{3}@(standaard|klein|groot)$/);
+    expect(matrix096Klep().map((c) => [c.id, c.combinatie.keuze])).toEqual([
+      ["modulair-vormklep-001@standaard", "toren-klep-voor"],
+      ["modulair-vormklep-002@standaard", "ladetoren-klep-links"],
+    ]);
     expect(matrix096Zwenk().map((c) => [c.id, c.combinatie.keuze])).toEqual([
       ["modulair-vormzwenk-001@standaard", "naadlade-lusje"],
       ["modulair-vormzwenk-002@klein", "naadlade-maan"],
@@ -75,7 +80,7 @@ describe("MT53, V612 (ronde 0.9.5, versie 0.9.6): de matrixgroep vorm-* paarsgew
   });
 
   // RS3: het gereedschap van elk ontwerp in delen van tien (elke test blijft ver onder 1 s)
-  const alle = [...matrix096Rompen(), ...matrix096Dozen(), ...matrix096Zwenk()];
+  const alle = [...matrix096Rompen(), ...matrix096Dozen(), ...matrix096Zwenk(), ...matrix096Klep()];
   for (let i = 0; i < alle.length; i += 5)
     it(`het gereedschap weigert geen stap: ${alle[i]!.kaart} en de ${Math.min(5, alle.length - i) - 1} erna`, () => {
       expect(alle.slice(i, i + 5).filter((c) => c.maakMet().geweigerd.length).map((c) => `${c.id}: ${c.maakMet().geweigerd.join(", ")}`)).toEqual([]);
@@ -89,6 +94,18 @@ describe("MT53, V612 (ronde 0.9.5, versie 0.9.6): de matrixgroep vorm-* paarsgew
     const r = berekenTemplate(o);
     expect(r.modulair!.zwenk!.bakken.flatMap((b) => b.naadLades ?? []).length).toBe(c.combinatie.keuze === "naadlade-beide" ? 2 : 1);
     expect(r.meldingen.map((m) => m.code)).toEqual(c.combinatie.keuze === "naadlade-beide" ? [] : ["zwenk-zwenkLosseBak"]);
+    expect(Object.entries(telling(proefLicht(c).fouten)).filter(([, n]) => n > 0)).toEqual([]);
+  });
+
+  // V633 (O-096-61): elk ontwerp van `modulair-vormklep` heeft een klep onder de rand naar een wand; het gereedschap
+  // weigert niets, de klep stopt vóór de wand (geen 100°), de invarianten houden (INV5) en de kern meldt `klep-wand`
+  it.each(matrix096Klep().map((c) => [c.id, c] as const))("%s: een klep onder de rand naar een wand, zonder fout", (_, c) => {
+    const { o, geweigerd } = c.maakMet();
+    expect(geweigerd).toEqual([]);
+    const r = berekenTemplate(o);
+    const kleppen = r.scharnieren!.filter((s) => s.module);
+    expect(kleppen.map((s) => Math.round((Math.abs(s.hoek) * 1800) / Math.PI) / 10)).toEqual([c.combinatie.keuze === "toren-klep-voor" ? 90 : 92]);
+    expect(r.meldingen.map((m) => m.code)).toEqual(["klep-wand"]);
     expect(Object.entries(telling(proefLicht(c).fouten)).filter(([, n]) => n > 0)).toEqual([]);
   });
 

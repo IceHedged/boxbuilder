@@ -21,7 +21,7 @@ import type { TemplateResultaat } from "../src/boxbuilder/kern/templates/type";
 import en from "../src/i18n/en.json";
 import nl from "../src/i18n/nl.json";
 import { ladetoren, LADETORENS, reeks } from "./helpers/ladetorens";
-import { ZD, L, R, type K, type Stap, dek, doe, lade, meldingen, vak } from "./helpers/zwenk-inhoud";
+import { ZD, L, R, type K, type Stap, dek, doe, lade, meldingen, uitBestand, vak } from "./helpers/zwenk-inhoud";
 
 const N = (pad: string): Stap => [{ soort: "niveau" }, pad];
 const BAK = (pad: string): Stap => [{ soort: "bak" }, pad];
@@ -136,28 +136,40 @@ describe("V632 (6), V631: de reden klepWand alleen als de klep een wand raakt", 
     void _r;
     return { ...o, modulair: { ...m, ruimte: legeRuimte() } } as Ontwerp;
   })();
+  // V633 (O-096-61): in de toren en de ladetoren stopt de klep vóór de wand: daar meldt de kern `klep-wand` en geeft KB5
+  // voor de wand geen regel meer. De bak erboven raakt zij nog steeds bij 1 à 2 %: gewone regels, zonder reden
   it.each([
     ["de ladetoren", LT, ""],
     ["de toren, bak 2", voorbeeldRomp("torenDeksel"), "laag2~"],
-  ] as [string, Ontwerp, string][])("%s: met een losse bak op het niveau erboven stoot de klep eerst tegen die bak: een gewone regel; de wand houdt haar eigen regel", (_, basis, voor) => {
+  ] as [string, Ontwerp, string][])("%s: met een losse bak op het niveau erboven stoot de klep eerst tegen die bak: gewone regels; de wand staat in de melding van de kern (V633)", (_, basis, voor) => {
     const o = doe(basis, [N(`${voor}0.0.0`), vak(`${voor}0.0.0`), dek("klep", `${voor}0.0.0/0.0.0`, "voor"), BAK(`${voor}0.0.1`)]);
+    const uit = regels(o);
+    expect(uit.filter((x) => x.reden === "klepWand")).toEqual([]);
+    expect(berekenTemplate(o).meldingen.filter((m) => m.code === "klep-wand")).toHaveLength(1);
+    // de bak erboven: gewone regels, zonder reden
+    expect(uit.length).toBeGreaterThan(0);
+    expect(uit.every((x) => [x.a.code, x.b.code].some((c) => c.startsWith("M")))).toBe(true);
+    expect(Math.min(...uit.map((x) => x.bij))).toBeLessThan(0.05);
+  });
+
+  // de zwenkdoos uit een bestand (het gereedschap weigert haar, V567 (4)): daar draait de klep tot 100° en blijft de reden
+  const HOOG = doe(ZD, [[{ soort: "zwenk", hb: 60 }, ""]]);
+  it("de zwenkdoos uit een bestand: de wand van de doos krijgt de reden, de zwenkbak erboven een gewone regel", () => {
+    const o = uitBestand("bak", [N("0.0.0"), vak("0.0.0"), dek("klep", "0.0.0/0.0.0", "voor")], HOOG);
     const uit = regels(o);
     const wand = uit.filter((x) => x.reden === "klepWand");
     expect(wand).toHaveLength(1);
-    // de regel van de wand noemt een wand en de plaats waar de klep de wand raakt (boven 90 %), niet de bak erboven (1 à 2 %)
     expect(wand[0]!.bij).toBeGreaterThan(0.9);
-    expect([wand[0]!.a.code, wand[0]!.b.code].some((c) => /^(?:B|BT2|WL)$/.test(c))).toBe(true);
-    // de bak erboven: gewone regels, zonder reden
-    const bak = uit.filter((x) => x.reden === undefined);
-    expect(bak.length).toBeGreaterThan(0);
-    expect(bak.every((x) => [x.a.code, x.b.code].some((c) => c.startsWith("M")))).toBe(true);
-    expect(Math.min(...bak.map((x) => x.bij))).toBeLessThan(0.05);
+    expect([wand[0]!.a.code, wand[0]!.b.code]).toContain("B");
+    const rest = uit.filter((x) => x.reden === undefined);
+    expect(rest.length).toBeGreaterThan(0);
+    expect(rest.every((x) => [x.a.code, x.b.code].includes("ZA"))).toBe(true);
   });
 
-  it("V632 (9): de klep van een romp draagt de naam van haar romp in de regel", () => {
-    const o = doe(LT, [N("0.0.0"), vak("0.0.0"), dek("klep", "0.0.0/0.0.0", "achter")]);
-    const [x] = regels(o);
-    expect([x!.a.romp?.sleutel, x!.b.romp?.sleutel]).toEqual(["box.romp.links", "box.romp.links"]);
+  it("V632 (9): de klep van de eerste romp draagt de naam van haar romp in de regel", () => {
+    const o = uitBestand("bak", [N("0.0.0"), vak("0.0.0"), dek("klep", "0.0.0/0.0.0", "achter")], HOOG);
+    const [x] = regels(o).filter((y) => y.reden === "klepWand");
+    expect([x!.a.romp?.sleutel, x!.b.romp?.sleutel]).toEqual(["box.romp.doos", "box.romp.doos"]);
   });
 });
 

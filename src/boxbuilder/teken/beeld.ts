@@ -1695,7 +1695,8 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
     t.verslag?.teksten.push({ tekst: h.tekst, soort: "hoek", vak, ...(op.length ? { op } : {}) });
     pijlen.push(`<text x="${n3(w.x)}" y="${n3(w.y + 1.05)}" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold" fill="${h.kleur}">${esc(h.tekst)}</text>`);
   }
-  const matenHier = b.maten.filter((x) => !b.loep || (!inLoep(x) && x.waarde * s >= 8));
+  // V636 (2): een maat met `toon` staat altijd in het beeld zelf, niet in de loep (daar viel haar getal op de rand)
+  const matenHier = b.maten.filter((x) => !b.loep || !!x.toon || (!inLoep(x) && x.waarde * s >= 8));
   // HT3 a (alleen `herzien`): een getal ligt ook niet op de maatlijn van een maat die later komt (haar eerste richting)
   const later = t.herzien && !t.klein ? matenHier.map((x) => { const g = maatRichting(x, P, midden); return g ? maatLijnen(g.a, g.b, g.nrm) : []; }) : [];
   const maten = matenHier.map((x, i) => maatSvg(x, P, midden, t, t.verslag, t.klein ? undefined : { hind, teksten: maatVakken, lijnen: hulplijnen, gebied: { x0: g.x, x1: g.x + g.b, y0: g.y, y1: g.y + g.h }, ...(t.herzien ? { op: (v: Vak): LijnSoort[] => { const op = opLijnen(v); return op.length || !later.slice(i + 1).some((ls) => ls.some(([p, q]) => lijnInVak(p, q, v))) ? op : ["maatlijn"]; } } : {}) }));
@@ -2081,7 +2082,7 @@ function loepSvg(b: Beeld, frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec
   const Pw = (p: Vec3) => Pk(matPunt(m, p));
   // in de loep alleen de maten van het detail (binnen de loep)
   const binnenL = (x: BeeldMaat) => [x.van, x.naar].every((p) => Math.hypot(p[0] - l.midden[0], p[1] - l.midden[1], p[2] - l.midden[2]) <= l.straal * 1.05);
-  const maten = b.maten.filter(binnenL).map((x) => maatSvg(x, Pw, c, t));
+  const maten = b.maten.filter((x) => binnenL(x) && !x.toon).map((x) => maatSvg(x, Pw, c, t));
   // SU1: richtlijnen (sneden) ook in de loep
   for (const r of b.richtlijnen) {
     const a0 = Pw(r.van);

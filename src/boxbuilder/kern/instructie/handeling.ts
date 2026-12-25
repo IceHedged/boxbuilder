@@ -172,6 +172,13 @@ export interface BeeldMaat {
   tegen?: string;
   /** SH3: de belangrijkste maat van het beeld. */
   hoofd?: boolean;
+  /**
+   * V636 (2) (0.9.6, stap G, blinde lezer G-2): deze maat staat altijd in het beeld. Een beeld met een loep liet een maat
+   * buiten de loep die op papier korter is dan 8 mm weg (SH3b): de lezer miste dan een maat uit de zin (de hoogte van een
+   * gat, van een etiketvak). Met de vlag staat zij in het beeld zelf, met haar getal ernaast. Alleen de nieuwe recepten
+   * van 0.9.6 zetten de vlag (G22).
+   */
+  toon?: boolean;
   /** Richting op papier waarin de maatlijn uitsteekt (wereld). */
   opzij?: Vec3;
   /**
@@ -439,6 +446,16 @@ export interface Beeld {
   loep?: Loep;
   /** SH3h (plan 0.8.1, P7, blinde lezer ronde 4): de loep staat op deze delen (blok-ids), ook als er meer actiedelen zijn. */
   loepDelen?: string[];
+  /**
+   * V637 (2) (0.9.6, stap G, tweede lezing van de blinde lezer, G-11): het midden van de loep (wereld), als dat niet het
+   * midden van `loepDelen` en `loepPunten` is: bij "steek het lusje door de snede" staat de loep op de snede.
+   */
+  loepMidden?: Vec3;
+  /**
+   * V637 (1) (0.9.6, stap G, tweede lezing van de blinde lezer, G-10; SI3): dit beeld krijgt geen loep, ook als het
+   * actiedeel een klein detail is (SH3e). Alleen "houd het etiketvak los voor de wand": de maten staan in het beeld zelf.
+   */
+  zonderLoep?: true;
   /** Blinde lezer 0.8.6, B-3 (bouwplan 0.8.7): punten (wereld) die ook in de loep van `loepDelen` vallen (de lijm in de plaat). */
   loepPunten?: Vec3[];
   /** HS24 (bouwplan 0.8.8): de loep staat op een punt van een vlak (`loepPunten`) met ten minste deze vergroting. */

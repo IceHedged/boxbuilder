@@ -44,6 +44,7 @@ export const MELDING_ONTWERPEN: Record<string, () => Ontwerp> = {
   "meldingen-zwenk-losse-bak": () => bouw(voorbeeldRomp("zwenk"), "Zwenkdoos met losse bak", [[{ soort: "bak" }, "0.0.0"]]),
   // V631 (7b): een klep onder de rand die naar de voorwand scharniert, in bak 2 van de toren
   "meldingen-toren-klep-wand": () => bouw(voorbeeldRomp("torenDeksel"), "Toren met klep onder de rand", [[NIVEAU, "laag2~0.0.0"], [VAK, "laag2~0.0.0"], [klep("voor"), "laag2~0.0.0/0.0.0"]]),
-  // V631 (7b): hetzelfde in de linker romp van de ladetoren, naar de achterwand
-  "meldingen-ladetoren-klep-wand": () => bouw(legeLadetoren(), "Ladetoren met klep onder de rand", [[NIVEAU, "0.0.0"], [VAK, "0.0.0"], [klep("achter"), "0.0.0/0.0.0"]]),
+  // V631 (7b): hetzelfde in de linker romp van de ladetoren, naar de linkerwand (V633: was de achterwand; daar staat de
+  // scharniersteun van 41 breed in de handleiding op haar rand, BC31, zoals in elke gewone doos: O-096-70)
+  "meldingen-ladetoren-klep-wand": () => bouw(legeLadetoren(), "Ladetoren met klep onder de rand", [[NIVEAU, "0.0.0"], [VAK, "0.0.0"], [klep("links"), "0.0.0/0.0.0"]]),
 };

@@ -236,7 +236,31 @@ export function matrix096Zwenk(): Compositie096<Keuze096>[] {
   });
 }
 
+// ---- (4) V633 (stap G; O-096-61, het antwoord 7b bij STOP 2): een klep onder de rand die naar een wand scharniert
+const NIVEAU: Gereedschap = { soort: "niveau" };
+const VAK_ERBIJ: Gereedschap = { soort: "vakken", bewerking: { soort: "vak-erbij", rij: 0 } };
+const klepOnderRand = (voor: string, kant: "voor" | "links"): Stap096[] => [[NIVEAU, `${voor}0.0.0`], [VAK_ERBIJ, `${voor}0.0.0`], [{ soort: "dek", dek: { soort: "klep", kant } }, `${voor}0.0.0/0.0.0`]];
+const KLEP_KEUZES: [string, () => Ontwerp, Stap096[]][] = [
+  // TO2, V631, V633: in bak 2 van de toren met een deksel, naar de voorwand (zij gaat open tot rechtop)
+  ["toren-klep-voor", () => metMaat(voorbeeldRomp("torenDeksel"), TOREN.standaard), klepOnderRand("laag2~", "voor")],
+  // LO2, V631, V633: in de linker romp van de ladetoren, naar de linkerwand (zij gaat open tot 92°)
+  ["ladetoren-klep-links", () => {
+    const o = voorbeeldRomp("ladetoren");
+    const { rompen: _r, ...m } = o.modulair!;
+    void _r;
+    return metMaat({ ...o, modulair: { ...m, ruimte: structuredClone(voorbeeldRomp("toren").modulair!.ruimte) } }, ROMP.standaard);
+  }, klepOnderRand("", "links")],
+];
+/** V633: `modulair-vormklep-NNN`: de toren en de ladetoren met een klep onder de rand naar een wand (toegestaan; zij stopt vóór de wand). */
+export function matrix096Klep(): Compositie096<Keuze096>[] {
+  return KLEP_KEUZES.map(([keuze, basis, stappen], i) => {
+    const kaart = `modulair-vormklep-${String(i + 1).padStart(3, "0")}`;
+    const maakMet = () => maak({ ...basis(), naam: kaart }, stappen);
+    return { id: `${kaart}@standaard`, kaart, variant: "standaard" as Variant, combinatie: { keuze }, maak: () => maakMet().o, maakMet };
+  });
+}
+
 /** MT53, V612: de hele groep van 0.9.6. */
 export function matrix096Vormen(): Compositie096<Combinatie096 | Combinatie096Doos | Keuze096>[] {
-  return [...matrix096Rompen(), ...matrix096Dozen(), ...matrix096Zwenk()];
+  return [...matrix096Rompen(), ...matrix096Dozen(), ...matrix096Zwenk(), ...matrix096Klep()];
 }

@@ -10,6 +10,7 @@ import { BAKKENTOREN, berekenBakkentoren, torenMaten } from "../templates/bakken
 import { alleRompen, laagVan, metTorenInvoer, rompenZonderPlaats, rompSoorten, torenBak } from "./rompen";
 import { gebouwdeBakken, plaatsTorenBak, torenBouwplan, torenFouten, torenKaderRemedie, torenMetBakken } from "./toren";
 import { bouwLadetoren, ladetorenBouwplan } from "./ladetoren";
+import { metKlepTegenWand } from "./klep-wand";
 import { bouwZwenk, zwenkBouwplan } from "./zwenk";
 import { rompOntwerp } from "./rompen";
 import type { WandOpening as MagneetOpening } from "../bouwstenen/magneet";
@@ -96,9 +97,10 @@ function berekenBasis(o0: Ontwerp): TemplateResultaat {
   const m = o.modulair ?? STANDAARD_MODULAIR;
   // 27.31, TO1 (0.9.6), RP2: een basis met lagen (de toren) heeft haar eigen opbouw, zonder het deksel F of K3 (geen
   // klepstop en geen acrylspiegel van de basis); elke andere basis: de code van altijd
-  if (BASIS[m.basis].rompen === "lagen") return berekenToren(o);
+  // V633 (O-096-61): een klep onder de rand die naar een wand scharniert, gaat open tot waar zij de wand raakt
+  if (BASIS[m.basis].rompen === "lagen") return metKlepTegenWand(o, berekenToren(o), dikten(o).p);
   // 27.31, LO1, LO2 (0.9.6): de ladetoren: elke romp door dezelfde motor (`berekenDoos`), daarna op haar plaats
-  if (BASIS[m.basis].rompen === "twee") return bouwLadetoren(o, berekenRompDoos, voegHulpmiddelToe);
+  if (BASIS[m.basis].rompen === "twee") return metKlepTegenWand(o, bouwLadetoren(o, berekenRompDoos, voegHulpmiddelToe), dikten(o).p);
   // 27.31, ZN1–ZN4 (0.9.6): de zwenkniveaus: de doos en elke bak door dezelfde motor, daarna de bakken op de rand en de armen
   if (BASIS[m.basis].rompen === "zwenk") return bouwZwenk(o, berekenRompDoos, voegHulpmiddelToe);
   return berekenDoos(o);

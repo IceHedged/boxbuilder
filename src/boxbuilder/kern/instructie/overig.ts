@@ -9,7 +9,7 @@ import { standBij, standVan, tafelHoeken, type Stand } from "../stand";
 import { stapBlokken, context, werkstukBlokken } from "../handleiding";
 import type { Beeld } from "./handeling";
 import { afstandVan, baanVrij, contactVlakken, dot, maal, middenVan, plus, verplaats, voorPunt, vrijeBaan } from "./geometrie";
-import { Beelden, delenVan, g, isStrook, naamOpTekening, richtlijnen, zin, type ReceptContext } from "./recept";
+import { Beelden, delenVan, g, isStrook, naamOpTekening, nieuweVorm096, richtlijnen, zin, type ReceptContext } from "./recept";
 import { scharnierBeelden } from "./scharnier";
 import { BAND, snedenTotRand } from "../sluiting3d";
 import { LUSJE } from "../bouwstenen/lade";
@@ -513,6 +513,10 @@ function eenheidVan(a: [number, number, number], b: [number, number, number]): [
 
 /** Stap G (0.9.5, blinde lezer G-2): zo ver hangt het lusje van het front, met de pijl ertussen (nieuwe keuzes van 0.9.5). */
 const LUSJE_LOS = 28;
+/** V636 (1) (0.9.6, blinde lezer G-1): zo ver voor de snede stopt de pijl van het lusje in de nieuwe vormen: de snede blijft te zien. */
+export const LUSJE_VOOR_SNEDE = 4;
+/** V637 (2) (0.9.6, blinde lezer G-11): zo ver voor de snede staat het midden van de loep van "steek het lusje door de snede". */
+export const LUSJE_LOEP = 12;
 
 /**
  * SU3 (W8): het lusje van een lade: a. de snede in het front aftekenen en snijden (plaats vanaf de rand) · b. het
@@ -548,7 +552,11 @@ export function lusjeStap(c: ReceptContext): Beeld[] {
   // V474 (0.9.5, stap E; BC2b), stap F (MT53): een lade met een nieuwe keuze van 0.9.5: een frontplaat, een ruimte in de
   // lade, een LK-groep (`vrijVanDeksel`, een ladeplank) of een lade in een losse bak (`naBak`). Andere lades: zoals het was (G22)
   const nieuw095 = (c.r.lades ?? []).some((x) => (x.vrijVanDeksel || x.naBak) && x.blokken.includes(front0.id));
-  const zicht095 = herzien(c.r) && !!c.r.modulair && (nieuw095 || c.alle.some((z) => z.groep === GROEP_LADEPLANK));
+  // V636 (1) (0.9.6, stap G, blinde lezer G-1): in de toren, de zwenkdoos en de ladetoren (nieuwe vormen, ook hun losse rompen: geen oude uitvoer, G22) leest de
+  // lezer het lusje zoals bij de nieuwe keuzes van 0.9.5: van buiten gezien, het lusje ruim voor het front, de hoogte van
+  // de snede in de zin en in het beeld
+  const nieuw096 = herzien(c.r) && nieuweVorm096(c);
+  const zicht095 = herzien(c.r) && !!c.r.modulair && (nieuw095 || nieuw096 || c.alle.some((z) => z.groep === GROEP_LADEPLANK));
   // Stap G (0.9.5, blinde lezer G-2): bij de gleuf door frontplaat en front ook de hoogte: van de onderrand van de plaat.
   // (aan het begin van de gleuf: zij sluit aan op de lengte, dus de loep toont een kleine hoogte mee, SH3b)
   const onder = [...s0.van] as [number, number, number];
@@ -593,7 +601,9 @@ export function lusjeStap(c: ReceptContext): Beeld[] {
     a.kijkOp = baan.weg;
     // Tweede lezing (O-095-15; g2-013): het bekleedpapier van het front hoort bij het doel en blijft dicht; het front stond
     // kaal en grijs in het beeld. Alleen een lade in een losse bak: bij een LK-groep verandert anders de camera van de lade
-    if ((c.r.lades ?? []).some((x) => x.naBak && x.blokken.includes(front0.id))) {
+    // V637 (4) (0.9.6, stap G, tweede lezing van de blinde lezer, G-13): ook in de nieuwe vormen: het front stond grijs met het teken
+    // "doorzichtig" ("is de wand doorzichtig of zonder papier?")
+    if (nieuw096 || (c.r.lades ?? []).some((x) => x.naBak && x.blokken.includes(front0.id))) {
       a.papierMetActie = true;
       a.doel = vlakkenVan(buitenst).filter((f) => dot(f.normaal, baan.weg) > 0.999).map((f) => ({ blok: buitenst.id, index: f.index }));
     }
@@ -603,10 +613,16 @@ export function lusjeStap(c: ReceptContext): Beeld[] {
   b.beweging = { actie: actie.map((z) => z.id), richting: maal(baan.weg, -1), afstand: ver, begin: middenVan(begin), eind: middenVan(actie) };
   const vp = voorPunt(begin, maal(baan.weg, -1));
   if (zicht095) {
-    b.pijlen.push({ soort: "recht", van: vp, naar: mid, vast: "eind" });
+    // V636 (1): de punt van de pijl bedekte de snede van 6 mm: in de nieuwe vormen stopt hij er 4 mm voor
+    b.pijlen.push({ soort: "recht", van: vp, naar: nieuw096 ? plus(mid, maal(baan.weg, LUSJE_VOOR_SNEDE)) : mid, vast: "eind" });
     // (de loep toont het lusje en de gleuf)
     b.loepDelen = begin.map((z) => z.id);
     b.loepPunten = sneden.flatMap((s) => [s.van, s.naar]);
+    // V637 (2) (0.9.6, stap G, tweede lezing van de blinde lezer, G-11): de loep stond op het midden van lusje en snede
+    // samen: bij een lang lusje viel de snede op de rand of erbuiten ("de sleuf is niet te zien, ook niet in de loep").
+    // In de nieuwe vormen staat de loep op de snede zelf, een stukje naar het lusje toe: de snede, de punt van de pijl
+    // en het begin van het lusje
+    if (nieuw096) b.loepMidden = plus(mid, maal(baan.weg, LUSJE_LOEP));
   } else b.pijlen.push({ soort: "recht", van: vp, naar: plus(vp, maal(baan.weg, -1)), vast: "begin" });
   // SU2b (O15), BV3: de twee uiteinden van het lusje liggen aan de binnenkant van het front, 15 mm naar boven en
   // 15 mm naar beneden vanaf de snede; het beeld toont de binnenkant (KH4b)
