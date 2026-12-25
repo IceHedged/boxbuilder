@@ -38,7 +38,7 @@ import { eenKeerOpTafel, kartonSnijden, klaar, lusjeStap, scharnierStap, sluitin
 import { binnenpapierNaDrogen, boogPapierNaBekleden, gatPapierNaBekleden, openingenInKarton } from "./opening";
 import { Beelden, delenVan, g, kantelPijl, naamOpTekening, nieuweVorm096, zin, type Recept, type ReceptContext } from "./recept";
 import { metWatVastzit, velOpTafel } from "./geheel";
-import { klepStand } from "./bekleden";
+import { klepStand, strookDrieOud } from "./bekleden";
 import { samenvoegen } from "./samenvoegen";
 import { greepStap } from "./greep";
 import { lintBeelden, type LintEind } from "./klepstop";
@@ -88,7 +88,12 @@ const RECEPT: Record<HStap["soort"], Recept> = {
   bekleed: (c) => {
     const a = bekleden(c);
     // GP3, BK4 (stap K): een halve maan of duimuitsparing: het papier in de boog insnijden en omvouwen
-    return [...a, ...gatPapierNaBekleden(c, a), ...boogPapierNaBekleden(c, a), ...binnenpapierNaDrogen(c, a)];
+    const gat = gatPapierNaBekleden(c, a);
+    // V276, O-096-35 (0.9.7, stap C1; V670; BC2b): na de strook om drie wanden van een doos met één romp: ook het papier in een
+    // gat insnijden en omvouwen kiest de camera waarin het gat te zien is (de camera van de stap volgt nu de strook)
+    const v = c.stap.vlak ? c.vlakken.find((x) => x.id === c.stap.vlak) : undefined;
+    if (v && strookDrieOud(c, v)) for (const b of gat) b.kiesZicht = true;
+    return [...a, ...gat, ...boogPapierNaBekleden(c, a), ...binnenpapierNaDrogen(c, a)];
   },
   scharnieren: scharnierStap,
   // H28, MG10: de magneetstap is een stap van de soort sluiting met zijn eigen recept (instructie/magneet.ts)

@@ -5,6 +5,7 @@
 //
 // Let op (W2, plan 0.8 risico's): de rol van een paneel komt nu nog uit de geometrie van de vouw (rolVan). BR1 zet
 // de rol in de uitslaggenerator (W7); dan vervalt rolVan.
+import type { Bekledingsvlak } from "../../bekleding/vlakken";
 import { SCHOT_FLAP } from "../../bekleding/vormen";
 import { standVan } from "../../stand";
 import { binnenVeelhoek, gatRingen, platBij, rondes as vouwRondes, vouw, lokaal, oppervlak2, VOUWSOORT, type Geplaatst, type Paneel, type VouwSoort } from "../../bekleding/vouwreeks";
@@ -416,6 +417,10 @@ export function bekleden(c: ReceptContext): Beeld[] {
   // H27.31, RP5, V605 (0.9.6, stap E): in de losse doos van een romp ook bij een gewone lade (de strook om drie wanden vouwde
   // als kruis: bij een lade rechts lag de lange wand schuin door de doos). De dozen met één romp blijven zoals zij waren (G22)
   const nieuweLade = (c.r.lades ?? []).some((l) => l.vrijVanDeksel || l.naBak || (c.o.modulair?.losVan !== undefined && l.richting[1] === 0));
+  // V276, O-096-35 (0.9.7, stap C1; V662, V664, V670): ook de bak van een doos met één romp waarvan een wand helemaal ontbreekt
+  // (`weg`). Zijn buitenvel is nu de strook om de drie andere wanden (27.29) en vouwt als die strook, de wanden een voor een
+  const wandWeg = wandWegVan(c, v);
+  const ladeOfDrie = nieuweLade || wandWeg;
   // LO1, V623 (0.9.6; BR1, BC19): in een romp van een nieuwe vorm: het buitenvel van een lade met een halve maan is een strook om
   // de wanden en een los bodemvel (BK4). De strook past ook een halve slag gedraaid (de boog lag tegen de achterwand) en het
   // bodemvel hoort alleen op de bodem. Een doos met één romp blijft zoals zij is (G22, O-096-53)
@@ -436,9 +441,9 @@ export function bekleden(c: ReceptContext): Beeld[] {
     const bakjeMetLade = /^(losseBak|schuifbak)/.test(c.stap.onderdeel ?? "") && nieuweLade && !!v.openingen?.length;
     const bandMetLade = bakjeMetLade;
     // (`vrijVanDeksel`, `naBak`: alleen lades met een keuze van 0.9.5)
-    const bakMetLade = (soortVlak === "kruis" || soortVlak === "strook") && u.naam === "strook" && c.stap.onderdeel === "bak" && !!c.r.modulair && nieuweLade && !!v.openingen?.some((o) => !o.boog);
+    const bakMetLade = (soortVlak === "kruis" || soortVlak === "strook") && u.naam === "strook" && c.stap.onderdeel === "bak" && !!c.r.modulair && ladeOfDrie && !!v.openingen?.some((o) => !o.boog);
     const strookMetLade = bandMetLade || bakMetLade;
-    const bodemMetLade = u.naam === "bodem" && (bakjeMetLade || (!!v.openingen?.some((o) => !o.boog) && c.stap.onderdeel === "bak" && !!c.r.modulair && nieuweLade));
+    const bodemMetLade = u.naam === "bodem" && (bakjeMetLade || (!!v.openingen?.some((o) => !o.boog) && c.stap.onderdeel === "bak" && !!c.r.modulair && ladeOfDrie));
     const soort: VouwSoort = soortVlak === "kruis" && u.naam === "strook" && (strookMetLade || u.scharnierWanden) ? "strook" : soortVlak;
     if (strookMetLade) u = metBaan(u);
     const code = deel.label ?? "";
@@ -789,7 +794,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
     const ringen = gatRingen(u);
     // Stap G (0.9.5, blinde lezer G-5; BK1): de sneden van 45° bij een opening maken losse hoekjes (geen vouwlijn naar de
     // rest). Zij vallen eraf; zij bleven plat op de tafel liggen. Alleen bij een lade met een nieuwe keuze van 0.9.5 (G22)
-    const losHoekje = new Set(nieuweLade ? g0.filter((y) => !y.ouder && y !== g0[0] && y.paneel.punten.length === 3 && Math.abs(opp(y.paneel.punten)) < LOS_HOEKJE).map((y) => y.paneel.id) : []);
+    const losHoekje = new Set(ladeOfDrie ? g0.filter((y) => !y.ouder && y !== g0[0] && y.paneel.punten.length === 3 && Math.abs(opp(y.paneel.punten)) < LOS_HOEKJE).map((y) => y.paneel.id) : []);
     const max = Math.max(0, ...r.values());
     const papier = (sel: (y: Geplaatst) => Mat, opties: { actie?: (y: Geplaatst) => boolean; lijm?: boolean; schuif?: Vec3; contour?: boolean; tot?: number } = {}): BeeldPapier[] =>
       // BR7b (besluit gebruiker): wat later wordt gevouwen of aangedrukt, ligt erover: de vellen in de volgorde van
@@ -1228,12 +1233,21 @@ export function bekleden(c: ReceptContext): Beeld[] {
       // Stap G (0.9.5, blinde lezer G-4, G-17; LN1): de band om een losse bak met een lade gaat om de hoek van de bak; de zin
       // noemt de wand met haar code (de stukken naast de opening telden mee als wand: "wand 5" bestaat niet)
       // (ook de band om een andere losse bak van dit ontwerp, die nog als kruis vouwt: G-4)
-      const bandHoek = bandMetLade ? /^beeld\.strookWand/.test(zinR.sleutel) : zinR.sleutel === "beeld.vouwOp" && soort === "kruis" && u.naam === "strook" && !!(u.sneden?.length || u.gatRanden?.length) && (hoofdRol === "langeWand" || hoofdRol === "korteWand") && /^losseBak/.test(c.stap.onderdeel ?? "") && (c.r.lades ?? []).some((l) => l.naBak);
+      // F-2 met O-1 (0.9.7, stap C1; V672; blinde lezer 0.9.0, g2 027): ook de strook om de bak van een modulaire doos die als kruis
+      // vouwt (een opening onder een strook: de Ladedoos). Elke wand na de eerste gaat om een staande hoek; "omhoog" paste niet
+      const strookAlsKruis = zinR.sleutel === "beeld.vouwOp" && soort === "kruis" && u.naam === "strook" && (hoofdRol === "langeWand" || hoofdRol === "korteWand");
+      const bakAlsKruis = !bandMetLade && strookAlsKruis && c.stap.onderdeel === "bak" && !!c.r.modulair;
+      const bandHoek = bandMetLade
+        ? /^beeld\.strookWand/.test(zinR.sleutel)
+        : bakAlsKruis || (strookAlsKruis && !!(u.sneden?.length || u.gatRanden?.length) && /^losseBak/.test(c.stap.onderdeel ?? "") && (c.r.lades ?? []).some((l) => l.naBak));
       if (bandHoek) {
         const m1 = midden(hier[0]!.paneel.punten.map((p) => matPunt(hier[0]!.gevouwen, lokaal(p))));
         const af = (z: Blok3D) => Math.hypot(...[0, 1, 2].map((i) => Math.max(z.min[i]! - m1[i]!, 0, m1[i]! - z.max[i]!)));
         const wand = [...kartonD].sort((p0, q0) => af(p0) - af(q0))[0];
-        if (wand) zinR = zin("beeld.bandOmHoek", { plaat: wand.code || naamOpTekening(c.alle, wand.id) });
+        // F-2 (V672): alleen om een staande hoek. Ligt de plaat het dichtst bij (bodem A: de omslag onder de bodem van de wand
+        // waar de strook begint, een smal stuk naast een opening), dan blijft de zin zoals hij was ("om de hoek tegen A" klopt niet)
+        const ligt = (z: Blok3D) => z.max[1]! - z.min[1]! < Math.min(z.max[0]! - z.min[0]!, z.max[2]! - z.min[2]!);
+        if (wand && !(bakAlsKruis && ligt(wand))) zinR = zin("beeld.bandOmHoek", { plaat: wand.code || naamOpTekening(c.alle, wand.id) });
         // (slot van stap G, blinde lezer G-26: twee wanden met dezelfde code: de zin noemt de andere, niet "de lange zijden")
         if (bandMetLade && gelijk(zinR)) zinR = { ...zinR, sleutel: "beeld.bandOmHoekAnder" };
       }
@@ -1441,6 +1455,9 @@ export function bekleden(c: ReceptContext): Beeld[] {
     }
     // Stap G, tweede lezing (G-17; BC2b): elk beeld van de band kiest de camera waarin het vel te zien is (V312, V406)
     if (bandMetLade) for (const b of uit.lijst.slice(eerste)) if (b.soort !== "lijmen") b.kiesZicht = true;
+    // V276, O-096-35 (0.9.7, stap C1; V670; BC2b): ook elk beeld van de strook om drie wanden van een doos met één romp (het begin
+    // van de strook en de omslagen lagen achter een wand). De lades met een keuze van 0.9.5 houden hun beelden
+    if (strookDrieOud(c, v) && strookMetLade) for (const b of uit.lijst.slice(eerste)) if (b.soort !== "lijmen") b.kiesZicht = true;
     // Stap H (0.9.5, paginacontrole P1; BC2): ook het binnenvel van een bakje of losse bak: bij een laag bakje lagen de flappen
     // van enkele mm achter de voorste wand
     if (nieuweLade && soort === "binnen" && /^(losseBak|schuifbak)/.test(c.stap.onderdeel ?? "")) for (const b of uit.lijst.slice(eerste)) if (b.soort === "aandrukken") Object.assign(b, { kiesZicht: true, fijnZicht: true });
@@ -1706,6 +1723,25 @@ function contourStrook(b: Beeld, g0: Geplaatst[], u: Uitslagdeel): void {
       return samen.some((z) => z.paneel.punten.some((q, j) => op(m, q, z.paneel.punten[(j + 1) % z.paneel.punten.length]!)));
     });
   }
+}
+
+
+/**
+ * V276, O-096-35 (0.9.7, stap C1; V662, V670): de bak van een modulaire doos waarvan één wand helemaal ontbreekt (`weg`: de
+ * opening loopt van de onderrand tot de bovenrand). Zijn buitenvel is de strook om de drie andere wanden (27.29).
+ */
+export function wandWegVan(c: ReceptContext, v: Bekledingsvlak): boolean {
+  // (precies één wand, zoals `strookRondom`: ontbreken er twee, dan blijft het vel de strook om vier wanden)
+  return c.stap.onderdeel === "bak" && !!c.r.modulair && v.openingen?.filter((o) => o.weg).length === 1;
+}
+
+/**
+ * V276, O-096-35 (0.9.7, stap C1; V670; BC2b): die bak in een doos met één romp, zonder een lade met een keuze van 0.9.5: zij
+ * had tot 0.9.7 de strook om vier wanden. Elk beeld van haar strook kiest de camera waarin het vel te zien is (V312,
+ * `kiesZicht`). De lades van 0.9.5 en de rompen van 0.9.6 houden hun beelden.
+ */
+export function strookDrieOud(c: ReceptContext, v: Bekledingsvlak): boolean {
+  return wandWegVan(c, v) && !(c.r.lades ?? []).some((l) => l.vrijVanDeksel || l.naBak || (c.o.modulair?.losVan !== undefined && l.richting[1] === 0));
 }
 
 /**

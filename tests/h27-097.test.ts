@@ -629,9 +629,10 @@ describe("27.33: de voorbeelden van HZ1–HZ4 en HZ5n, nagerekend op de code van
     // B-5 staat zo in het verslag van de blinde lezer van 0.8.6
     expect(readFileSync("docs/0.8.6/blinde-lezer.md", "utf8")).toMatch(/Lijmsymbool, maar de lijm op de wand is in het beeld niet als arcering te zien/i);
   });
-  it("HZ5n: de vier lijsten: 9 ontwerpen (BC41), 2 (BC39 4 + 3 = 7), 2 (BC3 1 + 12 = 13) en 14 (38 × BC2c: 13 modulaire met 36 en bakkentoren@standaard met 2)", () => {
-    expect(Object.keys(BEKEND_090)).toHaveLength(9);
-    for (const b of Object.values(BEKEND_090)) expect(b).toEqual({ BC41: 1 });
+  // (stap C1, V670: BEKEND_090 had 9 ontwerpen, elk 1 × BC41; V276 met O-096-35 is hersteld en de lijst is leeg. De rij HZ5n
+  // houdt de stand van stap B: 9, 2, 2 en 14, samen 27)
+  it("HZ5n: de vier lijsten: 0 ontwerpen (was 9 × BC41, hersteld in stap C1), 2 (BC39 4 + 3 = 7), 2 (BC3 1 + 12 = 13) en 14 (38 × BC2c: 13 modulaire met 36 en bakkentoren@standaard met 2)", () => {
+    expect(BEKEND_090).toEqual({});
     expect(Object.values(BEKEND_091).map((b) => [b.code, b.aantal])).toEqual([["BC39", 4], ["BC39", 3]]);
     expect(Object.values(BEKEND_092).map((b) => [b.code, b.aantal]).sort((a, b) => Number(a[1]) - Number(b[1]))).toEqual([["BC3", 1], ["BC3", 12]]);
     const b094 = Object.entries(BEKEND_094);
@@ -641,7 +642,7 @@ describe("27.33: de voorbeelden van HZ1–HZ4 en HZ5n, nagerekend op de code van
     const oudeKaart = b094.filter(([id]) => !id.startsWith("modulair-"));
     expect(oudeKaart.map(([id, b]) => [id, b.aantal])).toEqual([["bakkentoren@standaard", 2]]);
     expect([b094.length - 1, 38 - 2]).toEqual([13, 36]);
-    expect(Object.keys(BEKEND_090).length + Object.keys(BEKEND_091).length + Object.keys(BEKEND_092).length + b094.length).toBe(27);
+    expect(Object.keys(BEKEND_090).length + Object.keys(BEKEND_091).length + Object.keys(BEKEND_092).length + b094.length).toBe(27 - 9);
     const r = rij(h2733, "HZ5n");
     for (const x of ["9 ontwerpen, elk 1 × BC41", "BC39 4 + 3 = 7", "BC3 1 + 12 = 13", "14 ontwerpen, 38 × BC2c", "13 modulaire ontwerpen met 36", "`bakkentoren@standaard` met 2", "Samen 27 regels", "stap C3", "mogen alleen dalen"]) expect(r, x).toContain(x);
     expect(rij(h2734, "V642").split("|")[3]!.trim()).toBe("9, 2, 2 en 14 ontwerpen; 8130");

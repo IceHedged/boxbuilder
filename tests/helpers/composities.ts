@@ -1600,18 +1600,10 @@ export { BEKEND_IN_BEKLEEDSTAP };
  * op main; 0.8.8 had geen controle die het zag). Niet hersteld in 0.9.0 (G20); zie de tabel "Open" van het statusbestand.
  * Per ontwerp het aantal bevindingen dat bekend is: zij tellen apart (zoals BEKEND_IN_BEKLEEDSTAP) en mogen alleen
  * dalen. Meer bevindingen, een andere code of een ander ontwerp is rood.
+ * Hersteld in 0.9.7 (stap C1; V670): het vel is de strook om de drie andere wanden; de lijst is leeg (waren negen ontwerpen
+ * van de reeks van 0.8.6: 018@klein, 025, 075, 119, 139, 155, 161, 181 en 189@standaard, elk BC41 1).
  */
-export const BEKEND_090: Readonly<Record<string, Readonly<Record<string, number>>>> = {
-  "modulair-reeks086-018@klein": { BC41: 1 },
-  "modulair-reeks086-025@standaard": { BC41: 1 },
-  "modulair-reeks086-075@standaard": { BC41: 1 },
-  "modulair-reeks086-119@standaard": { BC41: 1 },
-  "modulair-reeks086-139@standaard": { BC41: 1 },
-  "modulair-reeks086-155@standaard": { BC41: 1 },
-  "modulair-reeks086-161@standaard": { BC41: 1 },
-  "modulair-reeks086-181@standaard": { BC41: 1 },
-  "modulair-reeks086-189@standaard": { BC41: 1 },
-};
+export const BEKEND_090: Readonly<Record<string, Readonly<Record<string, number>>>> = {};
 
 /**
  * V474 (0.9.5, stap E; akkoord "ja voorstel A", 21 december 2026): de uitzondering op V455. Een oude matrixreeks met een

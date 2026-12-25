@@ -395,10 +395,12 @@ describe("OP8, OP6: de handleiding: opening snijden, papier insnijden; matrix 0"
     expect(ingekeept(twee(), rTwee())).toEqual(["voor"]);
     expect(ingekeept(uitsp(), rUitsp())).toEqual(["voor"]);
   });
-  it("BK1 (blinde lezer I2, 3c): de strook vanaf de korte wand C: de wanden die omhoog gaan zijn de lange wanden", () => {
+  // F-2 met O-1 (0.9.7, stap C1; V672): was "de wanden die omhoog gaan zijn de lange wanden" (`beeld.vouwOp` met `rol.langeWand`).
+  // De strook gaat om een staande hoek, niet omhoog: de zin noemt nu de lange wand B waar het vel tegenaan komt
+  it("BK1 (blinde lezer I2, 3c), F-2 (V672): de strook vanaf de korte wand C gaat om de hoek tegen de lange wand B", () => {
     const st = maakBeeldmodel(twee(), rTwee(), { camera: false }).model.stappen.find((s) => s.id.startsWith("bak.buiten"))!;
-    const op = st.beelden.filter((b) => b.zin.sleutel === "beeld.vouwOp").map((b) => b.zin.sleutels?.rol);
-    expect(op).toEqual(["rol.langeWand"]);
+    expect(st.beelden.filter((b) => b.zin.sleutel === "beeld.vouwOp")).toEqual([]);
+    expect(st.beelden.filter((b) => b.zin.sleutel === "beeld.bandOmHoek").map((b) => b.zin.waarden)).toEqual([{ plaat: "B" }]);
   });
   it("matrix 0: geen fouten in de beelden van de vijf ontwerpen", () => {
     for (const [o, r] of [[uitsp(), rUitsp()], [gat(), rGat()], [twee(), rTwee()], [linksAchter(), rLinksAchter()]] as const) expect(maakBeeldmodel(o, r, { camera: false }).fouten).toEqual([]);

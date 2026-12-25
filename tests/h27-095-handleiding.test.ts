@@ -221,9 +221,9 @@ describe("V474: de matrixhash van één oude reeks opnieuw geschreven, met naam 
     expect(x.reden).toContain("V474");
     expect((leesMatrixHash() ?? {})["modulair-reeks086-029@standaard"]).toEqual(x.hash);
   });
-  it("de negen oude ontwerpen van V276 blijven bekend (tot 0.9.6)", () => {
-    expect(Object.keys(BEKEND_090)).toHaveLength(9);
-    expect(Object.keys(BEKEND_090)).not.toContain("modulair-reeks086-029@standaard");
+  // (aangepast in 0.9.7, stap C1: hier stond "blijven bekend (tot 0.9.6)" met negen ontwerpen in BEKEND_090)
+  it("de negen oude ontwerpen van V276 zijn hersteld in 0.9.7 (V670): BEKEND_090 is leeg", () => {
+    expect(BEKEND_090).toEqual({});
   });
   it("de doos van LK1 met 2 lades rechts is een LK-groep (de plank LG ertussen)", () => {
     expect(berekenTemplate(lkDoos(2, "rechts", [240, 150, 100])).karton.some((p) => p.code.startsWith("LG"))).toBe(true);

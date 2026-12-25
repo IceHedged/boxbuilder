@@ -241,6 +241,10 @@ export function strookRondom(
   }
   uitsparing(vorige, 0);
   contour.push(links);
+  // O-096-31 (0.9.7, stap C1; V662, V671): geen driehoekje snijafval onder een hoek naast een opening. Alleen bij de strook om
+  // drie wanden (zij vouwt als een strook). De strook om vier wanden houdt haar omtrek: zij vouwt als kruis, en met de andere
+  // omtrek vouwde in één ontwerp van de matrix een paneel zonder vouwlijn (BC41) en steeg BC2b in drie (gemeten in stap C1)
+  if (onder === "omslag" && wegOp) zonderSnijafval(contour, eind);
   if (wegOp) contour.push({ x: x0, y: rib }, { x: x0 - t, y: rib }, { x: x0 - t, y: rib - t });
   const strook = normaliseer({
     naam: "strook",
@@ -274,6 +278,26 @@ export function strookRondom(
   // wand: het bodemvel is aan die kant t korter (1 kleiner dan de onderkant, rondom)
   const [kL, kW] = wegOp ? (wegOp.wand === "voor" || wegOp.wand === "achter" ? [0, t] : [t, 0]) : [0, 0];
   return [strook, bouwBodem(laag, "strook", Math.max(alle[0], alle[2]) - kL, Math.max(alle[1], alle[3]) - kW)];
+}
+
+/**
+ * O-096-31 (0.9.7, stap C1; V662, V671; H3, LC4): begint of eindigt een opening aan de onderrand dichter dan o − t bij een hoek
+ * (een opening over de hele wand: t van de hoek), dan is de omslag onder daar smaller dan het verstek van de hoek. De omtrek
+ * liep dan langs de onderrand terug, over het verstek heen, en hield een driehoekje over dat nergens aan vastzit: snijafval
+ * (V594). Het verstek stopt nu op de rand van de opening. De maat van het vel blijft; alleen de omtrek verandert.
+ * `contour` loopt onder van rechts naar links; hij wordt ter plekke aangepast.
+ */
+function zonderSnijafval(contour: Punt[], eind: number): void {
+  const op = (q: Punt | undefined): q is Punt => !!q && Math.abs(q.y - eind) < 1e-9;
+  for (let i = 1; i + 2 < contour.length; i++) {
+    const [voor, p, q, na] = [contour[i - 1]!, contour[i]!, contour[i + 1]!, contour[i + 2]!];
+    // (twee punten op de onderrand, het tweede rechts van het eerste: de omtrek loopt daar terug)
+    if (!op(p) || !op(q) || q.x <= p.x + 1e-9) continue;
+    // rechts van de hoek: van de rand van de opening (recht omlaag) terug naar het begin van het verstek
+    if (Math.abs(voor.x - p.x) < 1e-9 && na.x < p.x && na.y < eind) contour.splice(i, 2, { x: p.x, y: na.y + ((eind - na.y) * (p.x - na.x)) / (q.x - na.x) });
+    // links van de hoek: van het eind van het verstek terug naar de rand van de volgende opening (recht omhoog)
+    else if (Math.abs(na.x - q.x) < 1e-9 && voor.x > q.x && voor.y < eind) contour.splice(i, 2, { x: q.x, y: voor.y + ((eind - voor.y) * (voor.x - q.x)) / (voor.x - p.x) });
+  }
 }
 
 /** De helft van een veelhoek met x tussen `van` en `tot` (een verticale knip). */

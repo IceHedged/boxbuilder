@@ -1063,7 +1063,7 @@
     {
      "id": "13c",
      "soort": "vouwen",
-     "zin": "Vouw de lange wand omhoog tegen de bak en wrijf aan (vel P1).",
+     "zin": "Vouw het vel om de hoek tegen B en wrijf aan (vel P1).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1876,7 +1876,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "8882b5334ac44bb6",
+  "hash": "84cafd9665abf7f8",
   "stappen": 28,
   "beelden": 92,
   "fouten": []
