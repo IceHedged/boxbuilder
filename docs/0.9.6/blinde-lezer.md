@@ -126,7 +126,7 @@ Alleen de rijen waar de lezer iets anders zou doen dan de zin, een maat mist, of
 
 ## Bevindingen
 
-Elk hersteld punt heeft een test in `tests/h27-096-blind.test.ts` die eerst rood was, en geldt alleen in de nieuwe vormen (`nieuweVorm096`: de toren, de zwenkdoos, de ladetoren, een romp die als losse doos wordt gebouwd, de sierkeuzes). Een doos met één romp houdt haar uitvoer: de 1568 regels van de matrix van vóór 0.9.6 zijn gelijk (G22). Het besluit is V636 (27.32, voorlopig).
+Elk hersteld punt heeft een test in `tests/h27-096-blind.test.ts` die eerst rood was, en geldt alleen in de nieuwe vormen (`nieuweVorm096`: de toren, de zwenkdoos, de ladetoren, een romp die als losse doos wordt gebouwd, de sierkeuzes). Een doos met één romp houdt haar uitvoer: de 1568 regels van de matrix van vóór 0.9.6 zijn gelijk (G22). Het besluit is V636 (27.32; akkoord bij STOP 3).
 
 | Nr. | Beeld | Wat de lezer deed | Wat de zin zegt | Oorzaak in de tekening | Herstel |
 | --- | --- | --- | --- | --- | --- |
@@ -206,7 +206,7 @@ Twee nieuwe lezers (een per deelmap) lazen g2 op 25 december 2026, met het antwo
 
 ### Bevindingen van g2
 
-Elk hersteld punt heeft een test in `tests/h27-096-blind-g2.test.ts` (12 tests; 10 waren eerst rood: 7 in een kopie zonder het herstel, 1 na de eerste matrix en 2 na de eerste zware tests) en geldt alleen in de nieuwe vormen. Het besluit is V637 (27.32, voorlopig). **Deze beelden zijn na het herstel niet opnieuw blind gelezen.**
+Elk hersteld punt heeft een test in `tests/h27-096-blind-g2.test.ts` (12 tests; 10 waren eerst rood: 7 in een kopie zonder het herstel, 1 na de eerste matrix en 2 na de eerste zware tests) en geldt alleen in de nieuwe vormen. Het besluit is V637 (27.32; akkoord bij STOP 3). **Deze beelden zijn na het herstel niet opnieuw blind gelezen.**
 
 | Nr. | Beeld | Wat de lezer deed of zei | Oorzaak in de tekening | Herstel |
 | --- | --- | --- | --- | --- |

@@ -1,7 +1,7 @@
 // H27, 27.31 en 27.32 (bouwplan 0.9, ronde 0.9.5 "nieuwe vormen", versie 0.9.6; stap B): de regels RP1–RP6 (meer rompen),
 // TO1–TO3 (toren), ZN1–ZN4 (zwenkniveaus), LO1–LO2 (ladetoren), EG1–EG3 (eigen modules) en SI1–SI3 (sierkeuzes).
 // MT50: elk voorbeeld met getallen wordt nagerekend, met de echte functies waar ze er zijn en met de formule van de regel
-// waar de code nog niet bestaat (stap C). Ook de besluiten V514 en verder (voorlopig tot STOP 1), het gegevensmodel,
+// waar de code nog niet bestaat (stap C). Ook de besluiten V514 en verder (eerst voorlopig, W6; akkoord bij STOP 1, 2 en 3), het gegevensmodel,
 // de stand 0.9.6 (27.10), de schetsen en G25 (de nieuwe voorvoegsels staan alleen hier).
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -92,12 +92,30 @@ describe("27.31 en 27.32: opbouw, stand 0.9.6, besluiten en G25", () => {
     expect(besluiten).toEqual(besluiten.map((_, i) => 514 + i));
     for (const n of besluiten) {
       const r = rij(h2732, `V${n}`);
-      expect(r, `V${n}`).toMatch(/^\| V\d+ \| Stap [B-I]; (voorlopig|akkoord bij STOP [123]|herstel na het nakijken van V627–V631)[.;]/);
+      expect(r, `V${n}`).toMatch(/^\| V\d+ \| Stap [B-I]; (akkoord bij STOP [123]|herstel na het nakijken van V627–V631)[.;]/);
       expect(r.split("|").length, `V${n}`).toBe(6);
     }
     const alle = [...heel.matchAll(/\| V(\d+) \|/g)].map((m) => Number(m[1]));
     expect(Math.max(...alle)).toBe(besluiten[besluiten.length - 1]);
     expect([...h2731.matchAll(/^\| V\d+ \|/gm)]).toEqual([]);
+  });
+  // Stap I: na het akkoord bij STOP 3 ("Alles akkoord op a", 25 december 2026) heeft elk besluit van de ronde zijn akkoord
+  it("stap I: V514–V638 hebben elk hun akkoord (STOP 1, 2 of 3); V632 is het herstel na het nakijken, geen nieuwe keuze", () => {
+    expect(besluiten[besluiten.length - 1]).toBe(638);
+    for (const n of besluiten) {
+      const r = rij(h2732, `V${n}`);
+      if (n === 632) expect(r).toMatch(/^\| V632 \| Stap G; herstel na het nakijken van V627–V631[.;]/);
+      else expect(r, `V${n}`).toMatch(n <= 547 ? /^\| V\d+ \| Stap B; akkoord bij STOP 1[.;]/ : n <= 632 ? /^\| V\d+ \| Stap [C-G]; akkoord bij STOP [12][.;]/ : /^\| V\d+ \| Stap [GH]; akkoord bij STOP 3[.;]/);
+    }
+  });
+  it("stap I: na STOP 3 is geen besluit van 0.9.6 nog voorlopig, in 27.32, in de stand 0.9.6 en in het statusbestand", () => {
+    expect([...h2732.matchAll(/^\| V\d+ \|.*voorlopig.*$/gim)].map((m) => m[0].slice(0, 80))).toEqual([]);
+    expect(stand).not.toMatch(/voorlopig/i);
+    expect(h2732).toContain('STOP 3 (25 december 2026): "Alles akkoord op a": V633–V638 zijn akkoord');
+    const status = readFileSync("docs/status/0.9.6-vormen.md", "utf8");
+    expect([...status.matchAll(/^\| \**V\d+\** \|.*voorlopig.*$/gim)].map((m) => m[0].slice(0, 80))).toEqual([]);
+    expect(status).toContain("## Akkoord bij STOP 3 (25 december 2026)");
+    expect(status).not.toContain("nog geen akkoord");
   });
   it("elk besluit dat 27.31 noemt, staat in 27.32; elk verschil met het bouwplan (E2) is een besluit", () => {
     const genoemd = [...new Set([...h2731.matchAll(/V(\d{3})/g)].map((m) => Number(m[1])))];
@@ -2033,7 +2051,7 @@ describe("27.31, stap C: de echte kern geeft de getallen van de voorbeelden van 
 // H27, 27.32 (0.9.6, stap C; herstel na de volledigheidscontrole): de rijen V548, V549 en V551–V553 hadden geen
 // documenttest; V569–V572 zijn de besluiten van het herstel. De kolommen "Getal" en "Regel", en elk getal en elke code
 // in de rij tegen de echte kern en de teksten.
-describe("27.32: de besluiten V548, V549, V551–V553 en V569–V572 (stap C, voorlopig)", () => {
+describe("27.32: de besluiten V548, V549, V551–V553 en V569–V572 (stap C; akkoord bij STOP 2)", () => {
   const heel = readFileSync("docs/Boxbuilder – bekleedregels kartonnage.md", "utf8");
   const h2732 = heel.slice(heel.indexOf("### 27.32"));
   const rij = (v: string) => h2732.split(/\r?\n/).find((r) => r.startsWith(`| ${v} |`)) ?? "";
@@ -2056,7 +2074,7 @@ describe("27.32: de besluiten V548, V549, V551–V553 en V569–V572 (stap C, vo
       ["V573", "2; 94 %", "TO2, RP4"],
     ];
     for (const [v, getalVan, regel] of verwacht) {
-      expect(cellen(v)[2], v).toMatch(/^Stap C; voorlopig[.;]/);
+      expect(cellen(v)[2], v).toMatch(/^Stap C; akkoord bij STOP 2[.;]/);
       expect([cellen(v)[3], cellen(v)[4]], v).toEqual([getalVan, regel]);
     }
   });
@@ -2120,9 +2138,9 @@ describe("27.32: de besluiten V548, V549, V551–V553 en V569–V572 (stap C, vo
   });
 });
 
-// 27.32, V585–V595 (stap E, voorlopig): de handleiding van een doos met meer rompen, eerst de toren. Het gedrag zelf:
+// 27.32, V585–V595 (stap E; akkoord bij STOP 2): de handleiding van een doos met meer rompen, eerst de toren. Het gedrag zelf:
 // tests/h27-096-handleiding.test.ts en tests/h27-096-handleiding.zwaar.test.ts.
-describe("27.32: de besluiten V585–V595 (stap E, voorlopig)", () => {
+describe("27.32: de besluiten V585–V595 (stap E; akkoord bij STOP 2)", () => {
   const heel = readFileSync("docs/Boxbuilder – bekleedregels kartonnage.md", "utf8");
   const h2732 = heel.slice(heel.indexOf("### 27.32"));
   const cellen = (v: string) => (h2732.split(/\r?\n/).find((r) => r.startsWith(`| ${v} |`)) ?? "").split("|").map((x) => x.trim());
@@ -2138,18 +2156,18 @@ describe("27.32: de besluiten V585–V595 (stap E, voorlopig)", () => {
       ["V593", "–", "TO1, TO3"],
       ["V594", "–", "RP5"],
       ["V595", "25", "TO1, TO2"],
-  ] as [string, string, string][])("%s: stap E, voorlopig; de kolommen Getal (%s) en Regel (%s)", (v, getalVan, regel) => {
-    expect(cellen(v)[2]).toMatch(/^Stap E; voorlopig\. /);
+  ] as [string, string, string][])("%s: stap E, akkoord bij STOP 2; de kolommen Getal (%s) en Regel (%s)", (v, getalVan, regel) => {
+    expect(cellen(v)[2]).toMatch(/^Stap E; akkoord bij STOP 2\. /);
     expect([cellen(v)[3], cellen(v)[4]]).toEqual([getalVan, regel]);
     expect(readFileSync("docs/status/0.9.6-vormen.md", "utf8")).toContain(`| ${v} | Stap E (toren).`);
   });
-  it("de stand 0.9.6 noemt V585–V595 als voorlopig uit stap E; V593: de zin staat zo in de teksten", () => {
-    expect(heel.split(/\r?\n/).find((r) => r.startsWith("**Stand 0.9.6**"))).toContain("V585–V595 voorlopig uit stap E");
+  it("de stand 0.9.6 noemt V585–V595 uit stap E; V593: de zin staat zo in de teksten", () => {
+    expect(heel.split(/\r?\n/).find((r) => r.startsWith("**Stand 0.9.6**"))).toContain("V585–V595 uit stap E");
     expect(cellen("V593")[2]).toContain("Zet het deksel op de toren.");
   });
 });
 
-describe("27.32: de besluiten V596–V600 (stap E, voorlopig): de ladetoren", () => {
+describe("27.32: de besluiten V596–V600 (stap E; akkoord bij STOP 2): de ladetoren", () => {
   const heel = readFileSync("docs/Boxbuilder – bekleedregels kartonnage.md", "utf8");
   const h2732 = heel.slice(heel.indexOf("### 27.32"));
   const cellen = (v: string) => (h2732.split(/\r?\n/).find((r) => r.startsWith(`| ${v} |`)) ?? "").split("|").map((x) => x.trim());
@@ -2159,20 +2177,20 @@ describe("27.32: de besluiten V596–V600 (stap E, voorlopig): de ladetoren", ()
       ["V598", "42", "LO1, V553"],
       ["V599", "60", "LO3, V546"],
       ["V600", "12", "LO1, V553"],
-  ] as [string, string, string][])("%s: stap E, voorlopig; de kolommen Getal (%s) en Regel (%s)", (v, getalVan, regel) => {
-    expect(cellen(v)[2]).toMatch(/^Stap E; voorlopig\. /);
+  ] as [string, string, string][])("%s: stap E, akkoord bij STOP 2; de kolommen Getal (%s) en Regel (%s)", (v, getalVan, regel) => {
+    expect(cellen(v)[2]).toMatch(/^Stap E; akkoord bij STOP 2\. /);
     expect([cellen(v)[3], cellen(v)[4]]).toEqual([getalVan, regel]);
     expect(readFileSync("docs/status/0.9.6-vormen.md", "utf8")).toContain(`| ${v} | Stap E (ladetoren).`);
   });
-  it("de stand 0.9.6 noemt V596–V600 als voorlopig uit stap E; V599: de zin staat zo in de teksten", () => {
-    expect(heel.split(/\r?\n/).find((r) => r.startsWith("**Stand 0.9.6**"))).toContain("V596–V600 voorlopig uit stap E");
+  it("de stand 0.9.6 noemt V596–V600 uit stap E; V599: de zin staat zo in de teksten", () => {
+    expect(heel.split(/\r?\n/).find((r) => r.startsWith("**Stand 0.9.6**"))).toContain("V596–V600 uit stap E");
     expect(cellen("V599")[2]).toContain(`"${(nlTeksten as Record<string, string>)["beeld.snijdenEenKeer"]}"`);
   });
 });
 
-// 27.32, V601–V605 (stap E, voorlopig): de handleiding van de zwenkniveaus. De getallen tegen de kern staan in
+// 27.32, V601–V605 (stap E; akkoord bij STOP 2): de handleiding van de zwenkniveaus. De getallen tegen de kern staan in
 // tests/h27-096-handleiding-zwenk.test.ts.
-describe("27.32: de besluiten V601–V605 (stap E, voorlopig): de zwenkniveaus", () => {
+describe("27.32: de besluiten V601–V605 (stap E; akkoord bij STOP 2): de zwenkniveaus", () => {
   const heel = readFileSync("docs/Boxbuilder – bekleedregels kartonnage.md", "utf8");
   const h2732 = heel.slice(heel.indexOf("### 27.32"));
   const cellen = (v: string) => (h2732.split(/\r?\n/).find((r) => r.startsWith(`| ${v} |`)) ?? "").split("|").map((x) => x.trim());
@@ -2182,8 +2200,8 @@ describe("27.32: de besluiten V601–V605 (stap E, voorlopig): de zwenkniveaus",
       ["V603", "8 + 8", "ZN3, ZN4, V530"],
       ["V604", "4,5; 8, 4 en 2", "ZN2, ZN3"],
       ["V605", "676 × 94", "RP5, V590"],
-  ] as [string, string, string][])("%s: stap E, voorlopig; de kolommen Getal (%s) en Regel (%s)", (v, getalVan, regel) => {
-    expect(cellen(v)[2]).toMatch(/^Stap E; voorlopig\. /);
+  ] as [string, string, string][])("%s: stap E, akkoord bij STOP 2; de kolommen Getal (%s) en Regel (%s)", (v, getalVan, regel) => {
+    expect(cellen(v)[2]).toMatch(/^Stap E; akkoord bij STOP 2\. /);
     expect([cellen(v)[3], cellen(v)[4]]).toEqual([getalVan, regel]);
     expect(readFileSync("docs/status/0.9.6-vormen.md", "utf8")).toContain(`| ${v} | Stap E (zwenkniveaus).`);
   });
@@ -2193,15 +2211,15 @@ describe("27.32: de besluiten V601–V605 (stap E, voorlopig): de zwenkniveaus",
     const omslag = 6 + 7.5 - 0.5;
     expect([85.5 + 2 * omslag, 15 + 2 * omslag]).toEqual([111.5, 41]);
   });
-  it("de stand 0.9.6 noemt V601–V605 als voorlopig uit stap E; V557: gebouwd", () => {
-    expect(heel.split(/\r?\n/).find((r) => r.startsWith("**Stand 0.9.6**"))).toContain("V601–V605 voorlopig uit stap E");
+  it("de stand 0.9.6 noemt V601–V605 uit stap E; V557: gebouwd", () => {
+    expect(heel.split(/\r?\n/).find((r) => r.startsWith("**Stand 0.9.6**"))).toContain("V601–V605 uit stap E");
     expect(cellen("V557")[2]).toContain("Sinds stap E is dit gebouwd");
   });
 });
 
-// 27.32, V606–V610 (stap E, voorlopig): de handleiding van de sierkeuzes. De getallen tegen de kern staan in
+// 27.32, V606–V610 (stap E; akkoord bij STOP 2): de handleiding van de sierkeuzes. De getallen tegen de kern staan in
 // tests/h27-096-handleiding-sier.test.ts en tests/h27-096-sier.test.ts.
-describe("27.32: de besluiten V606–V610 (stap E, voorlopig): de sierkeuzes", () => {
+describe("27.32: de besluiten V606–V610 (stap E; akkoord bij STOP 2): de sierkeuzes", () => {
   const heel = readFileSync("docs/Boxbuilder – bekleedregels kartonnage.md", "utf8");
   const h2732 = heel.slice(heel.indexOf("### 27.32"));
   const cellen = (v: string) => (h2732.split(/\r?\n/).find((r) => r.startsWith(`| ${v} |`)) ?? "").split("|").map((x) => x.trim());
@@ -2211,20 +2229,20 @@ describe("27.32: de besluiten V606–V610 (stap E, voorlopig): de sierkeuzes", (
       ["V608", "5; 10", "SI1, V536"],
       ["V609", "9", "LO3, ZN2, V599"],
       ["V610", "90 × 60", "SI3"],
-  ] as [string, string, string][])("%s: stap E, voorlopig; de kolommen Getal (%s) en Regel (%s)", (v, getalVan, regel) => {
-    expect(cellen(v)[2]).toMatch(/^Stap E; voorlopig\. /);
+  ] as [string, string, string][])("%s: stap E, akkoord bij STOP 2; de kolommen Getal (%s) en Regel (%s)", (v, getalVan, regel) => {
+    expect(cellen(v)[2]).toMatch(/^Stap E; akkoord bij STOP 2\. /);
     expect([cellen(v)[3], cellen(v)[4]]).toEqual([getalVan, regel]);
     expect(readFileSync("docs/status/0.9.6-vormen.md", "utf8")).toContain(`| ${v} | Stap E (sierkeuzes).`);
   });
-  it("de stand 0.9.6 noemt V606–V610 als voorlopig uit stap E; V560: gebouwd", () => {
-    expect(heel.split(/\r?\n/).find((r) => r.startsWith("**Stand 0.9.6**"))).toContain("V606–V610 voorlopig uit stap E");
+  it("de stand 0.9.6 noemt V606–V610 uit stap E; V560: gebouwd", () => {
+    expect(heel.split(/\r?\n/).find((r) => r.startsWith("**Stand 0.9.6**"))).toContain("V606–V610 uit stap E");
     expect(cellen("V560")[2]).toContain("Sinds stap E is dit gebouwd");
   });
 });
 
-// 27.32, V611–V617 (stap F, voorlopig): de kaarten, de matrix en de snelheid. De getallen tegen de kern staan in
+// 27.32, V611–V617 (stap F; akkoord bij STOP 2): de kaarten, de matrix en de snelheid. De getallen tegen de kern staan in
 // tests/h27-096-kaarten.test.ts, tests/h27-matrix-096.test.ts en tests/h27-096-stap-f.test.ts.
-describe("27.32: de besluiten V611–V619 (stap F, voorlopig)", () => {
+describe("27.32: de besluiten V611–V619 (stap F; akkoord bij STOP 2)", () => {
   const heel = readFileSync("docs/Boxbuilder – bekleedregels kartonnage.md", "utf8");
   const h2732 = heel.slice(heel.indexOf("### 27.32"));
   const cellen = (v: string) => (h2732.split(/\r?\n/).find((r) => r.startsWith(`| ${v} |`)) ?? "").split("|").map((x) => x.trim());
@@ -2238,14 +2256,14 @@ describe("27.32: de besluiten V611–V619 (stap F, voorlopig)", () => {
       ["V617", "64 MB", "MU11, V547"],
       ["V618", "52; 7 en 17; 8", "LO1, LO3, S5a, GV3, V600"],
       ["V619", "60 × 10; 16", "SI2, ZN3, GV3, V607"],
-  ] as [string, string, string][])("%s: stap F, voorlopig; de kolommen Getal (%s) en Regel (%s)", (v, getalVan, regel) => {
-    expect(cellen(v)[2]).toMatch(/^Stap F; voorlopig\. /);
+  ] as [string, string, string][])("%s: stap F, akkoord bij STOP 2; de kolommen Getal (%s) en Regel (%s)", (v, getalVan, regel) => {
+    expect(cellen(v)[2]).toMatch(/^Stap F; akkoord bij STOP 2\. /);
     expect([cellen(v)[3], cellen(v)[4]]).toEqual([getalVan, regel]);
     expect(readFileSync("docs/status/0.9.6-vormen.md", "utf8")).toContain(`| ${v} | Stap F. `);
   });
-  it("de stand 0.9.6 noemt V611–V617 als voorlopig uit stap F; de nieuwe zin en \"niets gevonden\" staan zo in de teksten", () => {
-    expect(heel.split(/\r?\n/).find((r) => r.startsWith("**Stand 0.9.6**"))).toContain("V611–V617 voorlopig uit stap F");
-    expect(heel.split(/\r?\n/).find((r) => r.startsWith("**Stand 0.9.6**"))).toContain("V618 en V619 voorlopig uit het nakijken");
+  it("de stand 0.9.6 noemt V611–V617 uit stap F; de nieuwe zin en \"niets gevonden\" staan zo in de teksten", () => {
+    expect(heel.split(/\r?\n/).find((r) => r.startsWith("**Stand 0.9.6**"))).toContain("V611–V617 uit stap F");
+    expect(heel.split(/\r?\n/).find((r) => r.startsWith("**Stand 0.9.6**"))).toContain("V618 en V619 uit het nakijken");
     const nl = nlTeksten as Record<string, string>;
     expect(nl["beeld.laagInPen"]).toContain("Buig de pen opzij.");
     expect(nl["hoofdmenu.nietsGevonden"]).toContain("Niets gevonden");
@@ -2255,20 +2273,20 @@ describe("27.32: de besluiten V611–V619 (stap F, voorlopig)", () => {
     expect([cellen("V621")[3], cellen("V621")[4]]).toEqual(["1 melding", "DK7, V576"]);
     expect(cellen("V621")[2]).toContain((nlTeksten as Record<string, string>)["melding.niet-bereikbaar"]!.split(" Maak")[0]!);
   });
-  it("V622: voorlopig; TO1 en de stand 0.9.6 noemen haar; de statusrij en de open vraag over de oude Bakkentoren staan er", () => {
-    expect(cellen("V622")[2]).toMatch(/^Stap F; voorlopig\. /);
+  it("V622: akkoord bij STOP 2; TO1 en de stand 0.9.6 noemen haar; de statusrij en de open vraag over de oude Bakkentoren staan er", () => {
+    expect(cellen("V622")[2]).toMatch(/^Stap F; akkoord bij STOP 2\. /);
     expect([cellen("V622")[3], cellen("V622")[4]]).toEqual(["2 vellen; t = 2", "TO1, V620, BR4, HL8a, M9"]);
     const regels = heel.split(/\r?\n/);
     expect(regels.find((r) => r.startsWith("| TO1 |"))).toContain("met de lijmkant op het karton (V620, V622)");
-    expect(regels.find((r) => r.startsWith("**Stand 0.9.6**"))).toContain("V622 voorlopig: het binnenvel van de driehoek");
+    expect(regels.find((r) => r.startsWith("**Stand 0.9.6**"))).toContain("V622: het binnenvel van de driehoek");
     const status = readFileSync("docs/status/0.9.6-vormen.md", "utf8");
     expect(status).toContain("| V622 | Stap F. ");
     expect(status).toContain("| O-096-46 |");
   });
-  it("V623: de wens akkoord, de uitwerking voorlopig; LO1, V531, V570 en de stand 0.9.6 noemen haar; de statusrij staat er", () => {
+  it("V623: de wens akkoord, de uitwerking akkoord bij STOP 2; LO1, V531, V570 en de stand 0.9.6 noemen haar; de statusrij staat er", () => {
     expect(cellen("V623")[2]).toMatch(/^Stap F; akkoord bij STOP 2; vooraf, 24 december 2026\. /);
     expect(cellen("V623")[2]).toContain("Ik wil niet dat er een naad is bij de ladetoren wanneer er linnen lusjes of uitsparingen als grepen gebruikt worden.");
-    expect(cellen("V623")[2]).toContain("**Voorlopige uitwerking:**");
+    expect(cellen("V623")[2]).toContain("**Uitwerking (akkoord bij STOP 2):**");
     expect([cellen("V623")[3], cellen("V623")[4]]).toEqual([`naad 0 (gebouwd 0 tot 0,4); front ${LUSJE_TERUG} terug; A en C 2 langer; lusje ten hoogste 80`, "LO1, LO2, LO3, LT5, BV3, V531, V553, V570, V597, V600"]);
     const regels = heel.split(/\r?\n/);
     for (const rij of ["| LO1 |", "| V531 |", "| V570 |"]) expect(regels.find((r) => r.startsWith(rij)), rij).toContain("V623");
@@ -2283,8 +2301,8 @@ describe("27.32: de besluiten V611–V619 (stap F, voorlopig)", () => {
     expect(cellen("V623")[2]).toContain("(10) **Het dek boven een lade**");
     for (const n of [48, 49, 50, 51, 52, 53, 54]) expect(status).toContain(`| O-096-${n} |`);
   });
-  it("V625: voorlopig; V544, V597 en de stand 0.9.6 noemen haar; O-096-55 en O-096-56 staan open (O-096-54: deels opgelost met V629)", () => {
-    expect(cellen("V625")[2]).toMatch(/^Stap F; voorlopig; 24 december 2026\. /);
+  it("V625: akkoord bij STOP 2; V544, V597 en de stand 0.9.6 noemen haar; O-096-55 en O-096-56 staan open (O-096-54: deels opgelost met V629)", () => {
+    expect(cellen("V625")[2]).toMatch(/^Stap F; akkoord bij STOP 2; 24 december 2026\. /);
     expect([cellen("V625")[3], cellen("V625")[4]]).toEqual(["arm op NC: Hi − 2 (56); vel 276,5 × 220; 2 linnen in zicht", "LO1, H15.3, N49, N54, V597"]);
     const regels = heel.split(/\r?\n/);
     for (const rij of ["| V544 |", "| V597 |", "**Stand 0.9.6**"]) expect(regels.find((r) => r.startsWith(rij)), rij).toContain("V625");
@@ -2294,11 +2312,11 @@ describe("27.32: de besluiten V611–V619 (stap F, voorlopig)", () => {
     // STOP 2, antwoord 4a: O-096-54 is deels opgelost (V629); wat niet gebouwd is, staat open als O-096-57 en O-096-58
     expect(status.find((r) => r.startsWith("| O-096-54 |"))).toMatch(/\| \*\*deels opgelost \(V629, antwoord 4a bij STOP 2\):\*\* .*O-096-57.*O-096-58.*\| 0\.9\.6 \|$/);
   });
-  it("V626: voorlopig; de stand 0.9.6 en het statusbestand noemen haar; V625 noemt de echte ruimte naast de lade (0,2)", () => {
-    expect(cellen("V626")[2]).toMatch(/^Stap F; voorlopig; 24 december 2026\. /);
+  it("V626: akkoord bij STOP 2; de stand 0.9.6 en het statusbestand noemen haar; V625 noemt de echte ruimte naast de lade (0,2)", () => {
+    expect(cellen("V626")[2]).toMatch(/^Stap F; akkoord bij STOP 2; 24 december 2026\. /);
     expect([cellen("V626")[3], cellen("V626")[4]]).toEqual(["voorrand NC: linnen; elk paar benen ≥ 60 %; pen 60 voor de arm", "LO1, ZN3, ZN4, V597, V624, V625"]);
-    expect(heel.split(/\r?\n/).find((r) => r.startsWith("**Stand 0.9.6**"))).toContain("V626 voorlopig");
-    expect(readFileSync("docs/status/0.9.6-vormen.md", "utf8")).toContain("| V626 | Stap F (voorlopig). ");
+    expect(heel.split(/\r?\n/).find((r) => r.startsWith("**Stand 0.9.6**"))).toContain("V626");
+    expect(readFileSync("docs/status/0.9.6-vormen.md", "utf8")).toContain("| V626 | Stap F (akkoord bij STOP 2). ");
     // H11.5, V625 (2): per kant (4p + sl) ÷ 2 van karton tot karton; min het papier van de lade, het linnen en het binnenpapier
     const [p, sl, l] = [0.2, 1, DIKTE_LUSJE / 2];
     expect((4 * p + sl) / 2).toBeCloseTo(0.9, 9);
@@ -2318,14 +2336,14 @@ describe("27.32: de besluiten V611–V619 (stap F, voorlopig)", () => {
     const nrs = [...h2732.slice(0, h2732.indexOf("## 28. Magneetsluiting")).matchAll(/^\| V(\d+) \|/gm)].map((m) => Number(m[1]));
     expect(nrs.slice(-13)).toEqual([626, 627, 628, 629, 630, 631, 632, 633, 634, 635, 636, 637, 638]);
     expect(standG()).toContain("(V514–V638;");
-    expect(standG()).toContain("V638 voorlopig uit stap H: het herstel na de controle van elke pagina;");
-    expect(inleiding).toContain("Het herstel na de controle van elke pagina (stap H, voorlopig): V638.");
-    expect(standG()).toContain("V637 voorlopig uit stap G: het herstel na de tweede lezing van de blinde lezer (niet opnieuw blind gelezen)");
-    expect(inleiding).toContain("Het herstel na de tweede lezing (stap G, voorlopig; niet opnieuw blind gelezen): V637.");
-    expect(standG()).toContain("V636 voorlopig uit stap G: het herstel na de eerste lezing van de blinde lezer");
-    expect(inleiding).toContain("Het herstel na de eerste lezing van de blinde lezer (stap G, voorlopig): V636.");
-    expect(standG()).toContain("V633–V635 voorlopig uit stap G: drie open punten hersteld vóór de blinde lezer");
-    expect(inleiding).toContain("Drie open punten zijn vóór de blinde lezer hersteld (stap G, voorlopig): V633–V635.");
+    expect(standG()).toContain("V638 uit stap H: het herstel na de controle van elke pagina;");
+    expect(inleiding).toContain("Het herstel na de controle van elke pagina (stap H): V638.");
+    expect(standG()).toContain("V637 uit stap G: het herstel na de tweede lezing van de blinde lezer (niet opnieuw blind gelezen)");
+    expect(inleiding).toContain("Het herstel na de tweede lezing (stap G; niet opnieuw blind gelezen): V637.");
+    expect(standG()).toContain("V636 uit stap G: het herstel na de eerste lezing van de blinde lezer");
+    expect(inleiding).toContain("Het herstel na de eerste lezing van de blinde lezer (stap G): V636.");
+    expect(standG()).toContain("V633–V635 uit stap G: drie open punten hersteld vóór de blinde lezer");
+    expect(inleiding).toContain("Drie open punten zijn vóór de blinde lezer hersteld (stap G): V633–V635.");
     expect(standG()).toContain("met het herstel na het nakijken (V632)");
     expect(inleiding).toContain("Het herstel na het nakijken daarvan staat in V632.");
     expect(standG()).toContain("V627–V631 akkoord bij STOP 2 (25 december 2026) en gebouwd in stap G");
@@ -2336,7 +2354,7 @@ describe("27.32: de besluiten V611–V619 (stap F, voorlopig)", () => {
       expect(statusG(), v).toContain(`| ${v} | Stap G (akkoord bij STOP 2, antwoord `);
     }
     expect(statusG()).toContain("### Stap G – uit de antwoorden van STOP 2");
-    // de oude rijen houden hun woord "voorlopig" als verslag; V623 (4), V567, V568 en V573 verwijzen naar de nieuwe besluiten
+    // sinds stap I staat in de oude rijen het akkoord; V623 (4), V567, V568 en V573 verwijzen naar de nieuwe besluiten
     expect(cellen("V623")[2]).toContain("**Vervangen door V627 (STOP 2, antwoord 2b):** een losse frontplaat op een lade in een romp is geweigerd; deze formules gelden alleen nog voor een bestaand bestand.");
     expect(cellen("V623")[2]).toContain("Sinds V629 (STOP 2, antwoord 4a)");
     for (const [v, n] of [["V567", "V630"], ["V568", "V630"], ["V573", "V631"]] as const) expect(cellen(v)[2], v).toContain(`(${n}).`);
@@ -2367,7 +2385,7 @@ describe("27.32: de besluiten V611–V619 (stap F, voorlopig)", () => {
     const status = statusG().split(/\r?\n/);
     for (const nr of ["O-096-40", "O-096-47"]) expect(status.find((r) => r.startsWith(`| ${nr} |`)), nr).toContain("| **opgelost (V628, antwoord 3a bij STOP 2):** ");
   });
-  it("V629: deels gebouwd; de rij zegt wat gebouwd is en wat niet; de teksten van de kern staan erin; de open punten staan in het statusbestand", () => {
+  it("V629: deels gebouwd; de rij zegt wat gebouwd is en wat niet; de teksten van de kern staan erin; de punten O-096-57 tot en met O-096-60 zijn gesloten bij STOP 3 (zo laten)", () => {
     expect(cellen("V629")[2]).toMatch(/^Stap G; akkoord bij STOP 2; antwoord 4a; 25 december 2026; deels gebouwd\. /);
     expect([cellen("V629")[3], cellen("V629")[4]]).toEqual(["dekseltje 97 × 80, spleet 0,9; klep 97 × 78, spleet 1,7", "LO1, V623, H11.3, H1.1"]);
     for (const k of ["weiger.ladetorenLipje.reden", "weiger.ladetorenLipje.remedie", "melding.ladetoren-ladetorenLipje"]) expect(cellen("V629")[2], k).toContain(nlT[k]!);
@@ -2376,7 +2394,7 @@ describe("27.32: de besluiten V611–V619 (stap F, voorlopig)", () => {
     expect(rondKarton(75 + 3.4, "in")).toBe(78);
     expect(rij2731("LO1")).toContain("(d) **Een klep of een los dekseltje recht boven een lade** als hele voorkant van een romp (V629, antwoord 4a)");
     const status = statusG().split(/\r?\n/);
-    for (const nr of [57, 58, 59, 60]) expect(status.find((r) => r.startsWith(`| O-096-${nr} |`)), String(nr)).toMatch(/\*\*Nieuw \(stap G, V629\)\.\*\* .*\| open; /);
+    for (const nr of [57, 58, 59, 60]) expect(status.find((r) => r.startsWith(`| O-096-${nr} |`)), String(nr)).toMatch(/\*\*Nieuw \(stap G, V629\)\.\*\* .*\| \*\*gesloten bij STOP 3\*\* \(vraag [23], antwoord a\): zo laten; /);
   });
   it("V630: de lade aan de naad van de zwenkbakken en de losse bak in de doos: toegestaan, met een melding; de teksten van de kern staan in de rij", () => {
     expect([cellen("V630")[3], cellen("V630")[4]]).toEqual(["2; 2,9; 3 ontwerpen", "ZN1, ZN4, RP3, RP4, V567, V568, V577"]);
@@ -2421,8 +2439,8 @@ describe("27.32: de besluiten V611–V619 (stap F, voorlopig)", () => {
     expect(statusG()).toContain("\n## Stap G – uit de antwoorden van STOP 2\n");
     for (const w of ["`npm run check`", "`npm test`", "`npm run test:matrix`", "`npm run test:zwaar`", "Playwright (project ui, alles)", "Playwright (project snelheid)"]) expect(statusG().slice(statusG().indexOf("\n## Stap G – uit de antwoorden van STOP 2\n")), w).toContain(w);
   });
-  it("V624: akkoord bij STOP 1, de uitwerking voorlopig; ZN4, V530, V603 en de stand 0.9.6 noemen haar; O-096-34 is opgelost", () => {
-    expect(cellen("V624")[2]).toMatch(/^Stap F; akkoord bij STOP 1; vraag 17 \(V530\); de uitwerking voorlopig\. /);
+  it("V624: akkoord bij STOP 1, de uitwerking akkoord bij STOP 2; ZN4, V530, V603 en de stand 0.9.6 noemen haar; O-096-34 is opgelost", () => {
+    expect(cellen("V624")[2]).toMatch(/^Stap F; akkoord bij STOP 1; vraag 17 \(V530\); de uitwerking akkoord bij STOP 2\. /);
     expect([cellen("V624")[3], cellen("V624")[4]]).toEqual(["2 tekens; 32; 2; 11,1", "ZN3, ZN4, V530, V603, 25.2.3"]);
     const regels = heel.split(/\r?\n/);
     for (const rij of ["| ZN4 |", "| V530 |", "| V603 |"]) expect(regels.find((r) => r.startsWith(rij)), rij).toContain("V624");
@@ -2440,8 +2458,8 @@ describe("27.32: de besluiten V611–V619 (stap F, voorlopig)", () => {
   });
   it("V633–V635: drie open punten hersteld vóór de blinde lezer; elke rij noemt haar regel, haar getallen en haar teksten letterlijk; het statusbestand en de changelogs noemen ze", () => {
     for (const v of ["V633", "V634", "V635"]) {
-      expect(cellen(v)[2], v).toMatch(/^Stap G; voorlopig; herstel van O-096-6\d( \(\w+\))*? vóór de blinde lezer; 25 december 2026\. \*\*/);
-      expect(statusG(), v).toContain(`| ${v} | Stap G (voorlopig; herstel van O-096-6`);
+      expect(cellen(v)[2], v).toMatch(/^Stap G; akkoord bij STOP 3; herstel van O-096-6\d( \(\w+\))*? vóór de blinde lezer; 25 december 2026\. \*\*/);
+      expect(statusG(), v).toContain(`| ${v} | Stap G (akkoord bij STOP 3; herstel van O-096-6`);
       for (const b of ["CHANGELOG.md", "docs/changelog/0.9.6-vormen.md"]) expect(readFileSync(b, "utf8"), `${b} ${v}`).toContain(`(${v}`);
     }
     // V633: de klep tot de wand
@@ -2467,15 +2485,15 @@ describe("27.32: de besluiten V611–V619 (stap F, voorlopig)", () => {
   });
   it("V636: het herstel na de eerste lezing van de blinde lezer; de rij noemt haar acht punten, haar getallen en haar voorbeelden letterlijk; het statusbestand, de changelogs en het verslag noemen haar", () => {
     const tekst = cellen("V636")[2]!;
-    expect(tekst).toMatch(/^Stap G; voorlopig; herstel na de eerste lezing van de blinde lezer \(MT57, MH13; `docs\/0\.9\.6\/blinde-lezer\.md`, G-1 … G-8\); 25 december 2026\. \*\*/);
+    expect(tekst).toMatch(/^Stap G; akkoord bij STOP 3; herstel na de eerste lezing van de blinde lezer \(MT57, MH13; `docs\/0\.9\.6\/blinde-lezer\.md`, G-1 … G-8\); 25 december 2026\. \*\*/);
     expect([cellen("V636")[3], cellen("V636")[4]]).toEqual(["28; 4; 8 mm; 3 × 30; 8,5; 2 regels", "MT57, MH13, SH3b, BC38, N10, ZN2, ZN3, LO1, LO3, SI1, SI2, SI3, G22"]);
     for (let i = 1; i <= 8; i++) expect(tekst, String(i)).toContain(`(${i}) **`);
     // de getallen: de knip van hoek tot hoek van een omslag van 13 om een arm van 6 dik met 1 over (12 ÷ √2), tegenover N10
     expect(12 / Math.SQRT2).toBeCloseTo(8.49, 2);
     expect(1.5 * 6 + 0.5).toBe(9.5);
     for (const w of ["`nieuweVorm096`", "`losUit`", "`toon`", "12 ÷ √2 = 8,49", "1,5 × 6 + 0,5 = 9,5 (N10)", "(O-096-72)", `de naam "${nlT["rolkort.priem"]}" (en: "${(enTeksten as Record<string, string>)["rolkort.priem"]}")`, '"Knip de hoeken af onder 45°, 8,5 mm van de plaat."', "B L–NC L, B R–NC R met 22 × 130 en C L–NC L, C R–NC R met 20 × 130", "een doos met één romp houdt haar uitvoer (G22)"]) expect(tekst, w).toContain(w);
-    expect(statusG()).toContain("| V636 | Stap G (voorlopig; herstel na de eerste lezing van de blinde lezer, G-1 … G-8). ");
-    for (const b of ["CHANGELOG.md", "docs/changelog/0.9.6-vormen.md"]) expect(readFileSync(b, "utf8"), b).toContain("(V636, voorlopig; MT57)");
+    expect(statusG()).toContain("| V636 | Stap G (akkoord bij STOP 3; herstel na de eerste lezing van de blinde lezer, G-1 … G-8). ");
+    for (const b of ["CHANGELOG.md", "docs/changelog/0.9.6-vormen.md"]) expect(readFileSync(b, "utf8"), b).toContain("(V636; MT57)");
     // wat oude recepten raakt, staat open voor 0.9.7 (G22)
     const status = statusG().split(/\r?\n/);
     for (let nr = 72; nr <= 79; nr++) expect(status.find((r) => r.startsWith(`| O-096-${nr} |`)), String(nr)).toMatch(/\*\*Nieuw \(stap G, blinde lezer g1; (G22|V636 \(4\))\)\.\*\* .*\| open; .* \| 0\.9\.7 \|$/);
@@ -2487,7 +2505,7 @@ describe("27.32: de besluiten V611–V619 (stap F, voorlopig)", () => {
   });
   it("V638: het herstel na de controle van elke pagina (stap H); de rij noemt haar twee punten, haar teksten en haar maten letterlijk; het statusbestand, de changelogs en het verslag noemen haar", () => {
     const tekst = cellen("V638")[2]!;
-    expect(tekst).toMatch(/^Stap H; voorlopig; herstel na de eigen controle van elke pagina van twee kaarten \(bouwplan 0\.9, hoofdstuk 9; `docs\/0\.9\.6\/paginacontrole\.md`\); 25 december 2026\. \*\*Twee punten op de pagina's van de ladetoren\.\*\* /);
+    expect(tekst).toMatch(/^Stap H; akkoord bij STOP 3; herstel na de eigen controle van elke pagina van twee kaarten \(bouwplan 0\.9, hoofdstuk 9; `docs\/0\.9\.6\/paginacontrole\.md`\); 25 december 2026\. \*\*Twee punten op de pagina's van de ladetoren\.\*\* /);
     expect([cellen("V638")[3], cellen("V638")[4]]).toEqual(["188 × 132; 214 × 92; 134 × 75; 46 mm", "LO1, V597, V600, G22"]);
     for (let i = 1; i <= 2; i++) expect(tekst, String(i)).toContain(`(${i}) **`);
     // de teksten staan er letterlijk
@@ -2495,11 +2513,11 @@ describe("27.32: de besluiten V611–V619 (stap F, voorlopig)", () => {
     expect(tekst).toContain('"Back wall", "Base or top", "Side wall"');
     expect(nlT["sluiting.regelNaad"]).toMatch(/vrije lengte lipje \{vrij\} mm\.$/);
     for (const w of ["`tests/h27-096-herstel-h.test.ts` legt het vast", "(O-096-84 … O-096-97)", "\"vrije lengte lipje 46 mm.\"", "De vorm en de maat van de vellen zijn gelijk.", "(`sluiting.regel`) is gelijk (G22)"]) expect(tekst, w).toContain(w);
-    expect(statusG()).toContain("| V638 | Stap H (voorlopig; herstel na de controle van elke pagina). ");
+    expect(statusG()).toContain("| V638 | Stap H (akkoord bij STOP 3; herstel na de controle van elke pagina). ");
     expect(statusG()).toContain("\n## Stap H – PDF's, paginacontrole en snelheid\n");
-    expect(statusG().split(/\r?\n/).find((r) => r.startsWith("| H |"))).toMatch(/^\| H \| klaar\. STOP 3\b.* \| – \|$/);
+    expect(statusG().split(/\r?\n/).find((r) => r.startsWith("| H |"))).toMatch(/^\| H \| klaar; \*\*STOP 3: akkoord\*\* \("Alles akkoord op a", 25 december 2026\)\. .* \| `fc1e6b8f`, `063e37f8` \(statusbestand en vragen\) \|$/);
     expect(statusG().split(/\r?\n/).find((r) => r.startsWith("| G |"))).toContain("`0a789b11`");
-    for (const b of ["CHANGELOG.md", "docs/changelog/0.9.6-vormen.md"]) expect(readFileSync(b, "utf8"), b).toContain("(V638, voorlopig)");
+    for (const b of ["CHANGELOG.md", "docs/changelog/0.9.6-vormen.md"]) expect(readFileSync(b, "utf8"), b).toContain("(V638)");
     const blok = (b: string) => {
       const r = readFileSync(b, "utf8").split(/\r?\n/);
       const a = r.findIndex((x) => x.startsWith("  - **Stap H: PDF's, de controle van elke pagina"));
@@ -2516,7 +2534,7 @@ describe("27.32: de besluiten V611–V619 (stap F, voorlopig)", () => {
   });
   it("V637: het herstel na de tweede lezing van de blinde lezer; de rij noemt haar vier punten en haar getallen letterlijk, en zegt dat zij niet opnieuw blind gelezen is; het statusbestand, de changelogs en het verslag noemen haar", () => {
     const tekst = cellen("V637")[2]!;
-    expect(tekst).toMatch(/^Stap G; voorlopig; herstel na de tweede lezing van de blinde lezer \(MT57, MH13; `docs\/0\.9\.6\/blinde-lezer\.md`, G-10 … G-13\); 25 december 2026\. \*\*Vier punten in de beelden van de nieuwe vormen, niet opnieuw blind gelezen\.\*\* /);
+    expect(tekst).toMatch(/^Stap G; akkoord bij STOP 3; herstel na de tweede lezing van de blinde lezer \(MT57, MH13; `docs\/0\.9\.6\/blinde-lezer\.md`, G-10 … G-13\); 25 december 2026\. \*\*Vier punten in de beelden van de nieuwe vormen, niet opnieuw blind gelezen\.\*\* /);
     expect([cellen("V637")[3], cellen("V637")[4]]).toEqual(["1,6 × h + 8, ten minste 30; 12; 1 × 16 en 4 × 14", "MT57, MH13, SH3e, BT7, BC7, BC25, BC38, W17, SI3, ZN2, ZN3, LO3, V636, G22"]);
     for (let i = 1; i <= 4; i++) expect(tekst, String(i)).toContain(`(${i}) **`);
     // de getallen van het voorbeeld
@@ -2524,11 +2542,11 @@ describe("27.32: de besluiten V611–V619 (stap F, voorlopig)", () => {
     expect(1.6 * 30 + 8).toBe(56);
     expect(16 + 14).toBe(30);
     for (const w of ["van de 52 beelden zijn er 47 gelijk in handeling, deel en plaats", "`tests/h27-096-blind-g2.test.ts` legt het vast", "`zonderLoep`", "`loepMidden`", "dan gaat SH3e voor en houdt het beeld zijn loep (BC7)", "dan gaat BC25 voor: het midden schuift in acht stappen terug naar het gewone midden", "1,6 × 40 + 8 = 72", "hangt 56 voor B2", "vervangt de maat 3 × 30 van V636 (3)", "(O-096-80)", "(O-096-81)", "(O-096-82)", "(O-096-83)", "een doos met één romp houdt haar uitvoer (G22)"]) expect(tekst, w).toContain(w);
-    expect(statusG()).toContain("| V637 | Stap G (voorlopig; herstel na de tweede lezing van de blinde lezer, G-10 … G-13; niet opnieuw blind gelezen). ");
+    expect(statusG()).toContain("| V637 | Stap G (akkoord bij STOP 3; herstel na de tweede lezing van de blinde lezer, G-10 … G-13; niet opnieuw blind gelezen). ");
     expect(statusG()).toContain("\n## Stap G – blinde lezer en herstel (MT57)\n");
     // (stap H: de rij van stap G noemt haar commit)
     expect(statusG().split(/\r?\n/).find((r) => r.startsWith("| G |"))).toMatch(/^\| G \| klaar\. .* \| `0a789b11` \|$/);
-    for (const b of ["CHANGELOG.md", "docs/changelog/0.9.6-vormen.md"]) expect(readFileSync(b, "utf8"), b).toContain("(V637, voorlopig; MT57)");
+    for (const b of ["CHANGELOG.md", "docs/changelog/0.9.6-vormen.md"]) expect(readFileSync(b, "utf8"), b).toContain("(V637; MT57)");
     // de twee changelogs hebben hetzelfde blok
     const blok = (b: string) => {
       const r = readFileSync(b, "utf8").split(/\r?\n/);
@@ -2557,16 +2575,16 @@ describe("27.32: de besluiten V611–V619 (stap F, voorlopig)", () => {
   });
 });
 
-// 27.32, V574–V576 (stap D, voorlopig): de bediening van de nieuwe basissen. De kolommen "Getal" en "Regel", en elk
+// 27.32, V574–V576 (stap D; akkoord bij STOP 2): de bediening van de nieuwe basissen. De kolommen "Getal" en "Regel", en elk
 // getal, elke code en elke tekst in de rij tegen de echte kern en de teksten. De bediening zelf: tests/h27-096-bediening.
-describe("27.32: de besluiten V574–V584 (stap D, voorlopig)", () => {
+describe("27.32: de besluiten V574–V584 (stap D; akkoord bij STOP 2)", () => {
   const heel = readFileSync("docs/Boxbuilder – bekleedregels kartonnage.md", "utf8");
   const h2732 = heel.slice(heel.indexOf("### 27.32"));
   const rij = (v: string) => h2732.split(/\r?\n/).find((r) => r.startsWith(`| ${v} |`)) ?? "";
   const cellen = (v: string) => rij(v).split("|").map((x) => x.trim());
   const nl = nlTeksten as Record<string, string>;
   const zin = (sleutel: string) => nl[sleutel]!.replace(/\.$/, "");
-  it("de kolommen Getal en Regel; de stand 0.9.6 noemt V574–V584 als voorlopig uit stap D", () => {
+  it("de kolommen Getal en Regel; de stand 0.9.6 noemt V574–V584 uit stap D", () => {
     const verwacht: [string, string, string][] = [
       ["V574", "6 chips", "RP1, RP6, TO1, ZN1, LO1, LO3"],
       ["V575", "2; 0,42; hb 44", "ZN2, RP4"],
@@ -2582,10 +2600,10 @@ describe("27.32: de besluiten V574–V584 (stap D, voorlopig)", () => {
     ];
     for (const [v, getalVan, regel] of verwacht) {
       // (V583 en V584: de gebruiker gaf akkoord op 24 december 2026, vooruitlopend op STOP 2)
-      expect(cellen(v)[2], v).toMatch(["V583", "V584"].includes(v) ? /^Stap D; akkoord bij STOP 2;/ : /^Stap D; voorlopig[.;]/);
+      expect(cellen(v)[2], v).toMatch(["V583", "V584"].includes(v) ? /^Stap D; akkoord bij STOP 2;/ : /^Stap D; akkoord bij STOP 2[.;]/);
       expect([cellen(v)[3], cellen(v)[4]], v).toEqual([getalVan, regel]);
     }
-    expect(heel.split(/\r?\n/).find((r) => r.startsWith("**Stand 0.9.6**"))).toContain("V574–V584 voorlopig uit stap D");
+    expect(heel.split(/\r?\n/).find((r) => r.startsWith("**Stand 0.9.6**"))).toContain("V574–V584 uit stap D");
   });
   it("V580: de teksten van de nieuwe weigeringen staan letterlijk in de rij; de marge van de wand tegen de kern", () => {
     const r = rij("V580");

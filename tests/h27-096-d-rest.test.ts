@@ -504,7 +504,7 @@ describe("27.32, V581–V584: de teksten en de getallen van de rijen tegen de te
   const zin = (sleutel: string) => nl[sleutel]!.replace(/\.$/, "");
   it("V581: de remedies van het etiketvak en de namen van de schuiven staan letterlijk in de rij", () => {
     const r = rij("V581");
-    expect(r).toMatch(/^\| V581 \| Stap D; voorlopig\./);
+    expect(r).toMatch(/^\| V581 \| Stap D; akkoord bij STOP 2\./);
     for (const k of ["weiger.etiketWand.remedie.geen", "weiger.etiketFront.remedie.geen"]) expect(r, k).toContain(`"${zin(k)}"`);
     expect(r).toContain(`"${nl["box.schuif.middenLade"]}"`);
     expect(r).toContain(`"${nl["bb.groep.romp"]}"`);

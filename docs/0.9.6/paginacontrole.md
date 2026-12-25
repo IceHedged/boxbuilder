@@ -33,7 +33,7 @@ Gemaakt met `tests/h27-export-085.zwaar.test.ts` (`ZWAAR=1 EXPORT085=1 MAP=… K
 
 - **De oude kaarten (G22).** Ik heb alle 45 oude PDF's opnieuw gemaakt met de code ná het herstel, samen 2346 pagina's: 22 van 0.9.2 (1051 pagina's), 8 van 0.9.3 (426), 7 van 0.9.4 (355) en 8 van 0.9.5 (514). Vergeleken met de vastgelegde PDF's zijn er 44 gelijk in aantal pagina's, tekst (`pdftotext`) en beeld (40 dpi, grijs, 0 pixels verschil). De ene uitzondering is `inzetEigen` p. 8, beeld 5b (702 pixels; de maat 127 staat op een andere plaats): dat is geen wijziging van deze ronde maar het herstel van O-094-16 (V437, 0.9.4 stap I), de bekende uitzondering uit `docs/0.9.5/paginacontrole.md`. Ter controle is `inzetEigen` ook gemaakt met de code van `origin/0.9.5-lades`: die PDF is op alle 33 pagina's gelijk aan die van nu. De oude PDF's staan daarom niet nog eens in `docs/0.9.6/pdf/`. Het is een vergelijking door de computer; geen oude pagina is met het oog bekeken.
 
-## Hersteld in stap H (V638, voorlopig)
+## Hersteld in stap H (V638)
 
 Alleen in de ladetoren; een doos met één romp houdt haar namen en teksten (G22).
 
@@ -48,13 +48,15 @@ De PDF's na het herstel: in `ladetoren`, `ladetoren-en`, `ladetoren-manen` en `l
 
 Zelf nagekeken op 100 dpi: vóór het herstel ladetoren p. 7, 22, 73, 77 en 102, zwenkdoos p. 1, 12 en 20; na het herstel ladetoren-en p. 77 en de tekst van ladetoren p. 22 en p. 73–77.
 
-## Besluit bij STOP 3 (voorstel)
+## Besluit bij STOP 3 (akkoord: "Alles akkoord op a", 25 december 2026)
 
 | # | Voorstel |
 |---|---|
-| V638 | **De vellen van het middendeel heten naar hun plaat, en "mm" bij de vrije lengte van het lipje.** Gebouwd, voorlopig. |
+| V638 | **De vellen van het middendeel heten naar hun plaat, en "mm" bij de vrije lengte van het lipje.** Gebouwd. |
 
 ## Open: gezien bij de nieuwe vormen, niet hersteld
+
+Besluit bij STOP 3: deze punten (O-096-84 … O-096-97) gaan naar ronde 0.9.6 (versie 0.9.7), met de andere open punten.
 
 Deze punten komen (ook) door de vormen van deze ronde, maar het herstel verandert een tekening of een naam die oude kaarten delen (G22), of vraagt een keuze.
 
