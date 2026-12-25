@@ -1,6 +1,9 @@
 // H27, 27.33 en 27.34 (bouwplan 0.9, ronde 0.9.6 "omzetten en herzien", versie 0.9.7; het plan 0.9.7, hoofdstuk 7, stap B):
-// de regels OZ1–OZ3 (omzetten), HZ1–HZ4 en HZ5n (herzien), de besluiten V639 en verder (voorlopig tot STOP 1, W6), het
+// de regels OZ1–OZ3 (omzetten), HZ1–HZ4 en HZ5n (herzien), de besluiten V639 en verder (W6), het
 // gegevensmodel, de stand 0.9.7 (27.10) en G25 (de voorvoegsels OZ en HZ staan alleen hier).
+// Stap C1 (de antwoorden van STOP 1: 1a 2a 3a 4a 5b 6b 7b 8a 9a 10a 11a 12a 13a): V639–V666 hebben elk hun akkoord of
+// wat het antwoord verandert (5b: V645; 6b: V649 en V650; 7b: V652); een besluit van stap C1 (V667 en verder) begint met
+// "Stap C1; voorlopig." en wacht op STOP 2. Er komt geen veld `kaart` en geen melding bij het openen (6b).
 // MT50: elk voorbeeld met getallen wordt nagerekend op de code van nu. Gedrag dat stap C bouwt (zetOm, de lijst HERZIEN,
 // lusPlat in de kern, de lege lijsten), staat hier als it.todo met de naam van de regel: die test komt in stap C, eerst rood.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -18,6 +21,7 @@ import { LUS } from "../src/boxbuilder/kern/modulair/module/gedeeld";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import type { Blok3D } from "../src/boxbuilder/kern/ruimte";
 import { berekenTemplate, KAARTEN, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import { berekenMaten } from "../src/boxbuilder/kern/templates/kraagdoos";
 import { BEKEND_090, BEKEND_091, BEKEND_092, BEKEND_094, composities } from "./helpers/composities";
 
 const heel = readFileSync("docs/Boxbuilder – bekleedregels kartonnage.md", "utf8");
@@ -31,6 +35,10 @@ const json = <T>(pad: string) => JSON.parse(readFileSync(pad, "utf8")) as T;
 const som = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 const REGELS = ["OZ1", "OZ2", "OZ3", "HZ1", "HZ2", "HZ3", "HZ4", "HZ5n"];
 const besluiten = [...h2734.matchAll(/^\| V(\d+) \|/gm)].map((m) => Number(m[1]));
+// de antwoorden van de gebruiker bij STOP 1 (docs/status/0.9.7-omzetten.md, "Antwoorden STOP 1")
+const ANTWOORDEN = "1a 2a 3a 4a 5b 6b 7b 8a 9a 10a 11a 12a 13a";
+// het laatste besluit van stap B; V667 en verder zijn van stap C1
+const LAATSTE_B = 666;
 
 // de 19 oude kaarten: KAARTEN buiten de groep Modulair en zonder de Magneetdoos (27.33, "Namen")
 const OUD = KAARTEN.filter((k) => k.template !== "modulair" && k.template !== "magneetdoos");
@@ -133,8 +141,13 @@ describe("27.33 en 27.34: opbouw, stand 0.9.7, besluiten en G25", () => {
     expect(a).toBeGreaterThan(0);
     expect(b).toBeGreaterThan(a!);
     expect(c).toBeGreaterThan(b!);
-    for (const x of ["F10b", "OZ1–OZ3", "F9", "HZ1–HZ4", "HZ5n", "27.33", "27.34", "voorlopig tot het akkoord van STOP 1", "de rijen hierboven blijven staan"]) expect(stand, x).toContain(x);
+    // stap C1: "voorlopig tot het akkoord van STOP 1" is nu het antwoord van STOP 1 zelf; wat 5b, 6b en 7b veranderen,
+    // staat er met het besluit; de besluiten van stap C1 zijn voorlopig tot STOP 2
+    for (const x of ["F10b", "OZ1–OZ3", "F9", "HZ1–HZ4", "HZ5n", "27.33", "27.34", `hebben het antwoord van STOP 1: ${ANTWOORDEN}`, "de rijen hierboven blijven staan"]) expect(stand, x).toContain(x);
+    for (const x of ["vervalt bij het omzetten (V645)", "geen veld `kaart` en geen melding", 'heet meteen "Modulaire doos" (V649, V650)', 'Deellijn en "Naar alle lagen" worden voor de modulaire toren nagebouwd (V652)']) expect(stand, x).toContain(x);
     expect(stand).toContain(`V639–V${besluiten[besluiten.length - 1]}`);
+    expect(stand).toContain(`V639–V${LAATSTE_B} komen uit stap B`);
+    expect(stand).toContain(`V${LAATSTE_B + 1}–V${besluiten[besluiten.length - 1]} komen uit stap C1 en zijn voorlopig tot STOP 2`);
     expect(heel.split("**Stand 0.9.7**").length).toBe(2);
   });
   it("G25: OZ en HZ staan alleen in 27.33, 27.34 en de stand 0.9.7; de voorvoegsels van de andere rondes staan daar niet", () => {
@@ -158,8 +171,15 @@ describe("27.33 en 27.34: opbouw, stand 0.9.7, besluiten en G25", () => {
     expect(besluiten).toEqual(besluiten.map((_, i) => 639 + i));
     for (const n of besluiten) {
       const r = rij(h2734, `V${n}`);
-      // tot STOP 1 is elk besluit van de ronde voorlopig (W6); het akkoord komt in de rij bij de stop
-      expect(r, `V${n}`).toMatch(/^\| V\d+ \| Stap B; voorlopig[.;]/);
+      // een besluit van stap B begint met "Stap B; voorlopig" (waar het vandaan komt) en eindigt met het antwoord van
+      // STOP 1; een besluit van stap C1 begint met "Stap C1; voorlopig." en wacht op STOP 2 (W6)
+      if (n <= LAATSTE_B) {
+        expect(r, `V${n}`).toMatch(/^\| V\d+ \| Stap B; voorlopig[.;]/);
+        expect(r.split("|")[2]!, `V${n}: het antwoord`).toMatch(/ (Akkoord|Besloten) bij STOP 1 \((antwoord \d+[ab]|geen eigen vraag)[^()]*\)\. $/);
+      } else {
+        expect(r, `V${n}`).toMatch(/^\| V\d+ \| Stap C1; voorlopig\. /);
+        expect(r.split("|")[2]!, `V${n}: nog geen akkoord`).not.toMatch(/Akkoord bij STOP|Besloten bij STOP/);
+      }
       expect(r.split("|").length, `V${n}`).toBe(6);
       expect(r.split("|")[3]!.trim(), `V${n}: getal`).not.toBe("");
       expect(r.split("|")[4]!.trim(), `V${n}: regel`).not.toBe("");
@@ -172,6 +192,74 @@ describe("27.33 en 27.34: opbouw, stand 0.9.7, besluiten en G25", () => {
     // V638 is het laatste van 27.32: geen gat over de grens
     expect(Math.max(...alle.filter((n) => n < 639))).toBe(638);
     expect(h2734).toContain("wacht op het akkoord van STOP 1");
+    // stap C1: de inleiding van 27.34 noemt de antwoorden en wat een rij van stap C1 is
+    const inleiding = h2734.split(/\r?\n/).find((x) => x.startsWith("**Besluiten 0.9.7**")) ?? "";
+    for (const x of [`De gebruiker antwoordde bij STOP 1: ${ANTWOORDEN}.`, "antwoord 5b: V645; antwoord 6b: V649 en V650; antwoord 7b: V652", "het einde van de rij geldt", 'begint met "Stap C1; voorlopig." en wacht op het akkoord van STOP 2', "De antwoorden 11a (O-097-4", "12a (de grens van `npm test` blijft 100 s"]) expect(inleiding, x).toContain(x);
+    expect(besluiten[besluiten.length - 1]).toBeGreaterThanOrEqual(669);
+  });
+  it("STOP 1: elk antwoord staat bij zijn besluit; 5b, 6b en 7b veranderen V645, V649, V650 en V652; V648 blijft", () => {
+    const cel = (n: number) => rij(h2734, `V${n}`).split("|")[2]!;
+    const antwoord: [number, string][] = [[645, "5b"], [647, "4a"], [648, "7b"], [649, "6b"], [650, "6b"], [652, "7b"], [653, "4a"], [656, "3a"], [657, "2a"], [659, "8a"], [660, "8a"], [661, "10a"], [662, "1a"], [663, "10a"], [664, "9a"], [666, "13a"]];
+    for (const [n, a] of antwoord) expect(cel(n), `V${n}`).toMatch(new RegExp(` (Akkoord|Besloten) bij STOP 1 \\(antwoord ${a}[^()]*\\)\\. $`));
+    // de rijen zonder eigen vraag zeggen dat
+    const zonder = besluiten.filter((n) => n <= LAATSTE_B && !antwoord.some(([m]) => m === n));
+    expect(zonder).toEqual([639, 640, 641, 642, 643, 644, 646, 651, 654, 655, 658, 665]);
+    for (const n of zonder) expect(cel(n), `V${n}`).toContain("Akkoord bij STOP 1 (geen eigen vraag; de gebruiker antwoordde op de 13 vragen en maakte geen bezwaar).");
+    // 5b: de laag boven n vervalt
+    for (const x of ["Antwoord 5b van STOP 1: zij vervalt bij het omzetten", "gaat niet naar `modulair.rompen` en blijft niet in `segmenten`", "dan komt zij niet terug"]) expect(cel(645), x).toContain(x);
+    expect(rij(h2733, "OZ2")).toContain("de vakindeling van een laag boven n, bijvoorbeeld laag 7 in een toren met n = 5, vervalt: antwoord 5b van STOP 1");
+    // 6b: geen veld en geen melding
+    for (const x of ["Antwoord 6b van STOP 1: er komt geen veld `kaart`", 'een omgezet bestand heet meteen "Modulaire doos"']) expect(cel(649), x).toContain(x);
+    expect(rij(h2734, "V649").split("|")[3]!.trim()).toBe("0 velden");
+    for (const x of ["Dit besluit vervalt door antwoord 6b van STOP 1: er komt geen melding", "De rij blijft staan als geschiedenis"]) expect(cel(650), x).toContain(x);
+    expect(rij(h2734, "V650").split("|")[3]!.trim()).toBe("0 regels");
+    expect(rij(h2733, "OZ1")).toContain('er komt geen veld `kaart` (antwoord 6b van STOP 1; V649). De app noemt een omgezet ontwerp meteen "Modulaire doos"');
+    expect(rij(h2733, "OZ2")).toContain("Een omgezet bestand opent zonder melding (antwoord 6b van STOP 1; V650 vervalt).");
+    for (const x of ["onthoudt zijn kaart in het optionele veld", "opent met één melding", "De Bakkentoren verliest het gereedschap Deellijn en de knop"]) expect(h2733, x).not.toContain(x);
+    // 7b: Deellijn en "Naar alle lagen" voor de modulaire toren, in stap D; het menu blijft weigeren (V648)
+    for (const x of ['Antwoord 7b van STOP 1: Deellijn en "Naar alle lagen" worden voor de modulaire toren nagebouwd, in stap D', "de omgezette Bakkentoren verliest ze dus niet", "blijft een modulaire doos weigeren (V648)"]) expect(cel(652), x).toContain(x);
+    expect(cel(648)).toContain("De hoofdsessie leest antwoord 7b zo dat dit besluit blijft");
+    const bediening = h2733.split(/\r?\n/).find((x) => x.startsWith("**De bediening na het omzetten**")) ?? "";
+    for (const x of ['Antwoord 7b van STOP 1: het gereedschap Deellijn en de knop "Naar alle lagen" worden voor de modulaire toren nagebouwd (stap D)', "de omgezette Bakkentoren verliest ze dus niet", "gaat dat ook doen (V648; dat blijft bij antwoord 7b)"]) expect(bediening, x).toContain(x);
+    // 3a, 4a, 8a, 13a: wat het antwoord vastlegt
+    for (const x of ["Het vangnet van de camera geldt ook voor de oude kaarten in de lijst", "de ene BC2c van de Bakkentoren wordt hersteld"]) expect(cel(656), x).toContain(x);
+    expect(rij(h2733, "HZ2")).toContain("Het vangnet van de camera (V614 in 27.32) geldt ook voor de templates in de lijst (antwoord 3a van STOP 1)");
+    expect(cel(653)).toContain("krijgt de herziene beelden; alle 15 templates in de lijst");
+    expect(rij(h2733, "HZ1")).toContain("zulke bestanden krijgen de herziene beelden (antwoord 4a van STOP 1)");
+    expect(cel(659)).toContain("De lus is plat 0,6 dik, ook bij de basis toren; de grens in `tests/h27-achterstand-086.test.ts` volgt van 0,3 naar 0,6");
+    expect(cel(660)).toContain("Het lijmbeeld toont de lus opgetild");
+    expect(rij(h2733, "HZ4")).toContain("van 0,3 naar 0,6: akkoord bij STOP 1 (antwoord 8a; V659). Ook de lussen van de basis toren liggen plat");
+    expect(cel(666)).toContain("het bouwplan 0.9 en het plan 0.9.7 worden niet rechtgezet");
+  });
+  it("V667–V669 (stap C1, voorlopig): drie keuzes die de gebruiker niet kreeg: twee weigeringen en N10 voor het vel van een arm", () => {
+    const cellen = (n: number) => rij(h2734, `V${n}`).split("|").map((x) => x.trim());
+    const drie: [number, string, string, string][] = [
+      [667, "O-096-4", "1 weigering; 0 maten", "27.33, de groepen"],
+      [668, "O-096-71", "1 weigering; 0 maten", "27.33, de groepen"],
+      [669, "O-096-72", "1,5 × 6 + 0,5 = 9,5 tegenover 8,5", "N10; 27.33, de groepen"],
+    ];
+    for (const [n, punt, getal, regel] of drie) {
+      const c = cellen(n);
+      expect(c[2], `V${n}`).toMatch(new RegExp(`^Stap C1; voorlopig\\. ${punt}\\. \\*\\*`));
+      expect([c[3], c[4]], `V${n}`).toEqual([getal, regel]);
+      expect(c[2], `V${n}`).toContain("de gebruiker kreeg die keuze bij STOP 1 niet als vraag");
+      expect(c[2], `V${n}`).toContain("De hoofdsessie koos");
+    }
+    for (const x of ["het gereedschap weigert", "De bouw verandert niet: geen maat, geen vel en geen stuklijst", "wordt gebouwd zoals het was"]) expect(cellen(667)[2], x).toContain(x);
+    for (const x of ["Twee dekken op dezelfde hoogte: het gereedschap weigert", "V634 in 27.32", "De bouw verandert niet"]) expect(cellen(668)[2], x).toContain(x);
+    expect(rij(tussen("### 27.32 Besluiten 0.9.6", "### 27.33"), "V634")).toContain("Onder het dek van een cel met vakken blijft het bovenste niveau van elk vak leeg");
+    // N10: hm = 1,5 × t + 0,5; een arm is 3 × t = 6 dik: 9,5. Nu t × √2 = 8,5 bij 6 dik.
+    const n10 = heel.split(/\r?\n/).find((x) => x.startsWith("| N10 |")) ?? "";
+    expect(n10).toContain("hm = 1,5 × t + 0,5");
+    expect(1.5 * 6 + 0.5).toBe(9.5);
+    expect(Math.round(6 * Math.SQRT2 * 10) / 10).toBe(8.5);
+    expect(tussen("### 27.31 Nieuwe vormen", "### 27.32")).toContain("Een arm is 3 lagen grijsbord op elkaar gelijmd (3 × t = 6 dik");
+    for (const x of ["volgt N10", "9,5", "8,5 van de hoek van de plaat (6 × √2)", "de maat van het vel (111,5 × 41) blijft", "Er is geen bestand van vóór 0.9.6", "vooraf tellen (V641)"]) expect(cellen(669)[2], x).toContain(x);
+    // de maat van het vel staat zo in de referentie van de zwenkdoos (8 vellen)
+    expect(readFileSync("tests/referenties/modulair-zwenkdoos.json", "utf8")).toContain("111.5");
+    // de punten staan met hun besluit in de tabel "Open" van het statusbestand
+    const status = readFileSync("docs/status/0.9.7-omzetten.md", "utf8");
+    for (const [n, punt] of drie) expect(status.split(/\r?\n/).find((x) => x.startsWith(`| ${punt} |`)) ?? "", punt).toContain(`V${n}`);
   });
   it("elk besluit dat 27.33 noemt, staat in 27.34 of is een ouder besluit dat bestaat", () => {
     const genoemd = [...new Set([...h2733.matchAll(/V(\d{2,3})(?!\d)/g)].map((m) => Number(m[1])))];
@@ -196,7 +284,7 @@ describe("27.33 en 27.34: opbouw, stand 0.9.7, besluiten en G25", () => {
     expect(r).toContain("1144 van de 1476");
     for (const p of ["O-095-7", "O-092-4", "V276 met O-096-35", "O-097-1"]) expect(r, p).toContain(p);
   });
-  it("V661, V662: de groepen M, T en L in getallen (docs/0.9.7/stap-b/open-tabel.md) en de negen punten die op STOP 1 wachten", () => {
+  it("V661, V662: de groepen M, T en L in getallen (docs/0.9.7/stap-b/open-tabel.md) en de negen punten met het akkoord van STOP 1 (1a, 2a)", () => {
     const open = readFileSync("docs/0.9.7/stap-b/open-tabel.md", "utf8");
     const n = (g: string) => Number(/\| (\d+) \|/.exec(open.split(/\r?\n/).find((r) => r.startsWith(`| ${g} |`)) ?? "")?.[1]);
     expect([n("M"), n("T"), n("L")]).toEqual([35, 121, 21]);
@@ -208,6 +296,12 @@ describe("27.33 en 27.34: opbouw, stand 0.9.7, besluiten en G25", () => {
     const punten = ["O-096-50", "O-096-55", "PH-095-4", "V276 met O-096-35", "O-096-52", "PH-095-3", "PH-095-6", "O-096-31", "de binnenbodem van de Kraagdoos"];
     for (const p of punten) expect(r, p).toContain(p);
     expect(r.split("|")[3]!.trim()).toBe(`${punten.length} punten`);
+    // stap C1: het akkoord (1a: de acht papierpunten; 2a: de binnenbodem) en het sluiten (10a)
+    expect(r).toContain("Alle acht papierpunten worden hersteld, precies zoals deze rij ze noemt");
+    expect(punten.length - 1).toBe(8);
+    expect(groepen).toContain("heeft het akkoord van STOP 1 (antwoord 1a: alle acht papierpunten; antwoord 2a: de binnenbodem van de Kraagdoos; V662)");
+    expect(groepen).toContain('de 9 punten met het voorstel "sluiten" zijn gesloten (antwoord 10a; V661)');
+    expect(rij(h2734, "V661")).toContain("De groepen gelden; de 9 punten zijn gesloten.");
     // de maten van die punten staan zo in het rapport van stap B
     for (const x of ["294 × 184", "294 × 195", "676 × 94", "803 × 94"]) {
       expect(r, x).toContain(x);
@@ -338,11 +432,16 @@ describe("27.33: de voorbeelden van OZ1–OZ3, nagerekend op de code van nu (MT5
     expect(heel.split(/\r?\n/).find((x) => x.startsWith("| MA3 |")) ?? "").toContain("**Gelijkheid.**");
     expect(tussen("### 27.31 Nieuwe vormen", "### 27.32")).toMatch(/^\| [A-Z]{2}\d \| \*\*Gelijkheid\*\* \(F10a, MA3, MT11\)\. Een toren zonder modules geeft dezelfde uitvoer als de Bakkentoren/m);
   });
-  it.todo("OZ1 (stap C3): het veld `kaart` staat in het schema; de app toont de naam van de kaart zolang de doos geen inhoud heeft, daarna Modulaire doos");
+  it.todo("OZ1 (stap C3, antwoord 6b): een omgezet ontwerp heet in de app meteen Modulaire doos; het veld naam gaat één op één over");
+  it.todo("OZ2 (stap C3, antwoord 5b): de vakindeling van een torenlaag boven n vervalt bij het omzetten: zij staat niet in modulair.rompen en niet in segmenten; maten en stuklijst blijven gelijk");
   it.todo("OZ2 (stap C3): zetOm zet een ontwerp van o1, o2 en bakkentoren om (vakindeling, standaard-vakindeling, deksel, lagen naar rompen); nieuwOntwerpVan blijft het oude ontwerp geven");
-  it.todo("OZ2 (stap C3, EK4): een bestand in de vrije modus, met een wijzigingslog of met een eigen onderdeel houdt de oude template, bij elk openen opnieuw; een omgezet bestand opent met één melding");
+  it.todo("OZ2 (stap C3, EK4): een bestand in de vrije modus, met een wijzigingslog of met een eigen onderdeel houdt de oude template, bij elk openen opnieuw; een omgezet bestand opent zonder melding (antwoord 6b)");
   it.todo("OZ3 (stap C3): elk van de 11 bestanden en de 5 kaarten geeft na het omzetten de buitenmaat, de afgeleide maten en de stuklijst van uitvoer-096.json (tests/h27-097-bestanden.test.ts)");
   it.todo("V648 (stap D): het menu Bewerken → Vrij boetseren weigert een modulaire doos");
+  it.todo("V652 (stap D, antwoord 7b): de modulaire toren heeft het gereedschap Deellijn en de knop Naar alle lagen; de omgezette Bakkentoren verliest ze niet");
+  it.todo("V667 (stap C1, O-096-4): het gereedschap weigert een reeks lades die niet op niveau 1 begint, met een reden; de bouw van een bestaand bestand verandert niet");
+  it.todo("V668 (stap C1, O-096-71): het gereedschap weigert een tweede dek op dezelfde hoogte in een gewone doos, met een reden; een bestand van 0.9.6 wordt gebouwd zoals het was");
+  it.todo("V669 (stap C1, O-096-72): de knip in het vel van een arm ligt 9,5 van de hoek (N10); het vel blijft 111,5 × 41");
 });
 
 describe("27.33: de voorbeelden van HZ1–HZ4 en HZ5n, nagerekend op de code van nu (MT50)", () => {
@@ -459,15 +558,29 @@ describe("27.33: de voorbeelden van HZ1–HZ4 en HZ5n, nagerekend op de code van
     const plan097 = readFileSync("docs/Bound – plan 0.9.7 laatste ronde, samenvoegen en release.md", "utf8");
     for (const x of ["Totaal: 146 telt, 770 bekend", "Chitsu A (15), D4 (21), D2 (22), Chitsu B (24), Chitsu C (24)", "O5 Ladekast (10), Kraagdoos (12)"]) expect(plan097, x).toContain(x);
   });
-  it("HZ3: de Kraagdoos: de plaat van de binnenbodem is 111 × 71, het blok 2,4 dik; INV3 meldt 1 fout per maat, 3 in de nullijn", () => {
+  it("HZ3: de Kraagdoos: de plaat van de binnenbodem is 111 × 71 en t dik (2), het blok db = 2,4 dik; INV3 meldt 1 fout per maat, 3 in de nullijn", () => {
     const fouten = inv3(berekenTemplate(nieuwOntwerpVan("kraagdoos", "nl")));
     expect(fouten).toEqual(["blok binnenbodem (binnenbodem, 111 × 71 × 2,4) heeft geen regel in de stuklijst"]);
     expect(2 + 2 * 0.2).toBeCloseTo(2.4, 9);
     expect(nullijn.totaal.INV3).toBe(3);
     expect(["standaard", "klein", "groot"].map((m) => nullijn.perOntwerp[`kraagdoos@${m}`]!.INV3)).toEqual([1, 1, 1]);
     const r = rij(h2733, "HZ3");
-    for (const x of ["111 × 71", "111 × 71 × 2,4 (t + 2p)", "1 fout per maat, 3 in de nullijn", "wacht op het akkoord van STOP 1", "O-097-2"]) expect(r, x).toContain(x);
+    // stap C1: "wacht op het akkoord van STOP 1" is nu het akkoord zelf (antwoord 2a), met de dikte
+    for (const x of ["111 × 71", "111 × 71 × 2,4 (t + 2p)", "1 fout per maat, 3 in de nullijn", "akkoord bij STOP 1 (antwoord 2a; groep M, O-097-2; V657)", "O-097-2"]) expect(r, x).toContain(x);
     expect(rij(h2734, "V657").split("|")[3]!.trim()).toBe("111 × 71 bij de standaardmaat");
+    // V657, de dikte (antwoord 2a): de plaat is karton van t = 2; db = t + 2p = 2,4 is de plaat met haar papier (H1, H4)
+    const o = nieuwOntwerpVan("kraagdoos", "nl");
+    const m = berekenMaten(o);
+    expect([o.instellingen.t, o.instellingen.binnenbodem]).toEqual([2, "karton"]);
+    expect(m.db).toBeCloseTo(2.4, 9);
+    expect([m.binnenbodem.soort, m.binnenbodem.plaat?.lengte, m.binnenbodem.plaat?.breedte]).toEqual(["karton", 111, 71]);
+    const blokBb = berekenTemplate(o).blokken.find((b) => b.id === "binnenbodem")!;
+    expect(blokBb.materiaal).toBe("karton");
+    expect(blokBb.max[1] - blokBb.min[1]).toBeCloseTo(m.db, 9);
+    expect(heel.split(/\r?\n/).find((x) => x.startsWith("| db |") && x.includes("karton"))).toBe("| db | dikte binnenbodem: karton = t + 2p, papier = p | 2,4 / 0,2 |");
+    expect(heel).toContain("| Karton | beklede kartonplaat, los ingelegd en gelijmd | plaat Li − 1 × Wi − 1; papier plaat + 2 × (t + 8), hoeken in verstek, omslag onder de plaat | t + 2p |");
+    for (const x of ["De plaat in de stuklijst is t dik (2)", "het blok in 3D blijft db = t + 2p (2,4) dik"]) expect(r, x).toContain(x);
+    for (const x of ["de regel in de stuklijst is de kartonplaat, t dik (2 bij de standaard", "het blok in 3D blijft db = t + 2p = 2,4 dik", "De kraaghoogte Hi + u − db verandert niet", "INV3 vergelijkt de lengte en de breedte van blok en regel, niet de dikte"]) expect(rij(h2734, "V657"), x).toContain(x);
   });
   it("HZ3: de Chitsu in de maat klein: W = 148 × 0,8 = 118,4; de ruimte 120,4; P1 afgerond 120,5: 0,1 in S2; INV1 12 keer in de nullijn", () => {
     const W = nieuwOntwerpVan("chitsu", "nl", "A").parameters.W!.waarde;
@@ -545,28 +658,44 @@ describe("27.33: de voorbeelden van HZ1–HZ4 en HZ5n, nagerekend op de code van
     for (const x of ["8130 bekende meldingen", "in 492 modulaire ontwerpen", "82 ontwerpen", "1353 meldingen"]) expect(plan097, x).toContain(x);
     for (const x of ["8130", "492", "82 ontwerpen", "1353"]) expect(rij(h2734, "V642"), x).toContain(x);
   });
-  it("het gegevensmodel: één nieuw veld (kaart), geen nieuwe schemaversie; de tabellen hebben hun rijen", () => {
+  // stap C1 (antwoord 6b van STOP 1): er komt geen veld `kaart` en geen melding. Deze test eiste "één nieuw veld (kaart)";
+  // hij eist nu dat er geen is, in het document en in de code. Antwoord 5b gaf één rij erbij (de laag boven n): 1 + 9.
+  it("het gegevensmodel: geen nieuw veld (antwoord 6b) en geen nieuwe schemaversie; de tabellen hebben hun rijen", () => {
     const model = h2733.slice(h2733.indexOf("**Gegevensmodel 0.9.7 (G21).**"), h2733.indexOf("**De bediening na het omzetten**"));
     expect(model).toContain("| Veld | Nu (0.9.6) | 0.9.7 | Regel |");
     expect(model).toContain("| Invoer in het bestand | Plaats in de modulaire doos | Eén op één? |");
-    for (const x of ["Er komt één nieuw veld; het is optioneel", "Een bestand zonder het veld opent zoals in 0.9.6", "geen nieuwe schemaversie: het schema blijft 2"]) expect(model, x).toContain(x);
-    const veld = model.split(/\r?\n/).find((x) => x.startsWith("| `kaart` |")) ?? "";
-    expect(veld.split("|").map((x) => x.trim()).slice(1, 5)).toEqual(["`kaart`", "–", "nieuw, optioneel: `o1`, `o2` of `bakkentoren`; gezet bij het omzetten; alleen voor de naam die de app toont", "OZ1"]);
+    for (const x of ["Er komt geen nieuw veld (antwoord 6b van STOP 1: geen veld `kaart`) en geen nieuwe schemaversie: het schema blijft 2", "Een omgezet bestand gebruikt alleen wat 0.9.6 al kent"]) expect(model, x).toContain(x);
+    for (const x of ["Er komt één nieuw veld", "nieuw, optioneel", "de kaart in `kaart`"]) expect(model, x).not.toContain(x);
+    const cellenVan = (kop: string) => (model.split(/\r?\n/).find((x) => x.startsWith(`| ${kop} |`)) ?? "").split("|").map((x) => x.trim()).slice(1, 5);
+    expect(model.split(/\r?\n/).find((x) => x.startsWith("| `kaart` |"))).toBeUndefined();
+    expect(cellenVan("Een veld voor de kaart")).toEqual(["Een veld voor de kaart", "–", 'geen: er komt geen veld `kaart` (antwoord 6b van STOP 1); een omgezet ontwerp heet "Modulaire doos"', "OZ1"]);
+    expect(cellenVan("De melding bij het openen")).toEqual(["De melding bij het openen", "–", "geen (antwoord 6b van STOP 1)", "OZ2"]);
+    expect(cellenVan("De vakindeling van een torenlaag boven n")).toEqual(["De vakindeling van een torenlaag boven n", "blijft in `segmenten` en doet niets", "vervalt bij het omzetten (antwoord 5b van STOP 1)", "OZ2"]);
+    expect(cellenVan("De stuklijst van de Kraagdoos")[2]).toBe("daarbij één regel, t dik (antwoord 2a van STOP 1)");
     // elke rij van de twee tabellen verwijst naar een regel van 27.33 of zegt of de invoer één op één overgaat
     const rijen = model.split(/\r?\n/).filter((x) => x.startsWith("| ") && !x.startsWith("| ---"));
-    expect(rijen.filter((x) => x.split("|").length === 6)).toHaveLength(1 + 8);
+    expect(rijen.filter((x) => x.split("|").length === 6)).toHaveLength(1 + 9);
     expect(rijen.filter((x) => x.split("|").length === 5)).toHaveLength(1 + 11);
     for (const x of rijen.filter((y) => y.split("|").length === 6).slice(1)) expect(x.split("|")[4]!.trim(), x.slice(0, 40)).toMatch(/^(OZ[123]|HZ[1-4]|HZ5n)(, (OZ[123]|HZ[1-4]|HZ5n))*$/);
-    for (const x of rijen.filter((y) => y.split("|").length === 5).slice(1)) expect(x.split("|")[3]!.trim(), x.slice(0, 40)).toMatch(/^(ja|verhuist|nee: wordt drie velden|niet omgezet: het bestand houdt de oude template)$/);
-    // het veld bestaat nog niet in de code (stap C3): een bestand van nu heeft het niet
-    expect("kaart" in nieuwOntwerpVan("o1", "nl")).toBe(false);
+    for (const x of rijen.filter((y) => y.split("|").length === 5).slice(1)) expect(x.split("|")[3]!.trim(), x.slice(0, 40)).toMatch(/^(ja|verhuist|nee: wordt twee velden|niet omgezet: het bestand houdt de oude template)$/);
+    expect(model).toContain("de template `modulair` en `modulair.basis` (bak, scharnier, toren); de kaart wordt niet bewaard | nee: wordt twee velden |");
+    expect(model).toContain("een laag met één vak krijgt geen regel; K boven n: vervalt (antwoord 5b van STOP 1) | verhuist |");
+    // het veld bestaat niet in de code en komt er niet: geen ontwerp heeft het, en het schema bewaart het niet
+    for (const k of KAARTEN) expect("kaart" in nieuwOntwerpVan(k.template, "nl", k.preset), k.template).toBe(false);
+    const metVeld = leesOntwerp(JSON.stringify({ ...nieuwOntwerpVan("modulair", "nl"), kaart: "o1" }));
+    expect(metVeld.ok && "kaart" in metVeld.ontwerp).toBe(false);
+    // wat een omgezet ontwerp gebruikt, kent 0.9.6 al: de basis, de ruimte en het deksel (hierboven, OZ2) en de rompen
+    const toren = nieuwOntwerpVan("modulair", "nl", "toren");
+    expect(toren.modulair?.basis).toBe("toren");
+    expect(Object.keys(toren.modulair?.rompen ?? {}).length).toBeGreaterThan(0);
   });
   it.todo("HZ1 (stap C2): de lijst HERZIEN in kern/herzien.ts bevat elke oude template die op 0 staat; een template buiten de lijst heeft een reden in de tabel Open");
   it.todo("HZ1 (stap C2): voor een kaart in de lijst is telt = 0; in nullijn.json houdt zij alleen BC2b en BC3x en staan haar andere tellers op 0");
   it.todo("HZ2 (stap C2): één commit per template, in de volgorde van klein naar groot; het getal per kaart is vooraf gemeten en vastgelegd");
-  it.todo("HZ3 (stap C2, na akkoord bij STOP 1): de binnenbodem van de Kraagdoos staat in de kartonstuklijst; INV3 geeft []");
+  it.todo("HZ3 (stap C1, antwoord 2a): de binnenbodem van de Kraagdoos staat in de kartonstuklijst (111 × 71, t dik); INV3 geeft []");
   it.todo("HZ3 (stap C2): de blokken P1 en P3 van de Chitsu hebben de exacte maat; INV1 geeft [] bij klein en groot");
-  it.todo("HZ4 (stap C1): lusPlat staat in de kern; elk beeld dat de doos dicht toont, heeft de lussen plat, 0,6 dik (MR20; na akkoord bij STOP 1)");
+  it.todo("HZ4 (stap C1): lusPlat staat in de kern; elk beeld dat de doos dicht toont, heeft de lussen plat, 0,6 dik, ook bij de toren (MR20; antwoord 8a)");
   it.todo("HZ4 (stap C1): B-5: in het lijmbeeld van de lus is de lijm op de wand als arcering te zien (de lus opgetild)");
+  it.todo("HZ2 (stap C1, antwoord 3a): het vangnet van de camera geldt voor elke template in de lijst HERZIEN; de ene BC2c van de Bakkentoren is hersteld");
   it.todo("HZ5n (stap C1 en C3): BEKEND_090, BEKEND_091, BEKEND_092 en BEKEND_094 zijn leeg; de twee nullijnen zijn niet gestegen");
 });
