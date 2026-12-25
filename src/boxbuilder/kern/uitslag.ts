@@ -60,6 +60,10 @@ export interface Uitslagdeel {
   volleOpening?: ("achter" | "voor" | "links" | "rechts")[];
   /** LK1, BK1 (0.9.5): de strook om drie wanden: de kant van de wand die ontbreekt (de opening van een LK-groep). */
   drieWanden?: "achter" | "voor" | "links" | "rechts";
+  /** PH-095-3 (0.9.7, V677): de wanden van de strook rondom van links naar rechts, als de naad niet achter-links ligt. */
+  wandVolgorde?: ("achter" | "rechts" | "voor" | "links")[];
+  /** O-096-52 (0.9.7, V675): het bodemvel met een omslag om de rand van bodem A: de kant van de wand die ontbreekt. */
+  omslagOmRand?: "achter" | "voor" | "links" | "rechts";
   /** LO1, V597 (0.9.6; N54): een stuk van de strook, geknipt op de hoek met het linnen scharnier: de hoek waar het stopt. */
   scharnierRand?: "achter-links" | "achter-rechts";
   /** LO1, V597: de wanden waar dit stuk op komt, van links naar rechts op het vel (voor de plaats in de handleiding). */

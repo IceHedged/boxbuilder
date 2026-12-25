@@ -641,7 +641,8 @@ function voetDicht(b: Beeld): void {
  */
 export function pasCameraToe(m: Beeldmodel): void {
   const groepen = new Map<string, Beeld[]>();
-  for (const s of m.stappen) for (const b of s.beelden) groepen.set(b.groep, [...(groepen.get(b.groep) ?? []), b]);
+  // O-096-52 (0.9.7, V675): een beeld met `buitenGroep` kiest zijn eigen zicht en telt niet mee voor de camera van de groep
+  for (const s of m.stappen) for (const b of s.beelden) if (!b.buitenGroep) groepen.set(b.groep, [...(groepen.get(b.groep) ?? []), b]);
   const camera = new Map<string, Kijk>();
   for (const [g, beelden] of groepen) if (!g.startsWith("samen.")) camera.set(g, kiesCamera(beelden));
   for (const [g, beelden] of groepen) if (g.startsWith("samen.")) camera.set(g, kiesCamera(beelden));
@@ -700,6 +701,7 @@ export function pasCameraToe(m: Beeldmodel): void {
       // V312: ook `kiesZicht` (bak passen, dek plaatsen); die vlag gaat daarna weg (niet in het beeldmodel, DI6)
       const kies = b.kiesCamera || b.kiesZicht;
       delete b.kiesZicht;
+      delete b.buitenGroep;
       const raster = b.fijnZicht ? 360 : 90;
       delete b.fijnZicht;
       if (kies && heeftActie(b)) {

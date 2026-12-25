@@ -283,7 +283,7 @@
      },
      {
       "b": 212,
-      "h": 150,
+      "h": 168,
       "laag": "bak.buiten",
       "label": "P2",
       "methode": "strook",
@@ -682,6 +682,17 @@
      },
      "delen": {
       "actie": ["A", "B1", "C1", "C2"]
+     }
+    },
+    {
+     "id": "3i",
+     "soort": "vouwen",
+     "zin": "Vouw de omslag om de rand van A naar binnen en wrijf aan (vel P2).",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "C2"]
      }
     }
    ]
@@ -2121,9 +2132,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "8d47ba610e4c071e",
+  "hash": "36b353651dd9d9c6",
   "stappen": 29,
-  "beelden": 115,
+  "beelden": 116,
   "fouten": []
  }
 }

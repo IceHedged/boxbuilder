@@ -779,7 +779,7 @@
      },
      "delen": {
       "rest": ["A", "B1", "C1", "B2.boven", "C2"],
-      "geest": ["C1"]
+      "geest": ["C1", "B2.boven"]
      }
     },
     {
@@ -803,7 +803,7 @@
      },
      "delen": {
       "rest": ["A", "B1", "C1", "B2.boven", "C2"],
-      "geest": ["C2"]
+      "geest": ["B2.boven", "C2"]
      }
     }
    ]
@@ -1803,7 +1803,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "4a5f4d8634f951f8",
+  "hash": "296c0e3ad2563840",
   "stappen": 21,
   "beelden": 91,
   "fouten": []

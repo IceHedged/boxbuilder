@@ -45,12 +45,14 @@ const terug = (contour: readonly Punt[], eind: number) => contour.filter((p, i) 
 describe("V276, O-096-35 (V670): de strook om drie wanden, ook in een doos met één romp (V605 omgedraaid, 9a)", () => {
   // gemeten vóór het herstel: 803 × 134 en 242 × 152 (standaard), 647 × 114 en 194 × 122 (klein), voor elke kant
   it.each([
-    ["voor", "standaard", [582, 134], [242, 150]],
-    ["achter", "standaard", [582, 134], [242, 150]],
-    ["links", "standaard", [676, 134], [240, 152]],
-    ["rechts", "standaard", [676, 134], [240, 152]],
-    ["voor", "klein", [474, 114], [194, 120]],
-    ["rechts", "klein", [550, 114], [192, 122]],
+    // (Aangepast in stap C1, pakket P2, O-096-52 met O-095-27, V675: het bodemvel was 242 × 150, 240 × 152, 194 × 120 en
+    // 192 × 122; aan de open kant komt de omslag om de voorrand van bodem A erbij, 1 + t + o = 18)
+    ["voor", "standaard", [582, 134], [242, 168]],
+    ["achter", "standaard", [582, 134], [242, 168]],
+    ["links", "standaard", [676, 134], [258, 152]],
+    ["rechts", "standaard", [676, 134], [258, 152]],
+    ["voor", "klein", [474, 114], [194, 138]],
+    ["rechts", "klein", [550, 114], [210, 122]],
   ] as const)("lade %s (%s): strook %j, bodemvel %j; zonder naad en zonder overlap", (kant, id, strook, bodem) => {
     const x = buiten(ladeOver(kant, id));
     // de wand ontbreekt: de opening loopt van de onderrand tot de bovenrand (`weg`)
@@ -60,8 +62,10 @@ describe("V276, O-096-35 (V670): de strook om drie wanden, ook in een doos met �
     // 27.29, V499: geen naad (niets gelijk te snijden na het drogen) en geen overlap van 5
     expect(x.strook.uitslag!.flappen).toEqual([]);
     expect(x.strook.uitslag!.naDrogenSnijden).toEqual([]);
-    // V508: het bodemvel is aan de kant van de wand die ontbreekt t korter (1 binnen de rand van bodem A)
+    // V508: het bodemvel is aan de kant van de wand die ontbreekt t korter (1 binnen de rand van bodem A); V675: daar hangt
+    // de omslag om de voorrand van A aan (1 + t + o)
     expect([x.bodem!.b, x.bodem!.h]).toEqual(bodem);
+    expect(x.bodem!.uitslag!.omslagOmRand).toBe(kant);
   });
   it("de lengte volgt 27.29: de drie wanden (een korte wand t korter als een lange ontbreekt) + 2 × (t + o)", () => {
     const [Lo, Wo, t, o] = [244, 154, 2, 15];
@@ -73,11 +77,13 @@ describe("V276, O-096-35 (V670): de strook om drie wanden, ook in een doos met �
     expect(karton("voor")).toEqual(["A 1x 240x150", "B 1x 244x102", "C 2x 150x102", "ST1 2x 149.5x96.5", "DK1 1x 238x148", "LB1 1x 229x146", "LV1 2x 233x95", "LZ1 2x 146x95"]);
     expect(karton("rechts")).toEqual(["A 1x 240x150", "B 2x 244x102", "C 1x 150x102", "ST1 2x 239.5x96.5", "DK1 1x 238x148", "LB1 1x 139x236", "LV1 2x 143x95", "LZ1 2x 236x95"]);
   });
-  it("een lade onder een strook (de Ladedoos) houdt het vel om vier wanden: 803 × 114, bodemvel 242 × 152", () => {
+  it("een lade onder een strook (de Ladedoos) houdt het vel om vier wanden: 803 × 114; bodemvel 242 × 150 (PH-095-4, V674)", () => {
     const x = buiten(voorbeeld("ladedoos"));
     expect(x.r.bekleding.find((v) => v.id === "bak.buiten")!.openingen!.some((o) => o.weg)).toBe(false);
     expect([x.strook.b, x.strook.h, x.strook.uitslag!.drieWanden]).toEqual([803, 114, undefined]);
-    expect([x.bodem!.b, x.bodem!.h]).toEqual([242, 152]);
+    // (Aangepast in stap C1, pakket P2, PH-095-4, V674: hier stond 242 × 152; de wand voor is tot de bodem open, het vel
+    // eindigt daar 1 binnen de voorrand van bodem A)
+    expect([x.bodem!.b, x.bodem!.h]).toEqual([242, 150]);
   });
   it("HZ5n: BEKEND_090 is leeg; de negen ontwerpen van V276 hebben de strook om drie wanden (lade links of rechts)", () => {
     expect(BEKEND_090).toEqual({});
@@ -98,7 +104,7 @@ describe("V276 (V670): bak buiten bekleden vouwt de strook als een strook, de wa
     const m = maakBeeldmodel(o, berekenTemplate(o));
     expect(m.fouten).toEqual([]);
     const zinnen = m.model.stappen.find((s) => s.id.startsWith("bak.buiten"))!.beelden.map((b) => b.zin.sleutel);
-    expect(zinnen).toEqual(["beeld.velNaast", "beeld.strookBegin", "beeld.strookWand", "beeld.strookWand", "beeld.omslagOnderOpening", "beeld.omslagBoven", "beeld.velLijm", "beeld.opVelSkelet"]);
+    expect(zinnen).toEqual(["beeld.velNaast", "beeld.strookBegin", "beeld.strookWand", "beeld.strookWand", "beeld.omslagOnderOpening", "beeld.omslagBoven", "beeld.velLijm", "beeld.opVelSkelet", "beeld.bodemOmRand"]); // (stap C1, pakket P2, V675: de omslag om de voorrand van A kwam erbij)
     // F-2: geen "Vouw … omhoog tegen de bak" bij een strook om staande hoeken
     expect(zinnen).not.toContain("beeld.vouwOp");
     expect(bc41(m.model)).toEqual([]);

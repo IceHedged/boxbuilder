@@ -275,7 +275,7 @@
      },
      {
       "b": 102,
-      "h": 82,
+      "h": 100,
       "laag": "bak.buiten",
       "label": "P3",
       "methode": "strook",
@@ -347,7 +347,7 @@
      },
      {
       "b": 102,
-      "h": 82,
+      "h": 100,
       "laag": "rompRechts~bak.buiten",
       "label": "P12",
       "methode": "strook",
@@ -1896,6 +1896,17 @@
      "delen": {
       "actie": ["A", "B1", "C1", "C2"]
      }
+    },
+    {
+     "id": "14l",
+     "soort": "vouwen",
+     "zin": "Vouw de omslag om de rand van A naar binnen en wrijf aan (vel P3).",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "C2"]
+     }
     }
    ]
   },
@@ -2786,9 +2797,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "4d1e865b373071af",
+  "hash": "9516c36721dbac43",
   "stappen": 30,
-  "beelden": 133,
+  "beelden": 134,
   "fouten": []
  }
 }

@@ -3813,6 +3813,7 @@
   "beeld.omslagOnderOpeningen": "Rub the turn-ins down under the base and round the openings.",
   "beeld.omslagOpeningen": "Fold the turn-ins round the edges of the openings and rub down.",
   "beeld.plankOpVel": "Lay {plaat} on the glue of sheet {code}, on the marks.",
+  "beeld.bodemOmRand": "Fold the turn-in round the edge of {plaat} inwards and rub down.",
   "beeld.vouwOmVoorrand": "Fold the sheet around the front edge over {plaat} and rub down.",
   "beeld.lusjeSnedeHoogte": "Cut a slit of {l} mm in {front}: {p} from the side, {o} from below.",
   "onderdeel.ladeplank": "Drawer shelf",

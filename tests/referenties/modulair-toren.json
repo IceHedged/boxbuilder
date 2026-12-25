@@ -321,7 +321,7 @@
      },
      {
       "b": 121.5,
-      "h": 119.5,
+      "h": 137.5,
       "laag": "laag1~bak.buiten",
       "label": "P5",
       "methode": "strook",
@@ -1220,6 +1220,17 @@
      },
      "delen": {
       "actie": ["A", "B1", "C1", "C2"]
+     }
+    },
+    {
+     "id": "10i",
+     "soort": "vouwen",
+     "zin": "Vouw de omslag om de rand van AT1 naar binnen en wrijf aan (vel P5).",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "C2"]
      }
     }
    ]
@@ -2813,9 +2824,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "9cee2701c0de5006",
+  "hash": "aa7c10e1a3644fc7",
   "stappen": 38,
-  "beelden": 149,
+  "beelden": 150,
   "fouten": []
  }
 }

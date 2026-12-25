@@ -130,9 +130,13 @@ describe("G-30 (FP3): de maat 3 van de frontplaat ligt bij de bovenhoek van de p
   }, 60000);
 });
 
-describe("G-35 (controle E; H2, LK1): het bodemvel ligt 1 binnen de rand van de bak, en 1 binnen de rand van A waar een wand ontbreekt", () => {
+describe("G-35 (controle E; H2, LK1; V675): het bodemvel ligt 1 binnen de rand van de bak, en tot de rand van A waar een wand ontbreekt (was 1 erbinnen)", () => {
   it.each(["ladekastje", "lade-005", "lade-010", "lade-025", "lade-028", "lade-030", "lade-vierkant-2-achter", "lade-vierkant-3-rechts-frontplaat", "reeks086-029"])("%s", (naam) => {
-    const b = beelden(naam, /^bak\.buiten:bak\.buiten/).at(-1)!;
+    // 0.9.7 (stap C1; O-096-52, V675): na het beeld "op het vel" komt nu het beeld van de omslag om de rand van A in de opening
+    // (`beeld.bodemOmRand`), en het vel loopt aan die kant tot de rand van A (de vouwlijn ligt op de rand; was 1 erbinnen)
+    const alle = beelden(naam, /^bak\.buiten:bak\.buiten/);
+    expect(alle.at(-1)!.zin.sleutel).toBe("beeld.bodemOmRand");
+    const b = alle.at(-2)!;
     expect(b.zin.sleutel).toBe("beeld.opVelSkelet");
     const bak = b.delen.map((d) => d.vol ?? d.blok).filter((z) => z.materiaal === "karton" && z.groep === "bak");
     // het vel dat plat ligt met beide maten groter dan 40: het bodemvel (de omslagen zijn 15)
@@ -142,8 +146,8 @@ describe("G-35 (controle E; H2, LK1): het bodemvel ligt 1 binnen de rand van de 
     const weg = berekenTemplate(o).bekleding.find((v) => v.id === "bak.buiten")!.openingen!.find((x) => x.weg)!.wand;
     const A = bak.find((z) => z.id === "A")!;
     for (const [i, min, max] of [[0, "links", "rechts"], [2, "achter", "voor"]] as const) {
-      expect(maat(vel, i)[0], b.id).toBeCloseTo((weg === min ? A.min[i] : Math.min(...bak.map((z) => z.min[i]))) + 1, 3);
-      expect(maat(vel, i)[1], b.id).toBeCloseTo((weg === max ? A.max[i] : Math.max(...bak.map((z) => z.max[i]))) - 1, 3);
+      expect(maat(vel, i)[0], b.id).toBeCloseTo(weg === min ? A.min[i] : Math.min(...bak.map((z) => z.min[i])) + 1, 3);
+      expect(maat(vel, i)[1], b.id).toBeCloseTo(weg === max ? A.max[i] : Math.max(...bak.map((z) => z.max[i])) - 1, 3);
     }
   }, 60000);
 });

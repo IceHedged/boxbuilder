@@ -3813,6 +3813,7 @@
   "beeld.omslagOnderOpeningen": "Vouw de omslagen onder de bodem en om de openingen, en wrijf aan.",
   "beeld.omslagOpeningen": "Vouw de omslagen om de randen van de openingen en wrijf aan.",
   "beeld.plankOpVel": "Leg {plaat} op de lijm van vel {code}, op de merktekens.",
+  "beeld.bodemOmRand": "Vouw de omslag om de rand van {plaat} naar binnen en wrijf aan.",
   "beeld.vouwOmVoorrand": "Vouw het vel om de voorrand over {plaat} en wrijf aan.",
   "beeld.lusjeSnedeHoogte": "Snijd een snede van {l} mm in {front}: opzij {p}, onder {o} mm.",
   "onderdeel.ladeplank": "Ladeplank",

@@ -250,7 +250,7 @@
      },
      {
       "b": 242,
-      "h": 152,
+      "h": 150,
       "laag": "bak.buiten",
       "label": "P2",
       "methode": "strook",
@@ -2109,7 +2109,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "7cfed7834dc21591",
+  "hash": "650100c0e21947b3",
   "stappen": 29,
   "beelden": 111,
   "fouten": []

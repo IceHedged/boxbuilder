@@ -409,6 +409,11 @@ export interface Beeld {
    */
   kiesZicht?: true;
   /**
+   * O-096-52 (0.9.7, V675): bij `kiesZicht`: dit beeld telt niet mee voor de camera van zijn groep (de andere beelden van de
+   * groep houden hun camera, G22). Gaat na het kiezen weg, zoals `kiesZicht`.
+   */
+  buitenGroep?: true;
+  /**
    * Stap H (0.9.5, paginacontrole P1; BC2): bij `kiesZicht`: het zicht op een fijn raster. Een flap van 2,5 mm valt anders
    * tussen de vakjes: geen wand werd doorzichtig en de flap was niet te zien. Gaat na het kiezen weg, zoals `kiesZicht`.
    */
