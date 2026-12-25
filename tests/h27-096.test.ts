@@ -2314,10 +2314,12 @@ describe("27.32: de besluiten V611–V619 (stap F, voorlopig)", () => {
     const inleiding = h2732.split(/\r?\n/).find((r) => r.startsWith("**Besluiten 0.9.6**")) ?? "";
     expect(inleiding).toContain('STOP 2 (25 december 2026): "1a 2b 3a 4a 5b 6a 7b 8a 9a 10a 11a 12a". Met antwoord 11a zijn V548–V582, V585–V620, V622, V624–V626 en de uitwerking van V623 akkoord');
     for (const w of ["2b (geen frontplaat in de ladetoren: V627; vervangt V623 (4))", "5b (", "V630", "7b (", "V631"]) expect(inleiding, w).toContain(w);
-    // geen gat: V627 … V637 volgen op V626 en zijn de laatste rijen van 27.32
+    // geen gat: V627 … V638 volgen op V626 en zijn de laatste rijen van 27.32 (V638: stap H)
     const nrs = [...h2732.slice(0, h2732.indexOf("## 28. Magneetsluiting")).matchAll(/^\| V(\d+) \|/gm)].map((m) => Number(m[1]));
-    expect(nrs.slice(-12)).toEqual([626, 627, 628, 629, 630, 631, 632, 633, 634, 635, 636, 637]);
-    expect(standG()).toContain("(V514–V637;");
+    expect(nrs.slice(-13)).toEqual([626, 627, 628, 629, 630, 631, 632, 633, 634, 635, 636, 637, 638]);
+    expect(standG()).toContain("(V514–V638;");
+    expect(standG()).toContain("V638 voorlopig uit stap H: het herstel na de controle van elke pagina;");
+    expect(inleiding).toContain("Het herstel na de controle van elke pagina (stap H, voorlopig): V638.");
     expect(standG()).toContain("V637 voorlopig uit stap G: het herstel na de tweede lezing van de blinde lezer (niet opnieuw blind gelezen)");
     expect(inleiding).toContain("Het herstel na de tweede lezing (stap G, voorlopig; niet opnieuw blind gelezen): V637.");
     expect(standG()).toContain("V636 voorlopig uit stap G: het herstel na de eerste lezing van de blinde lezer");
@@ -2483,6 +2485,35 @@ describe("27.32: de besluiten V611–V619 (stap F, voorlopig)", () => {
     for (let nr = 72; nr <= 79; nr++) expect(verslag, String(nr)).toContain(`O-096-${nr}`);
     for (const m of ["docs/0.9.6/blind-g1-antwoord.json", "docs/0.9.6/blind-g2-steekproef.json", "docs/0.9.6/blind-g2/deel-1/uitleg.md", "docs/0.9.6/blind-g2/deel-2/uitleg.md"]) expect(existsSync(m), m).toBe(true);
   });
+  it("V638: het herstel na de controle van elke pagina (stap H); de rij noemt haar twee punten, haar teksten en haar maten letterlijk; het statusbestand, de changelogs en het verslag noemen haar", () => {
+    const tekst = cellen("V638")[2]!;
+    expect(tekst).toMatch(/^Stap H; voorlopig; herstel na de eigen controle van elke pagina van twee kaarten \(bouwplan 0\.9, hoofdstuk 9; `docs\/0\.9\.6\/paginacontrole\.md`\); 25 december 2026\. \*\*Twee punten op de pagina's van de ladetoren\.\*\* /);
+    expect([cellen("V638")[3], cellen("V638")[4]]).toEqual(["188 × 132; 214 × 92; 134 × 75; 46 mm", "LO1, V597, V600, G22"]);
+    for (let i = 1; i <= 2; i++) expect(tekst, String(i)).toContain(`(${i}) **`);
+    // de teksten staan er letterlijk
+    for (const s of ["uitslag.deel.midden.buiten.bodem", "uitslag.deel.midden.buiten.wandB", "uitslag.deel.midden.buiten.wandC"]) expect(tekst, s).toContain(`"${nlT[s]}"`);
+    expect(tekst).toContain('"Back wall", "Base or top", "Side wall"');
+    expect(nlT["sluiting.regelNaad"]).toMatch(/vrije lengte lipje \{vrij\} mm\.$/);
+    for (const w of ["`tests/h27-096-herstel-h.test.ts` legt het vast", "(O-096-84 … O-096-97)", "\"vrije lengte lipje 46 mm.\"", "De vorm en de maat van de vellen zijn gelijk.", "(`sluiting.regel`) is gelijk (G22)"]) expect(tekst, w).toContain(w);
+    expect(statusG()).toContain("| V638 | Stap H (voorlopig; herstel na de controle van elke pagina). ");
+    expect(statusG()).toContain("\n## Stap H – PDF's, paginacontrole en snelheid\n");
+    expect(statusG().split(/\r?\n/).find((r) => r.startsWith("| H |"))).toMatch(/^\| H \| klaar\. STOP 3\b.* \| – \|$/);
+    expect(statusG().split(/\r?\n/).find((r) => r.startsWith("| G |"))).toContain("`0a789b11`");
+    for (const b of ["CHANGELOG.md", "docs/changelog/0.9.6-vormen.md"]) expect(readFileSync(b, "utf8"), b).toContain("(V638, voorlopig)");
+    const blok = (b: string) => {
+      const r = readFileSync(b, "utf8").split(/\r?\n/);
+      const a = r.findIndex((x) => x.startsWith("  - **Stap H: PDF's, de controle van elke pagina"));
+      let e = a + 1;
+      while (r[e]?.startsWith("    - ")) e++;
+      return r.slice(a, e).join("\n");
+    };
+    expect(blok("CHANGELOG.md").length).toBeGreaterThan(500);
+    expect(blok("docs/changelog/0.9.6-vormen.md")).toBe(blok("CHANGELOG.md"));
+    expect(readFileSync("docs/0.9.6/paginacontrole.md", "utf8")).toContain("V638");
+    // wat niet hersteld is, staat open, zonder dubbel nummer
+    const status = statusG().split(/\r?\n/);
+    for (let nr = 84; nr <= 97; nr++) expect(status.filter((r) => r.startsWith(`| O-096-${nr} |`)).length, String(nr)).toBe(1);
+  });
   it("V637: het herstel na de tweede lezing van de blinde lezer; de rij noemt haar vier punten en haar getallen letterlijk, en zegt dat zij niet opnieuw blind gelezen is; het statusbestand, de changelogs en het verslag noemen haar", () => {
     const tekst = cellen("V637")[2]!;
     expect(tekst).toMatch(/^Stap G; voorlopig; herstel na de tweede lezing van de blinde lezer \(MT57, MH13; `docs\/0\.9\.6\/blinde-lezer\.md`, G-10 … G-13\); 25 december 2026\. \*\*Vier punten in de beelden van de nieuwe vormen, niet opnieuw blind gelezen\.\*\* /);
@@ -2495,7 +2526,8 @@ describe("27.32: de besluiten V611–V619 (stap F, voorlopig)", () => {
     for (const w of ["van de 52 beelden zijn er 47 gelijk in handeling, deel en plaats", "`tests/h27-096-blind-g2.test.ts` legt het vast", "`zonderLoep`", "`loepMidden`", "dan gaat SH3e voor en houdt het beeld zijn loep (BC7)", "dan gaat BC25 voor: het midden schuift in acht stappen terug naar het gewone midden", "1,6 × 40 + 8 = 72", "hangt 56 voor B2", "vervangt de maat 3 × 30 van V636 (3)", "(O-096-80)", "(O-096-81)", "(O-096-82)", "(O-096-83)", "een doos met één romp houdt haar uitvoer (G22)"]) expect(tekst, w).toContain(w);
     expect(statusG()).toContain("| V637 | Stap G (voorlopig; herstel na de tweede lezing van de blinde lezer, G-10 … G-13; niet opnieuw blind gelezen). ");
     expect(statusG()).toContain("\n## Stap G – blinde lezer en herstel (MT57)\n");
-    expect(statusG().split(/\r?\n/).find((r) => r.startsWith("| G |"))).toMatch(/^\| G \| klaar\. .* \| – \|$/);
+    // (stap H: de rij van stap G noemt haar commit)
+    expect(statusG().split(/\r?\n/).find((r) => r.startsWith("| G |"))).toMatch(/^\| G \| klaar\. .* \| `0a789b11` \|$/);
     for (const b of ["CHANGELOG.md", "docs/changelog/0.9.6-vormen.md"]) expect(readFileSync(b, "utf8"), b).toContain("(V637, voorlopig; MT57)");
     // de twee changelogs hebben hetzelfde blok
     const blok = (b: string) => {

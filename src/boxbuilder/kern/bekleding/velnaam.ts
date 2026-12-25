@@ -14,3 +14,11 @@ export function plaatSleutel(d: Pick<PapierDeel, "uitslag"> & { laag?: string })
   const nr = /^lade(\d+)\./.exec(d.uitslag.laag);
   return nr ? `onderdeel.frontplaat${nr[1]}` : "onderdeel.frontplaatLade";
 }
+
+/**
+ * H27.32, V638 (1), LO1 (0.9.6, stap H): het middendeel van de ladetoren ligt bij het bekleden op zijn achterwand; het
+ * vel "bodem" komt dus op de achterwand NA, "wandB" op de bodem of het dak NB en "wandC" op een zijwand NC. Die vellen
+ * heten naar hun plaat (`uitslag.deel.midden.buiten.*`), niet "Losse bodem", "Lange wand" en "Korte wand". Elk ander
+ * vlak houdt de naam van zijn deel (G22).
+ */
+export const middenDeel = (laag: string | undefined, naam: string): string => (laag === "midden.buiten" && (naam === "bodem" || naam === "wandB" || naam === "wandC") ? `midden.buiten.${naam}` : naam);

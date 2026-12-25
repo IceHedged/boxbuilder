@@ -11,7 +11,7 @@ import { tegelsMetInhoud, verdeelInTegels } from "../kern/tegels";
 import { inhoudVan, overzichtSvg, tegelSvg, type TegelTeksten } from "../teken/tegel";
 import { snijoverzichtPagina, voorbladTemplate, type HandleidingTeksten, type PapierInfo, type VouwkartonInfo } from "../teken/handleiding";
 import { berekenVouwkarton, vouwkartonVan } from "../kern/vouwkarton";
-import { plaatSleutel, vlakZonderBlok } from "../kern/bekleding/velnaam";
+import { middenDeel, plaatSleutel, vlakZonderBlok } from "../kern/bekleding/velnaam";
 import { berekenPapier } from "../kern/bekleding/papier";
 import { werkstukBlokken } from "../kern/handleiding";
 import { standVan } from "../kern/stand";
@@ -128,7 +128,7 @@ export function uitslagdeelNaam(tk: HandleidingTeksten, d: Pick<PapierDeel, "naa
   // H29, IZ16: een inzet heet naar zijn onderdeel (Inzet, Inzet 2 …)
   if (/^inzet\d*$/.test(naam)) return inzetNaam(tk, naam);
   // LO1, V597 (0.9.6): een stuk van de strook van een romp gaat niet rondom
-  const tekst = tk.t(`uitslag.deel.${(d.uitslag?.scharnierWanden?.length ?? 4) < 4 ? "strookDeel" : naam}`);
+  const tekst = tk.t(`uitslag.deel.${(d.uitslag?.scharnierWanden?.length ?? 4) < 4 ? "strookDeel" : middenDeel(d.uitslag?.laag, naam)}`);
   const basis = tekst === `uitslag.deel.${naam}` ? naam : tekst;
   // stap K (0.8.7): een deelnaam die zelf een uitslagdeel is ("kruis" van een binnenkruis) komt er niet nog eens achter
   // en een intern id ("klep.scharnier") komt er niet achter: alleen een code (WB1, ST1.1)
