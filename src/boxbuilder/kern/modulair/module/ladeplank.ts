@@ -36,7 +36,8 @@ export const malAantal = (planken: LadeplankPlaats[], maat: { lengte: number; br
 export function bouwLadeplanken(cellen: LadeCel[], uit: ModuleDelen, t: number, p: number): void {
   const met = cellen.filter((c) => c.cel.ladeGroep?.plank);
   if (met.length === 0) return;
-  const soorten: { lengte: number; breedte: number; exact: { lengte: number; breedte: number }; ids: string[]; kant: Kant }[] = [];
+  // LO1, V628 (0.9.6): `buiten`: de bovenplaten van deze soort die een romp van de ladetoren van boven sluiten
+  const soorten: { lengte: number; breedte: number; exact: { lengte: number; breedte: number }; ids: string[]; kant: Kant; buiten: string[] }[] = [];
   const planken: LadeplankPlaats[] = [];
   for (const c of met) {
     const cel = c.cel;
@@ -51,11 +52,12 @@ export function bouwLadeplanken(cellen: LadeCel[], uit: ModuleDelen, t: number, 
     const L = rondKarton(exact.lengte, "in");
     const B = rondKarton(exact.breedte, "in");
     let k = soorten.findIndex((s) => s.lengte === L && s.breedte === B);
-    if (k < 0) k = soorten.push({ lengte: L, breedte: B, exact, ids: [], kant: lc.kant }) - 1;
+    if (k < 0) k = soorten.push({ lengte: L, breedte: B, exact, ids: [], kant: lc.kant, buiten: [] }) - 1;
     const s = soorten[k]!;
     const code = `LG${k + 1}`;
     const id = s.ids.length === 0 ? code : `${code}.${s.ids.length + 1}`;
     s.ids.push(id);
+    if (cel.ladeGroep!.buiten) s.buiten.push(id);
     // dwars midden in de cel; in de hoogte p boven het ladevak (de bovenplaat komt zo gelijk met de rand: Hr); in de
     // diepte van de voorkant (p binnen F: het papier om de voorrand) naar binnen
     const a0 = (langsZ ? c.oorsprong[0] + cel.x : c.oorsprong[2] + cel.y) + (dwars - L) / 2;
@@ -75,12 +77,20 @@ export function bouwLadeplanken(cellen: LadeCel[], uit: ModuleDelen, t: number, 
     const code = `LG${k + 1}`;
     uit.karton.push(plaat(code, s.exact.lengte, s.exact.breedte, "in", s.ids.length));
     // LK1: één vel om elke plank: boven, onder en de zichtbare kant (de kant van de lades); de koppen niet
-    uit.bekleding.push(
-      vlak(k === 0 ? "legplank" : `legplank${k + 1}`, "binnen", "legplank", { Lo: s.lengte, Wo: s.breedte, Ho: t }, s.ids.map((id) => ({ id, zijde: "buiten" as const, alleen: ["boven", "onder", s.kant] as Zijde6[] })), "legplankBekleden", {
-        zichtbaar: "open",
-        extra: { legplank: { lengte: s.lengte, diepte: s.breedte, t, aantal: s.ids.length, lade: true } },
-      }),
-    );
+    const vel = (id: string, ids: string[], boven: boolean) =>
+      vlak(id, "binnen", "legplank", { Lo: s.lengte, Wo: s.breedte, Ho: t }, ids.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["boven", "onder", s.kant] as Zijde6[] })), "legplankBekleden", {
+        zichtbaar: boven ? "dicht" : "open",
+        extra: { legplank: { lengte: s.lengte, diepte: s.breedte, t, aantal: ids.length, lade: true, ...(boven ? { boven: true as const } : {}) }, ...(boven ? { buitenpapier: true as const } : {}) },
+      });
+    const nr = k === 0 ? "" : `${k + 1}`;
+    const binnen = s.ids.filter((id) => !s.buiten.includes(id));
+    if (binnen.length) uit.bekleding.push(vel(`legplank${nr}`, binnen, false));
+    // LO1, V628 (0.9.6; antwoord 3a bij STOP 2, O-096-40): de bovenplaat van een romp van de ladetoren ligt van buiten in
+    // zicht: een eigen vel van buitenpapier, met hetzelfde recept als de ladeplank: over de bovenkant, om de voorrand en
+    // over de onderkant (één vel, geen naad van twee papieren op de voorrand; de drie andere randen liggen tegen de beklede
+    // wanden). De onderkant is alleen te zien als de bovenste lade eruit is. Het vlak blijft in de groep binnen (het recept
+    // van de ladeplank: het vel plat, de plank erop, om de voorrand); `buitenpapier` kiest het papier (toewijzing.ts)
+    if (s.buiten.length) uit.bekleding.push(vel(`ladebovenplaat${nr}`, s.buiten, true));
   });
   uit.plan.ladeplanken = planken;
 }

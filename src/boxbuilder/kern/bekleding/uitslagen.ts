@@ -290,7 +290,8 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
       // 6.1 (plan 0.6.1): één vel om elke legplank
       const l = v.extra!.legplank!;
       // LK1, V443 (0.9.5, stap H): het vel van een ladeplank heet daarnaar, niet "legplank" (de plank van O5)
-      const naam = l.lade ? "ladeplank" : "legplank";
+      // LO1, V628 (0.9.6): het vel van de bovenplaat van een romp van de ladetoren heet "bovenplaat"
+      const naam = l.boven ? "bovenplaat" : l.lade ? "ladeplank" : "legplank";
       const delen: PapierDeel[] = [];
       for (let i = 0; i < l.aantal; i++) delen.push(alsDeel(laag, legplankPapier(laag, l.lengte, l.diepte, l.t, naam), l.aantal > 1 ? `${naam}.${i + 1}` : naam));
       return { opties: enkel("rechthoek", delen), meldingen };

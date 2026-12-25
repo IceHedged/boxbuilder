@@ -453,7 +453,7 @@ describe("RP5, LO1: de stuklijst, de vlakken en de onderdelen", () => {
 
   it("de vlakken: per romp de vlakken van een bak met lades (de rechter met `rompRechts~`), het middendeel en de stroken", () => {
     const ids = R.bekleding.map((v) => v.id);
-    const romp = ["bak.buiten", "bak.binnen", "lade1.buiten", "lade1.binnen", "lade1.front", "lade2.buiten", "lade2.binnen", "lade2.front", "legplank"];
+    const romp = ["bak.buiten", "bak.binnen", "lade1.buiten", "lade1.binnen", "lade1.front", "lade2.buiten", "lade2.binnen", "lade2.front", "legplank", "ladebovenplaat"]; // V628: de bovenplaat heeft haar eigen vlak (buitenpapier)
     expect(ids).toEqual([...romp, ...romp.map((x) => `rompRechts~${x}`), "midden.buiten", "midden.binnen", "scharnier"]);
     expect(new Set(ids).size).toBe(ids.length);
     // elk vlak wijst naar blokken die bestaan

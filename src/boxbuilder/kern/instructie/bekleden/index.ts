@@ -324,7 +324,8 @@ export function bekleden(c: ReceptContext): Beeld[] {
   const uit = new Beelden(c, groep);
   const ctx = { ...context(c.r), onderdelen: c.onderdelen, samenvoegingen: c.samenvoegingen, blokken: c.alle };
   let skelet = stapBlokken(c.r, { ...c.stap, aanzicht: { omgedraaid: false, stand: c.stap.aanzicht.stand } }, ctx);
-  const naam = lidSleutel(x);
+  // LO1, V628 (0.9.6): het vel van de bovenplaat van een romp van de ladetoren: de zin noemt de bovenplaat, niet de ladeplank
+  const naam = v.extra?.legplank?.boven ? "lid.ladebovenplaat" : lidSleutel(x);
   // KH2, OM1: binnenkant van een omgekeerd deel: eerst een beeld "Draai om"
   if (c.stap.aanzicht.omgedraaid) {
     const h = omhulling(skelet);

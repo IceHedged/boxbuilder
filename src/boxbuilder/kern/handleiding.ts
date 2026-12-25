@@ -111,6 +111,16 @@ export interface HStap {
   /** HL8: herhaalde bouwsteen: de stap één keer, met "× n". */
   herhaling?: number;
   /**
+   * LO1, V628 (0.9.6): het vel van de ladeplanken en dat van de bovenplaat van een romp van de ladetoren zijn twee stappen
+   * van één onderdeel: elke stap telt de platen van haar eigen vlak ("× 4" en geen teken), niet die van het onderdeel (GV5).
+   */
+  aantalVlak?: number;
+  /**
+   * LO1, V628 (0.9.6): de stap toont dit exemplaar van haar onderdeel (vanaf 0) in plaats van het eerste: het vel van de
+   * bovenplaat ligt op de laatste plank van het onderdeel "ladeplank en bovenplaat", niet op de eerste ladeplank.
+   */
+  exemplaar?: number;
+  /**
    * H27.23, TG2 (V308): de stap "Tegenkasjeren": kraftpapier op de kale kant `vlak` (die zelf geen papier heeft), vóór
    * het bekleden van de andere kant. Het recept is dat van de plaat (BK3) met het kraftpapier als vel.
    */
@@ -385,7 +395,8 @@ export function metLosseRompen(geheel: HStap[], los: LosseRomp[]): { stappen: HS
     const voor: Tekst = { sleutel: d.naam.sleutel, ...(d.naam.waarden ? { waarden: d.naam.waarden } : {}) };
     for (const x of eigen[i]!.slice(gedaan[i]!, tot)) {
       const herhaling = (x.herhaling ?? 1) * d.aantal;
-      zet({ ...x, id: `${d.id}~${x.id}`, kop: { ...x.kop, voor }, romp: d.id, ...(herhaling > 1 ? { herhaling } : {}) }, { romp: i, nummer: x.nummer });
+      // (V628: `aantalVlak` telt mee met het aantal gelijke rompen, zoals `herhaling`)
+      zet({ ...x, id: `${d.id}~${x.id}`, kop: { ...x.kop, voor }, romp: d.id, ...(herhaling > 1 ? { herhaling } : {}), ...(x.aantalVlak !== undefined ? { aantalVlak: x.aantalVlak * d.aantal } : {}) }, { romp: i, nummer: x.nummer });
     }
     gedaan[i] = Math.max(gedaan[i]!, tot);
   };
@@ -543,7 +554,9 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
     begonnen.add(x.id);
     for (const id of s.scharnieren) gedaanStroken.add(id);
     const vast = vastAan(x);
-    uit.push({ ...s, onderdeel: x.id, fase: f, zichtbaar: zichtbaarVan(x), ...(vast.length ? { vast } : {}), ...(x.herhaling ? { herhaling: x.herhaling } : {}), ...(eerste ? { nieuwOnderdeel: true } : {}) });
+    // LO1, V628 (0.9.6): een stap die alleen de platen van haar eigen vlak bekleedt, telt die (`aantalVlak`)
+    const herhaling = s.aantalVlak !== undefined ? (s.aantalVlak > 1 ? s.aantalVlak : undefined) : x.herhaling;
+    uit.push({ ...s, onderdeel: x.id, fase: f, zichtbaar: zichtbaarVan(metExemplaar(x, s.exemplaar)), ...(vast.length ? { vast } : {}), ...(herhaling ? { herhaling } : {}), ...(eerste ? { nieuwOnderdeel: true } : {}) });
   };
   const naam = (x: Onderdeel) => ({ onderdeel: x.naam ?? `onderdeel.${x.id}` });
 
@@ -798,6 +811,11 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
       }
     if (f === 3 || f === 6 || f === 7) {
       const lijst = vanFase(f);
+      // LO1, V628 (0.9.6): heeft het onderdeel een eigen vel voor de bovenplaat, dan heet elke stap naar haar platen
+      const metBovenplaat = lijst.some((v) => v.extra?.legplank?.boven);
+      /** Het eerste exemplaar van het onderdeel waar dit vlak op ligt. */
+      const exemplaarVan = (y: Onderdeel, v: Bekledingsvlak): number => Math.max(0, y.exemplaren.findIndex((e) => v.blokken.some((z) => e.includes(z.id))));
+      const plankKop = (v: Bekledingsvlak): string | undefined => (metBovenplaat && v.extra?.legplank ? (v.extra.legplank.boven ? "hkop.ladebovenplaat" : "hkop.ladeplanken") : undefined);
       const omgedraaid = f === 6 && (x.soort === "deksel" || x.soort === "dekselbak");
       lijst.forEach((v, i) => {
         // VN4 (stap J): bij een dek (niet een klep) liggen boven- en onderzijde in fase 3; de folie komt tussen beide
@@ -817,8 +835,11 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
           soort: "bekleed",
           // DK9 (bouwplan 0.8.6): een dek heeft twee vlakken: de bovenkant en de onderkant
           // KP6: een dekseltje of klep: de bovenzijde (fase 3), de scharniersteun (fase 3) en de onderzijde (fase 6)
-          kop: dek && (f === 3 || f === 6) ? { sleutel: dekKop(v, f), sleutels: naam(x) } : vlakKop(v, basis, lijst.length),
-          uitleg: { sleutel: bekleedUitleg(x, v, f, eig) },
+          // LO1, V628 (0.9.6): de ladeplanken (binnenpapier) en de bovenplaat van een romp van de ladetoren (buitenpapier)
+          kop: dek && (f === 3 || f === 6) ? { sleutel: dekKop(v, f), sleutels: naam(x) } : plankKop(v) ? { sleutel: plankKop(v)! } : vlakKop(v, basis, lijst.length),
+          uitleg: { sleutel: v.extra?.legplank?.boven ? "huitleg.ladebovenplaat" : bekleedUitleg(x, v, f, eig) },
+          ...(plankKop(v) ? { aantalVlak: v.extra!.legplank!.aantal } : {}),
+          ...(plankKop(v) && exemplaarVan(x, v) > 0 ? { exemplaar: exemplaarVan(x, v) } : {}),
           bouw,
           codes,
           vlak: v.id,
@@ -960,6 +981,12 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
 /** FP1 (0.9.5): dit onderdeel is de frontplaat van een lade. */
 export const isFrontplaat = (onderdelen: readonly Onderdeel[], id: string | undefined): boolean => !!id && onderdelen.find((x) => x.id === id)?.lid === "lid.frontplaat";
 
+/** LO1, V628 (0.9.6): het onderdeel met het exemplaar `k` vooraan (`HStap.exemplaar`); zonder `k`: het onderdeel zelf. */
+export function metExemplaar(x: Onderdeel, k: number | undefined): Onderdeel {
+  if (!k || !x.exemplaren[k]) return x;
+  return { ...x, exemplaren: [x.exemplaren[k]!, ...x.exemplaren.filter((_, i) => i !== k)] };
+}
+
 /** AZ2: de scharnieren die helemaal binnen een onderdeel liggen (de klep van de binnendoos van D7). */
 function eigenDraaiing(r: TemplateResultaat, x: Onderdeel): string[] {
   const ids = new Set(x.blokken);
@@ -970,10 +997,10 @@ function eigenDraaiing(r: TemplateResultaat, x: Onderdeel): string[] {
  * De blokken van een stap zoals de tekening ze toont (OD2: een onderdeel los in zijn eigen assenstelsel; OD3: een
  * samenvoeging in het geheel, het nieuwe onderdeel verschoven). Zonder kijkdraaiing.
  */
-export function stapBlokken(r: TemplateResultaat, stap: Pick<HStap, "soort" | "onderdeel" | "samenvoeging" | "zichtbaar" | "fase"> & { aanzicht?: Pick<Aanzicht, "omgedraaid" | "stand"> & { kantel?: Vec3 } }, ctx = context(r)): Blok3D[] {
+export function stapBlokken(r: TemplateResultaat, stap: Pick<HStap, "soort" | "onderdeel" | "samenvoeging" | "zichtbaar" | "fase" | "exemplaar"> & { aanzicht?: Pick<Aanzicht, "omgedraaid" | "stand"> & { kantel?: Vec3 } }, ctx = context(r)): Blok3D[] {
   const zicht = new Set(stap.zichtbaar);
   if (stap.onderdeel) {
-    const x = ctx.onderdelen.find((d) => d.id === stap.onderdeel)!;
+    const x = metExemplaar(ctx.onderdelen.find((d) => d.id === stap.onderdeel)!, stap.exemplaar);
     const stand = stap.aanzicht?.stand ?? {};
     const scharnieren = Object.keys(stand).filter((id) => (r.scharnieren ?? []).some((s) => s.id === id));
     const basis = scharnieren.length ? standVan(r, { open: 0, lades: {}, deksel: 0, scharnieren: stand }, ctx.blokken) : ctx.blokken;
@@ -1253,7 +1280,9 @@ function gvFoutenVan(o: Ontwerp, r: TemplateResultaat, stappen: HStap[]): string
   }
   for (const x of onderdelen.filter((d) => (d.herhaling ?? 1) > 1)) {
     // LO1, V600 (0.9.6): de sluiting van een ladetoren is één stap voor beide rompen: de pen op de ene, de lus op de andere
-    for (const s of stappen.filter((z) => z.onderdeel === x.id && z.herhaling !== x.herhaling && !(z.sluiting && r.modulair?.ladetoren))) fouten.push(`GV5: ${x.id} stap ${s.nummer} zonder × ${x.herhaling}`);
+    // LO1, V628 (0.9.6): een stap met `aantalVlak` draagt het aantal platen van haar eigen vlak (één plaat: geen teken)
+    const hoort = (z: HStap) => (z.aantalVlak !== undefined ? (z.aantalVlak > 1 ? z.aantalVlak : undefined) : x.herhaling);
+    for (const s of stappen.filter((z) => z.onderdeel === x.id && z.herhaling !== hoort(z) && !(z.sluiting && r.modulair?.ladetoren))) fouten.push(`GV5: ${x.id} stap ${s.nummer} zonder × ${hoort(s) ?? 1}`);
   }
   return fouten;
 }

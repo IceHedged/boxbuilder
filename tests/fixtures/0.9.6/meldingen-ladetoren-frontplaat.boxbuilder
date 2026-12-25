@@ -1,0 +1,322 @@
+{
+  "schema": 2,
+  "naam": "Ladetoren met frontplaat uit een bestand",
+  "template": "modulair",
+  "modus": "parametrisch",
+  "taal": "nl",
+  "instellingen": {
+    "t": 2,
+    "l": 0.3,
+    "sk": 0.2,
+    "o": 15,
+    "f": 12,
+    "binnenbodem": "karton",
+    "vmin": 20,
+    "vmax": 4
+  },
+  "parameters": {
+    "Li": {
+      "waarde": 100,
+      "bron": "gebruiker",
+      "status": "vastgezet"
+    },
+    "Wi": {
+      "waarde": 80,
+      "bron": "gebruiker",
+      "status": "vastgezet"
+    },
+    "Hi": {
+      "waarde": 132,
+      "bron": "gebruiker",
+      "status": "vastgezet"
+    }
+  },
+  "papiersoorten": [
+    {
+      "id": "p1",
+      "naam": "Sierpapier 1",
+      "kleur": "#7fb3d5",
+      "vellen": [],
+      "soort": "papier",
+      "palet": "sier1"
+    },
+    {
+      "id": "p3",
+      "naam": "Sierpapier 2",
+      "kleur": "#c98b6b",
+      "vellen": [],
+      "soort": "papier",
+      "palet": "sier2"
+    },
+    {
+      "id": "p4",
+      "naam": "Sierpapier 3",
+      "kleur": "#9fbf8f",
+      "vellen": [],
+      "soort": "papier",
+      "palet": "sier3"
+    },
+    {
+      "id": "p2",
+      "naam": "Binnenpapier",
+      "kleur": "#e8dcc8",
+      "vellen": [],
+      "soort": "papier",
+      "palet": "binnen"
+    },
+    {
+      "id": "linnen",
+      "naam": "Linnen",
+      "kleur": "#9c8f7a",
+      "vellen": [],
+      "soort": "linnen",
+      "rol": 1000,
+      "palet": "linnen"
+    }
+  ],
+  "bekleding": [
+    {
+      "papier": "p1",
+      "vlakken": "bak.buiten",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p2",
+      "vlakken": "bak.binnen",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p1",
+      "vlakken": "lade1.buiten",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p2",
+      "vlakken": "lade1.binnen",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p1",
+      "vlakken": "lade1.front",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p1",
+      "vlakken": "lade2.buiten",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p2",
+      "vlakken": "lade2.binnen",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p1",
+      "vlakken": "lade2.front",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p2",
+      "vlakken": "legplank",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p1",
+      "vlakken": "ladebovenplaat",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p1",
+      "vlakken": "rompRechts~bak.buiten",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p2",
+      "vlakken": "rompRechts~bak.binnen",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p1",
+      "vlakken": "rompRechts~lade1.buiten",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p2",
+      "vlakken": "rompRechts~lade1.binnen",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p1",
+      "vlakken": "rompRechts~lade1.front",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p1",
+      "vlakken": "rompRechts~lade2.buiten",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p2",
+      "vlakken": "rompRechts~lade2.binnen",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p1",
+      "vlakken": "rompRechts~lade2.front",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p2",
+      "vlakken": "rompRechts~legplank",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p1",
+      "vlakken": "rompRechts~ladebovenplaat",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p1",
+      "vlakken": "midden.buiten",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p2",
+      "vlakken": "midden.binnen",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "linnen",
+      "vlakken": "scharnier",
+      "methode": "automatisch"
+    }
+  ],
+  "modulair": {
+    "basis": "ladetoren",
+    "ruimte": {
+      "vakindeling": {
+        "richting": "lengte",
+        "methode": "doorlopend",
+        "rijen": [
+          {
+            "aandeel": 1,
+            "vakken": [
+              {
+                "aandeel": 1
+              }
+            ]
+          }
+        ]
+      },
+      "inhoud": {
+        "0.0": [
+          {
+            "dek": {
+              "soort": "vast"
+            },
+            "module": {
+              "soort": "lade",
+              "kant": "voor"
+            },
+            "hoogte": {
+              "waarde": 40,
+              "bron": "gebruiker",
+              "status": "vastgezet"
+            }
+          },
+          {
+            "drager": "kort",
+            "dek": {
+              "soort": "vast"
+            },
+            "module": {
+              "soort": "lade",
+              "kant": "voor"
+            },
+            "hoogte": {
+              "waarde": 40,
+              "bron": "gebruiker",
+              "status": "vastgezet"
+            }
+          },
+          {
+            "drager": "kort",
+            "dek": {
+              "soort": "vast"
+            },
+            "module": {
+              "soort": "lade",
+              "kant": "voor"
+            }
+          }
+        ]
+      }
+    },
+    "rompen": {
+      "rompRechts": {
+        "ruimte": {
+          "vakindeling": {
+            "richting": "lengte",
+            "methode": "doorlopend",
+            "rijen": [
+              {
+                "aandeel": 1,
+                "vakken": [
+                  {
+                    "aandeel": 1
+                  }
+                ]
+              }
+            ]
+          },
+          "inhoud": {
+            "0.0": [
+              {
+                "dek": {
+                  "soort": "vast"
+                },
+                "module": {
+                  "soort": "lade",
+                  "kant": "voor"
+                },
+                "hoogte": {
+                  "waarde": 40,
+                  "bron": "gebruiker",
+                  "status": "vastgezet"
+                }
+              },
+              {
+                "drager": "kort",
+                "dek": {
+                  "soort": "vast"
+                },
+                "module": {
+                  "soort": "lade",
+                  "kant": "voor"
+                },
+                "hoogte": {
+                  "waarde": 40,
+                  "bron": "gebruiker",
+                  "status": "vastgezet"
+                }
+              },
+              {
+                "drager": "kort",
+                "dek": {
+                  "soort": "vast"
+                },
+                "module": {
+                  "soort": "lade",
+                  "kant": "voor",
+                  "frontplaat": {
+                    "dikte": 3
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

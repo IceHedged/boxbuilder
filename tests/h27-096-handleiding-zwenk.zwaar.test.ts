@@ -8,7 +8,7 @@ import { BEELDPROEF, splitsBekend } from "../src/boxbuilder/kern/instructie/proe
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import { maakHandleidingVan } from "../src/boxbuilder/pdf/handleiding";
 import { proef } from "./helpers/composities";
-import { ZWENKDOZEN } from "./helpers/zwenkdozen";
+import { ZWENKDOZEN, ZWENKDOZEN_STOP2 } from "./helpers/zwenkdozen";
 
 beforeAll(() => {
   const { window } = new JSDOM("<!doctype html><html><body></body></html>");
@@ -37,6 +37,28 @@ describe("ZN1–ZN4: de handleiding van de zwenkniveaus", () => {
     const o = maak();
     for (const taal of ["nl", "en"] as const) {
       const alles = maakHandleidingVan(o, berekenTemplate(o), taal).paginas.map((p) => p.svg).join("\n");
+      expect(alles.match(/>[^<]*~[^<]*</g) ?? [], naam).toEqual([]);
+      expect(alles.match(/>(?:deel|onderdeel|samen|stap|lid|beeld|nodig|hulp|vlak|box|hkop|huitleg)\.[A-Za-z0-9.]+</g) ?? [], naam).toEqual([]);
+    }
+  }, 240_000);
+});
+
+// V630 (stap G; de antwoorden 5b en 6a bij STOP 2): een lade in de wand aan de naad, ook met een klep in de doos waar zij
+// bij het opentrekken tegen botst (een melding in de app, geen weigering), en een losse bak in de doos: de handleiding
+// bouwt ze zonder tellende melding
+describe("V630: de handleiding van wat de zwenkdoos toelaat en meldt", () => {
+  it.each(Object.entries(ZWENKDOZEN_STOP2))("%s: geen tellende melding, en de export loopt niet vast (nl en en)", (naam, maak) => {
+    const o = maak();
+    const f = proef({ id: naam, kaart: naam, variant: "standaard" as never, maak: () => o });
+    const r = berekenTemplate(o);
+    const { fouten } = splitsBekend(Object.fromEntries(BEELDPROEF.map((c) => [c, f[c] ?? []])), handleidingStappen(o, r), r, o);
+    expect(fouten).toEqual([]);
+    // de botsing van V630 is INV5 (de baan): zij is een melding in de app; elke andere controle is schoon
+    const mag = naam.includes("een klep in het middelste vak") ? ["INV5"] : [];
+    expect(Object.entries(f).filter(([c, l]) => !BEELDPROEF.includes(c) && !mag.includes(c) && l.length > 0)).toEqual([]);
+    if (mag.length) expect(f.INV5!.length).toBeGreaterThan(0);
+    for (const taal of ["nl", "en"] as const) {
+      const alles = maakHandleidingVan(o, r, taal).paginas.map((p) => p.svg).join("\n");
       expect(alles.match(/>[^<]*~[^<]*</g) ?? [], naam).toEqual([]);
       expect(alles.match(/>(?:deel|onderdeel|samen|stap|lid|beeld|nodig|hulp|vlak|box|hkop|huitleg)\.[A-Za-z0-9.]+</g) ?? [], naam).toEqual([]);
     }

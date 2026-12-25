@@ -247,9 +247,15 @@ export interface VlakExtra {
   /** VK1 (plan 0.6.1): kraag van de veelhoekbak: n delen van breedte w, spleet g, kraaghoogte kh, dikte t. */
   veelhoekKraag?: { n: number; w: number; g: number; kh: number; t: number };
   /** 6.1 (plan 0.6.1): legplanken (lengte, diepte, dikte, aantal). */
-  legplank?: { lengte: number; diepte: number; t: number; aantal: number; /** LK1 (0.9.5): ladeplanken: het vel heet daarnaar (V443). */ lade?: true };
+  legplank?: { lengte: number; diepte: number; t: number; aantal: number; /** LK1 (0.9.5): ladeplanken: het vel heet daarnaar (V443). */ lade?: true; /** LO1, V628 (0.9.6): de bovenplaat van een romp van de ladetoren (buitenpapier): het vel heet "bovenplaat". */ boven?: true };
   /** H19.4, BK4: polygoondelen met omslag per rand (nieuwe templates van 0.4). */
   polygonen?: PolyDeel[];
+  /**
+   * LO1, V628 (0.9.6; antwoord 3a bij STOP 2, O-096-40): een vlak van de groep binnen (het recept blijft) dat van buiten in
+   * zicht ligt: de bovenkant van wat een romp van de ladetoren sluit. Het krijgt standaard het buitenpapier (Sierpapier 1;
+   * `rol` in toewijzing.ts). Ontbreekt = de standaard van de groep (G22).
+   */
+  buitenpapier?: true;
 }
 
 export interface Bekledingsvlak {

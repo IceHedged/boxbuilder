@@ -4,13 +4,14 @@
 // en elke keuze wordt daarna gekeurd met `pasToe` op het HELE ontwerp (de regels van TO2, ZN1–ZN4 en LO1–LO3 gelden
 // tussen de rompen). Een ontwerp met één romp loopt door precies dezelfde code als vóór 0.9.6 (G22). Geen DOM.
 import { MATERIAALMELDINGEN } from "../materiaal";
-import type { Ontwerp } from "../ontwerp";
+import type { Ontwerp, Parameter } from "../ontwerp";
 import { matPunt, type Blok3D, type Vec3 } from "../ruimte";
 import type { SegmentResultaat, TemplateResultaat } from "../templates/type";
 import * as b from "./bediening";
 import type { Keuze } from "./bediening";
 import { BASIS } from "./basis";
 import { LADETOREN, STANDAARD_MODULAIR, ZWENK, ZWENK_SPLITPEN, celOp, ladeIn, niveausVan, splitsRompPad, type Cel, type DekSoort, type DeurScharnier, type Kant } from "./boom";
+import { kleppenOnderRand } from "./klep-wand";
 import { ladetorenKeuze } from "./ladetoren";
 import { zwenkKeuze } from "./zwenk";
 import type { CelMaten } from "./cellen";
@@ -19,7 +20,7 @@ import { gumDoel as gumDoelInRomp, isWeigering, pasToe, type DikteDoel, type Ger
 import type { ModulairPlan } from "./modules";
 import type { BaanBotsing } from "../botsing-baan";
 import { celMaat as celMaatInRomp, cellenOnder, ladePlanken, opbouwBoom, type OpbouwKnoop } from "./plaats";
-import { metTorenInvoer, alleRompen, eersteRomp, inRomp, isZwenkbak, laagVan, meerRompen, padInRomp, ROMP_RECHTS, rompNamen, rompOntwerp, rompRuimte, ruimteLeeg, ZWENK_LINKS, type InRomp } from "./rompen";
+import { metTorenInvoer, alleRompen, eersteRomp, inRomp, isZwenkbak, laagVan, meerRompen, padInRomp, ROMP_RECHTS, rompNamen, rompOntwerp, rompRuimte, ruimteLeeg, torenBak, ZWENK_LINKS, type InRomp } from "./rompen";
 import { berekenTemplate } from "../templates";
 import { torenMaten } from "../templates/bakkentoren";
 
@@ -229,7 +230,11 @@ function lokaalBlok(o: Ontwerp, r: TemplateResultaat, id: string, volgt?: string
   let lokaal = per.get(romp);
   if (!lokaal) {
     const zicht = rompOntwerp(o, romp);
-    per.set(romp, (lokaal = berekenTemplate({ ...zicht, modulair: { ...(zicht.modulair ?? STANDAARD_MODULAIR), basis: "bak", deksel: false } })));
+    // TO1, V631: een torenbak heeft geen Li, Wi en Hi in de invoer: als losse bak krijgt hij die van `torenBak` (zonder
+    // deze regel gooide de botsingscontrole voor de gebruiker bij elke toren met een botsing: "parameter Li ontbreekt")
+    const par = (w: number): Parameter => ({ waarde: w, bron: "template", status: "vastgezet" });
+    const parameters = BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].rompen === "lagen" ? { ...zicht.parameters, ...Object.fromEntries(Object.entries(torenBak(o)).map(([k, w]) => [k, par(w)])) } : zicht.parameters;
+    per.set(romp, (lokaal = berekenTemplate({ ...zicht, parameters, modulair: { ...(zicht.modulair ?? STANDAARD_MODULAIR), basis: "bak", deksel: false } })));
   }
   return { romp, lokaal, id: s.pad, ...(volgt === undefined ? {} : { volgt: splitsRompPad(volgt).pad }) };
 }
@@ -450,6 +455,14 @@ export interface BotsDeel {
   romp?: RompNaam;
 }
 
+/**
+ * V630, V631 (0.9.6, stap G; de antwoorden 5b en 7b bij STOP 2): een botsing die de app toelaat en met een eigen reden
+ * en remedie meldt. `naadLade`: een lade in de wand van een zwenkbak aan de naad schuift (de bakken uit) over de doos en
+ * raakt daar een klep, een dekseltje of een plateau. `klepWand`: een klep onder de rand die naar een wand van haar romp
+ * scharniert, ligt voorbij rechtop in die wand.
+ */
+export type BotsReden = "naadLade" | "klepWand";
+
 /** KB5, RP4 (stap D, V576): één melding van de botsingscontrole: de twee delen die botsen, hoe diep en waar in de beweging. */
 export interface BotsRegel {
   a: BotsDeel;
@@ -460,11 +473,18 @@ export interface BotsRegel {
   bij: number;
   /** De cel van een van de twee delen (een lade, een deurtje, een klep, een dek …), om haar te kiezen. */
   cel?: string;
+  /** V630, V631: de reden van een botsing die de app kent (de tekst `box.melding.botsingNaadLade`, `…KlepWand`); zonder: de gewone tekst. */
+  reden?: BotsReden;
 }
 
 /**
  * KB5, RP4 (0.9.6, stap D; V576): de uitkomst van `kb5Van` voor de gebruiker: per paar delen één regel (het diepste van
  * de delen van de baan waarin het paar botst), met de code van elk deel en zijn romp. De volgorde van `kb5Van`.
+ * V630 (5b): botst een lade door de wand aan de naad (`naadLades` in het plan van de zwenkniveaus) met een deel van de
+ * doos, dan is dat ÉÉN regel per lade en per deel van de doos (zijn cel, anders zijn code), met de reden `naadLade`; het
+ * deel van de lade staat vooraan en de cel is die van de lade. V631 (7b): botst een klep onder de rand die naar een
+ * wand scharniert (`kleppenOnderRand`), dan is dat één regel per klep, met de reden `klepWand` en haar cel. Van zo'n
+ * groep blijft het diepste paar staan. In 3D kleuren alle delen van KB5 rood (V577 (3)); dat verandert niet.
  */
 export function botsRegels(o: Ontwerp, r: TemplateResultaat, botsingen: readonly BaanBotsing[]): BotsRegel[] {
   const blok = new Map(r.blokken.map((x) => [x.id, x]));
@@ -473,13 +493,69 @@ export function botsRegels(o: Ontwerp, r: TemplateResultaat, botsingen: readonly
     const romp = x ? rompVanBlok(o, x) : undefined;
     return { id, code: x?.code ?? padZonderRomp(id), ...(romp ? { romp: rompNaam(o, romp) } : {}) };
   };
+  const celVan = (id: string) => celVanBlok(o, r, id, blok.get(id)?.volgt);
+  // V630: de blokken van elke lade door de wand aan de naad (een blok dat volgt, hoort bij zijn kern), en de zwenkbakken
+  const bakken = r.modulair?.zwenk?.bakken ?? [];
+  const naadLades = new Set(bakken.flatMap((x) => x.naadLades ?? []));
+  const naadLadeVan = new Map<string, string>();
+  for (const l of r.lades ?? []) if (naadLades.has(l.id)) for (const id of l.blokken) naadLadeVan.set(id, l.id);
+  const naadLade = (id: string) => naadLadeVan.get(blok.get(id)?.volgt ?? id);
+  const inBak = (id: string) => bakken.some((x) => id.startsWith(x.voor));
+  // V631: de cellen met een klep onder de rand naar een wand, en de blokken van hun klep (het scharnier `klep.<pad>`)
+  const onderRand = new Set(botsingen.length ? kleppenOnderRand(o).map((k) => k.pad) : []);
+  const klepBlokken = new Set(onderRand.size ? (r.scharnieren ?? []).filter((s) => s.module && /(?:^|~)klep\./.test(s.id)).flatMap((s) => s.blokken) : []);
+  const klepCel = (id: string) => {
+    if (!klepBlokken.has(blok.get(id)?.volgt ?? id)) return undefined;
+    const cel = celVan(id);
+    return cel !== undefined && onderRand.has(cel) ? cel : undefined;
+  };
+  /** V632 (6): is dit blok een wand waar de klep van deze cel tegen scharniert: van haar romp of de toren, of van de losse bak waar zij in zit? */
+  const isWand = (id: string, cel: string): boolean => {
+    const w = blok.get(id);
+    if (!w) return false;
+    if (w.groep === "helft") return true;
+    if (w.groep === "bak") return /^[BC]\d/.test(splitsRompPad(w.id).pad);
+    return w.groep === "losseBak" && !!w.segment && cel.startsWith(`${w.segment}/`);
+  };
   const per = new Map<string, BotsRegel>();
   for (const x of botsingen) {
+    // V630: de lade aan de naad tegen een deel van de doos (niet van een zwenkbak)
+    const lade = [x.a, x.b].find((id) => naadLade(id) !== undefined);
+    const ander = lade === undefined ? undefined : lade === x.a ? x.b : x.a;
+    if (lade !== undefined && ander !== undefined && naadLade(ander) === undefined && !inBak(ander) && blok.get(ander)?.groep !== "arm") {
+      const sleutel = `naadLade|${naadLade(lade)}|${celVan(ander) ?? blok.get(ander)?.code ?? ander}`;
+      const oud = per.get(sleutel);
+      if (oud && oud.diep >= x.diep) continue;
+      const cel = celVan(lade);
+      // een klep, een dekseltje of een plateau van de doos draagt geen naam van een romp: hier is het de doos
+      const doos = deel(ander);
+      per.set(sleutel, { a: deel(lade), b: doos.romp ? doos : { ...doos, romp: rompNaam(o, eersteRomp(o)) }, diep: x.diep, bij: oud ? Math.min(oud.bij, x.bij) : x.bij, ...(cel !== undefined ? { cel } : {}), reden: "naadLade" });
+      continue;
+    }
+    // V631: een klep onder de rand die naar een wand scharniert
+    // V632 (6) (herstel na het nakijken): alleen als het andere deel een wand is (van haar romp, van de toren, of van de
+    // losse bak waar zij in zit). Raakt zij iets anders (een losse bak op het niveau erboven), dan is dat een gewone regel:
+    // de reden en de remedie van `klepWand` kloppen daar niet
+    const klep = klepCel(x.a) ?? klepCel(x.b);
+    const tegen = klep === undefined ? undefined : klepCel(x.a) !== undefined ? x.b : x.a;
+    if (klep !== undefined && tegen !== undefined && isWand(tegen, klep)) {
+      const sleutel = `klepWand|${klep}`;
+      const oud = per.get(sleutel);
+      const bij = oud ? Math.min(oud.bij, x.bij) : x.bij;
+      if (oud && oud.diep >= x.diep) {
+        oud.bij = bij;
+        continue;
+      }
+      // V632 (9): de klep van de eerste romp draagt geen naam in haar id: zij krijgt de romp van haar cel
+      const metRomp = (d: BotsDeel): BotsDeel => (d.romp || d.id === tegen ? d : { ...d, romp: rompNaam(o, splitsRompPad(klep).romp ?? eersteRomp(o)) });
+      per.set(sleutel, { a: metRomp(deel(x.a)), b: metRomp(deel(x.b)), diep: x.diep, bij, cel: klep, reden: "klepWand" });
+      continue;
+    }
     const sleutel = `${x.a}|${x.b}`;
     const oud = per.get(sleutel);
     if (oud && oud.diep >= x.diep) continue;
     // de cel van de module (een lade, een klep, een deurtje en zijn knop …)
-    const cel = [x.a, x.b].map((id) => celVanBlok(o, r, id, blok.get(id)?.volgt)).find((pad) => pad !== undefined);
+    const cel = [x.a, x.b].map((id) => celVan(id)).find((pad) => pad !== undefined);
     per.set(sleutel, { a: deel(x.a), b: deel(x.b), diep: x.diep, bij: x.bij, ...(cel !== undefined ? { cel } : {}) });
   }
   return [...per.values()];

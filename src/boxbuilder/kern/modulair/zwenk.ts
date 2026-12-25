@@ -211,6 +211,46 @@ export function zwenkHoogsteBak(o: Ontwerp): number {
 /** De sleutel van een fout: dezelfde fout op dezelfde plaats (bij `zwenkHoogte`: de bak of de doos). */
 export const zwenkfoutSleutel = (f: Zwenkfout): string => `${f.code}|${f.pad}|${f.waarden.deel ?? ""}`;
 
+/**
+ * ZN1, ZN4 (V630; het antwoord 6a bij STOP 2; O-096-16, O-096-37, V577 (6)): een losse bak of een inzet in een
+ * vak van de DOOS tegen haar linker- of rechterwand MAG, met een melding (`zwenk-zwenkLosseBak`, geen weigering): de open
+ * bak ligt (de rust − de beklede kopwand) over dat vak (2,9 in het voorbeeld), zodat de bak of de inzet er niet recht
+ * omhoog uit kan (hij raakt de open zwenkbak met 1,4 tot 2). Een klep, een dekseltje, een plateau en een valse bodem
+ * weigert het gereedschap daar (`zwenkRand`, V567); een bak of een inzet til je er schuin uit. Het middelste vak, een
+ * zwenkbak en wat in een losse bak staat: geen melding. V632 (7): ook op een lager niveau (hij moet langs dezelfde rand). Een andere basis: geen.
+ */
+export function zwenkLosseBakken(o: Ontwerp): { pad: string; over: number }[] {
+  if (!isZwenk(o)) return [];
+  const r = alleRompen(o)[0]!;
+  const md = r.ontwerp.modulair ?? STANDAARD_MODULAIR;
+  if (ruimteLeeg(md.ruimte)) return [];
+  const m = zwenkMaten(o);
+  // de melding noemt het getal van V567 (1) op 0,1 (2,9 in het voorbeeld; exact 2,89)
+  const over = Math.round((m.rust - m.ts) * 10) / 10;
+  // de wanden van de doos die een cel raakt, op elke diepte (zoals `zwenkFouten`)
+  const raakt = new Map<string, Kant[]>();
+  for (const rm of alleRuimteMaten(doosMaten(r.ontwerp))) {
+    const ouder = rm.pad === "" ? undefined : (raakt.get(rm.pad) ?? []);
+    for (const v of rm.vakken) {
+      const w = buitenwanden(v, rm.netto).map((z) => z.kant).filter((k) => !ouder || ouder.includes(k));
+      for (const c of v.niveaus) raakt.set(c.pad, w);
+    }
+  }
+  const uit: { pad: string; over: number }[] = [];
+  // alleen de cellen aan de wanden van de doos zelf: die van haar ruimte en van de eigen ruimte van een cel (MR27)
+  for (const x of alleRuimtes(md).filter((y) => y.pad === "" || !!y.cel)) {
+    for (const [sleutel, niveaus] of Object.entries(x.ruimte.inhoud)) {
+      niveaus.forEach((niveau, i) => {
+        const binnen = `${x.pad ? `${x.pad}/` : ""}${sleutel}.${i}`;
+        const soort = niveau.module?.soort;
+        // V632 (7) (herstel na het nakijken): ook op een lager niveau: de bak of de inzet moet er langs dezelfde rand uit
+        if ((soort === "bak" || soort === "inzet") && (raakt.get(binnen) ?? []).some((k) => k === "links" || k === "rechts")) uit.push({ pad: padInRomp(o, r.romp, binnen), over });
+      });
+    }
+  }
+  return uit;
+}
+
 /** ZN3 (V567, voorlopig): past deze doorsnee van de splitpen in het kader (2 tot en met 8)? Geen getal: nee. */
 export const splitpenPast = (doorsnee: number): boolean => Number.isFinite(doorsnee) && doorsnee >= ZWENK_SPLITPEN.min - 1e-9 && doorsnee <= ZWENK_SPLITPEN.max + 1e-9;
 
@@ -474,6 +514,8 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
   const eind = (r: TemplateResultaat): TemplateResultaat => {
     // ZN2 (V556; V571): de melding van `zwenkHoogte` zegt welk deel te laag is: een eigen tekst voor de bak en de doos
     meld(fouten.map((f) => ({ code: `zwenk-${f.code}${f.code === "zwenkHoogte" ? (f.waarden.deel === "doos" ? "Doos" : "Bak") : ""}`, waarden: f.waarden })));
+    // V630 (6a): een losse bak of een inzet onder de open zwenkbak: toegestaan en gemeld (één keer, ook bij meer vakken)
+    if (metBakken) meld(zwenkLosseBakken(o).map((f) => ({ code: "zwenk-zwenkLosseBak", waarden: { over: f.over } })));
     // RP1, RP6: een romp zonder plaats (een naam van een andere basis, uit een bestand): bewaard, niet gebouwd, gemeld
     meld(rompenZonderPlaats(o).map((naam) => ({ code: "romp-zonder-plaats", waarden: { romp: naam } })));
     return { ...r, meldingen };

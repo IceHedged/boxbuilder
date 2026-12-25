@@ -122,6 +122,11 @@
     },
     {
       "papier": "p1",
+      "vlakken": "ladebovenplaat",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p1",
       "vlakken": "rompRechts~bak.buiten",
       "methode": "automatisch"
     },
@@ -163,6 +168,11 @@
     {
       "papier": "p2",
       "vlakken": "rompRechts~legplank",
+      "methode": "automatisch"
+    },
+    {
+      "papier": "p1",
+      "vlakken": "rompRechts~ladebovenplaat",
       "methode": "automatisch"
     },
     {

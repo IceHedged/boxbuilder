@@ -43,3 +43,15 @@ export const ZWENKDOZEN: Record<string, () => Ontwerp> = {
   "hb 32 (de laagste)": () => zwenkdoos([zwenk({ hb: 32 })]),
   "hb 121 (de hoogste)": () => zwenkdoos([zwenk({ hb: 121 })]),
 };
+
+const VAKKEN3: Handeling[] = [[VAK, ""], [VAK, ""]];
+/**
+ * V630 (0.9.6, stap G; de antwoorden 5b en 6a bij STOP 2): wat de app toelaat en meldt. Een EIGEN lijst: de tellingen van
+ * `ZWENKDOZEN` (de eindmeting van stap E) blijven zoals zij waren.
+ */
+export const ZWENKDOZEN_STOP2: Record<string, () => Ontwerp> = {
+  "een lade met een lusje in de wand aan de naad (links)": () => zwenkdoos([[lade("rechts"), LINKS]]),
+  "een lade met een halve maan in de wand aan de naad (rechts)": () => zwenkdoos([[lade("links"), RECHTS], [{ soort: "greep", greep: "halveMaan" }, RECHTS]]),
+  "een lade aan de naad en een klep in het middelste vak van de doos": () => zwenkdoos([[lade("rechts"), LINKS], ...VAKKEN3, [{ soort: "dek", dek: { soort: "klep" } }, "0.1.0"]]),
+  "een losse bak in de doos": () => zwenkdoos([[{ soort: "bak" }, "0.0.0"]]),
+};

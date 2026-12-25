@@ -100,7 +100,7 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
     const pl = c.cel.dek!.plaat;
     const ks = deksteunen(c).find((s) => s.scharnier);
     // 27.31, SI1 (0.9.6): een gevuld dek is een eigen soort (alleen met vulling: de sleutel van elk ander dek blijft, G22)
-    const sleutel = [d.soort, c.gast, pl.lengte, pl.breedte, dekGreep(d.greep), d.soort === "klep" ? (d.kant ?? "achter") : "", JSON.stringify(knopMaat(d.knop)), ks ? `${ks.lengte}×${ks.hoogte}×${!!ks.richel}` : "", JSON.stringify(d.magneet ?? null), JSON.stringify(d.venster ?? null), d.dikte ?? "", d.dragerDikte ?? "", JSON.stringify(d.klepstop ?? null), ...(d.greep === "duim" ? [d.straal?.waarde ?? HALVE_MAAN] : []), ...(d.acrylspiegel ? [JSON.stringify(d.acrylspiegel)] : []), ...(dekVulling(d) ? [`vulling${dekVulling(d)}`] : [])].join("|");
+    const sleutel = [d.soort, c.gast, pl.lengte, pl.breedte, dekGreep(d.greep), d.soort === "klep" ? (d.kant ?? "achter") : "", JSON.stringify(knopMaat(d.knop)), ks ? `${ks.lengte}×${ks.hoogte}×${!!ks.richel}` : "", JSON.stringify(d.magneet ?? null), JSON.stringify(d.venster ?? null), d.dikte ?? "", d.dragerDikte ?? "", JSON.stringify(d.klepstop ?? null), ...(d.greep === "duim" ? [d.straal?.waarde ?? HALVE_MAAN] : []), ...(d.acrylspiegel ? [JSON.stringify(d.acrylspiegel)] : []), ...(dekVulling(d) ? [`vulling${dekVulling(d)}`] : []), ...(c.cel.dek!.buiten ? ["buiten"] : [])].join("|");
     const g = groepen.find((x) => x.sleutel === sleutel);
     if (g) g.cellen.push(c);
     else groepen.push({ sleutel, cellen: [c] });
@@ -195,7 +195,10 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
       // H27.25, SF3: een schuifdeksel ligt 1,0 van de wand tegenover de schuifkant (zoals een klep aan haar scharnierzijde)
       const pk = kant ?? (sk ? TEGENOVER[sk] : undefined);
       const x0 = pk === "links" ? R.x + sp.links + p : pk === "rechts" ? R.x + R.b - sp.rechts - p - L : R.x + (R.b - L) / 2;
-      const z0 = pk === "achter" ? R.y + sp.achter + p : pk === "voor" ? R.y + R.h - sp.voor - p - B : R.y + (R.h - B) / 2;
+      // LO1, V629 (0.9.6): loopt het dek voor door tot de voorrand (`metDekDoor`), dan ligt een dekseltje (en een klep met
+      // haar scharnier links of rechts) met zijn karton p achter die rand, zoals het vaste dek van V623 (10); een klep met
+      // haar scharnier achter blijft daar op haar spleet g liggen (H11.3)
+      const z0 = pk === "achter" ? R.y + sp.achter + p : pk === "voor" ? R.y + R.h - sp.voor - p - B : dm.door !== undefined ? R.y + R.h + dm.door - p - B : R.y + (R.h - B) / 2;
       const X0 = o[0] + x0;
       const Z0 = o[2] + z0;
       const y0 = o[1] + dm.basis + dm.top + 2 * p;
@@ -348,11 +351,13 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
     // DK9, KP6: aan beide zijden bekleed (vrij-plaat, BK3): de bovenzijde met een omslag van 15; de onderzijde een spiegel
     // 2 binnen de rand, ná het linnen en het lipje (fase binnen)
     uit.bekleding.push(
+      // LO1, V628 (0.9.6): sluit het dek een romp van de ladetoren van boven (`buiten`), dan krijgt het vel op de bovenkant
+      // standaard het buitenpapier (`buitenpapier`; het recept van de plaat blijft)
       vlak(`${id}.boven`, "binnen", "vrij-plaat", { Lo: L, Wo: td, Ho: B }, plaatIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["boven", "links", "rechts", "achter", "voor"] })), "plaatBekleden", {
         randen: { boven: "omslag", onder: "omslag" },
         // H27.23, DI3: het recept rekent met de eigen dikte van de klep
         // 27.31, SI1 (0.9.6, V536): het buitenvel is rondom de dikte van de vulling groter: vel = de plaat + 2 × (de omslag + de vulling)
-        extra: { ...(eigenDikte !== undefined ? { t: eigenDikte } : {}), plaat: { lengte: L, breedte: B, ...(vulling ? { omslag: OMSLAG_DEK + vulling.dikte, vulling: vulling.dikte } : {}), ...(venster ? { gat: bovenGat(venster) } : {}), ...(duim ? { boog: duim } : {}) } },
+        extra: { ...(eerste.cel.dek!.buiten ? { buitenpapier: true as const } : {}), ...(eigenDikte !== undefined ? { t: eigenDikte } : {}), plaat: { lengte: L, breedte: B, ...(vulling ? { omslag: OMSLAG_DEK + vulling.dikte, vulling: vulling.dikte } : {}), ...(venster ? { gat: bovenGat(venster) } : {}), ...(duim ? { boog: duim } : {}) } },
       }),
       vlak(`${id}.onderzijde`, "binnen", "vrij-plaat", { Lo: L - 4, Wo: td, Ho: B - 4 }, plaatIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["onder"] })), "plaatBekleden", {
         // GP3, V360 (zoals VN3: 1 groter, vooraf uitgesneden): de spiegel ligt 2 binnen de rand; haar boog heeft het

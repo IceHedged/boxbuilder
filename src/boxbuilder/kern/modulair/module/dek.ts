@@ -60,10 +60,12 @@ export function bouwDekken(dekken: DekCel[], uit: ModuleDelen, gastId: (g: numbe
       .filter((z) => z.max[0] > x0 && z.min[0] < x0 + L && z.max[2] > z0 && z.min[2] < z0 + B)
       .map((z) => z.id);
     uit.bekleding.push(
+      // LO1, V628 (0.9.6): sluit het dek een romp van de ladetoren van boven (`buiten`), dan krijgt het vel op de bovenkant
+      // standaard het buitenpapier (`buitenpapier`; het recept van de plaat blijft)
       vlak(`${id}.boven`, "binnen", "vrij-plaat", { Lo: L, Wo: td, Ho: B }, ids.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["boven", "links", "rechts", "achter", "voor"] })), "plaatBekleden", {
         randen: { boven: "omslag", onder: "omslag" },
         // H27.23, DI3: het recept rekent met de eigen dikte van het dek
-        extra: { ...(eigenDikte !== undefined ? { t: eigenDikte } : {}), plaat: { lengte: L, breedte: B, ...(gat ? { gat } : {}) } },
+        extra: { ...(eigenDikte !== undefined ? { t: eigenDikte } : {}), plaat: { lengte: L, breedte: B, ...(gat ? { gat } : {}) }, ...(dek.buiten ? { buitenpapier: true as const } : {}) },
       }),
       vlak(`${id}.onder`, "binnen", "vrij-plaat", { Lo: L - 4, Wo: td, Ho: B - 4 }, ids.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["onder"] })), "plaatBekleden", {
         extra: { ...(eigenDikte !== undefined ? { t: eigenDikte } : {}), plaat: { lengte: L - 4, breedte: B - 4, omslag: 0, ...(venster ? { gat: spiegelGat(venster, 2) } : {}) } },

@@ -74,6 +74,13 @@ export type Combinatie096 = { [K in keyof typeof MATRIX096_ASSEN]: (typeof MATRI
 
 /** Een combinatie die een regel verbiedt (het gereedschap weigert haar, zoals in de app), met de regel. */
 export function verbodenRomp096(c: Combinatie096): string | undefined {
+  // LO1, V627 (antwoord 2b bij STOP 2): geen losse frontplaat op een lade in de ladetoren. Daarmee kan de frontplaat (met
+  // haar etiketvak) in geen enkele nieuwe basis meer; zij blijft in de reeks van de bestaande basissen (`verbodenDoos096`)
+  if (c.etiketvak === "frontplaat" && c.basis === "ladetoren") return "LO1, V627: ladetorenFrontplaat";
+  return verbodenRompVoor627(c);
+}
+/** De verboden keuzes zoals vóór V627: de reeks is daarmee gemaakt (`paarsgewijs096`), zodat elk ontwerp zijn nummer houdt. */
+function verbodenRompVoor627(c: Combinatie096): string | undefined {
   const reeks = c.eerste.startsWith("lades-");
   if (reeks && c.basis !== "ladetoren") return "LO3: 4 of meer lades passen niet in een bak van een toren of een zwenkdoos (te laag)";
   if (c.vulling === "ja" && c.tweede !== "klep" && c.tweede !== "dekseltje") return "SI1: een vulling zit op een klep, een dekseltje of het deksel F van de basis bak";
@@ -90,8 +97,14 @@ export function verbodenRomp096(c: Combinatie096): string | undefined {
   if (c.etiketvak === "frontplaat" && c.eerste !== "lade" && !reeks) return "SI3: zonder lade geen frontplaat";
   return undefined;
 }
+/**
+ * LO1, V627: de reeks van vóór V627, met in de 18 ladetorens die een frontplaat met een etiketvak hadden die keuze weg
+ * (`etiketvak` "geen"): elk ontwerp houdt zijn nummer en alle andere keuzes, en de ontwerpen van de toren en de zwenkdoos
+ * blijven letterlijk gelijk. Elk paar dat nog kan, komt nog voor (de test in tests/h27-matrix-096.test.ts).
+ */
 export function paarsgewijs096(seed = SEED): Combinatie096[] {
-  return paarsgewijsGeldig(MATRIX096_ASSEN as unknown as Record<string, readonly string[]>, seed * 1000 + 96, (c) => !verbodenRomp096(c as Combinatie096)) as Combinatie096[];
+  const reeks = paarsgewijsGeldig(MATRIX096_ASSEN as unknown as Record<string, readonly string[]>, seed * 1000 + 96, (c) => !verbodenRompVoor627(c as Combinatie096)) as Combinatie096[];
+  return reeks.map((c) => (verbodenRomp096(c) ? { ...c, etiketvak: "geen" as const } : c));
 }
 
 const TOREN: Record<Variant, Record<string, number>> = { standaard: { Ab: 124, Db: 124, n: 2, hb: 62 }, klein: { Ab: 110, Db: 110, n: 2, hb: 55 }, groot: { Ab: 160, Db: 140, n: 3, hb: 80 } };
@@ -203,7 +216,27 @@ export function matrix096Dozen(): Compositie096<Combinatie096Doos>[] {
   });
 }
 
+// ---- (3) V630 (stap G; de antwoorden 5b en 6a bij STOP 2): de zwenkdoos met een lade in de wand aan de naad
+/** Een vaste keuze (geen as van een paarsgewijze reeks: de reeksen hierboven houden zo hun nummers en hun hashes, G22). */
+export type Keuze096 = { keuze: string };
+const ZWENK_KEUZES: [string, Variant, Stap096[]][] = [
+  // ZN1, V567 (2), V630: een lade met een lusje in de wand van de linker zwenkbak aan de naad, en een inzet in de doos
+  ["naadlade-lusje", "standaard", [[{ soort: "lade", kant: "rechts" }, "zwenkLinks~0.0.0"], [{ soort: "inzet" }, "0.0.0"]]],
+  // een lade met een halve maan in de wand van de rechter zwenkbak aan de naad, en een losse bak in de doos (6a)
+  ["naadlade-maan", "klein", [[{ soort: "lade", kant: "links" }, "zwenkRechts~0.0.0"], [{ soort: "greep", greep: "halveMaan" }, "zwenkRechts~0.0.0"], [{ soort: "bak" }, "0.0.0"]]],
+  // in beide bakken een lade door de naad, en drie vakken in de doos (niets dat opengaat: geen botsing)
+  ["naadlade-beide", "groot", [[{ soort: "lade", kant: "rechts" }, "zwenkLinks~0.0.0"], [{ soort: "lade", kant: "links" }, "zwenkRechts~0.0.0"], [{ soort: "indeling", vakindeling: gelijkeIndeling("lengte", [3]) }, ""]]],
+];
+/** V630: `modulair-vormzwenk-NNN`: de zwenkdoos met een lade door de wand aan de naad (toegestaan; zonder botsing). */
+export function matrix096Zwenk(): Compositie096<Keuze096>[] {
+  return ZWENK_KEUZES.map(([keuze, maat, stappen], i) => {
+    const kaart = `modulair-vormzwenk-${String(i + 1).padStart(3, "0")}`;
+    const maakMet = () => maak({ ...metMaat(voorbeeldRomp("zwenk"), ZWENKMAAT[maat]), naam: kaart }, stappen);
+    return { id: `${kaart}@${maat}`, kaart, variant: maat, combinatie: { keuze }, maak: () => maakMet().o, maakMet };
+  });
+}
+
 /** MT53, V612: de hele groep van 0.9.6. */
-export function matrix096Vormen(): Compositie096<Combinatie096 | Combinatie096Doos>[] {
-  return [...matrix096Rompen(), ...matrix096Dozen()];
+export function matrix096Vormen(): Compositie096<Combinatie096 | Combinatie096Doos | Keuze096>[] {
+  return [...matrix096Rompen(), ...matrix096Dozen(), ...matrix096Zwenk()];
 }

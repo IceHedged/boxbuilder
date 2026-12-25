@@ -474,7 +474,12 @@ describe("SI3: het etiketvak", () => {
   it("LO1: in de ladetoren ligt het etiketvak op een frontplaat; het bord (1,4) telt mee in wat voor het front uitsteekt, en de romp draait vrij (KB5)", () => {
     const LT = voorbeeldRomp("ladetoren");
     expect(nee(LT, { soort: "etiketvak", kant: "links" }, "0.0.0")).toBe("etiketBedekt");
-    const fp = doe(LT, { soort: "frontplaat", aan: true }, "0.0.0");
+    // LO1, V627 (antwoord 2b bij STOP 2): het gereedschap weigert een frontplaat in de ladetoren; een etiketvak op een lade kan
+    // daar dus ook niet meer. Een ontwerp van vóór V627 met een frontplaat (uit een bestand) wordt gebouwd zoals het was
+    expect(nee(LT, { soort: "frontplaat", aan: true }, "0.0.0")).toBe("ladetorenFrontplaat");
+    expect(nee(LT, { soort: "etiketvak", venster: { b: 20, h: 10 }, rand: 5 }, "0.0.0")).toBe("etiketFront");
+    const fp: Ontwerp = structuredClone(LT);
+    (fp.modulair!.ruimte.inhoud["0.0"]![0]!.module as { frontplaat?: object }).frontplaat = {};
     const o = doe(fp, { soort: "etiketvak", venster: { b: 20, h: 10 }, rand: 5 }, "0.0.0");
     // frontplaat 3 + 2p = 3,4; het lusje 0,6 of het bord 1,4: het verst steekt het bord uit
     expect([ladeUitsteek(fp), ladeUitsteek(o)].map((x) => Math.round(x * 1e6) / 1e6)).toEqual([4, 4.8]);

@@ -322,10 +322,18 @@
       "naam": "kruis"
      },
      {
+      "b": 97.5,
+      "h": 165,
+      "laag": "ladebovenplaat",
+      "label": "P9",
+      "methode": "rechthoek",
+      "naam": "bovenplaat"
+     },
+     {
       "b": 205,
       "h": 166,
       "laag": "rompRechts~bak.buiten",
-      "label": "P9",
+      "label": "P10",
       "methode": "strook",
       "naam": "strook1"
      },
@@ -333,7 +341,7 @@
       "b": 101,
       "h": 166,
       "laag": "rompRechts~bak.buiten",
-      "label": "P10",
+      "label": "P11",
       "methode": "strook",
       "naam": "strook2"
      },
@@ -341,7 +349,7 @@
       "b": 102,
       "h": 82,
       "laag": "rompRechts~bak.buiten",
-      "label": "P11",
+      "label": "P12",
       "methode": "strook",
       "naam": "bodem"
      },
@@ -349,7 +357,7 @@
       "b": 176,
       "h": 158,
       "laag": "rompRechts~lade1.buiten",
-      "label": "P12",
+      "label": "P13",
       "methode": "kruis",
       "naam": "kruis (1)"
      },
@@ -357,7 +365,7 @@
       "b": 176,
       "h": 158,
       "laag": "rompRechts~lade1.buiten",
-      "label": "P13",
+      "label": "P14",
       "methode": "kruis",
       "naam": "kruis (2)"
      },
@@ -365,7 +373,7 @@
       "b": 176,
       "h": 158,
       "laag": "rompRechts~lade1.buiten",
-      "label": "P14",
+      "label": "P15",
       "methode": "kruis",
       "naam": "kruis (3)"
      },
@@ -373,7 +381,7 @@
       "b": 176,
       "h": 158,
       "laag": "rompRechts~lade1.buiten",
-      "label": "P15",
+      "label": "P16",
       "methode": "kruis",
       "naam": "kruis (4)"
      },
@@ -381,15 +389,23 @@
       "b": 181,
       "h": 163,
       "laag": "rompRechts~lade2.buiten",
-      "label": "P16",
+      "label": "P17",
       "methode": "kruis",
       "naam": "kruis"
+     },
+     {
+      "b": 97.5,
+      "h": 165,
+      "laag": "rompRechts~ladebovenplaat",
+      "label": "P18",
+      "methode": "rechthoek",
+      "naam": "bovenplaat"
      },
      {
       "b": 214,
       "h": 92,
       "laag": "midden.buiten",
-      "label": "P17",
+      "label": "P19",
       "methode": "stuk",
       "naam": "wandB1"
      },
@@ -397,7 +413,7 @@
       "b": 214,
       "h": 92,
       "laag": "midden.buiten",
-      "label": "P18",
+      "label": "P20",
       "methode": "stuk",
       "naam": "wandB2"
      },
@@ -405,7 +421,7 @@
       "b": 134,
       "h": 75,
       "laag": "midden.buiten",
-      "label": "P19",
+      "label": "P21",
       "methode": "stuk",
       "naam": "wandC1"
      },
@@ -413,7 +429,7 @@
       "b": 134,
       "h": 75,
       "laag": "midden.buiten",
-      "label": "P20",
+      "label": "P22",
       "methode": "stuk",
       "naam": "wandC2"
      },
@@ -421,7 +437,7 @@
       "b": 188,
       "h": 132,
       "laag": "midden.buiten",
-      "label": "P21",
+      "label": "P23",
       "methode": "stuk",
       "naam": "bodem"
      },
@@ -429,7 +445,7 @@
       "b": 298,
       "h": 160.5,
       "laag": "midden.lade.buiten",
-      "label": "P22",
+      "label": "P24",
       "methode": "kruis",
       "naam": "kruis"
      }
@@ -466,6 +482,10 @@
      },
      {
       "status": "geen-maat",
+      "vlak": "ladebovenplaat"
+     },
+     {
+      "status": "geen-maat",
       "vlak": "rompRechts~bak.buiten"
      },
      {
@@ -483,6 +503,10 @@
      {
       "status": "geen-maat",
       "vlak": "rompRechts~lade2.front"
+     },
+     {
+      "status": "geen-maat",
+      "vlak": "rompRechts~ladebovenplaat"
      },
      {
       "status": "geen-maat",
@@ -504,25 +528,9 @@
       "b": 338,
       "h": 201,
       "laag": "bak.binnen",
-      "label": "P23",
-      "methode": "kruis",
-      "naam": "kruis"
-     },
-     {
-      "b": 108,
-      "h": 90,
-      "laag": "lade1.binnen",
-      "label": "P24",
-      "methode": "kruis",
-      "naam": "kruis (1)"
-     },
-     {
-      "b": 108,
-      "h": 90,
-      "laag": "lade1.binnen",
       "label": "P25",
       "methode": "kruis",
-      "naam": "kruis (2)"
+      "naam": "kruis"
      },
      {
       "b": 108,
@@ -530,7 +538,7 @@
       "laag": "lade1.binnen",
       "label": "P26",
       "methode": "kruis",
-      "naam": "kruis (3)"
+      "naam": "kruis (1)"
      },
      {
       "b": 108,
@@ -538,31 +546,31 @@
       "laag": "lade1.binnen",
       "label": "P27",
       "methode": "kruis",
+      "naam": "kruis (2)"
+     },
+     {
+      "b": 108,
+      "h": 90,
+      "laag": "lade1.binnen",
+      "label": "P28",
+      "methode": "kruis",
+      "naam": "kruis (3)"
+     },
+     {
+      "b": 108,
+      "h": 90,
+      "laag": "lade1.binnen",
+      "label": "P29",
+      "methode": "kruis",
       "naam": "kruis (4)"
      },
      {
       "b": 113,
       "h": 95,
       "laag": "lade2.binnen",
-      "label": "P28",
+      "label": "P30",
       "methode": "kruis",
       "naam": "kruis"
-     },
-     {
-      "b": 97.5,
-      "h": 165,
-      "laag": "legplank",
-      "label": "P29",
-      "methode": "rechthoek",
-      "naam": "ladeplank.1"
-     },
-     {
-      "b": 97.5,
-      "h": 165,
-      "laag": "legplank",
-      "label": "P30",
-      "methode": "rechthoek",
-      "naam": "ladeplank.2"
      },
      {
       "b": 97.5,
@@ -570,7 +578,7 @@
       "laag": "legplank",
       "label": "P31",
       "methode": "rechthoek",
-      "naam": "ladeplank.3"
+      "naam": "ladeplank.1"
      },
      {
       "b": 97.5,
@@ -578,7 +586,7 @@
       "laag": "legplank",
       "label": "P32",
       "methode": "rechthoek",
-      "naam": "ladeplank.4"
+      "naam": "ladeplank.2"
      },
      {
       "b": 97.5,
@@ -586,23 +594,23 @@
       "laag": "legplank",
       "label": "P33",
       "methode": "rechthoek",
-      "naam": "ladeplank.5"
+      "naam": "ladeplank.3"
+     },
+     {
+      "b": 97.5,
+      "h": 165,
+      "laag": "legplank",
+      "label": "P34",
+      "methode": "rechthoek",
+      "naam": "ladeplank.4"
      },
      {
       "b": 338,
       "h": 201,
       "laag": "rompRechts~bak.binnen",
-      "label": "P34",
-      "methode": "kruis",
-      "naam": "kruis"
-     },
-     {
-      "b": 108,
-      "h": 90,
-      "laag": "rompRechts~lade1.binnen",
       "label": "P35",
       "methode": "kruis",
-      "naam": "kruis (1)"
+      "naam": "kruis"
      },
      {
       "b": 108,
@@ -610,7 +618,7 @@
       "laag": "rompRechts~lade1.binnen",
       "label": "P36",
       "methode": "kruis",
-      "naam": "kruis (2)"
+      "naam": "kruis (1)"
      },
      {
       "b": 108,
@@ -618,7 +626,7 @@
       "laag": "rompRechts~lade1.binnen",
       "label": "P37",
       "methode": "kruis",
-      "naam": "kruis (3)"
+      "naam": "kruis (2)"
      },
      {
       "b": 108,
@@ -626,13 +634,21 @@
       "laag": "rompRechts~lade1.binnen",
       "label": "P38",
       "methode": "kruis",
+      "naam": "kruis (3)"
+     },
+     {
+      "b": 108,
+      "h": 90,
+      "laag": "rompRechts~lade1.binnen",
+      "label": "P39",
+      "methode": "kruis",
       "naam": "kruis (4)"
      },
      {
       "b": 113,
       "h": 95,
       "laag": "rompRechts~lade2.binnen",
-      "label": "P39",
+      "label": "P40",
       "methode": "kruis",
       "naam": "kruis"
      },
@@ -640,7 +656,7 @@
       "b": 97.5,
       "h": 165,
       "laag": "rompRechts~legplank",
-      "label": "P40",
+      "label": "P41",
       "methode": "rechthoek",
       "naam": "ladeplank.1"
      },
@@ -648,7 +664,7 @@
       "b": 97.5,
       "h": 165,
       "laag": "rompRechts~legplank",
-      "label": "P41",
+      "label": "P42",
       "methode": "rechthoek",
       "naam": "ladeplank.2"
      },
@@ -656,7 +672,7 @@
       "b": 97.5,
       "h": 165,
       "laag": "rompRechts~legplank",
-      "label": "P42",
+      "label": "P43",
       "methode": "rechthoek",
       "naam": "ladeplank.3"
      },
@@ -664,17 +680,9 @@
       "b": 97.5,
       "h": 165,
       "laag": "rompRechts~legplank",
-      "label": "P43",
-      "methode": "rechthoek",
-      "naam": "ladeplank.4"
-     },
-     {
-      "b": 97.5,
-      "h": 165,
-      "laag": "rompRechts~legplank",
       "label": "P44",
       "methode": "rechthoek",
-      "naam": "ladeplank.5"
+      "naam": "ladeplank.4"
      },
      {
       "b": 298,
@@ -1178,7 +1186,7 @@
     {
      "id": "5b",
      "soort": "lijmen",
-     "zin": "Leg vel P17 plat naast het middendeel, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P19 plat naast het middendeel, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1189,7 +1197,7 @@
     {
      "id": "5c",
      "soort": "plaatsen",
-     "zin": "Leg vel P17 op NB, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P19 op NB, op de merktekens, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1200,7 +1208,7 @@
     {
      "id": "5d",
      "soort": "vouwen",
-     "zin": "Vouw de flap om de hoek en wrijf aan (vel P17).",
+     "zin": "Vouw de flap om de hoek en wrijf aan (vel P19).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1212,7 +1220,7 @@
     {
      "id": "5e",
      "soort": "vouwen",
-     "zin": "Vouw de omslag naar binnen en wrijf aan (vel P17).",
+     "zin": "Vouw de omslag naar binnen en wrijf aan (vel P19).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1224,7 +1232,7 @@
     {
      "id": "5f",
      "soort": "lijmen",
-     "zin": "Leg vel P19 plat naast het middendeel, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P21 plat naast het middendeel, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1235,7 +1243,7 @@
     {
      "id": "5g",
      "soort": "plaatsen",
-     "zin": "Leg vel P19 op NC, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P21 op NC, op de merktekens, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1247,7 +1255,7 @@
     {
      "id": "5h",
      "soort": "vouwen",
-     "zin": "Vouw de flap om de hoek en wrijf aan (vel P19).",
+     "zin": "Vouw de flap om de hoek en wrijf aan (vel P21).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1259,7 +1267,7 @@
     {
      "id": "5i",
      "soort": "lijmen",
-     "zin": "Leg vel P21 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P23 plat, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1271,7 +1279,7 @@
     {
      "id": "5j",
      "soort": "plaatsen",
-     "zin": "Zet het middendeel met de achterkant op het vel, op de merktekens (vel P21).",
+     "zin": "Zet het middendeel met de achterkant op het vel, op de merktekens (vel P23).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1538,7 +1546,7 @@
     {
      "id": "10a",
      "soort": "lijmen",
-     "zin": "Leg vel P22 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P24 plat, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1712,7 +1720,7 @@
    "id": "samen.middenladePassen",
    "soort": "samenvoegen",
    "kop": "Lade in het middendeel passen",
-   "uitleg": "Schuif de lade onder de tussenbodem in het middendeel. Achter blijft 1 mm ruimte: vul die na het passen met een stopstrook.",
+   "uitleg": "Schuif de lade onder de tussenbodem in het middendeel tot het front 9,5 mm achter de voorrand van het middendeel ligt: de knop blijft dan achter de dichte rompen. Achter blijft 1 mm ruimte: vul die na het passen met een stopstrook.",
    "beelden": [
     {
      "id": "13a",
@@ -1730,7 +1738,7 @@
     {
      "id": "13b",
      "soort": "schuiven",
-     "zin": "Schuif de lade helemaal in het middendeel.",
+     "zin": "Schuif de lade in het middendeel: het front 9,5 mm achter de voorrand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1979,7 +1987,7 @@
     {
      "id": "16a",
      "soort": "lijmen",
-     "zin": "Leg vel P23 plat naast de bak, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P25 plat naast de bak, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1990,7 +1998,7 @@
     {
      "id": "16b",
      "soort": "plaatsen",
-     "zin": "Vouw vel P23 losjes voor en laat het in de opening zakken.",
+     "zin": "Vouw vel P25 losjes voor en laat het in de opening zakken.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -2001,7 +2009,7 @@
     {
      "id": "16c",
      "soort": "aandrukken",
-     "zin": "Strijk vel P23 glad op de bodem.",
+     "zin": "Strijk vel P25 glad op de bodem.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -2012,7 +2020,7 @@
     {
      "id": "16d",
      "soort": "aandrukken",
-     "zin": "Druk de lange wand van vel P23 aan tegen de wand.",
+     "zin": "Druk de lange wand van vel P25 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -2023,7 +2031,7 @@
     {
      "id": "16e",
      "soort": "aandrukken",
-     "zin": "Druk de flap van vel P23 aan tegen de wand.",
+     "zin": "Druk de flap van vel P25 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -2034,7 +2042,7 @@
     {
      "id": "16f",
      "soort": "aandrukken",
-     "zin": "Druk de korte wand van vel P23 aan tegen de wand.",
+     "zin": "Druk de korte wand van vel P25 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -2049,15 +2057,15 @@
    "id": "bak~legplank.buiten:legplank",
    "soort": "bekleed",
    "fase": 3,
-   "kop": "Romp: Ladeplank en bovenplaat buiten bekleden",
+   "kop": "Romp: Ladeplanken bekleden",
    "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
-   "herhaling": 10,
+   "herhaling": 8,
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "17a",
      "soort": "lijmen",
-     "zin": "Leg vel P29 plat naast de ladeplank, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P31 plat naast de ladeplank, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2068,7 +2076,7 @@
     {
      "id": "17b",
      "soort": "plaatsen",
-     "zin": "Leg LG1 op de lijm van vel P29, op de merktekens.",
+     "zin": "Leg LG1 op de lijm van vel P31, op de merktekens.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2091,6 +2099,51 @@
   },
   {
    "nummer": 18,
+   "id": "bak~legplank.buiten:ladebovenplaat",
+   "soort": "bekleed",
+   "fase": 3,
+   "kop": "Romp: Bovenplaat bekleden (buitenpapier)",
+   "uitleg": "De bovenplaat sluit de romp van boven en ligt in zicht: zij krijgt het buitenpapier. Eén vel, zoals bij een ladeplank: over de bovenkant, om de voorrand en over de onderkant. De zijkanten en de achterkant blijven kaal: zij komen tegen de beklede wanden.",
+   "herhaling": 2,
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "18a",
+     "soort": "lijmen",
+     "zin": "Leg vel P9 plat naast de bovenplaat, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["LG1.5"]
+     }
+    },
+    {
+     "id": "18b",
+     "soort": "plaatsen",
+     "zin": "Leg LG1 op de lijm van vel P9, op de merktekens.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "actie": ["LG1.5"]
+     }
+    },
+    {
+     "id": "18c",
+     "soort": "vouwen",
+     "zin": "Vouw het vel om de voorrand over LG1 en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["LG1.5"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 19,
    "id": "bak~samen.legplankenPlaatsen",
    "soort": "samenvoegen",
    "kop": "Romp: Ladeplanken en bovenplaat plaatsen",
@@ -2099,7 +2152,7 @@
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
-     "id": "18a",
+     "id": "19a",
      "soort": "plaatsen",
      "zin": "Zet de ladeplank op de mal van 23,5 mm, de bovenplaat gelijk met de rand.",
      "camera": {
@@ -2111,7 +2164,7 @@
      }
     },
     {
-     "id": "18b",
+     "id": "19b",
      "soort": "aandrukken",
      "zin": "Leg gewicht op de ladeplank (mal 23,5 mm) en de bovenplaat. Laat drogen.",
      "camera": {
@@ -2125,7 +2178,7 @@
    ]
   },
   {
-   "nummer": 19,
+   "nummer": 20,
    "id": "bak~lade1.skelet",
    "soort": "bouw",
    "fase": 1,
@@ -2135,7 +2188,7 @@
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
-     "id": "19a",
+     "id": "20a",
      "soort": "plaatsen",
      "zin": "Leg LB1 plat op de tafel.",
      "camera": {
@@ -2146,7 +2199,7 @@
      }
     },
     {
-     "id": "19b",
+     "id": "20b",
      "soort": "plaatsen",
      "zin": "Lijm de zijranden van LV1a en LV1b en zet ze tegen LB1.",
      "camera": {
@@ -2158,7 +2211,7 @@
      }
     },
     {
-     "id": "19c",
+     "id": "20c",
      "soort": "plaatsen",
      "zin": "Lijm de zijranden van LZ1a en LZ1b en zet ze tegen LB1, LV1a en LV1b.",
      "camera": {
@@ -2170,7 +2223,7 @@
      }
     },
     {
-     "id": "19d",
+     "id": "20d",
      "soort": "controleren",
      "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn.",
      "camera": {
@@ -2183,7 +2236,7 @@
    ]
   },
   {
-   "nummer": 20,
+   "nummer": 21,
    "id": "bak~lade1.buiten:lade1.buiten",
    "soort": "bekleed",
    "fase": 3,
@@ -2193,7 +2246,7 @@
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
-     "id": "20a",
+     "id": "21a",
      "soort": "lijmen",
      "zin": "Leg vel P4 plat, lijmkant boven, en smeer het in.",
      "camera": {
@@ -2204,7 +2257,7 @@
      }
     },
     {
-     "id": "20b",
+     "id": "21b",
      "soort": "plaatsen",
      "zin": "Zet de lade met de bodem op het vel, op de merktekens.",
      "camera": {
@@ -2215,7 +2268,7 @@
      }
     },
     {
-     "id": "20c",
+     "id": "21c",
      "soort": "vouwen",
      "zin": "Vouw de lange wand omhoog tegen de lade en wrijf aan.",
      "camera": {
@@ -2227,7 +2280,7 @@
      }
     },
     {
-     "id": "20d",
+     "id": "21d",
      "soort": "vouwen",
      "zin": "Vouw de flap om de hoek en wrijf aan.",
      "camera": {
@@ -2239,7 +2292,7 @@
      }
     },
     {
-     "id": "20e",
+     "id": "21e",
      "soort": "vouwen",
      "zin": "Vouw de korte wand omhoog tegen de lade en wrijf aan.",
      "camera": {
@@ -2251,7 +2304,7 @@
      }
     },
     {
-     "id": "20f",
+     "id": "21f",
      "soort": "vouwen",
      "zin": "Vouw de omslag naar binnen en wrijf aan.",
      "camera": {
@@ -2265,7 +2318,7 @@
    ]
   },
   {
-   "nummer": 21,
+   "nummer": 22,
    "id": "bak~lade1.binnen:lade1.binnen",
    "soort": "bekleed",
    "fase": 6,
@@ -2275,9 +2328,9 @@
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
-     "id": "21a",
+     "id": "22a",
      "soort": "lijmen",
-     "zin": "Leg vel P24 plat naast de lade, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P26 plat naast de lade, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2286,9 +2339,9 @@
      }
     },
     {
-     "id": "21b",
+     "id": "22b",
      "soort": "plaatsen",
-     "zin": "Vouw vel P24 losjes voor en laat het in de opening zakken.",
+     "zin": "Vouw vel P26 losjes voor en laat het in de opening zakken.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2297,9 +2350,9 @@
      }
     },
     {
-     "id": "21c",
+     "id": "22c",
      "soort": "aandrukken",
-     "zin": "Strijk vel P24 glad op de bodem.",
+     "zin": "Strijk vel P26 glad op de bodem.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2308,9 +2361,9 @@
      }
     },
     {
-     "id": "21d",
+     "id": "22d",
      "soort": "aandrukken",
-     "zin": "Druk de lange wand van vel P24 aan tegen de wand.",
+     "zin": "Druk de lange wand van vel P26 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2319,9 +2372,9 @@
      }
     },
     {
-     "id": "21e",
+     "id": "22e",
      "soort": "aandrukken",
-     "zin": "Druk de flap van vel P24 aan tegen de wand.",
+     "zin": "Druk de flap van vel P26 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2330,9 +2383,9 @@
      }
     },
     {
-     "id": "21f",
+     "id": "22f",
      "soort": "aandrukken",
-     "zin": "Druk de korte wand van vel P24 aan tegen de wand.",
+     "zin": "Druk de korte wand van vel P26 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2343,7 +2396,7 @@
    ]
   },
   {
-   "nummer": 22,
+   "nummer": 23,
    "id": "bak~lade1.knop",
    "soort": "greep",
    "fase": 7,
@@ -2352,7 +2405,7 @@
    "herhaling": 8,
    "beelden": [
     {
-     "id": "22a",
+     "id": "23a",
      "soort": "plaatsen",
      "zin": "Prik een gat op 49 en 11 mm van de randen. Zet de knop vast.",
      "camera": {
@@ -2367,7 +2420,7 @@
    ]
   },
   {
-   "nummer": 23,
+   "nummer": 24,
    "id": "bak~samen.ladePassen.lade1",
    "soort": "samenvoegen",
    "kop": "Romp: Lade 1 passen",
@@ -2375,7 +2428,7 @@
    "herhaling": 8,
    "beelden": [
     {
-     "id": "23a",
+     "id": "24a",
      "soort": "schuiven",
      "zin": "Schuif de lade in vak 1, niveau 1–4.",
      "camera": {
@@ -2387,7 +2440,7 @@
      }
     },
     {
-     "id": "23b",
+     "id": "24b",
      "soort": "schuiven",
      "zin": "Schuif de lade helemaal in vak 1, niveau 1–4.",
      "camera": {
@@ -2399,7 +2452,7 @@
      }
     },
     {
-     "id": "23c",
+     "id": "24c",
      "soort": "schuiven",
      "zin": "Controleer of de lade in vak 1, niveau 1–4 vrij loopt.",
      "camera": {
@@ -2413,7 +2466,7 @@
    ]
   },
   {
-   "nummer": 24,
+   "nummer": 25,
    "id": "bak~lade2.skelet",
    "soort": "bouw",
    "fase": 1,
@@ -2423,7 +2476,7 @@
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
-     "id": "24a",
+     "id": "25a",
      "soort": "plaatsen",
      "zin": "Leg LB2 plat op de tafel.",
      "camera": {
@@ -2434,7 +2487,7 @@
      }
     },
     {
-     "id": "24b",
+     "id": "25b",
      "soort": "plaatsen",
      "zin": "Lijm de zijranden van LV2a en LV2b en zet ze tegen LB2.",
      "camera": {
@@ -2446,7 +2499,7 @@
      }
     },
     {
-     "id": "24c",
+     "id": "25c",
      "soort": "plaatsen",
      "zin": "Lijm de zijranden van LZ2a en LZ2b en zet ze tegen LB2, LV2a en LV2b.",
      "camera": {
@@ -2458,7 +2511,7 @@
      }
     },
     {
-     "id": "24d",
+     "id": "25d",
      "soort": "controleren",
      "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn.",
      "camera": {
@@ -2471,7 +2524,7 @@
    ]
   },
   {
-   "nummer": 25,
+   "nummer": 26,
    "id": "bak~lade2.buiten:lade2.buiten",
    "soort": "bekleed",
    "fase": 3,
@@ -2481,7 +2534,7 @@
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
-     "id": "25a",
+     "id": "26a",
      "soort": "lijmen",
      "zin": "Leg vel P8 plat, lijmkant boven, en smeer het in.",
      "camera": {
@@ -2492,7 +2545,7 @@
      }
     },
     {
-     "id": "25b",
+     "id": "26b",
      "soort": "plaatsen",
      "zin": "Zet de lade met de bodem op het vel, op de merktekens.",
      "camera": {
@@ -2503,7 +2556,7 @@
      }
     },
     {
-     "id": "25c",
+     "id": "26c",
      "soort": "vouwen",
      "zin": "Vouw de lange wand omhoog tegen de lade en wrijf aan.",
      "camera": {
@@ -2515,7 +2568,7 @@
      }
     },
     {
-     "id": "25d",
+     "id": "26d",
      "soort": "vouwen",
      "zin": "Vouw de flap om de hoek en wrijf aan.",
      "camera": {
@@ -2527,7 +2580,7 @@
      }
     },
     {
-     "id": "25e",
+     "id": "26e",
      "soort": "vouwen",
      "zin": "Vouw de korte wand omhoog tegen de lade en wrijf aan.",
      "camera": {
@@ -2539,7 +2592,7 @@
      }
     },
     {
-     "id": "25f",
+     "id": "26f",
      "soort": "vouwen",
      "zin": "Vouw de omslag naar binnen en wrijf aan.",
      "camera": {
@@ -2553,7 +2606,7 @@
    ]
   },
   {
-   "nummer": 26,
+   "nummer": 27,
    "id": "bak~lade2.binnen:lade2.binnen",
    "soort": "bekleed",
    "fase": 6,
@@ -2563,9 +2616,9 @@
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
-     "id": "26a",
+     "id": "27a",
      "soort": "lijmen",
-     "zin": "Leg vel P28 plat naast de lade, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P30 plat naast de lade, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2574,9 +2627,9 @@
      }
     },
     {
-     "id": "26b",
+     "id": "27b",
      "soort": "plaatsen",
-     "zin": "Vouw vel P28 losjes voor en laat het in de opening zakken.",
+     "zin": "Vouw vel P30 losjes voor en laat het in de opening zakken.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2585,9 +2638,9 @@
      }
     },
     {
-     "id": "26c",
+     "id": "27c",
      "soort": "aandrukken",
-     "zin": "Strijk vel P28 glad op de bodem.",
+     "zin": "Strijk vel P30 glad op de bodem.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2596,9 +2649,9 @@
      }
     },
     {
-     "id": "26d",
+     "id": "27d",
      "soort": "aandrukken",
-     "zin": "Druk de lange wand van vel P28 aan tegen de wand.",
+     "zin": "Druk de lange wand van vel P30 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2607,9 +2660,9 @@
      }
     },
     {
-     "id": "26e",
+     "id": "27e",
      "soort": "aandrukken",
-     "zin": "Druk de flap van vel P28 aan tegen de wand.",
+     "zin": "Druk de flap van vel P30 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2618,9 +2671,9 @@
      }
     },
     {
-     "id": "26f",
+     "id": "27f",
      "soort": "aandrukken",
-     "zin": "Druk de korte wand van vel P28 aan tegen de wand.",
+     "zin": "Druk de korte wand van vel P30 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2631,7 +2684,7 @@
    ]
   },
   {
-   "nummer": 27,
+   "nummer": 28,
    "id": "bak~lade2.knop",
    "soort": "greep",
    "fase": 7,
@@ -2640,7 +2693,7 @@
    "herhaling": 2,
    "beelden": [
     {
-     "id": "27a",
+     "id": "28a",
      "soort": "plaatsen",
      "zin": "Prik een gat op 49 en 12,3 mm van de randen. Zet de knop vast.",
      "camera": {
@@ -2655,7 +2708,7 @@
    ]
   },
   {
-   "nummer": 28,
+   "nummer": 29,
    "id": "bak~samen.ladePassen.lade2",
    "soort": "samenvoegen",
    "kop": "Romp: Lade 2 passen",
@@ -2663,7 +2716,7 @@
    "herhaling": 2,
    "beelden": [
     {
-     "id": "28a",
+     "id": "29a",
      "soort": "schuiven",
      "zin": "Schuif de lade in vak 1, niveau 5.",
      "camera": {
@@ -2675,7 +2728,7 @@
      }
     },
     {
-     "id": "28b",
+     "id": "29b",
      "soort": "schuiven",
      "zin": "Schuif de lade helemaal in vak 1, niveau 5.",
      "camera": {
@@ -2687,7 +2740,7 @@
      }
     },
     {
-     "id": "28c",
+     "id": "29c",
      "soort": "schuiven",
      "zin": "Controleer of de lade in vak 1, niveau 5 vrij loopt.",
      "camera": {
@@ -2701,14 +2754,14 @@
    ]
   },
   {
-   "nummer": 29,
+   "nummer": 30,
    "id": "klaar",
    "soort": "klaar",
    "kop": "Klaar",
    "uitleg": "Laat alle delen 24 uur drogen onder licht gewicht; sluit de doos pas daarna.",
    "beelden": [
     {
-     "id": "29a",
+     "id": "30a",
      "soort": "controleren",
      "zin": "Klaar: de doos dicht.",
      "camera": {
@@ -2719,7 +2772,7 @@
      }
     },
     {
-     "id": "29b",
+     "id": "30b",
      "soort": "controleren",
      "zin": "Klaar: de doos open.",
      "camera": {
@@ -2733,9 +2786,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "533dc087b2e73195",
-  "stappen": 29,
-  "beelden": 130,
+  "hash": "f73a2ef03cd0e190",
+  "stappen": 30,
+  "beelden": 133,
   "fouten": []
  }
 }

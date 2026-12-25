@@ -2,8 +2,9 @@
 // twee paarsgewijze reeksen zelf, de verboden paren met hun regel, geen weigering van het gereedschap, en de
 // invarianten van een steekproef. De volledige proef (alle beeldcontroles, de hash) van elk ontwerp: `npm run test:matrix`.
 import { describe, expect, it } from "vitest";
+import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import { paarsgewijs095, proefLicht, telling } from "./helpers/composities";
-import { MATRIX096_ASSEN, MATRIX096_DOOS_ASSEN, matrix096Dozen, matrix096Rompen, matrix096Vormen, paarsgewijs096, paarsgewijs096Doos, verbodenDoos096, verbodenRomp096, type Combinatie096, type Combinatie096Doos } from "./helpers/matrix-096";
+import { MATRIX096_ASSEN, MATRIX096_DOOS_ASSEN, matrix096Dozen, matrix096Rompen, matrix096Vormen, matrix096Zwenk, paarsgewijs096, paarsgewijs096Doos, verbodenDoos096, verbodenRomp096, type Combinatie096, type Combinatie096Doos } from "./helpers/matrix-096";
 
 type Assen = Record<string, readonly string[]>;
 const alleParen = (assen: Assen): string[] => {
@@ -62,17 +63,34 @@ describe("MT53, V612 (ronde 0.9.5, versie 0.9.6): de matrixgroep vorm-* paarsgew
 
   it("eigen ids (modulair-vorm-NNN, modulair-vormdoos-NNN); de oudere reeksen zijn gelijk (G22)", () => {
     const ids = matrix096Vormen().map((c) => c.id);
-    expect(new Set(ids).size).toBe(rompen.length + dozen.length);
-    for (const id of ids) expect(id).toMatch(/^modulair-vorm(doos)?-\d{3}@(standaard|klein|groot)$/);
+    // V630 (stap G): drie vaste ontwerpen erbij (`modulair-vormzwenk-NNN`): een lade door de wand aan de naad van de zwenkbakken
+    expect(new Set(ids).size).toBe(rompen.length + dozen.length + 3);
+    for (const id of ids) expect(id).toMatch(/^modulair-vorm(doos|zwenk)?-\d{3}@(standaard|klein|groot)$/);
+    expect(matrix096Zwenk().map((c) => [c.id, c.combinatie.keuze])).toEqual([
+      ["modulair-vormzwenk-001@standaard", "naadlade-lusje"],
+      ["modulair-vormzwenk-002@klein", "naadlade-maan"],
+      ["modulair-vormzwenk-003@groot", "naadlade-beide"],
+    ]);
     expect(paarsgewijs095()).toHaveLength(35);
   });
 
   // RS3: het gereedschap van elk ontwerp in delen van tien (elke test blijft ver onder 1 s)
-  const alle = [...matrix096Rompen(), ...matrix096Dozen()];
+  const alle = [...matrix096Rompen(), ...matrix096Dozen(), ...matrix096Zwenk()];
   for (let i = 0; i < alle.length; i += 5)
     it(`het gereedschap weigert geen stap: ${alle[i]!.kaart} en de ${Math.min(5, alle.length - i) - 1} erna`, () => {
       expect(alle.slice(i, i + 5).filter((c) => c.maakMet().geweigerd.length).map((c) => `${c.id}: ${c.maakMet().geweigerd.join(", ")}`)).toEqual([]);
     });
+
+  // V630 (5b): elk ontwerp van `modulair-vormzwenk` heeft een lade door de wand aan de naad, het gereedschap weigert
+  // niets, de invarianten houden (INV5: de lade botst niet) en 6a: de bak of de inzet in de doos geeft de melding
+  it.each(matrix096Zwenk().map((c) => [c.id, c] as const))("%s: een lade door de wand aan de naad, zonder fout", (_, c) => {
+    const { o, geweigerd } = c.maakMet();
+    expect(geweigerd).toEqual([]);
+    const r = berekenTemplate(o);
+    expect(r.modulair!.zwenk!.bakken.flatMap((b) => b.naadLades ?? []).length).toBe(c.combinatie.keuze === "naadlade-beide" ? 2 : 1);
+    expect(r.meldingen.map((m) => m.code)).toEqual(c.combinatie.keuze === "naadlade-beide" ? [] : ["zwenk-zwenkLosseBak"]);
+    expect(Object.entries(telling(proefLicht(c).fouten)).filter(([, n]) => n > 0)).toEqual([]);
+  });
 
   // de invarianten van elk tiende ontwerp (de matrix doet ze alle)
   it.each(alle.filter((_, i) => i % 10 === 3).map((c) => [c.id, c] as const))("%s: rekent zonder fout en houdt de invarianten", (_, c) => {

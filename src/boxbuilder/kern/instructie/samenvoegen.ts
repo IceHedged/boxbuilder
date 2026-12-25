@@ -748,7 +748,9 @@ function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[
       const inVak = inLosseBak || inMidden ? verplaats(gr.blokken, maal(gr.r, Math.min(40, (voorVan[i]!.d - 15) / 3))) : gr.blokken;
       // LO1, V623 (0.9.6): in de ladetoren ligt het front van een lade met een lusje terug: de zin en het beeld zeggen hoever
       // (de uitleg van een stap staat niet op de pagina)
-      const terug = (c.r.modulair?.lades ?? []).find((x) => x.exemplaren.some((e) => lades.some((l) => l.id === e.pad)))?.maten.terug;
+      // LO1, GP4, V628 (0.9.6; antwoord 3a bij STOP 2, O-096-47): ook de lade onderin het middendeel met een knop: haar front
+      // ligt 9,5 achter de voorrand van het middendeel (V582), zodat de knop achter de dichte rompen blijft
+      const terug = inMidden ? c.r.modulair?.ladetoren?.ladeTerug : (c.r.modulair?.lades ?? []).find((x) => x.exemplaren.some((e) => lades.some((l) => l.id === e.pad)))?.maten.terug;
       const [sleutel, waarden] = metNiveau(terug ? "beeld.schuifTerug" : "beeld.schuif", nr, gr.blokken);
       const inBeeld = uit.voeg({ soort: "schuiven", zin: zin(sleutel, terug ? { ...waarden, r: g(terug) } : waarden, metGast({ actie: wie })), noemt: [wie], delen: [...delenVan(rest, () => "rest"), ...delenVan(andere, () => "rest"), ...delenVan(inVak, rol)], ...(c.stap.meetNa && !inLosseBak ? { symbolen: [{ soort: "meetNa" as const }] } : {}) });
       inBeeld.doel = voorkant(inVak);

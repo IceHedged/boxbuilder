@@ -13,7 +13,7 @@ import { inzetMaten, type InzetCel, type InzetMaten } from "../bouwstenen/inzet"
 import { BOOG_VV2, omtrekVan, type Punt } from "../bouwstenen/vorm";
 import { OPENING } from "../bouwstenen/opening";
 import { dekselHoogte } from "../templates/o1-vakkenbak";
-import { bakIn, dekVulling, deurIn, FRONTPLAAT_DIKTE, inzetIn, ladeIn, plateauIn, leesPad, maakPad, niveausVan, SEGMENT_DOOS, STANDAARD_MODULAIR, zonderDikteT, type DekSoort, type Deur, type Drager, type DragerSoort, type DragerZijden, type Kant, type Inzet, type Lade, type LosseBak, type Modulair, type Niveau, type Ruimte, type Stap, type VrijGat } from "./boom";
+import { bakIn, dekLooptDoor, dekVulling, deurIn, FRONTPLAAT_DIKTE, inzetIn, ladeIn, plateauIn, leesPad, maakPad, niveausVan, SEGMENT_DOOS, STANDAARD_MODULAIR, zonderDikteT, type DekSoort, type Deur, type Drager, type DragerSoort, type DragerZijden, type Kant, type Inzet, type Lade, type LosseBak, type Modulair, type Niveau, type Ruimte, type Stap, type VrijGat } from "./boom";
 import { losseBakMaten, type CelNetto, type LosseBakMaten } from "./losse-bak";
 import { DEK_PAS, pasregels, STANDAARD_PASREGELS, type Pasregels } from "./pasregels";
 import { knopMaat } from "./grepen";
@@ -67,14 +67,14 @@ export interface NiveauMaat {
    * DK1, DK3 (bouwplan 0.8.6): op deze cel ligt een dek: een tussenbodem, of een dek op het bovenste niveau. `plaat`: het
    * karton (DK6, KP3): `lengte` langs x, `breedte` langs z, exact en afgerond.
    */
-  dek?: { tussen: boolean; basis: number; top: number; soort: DekSoort; plaat: DekPlaat; /** KP8: lager voor de knop. */ verlaagd?: number; /** LO1, V623 (0.9.6): het vaste dek boven een lade in een romp van de ladetoren loopt zover door, tot de voorrand (`metDekDoor`). */ door?: number };
+  dek?: { tussen: boolean; basis: number; top: number; soort: DekSoort; plaat: DekPlaat; /** KP8: lager voor de knop. */ verlaagd?: number; /** LO1, V623 (0.9.6): het vaste dek boven een lade in een romp van de ladetoren loopt zover door, tot de voorrand (`metDekDoor`). */ door?: number; /** LO1, V628 (0.9.6): het dek sluit een romp van de ladetoren van boven: het vel op de bovenkant is buitenpapier (`metBovenBuiten`). */ buiten?: true };
   bron: Niveau;
   /**
    * LK1, B9, B10 (bouwplan 0.9, 0.9.5): de lade van deze cel hoort bij lades boven elkaar aan de kant `kant` (de niveaus
    * `van` … `tot` van het vak, vanaf 0). `plank`: op de cel ligt een ladeplank LG zonder drager ("tussen") of de
    * bovenplaat LG gelijk met de rand ("boven"); ontbreekt: het dek erboven blijft zoals het is (B10). Ontbreekt = geen groep.
    */
-  ladeGroep?: { kant: Kant; van: number; tot: number; plank?: "tussen" | "boven" };
+  ladeGroep?: { kant: Kant; van: number; tot: number; plank?: "tussen" | "boven"; /** LO1, V628 (0.9.6): de bovenplaat van een romp van de ladetoren: een eigen vel van buitenpapier (`metBovenBuiten`). */ buiten?: true };
 }
 
 /** DK6, KP3 (bouwplan 0.8.6): het karton van een dek, met de exacte maat vóór het afronden en de spleten per zijde. */
@@ -1410,7 +1410,9 @@ export function doosMatenVan(o: Ontwerp): RuimteMaten {
   // MG17, MG20, PN2: bij de basis magneet zitten de magneten, de folie of de lus in de voorwand
   // V398: daarna het deel van de plaat van de cel (de laatste weigering van een vrij gat)
   // LO1, V623 (0.9.6): in een romp van de ladetoren loopt ook het vaste dek boven een lade door tot de voorrand
-  const eind = BASIS[m.losUit ?? m.basis].wandenDoor ? metDekDoor(doos, t, P) : doos;
+  const door = BASIS[m.losUit ?? m.basis].wandenDoor ? metDekDoor(doos, t, P) : doos;
+  // LO1, V628 (0.9.6): wat een romp van de ladetoren van boven sluit, krijgt op de bovenkant het buitenpapier
+  const eind = BASIS[m.losUit ?? m.basis].bovenBuiten ? metBovenBuiten(door) : door;
   return metCelDelen(BASIS[m.basis].voorklep ? metSluitingWand(eind, "voor") : eind, t, P);
 }
 
@@ -1422,6 +1424,30 @@ export const spelingVanDek = (dek: NonNullable<CelMaten["dek"]>): number => {
   const s = dek.plaat.spleet;
   return Math.min(s.links, s.rechts, s.achter, ...(dek.door === undefined ? [s.voor] : []));
 };
+
+/**
+ * LO1, V628 (0.9.6; antwoord 3a bij STOP 2, O-096-40): in een romp van de ladetoren (`bovenBuiten`) ligt de bovenkant van
+ * wat de romp sluit van buiten in zicht: de bovenplaat LG van lades boven elkaar (LK1, B10: gelijk met de rand) en een dek
+ * op het bovenste niveau (geen tussenbodem). Zij krijgen het teken `buiten`; de modules (ladeplank.ts, dek.ts, klep.ts)
+ * zetten het vel op de bovenkant dan in de groep buiten. Een cel met een eigen ruimte (MR27): de bovenste niveaus daarvan.
+ */
+function metBovenBuiten(rm: RuimteMaten): RuimteMaten {
+  return {
+    ...rm,
+    vakken: rm.vakken.map((v) => ({
+      ...v,
+      niveaus: v.niveaus.map((n, i): CelMaten => {
+        if (i !== v.niveaus.length - 1) return n;
+        const cel: CelMaten = n.eigen ? { ...n, eigen: { ...n.eigen, ruimte: metBovenBuiten(n.eigen.ruimte) } } : n;
+        return {
+          ...cel,
+          ...(cel.dek && !cel.dek.tussen && cel.dek.soort !== "vals" ? { dek: { ...cel.dek, buiten: true as const } } : {}),
+          ...(cel.ladeGroep?.plank === "boven" ? { ladeGroep: { ...cel.ladeGroep, buiten: true as const } } : {}),
+        };
+      }),
+    })),
+  };
+}
 
 /**
  * LO1, V623 (0.9.6, stap F; besluit van de gebruiker, 24 december 2026): een vast dek (DK1) op het bovenste niveau boven een
@@ -1440,7 +1466,13 @@ function metDekDoor(rm: RuimteMaten, t: number, p: number): RuimteMaten {
       ...v,
       niveaus: v.niveaus.map((n): CelMaten => {
         const cel = n.eigen ? { ...n, eigen: { ...n.eigen, ruimte: metDekDoor(n.eigen.ruimte, t, p) } } : n;
-        if (!n.dek || n.dek.tussen || n.dek.soort !== "vast" || !open(n)) return cel;
+        if (!n.dek || n.dek.tussen || !open(n)) return cel;
+        // LO1, V629 (0.9.6; antwoord 4a bij STOP 2, O-096-54): een klep of een los dekseltje met de knop van GP2 loopt ook
+        // door (met het lipje om de voorrand niet: dat past niet in de naad, `ladetorenLipje`)
+        // V632 (2) (herstel na het nakijken): alleen boven ÉÉN lade. Met meer lades in de voorkant van het vak (alleen uit een
+        // bestand, LC2: zij zijn dan geen reeks van LK1) staat de strook B.boven van de voorwand vóór een klep of een
+        // dekseltje: het dek blijft erachter, zoals het was
+        if (n.dek.soort !== "vast" && (!dekLooptDoor(n.bron) || v.niveaus.some((x) => x !== n && x.lade?.kant === "voor"))) return cel;
         const door = t + p;
         const pl = n.dek.plaat;
         const exact = { ...pl.exact, breedte: pl.exact.breedte + pl.spleet.voor + door };

@@ -219,6 +219,13 @@ export interface Kb5Opties {
    * mee in de dichte stand en in hun eigen fase (de weg omhoog), niet in de fasen daarna. Zonder: geen.
    */
   weg?: string[];
+  /**
+   * ZN1, ZN4, V632 (5) (0.9.6, stap G; herstel na het nakijken van V630): paren van een lade en een andere beweging van
+   * dezelfde fase die ook KRUISELINGS getoetst worden: de lade helemaal uit en de andere beweging van dicht naar open, en
+   * de andere open en de lade van dicht naar uit. Zonder deze delen loopt de baan alleen "elk apart" en "alles tegelijk":
+   * een lade die uit is en een klep die half open staat, raken elkaar daarbuiten. Zonder: geen (elk ander ontwerp, G22).
+   */
+  kruis?: { lade: string; met: string }[];
 }
 
 /**
@@ -227,7 +234,7 @@ export interface Kb5Opties {
  * ladetoren tot 110°); de volgende fase begint bij de gewone open stand (90°). Een lade schuift helemaal uit; het eind
  * van de laatste fase is de eindstand met alle lades uit.
  */
-function baandelen(r: Pick<Beweging, "scharnieren" | "lades">, maxHoek: Record<string, number>): Baandeel[] {
+function baandelen(r: Pick<Beweging, "scharnieren" | "lades">, maxHoek: Record<string, number>, kruis: NonNullable<Kb5Opties["kruis"]> = []): Baandeel[] {
   const scharnieren = r.scharnieren ?? [];
   const lades = r.lades ?? [];
   const n = aantalFasen(r);
@@ -247,6 +254,21 @@ function baandelen(r: Pick<Beweging, "scharnieren" | "lades">, maxHoek: Record<s
       for (const l of lk) uit.push({ deel: `lade ${l.id}`, fase: k, van: begin, naar: stand(openS, { ...openL, [l.id]: 1 }) });
     }
     if (sk.length + lk.length > 0) uit.push({ deel: `fase ${k}`, fase: k, van: begin, naar: stand({ ...openS, ...Object.fromEntries(sk.map((s) => [s.id, ver(s)])) }, { ...openL, ...Object.fromEntries(lk.map((l) => [l.id, 1])) }) });
+    // V632 (5): de lade aan de naad en een andere beweging van deze fase, kruiselings
+    for (const x of kruis) {
+      const l = lk.find((y) => y.id === x.lade);
+      const s = sk.find((y) => y.id === x.met);
+      const m = lk.find((y) => y.id === x.met && y.id !== x.lade);
+      if (!l || (!s && !m)) continue;
+      const uitL = { ...openL, [l.id]: 1 };
+      if (s) {
+        uit.push({ deel: `lade ${l.id} uit: scharnier ${s.id}`, fase: k, van: stand(openS, uitL), naar: stand({ ...openS, [s.id]: ver(s) }, uitL) });
+        uit.push({ deel: `scharnier ${s.id} open: lade ${l.id}`, fase: k, van: stand({ ...openS, [s.id]: ver(s) }, openL), naar: stand({ ...openS, [s.id]: ver(s) }, uitL) });
+      } else if (m) {
+        uit.push({ deel: `lade ${l.id} uit: lade ${m.id}`, fase: k, van: stand(openS, uitL), naar: stand(openS, { ...uitL, [m.id]: 1 }) });
+        uit.push({ deel: `lade ${m.id} uit: lade ${l.id}`, fase: k, van: stand(openS, { ...openL, [m.id]: 1 }), naar: stand(openS, { ...uitL, [m.id]: 1 }) });
+      }
+    }
     for (const s of sk) openS[s.id] = 1;
     for (const l of lk) openL[l.id] = 1;
   }
@@ -377,7 +399,7 @@ export function kb5(r: Beweging, opties: Kb5Opties = {}): BaanBotsing[] {
   };
   // de dichte stand: elk paar van twee lichamen
   toets({ open: 0, deksel: 0, lades: {}, scharnieren: Object.fromEntries(scharnieren.map((s) => [s.id, 0])) }, "dicht", 0);
-  for (const d of baandelen(r, opties.maxHoek ?? {})) {
+  for (const d of baandelen(r, opties.maxHoek ?? {}, opties.kruis)) {
     const n = Math.max(1, Math.ceil(weg(d.van, d.naar) / stap - 1e-9));
     const begin = toets(d.van, d.deel, 0, undefined, d.fase);
     for (let i = 1; i <= n; i++) toets(mengStand(d.van, d.naar, i / n), d.deel, i / n, begin, d.fase);
@@ -434,13 +456,19 @@ export function kb5Van(
   // losse deksel in de oude controle, MR29); wat eronder ligt, opent een fase later (`onderDek`) en raakt ze niet meer
   const weg = kb5Weg(r);
   const alle: Kb5Opties = { ...opties, maxHoek: { ...maxHoek, ...opties.maxHoek }, ...(weg.length || opties.weg ? { weg: [...weg, ...(opties.weg ?? [])] } : {}) };
-  const uit = kb5(r, alle);
-  // ZN4 (V567): de inhoud van de zwenkbakken met de bakken dicht: de vrije armen (fase 1) draaien niet (hoek 0; de bak
-  // en de andere armen zijn recht en volgen), de bewegingen van de doos doen niet mee
   const voor = (r.modulair?.zwenk?.bakken ?? []).map((b) => b.voor);
   const vanBak = (id: string) => voor.some((v) => id.startsWith(v));
   // een lade door de wand aan de naad kan alleen open als de bakken uit zijn (ZN1): zij doet hier niet mee
   const naad = new Set((r.modulair?.zwenk?.bakken ?? []).flatMap((b) => b.naadLades ?? []));
+  // ZN1, ZN4, V632 (5): een lade aan de naad schuift over de doos: zij en elke beweging van de doos van haar fase (een
+  // klep, een dekseltje, een plateau) worden ook kruiselings getoetst (de lade uit en de klep half open)
+  const kruis = [...naad].flatMap((lade) => {
+    const fase = (r.lades ?? []).find((l) => l.id === lade)?.fase ?? 1;
+    return [...(r.scharnieren ?? []).filter((s) => !s.recht), ...(r.lades ?? [])].filter((x) => (x.fase ?? 1) === fase && !vanBak(x.id)).map((x) => ({ lade, met: x.id }));
+  });
+  const uit = kb5(r, kruis.length ? { ...alle, kruis } : alle);
+  // ZN4 (V567): de inhoud van de zwenkbakken met de bakken dicht: de vrije armen (fase 1) draaien niet (hoek 0; de bak
+  // en de andere armen zijn recht en volgen), de bewegingen van de doos doen niet mee
   const inhoud = [...(r.scharnieren ?? []), ...(r.lades ?? [])].some((x) => (x.fase ?? 1) > 1 && vanBak(x.id) && !naad.has(x.id));
   if (!inhoud) return uit;
   const dicht: Beweging = {

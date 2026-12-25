@@ -98,6 +98,13 @@ export interface BasisRegel {
    * van de andere romp: anders bleef daar 2t open. Ontbreekt = nee: zoals bij elke andere basis (LC4, G22).
    */
   wandenDoor?: true;
+  /**
+   * LO1, V628 (antwoord 3a bij STOP 2, 25 december 2026; O-096-40): wat een romp van boven sluit (de bovenplaat LG van lades
+   * boven elkaar, of een dek op het bovenste niveau: vast, klep, los dekseltje, schuifdeksel) ligt van buiten in zicht: het
+   * vel op de bovenkant hoort bij de groep buiten (het buitenpapier). Ontbreekt = nee: het vel hoort bij de groep binnen,
+   * zoals bij elke andere basis (daar ligt het onder een deksel, een dak of in de doos; G22).
+   */
+  bovenBuiten?: true;
 }
 
 /** 27.31, RP2 (V517): de tabel van de basissen, in de volgorde van de keuze (MA2, MU40). */
@@ -119,7 +126,7 @@ export const BASIS: Record<Basis, BasisRegel> = {
   // middendeel; geen deksel, geen kast, geen klepstop, geen acrylspiegel van de basis; LO2: de drie andere wanden van een
   // romp zijn dicht (de wand met het scharnier is achter; links en rechts: de wand tegen het middendeel en de wand die
   // dicht de voorkant van de toren is); SI2: geen voetjes (de rompen draaien over de tafel)
-  ladetoren: { template: "o1", deksel: "geen", dekselPlaat: null, klepstop: null, rug: null, voorklep: false, kast: false, dichteWanden: ["achter", "links", "rechts"], segment: "bak", rompen: "twee", invoer: "doos", voetjes: false, etiketBedekt: ["voor", "achter", "links", "rechts"], lusjeTerug: LUSJE_TERUG, wandenDoor: true },
+  ladetoren: { template: "o1", deksel: "geen", dekselPlaat: null, klepstop: null, rug: null, voorklep: false, kast: false, dichteWanden: ["achter", "links", "rechts"], segment: "bak", rompen: "twee", invoer: "doos", voetjes: false, etiketBedekt: ["voor", "achter", "links", "rechts"], lusjeTerug: LUSJE_TERUG, wandenDoor: true, bovenBuiten: true },
   // 27.31, ZN1 (0.9.6, V525): de zwenkniveaus: een doos (de bak O1, H11.1) met twee bakken erop die op armen uitzwenken;
   // geen deksel (de bakken liggen op de rand: "bakken"), geen kast, geen klepstop, geen acrylspiegel van de basis; ZN1:
   // op de voorwand en de achterwand van de doos en van de bakken draaien de armen: dichte wanden; SI2: voetjes mogen;

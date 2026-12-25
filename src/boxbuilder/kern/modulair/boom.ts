@@ -772,3 +772,12 @@ export function zonderDikteT(r: Ruimte, t: number, weg: (veld: string, waarde: u
   );
   return anders ? { ...r, inhoud } : r;
 }
+
+/**
+ * LO1, V629 (0.9.6; antwoord 4a bij STOP 2, O-096-54): een klep (het scharnier niet aan de voorkant) of een los dekseltje
+ * boven een lade als hele voorkant van een romp van de ladetoren loopt door tot de voorrand, zoals het vaste dek van V623
+ * (10): dicht is er van boven dan 0,9 karton tot karton in plaats van t + 1,5 per romp (klep t + 1,6). Alleen met de knop
+ * van GP2 op de bovenkant: het lipje van linnen om de voorrand (ongeveer 0,8 dik) past niet in de naad van 0 tot 0,4.
+ * Een schuifdeksel niet: vóór zijn plaat staat de strook WB van de voorwand (de rand waar het deksel onder schuift).
+ */
+export const dekLooptDoor = (n: Niveau): boolean => (n.dek?.soort === "los" || (n.dek?.soort === "klep" && (n.dek.kant ?? "achter") !== "voor")) && n.dek.greep === "knop";

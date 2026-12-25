@@ -24,7 +24,7 @@ import { DEUR_OPEN, deurScharnierVlak } from "../templates/d2-diagonale-deuren";
 import { ladeDelen, metCode, voegSamen } from "../templates/gemeen";
 import type { Hulpmiddel, Linnendeel, TemplateMelding, TemplateResultaat, VangerResultaat } from "../templates/type";
 import { BASIS } from "./basis";
-import { alleRuimtes, ETIKET, FRONTPLAAT_DIKTE, ladeIn, LADETOREN, STANDAARD_MODULAIR, type Kant, type Ladetoren, type Niveau } from "./boom";
+import { alleRuimtes, dekLooptDoor, ETIKET, FRONTPLAAT_DIKTE, ladeIn, LADETOREN, STANDAARD_MODULAIR, type Kant, type Ladetoren, type Niveau } from "./boom";
 import { dekGreep, knopMaat, LIPJE } from "./grepen";
 import { knopBlok } from "./module/greep";
 import { LADE_KADER } from "./kaders";
@@ -52,13 +52,13 @@ const r6 = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
 export const isLadetoren = (o: Pick<Ontwerp, "modulair">): boolean => BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].rompen === "twee";
 
 /** De cellen van een romp die aan haar eigen wanden liggen: de cellen van haar ruimte en van de eigen ruimte van een cel (MR27). */
-export function* wandCellen(o: Ontwerp): Generator<{ romp: string; pad: string; niveau: Niveau }> {
+export function* wandCellen(o: Ontwerp): Generator<{ romp: string; pad: string; niveau: Niveau; /** De niveaus van het vak van de cel (V632 (2)). */ niveaus: readonly Niveau[] }> {
   for (const r of alleRompen(o)) {
     const m = r.ontwerp.modulair ?? STANDAARD_MODULAIR;
     for (const x of alleRuimtes(m)) {
       if (x.pad !== "" && !x.cel) continue;
       for (const [sleutel, niveaus] of Object.entries(x.ruimte.inhoud)) {
-        for (const [i, niveau] of niveaus.entries()) yield { romp: r.romp, pad: padInRomp(o, r.romp, `${x.pad ? `${x.pad}/` : ""}${sleutel}.${i}`), niveau };
+        for (const [i, niveau] of niveaus.entries()) yield { romp: r.romp, pad: padInRomp(o, r.romp, `${x.pad ? `${x.pad}/` : ""}${sleutel}.${i}`), niveau, niveaus };
       }
     }
   }
@@ -188,8 +188,10 @@ export function ladetorenMaten(o: Ontwerp): LadetorenMaten {
 
 /** LO1, LO2: een fout van de ladetoren: de code (i18n `weiger.<code>.reden` en `.remedie`), het pad van de cel en de waarden. */
 export interface Ladetorenfout {
-  code: "ladeTorenWand" | "ladetorenDiepte" | "ladetorenLade" | "ladetorenSluiting";
+  code: "ladeTorenWand" | "ladetorenDiepte" | "ladetorenLade" | "ladetorenSluiting" | "ladetorenFrontplaat" | "ladetorenLipje";
   pad: string;
+  /** LO1, V627: de romp van de cel (bij `ladetorenFrontplaat`: het venster Meldingen noemt haar). */
+  romp?: string;
   /** LO2 (V570, voorlopig): de remedie van `ladeTorenWand` noemt wat er in de dichte wand staat (een deurtje, een gat); ontbreekt: `weiger.<code>.remedie` (de lade). */
   remedie?: string;
   waarden: Record<string, number | string>;
@@ -200,13 +202,18 @@ export interface Ladetorenfout {
  * van een romp (de tabel BASIS, `dichteWandenVan`): de wand tegen het middendeel, de wand met het scharnier en de wand die
  * dicht de voorkant van de toren is. (b) LO1: het middendeel: `ladetorenDiepte` (Dm buiten 30 … 300) en `ladetorenLade`
  * (de lade onderin past niet: zij is lager dan 15 of korter dan 30 (LC6), of haar ladevak met de tussenbodem komt boven
- * de binnenhoogte van het middendeel). Een andere basis: geen.
+ * de binnenhoogte van het middendeel). (c) LO1, V627 (antwoord 2b bij STOP 2, 25 december 2026; vervangt V623 (4)):
+ * `ladetorenFrontplaat`: een losse frontplaat op een lade in een romp. Met een plaat van 3 bleef er een naad van 6,8 (een
+ * halve maan kan niet met een plaat, FP1), 8 (een lusje) of 28,2 (een knop) tussen de dichte rompen. De lade onderin het
+ * middendeel heeft geen frontplaat (LO1: `Ladetoren.lade` kent alleen een hoogte en een greep). Een ontwerp van 0.9.6 dat
+ * al een frontplaat heeft, opent en wordt gebouwd zoals het was (de naad van `naadGrepen`), met een melding per romp
+ * (MR22, zoals `zwenkFrontplaat`, V567 (5)). Een andere basis: geen.
  */
 export function ladetorenFouten(o: Ontwerp): Ladetorenfout[] {
   if (!isLadetoren(o)) return [];
   const uit: Ladetorenfout[] = [];
   const dicht = new Map<string, Kant[]>();
-  for (const { romp, pad, niveau } of wandCellen(o)) {
+  for (const { romp, pad, niveau, niveaus } of wandCellen(o)) {
     if (!dicht.has(romp)) dicht.set(romp, dichteWandenVan(o, romp));
     const wanden = dicht.get(romp)!;
     const l = ladeIn(niveau);
@@ -216,6 +223,16 @@ export function ladetorenFouten(o: Ontwerp): Ladetorenfout[] {
     const kanten: { kant: Kant; wat?: "deur" | "gat" }[] = [...(l ? [{ kant: l.kant }] : []), ...(niveau.deur && !niveau.deur.schot ? [{ kant: niveau.deur.kant, wat: "deur" as const }] : []), ...(niveau.gaten ?? []).filter((g) => !g.schot).map((g) => ({ kant: g.kant, wat: "gat" as const }))];
     const dichte = kanten.find((k) => wanden.includes(k.kant));
     if (dichte) uit.push({ code: "ladeTorenWand", pad, ...(dichte.wat ? { remedie: `weiger.ladeTorenWand.remedie.${dichte.wat}` } : {}), waarden: { kant: dichte.kant } });
+    // LO1, V627: geen losse frontplaat op een lade in een romp van de ladetoren (er blijft een naad tussen de rompen)
+    if (l?.frontplaat) uit.push({ code: "ladetorenFrontplaat", pad, romp, waarden: { kant: l.kant } });
+    // LO1, V629 (antwoord 4a bij STOP 2; O-096-54): een klep of een los dekseltje recht boven een lade loopt door tot de
+    // voorrand, met de knop van GP2. Het lipje van linnen om de voorrand (ongeveer 0,8 dik) past niet in de naad van 0 tot
+    // 0,4: de twee lipjes zouden de toren openhouden. Een nieuw lipje weigert het gereedschap; een bestaand ontwerp wordt
+    // gebouwd zoals het was (het dek 3,5 achter de voorrand), met een melding (MR22)
+    // V632 (2): alleen boven ÉÉN lade in de voorkant van het vak: met meer lades (uit een bestand) loopt het dek ook met de
+    // knop niet door (`metDekDoor`), en is het lipje dus geen fout. V632 (4): zonder knop is de greep het lipje of de halve
+    // maan in de voorrand (GP1, GP3); de melding noemt beide
+    if (l && l.kant === "voor" && niveau.dek && niveau.dek.greep !== "knop" && dekLooptDoor({ ...niveau, dek: { ...niveau.dek, greep: "knop" } }) && !niveaus.some((x) => x !== niveau && ladeIn(x)?.kant === "voor")) uit.push({ code: "ladetorenLipje", pad, romp, waarden: { kant: l.kant } });
   }
   // LO1 (V553; herstel na de volledigheidscontrole, V570): een diepte of een ladevakhoogte die geen getal is, en een
   // sluiting die de kern niet kent, zijn een fout (een vergelijking met NaN is onwaar en zag ze niet; het bestand leest
@@ -302,6 +319,8 @@ export interface LadetorenPlan {
   soorten: RompSoort[];
   /** LO1, BB16: de stroken van linnen (per romp één buiten en één binnen). */
   stroken: LadetorenMaten["stroken"];
+  /** LO1, GP4 (V582, V628): met een knop op de lade onderin: zo ver ligt haar front terug van de voorrand van het middendeel (9,5). */
+  ladeTerug?: number;
 }
 
 /** TO1, M9 (0.9.6): is deze matrix een spiegeling (de determinant van haar draaideel is negatief)? */
@@ -736,7 +755,12 @@ export function bouwLadetoren(ingevoerd: Ontwerp, berekenRomp: (o: Ontwerp) => T
       gezien.add(k);
     }
   }
-  for (const f of fouten) meldingen.push({ code: `ladetoren-${f.code}`, waarden: f.waarden });
+  for (const f of fouten.filter((x) => x.code !== "ladetorenFrontplaat" && x.code !== "ladetorenLipje")) meldingen.push({ code: `ladetoren-${f.code}`, waarden: f.waarden });
+  // LO1, V629: het lipje van een klep of een dekseltje recht boven een lade: een melding bij de romp
+  for (const f of fouten.filter((x) => x.code === "ladetorenLipje")) meldingen.push({ code: "ladetoren-ladetorenLipje", waarden: {}, rompen: [f.romp!] });
+  // LO1, V627: een frontplaat uit een ontwerp van vóór V627: gebouwd zoals zij was; één melding per romp, met het aantal
+  for (const romp of new Set(fouten.filter((x) => x.code === "ladetorenFrontplaat").map((x) => x.romp!)))
+    meldingen.push({ code: "ladetoren-ladetorenFrontplaat", waarden: { aantal: fouten.filter((x) => x.code === "ladetorenFrontplaat" && x.romp === romp).length }, rompen: [romp] });
   // RP1, RP6 (herstel na de controle): een romp zonder plaats (een naam van een andere basis, uit een bestand): bewaard,
   // niet gebouwd, en gemeld zoals bij de toren
   for (const naam of rompenZonderPlaats(o)) meldingen.push({ code: "romp-zonder-plaats", waarden: { romp: naam } });
@@ -767,6 +791,8 @@ export function bouwLadetoren(ingevoerd: Ontwerp, berekenRomp: (o: Ontwerp) => T
     rompen: geplaatst.map((g) => g.info),
     soorten,
     stroken: maten.stroken,
+    // LO1, GP4, V628 (antwoord 3a bij STOP 2; O-096-47): de handleiding noemt de maat bij "Lade in het middendeel passen"
+    ...(middenLades.length && maten.lade?.terug ? { ladeTerug: maten.lade.terug } : {}),
   };
   const eerste = geplaatst[0]!.r;
   // RP5, V585, V596 (stap E): elke romp is in de handleiding een losse doos; gelijke rompen één keer (× 2). De rompen
@@ -872,13 +898,15 @@ export function ladetorenBouwplan(r: TemplateResultaat): Bouwplan {
   const heeft = (id: string) => r.blokken.some(delen.find((d) => d.id === id)!.bij);
   const fase = (n: number) => ({ midden: n, ...Object.fromEntries(rompIds.map((id) => [id, n])) });
   const mal = r.modulair?.ladeplanken?.find((x) => x.blok === "NT");
+  const terug = r.modulair?.ladetoren?.ladeTerug;
   return {
     delen: delen.filter((d) => heeft(d.id)),
     samen: [
       { id: "rompenOpMidden", delen: ["midden", ...rompIds], verbinding: "linnen", vlak: "scharnier", fase: fase(1), voor: { ...fase(3), ...(heeft("tussenbodem") ? { tussenbodem: 1 } : {}), ...(heeft("middenlade") ? { middenlade: 1 } : {}) } },
       ...(mal ? [{ id: "tussenbodemPlaatsen", delen: ["midden", "tussenbodem"], verbinding: "inzet" as const, eerst: true, mallen: [{ lengte: mal.malLengte!, breedte: mal.mal! }], open: [[0, 0, 1] as Vec3], uitleg: { sleutel: "samen.tussenbodemPlaatsen.uitleg", waarden: { h: String(mal.mal).replace(".", ",") } } }] : []),
       ...(heeft("lade") ? [{ id: "ladePassen", delen: ["bak", "lade"], verbinding: "schuif" as const, meetNa: true, blijftIn: true as const }] : []),
-      ...(heeft("middenlade") ? [{ id: "middenladePassen", delen: ["midden", "middenlade"], verbinding: "schuif" as const, meetNa: true, blijftIn: true as const }] : []),
+      // LO1, GP4, V628 (O-096-47): met een knop ligt het front van de lade onderin terug: de uitleg zegt hoever en waarom
+      ...(heeft("middenlade") ? [{ id: "middenladePassen", delen: ["midden", "middenlade"], verbinding: "schuif" as const, meetNa: true, blijftIn: true as const, ...(terug ? { uitleg: { sleutel: "samen.middenladePassen.uitlegTerug", waarden: { r: String(terug).replace(".", ",") } } } : {}) }] : []),
     ],
   };
 }

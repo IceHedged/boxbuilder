@@ -1563,7 +1563,10 @@
     const m = /^(.*) · ([^·(]+) (\([^()]*\))$/.exec(deel);
     return m && romp.startsWith(m[2]!) ? `${romp} · ${m[1]} ${m[3]}` : `${romp} · ${deel}`;
   };
-  const botsTekst = (r: (typeof botsRijen)[number]) => vul(t("box.melding.botsing"), { a: botsDeel(r.a), b: botsDeel(r.b), diep: g(Math.round(r.diep * 100) / 100), bij: g(Math.round(r.bij * 100)) });
+  // V630, V631 (stap G): een botsing die de app toelaat, heeft haar eigen reden en remedie (de lade in de wand aan de
+  // naad van de zwenkbakken; een klep onder de rand die naar een wand scharniert)
+  const BOTS_REDEN = { naadLade: "box.melding.botsingNaadLade", klepWand: "box.melding.botsingKlepWand" } as const;
+  const botsTekst = (r: (typeof botsRijen)[number]) => vul(t(r.reden ? BOTS_REDEN[r.reden] : "box.melding.botsing"), { a: botsDeel(r.a), b: botsDeel(r.b), diep: g(Math.round(r.diep * 100) / 100), bij: g(Math.round(r.bij * 100)) });
   // KB5 (V580): twee paren met dezelfde regel (twee blokken van één deel tegen hetzelfde deel) staan er één keer
   const botsToon = $derived(botsRijen.map((r) => ({ r, tekst: botsTekst(r) })).filter((x, i, alle) => alle.findIndex((y) => y.tekst === x.tekst) === i));
   const aantalMeldingen = $derived(meldingen.length + materiaalMeldingen.length + kernMeldingen.length + botsToon.length);
@@ -2264,7 +2267,7 @@
               {#each kernMeldingen as m, i (i)}<li data-kernmelding><Icoon naam="waarschuwing" maat={14} accent />{m}</li>{/each}
               <!-- KB5, RP4 (stap D, V576): de twee delen die botsen; een klik kiest de cel van het deel -->
               {#each botsToon as { r, tekst }, i (i)}
-                <li data-botsing data-botsing-a={r.a.id} data-botsing-b={r.b.id}><Icoon naam="waarschuwing" maat={14} accent />
+                <li data-botsing data-botsing-a={r.a.id} data-botsing-b={r.b.id} data-botsing-reden={r.reden}><Icoon naam="waarschuwing" maat={14} accent />
                   <button type="button" class="botsregel" disabled={r.cel === undefined} onclick={() => r.cel !== undefined && kiesInOpbouw(r.cel)}>{tekst}</button></li>
               {/each}
               <!-- H27.23, LP3, TG1: de meldingen over het materiaal met hun remedie (TG2: de knop "Tegenkasjeren") -->
