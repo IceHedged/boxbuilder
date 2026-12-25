@@ -540,6 +540,23 @@ export function plaatsRomp(r0: TemplateResultaat, info: LadetorenRomp, as: Omit<
   return { info, r, blokken, scharnier, scharnieren: eigen, lades, linnenScharnieren, cellen, vangers, bakken: rompBakkenVan(r0, m, info.voor, idVoor) };
 }
 
+/** De richting van elke zijde van een blok (`Zijde6`). */
+const ZIJDE_RICHTING: Record<Zijde6, Vec3> = { links: [-1, 0, 0], rechts: [1, 0, 0], onder: [0, -1, 0], boven: [0, 1, 0], achter: [0, 0, -1], voor: [0, 0, 1] };
+
+/**
+ * LO1, V625 (LK1, GV1): een vlak dat zijn zijden bij naam noemt (een ladeplank: boven, onder en de voorrand; een dek zonder
+ * de zijde bij het scharnier) staat in de assen van de romp; in de toren is de romp een kwartslag gedraaid. Zonder dit kreeg
+ * de verkeerde rand van de ladeplank en de bovenplaat haar papier en bleef de voorrand in 3D en in "Klaar" kaal.
+ */
+function zijdenMetRomp(v: Bekledingsvlak, m: Mat): Bekledingsvlak {
+  if (!v.blokken.some((z) => z.alleen || z.zonder)) return v;
+  const draai = (lijst: Zijde6[]) => lijst.map((z): Zijde6 => {
+    const n = matRichting(m, ZIJDE_RICHTING[z]);
+    return (Object.keys(ZIJDE_RICHTING) as Zijde6[]).find((y) => ZIJDE_RICHTING[y].reduce((s, x, i) => s + x * n[i]!, 0) > 0.9)!;
+  });
+  return { ...v, blokken: v.blokken.map((z) => ({ ...z, ...(z.alleen ? { alleen: draai(z.alleen) } : {}), ...(z.zonder ? { zonder: draai(z.zonder) } : {}) })) };
+}
+
 /** Gelijke regels band of lint samen (code en maat gelijk: de aantallen opgeteld). */
 export function voegBand(lijsten: Linnendeel[][]): Linnendeel[] {
   const uit: Linnendeel[] = [];
@@ -606,7 +623,8 @@ export function bouwLadetoren(ingevoerd: Ontwerp, berekenRomp: (o: Ontwerp) => T
   ];
   const geplaatst = rompen.map((x, i) => {
     const info: LadetorenRomp = { romp: x.romp, voor: x.voor, scharnier: assen[i]!.id, matrix: matrices[i]!, soort: soorten.findIndex((s) => s.rompen.includes(x.romp)) };
-    return plaatsRomp(berekenRomp(x.ontwerp), info, { punt: assen[i]!.punt, as: assen[i]!.as, hoek: (ROMP_OPEN * Math.PI) / 180, volgorde: 1, fase: 1 }, !gelijk && !x.eerste ? ROMP_CODE : "");
+    const g = plaatsRomp(berekenRomp(x.ontwerp), info, { punt: assen[i]!.punt, as: assen[i]!.as, hoek: (ROMP_OPEN * Math.PI) / 180, volgorde: 1, fase: 1 }, !gelijk && !x.eerste ? ROMP_CODE : "");
+    return { ...g, r: { ...g.r, bekleding: g.r.bekleding.map((v) => zijdenMetRomp(v, info.matrix)) } };
   });
 
   // ---- LO1, H11.1: het middendeel (de codes met N van nis: NA, NB, NC; de bak van een module heet al MA1 …): A = de achterwand (tussen de wanden), B = bodem en dak (over de volle breedte en
@@ -622,8 +640,11 @@ export function bouwLadetoren(ingevoerd: Ontwerp, berekenRomp: (o: Ontwerp) => T
   const middenIds = middenBlokken.map((b) => b.id);
   const middenKarton: Plaat[] = [metCode("NA", midden.A), metCode("NB", midden.B), metCode("NC", midden.C)];
   const middenBekleding: Bekledingsvlak[] = [
-    { ...bakBuiten(midden, { id: "midden.buiten", stap: "bakBekleden" }), blokken: buiten(...middenIds), extra: { wanden: { achter: "NB2", voor: "NB1", links: "NC1", rechts: "NC2" }, scharnierBoven: "wandC" } },
-    bakBinnen(midden.A.lengte, midden.A.breedte, dm - t, binnen(...middenIds), "bakBinnen", "midden.binnen"),
+    // V597, V626: de voorrand van de wanden NC hoort bij het linnen van het scharnier (`linnenVoorrand`), niet bij dit vel
+    { ...bakBuiten(midden, { id: "midden.buiten", stap: "bakBekleden" }), blokken: [...buiten("NA", "NB1", "NB2"), ...buiten("NC1", "NC2").map((z) => ({ ...z, zonder: ["voor" as const] }))], extra: { wanden: { achter: "NB2", voor: "NB1", links: "NC1", rechts: "NC2" }, scharnierBoven: "wandC" } },
+    // LO1, V625 (N49, N54): op de wanden NC ligt het linnen van de rompen langs de voorrand, zonder omslag van het buitenvel:
+    // het binnenpapier dekt daar het linnen, tot 2 van de rand
+    bakBinnen(midden.A.lengte, midden.A.breedte, dm - t, binnen(...middenIds), "bakBinnen", "midden.binnen", { totScharnier: { kanten: ["links", "rechts"], platen: ["NC1", "NC2"] } }),
   ];
   const middenLades: Ladebeweging[] = [];
   // LO1, GV3, V598 (stap E): de tussenbodem komt met een mal in het middendeel, zoals een ladeplank
@@ -695,7 +716,7 @@ export function bouwLadetoren(ingevoerd: Ontwerp, berekenRomp: (o: Ontwerp) => T
   // tegen het middendeel: links de hoek achter-rechts, rechts de hoek achter-links
   const scharnierHoek = (i: number) => (i === 0 ? "achter-rechts" : "achter-links") as "achter-links" | "achter-rechts";
   const rompBekleding = geplaatst.flatMap((g, i) => g.r.bekleding.map((v): Bekledingsvlak => (v.id === `${g.info.voor}bak.buiten` ? { ...v, extra: { ...(v.extra ?? {}), scharnierHoek: scharnierHoek(i) } } : v)));
-  const bekleding: Bekledingsvlak[] = [...rompBekleding, ...middenBekleding, { ...scharnierVlak, extra: { ...scharnierVlak.extra, strookPlaten, strookBinnen } }];
+  const bekleding: Bekledingsvlak[] = [...rompBekleding, ...middenBekleding, { ...scharnierVlak, extra: { ...scharnierVlak.extra, strookPlaten, strookBinnen, linnenVoorrand: strookBinnen.map(([, nc]) => nc) } }];
 
   // ---- de meldingen: per romp (gelijke meldingen één keer), de regels van de ladetoren (uit een bestand) en de sluiting
   const meldingen: TemplateMelding[] = [];

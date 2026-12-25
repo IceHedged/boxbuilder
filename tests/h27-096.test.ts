@@ -2222,6 +2222,26 @@ describe("27.32: de besluiten V611–V619 (stap F, voorlopig)", () => {
     expect(cellen("V623")[2]).toContain("(10) **Het dek boven een lade**");
     for (const n of [48, 49, 50, 51, 52, 53, 54]) expect(status).toContain(`| O-096-${n} |`);
   });
+  it("V625: voorlopig; V544, V597 en de stand 0.9.6 noemen haar; O-096-54, O-096-55 en O-096-56 staan open", () => {
+    expect(cellen("V625")[2]).toMatch(/^Stap F; voorlopig; 24 december 2026\. /);
+    expect([cellen("V625")[3], cellen("V625")[4]]).toEqual(["arm op NC: Hi − 2 (56); vel 276,5 × 220; 2 linnen in zicht", "LO1, H15.3, N49, N54, V597"]);
+    const regels = heel.split(/\r?\n/);
+    for (const rij of ["| V544 |", "| V597 |", "**Stand 0.9.6**"]) expect(regels.find((r) => r.startsWith(rij)), rij).toContain("V625");
+    expect(cellen("V544")[2]).toContain("docs/0.9.6/schets/ladetoren-bekleden.svg");
+    const status = readFileSync("docs/status/0.9.6-vormen.md", "utf8").split(/\r?\n/);
+    for (const nr of ["O-096-54", "O-096-55", "O-096-56"]) expect(status.find((r) => r.startsWith(`| ${nr} |`)), nr).toMatch(/\| open; .*\| 0\.9\.7 \|$/);
+  });
+  it("V626: voorlopig; de stand 0.9.6 en het statusbestand noemen haar; V625 noemt de echte ruimte naast de lade (0,2)", () => {
+    expect(cellen("V626")[2]).toMatch(/^Stap F; voorlopig; 24 december 2026\. /);
+    expect([cellen("V626")[3], cellen("V626")[4]]).toEqual(["voorrand NC: linnen; elk paar benen ≥ 60 %; pen 60 voor de arm", "LO1, ZN3, ZN4, V597, V624, V625"]);
+    expect(heel.split(/\r?\n/).find((r) => r.startsWith("**Stand 0.9.6**"))).toContain("V626 voorlopig");
+    expect(readFileSync("docs/status/0.9.6-vormen.md", "utf8")).toContain("| V626 | Stap F (voorlopig). ");
+    // H11.5, V625 (2): per kant (4p + sl) ÷ 2 van karton tot karton; min het papier van de lade, het linnen en het binnenpapier
+    const [p, sl, l] = [0.2, 1, DIKTE_LUSJE / 2];
+    expect((4 * p + sl) / 2).toBeCloseTo(0.9, 9);
+    expect((4 * p + sl) / 2 - p - l - p).toBeCloseTo(0.2, 9);
+    expect(cellen("V625")[2]).toContain("er blijft per kant ten minste 0,2 vrij (sl ÷ 2 − 0,3, bij elke p)");
+  });
   it("V624: akkoord bij STOP 1, de uitwerking voorlopig; ZN4, V530, V603 en de stand 0.9.6 noemen haar; O-096-34 is opgelost", () => {
     expect(cellen("V624")[2]).toMatch(/^Stap F; akkoord bij STOP 1; vraag 17 \(V530\); de uitwerking voorlopig\. /);
     expect([cellen("V624")[3], cellen("V624")[4]]).toEqual(["2 tekens; 32; 2; 11,1", "ZN3, ZN4, V530, V603, 25.2.3"]);

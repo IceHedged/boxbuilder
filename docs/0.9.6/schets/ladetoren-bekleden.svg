@@ -61,8 +61,8 @@
 <polyline points="639.4,460.2 639.4,365.0 674.6,365.0 674.6,281.0" fill="none" stroke="#75614a" stroke-width="7" stroke-linejoin="round" stroke-linecap="butt"/>
 </g>
 <circle cx="655" cy="361" r="128" fill="none" stroke="#3d3a35" stroke-width="2.5"/>
-<text x="683.8" y="305.0" font-size="19" text-anchor="start" fill="#222" stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">midden-</text>
-<text x="683.8" y="325.0" font-size="19" text-anchor="start" fill="#222" stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">deel</text>
+<text x="687.8" y="314.6" font-size="19" text-anchor="start" fill="#222" stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">midden-</text>
+<text x="687.8" y="334.6" font-size="19" text-anchor="start" fill="#222" stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">deel</text>
 <text x="585.4" y="436.2" font-size="19" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">romp</text>
 <text x="655.0" y="514.0" font-size="21" text-anchor="middle" fill="#6b665f">de hoek, van boven</text>
 <text x="28.0" y="626.0" font-size="25" text-anchor="start" fill="#222">Lijm eerst het linnen: per romp een strook binnen (10 mm</text>
@@ -77,9 +77,9 @@
 <polygon points="321.7,1070.4 370.0,1042.5 370.0,1040.6 321.7,1068.5" fill="#7ba3bd" stroke="#3d3a35" stroke-width="1.2" stroke-linejoin="round"/>
 <polygon points="234.3,964.1 366.8,1040.6 366.8,919.7 234.3,843.2" fill="#e6dac5" stroke="#3d3a35" stroke-width="1.2" stroke-linejoin="round"/>
 <polygon points="187.6,991.1 234.3,964.1 234.3,843.2 187.6,870.2" fill="#bfb6a3" stroke="#3d3a35" stroke-width="1.2" stroke-linejoin="round"/>
-<polygon points="198.1,985.0 234.3,964.1 234.3,843.2 198.1,864.1" fill="#dccfb8" stroke="#3d3a35" stroke-width="1.2" stroke-linejoin="round"/>
 <polygon points="187.6,991.1 320.1,1067.6 330.6,1061.5 198.1,985.0" fill="#a9c8dc" stroke="#3d3a35" stroke-width="0.8" stroke-linejoin="round"/>
 <polygon points="187.6,991.1 195.7,986.4 195.7,865.5 187.6,870.2" fill="url(#linnen)" stroke="#3d3a35" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="189.2,990.1 234.3,964.1 234.3,843.2 189.2,869.2" fill="#dccfb8" stroke="#3d3a35" stroke-width="1.2" stroke-linejoin="round"/>
 <polygon points="186.0,990.1 187.6,991.1 187.6,870.2 186.0,869.2" fill="#8fb4cc" stroke="#3d3a35" stroke-width="1.2" stroke-linejoin="round"/>
 <polygon points="320.1,946.7 321.7,947.6 370.0,919.7 368.4,918.8" fill="#a9c8dc" stroke="#3d3a35" stroke-width="1.2" stroke-linejoin="round"/>
 <polygon points="320.1,1067.6 321.7,1068.5 321.7,947.6 320.1,946.7" fill="#8fb4cc" stroke="#3d3a35" stroke-width="1.2" stroke-linejoin="round"/>
@@ -122,16 +122,16 @@
 <polyline points="555.8,950.6 651.4,950.6 651.4,855.0" fill="none" stroke="#75614a" stroke-width="7" stroke-linejoin="round" stroke-linecap="butt"/>
 <polyline points="639.4,1034.2 639.4,939.0 674.6,939.0 674.6,855.0" fill="none" stroke="#75614a" stroke-width="7" stroke-linejoin="round" stroke-linecap="butt"/>
 <polyline points="644.6,935.0 644.6,852.6 651.4,847.0 651.4,775.0" fill="none" stroke="#3f86b0" stroke-width="6" stroke-linejoin="round"/>
-<polyline points="674.6,831.0 674.6,775.0" fill="none" stroke="#c9a56a" stroke-width="6" stroke-linejoin="round"/>
+<polyline points="681.0,919.0 681.0,851.8 674.6,845.4 674.6,775.0" fill="none" stroke="#c9a56a" stroke-width="6" stroke-linejoin="round"/>
 </g>
 <circle cx="655" cy="935" r="128" fill="none" stroke="#3d3a35" stroke-width="2.5"/>
-<text x="683.8" y="879.0" font-size="19" text-anchor="start" fill="#222" stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">midden-</text>
-<text x="683.8" y="899.0" font-size="19" text-anchor="start" fill="#222" stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">deel</text>
+<text x="687.8" y="888.6" font-size="19" text-anchor="start" fill="#222" stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">midden-</text>
+<text x="687.8" y="908.6" font-size="19" text-anchor="start" fill="#222" stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">deel</text>
 <text x="585.4" y="1010.2" font-size="19" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">romp</text>
 <text x="655.0" y="1088.0" font-size="21" text-anchor="middle" fill="#6b665f">de hoek, van boven</text>
 <text x="28.0" y="1200.0" font-size="25" text-anchor="start" fill="#222">Bekleed het middendeel: eerst buiten, dan binnen.</text>
-<text x="28.0" y="1233.0" font-size="25" text-anchor="start" fill="#222">Binnen stopt het papier vóór het linnen. De rompen</text>
-<text x="28.0" y="1266.0" font-size="25" text-anchor="start" fill="#222">hangen er al aan en blijven nog kaal.</text>
+<text x="28.0" y="1233.0" font-size="25" text-anchor="start" fill="#222">Binnen gaat het papier over het linnen, tot 2 mm van de</text>
+<text x="28.0" y="1266.0" font-size="25" text-anchor="start" fill="#222">rand. De rompen hangen er al aan en blijven nog kaal.</text>
 <line x1="24" y1="1298" x2="776" y2="1298" stroke="#cfc9bf" stroke-width="1.5"/>
 <circle cx="50" cy="1335" r="25" fill="#d2462b"/>
 <text x="50.0" y="1345.0" font-size="30" text-anchor="middle" fill="#fff" font-weight="bold">3</text>
@@ -167,13 +167,13 @@
 <polyline points="555.8,1524.6 651.4,1524.6 651.4,1429.0" fill="none" stroke="#75614a" stroke-width="7" stroke-linejoin="round" stroke-linecap="butt"/>
 <polyline points="639.4,1608.2 639.4,1513.0 674.6,1513.0 674.6,1429.0" fill="none" stroke="#75614a" stroke-width="7" stroke-linejoin="round" stroke-linecap="butt"/>
 <polyline points="644.6,1509.0 644.6,1426.6 651.4,1421.0 651.4,1349.0" fill="none" stroke="#3f86b0" stroke-width="6" stroke-linejoin="round"/>
-<polyline points="674.6,1405.0 674.6,1349.0" fill="none" stroke="#c9a56a" stroke-width="6" stroke-linejoin="round"/>
+<polyline points="681.0,1493.0 681.0,1425.8 674.6,1419.4 674.6,1349.0" fill="none" stroke="#c9a56a" stroke-width="6" stroke-linejoin="round"/>
 <polyline points="495.0,1524.6 549.4,1524.6 554.2,1517.8 635.8,1517.8" fill="none" stroke="#d2462b" stroke-width="7" stroke-linejoin="round"/>
 <polyline points="646.2,1528.2 646.2,1609.8 639.4,1614.6 639.4,1669.0" fill="none" stroke="#d2462b" stroke-width="7" stroke-linejoin="round"/>
 </g>
 <circle cx="655" cy="1509" r="128" fill="none" stroke="#3d3a35" stroke-width="2.5"/>
-<text x="683.8" y="1453.0" font-size="19" text-anchor="start" fill="#222" stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">midden-</text>
-<text x="683.8" y="1473.0" font-size="19" text-anchor="start" fill="#222" stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">deel</text>
+<text x="687.8" y="1462.6" font-size="19" text-anchor="start" fill="#222" stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">midden-</text>
+<text x="687.8" y="1482.6" font-size="19" text-anchor="start" fill="#222" stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">deel</text>
 <text x="585.4" y="1584.2" font-size="19" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">romp</text>
 <text x="565.0" y="1506.0" font-size="22" text-anchor="middle" fill="#d2462b" font-weight="bold" stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">vel 1</text>
 <text x="682.0" y="1597.0" font-size="22" text-anchor="middle" fill="#d2462b" font-weight="bold" stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">vel 2</text>
@@ -260,9 +260,9 @@
 <polygon points="425.4,2898.4 483.6,2864.8 483.6,2862.5 425.4,2896.1" fill="#7ba3bd" stroke="#3d3a35" stroke-width="1.2" stroke-linejoin="round"/>
 <polygon points="320.2,2770.4 479.7,2862.5 479.7,2716.9 320.2,2624.8" fill="#e6dac5" stroke="#3d3a35" stroke-width="1.2" stroke-linejoin="round"/>
 <polygon points="263.9,2802.9 320.2,2770.4 320.2,2624.8 263.9,2657.3" fill="#bfb6a3" stroke="#3d3a35" stroke-width="1.2" stroke-linejoin="round"/>
-<polygon points="276.5,2795.6 320.2,2770.4 320.2,2624.8 276.5,2650.0" fill="#dccfb8" stroke="#3d3a35" stroke-width="1.2" stroke-linejoin="round"/>
 <polygon points="263.9,2802.9 423.5,2895.0 436.1,2887.7 276.5,2795.6" fill="#a9c8dc" stroke="#3d3a35" stroke-width="0.8" stroke-linejoin="round"/>
 <polygon points="263.9,2802.9 273.6,2797.3 273.6,2651.7 263.9,2657.3" fill="url(#linnen)" stroke="#3d3a35" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="265.9,2801.8 320.2,2770.4 320.2,2624.8 265.9,2656.2" fill="#dccfb8" stroke="#3d3a35" stroke-width="1.2" stroke-linejoin="round"/>
 <polygon points="262.0,2801.8 263.9,2802.9 263.9,2657.3 262.0,2656.2" fill="#8fb4cc" stroke="#3d3a35" stroke-width="1.2" stroke-linejoin="round"/>
 <polygon points="423.5,2749.4 425.4,2750.5 483.6,2716.9 481.7,2715.8" fill="#a9c8dc" stroke="#3d3a35" stroke-width="1.2" stroke-linejoin="round"/>
 <polygon points="423.5,2895.0 425.4,2896.1 425.4,2750.5 423.5,2749.4" fill="#8fb4cc" stroke="#3d3a35" stroke-width="1.2" stroke-linejoin="round"/>

@@ -144,6 +144,17 @@ export interface VlakExtra {
    * omslag aan de bovenrand.
    */
   scharnierBoven?: "wandC";
+  /**
+   * 27.31, LO1, V625 (0.9.6; N49, N54): de korte wanden van een binnenkruis met linnen langs hun open rand: het
+   * binnenpapier dekt daar het linnen, tot 2 van de rand (`armTotScharnier`). `kanten` = de armen van het kruis, `platen` =
+   * de platen van die wanden (bij een vierkante bodem past het kruis anders ook een kwart gedraaid).
+   */
+  totScharnier?: { kanten: readonly ("links" | "rechts")[]; platen: readonly string[] };
+  /**
+   * 27.31, LO1, V597, V626 (0.9.6): de platen waarvan de voorrand onder de binnenstrook van dit scharnier ligt: daar is
+   * linnen te zien, geen papier (het buitenvel heeft er geen omslag, N54).
+   */
+  linnenVoorrand?: readonly string[];
   /** F5: welke 3D-blokken welke wand zijn (lengte langs x voor achter en voor, langs z voor links en rechts). */
   wanden?: { achter: string; voor: string; links: string; rechts: string };
   /** H2 punt 5: dekselbak met 3 wanden, kruis zonder arm aan de open kant. */

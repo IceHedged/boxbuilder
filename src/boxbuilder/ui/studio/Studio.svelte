@@ -8,6 +8,7 @@
   import { matenOpRomp } from "../../kern/modulair/romp-bediening";
   import { ladetorenKeuze, MIDDEN_LADE } from "../../kern/modulair/ladetoren";
   import { schuiven, type Schuif } from "../../kern/modulair/schuiven";
+  import { linnenRanden, maanRanden, metMaanRanden } from "../../kern/modulair/maanrand";
   import { metVullingKleuren } from "../../drie-d/vulling";
   import { botsingVan, rodeDelen } from "../../kern/botsing";
   import { scharnierHoeken } from "../../kern/ruimte";
@@ -286,6 +287,11 @@
         uit[blok] ??= {};
         for (const i of set) uit[blok]![i] = waarde;
       }
+      // H27.31, LO1, V625: ook de randen van een ladefront met een halve maan (alleen de ladetoren, G22)
+      const vlak = metMaanRanden(staat.ontwerp) ? vlakken.find((v) => v.id === id) : undefined;
+      if (vlak) for (const [blok, randen] of maanRanden(vlak, blokken)) for (const i of randen) (uit[blok] ??= {})[i] ??= waarde;
+      // V626: de voorrand van de zijwanden van het middendeel: het linnen van het scharnier
+      if (vlak) for (const [blok, randen] of linnenRanden(vlak, blokken)) for (const i of randen) (uit[blok] ??= {})[i] = waarde;
     }
     // H27.31, SI1 (stap D, V581): de vulling ligt onder het buitenpapier: geen kale plaat op het deksel
     return metVullingKleuren(blokken, uit);

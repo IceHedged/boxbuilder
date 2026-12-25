@@ -3,6 +3,7 @@
 // papier van v; na een scharnierstap zijn de stroken linnen; na de sluitingstap bestaan pen, lus en lipje. Geen DOM.
 import { GROEP_FOLIE } from "../modulair/module/venster";
 import { GROEP_VULLING } from "../modulair/module/klep";
+import { linnenRanden, maanRanden, metMaanRanden } from "../modulair/maanrand";
 import { GROEP_VOETJE } from "../modulair/sier";
 import { GROEP_ACRYL } from "../modulair/module/acrylspiegel";
 import { GROEP_KNOP, GROEP_LIPJE, GROEP_LUS } from "../modulair/modules";
@@ -93,6 +94,10 @@ export function werkstukStaat(o: Ontwerp, r: TemplateResultaat, stappen: HStap[]
         const p = soortVan.get(rol);
         if (b) for (const v of vlakkenVan(b)) materiaal.set(sleutel(id, v.index), { soort: "linnen", rol, kleur: p?.kleur ?? "#9c8f7a", vlak: sch?.vlak ?? "", stap: s.nummer });
       }
+      // H27.31, LO1, V626: de binnenstrook loopt ook over de voorrand van de zijwanden van het middendeel (ladetoren)
+      const lv = sch?.zijde === "binnen" ? perVlak.get(sch.vlak ?? "") : undefined;
+      const lrol = lv && papierVan[lv.id];
+      if (lv && lrol) for (const [blok, randen] of linnenRanden(lv, alle)) if (sch!.platen.includes(blok)) for (const i of randen) materiaal.set(sleutel(blok, i), { soort: "linnen", rol: lrol, kleur: soortVan.get(lrol)?.kleur ?? "#9c8f7a", vlak: lv.id, stap: s.nummer });
     }
     // WS2: na de sluitingstap bestaan pen, lus en lipje; na de lusjestap de lusjes
     if (s.sluiting) for (const id of sluiting) blokken.add(id);
@@ -130,6 +135,10 @@ export function werkstukStaat(o: Ontwerp, r: TemplateResultaat, stappen: HStap[]
       if (v && rol && p) {
         for (const [blok, set] of vlakIndexen(v, alle)) {
           for (const i of set) materiaal.set(sleutel(blok, i), { soort: p.soort === "linnen" ? "linnen" : "papier", rol, kleur: p.kleur, vlak: v.id, stap: s.nummer });
+        }
+        // H27.31, LO1, V625: het buitenvel van een ladefront met een halve maan slaat ook om de randen en de boog (ladetoren)
+        if (metMaanRanden(o)) for (const [blok, randen] of maanRanden(v, alle)) for (const i of randen) {
+          if (!materiaal.has(sleutel(blok, i))) materiaal.set(sleutel(blok, i), { soort: p.soort === "linnen" ? "linnen" : "papier", rol, kleur: p.kleur, vlak: v.id, stap: s.nummer });
         }
         // H27.31, SI1, V608 (0.9.6, stap E): de vulling op de plaat zit na het bovenvel onder dat papier
         if (v.extra?.vulling ?? v.extra?.plaat?.vulling) for (const b of alle) {

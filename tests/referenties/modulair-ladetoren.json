@@ -677,7 +677,7 @@
       "naam": "ladeplank.5"
      },
      {
-      "b": 276,
+      "b": 298,
       "h": 220,
       "laag": "midden.binnen",
       "label": "P45",
@@ -1359,7 +1359,7 @@
      },
      "delen": {
       "rest": ["NA", "NB1", "NB2", "NC1", "NC2", "B1-NC1.buiten:NC1", "C2-NC1.binnen:NC1", "rompRechts~B1-NC2.buiten:NC2", "rompRechts~C1-NC2.binnen:NC2", "A", "B1", "C1", "C2", "B1-NC1.buiten:B1", "C2-NC1.binnen:C2", "rompRechts~A", "rompRechts~B1", "rompRechts~C1", "rompRechts~C2", "rompRechts~B1-NC2.buiten:rompRechts~B1", "rompRechts~C1-NC2.binnen:rompRechts~C1"],
-      "geest": ["NB1", "NC2", "rompRechts~A", "rompRechts~B1"]
+      "geest": ["NC2", "rompRechts~A", "rompRechts~B1"]
      }
     },
     {
@@ -2733,7 +2733,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "261022254adf80b3",
+  "hash": "533dc087b2e73195",
   "stappen": 29,
   "beelden": 130,
   "fouten": []

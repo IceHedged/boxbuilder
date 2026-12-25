@@ -21,7 +21,7 @@ const KRUIS = 4;
 /** De afstand waarop een arm of een splitpen voor de wand hangt. */
 const VOOR = 25;
 /** De afstand waarop een losse splitpen voor de arm hangt (de arm hangt er al). */
-const VOOR_PEN = 30;
+const VOOR_PEN = 60;
 /** V624: de afstand waarop de splitpen los voor een arm hangt die zelf nog voor de wand hangt: ruim naast de stip en de pijl. */
 const VOOR_ARM_PEN = 60;
 
@@ -247,6 +247,13 @@ export function zwenkSamen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dich
     // ZN4, V624: de arm draait om deze punten: op de doos het gat in elke arm die komt, op de bakken de plaats van elke pen
     // en de pennen die al vastzitten. De pen die nog onderweg is, hangt er los voor, zonder stip en met zijn naam
     b.draaipunten = draaipunten(opDoos ? verplaats(pennen, maal(n, VOOR)) : [...alVast, ...pennen], naar);
+    // V626: de loep toont één losse pen met zijn stip en zijn pijl (de pen die op papier het meest rechts ligt), niet vier
+    // losse pennen naast de stip van een andere arm
+    if (!opDoos) {
+      const pen1 = [...pennen].sort((p, q) => (middenVan([q])[0] - middenVan([p])[0]) * naar)[0]!;
+      b.loepDelen = [pen1.id];
+      b.loepPunten = draaipunten([pen1], naar);
+    }
     if (opDoos) b.namen = [{ blokken: pennen.map((x) => x.id), rol: "splitpen" }];
     else b.actieNaam = { sleutel: pen };
     b.doel = wand.flatMap((w) => { const index = zijvlakMet(w, n); return index === undefined ? [] : [{ blok: w.id, index }]; });
@@ -254,7 +261,7 @@ export function zwenkSamen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dich
     for (const q of pennen) {
       const m = middenVan([q]);
       // (op de doos gaat de pen eerst in het gat van zijn arm)
-      b.pijlen.push({ soort: "recht", van: plus(m, maal(n, opDoos ? VOOR + VOOR_ARM_PEN : VER + 12)), naar: opDoos ? plus(m, maal(n, VOOR)) : m, vast: "eind" });
+      b.pijlen.push({ soort: "recht", van: plus(m, maal(n, opDoos ? VOOR + VOOR_ARM_PEN : VER)), naar: opDoos ? plus(m, maal(n, VOOR)) : m, vast: "eind" });
     }
   }
   // (c) ZN3: binnen de benen plat
@@ -270,6 +277,8 @@ export function zwenkSamen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dich
     });
     binnen.actieNaam = { sleutel: pen };
     binnen.vanBinnen = true;
+    // V626: elk paar benen is te zien, ook een smal paar in de hoek achter een zijwand (splitpen 2)
+    binnen.elkDeelInZicht = true;
     binnen.inBak = true;
     // (de lezer kijkt over de voorste wand heen op de binnenkant van de wand erachter)
     binnen.kijkOp = [0, 0, -naar];

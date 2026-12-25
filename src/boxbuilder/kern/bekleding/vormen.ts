@@ -450,12 +450,23 @@ export function binnenKruisMetArmen(Hi: number, o: number): boolean {
   return Hi - o + 2 >= ARM_MINIMUM;
 }
 
+/** 27.31, LO1, V625 (0.9.6; BB9, BK3): zo ver blijft het binnenpapier van een wand met een scharnier van de rand (zoals elke spiegel). */
+export const RAND_SCHARNIER = 2;
+
+/**
+ * 27.31, LO1, V625 (0.9.6): de arm van het binnenkruis op een wand met linnen langs de open rand. Daar is geen omslag van
+ * het buitenvel om over te vallen (N54, V597); het papier dekt het linnen (N49: onder het papier) tot 2 van de rand.
+ */
+export const armTotScharnier = (Hi: number): number => Hi - RAND_SCHARNIER;
+
 /** H2 punt 5, LC4: een kant van het binnenkruis (een arm). */
 export type ArmKant = "achter" | "voor" | "links" | "rechts";
 
 /**
  * H15.3 binnen-kruis: bodem Li × Wi + 4 armen Hi − o + 2 hoog (2 mm over de omslag, zoals H4), lange
  * armen met zijflap, geen omslag. H2 punt 5: zonder arm aan de open kant (dekselbak O3).
+ * 27.31, LO1, V625 (0.9.6): `totScharnier` = de korte wanden met linnen langs hun open rand (geen omslag, N54): die arm
+ * loopt over het linnen door tot `RAND_SCHARNIER` van die rand (`armTotScharnier`).
  */
 export function binnenKruis(
   laag: Laag,
@@ -466,9 +477,14 @@ export function binnenKruis(
   f: number,
   zonderArm?: ArmKant | readonly ArmKant[],
   snede?: { openingen: readonly Opening[]; t: number },
+  totScharnier?: readonly ("links" | "rechts")[],
 ): Uitslagdeel {
   // H15.3 (besluit 2 december 2026): arm lager dan 3 → alleen de bodem; de omslag van het buitenvel dekt de wand
-  if (!binnenKruisMetArmen(Hi, o)) return vlakDeel(laag, "binnenkruis", Li, Wi, [], "y");
+  if (!binnenKruisMetArmen(Hi, o)) {
+    // LO1, V625: op een wand met het scharnier is er geen omslag die de wand dekt: alleen daar een arm
+    if (totScharnier?.length) return binnenKruis(laag, Li, Wi, Hi, 0, f, (["achter", "voor", "links", "rechts"] as const).filter((k) => !totScharnier.some((x) => x === k)), undefined, totScharnier);
+    return vlakDeel(laag, "binnenkruis", Li, Wi, [], "y");
+  }
   const m: Maat = { Ho: Hi - o + 2, t: 0, o: 0, f, omslag: false };
   // LC4 (bouwplan 0.8.6): een of meer open kanten (twee lades: links en rechts)
   const open = new Set<ArmKant>(zonderArm === undefined ? [] : typeof zonderArm === "string" ? [zonderArm] : zonderArm);
@@ -476,7 +492,7 @@ export function binnenKruis(
   // V93 (stap I): een gedeeltelijke opening in een wand met een arm: na het drogen gelijk met de rand afsnijden. Het kruis
   // met vier armen begint bij (0, 0) (de arm links en de arm achter), dus deze lijnen hoeven niet te verschuiven.
   const sneden = snede ? kruisSneden(A, Li, Wi, snede.openingen.filter((x) => !open.has(x.wand as ArmKant)), snede.t) : [];
-  if (open.size === 0) {
+  if (open.size === 0 && !totScharnier?.length) {
     const k = bouwKruis(laag, Li, Wi, m);
     return { ...k, naam: "binnenkruis", naDrogenSnijden: [...k.naDrogenSnijden, ...sneden] };
   }
@@ -488,9 +504,11 @@ export function binnenKruis(
     { kant: "voor", oorsprong: { x: A + Li, y: A + Wi }, eu: { x: -1, y: 0 }, ev: { x: 0, y: 1 }, w: Li, ...(!open.has("rechts") ? { flapLinks: "voor-rechts" as const } : {}), ...(!open.has("links") ? { flapRechts: "voor-links" as const } : {}) },
     { kant: "links", oorsprong: { x: A, y: A + Wi }, eu: { x: 0, y: -1 }, ev: { x: -1, y: 0 }, w: Wi },
   ];
+  // LO1, V625: de maat van een arm: de arm op een wand met het scharnier is langer (die arm heeft geen zijflap)
+  const mVan = (a: { kant: ArmKant }): Maat => (totScharnier?.some((k) => k === a.kant) ? { ...m, Ho: armTotScharnier(Hi) } : m);
   // de volgorde begint na de open kant (H2 punt 5: dekselbak O3 zonder arm achter: rechts, voor, links)
   const i0 = alle.findIndex((a) => open.has(a.kant));
-  const armen = [1, 2, 3].map((k) => alle[(i0 + k) % 4]!).filter((a) => !open.has(a.kant));
+  const armen = [1, 2, 3, 4].map((k) => alle[(i0 + k) % 4]!).filter((a) => !open.has(a.kant));
   const hoeken = [{ x: A, y: A }, { x: A + Li, y: A }, { x: A + Li, y: A + Wi }, { x: A, y: A + Wi }];
   const ribVan = (a: (typeof alle)[number]) => {
     const i = alle.indexOf(a);
@@ -505,14 +523,14 @@ export function binnenKruis(
     contour: zonderDubbel(
       [1, 2, 3, 4].flatMap((k) => {
         const i = (i0 + k) % 4;
-        if (!open.has(alle[i]!.kant)) return armOmtrek(alle[i]!, m);
+        if (!open.has(alle[i]!.kant)) return armOmtrek(alle[i]!, mVan(alle[i]!));
         return open.has(alle[(i + 1) % 4]!.kant) ? [hoeken[(i + 1) % 4]!] : [];
       }),
     ),
-    vouwlijnen: [...armen.map(ribVan), ...armen.flatMap((a) => armVouwen(a, m))],
-    hulpvouwen: armen.flatMap((a) => armHulpvouwen(a, m)),
+    vouwlijnen: [...armen.map(ribVan), ...armen.flatMap((a) => armVouwen(a, mVan(a)))],
+    hulpvouwen: armen.flatMap((a) => armHulpvouwen(a, mVan(a))),
     naDrogenSnijden: sneden,
-    flappen: armen.flatMap((a) => armFlappen(a, m)),
+    flappen: armen.flatMap((a) => armFlappen(a, mVan(a))),
     looprichting: "y",
     // HS5 (bouwplan 0.8.7, V95): het vel begint op de bodem. Zonder arm aan een kant ligt het midden van het vel niet
     // meer in de bodem als een arm langer is dan de halve bodem (een smalle, hoge bak): de uitslag noemt de bodem.

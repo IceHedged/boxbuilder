@@ -64,8 +64,9 @@ def midden(i,af):
     i.xz(58,2,166.5,2,132,n[1])
     i.yz(2,0,58,2,132,KART[2])
     if af:
-        i.yz(2,13,58,2,132,BIN[2]); i.xy(2,2,166.5,0,13,BL[0],w=.8)
+        i.xy(2,2,166.5,0,13,BL[0],w=.8)
     i.yz(2,0,10,2,132,LIN)
+    if af: i.yz(2,2,58,2,132,BIN[2])   # V625: het binnenpapier over het linnen, tot 2 van de voorrand
     i.xz(0,0,2,2,132,b[1])
     i.blok(166.5,168.5,0,60,2,132,b)
     i.blok(0,168.5,0,60,132,134,b)
@@ -91,12 +92,12 @@ def hoek(cx,cy,midpap=False,vellen=False):
     L([q(-g+.45,-g-10),q(-g+.45,-.5),q(2.45,-.5),q(2.45,10)],lin,7,S)      # binnenstrook
     pb="#3f86b0"
     if midpap:
-        L([q(-1.3,0),q(-1.3,10.3),q(-.45,11),q(-.45,20)],pb,6); L([q(2.45,13),q(2.45,20)],"#c9a56a",6)
+        L([q(-1.3,0),q(-1.3,10.3),q(-.45,11),q(-.45,20)],pb,6); L([q(3.25,2),q(3.25,10.4),q(2.45,11.2),q(2.45,20)],"#c9a56a",6)   # V625: over het linnen, tot 2 van de rand
     if vellen:
         L([q(-20,-g+.45),q(-g-10.8,-g+.45),q(-g-10.2,-g+1.3),q(-g,-g+1.3)],ROOD,7)
         L([q(-g+1.3,-g),q(-g+1.3,-g-10.2),q(-g+.45,-g-10.8),q(-g+.45,-20)],ROOD,7)
     d.append('</g>'); d.append(f'<circle cx="{cx}" cy="{cy}" r="{R}" fill="none" stroke="{RAND}" stroke-width="2.5"/>')
-    T(cx+3.6*k,cy-7*k,"midden-",19,k="#222",halo=True); T(cx+3.6*k,cy-4.5*k,"deel",19,halo=True)
+    T(cx+4.1*k,cy-5.8*k,"midden-",19,k="#222",halo=True); T(cx+4.1*k,cy-3.3*k,"deel",19,halo=True)
     T(cx-8.7*k,cy+9.4*k,"romp",19,"middle",halo=True)
     return q
 def kop(y,nr,t):
@@ -122,7 +123,7 @@ uitleg(y+430,["Lijm eerst het linnen: per romp een strook binnen (10 mm","op elk
 y=770; kop(y,2,"Het middendeel helemaal af")
 toren(Iso(186,y+222,.93),True,"kaal")
 hoek(655,y+165,True); T(655,y+318,"de hoek, van boven",21,"middle",GRIJS)
-uitleg(y+430,["Bekleed het middendeel: eerst buiten, dan binnen.","Binnen stopt het papier vóór het linnen. De rompen","hangen er al aan en blijven nog kaal."])
+uitleg(y+430,["Bekleed het middendeel: eerst buiten, dan binnen.","Binnen gaat het papier over het linnen, tot 2 mm van de","rand. De rompen hangen er al aan en blijven nog kaal."])
 # 3
 y=1344; kop(y,3,"De romp van buiten bekleden")
 i=Iso(170,y+246,1.32,True)

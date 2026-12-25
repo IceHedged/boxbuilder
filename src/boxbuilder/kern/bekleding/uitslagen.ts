@@ -14,6 +14,7 @@ import { vlakIdsVan as vlakIds } from "./toewijzing";
 import {
   binnenKruis,
   binnenKruisMetArmen,
+  armTotScharnier,
   binnenscharnier,
   opleg,
   plaatMetOmslag,
@@ -197,14 +198,14 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
       const maten = lades && lades.length > 1 ? lades.map((l) => ({ Li: l.lengte, Wi: l.diepte, Hi: l.hoogte })) : [{ Li: v.maat.Lo, Wi: v.maat.Wo, Hi: v.maat.Ho }];
       const delen = maten.map((m, i) => {
         // V93 (stap I): de gedeeltelijke openingen van de doos (niet bij een kruis per lade)
-        const u0 = binnenKruis(laag, m.Li, m.Wi, m.Hi, o, f, v.extra?.zonderArm, v.openingen?.length && maten.length === 1 ? { openingen: v.openingen, t } : undefined);
+        const u0 = binnenKruis(laag, m.Li, m.Wi, m.Hi, o, f, v.extra?.zonderArm, v.openingen?.length && maten.length === 1 ? { openingen: v.openingen, t } : undefined, v.extra?.totScharnier?.kanten);
         const armen = binnenKruisMetArmen(m.Hi, o);
         // H27.27, SPI2, V385 (0.9.4): het venster voor de acrylspiegel in de bodem van het binnenvel van het deksel F (de
         // bodem ligt op A … A + Li × A … A + Wi; de voorrand onder, zoals de arm voor), vooraf uitgesneden
         const sg = maten.length === 1 && !v.extra?.zonderArm ? v.extra?.spiegelGat : undefined;
         const A = armen ? m.Hi - o + 2 : 0;
         const u = sg ? { ...u0, sneden: [...(u0.sneden ?? []), ...omtrekSneden(sg.omtrek, (x, y) => [A + x, A + m.Wi - y])] } : u0;
-        const hoeken = v.extra?.zonderArm || !armen ? undefined : vrijeHoekenKruis(m.Li, m.Wi, { Ho: m.Hi - o + 2, t: 0, o: 0, f, omslag: false });
+        const hoeken = v.extra?.zonderArm || !armen ? undefined : vrijeHoekenKruis(m.Li, m.Wi, { Ho: m.Hi - o + 2, t: 0, o: 0, f, omslag: false }, v.extra?.totScharnier ? armTotScharnier(m.Hi) : undefined);
         // BR1, N56: het kruis van lade i komt in lade i (een lade met een eigen hoogte heeft een eigen vel)
         const doel = lades && lades.length > 1 ? lades[i]?.blokken : undefined;
         return { ...alsDeel(laag, u, maten.length > 1 ? `kruis (${i + 1})` : "kruis", hoeken), ...(doel ? { doel } : {}) };

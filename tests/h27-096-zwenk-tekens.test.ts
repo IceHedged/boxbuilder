@@ -78,13 +78,15 @@ describe("ZN4, V624: de stip met de ring op elk draaipunt", () => {
       expect(b.loep, b.id).toBeDefined();
       const tekst = beeldSvg(b, tekenInstelling(m, tk, kader));
       const loep = tekst.slice(tekst.indexOf('data-loep="'));
-      expect(tel(loep, /data-draaipunt="1"/g), b.id).toBeGreaterThanOrEqual(4);
+      expect(tel(loep, /data-draaipunt="1"/g), b.id).toBeGreaterThanOrEqual(2); // (V626: de stip van de pen in de loep en van de arm ernaast)
       expect(tel(tekst, /data-draaipunt="1"/g) - tel(loep, /data-draaipunt="1"/g), b.id).toBe(8);
     }
   });
   it("de tekening zet elke stip op haar plaats; een pijl die er eindigt, raakt de ring niet", () => {
     const b = met("samen.bakkenOpArmen", "beeld.zwenkPenBak");
-    const tekst = svg(b);
+    // (het beeld zelf, zonder de loep van V626)
+    const heel = svg(b);
+    const tekst = heel.slice(0, heel.indexOf('data-loep="'));
     expect(tel(tekst, /data-draaipunt="1"/g)).toBe(8);
     expect(tel(svg(met("samen.bakkenOpArmen", "beeld.zwenkDicht")), /data-draaipunt="1"/g)).toBe(0);
     const ringen = [...tekst.matchAll(/data-draaipunt="1"><circle cx="([\d.-]+)" cy="([\d.-]+)"/g)].map((m) => [Number(m[1]), Number(m[2])]);

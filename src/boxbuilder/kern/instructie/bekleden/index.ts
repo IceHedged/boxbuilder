@@ -571,7 +571,9 @@ export function bekleden(c: ReceptContext): Beeld[] {
       // V620 (0.9.6, stap F; BR4): het vel om een driehoek van de basis toren past gespiegeld bijna even goed (een vierkante
       // toren: twee gelijke rechte zijden). Dan ligt de lijmkant van het karton af, en keerde het recept de helft op haar kop,
       // met het vel erbovenop. De stand met de lijmkant op het karton telt. V622: ook binnen (het vel op de binnenkant van DD)
-      : soort === "polygoon" && inLagen(c.o) ? (g: Geplaatst[]) => lijmkantNaast(g, kartonE) : undefined;
+      : soort === "polygoon" && inLagen(c.o) ? (g: Geplaatst[]) => lijmkantNaast(g, kartonE)
+      // LO1, V625 (0.9.6): het binnenvel van het middendeel: de twee lange armen liggen op de wanden met het linnen
+      : v.extra?.totScharnier ? (g: Geplaatst[]) => naastScharnier(g, kartonE, v.extra!.totScharnier!.platen) : undefined;
     let g0 = vouw(u, kartonE, opDoel(vrij()), soort, c.t, kies, voorkeuren[0], opWanden, mis);
     // V622 (0.9.6, stap F; BR4, HL8a): van de twee gelijke vellen van een helft (DD onder en boven) is het tweede het spiegelbeeld.
     // Het binnenvel ligt op de andere kant van DD dan het buitenvel: bij twee ongelijke rechte zijden past het eerste vel daar
@@ -1600,6 +1602,19 @@ function boogNaastFront(g0: Geplaatst[], karton: Blok3D[], u: Uitslagdeel, alle:
     }, 0);
   const q = matPunt(wand.gevouwen, lokaal({ x, y }));
   return naast + ([0, 1, 2].every((i) => q[i]! > front.min[i]! - 1.5 && q[i]! < front.max[i]! + 1.5) ? 0 : 1e5);
+}
+
+/**
+ * H27.31, LO1, V625 (0.9.6): het binnenvel van het middendeel heeft links en rechts een langere arm, over het linnen van het
+ * scharnier. Bij een vierkante achterwand past het kruis ook een kwart gedraaid; dan lagen de lange armen op de bodem en het
+ * dak. De x-richting van de uitslag (van arm links naar arm rechts) staat haaks op de wanden `platen`.
+ */
+function naastScharnier(g0: Geplaatst[], karton: Blok3D[], platen: readonly string[]): number {
+  const wand = karton.find((b) => platen.includes(b.id));
+  if (!g0.length || !wand) return 0;
+  const maat = wand.max.map((m, i) => m - wand.min[i]!);
+  const dikte = maat.indexOf(Math.min(...maat));
+  return Math.abs(matRichting(g0[0]!.gevouwen, [1, 0, 0])[dikte]!) > 0.5 ? 0 : 1e5;
 }
 
 /**

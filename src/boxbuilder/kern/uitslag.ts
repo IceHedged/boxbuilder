@@ -494,18 +494,19 @@ export function bouwBand(laag: Laag, Lo: number, Wo: number, m: Maat): Uitslagde
 
 /**
  * H5: vrije hoeken van een kruis (buiten de armen en de zijflappen), voor kleine delen.
- * Coördinaten binnen de omhullende rechthoek van het kruis.
+ * Coördinaten binnen de omhullende rechthoek van het kruis. 27.31, LO1, V625 (0.9.6): `zij` = de lengte van de armen links en
+ * rechts als die langer zijn dan de armen achter en voor (over het linnen van een scharnier).
  */
-export function vrijeHoekenKruis(Lo: number, Wo: number, m: Maat): { x: number; y: number; b: number; h: number }[] {
+export function vrijeHoekenKruis(Lo: number, Wo: number, m: Maat, zij = m.Ho + m.t + m.o): { x: number; y: number; b: number; h: number }[] {
   const A = m.Ho + m.t + m.o;
   const fe = flapbreedte(m);
-  const b = A - fe;
+  const b = zij - fe;
   if (b <= 0) return [];
   return [
     { x: 0, y: 0, b, h: A },
-    { x: A + Lo + fe, y: 0, b, h: A },
+    { x: zij + Lo + fe, y: 0, b, h: A },
     { x: 0, y: A + Wo, b, h: A },
-    { x: A + Lo + fe, y: A + Wo, b, h: A },
+    { x: zij + Lo + fe, y: A + Wo, b, h: A },
   ];
 }
 

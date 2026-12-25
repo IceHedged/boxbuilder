@@ -453,6 +453,36 @@ function snijTotZicht(b: Beeld, overal = false, gedraaid = false): void {
 }
 
 /**
+ * H27.31, ZN3, V626 (0.9.6; KH5a, BC2b): elk actiedeel apart voor ten minste 60 % te zien. BC2b meet de actiedelen samen: van
+ * vier paar benen kan er één helemaal achter een zijwand liggen. De wand die dat paar het meest bedekt, wordt laag afgesneden.
+ */
+function snijPerDeel(b: Beeld): void {
+  let gesneden = false;
+  for (const a of b.delen.filter((d) => d.rol === "actie")) {
+    const meet = () => zichtDeel(veelhoekenVan(b).map((v) => ({ ...v, geest: false })), (v) => v.deel === a.blok.id, b.camera, 360);
+    for (let nu = meet(); nu < 0.6; ) {
+      let beste: { d: BeeldDeel; zicht: number } | undefined;
+      for (const d of b.delen) {
+        if (d.doorsnede || d.rol === "actie" || !kanSnijden(d.blok, true)) continue;
+        const blok = d.blok;
+        d.blok = snijAf(blok);
+        const z = meet();
+        d.blok = blok;
+        if (z > nu + 0.01 && (!beste || z > beste.zicht)) beste = { d, zicht: z };
+      }
+      if (!beste) break;
+      beste.d.vol = beste.d.blok;
+      beste.d.blok = snijAf(beste.d.blok);
+      beste.d.doorsnede = true;
+      beste.d.geest = false;
+      nu = beste.zicht;
+      gesneden = true;
+    }
+  }
+  if (gesneden) snijPapierMee(b);
+}
+
+/**
  * V430 (stap G, O-094-9): zie `pasCameraToe`. Geeft true als het beeld met de nieuwe geesten 60 % haalt; anders blijft
  * het beeld gelijk.
  */
@@ -694,6 +724,8 @@ export function pasCameraToe(m: Beeldmodel): void {
       if (m.template === "modulair") voetDicht(b);
       if (b.snijTotZicht) snijTotZicht(b);
       delete b.snijTotZicht;
+      if (b.elkDeelInZicht) snijPerDeel(b);
+      delete b.elkDeelInZicht;
       if (v94) snijPapierMee(b);
       // KH5a: haalt het beeld met de doorsnede geen 60 %, dan zijn de afgesneden stukken ook doorzichtig
       if (heeftActie(b) && b.delen.some((d) => d.doorsnede) && zichtDeel(veelhoekenVan(b), doelVan(b), b.camera) < 0.6) for (const d of b.delen) if (d.doorsnede) d.geest = true;
@@ -963,7 +995,8 @@ export function zetLoep(b: Beeld): void {
       if (kies.length) {
         // B-3 (bouwplan 0.8.7): de punten van `loepPunten` (de lijm waar het deel heen gaat) horen er ook bij
         const extra = b.loepPunten ?? [];
-        const pts = [...kies.flatMap((v) => v.punten), ...extra].map(projecteer);
+        // (V626: het draaipunt van een splitpen in de kijkruimte, zoals de veelhoeken)
+        const pts = [...kies.flatMap((v) => v.punten), ...(b.draaipunten ? extra.map((p) => matPunt(KIJK_MAT[b.camera], p)) : extra)].map(projecteer);
         klein = Math.min(Math.max(...pts.map((p) => p.x)) - Math.min(...pts.map((p) => p.x)), Math.max(...pts.map((p) => p.y)) - Math.min(...pts.map((p) => p.y)));
         lang = Math.max(Math.max(...pts.map((p) => p.x)) - Math.min(...pts.map((p) => p.x)), Math.max(...pts.map((p) => p.y)) - Math.min(...pts.map((p) => p.y)));
         const eigen = wereld.filter((v) => set.has(v.deel)).flatMap((v) => v.punten);
