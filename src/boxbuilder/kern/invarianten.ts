@@ -2,9 +2,10 @@
 // een `TemplateResultaat` (met het bouwplan van zijn template) en geeft een lijst fouten als tekst; leeg = goed. De
 // invarianten rekenen niets nieuws uit: ze vergelijken wat de kern al weet (blokken, stuklijst, onderdelen, vlakken,
 // bewegingen, buitenmaat). Geen DOM. Alle maten in mm.
+import { blokkenInTweeScharnieren, kb5Van } from "./botsing-baan";
 import { VOUWSOORT } from "./bekleding/vouwreeks";
 import { controleerBotsing } from "./botsing";
-import { doos, kruisMetInkeping, overlapVolume, vast } from "./instructie/geometrie";
+import { doos, kruisMetInkeping, overlapMetDozen, overlapVolume, vast } from "./instructie/geometrie";
 import { alleBlokken, onderdelenVan } from "./onderdelen";
 import { blokMaten, omhulling, schuifMat, transformeer, vormVan, type Blok3D, type Vec3 } from "./ruimte";
 import { dekselMaten, eerstSchuiven, losDeksel, standBij, standVan } from "./stand";
@@ -30,12 +31,30 @@ function kartonVan(r: TemplateResultaat): Blok3D[] {
 }
 
 /**
+ * 27.31, SI1 (0.9.6, V536; V572, voorlopig): "de controles op botsing en buitenmaat rekenen met plaat plus vulling": de
+ * vulling (een blok van papier op de klep, het dekseltje of het deksel F) telt als karton in INV1, INV5 en INV6, bij
+ * elke basis (KB5 telt haar zelf). Niet in INV3: zij staat onder Hulpmiddelen, niet in de kartonstuklijst. Een ontwerp
+ * zonder vulling heeft zo'n blok niet (G22).
+ */
+function metVulling(r: TemplateResultaat): Blok3D[] {
+  return r.blokken.filter((b) => vast(b) || b.code === "vulling");
+}
+
+/** SI1: de vulling beweegt met haar plaat mee (`volgt`): zij komt in het scharnier of de lade van die plaat. Zonder vulling: `r` zelf (G22). */
+function vullingInBeweging(r: TemplateResultaat): TemplateResultaat {
+  const vul = r.blokken.filter((b) => b.code === "vulling" && b.volgt);
+  if (vul.length === 0) return r;
+  const erbij = (ids: string[]) => [...ids, ...vul.filter((v) => ids.includes(v.volgt!) && !ids.includes(v.id)).map((v) => v.id)];
+  return { ...r, ...(r.scharnieren ? { scharnieren: r.scharnieren.map((x) => ({ ...x, blokken: erbij(x.blokken) })) } : {}), ...(r.lades ? { lades: r.lades.map((x) => ({ ...x, blokken: erbij(x.blokken) })) } : {}) };
+}
+
+/**
  * INV1: geen twee kartonblokken overlappen in de dichte stand (meer dan 0,01 mm³). BC3b: twee schotten in een kruis
  * met inkepingen grijpen in elkaar; dat is geen overlap.
  */
 export function inv1(r: TemplateResultaat): string[] {
   const uit: string[] = [];
-  const karton = kartonVan(r);
+  const karton = metVulling(r);
   const dozen = karton.map(doos);
   for (let i = 0; i < karton.length; i++) {
     for (let j = i + 1; j < karton.length; j++) {
@@ -123,7 +142,12 @@ export function inv3(r: TemplateResultaat): string[] {
   }
   for (const [id, delen] of stukken) {
     const h = omhulling(delen);
-    karton.push({ ...delen[0]!, id, min: h.min, max: h.max });
+    // H27.27, VV4, V386: de bolle stukken van een plaat met een vrij gat (`${id}-v…`) zijn samen de rechte plaat
+    if (delen.every((d) => d.id.startsWith(`${id}-v`))) {
+      const { prisma: _p, ...plaat } = delen[0]!;
+      void _p;
+      karton.push({ ...plaat, id, min: h.min, max: h.max });
+    } else karton.push({ ...delen[0]!, id, min: h.min, max: h.max });
   }
   const telling = new Map<number, number>();
   for (const b of karton) {
@@ -169,11 +193,28 @@ function baanFout(actie: Blok3D[], rest: Blok3D[], richting: Vec3, afstand: numb
     for (const a of actie) if (!kruisMetInkeping(a, b) && overlapVolume(a, b) <= INV_OVERLAP) paren.push([a, b]);
   }
   if (paren.length === 0) return undefined;
+  const dozen = new Map(paren.map(([, b]) => [b, doos(b)] as const));
   const n = Math.max(2, Math.ceil(afstand / BAAN_STAP));
   for (let i = 1; i <= n; i++) {
     const d = (afstand * i) / n;
     const m = schuifMat([richting[0] * d, richting[1] * d, richting[2] * d]);
-    for (const [a, b] of paren) if (overlapVolume(transformeer(a, m), b) > INV_OVERLAP) return `${a.id} raakt ${b.id} na ${mm(d)} mm`;
+    // V427: elk blok van de actie één keer per stap verschoven en zijn doos één keer berekend (niet per paar); de dozen
+    // van de rest één keer voor de hele baan. `overlapMetDozen` is `overlapVolume` met die dozen: dezelfde uitkomst,
+    // dezelfde paren in dezelfde volgorde.
+    const verschoven = new Map<Blok3D, [Blok3D, { min: Vec3; max: Vec3 }]>();
+    const naar = (a: Blok3D) => {
+      let v = verschoven.get(a);
+      if (!v) {
+        const t = transformeer(a, m);
+        v = [t, doos(t)];
+        verschoven.set(a, v);
+      }
+      return v;
+    };
+    for (const [a, b] of paren) {
+      const [t, dt] = naar(a);
+      if (overlapMetDozen(t, b, dt, dozen.get(b)!) > INV_OVERLAP) return `${a.id} raakt ${b.id} na ${mm(d)} mm`;
+    }
   }
   return undefined;
 }
@@ -192,11 +233,20 @@ function baanFout(actie: Blok3D[], rest: Blok3D[], richting: Vec3, afstand: numb
  *   losse deksel is dan weg, de kast staat open.
  */
 export function inv5(r: TemplateResultaat): string[] {
+  // 27.31, RP4 (0.9.6, V519): een beweging met fasen (de nieuwe basissen) loopt door KB5: de hele baan in de ruimte. De
+  // oude ontwerpen (zonder fasen) lopen door de code hieronder, zoals vóór 0.9.6 (G22, G23)
+  const baan = kb5Van(r);
+  // RP3, KB1 (V518): elk blok in ten hoogste één scharnier; KB5 rekent per blok met één scharnier
+  if (baan) return [...blokkenInTweeScharnieren(r).map((x) => `KB1: blok ${x.blok} staat in twee scharnieren (${x.scharnieren.join(" en ")})`), ...baan.map((b) => `${b.deel}: ${b.a} en ${b.b} botsen (${mm(b.diep)} mm, bij ${mm(b.bij * 100)} %)`)];
   const uit: string[] = [];
-  const karton = kartonVan(r);
+  // SI1: plaat plus vulling
+  r = vullingInBeweging(r);
+  const karton = metVulling(r);
   const open = standBij(r, 1);
   const lades = r.lades ?? [];
   const losIds = new Set(losDeksel(r));
+  // SI1: de vulling op het losse deksel F gaat met het deksel mee
+  for (const b of karton) if (b.code === "vulling" && b.volgt && losIds.has(b.volgt)) losIds.add(b.id);
   // scharnieren
   if ((r.scharnieren?.length ?? 0) > 0) {
     // MR29: het losse deksel is weg voordat een klep van een module opengaat
@@ -229,11 +279,22 @@ export function inv5(r: TemplateResultaat): string[] {
     const nuAlle = (r.scharnieren?.length ?? 0) > 0 && stand.open > 0 ? standVan(r, stand, karton) : karton;
     // MR29: een dekseltje gaat omhoog als het deksel weg is en de kast open staat
     const naDeksel = (r.scharnieren?.length ?? 0) > 0 ? standVan(r, { ...stand, open: 1 }, karton) : karton;
+    // LN2, B5 (0.9.5): een losse bak met een lade (`bak.<pad>`) gaat omhoog met zijn inhoud en de lade dicht, als het
+    // deksel weg is en de kast open staat; de lade (`naBak`) schuift uit als de bak boven is
+    const metLade = (id: string) => lades.filter((x) => x.naBak === id).flatMap((x) => x.blokken);
+    const bakBoven = (id: string): Blok3D[] => {
+      const bak = lades.find((x) => x.id === id);
+      const ids = new Set([...(bak?.blokken ?? []), ...metLade(id)]);
+      const d = bak ? (open.lades[bak.id] ?? 0) * bak.afstand : 0;
+      const m = bak ? schuifMat([bak.richting[0] * d, bak.richting[1] * d, bak.richting[2] * d]) : undefined;
+      return naDeksel.filter((b) => !losIds.has(b.id)).map((b) => (m && ids.has(b.id) ? transformeer(b, m) : b));
+    };
+    const bakIds = new Set(lades.flatMap((x) => (x.naBak ? [x.naBak] : [])));
     for (const l of lades) {
       const afstand = (open.lades[l.id] ?? 0) * l.afstand;
-      const heen = new Set(l.blokken);
+      const heen = new Set(bakIds.has(l.id) ? [...l.blokken, ...metLade(l.id)] : l.blokken);
       const terug = new Set(l.tegen ?? []);
-      const nu = l.naDeksel ? naDeksel.filter((b) => !losIds.has(b.id)) : nuAlle;
+      const nu = l.naBak ? bakBoven(l.naBak) : l.naDeksel || bakIds.has(l.id) ? naDeksel.filter((b) => !losIds.has(b.id)) : nuAlle;
       const rest = nu.filter((b) => !heen.has(b.id) && !terug.has(b.id));
       const fout =
         baanFout(nu.filter((b) => heen.has(b.id)), rest, l.richting, afstand) ??
@@ -253,11 +314,17 @@ export function inv5(r: TemplateResultaat): string[] {
 
 /**
  * INV6: alle kartonblokken liggen binnen de buitenmaat van de gesloten doos: hun omhulling is langs geen as groter
- * (x = lengte, y = hoogte, z = breedte).
+ * (x = lengte, y = hoogte, z = breedte). FP1 (0.9.5): behalve de frontplaat in haar dikte (zij steekt uit zoals de knop).
  */
 export function inv6(r: TemplateResultaat): string[] {
   const uit: string[] = [];
-  const karton = kartonVan(r);
+  // FP1, V449 (0.9.5): de frontplaat ligt óp de wand en steekt d + 2p voor de wand uit, zoals de knop (GP4; die is van
+  // papier en telt hier niet mee): de buitenmaat van de doos blijft die van het karton. Dwars op haar dikte blijft zij
+  // binnen de doos (FP2: binnen de buitenmaat van die kant); dat toetst INV6 apart. Zonder frontplaat: zoals vóór 0.9.5.
+  // 27.31, SI3 (0.9.6, V538): het bord van een etiketvak ligt net zo óp de wand of óp de frontplaat (1 + 2p ervoor):
+  // dezelfde toets als de frontplaat (dwars op zijn dikte binnen de doos). Zonder etiketvak: zoals vóór 0.9.6.
+  const fpIds = new Set([...(r.modulair?.lades ?? []).flatMap((l) => l.exemplaren.flatMap((e) => (e.frontplaat ? [e.frontplaat] : []))), ...r.blokken.filter((b) => b.groep === "etiketvak").map((b) => b.id)]);
+  const karton = metVulling(r).filter((b) => !fpIds.has(b.id));
   if (karton.length === 0) return uit;
   const h = omhulling(karton);
   const assen: [string, number, number][] = [
@@ -266,6 +333,13 @@ export function inv6(r: TemplateResultaat): string[] {
     ["hoogte", h.max[1] - h.min[1], r.buitenmaat.hoogte],
   ];
   for (const [naam, blokken, buiten] of assen) if (blokken > buiten + INV_MAAT) uit.push(`${naam}: de blokken meten ${mm(blokken)}, de buitenmaat is ${mm(buiten)}`);
+  // FP2: de frontplaat dwars op haar dikte (de twee assen waarin zij het grootst is) binnen het karton van de doos
+  for (const b of r.blokken.filter((x) => fpIds.has(x.id))) {
+    const maten = [0, 1, 2].map((k) => b.max[k]! - b.min[k]!);
+    const dik = maten.indexOf(Math.min(...maten));
+    for (const k of [0, 1, 2].filter((k) => k !== dik))
+      if (b.min[k]! < h.min[k]! - INV_MAAT || b.max[k]! > h.max[k]! + INV_MAAT) uit.push(`frontplaat ${b.id}: zij steekt buiten de doos (as ${k})`);
+  }
   return uit;
 }
 
@@ -280,8 +354,9 @@ export function inv7Doos(r: TemplateResultaat): string[] {
   if (plan.length === 0) return [];
   const openingen: OpeningInRuimte[] = [];
   for (const op of plan) {
-    const id = WAND[op.kant];
-    const lade = (r.lades ?? []).find((l) => l.id === op.pad);
+    // LN1 (0.9.5): een opening in de wand van een losse bak (`gastheer`): de stroken van die wand
+    const id = op.gastheer?.blok ?? WAND[op.kant];
+    const lade = (r.lades ?? []).find((l) => l.id === op.pad || l.id === `schuif.${op.pad}`); // H27.25, SF4: het schuifdeksel schuift door de lage wand
     const deur = (r.scharnieren ?? []).find((s) => s.id === `deurtje.${op.pad}`);
     const draait = deur ? new Set(deur.blokken) : undefined;
     const delen = lade ? [{ id: lade.id, blokken: lade.blokken }] : deur ? [{ id: deur.id, blokken: r.blokken.filter((b) => draait!.has(b.id) || (b.volgt && draait!.has(b.volgt))).map((b) => b.id) }] : [];
@@ -296,6 +371,14 @@ export function inv7Doos(r: TemplateResultaat): string[] {
       // de onderrand van de wand: die van de strook onder, of (zonder strook onder) z1 onder de strook boven
       const so = stroken.find((b) => b.id === `${id}.onder`);
       const onder = so ? so.min[1] : h.min[1] - op.z1;
+      // LK1, V452 (0.9.5): één opening over lades boven elkaar: elke lade beweegt door haar eigen deel
+      if (op.lades) {
+        for (const x of op.lades) {
+          const l = (r.lades ?? []).find((y) => y.id === x.pad);
+          openingen.push({ id: `${op.kant}:${x.pad}`, min: [h.min[0], onder + x.z0, h.min[2]], max: [h.max[0], onder + x.z1, h.max[2]], delen: l ? [{ id: l.id, blokken: l.blokken }] : [] });
+        }
+        continue;
+      }
       const min: Vec3 = [h.min[0], onder + op.z0, h.min[2]];
       const max: Vec3 = [h.max[0], onder + op.z1, h.max[2]];
       openingen.push({ id: `${op.kant}:${op.pad}`, min, max, delen });

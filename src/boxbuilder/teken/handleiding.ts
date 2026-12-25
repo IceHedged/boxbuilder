@@ -2,11 +2,13 @@
 // hulpen die de stappagina's (teken/stapblad.ts, H25) delen. De aftekentekeningen komen uit aftekentekening.ts.
 import { breedtePt } from "../../gedeeld/lettertype/maten";
 import { symboolSvg } from "./symbolen";
+import { lusBandVan } from "../kern/sluiting3d";
 import { hulpmiddelRegel } from "../kern/bouwstenen/magneet";
 import { plaatToevoeging } from "../kern/bouwstenen/opening";
 import type { Punt, Uitslagdeel } from "../kern/uitslag";
 import type { Tekst } from "../kern/handleiding";
 import { tafereelSvg } from "./tafereel";
+import type { Rompnamen } from "./rompnamen";
 import type { Snijregel } from "../kern/snijoverzicht";
 import type { Blok3D as KernBlok } from "../kern/ruimte";
 import type { Stuklijst as KernStuklijst } from "../kern/stuklijst";
@@ -19,6 +21,8 @@ export interface HandleidingTeksten {
   t: (sleutel: string, waarden?: Record<string, string>) => string;
   /** Getal in de schrijfwijze van de taal. */
   g: (n: number) => string;
+  /** H27.31, RP5 (0.9.6, V592): de namen van de rompen van dit ontwerp; ontbreekt bij een doos met één romp (G22). */
+  rompen?: Rompnamen | undefined;
 }
 
 /** Kleur per groep: bak, deksel, kraag, binnenbodem (papiersoort van die laag). */
@@ -108,7 +112,11 @@ export interface VouwkartonInfo {
 }
 
 /** Naam van een deel: per template mag een code een eigen naam hebben (deel.<template>.<code>). */
-export function deelNaamVan(tk: HandleidingTeksten, template: string, code: string, naam?: string): string {
+export function deelNaamVan(tk: HandleidingTeksten, template: string, code: string, naam?: string, zonderRomp = false): string {
+  // H27.31, RP5 (0.9.6, V592; O-096-24): een doos met meer rompen: de naam noemt de romp ("Klep · Bak 5"); in een stap
+  // van een romp staat zij al in de kop (`zonderRomp`)
+  const metRomp = tk.rompen?.deel(code, naam, { zonderRomp });
+  if (metRomp !== undefined) return metRomp;
   // HS9, V108 (bouwplan 0.8.7): de eigen naamsleutel van het deel gaat voor
   if (naam && tk.t(naam) !== naam) return tk.t(naam);
   const eigen = `deel.${template}.${code}`;
@@ -169,7 +177,8 @@ export function snijoverzichtPagina(naam: string, template: string, regels: Snij
       uit.push(`<rect x="${n3(x)}" y="${n3(y)}" width="${n3(b)}" height="${n3(h)}" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="${escape(deel)}"/>`);
     }
     // H30, OP4: een gat in de plaat (y vanaf de onderrand)
-    for (const gat of r.gaten ?? []) uit.push(`<rect x="${n3(x + gat.x * s)}" y="${n3(y + (r.breedte - gat.y - gat.b) * s)}" width="${n3(gat.l * s)}" height="${n3(gat.b * s)}" fill="#ffffff" stroke="#333" stroke-width="0.3" data-gat="${escape(deel)}"/>`);
+    // H27.27, VV5: een vrij gat met zijn omtrek (VV2)
+    for (const gat of r.gaten ?? []) uit.push(gat.omtrek?.length ? `<polygon points="${gat.omtrek.map(([u, v]) => `${n3(x + u * s)},${n3(y + (r.breedte - v) * s)}`).join(" ")}" fill="#ffffff" stroke="#333" stroke-width="0.3" data-gat="${escape(deel)}"/>` : `<rect x="${n3(x + gat.x * s)}" y="${n3(y + (r.breedte - gat.y - gat.b) * s)}" width="${n3(gat.l * s)}" height="${n3(gat.b * s)}" fill="#ffffff" stroke="#333" stroke-width="0.3" data-gat="${escape(deel)}"/>`);
     const label = `${g(r.lengte)} × ${g(r.breedte)}`;
     const grootte = Math.max(1.4, Math.min(3, h / 3.2, b / Math.max(6, Math.max(deel.length, label.length) * 0.62)));
     uit.push(tekst(x + b / 2, y + h / 2 - grootte * 0.2, deel, grootte, 'text-anchor="middle" font-weight="bold"'));
@@ -197,11 +206,14 @@ export function snijoverzichtPagina(naam: string, template: string, regels: Snij
     const loop = r.looprichting ? tk.t(`snijoverzicht.loop.${r.looprichting}`) : "–";
     const vel = vellen ? [...new Set(r.codes.flatMap((c) => vellen.get(c) ?? []))].sort((a, b) => a - b).join(", ") || "–" : null;
     const cellen = [r.codes.join(", "), "", `${g(r.lengte)} × ${g(r.breedte)}`, `${r.aantal}×`, g(r.dikte), ...(vel !== null ? [vel] : []), loop];
+    // H27.31, RP5 (0.9.6, stap E; V592): met meer rompen staan er meer codes en meer vellen bij één formaat: de cellen
+    // "Code" en "Vel" breken af in hun kolom, zoals de naam (één romp: zoals altijd op één regel, G22)
+    const breekCel = (i: number): string[] => (tk.rompen && (i === 0 || (vel !== null && i === 5)) ? breek(cellen[i]!, kol[i + 1]! - kol[i]! - 2.5, 2.2) : [cellen[i]!]);
     cellen.forEach((c, i) => {
-      if (c) uit.push(tekst(tx + kol[i]!, y, c, 2.2));
+      if (c) breekCel(i).forEach((d, j) => uit.push(tekst(tx + kol[i]!, y + j * 2.8, d, 2.2)));
     });
     naamRegels.forEach((n, i) => uit.push(tekst(tx + kol[1]!, y + i * 2.8, n, 2.2)));
-    y += Math.max(1, naamRegels.length) * 2.8 + 1.4;
+    y += Math.max(1, naamRegels.length, ...cellen.map((_, i) => breekCel(i).length)) * 2.8 + 1.4;
   }
   uit.push(tekst(MARGE, PAGINA.h - 5, voet, 2.5, 'fill="#555"'));
   return pagina(uit, `${naam} – ${kop}`);
@@ -241,7 +253,8 @@ export function voorbladTemplate(
   for (const d of regels) {
     // H30, OP4: "met gat l × b" of "met uitsparing" in plaats van de naam van de vorm
     const opening = plaatToevoeging(d);
-    const vorm = opening ? ` ${tk.t(opening.sleutel, Object.fromEntries(Object.entries(opening.waarden ?? {}).map(([k, v]) => [k, typeof v === "number" ? tk.g(v) : v])))}` : d.vorm ? ` (${tk.t(`vorm.${d.vorm.length === 3 ? "driehoek" : d.vorm.length === 4 ? "vierhoek" : "veelhoek"}`)})` : "";
+    // H27.27, VV5: de vorm van een vrij gat is een tekstsleutel ("met gat (cirkel) 30 × 30")
+    const vorm = opening ? ` ${tk.t(opening.sleutel, Object.fromEntries(Object.entries(opening.waarden ?? {}).map(([k, v]) => [k, typeof v === "number" ? tk.g(v) : tk.t(v)])))}` : d.vorm ? ` (${tk.t(`vorm.${d.vorm.length === 3 ? "driehoek" : d.vorm.length === 4 ? "vierhoek" : "veelhoek"}`)})` : "";
     const regel = `${d.label}  ${deelNaamVan(tk, r.template, d.code, d.naam)}  ${d.aantal}×  ${g(d.lengte)} × ${g(d.breedte)}${vorm}`;
     uit.push(tekst(MARGE, y, regel, grootte));
     // HS21 (bouwplan 0.8.8, blinde lezer L-1): "meet na" is het getekende symbool van de legenda (de liniaal met het
@@ -295,11 +308,13 @@ export function voorbladTemplate(
   const overig: string[] = [];
   if (r.sluiting) {
     const s = r.sluiting;
-    overig.push(`${tk.t("sluiting.delen", { pen: `${g(s.pen.lengte)} × ${g(s.pen.breedte)}`, lipje: `${g(s.lipje.lengte)} × ${g(s.lipje.breedte)}`, lus: g(s.lus.breedte) })} (${s.posities.length}×)`);
+    // S5a, V618 (0.9.6): bij een naad (toren, ladetoren) ook de lengte van het band voor de lus
+    const band = lusBandVan(r);
+    overig.push(`${tk.t(band === undefined ? "sluiting.delen" : "sluiting.delenBand", { pen: `${g(s.pen.lengte)} × ${g(s.pen.breedte)}`, lipje: `${g(s.lipje.lengte)} × ${g(s.lipje.breedte)}`, lus: band === undefined ? g(s.lus.breedte) : `${g(band)} × ${g(s.lus.breedte)}` })} (${s.posities.length}×)`);
   }
   // LT5, M5: band en lint
   if (r.band?.length) overig.push(`${tk.t("resultaat.band")}:`);
-  for (const b of r.band ?? []) overig.push(`${tk.t(`band.${b.code}`)}: ${b.aantal}× ${g(b.lengte)} × ${g(b.breedte)}`);
+  for (const b of r.band ?? []) overig.push(`${tk.t(`band.${b.code}`)}${b.bij ? ` (${b.bij.join(", ")})` : ""}: ${b.aantal}× ${g(b.lengte)} × ${g(b.breedte)}`);
   // GV3 (plan 0.6.1): hulpmiddelen (de mal voor de legplanken)
   if (r.hulpmiddelen?.length) overig.push(`${tk.t("stuklijst.hulpmiddelen")}:`);
   // H28, MG4 (MM6): de magneten en staalplaatjes staan onder Hulpmiddelen ("4 magneten blok 10 × 10 × 1,5")
@@ -335,5 +350,7 @@ export function tekstVan(tk: HandleidingTeksten, t: Tekst): string {
     const v = tk.t(s);
     waarden[k] = v === s ? s.replace(/^[a-z]+\./, "") : v;
   }
-  return tk.t(t.sleutel, waarden);
+  const z = tk.t(t.sleutel, waarden);
+  // RP5 (0.9.6, V585): de romp vóór de kop ("Bak 1: Bak bouwen")
+  return t.voor ? tk.t("romp.voor", { romp: tekstVan(tk, t.voor), tekst: z }) : z;
 }

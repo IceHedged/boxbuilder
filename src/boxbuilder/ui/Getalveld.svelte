@@ -37,6 +37,13 @@
     /** EV7: nameten; de gemeten waarde en wat ermee moet gebeuren. */
     meet?: { waarde: number | undefined; onwijzig: (w: number | undefined) => void };
     onwijzig: (waarde: number | undefined) => void;
+    /**
+     * MB2 (0.9.6, stap D; V580): de waarde is van buiten geweigerd (een gereedschap van de kern): het veld is rood, de
+     * reden met de remedie staat in de tooltip, en bij het verlaten van het veld komt de waarde van het ontwerp terug.
+     */
+    weigering?: string | undefined;
+    /** RP6 (0.9.6, stap D; V581): een lang label breekt over twee regels in plaats van af te kappen ("Hoogte zwenkbakken"). */
+    heel?: boolean;
   }
 
   let {
@@ -53,10 +60,12 @@
     icoon,
     tip,
     begrip,
+    heel = false,
     slot,
     onslot,
     meet,
     onwijzig,
+    weigering,
   }: Props = $props();
 
   const isAantal = $derived(soort === "aantal");
@@ -66,8 +75,9 @@
 
   let tekst = $state("");
   let reden = $state("");
-  const fout = $derived(reden !== "");
   let bezig = $state(false);
+  // de weigering van buiten kleurt het veld zolang de geweigerde waarde erin staat (tijdens het typen)
+  const fout = $derived(reden !== "" || (!!weigering && bezig));
   let meetOpen = $state(false);
 
   // Volg de waarde van buiten, behalve tijdens typen.
@@ -137,7 +147,7 @@
     onfocus={() => (bezig = true)}
     onblur={() => {
       bezig = false;
-      if (!fout) tekst = opmaak(waarde);
+      if (reden === "") tekst = opmaak(waarde);
     }}
     oninput={(e) => verwerk(e.currentTarget.value)}
     onkeydown={toets}
@@ -145,7 +155,7 @@
   />
 {/snippet}
 
-<div class="veld" class:fout class:aantal={isAantal} class:metIcoon={icoon !== undefined} data-soort={soort} data-begrip={begrip} data-tip={tip}>
+<div class="veld" class:fout class:heel class:aantal={isAantal} class:metIcoon={icoon !== undefined} data-soort={soort} data-begrip={begrip} data-tip={tip}>
   {#if icoon !== undefined}<span class="ic"><Icoon naam={icoon} maat={20} /></span>{/if}
   <label for={id}>{label}{#if meet?.waarde !== undefined}<span class="stip" data-nagemeten data-tip={t("bb.nagemeten")}></span>{/if}</label>
   {#if isAantal}
@@ -165,7 +175,7 @@
   {/if}
   <span class="na">
     {#if fout}
-      <span data-fout data-tip={reden}><Icoon naam="fout" maat={14} accent /></span>
+      <span data-fout data-tip={reden || weigering}><Icoon naam="fout" maat={14} accent /></span>
     {:else if slot && onslot}
       <button type="button" class="klein" class:open={slot === "vrij"} aria-label={slotTip} data-tip={slotTip} aria-pressed={slot === "vrij"} onclick={onslot}><Icoon naam="slot" maat={14} /></button>
     {:else if slot}
@@ -222,6 +232,11 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .veld.heel label {
+    white-space: normal;
+    overflow: visible;
+    line-height: 1.15;
   }
   .vak {
     display: flex;

@@ -12,7 +12,7 @@ import { werkstukBlokken, handleidingVlakken } from "../kern/handleiding";
 import { legendaPagina } from "../teken/legenda";
 import { stapbladen, zinTekst } from "../teken/stapblad";
 import { verdeling } from "../kern/instructie/camera";
-import { teksten } from "./handleiding";
+import { teksten, tekstenVan } from "./handleiding";
 
 /** LY1: de locator: het hele werkstuk dicht, de blokken van de stap in de actiekleur, de rest doorzichtig. */
 function locator(o: Ontwerp, r: TemplateResultaat, s: StapBeelden): Beeld | undefined {
@@ -20,6 +20,8 @@ function locator(o: Ontwerp, r: TemplateResultaat, s: StapBeelden): Beeld | unde
   if (blokken.length === 0) return undefined;
   const actie = new Set(s.beelden.flatMap((b) => b.delen.filter((d) => d.rol === "actie" || d.rol === "gastheer").map((d) => d.blok.id)));
   if (actie.size === 0) for (const b of s.beelden) for (const d of b.delen) actie.add(d.blok.id);
+  // RP5 (0.9.6, V585): een stap van een losse romp: haar blokken staan in het geheel met het voorvoegsel van de romp
+  if (s.romp) for (const id of [...actie]) actie.add(s.romp.voor + id);
   const { onderdelen } = onderdelenVan(r, handleidingVlakken(o, r));
   const onderdeel = s.id.split(/[.:]/)[0];
   const x = onderdelen.find((d) => d.id === onderdeel);
@@ -38,7 +40,7 @@ export interface Handleiding08 {
  * PDF (pdf/handleiding.ts) zet ze na het voorblad en het snijoverzicht.
  */
 export function paginas08(o: Ontwerp, r: TemplateResultaat, taal: Taal, opties: { stappen?: string[]; legenda?: boolean } = {}): { model: Beeldmodel; fouten: string[]; inhoud: { titel: string; maak: (voet: string) => string }[] } {
-  const tk = teksten(taal);
+  const tk = tekstenVan(taal, o, r);
   const { model, fouten } = maakBeeldmodel(o, r);
   const inhoud: { titel: string; maak: (voet: string) => string }[] = [];
   if (opties.legenda !== false) {

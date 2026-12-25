@@ -63,6 +63,12 @@ export function lus(pen: { breedte: number; dikte: number } = PEN, lusBreedte = 
   };
 }
 
+/**
+ * S5, S5a, V618 (0.9.6): de lengte van het band voor één lus: over de pen (de afstand van de sneden), twee keer omhoog en door
+ * de plaat, en aan elk eind 15 plat op de binnenkant; naar boven op 1. Voorbeeld: 10 + 2 × (4 + 2) + 2 × 15 = 52.
+ */
+export const lusBand = (l: { afstandSneden: number; hoogte: number }, t: number): number => Math.ceil(l.afstandSneden + 2 * (l.hoogte + t) + 2 * 15 - 1e-9);
+
 /** SG5: grenzen: ≥ 30 van het eind (S3), ≥ 40 tussen twee sluitingen; lusje ≥ 10 van de rand van het front. */
 export const GRENS = { eind: 30, tussen: 40, lusjeRand: 10 } as const;
 

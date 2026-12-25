@@ -11,9 +11,10 @@
 
   let {
     regels,
+    zoek = "",
     gekozen = $bindable(),
     onopen,
-  }: { regels: OntwerpRegel[]; gekozen: string | null; onopen: (r: OntwerpRegel) => void } = $props();
+  }: { regels: OntwerpRegel[]; /** 0.9.6: het zoekwoord, als er ontwerpen zijn maar geen past */ zoek?: string; gekozen: string | null; onopen: (r: OntwerpRegel) => void } = $props();
 
   const g = (x: number) => (Math.round(x * 10) / 10).toLocaleString(taal.huidig);
   const kaarten = $derived(
@@ -32,7 +33,7 @@
 </script>
 
 {#if !kaarten.length}
-  <p class="leeg">{t("hoofdmenu.leeg")}</p>
+  <p class="leeg" role="status">{zoek ? vul(t("hoofdmenu.nietsGevonden"), { zoek }) : t("hoofdmenu.leeg")}</p>
 {:else}
   <div class="kaarten">
     {#each kaarten as k (k.r.id + k.r.tekst.length + k.r.bewerkt)}

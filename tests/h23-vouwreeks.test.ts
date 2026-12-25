@@ -5,9 +5,11 @@ import { alleVlakken } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import { vlakIndexen } from "../src/boxbuilder/kern/zicht";
 import { panelen, VOUWSOORT, vouwreeks, type VouwFase } from "../src/boxbuilder/kern/bekleding/vouwreeks";
 import { context, handleidingBlokken, handleidingStappen, stapBlokken } from "../src/boxbuilder/kern/handleiding";
+import { losseRompen } from "../src/boxbuilder/kern/modulair/romp-los";
 import { TEMPLATES, type Ontwerp, type TemplateId } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate, nieuwOntwerpVan, TEMPLATE_INFO } from "../src/boxbuilder/kern/templates";
 import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
+import { kraftVel } from "../src/boxbuilder/kern/instructie/stappen";
 
 const vast = (waarde: number) => ({ waarde, bron: "gebruiker" as const, status: "vastgezet" as const });
 
@@ -16,14 +18,18 @@ function reeksen(o: Ontwerp): { vlak: string; fases: VouwFase[] }[] {
   const r = berekenTemplate(o);
   const keuzes = berekenPapier(o, r).flatMap((x) => x.keuzes);
   const ctx = context(r);
-  return handleidingStappen(o, r)
-    .filter((s) => s.soort === "bekleed")
+  // H27.31, RP5 (V585, versie 0.9.6): een romp met inhoud heeft de stappen van een losse doos; die doos zelf telt apart
+  const los = losseRompen(o, r);
+  return [...los.flatMap((d) => reeksen(d.ontwerp)), ...handleidingStappen(o, r)
+    .filter((s) => s.soort === "bekleed" && s.romp === undefined)
     .map((s) => {
-      const vlak = alleVlakken(o, r).find((v) => v.id === s.vlak)!;
-      const k = keuzes.find((x) => x.laag === s.vlak)!;
+      // H27.23, TG2 (V308): de stap Tegenkasjeren bekleedt de kale kant met het kraftpapier (zoals het beeldmodel)
+      const kraft = s.kraft ? kraftVel(o, r, s.vlak!) : undefined;
+      const vlak = (kraft?.vlakken ?? alleVlakken(o, r)).find((v) => v.id === s.vlak)!;
+      const k = (kraft?.papier.flatMap((x) => x.keuzes) ?? keuzes).find((x) => x.laag === s.vlak)!;
       const zijden = vlakIndexen(vlak, handleidingBlokken(r));
       return { vlak: vlak.id, fases: vouwreeks(vlak, k.optie.delen.map((d) => d.uitslag!).filter(Boolean), stapBlokken(r, s, ctx), { t: 2, zijden, ...(vlak.extra?.hm !== undefined ? { hm: vlak.extra.hm } : {}) }) };
-    });
+    })];
 }
 
 const gevallen: [TemplateId, string | undefined][] = TEMPLATES.filter((id) => id !== "kraagdoos").flatMap((id) => [[id, undefined] as [TemplateId, undefined], ...TEMPLATE_INFO[id].presets.map((p) => [id, p.id] as [TemplateId, string])]);

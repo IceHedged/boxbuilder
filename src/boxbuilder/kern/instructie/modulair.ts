@@ -11,7 +11,7 @@ import type { Beeld, BeeldPapier, BeeldSymbool, Richtlijn } from "./handeling";
 import { CAMERAS, zichtNaSnijden } from "./camera";
 import { vlakkenVan } from "../zicht";
 import { afstandVan, baanVrij, contactVlakken, dot, maal, middenVan, plus, verplaats, voorPunt } from "./geometrie";
-import { delenVan, g, richtlijnen, zin, type Beelden, type ReceptContext } from "./recept";
+import { delenVan, g, herzien, richtlijnen, zin, type Beelden, type ReceptContext } from "./recept";
 import { schotFlappen } from "./samenvoegen";
 
 const OMLAAG: Vec3 = [0, -1, 0];
@@ -26,7 +26,7 @@ function naast(delen: Blok3D[], werkstuk: Blok3D[]): Blok3D[] {
 }
 
 /** HM7 c: het symbool drogen van de stap. */
-const drogen = (c: ReceptContext): BeeldSymbool[] => (c.stap.drogen ? [{ soort: "drogen", tekst: c.stap.drogen.sleutel === "drogen.kort" ? "10 min" : "24 u" }] : []);
+const drogen = (c: ReceptContext): BeeldSymbool[] => (c.stap.drogen ? [{ soort: "drogen", tekst: c.stap.drogen.sleutel.startsWith("drogen.kort") ? "10 min" : "24 u" }] : []);
 
 /** De as waarlangs een steun ligt: langs de achter- en voorwand (x) of langs de zijwanden (z). */
 const langsX = (x: SteunPlaats) => x.zijde === "achter" || x.zijde === "voor";
@@ -114,6 +114,12 @@ export function steunenPlaatsen(c: ReceptContext, s: Samenvoeging, uit: Beelden,
     b.lijm = lijm;
     b.doel = doel;
     b.inBak = true;
+    // O5-1 (ronde 0.9.3, versie 0.9.4; O-093-12): haalt de steun in de camera van de groep geen 60 % als de geest afdekt
+    // (BC2b), dan kiest dit beeld de camera op die meting, zoals V274 en V312 (alleen herzien, G22)
+    if (herzien(c.r)) b.kiesZicht = true;
+    // V428 (stap G, O-094-10): een lage steun (een door-plateau) tegen twee wanden: de schotten in een smal vak bedekken
+    // elk minder dan 15 % van de achterwand, samen meer dan 40 %. Dan worden zij laag afgesneden tot het beeld 60 % haalt.
+    if (herzien(c.r)) b.snijTotZicht = true;
     if (flappen.length) b.papier = flappen.map((f) => ({ ...f, punten: f.punten.map((q) => plus(q, maal(OMHOOG, d))) }));
     geplaatst.push(...blokken);
   });
@@ -204,6 +210,8 @@ export function dekPlaatsen(c: ReceptContext, s: Samenvoeging, uit: Beelden, ges
   a.lijm = lijm;
   a.doel = doel;
   a.inBak = true;
+  // H27.23 (V312): de lijm op de drager: zoals V274 de camera waarin de drager 60 % te zien is als de geest afdekt
+  if (herzien(c.r)) a.kiesZicht = true;
   // HS1 (bouwplan 0.8.7, V122): dekt een module in de cel de drager af (in een camera minder dan 60 % te zien, ook na
   // het afsnijden van de wanden, MR20; de camera van de groep ligt nog niet vast), dan ligt de lijm op de onderkant van
   // het dek, langs de rand: het dek ligt omgedraaid naast de doos. Alleen op steunen (HS1); richels en schotten houden hun
@@ -512,6 +520,9 @@ export function bakPassen(c: ReceptContext, s: Samenvoeging, uit: Beelden): Beel
     symbolen: meetNa,
   });
   b.inBak = true;
+  // H27.23 (V312): is de bak in de camera van de groep geen 60 % te zien als de geest afdekt (BC2b), dan kiest dit
+  // beeld de camera waarin dat wel zo is (zoals V274; een beeld dat 60 % haalt, verandert niet)
+  if (herzien(c.r)) b.kiesZicht = true;
   // (aan de linkerkant en aan de achterkant: daar kijkt de lezer van boven in de spleet)
   // (MH5: in een camera van de andere kant aan de rechterkant en aan de voorkant: `overkant`, camera.ts)
   b.maten.push({ van: [h.min[0] - p - sl, h.max[1], mz], naar: [h.min[0] - p, h.max[1], mz], waarde: sl, naam: "s", hoofd: true, overkant: { van: [h.max[0] + p + sl, h.max[1], mz], naar: [h.max[0] + p, h.max[1], mz] } });
@@ -527,7 +538,7 @@ export function bakPassen(c: ReceptContext, s: Samenvoeging, uit: Beelden): Beel
 
 /**
  * H27, MR20: de lussen van een losse bak: van band, dubbel gevouwen, in het midden van de korte wanden aan de
- * binnenkant. Per lus één beeld (elke wand in de camera waarin haar binnenkant te zien is, KH4a): de uiteinden 15 mm
+ * binnenkant. Per lus één beeld (elke wand in de camera waarin haar binnenkant te zien is, KH4b): de uiteinden 15 mm
  * op de wand, met lijm; de maat staat in het beeld. Tot slot aandrukken: de lus steekt 25 mm boven de rand uit.
  */
 export function lussenBeelden(uit: Beelden, lussen: Blok3D[], rest: Blok3D[]): Beeld[] {
@@ -544,7 +555,7 @@ export function lussenBeelden(uit: Beelden, lussen: Blok3D[], rest: Blok3D[]): B
       noemt: ["rolkort.lus"],
       delen: [...delenVan(rest, (z) => (z === wand ? "gastheer" : "rest")), ...delenVan(lussen.slice(0, i), () => "rest"), ...delenVan([lus], () => "actie")],
       // MH5 (blinde lezer): de tweede lus zit op de wand ertegenover; de bak heeft een halve slag om de staande as
-      // gedraaid (de camera van KH4a). Bouwplan 0.8.6, MH9 (blinde lezer, punt 7): het symbool "halve slag", niet
+      // gedraaid (de camera van KH4b). Bouwplan 0.8.6, MH9 (blinde lezer, punt 7): het symbool "halve slag", niet
       // "omdraaien" (dat is op de kop).
       symbolen: [...(i > 0 ? [{ soort: "halveSlag" as const }] : []), { soort: "lijm" }],
     });

@@ -207,7 +207,7 @@
       {#if tab === "templates"}
         <TemplatesTab {zoek} {filter} bind:gekozen={gekozenTemplate} onopen={openTemplate} />
       {:else if tab === "ontwerpen"}
-        <OntwerpenTab {regels} bind:gekozen={gekozenOntwerp} onopen={openRegel} />
+        <OntwerpenTab {regels} zoek={ontwerpen.regels.length ? zoek.trim() : ""} bind:gekozen={gekozenOntwerp} onopen={openRegel} />
       {:else}
         <!-- HM4: de papierbibliotheek als tab (geen venster) -->
         <Papierbibliotheek stand="beheer" ingebed bind:gekozen={gekozenPapier} onsluit={() => {}} />

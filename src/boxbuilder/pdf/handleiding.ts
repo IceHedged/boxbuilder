@@ -11,6 +11,7 @@ import { tegelsMetInhoud, verdeelInTegels } from "../kern/tegels";
 import { inhoudVan, overzichtSvg, tegelSvg, type TegelTeksten } from "../teken/tegel";
 import { snijoverzichtPagina, voorbladTemplate, type HandleidingTeksten, type PapierInfo, type VouwkartonInfo } from "../teken/handleiding";
 import { berekenVouwkarton, vouwkartonVan } from "../kern/vouwkarton";
+import { middenDeel, plaatSleutel, vlakZonderBlok } from "../kern/bekleding/velnaam";
 import { berekenPapier } from "../kern/bekleding/papier";
 import { werkstukBlokken } from "../kern/handleiding";
 import { standVan } from "../kern/stand";
@@ -19,6 +20,10 @@ import { pasOnderdelenToe } from "../kern/vrij/vertaal";
 import { grijsbordKeuze, grijsbordPerDikte, STANDAARD_FORMATEN, stukNaam, type Grijsbordformaat, type GrijsbordInstelling } from "../kern/kartonindeling";
 import { standaardInstellingen } from "../kern/ontwerp";
 import { snijoverzicht } from "../kern/snijoverzicht";
+import { rompnamen } from "../teken/rompnamen";
+import { openStand, torenOpen } from "../kern/instructie/overig";
+import { inLagen, torenDicht } from "../kern/modulair/romp-los";
+import { splitpenBlokken } from "../kern/modulair/zwenk";
 import { effectieveStuklijst, type Stuklijst } from "../kern/stuklijst";
 import type { TemplateResultaat } from "../kern/templates";
 
@@ -65,21 +70,37 @@ export function teksten(taal: Taal): HandleidingTeksten {
   };
 }
 
+/** RP5 (0.9.6, V592): de teksten van een ontwerp: bij een doos met meer rompen met de namen van haar rompen. */
+export function tekstenVan(taal: Taal, o: Ontwerp, r: Pick<TemplateResultaat, "blokken">): HandleidingTeksten {
+  const tk = teksten(taal);
+  const rompen = rompnamen(tk.t, o, r);
+  return rompen ? { ...tk, rompen } : tk;
+}
+
 type Pagina = { titel: string; maak: (voet: string) => string; formaat?: "staand" | "liggend" };
 
 /** Naam van een laag (kraagdoos) of een bekledingsvlak (H15.2). */
 export function laagNaam(tk: HandleidingTeksten, laag: string): string {
+  // H27.31, RP5 (0.9.6, V592): een vlak van een doos met meer rompen: "Bak 1 · Bak buiten"
+  if (tk.rompen) return tk.rompen.vlak(laag, (id) => laagNaam({ ...tk, rompen: undefined }, id));
   // H29, MD22 (bouwplan 0.8.7): de laag van een inzet heet "Vouwkarton"
   if (/^inzet\./.test(laag)) return tk.t("stuklijst.vouwkarton");
   // K14, TS4: een exemplaar heet naar zijn vlak met een nummer: lade2.buiten → "Lade buiten 2", bak3.binnen → "Bak binnen 3"
   // stap K (0.8.7): ook klep2.boven → "Klep boven 2", dekseltje2.…, deurtje2.… (zoals de app, ui/namen.ts)
-  const nr = /^(lade|bak|klep|dekseltje|deurtje)(\d+)\.(.+)$/.exec(laag);
+  // H27.31, SI3 (0.9.6): etiketvak1.buiten → "Etiketvak 1"
+  const nr = /^(lade|bak|klep|dekseltje|deurtje|valseBodem|schuifdeksel|losseWand|etiketvak)(\d+)\.(.+)$/.exec(laag);
   if (nr) return `${laagNaam(tk, `${nr[1]}.${nr[3]}`)} ${nr[2]}`;
   const tekst = tk.t(`laag.${laag}`);
   if (tekst !== `laag.${laag}`) return tekst;
-  const vlak = tk.t(`vlak.${laag}`);
-  return vlak !== `vlak.${laag}` ? vlak : laag;
+  const vlak = tk.t(`vlak.${vlakZonderBlok(laag)}`);
+  return vlak !== `vlak.${vlakZonderBlok(laag)}` ? vlak : laag;
 }
+
+/** De naam van het vlak in de titel van een vel (0.9.5: een ladeplank en een frontplaat heten naar hun plaat). */
+const velNaam = (tk: HandleidingTeksten, d: PapierDeel | undefined): string => {
+  const plaat = d && plaatSleutel(d);
+  return plaat ? (tk.rompen ? tk.rompen.vlak(d.laag, () => tk.t(plaat)) : tk.t(plaat)) : laagNaam(tk, d?.laag ?? "");
+};
 
 /**
  * H6: aftekentekening per vel (of per deel zonder velmaat) van elke papiersoort, ook linnen (H16.5);
@@ -96,13 +117,18 @@ export function inzetNaam(tk: HandleidingTeksten, id: string): string {
   return nr ? tk.t("onderdeel.inzet#", { n1: nr[1]! }) : tk.t("onderdeel.inzet");
 }
 
+/** RP1, RP5 (0.9.6): het voorvoegsel van de romp in een naam ("laag2~inzet"); het vlak ervoor noemt de romp al. */
+const ROMP_VOOR = /^[A-Za-z]+\d*~/;
+
 export function uitslagdeelNaam(tk: HandleidingTeksten, d: Pick<PapierDeel, "naam" | "uitslag">, stukLetter = false): string {
   // HT6 c (0.9.0; alleen `herzien`): een stuk heeft op het vel de schrijfwijze van de zin: "ST1a", niet "ST1.1"
-  if (stukLetter && /^[A-Z]+\d+\.\d+$/.test(d.naam)) return uitslagdeelNaam(tk, { ...d, naam: d.naam.replace(/\.(\d+)$/, (_, n: string) => stukNaam(Number(n) - 1)) });
-  const naam = d.uitslag?.naam ?? d.naam;
+  // (RP5, 0.9.6: ook met de letters van een romp: "ST1T2a", niet "ST1T2.1")
+  if (stukLetter && /^[A-Z]+\d+(?:T\d+|ZR|Z|R)?\.\d+$/.test(d.naam)) return uitslagdeelNaam(tk, { ...d, naam: d.naam.replace(/\.(\d+)$/, (_, n: string) => stukNaam(Number(n) - 1)) });
+  const naam = (d.uitslag?.naam ?? d.naam).replace(ROMP_VOOR, "");
   // H29, IZ16: een inzet heet naar zijn onderdeel (Inzet, Inzet 2 …)
   if (/^inzet\d*$/.test(naam)) return inzetNaam(tk, naam);
-  const tekst = tk.t(`uitslag.deel.${naam}`);
+  // LO1, V597 (0.9.6): een stuk van de strook van een romp gaat niet rondom
+  const tekst = tk.t(`uitslag.deel.${(d.uitslag?.scharnierWanden?.length ?? 4) < 4 ? "strookDeel" : middenDeel(d.uitslag?.laag, naam)}`);
   const basis = tekst === `uitslag.deel.${naam}` ? naam : tekst;
   // stap K (0.8.7): een deelnaam die zelf een uitslagdeel is ("kruis" van een binnenkruis) komt er niet nog eens achter
   // en een intern id ("klep.scharnier") komt er niet achter: alleen een code (WB1, ST1.1)
@@ -135,12 +161,12 @@ export function papierPaginas(papier: PapierResultaat[], tk: HandleidingTeksten,
         r.status === "geen-maat"
           ? tk.t("afteken.deel", {
               soort: r.papier.naam,
-              deel: `${a.delen[0]?.label ?? ""} ${laagNaam(tk, a.delen[0]?.deel.laag ?? "")} – ${a.delen[0] ? uitslagdeelNaam(tk, a.delen[0].deel, ht6) : ""}`,
+              deel: `${a.delen[0]?.label ?? ""} ${velNaam(tk, a.delen[0]?.deel)} – ${a.delen[0] ? uitslagdeelNaam(tk, a.delen[0].deel, ht6) : ""}`,
               breedte: tk.g(a.vel.breedte),
               hoogte: tk.g(a.vel.hoogte),
             })
           : tk.t("afteken.vel", { soort: r.papier.naam, nr: String(i + 1), totaal: String(lijstA.length), breedte: tk.g(a.vel.breedte), hoogte: tk.g(a.vel.hoogte) });
-      const namen = new Map(a.delen.map((d) => [d.label, `${laagNaam(tk, d.deel.laag)} – ${uitslagdeelNaam(tk, d.deel, ht6)}`]));
+      const namen = new Map(a.delen.map((d) => [d.label, `${velNaam(tk, d.deel)} – ${uitslagdeelNaam(tk, d.deel, ht6)}`]));
       if (druk) {
         // P2, P5: tegels met inhoud, en een overzichtspagina met het tegelraster
         const ind = verdeelInTegels(a.vel);
@@ -189,6 +215,8 @@ export function papierPaginas(papier: PapierResultaat[], tk: HandleidingTeksten,
               deelnaam: (label) => namen.get(label) ?? label,
               ...(naamBuiten ? { naamBuiten } : {}),
               ...(ht6 ? { ht6: ht6Van(tk, voet) } : {}),
+              // H27.23, LP2 (V306, V309): de pijl van de looprichting, alleen op de kaarten van `herzien`
+              ...(ht6 ? { looprichting: true, looprichtingNaam: tk.t("afteken.looprichting") } : {}),
             },
             r.papier.kleur,
           ),
@@ -243,8 +271,13 @@ export function grijsbordPaginas(stuklijst: Stuklijst, tk: HandleidingTeksten, k
               getal: tk.g,
               deelnaam: (label) => label,
               kompact: true,
+              ...(tk.rompen ? { langeCodes: true } : {}),
               // HT6 (0.9.0): `stukLetter` staat alleen aan voor de kaarten met `herzien` (grijsbordKeuze)
               ...(instelling.stukLetter ? { ht6: ht6Van(tk, voet) } : {}),
+              // H27.23, LP2 (V306, V309): de pijl van de looprichting, alleen op de kaarten van `herzien`
+              ...(instelling.stukLetter ? { looprichting: true, looprichtingNaam: tk.t("afteken.looprichting") } : {}),
+              // H27.26, V358 (O-093-16): geen naam over een andere naam, alleen op de kaarten van `herzien`
+              ...(instelling.stukLetter ? { naamVrij: true } : {}),
             },
             KARTON_VEL,
             // H28, MG9 (MM5): de inkepingen voor de magneten
@@ -283,7 +316,7 @@ export function maakTemplateHandleiding(ontwerp: Ontwerp, parametrisch: Template
  * pas getekend bij `maak()` (het voorbeeld in Export). Zelfde volgorde en inhoud als de PDF (HL10).
  */
 export function handleidingDelen(ontwerp: Ontwerp, parametrisch: TemplateResultaat, taal: Taal, keuze: Exportkeuze = { aftekening: true, print: false }): { paginas: LuiePagina[]; pastNiet: string[] } {
-  const tk = teksten(taal);
+  const tk = tekstenVan(taal, ontwerp, parametrisch);
   const hand = keuze.handleiding === undefined ? { voorblad: true, snijoverzicht: true, uitleg: true } : keuze.handleiding;
   const t = ontwerp.instellingen.t ?? standaardInstellingen.t;
   // H14, F1: één effectieve stuklijst voor voorblad, snijoverzicht, stappen en grijsbordindeling
@@ -319,13 +352,16 @@ export function handleidingDelen(ontwerp: Ontwerp, parametrisch: TemplateResulta
     vellen: x.status === "past-niet" ? "" : tk.t("stuklijst.vellen", { n: String(x.vellen.length) }),
     delen: (r.vouwkarton ?? [])
       .filter((d) => vouwkartonVan(ontwerp, d.materiaal) === x.papier)
-      .map((d) => `${d.code}  ${tk.t("stuklijst.vouwkartonDeel", { naam: inzetNaam(tk, d.id), l: tk.g(d.uitslag.lengte), b: tk.g(d.uitslag.breedte), n: String(d.aantal) })}`),
+      .map((d) => `${d.code}  ${tk.t("stuklijst.vouwkartonDeel", { naam: tk.rompen ? tk.rompen.vlak(d.id, (id) => inzetNaam(tk, id)) : inzetNaam(tk, d.id), l: tk.g(d.uitslag.lengte), b: tk.g(d.uitslag.breedte), n: String(d.aantal) })}`),
   }));
-  const dicht = standVan(r, 0, werkstukBlokken(r));
-  const open = standVan(r, 1, werkstukBlokken(r));
+  // ZN3, V619: ook de koppen van de splitpennen (alleen de zwenkniveaus hebben ze)
+  const werkstuk = [...werkstukBlokken(r), ...splitpenBlokken(r)];
+  const dicht = torenDicht(ontwerp, r, standVan(r, 0, werkstuk));
+  // H27.31, V589 (0.9.6, stap E): bij de basis toren staat het deksel naast de open toren, zoals in de stap "Klaar"
+  const open = inLagen(ontwerp) ? torenOpen(r, werkstuk) : standVan(r, r.modulair?.zwenk ? openStand(r) : 1, werkstuk);
   // GB4: het voorblad noemt de vellen grijsbord ("4 × A5, 1 × A4, dikte 2")
   // GB8, GB13 (plan 0.6.1): de gekozen formaten (standaard, A4 of een eigen formaat) en de velrand
-  const { formaten, instelling } = grijsbordKeuze(ontwerp.grijsbord, ontwerp.template);
+  const { formaten, instelling } = grijsbordKeuze(ontwerp.grijsbord, ontwerp.template, ontwerp.looprichting);
   const reeksen = grijsbordPerDikte(stuklijst, formaten, instelling);
   const grijsbordRegel = reeksen
     .map((x) => {
@@ -345,7 +381,8 @@ export function handleidingDelen(ontwerp: Ontwerp, parametrisch: TemplateResulta
     bij("handleiding", [{ titel: ontwerp.naam, maak: (voet) => voorbladTemplate(ontwerp.naam, r, { dicht, open }, tk, voet, stuklijst, papierLijst, [grijsbordRegel, ...grijsMeldingen], kaartNaam(ontwerp), vouwkartonLijst) }]);
   // HL3: snijoverzicht grijsbord (pagina 2)
   if (hand && hand.snijoverzicht) {
-    const snij = snijoverzicht(stuklijst);
+    // H27.23, LP2 (V309): de kolom Looprichting noemt de looprichting die de gebruiker voor een kartondeel vastzette
+    const snij = snijoverzicht(stuklijst, instelling.looprichting);
     bij("handleiding", [{ titel: tk.t("snijoverzicht.kop"), maak: (voet) => snijoverzichtPagina(ontwerp.naam, r.template, snij, tk, voet, velVan, instelling.velrand ?? 0) }]);
   }
 

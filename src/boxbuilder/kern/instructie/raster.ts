@@ -1,8 +1,8 @@
 // H25.7, TV3; H25.3, KH3–KH5 (plan 0.8): de veelhoeken van een beeld en een z-buffer (raster). Het raster is het
 // orakel van de tekenvolgorde (TV3) en meet de zichtbaarheid van het actiedeel en het doelvlak (BC2), met de geesten
 // doorzichtig (KH5). Zuiver, geen DOM. Alle maten in mm.
-import { matPunt, matRichting, type Vec3 } from "../ruimte";
-import { diepte, KIJK_MAT, projecteer, vlakkenVan, type Kijk } from "../zicht";
+import { matPunt, matRichting, type Blok3D, type Vec3 } from "../ruimte";
+import { diepte, KIJK_MAT, projecteer, vlakkenVan, type Kijk, type Vlak3 } from "../zicht";
 import { stukNaden } from "../stuk";
 import type { Beeld } from "./handeling";
 
@@ -141,16 +141,44 @@ export function veelhoekenVan(b: Pick<Beeld, "delen" | "papier">): Veelhoek[] {
   return uit;
 }
 
+/** SI3: het venster in een groot vlak van het bord van een etiketvak (`rand` binnen elke rand); een zijkant van het bord heeft er geen. */
+function raamVan(b: Blok3D, v: Vlak3): Vec3[] | undefined {
+  const rand = b.venster!.rand;
+  const p = v.punten;
+  const naar = (a: Vec3, z: Vec3): { l: number; e: Vec3 } => {
+    const d: Vec3 = [z[0] - a[0], z[1] - a[1], z[2] - a[2]];
+    const l = Math.hypot(...d) || 1;
+    return { l, e: [d[0] / l, d[1] / l, d[2] / l] };
+  };
+  if (p.length !== 4 || Math.min(naar(p[0]!, p[1]!).l, naar(p[1]!, p[2]!).l) < 2 * rand + 0.01) return undefined;
+  return p.map((q, i) => {
+    const [a, z] = [naar(q, p[(i + 1) % 4]!).e, naar(q, p[(i + 3) % 4]!).e];
+    return [q[0] + rand * (a[0] + z[0]), q[1] + rand * (a[1] + z[1]), q[2] + rand * (a[2] + z[2])] as Vec3;
+  });
+}
+
+/** RS5, V617 (0.9.6, stap F; SD13): de vlakken van een blok, binnen `metZichtGeheugen` één keer (beelden delen hun blokken; alleen lezen). */
+export function vlakkenEenKeer(b: Blok3D): Vlak3[] {
+  if (!geheugen) return vlakkenVan(b);
+  let v = geheugen.blok.get(b);
+  if (!v) geheugen.blok.set(b, (v = vlakkenVan(b)));
+  return v;
+}
+
 function veelhoekenRekenen(b: Pick<Beeld, "delen" | "papier">): Veelhoek[] {
   const uit: Veelhoek[] = [];
   const naden = strookNaden(b.delen);
   // H30, OP7: een plaat met een gat (blokken met hetzelfde stuk) is één plaat: geen vlakken binnenin, geen naad
   if (b.delen.some((d) => d.blok.stuk !== undefined)) for (const [k, v] of stukNaden(b.delen.map((d) => d.blok))) naden.set(k, v);
   for (const d of b.delen) {
-    for (const v of vlakkenVan(d.blok)) {
+    for (const v of vlakkenEenKeer(d.blok)) {
       const n = naden.get(`${d.blok.id}#${v.index}`);
       // BB8a: het zijvlak waarmee een helft tegen de andere helft ligt, is binnenin het ene vel: weg
       if (n === "binnen") continue;
+      // H27.31, SI3, V606 (0.9.6, stap E): het bord van een etiketvak heeft een venster: de twee grote vlakken in stukken rond het gat
+      const raam = d.blok.venster ? raamVan(d.blok, v) : undefined;
+      for (const st of raam ? rondGat(v.punten, undefined, [raam], v.normaal) : []) uit.push({ id: `${d.blok.id}#${v.index}`, deel: d.blok.id, punten: st.punten, normaal: v.normaal, ...(st.geenRand ? { geenRand: st.geenRand } : {}), ...(d.geest ? { geest: true } : {}), ...(d.rol === "actie" ? { actie: true } : {}) });
+      if (raam) continue;
       uit.push({ ...(n ? { geenRand: n } : {}), id: `${d.blok.id}#${v.index}`, deel: d.blok.id, punten: v.punten, normaal: v.normaal, ...(d.geest ? { geest: true } : {}), ...(d.rol === "actie" ? { actie: true } : {}) });
     }
   }
@@ -235,6 +263,11 @@ export interface Raster {
   winnaar: Int32Array;
   /** De veelhoeken in de kijkruimte die meedoen. */
   lijst: Veelhoek[];
+  /**
+   * SD14 e (0.9.5, stap F, RS2): de rechthoek van de vakjes met een winnaar (null: geen), bijgehouden bij het vullen. Een
+   * vakje dat een winnaar kreeg, houdt er een; dus precies wat `gevuldeVakken` anders telt.
+   */
+  gevuld?: Vakken | null;
 }
 
 function binnen(p: { x: number; y: number }[], x: number, y: number): boolean {
@@ -297,13 +330,11 @@ function maakRooster(dozen: Doos2[], om: { minX: number; minY: number; maxX: num
   return (x, y) => vak[iy(y) * n + ix(x)]!;
 }
 
-/** De diepte van een vlakke veelhoek als functie van (x, y) op papier. */
-export function diepteFunctie(v: Veelhoek): (x: number, y: number) => number {
-  const n = v.normaal;
-  const p0 = v.punten[0]!;
-  // vlak: n·p = c. Projectie: x = (p0 − p2)·cos30, y = (p0 + p2)/2 − p1, diepte = p0 + p1 + p2.
-  // Los p op uit (x, y, d): drie lineaire vergelijkingen in p; de diepte volgt uit het vlak.
-  const c = dot(n, p0);
+/**
+ * De inverse van de projectie (zie `diepteFunctie`). SD14 d (0.9.5, stap F, RS2): één keer, niet per veelhoek; dezelfde
+ * bewerkingen, dus dezelfde getallen.
+ */
+const INV = (() => {
   const C = Math.cos(Math.PI / 6);
   // p = A·(x, y, d): de inverse van [[C,0,−C],[0.5,−1,0.5],[1,1,1]]
   const M = [C, 0, -C, 0.5, -1, 0.5, 1, 1, 1];
@@ -319,37 +350,102 @@ export function diepteFunctie(v: Veelhoek): (x: number, y: number) => number {
     (M[1]! * M[6]! - M[0]! * M[7]!) / det,
     (M[0]! * M[4]! - M[1]! * M[3]!) / det,
   ];
+  return inv;
+})();
+
+/** De diepte van een vlakke veelhoek als functie van (x, y) op papier. */
+export function diepteFunctie(v: Veelhoek): (x: number, y: number) => number {
+  const f = diepteVlak(v);
+  if ("vast" in f) {
+    const d = f.vast;
+    return () => d;
+  }
+  const { c, a, b, e } = f;
+  return (x, y) => (c - a * x - b * y) / e;
+}
+
+/**
+ * SD14 f (0.9.5, stap F, RS2): de getallen van `diepteFunctie`: de diepte is (c − a·x − b·y) / e, of vast (een vlak op
+ * de kant). `maakRasterInKijk` rekent zo zonder een functie per vakje aan te roepen; dezelfde formule (G15).
+ */
+function diepteVlak(v: Veelhoek): { c: number; a: number; b: number; e: number } | { vast: number } {
+  const n = v.normaal;
+  const p0 = v.punten[0]!;
+  // vlak: n·p = c. Projectie: x = (p0 − p2)·cos30, y = (p0 + p2)/2 − p1, diepte = p0 + p1 + p2.
+  // Los p op uit (x, y, d): drie lineaire vergelijkingen in p; de diepte volgt uit het vlak.
+  const c = dot(n, p0);
+  const inv = INV;
   // n·(inv·(x, y, d)) = c → a·x + b·y + e·d = c
   const kol = (j: number): Vec3 => [inv[j]!, inv[3 + j]!, inv[6 + j]!];
   const a = dot(n, kol(0));
   const b = dot(n, kol(1));
   const e = dot(n, kol(2));
-  if (Math.abs(e) < 1e-12) return () => diepte(p0);
-  return (x, y) => (c - a * x - b * y) / e;
+  if (Math.abs(e) < 1e-12) return { vast: diepte(p0) };
+  return { c, a, b, e };
 }
 
 /**
  * Een z-buffer van de veelhoeken in camera k. `mee` bepaalt welke veelhoeken meedoen (standaard: alles behalve de
  * geesten, KH5). `kader` = het gebied op papier (vóór schalen); standaard de omhulling van alle veelhoeken.
  */
-export function maakRaster(vh: Veelhoek[], k: Kijk, opties: { raster?: number; mee?: (v: Veelhoek) => boolean; kader?: { minX: number; minY: number; maxX: number; maxY: number }; /** SD14 a: alleen deze vakjes (de rest blijft −1). */ vakken?: Vakken } = {}): Raster {
+export function maakRaster(vh: Veelhoek[], k: Kijk, opties: RasterOpties = {}): Raster {
+  return maakRasterInKijk(vh.map((v) => inCamera(v, k)), opties);
+}
+
+export interface RasterOpties {
+  raster?: number;
+  mee?: (v: Veelhoek) => boolean;
+  kader?: { minX: number; minY: number; maxX: number; maxY: number };
+  /** SD14 a: alleen deze vakjes (de rest blijft −1). */
+  vakken?: Vakken;
+}
+
+/**
+ * SD14 d (0.9.5, stap F, RS2): `maakRaster` op veelhoeken die al in de kijkruimte staan (`inCamera`). Wie het kader en
+ * twee rasters van dezelfde veelhoeken maakt (`zichtDeel`, `maakGeesten`), draait ze zo één keer in plaats van drie
+ * keer; `inCamera` rekent elke veelhoek steeds hetzelfde uit (G15).
+ */
+let DIEPTE = new Float64Array(0);
+export function maakRasterInKijk(inKijk: Veelhoek[], opties: RasterOpties = {}): Raster {
   const mee = opties.mee ?? ((v: Veelhoek) => !v.geest);
-  const lijst = vh.map((v) => inCamera(v, k)).filter((v) => mee(v) && zichtbaarVanKijker(v));
+  const lijst = inKijk.filter((v) => mee(v) && zichtbaarVanKijker(v));
   const kader = opties.kader ?? omhullingOpPapier(lijst);
   const raster = opties.raster ?? 160;
   const stap = Math.max(kader.maxX - kader.minX, kader.maxY - kader.minY, 1e-6) / raster;
   const nx = Math.ceil((kader.maxX - kader.minX) / stap) + 1;
   const ny = Math.ceil((kader.maxY - kader.minY) / stap) + 1;
-  const best = new Float64Array(nx * ny).fill(-Infinity);
+  // SD14 h (0.9.5, stap F, RS2): de diepte per vakje in een buffer die blijft (de functie roept zichzelf niet aan);
+  // alleen de vakjes die gelezen worden, krijgen −∞: met `vakken` de rijen en kolommen daarvan, anders alles
+  if (DIEPTE.length < nx * ny) DIEPTE = new Float64Array(Math.max(nx * ny, 2 * DIEPTE.length));
+  const best = DIEPTE;
+  const vk = opties.vakken;
+  if (vk) {
+    for (let gy = Math.max(0, vk.y0); gy <= Math.min(ny - 1, vk.y1); gy++) best.fill(-Infinity, gy * nx + Math.max(0, vk.x0), gy * nx + Math.min(nx - 1, vk.x1) + 1);
+  } else best.fill(-Infinity, 0, nx * ny);
   const winnaar = new Int32Array(nx * ny).fill(-1);
-  lijst.forEach((v, i) => {
+  // SD14 e (0.9.5, stap F): de rechthoek van de beschreven vakjes (zie `gevuldeVakken`)
+  let fx0 = Infinity;
+  let fx1 = -1;
+  let fy0 = Infinity;
+  let fy1 = -1;
+  // (een gewone lus: de rechthoek van de winnaars blijft in lokale variabelen)
+  for (let i = 0; i < lijst.length; i++) {
+    const v = lijst[i]!;
     const p2 = v.punten.map(projecteer);
-    const dz = diepteFunctie(v);
     const v_ = opties.vakken;
-    const x0 = Math.max(v_ ? v_.x0 : 0, Math.floor((Math.min(...p2.map((p) => p.x)) - kader.minX) / stap));
-    const x1 = Math.min(v_ ? v_.x1 : nx - 1, Math.ceil((Math.max(...p2.map((p) => p.x)) - kader.minX) / stap));
-    const y0 = Math.max(v_ ? v_.y0 : 0, Math.floor((Math.min(...p2.map((p) => p.y)) - kader.minY) / stap));
-    const y1 = Math.min(v_ ? v_.y1 : ny - 1, Math.ceil((Math.max(...p2.map((p) => p.y)) - kader.minY) / stap));
+    // (de omhullende rechthoek met één lus: dezelfde waarden als Math.min/Math.max over de punten)
+    const d2 = doos2(p2);
+    const x0 = Math.max(v_ ? v_.x0 : 0, Math.floor((d2.minX - kader.minX) / stap));
+    const x1 = Math.min(v_ ? v_.x1 : nx - 1, Math.ceil((d2.maxX - kader.minX) / stap));
+    const y0 = Math.max(v_ ? v_.y0 : 0, Math.floor((d2.minY - kader.minY) / stap));
+    const y1 = Math.min(v_ ? v_.y1 : ny - 1, Math.ceil((d2.maxY - kader.minY) / stap));
+    // SD14 c: niets van deze veelhoek in de vakjes: overslaan
+    if (x0 > x1 || y0 > y1) continue;
+    // SD14 f: de diepte (c − a·x − b·y) / e in de lus zelf; een vlak op de kant: de vaste diepte (apart, zoals
+    // `diepteFunctie`)
+    const dv = diepteVlak(v);
+    const vast = "vast" in dv ? dv.vast : undefined;
+    const [dc, da, db, de] = "vast" in dv ? [0, 0, 0, 1] : [dv.c, dv.a, dv.b, dv.e];
     // SD14 a (bouwplan 0.8.8): vullen per rij. De kruisingen van de rij met de randen worden één keer berekend, met
     // dezelfde vergelijking en dezelfde formule als `binnen`; een vakje ligt binnen als het aantal kruisingen rechts
     // ervan (x < kruising) oneven is. Elk vakje krijgt zo precies dezelfde uitkomst als `binnen(p2, x, y)` (G15).
@@ -367,23 +463,47 @@ export function maakRaster(vh: Veelhoek[], k: Kijk, opties: { raster?: number; m
         }
       }
       if (kruis.length === 0) continue;
-      kruis.sort((p, q) => p - q);
-      let links = 0; // het aantal kruisingen ≤ x
-      for (let gx = x0; gx <= x1; gx++) {
-        const x = kader.minX + gx * stap;
-        while (links < kruis.length && kruis[links]! <= x) links++;
-        if (links === kruis.length) break;
-        if (((kruis.length - links) & 1) === 0) continue;
-        const d = dz(x, y);
-        const c = gy * nx + gx;
-        if (d > best[c]! + 1e-6) {
-          best[c] = d;
-          winnaar[c] = i;
+      // (twee kruisingen, het gewone geval: zonder sort dezelfde volgorde)
+      if (kruis.length === 2) {
+        if (kruis[0]! > kruis[1]!) kruis.reverse();
+      } else kruis.sort((p, q) => p - q);
+      // SD14 c (0.9.5, stap F, RS2): niet elk vakje van x0 tot x1 langs, maar per stuk tussen twee kruisingen. Met j
+      // kruisingen ≤ x (links = j: kruis[j − 1] ≤ x < kruis[j]) ligt een vakje binnen als kruis.length − j oneven is.
+      // De grenzen van zo'n stuk volgen uit dezelfde x = minX + gx·stap en dezelfde vergelijking (≤) als hierboven: x
+      // stijgt met gx, dus elk vakje krijgt precies dezelfde uitkomst als bij het langslopen (G15). Voorbij de laatste
+      // kruising (links = kruis.length) ligt niets binnen.
+      const m = kruis.length;
+      for (let j = (m & 1) === 1 ? 0 : 1; j < m; j += 2) {
+        // het eerste vakje met x ≥ kruis[j − 1] (j = 0: geen ondergrens)
+        let g0 = x0;
+        if (j > 0) {
+          const lo = kruis[j - 1]!;
+          g0 = Math.min(x1 + 1, Math.max(x0, Math.ceil((lo - kader.minX) / stap)));
+          while (g0 > x0 && kader.minX + (g0 - 1) * stap >= lo) g0--;
+          while (g0 <= x1 && kader.minX + g0 * stap < lo) g0++;
+        }
+        // het laatste vakje met x < kruis[j]
+        const hi = kruis[j]!;
+        let g1 = Math.min(x1, Math.max(x0 - 1, Math.ceil((hi - kader.minX) / stap) - 1));
+        while (g1 < x1 && kader.minX + (g1 + 1) * stap < hi) g1++;
+        while (g1 >= x0 && kader.minX + g1 * stap >= hi) g1--;
+        for (let gx = g0; gx <= g1; gx++) {
+          const x = kader.minX + gx * stap;
+          const d = vast ?? (dc - da * x - db * y) / de;
+          const c = gy * nx + gx;
+          if (d > best[c]! + 1e-6) {
+            best[c] = d;
+            winnaar[c] = i;
+            if (gx < fx0) fx0 = gx;
+            if (gx > fx1) fx1 = gx;
+            if (gy < fy0) fy0 = gy;
+            if (gy > fy1) fy1 = gy;
+          }
         }
       }
     }
-  });
-  return { nx, ny, stap, minX: kader.minX, minY: kader.minY, winnaar, lijst };
+  }
+  return { nx, ny, stap, minX: kader.minX, minY: kader.minY, winnaar, lijst, gevuld: fx1 < 0 ? null : { x0: fx0, x1: fx1, y0: fy0, y1: fy1 } };
 }
 
 /** SD14 a: een rechthoek van vakjes van een raster (gx van x0 tot en met x1, gy van y0 tot en met y1). */
@@ -427,15 +547,32 @@ export function eigenKarton(b: Pick<Beeld, "delen" | "papier" | "camera" | "scha
  * SD13 (bouwplan 0.8.8, stap H, G19): tijdens één proef verandert het beeldmodel niet meer; BC38 en BC39 (de tekening)
  * rekenen het zicht van een beeld dan één keer. Buiten `metZichtGeheugen` wordt niets onthouden. Dezelfde uitkomst.
  */
-let geheugen: { zicht: WeakMap<object, Map<string, number>>; eigen: WeakMap<object, Map<string, number>>; vlakken: WeakMap<object, Veelhoek[]> } | undefined;
+let geheugen: { zicht: WeakMap<object, Map<string, number>>; eigen: WeakMap<object, Map<string, number>>; vlakken: WeakMap<object, Veelhoek[]>; doel: WeakMap<object, [number?, number?]>; blok: WeakMap<object, Vlak3[]> } | undefined;
 export function metZichtGeheugen<T>(f: () => T): T {
   const oud = geheugen;
-  geheugen = { zicht: new WeakMap(), eigen: new WeakMap(), vlakken: new WeakMap() };
+  geheugen = { zicht: new WeakMap(), eigen: new WeakMap(), vlakken: new WeakMap(), doel: new WeakMap(), blok: new WeakMap() };
   try {
     return f();
   } finally {
     geheugen = oud;
   }
+}
+
+/**
+ * RS5, V617 (0.9.6, stap F; SD13): BC2, BC2b en BC2c meten hetzelfde doel van hetzelfde beeld. Binnen `metZichtGeheugen`
+ * één keer per beeld: het zicht met geest en het zicht als de geest afdekt. Een beeld zonder geest heeft voor beide
+ * dezelfde veelhoeken en dus dezelfde uitkomst. Buiten het geheugen rekent elke vraag opnieuw.
+ */
+export function doelZicht(b: Pick<Beeld, "delen" | "papier" | "camera">, doel: (v: Veelhoek) => boolean, geestDekt: boolean): number {
+  const oud = geheugen?.doel.get(b) ?? [];
+  const i = geestDekt ? 1 : 0;
+  if (oud[i] !== undefined) return oud[i];
+  const vh = veelhoekenVan(b);
+  const zelfde = !vh.some((v) => v.geest && !doel(v));
+  const z = (zelfde ? oud[1 - i] : undefined) ?? zichtDeel(geestDekt && !zelfde ? vh.map((v) => (doel(v) ? v : { ...v, geest: false })) : vh, doel, b.camera);
+  oud[i] = z;
+  geheugen?.doel.set(b, oud);
+  return z;
 }
 
 function eigenKartonRekenen(b: Pick<Beeld, "delen" | "papier" | "camera" | "schaal">): Map<string, number> {
@@ -472,11 +609,27 @@ function zichtbaarKartonRekenen(b: Pick<Beeld, "delen" | "papier" | "camera" | "
   const schaal = b.schaal ?? 1;
   const cel = r.stap * r.stap * schaal * schaal;
   const opp = new Map<string, number>();
-  for (let c = 0; c < r.winnaar.length; c++) {
+  // SD14 e (0.9.5, stap F): alleen de rechthoek met winnaars; dezelfde vakjes, in dezelfde volgorde
+  const g = r.gevuld;
+  if (!g) return opp;
+  // SD14 h: eerst tellen per deel (in de volgorde waarin een deel voor het eerst wint), dan per deel n keer `cel` erbij,
+  // één voor één: dezelfde som als vakje voor vakje (elke stap telt hetzelfde getal op) en dezelfde volgorde in de Map
+  const tel = new Map<string, number>();
+  const telW = new Int32Array(r.lijst.length);
+  for (let gy = g.y0; gy <= g.y1; gy++) for (let c = gy * r.nx + g.x0, eind = gy * r.nx + g.x1; c <= eind; c++) {
     const w = r.winnaar[c]!;
     if (w < 0) continue;
-    const deel = r.lijst[w]!.deel;
-    opp.set(deel, (opp.get(deel) ?? 0) + cel);
+    const t = telW[w]!;
+    telW[w] = t + 1;
+    if (t === 0 && !tel.has(r.lijst[w]!.deel)) tel.set(r.lijst[w]!.deel, 0);
+  }
+  r.lijst.forEach((v, w) => {
+    if (telW[w]) tel.set(v.deel, tel.get(v.deel)! + telW[w]!);
+  });
+  for (const [deel, n] of tel) {
+    let som = 0;
+    for (let k = 0; k < n; k++) som += cel;
+    opp.set(deel, som);
   }
   return opp;
 }
@@ -487,6 +640,8 @@ function zichtbaarKartonRekenen(b: Pick<Beeld, "delen" | "papier" | "camera" | "
  * winnaar, want het kader, de stap en de volgorde van de veelhoeken zijn gelijk (G15).
  */
 export function gevuldeVakken(r: Raster): Vakken | undefined {
+  // SD14 e: al bijgehouden bij het vullen
+  if (r.gevuld !== undefined) return r.gevuld ?? undefined;
   let x0 = Infinity;
   let x1 = -1;
   let y0 = Infinity;
@@ -528,15 +683,18 @@ export function omhullingOpPapier(lijst: Pick<Veelhoek, "punten">[]): { minX: nu
 export function zichtDeel(vh: Veelhoek[], doel: (v: Veelhoek) => boolean, k: Kijk, raster = 120): number {
   const doelen = vh.filter(doel);
   if (doelen.length === 0) return 1;
-  const kader = omhullingOpPapier(vh.map((v) => inCamera(v, k)));
-  const alleen = maakRaster(doelen, k, { raster, kader, mee: () => true });
+  // SD14 d: de veelhoeken één keer in de kijkruimte (zie `maakRasterInKijk`)
+  const inKijk = vh.map((v) => inCamera(v, k));
+  const kader = omhullingOpPapier(inKijk);
+  const alleen = maakRasterInKijk(inKijk.filter(doel), { raster, kader, mee: () => true });
   // SD14 a: alleen de vakjes waar het doel ligt tellen; daar is het volle raster gelijk aan dat van v0.8.7
   const vakken = gevuldeVakken(alleen);
   if (!vakken) return 1;
-  const alles = maakRaster(vh, k, { raster, kader, mee: (v) => !v.geest || doel(v), vakken });
+  const alles = maakRasterInKijk(inKijk, { raster, kader, mee: (v) => !v.geest || doel(v), vakken });
   let totaal = 0;
   let zicht = 0;
-  for (let c = 0; c < alleen.winnaar.length; c++) {
+  // SD14 e: buiten `vakken` ligt in `alleen` niets; dezelfde vakjes, in dezelfde volgorde
+  for (let gy = vakken.y0; gy <= vakken.y1; gy++) for (let c = gy * alleen.nx + vakken.x0, eind = gy * alleen.nx + vakken.x1; c <= eind; c++) {
     if (alleen.winnaar[c]! < 0) continue;
     totaal++;
     const w = alles.winnaar[c]!;

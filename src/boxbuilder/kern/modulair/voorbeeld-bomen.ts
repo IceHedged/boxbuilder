@@ -45,6 +45,11 @@ export interface Voorbeeld {
   kaart: boolean;
   /** Bouwplan 0.9, MT55 (ronde 0.9.0): de sluiting van de basis magneet (PN1, MF1). Ontbreekt: de magneten van MG1. */
   sluiting?: Sluiting;
+  /**
+   * Bouwplan 0.9, MT55 (ronde 0.9.2; H27.23, TG2): de kale kanten met kraftpapier: het vlak krijgt geen papier en het
+   * ontwerp de keuze "Tegenkasjeren" (`Ontwerp.tegenkasjeren`, V308).
+   */
+  tegenkasjeren?: string[];
 }
 
 /** De losse bak van de Naaidoos: lussen aan (MR20). */
@@ -287,6 +292,118 @@ export const VOORBEELDEN = {
   inzetEigen: {
     invoer: { Li: 200, Wi: 130, Hi: 70 },
     modulair: { basis: "bak", ruimte: { vakindeling: gelijkeIndeling("lengte", [1]), inhoud: { "0.0": [{ module: { soort: "inzet", uitsnedes: [sleutel()] } }] } } },
+    kaart: true,
+  },
+  /**
+   * Doos met eigen dikten (bouwplan 0.9, ronde 0.9.2, MT55; regeldocument 27.23, DI1–DI3, TG1, TG2): bak 240 × 150 × 100,
+   * twee vakken. Vak 1: niveau 1 van 48, op niveau 2 een losse bak van grijsbord 1,5 (DI3: de buitenmaat volgt de cel,
+   * de binnenmaat groeit). Vak 2: niveau 1 van 48 met een lade voor onder een tussenbodem van 3 (DK3, DI2: de bovenkant
+   * blijft), alleen boven bekleed; de kale onderkant krijgt kraftpapier (TG2).
+   */
+  materiaal: {
+    invoer: { Li: 240, Wi: 150, Hi: 100 },
+    modulair: {
+      basis: "bak",
+      ruimte: {
+        vakindeling: gelijkeIndeling("lengte", [2]),
+        inhoud: {
+          "0.0": [{ hoogte: vast(48) }, { drager: "kort", module: { soort: "bak", lussen: false, dikte: 1.5, ruimte: legeRuimte() } }],
+          "0.1": [{ hoogte: vast(48), module: { soort: "lade", kant: "voor" }, dek: { soort: "vast", dikte: 3 } }, {}],
+        },
+      },
+    },
+    tegenkasjeren: ["tussenbodem.bak.2.1.onder"],
+    kaart: true,
+  },
+  /**
+   * Doos met klepstop, valklep en geheim vak (bouwplan 0.9, ronde 0.9.2, versie 0.9.3, MT55; regeldocument 27.25): de
+   * Doos met luikjes (240 × 90 × 70, drie vakken). Vak 1: de klep met een klepstop (KT1: 1 lint, 100°). Vak 2: een valse
+   * bodem op 20 (VZ1–VZ4) met het geheime vak eronder. Vak 3: het deurtje als valklep onder (VL1, VL2: 2 linten, 90°).
+   */
+  dekDeurWand: {
+    invoer: { Li: 240, Wi: 90, Hi: 60 },
+    modulair: {
+      basis: "bak",
+      ruimte: {
+        vakindeling: gelijkeIndeling("lengte", [3]),
+        inhoud: {
+          "0.0": [{ dek: { soort: "klep", klepstop: {} } }],
+          "0.1": [{ hoogte: vast(20), dek: { soort: "vals" } }, {}],
+          "0.2": [{ deur: { kant: "voor", scharnier: "onder" } }],
+        },
+      },
+    },
+    kaart: true,
+  },
+  /**
+   * Doos met grijpgat, bed en acrylspiegel (bouwplan 0.9, ronde 0.9.3, versie 0.9.4, MT55; regeldocument 27.27, V423):
+   * de bak met deksel (200 × 130 × 60, drie vakken). Het deksel heeft een acrylspiegel (SPI1, standaard: het deksel − 20
+   * rondom). In het schot tussen vak 1 en vak 2 een rond grijpgat van 20 (VV5). Vak 3: een plateau met een bed van twee
+   * lagen (BE1, BE2) voor een doosje van 36 × 24 × 15 (de vorm van het voorwerp, VV1; BE3: speling 1). Het bed is een
+   * rechthoek: met een ovaal bed kwam de kaart boven 1500 ms (V423, O-094-11).
+   */
+  vrijeVorm: {
+    invoer: { Li: 200, Wi: 130, Hi: 60 },
+    modulair: {
+      basis: "bak",
+      deksel: true,
+      acrylspiegel: {},
+      ruimte: {
+        vakindeling: gelijkeIndeling("lengte", [3]),
+        inhoud: {
+          "0.0": [{ gaten: [{ kant: "rechts", schot: true, vorm: { vorm: "cirkel", x: 64.8, y: 29.9, l: 20, b: 20 } }] }],
+          "0.2": [
+            {
+              module: {
+                soort: "plateau",
+                type: "bed",
+                lagen: 2,
+                uitsnede: { vorm: "rechthoek", x: 31.25, y: 63.5, l: 38, b: 26, soort: "open", voorwerp: { id: "doosje", naam: "Doosje", vorm: "rechthoek", l: 36, b: 24, h: 15 }, speling: 1, draai: 90 },
+              },
+            },
+          ],
+        },
+      },
+    },
+    kaart: true,
+  },
+  /**
+   * Ladekastje met frontplaten (bouwplan 0.9, ronde 0.9.4 "lades", versie 0.9.5, MT55; regeldocument 27.29): een bak
+   * zonder deksel, 210 × 150 × 100, één vak met twee niveaus van 50 en twee lades voor boven elkaar (LK1: één opening,
+   * de ladeplank LG ertussen; B10: de bovenste lade is het bovenste niveau, dus de bovenplaat ligt gelijk met de rand).
+   * Elke lade heeft een frontplaat (FP1, dikte 3) met een knop (GP4, FP3). De bovenste lade heeft een ruimte (LR1, LR3):
+   * twee vakken (1 : 2) met een schot, in het smalle vak een bakje (LR2: ten minste 15 hoog) met een duimuitsparing.
+   * Voor het gereedschap van de boekbinder: het bakje voor naalden en garen, het brede vak voor vouwbeen en priem.
+   * RS2: met drie lades van 42 (200 × 150 × 126) duurde de kaart 1757 ms (mediaan van drie metingen; grens 1500). De
+   * maat 210 (niet 200): in de maat klein van de matrix (160 × 120 × 80) gaf de LK-groep BC3 in "bak buiten bekleden".
+   */
+  ladekastje: {
+    invoer: { Li: 210, Wi: 150, Hi: 100 },
+    modulair: {
+      basis: "bak",
+      ruimte: {
+        vakindeling: gelijkeIndeling("lengte", [1]),
+        inhoud: {
+          "0.0": [
+            { hoogte: vast(50), dek: { soort: "vast" }, module: { soort: "lade", kant: "voor", greep: "knop", frontplaat: {} } },
+            {
+              drager: "kort",
+              dek: { soort: "vast" },
+              module: {
+                soort: "lade",
+                kant: "voor",
+                greep: "knop",
+                frontplaat: {},
+                ruimte: {
+                  vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }, { aandeel: 2 }] }] },
+                  inhoud: { "0.0": [{ module: { soort: "bak", lussen: false, duim: true, ruimte: legeRuimte() } }] },
+                },
+              },
+            },
+          ],
+        },
+      },
+    },
     kaart: true,
   },
 } satisfies Record<string, Voorbeeld>;

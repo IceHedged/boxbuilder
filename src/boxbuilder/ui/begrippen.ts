@@ -61,6 +61,8 @@ export type GroepId =
   | "greep"
   // bouwplan 0.8.7, MU35: de inzet van de cel
   | "inzet"
+  // H27.27, BE1 (0.9.4): het plateau van de cel
+  | "plateau"
   | "materiaal";
 
 export interface Regel {
@@ -134,6 +136,7 @@ export const GROEPEN: readonly { id: GroepId; icoon: string }[] = [
   { id: "deurtje", icoon: "deur" },
   { id: "greep", icoon: "greep" },
   { id: "inzet", icoon: "inzet" },
+  { id: "plateau", icoon: "plateau" },
   { id: "materiaal", icoon: "materiaal" },
 ];
 
@@ -244,6 +247,18 @@ const TABEL: Record<string, Begrip> = {
   "meeBoven@bakkentoren": r("bakken", undefined, "keuze", "meeBoven"),
   "hd@bakkentoren": r("deksel", undefined, "y"),
   "sd@bakkentoren": r("deksel", undefined, "speling"),
+  // 27.31, TO1 (0.9.6): een modulaire toren heeft de velden van de Bakkentoren
+  "Ab@modulair": r("bakken", "buiten", "x"),
+  "Db@modulair": r("bakken", "buiten", "z"),
+  "H@modulair": r("toren", "buiten", "y"),
+  "hb@modulair": r("bakken", undefined, "y", "hoogtePerLaag"),
+  "vo@modulair": r("bakken", undefined, "afstand", "afstandOnder"),
+  "vb@modulair": r("bakken", undefined, "afstand", "afstandBoven"),
+  "sd@modulair": r("deksel", undefined, "speling"),
+  // 27.31, LO1 (0.9.6): de naad, de breedte en de diepte van het middendeel van de ladetoren staan in hun eigen paneel
+  "naad@modulair": "intern",
+  "Mb@modulair": "intern",
+  "Dm@modulair": "intern",
   // materiaal (EV8)
   t: r("materiaal", undefined, "dikte", "dikteGrijsbord"),
   l: r("materiaal", undefined, "dikte", "dikteLinnen"),

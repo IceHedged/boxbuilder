@@ -69,11 +69,14 @@ export function splitsLades(vlakken: Bekledingsvlak[]): Bekledingsvlak[] {
 export function splitsBakken(vlakken: Bekledingsvlak[]): Bekledingsvlak[] {
   return vlakken.flatMap((v) => {
     const lades = v.extra?.lades;
-    if (!/^bak\.(buiten|binnen)$/.test(v.id) || !lades || lades.length < 2) return [v];
+    // TO1 (N35) met RP5 (0.9.6): een bak die de basis toren zelf bouwt, zit niet in dit vlak: de andere houden hun
+    // eigen nummer (`nr`), ook als er maar één over is
+    if (!/^bak\.(buiten|binnen)$/.test(v.id) || !lades || (lades.length < 2 && lades[0]?.nr === undefined)) return [v];
     return lades.map((l, i) => ({
       ...v,
-      id: v.id.replace(/^bak\./, `bak${i + 1}.`),
-      blokken: v.blokken.filter((z) => z.exemplaar === `bak${i + 1}`),
+      id: v.id.replace(/^bak\./, `bak${l.nr ?? i + 1}.`),
+      // het exemplaar telt op volgorde (`metExemplaren`: het eerste exemplaar van het onderdeel is bak1); één bak: alles
+      blokken: lades.length < 2 ? v.blokken : v.blokken.filter((z) => z.exemplaar === `bak${i + 1}`),
       extra: { ...v.extra, lades: [l] },
     }));
   });
@@ -81,11 +84,12 @@ export function splitsBakken(vlakken: Bekledingsvlak[]): Bekledingsvlak[] {
 
 /** N35: schakelaar uit: elke bak een eigen toewijzing, met eerst het papier van "alle bakken". */
 export function perBak(ontwerp: Ontwerp, r: TemplateResultaat = berekenTemplate(ontwerp)): Ontwerp {
-  const n = r.bekleding.find((v) => v.id === "bak.buiten")?.extra?.lades?.length ?? 1;
+  // TO1 (N35) met RP5 (0.9.6): de nummers van de bakken van dit vlak (`nr`); zonder: 1 … n
+  const nrs = (r.bekleding.find((v) => v.id === "bak.buiten")?.extra?.lades ?? [{}]).map((l: { nr?: number }, i) => l.nr ?? i + 1);
   const bekleding = [...(ontwerp.bekleding ?? [])];
   for (const soort of ["buiten", "binnen"]) {
     const oud = laagVoor(ontwerp, `bak.${soort}`);
-    for (let i = 1; i <= n; i++) {
+    for (const i of nrs) {
       if (!bekleding.some((b) => b.vlakken === `bak${i}.${soort}`)) bekleding.push({ ...(oud ?? { methode: "automatisch" as const, papier: null }), vlakken: `bak${i}.${soort}` });
     }
   }
@@ -96,7 +100,9 @@ export function perBak(ontwerp: Ontwerp, r: TemplateResultaat = berekenTemplate(
 export function alleBakken(ontwerp: Ontwerp): Ontwerp {
   const bekleding = (ontwerp.bekleding ?? []).filter((b) => !/^bak\d+\./.test(b.vlakken));
   for (const soort of ["buiten", "binnen"]) {
-    const eerste = laagVoor(ontwerp, `bak1.${soort}`);
+    // TO1 (N35) met RP5 (0.9.6): is bak 1 een bak die de basis toren zelf bouwt, dan de eerste bak die er is
+    const nr = Math.min(...(ontwerp.bekleding ?? []).map((b) => Number(new RegExp(`^bak(\\d+)\\.${soort}$`).exec(b.vlakken)?.[1] ?? NaN)).filter((x) => !Number.isNaN(x)), Infinity);
+    const eerste = laagVoor(ontwerp, `bak${Number.isFinite(nr) ? nr : 1}.${soort}`);
     if (eerste) bekleding.push({ ...eerste, vlakken: `bak.${soort}` });
   }
   const { bakkenApart: _weg, ...rest } = ontwerp;
@@ -127,11 +133,14 @@ export function alleLades(ontwerp: Ontwerp): Ontwerp {
 }
 
 /** De laag die nu voor een vlak geldt (de laatste die het vlak noemt), of undefined. */
-export function laagVoor(ontwerp: Ontwerp, vlakId: string): Bekledingslaag | undefined {
+export function laagVoor(ontwerp: Ontwerp, vlakId: string, /** V632 (3): `false` = zonder de bovenplaat die de buitenkant volgt (voor `vulBekleding`: die schrijft haar eigen laag). */ bovenplaatVolgt = true): Bekledingslaag | undefined {
   const lagen = ontwerp.bekleding ?? [];
   for (let i = lagen.length - 1; i >= 0; i--) if (vlakIdsVan(lagen[i]!.vlakken).includes(vlakId)) return lagen[i];
   // SC1 (plan 0.6.1): de schotten per gastheer (schotten.romp …) volgen "schotten" zolang ze geen eigen papier hebben
   if (/^schotten\./.test(vlakId)) return laagVoor(ontwerp, "schotten");
+  // LO1, V628, V632 (3) (0.9.6, stap G): de bovenplaat van een romp van de ladetoren zonder eigen keuze (een bestand van
+  // 0.9.6 van vóór V628) volgt de buitenkant van haar romp: het buitenpapier, zodat zij niet kaal blijft
+  if (bovenplaatVolgt && /^(?:[^~]+~)?ladebovenplaat$/.test(vlakId)) return laagVoor(ontwerp, vlakId.replace(/ladebovenplaat$/, "bak.buiten"));
   // N35: een bak zonder eigen keuze volgt "alle bakken"
   if (/^bak\d+\.(buiten|binnen)$/.test(vlakId)) return laagVoor(ontwerp, vlakId.replace(/^bak\d+\./, "bak."));
   // N34: de linnen stroken van een kast in sierpapier zijn linnen, ook zonder eigen keuze
@@ -150,6 +159,14 @@ export function toewijzing(ontwerp: Ontwerp, vlakken: Bekledingsvlak[]): Record<
 /** H16.2: rol van een vlak in de standaardtoewijzing. */
 function rol(v: Bekledingsvlak): "sier" | "binnen" | "linnen" | null {
   if (v.groep === "vrij" || v.zichtbaar === "nooit") return null;
+  // LO1, V628 (0.9.6): de bovenkant van een romp van de ladetoren ligt van buiten in zicht: het buitenpapier
+  if (v.extra?.buitenpapier) return "sier";
+  // H27.31, RP1, LO1 (0.9.6, stap D; V581): een vlak van een andere romp ("rompRechts~lade.front") heeft dezelfde rol als
+  // dat van de eerste romp: de naam van de romp telt niet mee (de ladefronten links en rechts krijgen hetzelfde papier).
+  // Een id zonder tilde (elk ontwerp van vóór 0.9.6) loopt zoals altijd (G22)
+  if (v.id.includes("~")) return rol({ ...v, id: v.id.slice(v.id.lastIndexOf("~") + 1) });
+  // LO1 (V581): ook de lade onderin het middendeel van de ladetoren ("midden.lade.front")
+  if (/^midden\.lade\d*\./.test(v.id)) return rol({ ...v, id: v.id.slice("midden.".length) });
   // M8: de linnen scharnieren van de nieuwe templates (0.4) zijn linnen, zoals kast.buiten
   // CH4 (plan 0.5, 8.5): ook het binnenlinnen op de dunne platen van een chitsu
   if (v.id === "kast.buiten" || v.id === "scharnier" || v.id === "binnenscharnier" || v.id === "binnenlinnen" || v.id === "kast.scharnieren") return "linnen";
@@ -175,7 +192,7 @@ export function vulBekleding(origineel: Ontwerp, r: TemplateResultaat = berekenT
   const papiersoorten = ontwerp.papiersoorten!;
   const bekleding = [...(ontwerp.bekleding ?? [])];
   for (const v of alleVlakken(ontwerp, r)) {
-    if (laagVoor({ ...ontwerp, bekleding }, v.id)) continue;
+    if (laagVoor({ ...ontwerp, bekleding }, v.id, false)) continue;
     const ro = rol(v);
     if (ro === null) continue;
     bekleding.push({ papier: soortMet(ontwerp, ro), vlakken: v.id, methode: "automatisch" });

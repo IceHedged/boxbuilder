@@ -12,6 +12,8 @@ export interface Verborgen {
 const RUG = "binnenzijde van de rug K2: gedekt door de binnenscharnieren van linnen (g + 2 × 15 ≥ rugbreedte, H21)";
 
 export const VERBORGEN: Partial<Record<TemplateId, Verborgen[]>> = {
+  // 27.31, SI2, V607 (0.9.6): een blokje heeft een strook om de vier zijden; zijn onderkant staat op de tafel en blijft kaal
+  modulair: [1, 2, 3, 4].map((i) => ({ zijvlak: `VJ${i}c#3`, reden: "onderkant van een voetje: staat op de tafel; de strook gaat alleen om de vier zijden (SI2)" })),
   o3: [{ zijvlak: "K2#4", reden: RUG }],
   o3a: [
     { zijvlak: "K2#4", reden: RUG },

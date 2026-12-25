@@ -38,7 +38,12 @@ const NUM = hex("#3A3A3A");
 const BORDER = hex("#9A9A9A");
 const HATCH = hex("#8A8A8A");
 const WHITE: RGB = [1, 1, 1];
-const kleur = (c: RGB) => "#" + c.map((v) => Math.round(Math.min(1, Math.max(0, v)) * 255).toString(16).padStart(2, "0")).join("");
+// RS5, V617 (0.9.6): zonder tussenlijsten (kleur en afstand), dezelfde uitkomst
+const kanaal = (v: number) => {
+  const h = Math.round(Math.min(1, Math.max(0, v)) * 255).toString(16);
+  return h.length < 2 ? `0${h}` : h;
+};
+const kleur = (c: RGB) => `#${kanaal(c[0])}${kanaal(c[1])}${kanaal(c[2])}`;
 
 interface Layout {
   gap: number;
@@ -73,7 +78,7 @@ const N_VERVAAG = 8; // K4: stukjes per vervagende rand (de Python-versie: 90 en
 
 type P3 = [number, number, number];
 type P2 = [number, number];
-const dist = (a: number[], b: number[]) => Math.hypot(...a.map((v, i) => v - b[i]!));
+const dist = (a: number[], b: number[]) => (a.length === 2 ? Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!) : Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!, a[2]! - b[2]!));
 
 // ====================================================================== tekenen in punten (ReportLab-canvas)
 /** Een canvas in punten (y omhoog), zoals ReportLab; schrijft naar een Pagina in mm. */

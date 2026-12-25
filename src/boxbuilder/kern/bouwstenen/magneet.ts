@@ -394,6 +394,14 @@ export function hulpmiddelRegel(h: Hulpmiddel, tk: { t: (sleutel: string) => str
   const g = tk.g;
   // MF3 (0.9.0): "2 stroken magneetfolie 176,5 × 10"; op het papier: zelfklevende folie
   if (h.code === "magneetfolie") return `${h.aantal} ${tk.t(`hulpmiddel.magneetfolie${h.zelfklevend ? "Zelfklevend" : ""}.${h.aantal === 1 ? "een" : "meer"}`)} ${g(h.lengte)} × ${g(h.breedte)}`;
+  // H27.27, SPI3 (0.9.4): "Acrylspiegel (rechthoek) 35,5 × 45 × 1"; meer dan één: "2× Acrylspiegel (…) …"
+  if (h.code === "acrylspiegel") return `${h.aantal > 1 ? `${h.aantal}× ` : ""}${tk.t("hulpmiddel.acrylspiegel")} (${tk.t(`vorm.${h.omtrek ?? "rechthoek"}`)}) ${g(h.lengte)} × ${g(h.breedte)} × ${g(h.dikte ?? 0)}`;
+  // 27.31, ZN3 (0.9.6, V529): "Splitpen 4 × 15, 16 stuks": de doorsnee (breedte) × de lengte
+  if (h.code === "splitpen") return `${tk.t("hulpmiddel.splitpen")} ${g(h.breedte)} × ${g(h.lengte)}, ${h.aantal} ${tk.t("hulpmiddel.stuks")}`;
+  // 27.31, SI1 (0.9.6, V536): "Vulling 106,5 × 99,5 × 3"; meer dan één: "2× Vulling …"
+  if (h.code === "vulling") return `${h.aantal > 1 ? `${h.aantal}× ` : ""}${tk.t("hulpmiddel.vulling")} ${g(h.lengte)} × ${g(h.breedte)} × ${g(h.dikte ?? 0)}`;
+  // 27.31, SI2 (0.9.6, V537): "4 voetjes Ø 10 × 5" (gekochte voetjes: doorsnee × hoogte)
+  if (h.code === "voetje") return `${h.aantal} ${tk.t("hulpmiddel.voetje")} Ø ${g(h.lengte)} × ${g(h.dikte ?? 0)}`;
   if (h.code !== "magneet" && h.code !== "staal") return `${tk.t(`hulpmiddel.${h.code}`)}: ${h.aantal}× ${g(h.lengte)} × ${g(h.breedte)}`;
   const naam = tk.t(`hulpmiddel.${h.code}.${h.aantal === 1 ? "een" : "meer"}`);
   const vorm = h.code === "magneet" ? ` ${tk.t(`magneet.vorm.${h.vorm ?? "blok"}`)}` : "";

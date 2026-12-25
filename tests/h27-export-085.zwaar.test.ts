@@ -17,13 +17,20 @@ import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { maakHandleidingVan, teksten } from "../src/boxbuilder/pdf/handleiding";
 import { zinTekst } from "../src/boxbuilder/teken/stapblad";
 import { pasToe, type Gereedschap } from "../src/boxbuilder/kern/modulair/gereedschap";
-import { gereedschapReeksen086, matrix090Magneetdoos, matrix090Sluiting, modulaireVoorbeelden, sluiting090 } from "./helpers/composities";
+import { gereedschapReeksen086, matrix090Magneetdoos, matrix090Sluiting, matrix092Materiaal, matrix093DekDeurWand, matrix093Duim, matrix094Kaart, matrix094VrijeVorm, matrix095Lades, matrix095Vierkant, modulaireVoorbeelden, sluiting090 } from "./helpers/composities";
 
 const metGereedschap = (o: Ontwerp, g: Gereedschap, pad: string): Ontwerp => {
   const n = pasToe(o, g, pad);
   if ("reden" in n) throw new Error(`geweigerd: ${n.reden}`);
   return n;
 };
+import { nieuweOntwerpen095 } from "./helpers/ontwerpen-095";
+import { matrix096Vormen } from "./helpers/matrix-096";
+import { TORENS } from "./helpers/torens";
+import { LADETORENS } from "./helpers/ladetorens";
+import { ZWENKDOZEN } from "./helpers/zwenkdozen";
+import { SIERDOZEN } from "./helpers/sierdozen";
+const uit096 = (id: string) => () => matrix096Vormen().find((c) => c.id === id)!.maak();
 import { maakPdf } from "../src/boxbuilder/pdf/pdf";
 import { testLetters } from "./helpers/letters";
 
@@ -78,6 +85,77 @@ const ontwerpen: [string, () => Ontwerp][] = [
   ["magneetdoos-folie", () => matrix090Magneetdoos().find((c) => c.id === "magneetdoos-sl-folie@standaard")!.maak()],
   ["folie-op-papier", () => ({ ...voorbeeld("magneetFolie", TAAL), sluiting: sluiting090("folie-papier") })],
   ["klep-andere-camera", () => matrix090Sluiting().find((c) => c.id === "modulair-sl-012@standaard")!.maak()],
+  // bouwplan 0.9, ronde 0.9.1 (versie 0.9.2), stap G (blinde lezer): de nieuwe kaart staat bij de voorbeelden
+  // ("materiaal"); drie ontwerpen van de matrix met een gewijzigd beeld: een klep van 2,5 die tot 97,5° opent (V311 a),
+  // een lade van 4 met haar front als actiedeel (V311 b) en "bak passen" met een andere camera (V312)
+  ["klep-dik", () => matrix092Materiaal().find((c) => c.id === "modulair-mat-032@standaard")!.maak()],
+  ["lade-dik", () => matrix092Materiaal().find((c) => c.id === "modulair-mat-037@groot")!.maak()],
+  ["bak-camera", () => matrix092Materiaal().find((c) => c.id === "modulair-mat-025@klein")!.maak()],
+  // bouwplan 0.9, ronde 0.9.2 (versie 0.9.3), stappen G en H: vijf ontwerpen van de matrix "dek, deur en wand" naast de
+  // kaart dekDeurWand: het schuifdeksel met een valklep onder en de klepstop van de basis (V349), de valklep boven, het
+  // deurtje in een schot (met een klep met klepstop), het deurtje in een schot met een knop (V346) en de losse wanden
+  ["ddw-schuif-onder", () => matrix093DekDeurWand().find((c) => c.id === "modulair-ddw-003@klein")!.maak()],
+  ["ddw-boven", () => matrix093DekDeurWand().find((c) => c.id === "modulair-ddw-021@klein")!.maak()],
+  ["ddw-schot", () => matrix093DekDeurWand().find((c) => c.id === "modulair-ddw-005@standaard")!.maak()],
+  ["ddw-schot-knop", () => matrix093DekDeurWand().find((c) => c.id === "modulair-ddw-006@klein")!.maak()],
+  ["ddw-wand", () => matrix093DekDeurWand().find((c) => c.id === "modulair-wand-012@standaard")!.maak()],
+  // herstel na stap I (V360, V361): de duimuitsparing van een schuifdeksel
+  ["ddw-duim", () => matrix093Duim()[0]!.maak()],
+  // bouwplan 0.9, ronde 0.9.3 (versie 0.9.4), stappen G en H: vier ontwerpen van de matrix "vrije vorm" naast de kaart
+  // vrijeVorm: een afgerond gat met een rond venster en een door-plateau (vv-001), een gat in een schot met een
+  // acrylspiegel op het dek en op de basis en een bed van drie lagen (vv-022), een ovaal gat met een ovaal venster en een
+  // bed (vv-008), een ovaal gat met een door van drie lagen in de maat groot (vv-028); en de kaart met een door (V428, V429)
+  ["vv-afgerond-door", () => matrix094VrijeVorm().find((c) => c.id === "modulair-vv-001@standaard")!.maak()],
+  ["vv-schot-acryl", () => matrix094VrijeVorm().find((c) => c.id === "modulair-vv-022@standaard")!.maak()],
+  ["vv-ovaal-bed", () => matrix094VrijeVorm().find((c) => c.id === "modulair-vv-008@standaard")!.maak()],
+  ["vv-ovaal-groot", () => matrix094VrijeVorm().find((c) => c.id === "modulair-vv-028@groot")!.maak()],
+  ["vv-kaart-door", () => matrix094Kaart().find((c) => c.id === "modulair-vv-kaart-door-rechthoek")!.maak()],
+  // bouwplan 0.9, ronde 0.9.4 (versie 0.9.5), stap G (MT57): zes ontwerpen van "lades" naast de kaart ladekastje (LK-groep
+  // van 2 met ladeplank en bovenplaat, frontplaten met een knop, twee vakken en een bakje): een lade rechts met een
+  // niveau en een bakje erop, een frontplaat met een lusje en een los deksel ("klaar, open", V486; lade-012); een lade in
+  // een losse bak met een bakje in de lade (LN1–LN3, V473); een LK-groep van 2 met een niveau erboven (geen bovenplaat),
+  // frontplaten van 4 en een deksel (lade-008); een LK-groep van 3 bij een scharnier (V488; lade-031) en bij de
+  // Magneetdoos (lade-016); en een vierkante bodem (V490)
+  ["lade-niveau-lusje", () => matrix095Lades().find((c) => c.id === "modulair-lade-012@klein")!.maak()],
+  ["lade-in-bak", () => nieuweOntwerpen095().find(([n]) => n === "lade in een bak met een ruimte")![1]],
+  ["lk-niveau-boven", () => matrix095Lades().find((c) => c.id === "modulair-lade-008@klein")!.maak()],
+  ["lk-scharnier", () => matrix095Lades().find((c) => c.id === "modulair-lade-031@klein")!.maak()],
+  ["lk-magneet", () => matrix095Lades().find((c) => c.id === "modulair-lade-016@klein")!.maak()],
+  ["lk-vierkant", () => matrix095Vierkant().find((c) => c.id === "modulair-lade-vierkant-2-voor")!.maak()],
+  // (de derde lezing, blind-g3: een lade achter en links in een losse bak, en een frontplaat naast een andere, links en rechts)
+  ["bak-achter", () => matrix095Lades().find((c) => c.id.startsWith("modulair-lade-001@"))!.maak()],
+  ["bak-links", () => matrix095Lades().find((c) => c.id.startsWith("modulair-lade-029@"))!.maak()],
+  ["fp-naast-links", () => matrix095Lades().find((c) => c.id.startsWith("modulair-lade-022@"))!.maak()],
+  ["fp-naast-rechts", () => matrix095Lades().find((c) => c.id.startsWith("modulair-lade-017@"))!.maak()],
+  // bouwplan 0.9, ronde 0.9.5 "nieuwe vormen" (versie 0.9.6), stap G (MT57): de vier kaarten van de ronde (TO1–TO3,
+  // LO1–LO3, ZN1–ZN4, SI1–SI3) en achttien ontwerpen voor wat de kaarten niet hebben: een toren met een dak, torens met
+  // inhoud in de bakken, ladetorens met halve manen, met een lade met een lusje onderin, met een klep en een dekseltje
+  // bovenop, de zwenkdoos met een splitpen van 2 en van 8, met een lade aan de naad (V630) en met een klep op een
+  // zwenkbak, de sierkeuzes op andere basissen, een reeks lades in een gewone doos (LO3), een eigen module (EG2) en de
+  // klep onder de rand die vóór de wand stopt (V633)
+  ["kaart-toren", () => nieuwOntwerpVan("modulair", TAAL, "toren", TAAL === "en" ? "Tower with drawer and flap" : "Toren met lade en klep")],
+  ["kaart-ladetoren", () => nieuwOntwerpVan("modulair", TAAL, "ladetoren", TAAL === "en" ? "Drawer tower" : "Ladetoren")],
+  ["kaart-zwenkdoos", () => nieuwOntwerpVan("modulair", TAAL, "zwenkdoos", TAAL === "en" ? "Cantilever box" : "Zwenkdoos")],
+  ["kaart-sierdoos", () => nieuwOntwerpVan("modulair", TAAL, "sierdoos", TAAL === "en" ? "Box with padded lid, feet and label holder" : "Doos met gevuld deksel, voetjes en etiketvak")],
+  ["toren-dak", () => TORENS.find(([n]) => n === "toren (dak)")![1]()],
+  ["toren-inzet", () => TORENS.find(([n]) => n === "inzet in de middelste bak")![1]()],
+  ["toren-bakken", uit096("modulair-vorm-019@klein")],
+  ["toren-klep-wand", uit096("modulair-vormklep-001@standaard")],
+  ["ladetoren-manen", () => LADETORENS["5 halve manen links, 3 rechts"]!()],
+  ["ladetoren-lusje-onderin", () => LADETORENS["de foto (5 lades met knoppen, een lade onderin)"]!()],
+  ["ladetoren-klep", uit096("modulair-vorm-060@standaard")],
+  ["ladetoren-dekseltje", uit096("modulair-vorm-030@standaard")],
+  ["ladetoren-klep-wand", uit096("modulair-vormklep-002@standaard")],
+  ["zwenk-pen-2", () => ZWENKDOZEN["splitpen 2"]!()],
+  ["zwenk-pen-8", () => ZWENKDOZEN["splitpen 8"]!()],
+  ["zwenk-naad-lusje", uit096("modulair-vormzwenk-001@standaard")],
+  ["zwenk-naad-maan", uit096("modulair-vormzwenk-002@klein")],
+  ["zwenk-klep", uit096("modulair-vorm-002@standaard")],
+  ["sier-scharnier", () => SIERDOZEN["scharnier met blokjes, een gevulde klep en een etiketvak"]!()],
+  ["sier-gekocht", () => SIERDOZEN["magneet met gekochte voetjes"]!()],
+  ["sier-frontplaat", () => SIERDOZEN["Sieradendoos met een etiketvak op de frontplaat"]!()],
+  ["reeks-doos", () => SIERDOZEN["8 lades boven elkaar"]!()],
+  ["eigen-module", () => SIERDOZEN["eigen module"]!()],
 ];
 const namen = ontwerpen.filter(([n]) => !process.env.KAART || process.env.KAART.split(",").includes(n));
 

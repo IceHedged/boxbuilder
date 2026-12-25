@@ -2,6 +2,7 @@
 // dan één vraag aan de web worker (handleiding.worker.ts). Eén vraag tegelijk; alleen het antwoord op het laatste
 // ontwerp telt. Zolang het oordeel niet bij het ontwerp op het scherm hoort, is de staat "bezig". Geen DOM, geen worker
 // hier: `stuur` en `meld` komen van de Studio (tests/h27-controle.test.ts).
+import type { BaanBotsing } from "../../kern/botsing-baan";
 import type { ProefFout } from "../../kern/instructie/proef";
 
 /** MU11: de rust na een wijziging, in ms. */
@@ -12,6 +13,12 @@ export interface ControleAntwoord {
   bekend: number;
   /** De rekentijd in de worker. */
   ms: number;
+  /**
+   * KB5, RP4 (0.9.6, stap D; V576): de botsingscontrole van een doos met fasen (toren, zwenkniveaus, ladetoren): de paren
+   * die botsen en de rekentijd. Ontbreekt bij elk ander ontwerp (daar loopt KB5 niet).
+   */
+  botsingen?: BaanBotsing[];
+  kbMs?: number;
 }
 
 export interface ControleStaat extends ControleAntwoord {

@@ -10,8 +10,13 @@
   import { alleBakken, perBak } from "../kern/bekleding/toewijzing";
   import type { Botsresultaat } from "../kern/botsing";
   import type { TemplateResultaat } from "../kern/templates";
+  import { heeftFasen } from "../kern/stand";
+  import { torenKeuzeFout } from "../kern/modulair/toren";
+  import type { Sleutel } from "../../i18n";
 
-  let { resultaat, botsing }: { resultaat: TemplateResultaat; botsing: Botsresultaat | null } = $props();
+  // TO1 (0.9.6, stap D; V574): hetzelfde paneel bij een modulaire doos met de basis toren. Daar staat de vakindeling in
+  // de boom (per romp): "Vakken" kiest de bak (`kiesLaag`), "Naar alle lagen" en de dikte t (groep Materiaal) vervallen.
+  let { resultaat, botsing, inModulair = false, kiesLaag }: { resultaat: TemplateResultaat; botsing: Botsresultaat | null; inModulair?: boolean; kiesLaag?: (i: number) => void } = $props();
 
   const o = $derived(staat.ontwerp);
   const g = (w: number) => getal(taal.huidig, w);
@@ -19,8 +24,24 @@
   const vast = $derived(keuze("vast") === 1);
   const lagen = $derived([...(resultaat.lagen ?? [])].reverse());
 
+  // TO2, MR22, V574 (2) (0.9.6, stap D; V583): in de modulaire toren is een keuze (dak of deksel, de scharnierhoek, de
+  // helft van een laag) die TO2 breekt voor wat er in een bak staat, geweigerd: de reden en de remedie staan onder de
+  // keuze en het ontwerp verandert niet. Een maat gaat door, met de melding (MR22). De Bakkentoren: zoals altijd (G22)
+  let keuzeFout = $state<{ naam: string; tekst: string } | null>(null);
+  let keuzeVersie = $state(0);
   function zet(naam: string, waarde: number | undefined) {
     if (waarde === undefined) return;
+    if (inModulair) {
+      const fout = torenKeuzeFout($state.snapshot(o) as Ontwerp, naam, waarde);
+      if (fout) {
+        const waarden = Object.fromEntries(Object.entries(fout.waarden).map(([k, v]) => [k, typeof v === "number" ? g(Math.round(v * 10) / 10) : v]));
+        keuzeFout = { naam, tekst: vul(t("box.toren.keuzeBreekt"), { bak: String(fout.waarden.bak ?? ""), reden: vul(t(`weiger.${fout.code}.reden` as Sleutel), waarden) }) };
+        // de keuze in beeld gaat terug naar die van het ontwerp
+        keuzeVersie++;
+        return;
+      }
+      keuzeFout = null;
+    }
     o.parameters[naam] = { waarde, bron: "gebruiker", status: "vastgezet" };
   }
 
@@ -54,37 +75,48 @@
   }
 
   const botsend = $derived(botsing ? Object.entries(botsing.samen) : []);
+  // RP4, V577 (3), V580 (0.9.6, stap D): een toren met inhoud beweegt in fasen (deksel, helft B, modules). De controle van
+  // H17.6 kent geen fasen en geen modules (zij meldde een losse bak tegen zijn eigen lus): daar geldt KB5, in het venster
+  // Meldingen. De Bakkentoren en de toren zonder inhoud: de controle van H17.6, zoals altijd
+  const kb5 = $derived(inModulair && heeftFasen(resultaat));
+  // BT3 (V580): de zin "Oneven lagen in helft A, even lagen in B" alleen als dat zo is (de helft per laag is te kiezen)
+  const standaardHelften = $derived((resultaat.lagen ?? []).every((l) => (l.helft === "A") === (l.i % 2 === 1)));
+  const helftLijst = (h: "A" | "B") => (resultaat.lagen ?? []).filter((l) => l.helft === h).map((l) => String(l.i)).join(", ") || "–";
 </script>
 
 <div class="paneel" data-testid="bakkentoren">
   <!-- H22: het aantal bakken staat in de groep "Aantal", boven de maten (plan 0.5, 8.4) -->
   <section data-testid="groep-aantal">
     <h2>{t("paneel.aantal")}</h2>
-    <Getalveld id="n" {...begripVeld(o.template, "n", t("bt.lagen"))} soort="aantal" eenheid="bakken" min={2} groter={false} max={12} waarde={o.parameters.n?.waarde} onwijzig={(w) => zet("n", w)} />
+    <Getalveld heel={inModulair} id="n" {...begripVeld(o.template, "n", t("bt.lagen"))} soort="aantal" eenheid="bakken" min={2} groter={false} max={12} waarde={o.parameters.n?.waarde} onwijzig={(w) => zet("n", w)} />
   </section>
   <section>
     <h2>{t("bt.maten")}</h2>
-    <Getalveld id="Ab" {...begripVeld(o.template, "Ab", t("param.Ab"))} waarde={o.parameters.Ab?.waarde} onwijzig={(w) => zet("Ab", w)} />
-    <Getalveld id="Db" {...begripVeld(o.template, "Db", t("param.Db"))} waarde={o.parameters.Db?.waarde} onwijzig={(w) => zet("Db", w)} />
+    <Getalveld heel={inModulair} id="Ab" {...begripVeld(o.template, "Ab", t("param.Ab"))} waarde={o.parameters.Ab?.waarde} onwijzig={(w) => zet("Ab", w)} />
+    <Getalveld heel={inModulair} id="Db" {...begripVeld(o.template, "Db", t("param.Db"))} waarde={o.parameters.Db?.waarde} onwijzig={(w) => zet("Db", w)} />
 
     <fieldset>
       <legend>{t("bt.gelijk")}</legend>
       <label><input type="radio" name="vast" checked={!vast} onchange={() => zetVast(false)} /> {t("bt.totaleHoogte")}</label>
       <label><input type="radio" name="vast" checked={vast} onchange={() => zetVast(true)} /> {t("bt.bakhoogte")}</label>
     </fieldset>
-    <Getalveld id="H" {...begripVeld(o.template, "H", t("bt.H"))} waarde={vast ? resultaat.afgeleid.H : o.parameters.H?.waarde} uit={vast} onwijzig={(w) => zet("H", w)} />
-    <Getalveld id="hb" {...begripVeld(o.template, "hb", t("bt.hb"))} waarde={vast ? o.parameters.hb?.waarde : resultaat.afgeleid.hb} uit={!vast} onwijzig={(w) => zet("hb", w)} />
+    <Getalveld heel={inModulair} id="H" {...begripVeld(o.template, "H", t("bt.H"))} waarde={vast ? resultaat.afgeleid.H : o.parameters.H?.waarde} uit={vast} onwijzig={(w) => zet("H", w)} />
+    <Getalveld heel={inModulair} id="hb" {...begripVeld(o.template, "hb", t("bt.hb"))} waarde={vast ? o.parameters.hb?.waarde : resultaat.afgeleid.hb} uit={!vast} onwijzig={(w) => zet("hb", w)} />
 
-    <fieldset>
-      <legend>{t("bt.bovenkant")}</legend>
-      <label><input type="radio" name="bovenkant" checked={keuze("bovenkant") === 0} onchange={() => zet("bovenkant", 0)} /> {t("bt.dak")}</label>
-      <label><input type="radio" name="bovenkant" checked={keuze("bovenkant") === 1} onchange={() => zet("bovenkant", 1)} /> {t("bt.deksel")}</label>
-    </fieldset>
-    <fieldset>
-      <legend>{t("bt.scharnierhoek")}</legend>
-      <label><input type="radio" name="scharnierhoek" checked={keuze("scharnierhoek") === 0} onchange={() => zet("scharnierhoek", 0)} /> {t("bt.achter")}</label>
-      <label><input type="radio" name="scharnierhoek" checked={keuze("scharnierhoek") === 1} onchange={() => zet("scharnierhoek", 1)} /> {t("bt.voor")}</label>
-    </fieldset>
+    {#key keuzeVersie}
+      <fieldset>
+        <legend>{t("bt.bovenkant")}</legend>
+        <label><input type="radio" name="bovenkant" checked={keuze("bovenkant") === 0} onchange={() => zet("bovenkant", 0)} /> {t("bt.dak")}</label>
+        <label><input type="radio" name="bovenkant" checked={keuze("bovenkant") === 1} onchange={() => zet("bovenkant", 1)} /> {t("bt.deksel")}</label>
+      </fieldset>
+      {#if keuzeFout?.naam === "bovenkant"}<p class="fout" role="alert" data-toren-keuze-fout="bovenkant">{keuzeFout.tekst}</p>{/if}
+      <fieldset>
+        <legend>{t("bt.scharnierhoek")}</legend>
+        <label><input type="radio" name="scharnierhoek" checked={keuze("scharnierhoek") === 0} onchange={() => zet("scharnierhoek", 0)} /> {t("bt.achter")}</label>
+        <label><input type="radio" name="scharnierhoek" checked={keuze("scharnierhoek") === 1} onchange={() => zet("scharnierhoek", 1)} /> {t("bt.voor")}</label>
+      </fieldset>
+      {#if keuzeFout?.naam === "scharnierhoek"}<p class="fout" role="alert" data-toren-keuze-fout="scharnierhoek">{keuzeFout.tekst}</p>{/if}
+    {/key}
     <!-- N35 (plan 0.6.1): aan = één vlak voor alle bakken; uit = elke bak zijn eigen vlakken (penseel per bak) -->
     <label class="vink">
       <input type="checkbox" data-testid="alle-bakken" checked={!o.bakkenApart} onchange={(e) => (staat.ontwerp = e.currentTarget.checked ? alleBakken($state.snapshot(o) as Ontwerp) : perBak($state.snapshot(o) as Ontwerp, resultaat))} />
@@ -96,38 +128,49 @@
     <!-- plan 0.5, 8.4: dekselhoogte hd (afgeleid 0,45 × H, vast te zetten) en speling sd -->
     <section data-testid="bt-deksel">
       <h2>{t("bt.dekselKop")}</h2>
-      <Getalveld id="bt-hd" {...begripVeld(o.template, "hd", t("bt.hd"))} waarde={resultaat.afgeleid.hd} uit={o.parameters.hd?.status !== "vastgezet"} onwijzig={(w) => zet("hd", w)} />
+      <Getalveld heel={inModulair} id="bt-hd" {...begripVeld(o.template, "hd", t("bt.hd"))} waarde={resultaat.afgeleid.hd} uit={o.parameters.hd?.status !== "vastgezet"} onwijzig={(w) => zet("hd", w)} />
       <label class="vink">
         <input type="checkbox" checked={o.parameters.hd?.status === "vastgezet"}
           onchange={(e) => (e.currentTarget.checked ? zet("hd", resultaat.afgeleid.hd) : delete o.parameters.hd)} />
         {t("param.vast")}
       </label>
-      <Getalveld id="bt-sd" {...begripVeld(o.template, "sd", t("bt.sd"))} waarde={resultaat.afgeleid.sd} groter={false} onwijzig={(w) => zet("sd", w)} />
+      <Getalveld heel={inModulair} id="bt-sd" {...begripVeld(o.template, "sd", t("bt.sd"))} waarde={resultaat.afgeleid.sd} groter={false} onwijzig={(w) => zet("sd", w)} />
     </section>
   {/if}
 
   <section>
     <h2>{t("bt.lagenKop")}</h2>
-    <p class="uitleg">{vul(t("bt.maat"), { Sx: g(resultaat.afgeleid.Sx ?? 0), Sy: g(resultaat.afgeleid.Sy ?? 0), hb: g(resultaat.afgeleid.hb ?? 0) })}</p>
+    {#if standaardHelften || !inModulair}
+      <p class="uitleg">{vul(t("bt.maat"), { Sx: g(resultaat.afgeleid.Sx ?? 0), Sy: g(resultaat.afgeleid.Sy ?? 0), hb: g(resultaat.afgeleid.hb ?? 0) })}</p>
+    {:else}
+      <p class="uitleg" data-bt-helften>{vul(t("bt.maatEigen"), { Sx: g(resultaat.afgeleid.Sx ?? 0), Sy: g(resultaat.afgeleid.Sy ?? 0), hb: g(resultaat.afgeleid.hb ?? 0), a: helftLijst("A"), b: helftLijst("B") })}</p>
+    {/if}
     <ul class="lagen">
       {#each lagen as l (l.i)}
         <li data-laag={l.i} class:gekozen={staat.segment === `laag${l.i}`}>
-          <span class="naam">{vul(t("bt.laag"), { i: String(l.i) })}</span>
-          <span class="helften" role="group" aria-label={vul(t("bt.helftVan"), { i: String(l.i) })}>
+          <!-- RP5 (V552, V580): in de modulaire toren heet een laag overal "Bak n" (de chips, Opbouw, Meldingen) -->
+          <span class="naam">{inModulair ? vul(t("box.romp.laag"), { n: String(l.i) }) : vul(t("bt.laag"), { i: String(l.i) })}</span>
+          <span class="helften" role="group" aria-label={vul(t(inModulair ? "box.toren.helftVan" : "bt.helftVan"), { i: String(l.i) })}>
             {#each ["A", "B"] as const as h (h)}
               <button class:aan={l.helft === h} aria-pressed={l.helft === h} onclick={() => zetHelft(l.i, h)}>{h}</button>
             {/each}
           </span>
-          <button class="vakken" onclick={() => (staat.segment = `laag${l.i}`)}>{t("bt.vakken")}</button>
-          {#if staat.segment === `laag${l.i}`}
+          <button class="vakken" data-laag-vakken={l.i} onclick={() => ((staat.segment = `laag${l.i}`), kiesLaag?.(l.i))}>{t("bt.vakken")}</button>
+          {#if staat.segment === `laag${l.i}` && !inModulair}
             <button class="alle" onclick={() => naarAlle(`laag${l.i}`)}>{t("bt.naarAlle")}</button>
           {/if}
         </li>
       {/each}
     </ul>
+    {#if keuzeFout && /^helft/.test(keuzeFout.naam)}<p class="fout" role="alert" data-toren-keuze-fout="helft">{keuzeFout.tekst}</p>{/if}
   </section>
 
-  {#if botsing}
+  {#if kb5}
+    <section data-testid="botsing-kb5">
+      <h2>{t("bt.botsingKop")}</h2>
+      <p class="uitleg">{t("bt.botsingMeldingen")}</p>
+    </section>
+  {:else if botsing}
     <section data-testid="botsing">
       <h2>{t("bt.botsingKop")}</h2>
       {#if botsend.length === 0}
@@ -144,23 +187,25 @@
 
   <section>
     <h2>{t("paneel.instellingen")}</h2>
-    <Getalveld id="t" {...begripVeld(o.template, "t", t("inst.t"))} waarde={o.instellingen.t ?? standaardInstellingen.t}
-      onwijzig={(w) => w !== undefined && (o.instellingen.t = w)} />
-    <Getalveld id="c" {...begripVeld(o.template, "c", t("bt.c"))} waarde={o.parameters.c?.waarde ?? 1} onwijzig={(w) => zet("c", w)} />
-    <Getalveld id="v" {...begripVeld(o.template, "v", t("bt.v"))} waarde={o.parameters.v?.waarde ?? 1} onwijzig={(w) => zet("v", w)} />
+    {#if !inModulair}
+      <Getalveld heel={inModulair} id="t" {...begripVeld(o.template, "t", t("inst.t"))} waarde={o.instellingen.t ?? standaardInstellingen.t}
+        onwijzig={(w) => w !== undefined && (o.instellingen.t = w)} />
+    {/if}
+    <Getalveld heel={inModulair} id="c" {...begripVeld(o.template, "c", t("bt.c"))} waarde={o.parameters.c?.waarde ?? 1} onwijzig={(w) => zet("c", w)} />
+    <Getalveld heel={inModulair} id="v" {...begripVeld(o.template, "v", t("bt.v"))} waarde={o.parameters.v?.waarde ?? 1} onwijzig={(w) => zet("v", w)} />
     {#if keuze("bovenkant") === 0}
       <!-- BA9: twee schakelaars; uit → een getalveld voor de vaste afstand (min 0). BA8: niet bij een deksel. -->
       <label class="vink links" data-testid="bt-mee-onder">
         <input type="checkbox" checked={meeOnder} onchange={(e) => zetMee("Onder", e.currentTarget.checked)} /> {t("bt.meeOnder")}
       </label>
       {#if !meeOnder}
-        <Getalveld id="bt-vo" {...begripVeld(o.template, "vo", t("bt.vo"))} min={0} groter={false} waarde={o.parameters.vo?.waarde ?? resultaat.afgeleid.vo} onwijzig={(w) => zet("vo", w)} />
+        <Getalveld heel={inModulair} id="bt-vo" {...begripVeld(o.template, "vo", t("bt.vo"))} min={0} groter={false} waarde={o.parameters.vo?.waarde ?? resultaat.afgeleid.vo} onwijzig={(w) => zet("vo", w)} />
       {/if}
       <label class="vink links" data-testid="bt-mee-boven">
         <input type="checkbox" checked={meeBoven} onchange={(e) => zetMee("Boven", e.currentTarget.checked)} /> {t("bt.meeBoven")}
       </label>
       {#if !meeBoven}
-        <Getalveld id="bt-vb" {...begripVeld(o.template, "vb", t("bt.vb"))} min={0} groter={false} waarde={o.parameters.vb?.waarde ?? resultaat.afgeleid.vb} onwijzig={(w) => zet("vb", w)} />
+        <Getalveld heel={inModulair} id="bt-vb" {...begripVeld(o.template, "vb", t("bt.vb"))} min={0} groter={false} waarde={o.parameters.vb?.waarde ?? resultaat.afgeleid.vb} onwijzig={(w) => zet("vb", w)} />
       {/if}
       <p class="uitleg">{t("bt.uitlegVast")}</p>
     {/if}
@@ -168,6 +213,13 @@
 </div>
 
 <style>
+  /* TO2, V583: de weigering van een keuze, onder de keuze */
+  .fout {
+    margin: 2px 0 6px;
+    color: var(--vermiljoen);
+    font-size: 12px;
+  }
+
   .vink {
     font-size: 0.8rem;
     color: var(--inkt-70);

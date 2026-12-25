@@ -16,6 +16,8 @@ import { type EigenRuimteCel, GROEP_STEUN, type ModuleDelen, type SteunPlaats, t
  */
 export function steunRechthoek(st: Steun, ex: { x: number; y: number; b: number; h: number }, t: number, p: number): [number, number, number, number] {
   const langsX = st.zijde === "achter" || st.zijde === "voor";
+  // H27.23, DI2: het karton met de eigen dikte van de steun
+  t = st.dikte ?? t;
   const a0 = st.begin + (st.vrij - st.lengte) / 2;
   const d0 = st.afstand + p;
   return langsX
@@ -41,8 +43,9 @@ export function bouwSteunen(steunen: SteunVerzameld[], uit: ModuleDelen, gastId:
     }),
   );
   groepen.forEach(({ s, richel, op }) => {
-    const id = `${richel ? "richels" : "steunen"}.${gastId(s.gast)}.${s.vak}${op ? `.${op}` : ""}`;
-    const soort: SteunSoort = { id, ...(richel ? { richel: true as const } : {}), ...(op ? { op } : s.vloer ? { opDek: dekPlaatsenVan(s.vloer) } : {}), gastheer: gastId(s.gast), vak: s.vak, codes: [], exemplaren: [] };
+    // H27.27, BE5 (0.9.4): de steunen rondom van een plateau zijn een eigen onderdeel, met het niveau in de naam
+    const id = s.plateau ? `steunen.plateau.${gastId(s.gast)}.${s.vak}.${s.plateau}` : `${richel ? "richels" : "steunen"}.${gastId(s.gast)}.${s.vak}${op ? `.${op}` : ""}`;
+    const soort: SteunSoort = { id, ...(richel ? { richel: true as const } : {}), ...(op ? { op } : s.vloer ? { opDek: dekPlaatsenVan(s.vloer) } : {}), gastheer: gastId(s.gast), vak: s.vak, ...(s.plateau ? { plateau: s.plateau } : {}), codes: [], exemplaren: [] };
     const ids: string[] = [];
     const prefix = richel ? CODE_RICHEL : CODE_STEUN;
     // H12.2: elke maat (lengte × hoogte) heeft haar eigen code in de stuklijst: ST1, ST2 …
@@ -52,7 +55,8 @@ export function bouwSteunen(steunen: SteunVerzameld[], uit: ModuleDelen, gastId:
       const plaatsen: SteunPlaats[] = [];
       const teller = new Map<string, number>();
       ex.steunen.forEach((st) => {
-        const maat = `${st.lengte}×${st.hoogte}`;
+        // H27.23, DI4: een steun met een andere dikte is een andere regel (eigen code)
+        const maat = `${st.lengte}×${st.hoogte}${st.dikte !== undefined ? `×${st.dikte}` : ""}`;
         if (!codeVan.has(maat)) {
           const n = ++nr[richel ? "richel" : "steun"];
           codeVan.set(maat, `${prefix}${n}`);
@@ -72,15 +76,16 @@ export function bouwSteunen(steunen: SteunVerzameld[], uit: ModuleDelen, gastId:
         // MR2: karton lengte × hoogte, naar beneden op 0,5 (H1.1); gelijke maten samen op één regel
         const regel = uit.karton.find((r) => r.code === code);
         if (regel) regel.aantal += 1;
-        else uit.karton.push({ ...plaat(code, st.lengte, st.hoogte, "in"), exact: { lengte: st.vrij, breedte: st.hoogte } });
+        else uit.karton.push({ ...plaat(code, st.lengte, st.hoogte, "in"), exact: { lengte: st.vrij, breedte: st.hoogte }, ...(st.dikte !== undefined ? { dikte: st.dikte } : {}) });
       });
       soort.exemplaren.push(plaatsen);
     });
     // MR2: bekleed als een schot (H11.2): papier (lengte + 2 × 8) × (2 × hoogte + t), over de bovenrand
-    const papier = uit.karton.filter((r) => soort.codes.includes(r.code)).map((r) => ({ code: r.code, lengte: r.lengte + 2 * 8, breedte: 2 * r.breedte + t, aantal: r.aantal }));
+    // H27.23, DI2: met de eigen dikte van de steun (2 × hoogte + t_d)
+    const papier = uit.karton.filter((r) => soort.codes.includes(r.code)).map((r) => ({ code: r.code, lengte: r.lengte + 2 * 8, breedte: 2 * r.breedte + (r.dikte ?? t), aantal: r.aantal }));
     const eerste = uit.karton.find((r) => r.code === soort.codes[0])!;
     uit.bekleding.push(
-      vlak(id, "schotten", "schotpapier", { Lo: eerste.lengte, Wo: ts, Ho: eerste.breedte }, ids.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["links", "rechts", "boven", "voor", "achter"] })), "schottenBekleden", {
+      vlak(id, "schotten", "schotpapier", { Lo: eerste.lengte, Wo: eerste.dikte !== undefined ? eerste.dikte + 2 * p : ts, Ho: eerste.breedte }, ids.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["links", "rechts", "boven", "voor", "achter"] })), "schottenBekleden", {
         zichtbaar: "open",
         extra: { schotten: papier },
       }),

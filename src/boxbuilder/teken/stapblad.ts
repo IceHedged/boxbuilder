@@ -43,7 +43,9 @@ export function zinTekst(tk: HandleidingTeksten, t: Tekst): string {
     const w = tk.t(s);
     waarden[k] = new RegExp(`[a-z] \{${k}\}`).test(vorm) && /^[A-Z][a-z]/.test(w) ? w[0]!.toLowerCase() + w.slice(1) : w;
   }
-  const z = tk.t(t.sleutel, waarden);
+  const z0 = tk.t(t.sleutel, waarden);
+  // RP5 (0.9.6, V585): de romp vóór de kop ("Bak 1: Bak bouwen")
+  const z = t.voor ? tk.t("romp.voor", { romp: zinTekst(tk, t.voor), tekst: z0 }) : z0;
   // BR8: met meer vellen in een stap noemt de zin het vel
   return t.vel ? `${z.replace(/\.$/, "")} ${tk.t("beeld.velAchter", { code: t.vel })}.` : z;
 }
@@ -138,10 +140,14 @@ export function nodigSchaal(platen: [number, number][]): 5 | 10 | 20 {
 export function nodigKolom(x: StapbladInhoud, tk: HandleidingTeksten): string[] {
   // LY2: past de kolom niet op de pagina met de tekeningetjes van de kartondelen, dan zonder (alleen de tekst)
   const met = nodigMet(x, tk, true);
-  return met.y <= PAGINA.h - 16 ? met.uit : nodigMet(x, tk, false).uit;
+  if (met.y <= PAGINA.h - 16) return met.uit;
+  const zonder = nodigMet(x, tk, false);
+  // H27.31, LO1, V599 (0.9.6, stap E): een ladetoren met twee ongelijke rompen heeft meer kartondelen dan er regels passen: dan
+  // één regel per deel, met de code, het aantal en de maat; de naam staat op het snijoverzicht en in de stuklijst
+  return zonder.y > PAGINA.h - 16 && x.stap.nodig.kort ? nodigMet(x, tk, false, true).uit : zonder.uit;
 }
 
-function nodigMet(x: StapbladInhoud, tk: HandleidingTeksten, tekeningen: boolean): { uit: string[]; y: number } {
+function nodigMet(x: StapbladInhoud, tk: HandleidingTeksten, tekeningen: boolean, kort = false): { uit: string[]; y: number } {
   const n = x.stap.nodig;
   const uit: string[] = [];
   const X = BLAD.marge;
@@ -162,7 +168,11 @@ function nodigMet(x: StapbladInhoud, tk: HandleidingTeksten, tekeningen: boolean
     const maten = n.karton.map((k) => k.maat.split(" × ").map((v) => Number(v.replace(",", "."))) as [number, number]);
     const schaal = nieuw ? nodigSchaal(maten) : 5;
     for (const [i, k] of n.karton.entries()) {
-      regel(`${k.code}  ${deelNaamVan(tk, x.template, k.code, k.naam.sleutel)}  ${k.aantal}×  ${maatTekst(tk, k.maat)}`, 2.9);
+      if (kort) regel(`${k.code}  ${k.aantal}×  ${maatTekst(tk, k.maat)}`, 2.9);
+      else regel(`${k.code}  ${deelNaamVan(tk, x.template, k.code, k.naam.sleutel, x.stap.romp !== undefined)}  ${k.aantal}×  ${maatTekst(tk, k.maat)}`, 2.9);
+      // H27.23, DI4, V314: een deel met een eigen dikte: de dikte op een eigen regel eronder ("3 mm dik"), zodat zij
+      // niet over twee regels breekt
+      if (k.dikte !== undefined) regel(tk.t("nodig.dikte", { d: tk.g(k.dikte) }), 2.9, 'data-dikte="1"', 6);
       // SH4: een mini-tekening op een vaste schaal (1:5)
       const [l, b] = maten[i]!.map((v) => v / schaal) as [number, number];
       if (nieuw) {
@@ -220,7 +230,9 @@ function nodigMet(x: StapbladInhoud, tk: HandleidingTeksten, tekeningen: boolean
     y += 1;
   }
   if (n.drogen) {
-    uit.push(symboolSvg("drogen", X + 2, y - 1, 7, { actie: x.model.actiekleur, lijm: x.model.lijmkleur }));
+    // V636 (6) (0.9.6, stap G, blinde lezer G-6; SI1, V608): "drogen zonder gewicht" (een gevuld deel) krijgt het teken
+    // met het gewicht niet: het teken zei het omgekeerde van de tekst. De tekst staat er wel, op dezelfde plaats
+    if (!n.drogen.sleutel.endsWith("Vulling")) uit.push(symboolSvg("drogen", X + 2, y - 1, 7, { actie: x.model.actiekleur, lijm: x.model.lijmkleur }));
     y += 1;
     const oud = y;
     for (const r of breek(zinTekst(tk, n.drogen), BLAD.nodigB - 13, 2.9)) {

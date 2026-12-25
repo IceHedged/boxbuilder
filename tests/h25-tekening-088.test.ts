@@ -32,9 +32,14 @@ describe("HS22 (V209, K8): het symbool \"controleer\"", () => {
     expect(SYMBOLEN).not.toContain("controleer");
     expect(SYMBOLEN_EXTRA).toContain("controleer");
   });
-  it("de 12 zinnen van een proef bestaan (0.9.0, MF3: + 2 voor de magneetfolie); \"haaks\" hoort er niet bij (die houdt de winkelhaak)", () => {
+  it("de 12 zinnen van een proef bestaan (0.9.0, MF3: + 2 voor de magneetfolie; 0.9.5, FP3 en LN1: + 3, LK1: + 1); \"haaks\" hoort er niet bij (die houdt de winkelhaak)", () => {
     // V209: 12 zinnen; H28.13, MF3 (bouwplan 0.9, ronde 0.9.0): de proef van de folie, onder en op het papier
-    expect(PROEF_ZINNEN.filter((z) => !z.startsWith("beeld.folieProef"))).toHaveLength(12);
+    // 0.9.5, stap E: de maat van de frontplaat tegen de opening (FP3) en de lade die vrij loopt in de losse bak (LN1)
+    // (herstel na de controle van stap G, G-13: + de frontplaat voor een opening zo breed als de wand)
+    // (stap H, paginacontrole: + de lade die vrij loopt op haar niveau, bij lades boven elkaar)
+    const z095 = PROEF_ZINNEN.filter((z) => ["beeld.frontplaatMaat", "beeld.frontplaatMaatVol", "beeld.ladeLooptIn", "beeld.ladeLooptNiveau"].includes(z));
+    expect(z095).toHaveLength(4);
+    expect(PROEF_ZINNEN.filter((z) => !z.startsWith("beeld.folieProef") && !z095.includes(z))).toHaveLength(12);
     expect(PROEF_ZINNEN.filter((z) => z.startsWith("beeld.folieProef"))).toEqual(["beeld.folieProef", "beeld.folieProefDicht"]);
     for (const z of PROEF_ZINNEN) expect(NL[z], z).toBeTruthy();
     expect(PROEF_ZINNEN).not.toContain("beeld.haaks");

@@ -1,0 +1,1593 @@
+{
+ "kaart": "Doos met grijpgat, bed en acrylspiegel",
+ "template": "modulair",
+ "buitenmaat": {
+  "breedte": 139.5,
+  "hoogte": 64,
+  "lengte": 209.5
+ },
+ "afgeleid": {
+  "hd": 22,
+  "hs": 58.5
+ },
+ "stuklijst": {
+  "karton": [
+   {
+    "aantal": 1,
+    "afronding": "overig",
+    "breedte": 130,
+    "code": "A",
+    "dikte": 2,
+    "exact": {
+     "breedte": 130,
+     "lengte": 200
+    },
+    "label": "A",
+    "lengte": 200,
+    "meetNa": false
+   },
+   {
+    "aantal": 2,
+    "afronding": "overig",
+    "breedte": 62,
+    "code": "B",
+    "dikte": 2,
+    "exact": {
+     "breedte": 62,
+     "lengte": 204
+    },
+    "label": "B",
+    "lengte": 204,
+    "meetNa": false
+   },
+   {
+    "aantal": 2,
+    "afronding": "overig",
+    "breedte": 62,
+    "code": "C",
+    "dikte": 2,
+    "exact": {
+     "breedte": 62,
+     "lengte": 130
+    },
+    "label": "C",
+    "lengte": 130,
+    "meetNa": false
+   },
+   {
+    "aantal": 1,
+    "afronding": "in",
+    "breedte": 58.5,
+    "code": "SK",
+    "dikte": 2,
+    "exact": {
+     "breedte": 58.5,
+     "lengte": 129.6
+    },
+    "label": "SK",
+    "lengte": 129.5,
+    "meetNa": false
+   },
+   {
+    "aantal": 1,
+    "afronding": "overig",
+    "breedte": 135.5,
+    "code": "F",
+    "dikte": 2,
+    "exact": {
+     "breedte": 135.5,
+     "lengte": 205.5
+    },
+    "label": "F",
+    "lengte": 205.5,
+    "meetNa": false
+   },
+   {
+    "aantal": 2,
+    "afronding": "overig",
+    "breedte": 22,
+    "code": "G",
+    "dikte": 2,
+    "exact": {
+     "breedte": 22,
+     "lengte": 209.5
+    },
+    "label": "G",
+    "lengte": 209.5,
+    "meetNa": false
+   },
+   {
+    "aantal": 2,
+    "afronding": "overig",
+    "breedte": 22,
+    "code": "H",
+    "dikte": 2,
+    "exact": {
+     "breedte": 22,
+     "lengte": 135.5
+    },
+    "label": "H",
+    "lengte": 135.5,
+    "meetNa": false
+   },
+   {
+    "aantal": 1,
+    "afronding": "in",
+    "breedte": 58.5,
+    "code": "SO1",
+    "dikte": 2,
+    "exact": {
+     "breedte": 58.5,
+     "lengte": 129.6
+    },
+    "gaten": [
+     {
+      "b": 20,
+      "l": 20,
+      "omtrek": [
+       [74.8, 29.9],
+       [74.65, 31.64],
+       [74.2, 33.32],
+       [73.46, 34.9],
+       [72.46, 36.33],
+       [71.23, 37.56],
+       [69.8, 38.56],
+       [68.22, 39.3],
+       [66.54, 39.75],
+       [64.8, 39.9],
+       [63.06, 39.75],
+       [61.38, 39.3],
+       [59.8, 38.56],
+       [58.37, 37.56],
+       [57.14, 36.33],
+       [56.14, 34.9],
+       [55.4, 33.32],
+       [54.95, 31.64],
+       [54.8, 29.9],
+       [54.95, 28.16],
+       [55.4, 26.48],
+       [56.14, 24.9],
+       [57.14, 23.47],
+       [58.37, 22.24],
+       [59.8, 21.24],
+       [61.38, 20.5],
+       [63.06, 20.05],
+       [64.8, 19.9],
+       [66.54, 20.05],
+       [68.22, 20.5],
+       [69.8, 21.24],
+       [71.23, 22.24],
+       [72.46, 23.47],
+       [73.46, 24.9],
+       [74.2, 26.48],
+       [74.65, 28.16]
+      ],
+      "vorm": {
+       "b": 20,
+       "l": 20,
+       "vorm": "cirkel",
+       "x": 64.8,
+       "y": 29.9
+      },
+      "x": 54.8,
+      "y": 19.9
+     }
+    ],
+    "label": "SO1",
+    "lengte": 129.5,
+    "meetNa": false
+   },
+   {
+    "aantal": 2,
+    "afronding": "in",
+    "breedte": 39,
+    "code": "ST1",
+    "dikte": 2,
+    "exact": {
+     "breedte": 39,
+     "lengte": 64.93
+    },
+    "label": "ST1",
+    "lengte": 64.5,
+    "meetNa": false
+   },
+   {
+    "aantal": 2,
+    "afronding": "in",
+    "breedte": 39,
+    "code": "ST2",
+    "dikte": 2,
+    "exact": {
+     "breedte": 39,
+     "lengte": 124.8
+    },
+    "label": "ST2",
+    "lengte": 124.5,
+    "meetNa": false
+   },
+   {
+    "aantal": 1,
+    "afronding": "in",
+    "breedte": 127,
+    "code": "PV1",
+    "dikte": 2,
+    "exact": {
+     "breedte": 127.2,
+     "lengte": 62.53
+    },
+    "label": "PV1",
+    "lengte": 62.5,
+    "meetNa": false
+   },
+   {
+    "aantal": 1,
+    "afronding": "in",
+    "breedte": 127,
+    "code": "PG1",
+    "dikte": 2,
+    "exact": {
+     "breedte": 127.2,
+     "lengte": 62.53
+    },
+    "gaten": [
+     {
+      "b": 38.5,
+      "l": 26.5,
+      "omtrek": [
+       [44.5, 44.25],
+       [44.5, 82.75],
+       [18, 82.75],
+       [18, 44.25]
+      ],
+      "vorm": {
+       "b": 26.5,
+       "draai": 90,
+       "l": 38.5,
+       "vorm": "rechthoek",
+       "x": 31.25,
+       "y": 63.5
+      },
+      "x": 18,
+      "y": 44.25
+     }
+    ],
+    "label": "PG1",
+    "lengte": 62.5,
+    "meetNa": false
+   }
+  ],
+  "vrij": [],
+  "papier": [
+   {
+    "delen": [
+     {
+      "b": 362,
+      "h": 292,
+      "laag": "bak.buiten",
+      "label": "P1",
+      "methode": "kruis",
+      "naam": "kruis"
+     },
+     {
+      "b": 287.5,
+      "h": 217.5,
+      "laag": "deksel.buiten",
+      "label": "P2",
+      "methode": "kruis",
+      "naam": "kruis"
+     }
+    ],
+    "id": "p1",
+    "minimaleVelmaat": {
+     "breedte": 362,
+     "hoogte": 292
+    },
+    "naam": "Sierpapier 1",
+    "soort": "papier",
+    "status": "geen-maat",
+    "vellen": 0,
+    "vlakken": [
+     {
+      "status": "geen-maat",
+      "vlak": "bak.buiten"
+     },
+     {
+      "status": "geen-maat",
+      "vlak": "deksel.buiten"
+     }
+    ]
+   },
+   {
+    "delen": [
+     {
+      "b": 294,
+      "h": 224,
+      "laag": "bak.binnen",
+      "label": "P3",
+      "methode": "kruis",
+      "naam": "kruis"
+     },
+     {
+      "b": 145.5,
+      "h": 119,
+      "laag": "schotten",
+      "label": "P4",
+      "methode": "rechthoek",
+      "naam": "SK"
+     },
+     {
+      "b": 145.5,
+      "h": 119,
+      "laag": "schotten",
+      "label": "P5",
+      "methode": "rechthoek",
+      "naam": "SO1"
+     },
+     {
+      "b": 223.5,
+      "h": 153.5,
+      "laag": "deksel.binnen",
+      "label": "P6",
+      "methode": "kruis",
+      "naam": "kruis"
+     },
+     {
+      "b": 80.5,
+      "h": 80,
+      "laag": "steunen.plateau.bak.3.1",
+      "label": "P7",
+      "methode": "rechthoek",
+      "naam": "ST1.1"
+     },
+     {
+      "b": 80.5,
+      "h": 80,
+      "laag": "steunen.plateau.bak.3.1",
+      "label": "P8",
+      "methode": "rechthoek",
+      "naam": "ST1.2"
+     },
+     {
+      "b": 140.5,
+      "h": 80,
+      "laag": "steunen.plateau.bak.3.1",
+      "label": "P9",
+      "methode": "rechthoek",
+      "naam": "ST2.1"
+     },
+     {
+      "b": 140.5,
+      "h": 80,
+      "laag": "steunen.plateau.bak.3.1",
+      "label": "P10",
+      "methode": "rechthoek",
+      "naam": "ST2.2"
+     },
+     {
+      "b": 100.5,
+      "h": 165,
+      "laag": "plateau.boven",
+      "label": "P11",
+      "methode": "rechthoek",
+      "naam": "plaat"
+     },
+     {
+      "b": 24,
+      "h": 36,
+      "laag": "plateau.bedvel",
+      "label": "P12",
+      "methode": "rechthoek",
+      "naam": "plaat"
+     },
+     {
+      "b": 58.5,
+      "h": 123,
+      "laag": "plateau.onderzijde",
+      "label": "P13",
+      "methode": "rechthoek",
+      "naam": "plaat"
+     }
+    ],
+    "id": "p2",
+    "minimaleVelmaat": {
+     "breedte": 294,
+     "hoogte": 224
+    },
+    "naam": "Binnenpapier",
+    "soort": "papier",
+    "status": "geen-maat",
+    "vellen": 0,
+    "vlakken": [
+     {
+      "status": "geen-maat",
+      "vlak": "bak.binnen"
+     },
+     {
+      "status": "geen-maat",
+      "vlak": "schotten"
+     },
+     {
+      "status": "geen-maat",
+      "vlak": "deksel.binnen"
+     },
+     {
+      "status": "geen-maat",
+      "vlak": "steunen.plateau.bak.3.1"
+     },
+     {
+      "status": "geen-maat",
+      "vlak": "plateau.boven"
+     },
+     {
+      "status": "geen-maat",
+      "vlak": "plateau.bedvel"
+     },
+     {
+      "status": "geen-maat",
+      "vlak": "plateau.onderzijde"
+     }
+    ]
+   }
+  ],
+  "linnen": [],
+  "scharnieren": [],
+  "band": [],
+  "hulpmiddelen": [
+   {
+    "aantal": 1,
+    "breedte": 95.5,
+    "code": "acrylspiegel",
+    "dikte": 1,
+    "lengte": 165.5,
+    "omtrek": "rechthoek"
+   }
+  ],
+  "sluiting": null
+ },
+ "meldingen": {
+  "papier": [],
+  "stuklijst": [],
+  "template": []
+ },
+ "stappen": [
+  {
+   "nummer": 1,
+   "id": "karton",
+   "soort": "karton",
+   "kop": "Karton snijden",
+   "uitleg": "Snijd alle kartondelen uit de stuklijst. Gebruik de aftekentekening van het karton achterin; meet vanaf de linker- en bovenrand van het vel.",
+   "beelden": [
+    {
+     "id": "1a",
+     "soort": "snijden",
+     "zin": "Snijd de delen uit het grijsbord, zoals op het snijoverzicht.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "actie": ["snij:A", "snij:B", "snij:B:2", "snij:C", "snij:C:2", "snij:SK", "snij:F", "snij:G", "snij:G:2", "snij:H", "snij:H:2", "snij:SO1", "snij:ST1", "snij:ST1:2", "snij:ST2", "snij:ST2:2", "snij:PV1", "snij:PG1"]
+     }
+    },
+    {
+     "id": "1b",
+     "soort": "snijden",
+     "zin": "Snijd in SO1 een rond gat, Ø 20 mm: links 54,5, onder 19,5 mm.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["SO1-v1", "SO1-v2", "SO1-v3", "SO1-v4", "SO1-v5", "SO1-v6", "SO1-v7", "SO1-v8", "SO1-v9", "SO1-v10", "SO1-v11", "SO1-v12", "SO1-v13", "SO1-v14", "SO1-v15", "SO1-v16", "SO1-v17", "SO1-v18", "SO1-v19", "SO1-v20", "SO1-v21", "SO1-v22", "SO1-v23", "SO1-v24", "SO1-v25", "SO1-v26", "SO1-v27", "SO1-v28", "SO1-v29", "SO1-v30", "SO1-v31", "SO1-v32", "SO1-v33", "SO1-v34", "SO1-v35", "SO1-v36", "SO1-v37", "SO1-v38"],
+      "actie": ["SO1-uit1"]
+     }
+    },
+    {
+     "id": "1c",
+     "soort": "snijden",
+     "zin": "Snijd in PG1 een gat van 26,5 × 38,5 mm: links 18, onder 44 mm.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["PG1-g1", "PG1-g2", "PG1-g3", "PG1-g4", "PG1-g5", "PG1-g6", "PG1-g7", "PG1-g8"],
+      "actie": ["PG1-uit1"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 2,
+   "id": "bak.skelet",
+   "soort": "bouw",
+   "fase": 1,
+   "kop": "Bak bouwen",
+   "uitleg": "Lijm de wanden om de bodem: lange wanden B over de kopse kanten van de korte wanden C. Zet de bak haaks en laat drogen.",
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "2a",
+     "soort": "plaatsen",
+     "zin": "Leg A plat op de tafel.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "actie": ["A"]
+     }
+    },
+    {
+     "id": "2b",
+     "soort": "plaatsen",
+     "zin": "Lijm de zijranden van B1 en B2 en zet ze tegen A.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "gastheer": ["A"],
+      "actie": ["B1", "B2"]
+     }
+    },
+    {
+     "id": "2c",
+     "soort": "plaatsen",
+     "zin": "Lijm de zijranden van C1 en C2 en zet ze tegen A, B2 en B1.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "gastheer": ["A", "B1", "B2"],
+      "actie": ["C1", "C2"]
+     }
+    },
+    {
+     "id": "2d",
+     "soort": "controleren",
+     "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "B2", "C1", "C2"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 3,
+   "id": "bak.buiten:bak.buiten",
+   "soort": "bekleed",
+   "fase": 3,
+   "kop": "Bak buiten bekleden",
+   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "3a",
+     "soort": "lijmen",
+     "zin": "Leg vel P1 plat, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"]
+     }
+    },
+    {
+     "id": "3b",
+     "soort": "plaatsen",
+     "zin": "Zet de bak met de bodem op het vel, op de merktekens.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "actie": ["A", "B1", "C1", "B2", "C2"]
+     }
+    },
+    {
+     "id": "3c",
+     "soort": "vouwen",
+     "zin": "Vouw de lange wand omhoog tegen de bak en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"],
+      "geest": ["B1"]
+     }
+    },
+    {
+     "id": "3d",
+     "soort": "vouwen",
+     "zin": "Vouw de flap om de hoek en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"],
+      "geest": ["C1", "B2"]
+     }
+    },
+    {
+     "id": "3e",
+     "soort": "vouwen",
+     "zin": "Vouw de korte wand omhoog tegen de bak en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"],
+      "geest": ["C1"]
+     }
+    },
+    {
+     "id": "3f",
+     "soort": "vouwen",
+     "zin": "Vouw de omslag naar binnen en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"],
+      "geest": ["B2"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 4,
+   "id": "bak.binnen:bak.binnen",
+   "soort": "bekleed",
+   "fase": 6,
+   "kop": "Bak binnen bekleden",
+   "uitleg": "Bekleed de binnenkant van de bak. De schotten komen daarna, op de beklede bodem.",
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "4a",
+     "soort": "lijmen",
+     "zin": "Leg vel P3 plat naast de bak, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"]
+     }
+    },
+    {
+     "id": "4b",
+     "soort": "plaatsen",
+     "zin": "Vouw vel P3 losjes voor en laat het in de opening zakken.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"]
+     }
+    },
+    {
+     "id": "4c",
+     "soort": "aandrukken",
+     "zin": "Strijk vel P3 glad op de bodem.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"]
+     }
+    },
+    {
+     "id": "4d",
+     "soort": "aandrukken",
+     "zin": "Druk de lange wand van vel P3 aan tegen de wand.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"]
+     }
+    },
+    {
+     "id": "4e",
+     "soort": "aandrukken",
+     "zin": "Druk de flap van vel P3 aan tegen de wand.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"]
+     }
+    },
+    {
+     "id": "4f",
+     "soort": "aandrukken",
+     "zin": "Druk de korte wand van vel P3 aan tegen de wand.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 5,
+   "id": "schotten.bak.buiten:schotten",
+   "soort": "bekleed",
+   "fase": 3,
+   "kop": "Schotten (bak) buiten bekleden",
+   "uitleg": "Bekleed elk schot met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden. Bij methode kruis: daarna de inkeping door papier en karton snijden.",
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "5a",
+     "soort": "lijmen",
+     "zin": "Leg vel P4 plat, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["SK2"]
+     }
+    },
+    {
+     "id": "5b",
+     "soort": "plaatsen",
+     "zin": "Leg SK2 plat op het vel, op de merktekens.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "actie": ["SK2"]
+     }
+    },
+    {
+     "id": "5c",
+     "soort": "vouwen",
+     "zin": "Vouw het vel over de bovenrand en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["SK2"],
+      "geest": ["SK2"]
+     }
+    },
+    {
+     "id": "5d",
+     "soort": "vouwen",
+     "zin": "Houd het schot rechtop. Vouw de flappen van 8 mm haaks naar buiten.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["SK2"]
+     }
+    },
+    {
+     "id": "5e",
+     "soort": "snijden",
+     "zin": "Snijd vanuit het midden in: 13 inkepingen, flappen 10 mm.",
+     "camera": {
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
+     },
+     "delen": {
+      "rest": ["SK1-v1", "SK1-v2", "SK1-v3", "SK1-v4", "SK1-v5", "SK1-v6", "SK1-v7", "SK1-v8", "SK1-v9", "SK1-v10", "SK1-v11", "SK1-v12", "SK1-v13", "SK1-v14", "SK1-v15", "SK1-v16", "SK1-v17", "SK1-v18", "SK1-v19", "SK1-v20", "SK1-v21", "SK1-v22", "SK1-v23", "SK1-v24", "SK1-v25", "SK1-v26", "SK1-v27", "SK1-v28", "SK1-v29", "SK1-v30", "SK1-v31", "SK1-v32", "SK1-v33", "SK1-v34", "SK1-v35", "SK1-v36", "SK1-v37", "SK1-v38"],
+      "geest": ["SK1-v11", "SK1-v16", "SK1-v20", "SK1-v24", "SK1-v26", "SK1-v28", "SK1-v30", "SK1-v32", "SK1-v33", "SK1-v37", "SK1-v38"]
+     }
+    },
+    {
+     "id": "5f",
+     "soort": "vouwen",
+     "zin": "Vouw de flappen om de rand van de opening en wrijf ze aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
+     },
+     "delen": {
+      "rest": ["SK1-v1", "SK1-v2", "SK1-v3", "SK1-v4", "SK1-v5", "SK1-v6", "SK1-v7", "SK1-v8", "SK1-v9", "SK1-v10", "SK1-v11", "SK1-v12", "SK1-v13", "SK1-v14", "SK1-v15", "SK1-v16", "SK1-v17", "SK1-v18", "SK1-v19", "SK1-v20", "SK1-v21", "SK1-v22", "SK1-v23", "SK1-v24", "SK1-v25", "SK1-v26", "SK1-v27", "SK1-v28", "SK1-v29", "SK1-v30", "SK1-v31", "SK1-v32", "SK1-v33", "SK1-v34", "SK1-v35", "SK1-v36", "SK1-v37", "SK1-v38"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 6,
+   "id": "samen.schottenPlaatsen.bak",
+   "soort": "samenvoegen",
+   "kop": "Schotten in de bak plaatsen",
+   "uitleg": "Lijm eerst de doorlopende schotten, dan de korte schotten. De flappen van 8 mm komen op de wanden. Controleer de vakmaten in het diagram.",
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "6a",
+     "soort": "plaatsen",
+     "zin": "Zet de schotten in de bak; de flappen van 8 mm komen op de wanden.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"],
+      "actie": ["SK1-v1", "SK1-v2", "SK1-v3", "SK1-v4", "SK1-v5", "SK1-v6", "SK1-v7", "SK1-v8", "SK1-v9", "SK1-v10", "SK1-v11", "SK1-v12", "SK1-v13", "SK1-v14", "SK1-v15", "SK1-v16", "SK1-v17", "SK1-v18", "SK1-v19", "SK1-v20", "SK1-v21", "SK1-v22", "SK1-v23", "SK1-v24", "SK1-v25", "SK1-v26", "SK1-v27", "SK1-v28", "SK1-v29", "SK1-v30", "SK1-v31", "SK1-v32", "SK1-v33", "SK1-v34", "SK1-v35", "SK1-v36", "SK1-v37", "SK1-v38", "SK2"]
+     }
+    },
+    {
+     "id": "6b",
+     "soort": "aandrukken",
+     "zin": "Druk de schotten aan en laat drogen onder een gewicht.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"],
+      "actie": ["SK1-v1", "SK1-v2", "SK1-v3", "SK1-v4", "SK1-v5", "SK1-v6", "SK1-v7", "SK1-v8", "SK1-v9", "SK1-v10", "SK1-v11", "SK1-v12", "SK1-v13", "SK1-v14", "SK1-v15", "SK1-v16", "SK1-v17", "SK1-v18", "SK1-v19", "SK1-v20", "SK1-v21", "SK1-v22", "SK1-v23", "SK1-v24", "SK1-v25", "SK1-v26", "SK1-v27", "SK1-v28", "SK1-v29", "SK1-v30", "SK1-v31", "SK1-v32", "SK1-v33", "SK1-v34", "SK1-v35", "SK1-v36", "SK1-v37", "SK1-v38", "SK2"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 7,
+   "id": "steunen.plateau.bak.3.1.buiten:steunen.plateau.bak.3.1",
+   "soort": "bekleed",
+   "fase": 3,
+   "kop": "Steunen onder het plateau in vak 3, niveau 1 bekleden",
+   "uitleg": "Bekleed elke steun met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden.",
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "7a",
+     "soort": "lijmen",
+     "zin": "Leg vel P7 plat, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["ST1a"]
+     }
+    },
+    {
+     "id": "7b",
+     "soort": "plaatsen",
+     "zin": "Leg ST1a plat op het vel, op de merktekens (vel P7).",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "actie": ["ST1a"]
+     }
+    },
+    {
+     "id": "7c",
+     "soort": "vouwen",
+     "zin": "Vouw het vel over de bovenrand en wrijf aan (vel P7).",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["ST1a"],
+      "geest": ["ST1a"]
+     }
+    },
+    {
+     "id": "7d",
+     "soort": "vouwen",
+     "zin": "Houd de steun rechtop. Vouw de flappen van 8 mm haaks naar buiten (vel P7).",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["ST1a"]
+     }
+    },
+    {
+     "id": "7e",
+     "soort": "lijmen",
+     "zin": "Leg vel P9 plat, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["ST2a"]
+     }
+    },
+    {
+     "id": "7f",
+     "soort": "plaatsen",
+     "zin": "Leg ST2a plat op het vel, op de merktekens (vel P9).",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "actie": ["ST2a"]
+     }
+    },
+    {
+     "id": "7g",
+     "soort": "vouwen",
+     "zin": "Vouw het vel over de bovenrand en wrijf aan (vel P9).",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["ST2a"],
+      "geest": ["ST2a"]
+     }
+    },
+    {
+     "id": "7h",
+     "soort": "vouwen",
+     "zin": "Houd de steun rechtop. Vouw de flappen van 8 mm haaks naar buiten (vel P9).",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["ST2a"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 8,
+   "id": "samen.steunenPlaatsen.plateau.bak.3.1",
+   "soort": "samenvoegen",
+   "kop": "Steunen onder het plateau in vak 3, niveau 1 plaatsen",
+   "uitleg": "Lijm eerst de steunen tegen de korte wanden, dan de steunen tegen de lange wanden ertussen. Elke steun staat op de beklede bodem; zijn bovenkant ligt op 39 mm.",
+   "drogen": "Laat 24 uur drogen onder gewicht; ga intussen verder met: Plateau.",
+   "beelden": [
+    {
+     "id": "8a",
+     "soort": "lijmen",
+     "zin": "Smeer lijm op de achter- en de voorwand, waar de steunen ST1 komen.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "C1", "C2", "SK1-v1", "SK1-v2", "SK1-v3", "SK1-v4", "SK1-v5", "SK1-v6", "SK1-v7", "SK1-v8", "SK1-v9", "SK1-v10", "SK1-v11", "SK1-v12", "SK1-v13", "SK1-v14", "SK1-v15", "SK1-v16", "SK1-v17", "SK1-v18", "SK1-v19", "SK1-v20", "SK1-v21", "SK1-v22", "SK1-v23", "SK1-v24", "SK1-v25", "SK1-v26", "SK1-v27", "SK1-v28", "SK1-v29", "SK1-v30", "SK1-v31", "SK1-v32", "SK1-v33", "SK1-v34", "SK1-v35", "SK1-v36", "SK1-v37", "SK1-v38", "SK2", "ST1a", "ST1b", "ST2a", "ST2b"],
+      "actie": ["B1", "B2"]
+     }
+    },
+    {
+     "id": "8b",
+     "soort": "plaatsen",
+     "zin": "Zet de steunen ST1 op de bodem, tegen de achter- en de voorwand.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "C1", "C2", "SK1-v1", "SK1-v2", "SK1-v3", "SK1-v4", "SK1-v5", "SK1-v6", "SK1-v7", "SK1-v8", "SK1-v9", "SK1-v10", "SK1-v11", "SK1-v12", "SK1-v13", "SK1-v14", "SK1-v15", "SK1-v16", "SK1-v17", "SK1-v18", "SK1-v19", "SK1-v20", "SK1-v21", "SK1-v22", "SK1-v23", "SK1-v24", "SK1-v25", "SK1-v26", "SK1-v27", "SK1-v28", "SK1-v29", "SK1-v30", "SK1-v31", "SK1-v32", "SK1-v33", "SK1-v34", "SK1-v35", "SK1-v36", "SK1-v37", "SK1-v38", "SK2", "ST2a", "ST2b"],
+      "gastheer": ["B1", "B2"],
+      "actie": ["ST1a", "ST1b"]
+     }
+    },
+    {
+     "id": "8c",
+     "soort": "lijmen",
+     "zin": "Smeer lijm op de linker- en de rechterwand, waar de steunen ST2 komen.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "SK1-v1", "SK1-v2", "SK1-v3", "SK1-v4", "SK1-v5", "SK1-v6", "SK1-v7", "SK1-v8", "SK1-v9", "SK1-v10", "SK1-v11", "SK1-v12", "SK1-v13", "SK1-v14", "SK1-v15", "SK1-v16", "SK1-v17", "SK1-v18", "SK1-v19", "SK1-v20", "SK1-v21", "SK1-v22", "SK1-v23", "SK1-v24", "SK1-v25", "SK1-v26", "SK1-v27", "SK1-v28", "SK1-v29", "SK1-v30", "SK1-v31", "SK1-v32", "SK1-v33", "SK1-v34", "SK1-v35", "SK1-v36", "SK1-v37", "SK1-v38", "ST1a", "ST1b", "ST2a", "ST2b"],
+      "actie": ["C2", "SK2"]
+     }
+    },
+    {
+     "id": "8d",
+     "soort": "plaatsen",
+     "zin": "Zet de steunen ST2 op de bodem, tegen de linker- en de rechterwand.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "SK1-v1", "SK1-v2", "SK1-v3", "SK1-v4", "SK1-v5", "SK1-v6", "SK1-v7", "SK1-v8", "SK1-v9", "SK1-v10", "SK1-v11", "SK1-v12", "SK1-v13", "SK1-v14", "SK1-v15", "SK1-v16", "SK1-v17", "SK1-v18", "SK1-v19", "SK1-v20", "SK1-v21", "SK1-v22", "SK1-v23", "SK1-v24", "SK1-v25", "SK1-v26", "SK1-v27", "SK1-v28", "SK1-v29", "SK1-v30", "SK1-v31", "SK1-v32", "SK1-v33", "SK1-v34", "SK1-v35", "SK1-v36", "SK1-v37", "SK1-v38", "ST1a", "ST1b"],
+      "gastheer": ["C2", "SK2"],
+      "actie": ["ST2a", "ST2b"]
+     }
+    },
+    {
+     "id": "8e",
+     "soort": "aandrukken",
+     "zin": "Druk de steunen aan. De bovenkant ligt 39 mm boven de bodem.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2", "SK1-v1", "SK1-v2", "SK1-v3", "SK1-v4", "SK1-v5", "SK1-v6", "SK1-v7", "SK1-v8", "SK1-v9", "SK1-v10", "SK1-v11", "SK1-v12", "SK1-v13", "SK1-v14", "SK1-v15", "SK1-v16", "SK1-v17", "SK1-v18", "SK1-v19", "SK1-v20", "SK1-v21", "SK1-v22", "SK1-v23", "SK1-v24", "SK1-v25", "SK1-v26", "SK1-v27", "SK1-v28", "SK1-v29", "SK1-v30", "SK1-v31", "SK1-v32", "SK1-v33", "SK1-v34", "SK1-v35", "SK1-v36", "SK1-v37", "SK1-v38", "SK2"],
+      "actie": ["ST1a", "ST1b", "ST2a", "ST2b"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 9,
+   "id": "plateau.lagen",
+   "soort": "bouw",
+   "fase": 1,
+   "kop": "Plateau: lagen lijmen",
+   "uitleg": "Lijm de 2 lagen op elkaar, de randen en de gaten gelijk. Laat onder gewicht drogen voor je bekleedt.",
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "9a",
+     "soort": "lijmen",
+     "zin": "Lijm de bovenkant van laag 1 (PV1), buiten het gat.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "actie": ["plateau.laag1"]
+     }
+    },
+    {
+     "id": "9b",
+     "soort": "plaatsen",
+     "zin": "Leg laag 2 (PG1) erop: randen en gaten gelijk.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "gastheer": ["plateau.laag1"],
+      "actie": ["plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"]
+     }
+    },
+    {
+     "id": "9c",
+     "soort": "controleren",
+     "zin": "Druk aan en laat onder gewicht drogen.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 10,
+   "id": "plateau.buiten:plateau.boven",
+   "soort": "bekleed",
+   "fase": 3,
+   "kop": "Plateau buiten bekleden – Plateau, bovenkant",
+   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "10a",
+     "soort": "lijmen",
+     "zin": "Leg vel P11 plat naast het plateau, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"]
+     }
+    },
+    {
+     "id": "10b",
+     "soort": "plaatsen",
+     "zin": "Leg vel P11 op PG1, op de merktekens, en wrijf het glad.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"]
+     }
+    },
+    {
+     "id": "10c",
+     "soort": "vouwen",
+     "zin": "Vouw de lange zijden om en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"],
+      "geest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"]
+     }
+    },
+    {
+     "id": "10d",
+     "soort": "vouwen",
+     "zin": "Vouw de korte zijden om en stop de hoekvouw in.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"],
+      "geest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"]
+     }
+    },
+    {
+     "id": "10e",
+     "soort": "snijden",
+     "zin": "Snijd het papier in het gat van hoek naar hoek; flappen 13,3 mm.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"]
+     }
+    },
+    {
+     "id": "10f",
+     "soort": "vouwen",
+     "zin": "Druk de flappen in het bed: langs de wand en op de bodem.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 11,
+   "id": "plateau.buiten:plateau.bedvel",
+   "soort": "bekleed",
+   "fase": 3,
+   "kop": "Plateau buiten bekleden – Plateau, bodem van het bed",
+   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "11a",
+     "soort": "lijmen",
+     "zin": "Leg vel P12 plat naast het plateau, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"]
+     }
+    },
+    {
+     "id": "11b",
+     "soort": "plaatsen",
+     "zin": "Leg vel P12 op PV1, op de merktekens, en wrijf het glad.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 12,
+   "id": "plateau.binnen:plateau.onderzijde",
+   "soort": "bekleed",
+   "fase": 6,
+   "kop": "Plateau binnen bekleden",
+   "uitleg": "Bekleed de onderkant. Het papier dekt wat erop gelijmd is (het linnen, het lipje).",
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "12a",
+     "soort": "omdraaien",
+     "zin": "Draai het plateau om.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "actie": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"]
+     }
+    },
+    {
+     "id": "12b",
+     "soort": "lijmen",
+     "zin": "Leg vel P13 plat naast het plateau, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
+     },
+     "delen": {
+      "rest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"]
+     }
+    },
+    {
+     "id": "12c",
+     "soort": "plaatsen",
+     "zin": "Leg vel P13 op PV1, op de merktekens, en wrijf het glad.",
+     "camera": {
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
+     },
+     "delen": {
+      "rest": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"]
+     }
+    },
+    {
+     "id": "12d",
+     "soort": "omdraaien",
+     "zin": "Draai het plateau terug.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "actie": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 13,
+   "id": "samen.plateauPlaatsen.plateau",
+   "soort": "samenvoegen",
+   "kop": "Plateau in vak 3",
+   "uitleg": "Leg het beklede plateau recht van boven op de steunen van 39 mm, zonder lijm. De bovenkant van het plateau ligt op 43,6 mm.",
+   "beelden": [
+    {
+     "id": "13a",
+     "soort": "plaatsen",
+     "zin": "Leg het plateau (PV1 + PG1) recht van boven in vak 3.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2", "SK1-v1", "SK1-v2", "SK1-v3", "SK1-v4", "SK1-v5", "SK1-v6", "SK1-v7", "SK1-v8", "SK1-v9", "SK1-v10", "SK1-v11", "SK1-v12", "SK1-v13", "SK1-v14", "SK1-v15", "SK1-v16", "SK1-v17", "SK1-v18", "SK1-v19", "SK1-v20", "SK1-v21", "SK1-v22", "SK1-v23", "SK1-v24", "SK1-v25", "SK1-v26", "SK1-v27", "SK1-v28", "SK1-v29", "SK1-v30", "SK1-v31", "SK1-v32", "SK1-v33", "SK1-v34", "SK1-v35", "SK1-v36", "SK1-v37", "SK1-v38", "SK2", "ST1a", "ST1b", "ST2a", "ST2b"],
+      "actie": ["plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 14,
+   "id": "deksel.skelet",
+   "soort": "bouw",
+   "fase": 1,
+   "kop": "Deksel bouwen",
+   "uitleg": "Lijm de dekselwanden om de dekselplaat, los van de bak, op de tafel. Zet het deksel haaks.",
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "14a",
+     "soort": "plaatsen",
+     "zin": "Leg F plat op de tafel.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "actie": ["KA"]
+     }
+    },
+    {
+     "id": "14b",
+     "soort": "plaatsen",
+     "zin": "Lijm de zijrand van G en zet hem tegen F.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "gastheer": ["KA"],
+      "actie": ["KB1", "KB2"]
+     }
+    },
+    {
+     "id": "14c",
+     "soort": "plaatsen",
+     "zin": "Lijm de zijrand van H en zet hem tegen F en G.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "gastheer": ["KA", "KB1", "KB2"],
+      "actie": ["KC1", "KC2"]
+     }
+    },
+    {
+     "id": "14d",
+     "soort": "controleren",
+     "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["KA", "KB1", "KB2", "KC1", "KC2"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 15,
+   "id": "deksel.buiten:deksel.buiten",
+   "soort": "bekleed",
+   "fase": 3,
+   "kop": "Deksel buiten bekleden",
+   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "15a",
+     "soort": "lijmen",
+     "zin": "Leg vel P2 plat, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["KA", "KB1", "KC1", "KB2", "KC2"]
+     }
+    },
+    {
+     "id": "15b",
+     "soort": "plaatsen",
+     "zin": "Zet het deksel met de bodem op het vel, op de merktekens.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "actie": ["KA", "KB1", "KC1", "KB2", "KC2"]
+     }
+    },
+    {
+     "id": "15c",
+     "soort": "vouwen",
+     "zin": "Vouw de lange wand omhoog tegen het deksel en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["KA", "KB1", "KC1", "KB2", "KC2"],
+      "geest": ["KA", "KB1"]
+     }
+    },
+    {
+     "id": "15d",
+     "soort": "vouwen",
+     "zin": "Vouw de flap om de hoek en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["KA", "KB1", "KC1", "KB2", "KC2"],
+      "geest": ["KA", "KC1", "KB2"]
+     }
+    },
+    {
+     "id": "15e",
+     "soort": "vouwen",
+     "zin": "Vouw de korte wand omhoog tegen het deksel en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["KA", "KB1", "KC1", "KB2", "KC2"],
+      "geest": ["KA", "KC1"]
+     }
+    },
+    {
+     "id": "15f",
+     "soort": "vouwen",
+     "zin": "Vouw de omslag naar binnen en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["KA", "KB1", "KC1", "KB2", "KC2"],
+      "geest": ["KA", "KB2", "KC2"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 16,
+   "id": "deksel.acrylspiegel",
+   "soort": "greep",
+   "fase": 6,
+   "kop": "Deksel: acrylspiegel",
+   "uitleg": "Lijm de acrylspiegel op het kale karton van de binnenkant, vóór het binnenvel.",
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "16a",
+     "soort": "omdraaien",
+     "zin": "Draai het deksel om.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "actie": ["KA", "KB1", "KC1", "KB2", "KC2"]
+     }
+    },
+    {
+     "id": "16b",
+     "soort": "lijmen",
+     "zin": "Smeer lijm op F waar de acrylspiegel komt; niet erbuiten.",
+     "camera": {
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
+     },
+     "delen": {
+      "actie": ["KA"],
+      "rest": ["KB1", "KC1", "KB2", "KC2"],
+      "geest": ["KB1"]
+     }
+    },
+    {
+     "id": "16c",
+     "soort": "plaatsen",
+     "zin": "Leg de acrylspiegel van 165,5 × 95,5 mm erop en druk hem aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
+     },
+     "delen": {
+      "gastheer": ["KA"],
+      "rest": ["KB1", "KC1", "KB2", "KC2"],
+      "actie": ["acrylspiegel.KA"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 17,
+   "id": "deksel.binnen:deksel.binnen",
+   "soort": "bekleed",
+   "fase": 6,
+   "kop": "Deksel binnen bekleden (omgedraaid)",
+   "uitleg": "Bekleed de binnenkant, 2 mm kleiner rondom. Lijm dun en strijk van het midden naar de hoeken.",
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "17a",
+     "soort": "lijmen",
+     "zin": "Leg vel P6 plat naast het deksel, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
+     },
+     "delen": {
+      "rest": ["KA", "KB1", "KC1", "KB2", "KC2", "acrylspiegel.KA"]
+     }
+    },
+    {
+     "id": "17b",
+     "soort": "plaatsen",
+     "zin": "Vouw vel P6 losjes voor en laat het in de opening zakken.",
+     "camera": {
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
+     },
+     "delen": {
+      "rest": ["KA", "KB1", "KC1", "KB2", "KC2", "acrylspiegel.KA"]
+     }
+    },
+    {
+     "id": "17c",
+     "soort": "aandrukken",
+     "zin": "Strijk vel P6 glad op de bodem.",
+     "camera": {
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
+     },
+     "delen": {
+      "rest": ["KA", "KB1", "KC1", "KB2", "KC2", "acrylspiegel.KA"],
+      "geest": ["KB1", "KC2"]
+     }
+    },
+    {
+     "id": "17d",
+     "soort": "aandrukken",
+     "zin": "Druk de lange wand van vel P6 aan tegen de wand.",
+     "camera": {
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
+     },
+     "delen": {
+      "rest": ["KA", "KB1", "KC1", "KB2", "KC2", "acrylspiegel.KA"],
+      "geest": ["KB1"]
+     }
+    },
+    {
+     "id": "17e",
+     "soort": "aandrukken",
+     "zin": "Druk de flap van vel P6 aan tegen de wand.",
+     "camera": {
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
+     },
+     "delen": {
+      "rest": ["KA", "KB1", "KC1", "KB2", "KC2", "acrylspiegel.KA"],
+      "geest": ["KB1", "KC2"]
+     }
+    },
+    {
+     "id": "17f",
+     "soort": "aandrukken",
+     "zin": "Druk de korte wand van vel P6 aan tegen de wand.",
+     "camera": {
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
+     },
+     "delen": {
+      "rest": ["KA", "KB1", "KC1", "KB2", "KC2", "acrylspiegel.KA"],
+      "geest": ["KC2"]
+     }
+    },
+    {
+     "id": "17g",
+     "soort": "omdraaien",
+     "zin": "Draai het deksel terug.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "actie": ["KA", "KB1", "KC1", "KB2", "KC2", "acrylspiegel.KA"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 18,
+   "id": "samen.dekselPassen",
+   "soort": "samenvoegen",
+   "kop": "Deksel passen",
+   "uitleg": "Zet het deksel op de bak. Het moet zonder kracht passen; schuur zo nodig de kraag of de bovenrand.",
+   "beelden": [
+    {
+     "id": "18a",
+     "soort": "plaatsen",
+     "zin": "Zet het deksel op de bak.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "SK1-v1", "SK1-v2", "SK1-v3", "SK1-v4", "SK1-v5", "SK1-v6", "SK1-v7", "SK1-v8", "SK1-v9", "SK1-v10", "SK1-v11", "SK1-v12", "SK1-v13", "SK1-v14", "SK1-v15", "SK1-v16", "SK1-v17", "SK1-v18", "SK1-v19", "SK1-v20", "SK1-v21", "SK1-v22", "SK1-v23", "SK1-v24", "SK1-v25", "SK1-v26", "SK1-v27", "SK1-v28", "SK1-v29", "SK1-v30", "SK1-v31", "SK1-v32", "SK1-v33", "SK1-v34", "SK1-v35", "SK1-v36", "SK1-v37", "SK1-v38", "SK2", "ST1a", "ST1b", "ST2a", "ST2b", "plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"],
+      "gastheer": ["B1", "C1", "B2", "C2"],
+      "actie": ["KA", "KB1", "KC1", "KB2", "KC2", "acrylspiegel.KA"]
+     }
+    },
+    {
+     "id": "18b",
+     "soort": "schuiven",
+     "zin": "Controleer of het deksel past: hij schuift zonder kracht op de bak en eraf.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2", "SK1-v1", "SK1-v2", "SK1-v3", "SK1-v4", "SK1-v5", "SK1-v6", "SK1-v7", "SK1-v8", "SK1-v9", "SK1-v10", "SK1-v11", "SK1-v12", "SK1-v13", "SK1-v14", "SK1-v15", "SK1-v16", "SK1-v17", "SK1-v18", "SK1-v19", "SK1-v20", "SK1-v21", "SK1-v22", "SK1-v23", "SK1-v24", "SK1-v25", "SK1-v26", "SK1-v27", "SK1-v28", "SK1-v29", "SK1-v30", "SK1-v31", "SK1-v32", "SK1-v33", "SK1-v34", "SK1-v35", "SK1-v36", "SK1-v37", "SK1-v38", "SK2", "ST1a", "ST1b", "ST2a", "ST2b", "plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4"],
+      "actie": ["KA", "KB1", "KC1", "KB2", "KC2", "acrylspiegel.KA"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 19,
+   "id": "klaar",
+   "soort": "klaar",
+   "kop": "Klaar",
+   "uitleg": "Laat alle delen 24 uur drogen onder licht gewicht; sluit de doos pas daarna.",
+   "beelden": [
+    {
+     "id": "19a",
+     "soort": "controleren",
+     "zin": "Klaar: de doos dicht.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2", "SK1-v1", "SK1-v2", "SK1-v3", "SK1-v4", "SK1-v5", "SK1-v6", "SK1-v7", "SK1-v8", "SK1-v9", "SK1-v10", "SK1-v11", "SK1-v12", "SK1-v13", "SK1-v14", "SK1-v15", "SK1-v16", "SK1-v17", "SK1-v18", "SK1-v19", "SK1-v20", "SK1-v21", "SK1-v22", "SK1-v23", "SK1-v24", "SK1-v25", "SK1-v26", "SK1-v27", "SK1-v28", "SK1-v29", "SK1-v30", "SK1-v31", "SK1-v32", "SK1-v33", "SK1-v34", "SK1-v35", "SK1-v36", "SK1-v37", "SK1-v38", "SK2", "KA", "KB1", "KC1", "KB2", "KC2", "ST1a", "ST1b", "ST2a", "ST2b", "plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4", "acrylspiegel.KA"]
+     }
+    },
+    {
+     "id": "19b",
+     "soort": "controleren",
+     "zin": "Klaar: de doos open.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2", "SK1-v1", "SK1-v2", "SK1-v3", "SK1-v4", "SK1-v5", "SK1-v6", "SK1-v7", "SK1-v8", "SK1-v9", "SK1-v10", "SK1-v11", "SK1-v12", "SK1-v13", "SK1-v14", "SK1-v15", "SK1-v16", "SK1-v17", "SK1-v18", "SK1-v19", "SK1-v20", "SK1-v21", "SK1-v22", "SK1-v23", "SK1-v24", "SK1-v25", "SK1-v26", "SK1-v27", "SK1-v28", "SK1-v29", "SK1-v30", "SK1-v31", "SK1-v32", "SK1-v33", "SK1-v34", "SK1-v35", "SK1-v36", "SK1-v37", "SK1-v38", "SK2", "KA", "KB1", "KC1", "KB2", "KC2", "ST1a", "ST1b", "ST2a", "ST2b", "plateau.laag1", "plateau.laag2-v1", "plateau.laag2-v2", "plateau.laag2-v3", "plateau.laag2-v4", "acrylspiegel.KA"]
+     }
+    }
+   ]
+  }
+ ],
+ "beeldmodel": {
+  "hash": "656811c58e5fa931",
+  "stappen": 19,
+  "beelden": 80,
+  "fouten": []
+ }
+}

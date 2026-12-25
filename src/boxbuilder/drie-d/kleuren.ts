@@ -10,3 +10,7 @@ export const GEEST_WEG = "#e34234";
 export const PEN = "#efe6cf";
 /** PS1: de standaardkleur van linnen (zoals het palet), als het ontwerp geen linnen heeft */
 export const LINNEN = "#9c8f7a";
+/** H27.27, SPI3 (0.9.4): de acrylspiegel in 3D: een koele, lichte kleur (geen karton, geen papier) */
+export const ACRYL = "#bcd3dc";
+/** ZN3 (0.9.6, stap D; V577): de kop van een splitpen op een arm van de zwenkniveaus (messing). */
+export const MESSING = "#c9a227";

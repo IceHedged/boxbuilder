@@ -37,7 +37,7 @@ export function helftVan(o: Ontwerp, i: number): Helft {
 export const EEN_VAK: Vakindeling = gelijkeIndeling("lengte", [1]);
 
 /** Spiegel in z (scharnierhoek "voor", M9). */
-function spiegelZ(b: Blok3D): Blok3D {
+export function spiegelZ(b: Blok3D): Blok3D {
   const uit: Blok3D = { ...b, min: [b.min[0], b.min[1], -b.max[2] + 0], max: [b.max[0], b.max[1], -b.min[2] + 0] };
   if (b.prisma) {
     const z = b.prisma.as === 1 ? 1 : b.prisma.as === 0 ? 1 : -1;
@@ -46,9 +46,13 @@ function spiegelZ(b: Blok3D): Blok3D {
   return uit;
 }
 
-function bereken(o: Ontwerp): TemplateResultaat {
-  const { t, p } = dikten(o);
-  const meldingen: TemplateMelding[] = [];
+/**
+ * H17.3 (K2, K3, BA1–BA7): de maten van de toren uit de invoer van H17.2: Sx, Sy, het aantal lagen, de bakhoogte hb, de
+ * hoogte H en de afstanden vo, vb en v′. 27.31, TO1 (0.9.6): ook de basis toren van de modulaire doos rekent hiermee (de
+ * ruimte van een torenbak volgt uit Ab, Db en hb); de formules staan alleen hier.
+ */
+export function torenMaten(o: Ontwerp): { c: number; v: number; j: number; Ab: number; Db: number; dak: boolean; achter: boolean; nGevraagd: number; n: number; Sx: number; Sy: number; vo: number; vb: number; vTussen: number; hb: number; H: number } {
+  const { t } = dikten(o);
   const c = afgeleidOf(o, "c", 1);
   const v = afgeleidOf(o, "v", 1);
   const j = afgeleidOf(o, "j", 1);
@@ -59,7 +63,6 @@ function bereken(o: Ontwerp): TemplateResultaat {
   // K3: 2 ≤ n ≤ 12; daarbuiten zet de app n op de grens
   const nGevraagd = Math.round(o.parameters.n!.waarde);
   const n = Math.min(LAGEN.max, Math.max(LAGEN.min, nGevraagd));
-  if (n !== nGevraagd) meldingen.push({ code: "lagen-grens", waarden: { n, min: LAGEN.min, max: LAGEN.max } });
 
   // H17.3: Sx = Ab + c + 2t; Sy = Db + c + 2t
   const Sx = Ab + c + 2 * t;
@@ -94,6 +97,42 @@ function bereken(o: Ontwerp): TemplateResultaat {
       else vTussen = v + over / (n - 1);
     }
   }
+  return { c, v, j, Ab, Db, dak, achter, nGevraagd, n, Sx, Sy, vo, vb, vTussen, hb, H };
+}
+
+/**
+ * BT1, BA7 (H17.3): de plaats van bak i in de toren, vóór het spiegelen van M9: het midden van zijn bodem in x en z (de
+ * beklede bak staat tegen de binnenkant van de twee wanden van zijn helft) en zijn onderkant y0. 27.31, TO1 (0.9.6): de
+ * basis toren zet een bak met een eigen inhoud op deze plaats; een test houdt de plaats gelijk aan die van `bereken`.
+ */
+export function torenBakPlaats(o: Ontwerp, i: number): [number, number, number] {
+  const { t, p } = dikten(o);
+  const { Ab, Db, dak, Sx, Sy, vo, vTussen, hb } = torenMaten(o);
+  const bak = bouwBak(Ab - 2 * t - 2 * p, Db - 2 * t - 2 * p, hb - t - p, t, p);
+  const Lk = bak.karton.lengte / 2 + p;
+  const Wk = bak.karton.breedte / 2 + p;
+  const A = helftVan(o, i) === "A";
+  return [A ? Sx / 2 - t - Lk : -Sx / 2 + t + Lk, (dak ? t + vo : 0) + (i - 1) * (hb + vTussen), A ? -Sy / 2 + t + Wk : Sy / 2 - t - Wk];
+}
+
+function bereken(o: Ontwerp): TemplateResultaat {
+  return berekenBakkentoren(o);
+}
+
+const GEEN_LAGEN: ReadonlySet<number> = new Set();
+
+/**
+ * H17: de Bakkentoren. 27.31, TO1, RP5 (0.9.6, stap C): `zonder` = de lagen waarvan de basis toren de bak zelf bouwt
+ * (een bak met een eigen inhoud is een eigen soort, met eigen codes en eigen vlakken): hun bak, hun schotten en hun
+ * deel van de vlakken van de bakken vervallen hier; hun plaats (`lagen`) en hun segment blijven. Zonder `zonder` is
+ * dit de Bakkentoren van altijd (G22, TO3).
+ */
+export function berekenBakkentoren(o: Ontwerp, zonder: ReadonlySet<number> = GEEN_LAGEN): TemplateResultaat {
+  const { t, p } = dikten(o);
+  const meldingen: TemplateMelding[] = [];
+  const { c: _c, v, j, Ab, Db, dak, achter, nGevraagd, n, Sx, Sy, vo, vb, vTussen, hb, H } = torenMaten(o);
+  void _c;
+  if (n !== nGevraagd) meldingen.push({ code: "lagen-grens", waarden: { n, min: LAGEN.min, max: LAGEN.max } });
   // K3, M1: binnenhoogte hb − t < 20 → waarschuwing
   if (hb - t < BAK_MIN) meldingen.push({ code: "bak-te-laag", waarden: { hb, binnen: hb - t, min: BAK_MIN } });
 
@@ -133,7 +172,9 @@ function bereken(o: Ontwerp): TemplateResultaat {
 
   // BT1: bak laag i in de hoek van zijn helft; bouwsteen bak met Li = Ab − 2t − 2p (H17.3)
   const bak: Bak = bouwBak(Ab - 2 * t - 2 * p, Db - 2 * t - 2 * p, hb - t - p, t, p);
-  karton.push(metCode("A", { ...bak.A, aantal: n }), metCode("B", { ...bak.B, aantal: 2 * n }), metCode("C", { ...bak.C, aantal: 2 * n }));
+  // RP5 (0.9.6): alleen de bakken die de toren hier zelf bouwt (alle, tenzij de basis toren er een overneemt)
+  const nBak = n - [...zonder].filter((i) => i >= 1 && i <= n).length;
+  if (nBak > 0) karton.push(metCode("A", { ...bak.A, aantal: nBak }), metCode("B", { ...bak.B, aantal: 2 * nBak }), metCode("C", { ...bak.C, aantal: 2 * nBak }));
   const segmenten: Record<string, SegmentResultaat> = {};
   const lagen: { i: number; helft: Helft; y0: number }[] = [];
   for (let i = 1; i <= n; i++) {
@@ -151,6 +192,8 @@ function bereken(o: Ontwerp): TemplateResultaat {
     // K6: elke bak is een segment
     const seg = bouwSegment(o, id, EEN_VAK, bak.netto, bak.B.breedte - t, y0 + t + p);
     segmenten[id] = seg.segment;
+    // RP5 (0.9.6): een bak met een eigen inhoud bouwt de basis toren zelf, op deze plaats
+    if (zonder.has(i)) continue;
     meldingen.push(...seg.meldingen);
     karton.push(...seg.schotten.lang, ...seg.schotten.kort);
     const delen = verschuif([...bakBlokken(bak, t, y0, 0, `bak${i}`, id), ...schotBlokken(seg.segment, t, id)], [bx, 0, bz]).map((b) => ({
@@ -214,15 +257,20 @@ function bereken(o: Ontwerp): TemplateResultaat {
     const ids = [`W${h}1`, `W${h}2`, ...(dak ? [`D${h}1`, `D${h}2`] : [])];
     bekleding.push(polyVlak(`helft${h}.buiten`, "buiten", delen, buiten(...ids), "helftBekleden"));
   }
-  const bakIds = lagen.flatMap((l) => ["A", "B1", "B2", "C1", "C2"].map((x) => `L${l.i}${x}`));
-  const alleBakken = lagen.map(() => ({ lengte: bak.karton.lengte, diepte: bak.karton.breedte, hoogte: bak.karton.hoogte }));
+  const eigenLagen = zonder.size ? lagen.filter((l) => !zonder.has(l.i)) : lagen;
+  const bakIds = eigenLagen.flatMap((l) => ["A", "B1", "B2", "C1", "C2"].map((x) => `L${l.i}${x}`));
+  // TO1 (N35) met RP5 (0.9.6): bouwt de basis toren een bak zelf, dan houdt elke overgebleven bak zijn eigen nummer
+  // (`nr`): het vlak bak4.buiten is dan van bak 4, niet van de vierde bak die over is. Zonder zo'n bak: geen veld (G22)
+  const nr = (l: { i: number }) => (zonder.size ? { nr: l.i } : {});
+  const alleBakken = eigenLagen.map((l) => ({ lengte: bak.karton.lengte, diepte: bak.karton.breedte, hoogte: bak.karton.hoogte, ...nr(l) }));
   // H15.7, BZ3: de bodem van elke bak expliciet: binnen = boven, buiten = onder (de bak staat rechtop in zijn helft)
   const bakZijden = (zijde: "buiten" | "binnen"): Blokzijde[] =>
     bakIds.map((id) => (/A$/.test(id) ? { id, zijde, alleen: [zijde === "binnen" ? "boven" : "onder"] } : { id, zijde }));
-  bekleding.push(
-    { ...bakBuiten(bak), blokken: bakZijden("buiten"), extra: { lades: alleBakken } },
-    bakBinnen(bak.A.lengte, bak.A.breedte, bak.B.breedte - t, bakZijden("binnen"), "bakBinnen", "bak.binnen", { lades: lagen.map(() => ({ lengte: bak.A.lengte, diepte: bak.A.breedte, hoogte: bak.B.breedte - t })) }),
-  );
+  if (eigenLagen.length)
+    bekleding.push(
+      { ...bakBuiten(bak), blokken: bakZijden("buiten"), extra: { lades: alleBakken } },
+      bakBinnen(bak.A.lengte, bak.A.breedte, bak.B.breedte - t, bakZijden("binnen"), "bakBinnen", "bak.binnen", { lades: eigenLagen.map((l) => ({ lengte: bak.A.lengte, diepte: bak.A.breedte, hoogte: bak.B.breedte - t, ...nr(l) })) }),
+    );
   // F6c, 6.5 (plan 0.6.1): de binnenkant van een helft = de wanden en (D1) de binnenzijde van dak en bodem; polygonen
   // met spiegel − 2 rondom (H19.4)
   for (const h of ["A", "B"] as const) {
@@ -262,14 +310,19 @@ function bereken(o: Ontwerp): TemplateResultaat {
   };
 }
 
+/** H17.2: standaard D1: Ab = Db = 117, n = 5, dak, H = 160. 27.31, RP6 (0.9.6): ook de standaard van de basis toren. */
+export const BAKKENTOREN_INVOER = { Ab: 117, Db: 117, n: 5, H: 160 } as const;
+/** BA3, B1 (plan 0.8.2): een nieuw ontwerp: onderste en bovenste bak blijven op hun plaats, vo = vb = 1. */
+export const BAKKENTOREN_NIEUW = { meeOnder: 0, meeBoven: 0, vo: 1, vb: 1 } as const;
+
 export const BAKKENTOREN: TemplateInfo = {
   id: "bakkentoren",
   // H17.2: standaard D1: Ab = Db = 117, n = 5, dak, H = 160
-  invoer: { Ab: 117, Db: 117, n: 5, H: 160 },
+  invoer: { ...BAKKENTOREN_INVOER },
   afgeleid: [],
   segmenten: {},
   // BA3, B1 (plan 0.8.2): een nieuw ontwerp: onderste en bovenste bak blijven op hun plaats, vo = vb = 1
-  nieuw: { meeOnder: 0, meeBoven: 0, vo: 1, vb: 1 },
+  nieuw: { ...BAKKENTOREN_NIEUW },
   presets: [
     { id: "d1", parameters: {} },
     // BT-e: D5: Ab = Db = 124, n = 2, deksel, hb = 62 (bakhoogte vast)
@@ -286,7 +339,9 @@ function bouwplan(r: TemplateResultaat, bekleding: Bekledingsvlak[]): Bouwplan {
   // (eigen reeks); bakken met hetzelfde papier blijven samen (× n). De groepen volgen uit de vlakken bakN.buiten.
   const groepen = bekleding
     .filter((v) => /^bak\d+\.buiten$/.test(v.id))
-    .map((v) => ({ nr: Number(/^bak(\d+)/.exec(v.id)![1]), lagen: new Set(v.blokken.map((z) => z.exemplaar).filter((x): x is string => !!x)) }));
+    // TO1 (N35) met RP5 (0.9.6): bouwt de basis toren een bak zelf, dan telt het exemplaar op volgorde en de groep van
+    // de blokken op het nummer van de bak: lees dan het nummer uit het blok (L4A → bak4). Zonder zo'n bak: zoals altijd
+    .map((v) => ({ nr: Number(/^bak(\d+)/.exec(v.id)![1]), lagen: new Set(v.blokken.map((z) => (r.modulair?.toren ? (/^L(\d+)/.exec(z.id) ? `bak${/^L(\d+)/.exec(z.id)![1]}` : undefined) : z.exemplaar)).filter((x): x is string => !!x)) }));
   const bakDefs: OnderdeelDef[] =
     groepen.length > 1
       ? groepen.map((g, i) => ({
@@ -307,7 +362,8 @@ function bouwplan(r: TemplateResultaat, bekleding: Bekledingsvlak[]): Bouwplan {
   return {
     delen,
     samen: [
-      // H17.5, BV5: het linnen scharnier over de volle hoogte komt vóór de buitenbekleding van de helften
+      // H17.5 (N28, H20.9), BV5: het linnen scharnier over de volle hoogte komt op het kale karton, na het skelet (fase 1)
+      // en vóór de buitenbekleding (fase 3) van de helften
       { id: "helftenScharnier", delen: ["helftA", "helftB"], verbinding: "linnen", vlak: "scharnier", fase: { helftA: 1, helftB: 1 }, voor: { helftA: 3, helftB: 3 } },
       // N28, GV1 (plan 0.6.1, correctie van plan 0.6, 6.9): de helften binnen bekleed vóór de bakken erin komen
       { id: "bakkenVerlijmen", delen: ["helftA", "helftB", ...bakDefs.map((d) => d.id)], verbinding: "lijm" },

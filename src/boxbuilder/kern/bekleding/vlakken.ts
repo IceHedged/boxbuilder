@@ -6,6 +6,7 @@ import type { Kast } from "../bouwstenen/kast";
 import type { Lade } from "../bouwstenen/lade";
 import type { Romp } from "../bouwstenen/romp";
 import type { Schotten, Schotpapier } from "../bouwstenen/schotten";
+import type { Vorm } from "../bouwstenen/vorm";
 import type { Maten } from "../maten";
 import type { Onderdeel } from "../ontwerp";
 import type { Blok3D } from "../ruimte";
@@ -76,17 +77,38 @@ export interface Opening {
    */
   x0?: number;
   x1?: number;
-  /** DT4, N54 (stap J): het gat van een deurtje: aan de scharnierzijde (van buiten gezien) geen flap; het papier stopt op de rand. */
-  zonderFlap?: "links" | "rechts";
+  /**
+   * LK1, BK1 (0.9.5, herstel na de controle van stap G): de volle opening van een LK-groep van de onderrand tot de
+   * bovenrand: de wand ontbreekt helemaal, en het buitenvel is een strook om de drie andere wanden. Alleen bij een groep
+   * (G22: een lade over een hele korte wand van vóór 0.9.5 houdt haar vel, V276).
+   */
+  weg?: true;
+  /** LO1, V623 (0.9.6): bij `weg` in een romp van de ladetoren: de wanden C en de bodem A lopen t door tot de voorrand. */
+  door?: true;
+  /** DT4, N54 (stap J): het gat van een deurtje: aan de scharnierzijde (van buiten gezien) geen flap; het papier stopt op de rand. H27.25, VL1: ook onder of boven. */
+  zonderFlap?: "links" | "rechts" | "onder" | "boven";
   /**
    * GP3, BK4 (stap K): een halve maan of duimuitsparing in de bovenrand (z1 = de hoogte van de wand, z0 = z1 − straal):
    * de omvattende rechthoek is x0 … x1 × z0 … z1; de rand is een boog om het midden van de bovenrand.
    */
   boog?: { straal: number };
+  /**
+   * H27.27, VV1, VV3, VV5 (0.9.4): een vrij gat met een vorm: x en y het midden in de assen van de wand (x vanaf de
+   * linkerrand, van buiten gezien; y vanaf de onderrand, zoals z). x0 … x1 × z0 … z1 blijft de omvattende rechthoek.
+   * Ontbreekt (of een rechthoek zonder draai) = het gat van OP6 (G22).
+   */
+  vorm?: Vorm;
 }
 
 /** Gegevens die een vlaktype nodig heeft voor zijn uitslag (H15.3). */
 export interface VlakExtra {
+  /** H27.31, SI1 (0.9.6, V536): op het bovenvlak van dit losse deksel ligt een vulling van deze dikte (Ho van het kruisvel is al zoveel meer). */
+  vulling?: number;
+  /**
+   * H27.23, DI3: de eigen dikte van het deel dat dit vlak bekleedt (een losse bak of een lade met het veld `dikte`). De
+   * uitslag (H3, H15: de omslag over de rand, de wanden) rekent met deze dikte in plaats van t van het ontwerp.
+   */
+  t?: number;
   /**
    * N55 (besluit V19): aan de onderrand van de korte wanden (wandC) hangt een deel met een scharnier onder het papier
    * (D2: de deuren aan de achterranden van de zijwanden). Het vlak wordt dan stuk per stuk bekleed, en het stuk van zo'n
@@ -101,6 +123,38 @@ export interface VlakExtra {
   /** Kraagdoos: de oude laag-id (H16.3) en de maten (H4). */
   laag?: "buiten-bak" | "buiten-deksel" | "kraag" | "binnenbodem" | "binnen-deksel";
   maten?: Maten;
+  /**
+   * 27.31, LO1 (0.9.6): het vlak "scharnier" noemt per scharnier van de beweging (in haar volgorde) de twee platen van
+   * de strook: de plaat die draait en de vaste plaat. Ontbreekt = de platen het dichtst bij de as (zoals altijd).
+   */
+  strookPlaten?: [string, string][];
+  /**
+   * 27.31, LO1, V596 (0.9.6, stap E): de twee platen van elke binnenstrook (BB16): de wand van de romp tegen het
+   * middendeel en de zijwand van het middendeel. Ontbreekt = geen eigen binnenstrook in de lijst van scharnieren.
+   */
+  strookBinnen?: [string, string][];
+  /**
+   * 27.31, LO1, V597 (0.9.6, stap E; N54): het buitenvel van een romp van de ladetoren stopt op deze hoek: daar loopt het
+   * linnen van de wand met het scharnier naar het middendeel. De strook rondom wordt op die ribbe geknipt.
+   */
+  scharnierHoek?: "achter-links" | "achter-rechts";
+  /**
+   * 27.31, LO1, V597 (0.9.6, stap E; N54, N55): aan de bovenrand (de open kant) van de korte wanden (wandC) hangt een deel
+   * met een scharnier onder het papier (het middendeel van de ladetoren): stuk per stuk, het stuk van die wand zonder
+   * omslag aan de bovenrand.
+   */
+  scharnierBoven?: "wandC";
+  /**
+   * 27.31, LO1, V625 (0.9.6; N49, N54): de korte wanden van een binnenkruis met linnen langs hun open rand: het
+   * binnenpapier dekt daar het linnen, tot 2 van de rand (`armTotScharnier`). `kanten` = de armen van het kruis, `platen` =
+   * de platen van die wanden (bij een vierkante bodem past het kruis anders ook een kwart gedraaid).
+   */
+  totScharnier?: { kanten: readonly ("links" | "rechts")[]; platen: readonly string[] };
+  /**
+   * 27.31, LO1, V597, V626 (0.9.6): de platen waarvan de voorrand onder de binnenstrook van dit scharnier ligt: daar is
+   * linnen te zien, geen papier (het buitenvel heeft er geen omslag, N54).
+   */
+  linnenVoorrand?: readonly string[];
   /** F5: welke 3D-blokken welke wand zijn (lengte langs x voor achter en voor, langs z voor links en rechts). */
   wanden?: { achter: string; voor: string; links: string; rechts: string };
   /** H2 punt 5: dekselbak met 3 wanden, kruis zonder arm aan de open kant. */
@@ -126,10 +180,11 @@ export interface VlakExtra {
   schotten?: Schotpapier[];
   /** BK2: front van de lade(s). */
   /** V109 (voorlopig V139): `boog` = de halve maan in de bovenrand van het front (midden vanaf links, straal). */
-  front?: { lengte: number; hoogte: number; tf: number; aantal: number; boog?: { midden: number; straal: number } };
+  front?: { lengte: number; hoogte: number; tf: number; aantal: number; boog?: { midden: number; straal: number }; /** FP3 (0.9.5): dit vel hoort bij de frontplaat van een lade. */ frontplaat?: true };
   /** O5: alle lades samen (G2). */
   /** `blokken`, `front`: de platen van deze lade (BR1, N56: het doel van het vel van deze lade). */
-  lades?: { lengte: number; diepte: number; hoogte: number; blokken?: string[]; front?: string }[];
+  /** `nr` (0.9.6, TO1 met RP5, N35): het nummer van de bak in de toren als de bakken niet 1 … n zijn (de basis toren bouwt een bak met inhoud zelf); ontbreekt: de plaats in de lijst + 1. */
+  lades?: { lengte: number; diepte: number; hoogte: number; blokken?: string[]; front?: string; nr?: number }[];
   /** BK3: vrije plaat. */
   /** BK3: de plaat; `omslag` (standaard 15): 0 = een spiegel zonder omslag (DK9: de onderkant van een dek). */
   /**
@@ -144,13 +199,63 @@ export interface VlakExtra {
    * VN3 (bouwplan 0.8.7): `gat` = het venster in de plaat (x vanaf de linkerrand, y vanaf de voorrand van de plaat; bij
    * een spiegel in de assen van de spiegel). Het bovenvel krijgt de flappen van OP6, de spiegel een uitgesneden gat.
    */
-  plaat?: { lengte: number; breedte: number; omslag?: number; inslag?: { rand: "boven" | "onder"; maat: number }; zonderOmslag?: "links" | "rechts"; gat?: { x: number; y: number; l: number; b: number } };
+  plaat?: {
+    lengte: number;
+    breedte: number;
+    omslag?: number;
+    /** 27.31, ZN2, V602 (0.9.6): zoveel gelijke platen (de armen, × 8): een vel per plaat; `doel` = de blokken van elke plaat. Ontbreekt = 1. */
+    aantal?: number;
+    doel?: string[][];
+    /** 27.31, SI1 (0.9.6, V536): onder dit vel ligt een laag vulling van deze dikte (de omslag is al zoveel langer); voor de handleiding (drogen zonder gewicht). */
+    vulling?: number;
+    inslag?: { rand: "boven" | "onder"; maat: number };
+    zonderOmslag?: "links" | "rechts" | "onder" | "boven";
+    /**
+     * H27.27, VV6, V367, SPI2 (0.9.4): met een vorm (VV1) ook de vorm en de omtrek (VV2), in dezelfde assen: het bovenvel
+     * krijgt het recept VV3, het binnenvel een uitgesneden gat langs de omtrek. Zonder omtrek: de rechthoek (G22).
+     */
+    gat?: {
+      x: number;
+      y: number;
+      l: number;
+      b: number;
+      vorm?: Vorm;
+      omtrek?: [number, number][];
+      /** H27.28, BE4, V383 (0.9.4): de diepte waar het papier omheen gaat (bed: de diepte; door: n × t); zonder: t. */
+      diepte?: number;
+      /** H27.28, BE4: de flap gaat het bed in, niet langs de plaatrand (V44 telt niet). */
+      zonderRand?: true;
+    };
+    /**
+     * GP3, SF3, V360 (O-093-4): de duimuitsparing in een rand van de plaat (achter = de bovenrand, y = breedte; x vanaf
+     * de linkerrand, y vanaf de voorrand), het midden langs die rand (vanaf links of vanaf de voorrand) en de straal.
+     */
+    boog?: { rand: "achter" | "voor" | "links" | "rechts"; midden: number; straal: number };
+    /**
+     * H27.28, BE4 (0.9.4): een vel zonder omslag met een eigen vorm (het bedvel van een plateau): de omtrek in de assen van
+     * het vel (x vanaf links, y vanaf de voorrand), binnen lengte × breedte. Zonder: de rechthoek (G22).
+     */
+    omtrek?: [number, number][];
+  };
+  /**
+   * H27.27, SPI2, V385 (0.9.4): het venster in het binnenvel van het deksel van de basisdoos voor de acrylspiegel: in het
+   * binnenvel van F (de bodem van het omgekeerde deksel, `deksel.binnen`) of in het deel `code` (K3) van het gedeelde
+   * binnenvel (BB9, `kast.binnen`). De omtrek in de assen van het karton van de plaat (x vanaf links, y vanaf de voorrand),
+   * al 3 kleiner rondom; vooraf uitgesneden.
+   */
+  spiegelGat?: { code?: string; omtrek: [number, number][] };
   /** VK1 (plan 0.6.1): kraag van de veelhoekbak: n delen van breedte w, spleet g, kraaghoogte kh, dikte t. */
   veelhoekKraag?: { n: number; w: number; g: number; kh: number; t: number };
   /** 6.1 (plan 0.6.1): legplanken (lengte, diepte, dikte, aantal). */
-  legplank?: { lengte: number; diepte: number; t: number; aantal: number };
+  legplank?: { lengte: number; diepte: number; t: number; aantal: number; /** LK1 (0.9.5): ladeplanken: het vel heet daarnaar (V443). */ lade?: true; /** LO1, V628 (0.9.6): de bovenplaat van een romp van de ladetoren (buitenpapier): het vel heet "bovenplaat". */ boven?: true };
   /** H19.4, BK4: polygoondelen met omslag per rand (nieuwe templates van 0.4). */
   polygonen?: PolyDeel[];
+  /**
+   * LO1, V628 (0.9.6; antwoord 3a bij STOP 2, O-096-40): een vlak van de groep binnen (het recept blijft) dat van buiten in
+   * zicht ligt: de bovenkant van wat een romp van de ladetoren sluit. Het krijgt standaard het buitenpapier (Sierpapier 1;
+   * `rol` in toewijzing.ts). Ontbreekt = de standaard van de groep (G22).
+   */
+  buitenpapier?: true;
 }
 
 export interface Bekledingsvlak {

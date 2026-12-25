@@ -8,6 +8,8 @@
   import type { Stuklijst } from "../kern/stuklijst";
   import { staat } from "./staat.svelte";
   import Keuzelijst from "../../gedeeld/ui/raam/Keuzelijst.svelte";
+  import Looprichtingkeuze from "./Looprichtingkeuze.svelte";
+  import { herzien } from "../kern/herzien";
 
   let { stuklijst }: { stuklijst: Stuklijst } = $props();
   const g = (w: number) => getal(taal.huidig, w);
@@ -24,7 +26,7 @@
 
   const formaten = $derived<Grijsbordformaat[]>(staat.ontwerp.grijsbord?.formaten?.length ? staat.ontwerp.grijsbord.formaten : [...STANDAARD_FORMATEN]);
   // GB8, GB13 (plan 0.6.1): formaat (A5 met A4 als nodig, A4 of een eigen formaat) en velrand
-  const keuze = $derived(grijsbordKeuze(staat.ontwerp.grijsbord, staat.ontwerp.template));
+  const keuze = $derived(grijsbordKeuze(staat.ontwerp.grijsbord, staat.ontwerp.template, staat.ontwerp.looprichting));
   const indeling = $derived(grijsbordPerDikte(stuklijst, keuze.formaten, keuze.instelling));
   function zetSamen(aan: boolean): void {
     const { samenPlaatsen: _oud, ...rest } = staat.ontwerp.grijsbord ?? {};
@@ -33,6 +35,8 @@
   function zetKeuze(veld: "formaat" | "velrand", waarde: string | number): void {
     staat.ontwerp = { ...staat.ontwerp, grijsbord: { ...(staat.ontwerp.grijsbord ?? {}), [veld]: waarde } };
   }
+  // H27.23, LP1 (V309: alleen modulair en magneetdoos): de looprichting per kartondeel; de app kiest vrij (V304)
+  const kartonCodes = $derived(herzien(staat.ontwerp) ? [...new Set([...stuklijst.karton, ...stuklijst.vrij].filter((r) => r.aantal > 0).map((r) => r.code))] : []);
   const telling = $derived(
     indeling.map((x) => {
       const tel = new Map<string, number>();
@@ -110,6 +114,13 @@
     <label>{t("grijsbord.voorraad")} <input type="number" min="0" bind:value={voorraad} /></label>
     <button type="submit" data-testid="grijsbord-toevoegen">{t("grijsbord.toevoegen")}</button>
   </form>
+  {#if kartonCodes.length}
+    <h4>{t("looprichting.kop")}</h4>
+    <p class="uitleg">{t("looprichting.uitleg")}</p>
+    <ul class="looprichting" data-testid="looprichting-karton">
+      {#each kartonCodes as code (code)}<Looprichtingkeuze sleutel={`karton:${code}`} naam={code} app={null} />{/each}
+    </ul>
+  {/if}
   {#each telling as x (x.dikte)}
     <p class="telling" data-testid="grijsbord-telling">{vul(t("grijsbord.voorblad"), { vellen: x.vellen, dikte: g(x.dikte) })}</p>
     {#each x.meldingen as m, i (i)}
@@ -137,6 +148,10 @@
   }
   .grijsbord input {
     width: 6em;
+  }
+  .grijsbord h4 {
+    font-size: 0.8rem;
+    margin: 0.6em 0 0.2em;
   }
   .uitleg {
     font-size: 0.85em;

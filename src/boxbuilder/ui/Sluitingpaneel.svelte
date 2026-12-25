@@ -9,6 +9,10 @@
   import Keuzelijst from "../../gedeeld/ui/raam/Keuzelijst.svelte";
   import { FOLIE_STANDAARD, MAGNEET_LIJST, MAGNEET_STANDAARD, magneetVan, sleepMagneet } from "../kern/bouwstenen/magneet";
   import type { Magneet, Sluiting } from "../kern/ontwerp";
+  import { BASIS } from "../kern/modulair/basis";
+  import { meerRompen } from "../kern/modulair/rompen";
+  import { schuiven } from "../kern/modulair/schuiven";
+  import { vul } from "../../i18n";
 
   let { resultaat, symmetrie = $bindable(true) }: { resultaat: TemplateResultaat; symmetrie?: boolean } = $props();
 
@@ -37,7 +41,7 @@
   // H28 (bouwplan 0.8.5, MM10): de magneetsluiting van de Magneetdoos.
   // H28.12, PN1 (bouwplan 0.9, ronde 0.9.0): ook "Pen en lus"; H28.13, MF1: het paar "folie + folie".
   // MG17, MU40 (bouwplan 0.8.7): ook de modulaire doos met de basis Magneetdoos (de sluiting gaat mee naar de basis)
-  const magneetdoos = $derived(o.template === "magneetdoos" || (o.template === "modulair" && o.modulair?.basis === "magneet"));
+  const magneetdoos = $derived(o.template === "magneetdoos" || (o.template === "modulair" && !!o.modulair && BASIS[o.modulair.basis].template === "magneetdoos"));
   const m = $derived(resultaat.magneet);
   const soort = $derived(o.sluiting?.soort ?? "magneet");
   const basis = (): Sluiting => ({ ...(o.sluiting ?? { aantal: "auto", penLengte: PEN.lengte }) });
@@ -92,6 +96,18 @@
     const doel = { ...m.plaatsen[i]!, [as]: waarde };
     zetMagneet({ plaatsen: sleepMagneet(m.plaatsen, i, doel, m.grenzen, { symmetrie: m.symmetrisch, fijn: true }) });
   }
+  // RP5 (0.9.6, stap D; V581): bij meer rompen heet een lusje naar zijn lade en haar romp ("Romp links · Lade 3"), niet
+  // naar het pad; een lade met een knop of een halve maan heeft geen lusje en staat er niet. Eén romp: zoals altijd (G22)
+  const rompNamen = $derived.by(() => {
+    if (o.template !== "modulair" || !meerRompen(o)) return null;
+    return new Map(
+      schuiven(o, resultaat).map((x) => {
+        const romp = x.romp ? vul(t(x.romp.sleutel), { n: String(x.romp.nummer ?? "") }) : "";
+        const naam = x.nummer ? `${t(x.sleutel)} ${x.nummer}` : t(x.sleutel);
+        return [x.id, romp ? `${romp} · ${naam}` : naam] as const;
+      }),
+    );
+  });
   function lusjeAutomatisch(id: string) {
     if (!o.lusjes) return;
     delete o.lusjes[id];
@@ -169,8 +185,8 @@
         <p class="uitleg">{t("sluitingpaneel.uitlegMagneet")}</p>
       {/if}
     {/if}
-    {#each lades.filter((l) => o.lusjes?.[l.id] !== undefined) as l (l.id)}
-      <p class="plaatsen">🔒 {t("sluitingpaneel.lusje")} {l.id}: {g(o.lusjes![l.id]!)} mm
+    {#each lades.filter((l) => o.lusjes?.[l.id] !== undefined && !(rompNamen && l.zonderLusje)) as l (l.id)}
+      <p class="plaatsen" data-lusje={l.id}>🔒 {rompNamen ? `${rompNamen.get(l.id) ?? ""} · ${t("sluitingpaneel.lusje").toLowerCase()}` : `${t("sluitingpaneel.lusje")} ${l.id}`}: {g(o.lusjes![l.id]!)} mm
         <button class="klein" onclick={() => lusjeAutomatisch(l.id)}>{t("sluitingpaneel.automatisch")}</button></p>
     {/each}
   </section>

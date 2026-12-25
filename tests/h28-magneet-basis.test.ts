@@ -243,13 +243,15 @@ describe("Stap G: de kaarten Magneetdoos met inzet en Magneetdoos met lade (28.1
   });
 });
 
-describe("MU40: de keuze van de basisdoos heeft drie chips", () => {
+// 27.31, TO1, ZN1, LO1, RP6 (0.9.6, stap D; V574): de drie basissen met meer rompen staan erbij, in de volgorde van de tabel BASIS
+describe("MU40, V574: de keuze van de basisdoos heeft zes chips", () => {
   it("Bak · Scharnierdoos · Magneetdoos; de huidige is aan; een keuze die een module breekt is grijs met de reden", () => {
     const o = met(met(modulair(200, 110, 70, { basis: "bak", ruimte: leeg() }), { soort: "niveau" }, "0.0.0"), { soort: "lade", kant: "achter" }, "0.0.0");
     const k = basisKeuzes(o);
-    expect(k.map((x) => x.waarde)).toEqual(["bak", "scharnier", "magneet"]);
-    expect(k.map((x) => x.aan)).toEqual([true, false, false]);
-    expect(k.map((x) => x.weigering?.reden)).toEqual([undefined, "weiger.ladeKast.reden", "weiger.ladeMagneetRug.reden"]);
+    expect(k.map((x) => x.waarde)).toEqual(["bak", "scharnier", "magneet", "toren", "ladetoren", "zwenk"]);
+    expect(k.map((x) => x.aan)).toEqual([true, false, false, false, false, false]);
+    // RP6 (V521): wisselen naar een basis met meer rompen gaat door (het bouwen meldt wat niet meer kan)
+    expect(k.map((x) => x.weigering?.reden)).toEqual([undefined, "weiger.ladeKast.reden", "weiger.ladeMagneetRug.reden", undefined, undefined, undefined]);
     expect(nl["box.cel.basis.magneet" as keyof typeof nl]).toBe("Magneetdoos");
   });
 });

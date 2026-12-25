@@ -43,7 +43,7 @@ export function overlap(a: P2[], b: P2[]): number {
 }
 
 /** Vlak loodrecht op as i, zo gekozen dat een draaiing om +as (rechterhand) linksom is in (u, v). */
-function vlak(as: 0 | 1 | 2): [0 | 1 | 2, 0 | 1 | 2] {
+export function vlak(as: 0 | 1 | 2): [0 | 1 | 2, 0 | 1 | 2] {
   return as === 0 ? [1, 2] : as === 1 ? [2, 0] : [0, 1];
 }
 
@@ -55,7 +55,7 @@ interface Deel {
 }
 
 /** Doorsnede van een blok in het vlak van as `as` (prisma langs dezelfde as: zijn polygoon; anders de doos). */
-function doorsnede(b: Blok3D, as: 0 | 1 | 2): P2[] {
+export function doorsnede(b: Blok3D, as: 0 | 1 | 2): P2[] {
   const [u, v] = vlak(as);
   if (b.prisma && b.prisma.as === as) {
     const [a] = vlakAssen(as);
@@ -70,7 +70,7 @@ function doorsnede(b: Blok3D, as: 0 | 1 | 2): P2[] {
   ];
 }
 
-function draai(pts: P2[], om: P2, graden: number): P2[] {
+export function draai(pts: P2[], om: P2, graden: number): P2[] {
   const h = (graden * Math.PI) / 180;
   const c = Math.cos(h);
   const s = Math.sin(h);
@@ -223,8 +223,23 @@ export function botsingVan(r: TemplateResultaat, standen: Record<string, number>
   }
   return controleerBotsing(
     r.blokken.filter((b) => !weg.has(b.id)).map((b) => (verschoven.has(b.id) ? verschuif([b], verschoven.get(b.id)!)[0]! : b)),
-    r.scharnieren,
+    r.modulair ? metInhoud(r) : r.scharnieren,
   );
+}
+
+/**
+ * H27.31, TO2, V616 (0.9.6, stap F): in een modulaire toren draait de inhoud van een bak mee met zijn helft: een klep
+ * (een scharnier met een ouder) en wat een deel volgt (een lipje, een lus). Zonder dat telden zij als stilstaand en
+ * werden de wanden van hun eigen bak rood. De Bakkentoren zelf heeft geen inhoud (H17.6 blijft gelijk).
+ */
+function metInhoud(r: TemplateResultaat): Scharnier[] {
+  return r.scharnieren!.map((s) => {
+    if (s.ouder) return s;
+    const mee = new Set(s.blokken);
+    for (const k of r.scharnieren!) if (k.ouder === s.id) k.blokken.forEach((id) => mee.add(id));
+    for (const b of r.blokken) if (b.volgt && mee.has(b.volgt)) mee.add(b.id);
+    return { ...s, blokken: [...mee] };
+  });
 }
 
 /** KB3: rode onderdelen bij de huidige hoeken van de scharnieren (radialen, zoals scharnierHoeken). */

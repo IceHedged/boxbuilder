@@ -51,6 +51,14 @@ export function ladeInkepingen(L: number, H: number, v: ModuleMagneet): Inkeping
   return vangerPlaatsen(L, H, v).map((p) => ({ x: r6(L - p.x), y: p.y, ...ink }));
 }
 
+/**
+ * MG5, H27.23 (Welke dikte: de plaat met de inkeping): het bord dat onder de inkepingen overblijft. De plaat met de
+ * magneet heeft t (V300); de plaat met het andere deel telt alleen als haar eigen dikte anders is dan t (DI6).
+ */
+function restOnder(t: number, dMagneet: number, tDeel: number, dDeel: number): number {
+  return Math.min(t - dMagneet, Math.abs(tDeel - t) > EPS ? tDeel - dDeel : Infinity);
+}
+
 /** LC7: de schuifrichting van een lade per kant (naar buiten). */
 const RICHTING: Record<Kant, Vec3> = { voor: [0, 0, 1], achter: [0, 0, -1], rechts: [1, 0, 0], links: [-1, 0, 0] };
 /** De as langs de achterwand (dwars op de schuifrichting) en de as van de schuifrichting. */
@@ -113,7 +121,17 @@ export function bouwVangers(lades: readonly LadeSoort[], blokken: readonly Blok3
         // 0,25) valt binnen de inkeping (de magneet + 0,5, MG5)
         return { x: Math.round(2 * (w[a]! - wand!.min[a]!)) / 2, y: Math.round(2 * (w[1] - wand!.min[1])) / 2 };
       });
-      const wandMaat = { lengte: r6(wand.max[a]! - wand.min[a]!), hoogte: r6(wand.max[1] - wand.min[1]) };
+      // H27.27, VV4, V398 (0.9.4): een plaat met een vrij gat bestaat uit stukken (`${id}-v${i}`, stuk = het id van de
+      // plaat). De inkepingen en MG6 meten dan vanaf de rand van de hele plaat; het exemplaar telt de platen. `inWand`
+      // blijft in het stuk (3D zet de magneet in dat blok). Zonder vrij gat: de wand zelf (G22).
+      const stukken = wand.stuk && /-v\d+$/.test(wand.id) ? blokken.filter((b) => b.stuk === wand!.stuk) : [wand];
+      const pmin = [0, 1, 2].map((i) => Math.min(...stukken.map((b) => b.min[i]!)));
+      const pmax = [0, 1, 2].map((i) => Math.max(...stukken.map((b) => b.max[i]!)));
+      const inPlaat = stukken.length > 1 ? inLade.map((q) => {
+        const w = punt(0, q.x, q.y);
+        return { x: Math.round(2 * (w[a]! - pmin[a]!)) / 2, y: Math.round(2 * (w[1] - pmin[1]!)) / 2 };
+      }) : inWand;
+      const wandMaat = { lengte: r6(pmax[a]! - pmin[a]!), hoogte: r6(pmax[1]! - pmin[1]!) };
       // MG7, V150: de tussenlaag = de diepte van het vak − de lade − 2p (het papier aan de achterkant van de lade en op
       // de achtergrens); de rest is lucht
       const tussenlaag = r6(Math.abs(vlakWand - vlakLade) - 2 * p);
@@ -122,7 +140,7 @@ export function bouwVangers(lades: readonly LadeSoort[], blokken: readonly Blok3
       const totRand = (q: { x: number; y: number }, vl: { lengte: number; hoogte: number }) => r6(Math.min(q.x, vl.lengte - q.x, q.y, vl.hoogte - q.y));
       inLade.forEach((q, n) => {
         const inL = totRand(q, { lengte: l.lengte, hoogte: l.hoogte });
-        const inW = totRand(inWand[n]!, wandMaat);
+        const inW = totRand(inPlaat[n]!, wandMaat);
         if (inL < randLade - EPS) uit.meldingen.push({ code: "magneet-rand", waarden: { afstand: inL, minimum: randLade } });
         else if (inW < rand - EPS) uit.meldingen.push({ code: "magneet-rand", waarden: { afstand: inW, minimum: rand } });
       });
@@ -132,14 +150,17 @@ export function bouwVangers(lades: readonly LadeSoort[], blokken: readonly Blok3
           if (afstand < MAGNEET_TUSSEN - EPS) uit.meldingen.push({ code: "magneet-tussen", waarden: { afstand, minimum: MAGNEET_TUSSEN } });
         }
       });
-      // MG5: onder de inkeping blijft ten minste 0,5 bord over
-      if (t - m.d < MAGNEET_REST - EPS) uit.meldingen.push({ code: "magneet-te-dik", waarden: { rest: Math.max(0, r6(t - m.d)), minimum: MAGNEET_REST } });
+      // MG5: onder de inkeping blijft ten minste 0,5 bord over; H27.23 (Welke dikte): in de achterwand van een lade met
+      // een eigen dikte telt die dikte (het deel in de lade)
+      const rest = restOnder(t, m.d, r6(achter.max[d]! - achter.min[d]!), deel.d);
+      if (rest < MAGNEET_REST - EPS) uit.meldingen.push({ code: "magneet-te-dik", waarden: { rest: Math.max(0, r6(rest)), minimum: MAGNEET_REST } });
       if (tussenlaag > TUSSENLAAG_MAX + EPS && m.d <= TUSSENLAAG_MAX + EPS) uit.meldingen.push({ code: "magneet-tussenlaag", waarden: { tussenlaag, dikte: m.d } });
       // MG9: de inkepingen in de achtergrens (het exemplaar van de plaat: het hoeveelste blok met die code)
       const ink = inkepingVan(m);
-      const exemplaar = blokken.filter((b) => b.code === wand!.code).findIndex((b) => b.id === wand!.id);
+      const sleutel = (b: Blok3D) => (b.stuk && /-v\d+$/.test(b.id) ? b.stuk : b.id);
+      const exemplaar = [...new Set(blokken.filter((b) => b.code === wand!.code).map(sleutel))].indexOf(sleutel(wand));
       const lijst = uit.inkepingen.get(wand.code) ?? [];
-      lijst.push(...inWand.map((q) => ({ x: q.x, y: q.y, ...ink, exemplaar })));
+      lijst.push(...inPlaat.map((q) => ({ x: q.x, y: q.y, ...ink, exemplaar })));
       uit.inkepingen.set(wand.code, lijst);
       uit.vangers.push({
         pad: ex.pad,
@@ -294,7 +315,9 @@ export function bouwModuleVangers(kleppen: readonly KlepSoort[], deuren: readonl
         if (afstand < MAGNEET_TUSSEN - EPS) uit.meldingen.push({ code: "magneet-tussen", waarden: { afstand, minimum: MAGNEET_TUSSEN } });
       }
     });
-    if (t - m.d < MAGNEET_REST - EPS) uit.meldingen.push({ code: "magneet-te-dik", waarden: { rest: Math.max(0, r6(t - m.d)), minimum: MAGNEET_REST } });
+    // MG5; H27.23 (Welke dikte): in een klep, dekseltje of deurtje met een eigen dikte telt die dikte
+    const rest = restOnder(t, m.d, r6(L.max[d]! - L.min[d]!), deel.d);
+    if (rest < MAGNEET_REST - EPS) uit.meldingen.push({ code: "magneet-te-dik", waarden: { rest: Math.max(0, r6(rest)), minimum: MAGNEET_REST } });
     if (tussenlaag > TUSSENLAAG_MAX + EPS && m.d <= TUSSENLAAG_MAX + EPS) uit.meldingen.push({ code: "magneet-tussenlaag", waarden: { tussenlaag, dikte: m.d } });
     // MG9: de inkepingen op het snijplan: in de plaat `wand` zoals gezien van de kant van de magneet; in de plaat `lade`
     // ook (de klep van onder, het deurtje van binnen: x gespiegeld als die kant tegen de as in kijkt)
@@ -359,7 +382,8 @@ export function sleepVanger(v: VangerResultaat, i: number, doel: { x: number; y:
 
 /** MG4: een hulpmiddel erbij; een gelijk hulpmiddel (code, maat, vorm) telt op. */
 export function voegHulpmiddelToe(lijst: Hulpmiddel[], h: Hulpmiddel): void {
-  const zelfde = lijst.find((x) => x.code === h.code && x.lengte === h.lengte && x.breedte === h.breedte && x.dikte === h.dikte && (x.vorm ?? "blok") === (h.vorm ?? "blok"));
+  // H27.27, SPI3: twee acrylspiegels met dezelfde maat maar een andere vorm zijn twee regels
+  const zelfde = lijst.find((x) => x.code === h.code && x.lengte === h.lengte && x.breedte === h.breedte && x.dikte === h.dikte && (x.vorm ?? "blok") === (h.vorm ?? "blok") && x.omtrek === h.omtrek);
   if (zelfde) zelfde.aantal += h.aantal;
   else lijst.push({ ...h });
 }

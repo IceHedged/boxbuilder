@@ -4,7 +4,9 @@
 import type { VelMaat } from "../indeling";
 import type { Ontwerp } from "../ontwerp";
 import { omhulling, type Blok3D } from "../ruimte";
-import { berekenMetOpties, type LaagOpties, type PapierResultaat, type Papierstatus } from "../papier";
+import { berekenMetOpties, type LaagOpties, type Optie, type PapierResultaat, type Papierstatus } from "../papier";
+import { herzien } from "../herzien";
+import { DWARS_LENGTE } from "../materiaal";
 import { pasOnderdelenToe } from "../vrij/vertaal";
 import type { TemplateMelding, TemplateResultaat } from "../templates/type";
 import { alleVlakken, laagVoor, toewijzing } from "./toewijzing";
@@ -26,11 +28,14 @@ export interface PapierPerVlak extends PapierResultaat {
   meldingen: TemplateMelding[];
 }
 
-/** H16.4, punt 6: zichtbare vlakken zonder papier (geen fout: karton mag zichtbaar blijven). */
-export function nietBekleed(ontwerp: Ontwerp, vlakken: Bekledingsvlak[]): string[] {
+/**
+ * H16.4, punt 6: zichtbare vlakken zonder papier (geen fout: karton mag zichtbaar blijven). `kraft` (H27.23, TG2, V307;
+ * O-092-5): de kale kanten die kraftpapier krijgen (`tegenkasjerenKanten`); die tellen als bekleed.
+ */
+export function nietBekleed(ontwerp: Ontwerp, vlakken: Bekledingsvlak[], kraft: readonly string[] = []): string[] {
   const papier = toewijzing(ontwerp, vlakken);
   const soorten = new Set((ontwerp.papiersoorten ?? []).map((p) => p.id));
-  return vlakken.filter((v) => v.zichtbaar !== "nooit" && v.groep !== "vrij" && !(papier[v.id] && soorten.has(papier[v.id]!))).map((v) => v.id);
+  return vlakken.filter((v) => v.zichtbaar !== "nooit" && v.groep !== "vrij" && !(papier[v.id] && soorten.has(papier[v.id]!)) && !kraft.includes(v.id)).map((v) => v.id);
 }
 
 /** K15: benodigde lengte van de rol: de onderkant van het laagste deel, naar boven op 5 cm; de baan wordt zo lang. */
@@ -85,6 +90,8 @@ export function berekenPapier(ontwerp: Ontwerp, resultaat: TemplateResultaat): P
   // H16.6: een rol van het palet die niets bekleedt, staat niet in de uitvoer (stuklijst, handleiding); MD21: vouwkarton
   // bekleedt niets (IZ2), het heeft een eigen groep
   const inGebruik = new Set(Object.values(papier));
+  // H27.23, LP1, LP3: de looprichting die de app koos (H5, A11, V147), per deel, vóór de keuze van de gebruiker
+  const appRichting = new Map<string, "x" | "y" | null>();
   const resultaten = (ontwerp.papiersoorten ?? []).filter((p) => p.soort !== "vouwkarton" && (!p.palet || inGebruik.has(p.id))).map((soort): PapierPerVlak => {
     const meldingen: TemplateMelding[] = volgt.meldingen.filter((m) => papier[String(m.waarden?.vlak)] === soort.id);
     const lagen: LaagOpties[] = [];
@@ -96,7 +103,7 @@ export function berekenPapier(ontwerp: Ontwerp, resultaat: TemplateResultaat): P
       if (r.opties.length === 0 || r.opties[0]!.delen.length === 0) continue;
       // de kraagdoos houdt zijn laag-ids (H16.3); de andere vlakken heten zoals hun id
       const id = v.extra?.laag ?? v.id;
-      lagen.push({ laag: id, opties: r.opties, binnen: v.groep !== "buiten", buiten: v.type.startsWith("bak-buiten") || v.type === "deksel-buiten" });
+      lagen.push({ laag: id, opties: metLooprichting(ontwerp, r.opties, appRichting), binnen: v.groep !== "buiten", buiten: v.type.startsWith("bak-buiten") || v.type === "deksel-buiten" });
     }
     // K15: linnen op rol (één baan van de rolbreedte); zonder rol en zonder vel: baan 1000 × 700 (G2)
     const opRol = soort.soort === "linnen" && soort.rol !== undefined && soort.vellen.length === 0;
@@ -119,5 +126,31 @@ export function berekenPapier(ontwerp: Ontwerp, resultaat: TemplateResultaat): P
   // Legenda: P1, P2… in de volgorde van de papiersoorten en lagen
   let nummer = 1;
   for (const r of resultaten) for (const k of r.keuzes) for (const d of k.optie.delen) d.label = `P${nummer++}`;
+  // H27.23, LP3, V305: een deel langer dan 150, vastgezet dwars op de looprichting die de app koos (zijn vouwlijn)
+  for (const r of resultaten)
+    for (const k of r.keuzes)
+      for (const d of k.optie.delen) {
+        const app = appRichting.get(d.id);
+        if (app && d.looprichting && d.looprichting !== app && Math.max(d.b, d.h) > DWARS_LENGTE) r.meldingen.push({ code: "looprichtingDwars", waarden: { deel: d.label ?? d.naam } });
+      }
   return resultaten;
+}
+
+/**
+ * H27.23, LP1 (V309: alleen de kaarten van `herzien`): de looprichting die de gebruiker per deel vastzette (het id van
+ * het papierdeel): "x", "y" of "vrij" (null). De indeling houdt zich eraan (B5: met looprichting alleen 0° en 180°).
+ */
+function metLooprichting(ontwerp: Ontwerp, opties: Optie[], app: Map<string, "x" | "y" | null>): Optie[] {
+  const keuze = ontwerp.looprichting;
+  if (!keuze || !herzien(ontwerp) || !Object.keys(keuze).length) return opties;
+  return opties.map((o) => ({
+    ...o,
+    delen: o.delen.map((d) => {
+      const w = keuze[d.id];
+      if (w === undefined) return d;
+      app.set(d.id, d.looprichting);
+      const looprichting = w === "vrij" ? null : w;
+      return { ...d, looprichting, appLooprichting: d.looprichting, ...(d.uitslag ? { uitslag: { ...d.uitslag, looprichting } } : {}) };
+    }),
+  }));
 }

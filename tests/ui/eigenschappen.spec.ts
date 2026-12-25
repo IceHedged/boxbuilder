@@ -59,15 +59,20 @@ test("BG4: kasten en lades: breedte, diepte; BG7: D2 Mantel · buiten (berekend,
   await expect(mantel.locator("#Mx")).toBeDisabled();
 });
 
-test("BG9: geen veld op het scherm zonder begrip (alle templates, Alles)", async ({ page }) => {
-  await niveau(page, "Alles").click();
-  for (const [t, p] of [["kraagdoos", ""], ["o1", ""], ["o3a", ""], ["o3", ""], ["o4", ""], ["chitsu", "A"], ["bakkentoren", ""], ["d2", ""], ["d3", ""], ["d4", ""], ["d6", ""], ["d7", ""], ["veelhoek", ""]]) {
-    await nieuwOntwerp(page, t!, p);
-    const velden = eig(page).locator(".veld:visible");
-    expect(await velden.count(), t).toBeGreaterThan(0);
-    for (const v of await velden.all()) expect(await v.getAttribute("data-begrip"), `${t}: ${await v.textContent()}`).toBeTruthy();
-  }
-});
+// In tweeën (0.9.6): met 41 kaarten in het keuzevenster liep de ene test op de Windows-runner tegen de 30 s aan.
+// Dezelfde 13 templates en dezelfde controles; geen grens ruimer.
+const BG9_TEMPLATES: [string, string][] = [["kraagdoos", ""], ["o1", ""], ["o3a", ""], ["o3", ""], ["o4", ""], ["chitsu", "A"], ["bakkentoren", ""], ["d2", ""], ["d3", ""], ["d4", ""], ["d6", ""], ["d7", ""], ["veelhoek", ""]];
+for (const [deel, lijst] of [["1", BG9_TEMPLATES.slice(0, 7)], ["2", BG9_TEMPLATES.slice(7)]] as const) {
+  test(`BG9: geen veld op het scherm zonder begrip (alle templates, Alles), deel ${deel}`, async ({ page }) => {
+    await niveau(page, "Alles").click();
+    for (const [t, p] of lijst) {
+      await nieuwOntwerp(page, t, p);
+      const velden = eig(page).locator(".veld:visible");
+      expect(await velden.count(), t).toBeGreaterThan(0);
+      for (const v of await velden.all()) expect(await v.getAttribute("data-begrip"), `${t}: ${await v.textContent()}`).toBeTruthy();
+    }
+  });
+}
 
 test("EV5: slot = berekend; klik = vrijgeven (zelf invullen); nog een klik = weer berekend", async ({ page }) => {
   await nieuwOntwerp(page, "o2");

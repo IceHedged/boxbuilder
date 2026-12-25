@@ -13,8 +13,12 @@ describe("stap A: referenties van de 19 kaarten en de fixtures van 0.8; stap L: 
     // stap K (MU46): de Doos met venster (33)
     // bouwplan 0.9, MT55 (ronde 0.9.0): de Magneetdoos met pen en lus en met magneetfolie (35)
     // hotfix 0.9.1, SV11 g: de Inzet met eigen vorm (36)
-    expect(kaarten).toHaveLength(36);
-    expect(kaarten.slice(21).map((k) => k.naam)).toEqual(["magneetdoos", "modulair-leeg", "modulair-naaidoos", "modulair-schrijfdoos", "modulair-sieradendoos", "modulair-theedoos", "modulair-luikjes", "modulair-ladedoos", "modulair-magneetInzet", "modulair-magneetLade", "modulair-venster", "modulair-magneetPen", "modulair-magneetFolie", "modulair-inzetEigen", "modulair-bakInBak"]);
+    // bouwplan 0.9, MT55 (ronde 0.9.2): de Doos met eigen dikten (37); (versie 0.9.3) de Doos met klepstop, valklep en geheim vak (38)
+    // bouwplan 0.9, MT55 (ronde 0.9.3, versie 0.9.4): de Doos met grijpgat, bed en acrylspiegel (39)
+    // bouwplan 0.9, MT55 (ronde 0.9.4, versie 0.9.5): het Ladekastje met frontplaten (40)
+    // bouwplan 0.9, MT55 (ronde 0.9.5, versie 0.9.6): de Toren, de Ladetoren, de Zwenkdoos en de doos met de sierkeuzes (44)
+    expect(kaarten).toHaveLength(44);
+    expect(kaarten.slice(21).map((k) => k.naam)).toEqual(["magneetdoos", "modulair-leeg", "modulair-naaidoos", "modulair-schrijfdoos", "modulair-sieradendoos", "modulair-theedoos", "modulair-luikjes", "modulair-ladedoos", "modulair-magneetInzet", "modulair-magneetLade", "modulair-venster", "modulair-magneetPen", "modulair-magneetFolie", "modulair-inzetEigen", "modulair-materiaal", "modulair-dekDeurWand", "modulair-vrijeVorm", "modulair-ladekastje", "modulair-toren", "modulair-ladetoren", "modulair-zwenkdoos", "modulair-sierdoos", "modulair-bakInBak"]);
     // bouwplan 0.8.8, SD21: daarnaast één bestand met de hash van elk ontwerp van de matrix
     const bestanden = readdirSync(REFERENTIE_MAP).filter((f) => f.endsWith(".json")).sort();
     expect(bestanden).toEqual([...kaarten.map((k) => `${k.naam}.json`), "matrix-088.json"].sort());

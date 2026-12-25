@@ -1,14 +1,20 @@
 // H27, MA8, MR18, MR9 (bouwplan 0.8.5 MD5, MK11): de kaders van de modulaire doos. Elk gereedschap toetst ze (MR22);
 // een maat die een kader breekt, geeft een melding met een remedie. Geen DOM.
 import { standaardInstellingen, type Ontwerp } from "../ontwerp";
-import { KADERS, STANDAARD_MODULAIR } from "./boom";
+import { alleRuimtes, KADERS, ladeIn, plateauIn, STANDAARD_MODULAIR, zonderDikteT } from "./boom";
 import { dekselHoogte } from "../templates/o1-vakkenbak";
-import { alleRuimteMaten, doosMaten, type RuimteMaten } from "./cellen";
+import { alleRuimteMaten, buitenwanden, deurSpleet, doosMaten, geleiderZijden, schuifKant, telNiveaus, wandZijde, type RuimteMaten } from "./cellen";
 import { RICHEL_HOOGTE } from "./steun";
 import { HALVE_MAAN } from "../bouwstenen/uitsparing";
 import { OPENING } from "../bouwstenen/opening";
 import { inzetKaders, type InzetKadercode } from "../bouwstenen/inzet";
 import { vouwkartonVan } from "../vouwkarton";
+import { klepSteunHoek, vrijeZijde } from "./module/klep";
+import { BASIS, losDeksel } from "./basis";
+import { dekGreep } from "./grepen";
+import { vensterMinimum } from "./module/venster";
+import { spiegelPlan, spiegelSoort } from "./module/acrylspiegel";
+import { PLATEAU_REGELS, plateauTeHoog } from "./module/plateau";
 
 /**
  * GP3, V86, H30 OP3 (bouwplan 0.8.6, stap K): de halve maan of duimuitsparing (straal r, midden in de bovenrand) past in
@@ -19,7 +25,19 @@ export function straalPast(lengte: number, hoogte: number, r: number): { past: b
   return { past: r <= lengte / 2 - OPENING.rand + 1e-9 && r < hoogte - 1e-9, max: Math.max(0, Math.floor(max * 2) / 2) };
 }
 
-export type Kadercode = "bakken" | "vak" | "bakhoogte" | "niveaus" | "niveauhoogte" | "vast" | "richel" | "lussen" | "lade" | "ladeDeksel" | "klep" | "openingLaag" | "openingSmal" | "deurDeksel" | "straal" | InzetKadercode;
+/**
+ * H27.27 (0.9.4, V377, V379): de kaders van de vrije vorm: het vrije gat (VV5, OP3, V366), de acrylspiegel (SPI1, V369),
+ * en het plateau van grijsbord (BE1–BE3, V372). Elk een weigering met reden en remedie (AR10); bij openen een melding.
+ * V391: de maat van het voorwerp (VM2, V375) is geen kader: alleen de weigering `voorwerpMaat` van de greep op een wand
+ * (`zetDoosMaat`); als kader zou elk gereedschap dat de doos laat groeien weigeren.
+ */
+export type VrijeVormKadercode = "gatRand" | "gatKlein" | "gatDeur" | "gatVorm" | "gatPlaats" | "gatSluiting" | "spiegelRand" | "spiegelDek" | "spiegelVenster" | "spiegelKnop" | "plateauCel" | "plateauHoog" | "plateauLagen" | "plateauGat";
+
+export type Kadercode = VrijeVormKadercode | "klepstopHoek" | "valsNiveau" | "schuifKant" | "valklepSchot" | "deurSchotKruis" | "deurSchotCel" | "deurLosseWand" | "losseWandKruis" | "losseWandSchot" | "losseWandDrager" | "bakken" | "vak" | "bakhoogte" | "niveaus" | "niveauhoogte" | "vast" | "richel" | "lussen" | "lade" | "ladeDeksel" | "klep" | "openingLaag" | "openingSmal" | "deurDeksel" | "straal" | "duimSamen" | InzetKadercode;
+
+/** H27.25, VZ2 (V324): het geheime vak onder een valse bodem is standaard 15 en ten minste 8 hoog. */
+export const VALS = { hoogte: 15 } as const;
+export const VALS_MIN = 8;
 
 /** H27, KP9 (bouwplan 0.8.6, voorstel V21): de kleinste zijde (karton) van een klep of dekseltje is ten minste 30. */
 export const KLEP_KADER = 30;
@@ -41,30 +59,83 @@ export const kleinsteNiveauhoogte = (t: number, p: number, bovenrand = 1.0): num
 export const kleinsteCelOnderRichel = (): number => RICHEL_HOOGTE + KADERS.bakhoogte;
 
 /** H27, MA8, MR18, MR9: alle plaatsen waar een ontwerp buiten de kaders valt. */
+/** H27.25, DH4 (V326): de cel voor een deurtje in een schot is ten minste het deurtje + g + 5 diep. */
+export const DEUR_SCHOT_RUIMTE = 5;
+
 export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kaderfout[] {
   const t = o.instellingen.t ?? standaardInstellingen.t;
   const vmin = o.instellingen.vmin ?? standaardInstellingen.vmin;
   const p = 0.2;
   const uit: Kaderfout[] = [];
   const eps = 1e-9;
+  // H27.25, KT4, V318: de klepstop van de basis: ten hoogste de vrije hoek van K3 (105°; V356: ook bij de basis magneet)
+  const mb = o.modulair ?? STANDAARD_MODULAIR;
+  const bk = BASIS[mb.basis].klepstop;
+  if (mb.klepstop?.hoek !== undefined && bk && mb.klepstop.hoek > bk.vrij + eps) uit.push({ code: "klepstopHoek", pad: "", waarden: { vak: 0, hoek: mb.klepstop.hoek, max: bk.vrij } });
   for (const r of alleRuimteMaten(doos)) {
     // MA8 (a): ten hoogste 3 bakken in elkaar
     if (r.diepte > KADERS.bakken) uit.push({ code: "bakken", pad: r.pad, waarden: { max: KADERS.bakken } });
+    // H27.25, LW1 (V327, V331): een losse wand alleen bij de methode doorlopend; geen kort schot ertegen (één vak in de
+    // rijen ernaast) en geen drager tegen de wand of tegen haar geleiders (aan de wanden aan haar einden)
+    for (const i of r.bron.losseWanden ?? []) {
+      if (i < 0 || i >= r.maten.rijen.length - 1) continue;
+      const wand = i + 1;
+      if (r.maten.methode !== "doorlopend") {
+        uit.push({ code: "losseWandKruis", pad: r.pad, waarden: { wand } });
+        continue;
+      }
+      if ([i, i + 1].some((ri) => r.maten.rijen[ri]!.vakken.length > 1)) uit.push({ code: "losseWandSchot", pad: r.pad, waarden: { wand } });
+      const tegen = r.vakken.find((v) => {
+        const zijden = [wandZijde(r.maten, v.rij, i), ...geleiderZijden(r.bron, r.maten, v)];
+        return v.steunen.some((s) => zijden.includes(s.zijde));
+      });
+      if (tegen) uit.push({ code: "losseWandDrager", pad: tegen.niveaus[0]!.pad, waarden: { wand, vak: nummer(r, tegen.rij, tegen.vak) } });
+    }
     for (const v of r.vakken) {
       // MA8 (b): elke zijde van een vak ≥ vmin (V4)
       if (Math.min(v.b, v.h) < vmin - eps) uit.push({ code: "vak", pad: v.niveaus[0]!.pad, waarden: { vak: nummer(r, v.rij, v.vak), maat: Math.min(v.b, v.h), vmin } });
       // MA8 (d): ten hoogste 3 niveaus per vak
-      if (v.niveaus.length > KADERS.niveaus) uit.push({ code: "niveaus", pad: v.niveaus[0]!.pad, waarden: { vak: nummer(r, v.rij, v.vak), max: KADERS.niveaus } });
-      if (v.niveaus.length > 1) {
-        const min = kleinsteNiveauhoogte(t, p);
-        const laag = v.niveaus.filter((n) => n.netto.hoogte < min - eps);
+      // LO3, V546 (0.9.6): de niveaus van één reeks lades boven elkaar tellen samen als één niveau
+      if (v.niveaus.length > KADERS.niveaus && telNiveaus(v.niveaus) > KADERS.niveaus) uit.push({ code: "niveaus", pad: v.niveaus[0]!.pad, waarden: { vak: nummer(r, v.rij, v.vak), max: KADERS.niveaus } });
+      // LR2, V448 (0.9.5): in de ruimte van een lade geven MR18 en MA8 (c) één melding per lade (`ladeInhoudMeldingen`)
+      if (v.niveaus.length > 1 && !r.lade) {
+        // H27.23 (Welke dikte): MR18 met de dikte van de losse bak in die cel
+        // H27.25, VZ2: het geheime vak onder een valse bodem is ten minste 8 hoog (MR18 geldt daar niet)
+        const min = (n: (typeof v.niveaus)[number]) => (n.bron.dek?.soort === "vals" ? VALS_MIN : kleinsteNiveauhoogte(n.bak?.bron.dikte ?? t, p));
+        // LO3, V546, V548 (0.9.6): een niveau van een reeks lades boven elkaar houdt een lade, geen bak: zijn hoogte begrenst
+        // alleen LC6 (de lade ten minste 15, hieronder); MR18 geldt daar niet (zes lades van 15 bij niveaus van 19)
+        const laag = v.niveaus.filter((n) => !n.ladeGroep && (n.bron.dek?.soort === "vals" ? (n.hoogte ?? Infinity) : n.netto.hoogte) < min(n) - eps);
         const vast = v.niveaus.filter((n) => n.vastgezet);
         // MR9: twee vastgezette hoogten die samen niet passen: de app noemt beide
         const som = vast.reduce((s, n) => s + (n.hoogte ?? 0), 0);
         if (vast.length >= 2 && laag.some((n) => !n.vastgezet)) uit.push({ code: "vast", pad: vast[0]!.pad, waarden: { vak: nummer(r, v.rij, v.vak), a: vast[0]!.niveau + 1, ha: vast[0]!.hoogte!, b: vast[1]!.niveau + 1, hb: vast[1]!.hoogte!, som, Hr: r.Hr } });
         // MR18: de netto hoogte van elk niveau ≥ 15 + t + p + 1,0
         // (een bak die te laag is, meldt MA8 (c) hieronder: één oorzaak, één melding)
-        else for (const n of laag.filter((x) => !(x.bak && x.bak.maten.Hi < KADERS.bakhoogte - eps))) uit.push({ code: "niveauhoogte", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, hoogte: n.netto.hoogte, min } });
+        else for (const n of laag.filter((x) => !(x.bak && x.bak.maten.Hi < KADERS.bakhoogte - eps))) uit.push({ code: "niveauhoogte", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, hoogte: n.netto.hoogte, min: min(n) } });
+      }
+      // H27.27, BE1, V372, V387 (0.9.4): het plateau van grijsbord: alleen in een cel van de doos (niet in een losse bak
+      // of een eigen ruimte), met een vloer (de bodem of een tussenbodem, zoals IZ12), niet in een vak met een valse
+      // bodem, niet naast een losse wand en niet met een deurtje (voorstel bij V372: de aanslag DT5) (plateauCel; vóór valsNiveau: één oorzaak, één melding). Daarna BE2 (een bed
+      // heeft ten minste 2 lagen), BE3 en V403 (het voorwerp ten hoogste Hc − 3; bij een bed met de echte bovenkant P) en OP3 (het gat ten minste 8 tot de rand)
+      for (const n of v.niveaus) {
+        const pl = plateauIn(n.bron);
+        if (!pl) continue;
+        const waarden = { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1 };
+        const zonderVloer = n.niveau > 0 && !v.niveaus[n.niveau - 1]!.bron.dek;
+        const vals = v.niveaus.some((x) => x.bron.dek?.soort === "vals");
+        const losseWand = (r.bron.losseWanden ?? []).some((i) => v.rij === i || v.rij === i + 1);
+        if (r.pad !== "" || n.bron.ruimte || n.bron.deur || zonderVloer || vals || losseWand || !n.plateau) uit.push({ code: "plateauCel", pad: n.pad, waarden });
+        else if (pl.type === "bed" && pl.lagen < 2) uit.push({ code: "plateauLagen", pad: n.pad, waarden });
+        // BE3, V403: bij een bed met de echte bovenkant P
+        else if (plateauTeHoog(n.plateau.maten, eps)) uit.push({ code: "plateauHoog", pad: n.pad, waarden });
+        else if (n.plateau.maten.gatRand !== undefined && n.plateau.maten.gatRand < PLATEAU_REGELS.rand - eps) uit.push({ code: "plateauGat", pad: n.pad, waarden });
+      }
+      // H27.25, VZ1, VZ4 (V324): een valse bodem ligt op niveau 1, met precies één niveau erboven; niveau 1 heeft geen
+      // module (en geen deurtje), niveau 2 geen lade
+      const valsOp = v.niveaus.findIndex((n) => n.bron.dek?.soort === "vals");
+      if (valsOp >= 0) {
+        const n0 = v.niveaus[0]!;
+        if (valsOp !== 0 || v.niveaus.length !== 2 || n0.bron.module || n0.bron.ruimte || n0.bron.deur || ladeIn(v.niveaus[1]!.bron)) uit.push({ code: "valsNiveau", pad: v.niveaus[valsOp]!.pad, waarden: { vak: nummer(r, v.rij, v.vak) } });
       }
       // DR2: de cel onder een richel is ten minste 12 + 15 hoog; anders "Kies steunen"
       for (const n of v.niveaus.slice(1)) {
@@ -72,8 +143,22 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
         if (n.dragerSoort === "richel" && onder.netto.hoogte < kleinsteCelOnderRichel() - eps) uit.push({ code: "richel", pad: onder.pad, waarden: { vak: nummer(r, v.rij, v.vak), hoogte: onder.netto.hoogte, min: kleinsteCelOnderRichel() } });
       }
       for (const n of v.niveaus) {
+        // H27.27, VV5, OP3, V366, V379: de vrije gaten van de cel (cellen.ts); één melding per code en cel
+        for (const code of new Set((n.gaten ?? []).flatMap((g) => (g.weigering ? [g.weigering] : [])))) uit.push({ code, pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1 } });
+        // H27.27, SPI1, V369: de acrylspiegel van een klep of dekseltje: niet op een schuifdeksel, een vast dek of een valse
+        // bodem (spiegelDek); niet met een venster (spiegelVenster); geen knop op een dekseltje (spiegelKnop); rondom 15
+        // en 5 van het scharnier, het lipje, de knop en de magneet (spiegelRand, zoals VN2 en VN5)
+        const sd = n.bron.dek;
+        if (sd?.acrylspiegel) {
+          const waarden = { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1 };
+          const zijden = new Set(v.steunen.filter((s) => s.niveau === n.niveau + 1).map((s) => s.zijde as string));
+          if (!spiegelSoort(sd)) uit.push({ code: "spiegelDek", pad: n.pad, waarden });
+          else if (sd.venster) uit.push({ code: "spiegelVenster", pad: n.pad, waarden });
+          else if (sd.soort === "los" && dekGreep(sd.greep) === "knop") uit.push({ code: "spiegelKnop", pad: n.pad, waarden });
+          else if (n.dek && !spiegelPlan(sd.acrylspiegel, n.dek.plaat.lengte, n.dek.plaat.breedte, vensterMinimum(sd, vrijeZijde(sd.soort === "klep" ? (sd.kant ?? "achter") : undefined, zijden)))) uit.push({ code: "spiegelRand", pad: n.pad, waarden });
+        }
         // MA8 (c): de binnenhoogte van een losse bak ≥ 15
-        if (n.bak && n.bak.maten.Hi < KADERS.bakhoogte - eps) uit.push({ code: "bakhoogte", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, hoogte: n.bak.maten.Hi, min: KADERS.bakhoogte } });
+        if (n.bak && !r.lade && n.bak.maten.Hi < KADERS.bakhoogte - eps) uit.push({ code: "bakhoogte", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, hoogte: n.bak.maten.Hi, min: KADERS.bakhoogte } });
         // GP3, V86 (stap K): de duimuitsparing past in de korte wanden van de losse bak (OP3)
         if (n.bak?.bron.duim) {
           const b = n.bak.maten.bak;
@@ -84,15 +169,59 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
         }
         // MR20, V39 (bouwplan 0.8.6): de lussen steken 25 boven de rand; onder een vast dek raken zij het dek (MS3 = 1,0)
         if (n.bak?.bron.lussen && n.bron.dek?.soort === "vast" && n.dek) uit.push({ code: "lussen", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1 } });
+        // H27.25, SF1 (V323): een schuifdeksel op het bovenste niveau van een vak van de doos, door een buitenwand die het
+        // vak raakt; niet met de basis bak met deksel (MR28)
+        if (n.bron.dek?.soort === "schuif") {
+          const sk = schuifKant(n.bron.dek, r.netto);
+          const md = o.modulair ?? STANDAARD_MODULAIR;
+          // V344 (ronde 0.9.3; zoals LC1 a, MG19 bij de lade): niet naar achter bij de basis scharnier of magneet,
+          // daar ligt de rug van de kast (K2)
+          const rug = sk === "achter" && BASIS[md.basis].rug !== null;
+          if (r.diepte > 0 || n.niveau !== v.niveaus.length - 1 || !buitenwanden(v, r.netto).some((w) => w.kant === sk) || losDeksel(md) || rug) uit.push({ code: "schuifKant", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak) } });
+          // GP3, SF3, V360 (O-093-4): de duimuitsparing past in de rand aan de schuifkant (OP3: 8 tot elke hoek)
+          const d = n.bron.dek;
+          if (d.greep === "duim" && n.dek) {
+            const pl = n.dek.plaat;
+            const langs = sk === "links" || sk === "rechts";
+            const straal = d.straal?.waarde ?? HALVE_MAAN;
+            const s = straalPast(langs ? pl.breedte : pl.lengte, langs ? pl.lengte : pl.breedte, straal);
+            if (!s.past) uit.push({ code: "straal", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, straal, max: s.max } });
+            // V361 (voorstel): geen magneet onder de rand met de duimuitsparing (het magneetvlak ligt midden onder die rand)
+            // en geen venster (de plaat met de boog is één stuk, OP7)
+            if (d.magneet || d.venster) uit.push({ code: "duimSamen", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak) } });
+          }
+        }
+        // H27.25, KT4, V318: de hoek van de klepstop is ten hoogste de hoek tot waar de klep vrij draait
+        const ks = n.bron.dek?.soort === "klep" ? n.bron.dek.klepstop : undefined;
+        if (ks?.hoek !== undefined) {
+          const vrij = Math.round(((klepSteunHoek(n.bron.dek!.dikte ?? t, p) * 180) / Math.PI) * 10) / 10;
+          if (ks.hoek > vrij + eps) uit.push({ code: "klepstopHoek", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), hoek: ks.hoek, max: vrij } });
+        }
         // KP9: de kleinste zijde (karton) van een klep of dekseltje ≥ 30
         if (n.dek && n.dek.soort !== "vast" && Math.min(n.dek.plaat.lengte, n.dek.plaat.breedte) < KLEP_KADER - eps) uit.push({ code: "klep", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), lengte: n.dek.plaat.lengte, breedte: n.dek.plaat.breedte, min: KLEP_KADER } });
-        if (n.deur) {
+        // H27.25, DH1, DH2, DH4, VL1 (V326, V333): een deurtje in een schot: alleen bij de methode doorlopend, niet als
+        // valklep, niet in een losse wand; de cel ervoor is ten minste het deurtje + g + 5 diep
+        const ds = n.bron.deur?.schot ? n.bron.deur : undefined;
+        if (ds && r.pad === "") {
+          const waarden = { vak: nummer(r, v.rij, v.vak) };
+          const kortSchot = r.maten.richting === "lengte" ? ds.kant === "links" || ds.kant === "rechts" : ds.kant === "achter" || ds.kant === "voor";
+          const ri = v.rij + (ds.kant === "rechts" || ds.kant === "voor" ? 1 : -1);
+          if (r.maten.methode !== "doorlopend") uit.push({ code: "deurSchotKruis", pad: n.pad, waarden });
+          else if (ds.scharnier === "onder" || ds.scharnier === "boven") uit.push({ code: "valklepSchot", pad: n.pad, waarden });
+          else if (!kortSchot && r.bron.losseWanden?.includes(Math.min(v.rij, ri))) uit.push({ code: "deurLosseWand", pad: n.pad, waarden });
+          else if (!n.deur?.schot) uit.push({ code: "deurSchotCel", pad: n.pad, waarden: { ...waarden, diepte: 0, min: DEUR_SCHOT_RUIMTE } });
+          else {
+            const min = n.deur.plaat.lengte + deurSpleet(ds.dikte ?? t) + DEUR_SCHOT_RUIMTE;
+            if (n.deur.schot.diepte < min - eps) uit.push({ code: "deurSchotCel", pad: n.pad, waarden: { ...waarden, diepte: Math.round(n.deur.schot.diepte * 100) / 100, min } });
+          }
+        }
+        if (n.deur && !n.deur.schot) {
           // DT2, H30, OP3: de opening van het deurtje is kleiner dan 20
           const dw = n.deur.weigering;
           if (dw) uit.push({ code: dw.reden.includes("Laag") ? "openingLaag" : "openingSmal", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, ...(dw.waarden ?? {}) } });
           // DT1, LC1 (d), MR28 (V30): de opening ligt niet achter de rand van het deksel
           const m = o.modulair ?? STANDAARD_MODULAIR;
-          if (m.basis === "bak" && m.deksel) {
+          if (losDeksel(m)) {
             const max = n.deur.wand.hoogte - (dekselHoogte(o) - t) - 1;
             if (n.deur.gebied.y1 > max + eps) uit.push({ code: "deurDeksel", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, opening: n.deur.gebied.y1, max } });
           }
@@ -119,14 +248,60 @@ export function kaderFouten(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): Kader
         const l = n.lade.maten;
         if (l.hoogte < LADE_KADER.hoogte - eps || l.lengte < LADE_KADER.lengte - eps) uit.push({ code: "lade", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, lengte: l.lengte, hoogte: l.hoogte, minLengte: LADE_KADER.lengte, minHoogte: LADE_KADER.hoogte } });
         // MR28 (V30): bij de basis bak met deksel ligt de opening ten hoogste op (Hi + t) − (hd − t) − 1
+        // LN1, V444 (0.9.5): niet in een losse bak (de bak is al uit de doos als de lade opent, LN2)
         const m = o.modulair ?? STANDAARD_MODULAIR;
-        if (m.basis === "bak" && m.deksel) {
+        if (losDeksel(m) && !n.lade.bak) {
           const max = n.lade.wand.hoogte - (dekselHoogte(o) - t) - 1;
           if (n.lade.opening.z1 > max + eps) uit.push({ code: "ladeDeksel", pad: n.pad, waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, opening: n.lade.opening.z1, max } });
         }
       }
     }
   }
+  return uit;
+}
+
+/**
+ * LR2, V448 (bouwplan 0.9, 0.9.5): de inhoud van een lade past niet: een niveau in de ruimte van de lade is lager dan
+ * MR18 (15 + t + p + 1,0) of een bakje is binnen lager dan 15 (MA8 c). Eén melding per lade (niet per bakje of niveau),
+ * met het vak en het niveau van de lade in haar gastheer; de remedie: de lade hoger maken (LC3). Geen weigering (AR10).
+ */
+export function ladeInhoudMeldingen(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): { code: string; waarden: Record<string, number> }[] {
+  const t = o.instellingen.t ?? standaardInstellingen.t;
+  const p = 0.2;
+  const eps = 1e-9;
+  const uit: { code: string; waarden: Record<string, number> }[] = [];
+  for (const r of alleRuimteMaten(doos))
+    for (const v of r.vakken)
+      for (const n of v.niveaus) {
+        const lr = n.lade?.ruimte;
+        if (!lr) continue;
+        const past = lr.vakken.every((lv) =>
+          lv.niveaus.every((c) => {
+            // MA8 (c): een bakje is binnen ten minste 15 hoog
+            if (c.bak && c.bak.maten.Hi < KADERS.bakhoogte - eps) return false;
+            // MR18: elk niveau (als er meer dan één is) ten minste 15 + t + p + 1,0 (met de dikte van het bakje)
+            return lv.niveaus.length < 2 || c.netto.hoogte >= kleinsteNiveauhoogte(c.bak?.bron.dikte ?? t, p) - eps;
+          }),
+        );
+        if (!past) uit.push({ code: "ladeInhoud", waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1 } });
+      }
+  return uit;
+}
+
+/**
+ * LR3, B1 (bouwplan 0.9, 0.9.5): een lade met een ruimte én een vakindeling (LC5), bijvoorbeeld uit een bestand (het
+ * bestand opent, geen refine): één melding `ladeVakindeling` per lade, met het vak en het niveau van de lade in haar
+ * gastheer. De lade rekent met de vakken van haar ruimte; het gereedschap weigert tot één van beide weg is. Zonder zo'n
+ * lade: niets (en geen `doosMaten`).
+ */
+export function ladeVakindelingMeldingen(o: Ontwerp): { code: string; waarden: Record<string, number> }[] {
+  const m = o.modulair;
+  if (!m || !alleRuimtes(m).some((r) => r.lade?.ruimte && r.lade.vakindeling)) return [];
+  const uit: { code: string; waarden: Record<string, number> }[] = [];
+  for (const r of alleRuimteMaten(doosMaten(o)))
+    for (const v of r.vakken)
+      for (const n of v.niveaus)
+        if (n.lade?.bron.ruimte && n.lade.bron.vakindeling) uit.push({ code: "ladeVakindeling", waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1 } });
   return uit;
 }
 
@@ -169,6 +344,39 @@ export function straalMeldingen(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): {
       }
     }
   }
+  return uit;
+}
+
+/**
+ * H27.23, DI2, V303 (bouwplan 0.9, 0.9.2): een drager die dikker is dan t groeit naar de cel toe; de cel eronder wordt
+ * smaller. Een melding (geen weigering) per cel, met de maat die het meest veranderde: "De steunen in vak {vak} zijn
+ * {dikte} mm dik: de cel eronder is {mm} mm smaller ({nu} in plaats van {was})." Een dunnere drager: geen melding.
+ */
+export function dikteMeldingen(o: Ontwerp, doos: RuimteMaten = doosMaten(o)): { code: string; waarden: Record<string, number> }[] {
+  const m = o.modulair ?? STANDAARD_MODULAIR;
+  const t = o.instellingen.t ?? standaardInstellingen.t;
+  const dik = (veld: string, w: unknown) => veld === "dragerDikte" && typeof w === "number" && w > t;
+  const ruimte = zonderDikteT(m.ruimte, t, dik);
+  if (ruimte === m.ruimte) return [];
+  const was = alleRuimteMaten(doosMaten({ ...o, modulair: { ...m, ruimte } }));
+  const r6 = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
+  const uit: { code: string; waarden: Record<string, number> }[] = [];
+  alleRuimteMaten(doos).forEach((r, i) => {
+    const rw = was[i];
+    if (!rw) return;
+    r.vakken.forEach((v, vi) => {
+      v.niveaus.forEach((n, ni) => {
+        const nw = rw.vakken[vi]?.niveaus[ni];
+        if (!nw) return;
+        // de dikste drager boven deze cel: de dragers van de niveaus erboven en de deksteunen van het dek erboven
+        const dikten = v.niveaus.flatMap((x) => [...(x.niveau > n.niveau ? [x.bron.dragerDikte] : []), ...(x.niveau >= n.niveau ? [x.bron.dek?.dragerDikte] : [])]).filter((d): d is number => d !== undefined && d > t);
+        if (!dikten.length) return;
+        const verschil = (["breedte", "lengte"] as const).map((as) => ({ as, mm: r6(nw.netto[as] - n.netto[as]) })).sort((a, b) => b.mm - a.mm)[0]!;
+        if (verschil.mm <= 1e-9) return;
+        uit.push({ code: "dikteCel", waarden: { vak: nummer(r, v.rij, v.vak), niveau: n.niveau + 1, dikte: Math.max(...dikten), mm: verschil.mm, nu: r6(n.netto[verschil.as]), was: r6(nw.netto[verschil.as]) } });
+      });
+    });
+  });
   return uit;
 }
 

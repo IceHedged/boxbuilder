@@ -306,8 +306,10 @@ describe("LC1: waar: in elke cel van de doos die een buitenwand raakt; anders ge
   it("LC1 (b): bij de basis bak mag de kant achter wel (Lege basisdoos)", () => {
     expect(moduleIn(alsOntwerp(pasToe(leeg, ladeKant("achter"), "0.0.0")), "0.0", 0)?.kant).toBe("achter");
   });
-  it("LC1 (c), MT14: een cel in de losse bak van de Naaidoos ('0.0.1/0.0.0'): 'ladeInBak'", () => {
-    weigert(voorbeeld("naaidoos"), LADE, "0.0.1/0.0.0", "ladeInBak");
+  // 0.9.5, LN1, LN3 (V454): ladeInBak vervalt; de cel van de Naaidoos (één niveau, lussen) blijft geweigerd: het dek van
+  // de lade ligt minder dan 15 onder de rand van de bak (ladeBakDek)
+  it("LC1 (c), LN3, MT14: een cel in de losse bak van de Naaidoos ('0.0.1/0.0.0'): 'ladeBakDek'", () => {
+    weigert(voorbeeld("naaidoos"), LADE, "0.0.1/0.0.0", "ladeBakDek");
   });
   it("LC1 (d), MR28, MT14: Lege basisdoos met deksel, niveau 1 van 48: opening tot 47,5 > 47: 'ladeDeksel'", () => {
     const w = weigert(leegDeksel(48), ladeKant("voor"), "0.0.0", "ladeDeksel");
@@ -327,7 +329,11 @@ describe("LC1: waar: in elke cel van de doos die een buitenwand raakt; anders ge
     const twee = alsOntwerp(pasToe(leeg, { soort: "niveau" } as Gereedschap, "0.0.0"));
     const boven = alsOntwerp(pasToe(twee, ladeKant("voor"), "0.0.1"));
     // HS3 (bouwplan 0.8.7, V115, K3): twee volle openingen boven elkaar hebben een eigen weigering
-    weigert(boven, ladeKant("voor"), "0.0.0", "openingBoven");
+    // 0.9.5, stap C deel 5, LK1 (V452, B9): direct onder de eerste lade is het nu een groep lades boven elkaar (mag);
+    // openingBoven blijft met iets ertussen (een niveau zonder lade)
+    expect(ladeOp(pasToe(boven, ladeKant("voor"), "0.0.0"), "0.0.0")).toBe(true);
+    const drie = alsOntwerp(pasToe(twee, { soort: "niveau" } as Gereedschap, "0.0.1"));
+    weigert(alsOntwerp(pasToe(drie, ladeKant("voor"), "0.0.2")), ladeKant("voor"), "0.0.0", "openingBoven");
     weigert(boven, { soort: "deur", kant: "voor" } as Gereedschap, "0.0.0", "openingVol");
     // een andere wand mag
     expect(ladeOp(pasToe(boven, ladeKant("links"), "0.0.0"), "0.0.0")).toBe(true);

@@ -21,6 +21,8 @@ export const HANDELINGEN: readonly HandelingSoort[] = ["plaatsen", "schuiven", "
 
 /** Een tekst uit i18n (zoals `Tekst` van kern/handleiding.ts). */
 export interface Tekst {
+  /** RP5 (0.9.6, V585): de naam van de romp vóór de tekst ("Bak 1: Bak bouwen"); alleen bij een doos met meer rompen. */
+  voor?: Tekst;
   sleutel: string;
   /** Plaatshouders die zelf een sleutel zijn. */
   sleutels?: Record<string, string>;
@@ -80,6 +82,8 @@ export interface BeeldPapier {
    * hoofdpaneel (een kruis, een strook, een kast): het label in het beeld is dan "op BV", niet de rolnaam.
    */
   op?: string;
+  /** Slot van stap G (0.9.5, G-28; BT13): de P-code van het vel op dit paneel, in plaats van de rolnaam. */
+  code?: string;
   /** BR1a (V7): het enige hoofdpaneel van zijn vel: geen rolnaam in het beeld (het vel heeft zijn P-code). */
   kaal?: boolean;
   /** Een dekking voor stroken die elkaar overlappen (SN4: 0,7). */
@@ -109,6 +113,11 @@ export interface BeeldPijl {
   via?: Vec3;
   /** Draai: "180°". */
   tekst?: string;
+  /**
+   * V441 (PH-094-3, 0.9.4): de hoek ("180°") buiten de boog, op een vrije plek, als tekst die BC39 keurt. Alleen het
+   * omdraaien van een plateau (BE4, V431); de andere draaipijlen niet (G22, PH-9).
+   */
+  hoekBuiten?: true;
   /**
    * BT6a (STOP 1): een rechte pijl heeft een vaste lengte op papier. "begin": de pijl begint in `van` (aan het
    * actiedeel) en wijst naar `naar`; "eind": de pijl eindigt in `naar` (op het doel).
@@ -152,12 +161,24 @@ export interface BeeldMaat {
   naar: Vec3;
   /** De waarde uit de geometrie (mm). */
   waarde: number;
+  /**
+   * V442 (PH-094-1): het getal dat in het beeld staat, als het anders is dan de waarde (een vrij gat met een vorm: op 0,5,
+   * zoals de zin en het snijvel). De waarde blijft de lengte voor de loep en de camera (SH3b).
+   */
+  getoond?: number;
   /** De naam van de maat (template): "uk", "j", "spleet" … */
   naam: string;
   /** HM8: een aanslag (maat 0): "tegen de rug". Een i18n-sleutel. */
   tegen?: string;
   /** SH3: de belangrijkste maat van het beeld. */
   hoofd?: boolean;
+  /**
+   * V636 (2) (0.9.6, stap G, blinde lezer G-2): deze maat staat altijd in het beeld. Een beeld met een loep liet een maat
+   * buiten de loep die op papier korter is dan 8 mm weg (SH3b): de lezer miste dan een maat uit de zin (de hoogte van een
+   * gat, van een etiketvak). Met de vlag staat zij in het beeld zelf, met haar getal ernaast. Alleen de nieuwe recepten
+   * van 0.9.6 zetten de vlag (G22).
+   */
+  toon?: boolean;
   /** Richting op papier waarin de maatlijn uitsteekt (wereld). */
   opzij?: Vec3;
   /**
@@ -168,27 +189,36 @@ export interface BeeldMaat {
 }
 
 /** H25.2.3: de vaste set symbolen. */
-export type SymboolSoort = "lijm" | "aandrukken" | "omdraaien" | "drogen" | "snijden" | "haaks" | "meetNa" | "geest" | "herhaal" | "merk" | "halveSlag" | "ril" | "controleer";
+export type SymboolSoort = "lijm" | "aandrukken" | "omdraaien" | "drogen" | "snijden" | "haaks" | "meetNa" | "geest" | "herhaal" | "merk" | "halveSlag" | "ril" | "controleer" | "draaipunt" | "doorsnede";
 export const SYMBOLEN: readonly SymboolSoort[] = ["lijm", "aandrukken", "omdraaien", "drogen", "snijden", "haaks", "meetNa", "geest", "herhaal"];
 /**
  * H25.2.3, bouwplan 0.8.6 MH9: de symbolen die erbij kwamen (merk met potlood, halve slag om de staande as). Zij staan
  * alleen in de legenda van een handleiding die ze gebruikt; zo blijft de legenda van de andere kaarten gelijk (G1).
  */
 export const SYMBOLEN_EXTRA: readonly SymboolSoort[] = ["merk", "halveSlag", "ril", "controleer"];
+/**
+ * H27.31, ZN4, V530, V624 (W17: akkoord bij STOP 1; 0.9.6): de twee tekens van de zwenkniveaus. Zij staan in het beeld zelf
+ * (`Beeld.draaipunten`, `Beeld.snede`), niet in de rij rechtsboven; hun regel staat in de legenda van een handleiding die ze
+ * gebruikt.
+ */
+export const SYMBOLEN_096: readonly SymboolSoort[] = ["draaipunt", "doorsnede"];
 
 /**
  * HS22, V209 (bouwplan 0.8.8): de zinnen van een proef: de lezer controleert of iets past, loopt, draait of aantrekt.
  * Elk beeld met een van deze zinnen heeft het symbool "controleer" (BC36). "Haaks" (beeld.haaks) hoort er niet bij: dat
- * houdt de winkelhaak.
+ * houdt de winkelhaak. FP3 (0.9.5): de maat van de frontplaat tegen de opening; LN1: de lade loopt in de losse bak (nieuwe zinnen: geen oud
+ * beeld verandert).
  */
-export const PROEF_ZINNEN: readonly string[] = ["beeld.bakPast", "beeld.bakPast2", "beeld.bakkenPassen", "beeld.bakkenPassen2", "beeld.zitOp", "beeld.ladeLoopt", "beeld.proef", "beeld.magneetProef", "beeld.folieProef", "beeld.folieProefDicht", "beeld.vangerProef", "beeld.inzetControle", "beeld.inzetVoorwerp", "beeld.inzetVoorwerpen"];
+export const PROEF_ZINNEN: readonly string[] = ["beeld.bakPast", "beeld.bakPast2", "beeld.bakkenPassen", "beeld.bakkenPassen2", "beeld.zitOp", "beeld.ladeLoopt", "beeld.proef", "beeld.magneetProef", "beeld.folieProef", "beeld.folieProefDicht", "beeld.vangerProef", "beeld.inzetControle", "beeld.inzetVoorwerp", "beeld.inzetVoorwerpen", "beeld.frontplaatMaat", "beeld.frontplaatMaatVol", "beeld.ladeLooptIn", "beeld.ladeLooptNiveau"];
 /**
  * PN3, V279 (bouwplan 0.9, stap G, blinde lezer G-3): op een kaart met `herzien` is ook de proef van pen en lus ("Sluit
  * de doos: de lus gaat over de pen") een proef met het symbool "controleer". De oude kaarten houden hun beeld (G22).
  */
 export const PROEF_ZINNEN_090: readonly string[] = ["beeld.sluitProef"];
+/** H27.31, ZN1, ZN4, V603 (0.9.6): de controle en de proef van de zwenkbakken (nieuwe zinnen: geen oud beeld verandert). */
+export const PROEF_ZINNEN_096: readonly string[] = ["beeld.zwenkDicht", "beeld.zwenkOpen"];
 /** HS22, PN3: is dit de zin van een proef? `nieuw`: de kaart heeft `herzien`. */
-export const isProefZin = (sleutel: string, nieuw: boolean): boolean => PROEF_ZINNEN.includes(sleutel) || (nieuw && PROEF_ZINNEN_090.includes(sleutel));
+export const isProefZin = (sleutel: string, nieuw: boolean): boolean => PROEF_ZINNEN.includes(sleutel) || PROEF_ZINNEN_096.includes(sleutel) || (nieuw && PROEF_ZINNEN_090.includes(sleutel));
 
 /**
  * HS21: de stalen van de legenda (kleur = materiaal). Grijsbord, papier en linnen staan er altijd.
@@ -196,7 +226,7 @@ export const isProefZin = (sleutel: string, nieuw: boolean): boolean => PROEF_ZI
  * kleur van karton heeft stippen) en "magneetfolie" (MF3: de donkere strook met het gele merk), alleen als de beelden
  * ze gebruiken en alleen op een kaart met `herzien` (G22).
  */
-export type Staal = "karton" | "papier" | "stippen" | "linnen" | "vouwkarton" | "folie" | "magneetfolie";
+export type Staal = "karton" | "papier" | "stippen" | "linnen" | "vouwkarton" | "folie" | "acrylspiegel" | "magneetfolie";
 export const STALEN_VAST: readonly Staal[] = ["karton", "papier", "linnen"];
 /** HS21: de pijlsoorten die altijd in de legenda staan; "heenEnTerug" alleen als de handleiding hem gebruikt (MH9). */
 export const PIJLEN_VAST: readonly PijlSoort[] = ["recht", "boog", "zigzag", "draai"];
@@ -226,9 +256,14 @@ export function gebruiktInBeelden(model: Pick<Beeldmodel, "stappen"> & Partial<P
   const stalen = new Set<Staal>();
   for (const b of beelden) {
     for (const x of b.symbolen) symbolen.add(x.soort);
+    // V530, V624: de stip met de ring en de inzet met de doorsnede
+    if (b.draaipunten?.length) symbolen.add("draaipunt");
+    if (b.inzet === "doorsnede") symbolen.add("doorsnede");
     for (const p of b.pijlen) pijlen.add(p.soort);
     for (const d of b.delen) {
       if (d.blok.groep === GROEP_FOLIE_BEELD) stalen.add("folie");
+      // H27.27, W17 (0.9.4): de acrylspiegel (glansstrepen)
+      else if (d.blok.groep === "acrylspiegel") stalen.add("acrylspiegel");
       // V288: de strook magneetfolie (MF3)
       else if (d.blok.code === "magneetfolie" && !d.geest && model.template && HERZIEN_085.includes(model.template)) stalen.add("magneetfolie");
       else if (d.blok.materiaal === "karton") stalen.add("karton");
@@ -239,7 +274,7 @@ export function gebruiktInBeelden(model: Pick<Beeldmodel, "stappen"> & Partial<P
   // V288: papier met stippen (BT3)
   if (stippelPapier(model)) stalen.add("stippen");
   // VT1 d (0.9.0): het vouwsymbool (alleen op de kaarten met `herzien`: de andere hebben het teken niet)
-  return { symbolen: [...symbolen], pijlen: [...pijlen], stalen: [...stalen], vouw: beelden.some((b) => !!b.vouwen?.length), inzet: beelden.some((b) => !!b.inzet) };
+  return { symbolen: [...symbolen], pijlen: [...pijlen], stalen: [...stalen], vouw: beelden.some((b) => !!b.vouwen?.length), inzet: beelden.some((b) => b.inzet === "vanBoven") };
 }
 
 /**
@@ -260,10 +295,10 @@ export function vouwkartonMateriaal(model: Pick<Beeldmodel, "stappen">): Exclude
 export function legendaInhoud(model: Pick<Beeldmodel, "stappen"> & Partial<Pick<Beeldmodel, "patroon" | "template">>): { symbolen: SymboolSoort[]; pijlen: PijlSoort[]; stalen: Staal[]; vouw: boolean; inzet: boolean } {
   const g = gebruiktInBeelden(model);
   return {
-    symbolen: [...SYMBOLEN, ...SYMBOLEN_EXTRA.filter((x) => g.symbolen.includes(x))],
+    symbolen: [...SYMBOLEN, ...[...SYMBOLEN_EXTRA, ...SYMBOLEN_096].filter((x) => g.symbolen.includes(x))],
     pijlen: [...PIJLEN_VAST, ...(g.pijlen.includes("heenEnTerug") ? (["heenEnTerug"] as const) : [])],
     // V288: "stippen" direct na "papier"; "magneetfolie" als laatste
-    stalen: (["karton", "papier", "stippen", "linnen", "vouwkarton", "folie", "magneetfolie"] as const).filter((x) => STALEN_VAST.includes(x) || g.stalen.includes(x)),
+    stalen: (["karton", "papier", "stippen", "linnen", "vouwkarton", "folie", "acrylspiegel", "magneetfolie"] as const).filter((x) => STALEN_VAST.includes(x) || g.stalen.includes(x)),
     // VT1 d: de regel "Vouw" (en "Klappen" voor de boogpijl) als de handleiding het vouwsymbool gebruikt
     vouw: g.vouw,
     // HT8, V287: de uitleg van de inzet "van boven" als een beeld haar heeft
@@ -296,6 +331,18 @@ export interface Beweging {
   /** Midden van het actiedeel aan het begin en aan het eind. */
   begin: Vec3;
   eind: Vec3;
+}
+
+/** H27.31, ZN3, V530, V624: de doorsnede van arm, wand en splitpen: de lagen van buiten naar binnen (mm). */
+export interface SplitpenSnede {
+  lagen: { soort: "kop" | "papier" | "karton" | "benen"; van?: "arm" | "wand"; dik: number }[];
+  /** De doorsnee van de kop, de splitpen en het gat. */
+  kop: number;
+  pen: number;
+  gat: number;
+  /** Van het hart van de splitpen tot het eind van een been, en tot het (beklede) eind van de arm. */
+  been: number;
+  eind: number;
 }
 
 /** H25.1: één tekening in een kader, met een letter en één zin. */
@@ -343,12 +390,41 @@ export interface Beeld {
    * plaat) en in haar eindstand (haaks), met één kwartboog per flap en de maat van de flap. In het beeld zelf houden
    * de vouwen alleen hun lijn. Alleen als de vouwlijnen rechtop staan (de plaat staat op haar rand).
    */
-  inzet?: "vanBoven";
+  inzet?: "vanBoven" | "doorsnede";
+  /**
+   * H27.31, ZN3, ZN4, V530, V624 (0.9.6): bij de inzet "doorsnede": de delen op de as van een splitpen, op volgorde van
+   * buiten naar binnen, met hun echte dikte (`zwenkMaten`).
+   */
+  snede?: SplitpenSnede;
+  /** H27.31, ZN4, V530, V624 (0.9.6): de draaipunten die de lezer in dit beeld nodig heeft (wereld): een stip met een ring. */
+  draaipunten?: Vec3[];
   /**
    * V274 (bouwplan 0.9, MT53): haalt het actiedeel in de camera van de groep geen 60 % als de geest afdekt (BC2b), dan
    * kiest dit beeld de camera waarin dat wel zo is (eerst de tegenovergestelde). Een klep aandrukken (KP4).
    */
   kiesCamera?: true;
+  /**
+   * V312 (ronde 0.9.1, na STOP 2): zoals `kiesCamera` (bak passen, dek plaatsen). camera.ts haalt de vlag na gebruik weg:
+   * zo staat zij niet in het beeldmodel en blijft een beeld dat 60 % haalt gelijk (DI6).
+   */
+  kiesZicht?: true;
+  /**
+   * Stap H (0.9.5, paginacontrole P1; BC2): bij `kiesZicht`: het zicht op een fijn raster. Een flap van 2,5 mm valt anders
+   * tussen de vakjes: geen wand werd doorzichtig en de flap was niet te zien. Gaat na het kiezen weg, zoals `kiesZicht`.
+   */
+  fijnZicht?: true;
+  /**
+   * V428 (ronde 0.9.3, versie 0.9.4, stap G; O-094-10): haalt het beeld binnen in de bak geen 60 % als de geest afdekt
+   * (BC2b), dan worden de delen die het doel het meest bedekken één voor één laag afgesneden, ook onder de grens van
+   * 15 % (KH5). camera.ts haalt de vlag na gebruik weg (DI6).
+   */
+  snijTotZicht?: true;
+  /**
+   * H27.31, ZN3, V626 (0.9.6): is één actiedeel op zich voor minder dan 60 % te zien (een paar benen van een splitpen in de
+   * hoek), dan wordt de wand ervoor laag afgesneden, ook als het beeld als geheel wel 60 % haalt. camera.ts haalt de vlag na
+   * gebruik weg (DI6).
+   */
+  elkDeelInZicht?: true;
   /**
    * HS6, V125 (bouwplan 0.8.7): deze codes staan altijd in het beeld; is het deel afgedekt (BT12a), dan staat de code
    * naast het deel met een korte lijn.
@@ -370,10 +446,22 @@ export interface Beeld {
   loep?: Loep;
   /** SH3h (plan 0.8.1, P7, blinde lezer ronde 4): de loep staat op deze delen (blok-ids), ook als er meer actiedelen zijn. */
   loepDelen?: string[];
+  /**
+   * V637 (2) (0.9.6, stap G, tweede lezing van de blinde lezer, G-11): het midden van de loep (wereld), als dat niet het
+   * midden van `loepDelen` en `loepPunten` is: bij "steek het lusje door de snede" staat de loep op de snede.
+   */
+  loepMidden?: Vec3;
+  /**
+   * V637 (1) (0.9.6, stap G, tweede lezing van de blinde lezer, G-10; SI3): dit beeld krijgt geen loep, ook als het
+   * actiedeel een klein detail is (SH3e). Alleen "houd het etiketvak los voor de wand": de maten staan in het beeld zelf.
+   */
+  zonderLoep?: true;
   /** Blinde lezer 0.8.6, B-3 (bouwplan 0.8.7): punten (wereld) die ook in de loep van `loepDelen` vallen (de lijm in de plaat). */
   loepPunten?: Vec3[];
   /** HS24 (bouwplan 0.8.8): de loep staat op een punt van een vlak (`loepPunten`) met ten minste deze vergroting. */
   loepMin?: number;
+  /** SU2, V618 (0.9.6): de loep vergroot ten hoogste zoveel: het detail blijft in zijn omgeving te herkennen. */
+  loepMax?: number;
   /** HS24: de loep toont één van zoveel gelijke details ("× 4" naast de loep). */
   loepAantal?: number;
   beweging?: Beweging;
@@ -388,7 +476,7 @@ export interface Beeld {
   actieNaam?: { code?: string; sleutel?: string };
   /** V81, F-8 (stap M2): delen zonder code (blok-ids) met hun naam (een rol: `rolkort.<rol>`), zoals BT13. */
   namen?: { blokken: string[]; rol: string }[];
-  /** KH4a (plan 0.8.1, P6, O15): de handeling gebeurt aan de binnenkant: de camera waarin het actiedeel het best te zien is. */
+  /** KH4b (plan 0.8.1, P6, O15): de handeling gebeurt aan de binnenkant: de camera waarin het actiedeel het best te zien is. */
   vanBinnen?: boolean;
   /**
    * V43, D-3 (blinde lezer D, stap M2): de normaal van het vlak waar de lezer tegenaan moet kijken (de binnenkant van de
@@ -425,11 +513,14 @@ export interface Beeld {
 
 /** LY2: wat de lezer nodig heeft (de kolom "Nodig"). */
 export interface Nodig {
-  karton: { code: string; naam: Tekst; aantal: number; maat: string }[];
+  /** `dikte` (H27.23, DI4, V314; blinde lezer 0.9.2, G-1): alleen bij een deel met een eigen dikte (niet t). */
+  karton: { code: string; naam: Tekst; aantal: number; maat: string; dikte?: number }[];
   /** MD22 (bouwplan 0.8.7): `vouwkarton`: het vel van een inzet (kop "Vouwkarton" in plaats van "Papier en linnen"). */
   papier: { naam: string; kleur: string; codes: string[]; linnen?: boolean; maat?: string; vouwkarton?: true }[];
   hulp: Tekst[];
   drogen?: Tekst;
+  /** H27.31, LO1, V599 (0.9.6): karton snijden met elk deel één keer op de tafel: past de lijst niet op de bladzijde, dan zonder namen. */
+  kort?: true;
   /** W9 (X11, H17.5, H19.4, H13): korte regels onder "Let op": laaghoogte, deellijn, plaats van de sluitingen. */
   notities?: Tekst[];
   /** H12.7, W9: het vakdiagram met de netto vakmaten bij het plaatsen van de schotten (segment, data). */
@@ -437,6 +528,8 @@ export interface Nodig {
 }
 
 export interface StapBeelden {
+  /** RP5 (0.9.6, V585): de stap komt uit de losse doos van een romp: de id van haar onderdeel en het voorvoegsel van haar blokken in het geheel. */
+  romp?: { id: string; voor: string };
   nummer: number;
   /** Het id van de stap (kern/handleiding.ts). */
   id: string;

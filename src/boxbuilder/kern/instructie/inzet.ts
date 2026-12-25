@@ -114,9 +114,36 @@ export function inzetStap(c: ReceptContext): Beeld[] {
       { van: W([hoek[0], hoek[1] + s.b]), naar: W([hoek[0] + s.l, hoek[1] + s.b]), waarde: s.l, naam: "l", opzij: [0, 0, -1] },
     ];
     b.maten = maten;
-    // HS23, BC37 (bouwplan 0.8.8; V233): bij een uitsnede die geen rechthoek is (ovaal, cirkel, veelhoek)
-    // liggen de hoek en de zijden van de maten niet op de snede: de omvattende rechthoek is een richtlijn (hoek naar hoek)
-    if (s.vorm !== "rechthoek" && s.vorm !== "afgerond") {
+    if (s.svgNaam !== undefined && s.omtrek.length >= 3) {
+      // H27.27, VV7 (V368): een ingelezen vorm (bron "svg"): de echte omtrek (de punten van de parser, al getekend als
+      // snede) vervangt de omvattende rechthoek als richtlijn. BC37 (HS23, V233): elke maat eindigt op een rillijn of op
+      // een korte peillijn uit een uiterst punt van de omtrek.
+      // V437 (O-094-16, akkoord bij STOP 3): x, y en b vormen één ketting (SH3b), zoals bij de rechthoek (0.9.2): de hoek is
+      // (linkse punt, voorste punt). x van de linker rillijn tot de hoek, y van de voorste rillijn tot de hoek, b van de hoek
+      // tot de hoogte van het achterste punt. Dan staat x in dezelfde loep als y en b (in de print 1:1 viel x, korter dan
+      // 8 mm op papier, buiten de loep). l blijft zoals in V368: van het linkse punt tot een peillijn uit het rechtse punt
+      // (langs de achterkant gaf BC39 meer bevindingen in modulair-svg-009 en -010). Langs de voorste rillijn gemeten werd
+      // de ketting te lang voor de loep bij 2:1.
+      const uiterst = (f: (p: Punt) => number) => s.omtrek.reduce((a, p) => (f(p) < f(a) - 1e-9 ? p : a));
+      const lp = uiterst((p) => p[0]);
+      const rp = uiterst((p) => -p[0]);
+      const vp = uiterst((p) => p[1]);
+      const ap = uiterst((p) => -p[1]);
+      const hoekV: Punt = [lp[0], vp[1]];
+      const hoekA: Punt = [lp[0], ap[1]];
+      const hoekR: Punt = [rp[0], lp[1]];
+      b.maten = [
+        { van: W([p0.x, hoekV[1]]), naar: W(hoekV), waarde: s.links, naam: "x", opzij: [0, 0, 1] },
+        { van: W([hoekV[0], p0.y]), naar: W(hoekV), waarde: s.voor, naam: "y", hoofd: true, opzij: [1, 0, 0] },
+        { van: W(hoekV), naar: W(hoekA), waarde: s.b, naam: "b", opzij: [1, 0, 0] },
+        { van: W(lp), naar: W(hoekR), waarde: s.l, naam: "l", opzij: [0, 0, -1] },
+      ];
+      // de peillijnen: van het voorste, het achterste en het rechtse punt tot de maat (het linkse punt ligt op de lijn van b)
+      for (const [van, naar] of [[vp, hoekV], [ap, hoekA], [rp, hoekR]] as [Punt, Punt][])
+        if (Math.hypot(naar[0] - van[0], naar[1] - van[1]) > 1e-6) b.richtlijnen.push({ van: W(van), naar: W(naar) });
+    } else if (s.vorm !== "rechthoek" && s.vorm !== "afgerond") {
+      // HS23, BC37 (bouwplan 0.8.8; V233): bij een uitsnede die geen rechthoek is (ovaal, cirkel, veelhoek)
+      // liggen de hoek en de zijden van de maten niet op de snede: de omvattende rechthoek is een richtlijn (hoek naar hoek)
       const q: [number, number][] = [hoek, [hoek[0] + s.l, hoek[1]], [hoek[0] + s.l, hoek[1] + s.b], [hoek[0], hoek[1] + s.b]];
       b.richtlijnen.push(...q.map((p, i) => ({ van: W(p), naar: W(q[(i + 1) % 4]!) })));
     }

@@ -1,7 +1,7 @@
 // H20.5, AZ4 (plan 0.6): "open" heeft één bron. Voorblad, handleiding, 3D-weergave en templatekaart rekenen de
 // stand van een ontwerp met deze functies: dezelfde scharnierassen, dezelfde hoeken, dezelfde lades en hetzelfde
 // losse deksel. Geen DOM.
-import { EENHEID, matMaal, omhulling, schuifMat, draaiMat, scharnierHoeken, transformeer, type Blok3D, type Ladebeweging, type Mat, type Scharnier, type Vec3 } from "./ruimte";
+import { EENHEID, matMaal, omhulling, schuifMat, draaiMat, rechteHoeken, scharnierHoeken, transformeer, type Blok3D, type Ladebeweging, type Mat, type Scharnier, type Vec3 } from "./ruimte";
 
 /** De stand van elke beweging: scharnieren (schuif "open – dicht"), lades (eigen schuif) en het losse deksel. */
 export interface Stand {
@@ -51,6 +51,23 @@ export function standBij(r: Pick<Beweging, "scharnieren" | "lades">, t: number):
   // Stap J (de Doos met luikjes): zonder deksel en zonder kast gaat er niets eerst open; dan bewegen de kleppen en het
   // deurtje meteen, zoals in de 3D-weergave (AZ4: voorblad open = 3D open).
   const scharnieren = r.scharnieren ?? [];
+  // 27.31, RP3 (a) (0.9.6, V518): met fasen op de beweging openen de fasen na elkaar, in gelijke delen van de schuif.
+  // Alleen als een scharnier of een lade een fase heeft (de nieuwe basissen); anders de code van vóór 0.9.6 (G22)
+  if (heeftFasen(r)) return standInFasen(r, t);
+  // LN2, B5 (0.9.5): met een lade in een losse bak drie fasen: (1) t 0–1/3 het deksel, de kast, de scharnieren en de
+  // dekseltjes; (2) t 1/3–2/3 de bak omhoog (`bak.<pad>`); (3) t 2/3–1 de lade 60 % uit. Alleen dan (G22).
+  if (lades.some((l) => l.naBak)) {
+    const fase = (k: number) => Math.min(1, Math.max(0, 3 * t - k));
+    const [f1, f2, f3] = [fase(0), fase(1), fase(2)];
+    const bakken = new Set(lades.flatMap((l) => (l.naBak ? [l.naBak] : [])));
+    const hoek = (lijst: Scharnier[], open: number) => Object.entries(scharnierHoeken(lijst, open)).map(([id, h]) => [id, (lijst.find((s) => s.id === id)!.hoek === 0 ? 0 : h / lijst.find((s) => s.id === id)!.hoek) + 0] as const);
+    return {
+      open: f1,
+      lades: Object.fromEntries(lades.map((l) => [l.id, bakken.has(l.id) ? f2 : l.naBak ? LADE_OPEN * f3 : l.naDeksel ? f1 : heelUit(l) ? t : LADE_OPEN * t])),
+      deksel: f1,
+      ...(scharnieren.length ? { scharnieren: Object.fromEntries(hoek(scharnieren, f1)) } : {}),
+    };
+  }
   const ietsEerst = scharnieren.some((s) => !s.module) || ("blokken" in r && losDeksel(r as Beweging).length > 0);
   if ((scharnieren.some((s) => s.module) || lades.some((l) => l.naDeksel)) && ietsEerst) {
     const eerst = Math.min(1, 2 * t);
@@ -73,6 +90,135 @@ export function standBij(r: Pick<Beweging, "scharnieren" | "lades">, t: number):
     lades: Object.fromEntries(lades.map((l) => [l.id, heelUit(l) ? schuif : LADE_OPEN * schuif])),
     deksel: t,
   };
+}
+
+/** 27.31, RP3 (a) (0.9.6): heeft de beweging fasen (een scharnier of een lade met het veld `fase`)? */
+export function heeftFasen(r: Pick<Beweging, "scharnieren" | "lades">): boolean {
+  return (r.scharnieren ?? []).some((s) => s.fase !== undefined) || (r.lades ?? []).some((l) => l.fase !== undefined);
+}
+
+/** RP3 (a): het aantal fasen van de beweging (de hoogste fase; een deel zonder fase hoort bij fase 1). */
+export function aantalFasen(r: Pick<Beweging, "scharnieren" | "lades">): number {
+  return Math.max(1, ...(r.scharnieren ?? []).map((s) => s.fase ?? 1), ...(r.lades ?? []).map((l) => l.fase ?? 1));
+}
+
+/**
+ * 27.31, RP3 (a) (0.9.6, V518): de stand bij schuif t als de beweging fasen heeft: fase k opent in het k-de gelijke deel
+ * van de schuif (ladetoren: eerst de rompen, dan de lades). Binnen één fase geldt de `volgorde` van de scharnieren
+ * (`scharnierHoeken`). `per` (0 … 1 per fase) zet elke fase op een eigen stand (KB5: elke fase apart). Een lade gaat
+ * 60 % uit (LADE_OPEN), of helemaal (`heel`: KB5, de eindstand met alle lades uit).
+ */
+export function standInFasen(r: Pick<Beweging, "scharnieren" | "lades">, t: number, per?: number[], heel = false): Stand {
+  const scharnieren = r.scharnieren ?? [];
+  const lades = r.lades ?? [];
+  const n = aantalFasen(r);
+  const f = (k: number) => per?.[k - 1] ?? Math.min(1, Math.max(0, n * t - (k - 1)));
+  const uit: Record<string, number> = {};
+  for (let k = 1; k <= n; k++) {
+    const lijst = scharnieren.filter((s) => (s.fase ?? 1) === k);
+    for (const [id, h] of Object.entries(scharnierHoeken(lijst, f(k)))) {
+      const s = lijst.find((x) => x.id === id)!;
+      uit[id] = (s.hoek === 0 ? 0 : h / s.hoek) + 0;
+    }
+  }
+  return {
+    open: f(1),
+    lades: Object.fromEntries(lades.map((l) => [l.id, (heel || heelUit(l) ? 1 : LADE_OPEN) * f(l.fase ?? 1)])),
+    deksel: f(1),
+    ...(scharnieren.length ? { scharnieren: uit } : {}),
+  };
+}
+
+/** RP3 (a): de stand waarop een lade onder de schuif Alles open is: helemaal (deksel, dekseltje) of 60 % (LADE_OPEN). */
+export function ladeOpen(l: Ladebeweging): number {
+  return heelUit(l) ? 1 : LADE_OPEN;
+}
+
+/**
+ * 27.31, RP3 (a) (0.9.6, stap D; V577, V581): één schuif van het venster Open en dicht verzetten in een beweging met fasen.
+ * `wat.scharnieren` (0 … 1) speelt de fasen van de scharnieren na elkaar af, in gelijke delen (met ervoor het deksel van
+ * de toren, als het er is); `wat.scharnier` zet één vrij scharnier op zijn eigen stand; `wat.lades` zet een lade
+ * op haar eigen stand. De fasen blijven op orde: gaat een beweging van fase k open, dan staat elke eerdere fase open
+ * (een lade schuift pas als haar romp open is, LO2; de klep pas als het deksel af is, TO2 a); gaat een beweging van
+ * fase k dicht, dan is elke latere fase dicht. Elk scharnier krijgt zijn eigen stand (`scharnieren`), zoals
+ * `standInFasen`; `open` is het deel van de schuif van de scharnieren dat daarbij hoort. Geen DOM.
+ */
+export function zetInFasen(r: Pick<Beweging, "scharnieren" | "lades">, s: Stand, wat: { scharnieren?: number; scharnier?: Record<string, number>; lades?: Record<string, number> }): Stand {
+  const scharnieren = r.scharnieren ?? [];
+  const lades = r.lades ?? [];
+  const klem = (v: number) => Math.min(1, Math.max(0, v));
+  // de stand per scharnier nu: zijn eigen stand, anders die van de schuif (scharnierHoeken)
+  const uitSchuif = scharnierHoeken(scharnieren, s.open);
+  const sch: Record<string, number> = Object.fromEntries(scharnieren.map((x) => [x.id, s.scharnieren?.[x.id] ?? (x.hoek === 0 ? 0 : (uitSchuif[x.id] ?? 0) / x.hoek) + 0]));
+  const lad: Record<string, number> = Object.fromEntries(lades.map((l) => [l.id, s.lades[l.id] ?? 0]));
+  // de fasen met een scharnier, van eerst naar laatst (een recht scharnier volgt zijn ouder en telt mee met zijn fase)
+  const fasen = [...new Set(scharnieren.map((x) => x.fase ?? 1))].sort((a, b) => a - b);
+  // TO2 (a), M10 (stap D, V581): een fase vóór het eerste scharnier met alleen iets dat helemaal af gaat (het deksel van
+  // de toren) is het eerste deel van de schuif van de scharnieren: het deksel gaat zichtbaar omhoog, het springt niet weg
+  const eerste = fasen.length ? fasen[0]! : Infinity;
+  const vooraf = [...new Set(lades.filter((l) => heelUit(l) && (l.fase ?? 1) < eerste).map((l) => l.fase ?? 1))].sort((a, b) => a - b);
+  const delen = [...vooraf, ...fasen];
+  const gezet = new Set<string>();
+  let hoogste = 0;
+  let laagste = Infinity;
+  if (wat.scharnieren !== undefined) {
+    const v = klem(wat.scharnieren);
+    delen.forEach((k, i) => {
+      const f = klem(delen.length * v - i);
+      if (i < vooraf.length) {
+        for (const l of lades.filter((x) => heelUit(x) && (x.fase ?? 1) === k)) {
+          lad[l.id] = f;
+          gezet.add(`l:${l.id}`);
+        }
+        if (f > 0) hoogste = Math.max(hoogste, k);
+        if (f < 1) laagste = Math.min(laagste, k);
+        return;
+      }
+      const lijst = scharnieren.filter((x) => (x.fase ?? 1) === k);
+      for (const [id, h] of Object.entries(scharnierHoeken(lijst, f))) {
+        const x = lijst.find((y) => y.id === id)!;
+        sch[id] = (x.hoek === 0 ? 0 : h / x.hoek) + 0;
+        gezet.add(`s:${id}`);
+      }
+      if (f > 0) hoogste = Math.max(hoogste, k);
+      if (f < 1) laagste = Math.min(laagste, k);
+    });
+  }
+  // RP3 (a), RP4 (stap D, V581): één vrij scharnier apart (een romp van de ladetoren, een zwenkbak, een klep): KB5 keurt
+  // elk scharnier van een fase ook apart (`baandelen`: de eerdere fasen open, de rest dicht). De fasen blijven op orde
+  for (const [id, w] of Object.entries(wat.scharnier ?? {})) {
+    const x = scharnieren.find((y) => y.id === id);
+    if (!x || x.recht) continue;
+    sch[id] = klem(w);
+    gezet.add(`s:${id}`);
+    const k = x.fase ?? 1;
+    if (sch[id]! > 0) hoogste = Math.max(hoogste, k);
+    if (sch[id]! < 1) laagste = Math.min(laagste, k);
+  }
+  for (const [id, w] of Object.entries(wat.lades ?? {})) {
+    const l = lades.find((x) => x.id === id);
+    if (!l) continue;
+    lad[id] = klem(w);
+    gezet.add(`l:${id}`);
+    if (lad[id]! > 0) hoogste = Math.max(hoogste, l.fase ?? 1);
+    if (lad[id]! < ladeOpen(l)) laagste = Math.min(laagste, l.fase ?? 1);
+  }
+  for (const x of scharnieren) {
+    if (gezet.has(`s:${x.id}`)) continue;
+    const k = x.fase ?? 1;
+    if (k > laagste) sch[x.id] = 0;
+    else if (k < hoogste) sch[x.id] = 1;
+  }
+  for (const l of lades) {
+    if (gezet.has(`l:${l.id}`)) continue;
+    const k = l.fase ?? 1;
+    if (k > laagste) lad[l.id] = 0;
+    else if (k < hoogste) lad[l.id] = Math.max(lad[l.id] ?? 0, ladeOpen(l));
+  }
+  // het deel van de schuif van de scharnieren: per fase het verste vrije scharnier
+  const per = delen.map((k, i) => (i < vooraf.length ? Math.max(0, ...lades.filter((l) => heelUit(l) && (l.fase ?? 1) === k).map((l) => lad[l.id] ?? 0)) : Math.max(0, ...scharnieren.filter((x) => (x.fase ?? 1) === k && !x.recht).map((x) => sch[x.id] ?? 0))));
+  const open = fasen.length ? per.reduce((a, b) => a + b, 0) / delen.length : s.open;
+  return { open, lades: lad, deksel: s.deksel, ...(scharnieren.length ? { scharnieren: sch } : {}) };
 }
 
 /** Zachte beweging van het losse deksel (zoals de 3D-weergave). */
@@ -110,7 +256,14 @@ export function dekselMaten(r: Beweging): DekselMaten | null {
   // maat in het xy-vlak) 5 mm boven bak en kraag blijft
   const half = Math.max(deksel.max[0] - deksel.min[0], deksel.max[1] - deksel.min[1]) / 2;
   const optil = Math.max(0, bak.max[1] - deksel.min[1] + 5, bak.max[1] + half + 5 - midden[1]);
-  return { midden, opzij: bak.max[0] - bak.min[0] + 30, hoogte: deksel.max[1] - deksel.min[1], optil };
+  // FP1, LR1, LK1 (0.9.5; herstel na de controle van stap F): een lade met de nieuwe keuzes die naar het deksel toe (+x)
+  // uitschuift (LADE_OPEN): het deksel ligt 10 voorbij haar (de frontplaat en de knop inbegrepen). Het deksel draait om
+  // x = 0, dus zijn linkerrand ligt op opzij − deksel.max[0]. Zonder zo'n lade: zoals vroeger (G22, V455).
+  const reik = (r.lades ?? [])
+    .filter((l) => l.vrijVanDeksel && l.richting[0] > 0.5)
+    .flatMap((l) => r.blokken.filter((b) => l.blokken.includes(b.id)).map((b) => b.max[0] + LADE_OPEN * l.afstand * l.richting[0]));
+  const opzij = Math.max(bak.max[0] - bak.min[0] + 30, ...reik.map((x) => x + 10 + deksel.max[0]));
+  return { midden, opzij, hoogte: deksel.max[1] - deksel.min[1], optil };
 }
 
 /**
@@ -137,35 +290,61 @@ export function dekselMatrix(m: DekselMaten, f: number): Mat {
 export function standMatrices(r: Beweging, stand: Stand): Map<string, Mat> {
   const uit = new Map<string, Mat>();
   const scharnieren = r.scharnieren ?? [];
-  const hoeken = scharnierHoeken(scharnieren, stand.open);
+  const vrij = scharnierHoeken(scharnieren, stand.open);
   for (const [id, f] of Object.entries(stand.scharnieren ?? {})) {
     const s = scharnieren.find((x) => x.id === id);
-    if (s) hoeken[id] = s.hoek * f;
+    if (s) vrij[id] = s.hoek * f;
   }
+  // 27.31, RP3 (c), ZN4 (0.9.6, V518): een recht scharnier heeft altijd min de hoek van zijn ouder (de zwenkbak)
+  const hoeken = rechteHoeken(scharnieren, vrij);
   const perId = new Map(scharnieren.map((s) => [s.id, s]));
   const vanBlok = new Map<string, Scharnier>();
   for (const s of scharnieren) for (const b of s.blokken) vanBlok.set(b, s);
   const ladeVan = new Map<string, { l: Ladebeweging; teken: number }>();
+  const perLade = new Map((r.lades ?? []).map((l) => [l.id, l]));
   for (const l of r.lades ?? []) {
     for (const b of l.blokken) ladeVan.set(b, { l, teken: 1 });
     for (const b of l.tegen ?? []) ladeVan.set(b, { l, teken: -1 });
   }
   const deksel = new Set(losDeksel(r));
   const dm = deksel.size > 0 && stand.deksel > 0 ? dekselMaten(r) : null;
+  // RS5, V617 (0.9.6): blokken met hetzelfde scharnier en dezelfde lade hebben dezelfde matrix: één keer gerekend
+  const gerekend = new Map<string, Mat>();
   for (const b of r.blokken) {
     const id = b.volgt ?? b.id;
+    const zelfde = `${vanBlok.get(id)?.id ?? ""}|${ladeVan.get(id)?.l.id ?? ""}|${ladeVan.get(id)?.teken ?? 0}|${deksel.has(id)}`;
+    const al = gerekend.get(zelfde);
+    if (al) {
+      uit.set(b.id, al);
+      continue;
+    }
     let m: Mat = EENHEID;
     // hoofdstuk 9: eerst het eigen scharnier, dan de ouders (zoals de groepen in de 3D-weergave)
+    const lade = ladeVan.get(id);
+    // 27.31, RP3 (b), LO2 (0.9.6, V518): een lade in een scharnier (de romp van de ladetoren) schuift eerst in de assen
+    // van haar romp (de dichte stand) en draait dan met de romp mee
+    if (lade?.l.inScharnier) {
+      const f = (stand.lades[lade.l.id] ?? 0) * lade.l.afstand * lade.teken;
+      if (f !== 0) m = schuifMat([lade.l.richting[0] * f, lade.l.richting[1] * f, lade.l.richting[2] * f]);
+      // LN2: een lade in een losse bak gaat eerst met de bak mee omhoog, ook in de assen van de romp
+      const bak = lade.l.naBak ? perLade.get(lade.l.naBak) : undefined;
+      const fb = bak ? (stand.lades[bak.id] ?? 0) * bak.afstand : 0;
+      if (bak && fb !== 0) m = matMaal(schuifMat([bak.richting[0] * fb, bak.richting[1] * fb, bak.richting[2] * fb]), m);
+    }
     for (let s = vanBlok.get(id); s; s = s.ouder ? perId.get(s.ouder) : undefined) {
       const h = hoeken[s.id] ?? 0;
       if (h !== 0) m = matMaal(draaiMat(s.punt, s.as, h), m);
     }
-    const lade = ladeVan.get(id);
-    if (lade) {
+    if (lade && !lade.l.inScharnier) {
       const f = (stand.lades[lade.l.id] ?? 0) * lade.l.afstand * lade.teken;
       if (f !== 0) m = matMaal(schuifMat([lade.l.richting[0] * f, lade.l.richting[1] * f, lade.l.richting[2] * f]), m);
+      // LN2, B5 (0.9.5): een lade in een losse bak gaat eerst met de bak mee omhoog
+      const bak = lade.l.naBak ? perLade.get(lade.l.naBak) : undefined;
+      const fb = bak ? (stand.lades[bak.id] ?? 0) * bak.afstand : 0;
+      if (bak && fb !== 0) m = matMaal(schuifMat([bak.richting[0] * fb, bak.richting[1] * fb, bak.richting[2] * fb]), m);
     }
     if (dm && deksel.has(id)) m = matMaal(dekselMatrix(dm, stand.deksel), m);
+    gerekend.set(zelfde, m);
     uit.set(b.id, m);
   }
   return uit;

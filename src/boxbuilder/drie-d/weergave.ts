@@ -5,8 +5,9 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { omhulling, type Blok3D } from "./blokken";
 import { GEEST_NIEUW, GEEST_WEG } from "./kleuren";
 import { type Ladebeweging, type Scharnier, type SleepAs, type Vec3 } from "../kern/ruimte";
-import { maakBoom, zetDekselGroep, zetLadeGroep, zetScharnieren, type Boom } from "./boom";
+import { eigenDoos, maakBoom, zetDekselGroep, zetLadeGroep, zetScharnieren, type Boom } from "./boom";
 import { lusPlat } from "./lus";
+import { raamGeometrie } from "./raam";
 import { GROEP_LUS } from "../kern/modulair/modules";
 import { ZIJDEN6, type Zijde6 } from "../kern/bekleding/vlakken";
 import { vlakkenVan } from "../kern/zicht";
@@ -32,6 +33,11 @@ export interface ZijdePapier {
 export interface Beweging {
   scharnieren?: Scharnier[];
   lades?: Ladebeweging[];
+  /**
+   * H27.25, KT1, KT3 (bouwplan 0.9, 0.9.3): de linten van een klepstop: het punt op de klep (draait mee met het scharnier
+   * `draai`) en het punt op de zijkant, in de dichte stand. 3D tekent het lint als een lijn ertussen.
+   */
+  linten?: { draai: string; klep: Vec3; zijkant: Vec3 }[];
 }
 
 /** H21, SZ1–SZ5: weergave "Scharnieren": grijsbord doorzichtig, stroken in de accentkleur, assen gestippeld. */
@@ -81,6 +87,12 @@ export class Weergave {
   private boven = false;
   private sleep: { blok: Blok3D; as: 0 | 2; start: number; y: number } | null = null;
   private klik: { blok: Blok3D; x: number; y: number; zijde?: number | null; punt?: Vec3 | null } | null = null;
+  /** SG3: het deel waar de greep (het bolletje) bij hoort. */
+  private greepBlok: string | null = null;
+  /** Rooktest (V580): de greep staat in beeld. */
+  get greepInBeeld(): boolean {
+    return this.greep.visible;
+  }
   onKies?: (b: Blok3D, zijde?: number, extra?: { punt: Vec3 | null; alt: boolean; dubbel: boolean }) => void;
   // H27, MU2–MU5: een gereedschap dat een cel aanwijst: het punt onder de muis (in de maten van het ontwerp)
   private wijzen = false;
@@ -131,6 +143,7 @@ export class Weergave {
     doek.addEventListener("pointerdown", this.neer);
     doek.addEventListener("pointermove", this.beweeg);
     doek.addEventListener("pointerup", this.op);
+    doek.addEventListener("pointerleave", this.verlaat);
     doek.addEventListener("dblclick", this.dubbel);
 
     this.waarneming = new ResizeObserver(() => this.pasGrootteAan());
@@ -155,6 +168,8 @@ export class Weergave {
   private openStand = 0;
   /** Bouwplan 0.8.6, B6 (O9): de lussen staand (open doos) en plat (dichte doos). */
   private lusDelen: { deel: THREE.Object3D; plat: boolean }[] = [];
+  /** H27.25, KT1: de linten van de klepstop: de lijn en haar twee ankers (het ene draait mee met de klep). */
+  private lintLijnen: { lijn: THREE.Line; klep: THREE.Object3D; zijkant: THREE.Object3D }[] = [];
   private ladeStand: Record<string, number> = {};
 
   private vlakPerId = new Map<string, THREE.Mesh>();
@@ -341,6 +356,12 @@ export class Weergave {
   toon(blokken: Blok3D[], kleuren: Record<string, string> = {}, beweging?: Beweging, zijden?: Zijdekleuren, scharnierWeergave?: ScharnierWeergave): void {
     this.laatste = { blokken, kleuren, ...(beweging ? { beweging } : {}), ...(zijden ? { zijden } : {}), ...(scharnierWeergave ? { scharnierWeergave } : {}) };
     this.scharnierAan = scharnierWeergave?.aan ?? false;
+    // SG3 (0.9.6, stap D; V580): de greep (het bolletje) hoort bij een pen, lus of lusje onder de muis: is dat deel er niet
+    // meer (een ander ontwerp geopend, het lusje weg), dan is de greep ook weg
+    if (this.greep.visible && !blokken.some((b) => b.id === this.greepBlok && b.sleep)) {
+      this.greep.visible = false;
+      this.greepBlok = null;
+    }
     for (const groep of [this.model, this.deksel]) {
       for (const kind of [...groep.children]) {
         if (kind === this.deksel) continue;
@@ -364,6 +385,7 @@ export class Weergave {
     this.scharnierGroepen = boom.scharnierGroepen;
     this.ladeGroepen = boom.ladeGroepen;
     this.dekselBoom = boom.deksel;
+    this.maakLinten(beweging?.linten ?? []);
 
     // B6 (O9): elke lus van band ook plat (`lusPlat`); `zetLussen` toont de staande of de platte
     this.lusDelen = [];
@@ -380,8 +402,13 @@ export class Weergave {
     // H30, OP7: een plaat met een gat (blokken van één stuk) krijgt één omtrek, zonder naad
     const stukLijnen = metPlat.some((b) => b.stuk !== undefined) ? stukRanden(metPlat) : new Map<string, [Vec3, Vec3][]>();
     for (const b of metPlat) {
-      const maat = new THREE.Vector3(b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]);
-      const geometrie = b.prisma ? Weergave.prisma(b) : new THREE.BoxGeometry(maat.x, maat.y, maat.z);
+      // ZN2 (0.9.6, stap D; V577): een arm van de zwenkniveaus staat schuin: 3D tekent zijn echte doos (`vorm`, AZ7), niet
+      // de omvattende doos. Alleen de armen: elk ander blok met een vorm blijft zoals het was (G22)
+      const echt = eigenDoos(b);
+      const maat = echt ? new THREE.Vector3(...echt.maat) : new THREE.Vector3(b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]);
+      // SI3 (0.9.6, stap D; V581): het bord van een etiketvak met zijn venster (een echt gat), niet als dichte plaat
+      const raam = b.venster && !b.prisma && !echt ? raamGeometrie([maat.x, maat.y, maat.z], b.venster.rand) : null;
+      const geometrie = b.prisma ? Weergave.prisma(b) : (raam?.vlak ?? new THREE.BoxGeometry(maat.x, maat.y, maat.z));
       // Kleur van het papier van de laag; zonder papier grijsbord grijs (H6).
       // B5: een uitzondering (eigen maat) en een vrij onderdeel vallen op
       const basis = b.uitzondering ? 0xd9a441 : b.vrij ? 0x8fb3a0 : (kleuren[b.groep] ?? (b.materiaal === "karton" ? KLEUR_KARTON : KLEUR_PAPIER));
@@ -416,7 +443,7 @@ export class Weergave {
       this.vlakPerId.set(b.id, vlak);
       const lijnen = stukLijnen.get(b.id);
       const rand = new THREE.LineSegments(
-        lijnen ? Weergave.lijnenRond(lijnen, b) : new THREE.EdgesGeometry(geometrie),
+        lijnen ? Weergave.lijnenRond(lijnen, b) : (raam?.rand ?? new THREE.EdgesGeometry(geometrie)),
         new THREE.LineBasicMaterial({ color: KLEUR_RAND }),
       );
       const deel = new THREE.Group();
@@ -427,6 +454,11 @@ export class Weergave {
         (b.min[1] + b.max[1]) / 2,
         (b.min[2] + b.max[2]) / 2,
       );
+      if (echt) {
+        // het midden van de eigen doos in de wereld, en haar draaiing op het deel
+        deel.position.set(...echt.midden);
+        deel.quaternion.copy(echt.draai);
+      }
       // SZ2: een strook volgt zijn plaat
       boom.plaats(b, deel);
       if (lussen.has(b.id) || plat.has(b.id)) this.lusDelen.push({ deel, plat: plat.has(b.id) });
@@ -463,6 +495,7 @@ export class Weergave {
     this.zetDekselStand();
     this.zetOpen(this.openStand);
     for (const [id, f] of Object.entries(this.ladeStand)) this.zetLade(id, f);
+    this.zetAf(this.af);
     this.tekenGrepen();
     this.zetRood(this.rood);
     this.zetGekozen(this.gekozen);
@@ -488,7 +521,7 @@ export class Weergave {
    * Camera zo plaatsen dat het model in beeld past, ook in een smal venster.
    * Met open deksel schuift het kader mee, zodat bak en deksel allebei te zien zijn.
    */
-  private kaderIn(): void {
+  private kaderIn(kijk?: THREE.Vector3): void {
     if (this.kader.straal === 0) return;
     const zacht = this.zacht();
     const midden = this.kader.midden.clone();
@@ -497,7 +530,7 @@ export class Weergave {
     const vfov = THREE.MathUtils.degToRad(this.camera.fov);
     const hfov = 2 * Math.atan(Math.tan(vfov / 2) * this.camera.aspect);
     const afstand = (straal * 1.15) / Math.sin(Math.min(vfov, hfov) / 2);
-    const richting = new THREE.Vector3(1.6, 1.2, 2.2).normalize();
+    const richting = kijk ?? new THREE.Vector3(1.6, 1.2, 2.2).normalize();
     this.controls.target.copy(midden);
     this.camera.position.copy(midden).addScaledVector(richting, afstand);
     this.controls.update();
@@ -554,6 +587,30 @@ export class Weergave {
     }
     this.vraagTeken();
   }
+
+  /**
+   * SG3 (0.9.6, stap D; V581): de greep (het bolletje) hoort bij zijn deel: hij staat op het midden van zijn blok, ook
+   * als dat blok daarna beweegt (een schuif van Open en dicht, Uit elkaar); is het blok er niet meer: weg.
+   */
+  private volgGreep(): void {
+    if (!this.greep.visible || this.greepBlok === null) return;
+    const b = this.blokPerId.get(this.greepBlok);
+    const w = b?.sleep ? this.blokInWereld(b.id, b.sleep.as) : null;
+    if (w) this.greep.position.copy(w.punt);
+    else {
+      this.greep.visible = false;
+      this.greepBlok = null;
+    }
+  }
+
+  /** SG3 (V581): de muis verlaat het doek: de greep hoort bij het deel onder de muis en is dan weg (niet tijdens het slepen). */
+  private verlaat = (): void => {
+    if (this.sluitSleep || !this.greep.visible) return;
+    this.greep.visible = false;
+    this.greepBlok = null;
+    this.renderer.domElement.style.cursor = "";
+    this.vraagTeken();
+  };
 
   /** SG3: midden (wereld) van een blok en de wereldrichting van een as van dat blok (volgt open kleppen). */
   private blokInWereld(id: string, as: 0 | 1 | 2): { punt: THREE.Vector3; richting: THREE.Vector3 } | null {
@@ -648,6 +705,28 @@ export class Weergave {
     if (!x) return;
     zetLadeGroep(x, stand);
     this.vraagTeken();
+  }
+
+  /** TO2 (a), V565 (0.9.6, stap D; V577): de bewegingen (lades) die af zijn: uit beeld en niet aan te klikken. */
+  private af: string[] = [];
+
+  /**
+   * TO2 (a), V565 (0.9.6, stap D; V577): het deksel van de toren (en een dekseltje of een valse bodem) is na zijn fase af:
+   * zodra een latere fase begint, is het uit beeld (de kern: `afInStand`; KB5 telt het dan ook niet meer mee).
+   */
+  zetAf(ids: string[]): void {
+    this.af = ids;
+    const set = new Set(ids);
+    for (const [id, x] of this.ladeGroepen) {
+      x.groep.visible = !set.has(id);
+      if (x.tegen) x.tegen.visible = !set.has(id);
+    }
+    this.vraagTeken();
+  }
+
+  /** De bewegingen die uit beeld zijn (voor de rooktest). */
+  afInBeeld(): string[] {
+    return [...this.ladeGroepen].filter(([, x]) => !x.groep.visible).map(([id]) => id);
   }
 
   /**
@@ -772,7 +851,10 @@ export class Weergave {
       if (!i.object.visible || !(i.object instanceof THREE.Mesh)) continue;
       let o: THREE.Object3D | null = i.object;
       while (o && !this.blokPerId.has(o.name)) o = o.parent;
-      if (o) {
+      // V577: een deel in een groep die af is (het deksel van de toren na zijn fase), is niet aan te klikken
+      let zichtbaar = true;
+      for (let x: THREE.Object3D | null = o; x; x = x.parent) zichtbaar &&= x.visible;
+      if (o && zichtbaar) {
         const index = i.face?.materialIndex;
         const blok = this.blokPerId.get(o.name)!;
         // het punt in de maten van het ontwerp: een deel staat om zijn midden, ook als zijn groep open staat
@@ -815,6 +897,21 @@ export class Weergave {
     const q = deel.localToWorld(p).project(this.camera);
     const r = this.renderer.domElement.getBoundingClientRect();
     return { x: r.left + ((q.x + 1) / 2) * r.width, y: r.top + ((1 - q.y) / 2) * r.height };
+  }
+
+  /**
+   * Rooktest (bouwplan 0.9, 0.9.5, MT56): het midden van een blok in de stand van nu (lades, bak, scharnieren), in de
+   * maten van het ontwerp (mm). Geen blok in beeld: null.
+   */
+  blokMidden(id: string): [number, number, number] | null {
+    let deel: THREE.Object3D | undefined;
+    this.model.traverse((o) => {
+      if (!deel && o.name === id) deel = o;
+    });
+    if (!deel) return null;
+    deel.updateWorldMatrix(true, false);
+    const p = this.model.worldToLocal(new THREE.Vector3().setFromMatrixPosition(deel.matrixWorld));
+    return [p.x, p.y, p.z];
   }
 
   /** H16.4, punt 4: penseel aan of uit. */
@@ -984,6 +1081,7 @@ export class Weergave {
       const b = this.trefSleep(e);
       const w = b?.sleep ? this.blokInWereld(b.id, b.sleep.as) : null;
       this.greep.visible = w !== null;
+      this.greepBlok = w && b ? b.id : null;
       if (w) this.greep.position.copy(w.punt);
       this.renderer.domElement.style.cursor = w ? "grab" : "";
       this.vraagTeken();
@@ -1071,6 +1169,29 @@ export class Weergave {
     this.vraagTeken();
   }
 
+  /**
+   * H27.31, RP1 (0.9.6, stap D; V581): het kader van de camera op deze blokken ("Alleen deze": de delen van één romp),
+   * of (null) weer op het hele model. Wie zelf gedraaid heeft, houdt zijn kijkrichting; de afstand en het midden passen
+   * zich aan, zodat de romp het beeld vult en niet buiten beeld valt.
+   */
+  kaderOp(blokken: Blok3D[] | null): void {
+    const lijst = blokken?.length ? blokken : this.laatste.blokken;
+    if (lijst.length === 0) return;
+    const alles = omhulling(lijst);
+    const midY = (alles.max[1] + alles.min[1]) / 2;
+    if (blokken?.length) this.kader.midden.set((alles.max[0] + alles.min[0]) / 2, midY, (alles.max[2] + alles.min[2]) / 2);
+    else this.kader.midden.set(0, midY, 0);
+    this.kader.straal = 0.5 * Math.hypot(alles.max[0] - alles.min[0], alles.max[1] - alles.min[1], alles.max[2] - alles.min[2]);
+    const kijk = this.camera.position.clone().sub(this.controls.target);
+    this.kaderIn(this.zelfBewogen && kijk.lengthSq() > 0 ? kijk.normalize() : undefined);
+    this.vraagTeken();
+  }
+
+  /** RP1 (V581): het kader van de camera (voor de tests): het midden en de straal. */
+  kaderInfo(): { midden: Vec3; straal: number; doel: Vec3 } {
+    return { midden: this.kader.midden.toArray() as Vec3, straal: this.kader.straal, doel: this.controls.target.toArray() as Vec3 };
+  }
+
   /** Bouwplan 0.8.4, Ctrl+0: Passend. De camera volgt het model weer. */
   passend(): void {
     this.zelfBewogen = false;
@@ -1098,6 +1219,7 @@ export class Weergave {
     doek.removeEventListener("pointerdown", this.neer);
     doek.removeEventListener("pointermove", this.beweeg);
     doek.removeEventListener("pointerup", this.op);
+    doek.removeEventListener("pointerleave", this.verlaat);
     doek.removeEventListener("dblclick", this.dubbel);
     this.toon([]);
     this.renderer.dispose();
@@ -1129,8 +1251,63 @@ export class Weergave {
     if (this.frame === 0 && !this.weg) this.frame = requestAnimationFrame(this.teken);
   }
 
+  /**
+   * H27.25, KT1, KT3: een lint per klepstop. De ankers hangen in de groep van het scharnier (de klep) en in de groep
+   * erboven (de zijkant; een losse bak die omhoog gaat, neemt beide mee). De groepen staan nog dicht (hoek 0).
+   */
+  private maakLinten(linten: NonNullable<Beweging["linten"]>): void {
+    this.lintLijnen = [];
+    if (!linten.length) return;
+    this.model.updateMatrixWorld(true);
+    for (const l of linten) {
+      const groep = this.scharnierGroepen.get(l.draai)?.groep;
+      if (!groep) continue;
+      const anker = (ouder: THREE.Object3D, p: Vec3) => {
+        const a = new THREE.Object3D();
+        a.position.copy(ouder.worldToLocal(this.model.localToWorld(new THREE.Vector3(...p))));
+        ouder.add(a);
+        return a;
+      };
+      const klep = anker(groep, l.klep);
+      const zijkant = anker(groep.parent ?? this.model, l.zijkant);
+      const lijn = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...l.zijkant), new THREE.Vector3(...l.klep)]), new THREE.LineBasicMaterial({ color: KLEUR_SCHARNIER() }));
+      lijn.name = "lint";
+      lijn.renderOrder = 2;
+      this.model.add(lijn);
+      this.lintLijnen.push({ lijn, klep, zijkant });
+    }
+  }
+
+  /** KT1: de linten volgen de klep (vóór elk beeld). */
+  private werkLintenBij(): void {
+    if (!this.lintLijnen.length) return;
+    this.model.updateMatrixWorld(true);
+    const v = new THREE.Vector3();
+    for (const { lijn, klep, zijkant } of this.lintLijnen) {
+      const pos = lijn.geometry.getAttribute("position") as THREE.BufferAttribute;
+      for (const [i, a] of [zijkant, klep].entries()) {
+        this.model.worldToLocal(a.getWorldPosition(v));
+        pos.setXYZ(i, v.x, v.y, v.z);
+      }
+      pos.needsUpdate = true;
+      lijn.geometry.computeBoundingSphere();
+    }
+  }
+
+  /** Rooktest (bouwplan 0.9, 0.9.3, MT56): het aantal linten van klepstoppen in beeld en hun lengte (mm). */
+  lintenInBeeld(): number[] {
+    this.werkLintenBij();
+    const v = new THREE.Vector3();
+    const w = new THREE.Vector3();
+    return this.lintLijnen.map(({ lijn }) => {
+      const pos = lijn.geometry.getAttribute("position") as THREE.BufferAttribute;
+      return Math.round(v.fromBufferAttribute(pos, 0).distanceTo(w.fromBufferAttribute(pos, 1)) * 10) / 10;
+    });
+  }
+
   private teken = (): void => {
     this.frame = 0;
+    this.werkLintenBij();
     let bezig = false;
     if (this.dekselOpen !== this.dekselDoel) {
       bezig = true;
@@ -1144,6 +1321,7 @@ export class Weergave {
     }
     // met demping blijft de camera nog even uitlopen; update() meldt dat
     if (this.controls.update()) bezig = true;
+    this.volgGreep();
     this.renderer.render(this.scene, this.camera);
     this.onTeken?.();
     if (bezig) this.vraagTeken();

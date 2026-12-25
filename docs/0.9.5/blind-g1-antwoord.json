@@ -1,0 +1,396 @@
+{
+ "beelden": [
+  {
+   "bestand": "beeld-001.png",
+   "doen": "Laat de beklede plaat TB1 recht van boven in de bak zakken, tussen de wanden MB1 en achter/langs WB1, boven de open vakopening.",
+   "tekens": "18b; oranje contour om TB1; rechte oranje pijl omlaag (verplaatsen); dunne oranje streepjeslijnen op de hoeken; codes TB1, MB1, WB1, MA1; blauw papier buiten, gestippeld papier binnen; kubus V linksvoor, B boven.",
+   "onduidelijk": "Hoe diep TB1 zakt en waarop hij rust is niet te zien; geen maat, geen lijmteken. De twee grijze rechtopstaande strookjes bij de wanden hebben geen code (lusjes of linten?). De opening zit rechts en niet aan de voorkant V."
+  },
+  {
+   "bestand": "beeld-002.png",
+   "doen": "Bij de open voorkant de smalle staande flap van bekleding P1 aan de voorkant van de rechterwand B om de kopse kant naar binnen vouwen, tegen de binnenkant van B.",
+   "tekens": "4e; oog (doorzichtig getekend); code P1, A, B, B, C; oranje contour om de flap; oranje streep-punt-vouwlijn op de staande hoek; gebogen vouwpijl naar links/binnen; loep 2:1; streepjeslijnen onderaan; kubus B boven, V rechtsvoor.",
+   "onduidelijk": "De flap aan de linkerwand B lijkt al om te zijn of nog te moeten; dat zegt het beeld niet. De streepjes- en golflijnen onderin (papier onder de voorrand) zijn niet uitgelegd. Geen lijm- of wrijfteken, dus onduidelijk of de flap nu geplakt wordt."
+  },
+  {
+   "bestand": "beeld-003.png",
+   "doen": "Stap 20a: schuif de beklede lade (LZ1, LV1, met daarin de losse bak MA1/MB1/MC1) in de opening onder strook WB1, in de korte rechterkant van de bak A/B/C met tussenbodem TB1.",
+   "tekens": "Oranje contour om de lade, rechte oranje pijl naar linksachter (verplaatsen), oranje cijfer 1, oranje streeplijnen rond de opening. Codes A, B, C, TB1, WB1, MA1, MB1, MC1, LZ1, LV1. Kubus: V linksvoor, B boven. Blauw papier buiten, gestippeld papier binnen.",
+   "onduidelijk": "Het oranje cijfer 1 staat los op de lade, zonder cirkel zoals in de legenda: ladenummer of volgorde? Er is geen 2. Ladecodes (LZ1, LV1) en bakcodes (MA1, MB1, MC1) staan door elkaar; dat er een losse bak in de lade zit moet ik afleiden. De half verborgen ronde uitsparing achter de pijl is moeilijk te lezen. De lade gaat in de zijkant, niet in de voorkant V."
+  },
+  {
+   "bestand": "beeld-004.png",
+   "doen": "Niets te doen; dit lijkt het eindbeeld: kast met twee laden (LF1, LF2) half open, bovenin een open bak met bodem TB1, en ernaast een losse lage bak of deksel met F, G en H.",
+   "tekens": "39b; codes C, B, TB1, WB1, LZ1, LZ2, LB2, LF1, LF2, F, G, H; twee ronde knoppen; geen pijlen, geen oranje; kubus V linksvoor, B boven.",
+   "onduidelijk": "Geen handeling zichtbaar. Onduidelijk of de bak F/G/H een losse bak is of een deksel die omgekeerd ligt. De aanwijslijnen van LZ2 en LZ1 rechts lopen door elkaar: de lijn van LZ1 loopt vlak langs de tekst LZ2."
+  },
+  {
+   "bestand": "beeld-005.png",
+   "doen": "Proef: frontplaat LF1 tegen de voorkant van de onderste lade houden, in de onderste opening van het kastje, en controleren of hij past.",
+   "tekens": "13a; vinkje in cirkel (proef); oranje contour om LF1; codes LG1 (2x), LF1, C; stippels = papier; blauw = papier; kubus V linksvoor, B boven.",
+   "onduidelijk": "Er is geen pijl en geen maat: ik zie niet wat ik precies moet controleren (speling, gelijk met de rand?). De lade achter LF1 is niet te zien; dat het een ladefront is, leid ik af."
+  },
+  {
+   "bestand": "beeld-006.png",
+   "doen": "Stap 5b: plak papier P14 tegen de binnenkant (achterkant) van de voorstrook WB1, boven de opening aan de voorkant; beweeg het van binnen uit de bak naar voren.",
+   "tekens": "Oranje contour om P14, rechte oranje pijl naar linksvoor, codes P14, WB1, A, B, C. Kubus V linksvoor, B boven. Blauw buiten, gestippeld binnen. Donkere bovenkant van WB1: afgesneden getekend.",
+   "onduidelijk": "WB1 is alleen als een smalle doorgesneden rand te zien, dus de strook waarop ik plak staat er bijna niet. Het oogsymbool voor weggelaten delen ontbreekt. Letter A staat op het vlak van P14 terwijl die bij de bodem lijkt te horen. Geen lijm- of wrijfsymbool en geen maat."
+  },
+  {
+   "bestand": "beeld-007.png",
+   "doen": "Wrijf het bekledingspapier P5 aan de binnenkant vast tegen de twee tegenover elkaar liggende wanden C, met het vouwbeen.",
+   "tekens": "4f; oog (doorzichtig getekend); vouwbeenteken; twee oranje zigzagpijlen (een verticaal, een schuin langs de wand); oranje contour om de twee papierflappen; codes A, B, C (2x), P5; kale grijze strook boven het papier; kubus V rechts, B boven.",
+   "onduidelijk": "De code A staat op de voorste papierflap, terwijl A de bodem lijkt te zijn en de bodem zelf geen code heeft. De voorste wand C is afgesneden, waardoor het papier los in de lucht lijkt te staan. Geen maat voor de kale strook boven het papier."
+  },
+  {
+   "bestand": "beeld-008.png",
+   "doen": "Frontplaat LF1 recht naar achteren tegen de met lijm ingesmeerde voorkant van lade LV1 plakken (lade zit onderin het kastje), aanwrijven en 24 uur onder gewicht laten drogen.",
+   "tekens": "13c; klok met gewicht 24 u; wrijfteken; oranje contour om LF1; oranje pijl naar achteren; groene arcering = lijm op LV1; oranje streepjes = richtlijnen; codes LV1, LG1 (2x), LF1, C; kubus V/B.",
+   "onduidelijk": "Hoe leg je gewicht op een staand front: kastje op zijn rug leggen? Dat staat er niet. Geen maat voor de plaats van LF1 ten opzichte van de randen."
+  },
+  {
+   "bestand": "beeld-009.png",
+   "doen": "Stap 13b: breng lijm aan op de hele voorkant van de onderste lade (LV1), die in de kast zit. De frontplaat LF1 ligt klaar om er daarna op te komen.",
+   "tekens": "Kwast (lijm aanbrengen), groene arcering op LV1 met dunne oranje rand, codes LV1, LF1, LG1 (2x), C. Kubus V linksvoor, B boven.",
+   "onduidelijk": "LF1 staat los rechts voor de kast zonder pijl; dat die op LV1 komt moet ik afleiden. LG1 staat op twee platen (bovenop en in het midden), het is niet duidelijk of dat twee gelijke delen zijn."
+  },
+  {
+   "bestand": "beeld-010.png",
+   "doen": "Proef: houd of zet de frontplaat LF1 voor de opening onder WB1 en controleer of hij past.",
+   "tekens": "23a; vinkje in cirkel (proef); oranje contour om LF1; codes TB1, B (2x), C, WB1, LF1; kubus V linksvoor, B boven.",
+   "onduidelijk": "Niet te zien waarop ik moet letten: geen maat voor de speling en geen pijl. Of LF1 al vastzit aan de lade is niet te zien. De front ligt aan de rechterkant, niet aan zijde V."
+  },
+  {
+   "bestand": "beeld-011.png",
+   "doen": "Een klein plat stukje (lusje of lipje) aan de onderrand, midden op ladefront LV1 aan de rechterkant van de doos, op zijn plaats brengen en de plaats nameten.",
+   "tekens": "27b; meetlat met vinkje (meet na); oranje pijl naar het kleine stukje; oranje contour om het stukje en een dunne oranje (deels gestreepte) contour om LV1; codes MC1, MB1 (2x), TB1, WB1, LV1; twee grijze staande strookjes bij de wanden MB1; kubus V/B.",
+   "onduidelijk": "Er staat 'meet na' maar geen maat. Het kleine stukje heeft geen code. De twee grijze strookjes bij MB1 hebben geen code of uitleg (lint? karton?). Onduidelijk of ik LV1, het stukje of beide beweeg, en of er een lade achter zit."
+  },
+  {
+   "bestand": "beeld-012.png",
+   "doen": "Stap 14a: zet de knop op de voorkant van frontplaat LF1 van de lade, op 107 mm van de linkerkant en 24,8 mm vanaf de onderkant.",
+   "tekens": "Oranje contour om de knop, oranje pijl naar een kruisje op LF1, maten 107 en 24,8, codes LF1, LZ1 (2x), LV1, LB1, label 'knop'. Kubus V linksvoor, B boven.",
+   "onduidelijk": "Hoe de knop vast komt (gat prikken, schroef, lijm) staat er niet: geen symbool. De maatlijn van 107 stopt net voor het kruisje; ik neem aan dat het tot het hart is. 24,8 is met een liniaal lastig af te zetten."
+  },
+  {
+   "bestand": "beeld-013.png",
+   "doen": "Wrijf de flap van het bekledingspapier P5 vast tegen de binnenkant van wand B. De andere flappen, voor de wanden C, liggen nog plat op de bodem.",
+   "tekens": "4d; oog; vouwbeenteken; oranje zigzagpijl op en neer op wand B; oranje lijn langs de bovenrand van het papier; grijze teksten 'op C' op twee flappen; codes A, B, C (2x), P5; gestreepte doorzichtige strook; kubus V rechts, B boven.",
+   "onduidelijk": "De doorzichtige gestreepte strook schuin over het beeld is lastig te plaatsen (waarschijnlijk de weggesneden voorste wand C). De flappen 'op C' liggen over elkaar in het midden; welke bij welke wand C hoort moet ik afleiden. De smalle hoekstroken op B zijn niet benoemd."
+  },
+  {
+   "bestand": "beeld-014.png",
+   "doen": "Bekleding P1 onderaan de open lange zijde om de rand naar binnen vouwen: eerst de onderflap omhoog/naar binnen (1 en 2), dan de volgende flap (3) bij de hoek; ook de staande flap achteraan vouwt naar binnen.",
+   "tekens": "3e; oog (doorzichtig); oranje cijfers 1, 2, 3 met gebogen pijlen; nog een gebogen pijl zonder cijfer linksachter; oranje contouren en streep-punt-vouwlijnen; streepjesflap = stand voor het vouwen; zigzag-breuklijn links; codes C (2x), P1; kubus alleen B, V ligt achter.",
+   "onduidelijk": "Moeilijk te lezen: de pijlen 1 en 2 wijzen bijna naar dezelfde flap, het verschil is niet te zien. De pijl linksachter heeft geen nummer. De breuklijn (zigzag) staat niet in de legenda. Twee losse blauwe driehoekjes op de tafel rechts zijn onverklaard. Het lijkt of de doos geen bodem heeft of op zijn kant ligt."
+  },
+  {
+   "bestand": "beeld-015.png",
+   "doen": "Stap 5c: vouw de voorste helft van papier P14 om de vouwlijn, onderlangs, naar de achterkant van de plaat en wrijf aan met het vouwbeen. Doe dit twee keer.",
+   "tekens": "Oog (doorzichtig getekend), x 2, aanwrijfsymbool, oranje gebogen vouwpijl, oranje vouwlijn langs de voorrand, oranje contour om P14, grijze streepjes: plaats van de flap voor het vouwen. Kubus V linksvoor, B boven.",
+   "onduidelijk": "Of de flap over de bovenkant of onder de plaat door gaat is niet zeker: de pijl buigt onderlangs en eindigt boven op het vlak, en is niet gestreept, terwijl een pijl achter het vel langs volgens de legenda gestreept is. Het karton onder P14 heeft geen code. Dat er lijm op de flap moet is hier niet te zien."
+  },
+  {
+   "bestand": "beeld-016.png",
+   "doen": "Schuif het lusje van buiten naar de wand LV1 (rechtsvoor) van de lade, naar de plek onder/midden op die wand, waarschijnlijk door een sleuf.",
+   "tekens": "21b; oranje pijl schuin naar LV1 (verplaatsen); oranje contour om 'lusje'; loep 3:1; codes LV1 (2x), LZ1 (2x), LB1; streepjeslijn om de voorste LV1; kubus V linksvoor, B boven.",
+   "onduidelijk": "In LV1 is geen sleuf of plaatsmerk te zien, ook niet in de loep; ik weet niet of het lusje door de wand gaat, ertegen of eronder. Geen maat en geen lijmteken. LV1 heeft gestreepte randen zonder oogteken. LV1 staat rechts en niet aan zijde V."
+  },
+  {
+   "bestand": "beeld-017.png",
+   "doen": "Het losse bakje (MA1, MB1, MC1, met twee halfronde uitsparingen) recht naar beneden in het linkerachtervak van lade 2 zetten, achter tussenschot LS2.",
+   "tekens": "23a; oranje pijl omlaag met cijfer 1; oranje contour om het bakje; oranje streepjes = plaats waar het komt en richtlijnen; codes MC1 (2x), MB1 (2x), MA1, LS2, LV2 (2x), LB2, LZ2; kubus V/B.",
+   "onduidelijk": "Cijfer 1 zonder cirkel en zonder een 2. De tafelhoek en V in de kubus doen de lange wand LV2 vooraan zijn. Niet te zien of het bakje los blijft of gelijmd wordt (geen lijm getekend)."
+  },
+  {
+   "bestand": "beeld-018.png",
+   "doen": "Stap 27a: schuif de lade (LZ1, LV1, met daarin losse bak MA2/MC2/MB2) onder WB1 door in de opening rechts van de bak MA1/MB1/MC1 met tussenbodem TB1.",
+   "tekens": "Oranje contour om de lade, rechte oranje pijl naar linksachter, oranje cijfer 1, oranje streeplijnen rond de opening. Codes MA1, MB1 (2x), MC1, TB1, WB1, MA2, MB2, MC2, LZ1 (2x), LV1 (2x). Lipje aan de voorkant van LV1. Kubus V linksvoor, B boven.",
+   "onduidelijk": "Cijfer 1 zonder cirkel: ladenummer of volgorde? Twee grijze staande strookjes in de bovenbak hebben geen code. Lange, kruisende aanwijslijnen; MC2 en LZ1 wijzen bijna naar dezelfde plek, bij de ronde uitsparing. Het lipje op LV1 heeft geen naam."
+  },
+  {
+   "bestand": "beeld-019.png",
+   "doen": "Lijm de frontplaat LF1 tegen de voorkant van de lade (LV1), onder in de kast; druk aan en laat 24 uur onder gewicht drogen.",
+   "tekens": "25c; klok met gewicht 24 u; vouwbeenteken; oranje contour om LF1; oranje pijl naar de kast; groene arcering (lijm) op LV1; oranje streepjeslijnen; codes WB1, LG1, TB1, B, C (2x), LF1, LV1; kubus V linksvoor, B boven.",
+   "onduidelijk": "De aanwijslijn van LV1 eindigt op de oranje front, op bijna hetzelfde punt als die van LF1, niet op het groene lijmvlak. De lijn van LG1 loopt dwars over de kast en over de zijwand. Hoe ik gewicht op een staande front zet, is niet te zien."
+  },
+  {
+   "bestand": "beeld-020.png",
+   "doen": "Tussenschot LS2, met omgezette flappen aan beide uiteinden, recht omlaag in lade 2 zetten, tussen de twee wanden LV2 op bodem LB2, op 67,5 mm van wand LZ2 links.",
+   "tekens": "19a; oranje pijl omlaag; oranje contour om LS2 met flappen; maat 67,5 met maatpijl; oranje streepjes = richtlijnen; codes LS2, LZ2 (2x), LV2 (2x), LB2; kubus V/B.",
+   "onduidelijk": "De maat 67,5 begint en eindigt schijnbaar midden op de bodem of wand; het is niet scherp te zien of hij vanaf de binnenkant van LZ2 tot de linker- of rechterkant van LS2 loopt. Geen lijm te zien, terwijl de flappen wel op plakken wijzen."
+  },
+  {
+   "bestand": "beeld-021.png",
+   "doen": "Stap 11a: neem de kartonnen frontplaat LF1 en zet hem rechtop op de tafel.",
+   "tekens": "Oranje contour om LF1, rechte oranje pijl naar beneden, grijs vlak = kaal grijsbord. Kubus V linksvoor, B boven.",
+   "onduidelijk": "Er is geen ander deel of doel te zien: waarom moet LF1 rechtop staan en wat doe ik ermee? De pijl wijst alleen op de bovenrand. Geen maat of symbool."
+  },
+  {
+   "bestand": "beeld-022.png",
+   "doen": "Laat de beklede plaat TB1 van boven in de kast zakken, tussen de wanden C en achter WB1, boven het bovenste vak.",
+   "tekens": "12b; oranje contour om TB1; oranje pijl omlaag; oranje streepjeslijnen op de hoeken; codes TB1, WB1, A, LG1, C; kubus V linksvoor, B boven.",
+   "onduidelijk": "De aanwijslijn van LG1 eindigt bij de rand van TB1/WB1 en niet zichtbaar op een tussenplank, dus ik weet niet zeker welk deel LG1 is. Hoe diep TB1 zakt en waarop hij rust staat er niet."
+  },
+  {
+   "bestand": "beeld-023.png",
+   "doen": "Lade 1 (LB1, LV1, LZ1) van voren in de onderste opening van het kastje schuiven, onder de legger LG1, op bodem A.",
+   "tekens": "10a; oranje pijl naar achteren met cijfer 1; oranje contour om de hele lade; oranje streepjes = opening/plaats; codes LZ1 (2x), LV1 (2x), LB1, LG1 (2x), C (2x), A; kubus V/B.",
+   "onduidelijk": "Cijfer 1 zonder cirkel en zonder 2. LG1 staat zowel op de bovenplaat als op de legger; dat zijn dus twee delen met dezelfde code."
+  },
+  {
+   "bestand": "beeld-024.png",
+   "doen": "Stap 10c: vouw de twee zijstukken van het buitenpapier P2 om de achterhoeken (bij MC1) naar voren, tegen de twee wanden MB1. Voorbij MB1 steekt aan de voorste kant nog een stuk papier uit.",
+   "tekens": "Oog (doorzichtig getekend), twee oranje gebogen vouwpijlen, twee oranje streep-punt-vouwlijnen op de hoeken van MC1, lichtblauwe streepjesvlakken: papier voor het vouwen. Codes MB1, P2, MC1, MA1, WB1. Kubus V linksvoor, B boven.",
+   "onduidelijk": "Het papier loopt aan de voorste wand een heel stuk door voorbij de hoek, aan de andere kant maar een smalle strook; wat daarmee moet staat hier niet. MB1 staat op het blauwe papier en P2 op de andere kant, zodat het lijkt of het verschillende delen zijn. Geen lijm- of wrijfsymbool. Kleine driehoekjes bij de achterhoeken zijn niet benoemd."
+  },
+  {
+   "bestand": "beeld-025.png",
+   "doen": "Laat de complete binnenbak (MA2, MB2, MC2, met twee halfronde vingeruitsparingen) recht omlaag in de lade (LB1, LZ1, LV1) zakken.",
+   "tekens": "26a; oranje contour om de hele binnenbak; oranje pijl omlaag; oranje streepjeslijnen op de hoeken; codes MA2, MB2 (2x), MC2 (2x), LZ1 (2x), LV1 (2x), LB1; grijs lusje aan LV1; kubus V linksvoor, B boven.",
+   "onduidelijk": "De aanwijslijn van LB1 loopt over de binnenbak en eindigt op of vlak bij de wand/onderrand daarvan, niet duidelijk op de bodem. De pijl ligt op de bodem van MA2. Niet aangegeven of de bak los blijft of gelijmd wordt. Het lusje heeft hier geen code."
+  },
+  {
+   "bestand": "beeld-026.png",
+   "doen": "De twee smalle staande flappen van binnenbekleding P5 op de wand B in de hoeken aanwrijven: achter op wand C en voor op de (afgesneden) wand C.",
+   "tekens": "4e; wrijfteken; twee oranje zigzag-dubbelpijlen; oranje contour om de flappen; codes P5, A, B, C (2x); lichte tekst 'op C' (2x) op de papiervlakken; afgesneden voorwand met donkere bovenkant; kubus B boven, V rechtsvoor.",
+   "onduidelijk": "'op C' staat op papier dat op de bodem A ligt; ik neem aan dat die flappen straks omhoog op C komen, maar dat wordt niet uitgelegd in de legenda. De lijnen op de bodem (twee schuine, twee evenwijdige) lijken naden, maar zijn niet benoemd. De twee evenwijdige lijnen in het midden lopen dwars over A. De voorste flap lijkt in de lucht te hangen doordat de wand is afgesneden."
+  },
+  {
+   "bestand": "beeld-027.png",
+   "doen": "Stap 38a: controleer (proef) of de bovenste lade met front LF3 goed past in de kast, boven LF2 en LF1.",
+   "tekens": "Vinkje in cirkel (proef), oranje contour om LF3, codes LF1, LF2, LF3, K3 (boven), K4 (zijkant). Linnen met weefsel op de kast, blauwe fronten, lipjes op LF1 en LF2. Kubus: B boven, V rechts.",
+   "onduidelijk": "Er is geen pijl, dus wat ik precies moet controleren (schuiven, passen, speling) is niet duidelijk. De kubus zegt dat V rechts is, dus de laden zitten aan een zijkant. LF3 heeft geen zichtbaar lipje en LF1 en LF2 wel. De lijn van LF2 loopt over LF3 heen."
+  },
+  {
+   "bestand": "beeld-028.png",
+   "doen": "Sla de papierrand P19 om de onderrand van strook WB1 (boven de open vakopening) om, volgens de gebogen pijl, en wrijf hem vast.",
+   "tekens": "13c; oog; vouwbeenteken; gebogen oranje pijl; oranje lijn langs de onderkant van WB1; codes P19, WB1, MB1 (2x), MC1, MA1; twee grijze staande strookjes; kubus V linksvoor, B boven.",
+   "onduidelijk": "De richting van de vouw is niet duidelijk: de pijl begint onder en eindigt op de buitenkant van WB1, dus van binnen naar buiten of andersom kan ik niet zien. Er is geen streep-punt-vouwlijn. Het oogteken staat er, maar ik zie geen deel dat doorzichtig getekend is. De grijze strookjes hebben geen code."
+  },
+  {
+   "bestand": "beeld-029.png",
+   "doen": "Bij de smalle strook/plaat, bekleed met P6, de flappen aan beide korte uiteinden om de rand naar binnen vouwen en aanwrijven.",
+   "tekens": "12e; oog (doorzichtig) en wrijfteken; oranje gebogen vouwpijlen links (3) en rechts (2); oranje streep-punt-vouwlijnen; gestreepte flappen = stand voor het vouwen; code P6; kubus V/B.",
+   "onduidelijk": "Het deel in het midden heeft geen code: ik weet niet welk karton dit is. De pijlen hebben geen volgorde, en links staan er drie voor schijnbaar één flap. De kleine hoekjes bij de uiteinden (oranje streepjes) zijn te klein om te lezen; een loep ontbreekt."
+  },
+  {
+   "bestand": "beeld-030.png",
+   "doen": "Stap 19a: laat de losse bak MA1/MB1/MC1 (met twee ronde grepen in de MB1-wanden) recht naar beneden in de lade LB1/LV1/LZ1 zakken.",
+   "tekens": "Oranje contour om de losse bak, rechte oranje pijl omlaag, dunne oranje streeplijnen op de hoeken als richtlijn. Codes MA1, MB1 (2x), MC1 (2x), LV1 (2x), LZ1, LB1. Kubus V linksvoor, B boven.",
+   "onduidelijk": "In de lade zijn links en rechts korte lijntjes te zien (strookjes of een steun?) zonder code; waarop de bak rust is niet te zien."
+  },
+  {
+   "bestand": "beeld-031.png",
+   "doen": "Snijd de vier hoeken van het papier P6 schuin af, rond de frontplaat LF1, op 4,24 mm van de hoek van het karton.",
+   "tekens": "12c; mes (snijden); oranje contour om P6; dunne streepjeslijnen van het karton eronder; loep 7:1 met maat 4,24; codes P6, LF1; kubus V linksvoor, B boven.",
+   "onduidelijk": "De maat 4,24 is verticaal getekend tussen de kartonhoek en een punt op de snijlijn; ik zou de afstand haaks op de schuine snede verwachten. 4,24 mm is niet op een liniaal af te lezen. De schuine sneden zijn deels dun zwart in plaats van oranje, terwijl dat juist de snijlijnen zijn. Ik zie de papierkant, dus het karton LF1 ligt erachter; snijden kan beter vanaf de kartonkant."
+  },
+  {
+   "bestand": "beeld-032.png",
+   "doen": "Het lusje aan de onderrand, in het midden van ladefront LF1, naar achteren onder/achter het front schuiven, zodat een stukje blijft uitsteken.",
+   "tekens": "24b; oranje pijl naar linksachter (naar de lade toe); oranje contour om het lusje; loep 3:1; tekst 'lusje'; codes LV1, ST2, LZ1 (2x), LB1, LF1; kubus V/B.",
+   "onduidelijk": "Geen maat voor hoe ver het lusje uitsteekt en geen maat voor het midden. De pijl loopt over het vlak van LF1, waardoor het lijkt of het lusje op de buitenkant komt. Geen lijmteken. LF1 staat aan de rechterkant, niet aan de V-kant van de kubus."
+  },
+  {
+   "bestand": "beeld-033.png",
+   "doen": "Stap 9d: lijm de smalle strook WB1 aan de open kant tussen de twee wanden MB1, van boven naar beneden, zo dat de onderkant 27,5 mm boven de onderkant blijft.",
+   "tekens": "Kwast (lijm), oranje contour om WB1, rechte oranje pijl omlaag, oranje streepjes op de wandrand, groene lijmstrook op de rand van de achterste MB1, loep 2:1 met maat 27,5. Codes MA1, MB1 (2x), MC1, WB1. Kaal karton. Kubus V linksvoor, B boven.",
+   "onduidelijk": "De loep bedekt de punt van de pijl en een deel van de plaats waar WB1 komt. De maat loopt van de onderkant van de wand tot het begin van de oranje streeplijn; dat dit de onderkant van WB1 is moet ik afleiden. De groene lijm is heel klein en alleen aan een kant te zien."
+  },
+  {
+   "bestand": "beeld-034.png",
+   "doen": "Proef: controleer of de lade met front LF1 onder in de kast past of loopt; de kast heeft al een linnen kap K3 erop.",
+   "tekens": "31a; vinkje in cirkel (proef); oranje contour om LF1; codes K3, LG1 (2x), LF1, C; linnen weefsel op K3; kubus V linksvoor, B boven.",
+   "onduidelijk": "Er is geen schuifpijl, dus ik weet niet of ik de lade moet schuiven of alleen de front moet passen. De onderste LG1-lijn wijst op een vlak direct boven de front; dat zou ook de ladebodem kunnen zijn. Twee delen met dezelfde code LG1 zonder a/b. Geen maat voor de speling."
+  },
+  {
+   "bestand": "beeld-035.png",
+   "doen": "De twee leggers LG1 (bovenplaat en tussenlegger) in de kast op hun plaats aandrukken/aanwrijven en 10 minuten onder gewicht laten drogen.",
+   "tekens": "6b; klok met gewicht 10 min; wrijfteken; oranje zigzag-dubbelpijl op de bovenste LG1; oranje contour om beide LG1; codes LG1 (2x), C (2x), A; kubus V/B.",
+   "onduidelijk": "De wrijfpijl staat alleen op de bovenste legger; hoe ik de onderste aandruk of verzwaar is niet te zien. Geen maat voor de hoogte van de tussenlegger."
+  },
+  {
+   "bestand": "beeld-036.png",
+   "doen": "Stap 15c: druk de twee steunstroken ST2 aan tegen de binnenkant van de korte wanden LV1 op de bodem LB1, bovenkant op 20,5 mm; laat daarna 24 uur drogen onder gewicht.",
+   "tekens": "Klok met gewicht 24 u, aanwrijfsymbool, oranje contour om beide ST2, oranje zigzagpijl (aandrukken, wrijven), loep 2:1 met maat 20,5. Codes ST2 (2x), LV1 (2x), LZ1 (2x), LB1. Voorste wanden afgesneden met donkere bovenkant. Kubus: alleen B, V ligt achter.",
+   "onduidelijk": "De zigzagpijl staat midden op de bodem LB1 en niet op de stroken ST2: wat moet ik aandrukken? De maat 20,5 begint in de loep bij de afgesneden rand; het is niet zeker of dit vanaf de bodem of vanaf de onderkant van de lade is. De korte omgezette stukjes aan de einden van ST2 zijn niet uitgelegd."
+  },
+  {
+   "bestand": "beeld-037.png",
+   "doen": "Snijd in de front LF1 van de lade een sleufje van 6 mm lang, op 60 mm van de rechterrand.",
+   "tekens": "24a; mes; oranje contour om LF1; loep 5:1 met oranje streepjeslijn (snijlijn) en maat 6; maat 60 vanaf de rechterrand; codes LV1, ST2, LZ1 (2x), LB1, LF1; kubus V linksvoor, B boven.",
+   "onduidelijk": "De hoogte van de sleuf is niet gegeven (midden?). Niet duidelijk of 60 tot het begin of tot het midden van de sleuf loopt. De breedte van de sleuf ontbreekt. De loep bedekt een hoek van de lade."
+  },
+  {
+   "bestand": "beeld-038.png",
+   "doen": "Geen handeling: eindbeeld. De doos met bak TB1 bovenin, de lade (LF1, LZ1) met binnenbakje (MA1, MC1) half uit de voorkant onder WB1 getrokken, en het deksel (F, G, H) ernaast op tafel.",
+   "tekens": "29b; geen oranje, geen pijlen; codes C, B (2x), TB1, WB1, MC1, MA1, LZ1, LF1, H (2x), G (2x), F; klein lusje op LF1; blauw en gestippeld papier; kubus V/B.",
+   "onduidelijk": "Er staat geen teken voor 'klaar', dus ik weet niet zeker of ik iets moet doen. F/G/H ligt als open bak; dat het het deksel is, leid ik af. De lade komt aan de rechterkant uit, terwijl de kubus V links zet."
+  },
+  {
+   "bestand": "beeld-039.png",
+   "doen": "Stap 6a: laat de legplaten LG1 (twee stuks) recht naar beneden in de bak A/C zakken.",
+   "tekens": "Oranje contour om twee platen LG1, een oranje pijl omlaag, dunne oranje streeplijnen op de hoeken. Codes LG1 (2x), A, C (2x). Voorkant open. Kubus V linksvoor, B boven.",
+   "onduidelijk": "Op welke hoogte de platen komen en waarop ze rusten is niet te zien: geen maat en geen steunen. Er is een pijl voor twee platen; de volgorde of afstand tussen beide staat er niet. Geen lijmsymbool: los of vast?"
+  },
+  {
+   "bestand": "beeld-040.png",
+   "doen": "Breng lijm aan op de voorkant van de lade, LV1, onder WB1. De front LF1 staat nog los (achter de doos) klaar.",
+   "tekens": "23b; kwast (lijm); groene arcering op LV1; oranje/bruine streepjeslijn vlak binnen de rand van het lijmvlak; codes LF1, LV1, WB1, TB1, B (2x), C; kubus V linksvoor, B boven.",
+   "onduidelijk": "De streepjeslijn binnen het lijmvlak is niet uitgelegd: is het de omtrek van LF1 of de grens van de lijm? De arcering loopt buiten die lijn door tot de rand, dus ik weet niet of ik de rand vrij moet laten. LF1 staat links achter de doos en is grotendeels verborgen, wat verwarrend is."
+  },
+  {
+   "bestand": "beeld-041.png",
+   "doen": "De wand B met zijn bekleding opklappen van plat naar rechtop langs de lange kant van bodem A, en de smalle strook aan het eind om de hoek naar binnen vouwen.",
+   "tekens": "4d; oog (doorzichtig); twee gebogen oranje pijlen; oranje contour bovenrand B; oranje streep-punt-vouwlijnen links en rechts; gestreepte stand voor het vouwen; tekst 'strook'; codes A, B (2x), C; kubus alleen B, V ligt achter.",
+   "onduidelijk": "Het gestreepte vlak (stand ervoor) is een verlengstuk van wand C, dus B wordt om de staande hoek met C gedraaid en niet uit de tafel omhoog; de pijlen maken dat niet meteen duidelijk. Het is niet te zien of 'strook' de papierflap is of een los deel, en of die nu al wordt geplakt. Geen bekledingscode."
+  },
+  {
+   "bestand": "beeld-042.png",
+   "doen": "Stap 24c: plak de einden van het lusje tegen de binnenkant van de ladewand LV1, achter frontplaat LF1, en wrijf het aan.",
+   "tekens": "Aanwrijfsymbool, kwast (lijm), oranje contour om het lusje, loep 2:1. Codes lusje, LF1, LV1 (2x), LZ1 (2x), LB1. Kubus: alleen B, V ligt achter, dus je kijkt van achteren.",
+   "onduidelijk": "Geen maat voor de plaats van het lusje (midden, hoogte). Het lusje bestaat uit twee grijze vakjes boven elkaar; of dat twee einden zijn die door een gleuf naar binnen komen is niet te zien. De donkere strook onderaan bij LV1 heeft geen code. Geen groene arcering waar lijm komt."
+  },
+  {
+   "bestand": "beeld-043.png",
+   "doen": "Niets te doen; eindbeeld van de kast met drie laden half open (LF1, LF2, LF3) en de klep K3 achter opengeklapt.",
+   "tekens": "39b; codes K3, LG1, LZ1, LZ2, LZ3, LB3, LF1, LF2, LF3, C; drie grijze lusjes op de fronten; linnen scharnierstrook; geen pijlen; kubus V linksvoor, B boven.",
+   "onduidelijk": "Geen handeling zichtbaar. De lusjes zijn plat getekend en liggen bij LF2 en LF3 over de naad tussen de laden; de code LF2 staat naast in plaats van boven het lusje. De linnen strook en de achterkant/onderplaat hebben geen code."
+  },
+  {
+   "bestand": "beeld-044.png",
+   "doen": "Geen handeling: eindbeeld. Kastje (B, C, LG1) op klapomslag K1-K3-K4, omslag open naar achteren, drie laden (LZ1, LZ2, LZ3) naar links uitgetrokken.",
+   "tekens": "40b; geen oranje, geen pijlen; codes LF3, LV3, LZ3 (2x), LB3, LZ2, LZ1, LG1, B, C, K1, K3, K4; bruine linnen stroken over de scharnieren; kubus V/B.",
+   "onduidelijk": "K2 (de rug, vermoedelijk achter de kast) is niet benoemd. De laden gaan aan de linkerachterkant open, niet aan de V-kant van de kubus. Geen teken dat dit het eindresultaat is of dat ik iets moet proberen."
+  },
+  {
+   "bestand": "beeld-045.png",
+   "doen": "Stap 5b: leg papier P14 met een helft precies op plaat LG1; de andere helft (omslag) blijft voor uitsteken. Doe dit twee keer.",
+   "tekens": "x 2, oranje contour, rechte oranje pijl omlaag, codes P14 en LG1, woord 'omslag', dubbele grijze streepjeslijn = latere vouw. Gestippeld papier. Kubus V linksvoor, B boven.",
+   "onduidelijk": "P14 en LG1 staan op hetzelfde vlak, LG1 is alleen als dunne rand onder het papier te zien. De oranje contour loopt alleen om de helft op LG1, terwijl het hele vel P14 beweegt. Geen lijmsymbool."
+  },
+  {
+   "bestand": "beeld-046.png",
+   "doen": "Snijd de vier hoeken van het papier P9 schuin af, rond de frontplaat LF1, op 5,66 mm van de kartonhoek.",
+   "tekens": "24c; mes; oranje contour om P9; streepjeslijnen van het karton eronder; loep 5:1 met maat 5,66; codes P9, LF1; kubus V linksvoor, B boven.",
+   "onduidelijk": "De maat 5,66 staat verticaal en niet haaks op de schuine snede; zo weet ik niet zeker hoe ik hem moet uitzetten. 5,66 is niet praktisch af te meten. De schuine sneden zelf zijn dun zwart, niet oranje. Het karton ligt achter het papier, dus ik zie niet waar ik meet."
+  },
+  {
+   "bestand": "beeld-047.png",
+   "doen": "Binnenbekleding P5, voorgevouwen met opstaande delen, recht omlaag in de doos laten zakken tot op bodem A en tegen de wanden B en C.",
+   "tekens": "4b; oranje pijl omlaag; oranje contour- en vouwlijnen op P5; lichte tekst 'op B', 'op C' (2x); codes P5, A, B, C (2x); kubus B boven, V rechtsvoor; gestippeld papier.",
+   "onduidelijk": "De vorm van P5 is verwarrend: het lijkt een tent of dak en ik kan niet goed zien welk vlak de bodem wordt en welke flappen omhoog gaan. 'op B'/'op C' staan niet in de legenda. De oranje lijnen kruisen elkaar in het midden en lijken deels vouwen en deels randen. Geen lijm getekend."
+  },
+  {
+   "bestand": "beeld-048.png",
+   "doen": "Stap 3e: vouw de smalle strook van buitenpapier P1 bij de voorste hoek van wand C om de hoek, naar de open kant van de bak.",
+   "tekens": "Oog (doorzichtig getekend), oranje gebogen vouwpijl, oranje streep-punt-vouwlijn op de hoek, oranje contour om de strook, loep 3:1. Codes P1, A, B, C (2x). Kubus: B boven, V rechts.",
+   "onduidelijk": "Of de strook alleen om de hoek gaat of helemaal om de kartonrand naar binnen is niet zeker: de pijl krult naar links terug en de strook is al in de opening getekend. Het oog staat er, maar ik zie geen duidelijk doorzichtig deel. Het lange stuk papier rechts steekt nog los uit; daarover staat niets."
+  },
+  {
+   "bestand": "beeld-049.png",
+   "doen": "Proef: controleer of de bovenste front LF2 past boven LF1 en onder/tegen de bovenplaat LG1.",
+   "tekens": "27a; vinkje in cirkel; oranje contour om LF2; codes LG1, LF2, LF1, C; ronde knop op LF1; kubus V linksvoor, B boven.",
+   "onduidelijk": "Geen schuifpijl en geen maat voor de speling; niet duidelijk of LF2 al aan de lade vastzit. LF2 heeft nog geen knop, LF1 wel."
+  },
+  {
+   "bestand": "beeld-050.png",
+   "doen": "Drie platen LG1 één voor één (of als stapel) recht omlaag in de kast laten zakken, tussen de wanden B en C, boven bodem A.",
+   "tekens": "6a; oranje pijl omlaag; oranje contour om drie platen; oranje streepjes = richtlijnen; codes LG1 (3x), A, B, C (2x); rechterwand C afgesneden (donkere bovenkant); kubus V/B.",
+   "onduidelijk": "Er staat niet op welke hoogte de leggers komen (geen maat) en waar ze op rusten: steunen zijn niet te zien. Volgorde van de drie niet genummerd. Eén pijl voor drie platen."
+  },
+  {
+   "bestand": "beeld-051.png",
+   "doen": "Stap 33b: overzicht van het resultaat: de bovenbak (MB1/MC1/TB1/WB1) met half uitgeschoven lade (LZ1/LV1, bak MA2/MC2) staat boven of in de doos B/C met schot SK, met het deksel K3 open.",
+   "tekens": "Geen oranje, geen pijlen. Codes MC1, MB1 (2x), TB1, WB1, LZ1 (2x), MA2, MC2, LV1, B (2x), C (2x), SK, K1, K3. Linnen aan de buitenkant van het omslag, blauw buitenpapier, gestippeld binnenpapier. Kubus V linksvoor, B boven.",
+   "onduidelijk": "Geen pijl, contour of symbool, dus er is geen handeling te lezen: is dit een eindbeeld of moet de bak erin of eruit? De bovenbak lijkt te zweven boven de doos. De twee grijze strookjes en het lipje hebben geen code. De aanwijslijnen van LZ1 en MC2 eindigen op dezelfde plek."
+  },
+  {
+   "bestand": "beeld-052.png",
+   "doen": "Laat de complete bak (TB1, MB1, MC1, WB1, met twee staande strookjes) recht omlaag in de linkerhelft van de doos zakken, tegen wand C; de klep K3 staat open.",
+   "tekens": "32a; oranje contour om de hele binnenbak en de twee strookjes; oranje pijl omlaag; oranje streepjeslijnen op de hoeken; codes K3, MB1 (2x), WB1, TB1, MC1, B (2x), C (2x), K1; kubus V rechts, B boven.",
+   "onduidelijk": "De twee staande strookjes hebben geen code; waarschijnlijk trekklusjes. Niet duidelijk of de bak los blijft of gelijmd wordt. De lijn van K1 loopt dwars over de hele doos. In de doos zijn onder de bak kleine stukjes van andere randen zichtbaar die niet benoemd zijn."
+  },
+  {
+   "bestand": "beeld-053.png",
+   "doen": "Twee steunstroken ST2 (met omgezette korte flappen) recht omlaag in lade 1 zetten, elk tegen de binnenkant van een wand LV1, op de ingesmeerde strook onderaan.",
+   "tekens": "15b; twee oranje pijlen omlaag; oranje contour om beide ST2; groene arcering = lijm onder op LV1; oranje streepjes = richtlijnen; codes ST2 (2x), LV1 (2x), LZ1 (2x), LB1; kubus alleen B, V ligt achter/onder.",
+   "onduidelijk": "De lijm bij de rechter LV1 is niet te zien (zit achter de wand). De rechterpijl wijst over de buitenkant van LV1, alsof de strook buiten komt. De flapjes aan de uiteinden zijn niet uitgelegd en daar is geen lijm getekend."
+  },
+  {
+   "bestand": "beeld-054.png",
+   "doen": "Stap 10a: schuif plaat LG1 van voren naar achteren in de bak A/B/C, onder de strook WB1 door.",
+   "tekens": "Oranje contour om LG1, rechte oranje pijl naar rechtsachter, dunne oranje streeplijnen als richtlijn langs de wanden C. Codes LG1, WB1, A, B, C (2x). Rechterwand C laag afgesneden met donkere bovenkant. Kubus V linksvoor, B boven.",
+   "onduidelijk": "WB1 is als een zwevende smalle strook getekend (afgesneden), moeilijk te begrijpen. Op welke hoogte LG1 komt en waarop hij rust is niet te zien: geen maat en geen steunen. Het oogsymbool ontbreekt terwijl er wel wanden afgesneden zijn. Los of gelijmd staat er niet."
+  },
+  {
+   "bestand": "beeld-055.png",
+   "doen": "Snijd de vier hoeken van het papier P5 schuin af rond het karton LF1, op 2,12 mm van de kartonhoek.",
+   "tekens": "16c; mes; oranje contour om P5; loep 10:1 met maat 2,12; codes P5, LF1; grijs karton op blauw papier; streepjeslijnen; kubus met alleen B (V ligt achter).",
+   "onduidelijk": "De maat 2,12 staat in de loep midden op het karton en niet tussen de kartonhoek en de snijlijn; in de loep raakt de snijlijn bijna de kartonhoek, dus het lijkt of er geen afstand is. De streepjeslijnen liggen iets verschoven ten opzichte van het karton en ik weet niet wat ze zijn. 2,12 is niet af te meten."
+  },
+  {
+   "bestand": "beeld-056.png",
+   "doen": "Lade 2 (LB2, LV2, LZ2, met tussenschot LS2 en bakje MA1/MB1/MC1) van voren in de bovenste opening van het kastje schuiven, boven lade 1 met front LF1.",
+   "tekens": "24a; oranje pijl naar achteren met cijfer 1; oranje contour om de lade; oranje streepjes = plaats van de opening; codes LG1 (2x), MB1, MC1, MA1, LS2, LV2 (2x), LB2, LZ2, LF1, C; kubus V/B.",
+   "onduidelijk": "Cijfer 1 zonder cirkel en zonder 2. De lijn van LV2 loopt door het cijfer 1. Veel lijnen en codes door elkaar; de aanwijslijn van MB1 eindigt in een druk stuk met oranje."
+  },
+  {
+   "bestand": "beeld-057.png",
+   "doen": "Stap 3d: vouw het papier om de hoek tegen wand C aan, zoals de pijl wijst. De smalle strook aan het eind steekt dan om de volgende hoek, langs de open kant.",
+   "tekens": "Oog (doorzichtig getekend), oranje gebogen vouwpijl, oranje streep-punt-vouwlijn op de hoek, lichtblauw streepjesvlak: papier voor het vouwen, label 'strook', zigzag-breeklijn rechts in het papier. Codes A, B, C (2x). Kubus: B boven, V rechts.",
+   "onduidelijk": "De zigzag-breeklijn (papier afgebroken getekend) staat niet in de legenda. Twee losse blauwe driehoekjes links op de tafel zijn niet uitgelegd, waarschijnlijk resten van het papier voor het vouwen. Het papier zelf heeft geen P-code. Geen lijm- of wrijfsymbool."
+  },
+  {
+   "bestand": "beeld-058.png",
+   "doen": "Niets te doen; eindbeeld van de kast met twee laden half open (LF1, LF2 met knoppen), in de bovenste lade een binnenbak links (MA1, MC1) en een tussenschot LS2.",
+   "tekens": "29b; codes LG1, C, LF1, LF2, LZ1, LZ2, LB2, LS2, MC1, MA1; twee ronde knoppen; geen pijlen; kubus V linksvoor, B boven.",
+   "onduidelijk": "Geen handeling zichtbaar. Links in de lade is niet goed te zien wat MC1 en wat de ladewand is, en er steekt een klein ongenoemd randje boven de front uit."
+  },
+  {
+   "bestand": "beeld-059.png",
+   "doen": "Twee steunstroken ST1 (met omgezette korte flappen) recht omlaag in het bovenvak zetten, elk tegen de binnenkant van een zijwand C, op de lijmstrook onderaan net boven LG1.",
+   "tekens": "11b; twee oranje pijlen omlaag; oranje contour om beide ST1; groene arcering = lijm onder op C; oranje streepjes = richtlijnen; codes ST1 (2x), WB1, C (2x), B, LG1, A; kubus V/B.",
+   "onduidelijk": "De lijm op de rechterwand C is niet te zien en de rechterpijl wijst over de buitenkant van C. Lijm is niet getekend voor de flapjes aan de uiteinden."
+  },
+  {
+   "bestand": "beeld-060.png",
+   "doen": "Stap 27c: proef: schuif de lade met voorkant LV1 onder WB1 heen en weer en controleer of hij soepel loopt.",
+   "tekens": "Vinkje in cirkel (proef), oranje dubbele pijl (heen en terug schuiven), oranje contour om LV1. Codes MC1, MB1 (2x), TB1, WB1, MA2, MC2, LZ1 (2x), LV1. Kubus V linksvoor, B boven.",
+   "onduidelijk": "Alleen de voorkant LV1 heeft een oranje contour, terwijl de hele lade beweegt. De pijl bedekt het lipje op LV1. Lijnen van MC2, MB1 en LZ1 kruisen elkaar. De twee grijze strookjes hebben geen code."
+  }
+ ],
+ "nodig": [
+  {
+   "bestand": "nodig-1.png",
+   "gelezen": "Lijst met benodigdheden: lijm en kwast, gewicht en een mal van 207,5 × 47,5 (strook grijsbord, uit de rest). Droogtijd: 10 minuten onder gewicht.",
+   "tekens": "Kop NODIG, kop Hulpmiddelen, maat 207,5 × 47,5, klok met gewicht.",
+   "onduidelijk": "Waarvoor de mal dient en hoe dik hij moet zijn staat er niet; ook staat 'mm' er niet bij."
+  },
+  {
+   "bestand": "nodig-2.png",
+   "gelezen": "Lijst met benodigdheden: hulpmiddelen lijm en kwast, en gewicht. Het werkstuk 24 uur onder gewicht laten drogen en intussen verdergaan met Lade 1.",
+   "tekens": "Kop NODIG, tussenkop Hulpmiddelen; klok met gewicht; cursieve tekst '24 uur'.",
+   "onduidelijk": "Er staan geen delen of materialen in de lijst, alleen hulpmiddelen; bij welke stap of welk deel dit hoort staat er niet."
+  },
+  {
+   "bestand": "nodig-3.png",
+   "gelezen": "Lijst met benodigdheden voor losse bak 1. Karton: MA1 bodem 1x 112 x 143, MB1 lange wand 2x 116 x 50,5, MC1 korte wand 1x 143 x 50,5, WB1 wandstrook boven de lade 1x 143 x 23. Hulpmiddelen: lijm en kwast, winkelhaak, gewicht. Droogtijd 10 minuten onder gewicht.",
+   "tekens": "Grijze rechthoeken op schaal 1:5 met schaalstreep van 50 mm, klok met gewicht (drogen), codes MA1, MB1, MC1, WB1, maten in mm.",
+   "onduidelijk": "De 'lange wand' MB1 is 116 mm en de 'korte wand' MC1 is 143 mm: de namen lijken verwisseld, want lang is korter dan kort. '1 1x' en '1 2x' achter elkaar leest verwarrend (baknummer en aantal). De dikte van het karton staat er niet bij."
+  },
+  {
+   "bestand": "vel-1.png",
+   "gelezen": "Snijplan: snijd uit een A4-vel grijsbord van 2 mm (vel 4 van 8) de delen LG1a (209,5 × 151,5), LV1a, LV1b en LV2a (elk 208 × 46). Dwars snijden op 151,5, 197,5, 243,5 en 289,5 vanaf de bovenrand, daarna in de breedte op 209,5 (LG1a) en 208 (LV-delen).",
+   "tekens": "Blauwe snijlijnen, grijs vlak = karton, zwarte rand = vel; maten vanaf linker- en bovenrand; controleblok met x/y en 'één snee'-regels; schaal 1:1,9; pagina 38 van 57.",
+   "onduidelijk": "Bij LG1a moet er maar 0,5 mm van de vel-breedte af (210 naar 209,5); dat is nauwelijks te snijden en in de tekening bijna niet te zien. Langs de linker- en bovenrand staat ook een blauwe snijlijn terwijl die op de velrand (0) ligt. De snijvolgorde staat er niet. De letters a en b achter de codes worden niet uitgelegd."
+  },
+  {
+   "bestand": "vel-2.png",
+   "gelezen": "Snijplan voor grijsbord 3 mm, vel 8 van 8 (A4, 210 × 297): linksboven LF2 van 50 × 214 en direct ernaast LF1 van 49,5 × 214 snijden. Eerst nameten; bruikbare rest is 110,5 × 297.",
+   "tekens": "Blauwe lijnen = snijlijn; grijs vlak = karton; maten vanaf linkerrand 50 en 99,5, vanaf bovenrand 214; stukmaten 50, 49,5, 214; controleblok: LF2 x 0 y 0, LF1 x 50 y 0, 'x 50 is één snee'; schaal 1:1,9.",
+   "onduidelijk": "De snijlijn is ook over de linker- en bovenrand van het vel getekend; onduidelijk of ik daar moet bijsnijden of dat de velrand goed is. Maat 214 staat twee keer aan dezelfde snede. LF1 en LF2 verschillen maar 0,5 mm: makkelijk te verwisselen."
+  }
+ ]
+}

@@ -21,5 +21,8 @@ export default defineConfig({
     // Release 0.8.1: de computer van GitHub (windows-latest) is drie tot vijf keer trager dan lokaal. Een test van
     // 1 tot 1,5 s lokaal haalde daar de standaardgrens van 5 s niet (vijf tests, alle een tijdgrens, geen fout).
     testTimeout: 20000,
+    // Bouwplan 0.9, RS5, V617 (ronde 0.9.5, versie 0.9.6, stap F): een groter geheugen voor korte waarden. Een beeldmodel maakt
+    // veel kleine objecten; met de standaard (16 MB) kost het opruimen ruim een tiende van de tijd.
+    execArgv: ["--max-semi-space-size=64"],
   },
 });

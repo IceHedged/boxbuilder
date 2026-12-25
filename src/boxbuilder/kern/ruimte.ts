@@ -1,4 +1,5 @@
 // Delen als blokken in de ruimte, voor 3D en de isometrische tekeningen (zonder Three.js, zonder DOM).
+import type { LusjeMaat } from "./bouwstenen/lade";
 import type { Schotgreep } from "./bouwstenen/vakindeling";
 
 // Assen: x = lengte, y = omhoog, z = breedte (−z = rugkant). Oorsprong: midden onder de doos. Alle maten in mm.
@@ -44,6 +45,12 @@ export interface Blok3D {
    * 3D en de beelden tekenen ze zonder naad (kern/stuk.ts). Zonder `stuk`: elk blok is zijn eigen plaat (zoals vóór 0.8.6).
    */
   stuk?: string;
+  /**
+   * H27.31, SI3 (0.9.6, stap D; V581): dit bord (van een etiketvak) heeft een venster: een rechthoekig gat `rand` binnen
+   * de omtrek van zijn twee grote maten. Alleen 3D tekent het gat; elke controle (botsing, baan, buitenmaat) rekent met
+   * het dichte bord (strenger). Ontbreekt = een dicht blok (elk blok van vóór 0.9.6, G22).
+   */
+  venster?: { rand: number };
 }
 
 /** AZ7: affiene matrix (3 × 4, rij voor rij): [r00 r01 r02 tx, r10 r11 r12 ty, r20 r21 r22 tz]. */
@@ -75,7 +82,8 @@ export function matPunt(m: Mat, p: Vec3): Vec3 {
 }
 
 export function matRichting(m: Mat, p: Vec3): Vec3 {
-  return [0, 1, 2].map((r) => m[r * 4]! * p[0] + m[r * 4 + 1]! * p[1] + m[r * 4 + 2]! * p[2]) as Vec3;
+  // RS5, V617 (0.9.6): zonder tussenlijst; dezelfde som in dezelfde volgorde (G15)
+  return [m[0] * p[0] + m[1] * p[1] + m[2] * p[2], m[4] * p[0] + m[5] * p[1] + m[6] * p[2], m[8] * p[0] + m[9] * p[1] + m[10] * p[2]];
 }
 
 export function schuifMat(d: Vec3): Mat {
@@ -125,6 +133,8 @@ function hoekenEigen(v: Pick<Vorm, "min" | "max" | "prisma">): Vec3[] {
 /** AZ7: de hoekpunten van een blok in de wereld. */
 export function hoekenVan(b: Blok3D): Vec3[] {
   const v = vormVan(b);
+  // (RS5, V617: een blok zonder draaiing staat al in de wereld; `+ 0` maakt van −0 een 0, zoals de matrix)
+  if (v.matrix === EENHEID) return hoekenEigen(v).map((p): Vec3 => [p[0] + 0, p[1] + 0, p[2] + 0]);
   return hoekenEigen(v).map((p) => matPunt(v.matrix, p));
 }
 
@@ -283,6 +293,37 @@ export interface Scharnier {
   volgorde: number;
   /** MR29, KP7 (bouwplan 0.8.6): de klep van een module: zij opent na het deksel of de kast van de basisdoos. */
   module?: true;
+  /**
+   * 27.31, RP3 (a) (0.9.6, V518): de fase van openen (1 = eerst); de fasen openen na elkaar, in gelijke delen van de
+   * schuif; binnen één fase geldt `volgorde`. Ontbreekt op elk scharnier en elke lade = de code van vóór 0.9.6 (G22).
+   */
+  fase?: number;
+  /**
+   * 27.31, RP3 (c), ZN4 (0.9.6, V518, V530): een scharnier met een ouder waarvan de hoek altijd min de hoek van de ouder
+   * is: het deel blijft recht (de zwenkbak op zijn arm; een arm aan de bak draait zo weer met de eerste arm mee). Het
+   * veld `hoek` en de stand van dit scharnier tellen dan niet. Ontbreekt = een vrij scharnier (G22).
+   */
+  recht?: true;
+}
+
+/**
+ * 27.31, RP3 (c) (0.9.6, V518): de hoeken met de rechte scharnieren ingevuld: de hoek van een scharnier met `recht` is
+ * min de hoek van zijn ouder (ouders eerst). Zonder rechte scharnieren: hetzelfde object (G22).
+ */
+export function rechteHoeken(scharnieren: readonly Scharnier[], hoeken: Record<string, number>): Record<string, number> {
+  if (!scharnieren.some((s) => s.recht)) return hoeken;
+  const perId = new Map(scharnieren.map((s) => [s.id, s]));
+  const uit: Record<string, number> = { ...hoeken };
+  const klaar = new Set<string>();
+  const zet = (s: Scharnier, diepte = 0): number => {
+    if (klaar.has(s.id) || diepte > scharnieren.length) return uit[s.id] ?? 0;
+    klaar.add(s.id);
+    const ouder = s.recht && s.ouder ? perId.get(s.ouder) : undefined;
+    if (ouder) uit[s.id] = -zet(ouder, diepte + 1) + 0;
+    return uit[s.id] ?? 0;
+  };
+  for (const s of scharnieren) zet(s);
+  return uit;
 }
 
 /** Een lade die uitschuift langs een richting. */
@@ -297,8 +338,28 @@ export interface Ladebeweging {
   botsing?: boolean;
   /** GP1 (bouwplan 0.8.6): een lade met een andere greep (halve maan, knop) heeft geen lusje. */
   zonderLusje?: true;
+  /** LO1, V623 (0.9.6): in de ladetoren: de maten van het korte lusje (`kortLusje`). Ontbreekt = LT5 (elke andere doos, G22). */
+  lusje?: LusjeMaat;
   /** MR29, KP2 (bouwplan 0.8.6): een dekseltje: het gaat helemaal omhoog, na het deksel of de kast van de basisdoos. */
   naDeksel?: true;
+  /**
+   * LN2, V445, V457 (bouwplan 0.9, 0.9.5): een lade in een losse bak: de id van de beweging van de bak (`bak.<pad>`);
+   * de lade schuift pas als de bak boven is (volgorde 2). Ontbreekt = geen.
+   */
+  naBak?: string;
+  /**
+   * FP1, LR1, LK1 (0.9.5; herstel na de controle van stap F): een lade met een frontplaat, een ruimte of in een LK-groep:
+   * het losse deksel ligt in de eindstand buiten haar baan (`dekselMaten`). Ontbreekt = zoals vóór 0.9.5 (G22, V455).
+   */
+  vrijVanDeksel?: true;
+  /** 27.31, RP3 (a) (0.9.6, V518): de fase van openen, zoals `Scharnier.fase`. */
+  fase?: number;
+  /**
+   * 27.31, RP3 (b), LO2 (0.9.6, V518): de id van het scharnier waarin deze lade zit (de romp van de ladetoren): de lade
+   * schuift eerst in de assen van haar romp (`richting` in de dichte stand) en draait dan met de romp mee. Haar blokken
+   * staan ook in dat scharnier (KB1: elk blok in ten hoogste één scharnier). Ontbreekt = geen.
+   */
+  inScharnier?: string;
 }
 
 /**
@@ -325,7 +386,8 @@ export function scharnierHoeken(scharnieren: Scharnier[], open: number): Record<
  */
 export function blokkenInStand(blokken: Blok3D[], scharnieren: Scharnier[], open: number): Blok3D[] {
   if (open === 0 || scharnieren.length === 0) return blokken;
-  const hoeken = scharnierHoeken(scharnieren, open);
+  // RP3 (c): een recht scharnier volgt zijn ouder
+  const hoeken = rechteHoeken(scharnieren, scharnierHoeken(scharnieren, open));
   const perId = new Map(scharnieren.map((s) => [s.id, s]));
   const vanBlok = new Map<string, Scharnier>();
   for (const s of scharnieren) for (const b of s.blokken) vanBlok.set(b, s);

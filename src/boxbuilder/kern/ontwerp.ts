@@ -1,6 +1,7 @@
 // H9.1: opgeslagen gegevens van een ontwerp (deel dat de rekenkern nodig heeft).
 // Alle maten in mm.
 import type { Modulair } from "./modulair/boom";
+import type { Voorwerp } from "./bouwstenen/uitsnede";
 
 export type Binnenbodem = "karton" | "papier";
 export type ParameterStatus = "afgeleid" | "vastgezet";
@@ -70,6 +71,10 @@ export interface Vak {
   aandeel: number;
   /** H12.3 punt 6: vastgezette netto vakmaat. */
   vastMm?: number;
+  /** H27.27, VM1 (0.9.4, V377): een voorwerp uit de voorwerpenlijst (een kopie van de maten, IZ5); ontbreekt = geen. */
+  voorwerp?: Voorwerp;
+  /** VM1, VM2, V389: de cel neemt de maat van het voorwerp (aan of uit); ontbreekt = uit. */
+  voorwerpMaat?: boolean;
 }
 export interface Rij {
   aandeel: number;
@@ -274,6 +279,13 @@ export interface Ontwerp {
   ladesApart?: boolean;
   /** N35 (plan 0.6.1): bakkentoren: "Bekleed alle bakken" uit = elke bak eigen vlakken (bak1.buiten …). */
   bakkenApart?: boolean;
+  /**
+   * H27.23, LP1 (bouwplan 0.9, 0.9.2): de looprichting die de gebruiker per deel vastzette: de sleutel is `karton:<code>`
+   * of het id van het papierdeel (`<laag>:<naam>`); ontbreekt = de keuze van de app (V304: karton vrij).
+   */
+  looprichting?: Record<string, "x" | "y" | "vrij">;
+  /** H27.23, TG2, V308 (bouwplan 0.9, 0.9.2): de kale kanten (vlak-id, H15.2) waar de gebruiker "Tegenkasjeren" koos. */
+  tegenkasjeren?: string[];
   /** H24, GB2 (vanaf 0.6): de gekozen formaten grijsbord; ontbreekt = A5 en A4. */
   grijsbord?: {
     formaten?: { naam: string; breedte: number; hoogte: number; looprichting?: "lang" | "kort"; voorraad?: number }[];

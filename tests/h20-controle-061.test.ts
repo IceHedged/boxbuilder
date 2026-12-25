@@ -86,7 +86,9 @@ function controle(naam: string, o: Ontwerp): Uitslag[] {
     if (!x) continue;
     const u = tekst(st.uitleg).toLowerCase();
     const heeftSchotten = x.soort === "schotten" || onderdelen.some((d) => d.gastheer?.id === x.id) || (o.template === "d6" && x.id === "romp");
-    if ((/schot/.test(u) && !heeftSchotten) || (/lusje/.test(u) && x.soort !== "lade")) tx = false;
+    // H27.25, LI2 (0.9.3): een valse bodem en een losse wand hebben een lusje van lint (een blok "lusjeLint.…")
+    const lusjeLint = x.blokken.some((id) => id.startsWith("lusjeLint."));
+    if ((/schot/.test(u) && !heeftSchotten) || (/lusje/.test(u) && x.soort !== "lade" && !lusjeLint)) tx = false;
   }
   uit.push(tx ? "✓" : "✗ tekst");
   // 7. linnen stroken op de pagina Linnen (geen scharnierstrook bij een ander papier)
@@ -120,7 +122,8 @@ function controle(naam: string, o: Ontwerp): Uitslag[] {
     uit.push(kraag.optie.delen.length === 1 && u.vouwlijnen.length > 1 && u.contour.length > 8 ? "✓" : "✗ kraag");
   }
   // 11. vrij boetseren: maten in stuklijst en tekeningen = maten in 3D (het vrij-bestand is na Doorvoeren geëxporteerd)
-  uit.push(/vrij/.test(naam) ? (s.karton.find((d) => d.code === "RA")?.breedte === 35 ? "✓" : "✗ vrij") : "n.v.t.");
+  // (MT55, V423: de kaart modulair-vrijeVorm is geen vrij boetseren)
+  uit.push(/vrij/.test(naam) && !naam.startsWith("modulair-") ? (s.karton.find((d) => d.code === "RA")?.breedte === 35 ? "✓" : "✗ vrij") : "n.v.t.");
   return uit;
 }
 

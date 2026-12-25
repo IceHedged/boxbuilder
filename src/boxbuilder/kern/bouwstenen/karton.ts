@@ -1,5 +1,6 @@
 // Gedeelde typen en hulpfuncties van de bouwstenen (H11). Geen DOM, geen bijwerkingen.
 import { rondKarton, type Afronding } from "../afronden";
+import type { Vorm } from "./vorm";
 
 export interface Rechthoek {
   lengte: number;
@@ -42,6 +43,11 @@ export interface Plaat extends Karton {
    * "Achterkant lade" als het front met de halve maan een eigen code heeft (LH). Zonder: de naam van de code.
    */
   naam?: string;
+  /**
+   * H27.23, DI4 (bouwplan 0.9, 0.9.2): de eigen dikte van dit deel (een module of drager met een eigen dikte). Zonder:
+   * t van het ontwerp; de stuklijst neemt haar over (`Stukregel.dikte`, E6).
+   */
+  dikte?: number;
 }
 
 /**
@@ -55,9 +61,17 @@ export interface Gat {
   b: number;
   /**
    * DT4, N54 (bouwplan 0.8.6, stap J): het gat van een deurtje: aan de scharnierzijde (x klein = links, zoals van
-   * buiten gezien) heeft het papier geen flap; het linnen ligt daar (OP6: "papier insnijden").
+   * buiten gezien) heeft het papier geen flap; het linnen ligt daar (OP6: "papier insnijden"). H27.25, VL1: ook onder of
+   * boven (de valklep; y klein = onder).
    */
-  zonderFlap?: "links" | "rechts";
+  zonderFlap?: "links" | "rechts" | "onder" | "boven";
+  /**
+   * H27.27, VV1, VV5 (0.9.4, V377): de vorm van een vrij gat; x, y, l en b blijven de omvattende rechthoek (OP5).
+   * Ontbreekt = een rechthoek (OP4, G22).
+   */
+  vorm?: Vorm;
+  /** VV2: de echte snijlijn (punten op de plaat, in de coördinaten van x en y); ontbreekt = de rechthoek. */
+  omtrek?: [number, number][];
 }
 
 /**

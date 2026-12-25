@@ -5,7 +5,7 @@ import { metParen, pakPapierUit } from "./samenplaatsen";
 import { deelIn, rechteRanden, speling, TUSSENRUIMTE, TUSSENRUIMTE_KRAP, oriëntaties, type Indeling, type TePlaatsen, type VelMaat } from "./indeling";
 import type { Maten } from "./maten";
 import type { Bekledingslaag, Ontwerp, Papiersoort } from "./ontwerp";
-import { strookRondom, stukPerStuk, type Wandmaten } from "./bekleding/vormen";
+import { opScharnierHoek, strookRondom, stukPerStuk, type Wandmaten } from "./bekleding/vormen";
 import type { Opening } from "./bekleding/vlakken";
 import {
   binnenDekselMaat,
@@ -63,6 +63,8 @@ export interface PapierDeel extends TePlaatsen {
   doel?: string[];
   /** SM6 (H5.1): een samengesteld deel (samen geplaatst); alleen tijdens de indeling, daarna uitgepakt (SM11). */
   paar?: SamengesteldDeel<PapierDeel>;
+  /** H27.23, LP1: de looprichting die de app koos, als de gebruiker het deel vastzette (`Ontwerp.looprichting`). */
+  appLooprichting?: "x" | "y" | null;
 }
 
 export interface Optie {
@@ -193,6 +195,10 @@ export interface BakInvoer {
   openingen?: Opening[];
   /** N55: alleen stuk per stuk; het stuk van een korte wand stopt op de onderrand (scharnier onder het papier). */
   scharnierOnder?: "wandC";
+  /** LO1, V597 (0.9.6): alleen stuk per stuk; het stuk van een korte wand stopt op de bovenrand (de open kant). */
+  scharnierBoven?: "wandC";
+  /** LO1, V597 (0.9.6): alleen de strook rondom, geknipt op de hoek met het linnen scharnier (N54). */
+  scharnierHoek?: "achter-links" | "achter-rechts";
   /** N50: alleen kruis; het paneel van de klep zit aan de arm van de achterwand (één vel voor doos en klep). */
   klep?: KlepOpArm;
 }
@@ -235,13 +241,17 @@ export function bakOpties(laag: LaagId, blok: { lengte: number; breedte: number;
     f: m.f,
     verlaagd,
     delen: genummerd(
-      b.wanden || b.onder === "verborgen" || b.openingen?.length
-        ? strookRondom(laag, blok.lengte, blok.breedte, m, {
-            ...(b.wanden ? { wanden: b.wanden } : {}),
-            ...(b.onder ? { onder: b.onder } : {}),
-            ...(b.openingen ? { openingen: b.openingen } : {}),
-          })
-        : bouwStrook(laag, blok.lengte, blok.breedte, m),
+      opScharnierHoek(
+        b.wanden || b.onder === "verborgen" || b.openingen?.length
+          ? strookRondom(laag, blok.lengte, blok.breedte, m, {
+              ...(b.wanden ? { wanden: b.wanden } : {}),
+              ...(b.onder ? { onder: b.onder } : {}),
+              ...(b.openingen ? { openingen: b.openingen } : {}),
+            })
+          : bouwStrook(laag, blok.lengte, blok.breedte, m),
+        b.scharnierHoek,
+        blok.hoogte,
+      ),
     ),
   });
   const stuk = (m: Maat, verlaagd: boolean): Optie => ({
@@ -249,7 +259,7 @@ export function bakOpties(laag: LaagId, blok: { lengte: number; breedte: number;
     o: m.o,
     f: m.f,
     verlaagd,
-    delen: genummerd(b.wanden ? stukPerStuk(laag, blok.lengte, blok.breedte, m, b.wanden) : bouwStukPerStuk(laag, blok.lengte, blok.breedte, m, b.scharnierOnder)),
+    delen: genummerd(b.wanden ? stukPerStuk(laag, blok.lengte, blok.breedte, m, b.wanden) : bouwStukPerStuk(laag, blok.lengte, blok.breedte, m, b.scharnierOnder, b.scharnierBoven)),
   });
 
   const standaard: Maat = { Ho: blok.hoogte, t, o, f };
@@ -265,7 +275,9 @@ export function bakOpties(laag: LaagId, blok: { lengte: number; breedte: number;
   // H15.3, BK1: met een opening alleen de strook rondom
   if (b.openingen?.length) return stroken;
   // N55: met een scharnier onder het papier aan een wand kan alleen stuk per stuk
-  if (b.scharnierOnder) return stukken;
+  if (b.scharnierOnder || b.scharnierBoven) return stukken;
+  // LO1, V597 (0.9.6): een romp van de ladetoren zonder opening: ook de strook, geknipt op de scharnierrand
+  if (b.scharnierHoek) return stroken;
   // N50: één vel voor doos en klep: alleen het kruis
   if (b.klep) return kruisen;
   if (instelling.methode === "kruis") return kruisen;

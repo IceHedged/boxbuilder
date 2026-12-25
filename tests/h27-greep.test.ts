@@ -9,7 +9,7 @@ import { polygoonUitslag } from "../src/boxbuilder/kern/bekleding/schuin";
 import { openingSnijden } from "../src/boxbuilder/kern/instructie/opening";
 import { kartonAftekeningen } from "../src/boxbuilder/kern/kartonindeling";
 import { gatenOpVel, tekenAftekening } from "../src/boxbuilder/teken/aftekentekening";
-import { vertaal, vul } from "../src/i18n";
+import { getal, vertaal, vul } from "../src/i18n";
 /** Een tekst uit nl.json met de waarden ingevuld. */
 const vt = (s: string, w: Record<string, string | number> = {}) => vul(vertaal("nl", s as never), Object.fromEntries(Object.entries(w).map(([k, v]) => [k, String(v)])));
 
@@ -94,5 +94,74 @@ describe("GP3: halve maan en duimuitsparing (uitsparing, OP1; boog van D7)", () 
     expect(met).toContain('data-gat-maat="maat"');
     // zonder de opgave van de uitsparing: de aftekening zoals zij was (G1)
     expect(tekenAftekening(a, tt, "#ccc")).toContain(">Details<");
+  });
+});
+
+describe("V436 (stap H, paginacontrole): een vrij gat met een vorm en zonder omtrek op het vel", () => {
+  const tt = { titel: "Grijsbord", vanafLinks: "", vanafBoven: "", controleblok: "Controle", details: "Details", recht: "recht", schuin: "schuin", inzetPunt: () => "", gedeeldeSnee: () => "", gedeeldeSchuin: () => "", snijSchuinNa: () => "", inzetAantal: () => "", legenda: [] as [string, "snij"][], getal: g, deelnaam: (l: string) => l };
+  // een klep van 120 × 80 met een rond venster van Ø 29 in het midden (zoals KL1 van de kaart vrijeVorm)
+  const kl = { ...plaat("KL1", 120, 80, "overig"), gaten: [{ x: 45.5, y: 25.5, l: 29, b: 29, vorm: { vorm: "cirkel" as const, x: 60, y: 40, l: 29, b: 29 } }] };
+  const rh = { ...plaat("KL2", 120, 80, "overig"), gaten: [{ x: 45.5, y: 25.5, l: 29, b: 29 }] };
+
+  it("de omtrek volgt de cirkel (VV2), niet de omvattende rechthoek; de maat is Ø 29", () => {
+    const a = kartonAftekeningen([kl])[0]!;
+    const op = gatenOpVel(a, { karton: [kl] });
+    expect(op[0]!.vorm).toBe("cirkel");
+    expect(op[0]!.vrij).toBe(true);
+    expect(op[0]!.omtrek.length).toBeGreaterThan(8);
+    for (const q of op[0]!.omtrek) expect(Math.hypot(q.x - op[0]!.midden.x, q.y - op[0]!.midden.y)).toBeCloseTo(14.5, 6);
+    const svg = tekenAftekening(a, tt, "#ccc", [], op);
+    expect(svg).toContain(">Ø 29<");
+    expect(svg).not.toContain(">29 × 29<");
+  });
+
+  it("de naam van de plaat ligt niet in het gat, maar tussen de bovenrand en het gat", () => {
+    const a = kartonAftekeningen([kl])[0]!;
+    const svg = tekenAftekening(a, tt, "#ccc", [], gatenOpVel(a, { karton: [kl] }));
+    const zonder = tekenAftekening(a, tt, "#ccc");
+    const plek = (s: string) => s.match(/<text x="([\d.]+)" y="([\d.]+)"[^>]*font-weight="bold"[^>]*>KL1</)!.slice(1).map(Number);
+    expect(plek(svg)[0]).toBeCloseTo(plek(zonder)[0]!, 3);
+    expect(plek(svg)[1]).toBeLessThan(plek(zonder)[1]!);
+  });
+
+  it("G22: een gat zonder vorm blijft een rechthoek met zijn maat l × b, de naam blijft waar hij was", () => {
+    const a = kartonAftekeningen([rh])[0]!;
+    const op = gatenOpVel(a, { karton: [rh] });
+    expect(op[0]!.omtrek).toHaveLength(4);
+    expect(op[0]!.vorm).toBeUndefined();
+    expect(op[0]!.vrij).toBeUndefined();
+    expect(tekenAftekening(a, tt, "#ccc", [], op)).toContain(">29 × 29<");
+  });
+});
+
+describe("V442 (PH-094-1): de maten van een vrij gat met een vorm op 0,5 (H1.1, aan het eind; zoals V204)", () => {
+  const tt = { titel: "Grijsbord", vanafLinks: "", vanafBoven: "", controleblok: "Controle", details: "Details", recht: "recht", schuin: "schuin", inzetPunt: () => "", gedeeldeSnee: () => "", gedeeldeSchuin: () => "", snijSchuinNa: () => "", inzetAantal: () => "", legenda: [] as [string, "snij"][], getal: (n: number) => getal("nl", n), deelnaam: (l: string) => l };
+  // PG1 van modulair-vv-001@standaard: een ovaal 38,5 × 26,5; de omvattende rechthoek van de VV2-veelhoek
+  const pg = { ...plaat("PG1", 116, 82.5, "overig"), gaten: [{ x: 38.806483, y: 22.259723, l: 38.443517, b: 26.480554, vorm: { vorm: "ovaal" as const, x: 58, y: 35.5, l: 38.5, b: 26.5 } }] };
+  const maatVan = (svg: string, s: string) => svg.match(new RegExp(`data-gat-maat="${s}"[^>]*>([^<]*)<`))![1];
+
+  it("snijvel: plaatsmaten naar beneden, de maat naar boven op 0,5; de omtrek en de gegevens blijven exact", () => {
+    const a = kartonAftekeningen([pg])[0]!;
+    const op = gatenOpVel(a, { karton: [pg] });
+    const svg = tekenAftekening(a, tt, "#ccc", [], op);
+    expect([maatVan(svg, "links"), maatVan(svg, "onder"), maatVan(svg, "maat")]).toEqual(["38,5", "22", "38,5 × 26,5"]);
+    expect(op[0]!.vanLinks).toBeCloseTo(38.806483, 6);
+    expect(op[0]!.l).toBeCloseTo(38.443517, 6);
+  });
+
+  it("stuklijst en zin noemen dezelfde getallen als het snijvel", () => {
+    expect(plaatToevoeging(pg)!.waarden).toMatchObject({ l: 38.5, b: 26.5 });
+    const b = openingSnijden({ platen: [pg], stap: 2, groep: "proef", t: 2 })[0]!;
+    expect(b.zin.waarden).toMatchObject({ l: "38,5", b: "26,5", x: "38,5", y: "22" });
+    // het getal in het beeld op 0,5; de waarde (de lengte voor de loep, SH3b) blijft die van de geometrie
+    for (const m of b.maten) expect(((m.getoond ?? m.waarde) * 2) % 1, m.naam).toBe(0);
+    expect(b.maten.find((m) => m.naam === "links")!.waarde).toBeCloseTo(38.8, 6);
+  });
+
+  it("G22: een gat zonder vorm houdt zijn exacte maten", () => {
+    const rh = { ...plaat("KL2", 120, 80, "overig"), gaten: [{ x: 44.25, y: 25.5, l: 29, b: 29 }] };
+    const a = kartonAftekeningen([rh])[0]!;
+    expect(maatVan(tekenAftekening(a, tt, "#ccc", [], gatenOpVel(a, { karton: [rh] })), "links")).toBe("44,25");
+    expect(openingSnijden({ platen: [rh], stap: 2, groep: "proef", t: 2 })[0]!.zin.waarden).toMatchObject({ x: "44,3" });
   });
 });

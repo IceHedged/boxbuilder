@@ -5,11 +5,11 @@
 import { boogPunt } from "./vouw";
 import { plaatOnderVel } from "./gat";
 import { HERZIEN_085 } from "../herzien";
-import { matPunt, vlakAssen, type Vec3 } from "../ruimte";
+import { hoekenVan, matPunt, vlakAssen, type Blok3D, type Vec3 } from "../ruimte";
 import { KIJK_MAT, projecteer, type Kijk } from "../zicht";
-import type { Beeld, BeeldDeel, BeeldMaat, Beeldmodel, Nodig, Vouw } from "./handeling";
+import type { Beeld, BeeldDeel, BeeldMaat, Beeldmodel, BeeldPapier, Nodig, Vouw } from "./handeling";
 import { letterVan } from "./handeling";
-import { diepteFunctie, inCamera, zichtbaarVanKijker, gevuldeVakken, maakRaster, omhullingOpPapier, veelhoekenVan, zichtDeel, type Veelhoek } from "./raster";
+import { diepteFunctie, inCamera, zichtbaarVanKijker, gevuldeVakken, maakRasterInKijk, omhullingOpPapier, veelhoekenVan, zichtDeel, type Veelhoek } from "./raster";
 
 /** KH1: alleen de vier camera's van boven. */
 export const CAMERAS: readonly Kijk[] = ["boven-voor-rechts", "boven-voor-links", "boven-achter-rechts", "boven-achter-links"];
@@ -171,6 +171,15 @@ function knipOnder(punten: Vec3[], h: number): Vec3[] {
   return uit;
 }
 
+/** V623 (0.9.6): een blok met een `vorm` die precies zijn omhullende rechte doos is (na een draai van 90°), zonder die `vorm`. */
+function rechtBlok(blok: BeeldDeel["blok"]): BeeldDeel["blok"] {
+  const m = blok.vorm?.matrix;
+  if (!m || blok.prisma || blok.vorm!.prisma || ![0, 1, 2, 4, 5, 6, 8, 9, 10].every((i) => Math.min(Math.abs(m[i]!), Math.abs(Math.abs(m[i]!) - 1)) < 1e-6)) return blok;
+  const { vorm: _v, ...rest } = blok;
+  void _v;
+  return rest;
+}
+
 /** KH5a: de wand tot 1/10 van zijn hoogte (ten minste 3 mm). */
 export function snijAf(blok: BeeldDeel["blok"]): BeeldDeel["blok"] {
   const h = blok.max[1] - blok.min[1];
@@ -195,6 +204,12 @@ function ligtOp(punten: Vec3[], blok: BeeldDeel["blok"]): boolean {
 /** O7, WS5 (plan 0.8.1, P4): een geplakt paneel volgt zijn blok: is het blok een geest of afgesneden, dan het paneel ook. */
 export function volgBlok(b: Beeld): boolean {
   let nieuw = false;
+  // H27.31, SI3, V606 (0.9.6, stap E): het bord van een etiketvak volgt zijn wand (anders zweeft het boven de doorsnede)
+  for (const d of b.delen) {
+    if (!d.blok.venster || d.geest || d.rol === "actie") continue;
+    const raakt = (w: Blok3D) => [0, 1, 2].every((i) => w.min[i]! - 0.6 <= d.blok.max[i]! && d.blok.min[i]! <= w.max[i]! + 0.6);
+    if (b.delen.some((x) => x !== d && (x.geest || x.doorsnede) && raakt(x.vol ?? x.blok))) d.geest = nieuw = true;
+  }
   for (const p of b.papier) {
     if (p.geest) continue;
     if (!p.vastOp) {
@@ -227,15 +242,18 @@ export function maakGeesten(b: Beeld, raster = 90, doorsnede = false): void {
   const doelBlokken = new Set([...(b.doel ?? []).map((d) => d.blok), ...b.delen.filter((d) => d.rol === "actie").map((d) => d.blok.id)]);
   for (let ronde = 0; ronde < 6; ronde++) {
     const vh = veelhoekenVan(b);
-    const kader = omhullingOpPapier(vh.map((v) => inCamera(v, b.camera)));
-    const alleen = maakRaster(vh.filter(doel), b.camera, { raster, kader, mee: () => true });
+    // SD14 d (0.9.5, stap F): de veelhoeken één keer in de kijkruimte
+    const inKijk = vh.map((v) => inCamera(v, b.camera));
+    const kader = omhullingOpPapier(inKijk);
+    const alleen = maakRasterInKijk(inKijk.filter(doel), { raster, kader, mee: () => true });
     // SD14 a (bouwplan 0.8.8): het volle raster alleen in de vakjes van het doel (alleen die tellen); geen: totaal 0
     const vakken = gevuldeVakken(alleen);
     if (!vakken) return;
-    const alles = maakRaster(vh, b.camera, { raster, kader, mee: (v) => !v.geest || doel(v), vakken });
+    const alles = maakRasterInKijk(inKijk, { raster, kader, mee: (v) => !v.geest || doel(v), vakken });
     let totaal = 0;
     const dekt = new Map<string, number>();
-    for (let c = 0; c < alleen.winnaar.length; c++) {
+    // SD14 e (0.9.5, stap F): buiten `vakken` ligt in `alleen` niets; dezelfde vakjes, in dezelfde volgorde
+    for (let gy = vakken.y0; gy <= vakken.y1; gy++) for (let c = gy * alleen.nx + vakken.x0, eind = gy * alleen.nx + vakken.x1; c <= eind; c++) {
       if (alleen.winnaar[c]! < 0) continue;
       totaal++;
       const w = alles.winnaar[c]!;
@@ -250,7 +268,12 @@ export function maakGeesten(b: Beeld, raster = 90, doorsnede = false): void {
     // V104 (stap J, BC2b): binnen in de bak (doorsnede) is een wand met een gat één wand: zijn stukken (B2-g1 …) tellen
     // samen. Elk stuk apart blijft onder de grens, ook als de wand samen het doel half bedekt.
     // VN3 (stap J, BC2): ook buiten de bak: een plaat met een gat (het dek met een venster, onder de spiegel) is één plaat
-    const wandVan = (deel: string) => b.delen.find((x) => x.blok.id === deel)?.blok.stuk;
+    // H27.27, BE5 (0.9.4): de gelijmde lagen van een plateau zijn samen één plaat (en worden samen een geest)
+  const plateauVan = (blok: { id: string; groep: string }) => (blok.groep === "plateau" ? `lagen:${blok.id.replace(/\.laag\d+(-v\d+)?/, "")}` : undefined);
+  const wandVan = (deel: string) => {
+    const blok = b.delen.find((x) => x.blok.id === deel)?.blok;
+    return blok ? (plateauVan(blok) ?? blok.stuk) : undefined;
+  };
     const perWand = new Map<string, number>();
     for (const [deel, n] of dekt) {
       const w = wandVan(deel);
@@ -272,6 +295,9 @@ export function maakGeesten(b: Beeld, raster = 90, doorsnede = false): void {
           d.blok = snijAf(d.blok);
           d.doorsnede = true;
         } else d.geest = true; // KH5a: dekt het afgesneden stuk nog, dan is het ook doorzichtig
+        // BE5: de andere stukken van het plateau ook
+        const pl = plateauVan(d.blok);
+        if (pl && d.geest) for (const x of b.delen) if (!x.geest && !doelBlokken.has(x.blok.id) && plateauVan(x.blok) === pl) x.geest = true;
         nieuw = true;
       }
       const p = b.papier.find((x) => x.id === deel);
@@ -329,7 +355,7 @@ export function maatOpPapier(b: Beeld): { w: number; h: number } {
   return { w: Math.max(...p.map((q) => q.x)) - Math.min(...p.map((q) => q.x)), h: Math.max(...p.map((q) => q.y)) - Math.min(...p.map((q) => q.y)) };
 }
 
-/** KH4a, KH5a: het deel van het doel dat in camera `k` te zien is als de bedekkende wanden laag zijn afgesneden (een geest dekt af, zoals in BC2b). */
+/** KH4b, KH5a: het deel van het doel dat in camera `k` te zien is als de bedekkende wanden laag zijn afgesneden (een geest dekt af, zoals in BC2b). */
 export function zichtNaSnijden(b: Beeld, k: Kijk): number {
   const kopie: Beeld = { ...b, camera: k, delen: b.delen.map((d) => ({ ...d })), papier: b.papier.map((p) => ({ ...p })) };
   maakGeesten(kopie, 90, true);
@@ -369,6 +395,8 @@ export function neemSnedeOver(beelden: Beeld[]): void {
       return { ...rest, blok: e.blok, ...(e.vol ? { vol: e.vol } : {}), ...(e.doorsnede ? { doorsnede: true } : {}), ...(e.geest ? { geest: true } : {}) };
     });
     if (v.inBak) b.inBak = true;
+    // H27.31, SI3, V606 (0.9.6, stap E): het papier van een doorzichtig etiketbord volgt zijn bord
+    if (b.delen.some((d) => d.blok.venster && d.geest)) volgBlok(b);
   });
 }
 
@@ -382,6 +410,229 @@ export function kijkNaar(k: Kijk, n: Vec3): Kijk {
   const x = n[0] * rechts < -0.5 ? -rechts : rechts;
   const z = n[2] * voor < -0.5 ? -voor : voor;
   return `boven-${z > 0 ? "voor" : "achter"}-${x > 0 ? "rechts" : "links"}` as Kijk;
+}
+
+/**
+ * V428 (ronde 0.9.3, versie 0.9.4, stap G; O-094-10): haalt b binnen in een bak geen 60 % als de geest afdekt (BC2b),
+ * dan wordt het deel dat het zicht het meest verbetert laag afgesneden (MR20, zoals de wanden die het doel bedekken), tot
+ * 60 % of tot er niets meer te winnen is (ten hoogste vier delen). Elk deel telt, ook onder de grens van 15 % (KH5): in
+ * een smal vak bedekken drie schotten elk minder, samen de helft. Niet het doel, niet het actiedeel en geen plaat die het
+ * beeld dicht houdt (HT8). Het papier op een afgesneden deel gaat mee (V94). Een beeld dat 60 % haalt, verandert niet.
+ */
+function snijTotZicht(b: Beeld, overal = false, gedraaid = false): void {
+  if (!heeftActie(b) || (!b.inBak && !overal)) return;
+  const doelBlokken = new Set([...(b.doel ?? []).map((d) => d.blok), ...b.delen.filter((d) => d.rol === "actie").map((d) => d.blok.id)]);
+  const meet = () => {
+    const doel = doelVan(b);
+    return zichtDeel(veelhoekenVan(b).map((v) => (doel(v) ? v : { ...v, geest: false })), doel, b.camera);
+  };
+  let nu = meet();
+  if (nu >= 0.6) return;
+  // V623: een wand van een open romp (een kwartslag gedraaid) is weer een rechte doos: zonder `vorm` kan hij afgesneden worden
+  const recht = gedraaid ? rechtBlok : (blok: BeeldDeel["blok"]) => blok;
+  let gesneden = false;
+  for (let ronde = 0; ronde < 4 && nu < 0.6; ronde++) {
+    let beste: { d: Beeld["delen"][number]; zicht: number } | undefined;
+    for (const d of b.delen) {
+      if (d.doorsnede || doelBlokken.has(d.blok.id) || b.dicht?.includes(d.blok.id) || !kanSnijden(recht(d.blok), true)) continue;
+      const blok = d.blok;
+      d.blok = snijAf(recht(blok));
+      const z = meet();
+      d.blok = blok;
+      if (z > nu + 0.01 && (!beste || z > beste.zicht)) beste = { d, zicht: z };
+    }
+    if (!beste) break;
+    beste.d.vol = beste.d.blok;
+    beste.d.blok = snijAf(recht(beste.d.blok));
+    beste.d.doorsnede = true;
+    beste.d.geest = false;
+    gesneden = true;
+    nu = beste.zicht;
+  }
+  if (gesneden) snijPapierMee(b);
+}
+
+/**
+ * H27.31, ZN3, V626 (0.9.6; KH5a, BC2b): elk actiedeel apart voor ten minste 60 % te zien. BC2b meet de actiedelen samen: van
+ * vier paar benen kan er één helemaal achter een zijwand liggen. De wand die dat paar het meest bedekt, wordt laag afgesneden.
+ */
+function snijPerDeel(b: Beeld): void {
+  let gesneden = false;
+  for (const a of b.delen.filter((d) => d.rol === "actie")) {
+    const meet = () => zichtDeel(veelhoekenVan(b).map((v) => ({ ...v, geest: false })), (v) => v.deel === a.blok.id, b.camera, 360);
+    for (let nu = meet(); nu < 0.6; ) {
+      let beste: { d: BeeldDeel; zicht: number } | undefined;
+      for (const d of b.delen) {
+        if (d.doorsnede || d.rol === "actie" || !kanSnijden(d.blok, true)) continue;
+        const blok = d.blok;
+        d.blok = snijAf(blok);
+        const z = meet();
+        d.blok = blok;
+        if (z > nu + 0.01 && (!beste || z > beste.zicht)) beste = { d, zicht: z };
+      }
+      if (!beste) break;
+      beste.d.vol = beste.d.blok;
+      beste.d.blok = snijAf(beste.d.blok);
+      beste.d.doorsnede = true;
+      beste.d.geest = false;
+      nu = beste.zicht;
+      gesneden = true;
+    }
+  }
+  if (gesneden) snijPapierMee(b);
+}
+
+/**
+ * V430 (stap G, O-094-9): zie `pasCameraToe`. Geeft true als het beeld met de nieuwe geesten 60 % haalt; anders blijft
+ * het beeld gelijk.
+ */
+function geestTotZicht(b: Beeld, zicht: (x: Beeld) => number): boolean {
+  const gezet: { geest?: boolean }[] = [];
+  const zet = (x: { geest?: boolean }) => {
+    x.geest = true;
+    gezet.push(x);
+  };
+  for (const p of b.papier) {
+    if (p.geest || p.actie || p.vastOp || p.punten.length < 3) continue;
+    if (b.delen.some((x) => (x.geest || x.doorsnede) && ligtOp(p.punten, { ...(x.vol ?? x.blok), vorm: undefined }))) zet(p);
+  }
+  let nu = zicht(b);
+  const doelBlokken = new Set([...(b.doel ?? []).map((d) => d.blok), ...b.delen.filter((d) => d.rol === "actie").map((d) => d.blok.id)]);
+  // (V614, stap F: ten hoogste acht, en zo nodig twee delen samen: in een ladetoren staan de twee rompen met elk vier
+  // wanden voor het middendeel. Alleen waar BC2 anders rood is; een beeld dat meet alsof de geest afdekt (`zonderGeest`,
+  // LC8: BC2 meet dat ruimer) houdt de vier van V430, G22)
+  const ruim = !b.zonderGeest;
+  let samen = false;
+  for (let ronde = 0; ronde < (ruim ? 8 : 4) && nu < 0.6; ronde++) {
+    let beste: { xs: { geest?: boolean }[]; zicht: number } | undefined;
+    const kandidaten: { geest?: boolean }[][] = [...b.delen.filter((d) => !d.geest && !doelBlokken.has(d.blok.id) && !b.dicht?.includes(d.blok.id)), ...b.papier.filter((p) => !p.geest && !p.actie && p.punten.length >= 3)].map((x) => [x]);
+    // (V614: wint geen deel alleen nog 1 %, dan twee delen samen: een wand achter een wand, of een wand met zijn strook)
+    if (samen) kandidaten.splice(0, kandidaten.length, ...kandidaten.flatMap((x, i) => kandidaten.slice(i + 1).map((y) => [...x, ...y])));
+    for (const xs of kandidaten) {
+      for (const x of xs) x.geest = true;
+      const z = zicht(b);
+      for (const x of xs) delete x.geest;
+      if (z > nu + 0.01 && (!beste || z > beste.zicht)) beste = { xs, zicht: z };
+    }
+    if (!beste && !samen && ruim) {
+      samen = true;
+      continue;
+    }
+    if (!beste) break;
+    beste.xs.forEach(zet);
+    nu = beste.zicht;
+    samen = false;
+  }
+  if (nu >= 0.6) return true;
+  for (const x of gezet) delete x.geest;
+  return false;
+}
+
+/** Het zicht zoals BC2b het meet: een geest dekt af. */
+function zichtGeestDekt(b: Beeld): number {
+  const doel = doelVan(b);
+  return zichtDeel(veelhoekenVan(b).map((v) => (doel(v) ? v : { ...v, geest: false })), doel, b.camera);
+}
+
+/**
+ * V614 (0.9.6, stap F, de matrix met 4 tot 12 lades boven elkaar): het laatste vangnet, op de beelden zoals zij nu zijn.
+ * (1) Een beeld van een samenvoeging dat BC2b niet haalt, ook niet met een beeld van achter: dezelfde handeling uit de
+ * camera waarin het wel lukt, met de delen die het doel het meest bedekken laag afgesneden (MR20, `snijTotZicht`).
+ * (2) Een beeld in de bekleding van een helft van een toren dat BC2c niet haalt: zijn eigen beeld van achter (KH4); laat geen
+ * camera alle omslagen zien, dan de omslagen die het beeld zelf niet laat zien (V620, `vouwenAchter`).
+ * (3) V623 (LO1): lukt (1) uit geen camera, dan nog eens, nu ook met de wanden van een open romp (een kwartslag gedraaid)
+ * afgesneden: zij staan voor de lade onderin het middendeel van een ladetoren.
+ * Een beeld dat de controles haalt, verandert niet (G22).
+ */
+function vangnetZicht(stap: string, beelden: Beeld[]): Beeld[] {
+  const samen = stap.startsWith("samen.");
+  if (!samen && !/^helft[A-Z]?\./.test(stap)) return beelden;
+  const zicht = new Map<Beeld, number>();
+  const meet = (b: Beeld) => {
+    let z = zicht.get(b);
+    if (z === undefined) zicht.set(b, (z = heeftActie(b) && b.soort !== "snijden" ? zichtGeestDekt(b) : 1));
+    return z;
+  };
+  const opnieuw = (b: Beeld, k: Kijk, snij: boolean, gedraaid = false): Beeld => {
+    const x: Beeld = { ...b, camera: k, delen: b.delen.map(({ vol, doorsnede: _d, ...d }) => ({ ...d, blok: vol ?? d.blok, geest: false })), papier: b.papier.map((p) => ({ ...p, geest: false })) };
+    maakGeesten(x, 90, snij && !!b.inBak);
+    if (snij) snijTotZicht(x, true, gedraaid);
+    volgBlok(x);
+    return x;
+  };
+  const uit: Beeld[] = [];
+  beelden.forEach((b, i) => {
+    uit.push(b);
+    if (b.vanAchter || (!samen && !b.delen.some((d) => d.geest || d.doorsnede)) || meet(b) >= 0.6) return;
+    const goed = beelden.some((x, j) => j !== i && x.vanAchter && x.soort === b.soort && meet(x) >= 0.6);
+    const volgende = beelden[i + 1];
+    if (goed && (samen || (volgende?.vanAchter && volgende.soort === b.soort && meet(volgende) >= 0.6))) return;
+    if (!goed && !samen) return;
+    const anders = [TEGENOVER[b.camera]!, ...CAMERAS.filter((x) => x !== b.camera && x !== TEGENOVER[b.camera])];
+    const pogingen: [Kijk, boolean, boolean?][] = samen ? [...[b.camera, ...anders].map((k): [Kijk, boolean] => [k, true]), ...[b.camera, ...anders].map((k): [Kijk, boolean, boolean] => [k, true, true])] : [...anders.map((k): [Kijk, boolean] => [k, false]), ...anders.map((k): [Kijk, boolean] => [k, true])];
+    for (const [k, snij, gedraaid] of pogingen) {
+      const x = opnieuw(b, k, snij, gedraaid);
+      if (zichtGeestDekt(x) < 0.6) continue;
+      if (samen) uit[uit.length - 1] = x;
+      else uit.push({ ...x, vanAchter: true });
+      return;
+    }
+    if (!samen) {
+      const rest = vouwenAchter(b, opnieuw);
+      if (rest) uit.push(rest);
+    }
+  });
+  return uit;
+}
+
+/**
+ * V620 (0.9.6, stap F), KH4: de omslagen op twee evenwijdige kanten (de driehoeken links en rechts van een helft) zijn vanuit
+ * geen enkele camera samen te zien. Het eigen beeld van achter toont dan de omslagen die b niet laat zien, in dezelfde volgorde;
+ * de omslagen die b wel laat zien, zijn daar al gevouwen. Alleen als b en dit beeld samen elke omslag voor ten minste 60 %
+ * laten zien, en er in elk van de twee iets te vouwen is; anders komt er geen beeld bij.
+ */
+function vouwenAchter(b: Beeld, opnieuw: (b: Beeld, k: Kijk, snij: boolean) => Beeld): Beeld | undefined {
+  const actie = b.papier.filter((p) => p.actie);
+  if (b.soort !== "vouwen" || actie.length < 2 || !b.vouwen?.length || b.delen.some((d) => d.rol === "actie") || b.doel?.length) return undefined;
+  // (het paneel in zijn stand voor de vouw is een contour (`:voor`): het dekt het paneel erna niet af)
+  const vh = veelhoekenVan({ ...b, papier: b.papier.filter((p) => !p.id.endsWith(":voor")) }).map((v) => ({ ...v, geest: false }));
+  const ziet = (p: BeeldPapier, k: Kijk) => zichtDeel(vh, (v) => v.id === `papier:${p.id}`, k, 360) >= 0.6;
+  const over = actie.filter((p) => !ziet(p, b.camera));
+  if (!over.length || over.length === actie.length) return undefined;
+  const klaar = new Set(actie.filter((p) => !over.includes(p)).map((p) => p.id));
+  const midden = (p: BeeldPapier): Vec3 => [0, 1, 2].map((i) => p.punten.reduce((s, q) => s + q[i]!, 0) / p.punten.length) as Vec3;
+  // (een vouw hoort bij het paneel waarvan het midden het dichtst bij het midden van de vouw ligt)
+  const van = (v: Vouw) => actie.map((p) => ({ p, d: Math.hypot(...midden(p).map((x, i) => x - v.paneel[i]!)) })).sort((x, y) => x.d - y.d)[0]!.p;
+  const rest: Beeld = {
+    ...b,
+    papier: b.papier.filter((p) => !(p.id.endsWith(":voor") && klaar.has(p.id.slice(0, -5)))).map((p) => (klaar.has(p.id) ? { ...p, actie: false } : p)),
+    vouwen: b.vouwen.filter((v) => !klaar.has(van(v).id)).map((v) => ({ ...v })),
+  };
+  // (HS28, BC40: in elk beeld lopen de nummers van 1 tot n, in dezelfde volgorde)
+  rest.vouwen!.filter((v) => v.nummer !== undefined).sort((x, y) => x.nummer! - y.nummer!).forEach((v, i) => (v.nummer = i + 1));
+  for (const k of [TEGENOVER[b.camera]!, ...CAMERAS.filter((x) => x !== b.camera && x !== TEGENOVER[b.camera])]) {
+    if (!over.every((p) => ziet(p, k))) continue;
+    const x = opnieuw(rest, k, false);
+    if (zichtGeestDekt(x) >= 0.6) return { ...x, vanAchter: true };
+  }
+  return undefined;
+}
+
+/**
+ * V614 (0.9.6, stap F), BR4, BC31: een plat vel met lijm ligt op de tafel naast het werkstuk. Is het deel waar het werkstuk
+ * op staat een geest (een hoge scharniersteun onder een klep: 220 bij 8 lades), dan zweeft het werkstuk boven het vel: dat
+ * deel wordt weer dicht. Ligt het vel al gelijk met het laagste dichte deel, dan verandert er niets.
+ */
+function voetDicht(b: Beeld): void {
+  if (b.soort !== "lijmen" || b.vanAchter) return;
+  const ys = b.papier.filter((p) => p.actie && p.lijm && !p.geest).flatMap((p) => p.punten.map((q) => q[1]));
+  if (!ys.length || Math.max(...ys) - Math.min(...ys) > 0.5) return;
+  const laag = (d: Beeld["delen"][number]) => Math.min(...hoekenVan(d.vol ?? d.blok).map((q) => q[1]));
+  const karton = b.delen.filter((d) => d.blok.materiaal === "karton");
+  const y = Math.min(...ys);
+  // (is al het karton een geest, dan meet BC31 niet: dat beeld verandert niet, G22)
+  if (!karton.some((d) => d.geest) || !karton.some((d) => !d.geest) || Math.min(...karton.filter((d) => !d.geest).map(laag)) - y <= 6) return;
+  for (const d of karton) if (d.geest && laag(d) - y <= 6) d.geest = false;
 }
 
 /**
@@ -401,7 +652,7 @@ export function pasCameraToe(m: Beeldmodel): void {
       b.camera = camera.get(b.groep) ?? "boven-voor-rechts";
       // V43, D-3: de camera kijkt tegen de binnenkant van de wand van een richel aan
       if (b.kijkOp) b.camera = kijkNaar(b.camera, b.kijkOp);
-      // KH4a (plan 0.8.1, P6, O15): een handeling aan de binnenkant: is het actiedeel in de camera van de groep geen
+      // KH4b (plan 0.8.1, P6, O15): een handeling aan de binnenkant: is het actiedeel in de camera van de groep geen
       // 60 % te zien, dan de tegenovergestelde camera, of de camera waarin het zonder geest het best te zien is
       // H27, MR20 (bouwplan 0.8.5, BC2b): binnen in een bak (`inBak`) telt wat te zien is ná het afsnijden van de wanden
       // die het doel bedekken: in een smalle, diepe bak is zonder afsnijden in geen enkele camera iets te zien
@@ -446,10 +697,15 @@ export function pasCameraToe(m: Beeldmodel): void {
       // V274 (bouwplan 0.9, MT53): een klep aandrukken (`kiesCamera`): het zicht zoals BC2b het meet (de geest dekt af),
       // na het afsnijden van de wanden. Onder 60 % in de camera van de groep: de eerste camera die 60 % haalt (eerst
       // de tegenovergestelde), anders de beste. Een beeld dat 60 % haalt, verandert niet.
-      if (b.kiesCamera && heeftActie(b)) {
+      // V312: ook `kiesZicht` (bak passen, dek plaatsen); die vlag gaat daarna weg (niet in het beeldmodel, DI6)
+      const kies = b.kiesCamera || b.kiesZicht;
+      delete b.kiesZicht;
+      const raster = b.fijnZicht ? 360 : 90;
+      delete b.fijnZicht;
+      if (kies && heeftActie(b)) {
         const alsGeestAfdekt = (k: Kijk) => {
           const kopie: Beeld = { ...b, camera: k, delen: b.delen.map((d) => ({ ...d })), papier: b.papier.map((p) => ({ ...p })) };
-          maakGeesten(kopie, 90, binnen || !!b.inBak);
+          maakGeesten(kopie, raster, binnen || !!b.inBak);
           const doel = doelVan(kopie);
           return zichtDeel(veelhoekenVan(kopie).map((v) => (doel(v) ? v : { ...v, geest: false })), doel, k);
         };
@@ -464,7 +720,12 @@ export function pasCameraToe(m: Beeldmodel): void {
           b.camera = beste.k;
         }
       }
-      maakGeesten(b, 90, binnen || !!b.inBak);
+      maakGeesten(b, raster, binnen || !!b.inBak);
+      if (m.template === "modulair") voetDicht(b);
+      if (b.snijTotZicht) snijTotZicht(b);
+      delete b.snijTotZicht;
+      if (b.elkDeelInZicht) snijPerDeel(b);
+      delete b.elkDeelInZicht;
       if (v94) snijPapierMee(b);
       // KH5a: haalt het beeld met de doorsnede geen 60 %, dan zijn de afgesneden stukken ook doorzichtig
       if (heeftActie(b) && b.delen.some((d) => d.doorsnede) && zichtDeel(veelhoekenVan(b), doelVan(b), b.camera) < 0.6) for (const d of b.delen) if (d.doorsnede) d.geest = true;
@@ -494,8 +755,21 @@ export function pasCameraToe(m: Beeldmodel): void {
           if (!beste || z > beste.zicht + 0.05) beste = { achter, zicht: z };
           if (z >= 0.6) break;
         }
+        // V430 (ronde 0.9.3, versie 0.9.4, stap G; O-094-9): haalt ook geen beeld van achter 60 % (BC2 zou rood zijn), dan
+        // eerst het papier van deze stap dat al op een wand ligt die een geest is: het volgt die wand (O7; de wanden van een
+        // omgekeerde deksel hebben een vorm, de doos van de wand telt). Daarna het deel dat het doel het meest bedekt, één
+        // voor één een geest (KH5, ook onder 15 %: de rand van een acrylspiegel over het binnenvel), ten hoogste vier.
+        // Haalt het beeld zo 60 %, dan komt er geen beeld van achter; anders blijft alles zoals het was. Een beeld dat 60 %
+        // haalt (of een beeld van achter dat 60 % haalt) verandert niet.
+        // (alleen de herziene templates, G1: de oude kaarten houden hun beelden en hun referenties)
+        if (!(beste && beste.zicht >= 0.6) && HERZIEN_085.includes(m.template) && geestTotZicht(b, zicht)) continue;
         if (beste && beste.zicht > nu) nieuw.push(beste.achter);
       }
+    }
+    // V614 (0.9.6, stap F): het vangnet voor BC2b en BC2c (alleen de modulaire doos)
+    if (m.template === "modulair") {
+      const na = vangnetZicht(s.id, nieuw);
+      nieuw.splice(0, nieuw.length, ...na);
     }
     neemSnedeOver(nieuw);
     nieuw.forEach((b, i) => {
@@ -663,8 +937,34 @@ export function maatBedekt(b: Beeld, mt: BeeldMaat): boolean {
   return false;
 }
 
+/** V624: het cirkeltje van de inzet "doorsnede" is 1/6 van de cirkel (15 ÷ 6 = 2,5 mm). */
+const SNEDE_VERGROTING = 6;
+
 export function zetLoep(b: Beeld): void {
   const s = b.schaal ?? 1;
+  // V637 (1) (0.9.6, stap G, tweede lezing van de blinde lezer, G-10): dit beeld wil geen loep (het bord van een etiketvak
+  // dat voor de wand hangt: de loep toonde het bord groter, zonder maat, en bedekte de hoek waar de maat begint)
+  // BC7, SH3e gaat voor: is het bord op papier een klein detail (korte zijde < 8 mm en het hele deel past in de loep) of
+  // is de hoofdmaat op papier korter dan 8 mm, dan houdt het beeld zijn loep en vervalt de vlag (de maten met `toon`
+  // staan dan ook in het beeld zelf, V636 (2))
+  if (b.zonderLoep) {
+    const pts = veelhoekenVan(b).filter((v) => v.actie).map((v) => inCamera(v, b.camera)).flatMap((v) => v.punten.map(projecteer));
+    const zijde = [Math.max(...pts.map((p) => p.x)) - Math.min(...pts.map((p) => p.x)), Math.max(...pts.map((p) => p.y)) - Math.min(...pts.map((p) => p.y))];
+    const kleinDeel = pts.length > 0 && Math.min(...zijde) * s < 8 && Math.max(...zijde) * s <= LOEP_DEEL;
+    const hoofdmaat = b.maten.find((x) => x.hoofd);
+    const kleineMaat = hoofdmaat !== undefined && hoofdmaat.waarde > 0 && hoofdmaat.waarde * s < 8;
+    if (!kleinDeel && !kleineMaat) return;
+    delete b.zonderLoep;
+  }
+  // H27.31, ZN4, V624 (0.9.6): de inzet "doorsnede" staat in de cirkel van de loep. Het cirkeltje (straal 2,5 mm op papier)
+  // staat op het actiedeel dat op papier het meest rechts ligt: daar staat de cirkel, zo kruist de lijn het minst.
+  if (b.inzet === "doorsnede") {
+    const m = KIJK_MAT[b.camera];
+    const mid = b.delen.filter((d) => d.rol === "actie").map((d) => [0, 1, 2].map((i) => (d.blok.min[i]! + d.blok.max[i]!) / 2) as Vec3);
+    const rechts = mid.sort((p, q) => projecteer(matPunt(m, q)).x - projecteer(matPunt(m, p)).x)[0];
+    if (rechts) b.loep = { midden: rechts, straal: LOEP_STRAAL / (SNEDE_VERGROTING * s), vergroting: SNEDE_VERGROTING };
+    return;
+  }
   // W10 (STOP 2): zonder hoofdmaat telt de kleinste maat (de hoekstrook van de bakkentoren: 8,1 en 8,1)
   let hoofd = b.maten.find((x) => x.hoofd && x.waarde > 0) ?? [...b.maten].filter((x) => x.waarde > 0 && !x.tegen).sort((p, q) => p.waarde - q.waarde)[0];
   // SH3f (plan 0.8.1, P7, blinde lezer): ligt de hoofdmaat achter een deel (de aanslag "voor" achter de bak die boven
@@ -709,7 +1009,8 @@ export function zetLoep(b: Beeld): void {
       if (kies.length) {
         // B-3 (bouwplan 0.8.7): de punten van `loepPunten` (de lijm waar het deel heen gaat) horen er ook bij
         const extra = b.loepPunten ?? [];
-        const pts = [...kies.flatMap((v) => v.punten), ...extra].map(projecteer);
+        // (V626: het draaipunt van een splitpen in de kijkruimte, zoals de veelhoeken)
+        const pts = [...kies.flatMap((v) => v.punten), ...(b.draaipunten ? extra.map((p) => matPunt(KIJK_MAT[b.camera], p)) : extra)].map(projecteer);
         klein = Math.min(Math.max(...pts.map((p) => p.x)) - Math.min(...pts.map((p) => p.x)), Math.max(...pts.map((p) => p.y)) - Math.min(...pts.map((p) => p.y)));
         lang = Math.max(Math.max(...pts.map((p) => p.x)) - Math.min(...pts.map((p) => p.x)), Math.max(...pts.map((p) => p.y)) - Math.min(...pts.map((p) => p.y)));
         const eigen = wereld.filter((v) => set.has(v.deel)).flatMap((v) => v.punten);
@@ -776,7 +1077,21 @@ export function zetLoep(b: Beeld): void {
   // SH3e: het kleinste hele getal waarbij het detail 8 mm op papier is; het detail past in de loep (SH3b, SH3c)
   const nodig = Math.ceil(8 / Math.max(klein * s, 1e-6) - 1e-9);
   const past = lang > 0 ? Math.floor(LOEP_RUIMTE / (lang * s) + 1e-9) : LOEP_MAX;
-  let vergroting = Math.max(2, Math.min(nodig, past, grens), b.loepMin ?? 0);
+  let vergroting = Math.max(2, Math.min(nodig, past, grens, b.loepMax ?? LOEP_MAX), b.loepMin ?? 0);
+  // V637 (2): het beeld wijst zelf het midden van de loep aan (de snede van een lusje). BC25 gaat voor: toont de loep
+  // daar geen actiedeel (2 mm op papier in de loep; een kleine tekening op een grote schaal), dan schuift het midden in
+  // acht stappen terug naar het gewone midden, tot het actiedeel in de loep staat
+  if (b.loepMidden) {
+    const [van, naar, straal, marge] = [b.loepMidden, midden, LOEP_STRAAL / (vergroting * s), 2 / (vergroting * s)];
+    const actie = veelhoekenVan(b).filter((v) => v.actie).map((v) => inCamera(v, b.camera).punten.map(projecteer));
+    for (let k = 0; k <= 8; k++) {
+      const p: Vec3 = [van[0] + ((naar[0] - van[0]) * k) / 8, van[1] + ((naar[1] - van[1]) * k) / 8, van[2] + ((naar[2] - van[2]) * k) / 8];
+      const c = projecteer(matPunt(KIJK_MAT[b.camera], p));
+      if (k < 8 && !actie.some((v) => afstandTotVeelhoek(c, v) <= straal - marge)) continue;
+      midden = p;
+      break;
+    }
+  }
   // HS24 (bouwplan 0.8.8, blinde lezer K-2): de stip op een magneet is in de loep ten minste 2 mm op papier
   const midden0 = midden;
   for (const d of b.delen) {

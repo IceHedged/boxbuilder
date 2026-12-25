@@ -115,7 +115,8 @@ describe("bewaard voor later (bouwplan 0.8.7, 2.1): BL1 en BL2 (BL3)", () => {
     expect(tussen("### 29.6", "### 29.7")).toMatch(/\| BL2: een SVG-pad inlezen als uitsnede van een inzet.*\| (later|0\.9 \(kandidaat\))/); // bouwplan 0.8.8, FB2: bewaard voor 0.9
   });
   it("de verwijzingen in de code (BL4) en in plan 0.8.5 (I15, I16, BL6)", () => {
-    expect(readFileSync("src/boxbuilder/kern/modulair/gereedschap.ts", "utf8")).toContain("// BL1: later, zoals de Ladekast (bouwplan 0.8.7, 2.1)");
+    // 0.9.5, stap C deel 5, LK3 (V454): de verwijzing // BL1 werd een verwijzing naar LK1–LK3 (BL1 is klaar in 0.9.5)
+    expect(readFileSync("src/boxbuilder/kern/modulair/gereedschap.ts", "utf8")).toContain("// LK1–LK3 (bouwplan 0.9, 6.4; was BL1)");
     const plan = readFileSync("docs/Bound – brainstorm en plan 0.8.5 modulaire dozen, magneetsluiting en inzetten.md", "utf8");
     expect(plan).toMatch(/\| I15 \|.*BL1/);
     expect(plan).toMatch(/\| I16 \|.*BL2/);

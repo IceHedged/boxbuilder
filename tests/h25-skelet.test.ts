@@ -134,7 +134,7 @@ describe("RC1b, BC34 (plan 0.8.1, P6, O16): geen deel wordt klaargelegd", () => 
   });
 });
 
-describe("S5a, SU2b, KH4a (plan 0.8.1, P6, O15): de uiteinden aan de binnenkant in beeld", () => {
+describe("S5a, SU2b, KH4b (plan 0.8.1, P6, O15): de uiteinden aan de binnenkant in beeld", () => {
   const modelVan = (id: string, camera = false) => {
     const o = matrix().find((x) => x.id === id)!.maak();
     const r = berekenTemplate(o);
@@ -177,7 +177,7 @@ describe("S5a, SU2b, KH4a (plan 0.8.1, P6, O15): de uiteinden aan de binnenkant 
     expect(einden[0]!.max[1]).toBeCloseTo(einden[1]!.min[1], 6);
     expect(b.lijm.length).toBe(2);
   });
-  it("KH4a: het beeld van binnen krijgt een andere camera als de camera van de groep de uiteinden niet toont", () => {
+  it("KH4b: het beeld van binnen krijgt een andere camera als de camera van de groep de uiteinden niet toont", () => {
     const { m } = modelVan("bakkentoren-std", true);
     const s = m.stappen.find((x) => x.beelden.some((b) => b.zin.sleutel === "beeld.lusVast"))!;
     const b = s.beelden.find((x) => x.zin.sleutel === "beeld.lusVast")!;

@@ -48,11 +48,8 @@ describe("HS2 (V123): een richel aan de scharnierzijde van een klep vervalt; de 
     expect(richels.length).toBeGreaterThan(0);
     for (const x of richels) expect(x.zijde, x.blok).not.toBe("rechts");
   });
-  it("de matrix: geen BC21 meer in dit ontwerp", () => {
-    const uit = proefNieuw(c);
-    const t = telling(uit.fouten);
-    expect(CONTROLES.filter((k) => t[k]! > 0).map((k) => `${k}: ${uit.fouten[k]![0]}`)).toEqual([]);
-  }, 60000);
+  // O-093-8: "de matrix: geen BC21 meer in dit ontwerp" (de hele proef van mt12-002@klein, 4 s) staat in
+  // h27-herstel-087.zwaar.test.ts; de matrix (h27-matrix.zwaar.test.ts) proeft dit ontwerp ook
   it("de geest van het gereedschap Klep toont dat de richel aan de scharnierzijde vervalt", () => {
     const o = maakCombinatie086({ maat: "klein", basis: "scharnier", drager: "richel", lade: "vol-voor", dek: "open", deur: "links", greep: "halveMaan" } as never, MODULAIR_MATEN.find((m) => m.id === "klein")!, "proef");
     const voor = berekenTemplate(o);
@@ -88,8 +85,16 @@ describe("HS3 (V115, K3): twee volle openingen boven elkaar in één wand: weige
   const leeg = basisdoos(MODULAIR_MATEN[0]!, "proef");
   const twee = toe(leeg, { soort: "niveau" }, "0.0.0");
   const boven = toe(twee, { soort: "lade", kant: "voor" }, "0.0.1");
-  it("een tweede lade voor, onder de eerste: geweigerd met reden en remedie (K3)", () => {
-    const w = pasToe(boven, { soort: "lade", kant: "voor" } as Gereedschap, "0.0.0");
+  // 0.9.5, stap C deel 5, LK1 (V452, V454, B9): een tweede lade voor direct onder de eerste (opeenvolgende niveaus van
+  // één vak, elk een volle opening) is nu een groep lades boven elkaar en mag. openingBoven blijft voor twee volle
+  // openingen met iets ertussen (hier: een niveau zonder lade) en voor 4 of meer lades
+  it("LK1: een tweede lade voor, direct onder de eerste, mag nu (lades boven elkaar)", () => {
+    expect(isWeigering(pasToe(boven, { soort: "lade", kant: "voor" } as Gereedschap, "0.0.0"))).toBe(false);
+  });
+  it("een tweede lade voor, met een niveau ertussen: geweigerd met reden en remedie (K3)", () => {
+    const drie = toe(twee, { soort: "niveau" }, "0.0.1");
+    const hoog = toe(drie, { soort: "lade", kant: "voor" }, "0.0.2");
+    const w = pasToe(hoog, { soort: "lade", kant: "voor" } as Gereedschap, "0.0.0");
     expect(isWeigering(w) && w.reden).toBe("weiger.openingBoven.reden");
     expect(isWeigering(w) && w.remedie).toBe("weiger.openingBoven.remedie");
     expect((nl as Record<string, string>)["weiger.openingBoven.remedie"]).toBe("Zet de tweede lade aan een andere kant, of gebruik de Ladekast.");

@@ -2,7 +2,7 @@
 // model eerst (veelvoud van 90°), zodat de kijker altijd aan de kant van +x, +y, +z staat. De zichtbaarheid van een
 // vlak telt de punten van een fijn raster die het vlak echt toont (met verdekking). Geen DOM.
 import { blokzijden, type Bekledingsvlak, type Zijde6 } from "./bekleding/vlakken";
-import { matPunt, matRichting, omhulling, vlakAssen, vormVan, type Blok3D, type Mat, type Vec3 } from "./ruimte";
+import { EENHEID, matPunt, matRichting, omhulling, vlakAssen, vormVan, type Blok3D, type Mat, type Vec3 } from "./ruimte";
 
 export type Kijk = "boven-voor-rechts" | "boven-voor-links" | "boven-achter-rechts" | "boven-achter-links" | "onder-voor-rechts" | "onder-voor-links";
 export const KIJKEN: readonly Kijk[] = ["boven-voor-rechts", "boven-voor-links", "boven-achter-rechts", "boven-achter-links", "onder-voor-rechts", "onder-voor-links"];
@@ -50,16 +50,18 @@ export function zijdenVan(v: Pick<Vlak3, "eigen">): Zijde6[] {
 }
 
 function norm(a: Vec3): Vec3 {
-  const l = Math.hypot(...a) || 1;
+  const l = Math.hypot(a[0], a[1], a[2]) || 1;
   return [a[0] / l, a[1] / l, a[2] / l];
 }
 
 /** AZ7: alle zijvlakken van een blok (doos: 6; prisma: 2 kappen + de zijden), met de echte vorm. */
 export function vlakkenVan(b: Blok3D): Vlak3[] {
   const v = vormVan(b);
-  const naar = (p: Vec3) => matPunt(v.matrix, p);
+  // RS5, V617 (0.9.6): een blok zonder draaiing staat al in de wereld; `+ 0` maakt van −0 een 0, zoals de matrix (G15)
+  const vrij = v.matrix === EENHEID;
+  const naar = (p: Vec3): Vec3 => (vrij ? [p[0] + 0, p[1] + 0, p[2] + 0] : matPunt(v.matrix, p));
   const uit: Vlak3[] = [];
-  const voeg = (eigen: Vec3[], n: Vec3) => uit.push({ blok: b.id, index: uit.length, punten: eigen.map(naar), normaal: norm(matRichting(v.matrix, n)), eigen: n });
+  const voeg = (eigen: Vec3[], n: Vec3) => uit.push({ blok: b.id, index: uit.length, punten: eigen.map(naar), normaal: vrij && !v.prisma ? [n[0] + 0, n[1] + 0, n[2] + 0] : norm(matRichting(v.matrix, n)), eigen: n });
   if (v.prisma) {
     const { as, punten } = v.prisma;
     const [a, c] = vlakAssen(as);
@@ -128,6 +130,26 @@ export function oppervlak(punten: Vec3[]): number {
 }
 
 /**
+ * De diepte van vlak `v` als functie van (x, y) op papier, uit drie punten: punt 0 en het eerste paar daarna dat in
+ * beeld niet met punt 0 op één lijn ligt (V426). Een bol stuk (VV4) kan beginnen met drie punten op één rand; met de
+ * eerste drie kreeg het hele vlak de diepte van punt 0 en lag het in een schuine kijkhoek vóór zijn buren. Liggen de
+ * eerste drie niet op één lijn, dan is de uitkomst dezelfde als eerst.
+ */
+function diepteOpPapier(v: Vlak3, p2: { x: number; y: number }[]): (x: number, y: number) => number {
+  const opLijn = (j: number) => Math.abs((p2[j]!.x - p2[0]!.x) * (p2[j + 1]!.y - p2[0]!.y) - (p2[j + 1]!.x - p2[0]!.x) * (p2[j]!.y - p2[0]!.y)) < 1e-12;
+  let j0 = 1;
+  while (j0 + 2 < p2.length && opLijn(j0)) j0++;
+  const [a, b, c] = [0, j0, j0 + 1].map((j) => ({ ...p2[j]!, d: diepte(v.punten[j]!) }));
+  const det = (b!.x - a!.x) * (c!.y - a!.y) - (c!.x - a!.x) * (b!.y - a!.y);
+  return (x: number, y: number) => {
+    if (Math.abs(det) < 1e-12) return diepte(v.punten[0]!);
+    const u = ((x - a!.x) * (c!.y - a!.y) - (c!.x - a!.x) * (y - a!.y)) / det;
+    const w = ((b!.x - a!.x) * (y - a!.y) - (x - a!.x) * (b!.y - a!.y)) / det;
+    return a!.d + u * (b!.d - a!.d) + w * (c!.d - a!.d);
+  };
+}
+
+/**
  * AZ1: welk deel van de doelvlakken zichtbaar is in een kijkhoek (0 … 1), met verdekking door alle andere vlakken.
  * 1 = elk doelvlak volledig zichtbaar zoals een vlak dat recht naar de isometrische kijker gekeerd is.
  */
@@ -151,14 +173,7 @@ export function zichtbaarheid(vlakken: Vlak3[], doel: (v: Vlak3) => boolean, k: 
   voor.forEach((v, i) => {
     const p2 = v.punten.map(projecteer);
     // diepte als vlakfunctie van (x, y) op papier: uit drie punten
-    const [a, b, c] = [0, 1, 2].map((j) => ({ ...p2[j]!, d: diepte(v.punten[j]!) }));
-    const det = (b!.x - a!.x) * (c!.y - a!.y) - (c!.x - a!.x) * (b!.y - a!.y);
-    const dz = (x: number, y: number) => {
-      if (Math.abs(det) < 1e-12) return diepte(v.punten[0]!);
-      const u = ((x - a!.x) * (c!.y - a!.y) - (c!.x - a!.x) * (y - a!.y)) / det;
-      const w = ((b!.x - a!.x) * (y - a!.y) - (x - a!.x) * (b!.y - a!.y)) / det;
-      return a!.d + u * (b!.d - a!.d) + w * (c!.d - a!.d);
-    };
+    const dz = diepteOpPapier(v, p2);
     const x0 = Math.max(0, Math.floor((Math.min(...p2.map((p) => p.x)) - minX) / stap));
     const x1 = Math.min(nx - 1, Math.ceil((Math.max(...p2.map((p) => p.x)) - minX) / stap));
     const y0 = Math.max(0, Math.floor((Math.min(...p2.map((p) => p.y)) - minY) / stap));
@@ -284,14 +299,7 @@ export function zichtPerZijvlak(vlakken: Vlak3[], k: Kijk, raster = 200): Map<st
   const wie = new Int32Array(nx * ny).fill(-1);
   voor.forEach((v, i) => {
     const p2 = v.punten.map(projecteer);
-    const [a, b, c] = [0, 1, 2].map((j) => ({ ...p2[j]!, d: diepte(v.punten[j]!) }));
-    const det = (b!.x - a!.x) * (c!.y - a!.y) - (c!.x - a!.x) * (b!.y - a!.y);
-    const dz = (x: number, y: number) => {
-      if (Math.abs(det) < 1e-12) return diepte(v.punten[0]!);
-      const u = ((x - a!.x) * (c!.y - a!.y) - (c!.x - a!.x) * (y - a!.y)) / det;
-      const w = ((b!.x - a!.x) * (y - a!.y) - (x - a!.x) * (b!.y - a!.y)) / det;
-      return a!.d + u * (b!.d - a!.d) + w * (c!.d - a!.d);
-    };
+    const dz = diepteOpPapier(v, p2);
     const x0 = Math.max(0, Math.floor((Math.min(...p2.map((p) => p.x)) - minX) / stap));
     const x1 = Math.min(nx - 1, Math.ceil((Math.max(...p2.map((p) => p.x)) - minX) / stap));
     const y0 = Math.max(0, Math.floor((Math.min(...p2.map((p) => p.y)) - minY) / stap));

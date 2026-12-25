@@ -28,6 +28,7 @@ import { alsLosseStrook, linnenScharnierenVan, type LinnenScharnier } from "../s
 import { metLadeSegmenten } from "./lades";
 import { LUSJE } from "../bouwstenen/lade";
 import { groep } from "../bouwplan";
+import { materiaalVan } from "../materiaal";
 
 /** H15.2: de vijf lagen van de kraagdoos als bekledingsvlakken (H16.3: oude laag-ids als alias). */
 function kraagdoosVlakken(m: Maten): Bekledingsvlak[] {
@@ -129,7 +130,11 @@ export function berekenTemplate(o: Ontwerp): TemplateResultaat {
   const r = metLusjes(metLadeSegmenten(o, templateInfo(o.template).bereken(o)));
   // H21, SZ6: de linnen scharnieren uit de kern; H15.7, BZ2: binnen en buiten per exemplaar
   // KP4 (bouwplan 0.8.6): de stroken van de kleppen van een modulaire doos komen uit de template zelf
-  return metExemplaren(linnenApart(o, { ...r, linnenScharnieren: [...onderSierpapier(o, linnenScharnierenVan(r), r), ...(r.linnenScharnieren ?? [])] }));
+  const uit = metExemplaren(linnenApart(o, { ...r, linnenScharnieren: [...onderSierpapier(o, linnenScharnierenVan(r), r), ...(r.linnenScharnieren ?? [])] }));
+  // H27.23, LP3, TG1, TG2 (bouwplan 0.9, 0.9.2): de meldingen over het materiaal en het kraftpapier (V309: herzien)
+  const m = materiaalVan(o, uit);
+  if (!m.meldingen.length && !m.hulpmiddelen.length) return uit;
+  return { ...uit, meldingen: [...uit.meldingen, ...m.meldingen], ...(m.hulpmiddelen.length ? { hulpmiddelen: [...(uit.hulpmiddelen ?? []), ...m.hulpmiddelen] } : {}) };
 }
 
 /** Heeft kast.buiten een andere rol dan linnen (sierpapier)? */
@@ -190,7 +195,8 @@ export function nieuwOntwerpVan(template: TemplateId, taal: "nl" | "en", presetI
   if (template === "kraagdoos") return naam ? { ...basis, naam } : basis;
   const info = templateInfo(template);
   const preset = info.presets.find((p) => p.id === presetId);
-  const invoer = { ...info.invoer, ...(preset?.parameters ?? {}) };
+  // TO1 (0.9.6): een kaart met de basis toren heeft haar hele invoer zelf (H17.2)
+  const invoer = { ...(preset?.heleInvoer ? {} : info.invoer), ...(preset?.parameters ?? {}) };
   const segmentIndeling = { ...info.segmenten, ...(preset?.segmenten ?? {}) };
   const ontwerp: Ontwerp = {
     ...basis,
@@ -209,6 +215,11 @@ export function nieuwOntwerpVan(template: TemplateId, taal: "nl" | "en", presetI
   if (template === "modulair") ontwerp.modulair = structuredClone(preset?.modulair ?? STANDAARD_MODULAIR);
   // Bouwplan 0.9, MT55 (ronde 0.9.0): een kaart met de basis magneet kan haar sluiting meegeven (pen en lus, folie)
   if (preset?.sluiting) ontwerp.sluiting = structuredClone(preset.sluiting);
+  // Bouwplan 0.9, MT55 (ronde 0.9.2; H27.23, TG2, V308): een kale kant zonder papier, met de keuze "Tegenkasjeren"
+  if (preset?.tegenkasjeren) {
+    ontwerp.bekleding = preset.tegenkasjeren.map((vlakken) => ({ papier: null, vlakken, methode: "automatisch" as const }));
+    ontwerp.tegenkasjeren = [...preset.tegenkasjeren];
+  }
   if (Object.keys(segmentIndeling).length > 0) {
     ontwerp.segmenten = Object.fromEntries(
       Object.entries(segmentIndeling).map(([id, vakindeling]) => [id, { vakindeling: structuredClone(vakindeling) }]),
@@ -262,6 +273,22 @@ export const KAARTEN: readonly { template: TemplateId; preset?: string; naam: st
   { template: "modulair", preset: "magneetFolie", naam: "preset.magneetFolie" },
   // Hotfix 0.9.1, SV11 g (MT55): de inzet met een ingelezen SVG-vorm (de sleutel)
   { template: "modulair", preset: "inzetEigen", naam: "preset.inzetEigen" },
+  // Bouwplan 0.9, MT55 (ronde 0.9.2): de eigen dikte (DI1–DI3) en het tegenkasjeren (TG2)
+  { template: "modulair", preset: "materiaal", naam: "preset.materiaal" },
+  // Bouwplan 0.9, MT55 (ronde 0.9.2, versie 0.9.3): de klepstop (KT1), de valse bodem (VZ1) en de valklep (VL2)
+  { template: "modulair", preset: "dekDeurWand", naam: "preset.dekDeurWand" },
+  // Bouwplan 0.9, MT55 (ronde 0.9.3, versie 0.9.4): een vrij gat in een schot (VV5), een plateau met een bed (BE1–BE5)
+  // en een acrylspiegel in het deksel (SPI1)
+  { template: "modulair", preset: "vrijeVorm", naam: "preset.vrijeVorm" },
+  // Bouwplan 0.9, MT55 (ronde 0.9.4, versie 0.9.5): lades boven elkaar (LK1), frontplaten met een knop (FP1–FP3) en
+  // een ruimte met een bakje in een lade (LR1–LR3)
+  { template: "modulair", preset: "ladekastje", naam: "preset.ladekastje" },
+  // Bouwplan 0.9, MT55 (ronde 0.9.5, versie 0.9.6; 27.31): de toren met inhoud (TO1–TO3), de ladetoren van de foto
+  // (LO1–LO3), de zwenkniveaus (ZN1–ZN4) en de sierkeuzes (SI1–SI3)
+  { template: "modulair", preset: "toren", naam: "preset.toren" },
+  { template: "modulair", preset: "ladetoren", naam: "preset.ladetoren" },
+  { template: "modulair", preset: "zwenkdoos", naam: "preset.zwenkdoos" },
+  { template: "modulair", preset: "sierdoos", naam: "preset.sierdoos" },
 ];
 
 /**

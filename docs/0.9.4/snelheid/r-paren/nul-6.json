@@ -1,0 +1,59 @@
+{
+ "naam": "nul-6",
+ "datum": "2026-12-21T13:36:47.960Z",
+ "commit": "25dd8e17",
+ "machine": {
+  "platform": "linux x64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "kernen": 4,
+  "geheugenGb": 16,
+  "node": "v22.23.5"
+ },
+ "keren": 5,
+ "voorbeelden": [
+  {
+   "id": "dekDeurWand",
+   "naam": "Doos met klepstop, valklep en geheim vak",
+   "totaal": 2207.3,
+   "delen": {
+    "template": 3.3,
+    "beeldmodel": 1018.3,
+    "beeldcontrole": 174,
+    "BC8": 201.3,
+    "extra": 761.7,
+    "rest": 3.5
+   },
+   "keren": [
+    2232.6,
+    2254,
+    2122.8,
+    2020.8,
+    2207.3
+   ],
+   "fouten": 0,
+   "bekend": 25
+  },
+  {
+   "id": "vrijeVorm",
+   "naam": "Doos met grijpgat, bed en acrylspiegel",
+   "totaal": 1300.4,
+   "delen": {
+    "template": 4,
+    "beeldmodel": 609.9,
+    "beeldcontrole": 143.3,
+    "BC8": 128,
+    "extra": 406.6,
+    "rest": 1.4
+   },
+   "keren": [
+    1430.6,
+    1304,
+    1300.4,
+    1274.4,
+    1247.4
+   ],
+   "fouten": 0,
+   "bekend": 22
+  }
+ ]
+}

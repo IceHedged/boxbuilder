@@ -141,7 +141,7 @@ export function scharnierBeelden(c: ReceptContext, blokken: Blok3D[], scharniere
     }
     const b = uit.voeg({
       soort: "lijmen",
-      zin: zin(over ? "beeld.strookOver" : "beeld.strookLijm", { code: naam, a: ca, b: cb, j: g(j), ...(over ? { maat: g(overlapLangs(over, over.volgt === s.platen[0] ? A : B, d)) } : {}) }),
+      zin: zin(over ? "beeld.strookOver" : c.r.modulair?.ladetoren ? "beeld.strookLijmKort" : "beeld.strookLijm", { code: naam, a: ca, b: cb, j: g(j), ...(over ? { maat: g(overlapLangs(over, over.volgt === s.platen[0] ? A : B, d)) } : {}) }),
       noemt: [s.platen[0], s.platen[1], "rol.strook"],
       delen: [...delenVan(rest.filter((x) => x.id !== ida && x.id !== idb), (x) => (x.id === PA.id || x.id === PB.id ? "gastheer" : "rest")), ...delenVan(boven, () => "actie").map((x) => ({ ...x, ...(dekking ? { dekking } : {}) }))].map(metLinnen),
       symbolen: [{ soort: "lijm" }],
@@ -163,6 +163,9 @@ export function scharnierBeelden(c: ReceptContext, blokken: Blok3D[], scharniere
     cc.pijlen.push({ soort: "zigzag", van: plus(m0, maal(langs, -l4)), naar: plus(m0, maal(langs, l4)) });
     vorigeOp.set(ida, id);
   }
+  // LO1, V596 (0.9.6), BC2b: de linker en de rechter romp zijn elkaars spiegelbeeld: elk beeld kiest de camera waarin de
+  // strook te zien is (één camera voor de groep ziet er altijd een niet)
+  if (c.r.modulair?.ladetoren) for (const b of uit.lijst) b.kiesCamera = true;
   return uit.lijst;
 }
 

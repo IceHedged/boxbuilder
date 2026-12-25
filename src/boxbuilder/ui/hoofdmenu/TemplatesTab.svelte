@@ -1,7 +1,7 @@
 <script lang="ts">
   // Bouwplan 0.8.4, HM2: twee groepen (BB-B7) met kop en aantal; kaarten met alleen de naam (BB-B8). Vervangt het
   // venster Templatekeuze.
-  import type { Sleutel } from "../../../i18n";
+  import { vul, type Sleutel } from "../../../i18n";
   import { t } from "../../../i18n/taal.svelte";
   import Templatekaart from "./Templatekaart.svelte";
   import { GROEPEN, kaartVan } from "./groepen";
@@ -33,9 +33,16 @@
       {/each}
     </div>
   </section>
+{:else}
+  <!-- 0.9.6, stap F (vier proefgebruikers): een zoekwoord zonder kaart gaf een leeg scherm zonder tekst -->
+  <p class="leeg" role="status">{vul(t("hoofdmenu.nietsGevonden"), { zoek: zoek.trim() })}</p>
 {/each}
 
 <style>
+  .leeg {
+    color: var(--inkt-70);
+    margin: 24px 0;
+  }
   h3 {
     font-size: 13px;
     color: var(--inkt-70);

@@ -1,0 +1,167 @@
+[
+  {
+    "bestand": "beeld-001.png",
+    "ontwerp": "vv-ovaal-bed",
+    "pagina": "26.svg",
+    "stap": "plateau.buiten:plateau.bedvel",
+    "kop": "Plateau buiten bekleden – Plateau, bodem van het bed",
+    "beeld": "19b",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Leg vel P18 op PV1, op de merktekens, en wrijf het glad."
+  },
+  {
+    "bestand": "beeld-002.png",
+    "ontwerp": "vrijeVorm",
+    "pagina": "04.svg",
+    "stap": "karton",
+    "kop": "Karton snijden",
+    "beeld": "1b",
+    "soort": "snijden",
+    "vanAchter": false,
+    "zin": "Snijd in SO1 een rond gat, Ø 20 mm: links 54,8, onder 19,9 mm."
+  },
+  {
+    "bestand": "beeld-003.png",
+    "ontwerp": "vv-schot-acryl",
+    "pagina": "17.svg",
+    "stap": "plateau.buiten:plateau.bedvel",
+    "kop": "Plateau buiten bekleden – Plateau, bodem van het bed",
+    "beeld": "11b",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Leg vel P11 op PV1, op de merktekens, en wrijf het glad."
+  },
+  {
+    "bestand": "beeld-004.png",
+    "ontwerp": "vrijeVorm",
+    "pagina": "14.svg",
+    "stap": "plateau.buiten:plateau.boven",
+    "kop": "Plateau buiten bekleden – Plateau, bovenkant",
+    "beeld": "10b",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Leg vel P11 op PG1, op de merktekens, en wrijf het glad."
+  },
+  {
+    "bestand": "beeld-005.png",
+    "ontwerp": "vv-schot-acryl",
+    "pagina": "18.svg",
+    "stap": "plateau.binnen:plateau.onderzijde",
+    "kop": "Plateau binnen bekleden",
+    "beeld": "12c",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Leg vel P12 op PV1, op de merktekens, en wrijf het glad."
+  },
+  {
+    "bestand": "beeld-006.png",
+    "ontwerp": "vrijeVorm",
+    "pagina": "16.svg",
+    "stap": "plateau.binnen:plateau.onderzijde",
+    "kop": "Plateau binnen bekleden",
+    "beeld": "12c",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Leg vel P13 op PV1, op de merktekens, en wrijf het glad."
+  },
+  {
+    "bestand": "beeld-007.png",
+    "ontwerp": "vrijeVorm",
+    "pagina": "16.svg",
+    "stap": "plateau.binnen:plateau.onderzijde",
+    "kop": "Plateau binnen bekleden",
+    "beeld": "12d",
+    "soort": "omdraaien",
+    "vanAchter": false,
+    "zin": "Draai het plateau terug."
+  },
+  {
+    "bestand": "beeld-008.png",
+    "ontwerp": "vrijeVorm",
+    "pagina": "14.svg",
+    "stap": "plateau.buiten:plateau.boven",
+    "kop": "Plateau buiten bekleden – Plateau, bovenkant",
+    "beeld": "10e",
+    "soort": "snijden",
+    "vanAchter": false,
+    "zin": "Snijd het papier in het gat van hoek naar hoek; flappen 13,3 mm."
+  },
+  {
+    "bestand": "beeld-009.png",
+    "ontwerp": "vv-schot-acryl",
+    "pagina": "04.svg",
+    "stap": "karton",
+    "kop": "Karton snijden",
+    "beeld": "1c",
+    "soort": "snijden",
+    "vanAchter": false,
+    "zin": "Snijd in PG1 een ovaal gat van 38,4 × 26,5: links 38,8, onder 22,3 mm."
+  },
+  {
+    "bestand": "beeld-010.png",
+    "ontwerp": "vv-afgerond-door",
+    "pagina": "04.svg",
+    "stap": "karton",
+    "kop": "Karton snijden",
+    "beeld": "1b",
+    "soort": "snijden",
+    "vanAchter": false,
+    "zin": "Snijd in WG1 een afgerond gat van 34,1 × 29,7: links 20, onder 37,3 mm."
+  },
+  {
+    "bestand": "beeld-011.png",
+    "ontwerp": "vv-ovaal-groot",
+    "pagina": "04.svg",
+    "stap": "karton",
+    "kop": "Karton snijden",
+    "beeld": "1c",
+    "soort": "snijden",
+    "vanAchter": false,
+    "zin": "Snijd in KL1 een rond gat, Ø 64 mm: links 46, onder 20 mm."
+  },
+  {
+    "bestand": "beeld-012.png",
+    "ontwerp": "vv-ovaal-bed",
+    "pagina": "27.svg",
+    "stap": "plateau.binnen:plateau.onderzijde",
+    "kop": "Plateau binnen bekleden",
+    "beeld": "20c",
+    "soort": "plaatsen",
+    "vanAchter": false,
+    "zin": "Leg vel P19 op PV1, op de merktekens, en wrijf het glad."
+  },
+  {
+    "bestand": "beeld-013.png",
+    "ontwerp": "vrijeVorm",
+    "pagina": "16.svg",
+    "stap": "plateau.binnen:plateau.onderzijde",
+    "kop": "Plateau binnen bekleden",
+    "beeld": "12a",
+    "soort": "omdraaien",
+    "vanAchter": false,
+    "zin": "Draai het plateau om."
+  },
+  {
+    "bestand": "beeld-014.png",
+    "ontwerp": "vv-kaart-door",
+    "pagina": "14.svg",
+    "stap": "plateau.buiten:plateau.boven",
+    "kop": "Plateau buiten bekleden",
+    "beeld": "10e",
+    "soort": "snijden",
+    "vanAchter": false,
+    "zin": "Snijd het papier in het gat van hoek naar hoek; flappen 13,3 mm."
+  },
+  {
+    "bestand": "beeld-015.png",
+    "ontwerp": "vv-ovaal-bed",
+    "pagina": "04.svg",
+    "stap": "karton",
+    "kop": "Karton snijden",
+    "beeld": "1c",
+    "soort": "snijden",
+    "vanAchter": false,
+    "zin": "Snijd in KL1 een ovaal gat van 76 × 29: links 20, onder 20 mm."
+  }
+]
