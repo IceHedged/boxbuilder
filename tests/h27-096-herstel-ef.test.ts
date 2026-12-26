@@ -153,7 +153,7 @@ describe("eigen gedragstests: V587 en V590", () => {
     const r = berekenTemplate(toren);
     const los = losseRompen(toren, r).find((l) => l.r.lades?.length)!;
     const m = maakBeeldmodel(los.ontwerp, los.r).model;
-    const panelen = m.stappen.find((s) => s.id.startsWith("bak.binnen"))!.beelden.at(-1)!.papier.map((p) => p.punten);
+    const panelen = m.stappen.find((s) => s.id.startsWith("bak.binnen"))!.beelden.at(-1)!.papier.filter((p) => !p.rand).map((p) => p.punten); // (V742: niet de rest van het vel dat er al op zat)
     /** De wand waar een staand paneel op ligt: de as waarop al zijn punten gelijk zijn. */
     const kant = (p: (typeof panelen)[number]) => {
       const vast = ([0, 2] as const).find((i) => p.every((q) => Math.abs(q[i] - p[0]![i]) < 0.5));

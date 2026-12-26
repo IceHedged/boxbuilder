@@ -183,13 +183,21 @@ function veelhoekenRekenen(b: Pick<Beeld, "delen" | "papier">): Veelhoek[] {
     }
   }
   uit.push(...gleufBanden(b.delen));
+  // PH-095-17 (0.9.7, V742): de rest van een ouder vel op een actiedeel hoort bij dat deel (KH5, E-7)
+  const actief = new Set(b.delen.filter((d) => d.rol === "actie").map((d) => d.blok.id));
+  // (V744: ook het vel van een eigen lade)
+  const opDeel = (p: Beeld["papier"][number]) => (!!p.rand || !!p.eigenLade) && !!p.vastOp && actief.has(p.vastOp.split("#")[0]!);
+  // (de rest ligt onder het nieuwe vel; de andere vellen houden hun hoogte)
+  const hoeveel = b.papier.filter((p) => p.rand).length;
+  let randen = 0;
   b.papier.forEach((p, i) => {
+    if (p.rand) randen++;
     if (p.punten.length < 3) return;
     const normaal = normaalVan(p.punten);
     // VN3 (stap J): een vel met een gat (de spiegel van een venster) in stukken rond het gat; de hulplijnen tussen de
     // stukken zijn geen rand
     const stukken = p.gaten?.length ? rondGat(p.punten, p.vouw, p.gaten, normaal) : [{ punten: p.punten, ...(p.vouw ? { vouw: p.vouw } : {}) }];
-    for (const st of stukken) uit.push({ id: `papier:${p.id}`, deel: p.id, punten: st.punten, normaal, tweezijdig: true, lift: 0.05 + 0.002 * i, ...(st.vouw ? { vouw: st.vouw } : {}), ...(st.geenRand ? { geenRand: st.geenRand } : {}), ...(p.geest ? { geest: true } : {}), ...(p.actie ? { actie: true } : {}), ...(p.vastOp ? { vastOp: p.vastOp } : {}) });
+    for (const st of stukken) uit.push({ id: `papier:${p.id}`, deel: p.id, punten: st.punten, normaal, tweezijdig: true, lift: p.rand ? 0.05 - Math.min(0.002, 0.04 / hoeveel) * (hoeveel - randen + 1) : 0.05 + 0.002 * (i - randen), ...(st.vouw ? { vouw: st.vouw } : {}), ...(st.geenRand ? { geenRand: st.geenRand } : {}), ...(p.geest ? { geest: true } : {}), ...(p.actie || (p.opActie && actief.size) || opDeel(p) ? { actie: true } : {}), ...(p.vastOp ? { vastOp: p.vastOp } : {}) });
   });
   return uit;
 }

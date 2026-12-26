@@ -172,6 +172,7 @@ describe("O5-1, O-093-12: de camera op de meting van BC2b (alleen herzien)", () 
     maakGeesten(kopie, 90, !!kopie.inBak);
     const inGroep = bc2b({ ...m, stappen: [{ ...s!, beelden: [kopie] }] });
     expect(inGroep).toHaveLength(1);
-    expect(inGroep[0]).toMatch(/: 59 % zichtbaar als de geest afdekt$/);
+    // (0.9.7, V742: 58 %; het papier op de afgesneden wand gaat mee met de snede)
+    expect(inGroep[0]).toMatch(/: 58 % zichtbaar als de geest afdekt$/);
   });
 });

@@ -558,6 +558,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
     let skeletE = skelet;
     let kartonE = karton;
     let exemplaar = 0;
+    let perLade = false;
     // SC4, SC6, N52 (O19): het vel van een schot hoort bij dat schot (de naam van het vel begint met de code: "SL",
     // "SK.1"). Alleen dat schot staat in de beelden van dit vel; een ander schot heeft zijn eigen vel.
     if (soort === "schot" && (x?.soort === "schotten" || x?.soort === "steun")) {
@@ -584,16 +585,20 @@ export function bekleden(c: ReceptContext): Beeld[] {
     // N50: het midden van het kruis komt op de bodem: de plaat van het vlak die geen wand en geen klep is
     const bodemDoel = v.extra?.klep && v.extra.wanden ? [...zijden.keys()].filter((id) => id !== v.extra!.klep!.blok && !Object.values(v.extra!.wanden!).includes(id)) : [];
     const doelIds = deel.doel ? new Set(deel.doel) : codeDoel.length ? new Set(codeDoel) : bodemDoel.length ? new Set(bodemDoel) : undefined;
-    if (doelIds && x && x.exemplaren.length > 1 && !kartonE.some((b) => doelIds.has(b.id)) && !c.stap.aanzicht.omgedraaid && !kantel) {
-      const k = x.exemplaren.findIndex((ex) => ex.some((id) => doelIds.has(id)));
+    // K14, HL8 (0.9.7, stap C1; V744): "papier per lade": het vlak hoort bij één lade. Staat die lade niet in het beeld (lade 1 staat
+    // er voor alle gelijke lades), dan paste geen enkele zijde: het vel lag scheef door lade 1. Dan komt de lade van dit vel in beeld
+    const eigenDoel = doelIds ?? (zijden.size && !kartonE.some((b) => zijden.has(b.id)) ? new Set(zijden.keys()) : undefined);
+    if (eigenDoel && x && x.exemplaren.length > 1 && !kartonE.some((b) => eigenDoel.has(b.id)) && !c.stap.aanzicht.omgedraaid && !kantel) {
+      const k = x.exemplaren.findIndex((ex) => ex.some((id) => eigenDoel.has(id)));
       if (k > 0) {
         const anders = { ...ctx, onderdelen: ctx.onderdelen.map((d) => (d.id === x.id ? { ...d, exemplaren: [d.exemplaren[k]!, ...d.exemplaren.filter((_, i) => i !== k)] } : d)) };
         const sk = stapBlokken(c.r, { ...c.stap, zichtbaar: [...c.stap.zichtbaar, ...x.exemplaren[k]!], aanzicht: { omgedraaid: false, stand: c.stap.aanzicht.stand } }, anders);
         const ka = sk.filter((b) => b.materiaal === "karton" && !b.volgt && b.groep !== "pen");
-        if (ka.some((b) => doelIds.has(b.id))) {
+        if (ka.some((b) => eigenDoel.has(b.id))) {
           skeletE = sk;
           kartonE = ka;
           exemplaar = k;
+          perLade = !doelIds;
         }
       }
     }
@@ -1159,8 +1164,11 @@ export function bekleden(c: ReceptContext): Beeld[] {
       });
       // WS1, HM3: de vellen die al op het onderdeel zitten, gaan mee omhoog (ze hangen niet los onder het opgetilde
       // onderdeel); bij een kast (losse platen) liggen ze op de platen die al liggen
-      const mee = kastAchtig ? klaarD() : klaarD().map((q) => ({ ...q, punten: q.punten.map((pt) => plus(pt, [0, til, 0])) }));
+      const mee = kastAchtig ? klaarD() : klaarD().map((q) => ({ ...q, ...(herzien(c.r) ? { opActie: true as const } : {}), punten: q.punten.map((pt) => plus(pt, [0, til, 0])) }));
       b.papier = [...mee, ...(hoeken ? heelVel(plat, { lijm: true }) : papier(plat, { lijm: true }))];
+      // KH5, O-096-96 c, PH-095-17 (0.9.7, stap C1; V742): het papier dat al op de bak zit, hoort bij de bak die op het vel gaat:
+      // het wordt geen geest (de beklede wand was grijs na blauw)
+      if (herzien(c.r)) b.papierMetActie = true;
       b.beweging = { actie: doel.map((z) => z.id), richting: [0, -1, 0], afstand: til, begin: middenVan(boven), eind: middenVan(doel) };
       const vp = voorPunt(boven, [0, -1, 0]);
       b.pijlen.push({ soort: "recht", van: vp, naar: plus(vp, [0, -1, 0]), vast: "begin" });
@@ -1447,6 +1455,13 @@ export function bekleden(c: ReceptContext): Beeld[] {
       // is als de geest afdekt (`kiesZicht`, zoals V312). De oude ontwerpen houden hun beelden (G22; BEKEND_094).
       // (O-097-1, 0.9.7, V693: in een oud ontwerp kiest alleen het beeld dat BC2c niet haalt de camera met zicht: het vangnet
       // in camera.ts, `vangnetZicht`. `kiesZicht` op elk vouwbeeld zet daar bekende beelden van BC2c om in BC2b: de nullijn stijgt)
+      // HS25, O-095-23 (0.9.7, stap C1; V745; `herzien`): de zin noemt de bodem: de liggende plaat onderaan houdt haar code, ook
+      // als zij doorzichtig is
+      if (herzien(c.r) && /^beeld\.omslagOnder(Bodem|EnBoven|Opening|$)/.test(b.zin.sleutel)) {
+        const plat = kartonD.filter((z) => z.code && z.max[1]! - z.min[1]! < Math.min(z.max[0]! - z.min[0]!, z.max[2]! - z.min[2]!));
+        const laag = Math.min(...plat.map((z) => z.min[1]!));
+        b.codeGeest = plat.filter((z) => z.min[1]! < laag + 0.5).map((z) => z.id);
+      }
       if (soort !== "binnen" && c.stap.onderdeel === "bak" && (c.r.lades ?? []).some((l) => l.vrijVanDeksel || l.naBak)) b.kiesZicht = true;
       // (V675: de omslag ligt in de opening; de camera kijkt de opening in)
       if (omRand) Object.assign(b, { kiesZicht: true, buitenGroep: true });
@@ -1600,6 +1615,8 @@ export function bekleden(c: ReceptContext): Beeld[] {
     const nu = papier((y) => y.gevouwen).map((q) => (terug ? { ...q, punten: q.punten.map((pt) => matPunt(terug, pt)) } : q));
     for (const q of nu) klaarVan.set(q, exemplaar);
     klaar.push(...nu);
+    // (V744: in "schuif de lade erin" hoort dit papier bij zijn lade; anders keert de camera naar de achterkant)
+    if (perLade) for (const b of uit.lijst.slice(eerste)) for (const p of b.papier) if (p.id.startsWith(`${code}:`)) p.eigenLade = true;
     // Stap G (0.9.5, blinde lezer G-4; LK1, V488): de strook om de bak van een LK-groep las als de wand zelf: elk beeld van
     // de strook noemt het vel met zijn code, in de zin en in het beeld (BT13)
     if (strookMetLade) for (const b of uit.lijst.slice(eerste)) if (/strook|band/i.test(b.zin.sleutel)) {

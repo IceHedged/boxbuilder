@@ -99,6 +99,12 @@ export interface BeeldPapier {
   doelEen?: boolean;
   /** O7, WS5 (plan 0.8.1, P4): in een eerdere stap geplakt op dit zijvlak ("blok#index"); het hoort nu bij dat zijvlak. */
   vastOp?: string;
+  /** KH5, O-096-96 c (0.9.7, V742): dit vel zit al op het actiedeel (de bak die op het vel gaat): het hoort erbij en wordt geen geest. */
+  opActie?: true;
+  /** PH-095-17 (0.9.7, V742): de rest van een ouder vel naast het nieuwe vel (de bovenrand boven het binnenvel). */
+  rand?: true;
+  /** K14, HL8 (0.9.7, V744): papier per lade: dit vel zit op lade 2 of 3; schuift die lade, dan hoort het papier bij het actiedeel. */
+  eigenLade?: true;
   /** BB6: het vel is hier afgebroken getekend (breuklijn); de volle maat staat in "Nodig". */
   breuk?: [Vec3, Vec3];
 }
@@ -442,6 +448,11 @@ export interface Beeld {
    * naast het deel met een korte lijn.
    */
   codeNaast?: string[];
+  /**
+   * HS25, O-095-23 (0.9.7, stap C1; V745): deze delen (blok-ids) noemt de zin; is zo'n deel een geest, dan houdt het zijn code
+   * (ernaast, met een korte lijn, zoals HS22): "vouw de omslagen onder de bodem" toont dan ook waar de bodem is.
+   */
+  codeGeest?: string[];
   /** KH5 (bouwplan 0.8.6, blinde lezer E-7): het papier dat op het actiedeel geplakt is, wordt nooit een geest. */
   papierMetActie?: true;
   pijlen: BeeldPijl[];

@@ -4330,6 +4330,7 @@
   "beeld.bandOmHoekVan": "Fold the sheet round the corner of {actie} and rub down.",
   "beeld.wandTegenRand": "Glue the side edge of {actie} and set it against the edge of {gastheer}.",
   "beeld.wandenTegenRand": "Glue the side edges of {actie} to the edge of {gastheer}.",
+  "beeld.wandenTegenRandKort": "Glue the side edges of {actie} to the edge of {gastheer}.",
   "beeld.knopRanden": "Pierce a hole {a} and {b} mm from the edges. Fix the knob.",
   "doosKant.voor": "its front",
   "doosKant.achter": "its back",

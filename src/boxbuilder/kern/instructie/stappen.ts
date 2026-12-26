@@ -434,8 +434,8 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
     }
     // O7, WS5 (plan 0.8.1, P4): een geplakt paneel op een zijvlak zonder kleur (een omslag op een ander zijvlak) blijft
     // aan zijn blok, in elk later beeld
-    for (const b of beelden) metVastePanelen(b, vast);
-    vast = vastePanelen(vast, beelden, staat[stap.nummer] ?? voor, stap.nummer);
+    for (const b of beelden) metVastePanelen(b, vast, herzien(r));
+    vast = vastePanelen(vast, beelden, staat[stap.nummer] ?? voor, stap.nummer, herzien(r));
     // V359 (O-093-15): het lint van een klepstop in het beeld, vooraan in de stap waarin een eind vast gaat (na de vaste
     // panelen: het lint gaat niet als paneel mee naar latere beelden)
     const einden: LintEind[] = [];

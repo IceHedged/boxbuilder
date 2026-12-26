@@ -1207,7 +1207,8 @@ export function bc32(m: Beeldmodel, ctx: Pick<ControleContext, "staat">): string
     const eind = [...s.beelden].reverse().find((b) => !b.fout && !b.vanAchter && b.papier.some((p) => !p.geest));
     if (!eind) continue;
     for (const p of eind.papier) {
-      if (p.geest || p.punten.length < 3 || oppervlak3(p.punten) < 20) continue;
+      // (PH-095-17, V742: de rest van een ouder vel ligt op een zijvlak dat al bekleed is: het telde nooit mee)
+      if (p.rand || p.geest || p.punten.length < 3 || oppervlak3(p.punten) < 20) continue;
       const v = vlakOnderPaneel(p.punten, eind.delen);
       if (v && !na?.materiaal.has(`${v.blok.id}#${v.index}`)) los.set(p.id, { blok: v.blok.id, index: v.index, stap: s.nummer, maat: maatVan(v.blok) });
     }

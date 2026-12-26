@@ -556,6 +556,8 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
   // HT3 c: de vlakken met een arcering (lijm) en het stuk waar zij bij getekend zijn
   const gearceerd: { q: P2[]; i: number }[] = [];
   // HS26, BC39: de delen die op een punt van papier vooraan liggen (het bovenste stuk; bij papier ook het karton eronder)
+  // (V745: het doorzichtige deel waarvan de code nu een plek krijgt, telt wel: de lijn eindigt erop)
+  let geestNu: string | undefined;
   const bovenAan = (c: P2): string[] => {
     const uit2: string[] = [];
     const hier = bij(c);
@@ -564,7 +566,7 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
       const f = frags[i]!;
       // een geest telt niet, behalve het actiedeel dat een geest is (HS22: de proef van de magneten; zijn contour staat er)
       const sf = st.get(f.bron.id);
-      if ((sf?.geest && !sf.actie) || !opStuk(i, c)) continue;
+      if ((sf?.geest && !sf.actie && f.bron.deel !== geestNu) || !opStuk(i, c)) continue;
       uit2.push(f.bron.deel, ...(f.bron.vastOp ? [f.bron.vastOp.split("#")[0]!] : []));
       if (!f.bron.id.startsWith("papier:")) break;
     }
@@ -611,6 +613,7 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
   // N40, B-3 (bouwplan 0.8.7): een lijmstrook hoort bij het stuk van haar vlak waar haar midden in ligt (een vlak kan in
   // stukken gedeeld zijn; een later stuk van hetzelfde vlak zou de lijm anders overschilderen); geen: het laatste stuk
   const lijmBij = new Map<number, typeof b.lijm>();
+  const randen0 = new Set(b.papier.filter((p) => p.rand).map((p) => `papier:${p.id}`));
   for (const l of b.lijm.filter((x) => x.punten)) {
     const z = l.punten!.map((p) => P(matPunt(m, p)));
     const mid = { x: z.reduce((a, q) => a + q.x, 0) / z.length, y: z.reduce((a, q) => a + q.y, 0) / z.length };
@@ -618,11 +621,23 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
     // N40a: één keer per bron (het vlak zelf en elk vast papier erop)
     for (const id of new Set(passend.map((i) => frags[i]!.bron.id))) {
       const groep = passend.filter((i) => frags[i]!.bron.id === id);
-      const doel = groep.find((i) => binnen(Q[i]!, mid.x, mid.y)) ?? groep.at(-1)!;
+      const inMidden = groep.find((i) => binnen(Q[i]!, mid.x, mid.y));
+      // (V742: de rest van een ouder vel ligt naast de lijm, niet eronder: geen tweede keer de lijm)
+      if (inMidden === undefined && randen0.has(id)) continue;
+      const doel = inMidden ?? groep.at(-1)!;
       lijmBij.set(doel, [...(lijmBij.get(doel) ?? []), l]);
     }
   }
   const gatDicht = gatOnderVel(b);
+  // BT1, KH5 (V742): het papier dat al op het actiedeel zit, dekt de contour van dat deel af. Een rand van dat papier die op een
+  // ribbe van het actiedeel ligt, is daarom de contour in de actiekleur (ook als het een vouw van het papier is)
+  const opActie = new Set(b.papier.filter((p) => p.opActie && !p.actie && !p.geest).map((p) => `papier:${p.id}`));
+  const ribben = opActie.size ? b.delen.filter((d) => d.rol === "actie" && !d.geest).flatMap((d) => vlakkenVan(d.blok).flatMap((v) => v.punten.map((x, i): [Vec3, Vec3] => [matPunt(m, x), matPunt(m, v.punten[(i + 1) % v.punten.length]!)]))) : [];
+  const bij3 = (x: Vec3, [u, w]: [Vec3, Vec3]): boolean => {
+    const e = [w[0] - u[0], w[1] - u[1], w[2] - u[2]];
+    const s = Math.max(0, Math.min(1, [0, 1, 2].reduce((n, i) => n + (x[i]! - u[i]!) * e[i]!, 0) / Math.max(1e-9, e[0]! ** 2 + e[1]! ** 2 + e[2]! ** 2)));
+    return Math.hypot(...[0, 1, 2].map((i) => x[i]! - u[i]! - s * e[i]!)) < 0.9;
+  };
   for (const [i, f] of frags.entries()) {
     const s = st.get(f.bron.id) ?? { kleur: KLEUR.karton, linnen: false, geest: false, actie: false, lijm: false };
     const q = f.punten.map(P);
@@ -654,6 +669,7 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
       // de randen: echt (geen snede van de BSP); een vouwlijn van het papier dun gestreept
       const randen: string[] = [];
       const vouwen: string[] = [];
+      const contour: string[] = [];
       const dicht = s.geest ? gatDicht.get(f.bron.deel) : undefined;
       f.punten.forEach((_, i) => {
         if (!f.rand[i]) return;
@@ -661,13 +677,16 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
         if (dicht && dicht(f.punten[i]!) && dicht(f.punten[(i + 1) % f.punten.length]!)) return;
         const a = q[i]!;
         const c = q[(i + 1) % q.length]!;
-        (f.vouw[i] ? vouwen : randen).push(`M${n3(a.x)} ${n3(a.y)} L${n3(c.x)} ${n3(c.y)}`);
+        const ribbe = opActie.has(f.bron.id) && ribben.some((r) => bij3(f.punten[i]!, r) && bij3(f.punten[(i + 1) % f.punten.length]!, r));
+        (ribbe ? contour : f.vouw[i] ? vouwen : randen).push(`M${n3(a.x)} ${n3(a.y)} L${n3(c.x)} ${n3(c.y)}`);
       });
       if (vouwen.length && !s.geest) uit.push(`<path d="${vouwen.join(" ")}" stroke="${tint(s.kleur, 0.55)}" stroke-width="0.15" stroke-dasharray="0.9 0.6" fill="none" data-vouw="1"/>`);
+      // de witte rand met platte uiteinden: hij loopt niet over een aansluitend stuk contour heen (geen gaatjes)
+      const actieLijn = (d: string) => uit.push(`<path d="${d}" stroke="#ffffff" stroke-width="1.2" fill="none" stroke-linecap="butt"/><path d="${d}" stroke="${t.actie}" stroke-width="0.6" fill="none" stroke-linecap="round" data-actie="1"/>`);
+      if (contour.length) actieLijn(contour.join(" "));
       if (randen.length) {
         const d = randen.join(" ");
-        // de witte rand met platte uiteinden: hij loopt niet over een aansluitend stuk contour heen (geen gaatjes)
-        if (s.actie) uit.push(`<path d="${d}" stroke="#ffffff" stroke-width="1.2" fill="none" stroke-linecap="butt"/><path d="${d}" stroke="${t.actie}" stroke-width="0.6" fill="none" stroke-linecap="round" data-actie="1"/>`);
+        if (s.actie) actieLijn(d);
         else uit.push(`<path d="${d}" stroke="${s.geest ? KLEUR.geestLijn : KLEUR.lijn}" stroke-width="0.2" fill="none" stroke-linecap="round"${s.geest ? ' stroke-dasharray="0.8 0.5"' : ""}/>`);
       }
     }
@@ -1080,6 +1099,19 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
     const g0 = stukken.reduce((a, x) => (opp2(x.q) > opp2(a.q) ? x : a));
     const c0 = zwaartepunt(g0.q);
     if (c0) zetNaast(stukken.flatMap((x) => x.q), c0, code, "#3a3a3a", stukken.map((x) => x.q), [...new Set(stukken.map((x) => sleutel(x.f)))]);
+  }
+  // HS25, O-095-23 (0.9.7, V745): een doorzichtig deel dat de zin noemt (de bodem), met zijn code ernaast
+  if (opties.labels) for (const id of b.codeGeest ?? []) {
+    const deel = b.delen.find((d) => d.blok.id === id);
+    if (!deel?.geest) continue;
+    const stukken = frags.map((f, i) => ({ f, q: Q[i]! })).filter(({ f }) => f.bron.deel === id);
+    const code = deel.code ?? deel.blok.code;
+    if (!code || !stukken.length || teksten.some((x) => x.code && x.tekst === code)) continue;
+    const g0 = stukken.reduce((a, x) => (opp2(x.q) > opp2(a.q) ? x : a));
+    const c0 = zwaartepunt(g0.q);
+    geestNu = id;
+    if (c0) zetNaast(stukken.flatMap((x) => x.q), c0, code, "#3a3a3a", stukken.map((x) => x.q), [...new Set(stukken.map((x) => sleutel(x.f)))]);
+    geestNu = undefined;
   }
   // HS25 (bouwplan 0.8.8, blinde lezer B-8, B-11, K-6): een kartondeel met een code dat te zien is (`teZien`, zoals
   // BC38) en waarvan de code nergens op een vrij stuk paste (afgedekt in het midden, of alleen
@@ -1910,6 +1942,15 @@ function kubusSvg(b: Beeld, x: number, y: number, vak?: Vak[], herzien = false):
 
 let teller = 0;
 
+/**
+ * KH5a, O-096-96 e (0.9.7, stap C1; V746): de laag afgesneden wanden waar een actiedeel van karton in het afgesneden stuk
+ * tegenaan komt (de ladeplank tegen de zijwand; ook als zij er nog boven zweeft): zonder teken lijkt het of de plank door de wand gaat.
+ */
+export function wegGesneden(b: Beeld): Beeld["delen"] {
+  const actie = b.delen.filter((d) => d.rol === "actie" && d.blok.materiaal === "karton" && !d.blok.vorm).map((d) => d.blok);
+  return b.delen.filter((d) => d.doorsnede && d.vol && !d.vol.vorm && !d.vol.prisma && d.rol !== "actie" && actie.some((a) => a.max[1]! > d.blok.max[1]! + 0.5 && [0, 2].every((i) => a.min[i]! < d.vol!.max[i]! + 0.5 && a.max[i]! > d.vol!.min[i]! - 0.5)));
+}
+
 /** H25: één beeld als SVG in zijn kader. */
 export function beeldSvg(b: Beeld, t: BeeldTeken): string {
   const { tekstVak } = letterMaat(!!t.herzien);
@@ -1992,7 +2033,14 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
   }
   for (const c of pijlNummers) hind.push({ soort: "nummer", cirkel: { x: c.x, y: c.y, r: c.r }, vak: { x0: c.x - c.r, x1: c.x + c.r, y0: c.y - c.r, y1: c.y + c.r } });
   const symbolen = [...b.symbolen];
-  if (!t.zonderSymbolen && (b.delen.some((d) => d.geest) || b.papier.some((p) => p.geest)) && !symbolen.some((x) => x.soort === "geest")) symbolen.push({ soort: "geest" });
+  // KH5a, O-096-96 e (0.9.7, V746; alleen `herzien`)
+  const weg = t.herzien && !t.klein ? wegGesneden(b) : [];
+  const wegLijnen = weg.map((d): [P2, P2][] => {
+    const [l, h, y] = [d.vol!.min, d.vol!.max, d.blok.max[1]!];
+    const hoeken = ([[l[0], l[2]], [h[0], l[2]], [h[0], h[2]], [l[0], h[2]]] as const).map(([x, z]): [P2, P2] => [P([x, y, z]), P([x, h[1], z])]);
+    return [...hoeken, ...hoeken.map((q, i): [P2, P2] => [q[1], hoeken[(i + 1) % 4]![1]])];
+  });
+  if (!t.zonderSymbolen && (weg.length || b.delen.some((d) => d.geest) || b.papier.some((p) => p.geest)) && !symbolen.some((x) => x.soort === "geest")) symbolen.push({ soort: "geest" });
   const kubusVak: Vak[] = [];
   const kubus = t.klein ? "" : kubusSvg(b, k.x + 1.5, k.y + k.h - 11, kubusVak, !!t.herzien);
   if (!t.klein) {
@@ -2016,6 +2064,8 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
   const maatVakken: Vak[] = [];
   // HT3 a (0.9.0): de maatlijnen en de middenlijnen zijn hindernissen voor een label, zoals de randen van de delen
   const hulplijnen: { soort: LijnSoort; a: P2; e: P2 }[] = (b.middenlijnen ?? []).map((r) => middenlijnOpPapier(P(r.van), P(r.naar))).flatMap((l) => (l ? [{ soort: "middenlijn" as const, a: l[0], e: l[1] }] : []));
+  // (V746: ook de omtrek van een afgesneden wand)
+  hulplijnen.push(...wegLijnen.flat().map(([a, e]) => ({ soort: "geestrand" as const, a, e })));
   const opLijnen = maakLijnProef(frags, st, Pk, hulplijnen);
   // V441 (PH-094-3): "180°" boven het hoogste punt van de boog; is dat niet vrij, dan opzij of hoger (tot 6 mm): binnen
   // het tekenvlak, vrij van hindernissen (ook de boog zelf) en op geen lijn (HT3 a). Daarna een bezet vak: de codes en
@@ -2121,6 +2171,8 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
     const q = ([[l[0], h[1], l[2]], [h[0], h[1], l[2]], [h[0], h[1], h[2]], [l[0], h[1], h[2]]] as Vec3[]).map((p) => P(p));
     uit.push(`<path d="${pad(q)}" fill="none" stroke="${t.actie}" stroke-width="0.3" stroke-dasharray="0.6 0.5" data-doorzien="1"/>`);
   }
+  // O-096-96 e (V746): de omtrek van het afgesneden stuk als dunne streeplijn: de wand staat er, de plank gaat er niet door
+  for (const lijnen of wegLijnen) uit.push(`<path d="${lijnen.map((l) => pad(l, false)).join(" ")}" fill="none" stroke="${KLEUR.lijn}" stroke-width="0.15" stroke-dasharray="1.5 1" data-weg="1"/>`);
   // HM6: het doelvak (streeplijn in de actiekleur) met het nummer
   // V81, F-6: meer doelvakken (elk dekseltje zijn eigen vak)
   for (const vak of [b.vak, ...(b.vakken ?? [])]) {

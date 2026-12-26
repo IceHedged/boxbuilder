@@ -125,7 +125,14 @@ export function kiesCamera(beelden: Beeld[]): Kijk {
   const met = beelden.filter(heeftActie);
   if (met.length === 0) return "boven-voor-rechts";
   // SD13 (bouwplan 0.8.8): de veelhoeken en het doel van elk beeld één keer, niet per camera
-  const vd = met.map((b) => [veelhoekenVan(b), doelVan(b)] as const);
+  // (PH-095-17, V742: de rest van een ouder vel telt niet mee en een vel op het actiedeel telt zoals het deed: de camera van de groep blijft gelijk)
+  const zonderRand = (b: Beeld) => {
+    const rand = new Set(b.papier.filter((p) => p.rand).map((p) => p.id));
+    const op = new Set(b.papier.filter((p) => p.opActie && !p.actie).map((p) => p.id));
+    if (!rand.size && !op.size) return veelhoekenVan(b);
+    return veelhoekenVan(b).filter((v) => !rand.has(v.deel)).map((v) => (op.has(v.deel) ? { ...v, actie: false } : v));
+  };
+  const vd = met.map((b) => [zonderRand(b), doelVan(b)] as const);
   const score = CAMERAS.map((k) => vd.reduce((s, [vh, doel]) => s + zichtDeel(vh, doel, k, 48), 0) / met.length);
   const best = Math.max(...score);
   return score[0]! >= best - 0.02 ? CAMERAS[0]! : CAMERAS[score.indexOf(best)]!;
@@ -140,12 +147,19 @@ function kanSnijden(blok: BeeldDeel["blok"], prisma = false): boolean {
 }
 
 /**
+ * PH-095-17 (0.9.7, V742): het papier van een beeld van vóór de snede. Een beeld met een andere camera (KH4, V693) begint met
+ * hele wanden, dus ook met hun hele papier.
+ */
+const heelPapier = new WeakMap<Beeld, BeeldPapier[]>();
+
+/**
  * V94 (stap M, MT12): het papier op een afgesneden wand wordt mee afgesneden (zoals het karton), in plaats van een geest
  * die het doel toch afdekt. Alleen in de beelden van V94 (de oudere referenties blijven gelijk, G1).
  */
 function snijPapierMee(b: Beeld): void {
   const gesneden = b.delen.filter((d) => d.doorsnede && d.vol);
   if (gesneden.length === 0) return;
+  if (!heelPapier.has(b)) heelPapier.set(b, b.papier);
   b.papier = b.papier.flatMap((p) => {
     const d = gesneden.find((x) => ligtOp(p.punten, x.vol!));
     if (!d || p.actie) return [p];
@@ -303,7 +317,7 @@ export function maakGeesten(b: Beeld, raster = 90, doorsnede = false): void {
       const p = b.papier.find((x) => x.id === deel);
       // KH5 (bouwplan 0.8.6, blinde lezer E-7): met `papierMetActie` hoort een paneel dat op het actiedeel geplakt is,
       // bij het actiedeel (alleen daar: de oudere referenties blijven gelijk, G1)
-      if (p && !p.actie && !p.geest && !(b.papierMetActie && p.vastOp && doelBlokken.has(p.vastOp.split("#")[0]!))) {
+      if (p && !p.actie && !p.geest && !(b.papierMetActie && p.vastOp && doelBlokken.has(p.vastOp.split("#")[0]!)) && !(b.papierMetActie && p.opActie)) {
         p.geest = true;
         nieuw = true;
       }
@@ -355,9 +369,15 @@ export function maatOpPapier(b: Beeld): { w: number; h: number } {
   return { w: Math.max(...p.map((q) => q.x)) - Math.min(...p.map((q) => q.x)), h: Math.max(...p.map((q) => q.y)) - Math.min(...p.map((q) => q.y)) };
 }
 
+/**
+ * PH-095-17 (0.9.7, V742): het papier om een camera op te kiezen: zonder de rest van een ouder vel. Die rest ligt op een wand die al
+ * meetelt, en staat hier nog heel als de wand al laag is afgesneden: zij dekte het doel af en de camera sprong naar een andere kant.
+ */
+const zonderRest = (b: Beeld): BeeldPapier[] => b.papier.filter((p) => !p.rand).map((p) => ({ ...p }));
+
 /** KH4b, KH5a: het deel van het doel dat in camera `k` te zien is als de bedekkende wanden laag zijn afgesneden (een geest dekt af, zoals in BC2b). */
 export function zichtNaSnijden(b: Beeld, k: Kijk): number {
-  const kopie: Beeld = { ...b, camera: k, delen: b.delen.map((d) => ({ ...d })), papier: b.papier.map((p) => ({ ...p })) };
+  const kopie: Beeld = { ...b, camera: k, delen: b.delen.map((d) => ({ ...d })), papier: zonderRest(b) };
   maakGeesten(kopie, 90, true);
   const doel = doelVan(kopie);
   return zichtDeel(veelhoekenVan(kopie).map((v) => (doel(v) ? v : { ...v, geest: false })), doel, k);
@@ -382,11 +402,14 @@ export function kiesZijde(b: Beeld): void {
  * V43, D-7 (blinde lezer D, stap M2): een beeld met `snedeAls: "volgende"` neemt van het volgende beeld van zijn groep
  * de snede en de geest van elk deel over (niet van het actiedeel): zo tonen "plaatsen" en "aandrukken" dezelfde delen.
  */
-export function neemSnedeOver(beelden: Beeld[]): void {
+export function neemSnedeOver(beelden: Beeld[], papierMee = false): void {
   beelden.forEach((b, i) => {
     if (b.snedeAls !== "volgende") return;
     const v = beelden.slice(i + 1).find((x) => !x.vanAchter && x.groep === b.groep);
-    if (!v) return;
+    if (!v) {
+      if (papierMee) snijPapierMee(b);
+      return;
+    }
     const per = new Map(v.delen.map((d) => [d.blok.id, d]));
     b.delen = b.delen.map((d) => {
       const e = per.get(d.blok.id);
@@ -395,6 +418,8 @@ export function neemSnedeOver(beelden: Beeld[]): void {
       return { ...rest, blok: e.blok, ...(e.vol ? { vol: e.vol } : {}), ...(e.doorsnede ? { doorsnede: true } : {}), ...(e.geest ? { geest: true } : {}) };
     });
     if (v.inBak) b.inBak = true;
+    // (PH-095-17, V742: de rest van het buitenvel op een afgesneden wand gaat mee met de snede)
+    if (papierMee) snijPapierMee(b);
     // H27.31, SI3, V606 (0.9.6, stap E): het papier van een doorzichtig etiketbord volgt zijn bord
     if (b.delen.some((d) => d.blok.venster && d.geest)) volgBlok(b);
   });
@@ -493,7 +518,7 @@ function geestTotZicht(b: Beeld, zicht: (x: Beeld) => number): boolean {
     gezet.push(x);
   };
   for (const p of b.papier) {
-    if (p.geest || p.actie || p.vastOp || p.punten.length < 3) continue;
+    if (p.geest || p.actie || (b.papierMetActie && p.opActie) || p.vastOp || p.punten.length < 3) continue;
     if (b.delen.some((x) => (x.geest || x.doorsnede) && ligtOp(p.punten, { ...(x.vol ?? x.blok), vorm: undefined }))) zet(p);
   }
   let nu = zicht(b);
@@ -505,7 +530,7 @@ function geestTotZicht(b: Beeld, zicht: (x: Beeld) => number): boolean {
   let samen = false;
   for (let ronde = 0; ronde < (ruim ? 8 : 4) && nu < 0.6; ronde++) {
     let beste: { xs: { geest?: boolean }[]; zicht: number } | undefined;
-    const kandidaten: { geest?: boolean }[][] = [...b.delen.filter((d) => !d.geest && !doelBlokken.has(d.blok.id) && !b.dicht?.includes(d.blok.id)), ...b.papier.filter((p) => !p.geest && !p.actie && p.punten.length >= 3)].map((x) => [x]);
+    const kandidaten: { geest?: boolean }[][] = [...b.delen.filter((d) => !d.geest && !doelBlokken.has(d.blok.id) && !b.dicht?.includes(d.blok.id)), ...b.papier.filter((p) => !p.geest && !p.actie && !(b.papierMetActie && p.opActie) && p.punten.length >= 3)].map((x) => [x]);
     // (V614: wint geen deel alleen nog 1 %, dan twee delen samen: een wand achter een wand, of een wand met zijn strook)
     if (samen) kandidaten.splice(0, kandidaten.length, ...kandidaten.flatMap((x, i) => kandidaten.slice(i + 1).map((y) => [...x, ...y])));
     for (const xs of kandidaten) {
@@ -559,9 +584,10 @@ function vangnetZicht(stap: string, beelden: Beeld[]): Beeld[] {
     return z;
   };
   const opnieuw = (b: Beeld, k: Kijk, snij: boolean, gedraaid = false): Beeld => {
-    const x: Beeld = { ...b, camera: k, delen: b.delen.map(({ vol, doorsnede: _d, ...d }) => ({ ...d, blok: vol ?? d.blok, geest: false })), papier: b.papier.map((p) => ({ ...p, geest: false })) };
+    const x: Beeld = { ...b, camera: k, delen: b.delen.map(({ vol, doorsnede: _d, ...d }) => ({ ...d, blok: vol ?? d.blok, geest: false })), papier: (heelPapier.get(b) ?? b.papier).map((p) => ({ ...p, geest: false })) };
     maakGeesten(x, 90, snij && !!b.inBak);
     if (snij) snijTotZicht(x, true, gedraaid);
+    if (!x.snedeAls) snijPapierMee(x);
     volgBlok(x);
     return x;
   };
@@ -714,7 +740,7 @@ export function pasCameraToe(m: Beeldmodel): void {
         // zijwand de binnenkant van het front afdekt), dan worden de wanden die het doel bedekken laag afgesneden, zoals
         // binnen in een bak (MR20); alleen deze beelden veranderen
         const bc2b = (k: Kijk) => {
-          const kopie: Beeld = { ...b, camera: k, delen: b.delen.map((d) => ({ ...d })), papier: b.papier.map((p) => ({ ...p })) };
+          const kopie: Beeld = { ...b, camera: k, delen: b.delen.map((d) => ({ ...d })), papier: zonderRest(b) };
           maakGeesten(kopie, 90);
           const doel = doelVan(kopie);
           return zichtDeel(veelhoekenVan(kopie).map((v) => (doel(v) ? v : { ...v, geest: false })), doel, k);
@@ -746,7 +772,7 @@ export function pasCameraToe(m: Beeldmodel): void {
       delete b.fijnZicht;
       if (kies && heeftActie(b)) {
         const alsGeestAfdekt = (k: Kijk) => {
-          const kopie: Beeld = { ...b, camera: k, delen: b.delen.map((d) => ({ ...d })), papier: b.papier.map((p) => ({ ...p })) };
+          const kopie: Beeld = { ...b, camera: k, delen: b.delen.map((d) => ({ ...d })), papier: zonderRest(b) };
           maakGeesten(kopie, raster, binnen || !!b.inBak);
           const doel = doelVan(kopie);
           return zichtDeel(veelhoekenVan(kopie).map((v) => (doel(v) ? v : { ...v, geest: false })), doel, k);
@@ -771,13 +797,17 @@ export function pasCameraToe(m: Beeldmodel): void {
       delete b.snijTotZicht;
       if (b.elkDeelInZicht) snijPerDeel(b);
       delete b.elkDeelInZicht;
-      if (v94) snijPapierMee(b);
+      // KH5a, V94, PH-095-17 (0.9.7, stap C1; V742; `herzien`): het papier op een laag afgesneden wand gaat altijd mee met de
+      // snede; het bleef als een doorzichtige strook in de lucht hangen (met `snedeAls`: in `neemSnedeOver`)
+      if (v94 || (HERZIEN_085.includes(m.template) && !b.snedeAls)) snijPapierMee(b);
+      const heel = HERZIEN_085.includes(m.template) ? heelPapier.get(b) : undefined;
       // KH5a: haalt het beeld met de doorsnede geen 60 %, dan zijn de afgesneden stukken ook doorzichtig
       if (heeftActie(b) && b.delen.some((d) => d.doorsnede) && zichtDeel(veelhoekenVan(b), doelVan(b), b.camera) < 0.6) for (const d of b.delen) if (d.doorsnede) d.geest = true;
       // HT1 (bouwplan 0.9, ronde 0.9.0; V244, V275): een plaat met een gat onder een vel is één vlak. Hier, vóór het
       // zicht wordt gemeten: door het gat is niets te zien (het vel ligt erover), dus telt de plaat als dicht (KH4).
+      // (V742: met het hele papier van de wanden die in dit beeld afgesneden zijn; van achter staan zij heel)
       // (het beeld van de andere kant begint bij de plaat mét het gat: daar ligt het vel niet tussen de kijker en de plaat)
-      const metGat: Beeld = { ...b, papier: b.papier.map((p) => ({ ...p })) };
+      const metGat: Beeld = { ...b, papier: (heel ?? b.papier).map((p) => ({ ...p })) };
       // (eerst volgt elk paneel zijn stuk, O7: een omslag op een stuk dat geen geest is, blijft te zien)
       volgBlok(b);
       if (HERZIEN_085.includes(m.template)) plaatOnderVel(b);
@@ -817,7 +847,7 @@ export function pasCameraToe(m: Beeldmodel): void {
       const na = vangnetZicht(s.id, nieuw);
       nieuw.splice(0, nieuw.length, ...na);
     }
-    neemSnedeOver(nieuw);
+    neemSnedeOver(nieuw, HERZIEN_085.includes(m.template));
     nieuw.forEach((b, i) => {
       kiesZijde(b);
       b.letter = letterVan(i);

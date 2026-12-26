@@ -4330,6 +4330,7 @@
   "beeld.bandOmHoekVan": "Vouw het vel om de hoek van {actie} en wrijf aan.",
   "beeld.wandTegenRand": "Lijm de zijrand van {actie} en zet hem tegen de rand van {gastheer}.",
   "beeld.wandenTegenRand": "Lijm de zijranden van {actie} en zet ze tegen de rand van {gastheer}.",
+  "beeld.wandenTegenRandKort": "Lijm de zijranden van {actie} tegen de rand van {gastheer}.",
   "beeld.knopRanden": "Prik een gat op {a} en {b} mm van de randen. Zet de knop vast.",
   "doosKant.voor": "de voorkant",
   "doosKant.achter": "de achterkant",

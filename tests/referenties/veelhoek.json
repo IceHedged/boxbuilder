@@ -182,7 +182,7 @@
     {
      "id": "2b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van B1–B8 en zet ze tegen de rand van A.",
+     "zin": "Lijm de zijranden van B1–B8 tegen de rand van A.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -464,7 +464,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "bcd9f2a35306c0a8",
+  "hash": "9edaf012c6f259f1",
   "stappen": 5,
   "beelden": 24,
   "fouten": []
