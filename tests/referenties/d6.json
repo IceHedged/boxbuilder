@@ -873,7 +873,7 @@
      "soort": "schuiven",
      "zin": "Schuif de lade in vak 1.",
      "camera": {
-      "kijk": "boven-achter-links"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "gastheer": ["A", "T", "KS1", "KS2", "HW1", "HW2", "HW3", "HW4"],
@@ -884,9 +884,33 @@
     {
      "id": "9b",
      "soort": "schuiven",
+     "zin": "Schuif de lade helemaal in vak 1.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "T", "KS1", "KS2", "HW1", "HW2", "HW3", "HW4", "LB2", "LV2a", "LV2b", "LZ2a", "LZ2b", "lusje-lade2", "LB3", "LV3a", "LV3b", "LZ3a", "LZ3b", "lusje-lade3", "LB4", "LV4a", "LV4b", "LZ4a", "LZ4b", "lusje-lade4", "LB1", "LV1a", "LZ1a", "LZ1b", "lusje-lade1"],
+      "actie": ["LV1b"]
+     }
+    },
+    {
+     "id": "9c",
+     "soort": "schuiven",
+     "zin": "Schuif de lade in vak 1 heen en terug: zij loopt vrij.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "T", "KS1", "KS2", "HW1", "HW2", "HW3", "HW4", "LB2", "LV2a", "LV2b", "LZ2a", "LZ2b", "lusje-lade2", "LB3", "LV3a", "LV3b", "LZ3a", "LZ3b", "lusje-lade3", "LB4", "LV4a", "LV4b", "LZ4a", "LZ4b", "lusje-lade4", "LB1", "LV1a", "LZ1a", "LZ1b", "lusje-lade1"],
+      "actie": ["LV1b"]
+     }
+    },
+    {
+     "id": "9d",
+     "soort": "schuiven",
      "zin": "Schuif de lade in vak 2.",
      "camera": {
-      "kijk": "boven-achter-links"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "gastheer": ["A", "T", "KS1", "KS2", "HW1", "HW2", "HW3", "HW4"],
@@ -895,11 +919,35 @@
      }
     },
     {
-     "id": "9c",
+     "id": "9e",
+     "soort": "schuiven",
+     "zin": "Schuif de lade helemaal in vak 2.",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["A", "T", "KS1", "KS2", "HW1", "HW2", "HW3", "HW4", "LB1", "LV1a", "LV1b", "LZ1a", "LZ1b", "lusje-lade1", "LB3", "LV3a", "LV3b", "LZ3a", "LZ3b", "lusje-lade3", "LB4", "LV4a", "LV4b", "LZ4a", "LZ4b", "lusje-lade4", "LB2", "LV2a", "LZ2a", "LZ2b", "lusje-lade2"],
+      "actie": ["LV2b"]
+     }
+    },
+    {
+     "id": "9f",
+     "soort": "schuiven",
+     "zin": "Schuif de lade in vak 2 heen en terug: zij loopt vrij.",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["A", "T", "KS1", "KS2", "HW1", "HW2", "HW3", "HW4", "LB1", "LV1a", "LV1b", "LZ1a", "LZ1b", "lusje-lade1", "LB3", "LV3a", "LV3b", "LZ3a", "LZ3b", "lusje-lade3", "LB4", "LV4a", "LV4b", "LZ4a", "LZ4b", "lusje-lade4", "LB2", "LV2a", "LZ2a", "LZ2b", "lusje-lade2"],
+      "actie": ["LV2b"]
+     }
+    },
+    {
+     "id": "9g",
      "soort": "schuiven",
      "zin": "Schuif de lade in vak 3.",
      "camera": {
-      "kijk": "boven-achter-links"
+      "kijk": "boven-achter-rechts"
      },
      "delen": {
       "gastheer": ["A", "T", "KS1", "KS2", "HW1", "HW2", "HW3", "HW4"],
@@ -908,11 +956,35 @@
      }
     },
     {
-     "id": "9d",
+     "id": "9h",
+     "soort": "schuiven",
+     "zin": "Schuif de lade helemaal in vak 3.",
+     "camera": {
+      "kijk": "boven-achter-rechts"
+     },
+     "delen": {
+      "rest": ["A", "T", "KS1", "KS2", "HW1", "HW2", "HW3", "HW4", "LB1", "LV1a", "LV1b", "LZ1a", "LZ1b", "lusje-lade1", "LB2", "LV2a", "LV2b", "LZ2a", "LZ2b", "lusje-lade2", "LB4", "LV4a", "LV4b", "LZ4a", "LZ4b", "lusje-lade4", "LB3", "LV3a", "LZ3a", "LZ3b", "lusje-lade3"],
+      "actie": ["LV3b"]
+     }
+    },
+    {
+     "id": "9i",
+     "soort": "schuiven",
+     "zin": "Schuif de lade in vak 3 heen en terug: zij loopt vrij.",
+     "camera": {
+      "kijk": "boven-achter-rechts"
+     },
+     "delen": {
+      "rest": ["A", "T", "KS1", "KS2", "HW1", "HW2", "HW3", "HW4", "LB1", "LV1a", "LV1b", "LZ1a", "LZ1b", "lusje-lade1", "LB2", "LV2a", "LV2b", "LZ2a", "LZ2b", "lusje-lade2", "LB4", "LV4a", "LV4b", "LZ4a", "LZ4b", "lusje-lade4", "LB3", "LV3a", "LZ3a", "LZ3b", "lusje-lade3"],
+      "actie": ["LV3b"]
+     }
+    },
+    {
+     "id": "9j",
      "soort": "schuiven",
      "zin": "Schuif de lade in vak 4.",
      "camera": {
-      "kijk": "boven-achter-links"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "gastheer": ["A", "T", "KS1", "KS2", "HW1", "HW2", "HW3", "HW4"],
@@ -921,16 +993,27 @@
      }
     },
     {
-     "id": "9e",
+     "id": "9k",
      "soort": "schuiven",
-     "zin": "Schuif ze helemaal in: de lade in vak 1, 2, 3 en 4.",
+     "zin": "Schuif de lade helemaal in vak 4.",
      "camera": {
-      "kijk": "boven-achter-links"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A", "T", "KS1", "KS2", "HW1", "HW2", "HW3", "HW4"],
-      "geest": ["T"],
-      "actie": ["LB1", "LV1a", "LV1b", "LZ1a", "LZ1b", "LB2", "LV2a", "LV2b", "LZ2a", "LZ2b", "LB3", "LV3a", "LV3b", "LZ3a", "LZ3b", "LB4", "LV4a", "LV4b", "LZ4a", "LZ4b", "lusje-lade1", "lusje-lade2", "lusje-lade3", "lusje-lade4"]
+      "rest": ["A", "T", "KS1", "KS2", "HW1", "HW2", "HW3", "HW4", "LB1", "LV1a", "LV1b", "LZ1a", "LZ1b", "lusje-lade1", "LB2", "LV2a", "LV2b", "LZ2a", "LZ2b", "lusje-lade2", "LB3", "LV3a", "LV3b", "LZ3a", "LZ3b", "lusje-lade3", "LB4", "LV4a", "LZ4a", "LZ4b", "lusje-lade4"],
+      "actie": ["LV4b"]
+     }
+    },
+    {
+     "id": "9l",
+     "soort": "schuiven",
+     "zin": "Schuif de lade in vak 4 heen en terug: zij loopt vrij.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "T", "KS1", "KS2", "HW1", "HW2", "HW3", "HW4", "LB1", "LV1a", "LV1b", "LZ1a", "LZ1b", "lusje-lade1", "LB2", "LV2a", "LV2b", "LZ2a", "LZ2b", "lusje-lade2", "LB3", "LV3a", "LV3b", "LZ3a", "LZ3b", "lusje-lade3", "LB4", "LV4a", "LZ4a", "LZ4b", "lusje-lade4"],
+      "actie": ["LV4b"]
      }
     }
    ]
@@ -968,9 +1051,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "bc9f1cf348d26328",
+  "hash": "2b5f96040dbb8ea9",
   "stappen": 10,
-  "beelden": 45,
+  "beelden": 52,
   "fouten": []
  }
 }

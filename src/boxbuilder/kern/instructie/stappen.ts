@@ -951,6 +951,8 @@ function codeZoalsZin(b: Beeld, alle: readonly Blok3D[], enkel: ReadonlyMap<stri
   for (const w of Object.values(b.zin.waarden ?? {})) for (const [, code, van, , tot] of String(w).matchAll(/([A-Za-z]+)(\d+)–([A-Za-z]*)(\d+)/g)) {
     for (let i = Number(van); i <= Number(tot); i++) genoemd.add(`${code}${i}`);
   }
+  // V761 (0.9.7, stap C2; TS3b): "vel P1" is het vel, niet plaat P1 (O5): een plaat krijgt dan geen volgnummer
+  for (const p of b.papier) if (p.actie || p.lijm) genoemd.delete(p.id.split(":")[0]!);
   for (const d of b.delen) {
     if (!d.code || d.blok.materiaal !== "karton") continue;
     const naam = naamOpTekening(alle, d.blok.id);

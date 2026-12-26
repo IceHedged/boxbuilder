@@ -36,7 +36,7 @@ for (const t of KAARTEN) {
 if (KAARTEN.includes("o5")) modelVan("o5@standaard", { camera: false, oud: true });
 
 describe("HZ1: de vier templates staan in de lijst", () => {
-  it("de lijst", () => expect(KAARTEN).toEqual(["o4"]));
+  it("de lijst", () => expect(KAARTEN).toEqual(["o4", "d6"]));
 });
 
 describe("V758 (LC8): 'lade passen' van een oude kaart: voor het vak, helemaal in, loopt vrij", () => {
@@ -51,7 +51,7 @@ describe("V758 (LC8): 'lade passen' van een oude kaart: voor het vak, helemaal i
     }
     expect(bc2b({ ...m, stappen: m.stappen.filter((s) => s.beelden === p) })).toEqual([]);
   });
-  it.runIf(KAARTEN.includes("d6"))("d6: elke lade komt helemaal in haar vak vóór de volgende begint, met één camera per lade", () => {
+  it("d6: elke lade komt helemaal in haar vak vóór de volgende begint, met één camera per lade", () => {
     const p = passen(modelVan("d6@standaard"));
     for (let i = 0; i < 12; i += 3) expect(new Set(p.slice(i, i + 3).map((b) => b.camera)).size).toBe(1);
     const actie = (b: Beeld) => b.delen.find((d) => d.rol === "actie")!.blok.id.match(/lade\d+|\d+/)![0];
@@ -79,6 +79,13 @@ describe("V759 (BR1a): het binnenvel op de kast heeft geen rolnaam 'plaat' naast
     expect(nu.every((p) => p.kaal)).toBe(true);
     expect(beelden(modelVan("o4@standaard"), "beeld.velNaast").flatMap((b) => b.papier).some((p) => p.rol === "plaat" && p.actie && p.kaal)).toBe(false);
     expect(op(modelVan("o4@standaard", { oud: true, camera: false })).some((p) => p.kaal)).toBe(false);
+  });
+});
+
+describe("V-KB-5, V761 (TS3b): de platen in het beeld heten zoals de zin", () => {
+  it("d6 2c: 'HW1–HW4': alle vier de platen hebben hun nummer", () => {
+    const b = modelVan("d6@standaard").stappen.flatMap((s) => s.beelden).find((x) => Object.values(x.zin.waarden ?? {}).some((w) => String(w).includes("HW1–HW4")))!;
+    expect(b.delen.map((d) => d.code).filter((c) => c?.startsWith("HW")).sort()).toEqual(["HW1", "HW2", "HW3", "HW4"]);
   });
 });
 
