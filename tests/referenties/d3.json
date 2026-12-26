@@ -1071,7 +1071,7 @@
     {
      "id": "8c",
      "soort": "plaatsen",
-     "zin": "Leg vel P16 op DV, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P16 van onder tegen DV, op de merktekens, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts",
       "omgedraaid": true
@@ -1336,7 +1336,6 @@
      },
      "delen": {
       "rest": ["A", "T", "BV1", "BV2", "DV1", "DV2", "BZL", "DZL", "BZR", "DZR", "DZL-BZL.buiten:DZL", "DZL-BZL.buiten:BZL"],
-      "geest": ["BV1"],
       "actie": ["KV1", "KV2", "KZ1", "KZ2"]
      }
     }
@@ -1375,7 +1374,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "d6566c5a9ee28130",
+  "hash": "cfeffc44ad5ddcfd",
   "stappen": 12,
   "beelden": 67,
   "fouten": []

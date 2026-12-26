@@ -42,3 +42,14 @@ describe("HZ2: o3a (Foto-clamshell) herzien", () => {
     for (const x of b) expect(x.delen.filter((d) => d.rol === "actie" && d.code).map((d) => d.code), x.id).not.toContain("C1");
   });
 });
+
+describe("HZ2: d3 (Kubus) herzien", () => {
+  let m: Beeldmodel;
+  beforeAll(() => (m = model("d3")));
+  it("de template staat in de lijst; karton, papier en meldingen zijn gelijk aan die van de oude kaart", () => laag1Gelijk("d3"));
+  it("VT1, V211: elk vouwbeeld heeft het vouwsymbool op zijn vouwlijn en geen losse boogpijl meer", () => {
+    const vouw = m.stappen.flatMap((s) => s.beelden).filter((b) => b.soort === "vouwen" && b.vouwen?.length);
+    expect(vouw.length).toBeGreaterThan(0);
+    for (const b of vouw) expect(b.pijlen.filter((p) => p.soort === "boog"), b.id).toEqual([]);
+  });
+});
