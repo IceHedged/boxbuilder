@@ -27,7 +27,7 @@
   "BC15": 4,
   "BC16": 0,
   "reserve": 0,
-  "BC2b": 697,
+  "BC2b": 695,
   "BC3x": 141,
   "BC17": 0,
   "BC18": 18,
@@ -72,7 +72,7 @@
    "BC19": 1
   },
   "o3a": {
-   "BC2b": 21
+   "BC2b": 19
   },
   "o3": {
    "BC2b": 53,
@@ -845,7 +845,7 @@
    "BC15": 0,
    "BC16": 0,
    "reserve": 0,
-   "BC2b": 8,
+   "BC2b": 7,
    "BC3x": 0,
    "BC17": 0,
    "BC18": 0,
@@ -897,7 +897,7 @@
    "BC15": 0,
    "BC16": 0,
    "reserve": 0,
-   "BC2b": 7,
+   "BC2b": 6,
    "BC3x": 0,
    "BC17": 0,
    "BC18": 0,
@@ -3126,9 +3126,6 @@
    "o2@standaard": "beeld 3b: 0 % zichtbaar als de geest afdekt",
    "o2@klein": "beeld 3b: 0 % zichtbaar als de geest afdekt",
    "o2@groot": "beeld 3b: 0 % zichtbaar als de geest afdekt",
-   "o3a@standaard": "beeld 6d: 0 % zichtbaar als de geest afdekt",
-   "o3a@klein": "beeld 3e: 25 % zichtbaar als de geest afdekt",
-   "o3a@groot": "beeld 3e: 27 % zichtbaar als de geest afdekt",
    "o3@standaard": "beeld 3b: 0 % zichtbaar als de geest afdekt",
    "o3@klein": "beeld 3b: 0 % zichtbaar als de geest afdekt",
    "o3@groot": "beeld 3b: 0 % zichtbaar als de geest afdekt",
@@ -3170,7 +3167,10 @@
    "d7@groot": "beeld 5c: 32 % zichtbaar als de geest afdekt",
    "veelhoek@standaard": "beeld 3c: 5 % zichtbaar als de geest afdekt",
    "veelhoek@klein": "beeld 3c: 7 % zichtbaar als de geest afdekt",
-   "veelhoek@groot": "beeld 3c: 5 % zichtbaar als de geest afdekt"
+   "veelhoek@groot": "beeld 3c: 5 % zichtbaar als de geest afdekt",
+   "o3a@standaard": "bekend in een bekleedstap (HZ1, V654)",
+   "o3a@klein": "bekend in een bekleedstap (HZ1, V654)",
+   "o3a@groot": "bekend in een bekleedstap (HZ1, V654)"
   },
   "BC3x": {
    "kraagdoos@standaard": "beeld 4c: papier snijdt door B1 (43 mm²), C2 (27 mm²), C1 (27 mm²)",
