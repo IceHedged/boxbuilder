@@ -11,7 +11,7 @@ import type { TemplateResultaat } from "../templates";
 import { KIJK_MAT, projecteer } from "../zicht";
 import { afstandTotVeelhoek, LOEP_DEEL, maatOpPapier, tekenGebied, VUL_MIN } from "./camera";
 import { gebruiktInBeelden, isProefZin, legendaInhoud, vouwkartonMateriaal, type Beeld, type BeeldMaat, type Beeldmodel, type StapBeelden, type Tekst } from "./handeling";
-import { HERZIEN_085 } from "../herzien";
+import { HERZIEN } from "../herzien";
 import { deltaE, KLEUR } from "./kleur";
 import { eindRichting } from "./vouw";
 import { doorsnedeOppervlak, doos, kruisMetInkeping, lichaam, overlapMetDozen, overlapVolume } from "./geometrie";
@@ -1292,7 +1292,7 @@ export function bc35(m: Beeldmodel): string[] {
 export function bc36(m: Beeldmodel): string[] {
   const uit: string[] = [];
   for (const b of alleBeelden(m)) {
-    const proef = isProefZin(b.zin.sleutel, HERZIEN_085.includes(m.template));
+    const proef = isProefZin(b.zin.sleutel, HERZIEN.includes(m.template));
     const heeft = b.symbolen.some((x) => x.soort === "controleer");
     if (proef && b.symbolen[0]?.soort !== "controleer") uit.push(`${fmt(b)}: proef (${b.zin.sleutel}) zonder het symbool "controleer"`);
     if (!proef && heeft) uit.push(`${fmt(b)}: het symbool "controleer" zonder proef (${b.zin.sleutel})`);
@@ -1520,7 +1520,7 @@ function deeltRand(a: Vec3[], b: Vec3[], tol: number): boolean {
  * met `herzien` (G22): de andere kaarten hebben het teken niet.
  */
 export function bc41(m: Beeldmodel): string[] {
-  if (!HERZIEN_085.includes(m.template)) return [];
+  if (!HERZIEN.includes(m.template)) return [];
   const uit: string[] = [];
   for (const b of alleBeelden(m)) {
     const vouwen = b.vouwen ?? [];

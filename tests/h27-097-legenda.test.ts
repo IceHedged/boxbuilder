@@ -2,7 +2,7 @@
 // O-095-14, O-096-78 (de legenda van een vel), PH-3, PH-4, PH-14 en PH-092 (kubus).
 import { beforeAll, describe, expect, it } from "vitest";
 import { legendaInhoud, nieuwBeeld, type Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
-import { HERZIEN_085 } from "../src/boxbuilder/kern/herzien";
+import { HERZIEN } from "../src/boxbuilder/kern/herzien";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
@@ -22,7 +22,7 @@ const zinnen = (svg: string) => [...svg.matchAll(/<text x="([\d.]+)" y="([\d.]+)
 
 // W1: in `npm test` een kleine en de volste kaart; met ZWAAR=1 alle kaarten met `herzien` en alle zwenkdozen
 const GEVALLEN: [string, () => Ontwerp][] = process.env.ZWAAR
-  ? [...referentieKaarten().filter((k) => HERZIEN_085.includes(k.o.template)).map((k): [string, () => Ontwerp] => [k.naam, () => k.o]), ...Object.entries(ZWENKDOZEN)]
+  ? [...referentieKaarten().filter((k) => HERZIEN.includes(k.o.template)).map((k): [string, () => Ontwerp] => [k.naam, () => k.o]), ...Object.entries(ZWENKDOZEN)]
   : [["modulair-leeg", () => kaart("modulair-leeg")], ["een lade in de doos en vakken in een zwenkbak", ZWENKDOZEN["een lade in de doos en vakken in een zwenkbak"]!]];
 
 describe.each(GEVALLEN)("O-096-96 k, PH-4 (V736): de legenda van %s", (naam, maak) => {
@@ -49,7 +49,7 @@ describe.each(GEVALLEN)("O-096-96 k, PH-4 (V736): de legenda van %s", (naam, maa
 
 it("G22: een kaart zonder `herzien` houdt haar legenda: het oog bij het voorbeeld en de oude plaatsen", () => {
   const m = modelVan(kaart("o1-pennenbak"));
-  expect(HERZIEN_085.includes(m.template)).toBe(false);
+  expect(HERZIEN.includes(m.template)).toBe(false);
   const blad = legendaPagina(m, teksten("nl"), [], "");
   expect(blad.match(/data-symbool="geest"/g)).toHaveLength(2);
   expect(zinnen(blad).find((z) => z.t.startsWith("Drie kanalen"))!.y).toBe(30);

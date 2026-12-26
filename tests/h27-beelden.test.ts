@@ -6,7 +6,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { gereedschapReeksen, modulaireMatrix, modulaireVoorbeelden, type Compositie } from "./helpers/composities";
 import { bc16, bc23, bc2b, bc3x } from "../src/boxbuilder/kern/instructie/controle";
 import type { Beeld, Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
-import { HERZIEN_085, herzien } from "../src/boxbuilder/kern/instructie/recept";
+import { HERZIEN, herzien } from "../src/boxbuilder/kern/instructie/recept";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import { handleidingStappen, type HStap } from "../src/boxbuilder/kern/handleiding";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
@@ -24,10 +24,11 @@ function model(id: string): { m: Beeldmodel; stappen: HStap[]; beelden: (stap: R
   return { m, stappen, beelden: (stap) => m.stappen.filter((s) => stap.test(stappen.find((x) => x.nummer === s.nummer)?.id ?? "")).flatMap((s) => s.beelden) };
 }
 
-describe("G1: verbeteringen van bestaande recepten gelden alleen voor de ontwerpen van 0.8.5", () => {
-  it("herzien: modulair en magneetdoos; geen van de bestaande templates", () => {
-    expect(HERZIEN_085).toEqual(["modulair", "magneetdoos"]);
-    for (const t of ["o1", "o2", "o3a", "kraagdoos", "d2", "d4"]) expect(herzien({ template: t }), t).toBe(false);
+describe("G1, HZ1: verbeteringen van bestaande recepten gelden voor de templates in de lijst HERZIEN", () => {
+  it("herzien: modulair en magneetdoos, en sinds 0.9.7 (stap C2) de oude templates die op 0 staan; alleen de lijst telt", () => {
+    expect(HERZIEN.slice(0, 2)).toEqual(["modulair", "magneetdoos"]);
+    for (const t of ["o1", "o2", "o3a", "kraagdoos", "d2", "d4"]) expect(herzien({ template: t }), t).toBe(HERZIEN.includes(t));
+    expect(herzien({ template: "bestaat-niet" })).toBe(false);
     expect(herzien({ template: "modulair" })).toBe(true);
   });
 });

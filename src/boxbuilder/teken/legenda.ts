@@ -3,7 +3,7 @@
 // maat en de oriëntatiekubus. De voorbeelden zijn echte beelden (beeld.ts), op de schaal van een echt beeld.
 import { legendaInhoud, nieuwBeeld, stippelPapier, SYMBOLEN_096, vouwkartonMateriaal, type Beeld, type BeeldDeel, type Beeldmodel, type PijlSoort, type Staal } from "../kern/instructie/handeling";
 import { RASTER } from "../kern/instructie/camera";
-import { HERZIEN_085 } from "../kern/herzien";
+import { HERZIEN } from "../kern/herzien";
 import { KLEUR } from "../kern/instructie/kleur";
 import { deel as magneetDeel } from "../kern/instructie/magneet";
 import type { Blok3D, Vec3 } from "../kern/ruimte";
@@ -29,7 +29,7 @@ export function legendaPagina(model: Beeldmodel, tk: HandleidingTeksten, papier:
   uit.push(`<path d="M${BLAD.marge} ${BLAD.kop} L${PAGINA.b - BLAD.marge} ${BLAD.kop}" stroke="#222" stroke-width="0.3"/>`);
   const kader = (x: number, y: number, b: number, h: number) => ({ x, y, b, h });
   // H25.13 (0.9.0): de beeldtaal van de kaarten met `herzien` (HT5, HT7); de andere kaarten houden hun legenda (G22)
-  const nieuweTaal = HERZIEN_085.includes(model.template);
+  const nieuweTaal = HERZIEN.includes(model.template);
   // O-096-96 k (0.9.7, stap C1; V736): een voorbeeld heeft geen kader; het oog van een geest zou dan los boven het beeld zweven
   const teken = (b: Beeld, k: ReturnType<typeof kader>) => beeldSvg(b, { ...tekenInstelling(model, tk, k), letter: false, ...(nieuweTaal ? { zonderSymbolen: true } : {}) });
   // O-096-96 k (V736): alle tekst blijft boven de voetzone (LEGENDA_ONDER), zoals de beelden van een stap: de rijen staan

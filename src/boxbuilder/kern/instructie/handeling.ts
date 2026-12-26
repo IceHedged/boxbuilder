@@ -1,7 +1,7 @@
 // H25 (plan 0.8, N36, N42): het handelingsmodel en het beeldmodel. Eén beeld = één handeling. Het beeldmodel is data
 // (JSON-baar, AR5): de tekening (teken/beeld.ts) en de beeldcontrole (controle.ts) lezen hetzelfde beeldmodel.
 // Geen DOM.
-import { HERZIEN_085 } from "../herzien";
+import { HERZIEN } from "../herzien";
 import type { Gat, Punt2 } from "../bouwstenen/karton";
 import type { Blok3D, Vec3 } from "../ruimte";
 import type { Kijk } from "../zicht";
@@ -245,7 +245,7 @@ const GROEP_FOLIE_BEELD = "folie";
  * een magneet). Alleen op een kaart met `herzien`; anders undefined.
  */
 export function stippelPapier(model: Pick<Beeldmodel, "stappen"> & Partial<Pick<Beeldmodel, "patroon" | "template">>): string | undefined {
-  if (!model.patroon?.length || !model.template || !HERZIEN_085.includes(model.template)) return undefined;
+  if (!model.patroon?.length || !model.template || !HERZIEN.includes(model.template)) return undefined;
   const patroon = new Set(model.patroon.map((k) => k.toLowerCase()));
   for (const b of model.stappen.flatMap((s) => s.beelden)) {
     for (const m of [...b.papier.map((p) => p.materiaal), ...b.delen.flatMap((d) => d.bekleed ?? []).map((x) => x.materiaal)]) {
@@ -272,7 +272,7 @@ export function gebruiktInBeelden(model: Pick<Beeldmodel, "stappen"> & Partial<P
       // H27.27, W17 (0.9.4): de acrylspiegel (glansstrepen)
       else if (d.blok.groep === "acrylspiegel") stalen.add("acrylspiegel");
       // V288: de strook magneetfolie (MF3)
-      else if (d.blok.code === "magneetfolie" && !d.geest && model.template && HERZIEN_085.includes(model.template)) stalen.add("magneetfolie");
+      else if (d.blok.code === "magneetfolie" && !d.geest && model.template && HERZIEN.includes(model.template)) stalen.add("magneetfolie");
       else if (d.blok.materiaal === "karton") stalen.add("karton");
       for (const x of d.bekleed ?? []) if (x.materiaal.soort !== "karton") stalen.add(x.materiaal.rol === "vouwkarton" ? "vouwkarton" : x.materiaal.soort);
     }

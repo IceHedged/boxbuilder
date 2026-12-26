@@ -19,8 +19,8 @@ import { dot, maal, midden, min, plus } from "./geometrie";
 import type { Staat } from "./werkstuk";
 
 // Bouwplan 0.8.5, G1: zie kern/herzien.ts
-import { HERZIEN_085, herzien } from "../herzien";
-export { HERZIEN_085, herzien };
+import { HERZIEN, herzien } from "../herzien";
+export { HERZIEN, herzien };
 
 export interface ReceptContext {
   /** KH2b: het werkstuk ligt gekanteld (de kast op zijn rug): de achterwand is onder. */

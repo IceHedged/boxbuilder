@@ -14,7 +14,7 @@ import { LUS_PLAT_DIKTE, lusPlat } from "../src/boxbuilder/kern/modulair/lus";
 import { leesOntwerp } from "../src/boxbuilder/kern/bestand";
 import { lus, LUS_BREEDTE } from "../src/boxbuilder/kern/bouwstenen/sluiting";
 import { gelijkeIndeling } from "../src/boxbuilder/kern/bouwstenen/vakindeling";
-import { HERZIEN_085 } from "../src/boxbuilder/kern/herzien";
+import { HERZIEN } from "../src/boxbuilder/kern/herzien";
 import { inv1, inv3 } from "../src/boxbuilder/kern/invarianten";
 import { basisOntwerp } from "../src/boxbuilder/kern/modulair/bouw";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
@@ -56,7 +56,8 @@ interface Nullijn {
   totaal: Record<string, number>;
   perOntwerp: Record<string, Record<string, number>>;
 }
-const nullijn = json<Nullijn>("tests/fixtures/0.8.5/nullijn.json");
+// de nullijn zoals zij bij het begin van stap C2 was (920 meldingen); stap C2 verlaagt tests/fixtures/0.8.5/nullijn.json per template
+const nullijn = json<Nullijn>("tests/fixtures/0.9.7/nullijn-voor-c2.json");
 type Uitvoer = { template: string; buitenmaat: { lengte: number; breedte: number; hoogte: number }; afgeleid: Record<string, number>; stuklijst: Record<string, unknown> };
 const voor = json<Record<string, Uitvoer>>("tests/fixtures/0.9.7/uitvoer-096.json");
 // de meting van stap B met herzien aan (docs/0.9.7/stap-b/meting-herzien.md, hoofdstuk 1 tot en met 5; de ruwe getallen)
@@ -473,8 +474,11 @@ describe("27.33: de voorbeelden van OZ1–OZ3, nagerekend op de code van nu (MT5
 
 describe("27.33: de voorbeelden van HZ1–HZ4 en HZ5n, nagerekend op de code van nu (MT50)", () => {
   it("HZ1: de lijst heeft nu 2 namen en na de ronde ten hoogste 2 + 15 = 17; de schakelaar kent alleen de template", () => {
-    expect([...HERZIEN_085]).toEqual(["modulair", "magneetdoos"]);
-    expect(HERZIEN_085.length + OUDE_TEMPLATES.length).toBe(17);
+    // (stap C2: de lijst groeit per template; geen naam dubbel, geen andere naam)
+    expect(HERZIEN.slice(0, 2)).toEqual(["modulair", "magneetdoos"]);
+    expect(new Set(HERZIEN).size).toBe(HERZIEN.length);
+    for (const t of HERZIEN.slice(2)) expect(OUDE_TEMPLATES, t).toContain(t);
+    expect(2 + OUDE_TEMPLATES.length).toBe(17);
     expect([...OUDE_TEMPLATES].sort()).toEqual(["bakkentoren", "chitsu", "d2", "d3", "d4", "d6", "d7", "kraagdoos", "o1", "o2", "o3", "o3a", "o4", "o5", "veelhoek"]);
     // Chitsu A, B en C delen één template; de Pennenbak hoort bij o1 en D5 bij bakkentoren
     expect(OUD.filter((k) => k.template === "chitsu").map((k) => k.preset)).toEqual(["A", "B", "C"]);
@@ -738,7 +742,20 @@ describe("27.33: de voorbeelden van HZ1–HZ4 en HZ5n, nagerekend op de code van
     expect(Object.keys(toren.modulair?.rompen ?? {}).length).toBeGreaterThan(0);
   });
   it.todo("HZ1 (stap C2): de lijst HERZIEN in kern/herzien.ts bevat elke oude template die op 0 staat; een template buiten de lijst heeft een reden in de tabel Open");
-  it.todo("HZ1 (stap C2): voor een kaart in de lijst is telt = 0; in nullijn.json houdt zij alleen BC2b en BC3x en staan haar andere tellers op 0");
+  it("HZ1 (stap C2): in nullijn.json houdt een kaart in de lijst alleen BC2b en BC3x; geen enkele teller is gestegen en geen ontwerp valt weg (EK2, G23)", () => {
+    // dat "telt" 0 is, meet tests/composities.zwaar.test.ts met `proefNieuw`; de steekproef in tests/composities.test.ts ook
+    const nu = json<Nullijn>("tests/fixtures/0.8.5/nullijn.json");
+    expect(Object.keys(nu.perOntwerp).sort()).toEqual(Object.keys(nullijn.perOntwerp).sort());
+    expect(nu.ontwerpen).toBe(57);
+    for (const [id, t] of Object.entries(nu.perOntwerp)) {
+      const kaart = OUD.find((k) => (k.preset ? [`${k.template}-${k.preset}`] : [k.template]).includes(id.split("@")[0]!));
+      expect(kaart, id).toBeDefined();
+      for (const [code, n] of Object.entries(t)) {
+        expect(n, `${id} ${code}`).toBeLessThanOrEqual(nullijn.perOntwerp[id]![code] ?? 0);
+        if (HERZIEN.includes(kaart!.template) && code !== "BC2b" && code !== "BC3x") expect(n, `${id} ${code}`).toBe(0);
+      }
+    }
+  });
   it.todo("HZ2 (stap C2): één commit per template, in de volgorde van klein naar groot; het getal per kaart is vooraf gemeten en vastgelegd");
   it.todo("HZ3 (stap C1, antwoord 2a): de binnenbodem van de Kraagdoos staat in de kartonstuklijst (111 × 71, t dik); INV3 geeft []");
   it.todo("HZ3 (stap C2): de blokken P1 en P3 van de Chitsu hebben de exacte maat; INV1 geeft [] bij klein en groot");

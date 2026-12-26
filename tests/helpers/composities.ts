@@ -215,6 +215,20 @@ export function schrijfNullijn(perOntwerp: Nullijn["perOntwerp"], voorbeelden: N
   return uit;
 }
 
+/** HZ1 (0.9.7, stap C2): alleen de ontwerpen van één template bijwerken (BIJWERKEN=1 GEVAL=<kaart>); een teller mag alleen dalen (G23). */
+export function werkNullijnBij(perOntwerp: Nullijn["perOntwerp"], voorbeelden: Nullijn["voorbeelden"]): Nullijn {
+  const oud = leesNullijn();
+  for (const [id, t] of Object.entries(perOntwerp)) for (const c of CONTROLES) {
+    const was = oud.perOntwerp[id]?.[c];
+    if (was === undefined || (t[c] ?? 0) > was) throw new Error(`nullijn: ${id} ${c} ${was ?? "onbekend"} -> ${t[c] ?? 0} is geen daling`);
+  }
+  const alle = { ...oud.perOntwerp, ...perOntwerp };
+  const nieuw: Nullijn["voorbeelden"] = {};
+  for (const [c, x] of Object.entries(oud.voorbeelden)) for (const [id, f] of Object.entries(x)) if (!(id in perOntwerp)) (nieuw[c] ??= {})[id] = f;
+  for (const [c, x] of Object.entries(voorbeelden)) for (const [id, f] of Object.entries(x)) (nieuw[c] ??= {})[id] = f;
+  return schrijfNullijn(alle, nieuw);
+}
+
 // ------------------------------------------------------------------ MT2: de matrix van de modulaire doos (fase 2)
 
 import { handleidingStappen } from "../../src/boxbuilder/kern/handleiding";

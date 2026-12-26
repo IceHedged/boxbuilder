@@ -4,7 +4,7 @@
 // klein detail krijgt een loep (SH3). Zuiver, geen DOM.
 import { boogPunt } from "./vouw";
 import { plaatOnderVel } from "./gat";
-import { HERZIEN_085 } from "../herzien";
+import { HERZIEN } from "../herzien";
 import { hoekenVan, matPunt, vlakAssen, type Blok3D, type Vec3 } from "../ruimte";
 import { KIJK_MAT, projecteer, type Kijk } from "../zicht";
 import type { Beeld, BeeldDeel, BeeldMaat, Beeldmodel, BeeldPapier, Nodig, Vouw } from "./handeling";
@@ -799,8 +799,8 @@ export function pasCameraToe(m: Beeldmodel): void {
       delete b.elkDeelInZicht;
       // KH5a, V94, PH-095-17 (0.9.7, stap C1; V742; `herzien`): het papier op een laag afgesneden wand gaat altijd mee met de
       // snede; het bleef als een doorzichtige strook in de lucht hangen (met `snedeAls`: in `neemSnedeOver`)
-      if (v94 || (HERZIEN_085.includes(m.template) && !b.snedeAls)) snijPapierMee(b);
-      const heel = HERZIEN_085.includes(m.template) ? heelPapier.get(b) : undefined;
+      if (v94 || (HERZIEN.includes(m.template) && !b.snedeAls)) snijPapierMee(b);
+      const heel = HERZIEN.includes(m.template) ? heelPapier.get(b) : undefined;
       // KH5a: haalt het beeld met de doorsnede geen 60 %, dan zijn de afgesneden stukken ook doorzichtig
       if (heeftActie(b) && b.delen.some((d) => d.doorsnede) && zichtDeel(veelhoekenVan(b), doelVan(b), b.camera) < 0.6) for (const d of b.delen) if (d.doorsnede) d.geest = true;
       // HT1 (bouwplan 0.9, ronde 0.9.0; V244, V275): een plaat met een gat onder een vel is één vlak. Hier, vóór het
@@ -810,7 +810,7 @@ export function pasCameraToe(m: Beeldmodel): void {
       const metGat: Beeld = { ...b, papier: (heel ?? b.papier).map((p) => ({ ...p })) };
       // (eerst volgt elk paneel zijn stuk, O7: een omslag op een stuk dat geen geest is, blijft te zien)
       volgBlok(b);
-      if (HERZIEN_085.includes(m.template)) plaatOnderVel(b);
+      if (HERZIEN.includes(m.template)) plaatOnderVel(b);
       nieuw.push(b);
       // (hetzelfde raster als BC2: een dunne strook valt anders tussen de punten)
       // LC8 (bouwplan 0.8.6): bij `zonderGeest` telt het zicht als de geest afdekt (zoals BC2b)
@@ -825,7 +825,7 @@ export function pasCameraToe(m: Beeldmodel): void {
         for (const k of opties) {
           const achter: Beeld = { ...metGat, camera: k, vanAchter: true, delen: metGat.delen.map(({ vol, doorsnede: _d, ...d }) => ({ ...d, blok: vol ?? d.blok, geest: false })), papier: metGat.papier.map((p) => ({ ...p, geest: false })) };
           maakGeesten(achter); // KH4: van achter met geesten (zoals vóór KH5a)
-          if (HERZIEN_085.includes(m.template)) plaatOnderVel(achter);
+          if (HERZIEN.includes(m.template)) plaatOnderVel(achter);
           const z = zicht(achter);
           if (!beste || z > beste.zicht + 0.05) beste = { achter, zicht: z };
           if (z >= 0.6) break;
@@ -837,7 +837,7 @@ export function pasCameraToe(m: Beeldmodel): void {
         // Haalt het beeld zo 60 %, dan komt er geen beeld van achter; anders blijft alles zoals het was. Een beeld dat 60 %
         // haalt (of een beeld van achter dat 60 % haalt) verandert niet.
         // (alleen de herziene templates, G1: de oude kaarten houden hun beelden en hun referenties)
-        if (!(beste && beste.zicht >= 0.6) && HERZIEN_085.includes(m.template) && geestTotZicht(b, zicht)) continue;
+        if (!(beste && beste.zicht >= 0.6) && HERZIEN.includes(m.template) && geestTotZicht(b, zicht)) continue;
         if (beste && beste.zicht > nu) nieuw.push(beste.achter);
       }
     }
@@ -847,7 +847,7 @@ export function pasCameraToe(m: Beeldmodel): void {
       const na = vangnetZicht(s.id, nieuw);
       nieuw.splice(0, nieuw.length, ...na);
     }
-    neemSnedeOver(nieuw, HERZIEN_085.includes(m.template));
+    neemSnedeOver(nieuw, HERZIEN.includes(m.template));
     nieuw.forEach((b, i) => {
       kiesZijde(b);
       b.letter = letterVan(i);
@@ -908,11 +908,11 @@ export function pasCameraToe(m: Beeldmodel): void {
   for (const s of m.stappen) for (const b of s.beelden) if (!b.maten.length) b.symbolen = b.symbolen.filter((x) => x.soort !== "meetNa");
   // HT1 (bouwplan 0.9, ronde 0.9.0; G22: alleen de kaarten met `herzien`): een plaat met een gat onder een vel dat
   // nog niet is ingesneden, is één vlak
-  if (HERZIEN_085.includes(m.template)) for (const s of m.stappen) for (const b of s.beelden) plaatOnderVel(b);
+  if (HERZIEN.includes(m.template)) for (const s of m.stappen) for (const b of s.beelden) plaatOnderVel(b);
   // SH3: loep bij een actiedeel of een hoofdmaat < 8 mm op papier
   for (const s of m.stappen) for (const b of s.beelden) zetLoep(b);
   // HT2 b (bouwplan 0.9, ronde 0.9.0; G22: alleen de kaarten met `herzien`): de stip in de loep is ten minste 3 mm
-  if (HERZIEN_085.includes(m.template)) for (const s of m.stappen) for (const b of s.beelden) groteStip(b);
+  if (HERZIEN.includes(m.template)) for (const s of m.stappen) for (const b of s.beelden) groteStip(b);
 }
 
 /** HT2 b (V245): de stip op een magneet is in de loep ten minste zoveel mm op het papier (was 2, HS24: `STIP_LOEP`). */
