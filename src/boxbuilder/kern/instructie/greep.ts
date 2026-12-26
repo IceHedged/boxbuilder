@@ -154,11 +154,16 @@ function knopBeelden(uit: Beelden, actie: Blok3D[], rest: Blok3D[], naFrontplaat
   const plaatsen = assen.map((i) => {
     const vanMin = plaat ? m[i] - plaat.min[i] : 0;
     const vanMax = plaat ? plaat.max[i] - m[i] : 0;
-    return { i, rand: plaat ? (vanMin <= vanMax ? plaat.min[i] : plaat.max[i]) : 0, waarde: Math.round(Math.min(vanMin, vanMax) * 10) / 10 };
+    return { i, laag: vanMin <= vanMax, rand: plaat ? (vanMin <= vanMax ? plaat.min[i] : plaat.max[i]) : 0, waarde: Math.round(Math.min(vanMin, vanMax) * 10) / 10 };
   });
+  // V715: een staande plaat heeft een zijrand en een onder- of bovenrand, een liggende een linker- of rechter- en een voor- of
+  // achterrand. Een deurtje dat 110° openstaat, heeft geen maten langs zijn randen (V346): daar noemt de zin geen rand
+  const schuin = !!knop.vorm?.prisma && gedraaid === undefined;
+  const randen = plaat && !schuin ? plaatsen.map(({ i, laag }) => `vanRand.${i === 1 ? (laag ? "onder" : "boven") : as !== 1 ? "opzij" : i === 0 ? (laag ? "links" : "rechts") : laag ? "achter" : "voor"}`) : undefined;
   const a = uit.voeg({
     soort: "plaatsen",
-    zin: zin("beeld.knop", { a: g(plaatsen[0]!.waarde), b: g(plaatsen[1]!.waarde) }),
+    // V715 (0.9.7, stap C1; PH-095-15): de zin noemt bij elke maat haar rand (was: "van de randen")
+    zin: randen ? zin("beeld.knop", { a: g(plaatsen[0]!.waarde), b: g(plaatsen[1]!.waarde) }, { randA: randen[0]!, randB: randen[1]! }) : zin("beeld.knopRanden", { a: g(plaatsen[0]!.waarde), b: g(plaatsen[1]!.waarde) }),
     noemt: ["rolkort.knop"],
     delen: [...delenVan(rest, (z) => (z === plaat ? "gastheer" : "rest"))],
     symbolen: [],

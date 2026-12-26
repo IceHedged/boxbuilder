@@ -105,8 +105,9 @@ describe("G-2, tweede lezing (O-095-15): de gleuf in het front van een lade in e
     expect(vel.filter((p) => p.geest).map((p) => p.id)).toEqual([]);
     for (const t of [nl, en] as Record<string, string>[]) for (const v of ["{l}", "{p}", "{o}", "{front}"]) expect(t["beeld.lusjeSnedeHoogte"]).toContain(v);
   }, 60000);
-  it("sieradendoos (oud): de oude zin (G22)", () => {
-    expect(beelden("sieradendoos", /\.lusje$/)[0]!.zin.sleutel).toBe("beeld.lusjeSnede");
+  // V711 (0.9.7, stap C1; besluit 4a bij STOP 1): de zin van een lade van voor 0.9.5 noemt nu ook de hoogte
+  it("sieradendoos (oud): ook de hoogte", () => {
+    expect(beelden("sieradendoos", /\.lusje$/)[0]!.zin.sleutel).toBe("beeld.lusjeSnedeHoogte");
   }, 60000);
 });
 
@@ -274,7 +275,9 @@ describe("G22: een oude kaart met een lade houdt haar beelden", () => {
   it("sieradendoos: de oude zinnen en de oude pijlen", () => {
     const alle = model("sieradendoos").stappen.flatMap((s) => s.beelden);
     const sleutels = new Set(alle.map((b) => b.zin.sleutel));
-    for (const s of ["beeld.bandOmHoek", "beeld.vouwOmVoorrand", "beeld.plankOpVel", "beeld.bandBegin", "beeld.omslagOnderOpening", "beeld.lusjeSnedeHoogte"]) expect(sleutels.has(s)).toBe(false);
+    for (const s of ["beeld.bandOmHoek", "beeld.vouwOmVoorrand", "beeld.plankOpVel", "beeld.bandBegin", "beeld.omslagOnderOpening"]) expect(sleutels.has(s)).toBe(false);
+    // V711 (0.9.7, stap C1; O-095-15): de snede noemt voortaan ook haar hoogte
+    expect(sleutels.has("beeld.lusjeSnedeHoogte")).toBe(true);
     const lusje = alle.find((b) => b.zin.sleutel === "beeld.lusjeDoor")!;
     expect(lusje.pijlen[0]!.vast).toBe("begin");
     expect(alle.find((b) => b.zin.sleutel === "beeld.schuif")!.delen.filter((d) => d.rol === "actie").length).toBe(2);

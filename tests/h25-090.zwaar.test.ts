@@ -71,14 +71,15 @@ describe("VT1, VT2 en HT8: de vouwbeelden van de 15 voorbeelden", () => {
   // pijlen van "flappen haaks" zijn weg. De getallen van de nulmeting blijven in het regeldocument staan ("was").
   // 0.9.7 (stap C1; V672, F-2): 24 zinnen in plaats van 23. De strook om de bak van de Ladedoos heeft de zin van de band om een
   // staande hoek (`beeld.bandOmHoek`), die in de 15 voorbeelden nog niet voorkwam; het aantal beelden (265, 1279) is gelijk
-  it("265 vouwbeelden in 24 recepten (was 23, V672), per voorbeeld zoals VT2 ze noemt; 1279 beelden", () => {
+  // V717 (0.9.7, stap C1): 26 zinnen: "onder de bodem" en "onder de bodem en boven naar binnen" komen erbij; de aantallen beelden zijn gelijk
+  it("265 vouwbeelden in 26 recepten (was 24, V672: was 23), per voorbeeld zoals VT2 ze noemt; 1279 beelden", () => {
     const per = NAMEN.map(([naam, titel]) => `${titel} ${beelden(naam).filter((b) => b.soort === "vouwen").length}`);
     expect(rij("VT2")).toContain(`${per.join(", ")}; samen 265`);
     const alle = NAMEN.flatMap(([naam]) => beelden(naam));
     expect(alle).toHaveLength(1279);
     const vouw = alle.filter((b) => b.soort === "vouwen");
     expect(vouw).toHaveLength(265);
-    expect(new Set(vouw.map((b) => b.zin.sleutel)).size).toBe(24);
+    expect(new Set(vouw.map((b) => b.zin.sleutel)).size).toBe(26);
   }, 120000);
 
   // 0.9.7 (stap C1; V676, V678): 657 tekens (353 kwart, 304 half). Ladedoos 3d: de twee zijomslagen bij de opening gaan haaks

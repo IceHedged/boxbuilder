@@ -186,9 +186,9 @@ describe("O-096-48, V688 (LY1, H25.8): de uitleg van een stap staat in de kop va
       expect(x.u!.y.map((y) => Math.round(y * 10) / 10)).toEqual([15.7, 18.4, 21.1]);
       expect(x.u!.y[0]! - 2).toBeGreaterThan(12.8 + 0.8);
     }
-    // de langste uitleg (frontplaat passen van het Ladekastje, Engels: 402 tekens) staat naast de kop
+    // de langste uitleg (frontplaat passen van het Ladekastje, Engels: 438 tekens; 402 voor V712) staat naast de kop
     const langste = uitleg.reduce((a, b) => (b.u!.regels.join(" ").length > a.u!.regels.join(" ").length ? b : a));
-    expect(langste.u!.regels.join(" ").length).toBe(402);
+    expect(langste.u!.regels.join(" ").length).toBe(438);
     expect(langste.u!.naast).toBe(true);
   });
   it("de PDF van de Vakkenbak: de uitleg staat op de eerste pagina van elke stap; er komt geen pagina bij", () => {

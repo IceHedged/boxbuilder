@@ -61,7 +61,8 @@ describe("V275 (zwaar): HT1 in de matrix", () => {
     const heel = stap.beelden.filter((b) => b.delen.some((d) => d.stukken?.length));
     expect(heel.length).toBeGreaterThan(0);
     for (const b of heel) expect(b.delen.filter((d) => d.blok.stuk === "B2" || /^B2-g/.test(d.blok.id)), b.id).toHaveLength(1);
-    const flap = stap.beelden.filter((b) => b.zin.sleutel === "beeld.flapOmslag");
+    // V717 (0.9.7, stap C1): deze ronde heet "onder de bodem en boven naar binnen" (was: beeld.flapOmslag)
+    const flap = stap.beelden.filter((b) => b.zin.sleutel === "beeld.omslagOnderEnBoven");
     expect(flap.map((b) => !!b.vanAchter)).toEqual([false, true]);
   }, 120000);
 

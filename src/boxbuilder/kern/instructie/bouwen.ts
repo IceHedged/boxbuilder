@@ -146,11 +146,14 @@ export function skeletBouwen(c: ReceptContext): Beeld[] {
     const vloer = onder.length ? Math.max(...onder.map((z) => z.max[1])) : Math.min(hg.min[1], 0);
     const open = herzien(c.r) && !liggend(groep) && !tussen ? Math.round((hp.min[1] - vloer) * 10) / 10 : 0;
     const hoog = open > 0.5 ? "Boven" : "";
+    // V718 (0.9.7, stap C1; O-091-2 nr. 3): staat de wand naast een liggende plaat (de bodem), met de onderkant gelijk, dan zegt
+    // de zin "tegen de rand van A": de wanden komen om de bodem, niet erop
+    const naastBodem = gastheer.length === 1 && geplaatst.some((z) => z.id === gastheer[0] && liggend([z]) && Math.abs(z.min[1] - hp.min[1]) < 0.05);
     const b = uit.voeg({
       soort: "plaatsen",
       // een liggende plaat (binnenbodem, deksel) wordt plat gelijmd, een wand op zijn onderrand
       // een wand die alleen tegen een andere wand komt (geen contact van boven: kraag, helft zonder bodem): "tegen"
-      zin: tussen ? zin("beeld.plaatTussen", { actie: opsomming(genoemd), d: g(diep) }) : liggend(groep) ? zin("beeld.plaatOp", { actie: opsomming(genoemd), gastheer: opsomming(toon(gastheer)) }) : contact.every((k) => Math.abs(k.normaal[1]) < 0.5) ? zin(`${new Set(genoemd).size > 1 ? "beeld.wandenTegen" : "beeld.wandTegen"}${hoog}`, { actie: opsomming(genoemd), gastheer: opsomming(toon(gastheer)), ...(hoog ? { o: g(open) } : {}) }) : zin(new Set(genoemd).size > 1 ? "beeld.wandenOp" : "beeld.wandOp", { actie: opsomming(genoemd), gastheer: opsomming(toon(gastheer)) }),
+      zin: tussen ? zin("beeld.plaatTussen", { actie: opsomming(genoemd), d: g(diep) }) : liggend(groep) ? zin("beeld.plaatOp", { actie: opsomming(genoemd), gastheer: opsomming(toon(gastheer)) }) : contact.every((k) => Math.abs(k.normaal[1]) < 0.5) ? zin(`${new Set(genoemd).size > 1 ? "beeld.wandenTegen" : "beeld.wandTegen"}${hoog || (naastBodem ? "Rand" : "")}`, { actie: opsomming(genoemd), gastheer: opsomming(toon(gastheer)), ...(hoog ? { o: g(open) } : {}) }) : zin(new Set(genoemd).size > 1 ? "beeld.wandenOp" : "beeld.wandOp", { actie: opsomming(genoemd), gastheer: opsomming(toon(gastheer)) }),
       noemt: genoemd,
       delen: [...delenVan(geplaatst, (z) => (gastheer.includes(z.id) ? "gastheer" : "rest")), ...delenVan(begin, () => "actie")],
       symbolen: [{ soort: "lijm" }],

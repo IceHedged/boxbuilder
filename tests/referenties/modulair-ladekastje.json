@@ -550,7 +550,7 @@
     {
      "id": "2b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van B1 en zet hem tegen A.",
+     "zin": "Lijm de zijrand van B1 en zet hem tegen de rand van A.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -877,7 +877,7 @@
     {
      "id": "7b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van LV1a en LV1b en zet ze tegen LB1.",
+     "zin": "Lijm de zijranden van LV1a en LV1b en zet ze tegen de rand van LB1.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1208,7 +1208,7 @@
    "id": "samen.frontplaatPassen.lade1",
    "soort": "samenvoegen",
    "kop": "Frontplaat 1 passen",
-   "uitleg": "Schuif de lade in de opening en houd de frontplaat tegen de wand. Controleer de maat van de frontplaat tegen de opening: rondom 3 over de opening. Is de opening zo breed als de wand, dan is de frontplaat zo breed als de wand; tussen twee frontplaten blijft 2 vrij. Smeer lijm op het front van de lade, druk de frontplaat erop met de lade dicht en laat drogen onder gewicht.",
+   "uitleg": "Schuif de lade in de opening en houd de frontplaat tegen de wand. Controleer de maat van de frontplaat tegen de opening: rondom 3 over de opening. Is de opening zo breed als de wand, dan is de frontplaat dat ook; tussen twee frontplaten blijft 2 vrij. Smeer lijm op het front van de lade en druk de frontplaat erop met de lade dicht. Leg de doos op de kant tegenover de frontplaat en laat drogen onder gewicht.",
    "drogen": "Laat 24 uur drogen onder gewicht; ga intussen verder met: Lade 2.",
    "beelden": [
     {
@@ -1238,7 +1238,7 @@
     {
      "id": "13c",
      "soort": "aandrukken",
-     "zin": "Druk LF1 op het front met de lade dicht. Laat drogen onder gewicht.",
+     "zin": "Druk LF1 aan, lade dicht. Leg de doos op de achterkant, gewicht erop.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1256,12 +1256,12 @@
    "soort": "greep",
    "fase": 7,
    "kop": "Lade 1: knop",
-   "uitleg": "Prik een gat door de frontplaat en het front en zet de knop vast: de pen gaat door beide.",
+   "uitleg": "Prik een gat door de frontplaat en het front, gemeten vanaf de randen van de frontplaat. Steek de pen of splitpen van de knop door beide en zet hem binnen vast; geen lijm.",
    "beelden": [
     {
      "id": "14a",
      "soort": "plaatsen",
-     "zin": "Prik een gat op 107 en 24,8 mm van de randen. Zet de knop vast.",
+     "zin": "Prik een gat: 107 mm van opzij, 24,8 mm van onder. Zet de knop vast.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1296,7 +1296,7 @@
     {
      "id": "15b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van LV2a en LV2b en zet ze tegen LB2.",
+     "zin": "Lijm de zijranden van LV2a en LV2b en zet ze tegen de rand van LB2.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1601,7 +1601,7 @@
     {
      "id": "20b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van MC1a en MC1b en zet ze tegen MA1.",
+     "zin": "Lijm de zijranden van MC1a en MC1b en zet ze tegen de rand van MA1.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -2034,7 +2034,7 @@
    "id": "samen.frontplaatPassen.lade2",
    "soort": "samenvoegen",
    "kop": "Frontplaat 2 passen",
-   "uitleg": "Schuif de lade in de opening en houd de frontplaat tegen de wand. Controleer de maat van de frontplaat tegen de opening: rondom 3 over de opening. Is de opening zo breed als de wand, dan is de frontplaat zo breed als de wand; tussen twee frontplaten blijft 2 vrij. Smeer lijm op het front van de lade, druk de frontplaat erop met de lade dicht en laat drogen onder gewicht.",
+   "uitleg": "Schuif de lade in de opening en houd de frontplaat tegen de wand. Controleer de maat van de frontplaat tegen de opening: rondom 3 over de opening. Is de opening zo breed als de wand, dan is de frontplaat dat ook; tussen twee frontplaten blijft 2 vrij. Smeer lijm op het front van de lade en druk de frontplaat erop met de lade dicht. Leg de doos op de kant tegenover de frontplaat en laat drogen onder gewicht.",
    "drogen": "Laat 24 uur drogen onder gewicht.",
    "beelden": [
     {
@@ -2064,7 +2064,7 @@
     {
      "id": "27c",
      "soort": "aandrukken",
-     "zin": "Druk LF2 op het front met de lade dicht. Laat drogen onder gewicht.",
+     "zin": "Druk LF2 aan, lade dicht. Leg de doos op de achterkant, gewicht erop.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2082,12 +2082,12 @@
    "soort": "greep",
    "fase": 7,
    "kop": "Lade 2: knop",
-   "uitleg": "Prik een gat door de frontplaat en het front en zet de knop vast: de pen gaat door beide.",
+   "uitleg": "Prik een gat door de frontplaat en het front, gemeten vanaf de randen van de frontplaat. Steek de pen of splitpen van de knop door beide en zet hem binnen vast; geen lijm.",
    "beelden": [
     {
      "id": "28a",
      "soort": "plaatsen",
-     "zin": "Prik een gat op 107 en 25 mm van de randen. Zet de knop vast.",
+     "zin": "Prik een gat: 107 mm van opzij, 25 mm van onder. Zet de knop vast.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2132,7 +2132,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "05185d0dd79dfb3a",
+  "hash": "d72d20ce8abc985a",
   "stappen": 29,
   "beelden": 116,
   "fouten": []

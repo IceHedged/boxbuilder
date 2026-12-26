@@ -83,10 +83,13 @@ export function frontplaatPassen(c: ReceptContext, s: Samenvoeging, uit: Beelden
   b.lijm = front.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
   b.doel = front.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index }));
   b.kiesZicht = true;
+  const tegenover = d === 0 ? (weg[0] > 0 ? "links" : "rechts") : weg[2] > 0 ? "achter" : "voor";
   // c. de frontplaat erop drukken met de lade dicht; drogen onder gewicht
   const cc = uit.voeg({
     soort: "aandrukken",
-    zin: zin("beeld.frontplaatDrukken", { code: codes }),
+    // V712 (0.9.7, stap C1; O-095-16, PH-095-10; voorlopig): "onder gewicht" kan niet op een staande plaat: de doos ligt op de
+    // kant tegenover de frontplaat, dan ligt de frontplaat boven
+    zin: zin("beeld.frontplaatDrukken", { code: codes }, { kant: `doosKant.${tegenover}` }),
     noemt: [codes],
     delen: [...delenVan(rest, (z) => (frontIds.has(z.id) ? "gastheer" : "rest")), ...delenVan(voor, () => "actie")],
     symbolen: [{ soort: "aandrukken" }, ...(c.stap.drogen ? [{ soort: "drogen" as const, tekst: c.stap.drogen.sleutel.startsWith("drogen.kort") ? "10 min" : "24 u" }] : [])],

@@ -570,7 +570,8 @@ export function lusjeStap(c: ReceptContext): Beeld[] {
   // (tweede lezing, O-095-15: ook bij een lade zonder frontplaat met een andere nieuwe keuze van 0.9.5; andere lades niet, G22)
   // LO1, V623 (0.9.6): in de ladetoren: het korte lusje, met zijn echte maten; de snede zit niet altijd op de halve hoogte
   const kort = (c.r.lades ?? []).find((x) => x.lusje && x.blokken.includes(front0.id))?.lusje;
-  const metHoogte = (!!plaat && plaat !== front) || ((zicht095 || !!kort) && asL !== 1);
+  // V711 (0.9.7, stap C1; O-095-15): voortaan bij elke liggende snede: ook een lade van voor 0.9.5 noemt de hoogte
+  const metHoogte = asL !== 1;
   const a =
     plaat && plaat !== front
       ? uit.voeg({ soort: "snijden", zin: zin("beeld.lusjeSnedeFrontplaat", { l: g(l), p: g(plaats), o: g(hoogOp), plaat: plaat.code, front: front.code }), noemt: [plaat.code, front.code], delen: delenVan(rest, (z) => (z.id === front.id || z.id === plaat.id ? "actie" : "rest")), symbolen: [{ soort: "snijden" }] })
@@ -580,7 +581,7 @@ export function lusjeStap(c: ReceptContext): Beeld[] {
   // Zij is de hoofdmaat: de loep staat op de snede. De plaats vanaf de rand is een gewone maat in het beeld zelf.
   a.maten.push({ van: s0.van, naar: s0.naar, waarde: Math.round(l * 10) / 10, naam: "l", hoofd: true, opzij: metHoogte ? maal(op, -1) : op }); // (met de hoogte erbij onder de gleuf: boven viel het getal buiten de loep)
   a.maten.push({ van: rand, naar: mid, waarde: Math.round(plaats * 10) / 10, naam: "p", opzij: op });
-  if (metHoogte && asL !== 1) a.maten.push({ van: onder, naar: s0.van, waarde: Math.round(hoogOp * 10) / 10, naam: "o", opzij: maal(langs, -1) });
+  if (metHoogte) a.maten.push({ van: onder, naar: s0.van, waarde: Math.round(hoogOp * 10) / 10, naam: "o", opzij: maal(langs, -1) });
   const baan0 = vrijeBaan(actie, rest);
   if ("fout" in baan0) throw new Error(`HM2: ${baan0.fout} (${c.stap.id})`);
   // SU3d (plan 0.8.1, P7, blinde lezer ronde 4; als SU2e): het lusje komt haaks op het front, van de kant waar het
@@ -592,7 +593,7 @@ export function lusjeStap(c: ReceptContext): Beeld[] {
   const begin = verplaats(actie, maal(baan.weg, ver));
   // SU3d: het lusje hangt buiten het front. Dit beeld heeft zijn eigen groep en dus zijn eigen camera (KH1): de camera
   // waarin het lusje te zien is. De camera van de andere beelden van de lade verandert niet.
-  const b = uit.voeg({ soort: "plaatsen", groep: `${c.stap.onderdeel ?? c.stap.id}.lusje`, zin: kort ? zin("beeld.lusjeDoorKort", { l: g(kort.lengte), v: g(Math.round(kort.buiten)) }) : zin("beeld.lusjeDoor"), noemt: ["lusje"], delen: [...delenVan(rest, (z) => (z.id === front.id || z.id === plaat?.id ? "gastheer" : "rest")), ...delenVan(begin, () => "actie")] });
+  const b = uit.voeg({ soort: "plaatsen", groep: `${c.stap.onderdeel ?? c.stap.id}.lusje`, zin: kort ? zin("beeld.lusjeDoorKort", { l: g(kort.lengte), v: g(Math.round(kort.buiten)) }) : zin("beeld.lusjeDoor", { v: g(LUSJE.vrij) }), noemt: ["lusje"], delen: [...delenVan(rest, (z) => (z.id === front.id || z.id === plaat?.id ? "gastheer" : "rest")), ...delenVan(begin, () => "actie")] });
   b.richtlijnen = sneden;
   b.actieNaam = { sleutel: "rolkort.lusje" }; // BT13
   // V474 (0.9.5, stap E; BC2b): een lade van een LK-groep (lades boven elkaar, LK1): de camera waarin het lusje te zien is

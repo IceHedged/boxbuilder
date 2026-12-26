@@ -310,7 +310,7 @@
     {
      "id": "2b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van B1 en B2 en zet ze tegen A.",
+     "zin": "Lijm de zijranden van B1 en B2 en zet ze tegen de rand van A.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -545,7 +545,7 @@
     {
      "id": "4i",
      "soort": "aandrukken",
-     "zin": "Vouw de korte zijden om en stop de hoekvouw in.",
+     "zin": "Druk de wand van vel P7 aan tegen B en C.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -867,7 +867,7 @@
     {
      "id": "8b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van G1 en G2 en zet ze tegen F.",
+     "zin": "Lijm de zijranden van G1 en G2 en zet ze tegen de rand van F.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1158,7 +1158,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "fe8ec3193f3d7f39",
+  "hash": "a117a5ab67414cec",
   "stappen": 12,
   "beelden": 65,
   "fouten": []

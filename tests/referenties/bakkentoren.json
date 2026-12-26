@@ -469,7 +469,7 @@
     {
      "id": "2b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van WK en zet hem tegen DD.",
+     "zin": "Lijm de zijrand van WK en zet hem tegen de rand van DD.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -539,7 +539,7 @@
     {
      "id": "3b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van WK en zet hem tegen DD.",
+     "zin": "Lijm de zijrand van WK en zet hem tegen de rand van DD.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1101,7 +1101,7 @@
     {
      "id": "10b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van B1 en B2 en zet ze tegen A.",
+     "zin": "Lijm de zijranden van B1 en B2 en zet ze tegen de rand van A.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1430,7 +1430,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "9576da49d9912cf3",
+  "hash": "e684b22d2abe659e",
   "stappen": 14,
   "beelden": 72,
   "fouten": []

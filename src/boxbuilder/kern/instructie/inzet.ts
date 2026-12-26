@@ -74,6 +74,7 @@ export function inzetStap(c: ReceptContext): Beeld[] {
 
   // a. de omtrek snijden (IZ9: snijlijn vol): de maat van de uitslag
   // KH2 (blinde lezer E2): tot het omdraaien ligt de inzet met zijn bovenkant (het plateau) op de tafel: de kubus toont B onder
+  // V718 (0.9.7, stap C1; O-091-2 nr. 14): l × b is de omtrek over alles, met de zijden
   const a = uit.voeg({ omgedraaid: true, soort: "snijden", zin: zin("beeld.inzetOmtrek", { l: g(u.lengte), b: g(u.breedte), ...naam }), noemt: [z.code], delen: velDeel("actie"), symbolen: [{ soort: "snijden" }] });
   // HS23 (bouwplan 0.8.8, blinde lezer; V233): de uitslag is een kruis; de hoeken van de omhulling zijn weggesneden. De maten
   // lopen tussen echte randen: l van de linker- tot de rechterzijde (op de voorste hoek van de zijden), b van de voor- tot
@@ -95,6 +96,7 @@ export function inzetStap(c: ReceptContext): Beeld[] {
     // wat eruit gaat, ligt opgetild boven zijn gat (BC11: het beeld verschilt van a); de lippen blijven in het vel
     const til = 12;
     const los = uitGaten.map((x, i) => prismaBlok(`${z.id}.uitsnede${i + 1}`, z.code, "inzet", 1, x.map(([px, py]) => [px, u.breedte - py] as [number, number]), til, til + d));
+    // V718 (0.9.7, stap C1; O-091-2 nr. 7, 12): x en y lopen vanaf de linker en de voorste rillijn (niet vanaf de rand van het vel)
     const b = uit.voeg({ omgedraaid: true, soort: "snijden", zin: zin(meer ? "beeld.inzetUitsnedes" : s.svgNaam !== undefined ? "beeld.inzetUitsnedeSvg" : "beeld.inzetUitsnede", { n: u.uitsnedes.length, l: g(s.l), b: g(s.b), x: g(s.links), y: g(s.voor) }), noemt: [z.code], delen: [...gesneden.map((x) => deel(x, "actie", stap, kleur)), ...los.map((x) => deel(x, "actie", stap, kleur))], symbolen: [{ soort: "snijden" }] });
     b.pijlen = los.map((x) => {
       const m: Vec3 = [(x.min[0] + x.max[0]) / 2, d, (x.min[2] + x.max[2]) / 2];

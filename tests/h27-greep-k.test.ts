@@ -177,7 +177,8 @@ describe("GP1, GP3, GP5: de duimuitsparing in de korte wanden van een losse bak 
   });
   it("GP3, BK1, BR7e: de strook met de boog bekleedt alle vier wanden zoals een strook zonder boog; de omslagen noemen geen opening (een boog heeft geen omslag)", () => {
     const z = modelDuim().find((s) => /^losseBak\.buiten/.test(s.id))!.beelden.map((b) => b.zin.sleutel);
-    expect(z.slice(0, 6)).toEqual(["beeld.velNaast", "beeld.velOpPlaat", "beeld.vouwOp", "beeld.vouwOp", "beeld.vouwBinnen", "beeld.vouwOm"]);
+    // V717 (0.9.7, stap C1; O-096-53, V673): onder de bodem en om de hoeken heet zo (was: twee keer "vouw omhoog", dan "om de hoek")
+    expect(z.slice(0, 6)).toEqual(["beeld.velNaast", "beeld.velOpPlaat", "beeld.omslagOnderBodem", "beeld.bandOmHoeken", "beeld.vouwBinnen", "beeld.omslagOnderEnBoven"]);
     expect(z.filter((x) => /Opening/.test(x))).toEqual([]);
     expect(z.slice(-2)).toEqual(["beeld.boogInsnijden", "beeld.boogOmvouwen"]);
   });

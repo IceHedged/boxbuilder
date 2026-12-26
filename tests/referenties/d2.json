@@ -636,7 +636,7 @@
     {
      "id": "2b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van R en zet hem tegen P1.",
+     "zin": "Lijm de zijrand van R en zet hem tegen de rand van P1.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -753,7 +753,7 @@
     {
      "id": "4b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van DVL en zet hem tegen DDL1.",
+     "zin": "Lijm de zijrand van DVL en zet hem tegen de rand van DDL1.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1749,7 +1749,7 @@
     {
      "id": "14b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van LV1a en LV1b en zet ze tegen LB1.",
+     "zin": "Lijm de zijranden van LV1a en LV1b en zet ze tegen de rand van LB1.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1871,14 +1871,14 @@
    "soort": "lusje",
    "fase": 5,
    "kop": "Lade: lusje",
-   "uitleg": "Snijd het papier bij de gleuf in en vouw het naar binnen. Steek het lusje (6 mm breed) door de gleuf: 25 mm vrij buiten, de uiteinden 15 mm binnen verlijmd. Daarna pas de binnenbekleding: die dekt de uiteinden.",
+   "uitleg": "Snijd het papier bij de gleuf in en vouw het naar binnen. Meet van de randen van het front tot het midden van de gleuf. Steek het lusje (6 mm breed) dubbel door de gleuf: 25 mm vrij buiten, de uiteinden 15 mm binnen verlijmd. Daarna pas de binnenbekleding: die dekt de uiteinden.",
    "herhaling": 3,
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "16a",
      "soort": "snijden",
-     "zin": "Snijd een snede van 7 mm in LV, 79 mm van de rand.",
+     "zin": "Snijd een snede van 7 mm in LV: opzij 79, onder 20 mm.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1890,7 +1890,7 @@
     {
      "id": "16b",
      "soort": "plaatsen",
-     "zin": "Steek het lusje door de snede.",
+     "zin": "Steek het lusje dubbel door de snede: ± 25 mm blijft buiten.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2062,7 +2062,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "fb5ec11e3e577a49",
+  "hash": "f2448396579dbfbb",
   "stappen": 19,
   "beelden": 106,
   "fouten": []

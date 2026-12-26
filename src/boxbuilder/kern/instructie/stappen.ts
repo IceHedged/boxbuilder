@@ -841,6 +841,7 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"], beelden: re
     const plaatsen = sl.posities.map((p) => g(Math.round(p * 2) / 2)).join(", ");
     // LO1, V600, V618: beide rompen dragen dezelfde code op de tekening ("C"): de regel noemt de romp erbij
     if (r.modulair?.ladetoren) notities.push(zin("sluiting.regelNaad", { n: String(sl.posities.length), pen: c.alle.find((b) => b.id === sl.penAan)!.code, lus: c.alle.find((b) => b.id === sl.lusOp)!.code, vrij: g(sl.vrijeLengte) }));
+    // V716 (0.9.7, stap C1; O-096-96 p): de vrije lengte in mm
     else notities.push(zin("sluiting.regel", { n: String(sl.posities.length), pen: naam(sl.penAan), lus: naam(sl.lusOp), vrij: g(sl.vrijeLengte) }));
     // V618: van welke kant de plaats telt, en waar de sneden komen (V600: het midden van de lus 12 uit de rand)
     const rand = lusBandVan(r0) !== undefined ? snedenTotRand(r) : undefined;

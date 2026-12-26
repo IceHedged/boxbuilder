@@ -488,7 +488,7 @@
     {
      "id": "2b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van B1 en zet hem tegen A.",
+     "zin": "Lijm de zijrand van B1 en zet hem tegen de rand van A.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -581,7 +581,7 @@
     {
      "id": "3d",
      "soort": "vouwen",
-     "zin": "Vouw de flap om de hoek en wrijf aan (vel P1).",
+     "zin": "Vouw de omslag onder de bodem en wrijf aan (vel P1).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -605,7 +605,7 @@
     {
      "id": "3f",
      "soort": "vouwen",
-     "zin": "Vouw de flappen van de omslag om de hoek en wrijf aan (vel P1).",
+     "zin": "Vouw de omslag onder de bodem en boven naar binnen en wrijf aan (vel P1).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1206,7 +1206,7 @@
     {
      "id": "14b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van MC1a en MC1b en zet ze tegen MA1.",
+     "zin": "Lijm de zijranden van MC1a en MC1b en zet ze tegen de rand van MA1.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1456,7 +1456,7 @@
     {
      "id": "18b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van LZ1a en LZ1b en zet ze tegen LB1.",
+     "zin": "Lijm de zijranden van LZ1a en LZ1b en zet ze tegen de rand van LB1.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1577,13 +1577,13 @@
    "soort": "lusje",
    "fase": 5,
    "kop": "Lade: lusje",
-   "uitleg": "Snijd het papier bij de gleuf in en vouw het naar binnen. Steek het lusje (6 mm breed) door de gleuf: 25 mm vrij buiten, de uiteinden 15 mm binnen verlijmd. Daarna pas de binnenbekleding: die dekt de uiteinden.",
+   "uitleg": "Snijd het papier bij de gleuf in en vouw het naar binnen. Meet van de randen van het front tot het midden van de gleuf. Steek het lusje (6 mm breed) dubbel door de gleuf: 25 mm vrij buiten, de uiteinden 15 mm binnen verlijmd. Daarna pas de binnenbekleding: die dekt de uiteinden.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "20a",
      "soort": "snijden",
-     "zin": "Snijd een snede van 7 mm in LV1, 54,5 mm van de rand.",
+     "zin": "Snijd een snede van 7 mm in LV1: opzij 54,5, onder 21,3 mm.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1596,7 +1596,7 @@
     {
      "id": "20b",
      "soort": "plaatsen",
-     "zin": "Steek het lusje door de snede.",
+     "zin": "Steek het lusje dubbel door de snede: ± 25 mm blijft buiten.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1777,7 +1777,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "131294ff9cdae218",
+  "hash": "4723f3d33253a754",
   "stappen": 23,
   "beelden": 95,
   "fouten": []

@@ -159,15 +159,17 @@ describe("F-2 met O-1 (V672): de strook om de bak van de Ladedoos gaat om de hoe
   });
   // V673 (nakijken van stap C1): de zin noemt alleen een wand. In vier ontwerpen van de matrix vouwt in een latere ronde de omslag
   // onder de bodem van de wand waar de strook begint (een smal stuk naast een opening; de rol is "korte wand" of "lange wand").
-  // De plaat het dichtst bij is dan bodem A: de zin werd "Vouw het vel om de hoek tegen A". Die ronde houdt de zin van vóór 0.9.7
+  // De plaat het dichtst bij is dan bodem A: de zin werd "Vouw het vel om de hoek tegen A". Die ronde hield
+  // eerst de zin van vóór 0.9.7; V717: "Vouw de omslag onder de bodem en wrijf aan."
   it.each([
-    ["modulair-lade-halve-maan-rechts@standaard", "rol.korteWand"],
-    ["modulair-twee-lades@standaard", "rol.langeWand"],
-  ])("V673: %s: geen 'om de hoek tegen A'; de ronde onder de bodem houdt haar oude zin (%s)", (id, rol) => {
+    ["modulair-lade-halve-maan-rechts@standaard"],
+    ["modulair-twee-lades@standaard"],
+  ])("V673, V717: %s: geen 'om de hoek tegen A' en geen 'omhoog'; de ronde onder de bodem zegt dat", (id) => {
     const o = modulaireVoorbeelden().find((c) => c.id === id)!.maak();
     const beelden = maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model.stappen.find((s) => s.id.startsWith("bak.buiten"))!.beelden;
     const hoek = beelden.filter((b) => b.zin.sleutel === "beeld.bandOmHoek").map((b) => b.zin.waarden?.plaat);
     expect(hoek).not.toContain("A");
-    expect(beelden.filter((b) => b.zin.sleutel === "beeld.vouwOp").map((b) => b.zin.sleutels?.rol)).toEqual([rol]);
+    expect(beelden.filter((b) => b.zin.sleutel === "beeld.vouwOp")).toEqual([]);
+    expect(beelden.map((b) => b.zin.sleutel)).toContain("beeld.omslagOnderBodem");
   });
 });

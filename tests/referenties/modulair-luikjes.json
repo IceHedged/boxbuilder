@@ -545,7 +545,7 @@
     {
      "id": "2b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van B1 en zet hem tegen A.",
+     "zin": "Lijm de zijrand van B1 en zet hem tegen de rand van A.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -557,7 +557,7 @@
     {
      "id": "2c",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van WG1 en zet hem tegen A.",
+     "zin": "Lijm de zijrand van WG1 en zet hem tegen de rand van A.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1075,7 +1075,7 @@
     {
      "id": "13d",
      "soort": "vouwen",
-     "zin": "Vouw de flap om de hoek en wrijf aan (vel P1).",
+     "zin": "Vouw de omslag onder de bodem en wrijf aan (vel P1).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1099,7 +1099,7 @@
     {
      "id": "13f",
      "soort": "vouwen",
-     "zin": "Vouw de flappen van de omslag om de hoek en wrijf aan (vel P1).",
+     "zin": "Vouw de volgende omslag onder de bodem en wrijf aan (vel P1).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1876,7 +1876,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "4bf4fd663f3a0bc4",
+  "hash": "158ad4f2f3fe39c0",
   "stappen": 28,
   "beelden": 92,
   "fouten": []

@@ -1087,7 +1087,7 @@
     {
      "id": "9b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van BT1a en zet hem tegen AT1.",
+     "zin": "Lijm de zijrand van BT1a en zet hem tegen de rand van AT1.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1576,7 +1576,7 @@
     {
      "id": "17b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van LZ1T1a en LZ1T1b en zet ze tegen LB1T1.",
+     "zin": "Lijm de zijranden van LZ1T1a en LZ1T1b en zet ze tegen de rand van LB1T1.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1697,7 +1697,7 @@
    "soort": "lusje",
    "fase": 5,
    "kop": "Bak 1: Lade: lusje",
-   "uitleg": "Snijd het papier bij de gleuf in en vouw het naar binnen. Steek het lusje (6 mm breed) door de gleuf: 25 mm vrij buiten, de uiteinden 15 mm binnen verlijmd. Daarna pas de binnenbekleding: die dekt de uiteinden.",
+   "uitleg": "Snijd het papier bij de gleuf in en vouw het naar binnen. Meet van de randen van het front tot het midden van de gleuf. Steek het lusje (6 mm breed) dubbel door de gleuf: 25 mm vrij buiten, de uiteinden 15 mm binnen verlijmd. Daarna pas de binnenbekleding: die dekt de uiteinden.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -1715,7 +1715,7 @@
     {
      "id": "19b",
      "soort": "plaatsen",
-     "zin": "Steek het lusje door de snede.",
+     "zin": "Steek het lusje dubbel door de snede: ± 25 mm blijft buiten.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1886,7 +1886,7 @@
     {
      "id": "22b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van BT2a en BT2b en zet ze tegen AT2.",
+     "zin": "Lijm de zijranden van BT2a en BT2b en zet ze tegen de rand van AT2.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2533,7 +2533,7 @@
     {
      "id": "34b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van G en zet hem tegen F.",
+     "zin": "Lijm de zijrand van G en zet hem tegen de rand van F.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2824,7 +2824,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "4104eaf0b97c4674",
+  "hash": "200d5e786bcd6ec7",
   "stappen": 38,
   "beelden": 150,
   "fouten": []

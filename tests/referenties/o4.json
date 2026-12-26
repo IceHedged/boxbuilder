@@ -537,7 +537,7 @@
     {
      "id": "2b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van RA en zet hem tegen A.",
+     "zin": "Lijm de zijrand van RA en zet hem tegen de rand van A.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1283,7 +1283,7 @@
     {
      "id": "12b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van LV1 en LV2 en zet ze tegen LB.",
+     "zin": "Lijm de zijranden van LV1 en LV2 en zet ze tegen de rand van LB.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1404,13 +1404,13 @@
    "soort": "lusje",
    "fase": 5,
    "kop": "Lade: lusje",
-   "uitleg": "Snijd het papier bij de gleuf in en vouw het naar binnen. Steek het lusje (6 mm breed) door de gleuf: 25 mm vrij buiten, de uiteinden 15 mm binnen verlijmd. Daarna pas de binnenbekleding: die dekt de uiteinden.",
+   "uitleg": "Snijd het papier bij de gleuf in en vouw het naar binnen. Meet van de randen van het front tot het midden van de gleuf. Steek het lusje (6 mm breed) dubbel door de gleuf: 25 mm vrij buiten, de uiteinden 15 mm binnen verlijmd. Daarna pas de binnenbekleding: die dekt de uiteinden.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "14a",
      "soort": "snijden",
-     "zin": "Snijd een snede van 7 mm in LV, 84 mm van de rand.",
+     "zin": "Snijd een snede van 7 mm in LV: opzij 84, onder 21,5 mm.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1422,7 +1422,7 @@
     {
      "id": "14b",
      "soort": "plaatsen",
-     "zin": "Steek het lusje door de snede.",
+     "zin": "Steek het lusje dubbel door de snede: ± 25 mm blijft buiten.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1592,7 +1592,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "2fdbb9743971fcfe",
+  "hash": "a38c1ede6451a78c",
   "stappen": 17,
   "beelden": 78,
   "fouten": []
