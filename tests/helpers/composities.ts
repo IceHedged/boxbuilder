@@ -1652,6 +1652,8 @@ export const BEKEND_092: Readonly<Record<string, { code: string; beelden: readon
  * van 0.9.3 (G22: de beelden veranderen niet); per ontwerp, stap en beeld in docs/0.9.4/o51-telling.md. Alleen die
  * bevindingen tellen apart als "bekend" en mogen alleen dalen. Meer bevindingen, een ander beeld of een ander ontwerp is
  * rood. De nullijnen en de matrixhashes worden niet herschreven: BC2c staat buiten `CONTROLES`.
+ * O-097-1 (0.9.7, stap C1; V693): de camera met zicht waar BC2c afgaat. De lijst is korter: 12 ontwerpen met 19 bevindingen
+ * (was 14 met 38). Wat blijft, is uit geen camera te zien (HZ5n: de lijst moet leeg; de vraag staat bij V693).
  */
 export const BEKEND_094_PAD = "tests/fixtures/0.9.4/bekend-094.json";
 export const BEKEND_094: Readonly<Record<string, { code: string; beelden: readonly string[]; aantal: number }>> = existsSync(BEKEND_094_PAD) ? (JSON.parse(readFileSync(BEKEND_094_PAD, "utf8")) as Record<string, { code: string; beelden: string[]; aantal: number }>) : {};

@@ -542,11 +542,16 @@ function zichtGeestDekt(b: Beeld): number {
  * camera alle omslagen zien, dan de omslagen die het beeld zelf niet laat zien (V620, `vouwenAchter`).
  * (3) V623 (LO1): lukt (1) uit geen camera, dan nog eens, nu ook met de wanden van een open romp (een kwartslag gedraaid)
  * afgesneden: zij staan voor de lade onderin het middendeel van een ladetoren.
+ * (4) O-097-1 (0.9.7, stap C1; V693, draait V406 om): de camera met zicht is een algemene regel. Buiten een helft van een toren
+ * kiest een beeld dat BC2c niet haalt zelf de camera waarin het doel voor ten minste 60 % te zien is als de geest afdekt (zoals
+ * `kiesZicht`, V312); er komt geen beeld bij en geen wand wordt afgesneden. Laat geen camera alle panelen zien (een band om twee
+ * evenwijdige wanden), dan komt het eigen beeld van achter erbij (V620, `vouwenAchter`). Laat ook dat het doel niet zien (een
+ * omslag onder de bodem), dan blijft het beeld zoals het was.
  * Een beeld dat de controles haalt, verandert niet (G22).
  */
 function vangnetZicht(stap: string, beelden: Beeld[]): Beeld[] {
   const samen = stap.startsWith("samen.");
-  if (!samen && !/^helft[A-Z]?\./.test(stap)) return beelden;
+  const helft = /^helft[A-Z]?\./.test(stap);
   const zicht = new Map<Beeld, number>();
   const meet = (b: Beeld) => {
     let z = zicht.get(b);
@@ -569,11 +574,13 @@ function vangnetZicht(stap: string, beelden: Beeld[]): Beeld[] {
     if (goed && (samen || (volgende?.vanAchter && volgende.soort === b.soort && meet(volgende) >= 0.6))) return;
     if (!goed && !samen) return;
     const anders = [TEGENOVER[b.camera]!, ...CAMERAS.filter((x) => x !== b.camera && x !== TEGENOVER[b.camera])];
-    const pogingen: [Kijk, boolean, boolean?][] = samen ? [...[b.camera, ...anders].map((k): [Kijk, boolean] => [k, true]), ...[b.camera, ...anders].map((k): [Kijk, boolean, boolean] => [k, true, true])] : [...anders.map((k): [Kijk, boolean] => [k, false]), ...anders.map((k): [Kijk, boolean] => [k, true])];
+    // (O-097-1, V693: buiten een helft alleen een andere camera: geen wand wordt afgesneden)
+    const pogingen: [Kijk, boolean, boolean?][] = samen ? [...[b.camera, ...anders].map((k): [Kijk, boolean] => [k, true]), ...[b.camera, ...anders].map((k): [Kijk, boolean, boolean] => [k, true, true])] : [...anders.map((k): [Kijk, boolean] => [k, false]), ...(helft ? anders.map((k): [Kijk, boolean] => [k, true]) : [])];
     for (const [k, snij, gedraaid] of pogingen) {
       const x = opnieuw(b, k, snij, gedraaid);
       if (zichtGeestDekt(x) < 0.6) continue;
-      if (samen) uit[uit.length - 1] = x;
+      // (O-097-1, V693: buiten een helft de camera met zicht in het beeld zelf; in een helft het eigen beeld van achter, V614)
+      if (samen || !helft) uit[uit.length - 1] = x;
       else uit.push({ ...x, vanAchter: true });
       return;
     }
@@ -805,6 +812,7 @@ export function pasCameraToe(m: Beeldmodel): void {
       }
     }
     // V614 (0.9.6, stap F): het vangnet voor BC2b en BC2c (alleen de modulaire doos)
+    // O-097-1 (0.9.7, stap C1; V693): voor BC2c in elke stap, niet alleen in een helft van een toren (de camera met zicht)
     if (m.template === "modulair") {
       const na = vangnetZicht(s.id, nieuw);
       nieuw.splice(0, nieuw.length, ...na);

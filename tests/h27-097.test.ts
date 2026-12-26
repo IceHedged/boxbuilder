@@ -465,7 +465,7 @@ describe("27.33: de voorbeelden van OZ1–OZ3, nagerekend op de code van nu (MT5
     for (const n of [690, 691, 692]) expect(cellen(n)[2], `V${n}`).toContain("Vraag voor STOP 2: (a) ");
     expect(rij(h2734, "V667")).toContain("zie V692 (alleen de reeks die tot het bovenste niveau reikt, botst en wordt geweigerd)");
     const stand = heel.split(/\r?\n/).find((x) => x.startsWith("**Stand 0.9.7**")) ?? "";
-    for (const x of ["De besluiten staan in 27.34 (V639–V692)", "V667–V692 komen uit stap C1 en zijn voorlopig tot STOP 2."]) expect(stand, x).toContain(x);
+    for (const x of ["De besluiten staan in 27.34 (V639–V693)", "V667–V693 komen uit stap C1 en zijn voorlopig tot STOP 2."]) expect(stand, x).toContain(x);
     expect(besluiten[besluiten.length - 1]).toBeGreaterThanOrEqual(692);
   });
   // (V669, O-096-72: gebouwd in stap C1, pakket P5; de test staat in tests/h27-097-losse-punten.test.ts)
@@ -672,20 +672,26 @@ describe("27.33: de voorbeelden van HZ1–HZ4 en HZ5n, nagerekend op de code van
   // (stap C1, V680: BEKEND_092 had ook mat-007@klein met 12 × BC3; O-092-4 (a) is hersteld en die rij is uit de lijst)
   // (stap C1, V664 (pakket P4): ook mat-034@groot met 1 × BC3 is hersteld (O-092-4 (b) met O-095-7); BEKEND_092 is leeg)
   // (stap C1, V687 (pakket P5): BEKEND_091 had twee ontwerpen met 4 + 3 × BC39; O-091-1 is hersteld en de lijst is leeg)
-  it("HZ5n: de vier lijsten: 0 ontwerpen (was 9 × BC41, hersteld in stap C1), 0 (was 2 met BC39 4 + 3 = 7; hersteld in stap C1), 0 (was 2 met BC3 1 + 12 = 13; mat-007 en mat-034 hersteld in stap C1) en 14 (38 × BC2c: 13 modulaire met 36 en bakkentoren@standaard met 2)", () => {
+  // (stap C1, V693 (pakket P7): BEKEND_094 had 14 ontwerpen met 38 × BC2c; O-097-1 is deels hersteld: 12 ontwerpen met 19. Deze
+  // test eiste 14 en 38; de rij HZ5n houdt de stand van stap B en noemt de stand van stap C1 erachter)
+  it("HZ5n: de vier lijsten: 0 ontwerpen (was 9 × BC41, hersteld in stap C1), 0 (was 2 met BC39 4 + 3 = 7; hersteld in stap C1), 0 (was 2 met BC3 1 + 12 = 13; mat-007 en mat-034 hersteld in stap C1) en 12 (19 × BC2c: 11 modulaire met 17 en bakkentoren@standaard met 2; was 14 met 38)", () => {
     expect(BEKEND_090).toEqual({});
     expect(BEKEND_091).toEqual({});
     expect(BEKEND_092).toEqual({});
     const b094 = Object.entries(BEKEND_094);
-    expect(b094).toHaveLength(14);
+    expect(b094).toHaveLength(12);
     for (const [, b] of b094) expect(b.code).toBe("BC2c");
-    expect(som(b094.map(([, b]) => b.aantal))).toBe(38);
+    for (const [id, b] of b094) expect(b.beelden.length, id).toBe(b.aantal);
+    expect(som(b094.map(([, b]) => b.aantal))).toBe(19);
     const oudeKaart = b094.filter(([id]) => !id.startsWith("modulair-"));
     expect(oudeKaart.map(([id, b]) => [id, b.aantal])).toEqual([["bakkentoren@standaard", 2]]);
-    expect([b094.length - 1, 38 - 2]).toEqual([13, 36]);
-    expect(Object.keys(BEKEND_090).length + Object.keys(BEKEND_091).length + Object.keys(BEKEND_092).length + b094.length).toBe(27 - 9 - 1 - 1 - 2);
+    expect([b094.length - 1, 19 - 2]).toEqual([11, 17]);
+    // geen ontwerp heeft meer dan bij stap B (de lijst mag alleen korter worden of dalen): 2 per ontwerp, 5 in de reeksen van 0.8.6
+    for (const [id, b] of b094) expect(b.aantal, id).toBeLessThanOrEqual(id.startsWith("modulair-reeks086-") ? 4 : id.startsWith("modulair-") ? 1 : 2);
+    expect(Object.keys(BEKEND_090).length + Object.keys(BEKEND_091).length + Object.keys(BEKEND_092).length + b094.length).toBe(27 - 9 - 1 - 1 - 2 - 2);
     const r = rij(h2733, "HZ5n");
     for (const x of ["9 ontwerpen, elk 1 × BC41", "BC39 4 + 3 = 7", "BC3 1 + 12 = 13", "14 ontwerpen, 38 × BC2c", "13 modulaire ontwerpen met 36", "`bakkentoren@standaard` met 2", "Samen 27 regels", "stap C3", "mogen alleen dalen"]) expect(r, x).toContain(x);
+    for (const x of ["Stap C1 (V670, V680, V664, V687, V693)", "`BEKEND_094` heeft nog 12 ontwerpen met 19 × BC2c (11 modulaire ontwerpen met 17 en `bakkentoren@standaard` met 2)", "de vraag staat bij V693"]) expect(r, x).toContain(x);
     expect(rij(h2734, "V642").split("|")[3]!.trim()).toBe("9, 2, 2 en 14 ontwerpen; 8130");
   });
   it("HZ5n: de twee nullijnen blijven bestaan: nullijn-modulair.json heeft 492 ontwerpen met BC2b 7764 + BC3x 366 = 8130", () => {
@@ -785,5 +791,17 @@ describe("27.33: de voorbeelden van HZ1–HZ4 en HZ5n, nagerekend op de code van
     expect([c[3], c[4]]).toEqual(["20 opgetild; 5 boven de rand; 15 lijm; 2 lijmbeelden per losse bak met lussen", "N40, MR20; V660"]);
   });
   it.todo("HZ2 (stap C1, antwoord 3a): het vangnet van de camera geldt voor elke template in de lijst HERZIEN; de ene BC2c van de Bakkentoren is hersteld");
+  it("V693 (stap C1, pakket P7): de camera met zicht waar BC2c afgaat; wat uit geen camera te zien is, blijft in BEKEND_094", () => {
+    const c = rij(h2734, "V693").split("|").map((x) => x.trim());
+    expect(c[2]).toMatch(/^Stap C1; voorlopig\. O-097-1 \(antwoord 9a; V664\)\. \*\*De camera met zicht is een algemene regel voor de modulaire doos, alleen waar BC2c afgaat\.\*\* /);
+    for (const x of ['V406 ("geen algemene regel") is omgedraaid', "er komt geen beeld bij en geen wand wordt afgesneden", "het eigen beeld van achter erbij met de panelen die het beeld zelf niet laat zien (V620)", "In een helft van een toren verandert niets", "Een nullijn mag alleen dalen", "11 krijgen een ander beeldmodel", "van 14 ontwerpen met 38 × BC2c naar 12 met 19", "17 in 11 modulaire ontwerpen, 2 in `bakkentoren@standaard`", "HZ5n is voor `BEKEND_094` dus niet gehaald", "Vraag voor STOP 2: (a)"]) expect(c[2], x).toContain(x);
+    expect([c[3], c[4]]).toEqual(["38 → 19 × BC2c; 14 → 12 ontwerpen; 11 beeldmodellen van 1742", "HZ5n, KH4, BC2c; V312, V390, V406, V614, V620, V664"]);
+    // de code: het vangnet kijkt in elke stap van een modulaire doos, niet alleen in een helft
+    const camera = readFileSync("src/boxbuilder/kern/instructie/camera.ts", "utf8");
+    expect(camera).toContain("O-097-1 (0.9.7, stap C1; V693");
+    expect(camera).not.toContain('if (!samen && !/^helft[A-Z]?\\./.test(stap)) return beelden;');
+  });
+  // (stap C1, V693: drie van de vier lijsten zijn leeg; BEKEND_094 heeft nog 12 ontwerpen met 19 × BC2c, zie de test van HZ5n
+  // hierboven en tests/h27-097-camera-zicht.test.ts. De todo blijft tot die lijst leeg is: de vraag van V693 bij STOP 2)
   it.todo("HZ5n (stap C1 en C3): BEKEND_090, BEKEND_091, BEKEND_092 en BEKEND_094 zijn leeg; de twee nullijnen zijn niet gestegen");
 });

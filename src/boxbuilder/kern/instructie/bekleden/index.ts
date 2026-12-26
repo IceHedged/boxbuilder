@@ -1367,6 +1367,8 @@ export function bekleden(c: ReceptContext): Beeld[] {
       // O5-1, V406 (herstel na de controle van stap F, MT53, BC2c): het buitenvel van de bak van een doos met een lade met
       // de nieuwe keuzes van 0.9.5 (frontplaat, ruimte, LK1, LN1): elk vouwbeeld kiest de camera waarin de wand te zien
       // is als de geest afdekt (`kiesZicht`, zoals V312). De oude ontwerpen houden hun beelden (G22; BEKEND_094).
+      // (O-097-1, 0.9.7, V693: in een oud ontwerp kiest alleen het beeld dat BC2c niet haalt de camera met zicht: het vangnet
+      // in camera.ts, `vangnetZicht`. `kiesZicht` op elk vouwbeeld zet daar bekende beelden van BC2c om in BC2b: de nullijn stijgt)
       if (soort !== "binnen" && c.stap.onderdeel === "bak" && (c.r.lades ?? []).some((l) => l.vrijVanDeksel || l.naBak)) b.kiesZicht = true;
       // (V675: de omslag ligt in de opening; de camera kijkt de opening in)
       if (omRand) Object.assign(b, { kiesZicht: true, buitenGroep: true });

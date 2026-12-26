@@ -69,3 +69,28 @@ Per ontwerp:
 | modulair-reeks086-184@klein | 5 | 12c, 12d, 12e, 12h, 12m |
 
 De camera van O5-1 ("Steunen plaatsen" kiest op de meting van BC2b, alleen `herzien`) verandert geen enkel ontwerp van de matrix: alle 1476 matrixhashes gelijk. O-093-12 (de kaart Doos met luikjes met hoogte 70, maat groot) is een unittest in `tests/h27-094-o51.test.ts`.
+
+## Stand na 0.9.7, stap C1 (O-097-1, V693)
+
+De tabellen hierboven zijn de telling van 0.9.4 en blijven staan. In stap C1 van ronde 0.9.6 (versie 0.9.7) is de camera met zicht een algemene regel geworden voor de modulaire doos (V693; V406 omgedraaid). De lijst `BEKEND_094` (`tests/fixtures/0.9.4/bekend-094.json`) is korter:
+
+**Totaal: BC2c: 19 bevindingen in 12 ontwerpen** (17 in 11 ontwerpen van de matrix, 2 in 1 ontwerp van de oude kaarten).
+
+| Ontwerp | Aantal | Beelden | Was |
+| --- | --- | --- | --- |
+| bakkentoren@standaard | 2 | 6d, 6i | 2 (6d, 6i) |
+| modulair-ddw-022@groot | 1 | 8h | 2 (8g, 8h) |
+| modulair-ddw-038@groot | 1 | 9h | 2 (9g, 9h) |
+| modulair-mat-003@groot | 1 | 3h | 2 (3g, 3h) |
+| modulair-mat-009@groot | 1 | 13h | 2 (13g, 13h) |
+| modulair-mat-035@groot | 1 | 14h | 2 (14g, 14h) |
+| modulair-mat-063@groot | 1 | 4h | 2 (4g, 4h) |
+| modulair-mat-073@groot | 1 | 3h | 2 (3g, 3h) |
+| modulair-mat-091@groot | 1 | 4h | 2 (4g, 4h) |
+| modulair-mat-093@groot | 1 | 12h | 2 (12g, 12h) |
+| modulair-reeks086-140@klein | 4 | 10e, 10i, 10n, 10p | 5 (10c, 10d, 10h, 10m, 10o) |
+| modulair-reeks086-184@klein | 4 | 12e, 12f, 12i, 12n | 5 (12c, 12d, 12e, 12h, 12m) |
+
+- `modulair-reeks086-022@klein` (was 5) en `modulair-reeks086-040@klein` (was 3) staan niet meer in de lijst: bij het begin van pakket P7 vond BC2c daar niets meer (gemeten).
+- In de twee ontwerpen van reeks 0.8.6 zijn de letters één opgeschoven: beeld c ("band om de hoek") heeft nu zijn eigen beeld van achter (d). Het zijn dezelfde beelden als 10d, 10h, 10m en 10o, en 12d, 12e, 12h en 12m van 0.9.4.
+- Wat blijft, is uit geen van de vier camera's voor 60 % te zien: een omslag onder de bodem, de omslagen binnen in de bak en de flappen in een opening van een wand. In de andere ontwerpen van de matrix staan dezelfde beelden als BC2b in `tests/fixtures/0.8.5/nullijn-modulair.json`; hier meldt BC2c ze, omdat de stap een beeld van achter van een ander beeld heeft.
