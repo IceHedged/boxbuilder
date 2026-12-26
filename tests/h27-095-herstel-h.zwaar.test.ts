@@ -96,12 +96,12 @@ describe("P5 (BK1): 'Vouw de bovenrand' vouwt alleen de bovenrand; de omslag ond
 });
 
 describe("de frontplaat (FP1, FP3, N10)", () => {
-  it.each(["ladekastje", "lade-010"])("%s: het vel is heel tot de hoeken eraf gaan; het mes staat in NODIG", (naam) => {
+  it.each(["ladekastje", "lade-010"])("%s: het vel is heel tot de hoeken eraf gaan; de schaar staat in NODIG (V702: 'Knip')", (naam) => {
     for (const s of stappen(naam, /^frontplaat\d*\.front:/)) {
       const i = s.beelden.findIndex((b) => b.zin.sleutel === "beeld.hoeken");
       expect(i).toBe(2);
       for (const b of s.beelden.slice(0, i)) expect(b.papier.filter((p) => p.actie).map((p) => p.punten.length), b.id).toEqual([4]);
-      expect(s.nodig.hulp.map((x) => x.sleutel)).toContain("hulp.mes");
+      expect(s.nodig.hulp.map((x) => x.sleutel)).toContain("hulp.schaar");
     }
   }, 60000);
   it.each(["ladekastje", "lade-010"])("%s: één losse plaat: geen lijm, geen winkelhaak, geen droogtijd", (naam) => {

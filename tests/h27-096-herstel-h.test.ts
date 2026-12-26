@@ -50,7 +50,9 @@ describe("V638 (2), LO1: 'Let op' bij de sluiting over de naad noemt de vrije le
   it("de zin van de ladetoren eindigt op 'vrije lengte lipje {vrij} mm.'; de oude zin van één romp is gelijk (G22)", () => {
     expect(nl["sluiting.regelNaad"]).toMatch(/vrije lengte lipje \{vrij\} mm\.$/);
     expect(en["sluiting.regelNaad"]).toMatch(/free tab length \{vrij\} mm\.$/);
-    expect(nl["sluiting.regel"]).toBe("{n} sluitingen: pen aan {pen}, lus op {lus}; vrije lengte lipje {vrij}.");
+    // V716 (0.9.7, stap C1; O-096-96 p): ook de regel van de andere kaarten noemt de eenheid
+    expect(nl["sluiting.regel"]).toBe("{n} sluitingen: pen aan {pen}, lus op {lus}; vrije lengte lipje {vrij} mm.");
+    expect(en["sluiting.regel"]).toMatch(/free tab length \{vrij\} mm\.$/);
   });
   it("in het beeldmodel van de kaart staat de notitie met de maat 46", () => {
     const { model } = maakBeeldmodel(toren.o, toren.r);

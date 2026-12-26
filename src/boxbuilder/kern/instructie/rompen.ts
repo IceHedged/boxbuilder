@@ -113,7 +113,9 @@ function hernoem(s: StapBeelden, nummer: number, d: LosseRomp, tabel: Map<string
   const nodig: Nodig = {
     ...s.nodig,
     karton: s.nodig.karton.map((k) => ({ ...k, code: naam(k.code), aantal: k.aantal * d.aantal })),
-    papier: s.nodig.papier.map((p) => ({ ...p, codes: p.codes.map((c) => vertaal(tabel, c)).flatMap((c) => [c, ...(gelijke.get(c) ?? [])]) })),
+    papier: s.nodig.papier.map((p) => ({ ...p, codes: p.codes.map((c) => vertaal(tabel, c)).flatMap((c) => [c, ...(gelijke.get(c) ?? [])]), ...(p.strook ? { strook: p.strook.map((x) => vertaal(tabel, x)) } : {}) })),
+    // V702: gelijke rompen vragen ook hun onderdelen zo vaak (zoals het karton)
+    ...(s.nodig.onderdelen ? { onderdelen: s.nodig.onderdelen.map((t) => (d.aantal > 1 && t.waarden?.n !== undefined ? { ...t, waarden: { ...t.waarden, n: String(Number(t.waarden.n) * d.aantal) } } : t)) } : {}),
     ...(s.nodig.notities ? { notities: s.nodig.notities.map((t) => tekst(tabel, t)) } : {}),
     // LO1, V596, V597 (stap E): de losse doos toont de romp zonder het middendeel waar hij al aan hangt; van twee gelijke
     // rompen zijn de vellen van de rechter het spiegelbeeld

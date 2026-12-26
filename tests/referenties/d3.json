@@ -506,7 +506,7 @@
     {
      "id": "2b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van BV1 en BV2 en zet ze tegen A.",
+     "zin": "Lijm de zijranden van BV1 en BV2 en zet ze tegen de rand van A.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -576,7 +576,7 @@
     {
      "id": "3b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van DV1 en DV2 en zet ze tegen T.",
+     "zin": "Lijm de zijranden van DV1 en DV2 en zet ze tegen de rand van T.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1375,7 +1375,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "bdfe492595157dc4",
+  "hash": "d6566c5a9ee28130",
   "stappen": 12,
   "beelden": 67,
   "fouten": []

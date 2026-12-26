@@ -556,7 +556,7 @@
     {
      "id": "2b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van B1 en B2 en zet ze tegen A.",
+     "zin": "Lijm de zijranden van B1 en B2 en zet ze tegen de rand van A.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -974,7 +974,7 @@
     {
      "id": "9b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van MC1a en MC1b en zet ze tegen MA1.",
+     "zin": "Lijm de zijranden van MC1a en MC1b en zet ze tegen de rand van MA1.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1332,7 +1332,7 @@
     {
      "id": "15b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van MB2a en MB2b en zet ze tegen MA2.",
+     "zin": "Lijm de zijranden van MB2a en MB2b en zet ze tegen de rand van MA2.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1964,7 +1964,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["K1", "K2", "K3", "A", "B1", "C1", "B2", "C2", "SK1", "ST1a", "ST1b", "MA1", "MB1a", "MC1a", "MB1b", "MC1b", "ML1a", "lus.MB1a", "lus.MB1b", "MA2", "MB2a", "MC2a", "MB2b", "MC2b", "MK2a", "K1-K2.buiten:K1", "K1-K2.buiten:K2", "K2-K3.buiten:K2", "K2-K3.buiten:K3", "K1-K2.binnen:K1", "K1-K2.binnen:K2", "K2-K3.binnen:K2", "K2-K3.binnen:K3"]
+      "rest": ["K1", "K2", "K3", "A", "B1", "C1", "B2", "C2", "SK1", "ST1a", "ST1b", "MA1", "MB1a", "MC1a", "MB1b", "MC1b", "ML1a", "lus.MB1a:vast", "lus.MB1a:plat", "lus.MB1b:vast", "lus.MB1b:plat", "MA2", "MB2a", "MC2a", "MB2b", "MC2b", "MK2a", "K1-K2.buiten:K1", "K1-K2.buiten:K2", "K2-K3.buiten:K2", "K2-K3.buiten:K3", "K1-K2.binnen:K1", "K1-K2.binnen:K2", "K2-K3.binnen:K2", "K2-K3.binnen:K3"]
      }
     },
     {
@@ -1982,7 +1982,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "5020e4d1beafcf83",
+  "hash": "c6a3c637e54c91ab",
   "stappen": 26,
   "beelden": 103,
   "fouten": []

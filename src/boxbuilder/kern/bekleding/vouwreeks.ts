@@ -902,23 +902,58 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
   // een rechthoek (de achterkant van het uitstek is groter dan de strook), dan past het in twee standen even goed op de
   // plaat; de stand telt waarbij de rest van het vel op het karton komt (de rand om het eind van het uitstek)
   const uitstekVel = soort === "schot" && u.naam === "schot" && !!u.sneden?.length;
-  const proef = (naad || metKlep || kraagvel || uitstekVel || soort === "strook" || soort === "veelhoekKraag" || (soort === "polygoon" && nodig)) && lijst.length > 1 ? kandidaten.filter((x) => x.score < kandidaten[0]!.score + 0.5).slice(0, 8) : kandidaten.slice(0, 1);
+  // O-096-52 (0.9.7, stap C1; V662, V675): het bodemvel met een omslag om de rand van bodem A past een halve slag gedraaid (en
+  // bij een vierkante bodem een kwart) even goed op de onderkant; de omslag ging dan omhoog tegen een wand of terug onder de
+  // bodem. De stand telt waarbij de omslag plat op de bovenkant van A komt: t boven het basispaneel (de gemiddelde afstand
+  // van de hoekpunten buiten het basispaneel tot die hoogte)
+  const omRand = u.naam === "bodem" && !!u.omslagOmRand;
+  const naastBovenkant = (g: Geplaatst[]) => {
+    const y0 = g.filter((x) => !x.ouder).flatMap((x) => x.paneel.punten.map((q) => matPunt(x.gevouwen, lokaal(q))[1]))[0] ?? 0;
+    const ys = g.filter((x) => x.ouder).flatMap((x) => x.paneel.punten.map((q) => matPunt(x.gevouwen, lokaal(q))[1]));
+    return ys.reduce((som, y) => som + Math.abs(y - y0 - t), 0) / Math.max(ys.length, 1);
+  };
+  const proef = (naad || metKlep || kraagvel || uitstekVel || omRand || soort === "strook" || soort === "veelhoekKraag" || (soort === "polygoon" && nodig)) && lijst.length > 1 ? kandidaten.filter((x) => x.score < kandidaten[0]!.score + 0.5).slice(0, 8) : kandidaten.slice(0, 1);
   let gekozen: { totaal: number; lijst: Geplaatst[] } | undefined;
   let naadGekozen = Infinity;
+  // V678 (0.9.7, stap C1; H2, BK1, V132): bij een gelijke afstand van de naad past de strook met een inkeping aan de onderrand
+  // ook ondersteboven bijna even goed (na PH-095-6, V676, was het verschil in pasvorm nog 0,1, en bij de Ladedoos in de maat
+  // groot lag de inkeping boven in de wand, het papier over de opening van de bak). Eerst telt daarom hoeveel van de grote
+  // panelen (de wanden: ten minste een kwart van het basispaneel) naast het karton ligt (mm², raster van 8 × 8 per paneel,
+  // dichter dan 1,5 mm telt als op het karton); pas bij een verschil onder 100 mm² telt de pasvorm, zoals het was
+  const naastWand = (lijst0: Geplaatst[]): number => {
+    let som = 0;
+    for (const x of lijst0) {
+      if (opp(x.paneel) < 0.25 * opp(basis)) continue;
+      const [xs, ys] = [x.paneel.punten.map((q) => q.x), x.paneel.punten.map((q) => q.y)];
+      const [x0, y0, b, h] = [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)];
+      for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
+        const [a, c] = [x0 + ((i + 0.5) / 8) * b, y0 + ((j + 0.5) / 8) * h];
+        if (!binnenVeelhoek(x.paneel.punten, a, c)) continue;
+        const q = matPunt(x.gevouwen, lokaal({ x: a, y: c }));
+        if (!skelet.some((z) => [0, 1, 2].every((n) => q[n]! > z.min[n]! - 1.5 && q[n]! < z.max[n]! + 1.5))) som += (b * h) / 64;
+      }
+    }
+    return som;
+  };
+  let naastGekozen = Infinity;
   for (const k of proef) {
     const r = vouwVanaf(k.m);
     if (naad) {
       // (alleen de stand met de naad het dichtst bij de hoek; bij gelijke afstand de best passende)
       const d = naadAf(r.lijst);
       r.totaal += k.score;
-      if (!gekozen || d < naadGekozen - 1 || (Math.abs(d - naadGekozen) <= 1 && r.totaal < gekozen.totaal - 1e-4)) {
+      const naast = naastWand(r.lijst);
+      const beter = naast < naastGekozen - 100 || (naast < naastGekozen + 100 && r.totaal < gekozen!.totaal - 1e-4);
+      if (!gekozen || d < naadGekozen - 1 || (Math.abs(d - naadGekozen) <= 1 && beter)) {
         gekozen = r;
         naadGekozen = d;
+        naastGekozen = naast;
       }
       continue;
     }
     // (bij een gelijke pasvorm de stand met de lijmkant naar het karton: de score van het basispaneel)
     r.totaal += k.score;
+    if (omRand) r.totaal += 100 * naastBovenkant(r.lijst);
     if (kraagvel) {
       const rest = r.lijst.filter((x) => x.ouder);
       const y = rest.flatMap((x) => x.paneel.punten.map((q) => matPunt(x.gevouwen, lokaal(q))[1]));

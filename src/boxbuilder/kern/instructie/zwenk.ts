@@ -337,6 +337,7 @@ export function zwenkSamen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dich
   const zicht = new Set(c.stap.zichtbaar);
   const stand = zwenkStand(c.r, "open");
   const open = standVan(c.r, stand, [...c.alle, ...koppen]).filter((b) => zicht.has(b.id) || b.groep === GROEP_SPLITPEN);
+  // V713 (0.9.7, stap C1; O-096-93; ZN2–ZN4): de bodem van elke zwenkbak ligt open recht, nog plan.rust op de rand
   const p = uit.voeg({ soort: "controleren", zin: zin("beeld.zwenkOpen", { r: g(plan.rust) }, { actie: lidBak }), noemt: [lidBak], delen: delenVan(open, (z) => (bakIds.has(z.id) ? "actie" : "rest")), symbolen: [{ soort: "controleer" }] });
   // ZN4, V624: de proef: elke bak draait om deze punten
   p.draaipunten = draaipunten(open.filter((b) => b.groep === GROEP_SPLITPEN), 1);

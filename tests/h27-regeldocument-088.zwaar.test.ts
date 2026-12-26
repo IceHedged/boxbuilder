@@ -121,7 +121,7 @@ describe("HS19, HS28 (V100): twee-openingen, stap 3", () => {
     expect(e.soort).toBe("vouwen");
     expect(e.vouwen).toHaveLength(7);
     expect(e.vouwen!.map((v) => v.nummer).filter((n) => n !== undefined)).toEqual([1, 2]);
-    expect(stap[5]!.zin.sleutel).toBe("beeld.flapOmslag");
+    expect(stap[5]!.zin.sleutel).toBe("beeld.omslagOnderEnBoven"); // V717 (was: beeld.flapOmslag)
     expect(rij("HS19")).toContain("nu 8 beelden (3a–3h); in 3e vouwt de lezer de omslagen en ook de laatste wand (links) en de overlap: 6 pijlen");
   });
 });

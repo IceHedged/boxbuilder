@@ -2,6 +2,7 @@
 // nieuwe ontwerp, of een weigering met een reden en een remedie als tekstsleutels (AR10). Geen stille correctie: een
 // gereedschap dat een kader van MA8 zou breken, verandert niets. Geen DOM.
 import { volOnderDek } from "./dek-onder-dek";
+import { reeksenBovenNiveau } from "./reeks-onder";
 import { bewerk, type Bewerking } from "../bouwstenen/vakindeling";
 import { EEN_VAK } from "../templates/lades";
 import { dikten } from "../templates/gemeen";
@@ -297,7 +298,25 @@ function pasToeZonderSier(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | We
   if (meerRompen(o) || (g.soort === "basis" && BASIS[g.basis].rompen !== "een")) return pasToeRomp(o, g, pad);
   // RP1: een pad met de naam van een romp in een doos met één romp: die romp bestaat niet
   if (splitsRompPad(pad).romp !== undefined) return weiger("rompOnbekend");
-  return pasToeDoos(o, g, pad);
+  const uit = pasToeDoos(o, g, pad);
+  // RP6, MR22: het wisselen van de basis gaat door
+  if (isWeigering(uit) || g.soort === "basis") return uit;
+  return bouwWeigering(o.modulair ?? STANDAARD_MODULAIR, uit.modulair ?? STANDAARD_MODULAIR) ?? uit;
+}
+
+/**
+ * 27.34, V667 en V668 (0.9.7, stap C1; MR22: alleen een NIEUWE fout weigert, een bestand dat haar al heeft wordt gebouwd
+ * zoals het was). V668 (O-096-71; V634, DR6, LC2): onder het dek van een cel met vakken blijft het bovenste niveau van
+ * elk vak leeg, nu ook in een doos met één romp (`vakOnderDek`; INV1: twee dekken op dezelfde hoogte). V667, V692
+ * (O-096-4; LO3, INV7): een reeks lades boven elkaar die tot het bovenste niveau reikt, begint op het onderste niveau van
+ * haar vak (`ladeReeksOnder`).
+ */
+function bouwWeigering(voor: Modulair, na: Modulair): Weigering | undefined {
+  const vol = new Set(volOnderDek(voor));
+  if (volOnderDek(na).some((x) => !vol.has(x))) return weiger("vakOnderDek");
+  const reeksen = new Set(reeksenBovenNiveau(voor));
+  if (reeksenBovenNiveau(na).some((x) => !reeksen.has(x))) return weiger("ladeReeksOnder");
+  return undefined;
 }
 
 /**
@@ -398,8 +417,9 @@ function inRompToe(o: Ontwerp, g: Gereedschap, pad: string, r: InRomp): Ontwerp 
   }
   // V634 (O-096-65; DR6, LC2): onder het dek van een cel met vakken blijft het bovenste niveau van elk vak leeg: een dek,
   // een lade (met haar vaste dek) of een losse bak daar ligt in het dek van de cel. Alleen een NIEUWE fout weigert (MR22)
-  const vol = new Set(volOnderDek(r.ontwerp.modulair ?? STANDAARD_MODULAIR));
-  if (volOnderDek(uit.modulair ?? STANDAARD_MODULAIR).some((x) => !vol.has(x))) return weiger("vakOnderDek");
+  // V667, V692 (0.9.7, O-096-4): en een reeks lades tot het bovenste niveau begint op het onderste (`ladeReeksOnder`)
+  const bouw = bouwWeigering(r.ontwerp.modulair ?? STANDAARD_MODULAIR, uit.modulair ?? STANDAARD_MODULAIR);
+  if (bouw) return bouw;
   // de uitkomst terug in haar romp: de eerste romp en de andere rompen blijven zoals zij waren
   const nieuw = uitRompOntwerp(o, r.romp, uit);
   // TO2: de regels van de toren; alleen een nieuwe fout weigert

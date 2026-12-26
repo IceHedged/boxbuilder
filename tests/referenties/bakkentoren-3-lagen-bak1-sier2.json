@@ -468,7 +468,7 @@
     {
      "id": "2b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van WK en zet hem tegen DD.",
+     "zin": "Lijm de zijrand van WK en zet hem tegen de rand van DD.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -538,7 +538,7 @@
     {
      "id": "3b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van WK en zet hem tegen DD.",
+     "zin": "Lijm de zijrand van WK en zet hem tegen de rand van DD.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -853,7 +853,7 @@
     {
      "id": "7a",
      "soort": "snijden",
-     "zin": "Snijd 4 sneden van 6 mm in WL, 10 mm uit elkaar.",
+     "zin": "Snijd 4 sneden van 7 mm in WL, 10 mm uit elkaar.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1099,7 +1099,7 @@
     {
      "id": "10b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van B1 en B2 en zet ze tegen A.",
+     "zin": "Lijm de zijranden van B1 en B2 en zet ze tegen de rand van A.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1315,7 +1315,7 @@
     {
      "id": "13b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van B1 en B2 en zet ze tegen A.",
+     "zin": "Lijm de zijranden van B1 en B2 en zet ze tegen de rand van A.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1591,7 +1591,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "ed72d55049561e42",
+  "hash": "0ba0fa5082e174c7",
   "stappen": 17,
   "beelden": 84,
   "fouten": []

@@ -390,8 +390,9 @@ describe("27.23 TG2: de stap Tegenkasjeren in de handleiding (V308)", () => {
     expect(st.beelden[2]!.symbolen.map((x) => x.soort)).toContain("drogen");
     expect(st.beelden[2]!.papier.every((p) => p.materiaal.rol === "kraft" && p.materiaal.kleur === "#c9a36b")).toBe(true);
     expect(st.nodig.papier).toEqual([]);
-    expect(st.nodig.hulp.map((h) => h.sleutel)).toEqual(["hulp.lijm", "hulp.vouwbeen", "hulp.kraft", "hulp.gewicht"]);
-    expect(st.nodig.hulp.find((h) => h.sleutel === "hulp.kraft")!.waarden).toEqual({ maat: "194 × 124" });
+    expect(st.nodig.hulp.map((h) => h.sleutel)).toEqual(["hulp.lijm", "hulp.vouwbeen", "hulp.gewicht"]);
+    // V702 (0.9.7): het kraftpapier blijft in de doos: onder Onderdelen (was: Hulpmiddelen)
+    expect(st.nodig.onderdelen).toEqual([expect.objectContaining({ sleutel: "hulp.kraft", waarden: { maat: "194 × 124" } })]);
   });
 });
 

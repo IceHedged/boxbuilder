@@ -89,12 +89,12 @@ describe("MT53 (ronde 0.9.2): dikte, looprichting en tegenkasjeren paarsgewijs",
 });
 
 describe("V313 (besluit bij STOP 2): BEKEND_092", () => {
-  it("noemt alleen twee ontwerpen van deze reeks, elk met BC3 in de genoemde beelden", () => {
-    expect(BEKEND_092).toEqual({
-      "modulair-mat-034@groot": { code: "BC3", beelden: ["31b"], aantal: 1 },
-      "modulair-mat-007@klein": { code: "BC3", beelden: ["12d", "12e", "12f", "12h", "12i", "12j"], aantal: 12 },
-    });
+  // O-092-4 (a) (0.9.7, stap C1; V680): mat-007 (12 × BC3) is hersteld en uit de lijst; de lijst is korter geworden
+  // O-092-4 (b) met O-095-7 (0.9.7, stap C1; V664 draait V486 om): mat-034 (1 × BC3 in beeld 31b) is hersteld en uit de
+  // lijst. Deze test eiste "nog één ontwerp"; hij eist nu een lege lijst (zij mag alleen dalen).
+  it("is leeg: de twee ontwerpen van deze reeks (mat-007, mat-034) zijn hersteld en bestaan nog in de reeks", () => {
+    expect(BEKEND_092).toEqual({});
     const reeks = matrix092Materiaal();
-    for (const id of Object.keys(BEKEND_092)) expect(reeks.some((c) => c.id === id), id).toBe(true);
+    for (const id of ["modulair-mat-007@klein", "modulair-mat-034@groot"]) expect(reeks.some((c) => c.id === id), id).toBe(true);
   });
 });

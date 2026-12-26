@@ -61,7 +61,8 @@ describe("V275 (zwaar): HT1 in de matrix", () => {
     const heel = stap.beelden.filter((b) => b.delen.some((d) => d.stukken?.length));
     expect(heel.length).toBeGreaterThan(0);
     for (const b of heel) expect(b.delen.filter((d) => d.blok.stuk === "B2" || /^B2-g/.test(d.blok.id)), b.id).toHaveLength(1);
-    const flap = stap.beelden.filter((b) => b.zin.sleutel === "beeld.flapOmslag");
+    // V717 (0.9.7, stap C1): deze ronde heet "onder de bodem en boven naar binnen" (was: beeld.flapOmslag)
+    const flap = stap.beelden.filter((b) => b.zin.sleutel === "beeld.omslagOnderEnBoven");
     expect(flap.map((b) => !!b.vanAchter)).toEqual([false, true]);
   }, 120000);
 
@@ -74,12 +75,14 @@ describe("V275 (zwaar): HT1 in de matrix", () => {
   }, 120000);
 });
 
-describe("V276 (zwaar): de bekende fouten van 0.8.8 die BC41 zichtbaar maakt", () => {
-  it("reeks 0.8.6, 025 (een lade over de hele rechterwand): BC41 telt als bekend (1), niet als rood", () => {
+describe("V276 (zwaar): de fout van 0.8.8 die BC41 zichtbaar maakte, hersteld in 0.9.7 (V670)", () => {
+  // (aangepast in 0.9.7, stap C1: hier stond "BC41 telt als bekend (1), niet als rood". Het vel is een strook om drie wanden
+  // en vouwt als een strook (V276, O-096-35): BC41 vindt niets meer, en de lijst BEKEND_090 is leeg)
+  it("reeks 0.8.6, 025 (een lade over de hele rechterwand): geen BC41 meer, niet rood en niet bekend", () => {
     const c = gereedschapReeksen086().find((x) => x.id === "modulair-reeks086-025@standaard")!;
-    expect(BEKEND_090[c.id]).toEqual({ BC41: 1 });
+    expect(BEKEND_090).toEqual({});
     const uit = rood(c);
     expect(uit.rood).toEqual([]);
-    expect(uit.bekend.BC41).toBe(1);
+    expect(uit.bekend.BC41 ?? 0).toBe(0);
   }, 120000);
 });

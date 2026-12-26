@@ -258,7 +258,7 @@
      },
      {
       "b": 139,
-      "h": 141,
+      "h": 152,
       "laag": "lade.binnen",
       "label": "P15",
       "methode": "kruis",
@@ -266,7 +266,7 @@
      },
      {
       "b": 139,
-      "h": 141,
+      "h": 152,
       "laag": "lade.binnen",
       "label": "P16",
       "methode": "kruis",
@@ -274,7 +274,7 @@
      },
      {
       "b": 139,
-      "h": 141,
+      "h": 152,
       "laag": "lade.binnen",
       "label": "P17",
       "methode": "kruis",
@@ -282,7 +282,7 @@
      },
      {
       "b": 139,
-      "h": 141,
+      "h": 152,
       "laag": "lade.binnen",
       "label": "P18",
       "methode": "kruis",
@@ -614,7 +614,7 @@
     {
      "id": "5b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van LV1a en LV1b en zet ze tegen LB1.",
+     "zin": "Lijm de zijranden van LV1a en LV1b en zet ze tegen de rand van LB1.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -736,14 +736,14 @@
    "soort": "lusje",
    "fase": 5,
    "kop": "Lade: lusje",
-   "uitleg": "Snijd het papier bij de gleuf in en vouw het naar binnen. Steek het lusje (6 mm breed) door de gleuf: 25 mm vrij buiten, de uiteinden 15 mm binnen verlijmd. Daarna pas de binnenbekleding: die dekt de uiteinden.",
+   "uitleg": "Snijd het papier bij de gleuf in en vouw het naar binnen. Meet van de randen van het front tot het midden van de gleuf. Steek het lusje (6 mm breed) dubbel door de gleuf: 25 mm vrij buiten, de uiteinden 15 mm binnen verlijmd. Daarna pas de binnenbekleding: die dekt de uiteinden.",
    "herhaling": 4,
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "7a",
      "soort": "snijden",
-     "zin": "Snijd een snede van 6 mm in LV, 39,5 mm van de rand.",
+     "zin": "Snijd een snede van 7 mm in LV: opzij 39,5, onder 23,5 mm.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -756,7 +756,7 @@
     {
      "id": "7b",
      "soort": "plaatsen",
-     "zin": "Steek het lusje door de snede.",
+     "zin": "Steek het lusje dubbel door de snede: ± 25 mm blijft buiten.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -968,7 +968,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "a0362b1105f434fb",
+  "hash": "d7c3387e82736878",
   "stappen": 10,
   "beelden": 45,
   "fouten": []

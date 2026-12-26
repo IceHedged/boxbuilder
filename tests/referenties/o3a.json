@@ -358,7 +358,7 @@
     {
      "id": "2b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van B1 en zet hem tegen A1.",
+     "zin": "Lijm de zijrand van B1 en zet hem tegen de rand van A1.",
      "camera": {
       "kijk": "boven-achter-links"
      },
@@ -558,7 +558,7 @@
     {
      "id": "5b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van B2 en zet hem tegen A2.",
+     "zin": "Lijm de zijrand van B2 en zet hem tegen de rand van A2.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1040,7 +1040,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "08ae2b4dca156c2f",
+  "hash": "344ebaa6ffadcda8",
   "stappen": 12,
   "beelden": 52,
   "fouten": []

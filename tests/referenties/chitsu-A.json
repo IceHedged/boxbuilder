@@ -456,7 +456,7 @@
     {
      "id": "4a",
      "soort": "snijden",
-     "zin": "Snijd 4 sneden van 6 mm in S1, 10 mm uit elkaar.",
+     "zin": "Snijd 4 sneden van 7 mm in S1, 10 mm uit elkaar.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -621,7 +621,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "5a7d76d9231c0256",
+  "hash": "ac93a83b256925d7",
   "stappen": 6,
   "beelden": 24,
   "fouten": []

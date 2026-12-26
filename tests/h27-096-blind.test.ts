@@ -47,7 +47,8 @@ describe("V636 (1), G-1: het lusje van een lade in een nieuwe vorm", () => {
   it("de zwenkbak met een lade aan de naad: de zin van de snede noemt de hoogte en het beeld heeft haar maat", () => {
     const [a] = beelden(naad.model, /lade\.lusje$/).filter((b) => b.soort === "snijden");
     expect(a!.zin.sleutel).toBe("beeld.lusjeSnedeHoogte");
-    expect(zinVan(a!)).toMatch(/^Snijd een snede van 6 mm in LV1Z: opzij [\d,]+, onder [\d,]+ mm\.$/);
+    // O-096-44 (0.9.7, stap C1; V663): de zin noemde de breedte van het band (6); de snede is 6 + 1 = 7 (S5, BV3)
+    expect(zinVan(a!)).toMatch(/^Snijd een snede van 7 mm in LV1Z: opzij [\d,]+, onder [\d,]+ mm\.$/);
     expect(a!.maten.map((x) => x.naam).sort()).toEqual(["l", "o", "p"]);
   });
   it("het lusje hangt 28 mm voor het front; de pijl eindigt 4 mm voor de snede, die vrij blijft; de loep toont lusje en snede", () => {
@@ -168,20 +169,24 @@ describe("V636 (3), G-3: de priem in het beeld van het prikken", () => {
 });
 
 describe("V636 (4), G-4: de hoeken van het vel van een arm", () => {
-  it("de zin en de maat noemen de knip van het vel (8,5), gemeten op het vel van de hoek van de plaat haaks op de knip", () => {
+  // (0.9.7, stap C1, O-096-72; V669: het vel van een arm volgt N10: 1,5 × 6 + 0,5 = 9,5; eerst 6 × √2 = 8,5)
+  it("de zin en de maat noemen de knip van het vel (9,5, N10), gemeten op het vel van de hoek van de plaat haaks op de knip", () => {
     const [b] = met(zwenk.model, /^arm\.buiten/, "beeld.hoeken");
-    expect(zinVan(b!)).toBe("Knip de hoeken af onder 45°, 8,5 mm van de plaat.");
+    expect(zinVan(b!)).toBe("Knip de hoeken af onder 45°, 9,5 mm van de plaat.");
     const hm = b!.maten.find((x) => x.naam === "hm")!;
-    expect(hm.waarde).toBe(8.5);
+    expect(hm.waarde).toBe(9.5);
     // de maat ligt op het vel (de bovenkant van de arm van 6 dik), niet op de tafel
     const top = Math.max(...b!.delen.filter((d) => d.blok.groep === "arm").map((d) => d.blok.max[1]));
     expect(hm.van[1]).toBeCloseTo(top, 3);
-    // en eindigt op de knip: op de schuine rand van een driehoekje van het vel
-    const knip = b!.papier.filter((p) => p.punten.length === 3).some((p) => {
-      const [a, e] = p.punten.filter((q) => Math.hypot(q[0] - hm.van[0], q[2] - hm.van[2]) > 0.01) as unknown as [number[], number[]];
-      if (!a || !e) return false;
-      const l = Math.hypot(e[0]! - a[0]!, e[2]! - a[2]!);
-      return Math.abs((e[0]! - a[0]!) * (a[2]! - hm.naar[2]) - (a[0]! - hm.naar[0]) * (e[2]! - a[2]!)) / l < 0.01;
+    // en eindigt op de knip: op de schuine rand van het hoekstuk van het vel (V669: een vijfhoek; eerst een driehoekje)
+    const knip = b!.papier.some((p) => {
+      if (!p.punten.some((q) => Math.hypot(q[0] - hm.van[0], q[2] - hm.van[2]) < 0.01)) return false;
+      return p.punten.some((a, i) => {
+        const e = p.punten[(i + 1) % p.punten.length]!;
+        if (Math.abs(e[0] - a[0]) < 0.01 || Math.abs(e[2] - a[2]) < 0.01) return false;
+        const l = Math.hypot(e[0] - a[0], e[2] - a[2]);
+        return Math.abs((e[0] - a[0]) * (a[2] - hm.naar[2]) - (a[0] - hm.naar[0]) * (e[2] - a[2])) / l < 0.01;
+      });
     });
     expect(knip).toBe(true);
   });
@@ -215,9 +220,10 @@ describe("V636 (6), G-6: 'Nodig' bij drogen zonder gewicht", () => {
 describe("V636 (7), G-7: 'Nodig' bij de linnen stroken van de ladetoren", () => {
   it("een regel per maat: de buitenstroken 22 × 130 en de binnenstroken 20 × 130, elk met haar naden", () => {
     const s = toren.model.stappen.find((x) => x.id === "samen.rompenOpMidden")!;
-    expect(s.nodig.papier.filter((p) => p.linnen).map((p) => [p.codes.join(", "), p.maat])).toEqual([
-      ["B L–NC L, B R–NC R", "22 × 130"],
-      ["C L–NC L, C R–NC R", "20 × 130"],
+    expect(s.nodig.papier.filter((p) => p.linnen).map((p) => [p.codes.join(", "), p.strook!.join(", "), p.maat])).toEqual([
+      // V701 (0.9.7, O-096-91): de codes van het snijvel erbij
+      ["P48, P49", "B L–NC L, B R–NC R", "22 × 130"],
+      ["P50, P51", "C L–NC L, C R–NC R", "20 × 130"],
     ]);
   });
 });

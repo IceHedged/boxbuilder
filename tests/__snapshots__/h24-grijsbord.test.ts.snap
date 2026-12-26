@@ -2,9 +2,9 @@
 
 exports[`GB5: indeling over vellen > kraagdoos standaard: aantal vellen en indeling (snapshot) 1`] = `
 [
-  "A5: B1 D1 D2 H1 H2",
-  "A5: A B2 F",
+  "A5: D1 D2 G1 G2 H1 H2",
+  "A5: A F",
+  "A5: B1 B2 BB",
   "A5: C1 C2 E1 E2",
-  "A5: G1 G2",
 ]
 `;

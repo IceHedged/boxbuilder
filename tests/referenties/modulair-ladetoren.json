@@ -275,7 +275,7 @@
      },
      {
       "b": 102,
-      "h": 82,
+      "h": 100,
       "laag": "bak.buiten",
       "label": "P3",
       "methode": "strook",
@@ -347,7 +347,7 @@
      },
      {
       "b": 102,
-      "h": 82,
+      "h": 100,
       "laag": "rompRechts~bak.buiten",
       "label": "P12",
       "methode": "strook",
@@ -1017,7 +1017,7 @@
     {
      "id": "3b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van B1 en zet hem tegen A.",
+     "zin": "Lijm de zijrand van B1 en zet hem tegen de rand van A.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1483,7 +1483,7 @@
    "soort": "bouw",
    "fase": 1,
    "kop": "Lade onderin het middendeel bouwen",
-   "uitleg": "Lijm de lade: bodem, voor- en achterkant, zijkanten. Snijd in de voorwand een gleuf van 6 + 1 = 7 mm breed, in het midden, op halve hoogte: daar komt straks het lusje door.",
+   "uitleg": "Lijm de lade: bodem, voor- en achterkant, zijkanten. Zet alles haaks en laat drogen voor je bekleedt.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -1500,7 +1500,7 @@
     {
      "id": "9b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van NLV1 en NLV2 en zet ze tegen NLB.",
+     "zin": "Lijm de zijranden van NLV1 en NLV2 en zet ze tegen de rand van NLB.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1698,12 +1698,12 @@
    "soort": "greep",
    "fase": 7,
    "kop": "Lade onderin het middendeel: knop",
-   "uitleg": "Prik een gat op de plek van de knop en zet de knop vast.",
+   "uitleg": "Prik een gat op de plek van de knop, gemeten vanaf de randen. Steek de pen of splitpen van de knop erdoor en zet hem aan de andere kant vast; geen lijm.",
    "beelden": [
     {
      "id": "12a",
      "soort": "plaatsen",
-     "zin": "Prik een gat op 92 en 20 mm van de randen. Zet de knop vast.",
+     "zin": "Prik een gat: 92 mm van opzij, 20 mm van onder. Zet de knop vast.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1896,6 +1896,17 @@
      "delen": {
       "actie": ["A", "B1", "C1", "C2"]
      }
+    },
+    {
+     "id": "14l",
+     "soort": "vouwen",
+     "zin": "Vouw de omslag om de rand van A naar binnen en wrijf aan (vel P3).",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "C2"]
+     }
     }
    ]
   },
@@ -1911,7 +1922,7 @@
     {
      "id": "15a",
      "soort": "snijden",
-     "zin": "Linker romp: snijd 4 sneden van 6 mm in C, 7 mm uit de rand.",
+     "zin": "Linker romp: snijd 4 sneden van 7 mm in C, 7 mm uit de rand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2183,7 +2194,7 @@
    "soort": "bouw",
    "fase": 1,
    "kop": "Romp: Lade 1 bouwen",
-   "uitleg": "Lijm de lade: bodem, voor- en achterkant, zijkanten. Snijd in de voorwand een gleuf van 6 + 1 = 7 mm breed, in het midden, op halve hoogte: daar komt straks het lusje door.",
+   "uitleg": "Lijm de lade: bodem, voor- en achterkant, zijkanten. Zet alles haaks en laat drogen voor je bekleedt.",
    "herhaling": 8,
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
@@ -2201,7 +2212,7 @@
     {
      "id": "20b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van LV1a en LV1b en zet ze tegen LB1.",
+     "zin": "Lijm de zijranden van LV1a en LV1b en zet ze tegen de rand van LB1.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2401,13 +2412,13 @@
    "soort": "greep",
    "fase": 7,
    "kop": "Romp: Lade 1: knop",
-   "uitleg": "Prik een gat op de plek van de knop en zet de knop vast.",
+   "uitleg": "Prik een gat op de plek van de knop, gemeten vanaf de randen. Steek de pen of splitpen van de knop erdoor en zet hem aan de andere kant vast; geen lijm.",
    "herhaling": 8,
    "beelden": [
     {
      "id": "23a",
      "soort": "plaatsen",
-     "zin": "Prik een gat op 49 en 11 mm van de randen. Zet de knop vast.",
+     "zin": "Prik een gat: 49 mm van opzij, 11 mm van onder. Zet de knop vast.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2471,7 +2482,7 @@
    "soort": "bouw",
    "fase": 1,
    "kop": "Romp: Lade 2 bouwen",
-   "uitleg": "Lijm de lade: bodem, voor- en achterkant, zijkanten. Snijd in de voorwand een gleuf van 6 + 1 = 7 mm breed, in het midden, op halve hoogte: daar komt straks het lusje door.",
+   "uitleg": "Lijm de lade: bodem, voor- en achterkant, zijkanten. Zet alles haaks en laat drogen voor je bekleedt.",
    "herhaling": 2,
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
@@ -2489,7 +2500,7 @@
     {
      "id": "25b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van LV2a en LV2b en zet ze tegen LB2.",
+     "zin": "Lijm de zijranden van LV2a en LV2b en zet ze tegen de rand van LB2.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2689,13 +2700,13 @@
    "soort": "greep",
    "fase": 7,
    "kop": "Romp: Lade 2: knop",
-   "uitleg": "Prik een gat op de plek van de knop en zet de knop vast.",
+   "uitleg": "Prik een gat op de plek van de knop, gemeten vanaf de randen. Steek de pen of splitpen van de knop erdoor en zet hem aan de andere kant vast; geen lijm.",
    "herhaling": 2,
    "beelden": [
     {
      "id": "28a",
      "soort": "plaatsen",
-     "zin": "Prik een gat op 49 en 12,3 mm van de randen. Zet de knop vast.",
+     "zin": "Prik een gat: 49 mm van opzij, 12,3 mm van onder. Zet de knop vast.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2786,9 +2797,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "4d1e865b373071af",
+  "hash": "b6ba2ca589d9bc4f",
   "stappen": 30,
-  "beelden": 133,
+  "beelden": 134,
   "fouten": []
  }
 }

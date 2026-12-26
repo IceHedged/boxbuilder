@@ -1024,10 +1024,22 @@ describe("HT7 (stap E): de kolom NODIG en de zin over de tafel", () => {
     expect(svg).toMatch(/ h10 M/);
   });
 
-  it("G22: een oude kaart houdt 1:5 en de hoogte van ten hoogste 14 mm", () => {
+  // 0.9.7, stap C1 (V703; O-9, PH-092-10): HT7 a geldt voor elke kaart. (Deze test hield het oude beeld vast: 1:5, de
+  // hoogte afgekapt op 14 mm, en geen tekeningetjes bij 9 delen.)
+  it("V703: ook een oude kaart: één schaal en de ware verhouding; past de kolom niet, dan de volgende schaal", () => {
     const m = modelVan("kraagdoos");
-    const svg = nodigKolom({ model: m, stap: m.stappen.find((s) => s.nodig.karton.length > 0)!, template: m.template }, teksten("nl")).join("\n");
-    expect(svg).not.toContain("data-silhouet");
+    const alle = m.stappen.find((s) => s.nodig.karton.length > 0)!;
+    expect(alle.nodig.karton.map((k) => k.code)).toEqual(["A", "B", "C", "D", "E", "F", "G", "H", "BB"]);
+    const tekst = nodigKolom({ model: m, stap: alle, template: m.template }, teksten("nl")).join("\n");
+    expect(tekst).toContain(">BB Binnenbodem 1× 111 × 71<");
+    // (de langste plaat, 116,5, past op 1:5, maar negen platen onder elkaar niet: 1:10)
+    expect(nodigSchaal(alle.nodig.karton.map((k) => k.maat.split(" × ").map((v) => Number(v.replace(",", "."))) as [number, number]))).toBe(5);
+    expect(tekst).toContain(">100 mm · 1:10<");
+    expect(silhouetten(tekst).slice(0, 3)).toEqual([["A", 11.2, 7.2], ["B", 11.6, 6.8], ["C", 7.2, 6.8]]);
+    const stap = m.stappen.find((s) => s.nodig.karton.length > 0 && s.nodig.karton.length < 9)!;
+    expect(stap.nodig.karton.map((k) => k.code)).toEqual(["A", "B", "C", "BB"]);
+    const svg = nodigKolom({ model: m, stap, template: m.template }, teksten("nl")).join("\n");
+    expect(silhouetten(svg)[0]).toEqual(["A", 22.4, 14.4]);
     expect(svg).toContain(">50 mm · 1:5<");
   });
 
@@ -1055,7 +1067,9 @@ describe("27.10 (MT49): de stand van 0.9.0; G25: de voorvoegsels", () => {
     // ronde 0.9.3 (versie 0.9.4): VV, SPI, BE en VM staan in 27.27, 27.28 en de stand 0.9.4 (tests/h27-094.test.ts)
     // ronde 0.9.4 (versie 0.9.5): LN, LR, FP en LK staan in 27.29, 27.30 en de stand 0.9.5 (tests/h27-095.test.ts)
     // ronde 0.9.5 (versie 0.9.6): RP, TO, ZN, LO, EG en SI staan in 27.31, 27.32 en de stand 0.9.6 (tests/h27-096.test.ts)
-    const LATER = ["VO", "OZ"];
+    // ronde 0.9.6 (versie 0.9.7): OZ en HZ staan in 27.33, 27.34 en de stand 0.9.7 (G25 daarvan: tests/h27-097.test.ts).
+    // 0.9.7, stap B: OZ is daarom uit deze lijst (OZ1–OZ3 staan nu in het regeldocument); VO blijft: 0 keer in het document.
+    const LATER = ["VO"];
     const tel = (bron: string, v: string) => [...bron.matchAll(new RegExp(`(?<![A-Za-z0-9])${v}\\d`, "g"))].length;
     for (const v of LATER) expect(tel(heel, v), v).toBe(0);
     const stand = heel.split(/\r?\n/).filter((r) => /^\*\*Stand 0\.9\.0:?\*\*/.test(r)).join("\n");

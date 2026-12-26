@@ -1,5 +1,6 @@
 // Plaatsing van maatlabels zonder overlap (H6: alle maten leesbaar, bij de juiste lijn).
 // Zuivere meetkunde in paginacoördinaten (mm); geen DOM.
+import { breedtePt } from "../../gedeeld/lettertype/maten";
 import type { Punt } from "../kern/uitslag";
 
 export interface Kader {
@@ -12,6 +13,22 @@ export interface Kader {
 /** Geschatte maat van een tekstregel (sans-serif): breedte ≈ 0,56 em per teken, vet iets breder. */
 export function tekstKader(cx: number, cy: number, tekst: string, grootte: number, vet = false, staand = false): Kader {
   const b = Math.max(1, tekst.length) * grootte * (vet ? 0.6 : 0.56);
+  const h = grootte * 1.05;
+  return staand ? { x: cx - h / 2, y: cy - b / 2, b: h, h: b } : { x: cx - b / 2, y: cy - h / 2, b, h };
+}
+
+/** De breedtes van de teksten in Libron, per mm letterhoogte. */
+const libron = new Map<string, number>();
+
+/**
+ * V704 (0.9.7, stap C1; zoals V694 op een beeld): het kader van een tekst in de letter van de PDF. Een code is in Libron vet breder
+ * dan de schatting van `tekstKader` ("ZA11"); de breedste van de twee telt.
+ */
+export function letterKader(cx: number, cy: number, tekst: string, grootte: number, vet = false, staand = false): Kader {
+  const sleutel = `${vet ? "v" : "n"}${tekst}`;
+  let em = libron.get(sleutel);
+  if (em === undefined) libron.set(sleutel, (em = breedtePt(tekst, vet ? "Libron-Bold" : "Libron", 1)));
+  const b = Math.max(Math.max(1, tekst.length) * (vet ? 0.6 : 0.56), em) * grootte;
   const h = grootte * 1.05;
   return staand ? { x: cx - h / 2, y: cy - b / 2, b: h, h: b } : { x: cx - b / 2, y: cy - h / 2, b, h };
 }
@@ -89,6 +106,10 @@ export interface Plaatser {
    * looprichting). Leeg of ontbrekend: zoals 0.9.1.
    */
   hindernissen?: Kader[];
+  /** V705 (0.9.7): lijnen waar een nieuwe verwijslijn niet doorheen loopt (andere verwijslijnen, sneden van andere delen). */
+  nietKruisen?: [Punt, Punt][];
+  /** V704 (0.9.7): het kader van een tekst; ontbreekt het, dan de schatting `tekstKader`. */
+  kaderVan?: typeof tekstKader;
 }
 
 export function nieuwePlaatser(grens: Kader, lijnen: [Punt, Punt][] = [], marge = 0.35): Plaatser {
@@ -127,6 +148,7 @@ function vrij(pl: Plaatser, k: Kader, leider?: { van: Punt; naar: Punt }): boole
   const bevat = (b: Kader, p: Punt) => p.x >= b.x && p.x <= b.x + b.b && p.y >= b.y && p.y <= b.y + b.h;
   if (leider && pl.bezet.some((b) => !bevat(b, leider.van) && lijnRaaktKader(leider.van, leider.naar, b))) return false;
   if (pl.hindernissen?.some((b) => overlappen(k, b, pl.marge) || (leider && lijnRaaktKader(leider.van, leider.naar, b)))) return false;
+  if (leider && pl.nietKruisen?.some(([a, b]) => snijdtLijn(leider.van, leider.naar, a, b))) return false;
   return true;
 }
 
@@ -147,7 +169,35 @@ export function plaatsBijLijn(
   /** HT6 b (0.9.0): een plaats waar dit label niet mag liggen (het deel aan de andere kant van de snijlijn). */
   mag?: (k: Kader) => boolean,
 ): GeplaatstLabel {
-  const proef = (cx: number, cy: number) => tekstKader(cx, cy, tekst, grootte, vet);
+  const gevonden = zoekBijLijn(pl, a, b, tekst, grootte, vet, normaal, mag);
+  if (gevonden) return gevonden;
+  // 4. geen vrije plek (komt in de praktijk niet voor): naast de lijn
+  const m = { x: a.x + (b.x - a.x) * 0.5, y: a.y + (b.y - a.y) * 0.5 };
+  const k0 = tekstKader(0, 0, tekst, grootte, vet);
+  const d = 0.9 + Math.abs(normaal.x) * (k0.b / 2) + Math.abs(normaal.y) * (k0.h / 2);
+  const k = tekstKader(m.x + normaal.x * d, m.y + normaal.y * d, tekst, grootte, vet);
+  pl.bezet.push(k);
+  return { kader: k, tekst, anker: m };
+}
+
+/**
+ * De vrije plek van `plaatsBijLijn`, of null. `straal` (V705): 0 = alleen direct naast de lijn (geen verwijslijn);
+ * anders zo ver als de spiraal gaat (mm).
+ */
+export function zoekBijLijn(
+  pl: Plaatser,
+  a: Punt,
+  b: Punt,
+  tekst: string,
+  grootte: number,
+  vet: boolean,
+  normaal: Punt,
+  mag?: (k: Kader) => boolean,
+  straal = 120,
+  /** V705: de tekst 90° gedraaid (langs een staande lijn). */
+  staand = false,
+): GeplaatstLabel | null {
+  const proef = (cx: number, cy: number) => (pl.kaderVan ?? tekstKader)(cx, cy, tekst, grootte, vet, staand);
   const half = (k: Kader) => Math.abs(normaal.x) * (k.b / 2) + Math.abs(normaal.y) * (k.h / 2);
   const opLijn = (t: number): Punt => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
   const leiderVoor = (k: Kader, anker: Punt) =>
@@ -163,7 +213,7 @@ export function plaatsBijLijn(
   const k0 = proef(0, 0);
 
   // 1. direct naast de lijn, 2. verder weg
-  for (const afstand of [0.9, 3, 5, 7.5, 10, 13, 17]) {
+  for (const afstand of straal ? [0.9, 3, 5, 7.5, 10, 13, 17] : [0.9]) {
     for (const kant of [1, -1]) {
       for (const t of [0.5, 0.35, 0.65, 0.2, 0.8]) {
         const m = opLijn(t);
@@ -175,7 +225,7 @@ export function plaatsBijLijn(
   }
   // 3. spiraal rond het midden
   const m = opLijn(0.5);
-  for (let r = 3; r <= 120; r += 1.5) {
+  for (let r = 3; r <= straal; r += 1.5) {
     const stappen = Math.max(24, Math.ceil(r * 2));
     for (let i = 0; i < stappen; i++) {
       const hoek = (i / stappen) * Math.PI * 2;
@@ -183,11 +233,7 @@ export function plaatsBijLijn(
       if (gevonden) return gevonden;
     }
   }
-  // 4. geen vrije plek (komt in de praktijk niet voor): naast de lijn
-  const d = 0.9 + half(k0);
-  const k = proef(m.x + normaal.x * d, m.y + normaal.y * d);
-  pl.bezet.push(k);
-  return { kader: k, tekst, anker: m };
+  return null;
 }
 
 /**

@@ -682,6 +682,8 @@ function metOpeningen(basis: Pick<TemplateResultaat, "karton" | "blokken" | "bek
   const vervang = (ids: Blokzijde[]) => ids.flatMap((b) => (nieuw.has(b.id) ? nieuw.get(b.id)!.map((x) => ({ ...b, id: x })) : [b]));
   const open = [...new Set(openingen.map((o) => o.kant))];
   const openWand = new Set(openingen.map(wandVan));
+  const heleWand = (o: WandOpening) => o.z0 === 0 && o.z1 >= o.wand.hoogte - 1e-6;
+  const eenWeg = uniek(openingen).filter(heleWand).length === 1;
   const bekleding = basis.bekleding.map((v): Bekledingsvlak => {
     if (v.id === `${vlakId}.buiten`) {
       const w = v.extra?.wanden;
@@ -689,7 +691,10 @@ function metOpeningen(basis: Pick<TemplateResultaat, "karton" | "blokken" | "bek
         ...v,
         blokken: vervang(v.blokken),
         // BK1: de opening krijgt de omslag naar binnen, zoals een bovenrand
-        openingen: [...(v.openingen ?? []), ...uniek(openingen).map((o) => ({ wand: o.kant, z0: o.z0, z1: o.z1, ...((o.lades || losseRomp) && o.z0 === 0 && o.z1 >= o.wand.hoogte - 1e-6 ? { weg: true as const } : {}) })), ...uniek(delen).map((o) => opBuitenmaat(o, t))],
+        // V276, O-096-35 (0.9.7, stap C1; V662, V664, V670): loopt de opening van de onderrand tot de bovenrand, dan ontbreekt die
+        // wand (`weg`) en is het buitenvel de strook om de drie andere wanden (27.29, V499), ook in een doos met één romp
+        // (V605 omgedraaid). Ontbreken er twee wanden zonder lades boven elkaar, dan blijft het vel zoals het was (`eenWeg`)
+        openingen: [...(v.openingen ?? []), ...uniek(openingen).map((o) => ({ wand: o.kant, z0: o.z0, z1: o.z1, ...((o.lades || losseRomp || eenWeg) && heleWand(o) ? { weg: true as const } : {}) })), ...uniek(delen).map((o) => opBuitenmaat(o, t))],
         ...(w ? { extra: { ...v.extra, wanden: Object.fromEntries(Object.entries(w).map(([k, x]) => [k, nieuw.has(x) && !openingen.some((o) => wandVan(o) === x) ? x : (nieuw.get(x)?.at(-1) ?? x)])) as typeof w } } : {}),
       };
     }

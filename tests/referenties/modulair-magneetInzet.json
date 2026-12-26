@@ -387,7 +387,7 @@
     {
      "id": "2b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van B1 en B2 en zet ze tegen A.",
+     "zin": "Lijm de zijranden van B1 en B2 en zet ze tegen de rand van A.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -698,7 +698,7 @@
     {
      "id": "6a",
      "soort": "snijden",
-     "zin": "Snijd VK1 uit vouwkarton: de omtrek, 306 × 216.",
+     "zin": "Snijd VK1 uit vouwkarton: de omtrek, 306 × 216 over alles, met de zijden.",
      "camera": {
       "kijk": "boven-voor-rechts",
       "omgedraaid": true
@@ -710,7 +710,7 @@
     {
      "id": "6b",
      "soort": "snijden",
-     "zin": "Snijd de uitsnede van 122 × 42, 38 van links, 33 van voor.",
+     "zin": "Snijd de uitsnede van 122 × 42: van de rillijn links 38, voor 33.",
      "camera": {
       "kijk": "boven-voor-rechts",
       "omgedraaid": true
@@ -1139,7 +1139,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "e5d161b60915a7ca",
+  "hash": "d6dcb6c913d5161b",
   "stappen": 12,
   "beelden": 57,
   "fouten": []

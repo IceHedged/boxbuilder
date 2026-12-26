@@ -315,7 +315,7 @@ export function maakGeesten(b: Beeld, raster = 90, doorsnede = false): void {
 
 /** LY2 (W10, STOP 2): niets nodig (Klaar): de kolom "Nodig" staat niet op de pagina. */
 export function nodigLeeg(n: Nodig): boolean {
-  return !n.karton.length && !n.papier.length && !n.hulp.length && !n.drogen && !n.notities?.length && !n.vakdiagram;
+  return !n.karton.length && !n.papier.length && !n.onderdelen?.length && !n.hulp.length && !n.drogen && !n.notities?.length && !n.vakdiagram;
 }
 
 /** SH3c (besluit gebruiker, STOP 2): een kleine loep, 30 mm op papier (was 45 mm), zodat hij naast de tekening past. */
@@ -542,11 +542,16 @@ function zichtGeestDekt(b: Beeld): number {
  * camera alle omslagen zien, dan de omslagen die het beeld zelf niet laat zien (V620, `vouwenAchter`).
  * (3) V623 (LO1): lukt (1) uit geen camera, dan nog eens, nu ook met de wanden van een open romp (een kwartslag gedraaid)
  * afgesneden: zij staan voor de lade onderin het middendeel van een ladetoren.
+ * (4) O-097-1 (0.9.7, stap C1; V693, draait V406 om): de camera met zicht is een algemene regel. Buiten een helft van een toren
+ * kiest een beeld dat BC2c niet haalt zelf de camera waarin het doel voor ten minste 60 % te zien is als de geest afdekt (zoals
+ * `kiesZicht`, V312); er komt geen beeld bij en geen wand wordt afgesneden. Laat geen camera alle panelen zien (een band om twee
+ * evenwijdige wanden), dan komt het eigen beeld van achter erbij (V620, `vouwenAchter`). Laat ook dat het doel niet zien (een
+ * omslag onder de bodem), dan blijft het beeld zoals het was.
  * Een beeld dat de controles haalt, verandert niet (G22).
  */
 function vangnetZicht(stap: string, beelden: Beeld[]): Beeld[] {
   const samen = stap.startsWith("samen.");
-  if (!samen && !/^helft[A-Z]?\./.test(stap)) return beelden;
+  const helft = /^helft[A-Z]?\./.test(stap);
   const zicht = new Map<Beeld, number>();
   const meet = (b: Beeld) => {
     let z = zicht.get(b);
@@ -569,11 +574,13 @@ function vangnetZicht(stap: string, beelden: Beeld[]): Beeld[] {
     if (goed && (samen || (volgende?.vanAchter && volgende.soort === b.soort && meet(volgende) >= 0.6))) return;
     if (!goed && !samen) return;
     const anders = [TEGENOVER[b.camera]!, ...CAMERAS.filter((x) => x !== b.camera && x !== TEGENOVER[b.camera])];
-    const pogingen: [Kijk, boolean, boolean?][] = samen ? [...[b.camera, ...anders].map((k): [Kijk, boolean] => [k, true]), ...[b.camera, ...anders].map((k): [Kijk, boolean, boolean] => [k, true, true])] : [...anders.map((k): [Kijk, boolean] => [k, false]), ...anders.map((k): [Kijk, boolean] => [k, true])];
+    // (O-097-1, V693: buiten een helft alleen een andere camera: geen wand wordt afgesneden)
+    const pogingen: [Kijk, boolean, boolean?][] = samen ? [...[b.camera, ...anders].map((k): [Kijk, boolean] => [k, true]), ...[b.camera, ...anders].map((k): [Kijk, boolean, boolean] => [k, true, true])] : [...anders.map((k): [Kijk, boolean] => [k, false]), ...(helft ? anders.map((k): [Kijk, boolean] => [k, true]) : [])];
     for (const [k, snij, gedraaid] of pogingen) {
       const x = opnieuw(b, k, snij, gedraaid);
       if (zichtGeestDekt(x) < 0.6) continue;
-      if (samen) uit[uit.length - 1] = x;
+      // (O-097-1, V693: buiten een helft de camera met zicht in het beeld zelf; in een helft het eigen beeld van achter, V614)
+      if (samen || !helft) uit[uit.length - 1] = x;
       else uit.push({ ...x, vanAchter: true });
       return;
     }
@@ -636,12 +643,46 @@ function voetDicht(b: Beeld): void {
 }
 
 /**
+ * O-096-53 (0.9.7, stap C1; V680), BC31, zoals V614: een beeld met `voetVast` (de strook om een lade met een halve maan in een
+ * doos met één romp). Ligt de handeling onder of achter de lade, dan worden bijna al haar platen een geest; blijft alleen een
+ * plaat op haar rand dicht (minder dan 100 mm² op de tafel, de grens van BC31), dan lijkt de lade op die rand te staan. De
+ * plaat op de tafel die het doel het minst bedekt, wordt weer dicht, als het doel dan nog voor 60 % te zien is (KH4); anders
+ * verandert er niets.
+ */
+function voetOpVlak(b: Beeld): void {
+  if (b.vanAchter || !heeftActie(b)) return;
+  const karton = b.delen.filter((d) => d.blok.materiaal === "karton" && d.rol !== "actie");
+  if (!karton.some((d) => d.geest) || !karton.some((d) => !d.geest)) return;
+  const laag = (d: Beeld["delen"][number]) => Math.min(...hoekenVan(d.vol ?? d.blok).map((q) => q[1]));
+  const tafel = Math.min(...karton.map(laag));
+  // (het vlak waarop het dichte karton staat: de omhullende rechthoek van zijn laagste punten, ± 0,5 mm)
+  const voet = (delen: typeof karton): number => {
+    const ps = delen.flatMap((d) => hoekenVan(d.vol ?? d.blok)).filter((q) => q[1] < tafel + 0.5);
+    if (!ps.length) return 0;
+    const [xs, zs] = [ps.map((q) => q[0]), ps.map((q) => q[2])];
+    return (Math.max(...xs) - Math.min(...xs)) * (Math.max(...zs) - Math.min(...zs));
+  };
+  if (voet(karton.filter((d) => !d.geest)) >= 100) return;
+  const zicht = () => zichtDeel(veelhoekenVan(b), doelVan(b), b.camera);
+  let beste: { d: Beeld["delen"][number]; zicht: number } | undefined;
+  for (const d of karton) {
+    if (!d.geest || d.doorsnede || laag(d) > tafel + 0.5) continue;
+    d.geest = false;
+    const z = voet(karton.filter((x) => !x.geest)) >= 100 ? zicht() : 0;
+    d.geest = true;
+    if (z >= 0.6 && (!beste || z > beste.zicht + 1e-9)) beste = { d, zicht: z };
+  }
+  if (beste) beste.d.geest = false;
+}
+
+/**
  * KH1–KH5, SH1–SH3 op een heel beeldmodel: per groep één camera (een samenvoeging: de camera van haar gastheer, als
  * die een eigen groep heeft), geesten, een beeld van achter waar nodig, één schaal per groep en een loep.
  */
 export function pasCameraToe(m: Beeldmodel): void {
   const groepen = new Map<string, Beeld[]>();
-  for (const s of m.stappen) for (const b of s.beelden) groepen.set(b.groep, [...(groepen.get(b.groep) ?? []), b]);
+  // O-096-52 (0.9.7, V675): een beeld met `buitenGroep` kiest zijn eigen zicht en telt niet mee voor de camera van de groep
+  for (const s of m.stappen) for (const b of s.beelden) if (!b.buitenGroep) groepen.set(b.groep, [...(groepen.get(b.groep) ?? []), b]);
   const camera = new Map<string, Kijk>();
   for (const [g, beelden] of groepen) if (!g.startsWith("samen.")) camera.set(g, kiesCamera(beelden));
   for (const [g, beelden] of groepen) if (g.startsWith("samen.")) camera.set(g, kiesCamera(beelden));
@@ -700,6 +741,7 @@ export function pasCameraToe(m: Beeldmodel): void {
       // V312: ook `kiesZicht` (bak passen, dek plaatsen); die vlag gaat daarna weg (niet in het beeldmodel, DI6)
       const kies = b.kiesCamera || b.kiesZicht;
       delete b.kiesZicht;
+      delete b.buitenGroep;
       const raster = b.fijnZicht ? 360 : 90;
       delete b.fijnZicht;
       if (kies && heeftActie(b)) {
@@ -722,6 +764,9 @@ export function pasCameraToe(m: Beeldmodel): void {
       }
       maakGeesten(b, raster, binnen || !!b.inBak);
       if (m.template === "modulair") voetDicht(b);
+      // O-096-53 (V680), BC31: de lade blijft in het beeld op een vlak staan
+      if (b.voetVast) voetOpVlak(b);
+      delete b.voetVast;
       if (b.snijTotZicht) snijTotZicht(b);
       delete b.snijTotZicht;
       if (b.elkDeelInZicht) snijPerDeel(b);
@@ -767,6 +812,7 @@ export function pasCameraToe(m: Beeldmodel): void {
       }
     }
     // V614 (0.9.6, stap F): het vangnet voor BC2b en BC2c (alleen de modulaire doos)
+    // O-097-1 (0.9.7, stap C1; V693): voor BC2c in elke stap, niet alleen in een helft van een toren (de camera met zicht)
     if (m.template === "modulair") {
       const na = vangnetZicht(s.id, nieuw);
       nieuw.splice(0, nieuw.length, ...na);

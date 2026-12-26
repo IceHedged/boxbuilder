@@ -24,7 +24,9 @@ describe("14.2, SU2: sluiting in vijf handelingen, maten uit r.sluiting", () => 
     expect(s.beelden.filter((b) => !b.vanAchter).map((b) => b.zin.sleutel)).toEqual(["beeld.sneden", "beeld.lusDoor", "beeld.lusVast", "beeld.lipjePen", "beeld.sluitProef"]);
     // a. sneden als lijnen, met de afstand van de sneden en de lengte van een snede
     expect(s.beelden[0]!.richtlijnen.length).toBe(2 * r.sluiting!.posities.length);
-    expect(s.beelden[0]!.maten.map((m) => m.waarde)).toEqual([r.sluiting!.lus.afstandSneden, r.sluiting!.lus.breedte]);
+    // O-096-44 (0.9.7, stap C1; V663): de lengte van een snede is de lusbreedte + 1 (S5); de test nam de breedte van het band
+    expect(s.beelden[0]!.maten.map((m) => m.waarde)).toEqual([r.sluiting!.lus.afstandSneden, r.sluiting!.lus.snedeLengte]);
+    expect(r.sluiting!.lus.snedeLengte).toBe(r.sluiting!.lus.breedte + 1);
     // b. de hoogte van de lus
     expect(s.beelden[1]!.maten.some((m) => m.waarde === r.sluiting!.lus.hoogte)).toBe(true);
     // d. het lipje met de pen komt op zijn plaats (een beweging met een vrije baan)
@@ -36,8 +38,9 @@ describe("SU3: lusje in drie handelingen", () => {
   it("o5: snede, door de snede, vastlijmen", () => {
     const { model, fouten } = maak("o5");
     expect(fouten).toEqual([]);
-    const s = model.stappen.find((x) => x.beelden.some((b) => b.zin.sleutel === "beeld.lusjeSnede"));
-    expect(s?.beelden.map((b) => b.zin.sleutel)).toEqual(["beeld.lusjeSnede", "beeld.lusjeDoor", "beeld.lusjeVast"]);
+    // V711 (0.9.7, stap C1; O-095-15): ook hier de zin met de hoogte van de snede
+    const s = model.stappen.find((x) => x.beelden.some((b) => b.zin.sleutel === "beeld.lusjeSnedeHoogte"));
+    expect(s?.beelden.map((b) => b.zin.sleutel)).toEqual(["beeld.lusjeSnedeHoogte", "beeld.lusjeDoor", "beeld.lusjeVast"]);
   });
 });
 
@@ -150,15 +153,20 @@ describe("SU2g, SU3c, SU3d, SH3h (plan 0.8.1, P7, blinde lezer ronde 4): sneden,
   });
   it("SU3c: de lengte van de snede van het lusje is de hoofdmaat; de loep staat op de snede", () => {
     for (const id of ["o3", "o4", "o5"] as const) {
-      const b = stappen(id, true).find((x) => x.zin.sleutel === "beeld.lusjeSnede")!;
+      const b = stappen(id, true).find((x) => x.zin.sleutel === "beeld.lusjeSnedeHoogte")!;
       const l = b.maten.find((x) => x.naam === "l")!;
       expect(l.hoofd, id).toBe(true);
-      expect(l.waarde).toBe(6);
-      expect(Math.hypot(l.van[0] - l.naar[0], l.van[1] - l.naar[1], l.van[2] - l.naar[2])).toBeCloseTo(6, 3);
+      // O-096-44 (0.9.7, stap C1; V663): de snede is 6 + 1 = 7 (BV3); de test hield de breedte van het band (6) vast
+      expect(l.waarde).toBe(7);
+      expect(Math.hypot(l.van[0] - l.naar[0], l.van[1] - l.naar[1], l.van[2] - l.naar[2])).toBeCloseTo(7, 3);
       expect(b.maten.find((x) => x.naam === "p")!.hoofd).toBeFalsy();
       expect(b.loep, id).toBeDefined();
-      const mid = [0, 1, 2].map((i) => (l.van[i]! + l.naar[i]!) / 2);
-      expect(Math.hypot(...mid.map((v, i) => v - b.loep!.midden[i]!))).toBeLessThan(1);
+      // V711 (0.9.7, stap C1; O-095-15): de loep toont nu ook de hoogte van de snede (maat "o"): hij staat tussen de snede en de
+      // onderrand, met de snede erin (was: op 1 mm van het midden van de snede)
+      const o = b.maten.find((x) => x.naam === "o")!;
+      const alles = [l.van, l.naar, o.van, o.naar];
+      const mid = [0, 1, 2].map((i) => (Math.min(...alles.map((v) => v[i]!)) + Math.max(...alles.map((v) => v[i]!))) / 2);
+      expect(Math.hypot(...mid.map((v, i) => v - b.loep!.midden[i]!)), id).toBeLessThan(1);
     }
   });
   it("SU3d: het lusje komt haaks op het front, van buiten", () => {

@@ -68,7 +68,7 @@ export function maatTekst(tk: HandleidingTeksten, s: string): string {
 
 /** De teken-instellingen van een beeld voor een PDF (kleuren uit het beeldmodel). */
 export function tekenInstelling(m: Beeldmodel, tk: HandleidingTeksten, kader: BeeldTeken["kader"]): BeeldTeken {
-  return { kader, actie: m.actiekleur, lijm: m.lijmkleur, patroon: new Set(m.patroon.map((p) => p.toLowerCase())), rolLabel: (r) => tk.t(`rolkort.${r}`), actieNaam: (x) => x.actieNaam?.code ?? (x.actieNaam?.sleutel ? tk.t(x.actieNaam.sleutel) : undefined), opLabel: (code) => tk.t("rolkort.op", { code }), getal: tk.g, inTaal: (s) => kernTekst(tk, s), ...(HERZIEN_085.includes(m.template) ? { herzien: true } : {}) };
+  return { kader, actie: m.actiekleur, lijm: m.lijmkleur, patroon: new Set(m.patroon.map((p) => p.toLowerCase())), rolLabel: (r) => tk.t(`rolkort.${r}`), vakLabel: (n) => tk.t("beeld.vakNummer", { n }), actieNaam: (x) => x.actieNaam?.code ?? (x.actieNaam?.sleutel ? tk.t(x.actieNaam.sleutel) : undefined), opLabel: (code) => tk.t("rolkort.op", { code }), getal: tk.g, inTaal: (s) => kernTekst(tk, s), ...(HERZIEN_085.includes(m.template) ? { herzien: true } : {}) };
 }
 
 export interface StapbladInhoud {
@@ -77,6 +77,42 @@ export interface StapbladInhoud {
   template: string;
   /** LY1: het hele werkstuk klein, het onderdeel in de actiekleur. */
   locator?: Beeld;
+  /** LY1, O-096-48 (0.9.7, stap C1; V688): de uitleg van de stap (uit de handleiding); zij staat klein in de kop. */
+  uitleg?: Tekst;
+}
+
+/**
+ * LY1, H25.8, O-096-48 (0.9.7, stap C1; V688): de uitleg van een stap in de kop van het stapblad, 2,8 hoog (de kleinste
+ * tekst van H25.8), rechts van "Onderdeel: …" en links van het kleine beeld rechtsboven. De onderste regel staat altijd op
+ * `onder`, vlak boven de lijn van de kop. Onder de kop: ten hoogste 3 regels; reikt de kop tot boven de uitleg, dan ten
+ * hoogste 2 (de derde regel zou de staarten van de kop raken). Anders rechts van de kop, ten hoogste 6 regels, naar
+ * boven uitgebouwd. Is de kop daar te lang voor, dan 3 regels onder de kop, krap gezet (`krap`: de regels 2,7 uit elkaar
+ * en 0,2 lager), zodat de bovenste regel 0,9 onder de staarten van de kop blijft. De kaders van de beelden verschuiven
+ * niet en er komt geen pagina bij.
+ */
+export const KOP_UITLEG = { vanaf: 70, tot: 255, onder: 20.9, regels: 3, regelsOnderKop: 2, regelsNaastKop: 6, regelhoogte: 2.9, grootte: 2.8, krap: { onder: 21.1, regelhoogte: 2.7 } } as const;
+
+/**
+ * O-096-48 (V688): de regels van de uitleg in de kop: de plaats (x), de regels en de hoogte (y) van elke regel; niets
+ * zonder uitleg. `naast`: rechts van de kop (anders eronder). `krap`: 3 regels onder een lange kop. `past`: binnen de
+ * regels hierboven.
+ */
+export function kopUitleg(x: Pick<StapbladInhoud, "stap" | "uitleg">, tk: HandleidingTeksten): { x: number; regels: string[]; y: number[]; naast: boolean; krap: boolean; past: boolean } | undefined {
+  if (!x.uitleg?.sleutel) return undefined;
+  const t = zinTekst(tk, x.uitleg);
+  if (!t || t === x.uitleg.sleutel) return undefined;
+  // (de breedte van een tekst met de schatting van `breek`: 0,56 × de letter per teken; vet: 0,6, zoals teken/labels.ts)
+  const ys = (n: number, krap = false) => Array.from({ length: n }, (_, i) => (krap ? KOP_UITLEG.krap.onder : KOP_UITLEG.onder) - (n - 1 - i) * (krap ? KOP_UITLEG.krap.regelhoogte : KOP_UITLEG.regelhoogte));
+  const onderdeel = x.stap.onderdeel ? tk.t("onderdeel.kop", { onderdeel: zinTekst(tk, x.stap.onderdeel) }).length * 3.4 * 0.56 : 0;
+  const x0 = Math.max(KOP_UITLEG.vanaf, BLAD.marge + 16 + onderdeel + 6);
+  const titelEind = BLAD.marge + 16 + (zinTekst(tk, x.stap.kop) + (x.stap.herhaling ? ` (× ${x.stap.herhaling})` : "")).length * 6 * 0.6;
+  const onderKop = breek(t, KOP_UITLEG.tot - x0, KOP_UITLEG.grootte);
+  if (onderKop.length <= (titelEind > x0 - 3 ? KOP_UITLEG.regelsOnderKop : KOP_UITLEG.regels)) return { x: x0, regels: onderKop, y: ys(onderKop.length), naast: false, krap: false, past: true };
+  const x1 = Math.max(x0, titelEind + 6);
+  const naastKop = breek(t, Math.max(20, KOP_UITLEG.tot - x1), KOP_UITLEG.grootte);
+  if (x1 <= KOP_UITLEG.tot - 40 && naastKop.length <= KOP_UITLEG.regelsNaastKop) return { x: x1, regels: naastKop, y: ys(naastKop.length), naast: true, krap: false, past: true };
+  // (de kop is te lang om ernaast te staan: 3 regels eronder, krap; meer regels passen niet)
+  return { x: x0, regels: onderKop, y: ys(onderKop.length, true), naast: false, krap: true, past: onderKop.length <= KOP_UITLEG.regels };
 }
 
 /** LY3, LY3a: de kaders van de beelden op een pagina (de indeling die bij hun vorm past, kiesRaster). */
@@ -121,6 +157,9 @@ function kop(x: StapbladInhoud, tk: HandleidingTeksten, vervolg: boolean): strin
   const titel = zinTekst(tk, s.kop) + (s.herhaling ? ` (× ${s.herhaling})` : "");
   uit.push(tekst(BLAD.marge + 16, 11.5, vervolg ? tk.t("stapblad.vervolg", { kop: titel }) : titel, 6, 'font-weight="bold"'));
   if (s.onderdeel) uit.push(tekst(BLAD.marge + 16, 18, tk.t("onderdeel.kop", { onderdeel: zinTekst(tk, s.onderdeel) }), 3.4, 'fill="#555"'));
+  // LY1, O-096-48 (0.9.7, V688): de uitleg van de stap, klein, rechts van het onderdeel; alleen op de eerste pagina van de stap
+  const u = vervolg ? undefined : kopUitleg(x, tk);
+  if (u) u.regels.forEach((r, i) => uit.push(tekst(u.x, u.y[i]!, r, KOP_UITLEG.grootte, 'fill="#333" data-uitleg="1"')));
   if (x.locator) {
     const k = { x: PAGINA.b - BLAD.marge - 32, y: 2, b: 32, h: 20 };
     uit.push(beeldSvg(x.locator, { ...tekenInstelling(x.model, tk, k), letter: false, klein: true }));
@@ -136,18 +175,60 @@ export function nodigSchaal(platen: [number, number][]): 5 | 10 | 20 {
   return ([5, 10, 20] as const).find((n) => langst / n <= NODIG_LANGST) ?? 20;
 }
 
-/** LY2: de kolom "Nodig": kartondelen, papier en linnen, hulpmiddelen, droogtijd. */
-export function nodigKolom(x: StapbladInhoud, tk: HandleidingTeksten): string[] {
-  // LY2: past de kolom niet op de pagina met de tekeningetjes van de kartondelen, dan zonder (alleen de tekst)
-  const met = nodigMet(x, tk, true);
-  if (met.y <= PAGINA.h - 16) return met.uit;
-  const zonder = nodigMet(x, tk, false);
-  // H27.31, LO1, V599 (0.9.6, stap E): een ladetoren met twee ongelijke rompen heeft meer kartondelen dan er regels passen: dan
-  // één regel per deel, met de code, het aantal en de maat; de naam staat op het snijoverzicht en in de stuklijst
-  return zonder.y > PAGINA.h - 16 && x.stap.nodig.kort ? nodigMet(x, tk, false, true).uit : zonder.uit;
+/**
+ * PH-092-10, O-096-78 (V703, 0.9.7): een regel van de kolom breekt niet binnen een maat ("244 × 102"), niet tussen een getal en
+ * zijn eenheid en niet tussen een woord en het getal dat de zin afsluit ("lipje 46 mm."). Een stuk dat zelf langer is dan een
+ * regel, breekt op de gewone manier.
+ */
+export function breekMaat(t: string, breedte: number, grootte: number): string[] {
+  const vast = "\u0001";
+  const samen = t
+    .replace(/(\d) × (?=[\d.,]*\d)/g, `$1${vast}×${vast}`)
+    .replace(/(Ø) (?=\d)/g, `$1${vast}`)
+    // (het aantal bij zijn maat: "2× 184 × 40")
+    .replace(/(\d×) +(?=\d)/g, `$1${vast}`)
+    .replace(/(\d) (?=(?:mm|vrij|free)\b)/g, `$1${vast}`)
+    // (een plaat links of rechts: "DZ L", "NC R")
+    .replace(/\b([A-Z]{1,2}) (?=[LR]\b)/g, `$1${vast}`)
+    .replace(/(\p{L}{2,}) (?=\d+([.,]\d+)?(\u0001mm)?[.;)]?($|\s))/gu, `$1${vast}`);
+  const max = Math.max(8, Math.floor(breedte / (grootte * 0.56)));
+  const los = samen.split(" ").map((w) => (w.length > max ? w.replaceAll(vast, " ") : w)).join(" ");
+  return breek(los, breedte, grootte).map((r) => r.replaceAll(vast, " "));
 }
 
-function nodigMet(x: StapbladInhoud, tk: HandleidingTeksten, tekeningen: boolean, kort = false): { uit: string[]; y: number } {
+/** LY2: de kolom "Nodig": kartondelen, papier en linnen, onderdelen, hulpmiddelen, droogtijd. */
+export function nodigKolom(x: StapbladInhoud, tk: HandleidingTeksten): string[] {
+  // LY2: past de kolom niet op de pagina met de tekeningetjes van de kartondelen, dan zonder (alleen de tekst). V703: eerst
+  // een kleinere schaal uit de reeks 1:5, 1:10, 1:20
+  const maten = x.stap.nodig.karton.map((k) => kartonMaat(k.maat));
+  const eerste = nodigSchaal(maten);
+  for (const schaal of ([5, 10, 20] as const).filter((n) => n >= eerste)) {
+    const met = nodigMet(x, tk, schaal);
+    if (met.y <= PAGINA.h - 16) return met.uit;
+    if (!maten.length) break;
+  }
+  const zonder = nodigMet(x, tk, undefined);
+  // H27.31, LO1, V599 (0.9.6, stap E): een ladetoren met twee ongelijke rompen heeft meer kartondelen dan er regels passen: dan
+  // één regel per deel, met de code, het aantal en de maat; de naam staat op het snijoverzicht en in de stuklijst
+  return zonder.y > PAGINA.h - 16 && x.stap.nodig.kort ? nodigMet(x, tk, undefined, true).uit : zonder.uit;
+}
+
+const kartonMaat = (maat: string) => maat.split(" × ").map((v) => Number(v.replace(",", "."))) as [number, number];
+
+/**
+ * HT7 a, V703 (0.9.7; O-9, PH-092-10): het silhouet van een kartondeel met linksboven op (x, y): de ware vorm (een driehoek, een
+ * uitsparing, een halve maan) met haar gaten, op de schaal van de kolom. y van de plaat telt van de onderrand (OP1).
+ */
+function silhouet(k: StapBeelden["nodig"]["karton"][number], x: number, y: number, schaal: number): string {
+  const [l, b] = kartonMaat(k.maat);
+  const p = ([u, v]: readonly [number, number]) => `${n3(x + u / schaal)},${n3(y + (b - v) / schaal)}`;
+  const stijl = `fill="${KLEUR.karton}" stroke="#333" stroke-width="0.15" data-silhouet="${k.code}"`;
+  const uit = [k.vorm ? `<polygon points="${k.vorm.map(p).join(" ")}" ${stijl}/>` : `<rect x="${n3(x)}" y="${n3(y)}" width="${n3(l / schaal)}" height="${n3(b / schaal)}" ${stijl}/>`];
+  for (const g of k.gaten ?? []) uit.push(`<polygon points="${(g.omtrek?.length ? g.omtrek : ([[g.x, g.y], [g.x + g.l, g.y], [g.x + g.l, g.y + g.b], [g.x, g.y + g.b]] as const)).map(p).join(" ")}" fill="#ffffff" stroke="#333" stroke-width="0.15" data-gat="${k.code}"/>`);
+  return uit.join("");
+}
+
+function nodigMet(x: StapbladInhoud, tk: HandleidingTeksten, schaal: 5 | 10 | 20 | undefined, kort = false): { uit: string[]; y: number } {
   const n = x.stap.nodig;
   const uit: string[] = [];
   const X = BLAD.marge;
@@ -156,38 +237,29 @@ function nodigMet(x: StapbladInhoud, tk: HandleidingTeksten, tekeningen: boolean
   uit.push(tekst(X + 2, y, tk.t("nodig.kop").toUpperCase(), 3.4, 'font-weight="bold" letter-spacing="0.3"'));
   y += 6;
   const regel = (t: string, grootte = 2.9, extra = "", in_ = 2) => {
-    for (const r of breek(t, BLAD.nodigB - in_ - 2, grootte)) {
+    for (const r of breekMaat(t, BLAD.nodigB - in_ - 2, grootte)) {
       uit.push(tekst(X + in_, y, r, grootte, extra));
       y += grootte * 1.35;
     }
   };
   if (n.karton.length) {
-    regel(tk.t("nodig.karton"), 2.9, 'font-weight="bold" fill="#555"');
-    // HT7 a (0.9.0; alleen de kaarten met `herzien`, G22): alle silhouetten van de kolom op één schaal
-    const nieuw = HERZIEN_085.includes(x.model.template);
-    const maten = n.karton.map((k) => k.maat.split(" × ").map((v) => Number(v.replace(",", "."))) as [number, number]);
-    const schaal = nieuw ? nodigSchaal(maten) : 5;
-    for (const [i, k] of n.karton.entries()) {
+    // PH-092-10 (V703): de kop zegt dat de schaal bij de tekeningetjes hoort; de voet noemt de schaal van de beelden
+    regel(schaal ? tk.t("nodig.kartonSchaal", { n: String(schaal) }) : tk.t("nodig.karton"), 2.9, 'font-weight="bold" fill="#555"');
+    for (const k of n.karton) {
       if (kort) regel(`${k.code}  ${k.aantal}×  ${maatTekst(tk, k.maat)}`, 2.9);
       else regel(`${k.code}  ${deelNaamVan(tk, x.template, k.code, k.naam.sleutel, x.stap.romp !== undefined)}  ${k.aantal}×  ${maatTekst(tk, k.maat)}`, 2.9);
       // H27.23, DI4, V314: een deel met een eigen dikte: de dikte op een eigen regel eronder ("3 mm dik"), zodat zij
       // niet over twee regels breekt
       if (k.dikte !== undefined) regel(tk.t("nodig.dikte", { d: tk.g(k.dikte) }), 2.9, 'data-dikte="1"', 6);
-      // SH4: een mini-tekening op een vaste schaal (1:5)
-      const [l, b] = maten[i]!.map((v) => v / schaal) as [number, number];
-      if (nieuw) {
-        // HT7 a: de ware verhouding; de hoogte wordt niet afgekapt
-        if (tekeningen && l > 0 && b > 0 && l <= BLAD.nodigB - 6) {
-          uit.push(`<rect x="${X + 4}" y="${n3(y - 1.5)}" width="${n3(l)}" height="${n3(b)}" fill="${KLEUR.karton}" stroke="#333" stroke-width="0.15" data-silhouet="${k.code}"/>`);
-          y += b + 1.5;
-        }
-      } else if (tekeningen && l > 0 && b > 0 && l <= BLAD.nodigB - 6) {
-        uit.push(`<rect x="${X + 4}" y="${n3(y - 1.5)}" width="${n3(l)}" height="${n3(Math.min(b, 14))}" fill="${KLEUR.karton}" stroke="#333" stroke-width="0.15"/>`);
-        y += Math.min(b, 14) + 1.5;
+      // SH4, HT7 a: een mini-tekening, alle silhouetten van de kolom op één schaal, in de ware verhouding (V703: bij elke kaart)
+      const [l, b] = kartonMaat(k.maat);
+      if (schaal && l > 0 && b > 0 && l / schaal <= BLAD.nodigB - 6) {
+        uit.push(silhouet(k, X + 4, y - 1.5, schaal));
+        y += b / schaal + 1.5;
       }
     }
     // SH4: schaalbalk van 50 mm op 1:5 (HT7 a, V250: altijd 10 mm op het papier: 50, 100 of 200 mm)
-    if (tekeningen) {
+    if (schaal) {
       uit.push(`<path d="M${X + 4} ${n3(y)} h10 M${X + 4} ${n3(y - 0.8)} v1.6 M${X + 14} ${n3(y - 0.8)} v1.6" stroke="#333" stroke-width="0.2"/>`);
       uit.push(tekst(X + 16, y + 1, `${schaal * 10} mm · 1:${schaal}`, 2.8, 'fill="#555"'));
       y += 5;
@@ -197,8 +269,14 @@ function nodigMet(x: StapbladInhoud, tk: HandleidingTeksten, tekeningen: boolean
     regel(tk.t(n.papier.every((p) => p.vouwkarton) ? "nodig.vouwkarton" : "nodig.papier"), 2.9, 'font-weight="bold" fill="#555"');
     for (const p of n.papier) {
       uit.push(`<circle cx="${X + 3.5}" cy="${n3(y - 1)}" r="1.5" fill="${p.kleur}" stroke="#555" stroke-width="0.15"/>`);
-      regel(`${p.naam}${p.codes.length ? ` · ${p.codes.join(", ")}` : ""}${p.maat ? ` · ${maatTekst(tk, p.maat)}` : ""}`, 2.9, "", 6.5);
+      // V701 (O-096-91): een strook van een scharnier met haar code (het snijvel) en haar naam (de zin)
+      regel(`${p.naam}${p.codes.length ? ` · ${p.codes.join(", ")}` : ""}${p.strook?.length ? ` · ${tk.t("nodig.strook", { naam: p.strook.join(", ") })}` : ""}${p.maat ? ` · ${maatTekst(tk, p.maat)}` : ""}`, 2.9, "", 6.5);
     }
+    y += 1.5;
+  }
+  if (n.onderdelen?.length) {
+    regel(tk.t("nodig.onderdelen"), 2.9, 'font-weight="bold" fill="#555"');
+    for (const h of n.onderdelen) regel(zinTekst(tk, h), 2.9);
     y += 1.5;
   }
   if (n.hulp.length) {
@@ -235,7 +313,7 @@ function nodigMet(x: StapbladInhoud, tk: HandleidingTeksten, tekeningen: boolean
     if (!n.drogen.sleutel.endsWith("Vulling")) uit.push(symboolSvg("drogen", X + 2, y - 1, 7, { actie: x.model.actiekleur, lijm: x.model.lijmkleur }));
     y += 1;
     const oud = y;
-    for (const r of breek(zinTekst(tk, n.drogen), BLAD.nodigB - 13, 2.9)) {
+    for (const r of breekMaat(zinTekst(tk, n.drogen), BLAD.nodigB - 13, 2.9)) {
       uit.push(tekst(X + 11, y, r, 2.9, 'font-style="italic"'));
       y += 2.9 * 1.35;
     }

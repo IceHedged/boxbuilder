@@ -1600,18 +1600,10 @@ export { BEKEND_IN_BEKLEEDSTAP };
  * op main; 0.8.8 had geen controle die het zag). Niet hersteld in 0.9.0 (G20); zie de tabel "Open" van het statusbestand.
  * Per ontwerp het aantal bevindingen dat bekend is: zij tellen apart (zoals BEKEND_IN_BEKLEEDSTAP) en mogen alleen
  * dalen. Meer bevindingen, een andere code of een ander ontwerp is rood.
+ * Hersteld in 0.9.7 (stap C1; V670): het vel is de strook om de drie andere wanden; de lijst is leeg (waren negen ontwerpen
+ * van de reeks van 0.8.6: 018@klein, 025, 075, 119, 139, 155, 161, 181 en 189@standaard, elk BC41 1).
  */
-export const BEKEND_090: Readonly<Record<string, Readonly<Record<string, number>>>> = {
-  "modulair-reeks086-018@klein": { BC41: 1 },
-  "modulair-reeks086-025@standaard": { BC41: 1 },
-  "modulair-reeks086-075@standaard": { BC41: 1 },
-  "modulair-reeks086-119@standaard": { BC41: 1 },
-  "modulair-reeks086-139@standaard": { BC41: 1 },
-  "modulair-reeks086-155@standaard": { BC41: 1 },
-  "modulair-reeks086-161@standaard": { BC41: 1 },
-  "modulair-reeks086-181@standaard": { BC41: 1 },
-  "modulair-reeks086-189@standaard": { BC41: 1 },
-};
+export const BEKEND_090: Readonly<Record<string, Readonly<Record<string, number>>>> = {};
 
 /**
  * V474 (0.9.5, stap E; akkoord "ja voorstel A", 21 december 2026): de uitzondering op V455. Een oude matrixreeks met een
@@ -1633,25 +1625,26 @@ export const HERSCHREVEN_095: Readonly<Record<string, { reden: string; hash: Mat
  * V148, HS23/BC37) zichtbaar maakt: twee maten in het snijbeeld van de inzet botsen. Per ontwerp het beeld en het
  * aantal; alleen die bevindingen tellen apart als "bekend" en mogen alleen dalen. Meer bevindingen, een ander beeld,
  * een andere code of een ander ontwerp is rood. Herstel: een latere ronde (tabel "Open", O-091-1).
+ * Hersteld in 0.9.7, stap C1 (O-091-1; V687): de lijst is leeg. modulair-svg-009@standaard (4 × BC39 in beeld 10b) had
+ * bij het begin van stap C1 al geen bevinding meer; modulair-svg-010@standaard (3 × BC39 in beeld 8b) heeft er 0 doordat
+ * een maat zonder vrije plek aan haar eigen kant naar de andere kant van het deel gaat.
  */
-export const BEKEND_091: Readonly<Record<string, { code: string; beeld: string; aantal: number }>> = {
-  "modulair-svg-009@standaard": { code: "BC39", beeld: "10b", aantal: 4 },
-  "modulair-svg-010@standaard": { code: "BC39", beeld: "8b", aantal: 3 },
-};
+export const BEKEND_091: Readonly<Record<string, { code: string; beeld: string; aantal: number }>> = {};
 
 /**
  * V313 (ronde 0.9.1, versie 0.9.2; besluit van de gebruiker bij STOP 2, 18 december 2026: "ja zo doen": de ontwerpen met
  * dik karton herstellen, de andere vastleggen als bekend): twee ontwerpen van de matrixgroep "materiaal" met een gebrek
  * dat al in 0.8.8 bestond en dat geen bestaand ontwerp raakte. Per ontwerp de code, de beelden en het aantal; alleen die
  * bevindingen tellen apart als "bekend" en mogen alleen dalen. Herstel: een latere ronde (tabel "Open", O-092-4).
- * - mat-034 (de maat groot): in "klaar, open" schuift de lade (60 % uit) in de wand van het deksel naast de doos.
- * - mat-007 (besluit van de gebruiker bij STOP 3, V313): een lade van 4 met een halve maan in de maat klein: de vouw (`vouw`,
- *   vouwreeks.ts) legt het vel t/2 voorbij de hoek; bij 4 mm vouwt de korte wand scheef. Ook met t = 4 voor de hele doos.
+ * - mat-034 (de maat groot; 1 × BC3 in beeld 31b): in "klaar, open" schoof de lade (60 % uit) in de wand van het deksel
+ *   naast de doos. Hersteld in 0.9.7, stap C1 (O-092-4 (b) met O-095-7; V664 draait V486 om): het deksel ligt 10 voorbij
+ *   elke open lade naar rechts. De rij is uit de lijst.
+ * - mat-007 (een lade van 4 met een halve maan in de maat klein; 12 × BC3) is hersteld in 0.9.7, stap C1 (O-092-4 (a), met
+ *   O-096-53; V680): het buitenvel van een lade met een halve maan vouwt nu in elke modulaire doos als strook met een los
+ *   bodemvel. De rij is uit de lijst.
+ * De lijst is leeg (HZ5n) en mag niet meer groeien.
  */
-export const BEKEND_092: Readonly<Record<string, { code: string; beelden: readonly string[]; aantal: number }>> = {
-  "modulair-mat-034@groot": { code: "BC3", beelden: ["31b"], aantal: 1 },
-  "modulair-mat-007@klein": { code: "BC3", beelden: ["12d", "12e", "12f", "12h", "12i", "12j"], aantal: 12 },
-};
+export const BEKEND_092: Readonly<Record<string, { code: string; beelden: readonly string[]; aantal: number }>> = {};
 
 /**
  * V376, V390 (ronde 0.9.3, versie 0.9.4; O5-1): wat BC2c ("BC2b per beeld") vindt in de ontwerpen van vóór 0.9.4 (de
@@ -1659,6 +1652,8 @@ export const BEKEND_092: Readonly<Record<string, { code: string; beelden: readon
  * van 0.9.3 (G22: de beelden veranderen niet); per ontwerp, stap en beeld in docs/0.9.4/o51-telling.md. Alleen die
  * bevindingen tellen apart als "bekend" en mogen alleen dalen. Meer bevindingen, een ander beeld of een ander ontwerp is
  * rood. De nullijnen en de matrixhashes worden niet herschreven: BC2c staat buiten `CONTROLES`.
+ * O-097-1 (0.9.7, stap C1; V693): de camera met zicht waar BC2c afgaat. De lijst is korter: 12 ontwerpen met 19 bevindingen
+ * (was 14 met 38). Wat blijft, is uit geen camera te zien (HZ5n: de lijst moet leeg; de vraag staat bij V693).
  */
 export const BEKEND_094_PAD = "tests/fixtures/0.9.4/bekend-094.json";
 export const BEKEND_094: Readonly<Record<string, { code: string; beelden: readonly string[]; aantal: number }>> = existsSync(BEKEND_094_PAD) ? (JSON.parse(readFileSync(BEKEND_094_PAD, "utf8")) as Record<string, { code: string; beelden: string[]; aantal: number }>) : {};

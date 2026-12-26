@@ -1,17 +1,19 @@
 // H27.31, LO1, V625 (0.9.6, stap F; GP3, BK4, H3): het front van een lade met een halve maan is een prisma. Het
 // buitenvel van de lade slaat om al zijn randen (de bovenrand, de twee koppen en de boog), maar `vlakIndexen` kent van een
-// prisma alleen de twee kappen: de randen bleven grijs in 3D en in "Klaar", alsof daar karton kaal blijft. Alleen de ladetoren gebruikt dit; een
-// gewone doos met zo'n lade houdt haar beeld (G22, O-096-56). Geen DOM.
+// prisma alleen de twee kappen: de randen bleven grijs in 3D en in "Klaar", alsof daar karton kaal blijft.
+// O-096-56 (0.9.7, stap C1; antwoord 8a; WS4): dit geldt voor elke modulaire doos met zo'n lade; eerst alleen voor de
+// ladetoren. Geen DOM.
 import type { Bekledingsvlak } from "../bekleding/vlakken";
 import type { Blok3D } from "../ruimte";
 import type { Ontwerp } from "../ontwerp";
 import { vlakkenVan } from "../zicht";
-import { BASIS } from "./basis";
 
-/** Een ladetoren, of een romp ervan als losse doos in de handleiding (RP5). */
+/**
+ * O-096-56 (0.9.7, stap C1; WS4, BK4): elke modulaire doos, ook een romp als losse doos in de handleiding (RP5). Een oude
+ * kaart heeft geen lade met een halve maan.
+ */
 export function metMaanRanden(o: Pick<Ontwerp, "modulair">): boolean {
-  const basis = o.modulair?.losUit ?? o.modulair?.basis;
-  return basis !== undefined && BASIS[basis].rompen === "twee";
+  return o.modulair !== undefined;
 }
 
 /** De randen (index uit `vlakkenVan`) van elk prisma waarvan dit vlak de randen bekleedt (`deel: "randen"`, H11.5), per blok. */

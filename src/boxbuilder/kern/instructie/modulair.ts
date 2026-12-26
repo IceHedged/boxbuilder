@@ -549,11 +549,16 @@ export function lussenBeelden(uit: Beelden, lussen: Blok3D[], rest: Blok3D[]): B
     // N40: lijm op de wand, onder de uiteinden (niet boven de rand)
     const contact = wand ? contactVlakken([lus], [wand], "alle", 0.5) : [];
     const m = middenVan([lus]);
+    // 27.33, HZ4, B-5 (0.9.7, stap C1; V660, V684, antwoord 8a): de lus staat in het lijmbeeld opgetild, recht boven haar
+    // plaats, aan het begin van haar pijl. Zij lag al op de wand en bedekte de lijm; nu ligt de arcering op de wand vrij
+    // (N40). Geen loep en geen nieuw teken. HM5: de afstand, met de lus 5 boven de rand van haar wand.
+    const optil = wand ? afstandVan([lus], [wand], OMHOOG) : 0;
+    const begin = verplaats([lus], maal(OMHOOG, optil));
     const a = uit.voeg({
       soort: "lijmen",
       zin: i === 0 ? zin("beeld.lusLijm", { l: g(LUS.lijm), wand: wand?.code ?? "" }) : zin("beeld.lusLijmVolgende", { l: g(LUS.lijm), wand: wand?.code ?? "" }),
       noemt: ["rolkort.lus"],
-      delen: [...delenVan(rest, (z) => (z === wand ? "gastheer" : "rest")), ...delenVan(lussen.slice(0, i), () => "rest"), ...delenVan([lus], () => "actie")],
+      delen: [...delenVan(rest, (z) => (z === wand ? "gastheer" : "rest")), ...delenVan(lussen.slice(0, i), () => "rest"), ...delenVan(begin, () => "actie")],
       // MH5 (blinde lezer): de tweede lus zit op de wand ertegenover; de bak heeft een halve slag om de staande as
       // gedraaid (de camera van KH4b). Bouwplan 0.8.6, MH9 (blinde lezer, punt 7): het symbool "halve slag", niet
       // "omdraaien" (dat is op de kop).
@@ -565,10 +570,20 @@ export function lussenBeelden(uit: Beelden, lussen: Blok3D[], rest: Blok3D[]): B
     a.actieNaam = { sleutel: "rolkort.lus" };
     a.lijm = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten.map((q): Vec3 => [q[0], Math.min(q[1], rand(lus)), q[2]]) }));
     a.doel = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index }));
-    // BT6: de handeling: het uiteinde op de wand (een pijl die op de lus eindigt, van binnen uit)
-    const naarWand: Vec3 = contact[0] ? maal(contact[0].normaal, -1) : OMLAAG;
-    const punt: Vec3 = [m[0], rand(lus) - LUS.lijm / 2, m[2]];
-    a.pijlen.push({ soort: "recht", van: plus(punt, maal(naarWand, -1)), naar: punt, vast: "eind" });
+    if (optil > 0) {
+      // BT6, BT6a (B-5, V660): de handeling: de lus recht omlaag naar de lijm op de wand; de pijl begint aan de lus
+      a.beweging = { actie: [lus.id], richting: OMLAAG, afstand: optil, begin: middenVan(begin), eind: m };
+      const vp = voorPunt(begin, OMLAAG);
+      a.pijlen.push({ soort: "recht", van: vp, naar: plus(vp, OMLAAG), vast: "begin" });
+      // SH3, V637 (2): de loep van dit beeld (zij was er al: de lus is een klein detail) blijft op de plaats van de lijm
+      // staan, met de maat van 15: daar is nu de arcering te zien, met het uiteinde van de lus erboven
+      a.loepMidden = [m[0], rand(lus) - LUS.lijm / 2, m[2]];
+    } else {
+      // BT6: zonder wand in het beeld: het uiteinde op de wand (een pijl die op de lus eindigt, van binnen uit)
+      const naarWand: Vec3 = contact[0] ? maal(contact[0].normaal, -1) : OMLAAG;
+      const punt: Vec3 = [m[0], rand(lus) - LUS.lijm / 2, m[2]];
+      a.pijlen.push({ soort: "recht", van: plus(punt, maal(naarWand, -1)), naar: punt, vast: "eind" });
+    }
     a.maten.push({ van: [m[0], rand(lus) - LUS.lijm, m[2]], naar: [m[0], rand(lus), m[2]], waarde: LUS.lijm, naam: "l", hoofd: true });
   });
   const eerste = lussen[0]!;

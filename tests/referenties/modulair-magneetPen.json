@@ -393,7 +393,7 @@
     {
      "id": "2b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van B1 en B2 en zet ze tegen A.",
+     "zin": "Lijm de zijranden van B1 en B2 en zet ze tegen de rand van A.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -738,7 +738,7 @@
     {
      "id": "7a",
      "soort": "snijden",
-     "zin": "Snijd 4 sneden van 6 mm in B, 10 mm uit elkaar.",
+     "zin": "Snijd 4 sneden van 7 mm in B, 10 mm uit elkaar.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1083,7 +1083,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "6fb81c96efe3b5aa",
+  "hash": "c94c09255ca6b063",
   "stappen": 12,
   "beelden": 52,
   "fouten": []

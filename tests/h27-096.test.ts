@@ -45,7 +45,11 @@ describe("27.31 en 27.32: opbouw, stand 0.9.6, besluiten en G25", () => {
   const plan = readFileSync("docs/Bound – bouwplan 0.9 (bewaarde functies in zeven rondes).md", "utf8");
   const tussen = (van: string, tot: string) => heel.slice(heel.indexOf(van), heel.indexOf(tot, heel.indexOf(van) + van.length));
   const h2731 = tussen("### 27.31 Nieuwe vormen", "### 27.32");
-  const h2732 = tussen("### 27.32 Besluiten 0.9.6", "## 28. Magneetsluiting");
+  // 0.9.7, stap B: 27.32 eindigt bij "### 27.33" (was: bij "## 28. Magneetsluiting"). Na 27.32 staan nu 27.33 en 27.34 van
+  // ronde 0.9.6 (versie 0.9.7); zij hebben hun eigen test (tests/h27-097.test.ts). Elke controle hieronder blijft voor
+  // 27.31 en 27.32 gelijk; wat hier voor "tot hoofdstuk 28" gold (geen karkas of korpus, geen concept-koppen, G25), eist
+  // tests/h27-097.test.ts ook van 27.33 en 27.34.
+  const h2732 = tussen("### 27.32 Besluiten 0.9.6", "### 27.33");
   const stand = heel.split(/\r?\n/).find((r) => r.startsWith("**Stand 0.9.6**")) ?? "";
   const rij = (deel: string, c: string) => deel.split(/\r?\n/).find((r) => r.startsWith(`| ${c} |`)) ?? "";
   const tel = (bron: string, v: string) => [...bron.matchAll(new RegExp(`(?<![A-Za-z0-9])${v}\\d`, "g"))].length;
@@ -53,7 +57,8 @@ describe("27.31 en 27.32: opbouw, stand 0.9.6, besluiten en G25", () => {
   const besluiten = [...h2732.matchAll(/^\| V(\d+) \|/gm)].map((m) => Number(m[1]));
 
   it("de koppen staan na 27.30 en vóór hoofdstuk 28, in volgorde", () => {
-    const plek = ["### 27.30 Besluiten 0.9.5", "### 27.31 Nieuwe vormen: toren, zwenkniveaus, ladetoren, eigen modules en sierkeuzes (vanaf 0.9.6)", "### 27.32 Besluiten 0.9.6", "## 28. Magneetsluiting"].map((k) => heel.indexOf(k));
+    const plek = ["### 27.30 Besluiten 0.9.5", "### 27.31 Nieuwe vormen: toren, zwenkniveaus, ladetoren, eigen modules en sierkeuzes (vanaf 0.9.6)", "### 27.32 Besluiten 0.9.6", "### 27.33 Omzetten en herzien (vanaf 0.9.7)", "### 27.34 Besluiten 0.9.7", "## 28. Magneetsluiting"].map((k) => heel.indexOf(k));
+    // 0.9.7, stap B: 27.33 en 27.34 staan erbij, na 27.32 en vóór hoofdstuk 28 (er is een kop bij gekomen, geen weg)
     for (const x of plek) expect(x).toBeGreaterThan(0);
     expect([...plek].sort((a, b) => a - b)).toEqual(plek);
     expect(h2731).toContain("**Voorstel 0.9.6**");
@@ -95,8 +100,15 @@ describe("27.31 en 27.32: opbouw, stand 0.9.6, besluiten en G25", () => {
       expect(r, `V${n}`).toMatch(/^\| V\d+ \| Stap [B-I]; (akkoord bij STOP [123]|herstel na het nakijken van V627–V631)[.;]/);
       expect(r.split("|").length, `V${n}`).toBe(6);
     }
-    const alle = [...heel.matchAll(/\| V(\d+) \|/g)].map((m) => Number(m[1]));
+    // 0.9.7, stap B: de besluiten van ronde 0.9.6 (27.34) gaan door op V639. Het hoogste nummer van het document tot
+    // "### 27.33" is dat van 27.32, en 27.34 begint op het nummer erna (zoals tests/h27-095.test.ts bij V513 en V514).
+    // Dat het hoogste nummer van het hele document het laatste van 27.34 is, eist tests/h27-097.test.ts.
+    const alle = [...heel.slice(0, heel.indexOf("### 27.33")).matchAll(/\| V(\d+) \|/g)].map((m) => Number(m[1]));
+    expect(heel.indexOf("### 27.33")).toBeGreaterThan(heel.indexOf("### 27.32 Besluiten 0.9.6"));
     expect(Math.max(...alle)).toBe(besluiten[besluiten.length - 1]);
+    const later = [...heel.slice(heel.indexOf("### 27.34 Besluiten 0.9.7"), heel.indexOf("## 28. Magneetsluiting")).matchAll(/\| V(\d+) \|/g)].map((m) => Number(m[1]));
+    expect(Math.min(...later)).toBe(besluiten[besluiten.length - 1]! + 1);
+    expect([...heel.slice(heel.indexOf("### 27.33"), heel.indexOf("### 27.34 Besluiten 0.9.7")).matchAll(/\| V(\d+) \|/g)]).toEqual([]);
     expect([...h2731.matchAll(/^\| V\d+ \|/gm)]).toEqual([]);
   });
   // Stap I: na het akkoord bij STOP 3 ("Alles akkoord op a", 25 december 2026) heeft elk besluit van de ronde zijn akkoord
@@ -2333,7 +2345,9 @@ describe("27.32: de besluiten V611–V619 (stap F; akkoord bij STOP 2)", () => {
     expect(inleiding).toContain('STOP 2 (25 december 2026): "1a 2b 3a 4a 5b 6a 7b 8a 9a 10a 11a 12a". Met antwoord 11a zijn V548–V582, V585–V620, V622, V624–V626 en de uitwerking van V623 akkoord');
     for (const w of ["2b (geen frontplaat in de ladetoren: V627; vervangt V623 (4))", "5b (", "V630", "7b (", "V631"]) expect(inleiding, w).toContain(w);
     // geen gat: V627 … V638 volgen op V626 en zijn de laatste rijen van 27.32 (V638: stap H)
-    const nrs = [...h2732.slice(0, h2732.indexOf("## 28. Magneetsluiting")).matchAll(/^\| V(\d+) \|/gm)].map((m) => Number(m[1]));
+    // 0.9.7, stap B: 27.32 eindigt bij "### 27.33" (was "## 28. Magneetsluiting"): de laatste rijen van 27.32 zijn V626–V638;
+    // V639 en verder staan in 27.34 (tests/h27-097.test.ts)
+    const nrs = [...h2732.slice(0, h2732.indexOf("### 27.33")).matchAll(/^\| V(\d+) \|/gm)].map((m) => Number(m[1]));
     expect(nrs.slice(-13)).toEqual([626, 627, 628, 629, 630, 631, 632, 633, 634, 635, 636, 637, 638]);
     expect(standG()).toContain("(V514–V638;");
     expect(standG()).toContain("V638 uit stap H: het herstel na de controle van elke pagina;");

@@ -12,10 +12,15 @@ import {
   bouwKruis,
   bouwStrook,
   bouwStukPerStuk,
+  hoekKnip,
+  NADEN,
+  naarXY,
   normaliseer,
+  spiegel as spiegelUV,
   STROOK_OVERLAP,
   STROOK_OVERMAAT,
   OVERMAAT,
+  zijprofiel,
   zonderDubbel,
   type Arm,
   type Laag,
@@ -49,7 +54,7 @@ export function strookRondom(
   Lo: number,
   Wo: number,
   m: Maat,
-  opties: { wanden?: Wandmaten; onder?: "omslag" | "verborgen"; openingen?: Opening[] } = {},
+  opties: { wanden?: Wandmaten; onder?: "omslag" | "verborgen"; openingen?: Opening[]; naadVast?: boolean } = {},
 ): Uitslagdeel[] {
   const onder = opties.onder ?? "omslag";
   // LK1, BK1 (0.9.5, herstel na de controle van stap G; V488): ontbreekt een wand helemaal (`weg`: de opening van een
@@ -62,7 +67,15 @@ export function strookRondom(
 
   const alle = opties.wanden ?? [Lo, Wo, Lo, Wo];
   const rondom = ["achter", "rechts", "voor", "links"] as const;
-  const kanten = wegOp ? [1, 2, 3].map((k) => rondom[(rondom.indexOf(wegOp.wand) + k) % 4]!) : rondom;
+  // PH-095-3 (0.9.7, stap C1; V662, V677; H2, V505): de overlap van 5 gaat om de hoek van de naad op de laatste wand van de
+  // strook. Begint daar binnen 5 van de hoek een opening (een volle opening: de kop van de wand is t breed), dan hing de
+  // overlap in de opening. De naad gaat dan naar een hoek waar dat niet zo is: eerst achter-rechts, dan voor-links, dan
+  // voor-rechts; de maat van het vel blijft. Heeft elke hoek zo'n opening, dan is de overlap t breed (de kop van de wand).
+  // `naadVast`: het vel wordt daarna op de hoek met een scharnier geknipt (V597) en heeft dan geen overlap.
+  const inOverlap = (w: Opening["wand"]) => openingen.some((op) => op.wand === w && (op.x0 === undefined ? m.t : op.x0) < STROOK_OVERLAP - 1e-6);
+  const begin = wegOp || opties.naadVast ? 0 : [0, 1, 3, 2].find((k) => !inOverlap(rondom[(k + 3) % 4]!));
+  const overlap = begin === undefined ? Math.min(STROOK_OVERLAP, m.t) : STROOK_OVERLAP;
+  const kanten = wegOp ? [1, 2, 3].map((k) => rondom[(rondom.indexOf(wegOp.wand) + k) % 4]!) : rondom.map((_, k) => rondom[(k + (begin ?? 0)) % 4]!);
   // (een lange wand B loopt over de koppen van de wanden C: ontbreekt B, dan is het vel op beide wanden C t korter)
   const korter = wegOp && (wegOp.wand === "voor" || wegOp.wand === "achter") ? m.t : 0;
   const wanden = kanten.map((k, i) => alle[rondom.indexOf(k)]! - (i !== 1 ? korter : 0));
@@ -71,7 +84,7 @@ export function strookRondom(
   const rib = rand + Ho; // onderrib
   const eind = onder === "omslag" ? rib + o : rib + OVERMAAT;
   const ribben: number[] = [];
-  let x = wegOp ? rand : STROOK_OVERLAP;
+  let x = wegOp ? rand : overlap;
   for (const w of wanden) {
     ribben.push(x);
     x += w;
@@ -151,21 +164,36 @@ export function strookRondom(
   // De opening loopt tussen de zijwanden (t van elke hoek) en begint aan de onderrand (z0 = 0).
   // H30, MD15: x0 … x1 vanaf de linkerrand van de wand, van buiten gezien. De strook loopt van de naad achter-links over
   // achter, rechts, voor en links: van buiten gezien van rechts naar links. De linkerrand ligt dus aan het eind van de wand.
-  const inkepingen = openingen
+  const aanOnderrand = openingen
     .filter((op) => op.z0 === 0 && !op.boog)
     .map((op) => {
       const i = WAND[op.wand];
       const deel = op.x0 !== undefined && op.x1 !== undefined;
-      const xa = deel ? opStrook(i, op.x1!) : ribben[i]! + t;
-      const xb = deel ? opStrook(i, op.x0!) : ribben[i]! + wanden[i]! - t;
+      return { op, i, xa: deel ? opStrook(i, op.x1!) : ribben[i]! + t, xb: deel ? opStrook(i, op.x0!) : ribben[i]! + wanden[i]! - t };
+    });
+  // PH-095-6 (0.9.7, stap C1; V662, V676; BK1): de zijomslag is niet breder dan de stijl naast de opening, van binnen gezien
+  // (het stuk wand tot de volgende opening, of tot de binnenkant van de wand om de hoek: t minder): o, of die breedte als zij
+  // smaller is. Is er geen stijl (een volle opening: alleen de kop van de wand ernaast, t), dan gaat de omslag zoals altijd
+  // om die kop op de wand ernaast (V53) en blijft hij o.
+  const zijomslag = (stijl: number, aanHoek: boolean) => (stijl > t + 1e-6 ? Math.min(o, stijl - (aanHoek ? t : 0)) : o);
+  const inkepingen = aanOnderrand
+    .map(({ op, i, xa, xb }) => {
       const boven = rib - op.z1; // bovenrand van de opening
+      const buren = aanOnderrand.filter((x) => x.i === i && x.op !== op);
+      const [links, rechts] = [buren.filter((x) => x.xb <= xa + 1e-6).map((x) => x.xb), buren.filter((x) => x.xa >= xb - 1e-6).map((x) => x.xa)];
+      // (om drie wanden: aan het begin en het eind van de strook staat geen wand om de hoek, daar is de kop van de wand)
+      const wa = zijomslag(xa - Math.max(ribben[i]!, ...links), links.length === 0 && !(wegOp && i === 0));
+      const wb = zijomslag(Math.min(ribben[i]! + wanden[i]!, ...rechts) - xb, rechts.length === 0 && !(wegOp && i === wanden.length - 1));
       vouwlijnen.push(
         { van: { x: xa, y: boven }, naar: { x: xb, y: boven } },
         { van: { x: xa, y: boven }, naar: { x: xa, y: rib } },
         { van: { x: xb, y: boven }, naar: { x: xb, y: rib } },
       );
-      sneden.push({ van: { x: xa + o, y: boven + o }, naar: { x: xa, y: boven } }, { van: { x: xb - o, y: boven + o }, naar: { x: xb, y: boven } });
-      return { x0: xa + o, x1: xb - o, y: boven + o };
+      sneden.push({ van: { x: xa + wa, y: boven + wa }, naar: { x: xa, y: boven } }, { van: { x: xb - wb, y: boven + wb }, naar: { x: xb, y: boven } });
+      // PH-095-6 (V676; LK1): binnen ligt bodem A tegen de wand: voorbij de dikte van de rand (t) stopt de zijomslag t boven
+      // de onderrib. Alleen met een omslag onder (dan heeft de bak een bodem A tussen de wanden) en een opening die hoger is
+      const vrij = onder === "omslag" && op.z1 > o + t + 1e-6;
+      return { x0: xa + o, x1: xb - o, y: boven + o, xa, xb, wa, wb, boven, vrij };
     })
     .sort((a, b) => b.x0 - a.x0);
 
@@ -225,8 +253,19 @@ export function strookRondom(
       if (!(ink.x1 <= van && ink.x0 >= tot)) continue;
       // LC4 (bouwplan 0.8.6): met een omslag onder valt ook de hoek onder elke zij-omslag weg (o × o): hij zit aan de
       // zij-omslag (de opening in) én aan de omslag onder (onder de bodem) en kan niet gevouwen worden
-      if (onder === "omslag") contour.push({ x: ink.x1 + o, y: eind }, { x: ink.x1 + o, y: rib }, { x: ink.x1, y: rib }, { x: ink.x1, y: ink.y }, { x: ink.x0, y: ink.y }, { x: ink.x0, y: rib }, { x: ink.x0 - o, y: rib }, { x: ink.x0 - o, y: eind });
-      else contour.push({ x: ink.x1, y: eind }, { x: ink.x1, y: ink.y }, { x: ink.x0, y: ink.y }, { x: ink.x0, y: eind });
+      // PH-095-6 (V676): de zijomslag is `wb` (rechts) en `wa` (links) breed; het verstek boven loopt van de rand van de
+      // zijomslag door tot de bovenste omslag (o); onder de inkeping van t waar de bodem ligt (`vrij`)
+      const { xa, xb, wa, wb, boven } = ink;
+      const rechts = wb < o - 1e-6 ? [{ x: xb - wb, y: boven + wb }] : [];
+      const links_ = wa < o - 1e-6 ? [{ x: xa + wa, y: boven + wa }] : [];
+      const voet = (rand: number, w: number, naarBinnen: 1 | -1): Punt[] => {
+        const buiten = { x: rand + naarBinnen * w, y: rib - t };
+        const trap = [{ x: rand + naarBinnen * t, y: rib }, { x: rand + naarBinnen * t, y: rib - t }, buiten];
+        const p = ink.vrij && w > t + 1e-6 ? trap : [{ x: rand + naarBinnen * w, y: rib }];
+        return naarBinnen === -1 ? p : [...p].reverse();
+      };
+      if (onder === "omslag") contour.push({ x: xb, y: eind }, { x: xb, y: rib }, ...voet(xb, wb, -1), ...rechts, { x: ink.x1, y: ink.y }, { x: ink.x0, y: ink.y }, ...links_, ...voet(xa, wa, 1), { x: xa, y: rib }, { x: xa, y: eind });
+      else contour.push({ x: xb - wb, y: eind }, ...rechts, { x: ink.x1, y: ink.y }, { x: ink.x0, y: ink.y }, ...links_, { x: xa + wa, y: eind });
     }
   };
   let vorige = lengte;
@@ -241,6 +280,10 @@ export function strookRondom(
   }
   uitsparing(vorige, 0);
   contour.push(links);
+  // O-096-31 (0.9.7, stap C1; V662, V671): geen driehoekje snijafval onder een hoek naast een opening. Alleen bij de strook om
+  // drie wanden (zij vouwt als een strook). De strook om vier wanden houdt haar omtrek: zij vouwt als kruis, en met de andere
+  // omtrek vouwde in één ontwerp van de matrix een paneel zonder vouwlijn (BC41) en steeg BC2b in drie (gemeten in stap C1)
+  if (onder === "omslag" && wegOp) zonderSnijafval(contour, eind);
   if (wegOp) contour.push({ x: x0, y: rib }, { x: x0 - t, y: rib }, { x: x0 - t, y: rib - t });
   const strook = normaliseer({
     naam: "strook",
@@ -254,13 +297,15 @@ export function strookRondom(
     ...(wegOp ? { drieWanden: wegOp.wand } : {}),
     // (V133, voorlopig: een opening tot de bovenrand, HS4, telt niet: daar heeft de strook geen omslag boven de opening)
     ...(inkepingen.length ? { volleOpening: openingen.filter((op) => op.z0 === 0 && !op.boog && op.z1 < Ho - 1e-6).map((op) => op.wand) } : {}),
+    // (PH-095-3, V677: de wanden van links naar rechts op het vel, als de strook niet bij de achterwand begint)
+    ...(begin ? { wandVolgorde: [...kanten] } : {}),
     flappen: wegOp ? [] : [
       {
-        naad: "achter-links",
+        naad: NADEN[begin ?? 0]!,
         vorm: [
           { x: 0, y: rand },
-          { x: STROOK_OVERLAP, y: rand },
-          { x: STROOK_OVERLAP, y: rib },
+          { x: overlap, y: rand },
+          { x: overlap, y: rib },
           { x: 0, y: rib },
         ],
       },
@@ -272,8 +317,63 @@ export function strookRondom(
   // H2: losse bodem 1 mm kleiner rondom, op de grootste maat (F5)
   // LK1 (slot van stap G, controle E): ontbreekt een wand (`weg`), dan ligt de bodem A daar bloot, zonder de dikte van die
   // wand: het bodemvel is aan die kant t korter (1 kleiner dan de onderkant, rondom)
-  const [kL, kW] = wegOp ? (wegOp.wand === "voor" || wegOp.wand === "achter" ? [0, t] : [t, 0]) : [0, 0];
-  return [strook, bouwBodem(laag, "strook", Math.max(alle[0], alle[2]) - kL, Math.max(alle[1], alle[3]) - kW)];
+  // PH-095-4 (0.9.7, stap C1; V662, V674; H2, V508): ook bij een volle opening aan de onderrand met een strook erboven (een
+  // lade op niveau 1) ligt de rand van bodem A t achter de buitenkant: het bodemvel is aan die kant t korter, zodat het ook
+  // daar 1 binnen de rand ligt. Per wand met zo'n opening één keer (ook aan twee kanten tegenover elkaar).
+  const open = new Set([...(wegOp ? [wegOp.wand] : []), ...openingen.filter((op) => op.z0 === 0 && !op.boog && op.x0 === undefined && op.x1 === undefined).map((op) => op.wand)]);
+  const telt = (...ws: Opening["wand"][]) => ws.filter((w) => open.has(w)).length * t;
+  const [kL, kW] = [telt("links", "rechts"), telt("voor", "achter")];
+  const bodem = bouwBodem(laag, "strook", Math.max(alle[0], alle[2]) - kL, Math.max(alle[1], alle[3]) - kW);
+  return [strook, wegOp ? metOmslagOmRand(bodem, wegOp.wand, t, o) : bodem];
+}
+
+/**
+ * O-096-52 met O-095-27 (0.9.7, stap C1; V662, V675; LK1, V499): ontbreekt een wand helemaal, dan ligt de rand van bodem A in
+ * de opening. Het bodemvel krijgt aan die kant een omslag: van 1 binnen de rand tot de rand, om de rand (t) en o op de
+ * bovenkant van A. De omslag is zo breed als de rand van A (tussen de wanden: t − 1 smaller dan het vel aan elke kant, want
+ * het vel ligt 1 binnen de buitenkant en de wanden zijn t dik). Het vel ligt met x langs de lengte en y langs de breedte:
+ * de omslag zit aan de zijde van de wand die ontbreekt (achter = y 0, voor = y max, links = x 0, rechts = x max).
+ */
+function metOmslagOmRand(bodem: Uitslagdeel, wand: Opening["wand"], t: number, o: number): Uitslagdeel {
+  const [b, h] = [Math.max(...bodem.contour.map((q) => q.x)), Math.max(...bodem.contour.map((q) => q.y))];
+  const langsX = wand === "voor" || wand === "achter";
+  // (in eigen assen: u langs de rand, v van het vel af naar buiten; de rand van het vel ligt op v = 0)
+  const [lang, diep] = langsX ? [b, h] : [h, b];
+  const in_ = Math.max(0, t - 1);
+  const [rand, bovenkant, eind] = [1, 1 + t, 1 + t + o];
+  const punt = (u: number, v: number): Punt => {
+    const d = wand === "voor" || wand === "rechts" ? diep + v : -v;
+    return langsX ? { x: u, y: d } : { x: d, y: u };
+  };
+  const omtrek = [punt(0, -diep), punt(0, 0), punt(in_, 0), punt(in_, eind), punt(lang - in_, eind), punt(lang - in_, 0), punt(lang, 0), punt(lang, -diep)];
+  return normaliseer({
+    ...bodem,
+    contour: omtrek,
+    // H6, R2: alleen de eerste vouw (de onderrand van A) is een vouwlijn; de vouw t verder (de bovenrand) is een hulpvouw
+    vouwlijnen: [{ van: punt(in_, rand), naar: punt(lang - in_, rand) }],
+    hulpvouwen: [{ van: punt(in_, bovenkant), naar: punt(lang - in_, bovenkant) }],
+    omslagOmRand: wand,
+  });
+}
+
+/**
+ * O-096-31 (0.9.7, stap C1; V662, V671; H3, LC4): begint of eindigt een opening aan de onderrand dichter dan o − t bij een hoek
+ * (een opening over de hele wand: t van de hoek), dan is de omslag onder daar smaller dan het verstek van de hoek. De omtrek
+ * liep dan langs de onderrand terug, over het verstek heen, en hield een driehoekje over dat nergens aan vastzit: snijafval
+ * (V594). Het verstek stopt nu op de rand van de opening. De maat van het vel blijft; alleen de omtrek verandert.
+ * `contour` loopt onder van rechts naar links; hij wordt ter plekke aangepast.
+ */
+function zonderSnijafval(contour: Punt[], eind: number): void {
+  const op = (q: Punt | undefined): q is Punt => !!q && Math.abs(q.y - eind) < 1e-9;
+  for (let i = 1; i + 2 < contour.length; i++) {
+    const [voor, p, q, na] = [contour[i - 1]!, contour[i]!, contour[i + 1]!, contour[i + 2]!];
+    // (twee punten op de onderrand, het tweede rechts van het eerste: de omtrek loopt daar terug)
+    if (!op(p) || !op(q) || q.x <= p.x + 1e-9) continue;
+    // rechts van de hoek: van de rand van de opening (recht omlaag) terug naar het begin van het verstek
+    if (Math.abs(voor.x - p.x) < 1e-9 && na.x < p.x && na.y < eind) contour.splice(i, 2, { x: p.x, y: na.y + ((eind - na.y) * (p.x - na.x)) / (q.x - na.x) });
+    // links van de hoek: van het eind van het verstek terug naar de rand van de volgende opening (recht omhoog)
+    else if (Math.abs(na.x - q.x) < 1e-9 && voor.x > q.x && voor.y < eind) contour.splice(i, 2, { x: q.x, y: voor.y + ((eind - voor.y) * (voor.x - q.x)) / (voor.x - p.x) });
+  }
 }
 
 /** De helft van een veelhoek met x tussen `van` en `tot` (een verticale knip). */
@@ -459,6 +559,19 @@ export const RAND_SCHARNIER = 2;
  */
 export const armTotScharnier = (Hi: number): number => Hi - RAND_SCHARNIER;
 
+/**
+ * BV3, O-096-50 (0.9.7, stap C1; V662, V679): een lage lade met een lusje. De einden van het lusje liggen op de binnenkant van
+ * de voorwand, op de omslag van het buitenvel; de gewone arm (Hi − o + 2, of geen arm) dekt het bovenste eind niet. Dan loopt
+ * de arm op de voorwand door tot 2 van de rand (Hi − 2, zoals V625). `tot` = zo hoog boven de ladebodem ligt het bovenste eind.
+ * H15.3, V682: is die arm lager dan 3 (Hi < 5), dan komt hij er niet.
+ */
+export function ladeArmTotRand(Hi: number, o: number, tot: number | undefined): boolean {
+  if (tot === undefined) return false;
+  const arm = binnenKruisMetArmen(Hi, o) ? Hi - o + 2 : 0;
+  // H15.3, V682: een arm lager dan 3 wordt niet gemaakt (zoals de gewone armen): een lade met Hi < 5 houdt haar bodemvel
+  return tot > arm + 1e-9 && armTotScharnier(Hi) > arm + 1e-9 && armTotScharnier(Hi) >= ARM_MINIMUM;
+}
+
 /** H2 punt 5, LC4: een kant van het binnenkruis (een arm). */
 export type ArmKant = "achter" | "voor" | "links" | "rechts";
 
@@ -467,6 +580,8 @@ export type ArmKant = "achter" | "voor" | "links" | "rechts";
  * armen met zijflap, geen omslag. H2 punt 5: zonder arm aan de open kant (dekselbak O3).
  * 27.31, LO1, V625 (0.9.6): `totScharnier` = de korte wanden met linnen langs hun open rand (geen omslag, N54): die arm
  * loopt over het linnen door tot `RAND_SCHARNIER` van die rand (`armTotScharnier`).
+ * O-096-50 (0.9.7, V679): ook de arm "voor" van een lage lade met een lusje. Een lange arm (achter, voor) houdt zijn zijflappen
+ * op de gewone hoogte (zij liggen onder de korte armen); het stuk erboven is recht.
  */
 export function binnenKruis(
   laag: Laag,
@@ -477,7 +592,7 @@ export function binnenKruis(
   f: number,
   zonderArm?: ArmKant | readonly ArmKant[],
   snede?: { openingen: readonly Opening[]; t: number },
-  totScharnier?: readonly ("links" | "rechts")[],
+  totScharnier?: readonly ArmKant[],
 ): Uitslagdeel {
   // H15.3 (besluit 2 december 2026): arm lager dan 3 → alleen de bodem; de omslag van het buitenvel dekt de wand
   if (!binnenKruisMetArmen(Hi, o)) {
@@ -506,6 +621,14 @@ export function binnenKruis(
   ];
   // LO1, V625: de maat van een arm: de arm op een wand met het scharnier is langer (die arm heeft geen zijflap)
   const mVan = (a: { kant: ArmKant }): Maat => (totScharnier?.some((k) => k === a.kant) ? { ...m, Ho: armTotScharnier(Hi) } : m);
+  // O-096-50, V679: een lange arm met een zijflap: de flap houdt de gewone hoogte, het stuk tot 2 van de rand is recht
+  const omtrekVan = (a: (typeof alle)[number]): Punt[] => {
+    const lang = mVan(a);
+    if (lang === m || (!a.flapLinks && !a.flapRechts) || lang.Ho <= m.Ho) return armOmtrek(a, lang);
+    const zij = (flap: boolean): [number, number][] => [...zijprofiel(m, flap, 0).slice(0, -1), [0, lang.Ho]];
+    return [...zij(a.flapLinks !== undefined), ...spiegelUV(a.w, zij(a.flapRechts !== undefined)).reverse()].map((q) => naarXY(a, q));
+  };
+  const metFlap = (a: (typeof alle)[number]): Maat => (a.flapLinks || a.flapRechts ? m : mVan(a));
   // de volgorde begint na de open kant (H2 punt 5: dekselbak O3 zonder arm achter: rechts, voor, links)
   const i0 = alle.findIndex((a) => open.has(a.kant));
   const armen = [1, 2, 3, 4].map((k) => alle[(i0 + k) % 4]!).filter((a) => !open.has(a.kant));
@@ -523,14 +646,14 @@ export function binnenKruis(
     contour: zonderDubbel(
       [1, 2, 3, 4].flatMap((k) => {
         const i = (i0 + k) % 4;
-        if (!open.has(alle[i]!.kant)) return armOmtrek(alle[i]!, mVan(alle[i]!));
+        if (!open.has(alle[i]!.kant)) return omtrekVan(alle[i]!);
         return open.has(alle[(i + 1) % 4]!.kant) ? [hoeken[(i + 1) % 4]!] : [];
       }),
     ),
-    vouwlijnen: [...armen.map(ribVan), ...armen.flatMap((a) => armVouwen(a, mVan(a)))],
-    hulpvouwen: armen.flatMap((a) => armHulpvouwen(a, mVan(a))),
+    vouwlijnen: [...armen.map(ribVan), ...armen.flatMap((a) => armVouwen(a, metFlap(a)))],
+    hulpvouwen: armen.flatMap((a) => armHulpvouwen(a, metFlap(a))),
     naDrogenSnijden: sneden,
-    flappen: armen.flatMap((a) => armFlappen(a, mVan(a))),
+    flappen: armen.flatMap((a) => armFlappen(a, metFlap(a))),
     looprichting: "y",
     // HS5 (bouwplan 0.8.7, V95): het vel begint op de bodem. Zonder arm aan een kant ligt het midden van het vel niet
     // meer in de bodem als een arm langer is dan de halve bodem (een smalle, hoge bak): de uitslag noemt de bodem.
@@ -753,7 +876,7 @@ export function legplankPapier(laag: Laag, lengte: number, diepte: number, t: nu
  * Plaat met omslag rondom en hoeken van 45° (H3, buitenhoek bol: punt t buiten het hoekpunt van de plaat).
  * BK2: frontplaat, omslag 12; BK3: vrije plaat, omslag 15.
  */
-export function plaatMetOmslag(laag: Laag, naam: string, lengte: number, breedte: number, omslag: number, t: number, zonder?: "links" | "rechts" | "onder" | "boven"): Uitslagdeel {
+export function plaatMetOmslag(laag: Laag, naam: string, lengte: number, breedte: number, omslag: number, t: number, zonder?: "links" | "rechts" | "onder" | "boven", hoekmarge?: number): Uitslagdeel {
   // H27.25, VL1: de valklep: de scharnierrand onder (y = 0) of boven: het vel van links of rechts, gespiegeld om x = y
   if (zonder === "onder" || zonder === "boven") {
     const d = plaatZonderOmslag(laag, naam, breedte, lengte, omslag, t, zonder === "onder" ? "links" : "rechts");
@@ -763,7 +886,8 @@ export function plaatMetOmslag(laag: Laag, naam: string, lengte: number, breedte
   if (zonder) return plaatZonderOmslag(laag, naam, lengte, breedte, omslag, t, zonder);
   const B = lengte + 2 * omslag;
   const H = breedte + 2 * omslag;
-  const k = Math.max(0, 2 * (omslag - t));
+  // N10, V669 (0.9.7, O-096-72): met een hoekmarge ligt de knip zoveel (haaks) van de hoek van de plaat; zonder: t × √2
+  const k = hoekmarge === undefined ? Math.max(0, 2 * (omslag - t)) : hoekKnip(omslag, hoekmarge);
   const contour: Punt[] = [
     { x: k, y: 0 }, { x: B - k, y: 0 },
     { x: B, y: k }, { x: B, y: H - k },

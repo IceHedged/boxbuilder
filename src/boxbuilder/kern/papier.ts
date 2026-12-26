@@ -247,6 +247,8 @@ export function bakOpties(laag: LaagId, blok: { lengte: number; breedte: number;
               ...(b.wanden ? { wanden: b.wanden } : {}),
               ...(b.onder ? { onder: b.onder } : {}),
               ...(b.openingen ? { openingen: b.openingen } : {}),
+              // (PH-095-3, V677: het vel wordt op de scharnierhoek geknipt: de naad blijft waar zij was)
+              ...(b.scharnierHoek ? { naadVast: true } : {}),
             })
           : bouwStrook(laag, blok.lengte, blok.breedte, m),
         b.scharnierHoek,

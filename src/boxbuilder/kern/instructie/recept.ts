@@ -3,6 +3,8 @@
 import type { PapierPerVlak } from "../bekleding/papier";
 import type { Bekledingsvlak } from "../bekleding/vlakken";
 import type { HStap } from "../handleiding";
+import { GROEP_LUS } from "../modulair/module/gedeeld";
+import { lusBron } from "../modulair/lus";
 import { GROEP_FOLIE } from "../modulair/module/venster";
 /** VN6: de dekking van de folie in de beelden. */
 const FOLIE_DEKKING = 0.25;
@@ -67,7 +69,9 @@ const isStrook = (b: Blok3D) => b.groep === "scharnier-buiten" || b.groep === "s
 /** De delen van een beeld met hun rol; codes alleen op karton. */
 export function delenVan(blokken: Blok3D[], rol: (b: Blok3D) => DeelRol): BeeldDeel[] {
   // VN6 (bouwplan 0.8.7): de folie is een doorzichtig vlak: je kijkt erdoor (dekking 0,25)
-  return blokken.map((b) => ({ blok: b, rol: rol(b), ...(b.materiaal === "karton" && !b.volgt && !isStrook(b) && b.groep !== "pen" ? { code: b.code } : {}), ...(b.groep === GROEP_FOLIE ? { dekking: FOLIE_DEKKING } : {}) }));
+  // 27.33, HZ4 (0.9.7, V659): een platte lus is haar staande lus in een andere vorm (twee blokken): voor BC10 staat de
+  // lus in het beeld (`stukken`, zoals een plaat met een gat, HT1)
+  return blokken.map((b) => ({ blok: b, rol: rol(b), ...(b.materiaal === "karton" && !b.volgt && !isStrook(b) && b.groep !== "pen" ? { code: b.code } : {}), ...(b.groep === GROEP_FOLIE ? { dekking: FOLIE_DEKKING } : {}), ...(lusBron(b.id) !== b.id && b.groep === GROEP_LUS ? { stukken: [lusBron(b.id)] } : {}) }));
 }
 
 /** TS1: een opsomming van namen: "K1, K2 en K3". */

@@ -12,6 +12,7 @@ import { maakPdf } from "../src/boxbuilder/pdf/pdf";
 import { inhoudVan, overzichtSvg, tegelSvg } from "../src/boxbuilder/teken/tegel";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import { voorbeeldOntwerp } from "./voorbeeld";
+import { getBBoxLibron } from "./helpers/dom";
 
 const tt = { printinstructie: "Print op werkelijke grootte (100 %)", controle: "Meet: 50 × 50 mm", overzicht: "Tegels", titel: "vel 1", getal: (n: number) => String(n).replace(".", ",") };
 
@@ -103,9 +104,7 @@ describe("P7: hoofdstuk in de PDF", () => {
       if (g[naam] === undefined) g[naam] = naam === "window" ? window : (window as unknown as Record<string, unknown>)[naam];
     }
     const proto = (window as unknown as { SVGElement: { prototype: Record<string, unknown> } }).SVGElement.prototype;
-    proto.getBBox = function (this: { textContent: string | null }) {
-      return { x: 0, y: 0, width: (this.textContent?.length ?? 0) * 1.3, height: 2.5 };
-    };
+    proto.getBBox = getBBoxLibron;
   });
 
   const o = voorbeeldOntwerp();

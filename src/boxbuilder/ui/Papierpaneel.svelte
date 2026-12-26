@@ -60,7 +60,8 @@
         getal: g,
         deelnaam: (label) => namen.get(label) ?? label,
         // bouwplan 0.8.6, B5: de naam van een smalle strook ernaast (modulair, magneetdoos)
-        ...(herzien(staat.ontwerp) ? { naamBuiten: true } : {}),
+        // 0.9.7, V704 … V708: dezelfde opmaak als in de PDF
+        ...(herzien(staat.ontwerp) ? { naamBuiten: true, vrijVel: true, breekAf: r.papier.soort === "linnen" } : {}),
       },
       r.papier.kleur,
     );

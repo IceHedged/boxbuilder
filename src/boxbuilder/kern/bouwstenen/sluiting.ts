@@ -6,6 +6,10 @@ import type { SluitingResultaat } from "../templates/type";
 export const PEN = { lengte: 30, breedte: 7, dikte: 3 } as const;
 export const LIPJE_BREEDTE = 8;
 export const LUS_BREEDTE = 6;
+/** S5, BV3 (O-096-44, V663): een snede voor een lus of een lusje is de breedte van het band + 1 (6 + 1 = 7). */
+export const SNEDE_SPELING = 1;
+/** S5, BV3 (O-096-44, V663): de lengte van de snede voor een band van deze breedte; het band zelf blijft zo breed als het is (S1, LT5). */
+export const snedeLengte = (bandBreedte: number): number => bandBreedte + SNEDE_SPELING;
 /** S4: lijmvlak van het lipje ≥ 25. */
 export const LIJMVLAK = 25;
 
@@ -58,7 +62,7 @@ export function bouwSluiting(s: { penAan: string; lusOp: string; rand: number; a
 export function lus(pen: { breedte: number; dikte: number } = PEN, lusBreedte = LUS_BREEDTE) {
   return {
     afstandSneden: pen.breedte + 3,
-    snedeLengte: lusBreedte + 1,
+    snedeLengte: snedeLengte(lusBreedte),
     hoogte: pen.dikte + 1,
   };
 }

@@ -164,7 +164,10 @@ function bereken(o: Ontwerp): TemplateResultaat {
       const v = bakBuiten(doos, { id: "doos.buiten" });
       return { ...v, blokken: [...v.blokken, ...buiten("MK")], extra: { ...(v.extra ?? {}), klep: { breedte: m.Lm, lengte: m.Wo, omslag: om, blok: "MK" } } };
     })(),
-    bakBinnen(doos.A.lengte, doos.A.breedte, Hi, binnen("A", "B1", "B2", "C1", "C2"), "bakBinnen", "doos.binnen"),
+    // N49, N50, V625, O-096-55 (0.9.7, stap C1; V662, V686): B1 heeft geen omslag van het buitenvel (de klep hangt eraan) en
+    // 10 linnen langs haar rand: de arm van het binnenvel loopt daar over het linnen door tot 2 van de rand (Hi − 2; was
+    // Hi − o + 2: 3 mm karton bleef kaal bij het linnen, en 13 naast de klep)
+    bakBinnen(doos.A.lengte, doos.A.breedte, Hi, binnen("A", "B1", "B2", "C1", "C2"), "bakBinnen", "doos.binnen", { armTotRand: { platen: ["B1"] } }),
     // 8.6: bovenplaat = vrij-plaat
     ...(heleKlep ? [] : [polyVlak("bovenplaat", "buiten", [{ ...rechthoekDeel("bovenplaat", m.vast, m.Wo, [om, om, om, om], 2), doel: [["BP1"], ["BP2"]] }], buiten("BP1", "BP2"), "kappenBouwen")]),
     polyVlak("middenklep.binnen", "binnen", [{ ...rechthoekDeel("middenklep", m.Lm, m.Wo, [-2, -2, -2, -2]), doel: [["MK"]] }], binnen("MK"), "kappenBouwen", { zichtbaar: "open" }),

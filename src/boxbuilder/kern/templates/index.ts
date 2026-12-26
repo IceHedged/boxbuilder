@@ -1,6 +1,6 @@
 // Plan 0.2, 2.1: register van de templates: id → invoer, afgeleide parameters, segmenten, presets, bereken.
 import { nieuwOntwerp, type Ontwerp, type Parameter, type TemplateId } from "../ontwerp";
-import { berekenMaten } from "./kraagdoos";
+import { BINNENBODEM_CODE, berekenMaten } from "./kraagdoos";
 import { bouwBlokken } from "./kraagdoos3d";
 import { O1 } from "./o1-vakkenbak";
 import { O2 } from "./o2-scharnierdoos";
@@ -70,7 +70,10 @@ const KRAAGDOOS: TemplateInfo = {
     const m = berekenMaten(o);
     return {
       template: "kraagdoos",
-      karton: Object.values(m.delen),
+      // O-097-2 (0.9.7; V657, V690), H4, A6, H14: de kartonnen binnenbodem (Li − 1 × Wi − 1) is een regel van de
+      // kartonstuklijst, alleen bij de binnenbodem "karton". De plaat is t dik (het blok in 3D is db = t + 2p: de plaat
+      // met haar papier). De code is BB, zoals bij de Veelhoekdoos (VH7); het blok houdt zijn id "binnenbodem".
+      karton: [...Object.values(m.delen), ...(m.binnenbodem.plaat ? [{ code: BINNENBODEM_CODE, ...m.binnenbodem.plaat }] : [])],
       blokken: bouwBlokken(m),
       bekleding: kraagdoosVlakken(m),
       // H4: het deksel rust op de buitenwand; dicht = bak + hd

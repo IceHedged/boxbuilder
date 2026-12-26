@@ -151,6 +151,13 @@ export interface VlakExtra {
    */
   totScharnier?: { kanten: readonly ("links" | "rechts")[]; platen: readonly string[] };
   /**
+   * H18.5, N49, N50, V625, O-096-55 (0.9.7, stap C1; V662, V686): een lange wand van een binnenkruis met linnen langs haar
+   * open rand en zonder omslag van het buitenvel (de achterwand B1 van D7, waar de middenklep aan hangt): de arm op die
+   * wand loopt over het linnen door tot 2 van de rand (`armTotScharnier`). In de uitslag is het de arm "voor" (+ y);
+   * `platen` = de plaat van die wand (het kruis past ook een halve slag gedraaid).
+   */
+  armTotRand?: { platen: readonly string[] };
+  /**
    * 27.31, LO1, V597, V626 (0.9.6): de platen waarvan de voorrand onder de binnenstrook van dit scharnier ligt: daar is
    * linnen te zien, geen papier (het buitenvel heeft er geen omslag, N54).
    */
@@ -184,7 +191,11 @@ export interface VlakExtra {
   /** O5: alle lades samen (G2). */
   /** `blokken`, `front`: de platen van deze lade (BR1, N56: het doel van het vel van deze lade). */
   /** `nr` (0.9.6, TO1 met RP5, N35): het nummer van de bak in de toren als de bakken niet 1 … n zijn (de basis toren bouwt een bak met inhoud zelf); ontbreekt: de plaats in de lijst + 1. */
-  lades?: { lengte: number; diepte: number; hoogte: number; blokken?: string[]; front?: string; nr?: number }[];
+  /**
+   * `lusje` (0.9.7, stap C1; BV3, O-096-50, V679; alleen in het binnenkruis): deze lade heeft een lusje waarvan de einden vóór
+   * het binnenvel op de binnenkant van `voorwand` gelijmd zijn; `tot` = zo hoog boven de ladebodem ligt het bovenste eind.
+   */
+  lades?: { lengte: number; diepte: number; hoogte: number; blokken?: string[]; front?: string; nr?: number; lusje?: { tot: number; voorwand: string } }[];
   /** BK3: vrije plaat. */
   /** BK3: de plaat; `omslag` (standaard 15): 0 = een spiegel zonder omslag (DK9: de onderkant van een dek). */
   /**
@@ -210,6 +221,11 @@ export interface VlakExtra {
     vulling?: number;
     inslag?: { rand: "boven" | "onder"; maat: number };
     zonderOmslag?: "links" | "rechts" | "onder" | "boven";
+    /**
+     * N10, V669 (0.9.7, O-096-72): de hoekmarge van het vel: de knip van 45° ligt zoveel (haaks gemeten) van de hoek van
+     * de plaat. Het vel van een arm van de zwenkdoos: 1,5 × de dikte van de arm + 0,5. Ontbreekt: de dikte × √2 (H3).
+     */
+    hoekmarge?: number;
     /**
      * H27.27, VV6, V367, SPI2 (0.9.4): met een vorm (VV1) ook de vorm en de omtrek (VV2), in dezelfde assen: het bovenvel
      * krijgt het recept VV3, het binnenvel een uitgesneden gat langs de omtrek. Zonder omtrek: de rechthoek (G22).
@@ -411,6 +427,8 @@ export function ladeVlakken(
   ids: { front: string; voorwand: string; achter: string; zij: [string, string]; bodem: string }[],
   t: number,
   tf: number,
+  /** BV3, O-096-50 (0.9.7, V679): per lade zo hoog boven de ladebodem ligt het bovenste eind van haar lusje (`lusjeEindBoven`); geen lusje onder het binnenvel: undefined. */
+  lusjeTot?: readonly (number | undefined)[],
 ): Bekledingsvlak[] {
   const l = lades[0]!;
   const blokBuiten: Blokzijde[] = [];
@@ -439,7 +457,8 @@ export function ladeVlakken(
     vlak("lade.binnen", "lade", "binnen-kruis", { Lo: l.lengte - 2 * t, Wo: l.diepte - 2 * t, Ho: l.hoogte - t }, blokBinnen, "ladeBekleden", {
       randen: { boven: "verborgen", onder: "bodem" },
       zichtbaar: "open",
-      extra: { lades: maten.map((x) => ({ ...x, lengte: x.lengte - 2 * t, diepte: x.diepte - 2 * t, hoogte: x.hoogte - t })) },
+      // BV3, O-096-50 (V679): het lusje van lade i, voor de arm van het binnenvel op haar voorwand
+      extra: { lades: maten.map((x, i) => ({ ...x, lengte: x.lengte - 2 * t, diepte: x.diepte - 2 * t, hoogte: x.hoogte - t, ...(lusjeTot?.[i] !== undefined && ids[i] ? { lusje: { tot: lusjeTot[i]!, voorwand: ids[i]!.voorwand } } : {}) })) },
     }),
     vlak("lade.front", "lade", "lade-front", { Lo: l.lengte, Wo: tf, Ho: l.hoogte }, blokFront, "ladeBekleden", {
       extra: { front: { lengte: l.lengte, hoogte: l.hoogte, tf, aantal: lades.length }, lades: maten },

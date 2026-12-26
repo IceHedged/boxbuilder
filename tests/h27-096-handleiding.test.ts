@@ -11,7 +11,8 @@ import { torenOpen } from "../src/boxbuilder/kern/instructie/overig";
 import { celVanStap } from "../src/boxbuilder/kern/instructie/proef";
 import { naamTabel, vellenVanGelijke } from "../src/boxbuilder/kern/instructie/rompen";
 import { pasToe, type Gereedschap } from "../src/boxbuilder/kern/modulair/gereedschap";
-import { inLagen, losseRompen, torenDicht } from "../src/boxbuilder/kern/modulair/romp-los";
+import { doosDicht, inLagen, losseRompen, torenDicht } from "../src/boxbuilder/kern/modulair/romp-los";
+import { lusBron } from "../src/boxbuilder/kern/modulair/lus";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { voorbeeldRomp } from "../src/boxbuilder/kern/modulair/voorbeeld-rompen";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
@@ -159,8 +160,10 @@ describe("V589, V595: de open en de dichte toren in de beelden", () => {
     for (const o of [BAK, KLEP_LADE]) {
       const r = berekenTemplate(o);
       const alle = standVan(r, 0, werkstukBlokken(r));
-      const dicht = torenDicht(o, r, alle);
-      expect(dicht.map((b) => b.id)).toEqual(alle.map((b) => b.id));
+      // 0.9.7, stap C1 (HZ4, V659; antwoord 8a): de lus van een losse bak schoof naar beneden (`torenDicht`); zij ligt nu
+      // omgevouwen op de rand (`doosDicht`): twee blokken per lus (":vast" en ":plat"). Elk blok blijft in het beeld.
+      const dicht = doosDicht(o, r, alle);
+      expect([...new Set(dicht.map((b) => lusBron(b.id)))]).toEqual(alle.map((b) => b.id));
       const lus = (b: { id: string }) => /(^|~)(lus\.|lusje)/.test(b.id);
       expect(dicht.filter(lus).length).toBeGreaterThan(0);
       const buiten = omhulling(dicht.filter((b) => !lus(b)));

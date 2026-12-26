@@ -345,7 +345,7 @@
     {
      "id": "2b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van B1 en B2 en zet ze tegen A.",
+     "zin": "Lijm de zijranden van B1 en B2 en zet ze tegen de rand van A.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -532,7 +532,7 @@
     {
      "id": "5b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van CZ1 en CZ2 en zet ze tegen AZ.",
+     "zin": "Lijm de zijranden van CZ1 en CZ2 en zet ze tegen de rand van AZ.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -654,7 +654,7 @@
    "soort": "greep",
    "fase": 3,
    "kop": "Zwenkbak: gaten voor de splitpennen",
-   "uitleg": "Teken op de voorwand en de achterwand van de bak twee gaten af. Prik ze 4,5 mm wijd door het beklede bord.",
+   "uitleg": "Teken op de voorwand en de achterwand van de bak twee gaten af. Het buiteneind is het eind dat van de andere bak af ligt. Prik ze 4,5 mm wijd door het beklede bord.",
    "herhaling": 2,
    "beelden": [
     {
@@ -703,7 +703,7 @@
    "soort": "bouw",
    "fase": 1,
    "kop": "Arm: lagen lijmen",
-   "uitleg": "Lijm de 3 lagen van elke arm op elkaar, de randen gelijk. Laat onder gewicht drogen voor je bekleedt.",
+   "uitleg": "Elke arm is 3 stroken met dezelfde code. Lijm ze op elkaar, de randen gelijk, en laat onder gewicht drogen voor je bekleedt. Elke arm krijgt één eigen vel.",
    "herhaling": 8,
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
@@ -803,7 +803,7 @@
     {
      "id": "9c",
      "soort": "snijden",
-     "zin": "Knip de hoeken af onder 45°, 8,5 mm van de plaat.",
+     "zin": "Knip de hoeken af onder 45°, 9,5 mm van de plaat.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -877,12 +877,12 @@
    "id": "samen.armenOpDoos",
    "soort": "samenvoegen",
    "kop": "Armen op de doos",
-   "uitleg": "Zet elke arm met een splitpen op de wand van de doos. Spreid de benen binnen plat tegen de wand. Het papier van de binnenkant dekt ze straks af.",
+   "uitleg": "Zet elke arm met een splitpen op de wand van de doos, in de stand van het beeld. De kop van de splitpen zit buiten op de arm; spreid de benen binnen plat tegen de wand. Het papier van de binnenkant dekt ze straks af.",
    "beelden": [
     {
      "id": "11a",
      "soort": "plaatsen",
-     "zin": "Steek een splitpen door elke arm (ZA) en door het gat in B2.",
+     "zin": "Steek van buiten een splitpen door elke arm (ZA) en door het gat in B2.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1096,7 +1096,7 @@
     {
      "id": "13g",
      "soort": "controleren",
-     "zin": "Zwenk de zwenkbakken open: zij blijven recht en rusten 5,3 mm op de rand.",
+     "zin": "Zwenk de zwenkbakken open: elke bodem ligt recht, nog 5,3 mm op de rand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1218,7 +1218,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "89fd2ca7bf722b57",
+  "hash": "df683e92eaef025b",
   "stappen": 15,
   "beelden": 64,
   "fouten": []

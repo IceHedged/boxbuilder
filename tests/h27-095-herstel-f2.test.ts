@@ -3,8 +3,9 @@
 // lade rechts schuift 60 % uit, ook in de rand van dat deksel (TK9, LADE_OPEN). BC3 zag dat pas met een frontplaat
 // (zij komt tot 0,5 boven de tafel, in de plaat van het deksel); zonder frontplaat steken de wanden van de lade dwars
 // door de rand van het deksel (een "kruis", BC3b), en dat ziet BC3 niet. Het gebrek is oud (V313: modulair-mat-034,
-// BEKEND_092); het herstel geldt alleen voor de nieuwe keuzes van 0.9.5 (G22, V455): een lade met een frontplaat, een
+// BEKEND_092); het herstel gold eerst alleen voor de nieuwe keuzes van 0.9.5 (G22, V455): een lade met een frontplaat, een
 // ruimte in de lade of lades boven elkaar (LK1). Dan ligt het deksel 10 voorbij de lade die naar die kant uitschuift.
+// 0.9.7, stap C1 (V664, antwoord 9a): het geldt nu voor elke lade naar rechts, ook in oude ontwerpen (O-095-7).
 import { describe, expect, it } from "vitest";
 import { gvFouten, handleidingStappen, volgordeFouten } from "../src/boxbuilder/kern/handleiding";
 import { overlapVolume } from "../src/boxbuilder/kern/instructie/geometrie";
@@ -40,12 +41,22 @@ describe("FP1, LR1, LK1 (herstel na de controle van stap F): het losse deksel li
     expect(overlapDekselLade(c)).toBe(0);
   });
 
-  it("G22, V455: zonder de nieuwe keuzes ligt het deksel waar het lag (de bak + 30 opzij), ook al steekt de lade erin", () => {
+  // 0.9.7, stap C1 (O-095-7, O-092-4 (b); V664 draait V486 om, antwoord 9a): deze test legde het oude gebrek vast ("zonder
+  // de nieuwe keuzes ligt het deksel waar het lag (de bak + 30 opzij), ook al steekt de lade erin"). Hij eist nu het
+  // herstel: ook zonder de nieuwe keuzes ligt het deksel 10 voorbij de open lade, zonder overlap.
+  it("O-095-7 (V664): ook zonder de nieuwe keuzes ligt het deksel 10 voorbij de open lade rechts; geen overlap", () => {
     const r = berekenTemplate(ontwerp({}));
     const bak = r.blokken.filter((b) => b.groep !== "deksel");
     const breed = Math.max(...bak.map((b) => b.max[0])) - Math.min(...bak.map((b) => b.min[0]));
-    expect(dekselMaten(r)!.opzij).toBeCloseTo(breed + 30, 9);
-    expect(overlapDekselLade({})).toBeGreaterThan(0);
+    expect((r.lades ?? []).some((l) => l.vrijVanDeksel)).toBe(false);
+    expect(dekselMaten(r)!.opzij).toBeGreaterThan(breed + 30);
+    const blokken = standVan(r, standBij(r, 1));
+    const los = new Set(losDeksel(r));
+    const lade = new Set((r.lades ?? []).filter((l) => l.richting[0] > 0.5).flatMap((l) => l.blokken));
+    const links = Math.min(...blokken.filter((b) => los.has(b.id)).map((b) => b.min[0]));
+    const reik = Math.max(...blokken.filter((b) => lade.has(b.id)).map((b) => b.max[0]));
+    expect(links - reik).toBeCloseTo(10, 6);
+    expect(overlapDekselLade({})).toBe(0);
   });
 
   it("een lade links schuift van het deksel weg: het deksel blijft waar het lag", () => {

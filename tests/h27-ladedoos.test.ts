@@ -227,6 +227,7 @@ describe("Stap M (Engelse PDF): een opsomming in een zin volgt de taal", () => {
     // in het Nederlands staat de naam vooraan: ongewijzigd
     expect(stappen.map((s) => zinTekst(teksten("nl"), s.kop))).toContain("Steunen in vak 4 plaatsen");
   });
+  // HM6, V700 (0.9.7, stap C1): het nummer staat er met het woord "vak" (Engels: "compartment") ervoor, zoals in de zin.
   // V81, F-6 (stap M2): elk dekseltje van de Theedoos heeft nu zijn eigen doelvak (1, 2, 3); een opsomming in één vak
   // blijft mogelijk (lades in één richting): de tekenlaag vertaalt haar
   it("het nummer van het doelvak ('1, 2 en 3', HM6) volgt de taal: in het Engels '1, 2 and 3'", () => {
@@ -236,8 +237,8 @@ describe("Stap M (Engelse PDF): een opsomming in een zin volgt de taal", () => {
     expect(b0).toBeDefined();
     const b = { ...b0, vak: { ...b0.vak!, nummer: "1, 2 en 3" }, vakken: [] };
     const svg = (taal: "nl" | "en") => beeldSvg(b, { ...tekenInstelling(m, teksten(taal), { x: 0, y: 0, b: 100, h: 80 }), letter: false });
-    expect(svg("en")).toContain(">1, 2 and 3<");
-    expect(svg("nl")).toContain(">1, 2 en 3<");
+    expect(svg("en")).toContain(">compartment 1, 2 and 3<");
+    expect(svg("nl")).toContain(">vak 1, 2 en 3<");
   });
 });
 

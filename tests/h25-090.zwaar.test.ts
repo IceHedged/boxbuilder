@@ -69,26 +69,33 @@ describe("VT1, VT2 en HT8: de vouwbeelden van de 15 voorbeelden", () => {
   // Stap B telde hier de nulmeting (0.8.8): 675 boogpijlen en 222 rechte pijlen in de 265 vouwbeelden, 0 vouwsymbolen.
   // Stap E (na het akkoord van STOP 1): elk vouwbeeld heeft het vouwsymbool; de boogpijlen van de vouw en de rechte
   // pijlen van "flappen haaks" zijn weg. De getallen van de nulmeting blijven in het regeldocument staan ("was").
-  it("265 vouwbeelden in 23 recepten, per voorbeeld zoals VT2 ze noemt; 1279 beelden", () => {
+  // 0.9.7 (stap C1; V672, F-2): 24 zinnen in plaats van 23. De strook om de bak van de Ladedoos heeft de zin van de band om een
+  // staande hoek (`beeld.bandOmHoek`), die in de 15 voorbeelden nog niet voorkwam; het aantal beelden (265, 1279) is gelijk
+  // V717 (0.9.7, stap C1): 26 zinnen: "onder de bodem" en "onder de bodem en boven naar binnen" komen erbij; de aantallen beelden zijn gelijk
+  it("265 vouwbeelden in 26 recepten (was 24, V672: was 23), per voorbeeld zoals VT2 ze noemt; 1279 beelden", () => {
     const per = NAMEN.map(([naam, titel]) => `${titel} ${beelden(naam).filter((b) => b.soort === "vouwen").length}`);
     expect(rij("VT2")).toContain(`${per.join(", ")}; samen 265`);
     const alle = NAMEN.flatMap(([naam]) => beelden(naam));
     expect(alle).toHaveLength(1279);
     const vouw = alle.filter((b) => b.soort === "vouwen");
     expect(vouw).toHaveLength(265);
-    expect(new Set(vouw.map((b) => b.zin.sleutel)).size).toBe(23);
+    expect(new Set(vouw.map((b) => b.zin.sleutel)).size).toBe(26);
   }, 120000);
 
-  it("VT1: elk vouwbeeld heeft vouwsymbolen: 658 tekens (353 kwart, 305 half) na V278 (stap E: 660, stap B: 670); 0 boogpijlen (was 675)", () => {
+  // 0.9.7 (stap C1; V676, V678): 657 tekens (353 kwart, 304 half). Ladedoos 3d: de twee zijomslagen bij de opening gaan haaks
+  // om de kop van de wand (was plat terug op de buitenkant): 2 half → 2 kwart (V676). Magneetdoos met lade: de strook ligt niet
+  // meer ondersteboven (V678); het beeld van de omslag om de bovenrand heeft 5 halve bogen (was 4 halve en 2 kwart)
+  it("VT1: elk vouwbeeld heeft vouwsymbolen: 657 tekens (353 kwart, 304 half) na V676 en V678 (stap G: 658, stap E: 660, stap B: 670); 0 boogpijlen (was 675)", () => {
     const vouw = NAMEN.flatMap(([naam]) => beelden(naam)).filter((b) => b.soort === "vouwen");
     expect(vouw.filter((b) => !b.vouwen?.length)).toEqual([]);
     expect(vouw.reduce((n, b) => n + pijlen(b, "boog"), 0)).toBe(0);
     const hoeken = tel(vouw.flatMap((b) => b.vouwen!), (v) => String(Math.abs(v.hoek)));
     // stap E, V262: de omslag achter het strookje over de bovenrand vouwt niet meer terug (per rand één vouwlijn)
     // stap G, V278 (W4): de aanslag met een uitstek (Doos met luikjes met magneet) ligt plat, zoals een steun: 658 (was 660)
-    expect(hoeken).toEqual({ "90": 353, "180": 305 });
+    expect(hoeken).toEqual({ "90": 353, "180": 304 });
     expect(rij("VT1")).toContain("660 vouwsymbolen (356 met een kwartboog, 304 met een halve boog)");
     expect(rij("VT1")).toContain("658 vouwsymbolen (353 met een kwartboog, 305 met een halve boog)");
+    expect(rij("VT1")).toContain("657 vouwsymbolen (353 met een kwartboog, 304 met een halve boog)");
   }, 120000);
 
   it("VT2: BC41 geeft 0 fouten op de 15 voorbeelden; geen ander beeld heeft een vouwlijn", () => {

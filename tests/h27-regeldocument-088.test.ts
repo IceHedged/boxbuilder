@@ -211,7 +211,7 @@ describe("HS19 (K6, V100) en HS28: de laatste wand en de overlap", () => {
 describe("HS20: de naam van de inzet", () => {
   const zin = (sleutel: keyof typeof nl, w: Record<string, string>) => (nl[sleutel] as string).replace(/\{(\w+)\}/g, (_, k: string) => w[k] ?? `{${k}}`);
   it("de zinnen met de code VK1 en de maten van HS15", () => {
-    expect(zin("beeld.inzetOmtrek", { naam: "VK1", l: m(306), b: m(216) })).toBe("Snijd VK1 uit vouwkarton: de omtrek, 306 × 216.");
+    expect(zin("beeld.inzetOmtrek", { naam: "VK1", l: m(306), b: m(216) })).toBe("Snijd VK1 uit vouwkarton: de omtrek, 306 × 216 over alles, met de zijden."); // V718 (0.9.7; O-091-2 nr. 14)
     expect(zin("beeld.inzetInVak", { actie: "VK1", vak: "1", s: g(0.5) })).toBe("Zet VK1 recht in vak 1, zonder lijm; rondom 0,5 mm ruimte.");
     const r = rij(h2722, "HS20");
     expect(r).toContain('"Snijd VK1 uit vouwkarton: de omtrek, 306 × 216."');

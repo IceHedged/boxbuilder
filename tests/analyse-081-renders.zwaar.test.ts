@@ -6,6 +6,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { matrix } from "../scripts/analyse-matrix";
 import { MAP, matrixMd, renderGeval } from "../scripts/analyse-renders";
 import { testLetters } from "./helpers/letters";
+import { getBBoxLibron } from "./helpers/dom";
 
 describe.skipIf(process.env.ANALYSE081 !== "renders")("analyse 0.8.1: renders", () => {
   beforeAll(() => {
@@ -16,9 +17,7 @@ describe.skipIf(process.env.ANALYSE081 !== "renders")("analyse 0.8.1: renders", 
       if (g[naam] === undefined) g[naam] = naam === "window" ? window : (window as unknown as Record<string, unknown>)[naam];
     }
     const proto = (window as unknown as { SVGElement: { prototype: Record<string, unknown> } }).SVGElement.prototype;
-    proto.getBBox = function (this: { textContent: string | null }) {
-      return { x: 0, y: 0, width: (this.textContent?.length ?? 0) * 1.3, height: 2.5 };
-    };
+    proto.getBBox = getBBoxLibron;
     mkdirSync(MAP, { recursive: true });
     writeFileSync(`${MAP}/matrix.md`, matrixMd(matrix()));
   });

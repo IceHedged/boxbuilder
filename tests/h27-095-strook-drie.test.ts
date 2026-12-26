@@ -21,7 +21,9 @@ describe("LK1: het buitenvel zonder de wand van de opening (strookRondom, `weg`)
     expect(strook!.vouwlijnen.filter((l) => l.van.x === l.naar.x)).toHaveLength(6);
     // H2, F5: het bodemvel ligt 1 binnen de rand. (Aangepast bij het slot van stap G, controle E: hier stond voor elke kant
     // [198, 118]; waar de wand ontbreekt, ligt de rand van de bodem 2 naar binnen en stak het vel 1 over die rand)
-    expect([bodem!.breedte, bodem!.hoogte]).toEqual(wand === "voor" || wand === "achter" ? [198, 116] : [196, 118]);
+    // (Aangepast in 0.9.7, stap C1, O-096-52 met O-095-27, V675: hier stond [198, 116] en [196, 118]; aan de open kant komt
+    // de omslag om de voorrand van bodem A erbij, 1 + t + o = 18 diep)
+    expect([bodem!.breedte, bodem!.hoogte]).toEqual(wand === "voor" || wand === "achter" ? [198, 134] : [214, 118]);
   });
   it("verborgen onderrand (H15.3): alleen de strook, gelijk snijden op de onderrib", () => {
     const delen = vel("voor", "verborgen");

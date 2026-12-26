@@ -632,9 +632,10 @@ describe("PN3 (handleiding): het recept van pen en lus op de Magneetdoos", () =>
     for (const id of ["A", "B2", "K1", "K4"]) expect(ids.has(id), id).toBe(true);
   });
 
-  it("de zinnen noemen 4 sneden van 6 in B, 10 uit elkaar; het lipje van 24 op K4", () => {
+  // O-096-44 (0.9.7, stap C1; V663): de zin noemde de breedte van het band (6); de snede is de lusbreedte + 1 = 7 (S5)
+  it("de zinnen noemen 4 sneden van 7 in B, 10 uit elkaar; het lipje van 24 op K4", () => {
     const [a, , , d] = stap().beelden;
-    expect(zinTekst(nl, a!.zin)).toBe("Snijd 4 sneden van 6 mm in B, 10 mm uit elkaar.");
+    expect(zinTekst(nl, a!.zin)).toBe("Snijd 4 sneden van 7 mm in B, 10 mm uit elkaar.");
     expect(zinTekst(nl, d!.zin)).toBe("Lijm het lipje met de pen op K4; het lipje is 24 mm.");
     for (const b of stap().beelden) for (const tk of [nl, en]) expect(zinTekst(tk, b.zin)).not.toMatch(/\{\w+\}|beeld\./);
   });
@@ -652,7 +653,8 @@ describe("PN3 (handleiding): het recept van pen en lus op de Magneetdoos", () =>
 
 describe("MF3 (handleiding): het recept van de magneetfolie", () => {
   const stap = (s: Sluiting) => modelVan(s).model.stappen.find((x) => x.id === "bak.magneet")!;
-  const hulp = (s: Sluiting) => stap(s).nodig.hulp.map((h) => zinTekst(nl, h));
+  // (V702, 0.9.7: de magneetfolie staat onder Onderdelen)
+  const hulp = (s: Sluiting) => [...(stap(s).nodig.onderdelen ?? []), ...stap(s).nodig.hulp].map((h) => zinTekst(nl, h));
 
   it("onder het papier: 5 beelden (de stap magneten heeft er 7); de kop is 'Bak: magneetfolie'", () => {
     expect(modelVan(FOLIE).fouten).toEqual([]);

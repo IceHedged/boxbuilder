@@ -192,6 +192,9 @@ function skeletUitleg(r: TemplateResultaat, o: Onderdeel): string {
   if (r.template === "d3" && (o.id === "bak" || o.id === "klep")) return "tstap.kubusBouwen.uitleg";
   // FP3 (0.9.5, herstel na de controle): de frontplaat van een lade in een cel is één plaat (niet de middendriehoeken)
   if (o.lid === "lid.frontplaat") return "huitleg.skelet.frontplaat";
+  // V710 (0.9.7, stap C1; O-095-6): alleen de D2 heeft middendriehoeken; een magneetsteun, een magneetvlak (MG16) of de bovenplaat
+  // van een D7 is een gewone plaat
+  if (o.soort === "plaat" && o.id !== "middendriehoek") return "huitleg.skelet.plaat";
   if (o.soort === "romp") return r.template === "d6" ? "tstap.kokerBouwen.uitleg" : r.template === "o5" || r.template === "d2" ? "tstap.kastBouwen.uitleg" : "tstap.rompBouwen.uitleg";
   const vast: Partial<Record<Onderdeel["soort"], string>> = {
     helft: "tstap.helftBouwen.uitleg",
@@ -438,8 +441,10 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
   const sluitingDelen = [...new Set(sluitingIds.map((id) => vanBlok.get(id)).filter((x): x is string => x !== undefined))];
   const lusjes = lusjeBlokken(r);
   // GP1, V598 (0.9.6, stap E): bij meer rompen heeft de ene lade een lusje en de andere een knop: de stap van het lusje
-  // alleen bij een lade die er zelf een heeft (een doos met één romp: zoals altijd, G22)
-  const eigenLusje = (x: Onderdeel) => !(r.modulair?.rompDelen || o.modulair?.losVan) || (r.lades ?? []).some((l) => !l.zonderLusje && l.blokken.some((id) => x.exemplaren[0]?.includes(id)));
+  // alleen bij een lade die er zelf een heeft
+  // V710 (0.9.7, stap C1; O-095-6; V598): ook in een modulaire doos met één romp (twee lades, de ene met een knop: zij kreeg een
+  // stap "lusje" zonder lusje, en een gleuf in de uitleg). Een doos van een oude template heeft in elke lade dezelfde greep
+  const eigenLusje = (x: Onderdeel) => !r.modulair || (r.lades ?? []).some((l) => !l.zonderLusje && l.blokken.some((id) => x.exemplaren[0]?.includes(id)));
   // B8, FP3 (0.9.5): de lades met een frontplaat: hun lusje en knop komen ná "frontplaat passen"
   const metFrontplaat = new Map(samenvoegingen.filter((s) => s.frontplaat).map((s) => [s.delen[0]!, s.id]));
   // B8 (0.9.5, herstel na de controle): het lusje van zo'n lade verschijnt pas na haar eigen stap "lusje" (bij meer
@@ -455,6 +460,8 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
   // "Lade bouwen" noemt dan geen gleuf in de voorwand
   const skeletSleutel = (x: Onderdeel): string => {
     const fp = samenvoegingen.find((s) => s.frontplaat && s.delen[0] === x.id);
+    // V710 (0.9.7, stap C1; O-095-6; GP1): een lade met een knop of een halve maan krijgt geen gleuf
+    if (x.soort === "lade" && !fp && !(lusjes.length > 0 && eigenLusje(x))) return "huitleg.skelet.ladeZonderGleuf";
     if (x.soort !== "lade" || !fp) return skeletUitleg(r, x);
     const metLusje = fp.delen.some((d) => onderdelen.find((y) => y.id === d)?.blokken.some((id) => lusjeNaFrontplaat.has(id)));
     return metLusje ? "huitleg.skelet.ladeFrontplaat" : "huitleg.skelet.ladeFrontplaatKnop";

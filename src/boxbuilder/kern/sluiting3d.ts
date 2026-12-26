@@ -76,8 +76,27 @@ function ruimte(r: TemplateResultaat) {
  * een andere doos: geen lengte (G22: de stuklijst en de handleiding blijven zoals zij waren).
  */
 export function lusBandVan(r: Pick<TemplateResultaat, "sluiting" | "blokken" | "modulair">): number | undefined {
-  const plaat = r.modulair?.ladetoren || r.modulair?.toren ? r.blokken.find((b) => b.id === r.sluiting?.lusOp) : undefined;
+  return r.modulair?.ladetoren || r.modulair?.toren ? lusBandMaat(r) : undefined;
+}
+
+/** S5a, V702 (0.9.7; F7, PH-6): dezelfde lengte voor elke doos met een lus; de kolom "Nodig" noemt haar, de stuklijst blijft (G22). */
+export function lusBandMaat(r: Pick<TemplateResultaat, "sluiting" | "blokken">): number | undefined {
+  const plaat = r.blokken.find((b) => b.id === r.sluiting?.lusOp);
   return plaat ? lusBand(r.sluiting!.lus, lengte(plaat, dikteAs(plaat))) : undefined;
+}
+
+/**
+ * S3, V702 (0.9.7; O-6): van waar de plaats van een sluiting langs de rand telt. Liggen de sluitingen even ver van beide
+ * einden (de standaard van S3), dan geldt één maat: `eind`, van elk eind. Anders telt de plaats van het begin van de rand.
+ */
+export function sluitingPlaats(r: TemplateResultaat): { sleutel: string; eind?: number } | undefined {
+  const x = ruimte(r);
+  if (!x) return undefined;
+  const p = [...x.s.posities].sort((a, b) => a - b);
+  const gelijk = p.every((v, i) => Math.abs(v + p[p.length - 1 - i]! - x.s.rand) < 0.6);
+  if (gelijk && p.length === 1) return { sleutel: "sluiting.plaatsMidden" };
+  if (gelijk && p.length === 2) return { sleutel: "sluiting.plaatsEind", eind: p[0]! };
+  return { sleutel: `sluiting.plaatsVan.${(["links", "onder", "achter"] as const)[x.randAs]}` };
 }
 
 /**

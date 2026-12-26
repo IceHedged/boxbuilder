@@ -311,7 +311,7 @@
     "delen": [
      {
       "b": 294,
-      "h": 184,
+      "h": 195,
       "laag": "doos.binnen",
       "label": "P14",
       "methode": "kruis",
@@ -409,7 +409,7 @@
     "id": "p2",
     "minimaleVelmaat": {
      "breedte": 294,
-     "hoogte": 184
+     "hoogte": 195
     },
     "naam": "Binnenpapier",
     "soort": "papier",
@@ -541,7 +541,7 @@
     {
      "id": "2b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van B1 en B2 en zet ze tegen A.",
+     "zin": "Lijm de zijranden van B1 en B2 en zet ze tegen de rand van A.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -890,7 +890,7 @@
    "soort": "bouw",
    "fase": 1,
    "kop": "Vaste bovenplaten bouwen",
-   "uitleg": "De middendriehoeken van dak en bodem: los bekleden, daarna op de romp lijmen.",
+   "uitleg": "Dit onderdeel is een losse plaat: schuur de randen haaks. Zij wordt eerst los bekleed en komt daarna op haar plaats.",
    "herhaling": 2,
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
@@ -1416,7 +1416,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "215793bcfd35da19",
+  "hash": "484348a8f3863f01",
   "stappen": 16,
   "beelden": 64,
   "fouten": []
