@@ -532,7 +532,7 @@
    "id": "samen.schalenScharnier",
    "soort": "samenvoegen",
    "kop": "Schalen: scharnieren van linnen",
-   "uitleg": "Lijm de linnen strook tussen de beklede middenbak en het onbeklede skelet van elke schaal, vóór de buitenbekleding van de schalen.",
+   "uitleg": "Lijm de linnen stroken tussen het skelet van de middenbak en dat van elke schaal, vóór het bekleden van beide.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -545,7 +545,6 @@
      "delen": {
       "rest": ["A", "B1", "B2", "C2", "SDL", "SVL1", "SVL2", "SZR", "SDR", "SVR1", "SVR2", "SZL-C1.buiten:SZL", "SZL-C1.buiten:C1", "SZR-C2.buiten:SZR", "SZR-C2.buiten:C2"],
       "gastheer": ["C1", "SZL"],
-      "geest": ["C1", "B2"],
       "actie": ["SZL-C1.binnen:SZL", "SZL-C1.binnen:C1"]
      }
     },
@@ -554,11 +553,10 @@
      "soort": "aandrukken",
      "zin": "Wrijf de binnenstrook SZ L–C L aan, ook in de vouw.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "rest": ["A", "B1", "C1", "B2", "C2", "SZL", "SDL", "SVL1", "SVL2", "SZR", "SDR", "SVR1", "SVR2", "SZL-C1.buiten:SZL", "SZL-C1.buiten:C1", "SZR-C2.buiten:SZR", "SZR-C2.buiten:C2"],
-      "geest": ["C1", "B2"],
       "actie": ["SZL-C1.binnen:SZL", "SZL-C1.binnen:C1"]
      }
     },
@@ -585,7 +583,6 @@
      },
      "delen": {
       "rest": ["A", "B1", "C1", "B2", "C2", "SZL", "SDL", "SVL1", "SVL2", "SZR", "SDR", "SVR1", "SVR2", "SZL-C1.buiten:SZL", "SZL-C1.buiten:C1", "SZL-C1.binnen:SZL", "SZL-C1.binnen:C1", "SZR-C2.buiten:SZR", "SZR-C2.buiten:C2"],
-      "geest": ["SVR1"],
       "actie": ["SZR-C2.binnen:SZR", "SZR-C2.binnen:C2"]
      }
     },
@@ -594,12 +591,11 @@
      "soort": "lijmen",
      "zin": "Lijm strook SZ L–C L buiten om de rand, 10 mm op elke plaat.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "rest": ["A", "B1", "B2", "C2", "SDL", "SVL1", "SVL2", "SZR", "SDR", "SVR1", "SVR2", "SZL-C1.binnen:SZL", "SZL-C1.binnen:C1", "SZR-C2.binnen:SZR", "SZR-C2.binnen:C2"],
       "gastheer": ["C1", "SZL"],
-      "geest": ["C1", "B2", "SZL", "SVL1", "SVR1", "SZL-C1.binnen:SZL"],
       "actie": ["SZL-C1.buiten:SZL", "SZL-C1.buiten:C1"]
      }
     },
@@ -608,11 +604,10 @@
      "soort": "aandrukken",
      "zin": "Wrijf de buitenstrook SZ L–C L aan, ook om de rand.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "rest": ["A", "B1", "C1", "B2", "C2", "SZL", "SDL", "SVL1", "SVL2", "SZR", "SDR", "SVR1", "SVR2", "SZL-C1.binnen:SZL", "SZL-C1.binnen:C1", "SZR-C2.binnen:SZR", "SZR-C2.binnen:C2"],
-      "geest": ["A", "C1", "B2", "SZL", "SVL1", "SVR1"],
       "actie": ["SZL-C1.buiten:SZL", "SZL-C1.buiten:C1"]
      }
     },
@@ -1065,7 +1060,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "a9497ec8cfa9baac",
+  "hash": "6ba28d701e91d1ce",
   "stappen": 9,
   "beelden": 49,
   "fouten": []

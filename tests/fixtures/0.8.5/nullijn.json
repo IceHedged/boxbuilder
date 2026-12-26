@@ -24,17 +24,17 @@
   "BC12": 0,
   "BC13": 0,
   "BC14": 0,
-  "BC15": 4,
+  "BC15": 0,
   "BC16": 0,
   "reserve": 0,
-  "BC2b": 670,
+  "BC2b": 660,
   "BC3x": 139,
   "BC17": 0,
   "BC18": 18,
   "BC19": 8,
   "BC20": 0,
   "BC21": 0,
-  "BC22": 4,
+  "BC22": 0,
   "BC23": 6,
   "BC27": 0,
   "BC29": 0,
@@ -123,9 +123,7 @@
    "BC3x": 26
   },
   "d4": {
-   "BC2b": 37,
-   "BC15": 4,
-   "BC22": 4
+   "BC2b": 27
   },
   "d6": {
    "BC2b": 30,
@@ -2508,7 +2506,7 @@
    "BC15": 0,
    "BC16": 0,
    "reserve": 0,
-   "BC2b": 14,
+   "BC2b": 9,
    "BC3x": 0,
    "BC17": 0,
    "BC18": 0,
@@ -2557,17 +2555,17 @@
    "BC12": 0,
    "BC13": 0,
    "BC14": 0,
-   "BC15": 2,
+   "BC15": 0,
    "BC16": 0,
    "reserve": 0,
-   "BC2b": 12,
+   "BC2b": 9,
    "BC3x": 0,
    "BC17": 0,
    "BC18": 0,
    "BC19": 0,
    "BC20": 0,
    "BC21": 0,
-   "BC22": 2,
+   "BC22": 0,
    "BC23": 0,
    "BC27": 0,
    "BC29": 0,
@@ -2609,17 +2607,17 @@
    "BC12": 0,
    "BC13": 0,
    "BC14": 0,
-   "BC15": 2,
+   "BC15": 0,
    "BC16": 0,
    "reserve": 0,
-   "BC2b": 11,
+   "BC2b": 9,
    "BC3x": 0,
    "BC17": 0,
    "BC18": 0,
    "BC19": 0,
    "BC20": 0,
    "BC21": 0,
-   "BC22": 2,
+   "BC22": 0,
    "BC23": 0,
    "BC27": 0,
    "BC29": 0,
@@ -3140,9 +3138,6 @@
    "d2@standaard": "beeld 3c: 0 % zichtbaar als de geest afdekt",
    "d2@klein": "beeld 3c: 0 % zichtbaar als de geest afdekt",
    "d2@groot": "beeld 3c: 0 % zichtbaar als de geest afdekt",
-   "d4@standaard": "beeld 4a: 0 % zichtbaar als de geest afdekt",
-   "d4@klein": "beeld 4a: 13 % zichtbaar als de geest afdekt",
-   "d4@groot": "beeld 4a: 9 % zichtbaar als de geest afdekt",
    "o3a@standaard": "bekend in een bekleedstap (HZ1, V654)",
    "o3a@klein": "bekend in een bekleedstap (HZ1, V654)",
    "o3a@groot": "bekend in een bekleedstap (HZ1, V654)",
@@ -3169,7 +3164,10 @@
    "o4@groot": "bekend in een bekleedstap (HZ1, V654)",
    "d6@standaard": "bekend in een bekleedstap (HZ1, V654)",
    "d6@klein": "bekend in een bekleedstap (HZ1, V654)",
-   "d6@groot": "bekend in een bekleedstap (HZ1, V654)"
+   "d6@groot": "bekend in een bekleedstap (HZ1, V654)",
+   "d4@standaard": "bekend in een bekleedstap (HZ1, V654)",
+   "d4@klein": "bekend in een bekleedstap (HZ1, V654)",
+   "d4@groot": "bekend in een bekleedstap (HZ1, V654)"
   },
   "BC3x": {
    "kraagdoos@standaard": "beeld 4c: papier snijdt door B1 (43 mm²), C2 (27 mm²), C1 (27 mm²)",
@@ -3251,14 +3249,6 @@
   },
   "BC2": {
    "d2@standaard": "beeld 7d: 58 % zichtbaar"
-  },
-  "BC15": {
-   "d4@klein": "scharnier SZL-C1.buiten: middellijn 2.25 mm naast de spleet (4d)",
-   "d4@groot": "scharnier SZL-C1.buiten: middellijn 2.25 mm naast de spleet (4d)"
-  },
-  "BC22": {
-   "d4@klein": "beeld 4a: 17 woorden: \"Lijm strook SZ L–C L en leg hem over de spleet tussen SZ L en C L.\"",
-   "d4@groot": "beeld 4a: 17 woorden: \"Lijm strook SZ L–C L en leg hem over de spleet tussen SZ L en C L.\""
   }
  }
 }

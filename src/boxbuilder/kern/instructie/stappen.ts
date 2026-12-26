@@ -480,7 +480,7 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
       kop: stap.kop,
       ...(stap.nieuwOnderdeel && x ? { onderdeel: { sleutel: x.naam ?? `onderdeel.${x.id}` } } : {}),
       ...(stap.herhaling ? { herhaling: stap.herhaling } : {}),
-      nodig: nodigVan(c, kraft?.papier ?? papier, beelden),
+      nodig: nodigVan(c, kraft?.papier ?? papier, beelden, stappen[stappen.indexOf(stap) + 1]?.id === "klaar"),
       beelden,
     });
   }
@@ -663,7 +663,7 @@ function velVanStrook(papier: ReceptContext["papier"]): (x: { id: string; vlak: 
  * van de beelden (`stapTekens`): wat de lezer in een beeld doet, staat er met zijn gereedschap, en niets anders. Wat in de doos
  * blijft (pen, lipje, band, splitpennen, magneten, vulling …), staat onder "Onderdelen".
  */
-function nodigVan(c: ReceptContext, papier: ReceptContext["papier"], beelden: readonly Beeld[]): Nodig {
+function nodigVan(c: ReceptContext, papier: ReceptContext["papier"], beelden: readonly Beeld[], voorKlaar = false): Nodig {
   const tekens = stapTekens(beelden);
   const s = c.stap;
   const r0 = c.r;
@@ -870,6 +870,13 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"], beelden: re
     }
   }
   notities.push(...klepstop);
+  // H18.3, M5, O-097-10 (0.9.7, stap C2; V763): het lint van de Vleugelkubus, in de laatste stap vóór "Klaar" (de schalen zijn
+  // dan bekleed, of blijven kaal): onder de middenbak gelijmd, met de maat uit de stuklijst
+  const lintD4 = voorKlaar ? (r0.band ?? []).find((b) => b.code === "lint") : undefined;
+  if (lintD4) {
+    onderdelen.push(zin("hulp.lintSluiting", { n: String(lintD4.aantal), maat: `${g(lintD4.lengte)} × ${g(lintD4.breedte)}` }));
+    notities.push(zin("sluiting.lintD4"));
+  }
   // ZN3, V702 (O-096-78): de gaten prikken: in welke delen, hoeveel en hoe wijd (uit de zinnen van deze stap)
   if (s.greep === "splitpengat") for (const b of beelden) {
     const w = b.zin.waarden ?? {};

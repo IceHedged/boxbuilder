@@ -176,11 +176,17 @@ function hoekHelften(id: string, A: Blok3D, B: Blok3D, lengte: number): [Blok3D,
   return [blok(A.id, [binnen, binnen + teken * S], [A.min[2] - DIKTE, A.min[2]]), blok(B.id, [binnen, binnen + teken * DIKTE], [B.max[2] - S, B.max[2]])];
 }
 
-/** BB15: twee platen met dezelfde dunne as die met een groot vlak tegen elkaar liggen. */
+/**
+ * O-097-11 (0.9.7, stap C2; V762): de speling tussen twee platen die tegen elkaar liggen, door de afronding op 0,5 (H1.1): de
+ * bak staat in het midden en is ten hoogste 0,5 kleiner of groter dan zijn exacte maat, dus aan elke kant ten hoogste 0,25.
+ */
+const RAAK = 0.25 + 1e-6;
+
+/** BB15: twee platen met dezelfde dunne as die met een groot vlak tegen elkaar liggen (op de afronding na: `RAAK`). */
 function evenwijdig(a: Blok3D, b: Blok3D): boolean {
   const d = dikteAs(a);
   if (dikteAs(b) !== d) return false;
-  const raak = Math.abs(a.max[d]! - b.min[d]!) < 0.05 || Math.abs(b.max[d]! - a.min[d]!) < 0.05;
+  const raak = Math.abs(a.max[d]! - b.min[d]!) <= RAAK || Math.abs(b.max[d]! - a.min[d]!) <= RAAK;
   const overlap = [0, 1, 2].filter((i) => i !== d).every((i) => Math.min(a.max[i]!, b.max[i]!) - Math.max(a.min[i]!, b.min[i]!) > 5);
   return raak && overlap;
 }
@@ -200,6 +206,8 @@ function evenwijdigeHelften(id: string, A: Blok3D, B: Blok3D, as: { punt: Vec3; 
   const n = (A.min[d]! + A.max[d]!) / 2 < (B.min[d]! + B.max[d]!) / 2 ? -1 : 1;
   const aBuiten = n < 0 ? A.min[d]! : A.max[d]!;
   const aBinnen = n < 0 ? A.max[d]! : A.min[d]!;
+  // (V762: de kant van b tegen a; bij een afgeronde maat ligt hij niet precies op de binnenkant van a)
+  const bKant = n < 0 ? B.min[d]! : B.max[d]!;
   const m = (A.min[k]! + A.max[k]!) / 2;
   const lk = Math.min(lengte, A.max[k]! - A.min[k]!);
   const blok = (bid: string, volgt: string, dd: [number, number], uu: [number, number]): Blok3D => {
@@ -222,7 +230,7 @@ function evenwijdigeHelften(id: string, A: Blok3D, B: Blok3D, as: { punt: Vec3; 
   }
   return [
     blok(`${id}:${A.id}`, A.id, [aBinnen, aBinnen - n * DIKTE], [laag, laag + op * S]),
-    blok(`${id}:${B.id}`, B.id, [aBinnen, aBinnen + n * DIKTE], [laag, laag + op * S]),
+    blok(`${id}:${B.id}`, B.id, [bKant, bKant + n * DIKTE], [laag, laag + op * S]),
   ];
 }
 

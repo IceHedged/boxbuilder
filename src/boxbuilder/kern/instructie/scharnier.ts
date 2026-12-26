@@ -267,7 +267,8 @@ function evenwijdigeStrook(s: LinnenScharnier, blokken: Blok3D[], strookIds: Set
     van[ln.i] = h.min[ln.i]!;
     naar[ln.i] = h.max[ln.i]!;
     // de buitenstrook onder de bak: alleen het deel onder de bak (zonder de dikte van de deksel)
-    if (h === B && plaat.max[ln.i]! - plaat.min[ln.i]! < 5) {
+    // (V764, 0.9.7: niet bij de binnenstrook: beide helften liggen 10 op hun plaat, zoals de zin zegt; de maat toonde 8)
+    if (h === B && s.zijde === "buiten" && plaat.max[ln.i]! - plaat.min[ln.i]! < 5) {
       if (plaat.max[ln.i]! > van[ln.i]! && plaat.max[ln.i]! < naar[ln.i]!) van[ln.i] = plaat.max[ln.i]!;
       else if (plaat.min[ln.i]! < naar[ln.i]! && plaat.min[ln.i]! > van[ln.i]!) naar[ln.i] = plaat.min[ln.i]!;
       ln.v = naar[ln.i]! - van[ln.i]!;
