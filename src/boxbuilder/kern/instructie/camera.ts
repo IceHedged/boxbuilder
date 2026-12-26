@@ -224,6 +224,8 @@ export function volgBlok(b: Beeld): boolean {
     const raakt = (w: Blok3D) => [0, 1, 2].every((i) => w.min[i]! - 0.6 <= d.blok.max[i]! && d.blok.min[i]! <= w.max[i]! + 0.6);
     if (b.delen.some((x) => x !== d && (x.geest || x.doorsnede) && raakt(x.vol ?? x.blok))) d.geest = nieuw = true;
   }
+  // O-097-10 (0.9.7, stap C2; V748): de trekker van de D7 volgt zijn klep (anders zweeft hij boven de doorzichtige klep)
+  for (const d of b.delen) if (d.blok.id.startsWith("trekker.") && !d.geest && d.rol !== "actie" && b.delen.some((x) => x.geest && x.blok.id === d.blok.volgt)) d.geest = nieuw = true;
   for (const p of b.papier) {
     if (p.geest) continue;
     if (!p.vastOp) {

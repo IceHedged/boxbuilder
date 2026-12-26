@@ -126,7 +126,9 @@ describe("O-096-55, V662 en V686 (V625): het binnenvel van D7 op de achterwand B
     expect(Math.max(...y)).toBeCloseTo(B1.max[1] - 2, 3);
     // de andere lange wand (B2): de arm blijft 37 hoog (2 boven de bodem tot 39)
     const B2 = d7.r.blokken.find((b) => b.id === "B2")!;
-    const opB2 = st.beelden.at(-1)!.papier.filter((p) => p.id.startsWith("P14:") && p.punten.every((q) => Math.abs(q[2] - B2.min[2]) < 0.5));
+    // (0.9.7, stap C2: op een herziene kaart is de voorste wand in het laatste beeld laag afgesneden, met zijn papier: het hoogste
+    // punt over alle beelden van de stap)
+    const opB2 = st.beelden.flatMap((b) => b.papier).filter((p) => p.id.startsWith("P14:") && p.punten.every((q) => Math.abs(q[2] - B2.min[2]) < 0.5));
     expect(Math.max(...opB2.flatMap((p) => p.punten.map((q) => q[1])))).toBeCloseTo(39, 3);
   });
   it("geen kartonmaat verandert: B1 is 224 × 52 × 2", () => {

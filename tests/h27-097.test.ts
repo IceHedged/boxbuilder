@@ -43,8 +43,9 @@ const REGELS = ["OZ1", "OZ2", "OZ3", "HZ1", "HZ2", "HZ3", "HZ4", "HZ5n"];
 const besluiten = [...h2734.matchAll(/^\| V(\d+) \|/gm)].map((m) => Number(m[1]));
 // de antwoorden van de gebruiker bij STOP 1 (docs/status/0.9.7-omzetten.md, "Antwoorden STOP 1")
 const ANTWOORDEN = "1a 2a 3a 4a 5b 6b 7b 8a 9a 10a 11a 12a 13a";
-// het laatste besluit van stap B; V667 en verder zijn van stap C1
+// het laatste besluit van stap B; V667–V747 zijn van stap C1; V748 en verder van stap C2
 const LAATSTE_B = 666;
+const LAATSTE_C1 = 747;
 
 // de 19 oude kaarten: KAARTEN buiten de groep Modulair en zonder de Magneetdoos (27.33, "Namen")
 const OUD = KAARTEN.filter((k) => k.template !== "modulair" && k.template !== "magneetdoos");
@@ -154,7 +155,7 @@ describe("27.33 en 27.34: opbouw, stand 0.9.7, besluiten en G25", () => {
     for (const x of ["vervalt bij het omzetten (V645)", "geen veld `kaart` en geen melding", 'heet meteen "Modulaire doos" (V649, V650)', 'Deellijn en "Naar alle lagen" worden voor de modulaire toren nagebouwd (V652)']) expect(stand, x).toContain(x);
     expect(stand).toContain(`V639–V${besluiten[besluiten.length - 1]}`);
     expect(stand).toContain(`V639–V${LAATSTE_B} komen uit stap B`);
-    expect(stand).toContain(`V${LAATSTE_B + 1}–V${besluiten[besluiten.length - 1]} komen uit stap C1 en zijn voorlopig tot STOP 2`);
+    expect(stand).toContain(`V${LAATSTE_B + 1}–V${LAATSTE_C1} komen uit stap C1 en V${LAATSTE_C1 + 1}–V${besluiten[besluiten.length - 1]} uit stap C2; zij zijn voorlopig tot STOP 2`);
     expect(heel.split("**Stand 0.9.7**").length).toBe(2);
   });
   it("G25: OZ en HZ staan alleen in 27.33, 27.34 en de stand 0.9.7; de voorvoegsels van de andere rondes staan daar niet", () => {
@@ -179,12 +180,13 @@ describe("27.33 en 27.34: opbouw, stand 0.9.7, besluiten en G25", () => {
     for (const n of besluiten) {
       const r = rij(h2734, `V${n}`);
       // een besluit van stap B begint met "Stap B; voorlopig" (waar het vandaan komt) en eindigt met het antwoord van
-      // STOP 1; een besluit van stap C1 begint met "Stap C1; voorlopig." en wacht op STOP 2 (W6)
+      // STOP 1; een besluit van stap C1 begint met "Stap C1; voorlopig." en een van stap C2 met "Stap C2; voorlopig."; zij
+      // wachten op STOP 2 (W6)
       if (n <= LAATSTE_B) {
         expect(r, `V${n}`).toMatch(/^\| V\d+ \| Stap B; voorlopig[.;]/);
         expect(r.split("|")[2]!, `V${n}: het antwoord`).toMatch(/ (Akkoord|Besloten) bij STOP 1 \((antwoord \d+[ab]|geen eigen vraag)[^()]*\)\. $/);
       } else {
-        expect(r, `V${n}`).toMatch(/^\| V\d+ \| Stap C1; voorlopig\. /);
+        expect(r, `V${n}`).toMatch(n <= LAATSTE_C1 ? /^\| V\d+ \| Stap C1; voorlopig\. / : /^\| V\d+ \| Stap C2; voorlopig\. /);
         expect(r.split("|")[2]!, `V${n}: nog geen akkoord`).not.toMatch(/Akkoord bij STOP|Besloten bij STOP/);
       }
       expect(r.split("|").length, `V${n}`).toBe(6);
@@ -201,7 +203,7 @@ describe("27.33 en 27.34: opbouw, stand 0.9.7, besluiten en G25", () => {
     expect(h2734).toContain("wacht op het akkoord van STOP 1");
     // stap C1: de inleiding van 27.34 noemt de antwoorden en wat een rij van stap C1 is
     const inleiding = h2734.split(/\r?\n/).find((x) => x.startsWith("**Besluiten 0.9.7**")) ?? "";
-    for (const x of [`De gebruiker antwoordde bij STOP 1: ${ANTWOORDEN}.`, "antwoord 5b: V645; antwoord 6b: V649 en V650; antwoord 7b: V652", "het einde van de rij geldt", 'begint met "Stap C1; voorlopig." en wacht op het akkoord van STOP 2', "De antwoorden 11a (O-097-4", "12a (de grens van `npm test` blijft 100 s"]) expect(inleiding, x).toContain(x);
+    for (const x of [`De gebruiker antwoordde bij STOP 1: ${ANTWOORDEN}.`, "antwoord 5b: V645; antwoord 6b: V649 en V650; antwoord 7b: V652", "het einde van de rij geldt", 'Een besluit van stap C1 begint met "Stap C1; voorlopig." en wacht op het akkoord van STOP 2.', 'Een besluit van stap C2 (V748 en verder) begint met "Stap C2; voorlopig." en wacht ook op STOP 2.', "De antwoorden 11a (O-097-4", "12a (de grens van `npm test` blijft 100 s"]) expect(inleiding, x).toContain(x);
     expect(besluiten[besluiten.length - 1]).toBeGreaterThanOrEqual(669);
   });
   it("STOP 1: elk antwoord staat bij zijn besluit; 5b, 6b en 7b veranderen V645, V649, V650 en V652; V648 blijft", () => {
@@ -466,7 +468,7 @@ describe("27.33: de voorbeelden van OZ1–OZ3, nagerekend op de code van nu (MT5
     for (const n of [690, 691, 692]) expect(cellen(n)[2], `V${n}`).toContain("Vraag voor STOP 2: (a) ");
     expect(rij(h2734, "V667")).toContain("zie V692 (alleen de reeks die tot het bovenste niveau reikt, botst en wordt geweigerd)");
     const stand = heel.split(/\r?\n/).find((x) => x.startsWith("**Stand 0.9.7**")) ?? "";
-    for (const x of ["De besluiten staan in 27.34 (V639–V747)", "V667–V747 komen uit stap C1 en zijn voorlopig tot STOP 2."]) expect(stand, x).toContain(x);
+    for (const x of [`De besluiten staan in 27.34 (V639–V${besluiten[besluiten.length - 1]})`, "V667–V747 komen uit stap C1 en V748–V"]) expect(stand, x).toContain(x);
     expect(besluiten[besluiten.length - 1]).toBeGreaterThanOrEqual(692);
   });
   // (V669, O-096-72: gebouwd in stap C1, pakket P5; de test staat in tests/h27-097-losse-punten.test.ts)

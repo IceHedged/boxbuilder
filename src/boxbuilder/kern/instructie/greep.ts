@@ -3,8 +3,8 @@
 // De knop: "prik een gat en zet de knop vast" (één beeld, GP4). Eén handeling per beeld (MH1); geen opvulbeeld (MH7).
 import { context, stapBlokken } from "../handleiding";
 import { LIPJE } from "../modulair/grepen";
-import { LINT, LUSJE_LINT } from "../bouwstenen/lint";
-import type { Blok3D, Vec3 } from "../ruimte";
+import { LINT, LUSJE_LINT, TREKKER } from "../bouwstenen/lint";
+import { matPunt, transformeer, vormVan, type Blok3D, type Vec3 } from "../ruimte";
 import type { Beeld } from "./handeling";
 import { contactVlakken, maal, middenVan, plus, verplaats } from "./geometrie";
 import { splitpenGaten } from "./zwenk";
@@ -54,6 +54,7 @@ export function greepStap(c: ReceptContext): Beeld[] {
  * onderzijde, midden op de vrije rand; 15 mm steekt uit. De plaat ligt omgedraaid (de onderzijde boven).
  */
 function lipjeBeelden(uit: Beelden, actie: Blok3D[], rest: Blok3D[]): Beeld[] {
+  if (actie.some((b) => b.id.startsWith("trekker."))) return trekkerBeelden(uit, actie, rest);
   // H27.25, LI2 (V342): het lusje van lint (valse bodem, losse wand) gaat zoals het lipje: 10 gelijmd, 10 vrij
   const lint = actie.some((b) => b.id.startsWith("lusjeLint."));
   const M = lint ? { lijm: LUSJE_LINT.lijm, vrij: LUSJE_LINT.vrij, dikte: 2 * LINT.dikte } : LIPJE;
@@ -102,6 +103,38 @@ function lipjeBeelden(uit: Beelden, actie: Blok3D[], rest: Blok3D[]): Beeld[] {
     punt[d] = boven > 0 ? lijm.max[d] : lijm.min[d];
     a.pijlen.push({ soort: "recht", van: plus(punt, maal(normaal, 20)), naar: punt, vast: "eind" });
   }
+  return uit.lijst;
+}
+
+/**
+ * O-097-10, Q6 (H10), GP2 (0.9.7, stap C2; V748): de trekker van de middenklep (D7): enkel lint, 15 gelijmd onder de klep,
+ * midden op de voorrand; 25 steekt recht uit (het ligt pas om de rand als de doos dicht is). De klep staat open aan haar linnen:
+ * de plaatsen zijn die van de dichte klep, met haar draaiing.
+ */
+function trekkerBeelden(uit: Beelden, actie: Blok3D[], rest: Blok3D[]): Beeld[] {
+  const onder = actie.find((b) => b.id.endsWith(".onder"))!;
+  const klep = rest.find((b) => b.id === onder.volgt)!;
+  const v = vormVan(onder);
+  const M = v.matrix;
+  // (in de dichte stand: z langs het lint, de voorrand op max z; het gelijmde deel ligt onder de klep)
+  const rand = v.max[2];
+  const vrij = transformeer({ id: "trekker.vrij", code: onder.code, groep: onder.groep, materiaal: "papier", volgt: klep.id, min: [v.min[0], v.min[1], rand], max: [v.max[0], v.max[1], rand + TREKKER.vrij] }, M);
+  const a = uit.voeg({
+    soort: "lijmen",
+    zin: zin("beeld.trekkerLijm", { l: g(TREKKER.lijm), v: g(TREKKER.vrij) }),
+    noemt: ["rolkort.trekker"],
+    delen: [...delenVan(rest, (z) => (z === klep ? "gastheer" : "rest")), ...delenVan([onder, vrij], () => "actie")],
+    symbolen: [{ soort: "lijm" }],
+  });
+  a.actieNaam = { sleutel: "rolkort.trekker" };
+  const contact = contactVlakken([onder], [klep], "alle", 0.5);
+  a.lijm = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
+  a.doel = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index }));
+  const op = (z: number, y = v.min[1]): Vec3 => matPunt(M, [(v.min[0] + v.max[0]) / 2, y, z]);
+  a.maten.push({ van: op(rand - TREKKER.lijm), naar: op(rand), waarde: TREKKER.lijm, naam: "l", hoofd: true });
+  a.maten.push({ van: op(rand), naar: op(rand + TREKKER.vrij), waarde: TREKKER.vrij, naam: "v" });
+  const m = rand - TREKKER.lijm / 2;
+  a.pijlen.push({ soort: "recht", van: op(m, v.min[1] - 20), naar: op(m), vast: "eind" });
   return uit.lijst;
 }
 

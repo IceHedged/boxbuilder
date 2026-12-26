@@ -15,7 +15,7 @@ import { inLagen, losseRompen } from "../modulair/romp-los";
 import { stelSamen, type Samengesteld } from "./rompen";
 import { standaardInstellingen, type Ontwerp } from "../ontwerp";
 import { eigenBlokken, kantelen, kantelMat, lidSleutel, naPlakken, omdraaien, onderdelenVan, openZijkant } from "../onderdelen";
-import { omhulling, transformeer, type Blok3D, type Vec3 } from "../ruimte";
+import { omhulling, transformeer, vormVan, type Blok3D, type Vec3 } from "../ruimte";
 import { LINT } from "../bouwstenen/lint";
 import type { TemplateResultaat } from "../templates";
 import type { Hulpmiddel } from "../templates/type";
@@ -211,6 +211,8 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
   const lipjes = new Set<string>();
   // V350 (KT1): de stap van elk bekledingsvlak (welk eind van een lint eerst onder het papier gaat)
   const vlakStap = new Map<string, number>();
+  const trekkerOnder = alleHeel.find((b) => b.id.startsWith("trekker.") && b.id.endsWith(".onder"));
+  let trekkerBedekt = false;
   for (const s of stappen) if (s.vlak && !vlakStap.has(s.vlak)) vlakStap.set(s.vlak, s.nummer);
   for (const stap of stappen) {
     // RP5 (V585): een stap die een losse doos bouwt: geen beeld in het geheel; wat zij samenvoegt, zit daarna vast
@@ -406,6 +408,9 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
       const stand = stap.soort === "bekleed" ? klepStand(r, vlakken.find((x) => x.id === stap.vlak)) : undefined;
       beelden = metWatVastzit(beelden, { stap, r, alle, onderdelen, samen, vastePlaat, ...(stand ? { stand } : {}) });
     }
+    // O-097-10 (0.9.7, stap C2; V748): vanaf het binnenpapier van de klep ligt het gelijmde eind van de trekker eronder
+    if (trekkerOnder && stap.fase === 6 && vlakken.find((x) => x.id === stap.vlak)?.blokken.some((z) => z.id === trekkerOnder.volgt)) trekkerBedekt = true;
+    if (trekkerBedekt) for (const b of beelden) for (const d of b.delen) if (d.blok.id === trekkerOnder!.id) d.blok = inPlaat(d.blok);
     // BR4, N57 d: het platte vel met lijm ligt op de tafel, naast het werkstuk
     beelden = velOpTafel(beelden);
     // OP7 (stap I): een plaat met een gat of uitsparing is één plaat uit meer blokken (`stuk`): haar code staat één keer
@@ -456,7 +461,7 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
       const ids = eerste ? eerste.delen.filter((d) => lipjes.has(d.blok.id) && !d.geest).map((d) => d.blok.id) : [];
       if (eerste && ids.length) {
         // LI2 (paginacontrole 0.9.3, stap H): een lusje van lint heet "lusje", zoals in de zin (alleen nieuwe ontwerpen, G22)
-        eerste.namen = [...(eerste.namen ?? []), { blokken: ids, rol: ids.some((id) => id.startsWith("lusjeLint.")) ? "lusje" : "lipje" }];
+        eerste.namen = [...(eerste.namen ?? []), { blokken: ids, rol: ids.some((id) => id.startsWith("lusjeLint.")) ? "lusje" : ids.some((id) => id.startsWith("trekker.")) ? "trekker" : "lipje" }];
         for (const id of ids) lipjes.delete(id);
       }
     }
@@ -754,8 +759,9 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"], beelden: re
     // LI1, V702 (PH-095-2): het band van het lipje, of het lint van een lusje
     if (s.greep === "lipje") {
       const lint = nieuw.some((b) => b.id.startsWith("lusjeLint."));
-      const band = (r0.band ?? []).find((b) => b.code === (lint ? "lusjeLint" : "lipje"));
-      if (band) onderdelen.push(zin(lint ? "hulp.lusjeLint" : "hulp.lipje", { n: String(keer), maat: `${g(band.lengte)} × ${g(band.breedte)}` }));
+      const trekker = nieuw.some((b) => b.id.startsWith("trekker."));
+      const band = (r0.band ?? []).find((b) => b.code === (trekker ? "trekker" : lint ? "lusjeLint" : "lipje"));
+      if (band) onderdelen.push(zin(trekker ? "hulp.trekker" : lint ? "hulp.lusjeLint" : "hulp.lipje", { n: String(keer), maat: `${g(band.lengte)} × ${g(band.breedte)}` }));
     }
     const plat = nieuw[0];
     // VN4 (bouwplan 0.8.7): de folie van het venster met haar maat (PH-095-2)
@@ -946,6 +952,15 @@ function codeZoalsZin(b: Beeld, alle: readonly Blok3D[], enkel: ReadonlyMap<stri
     const naam = naamOpTekening(alle, d.blok.id);
     if (naam !== d.code && genoemd.has(naam)) d.code = naam;
   }
+}
+
+/** O-097-10: het gelijmde eind van de trekker in de dikte van de klep (0,05 onder het vlak): het papier ligt eroverheen. */
+export function inPlaat(b: Blok3D): Blok3D {
+  const { vorm: _v, ...rest } = b;
+  void _v;
+  const v = vormVan(b);
+  const y = v.max[1] - v.min[1] + 0.05;
+  return transformeer({ ...rest, min: [v.min[0], v.min[1] + y, v.min[2]], max: [v.max[0], v.max[1] + y, v.max[2]] }, v.matrix);
 }
 
 /** TS3b: de naam met volgnummer van elke plaat die de enige is met haar code (SK1 → SK). */

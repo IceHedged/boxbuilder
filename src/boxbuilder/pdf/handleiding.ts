@@ -28,6 +28,7 @@ import { rompnamen } from "../teken/rompnamen";
 import { openStand, torenOpen } from "../kern/instructie/overig";
 import { nieuwBeeld, type BeeldDeel, type Beeldmodel } from "../kern/instructie/handeling";
 import { isStrook } from "../kern/instructie/recept";
+import { inPlaat } from "../kern/instructie/stappen";
 import { lusBron } from "../kern/modulair/lus";
 import { doosDicht, inLagen } from "../kern/modulair/romp-los";
 import { splitpenBlokken } from "../kern/modulair/zwenk";
@@ -357,7 +358,9 @@ export function voorbladBeelden(ontwerp: Ontwerp, r: TemplateResultaat, model: B
   }
   return (stand, kader) => {
     if (!klaar.length) return undefined;
-    const beeld = nieuwBeeld(0, 0, { soort: "controleren", camera: "boven-voor-rechts", groep: "voorblad", zin: { sleutel: "" }, delen: standen[stand].map((blok) => {
+    const beeld = nieuwBeeld(0, 0, { soort: "controleren", camera: "boven-voor-rechts", groep: "voorblad", zin: { sleutel: "" }, delen: standen[stand].map((heel) => {
+      // O-097-10 (0.9.7, stap C2; V748): ook hier ligt het gelijmde eind van de trekker onder het binnenpapier van de klep
+      const blok = /^trekker\..+\.onder$/.test(heel.id) ? inPlaat(heel) : heel;
       const d = delen.get(lusBron(blok.id)) ?? delen.get(blok.id);
       const eigen = d?.bekleed ?? [];
       const bekleed = [...eigen, ...(panelen.get(d?.blok.id ?? "") ?? []).filter((x) => !eigen.some((y) => y.index === x.index))];

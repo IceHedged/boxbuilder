@@ -653,7 +653,7 @@
   "tstap.kokerBekleden.kop": "Koker bekleden",
   "tstap.kokerBekleden.uitleg": "Bekleed de buitenkant van de koker: bodem, top en de halve wanden.",
   "tstap.kappenBouwen.kop": "Kappen en middenklep",
-  "tstap.kappenBouwen.uitleg": "Lijm de vaste bovenplaten op de wanden aan elk eind. Bouw elke kap als een bakje (kopse kant als bodem) dat om het eind van de doos schuift, met de uitsparing in de bovenwand aan de open kant. Bekleed kappen, bovenplaten en middenklep; lijm de trekker onder de voorrand van de klep.",
+  "tstap.kappenBouwen.uitleg": "Bouw elke kap als een bakje (kopse kant als bodem) dat om het eind van de doos schuift, met de uitsparing in de bovenwand aan de open kant.",
   "resultaat.band": "Band en lint",
   "band.lusje": "Lusje (linnen of lint)",
   "band.lint": "Lint (sluiting)",
@@ -4344,5 +4344,11 @@
   "vanRand.voor": "van voor",
   "vanRand.achter": "van achter",
   "huitleg.skelet.plaat": "Dit onderdeel is een losse plaat: schuur de randen haaks. Zij wordt eerst los bekleed en komt daarna op haar plaats.",
-  "huitleg.skelet.ladeZonderGleuf": "Lijm de lade: bodem, voor- en achterkant, zijkanten. Zet alles haaks en laat drogen voor je bekleedt."
+  "huitleg.skelet.ladeZonderGleuf": "Lijm de lade: bodem, voor- en achterkant, zijkanten. Zet alles haaks en laat drogen voor je bekleedt.",
+  "hkop.trekker": "{onderdeel}: trekker",
+  "huitleg.trekker": "Knip een lint van 40 × 10 mm. Lijm 15 mm op de onderkant van de klep, midden op de voorrand; 25 mm blijft vrij: daar trek je de klep mee open. Daarna pas de onderkant bekleden: dat papier dekt het gelijmde deel.",
+  "beeld.trekkerLijm": "Lijm {l} mm van de trekker midden op de voorrand; {v} mm steekt uit.",
+  "rolkort.trekker": "trekker",
+  "hulp.trekker": "{n}× lint {maat} (trekker)",
+  "huitleg.skelet.klepPlaat": "De klep is één losse plaat: schuur de randen haaks. Zij komt straks met een strook linnen aan de achterwand."
 }

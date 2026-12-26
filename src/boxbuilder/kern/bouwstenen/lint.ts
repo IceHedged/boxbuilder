@@ -7,6 +7,8 @@ export const LINT = { breedte: 8, dikte: 0.3, lijm: 20 } as const;
 
 /** LI2: het lusje van lint: 8 × 40, dubbel gevouwen tot 8 × 20; 10 steekt uit, 10 is gelijmd. */
 export const LUSJE_LINT = { breedte: 8, lengte: 40, vrij: 10, lijm: 10 } as const;
+/** Voorstel Q6 (H10): trekker van lint aan de voorrand van de klep, 10 breed, 15 verlijmd onder de klep + 25 vrij. */
+export const TREKKER = { breedte: 10, lijm: 15, vrij: 25, lengte: 15 + 25 } as const;
 
 /** GL1, V322: een geleider is ten minste 5 breed (het lijmvlak langs de wand). */
 export const GELEIDER = { breedte: 5 } as const;

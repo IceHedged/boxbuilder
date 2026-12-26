@@ -653,7 +653,7 @@
   "tstap.kokerBekleden.kop": "Cover the sleeve",
   "tstap.kokerBekleden.uitleg": "Cover the outside of the sleeve: bottom, top and the half walls.",
   "tstap.kappenBouwen.kop": "Caps and middle flap",
-  "tstap.kappenBouwen.uitleg": "Glue the fixed top panels onto the walls at each end. Build each end cap as a small tray (the end as its bottom) that slides over the end of the box, with the cut-out in the top wall at the open side. Cover the end caps, top panels and centre lid; glue the pull tab under the front edge of the lid.",
+  "tstap.kappenBouwen.uitleg": "Build each end cap as a small tray (the end as its bottom) that slides over the end of the box, with the cut-out in the top wall at the open side.",
   "resultaat.band": "Tape and ribbon",
   "band.lusje": "Pull loop (linen or ribbon)",
   "band.lint": "Ribbon (closure)",
@@ -4344,5 +4344,11 @@
   "vanRand.voor": "from the front",
   "vanRand.achter": "from the back",
   "huitleg.skelet.plaat": "This part is a single loose board: sand the edges square. It is covered separately first and then goes into place.",
-  "huitleg.skelet.ladeZonderGleuf": "Glue the drawer: bottom, front and back, sides. Keep everything square and let it dry before covering."
+  "huitleg.skelet.ladeZonderGleuf": "Glue the drawer: bottom, front and back, sides. Keep everything square and let it dry before covering.",
+  "hkop.trekker": "{onderdeel}: pull tab",
+  "huitleg.trekker": "Cut a ribbon of 40 × 10 mm. Glue 15 mm to the underside of the lid, in the middle of the front edge; 25 mm stays free: use it to pull the lid open. Only then cover the underside: that paper covers the glued part.",
+  "beeld.trekkerLijm": "Glue {l} mm of the pull tab to the front edge centre; {v} mm free.",
+  "rolkort.trekker": "pull tab",
+  "hulp.trekker": "{n}× ribbon {maat} (pull tab)",
+  "huitleg.skelet.klepPlaat": "The lid is a single loose board: sand the edges square. A strip of cloth will join it to the back wall."
 }

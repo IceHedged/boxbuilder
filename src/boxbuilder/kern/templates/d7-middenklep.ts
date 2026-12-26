@@ -13,6 +13,7 @@ import { blokTussen, prismaBlok, type Blok3D } from "../ruimte";
 import { bakBlokken, dikten, metCode, voegSamen } from "./gemeen";
 import type { TemplateInfo, TemplateResultaat } from "./type";
 import { gedeeld, groep, type Bouwplan } from "../bouwplan";
+import { LINT, TREKKER } from "../bouwstenen/lint";
 import { bakBinnen, bakBuiten, binnen, buiten, polyVlak, type Bekledingsvlak } from "../bekleding/vlakken";
 import { rechthoekDeel } from "../bekleding/schuin";
 
@@ -28,8 +29,23 @@ export const MIN_OVERLAP = 20;
 export const KAP_SPELING = 0.5;
 /** H19.4: de boog van de uitsparing in stappen van 10°. */
 export const BOOGSTAP = 10;
-/** Voorstel Q6 (H10): trekker van lint aan de voorrand van de klep, 10 breed, 15 verlijmd onder de klep + 25 vrij. */
-export const TREKKER = { breedte: 10, lengte: 15 + 25 };
+export { TREKKER };
+
+// (de waarde van GROEP_LIPJE; niet uit modulair/module/gedeeld, want modulair leest dit bestand: een kring van imports)
+const GROEP_TREKKER = "lipje";
+/**
+ * O-097-10, Q6 (H10), GP2 (0.9.7, stap C2; V748): de trekker als blokken (enkel lint), zoals het lipje: 15 gelijmd onder de
+ * klep, midden op de voorrand, om de rand, en de rest van de 25 plat op de klep (onder de kappen). De stuklijst had hem al; zo
+ * krijgt hij ook een stap ("klep.lipje": na het buitenpapier, vóór het binnenpapier).
+ */
+export function trekkerBlokken(klep: Blok3D, p: number): Blok3D[] {
+  const d = LINT.dikte;
+  const b = TREKKER.breedte / 2;
+  const [y0, y1, z] = [klep.min[1], klep.max[1] + p, klep.max[2]];
+  const plat = Math.max(0, TREKKER.vrij - (y1 - y0 + p));
+  const maak = (deel: string, y: [number, number], zs: [number, number]): Blok3D => ({ ...blokTussen(`trekker.${klep.id}.${deel}`, "trekker", GROEP_TREKKER, [-b, y[0], zs[0]], [b, y[1], zs[1]]), materiaal: "papier", volgt: klep.id });
+  return [maak("onder", [y0 - d, y0], [z - TREKKER.lijm, z]), maak("rand", [y0 - d, y1 + d], [z + p, z + p + d]), maak("boven", [y1, y1 + d], [z - plat, z])];
+}
 
 /**
  * M7, 8.6: wand van diepte e en breedte W met een halve cirkel (straal ru) in het midden van de rand u = e.
@@ -117,7 +133,10 @@ function bereken(o: Ontwerp): TemplateResultaat {
       blokTussen("BP2", "BP", "bovenplaat", [X - m.vast, yb, -m.Wo / 2], [X, yb + t, m.Wo / 2]),
     );
   }
-  blokken.push(blokTussen("MK", "MK", "klep", [-m.Lm / 2, yb, -m.Wo / 2], [m.Lm / 2, yb + t, m.Wo / 2]));
+  const klepBlok = blokTussen("MK", "MK", "klep", [-m.Lm / 2, yb, -m.Wo / 2], [m.Lm / 2, yb + t, m.Wo / 2]);
+  blokken.push(klepBlok);
+  // Q6, O-097-10: de trekker volgt de klep en gaat met haar mee open
+  blokken.push(...trekkerBlokken(klepBlok, p));
   // kappen: de binnenruimte ligt om de doos (midden in y en z); N15: de open randen raken elkaar in het midden (x = 0),
   // de kopse kant ligt 0,5 voorbij het eind van de doos
   const y0 = m.Ho / 2 - m.kapH / 2;

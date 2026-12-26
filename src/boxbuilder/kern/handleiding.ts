@@ -195,6 +195,9 @@ function skeletUitleg(r: TemplateResultaat, o: Onderdeel): string {
   // V710 (0.9.7, stap C1; O-095-6): alleen de D2 heeft middendriehoeken; een magneetsteun, een magneetvlak (MG16) of de bovenplaat
   // van een D7 is een gewone plaat
   if (o.soort === "plaat" && o.id !== "middendriehoek") return "huitleg.skelet.plaat";
+  // (0.9.7, stap C2; V749; H18.5) een klep die geen bak is (de middenklep van de D7), is één losse plaat zonder dekselwanden;
+  // de klep van de D3 staat hierboven
+  if (o.soort === "deksel" && o.id === "klep") return "huitleg.skelet.klepPlaat";
   if (o.soort === "romp") return r.template === "d6" ? "tstap.kokerBouwen.uitleg" : r.template === "o5" || r.template === "d2" ? "tstap.kastBouwen.uitleg" : "tstap.rompBouwen.uitleg";
   const vast: Partial<Record<Onderdeel["soort"], string>> = {
     helft: "tstap.helftBouwen.uitleg",
@@ -902,7 +905,7 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
       const eerste = new Set(x.exemplaren[0] ?? x.blokken);
       const nieuw = ids.filter((id) => eerste.has(id));
       // H27.25, LI2 (V342): een lusje van lint (valse bodem, losse wand) heet naar het lint
-      const tekst = soort === "lipje" && nieuw.length > 0 && nieuw.every((id) => id.startsWith("lusjeLint.")) ? "lusjeLint" : soort;
+      const tekst = soort === "lipje" && nieuw.length > 0 && nieuw.every((id) => id.startsWith("lusjeLint.")) ? "lusjeLint" : soort === "lipje" && nieuw.length > 0 && nieuw.every((id) => id.startsWith("trekker.")) ? "trekker" : soort;
       stap(x, f0, { id: `${x.id}.${soort}`, soort: "greep", greep: soort, kop: { sleutel: `hkop.${tekst}`, sleutels: naam(x) }, uitleg: { sleutel: `huitleg.${tekst}` }, bouw: [], codes: [], scharnieren: [], nieuw });
     }
     // een onderdeel zonder skelet- en bekleedstap (bijv. een kast zonder papier): toch een bouwstap (HL9)
@@ -997,7 +1000,7 @@ export function metExemplaar(x: Onderdeel, k: number | undefined): Onderdeel {
 /** AZ2: de scharnieren die helemaal binnen een onderdeel liggen (de klep van de binnendoos van D7). */
 function eigenDraaiing(r: TemplateResultaat, x: Onderdeel): string[] {
   const ids = new Set(x.blokken);
-  return (r.scharnieren ?? []).filter((s) => s.blokken.every((b) => ids.has(b)) && x.blokken.some((b) => !s.blokken.includes(b) && !b.includes(":"))).map((s) => s.id);
+  return (r.scharnieren ?? []).filter((s) => s.blokken.every((b) => ids.has(b)) && x.blokken.some((b) => !s.blokken.includes(b) && !b.includes(":") && !b.startsWith("trekker."))).map((s) => s.id);
 }
 
 /**
@@ -1118,6 +1121,8 @@ function aanzichtVan(r: TemplateResultaat, stap: Omit<HStap, "aanzicht">, onderd
   // V341: een losse wand ligt zoals een dekseltje omgedraaid voor het lusje en de tegenzijde
   const isKlep = !!x && (!!r.modulair?.kleppen?.some((k) => k.id === x.id) || !!r.modulair?.losseWanden?.some((w) => w.id === x.id));
   if (x && binnen && x.soort !== "kast" && !isKlep) for (const id of eigenDraaiing(r, x)) stand[id] = openOpTafel(r, id);
+  // O-097-10 (0.9.7, stap C2; V748): de trekker komt aan de onderkant van een klep die al aan de doos hangt: zij staat open
+  if (x && stap.nieuw.some((id) => id.startsWith("trekker."))) for (const y of r.scharnieren ?? []) if (y.blokken.every((id) => x.blokken.includes(id))) stand[y.id] = openOpTafel(r, y.id);
   // KP6 (bouwplan 0.8.6): een dekseltje of klep ligt omgedraaid voor het linnen, het lipje en de onderzijde (fase 4–6)
   const klep = isKlep && (stap.fase === 4 || stap.fase === 5 || stap.fase === 6);
   // VN4 (stap J): een dek met een venster ligt omgedraaid voor de folie en de onderzijde (de spiegel): beide komen

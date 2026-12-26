@@ -581,7 +581,7 @@
    "soort": "bouw",
    "fase": 1,
    "kop": "Klep bouwen",
-   "uitleg": "Lijm de dekselwanden om de dekselplaat, los van de bak, op de tafel. Zet het deksel haaks.",
+   "uitleg": "De klep is één losse plaat: schuur de randen haaks. Zij komt straks met een strook linnen aan de achterwand.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -716,6 +716,30 @@
   },
   {
    "nummer": 6,
+   "id": "klep.lipje",
+   "soort": "greep",
+   "fase": 5,
+   "kop": "Klep: trekker",
+   "uitleg": "Knip een lint van 40 × 10 mm. Lijm 15 mm op de onderkant van de klep, midden op de voorrand; 25 mm blijft vrij: daar trek je de klep mee open. Daarna pas de onderkant bekleden: dat papier dekt het gelijmde deel.",
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "6a",
+     "soort": "lijmen",
+     "zin": "Lijm 15 mm van de trekker midden op de voorrand; 25 mm steekt uit.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "gastheer": ["MK"],
+      "rest": ["MK-B1.buiten:MK", "A", "B1", "C1", "B2", "C2", "MK-B1.buiten:B1"],
+      "actie": ["trekker.MK.onder", "trekker.vrij"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 7,
    "id": "samen.klepBinnenScharnier",
    "soort": "samenvoegen",
    "kop": "Klep: binnenstrook van linnen",
@@ -723,32 +747,32 @@
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
-     "id": "6a",
+     "id": "7a",
      "soort": "lijmen",
      "zin": "Lijm strook P27 binnen, 10 mm op elke plaat.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A", "C1", "B2", "C2", "MK-B1.buiten:MK", "MK-B1.buiten:B1"],
+      "rest": ["A", "C1", "B2", "C2", "trekker.MK.onder", "trekker.MK.rand", "trekker.MK.boven", "MK-B1.buiten:MK", "MK-B1.buiten:B1"],
       "gastheer": ["B1", "MK"]
      }
     },
     {
-     "id": "6b",
+     "id": "7b",
      "soort": "aandrukken",
      "zin": "Wrijf de binnenstrook P27 aan, ook in de vouw.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A", "B1", "C1", "B2", "C2", "MK", "MK-B1.buiten:MK", "MK-B1.buiten:B1"]
+      "rest": ["A", "B1", "C1", "B2", "C2", "MK", "trekker.MK.onder", "trekker.MK.rand", "trekker.MK.boven", "MK-B1.buiten:MK", "MK-B1.buiten:B1"]
      }
     }
    ]
   },
   {
-   "nummer": 7,
+   "nummer": 8,
    "id": "binnendoos.binnen:doos.binnen",
    "soort": "bekleed",
    "fase": 6,
@@ -757,75 +781,75 @@
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
-     "id": "7a",
+     "id": "8a",
      "soort": "lijmen",
      "zin": "Leg vel P14 plat naast de bak, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A", "B1", "C1", "B2", "C2", "MK-B1.buiten:B1", "MK", "MK-B1.buiten:MK"]
+      "rest": ["A", "B1", "C1", "B2", "C2", "MK-B1.buiten:B1", "MK", "trekker.MK.onder", "trekker.MK.rand", "trekker.MK.boven", "MK-B1.buiten:MK"]
      }
     },
     {
-     "id": "7b",
+     "id": "8b",
      "soort": "plaatsen",
      "zin": "Vouw vel P14 losjes voor en laat het in de opening zakken.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A", "B1", "C1", "B2", "C2", "MK-B1.buiten:B1", "MK", "MK-B1.buiten:MK"]
+      "rest": ["A", "B1", "C1", "B2", "C2", "MK-B1.buiten:B1", "MK", "trekker.MK.onder", "trekker.MK.rand", "trekker.MK.boven", "MK-B1.buiten:MK"]
      }
     },
     {
-     "id": "7c",
+     "id": "8c",
      "soort": "aandrukken",
      "zin": "Strijk vel P14 glad op de bodem.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A", "B1", "C1", "B2", "C2", "MK-B1.buiten:B1", "MK", "MK-B1.buiten:MK"]
+      "rest": ["A", "B1", "C1", "B2", "C2", "MK-B1.buiten:B1", "MK", "trekker.MK.onder", "trekker.MK.rand", "trekker.MK.boven", "MK-B1.buiten:MK"]
      }
     },
     {
-     "id": "7d",
+     "id": "8d",
      "soort": "aandrukken",
      "zin": "Druk de lange wand van vel P14 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A", "B1", "C1", "B2", "C2", "MK-B1.buiten:B1", "MK", "MK-B1.buiten:MK"]
+      "rest": ["A", "B1", "C1", "B2", "C2", "MK-B1.buiten:B1", "MK", "trekker.MK.onder", "trekker.MK.rand", "trekker.MK.boven", "MK-B1.buiten:MK"]
      }
     },
     {
-     "id": "7e",
+     "id": "8e",
      "soort": "aandrukken",
      "zin": "Druk de flap van vel P14 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A", "B1", "C1", "B2", "C2", "MK-B1.buiten:B1", "MK", "MK-B1.buiten:MK"]
+      "rest": ["A", "B1", "C1", "B2", "C2", "MK-B1.buiten:B1", "MK", "trekker.MK.onder", "trekker.MK.rand", "trekker.MK.boven", "MK-B1.buiten:MK"]
      }
     },
     {
-     "id": "7f",
+     "id": "8f",
      "soort": "aandrukken",
      "zin": "Druk de korte wand van vel P14 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A", "B1", "C1", "B2", "C2", "MK-B1.buiten:B1", "MK", "MK-B1.buiten:MK"]
+      "rest": ["A", "B1", "C1", "B2", "C2", "MK-B1.buiten:B1", "MK", "trekker.MK.onder", "trekker.MK.rand", "trekker.MK.boven", "MK-B1.buiten:MK"]
      }
     }
    ]
   },
   {
-   "nummer": 8,
+   "nummer": 9,
    "id": "klep.binnen:middenklep.binnen",
    "soort": "bekleed",
    "fase": 6,
@@ -834,19 +858,19 @@
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
-     "id": "8a",
+     "id": "9a",
      "soort": "omdraaien",
      "zin": "Draai het deksel om.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "actie": ["MK", "MK-B1.buiten:MK"],
+      "actie": ["MK", "trekker.MK.onder", "trekker.MK.rand", "trekker.MK.boven", "MK-B1.buiten:MK"],
       "rest": ["A", "B1", "C1", "B2", "C2", "MK-B1.buiten:B1"]
      }
     },
     {
-     "id": "8b",
+     "id": "9b",
      "soort": "lijmen",
      "zin": "Leg vel P15 plat naast het deksel, lijmkant boven, en smeer het in.",
      "camera": {
@@ -854,11 +878,11 @@
       "omgedraaid": true
      },
      "delen": {
-      "rest": ["MK", "MK-B1.buiten:MK", "A", "B1", "C1", "B2", "C2", "MK-B1.buiten:B1"]
+      "rest": ["MK", "trekker.MK.onder", "trekker.MK.rand", "trekker.MK.boven", "MK-B1.buiten:MK", "A", "B1", "C1", "B2", "C2", "MK-B1.buiten:B1"]
      }
     },
     {
-     "id": "8c",
+     "id": "9c",
      "soort": "plaatsen",
      "zin": "Leg vel P15 op MK, op de merktekens, en wrijf het glad.",
      "camera": {
@@ -866,26 +890,26 @@
       "omgedraaid": true
      },
      "delen": {
-      "rest": ["MK", "MK-B1.buiten:MK", "A", "B1", "C1", "B2", "C2", "MK-B1.buiten:B1"],
+      "rest": ["MK", "trekker.MK.onder", "trekker.MK.rand", "trekker.MK.boven", "MK-B1.buiten:MK", "A", "B1", "C1", "B2", "C2", "MK-B1.buiten:B1"],
       "geest": ["A", "B1"]
      }
     },
     {
-     "id": "8d",
+     "id": "9d",
      "soort": "omdraaien",
      "zin": "Draai het deksel terug.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "actie": ["MK", "MK-B1.buiten:MK"],
+      "actie": ["MK", "trekker.MK.onder", "trekker.MK.rand", "trekker.MK.boven", "MK-B1.buiten:MK"],
       "rest": ["A", "B1", "C1", "B2", "C2", "MK-B1.buiten:B1"]
      }
     }
    ]
   },
   {
-   "nummer": 9,
+   "nummer": 10,
    "id": "bovenplaat.skelet",
    "soort": "bouw",
    "fase": 1,
@@ -895,7 +919,7 @@
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
-     "id": "9a",
+     "id": "10a",
      "soort": "plaatsen",
      "zin": "Leg BP1 plat op de tafel.",
      "camera": {
@@ -908,7 +932,7 @@
    ]
   },
   {
-   "nummer": 10,
+   "nummer": 11,
    "id": "bovenplaat.buiten:bovenplaat",
    "soort": "bekleed",
    "fase": 3,
@@ -918,7 +942,7 @@
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
-     "id": "10a",
+     "id": "11a",
      "soort": "lijmen",
      "zin": "Leg vel P2 plat, lijmkant boven, en smeer het in.",
      "camera": {
@@ -929,7 +953,7 @@
      }
     },
     {
-     "id": "10b",
+     "id": "11b",
      "soort": "plaatsen",
      "zin": "Leg BP1 plat op het vel, op de merktekens.",
      "camera": {
@@ -940,7 +964,7 @@
      }
     },
     {
-     "id": "10c",
+     "id": "11c",
      "soort": "vouwen",
      "zin": "Vouw de omslag naar binnen en wrijf aan.",
      "camera": {
@@ -953,7 +977,7 @@
    ]
   },
   {
-   "nummer": 11,
+   "nummer": 12,
    "id": "samen.bovenplatenOpDoos",
    "soort": "samenvoegen",
    "kop": "Bovenplaten op de doos",
@@ -962,57 +986,57 @@
    "drogen": "Laat 24 uur drogen onder gewicht; ga intussen verder met: Kap.",
    "beelden": [
     {
-     "id": "11a",
+     "id": "12a",
      "soort": "lijmen",
      "zin": "Smeer lijm op de bak, op de plaats van de plaat.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A", "MK", "MK-B1.buiten:MK", "MK-B1.buiten:B1", "BP1", "BP2"],
+      "rest": ["A", "MK", "trekker.MK.onder", "trekker.MK.rand", "trekker.MK.boven", "MK-B1.buiten:MK", "MK-B1.buiten:B1", "BP1", "BP2"],
       "actie": ["B1", "C1", "B2", "C2"],
-      "geest": ["MK"]
+      "geest": ["MK", "trekker.MK.onder", "trekker.MK.rand", "trekker.MK.boven"]
      }
     },
     {
-     "id": "11b",
+     "id": "12b",
      "soort": "plaatsen",
      "zin": "Zet de plaat op de bak.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A", "MK", "MK-B1.buiten:MK", "MK-B1.buiten:B1"],
+      "rest": ["A", "MK", "trekker.MK.onder", "trekker.MK.rand", "trekker.MK.boven", "MK-B1.buiten:MK", "MK-B1.buiten:B1"],
       "gastheer": ["B1", "C1", "B2", "C2"],
       "actie": ["BP1", "BP2"]
      }
     },
     {
-     "id": "11c",
+     "id": "12c",
      "soort": "aandrukken",
      "zin": "Druk de plaat aan en laat drogen onder een gewicht.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A", "B1", "C1", "B2", "C2", "MK", "MK-B1.buiten:MK", "MK-B1.buiten:B1"],
+      "rest": ["A", "B1", "C1", "B2", "C2", "MK", "trekker.MK.onder", "trekker.MK.rand", "trekker.MK.boven", "MK-B1.buiten:MK", "MK-B1.buiten:B1"],
       "actie": ["BP1", "BP2"]
      }
     }
    ]
   },
   {
-   "nummer": 12,
+   "nummer": 13,
    "id": "kap.skelet",
    "soort": "bouw",
    "fase": 1,
    "kop": "Kap bouwen",
-   "uitleg": "Lijm de vaste bovenplaten op de wanden aan elk eind. Bouw elke kap als een bakje (kopse kant als bodem) dat om het eind van de doos schuift, met de uitsparing in de bovenwand aan de open kant. Bekleed kappen, bovenplaten en middenklep; lijm de trekker onder de voorrand van de klep.",
+   "uitleg": "Bouw elke kap als een bakje (kopse kant als bodem) dat om het eind van de doos schuift, met de uitsparing in de bovenwand aan de open kant.",
    "herhaling": 2,
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
-     "id": "12a",
+     "id": "13a",
      "soort": "plaatsen",
      "zin": "Leg KB1 plat op de tafel.",
      "camera": {
@@ -1023,7 +1047,7 @@
      }
     },
     {
-     "id": "12b",
+     "id": "13b",
      "soort": "plaatsen",
      "zin": "Lijm de onderrand van KA1 en zet hem op KB1.",
      "camera": {
@@ -1035,7 +1059,7 @@
      }
     },
     {
-     "id": "12c",
+     "id": "13c",
      "soort": "plaatsen",
      "zin": "Lijm de onderranden van KC1a en KC1b en zet ze op KB1 en KA1.",
      "camera": {
@@ -1047,7 +1071,7 @@
      }
     },
     {
-     "id": "12d",
+     "id": "13d",
      "soort": "plaatsen",
      "zin": "Lijm KU1 plat op KA1, KC1a en KC1b.",
      "camera": {
@@ -1060,7 +1084,7 @@
      }
     },
     {
-     "id": "12e",
+     "id": "13e",
      "soort": "controleren",
      "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn.",
      "camera": {
@@ -1073,7 +1097,7 @@
    ]
   },
   {
-   "nummer": 13,
+   "nummer": 14,
    "id": "kap.buiten:kap.buiten",
    "soort": "bekleed",
    "fase": 3,
@@ -1083,7 +1107,7 @@
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
-     "id": "13a",
+     "id": "14a",
      "soort": "lijmen",
      "zin": "Leg vel P4 plat, lijmkant boven, en smeer het in.",
      "camera": {
@@ -1094,7 +1118,7 @@
      }
     },
     {
-     "id": "13b",
+     "id": "14b",
      "soort": "plaatsen",
      "zin": "Zet de kap met KU op het vel, op de merktekens (vel P4).",
      "camera": {
@@ -1105,7 +1129,7 @@
      }
     },
     {
-     "id": "13c",
+     "id": "14c",
      "soort": "vouwen",
      "zin": "Vouw de omslag naar binnen en wrijf aan (vel P4).",
      "camera": {
@@ -1116,7 +1140,7 @@
      }
     },
     {
-     "id": "13d",
+     "id": "14d",
      "soort": "vouwen",
      "zin": "Vouw de bovenrand naar binnen en wrijf aan (vel P4).",
      "camera": {
@@ -1128,7 +1152,7 @@
      }
     },
     {
-     "id": "13e",
+     "id": "14e",
      "soort": "lijmen",
      "zin": "Leg vel P6 plat naast de kap, lijmkant boven, en smeer het in.",
      "camera": {
@@ -1139,7 +1163,7 @@
      }
     },
     {
-     "id": "13f",
+     "id": "14f",
      "soort": "plaatsen",
      "zin": "Leg vel P6 op KB, op de merktekens, en wrijf het glad.",
      "camera": {
@@ -1150,7 +1174,7 @@
      }
     },
     {
-     "id": "13g",
+     "id": "14g",
      "soort": "vouwen",
      "zin": "Vouw de omslag naar binnen en wrijf aan (vel P6).",
      "camera": {
@@ -1162,7 +1186,7 @@
      }
     },
     {
-     "id": "13h",
+     "id": "14h",
      "soort": "lijmen",
      "zin": "Leg vel P8 plat, lijmkant boven, en smeer het in.",
      "camera": {
@@ -1173,7 +1197,7 @@
      }
     },
     {
-     "id": "13i",
+     "id": "14i",
      "soort": "plaatsen",
      "zin": "Zet de kap met KC op het vel, op de merktekens (vel P8).",
      "camera": {
@@ -1184,7 +1208,7 @@
      }
     },
     {
-     "id": "13j",
+     "id": "14j",
      "soort": "vouwen",
      "zin": "Vouw de omslag naar binnen en wrijf aan (vel P8).",
      "camera": {
@@ -1196,7 +1220,7 @@
      }
     },
     {
-     "id": "13k",
+     "id": "14k",
      "soort": "lijmen",
      "zin": "Leg vel P12 plat naast de kap, lijmkant boven, en smeer het in.",
      "camera": {
@@ -1207,7 +1231,7 @@
      }
     },
     {
-     "id": "13l",
+     "id": "14l",
      "soort": "plaatsen",
      "zin": "Leg vel P12 op KA, op de merktekens, en wrijf het glad.",
      "camera": {
@@ -1218,7 +1242,7 @@
      }
     },
     {
-     "id": "13m",
+     "id": "14m",
      "soort": "vouwen",
      "zin": "Vouw de omslag naar binnen en wrijf aan (vel P12).",
      "camera": {
@@ -1232,7 +1256,7 @@
    ]
   },
   {
-   "nummer": 14,
+   "nummer": 15,
    "id": "kap.binnen:kap.binnen",
    "soort": "bekleed",
    "fase": 6,
@@ -1242,7 +1266,7 @@
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
-     "id": "14a",
+     "id": "15a",
      "soort": "lijmen",
      "zin": "Leg vel P16 plat naast de kap, lijmkant boven, en smeer het in.",
      "camera": {
@@ -1253,7 +1277,7 @@
      }
     },
     {
-     "id": "14b",
+     "id": "15b",
      "soort": "plaatsen",
      "zin": "Leg vel P16 op KU, op de merktekens, en wrijf het glad.",
      "camera": {
@@ -1265,7 +1289,7 @@
      }
     },
     {
-     "id": "14c",
+     "id": "15c",
      "soort": "lijmen",
      "zin": "Leg vel P18 plat naast de kap, lijmkant boven, en smeer het in.",
      "camera": {
@@ -1276,7 +1300,7 @@
      }
     },
     {
-     "id": "14d",
+     "id": "15d",
      "soort": "plaatsen",
      "zin": "Leg vel P18 op KB, op de merktekens, en wrijf het glad.",
      "camera": {
@@ -1288,7 +1312,7 @@
      }
     },
     {
-     "id": "14e",
+     "id": "15e",
      "soort": "lijmen",
      "zin": "Leg vel P20 plat naast de kap, lijmkant boven, en smeer het in.",
      "camera": {
@@ -1299,7 +1323,7 @@
      }
     },
     {
-     "id": "14f",
+     "id": "15f",
      "soort": "plaatsen",
      "zin": "Leg vel P20 op KC, op de merktekens, en wrijf het glad.",
      "camera": {
@@ -1311,7 +1335,7 @@
      }
     },
     {
-     "id": "14g",
+     "id": "15g",
      "soort": "lijmen",
      "zin": "Leg vel P24 plat naast de kap, lijmkant boven, en smeer het in.",
      "camera": {
@@ -1322,7 +1346,7 @@
      }
     },
     {
-     "id": "14h",
+     "id": "15h",
      "soort": "plaatsen",
      "zin": "Leg vel P24 op KA, op de merktekens, en wrijf het glad.",
      "camera": {
@@ -1336,7 +1360,7 @@
    ]
   },
   {
-   "nummer": 15,
+   "nummer": 16,
    "id": "samen.kappenSchuiven",
    "soort": "samenvoegen",
    "kop": "Kappen over de doos schuiven",
@@ -1344,81 +1368,81 @@
    "herhaling": 2,
    "beelden": [
     {
-     "id": "15a",
+     "id": "16a",
      "soort": "schuiven",
      "zin": "Schuif de kap in vak 1.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "gastheer": ["A", "B1", "C1", "B2", "C2", "BP1", "BP2", "MK", "MK-B1.buiten:MK", "MK-B1.buiten:B1"],
+      "gastheer": ["A", "B1", "C1", "B2", "C2", "BP1", "BP2", "MK", "trekker.MK.onder", "trekker.MK.rand", "trekker.MK.boven", "MK-B1.buiten:MK", "MK-B1.buiten:B1"],
       "rest": ["KA2", "KB2", "KU2", "KC2a", "KC2b"],
       "actie": ["KA1", "KB1", "KU1", "KC1a", "KC1b"]
      }
     },
     {
-     "id": "15b",
+     "id": "16b",
      "soort": "schuiven",
      "zin": "Schuif de kap in vak 2.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "gastheer": ["A", "B1", "C1", "B2", "C2", "BP1", "BP2", "MK", "MK-B1.buiten:MK", "MK-B1.buiten:B1"],
+      "gastheer": ["A", "B1", "C1", "B2", "C2", "BP1", "BP2", "MK", "trekker.MK.onder", "trekker.MK.rand", "trekker.MK.boven", "MK-B1.buiten:MK", "MK-B1.buiten:B1"],
       "rest": ["KA1", "KB1", "KU1", "KC1a", "KC1b"],
       "actie": ["KA2", "KB2", "KU2", "KC2a", "KC2b"]
      }
     },
     {
-     "id": "15c",
+     "id": "16c",
      "soort": "schuiven",
      "zin": "Schuif ze helemaal in: de kap in vak 1 en 2.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A", "B1", "C1", "B2", "C2", "BP1", "BP2", "MK", "MK-B1.buiten:MK", "MK-B1.buiten:B1"],
+      "rest": ["A", "B1", "C1", "B2", "C2", "BP1", "BP2", "MK", "trekker.MK.onder", "trekker.MK.rand", "trekker.MK.boven", "MK-B1.buiten:MK", "MK-B1.buiten:B1"],
       "actie": ["KA1", "KB1", "KU1", "KC1a", "KC1b", "KA2", "KB2", "KU2", "KC2a", "KC2b"]
      }
     }
    ]
   },
   {
-   "nummer": 16,
+   "nummer": 17,
    "id": "klaar",
    "soort": "klaar",
    "kop": "Klaar",
    "uitleg": "Laat alle delen 24 uur drogen onder licht gewicht; sluit de doos pas daarna.",
    "beelden": [
     {
-     "id": "16a",
+     "id": "17a",
      "soort": "controleren",
      "zin": "Klaar: de doos dicht.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A", "B1", "C1", "B2", "C2", "BP1", "BP2", "MK", "KA1", "KB1", "KU1", "KC1a", "KC1b", "KA2", "KB2", "KU2", "KC2a", "KC2b", "MK-B1.buiten:MK", "MK-B1.buiten:B1"]
+      "rest": ["A", "B1", "C1", "B2", "C2", "BP1", "BP2", "MK", "trekker.MK.onder", "trekker.MK.rand", "trekker.MK.boven", "KA1", "KB1", "KU1", "KC1a", "KC1b", "KA2", "KB2", "KU2", "KC2a", "KC2b", "MK-B1.buiten:MK", "MK-B1.buiten:B1"]
      }
     },
     {
-     "id": "16b",
+     "id": "17b",
      "soort": "controleren",
      "zin": "Klaar: de doos open.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A", "B1", "C1", "B2", "C2", "BP1", "BP2", "MK", "KA1", "KB1", "KU1", "KC1a", "KC1b", "KA2", "KB2", "KU2", "KC2a", "KC2b", "MK-B1.buiten:MK", "MK-B1.buiten:B1"]
+      "rest": ["A", "B1", "C1", "B2", "C2", "BP1", "BP2", "MK", "trekker.MK.onder", "trekker.MK.rand", "trekker.MK.boven", "KA1", "KB1", "KU1", "KC1a", "KC1b", "KA2", "KB2", "KU2", "KC2a", "KC2b", "MK-B1.buiten:MK", "MK-B1.buiten:B1"]
      }
     }
    ]
   }
  ],
  "beeldmodel": {
-  "hash": "484348a8f3863f01",
-  "stappen": 16,
-  "beelden": 64,
+  "hash": "9e55c82c33cff5bc",
+  "stappen": 17,
+  "beelden": 65,
   "fouten": []
  }
 }

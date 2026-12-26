@@ -86,7 +86,8 @@ describe("BZ6: binnen wijst naar het midden van het exemplaar, buiten ervan weg"
       const exemplaar = new Map<string, Blok3D[]>();
       for (const od of onderdelen) {
         for (const ex of od.exemplaren.length ? od.exemplaren : [od.blokken]) {
-          const bl = ex.map((id) => perId.get(id)).filter((b): b is Blok3D => !!b);
+          // (0.9.7, stap C2, V748: zonder de trekker van de D7: een lint van 0,3 op één kant van de klep verschuift het midden van de plaat niet)
+          const bl = ex.map((id) => perId.get(id)).filter((b): b is Blok3D => !!b && !b.id.startsWith("trekker."));
           for (const b of bl) exemplaar.set(b.id, bl);
         }
       }
