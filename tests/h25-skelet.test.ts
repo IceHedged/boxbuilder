@@ -42,8 +42,11 @@ describe("RC1–RC3: skelet bouwen", () => {
   it("kraagdoos: de binnenbodem na de wanden, plat gelijmd; de kraag rechtop, de wanden ertegen", () => {
     const m = model("kraagdoos");
     const bak = zinnen(m, "bak.skelet");
-    expect(bak.findIndex((z) => z.includes("binnenbodem"))).toBeGreaterThan(bak.findIndex((z) => z.includes("C1")));
-    expect(bak.find((z) => z.includes("binnenbodem"))).toBe("Lijm binnenbodem plat op A.");
+    // 0.9.7, stap C1 (O-097-2; V657, V690): de binnenbodem heeft een regel in de stuklijst met de code BB; de zin noemt
+    // haar zoals het snijvel (TS3). (Deze test eiste "Lijm binnenbodem plat op A.": de plaat stond op geen snijvel.)
+    expect(bak.findIndex((z) => z.includes("BB"))).toBeGreaterThan(bak.findIndex((z) => z.includes("C1")));
+    expect(bak.find((z) => z.includes("BB"))).toBe("Lijm BB plat op A.");
+    expect(bak.some((z) => z.includes("binnenbodem"))).toBe(false);
     const kraag = zinnen(m, "kraag.skelet");
     expect(kraag[0]).toBe("Zet D1 rechtop op de tafel.");
     expect(kraag[1]).toContain("tegen D1");

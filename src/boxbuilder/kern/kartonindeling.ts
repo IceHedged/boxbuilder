@@ -186,15 +186,18 @@ function nuttig(f: { breedte: number; hoogte: number }, rand: number) {
 }
 
 /** Ruimte die een deel in een vrije rechthoek inneemt: een polygoon met tussenruimte, niet aan de (bijgesneden) velrand. */
-function ruimteVoor(d: PapierDeel, gedraaid: boolean, r: Vrij, vel: OpenVel, rand: number, poly: boolean) {
+function ruimteVoor(d: PapierDeel, gedraaid: boolean, r: Vrij, vel: OpenVel, rand: number, poly: boolean, krap = false) {
   const b = gedraaid ? d.h : d.b;
   const h = gedraaid ? d.b : d.h;
   if (!poly) return { dx: 0, dy: 0, w: b, hh: h, b, h };
   const g = TUSSENRUIMTE;
   const dx = r.x > rand + EPS ? g : 0;
   const dy = r.y > rand + EPS ? g : 0;
-  const w = dx + b + (r.x + dx + b < vel.f.breedte - rand - EPS ? g : 0);
-  const hh = dy + h + (r.y + dy + h < vel.f.hoogte - rand - EPS ? g : 0);
+  // O-097-4 (0.9.7, V691), GB7: `krap` (alleen op een nieuw, leeg vel): een reep van minder dan 2 tussen de polygoon en
+  // de velrand is afval en telt als de tussenruimte; daar past geen buur
+  const tot = (over: number) => (over < EPS ? 0 : krap ? Math.min(g, over) : g);
+  const w = dx + b + tot(vel.f.breedte - rand - (r.x + dx + b));
+  const hh = dy + h + tot(vel.f.hoogte - rand - (r.y + dy + h));
   return { dx, dy, w, hh, b, h };
 }
 
@@ -271,11 +274,11 @@ function pak(delen: PapierDeel[], lijst: readonly Grijsbordformaat[], v: Volgord
   const vellen: OpenVel[] = [];
   for (const d of volgorde) {
     const poly = isPolygoon(d);
-    const zoek = (vel: OpenVel) => {
+    const zoek = (vel: OpenVel, krap = false) => {
       let keus: { ri: number; gedraaid: boolean; sc: number } | null = null;
       vel.vrij.forEach((r, ri) => {
         for (const gedraaid of richtingen(d, vel.f)) {
-          const m = ruimteVoor(d, gedraaid, r, vel, rand, poly);
+          const m = ruimteVoor(d, gedraaid, r, vel, rand, poly, krap);
           if (m.w > r.b + EPS || m.hh > r.h + EPS) continue;
           const sc = score(k, r, m.w, m.hh);
           if (!keus || sc < keus.sc - EPS) keus = { ri, gedraaid, sc };
@@ -285,6 +288,7 @@ function pak(delen: PapierDeel[], lijst: readonly Grijsbordformaat[], v: Volgord
     };
     let vel: OpenVel | undefined;
     let keus: { ri: number; gedraaid: boolean } | null = null;
+    let krap = false;
     for (const w of vellen) {
       keus = zoek(w);
       if (keus) {
@@ -297,10 +301,19 @@ function pak(delen: PapierDeel[], lijst: readonly Grijsbordformaat[], v: Volgord
       const n = nuttig(f, rand);
       vel = { f, vrij: [{ x: rand, y: rand, b: n.breedte, h: n.hoogte }], delen: [] };
       vellen.push(vel);
-      keus = zoek(vel)!;
+      keus = zoek(vel);
+      // O-097-4 (0.9.7, V691), GB1, GB6, GB7: een polygoon die op dit formaat past (`pastMet`, de kale maat) maar minder
+      // dan 2 van de velrand blijft, vond op het lege vel geen plaats (de tussenruimte paste niet) en de indeling stopte
+      // met een fout (D7 groot: KU 147,5 op A5 148). Zij krijgt haar plaats in de hoek van het nieuwe vel; de reep tot
+      // de rand (< 2) is afval. Op een vel waar al delen liggen verandert niets.
+      if (!keus) {
+        krap = true;
+        keus = zoek(vel, true);
+      }
+      if (!keus) throw new Error(`kartonindeling: ${d.naam} past niet op ${f.naam}`);
     }
     const r = vel.vrij[keus.ri]!;
-    const m = ruimteVoor(d, keus.gedraaid, r, vel, rand, poly);
+    const m = ruimteVoor(d, keus.gedraaid, r, vel, rand, poly, krap);
     vel.vrij.splice(keus.ri, 1);
     vel.delen.push({ deel: d, x: r.x + m.dx, y: r.y + m.dy, b: m.b, h: m.h, gedraaid: keus.gedraaid });
     vel.vrij.push(...splits(r, m.w, m.hh, s));

@@ -122,6 +122,20 @@
     "label": "H",
     "lengte": 72.5,
     "meetNa": true
+   },
+   {
+    "aantal": 1,
+    "afronding": "in",
+    "breedte": 71,
+    "code": "BB",
+    "dikte": 2,
+    "exact": {
+     "breedte": 71,
+     "lengte": 111
+    },
+    "label": "BB",
+    "lengte": 111,
+    "meetNa": false
    }
   ],
   "vrij": [],
@@ -268,7 +282,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "actie": ["snij:A", "snij:B", "snij:B:2", "snij:C", "snij:C:2", "snij:D", "snij:D:2", "snij:E", "snij:E:2", "snij:F", "snij:G", "snij:G:2", "snij:H", "snij:H:2"]
+      "actie": ["snij:A", "snij:B", "snij:B:2", "snij:C", "snij:C:2", "snij:D", "snij:D:2", "snij:E", "snij:E:2", "snij:F", "snij:G", "snij:G:2", "snij:H", "snij:H:2", "snij:BB"]
      }
     }
    ]
@@ -320,7 +334,7 @@
     {
      "id": "2d",
      "soort": "plaatsen",
-     "zin": "Lijm binnenbodem plat op A.",
+     "zin": "Lijm BB plat op A.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1144,7 +1158,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "8106e58316899c54",
+  "hash": "a287905af4a49d6a",
   "stappen": 12,
   "beelden": 65,
   "fouten": []

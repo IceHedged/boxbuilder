@@ -445,8 +445,29 @@ describe("27.33: de voorbeelden van OZ1–OZ3, nagerekend op de code van nu (MT5
   it.todo("OZ3 (stap C3): elk van de 11 bestanden en de 5 kaarten geeft na het omzetten de buitenmaat, de afgeleide maten en de stuklijst van uitvoer-096.json (tests/h27-097-bestanden.test.ts)");
   it.todo("V648 (stap D): het menu Bewerken → Vrij boetseren weigert een modulaire doos");
   it.todo("V652 (stap D, antwoord 7b): de modulaire toren heeft het gereedschap Deellijn en de knop Naar alle lagen; de omgezette Bakkentoren verliest ze niet");
-  it.todo("V667 (stap C1, O-096-4): het gereedschap weigert een reeks lades die niet op niveau 1 begint, met een reden; de bouw van een bestaand bestand verandert niet");
-  it.todo("V668 (stap C1, O-096-71): het gereedschap weigert een tweede dek op dezelfde hoogte in een gewone doos, met een reden; een bestand van 0.9.6 wordt gebouwd zoals het was");
+  // (V667 met V692, O-096-4, en V668, O-096-71: gebouwd in stap C1, pakket P6; de tests staan in tests/h27-097-bouw-kern.test.ts)
+  it("V689–V692 (stap C1, pakket P6): de Chitsu-blokken exact, de code BB, de polygoon aan de velrand, de smalle weigering van de reeks", () => {
+    const cellen = (n: number) => rij(h2734, `V${n}`).split("|").map((x) => x.trim());
+    const vier: [number, string, string, string][] = [
+      [689, "O-097-3 (HZ3; V658)", "0,1 in S2; INV1 12 → 0; BC3 24 → 0", "HZ3, H11.7, H1.1; V658"],
+      [690, "O-097-2 (antwoord 2a; V657)", "BB 111 × 71, 1 ×; 9 regels; vellen A5 4, 2 en 7 (was 4, 2 en 6)", "HZ3, H4, H14, TS3, LY2; V657"],
+      [691, "O-097-4 (antwoord 11a)", "KU 147,5 × 152,5 op A5 148 × 210; 0,5 afval; D7 groot 8 × A5 en 2 × A4", "GB1, GB6, GB7, GB10"],
+      [692, "O-096-4 (V667)", "108 stapelingen: 34 botsen, 14 niet; 1742 ontwerpen: 0 weigeringen", "27.31 (lades boven elkaar), MA8, MR22, INV7; V667, V668"],
+    ];
+    for (const [n, punt, getal, regel] of vier) {
+      const c = cellen(n);
+      expect(c[2]!.startsWith(`Stap C1; voorlopig. ${punt}. **`), `V${n}`).toBe(true);
+      expect([c[3], c[4]], `V${n}`).toEqual([getal, regel]);
+    }
+    // de teksten van de weigering staan letterlijk in V692; de drie vragen voor STOP 2 staan bij hun besluit
+    const nlT = json<Record<string, string>>("src/i18n/nl.json");
+    expect(cellen(692)[2]).toContain(`Reden: "${nlT["weiger.ladeReeksOnder.reden"]}" Remedie: "${nlT["weiger.ladeReeksOnder.remedie"]}"`);
+    for (const n of [690, 691, 692]) expect(cellen(n)[2], `V${n}`).toContain("Vraag voor STOP 2: (a) ");
+    expect(rij(h2734, "V667")).toContain("zie V692 (alleen de reeks die tot het bovenste niveau reikt, botst en wordt geweigerd)");
+    const stand = heel.split(/\r?\n/).find((x) => x.startsWith("**Stand 0.9.7**")) ?? "";
+    for (const x of ["De besluiten staan in 27.34 (V639–V692)", "V667–V692 komen uit stap C1 en zijn voorlopig tot STOP 2."]) expect(stand, x).toContain(x);
+    expect(besluiten[besluiten.length - 1]).toBeGreaterThanOrEqual(692);
+  });
   // (V669, O-096-72: gebouwd in stap C1, pakket P5; de test staat in tests/h27-097-losse-punten.test.ts)
 });
 
@@ -564,9 +585,13 @@ describe("27.33: de voorbeelden van HZ1–HZ4 en HZ5n, nagerekend op de code van
     const plan097 = readFileSync("docs/Bound – plan 0.9.7 laatste ronde, samenvoegen en release.md", "utf8");
     for (const x of ["Totaal: 146 telt, 770 bekend", "Chitsu A (15), D4 (21), D2 (22), Chitsu B (24), Chitsu C (24)", "O5 Ladekast (10), Kraagdoos (12)"]) expect(plan097, x).toContain(x);
   });
-  it("HZ3: de Kraagdoos: de plaat van de binnenbodem is 111 × 71 en t dik (2), het blok db = 2,4 dik; INV3 meldt 1 fout per maat, 3 in de nullijn", () => {
-    const fouten = inv3(berekenTemplate(nieuwOntwerpVan("kraagdoos", "nl")));
-    expect(fouten).toEqual(["blok binnenbodem (binnenbodem, 111 × 71 × 2,4) heeft geen regel in de stuklijst"]);
+  // (stap C1, V690: O-097-2 is hersteld. Deze test eiste de fout "blok binnenbodem (binnenbodem, 111 × 71 × 2,4) heeft geen
+  // regel in de stuklijst"; de regel BB staat nu in de stuklijst en INV3 meldt 0. De nullijn houdt haar 3: stap C2 verlaagt haar)
+  it("HZ3: de Kraagdoos: de plaat van de binnenbodem is 111 × 71 en t dik (2), het blok db = 2,4 dik; INV3 meldde 1 fout per maat, 3 in de nullijn; sinds stap C1 (V690) 0", () => {
+    const res = berekenTemplate(nieuwOntwerpVan("kraagdoos", "nl"));
+    expect(inv3(res)).toEqual([]);
+    expect(res.karton.filter((k) => k.code === "BB").map((k) => [k.lengte, k.breedte, k.aantal, k.dikte])).toEqual([[111, 71, 1, undefined]]);
+    for (const x of ["Stap C1 (V689, V690): beide zijn hersteld", "de regel BB 111 × 71 in de stuklijst en INV3 meldt 0 in de 3 maten", "niet verlaagd: dat doet stap C2"]) expect(rij(h2733, "HZ3"), x).toContain(x);
     expect(2 + 2 * 0.2).toBeCloseTo(2.4, 9);
     expect(nullijn.totaal.INV3).toBe(3);
     expect(["standaard", "klein", "groot"].map((m) => nullijn.perOntwerp[`kraagdoos@${m}`]!.INV3)).toEqual([1, 1, 1]);
@@ -588,7 +613,9 @@ describe("27.33: de voorbeelden van HZ1–HZ4 en HZ5n, nagerekend op de code van
     for (const x of ["De plaat in de stuklijst is t dik (2)", "het blok in 3D blijft db = t + 2p (2,4) dik"]) expect(r, x).toContain(x);
     for (const x of ["de regel in de stuklijst is de kartonplaat, t dik (2 bij de standaard", "het blok in 3D blijft db = t + 2p = 2,4 dik", "De kraaghoogte Hi + u − db verandert niet", "INV3 vergelijkt de lengte en de breedte van blok en regel, niet de dikte"]) expect(rij(h2734, "V657"), x).toContain(x);
   });
-  it("HZ3: de Chitsu in de maat klein: W = 148 × 0,8 = 118,4; de ruimte 120,4; P1 afgerond 120,5: 0,1 in S2; INV1 12 keer in de nullijn", () => {
+  // (stap C1, V689: O-097-3 is hersteld. Deze test eiste dat het blok P1 0,1 in S2 stak en dat INV1 twee fouten gaf; het
+  // blok heeft nu de exacte maat 120,4 en INV1 meldt 0. De plaat in de stuklijst blijft 120,5; de nullijn houdt haar 12)
+  it("HZ3: de Chitsu in de maat klein: W = 148 × 0,8 = 118,4; de ruimte 120,4; P1 afgerond 120,5 in de stuklijst; het blok 120,4 (was 0,1 in S2); INV1 12 keer in de nullijn; sinds stap C1 (V689) 0", () => {
     const W = nieuwOntwerpVan("chitsu", "nl", "A").parameters.W!.waarde;
     expect(W).toBe(148);
     const klein = Math.round(W * 0.8 * 10) / 10;
@@ -604,8 +631,11 @@ describe("27.33: de voorbeelden van HZ1–HZ4 en HZ5n, nagerekend op de code van
     const blok = (id: string) => res.blokken.find((b) => b.id === id)!;
     expect(blok("S2").min[0] - blok("S1").max[0]).toBeCloseTo(120.4, 9);
     expect(res.karton.find((d) => d.code === "P1")!.lengte).toBe(120.5);
-    expect(blok("P1").max[0] - blok("S2").min[0]).toBeCloseTo(0.1, 9);
-    expect(inv1(res)).toEqual(["S2 en P1 overlappen 34 mm³", "S2 en P3 overlappen 34 mm³"]);
+    expect(blok("P1").max[0] - blok("S2").min[0]).toBeCloseTo(0, 9);
+    expect(blok("P1").max[0] - blok("P1").min[0]).toBeCloseTo(120.4, 9);
+    expect(blok("P3").max[0] - blok("P3").min[0]).toBeCloseTo(122.4, 9);
+    expect(inv1(res)).toEqual([]);
+    expect(rij(h2733, "HZ3")).toContain("het blok P1 van de Chitsu in de maat klein is 120,4 breed (de plaat in de stuklijst blijft 120,5) en INV1 meldt 0 in de 9 ontwerpen");
     // bij de standaardmaat (148, op 0,5) is er geen overlap: 2 bij klein en 2 bij groot is 4 per variant
     expect(inv1(berekenTemplate(nieuwOntwerpVan("chitsu", "nl", "A")))).toEqual([]);
     expect(nullijn.totaal.INV1).toBe(12);
