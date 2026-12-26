@@ -68,7 +68,7 @@ export function maatTekst(tk: HandleidingTeksten, s: string): string {
 
 /** De teken-instellingen van een beeld voor een PDF (kleuren uit het beeldmodel). */
 export function tekenInstelling(m: Beeldmodel, tk: HandleidingTeksten, kader: BeeldTeken["kader"]): BeeldTeken {
-  return { kader, actie: m.actiekleur, lijm: m.lijmkleur, patroon: new Set(m.patroon.map((p) => p.toLowerCase())), rolLabel: (r) => tk.t(`rolkort.${r}`), actieNaam: (x) => x.actieNaam?.code ?? (x.actieNaam?.sleutel ? tk.t(x.actieNaam.sleutel) : undefined), opLabel: (code) => tk.t("rolkort.op", { code }), getal: tk.g, inTaal: (s) => kernTekst(tk, s), ...(HERZIEN_085.includes(m.template) ? { herzien: true } : {}) };
+  return { kader, actie: m.actiekleur, lijm: m.lijmkleur, patroon: new Set(m.patroon.map((p) => p.toLowerCase())), rolLabel: (r) => tk.t(`rolkort.${r}`), vakLabel: (n) => tk.t("beeld.vakNummer", { n }), actieNaam: (x) => x.actieNaam?.code ?? (x.actieNaam?.sleutel ? tk.t(x.actieNaam.sleutel) : undefined), opLabel: (code) => tk.t("rolkort.op", { code }), getal: tk.g, inTaal: (s) => kernTekst(tk, s), ...(HERZIEN_085.includes(m.template) ? { herzien: true } : {}) };
 }
 
 export interface StapbladInhoud {

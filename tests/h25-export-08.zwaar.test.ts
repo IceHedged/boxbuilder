@@ -8,6 +8,7 @@ import { maakHandleidingVan } from "../src/boxbuilder/pdf/handleiding";
 import { maakPdf } from "../src/boxbuilder/pdf/pdf";
 import { kaarten08 } from "./helpers/kaarten-08";
 import { testLetters } from "./helpers/letters";
+import { getBBoxLibron } from "./helpers/dom";
 
 const MAP = "docs/0.8";
 const SVG = process.env.SVG08 ?? `${MAP}/svg`;
@@ -20,9 +21,7 @@ describe.skipIf(!process.env.EXPORT08)("W10: PDF van elke kaart", () => {
       if (g[naam] === undefined) g[naam] = naam === "window" ? window : (window as unknown as Record<string, unknown>)[naam];
     }
     const proto = (window as unknown as { SVGElement: { prototype: Record<string, unknown> } }).SVGElement.prototype;
-    proto.getBBox = function (this: { textContent: string | null }) {
-      return { x: 0, y: 0, width: (this.textContent?.length ?? 0) * 1.3, height: 2.5 };
-    };
+    proto.getBBox = getBBoxLibron;
     mkdirSync(`${MAP}/pdf`, { recursive: true });
   });
   for (const { naam, o } of kaarten08().filter((k) => !process.env.KAART || k.naam === process.env.KAART)) {

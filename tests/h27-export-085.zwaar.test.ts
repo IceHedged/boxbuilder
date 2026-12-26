@@ -33,6 +33,7 @@ import { SIERDOZEN } from "./helpers/sierdozen";
 const uit096 = (id: string) => () => matrix096Vormen().find((c) => c.id === id)!.maak();
 import { maakPdf } from "../src/boxbuilder/pdf/pdf";
 import { testLetters } from "./helpers/letters";
+import { getBBoxLibron } from "./helpers/dom";
 
 // bouwplan 0.8.6 (SP1–SP10): MAP=docs/0.8.6 schrijft naar de map van 0.8.6
 const MAP = process.env.MAP ?? "docs/0.8.5";
@@ -167,9 +168,7 @@ describe.skipIf(!process.env.EXPORT085)("0.8.5: PDF van de voorbeelden van de mo
       if (g[naam] === undefined) g[naam] = naam === "window" ? window : (window as unknown as Record<string, unknown>)[naam];
     }
     const proto = (window as unknown as { SVGElement: { prototype: Record<string, unknown> } }).SVGElement.prototype;
-    proto.getBBox = function (this: { textContent: string | null }) {
-      return { x: 0, y: 0, width: (this.textContent?.length ?? 0) * 1.3, height: 2.5 };
-    };
+    proto.getBBox = getBBoxLibron;
     mkdirSync(`${MAP}/pdf`, { recursive: true });
   });
   for (const [naam, maak] of namen) {

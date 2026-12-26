@@ -8,6 +8,7 @@ import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templat
 import { maakHandleiding08 } from "../src/boxbuilder/pdf/handleiding08";
 import { maakPdf } from "../src/boxbuilder/pdf/pdf";
 import { testLetters } from "./helpers/letters";
+import { getBBoxLibron } from "./helpers/dom";
 
 const MAP = "docs/0.8/proef";
 export const PROEF_STAPPEN = ["bak.skelet", "bak.buiten:bak.buiten", "kast.buiten:kast.buiten", "kast.binnenScharnier", "kast.binnen:kast.binnen", "samen.bakOpKast"];
@@ -20,9 +21,7 @@ describe.skipIf(!process.env.PROEF)("STOP 1: proefbladen", () => {
       if (g[naam] === undefined) g[naam] = naam === "window" ? window : (window as unknown as Record<string, unknown>)[naam];
     }
     const proto = (window as unknown as { SVGElement: { prototype: Record<string, unknown> } }).SVGElement.prototype;
-    proto.getBBox = function (this: { textContent: string | null }) {
-      return { x: 0, y: 0, width: (this.textContent?.length ?? 0) * 1.3, height: 2.5 };
-    };
+    proto.getBBox = getBBoxLibron;
     mkdirSync(`${MAP}/svg`, { recursive: true });
   });
   it("scharnierdoos", async () => {

@@ -16,6 +16,7 @@ import { maakHandleidingVan } from "../src/boxbuilder/pdf/handleiding";
 import { proef } from "./helpers/composities";
 import { matrix096Klep } from "./helpers/matrix-096";
 import { type K, type Stap, dek, doe, vak } from "./helpers/zwenk-inhoud";
+import { getBBoxLibron } from "./helpers/dom";
 
 beforeAll(() => {
   const { window } = new JSDOM("<!doctype html><html><body></body></html>");
@@ -24,9 +25,7 @@ beforeAll(() => {
     if (g[naam] === undefined) g[naam] = naam === "window" ? window : (window as unknown as Record<string, unknown>)[naam];
   }
   const proto = (window as unknown as { SVGElement: { prototype: Record<string, unknown> } }).SVGElement.prototype;
-  proto.getBBox ??= function (this: { textContent: string | null }) {
-    return { x: 0, y: 0, width: (this.textContent?.length ?? 0) * 1.3, height: 2.5 };
-  };
+  proto.getBBox ??= getBBoxLibron;
 });
 
 const N = (pad: string): Stap => [{ soort: "niveau" }, pad];
