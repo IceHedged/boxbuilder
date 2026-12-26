@@ -1495,7 +1495,7 @@
     {
      "id": "15b",
      "soort": "plaatsen",
-     "zin": "Leg vel P17 op DK1T1, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P17 van onder tegen DK1T1, op de merktekens, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2824,7 +2824,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "0bcbd435f8eb9045",
+  "hash": "87e8a6bbbd4494dd",
   "stappen": 38,
   "beelden": 150,
   "fouten": []

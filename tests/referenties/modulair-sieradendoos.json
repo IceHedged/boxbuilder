@@ -1040,7 +1040,7 @@
     {
      "id": "9b",
      "soort": "plaatsen",
-     "zin": "Leg vel P13 op TB1, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P13 van onder tegen TB1, op de merktekens, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2099,7 +2099,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "2e0d5d4b3e9d53ab",
+  "hash": "a365c08d51f21103",
   "stappen": 27,
   "beelden": 109,
   "fouten": []

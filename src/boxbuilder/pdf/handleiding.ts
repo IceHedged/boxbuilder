@@ -166,7 +166,8 @@ export function papierPaginas(papier: PapierResultaat[], tk: HandleidingTeksten,
     lijstA.forEach((a, i) => {
       const titel =
         r.status === "geen-maat"
-          ? tk.t("afteken.deel", {
+          ? // V733 (O-096-90): de kop rondt naar boven af (H1.1): "een vel van ten minste …"; het controleblok noemt het deel zelf
+            tk.t(ht6 ? "afteken.deelTenMinste" : "afteken.deel", {
               soort: r.papier.naam,
               deel: `${a.delen[0]?.label ?? ""} ${velNaam(tk, a.delen[0]?.deel)} – ${a.delen[0] ? uitslagdeelNaam(tk, a.delen[0].deel, ht6) : ""}`,
               breedte: tk.g(a.vel.breedte),
@@ -225,7 +226,7 @@ export function papierPaginas(papier: PapierResultaat[], tk: HandleidingTeksten,
               // H27.23, LP2 (V306, V309): de pijl van de looprichting, alleen op de kaarten van `herzien`
               ...(ht6 ? { looprichting: true, looprichtingNaam: tk.t("afteken.looprichting") } : {}),
               // V704 … V708 (0.9.7, stap C1): namen en maten vrij; een rol linnen breekt af na het laatste deel (O-096-84)
-              ...(ht6 ? { vrijVel: true, breekAf: r.papier.soort === "linnen" } : {}),
+              ...(ht6 ? { vrijVel: true, breekAf: r.papier.soort === "linnen", knipNaPlakken: tk.t("afteken.knipNaPlakken") } : {}),
             },
             r.papier.kleur,
           ),

@@ -873,6 +873,26 @@ export function legplankPapier(laag: Laag, lengte: number, diepte: number, t: nu
 }
 
 /**
+ * V732 (0.9.7, stap C1; PH-095-8; BK2, H15.8): knipt het beeld de hoeken van dit vel pas na het plakken ("Knip de hoeken af")?
+ * Dat is het vel van een kast, van een frontplaat en van een plaat met een omslag: een plat vel met vouwlijnen in twee richtingen
+ * waar aan de hoeken een stuk af is.
+ */
+export function knipNaPlakken(u: Uitslagdeel | undefined): boolean {
+  if (!u || (u.methode !== "kast" && u.methode !== "rechthoek")) return false;
+  const staand = u.vouwlijnen.some((l) => Math.abs(l.van.x - l.naar.x) < 0.01);
+  const liggend = u.vouwlijnen.some((l) => Math.abs(l.van.y - l.naar.y) < 0.01);
+  if (!staand || !liggend) return false;
+  const [bx, by] = [Math.max(...u.contour.map((q) => q.x)), Math.max(...u.contour.map((q) => q.y))];
+  const opRand = (q: Punt) => (q.x < 0.01 || bx - q.x < 0.01 ? 1 : 0) + (q.y < 0.01 || by - q.y < 0.01 ? 1 : 0);
+  // een knip van 45° in een hoek van het vel: van de ene rand naar de andere
+  return u.contour.some((p, i) => {
+    const q = u.contour[(i + 1) % u.contour.length]!;
+    const [dx, dy] = [Math.abs(q.x - p.x), Math.abs(q.y - p.y)];
+    return dx > 0.01 && Math.abs(dx - dy) < 0.01 && opRand(p) === 1 && opRand(q) === 1;
+  });
+}
+
+/**
  * Plaat met omslag rondom en hoeken van 45° (H3, buitenhoek bol: punt t buiten het hoekpunt van de plaat).
  * BK2: frontplaat, omslag 12; BK3: vrije plaat, omslag 15.
  */

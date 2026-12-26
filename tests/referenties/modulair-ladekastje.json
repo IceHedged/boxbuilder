@@ -516,7 +516,7 @@
     {
      "id": "1b",
      "soort": "snijden",
-     "zin": "Snijd een halve maan van 20 × 10 uit MB1, midden 32,3 mm van links.",
+     "zin": "Snijd een halve maan (20 × 10) uit 2× MB1, midden 32,3 mm van links.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2132,7 +2132,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "ee84a66dbe974bf1",
+  "hash": "d402e8ba020ff79b",
   "stappen": 29,
   "beelden": 116,
   "fouten": []

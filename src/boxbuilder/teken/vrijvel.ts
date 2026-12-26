@@ -240,12 +240,14 @@ export function plaatsNamen(v: VrijVel, overslaan: ReadonlySet<string>): VrijeNa
   const { pl, P } = v;
   const obstakels = openingLijnen(v);
   const kaders = [...pl.bezet];
-  const gaten = v.openingen.gaten.map((k) => k.omtrek.map(P));
+  // V729: ook niet in een gat van een vel papier (V436)
+  const gaten = [...v.openingen.gaten.map((k) => k.omtrek.map(P)), ...velGaten(v.a).map((k) => hoeken(k).map(P))];
   const uit = new Map<string, VrijeNaam>();
-  const inDeel = (d: AftekenDeel, contour: Punt[], letters: readonly number[]): VrijeNaam | null => {
+  const inDeel = (d: AftekenDeel, contour: Punt[], letters: readonly number[], vouwVrij = false): VrijeNaam | null => {
     const rand = [...zijden(contour), ...(d.sneden ?? []).map((l): Stuk => [P(l.van), P(l.naar)])];
     const bb = kaderVan(contour);
-    const lijnen = obstakels.filter(([p, q]) => lijnRaaktKader(p, q, bb) || overlappen(kaderVan([p, q]), bb));
+    // V730 (PH-092-7): eerst ook 1 mm van een vouwlijn en van de lijn "na drogen snijden"
+    const lijnen = [...(vouwVrij ? vouwStukken(v, d) : []), ...obstakels.filter(([p, q]) => lijnRaaktKader(p, q, bb) || overlappen(kaderVan([p, q]), bb))];
     const vakken = kaders.filter((k) => overlappen(k, bb));
     const open = gaten.filter((c) => overlappen(kaderVan(c), bb));
     // 1 mm van een maatlijn (HT3 b); een kleine naam in een smalle rand 0,35
@@ -286,7 +288,7 @@ export function plaatsNamen(v: VrijVel, overslaan: ReadonlySet<string>): VrijeNa
   for (const d of v.a.delen) {
     if (overslaan.has(d.label)) continue;
     const contour = d.contour.map(P);
-    const n = inDeel(d, contour, NAAM_LETTERS);
+    const n = (d.vouwlijnen.length + d.naDrogenSnijden.length ? inDeel(d, contour, NAAM_LETTERS, true) : null) ?? inDeel(d, contour, NAAM_LETTERS);
     if (n) uit.set(d.label, n);
     else smal.push({ d, contour });
   }
@@ -347,6 +349,83 @@ export function plaatsNamen(v: VrijVel, overslaan: ReadonlySet<string>): VrijeNa
   return v.a.delen.flatMap((d) => (uit.has(d.label) ? [uit.get(d.label)!] : []));
 }
 
+/** V729: een gat in een vel papier of vouwkarton (een gesloten omtrek van losse sneden): de omhullende rechthoek. */
+export interface VelGat extends Kader {
+  deel: string;
+}
+
+/** De gaten van een vel: sneden die samen een gesloten omtrek vormen (geen inkeping van 45°, BK1). */
+export function velGaten(a: Pick<Aftekening, "delen">): VelGat[] {
+  const uit: VelGat[] = [];
+  const s = (p: Punt) => `${Math.round(p.x * 1e3)},${Math.round(p.y * 1e3)}`;
+  for (const d of a.delen) {
+    const over = new Set(d.sneden ?? []);
+    while (over.size) {
+      const [eerste] = over;
+      over.delete(eerste!);
+      const keten = [eerste!.van, eerste!.naar];
+      for (let verder = true; verder && s(keten[0]!) !== s(keten.at(-1)!); ) {
+        const eind = s(keten.at(-1)!);
+        const l = [...over].find((x) => s(x.van) === eind || s(x.naar) === eind);
+        verder = !!l;
+        if (!l) break;
+        over.delete(l);
+        keten.push(s(l.van) === eind ? l.naar : l.van);
+      }
+      if (keten.length > 3 && s(keten[0]!) === s(keten.at(-1)!)) uit.push({ ...kaderVan(keten), deel: d.label });
+    }
+  }
+  return uit;
+}
+
+/**
+ * V729 (PH-092 (vel), O-096-96 h, O-096-90; H5, H6 R1): de linialen van een vel. Ligt er één deel op het vel (het vel zonder
+ * velmaat), dan staan ook zijn breedte en hoogte op de linialen als het deel tot de velrand loopt: zonder die twee getallen
+ * had een effen rechthoek geen enkele maat in de tekening. Een gat in het vel heeft zijn vier randen op de linialen.
+ */
+export function linialenVrij(a: Aftekening): Aftekening {
+  const [x, y] = [[...a.xLiniaal], [...a.yLiniaal]];
+  const bij = (lijst: number[], w: number) => {
+    // (de omtrek van een ovaal is een veelhoek: een rand op minder dan 0,05 van een waarde is die waarde)
+    if (w > 1e-6 && !lijst.some((v) => Math.abs(v - w) < 0.05)) lijst.push(Math.round(w * 1e6) / 1e6);
+  };
+  const [d] = a.delen;
+  if (a.delen.length === 1 && d) {
+    bij(x, Math.max(...d.contour.map((p) => p.x)));
+    bij(y, Math.max(...d.contour.map((p) => p.y)));
+  }
+  for (const k of velGaten(a)) {
+    bij(x, k.x);
+    bij(x, k.x + k.b);
+    bij(y, k.y);
+    bij(y, k.y + k.h);
+  }
+  const orde = (p: number, q: number) => p - q;
+  return { ...a, xLiniaal: x.sort(orde), yLiniaal: y.sort(orde) };
+}
+
+/** V730 (PH-092-12): de vouwlijnen van een deel zonder het stuk waar de lijn "na drogen snijden" op ligt. */
+export function vouwlijnenVrij(d: Pick<AftekenDeel, "vouwlijnen" | "naDrogenSnijden">): { van: Punt; naar: Punt }[] {
+  return d.vouwlijnen.flatMap((l) => {
+    const lengte = Math.hypot(l.naar.x - l.van.x, l.naar.y - l.van.y);
+    if (lengte < 1e-6) return [];
+    const u = { x: (l.naar.x - l.van.x) / lengte, y: (l.naar.y - l.van.y) / lengte };
+    const langs = (p: Punt) => (p.x - l.van.x) * u.x + (p.y - l.van.y) * u.y;
+    const naast = (p: Punt) => Math.abs((p.x - l.van.x) * u.y - (p.y - l.van.y) * u.x);
+    let over: [number, number][] = [[0, lengte]];
+    for (const n of d.naDrogenSnijden) {
+      if (naast(n.van) > 1e-3 || naast(n.naar) > 1e-3) continue;
+      const [p, q] = [langs(n.van), langs(n.naar)].sort((a, b) => a - b) as [number, number];
+      over = over.flatMap(([a, b]): [number, number][] => [[a, Math.min(b, p)], [Math.max(a, q), b]]).filter(([a, b]) => b - a > 1e-3);
+    }
+    const op = (t: number): Punt => ({ x: l.van.x + u.x * t, y: l.van.y + u.y * t });
+    return over.map(([p, q]) => (p === 0 && q === lengte ? l : { van: op(p), naar: op(q) }));
+  });
+}
+
+/** De vouwlijnen en de lijnen "na drogen snijden" van een deel (paginacoördinaten). */
+const vouwStukken = (v: VrijVel, d: AftekenDeel): Stuk[] => [...d.vouwlijnen, ...d.naDrogenSnijden].map((l) => [v.P(l.van), v.P(l.naar)]);
+
 /** Een lengte op het vel: de sneden met deze lengte in één deel (de overkant), en wie dezelfde snee deelt. */
 interface Lengte {
   tekst: string;
@@ -394,6 +473,14 @@ export function plaatsSnijmaten(v: VrijVel, opSchuineSnee: (sg: Segment) => bool
       const [dx, dy] = [l.naar.x - l.van.x, l.naar.y - l.van.y];
       if (Math.hypot(dx, dy) > 1e-6) gegeven.push({ deel: k.label, sg: { ...l, dx, dy, lengte: Math.hypot(dx, dy), schuin: false, opRand: false } });
     }
+  // V729 (O-096-90): op een vel met één deel geeft de liniaal de lengte van een snijlijn vanaf de velrand al
+  if (a.delen.length === 1)
+    for (const as of ["x", "y"] as const)
+      for (const w of as === "x" ? a.xLiniaal : a.yLiniaal)
+        for (const sg of a.delen[0]!.segmenten) {
+          const [p, q] = [sg.van[as], sg.naar[as]].sort((x, y) => x - y) as [number, number];
+          if (!sg.schuin && bijna(p, 0) && bijna(q, w)) gegeven.push({ deel: a.delen[0]!.label, sg });
+        }
   const strook = (d: AftekenDeel) => d.segmenten.length === 4 && d.segmenten.every((sg) => !sg.schuin) && Math.max(d.breedte, d.hoogte) >= MAAT_GRENS - 1e-9;
   const lengten: { d: AftekenDeel; l: Lengte }[] = [];
   const vanSnee = new Map<string, { d: AftekenDeel; l: Lengte }[]>();
@@ -443,7 +530,15 @@ export function plaatsSnijmaten(v: VrijVel, opSchuineSnee: (sg: Segment) => bool
     const mag = (k: Kader) => !anderen.some((x) => inVeelhoek(midden(k), x.c)) && !vreemd.some((x) => overlappen(k, x));
     // 90° gedraaid alleen bij een lange staande lijn
     const draai = l.lengte >= MAAT_GRENS - 1e-9;
-    let gevonden = zoek(v, lijnen, l.tekst, MAAT_LETTER, true, normalen, mag, sneden, draai, "direct");
+    // V730: eerst vrij van de vouwlijnen; is er zo geen plek, dan zoals V705
+    const [vouw, lijnen0] = [a.delen.flatMap((x) => vouwStukken(v, x)), v.pl.lijnen];
+    let gevonden: ReturnType<typeof zoek> = null;
+    if (vouw.length) {
+      v.pl.lijnen = [...lijnen0, ...vouw];
+      gevonden = zoek(v, lijnen, l.tekst, MAAT_LETTER, true, normalen, mag, sneden, draai);
+      v.pl.lijnen = lijnen0;
+    }
+    gevonden ??= zoek(v, lijnen, l.tekst, MAAT_LETTER, true, normalen, mag, sneden, draai, "direct");
     if (!gevonden && !draai && keuze[0] && evenBreed(d, l).some((x) => klaar.has(x))) {
       // PH-5: gelijke stroken tegen elkaar: hun breedte staat al bij de buur
       klaar.add(l);

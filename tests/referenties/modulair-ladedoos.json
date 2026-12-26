@@ -1178,7 +1178,7 @@
     {
      "id": "12b",
      "soort": "plaatsen",
-     "zin": "Leg vel P15 op TB1, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P15 van onder tegen TB1, op de merktekens, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1397,7 +1397,7 @@
     {
      "id": "17b",
      "soort": "plaatsen",
-     "zin": "Leg vel P17 op DK2, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P17 van onder tegen DK2, op de merktekens, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2109,7 +2109,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "13d3f5df07236310",
+  "hash": "283cf347d07f9f9c",
   "stappen": 29,
   "beelden": 111,
   "fouten": []

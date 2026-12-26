@@ -729,7 +729,7 @@
     {
      "id": "5b",
      "soort": "plaatsen",
-     "zin": "Leg vel P12 op DK1, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P12 van onder tegen DK1, op de merktekens, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1876,7 +1876,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "01d57cf7dbd2e493",
+  "hash": "6ed09653668e0c03",
   "stappen": 28,
   "beelden": 92,
   "fouten": []

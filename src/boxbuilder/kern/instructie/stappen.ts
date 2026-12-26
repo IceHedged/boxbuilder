@@ -517,7 +517,8 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
 }
 
 /** TG2 (V308): de eigen zinnen van de stap Tegenkasjeren (het vel heet "kraftpapier", geen P-code). */
-const KRAFT_ZIN: Record<string, string> = { "beeld.velNaast": "beeld.kraftNaast", "beeld.velLijm": "beeld.kraftLijm", "beeld.velOpPlaat": "beeld.tegenkasjeren" };
+// (V734: ook als het vel van onder komt)
+const KRAFT_ZIN: Record<string, string> = { "beeld.velNaast": "beeld.kraftNaast", "beeld.velLijm": "beeld.kraftLijm", "beeld.velOpPlaat": "beeld.tegenkasjeren", "beeld.velOnderPlaat": "beeld.tegenkasjeren" };
 
 /**
  * H27.23, TG2 (V308): de beelden van het recept van de plaat met het kraftpapier als vel krijgen hun eigen zin en de
@@ -891,7 +892,7 @@ export { RECEPT };
  * "plateau", 0.9.4); is de plaat te zien, dan verandert niets (G22).
  */
 function plaatUitZinOpVel(b: Beeld): void {
-  if (b.zin.sleutel !== "beeld.velOpPlaat") return;
+  if (b.zin.sleutel !== "beeld.velOpPlaat" && b.zin.sleutel !== "beeld.velOnderPlaat") return;
   const plaat = b.zin.waarden?.plaat;
   if (typeof plaat !== "string") return;
   const lagen = b.delen.filter((d) => d.blok.groep === "plateau" && d.blok.code === plaat);

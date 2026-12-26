@@ -1232,6 +1232,9 @@ export function bekleden(c: ReceptContext): Beeld[] {
         // niet op het midden: daar staat de code van de plaat of van het vel (BT12); halverwege het midden en een rand
         const doel = plus(c0, maal(min(maal(plus(pts[0]!, pts[1]!), 0.5), c0), 0.5));
         b.pijlen.push({ soort: "recht", van: plus(doel, n), naar: doel, vast: "eind" });
+        // V734 (0.9.7, stap C1; PC5:116; TS1): komt het vel van onder tegen een liggende plaat (de onderkant van een
+        // tussenbodem of een dek; de pijl wijst omhoog), dan zegt de zin dat; niet "Leg … op"
+        if (herzien(c.r) && n[1] < -0.9 && b.zin.sleutel === "beeld.velOpPlaat") b.zin = { ...b.zin, sleutel: "beeld.velOnderPlaat" };
       }
     }
     const alle = vast.length ? vast : skeletD;
@@ -2004,7 +2007,7 @@ function omZichtbareRand(g0: Geplaatst[], karton: Blok3D[], zijden: Map<string, 
  * De plank is aan beide kanten geheel bekleed: het werkstuk is hetzelfde, een halve slag om de as van voor naar achter.
  */
 function plankOpVel(beelden: Beeld[], g0: Geplaatst[], karton: Blok3D[], vel: BeeldPapier[], code: string): void {
-  const leg = beelden.find((b) => b.zin.sleutel === "beeld.velOpPlaat");
+  const leg = beelden.find((b) => b.zin.sleutel === "beeld.velOpPlaat" || b.zin.sleutel === "beeld.velOnderPlaat");
   const om = beelden.find((b) => b.zin.sleutel === "beeld.vouwOmVoorrand");
   const kind = g0.find((y) => y.ouder === g0[0]!.paneel.id && y.scharnier);
   if (!leg || !om || !kind || karton.length !== 1) return;

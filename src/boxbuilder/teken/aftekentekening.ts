@@ -11,9 +11,11 @@ import { INZET_VERGROTING, MAAT_GRENS } from "../kern/aftekenen";
 import type { Lijn, Punt } from "../kern/uitslag";
 import { dichtstePunt, letterKader, lijnRaaktKader, nieuwePlaatser, overlappen, plaatsBijLijn, spreid, tekstKader, type GeplaatstLabel, type Kader } from "./labels";
 import { STIJL } from "./uitslag";
+import { knipNaPlakken } from "../kern/bekleding/vormen";
 import { BOOG_VV2, omtrekVan, type UitsnedeVorm, type Vorm } from "../kern/bouwstenen/vorm";
 import { getoondeGatMaat } from "../kern/bouwstenen/opening";
-import { afbreekBreedte, inVeelhoek, plaatsNamen, plaatsOpeningen, plaatsSnijmaten, type Openingen, type OpeningLabel, type VrijVel } from "./vrijvel";
+import { DETAIL_LETTER, detailvakken, matenIn, opmaakDetailvak, vakIndeling, type Detailvak } from "./detailvak";
+import { afbreekBreedte, inVeelhoek, linialenVrij, velGaten, vouwlijnenVrij, plaatsNamen, plaatsOpeningen, plaatsSnijmaten, type Openingen, type OpeningLabel, type VrijVel } from "./vrijvel";
 
 export interface AftekenTeksten {
   titel: string;
@@ -75,6 +77,11 @@ export interface AftekenTeksten {
   vrijVel?: boolean;
   /** V708 (O-096-84): een lang vel (linnen op de rol) breekt af na het laatste deel, als het dan groter getekend wordt. */
   breekAf?: boolean;
+  /**
+   * V732 (PH-095-8, BK2): de regel in een detailvak met de hoeken van een plaat met een omslag: het beeld knipt ze pas na
+   * het plakken ("knip na het plakken").
+   */
+  knipNaPlakken?: string;
   /** LP2 (stap H): de naam van de pijl in de legenda bovenaan, alleen op een vel met een pijl ("looprichting"). */
   looprichtingNaam?: string;
 }
@@ -204,8 +211,10 @@ function liniaalTussen(aantal: number, optie: { n: number; f: number }, beschikb
 }
 
 /** Rekent de plaats van alle maatlabels uit (paginacoördinaten). Zuiver, voor tekenen en tests. */
-export function opmaakAftekening(a: Aftekening, t: Pick<AftekenTeksten, "getal" | "recht" | "schuin" | "naamBuiten" | "naamVrij" | "ht6" | "looprichting" | "vrijVel" | "breekAf">, openingen: Openingen = { gaten: [], inkepingen: [] }): Opmaak {
+export function opmaakAftekening(a1: Aftekening, t: Pick<AftekenTeksten, "getal" | "recht" | "schuin" | "naamBuiten" | "naamVrij" | "ht6" | "looprichting" | "vrijVel" | "breekAf">, openingen: Openingen = { gaten: [], inkepingen: [] }): Opmaak {
   const g = t.getal;
+  // V729: de linialen noemen ook de maat van een los vel en de plaats van een gat
+  const a = t.vrijVel ? linialenVrij(a1) : a1;
   // HT6 a: de voet en de schaal staan onder het vel en onder de liniaal
   const voet = t.ht6 ? VOET_H : 0;
   const tekstX = a.xLiniaal.map((x) => g(x));
@@ -250,7 +259,9 @@ export function opmaakAftekening(a: Aftekening, t: Pick<AftekenTeksten, "getal" 
       const leden = midden.map((_, i) => i).filter((i) => i % ox.n === rij);
       const plek = spreid(leden.map((i) => midden[i]!), leden.map(() => ox.f * 1.05), tussenX, vlak.x - 2, X_LINIAAL_MAX);
       leden.forEach((i, j) => {
-        const k = tekstKader(plek[j]!, 0, tekstX[i]!, ox.f, false, true);
+        // V730 (PH-092-7): een getal van één cijfer staat rechtop: een liggende 8 leest als "∞"
+        const staand = !(t.vrijVel && tekstX[i]!.length === 1);
+        const k = tekstKader(plek[j]!, 0, tekstX[i]!, ox.f, false, staand);
         const onder = vlak.y - 7 - rij * rijH;
         const kader = { ...k, y: onder - k.h };
         const anker = { x: midden[i]!, y: vlak.y - 2 };
@@ -260,7 +271,7 @@ export function opmaakAftekening(a: Aftekening, t: Pick<AftekenTeksten, "getal" 
           kader,
           anker,
           leider: { van: anker, naar: { x: plek[j]!, y: onder + 0.5 } },
-          staand: true,
+          staand,
           vet: false,
           grootte: ox.f,
           kleur: "#111",
@@ -322,7 +333,8 @@ export function opmaakAftekening(a: Aftekening, t: Pick<AftekenTeksten, "getal" 
     const los = plaatsNamen(v, new Set(klein.map((n) => n.label)));
     const namen = a.delen.map((d) => [...klein, ...los].find((n) => n.label === d.label)!);
     // LP2: dan de pijlen, vrij van de maten en de lijnen van de openingen
-    const bezet = maten.map((m) => ({ label: "", midden: m.anker, kader: m.kader }));
+    // (V729: ook niet in een gat van een vel papier)
+    const bezet = [...maten.map((m) => ({ label: "", midden: m.anker, kader: m.kader })), ...velGaten(a).map((x) => ({ label: "", midden: P(x), kader: { ...P(x), b: x.b * s, h: x.h * s } }))];
     const pijlen = t.looprichting ? plaatsPijlen(a, P, s, vel, [...namen, ...bezet], pl.lijnen) : [];
     pl.hindernissen!.push(...pijlen.map((p) => p.kader));
     // V705: dan de lengten van de snijlijnen, elk één keer
@@ -750,7 +762,8 @@ export function tekenAftekening(a0: Aftekening, t: AftekenTeksten, papierKleur: 
       const ys = g.omtrek.map((q) => q.y);
       return p.x >= Math.min(...xs) - 1e-6 && p.x <= Math.max(...xs) + 1e-6 && p.y >= Math.min(...ys) - 1e-6 && p.y <= Math.max(...ys) + 1e-6;
     });
-  const a = uitsparingen.length ? { ...a0, inzetten: a0.inzetten.filter((z) => !z.punten.every(inUitsparing)) } : a0;
+  const a2 = uitsparingen.length ? { ...a0, inzetten: a0.inzetten.filter((z) => !z.punten.every(inUitsparing)) } : a0;
+  const a = t.vrijVel ? linialenVrij(a2) : a2;
   const opmaak = opmaakAftekening(a, t, { gaten, inkepingen });
   const s = opmaak.schaal;
   const VLAK = opmaak.vlak;
@@ -792,7 +805,8 @@ export function tekenAftekening(a0: Aftekening, t: AftekenTeksten, papierKleur: 
     uit.push(`<path d="${pad(d.contour)}" fill="${papierKleur}" fill-opacity="0.35"/>`);
   }
   for (const d of a.delen) {
-    for (const l of d.vouwlijnen) uit.push(`<path d="${lijnPad(l)}" fill="none" stroke="${STIJL.vouw.kleur}" stroke-width="0.25" stroke-dasharray="${STIJL.vouw.streep}"/>`);
+    // V730 (PH-092-12): waar de lijn "na drogen snijden" op een vouwlijn ligt, staat alleen die lijn
+    for (const l of t.vrijVel ? vouwlijnenVrij(d) : d.vouwlijnen) uit.push(`<path d="${lijnPad(l)}" fill="none" stroke="${STIJL.vouw.kleur}" stroke-width="0.25" stroke-dasharray="${STIJL.vouw.streep}"/>`);
     for (const l of d.naDrogenSnijden) uit.push(`<path d="${lijnPad(l)}" fill="none" stroke="${STIJL.naDrogen.kleur}" stroke-width="0.35" stroke-dasharray="${STIJL.naDrogen.streep}"/>`);
     // SM17: een gedeelde schuine snee niet per deel (twee lijnen over elkaar), maar één keer, hieronder
     const metSchuin = d.segmenten.some((sg) => sg.schuin && opSchuineSnee(sg.van, sg.naar, schuineSneden(a)));
@@ -981,17 +995,37 @@ export function tekenAftekening(a0: Aftekening, t: AftekenTeksten, papierKleur: 
       s.as === "schuin"
         ? t.gedeeldeSchuin(g(s.van!.x), g(s.van!.y), g(s.naar!.x), g(s.naar!.y), s.delen.join(", "))
         : t.gedeeldeSnee(s.as, g(s.waarde), s.delen.join(", "));
-    uit.push(tekst(KOLOM.x, ky, regel, 'font-weight="bold" fill="#1d4e89"'));
-    ky += 4;
+    for (const [i, r] of (t.vrijVel ? breekRegel(regel, KOLOM.b, LETTER, true) : [regel]).entries()) {
+      uit.push(tekst(KOLOM.x + (i ? 2 : 0), ky, r, 'font-weight="bold" fill="#1d4e89"'));
+      ky += t.vrijVel && i ? 3.2 : 4;
+    }
   }
   // SM20: eerst de rechthoek van het paar uitsnijden, daarna de schuine lijn
   for (const s of a.gedeeldeSneden.filter((x) => x.as === "schuin" && x.delen.length === 2)) {
-    uit.push(tekst(KOLOM.x, ky, t.snijSchuinNa(t.deelnaam(s.delen[0]!), t.deelnaam(s.delen[1]!)), 'fill="#1d4e89"'));
-    ky += 4;
+    const regel = t.snijSchuinNa(t.deelnaam(s.delen[0]!), t.deelnaam(s.delen[1]!));
+    for (const r of t.vrijVel ? breekRegel(regel, KOLOM.b, LETTER) : [regel]) {
+      uit.push(tekst(KOLOM.x, ky, r, 'fill="#1d4e89"'));
+      ky += t.vrijVel ? 3.2 : 4;
+    }
   }
 
   // H6, R5: inzetten, elk type één keer, vanaf een rasterpunt, met "recht" en "a × b schuin".
-  if (a.inzetten.length > 0) {
+  if (t.vrijVel && a.inzetten.length > 0) {
+    // V728 (O-096-88, PH-095-14): de detailvakken uit de echte omtrek, zo groot als de kolom toelaat
+    ky += 3;
+    uit.push(tekst(KOLOM.x, ky, t.details, 'font-weight="bold" font-size="3"'));
+    ky += 3;
+    const vakken = detailvakken(a);
+    // (de brede vakken eerst: dan blijft er geen half lege rij)
+    vakken.sort((p, q) => Number(matenIn(q) > 7) - Number(matenIn(p) > 7));
+    const plaatsen = vakIndeling(vakken.map(matenIn), { x: KOLOM.x, y: ky, b: KOLOM.b, h: PAGINA.h - 11 - ky });
+    vakken.forEach((vak, i) => {
+      const k = plaatsen[i];
+      if (k) uit.push(...tekenDetailvak(vak, a.vel, k, t, papierKleur));
+    });
+    const over = plaatsen.filter((k) => !k).length;
+    if (over) uit.push(tekst(KOLOM.x, PAGINA.h - 7.5, `+ ${over}`, 'fill="#8a4300"'));
+  } else if (a.inzetten.length > 0) {
     ky += 3;
     uit.push(tekst(KOLOM.x, ky, t.details, 'font-weight="bold" font-size="3"'));
     ky += 3;
@@ -1025,6 +1059,56 @@ export function tekenAftekening(a0: Aftekening, t: AftekenTeksten, papierKleur: 
 
   uit.push(`</svg>`);
   return uit.filter(Boolean).join("\n") + "\n";
+}
+
+/** V731 (O-096-36): een regel die in de kolom past: afgebroken op een spatie, met de breedte van de letter van de PDF. */
+export function breekRegel(regel: string, breedte: number, letter: number, vet = false): string[] {
+  const uit: string[] = [];
+  let nu = "";
+  for (const woord of regel.split(" ")) {
+    const met = nu ? `${nu} ${woord}` : woord;
+    // de tweede regel springt 2 mm in
+    if (nu && breedtePt(met, vet ? "Libron-Bold" : "Libron", letter) > breedte - (uit.length ? 2 : 0)) {
+      uit.push(nu);
+      nu = woord;
+    } else nu = met;
+  }
+  return nu ? [...uit, nu] : uit;
+}
+
+/** V728: een detailvak: het papier rond de vorm in zijn kleur, de vorm als snijlijn, de rest van de omtrek dun. */
+function tekenDetailvak(vak: Detailvak, vel: Aftekening["vel"], k: Kader, t: AftekenTeksten, papierKleur: string): string[] {
+  const g = t.getal;
+  const knip = t.knipNaPlakken && knipNaPlakken(vak.deel.deel.uitslag) ? t.knipNaPlakken : "";
+  const d = opmaakDetailvak(vak, vel, k, t, knip ? 2 : 1);
+  const lijn = ([p, q]: [Punt, Punt], stijl: string) => `<line x1="${n3(p.x)}" y1="${n3(p.y)}" x2="${n3(q.x)}" y2="${n3(q.y)}" ${stijl}/>`;
+  const vlak = d.papier.map((p, i) => `${i ? "L" : "M"}${n3(p.x)} ${n3(p.y)}`).join(" ") + " Z";
+  const vouw = `stroke="${STIJL.vouw.kleur}" stroke-width="0.2" stroke-dasharray="${STIJL.vouw.streep}"`;
+  const { venster: w, punt } = d;
+  const uit = [
+    `<g data-detail="${n3(vak.punt.x)},${n3(vak.punt.y)}">`,
+    `<rect x="${n3(k.x)}" y="${n3(k.y)}" width="${n3(k.b)}" height="${n3(k.h)}" fill="white" stroke="#8a4300" stroke-width="0.25"/>`,
+    d.papier.length ? `<path d="${vlak}" fill="${papierKleur}" fill-opacity="0.35" data-detail-papier="1"/>` : "",
+    // R5: het rasterpunt, absoluut vanaf de velranden, met de twee rasterlijnen erdoor
+    lijn([{ x: w.x, y: punt.y }, { x: w.x + w.b, y: punt.y }], 'stroke="#c9d3e0" stroke-width="0.12"'),
+    lijn([{ x: punt.x, y: w.y }, { x: punt.x, y: w.y + w.h }], 'stroke="#c9d3e0" stroke-width="0.12"'),
+    ...d.velrand.map((s) => lijn(s, 'stroke="#111" stroke-width="0.35"')),
+    ...d.vouwlijnen.map((s) => lijn(s, vouw)),
+    ...d.omtrek.map((s) => lijn(s, `stroke="${STIJL.snij.kleur}" stroke-width="0.2"`)),
+    tekst(k.x + 1.5, k.y + 3, t.inzetPunt(g(vak.punt.x), g(vak.punt.y)), 'font-size="2.2" font-weight="bold" fill="#111"'),
+  ];
+  for (const s of d.stukken) {
+    uit.push(lijn(s.lijn, s.hulp ? vouw : `stroke="${STIJL.snij.kleur}" stroke-width="0.5" stroke-linecap="round" data-detail-stuk="1"`));
+    if (s.ingekort) uit.push(onderbreking(s.lijn[0], s.lijn[1]));
+  }
+  uit.push(`<circle cx="${n3(punt.x)}" cy="${n3(punt.y)}" r="0.6" fill="#111"/>`);
+  const labels = d.labels.map((l): Maatlabel => ({ ...l, soort: "inzet", staand: false, vet: false, grootte: DETAIL_LETTER, kleur: "#222" }));
+  for (const l of labels) uit.push(leiderSvg(l));
+  for (const l of labels) uit.push(labelSvg(l));
+  // R5: één regel per inzet; V732: en wanneer je knipt
+  if (knip) uit.push(tekst(k.x + 1.5, k.y + k.h - 4.2, knip, 'font-size="1.9" fill="#8a4300" data-knip="1"'));
+  uit.push(tekst(k.x + 1.5, k.y + k.h - 1.5, t.inzetAantal(vak.aantal, vak.gespiegeld), 'font-size="1.9" fill="#8a4300"'), "</g>");
+  return uit;
 }
 
 // R5: in een inzet worden lange stukken ingekort getekend (met een onderbreking), zodat de kleine vorm
