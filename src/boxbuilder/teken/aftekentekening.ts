@@ -2,6 +2,7 @@
 // Alle maten vanaf de linker- en bovenrand van het vel (H5). Tekst minimaal: maten, namen van delen,
 // één regel per detail (H6). Alle maten blijven leesbaar: labels overlappen niet; staat een label niet
 // direct naast zijn lijn, dan wijst een verwijslijn naar de juiste lijn.
+import { breedtePt } from "../../gedeeld/lettertype/maten";
 import { VOETJE_CODE } from "../kern/modulair/sier";
 import { plaatLabels } from "../kern/kartonindeling";
 import type { Aftekening, AftekenDeel, GedeeldeSnee, Inzet, Segment } from "../kern/aftekenen";
@@ -96,6 +97,11 @@ const n3 = (n: number) => String(Math.round(n * 1000) / 1000 + 0);
 
 function escape(tekst: string): string {
   return tekst.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+}
+
+/** V727: de lettergrootte waarbij een vette titel in de breedte past (met de echte breedte van Libron), ten hoogste `grootte`. */
+export function pasGrootte(titel: string, grootte: number, breedte: number): number {
+  return Math.min(grootte, Math.floor((breedte / breedtePt(titel, "Libron-Bold", 1)) * 100) / 100);
 }
 
 function tekst(x: number, y: number, inhoud: string, extra = ""): string {
@@ -759,7 +765,8 @@ export function tekenAftekening(a0: Aftekening, t: AftekenTeksten, papierKleur: 
     `<svg xmlns="http://www.w3.org/2000/svg" width="${PAGINA.b}mm" height="${PAGINA.h}mm" viewBox="0 0 ${PAGINA.b} ${PAGINA.h}">`,
     `<title>${escape(t.titel)}</title>`,
     `<rect width="${PAGINA.b}" height="${PAGINA.h}" fill="white"/>`,
-    tekst(10, 12, t.titel, 'font-size="4" font-weight="bold"'),
+    // PH-095-21 (0.9.7, stap C1; V727): een titel die niet tussen de kantlijnen past, staat kleiner (zelden; anders 4)
+    tekst(10, 12, t.titel, `font-size="${n3(pasGrootte(t.titel, 4, PAGINA.b - 20))}" font-weight="bold"`),
   );
 
   // H6: legenda bovenaan (lijnsoorten en papiersoort).

@@ -593,7 +593,7 @@
     {
      "id": "2b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van B1 en zet hem tegen de rand van A.",
+     "zin": "Lijm de zijrand van B en zet hem tegen de rand van A.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -618,7 +618,7 @@
     {
      "id": "2d",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van C1 en C2 en zet ze tegen A, WG1 en B1.",
+     "zin": "Lijm de zijranden van C1 en C2 en zet ze tegen A, WG1 en B.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1054,7 +1054,7 @@
     {
      "id": "11a",
      "soort": "plaatsen",
-     "zin": "Zet DE1a rechtop op de tafel.",
+     "zin": "Zet DE1 rechtop op de tafel.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1547,7 +1547,7 @@
     {
      "id": "19b",
      "soort": "plaatsen",
-     "zin": "Leg AS1a plat op het vel, op de merktekens.",
+     "zin": "Leg AS1 plat op het vel, op de merktekens.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -2120,7 +2120,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "334991901ff8af78",
+  "hash": "0728076686005506",
   "stappen": 29,
   "beelden": 107,
   "fouten": []

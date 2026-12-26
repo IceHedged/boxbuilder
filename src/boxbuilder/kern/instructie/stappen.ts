@@ -28,7 +28,7 @@ import { skeletBouwen } from "./bouwen";
 import { eigenKarton, teZien, zichtbaarKarton } from "./raster";
 import { pasCameraToe } from "./camera";
 import { stapTekens } from "./tekens";
-import { isProefZin, nieuwBeeld, type Beeld, type BeeldDeel, type Beeldmodel, type Nodig, type StapBeelden, type Tekst } from "./handeling";
+import { isProefZin, nieuwBeeld, type Beeld, type BeeldDeel, type Beeldmodel, type Materiaal, type Nodig, type StapBeelden, type Tekst } from "./handeling";
 import { plaatCode, plaatNamen } from "./scharnier";
 import { kiesKleuren } from "./kleur";
 import { magneetStap } from "./magneet";
@@ -43,7 +43,7 @@ import { klepStand, strookDrieOud } from "./bekleden";
 import { samenvoegen } from "./samenvoegen";
 import { greepStap } from "./greep";
 import { lintBeelden, type LintEind } from "./klepstop";
-import { GROEP_KNOP } from "../modulair/modules";
+import { GROEP_KNOP, GROEP_LIPJE, GROEP_LUS } from "../modulair/modules";
 import { materiaalVan, metVastePanelen, vastePanelen, inzettenVanRompen, werkstukStaat, type Staat, type VastPaneel } from "./werkstuk";
 import { KRAFT_KLEUR, KRAFT_RAND, tegenkasjerenKanten } from "../materiaal";
 import type { Bekledingsvlak } from "../bekleding/vlakken";
@@ -203,6 +203,7 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
     const j = stappen.findIndex((st, k) => k > i && gebruiktDeel(st, deel));
     return j >= 0 && kantelDeel(stappen[j]!) === deel;
   };
+  const enkel = enkelePlaten(alleHeel);
   const ligt = new Set<string>();
   let vast: VastPaneel[] = [];
   // V81, F-8 (blinde lezer F, stap M2): het lipje heet "lipje" in het eerste beeld waarin het af is: de eerste
@@ -414,10 +415,17 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
     // winkelhaak (haaks) en "aandrukken" horen niet bij een proef
     // (PN3, V279: op een kaart met `herzien` ook de proef van pen en lus)
     for (const b of beelden) if (isProefZin(b.zin.sleutel, herzien(r))) b.symbolen = [{ soort: "controleer" }, ...b.symbolen.filter((x) => x.soort !== "haaks" && x.soort !== "aandrukken" && x.soort !== "controleer")];
+    const linnen = o.papiersoorten?.find((p) => p.soort === "linnen");
+    const band: Exclude<Materiaal, { soort: "karton" }> | undefined = herzien(r) ? { soort: "linnen", rol: linnen?.id ?? "linnen", kleur: linnen?.kleur ?? "#9c8f7a", vlak: "", stap: stap.nummer } : undefined;
     // WS3: elk deel in de staat vóór de stap: de beklede zijvlakken in de kleur van hun papier
     for (const b of beelden) {
       for (const d of b.delen) {
         if (d.bekleed) continue;
+        // LT5, MR20, GP2, S5, PH-092-13 (0.9.7, stap C1; V725): een lusje, lus of lipje is band (linnen), geen plaatje karton
+        if (band && d.blok.materiaal !== "karton" && BAND_GROEPEN.includes(d.blok.groep)) {
+          d.bekleed = vlakkenVan(d.blok).map((v) => ({ index: v.index, materiaal: band }));
+          continue;
+        }
         const bekleed = vlakkenVan(d.blok)
           .map((v) => ({ index: v.index, materiaal: materiaalVan(voor, d.blok.id, v.index) }))
           .filter((x) => x.materiaal.soort !== "karton");
@@ -440,6 +448,8 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
     }
     const lintStof = einden.length ? o.papiersoorten?.find((p) => p.soort === "linnen") : undefined;
     if (lintStof) beelden = lintBeelden(beelden, einden, alle, { soort: "linnen", rol: lintStof.id, kleur: lintStof.kleur, vlak: stap.vlak ?? stap.id, stap: stap.nummer }, stap.nummer);
+    // TS3b, O-096-33 (0.9.7, stap C1; V726): zin en beeld noemen een plaat gelijk (B1 en B2, of alleen SK)
+    if (herzien(r)) for (const b of beelden) codeZoalsZin(b, alle, enkel);
     if (stap.greep === "lipje") for (const id of stap.nieuw) lipjes.add(id);
     else if (stap.samenvoeging && lipjes.size) {
       const eerste = beelden.find((b) => b.delen.some((d) => lipjes.has(d.blok.id) && !d.geest));
@@ -916,6 +926,37 @@ function codeOpZichtbaarStuk(b: Beeld): void {
     beste.code = code;
   }
 }
+
+/**
+ * TS3b, O-096-33, PH-092-8, PH-8 (V726): zin en beeld noemen een plaat gelijk. Is er één plaat met die code, dan noemt de
+ * zin alleen de code (SK, niet SK1); zijn het er meer, dan toont het beeld het volgnummer dat de zin noemt (B1 en B2).
+ */
+function codeZoalsZin(b: Beeld, alle: readonly Blok3D[], enkel: ReadonlyMap<string, string>): void {
+  const waarden = Object.entries(b.zin.waarden ?? {});
+  const codes = /[A-Za-z]+\d[\w.]*/g;
+  const kort = (w: string) => w.replace(codes, (x) => enkel.get(x) ?? x);
+  if (waarden.some(([, w]) => kort(String(w)) !== String(w))) {
+    b.zin = { ...b.zin, waarden: Object.fromEntries(waarden.map(([k, w]) => [k, typeof w === "string" ? kort(w) : w])) as Record<string, string> };
+    if (b.noemt) b.noemt = b.noemt.map(kort);
+  }
+  const genoemd = new Set(Object.values(b.zin.waarden ?? {}).flatMap((w) => String(w).match(codes) ?? []));
+  for (const d of b.delen) {
+    if (!d.code || d.blok.materiaal !== "karton") continue;
+    const naam = naamOpTekening(alle, d.blok.id);
+    if (naam !== d.code && genoemd.has(naam)) d.code = naam;
+  }
+}
+
+/** TS3b: de naam met volgnummer van elke plaat die de enige is met haar code (SK1 → SK). */
+function enkelePlaten(alle: readonly Blok3D[]): Map<string, string> {
+  const per = new Map<string, Set<string>>();
+  const karton = alle.filter((b) => b.materiaal === "karton" && b.code);
+  for (const b of karton) per.set(b.code, (per.get(b.code) ?? new Set()).add(b.stuk ?? b.id));
+  return new Map(karton.filter((b) => per.get(b.code)!.size === 1).map((b): [string, string] => [naamOpTekening(alle, b.id), b.code]).filter(([naam, code]) => naam !== code));
+}
+
+/** De groepen van de blokken van band: het lusje van een lade en de sluiting, de lus van een losse bak, het lipje. */
+const BAND_GROEPEN: readonly string[] = ["band", GROEP_LUS, GROEP_LIPJE];
 
 /** OP7 (stap I): van de blokken van één plaat (`stuk`) draagt alleen het grootste de code. */
 function eenCodePerStuk(b: Beeld): void {

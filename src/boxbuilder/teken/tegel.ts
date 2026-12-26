@@ -3,6 +3,8 @@
 import { MAAT_GRENS, type Aftekening } from "../kern/aftekenen";
 import { CONTROLE, MARGE, plaatsControle, tegelVoorLabel, type Rechthoek, type Tegel, type Tegelindeling } from "../kern/tegels";
 import type { Lijn, Punt } from "../kern/uitslag";
+import { breedtePt } from "../../gedeeld/lettertype/maten";
+import { pasGrootte } from "./aftekentekening";
 import { STIJL } from "./uitslag";
 
 export interface TegelTeksten {
@@ -27,8 +29,8 @@ function escape(tekst: string): string {
 }
 // X1 (bouwplan 0.8.4): `extra` heeft nooit een tweede font-size. De titel van het tegeloverzicht had er een (5); de
 // eerste (3) gold altijd en blijft, zodat de pagina gelijk blijft (G1) en de titel op de pagina past.
-const tekst = (x: number, y: number, inhoud: string, extra = "") =>
-  `<text x="${n3(x)}" y="${n3(y)}" font-family="sans-serif" font-size="${LETTER}" ${extra}>${escape(inhoud)}</text>`;
+const tekst = (x: number, y: number, inhoud: string, extra = "", grootte = LETTER) =>
+  `<text x="${n3(x)}" y="${n3(y)}" font-family="sans-serif" font-size="${n3(grootte)}" ${extra}>${escape(inhoud)}</text>`;
 const pad = (p: Punt[]) => p.map((q, i) => `${i ? "L" : "M"}${n3(q.x)} ${n3(q.y)}`).join(" ") + " Z";
 const lijnen = (l: Lijn[]) => l.map((q) => `M${n3(q.van.x)} ${n3(q.van.y)} L${n3(q.naar.x)} ${n3(q.naar.y)}`).join(" ");
 
@@ -137,7 +139,9 @@ export function tegelSvg(
   );
 
   // P1, P3: tegelcode, printinstructie, pijlen naar de buren (in de marge)
-  delen.push(tekst(MARGE, MARGE - 3, `${tegel.code} · ${t.titel}`, 'font-weight="bold"'));
+  // PH-095-21 (0.9.7, stap C1; V727): een lange titel staat kleiner en raakt de printinstructie op dezelfde regel niet (2 mm lucht)
+  const kop = `${tegel.code} · ${t.titel}`;
+  delen.push(tekst(MARGE, MARGE - 3, kop, 'font-weight="bold"', pasGrootte(kop, LETTER, pagina.b - 2 * MARGE - breedtePt(t.printinstructie, "Libron", LETTER) - 2)));
   delen.push(tekst(pagina.b - MARGE, MARGE - 3, t.printinstructie, 'text-anchor="end"'));
   const telt = (code?: string) => (code && (!geprint || geprint.has(code)) ? code : undefined);
   const b = { rechts: telt(tegel.buren.rechts), links: telt(tegel.buren.links), boven: telt(tegel.buren.boven), onder: telt(tegel.buren.onder) };

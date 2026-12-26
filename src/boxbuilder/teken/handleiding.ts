@@ -129,6 +129,9 @@ export function deelNaamVan(tk: HandleidingTeksten, template: string, code: stri
 export function snijoverzichtPagina(naam: string, template: string, regels: Snijregel[], tk: HandleidingTeksten, voet: string, vellen?: Map<string, number[]>, velrand = 0): string {
   const g = tk.g;
   const uit: string[] = [];
+  // O-096-94 (0.9.7, stap C1; V720): elk deel zoals het in de stuklijst staat (B 104 × 134, staand), niet de langste maat eerst
+  const breed = (r: Snijregel) => (r.staand ? r.breedte : r.lengte);
+  const hoog = (r: Snijregel) => (r.staand ? r.lengte : r.breedte);
   const kop = tk.t("snijoverzicht.kop");
   uit.push(tekst(MARGE, 18, kop, 7, 'font-weight="bold"'));
   // GB8 (plan 0.6.1): de velrand die eerst recht gesneden wordt
@@ -142,8 +145,8 @@ export function snijoverzichtPagina(naam: string, template: string, regels: Snij
     let y = 0;
     let rij = 0;
     for (const r of regels) {
-      const b = r.lengte * s;
-      const h = r.breedte * s;
+      const b = breed(r) * s;
+      const h = hoog(r) * s;
       if (x > 0 && x + b > vak.b) {
         x = 0;
         y += rij + 4;
@@ -155,20 +158,22 @@ export function snijoverzichtPagina(naam: string, template: string, regels: Snij
     }
     return { plek, hoogte: y + rij };
   };
-  let s = Math.min(1, vak.b / Math.max(1, ...regels.map((r) => r.lengte)));
+  let s = Math.min(1, vak.b / Math.max(1, ...regels.map(breed)));
   for (let i = 0; i < 60 && leg(s).hoogte > vak.h; i++) s *= 0.92;
   const { plek } = leg(s);
   regels.forEach((r, i) => {
     const p = plek[i]!;
     const x = vak.x + p.x;
     const y = vak.y + p.y;
-    const b = r.lengte * s;
-    const h = r.breedte * s;
+    const b = breed(r) * s;
+    const h = hoog(r) * s;
     const deel = r.codes.join(", ");
-    if (r.vorm) {
+    const vorm = r.staand ? r.staand.vorm : r.vorm;
+    const gaten = r.staand ? r.staand.gaten : r.gaten;
+    if (vorm) {
       // HL3: een polygoon toont zijn vorm (x langs de lengte; staat hij op zijn kant, dan gedraaid)
-      const lang = Math.max(...r.vorm.map((q) => q[0])) >= Math.max(...r.vorm.map((q) => q[1]));
-      const punten = r.vorm
+      const lang = !!r.staand || Math.max(...vorm.map((q) => q[0])) >= Math.max(...vorm.map((q) => q[1]));
+      const punten = vorm
         .map(([u, v]) => (lang ? [u, v] : [v, u]) as [number, number])
         .map(([u, v]) => `${n3(x + u * s)},${n3(y + v * s)}`)
         .join(" ");
@@ -178,26 +183,39 @@ export function snijoverzichtPagina(naam: string, template: string, regels: Snij
     }
     // H30, OP4: een gat in de plaat (y vanaf de onderrand)
     // H27.27, VV5: een vrij gat met zijn omtrek (VV2)
-    for (const gat of r.gaten ?? []) uit.push(gat.omtrek?.length ? `<polygon points="${gat.omtrek.map(([u, v]) => `${n3(x + u * s)},${n3(y + (r.breedte - v) * s)}`).join(" ")}" fill="#ffffff" stroke="#333" stroke-width="0.3" data-gat="${escape(deel)}"/>` : `<rect x="${n3(x + gat.x * s)}" y="${n3(y + (r.breedte - gat.y - gat.b) * s)}" width="${n3(gat.l * s)}" height="${n3(gat.b * s)}" fill="#ffffff" stroke="#333" stroke-width="0.3" data-gat="${escape(deel)}"/>`);
-    const label = `${g(r.lengte)} × ${g(r.breedte)}`;
-    const grootte = Math.max(1.4, Math.min(3, h / 3.2, b / Math.max(6, Math.max(deel.length, label.length) * 0.62)));
-    uit.push(tekst(x + b / 2, y + h / 2 - grootte * 0.2, deel, grootte, 'text-anchor="middle" font-weight="bold"'));
-    uit.push(tekst(x + b / 2, y + h / 2 + grootte * 1.1, label, grootte * 0.85, 'text-anchor="middle"'));
+    for (const gat of gaten ?? []) uit.push(gat.omtrek?.length ? `<polygon points="${gat.omtrek.map(([u, v]) => `${n3(x + u * s)},${n3(y + (hoog(r) - v) * s)}`).join(" ")}" fill="#ffffff" stroke="#333" stroke-width="0.3" data-gat="${escape(deel)}"/>` : `<rect x="${n3(x + gat.x * s)}" y="${n3(y + (hoog(r) - gat.y - gat.b) * s)}" width="${n3(gat.l * s)}" height="${n3(gat.b * s)}" fill="#ffffff" stroke="#333" stroke-width="0.3" data-gat="${escape(deel)}"/>`);
+    const label = `${g(breed(r))} × ${g(hoog(r))}`;
+    // V720: een smalle staande plaat (AS1 5 × 86): de tekst staat langs de lange kant, niet over de randen
+    const maatVan = (lang: number, kort: number) => Math.min(3, kort / 3.2, lang / Math.max(6, Math.max(deel.length, label.length) * 0.62));
+    const gedraaid = maatVan(b, h) < 1.4 && maatVan(h, b) > maatVan(b, h);
+    const grootte = Math.max(1.4, gedraaid ? maatVan(h, b) : maatVan(b, h));
+    const draai = gedraaid ? ` transform="rotate(-90 ${n3(x + b / 2)} ${n3(y + h / 2)})"` : "";
+    uit.push(tekst(x + b / 2, y + h / 2 - grootte * 0.2, deel, grootte, `text-anchor="middle" font-weight="bold"${draai}`));
+    uit.push(tekst(x + b / 2, y + h / 2 + grootte * 1.1, label, grootte * 0.85, `text-anchor="middle"${draai}`));
     if (r.aantal > 1) uit.push(tekst(x + b + 1.5, y + Math.min(h, 8) / 2 + 2.5, `× ${r.aantal}`, 5, 'font-weight="bold"'));
   });
   // HL3: tabel code, naam, maat, aantal, dikte, looprichting
   const tx = 186;
   let y = 36;
   // GB4: een kolom "Vel" met de nummers van de vellen waar het deel op ligt
+  // O-096-94 (V721): de kolom "Loop" (LP2) staat er alleen als ten minste één deel een looprichting heeft; een kolom met alleen "–" zegt niets
+  const metLoop = regels.some((r) => r.looprichting);
   const kol = vellen ? [0, 16, 48, 70, 78, 85, 93] : [0, 20, 58, 80, 89, 97];
-  const koppen = (vellen ? ["code", "naam", "maat", "aantal", "dikte", "vel", "loop"] : ["code", "naam", "maat", "aantal", "dikte", "loop"]).map((k) => tk.t(`snijoverzicht.${k}`));
+  const koppen = (vellen ? ["code", "naam", "maat", "aantal", "dikte", "vel", "loop"] : ["code", "naam", "maat", "aantal", "dikte", "loop"]).filter((k) => metLoop || k !== "loop").map((k) => tk.t(`snijoverzicht.${k}`));
   // bouwplan 0.8.8, stap I (eigen paginacontrole, Engels): een kop die breder is dan zijn kolom ("Thickness") schuift de
-  // volgende kolommen op, met 1 mm lucht; past elke kop (zoals in het Nederlands), dan blijven de kolommen gelijk
+  // volgende kolommen op; past elke kop, dan blijven de kolommen gelijk. O-096-94 (0.9.7, stap C1; V719): met de echte
+  // breedte van de vette Libron (het gemiddelde per letter was te klein: "AantalDikteVel") en 1,5 mm lucht
   for (let i = 1; i < koppen.length; i++) {
-    const eind = kol[i - 1]! + koppen[i - 1]!.length * 2.4 * 0.5;
-    const schuif = eind + 1 - kol[i]!;
-    if (schuif > 1) for (let j = i; j < kol.length; j++) kol[j] = kol[j]! + schuif;
+    const schuif = kol[i - 1]! + breedtePt(koppen[i - 1]!, "Libron-Bold", 2.4) + 1.5 - kol[i]!;
+    if (schuif > 0) for (let j = i; j < kol.length; j++) kol[j] = kol[j]! + schuif;
   }
+  // V719: steekt de laatste kolom ("Grain", "across") dan voorbij de kantlijn, dan schuiven de kolommen na "Maat" terug in
+  // de lucht achter de maten (die kolom is 22 breed; er blijft ten minste 15 over)
+  const laatste = koppen.length - 1;
+  const inhoud = metLoop ? regels.map((r) => (r.looprichting ? tk.t(`snijoverzicht.loop.${r.looprichting}`) : "–")) : [];
+  const einde = tx + kol[laatste]! + Math.max(breedtePt(koppen[laatste]!, "Libron-Bold", 2.4), ...inhoud.map((x) => breedtePt(x, "Libron", 2.2)));
+  const terug = Math.min(7, Math.max(0, einde - (PAGINA.b - MARGE)));
+  for (let i = 3; i < kol.length; i++) kol[i] = kol[i]! - terug;
   koppen.forEach((k, i) => uit.push(tekst(tx + kol[i]!, y, k, 2.4, 'font-weight="bold"')));
   y += 4;
   for (const r of regels) {
@@ -205,10 +223,14 @@ export function snijoverzichtPagina(naam: string, template: string, regels: Snij
     const naamRegels = breek(namen, kol[2]! - kol[1]! - 1, 2.2);
     const loop = r.looprichting ? tk.t(`snijoverzicht.loop.${r.looprichting}`) : "–";
     const vel = vellen ? [...new Set(r.codes.flatMap((c) => vellen.get(c) ?? []))].sort((a, b) => a - b).join(", ") || "–" : null;
-    const cellen = [r.codes.join(", "), "", `${g(r.lengte)} × ${g(r.breedte)}`, `${r.aantal}×`, g(r.dikte), ...(vel !== null ? [vel] : []), loop];
+    const cellen = [r.codes.join(", "), "", `${g(breed(r))} × ${g(hoog(r))}`, `${r.aantal}×`, g(r.dikte), ...(vel !== null ? [vel] : []), ...(metLoop ? [loop] : [])];
     // H27.31, RP5 (0.9.6, stap E; V592): met meer rompen staan er meer codes en meer vellen bij één formaat: de cellen
     // "Code" en "Vel" breken af in hun kolom, zoals de naam (één romp: zoals altijd op één regel, G22)
-    const breekCel = (i: number): string[] => (tk.rompen && (i === 0 || (vel !== null && i === 5)) ? breek(cellen[i]!, kol[i + 1]! - kol[i]! - 2.5, 2.2) : [cellen[i]!]);
+    // O-096-94 (V721): zonder de kolom "Loop" loopt "Vel" tot de kantlijn, en breekt daar af
+    const breekCel = (i: number): string[] => {
+      if (vel !== null && i === 5 && !metLoop) return breek(cellen[i]!, PAGINA.b - MARGE - tx - kol[i]!, 2.2);
+      return tk.rompen && (i === 0 || (vel !== null && i === 5)) ? breek(cellen[i]!, kol[i + 1]! - kol[i]! - 2.5, 2.2) : [cellen[i]!];
+    };
     cellen.forEach((c, i) => {
       if (c) breekCel(i).forEach((d, j) => uit.push(tekst(tx + kol[i]!, y + j * 2.8, d, 2.2)));
     });
@@ -225,6 +247,18 @@ export function papierNaam(p: { naam: string; linnen?: boolean }, tk: Handleidin
   return p.linnen && p.naam.toLowerCase() !== soort.toLowerCase() ? `${p.naam} (${soort})` : p.naam;
 }
 
+/**
+ * PH-095-9 (0.9.7, stap C1; V723): de dikte van de frontplaten die óp de wand liggen (FP1): de buitenmaat is die van het
+ * karton van de doos en telt ze niet mee (V467). Het front van O5 ligt in de opening en in de ladetoren liggen de frontplaten
+ * tussen de rompen (LO1, in de naad): zij steken niet buiten de doos en staan niet in de regel.
+ */
+export function frontplaatDikten(r: TemplateResultaat): number[] {
+  return [...new Set((r.modulair?.lades ?? []).flatMap((l) => (l.frontplaat ? [l.frontplaat.dikte] : [])))].sort((a, b) => a - b);
+}
+
+/** WS4 (0.9.7, stap C1; V722): het beeld van de doos op het voorblad, met al het papier en linnen in kleur (als SVG in het kader). */
+export type VoorbladBeeld = (stand: "dicht" | "open", kader: { x: number; y: number; b: number; h: number }) => string | undefined;
+
 /** HL2: voorblad: isometrie dicht en open, buitenmaat, stuklijst karton, papier per paletrol, linnen, overige materialen. */
 export function voorbladTemplate(
   naam: string,
@@ -237,6 +271,7 @@ export function voorbladTemplate(
   grijsbord: string[] = [],
   kaart = `template.${r.template}`,
   vouwkarton: VouwkartonInfo[] = [],
+  beeld?: VoorbladBeeld,
 ): string {
   const g = tk.g;
   const uit: string[] = [];
@@ -244,7 +279,8 @@ export function voorbladTemplate(
   // 8.1: de naam van de kaart (template of preset)
   uit.push(tekst(MARGE, 30, tk.t(kaart), 4, 'fill="#444"'));
   const m = r.buitenmaat;
-  uit.push(tekst(MARGE, 38, `${tk.t("resultaat.buitenmaat")}: ${g(m.lengte)} × ${g(m.breedte)} × ${g(m.hoogte)} mm`, 3.2));
+  const dikten = frontplaatDikten(r);
+  uit.push(tekst(MARGE, 38, `${tk.t("resultaat.buitenmaat")}: ${g(m.lengte)} × ${g(m.breedte)} × ${g(m.hoogte)} mm${dikten.length ? tk.t("voorblad.frontplaat", { dikte: dikten.map(g).join(" / ") }) : ""}`, 3.2));
   let y = 48;
   uit.push(tekst(MARGE, y, tk.t("handleiding.karton"), 3.6, 'font-weight="bold"'));
   y += 5;
@@ -336,9 +372,12 @@ export function voorbladTemplate(
   // HL2: isometrie dicht en open
   const kleur = (b: KernBlok) => (b.groep === "deksel" ? "#d8d3c8" : GRIJS);
   uit.push(tekst(150, 30, tk.t("handleiding.dicht"), 3, 'fill="#555"'));
-  uit.push(tafereelSvg(blokken.dicht.map((b) => ({ blok: b, kleur: kleur(b) })), "boven-voor-rechts", { x: 150, y: 32, b: 135, h: 75 }, { codes: false }).svg);
+  // WS4 (V722): de staat na de laatste stap in kleur; zonder die staat (een los voorblad) grijs
+  const teken = (stand: "dicht" | "open", kader: { x: number; y: number; b: number; h: number }) =>
+    beeld?.(stand, kader) ?? tafereelSvg(blokken[stand].map((b) => ({ blok: b, kleur: kleur(b) })), "boven-voor-rechts", kader, { codes: false }).svg;
+  uit.push(teken("dicht", { x: 150, y: 32, b: 135, h: 75 }));
   uit.push(tekst(150, 115, tk.t("handleiding.open"), 3, 'fill="#555"'));
-  uit.push(tafereelSvg(blokken.open.map((b) => ({ blok: b, kleur: kleur(b) })), "boven-voor-rechts", { x: 150, y: 117, b: 135, h: 78 }, { codes: false }).svg);
+  uit.push(teken("open", { x: 150, y: 117, b: 135, h: 78 }));
   uit.push(tekst(MARGE, PAGINA.h - 5, voet, 2.5, 'fill="#555"'));
   return pagina(uit, naam);
 }

@@ -18,6 +18,11 @@ export interface Snijregel {
   vorm?: Punt2[];
   /** H30, OP4 (vanaf 0.8.6): de gaten van de plaat (in de assen van de regel: x langs de lengte). */
   gaten?: Gat[];
+  /**
+   * O-096-94 (0.9.7, stap C1; V720): de plaat zoals zij in de stuklijst staat, als haar eerste maat de kleinste is (B 104 × 134): het
+   * snijoverzicht noemt en tekent haar zo, in dezelfde volgorde als het voorblad en "Nodig". Van het eerste deel van de regel.
+   */
+  staand?: { vorm?: Punt2[]; gaten?: Gat[] };
   /** Looprichting van het karton; null = geen voorkeur (de stuklijst kent er geen). */
   looprichting: "lengte" | "breedte" | null;
 }
@@ -58,7 +63,7 @@ export function snijoverzicht(stuklijst: Stuklijst, looprichting?: Record<string
       if (d.naam) r.namen = { ...r.namen, [d.label]: d.naam };
       r.aantal += d.aantal;
     } else {
-      regels.set(sleutel, { codes: [d.label], ...(d.naam ? { namen: { [d.label]: d.naam } } : {}), lengte, breedte, dikte: d.dikte, aantal: d.aantal, ...(d.vorm ? { vorm: d.vorm } : {}), ...(gaten?.length ? { gaten } : {}), looprichting: loop });
+      regels.set(sleutel, { codes: [d.label], ...(d.naam ? { namen: { [d.label]: d.naam } } : {}), lengte, breedte, dikte: d.dikte, aantal: d.aantal, ...(d.vorm ? { vorm: d.vorm } : {}), ...(gaten?.length ? { gaten } : {}), looprichting: loop, ...(gedraaid ? { staand: { ...(d.vorm ? { vorm: d.vorm } : {}), ...(d.gaten?.length ? { gaten: d.gaten } : {}) } } : {}) });
     }
   }
   // grootste eerst (zo legt de tekening ze ook neer)

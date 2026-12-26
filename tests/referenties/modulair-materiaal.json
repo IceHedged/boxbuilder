@@ -488,7 +488,7 @@
     {
      "id": "2b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van B1 en zet hem tegen de rand van A.",
+     "zin": "Lijm de zijrand van B en zet hem tegen de rand van A.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -500,7 +500,7 @@
     {
      "id": "2c",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van C1 en C2 en zet ze tegen A en B1.",
+     "zin": "Lijm de zijranden van C1 en C2 en zet ze tegen A en B.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -749,7 +749,7 @@
     {
      "id": "5b",
      "soort": "plaatsen",
-     "zin": "Leg SK1 plat op het vel, op de merktekens.",
+     "zin": "Leg SK plat op het vel, op de merktekens.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1777,7 +1777,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "4723f3d33253a754",
+  "hash": "92ee2603047d6977",
   "stappen": 23,
   "beelden": 95,
   "fouten": []

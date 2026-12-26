@@ -765,7 +765,7 @@
     {
      "id": "5b",
      "soort": "plaatsen",
-     "zin": "Leg SK1 plat op het vel, op de merktekens.",
+     "zin": "Leg SK plat op het vel, op de merktekens.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2048,7 +2048,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "fde5e366ffd8e867",
+  "hash": "c9b668b3688c967d",
   "stappen": 28,
   "beelden": 107,
   "fouten": []

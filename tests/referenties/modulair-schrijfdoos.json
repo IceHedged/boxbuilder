@@ -974,7 +974,7 @@
     {
      "id": "10b",
      "soort": "plaatsen",
-     "zin": "Leg MK1a plat op het vel, op de merktekens.",
+     "zin": "Leg MK1 plat op het vel, op de merktekens.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1374,7 +1374,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "24471e8d5ccab9e8",
+  "hash": "d7d3eb942f7eb75b",
   "stappen": 17,
   "beelden": 70,
   "fouten": []

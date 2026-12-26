@@ -1087,7 +1087,7 @@
     {
      "id": "9b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van BT1a en zet hem tegen de rand van AT1.",
+     "zin": "Lijm de zijrand van BT1 en zet hem tegen de rand van AT1.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1099,7 +1099,7 @@
     {
      "id": "9c",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van CT1a en CT1b en zet ze tegen AT1 en BT1a.",
+     "zin": "Lijm de zijranden van CT1a en CT1b en zet ze tegen AT1 en BT1.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2824,7 +2824,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "200d5e786bcd6ec7",
+  "hash": "0bcbd435f8eb9045",
   "stappen": 38,
   "beelden": 150,
   "fouten": []

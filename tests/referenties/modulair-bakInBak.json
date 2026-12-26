@@ -781,7 +781,7 @@
     {
      "id": "5b",
      "soort": "plaatsen",
-     "zin": "Leg SK1 plat op het vel, op de merktekens.",
+     "zin": "Leg SK plat op het vel, op de merktekens.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1242,7 +1242,7 @@
     {
      "id": "13b",
      "soort": "plaatsen",
-     "zin": "Leg ML1a plat op het vel, op de merktekens.",
+     "zin": "Leg ML1 plat op het vel, op de merktekens.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1547,7 +1547,7 @@
     {
      "id": "18b",
      "soort": "plaatsen",
-     "zin": "Leg MK2a plat op het vel, op de merktekens.",
+     "zin": "Leg MK2 plat op het vel, op de merktekens.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1982,7 +1982,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "c6a3c637e54c91ab",
+  "hash": "d7dd9fd6d14e56ff",
   "stappen": 26,
   "beelden": 103,
   "fouten": []

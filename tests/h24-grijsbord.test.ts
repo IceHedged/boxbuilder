@@ -96,8 +96,9 @@ describe("GB6: elk deel uit de stuklijst op precies één vel", () => {
     // 7.3: de delen die niet op A5 passen op 4 × A4, de andere vullen de rest
     expect(g.vellen.filter((v) => v.naam === "A4")).toHaveLength(4);
     const h = maakHandleidingVan(o, berekenTemplate(o), "nl", { aftekening: false, print: false });
-    // de kolom Vel staat op x = 186 + 85 (teken/handleiding.ts)
-    const cellen = [...h.paginas[1]!.svg.matchAll(/<text x="271"[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]);
+    // de kolom Vel staat onder haar kop (O-096-94, 0.9.7: zij schuift op met de echte breedte van de koppen; was x = 186 + 85)
+    const x = /<text x="([\d.]+)"[^>]*>Vel<\/text>/.exec(h.paginas[1]!.svg)![1]!;
+    const cellen = [...h.paginas[1]!.svg.matchAll(new RegExp(`<text x="${x.replace(".", "\\.")}"[^>]*>([^<]*)</text>`, "g"))].map((m) => m[1]);
     expect(cellen.length).toBeGreaterThan(1);
     expect(cellen).not.toContain("–");
   });
