@@ -218,6 +218,8 @@ export function papierPaginas(papier: PapierResultaat[], tk: HandleidingTeksten,
               ...(ht6 ? { ht6: ht6Van(tk, voet) } : {}),
               // H27.23, LP2 (V306, V309): de pijl van de looprichting, alleen op de kaarten van `herzien`
               ...(ht6 ? { looprichting: true, looprichtingNaam: tk.t("afteken.looprichting") } : {}),
+              // V704 … V708 (0.9.7, stap C1): namen en maten vrij; een rol linnen breekt af na het laatste deel (O-096-84)
+              ...(ht6 ? { vrijVel: true, breekAf: r.papier.soort === "linnen" } : {}),
             },
             r.papier.kleur,
           ),
@@ -279,6 +281,8 @@ export function grijsbordPaginas(stuklijst: Stuklijst, tk: HandleidingTeksten, k
               ...(instelling.stukLetter ? { looprichting: true, looprichtingNaam: tk.t("afteken.looprichting") } : {}),
               // H27.26, V358 (O-093-16): geen naam over een andere naam, alleen op de kaarten van `herzien`
               ...(instelling.stukLetter ? { naamVrij: true } : {}),
+              // V704 … V707 (0.9.7, stap C1): namen en maten vrij van elkaar en van de lijnen
+              ...(instelling.stukLetter ? { vrijVel: true } : {}),
             },
             KARTON_VEL,
             // H28, MG9 (MM5): de inkepingen voor de magneten

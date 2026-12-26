@@ -465,7 +465,7 @@ describe("27.33: de voorbeelden van OZ1–OZ3, nagerekend op de code van nu (MT5
     for (const n of [690, 691, 692]) expect(cellen(n)[2], `V${n}`).toContain("Vraag voor STOP 2: (a) ");
     expect(rij(h2734, "V667")).toContain("zie V692 (alleen de reeks die tot het bovenste niveau reikt, botst en wordt geweigerd)");
     const stand = heel.split(/\r?\n/).find((x) => x.startsWith("**Stand 0.9.7**")) ?? "";
-    for (const x of ["De besluiten staan in 27.34 (V639–V703)", "V667–V703 komen uit stap C1 en zijn voorlopig tot STOP 2."]) expect(stand, x).toContain(x);
+    for (const x of ["De besluiten staan in 27.34 (V639–V708)", "V667–V708 komen uit stap C1 en zijn voorlopig tot STOP 2."]) expect(stand, x).toContain(x);
     expect(besluiten[besluiten.length - 1]).toBeGreaterThanOrEqual(692);
   });
   // (V669, O-096-72: gebouwd in stap C1, pakket P5; de test staat in tests/h27-097-losse-punten.test.ts)
