@@ -84,15 +84,20 @@ const richtingVan = (x: Geplaatst) => richting(x);
  */
 function knipBijHoek(panelen: Vec3[][], plaat: { min: Vec3; max: Vec3 }): { hoek: Vec3; afstand: number } | undefined {
   for (const pts of panelen) {
-    if (pts.length !== 3) continue;
+    if (pts.length < 3) continue;
     const i = pts.findIndex((q) => Math.abs(q[0] - plaat.max[0]) < 0.01 && Math.abs(q[2] - plaat.max[2]) < 0.01);
     if (i < 0) continue;
-    const [a, e] = pts.filter((_, k) => k !== i) as [Vec3, Vec3];
-    if (a[0] < plaat.max[0] - 0.01 || e[0] < plaat.max[0] - 0.01 || a[2] < plaat.max[2] - 0.01 || e[2] < plaat.max[2] - 0.01) continue;
-    const l = Math.hypot(e[0] - a[0], e[2] - a[2]);
-    if (l < 1e-6) continue;
-    const hoek = pts[i]!;
-    return { hoek, afstand: Math.abs((e[0] - a[0]) * (a[2] - hoek[2]) - (a[0] - hoek[0]) * (e[2] - a[2])) / l };
+    if (pts.some((q) => q[0] < plaat.max[0] - 0.01 || q[2] < plaat.max[2] - 0.01)) continue;
+    // de knip: de schuine rand van het hoekstuk. Een driehoekje (de knip loopt van hoek tot hoek van de omslag) heeft er
+    // één; ligt de knip verder van de plaat (N10, O-096-72, V669: 9,5 bij een arm van 6 dik), dan is het hoekstuk een vijfhoek
+    for (let k = 0; k < pts.length; k++) {
+      const [a, e] = [pts[k]!, pts[(k + 1) % pts.length]!];
+      if (k === i || (k + 1) % pts.length === i) continue;
+      if (Math.abs(e[0] - a[0]) < 0.01 || Math.abs(e[2] - a[2]) < 0.01) continue;
+      const l = Math.hypot(e[0] - a[0], e[2] - a[2]);
+      const hoek = pts[i]!;
+      return { hoek, afstand: Math.abs((e[0] - a[0]) * (a[2] - hoek[2]) - (a[0] - hoek[0]) * (e[2] - a[2])) / l };
+    }
   }
   return undefined;
 }
@@ -607,6 +612,8 @@ export function bekleden(c: ReceptContext): Beeld[] {
       : soort === "polygoon" && inLagen(c.o) ? (g: Geplaatst[]) => lijmkantNaast(g, kartonE)
       // LO1, V625 (0.9.6): het binnenvel van het middendeel: de twee lange armen liggen op de wanden met het linnen
       : v.extra?.totScharnier ? (g: Geplaatst[]) => naastScharnier(g, kartonE, v.extra!.totScharnier!.platen)
+      // N49, V625, O-096-55 (0.9.7, V686): het binnenvel van D7: de lange arm ligt op de achterwand B1, over het linnen
+      : v.extra?.armTotRand ? (g: Geplaatst[]) => naastLusje(g, kartonE, v.extra!.armTotRand!.platen)
       // BV3, O-096-50 (0.9.7, V679): het binnenvel van een lage lade met een lusje: de lange arm ligt op de voorwand
       : u.lusjeArm ? (g: Geplaatst[]) => naastLusje(g, kartonE, (v.extra?.lades ?? []).filter((l) => l.lusje && (!deel.doel || deel.doel.includes(l.lusje.voorwand))).map((l) => l.lusje!.voorwand)) : undefined;
     let g0 = vouw(u, kartonE, opDoel(vrij()), soort, c.t, kies, voorkeuren[0], opWanden, mis);

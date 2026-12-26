@@ -51,9 +51,11 @@ describe("SV11 h: de uitsnede uit SVG paarsgewijs", () => {
     }
   });
 
-  it("V294: BEKEND_091 noemt alleen twee ontwerpen van deze reeks, elk met BC39 in één beeld", () => {
-    expect(BEKEND_091).toEqual({ "modulair-svg-009@standaard": { code: "BC39", beeld: "10b", aantal: 4 }, "modulair-svg-010@standaard": { code: "BC39", beeld: "8b", aantal: 3 } });
-    for (const id of Object.keys(BEKEND_091)) expect(reeks.some((c) => c.id === id), id).toBe(true);
+  // (0.9.7, stap C1, O-091-1; V687: de lijst noemde modulair-svg-009@standaard (4 × BC39 in beeld 10b) en
+  // modulair-svg-010@standaard (3 × BC39 in beeld 8b); beide hebben 0 bevindingen, tests/h27-097-losse-punten.test.ts)
+  it("V294, V687: BEKEND_091 is leeg; de twee ontwerpen die erin stonden, staan nog in deze reeks", () => {
+    expect(BEKEND_091).toEqual({});
+    for (const id of ["modulair-svg-009@standaard", "modulair-svg-010@standaard"]) expect(reeks.some((c) => c.id === id), id).toBe(true);
   });
 
   for (const c of reeks) {

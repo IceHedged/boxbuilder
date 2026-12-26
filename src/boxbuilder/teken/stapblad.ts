@@ -77,6 +77,42 @@ export interface StapbladInhoud {
   template: string;
   /** LY1: het hele werkstuk klein, het onderdeel in de actiekleur. */
   locator?: Beeld;
+  /** LY1, O-096-48 (0.9.7, stap C1; V688): de uitleg van de stap (uit de handleiding); zij staat klein in de kop. */
+  uitleg?: Tekst;
+}
+
+/**
+ * LY1, H25.8, O-096-48 (0.9.7, stap C1; V688): de uitleg van een stap in de kop van het stapblad, 2,8 hoog (de kleinste
+ * tekst van H25.8), rechts van "Onderdeel: …" en links van het kleine beeld rechtsboven. De onderste regel staat altijd op
+ * `onder`, vlak boven de lijn van de kop. Onder de kop: ten hoogste 3 regels; reikt de kop tot boven de uitleg, dan ten
+ * hoogste 2 (de derde regel zou de staarten van de kop raken). Anders rechts van de kop, ten hoogste 6 regels, naar
+ * boven uitgebouwd. Is de kop daar te lang voor, dan 3 regels onder de kop, krap gezet (`krap`: de regels 2,7 uit elkaar
+ * en 0,2 lager), zodat de bovenste regel 0,9 onder de staarten van de kop blijft. De kaders van de beelden verschuiven
+ * niet en er komt geen pagina bij.
+ */
+export const KOP_UITLEG = { vanaf: 70, tot: 255, onder: 20.9, regels: 3, regelsOnderKop: 2, regelsNaastKop: 6, regelhoogte: 2.9, grootte: 2.8, krap: { onder: 21.1, regelhoogte: 2.7 } } as const;
+
+/**
+ * O-096-48 (V688): de regels van de uitleg in de kop: de plaats (x), de regels en de hoogte (y) van elke regel; niets
+ * zonder uitleg. `naast`: rechts van de kop (anders eronder). `krap`: 3 regels onder een lange kop. `past`: binnen de
+ * regels hierboven.
+ */
+export function kopUitleg(x: Pick<StapbladInhoud, "stap" | "uitleg">, tk: HandleidingTeksten): { x: number; regels: string[]; y: number[]; naast: boolean; krap: boolean; past: boolean } | undefined {
+  if (!x.uitleg?.sleutel) return undefined;
+  const t = zinTekst(tk, x.uitleg);
+  if (!t || t === x.uitleg.sleutel) return undefined;
+  // (de breedte van een tekst met de schatting van `breek`: 0,56 × de letter per teken; vet: 0,6, zoals teken/labels.ts)
+  const ys = (n: number, krap = false) => Array.from({ length: n }, (_, i) => (krap ? KOP_UITLEG.krap.onder : KOP_UITLEG.onder) - (n - 1 - i) * (krap ? KOP_UITLEG.krap.regelhoogte : KOP_UITLEG.regelhoogte));
+  const onderdeel = x.stap.onderdeel ? tk.t("onderdeel.kop", { onderdeel: zinTekst(tk, x.stap.onderdeel) }).length * 3.4 * 0.56 : 0;
+  const x0 = Math.max(KOP_UITLEG.vanaf, BLAD.marge + 16 + onderdeel + 6);
+  const titelEind = BLAD.marge + 16 + (zinTekst(tk, x.stap.kop) + (x.stap.herhaling ? ` (× ${x.stap.herhaling})` : "")).length * 6 * 0.6;
+  const onderKop = breek(t, KOP_UITLEG.tot - x0, KOP_UITLEG.grootte);
+  if (onderKop.length <= (titelEind > x0 - 3 ? KOP_UITLEG.regelsOnderKop : KOP_UITLEG.regels)) return { x: x0, regels: onderKop, y: ys(onderKop.length), naast: false, krap: false, past: true };
+  const x1 = Math.max(x0, titelEind + 6);
+  const naastKop = breek(t, Math.max(20, KOP_UITLEG.tot - x1), KOP_UITLEG.grootte);
+  if (x1 <= KOP_UITLEG.tot - 40 && naastKop.length <= KOP_UITLEG.regelsNaastKop) return { x: x1, regels: naastKop, y: ys(naastKop.length), naast: true, krap: false, past: true };
+  // (de kop is te lang om ernaast te staan: 3 regels eronder, krap; meer regels passen niet)
+  return { x: x0, regels: onderKop, y: ys(onderKop.length, true), naast: false, krap: true, past: onderKop.length <= KOP_UITLEG.regels };
 }
 
 /** LY3, LY3a: de kaders van de beelden op een pagina (de indeling die bij hun vorm past, kiesRaster). */
@@ -121,6 +157,9 @@ function kop(x: StapbladInhoud, tk: HandleidingTeksten, vervolg: boolean): strin
   const titel = zinTekst(tk, s.kop) + (s.herhaling ? ` (× ${s.herhaling})` : "");
   uit.push(tekst(BLAD.marge + 16, 11.5, vervolg ? tk.t("stapblad.vervolg", { kop: titel }) : titel, 6, 'font-weight="bold"'));
   if (s.onderdeel) uit.push(tekst(BLAD.marge + 16, 18, tk.t("onderdeel.kop", { onderdeel: zinTekst(tk, s.onderdeel) }), 3.4, 'fill="#555"'));
+  // LY1, O-096-48 (0.9.7, V688): de uitleg van de stap, klein, rechts van het onderdeel; alleen op de eerste pagina van de stap
+  const u = vervolg ? undefined : kopUitleg(x, tk);
+  if (u) u.regels.forEach((r, i) => uit.push(tekst(u.x, u.y[i]!, r, KOP_UITLEG.grootte, 'fill="#333" data-uitleg="1"')));
   if (x.locator) {
     const k = { x: PAGINA.b - BLAD.marge - 32, y: 2, b: 32, h: 20 };
     uit.push(beeldSvg(x.locator, { ...tekenInstelling(x.model, tk, k), letter: false, klein: true }));

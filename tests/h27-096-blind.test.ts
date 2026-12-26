@@ -169,20 +169,24 @@ describe("V636 (3), G-3: de priem in het beeld van het prikken", () => {
 });
 
 describe("V636 (4), G-4: de hoeken van het vel van een arm", () => {
-  it("de zin en de maat noemen de knip van het vel (8,5), gemeten op het vel van de hoek van de plaat haaks op de knip", () => {
+  // (0.9.7, stap C1, O-096-72; V669: het vel van een arm volgt N10: 1,5 × 6 + 0,5 = 9,5; eerst 6 × √2 = 8,5)
+  it("de zin en de maat noemen de knip van het vel (9,5, N10), gemeten op het vel van de hoek van de plaat haaks op de knip", () => {
     const [b] = met(zwenk.model, /^arm\.buiten/, "beeld.hoeken");
-    expect(zinVan(b!)).toBe("Knip de hoeken af onder 45°, 8,5 mm van de plaat.");
+    expect(zinVan(b!)).toBe("Knip de hoeken af onder 45°, 9,5 mm van de plaat.");
     const hm = b!.maten.find((x) => x.naam === "hm")!;
-    expect(hm.waarde).toBe(8.5);
+    expect(hm.waarde).toBe(9.5);
     // de maat ligt op het vel (de bovenkant van de arm van 6 dik), niet op de tafel
     const top = Math.max(...b!.delen.filter((d) => d.blok.groep === "arm").map((d) => d.blok.max[1]));
     expect(hm.van[1]).toBeCloseTo(top, 3);
-    // en eindigt op de knip: op de schuine rand van een driehoekje van het vel
-    const knip = b!.papier.filter((p) => p.punten.length === 3).some((p) => {
-      const [a, e] = p.punten.filter((q) => Math.hypot(q[0] - hm.van[0], q[2] - hm.van[2]) > 0.01) as unknown as [number[], number[]];
-      if (!a || !e) return false;
-      const l = Math.hypot(e[0]! - a[0]!, e[2]! - a[2]!);
-      return Math.abs((e[0]! - a[0]!) * (a[2]! - hm.naar[2]) - (a[0]! - hm.naar[0]) * (e[2]! - a[2]!)) / l < 0.01;
+    // en eindigt op de knip: op de schuine rand van het hoekstuk van het vel (V669: een vijfhoek; eerst een driehoekje)
+    const knip = b!.papier.some((p) => {
+      if (!p.punten.some((q) => Math.hypot(q[0] - hm.van[0], q[2] - hm.van[2]) < 0.01)) return false;
+      return p.punten.some((a, i) => {
+        const e = p.punten[(i + 1) % p.punten.length]!;
+        if (Math.abs(e[0] - a[0]) < 0.01 || Math.abs(e[2] - a[2]) < 0.01) return false;
+        const l = Math.hypot(e[0] - a[0], e[2] - a[2]);
+        return Math.abs((e[0] - a[0]) * (a[2] - hm.naar[2]) - (a[0] - hm.naar[0]) * (e[2] - a[2])) / l < 0.01;
+      });
     });
     expect(knip).toBe(true);
   });

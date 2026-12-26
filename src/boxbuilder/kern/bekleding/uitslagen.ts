@@ -200,9 +200,10 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
       const delen = maten.map((m, i) => {
         // V93 (stap I): de gedeeltelijke openingen van de doos (niet bij een kruis per lade)
         // BV3, O-096-50 (0.9.7, stap C1; V662, V679): een lage lade met een lusje: de arm op de voorwand tot 2 van de rand
+        // N49, V625, O-096-55 (0.9.7, V686): `armTotRand`: de arm op een lange wand met linnen (D7: B1) tot 2 van de rand
         const lusje = lades?.[i]?.lusje;
         const totRand = lusje && !v.extra?.zonderArm && ladeArmTotRand(m.Hi, o, lusje.tot);
-        const kruis = binnenKruis(laag, m.Li, m.Wi, m.Hi, o, f, v.extra?.zonderArm, v.openingen?.length && maten.length === 1 ? { openingen: v.openingen, t } : undefined, totRand ? ["voor"] : v.extra?.totScharnier?.kanten);
+        const kruis = binnenKruis(laag, m.Li, m.Wi, m.Hi, o, f, v.extra?.zonderArm, v.openingen?.length && maten.length === 1 ? { openingen: v.openingen, t } : undefined, totRand || v.extra?.armTotRand ? ["voor"] : v.extra?.totScharnier?.kanten);
         const u0: Uitslagdeel = totRand ? { ...kruis, lusjeArm: "voor" } : kruis;
         const armen = binnenKruisMetArmen(m.Hi, o);
         // H27.27, SPI2, V385 (0.9.4): het venster voor de acrylspiegel in de bodem van het binnenvel van het deksel F (de
@@ -334,7 +335,7 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
       // V55 (stap I): een spiegel met een inslag om de rand bij de opening
       if (p.inslag) return { opties: enkel("rechthoek", [alsDeel(laag, spiegelMetInslag(laag, p.lengte, p.breedte, p.inslag), "spiegel")]), meldingen };
       const omslag = p.omslag ?? 15;
-      let deel = plaatMetOmslag(laag, "plaat", p.lengte, p.breedte, omslag, v.maat.Ho || t, p.zonderOmslag);
+      let deel = plaatMetOmslag(laag, "plaat", p.lengte, p.breedte, omslag, v.maat.Ho || t, p.zonderOmslag, p.hoekmarge);
       // VN3 (bouwplan 0.8.7): het venster: in het bovenvel de flappen van OP6; in de spiegel (omslag 0) een uitgesneden gat
       // H27.28, BE4, V383 (0.9.4): het gat van een plateau: de flap gaat om de diepte (bed) of om n × t (door); zonder diepte G22
       if (p.gat) deel = omslag > 0 ? (p.gat.diepte !== undefined ? plaatMetVenster(deel, p.gat, p.lengte, p.breedte, omslag, p.gat.diepte, o, p.gat.zonderRand) : plaatMetVenster(deel, p.gat, p.lengte, p.breedte, omslag, t, omslag)) : spiegelMetVenster(deel, p.gat, p.breedte);

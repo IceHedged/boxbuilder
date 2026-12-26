@@ -151,6 +151,13 @@ export interface VlakExtra {
    */
   totScharnier?: { kanten: readonly ("links" | "rechts")[]; platen: readonly string[] };
   /**
+   * H18.5, N49, N50, V625, O-096-55 (0.9.7, stap C1; V662, V686): een lange wand van een binnenkruis met linnen langs haar
+   * open rand en zonder omslag van het buitenvel (de achterwand B1 van D7, waar de middenklep aan hangt): de arm op die
+   * wand loopt over het linnen door tot 2 van de rand (`armTotScharnier`). In de uitslag is het de arm "voor" (+ y);
+   * `platen` = de plaat van die wand (het kruis past ook een halve slag gedraaid).
+   */
+  armTotRand?: { platen: readonly string[] };
+  /**
    * 27.31, LO1, V597, V626 (0.9.6): de platen waarvan de voorrand onder de binnenstrook van dit scharnier ligt: daar is
    * linnen te zien, geen papier (het buitenvel heeft er geen omslag, N54).
    */
@@ -214,6 +221,11 @@ export interface VlakExtra {
     vulling?: number;
     inslag?: { rand: "boven" | "onder"; maat: number };
     zonderOmslag?: "links" | "rechts" | "onder" | "boven";
+    /**
+     * N10, V669 (0.9.7, O-096-72): de hoekmarge van het vel: de knip van 45° ligt zoveel (haaks gemeten) van de hoek van
+     * de plaat. Het vel van een arm van de zwenkdoos: 1,5 × de dikte van de arm + 0,5. Ontbreekt: de dikte × √2 (H3).
+     */
+    hoekmarge?: number;
     /**
      * H27.27, VV6, V367, SPI2 (0.9.4): met een vorm (VV1) ook de vorm en de omtrek (VV2), in dezelfde assen: het bovenvel
      * krijgt het recept VV3, het binnenvel een uitgesneden gat langs de omtrek. Zonder omtrek: de rechthoek (G22).

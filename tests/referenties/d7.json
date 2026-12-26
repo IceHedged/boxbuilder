@@ -311,7 +311,7 @@
     "delen": [
      {
       "b": 294,
-      "h": 184,
+      "h": 195,
       "laag": "doos.binnen",
       "label": "P14",
       "methode": "kruis",
@@ -409,7 +409,7 @@
     "id": "p2",
     "minimaleVelmaat": {
      "breedte": 294,
-     "hoogte": 184
+     "hoogte": 195
     },
     "naam": "Binnenpapier",
     "soort": "papier",
@@ -1416,7 +1416,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "215793bcfd35da19",
+  "hash": "843617fbb365df2c",
   "stappen": 16,
   "beelden": 64,
   "fouten": []

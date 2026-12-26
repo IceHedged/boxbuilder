@@ -609,6 +609,7 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
   // ZN2, V602 (stap E): de bekleding van de armen: één vel per arm om de drie lagen heen. De omslag is de dikte van de arm
   // en dan tot 0,5 voor het midden van de binnenkant: de twee lange flappen raken elkaar bijna en dekken de binnenkant
   // (die tegen de wand ligt); een los vel op de binnenkant is niet nodig
+  // N10, V669 (0.9.7, O-096-72): de hoekmarge van het vel is 1,5 × de dikte van de arm + 0,5 (bij 6 dik: 9,5; was 6 × √2 = 8,5)
   const armen = plan.bakken.flatMap((x) => x.armen.map((a) => a.blokken));
   const armDik = ZWENK.armLagen * t;
   const RANDEN = ["boven", "onder", "links", "rechts"] as const;
@@ -618,7 +619,7 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
     return { id, zijde: "buiten" as const, alleen: [...(i === 0 ? [naarWand] : []), ...(i === ZWENK.armLagen - 1 ? [weg] : []), ...RANDEN] };
   }))), "plaatBekleden", {
     randen: { boven: "omslag", onder: "omslag" },
-    extra: { t: armDik, plaat: { lengte: maten.armplaat.lengte, breedte: maten.armplaat.breedte, omslag: r6(armDik + maten.armplaat.breedte / 2 - 0.5), aantal: armen.length, doel: armen } },
+    extra: { t: armDik, plaat: { lengte: maten.armplaat.lengte, breedte: maten.armplaat.breedte, omslag: r6(armDik + maten.armplaat.breedte / 2 - 0.5), hoekmarge: 1.5 * armDik + 0.5, aantal: armen.length, doel: armen } },
   });
   // RP5, V585, V601 (stap E): de doos en elke soort zwenkbak zijn in de handleiding een losse doos; eerst hun buitenkant,
   // dan de armen (ZN3), dan de binnenkant en de inhoud

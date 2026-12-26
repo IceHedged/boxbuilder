@@ -1625,11 +1625,11 @@ export const HERSCHREVEN_095: Readonly<Record<string, { reden: string; hash: Mat
  * V148, HS23/BC37) zichtbaar maakt: twee maten in het snijbeeld van de inzet botsen. Per ontwerp het beeld en het
  * aantal; alleen die bevindingen tellen apart als "bekend" en mogen alleen dalen. Meer bevindingen, een ander beeld,
  * een andere code of een ander ontwerp is rood. Herstel: een latere ronde (tabel "Open", O-091-1).
+ * Hersteld in 0.9.7, stap C1 (O-091-1; V687): de lijst is leeg. modulair-svg-009@standaard (4 × BC39 in beeld 10b) had
+ * bij het begin van stap C1 al geen bevinding meer; modulair-svg-010@standaard (3 × BC39 in beeld 8b) heeft er 0 doordat
+ * een maat zonder vrije plek aan haar eigen kant naar de andere kant van het deel gaat.
  */
-export const BEKEND_091: Readonly<Record<string, { code: string; beeld: string; aantal: number }>> = {
-  "modulair-svg-009@standaard": { code: "BC39", beeld: "10b", aantal: 4 },
-  "modulair-svg-010@standaard": { code: "BC39", beeld: "8b", aantal: 3 },
-};
+export const BEKEND_091: Readonly<Record<string, { code: string; beeld: string; aantal: number }>> = {};
 
 /**
  * V313 (ronde 0.9.1, versie 0.9.2; besluit van de gebruiker bij STOP 2, 18 december 2026: "ja zo doen": de ontwerpen met

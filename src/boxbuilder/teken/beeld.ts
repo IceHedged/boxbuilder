@@ -1410,12 +1410,29 @@ function maatSvg(m: BeeldMaat, P: (x: Vec3) => P2, midden: P2, t: BeeldTeken, ve
       const { A, B } = lijn(nrm);
       const mid = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
       const g = vrij.gebied;
-      const ver = ringPlekken({ x: mid.x, y: mid.y + 0.85 }, [8, 11, 14, 18, 23, 29, 36]).find((p) => {
-        const v = vakVan(p);
-        return (!g || (v.x0 >= g.x0 && v.x1 <= g.x1 && v.y0 >= g.y0 && v.y1 <= g.y1)) && tekstVrij(v, vrij.hind, vrij.teksten) && lijnVrij({ n: nrm, T: p });
-      });
+      const verBij = (n: P2, m0: P2, kortVrij = false) =>
+        ringPlekken({ x: m0.x, y: m0.y + 0.85 }, [8, 11, 14, 18, 23, 29, 36]).find((p) => {
+          const v = vakVan(p);
+          if (!((!g || (v.x0 >= g.x0 && v.x1 <= g.x1 && v.y0 >= g.y0 && v.y1 <= g.y1)) && tekstVrij(v, vrij.hind, vrij.teksten) && lijnVrij({ n, T: p }))) return false;
+          if (!kortVrij) return true;
+          // (de korte lijn naar het midden van de maatlijn loopt ook door geen getal dat er al staat)
+          const begin = lijnUitVak(v, m0);
+          return !!begin && !vrij.teksten.some((o) => lijnInVak(begin, m0, inkt(o)));
+        });
+      const ver = verBij(nrm, mid);
       const van = ver ? lijnUitVak(vakVan(ver), mid) : undefined;
       if (ver && van) [T, verwijs] = [ver, [van, mid]];
+      else if (!ver) {
+        // HS26, HT3, O-091-1 (0.9.7, stap C1; V687): loopt de eigen maatlijn aan deze kant door een getal dat er al staat
+        // (de maat b van een uitsnede in het snijbeeld van de inzet), dan is geen plek vrij. Dan de maatlijn aan de andere
+        // kant van wat zij meet, met het getal op een vrije plek verderop. Alleen als er anders een botsing blijft.
+        const om = { x: -nrm.x, y: -nrm.y };
+        const andere = lijn(om);
+        const midOm = { x: (andere.A.x + andere.B.x) / 2, y: (andere.A.y + andere.B.y) / 2 };
+        const verOm = verBij(om, midOm, true);
+        const vanOm = verOm ? lijnUitVak(vakVan(verOm), midOm) : undefined;
+        if (verOm && vanOm) [nrm, T, verwijs] = [om, verOm, [vanOm, midOm]];
+      }
     }
     vrij.teksten.push(vakVan(T));
   }

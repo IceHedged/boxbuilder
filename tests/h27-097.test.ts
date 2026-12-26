@@ -447,7 +447,7 @@ describe("27.33: de voorbeelden van OZ1–OZ3, nagerekend op de code van nu (MT5
   it.todo("V652 (stap D, antwoord 7b): de modulaire toren heeft het gereedschap Deellijn en de knop Naar alle lagen; de omgezette Bakkentoren verliest ze niet");
   it.todo("V667 (stap C1, O-096-4): het gereedschap weigert een reeks lades die niet op niveau 1 begint, met een reden; de bouw van een bestaand bestand verandert niet");
   it.todo("V668 (stap C1, O-096-71): het gereedschap weigert een tweede dek op dezelfde hoogte in een gewone doos, met een reden; een bestand van 0.9.6 wordt gebouwd zoals het was");
-  it.todo("V669 (stap C1, O-096-72): de knip in het vel van een arm ligt 9,5 van de hoek (N10); het vel blijft 111,5 × 41");
+  // (V669, O-096-72: gebouwd in stap C1, pakket P5; de test staat in tests/h27-097-losse-punten.test.ts)
 });
 
 describe("27.33: de voorbeelden van HZ1–HZ4 en HZ5n, nagerekend op de code van nu (MT50)", () => {
@@ -641,9 +641,10 @@ describe("27.33: de voorbeelden van HZ1–HZ4 en HZ5n, nagerekend op de code van
   // houdt de stand van stap B: 9, 2, 2 en 14, samen 27)
   // (stap C1, V680: BEKEND_092 had ook mat-007@klein met 12 × BC3; O-092-4 (a) is hersteld en die rij is uit de lijst)
   // (stap C1, V664 (pakket P4): ook mat-034@groot met 1 × BC3 is hersteld (O-092-4 (b) met O-095-7); BEKEND_092 is leeg)
-  it("HZ5n: de vier lijsten: 0 ontwerpen (was 9 × BC41, hersteld in stap C1), 2 (BC39 4 + 3 = 7), 0 (was 2 met BC3 1 + 12 = 13; mat-007 en mat-034 hersteld in stap C1) en 14 (38 × BC2c: 13 modulaire met 36 en bakkentoren@standaard met 2)", () => {
+  // (stap C1, V687 (pakket P5): BEKEND_091 had twee ontwerpen met 4 + 3 × BC39; O-091-1 is hersteld en de lijst is leeg)
+  it("HZ5n: de vier lijsten: 0 ontwerpen (was 9 × BC41, hersteld in stap C1), 0 (was 2 met BC39 4 + 3 = 7; hersteld in stap C1), 0 (was 2 met BC3 1 + 12 = 13; mat-007 en mat-034 hersteld in stap C1) en 14 (38 × BC2c: 13 modulaire met 36 en bakkentoren@standaard met 2)", () => {
     expect(BEKEND_090).toEqual({});
-    expect(Object.values(BEKEND_091).map((b) => [b.code, b.aantal])).toEqual([["BC39", 4], ["BC39", 3]]);
+    expect(BEKEND_091).toEqual({});
     expect(BEKEND_092).toEqual({});
     const b094 = Object.entries(BEKEND_094);
     expect(b094).toHaveLength(14);
@@ -652,7 +653,7 @@ describe("27.33: de voorbeelden van HZ1–HZ4 en HZ5n, nagerekend op de code van
     const oudeKaart = b094.filter(([id]) => !id.startsWith("modulair-"));
     expect(oudeKaart.map(([id, b]) => [id, b.aantal])).toEqual([["bakkentoren@standaard", 2]]);
     expect([b094.length - 1, 38 - 2]).toEqual([13, 36]);
-    expect(Object.keys(BEKEND_090).length + Object.keys(BEKEND_091).length + Object.keys(BEKEND_092).length + b094.length).toBe(27 - 9 - 1 - 1);
+    expect(Object.keys(BEKEND_090).length + Object.keys(BEKEND_091).length + Object.keys(BEKEND_092).length + b094.length).toBe(27 - 9 - 1 - 1 - 2);
     const r = rij(h2733, "HZ5n");
     for (const x of ["9 ontwerpen, elk 1 × BC41", "BC39 4 + 3 = 7", "BC3 1 + 12 = 13", "14 ontwerpen, 38 × BC2c", "13 modulaire ontwerpen met 36", "`bakkentoren@standaard` met 2", "Samen 27 regels", "stap C3", "mogen alleen dalen"]) expect(r, x).toContain(x);
     expect(rij(h2734, "V642").split("|")[3]!.trim()).toBe("9, 2, 2 en 14 ontwerpen; 8130");

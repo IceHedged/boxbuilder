@@ -44,7 +44,9 @@ export interface Handleiding08 {
  */
 export function paginas08(o: Ontwerp, r: TemplateResultaat, taal: Taal, opties: { stappen?: string[]; legenda?: boolean } = {}): { model: Beeldmodel; fouten: string[]; inhoud: { titel: string; maak: (voet: string) => string }[] } {
   const tk = tekstenVan(taal, o, r);
-  const { model, fouten } = maakBeeldmodel(o, r);
+  const { model, fouten, stappen } = maakBeeldmodel(o, r);
+  // LY1, O-096-48 (0.9.7, stap C1; V688): de uitleg van elke stap (uit de handleiding, op het nummer van de stap)
+  const uitlegVan = new Map(stappen.map((h) => [h.nummer, h.uitleg]));
   const inhoud: { titel: string; maak: (voet: string) => string }[] = [];
   if (opties.legenda !== false) {
     const papier = (o.papiersoorten ?? []).map((p) => ({ kleur: p.kleur, linnen: p.soort === "linnen" }));
@@ -56,7 +58,7 @@ export function paginas08(o: Ontwerp, r: TemplateResultaat, taal: Taal, opties: 
     const n = verdeling(s.beelden.length).length;
     for (let i = 0; i < n; i++) {
       // TS4: de titel (bladwijzer) uit de kop, geen intern id
-      inhoud.push({ titel: `${s.nummer}. ${zinTekst(tk, s.kop)}`, maak: (voet) => stapbladen({ model, stap: s, template: r.template, ...(loc ? { locator: loc } : {}) }, tk, () => voet)[i]! });
+      inhoud.push({ titel: `${s.nummer}. ${zinTekst(tk, s.kop)}`, maak: (voet) => stapbladen({ model, stap: s, template: r.template, ...(loc ? { locator: loc } : {}), ...(uitlegVan.get(s.nummer) ? { uitleg: uitlegVan.get(s.nummer)! } : {}) }, tk, () => voet)[i]! });
     }
   }
   return { model, fouten, inhoud };
