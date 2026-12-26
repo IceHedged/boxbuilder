@@ -1467,6 +1467,12 @@ function nummerSvg(p: BeeldPijl, a: P2, richting: P2, kleur: string, nummers?: {
 
 /** H25.13, VT1 (bouwplan 0.9, ronde 0.9.0): de maten van het vouwsymbool op papier (mm). */
 export const VOUW = { straal: 4, lijn: 0.35, ritme: "3 0.8 0.4 0.8", boog: PIJL.dikte, achter: "1.2 0.8" } as const;
+/**
+ * VT1, HZ2 (0.9.7, stap C2; V750): de straal van de boog (mm op papier): 4 bij een vouw van 90° of meer. Bij een kleinere
+ * hoek (de hoekflap van 45° van een veelhoek) is de boog met 4 mm maar 3,1 mm lang: korter dan de punt met zijn lijn, en er
+ * bleef alleen een punt over. Dan is de straal zo groot dat de boog even lang is als een kwartboog, tot 3 × zo groot.
+ */
+export const vouwStraal = (v: Pick<Vouw, "hoek">): number => VOUW.straal * Math.min(3, Math.max(1, 90 / Math.max(Math.abs(v.hoek), 1e-6)));
 
 /**
  * VT1: het vouwsymbool: de vouwlijn (streep-punt, in de actiekleur, van eind tot eind) en de boogpijl om het midden
@@ -1482,7 +1488,7 @@ export function vouwSvg(v: Vouw, P: (x: Vec3) => P2, s: number, kleur: string, n
     vorm?.push(...lijnen.map(([p, q]) => [p, q]));
     return `<g data-vouw="${Math.abs(v.hoek)}" data-zonder-boog="1">${lijnSvg}</g>`;
   }
-  const boog = boogVanVouw(v, VOUW.straal / Math.max(s, 1e-6), naarKijker, blokken, 24, bij).map((q) => ({ ...P(q.punt), achter: q.achter }));
+  const boog = boogVanVouw(v, vouwStraal(v) / Math.max(s, 1e-6), naarKijker, blokken, 24, bij).map((q) => ({ ...P(q.punt), achter: q.achter }));
   const eind = boog.at(-1)!;
   // de as van de punt: de raaklijn aan het eind van de boog (over de laatste punten, ten minste 0,3 mm)
   let i = boog.length - 2;
@@ -1518,12 +1524,12 @@ export function vouwSvg(v: Vouw, P: (x: Vec3) => P2, s: number, kleur: string, n
  * heeft de vouw alleen haar lijn (`null`).
  */
 export function vouwPlaatsen(vouwen: Vouw[], P: (x: Vec3) => P2, s: number): (number | null)[] {
-  const r = VOUW.straal / Math.max(s, 1e-6);
+  const straal = (v: Vouw) => vouwStraal(v) / Math.max(s, 1e-6);
   const lang = vouwen.map((v) => {
     const [a, b] = [P(v.van), P(v.naar)];
     return Math.hypot(b.x - a.x, b.y - a.y);
   });
-  const monsters = (v: Vouw, bij: number) => [1 / 3, 1 / 2, 2 / 3, 5 / 6, 1].map((t) => P(boogPunt(v, r, t, bij)));
+  const monsters = (v: Vouw, bij: number) => [1 / 3, 1 / 2, 2 / 3, 5 / 6, 1].map((t) => P(boogPunt(v, straal(v), t, bij)));
   const staan: P2[][] = [];
   const uit: (number | null)[] = vouwen.map(() => null);
   // HT8, V277 (stap G, blinde lezer G-1): twee flappen die op één plaats beginnen en haaks uit elkaar gaan (een T: de
@@ -1532,10 +1538,10 @@ export function vouwPlaatsen(vouwen: Vouw[], P: (x: Vec3) => P2, s: number): (nu
   const paar = new Set<number>();
   for (let i = 0; i < vouwen.length; i++) {
     if (paar.has(i)) continue;
-    const [vi, ai] = [vouwen[i]!, P(boogPunt(vouwen[i]!, r, 0))];
+    const [vi, ai] = [vouwen[i]!, P(boogPunt(vouwen[i]!, straal(vouwen[i]!), 0))];
     const j = vouwen.findIndex((vj, k) => {
       if (k <= i || paar.has(k) || Math.abs(Math.abs(vi.hoek) - 90) > 1 || Math.abs(Math.abs(vj.hoek) - 90) > 1) return false;
-      const [aj, ei, ej] = [P(boogPunt(vj, r, 0)), P(boogPunt(vi, r, 1)), P(boogPunt(vj, r, 1))];
+      const [aj, ei, ej] = [P(boogPunt(vj, straal(vj), 0)), P(boogPunt(vi, straal(vi), 1)), P(boogPunt(vj, straal(vj), 1))];
       return Math.hypot(ai.x - aj.x, ai.y - aj.y) < 2.5 && Math.hypot(ei.x - ej.x, ei.y - ej.y) > VOUW.straal;
     });
     if (j < 0 || lang[i]! < 3 || lang[j]! < 3) continue;

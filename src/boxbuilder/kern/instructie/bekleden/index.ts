@@ -10,7 +10,7 @@ import { SCHOT_FLAP } from "../../bekleding/vormen";
 import { standVan } from "../../stand";
 import { binnenVeelhoek, gatRingen, platBij, rondes as vouwRondes, vouw, lokaal, oppervlak2, VOUWSOORT, type Geplaatst, type Paneel, type VouwSoort } from "../../bekleding/vouwreeks";
 import { context, handleidingBlokken, stapBlokken } from "../../handleiding";
-import { kantelen, lidSleutel, omdraaien, opTafel } from "../../onderdelen";
+import { kantelen, lidSleutel, omdraaien, opTafel, ringOmVeelhoek } from "../../onderdelen";
 import { draaiMat, EENHEID, inverseMat, matMaal, matPunt, matRichting, omhulling, transformeer, type Blok3D, type Mat, type Vec3 } from "../../ruimte";
 import type { Uitslagdeel } from "../../uitslag";
 import { vlakIndexen, vlakkenVan } from "../../zicht";
@@ -862,6 +862,13 @@ export function bekleden(c: ReceptContext): Beeld[] {
     // rest). Zij vallen eraf; zij bleven plat op de tafel liggen. Alleen bij een lade met een nieuwe keuze van 0.9.5 (G22)
     const losHoekje = new Set(ladeOfDrie ? g0.filter((y) => !y.ouder && y !== g0[0] && y.paneel.punten.length === 3 && Math.abs(opp(y.paneel.punten)) < LOS_HOEKJE).map((y) => y.paneel.id) : []);
     const max = Math.max(0, ...r.values());
+    // VH8, TS3b, V751 (0.9.7, stap C2): om een ring van vijf of meer wanden met één letter noemt de zin de wand met het nummer
+    // dat zij bij het bouwen kreeg (B5), niet haar plaats in de strook ("wand 7" was daar B5)
+    const ringWand = (y: Geplaatst): string | undefined => {
+      if (!herzien(c.r) || !ringOmVeelhoek(kartonD)) return undefined;
+      const w = wandBij(y, kartonD);
+      return w && naamOpTekening(c.alle, w.id);
+    };
     const papier = (sel: (y: Geplaatst) => Mat, opties: { actie?: (y: Geplaatst) => boolean; lijm?: boolean; schuif?: Vec3; contour?: boolean; tot?: number } = {}): BeeldPapier[] =>
       // BR7b (besluit gebruiker): wat later wordt gevouwen of aangedrukt, ligt erover: de vellen in de volgorde van
       // de rondes (de tekenvolgorde van papier in hetzelfde vlak volgt de volgorde in de lijst, TV2)
@@ -1209,7 +1216,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
         return breedteVan(g0[0]!.paneel) > Math.max(h.max[0] - h.min[0], h.max[2] - h.min[2]) - 6 ? "langeWand" : "korteWand";
       };
       const b = strookAchtig || !onder
-        ? uit.voeg({ soort: "plaatsen", zin: bandMetLade && onder ? zin("beeld.bandBegin", { code, plaat: onder.code || naamOpTekening(c.alle, onder.id) }) : zin("beeld.strookBegin", {}, { rol: rolSleutel(eersteWand()), actie: naam }), noemt: [naam], delen: delenVan(vast, () => "rest") })
+        ? uit.voeg({ soort: "plaatsen", zin: bandMetLade && onder ? zin("beeld.bandBegin", { code, plaat: onder.code || naamOpTekening(c.alle, onder.id) }) : ringWand(g0[0]!) ? zin("beeld.strookBeginWand", { n: ringWand(g0[0]!)! }, { actie: naam }) : zin("beeld.strookBegin", {}, { rol: rolSleutel(eersteWand()), actie: naam }), noemt: [naam], delen: delenVan(vast, () => "rest") })
         : uit.voeg({ soort: "plaatsen", zin: zin("beeld.velOpPlaat", { code, plaat: onder.code || naamOpTekening(c.alle, onder.id) }), noemt: [code, onder.code || naamOpTekening(c.alle, onder.id)], delen: delenVan(vast, () => "rest") });
       const tb = totNa(0);
       b.papier = [...klaarD(), ...(heelTot ? heelVel(plat, { actie: true }) : papier(plat, { actie: (y) => (r.get(y.paneel.id) ?? 0) === 0, ...(tb !== undefined ? { tot: tb } : {}) }))];
@@ -1300,6 +1307,8 @@ export function bekleden(c: ReceptContext): Beeld[] {
       // flap vastzit; is ook die gelijk, dan de lange of de korte zijden (de lengte van de vouwlijn)
       const gelijk = (z: ReturnType<typeof zin>) => uit.lijst.slice(eerste).some((x) => JSON.stringify(x.zin) === JSON.stringify(z));
       let zinR = zinVan(soort, hoofdRol, k, max, naam, u, code, wandNr(hier, g0, rol, losHoekje, strookMetLade));
+      const ring = zinR.sleutel === "beeld.strookWandN" ? ringWand(hier[0]!) : undefined;
+      if (ring) zinR = zin("beeld.strookWandN", { n: ring });
       // H2, BK1 (stap I, blinde lezer I2 3c): een strook om een wand met openingen vouwt als kruis vanaf een wand; elke
       // vouwlijn is dan zo lang als de wand hoog is, dus de rol zegt niet of de wand lang of kort is. De zin noemt de
       // wand naar de breedte van de panelen langs de strook (de rondes en de stand blijven gelijk).

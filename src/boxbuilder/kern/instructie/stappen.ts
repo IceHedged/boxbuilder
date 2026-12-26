@@ -947,6 +947,10 @@ function codeZoalsZin(b: Beeld, alle: readonly Blok3D[], enkel: ReadonlyMap<stri
     if (b.noemt) b.noemt = b.noemt.map(kort);
   }
   const genoemd = new Set(Object.values(b.zin.waarden ?? {}).flatMap((w) => String(w).match(codes) ?? []));
+  // (stap C2; V751) een reeks in de zin ("B1–B8") noemt ook de platen ertussen: alle platen van de reeks krijgen hun nummer
+  for (const w of Object.values(b.zin.waarden ?? {})) for (const [, code, van, , tot] of String(w).matchAll(/([A-Za-z]+)(\d+)–([A-Za-z]*)(\d+)/g)) {
+    for (let i = Number(van); i <= Number(tot); i++) genoemd.add(`${code}${i}`);
+  }
   for (const d of b.delen) {
     if (!d.code || d.blok.materiaal !== "karton") continue;
     const naam = naamOpTekening(alle, d.blok.id);

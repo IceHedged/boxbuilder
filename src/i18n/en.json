@@ -2371,6 +2371,7 @@
   "beeld.velLijm": "Lay sheet {code} flat, glue side up, and spread the glue.",
   "beeld.opVel": "Place {actie} with {rol} on the sheet, on the marks.",
   "beeld.strookBegin": "Lay the start of the strip against {rol} of {actie}.",
+  "beeld.strookBeginWand": "Lay the start of the strip against wall {n} of {actie}.",
   "beeld.velOp": "Lay sheet {code} with the glue side against {rol} of {actie}.",
   "beeld.velOpPlaat": "Lay sheet {code} on {plaat}, on the marks, and smooth it.",
   "beeld.velOnderPlaat": "Lay sheet {code} against {plaat} from below, on the marks, and smooth it.",
@@ -4350,5 +4351,7 @@
   "beeld.trekkerLijm": "Glue {l} mm of the pull tab to the front edge centre; {v} mm free.",
   "rolkort.trekker": "pull tab",
   "hulp.trekker": "{n}× ribbon {maat} (pull tab)",
-  "huitleg.skelet.klepPlaat": "The lid is a single loose board: sand the edges square. A strip of cloth will join it to the back wall."
+  "huitleg.skelet.klepPlaat": "The lid is a single loose board: sand the edges square. A strip of cloth will join it to the back wall.",
+  "huitleg.skelet.veelhoek": "Glue the walls around the base one by one, side edges against each other. Set each wall square to the base and let it dry.",
+  "beeld.haaksOpBodem": "Check with the square that every wall stands square to the board."
 }

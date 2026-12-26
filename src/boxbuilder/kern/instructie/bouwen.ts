@@ -2,7 +2,7 @@
 // de tafel ligt eerst (bodem); daarna de delen die de bodem raken, per code, langste eerst; daarna de delen die alleen
 // wanden raken. Per code één beeld: lijm op de plaats en de wand(en) erop met richtlijnen; gelijke wanden samen.
 // Laatste beeld: controleren met de winkelhaak. Geen DOM.
-import { eigenBlokken } from "../onderdelen";
+import { eigenBlokken, ringOmVeelhoek } from "../onderdelen";
 import { draaiMat, hoekenVan, omhulling, transformeer, type Blok3D } from "../ruimte";
 import type { Beeld } from "./handeling";
 import { contactVlakken, kruisMetInkeping, maal, middenVan, plus, verplaats, voorPunt, vrijeBaan } from "./geometrie";
@@ -182,8 +182,9 @@ export function skeletBouwen(c: ReceptContext): Beeld[] {
     const k = i === 0 ? 0 : Math.max(0, wachtrij.findIndex((x) => contactVlakken(x, geplaatst).length > 0 || kruisMet(x).length > 0));
     doe(wachtrij.splice(k, 1)[0]!, i);
   }
+  // V752 (H18.6): bij een veelhoek zijn de hoeken tussen de wanden niet haaks, wel die tussen wand en bodem
   // RC2: laatste beeld: haaks controleren (alleen als er iets gelijmd is)
-  if (gelijmd) uit.voeg({ soort: "controleren", zin: zin("beeld.haaks"), delen: delenVan(geplaatst, () => "rest"), symbolen: [{ soort: "haaks" }, ...(c.stap.drogen ? [{ soort: "drogen" as const, tekst: "10 min" }] : [])] });
+  if (gelijmd) uit.voeg({ soort: "controleren", zin: zin(ringOmVeelhoek(geplaatst) ? "beeld.haaksOpBodem" : "beeld.haaks"), delen: delenVan(geplaatst, () => "rest"), symbolen: [{ soort: "haaks" }, ...(c.stap.drogen ? [{ soort: "drogen" as const, tekst: "10 min" }] : [])] });
   return uit.lijst;
 }
 

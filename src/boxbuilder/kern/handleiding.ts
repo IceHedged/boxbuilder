@@ -7,7 +7,7 @@ import type { Bekledingsvlak } from "./bekleding/vlakken";
 import { vlakZonderBlok } from "./bekleding/velnaam";
 import { alleVlakken, toewijzing } from "./bekleding/toewijzing";
 import type { Ontwerp } from "./ontwerp";
-import { alleBlokken, eigenBlokken, kantelen, naPlakken, omdraaien, onderdelenVan, openZijkant, opTafel, vlakFase, type Onderdeel, type Samenvoeging } from "./onderdelen";
+import { alleBlokken, eigenBlokken, kantelen, naPlakken, omdraaien, onderdelenVan, openZijkant, opTafel, ringOmVeelhoek, vlakFase, type Onderdeel, type Samenvoeging } from "./onderdelen";
 import { omhulling, vlakAssen, type Blok3D, type Vec3 } from "./ruimte";
 import { herzien } from "./herzien";
 import { lusjeBlokken, sluitingBlokken } from "./sluiting3d";
@@ -198,6 +198,8 @@ function skeletUitleg(r: TemplateResultaat, o: Onderdeel): string {
   // (0.9.7, stap C2; V749; H18.5) een klep die geen bak is (de middenklep van de D7), is één losse plaat zonder dekselwanden;
   // de klep van de D3 staat hierboven
   if (o.soort === "deksel" && o.id === "klep") return "huitleg.skelet.klepPlaat";
+  // H18.6, VH1 (0.9.7, stap C2; V752): een veelhoekbak heeft één soort wand (geen lange B over korte C)
+  if (o.soort === "bak" && ringOmVeelhoek(r.blokken.filter((b) => o.blokken.includes(b.id)))) return "huitleg.skelet.veelhoek";
   if (o.soort === "romp") return r.template === "d6" ? "tstap.kokerBouwen.uitleg" : r.template === "o5" || r.template === "d2" ? "tstap.kastBouwen.uitleg" : "tstap.rompBouwen.uitleg";
   const vast: Partial<Record<Onderdeel["soort"], string>> = {
     helft: "tstap.helftBouwen.uitleg",

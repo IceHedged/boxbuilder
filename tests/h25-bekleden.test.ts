@@ -134,7 +134,7 @@ describe("BR7c (besluit gebruiker, STOP 2): flapjes eerst, naadloos", () => {
   it("veelhoekbak: de strook begint bij de overlap; de overlap gaat om de hoek vóór de wanden", () => {
     const s = model("veelhoek").stappen.find((x) => x.id === "bak.buiten:bak.buiten")!;
     const sleutels = s.beelden.map((b) => b.zin.sleutel);
-    expect(sleutels.indexOf("beeld.overlap")).toBe(sleutels.indexOf("beeld.strookBegin") + 1);
+    expect(sleutels.indexOf("beeld.overlap")).toBe(sleutels.indexOf("beeld.strookBeginWand") + 1);
   });
 });
 
@@ -778,7 +778,7 @@ describe("VH8: de zin van de strook om een veelhoek noemt alleen het nummer van 
     const zinnen = los("veelhoek").stappen.flatMap((s) => s.beelden).filter((b) => b.zin.sleutel.startsWith("beeld.strookWand")).map((b) => zinTekst(tk, b.zin));
     expect(zinnen.length).toBeGreaterThan(4);
     for (const z of zinnen) {
-      expect(z).toMatch(/^Vouw de strook om naar wand \d+ en wrijf aan/);
+      expect(z).toMatch(/^Vouw de strook om naar wand B[1-8] en wrijf aan/);
       expect(z.split(/\s+/).length).toBeLessThanOrEqual(15);
     }
   });

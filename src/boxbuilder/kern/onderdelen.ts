@@ -688,3 +688,9 @@ function schotVlakkenPerOnderdeel(r: TemplateResultaat, onderdelen: Onderdeel[])
   });
   return { ...r, bekleding: r.bekleding.flatMap((v) => (v === sv ? nieuw : [v])) };
 }
+
+/** H18.6, VH1 (0.9.7, stap C2; V752): de wanden staan als ring om een veelhoekige bodem (vijf of meer, met één letter); hun onderlinge hoeken zijn dan niet haaks. */
+export function ringOmVeelhoek(blokken: readonly Blok3D[]): boolean {
+  const staand = blokken.filter((b) => b.prisma?.as === 1);
+  return staand.some((a) => a.prisma!.punten.length >= 5 && staand.filter((b) => b !== a && b.code !== a.code && b.prisma!.punten.length === 4).length >= 5);
+}

@@ -165,7 +165,7 @@
    "soort": "bouw",
    "fase": 1,
    "kop": "Bak bouwen",
-   "uitleg": "Lijm de wanden om de bodem: lange wanden B over de kopse kanten van de korte wanden C. Zet de bak haaks en laat drogen.",
+   "uitleg": "Lijm de wanden één voor één om de bodem, met hun zijranden tegen elkaar. Zet elke wand haaks op de bodem en laat drogen.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -194,7 +194,7 @@
     {
      "id": "2c",
      "soort": "controleren",
-     "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn.",
+     "zin": "Controleer met de winkelhaak of elke wand haaks op de plaat staat.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -227,7 +227,7 @@
     {
      "id": "3b",
      "soort": "plaatsen",
-     "zin": "Leg het begin van de strook tegen de lange wand van de bak (vel P1).",
+     "zin": "Leg het begin van de strook tegen wand B4 van de bak (vel P1).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -249,7 +249,7 @@
     {
      "id": "3d",
      "soort": "vouwen",
-     "zin": "Vouw de strook om naar wand 7 en wrijf aan (vel P1).",
+     "zin": "Vouw de strook om naar wand B5 en wrijf aan (vel P1).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -260,7 +260,7 @@
     {
      "id": "3e",
      "soort": "vouwen",
-     "zin": "Vouw de strook om naar wand 6 en wrijf aan (vel P1).",
+     "zin": "Vouw de strook om naar wand B6 en wrijf aan (vel P1).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -271,7 +271,7 @@
     {
      "id": "3f",
      "soort": "vouwen",
-     "zin": "Vouw de strook om naar wand 5 en wrijf aan (vel P1).",
+     "zin": "Vouw de strook om naar wand B7 en wrijf aan (vel P1).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -283,7 +283,7 @@
     {
      "id": "3g",
      "soort": "vouwen",
-     "zin": "Vouw de strook om naar wand 4 en wrijf aan (vel P1).",
+     "zin": "Vouw de strook om naar wand B8 en wrijf aan (vel P1).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -295,7 +295,7 @@
     {
      "id": "3h",
      "soort": "vouwen",
-     "zin": "Vouw de strook om naar wand 3 en wrijf aan (vel P1).",
+     "zin": "Vouw de strook om naar wand B1 en wrijf aan (vel P1).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -307,7 +307,7 @@
     {
      "id": "3i",
      "soort": "vouwen",
-     "zin": "Vouw de strook om naar wand 2 en wrijf aan (vel P1).",
+     "zin": "Vouw de strook om naar wand B2 en wrijf aan (vel P1).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -318,7 +318,7 @@
     {
      "id": "3j",
      "soort": "vouwen",
-     "zin": "Vouw de strook om naar wand 1 en wrijf aan (vel P1).",
+     "zin": "Vouw de strook om naar wand B3 en wrijf aan (vel P1).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -464,7 +464,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "9edaf012c6f259f1",
+  "hash": "5f7a9d1b30a909e2",
   "stappen": 5,
   "beelden": 24,
   "fouten": []

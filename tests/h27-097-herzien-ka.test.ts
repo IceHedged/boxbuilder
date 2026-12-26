@@ -7,6 +7,8 @@ import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import { HERZIEN, herzien } from "../src/boxbuilder/kern/herzien";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import type { Vec3 } from "../src/boxbuilder/kern/ruimte";
+import { PIJL, VOUW, vouwStraal, vouwSvg } from "../src/boxbuilder/teken/beeld";
 import { TREKKER } from "../src/boxbuilder/kern/templates/d7-middenklep";
 import type { TemplateId } from "../src/boxbuilder/kern/ontwerp";
 
@@ -92,5 +94,40 @@ describe("HZ2, O-097-10: d7 (Middenklep) herzien, met een stap voor de trekker",
     expect(stappen.find((s) => s.id === "klep.skelet")!.uitleg.sleutel).toBe("huitleg.skelet.klepPlaat");
     const h = { ...o, parameters: { ...o.parameters, heleKlep: { ...o.parameters.heleKlep!, waarde: 1 } } };
     expect(handleidingStappen(h, berekenTemplate(h)).filter((s) => s.id === "klep.lipje")).toHaveLength(1);
+  });
+});
+
+describe("HZ2: veelhoek (Veelhoekbak) herzien", () => {
+  let m: Beeldmodel;
+  beforeAll(() => (m = model("veelhoek")));
+  it("de template staat in de lijst; karton, papier en meldingen zijn gelijk aan die van de oude kaart", () => laag1Gelijk("veelhoek"));
+  it("VT1 (V750): de boog van een kleine vouw is even lang als een kwartboog; bij 90° en 180° blijft de straal 4 mm", () => {
+    expect([180, 90, -90].map((hoek) => vouwStraal({ hoek }))).toEqual([VOUW.straal, VOUW.straal, VOUW.straal]);
+    expect(vouwStraal({ hoek: 45 }) * 45).toBeCloseTo(VOUW.straal * 90, 9);
+    expect(vouwStraal({ hoek: 1 })).toBe(3 * VOUW.straal);
+  });
+  it("VT1 (V750): de pijl van een vouw van 45° heeft een lijn en een punt (met straal 4 bleef alleen de punt over)", () => {
+    const vouw = m.stappen.flatMap((s) => s.beelden).flatMap((b) => b.vouwen ?? []).filter((v) => Math.abs(Math.abs(v.hoek) - 45) < 1);
+    expect(vouw.length).toBeGreaterThan(5);
+    // recht van boven op de staande vouwlijn gezien, op ware grootte
+    const svg = vouwSvg(vouw[0]!, (p) => ({ x: p[0], y: p[2] }), 1, "#e8590c", [0, 1, 0] as Vec3, []);
+    const d = /<path d="([^"]+)" stroke="#ffffff"/.exec(svg)![1]!;
+    const pt = [...d.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].map((x) => [Number(x[1]), Number(x[2])] as const);
+    const lang = pt.slice(1).reduce((n, q, i) => n + Math.hypot(q[0] - pt[i]![0], q[1] - pt[i]![1]), 0);
+    // de lijn is wat van de kwartboog (4 × π/2 = 6,28 mm) overblijft naast de punt van 2,5 mm
+    expect(lang).toBeGreaterThan(VOUW.straal * (Math.PI / 2) - PIJL.kop - 0.3);
+  });
+  it("H18.6 (V752): de tekst en de winkelhaak passen bij een n-hoek: geen korte wanden C, haaks op de bodem; een gewone bak houdt haar teksten", () => {
+    const teksten = (x: ReturnType<typeof nieuwOntwerpVan>) => {
+      const s = handleidingStappen(x, berekenTemplate(x)).find((y) => y.id === "bak.skelet")!;
+      return s.uitleg.sleutel;
+    };
+    expect(teksten(nieuwOntwerpVan("veelhoek", "nl"))).toBe("huitleg.skelet.veelhoek");
+    expect(teksten(nieuwOntwerpVan("o1", "nl"))).toBe("tstap.bakBouwen.uitleg");
+    expect(m.stappen.flatMap((s) => s.beelden).filter((b) => b.soort === "controleren").map((b) => b.zin.sleutel)).toContain("beeld.haaksOpBodem");
+  });
+  it("TS3b (V751): noemt de zin B1–B8, dan heeft elke wand in het beeld zijn nummer", () => {
+    const b = m.stappen.flatMap((s) => s.beelden).find((x) => Object.values(x.zin.waarden ?? {}).includes("B1–B8"))!;
+    expect(b.delen.filter((d) => d.code?.startsWith("B")).map((d) => d.code).sort()).toEqual(["B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8"]);
   });
 });
