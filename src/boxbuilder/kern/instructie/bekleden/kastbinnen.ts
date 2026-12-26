@@ -7,7 +7,7 @@ import { binnenVelKeuzes, type VelStuk } from "../../bekleding/vormen";
 import { draaiMat, hoekenVan, transformeer, type Blok3D, type Vec3 } from "../../ruimte";
 import type { Beeld, BeeldPapier, Materiaal } from "../handeling";
 import { dot, eenheid, maal, middenVan, plus } from "../geometrie";
-import { Beelden, delenVan, zin, type ReceptContext } from "../recept";
+import { Beelden, delenVan, herzien, zin, type ReceptContext } from "../recept";
 
 type Mat = Exclude<Materiaal, { soort: "karton" }>;
 
@@ -63,6 +63,8 @@ export function kastBinnenVel(c: ReceptContext, v: Bekledingsvlak, skelet: Blok3
     }
     return undefined;
   };
+  // BR1a, HT3 (0.9.7, stap C2; V759; alleen `herzien`): op de kast draagt elke plaat al haar code: geen rolnaam "plaat" erbij
+  const kaal = herzien(c.r) ? { kaal: true as const } : {};
   /** De panelen van een stuk op de kast (gleuf en plaat in één vlak; de gleuf wordt in stap d ingedrukt). */
   const opKast = (s: VelStuk, code: string, opties: { actie?: (gleuf: boolean) => boolean; til?: number } = {}): BeeldPapier[] => {
     const H = spec.lengte - 4;
@@ -78,6 +80,7 @@ export function kastBinnenVel(c: ReceptContext, v: Bekledingsvlak, skelet: Blok3
         materiaal: mat,
         rol: r.code ? "plaat" : "gleuf",
         vouw: [false, i < s.rij.length - 1, false, i > 0],
+        ...(r.code ? kaal : {}),
         ...(opties.actie?.(r.code === null) ? { actie: true } : {}),
       });
     });
@@ -89,7 +92,7 @@ export function kastBinnenVel(c: ReceptContext, v: Bekledingsvlak, skelet: Blok3
         const h = y + (opties.til ?? 0);
         const a = d.y0 - s.y0 + wa;
         const b = d.y1 - s.y0 + wa;
-        panelen.push({ id: `${code}:k${j}`, punten: [P(b0 + 2, a, h), P(b1 - 2, a, h), P(b1 - 2, b, h), P(b0 + 2, b, h)], materiaal: mat, rol: d.code ? "plaat" : "gleuf", vouw: [true, false, true, false], ...(opties.actie?.(d.code === null) ? { actie: true } : {}) });
+        panelen.push({ id: `${code}:k${j}`, punten: [P(b0 + 2, a, h), P(b1 - 2, a, h), P(b1 - 2, b, h), P(b0 + 2, b, h)], materiaal: mat, rol: d.code ? "plaat" : "gleuf", vouw: [true, false, true, false], ...(d.code ? kaal : {}), ...(opties.actie?.(d.code === null) ? { actie: true } : {}) });
       }
     }
     return panelen;

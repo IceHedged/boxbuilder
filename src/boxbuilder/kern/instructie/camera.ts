@@ -855,7 +855,8 @@ export function pasCameraToe(m: Beeldmodel): void {
     }
     // V614 (0.9.6, stap F): het vangnet voor BC2b en BC2c (alleen de modulaire doos)
     // O-097-1 (0.9.7, stap C1; V693): voor BC2c in elke stap, niet alleen in een helft van een toren (de camera met zicht)
-    if (m.template === "modulair") {
+    // (0.9.7, stap C2, antwoord 3a: voor elke herziene template)
+    if (HERZIEN.includes(m.template)) {
       const na = vangnetZicht(s.id, nieuw);
       nieuw.splice(0, nieuw.length, ...na);
     }

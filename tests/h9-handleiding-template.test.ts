@@ -1,4 +1,5 @@
 // Plan 0.2, hoofdstuk 9 (T11): handleiding per template.
+import { breedteMm } from "../src/gedeeld/lettertype/maten";
 import { describe, expect, it } from "vitest";
 import type { TemplateId } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
@@ -27,7 +28,9 @@ function tekstKaders(svg: string, pagina: { b: number; h: number }) {
       uit.push({ tekst: inhoud, x0: e!, x1: e!, y0: f2!, y1: f2! });
       continue;
     }
-    const breed = [...inhoud].length * f * (attr.includes('font-weight="bold"') ? 0.62 : 0.58);
+    // V760 (0.9.7, stap C2): de echte breedte in de letter van de PDF (was: het aantal tekens x 0,58; de regel "Proef: controleer
+    // of het past, …" op de pagina "Zo lees je de tekeningen" kwam zo op 303,6 uit, en eindigt in werkelijkheid op 283,2)
+    const breed = breedteMm(inhoud, attr.includes('font-weight="bold"') ? "Libron-Bold" : "Libron", (f * 72) / 25.4);
     const anker = /text-anchor="(\w+)"/.exec(attr)?.[1] ?? "start";
     const x0 = anker === "middle" ? x - breed / 2 : anker === "end" ? x - breed : x;
     uit.push({ tekst: inhoud, x0, x1: x0 + breed, y0: y - f, y1: y + 0.25 * f });

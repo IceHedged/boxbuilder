@@ -199,7 +199,7 @@ describe("Stap M (Engelse PDF): een opsomming in een zin volgt de taal", () => {
   });
   it("stap M2: een getal dat de kern als tekst geeft ('29,5') volgt de taal: in het Engels '29.5', in het Nederlands '29,5'", () => {
     const z = { sleutel: "beeld.wandTegenBoven", waarden: { actie: "WB1", gastheer: "C1 en WO1", o: "29,5" } };
-    expect(zinTekst(teksten("en"), z)).toBe("Glue the side edge of WB1 to C1 and WO1, 29.5 mm above the floor.");
+    expect(zinTekst(teksten("en"), z)).toBe("Glue the edge of WB1 to C1 and WO1, 29.5 mm above the floor.");
     expect(zinTekst(teksten("nl"), z)).toBe("Lijm de zijrand van WB1 tegen C1 en WO1, 29,5 mm boven de vloer.");
     const o = vulBekleding(voorbeeld("ladedoos", "en"));
     const m = maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model;

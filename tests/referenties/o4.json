@@ -561,7 +561,7 @@
     {
      "id": "2d",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van RV en zet hem tegen RZ1 en RZ2.",
+     "zin": "Lijm de zijrand van RV tegen RZ1 en RZ2, 47 mm boven de vloer.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -800,7 +800,7 @@
     {
      "id": "5b",
      "soort": "plaatsen",
-     "zin": "Leg SK1 plat op het vel, op de merktekens.",
+     "zin": "Leg SK plat op het vel, op de merktekens.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -828,8 +828,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["SK1"],
-      "geest": ["SK1"]
+      "rest": ["SK1"]
      }
     }
    ]
@@ -845,7 +844,7 @@
     {
      "id": "6a",
      "soort": "plaatsen",
-     "zin": "Zet de schotten in de romp; de flappen van 8 mm komen op de wanden.",
+     "zin": "Zet de schotten in de romp, 56,1 mm van de wand; flappen op de wanden.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -863,7 +862,6 @@
      },
      "delen": {
       "rest": ["RA", "RZ1", "RZ2", "A", "T", "RV"],
-      "geest": ["RV"],
       "actie": ["SK1"]
      }
     }
@@ -1552,9 +1550,20 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["K1", "K2", "K3", "K0", "K4", "RA", "RZ1", "RZ2", "A", "T", "RV", "SK1", "pen1", "lipje1", "lus1", "lus1a", "lus1b", "pen2", "lipje2", "lus2", "lus2a", "lus2b", "K0-K1.buiten:K0", "K0-K1.buiten:K1", "K1-K2.buiten:K1", "K1-K2.buiten:K2", "K2-K3.buiten:K2", "K2-K3.buiten:K3", "K3-K4.buiten:K3", "K3-K4.buiten:K4", "K0-K1.binnen:K0", "K0-K1.binnen:K1", "K1-K2.binnen:K1", "K1-K2.binnen:K2", "K2-K3.binnen:K2", "K2-K3.binnen:K3", "K3-K4.binnen:K3", "K3-K4.binnen:K4"],
-      "geest": ["RZ2", "T", "RV", "SK1"],
-      "actie": ["LB", "LV1", "LV2", "LZ1", "LZ2", "lusje-lade"]
+      "rest": ["K1", "K2", "K3", "K0", "K4", "RA", "RZ1", "RZ2", "A", "T", "RV", "SK1", "pen1", "lipje1", "lus1", "lus1a", "lus1b", "pen2", "lipje2", "lus2", "lus2a", "lus2b", "K0-K1.buiten:K0", "K0-K1.buiten:K1", "K1-K2.buiten:K1", "K1-K2.buiten:K2", "K2-K3.buiten:K2", "K2-K3.buiten:K3", "K3-K4.buiten:K3", "K3-K4.buiten:K4", "K0-K1.binnen:K0", "K0-K1.binnen:K1", "K1-K2.binnen:K1", "K1-K2.binnen:K2", "K2-K3.binnen:K2", "K2-K3.binnen:K3", "K3-K4.binnen:K3", "K3-K4.binnen:K4", "LB", "LV1", "LZ1", "LZ2", "lusje-lade"],
+      "actie": ["LV2"]
+     }
+    },
+    {
+     "id": "16c",
+     "soort": "schuiven",
+     "zin": "Schuif de lade in vak 1 heen en terug: zij loopt vrij.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["K1", "K2", "K3", "K0", "K4", "RA", "RZ1", "RZ2", "A", "T", "RV", "SK1", "pen1", "lipje1", "lus1", "lus1a", "lus1b", "pen2", "lipje2", "lus2", "lus2a", "lus2b", "K0-K1.buiten:K0", "K0-K1.buiten:K1", "K1-K2.buiten:K1", "K1-K2.buiten:K2", "K2-K3.buiten:K2", "K2-K3.buiten:K3", "K3-K4.buiten:K3", "K3-K4.buiten:K4", "K0-K1.binnen:K0", "K0-K1.binnen:K1", "K1-K2.binnen:K1", "K1-K2.binnen:K2", "K2-K3.binnen:K2", "K2-K3.binnen:K3", "K3-K4.binnen:K3", "K3-K4.binnen:K4", "LB", "LV1", "LZ1", "LZ2", "lusje-lade"],
+      "actie": ["LV2"]
      }
     }
    ]
@@ -1592,9 +1601,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "03e682f8fd724d25",
+  "hash": "7089e377dfcecd4a",
   "stappen": 17,
-  "beelden": 78,
+  "beelden": 79,
   "fouten": []
  }
 }

@@ -131,7 +131,7 @@ describe("G-2 (V278): een plaat met een vorm houdt die vorm als zij plat ligt", 
 
 describe("G-3 (PN3, V279): pen en lus op de Magneetdoos", () => {
   const stap = () => modelVan("magneetPen").stappen.find((x) => x.beelden.some((b) => b.zin.sleutel === "beeld.sluitProef"))!;
-  it("de proef heeft het symbool \"controleer\" (BC36) en de namen lus en pen; een oude kaart niet (G22)", () => {
+  it("de proef heeft het symbool \"controleer\" (BC36) en de namen lus en pen; een niet herziene kaart niet (G22)", () => {
     expect(isProefZin("beeld.sluitProef", true)).toBe(true);
     expect(isProefZin("beeld.sluitProef", false)).toBe(false);
     expect(PROEF_ZINNEN).not.toContain("beeld.sluitProef");
@@ -142,8 +142,17 @@ describe("G-3 (PN3, V279): pen en lus op de Magneetdoos", () => {
     expect(bc36(modelVan("magneetPen"))).toEqual([]);
     expect((nl as Record<string, string>)["rolkort.pen"]).toBe("pen");
     expect((en as Record<string, string>)["rolkort.pen"]).toBe("peg");
-    // o4 (een van de 19 oude kaarten) heeft pen en lus: de proef houdt haar beeld
-    const oud = modelVan("o4").stappen.flatMap((x) => x.beelden).filter((b) => b.zin.sleutel === "beeld.sluitProef");
+    // o4 heeft pen en lus. Sinds 0.9.7 (stap C2) staat zij in de lijst HERZIEN: haar proef krijgt het symbool en de namen ook
+    const nu = modelVan("o4").stappen.flatMap((x) => x.beelden).filter((b) => b.zin.sleutel === "beeld.sluitProef");
+    expect(nu.length).toBeGreaterThan(0);
+    for (const b of nu) {
+      expect(b.symbolen[0]?.soort).toBe("controleer");
+      expect(b.namen?.map((n) => n.rol)).toEqual(["lus", "pen"]);
+    }
+    // een template buiten de lijst: de proef houdt haar beeld (G22)
+    const kaal = nieuwOntwerpVan("o4", "nl", undefined, "o4");
+    const o = vulBekleding(kaal, berekenTemplate(kaal));
+    const oud = zonderHerzien("o4", () => maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model).stappen.flatMap((x) => x.beelden).filter((b) => b.zin.sleutel === "beeld.sluitProef");
     expect(oud.length).toBeGreaterThan(0);
     for (const b of oud) {
       expect(b.symbolen.some((x) => x.soort === "controleer")).toBe(false);

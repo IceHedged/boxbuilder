@@ -730,7 +730,10 @@ function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[
   // is het front (met het lusje). Per richting een beeld "helemaal in" en een beeld "loopt vrij" (half uit, zo verschilt
   // het van "helemaal in", BC11), met het front als actiedeel en zijn voorkant als doel (het papier erop hoort erbij).
   // Het front moet te zien zijn als de geest afdekt; anders komt er een beeld van achter bij (KH4).
-  if (inMidden || lades.some((l) => celLade(l.id))) {
+  // HZ1, LC8 (0.9.7, stap C2; V758): ook "lade passen" van een oude kaart in de lijst HERZIEN (O3, O4, O5, D6): de lade zit
+  // helemaal in de doos; alleen het front is te zien, en het laatste beeld controleert of zij loopt
+  const oudeKaart = herzien(c.r) && !c.r.modulair && !!c.stap.samenvoeging?.startsWith("ladePassen");
+  if (inMidden || lades.some((l) => celLade(l.id)) || oudeKaart) {
     groepen.forEach((gr, i) => {
       // Stap G (0.9.5, blinde lezer G-1; LN1, LC8): bij een lade met een nieuwe keuze van 0.9.5 stond de pijl op het lusje,
       // met een eigen contour: het las als "breng het lusje aan". Het lusje is dan geen actiedeel en de pijl duwt naast
@@ -738,7 +741,8 @@ function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[
       const isLusje = (b: Blok3D) => b.id.startsWith("lusje-");
       // V636 (1) (0.9.6, stap G, blinde lezer G-1): ook elke lade met een lusje in de toren, de zwenkdoos en de ladetoren (nieuwe vormen, ook hun losse rompen)
       const vorm096 = nieuweVorm096(c);
-      const nieuwe = gr.blokken.some(isLusje) && (vorm096 || lades.some((l) => (l.vrijVanDeksel || l.naBak) && gr.blokken.some((b) => l.blokken.includes(b.id))));
+      // (V758: ook bij een oude kaart in de lijst HERZIEN)
+      const nieuwe = gr.blokken.some(isLusje) && (vorm096 || oudeKaart || lades.some((l) => (l.vrijVanDeksel || l.naBak) && gr.blokken.some((b) => l.blokken.includes(b.id))));
       const front = new Set(frontBlokken(gr.blokken, gr.r).filter((b) => !nieuwe || !isLusje(b)).map((b) => b.id));
       const inLosseBak = lades.some((l) => l.naBak && gr.blokken.some((b) => l.blokken.includes(b.id)));
       const pijlOp = (blokken: Blok3D[]): Vec3 => {
@@ -799,6 +803,14 @@ function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[
         b.namen = [...(lussen.length ? [{ blokken: lussen, rol: "lus" }] : []), ...(lusje.length ? [{ blokken: lusje, rol: "lusje" }] : [])];
       }
     });
+    // V758: gaan de lades naar meer dan één kant (de molenwiek, D6), dan komt elke lade eerst helemaal in haar vak vóór de
+    // volgende begint, en kijkt de camera in alle drie de beelden tegen haar front aan (D-3)
+    if (oudeKaart && groepen.length > 1) {
+      const n = uit.lijst.length - 3 * groepen.length;
+      const [voor, na] = [uit.lijst.slice(n, n + groepen.length), uit.lijst.slice(n + groepen.length)];
+      groepen.forEach((gr, i) => [voor[i]!, na[2 * i]!, na[2 * i + 1]!].forEach((b) => (b.kijkOp = gr.r)));
+      uit.lijst.splice(n, 3 * groepen.length, ...voor.flatMap((b, i) => [b, na[2 * i]!, na[2 * i + 1]!]));
+    }
     return uit.lijst;
   }
   // V357 (PH-093-2): het klaar-beeld van een valse bodem en een losse wand (0.9.3) toont geen handeling meer: geen pijl

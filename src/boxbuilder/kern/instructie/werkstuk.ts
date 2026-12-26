@@ -156,10 +156,11 @@ export function werkstukStaat(o: Ontwerp, r: TemplateResultaat, stappen: HStap[]
         // (geen eigen stap). Bij twee gelijke lades ("× 2") bleef het front van de tweede grijs, ook in "Klaar". Alleen de
         // lades met een keuze van 0.9.5 (G22). RP5, LO1 (0.9.6, stap E): ook de lades van de tweede romp ("rompRechts~lade1")
         // en de lade onderin het middendeel; ZN1: elke lade van een doos met meer rompen
+        // WS1, O-097-14 (0.9.7, stap C2; V757): elke lade van een kaart in de lijst HERZIEN (ook de gelijke lades van O5 en D6)
         const front = /^(?:[^~]+~|midden\.)?lade\d*\.buiten$/.test(v.id) ? perVlak.get(v.id.replace(/buiten$/, "front")) : undefined;
         if (front && (front.extra?.front?.tf ?? 0) === 0 && papierVan[front.id] === rol) {
           for (const [blok, set] of vlakIndexen(front, alle)) {
-            if (!(r.lades ?? []).some((l) => (l.vrijVanDeksel || l.naBak || l.id === MIDDEN_LADE || !!r.modulair?.rompDelen?.length) && l.blokken.includes(blok))) continue;
+            if (!(r.lades ?? []).some((l) => (herzien(r) || l.vrijVanDeksel || l.naBak || l.id === MIDDEN_LADE || !!r.modulair?.rompDelen?.length) && l.blokken.includes(blok))) continue;
             for (const i of set) materiaal.set(sleutel(blok, i), { soort: p.soort === "linnen" ? "linnen" : "papier", rol, kleur: p.kleur, vlak: v.id, stap: s.nummer });
           }
         }

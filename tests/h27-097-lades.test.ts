@@ -191,8 +191,10 @@ describe("O-096-50, V662, V679: het binnenvel van een lage lade met een lusje de
     const b = stap.beelden.at(-1)!;
     const blok = (id: string) => b.delen.find((d) => d.blok.id === id)!.blok;
     const [voor, achter] = [blok("LV2"), blok("LV1")];
-    // de panelen die plat op de binnenkant van een wand liggen (z bijna gelijk aan het binnenvlak van de wand)
-    const top = (wand: typeof voor, binnen: number) => Math.max(...b.papier.filter((p) => p.punten.every((q) => Math.abs(q[2] - binnen) < 0.5)).flatMap((p) => p.punten.map((q) => q[1])));
+    // de panelen van het binnenvel die plat op de binnenkant van een wand liggen (z bijna gelijk aan het binnenvlak van de wand).
+    // Sinds O4 in de lijst HERZIEN staat (0.9.7, stap C2), toont het beeld ook de omslag van het buitenvel boven het binnenvel
+    const vel = b.papier.find((p) => p.actie)!.id.split(":")[0]!;
+    const top = (wand: typeof voor, binnen: number) => Math.max(...b.papier.filter((p) => p.id.startsWith(`${vel}:`) && p.punten.every((q) => Math.abs(q[2] - binnen) < 0.5)).flatMap((p) => p.punten.map((q) => q[1])));
     const zMid = (voor.min[2] + achter.max[2]) / 2;
     const binnenVan = (w: typeof voor) => (w.min[2] > zMid ? w.min[2] : w.max[2]);
     expect(voor.max[1] - top(voor, binnenVan(voor))).toBeCloseTo(2, 1);
