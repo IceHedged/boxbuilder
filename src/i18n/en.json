@@ -4353,5 +4353,8 @@
   "hulp.trekker": "{n}× ribbon {maat} (pull tab)",
   "huitleg.skelet.klepPlaat": "The lid is a single loose board: sand the edges square. A strip of cloth will join it to the back wall.",
   "huitleg.skelet.veelhoek": "Glue the walls around the base one by one, side edges against each other. Set each wall square to the base and let it dry.",
-  "beeld.haaksOpBodem": "Check with the square that every wall stands square to the board."
+  "beeld.haaksOpBodem": "Check with the square that every wall stands square to the board.",
+  "beeld.inzetEersteWand": "Put {actie} into {gastheer}, the first {w} mm from the wall.",
+  "beeld.inzetWand": "Put {actie} into {gastheer}, {w} mm from the wall.",
+  "beeld.inzetFlappenWand": "Put {actie} into {gastheer}, {w} mm from the wall; flaps onto the walls."
 }

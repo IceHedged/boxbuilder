@@ -238,7 +238,7 @@
     {
      "id": "3a",
      "soort": "lijmen",
-     "zin": "Leg vel P1 plat naast de bak, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P1 plat, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -249,12 +249,12 @@
     {
      "id": "3b",
      "soort": "plaatsen",
-     "zin": "Leg vel P1 op B, op de merktekens, en wrijf het glad.",
+     "zin": "Zet de bak met de bodem op het vel, op de merktekens.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A", "B1", "C1", "B2", "C2"]
+      "actie": ["A", "B1", "C1", "B2", "C2"]
      }
     },
     {
@@ -266,7 +266,7 @@
      },
      "delen": {
       "rest": ["A", "B1", "C1", "B2", "C2"],
-      "geest": ["A", "B2"]
+      "geest": ["B1"]
      }
     },
     {
@@ -302,19 +302,7 @@
      },
      "delen": {
       "rest": ["A", "B1", "C1", "B2", "C2"],
-      "geest": ["B1", "B2", "C2"]
-     }
-    },
-    {
-     "id": "3g",
-     "soort": "vouwen",
-     "zin": "Vouw de flappen van de omslag om de hoek en wrijf aan.",
-     "camera": {
-      "kijk": "boven-voor-rechts"
-     },
-     "delen": {
-      "rest": ["A", "B1", "C1", "B2", "C2"],
-      "geest": ["C1", "B2"]
+      "geest": ["B2"]
      }
     }
    ]
@@ -419,7 +407,7 @@
     {
      "id": "5b",
      "soort": "plaatsen",
-     "zin": "Leg SK1 plat op het vel, op de merktekens.",
+     "zin": "Leg SK plat op het vel, op de merktekens.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -430,17 +418,6 @@
     {
      "id": "5c",
      "soort": "vouwen",
-     "zin": "Vouw de omslag naar binnen en wrijf aan.",
-     "camera": {
-      "kijk": "boven-voor-rechts"
-     },
-     "delen": {
-      "rest": ["SK1"]
-     }
-    },
-    {
-     "id": "5d",
-     "soort": "vouwen",
      "zin": "Vouw het vel over de bovenrand en wrijf aan.",
      "camera": {
       "kijk": "boven-voor-rechts"
@@ -448,6 +425,17 @@
      "delen": {
       "rest": ["SK1"],
       "geest": ["SK1"]
+     }
+    },
+    {
+     "id": "5d",
+     "soort": "vouwen",
+     "zin": "Til het deel op. Vouw de flappen van 8 mm haaks naar buiten.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["SK1"]
      }
     }
    ]
@@ -463,7 +451,7 @@
     {
      "id": "6a",
      "soort": "plaatsen",
-     "zin": "Zet de schotten in de bak.",
+     "zin": "Zet de schotten in de bak, 39,6 mm van de wand; flappen op de wanden.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -481,7 +469,6 @@
      },
      "delen": {
       "rest": ["A", "B1", "C1", "B2", "C2"],
-      "geest": ["B2"],
       "actie": ["SK1"]
      }
     }
@@ -509,9 +496,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "c0c86ddb3898b244",
+  "hash": "35487439d382b4b4",
   "stappen": 7,
-  "beelden": 25,
+  "beelden": 24,
   "fouten": []
  }
 }

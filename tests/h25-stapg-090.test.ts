@@ -14,14 +14,16 @@ import { legendaPagina } from "../src/boxbuilder/teken/legenda";
 import { kadersVanStap, tekenInstelling } from "../src/boxbuilder/teken/stapblad";
 import en from "../src/i18n/en.json";
 import nl from "../src/i18n/nl.json";
+import { herzien } from "../src/boxbuilder/kern/herzien";
+import { zonderHerzien } from "./helpers/zonder-herzien";
 import { sluiting090 } from "./helpers/composities";
 
 const modellen = new Map<string, Beeldmodel>();
 function modelVan(naam: string, camera = true): Beeldmodel {
-  const sleutel = `${naam}:${camera}`;
+  const sleutel = `${naam}:${camera}:${herzien({ template: naam as never })}`;
   let m = modellen.get(sleutel);
   if (!m) {
-    const kaal = naam === "folie-op-papier" ? { ...voorbeeld("magneetFolie", "nl"), sluiting: sluiting090("folie-papier") } : naam === "o4" || naam === "o1" ? nieuwOntwerpVan(naam, "nl", undefined, naam) : voorbeeld(naam as "leeg", "nl");
+    const kaal = naam === "folie-op-papier" ? { ...voorbeeld("magneetFolie", "nl"), sluiting: sluiting090("folie-papier") } : naam === "o4" || naam === "o1" || naam === "o5" ? nieuwOntwerpVan(naam, "nl", undefined, naam) : voorbeeld(naam as "leeg", "nl");
     const o = vulBekleding(kaal, berekenTemplate(kaal));
     m = maakBeeldmodel(o, berekenTemplate(o), camera ? {} : { camera: false }).model;
     modellen.set(sleutel, m);
@@ -71,13 +73,13 @@ describe("G-1 (HT8, V277): de flappen haaks, zoals de schets van STOP 1", () => 
     expect(b!.pijlen.filter((p) => p.soort === "boog")).toHaveLength(0);
   });
 
-  it("G22: een oude kaart (o1, de doos met schotten) houdt haar beeld: geen `dicht`, geen maat op de flap", () => {
-    // (o1: de doos met schotten, een van de 19 oude kaarten)
+  it("een kaart buiten de lijst HERZIEN houdt haar beeld: geen `dicht`, geen maat op de flap; o1 (de doos met schotten) staat sinds stap C2 in de lijst", () => {
     const kaal = nieuwOntwerpVan("o1", "nl", undefined, "o1");
     const o = vulBekleding(kaal, berekenTemplate(kaal));
-    const m = maakBeeldmodel(o, berekenTemplate(o), {}).model;
-    const lijst = beelden(m, FLAPPEN);
+    const maakM = () => maakBeeldmodel(o, berekenTemplate(o), {}).model;
+    const lijst = beelden(zonderHerzien("o1", maakM), FLAPPEN);
     expect(lijst.length).toBeGreaterThan(0);
+    for (const b of beelden(maakM(), FLAPPEN)) expect([b.dicht !== undefined, b.maten.some((x) => x.naam === "flap")]).toEqual([true, true]);
     for (const b of lijst) {
       expect(b.dicht).toBeUndefined();
       expect(b.maten.some((x) => x.naam === "flap")).toBe(false);
@@ -277,7 +279,7 @@ describe("Stap I (HT8, V287; besluit 1 van STOP 3): de inzet \"van boven\" bij f
   const getallen = (d: string) => [...d.matchAll(/-?\d+(?:\.\d+)?/g)].map((x) => Number(x[0]));
   const lijnen = (svg: string, kenmerk: string) => [...svg.matchAll(new RegExp(`<path d="M([^"]+)"[^>]*${kenmerk}="1"`, "g"))].map((x) => getallen(x[1]!)).map(([x0, y0, x1, y1]) => ({ x0: x0!, y0: y0!, x1: x1!, y1: y1! }));
 
-  it("het model: een plaat die op haar rand staat, heeft de inzet; een oude kaart niet (G22)", () => {
+  it("het model: een plaat die op haar rand staat, heeft de inzet; een kaart buiten de lijst HERZIEN niet", () => {
     for (const naam of ["magneetPen", "luikjesMagneet"]) {
       const bs = beelden(modelVan(naam), FLAPPEN);
       expect(bs.length, naam).toBeGreaterThan(0);
@@ -289,7 +291,8 @@ describe("Stap I (HT8, V287; besluit 1 van STOP 3): de inzet \"van boven\" bij f
       }
       expect(bs.some((b) => b.inzet === "vanBoven"), naam).toBe(true);
     }
-    expect(beelden(modelVan("o1"), FLAPPEN).some((b) => b.inzet)).toBe(false);
+    expect(beelden(zonderHerzien("o1", () => modelVan("o1")), FLAPPEN).some((b) => b.inzet)).toBe(false);
+    expect(beelden(modelVan("o1"), FLAPPEN).some((b) => b.inzet)).toBe(true);
   });
 
   it("Doos met luikjes met magneet 23d: de plaat als balk, twee flappen (begin gestreept, eind haaks, uit elkaar), twee kwartbogen, de maat 8, \"van boven\"", () => {
@@ -355,7 +358,7 @@ describe("Stap I (HT8, V287; besluit 1 van STOP 3): de inzet \"van boven\" bij f
     const [en0] = inzetBeelden("magneetPen", "en");
     expect(en0!.svg).toContain(`>${en["rolkort.vanBoven"]}</text>`);
     expect(en0!.svg).not.toContain(nl["rolkort.vanBoven"]);
-    const oud = inzetBeelden("o1", "nl", false);
+    const oud = zonderHerzien("o1", () => inzetBeelden("o1", "nl", false));
     expect(oud.length).toBeGreaterThan(0);
     for (const o of oud) expect(o.svg).not.toContain("data-inzet");
   });
@@ -367,8 +370,9 @@ describe("Stap I (HT8, V287; besluit 1 van STOP 3): de inzet \"van boven\" bij f
     expect((met.match(/data-legenda-inzet="1"/g) ?? []).length).toBeLessThanOrEqual(3);
     expect(met.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")).toContain("Gestreept: de flap vóór het");
     // een handleiding zonder flappen haaks: geen regel
-    expect(legendaInhoud(modelVan("o1")).inzet).toBe(false);
-    expect(legendaPagina(modelVan("o1"), teksten("nl") as never, [], "voet")).not.toContain("data-legenda-inzet");
+    expect(legendaInhoud(modelVan("o5")).inzet).toBe(false);
+    expect(legendaPagina(modelVan("o5"), teksten("nl") as never, [], "voet")).not.toContain("data-legenda-inzet");
+    expect(legendaInhoud(modelVan("o1")).inzet).toBe(true);
     expect(Object.keys(en)).toContain("legenda.inzet");
   });
 });
@@ -400,11 +404,11 @@ describe("V288 (stap I; besluit van de gebruiker na STOP 3: \"regels in legenda\
     expect(en["legenda.magneetfolie"]).toBe("Magnetic sheet: the dark strip; yellow: the mark");
   });
 
-  it("G22: een oude kaart houdt haar legenda (geen stippen, ook als haar papier stippen heeft)", () => {
+  it("een kaart buiten de lijst HERZIEN houdt haar legenda (geen stippen, ook als haar papier stippen heeft)", () => zonderHerzien("o1", () => {
     const m = modelVan("o1");
     expect(m.patroon.length).toBeGreaterThan(0);
     expect(stippelPapier(m)).toBeUndefined();
     expect(legendaInhoud(m).stalen).toEqual(["karton", "papier", "linnen"]);
     expect(legendaPagina(m, teksten("nl") as never, [], "voet")).not.toContain("data-legenda-staal");
-  });
+  }));
 });

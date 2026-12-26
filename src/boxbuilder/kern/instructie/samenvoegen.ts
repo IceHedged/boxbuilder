@@ -37,7 +37,9 @@ export function schotFlappen(c: ReceptContext, blokken: Blok3D[]): BeeldPapier[]
       const lang = dx >= dz ? 0 : 2;
       const dwars = lang === 0 ? 2 : 0;
       // (zoals `eindFlap` in de vouwreeks: het kraagvel van D3 is zo lang als het kraagdeel: geen flappen)
-      if (!s || s.lengte < Math.max(dx, dz, b.max[1] - b.min[1]) + 2 * SCHOT_FLAP - 1) continue;
+      // O-097-5 (0.9.7, stap C2; V755): de lengte van het schot is zijn liggende maat; de hoogte telt niet mee (het schot van de
+      // Pennenbak is hoger dan lang en stond zonder flappen in het beeld, terwijl zijn vel ze heeft)
+      if (!s || s.lengte < Math.max(dx, dz) + 2 * SCHOT_FLAP - 1) continue;
       for (const eind of ["min", "max"] as const) {
         for (const kant of ["min", "max"] as const) {
           // (0,3 mm binnen het eind van het schot: het papier ligt óp de wand, niet erin)
@@ -379,7 +381,14 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     if (herzien(c.r) && s.verbinding === "inzet") {
       b.snedeAls = "volgende";
       const wm = maten.length ? undefined : wandMaat(eind, rest);
-      if (wm) b.maten.push(wm);
+      if (wm) {
+        b.maten.push(wm);
+        // TS3, BC12, O-097-5 (0.9.7, stap C2; V755): de zin noemt de maat tot de wand die in het beeld staat. (Staat er al een
+        // schot, dan kan de maat van dat schot af gaan: dan blijft de zin zoals zij was)
+        // (gaan er meer schotten tegelijk in, dan geldt de maat voor het schot dat het dichtst bij de wand komt: het eerste)
+        const meer = new Set(eind.filter((z) => z.materiaal === "karton").map((z) => z.stuk ?? z.id)).size > 1;
+        if (!rest.some((x) => x.groep === "schot")) b.zin = zin(meer ? "beeld.inzetEersteWand" : flappen.length ? "beeld.inzetFlappenWand" : "beeld.inzetWand", { w: g(wm.waarde) }, { actie: naam, gastheer: gastNaam });
+      }
     }
     b.beweging = { actie: eind.map((z) => z.id), richting: naar, afstand: baan.afstand, begin: middenVan(begin), eind: middenVan(eind) };
     const vp = voorPunt(begin, naar);

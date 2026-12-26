@@ -453,7 +453,7 @@
     {
      "id": "5b",
      "soort": "plaatsen",
-     "zin": "Leg SL1 plat op het vel, op de merktekens (vel P3).",
+     "zin": "Leg SL plat op het vel, op de merktekens (vel P3).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -481,8 +481,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["SL1"],
-      "geest": ["SL1"]
+      "rest": ["SL1"]
      }
     },
     {
@@ -527,8 +526,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["SK1"],
-      "geest": ["SK1"]
+      "rest": ["SK1"]
      }
     }
    ]
@@ -589,7 +587,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "aa89caca4de0f2fe",
+  "hash": "ba4a937f3855f448",
   "stappen": 7,
   "beelden": 28,
   "fouten": []

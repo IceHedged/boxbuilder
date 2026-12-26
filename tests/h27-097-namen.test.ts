@@ -11,6 +11,7 @@ import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templat
 import { handleidingDelen, laagNaam, teksten } from "../src/boxbuilder/pdf/handleiding";
 import { pasGrootte } from "../src/boxbuilder/teken/aftekentekening";
 import { breedtePt } from "../src/gedeeld/lettertype/maten";
+import { zonderHerzien } from "./helpers/zonder-herzien";
 import { nieuweOntwerpen095 } from "./helpers/ontwerpen-095";
 
 const model = (o: Ontwerp): Beeldmodel => maakBeeldmodel(o, berekenTemplate(o)).model;
@@ -73,9 +74,13 @@ describe("O-096-33 (TS3b, V726): zin en beeld noemen een plaat gelijk", () => {
       for (const c of String(b.zin.waarden!.actie).match(/[A-Z]+\d*[a-z]?\b/g) ?? []) expect(codes, `${b.id} ${c}`).toContain(c);
     }
   });
-  it("een ander template houdt zijn beelden (G22)", () => {
-    const b = beelden(model(nieuwOntwerpVan("o1", "nl"))).find((x) => x.zin.sleutel === "beeld.wandenTegenRand")!;
-    expect(new Set(b.delen.filter((d) => d.rol === "actie" && d.code).map((d) => d.code))).toEqual(new Set(["B"]));
+  it("een template buiten de lijst HERZIEN houdt zijn beelden; o1 staat er sinds stap C2 in en noemt B1 en B2", () => {
+    const codes = () => {
+      const b = beelden(model(nieuwOntwerpVan("o1", "nl"))).find((x) => x.zin.sleutel === "beeld.wandenTegenRand")!;
+      return new Set(b.delen.filter((d) => d.rol === "actie" && d.code).map((d) => d.code));
+    };
+    expect(zonderHerzien("o1", codes)).toEqual(new Set(["B"]));
+    expect(codes()).toEqual(new Set(["B1", "B2"]));
   });
 });
 

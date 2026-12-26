@@ -27,7 +27,7 @@
   "BC15": 4,
   "BC16": 0,
   "reserve": 0,
-  "BC2b": 686,
+  "BC2b": 679,
   "BC3x": 139,
   "BC17": 0,
   "BC18": 18,
@@ -60,10 +60,10 @@
    "BC23": 3
   },
   "o1": {
-   "BC2b": 27
+   "BC2b": 26
   },
   "o1-pennenbak": {
-   "BC2b": 24,
+   "BC2b": 18,
    "BC3x": 3
   },
   "o2": {
@@ -376,7 +376,7 @@
    "BC15": 0,
    "BC16": 0,
    "reserve": 0,
-   "BC2b": 9,
+   "BC2b": 8,
    "BC3x": 0,
    "BC17": 0,
    "BC18": 0,
@@ -480,7 +480,7 @@
    "BC15": 0,
    "BC16": 0,
    "reserve": 0,
-   "BC2b": 8,
+   "BC2b": 6,
    "BC3x": 1,
    "BC17": 0,
    "BC18": 0,
@@ -532,7 +532,7 @@
    "BC15": 0,
    "BC16": 0,
    "reserve": 0,
-   "BC2b": 8,
+   "BC2b": 6,
    "BC3x": 1,
    "BC17": 0,
    "BC18": 0,
@@ -584,7 +584,7 @@
    "BC15": 0,
    "BC16": 0,
    "reserve": 0,
-   "BC2b": 8,
+   "BC2b": 6,
    "BC3x": 1,
    "BC17": 0,
    "BC18": 0,
@@ -3116,12 +3116,6 @@
    "kraagdoos@standaard": "beeld 2d: 52 % zichtbaar als de geest afdekt",
    "kraagdoos@klein": "beeld 2d: 53 % zichtbaar als de geest afdekt",
    "kraagdoos@groot": "beeld 2d: 52 % zichtbaar als de geest afdekt",
-   "o1@standaard": "beeld 3c: 50 % zichtbaar als de geest afdekt",
-   "o1@klein": "beeld 3c: 50 % zichtbaar als de geest afdekt",
-   "o1@groot": "beeld 3c: 50 % zichtbaar als de geest afdekt",
-   "o1-pennenbak@standaard": "beeld 3c: 0 % zichtbaar als de geest afdekt",
-   "o1-pennenbak@klein": "beeld 3c: 0 % zichtbaar als de geest afdekt",
-   "o1-pennenbak@groot": "beeld 3c: 0 % zichtbaar als de geest afdekt",
    "o3@standaard": "beeld 3b: 0 % zichtbaar als de geest afdekt",
    "o3@klein": "beeld 3b: 0 % zichtbaar als de geest afdekt",
    "o3@groot": "beeld 3b: 0 % zichtbaar als de geest afdekt",
@@ -3169,15 +3163,18 @@
    "veelhoek@groot": "bekend in een bekleedstap (HZ1, V654)",
    "o2@standaard": "bekend in een bekleedstap (HZ1, V654)",
    "o2@klein": "bekend in een bekleedstap (HZ1, V654)",
-   "o2@groot": "bekend in een bekleedstap (HZ1, V654)"
+   "o2@groot": "bekend in een bekleedstap (HZ1, V654)",
+   "o1@standaard": "bekend in een bekleedstap (HZ1, V654)",
+   "o1@klein": "bekend in een bekleedstap (HZ1, V654)",
+   "o1@groot": "bekend in een bekleedstap (HZ1, V654)",
+   "o1-pennenbak@standaard": "bekend in een bekleedstap (HZ1, V654)",
+   "o1-pennenbak@klein": "bekend in een bekleedstap (HZ1, V654)",
+   "o1-pennenbak@groot": "bekend in een bekleedstap (HZ1, V654)"
   },
   "BC3x": {
    "kraagdoos@standaard": "beeld 4c: papier snijdt door B1 (43 mm²), C2 (27 mm²), C1 (27 mm²)",
    "kraagdoos@klein": "beeld 4c: papier snijdt door B1 (34 mm²), C1 (22 mm²)",
    "kraagdoos@groot": "beeld 4c: papier snijdt door B1 (56 mm²), C1 (36 mm²)",
-   "o1-pennenbak@standaard": "beeld 4c: papier snijdt door B1 (215 mm²)",
-   "o1-pennenbak@klein": "beeld 4c: papier snijdt door B1 (179 mm²)",
-   "o1-pennenbak@groot": "beeld 4c: papier snijdt door B1 (268 mm²)",
    "o3@standaard": "beeld 3h: papier snijdt door RA (23 mm²)",
    "o3@klein": "beeld 3h: papier snijdt door RA (23 mm²)",
    "o3@groot": "beeld 3h: papier snijdt door RA (24 mm²)",
@@ -3207,7 +3204,10 @@
    "veelhoek@groot": "bekend in een bekleedstap (HZ1, V654)",
    "o2@standaard": "bekend in een bekleedstap (HZ1, V654)",
    "o2@klein": "bekend in een bekleedstap (HZ1, V654)",
-   "o2@groot": "bekend in een bekleedstap (HZ1, V654)"
+   "o2@groot": "bekend in een bekleedstap (HZ1, V654)",
+   "o1-pennenbak@standaard": "bekend in een bekleedstap (HZ1, V654)",
+   "o1-pennenbak@klein": "bekend in een bekleedstap (HZ1, V654)",
+   "o1-pennenbak@groot": "bekend in een bekleedstap (HZ1, V654)"
   },
   "BC23": {
    "kraagdoos@standaard": "beeld 11b: schuiven zonder pijl en zonder richtlijnen",

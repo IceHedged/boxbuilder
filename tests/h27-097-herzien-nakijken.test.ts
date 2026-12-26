@@ -2,6 +2,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import type { Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
 import { inPlaat, maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { vormVan, type Blok3D } from "../src/boxbuilder/kern/ruimte";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
@@ -35,7 +36,7 @@ describe("O-097-10, V748: de trekker van de D7 op het voorblad", () => {
   });
   it("het voorblad tekent dat eind zo: het beeld is dat met het eind in de klep, niet dat met het eind op het papier", () => {
     const tk = tekstenVan("nl", o, r);
-    const beeld = (r1: typeof r, m1: Beeldmodel) => voorbladBeelden(o, r1, m1, tk)("open", { x: 0, y: 0, b: 120, h: 90 })!.replace(/id="\w+"|#b\d+/g, "");
+    const beeld = (r1: typeof r, m1: Beeldmodel) => voorbladBeelden(o, r1, m1, tk)("open", { x: 0, y: 0, b: 120, h: 90 })!.replace(/id="\w+"|url\(#\w+\)/g, "");
     // dezelfde doos met een andere naam voor dat eind: daar grijpt de regel niet in
     const anders = <T>(x: T): T => JSON.parse(JSON.stringify(x).replaceAll('.onder"', '.onder.los"')) as T;
     const [r2, m2] = [{ ...r, blokken: anders(r.blokken) }, { ...m, stappen: anders(m.stappen) }];
@@ -68,5 +69,36 @@ describe("VH8, TS3b, V751: de strook om de veelhoek noemt de wand met het nummer
   it("een rechthoekige strook houdt haar telling (o3a: wand 2, de lange wand)", () => {
     const bs = model(nieuwOntwerpVan("o3a", "nl")).stappen.flatMap((s) => s.beelden).filter((b) => /^beeld\.strookWand/.test(b.zin.sleutel));
     expect(bs[0]!.zin).toMatchObject({ sleutel: "beeld.strookWand", waarden: { n: 2 } });
+  });
+});
+
+describe("O-097-5, V755: meer schotten tegelijk: de maat geldt voor het eerste", () => {
+  const met = (vast: (number | undefined)[]): Ontwerp => {
+    const o = structuredClone(nieuwOntwerpVan("o1", "nl", "pennenbak"));
+    const vakindeling = { richting: "lengte" as const, methode: "doorlopend" as const, rijen: [{ aandeel: 1, vakken: vast.map((w) => ({ aandeel: 1, ...(w ? { vastMm: w } : {}) })) }] };
+    const s = o.segmenten as unknown as Record<string, Record<string, unknown>>;
+    if (s.bak!.vakindeling) s.bak!.vakindeling = vakindeling;
+    else s.bak = vakindeling;
+    return o;
+  };
+  const zin = (o: Ontwerp) => {
+    const b = model(o).stappen.flatMap((s) => s.beelden).find((x) => /^beeld\.inzet/.test(x.zin.sleutel))!;
+    return { tekst: zinTekst(tekstenVan("nl", o, berekenTemplate(o)), b.zin), maten: b.maten.map((m) => m.waarde) };
+  };
+  it("twee schotten op 25 en 30: 'het eerste 25,4 mm van de wand', met die maat in het beeld", () => {
+    const z = zin(met([25, 30, undefined]));
+    expect(z.tekst).toBe("Zet de schotten in de bak, het eerste 25,4 mm van de wand.");
+    expect(z.maten).toEqual([25.4]);
+  });
+  it("één schot: de maat zonder 'het eerste'; schotten in gelijke afstand: geen maat", () => {
+    expect(zin(met([25, undefined])).tekst).toBe("Zet de schotten in de bak, 25,4 mm van de wand; flappen op de wanden.");
+    expect(zin(met([30, undefined, 30])).maten).toEqual([]);
+  });
+});
+
+describe("V755: een plaat die in de doos ligt, is geen schot", () => {
+  it("het magneetvlak MV1 van de Theedoos met magneten wordt opgetild om de flappen te vouwen; de zin noemt geen schot", () => {
+    const b = model(voorbeeld("theedoosMagneet", "nl")).stappen.flatMap((s) => s.beelden).filter((x) => /flappenPlat|schotFlappen/i.test(x.zin.sleutel) && x.delen.some((d) => d.blok.code.startsWith("MV")));
+    expect(b.map((x) => x.zin.sleutel)).toEqual(["beeld.flappenPlat"]);
   });
 });

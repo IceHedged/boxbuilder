@@ -1555,7 +1555,7 @@
     {
      "id": "19a",
      "soort": "plaatsen",
-     "zin": "Zet de schotten in de lade; de flappen van 8 mm komen op de wanden.",
+     "zin": "Zet de schotten in de lade, 67,5 mm van de wand; flappen op de wanden.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2132,7 +2132,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "6ec4238b8e65df4f",
+  "hash": "c488d5b1297ecdcd",
   "stappen": 29,
   "beelden": 116,
   "fouten": []

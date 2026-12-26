@@ -29,6 +29,7 @@ import { overlappen } from "../src/boxbuilder/teken/labels";
 import { legendaPagina } from "../src/boxbuilder/teken/legenda";
 import { tekenInstelling } from "../src/boxbuilder/teken/stapblad";
 import { symboolSvg } from "../src/boxbuilder/teken/symbolen";
+import { zonderHerzien } from "./helpers/zonder-herzien";
 import { modulaireVoorbeelden } from "./helpers/composities";
 
 const tk = teksten("nl");
@@ -206,10 +207,11 @@ describe("B5 (G1): namen op het snijvel en het linnenvel, alleen voor modulair e
     // de oude templates houden hun namen
     expect(plaatLabels({ code: "MC1", aantal: 2 }, false)).toEqual(["MC11", "MC12"]);
   });
-  it("grijsbordKeuze zet de letter aan voor modulair en magneetdoos, niet voor de andere templates", () => {
+  it("grijsbordKeuze zet de letter aan voor een herziene template (sinds 0.9.7, stap C2, ook o1), niet voor een andere of zonder template", () => {
     expect(grijsbordKeuze(undefined, "modulair").instelling.stukLetter).toBe(true);
     expect(grijsbordKeuze(undefined, "magneetdoos").instelling.stukLetter).toBe(true);
-    expect(grijsbordKeuze(undefined, "o1").instelling).toEqual({ velrand: 0 });
+    expect(grijsbordKeuze(undefined, "o1").instelling).toEqual({ velrand: 0, stukLetter: true });
+    expect(zonderHerzien("o1", () => grijsbordKeuze(undefined, "o1").instelling)).toEqual({ velrand: 0 });
     expect(grijsbordKeuze(undefined).instelling).toEqual({ velrand: 0 });
   });
   it("Naaidoos: op het snijvel MC1a en MC1b (HT6 c), geen MC11", () => {

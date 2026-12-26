@@ -20,6 +20,7 @@ import { letterKader } from "../src/boxbuilder/teken/labels";
 import { zinTekst } from "../src/boxbuilder/teken/stapblad";
 import { linialenVrij, velGaten, vouwlijnenVrij } from "../src/boxbuilder/teken/vrijvel";
 import { breedtePt } from "../src/gedeeld/lettertype/maten";
+import { zonderHerzien } from "./helpers/zonder-herzien";
 import { composities, matrix094VrijeVorm } from "./helpers/composities";
 
 type Vak = { x: number; y: number; b: number; h: number };
@@ -331,11 +332,12 @@ describe("V733 (H1.1; O-096-90): de kop van een vel zonder velmaat", () => {
     expect(titel).toContain("uit een vel van ten minste 98 × 165 mm");
     expect(svg).toContain(">97,5 × 165<");
   });
-  it("G22: een kaart zonder herziening houdt haar kop", () => {
+  it("een kaart zonder herziening houdt haar kop (o1 staat sinds stap C2 in de lijst)", () => {
     const o = maak("o1@standaard");
-    expect(herzien(o)).toBe(false);
-    const [p] = papierPaginas(berekenPapier(o, berekenTemplate(o)), tk, kies, false, herzien(o)).inhoud;
-    expect(p!.titel).toContain("kleinste vel");
+    const titel = () => papierPaginas(berekenPapier(o, berekenTemplate(o)), tk, kies, false, herzien(o)).inhoud[0]!.titel;
+    expect(zonderHerzien("o1", titel)).toContain("kleinste vel");
+    expect(herzien(o)).toBe(true);
+    expect(titel()).not.toContain("kleinste vel");
   });
 });
 

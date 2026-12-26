@@ -4353,5 +4353,8 @@
   "hulp.trekker": "{n}× lint {maat} (trekker)",
   "huitleg.skelet.klepPlaat": "De klep is één losse plaat: schuur de randen haaks. Zij komt straks met een strook linnen aan de achterwand.",
   "huitleg.skelet.veelhoek": "Lijm de wanden één voor één om de bodem, met hun zijranden tegen elkaar. Zet elke wand haaks op de bodem en laat drogen.",
-  "beeld.haaksOpBodem": "Controleer met de winkelhaak of elke wand haaks op de plaat staat."
+  "beeld.haaksOpBodem": "Controleer met de winkelhaak of elke wand haaks op de plaat staat.",
+  "beeld.inzetEersteWand": "Zet {actie} in {gastheer}, het eerste {w} mm van de wand.",
+  "beeld.inzetWand": "Zet {actie} in {gastheer}, {w} mm van de wand.",
+  "beeld.inzetFlappenWand": "Zet {actie} in {gastheer}, {w} mm van de wand; flappen op de wanden."
 }

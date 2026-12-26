@@ -11,6 +11,7 @@ import { effectieveStuklijst } from "../src/boxbuilder/kern/stuklijst";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { handleidingDelen } from "../src/boxbuilder/pdf/handleiding";
 import { opmaakAftekening, PIJL_KLEIN, PIJL_LENGTE, PIJL_TEKEN, pijlSvg } from "../src/boxbuilder/teken/aftekentekening";
+import { zonderHerzien } from "./helpers/zonder-herzien";
 import { lijnRaaktKader, overlappen } from "../src/boxbuilder/teken/labels";
 
 /** De pijlen per pagina van de tekeningen (zonder handleiding): [deel, titel, "staand|P1", …]. */
@@ -60,8 +61,10 @@ describe("27.23 LP2: de pijl met ≋ op de tekeningen (V306)", () => {
     expect(paginas.filter((p) => p.deel === "grijsbord").flatMap((p) => p.pijlen)).toEqual(["staand|A"]);
   });
 
-  it("G22, V309: een kaart die niet in `herzien` staat, krijgt geen pijl (O1)", () => {
-    expect(pijlenPerPagina(nieuwOntwerpVan("o1", "nl")).flatMap((p) => [...p.pijlen, ...p.legenda])).toEqual([]);
+  it("V309: een kaart die niet in `herzien` staat, krijgt geen pijl; O1 staat er sinds 0.9.7, stap C2, in en krijgt ze wel", () => {
+    const pijlen = () => pijlenPerPagina(nieuwOntwerpVan("o1", "nl")).flatMap((p) => [...p.pijlen, ...p.legenda]);
+    expect(zonderHerzien("o1", pijlen)).toEqual([]);
+    expect(pijlen()).toContain("looprichting");
   });
 
   it("V306: 12 mm, ≋ 3 mm; in het deel, raakt geen naam, geen maat en geen andere pijl (BC39)", () => {

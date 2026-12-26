@@ -746,7 +746,7 @@ function plaatsBasis(basis: Paneel, groepen: { n: Vec3; punten: Vec3[]; opp?: nu
 }
 
 /** Vouwt alle panelen: breedte-eerst vanaf het basispaneel, elke vouw de hoek die het best op het skelet past. */
-export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, soort: VouwSoort, t: number, kiesBasis?: (panelen: Paneel[]) => Paneel | undefined, voorkeur?: Vec3, opWanden: boolean | number = false, mis?: (g: Geplaatst[]) => number): Geplaatst[] {
+export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, soort: VouwSoort, t: number, kiesBasis?: (panelen: Paneel[]) => Paneel | undefined, voorkeur?: Vec3, opWanden: boolean | number = false, mis?: (g: Geplaatst[]) => number, armOpWand = false): Geplaatst[] {
   const { skelet, zijden } = heleStukken(skelet0, zijden0);
   const opties0 = { t };
   const { panelen: lijst, scharnieren } = panelen(u);
@@ -1018,8 +1018,12 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
   // het vel aan elk eind 8 voorbij het karton steekt (het kraagvel van D3 is zo lang als het kraagdeel: geen flappen).
   function eindFlap(P: Paneel): boolean {
     // (een functie na de return: de waarde hier berekenen)
-    const langsteBlok = Math.max(0, ...skelet.map((b) => Math.max(b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2])));
-    if (soort !== "schot" || u.naam !== "schot" || u.breedte < langsteBlok + 2 * SCHOT_FLAP - 1) return false;
+    // (0.9.7, stap C2; V755; O-097-5) een schot dat hoger is dan lang (de Pennenbak; het ligt plat op het vel): het vel is dan
+    // zijn korte maat + 2 × 8 breed en twee keer zijn hoogte lang. Zonder deze regel vouwden de flappen als omslag op het schot
+    const maten = skelet.map((b) => [b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]].sort((a, c) => c - a) as Vec3);
+    const langsteBlok = Math.max(0, ...maten.map((m) => m[0]));
+    const hogerDanLang = maten.some((m) => Math.abs(u.breedte - m[1] - 2 * SCHOT_FLAP) <= 1 && u.hoogte >= 2 * m[0] && u.hoogte <= 2 * m[0] + 2 * m[2] + 1);
+    if (soort !== "schot" || u.naam !== "schot" || (!hogerDanLang && u.breedte < langsteBlok + 2 * SCHOT_FLAP - 1)) return false;
     const xs = P.punten.map((q) => q.x);
     const [x0, x1] = [Math.min(...xs), Math.max(...xs)];
     return x1 - x0 <= SCHOT_FLAP + 0.5 && (x0 < 0.5 || x1 > u.breedte - 0.5) && u.vouwlijnen.some((l) => Math.abs(l.van.x - l.naar.x) < EPS);
@@ -1134,8 +1138,9 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
         if (soort === "polygoon" && best !== haaks && Math.abs(Math.abs(haaks.hoek) - Math.PI / 2) < 1e-6 && haaks.score < best.score + 1.5) best = haaks;
         // H5, H15.3, BC19 (0.9.7, stap C2; V753): een arm van een binnenkruis die haaks tegen een wand past (binnen 0,5), gaat
         // tegen die wand en niet 180° om de rand van de bodem: daar staat de wand. Door de afronding is het vel 0,1 smaller dan
-        // de bak; de onderkant van de bodem scoorde dan beter dan de wand (O2 × 1,3: "Druk de omslag aan", een vel onder de bak)
-        if (soort === "binnen" && u.naam === "binnenkruis" && id === basis.id && best !== haaks && Math.abs(Math.abs(haaks.hoek) - Math.PI / 2) < 1e-6 && haaks.score < 0.5) best = haaks;
+        // de bak; de onderkant van de bodem scoorde dan beter dan de wand (O2 × 1,3: "Druk de omslag aan", een vel onder de bak).
+        // Alleen bij een herziene template (`armOpWand`): de andere houden hun beelden tot zij in de lijst staan
+        if (armOpWand && soort === "binnen" && u.naam === "binnenkruis" && id === basis.id && best !== haaks && Math.abs(Math.abs(haaks.hoek) - Math.PI / 2) < 1e-6 && haaks.score < 0.5) best = haaks;
       }
       totaal += best.score;
       // (een stuk met een rand op de contour van het vel is omslag, ook het stukje van 3 mm boven een spleet: het hoort

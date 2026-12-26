@@ -14,6 +14,7 @@ import { LEGENDA_ONDER, legendaPagina } from "../src/boxbuilder/teken/legenda";
 import { STIJL } from "../src/boxbuilder/teken/uitslag";
 import { tekenInstelling } from "../src/boxbuilder/teken/stapblad";
 import { referentieKaarten } from "../scripts/referenties";
+import { zonderHerzien } from "./helpers/zonder-herzien";
 import { ZWENKDOZEN } from "./helpers/zwenkdozen";
 
 const kaart = (naam: string): Ontwerp => referentieKaarten().find((k) => k.naam === naam)!.o;
@@ -47,13 +48,13 @@ describe.each(GEVALLEN)("O-096-96 k, PH-4 (V736): de legenda van %s", (naam, maa
   });
 });
 
-it("G22: een kaart zonder `herzien` houdt haar legenda: het oog bij het voorbeeld en de oude plaatsen", () => {
+it("een kaart zonder `herzien` houdt haar legenda: het oog bij het voorbeeld en de oude plaatsen (o1 staat sinds stap C2 in de lijst)", () => zonderHerzien("o1", () => {
   const m = modelVan(kaart("o1-pennenbak"));
   expect(HERZIEN.includes(m.template)).toBe(false);
   const blad = legendaPagina(m, teksten("nl"), [], "");
   expect(blad.match(/data-symbool="geest"/g)).toHaveLength(2);
   expect(zinnen(blad).find((z) => z.t.startsWith("Drie kanalen"))!.y).toBe(30);
-});
+}));
 
 describe("PH-092 (kubus) (V737): geen lijn door een letter van de kubus", () => {
   let m: Beeldmodel;

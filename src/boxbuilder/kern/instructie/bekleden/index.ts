@@ -662,14 +662,14 @@ export function bekleden(c: ReceptContext): Beeld[] {
       : v.extra?.armTotRand ? (g: Geplaatst[]) => naastLusje(g, kartonE, v.extra!.armTotRand!.platen)
       // BV3, O-096-50 (0.9.7, V679): het binnenvel van een lage lade met een lusje: de lange arm ligt op de voorwand
       : u.lusjeArm ? (g: Geplaatst[]) => naastLusje(g, kartonE, (v.extra?.lades ?? []).filter((l) => l.lusje && (!deel.doel || deel.doel.includes(l.lusje.voorwand))).map((l) => l.lusje!.voorwand)) : undefined;
-    let g0 = vouw(u, kartonE, opDoel(vrij()), soort, c.t, kies, voorkeuren[0], opWanden, mis);
+    let g0 = vouw(u, kartonE, opDoel(vrij()), soort, c.t, kies, voorkeuren[0], opWanden, mis, herzien(c.r));
     // V622 (0.9.6, stap F; BR4, HL8a): van de twee gelijke vellen van een helft (DD onder en boven) is het tweede het spiegelbeeld.
     // Het binnenvel ligt op de andere kant van DD dan het buitenvel: bij twee ongelijke rechte zijden past het eerste vel daar
     // alleen met de lijmkant van het karton af (met de scharnierhoek voor, M9, juist het buitenvel). Dan toont het beeld het
     // andere vel van het paar, dat wel past
     if (soort === "polygoon" && inLagen(c.o) && g0.length && lijmkantNaast(g0, kartonE) > 0) {
       const ander = keuze.optie.delen.find((d) => d !== deel && d.uitslag && sleutel(d.uitslag) === sleutel(u))?.uitslag;
-      const g = ander ? vouw(ander, kartonE, opDoel(vrij()), soort, c.t, kies, voorkeuren[0], opWanden, mis) : [];
+      const g = ander ? vouw(ander, kartonE, opDoel(vrij()), soort, c.t, kies, voorkeuren[0], opWanden, mis, herzien(c.r)) : [];
       if (ander && g.length && lijmkantNaast(g, kartonE) === 0) {
         g0 = g;
         u = ander;
@@ -1515,24 +1515,36 @@ export function bekleden(c: ReceptContext): Beeld[] {
       // flappen door de tafel.
       if (soort === "schot" && u.naam === "schot" && hoofdRol === "flap") {
         const rand = g0.find((y) => rol.get(y.paneel.id) === "rand");
-        const h = omhulling(b.delen.map((d) => d.blok));
-        const zRand = rand ? midden(rand.paneel.punten.map((q) => matPunt(rand.gevouwen, lokaal(q))))[2] : h.max[2];
+        const h0 = omhulling(b.delen.map((d) => d.blok));
+        // O-097-5 (0.9.7, stap C2; V755): een schot dat hoger is dan lang (de Pennenbak) ligt met zijn bovenrand links of rechts:
+        // eerst een kwart draaien op de tafel (x wordt z), zodat het op zijn onderrand komt te staan en niet op zijn zijkant
+        const randP = rand?.paneel.punten.map((q) => matPunt(rand.gevouwen, lokaal(q)));
+        const pRand = randP && midden(randP);
+        const [xm0, zm0] = [(h0.min[0] + h0.max[0]) / 2, (h0.min[2] + h0.max[2]) / 2];
+        const uitslagRand = (i: 0 | 2) => Math.max(...randP!.map((q) => q[i])) - Math.min(...randP!.map((q) => q[i]));
+        // (een plaat die in de doos ligt, het magneetvlak MV1 van een klep, is geen schot: die wordt opgetild, zoals zij was)
+        const inDoos = c.r.blokken.find((z) => b.delen.some((d) => d.blok.id === z.id && z.materiaal === "karton"));
+        const ligtInDoos = !!inDoos && inDoos.max[1] - inDoos.min[1] < Math.min(inDoos.max[0] - inDoos.min[0], inDoos.max[2] - inDoos.min[2]);
+        const dwars = !!randP && !ligtInDoos && uitslagRand(2) > uitslagRand(0) + 1;
+        const kwart: Mat = dwars ? [0, 0, 1, xm0 - zm0, 0, 1, 0, 0, -1, 0, 0, zm0 + xm0] : EENHEID;
+        const h = dwars ? omhulling(b.delen.map((d) => transformeer(d.blok, kwart))) : h0;
+        const zRand = pRand ? matPunt(kwart, pRand)[2] : h.max[2];
         const [ym, zm] = [(h.min[1] + h.max[1]) / 2, (h.min[2] + h.max[2]) / 2];
         // V278 (bouwplan 0.9, stap G): een plaat met een vorm (de aanslag met een uitstek, een T) staat op het stuk van
         // haar omtrek dat onder komt: de rand waar zij het langst is (de strook, de kale rand van HS18), niet het eind
         // van het uitstek (20 × 2 = 40 mm²: dan blijft zij liggen, V102)
-        const vormen = b.delen.filter((d) => d.blok.materiaal === "karton" && d.blok.prisma?.as === 1).map((d) => d.blok.prisma!.punten);
+        const vormen = dwars ? [] : b.delen.filter((d) => d.blok.materiaal === "karton" && d.blok.prisma?.as === 1).map((d) => d.blok.prisma!.punten);
         const voetOp = (zr: number) => Math.max(0, ...vormen.map((pts) => { const xs = pts.filter((q) => Math.abs(q[1] - zr) < 1e-6).map((q) => q[0]); return xs.length ? Math.max(...xs) - Math.min(...xs) : 0; }));
         const opMin = vormen.length ? voetOp(h.min[2]) >= voetOp(h.max[2]) : zRand > zm;
         // (de bovenrand komt boven: +z of −z wordt +y; het schot blijft op zijn plaats boven de tafel)
         const staand: Mat = opMin ? [1, 0, 0, 0, 0, 0, 1, -h.min[2], 0, -1, 0, zm + ym] : [1, 0, 0, 0, 0, 0, -1, h.max[2], 0, 1, 0, zm - ym];
         // V102 (stap J, BC31): een korte steun of aanslag (een laag deurtje) kan niet op zijn onderrand staan (minder dan
         // 100 mm²). Hij blijft liggen; de maker houdt hem op, zo hoog als de flappen naar beneden wijzen.
-        const k0 = omhulling(b.delen.filter((d) => d.blok.materiaal === "karton").map((d) => d.blok));
+        const k0 = omhulling(b.delen.filter((d) => d.blok.materiaal === "karton").map((d) => (dwars ? transformeer(d.blok, kwart) : d.blok)));
         const laagVel = Math.min(...b.papier.flatMap((q) => q.punten.map((pt) => pt[1])));
         const voet = vormen.length ? voetOp(opMin ? h.min[2] : h.max[2]) : k0.max[0] - k0.min[0];
         const kan = voet * (k0.max[1] - k0.min[1]) >= 100;
-        const M: Mat = kan ? staand : [1, 0, 0, 0, 0, 1, 0, Math.max(0, k0.min[1] - laagVel), 0, 0, 1, 0];
+        const M: Mat = kan ? (dwars ? matMaal(staand, kwart) : staand) : [1, 0, 0, 0, 0, 1, 0, Math.max(0, k0.min[1] - laagVel), 0, 0, 1, 0];
         if (!kan) b.zin = { ...b.zin, sleutel: b.zin.sleutel === "beeld.aanslagFlappen" ? "beeld.aanslagFlappenPlat" : "beeld.flappenPlat" };
         // J-4 (blinde lezer 0.8.5 punt 3 en J-4, stap M2): "haaks naar buiten": de boogpijlen om de kopse kant lazen als
         // "om de kopse kant vouwen". Per flap (in haar eindstand, haaks) een rechte pijl van de vouwlijn af, naar buiten.
@@ -1554,6 +1566,9 @@ export function bekleden(c: ReceptContext): Beeld[] {
           b.symbolen = b.symbolen.filter((q) => q.soort !== "aandrukken");
           // V277 (stap G, blinde lezer G-1; de schets van STOP 1): de plaat blijft dicht, met haar code; alleen de
           // flappen in hun beginstand zijn doorzichtig.
+          // (V755: een schot dat hoger is dan lang: de flappen in hun beginstand dekken dan de gevouwen flappen af; het vouwsymbool
+          // toont de vouw)
+          if (dwars) b.papier = b.papier.filter((q) => !q.geest || !/:voor$/.test(q.id));
           b.dicht = [...b.delen.filter((d) => d.blok.materiaal === "karton").map((d) => d.blok.id), ...b.papier.filter((q) => !q.actie && !q.geest).map((q) => q.id)];
           b.codeNaast = [...new Set([...(b.codeNaast ?? []), ...b.delen.filter((d) => d.blok.materiaal === "karton" && d.blok.code).map((d) => d.blok.code!)])];
         } else if (rechtUit.length) b.pijlen = [...b.pijlen.filter((q) => q.soort !== "boog"), ...rechtUit];

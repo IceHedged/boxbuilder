@@ -5,12 +5,14 @@ import { beforeAll, describe, expect, it } from "vitest";
 import type { Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
 import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
-import { HERZIEN, herzien } from "../src/boxbuilder/kern/herzien";
+import { herzien } from "../src/boxbuilder/kern/herzien";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import type { Vec3 } from "../src/boxbuilder/kern/ruimte";
 import { PIJL, VOUW, vouwStraal, vouwSvg } from "../src/boxbuilder/teken/beeld";
 import { TREKKER } from "../src/boxbuilder/kern/templates/d7-middenklep";
 import { schaal } from "./helpers/composities";
+import { zonderHerzien } from "./helpers/zonder-herzien";
+import { vertaal, vul } from "../src/i18n";
 import type { TemplateId } from "../src/boxbuilder/kern/ontwerp";
 
 const model = (id: TemplateId, preset?: string): Beeldmodel => {
@@ -19,21 +21,10 @@ const model = (id: TemplateId, preset?: string): Beeldmodel => {
   expect(fouten).toEqual([]);
   return m;
 };
-/** De berekening met de template tijdelijk uit de lijst (laag 1 leest de lijst niet). */
-const zonderLijst = <T>(id: string, f: () => T): T => {
-  const lijst = HERZIEN as string[];
-  const i = lijst.indexOf(id);
-  lijst.splice(i, 1);
-  try {
-    return f();
-  } finally {
-    lijst.splice(i, 0, id);
-  }
-};
 const laag1Gelijk = (id: TemplateId, preset?: string): void => {
   expect(herzien({ template: id })).toBe(true);
   const reken = () => JSON.stringify(berekenTemplate(nieuwOntwerpVan(id, "nl", preset)));
-  expect(zonderLijst(id, reken)).toBe(reken());
+  expect(zonderHerzien(id, reken)).toBe(reken());
   expect(herzien({ template: id })).toBe(true);
 };
 
@@ -152,5 +143,30 @@ describe("HZ2: o2 (Scharnierdoos) herzien", () => {
     // de zinnen zijn die van de maat standaard: eerst de lange wand, dan de flap, dan de korte wand
     const zinnen = (z: typeof s) => z.beelden.map((b) => [b.zin.sleutel, b.zin.sleutels?.rol ?? ""]);
     expect(zinnen(s)).toEqual(zinnen(model("o2").stappen.find((x) => /bak\.binnen$/.test(x.id))!));
+  });
+});
+
+describe("HZ2, O-097-5: o1 (Vakkenbak, Pennenbak) herzien", () => {
+  let m: Beeldmodel;
+  beforeAll(() => (m = model("o1", "pennenbak")));
+  it("de template staat in de lijst; karton, papier en meldingen zijn gelijk aan die van de oude kaart", () => {
+    laag1Gelijk("o1");
+    laag1Gelijk("o1", "pennenbak");
+  });
+  it("TS3, BC12 (V755): de zin noemt de maat van het schot tot de wand die in het beeld staat, in nl en en ten hoogste 15 woorden", () => {
+    const b = m.stappen.flatMap((s) => s.beelden).find((x) => /inzet/.test(x.zin.sleutel))!;
+    expect(b.zin.sleutel).toBe("beeld.inzetFlappenWand");
+    expect(b.maten.map((x) => x.waarde.toFixed(1))).toEqual(["39.6"]);
+    expect(String(b.zin.waarden!.w)).toBe("39,6");
+    for (const taal of ["nl", "en"] as const) expect(vul(vertaal(taal, "beeld.inzetFlappenWand"), { actie: "de schotten", gastheer: "de bak", w: "39,6" }).split(/\s+/).length).toBeLessThanOrEqual(15);
+  });
+  it("H11.2 (V755): een schot dat hoger is dan lang, heeft vier flappen van 8 haaks op zijn einden; geen omslag op het schot", () => {
+    const zet = m.stappen.flatMap((s) => s.beelden).find((x) => x.zin.sleutel === "beeld.inzetFlappenWand")!;
+    expect(zet.papier.filter((p) => p.rol === "flap" || p.actie)).toHaveLength(4);
+    const zinnen = m.stappen.find((s) => /^schotten/.test(s.id))!.beelden.map((b) => b.zin.sleutel);
+    expect(zinnen).toEqual(["beeld.velLijm", "beeld.plaatOpVel", "beeld.vouwOverRand", "beeld.flappenPlat"]);
+  });
+  it("bij de Vakkenbak staan de schotten in het midden: de zin blijft zonder maat", () => {
+    expect(model("o1").stappen.flatMap((s) => s.beelden).map((b) => b.zin.sleutel)).toContain("beeld.inzetFlappen");
   });
 });
