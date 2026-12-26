@@ -10,6 +10,7 @@ import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templat
 import type { Vec3 } from "../src/boxbuilder/kern/ruimte";
 import { PIJL, VOUW, vouwStraal, vouwSvg } from "../src/boxbuilder/teken/beeld";
 import { TREKKER } from "../src/boxbuilder/kern/templates/d7-middenklep";
+import { schaal } from "./helpers/composities";
 import type { TemplateId } from "../src/boxbuilder/kern/ontwerp";
 
 const model = (id: TemplateId, preset?: string): Beeldmodel => {
@@ -129,5 +130,27 @@ describe("HZ2: veelhoek (Veelhoekbak) herzien", () => {
   it("TS3b (V751): noemt de zin B1–B8, dan heeft elke wand in het beeld zijn nummer", () => {
     const b = m.stappen.flatMap((s) => s.beelden).find((x) => Object.values(x.zin.waarden ?? {}).includes("B1–B8"))!;
     expect(b.delen.filter((d) => d.code?.startsWith("B")).map((d) => d.code).sort()).toEqual(["B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8"]);
+  });
+});
+
+/** De binnenkant van de lange wand achter (B1) en voor (B2). */
+const w1 = (b: { max: Vec3 }) => b.max[2];
+const w2 = (b: { min: Vec3 }) => b.min[2];
+describe("HZ2: o2 (Scharnierdoos) herzien", () => {
+  it("de template staat in de lijst; karton, papier en meldingen zijn gelijk aan die van de oude kaart", () => laag1Gelijk("o2"));
+  it("BC19 (V753): in de maat groot ligt het binnenvel tegen de vier wanden, niet om de rand van de bodem", () => {
+    const o = schaal(nieuwOntwerpVan("o2", "nl"), 1.3);
+    const s = maakBeeldmodel(o, berekenTemplate(o)).model.stappen.find((x) => /bak\.binnen$/.test(x.id))!;
+    const [A, B1, B2] = ["A", "B1", "B2"].map((id) => s.beelden.at(-1)!.delen.map((d) => d.vol ?? d.blok).find((b) => b.id === id)!);
+    const papier = s.beelden.flatMap((b) => b.papier).filter((p) => p.id.startsWith("P2:") && p.doel);
+    // tegen elke lange wand een paneel dat rechtop staat, van de bodem af omhoog
+    for (const [w, k] of [[B1!, w1(B1!)], [B2!, w2(B2!)]] as const) {
+      const op = papier.filter((p) => p.punten.every((q) => Math.abs(q[2] - k) < 0.3));
+      expect(op.length, w.id).toBeGreaterThan(0);
+      expect(Math.max(...op.flatMap((p) => p.punten.map((q) => q[1])))).toBeGreaterThan(A!.max[1] + 10);
+    }
+    // de zinnen zijn die van de maat standaard: eerst de lange wand, dan de flap, dan de korte wand
+    const zinnen = (z: typeof s) => z.beelden.map((b) => [b.zin.sleutel, b.zin.sleutels?.rol ?? ""]);
+    expect(zinnen(s)).toEqual(zinnen(model("o2").stappen.find((x) => /bak\.binnen$/.test(x.id))!));
   });
 });

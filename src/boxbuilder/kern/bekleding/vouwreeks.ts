@@ -1132,6 +1132,10 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
         // H17.7 (STOP 2): een omslag die haaks op een ander vlak van karton ligt (de wanden van een helft: op de
         // driehoeken), gaat daarop en niet om de rand naar binnen
         if (soort === "polygoon" && best !== haaks && Math.abs(Math.abs(haaks.hoek) - Math.PI / 2) < 1e-6 && haaks.score < best.score + 1.5) best = haaks;
+        // H5, H15.3, BC19 (0.9.7, stap C2; V753): een arm van een binnenkruis die haaks tegen een wand past (binnen 0,5), gaat
+        // tegen die wand en niet 180° om de rand van de bodem: daar staat de wand. Door de afronding is het vel 0,1 smaller dan
+        // de bak; de onderkant van de bodem scoorde dan beter dan de wand (O2 × 1,3: "Druk de omslag aan", een vel onder de bak)
+        if (soort === "binnen" && u.naam === "binnenkruis" && id === basis.id && best !== haaks && Math.abs(Math.abs(haaks.hoek) - Math.PI / 2) < 1e-6 && haaks.score < 0.5) best = haaks;
       }
       totaal += best.score;
       // (een stuk met een rand op de contour van het vel is omslag, ook het stukje van 3 mm boven een spleet: het hoort

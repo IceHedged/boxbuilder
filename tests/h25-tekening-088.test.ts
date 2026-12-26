@@ -27,7 +27,7 @@ describe("HS22 (V209, K8): het symbool \"controleer\"", () => {
     const svg = symboolSvg("controleer", 0, 0, 6, { actie: KLEUR.actie, lijm: KLEUR.lijm });
     expect(svg).toContain('data-symbool="controleer"');
     expect(svg).toContain("<circle");
-    expect(NL["symbool.controleer"]).toBe("Proef: controleer of het past, loopt, draait of aantrekt");
+    expect(NL["symbool.controleer"]).toBe("Proef: past, loopt, draait of trekt het aan?");
     expect(EN["symbool.controleer"]).toBe("Test: check that it fits, runs, turns or attracts");
     expect(SYMBOLEN).not.toContain("controleer");
     expect(SYMBOLEN_EXTRA).toContain("controleer");

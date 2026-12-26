@@ -6,5 +6,5 @@
  * de oude templates erbij, één per commit en van klein naar groot (HZ2), elk als haar tellende fouten 0 zijn.
  * Eigen bestand (geen afhankelijkheden), zodat de kartonindeling het kan lezen zonder de recepten.
  */
-export const HERZIEN: readonly string[] = ["modulair", "magneetdoos", "o3a", "d3", "d7", "veelhoek"];
+export const HERZIEN: readonly string[] = ["modulair", "magneetdoos", "o3a", "d3", "d7", "veelhoek", "o2"];
 export const herzien = (r: { template: string }): boolean => HERZIEN.includes(r.template);
