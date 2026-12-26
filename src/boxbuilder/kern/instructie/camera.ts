@@ -160,6 +160,13 @@ function snijPapierMee(b: Beeld): void {
   const gesneden = b.delen.filter((d) => d.doorsnede && d.vol);
   if (gesneden.length === 0) return;
   if (!heelPapier.has(b)) heelPapier.set(b, b.papier);
+  // KH5a, BC19 (0.9.7, stap C2; V756): de snede blijft boven de bodem uit. Bij dik karton (4 mm) kwam een lage wand (3,55) onder
+  // de bovenkant van de bodem (4): het vel van deze stap, dat op de bodem begint, verdween daar helemaal
+  for (const d of gesneden) {
+    const voet = b.papier.filter((p) => p.doel && !p.actie && ligtOp(p.punten, d.vol!)).map((p) => Math.min(...p.punten.map((q) => q[1])));
+    const y = Math.min(...voet);
+    if (voet.length && y >= d.blok.max[1]! - 1e-6 && y < d.blok.max[1]! + 1.5) d.blok = snijAf(d.vol!, y + 1);
+  }
   b.papier = b.papier.flatMap((p) => {
     const d = gesneden.find((x) => ligtOp(p.punten, x.vol!));
     if (!d || p.actie) return [p];
@@ -195,9 +202,9 @@ function rechtBlok(blok: BeeldDeel["blok"]): BeeldDeel["blok"] {
 }
 
 /** KH5a: de wand tot 1/10 van zijn hoogte (ten minste 3 mm). */
-export function snijAf(blok: BeeldDeel["blok"]): BeeldDeel["blok"] {
+export function snijAf(blok: BeeldDeel["blok"], hoogte?: number): BeeldDeel["blok"] {
   const h = blok.max[1] - blok.min[1];
-  const y1 = blok.min[1] + Math.max(3, h / 10);
+  const y1 = hoogte ?? blok.min[1] + Math.max(3, h / 10);
   // GP3 (stap M, MT12): een staande wand als prisma (de korte wand met de duimuitsparing): het profiel afgeknipt
   if (blok.prisma && blok.prisma.as !== 1) {
     const i = blok.prisma.as === 0 ? 0 : 1;
@@ -469,8 +476,11 @@ function snijTotZicht(b: Beeld, overal = false, gedraaid = false): void {
       if (z > nu + 0.01 && (!beste || z > beste.zicht)) beste = { d, zicht: z };
     }
     if (!beste) break;
-    beste.d.vol = beste.d.blok;
-    beste.d.blok = snijAf(recht(beste.d.blok));
+    // (V756, 0.9.7, stap C2: ook `vol` zonder `vorm`: anders vindt `snijPapierMee` het papier op een gedraaide wand niet, en
+    // hing de omslag van de voorwand van O5 boven de snede in de lucht)
+    const heel = recht(beste.d.blok);
+    beste.d.vol = heel;
+    beste.d.blok = snijAf(heel);
     beste.d.doorsnede = true;
     beste.d.geest = false;
     gesneden = true;
