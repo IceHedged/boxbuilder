@@ -120,10 +120,11 @@ describe("V604: de aftekentekening van de draaipunten", () => {
 });
 
 describe("V603: de splitpennen", () => {
-  it("ZN3: acht op de doos en acht op de bakken, onder Hulpmiddelen; geen lijm en geen droogtijd", () => {
+  it("ZN3: acht op de doos en acht op de bakken, onder Onderdelen (V702); geen lijm en geen droogtijd", () => {
     for (const id of ["samen.armenOpDoos", "samen.bakkenOpArmen"]) {
       const s = model.model.stappen.find((x) => x.id === id)!;
-      expect(s.nodig.hulp.map((h) => zin(h)), id).toEqual(["8 splitpennen 4 × 15"]);
+      expect(s.nodig.onderdelen!.map((h) => zin(h)), id).toEqual(["8 splitpennen 4 × 15"]);
+      expect(s.nodig.hulp, id).toEqual([]);
       expect(V.stappen.find((x) => x.id === id)!.drogen, id).toBeUndefined();
     }
   });

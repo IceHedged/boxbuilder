@@ -1024,21 +1024,22 @@ describe("HT7 (stap E): de kolom NODIG en de zin over de tafel", () => {
     expect(svg).toMatch(/ h10 M/);
   });
 
-  it("G22: een oude kaart houdt 1:5 en de hoogte van ten hoogste 14 mm", () => {
+  // 0.9.7, stap C1 (V703; O-9, PH-092-10): HT7 a geldt voor elke kaart. (Deze test hield het oude beeld vast: 1:5, de
+  // hoogte afgekapt op 14 mm, en geen tekeningetjes bij 9 delen.)
+  it("V703: ook een oude kaart: één schaal en de ware verhouding; past de kolom niet, dan de volgende schaal", () => {
     const m = modelVan("kraagdoos");
-    // 0.9.7, stap C1 (O-097-2; V657, V690): de stap "karton" noemt nu 9 delen (de binnenbodem BB erbij); met de
-    // tekeningetjes past de kolom dan niet meer op de pagina en LY2 laat ze weg (alleen de tekst, geen schaalbalk).
-    // De controle van G22 loopt daarom op de eerste stap waar de tekeningetjes passen (de bak: A, B, C en BB).
-    // (Deze test nam de eerste stap met karton; dat was de stap "karton" met 8 delen.)
     const alle = m.stappen.find((s) => s.nodig.karton.length > 0)!;
     expect(alle.nodig.karton.map((k) => k.code)).toEqual(["A", "B", "C", "D", "E", "F", "G", "H", "BB"]);
     const tekst = nodigKolom({ model: m, stap: alle, template: m.template }, teksten("nl")).join("\n");
     expect(tekst).toContain(">BB Binnenbodem 1× 111 × 71<");
-    expect(tekst).not.toContain("1:5");
+    // (de langste plaat, 116,5, past op 1:5, maar negen platen onder elkaar niet: 1:10)
+    expect(nodigSchaal(alle.nodig.karton.map((k) => k.maat.split(" × ").map((v) => Number(v.replace(",", "."))) as [number, number]))).toBe(5);
+    expect(tekst).toContain(">100 mm · 1:10<");
+    expect(silhouetten(tekst).slice(0, 3)).toEqual([["A", 11.2, 7.2], ["B", 11.6, 6.8], ["C", 7.2, 6.8]]);
     const stap = m.stappen.find((s) => s.nodig.karton.length > 0 && s.nodig.karton.length < 9)!;
     expect(stap.nodig.karton.map((k) => k.code)).toEqual(["A", "B", "C", "BB"]);
     const svg = nodigKolom({ model: m, stap, template: m.template }, teksten("nl")).join("\n");
-    expect(svg).not.toContain("data-silhouet");
+    expect(silhouetten(svg)[0]).toEqual(["A", 22.4, 14.4]);
     expect(svg).toContain(">50 mm · 1:5<");
   });
 

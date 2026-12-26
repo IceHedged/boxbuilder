@@ -653,7 +653,8 @@ describe("PN3 (handleiding): het recept van pen en lus op de Magneetdoos", () =>
 
 describe("MF3 (handleiding): het recept van de magneetfolie", () => {
   const stap = (s: Sluiting) => modelVan(s).model.stappen.find((x) => x.id === "bak.magneet")!;
-  const hulp = (s: Sluiting) => stap(s).nodig.hulp.map((h) => zinTekst(nl, h));
+  // (V702, 0.9.7: de magneetfolie staat onder Onderdelen)
+  const hulp = (s: Sluiting) => [...(stap(s).nodig.onderdelen ?? []), ...stap(s).nodig.hulp].map((h) => zinTekst(nl, h));
 
   it("onder het papier: 5 beelden (de stap magneten heeft er 7); de kop is 'Bak: magneetfolie'", () => {
     expect(modelVan(FOLIE).fouten).toEqual([]);

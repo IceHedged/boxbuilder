@@ -220,9 +220,10 @@ describe("V636 (6), G-6: 'Nodig' bij drogen zonder gewicht", () => {
 describe("V636 (7), G-7: 'Nodig' bij de linnen stroken van de ladetoren", () => {
   it("een regel per maat: de buitenstroken 22 × 130 en de binnenstroken 20 × 130, elk met haar naden", () => {
     const s = toren.model.stappen.find((x) => x.id === "samen.rompenOpMidden")!;
-    expect(s.nodig.papier.filter((p) => p.linnen).map((p) => [p.codes.join(", "), p.maat])).toEqual([
-      ["B L–NC L, B R–NC R", "22 × 130"],
-      ["C L–NC L, C R–NC R", "20 × 130"],
+    expect(s.nodig.papier.filter((p) => p.linnen).map((p) => [p.codes.join(", "), p.strook!.join(", "), p.maat])).toEqual([
+      // V701 (0.9.7, O-096-91): de codes van het snijvel erbij
+      ["P48, P49", "B L–NC L, B R–NC R", "22 × 130"],
+      ["P50, P51", "C L–NC L, C R–NC R", "20 × 130"],
     ]);
   });
 });

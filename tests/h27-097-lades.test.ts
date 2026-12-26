@@ -93,13 +93,13 @@ describe("O-096-44, V663: de snede voor een lus en een lusje is de breedte van h
 });
 
 describe("O-096-51: 'Nodig' van de stap met het lusje noemt het band en het mes", () => {
-  const nodig = (m: Beeldmodel, id: RegExp) => m.stappen.filter((s) => id.test(s.id)).map((s) => s.nodig.hulp.filter((h) => /hulp\.(lusje|mes)$/.test(h.sleutel)).map((h) => [h.sleutel, h.waarden?.maat]));
+  const nodig = (m: Beeldmodel, id: RegExp) => m.stappen.filter((s) => id.test(s.id)).map((s) => [...(s.nodig.onderdelen ?? []), ...s.nodig.hulp].filter((h) => /hulp\.(lusje|mes)$/.test(h.sleutel)).map((h) => [h.sleutel, h.waarden?.maat]));
   it("een oude kaart (O4): het band 80 × 6 uit de stuklijst (LT5) en het mes voor de snede", () => {
     expect(nodig(o4.model, /^lade\.lusje$/)).toEqual([[["hulp.lusje", "80 × 6"], ["hulp.mes", undefined]]]);
     expect(o4.r.band!.find((b) => b.code === "lusje")).toMatchObject({ lengte: 80, breedte: 6 });
   });
   it("een stap zonder lusje van een lade noemt het band niet (de sluiting, het bekleden)", () => {
-    for (const s of o4.model.stappen.filter((x) => !/\.lusje$/.test(x.id))) expect(s.nodig.hulp.map((h) => h.sleutel), s.id).not.toContain("hulp.lusje");
+    for (const s of o4.model.stappen.filter((x) => !/\.lusje$/.test(x.id))) expect([...(s.nodig.onderdelen ?? []), ...s.nodig.hulp].map((h) => h.sleutel), s.id).not.toContain("hulp.lusje");
     // een lade met een halve maan heeft geen lusje en geen stap ervoor
     expect(maan.model.stappen.filter((s) => /\.lusje$/.test(s.id))).toEqual([]);
   });

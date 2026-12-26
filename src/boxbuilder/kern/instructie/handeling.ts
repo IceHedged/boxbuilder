@@ -2,6 +2,7 @@
 // (JSON-baar, AR5): de tekening (teken/beeld.ts) en de beeldcontrole (controle.ts) lezen hetzelfde beeldmodel.
 // Geen DOM.
 import { HERZIEN_085 } from "../herzien";
+import type { Gat, Punt2 } from "../bouwstenen/karton";
 import type { Blok3D, Vec3 } from "../ruimte";
 import type { Kijk } from "../zicht";
 
@@ -525,9 +526,12 @@ export interface Beeld {
 /** LY2: wat de lezer nodig heeft (de kolom "Nodig"). */
 export interface Nodig {
   /** `dikte` (H27.23, DI4, V314; blinde lezer 0.9.2, G-1): alleen bij een deel met een eigen dikte (niet t). */
-  karton: { code: string; naam: Tekst; aantal: number; maat: string; dikte?: number }[];
+  karton: { code: string; naam: Tekst; aantal: number; maat: string; dikte?: number; vorm?: Punt2[]; gaten?: Gat[] }[]; // `vorm`, `gaten` (V703): het silhouet is de ware vorm
   /** MD22 (bouwplan 0.8.7): `vouwkarton`: het vel van een inzet (kop "Vouwkarton" in plaats van "Papier en linnen"). */
-  papier: { naam: string; kleur: string; codes: string[]; linnen?: boolean; maat?: string; vouwkarton?: true }[];
+  papier: { naam: string; kleur: string; codes: string[]; linnen?: boolean; maat?: string; vouwkarton?: true; /** V701: de naam van een scharnierstrook zoals in de zin ("C L–NC L"), bij de codes van het snijvel. */ strook?: string[] }[];
+  /** V702 (0.9.7, O-096-78): wat in deze stap in de doos komt en geen karton of papier is: pen, lipje, band, lint, splitpennen, voetjes, vulling, magneten, folie, knop, kraftpapier. */
+  onderdelen?: Tekst[];
+  /** Het gereedschap (V702: uit de tekens van de beelden). */
   hulp: Tekst[];
   drogen?: Tekst;
   /** H27.31, LO1, V599 (0.9.6): karton snijden met elk deel één keer op de tafel: past de lijst niet op de bladzijde, dan zonder namen. */

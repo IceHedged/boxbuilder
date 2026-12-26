@@ -67,7 +67,9 @@ describe("V618: de handleiding van de ladetoren", () => {
 
   it("H13, LO1: Nodig noemt pen, lipje, band met lengte, mes en potlood; Let op noemt de romp, de onderkant en de rand", () => {
     const s = x.model.stappen.find((y) => y.beelden.some((b) => b.zin.sleutel === "beeld.snedenLinks"))!;
-    expect(zinnen(s.nodig.hulp)).toEqual(expect.arrayContaining(["2× pen 30 × 7", "2× lipje 71 × 8 (linnen band)", "2× linnen band 52 × 6 (lus)", nl["hulp.mes"], nl["hulp.meetlat"]]));
+    // V702 (0.9.7): pen, lipje en band onder Onderdelen; het lipje met zijn vrije deel en zijn lijmvlak (S4)
+    expect(zinnen(s.nodig.onderdelen)).toEqual(["2× pen 30 × 7", "2× lipje 71 × 8 (linnen band): 46 vrij, 25 op de plaat", "2× linnen band 52 × 6 (lus)"]);
+    expect(zinnen(s.nodig.hulp)).toEqual(expect.arrayContaining([nl["hulp.mes"], nl["hulp.meetlat"]]));
     const op = zinnen(s.nodig.notities).join(" ");
     expect(op).toContain("pen op C van de rechter romp, lus op C van de linker romp");
     expect(op).toContain("vanaf de onderkant: 30, 104 mm");
@@ -102,7 +104,8 @@ describe("V619: de voetjes (SI2) en de splitpennen (ZN3)", () => {
     const { r, model } = maak(SIERDOZEN["bak met blokjes"]!());
     expect(r.hulpmiddelen).toContainEqual({ code: "mal", lengte: 60, breedte: 10, aantal: 1 });
     const s = stap(model, /voetjesPlakken/);
-    expect(zinnen(s.nodig.hulp)).toEqual(expect.arrayContaining(["4 voetjes VJ (blokjes)", nl["hulp.meetlat"]]));
+    expect(zinnen(s.nodig.onderdelen)).toEqual(["4 voetjes VJ (blokjes)"]); // V702 (0.9.7)
+    expect(zinnen(s.nodig.hulp)).toContain(nl["hulp.meetlat"]);
     // (van boven vallen de voetjes achter de wanden: de zin bij het terugdraaien zegt waar zij zijn)
     expect(zinnen([s.beelden.at(-1)!.zin])[0]).toContain("uit het zicht");
     expect(zinnen([s.beelden[1]!.zin])[0]).toMatch(/mal vier plekken op .*, 10 mm uit beide randen; lijm/);

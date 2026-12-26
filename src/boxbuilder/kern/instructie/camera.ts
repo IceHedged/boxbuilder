@@ -315,7 +315,7 @@ export function maakGeesten(b: Beeld, raster = 90, doorsnede = false): void {
 
 /** LY2 (W10, STOP 2): niets nodig (Klaar): de kolom "Nodig" staat niet op de pagina. */
 export function nodigLeeg(n: Nodig): boolean {
-  return !n.karton.length && !n.papier.length && !n.hulp.length && !n.drogen && !n.notities?.length && !n.vakdiagram;
+  return !n.karton.length && !n.papier.length && !n.onderdelen?.length && !n.hulp.length && !n.drogen && !n.notities?.length && !n.vakdiagram;
 }
 
 /** SH3c (besluit gebruiker, STOP 2): een kleine loep, 30 mm op papier (was 45 mm), zodat hij naast de tekening past. */
