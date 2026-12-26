@@ -45,6 +45,8 @@ export interface BeeldTeken {
   letter?: boolean;
   /** H25.13 (bouwplan 0.9, ronde 0.9.0): de beeldtaal van de kaarten met `herzien` (HT1–HT7); de 19 oude kaarten niet (G22). */
   herzien?: boolean;
+  /** O-096-96 k (0.9.7, V736): een voorbeeld in de legenda heeft geen rij symbolen (het oog van een geest). */
+  zonderSymbolen?: boolean;
   /** LY1: een kleine tekening (locator, legenda): geen kubus, symbolen, tafeltekst; de schaal past in het kader. */
   klein?: boolean;
   /**
@@ -1839,7 +1841,7 @@ function opzijVan(m: BeeldMaat): Vec3 | undefined {
 }
 
 /** BT11: de oriëntatiekubus (6 mm): V = voor, B = boven; na omdraaien ligt B onder (gestreept). */
-function kubusSvg(b: Beeld, x: number, y: number, vak?: Vak[]): string {
+function kubusSvg(b: Beeld, x: number, y: number, vak?: Vak[], herzien = false): string {
   const m = KIJK_MAT[b.camera];
   const z = 9 / 1.9; // H25.8: groot genoeg voor letters van 2,8 mm
   // HS6, J-9 (bouwplan 0.8.7): staat de doos gedraaid in het beeld (de bodem A heeft een matrix), dan draait de kubus mee:
@@ -1874,7 +1876,7 @@ function kubusSvg(b: Beeld, x: number, y: number, vak?: Vak[]): string {
   const uit: string[] = [];
   const achter: string[] = [];
   const zichtbaar: P2[] = [];
-  const verborgen: { q: P2[]; label: string }[] = [];
+  const verborgen: { q: P2[]; label: string; streep: string }[] = [];
   const midden = (q: P2[]) => ({ x: q.reduce((t, p) => t + p.x, 0) / q.length, y: q.reduce((t, p) => t + p.y, 0) / q.length });
   for (const s of zijden) {
     const sn = s.n;
@@ -1884,14 +1886,25 @@ function kubusSvg(b: Beeld, x: number, y: number, vak?: Vak[]): string {
     const label = s.naam === bNaam ? "B" : s.naam === "voor" ? "V" : "";
     if (zicht) uit.push(`<path d="${pad(q)}" fill="${label ? "#ffffff" : "#eeeeee"}" stroke="#555" stroke-width="0.15"/>`);
     // W10 (STOP 2): een verborgen zijde (V van achter gezien) staat gestippeld bovenop, anders dekken de zichtbare vlakken hem
-    else if (label) achter.push(`<path d="${pad(q)}" fill="none" stroke="#888" stroke-width="0.12" stroke-dasharray="0.5 0.4"/>`);
+    const streep = zicht || !label ? "" : `<path d="${pad(q)}" fill="none" stroke="#888" stroke-width="0.12" stroke-dasharray="0.5 0.4"/>`;
+    if (streep && !herzien) achter.push(streep);
     if (label && zicht) {
       uit.push(tekstMidden(q, label, TEKST_MIN, "#222", true));
       zichtbaar.push(midden(q));
-    } else if (label) verborgen.push({ q, label });
+    } else if (label) verborgen.push({ q, label, streep });
   }
   // een verborgen letter alleen als hij niet over een zichtbare letter valt (de kubus na omdraaien: B onder, V voor)
-  for (const v of verborgen) if (zichtbaar.every((c) => Math.hypot(c.x - midden(v.q).x, c.y - midden(v.q).y) > TEKST_MIN * 1.2)) achter.push(tekstMidden(v.q, v.label, TEKST_MIN, "#888", true));
+  const vrij = verborgen.filter((v) => zichtbaar.every((c) => Math.hypot(c.x - midden(v.q).x, c.y - midden(v.q).y) > TEKST_MIN * 1.2));
+  if (herzien) {
+    // PH-092 (kubus) (0.9.7, stap C1; V737): de streepjes van een verborgen zijde staan er alleen met haar letter ("Geen V of
+    // B: die zijde ligt onder of achter", de legenda) en liggen onder elke letter; een verborgen letter is donkerder en heeft
+    // een rand in de kleur van de kubus, zodat geen lijn door een letter loopt
+    achter.push(...vrij.map((v) => v.streep));
+    for (const v of vrij) {
+      const t = tekstMidden(v.q, v.label, TEKST_MIN, "#555", true);
+      achter.push(t.replace('fill="#555"', 'fill="#eeeeee" stroke="#eeeeee" stroke-width="0.9" stroke-linejoin="round"'), t);
+    }
+  } else for (const v of vrij) achter.push(tekstMidden(v.q, v.label, TEKST_MIN, "#888", true));
   return `<g data-kubus="${b.omgedraaid ? "omgedraaid" : "boven"}"${r ? ' data-kubus-draai="1"' : ""}>${uit.join("")}${achter.join("")}</g>`;
 }
 
@@ -1979,9 +1992,9 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
   }
   for (const c of pijlNummers) hind.push({ soort: "nummer", cirkel: { x: c.x, y: c.y, r: c.r }, vak: { x0: c.x - c.r, x1: c.x + c.r, y0: c.y - c.r, y1: c.y + c.r } });
   const symbolen = [...b.symbolen];
-  if ((b.delen.some((d) => d.geest) || b.papier.some((p) => p.geest)) && !symbolen.some((x) => x.soort === "geest")) symbolen.push({ soort: "geest" });
+  if (!t.zonderSymbolen && (b.delen.some((d) => d.geest) || b.papier.some((p) => p.geest)) && !symbolen.some((x) => x.soort === "geest")) symbolen.push({ soort: "geest" });
   const kubusVak: Vak[] = [];
-  const kubus = t.klein ? "" : kubusSvg(b, k.x + 1.5, k.y + k.h - 11, kubusVak);
+  const kubus = t.klein ? "" : kubusSvg(b, k.x + 1.5, k.y + k.h - 11, kubusVak, !!t.herzien);
   if (!t.klein) {
     if (t.letter !== false) hind.push({ soort: "letter", vak: { x0: k.x + 1.5, x1: k.x + 1.5 + b.id.length * 4 * 0.6, y0: k.y + 1.8, y1: k.y + 5.4 } });
     symboolPlaatsen(symbolen, k, t).forEach((p) => hind.push({ soort: "symbool", vak: p.vak }));
@@ -2458,7 +2471,9 @@ function loepSvg(b: Beeld, frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec
       const w = plaatsen.find(past);
       if (w) {
         const naar = { x: ms.x + (w.x - ms.x) * 0.25, y: ms.y + (w.y - ms.y) * 0.25 };
-        maten.push(`<path d="M${n3(w.x)} ${n3(w.y)} L${n3(naar.x)} ${n3(naar.y)}" stroke="#555" stroke-width="0.15" fill="none" data-naamlijn="1"/>`);
+        // PH-3 (0.9.7, stap C1; V738): de lijn begint 0,5 mm buiten het woord, niet onder een letter
+        const begin = lijnUitVak({ x0: w.x - half.b - 0.3, x1: w.x + half.b + 0.3, y0: w.y - half.h - 0.3, y1: w.y + half.h + 0.3 }, naar) ?? w;
+        maten.push(`<path d="M${n3(begin.x)} ${n3(begin.y)} L${n3(naar.x)} ${n3(naar.y)}" stroke="#555" stroke-width="0.15" fill="none" data-naamlijn="1"/>`);
         maten.push(tekstOp(w, naam, TEKST_MIN, "#3a3a3a", true).replace("<text ", `<text data-naam="${esc(naam)}" `));
       }
     }

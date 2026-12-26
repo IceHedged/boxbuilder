@@ -784,7 +784,10 @@ export function tekenAftekening(a0: Aftekening, t: AftekenTeksten, papierKleur: 
 
   // H6: legenda bovenaan (lijnsoorten en papiersoort).
   let lx = 10;
-  for (const [naam, soort] of t.legenda) {
+  // O-096-78 (0.9.7, stap C1; V740): de legenda van een vel (`vrijVel`, de kaarten met `herzien`) noemt alleen de lijnen die op dit vel staan
+  // (een vouwlijn die helemaal onder "na drogen snijden" ligt, is niet getekend: V730)
+  const staatErop = { snij: true, papier: true, vouw: a.delen.some((d) => vouwlijnenVrij(d).length), naDrogen: a.delen.some((d) => d.naDrogenSnijden.length) };
+  for (const [naam, soort] of t.legenda.filter(([, x]) => !t.vrijVel || staatErop[x])) {
     const y = 19;
     if (soort === "snij") uit.push(`<line x1="${lx}" y1="${y}" x2="${lx + 8}" y2="${y}" stroke="${STIJL.snij.kleur}" stroke-width="0.5"/>`);
     if (soort === "vouw") uit.push(`<line x1="${lx}" y1="${y}" x2="${lx + 8}" y2="${y}" stroke="${STIJL.vouw.kleur}" stroke-width="0.25" stroke-dasharray="${STIJL.vouw.streep}"/>`);

@@ -23,6 +23,15 @@ Elke schets toont links "nu" en rechts "straks (voorstel)", met onderaan de vraa
 | 10 | `snede-lus` | O-096-44: de zin en het beeld zeggen een snede van 6; S5 zegt lusbreedte + 1 = 7; het band blijft 6 breed | Bevestigen: a) 7 in de zin en het beeld, het band blijft 6, of b) ook het band 7 (de stuklijst verandert)? | `groep-m-papier.md`, punt 11 |
 | 11 | `kraagdoos-binnenbodem` | INV3: de kartonnen binnenbodem van de Kraagdoos staat in 3D maar niet in de stuklijst | Akkoord met één regel erbij in de stuklijst (111 × 71 bij de standaardmaat)? | `herzien-per-kaart.md`, 3.1 |
 
+## Schetsen voor STOP 2 (stap C1, mechanisme T3)
+
+Gemaakt met `scripts/schets-097-t3.py`; de PNG's met `scripts/svg-naar-png.cjs` (SCHAAL=1). Een nieuwe regel in de legenda of een nieuw teken komt er pas na akkoord (W17).
+
+| Schets | Punt | Vraag voor de gebruiker | Bron |
+|---|---|---|---|
+| `legenda-regels` | O-095-17, O-095-18, O-095-24, PH-092-2 (kleur), PH-092-11, PH-15 en blinde lezer 0.9.3 nr. 3 en 4: elf regels (nl en en), alleen als het teken in de handleiding of op het vel staat | a) Alle regels (voorstel), b) alleen de regels die je noemt, of c) geen? | `docs/status/0.9.7-omzetten.md`, groep T, T3 |
+| `kantelpijl` | O-096-79: de pijl van 90° zegt niet om welke rand een deel kantelt en naar welke kant | a) De rand dik en de stand erna gestreept (voorstel), b) alleen de rand, of c) een zin die de rand noemt? | `docs/0.9.6/blinde-lezer.md:125` |
+
 ## Wat de schetsen niet tonen
 
 - De matrixaantallen in de voetregels zijn schattingen uit de rapporten, niet geteld.

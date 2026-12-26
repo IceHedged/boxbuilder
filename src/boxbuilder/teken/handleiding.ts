@@ -346,7 +346,9 @@ export function voorbladTemplate(
     const s = r.sluiting;
     // S5a, V618 (0.9.6): bij een naad (toren, ladetoren) ook de lengte van het band voor de lus
     const band = lusBandVan(r);
-    overig.push(`${tk.t(band === undefined ? "sluiting.delen" : "sluiting.delenBand", { pen: `${g(s.pen.lengte)} × ${g(s.pen.breedte)}`, lipje: `${g(s.lipje.lengte)} × ${g(s.lipje.breedte)}`, lus: band === undefined ? g(s.lus.breedte) : `${g(band)} × ${g(s.lus.breedte)}` })} (${s.posities.length}×)`);
+    // PH-14 (0.9.7, stap C1; V741): geen punt vóór "(2×)"
+    const delen = tk.t(band === undefined ? "sluiting.delen" : "sluiting.delenBand", { pen: `${g(s.pen.lengte)} × ${g(s.pen.breedte)}`, lipje: `${g(s.lipje.lengte)} × ${g(s.lipje.breedte)}`, lus: band === undefined ? g(s.lus.breedte) : `${g(band)} × ${g(s.lus.breedte)}` }).replace(/\.$/, "");
+    overig.push(`${delen} (${s.posities.length}×)`);
   }
   // LT5, M5: band en lint
   if (r.band?.length) overig.push(`${tk.t("resultaat.band")}:`);

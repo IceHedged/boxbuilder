@@ -873,6 +873,9 @@ export function pasCameraToe(m: Beeldmodel): void {
       if (!nxt.symbolen.some((x) => x.soort === "meetNa")) nxt.symbolen.push({ soort: "meetNa" });
     });
   }
+  // O-095-14 (0.9.7, stap C1; V739; H25.2.3, H6: "de verwachte maat met het icoon"): het teken "meet na" staat alleen in een
+  // beeld met een maat; "Schuif de lade helemaal in" heeft er geen
+  for (const s of m.stappen) for (const b of s.beelden) if (!b.maten.length) b.symbolen = b.symbolen.filter((x) => x.soort !== "meetNa");
   // HT1 (bouwplan 0.9, ronde 0.9.0; G22: alleen de kaarten met `herzien`): een plaat met een gat onder een vel dat
   // nog niet is ingesneden, is één vlak
   if (HERZIEN_085.includes(m.template)) for (const s of m.stappen) for (const b of s.beelden) plaatOnderVel(b);
