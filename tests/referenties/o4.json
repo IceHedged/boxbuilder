@@ -1055,7 +1055,7 @@
     {
      "id": "9a",
      "soort": "snijden",
-     "zin": "Snijd 4 sneden van 7 mm in K0: 39,5 van opzij, 10 mm uit elkaar.",
+     "zin": "Snijd 4 sneden (7 mm) in K0: midden 39,5 van elk eind, 10 ertussen.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1067,10 +1067,23 @@
     },
     {
      "id": "9b",
+     "soort": "omdraaien",
+     "zin": "Draai de kast om.",
+     "camera": {
+      "kijk": "boven-achter-rechts"
+     },
+     "delen": {
+      "actie": ["K1", "K2", "K3", "K0", "K4"],
+      "rest": ["K0-K1.buiten:K0", "K0-K1.buiten:K1", "K1-K2.buiten:K1", "K1-K2.buiten:K2", "K2-K3.buiten:K2", "K2-K3.buiten:K3", "K3-K4.buiten:K3", "K3-K4.buiten:K4", "K0-K1.binnen:K0", "K0-K1.binnen:K1", "K1-K2.binnen:K1", "K1-K2.binnen:K2", "K2-K3.binnen:K2", "K2-K3.binnen:K3", "K3-K4.binnen:K3", "K3-K4.binnen:K4"]
+     }
+    },
+    {
+     "id": "9c",
      "soort": "plaatsen",
      "zin": "Haal de band door de sneden; de lus staat 4 mm hoog.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-achter-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["K1", "K2", "K3", "K4", "K0-K1.buiten:K0", "K0-K1.buiten:K1", "K1-K2.buiten:K1", "K1-K2.buiten:K2", "K2-K3.buiten:K2", "K2-K3.buiten:K3", "K3-K4.buiten:K3", "K3-K4.buiten:K4", "K0-K1.binnen:K0", "K0-K1.binnen:K1", "K1-K2.binnen:K1", "K1-K2.binnen:K2", "K2-K3.binnen:K2", "K2-K3.binnen:K3", "K3-K4.binnen:K3", "K3-K4.binnen:K4"],
@@ -1079,7 +1092,19 @@
      }
     },
     {
-     "id": "9c",
+     "id": "9d",
+     "soort": "omdraaien",
+     "zin": "Draai de kast terug.",
+     "camera": {
+      "kijk": "boven-achter-rechts"
+     },
+     "delen": {
+      "actie": ["K1", "K2", "K3", "K0", "K4", "lus1", "lus1a", "lus1b", "lus2", "lus2a", "lus2b"],
+      "rest": ["K0-K1.buiten:K0", "K0-K1.buiten:K1", "K1-K2.buiten:K1", "K1-K2.buiten:K2", "K2-K3.buiten:K2", "K2-K3.buiten:K3", "K3-K4.buiten:K3", "K3-K4.buiten:K4", "K0-K1.binnen:K0", "K0-K1.binnen:K1", "K1-K2.binnen:K1", "K1-K2.binnen:K2", "K2-K3.binnen:K2", "K2-K3.binnen:K3", "K3-K4.binnen:K3", "K3-K4.binnen:K4"]
+     }
+    },
+    {
+     "id": "9e",
      "soort": "lijmen",
      "zin": "Lijm de uiteinden van de band aan de binnenkant vast en druk aan.",
      "camera": {
@@ -1093,7 +1118,7 @@
      }
     },
     {
-     "id": "9d",
+     "id": "9f",
      "soort": "plaatsen",
      "zin": "Lijm de pen dwars op het lipje, 8,5 mm van het eind.",
      "camera": {
@@ -1105,7 +1130,7 @@
      }
     },
     {
-     "id": "9e",
+     "id": "9g",
      "soort": "plaatsen",
      "zin": "Lijm het lipje met de pen 25 mm op K4; 24,5 mm blijft vrij.",
      "camera": {
@@ -1118,7 +1143,7 @@
      }
     },
     {
-     "id": "9f",
+     "id": "9h",
      "soort": "controleren",
      "zin": "Sluit de doos: de lus gaat over de pen.",
      "camera": {
@@ -1419,9 +1444,9 @@
     {
      "id": "14a",
      "soort": "snijden",
-     "zin": "Snijd een snede van 7 mm in LV: 84 van opzij, 21,5 mm van onder.",
+     "zin": "Snijd een snede (7 mm) in LV: midden 84 van opzij, 21,5 van onder.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "rest": ["LB", "LV1", "LZ1", "LZ2"],
@@ -1612,9 +1637,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "f597e27ee2c35627",
+  "hash": "3ec3fb18d84fd0d8",
   "stappen": 17,
-  "beelden": 80,
+  "beelden": 82,
   "fouten": []
  }
 }

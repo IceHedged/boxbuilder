@@ -499,9 +499,9 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A", "B1", "C1", "B2", "C2", "magneet1", "magneet2", "magneet1-stip", "magneet2-stip"],
+      "rest": ["A", "B1", "C1", "B2", "C2", "magneet1", "magneet2"],
       "gastheer": ["K4"],
-      "actie": ["magneet1k", "magneet2k"]
+      "actie": ["magneet1k", "magneet2k", "magneet1k-stip", "magneet2k-stip"]
      }
     },
     {
@@ -1009,7 +1009,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "2539188a1216e250",
+  "hash": "e54861dcb44e9974",
   "stappen": 10,
   "beelden": 48,
   "fouten": []

@@ -992,7 +992,10 @@ export function pasCameraToe(m: Beeldmodel): void {
   // nog niet is ingesneden, is één vlak
   if (HERZIEN.includes(m.template)) for (const s of m.stappen) for (const b of s.beelden) plaatOnderVel(b);
   // SH3: loep bij een actiedeel of een hoofdmaat < 8 mm op papier
-  for (const s of m.stappen) for (const b of s.beelden) zetLoep(b);
+  for (const s of m.stappen) for (const b of s.beelden) {
+    kiesMaten(b);
+    zetLoep(b);
+  }
   // HT2 b (bouwplan 0.9, ronde 0.9.0; G22: alleen de kaarten met `herzien`): de stip in de loep is ten minste 3 mm
   if (HERZIEN.includes(m.template)) for (const s of m.stappen) for (const b of s.beelden) groteStip(b);
 }
@@ -1098,6 +1101,15 @@ export function maatBedekt(b: Beeld, mt: BeeldMaat): boolean {
   return false;
 }
 
+/** V925 (SH3f): de set maten uit `kiesMaten` het dichtst bij de lezer waarvan geen maat achter een deel ligt; anders de dichtste. */
+function kiesMaten(b: Beeld): void {
+  if (!b.kiesMaten?.length) return void delete b.kiesMaten;
+  const diepte = (set: BeeldMaat[]) => Math.max(...set.map((x) => matPunt(KIJK_MAT[b.camera], x.naar).reduce((n, v) => n + v, 0)));
+  const sets = [...b.kiesMaten].sort((x, y) => diepte(y) - diepte(x));
+  b.maten.push(...(sets.find((set) => !set.some((x) => maatBedekt(b, x))) ?? sets[0]!));
+  delete b.kiesMaten;
+}
+
 /** V624: het cirkeltje van de inzet "doorsnede" is 1/6 van de cirkel (15 ÷ 6 = 2,5 mm). */
 const SNEDE_VERGROTING = 6;
 
@@ -1165,6 +1177,7 @@ function bepaalLoep(b: Beeld): void {
   const vh = veelhoekenVan(b).filter((v) => v.actie).map((v) => inCamera(v, b.camera));
   let klein: number | undefined;
   let midden: Vec3 | undefined;
+  let aangewezen = false;
   // wat in de loep moet passen (wereld): de lange zijde van het actiedeel of de maatketting
   let lang = 0;
   let grens = LOEP_MAX;
@@ -1192,10 +1205,13 @@ function bepaalLoep(b: Beeld): void {
       const set = new Set(b.loepDelen);
       const kies = vh.filter((v) => set.has(v.deel));
       if (kies.length) {
+        // V922 (0.9.7, stap G): wijst het beeld de delen én punten aan, dan gaat dat voor de hoofdmaat: de band met zijn sneden, het
+        // hele lipje met zijn twee maten
+        aangewezen = !!b.loepPunten?.length && b.maten.length > 0;
         // B-3 (bouwplan 0.8.7): de punten van `loepPunten` (de lijm waar het deel heen gaat) horen er ook bij
         const extra = b.loepPunten ?? [];
         // (V626: het draaipunt van een splitpen in de kijkruimte, zoals de veelhoeken)
-        const pts = [...kies.flatMap((v) => v.punten), ...(b.draaipunten ? extra.map((p) => matPunt(KIJK_MAT[b.camera], p)) : extra)].map(projecteer);
+        const pts = [...kies.flatMap((v) => v.punten), ...(b.draaipunten || aangewezen ? extra.map((p) => matPunt(KIJK_MAT[b.camera], p)) : extra)].map(projecteer);
         klein = Math.min(Math.max(...pts.map((p) => p.x)) - Math.min(...pts.map((p) => p.x)), Math.max(...pts.map((p) => p.y)) - Math.min(...pts.map((p) => p.y)));
         lang = Math.max(Math.max(...pts.map((p) => p.x)) - Math.min(...pts.map((p) => p.x)), Math.max(...pts.map((p) => p.y)) - Math.min(...pts.map((p) => p.y)));
         const eigen = wereld.filter((v) => set.has(v.deel)).flatMap((v) => v.punten);
@@ -1211,7 +1227,7 @@ function bepaalLoep(b: Beeld): void {
     const ha = Math.max(...alle.map((p) => p.y)) - Math.min(...alle.map((p) => p.y));
     if (klein === undefined && !proef() && Math.min(wa, ha) * s < 8 && Math.max(wa, ha) * s < 30) proef(vh[0]!.deel);
     // SH3e: een actiedeel zonder maat: ten hoogste 4:1 (een grotere vergroting toont één kleur)
-    if (klein !== undefined) grens = 4;
+    if (klein !== undefined) grens = aangewezen ? LOEP_MAX : 4;
   }
   // K-1 (bouwplan 0.8.7, besluit STOP 3): alleen `loepPunten` (een stuk van een smalle lijmstrook): de loep staat op
   // die punten
@@ -1223,7 +1239,7 @@ function bepaalLoep(b: Beeld): void {
     midden = [0, 1, 2].map((i) => (Math.min(...b.loepPunten!.map((p) => p[i]!)) + Math.max(...b.loepPunten!.map((p) => p[i]!))) / 2) as Vec3;
   }
   let ketting: number;
-  if (hoofd && hoofd.waarde * s < 8 && (klein === undefined || hoofd.waarde < klein)) {
+  if (hoofd && !aangewezen && hoofd.waarde * s < 8 && (klein === undefined || hoofd.waarde < klein)) {
     klein = hoofd.waarde;
     // SH3b (BB12): de hoofdmaat is deel van een ketting (maten die op elkaar aansluiten): de loep toont de hele ketting
     // alleen de kleine maten (< 8 mm op papier); een grote maat staat in het beeld zelf (teken/beeld.ts)
@@ -1288,4 +1304,7 @@ function bepaalLoep(b: Beeld): void {
   }
   // SH3c: de loep is 30 mm op papier; in de wereld: straal / (vergroting × schaal)
   b.loep = { midden, straal: LOEP_STRAAL / (vergroting * s), vergroting };
+  // SH3b, V636 (2), V921: een maat van het aangewezen detail die niet heel in de loep past en op papier klein is, staat in het beeld zelf
+  const lp = b.loep;
+  if (aangewezen) for (const x of b.maten) if (!x.tegen && x.waarde * s < 8 && ![x.van, x.naar].every((p) => Math.hypot(p[0] - lp.midden[0], p[1] - lp.midden[1], p[2] - lp.midden[2]) <= lp.straal * 1.05)) x.toon = true;
 }

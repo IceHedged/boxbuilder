@@ -23,7 +23,8 @@ describe("14.2, SU2: sluiting in zes handelingen, maten uit r.sluiting", () => {
     const { r, model, fouten } = maak(id);
     expect(fouten).toEqual([]);
     const s = model.stappen.find((x) => x.id.includes("sluiting"))!;
-    expect(s.beelden.filter((b) => !b.vanAchter).map((b) => b.zin.sleutel)).toEqual([id === "bakkentoren" ? "beeld.snedenPlaatsHelft" : "beeld.snedenPlaats", "beeld.lusDoor", "beeld.lusVast", "beeld.penOpLipje", id === "bakkentoren" ? "beeld.lipjePenHelft" : "beeld.lipjePen", "beeld.sluitProef"]);
+    // V922 (0.9.7, stap G, G-7; KH2, OM1): de kast ligt met de binnenkant boven: zij gaat om voor de band en daarna terug
+    expect(s.beelden.filter((b) => !b.vanAchter).map((b) => b.zin.sleutel)).toEqual([id === "bakkentoren" ? "beeld.snedenPlaatsHelft" : "beeld.snedenPlaats", "beeld.omdraaien", "beeld.lusDoor", "beeld.draaiTerug", "beeld.lusVast", "beeld.penOpLipje", id === "bakkentoren" ? "beeld.lipjePenHelft" : "beeld.lipjePen", "beeld.sluitProef"]);
     // a. sneden als lijnen, met de afstand van de sneden en de lengte van een snede
     expect(s.beelden[0]!.richtlijnen.length).toBe(2 * r.sluiting!.posities.length);
     // O-096-44 (0.9.7, stap C1; V663): de lengte van een snede is de lusbreedte + 1 (S5); de test nam de breedte van het band
@@ -32,10 +33,10 @@ describe("14.2, SU2: sluiting in zes handelingen, maten uit r.sluiting", () => {
     expect(s.beelden[0]!.maten.slice(2).map((m) => [m.naam, m.waarde])).toEqual([["p", Math.round(Math.min(...r.sluiting!.posities) * 10) / 10], ["r", Math.round(snedenTotRand(r)!.sneden[0] * 10) / 10]]);
     expect(r.sluiting!.lus.snedeLengte).toBe(r.sluiting!.lus.breedte + 1);
     // b. de hoogte van de lus
-    expect(s.beelden[1]!.maten.some((m) => m.waarde === r.sluiting!.lus.hoogte)).toBe(true);
+    expect(s.beelden[2]!.maten.some((m) => m.waarde === r.sluiting!.lus.hoogte)).toBe(true);
     // d. de pen op het lipje; e. het lipje met de pen komt op zijn plaats (een beweging met een vrije baan)
-    expect(s.beelden[3]!.beweging).toBeDefined();
-    expect(s.beelden[4]!.beweging).toBeDefined();
+    expect(s.beelden[5]!.beweging).toBeDefined();
+    expect(s.beelden[6]!.beweging).toBeDefined();
   });
 });
 
@@ -182,7 +183,8 @@ describe("SU2g, SU3c, SU3d, SH3h (plan 0.8.1, P7, blinde lezer ronde 4): sneden,
       const m = [0, 1, 2].map((i) => front.max[i]! - front.min[i]!);
       const dun = m.indexOf(Math.min(...m));
       expect(Math.abs(b.beweging!.richting[dun]!), id).toBe(1);
-      expect(b.beweging!.afstand).toBe(15);
+      // V924 (0.9.7, stap G, G-6; V636): 28 voor het front, zodat de snede te zien is (was 15, HM5)
+      expect(b.beweging!.afstand).toBe(28);
     }
   });
   it("SH3h: de proef van de sluiting heeft een loep op één lus met zijn pen", () => {

@@ -757,8 +757,12 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
       });
       // (een strook smaller dan 3 mm op papier: een dunne lijn zonder witte rand, anders verdwijnt de arcering eronder)
       const hoog = (x: P2, y: P2, z: P2) => Math.abs((y.x - x.x) * (z.y - x.y) - (y.y - x.y) * (z.x - x.x)) / Math.max(1e-9, Math.hypot(y.x - x.x, y.y - x.y));
-      const smal = Math.min(...q.map((a, k) => Math.max(...q.map((z) => hoog(a, q[(k + 1) % q.length]!, z))))) < 3;
-      if (wel.length) uit.push(`${smal ? "" : `<path d="${wel.join(" ")}" stroke="#ffffff" stroke-width="1.2" fill="none"/>`}<path d="${wel.join(" ")}" stroke="${t.actie}" stroke-width="${smal ? 0.35 : 0.6}" fill="none" stroke-linecap="round" data-omtrek-lijm="1"/>`);
+      const breed = Math.min(...q.map((a, k) => Math.max(...q.map((z) => hoog(a, q[(k + 1) % q.length]!, z)))));
+      const smal = breed < 3;
+      // (V928, 0.9.7, stap G, blinde lezer G-28: een strook smaller dan 0,8 mm op papier verdween helemaal onder de contour: zij is zelf
+      // een lijn in de kleur van de lijm)
+      if (breed < 0.8 && wel.length) uit.push(`<path d="${wel.join(" ")}" stroke="${t.lijm}" stroke-width="0.6" fill="none" stroke-linecap="round" data-omtrek-lijm="smal"/>`);
+      else if (wel.length) uit.push(`${smal ? "" : `<path d="${wel.join(" ")}" stroke="#ffffff" stroke-width="1.2" fill="none"/>`}<path d="${wel.join(" ")}" stroke="${t.actie}" stroke-width="${smal ? 0.35 : 0.6}" fill="none" stroke-linecap="round" data-omtrek-lijm="1"/>`);
       if (niet.length) uit.push(`<path d="${niet.join(" ")}" stroke="${t.actie}" stroke-width="0.3" stroke-dasharray="0.6 0.5" fill="none" data-omtrek-lijm="achter"/>`);
     }
   }
@@ -1829,7 +1833,7 @@ function pijlSvg(p: BeeldPijl, P: (x: Vec3) => P2, kleur: string, vorm?: P2[][],
  * BT8, BT8a (STOP 1): een maatlijn met hulplijnen en het getal (3 mm hoog). De hulplijnen lopen in het vlak van wat
  * gemeten wordt (`opzij`, in de wereld), dus onder dezelfde hoek als dat vlak in de tekening.
  */
-function maatSvg(m: BeeldMaat, P: (x: Vec3) => P2, midden: P2, t: BeeldTeken, verslag?: BeeldVerslag, vrij?: { hind: BeeldVerslag["hindernissen"]; teksten: Vak[]; lijnen?: { soort: LijnSoort; a: P2; e: P2 }[]; op?: (v: Vak) => boolean; gebied?: Vak; opActie?: (p: P2, q: P2) => boolean }): string {
+function maatSvg(m: BeeldMaat, P: (x: Vec3) => P2, midden: P2, t: BeeldTeken, verslag?: BeeldVerslag, vrij?: { hind: BeeldVerslag["hindernissen"]; teksten: Vak[]; lijnen?: { soort: LijnSoort; a: P2; e: P2 }[]; op?: (v: Vak) => boolean; gebied?: Vak; opActie?: (p: P2, q: P2) => boolean }, loep?: { teksten: Vak[]; past: (v: Vak) => boolean }): string {
   const geo = maatRichting(m, P, midden);
   if (!geo) return "";
   const { a, b, l, u } = geo;
@@ -1851,6 +1855,13 @@ function maatSvg(m: BeeldMaat, P: (x: Vec3) => P2, midden: P2, t: BeeldTeken, ve
   // nergens vrij: in het midden (zoals vóór 0.8.8)
   let T = plek(nrm, 0.5, 2.6);
   let verwijs: [P2, P2] | undefined;
+  // BT8a, HT3 b, V928 (0.9.7, stap G, blinde lezer G-28): in de loep staan de getallen van een rij korte maten om en om: raakt een getal
+  // een getal dat er al staat, dan komt het aan de andere kant van zijn maatlijn, of verder ervan af (3 dekte de 10 af)
+  if (loep) {
+    const plekken = [2.6, -2.6, 6, -6].map((o) => plek(nrm, 0.5, o));
+    T = plekken.find((q) => loep.past(vakVan(q)) && !loep.teksten.some((o) => raakt(vakVan(q), o))) ?? T;
+    loep.teksten.push(vakVan(T));
+  }
   if (vrij) {
     // HT3 a (alleen `herzien`: `vrij.op`): meer plekken langs en naast de maatlijn (na die van 0.8.8)
     const verTot = (n: P2, f: number, o: number) => o + (n === nrm ? 0 : 3) + Math.abs(f - 0.5) * 2;
@@ -2710,7 +2721,8 @@ function loepSvg(b: Beeld, frags: Fragment[], papier: OpPapier, st: Map<string, 
   const Pw = (p: Vec3) => Pk(matPunt(m, p));
   // in de loep alleen de maten van het detail (binnen de loep)
   const binnenL = (x: BeeldMaat) => [x.van, x.naar].every((p) => Math.hypot(p[0] - l.midden[0], p[1] - l.midden[1], p[2] - l.midden[2]) <= l.straal * 1.05);
-  const maten = b.maten.filter((x) => binnenL(x) && !x.toon).map((x) => maatSvg(x, Pw, c, t));
+  const inLoep = t.herzien ? { teksten: [] as Vak[], past: (v: Vak) => [[v.x0, v.y0], [v.x1, v.y0], [v.x1, v.y1], [v.x0, v.y1]].every(([x, y]) => Math.hypot(x! - c.x, y! - c.y) <= r - 0.5) } : undefined;
+  const maten = b.maten.filter((x) => binnenL(x) && !x.toon).map((x) => maatSvg(x, Pw, c, t, undefined, undefined, inLoep));
   // SU1: richtlijnen (sneden) ook in de loep
   for (const r of b.richtlijnen) {
     const a0 = Pw(r.van);
@@ -2725,13 +2737,18 @@ function loepSvg(b: Beeld, frags: Fragment[], papier: OpPapier, st: Map<string, 
   for (const x of (b.vouwen ?? []).filter((y) => vouwInLoep(b, y))) maten.push(vouwSvg(x, Pw, s, t.actie, naarKijker, dekkers));
   // HT2 b (0.9.0; alleen `herzien`): de stip op een magneet in de loep heeft het label "stip" met een korte lijn
   if (t.herzien) {
-    const stip = b.delen.find((d) => d.blok.code === "stip" && !d.geest && Math.hypot(...([0, 1, 2] as const).map((i) => (d.blok.min[i] + d.blok.max[i]) / 2 - l.midden[i])) <= l.straal);
+    // (V920, 0.9.7, stap G, blinde lezer G-2: alleen een stip van het actiedeel: het label stond bij de stip van de andere magneet)
+    const stip = b.delen.find((d) => d.blok.code === "stip" && d.rol === "actie" && !d.geest && Math.hypot(...([0, 1, 2] as const).map((i) => (d.blok.min[i] + d.blok.max[i]) / 2 - l.midden[i])) <= l.straal);
     if (stip) {
       const naam = t.rolLabel("stip");
       const ms = Pw([0, 1, 2].map((i) => (stip.blok.min[i]! + stip.blok.max[i]!) / 2) as Vec3);
       const half = { b: (naam.length * TEKST_MIN * 0.55 + 0.6) / 2, h: TEKST_MIN / 2 };
       const past = (p: P2) => [[-half.b, -half.h], [half.b, -half.h], [half.b, half.h], [-half.b, half.h]].every(([dx, dy]) => Math.hypot(p.x + dx! - c.x, p.y + dy! - c.y) <= r - 0.8);
-      const plaatsen = [[1, -1], [-1, -1], [1, 1], [-1, 1]].flatMap(([dx, dy]) => [6, 5, 4.5].map((a) => ({ x: ms.x + dx! * (a + half.b * 0.5), y: ms.y + dy! * a })));
+      // V920: ligt de stip aan de onderkant (van de lezer af), dan gestreept door de magneet heen (HS6), met het label eronder
+      const pr = stip.blok.prisma;
+      const onder = !!pr && pr.as === 1 && b.delen.some((d) => d.rol === "actie" && d.blok.code !== "stip" && `${d.blok.id}-stip` === stip.blok.id && d.blok.min[1] >= stip.blok.max[1] - 1e-6);
+      if (onder) maten.push(`<path d="${pad(pr.punten.map(([x, z]) => Pw([x, stip.blok.max[1], z])))}" fill="${KLEUR.lijn}" fill-opacity="0.35" stroke="${KLEUR.lijn}" stroke-width="0.3" stroke-dasharray="0.8 0.5" data-stip-onder="1"/>`);
+      const plaatsen = (onder ? [[1, 1], [-1, 1], [1, -1], [-1, -1]] : [[1, -1], [-1, -1], [1, 1], [-1, 1]]).flatMap(([dx, dy]) => [6, 5, 4.5].map((a) => ({ x: ms.x + dx! * (a + half.b * 0.5), y: ms.y + dy! * a })));
       const w = plaatsen.find(past);
       if (w) {
         const naar = { x: ms.x + (w.x - ms.x) * 0.25, y: ms.y + (w.y - ms.y) * 0.25 };

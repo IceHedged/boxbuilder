@@ -540,11 +540,12 @@
      "soort": "lijmen",
      "zin": "Lijm strook SZ L–C L binnen, 10 mm op elke plaat.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "rest": ["A", "B1", "B2", "C2", "SDL", "SVL1", "SVL2", "SZR", "SDR", "SVR1", "SVR2", "SZL-C1.buiten:SZL", "SZL-C1.buiten:C1", "SZR-C2.buiten:SZR", "SZR-C2.buiten:C2"],
       "gastheer": ["C1", "SZL"],
+      "geest": ["SVL1"],
       "actie": ["SZL-C1.binnen:SZL", "SZL-C1.binnen:C1"]
      }
     },
@@ -553,7 +554,7 @@
      "soort": "aandrukken",
      "zin": "Wrijf de binnenstrook SZ L–C L aan, ook in de vouw.",
      "camera": {
-      "kijk": "boven-achter-links"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "rest": ["A", "B1", "C1", "B2", "C2", "SZL", "SDL", "SVL1", "SVL2", "SZR", "SDR", "SVR1", "SVR2", "SZL-C1.buiten:SZL", "SZL-C1.buiten:C1", "SZR-C2.buiten:SZR", "SZR-C2.buiten:C2"],
@@ -589,7 +590,7 @@
     {
      "id": "4e",
      "soort": "lijmen",
-     "zin": "Lijm strook SZ L–C L buiten om de rand, 10 mm op elke plaat.",
+     "zin": "Lijm strook SZ L–C L buiten om: 10 mm op SZ L en op A.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -614,7 +615,7 @@
     {
      "id": "4g",
      "soort": "lijmen",
-     "zin": "Lijm strook SZ R–C R buiten om de rand, 10 mm op elke plaat.",
+     "zin": "Lijm strook SZ R–C R buiten om: 10 mm op SZ R en op A.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1060,7 +1061,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "7899499cc20e24e1",
+  "hash": "b77508a1b8ec24bd",
   "stappen": 9,
   "beelden": 49,
   "fouten": []

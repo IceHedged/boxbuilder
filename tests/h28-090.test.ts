@@ -635,7 +635,7 @@ describe("PN3 (handleiding): het recept van pen en lus op de Magneetdoos", () =>
   // O-096-44 (0.9.7, stap C1; V663): de zin noemde de breedte van het band (6); de snede is de lusbreedte + 1 = 7 (S5)
   it("de zinnen noemen 4 sneden van 7 in B, 10 uit elkaar; het lipje van 24 op K4", () => {
     const [a, , , , d] = stap().beelden;
-    expect(zinTekst(nl, a!.zin)).toBe("Snijd 4 sneden van 7 mm in B: 45 van opzij, 10 mm uit elkaar.");
+    expect(zinTekst(nl, a!.zin)).toBe("Snijd 4 sneden (7 mm) in B: midden 45 van elk eind, 10 ertussen.");
     expect(zinTekst(nl, d!.zin)).toBe("Lijm het lipje met de pen 25 mm op K4; 24 mm blijft vrij.");
     for (const b of stap().beelden) for (const tk of [nl, en]) expect(zinTekst(tk, b.zin)).not.toMatch(/\{\w+\}|beeld\./);
   });

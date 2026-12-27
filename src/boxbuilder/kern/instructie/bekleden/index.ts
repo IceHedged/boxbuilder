@@ -1679,6 +1679,19 @@ export function bekleden(c: ReceptContext): Beeld[] {
       if (soort === "strook" && hoofdRol === "overlap") {
         const breed = Math.min(...hier.map((y) => breedteVan(y.paneel)));
         b.zin = zin("beeld.overlap", { maat: g(breed) });
+        // SH3b, V925 (0.9.7, stap G, blinde lezer G-12): de breedte van de overlap staat op het gevouwen flapje, van de vouw tot de rand
+        const y = hier.reduce((p, q) => (breedteVan(q.paneel) < breedteVan(p.paneel) ? q : p));
+        if (herzien(c.r)) {
+          const [xs, ys] = [y.paneel.punten.map((q) => q.x), y.paneel.punten.map((q) => q.y)];
+          const [x0, x1, h0, h1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+          const P = (px: number, py: number): Vec3 => matPunt(y.gevouwen, lokaal({ x: px, y: py }));
+          // (boven of onder het midden: op het midden ligt de boogpijl)
+          const naast = Math.min(breed >= 10 ? 15 : 10, (h1 - h0) * 0.35);
+          b.kiesMaten = [-naast, naast].map((d) => (h0 + h1) / 2 + d).map((py) => [{ van: P(x0, py), naar: P(x1, py), waarde: Math.round(breed * 10) / 10, naam: "overlap", ...(breed >= 10 ? { toon: true } : { hoofd: true }), opzij: eenheid(min(P(x0, h1), P(x0, h0))) }]);
+          // (een breed flapje, 15 bij de veelhoek, heeft plaats voor zijn maat in het beeld zelf: een loep dekte de tekening af)
+          if (breed >= 10) b.zonderLoep = true;
+          else b.loepMin = 4; // (op 2:1 is een flapje van 5 smaller dan zijn getal)
+        }
       }
       if (k === max && soort !== "binnen") b.symbolen.push({ soort: "aandrukken" });
       // H11.2, SC6 c (plan 0.8.1, P3): de flappen van de twee zijden van een schot wijzen elk een kant op. Het schot

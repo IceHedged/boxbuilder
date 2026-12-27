@@ -617,7 +617,7 @@
     {
      "id": "4a",
      "soort": "snijden",
-     "zin": "Snijd 4 sneden van 7 mm in S1: 47,5 van opzij, 10 mm uit elkaar.",
+     "zin": "Snijd 4 sneden (7 mm) in S1: midden 47,5 van elk eind, 10 ertussen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -629,10 +629,23 @@
     },
     {
      "id": "4b",
+     "soort": "omdraaien",
+     "zin": "Draai de kast om.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "actie": ["P2", "S1", "S2", "P1", "P3", "E1", "E2", "F1", "F2"],
+      "rest": ["P1-S1.buiten:P1", "P1-S1.buiten:S1", "S1-P2.buiten:S1", "S1-P2.buiten:P2", "P2-S2.buiten:P2", "P2-S2.buiten:S2", "S2-P3.buiten:S2", "S2-P3.buiten:P3", "E1-P2.buiten:E1", "E1-P2.buiten:P2", "E2-P2.buiten:E2", "E2-P2.buiten:P2", "F1-E1.buiten:F1", "F1-E1.buiten:E1", "F2-E2.buiten:F2", "F2-E2.buiten:E2", "P1-S1.binnen:P1", "P1-S1.binnen:S1", "S1-P2.binnen:S1", "S1-P2.binnen:P2", "P2-S2.binnen:P2", "P2-S2.binnen:S2", "S2-P3.binnen:S2", "S2-P3.binnen:P3", "F1-E1.binnen:F1", "F1-E1.binnen:E1", "E1-P2.binnen:E1", "E1-P2.binnen:P2", "F2-E2.binnen:F2", "F2-E2.binnen:E2", "E2-P2.binnen:E2", "E2-P2.binnen:P2"]
+     }
+    },
+    {
+     "id": "4c",
      "soort": "plaatsen",
      "zin": "Haal de band door de sneden; de lus staat 4 mm hoog.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["P2", "S2", "P1", "P3", "E1", "E2", "F1", "F2", "P1-S1.buiten:P1", "P1-S1.buiten:S1", "S1-P2.buiten:S1", "S1-P2.buiten:P2", "P2-S2.buiten:P2", "P2-S2.buiten:S2", "S2-P3.buiten:S2", "S2-P3.buiten:P3", "E1-P2.buiten:E1", "E1-P2.buiten:P2", "E2-P2.buiten:E2", "E2-P2.buiten:P2", "F1-E1.buiten:F1", "F1-E1.buiten:E1", "F2-E2.buiten:F2", "F2-E2.buiten:E2", "P1-S1.binnen:P1", "P1-S1.binnen:S1", "S1-P2.binnen:S1", "S1-P2.binnen:P2", "P2-S2.binnen:P2", "P2-S2.binnen:S2", "S2-P3.binnen:S2", "S2-P3.binnen:P3", "F1-E1.binnen:F1", "F1-E1.binnen:E1", "E1-P2.binnen:E1", "E1-P2.binnen:P2", "F2-E2.binnen:F2", "F2-E2.binnen:E2", "E2-P2.binnen:E2", "E2-P2.binnen:P2"],
@@ -641,7 +654,19 @@
      }
     },
     {
-     "id": "4c",
+     "id": "4d",
+     "soort": "omdraaien",
+     "zin": "Draai de kast terug.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "actie": ["P2", "S1", "S2", "P1", "P3", "E1", "E2", "F1", "F2", "lus1", "lus1a", "lus1b", "lus2", "lus2a", "lus2b"],
+      "rest": ["P1-S1.buiten:P1", "P1-S1.buiten:S1", "S1-P2.buiten:S1", "S1-P2.buiten:P2", "P2-S2.buiten:P2", "P2-S2.buiten:S2", "S2-P3.buiten:S2", "S2-P3.buiten:P3", "E1-P2.buiten:E1", "E1-P2.buiten:P2", "E2-P2.buiten:E2", "E2-P2.buiten:P2", "F1-E1.buiten:F1", "F1-E1.buiten:E1", "F2-E2.buiten:F2", "F2-E2.buiten:E2", "P1-S1.binnen:P1", "P1-S1.binnen:S1", "S1-P2.binnen:S1", "S1-P2.binnen:P2", "P2-S2.binnen:P2", "P2-S2.binnen:S2", "S2-P3.binnen:S2", "S2-P3.binnen:P3", "F1-E1.binnen:F1", "F1-E1.binnen:E1", "E1-P2.binnen:E1", "E1-P2.binnen:P2", "F2-E2.binnen:F2", "F2-E2.binnen:E2", "E2-P2.binnen:E2", "E2-P2.binnen:P2"]
+     }
+    },
+    {
+     "id": "4e",
      "soort": "lijmen",
      "zin": "Lijm de uiteinden van de band aan de binnenkant vast en druk aan.",
      "camera": {
@@ -655,7 +680,7 @@
      }
     },
     {
-     "id": "4d",
+     "id": "4f",
      "soort": "plaatsen",
      "zin": "Lijm de pen dwars op het lipje, 8,5 mm van het eind.",
      "camera": {
@@ -667,7 +692,7 @@
      }
     },
     {
-     "id": "4e",
+     "id": "4g",
      "soort": "plaatsen",
      "zin": "Lijm het lipje met de pen 25 mm op P3; 25 mm blijft vrij.",
      "camera": {
@@ -676,11 +701,11 @@
      "delen": {
       "rest": ["P2", "S1", "S2", "P1", "E1", "E2", "F1", "F2", "P1-S1.buiten:P1", "P1-S1.buiten:S1", "S1-P2.buiten:S1", "S1-P2.buiten:P2", "P2-S2.buiten:P2", "P2-S2.buiten:S2", "S2-P3.buiten:S2", "S2-P3.buiten:P3", "E1-P2.buiten:E1", "E1-P2.buiten:P2", "E2-P2.buiten:E2", "E2-P2.buiten:P2", "F1-E1.buiten:F1", "F1-E1.buiten:E1", "F2-E2.buiten:F2", "F2-E2.buiten:E2", "P1-S1.binnen:P1", "P1-S1.binnen:S1", "S1-P2.binnen:S1", "S1-P2.binnen:P2", "P2-S2.binnen:P2", "P2-S2.binnen:S2", "S2-P3.binnen:S2", "S2-P3.binnen:P3", "F1-E1.binnen:F1", "F1-E1.binnen:E1", "E1-P2.binnen:E1", "E1-P2.binnen:P2", "F2-E2.binnen:F2", "F2-E2.binnen:E2", "E2-P2.binnen:E2", "E2-P2.binnen:P2", "lus1", "lus1a", "lus1b", "lus2", "lus2a", "lus2b"],
       "gastheer": ["P3"],
-      "actie": ["pen1", "lipje1", "pen2", "lipje2"]
+      "actie": ["pen1", "lipje1", "lipje1-lijmvlak", "pen2", "lipje2", "lipje2-lijmvlak"]
      }
     },
     {
-     "id": "4f",
+     "id": "4h",
      "soort": "controleren",
      "zin": "Sluit de doos: de lus gaat over de pen.",
      "camera": {
@@ -793,9 +818,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "91b7e9fa67142d9c",
+  "hash": "e0e277df49ad3350",
   "stappen": 6,
-  "beelden": 28,
+  "beelden": 30,
   "fouten": []
  }
 }

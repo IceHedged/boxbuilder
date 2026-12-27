@@ -1958,7 +1958,7 @@
      "soort": "plaatsen",
      "zin": "Haal de band door de sneden; de lus staat 4 mm hoog.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "rest": ["A", "B1", "C2", "rompRechts~A", "rompRechts~B1", "rompRechts~C1", "rompRechts~C2", "NA", "NB1", "NB2", "NC1", "NC2", "NT", "NLB", "NLV1", "NLV2", "NLZ1", "NLZ2", "knop.NLV2", "B1-NC1.buiten:B1", "B1-NC1.buiten:NC1", "C2-NC1.binnen:C2", "C2-NC1.binnen:NC1", "rompRechts~B1-NC2.buiten:rompRechts~B1", "rompRechts~B1-NC2.buiten:NC2", "rompRechts~C1-NC2.binnen:rompRechts~C1", "rompRechts~C1-NC2.binnen:NC2"],
@@ -2844,7 +2844,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "e1ad84ee0072905a",
+  "hash": "b99aa70d8adcd069",
   "stappen": 30,
   "beelden": 138,
   "fouten": []

@@ -1604,14 +1604,13 @@
     {
      "id": "20a",
      "soort": "snijden",
-     "zin": "Snijd een snede van 7 mm in LV1: 54,5 van opzij, 21,3 mm van onder.",
+     "zin": "Snijd een snede (7 mm) in LV1: midden 54,5 van opzij, 21,3 van onder.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "rest": ["LB1", "LV1b", "LZ1a", "LZ1b"],
-      "actie": ["LV1a"],
-      "geest": ["LZ1b"]
+      "actie": ["LV1a"]
      }
     },
     {
@@ -1798,7 +1797,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "c9b8a6b14c467d52",
+  "hash": "750fd5f311d7e527",
   "stappen": 23,
   "beelden": 97,
   "fouten": []

@@ -38,12 +38,12 @@ export function deel(b: Blok3D, rol: DeelRol, stap: number): BeeldDeel {
   return { blok: b, rol, bekleed: vlakkenVan(b).map((v) => ({ index: v.index, materiaal })) };
 }
 
-/** De stip op het vlak van een blok aan de +kant van as `as` (1 = boven, 2 = voor). */
-export function stipOp(b: Blok3D, as: 1 | 2): Blok3D {
+/** De stip op het vlak van een blok aan de +kant van as `as` (1 = boven, 2 = voor); `onder`: op het vlak aan de −kant (V920). */
+export function stipOp(b: Blok3D, as: 1 | 2, onder = false): Blok3D {
   const c = middenVan([b]);
   const [u, v] = as === 1 ? [c[0], c[2]] : [c[0], c[1]];
   const rond = Array.from({ length: 12 }, (_, k) => [u + (STIP / 2) * Math.cos((k * Math.PI) / 6), v + (STIP / 2) * Math.sin((k * Math.PI) / 6)] as [number, number]);
-  return { ...prismaBlok(`${b.id}-stip`, "stip", "magneet", as, rond, b.max[as], b.max[as] + ZICHT), materiaal: "papier" };
+  return { ...prismaBlok(`${b.id}-stip`, "stip", "magneet", as, rond, onder ? b.min[as] - ZICHT : b.max[as], onder ? b.min[as] : b.max[as] + ZICHT), materiaal: "papier" };
 }
 
 /**
@@ -76,6 +76,16 @@ export function omtrek(midden: Vec3, u: Vec3, v: Vec3, l: number, b: number, ron
 
 /** Een pijl die op een punt eindigt, uit de richting `van`. */
 const pijlNaar = (p: Vec3, van: Vec3): BeeldPijl => ({ soort: "recht", van: plus(p, van), naar: p, vast: "eind" });
+
+/** MG5: de maten van een inkeping in de voorwand met het midden `p`: lang en breed, of de middellijn van een ronde. */
+const inkepingMaten = (p: Vec3, ink: { l: number; b: number; rond?: boolean }, voor: number): BeeldMaat[] => {
+  if (ink.rond) return [{ van: [p[0] - ink.l / 2, p[1], voor], naar: [p[0] + ink.l / 2, p[1], voor], waarde: r1(ink.l), naam: "l", opzij: [0, 1, 0] }];
+  const hoek: Vec3 = [p[0] + ink.l / 2, p[1] + ink.b / 2, voor];
+  return [
+    { van: [p[0] - ink.l / 2, p[1] + ink.b / 2, voor], naar: hoek, waarde: r1(ink.l), naam: "l", opzij: [0, 1, 0] },
+    { van: [p[0] + ink.l / 2, p[1] - ink.b / 2, voor], naar: hoek, waarde: r1(ink.b), naam: "b", opzij: [1, 0, 0] },
+  ];
+};
 
 /** H28, MG10: de beelden van de magneetstap. */
 export function magneetStap(c: ReceptContext): Beeld[] {
@@ -168,6 +178,9 @@ export function magneetStap(c: ReceptContext): Beeld[] {
     hoogKlep.push(w);
     maten.push({ van: [p[0], p[1], klepPlat.min[2]], naar: p, waarde: w, naam: "hoog", opzij: [1, 0, 0] });
   });
+  // SH3b, V925 (0.9.7, stap G, blinde lezer G-12): de grootte van de inkeping (MG5) staat al bij het aftekenen, in de loep; de zin noemt
+  // de inkeping, en die van het snijden haar maat
+  if (herzien(c.r)) maten.push(...inkepingMaten(opWand[0]!, ink, voor).map((x) => ({ ...x, naam: "inkeping" })));
   const naast = uitMidden.filter((w) => w > 0);
   const hoogte = { yw: hoogWand.map(g).join(", "), yk: hoogKlep.map(g).join(", ") };
   const enkel = hoogWand.length === 1 && hoogKlep.length === 1;
@@ -188,12 +201,7 @@ export function magneetStap(c: ReceptContext): Beeld[] {
   const b = uit.voeg({ soort: "snijden", zin: zin(sleutelB, { ...namen, ...maat }), noemt: [wandNaam, klepNaam], delen: platen("actie", "actie"), symbolen: [{ soort: "snijden" }, ...(paren > 1 || !staal ? [{ soort: "herhaal" as const, tekst: `× ${2 * paren}` }] : [])] });
   b.richtlijnen = lijnen;
   const p0 = opWand[0]!;
-  if (ink.rond) b.maten.push({ van: [p0[0] - ink.l / 2, p0[1], voor], naar: [p0[0] + ink.l / 2, p0[1], voor], waarde: r1(ink.l), naam: "l", hoofd: true, opzij: op });
-  else {
-    const hoek: Vec3 = [p0[0] + ink.l / 2, p0[1] + ink.b / 2, voor];
-    b.maten.push({ van: [p0[0] - ink.l / 2, p0[1] + ink.b / 2, voor], naar: hoek, waarde: r1(ink.l), naam: "l", hoofd: true, opzij: op });
-    b.maten.push({ van: [p0[0] + ink.l / 2, p0[1] - ink.b / 2, voor], naar: hoek, waarde: r1(ink.b), naam: "b", opzij: [1, 0, 0] });
-  }
+  b.maten.push(...inkepingMaten(p0, ink, voor).map((x, i) => (i === 0 ? { ...x, hoofd: true } : x)));
 
   // c. een stip op de pool die naar buiten wijst: de magneten liggen los op de tafel, vóór de voorklep
   const stipsWand = staal ? [] : inWandZ.map((z) => stipOp(z, 2));
@@ -237,15 +245,20 @@ export function magneetStap(c: ReceptContext): Beeld[] {
   // f. de tweede magneet (of het staalplaatje, MG3) vlak in de voorklep, aan de binnenkant (MG5a); de stip naar beneden
   {
     const begin = verplaats(inKlepZ, maal(op, AFSTAND_LIJM));
+    // HT2 b, MG11, V920 (0.9.7, stap G, blinde lezer G-2): de stip van de losse magneet zit onder: een gestreepte stip op zijn onderkant,
+    // met het label. De stip op de magneet in de voorwand staat niet in dit beeld: het label stond daarbij, boven de losse magneet,
+    // en de lezer legde hem met de stip boven. Zo gelijmd stoten de magneten elkaar af
+    const stipOnder = herzien(c.r) && !staal;
+    const stips = stipOnder ? begin.map((z) => stipOp(z, 1, true)) : [];
     const ff = uit.voeg({
       soort: "plaatsen",
       zin: zin(staal ? "beeld.magneetKlepStaal" : "beeld.magneetKlep", namen),
       noemt: [staal ? "staalplaatje" : "magneet"],
-      delen: [...platen("rest", "gastheer"), ...inWandZ.map((z) => deel(z, "rest", stap)), ...stipsWand.map((z) => deel(z, "rest", stap)), ...begin.map((z) => deel(z, "actie", stap))],
+      delen: [...platen("rest", "gastheer"), ...inWandZ.map((z) => deel(z, "rest", stap)), ...(stipOnder ? [] : stipsWand).map((z) => deel(z, "rest", stap)), ...begin.map((z) => deel(z, "actie", stap)), ...stips.map((z) => deel(z, "actie", stap))],
       symbolen: [{ soort: "lijm" }],
     });
     ff.lijm = inKlep.map((z) => ({ blok: m.klep, index: klepVlak, punten: vlakVan(z, op) }));
-    ff.beweging = { actie: inKlepZ.map((z) => z.id), richting: maal(op, -1), afstand: AFSTAND_LIJM, begin: middenVan(begin), eind: middenVan(inKlepZ) };
+    ff.beweging = { actie: [...inKlepZ, ...stips].map((z) => z.id), richting: maal(op, -1), afstand: AFSTAND_LIJM, begin: middenVan(begin), eind: middenVan(inKlepZ) };
     ff.pijlen = begin.map((z) => {
       const vp = voorPunt([z], maal(op, -1));
       return { soort: "recht", van: vp, naar: plus(vp, maal(op, -1)), vast: "begin" };

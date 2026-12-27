@@ -1281,7 +1281,7 @@
     {
      "id": "14a",
      "soort": "snijden",
-     "zin": "Snijd een snede van 7 mm in LV: 104 van opzij, 21,5 mm van onder.",
+     "zin": "Snijd een snede (7 mm) in LV: midden 104 van opzij, 21,5 van onder.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1474,7 +1474,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "448d0f40d96a9d8d",
+  "hash": "fbfb6f2d9f6b0b0e",
   "stappen": 17,
   "beelden": 76,
   "fouten": []

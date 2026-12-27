@@ -861,9 +861,9 @@
     {
      "id": "5e",
      "soort": "lijmen",
-     "zin": "Lijm strook DZ L–Z L buiten om de rand, 10 mm op elke plaat.",
+     "zin": "Lijm strook DZ L–Z L buiten om: 10 mm op DZ L en op R.",
      "camera": {
-      "kijk": "boven-voor-links"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "gastheer": ["Z1", "DZL"],
@@ -876,7 +876,7 @@
      "soort": "aandrukken",
      "zin": "Wrijf de buitenstrook DZ L–Z L aan, ook om de rand.",
      "camera": {
-      "kijk": "boven-voor-links"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "rest": ["Z1", "Z2", "R", "P1", "P4", "DZL", "DVL", "DZR", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2"],
@@ -886,9 +886,9 @@
     {
      "id": "5g",
      "soort": "lijmen",
-     "zin": "Lijm strook DZ R–Z R buiten om de rand, 10 mm op elke plaat.",
+     "zin": "Lijm strook DZ R–Z R buiten om: 10 mm op DZ R en op R.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-rechts"
      },
      "delen": {
       "rest": ["Z1", "R", "P1", "P4", "DZL", "DVL", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2"],
@@ -901,7 +901,7 @@
      "soort": "aandrukken",
      "zin": "Wrijf de buitenstrook DZ R–Z R aan, ook om de rand.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-rechts"
      },
      "delen": {
       "rest": ["Z1", "Z2", "R", "P1", "P4", "DZL", "DVL", "DZR", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2"],
@@ -1871,9 +1871,9 @@
     {
      "id": "16a",
      "soort": "snijden",
-     "zin": "Snijd een snede van 7 mm in LV: 79 van opzij, 20 mm van onder.",
+     "zin": "Snijd een snede (7 mm) in LV: midden 79 van opzij, 20 van onder.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "rest": ["LB1", "LV1a", "LZ1a", "LZ1b"],
@@ -2066,7 +2066,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "04d793b04dbf0890",
+  "hash": "fec6133ca6470c25",
   "stappen": 19,
   "beelden": 107,
   "fouten": []

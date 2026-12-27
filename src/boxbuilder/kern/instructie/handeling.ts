@@ -515,6 +515,11 @@ export interface Beeld {
    */
   middenlijnen?: Richtlijn[];
   maten: BeeldMaat[];
+  /**
+   * V925 (0.9.7, stap G; SH3f): dezelfde maat op verschillende hoeken: camera.ts voegt de set toe die de lezer het best ziet (vooraan,
+   * niet achter een deel) en haalt het veld weg.
+   */
+  kiesMaten?: BeeldMaat[][];
   symbolen: BeeldSymbool[];
   loep?: Loep;
   /** SH3h (plan 0.8.1, P7, blinde lezer ronde 4): de loep staat op deze delen (blok-ids), ook als er meer actiedelen zijn. */

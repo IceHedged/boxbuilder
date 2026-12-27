@@ -87,7 +87,7 @@ describe("de sluiting (F7, O-096-74 (5))", () => {
     // p is de positie van de eerste lus uit "Let op" (S3), op 0,5 afgerond
     const letOp = van(n).model.stappen.find((s) => s.beelden.includes(b))!.nodig.notities!.map((x) => x.waarden?.posities).filter((x) => x !== undefined);
     expect(String(letOp[0]!).split(" ")[0]!.replace(/[,;]$/, "")).toBe(getal("nl", Math.round(p.waarde * 2) / 2));
-    if (b.zin.sleutel === "beeld.snedenPlaats") expect(tekst(b)).toContain(`: ${getal("nl", p.getoond!)} van opzij`);
+    if (b.zin.sleutel === "beeld.snedenPlaats") expect(tekst(b)).toContain(`: midden ${getal("nl", p.getoond!)} van elk eind`);
     const pen = beelden(n, /sluiting/).find((x) => /beeld\.lipjePen(Rechts)?$/.test(x.zin.sleutel))!;
     expect(pen.zin.waarden!.v).toBe(getal("nl", LIJMVLAK));
     // het lipje: 25 op de plaat en l vrij, samen de lengte van het blok

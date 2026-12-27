@@ -5,7 +5,7 @@
 import type { Bekledingsvlak } from "../../bekleding/vlakken";
 import { binnenVelKeuzes, type VelStuk } from "../../bekleding/vormen";
 import { draaiMat, hoekenVan, transformeer, type Blok3D, type Vec3 } from "../../ruimte";
-import type { Beeld, BeeldPapier, Materiaal } from "../handeling";
+import type { Beeld, BeeldMaat, BeeldPapier, Materiaal } from "../handeling";
 import { dot, eenheid, maal, middenVan, plus } from "../geometrie";
 import { Beelden, delenVan, herzien, zin, type ReceptContext } from "../recept";
 
@@ -137,17 +137,40 @@ export function kastBinnenVel(c: ReceptContext, v: Bekledingsvlak, skelet: Blok3
       return plus(plus(maal(u, fu ? Math.max(...pu) : Math.min(...pu)), maal(w, fw ? Math.max(...pw) : Math.min(...pw))), [0, y + til, 0]);
     };
     b.richtlijnen = [hoek(0, 0), hoek(1, 0), hoek(1, 1), hoek(0, 1)].map((p) => ({ van: p, naar: [p[0], y, p[2]] as Vec3 }));
+    // SH3b, V925 (0.9.7, stap G, blinde lezer G-12): de 2 van de buitenrand staat in het beeld, op de hoek van het vel die de lezer ziet,
+    // met een loep. Alleen op een hoek van de kast zelf (bij twee stukken heeft een stuk er twee)
+    if (herzien(c.r)) {
+      const lang = spec.lengte - 4;
+      b.kiesMaten = [[eerste, 0], [laatste, 1]].flatMap(([z, e]) => {
+        const i = s.rij.findIndex((r) => r.code === (z as Blok3D).id);
+        const iv = i < 0 ? undefined : uVan(s, i);
+        if (!iv) return [];
+        const [hu, k] = e ? [iv[1], 1] : [iv[0], -1];
+        return [[w0 + 2, -1], [w0 + 2 + lang, 1]].map(([hw, m]): BeeldMaat[] => [
+          { van: P(hu + 2 * k, hw!), naar: P(hu, hw!), waarde: 2, naam: "rand", hoofd: true, opzij: maal(w, -m!) },
+          { van: P(hu, hw! + 2 * m!), naar: P(hu, hw!), waarde: 2, naam: "rand", opzij: maal(u, -k) },
+        ]);
+      });
+    }
     uit.voeg({ soort: "aandrukken", zin: zin("beeld.velGlad", { code }), noemt: [code], delen: vast, papier: [...klaar, ...opKast(s, code, { actie: (gleuf) => !gleuf })], symbolen: [{ soort: "aandrukken" }], pijlen: [{ soort: "zigzag", van: plus([m0[0], y + 3, m0[2]], maal(u, -10)), naar: plus([m0[0], y + 3, m0[2]], maal(u, 10)) }] });
     // d. in de spleten: een aandrukpijl langs elke spleet
     const d = uit.voeg({ soort: "aandrukken", zin: zin("beeld.velSpleet"), noemt: ["rol.gleuf"], delen: vast, papier: [...klaar, ...opKast(s, code, { actie: (gleuf) => gleuf })], symbolen: [{ soort: "aandrukken" }] });
-    s.rij.forEach((r, i) => {
-      if (r.code) return;
-      const iv = uVan(s, i);
-      if (!iv) return;
-      const mu = (iv[0] + iv[1]) / 2;
-      const mw = w0 + 2 + (spec.lengte - 4) / 2;
+    /** V926: twee spleten vlak naast elkaar (aan beide kanten van een smalle S of E): hun pijlen naast elkaar, niet over elkaar. */
+    const schuif = (midden_: number[]) => midden_.map((x, i) => (herzien(c.r) && midden_.some((q, k) => k !== i && Math.abs(q - x) < 40) ? (i % 2 ? 14 : -14) : 0));
+    const spleten = s.rij.map((r, i) => (r.code ? undefined : uVan(s, i))).filter((iv): iv is [number, number] => !!iv).map((iv) => (iv[0] + iv[1]) / 2);
+    const naast = schuif(spleten);
+    spleten.forEach((mu, i) => {
+      const mw = w0 + 2 + (spec.lengte - 4) / 2 + naast[i]!;
       d.pijlen.push({ soort: "zigzag", van: P(mu, mw - 10, y + 3), naar: P(mu, mw + 10, y + 3) });
     });
+    // BB9, V926 (0.9.7, stap G, blinde lezer G-25): ook elke spleet van de kolom (de kopkleppen van Chitsu B en C)
+    if (s.kolom && herzien(c.r)) {
+      const [b0, b1] = langs(rijPlaat(spec.kolom!.bij)!, u);
+      const mu = (b0 + b1) / 2;
+      const dwars = s.kolom.delen.filter((x) => !x.code).map((x) => (x.y0 + x.y1) / 2 - s.y0 + w0 + 2);
+      const opzij = schuif(dwars);
+      dwars.forEach((mw, i) => d.pijlen.push({ soort: "zigzag", van: P(mu - 10 + opzij[i]!, mw, y + 3), naar: P(mu + 10 + opzij[i]!, mw, y + 3) }));
+    }
     klaar.push(...opKast(s, code));
   });
   // e. proefvouw: de laatste plaat 90° omhoog om zijn scharnier (het papier en de stroken gaan mee)

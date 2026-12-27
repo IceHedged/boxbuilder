@@ -737,7 +737,7 @@
     {
      "id": "7a",
      "soort": "snijden",
-     "zin": "Snijd 4 sneden van 7 mm in B: 45 van opzij, 10 mm uit elkaar.",
+     "zin": "Snijd 4 sneden (7 mm) in B: midden 45 van elk eind, 10 ertussen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1094,7 +1094,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "b53990eae345a7af",
+  "hash": "c6a2bb1aae640343",
   "stappen": 12,
   "beelden": 53,
   "fouten": []

@@ -61,7 +61,7 @@ describe("O-096-44, V663: de snede voor een lus en een lusje is de breedte van h
   });
   it("de lus (pen en lus): de zin noemt sneden van 7, de maat l is 7 en elke snede in het beeld is 7 lang, 0,5 voorbij het band aan elk eind", () => {
     const a = o4.model.stappen.flatMap((s) => s.beelden).find((b) => b.zin.sleutel === "beeld.snedenPlaats")!;
-    expect(zinVan(a)).toMatch(/^Snijd \d+ sneden van 7 mm in \S+: [\d,]+ van opzij, 10 mm uit elkaar\.$/);
+    expect(zinVan(a)).toMatch(/^Snijd \d+ sneden \(7 mm\) in \S+: midden [\d,]+ van elk eind, 10 ertussen\.$/);
     expect(a.maten.find((m) => m.naam === "l")!.waarde).toBe(7);
     expect(a.richtlijnen.length).toBeGreaterThanOrEqual(2);
     for (const l of a.richtlijnen) expect(lang(l)).toBeCloseTo(7, 6);
@@ -73,7 +73,7 @@ describe("O-096-44, V663: de snede voor een lus en een lusje is de breedte van h
     const stap = o4.model.stappen.find((s) => s.id === "lade.lusje")!;
     const a = stap.beelden.find((b) => b.soort === "snijden")!;
     // V711 (0.9.7, stap C1; O-095-15): ook de hoogte van de snede
-    expect(zinVan(a)).toMatch(/^Snijd een snede van 7 mm in \S+: [\d,]+ van opzij, [\d,]+ mm van onder\.$/);
+    expect(zinVan(a)).toMatch(/^Snijd een snede \(7 mm\) in \S+: midden [\d,]+ van opzij, [\d,]+ van onder\.$/);
     expect(a.maten.find((m) => m.naam === "l")!.waarde).toBe(7);
     expect(lang(a.richtlijnen[0]!)).toBeCloseTo(7, 6);
     // het midden van de snede ligt op het midden van het front (LT1): de plaats is de halve lengte van het front
@@ -82,7 +82,7 @@ describe("O-096-44, V663: de snede voor een lus en een lusje is de breedte van h
   });
   it("de teksten: geen zin noemt nog een snede van 6; nl en en hebben de waarde {l}", () => {
     for (const t of [nl, en] as Record<string, string>[]) for (const k of ["beeld.sneden", "beeld.snedenPlaats", "beeld.snedenPlaatsHoog", "beeld.snedenLinks", "beeld.lusjeSnede", "beeld.lusjeSnedeHoogte", "beeld.lusjeSnedeFrontplaat"]) expect(t[k], k).toContain("{l}");
-    for (const b of o4.model.stappen.flatMap((s) => s.beelden)) expect(zinVan(b), b.id).not.toMatch(/sneden? van 6 mm/);
+    for (const b of o4.model.stappen.flatMap((s) => s.beelden)) expect(zinVan(b), b.id).not.toMatch(/sneden? (van 6|\(6) mm/);
   });
 });
 

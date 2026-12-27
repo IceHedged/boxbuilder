@@ -144,12 +144,12 @@ describe("het nakijken van stap E (de onafhankelijke lezer; V872 … V879)", () 
     expect(zien.some((c) => KORTE_WAND.test(c)) && zien.some((c) => !KORTE_WAND.test(c)), zien.join(" ")).toBe(true);
   });
   it("de Bakkentoren: het lipje op WK van helft A, de lus in WL van helft B, een uitleg zonder klep, en het binnenvel per helft", () => {
-    expect(zinnen("bakkentoren", "nl", /sluiting/)).toContain("Lijm het lipje 25 mm op WK van helft A; 24 mm blijft vrij.");
-    expect(zinnen("bakkentoren", "en", /sluiting/)).toContain("Glue the tab 25 mm onto WK of half A; 24 mm stays free.");
+    expect(zinnen("bakkentoren", "nl", /sluiting/)).toContain("Helft A: lijm het lipje met de pen 25 mm op WK; 24 mm vrij.");
+    expect(zinnen("bakkentoren", "en", /sluiting/)).toContain("Half A: glue the tab with the peg 25 mm onto WK; 24 mm free.");
     expect(stappen("bakkentoren").find((x) => x.soort === "sluiting")!.uitleg.sleutel).toBe("tstap.sluiting.uitlegToren");
     for (const k of ["tstap.sluiting.uitlegToren", "tstap.sluiting.uitlegRompen"] as const) expect(nl[k]).not.toMatch(/klep|inhoud/);
-    expect(zinnen("bakkentoren", "nl", /sluiting/)).toContain("Snijd 4 sneden (7 mm) in WL van helft B: 35 van onder/boven, 10 ertussen.");
-    expect(zinnen("bakkentoren", "en", /sluiting/)).toContain("Cut 4 slots (7 mm) in WL of half B: 35 from top/bottom, 10 apart.");
+    expect(zinnen("bakkentoren", "nl", /sluiting/)).toContain("Helft B: snijd 4 sneden (7 mm) in WL, midden 35 van onder/boven, 10 ertussen.");
+    expect(zinnen("bakkentoren", "en", /sluiting/)).toContain("Half B: cut 4 slots (7 mm) in WL, centre 35 from top/bottom, 10 apart.");
     expect(stappen("bakkentoren").find((x) => x.soort === "sluiting")!.kop.sleutel).toBe("hkop.sluitingHelften");
     // S5a: de uiteinden van de lus zitten in helft B (de lus op WB1, de pen op WA2); in helft A ligt niets onder het papier
     const binnen = (h: string) => [...new Set(stappen("bakkentoren").filter((x) => x.onderdeel === h && x.fase === 6).map((x) => x.uitleg.sleutel))];

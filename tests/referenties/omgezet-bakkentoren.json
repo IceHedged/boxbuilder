@@ -878,7 +878,7 @@
     {
      "id": "7a",
      "soort": "snijden",
-     "zin": "Snijd 4 sneden (7 mm) in WL van helft B: 35 van onder/boven, 10 ertussen.",
+     "zin": "Helft B: snijd 4 sneden (7 mm) in WL, midden 35 van onder/boven, 10 ertussen.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -929,14 +929,14 @@
     {
      "id": "7e",
      "soort": "plaatsen",
-     "zin": "Lijm het lipje 25 mm op WK van helft A; 24 mm blijft vrij.",
+     "zin": "Helft A: lijm het lipje met de pen 25 mm op WK; 24 mm vrij.",
      "camera": {
       "kijk": "boven-voor-links"
      },
      "delen": {
-      "rest": ["WA1", "WA2", "WB2", "DA1", "DA2", "DB1", "DB2", "WB2-WA1.buiten:WB2", "WB2-WA1.buiten:WA1", "lus1", "lus1a", "lus1b", "lus2", "lus2a", "lus2b"],
-      "gastheer": ["WB1"],
-      "actie": ["pen1", "lipje1", "pen2", "lipje2"]
+      "rest": ["WA1", "WB1", "WB2", "DA1", "DA2", "DB1", "DB2", "WB2-WA1.buiten:WB2", "WB2-WA1.buiten:WA1", "lus1", "lus1a", "lus1b", "lus2", "lus2a", "lus2b"],
+      "gastheer": ["WA2"],
+      "actie": ["pen1", "lipje1", "lipje1-lijmvlak", "pen2", "lipje2", "lipje2-lijmvlak"]
      }
     },
     {
@@ -1465,7 +1465,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "88e3d1dfdd29c3e5",
+  "hash": "816dc6495663b917",
   "stappen": 14,
   "beelden": 75,
   "fouten": []

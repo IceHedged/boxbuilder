@@ -685,9 +685,9 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A", "B1", "C1", "B2.boven", "C2", "magneet1", "magneet2", "magneet1-stip", "magneet2-stip"],
+      "rest": ["A", "B1", "C1", "B2.boven", "C2", "magneet1", "magneet2"],
       "gastheer": ["K4"],
-      "actie": ["magneet1k", "magneet2k"]
+      "actie": ["magneet1k", "magneet2k", "magneet1k-stip", "magneet2k-stip"]
      }
     },
     {
@@ -1319,9 +1319,9 @@
     {
      "id": "14a",
      "soort": "snijden",
-     "zin": "Snijd een snede van 7 mm in LV1: 96,5 van opzij, 12,8 mm van onder.",
+     "zin": "Snijd een snede (7 mm) in LV1: midden 96,5 van opzij, 12,8 van onder.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "rest": ["LB1", "LV1b", "LZ1a", "LZ1b"],
@@ -1802,7 +1802,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "ace8de0f8bc966ef",
+  "hash": "04a03b5474910287",
   "stappen": 21,
   "beelden": 91,
   "fouten": []
