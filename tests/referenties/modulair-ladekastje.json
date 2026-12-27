@@ -80,6 +80,7 @@
     "label": "MB1",
     "lengte": 64.5,
     "meetNa": false,
+    "naam": "deel.modulair.MC1",
     "uitsparingen": [
      {
       "b": 10,
@@ -126,7 +127,8 @@
     },
     "label": "MC1",
     "lengte": 139,
-    "meetNa": false
+    "meetNa": false,
+    "naam": "deel.modulair.MB1"
    },
    {
     "aantal": 1,
@@ -1596,7 +1598,7 @@
    "soort": "bouw",
    "fase": 1,
    "kop": "Losse bak bouwen",
-   "uitleg": "Lijm de wanden om de bodem: lange wanden MB1 over de kopse kanten van de korte wanden MC1. Zet de bak haaks en laat drogen.",
+   "uitleg": "Lijm de wanden om de bodem: korte wanden MB1 over de kopse kanten van de lange wanden MC1. Zet de bak haaks en laat drogen.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -2144,7 +2146,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "25e816a3279b05d9",
+  "hash": "8521bf0b947da5ad",
   "stappen": 29,
   "beelden": 117,
   "fouten": []

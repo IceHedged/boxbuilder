@@ -1631,7 +1631,9 @@
   /** De naam van een deel zoals in de stuklijst, met zijn code ("Bodem zwenkbak (AZ)"); zonder naam alleen de code. */
   function deelTekst(code: string): string {
     // RP5 (V580): ook een deel met de letters van een romp (KL1T3, LZ1T1) heeft een naam
-    const naam = kartonNaam("modulair", code);
+    // V883 (0.9.7, stap F): de eigen naam van de plaat gaat voor ("Korte wand" bij de kortste van B en C)
+    const eigen = resultaat.karton.find((p) => p.code === code)?.naam;
+    const naam = eigen !== undefined && t(eigen as Sleutel) !== eigen ? t(eigen as Sleutel) : kartonNaam("modulair", code);
     if (naam !== undefined) return `${naam} (${code})`;
     const greep = t(`box.greep.${code}` as Sleutel);
     return greep === `box.greep.${code}` ? code : greep;
@@ -2277,7 +2279,7 @@
           onpointerover={(e) => (maatMuis = maatVan(e.target))} onpointerleave={() => (maatMuis = null)}
           onfocusin={(e) => (maatFocus = maatVan(e.target))} onfocusout={() => (maatFocus = null)}>
           {#if vrij}
-            <Vrijpaneel {blokken} {selectie} onklaar={wisselVrij} />
+            <Vrijpaneel karton={resultaat.karton} {blokken} {selectie} onklaar={wisselVrij} />
           {:else}
             <!-- 6.5, 6.6: groepen per deel met begrippen (vervangt het Template- en Parameterpaneel) -->
             <Eigenschappen {resultaat} {maten} {botsing} {openStand} onopen={zetOpenDicht} {deellijnOpen} opDeellijnOpen={zetDeellijnOpen} bind:symmetrie bind:eenvoudig bind:veldVan kies={kiesVlak} cel={gekozenCel} opcel={doeCel} romp={werkRomp} {kiesRomp} />

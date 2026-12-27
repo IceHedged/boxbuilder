@@ -153,7 +153,8 @@
     },
     "label": "MB1",
     "lengte": 116,
-    "meetNa": false
+    "meetNa": false,
+    "naam": "deel.modulair.MC1"
    },
    {
     "aantal": 2,
@@ -167,7 +168,8 @@
     },
     "label": "MC1",
     "lengte": 144,
-    "meetNa": false
+    "meetNa": false,
+    "naam": "deel.modulair.MB1"
    },
    {
     "aantal": 1,
@@ -326,7 +328,7 @@
       "naam": "ST1.2"
      },
      {
-      "b": 165.5,
+      "b": 157.5,
       "h": 90,
       "laag": "steunen.bak.2",
       "label": "P9",
@@ -334,7 +336,7 @@
       "naam": "ST2.1"
      },
      {
-      "b": 165.5,
+      "b": 157.5,
       "h": 90,
       "laag": "steunen.bak.2",
       "label": "P10",
@@ -422,7 +424,8 @@
     "aantal": 1,
     "breedte": 144,
     "code": "kraft",
-    "lengte": 113
+    "lengte": 113,
+    "voor": "TB1"
    }
   ],
   "sluiting": null
@@ -944,7 +947,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Steunen in vak 2 bekleden",
-   "uitleg": "Bekleed elke steun met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden.",
+   "uitleg": "Bekleed elke steun met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden. Aan een eind bij de opening van een lade zit geen flap: daar loopt het vel tot het eind van de steun.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -952,7 +955,7 @@
      "soort": "lijmen",
      "zin": "Leg vel P9 plat, lijmkant boven, en smeer het in.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "rest": ["ST2a"]
@@ -963,7 +966,7 @@
      "soort": "plaatsen",
      "zin": "Leg ST2a plat op het vel, op de merktekens.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "actie": ["ST2a"]
@@ -974,7 +977,7 @@
      "soort": "vouwen",
      "zin": "Vouw het vel over de bovenrand en wrijf aan.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "rest": ["ST2a"]
@@ -985,7 +988,7 @@
      "soort": "vouwen",
      "zin": "Houd de steun rechtop. Vouw de flappen van 8 mm haaks naar buiten.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "rest": ["ST2a"]
@@ -1207,7 +1210,7 @@
    "soort": "bouw",
    "fase": 1,
    "kop": "Losse bak bouwen",
-   "uitleg": "Lijm de wanden om de bodem: lange wanden MB1 over de kopse kanten van de korte wanden MC1. Zet de bak haaks en laat drogen.",
+   "uitleg": "Lijm de wanden om de bodem: korte wanden MB1 over de kopse kanten van de lange wanden MC1. Zet de bak haaks en laat drogen.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -1795,7 +1798,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "d0e7a4e9ff69b554",
+  "hash": "58c2c83ccd85c105",
   "stappen": 23,
   "beelden": 97,
   "fouten": []

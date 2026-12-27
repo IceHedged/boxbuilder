@@ -24,6 +24,8 @@ export interface Schotindeling {
 
 export interface Schotpapier {
   code: string;
+  /** V888 (0.9.7, stap F): de code van vóór de nummering (SK); het id van het vel in een bestand houdt die. */
+  was?: string;
   lengte: number;
   breedte: number;
   aantal: number;
@@ -33,6 +35,11 @@ export interface Schotpapier {
   flappen?: boolean;
   /** M3a: de binnenhelft van het vel is aan elk eind zoveel korter (KV van D3: kt). */
   binnenKorter?: number;
+  /**
+   * V885 (0.9.7, stap F): per vel van een steun de zijde van het vlak (zijn plaats in `blokken`) en het eind zonder flap (daar ligt
+   * de opening van een lade; het vel is per eind 8 korter). Ontbreekt: elk vel heeft aan beide einden een flap.
+   */
+  exemplaren?: { zijde: number; zonder?: "begin" | "eind" | "beide" }[];
   /**
    * HS18, V208: een aanslag met uitstek (MG24). Het vel volgt de plaat: alleen tussen `van` en `tot` (langs de lengte van
    * het vel, de flap van 8 meegeteld) is het `breedte` breed; daarbuiten `strook` breed (2 × de strook + t).

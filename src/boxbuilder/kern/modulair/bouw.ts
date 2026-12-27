@@ -1,6 +1,7 @@
 // H27 (modulaire doos, vanaf 0.8.5), bouwplan 0.8.5 MK1–MK3 (G6: één motor): een modulair ontwerp → `TemplateResultaat`
 // en bouwplan. De basisdoos rekent met de bestaande templates O1 (basis bak) en O2 (basis scharnier): de formules
 // staan daar, niet hier (MK2). Daarna komen de modules in de cellen (stap G). Geen DOM.
+import { zonderFlapBijLade } from "./steunflap";
 import type { Bouwplan } from "../bouwplan";
 import { type Ontwerp, standaardInstellingen } from "../ontwerp";
 import { O1 } from "../templates/o1-vakkenbak";
@@ -395,6 +396,9 @@ function berekenModules(o: Ontwerp, romp?: string): TemplateResultaat {
   // LN1, V444 (0.9.5): een opening in de wand van een losse bak (`gastheer`) snijdt de bak, niet de doos
   const alleOpeningen = mod.plan.openingen ?? [];
   const inBak = alleOpeningen.filter((o) => o.gastheer);
+  // V885 (0.9.7, stap F): de flap van een steun aan het eind bij een ladeopening vervalt
+  const hele = [...basis.blokken, ...mod.blokken];
+  mod.bekleding = zonderFlapBijLade(mod.bekleding, mod.plan, alleOpeningen, (o) => hele.find((b) => b.id === (o.gastheer?.blok ?? WAND[o.kant])), mod.blokken);
   const nr = { WB: 0, WO: 0, WU: 0, WG: 0 };
   const doosOpeningen = inBak.length ? alleOpeningen.filter((o) => !o.gastheer) : alleOpeningen;
   const geopend0 = metOpeningen(basis, doosOpeningen, t, undefined, nr, o.modulair?.losVan !== undefined);

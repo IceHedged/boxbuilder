@@ -20,6 +20,7 @@
   import Looprichtingkeuze from "./Looprichtingkeuze.svelte";
   import Kleurkiezer from "../../gedeeld/ui/raam/Kleurkiezer.svelte";
   import { bib } from "./bibliotheekopslag.svelte";
+  import { velCode } from "../kern/bekleding/velnaam";
   import { koppelLos, type BibliotheekVerschil } from "../kern/papierbibliotheek";
 
   // H6: aftekentekening per vel (of per deel zonder velmaat).
@@ -30,13 +31,13 @@
     if (r.status === "geen-maat") {
       const d = a.delen[0];
       // V733 (O-096-90): "uit een vel van ten minste …", zoals in de PDF
-      return vul(t(herzien(staat.ontwerp) ? "afteken.deelTenMinste" : "afteken.deel"), { ...w, deel: d ? `${d.label} ${deelLaag(d.deel)} – ${d.deel.naam}` : "" });
+      return vul(t(herzien(staat.ontwerp) ? "afteken.deelTenMinste" : "afteken.deel"), { ...w, deel: d ? `${d.label} ${deelLaag(d.deel)} – ${velCode(d.deel.naam)}` : "" });
     }
     return vul(t("afteken.vel"), { ...w, nr: String(i + 1), totaal: String(totaal) });
   }
 
   function aftekenSvg(r: PapierResultaat, a: Aftekening, i: number, totaal: number): string {
-    const namen = new Map(a.delen.map((d) => [d.label, `${deelLaag(d.deel)} – ${d.deel.naam}`]));
+    const namen = new Map(a.delen.map((d) => [d.label, `${deelLaag(d.deel)} – ${velCode(d.deel.naam)}`]));
     return tekenAftekening(
       a,
       {
@@ -302,7 +303,7 @@
           <p class="sub">{t("looprichting.kop")}</p>
           <ul class="looprichting" data-testid={`looprichting-${r.papier.id}`}>
             {#each r.keuzes.flatMap((k) => k.optie.delen) as d (d.id)}
-              <Looprichtingkeuze sleutel={d.id} naam={`${d.label ?? ""} ${deelLaag(d)} – ${d.naam}`.trim()} app={"appLooprichting" in d ? (d.appLooprichting ?? null) : d.looprichting} />
+              <Looprichtingkeuze sleutel={d.id} naam={`${d.label ?? ""} ${deelLaag(d)} – ${velCode(d.naam)}`.trim()} app={"appLooprichting" in d ? (d.appLooprichting ?? null) : d.looprichting} />
             {/each}
           </ul>
         {/if}
@@ -314,7 +315,7 @@
           <p class="sub">{t("papier.kleinsteVel")}</p>
           <ul class="keuzes">
             {#each r.kleinsteVellen as k (k.deel.id)}
-              <li>{deelLaag(k.deel)} – {k.deel.naam}: {g(k.breedte)} × {g(k.hoogte)} mm</li>
+              <li>{deelLaag(k.deel)} – {velCode(k.deel.naam)}: {g(k.breedte)} × {g(k.hoogte)} mm</li>
             {/each}
           </ul>
           {#if r.minimaleVelmaat}
@@ -340,7 +341,7 @@
                       <rect width={p.deel.b} height={p.deel.h} fill={r.papier.kleur} fill-opacity="0.55" style:stroke="var(--inkt)" stroke-width="0.6" />
                     {/if}
                   </g>
-                  <text x={mid.x} y={mid.y} font-size="9" text-anchor="middle" dominant-baseline="middle" style:fill="var(--inkt)">{p.deel.naam}</text>
+                  <text x={mid.x} y={mid.y} font-size="9" text-anchor="middle" dominant-baseline="middle" style:fill="var(--inkt)">{velCode(p.deel.naam)}</text>
                 {/each}
               </svg>
               <figcaption>{g(v.vel.breedte)} × {g(v.vel.hoogte)} · {vul(t("papier.speling"), { speling: g(v.speling) })}</figcaption>

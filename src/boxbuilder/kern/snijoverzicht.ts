@@ -1,6 +1,7 @@
 // H20, HL3 (plan 0.5, Y12): snijoverzicht grijsbord. Elk uniek formaat één keer; delen met dezelfde maat en dikte
 // (ook uit verschillende bouwstenen) zijn één regel (Q2). Polygonen houden hun vorm. Geen DOM.
 import type { Gat, Punt2 } from "./bouwstenen/karton";
+import { kartonLooprichting } from "./plaatnamen";
 import type { Stuklijst } from "./stuklijst";
 
 export interface Snijregel {
@@ -54,7 +55,7 @@ export function snijoverzicht(stuklijst: Stuklijst, looprichting?: Record<string
           ? { x: r6(lengte - g.y - g.b), y: g.x, l: g.b, b: g.l, ...(g.vorm ? { vorm: g.vorm } : {}), omtrek: g.omtrek.map(([u, v]) => [r6(lengte - v), u] as [number, number]) }
           : { x: g.y, y: g.x, l: g.b, b: g.l, ...(g.vorm ? { vorm: g.vorm } : {}), ...(g.omtrek ? { omtrek: g.omtrek } : {}) },
     );
-    const lr = looprichting?.[`karton:${d.code}`];
+    const lr = kartonLooprichting(looprichting, d.code);
     const loop: Snijregel["looprichting"] = lr === "x" || lr === "y" ? ((lr === "x") !== gedraaid ? "lengte" : "breedte") : null;
     const sleutel = `${lengte}×${breedte}×${d.dikte}|${sleutelVorm(d.vorm)}${gaten?.length ? `|${gaten.map((g) => `${g.x},${g.y},${g.l},${g.b}${g.vorm ? `,${JSON.stringify(g.vorm)}` : ""}`).join(";")}` : ""}${loop ? `|${loop}` : ""}`;
     const r = regels.get(sleutel);

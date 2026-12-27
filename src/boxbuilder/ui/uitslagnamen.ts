@@ -2,7 +2,7 @@
 import type { Sleutel } from "../../i18n";
 import { t } from "../../i18n/taal.svelte";
 import type { PapierDeel } from "../kern/papier";
-import { middenDeel, plaatSleutel } from "../kern/bekleding/velnaam";
+import { deelSleutel, plaatSleutel, velCode } from "../kern/bekleding/velnaam";
 import { namenMetRomp, vlakNaam } from "./namen";
 
 /** Naam van een laag (kraagdoos) of een vlak. */
@@ -13,13 +13,12 @@ export function laagNaam(laag: string): string {
 
 export function deelNaam(d: PapierDeel): string {
   const naam = d.uitslag!.naam;
-  // LO1, V597 (0.9.6): een stuk van de strook van een romp gaat niet rondom
-  const tekst = t(`uitslag.deel.${(d.uitslag!.scharnierWanden?.length ?? 4) < 4 ? "strookDeel" : middenDeel(d.uitslag!.laag, naam)}` as Sleutel);
+  const tekst = t(deelSleutel(d, naam) as Sleutel);
   const basis = tekst === `uitslag.deel.${naam}` ? naam : tekst;
   // spiegels, schotpapier en fronten: de code of het nummer van het deel erbij
   // stap K (0.8.7): een deelnaam die zelf een uitslagdeel is ("kruis" van een binnenkruis) niet nog eens
   const eigen = t(`uitslag.deel.${d.naam}` as Sleutel) !== `uitslag.deel.${d.naam}` || /^[a-z]+\d*\./.test(d.naam);
-  return d.naam !== naam && !d.naam.startsWith(naam) && !eigen ? `${basis} ${d.naam}` : basis;
+  return d.naam !== naam && !d.naam.startsWith(naam) && !eigen ? `${basis} ${velCode(d.naam)}` : basis;
 }
 
 /** 0.9.5 (V443, FP3): een ladeplank en een frontplaat heten naar hun plaat. */

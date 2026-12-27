@@ -1,5 +1,6 @@
 // 0.9.5, stap H (paginacontrole; V443, FP3, LN1, BC12): de tekstsleutel van het vlak in de titel van een vel (vellen,
 // aftekentekening, paneel Papier, Export). Geen DOM.
+import { stukNaam } from "../kartonindeling";
 import type { PapierDeel } from "../papier";
 
 /** LN1: de strook van een wand van een losse bak heeft de wand in haar id; haar naam is die van de strook in de doos. */
@@ -21,4 +22,25 @@ export function plaatSleutel(d: Pick<PapierDeel, "uitslag"> & { laag?: string })
  * heten naar hun plaat (`uitslag.deel.midden.buiten.*`), niet "Losse bodem", "Lange wand" en "Korte wand". Elk ander
  * vlak houdt de naam van zijn deel (G22).
  */
-export const middenDeel = (laag: string | undefined, naam: string): string => (laag === "midden.buiten" && (naam === "bodem" || naam === "wandB" || naam === "wandC") ? `midden.buiten.${naam}` : naam);
+const middenDeel = (laag: string | undefined, naam: string): string => (laag === "midden.buiten" && (naam === "bodem" || naam === "wandB" || naam === "wandC") ? `midden.buiten.${naam}` : naam);
+
+/** V889: het papier van een steun, een richel of een aanslag heet daarnaar; "Schotpapier" is alleen van een schot (H11.2). */
+const PAPIER_VAN: readonly [RegExp, string][] = [[/^(ST|KS|MS)\d/, "steun"], [/^RI\d/, "richel"], [/^AS\d/, "aanslag"], [/^G[EW]\d/, "geleider"], [/^MV\d/, "magneetvlak"]];
+
+/** De tekstsleutel van een vel (`uitslag.deel.*`), voor de PDF, het paneel Papier en Export › Uitslagen. */
+export function deelSleutel(d: Pick<PapierDeel, "naam" | "uitslag">, naam: string): string {
+  const u = d.uitslag;
+  // LO1, V597 (0.9.6): een stuk van de strook van een romp gaat niet rondom
+  if ((u?.scharnierWanden?.length ?? 4) < 4) return "uitslag.deel.strookDeel";
+  if (naam === "schot") return `uitslag.deel.${PAPIER_VAN.find(([p]) => p.test(d.naam))?.[1] ?? naam}`;
+  const midden = middenDeel(u?.laag, naam);
+  // V883 (0.9.7, stap F; vraag 4): stuk per stuk: "Lange wand" en "Korte wand" volgen de lengte, zoals in de stuklijst
+  return `uitslag.deel.${midden === naam && u?.wandOmgekeerd ? (naam === "wandB" ? "wandC" : "wandB") : midden}`;
+}
+
+/**
+ * V887 (0.9.7, stap F; vraag 8; PH-14): de code van een vel zonder punt: "SK.1" → "SK1". Eindigt de code op een cijfer, dan een
+ * letter, zoals in de zin en in de stuklijst (HT6 c): "ST1.1" → "ST1a". De naam in de kern (`d.naam`) verandert niet.
+ */
+export const velCode = (naam: string): string =>
+  naam.replace(/^([A-Z]+\d*(?:T\d+|ZR|Z|R)?)\.(\d+)$/, (_, code: string, n: string) => (/\d(?:ZR|Z|R)?$/.test(code) ? code + stukNaam(Number(n) - 1) : code + n));

@@ -12,7 +12,6 @@ import {
   bouwKruis,
   bouwStrook,
   bouwStukPerStuk,
-  hoekKnip,
   NADEN,
   naarXY,
   normaliseer,
@@ -726,22 +725,27 @@ export function binnenscharnier(laag: Laag, lengte: number, g: number): Uitslagd
 export const SCHOT_FLAP = 8;
 
 /** H11.2: schotpapier (lengte + 2 × 8) × (2 × hs + t): flappen van 8 op de wanden, vouw over de bovenrand. */
-export function schotpapier(laag: Laag, lengte: number, breedte: number, t: number): Uitslagdeel {
+export function schotpapier(laag: Laag, heel: number, breedte: number, t: number, zonder?: "begin" | "eind" | "beide"): Uitslagdeel {
   const hs = (breedte - t) / 2;
-  return vlakDeel(
+  // V885 (0.9.7, stap F): zonder de flap aan een eind (een steun bij de opening van een lade) is het vel daar 8 korter
+  const begin = zonder !== "begin" && zonder !== "beide";
+  const eind = zonder !== "eind" && zonder !== "beide";
+  const lengte = heel - (begin ? 0 : SCHOT_FLAP) - (eind ? 0 : SCHOT_FLAP);
+  const deel = vlakDeel(
     laag,
     "schot",
     lengte,
     breedte,
     [
-      { van: { x: SCHOT_FLAP, y: 0 }, naar: { x: SCHOT_FLAP, y: breedte } },
-      { van: { x: lengte - SCHOT_FLAP, y: 0 }, naar: { x: lengte - SCHOT_FLAP, y: breedte } },
+      ...(begin ? [{ van: { x: SCHOT_FLAP, y: 0 }, naar: { x: SCHOT_FLAP, y: breedte } }] : []),
+      ...(eind ? [{ van: { x: lengte - SCHOT_FLAP, y: 0 }, naar: { x: lengte - SCHOT_FLAP, y: breedte } }] : []),
       { van: { x: 0, y: hs }, naar: { x: lengte, y: hs } },
       // H11.2: de bovenrand (t breed) heeft twee ribben: een vouwlijn aan elke kant van de rand
       { van: { x: 0, y: hs + t }, naar: { x: lengte, y: hs + t } },
     ],
     "y",
   );
+  return zonder ? { ...deel, zonderFlap: zonder } : deel;
 }
 
 /**
@@ -896,7 +900,7 @@ export function knipNaPlakken(u: Uitslagdeel | undefined): boolean {
  * Plaat met omslag rondom en hoeken van 45° (H3, buitenhoek bol: punt t buiten het hoekpunt van de plaat).
  * BK2: frontplaat, omslag 12; BK3: vrije plaat, omslag 15.
  */
-export function plaatMetOmslag(laag: Laag, naam: string, lengte: number, breedte: number, omslag: number, t: number, zonder?: "links" | "rechts" | "onder" | "boven", hoekmarge?: number): Uitslagdeel {
+export function plaatMetOmslag(laag: Laag, naam: string, lengte: number, breedte: number, omslag: number, t: number, zonder?: "links" | "rechts" | "onder" | "boven"): Uitslagdeel {
   // H27.25, VL1: de valklep: de scharnierrand onder (y = 0) of boven: het vel van links of rechts, gespiegeld om x = y
   if (zonder === "onder" || zonder === "boven") {
     const d = plaatZonderOmslag(laag, naam, breedte, lengte, omslag, t, zonder === "onder" ? "links" : "rechts");
@@ -906,8 +910,8 @@ export function plaatMetOmslag(laag: Laag, naam: string, lengte: number, breedte
   if (zonder) return plaatZonderOmslag(laag, naam, lengte, breedte, omslag, t, zonder);
   const B = lengte + 2 * omslag;
   const H = breedte + 2 * omslag;
-  // N10, V669 (0.9.7, O-096-72): met een hoekmarge ligt de knip zoveel (haaks) van de hoek van de plaat; zonder: t × √2
-  const k = hoekmarge === undefined ? Math.max(0, 2 * (omslag - t)) : hoekKnip(omslag, hoekmarge);
+  // H3, V886 (vraag 7): de knip ligt t × √2 (haaks) van de hoek van de plaat, ook bij een arm van de zwenkdoos
+  const k = Math.max(0, 2 * (omslag - t));
   const contour: Punt[] = [
     { x: k, y: 0 }, { x: B - k, y: 0 },
     { x: B, y: k }, { x: B, y: H - k },

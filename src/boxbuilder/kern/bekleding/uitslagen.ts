@@ -65,9 +65,9 @@ export interface VlakOpties {
   meldingen: TemplateMelding[];
 }
 
-function alsDeel(laag: string, u: Uitslagdeel, naam: string, vrij?: TePlaatsen["vrij"]): PapierDeel {
+function alsDeel(laag: string, u: Uitslagdeel, naam: string, vrij?: TePlaatsen["vrij"], idNaam = naam): PapierDeel {
   return {
-    id: `${laag}:${naam}`,
+    id: `${laag}:${idNaam}`,
     laag,
     naam,
     b: u.breedte,
@@ -280,8 +280,13 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
 
     case "schotpapier": {
       const delen: PapierDeel[] = [];
+      // V888: de naam volgt de code van de stuklijst (SK2.1); het id (looprichting in een bestand) blijft zoals het was
+      const naam = (code: string, n: number, i: number) => (n > 1 ? `${code}.${i + 1}` : code);
       for (const s of v.extra?.schotten ?? []) {
-        for (let i = 0; i < s.aantal; i++) delen.push(alsDeel(laag, s.flappen === false ? kraagvel(laag, s.lengte, s.breedte, s.rand ?? t, s.binnenKorter ?? 0) : s.uitstek ? schotpapierUitstek(laag, s.lengte, s.breedte, s.rand ?? t, s.uitstek) : schotpapier(laag, s.lengte, s.breedte, s.rand ?? t), s.aantal > 1 ? `${s.code}.${i + 1}` : s.code));
+        for (let i = 0; i < s.aantal; i++) {
+          const x = s.exemplaren?.[i];
+          delen.push({ ...alsDeel(laag, s.flappen === false ? kraagvel(laag, s.lengte, s.breedte, s.rand ?? t, s.binnenKorter ?? 0) : s.uitstek ? schotpapierUitstek(laag, s.lengte, s.breedte, s.rand ?? t, s.uitstek) : schotpapier(laag, s.lengte, s.breedte, s.rand ?? t, x?.zonder), naam(s.code, s.aantal, i), undefined, naam(s.was ?? s.code, s.aantal, i)), ...(x ? { doel: [v.blokken[x.zijde]!.id] } : {}) });
+        }
       }
       return { opties: enkel("rechthoek", delen), meldingen };
     }
@@ -335,7 +340,7 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
       // V55 (stap I): een spiegel met een inslag om de rand bij de opening
       if (p.inslag) return { opties: enkel("rechthoek", [alsDeel(laag, spiegelMetInslag(laag, p.lengte, p.breedte, p.inslag), "spiegel")]), meldingen };
       const omslag = p.omslag ?? 15;
-      let deel = plaatMetOmslag(laag, "plaat", p.lengte, p.breedte, omslag, v.maat.Ho || t, p.zonderOmslag, p.hoekmarge);
+      let deel = plaatMetOmslag(laag, "plaat", p.lengte, p.breedte, omslag, v.maat.Ho || t, p.zonderOmslag);
       // VN3 (bouwplan 0.8.7): het venster: in het bovenvel de flappen van OP6; in de spiegel (omslag 0) een uitgesneden gat
       // H27.28, BE4, V383 (0.9.4): het gat van een plateau: de flap gaat om de diepte (bed) of om n × t (door); zonder diepte G22
       if (p.gat) deel = omslag > 0 ? (p.gat.diepte !== undefined ? plaatMetVenster(deel, p.gat, p.lengte, p.breedte, omslag, p.gat.diepte, o, p.gat.zonderRand) : plaatMetVenster(deel, p.gat, p.lengte, p.breedte, omslag, t, omslag)) : spiegelMetVenster(deel, p.gat, p.breedte);

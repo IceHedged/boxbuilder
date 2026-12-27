@@ -3,6 +3,7 @@
 // Zuiver, geen DOM. Alle maten in mm.
 import { rondKarton, type Afronding } from "./afronden";
 import type { Plaat } from "./bouwstenen/karton";
+import { oudeSchotcode } from "./plaatnamen";
 import { standaardInstellingen, type Onderdeel, type Ontwerp } from "./ontwerp";
 import type { Blok3D } from "./ruimte";
 import type { TemplateMelding, TemplateResultaat } from "./templates/type";
@@ -111,7 +112,7 @@ export function effectieveStuklijst(ontwerp: Ontwerp, resultaat: TemplateResulta
     if (o.status === "verwijderd") {
       // E8: één exemplaar minder; bij 0 doorgestreept, met de melding van H8.3, regel 5
       regel.verwijderd = (regel.verwijderd ?? 0) + 1;
-      meldingen.push({ code: "deel-verwijderd", waarden: { deel: b.id } });
+      meldingen.push({ code: "deel-verwijderd", waarden: { deel: b.toon ?? b.id } });
       continue;
     }
     if (o.status === "vrij") {
@@ -123,7 +124,7 @@ export function effectieveStuklijst(ontwerp: Ontwerp, resultaat: TemplateResulta
     const e = onderdeelMaten(o);
     const eigen: Stukregel = {
       ...regel,
-      label: b.id,
+      label: b.toon ?? b.id,
       aantal: 1,
       lengte: rondKarton(e[k.lengte], regel.afronding),
       breedte: rondKarton(e[k.breedte], regel.afronding),
@@ -131,7 +132,7 @@ export function effectieveStuklijst(ontwerp: Ontwerp, resultaat: TemplateResulta
       dikte: r6(e[k.dikte]),
       eigenMaat: true,
       parameter: { lengte: regel.lengte, breedte: regel.breedte, dikte: regel.dikte },
-      blokken: [b.id],
+      blokken: [b.toon ?? b.id],
     };
     delete eigen.verwijderd;
     delete eigen.doorgestreept;
@@ -144,7 +145,7 @@ export function effectieveStuklijst(ontwerp: Ontwerp, resultaat: TemplateResulta
   // E7: nieuwe vrije delen (niet in de parametrische blokken)
   for (const [id, o] of Object.entries(onderdelen)) {
     if (o.status !== "vrij" || resultaat.blokken.some((b) => b.id === id)) continue;
-    const zelfde = regels.find((r) => r.code === o.code);
+    const zelfde = regels.find((r) => r.code === o.code) ?? regels.find((r) => oudeSchotcode(r.code) === o.code);
     vrij.push(vrijeRegel(id, o, zelfde?.afronding ?? "overig"));
   }
 
@@ -154,7 +155,7 @@ export function effectieveStuklijst(ontwerp: Ontwerp, resultaat: TemplateResulta
   for (const b of resultaat.blokken) {
     if (!gesplitst.has(b.code) || weg.has(b.id)) continue;
     const k = koppel(b, regels, t);
-    if (k) k.regel.blokken = [...(k.regel.blokken ?? []), b.id];
+    if (k) k.regel.blokken = [...(k.regel.blokken ?? []), b.toon ?? b.id];
   }
 
   const karton = regels

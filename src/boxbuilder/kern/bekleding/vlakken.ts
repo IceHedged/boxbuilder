@@ -224,11 +224,6 @@ export interface VlakExtra {
     inslag?: { rand: "boven" | "onder"; maat: number };
     zonderOmslag?: "links" | "rechts" | "onder" | "boven";
     /**
-     * N10, V669 (0.9.7, O-096-72): de hoekmarge van het vel: de knip van 45° ligt zoveel (haaks gemeten) van de hoek van
-     * de plaat. Het vel van een arm van de zwenkdoos: 1,5 × de dikte van de arm + 0,5. Ontbreekt: de dikte × √2 (H3).
-     */
-    hoekmarge?: number;
-    /**
      * H27.27, VV6, V367, SPI2 (0.9.4): met een vorm (VV1) ook de vorm en de omtrek (VV2), in dezelfde assen: het bovenvel
      * krijgt het recept VV3, het binnenvel een uitgesneden gat langs de omtrek. Zonder omtrek: de rechthoek (G22).
      */

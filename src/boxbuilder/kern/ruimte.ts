@@ -51,6 +51,8 @@ export interface Blok3D {
    * het dichte bord (strenger). Ontbreekt = een dicht blok (elk blok van vóór 0.9.6, G22).
    */
   venster?: { rand: number };
+  /** V888 (0.9.7, stap F): de naam van dit exemplaar op de tekening en in de stuklijst (SK1a), als het id anders heet. */
+  toon?: string;
 }
 
 /** AZ7: affiene matrix (3 × 4, rij voor rij): [r00 r01 r02 tx, r10 r11 r12 ty, r20 r21 r22 tz]. */

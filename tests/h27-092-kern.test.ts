@@ -278,7 +278,7 @@ describe("27.23 TG1, TG2: tegenkasjeren", () => {
   it("TG2: met Tegenkasjeren geen melding, en kraftpapier 194 × 124 bij de hulpmiddelen (V308)", () => {
     const o = { ...dicht(), tegenkasjeren: ["dek.bak.1.onder"] };
     expect(krom(o)).toEqual([]);
-    expect(berekenTemplate(o).hulpmiddelen?.filter((h) => h.code === "kraft")).toEqual([{ code: "kraft", lengte: 194, breedte: 124, aantal: 1 }]);
+    expect(berekenTemplate(o).hulpmiddelen?.filter((h) => h.code === "kraft")).toEqual([{ code: "kraft", lengte: 194, breedte: 124, aantal: 1, voor: "DK1" }]);
     expect(berekenTemplate(dicht()).hulpmiddelen?.some((h) => h.code === "kraft") ?? false).toBe(false);
   });
   it("de dichte bovenkant van de Doos met luikjes (DK1 76,5 × 88 = 67,32 cm²) zonder papier onder: geen melding", () => {
@@ -472,7 +472,7 @@ describe("MT55 (ronde 0.9.2): de kaart Doos met eigen dikten", () => {
     expect([karton("MA1")?.lengte, karton("MA1")?.breedte, karton("MA1")?.dikte]).toEqual([113, 144, 1.5]);
     expect([karton("TB1")?.lengte, karton("TB1")?.breedte, karton("TB1")?.dikte]).toEqual([117, 148, 3]);
     expect(o.tegenkasjeren).toEqual(["tussenbodem.bak.2.1.onder"]);
-    expect(materiaalVan(o, r)).toEqual({ meldingen: [], hulpmiddelen: [{ code: "kraft", lengte: 113, breedte: 144, aantal: 1 }] });
+    expect(materiaalVan(o, r)).toEqual({ meldingen: [], hulpmiddelen: [{ code: "kraft", lengte: 113, breedte: 144, aantal: 1, voor: "TB1" }] });
     expect(r.meldingen).toEqual([]);
   });
 

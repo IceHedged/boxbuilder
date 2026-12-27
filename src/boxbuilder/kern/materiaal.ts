@@ -67,7 +67,7 @@ export function materiaalVan(o: Ontwerp, r: TemplateResultaat): { meldingen: Tem
     if (k.lengte * k.breedte <= KROM_OPPERVLAK) continue;
     if (o.tegenkasjeren?.includes(k.vlak.id)) {
       // TG2: kraftpapier (lengte − 2 × 2) × (breedte − 2 × 2), één per plaat
-      hulpmiddelen.push({ code: "kraft", lengte: k.lengte - 2 * KRAFT_RAND, breedte: k.breedte - 2 * KRAFT_RAND, aantal: k.aantal });
+      hulpmiddelen.push({ code: "kraft", lengte: k.lengte - 2 * KRAFT_RAND, breedte: k.breedte - 2 * KRAFT_RAND, aantal: k.aantal, voor: k.code });
     } else meldingen.push({ code: "kromTrekken", waarden: { deel: k.code, vlak: k.vlak.id } });
   }
   const buig = buiglijnen(r);

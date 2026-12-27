@@ -170,13 +170,21 @@ function hernummer(s: StapBeelden, nummer: number, nummers: Map<number, number>)
  * model van het geheel zonder de stappen die de losse dozen bouwen (zie `metLosseRompen`).
  */
 export function stelSamen(o: Ontwerp, r: TemplateResultaat, geheel: ModelDeel, rompen: { deel: LosseRomp; uit: ModelDeel }[]): { model: Beeldmodel; stappen: HStap[]; staat: Staat[]; fouten: string[]; samengesteld: Samengesteld } {
-  const { stappen, bron } = metLosseRompen(geheel.stappen, rompen.map((x) => x.deel));
+  const { stappen: los, bron } = metLosseRompen(geheel.stappen, rompen.map((x) => x.deel));
   // per bron het nieuwe nummer van elke stap
   const nummers = [new Map<number, number>(), ...rompen.map(() => new Map<number, number>())];
   bron.forEach((b, i) => nummers[b.romp === undefined ? 0 : b.romp + 1]!.set(b.nummer, i + 1));
   // (het papier dat de losse doos al draagt, houdt in het geheel het nummer van de stap die het plakte)
   const tabellen = rompen.map((x) => naamTabel(o, r, x.deel));
   const gelijke = rompen.map((x) => vellenVanGelijke(o, r, x.deel));
+  // V883 (0.9.7, stap F): de uitleg bij het skelet noemt de wanden met de code van het geheel (BZ en CZ), zoals het beeld en de stuklijst
+  const stappen = los.map((s, i): HStap => {
+    const romp = bron[i]!.romp;
+    if (romp === undefined) return s;
+    const tabel = tabellen[romp]!;
+    if (s.uitleg.sleutel === "tstap.bakBouwen.uitleg" && tabel.has("B") && tabel.has("C") && tabel.get("B") !== "B") return { ...s, uitleg: { sleutel: "huitleg.skelet.losseBak", waarden: { b: tabel.get("B")!, c: tabel.get("C")! } } };
+    return s.uitleg.sleutel.startsWith("huitleg.skelet.losseBak") ? { ...s, uitleg: { ...s.uitleg, waarden: Object.fromEntries(Object.entries(s.uitleg.waarden ?? {}).map(([k, w]) => [k, tabel.get(w) ?? w])) } } : s;
+  });
   const uit: StapBeelden[] = [];
   bron.forEach((b, i) => {
     if (b.romp === undefined) {

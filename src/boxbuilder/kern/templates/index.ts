@@ -28,6 +28,7 @@ import { alsLosseStrook, linnenScharnierenVan, type LinnenScharnier } from "../s
 import { metLadeSegmenten } from "./lades";
 import { LUSJE } from "../bouwstenen/lade";
 import { groep } from "../bouwplan";
+import { schotNummers, wandNamen } from "../plaatnamen";
 import { materiaalVan } from "../materiaal";
 
 /** H15.2: de vijf lagen van de kraagdoos als bekledingsvlakken (H16.3: oude laag-ids als alias). */
@@ -141,7 +142,8 @@ export function berekenTemplate(o: Ontwerp): TemplateResultaat {
   const r = metLusjes(metLadeSegmenten(o, templateInfo(o.template).bereken(o)));
   // H21, SZ6: de linnen scharnieren uit de kern; H15.7, BZ2: binnen en buiten per exemplaar
   // KP4 (bouwplan 0.8.6): de stroken van de kleppen van een modulaire doos komen uit de template zelf
-  const uit = metExemplaren(linnenApart(o, { ...r, linnenScharnieren: [...onderSierpapier(o, linnenScharnierenVan(r), r), ...(r.linnenScharnieren ?? [])] }));
+  // V883, V888 (0.9.7, stap F): "Lange wand" en "Korte wand" volgen de lengte; schotten met een andere maat krijgen een nummer
+  const uit = wandNamen(o, schotNummers(metExemplaren(linnenApart(o, { ...r, linnenScharnieren: [...onderSierpapier(o, linnenScharnierenVan(r), r), ...(r.linnenScharnieren ?? [])] }))));
   // H27.23, LP3, TG1, TG2 (bouwplan 0.9, 0.9.2): de meldingen over het materiaal en het kraftpapier (V309: herzien)
   const m = materiaalVan(o, uit);
   if (!m.meldingen.length && !m.hulpmiddelen.length) return uit;

@@ -745,7 +745,7 @@
     {
      "id": "8k",
      "soort": "aandrukken",
-     "zin": "Druk de lange wand van vel P5 aan tegen de wand.",
+     "zin": "Druk de korte wand van vel P5 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1129,7 +1129,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "1c57771ac2f45501",
+  "hash": "0372ae2997695685",
   "stappen": 14,
   "beelden": 61,
   "fouten": []

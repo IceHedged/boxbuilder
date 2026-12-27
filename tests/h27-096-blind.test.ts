@@ -169,16 +169,16 @@ describe("V636 (3), G-3: de priem in het beeld van het prikken", () => {
 });
 
 describe("V636 (4), G-4: de hoeken van het vel van een arm", () => {
-  // (0.9.7, stap C1, O-096-72; V669: het vel van een arm volgt N10: 1,5 × 6 + 0,5 = 9,5; eerst 6 × √2 = 8,5)
-  it("de zin en de maat noemen de knip van het vel (9,5, N10), gemeten op het vel van de hoek van de plaat haaks op de knip", () => {
+  // (0.9.7, stap F, V886; vraag 7: het vel van een arm is weer geknipt als een frontplaat: 6 × √2 = 8,5; V669 gaf 9,5)
+  it("de zin en de maat noemen de knip van het vel (8,5), gemeten op het vel van de hoek van de plaat haaks op de knip", () => {
     const [b] = met(zwenk.model, /^arm\.buiten/, "beeld.hoeken");
-    expect(zinVan(b!)).toBe("Knip de hoeken af onder 45°, 9,5 mm van de plaat.");
+    expect(zinVan(b!)).toBe("Knip de hoeken af onder 45°, 8,5 mm van de plaat.");
     const hm = b!.maten.find((x) => x.naam === "hm")!;
-    expect(hm.waarde).toBe(9.5);
+    expect(hm.waarde).toBe(8.5);
     // de maat ligt op het vel (V788, 0.9.7: de arm ligt op het vel, dus het vel ligt aan zijn onderkant; eerst erbovenop)
     const onder = Math.min(...b!.delen.filter((d) => d.blok.groep === "arm").map((d) => d.blok.min[1]));
     expect(hm.van[1]).toBeCloseTo(onder, 3);
-    // en eindigt op de knip: op de schuine rand van het hoekstuk van het vel (V669: een vijfhoek; eerst een driehoekje)
+    // en eindigt op de knip: op de schuine rand van het hoekstuk van het vel (een driehoekje)
     const knip = b!.papier.some((p) => {
       if (!p.punten.some((q) => Math.hypot(q[0] - hm.van[0], q[2] - hm.van[2]) < 0.01)) return false;
       return p.punten.some((a, i) => {

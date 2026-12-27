@@ -164,8 +164,10 @@ export { isStrook, maal };
  * TS3 (W10, STOP 2): de naam van een deel in een zin zoals de tekening hem toont: het id als dat met de code begint
  * (B1, K2), anders de code (bakkentoren: het blok WA2 heet WK op de tekening).
  */
-export function naamOpTekening(blokken: readonly { id: string; code: string }[], id: string): string {
+export function naamOpTekening(blokken: readonly { id: string; code: string; toon?: string }[], id: string): string {
   const z = blokken.find((q) => q.id === id);
+  // V888 (0.9.7, stap F): een schot met een eigen nummer heet zoals in de stuklijst (SK1a), niet naar zijn id (SK3)
+  if (z?.toon) return z.toon;
   if (!z || !z.code || id.startsWith(z.code)) return id;
   // een exemplaar met een volgnummer: L1B2 (code B) → B2
   const nr = new RegExp(`${z.code.replace(/[^\w]/g, "")}(\\d+)$`).exec(id);

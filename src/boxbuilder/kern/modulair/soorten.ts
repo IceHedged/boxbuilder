@@ -316,7 +316,7 @@ export const STEUN: ModuleSoort<Ontwerp> = {
   begrippen: { [MAAT_NIVEAU]: { begrip: "hoogte", plaats: "binnen" } },
   teksten: ["beeld.steunLijm", "beeld.steunenLijm", "beeld.steunLijmFlappen", "beeld.steunenLijmFlappen", "beeld.steunPlaats", "beeld.steunenPlaats", "beeld.steunAan", "beeld.steunAanMeer", "beeld.steunFlappen",
     // DK4, K5 (bouwplan 0.8.6, stap L): steunen op een tussenbodem
-    "beeld.steunPlaatsTb", "beeld.steunenPlaatsTb", "beeld.steunAanTb", "beeld.steunAanMeerTb", "huitleg.steunenBekleden",
+    "beeld.steunPlaatsTb", "beeld.steunenPlaatsTb", "beeld.steunAanTb", "beeld.steunAanMeerTb", "huitleg.steunenBekleden", "huitleg.steunenBekledenLade",
     // DR2, DR5 (bouwplan 0.8.6): de richel
     "beeld.richelFlappen", "huitleg.richelsBekleden", "beeld.malPlaats", "beeld.richelOpMal", "beeld.richelsOpMal", "beeld.malWeg"],
   meldingen: [

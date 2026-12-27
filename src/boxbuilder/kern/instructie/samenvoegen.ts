@@ -40,7 +40,10 @@ export function schotFlappen(c: ReceptContext, blokken: Blok3D[]): BeeldPapier[]
       // O-097-5 (0.9.7, stap C2; V755): de lengte van het schot is zijn liggende maat; de hoogte telt niet mee (het schot van de
       // Pennenbak is hoger dan lang en stond zonder flappen in het beeld, terwijl zijn vel ze heeft)
       if (!s || s.lengte < Math.max(dx, dz) + 2 * SCHOT_FLAP - 1) continue;
+      // V885 (0.9.7, stap F): aan het eind bij de opening van een lade heeft het vel van een steun geen flap
+      const zonder = s.exemplaren?.find((x) => v.blokken[x.zijde]?.id === b.id)?.zonder;
       for (const eind of ["min", "max"] as const) {
+        if (zonder === "beide" || zonder === (eind === "min" ? "begin" : "eind")) continue;
         for (const kant of ["min", "max"] as const) {
           // (0,3 mm binnen het eind van het schot: het papier ligt óp de wand, niet erin)
           const l = b[eind][lang] + (eind === "min" ? 0.3 : -0.3);

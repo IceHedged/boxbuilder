@@ -30,6 +30,12 @@ export type Methode = "kruis" | "band" | "rechthoek" | "strook" | "stuk" | "kast
 export type DeelNaam = "kruis" | "band" | "S1" | "S2" | "D" | "E" | "binnenbodem" | "strook" | "bodem" | "wandB" | "wandC" | "linnen" | "plaat" | (string & {});
 
 export interface Uitslagdeel {
+  /** V884 (0.9.7, stap F): het vel heeft een verstek op de deellijn (de klep van de Kubus); al zijn omslagen gaan in één ronde om. */
+  verstek?: true;
+  /** V885 (0.9.7, stap F): het vel van een steun heeft aan dit eind geen flap (de opening van een lade). */
+  zonderFlap?: "begin" | "eind" | "beide";
+  /** V883 (0.9.7, stap F): stuk per stuk: het stuk op C is langer dan dat op B, en heet dan "Lange wand" (`velnaam.ts`). */
+  wandOmgekeerd?: true;
   naam: DeelNaam;
   laag: Laag;
   methode: Methode;
@@ -827,6 +833,8 @@ export function bouwStukPerStuk(laag: Laag, Lo: number, Wo: number, m: Maat, zon
       naam,
       laag,
       methode: "stuk",
+      // V883: B loopt over de kopse kanten van C: B is de korte wand als C (de maat ertussen) nog langer is
+      ...(Wo - Lo > 2 * t + 0.05 ? { wandOmgekeerd: true as const } : {}),
       contour: zonderDubbel(contour),
       vouwlijnen: voegSamen(naam === zonderOnder ? vouwlijnen.filter((l) => !(l.van.y === rib && l.naar.y === rib)) : kaal ? vouwlijnen.filter((l) => !(l.van.y === rand && l.naar.y === rand)) : vouwlijnen),
       hulpvouwen: kaal ? [] : [{ van: { x: t, y: o }, naar: { x: w - t, y: o } }],

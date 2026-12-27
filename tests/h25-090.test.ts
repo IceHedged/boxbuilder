@@ -1004,10 +1004,11 @@ describe("HT6 (stap E): de vellen", () => {
     // de blokken van het beeld (en de zin) heten gelijk
     const ids = new Set(berekenTemplate(voorbeeld("sieradendoosVanger", "nl")).blokken.map((b) => b.id));
     for (const l of ["ST1a", "ST1b", "MB1a", "MB1b"]) expect(ids.has(l), l).toBe(true);
-    // het papier van een stuk: "Schotpapier ST1a" (de kern houdt de naam ST1.1)
+    // (V887, V889: zonder punt, en het papier van een steun heet "Steunpapier")
+    // het papier van een stuk: "Steunpapier ST1a" (de kern houdt de naam ST1.1)
     const deel = { naam: "ST1.2", uitslag: { naam: "schot" } } as Parameters<typeof uitslagdeelNaam>[1];
-    expect(uitslagdeelNaam(tk, deel, true)).toBe("Schotpapier ST1b");
-    expect(uitslagdeelNaam(tk, deel)).toBe("Schotpapier ST1.2");
+    expect(uitslagdeelNaam(tk, deel, true)).toBe("Steunpapier ST1b");
+    expect(uitslagdeelNaam(tk, deel)).toBe("Steunpapier ST1b");
   });
 });
 

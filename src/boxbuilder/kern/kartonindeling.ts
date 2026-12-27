@@ -6,6 +6,7 @@ import type { Plaat } from "./bouwstenen/karton";
 import { rechteRanden, TUSSENRUIMTE, type VelMaat } from "./indeling";
 import type { PapierDeel } from "./papier";
 import type { Draai } from "./paren";
+import { kartonLooprichting, oudeSchotcode } from "./plaatnamen";
 import { gedeeldBinnen, metParen, pakPapierUit } from "./samenplaatsen";
 import { isPolygoon as isVeelhoek } from "./polygoon";
 import { teSnijden, type Stukregel, type Stuklijst } from "./stuklijst";
@@ -60,7 +61,8 @@ function rechthoek(p: Plaat, label: string, looprichting: "x" | "y" | null = nul
 export function plaatLabels(p: { code: string; aantal: number; label?: string; blokken?: string[] }, stukLetter = false): string[] {
   if (p.blokken && p.blokken.length === p.aantal) return p.blokken;
   const naam = p.label ?? p.code;
-  const letter = stukLetter && /\d$/.test(naam);
+  // (V888: een schot met een eigen nummer altijd: "SK1a", niet "SK11")
+  const letter = (stukLetter || oudeSchotcode(p.code) !== p.code) && /\d$/.test(naam);
   return Array.from({ length: p.aantal }, (_, i) => (p.aantal > 1 ? `${naam}${letter ? stukNaam(i) : i + 1}` : naam));
 }
 /** HT6 c: de letter van stuk i (0 → a, 1 → b … 25 → z, daarna aa, ab …), zoals de id's van de blokken. */
@@ -465,7 +467,7 @@ export interface GrijsbordInstelling {
  */
 export function grijsbordVellen(platen: (Plaat | Stukregel)[], formaten: readonly Grijsbordformaat[] = STANDAARD_FORMATEN, instelling: GrijsbordInstelling = {}): GrijsbordIndeling {
   const lr = (code: string) => {
-    const w = instelling.looprichting?.[`karton:${code}`];
+    const w = kartonLooprichting(instelling.looprichting, code);
     return w === "x" || w === "y" ? w : null;
   };
   const delen = platen.flatMap((p) => labels(p, instelling.stukLetter).map((label) => rechthoek(p, label, lr(p.code))));

@@ -126,9 +126,10 @@ describe("BC37, V853: de maat 'diep' staat aan een rand die er is", () => {
 });
 
 describe("SC4, V854: twee schotten met dezelfde code en een andere lengte", () => {
+  // (V888, 0.9.7, stap F: de twee lengtes hebben nu elk hun eigen code, SK1 en SK2)
   it("vv-019: het vel van elk kort schot ligt op het schot van zijn eigen lengte", () => {
     const b = beelden(VV).filter((x) => x.zin.sleutel === "beeld.schotFlappen");
-    const gebruikt = new Set(b.flatMap((x) => x.delen.filter((d) => d.blok.code === "SK").map((d) => d.blok.id)));
+    const gebruikt = new Set(b.flatMap((x) => x.delen.filter((d) => /^SK\d$/.test(d.blok.code)).map((d) => d.blok.id)));
     expect(gebruikt.size).toBeGreaterThan(1);
   });
 });

@@ -1043,8 +1043,11 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
     // zijn korte maat + 2 × 8 breed en twee keer zijn hoogte lang. Zonder deze regel vouwden de flappen als omslag op het schot
     const maten = skelet.map((b) => [b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]].sort((a, c) => c - a) as Vec3);
     const langsteBlok = Math.max(0, ...maten.map((m) => m[0]));
-    const hogerDanLang = maten.some((m) => Math.abs(u.breedte - m[1] - 2 * SCHOT_FLAP) <= 1 && u.hoogte >= 2 * m[0] && u.hoogte <= 2 * m[0] + 2 * m[2] + 1);
-    if (soort !== "schot" || u.naam !== "schot" || (!hogerDanLang && u.breedte < langsteBlok + 2 * SCHOT_FLAP - 1)) return false;
+    // V885 (0.9.7, stap F): een vel van een steun kan aan één eind (of aan beide) geen flap hebben
+    const aantal = u.zonderFlap === "beide" ? 0 : u.zonderFlap ? 1 : 2;
+    if (!aantal) return false;
+    const hogerDanLang = maten.some((m) => Math.abs(u.breedte - m[1] - aantal * SCHOT_FLAP) <= 1 && u.hoogte >= 2 * m[0] && u.hoogte <= 2 * m[0] + 2 * m[2] + 1);
+    if (soort !== "schot" || u.naam !== "schot" || (!hogerDanLang && u.breedte < langsteBlok + aantal * SCHOT_FLAP - 1)) return false;
     const xs = P.punten.map((q) => q.x);
     const [x0, x1] = [Math.min(...xs), Math.max(...xs)];
     return x1 - x0 <= SCHOT_FLAP + 0.5 && (x0 < 0.5 || x1 > u.breedte - 0.5) && u.vouwlijnen.some((l) => Math.abs(l.van.x - l.naar.x) < EPS);
@@ -1253,7 +1256,7 @@ export function rondes(g: Geplaatst[], soort: VouwSoort, u: Uitslagdeel): Map<st
     } else if (soort === "kast" || soort === "plaat") {
       r = richting(x) === (lang ? "x" : "y") ? 2 : 3;
     } else if (soort === "polygoon") {
-      r = !o.ouder ? (x.diepte % 2 === 1 && Number(x.paneel.id.slice(1)) % 2 === 0 ? 2 : 3) : ronde(o);
+      r = !o.ouder ? (!u.verstek && x.diepte % 2 === 1 && Number(x.paneel.id.slice(1)) % 2 === 0 ? 2 : 3) : ronde(o);
     } else if (!o.ouder) {
       // kruis en binnen: wanden langs de lange zijde eerst
       r = soort === "binnen" ? (richting(x) === (lang ? "x" : "y") ? 1 : 2) : richting(x) === (lang ? "x" : "y") ? 1 : 2;
@@ -1321,7 +1324,7 @@ export function vouwreeks(
     const op: Mat = [1, 0, 0, 0, 0, 1, 0, h * 0.6 + 10, 0, 0, 1, 0];
     fases.push({ tekst: { sleutel: tekst[0]! }, skelet, papier: papierIn((x) => matMaal(op, platBij(x, g, r))), pijlen: [], veranderd: g.map((x) => x.paneel.id) });
   } else {
-    fases.push({ tekst: { sleutel: tekst[0]!, waarden }, skelet, papier: hoekenFase ? [{ punten: rechthoek(eerste.contour).map((p) => matPunt(g[0]!.gevouwen, lokaal(p))), lijm: lijmVan(g[0]!.gevouwen), paneel: "vel" }] : papierIn(plat), pijlen: [], veranderd: g.map((x) => x.paneel.id) });
+    fases.push({ tekst: { sleutel: tekst[0]!, waarden }, skelet, papier: hoekenFase ? [{ punten: rechthoek([{ x: 0, y: 0 }, { x: eerste.breedte, y: eerste.hoogte }]).map((p) => matPunt(g[0]!.gevouwen, lokaal(p))), lijm: lijmVan(g[0]!.gevouwen), paneel: "vel" }] : papierIn(plat), pijlen: [], veranderd: g.map((x) => x.paneel.id) });
     if (hoekenFase) fases.push({ tekst: { sleutel: tekst[1]!, waarden }, skelet, papier: papierIn(plat), pijlen: [], veranderd: ["hoeken"] });
   }
   // de rondes: alles tot en met ronde k gevouwen

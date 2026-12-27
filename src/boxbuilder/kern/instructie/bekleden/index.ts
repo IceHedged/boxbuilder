@@ -18,6 +18,7 @@ import type { Uitslagdeel } from "../../uitslag";
 import { vlakIndexen, vlakkenVan } from "../../zicht";
 import type { Beeld, BeeldPapier } from "../handeling";
 import { doorsnedeOppervlak, dot, eenheid, lengte, papierBuitenKarton, papierInKarton, maal, midden, middenVan, min, plus, verplaats, voorPunt } from "../geometrie";
+import { isKorteWand } from "../../plaatnamen";
 import { isStrook, Beelden, delenVan, g, herzien, kantelPijl, naamOpTekening, nieuweVorm096, opsomming, zin, type ReceptContext } from "../recept";
 import { eindRichting, vouwenMet, vouwVan } from "../vouw";
 import { vlakOnderPaneel } from "../werkstuk";
@@ -112,7 +113,7 @@ function knipBijHoek(panelen: Vec3[][], plaat: { min: Vec3; max: Vec3 }): { hoek
     if (i < 0) continue;
     if (pts.some((q) => q[0] < plaat.max[0] - 0.01 || q[2] < plaat.max[2] - 0.01)) continue;
     // de knip: de schuine rand van het hoekstuk. Een driehoekje (de knip loopt van hoek tot hoek van de omslag) heeft er
-    // één; ligt de knip verder van de plaat (N10, O-096-72, V669: 9,5 bij een arm van 6 dik), dan is het hoekstuk een vijfhoek
+    // één (de arm van de zwenkdoos, V886); ligt de knip verder van de plaat (N10), dan is het hoekstuk een vijfhoek
     for (let k = 0; k < pts.length; k++) {
       const [a, e] = [pts[k]!, pts[(k + 1) % pts.length]!];
       if (k === i || (k + 1) % pts.length === i) continue;
@@ -419,7 +420,7 @@ const vanLadeplank = (c: ReceptContext): boolean => !!c.r.modulair && ((c.stap.o
 
 const HOOFDROL = new Set<Rol>(["bodem", "langeWand", "korteWand", "wand", "plaat", "strook", "klep"]);
 
-/** V879: de codes die de stuklijst "Korte wand …" noemt (C, H, WK; CZ, CZR; MC1 …); tests/h27-097-stap-e.test.ts houdt ze gelijk. */
+/** V879: de codes die "Korte wand …" heten als de lengtes niet bekend zijn (V883: de stuklijst volgt de lengte); C, H, WK; CZ, CZR; MC1 …; tests/h27-097-stap-e.test.ts houdt ze gelijk. */
 export const KORTE_WAND = /^(C|H|WK|CZR?|MC)\d*$/;
 
 /** BR1, BR4: de sleutel van een rol (voor de zin) en het korte label (op het paneel). */
@@ -654,7 +655,9 @@ export function bekleden(c: ReceptContext): Beeld[] {
       // schot uit het midden): het vel hoort bij het schot dat met zijn twee flappen zo lang is als het vel (het karton is op 0,5 naar
       // beneden afgerond, H1.1; het blok in het beeld niet)
       const lang = karton.filter((b) => b.code === doelCode && b.stuk === undefined).filter((b) => [0, 2].some((i) => [u.breedte, u.hoogte].some((m) => b.max[i]! - b.min[i]! + 2 * SCHOT_FLAP - m > -0.05 && b.max[i]! - b.min[i]! + 2 * SCHOT_FLAP - m < 0.5)));
-      const eigen = lang.length ? lang : opCode;
+      // V885 (0.9.7, stap F): het vel van een steun met een eind zonder flap hoort bij zijn eigen steun
+      const opDoel = deel.doel?.length ? karton.filter((b) => deel.doel!.includes(b.id)) : [];
+      const eigen = opDoel.length ? opDoel : lang.length ? lang : opCode;
       if (eigen.length && eigen.length < karton.length) {
         kartonE = eigen;
         skeletE = skelet.filter((b) => b.code === doelCode && (b.materiaal !== "karton" || eigen.some((z) => z.id === b.id)));
@@ -917,11 +920,10 @@ export function bekleden(c: ReceptContext): Beeld[] {
     // V879 (0.9.7, stap E; BR1, TS1): bij een vierkante bodem zegt de vouwlijn niet welke wand lang heet. De naam komt dan van de plaat
     // onder het paneel, zoals in "Nodig" (C "Korte wand bak"); de volgorde van de rondes blijft
     const platenVan = (rl: Rol) => hoofdPanelen.filter((y) => rol.get(y.paneel.id) === rl).flatMap((y) => plaatOnder.get(y.paneel.id) ?? []);
-    const isKort = (code: string) => KORTE_WAND.test(code);
-    // (alleen vierkant: scheelt de lengte van de vouwlijnen, dan ziet de lezer welke wand lang is)
-    const vouwAanBodem = g0.filter((y) => y.ouder === g0.find((z) => !z.ouder)?.paneel.id && /Wand$/.test(rol.get(y.paneel.id) ?? "")).map(lijnLengte);
-    const vierkant = vouwAanBodem.length > 0 && Math.max(...vouwAanBodem) - Math.min(...vouwAanBodem) <= 0.5;
-    const omgewisseld = vierkant && platenVan("langeWand").some(isKort) && platenVan("langeWand").every(isKort) && !platenVan("korteWand").some(isKort);
+    // V883 (0.9.7, stap F; vraag 4): kort of lang volgt de lengte van de plaat, zoals in de stuklijst; ook als de vouwlijnen minder
+    // schelen dan de twee diktes karton
+    const isKort = (code: string) => isKorteWand(c.r.karton, code) ?? KORTE_WAND.test(code);
+    const omgewisseld = platenVan("langeWand").some(isKort) && platenVan("langeWand").every(isKort) && !platenVan("korteWand").some(isKort);
     const rolNaam = (rl: Rol): Rol => (!omgewisseld ? rl : rl === "langeWand" ? "korteWand" : rl === "korteWand" ? "langeWand" : rl);
     const metRolNaam = (z: ReturnType<typeof zin>): ReturnType<typeof zin> =>
       !omgewisseld || !z.sleutels ? z : { ...z, sleutels: Object.fromEntries(Object.entries(z.sleutels).map(([k, w]) => [k, w === "rol.langeWand" ? "rol.korteWand" : w === "rol.korteWand" ? "rol.langeWand" : w])) };
@@ -2524,7 +2526,7 @@ function opTafelNaast(g0: Geplaatst[], skelet: Blok3D[], tot?: number, vanRechts
 // één plaat bij haar code (SK), meer platen bij code en volgnummer (SK1 en SK2)
 const lijstNamen = (b: Blok3D[]) => {
   const uniek = [...new Map(b.map((x) => [x.id, x])).values()];
-  const ids = uniek.length === 1 && uniek[0]!.code && !uniek[0]!.id.startsWith(uniek[0]!.code) ? [uniek[0]!.code] : [...new Set(uniek.map((x) => naamOpTekening(uniek, x.id)))];
+  const ids = uniek.length === 1 && !uniek[0]!.toon && uniek[0]!.code && !uniek[0]!.id.startsWith(uniek[0]!.code) ? [uniek[0]!.code] : [...new Set(uniek.map((x) => naamOpTekening(uniek, x.id)))];
   return ids.length <= 1 ? (ids[0] ?? "") : `${ids.slice(0, -1).join(", ")} en ${ids.at(-1)}`;
 };
 

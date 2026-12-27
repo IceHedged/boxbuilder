@@ -3,6 +3,7 @@
 // unieke kop (AZ5) en een aanzicht (AZ1–AZ3): welke blokken, in welke stand, uit welke kijkhoek. Eén bekleedstap per
 // vlak (HL5), scharnieren (HL6), sluiting en lusjes (HL7), herhaling (HL8), dekkingstest (HL9), volgordetest (BV6).
 // Geen DOM.
+import { isKorteWand, wandPaar } from "./plaatnamen";
 import type { Bekledingsvlak } from "./bekleding/vlakken";
 import { vlakZonderBlok } from "./bekleding/velnaam";
 import { alleVlakken, toewijzing } from "./bekleding/toewijzing";
@@ -280,7 +281,7 @@ function bekleedUitleg(o: Onderdeel, v: Bekledingsvlak, fase: number, e: Eigensc
   if (v.type === "binnenbodem" && o.id === "binnenbodem") return "huitleg.binnenbodemBekleden";
   // H27, MR23: een steun krijgt het papier van een schot (SC4), maar heet steun (TX4)
   // DR2, DR5 (bouwplan 0.8.6): een richel ook, en heet richel
-  if (v.type === "schotpapier") return o.soort === "steun" ? (o.id.startsWith("richels.") ? "huitleg.richelsBekleden" : "huitleg.steunenBekleden") : `tstap.schottenBekleden.uitleg${o.lid === "lid.schot" ? "Een" : e.kruis ? "" : "ZonderKruis"}`;
+  if (v.type === "schotpapier") return o.soort === "steun" ? (o.id.startsWith("richels.") ? "huitleg.richelsBekleden" : v.extra?.schotten?.some((s) => s.exemplaren) ? "huitleg.steunenBekledenLade" : "huitleg.steunenBekleden") : `tstap.schottenBekleden.uitleg${o.lid === "lid.schot" ? "Een" : e.kruis ? "" : "ZonderKruis"}`;
   if (v.type === "lade-front") return "huitleg.front";
   if (fase === 6) {
     if ((o.soort === "bak" || o.soort === "romp") && e.schotten) return e.eenSchot ? "tstap.bakBinnen.uitlegEen" : "tstap.bakBinnen.uitleg";
@@ -515,8 +516,17 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
   };
   // O-097-13 (0.9.7, stap C2; LT1, LO1, V623, V815): in de ladetoren zit de snede van een kort lusje niet altijd op de halve
   // hoogte van de voorwand: dan noemt de uitleg bij het skelet de hoogte (dezelfde maat als in de stap van het lusje)
+  // H27, MR4; V883 (0.9.7, stap F; vraag 4): de zin noemt lang en kort zoals de stuklijst: naar de lengte van de platen
+  const wandUitleg = (b: string, c: string): Tekst => ({ sleutel: `huitleg.skelet.losseBak${isKorteWand(r.karton, b) ? "Kort" : ""}`, waarden: { b, c } });
+  const wandCodes = (x: Onderdeel) => [...new Set(x.blokken.flatMap((id) => perBlok.get(id)?.code || []))];
   const skeletZin = (x: Onderdeel): Tekst => {
     const sleutel = skeletSleutel(x);
+    // V883: de zwenkbak heeft eigen codes (BZ, CZ), en een bak waarvan C de langste is een eigen zin
+    if (sleutel === "tstap.bakBouwen.uitleg") {
+      const b = wandCodes(x).find((c) => wandPaar(c)?.eerste);
+      const c = b && wandPaar(b)!.ander;
+      return b && c && (!/^B\d*$/.test(b) || isKorteWand(r.karton, b)) && r.karton.some((p) => p.code === c) ? wandUitleg(b, c) : { sleutel };
+    }
     if (sleutel !== "huitleg.skelet.lade") return { sleutel };
     const eerste = new Set(x.exemplaren[0] ?? x.blokken);
     const l = (r.lades ?? []).find((q) => !q.zonderLusje && q.blokken.some((id) => eerste.has(id)));
@@ -866,7 +876,7 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
       for (const c of codes) gebouwd.add(c);
       // H27, MR4: een losse bak heeft zijn eigen codes (MA, MB, MC): de uitleg noemt ze
       const los = r.modulair?.bakken.find((b) => b.id === x.id);
-      const uitleg: Tekst = los ? { sleutel: "huitleg.skelet.losseBak", waarden: { b: los.codes.B, c: los.codes.C } } : { ...skeletZin(x), ...(x.soort === "lade" && lusjes.length ? { waarden: skeletZin(x).waarden ?? {} } : {}) };
+      const uitleg: Tekst = los ? wandUitleg(los.codes.B, los.codes.C) : { ...skeletZin(x), ...(x.soort === "lade" && lusjes.length ? { waarden: skeletZin(x).waarden ?? {} } : {}) };
       // H27.31, ZN2, DI1, V602 (0.9.6, stap E): een arm: drie platen grijsbord op elkaar lijmen
       if (x.id === "arm" && r.modulair?.zwenk) stap(x, 1, { id: `${x.id}.lagen`, soort: "bouw", lagen: true, kop: { sleutel: "hkop.plateauLagen", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.armLagen", waarden: { n: String(x.exemplaren[0]?.length ?? 0) } }, bouw: codes, codes, scharnieren: [], nieuw });
       else if (plateau) stap(x, 1, { id: `${x.id}.lagen`, soort: "bouw", lagen: true, kop: { sleutel: "hkop.plateauLagen", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.plateauLagen", waarden: { n: String(plateau.lagen) } }, bouw: codes, codes, scharnieren: [], nieuw });

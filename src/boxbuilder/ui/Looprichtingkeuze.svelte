@@ -5,13 +5,18 @@
   import { vul } from "../../i18n";
   import { t } from "../../i18n/taal.svelte";
   import Keuzelijst from "../../gedeeld/ui/raam/Keuzelijst.svelte";
+  import { kartonLooprichting } from "../kern/plaatnamen";
   import { staat } from "./staat.svelte";
 
   let { sleutel, naam, app }: { sleutel: string; naam: string; app: "x" | "y" | null } = $props();
 
-  const waarde = $derived(staat.ontwerp.looprichting?.[sleutel] ?? "");
+  // V888: een schot met een eigen nummer (SK1) leest de keuze van een ouder bestand ("karton:SK")
+  const oud = $derived(sleutel.startsWith("karton:") ? kartonLooprichting(staat.ontwerp.looprichting, sleutel.slice(7)) : undefined);
+  const waarde = $derived(staat.ontwerp.looprichting?.[sleutel] ?? oud ?? "");
 
-  function kies(w: string): void {
+  function kies(keuze: string): void {
+    // ("Zoals de app" is bij karton vrij: zo wint de oude keuze voor alle schotten niet meer bij dit schot)
+    const w = keuze === "" && oud !== undefined && staat.ontwerp.looprichting?.[sleutel] !== oud ? "vrij" : keuze;
     const { [sleutel]: _oud, ...rest } = staat.ontwerp.looprichting ?? {};
     const nieuw: Record<string, "x" | "y" | "vrij"> = w === "x" || w === "y" || w === "vrij" ? { ...rest, [sleutel]: w } : rest;
     const { looprichting: _weg, ...ontwerp } = staat.ontwerp;

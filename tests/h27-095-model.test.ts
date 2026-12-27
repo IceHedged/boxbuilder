@@ -117,7 +117,11 @@ describe("G22, V455, MT51: een bestand van 0.9.4, 0.9.3, 0.9.2 en 0.8.8 opent me
     // `extra.lades`); het vel wordt daardoor 11 langer aan één kant. De hash telt dat ene veld niet mee: al het andere van de
     // uitvoer is nog gelijk aan 0.9.4 (het vel zelf rekent tests/h27-097-lades.test.ts na)
     const zonderLusje = (k: string, v: unknown) => (k === "lusje" && v !== null && typeof v === "object" && "voorwand" in v ? undefined : v);
-    const hash = createHash("sha256").update(JSON.stringify(berekenTemplate(r.ontwerp), zonderLusje)).digest("hex");
+    // V883, V885 (0.9.7, stap F): de naam van een wand volgt haar lengte (`naam` bij MB en MC), en een vel van een steun noemt het
+    // eind bij de opening van een lade (`exemplaren`). Ook die twee velden tellen niet mee; al het andere is gelijk aan 0.9.4
+    // (tests/h27-097-wandnamen.test.ts en tests/h27-097-steunflap.test.ts rekenen ze na)
+    const zonderNieuw = (k: string, v: unknown) => (k === "exemplaren" && Array.isArray(v) && v.some((x) => typeof x === "object" && x && "zijde" in x) ? undefined : k === "naam" && /^deel\.modulair\.M[BC]\d$/.test(String(v)) ? undefined : zonderLusje(k, v));
+    const hash = createHash("sha256").update(JSON.stringify(berekenTemplate(r.ontwerp), zonderNieuw)).digest("hex");
     expect(hash).toBe(UITVOER[bestand]);
   });
 });

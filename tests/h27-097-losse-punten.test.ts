@@ -1,6 +1,6 @@
 // Bouwplan 0.9, ronde 0.9.6 "omzetten en herzien" (versie 0.9.7), stap C1, pakket P5 (losse punten en beeld).
 // - O-096-49 met O-096-96 j (V685): "× n" bij "papier in de boog insnijden" en "flappen omvouwen", ook in een doos met één romp.
-// - O-096-72 (V669): de knip in het vel van een arm van de zwenkdoos ligt 9,5 van de hoek van de plaat (N10); het vel blijft.
+// - O-096-72 (V886, vraag 7; V669 vervalt): de knip in het vel van een arm van de zwenkdoos ligt 8,5 van de hoek van de plaat; het vel blijft.
 // - O-096-55 (V662, V686): het binnenvel van D7 gaat op de achterwand B1 tot 2 van de rand: 294 × 184 wordt 294 × 195.
 // - O-091-1 (V687): de maten in het snijbeeld van de inzet botsen niet meer; BEKEND_091 is leeg.
 // - O-096-48 (V688): de uitleg van een stap staat in de kop van het stapblad; er komt geen pagina bij.
@@ -15,7 +15,6 @@ import { maakBeeldmodel } from "./helpers/eens";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import type { TemplateResultaat } from "../src/boxbuilder/kern/templates/type";
-import { hoekKnip } from "../src/boxbuilder/kern/uitslag";
 import { teksten, tekstenVan } from "../src/boxbuilder/pdf/handleiding";
 import { maakHandleiding08 } from "../src/boxbuilder/pdf/handleiding08";
 import { breek } from "../src/boxbuilder/teken/handleiding";
@@ -84,28 +83,23 @@ describe("O-096-49 met O-096-96 j, V685 (HL8): het teken × n bij het papier in 
   });
 });
 
-describe("O-096-72, V669 (N10): het vel van een arm van de zwenkdoos", () => {
+describe("O-096-72, V886 (H3, BK2; vraag 7; vervangt V669): het vel van een arm van de zwenkdoos", () => {
   const arm = () => berekenPapier(zwenk.o, zwenk.r).flatMap((p) => p.keuzes).find((k) => k.laag === "arm.buiten")!.optie.delen[0]!;
-  it("de knip ligt 1,5 × t + 0,5 = 9,5 haaks van de hoek van de plaat (t = 6); het vel blijft 111,5 × 41", () => {
+  it("de knip ligt t × √2 = 8,5 haaks van de hoek van de plaat (t = 6), zoals bij een frontplaat; het vel blijft 111,5 × 41", () => {
     const d = arm();
     expect([d.b, d.h]).toEqual([111.5, 41]);
-    // omslag 13: de hoek van de plaat ligt op (13, 13); de knip snijdt de randen op hoekKnip(13, 9,5)
-    const k = hoekKnip(13, 9.5);
-    expect(k).toBeCloseTo(26 - 9.5 * Math.SQRT2, 9);
+    // omslag 13: de hoek van de plaat ligt op (13, 13); de knip snijdt de randen op 2 × (13 − 6) = 14
     const c = d.uitslag!.contour;
     expect(c).toHaveLength(8);
-    expect(Math.min(...c.filter((p) => p.y === 0).map((p) => p.x))).toBeCloseTo(k, 5);
-    expect(Math.min(...c.filter((p) => p.x === 0).map((p) => p.y))).toBeCloseTo(k, 5);
-    // de afstand van de hoek van de plaat (13, 13) tot de lijn x + y = k
-    expect((26 - Math.min(...c.filter((p) => p.y === 0).map((p) => p.x))) / Math.SQRT2).toBeCloseTo(9.5, 5);
-    // was 6 × √2 = 8,5 (de knip op 2 × (13 − 6) = 14 van de hoek van het vel)
-    expect((26 - 14) / Math.SQRT2).toBeCloseTo(8.485, 3);
+    expect(Math.min(...c.filter((p) => p.y === 0).map((p) => p.x))).toBeCloseTo(14, 5);
+    expect(Math.min(...c.filter((p) => p.x === 0).map((p) => p.y))).toBeCloseTo(14, 5);
+    expect((26 - 14) / Math.SQRT2).toBeCloseTo(6 * Math.SQRT2, 6);
   });
-  it("de zin en de maat in het beeld noemen 9,5; geen fout in de handleiding", () => {
+  it("de zin en de maat in het beeld noemen 8,5; geen fout in de handleiding", () => {
     expect(zwenk.fouten).toEqual([]);
     const b = zwenk.model.stappen.filter((s) => /^arm\.buiten/.test(s.id)).flatMap((s) => s.beelden).find((x) => x.zin.sleutel === "beeld.hoeken")!;
-    expect(zinVan(b)).toBe("Knip de hoeken af onder 45°, 9,5 mm van de plaat.");
-    expect(b.maten.find((x) => x.naam === "hm")!.waarde).toBe(9.5);
+    expect(zinVan(b)).toBe("Knip de hoeken af onder 45°, 8,5 mm van de plaat.");
+    expect(b.maten.find((x) => x.naam === "hm")!.waarde).toBe(8.5);
   });
 });
 

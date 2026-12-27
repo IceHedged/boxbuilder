@@ -79,7 +79,8 @@
     },
     "label": "BZ",
     "lengte": 121,
-    "meetNa": false
+    "meetNa": false,
+    "naam": "deel.CZ"
    },
    {
     "aantal": 4,
@@ -93,7 +94,8 @@
     },
     "label": "CZ",
     "lengte": 150,
-    "meetNa": false
+    "meetNa": false,
+    "naam": "deel.BZ"
    },
    {
     "aantal": 24,
@@ -514,7 +516,7 @@
    "soort": "bouw",
    "fase": 1,
    "kop": "Zwenkbak: Bak bouwen",
-   "uitleg": "Lijm de wanden om de bodem: lange wanden B over de kopse kanten van de korte wanden C. Zet de bak haaks en laat drogen.",
+   "uitleg": "Lijm de wanden om de bodem: korte wanden B over de kopse kanten van de lange wanden C. Zet de bak haaks en laat drogen.",
    "herhaling": 2,
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
@@ -803,7 +805,7 @@
     {
      "id": "9c",
      "soort": "snijden",
-     "zin": "Knip de hoeken af onder 45°, 9,5 mm van de plaat.",
+     "zin": "Knip de hoeken af onder 45°, 8,5 mm van de plaat.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1228,7 +1230,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "e361d94e85b77083",
+  "hash": "c21d0b0e277b222b",
   "stappen": 15,
   "beelden": 65,
   "fouten": []

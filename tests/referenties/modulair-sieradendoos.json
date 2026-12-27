@@ -322,7 +322,7 @@
       "naam": "spiegel"
      },
      {
-      "b": 175.5,
+      "b": 167.5,
       "h": 80,
       "laag": "steunen.bak.1",
       "label": "P7",
@@ -330,7 +330,7 @@
       "naam": "ST1.1"
      },
      {
-      "b": 175.5,
+      "b": 167.5,
       "h": 80,
       "laag": "steunen.bak.1",
       "label": "P8",
@@ -863,7 +863,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Steunen in vak 1 bekleden",
-   "uitleg": "Bekleed elke steun met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden.",
+   "uitleg": "Bekleed elke steun met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden. Aan een eind bij de opening van een lade zit geen flap: daar loopt het vel tot het eind van de steun.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -871,7 +871,7 @@
      "soort": "lijmen",
      "zin": "Leg vel P7 plat, lijmkant boven, en smeer het in.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "rest": ["ST1a"]
@@ -882,7 +882,7 @@
      "soort": "plaatsen",
      "zin": "Leg ST1a plat op het vel, op de merktekens.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "actie": ["ST1a"]
@@ -893,7 +893,7 @@
      "soort": "vouwen",
      "zin": "Vouw het vel over de bovenrand en wrijf aan.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "rest": ["ST1a"]
@@ -904,7 +904,7 @@
      "soort": "vouwen",
      "zin": "Houd de steun rechtop. Vouw de flappen van 8 mm haaks naar buiten.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "rest": ["ST1a"]
@@ -2097,7 +2097,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "9b61e1cd5cc064fb",
+  "hash": "176b931a0d4f4c85",
   "stappen": 27,
   "beelden": 109,
   "fouten": []
