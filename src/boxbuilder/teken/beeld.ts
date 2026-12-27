@@ -11,10 +11,10 @@ import { KIJK_MAT, projecteer, vlakkenVan } from "../kern/zicht";
 import { bspVolgorde, type Fragment } from "./bsp";
 import { LOEP_STRAAL, puntenVanBeeld, TAFEL_RAND, tekenGebied } from "../kern/instructie/camera";
 import { breedtePt } from "../../gedeeld/lettertype/maten";
+import { afstandTotLijn, afstandTotRand, bijRand, dichterDan, kruisen, lijnDoorVak, lijnenDichterDan, lijnInVak, omhullingVan, Rooster, type P2, type Vak } from "./meetkunde";
 import { DRAAIPUNT_STRAAL, draaipuntSvg, punt, DROGEN_TEKST, symboolSvg, zigzag } from "./symbolen";
 
 const n3 = (n: number) => String(Math.round(n * 1000) / 1000 + 0);
-type P2 = { x: number; y: number };
 
 export interface Kader {
   x: number;
@@ -61,8 +61,7 @@ export interface BeeldTeken {
   alleenPlaats?: boolean;
 }
 
-/** Een rechthoek op papier (mm). */
-export type Vak = { x0: number; x1: number; y0: number; y1: number };
+export type { Vak };
 
 /** HS26, BC39: wat een beeld op papier zet en wat een label niet mag raken. */
 export interface BeeldVerslag {
@@ -101,14 +100,21 @@ function pad(p: P2[], sluit = true): string {
   return p.map((q, i) => `${i ? "L" : "M"}${n3(q.x)} ${n3(q.y)}`).join(" ") + (sluit ? " Z" : "");
 }
 
-function opp2(p: P2[]): number {
+function opp2(p: readonly P2[]): number {
   let a = 0;
-  p.forEach((q, i) => {
+  for (let i = 0; i < p.length; i++) {
+    const q = p[i]!;
     const r = p[(i + 1) % p.length]!;
     a += q.x * r.y - r.x * q.y;
-  });
+  }
   return Math.abs(a) / 2;
 }
+
+/** De n grootste veelhoeken, van groot naar klein (gelijke in hun eigen volgorde). */
+const grootsteEerst = (stukken: readonly P2[][], n: number): P2[][] => stukken.map((q) => ({ q, a: opp2(q) })).sort((x, y) => y.a - x.a).slice(0, n).map((x) => x.q);
+
+/** De lijnstukken van een lijn van punten. */
+const lijnstukkenVan = (l: readonly P2[]): [P2, P2][] => l.slice(1).map((e, i) => [l[i]!, e]);
 
 /**
  * SH3 (bouwplan 0.8.5, stap K): het venster van een loep op papier. Een patroon (stippels, weefsel, arcering) wordt
@@ -352,10 +358,7 @@ export function tekstBreed(tekst: string, grootte: number, vet = true): number {
  */
 function letterMaat(herzien: boolean) {
   const breed = herzien ? tekstBreed : (tekst: string, grootte: number, _vet = true): number => tekst.length * grootte * 0.55 + 0.6;
-  const tekstVak = (c: P2, tekst: string, grootte: number, vet = true): Vak => {
-    const w = breed(tekst, grootte, vet);
-    return { x0: c.x - w / 2, x1: c.x + w / 2, y0: c.y - grootte / 2 - 0.3, y1: c.y + grootte / 2 + 0.3 };
-  };
+  const tekstVak = (c: P2, tekst: string, grootte: number, vet = true): Vak => vakVan(c, breed(tekst, grootte, vet), grootte);
   const pastIn = (q: P2[], tekst: string, grootte: number, vet = true): boolean => {
     const c = zwaartepunt(q);
     if (!c) return false;
@@ -370,6 +373,9 @@ function letterMaat(herzien: boolean) {
   return { breed, tekstVak, pastIn };
 }
 
+/** Het vak van een tekst van w mm breed met haar midden op c (met 0,3 mm lucht boven en onder; zie `letterMaat`). */
+const vakVan = (c: P2, w: number, grootte: number): Vak => ({ x0: c.x - w / 2, x1: c.x + w / 2, y0: c.y - grootte / 2 - 0.3, y1: c.y + grootte / 2 + 0.3 });
+
 const raakt = (a: Vak, b: Vak) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
 const groei = (v: Vak, d: number): Vak => ({ x0: v.x0 - d, x1: v.x1 + d, y0: v.y0 - d, y1: v.y1 + d });
 
@@ -383,56 +389,6 @@ const inkt = (v: Vak): Vak => {
   return { x0: v.x0 + 0.05, x1: v.x1 - 0.05, y0: v.y0 + marge, y1: v.y1 - marge };
 };
 
-/** Loopt het lijnstuk a–e door het vak v (Liang–Barsky)? */
-function lijnDoorVak(a: P2, e: P2, v: Vak): boolean {
-  let t0 = 0;
-  let t1 = 1;
-  const dx = e.x - a.x;
-  const dy = e.y - a.y;
-  for (const [p, q] of [[-dx, a.x - v.x0], [dx, v.x1 - a.x], [-dy, a.y - v.y0], [dy, v.y1 - a.y]] as const) {
-    if (p === 0) {
-      if (q < 0) return false;
-      continue;
-    }
-    const r = q / p;
-    if (p < 0) t0 = Math.max(t0, r);
-    else t1 = Math.min(t1, r);
-    if (t0 > t1) return false;
-  }
-  return true;
-}
-
-/** Het deel [t0, t1] van het lijnstuk a–e dat binnen het vak ligt (Liang–Barsky); niets: undefined. */
-function lijnInVak(a: P2, e: P2, v: Vak): [number, number] | undefined {
-  let t0 = 0;
-  let t1 = 1;
-  const dx = e.x - a.x;
-  const dy = e.y - a.y;
-  for (const [p, q] of [[-dx, a.x - v.x0], [dx, v.x1 - a.x], [-dy, a.y - v.y0], [dy, v.y1 - a.y]] as const) {
-    if (p === 0) {
-      if (q <= 0) return undefined;
-      continue;
-    }
-    const r = q / p;
-    if (p < 0) t0 = Math.max(t0, r);
-    else t1 = Math.min(t1, r);
-    if (t0 >= t1 - 1e-9) return undefined;
-  }
-  return [t0, t1];
-}
-
-/** De omhulling van een veelhoek. */
-function omhullingVan(q: P2[]): Vak {
-  let [x0, x1, y0, y1] = [Infinity, -Infinity, Infinity, -Infinity];
-  for (const p of q) {
-    if (p.x < x0) x0 = p.x;
-    if (p.x > x1) x1 = p.x;
-    if (p.y < y0) y0 = p.y;
-    if (p.y > y1) y1 = p.y;
-  }
-  return { x0, x1, y0, y1 };
-}
-
 /**
  * Ligt het punt zeker buiten de veelhoek met omhulling o? Dan geeft `binnen` false (buiten de omhulling snijdt de
  * horizontale straal geen rand, of elke rand: een even aantal). Met een kleine marge in x, voor de afronding van het
@@ -442,7 +398,23 @@ const zekerBuiten = (o: Vak, x: number, y: number): boolean => y < o.y0 || y >= 
 
 /** Het rooster van de lijnproef (mm per vakje). */
 const ROOSTER = 8;
-const roosterSleutel = (gx: number, gy: number): number => (gx + 50000) * 100000 + (gy + 50000);
+
+/**
+ * De stukken van een beeld op papier: hun punten, hun omhulling en een rooster erover ("welke stukken liggen bij dit punt?"). RS4
+ * (0.9.7, stap F, V-FK-1): één keer per tekening gerekend, voor de lijnproef en voor de plaatsing van de teksten.
+ */
+interface OpPapier {
+  Q: P2[][];
+  O: Vak[];
+  /** De stukken bij een punt, in tekenvolgorde (van achter naar voor); de aanroeper toetst met `binnen`. */
+  bij: (x: number, y: number) => readonly number[];
+}
+function opPapier(frags: Fragment[], P: (p: Vec3) => P2): OpPapier {
+  const Q = frags.map((f) => f.punten.map(P));
+  const O = Q.map(omhullingVan);
+  let rooster: Rooster | undefined;
+  return { Q, O, bij: (x, y) => (rooster ??= new Rooster(O, CEL)).bij(x, y) };
+}
 
 /**
  * HT3 a (H25.13, 0.9.0): de proef "welke lijnen lopen door dit vak?". De getekende randen: van elk stuk de echte randen
@@ -450,15 +422,15 @@ const roosterSleutel = (gx: number, gy: number): number => (gx + 50000) * 100000
  * dekkend stuk over een rand bedekt hem (de stukken staan van achter naar voor). `hulplijnen`: de maatlijnen en de
  * middenlijnen van het beeld (zij komen erbij terwijl de maten geplaatst worden).
  */
-function maakLijnProef(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) => P2, hulplijnen: { soort: LijnSoort; a: P2; e: P2 }[]): (v: Vak) => LijnSoort[] {
-  let klaar: { Q: P2[][]; dekt: boolean[]; randLijnen: { a: P2; e: P2; i: number; soort: LijnSoort; x0: number; x1: number; y0: number; y1: number }[]; omhulling: Vak[]; rooster: Map<number, number[]> } | undefined;
+function maakLijnProef(frags: Fragment[], st: Map<string, Stijl>, papier: OpPapier, hulplijnen: { soort: LijnSoort; a: P2; e: P2 }[]): LijnProef {
+  type RandLijn = Vak & { a: P2; e: P2; i: number; soort: LijnSoort };
+  let klaar: { dekt: boolean[]; randLijnen: RandLijn[]; rooster: Rooster } | undefined;
   // pas rekenen bij de eerste vraag (een beeld zonder labels vraagt niets)
   const maak = () => {
-    const Q = frags.map((f) => f.punten.map(P));
     const stijlVan = frags.map((f) => st.get(f.bron.id));
-    const randLijnen: NonNullable<typeof klaar>["randLijnen"] = [];
+    const randLijnen: RandLijn[] = [];
     frags.forEach((f, i) => {
-      const q = Q[i]!;
+      const q = papier.Q[i]!;
       const soort: LijnSoort = stijlVan[i]?.geest ? "geestrand" : "rand";
       f.punten.forEach((_, k) => {
         if (!f.rand[k] || f.vouw[k]) return;
@@ -467,55 +439,70 @@ function maakLijnProef(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =
       });
     });
     // een rooster van vakjes van ROOSTER mm: welke randen (op volgorde) liggen in welk vakje (alleen om sneller te zoeken)
-    const rooster = new Map<number, number[]>();
-    randLijnen.forEach((r, k) => {
-      for (let gx = Math.floor(r.x0 / ROOSTER); gx <= Math.floor(r.x1 / ROOSTER); gx++)
-        for (let gy = Math.floor(r.y0 / ROOSTER); gy <= Math.floor(r.y1 / ROOSTER); gy++) {
-          const sleutel = roosterSleutel(gx, gy);
-          const lijst = rooster.get(sleutel);
-          if (lijst) lijst.push(k);
-          else rooster.set(sleutel, [k]);
-        }
-    });
-    return { Q, dekt: stijlVan.map((sf) => !sf?.geest && sf?.dekking === undefined), randLijnen, omhulling: Q.map(omhullingVan), rooster };
+    return { dekt: stijlVan.map((sf) => !sf?.geest && sf?.dekking === undefined), randLijnen, rooster: new Rooster(randLijnen, ROOSTER) };
   };
-  /** De randen die het vak v kunnen raken, in hun eigen volgorde (zoals de lijst ze heeft). */
-  const kandidaten = (v: Vak): number[] => {
-    const { rooster } = klaar!;
-    const [gx0, gx1, gy0, gy1] = [Math.floor(v.x0 / ROOSTER), Math.floor(v.x1 / ROOSTER), Math.floor(v.y0 / ROOSTER), Math.floor(v.y1 / ROOSTER)];
-    if (gx0 === gx1 && gy0 === gy1) return rooster.get(roosterSleutel(gx0, gy0)) ?? [];
-    const gezien = new Set<number>();
-    for (let gx = gx0; gx <= gx1; gx++) for (let gy = gy0; gy <= gy1; gy++) for (const k of rooster.get(roosterSleutel(gx, gy)) ?? []) gezien.add(k);
-    return [...gezien].sort((a, e) => a - e);
-  };
-  const teZienOp = (p: P2, i: number): boolean => {
-    const { Q, dekt, omhulling } = klaar!;
-    for (let j = i + 1; j < Q.length; j++) {
-      const o = omhulling[j]!;
-      if (!dekt[j] || p.x <= o.x0 || p.x >= o.x1 || p.y <= o.y0 || p.y >= o.y1 || !binnen(Q[j]!, p.x, p.y)) continue;
+  const teZienOp = (x: number, y: number, i: number): boolean => {
+    const { Q, O, bij } = papier;
+    const hier = bij(x, y);
+    for (let n = hier.length - 1; n >= 0; n--) {
+      const j = hier[n]!;
+      if (j <= i) break;
+      const o = O[j]!;
+      if (!klaar!.dekt[j] || x <= o.x0 || x >= o.x1 || y <= o.y0 || y >= o.y1 || !binnen(Q[j]!, x, y)) continue;
       // op de rand van het latere stuk (twee vlakken delen een rand): te zien
-      if (Math.min(...Q[j]!.map((a, k) => afstandTotLijn(p, a, Q[j]![(k + 1) % Q[j]!.length]!))) > 0.1) return false;
+      if (!bijRand(x, y, Q[j]!, 0.1)) return false;
     }
     return true;
   };
-  return (v) => {
-    klaar ??= maak();
-    const uit = new Set<LijnSoort>();
-    for (const k of kandidaten(v)) {
-      const r = klaar.randLijnen[k]!;
-      if (r.x1 <= v.x0 || r.x0 >= v.x1 || r.y1 <= v.y0 || r.y0 >= v.y1 || uit.has(r.soort)) continue;
-      const stuk = lijnInVak(r.a, r.e, v);
-      if (!stuk) continue;
-      const [t0, t1] = stuk;
-      if ([t0 + (t1 - t0) * 0.1, (t0 + t1) / 2, t1 - (t1 - t0) * 0.1].some((f) => teZienOp({ x: r.a.x + (r.e.x - r.a.x) * f, y: r.a.y + (r.e.y - r.a.y) * f }, r.i))) uit.add(r.soort);
-    }
-    for (const h of hulplijnen) if (!uit.has(h.soort) && lijnInVak(h.a, h.e, v)) uit.add(h.soort);
-    return [...uit];
+  const laatst: RandLijn[] = [];
+  /** Loopt deze getekende rand door het vak, op een plek waar zij te zien is? */
+  const randDoor = (r: RandLijn, v: Vak): boolean => {
+    if (r.x1 <= v.x0 || r.x0 >= v.x1 || r.y1 <= v.y0 || r.y0 >= v.y1) return false;
+    const stuk = lijnInVak(r.a, r.e, v);
+    if (!stuk) return false;
+    const [t0, t1] = stuk;
+    const op = (f: number): boolean => teZienOp(r.a.x + (r.e.x - r.a.x) * f, r.a.y + (r.e.y - r.a.y) * f, r.i);
+    return op(t0 + (t1 - t0) * 0.1) || op((t0 + t1) / 2) || op(t1 - (t1 - t0) * 0.1);
+  };
+  return {
+    soorten: (v) => {
+      klaar ??= maak();
+      const { randLijnen, rooster } = klaar;
+      const uit = new Set<LijnSoort>();
+      // (op volgorde van de randen: de eerste rand bepaalt welke soort eerst in de lijst staat)
+      const kandidaten: number[] = [];
+      rooster.eenInVak(v, (k) => { kandidaten.push(k); return false; });
+      kandidaten.sort((a, e) => a - e);
+      for (const k of kandidaten) if (!uit.has(randLijnen[k]!.soort) && randDoor(randLijnen[k]!, v)) uit.add(randLijnen[k]!.soort);
+      for (const h of hulplijnen) if (!uit.has(h.soort) && lijnInVak(h.a, h.e, v)) uit.add(h.soort);
+      return [...uit];
+    },
+    raakt: (v) => {
+      // (plekken na elkaar liggen vaak op dezelfde rand: eerst de randen die het laatst raak waren; de volgorde verandert de uitkomst niet)
+      for (let n = 0; n < laatst.length; n++) if (randDoor(laatst[n]!, v)) {
+        if (n) [laatst[0], laatst[n]] = [laatst[n]!, laatst[0]!];
+        return true;
+      }
+      for (const h of hulplijnen) if (lijnInVak(h.a, h.e, v)) return true;
+      const { randLijnen, rooster } = (klaar ??= maak());
+      return rooster.eenInVak(v, (k) => {
+        if (!randDoor(randLijnen[k]!, v)) return false;
+        laatst.unshift(randLijnen[k]!);
+        if (laatst.length > 6) laatst.pop();
+        return true;
+      });
+    },
   };
 }
 
+/** De lijnproef: welke soorten lijnen lopen door dit vak (`soorten`), en loopt er een doorheen (`raakt`: stopt bij de eerste)? */
+interface LijnProef {
+  soorten: (v: Vak) => LijnSoort[];
+  raakt: (v: Vak) => boolean;
+}
+
 /** Tekent de fragmenten met een afbeelding van de kijkruimte naar papier. */
-function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) => P2, t: BeeldTeken, b: Beeld, opties: { labels: boolean; schaal: number; bezet?: Vak[]; venster?: Venster; lijnen?: P2[][]; loep?: { x: number; y: number; r: number }; opLijnen?: (v: Vak) => LijnSoort[]; labelVakken?: Vak[]; pijlen?: P2[][]; verwijslijnen?: [P2, P2][]; uit?: { opArcering?: (v: Vak) => boolean } }): string[] {
+function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) => P2, t: BeeldTeken, b: Beeld, opties: { labels: boolean; schaal: number; bezet?: Vak[]; venster?: Venster; lijnen?: P2[][]; loep?: { x: number; y: number; r: number }; opLijnen?: (v: Vak) => boolean; papier?: OpPapier; labelVakken?: Vak[]; pijlen?: P2[][]; verwijslijnen?: [P2, P2][]; uit?: { opArcering?: (v: Vak) => boolean } }): string[] {
   const { breed, tekstVak, pastIn } = letterMaat(!!t.herzien);
   const uit: string[] = [];
   // HS26, BC39 (bouwplan 0.8.8): geen tekst op een pijl of op de lijn van de loep (de hele lijn, met de breedte van de pijl)
@@ -524,9 +511,11 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
   const streng = !!t.herzien && opties.labels;
   // PH-9, O-094-17 (0.9.7, stap C1; V695; alleen `herzien`): liefst 1 mm lucht tot een pijl, zoals tussen twee labels (HT3 b);
   // is die er niet, dan 0,5 mm (een tekst vervalt daar niet door)
+  const lijnStukken = lijnen.flatMap(lijnstukkenVan);
   const opLijn = (v: Vak, lucht = 0.5): boolean => {
     const w = { x0: v.x0 - lucht, x1: v.x1 + lucht, y0: v.y0 - lucht, y1: v.y1 + lucht };
-    return lijnen.some((l) => l.slice(1).some((e, i) => lijnDoorVak(l[i]!, e, w)));
+    for (const [a, e] of lijnStukken) if (lijnDoorVak(a, e, w)) return true;
+    return false;
   };
   const teksten: { q: P2[]; i: number; tekst: string; kleur: string; code: boolean; deel?: string }[] = [];
   // HS25 (bouwplan 0.8.8, blinde lezer J-5): de blokken van één plaat (OP7, `stuk`) delen één code; die staat op het
@@ -537,39 +526,30 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
   const karton = new Set(b.delen.filter((d) => d.blok.materiaal === "karton").map((d) => d.blok.id));
   const codeVan = (f: Fragment, sf: Stijl | undefined): string | undefined => sf?.code ?? (sf && !sf.geest && !f.bron.id.startsWith("papier:") && karton.has(f.bron.deel) ? stukCode.get(sleutelVan.get(f.bron.deel)!) : undefined);
   const sleutel = (f: Fragment) => sleutelVan.get(f.bron.deel) ?? f.bron.deel;
+  // wat de plaatsing over elk stuk vraagt, één keer per beeld (V-FK-1): `dekt`: geen geest en niet doorschijnend; `vast`: het deel onder vast papier
+  const info = frags.map((f) => {
+    const sf = st.get(f.bron.id);
+    const vast = f.bron.vastOp ? f.bron.vastOp.split("#")[0]! : undefined;
+    return { deel: f.bron.deel, id: f.bron.id, sleutel: sleutel(f), vast: vast !== undefined ? sleutelVan.get(vast) ?? vast : undefined, papier: f.bron.id.startsWith("papier:"), geest: !!sf?.geest, dekt: !sf?.geest && sf?.dekking === undefined, slaOver: !!sf?.geest && !sf.actie };
+  });
   // de grootste stukken per veelhoek dragen de code en het label
   const grootste = new Map<string, { f: Fragment; a: number }>();
   const perDeel = new Map<string, { f: Fragment; a: number }>();
-  const Q = frags.map((f) => f.punten.map(P));
-  // de omhulling van elk stuk: een punt erbuiten ligt niet op het stuk (`zekerBuiten`; alleen om sneller te rekenen)
-  const O = Q.map(omhullingVan);
+  // de omhulling van elk stuk: een punt erbuiten ligt niet op het stuk (`zekerBuiten`); `bij`: de stukken bij een punt, in
+  // tekenvolgorde (alleen om sneller te rekenen: de plaatsing van V695 vraagt voor veel punten wat daar vooraan ligt)
+  const { Q, O, bij: bijXY } = opties.papier ?? opPapier(frags, P);
   const opStuk = (j: number, c: P2): boolean => !zekerBuiten(O[j]!, c.x, c.y) && binnen(Q[j]!, c.x, c.y);
-  // de stukken bij een punt, in tekenvolgorde: een raster van vakjes van CEL mm over de omhullingen (alleen om sneller te rekenen:
-  // de plaatsing van V695 vraagt voor veel punten wat daar vooraan ligt)
-  let cellen: Map<number, number[]> | undefined;
-  const bij = (c: P2): number[] => {
-    if (!cellen) {
-      cellen = new Map();
-      for (const [i, o] of O.entries())
-        for (let x = Math.floor((o.x0 - 0.01) / CEL); x <= Math.floor((o.x1 + 0.01) / CEL); x++) for (let y = Math.floor((o.y0 - 0.01) / CEL); y <= Math.floor((o.y1 + 0.01) / CEL); y++) {
-          const k = roosterSleutel(x, y);
-          const l = cellen.get(k);
-          if (l) l.push(i);
-          else cellen.set(k, [i]);
-        }
-    }
-    return cellen.get(roosterSleutel(Math.floor(c.x / CEL), Math.floor(c.y / CEL))) ?? [];
-  };
+  const bij = (c: P2): readonly number[] => bijXY(c.x, c.y);
   // HT3 (H25.13, 0.9.0; alleen `herzien`, G22). (a) Een label ligt niet op een getekende lijn: de randen waar zij te
   // zien zijn, de maatlijnen en de middenlijnen. (b) Tussen twee labels is 1 mm lucht (`labelVakken`: de labels van
   // dit beeld en de getallen van de maten en de doelvakken); twee regels van één label (`groep`) tellen als één.
-  const opLijnen = opties.opLijnen ?? (() => []);
-  const opRand = (v: Vak): boolean => streng && opLijnen(inkt(v)).length > 0;
+  const opRand = (v: Vak): boolean => streng && !!opties.opLijnen?.(inkt(v));
   const labelVakken: { vak: Vak; groep?: string }[] = (opties.labelVakken ?? []).map((vak) => ({ vak }));
   const teDicht = (v: Vak, groep?: string): boolean => {
     if (!streng) return false;
     const w = groei(v, LABEL_LUCHT);
-    return labelVakken.some((o) => !(groep !== undefined && o.groep === groep) && raakt(w, o.vak));
+    for (const o of labelVakken) if (raakt(w, o.vak) && !(groep !== undefined && o.groep === groep)) return true;
+    return false;
   };
   // HT3 c: de vlakken met een arcering (lijm) en het stuk waar zij bij getekend zijn
   const gearceerd: { q: P2[]; i: number }[] = [];
@@ -580,15 +560,24 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
     const uit2: string[] = [];
     const hier = bij(c);
     for (let n = hier.length - 1; n >= 0; n--) {
-      const i = hier[n]!;
-      const f = frags[i]!;
+      const d = info[hier[n]!]!;
       // een geest telt niet, behalve het actiedeel dat een geest is (HS22: de proef van de magneten; zijn contour staat er)
-      const sf = st.get(f.bron.id);
-      if ((sf?.geest && !sf.actie && f.bron.deel !== geestNu) || !opStuk(i, c)) continue;
-      uit2.push(f.bron.deel, ...(f.bron.vastOp ? [f.bron.vastOp.split("#")[0]!] : []));
-      if (!f.bron.id.startsWith("papier:")) break;
+      if ((d.slaOver && d.deel !== geestNu) || !opStuk(hier[n]!, c)) continue;
+      uit2.push(d.sleutel, ...(d.vast !== undefined ? [d.vast] : []));
+      if (!d.papier) break;
     }
-    return uit2.map((d) => sleutelVan.get(d) ?? d);
+    return uit2;
+  };
+  /** Staat een van de delen `eigen` in `bovenAan(c)`? (zonder de lijst te maken; "vrij" van `ondergrond` is ook: er ligt niets) */
+  const eigenBovenAan = (c: P2, eigen: string[]): boolean => {
+    const hier = bij(c);
+    for (let n = hier.length - 1; n >= 0; n--) {
+      const d = info[hier[n]!]!;
+      if ((d.slaOver && d.deel !== geestNu) || !opStuk(hier[n]!, c)) continue;
+      if (eigen.includes(d.sleutel) || (d.vast !== undefined && eigen.includes(d.vast))) return true;
+      if (!d.papier) return false;
+    }
+    return false;
   };
   // BT12a (plan 0.8.1, P7, blinde lezer): een tekst staat alleen op een stuk dat op haar plaats te zien is. De stukken
   // staan in tekenvolgorde (van achter naar voor): een later, dekkend stuk karton van een ander deel over het midden
@@ -597,13 +586,11 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
   const bedekt = (i: number): boolean => {
     const c = zwaartepunt(Q[i]!);
     if (!c) return true;
-    const deel = frags[i]!.bron.deel;
-    for (let j = i + 1; j < frags.length; j++) {
-      const o = frags[j]!.bron;
-      if (o.deel === deel || o.id.startsWith("papier:")) continue;
-      const so = st.get(o.id);
-      if (so?.geest || so?.dekking !== undefined) continue;
-      if (opStuk(j, c)) return true;
+    const deel = info[i]!.deel;
+    const hier = bij(c);
+    for (let n = hier.length - 1; n >= 0 && hier[n]! > i; n--) {
+      const o = info[hier[n]!]!;
+      if (o.dekt && !o.papier && o.deel !== deel && opStuk(hier[n]!, c)) return true;
     }
     return false;
   };
@@ -671,7 +658,7 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
     const s = st.get(f.bron.id) ?? { kleur: KLEUR.karton, linnen: false, geest: false, actie: false, lijm: false };
     // N39, BT1 (V781): de contour van de actiekleur ligt om de lijm, niet om de hele wand
     const omDeel = s.actie && !(b.omtrekLijm && t.herzien && metLijm.has(f.bron.deel));
-    const q = f.punten.map(P);
+    const q = Q[i]!;
     if (streng && !s.geest) {
       if (s.lijm) gearceerd.push({ q, i });
       for (const l of lijmBij.get(i) ?? []) gearceerd.push({ q: l.q, i });
@@ -779,7 +766,7 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
   // over het eigen deel. Een latere tekst komt niet op zo'n lijn.
   const leiders: [P2, P2][] = [...(opties.verwijslijnen ?? [])];
   const opAnderDeel = (c: P2, eigen: P2[][], ookPapier = true) =>
-    !eigen.some((e) => binnen(e, c.x, c.y)) && frags.some((f, i) => !st.get(f.bron.id)?.geest && (ookPapier || !f.bron.id.startsWith("papier:")) && opStuk(i, c));
+    !eigen.some((e) => binnen(e, c.x, c.y)) && bij(c).some((i) => !info[i]!.geest && (ookPapier || !info[i]!.papier) && opStuk(i, c));
   // HS26, BC39: waar de lijn van een tekst eindigt en welke delen daar vooraan liggen
   // V229: ligt het deel nergens vooraan (BC2, BC2b), dan is er geen punt om op te eindigen: `eindDelen` blijft weg
   const nergens = new Set<P2>();
@@ -790,11 +777,11 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
   const zichtbaarPunt = (stukken: P2[][], eigen: string[], c0: P2): P2 => {
     if (!eigen.length) return c0;
     // en niet onder een tekst van dit beeld (de lijn zou door die tekst lopen)
-    const ok = (c: P2) => bovenAan(c).some((d) => eigen.includes(d)) && !bezet.slice(vooraf).some((v) => c.x > v.x0 && c.x < v.x1 && c.y > v.y0 && c.y < v.y1);
+    const ok = (c: P2) => eigenBovenAan(c, eigen) && !bezet.slice(vooraf).some((v) => c.x > v.x0 && c.x < v.x1 && c.y > v.y0 && c.y < v.y1);
     if (ok(c0)) return c0;
     let best: P2 | undefined;
     let ruim = -1;
-    for (const q of [...stukken].sort((a, c) => opp2(c) - opp2(a)).slice(0, 8)) {
+    for (const q of grootsteEerst(stukken, 8)) {
       const xs = q.map((p) => p.x);
       const ys = q.map((p) => p.y);
       const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
@@ -811,7 +798,7 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
       });
       for (const c of punten) {
         if (!binnen(q, c.x, c.y) || !ok(c)) continue;
-        const d = Math.min(...q.map((a, k) => afstandTotLijn(c, a, q[(k + 1) % q.length]!)));
+        const d = afstandTotRand(c, q);
         if (d > ruim + 1e-9) [best, ruim] = [c, d];
       }
       if (ruim >= 1) break;
@@ -821,12 +808,11 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
   };
   // HT3 c: ligt het vak op een arcering die daar te zien is (geen later, dekkend stuk van een ander vlak erover)?
   const bovenop = (i: number, c: P2): boolean => {
-    const id = frags[i]!.bron.id;
-    for (let j = i + 1; j < frags.length; j++) {
-      const o = frags[j]!.bron;
-      const so = st.get(o.id);
-      if (o.id === id || so?.geest || so?.dekking !== undefined) continue;
-      if (opStuk(j, c)) return false;
+    const id = info[i]!.id;
+    const hier = bij(c);
+    for (let n = hier.length - 1; n >= 0 && hier[n]! > i; n--) {
+      const o = info[hier[n]!]!;
+      if (o.dekt && o.id !== id && opStuk(hier[n]!, c)) return false;
     }
     return true;
   };
@@ -838,16 +824,20 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
   // HT3 a: een stuk is op een punt te zien: geen later, dekkend stuk van een ander deel erover (zoals BT12a: papier
   // over karton telt niet; de code van een plaat staat op haar bekleding. Over papier telt ander papier wel.)
   const teZienIn = (i: number, c: P2): boolean => {
-    const eigen = frags[i]!.bron;
-    const papier = eigen.id.startsWith("papier:");
-    for (let j = i + 1; j < frags.length; j++) {
-      const o = frags[j]!.bron;
-      if (o.deel === eigen.deel || (!papier && o.id.startsWith("papier:"))) continue;
-      const so = st.get(o.id);
-      if (so?.geest || so?.dekking !== undefined) continue;
-      if (opStuk(j, c)) return false;
+    const { deel, papier } = info[i]!;
+    const hier = bij(c);
+    for (let n = hier.length - 1; n >= 0 && hier[n]! > i; n--) {
+      const o = info[hier[n]!]!;
+      if (o.dekt && o.deel !== deel && (papier || !o.papier) && opStuk(hier[n]!, c)) return false;
     }
     return true;
+  };
+  /** Raakt het vak iets wat er al staat: een vak, een ander label (met 1 mm lucht), een pijl of een korte lijn (HT3 b, BT12)? */
+  const nietVrij = (v: Vak, groep: string | undefined): boolean => {
+    for (const o of bezet) if (raakt(v, o)) return true;
+    if (teDicht(v, groep) || opLijn(v)) return true;
+    for (const [a, e] of leiders) if (lijnDoorVak(a, e, v)) return true;
+    return false;
   };
   /**
    * HT3 a, b (alleen `herzien`): een vrije plek voor de tekst op de stukken `idx` van haar deel: op het zwaartepunt van
@@ -857,13 +847,10 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
    * van de BSP is geen rand).
    */
   const zoekOp = (idx: number[], tekst: string, groep?: string): P2 | undefined => {
-    const vrijHier = (c: P2): boolean => {
-      const k = tekstVak(c, tekst, TEKST_MIN, groep === undefined);
-      return !bezet.some((o) => raakt(k, o)) && !teDicht(k, groep) && !opLijn(k) && !leiders.some(([a, e]) => lijnDoorVak(a, e, k)) && !opRand(k);
-    };
+    const w = breed(tekst, TEKST_MIN, groep === undefined);
     let krap: P2 | undefined;
-    const ruim = (c: P2): boolean => {
-      if (!opLijn(tekstVak(c, tekst, TEKST_MIN, groep === undefined), LABEL_LUCHT)) return true;
+    const ruim = (c: P2, k: Vak): boolean => {
+      if (!opLijn(k, LABEL_LUCHT)) return true;
       krap ??= c;
       return false;
     };
@@ -877,9 +864,11 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
       const eigenRand = q.flatMap((a, k): [P2, P2][] => (f.rand[k] && !f.vouw[k] ? [[a, q[(k + 1) % q.length]!]] : []));
       const goed = (c: P2): boolean => {
         if (!binnen(q, c.x, c.y)) return false;
-        const v = inkt(tekstVak(c, tekst, TEKST_MIN, groep === undefined));
-        // (de volgorde van de proeven verandert de uitkomst niet; de duurste, de lijnen in `vrijHier`, als laatste)
-        return !eigenRand.some(([a, e]) => lijnInVak(a, e, v)) && teZienIn(i, c) && vrijHier(c) && ruim(c);
+        const k = vakVan(c, w, TEKST_MIN);
+        const v = inkt(k);
+        for (const [a, e] of eigenRand) if (lijnInVak(a, e, v)) return false;
+        // (de volgorde van de proeven verandert de uitkomst niet; de duurste, de getekende lijnen, als laatste)
+        return !nietVrij(k, groep) && teZienIn(i, c) && !opRand(k) && ruim(c, k);
       };
       if (goed(c0)) return c0;
       const xs = q.map((p) => p.x);
@@ -899,20 +888,29 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
   // PH-9, HT3 (0.9.7, stap C1; V695; alleen `herzien`): één plaatsing voor elke tekst naast haar deel (een code, een rollabel, een naam).
   // Zij kiest de plek én het punt op het deel samen: de laagste prijs wint. De prijs is de lengte van de lijn (mm op
   // papier) met een toeslag voor alles waar de lijn een lezer op het verkeerde deel zet.
-  const pijlLijnen = opties.pijlen ?? [];
-  const koppen = pijlLijnen.flatMap((l) => (l.length ? [l[l.length - 1]!] : []));
-  /** De toeslag van een lijn van a naar het punt e op het deel. */
-  const lijnToeslag = (a: P2, e: P2): number => {
-    let som = 0;
-    for (const l of pijlLijnen) if (l.slice(1).some((q, i) => afstandLijnen(a, e, l[i]!, q) < PRIJS.pijlLucht)) {
+  const pijlStukken = (opties.pijlen ?? []).map(lijnstukkenVan);
+  const koppen = (opties.pijlen ?? []).flatMap((l) => (l.length ? [l[l.length - 1]!] : []));
+  /** De toeslag van een lijn die op dit punt van het deel eindigt: vlak bij de punt van een pijl. */
+  const puntToeslag = (e: P2): number => (koppen.some((c) => Math.hypot(c.x - e.x, c.y - e.y) < PRIJS.puntLucht) ? PRIJS.punt : 0);
+  /**
+   * De toeslag van een lijn van a naar het punt e op het deel, met `punt` de toeslag van dat punt. Elke toeslag is een geheel getal en
+   * komt erbij: wordt basis + toeslag ten minste `grens`, dan stopt het rekenen (die lijn kan niet meer winnen) en is de uitkomst Infinity.
+   */
+  const lijnToeslag = (a: P2, e: P2, punt: number, basis: number, grens: number): number => {
+    let som = punt;
+    for (const [p, q] of leiders) if (kruisen(a, e, p, q)) som += PRIJS.lijn;
+    if (basis + som >= grens) return Infinity;
+    for (const o of labelVakken) if (lijnDoorVak(a, e, o.vak)) som += PRIJS.tekst;
+    if (opties.loep && dichterDan(opties.loep, a, e, opties.loep.r)) som += PRIJS.loep;
+    for (const l of pijlStukken) {
+      if (basis + som >= grens) return Infinity;
+      let raak = false;
+      for (const [p, q] of l) if (lijnenDichterDan(a, e, p, q, PRIJS.pijlLucht)) { raak = true; break; }
+      if (!raak) continue;
       // een lijn die langs of onder de pijl loopt, is slechter dan een lijn die hem dwars kruist
-      const onder = [0.1, 0.3, 0.5, 0.7, 0.9].filter((f) => l.slice(1).some((q, i) => afstandTotLijn({ x: a.x + (e.x - a.x) * f, y: a.y + (e.y - a.y) * f }, l[i]!, q) < 1.2)).length;
+      const onder = LANGS.filter((f) => l.some(([p, q]) => dichterDan({ x: a.x + (e.x - a.x) * f, y: a.y + (e.y - a.y) * f }, p, q, 1.2))).length;
       som += PRIJS.pijl * (1 + Math.max(0, onder - 1) / 4);
     }
-    if (koppen.some((c) => Math.hypot(c.x - e.x, c.y - e.y) < PRIJS.puntLucht)) som += PRIJS.punt;
-    for (const [p, q] of leiders) if (kruisen(a, e, p, q)) som += PRIJS.lijn;
-    for (const o of labelVakken) if (lijnDoorVak(a, e, o.vak)) som += PRIJS.tekst;
-    if (opties.loep && afstandTotLijn(opties.loep, a, e) < opties.loep.r) som += PRIJS.loep;
     return som;
   };
   /**
@@ -923,7 +921,7 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
   const eindPunten = (stukken: P2[][], eigen: string[], code: boolean): { c: P2; prijs: number }[] => {
     const uit2: { c: P2; prijs: number }[] = [];
     if (!eigen.length) return uit2;
-    for (const q of [...stukken].sort((a, c) => opp2(c) - opp2(a)).slice(0, 8)) {
+    for (const q of grootsteEerst(stukken, 8)) {
       const o = omhullingVan(q);
       const m = { x: q.reduce((a, p) => a + p.x, 0) / q.length, y: q.reduce((a, p) => a + p.y, 0) / q.length };
       const punten: P2[] = [m];
@@ -936,8 +934,8 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
       });
       const goed: { c: P2; prijs: number; d: number }[] = [];
       for (const c of punten) {
-        if (!binnen(q, c.x, c.y) || !bovenAan(c).some((d) => eigen.includes(d)) || labelVakken.some(({ vak: v }) => c.x > v.x0 && c.x < v.x1 && c.y > v.y0 && c.y < v.y1)) continue;
-        const d = Math.min(...q.map((a, k) => afstandTotLijn(c, a, q[(k + 1) % q.length]!)));
+        if (!binnen(q, c.x, c.y) || !eigenBovenAan(c, eigen) || labelVakken.some(({ vak: v }) => c.x > v.x0 && c.x < v.x1 && c.y > v.y0 && c.y < v.y1)) continue;
+        const d = afstandTotRand(c, q);
         // een punt vlak langs de rand leest als het deel ernaast
         goed.push({ c, d, prijs: (d < PRIJS.randLucht ? PRIJS.rand * (1 - d / PRIJS.randLucht) : 0) + (code && onderLosVel(c) ? PRIJS.losVel : 0) });
       }
@@ -953,11 +951,23 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
     }
     return uit2;
   };
-  /** Waar een tekst op dit punt staat: vrij of op het eigen deel, op het papier of op het karton van een ander deel (wat vooraan ligt telt). */
-  const ondergrond = (c: P2, eigen: string[]): "vrij" | "papier" | "karton" => {
-    const boven = bovenAan(c);
-    if (!boven.length || boven.some((d) => eigen.includes(d))) return "vrij";
-    return boven.some((d) => !d.startsWith("papier:")) ? "karton" : "papier";
+  /**
+   * Waar een tekst op dit punt staat: vrij of op het eigen deel, op het papier of op het karton van een ander deel (wat vooraan ligt telt).
+   * RS4 (V-FK-1): hetzelfde als kijken naar de lijst van `bovenAan`, zonder die lijst te maken (dit is de binnenste lus van `besteNaast`).
+   */
+  const ondergrond = (x: number, y: number, eigen: string[]): "vrij" | "papier" | "karton" => {
+    let uit2: "vrij" | "papier" | "karton" = "vrij";
+    const hier = bijXY(x, y);
+    for (let n = hier.length - 1; n >= 0; n--) {
+      const i = hier[n]!;
+      const d = info[i]!;
+      if ((d.slaOver && d.deel !== geestNu) || zekerBuiten(O[i]!, x, y) || !binnen(Q[i]!, x, y)) continue;
+      if (eigen.includes(d.sleutel) || (d.vast !== undefined && eigen.includes(d.vast))) return "vrij";
+      if (!d.sleutel.startsWith("papier:") || (d.vast !== undefined && !d.vast.startsWith("papier:"))) uit2 = "karton";
+      else if (uit2 === "vrij") uit2 = "papier";
+      if (!d.papier) break;
+    }
+    return uit2;
   };
   // het losse vel van dit beeld: een vel met een actiedeel waarvan nog niets vast zit
   const velVan = (id: string) => id.slice(0, id.indexOf(":") < 0 ? undefined : id.indexOf(":"));
@@ -985,52 +995,84 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
     const w = breed(tekst, TEKST_MIN, groep === undefined);
     const g = tekenGebied(t.kader);
     const o = omhullingVan(eigen.flat());
-    const h = TEKST_MIN / 2 + 0.3;
-    const plekken: P2[] = [...rondom(o.x0, o.x1, o.y0, o.y1, w), ...buitenRanden(eigen, w)];
-    for (const { c } of doelen.slice(0, 8))
-      for (const r of [2, 4, 6.5, 9.5, 13, 17, 22, 28, 36]) for (let i = 0; i < 16; i++) {
-        const [cos, sin] = [Math.cos((i * Math.PI) / 8), Math.sin((i * Math.PI) / 8)];
-        // r mm van het punt tot de rand van de tekst
-        plekken.push({ x: c.x + cos * (r + (w / 2) * Math.abs(cos)), y: c.y + sin * (r + h * Math.abs(sin)) });
-      }
+    const h = RING_H;
+    const vast: P2[] = [...rondom(o.x0, o.x1, o.y0, o.y1, w), ...buitenRanden(eigen, w)];
+    // per punt op het deel: de toeslag van het punt zelf (een pijlpunt vlakbij)
+    const punt = doelen.map((d) => puntToeslag(d.c));
     // de prijs van een lijn zonder toeslagen: haar lengte vanaf de rand van de tekst, en de prijs van het punt
     const kaal = (c: P2, d: { c: P2; prijs: number }): number => {
       const dx = Math.max(Math.abs(d.c.x - c.x) - w / 2, 0);
       const dy = Math.max(Math.abs(d.c.y - c.y) - h, 0);
       return Math.sqrt(dx * dx + dy * dy) + d.prijs;
     };
-    const rij: { c: P2; min: number }[] = [];
-    for (const c of plekken) {
-      if (c.x - w / 2 < g.x || c.x + w / 2 > g.x + g.b || c.y - TEKST_MIN < g.y || c.y + TEKST_MIN > g.y + g.h) continue;
+    // de plekken per mm laagste prijs (`min`, zonder toeslag; `nr`: hun eigen volgorde). De plekken op de ringen (r mm van een punt tot de
+    // rand van de tekst) komen er pas bij als hun mm aan de beurt is: van de honderden zijn er meestal maar een paar nodig (V-FK-1)
+    const perMm: { c: P2; min: number; nr: number }[][] = [];
+    const zetIn = (c: P2, nr: number): void => {
+      if (c.x - w / 2 < g.x || c.x + w / 2 > g.x + g.b || c.y - TEKST_MIN < g.y || c.y + TEKST_MIN > g.y + g.h) return;
       let min = Infinity;
-      for (const d of doelen) min = Math.min(min, kaal(c, d));
-      rij.push({ c, min });
-    }
-    rij.sort((a, e) => a.min - e.min);
+      for (let j = 0; j < doelen.length; j++) {
+        const d = doelen[j]!;
+        // `kaal`, met een grove voortoets: de lijn is ten minste zo lang als haar stuk in x of in y
+        const dx = Math.max(Math.abs(d.c.x - c.x) - w / 2, 0);
+        if (dx + d.prijs >= min) continue;
+        const dy = Math.max(Math.abs(d.c.y - c.y) - h, 0);
+        if (dy + d.prijs >= min) continue;
+        min = Math.min(min, Math.sqrt(dx * dx + dy * dy) + d.prijs);
+      }
+      (perMm[Math.floor(min)] ??= []).push({ c, min, nr });
+    };
+    vast.forEach(zetIn);
+    // de ring om een punt: per plek de verschuiving en de lengte van de lijn naar dat punt, van kort naar lang
+    const ring = ringVan(w);
+    // een lijn naar een ander punt is ten hoogste de afstand tussen de twee punten korter: zo laag kan `min` van een plek op de ring worden
+    const ringen = doelen.slice(0, 8).map(({ c }, j) => ({ c, j, i: 0, laag: Math.min(...doelen.map((d) => d.prijs - Math.hypot(d.c.x - c.x, d.c.y - c.y))) - 1e-6 }));
+    const haalOp = (mm: number): boolean => {
+      let rest = false;
+      for (const x of ringen) {
+        for (; x.i < ring.length && ring[x.i]!.l + x.laag < mm + 1; x.i++) {
+          const q = ring[x.i]!;
+          zetIn({ x: x.c.x + q.x, y: x.c.y + q.y }, vast.length + x.j * ring.length + q.nr);
+        }
+        if (x.i < ring.length) rest = true;
+      }
+      return rest;
+    };
     let best: { naast: P2; eind: P2; prijs: number } | undefined;
-    for (const { c, min } of rij) {
-      // van goedkoop naar duur: wat nu komt, kan niet meer winnen
+    // RS4 (V-FK-1): elke toeslag maakt de prijs hoger, nooit lager. Is een deel van de prijs al ten minste de laagste prijs tot nu toe, dan
+    // kan deze plek of deze lijn niet meer winnen en stopt het rekenen. De goedkope toeslagen gaan voor; de uitkomst verandert niet
+    const kan = (c: P2, plek: number): boolean => !best || doelen.some((d, j) => plek + kaal(c, d) + punt[j]! < best!.prijs);
+    // van goedkoop naar duur (gelijke in hun eigen volgorde): is een plek al duurder dan de beste, dan kan de rest niet meer winnen
+    for (let mm = 0, rest = true; (rest || mm < perMm.length) && !(best && mm >= best.prijs); mm++) {
+     rest = haalOp(mm);
+     for (const { c, min } of perMm[mm]?.sort((a, e) => a.min - e.min || a.nr - e.nr) ?? []) {
       if (best && min >= best.prijs) break;
-      const v = tekstVak(c, tekst, TEKST_MIN, groep === undefined);
-      if (bezet.some((x) => raakt(v, x)) || teDicht(v, groep) || opLijn(v) || leiders.some(([a, e]) => lijnDoorVak(a, e, v))) continue;
-      const hoeken = [{ x: v.x0, y: v.y0 }, { x: v.x1, y: v.y0 }, { x: v.x1, y: v.y1 }, { x: v.x0, y: v.y1 }];
-      const grond = ondergrond(c, eigenSleutels);
-      const plek = (PRIJS[grond] || (hoeken.some((e) => ondergrond(e, eigenSleutels) === "karton") ? PRIJS.hoekOp : 0)) + (opLijn(v, LABEL_LUCHT) ? PRIJS.krap : 0);
-      if ((best && min + plek >= best.prijs) || opRand(v)) continue;
-      for (const d of doelen) {
+      const v = vakVan(c, w, TEKST_MIN);
+      if (nietVrij(v, groep)) continue;
+      const grond = ondergrond(c.x, c.y, eigenSleutels);
+      let plek: number = PRIJS[grond];
+      if (!kan(c, plek)) continue;
+      const hoekOp = (x: number, y: number) => ondergrond(x, y, eigenSleutels) === "karton";
+      if (!plek && (hoekOp(v.x0, v.y0) || hoekOp(v.x1, v.y0) || hoekOp(v.x1, v.y1) || hoekOp(v.x0, v.y1))) plek = PRIJS.hoekOp;
+      if (opLijn(v, LABEL_LUCHT)) plek += PRIJS.krap;
+      if (!kan(c, plek) || opRand(v)) continue;
+      for (let j = 0; j < doelen.length; j++) {
+        const d = doelen[j]!;
         const prijs0 = plek + kaal(c, d);
-        if (best && prijs0 >= best.prijs) continue;
+        const grens = best ? best.prijs : Infinity;
+        if (prijs0 + punt[j]! >= grens) continue;
         const begin = lijnUitVak(v, d.c) ?? d.c;
         // O-096-96 f: het stuk van de lijn over het karton van een ander deel telt dubbel (LV1 dwars over lade 2)
         const l = Math.hypot(d.c.x - begin.x, d.c.y - begin.y);
         const n = Math.ceil(l / 2);
         // BT12: de korte lijn is te zien; op een ander deel is zij langer: anders leest de tekst als de naam van dat deel (ST1 op MC1)
         let over = PRIJS.kort * Math.max(0, (grond === "vrij" ? PRIJS.teZien : PRIJS.teZienOp) - l);
-        for (let k = 0; k < n; k++) if (ondergrond({ x: begin.x + ((d.c.x - begin.x) * (k + 0.5)) / n, y: begin.y + ((d.c.y - begin.y) * (k + 0.5)) / n }, eigenSleutels) === "karton") over += l / n;
-        if (best && prijs0 + over >= best.prijs) continue;
-        const prijs = prijs0 + over + lijnToeslag(begin, d.c);
-        if (!best || prijs < best.prijs) best = { naast: c, eind: d.c, prijs };
+        const toeslag = lijnToeslag(begin, d.c, punt[j]!, prijs0 + over, grens);
+        for (let k = 0; k < n && prijs0 + over + toeslag < grens; k++) if (ondergrond(begin.x + ((d.c.x - begin.x) * (k + 0.5)) / n, begin.y + ((d.c.y - begin.y) * (k + 0.5)) / n, eigenSleutels) === "karton") over += l / n;
+        const prijs = prijs0 + over + toeslag;
+        if (prijs < grens) best = { naast: c, eind: d.c, prijs };
       }
+     }
     }
     return best;
   };
@@ -1239,10 +1281,12 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
       const groot = zicht.reduce((a, f) => (opp2(Q[frags.indexOf(f)]!) > opp2(Q[frags.indexOf(a)]!) ? f : a));
       const een = zicht.filter((f) => f.bron.deel === groot.bron.deel);
       const lus = t.rolLabel("lus");
-      if (besteNaast(lus, een.map((f) => Q[frags.indexOf(f)]!), [sleutel(groot)], false)) zetNaam(lus, een, "#555");
+      const plek = besteNaast(lus, een.map((f) => Q[frags.indexOf(f)]!), [sleutel(groot)], false);
+      if (plek) zetNaam(lus, een, "#555", plek);
     }
   }
-  function zetNaam(naam: string, act: Fragment[], lijn = t.actie): void {
+  /** `plek`: de plek van `besteNaast` voor deze naam bij deze stukken, als de aanroeper haar al heeft (de lussen). */
+  function zetNaam(naam: string, act: Fragment[], lijn = t.actie, plek?: { naast: P2; eind: P2 }): void {
     {
       const qs = act.map((f) => f.punten.map(P));
       const groot = qs.reduce((a, q) => (opp2(q) > opp2(a) ? q : a));
@@ -1263,7 +1307,7 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
         if (!op && streng) op = zoekOp(act.map((f) => frags.indexOf(f)), naam);
         let c = op;
         if (!c) {
-          const beste = streng ? besteNaast(naam, qs, [...new Set(act.map(sleutel))], false) : undefined;
+          const beste = streng ? plek ?? besteNaast(naam, qs, [...new Set(act.map(sleutel))], false) : undefined;
           c0 = beste?.eind ?? zichtbaarPunt(qs, [...new Set(act.map(sleutel))], c0);
           const alle = qs.flat();
           const x0 = Math.min(...alle.map((p) => p.x));
@@ -1322,6 +1366,34 @@ const VAK_TEKST = 3.2;
 /** O-095-11: een stuk van een lus dat kleiner is (mm² op papier), krijgt geen naam. */
 const LUS_TE_ZIEN = 1.5;
 
+/** `besteNaast`: de afstanden (mm) van een punt op het deel tot de rand van de tekst, en de 16 richtingen (cosinus, sinus). */
+const RINGEN = [2, 4, 6.5, 9.5, 13, 17, 22, 28, 36] as const;
+const ROND: readonly (readonly [number, number])[] = Array.from({ length: 16 }, (_, i) => [Math.cos((i * Math.PI) / 8), Math.sin((i * Math.PI) / 8)] as const);
+
+/** De halve hoogte van een tekst naast een deel (mm). */
+const RING_H = TEKST_MIN / 2 + 0.3;
+/** De plekken op de ringen om een punt voor een tekst van w bij 2 × RING_H mm: de verschuiving, de lengte `l` van de lijn naar dat punt en hun volgorde `nr`; van kort naar lang. */
+type RingPlek = { x: number; y: number; l: number; nr: number };
+/** V-FK-1: per breedte één keer (dezelfde codes staan in veel beelden); een breedte bepaalt de plekken helemaal, dus het geheugen veroudert niet. */
+const ringGeheugen = new Map<number, RingPlek[]>();
+function ringVan(w: number): RingPlek[] {
+  const h = RING_H;
+  const oud = ringGeheugen.get(w);
+  if (oud) return oud;
+  const ring: RingPlek[] = [];
+  for (const r of RINGEN) for (const [cos, sin] of ROND) {
+    const [x, y] = [cos * (r + (w / 2) * Math.abs(cos)), sin * (r + h * Math.abs(sin))];
+    ring.push({ x, y, l: Math.hypot(Math.max(Math.abs(x) - w / 2, 0), Math.max(Math.abs(y) - h, 0)), nr: ring.length });
+  }
+  ring.sort((a, e) => a.l - e.l);
+  if (ringGeheugen.size > 500) ringGeheugen.clear();
+  ringGeheugen.set(w, ring);
+  return ring;
+}
+
+/** De punten langs een korte lijn (deel van haar lengte) waar `lijnToeslag` kijkt of zij langs een pijl loopt. */
+const LANGS = [0.1, 0.3, 0.5, 0.7, 0.9] as const;
+
 /** PH-9 (0.9.7, stap C1; V695): de prijs van een plek naast het deel, in mm lijn op papier (`besteNaast`). */
 const PRIJS = {
   /** De lijn loopt door een pijl, of dichter dan `pijlLucht` langs de pijl. */
@@ -1355,14 +1427,6 @@ const PRIJS = {
   krap: 6,
 } as const;
 
-const kruisen = (a: P2, e: P2, p: P2, q: P2): boolean => {
-  const kant = (o: P2, r: P2, s: P2) => (r.x - o.x) * (s.y - o.y) - (r.y - o.y) * (s.x - o.x);
-  return kant(p, q, a) * kant(p, q, e) < 0 && kant(a, e, p) * kant(a, e, q) < 0;
-};
-
-/** De kleinste afstand tussen twee lijnstukken (0: zij kruisen). */
-const afstandLijnen = (a: P2, e: P2, p: P2, q: P2): number => (kruisen(a, e, p, q) ? 0 : Math.min(afstandTotLijn(a, p, q), afstandTotLijn(e, p, q), afstandTotLijn(p, a, e), afstandTotLijn(q, a, e)));
-
 /**
  * BT12, HS6 (V127): de plekken naast een deel (omhulling x0–x1, y0–y1) voor een tekst van w mm breed: rechts, boven,
  * links, onder op 2 mm. HS26 (bouwplan 0.8.8): is daar niets vrij (een pijl, de loep, een symbool), dan ook de hoeken en
@@ -1387,8 +1451,9 @@ function rondom(x0: number, x1: number, y0: number, y1: number, w: number): P2[]
 function buitenRanden(stukken: P2[][], w: number): P2[] {
   const uit: P2[] = [];
   const h = TEKST_MIN / 2 + 0.3;
+  const grootste = grootsteEerst(stukken, 3);
   for (const g of [1.5, 4])
-    for (const q of [...stukken].sort((a, b) => opp2(b) - opp2(a)).slice(0, 3)) {
+    for (const q of grootste) {
       const m = { x: q.reduce((t, p) => t + p.x, 0) / q.length, y: q.reduce((t, p) => t + p.y, 0) / q.length };
       q.forEach((a, i) => {
         const e = q[(i + 1) % q.length]!;
@@ -1404,26 +1469,18 @@ function buitenRanden(stukken: P2[][], w: number): P2[] {
   return uit;
 }
 
-/** De afstand van c tot het lijnstuk a–b. */
-function afstandTotLijn(c: P2, a: P2, b: P2): number {
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-  const l2 = dx * dx + dy * dy;
-  const t = l2 < 1e-12 ? 0 : Math.max(0, Math.min(1, ((c.x - a.x) * dx + (c.y - a.y) * dy) / l2));
-  return Math.hypot(c.x - a.x - t * dx, c.y - a.y - t * dy);
-}
-
-function zwaartepunt(q: P2[]): P2 | undefined {
+function zwaartepunt(q: readonly P2[]): P2 | undefined {
   let cx = 0;
   let cy = 0;
   let a = 0;
-  q.forEach((p, i) => {
+  for (let i = 0; i < q.length; i++) {
+    const p = q[i]!;
     const r = q[(i + 1) % q.length]!;
     const k = p.x * r.y - r.x * p.y;
     a += k;
     cx += (p.x + r.x) * k;
     cy += (p.y + r.y) * k;
-  });
+  }
   if (Math.abs(a) < 1e-9) return undefined;
   return { x: cx / (3 * a), y: cy / (3 * a) };
 }
@@ -1760,7 +1817,7 @@ function pijlSvg(p: BeeldPijl, P: (x: Vec3) => P2, kleur: string, vorm?: P2[][],
  * BT8, BT8a (STOP 1): een maatlijn met hulplijnen en het getal (3 mm hoog). De hulplijnen lopen in het vlak van wat
  * gemeten wordt (`opzij`, in de wereld), dus onder dezelfde hoek als dat vlak in de tekening.
  */
-function maatSvg(m: BeeldMaat, P: (x: Vec3) => P2, midden: P2, t: BeeldTeken, verslag?: BeeldVerslag, vrij?: { hind: BeeldVerslag["hindernissen"]; teksten: Vak[]; lijnen?: { soort: LijnSoort; a: P2; e: P2 }[]; op?: (v: Vak) => LijnSoort[]; gebied?: Vak; opActie?: (p: P2, q: P2) => boolean }): string {
+function maatSvg(m: BeeldMaat, P: (x: Vec3) => P2, midden: P2, t: BeeldTeken, verslag?: BeeldVerslag, vrij?: { hind: BeeldVerslag["hindernissen"]; teksten: Vak[]; lijnen?: { soort: LijnSoort; a: P2; e: P2 }[]; op?: (v: Vak) => boolean; gebied?: Vak; opActie?: (p: P2, q: P2) => boolean }): string {
   const geo = maatRichting(m, P, midden);
   if (!geo) return "";
   const { a, b, l, u } = geo;
@@ -1794,7 +1851,7 @@ function maatSvg(m: BeeldMaat, P: (x: Vec3) => P2, midden: P2, t: BeeldTeken, ve
       if (vrij.teksten.some((o) => raakt(groei(v, LABEL_LUCHT), o))) return false;
       const i = inkt(v);
       // de eigen lijnen lopen ook niet door een getal dat er al staat
-      return !eigenLijnen(c.n).some(([p, q]) => lijnInVak(p, q, i) || vrij.teksten.some((o) => lijnInVak(p, q, inkt(o)))) && !vrij.op!(i).length;
+      return !eigenLijnen(c.n).some(([p, q]) => lijnInVak(p, q, i) || vrij.teksten.some((o) => lijnInVak(p, q, inkt(o)))) && !vrij.op!(i);
     };
     /** V697: de korte lijn van een getal op T naar zijn maatlijn; niets: het staat dichtbij; "dicht": zij loopt door een ander getal. */
     const kortVan = (n: P2, q: P2): [P2, P2] | "dicht" | undefined => {
@@ -2052,10 +2109,7 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
   // de omhulling op papier (vóór schalen) van alles wat getekend wordt
   const wereld: Vec3[] = puntenVanBeeld(b);
   const pr = wereld.map((p) => projecteer(matPunt(m, p)));
-  const minX = Math.min(...pr.map((p) => p.x));
-  const maxX = Math.max(...pr.map((p) => p.x));
-  const minY = Math.min(...pr.map((p) => p.y));
-  const maxY = Math.max(...pr.map((p) => p.y));
+  const { x0: minX, x1: maxX, y0: minY, y1: maxY } = omhullingVan(pr);
   // het tekengebied (gelijk aan camera.ts): onder de rij met letter en symbolen
   const g = t.klein ? { x: k.x + 1, y: k.y + 1, b: k.b - 2, h: k.h - 2 } : tekenGebied(k);
   // zonder schaal (locator, legenda): passend in het kader
@@ -2072,14 +2126,21 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
     return { x: ox + q.x * s, y: oy + q.y * s };
   };
   const P = (p: Vec3): P2 => Pk(matPunt(m, p));
+  const papier = opPapier(frags, Pk);
   const uit: string[] = [`<defs><clipPath id="${id}"><rect x="${n3(k.x)}" y="${n3(k.y)}" width="${n3(k.b)}" height="${n3(k.h)}"/></clipPath></defs>`, `<g clip-path="url(#${id})" data-beeld="${b.id}">`];
   // BT10 (STOP 1): de tafel onder het werkstuk; waar voor is, toont de oriëntatiekubus (geen tekst "VOOR")
   if (wereld.length) {
-    const ymin = Math.min(...vh.flatMap((v) => v.punten.map((p) => p[1])));
-    const xs = vh.flatMap((v) => v.punten.map((p) => p[0]));
-    const zs = vh.flatMap((v) => v.punten.map((p) => p[2]));
+    let ymin = Infinity;
+    let [xa, xb, za, zb] = [Infinity, -Infinity, Infinity, -Infinity];
+    for (const v of vh) for (const p of v.punten) {
+      ymin = Math.min(ymin, p[1]);
+      xa = Math.min(xa, p[0]);
+      xb = Math.max(xb, p[0]);
+      za = Math.min(za, p[2]);
+      zb = Math.max(zb, p[2]);
+    }
     const r = TAFEL_RAND;
-    const [x0, x1, z0, z1] = [Math.min(...xs) - r, Math.max(...xs) + r, Math.min(...zs) - r, Math.max(...zs) + r];
+    const [x0, x1, z0, z1] = [xa - r, xb + r, za - r, zb + r];
     const hoeken: Vec3[] = [[x0, ymin - 0.3, z0], [x1, ymin - 0.3, z0], [x1, ymin - 0.3, z1], [x0, ymin - 0.3, z1]];
     uit.push(`<path d="${pad(hoeken.map(P))}" fill="${KLEUR.tafel}" stroke="#dedad2" stroke-width="0.3" data-tafel="1"/>`);
   }
@@ -2137,7 +2198,7 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
     for (const v of kubusVak) hind.push({ soort: "kubus", vak: v });
   }
   if (b.loep && !t.klein) {
-    const c = loepMidden(b, frags, P, k, metLoep, Pk);
+    const c = loepMidden(b, papier, P, k, metLoep);
     const r = loepStraal(k);
     bezet.push({ x0: c.x - r, x1: c.x + r, y0: c.y - r, y1: c.y + r });
     const l = loepLijn(b, P, c, r);
@@ -2154,14 +2215,15 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
   const hulplijnen: { soort: LijnSoort; a: P2; e: P2 }[] = (b.middenlijnen ?? []).map((r) => middenlijnOpPapier(P(r.van), P(r.naar))).flatMap((l) => (l ? [{ soort: "middenlijn" as const, a: l[0], e: l[1] }] : []));
   // (V746: ook de omtrek van een afgesneden wand)
   hulplijnen.push(...wegLijnen.flat().map(([a, e]) => ({ soort: "geestrand" as const, a, e })));
-  const opLijnen = maakLijnProef(frags, st, Pk, hulplijnen);
+  const lijnProef = maakLijnProef(frags, st, papier, hulplijnen);
+  const opLijnen = lijnProef.soorten;
   // V441 (PH-094-3): "180°" boven het hoogste punt van de boog; is dat niet vrij, dan opzij of hoger (tot 6 mm): binnen
   // het tekenvlak, vrij van hindernissen (ook de boog zelf) en op geen lijn (HT3 a). Daarna een bezet vak: de codes en
   // de getallen van de maten ontwijken het. Alleen met de vlag (een plateau, G22)
   for (const h of pijlHoeken) {
     const plekken = [0, 0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6].flatMap((d) => [0, -2, 2, -4, 4].map((dx) => ({ x: h.top.x + dx, y: h.top.y - 1 - 1.8 - d })));
     const binnen = (v: Vak) => v.x0 >= g.x && v.x1 <= g.x + g.b && v.y0 >= g.y && v.y1 <= g.y + g.h;
-    const w = plekken.find((x) => { const v = tekstVak(x, h.tekst, 3); return binnen(v) && tekstVrij(v, hind, maatVakken) && !opLijnen(inkt(v)).length; }) ?? plekken[0]!;
+    const w = plekken.find((x) => { const v = tekstVak(x, h.tekst, 3); return binnen(v) && tekstVrij(v, hind, maatVakken) && !lijnProef.raakt(inkt(v)); }) ?? plekken[0]!;
     const vak = tekstVak(w, h.tekst, 3);
     const op = t.herzien ? opLijnen(inkt(vak)) : [];
     maatVakken.push(vak);
@@ -2177,10 +2239,10 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
   const opActieVan = (x: BeeldMaat) => {
     const los = new Set(actief.filter((d) => [x.van, x.naar].every((p) => Math.hypot(...[0, 1, 2].map((i) => Math.max(d.blok.min[i]! - p[i]!, 0, p[i]! - d.blok.max[i]!))) > 1)).map((d) => d.blok.id));
     if (!los.size) return undefined;
-    const vlakken = frags.filter((f) => los.has(f.bron.deel)).map((f) => f.punten.map(Pk));
+    const vlakken = papier.Q.filter((_, i) => los.has(frags[i]!.bron.deel));
     return (p: P2, q: P2) => [0.1, 0.3, 0.5, 0.7, 0.9].some((f) => vlakken.some((v) => binnen(v, p.x + (q.x - p.x) * f, p.y + (q.y - p.y) * f)));
   };
-  const maten = matenHier.map((x, i) => maatSvg(x, P, midden, t, t.verslag, t.klein ? undefined : { hind, teksten: maatVakken, lijnen: hulplijnen, gebied: { x0: g.x, x1: g.x + g.b, y0: g.y, y1: g.y + g.h }, ...(t.herzien ? { op: (v: Vak): LijnSoort[] => { const op = opLijnen(v); return op.length || !later.slice(i + 1).some((ls) => ls.some(([p, q]) => lijnInVak(p, q, v))) ? op : ["maatlijn"]; }, ...(actief.length ? { opActie: opActieVan(x) } : {}) } : {}) }));
+  const maten = matenHier.map((x, i) => maatSvg(x, P, midden, t, t.verslag, t.klein ? undefined : { hind, teksten: maatVakken, lijnen: hulplijnen, gebied: { x0: g.x, x1: g.x + g.b, y0: g.y, y1: g.y + g.h }, ...(t.herzien ? { op: (v: Vak): boolean => later.some((ls, j) => j > i && ls.some(([p, q]) => lijnInVak(p, q, v))) || lijnProef.raakt(v), ...(actief.length ? { opActie: opActieVan(x) } : {}) } : {}) }));
   bezet.push(...maatVakken);
   // HT3 b: de labels die er al staan (de getallen van de maten, de nummers van de doelvakken)
   const labelVakken: Vak[] = [...maatVakken];
@@ -2198,7 +2260,7 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
     const plekken = [w0, ...[-5, 5, -9, 9, -13, 13].map((d) => ({ x: c.x, y: c.y + d }))];
     const vrije = plekken.filter((x) => tekstVrij(tekstVak(x, tekst, hoogte), hind, maatVakken));
     // HT3 a, b (alleen `herzien`): het nummer ligt ook op geen getekende lijn en houdt 1 mm lucht tot een ander label
-    const lijnVrij = (x: P2) => !labelVakken.some((o) => raakt(groei(tekstVak(x, tekst, hoogte), LABEL_LUCHT), o)) && !opLijnen(inkt(tekstVak(x, tekst, hoogte))).length;
+    const lijnVrij = (x: P2) => !labelVakken.some((o) => raakt(groei(tekstVak(x, tekst, hoogte), LABEL_LUCHT), o)) && !lijnProef.raakt(inkt(tekstVak(x, tekst, hoogte)));
     // V700 (0.9.7; alleen `herzien`): het nummer staat in zijn vak. Past het daar niet, dan staat het ernaast, altijd met een
     // korte lijn naar het vak (HT3, BT12): zonder lijn leest "vak 1" als de naam van het deel eronder
     let w = vrije[0] ?? w0;
@@ -2214,7 +2276,7 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
       else if (!t.klein) {
         const doelen = [c, ...raster.filter((x) => binnen(q, x.x, x.y))];
         // (niet op het actiedeel: "vak 1" op de lade leest als de naam van de lade)
-        const opActie = (x: P2) => frags.some((f) => { const sf = st.get(f.bron.id); return !!sf?.actie && !sf.geest && binnen(f.punten.map(Pk), x.x, x.y); });
+        const opActie = (x: P2) => papier.bij(x.x, x.y).some((i) => { const sf = st.get(frags[i]!.bron.id); return !!sf?.actie && !sf.geest && binnen(papier.Q[i]!, x.x, x.y); });
         let min = Infinity;
         const probeer = (x: P2): void => {
           if (Math.hypot(x.x - c.x, x.y - c.y) / 2 > min || !goed(x)) return;
@@ -2222,7 +2284,7 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
           for (const d of doelen) {
             const van = lijnUitVak(tekstVak(x, tekst, hoogte), d);
             if (!van) continue;
-            const prijs = plek + Math.hypot(van.x - d.x, van.y - d.y) + (hind.some((h) => h.soort === "pijl" && h.lijn?.slice(1).some((e, i) => afstandLijnen(van, d, h.lijn![i]!, e) < PRIJS.puntLucht)) ? PRIJS.pijl : 0) + (labelVakken.some((v) => lijnDoorVak(van, d, v)) ? PRIJS.tekst : 0);
+            const prijs = plek + Math.hypot(van.x - d.x, van.y - d.y) + (hind.some((h) => h.soort === "pijl" && h.lijn?.slice(1).some((e, i) => lijnenDichterDan(van, d, h.lijn![i]!, e, PRIJS.puntLucht))) ? PRIJS.pijl : 0) + (labelVakken.some((v) => lijnDoorVak(van, d, v)) ? PRIJS.tekst : 0);
             if (prijs < min) [min, w, lijn] = [prijs, x, [van, d]];
           }
         };
@@ -2244,7 +2306,7 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
   const arcering04: { opArcering?: (v: Vak) => boolean } = {};
   // BB6, PH-9 (0.9.7, V695; alleen `herzien`): ook niet onder de breuklijn van een afgebroken vel
   const breuken = t.herzien ? b.papier.flatMap((p) => (p.breuk ? [p.breuk.map(P)] : [])).map(([a, c]) => zigzag([a!.x, a!.y], [c!.x, c!.y], 2, 1.3).map(([x, y]) => ({ x, y }))) : [];
-  uit.push(...tekenStukken(frags, st, Pk, t, b, { labels: !t.klein, schaal: s, bezet, lijnen: [...hind.flatMap((h) => (h.lijn ? [h.lijn] : [])), ...breuken], opLijnen, labelVakken, pijlen: pijlVorm, verwijslijnen: hulplijnen.flatMap((x): [P2, P2][] => (x.soort === "verwijslijn" ? [[x.a, x.e]] : [])), uit: arcering04, ...(loepCirkel ? { loep: loepCirkel } : {}) }));
+  uit.push(...tekenStukken(frags, st, Pk, t, b, { labels: !t.klein, schaal: s, bezet, lijnen: [...hind.flatMap((h) => (h.lijn ? [h.lijn] : [])), ...breuken], opLijnen: lijnProef.raakt, papier, labelVakken, pijlen: pijlVorm, verwijslijnen: hulplijnen.flatMap((x): [P2, P2][] => (x.soort === "verwijslijn" ? [[x.a, x.e]] : [])), uit: arcering04, ...(loepCirkel ? { loep: loepCirkel } : {}) }));
   // HT3 a (alleen `herzien`): het verslag noemt bij elke tekst de lijnen waar zij op ligt (BC39)
   if (t.verslag && t.herzien && !t.klein) {
     t.verslag.streng = true;
@@ -2294,7 +2356,7 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
   uit.push(...draai.map((q) => draaipuntSvg(q.x, q.y)));
   uit.push(...maten);
   // SH3: de loep
-  if (b.loep && !t.alleenPlaats) uit.push(loepSvg(b, frags, st, P, t, k, { minX: ox + minX * s, maxX: ox + maxX * s, minY: oy + minY * s, maxY: oy + maxY * s }, metLoep, Pk));
+  if (b.loep && !t.alleenPlaats) uit.push(loepSvg(b, frags, papier, st, P, t, k, { minX: ox + minX * s, maxX: ox + maxX * s, minY: oy + minY * s, maxY: oy + maxY * s }, metLoep));
   uit.push("</g>");
   if (t.klein) return uit.join("\n");
   // LY3: de letter; 3.3: de symbolen rechtsboven; BT5: "doorzichtig" bij een geest
@@ -2311,7 +2373,7 @@ function loepStraal(k: Kader): number {
 }
 
 /** SH3a: het midden van de loep (in mm op de pagina). */
-function loepMidden(b: Beeld, frags: Fragment[], P: (p: Vec3) => P2, k: Kader, rechts: boolean, Pkam: (p: Vec3) => P2): P2 {
+function loepMidden(b: Beeld, papier: OpPapier, P: (p: Vec3) => P2, k: Kader, rechts: boolean): P2 {
   const l = b.loep!;
   const r = loepStraal(k);
   const doel = P(l.midden);
@@ -2333,14 +2395,13 @@ function loepMidden(b: Beeld, frags: Fragment[], P: (p: Vec3) => P2, k: Kader, r
   ];
   // SH3a (STOP 1): de loep op de plaats waar hij het minst van de tekening bedekt (punten in de cirkel getest op de
   // getekende vlakken), en niet op het detail zelf
-  const vlak = frags.map((f) => f.punten.map(Pkam));
   const bedekt = (c: P2) => {
     let n = 0;
     for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) {
       const x = c.x + (i / 4) * r * 0.95;
       const y = c.y + (j / 4) * r * 0.95;
       if ((x - c.x) ** 2 + (y - c.y) ** 2 > r * r) continue;
-      if (vlak.some((q) => binnen(q, x, y))) n++;
+      if (papier.bij(x, y).some((i) => !zekerBuiten(papier.O[i]!, x, y) && binnen(papier.Q[i]!, x, y))) n++;
     }
     return n + (Math.hypot(c.x - doel.x, c.y - doel.y) < r + 3 ? 1000 : 0) + (opSchaal(c) ? 1000 : 0);
   };
@@ -2567,12 +2628,12 @@ function voorRing(p: BeeldPijl, P: (x: Vec3) => P2, draai: P2[]): (x: Vec3) => P
   return (x) => { const q = P(x); return { x: q.x - ((e.x - a.x) / l) * w, y: q.y - ((e.y - a.y) / l) * w }; };
 }
 
-function loepSvg(b: Beeld, frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) => P2, t: BeeldTeken, k: Kader, geo: { minX: number; maxX: number; minY: number; maxY: number }, rechts: boolean, Pkam: (p: Vec3) => P2): string {
+function loepSvg(b: Beeld, frags: Fragment[], papier: OpPapier, st: Map<string, Stijl>, P: (p: Vec3) => P2, t: BeeldTeken, k: Kader, geo: { minX: number; maxX: number; minY: number; maxY: number }, rechts: boolean): string {
   const l = b.loep!;
   const r = loepStraal(k);
   void geo;
   const doel = P(l.midden);
-  const c = loepMidden(b, frags, P, k, rechts, Pkam);
+  const c = loepMidden(b, papier, P, k, rechts);
   const v = l.vergroting;
   const s = (b.schaal ?? 1) * v;
   const m = KIJK_MAT[b.camera];

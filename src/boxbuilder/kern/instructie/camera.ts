@@ -291,25 +291,35 @@ export function maakGeesten(b: Beeld, raster = 90, doorsnede = false): void {
     // SD14 d (0.9.5, stap F): de veelhoeken één keer in de kijkruimte
     const inKijk = vh.map((v) => inCamera(v, b.camera));
     const kader = omhullingOpPapier(inKijk);
-    const alleen = maakRasterInKijk(inKijk.filter(doel), { raster, kader, mee: () => true });
+    const alleen = maakRasterInKijk(inKijk.filter(doel), { raster, kader, mee: () => true, alleenGevuld: true, werk: 0 });
     // SD14 a (bouwplan 0.8.8): het volle raster alleen in de vakjes van het doel (alleen die tellen); geen: totaal 0
     const vakken = gevuldeVakken(alleen);
     if (!vakken) return;
-    const alles = maakRasterInKijk(inKijk, { raster, kader, mee: (v) => !v.geest || doel(v), vakken });
+    const alles = maakRasterInKijk(inKijk, { raster, kader, mee: (v) => !v.geest || doel(v), vakken, werk: 1 });
     let totaal = 0;
     const dekt = new Map<string, number>();
+    // V-FK-2: eerst tellen per vlak; de delen komen in `dekt` op de volgorde waarin zij voor het eerst voorkomen, zoals vakje voor vakje
+    const isDoel = alles.lijst.map(doel);
+    const telW = new Int32Array(alles.lijst.length);
     // SD14 e (0.9.5, stap F): buiten `vakken` ligt in `alleen` niets; dezelfde vakjes, in dezelfde volgorde
     for (let gy = vakken.y0; gy <= vakken.y1; gy++) for (let c = gy * alleen.nx + vakken.x0, eind = gy * alleen.nx + vakken.x1; c <= eind; c++) {
       if (alleen.winnaar[c]! < 0) continue;
       totaal++;
       const w = alles.winnaar[c]!;
       if (w < 0) continue;
+      if (isDoel[w]) continue;
+      if (telW[w]!++) continue;
       const v = alles.lijst[w]!;
-      if (doel(v)) continue;
-      dekt.set(v.deel, (dekt.get(v.deel) ?? 0) + 1);
-      // O7: een geplakt paneel telt ook bij zijn blok (het ligt op het zijvlak dat het doel bedekt)
-      if (v.vastOp) dekt.set(v.vastOp.split("#")[0]!, (dekt.get(v.vastOp.split("#")[0]!) ?? 0) + 1);
+      if (!dekt.has(v.deel)) dekt.set(v.deel, 0);
+      if (v.vastOp && !dekt.has(v.vastOp.split("#")[0]!)) dekt.set(v.vastOp.split("#")[0]!, 0);
     }
+    alles.lijst.forEach((v, w) => {
+      const n = telW[w]!;
+      if (!n) return;
+      dekt.set(v.deel, dekt.get(v.deel)! + n);
+      // O7: een geplakt paneel telt ook bij zijn blok (het ligt op het zijvlak dat het doel bedekt)
+      if (v.vastOp) dekt.set(v.vastOp.split("#")[0]!, dekt.get(v.vastOp.split("#")[0]!)! + n);
+    });
     if (totaal === 0) return;
     // V104 (stap J, BC2b): binnen in de bak (doorsnede) is een wand met een gat één wand: zijn stukken (B2-g1 …) tellen
     // samen. Elk stuk apart blijft onder de grens, ook als de wand samen het doel half bedekt.
@@ -396,9 +406,17 @@ export function puntenVanBeeld(b: Beeld): Vec3[] {
 /** De maat op papier (vóór schalen) van een beeld in zijn camera. */
 export function maatOpPapier(b: Beeld): { w: number; h: number } {
   const m = KIJK_MAT[b.camera];
-  const p = puntenVanBeeld(b).map((q) => projecteer(matPunt(m, q)));
+  const p = puntenVanBeeld(b);
   if (p.length === 0) return { w: 1, h: 1 };
-  return { w: Math.max(...p.map((q) => q.x)) - Math.min(...p.map((q) => q.x)), h: Math.max(...p.map((q) => q.y)) - Math.min(...p.map((q) => q.y)) };
+  let [x0, x1, y0, y1] = [Infinity, -Infinity, Infinity, -Infinity];
+  for (const r of p) {
+    const q = projecteer(matPunt(m, r));
+    x0 = Math.min(x0, q.x);
+    x1 = Math.max(x1, q.x);
+    y0 = Math.min(y0, q.y);
+    y1 = Math.max(y1, q.y);
+  }
+  return { w: x1 - x0, h: y1 - y0 };
 }
 
 /**
@@ -809,10 +827,13 @@ export function pasCameraToe(m: Beeldmodel): void {
       delete b.buitenGroep;
       const raster = b.fijnZicht ? 360 : 90;
       delete b.fijnZicht;
+      // V-FK-2: het beeld met zijn geesten in deze camera, zoals `alsGeestAfdekt` het al rekende (dan niet nog een keer)
+      let klaar: Beeld | undefined;
       if (kies && heeftActie(b)) {
         const alsGeestAfdekt = (k: Kijk) => {
           const kopie: Beeld = { ...b, camera: k, delen: b.delen.map((d) => ({ ...d })), papier: zonderRest(b) };
           maakGeesten(kopie, raster, binnen || !!b.inBak);
+          if (k === b.camera && kopie.papier.length === b.papier.length) klaar = kopie;
           const doel = doelVan(kopie);
           return zichtDeel(veelhoekenVan(kopie).map((v) => (doel(v) ? v : { ...v, geest: false })), doel, k);
         };
@@ -824,10 +845,16 @@ export function pasCameraToe(m: Beeldmodel): void {
             if (z > beste.zicht + 0.05) beste = { k, zicht: z };
             if (z >= 0.6) break;
           }
+          if (beste.k !== b.camera) klaar = undefined;
           b.camera = beste.k;
         }
       }
-      maakGeesten(b, raster, binnen || !!b.inBak);
+      if (klaar) {
+        // `maakGeesten` verandert alleen de delen en het papier zelf (geest, snede), niet hun aantal of volgorde
+        const { delen, papier } = klaar;
+        b.delen.forEach((d, i) => Object.assign(d, delen[i]!));
+        b.papier.forEach((p, i) => Object.assign(p, papier[i]!));
+      } else maakGeesten(b, raster, binnen || !!b.inBak);
       if (m.template === "modulair") voetDicht(b);
       // O-096-53 (V680), BC31: de lade blijft in het beeld op een vlak staan
       if (b.voetVast) voetOpVlak(b);

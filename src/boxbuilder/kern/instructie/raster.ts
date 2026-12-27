@@ -202,8 +202,19 @@ function veelhoekenRekenen(b: Pick<Beeld, "delen" | "papier">): Veelhoek[] {
   return uit;
 }
 
-/** Een veelhoek in de kijkruimte (na de draaiing van de camera). */
+/**
+ * Een veelhoek in de kijkruimte (na de draaiing van de camera). V-FK-2: binnen `metZichtGeheugen` één keer per veelhoek en camera
+ * (BC2, BC8, BC38 en BC39 draaien dezelfde veelhoeken van `veelhoekenVan`; de aanroepers lezen alleen).
+ */
 export function inCamera(v: Veelhoek, k: Kijk): Veelhoek {
+  if (!geheugen) return draai(v, k);
+  const oud = geheugen.kijk.get(v);
+  if (oud?.k === k) return oud.v;
+  const uit = draai(v, k);
+  geheugen.kijk.set(v, { k, v: uit });
+  return uit;
+}
+function draai(v: Veelhoek, k: Kijk): Veelhoek {
   const m = KIJK_MAT[k];
   const n = matRichting(m, v.normaal);
   let punten = v.punten.map((p) => matPunt(m, p));
@@ -406,6 +417,16 @@ export interface RasterOpties {
   kader?: { minX: number; minY: number; maxX: number; maxY: number };
   /** SD14 a: alleen deze vakjes (de rest blijft −1). */
   vakken?: Vakken;
+  /** V-FK-2: alleen welke vakjes gevuld zijn (`winnaar` ≥ 0 en `gevuld`), niet welk vlak vooraan ligt: dan is geen diepte nodig. */
+  alleenGevuld?: boolean;
+  /** V-FK-2: `winnaar` in een buffer die blijft (0 of 1), voor een raster dat zijn functie niet verlaat; standaard een eigen lijst. */
+  werk?: 0 | 1;
+}
+/** De twee buffers van `werk`. */
+const WERK: [Int32Array, Int32Array] = [new Int32Array(0), new Int32Array(0)];
+function werkLijst(i: 0 | 1, n: number): Int32Array {
+  if (WERK[i].length < n) WERK[i] = new Int32Array(Math.max(n, 2 * WERK[i].length));
+  return WERK[i].subarray(0, n).fill(-1);
 }
 
 /**
@@ -427,10 +448,12 @@ export function maakRasterInKijk(inKijk: Veelhoek[], opties: RasterOpties = {}):
   if (DIEPTE.length < nx * ny) DIEPTE = new Float64Array(Math.max(nx * ny, 2 * DIEPTE.length));
   const best = DIEPTE;
   const vk = opties.vakken;
-  if (vk) {
+  if (opties.alleenGevuld) {
+    // (de diepte wordt niet gelezen)
+  } else if (vk) {
     for (let gy = Math.max(0, vk.y0); gy <= Math.min(ny - 1, vk.y1); gy++) best.fill(-Infinity, gy * nx + Math.max(0, vk.x0), gy * nx + Math.min(nx - 1, vk.x1) + 1);
   } else best.fill(-Infinity, 0, nx * ny);
-  const winnaar = new Int32Array(nx * ny).fill(-1);
+  const winnaar = opties.werk === undefined ? new Int32Array(nx * ny).fill(-1) : werkLijst(opties.werk, nx * ny);
   // SD14 e (0.9.5, stap F): de rechthoek van de beschreven vakjes (zie `gevuldeVakken`)
   let fx0 = Infinity;
   let fx1 = -1;
@@ -495,6 +518,15 @@ export function maakRasterInKijk(inKijk: Veelhoek[], opties: RasterOpties = {}):
         let g1 = Math.min(x1, Math.max(x0 - 1, Math.ceil((hi - kader.minX) / stap) - 1));
         while (g1 < x1 && kader.minX + (g1 + 1) * stap < hi) g1++;
         while (g1 >= x0 && kader.minX + g1 * stap >= hi) g1--;
+        if (opties.alleenGevuld) {
+          if (g0 > g1) continue;
+          winnaar.fill(i, gy * nx + g0, gy * nx + g1 + 1);
+          if (g0 < fx0) fx0 = g0;
+          if (g1 > fx1) fx1 = g1;
+          if (gy < fy0) fy0 = gy;
+          if (gy > fy1) fy1 = gy;
+          continue;
+        }
         for (let gx = g0; gx <= g1; gx++) {
           const x = kader.minX + gx * stap;
           const d = vast ?? (dc - da * x - db * y) / de;
@@ -555,10 +587,10 @@ export function eigenKarton(b: Pick<Beeld, "delen" | "papier" | "camera" | "scha
  * SD13 (bouwplan 0.8.8, stap H, G19): tijdens één proef verandert het beeldmodel niet meer; BC38 en BC39 (de tekening)
  * rekenen het zicht van een beeld dan één keer. Buiten `metZichtGeheugen` wordt niets onthouden. Dezelfde uitkomst.
  */
-let geheugen: { zicht: WeakMap<object, Map<string, number>>; eigen: WeakMap<object, Map<string, number>>; vlakken: WeakMap<object, Veelhoek[]>; doel: WeakMap<object, [number?, number?]>; blok: WeakMap<object, Vlak3[]> } | undefined;
+let geheugen: { zicht: WeakMap<object, Map<string, number>>; eigen: WeakMap<object, Map<string, number>>; vlakken: WeakMap<object, Veelhoek[]>; doel: WeakMap<object, [number?, number?]>; blok: WeakMap<object, Vlak3[]>; kijk: WeakMap<Veelhoek, { k: Kijk; v: Veelhoek }> } | undefined;
 export function metZichtGeheugen<T>(f: () => T): T {
   const oud = geheugen;
-  geheugen = { zicht: new WeakMap(), eigen: new WeakMap(), vlakken: new WeakMap(), doel: new WeakMap(), blok: new WeakMap() };
+  geheugen = { zicht: new WeakMap(), eigen: new WeakMap(), vlakken: new WeakMap(), doel: new WeakMap(), blok: new WeakMap(), kijk: new WeakMap() };
   try {
     return f();
   } finally {
@@ -694,11 +726,13 @@ export function zichtDeel(vh: Veelhoek[], doel: (v: Veelhoek) => boolean, k: Kij
   // SD14 d: de veelhoeken één keer in de kijkruimte (zie `maakRasterInKijk`)
   const inKijk = vh.map((v) => inCamera(v, k));
   const kader = omhullingOpPapier(inKijk);
-  const alleen = maakRasterInKijk(inKijk.filter(doel), { raster, kader, mee: () => true });
+  const alleen = maakRasterInKijk(inKijk.filter(doel), { raster, kader, mee: () => true, alleenGevuld: true, werk: 0 });
   // SD14 a: alleen de vakjes waar het doel ligt tellen; daar is het volle raster gelijk aan dat van v0.8.7
   const vakken = gevuldeVakken(alleen);
   if (!vakken) return 1;
-  const alles = maakRasterInKijk(inKijk, { raster, kader, mee: (v) => !v.geest || doel(v), vakken });
+  const alles = maakRasterInKijk(inKijk, { raster, kader, mee: (v) => !v.geest || doel(v), vakken, werk: 1 });
+  // (per vlak één keer vragen of het bij het doel hoort, niet per vakje)
+  const isDoel = alles.lijst.map(doel);
   let totaal = 0;
   let zicht = 0;
   // SD14 e: buiten `vakken` ligt in `alleen` niets; dezelfde vakjes, in dezelfde volgorde
@@ -706,7 +740,7 @@ export function zichtDeel(vh: Veelhoek[], doel: (v: Veelhoek) => boolean, k: Kij
     if (alleen.winnaar[c]! < 0) continue;
     totaal++;
     const w = alles.winnaar[c]!;
-    if (w >= 0 && doel(alles.lijst[w]!)) zicht++;
+    if (w >= 0 && isDoel[w]) zicht++;
   }
   return totaal === 0 ? 1 : zicht / totaal;
 }
@@ -905,8 +939,8 @@ function velParen(delen: Beeld["delen"]): [Beeld["delen"][number], Beeld["delen"
 function strookNaden(delen: Beeld["delen"]): Map<string, "binnen" | boolean[]> {
   const uit = new Map<string, "binnen" | boolean[]>();
   for (const [a, b] of [...strookParen(delen), ...velParen(delen)]) {
-    const va = vlakkenVan(a.blok);
-    const vb = vlakkenVan(b.blok);
+    const va = vlakkenEenKeer(a.blok);
+    const vb = vlakkenEenKeer(b.blok);
     // de raakvlakken: tegengestelde normaal, in hetzelfde vlak
     for (const x of va) for (const y of vb) {
       if (dot(x.normaal, y.normaal) > -0.999) continue;
@@ -950,19 +984,44 @@ function opLijnstuk(a: Vec3, b: Vec3, p: Vec3): boolean {
 function gleufBanden(delen: Beeld["delen"]): Veelhoek[] {
   const uit: Veelhoek[] = [];
   const perId = new Map(delen.map((d) => [d.blok.id, d]));
+  // V-FK-2: de punten en het midden van een blok één keer per aanroep (een plaat hoort bij verscheidene stroken)
+  const al = new Map<Blok3D, { punten: Vec3[]; midden: Vec3 }>();
+  const van = (blok: Blok3D) => {
+    let x = al.get(blok);
+    if (!x) {
+      const punten = vlakkenEenKeer(blok).flatMap((v) => v.punten);
+      al.set(blok, (x = { punten, midden: midden3(punten) }));
+    }
+    return x;
+  };
+  const langsLijn = (punten: Vec3[], n: Vec3): [number, number] => {
+    let [min, max] = [Infinity, -Infinity];
+    for (const p of punten) {
+      const w = dot(p, n);
+      min = Math.min(min, w);
+      max = Math.max(max, w);
+    }
+    return [min, max];
+  };
   for (const [a, b] of strookParen(delen)) {
     const pa = a.blok.volgt ? perId.get(a.blok.volgt) : undefined;
     const pb = b.blok.volgt ? perId.get(b.blok.volgt) : undefined;
     if (!pa || !pb) continue;
     // de bovenvlakken van de helften (van de plaat af) in één vlak?
     const top = (x: typeof a, plaat: typeof a) => {
-      const c = midden3(vlakkenVan(plaat.blok).flatMap((v) => v.punten));
+      const c = van(plaat.blok).midden;
       // het vlak langs de dunne richting van de strook (dikte < 1 mm), aan de kant van de plaat af
-      const hoeken = vlakkenVan(x.blok).flatMap((v) => v.punten);
-      const dik = (v: { normaal: Vec3 }) => Math.max(...hoeken.map((p) => dot(p, v.normaal))) - Math.min(...hoeken.map((p) => dot(p, v.normaal)));
-      return vlakkenVan(x.blok)
+      const hoeken = van(x.blok).punten;
+      const dik = (v: { normaal: Vec3 }) => {
+        const [min, max] = langsLijn(hoeken, v.normaal);
+        return max - min;
+      };
+      return vlakkenEenKeer(x.blok)
         .filter((v) => dik(v) < 1)
-        .map((v) => ({ v, s: dot(v.normaal, [midden3(v.punten)[0] - c[0], midden3(v.punten)[1] - c[1], midden3(v.punten)[2] - c[2]]) }))
+        .map((v) => {
+          const m = midden3(v.punten);
+          return { v, s: dot(v.normaal, [m[0] - c[0], m[1] - c[1], m[2] - c[2]]) };
+        })
         .sort((p, q) => q.s - p.s)[0]?.v;
     };
     const ta = top(a, pa);
@@ -970,14 +1029,14 @@ function gleufBanden(delen: Beeld["delen"]): Veelhoek[] {
     if (!ta || !tb) continue;
     if (dot(ta.normaal, tb.normaal) < 0.999 || Math.abs(dot(ta.normaal, ta.punten[0]!) - dot(ta.normaal, tb.punten[0]!)) > 0.02) continue;
     // de richting over de spleet en de randen van de platen
-    const ca = midden3(vlakkenVan(pa.blok).flatMap((v) => v.punten));
-    const cb = midden3(vlakkenVan(pb.blok).flatMap((v) => v.punten));
+    const ca = van(pa.blok).midden;
+    const cb = van(pb.blok).midden;
     const n = ta.normaal;
     let over: Vec3 = [cb[0] - ca[0], cb[1] - ca[1], cb[2] - ca[2]];
     const k = dot(over, n);
     over = norm([over[0] - n[0] * k, over[1] - n[1] * k, over[2] - n[2] * k]);
-    const ra = Math.max(...vlakkenVan(pa.blok).flatMap((v) => v.punten).map((p) => dot(p, over)));
-    const rb = Math.min(...vlakkenVan(pb.blok).flatMap((v) => v.punten).map((p) => dot(p, over)));
+    const ra = langsLijn(van(pa.blok).punten, over)[1];
+    const rb = langsLijn(van(pb.blok).punten, over)[0];
     if (rb - ra < 0.05) continue;
     // de band: de punten van beide bovenvlakken, beperkt tot ra … rb langs `over`
     const pts = [...ta.punten, ...tb.punten];

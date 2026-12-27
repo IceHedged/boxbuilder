@@ -19,9 +19,9 @@ import { MIDDEN_LADE } from "../modulair/ladetoren";
 import { losseRompen } from "../modulair/romp-los";
 import { matPunt, vormVan, type Blok3D, type Mat, type Vec3 } from "../ruimte";
 import { vouwkartonVan } from "../vouwkarton";
-import { vlakIndexen, vlakkenVan } from "../zicht";
+import { vlakIndexen, vlakkenVan, type Vlak3 } from "../zicht";
 import type { Beeld, BeeldPapier, Materiaal } from "./handeling";
-import { normaalVan } from "./raster";
+import { normaalVan, vlakkenEenKeer } from "./raster";
 
 export interface Staat {
   /** De staat ná deze stap (0 = vóór stap 1). */
@@ -220,13 +220,23 @@ function omgekeerd(m: Mat): Mat {
   return [r[0][0], r[0][1], r[0][2], -dot3(r[0], t), r[1][0], r[1][1], r[1][2], -dot3(r[1], t), r[2][0], r[2][1], r[2][2], -dot3(r[2], t)];
 }
 
+/** V-FK-2: de vlakken van een blok, één keer per blok zolang de aanroeper zijn lus over de vellen loopt (de blokken staan dan stil). */
+function vlakkenInLus(): (b: Blok3D) => Vlak3[] {
+  const al = new Map<Blok3D, Vlak3[]>();
+  return (b) => {
+    let v = al.get(b);
+    if (!v) al.set(b, (v = vlakkenEenKeer(b)));
+    return v;
+  };
+}
+
 /** Het zijvlak van een blok waar een paneel op ligt: elk punt binnen 0,7 mm van het vlak, het midden binnen zijn rand. */
-export function vlakOnderPaneel(punten: Vec3[], delen: Beeld["delen"]): { blok: Blok3D; index: number; normaal: Vec3; steun: Vec3; rand: Vec3[] } | undefined {
+export function vlakOnderPaneel(punten: Vec3[], delen: Beeld["delen"], vlakken: (b: Blok3D) => Vlak3[] = vlakkenEenKeer): { blok: Blok3D; index: number; normaal: Vec3; steun: Vec3; rand: Vec3[] } | undefined {
   const c = [0, 1, 2].map((i) => punten.reduce((a, q) => a + q[i]! / punten.length, 0)) as Vec3;
   const n = normaalVan(punten);
   for (const d of delen) {
     const blok = d.vol ?? d.blok;
-    for (const v of vlakkenVan(blok)) {
+    for (const v of vlakken(blok)) {
       // (elk punt: een paneel dat schuin over een rand staat, ligt niet op het zijvlak)
       if (Math.abs(dot3(v.normaal, n)) < 0.99) continue;
       const h = dot3(v.normaal, v.punten[0]!);
@@ -342,11 +352,11 @@ const oppervlak3 = (p: Vec3[]): number => {
 };
 
 /** De vellen van dit beeld per zijvlak ("blok#index"); zonder `vastOp` (het papier van een eerdere stap). */
-function vellenOpVlak(b: Beeld): Map<string, Vec3[][]> {
+function vellenOpVlak(b: Beeld, vlakken = vlakkenInLus()): Map<string, Vec3[][]> {
   const uit = new Map<string, Vec3[][]>();
   for (const p of b.papier) {
     if (p.vastOp || p.punten.length < 3) continue;
-    const v = vlakOnderPaneel(p.punten, b.delen);
+    const v = vlakOnderPaneel(p.punten, b.delen, vlakken);
     if (v) uit.set(sleutel(v.blok.id, v.index), [...(uit.get(sleutel(v.blok.id, v.index)) ?? []), p.punten]);
   }
   return uit;
@@ -373,9 +383,10 @@ export function vastePanelen(oud: VastPaneel[], beelden: Beeld[], na: Staat, sta
   // (een vel dat in deze stap verder gevouwen is: de nieuwe stand van een paneel vervangt de oude)
   const opnieuw = new Set(eind.papier.filter((p) => !p.vastOp).map((p) => p.id));
   uit = uit.filter((x) => !opnieuw.has(x.paneel.id));
+  const vlakken = vlakkenInLus();
   for (const p of eind.papier) {
     if (p.vastOp || p.geest || p.punten.length < 3) continue;
-    const v = vlakOnderPaneel(p.punten, eind.delen);
+    const v = vlakOnderPaneel(p.punten, eind.delen, vlakken);
     if (!v || na.materiaal.has(sleutel(v.blok.id, v.index))) continue;
     const vorm = vormVan(v.blok);
     const terug = omgekeerd(vorm.matrix);
@@ -391,12 +402,12 @@ export function vastePanelen(oud: VastPaneel[], beelden: Beeld[], na: Staat, sta
 }
 
 /** De zijvlakken ("blok#index") waar in dit beeld papier op ligt. */
-export function gedekteVlakken(b: Beeld): Set<string> {
+export function gedekteVlakken(b: Beeld, vlakken = vlakkenInLus()): Set<string> {
   const uit = new Set<string>();
   for (const p of b.papier) {
     // (ook een doorzichtig vel: het ligt er)
     if (p.punten.length < 3) continue;
-    const v = vlakOnderPaneel(p.punten, b.delen);
+    const v = vlakOnderPaneel(p.punten, b.delen, vlakken);
     if (v) uit.add(sleutel(v.blok.id, v.index));
   }
   return uit;
@@ -407,9 +418,10 @@ export function metVastePanelen(b: Beeld, vast: VastPaneel[], rand = false): voi
   if (!vast.length || b.fout) return;
   const ids = new Set(b.papier.map((p) => p.id));
   // (een vel van dit beeld dat op hetzelfde zijvlak ligt, dekt het oude paneel af: het nieuwe vel ligt erover)
-  const gedekt = gedekteVlakken(b);
+  const vlakken = vlakkenInLus();
+  const gedekt = gedekteVlakken(b, vlakken);
   // (PH-095-17, V742: wat er voorbij het nieuwe vel uitsteekt, blijft te zien: de bovenrand boven het binnenvel)
-  const vellen = rand ? vellenOpVlak(b) : undefined;
+  const vellen = rand ? vellenOpVlak(b, vlakken) : undefined;
   const oud: BeeldPapier[] = [];
   for (const x of vast) {
     const dekt = gedekt.has(sleutel(x.blok, x.index));

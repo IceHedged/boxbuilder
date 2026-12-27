@@ -3,6 +3,7 @@
 // Zuiver, geen DOM. Alle maten in mm.
 import { hoekenVan, omhulling, schuifMat, transformeer, type Blok3D, type Vec3 } from "../ruimte";
 import { vlakkenVan, type Vlak3 } from "../zicht";
+import { vlakkenEenKeer } from "./raster";
 
 export const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 export const plus = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -29,7 +30,7 @@ export function verplaats(blokken: Blok3D[], d: Vec3): Blok3D[] {
 
 /** Een convex lichaam als vlakken (normaal, waarde): binnen als n·p ≤ c. */
 export function lichaam(b: Blok3D): { n: Vec3; c: number }[] {
-  return vlakkenVan(b).map((v) => ({ n: v.normaal, c: dot(v.normaal, v.punten[0]!) }));
+  return vlakkenEenKeer(b).map((v) => ({ n: v.normaal, c: dot(v.normaal, v.punten[0]!) }));
 }
 
 /** De doos om een blok (wereld). */

@@ -83,7 +83,8 @@ function nadenVan(groep: readonly Blok3D[], uit: Map<string, "binnen" | boolean[
 /**
  * V422 (ronde 0.9.4, stap F; RS2): de vlakken met ten minste één hoek op (bijna, 1e-6) dezelfde plaats als een hoek van
  * het vlak. Een raakvlak en een naad vragen allebei zo'n hoek; de vergelijking daarna blijft dezelfde. De hoeken
- * gesorteerd op x; alleen hoeken met een x binnen 1e-6 worden vergeleken. (Een plaat met een vrij gat heeft tientallen
+ * gesorteerd op één getal, x + 1,618·y + 2,718·z (V-FK-2; eerst alleen op x: bij een raster van stukken liggen honderden hoeken
+ * op dezelfde x); alleen hoeken waarvan dat getal dicht genoeg bij elkaar ligt, worden vergeleken. (Een plaat met een vrij gat heeft tientallen
  * stukken: elk vlak met elk ander vlak vergelijken kostte seconden per ontwerp.)
  */
 function hoekBuren(vlakken: readonly Vlak3[], hoeken: ReadonlyMap<Vlak3, Float64Array>): Map<Vlak3, Set<Vlak3>> {
@@ -102,16 +103,28 @@ function hoekBuren(vlakken: readonly Vlak3[], hoeken: ReadonlyMap<Vlak3, Float64
       vanVlak[k] = i;
     }
   });
-  const volgorde = Uint32Array.from({ length: n }, (_, i) => i).sort((a, b) => xyz[3 * a]! - xyz[3 * b]!);
+  const lijn = new Float64Array(n);
+  let groot = 1;
+  for (let i = 0; i < n; i++) {
+    lijn[i] = xyz[3 * i]! + 1.618 * xyz[3 * i + 1]! + 2.718 * xyz[3 * i + 2]!;
+    groot = Math.max(groot, Math.abs(xyz[3 * i]!), Math.abs(xyz[3 * i + 1]!), Math.abs(xyz[3 * i + 2]!));
+  }
+  // (drie verschillen van 1e-6 geven ten hoogste 5,336e-6, met wat ruimte voor de afronding)
+  const ruim = 5.4e-6 + groot * 1e-14;
+  const volgorde = Uint32Array.from({ length: n }, (_, i) => i).sort((a, b) => lijn[a]! - lijn[b]!);
   for (let i = 0; i < n; i++) {
     const a = volgorde[i]!;
     for (let j = i + 1; j < n; j++) {
       const b = volgorde[j]!;
-      if (xyz[3 * b]! - xyz[3 * a]! >= 1e-6) break;
-      const [va, vb] = [vanVlak[a]!, vanVlak[b]!];
-      if (va !== vb && Math.abs(xyz[3 * a + 1]! - xyz[3 * b + 1]!) < 1e-6 && Math.abs(xyz[3 * a + 2]! - xyz[3 * b + 2]!) < 1e-6) {
-        uit.get(vlakken[va]!)!.add(vlakken[vb]!);
-        uit.get(vlakken[vb]!)!.add(vlakken[va]!);
+      if (lijn[b]! - lijn[a]! >= ruim) break;
+      const va = vanVlak[a]!;
+      const vb = vanVlak[b]!;
+      if (va !== vb && Math.abs(xyz[3 * a]! - xyz[3 * b]!) < 1e-6 && Math.abs(xyz[3 * a + 1]! - xyz[3 * b + 1]!) < 1e-6 && Math.abs(xyz[3 * a + 2]! - xyz[3 * b + 2]!) < 1e-6) {
+        // (alleen een ander deel met een gelijke of tegengestelde richting kan een raakvlak of een naad zijn)
+        const [x, y] = [vlakken[va]!, vlakken[vb]!];
+        if (x.blok === y.blok || Math.abs(dot(x.normaal, y.normaal)) < 0.999) continue;
+        uit.get(x)!.add(y);
+        uit.get(y)!.add(x);
       }
     }
   }
