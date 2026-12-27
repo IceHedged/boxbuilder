@@ -1308,6 +1308,9 @@ export function bc35(m: Beeldmodel): string[] {
     ...(l.stalen.includes("vouwkarton") && vouwkartonMateriaal(m)?.rol !== "vouwkarton" ? ["het staal vouwkarton heeft geen streepjes (geen vouwkarton in de beelden)"] : []),
     // VT1 d (0.9.0): het vouwsymbool
     ...(g.vouw && !l.vouw ? ["het vouwsymbool staat niet in de legenda"] : []),
+    // V904 (0.9.7; vraag 9 en 10; W17): de tekens met een eigen regel, in beide richtingen (een regel zonder teken is ook fout)
+    ...g.tekens.filter((x) => !l.tekens.includes(x)).map((x) => `teken ${x} staat niet in de legenda`),
+    ...l.tekens.filter((x) => !g.tekens.includes(x)).map((x) => `teken ${x} staat in de legenda maar niet in een beeld`),
   ];
 }
 

@@ -8,7 +8,7 @@ import type { Ontwerp } from "../kern/ontwerp";
 import type { Blok3D, Vec3 } from "../kern/ruimte";
 import { vlakkenVan } from "../kern/zicht";
 import type { PapierDeel, PapierResultaat } from "../kern/papier";
-import { gatenOpVel, inkepingenOpVel, tekenAftekening, type AftekenTeksten } from "../teken/aftekentekening";
+import { gatenOpVel, inkepingenOpVel, tekenAftekening, velTekens, type AftekenTeksten } from "../teken/aftekentekening";
 import { tegelsMetInhoud, verdeelInTegels } from "../kern/tegels";
 import { inhoudVan, overzichtSvg, tegelSvg, type TegelTeksten } from "../teken/tegel";
 import { snijoverzichtPagina, voorbladTemplate, type HandleidingTeksten, type PapierInfo, type VoorbladBeeld, type VouwkartonInfo } from "../teken/handleiding";
@@ -227,7 +227,7 @@ export function papierPaginas(papier: PapierResultaat[], tk: HandleidingTeksten,
               // H27.23, LP2 (V306, V309): de pijl van de looprichting, alleen op de kaarten van `herzien`
               ...(ht6 ? { looprichting: true, looprichtingNaam: tk.t("afteken.looprichting") } : {}),
               // V704 … V708 (0.9.7, stap C1): namen en maten vrij; een rol linnen breekt af na het laatste deel (O-096-84)
-              ...(ht6 ? { vrijVel: true, breekAf: r.papier.soort === "linnen", knipNaPlakken: tk.t("afteken.knipNaPlakken") } : {}),
+              ...(ht6 ? { vrijVel: true, breekAf: r.papier.soort === "linnen", knipNaPlakken: tk.t("afteken.knipNaPlakken"), tekens: velTekens(tk.t) } : {}),
             },
             r.papier.kleur,
           ),
@@ -290,7 +290,7 @@ export function grijsbordPaginas(stuklijst: Stuklijst, tk: HandleidingTeksten, k
               // H27.26, V358 (O-093-16): geen naam over een andere naam, alleen op de kaarten van `herzien`
               ...(instelling.stukLetter ? { naamVrij: true } : {}),
               // V704 … V707 (0.9.7, stap C1): namen en maten vrij van elkaar en van de lijnen
-              ...(instelling.stukLetter ? { vrijVel: true } : {}),
+              ...(instelling.stukLetter ? { vrijVel: true, tekens: velTekens(tk.t) } : {}),
             },
             KARTON_VEL,
             // H28, MG9 (MM5): de inkepingen voor de magneten

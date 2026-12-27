@@ -1178,9 +1178,8 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "actie": ["NA", "NB1", "NB2", "NC1", "NC2", "B1-NC1.buiten:NC1", "C2-NC1.binnen:NC1", "rompRechts~B1-NC2.buiten:NC2", "rompRechts~C1-NC2.binnen:NC2"],
-      "rest": ["A", "B1", "C1", "C2", "B1-NC1.buiten:B1", "C2-NC1.binnen:C2", "rompRechts~A", "rompRechts~B1", "rompRechts~C1", "rompRechts~C2", "rompRechts~B1-NC2.buiten:rompRechts~B1", "rompRechts~C1-NC2.binnen:rompRechts~C1"],
-      "geest": ["rompRechts~C1"]
+      "actie": ["NA", "NB1", "NB2", "NC1", "NC2", "B1-NC1.buiten:NC1", "C2-NC1.binnen:NC1", "rompRechts~B1-NC2.buiten:NC2", "rompRechts~C1-NC2.binnen:NC2", "A", "B1", "C1", "C2", "rompRechts~A", "rompRechts~B1", "rompRechts~C1", "rompRechts~C2"],
+      "rest": ["B1-NC1.buiten:B1", "C2-NC1.binnen:C2", "rompRechts~B1-NC2.buiten:rompRechts~B1", "rompRechts~C1-NC2.binnen:rompRechts~C1"]
      }
     },
     {
@@ -1402,22 +1401,8 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "actie": ["NA", "NB1", "NB2", "NC1", "NC2", "B1-NC1.buiten:NC1", "C2-NC1.binnen:NC1", "rompRechts~B1-NC2.buiten:NC2", "rompRechts~C1-NC2.binnen:NC2"],
-      "rest": ["A", "B1", "C1", "C2", "B1-NC1.buiten:B1", "C2-NC1.binnen:C2", "rompRechts~A", "rompRechts~B1", "rompRechts~C1", "rompRechts~C2", "rompRechts~B1-NC2.buiten:rompRechts~B1", "rompRechts~C1-NC2.binnen:rompRechts~C1"],
-      "geest": ["rompRechts~C1"]
-     }
-    },
-    {
-     "id": "6h",
-     "soort": "omdraaien",
-     "zin": "Zet het middendeel weer rechtop.",
-     "camera": {
-      "kijk": "boven-achter-links",
-      "vanAchter": true
-     },
-     "delen": {
-      "actie": ["NA", "NB1", "NB2", "NC1", "NC2", "B1-NC1.buiten:NC1", "C2-NC1.binnen:NC1", "rompRechts~B1-NC2.buiten:NC2", "rompRechts~C1-NC2.binnen:NC2"],
-      "rest": ["A", "B1", "C1", "C2", "B1-NC1.buiten:B1", "C2-NC1.binnen:C2", "rompRechts~A", "rompRechts~B1", "rompRechts~C1", "rompRechts~C2", "rompRechts~B1-NC2.buiten:rompRechts~B1", "rompRechts~C1-NC2.binnen:rompRechts~C1"]
+      "actie": ["NA", "NB1", "NB2", "NC1", "NC2", "B1-NC1.buiten:NC1", "C2-NC1.binnen:NC1", "rompRechts~B1-NC2.buiten:NC2", "rompRechts~C1-NC2.binnen:NC2", "A", "B1", "C1", "C2", "rompRechts~A", "rompRechts~B1", "rompRechts~C1", "rompRechts~C2"],
+      "rest": ["B1-NC1.buiten:B1", "C2-NC1.binnen:C2", "rompRechts~B1-NC2.buiten:rompRechts~B1", "rompRechts~C1-NC2.binnen:rompRechts~C1"]
      }
     }
    ]
@@ -2859,9 +2844,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "3e234fd158751469",
+  "hash": "97191e903b559c6c",
   "stappen": 30,
-  "beelden": 139,
+  "beelden": 138,
   "fouten": []
  }
 }

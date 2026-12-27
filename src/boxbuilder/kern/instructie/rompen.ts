@@ -9,7 +9,7 @@ import { handleidingBlokken, metLosseRompen, type HStap, type StapBron } from ".
 import type { LosseRomp } from "../modulair/romp-los";
 import type { Ontwerp } from "../ontwerp";
 import type { TemplateResultaat } from "../templates";
-import { letterVan, type Beeld, type Beeldmodel, type Materiaal, type Nodig, type StapBeelden, type Tekst } from "./handeling";
+import { isKlaarBeeld, letterVan, type Beeld, type Beeldmodel, type Materiaal, type Nodig, type StapBeelden, type Tekst } from "./handeling";
 import { naamOpTekening } from "./recept";
 import type { Staat } from "./werkstuk";
 
@@ -106,6 +106,9 @@ function maalN(symbolen: Beeld["symbolen"], n: number): Beeld["symbolen"] {
   return symbolen.map((x) => (x === al ? { ...x, tekst: `× ${Number((x.tekst ?? "").replace(/\D/g, "") || 1) * n}` } : x));
 }
 
+/** V902: een "× n" uit het recept zelf (niet van de herhaling van de stap). */
+const eigenTeken = (b: Beeld, herhaling = 1) => b.symbolen.some((x) => x.soort === "herhaal" && x.tekst !== `× ${herhaling}`);
+
 /** RP5 (V585): één stap van de losse doos in het geheel: het nieuwe nummer, de romp in de kop, de namen van het geheel. */
 function hernoem(s: StapBeelden, nummer: number, d: LosseRomp, tabel: Map<string, string>, nummers: Map<number, number>, h: HStap, gelijke: Map<string, string[]>, naMontage = false): StapBeelden {
   const naam = (x: string) => tabel.get(x) ?? x;
@@ -130,7 +133,9 @@ function hernoem(s: StapBeelden, nummer: number, d: LosseRomp, tabel: Map<string
     id: `${nummer}${b.letter}`,
     // HL8, HD5: bij gelijke rompen dragen de beelden van het bekleden "× n", zoals bij de lege bakken
     // (V618: ook die van de ladeplanken: de kop telt de planken van beide rompen, het beeld toont die van één)
-    symbolen: d.aantal > 1 && (s.nodig.papier.length || h.samenvoeging === "legplankenPlaatsen") ? maalN(b.symbolen, d.aantal) : b.symbolen,
+    // O-096-96 j (V902): elk handelingsbeeld van gelijke rompen. De losse doos zette "× n" al waar haar beelden niet alle
+    // exemplaren tonen; heeft een recept een eigen teken (twee wanden bij één bak), dan blijft dat (geen verkeerd getal)
+    symbolen: d.aantal > 1 && !isKlaarBeeld(b) && (s.nodig.papier.length || h.samenvoeging === "legplankenPlaatsen" || !eigenTeken(b, s.herhaling)) ? maalN(b.symbolen, d.aantal) : b.symbolen,
     delen: b.delen.map((x) => ({
       ...x,
       blok: x.blok.code && tabel.has(x.blok.code) && x.blok.materiaal === "karton" ? { ...x.blok, code: naam(x.blok.code) } : x.blok,

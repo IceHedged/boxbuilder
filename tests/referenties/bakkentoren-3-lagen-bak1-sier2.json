@@ -1397,7 +1397,7 @@
     {
      "id": "14a",
      "soort": "lijmen",
-     "zin": "Leg vel P8 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P8, P9 plat, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1479,7 +1479,7 @@
     {
      "id": "15a",
      "soort": "lijmen",
-     "zin": "Leg vel P11 plat naast de bak, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P11, P12 naast de bak, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1490,7 +1490,7 @@
     {
      "id": "15b",
      "soort": "plaatsen",
-     "zin": "Vouw vel P11 losjes voor en laat het in de opening zakken.",
+     "zin": "Vouw vel P11, P12 losjes voor en laat het in de opening zakken.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1501,7 +1501,7 @@
     {
      "id": "15c",
      "soort": "aandrukken",
-     "zin": "Strijk vel P11 glad op de bodem.",
+     "zin": "Strijk vel P11, P12 glad op de bodem.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1512,7 +1512,7 @@
     {
      "id": "15d",
      "soort": "aandrukken",
-     "zin": "Druk de korte wand van vel P11 aan tegen de wand.",
+     "zin": "Druk de korte wand van vel P11, P12 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1523,7 +1523,7 @@
     {
      "id": "15e",
      "soort": "aandrukken",
-     "zin": "Druk de flap van vel P11 aan tegen de wand.",
+     "zin": "Druk de flap van vel P11, P12 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1534,7 +1534,7 @@
     {
      "id": "15f",
      "soort": "aandrukken",
-     "zin": "Druk de lange wand van vel P11 aan tegen de wand.",
+     "zin": "Druk de lange wand van vel P11, P12 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1626,7 +1626,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "5a7452bc8feebad9",
+  "hash": "e7e6f5d3baacd071",
   "stappen": 17,
   "beelden": 87,
   "fouten": []

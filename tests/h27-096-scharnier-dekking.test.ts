@@ -47,12 +47,16 @@ const meet = (o: Ontwerp) => {
   const r = berekenTemplate(o);
   const stap = maakBeeldmodel(o, r).model.stappen.find((s) => s.id.includes("midden.binnen"))!;
   const beeld = eindBeeld(stap.beelden)!;
-  const papier = beeld.papier.filter((p) => typeof p.materiaal === "object" && p.materiaal.vlak === "midden.binnen").map((p) => p.punten);
+  // V903 (0.9.7): "Zet … weer rechtop" toont het deel zoals het nog ligt: hier 90° terug om de breedte-as
+  const recht = (q: Vec3): Vec3 => (beeld.kantel?.rechtop ? [q[0], -q[2], q[1]] : q);
+  const papier = beeld.papier.filter((p) => typeof p.materiaal === "object" && p.materiaal.vlak === "midden.binnen").map((p) => p.punten.map(recht));
   const linnen = r.linnenScharnieren!.flatMap((s) => (s.zijde === "binnen" ? s.stroken : []));
   return ["NC1", "NC2"].map((id) => {
     const b = r.blokken.find((x) => x.id === id)!;
     // (het middendeel ligt in het beeld recht, alleen verschoven)
-    const d = beeld.delen.find((x) => x.blok.id === id)!.blok.min.map((x, i) => x - b.min[i]!);
+    const g = beeld.delen.find((x) => x.blok.id === id)!.blok;
+    const [p, q] = [recht(g.min), recht(g.max)];
+    const d = p.map((x, i) => Math.min(x, q[i]!) - b.min[i]!);
     return zonderPapier(b, papier.map((p) => p.map((q) => q.map((x, i) => x - d[i]!) as Vec3)), linnen);
   });
 };

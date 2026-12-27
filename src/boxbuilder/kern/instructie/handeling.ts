@@ -1,6 +1,7 @@
 // H25 (plan 0.8, N36, N42): het handelingsmodel en het beeldmodel. Eén beeld = één handeling. Het beeldmodel is data
 // (JSON-baar, AR5): de tekening (teken/beeld.ts) en de beeldcontrole (controle.ts) lezen hetzelfde beeldmodel.
 // Geen DOM.
+import { tekensInBeelden, type LegendaTeken } from "./legendatekens";
 import { HERZIEN } from "../herzien";
 import type { Gat, Punt2 } from "../bouwstenen/karton";
 import type { Blok3D, Vec3 } from "../ruimte";
@@ -264,8 +265,19 @@ export function stippelPapier(model: Pick<Beeldmodel, "stappen"> & Partial<Pick<
   return undefined;
 }
 
+/** HS21, VT1 d, V287, V904: wat er in de legenda van een handleiding staat, of wat haar beelden gebruiken. */
+export interface LegendaInhoud {
+  symbolen: SymboolSoort[];
+  pijlen: PijlSoort[];
+  stalen: Staal[];
+  vouw: boolean;
+  inzet: boolean;
+  /** V904 (vraag 9 en 10; W17): de tekens met een eigen regel (`legendatekens.ts`); alleen op een kaart met `herzien` (G22). */
+  tekens: LegendaTeken[];
+}
+
 /** HS21: wat de beelden van een handleiding gebruiken: symbolen, pijlsoorten en stalen (BC35). */
-export function gebruiktInBeelden(model: Pick<Beeldmodel, "stappen"> & Partial<Pick<Beeldmodel, "patroon" | "template">>): { symbolen: SymboolSoort[]; pijlen: PijlSoort[]; stalen: Staal[]; vouw: boolean; inzet: boolean } {
+export function gebruiktInBeelden(model: Pick<Beeldmodel, "stappen"> & Partial<Pick<Beeldmodel, "patroon" | "template">>): LegendaInhoud {
   const beelden = model.stappen.flatMap((s) => s.beelden);
   const symbolen = new Set<SymboolSoort>();
   const pijlen = new Set<PijlSoort>();
@@ -290,7 +302,7 @@ export function gebruiktInBeelden(model: Pick<Beeldmodel, "stappen"> & Partial<P
   // V288: papier met stippen (BT3)
   if (stippelPapier(model)) stalen.add("stippen");
   // VT1 d (0.9.0): het vouwsymbool (alleen op de kaarten met `herzien`: de andere hebben het teken niet)
-  return { symbolen: [...symbolen], pijlen: [...pijlen], stalen: [...stalen], vouw: beelden.some((b) => !!b.vouwen?.length), inzet: beelden.some((b) => b.inzet === "vanBoven") };
+  return { symbolen: [...symbolen], pijlen: [...pijlen], stalen: [...stalen], vouw: beelden.some((b) => !!b.vouwen?.length), inzet: beelden.some((b) => b.inzet === "vanBoven"), tekens: model.template && HERZIEN.includes(model.template) ? tekensInBeelden(model) : [] };
 }
 
 /**
@@ -308,7 +320,7 @@ export function vouwkartonMateriaal(model: Pick<Beeldmodel, "stappen">): Exclude
  * HS21 (bouwplan 0.8.8): de inhoud van de legenda van een handleiding. De legenda (`teken/legenda.ts`) en de controle
  * (BC35) lezen deze ene lijst: de vaste symbolen, pijlen en stalen, en de extra die de beelden gebruiken.
  */
-export function legendaInhoud(model: Pick<Beeldmodel, "stappen"> & Partial<Pick<Beeldmodel, "patroon" | "template">>): { symbolen: SymboolSoort[]; pijlen: PijlSoort[]; stalen: Staal[]; vouw: boolean; inzet: boolean } {
+export function legendaInhoud(model: Pick<Beeldmodel, "stappen"> & Partial<Pick<Beeldmodel, "patroon" | "template">>): LegendaInhoud {
   const g = gebruiktInBeelden(model);
   return {
     symbolen: [...SYMBOLEN, ...[...SYMBOLEN_EXTRA, ...SYMBOLEN_096].filter((x) => g.symbolen.includes(x))],
@@ -319,6 +331,8 @@ export function legendaInhoud(model: Pick<Beeldmodel, "stappen"> & Partial<Pick<
     vouw: g.vouw,
     // HT8, V287: de uitleg van de inzet "van boven" als een beeld haar heeft
     inzet: g.inzet,
+    // V904: elke regel alleen als het teken in een beeld van de handleiding staat
+    tekens: g.tekens,
   };
 }
 
@@ -391,7 +405,8 @@ export interface Beeld {
   delen: BeeldDeel[];
   papier: BeeldPapier[];
   /** N40: zijvlakken van karton met lijm (arcering); `punten` = alleen dit deel van het zijvlak (de lijmstrook). */
-  lijm: { blok: string; index: number; punten?: Vec3[] }[];
+  // PH-10 (V903): `verborgen`: de strook is in dit beeld niet te zien: een gestreepte omtrek in de lijmkleur (lijmrand.ts)
+  lijm: { blok: string; index: number; punten?: Vec3[]; verborgen?: true }[];
   /** KH4, BC2: het doelvlak van de handeling (zijvlakken), naast het actiedeel. */
   doel?: { blok: string; index: number }[];
   /** LC8 (bouwplan 0.8.6), KH4, BC2b: het doel moet te zien zijn als de geest afdekt; anders een beeld van achter. */
@@ -471,6 +486,11 @@ export interface Beeld {
   /** KH5 (bouwplan 0.8.6, blinde lezer E-7): het papier dat op het actiedeel geplakt is, wordt nooit een geest. */
   papierMetActie?: true;
   pijlen: BeeldPijl[];
+  /**
+   * O-096-79 (V903; W17; KH2b): het deel kantelt 90° om deze onderrand (dik, in de actiekleur; de rand blijft op de tafel);
+   * `na`: de omhulling waar het daarna staat (grijze streepjes). Het beeld toont het deel zoals het nu ligt; `rechtop`: weer omhoog.
+   */
+  kantel?: { rand: [Vec3, Vec3]; na: { min: Vec3; max: Vec3 }; rechtop?: true };
   /** VT1 (0.9.0): de vouwsymbolen van een vouwbeeld (alleen op de kaarten met `herzien`). */
   vouwen?: Vouw[];
   richtlijnen: Richtlijn[];
@@ -599,6 +619,40 @@ export interface Beeldmodel {
   /** BT3: papierkleuren met een stippelpatroon (te dicht bij karton). */
   patroon: string[];
   stappen: StapBeelden[];
+}
+
+/** MT54: de zinnen van een klaar-beeld ("Klaar: …"): het toont geen handeling. */
+const KLAAR_ZIN = /^beeld\.(klaar|dekseltjeLigt$|valsLigt$|losseWandStaat$)/;
+
+/**
+ * HL8, O-096-96 j (V902; W17): hoe vaak de lezer de handelingen van een stap met `herhaling` nog moet doen als hij de
+ * beelden gevolgd heeft. De stap toont één exemplaar: "× herhaling". Tonen de beelden van de stap zelf al meer exemplaren
+ * (de twee deuren met elk hun vel, de lades in vak 1, 2 en 3), dan zoveel minder, en bij alle exemplaren 1: geen teken.
+ * `exemplaren`: per herhaald deel van de stap de blokken van elk exemplaar.
+ */
+export function keerTeDoen(s: Pick<StapBeelden, "herhaling" | "beelden" | "nodig">, exemplaren: string[][][] = []): number {
+  const n = s.herhaling ?? 1;
+  if (n < 2) return 1;
+  let getoond = 1;
+  if (s.nodig.papier.length) {
+    // een vel per exemplaar: de codes van gelijke vellen staan op één regel van "Je hebt nodig" (P9, P12)
+    const codes = new Set(s.beelden.filter((b) => !b.symbolen.some((x) => x.soort === "herhaal")).map((b) => String(b.zin.waarden?.code ?? b.zin.vel ?? "")));
+    for (const p of s.nodig.papier) getoond = Math.max(getoond, p.codes.filter((x) => codes.has(x)).length);
+    const rij = s.nodig.papier.find((p) => p.codes.filter((x) => codes.has(x)).length === getoond);
+    if (getoond > 1 && rij) return rij.codes.length % getoond ? 1 : rij.codes.length / getoond;
+  } else {
+    const actie = new Set(s.beelden.flatMap((b) => b.delen.filter((d) => d.rol === "actie" && !d.geest).map((d) => d.blok.id)));
+    getoond = Math.max(1, ...exemplaren.map((x) => x.filter((e) => e.some((id) => actie.has(id))).length));
+  }
+  return n % getoond ? 1 : n / getoond;
+}
+
+export const isKlaarBeeld = (b: Pick<Beeld, "zin">): boolean => KLAAR_ZIN.test(b.zin.sleutel);
+
+/** V902: "× n" in elk handelingsbeeld dat het teken nog niet heeft; een klaar-beeld toont geen handeling (MT54). */
+export function metHerhaling(beelden: Beeld[], n: number): Beeld[] {
+  if (n < 2) return beelden;
+  return beelden.map((b) => (isKlaarBeeld(b) || b.symbolen.some((x) => x.soort === "herhaal") ? b : { ...b, symbolen: [...b.symbolen, { soort: "herhaal", tekst: `× ${n}` }] }));
 }
 
 /** De letter van beeld i (0 → a, 25 → z, 26 → aa). */

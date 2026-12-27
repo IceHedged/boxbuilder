@@ -12,7 +12,7 @@
   import { namenMetRomp, vlakNaam } from "./namen";
   import { aftekeningen, opVel, type Aftekening } from "../kern/aftekenen";
   import { binnenPunt } from "../kern/polygoon";
-  import { tekenAftekening } from "../teken/aftekentekening";
+  import { tekenAftekening, velTekens } from "../teken/aftekentekening";
   import { herzien } from "../kern/herzien";
   import { kiesEnSchrijf } from "./bestanden";
   import PapierMenu from "./PapierMenu.svelte";
@@ -63,7 +63,7 @@
         deelnaam: (label) => namen.get(label) ?? label,
         // bouwplan 0.8.6, B5: de naam van een smalle strook ernaast (modulair, magneetdoos)
         // 0.9.7, V704 … V708, V728 … V732: dezelfde opmaak als in de PDF
-        ...(herzien(staat.ontwerp) ? { naamBuiten: true, vrijVel: true, breekAf: r.papier.soort === "linnen", knipNaPlakken: t("afteken.knipNaPlakken") } : {}),
+        ...(herzien(staat.ontwerp) ? { naamBuiten: true, vrijVel: true, breekAf: r.papier.soort === "linnen", knipNaPlakken: t("afteken.knipNaPlakken"), tekens: velTekens(t) } : {}),
       },
       r.papier.kleur,
     );

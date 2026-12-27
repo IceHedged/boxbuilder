@@ -7,7 +7,7 @@
   import type { PapierResultaat } from "../kern/papier";
   import type { TemplateResultaat } from "../kern/templates";
   import { berekenVouwkarton, vouwkartonVan } from "../kern/vouwkarton";
-  import { tekenAftekening } from "../teken/aftekentekening";
+  import { tekenAftekening, velTekens } from "../teken/aftekentekening";
   import { herzien } from "../kern/herzien";
   import { kiesEnSchrijf } from "./bestanden";
   import { staat } from "./staat.svelte";
@@ -48,7 +48,7 @@
         getal: g,
         deelnaam: (label) => namen.get(label) ?? label,
         // 0.9.7, V704 … V707: dezelfde opmaak als in de PDF
-        ...(herzien(staat.ontwerp) ? { vrijVel: true } : {}),
+        ...(herzien(staat.ontwerp) ? { vrijVel: true, tekens: velTekens(t) } : {}),
       },
       r.papier.kleur,
     );

@@ -2,6 +2,7 @@
 // arcering = lijm. Geesten doorzichtig; de tekenvolgorde uit de BSP-boom (TV1). Elk beeld heeft een tafel (BT10),
 // een oriëntatiekubus (BT11), zijn letter en zijn symbolen (3.3); een klein detail een loep (SH3). Zonder DOM.
 import type { Beeld, BeeldDeel, BeeldMaat, BeeldPapier, BeeldPijl, Materiaal, Vouw } from "../kern/instructie/handeling";
+import { lijmPunten } from "../kern/instructie/lijmrand";
 import { boogPunt, boogVanVouw } from "../kern/instructie/vouw";
 import { KLEUR, tint } from "../kern/instructie/kleur";
 import { eigenKarton, gladdeNaden, teZien, veelhoekenVan, zichtbaarKarton, type Veelhoek } from "../kern/instructie/raster";
@@ -756,6 +757,11 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
       if (niet.length) uit.push(`<path d="${niet.join(" ")}" stroke="${t.actie}" stroke-width="0.3" stroke-dasharray="0.6 0.5" fill="none" data-omtrek-lijm="achter"/>`);
     }
   }
+  // PH-10 (V903): lijm op een rand die je niet ziet: haar omtrek gestreept in de kleur van de lijm
+  if (t.herzien && !t.alleenPlaats)
+    for (const d of new Set(b.lijm.flatMap((l) => (l.verborgen ? [lijmPunten(b, l)] : [])).map((z) => pad((z ?? []).map((p) => P(matPunt(m, p))))))) {
+      uit.push(`<path d="${d}" stroke="${t.lijm}" stroke-width="0.45" stroke-dasharray="1.2 0.7" fill="none" data-lijmrand="1"/>`);
+    }
   // BT12 (plan 0.8.1, P5, O17): één plaatsing voor alle teksten op de delen, na de vlakken (geen vlak over een tekst).
   // Eerst de codes, dan de labels. Een tekst die een andere tekst of een pijl raakt, schuift binnen haar vlak
   // (boven, onder, links, rechts). Past een label nergens, dan vervalt het; een code blijft op haar midden.
@@ -2097,6 +2103,42 @@ export function wegGesneden(b: Beeld): Beeld["delen"] {
 }
 
 /** H25: één beeld als SVG in zijn kader. */
+/**
+ * O-096-79 (V903; W17; KH2b): het teken van het kantelen op papier: de rand en de negen zichtbare ribben van de stand erna (zonder de
+ * drie aan de hoek die van de lezer af ligt). `voor`: het deel kantelt naar de lezer toe.
+ */
+function kantelOpPapier(kantel: NonNullable<Beeld["kantel"]>, P: (p: Vec3) => P2, camera: Beeld["camera"]): { rand: [P2, P2]; na: [P2, P2][]; voor: boolean } {
+  const m = KIJK_MAT[camera];
+  const kijker = [m[0] + m[4] + m[8], m[1] + m[5] + m[9], m[2] + m[6] + m[10]];
+  const { min, max } = kantel.na;
+  const hoek = (bits: number): Vec3 => [0, 1, 2].map((i) => (bits & (1 << i) ? max[i]! : min[i]!)) as Vec3;
+  const achter = [0, 1, 2].reduce((s, i) => s | (kijker[i]! < 0 ? 1 << i : 0), 0);
+  const na: [P2, P2][] = [];
+  for (let c = 0; c < 8; c++) for (const i of [0, 1, 2]) if (!(c & (1 << i)) && c !== achter && (c | (1 << i)) !== achter) na.push([P(hoek(c)), P(hoek(c | (1 << i)))]);
+  const [a, e] = kantel.rand;
+  const voor = [0, 2].reduce((s, i) => s + ((min[i]! + max[i]!) / 2 - (a[i]! + e[i]!) / 2) * kijker[i]!, 0) > 0;
+  return { rand: [P(a), P(e)], na, voor };
+}
+
+/** V903: de rand waar het deel om kantelt: dik, in de actiekleur; het stuk achter het deel gestippeld (zoals V781 en HS6). */
+function kantelRand([a, e]: [P2, P2], frags: Fragment[], st: Map<string, Stijl>, papier: OpPapier, kleur: string): string {
+  const op = (f: number): P2 => ({ x: a.x + (e.x - a.x) * f, y: a.y + (e.y - a.y) * f });
+  const n = 40;
+  const zicht = Array.from({ length: n }, (_, i) => {
+    const c = op((i + 0.5) / n);
+    return !papier.bij(c.x, c.y).some((j) => !st.get(frags[j]!.bron.id)?.geest && binnen(papier.Q[j]!, c.x, c.y) && !bijRand(c.x, c.y, papier.Q[j]!, 0.3));
+  });
+  const uit: string[] = [];
+  for (let i = 0; i < n; ) {
+    let r = i + 1;
+    while (r < n && zicht[r] === zicht[i]) r++;
+    const d = `M${n3(op(i / n).x)} ${n3(op(i / n).y)} L${n3(op(r / n).x)} ${n3(op(r / n).y)}`;
+    uit.push(zicht[i] ? `<path d="${d}" stroke="#ffffff" stroke-width="2" fill="none"/><path d="${d}" stroke="${kleur}" stroke-width="1.4" fill="none" data-kantel="rand"/>` : `<path d="${d}" stroke="${kleur}" stroke-width="1.2" stroke-dasharray="1.2 0.8" fill="none" data-kantel="rand-achter"/>`);
+    i = r;
+  }
+  return uit.join("");
+}
+
 export function beeldSvg(b: Beeld, t: BeeldTeken): string {
   const { tekstVak } = letterMaat(!!t.herzien);
   const k = t.kader;
@@ -2215,6 +2257,11 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
   const hulplijnen: { soort: LijnSoort; a: P2; e: P2 }[] = (b.middenlijnen ?? []).map((r) => middenlijnOpPapier(P(r.van), P(r.naar))).flatMap((l) => (l ? [{ soort: "middenlijn" as const, a: l[0], e: l[1] }] : []));
   // (V746: ook de omtrek van een afgesneden wand)
   hulplijnen.push(...wegLijnen.flat().map(([a, e]) => ({ soort: "geestrand" as const, a, e })));
+  // O-096-79 (V903): ook de rand waar een deel om kantelt en zijn stand erna
+  const kantel = b.kantel ? kantelOpPapier(b.kantel, P, b.camera) : undefined;
+  if (kantel) hulplijnen.push(...[kantel.rand, ...kantel.na].map(([a, e]) => ({ soort: "geestrand" as const, a, e })));
+  // PH-10 (V903): ook de gestreepte omtrek van lijm op een rand die je niet ziet
+  if (t.herzien) for (const l of b.lijm) if (l.verborgen) { const q = (lijmPunten(b, l) ?? []).map(P); hulplijnen.push(...q.map((a, i) => ({ soort: "geestrand" as const, a, e: q[(i + 1) % q.length]! }))); }
   const lijnProef = maakLijnProef(frags, st, papier, hulplijnen);
   const opLijnen = lijnProef.soorten;
   // V441 (PH-094-3): "180°" boven het hoogste punt van de boog; is dat niet vrij, dan opzij of hoger (tot 6 mm): binnen
@@ -2222,6 +2269,8 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
   // de getallen van de maten ontwijken het. Alleen met de vlag (een plateau, G22)
   for (const h of pijlHoeken) {
     const plekken = [0, 0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6].flatMap((d) => [0, -2, 2, -4, 4].map((dx) => ({ x: h.top.x + dx, y: h.top.y - 1 - 1.8 - d })));
+    // (O-096-79, V903: bij een deel dat kantelt liggen er meer lijnen: dan ook verder opzij, en naast de boog)
+    if (b.kantel) for (const d of [0, 1, 2, 3, 4, 5, 6, 8, -1, -2, -3, -4, -5, -6, -8]) for (const dx of [-6, 6, -8, 8, -10, 10, -12, 12]) plekken.push({ x: h.top.x + dx, y: h.top.y - 2.8 - d });
     const binnen = (v: Vak) => v.x0 >= g.x && v.x1 <= g.x + g.b && v.y0 >= g.y && v.y1 <= g.y + g.h;
     const w = plekken.find((x) => { const v = tekstVak(x, h.tekst, 3); return binnen(v) && tekstVrij(v, hind, maatVakken) && !lijnProef.raakt(inkt(v)); }) ?? plekken[0]!;
     const vak = tekstVak(w, h.tekst, 3);
@@ -2306,6 +2355,9 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
   const arcering04: { opArcering?: (v: Vak) => boolean } = {};
   // BB6, PH-9 (0.9.7, V695; alleen `herzien`): ook niet onder de breuklijn van een afgebroken vel
   const breuken = t.herzien ? b.papier.flatMap((p) => (p.breuk ? [p.breuk.map(P)] : [])).map(([a, c]) => zigzag([a!.x, a!.y], [c!.x, c!.y], 2, 1.3).map(([x, y]) => ({ x, y }))) : [];
+  // O-096-79 (V903): de stand na het kantelen in grijze streepjes: achter het deel als het van de lezer af kantelt, anders ervoor
+  const kantelNa = kantel ? `<path d="${kantel.na.map((l) => pad(l, false)).join(" ")}" fill="none" stroke="${KLEUR.kantel}" stroke-width="0.3" stroke-dasharray="1.5 1" data-kantel="na"/>` : "";
+  if (kantel && !kantel.voor) uit.push(kantelNa);
   uit.push(...tekenStukken(frags, st, Pk, t, b, { labels: !t.klein, schaal: s, bezet, lijnen: [...hind.flatMap((h) => (h.lijn ? [h.lijn] : [])), ...breuken], opLijnen: lijnProef.raakt, papier, labelVakken, pijlen: pijlVorm, verwijslijnen: hulplijnen.flatMap((x): [P2, P2][] => (x.soort === "verwijslijn" ? [[x.a, x.e]] : [])), uit: arcering04, ...(loepCirkel ? { loep: loepCirkel } : {}) }));
   // HT3 a (alleen `herzien`): het verslag noemt bij elke tekst de lijnen waar zij op ligt (BC39)
   if (t.verslag && t.herzien && !t.klein) {
@@ -2320,6 +2372,10 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
     const [l, h] = [d.blok.min, d.blok.max];
     const q = ([[l[0], h[1], l[2]], [h[0], h[1], l[2]], [h[0], h[1], h[2]], [l[0], h[1], h[2]]] as Vec3[]).map((p) => P(p));
     uit.push(`<path d="${pad(q)}" fill="none" stroke="${t.actie}" stroke-width="0.3" stroke-dasharray="0.6 0.5" data-doorzien="1"/>`);
+  }
+  if (kantel) {
+    if (kantel.voor) uit.push(kantelNa);
+    uit.push(kantelRand(kantel.rand, frags, st, papier, t.actie));
   }
   // O-096-96 e (V746): de omtrek van het afgesneden stuk als dunne streeplijn: de wand staat er, de plank gaat er niet door
   for (const lijnen of wegLijnen) uit.push(`<path d="${lijnen.map((l) => pad(l, false)).join(" ")}" fill="none" stroke="${KLEUR.lijn}" stroke-width="0.15" stroke-dasharray="1.5 1" data-weg="1"/>`);

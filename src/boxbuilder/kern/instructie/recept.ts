@@ -188,6 +188,27 @@ export function kantelPijl(h: { min: readonly number[]; max: readonly number[] }
 }
 
 /**
+ * O-096-79 (V903; W17; vraag 10 i; KH2b): het teken van een deel dat 90° kantelt. `h`: de omhulling zoals het deel in het beeld
+ * staat; het kantelt naar `kant` (`van` de open kant af op de rug, en andersom weer rechtop), om de onderrand aan die kant: die rand
+ * blijft op de tafel. `na`: de omhulling erna, voorbij die rand: de hoogte wordt de diepte en de diepte de hoogte.
+ */
+export function kantelTeken(h: { min: readonly number[]; max: readonly number[] }, open: readonly number[], rechtop = false): NonNullable<Beeld["kantel"]> {
+  const as = Math.abs(open[0]!) > 0.5 ? 0 : 2;
+  const kant = Math.sign(open[as]!) * (rechtop ? 1 : -1);
+  const y = h.min[1]!;
+  const hoogte = h.max[1]! - y;
+  const diepte = h.max[as]! - h.min[as]!;
+  const rand = kant > 0 ? h.max[as]! : h.min[as]!;
+  const punt = (langs: number, hoog: number, dwars: number): Vec3 => (as === 0 ? [dwars, hoog, langs] : [langs, hoog, dwars]);
+  const [a, b] = [h.min[2 - as]!, h.max[2 - as]!];
+  return {
+    ...(rechtop ? { rechtop: true as const } : {}),
+    rand: [punt(a, y, rand), punt(b, y, rand)],
+    na: { min: punt(a, y, Math.min(rand, rand + kant * hoogte)), max: punt(b, y + diepte, Math.max(rand, rand + kant * hoogte)) },
+  };
+}
+
+/**
  * V636 (0.9.6, stap G, blinde lezer): is dit een nieuwe vorm van 0.9.6: de toren, de zwenkdoos of de ladetoren, of een
  * losse romp daarvan (RP5: `losUit`)? Herstel na de blinde lezer in een recept dat ook een gewone doos bouwt, geldt alleen
  * hier: een doos met één romp houdt haar uitvoer (G22).

@@ -19,7 +19,7 @@ import { vlakIndexen, vlakkenVan } from "../../zicht";
 import type { Beeld, BeeldPapier } from "../handeling";
 import { doorsnedeOppervlak, dot, eenheid, lengte, papierBuitenKarton, papierInKarton, maal, midden, middenVan, min, plus, verplaats, voorPunt } from "../geometrie";
 import { isKorteWand } from "../../plaatnamen";
-import { isStrook, Beelden, delenVan, g, herzien, kantelPijl, naamOpTekening, nieuweVorm096, opsomming, zin, type ReceptContext } from "../recept";
+import { isStrook, Beelden, delenVan, g, herzien, kantelPijl, kantelTeken, naamOpTekening, nieuweVorm096, opsomming, zin, type ReceptContext } from "../recept";
 import { eindRichting, vouwenMet, vouwVan } from "../vouw";
 import { vlakOnderPaneel } from "../werkstuk";
 import { kastBinnenVel } from "./kastbinnen";
@@ -451,7 +451,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
   if (kantel) {
     const h = omhulling(skelet);
     const m = middenVan(skelet);
-    if (!c.alGekanteld) uit.voeg({ soort: "omdraaien", zin: zin("beeld.kantel", {}, { actie: naam }), noemt: [naam], delen: delenVan(skelet, () => "actie"), symbolen: [{ soort: "omdraaien" }], pijlen: [kantelPijl(h, kantel)] });
+    if (!c.alGekanteld) uit.voeg({ soort: "omdraaien", zin: zin("beeld.kantel", {}, { actie: naam }), noemt: [naam], delen: delenVan(skelet, () => "actie"), symbolen: [{ soort: "omdraaien" }], pijlen: [kantelPijl(h, kantel)], ...(herzien(c.r) ? { kantel: kantelTeken(h, kantel) } : {}) });
     void m;
     skelet = kantelen(skelet, kantel);
   }

@@ -927,9 +927,8 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "actie": ["Z1", "Z2", "R", "P1", "P4", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:Z2"],
-      "rest": ["DZL", "DVL", "DDL1", "DDL2", "DZL-Z1.buiten:DZL", "DZL-Z1.binnen:DZL", "DZR", "DVR", "DDR1", "DDR2", "DZR-Z2.buiten:DZR", "DZR-Z2.binnen:DZR"],
-      "geest": ["DVL", "DZR", "DVR"]
+      "actie": ["Z1", "Z2", "R", "P1", "P4", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:Z2", "DZL", "DVL", "DDL1", "DDL2", "DZR", "DVR", "DDR1", "DDR2"],
+      "rest": ["DZL-Z1.buiten:DZL", "DZL-Z1.binnen:DZL", "DZR-Z2.buiten:DZR", "DZR-Z2.binnen:DZR"]
      }
     },
     {
@@ -2067,7 +2066,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "840ab8e3337ec1ba",
+  "hash": "6466b5efd5a288e8",
   "stappen": 19,
   "beelden": 107,
   "fouten": []

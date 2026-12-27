@@ -31,7 +31,7 @@ import { eigenKarton, teZien, zichtbaarKarton } from "./raster";
 import { pasCameraToe } from "./camera";
 import { doelZicht } from "./raster";
 import { stapTekens } from "./tekens";
-import { isProefZin, nieuwBeeld, type Beeld, type BeeldDeel, type Beeldmodel, type Materiaal, type Nodig, type StapBeelden, type Tekst } from "./handeling";
+import { isProefZin, keerTeDoen, metHerhaling, nieuwBeeld, type Beeld, type BeeldDeel, type Beeldmodel, type Materiaal, type Nodig, type StapBeelden, type Tekst } from "./handeling";
 import { plaatCode, plaatNamen } from "./scharnier";
 import { kiesKleuren } from "./kleur";
 import { magneetStap } from "./magneet";
@@ -40,7 +40,8 @@ import { vouwkartonVan } from "../vouwkarton";
 import { inzetPlaatsen, inzetStap, inzetVan, kleurVan, vouwkartonKleur } from "./inzet";
 import { eenKeerOpTafel, kartonSnijden, klaar, lusjeStap, scharnierStap, sluitingStap } from "./overig";
 import { binnenpapierNaDrogen, boogPapierNaBekleden, gatPapierNaBekleden, openingenInKarton } from "./opening";
-import { Beelden, delenVan, g, kantelPijl, lussenInBeeld, naamOpTekening, nieuweVorm096, zin, type Recept, type ReceptContext } from "./recept";
+import { merkVerborgenLijm } from "./lijmrand";
+import { Beelden, delenVan, g, kantelPijl, kantelTeken, lussenInBeeld, naamOpTekening, nieuweVorm096, zin, type Recept, type ReceptContext } from "./recept";
 import { rompenDicht } from "./rompen-dicht";
 import { klepUitgeklapt, metWatVastzit, velOpTafel } from "./geheel";
 import { klepStand, strookDrieOud } from "./bekleden";
@@ -287,7 +288,7 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
         const nog = alle.filter((b) => ids.has(b.id) && nieuwDeel.blokken.includes(b.id));
         const hn = nog.length ? omhulling(nog) : undefined;
         const ernaast = hn ? verplaats(nog, [h.max[0] + 20 - hn.min[0], -hn.min[1], 0]) : [];
-        k0.voeg({ soort: "omdraaien", zin: zin("beeld.kantel", {}, { actie: naam }), noemt: [naam], delen: [...delenVan(voorKantel, () => "actie"), ...delenVan(ernaast, () => "rest")], symbolen: [{ soort: "omdraaien" }], pijlen: [kantelPijl(h, open)] });
+        k0.voeg({ soort: "omdraaien", zin: zin("beeld.kantel", {}, { actie: naam }), noemt: [naam], delen: [...delenVan(voorKantel, () => "actie"), ...delenVan(ernaast, () => "rest")], symbolen: [{ soort: "omdraaien" }], pijlen: [kantelPijl(h, open)], ...(herzien(r) ? { kantel: kantelTeken(h, open) } : {}) });
       }
       try {
         const kern = RECEPT[stap.soort](gekanteld);
@@ -301,6 +302,7 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
           b.delen = heel.map((d, i) => ({ ...d, rol: "actie" as const, geest: false, blok: recht[i]! }));
           b.symbolen = [{ soort: "omdraaien" }];
           b.pijlen = [kantelPijl(omhulling(recht), open, true)];
+          if (herzien(r)) liggendRechtop(b, heel, open);
           terug.push(b);
         }
         beelden = [...k0.lijst, ...kern, ...terug];
@@ -411,6 +413,10 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
         let n = 0;
         b.papier = laatst.papier.map((q) => ({ id: q.id, materiaal: q.materiaal, kaal: true, ...(q.doel ? { doel: q.doel } : {}), punten: q.punten.map(() => mee[n++]!.min) }));
       }
+      if (herzien(r)) {
+        liggendRechtop(b, laatst.delen, kantel);
+        if (b.papier.length) b.papier = b.papier.map((q, i) => ({ ...q, punten: laatst.papier[i]!.punten }));
+      }
       beelden = [...beelden, b];
     }
     if (kd) {
@@ -431,6 +437,8 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
         return x;
       });
     }
+    // O-096-79 (V903): "90°" ligt vrij van de lijnen van het teken (zoals V441)
+    for (const b of beelden) if (b.kantel) b.pijlen = b.pijlen.map((p) => (p.soort === "draai" ? { ...p, hoekBuiten: true as const } : p));
     // HM3, N52: wat al aan het onderdeel vastzit, staat erbij, in de stand van het onderdeel
     // SU2a (plan 0.8.1, P6, O15): de lus op een plaat van een ander onderdeel: het recept toont al het hele werkstuk,
     // dicht. Een tweede stand zou de lus en zijn plaat uit elkaar halen.
@@ -439,6 +447,9 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
     if (opties.geheel !== false && !lusElders) {
       const stand = stap.soort === "bekleed" ? klepStand(r, vlakken.find((x) => x.id === stap.vlak)) : undefined;
       beelden = metWatVastzit(beelden, { stap, r, alle, onderdelen, samen, vastePlaat, ...(stand ? { stand } : {}) });
+      // O-096-79 (V903): wat aan het gekantelde deel vastzit (de rompen naast het middendeel van de ladetoren), kantelt mee: het
+      // teken en de pijl gelden voor het geheel
+      if (herzien(r)) for (const b of beelden) if (b.kantel && stap.aanzicht.kantel && b.delen.some((d) => d.rol !== "actie")) kantelGeheel(b, stap.aanzicht.kantel);
     }
     // O-097-10 (0.9.7, stap C2; V748): vanaf het binnenpapier van de klep ligt het gelijmde eind van de trekker eronder
     if (trekkerOnder && stap.fase === 6 && vlakken.find((x) => x.id === stap.vlak)?.blokken.some((z) => z.id === trekkerOnder.volgt)) trekkerBedekt = true;
@@ -501,6 +512,10 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
         for (const id of ids) lipjes.delete(id);
       }
     }
+    // O-096-96 j (V902): welke exemplaren van het herhaalde deel de beelden zelf al tonen (vóór `naPlakken`)
+    const samenvoeging = stap.samenvoeging ? samenvoegingen.find((x) => x.id === stap.samenvoeging) : undefined;
+    const herhaald = samenvoeging ? onderdelen.filter((d) => samenvoeging.delen.includes(d.id) && d.exemplaren.length === stap.herhaling) : onderdelen.filter((d) => d.id === stap.onderdeel);
+    const exemplaren = samenvoeging?.plakt ? [samenvoeging.plakt.exemplaren.map((e) => e.blokken)] : herhaald.map((d) => d.exemplaren);
     if (stap.samenvoeging) {
       const s = samenvoegingen.find((x) => x.id === stap.samenvoeging);
       if (s) {
@@ -510,7 +525,7 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
       }
     }
     const x = stap.onderdeel ? onderdelen.find((d) => d.id === stap.onderdeel) : undefined;
-    uit.push({
+    const nieuweStap: StapBeelden = {
       nummer: stap.nummer,
       id: stap.id,
       kop: stap.kop,
@@ -518,7 +533,10 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
       ...(stap.herhaling ? { herhaling: stap.herhaling } : {}),
       nodig: nodigVan(c, kraft?.papier ?? papier, beelden, stappen[stappen.indexOf(stap) + 1]?.id === "klaar"),
       beelden,
-    });
+    };
+    // HL8, O-096-96 j (V902): het teken "× n" in elk handelingsbeeld van een stap voor n gelijke delen (G22: `herzien`)
+    if (herzien(r)) nieuweStap.beelden = metHerhaling(beelden, keerTeDoen(nieuweStap, exemplaren));
+    uit.push(nieuweStap);
   }
   // HM3, FP3, PH-095-22 (0.9.7, stap C2; V809): de lade zat al in de doos voor haar frontplaat; in de stap met de knop of het lusje
   // staat zij los en leeg op de tafel. "Let op" zegt dat zij eruit moet, en alleen als er al een losse bak in zit: maak haar leeg
@@ -564,9 +582,31 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
         papierNaCamera(b);
         codeOpZichtbaarStuk(b);
         plaatUitZinOpVel(b);
+        if (nieuwTeken) merkVerborgenLijm(b);
       }
   }
   return { model, staat, stappen, fouten };
+}
+
+/**
+ * O-096-79 (V903; vraag 10 i): "Zet … weer rechtop" toont het deel zoals het nu ligt, met de rand waar het om kantelt en de stand
+ * erna in streepjes, zoals "Leg … op de achterkant". (Voorheen stond het deel in dit beeld al rechtop.) De pijl begint bij de
+ * bovenrand aan de kant van de achterwand en gaat over het deel heen, naar de kant waar de onderrand is.
+ */
+function liggendRechtop(b: Beeld, liggend: Beeld["delen"], open: Vec3): void {
+  b.delen = liggend.map(({ vol, ...x }) => ({ ...x, rol: "actie" as const, geest: false, doorsnede: false, blok: vol ?? x.blok }));
+  const h = omhulling(b.delen.map((x) => x.blok));
+  b.pijlen = [kantelPijl(h, [-open[0], 0, -open[2]])];
+  b.kantel = kantelTeken(h, open, true);
+}
+
+/** O-096-79 (V903): het hele werkstuk van dit beeld kantelt: elke plaat is actiedeel, met het teken en de pijl van het geheel (het linnen van een scharnier gaat mee zoals het was: BC15). */
+function kantelGeheel(b: Beeld, open: Vec3): void {
+  for (const d of b.delen) if (d.blok.materiaal === "karton") d.rol = "actie";
+  const h = omhulling(b.delen.map((d) => d.vol ?? d.blok));
+  const rechtop = !!b.kantel!.rechtop;
+  b.kantel = kantelTeken(h, open, rechtop);
+  b.pijlen = [{ ...kantelPijl(h, rechtop ? [-open[0], 0, -open[2]] : open), hoekBuiten: true }];
 }
 
 /** V789 (O-3): de flappen van een vel dat in zijn geheel beweegt, worden actiedeel nadat de camera gekozen is. */

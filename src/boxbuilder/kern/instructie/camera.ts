@@ -392,6 +392,8 @@ export function puntenVanBeeld(b: Beeld): Vec3[] {
   const vh = veelhoekenVan(b).flatMap((v) => v.punten);
   const uit: Vec3[] = [...vh, ...b.pijlen.flatMap((p) => [p.van, p.naar, ...(p.via ? [p.via] : [])]), ...b.maten.flatMap((m) => [m.van, m.naar])];
   // VT1 (0.9.0): de vouwlijn en de boog om haar midden (4 mm op papier; hier 10 mm in de wereld: de schaal volgt nog)
+  // O-096-79 (V903): de stand na het kantelen
+  if (b.kantel) for (const x of [0, 1] as const) for (const y of [0, 1] as const) for (const z of [0, 1] as const) uit.push([b.kantel.na[x ? "max" : "min"][0], b.kantel.na[y ? "max" : "min"][1], b.kantel.na[z ? "max" : "min"][2]]);
   for (const v of b.vouwen ?? []) uit.push(v.van, v.naar, ...[0, 0.5, 1].map((t) => boogPunt(v, 10, t)));
   if (vh.length) {
     const y = Math.min(...vh.map((p) => p[1]));
@@ -765,7 +767,8 @@ function voetOpVlak(b: Beeld): void {
 export function pasCameraToe(m: Beeldmodel): void {
   const groepen = new Map<string, Beeld[]>();
   // O-096-52 (0.9.7, V675): een beeld met `buitenGroep` kiest zijn eigen zicht en telt niet mee voor de camera van de groep
-  for (const s of m.stappen) for (const b of s.beelden) if (!b.buitenGroep) groepen.set(b.groep, [...(groepen.get(b.groep) ?? []), b]);
+  for (const s of m.stappen) for (const b of s.beelden) if (!b.buitenGroep && !b.kantel?.rechtop) groepen.set(b.groep, [...(groepen.get(b.groep) ?? []), b]);
+  // O-096-79 (V903): "Zet … weer rechtop" toont het deel liggend; het volgt de camera van de groep en telt niet mee voor de keuze
   const camera = new Map<string, Kijk>();
   for (const [g, beelden] of groepen) if (!g.startsWith("samen.")) camera.set(g, kiesCamera(beelden));
   for (const [g, beelden] of groepen) if (g.startsWith("samen.")) camera.set(g, kiesCamera(beelden));
@@ -933,7 +936,9 @@ export function pasCameraToe(m: Beeldmodel): void {
   // LY3b (plan 0.8.1, P5, V8): één raster per stap, voor elke pagina van de stap
   for (const s of m.stappen) {
     const pas = new Map<Beeld, number>();
-    const maten = new Map(s.beelden.map((b) => [b, maatOpPapier(b)] as const));
+    // O-096-79 (V903): de stand na het kantelen telt niet mee voor het raster en de schaal van de stap: zij zou de andere beelden
+    // kleiner maken. Past zij niet met die schaal, dan krijgt dat ene beeld zijn eigen schaal (hieronder)
+    const maten = new Map(s.beelden.map((b) => [b, maatOpPapier(b.kantel ? { ...b, kantel: undefined } : b)] as const));
     // (de beelden met een eigen schaal bepalen het raster niet, tenzij er geen andere zijn)
     const gewone = s.beelden.filter((b) => !b.eigenSchaal);
     const r = stapRaster((gewone.length ? gewone : s.beelden).map((b) => maten.get(b)!), s.beelden.length, !nodigLeeg(s.nodig));
@@ -952,6 +957,11 @@ export function pasCameraToe(m: Beeldmodel): void {
       if (!b.eigenSchaal && Math.max((mp.w * b.schaal) / g.b, (mp.h * b.schaal) / g.h) < VUL_MIN) {
         b.eigenSchaal = true;
         b.schaal = rondeSchaal(pas.get(b)!);
+      }
+      if (b.kantel) {
+        const heel = maatOpPapier(b);
+        const past = rondeSchaal(Math.min(g.b / Math.max(heel.w, 1e-6), g.h / Math.max(heel.h, 1e-6)));
+        if (past < b.schaal) Object.assign(b, { eigenSchaal: true, schaal: past });
       }
     }
   }

@@ -84,7 +84,20 @@ export interface AftekenTeksten {
   knipNaPlakken?: string;
   /** LP2 (stap H): de naam van de pijl in de legenda bovenaan, alleen op een vel met een pijl ("looprichting"). */
   looprichtingNaam?: string;
+  /**
+   * V904 (W17; PH-092-11; vraag 9, i … k): de namen van drie tekens in de legenda boven het vel, elk alleen op een vel
+   * waar het teken staat: het bruine kader van een detail, de twee schuine streepjes en de dunne blauwe maatlijn.
+   */
+  tekens?: VelTekens;
 }
+
+/** V904: de regels i, j en k van de legenda boven het vel. */
+export type VelTekens = Record<"detail" | "ingekort" | "maatlijn", string>;
+export const velTekens = (t: (sleutel: "afteken.teken.detail" | "afteken.teken.ingekort" | "afteken.teken.maatlijn") => string): VelTekens => ({
+  detail: t("afteken.teken.detail"),
+  ingekort: t("afteken.teken.ingekort"),
+  maatlijn: t("afteken.teken.maatlijn"),
+});
 
 /** HT6 d (V249): de lucht tussen een maat en de velrand en tussen twee maten (mm op het papier). */
 export const MAAT_LUCHT = 2;
@@ -800,7 +813,10 @@ export function tekenAftekening(a0: Aftekening, t: AftekenTeksten, papierKleur: 
   if (opmaak.pijlen.length && t.looprichtingNaam) {
     uit.push(pijlSvg({ label: "", midden: { x: lx + PIJL_LENGTE / 2, y: 19 }, liggend: true, kader: { x: lx, y: 19 - PIJL_TEKEN / 2, b: PIJL_LENGTE, h: PIJL_TEKEN }, naast: false }).replace(' data-deel=""', ' data-legenda="looprichting"'));
     uit.push(tekst(lx + PIJL_LENGTE + 2, 19.8, t.looprichtingNaam));
+    lx += PIJL_LENGTE + 6 + breedtePt(t.looprichtingNaam, "Libron", LETTER);
   }
+  // V904: de tekens van het vel zijn pas bekend als het vel getekend is; hun regels komen dan op deze plaats
+  const legendaPlek = uit.length;
 
   // H6, R7: geen afvalvlak en geen rasterlijnen over het vel; delen in een lichte kleur van het papier.
   for (const d of a.delen) {
@@ -1060,8 +1076,41 @@ export function tekenAftekening(a0: Aftekening, t: AftekenTeksten, papierKleur: 
     uit.push(tekst(PAGINA.b - 10, PAGINA.h - 5, t.ht6.schaal(g(groot ? Math.round(s * 10) / 10 : n), groot), 'font-size="2.8" font-weight="bold" text-anchor="end" data-schaal="1"'));
   }
 
+  // V904: i (kader van een detail), j (ingekorte lijn) en k (dunne blauwe maatlijn), alleen als het teken op dit vel staat
+  if (t.tekens) uit.splice(legendaPlek, 0, ...legendaTekens(uit.slice(legendaPlek).join("\n"), t.tekens, lx));
+
   uit.push(`</svg>`);
   return uit.filter(Boolean).join("\n") + "\n";
+}
+
+/** V904: het bruine kader van een detail, het witte gat van een onderbreking en de twee dunne blauwe lijnen, zoals getekend. */
+const DETAIL_KADER = 'stroke="#8a4300" stroke-width="0.25"';
+const BREUK_GAT = 'stroke="white" stroke-width="0.8"';
+const MAAT_LIJN = [`stroke="${INKEPING_KLEUR}" stroke-width="0.12"`, `stroke="${INKEPING_KLEUR}" stroke-width="0.15"`];
+
+/**
+ * V904 (W17; vraag 9): de regels i, j en k in de legenda boven het vel, na de lijnsoorten. Welke tekens op het vel staan,
+ * komt uit de tekening zelf. Past een regel niet meer naast de andere, dan gaat hij naar een tweede regel, rechts van
+ * "vanaf linkerrand".
+ */
+function legendaTekens(tekening: string, namen: VelTekens, x0: number): string[] {
+  const uit: string[] = [];
+  const staat = { detail: tekening.includes(DETAIL_KADER), ingekort: tekening.includes(BREUK_GAT), maatlijn: MAAT_LIJN.some((l) => tekening.includes(l)) };
+  let [x, y] = [x0, 19];
+  for (const soort of ["detail", "ingekort", "maatlijn"] as const) {
+    if (!staat[soort]) continue;
+    const b = 10 + breedtePt(namen[soort], "Libron", LETTER);
+    if (y === 19 && x + b > PAGINA.b - 10) [x, y] = [60, 24];
+    const teken =
+      soort === "detail"
+        ? `<rect x="${n3(x)}" y="${y - 2}" width="8" height="4" fill="white" ${DETAIL_KADER}/>`
+        : soort === "ingekort"
+          ? `<line x1="${n3(x)}" y1="${y}" x2="${n3(x + 8)}" y2="${y}" stroke="${STIJL.snij.kleur}" stroke-width="0.5"/>${onderbreking({ x, y }, { x: x + 8, y })}`
+          : `<line x1="${n3(x)}" y1="${y}" x2="${n3(x + 8)}" y2="${y}" ${MAAT_LIJN[1]}/>`;
+    uit.push(`<g data-legenda="${soort}">${teken}${tekst(x + 10, y + 0.8, namen[soort])}</g>`);
+    x += b + 4;
+  }
+  return uit;
 }
 
 /** V731 (O-096-36): een regel die in de kolom past: afgebroken op een spatie, met de breedte van de letter van de PDF. */
@@ -1090,7 +1139,7 @@ function tekenDetailvak(vak: Detailvak, vel: Aftekening["vel"], k: Kader, t: Aft
   const { venster: w, punt } = d;
   const uit = [
     `<g data-detail="${n3(vak.punt.x)},${n3(vak.punt.y)}">`,
-    `<rect x="${n3(k.x)}" y="${n3(k.y)}" width="${n3(k.b)}" height="${n3(k.h)}" fill="white" stroke="#8a4300" stroke-width="0.25"/>`,
+    `<rect x="${n3(k.x)}" y="${n3(k.y)}" width="${n3(k.b)}" height="${n3(k.h)}" fill="white" ${DETAIL_KADER}/>`,
     d.papier.length ? `<path d="${vlak}" fill="${papierKleur}" fill-opacity="0.35" data-detail-papier="1"/>` : "",
     // R5: het rasterpunt, absoluut vanaf de velranden, met de twee rasterlijnen erdoor
     lijn([{ x: w.x, y: punt.y }, { x: w.x + w.b, y: punt.y }], 'stroke="#c9d3e0" stroke-width="0.12"'),
@@ -1187,7 +1236,7 @@ function tekenInzet(inzet: Inzet, k: Kader, t: AftekenTeksten): string[] {
   const g = t.getal;
   const { labels, stukken, punt } = opmaakInzet(inzet, k, t);
   const uit = [
-    `<rect x="${n3(k.x)}" y="${n3(k.y)}" width="${k.b}" height="${k.h}" fill="white" stroke="#8a4300" stroke-width="0.25"/>`,
+    `<rect x="${n3(k.x)}" y="${n3(k.y)}" width="${k.b}" height="${k.h}" fill="white" ${DETAIL_KADER}/>`,
     // R5: het rasterpunt, absoluut vanaf de velranden, met de twee rasterlijnen erdoor
     `<line x1="${n3(k.x + 1)}" y1="${n3(punt.y)}" x2="${n3(k.x + k.b - 1)}" y2="${n3(punt.y)}" stroke="#c9d3e0" stroke-width="0.12"/>`,
     `<line x1="${n3(punt.x)}" y1="${n3(k.y + KOP)}" x2="${n3(punt.x)}" y2="${n3(k.y + k.h - 4)}" stroke="#c9d3e0" stroke-width="0.12"/>`,
@@ -1222,6 +1271,6 @@ function onderbreking(a: Punt, b: Punt): string {
     const c = { x: m.x + ux * d, y: m.y + uy * d };
     return `<line x1="${n3(c.x - sx)}" y1="${n3(c.y - sy)}" x2="${n3(c.x + sx)}" y2="${n3(c.y + sy)}" stroke="#111" stroke-width="0.2"/>`;
   };
-  const gat = `<line x1="${n3(m.x - ux * 0.5)}" y1="${n3(m.y - uy * 0.5)}" x2="${n3(m.x + ux * 0.5)}" y2="${n3(m.y + uy * 0.5)}" stroke="white" stroke-width="0.8"/>`;
+  const gat = `<line x1="${n3(m.x - ux * 0.5)}" y1="${n3(m.y - uy * 0.5)}" x2="${n3(m.x + ux * 0.5)}" y2="${n3(m.y + uy * 0.5)}" ${BREUK_GAT}/>`;
   return gat + streep(-0.5) + streep(0.5);
 }
