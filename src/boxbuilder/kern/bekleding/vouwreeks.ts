@@ -1068,6 +1068,13 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
       // om de kopse kant van een wand) geen terugvouw: zijn midden ligt na 90° altijd binnen t/2 van de ouder
       // (alleen een staande rand: smal in x, de richting van de strook; de rand over de bovenkant blijft zoals hij was)
       const smalleRand = !!u.drieWanden && Math.max(...P.punten.map((q) => q.x)) - Math.min(...P.punten.map((q) => q.x)) <= t * 1.5;
+      // BR1, BC19, V765 (0.9.7, stap C2): een arm van het kruis staat haaks tegen zijn wand, ook als die wand een paar tienden
+      // binnen de vouwlijn staat (een maat op 0,1 afgerond; de achterwand van O5 staat D + t − 0,2 diep). Zonder deze marge won
+      // de vouw van 180°: de arm lag plat onder of op de bodem. De vouw van 180° moet daarom 0,7 mm beter passen.
+      // En een arm van een binnenvel gaat van het karton af (omhoog): een wand die ook onder de bodem doorloopt (RZ van O3, onder T)
+      // past omlaag even goed, en de arm hing onder de bodem
+      // (H5, H15.3; V753: ook het binnenkruis van O2 × 1,3, waar het vel door de afronding 0,1 smaller is dan de bak)
+      const arm = (soort === "kruis" || soort === "binnen") && ouder.diepte === 0 && Math.min(...[P.punten.map((q) => q.x), P.punten.map((q) => q.y)].map((w) => Math.max(...w) - Math.min(...w))) > 10;
       const probeer = (hoek: number, verschuif: number) => {
         // H23: een omslag van 180° gaat om de dikte van het karton (draaias t/2 naar de lijmkant)
         const as0: Vec3 = [steun[0], steun[1] + verschuif, steun[2]];
@@ -1084,7 +1091,7 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
           som += afstand(matPunt(m, p), lichamen);
           if (som / monsters.length > best.score) return;
         }
-        const score = som / monsters.length + 0.02 * Math.abs(hoek) + terug;
+        const score = som / monsters.length + 0.02 * Math.abs(hoek) + terug + (arm && (Math.abs(hoek) > Math.PI * 0.75 || (soort === "binnen" && cm[1] < -0.5)) ? 0.7 : 0);
         if (score < best.score - 1e-6) best = { score, m, hoek };
       };
       // H2.1: in kastlinnen zijn de hulplijnen de randen van de spleten; daar vouwt niets
@@ -1136,11 +1143,6 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
         // H17.7 (STOP 2): een omslag die haaks op een ander vlak van karton ligt (de wanden van een helft: op de
         // driehoeken), gaat daarop en niet om de rand naar binnen
         if (soort === "polygoon" && best !== haaks && Math.abs(Math.abs(haaks.hoek) - Math.PI / 2) < 1e-6 && haaks.score < best.score + 1.5) best = haaks;
-        // H5, H15.3, BC19 (0.9.7, stap C2; V753): een arm van een binnenkruis die haaks tegen een wand past (binnen 0,5), gaat
-        // tegen die wand en niet 180° om de rand van de bodem: daar staat de wand. Door de afronding is het vel 0,1 smaller dan
-        // de bak; de onderkant van de bodem scoorde dan beter dan de wand (O2 × 1,3: "Druk de omslag aan", een vel onder de bak).
-        // Alleen bij een herziene template (`armOpWand`): de andere houden hun beelden tot zij in de lijst staan
-        if (armOpWand && soort === "binnen" && u.naam === "binnenkruis" && id === basis.id && best !== haaks && Math.abs(Math.abs(haaks.hoek) - Math.PI / 2) < 1e-6 && haaks.score < 0.5) best = haaks;
       }
       totaal += best.score;
       // (een stuk met een rand op de contour van het vel is omslag, ook het stukje van 3 mm boven een spleet: het hoort

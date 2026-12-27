@@ -682,8 +682,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["RA", "RZ1", "RZ2", "A", "T", "RV"],
-      "geest": ["T"]
+      "rest": ["RA", "RZ1", "RZ2", "A", "T", "RV"]
      }
     }
    ]
@@ -1451,7 +1450,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "007ee7ef228cd3c7",
+  "hash": "5da72e7070b42dce",
   "stappen": 17,
   "beelden": 74,
   "fouten": []

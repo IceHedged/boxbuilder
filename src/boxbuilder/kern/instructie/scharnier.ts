@@ -290,10 +290,14 @@ function evenwijdigeStrook(s: LinnenScharnier, blokken: Blok3D[], strookIds: Set
   b.beweging = { actie: [ida, idb], richting: maal(naarBuiten, -1), afstand: til, begin: middenVan(boven), eind: middenVan([A, B]) };
   const vp = voorPunt(boven, maal(naarBuiten, -1));
   b.pijlen.push({ soort: "recht", van: vp, naar: plus(vp, maal(naarBuiten, -1)), vast: "begin" });
+  // V768 (0.9.7, stap C2; KH3, D-3): de camera kijkt tegen de kant aan waar de buitenstrook op komt (D2: de linker strook lag
+  // achter de doos; alleen haar bovenrand was te zien en de loep toonde een lege plaat)
+  if (s.zijde === "buiten") b.kijkOp = naarBuiten;
   gelegd.add(ida);
   gelegd.add(idb);
   const nu = blokken.filter((x) => !strookIds.has(x.id) || gelegd.has(x.id));
   const cc = uit.voeg({ soort: "aandrukken", zin: zin(s.zijde === "binnen" ? "beeld.strookAanBinnen" : "beeld.strookAanBuiten", { code: naam }), noemt: [naamVan(s.platen[0]), "rol.strook"], delen: delenVan(nu, (x) => (x.id === ida || x.id === idb ? "actie" : "rest")).map(metLinnen), symbolen: [{ soort: "aandrukken" }] });
+  if (s.zijde === "buiten") cc.kijkOp = naarBuiten;
   const langs = langsVan(A);
   const l4 = breedteLangs(A, langs) * 0.2;
   const m0 = plus(middenVan([A]), maal(naarBuiten, 2));

@@ -813,11 +813,10 @@
      "soort": "lijmen",
      "zin": "Lijm strook DZ L–Z L binnen, 10 mm op elke plaat.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "gastheer": ["Z1", "DZL"],
-      "geest": ["Z1", "P4"],
       "rest": ["Z2", "R", "P1", "P4", "DVL", "DZR", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2"],
       "actie": ["DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1"]
      }
@@ -827,11 +826,10 @@
      "soort": "aandrukken",
      "zin": "Wrijf de binnenstrook DZ L–Z L aan, ook in de vouw.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "rest": ["Z1", "Z2", "R", "P1", "P4", "DZL", "DVL", "DZR", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2"],
-      "geest": ["Z1", "P4"],
       "actie": ["DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1"]
      }
     },
@@ -865,7 +863,7 @@
      "soort": "lijmen",
      "zin": "Lijm strook DZ L–Z L buiten om de rand, 10 mm op elke plaat.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "gastheer": ["Z1", "DZL"],
@@ -878,7 +876,7 @@
      "soort": "aandrukken",
      "zin": "Wrijf de buitenstrook DZ L–Z L aan, ook om de rand.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "rest": ["Z1", "Z2", "R", "P1", "P4", "DZL", "DVL", "DZR", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2"],
@@ -1093,24 +1091,11 @@
      },
      "delen": {
       "rest": ["Z1", "Z2", "R", "P1", "P4", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:Z2", "DZL", "DVL", "DDL1", "DDL2", "DZL-Z1.buiten:DZL", "DZL-Z1.binnen:DZL", "DZR", "DVR", "DDR1", "DDR2", "DZR-Z2.buiten:DZR", "DZR-Z2.binnen:DZR"],
-      "geest": ["Z2", "P1", "DZR", "DVR"]
+      "geest": ["Z2", "P1", "DZR", "DVR", "DDR1"]
      }
     },
     {
      "id": "7e",
-     "soort": "aandrukken",
-     "zin": "Druk de lange wand van vel P17 aan tegen de wand.",
-     "camera": {
-      "kijk": "boven-achter-links",
-      "vanAchter": true
-     },
-     "delen": {
-      "rest": ["Z1", "Z2", "R", "P1", "P4", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:Z2", "DZL", "DVL", "DDL1", "DDL2", "DZL-Z1.buiten:DZL", "DZL-Z1.binnen:DZL", "DZR", "DVR", "DDR1", "DDR2", "DZR-Z2.buiten:DZR", "DZR-Z2.binnen:DZR"],
-      "geest": ["Z1", "P4", "DZL", "DVL"]
-     }
-    },
-    {
-     "id": "7f",
      "soort": "aandrukken",
      "zin": "Druk de flap van vel P17 aan tegen de wand.",
      "camera": {
@@ -1122,7 +1107,7 @@
      }
     },
     {
-     "id": "7g",
+     "id": "7f",
      "soort": "aandrukken",
      "zin": "Druk de korte wand van vel P17 aan tegen de wand.",
      "camera": {
@@ -1153,6 +1138,7 @@
      },
      "delen": {
       "gastheer": ["Z1", "Z2", "R"],
+      "geest": ["Z2"],
       "rest": ["P1", "P4", "DZL", "DVL", "DZR", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2"],
       "actie": ["P2", "P3"]
      }
@@ -1166,7 +1152,7 @@
      },
      "delen": {
       "rest": ["Z1", "Z2", "R", "P1", "P4", "DZL", "DVL", "DZR", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2"],
-      "geest": ["Z2", "P1"],
+      "geest": ["Z2"],
       "actie": ["P2", "P3"]
      }
     },
@@ -1620,28 +1606,27 @@
    "beelden": [
     {
      "id": "13a",
-     "soort": "lijmen",
-     "zin": "Smeer lijm op de romp, op de plaats van MD1.",
+     "soort": "omdraaien",
+     "zin": "Draai de romp om.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
      "delen": {
-      "actie": ["Z1", "Z2", "R", "P1", "DZL", "DZR"],
-      "rest": ["P2", "P3", "P4", "DVL", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2", "MD1", "MD2"]
+      "actie": ["Z1", "Z2", "R", "P1", "P2", "P3", "P4", "DZL", "DVL", "DZR", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2"],
+      "rest": ["MD2", "MD1"]
      }
     },
     {
      "id": "13b",
-     "soort": "plaatsen",
-     "zin": "Zet MD1 op de romp, 2 mm van de voorrand.",
+     "soort": "lijmen",
+     "zin": "Smeer lijm op de romp, op de plaats van MD1.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-achter-rechts",
+      "omgedraaid": true
      },
      "delen": {
-      "gastheer": ["Z1", "Z2", "R", "P1", "DZL", "DZR"],
-      "geest": ["R", "P1"],
-      "rest": ["P2", "P3", "P4", "DVL", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2", "MD2"],
-      "actie": ["MD1"]
+      "actie": ["Z1", "Z2", "R", "P1", "DZL", "DZR"],
+      "rest": ["P2", "P3", "P4", "DVL", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2", "MD2", "MD1"]
      }
     },
     {
@@ -1649,12 +1634,11 @@
      "soort": "plaatsen",
      "zin": "Zet MD1 op de romp, 2 mm van de voorrand.",
      "camera": {
-      "kijk": "boven-voor-links",
-      "vanAchter": true
+      "kijk": "boven-achter-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "gastheer": ["Z1", "Z2", "R", "P1", "DZL", "DZR"],
-      "geest": ["Z1", "P1", "P2", "DZL", "DVL", "DDL1"],
       "rest": ["P2", "P3", "P4", "DVL", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2", "MD2"],
       "actie": ["MD1"]
      }
@@ -1664,26 +1648,24 @@
      "soort": "aandrukken",
      "zin": "Druk MD1 aan en laat drogen onder een gewicht.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-achter-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["Z1", "Z2", "R", "P1", "P2", "P3", "P4", "DZL", "DVL", "DZR", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2", "MD2"],
-      "geest": ["R", "P1", "P2"],
       "actie": ["MD1"]
      }
     },
     {
      "id": "13e",
-     "soort": "aandrukken",
-     "zin": "Druk MD1 aan en laat drogen onder een gewicht.",
+     "soort": "omdraaien",
+     "zin": "Draai de romp terug.",
      "camera": {
-      "kijk": "boven-voor-links",
-      "vanAchter": true
+      "kijk": "boven-achter-rechts"
      },
      "delen": {
-      "rest": ["Z1", "Z2", "R", "P1", "P2", "P3", "P4", "DZL", "DVL", "DZR", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2", "MD2"],
-      "geest": ["Z1", "P1", "P2", "P3", "DZL", "DVL"],
-      "actie": ["MD1"]
+      "actie": ["Z1", "Z2", "R", "P1", "P2", "P3", "P4", "DZL", "DVL", "DZR", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2", "MD1"],
+      "rest": ["MD2"]
      }
     },
     {
@@ -2022,9 +2004,20 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["Z1", "Z2", "R", "P1", "P2", "P3", "P4", "DZL", "DVL", "DZR", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "MD1", "MD2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2"],
-      "geest": ["Z2", "P4", "MD2"],
-      "actie": ["LB1", "LV1a", "LV1b", "LZ1a", "LZ1b", "LB2", "LV2a", "LV2b", "LZ2a", "LZ2b", "LB3", "LV3a", "LV3b", "LZ3a", "LZ3b", "lusje-lade1", "lusje-lade2", "lusje-lade3"]
+      "rest": ["Z1", "Z2", "R", "P1", "P2", "P3", "P4", "DZL", "DVL", "DZR", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "MD1", "MD2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2", "LB1", "LV1a", "LZ1a", "LZ1b", "lusje-lade1", "LB2", "LV2a", "LZ2a", "LZ2b", "lusje-lade2", "LB3", "LV3a", "LZ3a", "LZ3b", "lusje-lade3"],
+      "actie": ["LV1b", "LV2b", "LV3b"]
+     }
+    },
+    {
+     "id": "18c",
+     "soort": "schuiven",
+     "zin": "Schuif de lades heen en terug: zij lopen vrij.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["Z1", "Z2", "R", "P1", "P2", "P3", "P4", "DZL", "DVL", "DZR", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "MD1", "MD2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2", "LB1", "LV1a", "LZ1a", "LZ1b", "lusje-lade1", "LB2", "LV2a", "LZ2a", "LZ2b", "lusje-lade2", "LB3", "LV3a", "LZ3a", "LZ3b", "lusje-lade3"],
+      "actie": ["LV1b", "LV2b", "LV3b"]
      }
     }
    ]
@@ -2062,7 +2055,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "26c39ddee79ff0ab",
+  "hash": "05a8dc0ae65367e0",
   "stappen": 19,
   "beelden": 106,
   "fouten": []

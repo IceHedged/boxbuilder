@@ -82,7 +82,7 @@ describe("V759 (BR1a): het binnenvel op de kast heeft geen rolnaam 'plaat' naast
   });
 });
 
-describe("V-KB-5, V761 (TS3b): de platen in het beeld heten zoals de zin", () => {
+describe("V751, V761 (TS3b): de platen in het beeld heten zoals de zin", () => {
   it("d6 2c: 'HW1–HW4': alle vier de platen hebben hun nummer", () => {
     const b = modelVan("d6@standaard").stappen.flatMap((s) => s.beelden).find((x) => Object.values(x.zin.waarden ?? {}).some((w) => String(w).includes("HW1–HW4")))!;
     expect(b.delen.map((d) => d.code).filter((c) => c?.startsWith("HW")).sort()).toEqual(["HW1", "HW2", "HW3", "HW4"]);

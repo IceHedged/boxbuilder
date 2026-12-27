@@ -2439,6 +2439,7 @@
   "beeld.zitOpToren": "Check that {actie} fits: it slides on and off without force.",
   "beeld.schuif": "Slide {actie} fully into compartment {nr}.",
   "beeld.ladeLoopt": "Slide {actie} in and out of compartment {nr}: it runs freely.",
+  "beeld.ladesLopen": "Slide the drawers in and out: they run freely.",
   "beeld.klap": "Fold {actie} up, round the hinge.",
   "beeld.klapHalf": "Fold {actie} halfway: the spine upright.",
   "beeld.klapDicht": "Close {actie}.",

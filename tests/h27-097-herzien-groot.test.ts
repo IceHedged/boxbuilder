@@ -1,9 +1,10 @@
 // H27.33, HZ1–HZ3 (ronde 0.9.6 "omzetten en herzien", versie 0.9.7, stap C2): de Vleugelkubus (D4), de Dubbele deuren
 // (D2) en de Chitsu in de lijst HERZIEN. O-097-6, O-097-10 en O-097-11 (het deel van D4). V762 en verder (27.34).
 import { describe, expect, it } from "vitest";
+import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
 import { herzien } from "../src/boxbuilder/kern/herzien";
-import { bc15, bc2b } from "../src/boxbuilder/kern/instructie/controle";
+import { bc15, bc19, bc2b } from "../src/boxbuilder/kern/instructie/controle";
 import type { Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
@@ -88,5 +89,96 @@ describe("D4, V763 en V764 (O-097-10; H18.3, M5): het lint en de maat van de bin
     const s = stap(model, "samen.schalenScharnier");
     expect(s.beelden).toHaveLength(8);
     expect(bc2b(model).filter((x) => x.startsWith(`beeld ${s.nummer}`))).toEqual([]);
+  });
+});
+
+const model = (id: string, camera = true) => {
+  const o = maak(id);
+  const r = berekenTemplate(o);
+  return { o, r, m: maakBeeldmodel(o, r, camera ? {} : { camera: false }).model };
+};
+const zichtFouten = (m: Beeldmodel, s: { nummer: number }) => bc2b(m).filter((x) => new RegExp(`^beeld ${s.nummer}[a-z]`).test(x));
+
+describe("D2, V765 (BR1, BC19): een arm van het binnenvel gaat nooit 180° om de rand van de bodem", () => {
+  it.each(["standaard", "klein", "groot"])("%s: elke arm van P17 staat rechtop en het vel ligt op zijn platen", (maat) => {
+    const { m } = model(`d2@${maat}`, false);
+    expect(bc19(m).filter((x) => x.includes("P17"))).toEqual([]);
+    const s = m.stappen.find((x) => x.nodig.papier.some((p) => p.codes.includes("P17")))!;
+    expect(s.beelden.map((b) => b.zin.sleutel)).not.toContain("beeld.omslagBinnen");
+    const b = s.beelden.at(-1)!;
+    const hoogte = (p: { punten: number[][] }) => Math.max(...p.punten.map((q) => q[1]!)) - Math.min(...p.punten.map((q) => q[1]!));
+    // vier wanden rechtop (twee lange, twee korte)
+    const binnen = b.papier.filter((p) => p.id.startsWith("P17:"));
+    const hoogst = Math.max(...binnen.map(hoogte));
+    expect(binnen.filter((p) => hoogte(p) > hoogst - 1.5).length).toBeGreaterThanOrEqual(4);
+  });
+});
+
+describe("D2, V766 tot V768 en V758 (HM1, HM2a, BC2b, BC23)", () => {
+  const { m } = model("d2@standaard");
+  it("V766: voor de onderste middendriehoek gaat de romp om, en daarna terug", () => {
+    const s = m.stappen.find((x) => x.beelden.some((b) => b.groep === "samen.middenOpRomp" || /MD1/.test(JSON.stringify(b.zin))) && x.beelden.some((b) => b.soort === "omdraaien"))!;
+    expect(s.beelden.map((b) => b.zin.sleutel)).toEqual(["beeld.omdraaien", "beeld.lijmOp", "beeld.plaatsVoor", "beeld.aandrukken", "beeld.draaiTerug", "beeld.lijmOp", "beeld.plaatsVoor", "beeld.aandrukken"]);
+    expect(s.beelden.map((b) => !!b.omgedraaid)).toEqual([false, true, true, true, false, false, false, false]);
+    expect(zichtFouten(m, s)).toEqual([]);
+    // elk stuk komt van boven op zijn plaats
+    for (const b of s.beelden) if (b.soort === "plaatsen") expect(b.beweging!.richting[1]).toBeCloseTo(-1, 6);
+    // (BT10) wat nog wacht, ligt op de tafel
+    for (const b of s.beelden) {
+      const laag = Math.min(...b.delen.map((d) => d.blok.min[1]));
+      for (const d of b.delen) if (d.blok.code.startsWith("MD") && d.rol === "rest" && d.blok.min[0] > Math.max(...b.delen.filter((x) => !x.blok.code.startsWith("MD")).map((x) => x.blok.max[0]))) expect(d.blok.min[1]).toBeCloseTo(laag, 6);
+    }
+  });
+  it("V767: het losse deel dat klaar wordt gelegd, heeft een pijl die erop eindigt", () => {
+    const b = m.stappen.flatMap((s) => s.beelden).find((x) => x.zin.sleutel === "beeld.losDeel")!;
+    expect(b.pijlen).toHaveLength(1);
+    expect(b.pijlen[0]).toMatchObject({ soort: "recht", vast: "eind" });
+  });
+  it("V768: elke buitenstrook wordt gezien van de kant waar zij op komt", () => {
+    const b = m.stappen.flatMap((s) => s.beelden).filter((x) => x.zin.sleutel === "beeld.strookBuitenEvenwijdig");
+    expect(b).toHaveLength(2);
+    for (const x of b) {
+      const naarBuiten = -x.beweging!.richting[0]!;
+      expect(x.camera.includes(naarBuiten > 0 ? "rechts" : "links")).toBe(true);
+    }
+  });
+  it("V758: 'lade passen' toont het front, in drie beelden zonder fout van BC2b", () => {
+    const s = m.stappen.at(-2)!;
+    expect(s.beelden).toHaveLength(3);
+    expect(zichtFouten(m, s)).toEqual([]);
+  });
+});
+
+describe("D2 bij andere maten: V766 en de opening onder een wand (gevonden door de lezer van KD: KD-L1, KD-L2, KD-L4, KD-L8)", () => {
+  const met = (o: Ontwerp, t?: number, p: Record<string, number> = {}): Ontwerp => {
+    for (const [k, w] of Object.entries(p)) o.parameters[k] = { ...o.parameters[k]!, waarde: w };
+    return vulBekleding(t ? { ...o, instellingen: { ...o.instellingen, t } } : o);
+  };
+  const beeldmodel = (o: Ontwerp) => maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model;
+  const midden = (m: Beeldmodel) => m.stappen.find((s) => s.id === "samen.middendriehoekOpRomp")!.beelden;
+  // (karton van 2,5 en dikker, of 80 diep: er was toevallig een vrije baan voor beide driehoeken samen, en de romp ging niet om)
+  it.each([[2.5, {}], [3, {}], [4, {}], [undefined, { D: 80 }]] as [number | undefined, Record<string, number>][])("t = %s, %o: de romp gaat om voor de onderste driehoek; 'Draai om' toont de stand vóór het draaien", (t, p) => {
+    const b = midden(beeldmodel(met(maak("d2@standaard"), t, p)));
+    expect(b.map((x) => x.zin.sleutel)).toEqual(["beeld.omdraaien", "beeld.lijmOp", "beeld.plaatsVoor", "beeld.aandrukken", "beeld.draaiTerug", "beeld.lijmOp", "beeld.plaatsVoor", "beeld.aandrukken"]);
+    // de romp staat voor het draaien zoals na het terugdraaien (alleen MD1 zit er dan aan); in 13b ligt zij op haar kop
+    const y = (x: (typeof b)[number], id: string) => {
+      const laag = Math.min(...x.delen.filter((d) => !d.blok.code.startsWith("MD")).map((d) => d.blok.min[1]));
+      return x.delen.find((d) => d.blok.id === id)!.blok.min[1] - laag;
+    };
+    const top = b[0]!.delen.map((d) => d.blok).filter((z) => z.code.startsWith("P")).sort((x, z) => z.min[1] - x.min[1])[0]!.id;
+    expect(y(b[0]!, top)).toBeCloseTo(y(b[4]!, top), 6);
+    expect(y(b[1]!, top)).toBeLessThan(y(b[0]!, top) - 50);
+  });
+  it.each([3, 4])("t = %s: de wanden staan gelijk met de onderkant van bodem P1: geen maat 'boven de vloer'", (t) => {
+    const s = beeldmodel(met(maak("d2@standaard"), t)).stappen.find((x) => x.beelden.some((b) => b.zin.sleutel === "beeld.haaks"))!;
+    expect(s.beelden.map((b) => b.zin.sleutel).filter((k) => /Boven$/.test(k))).toEqual([]);
+    expect(s.beelden.flatMap((b) => b.maten).filter((x) => x.naam === "opening")).toEqual([]);
+  });
+  it("drie of vier lades in één beeld: de zin noemt de lades in het meervoud, ten hoogste 15 woorden (BC22)", () => {
+    for (const o of [maak("d2@standaard"), met(maak("d2@standaard"), undefined, { n: 4, Hk: 25 })]) {
+      const b = beeldmodel(o).stappen.at(-2)!.beelden;
+      expect(b.map((x) => x.zin.sleutel)).toEqual(["beeld.schuifVoor", "beeld.schuifAlle", "beeld.ladesLopen"]);
+      for (const x of b) for (const t of ["nl", "en"] as const) expect(zinTekst(teksten(t), x.zin).split(/\s+/).length).toBeLessThanOrEqual(15);
+    }
   });
 });

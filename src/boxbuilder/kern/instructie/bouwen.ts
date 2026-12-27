@@ -120,7 +120,12 @@ export function skeletBouwen(c: ReceptContext): Beeld[] {
       const hg = omhulling(geplaatst.length ? geplaatst : groep);
       const hl = omhulling(groep);
       const los = verplaats(groep, [hg.max[0] + 20 - hl.min[0], hg.min[1] - hl.min[1], hg.min[2] - hl.min[2]]);
-      uit.voeg({ soort: "plaatsen", zin: zin("beeld.losDeel", { actie: opsomming(genoemd) }), noemt: genoemd, delen: [...delenVan(geplaatst, () => "rest"), ...delenVan(los, () => "actie")] });
+      const b = uit.voeg({ soort: "plaatsen", zin: zin("beeld.losDeel", { actie: opsomming(genoemd) }), noemt: genoemd, delen: [...delenVan(geplaatst, () => "rest"), ...delenVan(los, () => "actie")] });
+      if (herzien(c.r)) {
+        // V767 (0.9.7, stap C2; BC23, BT6a): ook dit deel leg je neer: de pijl van boven die op het deel eindigt, zoals bij het eerste deel
+        const top = voorPunt(los, [0, 1, 0]);
+        b.pijlen.push({ soort: "recht", van: [top[0], top[1] + 10, top[2]], naar: top, vast: "eind" });
+      }
       geplaatst.push(...los);
       return;
     }
@@ -144,7 +149,10 @@ export function skeletBouwen(c: ReceptContext): Beeld[] {
     // eindstand (zoals de maat van een steun); de zin noemt haar. Alleen de modulaire doos (G1: de oude kaarten blijven)
     const onder = geplaatst.filter((z) => z.max[1] <= hp.min[1] + 0.05 && [0, 2].every((i) => Math.min(z.max[i]!, hp.max[i]!) - Math.max(z.min[i]!, hp.min[i]!) > 0.5));
     const vloer = onder.length ? Math.max(...onder.map((z) => z.max[1])) : Math.min(hg.min[1], 0);
-    const open = herzien(c.r) && !liggend(groep) && !tussen ? Math.round((hp.min[1] - vloer) * 10) / 10 : 0;
+    // (0.9.7, stap C2; V769: staat de wand gelijk met de onderkant van een bodem die ook onderaan ligt, dan is er geen opening: het
+    // skelet van D2 staat bij karton van 3 en 4 mm boven de vloer van het beeld, en de zin noemde "2 mm boven de vloer")
+    const opBodem = geplaatst.some((z) => liggend([z]) && Math.abs(z.min[1] - hg.min[1]) < 0.05 && Math.abs(z.min[1] - hp.min[1]) < 0.05);
+    const open = herzien(c.r) && !liggend(groep) && !tussen && !opBodem ? Math.round((hp.min[1] - vloer) * 10) / 10 : 0;
     const hoog = open > 0.5 ? "Boven" : "";
     // V718 (0.9.7, stap C1; O-091-2 nr. 3): staat de wand naast een liggende plaat (de bodem), met de onderkant gelijk, dan zegt
     // de zin "tegen de rand van A": de wanden komen om de bodem, niet erop

@@ -4,7 +4,7 @@
 // Een lade schuift vóór haar eigen vak in (HM4, HM6). Geen DOM.
 import { GROEP_LUS } from "../modulair/modules";
 import { frontplaatPassen } from "./frontplaat";
-import { lidSleutel, platteKast } from "../onderdelen";
+import { lidSleutel, opTafel, platteKast } from "../onderdelen";
 import { draaiMat, EENHEID, hoekenVan, omhulling, transformeer, type Blok3D, type Mat, type Vec3 } from "../ruimte";
 import { standVan, tafelHoeken } from "../stand";
 import { vlakkenVan } from "../zicht";
@@ -262,14 +262,38 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
   // boven de romp), dan elk stuk apart, in de volgorde van onder naar boven
   // LK1, B10 (0.9.5, stap F): de ladeplank onder een strook komt door de opening (`open`, alleen dan)
   const heel = onderKlep ?? vrijeBaan(eind, rest, s.open);
-  const groepen = "fout" in heel ? losseStukken(eind) : [eind];
+  // (V766, 0.9.7: ook als er toevallig een baan is voor het geheel (D2 met karton van 2,5 en dikker, of 80 diep): komt een los stuk
+  // van onderen, dan elk stuk apart; anders komen beide middendriehoeken in één keer, en de onderste ligt op de tafel)
+  const stukken = "fout" in heel || (herzien(c.r) && s.verbinding === "lijm") ? losseStukken(eind) : [eind];
+  const perStuk = "fout" in heel || (stukken.length > 1 && stukken.some((x) => vanOnder(x, rest)));
+  const groepen = perStuk ? stukken : [eind];
   if ("fout" in heel && groepen.length < 2) throw new Error(`HM2: ${heel.fout} voor ${s.id}`);
   const geplaatst: Blok3D[] = [];
   for (const [gi, groep] of groepen.entries()) {
     const later = groepen.slice(gi + 1).flat();
     const restG = [...rest, ...geplaatst];
+    // V766 (0.9.7, stap C2; HM1, HM2a, BC2b): komt een los stuk van onderen tegen het werkstuk (de middendriehoek onder de romp van
+    // D2), dan gaat het werkstuk eerst om: de lijm, het plaatsen en het gewicht zijn dan boven. Op de tafel is de onderkant niet te
+    // zien en kan er geen gewicht op. Om de as van voor naar achter (z): de voorkant blijft voor, zoals de kubus (BT11) toont
+    if (herzien(c.r) && groepen.length > 1 && vanOnder(groep, restG)) {
+      const om = opZijnKop([...restG, ...groep]);
+      const [restO, groepO] = [om.slice(0, restG.length), om.slice(restG.length)];
+      const draai = (sleutel: string, blokken: Blok3D[], naast: Blok3D[]) => {
+        const h = omhulling(blokken);
+        const y = (h.min[1] + h.max[1]) / 2;
+        uit.voeg({ soort: "omdraaien", zin: zin(sleutel, {}, { actie: gastNaam }), noemt: [gastNaam], delen: [...delenVan(blokken, () => "actie"), ...delenVan(naast, () => "rest")], symbolen: [{ soort: "omdraaien" }], pijlen: [{ soort: "draai", van: [h.min[0], y, h.max[2] + 5], naar: [h.max[0], y, h.max[2] + 5], tekst: "180°" }] });
+      };
+      // (KD-L4: het beeld toont de stand vóór het draaien, zoals elk beeld "Draai om")
+      draai("beeld.omdraaien", restG, klaarNaast([later, groepO], restG));
+      const n = uit.lijst.length;
+      plaatsGroep(groepO, restO, later.length ? opzij(later, [...restO, ...groepO]) : [], undefined, opsomming(groep.map((b) => b.id)));
+      for (const b of uit.lijst.slice(n)) b.omgedraaid = true;
+      geplaatst.push(...groep);
+      draai("beeld.draaiTerug", [...restG, ...groep], later.length ? opzij(later, [...restG, ...groep]) : []);
+      continue;
+    }
     const wachtend = later.length ? opzij(later, [...restG, ...groep]) : [];
-    plaatsGroep(groep, restG, wachtend, gi === 0 && !("fout" in heel) ? heel : undefined, groepen.length > 1 ? opsomming(groep.map((b) => b.id)) : undefined);
+    plaatsGroep(groep, restG, wachtend, gi === 0 && !perStuk && !("fout" in heel) ? heel : undefined, groepen.length > 1 ? opsomming(groep.map((b) => b.id)) : undefined);
     geplaatst.push(...groep);
   }
   function plaatsGroep(eind: Blok3D[], rest: Blok3D[], wachtend: Blok3D[], vast?: { weg: Vec3; afstand: number }, stuk?: string): void {
@@ -340,7 +364,7 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
       // BC21); de contour dekt in het beeld de strook van 2 mm af: daarom de loep (BC25: zij toont het actiedeel).
       const opSteun = s.id.startsWith("magneetvlakPlaatsen.") ? contactVlakken(eind, rest, false, 1).filter((k) => k.normaal[1] > 0.999) : [];
       const lijmOp = opSteun.length ? opSteun : contact;
-      const a = uit.voeg({ soort: "lijmen", zin: zin("beeld.lijmOp", {}, { gastheer: gastNaam, actie: naam }), noemt: [gastNaam, naam], delen: [...delenVan(rest, (b) => (lijmOp.some((k) => k.gastheer.blok === b.id) ? "actie" : "rest")), ...delenVan(opzij([...eind, ...wachtend], rest), () => "rest")], symbolen: [{ soort: "lijm" }] });
+      const a = uit.voeg({ soort: "lijmen", zin: zin("beeld.lijmOp", {}, { gastheer: gastNaam, actie: naam }), noemt: [gastNaam, naam], delen: [...delenVan(rest, (b) => (lijmOp.some((k) => k.gastheer.blok === b.id) ? "actie" : "rest")), ...delenVan(stuk && herzien(c.r) ? klaarNaast([wachtend, eind], rest) : opzij([...eind, ...wachtend], rest), () => "rest")], symbolen: [{ soort: "lijm" }] });
       a.lijm = lijmOp.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: opSteun.length ? overlapRechthoek(k.actie.punten, k.gastheer.punten) : k.actie.punten }));
       a.doel = lijmOp.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index }));
       // K-1: de bovenkant van de steun is 2 mm breed: een loep op een stuk van 6 mm van de eerste lijmstrook
@@ -563,6 +587,13 @@ function klepContact(eind: Blok3D[], rest: Blok3D[], code: string) {
   return beste ? alle.filter((k) => dot(k.normaal, beste.normaal) > 0.999) : [];
 }
 
+/** V766 (BT10): losse stukken klaar op de tafel naast het werkstuk, elk op de tafel en 20 mm uit elkaar. */
+function klaarNaast(stukken: Blok3D[][], rest: Blok3D[]): Blok3D[] {
+  const uit: Blok3D[] = [];
+  for (const stuk of stukken) if (stuk.length) uit.push(...opzij(stuk, uit.length ? [...rest, ...uit] : rest));
+  return uit;
+}
+
 function opzij(actie: Blok3D[], rest: Blok3D[]): Blok3D[] {
   const ha = omhulling(actie);
   const hr = omhulling(rest.length ? rest : actie);
@@ -768,7 +799,9 @@ function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[
       // LO1, GP4, V628 (0.9.6; antwoord 3a bij STOP 2, O-096-47): ook de lade onderin het middendeel met een knop: haar front
       // ligt 9,5 achter de voorrand van het middendeel (V582), zodat de knop achter de dichte rompen blijft
       const terug = inMidden ? c.r.modulair?.ladetoren?.ladeTerug : (c.r.modulair?.lades ?? []).find((x) => x.exemplaren.some((e) => lades.some((l) => l.id === e.pad)))?.maten.terug;
-      const [sleutel, waarden] = metNiveau(terug ? "beeld.schuifTerug" : "beeld.schuif", nr, gr.blokken);
+      // (V770: drie of vier lades in één beeld, O5 en D2: de zin zegt "ze", niet "de lade")
+      const samen = oudeKaart && gr.nrs.length > 1;
+      const [sleutel, waarden] = metNiveau(terug ? "beeld.schuifTerug" : samen ? "beeld.schuifAlle" : "beeld.schuif", nr, gr.blokken);
       const inBeeld = uit.voeg({ soort: "schuiven", zin: zin(sleutel, terug ? { ...waarden, r: g(terug) } : waarden, metGast({ actie: wie })), noemt: [wie], delen: [...delenVan(rest, () => "rest"), ...delenVan(andere, () => "rest"), ...delenVan(inVak, rol)], ...(c.stap.meetNa && !inLosseBak ? { symbolen: [{ soort: "meetNa" as const }] } : {}) });
       inBeeld.doel = voorkant(inVak);
       inBeeld.zonderGeest = true;
@@ -786,7 +819,7 @@ function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[
       }
       const f0 = pijlOp(inVak);
       inBeeld.pijlen.push({ soort: "recht", van: plus(f0, gr.r), naar: f0, vast: "eind" });
-      const loopt = uit.voeg({ soort: "schuiven", zin: zin(...metNiveau("beeld.ladeLoopt", nr, gr.blokken), metGast({ actie: wie })), noemt: [wie], delen: [...delenVan(rest, () => "rest"), ...delenVan(andere, () => "rest"), ...delenVan(half, rol)] });
+      const loopt = uit.voeg({ soort: "schuiven", zin: samen ? zin("beeld.ladesLopen") : zin(...metNiveau("beeld.ladeLoopt", nr, gr.blokken), metGast({ actie: wie })), noemt: [wie], delen: [...delenVan(rest, () => "rest"), ...delenVan(andere, () => "rest"), ...delenVan(half, rol)] });
       loopt.doel = voorkant(half);
       // LO1, V598 (0.9.6), BC2b: een open romp staat naast het front: hij is laag afgesneden (MR20)
       if (inMidden) for (const x of [inBeeld, loopt]) Object.assign(x, { inBak: true, snijTotZicht: true });
@@ -1005,6 +1038,18 @@ function stapelNaast(naast: Blok3D[], groepen: Blok3D[][]): Blok3D[] {
     y += h.max[1] - h.min[1] + 1;
   }
   return uit;
+}
+
+/** V766: het stuk komt recht van onderen op zijn plaats. */
+function vanOnder(groep: Blok3D[], rest: Blok3D[]): boolean {
+  const baan = vrijeBaan(groep, rest);
+  return !("fout" in baan) && baan.weg[1] < -0.999;
+}
+
+/** V766: 180° om de as van voor naar achter (z), daarna weer op de tafel. */
+function opZijnKop(blokken: Blok3D[]): Blok3D[] {
+  const m = draaiMat(middenVan(blokken), [0, 0, 1], Math.PI);
+  return opTafel(blokken.map((b) => transformeer(b, m)));
 }
 
 /** HM2: de losse stukken van een actiedeel (blokken die elkaar raken, horen bij hetzelfde stuk), van onder naar boven. */

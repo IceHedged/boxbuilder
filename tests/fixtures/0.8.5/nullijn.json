@@ -11,7 +11,7 @@
   "INV7": 0,
   "N45": 0,
   "BC1": 0,
-  "BC2": 2,
+  "BC2": 0,
   "BC3": 24,
   "BC4": 0,
   "BC5": 0,
@@ -27,15 +27,15 @@
   "BC15": 0,
   "BC16": 0,
   "reserve": 0,
-  "BC2b": 660,
-  "BC3x": 139,
+  "BC2b": 643,
+  "BC3x": 137,
   "BC17": 0,
   "BC18": 18,
-  "BC19": 8,
+  "BC19": 6,
   "BC20": 0,
   "BC21": 0,
   "BC22": 0,
-  "BC23": 6,
+  "BC23": 3,
   "BC27": 0,
   "BC29": 0,
   "BC30": 0,
@@ -112,11 +112,8 @@
    "BC3x": 11
   },
   "d2": {
-   "BC2": 2,
-   "BC2b": 92,
-   "BC3x": 11,
-   "BC23": 3,
-   "BC19": 2
+   "BC2b": 75,
+   "BC3x": 9
   },
   "d3": {
    "BC2b": 42,
@@ -2178,7 +2175,7 @@
    "INV7": 0,
    "N45": 0,
    "BC1": 0,
-   "BC2": 2,
+   "BC2": 0,
    "BC3": 0,
    "BC4": 0,
    "BC5": 0,
@@ -2194,7 +2191,7 @@
    "BC15": 0,
    "BC16": 0,
    "reserve": 0,
-   "BC2b": 31,
+   "BC2b": 25,
    "BC3x": 3,
    "BC17": 0,
    "BC18": 0,
@@ -2202,7 +2199,7 @@
    "BC20": 0,
    "BC21": 0,
    "BC22": 0,
-   "BC23": 1,
+   "BC23": 0,
    "BC27": 0,
    "BC29": 0,
    "BC30": 0,
@@ -2246,15 +2243,15 @@
    "BC15": 0,
    "BC16": 0,
    "reserve": 0,
-   "BC2b": 31,
-   "BC3x": 4,
+   "BC2b": 25,
+   "BC3x": 3,
    "BC17": 0,
    "BC18": 0,
-   "BC19": 1,
+   "BC19": 0,
    "BC20": 0,
    "BC21": 0,
    "BC22": 0,
-   "BC23": 1,
+   "BC23": 0,
    "BC27": 0,
    "BC29": 0,
    "BC30": 0,
@@ -2298,15 +2295,15 @@
    "BC15": 0,
    "BC16": 0,
    "reserve": 0,
-   "BC2b": 30,
-   "BC3x": 4,
+   "BC2b": 25,
+   "BC3x": 3,
    "BC17": 0,
    "BC18": 0,
-   "BC19": 1,
+   "BC19": 0,
    "BC20": 0,
    "BC21": 0,
    "BC22": 0,
-   "BC23": 1,
+   "BC23": 0,
    "BC27": 0,
    "BC29": 0,
    "BC30": 0,
@@ -3135,9 +3132,6 @@
    "bakkentoren-d5@standaard": "beeld 5c: 0 % zichtbaar als de geest afdekt",
    "bakkentoren-d5@klein": "beeld 5c: 0 % zichtbaar als de geest afdekt",
    "bakkentoren-d5@groot": "beeld 5c: 0 % zichtbaar als de geest afdekt",
-   "d2@standaard": "beeld 3c: 0 % zichtbaar als de geest afdekt",
-   "d2@klein": "beeld 3c: 0 % zichtbaar als de geest afdekt",
-   "d2@groot": "beeld 3c: 0 % zichtbaar als de geest afdekt",
    "o3a@standaard": "bekend in een bekleedstap (HZ1, V654)",
    "o3a@klein": "bekend in een bekleedstap (HZ1, V654)",
    "o3a@groot": "bekend in een bekleedstap (HZ1, V654)",
@@ -3167,7 +3161,10 @@
    "d6@groot": "bekend in een bekleedstap (HZ1, V654)",
    "d4@standaard": "bekend in een bekleedstap (HZ1, V654)",
    "d4@klein": "bekend in een bekleedstap (HZ1, V654)",
-   "d4@groot": "bekend in een bekleedstap (HZ1, V654)"
+   "d4@groot": "bekend in een bekleedstap (HZ1, V654)",
+   "d2@standaard": "bekend in een bekleedstap (HZ1, V654)",
+   "d2@klein": "bekend in een bekleedstap (HZ1, V654)",
+   "d2@groot": "bekend in een bekleedstap (HZ1, V654)"
   },
   "BC3x": {
    "kraagdoos@standaard": "beeld 4c: papier snijdt door B1 (43 mm²), C2 (27 mm²), C1 (27 mm²)",
@@ -3182,9 +3179,6 @@
    "bakkentoren-d5@standaard": "beeld 14b: papier snijdt door KB1 (53 mm²), KC1 (52 mm²), KB2 (186 mm²), KC2 (182 mm²)",
    "bakkentoren-d5@klein": "beeld 5d: papier snijdt door WA1 (10 mm²)",
    "bakkentoren-d5@groot": "beeld 5d: papier snijdt door WA1 (5 mm²)",
-   "d2@standaard": "beeld 6e: papier snijdt door DVL (112 mm²), DVR (112 mm²)",
-   "d2@klein": "beeld 6e: papier snijdt door DVL (90 mm²), DVR (90 mm²)",
-   "d2@groot": "beeld 6e: papier snijdt door DVL (146 mm²), DVR (146 mm²)",
    "d3@standaard": "bekend in een bekleedstap (HZ1, V654)",
    "d3@klein": "bekend in een bekleedstap (HZ1, V654)",
    "d3@groot": "bekend in een bekleedstap (HZ1, V654)",
@@ -3205,23 +3199,21 @@
    "o4@groot": "bekend in een bekleedstap (HZ1, V654)",
    "d6@standaard": "bekend in een bekleedstap (HZ1, V654)",
    "d6@klein": "bekend in een bekleedstap (HZ1, V654)",
-   "d6@groot": "bekend in een bekleedstap (HZ1, V654)"
+   "d6@groot": "bekend in een bekleedstap (HZ1, V654)",
+   "d2@standaard": "bekend in een bekleedstap (HZ1, V654)",
+   "d2@klein": "bekend in een bekleedstap (HZ1, V654)",
+   "d2@groot": "bekend in een bekleedstap (HZ1, V654)"
   },
   "BC23": {
    "kraagdoos@standaard": "beeld 11b: schuiven zonder pijl en zonder richtlijnen",
    "kraagdoos@klein": "beeld 11b: schuiven zonder pijl en zonder richtlijnen",
-   "kraagdoos@groot": "beeld 11b: schuiven zonder pijl en zonder richtlijnen",
-   "d2@standaard": "beeld 11b: plaatsen zonder pijl en zonder richtlijnen",
-   "d2@klein": "beeld 11b: plaatsen zonder pijl en zonder richtlijnen",
-   "d2@groot": "beeld 11b: plaatsen zonder pijl en zonder richtlijnen"
+   "kraagdoos@groot": "beeld 11b: schuiven zonder pijl en zonder richtlijnen"
   },
   "BC19": {
    "o3@klein": "beeld 4g: vel P4 ligt niet op RA, RV (doel: T, RA, RZ1, RZ2, RV)",
    "o3@groot": "beeld 4g: vel P4 ligt niet op RA, RV (doel: T, RA, RZ1, RZ2, RV)",
    "o5@klein": "beeld 3i: vel P1 ligt niet op P4 (doel: Z1, Z2, R, P1, P4)",
-   "o5@groot": "beeld 3i: vel P1 ligt niet op P4 (doel: Z1, Z2, R, P1, P4)",
-   "d2@klein": "beeld 7e: vel P17 ligt niet op P1, P4 (doel: Z1, Z2, R, P1, P4)",
-   "d2@groot": "beeld 7e: vel P17 ligt niet op P1, P4 (doel: Z1, Z2, R, P1, P4)"
+   "o5@groot": "beeld 3i: vel P1 ligt niet op P4 (doel: Z1, Z2, R, P1, P4)"
   },
   "INV1": {
    "chitsu-A@klein": "S2 en P1 overlappen 34 mm³",
@@ -3246,9 +3238,6 @@
    "chitsu-C@standaard": "beeld 2c: vel P2: 57 panelen",
    "chitsu-C@klein": "beeld 2c: vel P2: 79 panelen",
    "chitsu-C@groot": "beeld 2c: vel P2: 79 panelen"
-  },
-  "BC2": {
-   "d2@standaard": "beeld 7d: 58 % zichtbaar"
   }
  }
 }

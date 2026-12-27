@@ -2439,6 +2439,7 @@
   "beeld.zitOpToren": "Controleer of {actie} past: het schuift er zonder kracht op en af.",
   "beeld.schuif": "Schuif {actie} helemaal in vak {nr}.",
   "beeld.ladeLoopt": "Schuif {actie} in vak {nr} heen en terug: zij loopt vrij.",
+  "beeld.ladesLopen": "Schuif de lades heen en terug: zij lopen vrij.",
   "beeld.klap": "Klap {actie} omhoog, om het scharnier.",
   "beeld.klapHalf": "Klap {actie} half dicht: de rug rechtop.",
   "beeld.klapDicht": "Klap {actie} dicht.",
