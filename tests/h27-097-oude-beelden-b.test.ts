@@ -169,7 +169,7 @@ describe("vouwen en codes", () => {
   });
   it("V808 (O-092-8 (3)): de zin noemt ook de omslag die in dezelfde vouw naar binnen gaat", () => {
     const b = met("vb:materiaal", /^losseBak\.buiten/, "beeld.vouwOpEnOmslag")[0]!;
-    expect(tekst(b)).toBe("Vouw de lange wand omhoog en de omslag van de korte wand naar binnen.");
+    expect(tekst(b)).toBe("Vouw de lange wand omhoog; de omslag van de korte wand naar binnen.");
     // twee soorten vouwen: om de bodem (onder) en over de bovenrand
     const y = b.vouwen!.map((v) => (v.van[1]! + v.naar[1]!) / 2);
     expect(Math.max(...y) - Math.min(...y)).toBeGreaterThan(10);

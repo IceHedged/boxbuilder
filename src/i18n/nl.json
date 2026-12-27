@@ -2392,7 +2392,7 @@
   "beeld.kraagSluiten": "Sluit de {n}-hoek en lijm de overlap van {maat} mm vast.",
   "beeld.omslagOnder": "Knip de inkepingen en vouw de onderrand om, op de bodem.",
   "beeld.omslagBoven": "Vouw de bovenrand naar binnen en wrijf aan.",
-  "beeld.vouwOpEnOmslag": "Vouw {rol} omhoog en de omslag van {wand} naar binnen.",
+  "beeld.vouwOpEnOmslag": "Vouw {rol} omhoog; de omslag van {wand} naar binnen.",
   "beeld.vouwOp": "Vouw {rol} omhoog tegen {actie} en wrijf aan.",
   "beeld.vouwOverRand": "Vouw het vel over de bovenrand en wrijf aan.",
   "beeld.vouwOverOnderrand": "Vouw het vel om de onderrand en wrijf aan.",

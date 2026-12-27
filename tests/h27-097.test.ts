@@ -51,6 +51,8 @@ const LAATSTE_C1 = 747;
 const LAATSTE_C2 = 823;
 const LAATSTE_C3 = 829;
 const LEZER_C3 = 844;
+// V847 en V848: het slot van stap C2 (de twee rode ontwerpen van de matrix)
+const SLOT_C2 = [847, 848];
 
 // de 19 oude kaarten: KAARTEN buiten de groep Modulair en zonder de Magneetdoos (27.33, "Namen")
 const OUD = KAARTEN.filter((k) => k.template !== "modulair" && k.template !== "magneetdoos");
@@ -163,7 +165,8 @@ describe("27.33 en 27.34: opbouw, stand 0.9.7, besluiten en G25", () => {
     expect(stand).toContain(`V639–V${besluiten[besluiten.length - 1]}`);
     expect(stand).toContain(`V639–V${LAATSTE_B} komen uit stap B`);
     expect(stand).toContain(`V${LAATSTE_B + 1}–V${LAATSTE_C1} komen uit stap C1 en V${LAATSTE_C1 + 1}–V${LAATSTE_C2} uit stap C2; V${LAATSTE_C2 + 1}–V${LAATSTE_C3} en V${LEZER_C3} uit stap C3`);
-    expect(stand).toContain(`V${LAATSTE_C3 + 1}–V843, V845 en V${besluiten[besluiten.length - 1]} uit stap D`);
+    expect(stand).toContain(`V${LAATSTE_C3 + 1}–V843, V845 en V846 uit stap D`);
+    expect(stand).toContain(`V${SLOT_C2[0]} en V${SLOT_C2[1]} uit het slot van stap C2`);
     expect(stand).toContain("zij zijn voorlopig tot STOP 2");
     expect(heel.split("**Stand 0.9.7**").length).toBe(2);
   });
@@ -194,7 +197,7 @@ describe("27.33 en 27.34: opbouw, stand 0.9.7, besluiten en G25", () => {
         expect(r, `V${n}`).toMatch(/^\| V\d+ \| Stap B; voorlopig[.;]/);
         expect(r.split("|")[2]!, `V${n}: het antwoord`).toMatch(/ (Akkoord|Besloten) bij STOP 1 \((antwoord \d+[ab]|geen eigen vraag)[^()]*\)\. $/);
       } else {
-        const stap = n <= LAATSTE_C1 ? "C1" : n <= LAATSTE_C2 ? "C2" : n <= LAATSTE_C3 || n === LEZER_C3 ? "C3" : "D";
+        const stap = n <= LAATSTE_C1 ? "C1" : n <= LAATSTE_C2 || SLOT_C2.includes(n) ? "C2" : n <= LAATSTE_C3 || n === LEZER_C3 ? "C3" : "D";
         expect(r.startsWith(`| V${n} | Stap ${stap}; voorlopig. `), `V${n}: stap ${stap}`).toBe(true);
         expect(r.split("|")[2]!, `V${n}: nog geen akkoord`).not.toMatch(/Akkoord bij STOP|Besloten bij STOP/);
       }

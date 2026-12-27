@@ -988,8 +988,14 @@ function codeOpZichtbaarStuk(b: Beeld): void {
     // een geest draagt geen code (HS25): het blok van het stuk dat te zien is, met het meeste oppervlak
     const beste = ds.filter(zien).reduce<BeeldDeel | undefined>((a, d) => (!a || (opp.get(d.blok.id) ?? 0) > (opp.get(a.blok.id) ?? 0) ? d : a), undefined);
     if (!beste) continue;
-    for (const d of ds) delete d.code;
-    beste.code = code;
+    // V847: een nieuw deel in dit beeld, niet hetzelfde object wijzigen: twee beelden na elkaar kunnen dezelfde delen
+    // hebben, en het volgende beeld (een andere camera) zette de code dan ook hier op een ander blok
+    const weg = new Set(ds);
+    b.delen = b.delen.map((d) => {
+      if (!weg.has(d)) return d;
+      const { code: _code, ...rest } = d;
+      return d === beste ? { ...rest, code } : rest;
+    });
   }
 }
 
