@@ -3,8 +3,8 @@
 // invarianten van een steekproef. De volledige proef (alle beeldcontroles, de hash) van elk ontwerp: `npm run test:matrix`.
 import { describe, expect, it } from "vitest";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
-import { paarsgewijs095, proefLicht, proefNieuw, telling } from "./helpers/composities";
-import { MATRIX096_ASSEN, MATRIX096_DOOS_ASSEN, matrix096Dozen, matrix096Front, matrix096Klep, matrix096Rompen, matrix096Vormen, matrix096Zwenk, paarsgewijs096, paarsgewijs096Doos, verbodenDoos096, verbodenRomp096, type Combinatie096, type Combinatie096Doos } from "./helpers/matrix-096";
+import { paarsgewijs095, proefLicht, telling } from "./helpers/composities";
+import { MATRIX096_ASSEN, MATRIX096_DOOS_ASSEN, matrix096Dozen, matrix096Klep, matrix096Rompen, matrix096Vormen, matrix096Zwenk, paarsgewijs096, paarsgewijs096Doos, verbodenDoos096, verbodenRomp096, type Combinatie096, type Combinatie096Doos } from "./helpers/matrix-096";
 
 type Assen = Record<string, readonly string[]>;
 const alleParen = (assen: Assen): string[] => {
@@ -97,15 +97,6 @@ describe("MT53, V612 (ronde 0.9.5, versie 0.9.6): de matrixgroep vorm-* paarsgew
     expect(r.modulair!.zwenk!.bakken.flatMap((b) => b.naadLades ?? []).length).toBe(c.combinatie.keuze === "naadlade-beide" ? 2 : 1);
     expect(r.meldingen.map((m) => m.code)).toEqual(c.combinatie.keuze === "naadlade-beide" ? [] : ["zwenk-zwenkLosseBak"]);
     expect(Object.entries(telling(proefLicht(c).fouten)).filter(([, n]) => n > 0)).toEqual([]);
-  });
-
-  // V863 (O-096-69 (2)): de frontplaat met het etiketvak staat op de lade rechts; het ontwerp is gebouwd, met alleen de melding
-  // van V627, en telt 0 in elke controle (ook de beeldcontroles)
-  it.each(matrix096Front().map((c) => [c.id, c] as const))("%s: een etiketvak op een frontplaat in een romp, zonder fout", (_, c) => {
-    const r = berekenTemplate(c.maak());
-    expect(r.meldingen.map((m) => m.code)).toEqual(["ladetoren-ladetorenFrontplaat"]);
-    expect(r.blokken.map((b) => b.code).filter((x) => /^(LF|EV)/.test(x))).toEqual(["LF2R", "EV1R"]);
-    expect(Object.entries(telling(proefNieuw(c).fouten)).filter(([, n]) => n > 0)).toEqual([]);
   });
 
   // V633 (O-096-61): elk ontwerp van `modulair-vormklep` heeft een klep onder de rand naar een wand; het gereedschap

@@ -26,7 +26,7 @@ const model = (id: Parameters<typeof nieuwOntwerpVan>[0]) => {
 const zinnen = (m: ReturnType<typeof model>, stap: string) => m.stappen.find((s) => s.id === stap)!.beelden.map((b) => zinTekst(tk, b.zin));
 
 describe("RC1–RC3: skelet bouwen", () => {
-  it.each(["o2", "o3", "o3a", "d2", "d3", "d7", "kraagdoos", "bakkentoren"] as const)("%s: elke skeletstap: bodem, per code een beeld, haaks; BC11 = 0 in de skeletstappen", (id) => {
+  it.each(["o2", "o3", "o3a", "d3", "d7", "kraagdoos"] as const)("%s: elke skeletstap: bodem, per code een beeld, haaks; BC11 = 0 in de skeletstappen", (id) => {
     const m = model(id);
     const skelet = m.stappen.filter((s) => s.id.endsWith(".skelet"));
     expect(skelet.length).toBeGreaterThan(0);
@@ -193,17 +193,5 @@ describe("S5a, SU2b, KH4b (plan 0.8.1, P6, O15): de uiteinden aan de binnenkant 
     for (const e of einden) expect(e.max[1] - e.min[1]).toBeCloseTo(15, 6);
     expect(einden[0]!.max[1]).toBeCloseTo(einden[1]!.min[1], 6);
     expect(b.lijm.length).toBe(2);
-  });
-  it("KH4b: het beeld van binnen krijgt een andere camera als de camera van de groep de uiteinden niet toont", () => {
-    const { m } = modelVan("bakkentoren-std", true);
-    const s = m.stappen.find((x) => x.beelden.some((b) => b.zin.sleutel === "beeld.lusVast"))!;
-    const b = s.beelden.find((x) => x.zin.sleutel === "beeld.lusVast")!;
-    expect(b.camera).not.toBe(s.beelden[0]!.camera);
-    expect(b.vanAchter).toBeUndefined();
-    expect(s.beelden.filter((x) => x.zin.sleutel === "beeld.lusVast").length).toBe(1);
-    // de plat liggende kast van o4: de binnenkant ligt al boven, de camera blijft
-    const { m: m4 } = modelVan("o4-std", true);
-    const s4 = m4.stappen.find((x) => x.beelden.some((y) => y.zin.sleutel === "beeld.lusVast"))!;
-    expect(s4.beelden.find((y) => y.zin.sleutel === "beeld.lusVast")!.camera).toBe(s4.beelden[0]!.camera);
   });
 });

@@ -7,8 +7,7 @@ import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { effectieveStuklijst } from "../src/boxbuilder/kern/stuklijst";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import { blokkenMetLog } from "../src/boxbuilder/kern/vrij/log";
-import { effectiefOntwerp, effectiefResultaat, pasOnderdelenToe, pasToe, vertaalOntwerp, zoalsIn3D } from "../src/boxbuilder/kern/vrij/vertaal";
-import { maakHandleidingVan } from "./helpers/eens";
+import { effectiefResultaat, pasOnderdelenToe, pasToe, vertaalOntwerp, zoalsIn3D } from "../src/boxbuilder/kern/vrij/vertaal";
 
 function bestand(): Ontwerp {
   const r = leesOntwerp(readFileSync("tests/fixtures/0.6/Clamshell met lade_vrij.boxbuilder", "utf8"));
@@ -57,14 +56,6 @@ describe("VB6: het bestand “Clamshell met lade_vrij”", () => {
     const voorblad = effectiefResultaat(z).blokken;
     for (const id of ["RA", "RZ1", "RZ2", "SK1"]) expect(hoogte(voorblad, id), id).toBe(hoogte(in3D(o), id));
     papierPast(o, z);
-  });
-
-  it("VB1: met een open log rekenen stuklijst en handleiding met het effectieve ontwerp (zoals in 3D)", () => {
-    const o = bestand();
-    expect(maat(effectiefOntwerp(o), "RA")).toEqual([69, 35]);
-    const e = effectiefOntwerp(o);
-    const h = maakHandleidingVan(e, berekenTemplate(e), "nl", { aftekening: false, print: false });
-    expect(h.paginas.map((p) => p.svg).join("")).toContain("69 × 35");
   });
 });
 

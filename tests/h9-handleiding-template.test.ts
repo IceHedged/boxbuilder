@@ -6,7 +6,8 @@ import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templat
 import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
 import { maakHandleidingVan as maakTemplateHandleiding } from "./helpers/eens";
 
-const TEMPLATES: TemplateId[] = ["o1", "o2", "o3", "o4", "o5", "chitsu"];
+// W1 (0.9.7, V906): o1 hier als snelle test; de andere vijf in h9-handleiding-template-w1.zwaar.test.ts
+const TEMPLATES: TemplateId[] = ["o1"];
 
 /** Geschatte tekstkaders (zoals in de test van de handleiding van de kraagdoos). */
 function tekstKaders(svg: string, pagina: { b: number; h: number }) {

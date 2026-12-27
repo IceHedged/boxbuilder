@@ -16,9 +16,8 @@ import type { Punt } from "../src/boxbuilder/kern/uitslag";
 import { papierPaginas, teksten } from "../src/boxbuilder/pdf/handleiding";
 import { breekRegel } from "../src/boxbuilder/teken/aftekentekening";
 import { DETAIL_LETTER, detailvakken, matenIn, opmaakDetailvak, vakIndeling } from "../src/boxbuilder/teken/detailvak";
-import { letterKader } from "../src/boxbuilder/teken/labels";
 import { zinTekst } from "../src/boxbuilder/teken/stapblad";
-import { linialenVrij, velGaten, vouwlijnenVrij } from "../src/boxbuilder/teken/vrijvel";
+import { linialenVrij, velGaten } from "../src/boxbuilder/teken/vrijvel";
 import { breedtePt } from "../src/gedeeld/lettertype/maten";
 import { zonderHerzien } from "./helpers/zonder-herzien";
 import { composities, matrix094VrijeVorm } from "./helpers/composities";
@@ -28,7 +27,8 @@ const tk = teksten("nl");
 const getal = (n: number) => String(Math.round(n * 100) / 100).replace(".", ",");
 const kies = { aftekening: true, print: false } as never;
 
-const KAARTEN = ["zwenkdoos", "ladekastje", "ladetoren", "vrijeVorm", "materiaal", "dekDeurWand", "schrijfdoos"];
+// W1 (0.9.7, V906): twee kaarten hier als snelle test; alle zeven in h27-097-detailvak.zwaar.test.ts
+const KAARTEN = ["ladekastje", "vrijeVorm"];
 interface Kaart { papier: PapierResultaat[]; vellen: { titel: string; svg: string }[]; tekeningen: Aftekening[] }
 const kaarten = new Map<string, Kaart>();
 const maak = (id: string) => composities().find((c) => c.id === id)!.maak();
@@ -70,46 +70,6 @@ const vakkenVan = (a: Aftekening, t = NL) => {
   });
 };
 describe("V728 (H6 R5; O-096-88, PH-095-14, PH-092 (detail)): een detailvak uit de echte omtrek", () => {
-  it("elke schuine snede houdt haar hoek, elk recht stuk blijft recht, en het rasterpunt ligt op de goede plaats", () => {
-    let n = 0;
-    for (const [naam, k] of kaarten)
-      for (const a of k.tekeningen)
-        for (const { vak, d } of vakkenVan(a)) {
-          for (const s of d.stukken) {
-            n++;
-            const [p, q] = s.lijn;
-            const wie = `${naam} ${vak.deel.label} ${vak.punt.x},${vak.punt.y}`;
-            // een recht stuk is precies liggend of staand; een schuin stuk heeft de verhouding van de maat
-            if (Math.abs(s.dx) < 1e-6) expect(q.x - p.x, wie).toBeCloseTo(0, 6);
-            else if (Math.abs(s.dy) < 1e-6) expect(q.y - p.y, wie).toBeCloseTo(0, 6);
-            else expect((q.x - p.x) / (q.y - p.y), wie).toBeCloseTo(s.dx / s.dy, 6);
-            // alles in het venster
-            for (const z of [p, q]) expect(z.x >= d.venster.x && z.x <= d.venster.x + d.venster.b && z.y >= d.venster.y && z.y <= d.venster.y + d.venster.h, wie).toBe(true);
-          }
-          // een punt van de vorm recht boven of naast het rasterpunt ligt daar ook in het vak
-          vak.vormen.flatMap((z) => z.punten).forEach((z, i) => {
-            const geen = d.stukken.filter((s) => !s.hulp).flatMap((s) => s.lijn);
-            if (Math.abs(z.x - vak.punt.x) < 1e-6) expect(geen.some((y) => Math.abs(y.x - d.punt.x) < 1e-6), `punt ${i}`).toBe(true);
-          });
-        }
-    expect(n).toBeGreaterThan(200);
-  });
-
-  it("een schuine snede die aan de vorm vastzit (de hoek van een opening) houdt ook haar hoek; geen teken van een onderbreking bij 5 mm of minder", () => {
-    let schuin = 0;
-    for (const [naam, k] of kaarten)
-      for (const a of k.tekeningen)
-        for (const { vak, d } of vakkenVan(a)) {
-          const punten = vak.vormen.flatMap((z) => z.punten);
-          const vast = vak.deel.sneden.filter((l) => [l.van, l.naar].some((p) => punten.some((q) => Math.hypot(p.x - q.x, p.y - q.y) < 1e-6)) && Math.abs(Math.abs(l.van.x - l.naar.x) - Math.abs(l.van.y - l.naar.y)) < 1e-6);
-          // elke snede van 45° die aan de vorm vastzit, ligt ook in het vak op 45°
-          const op45 = d.omtrek.filter(([p, q]) => Math.abs(p.x - q.x) > 1 && Math.abs(Math.abs(p.x - q.x) - Math.abs(p.y - q.y)) < 1e-6).length;
-          schuin += vast.length;
-          expect(op45, `${naam} ${vak.deel.label} ${vak.punt.x},${vak.punt.y}`).toBeGreaterThanOrEqual(vast.length);
-          for (const s of d.stukken) if (Math.hypot(s.dx, s.dy) <= 5) expect(s.ingekort, `${naam} ${vak.deel.label}: ${s.dx} × ${s.dy}`).toBe(false);
-        }
-    expect(schuin).toBeGreaterThan(0);
-  });
 
   it("PH-095-14: de frontplaat P6 (18 × 18): het punt staat recht boven het eind van de schuine snede", () => {
     const [{ d }] = vakkenVan(vel("ladekastje", "P6").a) as [ReturnType<typeof vakkenVan>[number]];
@@ -119,32 +79,7 @@ describe("V728 (H6 R5; O-096-88, PH-095-14, PH-092 (detail)): een detailvak uit 
     expect(Math.abs(eind.y - d.punt.y)).toBeGreaterThan(5);
   });
 
-  it("geen maat raakt een snijlijn, een andere maat of het kader; elke tekst staat één keer in het vak", () => {
-    let n = 0;
-    for (const [naam, k] of kaarten)
-      for (const a of k.tekeningen)
-        for (const { vak, d, kader } of vakkenVan(a)) {
-          const wie = `${naam} ${vak.deel.label}`;
-          const kaders = d.labels.map((l) => {
-            // (de plaats van het kader, met de breedte van de letter van de PDF)
-            const b = breedtePt(l.tekst, "Libron", DETAIL_LETTER);
-            const v = { ...l.kader, x: l.kader.x + l.kader.b / 2 - b / 2, b };
-            return { x: v.x + 0.05, y: v.y + 0.05, b: v.b - 0.1, h: v.h - 0.1 };
-          });
-          d.labels.forEach((l, i) => {
-            n++;
-            const v = kaders[i]!;
-            expect(v.x > kader.x && v.x + v.b < kader.x + kader.b && v.y > kader.y + 4 && v.y + v.h < kader.y + kader.h - 5, `${wie} ${l.tekst}: buiten het kader`).toBe(true);
-            for (const s of d.stukken) expect(raakt(s.lijn, v), `${wie} ${l.tekst}: door een lijn`).toBe(false);
-            for (const w of kaders.slice(i + 1)) expect(over(v, w), `${wie} ${l.tekst}: door een maat`).toBe(false);
-          });
-          const schuin = d.labels.map((l) => l.tekst).filter((t) => t.includes("×"));
-          expect(new Set(schuin).size, `${wie}: dubbel`).toBe(schuin.length);
-        }
-    expect(n).toBeGreaterThan(150);
-  });
-
-  it.each([["zwenkdoos", 1.5], ["ladetoren", 1.5], ["ladedoos", 4], ["vrijeVorm", 4]] as const)("%s, dikte %s, in nl en en: geen maat op een snijlijn, de omtrek, de velrand of een andere maat", (naam, dikte) => {
+  it.each([["zwenkdoos", 1.5], ["ladedoos", 4], ["vrijeVorm", 4]] as const)("%s, dikte %s, in nl en en: geen maat op een snijlijn, de omtrek, de velrand of een andere maat", (naam, dikte) => {
     const o0 = maak(`modulair-${naam}@standaard`);
     const o = { ...o0, instellingen: { ...o0.instellingen, t: dikte } };
     const gehad = new Set<string>();
@@ -171,17 +106,6 @@ describe("V728 (H6 R5; O-096-88, PH-095-14, PH-092 (detail)): een detailvak uit 
           });
         }
     }
-  });
-
-  it("O-096-88: elk vak heeft een eigen kop; twee vormen op één hoek delen een vak (ladetoren P19: 2 vakken, geen 4)", () => {
-    const { a, svg } = vel("ladetoren", "P19");
-    expect(a.inzetten).toHaveLength(4);
-    expect([...svg.matchAll(/data-detail="([^"]+)"/g)].map((m) => m[1])).toEqual(["202,17", "202,77"]);
-    for (const [naam, k] of kaarten)
-      for (const v of k.vellen) {
-        const koppen = [...v.svg.matchAll(/data-detail="([^"]+)"/g)].map((m) => m[1]);
-        expect(new Set(koppen).size, `${naam} ${v.titel}: ${koppen.join(" ")}`).toBe(koppen.length);
-      }
   });
 
   it("een ovaal (het bedvel van een plateau) krijgt geen maat per stukje van de boog, en geen dubbel getal op de linialen", () => {
@@ -220,14 +144,6 @@ describe("V729 (H5, H6 R1; O-096-96 h, PH-092 (vel), O-096-90): de linialen noem
     expect(svg).toMatch(/fill="#111"[^>]*>24</);
     expect(svg).toMatch(/fill="#111"[^>]*>36</);
   });
-  it("elk vel met één deel noemt breedte en hoogte van het controleblok op de linialen", () => {
-    for (const k of kaarten.values())
-      for (const a of k.tekeningen.filter((x) => x.delen.length === 1)) {
-        const [d, l] = [a.delen[0]!, linialenVrij(a)];
-        expect(l.xLiniaal.at(-1)).toBeCloseTo(d.x + d.breedte, 5);
-        expect(l.yLiniaal.at(-1)).toBeCloseTo(d.y + d.hoogte, 5);
-      }
-  });
   it("een gat in een binnenvel (vrije vorm P6): de vier randen staan op de linialen, en de code staat niet in het gat", () => {
     const { a, svg } = vel("vrijeVorm", "P6");
     const [gat, ...rest] = velGaten(a);
@@ -244,41 +160,6 @@ describe("V729 (H5, H6 R1; O-096-96 h, PH-092 (vel), O-096-90): de linialen noem
   });
 });
 
-describe("V730 (PH-092-7, -12): vouwlijnen, codes en de 8", () => {
-  it("een getal van één cijfer staat rechtop; de andere blijven staand geschreven", () => {
-    const { svg } = vel("dekDeurWand", "P5");
-    const acht = [...svg.matchAll(/<text [^>]*>8</g)].map((m) => m[0]);
-    expect(acht.length).toBeGreaterThan(0);
-    for (const t of acht) expect(t).not.toContain("rotate");
-    expect(/<text [^>]*>97,5</.exec(svg)![0]).toContain("rotate");
-  });
-  it("de code van een deel ligt niet op een vouwlijn", () => {
-    let n = 0;
-    for (const [naam, k] of kaarten)
-      k.tekeningen.forEach((a, i) => {
-        if (a.delen.length !== 1) return;
-        const { svg } = k.vellen[i]!;
-        const label = a.delen[0]!.label;
-        const m = new RegExp(`<text x="([\\d.]+)" y="([\\d.]+)"[^>]*font-size="([\\d.]+)"[^>]*>${label}<`).exec(svg);
-        if (!m) return;
-        const v = letterKader(+m[1]!, +m[2]!, label, +m[3]!, true, false);
-        const vouw = [...svg.matchAll(/<(?:path d="M|line x1=")([\d.]+)(?: |" y1=")([\d.]+)(?: L|" x2=")([\d.]+)(?: |" y2=")([\d.]+)"[^>]*stroke-dasharray/g)].filter((q) => +q[1]! < 204);
-        for (const q of vouw) {
-          n++;
-          expect(raakt([{ x: +q[1]!, y: +q[2]! }, { x: +q[3]!, y: +q[4]! }], v), `${naam} ${label}`).toBe(false);
-        }
-      });
-    expect(n).toBeGreaterThan(100);
-  });
-  it("waar 'na drogen snijden' op een vouwlijn ligt, vervalt daar alleen de vouwlijn (materiaal P5)", () => {
-    const l = (x0: number, y0: number, x1: number, y1: number) => ({ van: { x: x0, y: y0 }, naar: { x: x1, y: y1 } });
-    expect(vouwlijnenVrij({ vouwlijnen: [l(0, 10, 100, 10)], naDrogenSnijden: [l(60, 10, 30, 10), l(30, 10, 30, 40)] })).toEqual([l(0, 10, 30, 10), l(60, 10, 100, 10)]);
-    const d = vel("materiaal", "P5").a.delen[0]!;
-    const lengte = (z: { van: Punt; naar: Punt }[]) => z.reduce((s, q) => s + Math.hypot(q.naar.x - q.van.x, q.naar.y - q.van.y), 0);
-    expect(lengte(d.vouwlijnen) - lengte(vouwlijnenVrij(d))).toBeCloseTo(110.5, 6);
-  });
-});
-
 describe("V731 (H6 R8; O-096-36): het controleblok blijft op de pagina", () => {
   it("een lange regel breekt af op een spatie en past in 80 mm", () => {
     const regel = tk.t("afteken.gedeeldeSnee", { as: "y", waarde: "87,5", delen: Array.from({ length: 24 }, (_, i) => `P${i + 1}`).join(", ") });
@@ -288,19 +169,10 @@ describe("V731 (H6 R8; O-096-36): het controleblok blijft op de pagina", () => {
     expect(r.join(" ")).toBe(regel);
     r.forEach((z, i) => expect(breedtePt(z, "Libron-Bold", 2.3)).toBeLessThanOrEqual(i ? 78 : 80));
   });
-  it("geen tekst rechts van het vel loopt buiten de marge", () => {
-    for (const [naam, k] of kaarten)
-      for (const v of k.vellen)
-        for (const m of v.svg.matchAll(/<text x="([\d.]+)" y="[\d.]+" font-family="sans-serif" ([^>]*)>([^<]*)</g)) {
-          if (+m[1]! < 208 || /text-anchor/.test(m[2]!)) continue;
-          const letter = Number([...m[2]!.matchAll(/font-size="([\d.]+)"/g)].at(-1)?.[1] ?? 2.3);
-          expect(+m[1]! + breedtePt(m[3]!, m[2]!.includes("bold") ? "Libron-Bold" : "Libron", letter), `${naam}: ${m[3]}`).toBeLessThanOrEqual(291);
-        }
-  });
 });
 
 describe("V732 (BK2; PH-095-8): de hoeken die het beeld na het plakken knipt, staan zo op het vel", () => {
-  it.each(["zwenkdoos", "ladekastje", "ladetoren", "schrijfdoos"])("%s: precies de vellen met het beeld 'Knip de hoeken af'", (naam) => {
+  it.each(["ladekastje"])("%s: precies de vellen met het beeld 'Knip de hoeken af'", (naam) => {
     const o = maak(`modulair-${naam}@standaard`);
     const m = maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model;
     const k = kaarten.get(naam)!;
@@ -327,11 +199,6 @@ describe("V732 (BK2; PH-095-8): de hoeken die het beeld na het plakken knipt, st
 });
 
 describe("V733 (H1.1; O-096-90): de kop van een vel zonder velmaat", () => {
-  it("noemt 'ten minste'; het controleblok noemt de maat van het deel", () => {
-    const { titel, svg } = vel("ladetoren", "P9");
-    expect(titel).toContain("uit een vel van ten minste 98 × 165 mm");
-    expect(svg).toContain(">97,5 × 165<");
-  });
   it("een kaart zonder herziening houdt haar kop (o1 staat sinds stap C2 in de lijst)", () => {
     const o = maak("o1@standaard");
     const titel = () => papierPaginas(berekenPapier(o, berekenTemplate(o)), tk, kies, false, herzien(o)).inhoud[0]!.titel;

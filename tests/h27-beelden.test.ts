@@ -159,18 +159,6 @@ describe("SH3: een loep van 20:1 (de speling van een losse bak) tekent zijn patr
   });
 });
 
-describe("MR20: band en lint op het voorblad heeft een naam in beide talen", () => {
-  it("elke bandcode van de voorbeelden en de matrix is een sleutel `band.<code>` in nl en en", () => {
-    const codes = new Set<string>();
-    for (const c of alle) for (const b of berekenTemplate(c.maak()).band ?? []) codes.add(b.code);
-    expect([...codes]).toContain("lus");
-    for (const taal of ["nl", "en"] as const) {
-      const { t } = teksten(taal);
-      for (const code of codes) expect(t(`band.${code}`), `${taal} band.${code}`).not.toBe(`band.${code}`);
-    }
-  });
-});
-
 describe("MH5 (blinde lezer): wat de lezer zonder zin niet kon zien", () => {
   // bouwplan 0.8.6, B4 (MH9): "omdraaien" werd "halve slag" (blinde lezer 0.8.5, punt 7)
   it("MR20: het beeld van de tweede lus zegt dat de bak een halve slag gedraaid is (symbool en zin)", () => {

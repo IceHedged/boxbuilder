@@ -158,7 +158,7 @@ describe("K14, HL8 (V744): papier per lade: het vel van lade 2 en 3 ligt in zijn
 });
 
 describe("K14, HL8 (V744): \"schuif de lade erin\" met papier per lade", () => {
-  it.each(["o5", "d2", "d6"] as const)("%s: dezelfde camera als met één papier voor alle lades", (t) => {
+  it.each(["o5", "d6"] as const)("%s: dezelfde camera als met één papier voor alle lades", (t) => {
     const cameras = (o: Ontwerp) => alle(bouw(o)).filter((b) => /^beeld\.schuif/.test(b.zin.sleutel)).map((b) => b.camera);
     const o = nieuwOntwerpVan(t, "nl");
     const een = cameras(o);

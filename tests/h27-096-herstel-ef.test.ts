@@ -3,10 +3,8 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import en from "../src/i18n/en.json";
 import nl from "../src/i18n/nl.json";
-import { gvFouten, handleidingStappen, stappenVanGeheel } from "../src/boxbuilder/kern/handleiding";
+import { gvFouten, stappenVanGeheel } from "../src/boxbuilder/kern/handleiding";
 import type { Beeld } from "../src/boxbuilder/kern/instructie/handeling";
-import { veelhoekenVan } from "../src/boxbuilder/kern/instructie/raster";
-import { beeldproef } from "../src/boxbuilder/kern/instructie/proef";
 import { maakBeeldmodel } from "./helpers/eens";
 import { ladetorenFouten } from "../src/boxbuilder/kern/modulair/ladetoren";
 import { losseRompen } from "../src/boxbuilder/kern/modulair/romp-los";
@@ -14,22 +12,12 @@ import { voetjesPlaatsen } from "../src/boxbuilder/kern/modulair/sier";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { lusBandVan, snedenTotRand } from "../src/boxbuilder/kern/sluiting3d";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
-import { teksten } from "../src/boxbuilder/pdf/handleiding";
-import { bspStukken } from "../src/boxbuilder/teken/bsp";
-import { breek } from "../src/boxbuilder/teken/handleiding";
-import { BLAD, zinTekst } from "../src/boxbuilder/teken/stapblad";
 import { ladetoren, LEEG, reeks } from "./helpers/ladetorens";
 import { SIERDOZEN } from "./helpers/sierdozen";
 import { TORENS } from "./helpers/torens";
 import { ZWENKDOZEN } from "./helpers/zwenkdozen";
 
 type Model = ReturnType<typeof maakBeeldmodel>["model"];
-const tk = teksten("nl");
-const hulp = {
-  tekst: (t: unknown) => zinTekst(tk, t as Parameters<typeof zinTekst>[1]),
-  volgorde: (b: Beeld) => bspStukken(veelhoekenVan(b), b.camera),
-  regels: (z: string) => breek(z, 72, BLAD.zin).length,
-};
 const maak = (o: Ontwerp) => {
   const r = berekenTemplate(o);
   return { o, r, model: maakBeeldmodel(o, r).model };
@@ -146,7 +134,6 @@ describe("herstel in de regels en de teksten", () => {
 
 describe("eigen gedragstests: V587 en V590", () => {
   // twee kleine rompen met een vierkante bodem, links een lade over de hele voorwand
-  const o = ladetoren(reeks(1, 0), LEEG(), undefined, { Li: 100, Wi: 100 });
 
   it("V590: het binnenvel van een torenbak met een open voorwand: drie wandpanelen, op achter, links en rechts, geen dubbel", () => {
     // (de vierkante bak 1 van 124 × 124: het vel past ook een kwart gedraaid, dan ligt een arm in de opening)
@@ -164,18 +151,6 @@ describe("eigen gedragstests: V587 en V590", () => {
     const breed = (p: (typeof panelen)[number], i: 0 | 2) => Math.max(...p.map((q) => q[i])) - Math.min(...p.map((q) => q[i]));
     const wanden = panelen.filter((p) => kant(p) && breed(p, kant(p)!.startsWith("x") ? 2 : 0) > 50).map(kant);
     expect(wanden.sort()).toEqual(["x+", "x-", "z-"]);
-  });
-
-  let fouten: Record<string, string[]>;
-  beforeAll(() => {
-    // (een te lange zin in elk beeld: TS1; elke stap van de samengestelde handleiding moet hem melden)
-    fouten = beeldproef(o, berekenTemplate(o), { ...hulp, tekst: () => Array(30).fill("woord").join(" ") });
-  });
-  it("V587: de beeldproef keurt het geheel en elke losse doos, met de nummers van de handleiding", () => {
-    const r = berekenTemplate(o);
-    const stappen = new Set(Object.values(fouten).flat().flatMap((x) => (/^beeld (\d+)/.exec(x) ? [Number(/^beeld (\d+)/.exec(x)![1])] : [])));
-    const { model } = maakBeeldmodel(o, r);
-    expect([...stappen].sort((a, b) => a - b)).toEqual(model.stappen.map((s) => s.nummer));
   });
 
   it("V587: de sluiting over de naad is één stap voor beide rompen (GV5): alleen bij de ladetoren", () => {

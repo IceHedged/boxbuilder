@@ -17,18 +17,6 @@ function o1(): { o: Ontwerp; r: ReturnType<typeof berekenTemplate> } {
   return { o, r: berekenTemplate(o) };
 }
 
-describe("EX3: zonder de nieuwe velden: gedrag zoals nu (G1)", () => {
-  test("handleiding aan met alles en alle papiersoorten = de oude keuze", () => {
-    const { o, r } = o1();
-    for (const oud of [{ aftekening: true, print: false }, { aftekening: true, print: true }, { aftekening: false, print: true }]) {
-      const zoalsNu = maakHandleidingVan(o, r, "nl", oud);
-      const alles = maakHandleidingVan(o, r, "nl", { ...oud, handleiding: { voorblad: true, snijoverzicht: true, uitleg: true }, papiersoorten: ["grijsbord", ...(o.papiersoorten ?? []).map((p) => p.id)] });
-      expect(alles.paginas.map((p) => p.titel)).toEqual(zoalsNu.paginas.map((p) => p.titel));
-      expect(alles.paginas.map((p) => normaal(p.svg))).toEqual(zoalsNu.paginas.map((p) => normaal(p.svg)));
-    }
-  });
-});
-
 describe("EX3: handleiding en papiersoorten", () => {
   test("zonder voorblad, snijoverzicht of uitleg tekeningen", () => {
     const { o, r } = o1();

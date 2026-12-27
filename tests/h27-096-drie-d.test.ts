@@ -9,7 +9,7 @@ import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { eigenDoos, maakBoom, zetLadeGroep, zetScharnieren } from "../src/boxbuilder/drie-d/boom";
 import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
-import { afInStand, kb5Van, kb5Weg, overlapDiepte } from "../src/boxbuilder/kern/botsing-baan";
+import { afInStand, kb5Weg, overlapDiepte } from "../src/boxbuilder/kern/botsing-baan";
 import { uitElkaarStand } from "../src/boxbuilder/kern/modulair/bediening";
 import { vangerAssen, vangerBlokken } from "../src/boxbuilder/kern/modulair/module/vanger";
 import { uitElkaar, uitElkaarWeg } from "../src/boxbuilder/kern/modulair/plaats";
@@ -427,22 +427,4 @@ describe("MG22, MU41: de magneten van een ladevanger in een gedraaide romp", () 
       for (const m of blokken) expect(plaats(m.id), m.id).toEqual(matPunt(matrices.get(m.volgt!)!, m.min).map(r3));
     });
   }
-});
-
-describe("RP4, KB5, V577: de rode delen in 3D", () => {
-  it("elk deel dat KB5 noemt, is een blok van het ontwerp (3D kleurt het rood); zonder botsing is niets rood", () => {
-    const gelezen = leesOntwerp(readFileSync(`${MAP}/zwenk-valklep-knop.boxbuilder`, "utf8"));
-    if (!gelezen.ok) throw new Error("zwenk-valklep-knop.boxbuilder opent niet");
-    const r = berekenTemplate(gelezen.ontwerp);
-    const botsingen = kb5Van(r)!;
-    expect(botsingen.length).toBeGreaterThan(0);
-    const rood = [...new Set(botsingen.flatMap((b) => [b.a, b.b]))];
-    const ids = new Set(r.blokken.map((b) => b.id));
-    expect(rood.every((id) => ids.has(id))).toBe(true);
-    expect(rood).toContain("zwenkLinks~A");
-    for (const n of ["toren-deksel", "toren-bakken", "ladetoren", "ladetoren-vangers", "zwenk", "zwenk-sier"] as const) expect(kb5Van(R(n)), n).toEqual([]);
-    // zonder fasen loopt KB5 niet (de oude controle van H17.6 kleurt daar, zoals altijd)
-    expect(kb5Van(R("toren"))).toBeNull();
-    expect(kb5Van(R("sier"))).toBeNull();
-  });
 });

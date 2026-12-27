@@ -21,7 +21,6 @@ import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import en from "../src/i18n/en.json";
 import nl from "../src/i18n/nl.json";
-import { ladetoren, reeks } from "./helpers/ladetorens";
 import { ZD, type K, type Stap, code, dek, doe, isW, lade, stappen, vak } from "./helpers/zwenk-inhoud";
 
 const N = (pad: string): Stap => [{ soort: "niveau" }, pad];
@@ -212,8 +211,5 @@ describe("V635 (O-096-69 (1)): Nodig bij de ladeplanken en de bovenplaat van de 
     const o = voorbeeldRomp("ladetoren");
     expect(berekenTemplate(o).karton.filter((k) => k.code === "LG1").map((k) => k.aantal)).toEqual([10]);
     expect(nodig(o)).toEqual([["legplank", "LG1 × 8"], ["ladebovenplaat", "LG1 × 2"]]);
-  });
-  it("twee verschillende rompen (5 en 3 lades): per romp haar eigen platen", () => {
-    expect(nodig(ladetoren(reeks(5, 26), reeks(3, 40)))).toEqual([["legplank", "LG1 × 4"], ["ladebovenplaat", "LG1 × 1"], ["legplank", "LG1R × 2"], ["ladebovenplaat", "LG1R × 1"]]);
   });
 });

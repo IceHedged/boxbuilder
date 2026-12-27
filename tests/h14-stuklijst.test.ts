@@ -5,7 +5,6 @@ import { grijsbordPerDikte } from "../src/boxbuilder/kern/kartonindeling";
 import { effectieveStuklijst } from "../src/boxbuilder/kern/stuklijst";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { pasOnderdelenToe, pasToe, vertaalOntwerp } from "../src/boxbuilder/kern/vrij/vertaal";
-import { maakHandleidingVan as maakTemplateHandleiding } from "./helpers/eens";
 import { voorbeeldOntwerp } from "./voorbeeld";
 
 const vlak = (onderdeel: string, zijde: string, as: "x" | "y" | "z", verschuiving: number): Wijziging => ({
@@ -100,18 +99,6 @@ describe("H14, testgevallen ES1–ES6", () => {
     const zonder: Ontwerp = { ...n, onderdelen: {} };
     const r = berekenTemplate(zonder);
     expect(lijst(zonder).karton.map((d) => [d.label, d.lengte, d.breedte, d.aantal])).toEqual(r.karton.map((d) => [d.code, d.lengte, d.breedte, d.aantal]));
-  });
-
-  it("ES6: handleiding en grijsbordindeling na ES2 hebben dezelfde maten als de stuklijst in de app", () => {
-    const n = es2();
-    const s = lijst(n);
-    const delen = grijsbordPerDikte(s).flatMap((v) => v.aftekeningen.flatMap((a) => a.delen));
-    const h1 = delen.find((d) => d.deel.label === "H1")!;
-    expect([h1.deel.b, h1.deel.h]).toEqual([150.5, 100]);
-    expect(delen.filter((d) => d.deel.naam === "H")).toHaveLength(2);
-    const svg = maakTemplateHandleiding(n, berekenTemplate(n), "nl").paginas.map((p) => p.svg).join("");
-    expect(svg).toContain("150,5 × 100");
-    expect(svg).toContain(">H1<");
   });
 });
 

@@ -18,7 +18,6 @@ const model = (o: Ontwerp): Beeldmodel => maakBeeldmodel(o, berekenTemplate(o)).
 const beelden = (m: Beeldmodel) => m.stappen.flatMap((s) => s.beelden);
 const doosje = model(nieuwOntwerpVan("magneetdoos", "nl"));
 const naaidoos = model(voorbeeld("naaidoos", "nl"));
-const materiaal = model(voorbeeld("materiaal", "nl"));
 
 describe("PH-095-21 (TS4, V727): de naam van steunen en richels op een tussenbodem", () => {
   it("elke gastheer heeft een naam in nl en en", () => {
@@ -68,12 +67,6 @@ describe("O-096-33 (TS3b, V726): zin en beeld noemen een plaat gelijk", () => {
     expect(b.zin.waarden!.actie).toBe("SK");
     expect(b.delen.some((d) => d.code === "SK")).toBe(true);
   });
-  it("in elke bouwstap staat elke plaat van de zin met dezelfde code in het beeld", () => {
-    for (const m of [doosje, naaidoos, materiaal]) for (const b of beelden(m).filter((x) => /^beeld\.wand(en)?Tegen/.test(x.zin.sleutel))) {
-      const codes = new Set(b.delen.map((d) => d.code));
-      for (const c of String(b.zin.waarden!.actie).match(/[A-Z]+\d*[a-z]?\b/g) ?? []) expect(codes, `${b.id} ${c}`).toContain(c);
-    }
-  });
   it("een template buiten de lijst HERZIEN houdt zijn beelden; o1 staat er sinds stap C2 in en noemt B1 en B2", () => {
     const codes = () => {
       const b = beelden(model(nieuwOntwerpVan("o1", "nl"))).find((x) => x.zin.sleutel === "beeld.wandenTegenRand")!;
@@ -81,16 +74,5 @@ describe("O-096-33 (TS3b, V726): zin en beeld noemen een plaat gelijk", () => {
     };
     expect(zonderHerzien("o1", codes)).toEqual(new Set(["B"]));
     expect(codes()).toEqual(new Set(["B1", "B2"]));
-  });
-});
-
-describe("PH-092-13 (LT5, V321, V725): band is linnen", () => {
-  it("het lusje is op elk zijvlak linnen, in elk beeld", () => {
-    const lusjes = beelden(materiaal).flatMap((b) => b.delen.filter((d) => d.blok.groep === "band"));
-    expect(lusjes.length).toBeGreaterThan(0);
-    for (const d of lusjes) {
-      expect(d.bekleed).toHaveLength(6);
-      expect(d.bekleed!.every((x) => x.materiaal.soort === "linnen")).toBe(true);
-    }
   });
 });

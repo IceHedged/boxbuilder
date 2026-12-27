@@ -9,7 +9,6 @@ import { effectieveStuklijst } from "../src/boxbuilder/kern/stuklijst";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import type { Punt } from "../src/boxbuilder/kern/uitslag";
 import { grijsbordPaginas, papierPaginas, teksten } from "../src/boxbuilder/pdf/handleiding";
-import { afbreekBreedte } from "../src/boxbuilder/teken/vrijvel";
 import { breedtePt } from "../src/gedeeld/lettertype/maten";
 import { composities, matrix092Materiaal, matrix093Duim } from "./helpers/composities";
 import { matrix096Vormen } from "./helpers/matrix-096";
@@ -70,7 +69,6 @@ const raakt = (l: Lijn, v: Vak): boolean => {
 const over = (a: Vak, b: Vak) => a.x < b.x + b.b && b.x < a.x + a.b && a.y < b.y + b.h && b.y < a.y + a.h;
 
 // drie ontwerpen uit de matrix, gevonden door de nakijker
-const MATRIX = ["modulair-vorm-035@klein", "modulair-ddw-duim-rechts@standaard", "modulair-mat-093@groot"];
 const matrix = () => [...matrix096Vormen(), ...matrix093Duim(), ...matrix092Materiaal()];
 const vellen = new Map<string, { karton: Vel[]; papier: Vel[] }>();
 function van(kaart: string) {
@@ -107,8 +105,9 @@ function botsingen(v: Vel): string[] {
   return uit;
 }
 
-const KAARTEN = ["zwenkdoos", "ladetoren", "ladekastje", "vrijeVorm", "dekDeurWand", "magneetPen", "luikjes", "venster"];
-beforeAll(() => [...KAARTEN, ...MATRIX].forEach(van), 60000);
+// W1 (0.9.7, V906): twee kaarten hier als snelle test; de andere en de proef over alle kaarten in h27-097-snijvel.zwaar.test.ts
+const KAARTEN = ["ladekastje", "vrijeVorm"];
+beforeAll(() => KAARTEN.forEach(van), 60000);
 
 describe("0.9.7 stap C1, T2: namen en maten op het snijvel", () => {
   it.each(KAARTEN)("%s: geen naam of maat over een lijn, een maat, een naam of een verwijslijn, op elk vel", (kaart) => {
@@ -126,47 +125,6 @@ describe("0.9.7 stap C1, T2: namen en maten op het snijvel", () => {
     expect(v.maatlijnen.filter((l) => raakt(l, ruim))).toEqual([]);
   });
 
-  it("V704 (O-096-86, O-093-16 b): de naam van een strook van 15 staat in de strook, niet over een snijlijn", () => {
-    const v = met(van("zwenkdoos").karton, "ZA9");
-    for (const code of ["ZA7", "ZA8", "ZA9", "ZA10", "ZA11", "ZA12"]) expect(v.teksten.filter((t) => t.soort === "naam" && t.t === code)).toHaveLength(1);
-    expect(v.leiders).toEqual([]);
-  });
-
-  it("V704: de breedte van een naam komt uit de letter van de PDF: ZA11 is te breed voor een strook van 15 en staat gedraaid", () => {
-    const v = met(van("modulair-vorm-035@klein").karton, "ZA11");
-    for (const code of ["ZA11", "ZA12", "ZA13", "ZA14", "ZA15", "ZA16", "ZA17", "ZA18"]) expect(v.teksten.find((t) => t.soort === "naam" && t.t === code)!.staand).toBe(true);
-    expect(botsingen(v)).toEqual([]);
-  });
-
-  it("V704, V705: de naam van een geleider van 5 ligt niet op de maat van zijn uiteinde", () => {
-    const v = met(van("modulair-ddw-duim-rechts@standaard").karton, "GE1a");
-    expect(maten(v, "5")).toHaveLength(1);
-    const naam = v.teksten.find((t) => t.t === "GE1a")!;
-    expect(over(naam.vak, maten(v, "5")[0]!.vak)).toBe(false);
-  });
-
-  it("V705: de maat van de rand van een uitsparing staat in de uitsparing, zonder lijn die over de snijlijn loopt", () => {
-    const v = met(van("modulair-mat-093@groot").karton, "WU1");
-    expect(maten(v, "98,5")).toHaveLength(1);
-    expect(v.leiders).toEqual([]);
-    expect(botsingen(v)).toEqual([]);
-  });
-
-  it("V705 (O-096-86): een strook krijgt haar breedte (15), en haar lengte staat niet aan beide kanten", () => {
-    const v = met(van("zwenkdoos").karton, "ZA9");
-    // zes stroken van 85,5 × 15
-    expect(maten(v, "15")).toHaveLength(6);
-    // twee staand en vier liggend tegen elkaar: de lengte staat bij elke strook of op de snee die zij deelt, nooit tweemaal bij één strook
-    expect(maten(v, "85,5").length).toBeGreaterThanOrEqual(3);
-    expect(maten(v, "85,5").length).toBeLessThanOrEqual(6);
-  });
-
-  it("V705 (O-096-96 g): een maat op een snee van twee delen staat één keer (ladetoren, 94 tussen LB1e en LB1f)", () => {
-    const v = met(van("ladetoren").karton, "LB1e");
-    expect(v.teksten.some((t) => t.t === "LB1f")).toBe(true);
-    expect(maten(v, "94")).toHaveLength(1);
-  });
-
   it("V706 (PH-095-13, O-092-9, O-093-3): de maten van een halve maan staan vrij, elk één keer", () => {
     const v = met(van("ladekastje").karton, "MB1a");
     const n = v.teksten.filter((t) => t.soort === "naam" && /^MB1/.test(t.t)).length;
@@ -175,43 +133,5 @@ describe("0.9.7 stap C1, T2: namen en maten op het snijvel", () => {
     expect(opening.map((t) => t.t).sort()).toEqual([...Array(n).fill("20 × 10"), ...Array(n).fill("22,25"), ...Array(n).fill("32,5")]);
     // de rand links van de boog (22,25) heeft haar maat al van de maatlijn
     expect(maten(v, "22,25")).toEqual([]);
-  });
-
-  it("V707 (O-096-96 n): de getallen van een liniaal staan 1,5 mm uit elkaar", () => {
-    for (const v of van("zwenkdoos").karton) {
-      // de liniaal bovenaan: staande getallen
-      const boven = v.teksten.filter((t) => t.soort === "liniaal" && t.staand).sort((a, b) => a.x - b.x);
-      for (const [i, t] of boven.slice(1).entries()) expect(t.x - boven[i]!.x - t.letter * 1.05).toBeGreaterThanOrEqual(1.5 - 1e-3);
-    }
-  });
-
-  it("V708 (O-096-84): het linnen van de ladetoren (1000 × 50) breekt af na het laatste deel en is ruim anderhalf keer zo groot", () => {
-    const v = van("ladetoren").papier.find((x) => x.titel.includes("1000 × 50"))!;
-    expect(v.vel.velrand).toContain('data-velrand="afgebroken"');
-    const linnen = v.svg.match(/<path d="M[^"]+Z" fill="none" stroke="#1d4e89"/g)!;
-    expect(linnen).toHaveLength(4);
-    // het laatste deel eindigt op 524; het vel is getekend tot 534
-    const rechts = Math.max(...v.snij.flat().map((p) => p.x)) - 28;
-    const schaal = rechts / 524;
-    expect(v.vel.breedte / schaal).toBeCloseTo(534, 0);
-    // het hele vel van 1000 zou op dezelfde breedte passen
-    expect(schaal / (v.vel.breedte / 1000)).toBeGreaterThan(1.5);
-    // de velrand heeft links, boven en onder, maar niet rechts een lijn
-    expect(v.vel.velrand.match(/L/g)).toHaveLength(3);
-  });
-
-  it("V708: alleen linnen breekt af, en een vel waar het niets oplevert blijft heel", () => {
-    for (const kaart of KAARTEN) {
-      const { karton, papier } = van(kaart);
-      expect(karton.filter((v) => v.svg.includes("afgebroken"))).toEqual([]);
-      expect(papier.filter((v) => v.svg.includes("afgebroken")).every((v) => v.titel.startsWith("Linnen"))).toBe(true);
-    }
-    const vlak = { x: 28, y: 42, b: 170, h: 154 };
-    const breekt = (breedte: number, tot: number) => afbreekBreedte({ vel: { breedte, hoogte: 50 }, delen: [{ x: 0, breedte: tot }] } as never, vlak);
-    expect(breekt(1000, 524)).toBe(534);
-    // 1000 / 814 is minder dan 1,25: het hele vel
-    expect(breekt(1000, 804)).toBeNull();
-    // nooit groter dan 1:1: bij een kort deel 170 mm vel in het tekenvlak van 170
-    expect(breekt(1000, 60)).toBe(170);
   });
 });

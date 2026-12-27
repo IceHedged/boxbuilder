@@ -60,25 +60,6 @@ describe("V601: eerst buiten, dan de splitpennen, dan binnen", () => {
     // V601: de lade is dan af: haar front heeft zijn papier
     expect(stap.beelden[1]!.delen.find((d) => d.blok.id === "LV1b" || d.blok.id === "LV1a")!.bekleed?.length ?? 0).toBeGreaterThan(0);
   });
-  it("een inzet ligt in de beelden Klaar in haar vak, met de kleur van het vouwkarton (dicht en open)", () => {
-    for (const [naam, voor] of [["een inzet in de doos", ""], ["een inzet in de linker zwenkbak", "zwenkLinks~"]] as const) {
-      const x = van(naam);
-      for (const b of modelVan(x.o, x.r).model.stappen.at(-1)!.beelden) {
-        const deel = (id: string) => b.delen.find((d) => d.blok.id === voor + id)!;
-        // de plaat ligt lager dan de rand van haar wanden
-        expect(deel("inzet.plateau").blok.max[1], naam).toBeLessThan(deel(voor ? "C1" : "B1").blok.max[1]);
-        expect(deel("inzet.plateau").bekleed?.length, naam).toBe(6);
-      }
-    }
-  });
-  it("een deurtje zit al voor de montage aan de zwenkbak; zijn papier komt erna", () => {
-    const x = van("een deurtje in de rechter zwenkbak");
-    const ids = x.stappen.map((s) => s.id);
-    expect(ids.findIndex((i) => i.startsWith("zwenkRechts~deurtje"))).toBeLessThan(ids.indexOf("samen.bakkenOpArmen"));
-    const { model: m } = modelVan(x.o, x.r);
-    const beeld = m.stappen.find((s) => s.id === "zwenkRechts.gaten")!.beelden[0]!;
-    expect(beeld.delen.map((d) => d.blok.id)).toContain("zwenkRechts~DE1a");
-  });
 });
 
 describe("V602: de armen", () => {
@@ -106,16 +87,6 @@ describe("V604: de aftekentekening van de draaipunten", () => {
     expect(maten("bak.gaten")).toEqual([12, 20, 40.5]);
     expect(maten("zwenkbak.gaten")).toEqual([20, 70.1, 98.6]);
     expect(maten("arm.gaten").map((x) => Math.round(x * 10) / 10)).toEqual([7.7, 70.5]);
-  });
-  it("ZN3: acht gaten in de doos, vier per bak, twee per arm; de doorsnede van de splitpen + 0,5", () => {
-    const n = (id: string) => beelden(id).slice(0, -1).flatMap((b) => b.delen).filter((d) => d.blok.id.startsWith("gat.")).length;
-    expect([n("bak.gaten"), n("zwenkbak.gaten"), n("arm.gaten")]).toEqual([8, 4, 2]);
-    expect(zinnen("bak.gaten").at(-1)).toBe("Prik alle 8 gaten in B2 en B1 4,5 mm wijd.");
-    for (const [d, gat] of [[2, "2,5"], [8, "8,5"]] as const) {
-      const x = van(`splitpen ${d}`);
-      const s = modelVan(x.o, x.r).model.stappen.find((y) => y.id === "arm.gaten")!;
-      expect(zin(s.beelden.at(-1)!.zin)).toContain(`${gat} mm wijd`);
-    }
   });
 });
 

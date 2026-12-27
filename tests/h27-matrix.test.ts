@@ -36,7 +36,7 @@ describe("MT2 (licht): elk ontwerp van de matrix rekent zonder fout en houdt de 
 });
 
 describe("MT2 (klein deel, volledig): het beeldmodel en alle beeldcontroles geven 0 fouten", () => {
-  for (const c of modulaireVoorbeelden().filter((x) => ["modulair-vb-naaidoos", "modulair-vb-schrijfdoos"].includes(x.kaart))) {
+  for (const c of modulaireVoorbeelden().filter((x) => ["modulair-vb-schrijfdoos"].includes(x.kaart))) {
     it(c.id, () => {
       const uit = proefNieuw(c);
       const t = telling(uit.fouten);

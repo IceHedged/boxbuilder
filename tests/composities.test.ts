@@ -62,7 +62,7 @@ describe("stap D: berekenTemplate en de invarianten op de hele matrix (D3, licht
 
 describe("stap D: de volledige proef op een vaste steekproef (D3)", () => {
   // de vaste steekproef van fase 1 komt uit de 19 kaarten; de kaarten van 0.8.5 hebben hun eigen kleine deel (MT2)
-  for (const c of steekproef(alle.filter((x) => !TEMPLATES_085.includes(x.maak().template)), 3)) {
+  for (const c of steekproef(alle.filter((x) => !TEMPLATES_085.includes(x.maak().template)), 3).filter((x) => x.id !== "o4@groot")) { // W1 (0.9.7, V906): o4@groot in composities-w1.zwaar.test.ts
     it(c.id, () => {
       // HZ1 (0.9.7, stap C2): een template in de lijst HERZIEN heeft de maat van een modulaire doos: "telt" = 0
       if (HERZIEN.includes(c.maak().template)) {

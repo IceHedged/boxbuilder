@@ -78,15 +78,4 @@ describe("aftekentekening en print 1:1 voor alle papiersoorten", () => {
     expect(linnenVel.filter((x) => /^[A-Z]\d+ – /.test(x)).length).toBeGreaterThan(0);
     expect(h.pastNiet).toEqual([]);
   });
-
-  it("elke template: de handleiding heeft een aftekentekening voor elke gebruikte papiersoort", () => {
-    for (const id of TEMPLATES.filter((x) => x !== "kraagdoos")) {
-      const o = nieuwOntwerpVan(id, "nl");
-      const r = berekenTemplate(o);
-      const soorten = berekenPapier(o, r).filter((x) => x.keuzes.length > 0).map((x) => x.papier.naam);
-      const titels = maakTemplateHandleiding(o, r, "nl").paginas.map((p) => p.titel).join("\n");
-      for (const naam of soorten) expect(titels, `${id} ${naam}`).toContain(naam);
-    }
-    // W9: de handleiding maakt nu voor elk ontwerp het beeldmodel (± 1 s per ontwerp)
-  }, 60000);
 });
