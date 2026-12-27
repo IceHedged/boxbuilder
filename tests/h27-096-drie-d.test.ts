@@ -272,16 +272,15 @@ describe("MU9, V577: Uit elkaar bij meer rompen", () => {
     });
   }
 
-  it("bekend, voor de gebruiker (O-096-16): een losse bak in een vak van de doos tegen de linker- of de rechterwand staat bij Uit elkaar 1,39 in de open zwenkbak", () => {
+  // O-096-16 en O-096-64: tot 0.9.7 stond die bak bij Uit elkaar 1,39 in de open zwenkbak (de test legde dat vast)
+  it("V837: een losse bak in een vak van de doos tegen de linker- of de rechterwand staat bij Uit elkaar niet in de open zwenkbak", () => {
     const o = bouw(ONTWERPEN_3D.zwenk(), [[{ soort: "bak" }, "0.0.0"]]);
     const r = berekenTemplate(o);
     const blokken = standVan(r, uitElkaarStand(r, standBij(r, 1)), uitElkaar(r, r.blokken, 1));
-    const paren = inElkaar(blokken);
-    expect(paren.length).toBeGreaterThan(0);
-    expect(paren.every((p) => /zwenk(Links|Rechts)~C/.test(p))).toBe(true);
+    expect(inElkaar(blokken)).toEqual([]);
     const wand = blokken.find((b) => b.id === "zwenkLinks~C2")!;
     const bak = blokken.filter((b) => b.groep === "losseBak" && b.materiaal === "karton");
-    expect(r3(Math.max(...bak.map((b) => overlapDiepte(b, wand))))).toBe(1.392);
+    expect(r3(Math.max(...bak.map((b) => overlapDiepte(b, wand))))).toBe(0);
   });
 });
 

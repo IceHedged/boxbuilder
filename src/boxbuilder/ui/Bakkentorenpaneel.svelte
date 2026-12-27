@@ -161,7 +161,7 @@
 
   <section>
     <h2>{t("bt.lagenKop")}</h2>
-    {#if standaardHelften || !inModulair}
+    {#if standaardHelften}
       <p class="uitleg">{vul(t("bt.maat"), { Sx: g(resultaat.afgeleid.Sx ?? 0), Sy: g(resultaat.afgeleid.Sy ?? 0), hb: g(resultaat.afgeleid.hb ?? 0) })}</p>
     {:else}
       <p class="uitleg" data-bt-helften>{vul(t("bt.maatEigen"), { Sx: g(resultaat.afgeleid.Sx ?? 0), Sy: g(resultaat.afgeleid.Sy ?? 0), hb: g(resultaat.afgeleid.hb ?? 0), a: helftLijst("A"), b: helftLijst("B") })}</p>

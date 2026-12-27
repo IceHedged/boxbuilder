@@ -192,6 +192,8 @@ export interface Ladetorenfout {
   pad: string;
   /** LO1, V627: de romp van de cel (bij `ladetorenFrontplaat`: het venster Meldingen noemt haar). */
   romp?: string;
+  /** LO1 (0.9.7, stap D; V842): de reden als de lade onderin alleen te ondiep is; ontbreekt: `weiger.<code>.reden`. */
+  reden?: string;
   /** LO2 (V570, voorlopig): de remedie van `ladeTorenWand` noemt wat er in de dichte wand staat (een deurtje, een gat); ontbreekt: `weiger.<code>.remedie` (de lade). */
   remedie?: string;
   waarden: Record<string, number | string>;
@@ -253,7 +255,14 @@ export function ladetorenFouten(o: Ontwerp): Ladetorenfout[] {
   if (m.lade) {
     const binnenhoogte = m.midden.A.breedte;
     const nodig = m.lade.vak.hoogte + m.t;
-    if (m.lade.maten.hoogte < LADE_KADER.hoogte - 1e-9 || m.lade.maten.lengte < LADE_KADER.lengte - 1e-9 || m.lade.maten.diepte < LADE_KADER.lengte - 1e-9 || nodig > binnenhoogte + 1e-9)
+    // LO1, LC6 (0.9.7, stap D; V842, O-096-25): is alleen de diepte te klein (Dm 30: een lade van 26), dan noemen de reden
+    // en de remedie de diepte, met de kleinste hele Dm die wel kan (34): een ander ladevak helpt niet
+    const past = { hoog: m.lade.maten.hoogte >= LADE_KADER.hoogte - 1e-9 && nodig <= binnenhoogte + 1e-9, lang: m.lade.maten.lengte >= LADE_KADER.lengte - 1e-9, diep: m.lade.maten.diepte >= LADE_KADER.lengte - 1e-9 };
+    if (past.hoog && past.lang && !past.diep) {
+      // H11.5: de diepte van de lade = haar ruimte − p − 1 − 3p, naar beneden
+      const dmNodig = Math.ceil(r6(LADE_KADER.lengte + (m.dm - m.lade.vak.diepte) + (m.lade.terug ?? 0) + 4 * m.p + 1));
+      uit.push({ code: "ladetorenLade", pad: "", reden: "weiger.ladetorenLade.reden.diep", remedie: "weiger.ladetorenLade.remedie.diep", waarden: { hoogte: m.lade.maten.hoogte, lengte: m.lade.maten.lengte, diepte: m.lade.maten.diepte, minHoogte: LADE_KADER.hoogte, minLengte: LADE_KADER.lengte, nodig, vrij: binnenhoogte, dmNodig } });
+    } else if (m.lade.maten.hoogte < LADE_KADER.hoogte - 1e-9 || m.lade.maten.lengte < LADE_KADER.lengte - 1e-9 || m.lade.maten.diepte < LADE_KADER.lengte - 1e-9 || nodig > binnenhoogte + 1e-9)
       uit.push({ code: "ladetorenLade", pad: "", waarden: { hoogte: m.lade.maten.hoogte, lengte: m.lade.maten.lengte, diepte: m.lade.maten.diepte, minHoogte: LADE_KADER.hoogte, minLengte: LADE_KADER.lengte, nodig, vrij: binnenhoogte } });
   }
   return uit;
@@ -756,7 +765,7 @@ export function bouwLadetoren(ingevoerd: Ontwerp, berekenRomp: (o: Ontwerp) => T
       gezien.add(k);
     }
   }
-  for (const f of fouten.filter((x) => x.code !== "ladetorenFrontplaat" && x.code !== "ladetorenLipje")) meldingen.push({ code: `ladetoren-${f.code}`, waarden: f.waarden });
+  for (const f of fouten.filter((x) => x.code !== "ladetorenFrontplaat" && x.code !== "ladetorenLipje")) meldingen.push({ code: `ladetoren-${f.code}${f.waarden?.dmNodig !== undefined ? "Diep" : ""}`, waarden: f.waarden });
   // LO1, V629: het lipje van een klep of een dekseltje recht boven een lade: een melding bij de romp
   for (const f of fouten.filter((x) => x.code === "ladetorenLipje")) meldingen.push({ code: "ladetoren-ladetorenLipje", waarden: {}, rompen: [f.romp!] });
   // LO1, V627: een frontplaat uit een ontwerp van vóór V627: gebouwd zoals zij was; één melding per romp, met het aantal

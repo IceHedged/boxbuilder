@@ -96,8 +96,8 @@ describe("LO1: de basis ladetoren in de tabel, het type en het bestand (RP1, RP2
     const terug = doe(doe(LEEG, { soort: "ladetoren", dm: 80 }, ""), { soort: "basis", basis: "bak" }, "");
     expect(terug.modulair!.ladetoren).toBeUndefined();
     expect(terug.modulair!.rompen).toBeUndefined();
-    expect(nee(LT, { soort: "basis", basis: "bak" }, "").reden).toBe("weiger.basisRompen.reden");
-    expect(nee(LT, { soort: "basis", basis: "toren" }, "").reden).toBe("weiger.basisRompen.reden");
+    expect(nee(LT, { soort: "basis", basis: "bak" }, "").reden).toBe("weiger.basisRompen.reden.ladetoren");
+    expect(nee(LT, { soort: "basis", basis: "toren" }, "").reden).toBe("weiger.basisRompen.reden.ladetoren");
   });
 
   it("G22: een oud ontwerp heeft geen fasen en geen veld van de ladetoren; `standBij` loopt door de oude code", () => {

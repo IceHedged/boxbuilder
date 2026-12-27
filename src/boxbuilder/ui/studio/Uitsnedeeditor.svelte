@@ -16,7 +16,8 @@
   import { smallePlaatsen, straalVan, uitsnedeGeometrie, INZET as INZET_MATEN, type Punt, type Uitsnede, type UitsnedeVorm } from "../../kern/bouwstenen/inzet";
   import { beginMaat, leesSvgPad, svgVeelhoek, type SvgVorm, type SvgWeigering } from "../../kern/svgpad";
   import { leesSvgTekst, naamVanBestand } from "../svg-lezen";
-  import { celMaat } from "../../kern/modulair/plaats";
+  // RP1 (0.9.7, stap D; V833): de maat van de inzet ook in een andere romp (een zwenkbak, een torenbak, de rechter ladetoren)
+  import { celMaat } from "../../kern/modulair/romp-bediening";
   import {
     begin,
     doe as doeBewerking,

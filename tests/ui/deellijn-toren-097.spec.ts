@@ -168,7 +168,9 @@ test("V652, V831: Naar alle lagen in de modulaire toren: elke bak krijgt de vakk
   await schuif.fill("60");
   await expect(paneel.locator(".schuif span")).toHaveText("60°");
   await werkbalk(page).getByRole("button", { name: /^Open en dicht/ }).click();
-  await expect(page.locator('[data-beweging="helftB"]')).toHaveValue("0.5");
+  // het deksel is af (1) en helft B staat op de helft: samen 0,75 van de schuif van alle scharnieren
+  await expect(page.locator('[data-beweging="deksel"]')).toHaveValue("1");
+  await expect(page.locator("[data-open-dicht-schuif]")).toHaveValue("0.75");
   await foto(page, "deellijn-deksel-60");
 });
 
