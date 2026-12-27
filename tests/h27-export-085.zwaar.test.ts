@@ -10,7 +10,7 @@ import { JSDOM } from "jsdom";
 import { beforeAll, describe, expect, it } from "vitest";
 import { VOORBEELDEN } from "../src/boxbuilder/kern/modulair/voorbeeld-bomen";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
-import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import { berekenTemplate, KAARTEN, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
@@ -34,6 +34,7 @@ const uit096 = (id: string) => () => matrix096Vormen().find((c) => c.id === id)!
 import { maakPdf } from "../src/boxbuilder/pdf/pdf";
 import { testLetters } from "./helpers/letters";
 import { getBBoxLibron } from "./helpers/dom";
+import { vertaal, type Sleutel } from "../src/i18n";
 
 // bouwplan 0.8.6 (SP1–SP10): MAP=docs/0.8.6 schrijft naar de map van 0.8.6
 const MAP = process.env.MAP ?? "docs/0.8.5";
@@ -157,6 +158,8 @@ const ontwerpen: [string, () => Ontwerp][] = [
   ["sier-frontplaat", () => SIERDOZEN["Sieradendoos met een etiketvak op de frontplaat"]!()],
   ["reeks-doos", () => SIERDOZEN["8 lades boven elkaar"]!()],
   ["eigen-module", () => SIERDOZEN["eigen module"]!()],
+  // plan 0.9.7, ronde 0.9.6 "omzetten en herzien", stap G (MT57) en H: elke oude kaart ("oud-kraagdoos", "oud-o1-pennenbak" …)
+  ...KAARTEN.filter((k) => k.template !== "modulair").map((k): [string, () => Ontwerp] => [k.preset ? `oud-${k.template}-${k.preset}` : `oud-${k.template}`, () => nieuwOntwerpVan(k.template, TAAL, k.preset, vertaal(TAAL, k.naam as Sleutel))]),
 ];
 const namen = ontwerpen.filter(([n]) => !process.env.KAART || process.env.KAART.split(",").includes(n));
 
