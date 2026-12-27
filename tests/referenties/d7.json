@@ -988,7 +988,7 @@
     {
      "id": "12a",
      "soort": "lijmen",
-     "zin": "Smeer lijm op de bak, op de plaats van de plaat.",
+     "zin": "Smeer lijm op de bak, op de plaats van beide platen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1001,7 +1001,7 @@
     {
      "id": "12b",
      "soort": "plaatsen",
-     "zin": "Zet de plaat op de bak.",
+     "zin": "Zet beide platen op de bak.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1014,7 +1014,7 @@
     {
      "id": "12c",
      "soort": "aandrukken",
-     "zin": "Druk de plaat aan en laat drogen onder een gewicht.",
+     "zin": "Druk beide platen aan en laat drogen onder een gewicht.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1370,7 +1370,7 @@
     {
      "id": "16a",
      "soort": "schuiven",
-     "zin": "Schuif de kap in vak 1.",
+     "zin": "Schuif de linkerkap over de doos.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1383,7 +1383,7 @@
     {
      "id": "16b",
      "soort": "schuiven",
-     "zin": "Schuif de kap in vak 2.",
+     "zin": "Schuif de rechterkap over de doos.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1396,7 +1396,7 @@
     {
      "id": "16c",
      "soort": "schuiven",
-     "zin": "Schuif ze helemaal in: de kap in vak 1 en 2.",
+     "zin": "Schuif beide kappen tot zij elkaar raken.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1440,7 +1440,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "9d740cc279cb375b",
+  "hash": "d8d5aee3fb6b37be",
   "stappen": 17,
   "beelden": 65,
   "fouten": []

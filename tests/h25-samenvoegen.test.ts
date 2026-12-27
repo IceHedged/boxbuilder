@@ -129,7 +129,7 @@ describe("plan 0.8.1, P8: ernstige fouten uit de visuele controle (HM4d, RC2a, H
   });
   it.each([["o3-std", "45,5"], ["o4-std", "80"]])("RC2a: %s: T komt tussen de wanden, met de diepte onder de bovenrand in zin en maat", (id, d) => {
     const b = model(id).model.stappen.flatMap((s) => s.beelden).find((x) => x.zin.sleutel === "beeld.plaatTussen")!;
-    expect(zinTekst(tk8, b.zin)).toBe(`Lijm T tussen de wanden, ${d} mm onder de bovenrand.`);
+    expect(zinTekst(tk8, b.zin)).toBe(`Lijm T tussen de wanden, de bovenkant ${d} mm onder de bovenrand.`);
     expect(b.maten.filter((x) => x.hoofd).map((x) => tk8.g(x.waarde))).toEqual([d]);
     // T begint ten minste 15 mm boven de wanden
     const top = Math.max(...b.delen.filter((x) => x.rol !== "actie").map((x) => x.blok.max[1]));

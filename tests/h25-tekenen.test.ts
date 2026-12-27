@@ -292,11 +292,13 @@ describe("BT12a, N40a, SH3f (plan 0.8.1, P7, blinde lezer ronde 2): tekst, lijm 
         expect(b.maten.filter((x) => x !== hoofd && x.waarde > 0 && !x.tegen && x.waarde * s < 8 && !maatBedekt(b, x)).map((x) => x.naam), id + " " + b.id).toEqual([]);
       }
     }
-    // o2: de aanslag "voor" ligt achter de bak die boven zijn plaats hangt; de loep staat op "achter"
+    // o2: de loep staat op "achter" (de spleet); V915 (0.9.7): "voor" (de buitenrand) lag achter de bak die boven zijn plaats hangt en
+    // staat nu in het beeld zelf, aan het eind bij de lezer
     const o = nieuwOntwerpVan("o2", "nl", undefined, "o2");
-    const b = maakBeeldmodel(o, berekenTemplate(o)).model.stappen.flatMap((s) => s.beelden).find((x) => x.zin.sleutel === "beeld.plaatsVoorAchter")!;
+    const b = maakBeeldmodel(o, berekenTemplate(o)).model.stappen.flatMap((s) => s.beelden).find((x) => x.zin.sleutel === "beeld.plaatsSpleetRand")!;
     expect(b.maten.find((x) => x.hoofd)!.naam).toBe("achter");
-    expect(maatBedekt(b, b.maten.find((x) => x.naam === "voor")!)).toBe(true);
+    expect(b.maten.find((x) => x.naam === "voor")!.toon).toBe(true);
+    expect(maatBedekt(b, b.maten.find((x) => x.naam === "voor")!)).toBe(false);
   });
 });
 
@@ -348,7 +350,8 @@ describe("SH3g (plan 0.8.1, P7): de aanslagmaat staat in het beeld waar zij te z
         expect(b.maten.some((x) => x.waarde === mal), id).toBe(true);
       }
       expect(beelden.some((b) => b.zin.sleutel === "beeld.inzetAchter"), id).toBe(false);
-      expect(beelden.some((b) => b.zin.sleutel === "beeld.aandrukkenMeet"), id).toBe(false);
+      // (V916: alleen de middendriehoeken van d2 hebben hun maat van 2 mm in het beeld van het aandrukken)
+      expect(beelden.filter((b) => b.zin.sleutel === "beeld.aandrukkenMeet").map((b) => b.zin.waarden!.actie), id).toEqual(id === "d2-klein" ? ["MD1", "MD2"] : []);
       expect(beelden.flatMap((b) => b.maten).some((x) => x.naam === "voor" && x.waarde > 5), id).toBe(false);
     }
   });

@@ -95,8 +95,8 @@ describe("SU2c, SU2d, HM6b (plan 0.8.1, P7, blinde lezer): maat, pijl en zin ton
     const [a, c] = [r(voor.pijlen[0]!), r(inB.pijlen[0]!)];
     expect(a[0]! * c[0]! + a[1]! * c[1]! + a[2]! * c[2]!).toBeGreaterThan(0.99);
     expect(inB.pijlen[0]!.vast).toBe("eind");
-    // D7: twee kappen, twee richtingen
-    const d7 = beeldenVan("d7").find((x) => x.zin.sleutel === "beeld.schuifAlle")!;
+    // D7: twee kappen, twee richtingen (V919: een eigen zin)
+    const d7 = beeldenVan("d7").find((x) => x.zin.sleutel === "beeld.kappenRaken")!;
     expect(d7.pijlen.length).toBe(2);
     const [p, q] = [r(d7.pijlen[0]!), r(d7.pijlen[1]!)];
     expect(p[0]! * q[0]! + p[1]! * q[1]! + p[2]! * q[2]!).toBeLessThan(-0.99);

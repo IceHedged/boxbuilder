@@ -1936,7 +1936,7 @@
     {
      "id": "24b",
      "soort": "plaatsen",
-     "zin": "Zet de bak op de kast: voor 3,3 mm, achter 2,2 mm van de rand.",
+     "zin": "Zet de bak op K1: 2,2 mm van de spleet, 3,3 mm van de buitenrand.",
      "camera": {
       "kijk": "boven-achter-links"
      },
@@ -2097,7 +2097,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "20cce90b08c088d0",
+  "hash": "b6a6e40629d857d8",
   "stappen": 27,
   "beelden": 109,
   "fouten": []

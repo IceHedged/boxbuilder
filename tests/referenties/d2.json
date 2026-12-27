@@ -1657,7 +1657,7 @@
     {
      "id": "13d",
      "soort": "aandrukken",
-     "zin": "Druk MD1 aan en laat drogen onder een gewicht.",
+     "zin": "Druk MD1 aan en meet na: 2 mm. Laat drogen onder een gewicht.",
      "camera": {
       "kijk": "boven-achter-rechts",
       "omgedraaid": true
@@ -1707,7 +1707,7 @@
     {
      "id": "13h",
      "soort": "aandrukken",
-     "zin": "Druk MD2 aan en laat drogen onder een gewicht.",
+     "zin": "Druk MD2 aan en meet na: 2 mm. Laat drogen onder een gewicht.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -2066,7 +2066,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "6466b5efd5a288e8",
+  "hash": "04d793b04dbf0890",
   "stappen": 19,
   "beelden": 107,
   "fouten": []

@@ -64,7 +64,7 @@ describe("V910 (V895, HM4): bak 1 met een eigen papier heeft ook zijn lijmbeeld"
     expect(zinnen[0]).toMatch(/^Lijm bak 1 in helft A/);
     expect(zinnen[1]).toMatch(/^Lijm bak 2 in helft B/);
     expect(zinnen[2]).toMatch(/^Lijm bak 3 in helft A/);
-    for (const [i, b] of s.beelden.slice(0, 3).entries()) expect(b.namen!.map((n) => n.nr), b.id).toEqual([1, 2, 3].filter((k) => k !== i + 1));
+    for (const [i, b] of s.beelden.slice(0, 3).entries()) expect(b.namen!.map((n) => n.nr), b.id).toEqual([i + 1, ...[1, 2, 3].filter((k) => k !== i + 1)]); // (V914: ook de bak van het beeld heeft haar naam)
   });
 });
 

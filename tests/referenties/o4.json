@@ -574,7 +574,7 @@
     {
      "id": "2e",
      "soort": "plaatsen",
-     "zin": "Lijm T tussen de wanden, 80 mm onder de bovenrand.",
+     "zin": "Lijm T tussen de wanden, de bovenkant 80 mm onder de bovenrand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1612,7 +1612,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "355ac14d0ca8ed9c",
+  "hash": "f597e27ee2c35627",
   "stappen": 17,
   "beelden": 80,
   "fouten": []

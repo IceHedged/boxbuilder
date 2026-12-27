@@ -122,6 +122,9 @@ export interface BeeldPapier {
 /** BT6: soorten pijlen. Bouwplan 0.8.6, MH9: "heenEnTerug", een rechte pijl met een punt aan beide einden. */
 export type PijlSoort = "recht" | "boog" | "zigzag" | "draai" | "heenEnTerug";
 
+/** V915 (0.9.7, stap G): een maat met `toon` staat in het beeld vanaf deze lengte op papier (mm); een andere vanaf 0,3. */
+export const TOON_KORT = 0.1;
+
 export interface BeeldPijl {
   soort: PijlSoort;
   van: Vec3;
@@ -196,6 +199,18 @@ export interface BeeldMaat {
    * van 0.9.6 zetten de vlag (G22).
    */
   toon?: boolean;
+  /**
+   * V915 (0.9.7, stap G; SH3b): twee plaatsen (bij de twee einden) voor deze maat als zij kort is en buiten de loep valt: zij krijgt
+   * dan `toon` en staat aan het eind bij de lezer (camera.ts, `zetLoep`). Het veld gaat daarna weg.
+   */
+  buitenLoep?: { van: Vec3; naar: Vec3 }[];
+  /**
+   * V916 (0.9.7, stap G; HS23): plaatsen waar deze maat ook kan staan; `zetLoep` (camera.ts) neemt de plaats waarvan het vlak
+   * (`normaal`) naar de lezer kijkt en die geen deel bedekt, het dichtst bij de lezer. Het veld gaat daarna weg.
+   */
+  einden?: { van: Vec3; naar: Vec3; normaal?: Vec3 }[];
+  /** V916 (SH3g): deze maat hoort in het volgende beeld (het deel op zijn plaats), op deze plaats: de punt van een driehoek. */
+  inVolgende?: { van: Vec3; naar: Vec3 };
   /** Richting op papier waarin de maatlijn uitsteekt (wereld). */
   opzij?: Vec3;
   /**

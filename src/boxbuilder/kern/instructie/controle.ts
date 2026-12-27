@@ -11,7 +11,7 @@ import { standVan } from "../stand";
 import type { TemplateResultaat } from "../templates";
 import { KIJK_MAT, projecteer } from "../zicht";
 import { afstandTotVeelhoek, LOEP_DEEL, maatOpPapier, tekenGebied, VUL_MIN } from "./camera";
-import { gebruiktInBeelden, isProefZin, legendaInhoud, vouwkartonMateriaal, type Beeld, type BeeldMaat, type Beeldmodel, type StapBeelden, type Tekst } from "./handeling";
+import { gebruiktInBeelden, isProefZin, legendaInhoud, TOON_KORT, vouwkartonMateriaal, type Beeld, type BeeldMaat, type Beeldmodel, type StapBeelden, type Tekst } from "./handeling";
 import { HERZIEN } from "../herzien";
 import { deltaE, KLEUR } from "./kleur";
 import { eindRichting } from "./vouw";
@@ -1382,7 +1382,7 @@ export function bc37(m: Beeldmodel): string[] {
     for (const x of b.maten) {
       if (x.waarde === 0 || x.tegen) continue;
       if (b.loep && !x.toon && (inLoep(x) || x.waarde * s < 8)) continue; // (V636 (2): een maat met `toon` staat in het beeld zelf)
-      if (Math.hypot(x.naar[0] - x.van[0], x.naar[1] - x.van[1], x.naar[2] - x.van[2]) * s < 0.3) continue;
+      if (Math.hypot(x.naar[0] - x.van[0], x.naar[1] - x.van[1], x.naar[2] - x.van[2]) * s < (x.toon ? TOON_KORT : 0.3)) continue;
       for (const [eind, w] of [["begin", x.van], ["einde", x.naar]] as const) {
         const p = P(w);
         const op = [...randen, ...lijnen].some(([a, c]) => afstand(p, a, c) <= grens) || midden.some((c) => Math.hypot(p.x - c.x, p.y - c.y) <= grens);

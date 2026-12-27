@@ -1013,7 +1013,7 @@
     {
      "id": "11b",
      "soort": "plaatsen",
-     "zin": "Zet de bak op de kast, 2,2 mm van de achterrand.",
+     "zin": "Zet de bak op K1, 2,2 mm van de spleet.",
      "camera": {
       "kijk": "boven-achter-links"
      },
@@ -1094,7 +1094,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "a430496d90edab11",
+  "hash": "b53990eae345a7af",
   "stappen": 12,
   "beelden": 53,
   "fouten": []

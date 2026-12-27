@@ -1,7 +1,7 @@
 // H25.2 (plan 0.8, N38–N41, BT1–BT11): één beeld → SVG. Drie kanalen: vulkleur = materiaal, contour = actie,
 // arcering = lijm. Geesten doorzichtig; de tekenvolgorde uit de BSP-boom (TV1). Elk beeld heeft een tafel (BT10),
 // een oriëntatiekubus (BT11), zijn letter en zijn symbolen (3.3); een klein detail een loep (SH3). Zonder DOM.
-import type { Beeld, BeeldDeel, BeeldMaat, BeeldPapier, BeeldPijl, Materiaal, Vouw } from "../kern/instructie/handeling";
+import { TOON_KORT, type Beeld, type BeeldDeel, type BeeldMaat, type BeeldPapier, type BeeldPijl, type Materiaal, type Vouw } from "../kern/instructie/handeling";
 import { lijmPunten } from "../kern/instructie/lijmrand";
 import { boogPunt, boogVanVouw } from "../kern/instructie/vouw";
 import { KLEUR, tint } from "../kern/instructie/kleur";
@@ -1280,7 +1280,8 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
   if (opties.labels)
     for (const n of b.namen ?? []) {
       const ids = new Set(n.blokken);
-      const zicht = frags.filter((f) => ids.has(f.bron.deel) && !st.get(f.bron.id)?.geest);
+      // (V917: een mal houdt haar naam als zij doorzichtig is: de zin noemt beide mallen)
+      const zicht = frags.filter((f) => ids.has(f.bron.deel) && (!st.get(f.bron.id)?.geest || (streng && n.rol === "mal")));
       if (zicht.length) zetNaam(t.rolLabel(n.rol, n.nr), zicht, "#555");
     }
   // O-095-11, V81 (0.9.7, stap C1; V698; alleen `herzien`): de lussen van een losse bak hebben geen code; zijn zij te zien, dan
@@ -1962,7 +1963,8 @@ function maatRichting(m: BeeldMaat, P: (x: Vec3) => P2, midden: P2): { a: P2; b:
   const a = P(m.van);
   const b = P(m.naar);
   const l = Math.hypot(b.x - a.x, b.y - a.y);
-  if (l < 0.3) return undefined;
+  // (V915: een maat met `toon` ook als zij op papier nog korter is: de twee pijlen wijzen de plek aan)
+  if (l < (m.toon ? TOON_KORT : 0.3)) return undefined;
   const u = { x: (b.x - a.x) / l, y: (b.y - a.y) / l };
   // de richting van de hulplijnen: in het vlak (opzij), anders loodrecht op papier, van het midden af
   let nrm = { x: -u.y, y: u.x };

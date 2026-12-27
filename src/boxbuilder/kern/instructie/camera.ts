@@ -973,8 +973,9 @@ export function pasCameraToe(m: Beeldmodel): void {
       const nxt = s.beelden[i + 1];
       const vrij = b.maten.filter((x) => x.waarde > 0 && !x.tegen);
       if (!b.beweging || !vrij.length || !nxt || nxt.zin.sleutel !== "beeld.aandrukken" || nxt.maten.length) return;
-      if (vrij.some((x) => !maatBedekt(b, x))) return;
-      const mee = vrij.map((x) => ({ ...x })).filter((x) => !maatBedekt(nxt, x));
+      // V916 (0.9.7, stap G): de punt van een driehoek op zijn plaats: die maat staat altijd in het volgende beeld
+      if (vrij.some((x) => !x.inVolgende && !maatBedekt(b, x))) return;
+      const mee = vrij.map(({ inVolgende, ...x }) => ({ ...x, ...inVolgende })).filter((x) => !maatBedekt(nxt, x));
       if (!mee.length) return;
       if (!mee.some((x) => x.hoofd)) mee[0]!.hoofd = true;
       nxt.maten.push(...mee);
@@ -1101,6 +1102,30 @@ export function maatBedekt(b: Beeld, mt: BeeldMaat): boolean {
 const SNEDE_VERGROTING = 6;
 
 export function zetLoep(b: Beeld): void {
+  const diep = (p: Vec3) => { const q = matPunt(KIJK_MAT[b.camera], p); return q[0] + q[1] + q[2]; };
+  // V916 (0.9.7, stap G; HS23): een maat met meer mogelijke plaatsen staat waar de lezer beide einden ziet
+  b.maten = b.maten.map((x) => {
+    if (!x.einden) return x;
+    const { einden, ...maat } = x;
+    const prijs = (e: (typeof einden)[number]) => (e.normaal && diep(e.normaal) - diep([0, 0, 0]) < 1e-6 ? 1 : 0) + [e.van, e.naar, e].filter((q) => maatBedekt(b, { ...maat, ...("van" in q ? q : { van: q, naar: q }) })).length;
+    const beste = [...einden].sort((p, q) => prijs(p) - prijs(q) || diep(q.van) - diep(p.van))[0]!;
+    return { ...maat, van: beste.van, naar: beste.naar };
+  });
+  bepaalLoep(b);
+  // V915 (0.9.7, stap G; SH3b, V636 (2)): de tweede aanslagmaat uit de zin (de buitenrand van een plaat) staat niet in de loep en
+  // is op papier korter dan 8 mm: zij krijgt `toon`, aan het eind dat het dichtst bij de lezer ligt
+  const s = b.schaal ?? 1;
+  b.maten = b.maten.map((x) => {
+    if (!x.buitenLoep && !x.inVolgende) return x;
+    const { buitenLoep = [], inVolgende: _i, ...maat } = x;
+    void _i;
+    const l = b.loep;
+    if (!l || !buitenLoep.length || x.waarde * s >= 8 || [x.van, x.naar].every((p) => Math.hypot(p[0] - l.midden[0], p[1] - l.midden[1], p[2] - l.midden[2]) <= l.straal * 1.05)) return maat;
+    return { ...maat, ...[...buitenLoep].sort((p, q) => diep(q.van) - diep(p.van))[0]!, toon: true };
+  });
+}
+
+function bepaalLoep(b: Beeld): void {
   const s = b.schaal ?? 1;
   // V637 (1) (0.9.6, stap G, tweede lezing van de blinde lezer, G-10): dit beeld wil geen loep (het bord van een etiketvak
   // dat voor de wand hangt: de loep toonde het bord groter, zonder maat, en bedekte de hoek waar de maat begint)

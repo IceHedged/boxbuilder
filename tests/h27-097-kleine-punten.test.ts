@@ -140,7 +140,7 @@ describe("V895 (O-096-74 (3)): de andere bakken heten in het lijmbeeld 'bak 1', 
   const s = stap(m, "samen.bakkenVerlijmen");
   it("elk beeld: de andere bakken met hun nummer en zonder code; de bak van het beeld houdt zijn codes", () => {
     for (const [i, b] of s.beelden.slice(0, 5).entries()) {
-      expect(b.namen!.map((n) => [n.rol, n.nr]), b.id).toEqual([1, 2, 3, 4, 5].filter((k) => k !== i + 1).map((k) => ["bakNr", k]));
+      expect(b.namen!.map((n) => [n.rol, n.nr]), b.id).toEqual([i + 1, ...[1, 2, 3, 4, 5].filter((k) => k !== i + 1)].map((k) => ["bakNr", k])); // (V914: de bak van het beeld eerst)
       for (const d of b.delen.filter((x) => /^L\d/.test(x.blok.id) && x.blok.materiaal === "karton")) expect(!!d.code && d.rol !== "actie", d.blok.id).toBe(false);
       expect(b.delen.some((d) => d.rol === "actie" && d.code)).toBe(true);
     }

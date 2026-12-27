@@ -484,7 +484,7 @@
     {
      "id": "2e",
      "soort": "plaatsen",
-     "zin": "Lijm T tussen de wanden, 45,5 mm onder de bovenrand.",
+     "zin": "Lijm T tussen de wanden, de bovenkant 45,5 mm onder de bovenrand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -925,7 +925,7 @@
     {
      "id": "9b",
      "soort": "plaatsen",
-     "zin": "Zet de romp op de kast: voor 7 mm, achter 2 mm van de rand.",
+     "zin": "Zet de romp op K1: 2 mm van de spleet, 7 mm van de buitenrand.",
      "camera": {
       "kijk": "boven-achter-links"
      },
@@ -996,7 +996,7 @@
     {
      "id": "10b",
      "soort": "plaatsen",
-     "zin": "Zet de dekselbak op de kast: voor 2 mm, achter 3 mm van de rand.",
+     "zin": "Zet de dekselbak op K3: 2 mm van de spleet, 3 mm van de buitenrand.",
      "camera": {
       "kijk": "boven-achter-links"
      },
@@ -1474,7 +1474,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "f709711cdf036a56",
+  "hash": "448d0f40d96a9d8d",
   "stappen": 17,
   "beelden": 76,
   "fouten": []
