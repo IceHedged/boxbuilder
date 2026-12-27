@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { referentieKaarten } from "../scripts/referenties";
 import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
 import type { Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { stapTekens } from "../src/boxbuilder/kern/instructie/tekens";
 import { sluitingPlaats } from "../src/boxbuilder/kern/sluiting3d";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";

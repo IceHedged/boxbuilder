@@ -7,7 +7,8 @@ import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import { effectieveStuklijst, teSnijden } from "../src/boxbuilder/kern/stuklijst";
 import type { TemplateId } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate, KAARTEN, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
-import { grijsbordPaginas, maakHandleidingVan, teksten } from "../src/boxbuilder/pdf/handleiding";
+import { grijsbordPaginas, teksten } from "../src/boxbuilder/pdf/handleiding";
+import { maakHandleidingVan } from "./helpers/eens";
 
 const plaat = (code: string, lengte: number, breedte: number, aantal = 1): Plaat => ({ code, lengte, breedte, aantal, dikte: 2, rol: "overig" }) as unknown as Plaat;
 const kraagdoos = () => berekenTemplate(nieuwOntwerpVan("kraagdoos", "nl")).karton;

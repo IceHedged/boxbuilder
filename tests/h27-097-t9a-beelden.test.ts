@@ -7,7 +7,7 @@ import { leesOntwerp } from "../src/boxbuilder/kern/bestand";
 import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import { bc2, bc2b, bc21, bc3, bc40 } from "../src/boxbuilder/kern/instructie/controle";
 import type { Beeld, Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { voorbeeldRomp } from "../src/boxbuilder/kern/modulair/voorbeeld-rompen";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { ROMP_SCHARNIER } from "../src/boxbuilder/kern/modulair/ladetoren";

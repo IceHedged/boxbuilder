@@ -7,7 +7,7 @@ import { kaderFouten } from "../src/boxbuilder/kern/modulair/kaders";
 import { isWeigering, pasToe, type Gereedschap } from "../src/boxbuilder/kern/modulair/gereedschap";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { matrix093DekDeurWand, matrix093Duim } from "./helpers/composities";
 import { effectieveStuklijst } from "../src/boxbuilder/kern/stuklijst";
 import { grijsbordKeuze, grijsbordPerDikte } from "../src/boxbuilder/kern/kartonindeling";

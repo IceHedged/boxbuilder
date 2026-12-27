@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { TemplateId } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
-import { maakHandleidingVan as maakTemplateHandleiding } from "../src/boxbuilder/pdf/handleiding";
+import { maakHandleidingVan as maakTemplateHandleiding } from "./helpers/eens";
 
 const TEMPLATES: TemplateId[] = ["o1", "o2", "o3", "o4", "o5", "chitsu"];
 
@@ -101,7 +101,8 @@ describe("T11: handleiding per template", () => {
 
   it("vakdiagram met maten op de pagina 'schotten plaatsen'", () => {
     const o = nieuwOntwerpVan("o1", "nl");
-    const h = maakTemplateHandleiding(o, berekenTemplate(o), "nl");
+    // RS3 (0.9.7, stap F): dezelfde handleiding als bij "o1, nl" hierboven (helpers/eens.ts rekent haar één keer)
+    const h = maakTemplateHandleiding(o, berekenTemplate(o), "nl", { aftekening: true, print: true });
     const p = h.paginas.find((x) => x.titel.includes("Schotten in de bak plaatsen"))!;
     expect(p.svg).toContain("73 × 73,5");
   });

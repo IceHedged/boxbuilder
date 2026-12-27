@@ -10,7 +10,7 @@ import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
 import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
 import { nieuwBeeld, SYMBOLEN, SYMBOLEN_EXTRA, type Beeld, type Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
 import { KLEUR } from "../src/boxbuilder/kern/instructie/kleur";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { grijsbordKeuze, grijsbordPerDikte, plaatLabels } from "../src/boxbuilder/kern/kartonindeling";
 import { cellenVan, draagvlakVan } from "../src/boxbuilder/kern/modulair/cellen";
 import { gumDoel, pasToe } from "../src/boxbuilder/kern/modulair/gereedschap";

@@ -8,7 +8,7 @@ import { effectieveStuklijst } from "../src/boxbuilder/kern/stuklijst";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import { blokkenMetLog } from "../src/boxbuilder/kern/vrij/log";
 import { effectiefOntwerp, effectiefResultaat, pasOnderdelenToe, pasToe, vertaalOntwerp, zoalsIn3D } from "../src/boxbuilder/kern/vrij/vertaal";
-import { maakHandleidingVan } from "../src/boxbuilder/pdf/handleiding";
+import { maakHandleidingVan } from "./helpers/eens";
 
 function bestand(): Ontwerp {
   const r = leesOntwerp(readFileSync("tests/fixtures/0.6/Clamshell met lade_vrij.boxbuilder", "utf8"));

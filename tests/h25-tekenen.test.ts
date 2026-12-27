@@ -13,7 +13,7 @@ import { bspStukken, bspVolgorde } from "../src/boxbuilder/teken/bsp";
 import { legendaPagina } from "../src/boxbuilder/teken/legenda";
 import { symboolSvg } from "../src/boxbuilder/teken/symbolen";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { maakHandleiding08 } from "../src/boxbuilder/pdf/handleiding08";
 import { zinTekst } from "../src/boxbuilder/teken/stapblad";
 import { matrix } from "../scripts/analyse-matrix";

@@ -7,7 +7,7 @@ import { hoekmargeVanVel } from "../src/boxbuilder/kern/instructie/bekleden";
 import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
 import { LUSJE } from "../src/boxbuilder/kern/bouwstenen/lade";
 import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import type { Beeld, Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";

@@ -8,7 +8,7 @@ import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import { bakBlokken } from "../src/boxbuilder/kern/modulair/romp-los";
 import { bc2, bc31 } from "../src/boxbuilder/kern/instructie/controle";
 import type { Beeld, Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { voorbeeldRomp } from "../src/boxbuilder/kern/modulair/voorbeeld-rompen";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";

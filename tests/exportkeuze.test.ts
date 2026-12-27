@@ -1,7 +1,8 @@
 // Bouwplan 0.8.4, 7 (EX3, EX4): de exportkeuze in de kern en de luie pagina's van het voorbeeld.
 import { describe, expect, test } from "vitest";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
-import { handleidingDelen, maakHandleidingVan } from "../src/boxbuilder/pdf/handleiding";
+import { handleidingDelen } from "../src/boxbuilder/pdf/handleiding";
+import { maakHandleidingVan } from "./helpers/eens";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 
 /** De clipPath-id's komen uit een teller: per svg op volgorde nummeren. */

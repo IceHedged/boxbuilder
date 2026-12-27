@@ -14,7 +14,7 @@ import { handleidingVlakken } from "../src/boxbuilder/kern/handleiding";
 import { bc3, bc10 } from "../src/boxbuilder/kern/instructie/controle";
 import { overlapVolume } from "../src/boxbuilder/kern/instructie/geometrie";
 import type { Beeld, Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { pasToe, type Gereedschap } from "../src/boxbuilder/kern/modulair/gereedschap";
 import { LUS_PLAT_DIKTE, lusBron, lusPlat, lussenPlat } from "../src/boxbuilder/kern/modulair/lus";
 import { GROEP_LUS, LUS } from "../src/boxbuilder/kern/modulair/module/gedeeld";

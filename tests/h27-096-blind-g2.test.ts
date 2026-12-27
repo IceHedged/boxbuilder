@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import type { Beeld } from "../src/boxbuilder/kern/instructie/handeling";
 import { LUSJE_LOEP } from "../src/boxbuilder/kern/instructie/overig";
 import { PLAATS_VRIJ } from "../src/boxbuilder/kern/instructie/sier";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { PRIEM } from "../src/boxbuilder/kern/instructie/zwenk";
 import { nieuwOntwerpVan, berekenTemplate } from "../src/boxbuilder/kern/templates";
 import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";

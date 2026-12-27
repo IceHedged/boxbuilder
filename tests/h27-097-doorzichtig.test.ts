@@ -1,6 +1,6 @@
 // 0.9.7, stap C1, mechanisme T7 "doorzichtig" en grijs: V742 … V747 (O-095-23, PH-095-17, PH-095-20, O-096-96 c en e).
 import { beforeAll, describe, expect, it } from "vitest";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import type { Beeld, Beeldmodel, Materiaal } from "../src/boxbuilder/kern/instructie/handeling";
 import { buitenVel } from "../src/boxbuilder/kern/instructie/werkstuk";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";

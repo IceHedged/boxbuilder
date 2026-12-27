@@ -15,7 +15,7 @@ import { lus, LUS_BREEDTE, SNEDE_SPELING, snedeLengte } from "../src/boxbuilder/
 import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
 import { bc3, bc19, bc31 } from "../src/boxbuilder/kern/instructie/controle";
 import type { Beeld, Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { materiaalVan, werkstukStaat } from "../src/boxbuilder/kern/instructie/werkstuk";
 import { maanRanden, metMaanRanden } from "../src/boxbuilder/kern/modulair/maanrand";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";

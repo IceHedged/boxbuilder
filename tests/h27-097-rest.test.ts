@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
 import { leesOntwerp } from "../src/boxbuilder/kern/bestand";
 import { bc3, bc31 } from "../src/boxbuilder/kern/instructie/controle";
 import { overlapVolume } from "../src/boxbuilder/kern/instructie/geometrie";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
 import { GROEP_LUS } from "../src/boxbuilder/kern/modulair/modules";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";

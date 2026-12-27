@@ -12,7 +12,7 @@ import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
 import { strookRondom } from "../src/boxbuilder/kern/bekleding/vormen";
 import type { Opening } from "../src/boxbuilder/kern/bekleding/vlakken";
 import { bc2b } from "../src/boxbuilder/kern/instructie/controle";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { isWeigering, pasToe, type Gereedschap } from "../src/boxbuilder/kern/modulair/gereedschap";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";

@@ -5,7 +5,7 @@ import { pasOnderdelenToe } from "../src/boxbuilder/kern/vrij/vertaal";
 import { describe, expect, it } from "vitest";
 import { bc11 } from "../src/boxbuilder/kern/instructie/controle";
 import { opsomming, reeksen } from "../src/boxbuilder/kern/instructie/recept";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { teksten } from "../src/boxbuilder/pdf/handleiding";
 import { matrix } from "../scripts/analyse-matrix";

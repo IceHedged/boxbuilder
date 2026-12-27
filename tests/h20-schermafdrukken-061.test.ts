@@ -7,7 +7,7 @@ import { describe, it } from "vitest";
 import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
-import { maakHandleidingVan } from "../src/boxbuilder/pdf/handleiding";
+import { maakHandleidingVan } from "./helpers/eens";
 
 const MAP = "docs/0.6.1/svg";
 const indeling = (rijen: number, vakken: number) => ({

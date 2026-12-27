@@ -7,7 +7,7 @@ import { gvFouten, handleidingStappen, stappenVanGeheel } from "../src/boxbuilde
 import type { Beeld } from "../src/boxbuilder/kern/instructie/handeling";
 import { veelhoekenVan } from "../src/boxbuilder/kern/instructie/raster";
 import { beeldproef } from "../src/boxbuilder/kern/instructie/proef";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { ladetorenFouten } from "../src/boxbuilder/kern/modulair/ladetoren";
 import { losseRompen } from "../src/boxbuilder/kern/modulair/romp-los";
 import { voetjesPlaatsen } from "../src/boxbuilder/kern/modulair/sier";

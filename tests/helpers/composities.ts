@@ -399,8 +399,19 @@ export function paarsgewijs086(seed = SEED): Combinatie086[] {
   return paarsgewijs(MATRIX086_ASSEN, seed * 1000 + 86) as Combinatie086[];
 }
 
+/** RS3 (0.9.7, stap F): een lijst combinaties hangt alleen af van de assen en het zaad: één keer rekenen; elke vraag krijgt een kopie. */
+const lijsten = new Map<string, readonly object[]>();
+function eenLijst<T extends object>(sleutel: string, reken: () => T[]): T[] {
+  let uit = lijsten.get(sleutel) as readonly T[] | undefined;
+  if (!uit) lijsten.set(sleutel, (uit = reken()));
+  return uit.map((c) => ({ ...c }));
+}
+
 /** MT12, MT53: paarsgewijze combinaties van de waarden van de assen, met een vast zaad (zie `paarsgewijs086`). */
 export function paarsgewijs<T extends Record<string, readonly string[]>>(ASSEN: T, zaad: number): { [K in keyof T]: T[K][number] }[] {
+  return eenLijst(`${zaad}|${JSON.stringify(ASSEN)}`, () => rekenPaarsgewijs(ASSEN, zaad));
+}
+function rekenPaarsgewijs<T extends Record<string, readonly string[]>>(ASSEN: T, zaad: number): { [K in keyof T]: T[K][number] }[] {
   const assen = Object.keys(ASSEN);
   const waarden = (a: string) => ASSEN[a]!;
   const sleutel = (a: number, x: string, b: number, y: string) => `${a}=${x}|${b}=${y}`;
@@ -1167,6 +1178,9 @@ export function paarsgewijs095(seed = SEED): Combinatie095[] {
  * combinaties met dat paar (willekeurig, met een vaste seed) die met de meeste open paren.
  */
 export function paarsgewijsGeldig(ASSEN: Record<string, readonly string[]>, zaad: number, geldig: (c: Record<string, string>) => boolean): Record<string, string>[] {
+  return eenLijst(`${zaad}|${geldig}|${JSON.stringify(ASSEN)}`, () => rekenPaarsgewijsGeldig(ASSEN, zaad, geldig));
+}
+function rekenPaarsgewijsGeldig(ASSEN: Record<string, readonly string[]>, zaad: number, geldig: (c: Record<string, string>) => boolean): Record<string, string>[] {
   const assen = Object.keys(ASSEN);
   const alle = alleCombinaties(ASSEN).filter(geldig);
   const paren = (c: Record<string, string>) => assen.flatMap((a, i) => assen.slice(i + 1).map((b) => `${a}=${c[a]}|${b}=${c[b]}`));

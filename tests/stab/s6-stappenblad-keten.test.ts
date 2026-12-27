@@ -6,7 +6,8 @@ import { afterAll, describe, expect, it } from "vitest";
 import { expand, leesPatroon } from "../../src/stab/kern/patroon";
 import { write } from "../../src/stab/kern/reeks";
 import { calc } from "../../src/stab/kern/draad";
-import { maakStappenblad, zetKetens } from "../../src/stab/teken/stappenblad";
+import { maakStappenblad as maakLos, zetKetens } from "../../src/stab/teken/stappenblad";
+import { maakStappenblad as maakKeten } from "../helpers/eens";
 
 afterAll(() => zetKetens(true));
 
@@ -70,13 +71,14 @@ function pagina(svg: string): [string, number[]][] {
   return uit;
 }
 
-function blad(naam: string, maat: number, cols: 2 | 3, verborgen = false) {
+function blad(naam: string, maat: number, cols: 2 | 3, verborgen = false, ketens = true) {
+  zetKetens(ketens);
   const r = leesPatroon(readFileSync(`tests/stab/referentie/patronen/${naam}.json`, "utf8"));
   if (!r.ok) throw new Error(naam);
   const p = verborgen ? { ...r.patroon, hidden_knot: true } : r.patroon;
   const inst = expand(p, maat);
   const steps = write(inst);
-  return maakStappenblad(inst, steps, calc(inst, steps), cols).paginas;
+  return (ketens ? maakKeten : maakLos)(inst, steps, calc(inst, steps), cols).paginas;
 }
 
 describe("K4: eerdere draden als keten van blokken", () => {
@@ -87,9 +89,7 @@ describe("K4: eerdere draden als keten van blokken", () => {
     ["woven-reconstructed", 210, 3, true],
   ] as const)
     it(`${naam} ${maat} ${cols} kolommen${verborgen ? ", verborgen knoop" : ""}: plat uitgerold gelijk aan alles opnieuw tekenen`, () => {
-      zetKetens(false);
-      const los = blad(naam, maat, cols, verborgen);
-      zetKetens(true);
+      const los = blad(naam, maat, cols, verborgen, false);
       const keten = blad(naam, maat, cols, verborgen);
       expect(keten.length).toBe(los.length);
       let hergebruikt = 0;
@@ -133,7 +133,6 @@ describe("P1: geen plat kader in <defs>", () => {
     ["lotus", 210, 2, false],
   ] as const)
     it(`${naam} ${maat} ${cols} kolommen${verborgen ? ", verborgen knoop" : ""}`, () => {
-      zetKetens(true);
       for (const svg of blad(naam, maat, cols, verborgen))
         for (const [id, g] of blokken(svg)) {
           const [b, h] = kader(g);

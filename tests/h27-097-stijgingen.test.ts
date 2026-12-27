@@ -7,7 +7,7 @@ import { getal, vertaal, vul } from "../src/i18n";
 import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import { bc19, bc2, bc2b, bc3, bc41 } from "../src/boxbuilder/kern/instructie/controle";
 import type { Beeld, Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate, type TemplateResultaat } from "../src/boxbuilder/kern/templates";
 import { zinTekst } from "../src/boxbuilder/teken/stapblad";

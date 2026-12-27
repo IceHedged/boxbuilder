@@ -11,7 +11,7 @@ import { uitslagenPerVlak } from "../src/boxbuilder/kern/bekleding/uitslagen";
 import { bouwLade } from "../src/boxbuilder/kern/bouwstenen/lade";
 import { gelijkeIndeling } from "../src/boxbuilder/kern/bouwstenen/vakindeling";
 import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { invarianten, INV_CODES } from "../src/boxbuilder/kern/invarianten";
 import { cellenVan } from "../src/boxbuilder/kern/modulair/cellen";
 import { pasToe, type Gereedschap, type Weigering } from "../src/boxbuilder/kern/modulair/gereedschap";

@@ -7,7 +7,7 @@ import { gereedschapReeksen, modulaireMatrix, modulaireVoorbeelden, type Composi
 import { bc16, bc23, bc2b, bc3x } from "../src/boxbuilder/kern/instructie/controle";
 import type { Beeld, Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
 import { HERZIEN, herzien } from "../src/boxbuilder/kern/instructie/recept";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { handleidingStappen, type HStap } from "../src/boxbuilder/kern/handleiding";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import { teksten } from "../src/boxbuilder/pdf/handleiding";

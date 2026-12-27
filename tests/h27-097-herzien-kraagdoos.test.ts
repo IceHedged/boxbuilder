@@ -6,7 +6,7 @@ import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
 import { HERZIEN } from "../src/boxbuilder/kern/herzien";
 import { bc2b, bc2c, bc23, bc41 } from "../src/boxbuilder/kern/instructie/controle";
 import type { Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { effectieveStuklijst } from "../src/boxbuilder/kern/stuklijst";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";

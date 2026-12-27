@@ -5,7 +5,7 @@ import { testLetters } from "./helpers/letters";
 import { JSDOM } from "jsdom";
 import { beforeAll, describe, expect, it } from "vitest";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
-import { maakHandleidingVan } from "../src/boxbuilder/pdf/handleiding";
+import { maakHandleidingVan } from "./helpers/eens";
 import { maakPdf } from "../src/boxbuilder/pdf/pdf";
 import { gevallen } from "./exports-061";
 import { getBBoxLibron } from "./helpers/dom";

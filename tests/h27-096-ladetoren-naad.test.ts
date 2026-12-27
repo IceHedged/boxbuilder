@@ -13,7 +13,7 @@ import type { Ladetoren, Ruimte } from "../src/boxbuilder/kern/modulair/boom";
 import { ladetorenMaten, ladetorenStand, ladeUitsteek } from "../src/boxbuilder/kern/modulair/ladetoren";
 import { losseRompen } from "../src/boxbuilder/kern/modulair/romp-los";
 import { bc19 } from "../src/boxbuilder/kern/instructie/controle";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { alleRompen } from "../src/boxbuilder/kern/modulair/rompen";
 import { voorbeeldRomp } from "../src/boxbuilder/kern/modulair/voorbeeld-rompen";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";

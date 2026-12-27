@@ -12,7 +12,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { maakGeesten } from "../src/boxbuilder/kern/instructie/camera";
 import { bc2b, bc2c } from "../src/boxbuilder/kern/instructie/controle";
 import type { Beeld, Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import { BEKEND_090, BEKEND_091, BEKEND_092, BEKEND_094, gereedschapReeksen086, matrix092Materiaal, splitsBc2c } from "./helpers/composities";
 

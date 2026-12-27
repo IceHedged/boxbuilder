@@ -1,6 +1,6 @@
 // Bouwplan 0.8.7, stap B (7.1, HS1–HS10): het herstel van 0.8.6. Elk punt heeft een test die eerst rood is (MT26).
 import { describe, expect, it } from "vitest";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import type { Beeld } from "../src/boxbuilder/kern/instructie/handeling";
 import { geest } from "../src/boxbuilder/kern/modulair/plaats";

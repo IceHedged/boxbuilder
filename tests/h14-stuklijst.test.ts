@@ -5,7 +5,7 @@ import { grijsbordPerDikte } from "../src/boxbuilder/kern/kartonindeling";
 import { effectieveStuklijst } from "../src/boxbuilder/kern/stuklijst";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { pasOnderdelenToe, pasToe, vertaalOntwerp } from "../src/boxbuilder/kern/vrij/vertaal";
-import { maakHandleidingVan as maakTemplateHandleiding } from "../src/boxbuilder/pdf/handleiding";
+import { maakHandleidingVan as maakTemplateHandleiding } from "./helpers/eens";
 import { voorbeeldOntwerp } from "./voorbeeld";
 
 const vlak = (onderdeel: string, zijde: string, as: "x" | "y" | "z", verschuiving: number): Wijziging => ({

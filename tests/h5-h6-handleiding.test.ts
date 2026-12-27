@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { berekenMaten } from "../src/boxbuilder/kern/maten";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import { berekenPapier } from "../src/boxbuilder/kern/papier";
-import { maakHandleidingVan } from "../src/boxbuilder/pdf/handleiding";
+import { maakHandleidingVan } from "./helpers/eens";
 import { voorbeeldOntwerp } from "./voorbeeld";
 
 function ontwerp(vellen: { breedte: number; hoogte: number; aantal: number }[] = []) {

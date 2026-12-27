@@ -6,7 +6,7 @@ import { bc27, bc29, bc30, bc31, bc3, vastGegevens } from "../src/boxbuilder/ker
 import { draaiBeeld, metWatVastzit, standTussen, velOpTafel } from "../src/boxbuilder/kern/instructie/geheel";
 import { openOpTafel, standVan } from "../src/boxbuilder/kern/stand";
 import { nieuwBeeld, type Beeld, type BeeldDeel } from "../src/boxbuilder/kern/instructie/handeling";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { onderdelenVan, type Onderdeel } from "../src/boxbuilder/kern/onderdelen";
 import { draaiMat, hoekenVan, matPunt, omhulling, schuifMat, transformeer, type Blok3D, type Vec3 } from "../src/boxbuilder/kern/ruimte";
 import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";

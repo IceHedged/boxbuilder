@@ -7,7 +7,7 @@ import { BOOG_VV2, omtrekVan, type Punt, type Vorm } from "../src/boxbuilder/ker
 import { strookRondom } from "../src/boxbuilder/kern/bekleding/vormen";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { bc37 } from "../src/boxbuilder/kern/instructie/controle";
 import type { Uitsnede } from "../src/boxbuilder/kern/bouwstenen/uitsnede";
 

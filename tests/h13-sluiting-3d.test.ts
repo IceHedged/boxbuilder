@@ -5,7 +5,7 @@ import { sleepLusje, sleepSluiting } from "../src/boxbuilder/kern/bouwstenen/slu
 import { lusjeBlokken, sluitingBlokken } from "../src/boxbuilder/kern/sluiting3d";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
-import { maakHandleidingVan as maakTemplateHandleiding } from "../src/boxbuilder/pdf/handleiding";
+import { maakHandleidingVan as maakTemplateHandleiding } from "./helpers/eens";
 
 const maat = (b: { min: number[]; max: number[] }) => [0, 1, 2].map((i) => +(b.max[i]! - b.min[i]!).toFixed(3));
 const midden = (b: { min: number[]; max: number[] }) => [0, 1, 2].map((i) => (b.min[i]! + b.max[i]!) / 2);

@@ -5,7 +5,7 @@ import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import { context, handleidingStappen, stapBlokken } from "../src/boxbuilder/kern/handleiding";
 import { omhulling } from "../src/boxbuilder/kern/ruimte";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
-import { maakHandleidingVan } from "../src/boxbuilder/pdf/handleiding";
+import { maakHandleidingVan } from "./helpers/eens";
 
 const tekst = (svg: string) => [...svg.matchAll(/<text [^>]*>([^<]*)<\/text>/g)].map((m) => m[1]!).join("\n");
 const vast = (waarde: number) => ({ waarde, bron: "gebruiker" as const, status: "vastgezet" as const });

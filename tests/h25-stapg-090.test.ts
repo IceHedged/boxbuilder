@@ -5,7 +5,7 @@ import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import { pasCameraToe } from "../src/boxbuilder/kern/instructie/camera";
 import { bc35, bc36 } from "../src/boxbuilder/kern/instructie/controle";
 import { gebruiktInBeelden, isProefZin, legendaInhoud, PROEF_ZINNEN, stippelPapier, type Beeld, type Beeldmodel, type Vouw } from "../src/boxbuilder/kern/instructie/handeling";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { matPunt } from "../src/boxbuilder/kern/ruimte";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";

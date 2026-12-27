@@ -12,7 +12,7 @@ import { nieuwBeeld, type Beeld, type BeeldDeel, type Beeldmodel } from "../src/
 import { maakGeesten } from "../src/boxbuilder/kern/instructie/camera";
 import { KLEUR } from "../src/boxbuilder/kern/instructie/kleur";
 import { BEELDPROEF } from "../src/boxbuilder/kern/instructie/proef";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import type { Blok3D, Vec3 } from "../src/boxbuilder/kern/ruimte";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";

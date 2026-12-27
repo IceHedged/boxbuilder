@@ -1,7 +1,7 @@
 // Bouwplan 0.9.7, stap C3 (27.33, OZ2; V652, V828, V844): wat de onafhankelijke lezer van stap C3 vond: de maatlijnen, een
 // laag met één vak die van de standaard afwijkt, de notitie over de diagonaal, de woorden en het slot bij hs.
 import { describe, expect, it } from "vitest";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { maatlijnen } from "../src/boxbuilder/kern/maatlijnen";
 import { hsVrij, BASISSEN } from "../src/boxbuilder/kern/modulair/basis";
 import { rompenMetInhoud } from "../src/boxbuilder/kern/modulair/rompen";

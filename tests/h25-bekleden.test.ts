@@ -6,7 +6,7 @@ import { handleidingVlakken } from "../src/boxbuilder/kern/handleiding";
 import { describe, expect, it } from "vitest";
 import { bc11, bc16, bc19, bc3, bc3x } from "../src/boxbuilder/kern/instructie/controle";
 import { basisRol } from "../src/boxbuilder/kern/instructie/bekleden";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { teksten } from "../src/boxbuilder/pdf/handleiding";

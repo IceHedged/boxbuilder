@@ -7,7 +7,7 @@ import { aftekeningen } from "../src/boxbuilder/kern/aftekenen";
 import { berekenMaten } from "../src/boxbuilder/kern/maten";
 import { berekenPapier } from "../src/boxbuilder/kern/papier";
 import { plaatsControle, tegelsMetInhoud, tegelVoorLabel, verdeelInTegels } from "../src/boxbuilder/kern/tegels";
-import { maakHandleidingVan } from "../src/boxbuilder/pdf/handleiding";
+import { maakHandleidingVan } from "./helpers/eens";
 import { maakPdf } from "../src/boxbuilder/pdf/pdf";
 import { inhoudVan, overzichtSvg, tegelSvg } from "../src/boxbuilder/teken/tegel";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";

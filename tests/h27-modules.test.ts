@@ -5,7 +5,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
 import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { pasProfielToe, profielStatus, profielUit, standaardProfiel } from "../src/boxbuilder/kern/materiaalprofiel";
 import { contractFouten, type ContractOmgeving } from "../src/boxbuilder/kern/modulair/contract";
 import { pasToe } from "../src/boxbuilder/kern/modulair/gereedschap";

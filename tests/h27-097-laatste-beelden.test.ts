@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { bc19, bc2b, bc3, bc31, bc37, bc3x, bc41 } from "../src/boxbuilder/kern/instructie/controle";
 import type { Beeld, Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate, type TemplateResultaat } from "../src/boxbuilder/kern/templates";
 import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";

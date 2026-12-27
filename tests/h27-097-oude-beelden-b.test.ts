@@ -5,7 +5,7 @@ import en from "../src/i18n/en.json";
 import nl from "../src/i18n/nl.json";
 import { getal, vertaal, vul } from "../src/i18n";
 import type { Beeld, Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import type { Blok3D } from "../src/boxbuilder/kern/ruimte";
 import { referentieKaarten } from "../scripts/referenties";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";

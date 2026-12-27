@@ -2,7 +2,7 @@
 import { snedenTotRand } from "../src/boxbuilder/kern/sluiting3d";
 import { describe, expect, it } from "vitest";
 import { bc15 } from "../src/boxbuilder/kern/instructie/controle";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { teksten } from "../src/boxbuilder/pdf/handleiding";
 

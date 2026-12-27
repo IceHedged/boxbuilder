@@ -12,7 +12,7 @@ import { berekenVouwkarton } from "../src/boxbuilder/kern/vouwkarton";
 import { tekenAftekening } from "../src/boxbuilder/teken/aftekentekening";
 import { tegelsMetInhoud, verdeelInTegels } from "../src/boxbuilder/kern/tegels";
 import { tegelSvg } from "../src/boxbuilder/teken/tegel";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { maakTemplateHandleiding } from "../src/boxbuilder/pdf/handleiding";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import type { Uitsnede } from "../src/boxbuilder/kern/bouwstenen/uitsnede";

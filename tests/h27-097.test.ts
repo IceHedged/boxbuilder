@@ -18,7 +18,7 @@ import { HERZIEN } from "../src/boxbuilder/kern/herzien";
 import { inv1, inv3 } from "../src/boxbuilder/kern/invarianten";
 import { basisOntwerp } from "../src/boxbuilder/kern/modulair/bouw";
 import { zetOm } from "../src/boxbuilder/kern/modulair/zet-om";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { pasToe } from "../src/boxbuilder/kern/modulair/gereedschap";
 import { GROEP_LUS, LUS } from "../src/boxbuilder/kern/modulair/module/gedeeld";
 import { doosDicht } from "../src/boxbuilder/kern/modulair/romp-los";

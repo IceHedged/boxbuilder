@@ -24,7 +24,7 @@ import { celVanBlok, deurGereedschap, deurKeuzes, deurRand, greepCel, greepKeuze
 import { opbouwBoom, type OpbouwKnoop } from "../src/boxbuilder/kern/modulair/plaats";
 import { GROEPEN } from "../src/boxbuilder/ui/begrippen";
 import { papierInsnijden } from "../src/boxbuilder/kern/instructie/opening";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { gatLijnen } from "../src/boxbuilder/kern/bouwstenen/opening";
 import { composities, matrix086, modulaireVoorbeelden } from "./helpers/composities";
 import en from "../src/i18n/en.json";

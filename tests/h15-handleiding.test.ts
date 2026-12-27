@@ -5,7 +5,7 @@ import type { Ontwerp, TemplateId, Wijziging } from "../src/boxbuilder/kern/ontw
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { handleidingStappen, vlakkenMetPapier } from "../src/boxbuilder/kern/handleiding";
 import { pasToe, vertaalOntwerp } from "../src/boxbuilder/kern/vrij/vertaal";
-import { maakHandleidingVan as maakTemplateHandleiding } from "../src/boxbuilder/pdf/handleiding";
+import { maakHandleidingVan as maakTemplateHandleiding } from "./helpers/eens";
 
 const TEMPLATES: TemplateId[] = ["o1", "o2", "o3", "o4", "o5", "chitsu"];
 const tekst = (svg: string) => [...svg.matchAll(/<text [^>]*>([^<]*)<\/text>/g)].map((m) => m[1]!).join("\n");

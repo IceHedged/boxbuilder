@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { gelijkeIndeling } from "../src/boxbuilder/kern/bouwstenen/vakindeling";
 import { isWeigering, pasToe, type Gereedschap } from "../src/boxbuilder/kern/modulair/gereedschap";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import { basisdoos, MATRIX092_MATEN, proefLicht, telling } from "./helpers/composities";
 

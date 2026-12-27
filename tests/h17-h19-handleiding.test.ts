@@ -4,14 +4,16 @@ import { describe, expect, it } from "vitest";
 import type { TemplateId } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { handleidingStappen, vlakkenMetPapier } from "../src/boxbuilder/kern/handleiding";
-import { maakHandleidingVan as maakTemplateHandleiding } from "../src/boxbuilder/pdf/handleiding";
+import { maakHandleidingVan as maakTemplateHandleiding } from "./helpers/eens";
 
 const NIEUW: [TemplateId, string?][] = [["bakkentoren"], ["bakkentoren", "d5"], ["d2"], ["d3"], ["d4"], ["d6"], ["d7"]];
 // (W9: de kolom "Nodig" is smal; een regel kan over twee regels lopen)
 const tekst = (svg: string) => [...svg.matchAll(/<text [^>]*>([^<]*)<\/text>/g)].map((m) => m[1]!).join(" ");
+// RS3 (0.9.7, stap F): de hele handleiding, dezelfde als bij "PDF per nieuwe template" (helpers/eens.ts rekent haar één keer)
+const ALLES = { aftekening: true, print: true };
 const pagina = (id: TemplateId, kop: string, preset?: string) => {
   const o = nieuwOntwerpVan(id, "nl", preset);
-  const h = maakTemplateHandleiding(o, berekenTemplate(o), "nl");
+  const h = maakTemplateHandleiding(o, berekenTemplate(o), "nl", ALLES);
   return tekst(h.paginas.find((p) => p.titel.endsWith(kop))!.svg);
 };
 
@@ -62,7 +64,7 @@ describe("PDF per nieuwe template", () => {
     it(`${id}${preset ? ` ${preset}` : ""}: titelpagina, een pagina per stap, aftekening en print`, () => {
       const o = nieuwOntwerpVan(id, "nl", preset);
       const r = berekenTemplate(o);
-      const h = maakTemplateHandleiding(o, r, "nl", { aftekening: true, print: true });
+      const h = maakTemplateHandleiding(o, r, "nl", ALLES);
       // H20: vanaf 0.6 ook de bakkentoren (N16)
       const stappen = handleidingStappen(o, r);
       for (const s of stappen) expect(h.paginas.some((p) => p.titel.startsWith(`${s.nummer}. `)), `${id} ${s.id}`).toBe(true);

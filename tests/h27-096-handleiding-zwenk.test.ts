@@ -6,7 +6,7 @@ import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
 import { toewijzing } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import { handleidingStappen, handleidingVlakken, type HStap } from "../src/boxbuilder/kern/handleiding";
 import { isProefZin } from "../src/boxbuilder/kern/instructie/handeling";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { losseRompen } from "../src/boxbuilder/kern/modulair/romp-los";
 import { berekenTemplate, type TemplateResultaat } from "../src/boxbuilder/kern/templates";

@@ -6,7 +6,7 @@ import nl from "../src/i18n/nl.json";
 import { bc25, bc35 } from "../src/boxbuilder/kern/instructie/controle";
 import { legendaInhoud, SYMBOLEN, SYMBOLEN_096, type Beeld } from "../src/boxbuilder/kern/instructie/handeling";
 import { KLEUR } from "../src/boxbuilder/kern/instructie/kleur";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { splitpenSnede } from "../src/boxbuilder/kern/instructie/zwenk";
 import { zwenkMaten } from "../src/boxbuilder/kern/modulair/zwenk";
 import { KIJK_MAT, projecteer } from "../src/boxbuilder/kern/zicht";

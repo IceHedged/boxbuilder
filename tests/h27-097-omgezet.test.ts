@@ -3,7 +3,7 @@
 // rijen vakken, en een Scharnierdoos met sierpapier op de kast. De telling (0 fouten): tests/h27-097-omgezet.zwaar.test.ts. De maten en de stuklijst: tests/h27-097-bestanden.test.ts.
 import { describe, expect, it } from "vitest";
 import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { zetOm } from "../src/boxbuilder/kern/modulair/zet-om";
 import { gelijkeIndeling } from "../src/boxbuilder/kern/bouwstenen/vakindeling";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";

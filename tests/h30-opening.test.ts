@@ -40,7 +40,7 @@ import type { Beeld } from "../src/boxbuilder/kern/instructie/handeling";
 import { bouwvolgorde } from "../src/boxbuilder/kern/instructie/bouwen";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { modulaireVoorbeelden } from "./helpers/composities";
 
 const t = 2;

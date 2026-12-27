@@ -21,7 +21,7 @@ import { STANDAARD_VOORWERPEN, leesVoorwerpen, schrijfVoorwerpen } from "../src/
 import { MODULAIR } from "../src/boxbuilder/kern/modulair/bouw";
 import { pasToe, type Gereedschap } from "../src/boxbuilder/kern/modulair/gereedschap";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { FLESJE_LIPPEN } from "./helpers/inzet-voorbeelden";
 

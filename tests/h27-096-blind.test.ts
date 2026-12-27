@@ -8,7 +8,7 @@ import nl from "../src/i18n/nl.json";
 import type { Beeld, BeeldMaat } from "../src/boxbuilder/kern/instructie/handeling";
 import { bc38 } from "../src/boxbuilder/kern/instructie/controle";
 import { LUSJE_VOOR_SNEDE } from "../src/boxbuilder/kern/instructie/overig";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { nieuwOntwerpVan, berekenTemplate } from "../src/boxbuilder/kern/templates";
 import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";

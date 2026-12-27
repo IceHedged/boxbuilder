@@ -11,7 +11,7 @@ import { handleidingVlakken } from "../src/boxbuilder/kern/handleiding";
 import { greepCel, greepKeuzes, GREPEN_PROEF, volgendeGreep } from "../src/boxbuilder/kern/modulair/bediening";
 import { pasToe, type Gereedschap, type Weigering } from "../src/boxbuilder/kern/modulair/gereedschap";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import type { TemplateResultaat } from "../src/boxbuilder/kern/templates/type";

@@ -3,7 +3,7 @@
 // De ontwerpen zijn de composities van stap F (tests/helpers/composities.ts, f086); de beelden zonder camera (snel).
 import { describe, expect, it } from "vitest";
 import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import { modulaireVoorbeelden } from "./helpers/composities";

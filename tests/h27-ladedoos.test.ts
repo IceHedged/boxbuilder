@@ -8,7 +8,7 @@ import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
 import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
 import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { cellenVan, doosMaten } from "../src/boxbuilder/kern/modulair/cellen";
 import { pasToe, type Gereedschap, type Weigering } from "../src/boxbuilder/kern/modulair/gereedschap";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";

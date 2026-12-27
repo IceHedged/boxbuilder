@@ -19,7 +19,6 @@ export function zonderHerzien<T>(template: string, f: () => T): T {
 
 /** Het beeldmodel van een kaart zonder `herzien`, met een template die ook voor de tekening buiten de lijst staat. */
 export function oudeKaart(template: string, maak: () => Beeldmodel): Beeldmodel {
-  const m = zonderHerzien(template, maak);
-  (m as { template: string }).template = OUDE_KAART;
-  return m;
+  // (een kopie: het model zelf kan gedeeld zijn, helpers/eens.ts)
+  return { ...zonderHerzien(template, maak), template: OUDE_KAART as Beeldmodel["template"] };
 }

@@ -3,7 +3,7 @@
 // 14c), V81 (F-5, F-6, F-8) en J-4 (de flappen haaks). Beelden zonder camera (snel).
 import { describe, expect, it } from "vitest";
 import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import type { Beeld } from "../src/boxbuilder/kern/instructie/handeling";

@@ -12,7 +12,7 @@ import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { beginMaat, kruising, leesSvgPad, mmPerEenheid, oppervlakte, svgVeelhoek, SVG, vereenvoudig, type SvgInvoer, type SvgVorm } from "../src/boxbuilder/kern/svgpad";
 import { leesSvgTekst } from "../src/boxbuilder/ui/svg-lezen";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { veelhoekenVan } from "../src/boxbuilder/kern/instructie/raster";
 import { celMaat } from "../src/boxbuilder/kern/modulair/plaats";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";

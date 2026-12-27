@@ -5,7 +5,7 @@ import { matrix as analyseMatrix } from "../scripts/analyse-matrix";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
 import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { herzien } from "../src/boxbuilder/kern/herzien";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import type { Vec3 } from "../src/boxbuilder/kern/ruimte";

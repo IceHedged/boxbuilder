@@ -10,7 +10,7 @@ import type { PapierResultaat } from "../src/boxbuilder/kern/papier";
 import { knipNaPlakken } from "../src/boxbuilder/kern/bekleding/vormen";
 import { herzien } from "../src/boxbuilder/kern/herzien";
 import { openingSnijden } from "../src/boxbuilder/kern/instructie/opening";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import type { Punt } from "../src/boxbuilder/kern/uitslag";
 import { papierPaginas, teksten } from "../src/boxbuilder/pdf/handleiding";

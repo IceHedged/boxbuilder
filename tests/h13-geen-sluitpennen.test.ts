@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
 import { PEN, bouwSluiting, sluitingen } from "../src/boxbuilder/kern/bouwstenen/sluiting";
 import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { effectieveStuklijst } from "../src/boxbuilder/kern/stuklijst";
 import { berekenTemplate, nieuwOntwerpVan, templateInfo } from "../src/boxbuilder/kern/templates";

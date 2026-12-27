@@ -1,7 +1,8 @@
 // Ronde 0.9.6 (versie 0.9.7), stap C2 (HZ2): wat bij het nakijken van d7, de veelhoek en o1 is hersteld.
 import { beforeAll, describe, expect, it } from "vitest";
 import type { Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
-import { inPlaat, maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { inPlaat } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { vormVan, type Blok3D } from "../src/boxbuilder/kern/ruimte";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";

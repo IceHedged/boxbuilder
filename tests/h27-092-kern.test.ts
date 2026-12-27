@@ -20,7 +20,7 @@ import { GEREEDSCHAP_MODULE } from "../src/boxbuilder/kern/modulair/register";
 import { handelingVan } from "../src/boxbuilder/ui/geschiedenis";
 import { readFileSync } from "node:fs";
 import { dekking, gvFouten, handleidingStappen, volgordeFouten } from "../src/boxbuilder/kern/handleiding";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { handleidingLui } from "../src/boxbuilder/pdf/handleiding";
 import { klepSteunHoek } from "../src/boxbuilder/kern/modulair/modules";
 import { frontBlokken } from "../src/boxbuilder/kern/instructie/samenvoegen";

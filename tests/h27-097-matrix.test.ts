@@ -6,7 +6,7 @@ import nl from "../src/i18n/nl.json";
 import { getal, vertaal, vul } from "../src/i18n";
 import { bc38 } from "../src/boxbuilder/kern/instructie/controle";
 import { eigenKarton, teZien, zichtbaarKarton } from "../src/boxbuilder/kern/instructie/raster";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import { zinTekst } from "../src/boxbuilder/teken/stapblad";
 import { matrix086, matrix092Materiaal, gereedschapReeksen086, modulaireMatrix } from "./helpers/composities";

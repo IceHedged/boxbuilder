@@ -3,7 +3,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { legendaInhoud, nieuwBeeld, type Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
 import { HERZIEN } from "../src/boxbuilder/kern/herzien";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";

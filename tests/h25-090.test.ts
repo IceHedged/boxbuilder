@@ -14,7 +14,7 @@ import { stipOp } from "../src/boxbuilder/kern/instructie/magneet";
 import { blok } from "../src/boxbuilder/kern/ruimte";
 import { bc23, bc35, bc40, bc41 } from "../src/boxbuilder/kern/instructie/controle";
 import { legendaInhoud, type Beeldmodel, type Vouw } from "../src/boxbuilder/kern/instructie/handeling";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { boogVanVouw, voegVouwenSamen, vouwVan, zetVouwsymbolen } from "../src/boxbuilder/kern/instructie/vouw";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";

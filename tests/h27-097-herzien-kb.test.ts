@@ -5,7 +5,7 @@ import { HERZIEN } from "../src/boxbuilder/kern/herzien";
 import { bc19, bc22, bc2b, bc37 } from "../src/boxbuilder/kern/instructie/controle";
 import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import type { Beeld, Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { beeldSvg, knipVlak } from "../src/boxbuilder/teken/beeld";
 import { tekenInstelling, zinTekst } from "../src/boxbuilder/teken/stapblad";

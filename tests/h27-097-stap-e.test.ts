@@ -6,7 +6,7 @@ import { getal, vertaal, vul, type Taal } from "../src/i18n";
 import en from "../src/i18n/en.json";
 import nl from "../src/i18n/nl.json";
 import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import type { Beeldmodel, Tekst } from "../src/boxbuilder/kern/instructie/handeling";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate, type TemplateResultaat } from "../src/boxbuilder/kern/templates";

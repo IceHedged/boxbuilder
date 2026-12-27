@@ -8,7 +8,7 @@ import { omhulling } from "../src/boxbuilder/kern/ruimte";
 import { berekenTemplate, KAARTEN, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import type { TemplateResultaat } from "../src/boxbuilder/kern/templates/type";
 import { vertaal, vul, type Sleutel } from "../src/i18n";
-import { maakHandleidingVan } from "../src/boxbuilder/pdf/handleiding";
+import { maakHandleidingVan } from "./helpers/eens";
 
 const indeling = (rijen: number, vakken: number) => ({
   vakindeling: { richting: "lengte" as const, methode: "doorlopend" as const, rijen: Array.from({ length: rijen }, () => ({ aandeel: 1, vakken: Array.from({ length: vakken }, () => ({ aandeel: 1 })) })) },

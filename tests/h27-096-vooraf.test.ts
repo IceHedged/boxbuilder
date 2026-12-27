@@ -10,7 +10,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { kb5Van } from "../src/boxbuilder/kern/botsing-baan";
 import { invarianten } from "../src/boxbuilder/kern/invarianten";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { legeRuimte } from "../src/boxbuilder/kern/modulair/boom";
 import { volOnderDek } from "../src/boxbuilder/kern/modulair/dek-onder-dek";
 import { KLEP_WAND_MARGE, metKlepTegenWand, raakHoek } from "../src/boxbuilder/kern/modulair/klep-wand";

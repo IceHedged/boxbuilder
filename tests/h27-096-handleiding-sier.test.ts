@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { handleidingBlokken, handleidingStappen, type HStap } from "../src/boxbuilder/kern/handleiding";
 import { voetjeStrook } from "../src/boxbuilder/kern/instructie/sier";
 import { eenKeerOpTafel } from "../src/boxbuilder/kern/instructie/overig";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { werkstukStaat } from "../src/boxbuilder/kern/instructie/werkstuk";
 import { voorbeeldRomp } from "../src/boxbuilder/kern/modulair/voorbeeld-rompen";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";

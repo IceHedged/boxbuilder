@@ -8,7 +8,7 @@ import { gvFouten, handleidingStappen, volgordeFouten } from "../src/boxbuilder/
 import { bc17, bc19, bc20, bc3 } from "../src/boxbuilder/kern/instructie/controle";
 import { panelen } from "../src/boxbuilder/kern/bekleding/vouwreeks";
 import { bouwKruis } from "../src/boxbuilder/kern/uitslag";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 

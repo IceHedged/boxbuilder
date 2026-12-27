@@ -17,7 +17,7 @@ import type { Ontwerp, Sluiting } from "../src/boxbuilder/kern/ontwerp";
 import { sluitingBlokken } from "../src/boxbuilder/kern/sluiting3d";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { effectieveStuklijst } from "../src/boxbuilder/kern/stuklijst";
 import { teksten } from "../src/boxbuilder/pdf/handleiding";
 import { voorbladTemplate } from "../src/boxbuilder/teken/handleiding";

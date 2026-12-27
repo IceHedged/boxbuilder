@@ -8,7 +8,7 @@ import { uitslagenPerVlak } from "../src/boxbuilder/kern/bekleding/uitslagen";
 import type { TemplateId } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { pasOnderdelenToe } from "../src/boxbuilder/kern/vrij/vertaal";
-import { maakHandleidingVan as maakTemplateHandleiding } from "../src/boxbuilder/pdf/handleiding";
+import { maakHandleidingVan as maakTemplateHandleiding } from "./helpers/eens";
 import { tekenUitslag } from "../src/boxbuilder/teken/uitslag";
 
 const TEMPLATES: TemplateId[] = ["kraagdoos", "o1", "o2", "o3", "o4", "o5", "chitsu"];

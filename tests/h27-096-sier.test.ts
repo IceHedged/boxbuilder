@@ -12,7 +12,7 @@ import { kb5Van } from "../src/boxbuilder/kern/botsing-baan";
 import { hulpmiddelRegel } from "../src/boxbuilder/kern/bouwstenen/magneet";
 import { handleidingBlokken, handleidingStappen, handleidingVlakken } from "../src/boxbuilder/kern/handleiding";
 import { bc31 } from "../src/boxbuilder/kern/instructie/controle";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { invarianten } from "../src/boxbuilder/kern/invarianten";
 import { BASIS } from "../src/boxbuilder/kern/modulair/basis";
 import { dekVulling, ETIKET, VOETJES, VULLING, type Modulair } from "../src/boxbuilder/kern/modulair/boom";

@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 import type { Beeld, Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
 import { veelhoekenVan, zichtDeel } from "../src/boxbuilder/kern/instructie/raster";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { materiaalVan } from "../src/boxbuilder/kern/instructie/werkstuk";
 import { splitpenSnede } from "../src/boxbuilder/kern/instructie/zwenk";
 import { linnenRanden } from "../src/boxbuilder/kern/modulair/maanrand";

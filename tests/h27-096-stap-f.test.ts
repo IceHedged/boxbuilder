@@ -5,7 +5,7 @@ import { eenKeerOpTafel } from "../src/boxbuilder/kern/instructie/overig";
 import { alleBeelden, bc2, bc2b, bc2c, bc31 } from "../src/boxbuilder/kern/instructie/controle";
 import type { Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
 import { metZichtGeheugen } from "../src/boxbuilder/kern/instructie/raster";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
 import { uitslagenPerVlak } from "../src/boxbuilder/kern/bekleding/uitslagen";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";

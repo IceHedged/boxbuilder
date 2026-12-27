@@ -4,7 +4,7 @@ import { naamOpTekening } from "../src/boxbuilder/kern/instructie/recept";
 import { plaatCode } from "../src/boxbuilder/kern/instructie/scharnier";
 import { describe, expect, it } from "vitest";
 import { botsingInBaan } from "../src/boxbuilder/kern/instructie/controle";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { baanVrij } from "../src/boxbuilder/kern/instructie/geometrie";
 import { hoekenVan } from "../src/boxbuilder/kern/ruimte";

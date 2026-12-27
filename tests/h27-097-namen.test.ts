@@ -4,7 +4,7 @@
 // - PH-092-13 (LT5, V321; V725): een lusje, lus en lipje zijn linnen, geen plaatje karton.
 import { describe, expect, it } from "vitest";
 import type { Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
