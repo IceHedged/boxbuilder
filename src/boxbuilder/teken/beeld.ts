@@ -50,6 +50,9 @@ export interface BeeldTeken {
   herzien?: boolean;
   /** O-096-96 k (0.9.7, V736): een voorbeeld in de legenda heeft geen rij symbolen (het oog van een geest). */
   zonderSymbolen?: boolean;
+  /** V911 (0.9.7): het voorbeeld van de loep in de legenda: een vaste straal (mm) zonder rij erboven, en geen kubus over K1. */
+  loepStraal?: number;
+  zonderKubus?: boolean;
   /** LY1: een kleine tekening (locator, legenda): geen kubus, symbolen, tafeltekst; de schaal past in het kader. */
   klein?: boolean;
   /**
@@ -2160,7 +2163,7 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
   const s = b.schaal ?? Math.min(g.b / Math.max(maxX - minX, 1e-6), g.h / Math.max(maxY - minY, 1e-6));
   // SH3: met een loep schuift de tekening naar links en staat de loep rechts, als er plaats is
   const breed = (maxX - minX) * s;
-  const metLoep = !!b.loep && !t.klein && g.b - breed >= 2 * loepStraal(k) + 4;
+  const metLoep = !!b.loep && !t.klein && (!!t.loepStraal || g.b - breed >= 2 * loepStraal(k, t) + 4);
   const cx = metLoep ? g.x + breed / 2 + 1 : g.x + g.b / 2;
   const cy = g.y + g.h / 2;
   const ox = cx - ((minX + maxX) / 2) * s;
@@ -2235,15 +2238,15 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
   });
   if (!t.zonderSymbolen && (weg.length || b.delen.some((d) => d.geest) || b.papier.some((p) => p.geest)) && !symbolen.some((x) => x.soort === "geest")) symbolen.push({ soort: "geest" });
   const kubusVak: Vak[] = [];
-  const kubus = t.klein ? "" : kubusSvg(b, k.x + 1.5, k.y + k.h - 11, kubusVak, !!t.herzien, t.kubusLetters);
+  const kubus = t.klein || t.zonderKubus ? "" : kubusSvg(b, k.x + 1.5, k.y + k.h - 11, kubusVak, !!t.herzien, t.kubusLetters);
   if (!t.klein) {
     if (t.letter !== false) hind.push({ soort: "letter", vak: { x0: k.x + 1.5, x1: k.x + 1.5 + b.id.length * 4 * 0.6, y0: k.y + 1.8, y1: k.y + 5.4 } });
     symboolPlaatsen(symbolen, k, t).forEach((p) => hind.push({ soort: "symbool", vak: p.vak }));
     for (const v of kubusVak) hind.push({ soort: "kubus", vak: v });
   }
   if (b.loep && !t.klein) {
-    const c = loepMidden(b, papier, P, k, metLoep);
-    const r = loepStraal(k);
+    const c = loepMidden(b, papier, P, k, metLoep, t);
+    const r = loepStraal(k, t);
     bezet.push({ x0: c.x - r, x1: c.x + r, y0: c.y - r, y1: c.y + r });
     const l = loepLijn(b, P, c, r);
     hind.push({ soort: "loep", cirkel: { x: c.x, y: c.y, r } }, { soort: "loepvak", vak: { x0: c.x - loepBijschrift(b, t).b / 2, x1: c.x + loepBijschrift(b, t).b / 2, y0: c.y + r - 2.6, y1: c.y + r + 1.4 } }, ...(b.loepAantal && b.loepAantal > 1 ? [{ soort: "loepvak" as const, vak: { x0: c.x + 5, x1: c.x + 13, y0: c.y + r - 2.6, y1: c.y + r + 1.4 } }] : []), { soort: "loepdoel", cirkel: l.doel, lijn: l.lijn });
@@ -2426,14 +2429,14 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
 }
 
 /** SH3, SH3c: de loep is 30 mm op papier (LOEP_STRAAL); in een klein kader (legenda) kleiner, zodat hij erin past. */
-function loepStraal(k: Kader): number {
-  return Math.min(LOEP_STRAAL, (k.h - 12) / 2);
+function loepStraal(k: Kader, t: BeeldTeken): number {
+  return t.loepStraal ?? Math.min(LOEP_STRAAL, (k.h - 12) / 2);
 }
 
 /** SH3a: het midden van de loep (in mm op de pagina). */
-function loepMidden(b: Beeld, papier: OpPapier, P: (p: Vec3) => P2, k: Kader, rechts: boolean): P2 {
+function loepMidden(b: Beeld, papier: OpPapier, P: (p: Vec3) => P2, k: Kader, rechts: boolean, t: BeeldTeken): P2 {
   const l = b.loep!;
-  const r = loepStraal(k);
+  const r = loepStraal(k, t);
   const doel = P(l.midden);
   // V362 (SH1b, SH3a; herstel na stap I van 0.9.3): het bijschrift onder de loep (c.y + r − 2,6 … c.y + r + 1,4) ligt
   // niet op de eigen schaal van het beeld ("Schaal 1:n", rechtsonder: 3 mm, eind op k.x + k.b − 2, voet op k.y + k.h − 2,5).
@@ -2441,7 +2444,7 @@ function loepMidden(b: Beeld, papier: OpPapier, P: (p: Vec3) => P2, k: Kader, re
   const schaalX0 = b.eigenSchaal && b.schaal ? k.x + k.b - 2 - (9 + String(Math.round(10 / b.schaal) / 10).length) * 3 * 0.55 : Infinity;
   const schaalY0 = k.y + k.h - 2.5 - 2.4;
   const opSchaal = (c: P2) => c.x + 6 > schaalX0 && c.y + r + 1.4 > schaalY0;
-  const rechtsC = { x: k.x + k.b - r - 2, y: Math.min(Math.max(doel.y, k.y + r + 8), k.y + k.h - r - 2) };
+  const rechtsC = { x: k.x + k.b - r - 2, y: Math.min(Math.max(doel.y, k.y + r + (t.loepStraal ? 0.5 : 8)), k.y + k.h - r - 2) };
   if (rechts && opSchaal(rechtsC)) rechtsC.y = Math.max(k.y + r + 8, schaalY0 - r - 1.9);
   const kandidaten = rechts ? [rechtsC] : [
     { x: k.x + k.b / 2, y: k.y + r + 8 },
@@ -2688,10 +2691,10 @@ function voorRing(p: BeeldPijl, P: (x: Vec3) => P2, draai: P2[]): (x: Vec3) => P
 
 function loepSvg(b: Beeld, frags: Fragment[], papier: OpPapier, st: Map<string, Stijl>, P: (p: Vec3) => P2, t: BeeldTeken, k: Kader, geo: { minX: number; maxX: number; minY: number; maxY: number }, rechts: boolean): string {
   const l = b.loep!;
-  const r = loepStraal(k);
+  const r = loepStraal(k, t);
   void geo;
   const doel = P(l.midden);
-  const c = loepMidden(b, papier, P, k, rechts);
+  const c = loepMidden(b, papier, P, k, rechts, t);
   const v = l.vergroting;
   const s = (b.schaal ?? 1) * v;
   const m = KIJK_MAT[b.camera];

@@ -66,10 +66,12 @@ function opLinnen(eind: Blok3D, plaat: Blok3D, d: 0 | 1 | 2, rest: Blok3D[]): Bl
  * V609: ook in een zwenkdoos: 24 gelijke lagen van de armen (ZA) lieten geen code vrij (BC39).
  * V613 (stap F, matrix): de grens is 45 delen (was 60), en ook een gewone doos met een reeks van 4 of meer lades (LO3):
  * met 8 lades (tussen 45 en 60 delen) lagen er codes op elkaar. Een doos van vóór 0.9.6 heeft zo'n reeks niet (G22).
+ * V908 (0.9.7, stap F, na STOP 2): ook boven 45 delen met genummerde schotten (SK1, SK2; V888): de toren van N49 heeft 96 delen
+ * en de langere code paste niet meer op het schot van 4,5 × 2,5 mm op papier (3 × BC39).
  */
 export function eenKeerOpTafel(c: Pick<ReceptContext, "r" | "o">): boolean {
   if (c.r.modulair?.zwenk) return true;
-  return c.r.karton.reduce((n, d) => n + d.aantal, 0) > 45 && !!(c.r.modulair?.ladetoren || c.o.modulair?.losVan || (c.r.modulair?.ladeplanken?.length ?? 0) >= 4);
+  return c.r.karton.reduce((n, d) => n + d.aantal, 0) > 45 && !!(c.r.modulair?.ladetoren || c.o.modulair?.losVan || (c.r.modulair?.ladeplanken?.length ?? 0) >= 4 || c.r.karton.some((d) => /^S[KL]\d+$/.test(d.code)));
 }
 
 /** LY8: de kartondelen plat op de tafel, in de kartonkleur, met hun codes (zoals het snijoverzicht). */
@@ -562,7 +564,9 @@ function penOpLipje(uit: Beelden, groep: string, lipje: Blok3D, pennen: Blok3D[]
   const b = uit.voeg({ soort: "plaatsen", groep, zin: zin("beeld.penOpLipje", { e: g(eind) }), noemt: ["pen", "lipje"], delen: [...delenVan([strook], () => "gastheer"), ...delenVan(boven, () => "actie")], symbolen: [{ soort: "lijm" }, ...(n > 1 ? [{ soort: "herhaal" as const, tekst: `× ${n}` }] : [])] });
   b.actieNaam = { sleutel: "rolkort.pen" }; // BT13
   b.namen = [{ blokken: [strook.id], rol: "lipje" }];
-  b.lijm = contactVlakken([op], [strook], "alle", 0.5).map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
+  // V909 (N40): lijm alleen op het raakvlak: de onderkant van de pen steekt aan twee kanten voorbij het lipje uit
+  const opLipje = (p: Vec3): Vec3 => [p[0], p[1], Math.max(-breed / 2, Math.min(breed / 2, p[2]))];
+  b.lijm = contactVlakken([op], [strook], "alle", 0.5).map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten.map(opLipje) }));
   b.beweging = { actie: [op.id], richting: [0, -1, 0], afstand: 15, begin: middenVan(boven), eind: middenVan([op]) };
   const v = voorPunt(boven, [0, -1, 0]);
   b.pijlen.push({ soort: "recht", van: v, naar: plus(v, [0, -1, 0]), vast: "begin" });

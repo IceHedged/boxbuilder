@@ -195,7 +195,12 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
   // H27.31, TO3 (0.9.6, stap E; V588): in de basis toren gaan de schotten van een indeling per bak gewoon in hun bak
   // ("Zet de schotten in de bak"), niet "bak 2 in helft B" (de Bakkentoren van vóór 0.9.6 blijft zoals zij was, G22)
   const schotInBak = inHelften(c.o) && c.onderdelen.find((x) => x.id === nieuw)?.soort === "schotten";
-  if (!schotInBak && (c.r.lagen?.length ?? 0) > 0 && actie.some((b) => /^L\d+/.test(b.id))) return lagenVerlijmen(c, uit, actieIds, zicht);
+  if (!schotInBak && (c.r.lagen?.length ?? 0) > 0 && actie.some((b) => /^L\d+/.test(b.id))) {
+    // V910 (V895, HM4): een bak met een eigen papier is een eigen onderdeel: alle bakken van de samenvoeging gaan in dit recept de
+    // helften in (bak 1 stond er al, zonder beeld "Lijm bak 1 in helft A")
+    const bakken = c.onderdelen.filter((x) => x.soort === "bak" && s.delen.includes(x.id)).flatMap((x) => x.blokken);
+    return lagenVerlijmen(c, uit, new Set([...actieIds, ...bakken]), zicht);
+  }
   // HM4: een kast met scharnieren plat open op de tafel; het actiedeel volgt de plaat waar het op staat
   let plat: Map<string, Mat> | undefined;
   let actieOpKast: Blok3D[] = actie;

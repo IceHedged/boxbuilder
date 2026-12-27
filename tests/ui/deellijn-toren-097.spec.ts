@@ -212,7 +212,8 @@ for (const [preset, naam] of [["", "Bakkentoren"], ["d5", "D5"]] as const) {
     // open met de schuif van het paneel: 60 graden, vrij tot 120
     await paneel.getByRole("slider", { name: "Open" }).fill("60");
     await expect(paneel.locator(".schuif span")).toHaveText("60°");
-    await expect(paneel).toContainText("Alle onderdelen vrij tot 120°.");
+    // V892: D5 (een los deksel, geen inhoud) heeft fasen, zoals elke toren met inhoud: het paneel verwijst naar Meldingen
+    await expect(paneel).toContainText(preset ? "Deze toren beweegt in fasen" : "Alle onderdelen vrij tot 120°.");
     await foto(page, `omgezet-${naam}-60`);
     // bak 1 een vak erbij; Naar alle lagen; Ongedaan maken geeft bak 2 zijn eigen vakken terug
     await bakken.locator('[data-laag-vakken="2"]').click();

@@ -1556,6 +1556,19 @@
     {
      "id": "16a",
      "soort": "plaatsen",
+     "zin": "Lijm bak 1 in helft A.",
+     "camera": {
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "gastheer": ["WA1", "WA2", "DA1"],
+      "rest": ["WB1", "WB2", "DA2", "DB1", "DB2", "pen1", "lipje1", "lus1", "lus1a", "lus1b", "pen2", "lipje2", "lus2", "lus2a", "lus2b", "WB2-WA1.buiten:WB2", "WB2-WA1.buiten:WA1", "L2A", "L2B1", "L2C1", "L2B2", "L2C2", "L3A", "L3B1", "L3C1", "L3B2", "L3C2"],
+      "actie": ["L1A", "L1B1", "L1C1", "L1B2", "L1C2"]
+     }
+    },
+    {
+     "id": "16b",
+     "soort": "plaatsen",
      "zin": "Lijm bak 2 in helft B, 54,5 mm boven de tafel.",
      "camera": {
       "kijk": "boven-voor-links"
@@ -1567,7 +1580,7 @@
      }
     },
     {
-     "id": "16b",
+     "id": "16c",
      "soort": "plaatsen",
      "zin": "Lijm bak 3 in helft A, 106 mm boven de tafel.",
      "camera": {
@@ -1580,15 +1593,15 @@
      }
     },
     {
-     "id": "16c",
+     "id": "16d",
      "soort": "aandrukken",
      "zin": "Druk alle bakken aan en laat drogen.",
      "camera": {
       "kijk": "boven-voor-links"
      },
      "delen": {
-      "rest": ["WA1", "WA2", "WB1", "WB2", "DA1", "DA2", "DB1", "DB2", "L1A", "L1B1", "L1C1", "L1B2", "L1C2", "pen1", "lipje1", "lus1", "lus1a", "lus1b", "pen2", "lipje2", "lus2", "lus2a", "lus2b", "WB2-WA1.buiten:WB2", "WB2-WA1.buiten:WA1"],
-      "actie": ["L2A", "L2B1", "L2C1", "L2B2", "L2C2", "L3A", "L3B1", "L3C1", "L3B2", "L3C2"]
+      "rest": ["WA1", "WA2", "WB1", "WB2", "DA1", "DA2", "DB1", "DB2", "pen1", "lipje1", "lus1", "lus1a", "lus1b", "pen2", "lipje2", "lus2", "lus2a", "lus2b", "WB2-WA1.buiten:WB2", "WB2-WA1.buiten:WA1"],
+      "actie": ["L1A", "L1B1", "L1C1", "L1B2", "L1C2", "L2A", "L2B1", "L2C1", "L2B2", "L2C2", "L3A", "L3B1", "L3C1", "L3B2", "L3C2"]
      }
     }
    ]
@@ -1626,9 +1639,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "e7e6f5d3baacd071",
+  "hash": "b8fd7734a2f84c83",
   "stappen": 17,
-  "beelden": 87,
+  "beelden": 88,
   "fouten": []
  }
 }

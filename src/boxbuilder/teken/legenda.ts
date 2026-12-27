@@ -39,6 +39,8 @@ function breekEcht(inhoud: string, breedte: number, grootte: number): string[] {
 /** V904: de tekens met een eigen regel, onder aan de linkerkant (de regel van de streepjes staat bij haar voorbeeld). */
 const BLOK: readonly LegendaTeken[] = ["zigzag", "geenNummer", "schaal", "kraft", "dun", "woord", "inkeping", "kantel", "lijmrand"];
 const REGEL = 3.9;
+/** V911: de kleinste hoogte van de derde rij voorbeelden (mm); de loep past er met een straal van 9 in. */
+const RIJ3_MIN = 24;
 const TEKEN_B = 15;
 /** De bodem van een ingesneden inkeping, zoals in de beelden (`magneet.ts`). */
 const INKEPING = "#9a917f";
@@ -76,7 +78,7 @@ export function legendaPagina(model: Beeldmodel, tk: HandleidingTeksten, papier:
   // H25.13 (0.9.0): de beeldtaal van de kaarten met `herzien` (HT5, HT7); de andere kaarten houden hun legenda (G22)
   const nieuweTaal = HERZIEN.includes(model.template);
   // O-096-96 k (0.9.7, stap C1; V736): een voorbeeld heeft geen kader; het oog van een geest zou dan los boven het beeld zweven
-  const teken = (b: Beeld, k: ReturnType<typeof kader>) => beeldSvg(b, { ...tekenInstelling(model, tk, k), letter: false, ...(nieuweTaal ? { zonderSymbolen: true } : {}) });
+  const teken = (b: Beeld, k: ReturnType<typeof kader>, extra: { loepStraal?: number; zonderKubus?: boolean } = {}) => beeldSvg(b, { ...tekenInstelling(model, tk, k), letter: false, ...(nieuweTaal ? { zonderSymbolen: true, ...extra } : {}) });
   // O-096-96 k (V736): alle tekst blijft boven de voetzone (LEGENDA_ONDER), zoals de beelden van een stap: de rijen staan
   // iets hoger en dichter op elkaar
   const Y = nieuweTaal ? { kop: 28, rij1: 31, rij2: 84.5, h2: 46, rij3: 145.5 } : { kop: 30, rij1: 33, rij2: 85, h2: 50, rij3: 150 };
@@ -153,7 +155,11 @@ export function legendaPagina(model: Beeldmodel, tk: HandleidingTeksten, papier:
     const vrij = LEGENDA_ONDER - Y.rij1 - t1 - t2 - t3 - blokH - 3 * 2.2;
     const f = Math.min(1, vrij / (kh + Y.h2 + h3));
     const lucht = 2.2 + Math.max(0, vrij - (kh + Y.h2 + h3)) / 3;
-    [kh, Y.h2, h3] = [kh * f, Y.h2 * f, h3 * f];
+    // V911 (H25.8): de derde rij wordt niet lager dan RIJ3_MIN: anders is de maat in de loep niet te lezen. De eerste twee rijen
+    // (één of twee platen, ook kleiner goed te zien) geven die ruimte
+    const h3n = Math.min(h3, Math.max(h3 * f, RIJ3_MIN));
+    const f12 = Math.min(1, (vrij - h3n) / (kh + Y.h2));
+    [kh, Y.h2, h3] = [kh * f12, Y.h2 * f12, h3n];
     Y.rij2 = Y.rij1 + kh + t1 + lucht;
     Y.rij3 = Y.rij2 + Y.h2 + t2 + lucht;
     for (const [i, kolom] of [blok.slice(0, knip), blok.slice(knip)].entries()) {
@@ -206,10 +212,10 @@ export function legendaPagina(model: Beeldmodel, tk: HandleidingTeksten, papier:
     ...(inhoud.vouw || streepjes ? breekNauw(tekstRichtlijn, k7.b, 3).slice(0, nieuweTaal ? 7 : 5).map((r, i) => tekst(k7.x, k7.y + k7.h + 4 + i * 3.9, r, 3)) : onder(k7, tekstRichtlijn, breekNauw)),
   );
   const k8 = kader(BLAD.marge + rij3[1]!.x, Y.rij3, rij3[1]!.b, h3);
-  // SH3: een klein voorbeeld, zodat de loep ernaast past
-  const a = doos("K1", [0, 0, 0], [20, 2, 20], "K1");
-  const b = doos("K2", [23, 0, 0], [40, 2, 20], "K2");
-  uit.push(teken(voorbeeld({ delen: [deel(a), deel(b)], maten: [{ van: [20, 2, 20], naar: [23, 2, 20], waarde: 3, naam: "j", hoofd: true }], schaal: 0.4, loep: { midden: [21.5, 2, 20], straal: 13 / (4 * 0.4), vergroting: 4 } }), k8),
+  // SH3: een klein voorbeeld, zodat de loep ernaast past (V911: met een loep van 9 mm nog iets kleiner)
+  const a = doos("K1", nieuweTaal ? [5, 0, 5] : [0, 0, 0], [20, 2, 20], "K1");
+  const b = doos("K2", [23, 0, nieuweTaal ? 5 : 0], [nieuweTaal ? 36 : 40, 2, 20], "K2");
+  uit.push(teken(voorbeeld({ delen: [deel(a), deel(b)], maten: [{ van: [20, 2, 20], naar: [23, 2, 20], waarde: 3, naam: "j", hoofd: true }], schaal: 0.4, loep: { midden: [21.5, 2, 20], straal: 13 / (4 * 0.4), vergroting: 4 } }), k8, { loepStraal: Math.min(9, (h3 - 5) / 2), zonderKubus: true }),
     // HT8, V287 (stap I): gebruikt de handleiding de inzet "van boven", dan staat haar uitleg bij de loep (ten hoogste vijf regels)
     ...(inhoud.inzet ? breekNauw(`${tk.t("legenda.maat")} · ${tk.t("legenda.loep")}. ${tk.t("legenda.inzet")}`, k8.b, 3).slice(0, 6).map((r, i) => tekst(k8.x, k8.y + k8.h + 4 + i * 3.9, r, 3, i >= 2 ? 'data-legenda-inzet="1"' : "")) : onder(k8, `${tk.t("legenda.maat")} · ${tk.t("legenda.loep")}`, breekNauw)),
   );
