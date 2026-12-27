@@ -167,6 +167,7 @@ describe("27.33 en 27.34: opbouw, stand 0.9.7, besluiten en G25", () => {
     expect(stand).toContain(`V${LAATSTE_B + 1}–V${LAATSTE_C1} komen uit stap C1 en V${LAATSTE_C1 + 1}–V${LAATSTE_C2} uit stap C2; V${LAATSTE_C2 + 1}–V${LAATSTE_C3} en V${LEZER_C3} uit stap C3`);
     expect(stand).toContain(`V${LAATSTE_C3 + 1}–V843, V845 en V846 uit stap D`);
     expect(stand).toContain(`V${SLOT_C2[0]} en V${SLOT_C2[1]} uit het slot van stap C2`);
+    expect(stand).toContain("V849–V861 uit stap D");
     expect(stand).toContain("zij zijn voorlopig tot STOP 2");
     expect(heel.split("**Stand 0.9.7**").length).toBe(2);
   });

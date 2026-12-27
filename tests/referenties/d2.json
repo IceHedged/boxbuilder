@@ -1131,6 +1131,19 @@
    "beelden": [
     {
      "id": "8a",
+     "soort": "lijmen",
+     "zin": "Smeer lijm op de zijkanten en de achterkant van alle legplanken.",
+     "camera": {
+      "kijk": "boven-achter-rechts",
+      "vanBinnen": true
+     },
+     "delen": {
+      "rest": ["Z1", "Z2", "R", "P1", "P4", "DZL", "DVL", "DZR", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2", "P3"],
+      "actie": ["P2"]
+     }
+    },
+    {
+     "id": "8b",
      "soort": "plaatsen",
      "zin": "Zet 2 legplanken tussen de wanden, elk op een mal van 42 mm.",
      "camera": {
@@ -1143,7 +1156,7 @@
      }
     },
     {
-     "id": "8b",
+     "id": "8c",
      "soort": "aandrukken",
      "zin": "Leg gewicht op de legplanken. Laat drogen; haal de mallen (42 mm) weg.",
      "camera": {
@@ -1156,7 +1169,7 @@
      }
     },
     {
-     "id": "8c",
+     "id": "8d",
      "soort": "omdraaien",
      "zin": "Zet de romp weer rechtop.",
      "camera": {
@@ -2054,9 +2067,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "17a808880d435179",
+  "hash": "749584e2761b96d2",
   "stappen": 19,
-  "beelden": 106,
+  "beelden": 107,
   "fouten": []
  }
 }

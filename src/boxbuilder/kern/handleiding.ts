@@ -260,6 +260,8 @@ function bekleedUitleg(o: Onderdeel, v: Bekledingsvlak, fase: number, e: Eigensc
   if (/^deurtje\d*\.buiten$/.test(v.id)) return "huitleg.deurtjeBuiten";
   if (/^deurtje\d*\.binnen$/.test(v.id)) return "huitleg.deurtjeBinnen";
   if (o.soort === "kraag") return "huitleg.kraagBekleden";
+  // H4, H5 (6), V849: de kartonnen binnenbodem van de Kraagdoos is een eigen plaat
+  if (v.type === "binnenbodem" && o.id === "binnenbodem") return "huitleg.binnenbodemBekleden";
   // H27, MR23: een steun krijgt het papier van een schot (SC4), maar heet steun (TX4)
   // DR2, DR5 (bouwplan 0.8.6): een richel ook, en heet richel
   if (v.type === "schotpapier") return o.soort === "steun" ? (o.id.startsWith("richels.") ? "huitleg.richelsBekleden" : "huitleg.steunenBekleden") : "tstap.schottenBekleden.uitleg";
@@ -877,7 +879,7 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
         const bouw = samen && f === 3 && i === 0 && !kraftGesneden ? (x.soort === "kast" ? codes.filter((c) => !gebouwd.has(c)) : codes) : [];
         for (const c of bouw) gebouwd.add(c);
         const hier = eigen.filter((s) => s.vlak === v.id && s.zijde === "buiten" && !s.onderPapier).map((s) => s.id);
-        const basis = v.type === "veelhoek-kraag" ? "hkop.kraagMaken" : x.soort === "steun" || etiketvak ? "hkop.bekleden" : f === 3 ? "hkop.buiten" : f === 7 ? "hkop.front" : omgedraaid ? "hkop.binnenOm" : "hkop.binnen";
+        const basis = v.type === "veelhoek-kraag" ? "hkop.kraagMaken" : x.soort === "steun" || etiketvak || v.id === "bak.binnenbodem" && x.id === "binnenbodem" ? "hkop.bekleden" : f === 3 ? "hkop.buiten" : f === 7 ? "hkop.front" : omgedraaid ? "hkop.binnenOm" : "hkop.binnen";
         stap(x, f, {
           id: `${x.id}.${f === 3 ? "buiten" : f === 7 ? "front" : "binnen"}:${v.id}`,
           soort: "bekleed",
@@ -1005,6 +1007,8 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
     if (s.magneet && r.magneet?.paar === "folie" && r.magneet.opPapier) return;
     // FP3 (0.9.5, stap H; paginacontrole): het "skelet" van een frontplaat is één losse plaat: geen lijm, geen droogtijd
     if (s.soort === "bouw" && isFrontplaat(onderdelen, s.onderdeel)) return;
+    // H4 (V849): ook de kartonnen binnenbodem van de Kraagdoos is één losse plaat
+    if (s.soort === "bouw" && s.onderdeel === "binnenbodem") return;
     const sv = s.samenvoeging ? samenvoegingen.find((x) => x.id === s.samenvoeging) : undefined;
     if (sv && (sv.verbinding === "schuif" || sv.verbinding === "splitpen")) return;
     // SI1, V608 (0.9.6): is de vulling erbij, dan droogt het deel zonder gewicht (een gewicht drukt haar plat)
@@ -1076,8 +1080,15 @@ function platteSchotten(blokken: Blok3D[], metVorm = false): Blok3D[] {
   const uit: Blok3D[] = [];
   let z = 0;
   const gedaan = new Set<string>();
-  for (const code of [...new Set(blokken.map((b) => b.code))]) {
-    const b = blokken.find((x) => x.code === code)!;
+  const eerste = [...new Set(blokken.map((b) => b.code))].map((code) => blokken.find((x) => x.code === code)!);
+  // SC4 (V854; O-097-34): een schot met dezelfde code en een andere lengte (SK aan beide kanten van een doorlopend schot dat niet in
+  // het midden staat) heeft een eigen vel: het ligt er ook, achteraan (de plaats van de andere schotten blijft gelijk)
+  // (met speling: vier gelijke korte schotten van 48,85 verschillen in de berekening een fractie; het verschil dat telt is 0,5, H1.1)
+  const maten = (b: Blok3D) => [0, 1, 2].map((i) => b.max[i]! - b.min[i]!).sort((p, q) => q - p);
+  const gelijk = (a: Blok3D, b: Blok3D) => { const mb = maten(b); return maten(a).every((m, i) => Math.abs(m - mb[i]!) < 0.25); };
+  const extra: Blok3D[] = [];
+  if (metVorm) for (const b of blokken) if (b.stuk === undefined && b.volgt === undefined && b.materiaal === "karton" && [...eerste, ...extra].every((x) => x.stuk === undefined && (x.code !== b.code || !gelijk(x, b)))) extra.push(b);
+  for (const b of [...eerste, ...extra]) {
     if (gedaan.has(b.id)) continue;
     // V340 (ronde 0.9.3; OP7, DH2): een schot met een gat is één plaat in stukken: alle stukken (en de stroken
     // die erop liggen) liggen samen plat, als één plaat

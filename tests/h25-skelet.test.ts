@@ -41,14 +41,16 @@ describe("RC1–RC3: skelet bouwen", () => {
   it("o3a: de buitenbak hangt ondersteboven in het model en wordt rechtop gebouwd (A2 eerst)", () => {
     expect(zinnen(model("o3a"), "buitenbak.skelet")[0]).toBe("Leg A2 plat op de tafel.");
   });
-  it("kraagdoos: de binnenbodem na de wanden, plat gelijmd; de kraag rechtop, de wanden ertegen", () => {
+  it("kraagdoos: de binnenbodem is een eigen onderdeel (V849); de kraag rechtop, de wanden ertegen", () => {
     const m = model("kraagdoos");
     const bak = zinnen(m, "bak.skelet");
     // 0.9.7, stap C1 (O-097-2; V657, V690): de binnenbodem heeft een regel in de stuklijst met de code BB; de zin noemt
     // haar zoals het snijvel (TS3). (Deze test eiste "Lijm binnenbodem plat op A.": de plaat stond op geen snijvel.)
-    expect(bak.findIndex((z) => z.includes("BB"))).toBeGreaterThan(bak.findIndex((z) => z.includes("C1")));
-    expect(bak.find((z) => z.includes("BB"))).toBe("Lijm BB plat op A.");
-    expect(bak.some((z) => z.includes("binnenbodem"))).toBe(false);
+    // 0.9.7, stap D (V849; H4, H5 (6)): de plaat wordt los bekleed en komt daarna in de bak; zij staat niet meer in de stap van de
+    // bak (deze test eiste "Lijm BB plat op A." daar)
+    expect(bak.some((z) => z.includes("BB") || z.includes("binnenbodem"))).toBe(false);
+    expect(zinnen(m, "binnenbodem.skelet")).toEqual(["Leg BB plat op de tafel."]);
+    expect(zinnen(m, "samen.binnenbodemInBak")[1]).toBe("Zet de binnenbodem in de bak.");
     const kraag = zinnen(m, "kraag.skelet");
     expect(kraag[0]).toBe("Zet D1 rechtop op de tafel.");
     expect(kraag[1]).toContain("tegen D1");

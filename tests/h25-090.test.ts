@@ -1048,7 +1048,8 @@ describe("HT7 (stap E): de kolom NODIG en de zin over de tafel", () => {
     expect(tekst).toContain(">100 mm · 1:10<");
     expect(silhouetten(tekst).slice(0, 3)).toEqual([["A", 11.2, 7.2], ["B", 11.6, 6.8], ["C", 7.2, 6.8]]);
     const stap = m.stappen.find((s) => s.nodig.karton.length > 0 && s.nodig.karton.length < 9)!;
-    expect(stap.nodig.karton.map((k) => k.code)).toEqual(["A", "B", "C", "BB"]);
+    // (0.9.7, stap D, V849: de binnenbodem BB is een eigen onderdeel met een eigen bouwstap)
+    expect(stap.nodig.karton.map((k) => k.code)).toEqual(["A", "B", "C"]);
     const svg = nodigKolom({ model: m, stap, template: m.template }, teksten("nl")).join("\n");
     expect(silhouetten(svg)[0]).toEqual(["A", 22.4, 14.4]);
     expect(svg).toContain(">50 mm · 1:5<");

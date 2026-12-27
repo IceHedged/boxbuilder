@@ -41,7 +41,8 @@ describe("OD4: tabel onderdelen (H20.4)", () => {
     return { delen: x.onderdelen.map((d) => `${d.id}${d.herhaling ? `×${d.herhaling}` : ""}`), samen: x.samenvoegingen.map((s) => s.id) };
   };
   it.each([
-    ["kraagdoos", undefined, {}, ["bak", "kraag", "deksel"], ["kraagInBak", "dekselPassen"]],
+    // H4, H5 (6), V849 (0.9.7, stap D): de binnenbodem is een eigen onderdeel (los bekleed; was een deel van de bak)
+    ["kraagdoos", undefined, {}, ["bak", "binnenbodem", "kraag", "deksel"], ["binnenbodemInBak", "kraagInBak", "dekselPassen"]],
     ["o1", undefined, { deksel: 1 }, ["bak", "schotten.bak", "deksel"], ["dekselPassen", "schottenPlaatsen.bak"]],
     ["o2", undefined, {}, ["bak", "schotten.bak", "kast"], ["bakOpKast", "schottenPlaatsen.bak"]],
     ["o3a", undefined, {}, ["binnenbak", "buitenbak", "kast"], ["binnenbakOpK1", "buitenbakOpK3"]],

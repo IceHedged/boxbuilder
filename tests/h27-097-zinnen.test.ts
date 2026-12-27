@@ -154,6 +154,8 @@ describe("V714 (PH-095-11): een binnenvel wordt aangedrukt, niet omgevouwen", ()
   });
   it.each(["kraagdoos@standaard", "kraagdoos@klein", "o3@klein", "o3@groot", "modulair-lade-008@klein", "095:lade in een bak"])("%s: geen 'lange zijden om' in een binnenvel, geen zin twee keer", (naam) => {
     for (const s of van(naam).model.stappen.filter((x) => /\.binnen:(?!.*onderzijde|kast)/.test(x.id))) {
+      // (0.9.7, stap D, V849; H4: het vel van de losse binnenbodem gaat om de plaat, met de omslag eronder: geen binnenvel)
+      if (s.id === "binnenbodem.binnen:bak.binnenbodem") continue;
       const z = s.beelden.filter((b) => !b.vanAchter);
       expect(z.filter((b) => /^beeld\.omslag(Lang|Kort)$/.test(b.zin.sleutel)).map((b) => b.id), s.id).toEqual([]);
       const druk = z.filter((b) => b.soort === "aandrukken").map((b) => tekst(b));

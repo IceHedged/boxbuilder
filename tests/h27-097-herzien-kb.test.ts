@@ -151,9 +151,10 @@ describe("V765 (BR1, BC19): een arm van een kruis staat tegen zijn wand", () => 
 });
 
 describe("V756 (KB-L1): het papier van een laag afgesneden wand zweeft niet, ook niet als de romp gekanteld ligt", () => {
-  it("o5 6a en 6b: geen dekkend paneel op een afgesneden deel ligt boven de snede", () => {
+  it("o5 6b en 6c: geen dekkend paneel op een afgesneden deel ligt boven de snede", () => {
     const m = modelVan("o5@standaard");
-    const bb = m.stappen.find((s) => s.nummer === 6)!.beelden.slice(0, 2);
+    // (0.9.7, stap D, V855: 6a is nu de lijm op de randen van de legplank, zonder afgesneden wand; dit waren 6a en 6b)
+    const bb = m.stappen.find((s) => s.nummer === 6)!.beelden.slice(1, 3);
     expect(bb).toHaveLength(2);
     for (const b of bb) {
       const laag = b.delen.filter((d) => d.doorsnede && d.vol);

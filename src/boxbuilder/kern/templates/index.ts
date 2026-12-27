@@ -88,17 +88,25 @@ const KRAAGDOOS: TemplateInfo = {
     };
   },
   // OD4, AR2 (bouwplan 0.8.5, stap B): de onderdelen en samenvoegingen van de kraagdoos, in de volgorde van BV1
-  bouwplan: () => ({
+  // H4, H5 (6), GV1 (V849): de kartonnen binnenbodem is een eigen plaat: eerst bekleed (de omslag onder de plaat), dan in de
+  // beklede bak gelijmd, vóór de kraag. Alleen papier (A6): het vel gaat direct op de bodem van de bak, zoals het was.
+  bouwplan: (r) => {
+    const plaat = r.blokken.some((b) => b.groep === "binnenbodem" && b.materiaal === "karton");
+    return {
     delen: [
-      { id: "bak", soort: "bak", bij: groep("bak", "binnenbodem") },
+      { id: "bak", soort: "bak", bij: plaat ? groep("bak") : groep("bak", "binnenbodem") },
+      ...(plaat ? [{ id: "binnenbodem", soort: "plaat" as const, bij: groep("binnenbodem"), lid: "lid.binnenbodem" }] : []),
       { id: "kraag", soort: "kraag", bij: groep("kraag") },
       { id: "deksel", soort: "deksel", bij: groep("deksel") },
     ],
     samen: [
-      { id: "kraagInBak", delen: ["bak", "kraag"], verbinding: "lijm" },
+      ...(plaat ? [{ id: "binnenbodemInBak", delen: ["bak", "binnenbodem"], verbinding: "lijm" as const }] : []),
+      // (GV4, DK4: de kraag staat op de binnenbodem, H4, en komt dus na het plaatsen van die plaat)
+      { id: "kraagInBak", ...(plaat ? { na: ["binnenbodemInBak"] } : {}), delen: ["bak", "kraag"], verbinding: "lijm" },
       { id: "dekselPassen", delen: ["bak", "kraag", "deksel"], verbinding: "schuif" },
     ],
-  }),
+    };
+  },
 };
 
 /** Templates die in deze versie gebouwd zijn, in de volgorde van de templatekeuze. */

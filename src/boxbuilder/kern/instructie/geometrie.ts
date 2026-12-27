@@ -290,7 +290,11 @@ export function papierBuitenKarton(papier: { punten: Vec3[]; lijmkant?: Vec3 }[]
     // lukt dat niet, dan als laatste uitweg elke richting
     const eigenKant = kandidaten.filter((x) => !p.lijmkant || dot(x, p.lijmkant) < 0.3);
     const vrij = (r: Vec3) => diepte(schuif(p.punten, r, max + 0.05)).diep <= 0.05;
-    for (const r of eigenKant.some(vrij) ? eigenKant : kandidaten) {
+    // BR5 (V850; O-097-31): een flap die schuin staat (nog niet aangedrukt) en alleen met haar vouwrand een fractie in het karton
+    // valt, heeft daar geen kant: zij gaat de kortste weg eruit (de weg van de lijmkant af ging dwars door de wand, in het papier
+    // aan de andere kant)
+    const alleenRand = begin.diep <= 0.3 && Math.abs(dot(nv, begin.n)) < 0.98;
+    for (const r of !alleenRand && eigenKant.some(vrij) ? eigenKant : kandidaten) {
       if (diepte(schuif(p.punten, r, max + 0.05)).diep > 0.05) continue;
       // de kleinste verschuiving die vrij is (bisectie)
       let lo = 0;

@@ -24,19 +24,17 @@ const zinnen = (m: Beeldmodel, id: string) => stap(m, id).beelden.map((b) => zin
 /** De bevindingen van BC2b buiten de bekleedstappen (die staan in de nullijn). */
 const inStap = (id: string) => bc2b(NIEUW).filter((f) => new RegExp(`^beeld ${stap(NIEUW, id).nummer}[a-z]`).test(f));
 
-describe("V775: een liggende plaat tussen de staande wanden (BC2b, MR20)", () => {
-  it("2d 'Lijm BB plat op A': geen wand is doorzichtig, de wanden ervoor zijn laag afgesneden en het lijmvlak is te zien", () => {
+describe("V775, V849: de binnenbodem tussen de staande wanden (BC2b, MR20)", () => {
+  // (0.9.7, stap D: de binnenbodem wordt los bekleed en daarna in de bak gelijmd, H4, H5 (6); deze test ging over 2d "Lijm BB plat op A.")
+  it("de binnenbodem in de bak: geen wand is doorzichtig, de wanden ervoor zijn laag afgesneden en de plaat is te zien", () => {
     expect(HERZIEN).toContain("kraagdoos");
-    const b = stap(NIEUW, "bak.skelet").beelden.find((x) => x.delen.some((d) => d.rol === "actie" && d.blok.id.startsWith("binnenbodem")))!;
-    expect(zinTekst(teksten("nl"), b.zin)).toBe("Lijm BB plat op A.");
-    expect(b.inBak).toBe(true);
-    expect(b.delen.filter((d) => d.geest)).toEqual([]);
-    expect(b.delen.filter((d) => d.doorsnede).length).toBe(2);
+    const [lijm, zet, druk] = stap(NIEUW, "samen.binnenbodemInBak").beelden;
+    expect(zinTekst(teksten("nl"), zet!.zin)).toBe("Zet de binnenbodem in de bak.");
+    expect(lijm!.lijm.map((l) => l.blok)).toEqual(["A"]);
+    for (const b of [lijm!, zet!, druk!]) expect(b.delen.filter((d) => d.geest)).toEqual([]);
+    for (const b of [lijm!, druk!]) expect(b.delen.filter((d) => d.doorsnede).length).toBe(2);
     expect(inStap("bak.skelet")).toEqual([]);
-  });
-  it("alleen de plaat tussen de wanden: de bodem zelf en de wanden houden hun beeld", () => {
-    const beelden = NIEUW.stappen.filter((s) => s.id.endsWith(".skelet")).flatMap((s) => s.beelden);
-    expect(beelden.filter((b) => b.inBak)).toHaveLength(1);
+    expect(inStap("samen.binnenbodemInBak")).toEqual([]);
   });
 });
 

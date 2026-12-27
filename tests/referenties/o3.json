@@ -1087,7 +1087,7 @@
      },
      "delen": {
       "rest": ["G", "H1", "H2", "RA", "RZ1", "RZ2", "A", "T", "RV", "K1", "K2", "K3", "K1-K2.buiten:K1", "K1-K2.buiten:K2", "K2-K3.buiten:K2", "K2-K3.buiten:K3", "K1-K2.binnen:K1", "K1-K2.binnen:K2", "K2-K3.binnen:K2", "K2-K3.binnen:K3"],
-      "geest": ["H2", "K3"]
+      "geest": ["H2"]
      }
     },
     {
@@ -1106,14 +1106,27 @@
     {
      "id": "11e",
      "soort": "aandrukken",
-     "zin": "Druk de omslag van vel P5 aan tegen de wand.",
+     "zin": "Druk de flap van vel P5 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts",
       "omgedraaid": true
      },
      "delen": {
       "rest": ["G", "H1", "H2", "RA", "RZ1", "RZ2", "A", "T", "RV", "K1", "K2", "K3", "K1-K2.buiten:K1", "K1-K2.buiten:K2", "K2-K3.buiten:K2", "K2-K3.buiten:K3", "K1-K2.binnen:K1", "K1-K2.binnen:K2", "K2-K3.binnen:K2", "K2-K3.binnen:K3"],
-      "geest": ["G", "H2", "K3"]
+      "geest": ["H2"]
+     }
+    },
+    {
+     "id": "11f",
+     "soort": "aandrukken",
+     "zin": "Druk de korte wand van vel P5 aan tegen de wand.",
+     "camera": {
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
+     },
+     "delen": {
+      "rest": ["G", "H1", "H2", "RA", "RZ1", "RZ2", "A", "T", "RV", "K1", "K2", "K3", "K1-K2.buiten:K1", "K1-K2.buiten:K2", "K2-K3.buiten:K2", "K2-K3.buiten:K3", "K1-K2.binnen:K1", "K1-K2.binnen:K2", "K2-K3.binnen:K2", "K2-K3.binnen:K3"],
+      "geest": ["H2"]
      }
     }
    ]
@@ -1461,9 +1474,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "1635b5e4c146a8f1",
+  "hash": "421a6a95caa0edec",
   "stappen": 17,
-  "beelden": 75,
+  "beelden": 76,
   "fouten": []
  }
 }

@@ -5,7 +5,7 @@
 import { boogPunt } from "./vouw";
 import { plaatOnderVel } from "./gat";
 import { HERZIEN } from "../herzien";
-import { hoekenVan, matPunt, vlakAssen, type Blok3D, type Vec3 } from "../ruimte";
+import { hoekenVan, inverseMat, matPunt, vlakAssen, type Blok3D, type Vec3 } from "../ruimte";
 import { KIJK_MAT, projecteer, type Kijk } from "../zicht";
 import type { Beeld, BeeldDeel, BeeldMaat, Beeldmodel, BeeldPapier, Nodig, Vouw } from "./handeling";
 import { papierBuitenKarton } from "./geometrie";
@@ -166,7 +166,7 @@ function snijPapierMee(b: Beeld): void {
   for (const d of gesneden) {
     const voet = b.papier.filter((p) => p.doel && !p.actie && ligtOp(p.punten, d.vol!)).map((p) => Math.min(...p.punten.map((q) => q[1])));
     const y = Math.min(...voet);
-    if (voet.length && y >= d.blok.max[1]! - 1e-6 && y < d.blok.max[1]! + 1.5) d.blok = snijAf(d.vol!, y + 1);
+    if (voet.length && y >= d.blok.max[1]! - 1e-6 && y < d.blok.max[1]! + 1.5) d.blok = metDraai(snijAf(d.vol!, y + 1), d.vol!);
   }
   b.papier = b.papier.flatMap((p) => {
     const d = gesneden.find((x) => ligtOp(p.punten, x.vol!));
@@ -206,6 +206,23 @@ function rechtBlok(blok: BeeldDeel["blok"]): BeeldDeel["blok"] {
   void _v;
   return rest;
 }
+
+/**
+ * KH5a, MR10 (V856; O-097-35): het gedraaide blok waarvan `vol` de rechte doos is. De nummers van de zijvlakken, en dus het papier
+ * dat erop ligt, horen bij de eigen vorm: een rechtgezette doos heeft een andere nummering, en het restje van een laag afgesneden
+ * wand was grijs in plaats van blauw. Het afgesneden stuk houdt daarom de draaiing van het blok.
+ */
+const gedraaidBlok = new WeakMap<BeeldDeel["blok"], BeeldDeel["blok"]>();
+function metDraai(af: BeeldDeel["blok"], vol: BeeldDeel["blok"]): BeeldDeel["blok"] {
+  const vorm = gedraaidBlok.get(vol)?.vorm;
+  if (!vorm) return af;
+  const terug = inverseMat(vorm.matrix);
+  const [p, q] = [matPunt(terug, af.min), matPunt(terug, af.max)];
+  const rond = (v: number) => Math.round(v * 1e6) / 1e6;
+  return { ...af, vorm: { matrix: vorm.matrix, min: p.map((v, i) => rond(Math.min(v, q[i]!))) as Vec3, max: p.map((v, i) => rond(Math.max(v, q[i]!))) as Vec3 } };
+}
+/** Het hele blok van een afgesneden deel, in zijn eigen stand. */
+const heelBlok = (blok: BeeldDeel["blok"], vol: BeeldDeel["blok"] | undefined): BeeldDeel["blok"] => (vol ? gedraaidBlok.get(vol) ?? vol : blok);
 
 /** KH5a: de wand tot 1/10 van zijn hoogte (ten minste 3 mm). */
 export function snijAf(blok: BeeldDeel["blok"], hoogte?: number): BeeldDeel["blok"] {
@@ -485,8 +502,9 @@ function snijTotZicht(b: Beeld, overal = false, gedraaid = false): void {
     // (V756, 0.9.7, stap C2: ook `vol` zonder `vorm`: anders vindt `snijPapierMee` het papier op een gedraaide wand niet, en
     // hing de omslag van de voorwand van O5 boven de snede in de lucht)
     const heel = recht(beste.d.blok);
+    if (heel !== beste.d.blok) gedraaidBlok.set(heel, beste.d.blok);
     beste.d.vol = heel;
-    beste.d.blok = snijAf(heel);
+    beste.d.blok = metDraai(snijAf(heel), heel);
     beste.d.doorsnede = true;
     beste.d.geest = false;
     gesneden = true;
@@ -605,7 +623,7 @@ function vangnetZicht(stap: string, beelden: Beeld[], modulair = true): Beeld[] 
     return z;
   };
   const opnieuw = (b: Beeld, k: Kijk, snij: boolean, gedraaid = false): Beeld => {
-    const x: Beeld = { ...b, camera: k, delen: b.delen.map(({ vol, doorsnede: _d, ...d }) => ({ ...d, blok: vol ?? d.blok, geest: false })), papier: (heelPapier.get(b) ?? b.papier).map((p) => ({ ...p, geest: false })) };
+    const x: Beeld = { ...b, camera: k, delen: b.delen.map(({ vol, doorsnede: _d, ...d }) => ({ ...d, blok: heelBlok(d.blok, vol), geest: false })), papier: (heelPapier.get(b) ?? b.papier).map((p) => ({ ...p, geest: false })) };
     maakGeesten(x, 90, snij && !!b.inBak);
     if (snij) snijTotZicht(x, true, gedraaid);
     if (!x.snedeAls) snijPapierMee(x);
@@ -847,7 +865,7 @@ export function pasCameraToe(m: Beeldmodel): void {
         const opties = [TEGENOVER[b.camera]!, ...CAMERAS.filter((x) => x !== b.camera && x !== TEGENOVER[b.camera])];
         let beste: { achter: Beeld; zicht: number } | undefined;
         for (const k of opties) {
-          const achter: Beeld = { ...metGat, camera: k, vanAchter: true, delen: metGat.delen.map(({ vol, doorsnede: _d, ...d }) => ({ ...d, blok: vol ?? d.blok, geest: false })), papier: metGat.papier.map((p) => ({ ...p, geest: false })) };
+          const achter: Beeld = { ...metGat, camera: k, vanAchter: true, delen: metGat.delen.map(({ vol, doorsnede: _d, ...d }) => ({ ...d, blok: heelBlok(d.blok, vol), geest: false })), papier: metGat.papier.map((p) => ({ ...p, geest: false })) };
           maakGeesten(achter); // KH4: van achter met geesten (zoals vóór KH5a)
           if (HERZIEN.includes(m.template)) plaatOnderVel(achter);
           const z = zicht(achter);

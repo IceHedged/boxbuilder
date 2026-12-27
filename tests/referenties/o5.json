@@ -577,6 +577,19 @@
    "beelden": [
     {
      "id": "6a",
+     "soort": "lijmen",
+     "zin": "Smeer lijm op de zijkanten en de achterkant van alle legplanken.",
+     "camera": {
+      "kijk": "boven-achter-rechts",
+      "vanBinnen": true
+     },
+     "delen": {
+      "rest": ["Z1", "Z2", "R", "P1", "P4", "P3"],
+      "actie": ["P2"]
+     }
+    },
+    {
+     "id": "6b",
      "soort": "plaatsen",
      "zin": "Zet 2 legplanken tussen de wanden, elk op een mal van 42 mm.",
      "camera": {
@@ -589,7 +602,7 @@
      }
     },
     {
-     "id": "6b",
+     "id": "6c",
      "soort": "aandrukken",
      "zin": "Leg gewicht op de legplanken. Laat drogen; haal de mallen (42 mm) weg.",
      "camera": {
@@ -602,7 +615,7 @@
      }
     },
     {
-     "id": "6c",
+     "id": "6d",
      "soort": "omdraaien",
      "zin": "Zet de romp weer rechtop.",
      "camera": {
@@ -962,9 +975,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "5442535207b66d26",
+  "hash": "e1335107bca84001",
   "stappen": 12,
-  "beelden": 49,
+  "beelden": 50,
   "fouten": []
  }
 }

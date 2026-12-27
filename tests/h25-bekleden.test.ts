@@ -102,7 +102,8 @@ describe("H16.3, W9: de kraagdoos met de laag-ids van een oud bestand (buitenkan
     const { model: m, fouten } = maakBeeldmodel(o, berekenTemplate(o));
     expect(fouten).toEqual([]);
     const bekleed = m.stappen.filter((s) => /buiten|binnen|kraag$/.test(s.id) && s.id.includes(":"));
-    expect(bekleed.map((s) => s.id)).toEqual(expect.arrayContaining(["bak.buiten:bak.buiten", "bak.binnen:bak.binnenbodem", "deksel.binnen:deksel.binnen"]));
+    // (0.9.7, stap D, V849: het vel hoort bij het onderdeel binnenbodem; het was bak.binnen)
+    expect(bekleed.map((s) => s.id)).toEqual(expect.arrayContaining(["bak.buiten:bak.buiten", "binnenbodem.binnen:bak.binnenbodem", "deksel.binnen:deksel.binnen"]));
     for (const s of bekleed) {
       expect(s.beelden.length, s.id).toBeGreaterThan(1);
       for (const b of s.beelden) expect(b.zin.sleutel, s.id).not.toMatch(/^h(uitleg|kop)\./);
