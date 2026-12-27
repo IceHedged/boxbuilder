@@ -939,7 +939,7 @@
     {
      "id": "8b",
      "soort": "plaatsen",
-     "zin": "Vouw vel P11, P12 losjes voor en houd het boven zijn plaats.",
+     "zin": "Houd vel P11, P12 boven zijn plaats, over SZ.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -973,7 +973,7 @@
     {
      "id": "8e",
      "soort": "plaatsen",
-     "zin": "Vouw vel P13, P14 losjes voor en houd het boven zijn plaats.",
+     "zin": "Houd vel P13, P14 boven zijn plaats, tegen SD.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1007,7 +1007,7 @@
     {
      "id": "8h",
      "soort": "plaatsen",
-     "zin": "Vouw vel P15–P18 losjes voor en houd het boven zijn plaats.",
+     "zin": "Houd vel P15–P18 boven zijn plaats, tegen SV.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1061,7 +1061,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "b77508a1b8ec24bd",
+  "hash": "e8e4a2439376b0ff",
   "stappen": 9,
   "beelden": 49,
   "fouten": []

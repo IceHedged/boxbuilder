@@ -274,7 +274,7 @@ function nodigMet(x: StapbladInhoud, tk: HandleidingTeksten, schaal: 5 | 10 | 20
     for (const p of n.papier) {
       uit.push(`<circle cx="${X + 3.5}" cy="${n3(y - 1)}" r="1.5" fill="${p.kleur}" stroke="#555" stroke-width="0.15"/>`);
       // V701 (O-096-91): een strook van een scharnier met haar code (het snijvel) en haar naam (de zin)
-      regel(`${p.naam}${p.codes.length ? ` · ${p.codes.join(", ")}` : ""}${p.strook?.length ? ` · ${tk.t("nodig.strook", { naam: p.strook.join(", ") })}` : ""}${p.maat ? ` · ${maatTekst(tk, p.maat)}` : ""}`, 2.9, "", 6.5);
+      regel(`${p.naam}${p.codes.length ? ` · ${p.codes.join(", ")}` : ""}${p.strook?.length ? ` · ${tk.t(p.zijde ? `nodig.strook.${p.zijde}` : "nodig.strook", { naam: p.strook.join(", ") })}` : ""}${p.maat ? ` · ${maatTekst(tk, p.maat)}` : ""}`, 2.9, "", 6.5);
     }
     y += 1.5;
   }

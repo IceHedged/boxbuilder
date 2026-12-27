@@ -6,7 +6,7 @@ import type { Bekledingsvlak } from "../../bekleding/vlakken";
 import { binnenVelKeuzes, type VelStuk } from "../../bekleding/vormen";
 import { draaiMat, hoekenVan, transformeer, type Blok3D, type Vec3 } from "../../ruimte";
 import type { Beeld, BeeldMaat, BeeldPapier, Materiaal } from "../handeling";
-import { dot, eenheid, maal, middenVan, plus } from "../geometrie";
+import { dot, eenheid, hoekenVanOmtrek, maal, middenVan, plus } from "../geometrie";
 import { Beelden, delenVan, herzien, zin, type ReceptContext } from "../recept";
 
 type Mat = Exclude<Materiaal, { soort: "karton" }>;
@@ -136,7 +136,8 @@ export function kastBinnenVel(c: ReceptContext, v: Bekledingsvlak, skelet: Blok3
       const pw = hb.map((p) => dot(p, w));
       return plus(plus(maal(u, fu ? Math.max(...pu) : Math.min(...pu)), maal(w, fw ? Math.max(...pw) : Math.min(...pw))), [0, y + til, 0]);
     };
-    b.richtlijnen = [hoek(0, 0), hoek(1, 0), hoek(1, 1), hoek(0, 1)].map((p) => ({ van: p, naar: [p[0], y, p[2]] as Vec3 }));
+    // G-23 (V935): een vel in de vorm van een kruis (de Chitsu met kopkleppen): van zijn eigen hoeken, niet van zijn rechthoek
+    b.richtlijnen = (s.kolom ? hoekenVanOmtrek(hb) : [hoek(0, 0), hoek(1, 0), hoek(1, 1), hoek(0, 1)]).map((p) => ({ van: p, naar: [p[0], y, p[2]] as Vec3 }));
     // SH3b, V925 (0.9.7, stap G, blinde lezer G-12): de 2 van de buitenrand staat in het beeld, op de hoek van het vel die de lezer ziet,
     // met een loep. Alleen op een hoek van de kast zelf (bij twee stukken heeft een stuk er twee)
     if (herzien(c.r)) {

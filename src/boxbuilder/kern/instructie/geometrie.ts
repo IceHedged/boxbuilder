@@ -16,6 +16,27 @@ export function midden(p: Vec3[]): Vec3 {
   return p.reduce<Vec3>((s, q) => [s[0] + q[0] / p.length, s[1] + q[1] / p.length, s[2] + q[2] / p.length], [0, 0, 0]);
 }
 
+/**
+ * BT7, G-23 (V935): ten hoogste vier hoeken van een omtrek, het verst uit elkaar: eerst de twee uitersten, dan telkens het punt dat het
+ * verst van de gekozen punten ligt (een driehoek: haar drie hoeken).
+ */
+export function hoekenVanOmtrek(punten: readonly Vec3[]): Vec3[] {
+  const p: Vec3[] = [];
+  for (const q of punten) if (!p.some((x) => lengte(min(x, q)) < 1)) p.push(q);
+  if (p.length < 3) return p;
+  let uit: Vec3[] = [];
+  let ver = -1;
+  for (const [i, a] of p.entries()) for (const b of p.slice(i + 1)) if (lengte(min(a, b)) > ver + 1e-6) [uit, ver] = [[a, b], lengte(min(a, b))];
+  while (uit.length < 4) {
+    const af = (q: Vec3) => Math.min(...uit.map((x) => lengte(min(x, q))));
+    const q = p.reduce((a, b) => (af(b) > af(a) + 1e-6 ? b : a));
+    // (niet vlak naast een punt dat er al is: een afgeronde hoek)
+    if (af(q) < 0.15 * ver) break;
+    uit.push(q);
+  }
+  return uit;
+}
+
 /** Het midden van de omhulling van blokken. */
 export function middenVan(blokken: Blok3D[]): Vec3 {
   const h = omhulling(blokken);

@@ -17,15 +17,15 @@ import { bakBlokken, inLagen, losseRompen } from "../modulair/romp-los";
 import { stelSamen, type Samengesteld } from "./rompen";
 import { standaardInstellingen, type Ontwerp } from "../ontwerp";
 import { eigenBlokken, kantelen, kantelMat, lidSleutel, naPlakken, omdraaien, onderdelenVan, openZijkant } from "../onderdelen";
-import { omhulling, transformeer, vormVan, type Blok3D, type Vec3 } from "../ruimte";
+import { matPunt, omhulling, transformeer, vormVan, type Blok3D, type Vec3 } from "../ruimte";
 import { LINT } from "../bouwstenen/lint";
 import type { TemplateResultaat } from "../templates";
 import type { Hulpmiddel } from "../templates/type";
 import { lusBandMaat, lusBandVan, sluitingPlaats, snedenTotRand } from "../sluiting3d";
 import { malAantal } from "../modulair/module/ladeplank";
-import { vlakkenVan } from "../zicht";
+import { KIJK_MAT, projecteer, vlakkenVan } from "../zicht";
 import { bekleden } from "./bekleden";
-import { papierBuitenKarton, stapelStroken, verplaats } from "./geometrie";
+import { midden, papierBuitenKarton, stapelStroken, verplaats } from "./geometrie";
 import { skeletBouwen } from "./bouwen";
 import { eigenKarton, teZien, zichtbaarKarton } from "./raster";
 import { pasCameraToe } from "./camera";
@@ -321,7 +321,8 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
     // GV6, O-096-93 (6) (0.9.7, stap C2; V803): "Nodig" noemt een droogtijd en geen beeld had het teken (het bekleden): het
     // staat dan bij het laatste beeld van de stap dat geen proef is (een proefbeeld heeft alleen "controleer": K-3, HS22).
     // Bij de sluiting komt het drogen ná de proef (S8)
-    if (stap.drogen && herzien(r) && !beelden.some((b) => b.symbolen.some((x) => x.soort === "drogen")))
+    // G-32 (0.9.7, stap G; V939; zoals V849): een stap die alleen losse platen klaarlegt, lijmt niets: geen teken
+    if (stap.drogen && herzien(r) && !beelden.every((b) => LOS_NEERGELEGD.includes(b.zin.sleutel)) && !beelden.some((b) => b.symbolen.some((x) => x.soort === "drogen")))
       (beelden.filter((b) => b.soort !== "controleren" || /sluiting$/.test(stap.id)).at(-1) ?? beelden.at(-1)!).symbolen.push({ soort: "drogen", tekst: stap.drogen.sleutel.startsWith("drogen.kort") ? "10 min" : "24 u" });
     // H27.31, SI1, V608 (0.9.6): met de vulling erbij droogt het deel zonder gewicht: een eigen zin, en niet het teken
     // van drogen (dat toont een gewicht; W17: geen nieuw teken)
@@ -392,7 +393,8 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
     }
     // V441 (PH-094-3): het omdraaien van een plateau (BE4, V431): de hoek van elke draaipijl buiten de boog. Op één plaats,
     // omdat "Draai om" uit het recept bekleden komt (KH2, OM1) en "Draai terug" uit OM1 hierboven. Alleen een plateau (G22)
-    if (stap.onderdeel && r.modulair?.plateaus?.some((z) => z.id === stap.onderdeel))
+    // G-29 (0.9.7, stap G; V938): bij elke kaart met `herzien`: "180°" stond in oranje op het donkere vlak van het deksel
+    if (herzien(r) || (stap.onderdeel && r.modulair?.plateaus?.some((z) => z.id === stap.onderdeel)))
       for (const b of beelden) if (b.soort === "omdraaien") b.pijlen = b.pijlen.map((p) => (p.soort === "draai" ? { ...p, hoekBuiten: true as const } : p));
     // KH2b: na het werk aan een gekantelde kast: "Zet … weer rechtop", tenzij de volgende stap hem ook gekanteld wil
     const kantel = stap.aanzicht.kantel;
@@ -582,9 +584,11 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
         papierNaCamera(b);
         codeOpZichtbaarStuk(b);
         plaatUitZinOpVel(b);
+        plaatVanVel(b);
         if (nieuwTeken) merkVerborgenLijm(b);
       }
   }
+  for (const st of model.stappen) for (const b of st.beelden) delete b.plaatVanVel;
   return { model, staat, stappen, fouten };
 }
 
@@ -608,6 +612,9 @@ function kantelGeheel(b: Beeld, open: Vec3): void {
   b.kantel = kantelTeken(h, open, rechtop);
   b.pijlen = [{ ...kantelPijl(h, rechtop ? [-open[0], 0, -open[2]] : open), hoekBuiten: true }];
 }
+
+/** G-32 (V939): de zinnen van een plaat die los op de tafel komt; daar is niets gelijmd. */
+const LOS_NEERGELEGD: readonly string[] = ["beeld.bodemOpTafel", "beeld.losDeel"];
 
 /** V789 (O-3): de flappen van een vel dat in zijn geheel beweegt, worden actiedeel nadat de camera gekozen is. */
 function papierNaCamera(b: Beeld): void {
@@ -803,13 +810,21 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"], beelden: re
       // staan zij samen, een regel per maat (V636 (7), nu bij elke doos). Het papier is dat van het vel in de stuklijst
       const vel = velVanStrook(papier);
       const metVel = stroken.map((x) => ({ x, vel: vel(x), maat: `${g(x.breedte)} × ${g(x.lengte)}` }));
+      // G-18 (0.9.7, stap G; V931): een doorlopende strook heet zoals in de zin ("K1–K2–K3", BB12), en twee stroken op dezelfde naad
+      // heten "binnen" en "buiten", ook zoals in de zin
+      const keten = (x: (typeof stroken)[number]) => {
+        const vel = x.stroken[0].vel;
+        const groep = herzien(c.r) && vel ? (r0.linnenScharnieren ?? []).filter((y) => y.stroken[0].vel === vel && s.scharnieren.includes(y.id)) : [];
+        return groep.length > 1 ? [groep[0]!.platen[0], ...groep.map((y) => y.platen[1])].map((id) => plaatCode(c.r, c.alle, id)).join("–") : naamVan(x);
+      };
+      const zijde = (x: (typeof stroken)[number]) => (herzien(c.r) && stroken.some((y) => y.zijde !== x.zijde && naamVan(y) === naamVan(x)) ? x.zijde : undefined);
       const codes = new Set(metVel.map((y) => y.vel?.code));
       // W10 (STOP 2): het linnen van deze stap één keer: de stroken vervangen het vel van het scharniervlak
       for (let i = uitPapier.length - 1; i >= 0; i--) if (uitPapier[i]!.linnen || uitPapier[i]!.codes.some((y) => codes.has(y))) uitPapier.splice(i, 1);
-      for (const maat of new Set(metVel.map((y) => y.maat))) {
-        const hier = metVel.filter((y) => y.maat === maat);
+      for (const [maat, kant] of new Map(metVel.map((y) => [`${y.maat} ${zijde(y.x)}`, [y.maat, zijde(y.x)] as const])).values()) {
+        const hier = metVel.filter((y) => y.maat === maat && zijde(y.x) === kant);
         const soort = hier.find((y) => y.vel)?.vel!.soort ?? l;
-        uitPapier.push({ naam: soort.naam, kleur: soort.kleur, codes: hier.flatMap((y) => (y.vel ? [y.vel.code] : [])), strook: hier.map((y) => naamVan(y.x)), ...(soort.soort === "linnen" ? { linnen: true } : {}), maat });
+        uitPapier.push({ naam: soort.naam, kleur: soort.kleur, codes: hier.flatMap((y) => (y.vel ? [y.vel.code] : [])), strook: hier.map((y) => keten(y.x)), ...(kant ? { zijde: kant } : {}), ...(soort.soort === "linnen" ? { linnen: true } : {}), maat });
       }
     }
   }
@@ -1019,6 +1034,44 @@ function plaatUitZinOpVel(b: Beeld): void {
     const { kaal: _kaal, ...rest } = p;
     return rest;
   });
+}
+
+/**
+ * G-13, G-21, BR1a, BT12, HS25 (0.9.7, stap G; V929): "tegen WK", "naar wand B1", "tegen de wand": de plaat waar het papier op komt, is
+ * in deze camera een geest of ligt achter het papier, en had dan geen code; de lezer zocht een andere plaat met die code. Het
+ * papier noemt haar ("op WK", zoals een paneel dat nog los is), of, als dat er niet op past, de geest houdt haar code
+ * (`codeGeest`, V745). Is de plaat te zien, dan verandert er niets.
+ */
+function plaatVanVel(b: Beeld): void {
+  const ids = b.plaatVanVel;
+  if (!ids?.length || b.schaal === undefined) return;
+  const zicht = zichtbaarKarton(b);
+  const eigen = eigenKarton(b);
+  const zien = (d: BeeldDeel) => !d.geest && teZien(zicht.get(d.blok.id) ?? 0, eigen.get(d.blok.id) ?? 0);
+  const gehad = new Set<string>();
+  const plek = (p: Vec3) => projecteer(matPunt(KIJK_MAT[b.camera], p));
+  for (const id of ids) {
+    const d = b.delen.find((x) => x.blok.id === id);
+    const code = d?.code ?? d?.blok.code;
+    if (!d || !code || zien(d)) continue;
+    // (OP7: een plaat uit meer blokken is één plaat: haar code staat één keer)
+    const stuk = d.blok.stuk;
+    if (stuk && (gehad.has(stuk) || b.delen.some((x) => x.blok.stuk === stuk && zien(x)))) continue;
+    if (stuk) gehad.add(stuk);
+    // het grootste paneel van het actiedeel dat op deze plaat ligt
+    const af = (p: Vec3) => Math.hypot(...[0, 1, 2].map((i) => Math.max(d.blok.min[i]! - p[i]!, 0, p[i]! - d.blok.max[i]!)));
+    const opPapier = (q: readonly Vec3[]) => {
+      const p = q.map(plek);
+      const [xs, ys] = [p.map((x) => x.x * b.schaal!), p.map((x) => x.y * b.schaal!)];
+      return { opp: Math.abs(xs.reduce((s, x, i) => s + x * ys[(i + 1) % ys.length]! - xs[(i + 1) % xs.length]! * ys[i]!, 0)) / 2, b: Math.max(...xs) - Math.min(...xs) };
+    };
+    const paneel = b.papier.filter((p) => p.actie && !p.geest && !p.vastOp && !p.code && af(midden(p.punten)) < 5).map((p) => ({ p, m: opPapier(p.punten) })).sort((x, y) => y.m.opp - x.m.opp)[0];
+    // (2,8 hoog en een regel erboven voor de naam van het vel: BT12, H25.8; op het smalle stuk van een klep staat die naam al)
+    if (paneel && b.zin.sleutel !== "beeld.vouwOpKlep" && paneel.m.opp / paneel.m.b > 7 && paneel.m.b > 2.8 * 0.6 * (code.length + 3) + 0.5) {
+      const { kaal: _k, ...rest } = paneel.p;
+      b.papier = b.papier.map((p) => (p === paneel.p ? { ...rest, op: code } : p));
+    } else if (d.geest) b.codeGeest = [...new Set([...(b.codeGeest ?? []), id])];
+  }
 }
 
 function codeOpZichtbaarStuk(b: Beeld): void {

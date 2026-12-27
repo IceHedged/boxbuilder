@@ -456,7 +456,7 @@ describe("VH8: de strook binnen in een veelhoek heeft wanden, geen omslagen", ()
     const b = s.beelden.filter((x) => x.zin.sleutel === "beeld.strookBinnenWanden");
     expect(b.length).toBe(1);
     expect(b[0]!.papier.filter((p) => p.actie && p.rol === "wand").length).toBeGreaterThanOrEqual(7);
-    expect(zinTekst(tk, b[0]!.zin)).toBe("Druk de strook aan, wand na wand, tot in elke hoek (vel P3).");
+    expect(zinTekst(tk, b[0]!.zin)).toBe("Druk de strook binnen aan, wand na wand, tot in elke hoek (vel P3)."); // G-19 (V932)
   });
   it("geen zin noemt omslagen op een wand", () => {
     expect(s.beelden.map((x) => x.zin.sleutel)).not.toContain("beeld.omslagOp");

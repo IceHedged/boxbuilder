@@ -290,7 +290,7 @@ export function grijsbordPaginas(stuklijst: Stuklijst, tk: HandleidingTeksten, k
               // H27.26, V358 (O-093-16): geen naam over een andere naam, alleen op de kaarten van `herzien`
               ...(instelling.stukLetter ? { naamVrij: true } : {}),
               // V704 … V707 (0.9.7, stap C1): namen en maten vrij van elkaar en van de lijnen
-              ...(instelling.stukLetter ? { vrijVel: true, tekens: velTekens(tk.t) } : {}),
+              ...(instelling.stukLetter ? { vrijVel: true, straal: (x: string) => tk.t("afteken.straal", { r: x }), tekens: velTekens(tk.t) } : {}),
             },
             KARTON_VEL,
             // H28, MG9 (MM5): de inkepingen voor de magneten

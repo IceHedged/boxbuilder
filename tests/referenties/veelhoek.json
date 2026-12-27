@@ -407,8 +407,8 @@
     },
     {
      "id": "4c",
-     "soort": "vouwen",
-     "zin": "Druk de strook aan, wand na wand, tot in elke hoek (vel P3).",
+     "soort": "aandrukken",
+     "zin": "Druk de strook binnen aan, wand na wand, tot in elke hoek (vel P3).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -464,7 +464,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "ab3132f78cfcdd97",
+  "hash": "b4d4e3b5342aeb3b",
   "stappen": 5,
   "beelden": 24,
   "fouten": []

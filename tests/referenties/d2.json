@@ -1251,7 +1251,7 @@
     {
      "id": "9f",
      "soort": "lijmen",
-     "zin": "Leg vel P10, P11 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P10, P11 naast de deur, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1262,13 +1262,12 @@
     {
      "id": "9g",
      "soort": "plaatsen",
-     "zin": "Zet de deur met DD op het vel, op de merktekens (vel P10, P11).",
+     "zin": "Leg vel P10, P11 op DD, op de merktekens, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
      "delen": {
-      "rest": ["DZL-Z1.buiten:DZL", "DZL-Z1.binnen:DZL"],
-      "actie": ["DZL", "DVL", "DDL1", "DDL2", "Z1", "Z2", "R", "P1", "P4", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:Z2", "P2", "P3"]
+      "rest": ["DZL", "DVL", "DDL1", "DDL2", "DZL-Z1.buiten:DZL", "DZL-Z1.binnen:DZL", "Z1", "Z2", "R", "P1", "P4", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:Z2", "P2", "P3"]
      }
     },
     {
@@ -1344,7 +1343,7 @@
     {
      "id": "9n",
      "soort": "lijmen",
-     "zin": "Leg vel P13, P14 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P13, P14 naast de deur, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1355,13 +1354,12 @@
     {
      "id": "9o",
      "soort": "plaatsen",
-     "zin": "Zet de deur met DD op het vel, op de merktekens (vel P13, P14).",
+     "zin": "Leg vel P13, P14 op DD, op de merktekens, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
      "delen": {
-      "rest": ["DZR-Z2.buiten:DZR", "DZR-Z2.binnen:DZR"],
-      "actie": ["DZR", "DVR", "DDR1", "DDR2", "Z1", "Z2", "R", "P1", "P4", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:Z2", "P2", "P3"]
+      "rest": ["DZR", "DVR", "DDR1", "DDR2", "DZR-Z2.buiten:DZR", "DZR-Z2.binnen:DZR", "Z1", "Z2", "R", "P1", "P4", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:Z2", "P2", "P3"]
      }
     },
     {
@@ -2066,7 +2064,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "fec6133ca6470c25",
+  "hash": "d69fd52a9f8cf078",
   "stappen": 19,
   "beelden": 107,
   "fouten": []

@@ -225,6 +225,81 @@ export function plaatsOpeningen(v: VrijVel): OpeningLabel[] {
   return uit;
 }
 
+/** G-27 (V937): een boog in de omtrek van een deel (velcoördinaten): zijn straal, zijn punten en het deel. */
+export interface Boog {
+  deel: AftekenDeel;
+  straal: number;
+  punten: Punt[];
+}
+
+/**
+ * G-27, M7, H18.6 (0.9.7, stap G; V937): de bogen in de omtrek van de delen: zes of meer schuine stukjes achter elkaar (zoals `boogStukken`)
+ * met hun punten op één cirkel. Een ovaal of een vrije vorm heeft geen straal en telt niet; een boog van een opening (OP5) heeft haar
+ * maat al (`gaten`).
+ */
+export function bogenVan(a: Aftekening, gaten: readonly GatOpVel[]): Boog[] {
+  return a.delen.flatMap((deel): Boog[] => {
+    const s = deel.segmenten;
+    const begin = s.findIndex((x) => !x.schuin);
+    if (begin < 0) return [];
+    const uit: Boog[] = [];
+    let rij: Segment[] = [];
+    const klaar = () => {
+      const p = [...rij.map((x) => x.van), ...rij.slice(-1).map((x) => x.naar)];
+      rij = [];
+      if (p.length < 7) return;
+      const [q0, q1, q2] = [p[0]!, p[Math.floor(p.length / 2)]!, p.at(-1)!];
+      const d = 2 * (q0.x * (q1.y - q2.y) + q1.x * (q2.y - q0.y) + q2.x * (q0.y - q1.y));
+      if (Math.abs(d) < 1e-9) return;
+      const k = (q: Punt) => q.x ** 2 + q.y ** 2;
+      const m = { x: (k(q0) * (q1.y - q2.y) + k(q1) * (q2.y - q0.y) + k(q2) * (q0.y - q1.y)) / d, y: (k(q0) * (q2.x - q1.x) + k(q1) * (q0.x - q2.x) + k(q2) * (q1.x - q0.x)) / d };
+      const r = Math.hypot(q0.x - m.x, q0.y - m.y);
+      if (p.some((q) => Math.abs(Math.hypot(q.x - m.x, q.y - m.y) - r) > 0.05)) return;
+      const vak = kaderVan(p);
+      if (gaten.some((g) => g.label === deel.label && overlappen(vak, kaderVan(g.omtrek)))) return;
+      uit.push({ deel, straal: Math.round(r * 10) / 10, punten: p });
+    };
+    for (let i = 0; i < s.length; i++) {
+      const x = s[(begin + i) % s.length]!;
+      if (x.schuin) rij.push(x);
+      else klaar();
+    }
+    klaar();
+    return uit;
+  });
+}
+
+/** G-27 (V937): "straal 25" in de mond van de boog, of ernaast; vóór de snijmaten, zodat geen maat van een ander deel in de boog komt. */
+export function plaatsStralen(v: VrijVel, bogen: readonly Boog[], tekst: (straal: string) => string): Snijmaat[] {
+  const { pl } = v;
+  return bogen.map(({ punten, straal, deel }) => {
+    const p = punten.map(v.P);
+    const vak = kaderVan(p);
+    const inhoud = tekst(v.getal(straal));
+    const m = { x: p.reduce((s, q) => s + q.x, 0) / p.length, y: p.reduce((s, q) => s + q.y, 0) / p.length };
+    const lijnen = [...pl.lijnen, ...zijdenVan(v)];
+    const c = midden(vak);
+    const plek = [0, 0.1, 0.2, 0.3, -0.1, -0.2].map((f) => ({ x: c.x + f * (m.x - c.x), y: c.y + f * (m.y - c.y) })).find((q) => {
+      const k = letterKader(q.x, q.y, inhoud, MAAT_LETTER, true);
+      return k.x >= vak.x && k.x + k.b <= vak.x + vak.b && k.y >= vak.y && k.y + k.h <= vak.y + vak.h && !lijnen.some(([a, b]) => lijnRaaktKader(a, b, k)) && !pl.bezet.some((x) => overlappen(k, x, 0.4)) && !pl.hindernissen?.some((x) => overlappen(k, x));
+    });
+    const i = Math.floor((p.length - 1) / 2);
+    const lijn: Stuk = [p[i]!, p[i + 1]!];
+    if (plek) {
+      const kader = letterKader(plek.x, plek.y, inhoud, MAAT_LETTER, true);
+      pl.bezet.push(kader);
+      return { kader, tekst: inhoud, anker: plek, lijn, staand: false };
+    }
+    const anderen = v.a.delen.filter((d) => d !== deel).map((d) => d.contour.map(v.P));
+    const n = dwarsOp(lijn);
+    const l = zoek(v, [lijn, lijn], inhoud, MAAT_LETTER, true, [n, { x: -n.x, y: -n.y }], (k) => !anderen.some((x) => inVeelhoek(midden(k), x)), zijdenVan(v))?.l;
+    if (l) return { ...l, lijn, staand: false };
+    const kader = letterKader(m.x, m.y, inhoud, MAAT_LETTER, true);
+    pl.bezet.push(kader);
+    return { kader, tekst: inhoud, anker: m, lijn, staand: false };
+  });
+}
+
 const kaderHoeken = (c: Punt[]): Punt[] => hoeken(kaderVan(c));
 /** De snijlijnen van de delen (BK1: ook de losse sneden bij een opening), behalve die van `niet`. */
 const zijdenVan = (v: VrijVel, niet?: AftekenDeel): Stuk[] => v.a.delen.filter((d) => d !== niet).flatMap((d) => [...zijden(d.contour.map(v.P)), ...sneeLijnen(v, d)]);
@@ -462,7 +537,7 @@ function zelfdeLengte(p: Segment, q: Segment): boolean {
  * nog eens aan de overkant van het deel, niet nog eens bij de buur die precies dezelfde snee heeft, en niet nog eens als de
  * maatlijn van een opening haar al geeft. Een strook (een rechthoek met één zijde korter dan 20 mm) krijgt ook haar breedte.
  */
-export function plaatsSnijmaten(v: VrijVel, opSchuineSnee: (sg: Segment) => boolean): Snijmaat[] {
+export function plaatsSnijmaten(v: VrijVel, opSchuineSnee: (sg: Segment) => boolean, bogen: readonly Boog[] = []): Snijmaat[] {
   const { a, P, getal: g } = v;
   const uit: Snijmaat[] = [];
   const klaar = new Set<Lengte>();
@@ -526,7 +601,8 @@ export function plaatsSnijmaten(v: VrijVel, opSchuineSnee: (sg: Segment) => bool
     // een maat staat nooit in een ander deel, behalve in dat van de buur met precies deze snee
     const samen = new Set(keuze.flatMap((sg) => buren(sg).map((x) => x.d)));
     const anderen = contouren.filter((x) => x.d !== d && !samen.has(x.d));
-    const vreemd = v.openingen.gaten.filter((k) => k.label !== d.label).map((k) => kaderVan(k.omtrek.map(P)));
+    // (G-27, V937: ook niet in de boog van een ander deel: 115,5 van KA1 las als de breedte van de boog van KU2)
+    const vreemd = [...v.openingen.gaten.filter((k) => k.label !== d.label).map((k) => k.omtrek), ...bogen.filter((x) => x.deel !== d).map((x) => x.punten)].map((c) => kaderVan(c.map(P)));
     const mag = (k: Kader) => !anderen.some((x) => inVeelhoek(midden(k), x.c)) && !vreemd.some((x) => overlappen(k, x));
     // 90° gedraaid alleen bij een lange staande lijn
     const draai = l.lengte >= MAAT_GRENS - 1e-9;

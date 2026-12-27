@@ -518,7 +518,7 @@
     {
      "id": "3b",
      "soort": "plaatsen",
-     "zin": "Vouw vel P3 losjes voor en houd het boven zijn plaats.",
+     "zin": "Houd vel P3 boven zijn plaats, over S1.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -551,7 +551,7 @@
     {
      "id": "3e",
      "soort": "plaatsen",
-     "zin": "Vouw vel P4 losjes voor en houd het boven zijn plaats.",
+     "zin": "Houd vel P4 boven zijn plaats, over S2.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -584,7 +584,7 @@
     {
      "id": "3h",
      "soort": "plaatsen",
-     "zin": "Vouw vel P5, P6 losjes voor en houd het boven zijn plaats.",
+     "zin": "Houd vel P5, P6 boven zijn plaats, over E.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -818,7 +818,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "8be70a72f2308ac4",
+  "hash": "8523f16cfa5d4fa2",
   "stappen": 6,
   "beelden": 30,
   "fouten": []

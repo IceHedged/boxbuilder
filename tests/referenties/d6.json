@@ -537,8 +537,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A", "T", "KS1", "KS2", "HW1", "HW2", "HW3", "HW4"],
-      "geest": ["A"]
+      "rest": ["A", "T", "KS1", "KS2", "HW1", "HW2", "HW3", "HW4"]
      }
     },
     {
@@ -1050,7 +1049,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "58b7871998fcf80f",
+  "hash": "f1d237b17874ecc0",
   "stappen": 10,
   "beelden": 52,
   "fouten": []

@@ -298,9 +298,10 @@ describe("BR6b (plan 0.8.1, P7, O2): een vel zonder opening krijgt geen zin over
     expect(kraag.filter((s) => s === "beeld.velBoven" || s === "beeld.velBovenPlat")).toEqual([]);
     expect(z.some((x) => x.type !== "kraag" && (x.sleutel === "beeld.velBoven" || x.sleutel === "beeld.velBovenPlat"))).toBe(true);
   });
-  it("binnenlinnen: 'houd het boven zijn plaats'", () => {
+  // (0.9.7, stap G, G-14, V930: de strook is plat; de zin noemt de plaat eronder en zegt niets over voorvouwen)
+  it("binnenlinnen: 'houd vel P4 boven zijn plaats, over S2'", () => {
     const linnen = zinnen("chitsu-A-std").filter((x) => x.type === "binnenlinnen").map((x) => x.sleutel);
-    expect(linnen).toContain("beeld.velBovenPlaats");
-    expect(linnen.filter((s) => s === "beeld.velBoven" || s === "beeld.velBovenPlat")).toEqual([]);
+    expect(linnen).toContain("beeld.velBovenOver");
+    expect(linnen.filter((s) => ["beeld.velBoven", "beeld.velBovenPlat", "beeld.velBovenPlaats"].includes(s))).toEqual([]);
   });
 });

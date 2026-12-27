@@ -1012,25 +1012,23 @@
     {
      "id": "7j",
      "soort": "lijmen",
-     "zin": "Leg vel P10 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P10 plat naast het deksel, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["T", "DV1", "DV2", "DZL", "DZR", "DZL-BZL.buiten:DZL", "A", "BV1", "BV2", "BZL", "BZR", "DZL-BZL.buiten:BZL"],
-      "geest": ["DV1", "DZL"]
+      "rest": ["T", "DV1", "DV2", "DZL", "DZR", "DZL-BZL.buiten:DZL", "A", "BV1", "BV2", "BZL", "BZR", "DZL-BZL.buiten:BZL"]
      }
     },
     {
      "id": "7k",
      "soort": "plaatsen",
-     "zin": "Zet het deksel met T op het vel, op de merktekens (vel P10).",
+     "zin": "Leg vel P10 op T, op de merktekens, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["DZL-BZL.buiten:DZL"],
-      "actie": ["T", "DV1", "DV2", "DZL", "DZR", "A", "BV1", "BV2", "BZL", "BZR", "DZL-BZL.buiten:BZL"]
+      "rest": ["T", "DV1", "DV2", "DZL", "DZR", "DZL-BZL.buiten:DZL", "A", "BV1", "BV2", "BZL", "BZR", "DZL-BZL.buiten:BZL"]
      }
     }
    ]
@@ -1374,7 +1372,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "b052af60fd0ce479",
+  "hash": "8c4fe19df2d3a937",
   "stappen": 12,
   "beelden": 67,
   "fouten": []

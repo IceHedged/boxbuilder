@@ -226,6 +226,9 @@ export function knipVlak(p: P2[], om: P2[]): P2[] {
   return uit;
 }
 
+/** `binnen` onder een naam die in `beeldSvg` niet overschaduwd is. */
+const binnenVak = (p: P2[], x: number, y: number): boolean => binnen(p, x, y);
+
 function binnen(p: P2[], x: number, y: number): boolean {
   let in_ = false;
   for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
@@ -660,6 +663,10 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
     const s = Math.max(0, Math.min(1, [0, 1, 2].reduce((n, i) => n + (x[i]! - u[i]!) * e[i]!, 0) / Math.max(1e-9, e[0]! ** 2 + e[1]! ** 2 + e[2]! ** 2)));
     return Math.hypot(...[0, 1, 2].map((i) => x[i]! - u[i]! - s * e[i]!)) < 0.9;
   };
+  // G-24, BR7b (0.9.7, stap G; V941): "Strijk vel … glad op de bodem": de wanden van datzelfde vel die nog los hangen en doorzichtig zijn, zijn
+  // alleen een licht vlak: hun gestreepte randen liepen kriskras over de bodem
+  const losWand = new Set(t.herzien && b.zin.sleutel === "beeld.binnenBodem" ? b.papier.filter((p) => p.geest && !p.vastOp && p.id.startsWith(`${b.zin.waarden?.code}:`)).map((p) => `papier:${p.id}`) : []);
+  const bodemStuk = !!t.herzien && b.zin.sleutel === "beeld.binnenBodem";
   for (const [i, f] of frags.entries()) {
     const s = st.get(f.bron.id) ?? { kleur: KLEUR.karton, linnen: false, geest: false, actie: false, lijm: false };
     // N39, BT1 (V781): de contour van de actiekleur ligt om de lijm, niet om de hele wand
@@ -696,12 +703,13 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
       const contour: string[] = [];
       const dicht = s.geest ? gatDicht.get(f.bron.deel) : undefined;
       f.punten.forEach((_, i) => {
-        if (!f.rand[i]) return;
+        if (!f.rand[i] || losWand.has(f.bron.id)) return;
         // HS27b (bouwplan 0.8.8, blinde lezer J-7): de rand van het gat onder een vel dat nog niet is ingesneden
         if (dicht && dicht(f.punten[i]!) && dicht(f.punten[(i + 1) % f.punten.length]!)) return;
         const a = q[i]!;
         const c = q[(i + 1) % q.length]!;
-        const ribbe = opActie.has(f.bron.id) && ribben.some((r) => bij3(f.punten[i]!, r) && bij3(f.punten[(i + 1) % f.punten.length]!, r));
+        // (V941, N39: het bodemstuk dat je glad strijkt, heeft alleen vouwen als rand: zij zijn hier zijn contour)
+        const ribbe = (bodemStuk && s.actie) || opActie.has(f.bron.id) && ribben.some((r) => bij3(f.punten[i]!, r) && bij3(f.punten[(i + 1) % f.punten.length]!, r));
         (ribbe ? contour : f.vouw[i] ? vouwen : randen).push(`M${n3(a.x)} ${n3(a.y)} L${n3(c.x)} ${n3(c.y)}`);
       });
       if (vouwen.length && !s.geest) uit.push(`<path d="${vouwen.join(" ")}" stroke="${tint(s.kleur, 0.55)}" stroke-width="0.15" stroke-dasharray="0.9 0.6" fill="none" data-vouw="1"/>`);
@@ -1163,9 +1171,12 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
     const platen = [...new Set(b.delen.filter((d) => !d.geest && (d.code ?? (d.blok.stuk ? stukCode.get(d.blok.stuk) : undefined)) === code).map((d) => sleutelVan.get(d.blok.id)!))];
     return platen.length === 1 ? platen[0]! : deel;
   };
+  const velMetPlaat = /^beeld\.vel(Op|Onder)Plaat$/.test(b.zin.sleutel) && b.papier.some((p) => p.actie && !!p.op && p.op === b.zin.waarden?.plaat);
   // (de code van het vel zelf telt niet: P3 is bij een chitsu ook een plaat)
   const andereGenoemd = (code: string): boolean => {
     const genoemd = (c: string) => (b.noemt ?? []).some((n) => n === c || n.startsWith(`${c} `));
+    // (G-13, V929: ook een doorzichtige plaat waarvan het vel de code draagt: DZL en T stonden op het vel dat tegen DV komt)
+    if (!genoemd(code) && velMetPlaat && code !== b.zin.waarden!.plaat) return true;
     return !genoemd(code) && b.delen.some((d) => !!d.code && !d.geest && d.blok.materiaal === "karton" && d.code !== code && !losVel.has(`papier:${d.code}`) && genoemd(d.code));
   };
   for (const x of [...teksten.filter((y) => y.code), ...teksten.filter((y) => !y.code)]) {
@@ -1194,6 +1205,8 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
       const eigenCode = x.code && x.deel !== undefined ? frags.flatMap((f, i) => (sleutel(f) === x.deel && !st.get(f.bron.id)?.geest && codeVan(f, st.get(f.bron.id)) === x.tekst ? [i] : [])) : [];
       const idx = eigenCode.length ? eigenCode : frags.flatMap((f, i) => (f.bron.id === bron.id ? [i] : []));
       vrij = zoekOp(idx, x.tekst, groep);
+      // (V929: draagt het vel zelf de code van zijn plaat, dan komt de code van een plaat erachter er niet op te staan)
+      if (vrij && x.code && velMetPlaat && andereGenoemd(x.tekst) && onderLosVel(vrij)) continue;
       if (!vrij) {
         const eigen = x.code && x.deel !== undefined ? frags.flatMap((f, i) => (sleutel(f) === x.deel ? [Q[i]!] : [])) : idx.map((i) => Q[i]!);
         if (zetNaast(x.q, c0, x.tekst, x.kleur, eigen, [x.code && x.deel !== undefined ? x.deel : sleutel(frags[x.i]!)], x.code ? "code" : "label", groep)) continue;
@@ -1226,7 +1239,9 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
     if (!deel?.geest) continue;
     const stukken = frags.map((f, i) => ({ f, q: Q[i]! })).filter(({ f }) => f.bron.deel === id);
     const code = deel.code ?? deel.blok.code;
-    if (!code || !stukken.length || teksten.some((x) => x.code && x.tekst === code)) continue;
+    // G-13 (0.9.7, stap G; V929): een andere plaat met dezelfde code (D voor en D achter) telt niet
+    const zelf = sleutelVan.get(id);
+    if (!code || !stukken.length || teksten.some((x) => x.code && x.tekst === code && (!streng || x.deel === zelf))) continue;
     const g0 = stukken.reduce((a, x) => (opp2(x.q) > opp2(a.q) ? x : a));
     const c0 = zwaartepunt(g0.q);
     geestNu = id;
@@ -1260,6 +1275,8 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
         if (!c0) continue;
         // HT3 a (alleen `herzien`): eerst een vrije plek op een van de stukken van het deel (ook een klein stuk)
         const op = streng ? zoekOp(frags.flatMap((f, i) => (stukken.some((x) => x.f === f) ? [i] : [])), code) : undefined;
+        // (V929: het vel draagt de code van zijn plaat: geen code van een plaat erachter op het vel)
+        if (op && velMetPlaat && andereGenoemd(code) && onderLosVel(op)) continue;
         if (!op && zetNaast(stukken.flatMap((x) => x.q), c0, code, "#3a3a3a", stukken.map((x) => x.q), [k])) continue;
         // HS26: onder de loep is de code niet te lezen (de loep dekt haar); daar staat zij niet
         if (!op && opties.loep && Math.hypot(c0.x - opties.loep.x, c0.y - opties.loep.y) < opties.loep.r + 3) continue;
@@ -2290,11 +2307,16 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
     // (O-096-79, V903: bij een deel dat kantelt liggen er meer lijnen: dan ook verder opzij, en naast de boog)
     if (b.kantel) for (const d of [0, 1, 2, 3, 4, 5, 6, 8, -1, -2, -3, -4, -5, -6, -8]) for (const dx of [-6, 6, -8, 8, -10, 10, -12, 12]) plekken.push({ x: h.top.x + dx, y: h.top.y - 2.8 - d });
     const binnen = (v: Vak) => v.x0 >= g.x && v.x1 <= g.x + g.b && v.y0 >= g.y && v.y1 <= g.y + g.h;
-    const w = plekken.find((x) => { const v = tekstVak(x, h.tekst, 3); return binnen(v) && tekstVrij(v, hind, maatVakken) && !lijnProef.raakt(inkt(v)); }) ?? plekken[0]!;
+    const vrijeHoek = (x: P2): boolean => { const v = tekstVak(x, h.tekst, 3); return binnen(v) && tekstVrij(v, hind, maatVakken) && !lijnProef.raakt(inkt(v)); };
+    // G-29 (0.9.7, stap G; V938): liefst naast het werkstuk (oranje op donker papier is niet te lezen), ten hoogste 14 mm van de boog
+    const naastWerk = t.herzien && !b.kantel ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14].flatMap((d) => [[-d, 0], [d, 0], [0, -d], [-d, -d / 2], [d, -d / 2], [-d, d / 2], [d, d / 2]].map(([dx, dy]) => ({ x: h.top.x + dx!, y: h.top.y - 2.8 + dy! }))) : [];
+    const opDeel = (x: P2): boolean => { const v = tekstVak(x, h.tekst, 3); return [[x.x, x.y], [v.x0, v.y0], [v.x1, v.y0], [v.x1, v.y1], [v.x0, v.y1]].some(([px, py]) => papier.bij(px!, py!).some((i) => binnenVak(papier.Q[i]!, px!, py!))); };
+    const w = naastWerk.find((x) => vrijeHoek(x) && !opDeel(x)) ?? plekken.find(vrijeHoek) ?? plekken[0]!;
     const vak = tekstVak(w, h.tekst, 3);
     const op = t.herzien ? opLijnen(inkt(vak)) : [];
     maatVakken.push(vak);
     t.verslag?.teksten.push({ tekst: h.tekst, soort: "hoek", vak, ...(op.length ? { op } : {}) });
+    if (t.herzien) pijlen.push(witteRand(w, h.tekst, 3, true));
     pijlen.push(`<text x="${n3(w.x)}" y="${n3(w.y + 1.05)}" font-family="sans-serif" font-size="3" text-anchor="middle" font-weight="bold" fill="${h.kleur}">${esc(h.tekst)}</text>`);
   }
   // V636 (2): een maat met `toon` staat altijd in het beeld zelf, niet in de loep (daar viel haar getal op de rand)

@@ -15,7 +15,7 @@ import { knipNaPlakken } from "../kern/bekleding/vormen";
 import { BOOG_VV2, omtrekVan, type UitsnedeVorm, type Vorm } from "../kern/bouwstenen/vorm";
 import { getoondeGatMaat } from "../kern/bouwstenen/opening";
 import { DETAIL_LETTER, detailvakken, matenIn, opmaakDetailvak, vakIndeling, type Detailvak } from "./detailvak";
-import { afbreekBreedte, inVeelhoek, linialenVrij, velGaten, vouwlijnenVrij, plaatsNamen, plaatsOpeningen, plaatsSnijmaten, type Openingen, type OpeningLabel, type VrijVel } from "./vrijvel";
+import { afbreekBreedte, inVeelhoek, linialenVrij, velGaten, vouwlijnenVrij, plaatsNamen, plaatsOpeningen, plaatsSnijmaten, type Openingen, type OpeningLabel, type VrijVel, bogenVan, plaatsStralen } from "./vrijvel";
 
 export interface AftekenTeksten {
   titel: string;
@@ -75,6 +75,8 @@ export interface AftekenTeksten {
    * linialen verder uit elkaar. Vervangt `naamBuiten` en `naamVrij`.
    */
   vrijVel?: boolean;
+  /** G-27 (0.9.7, stap G; V937): "straal 25" bij een boog in een kartondeel (de kap van D7); de boog heeft dan geen detailvak. */
+  straal?: (r: string) => string;
   /** V708 (O-096-84): een lang vel (linnen op de rol) breekt af na het laatste deel, als het dan groter getekend wordt. */
   breekAf?: boolean;
   /**
@@ -224,7 +226,7 @@ function liniaalTussen(aantal: number, optie: { n: number; f: number }, beschikb
 }
 
 /** Rekent de plaats van alle maatlabels uit (paginacoördinaten). Zuiver, voor tekenen en tests. */
-export function opmaakAftekening(a1: Aftekening, t: Pick<AftekenTeksten, "getal" | "recht" | "schuin" | "naamBuiten" | "naamVrij" | "ht6" | "looprichting" | "vrijVel" | "breekAf">, openingen: Openingen = { gaten: [], inkepingen: [] }): Opmaak {
+export function opmaakAftekening(a1: Aftekening, t: Pick<AftekenTeksten, "getal" | "recht" | "schuin" | "naamBuiten" | "naamVrij" | "ht6" | "looprichting" | "vrijVel" | "breekAf" | "straal">, openingen: Openingen = { gaten: [], inkepingen: [] }): Opmaak {
   const g = t.getal;
   // V729: de linialen noemen ook de maat van een los vel en de plaats van een gat
   const a = t.vrijVel ? linialenVrij(a1) : a1;
@@ -352,7 +354,10 @@ export function opmaakAftekening(a1: Aftekening, t: Pick<AftekenTeksten, "getal"
     pl.hindernissen!.push(...pijlen.map((p) => p.kader));
     // V705: dan de lengten van de snijlijnen, elk één keer
     const schuin = schuineSneden(a);
-    for (const l of plaatsSnijmaten(v, (sg) => sg.schuin && opSchuineSnee(sg.van, sg.naar, schuin)))
+    // G-27 (V937): eerst de straal van een boog, dan de lengten
+    const bogen = t.straal ? bogenVan(a, openingen.gaten) : [];
+    if (t.straal) for (const l of plaatsStralen(v, bogen, t.straal)) labels.push({ ...l, soort: "segment", vet: true, grootte: MAAT, kleur: STIJL.snij.kleur });
+    for (const l of plaatsSnijmaten(v, (sg) => sg.schuin && opSchuineSnee(sg.van, sg.naar, schuin), bogen))
       labels.push({ ...l, soort: "segment", vet: true, grootte: MAAT, kleur: STIJL.snij.kleur });
     return { schaal: s, vlak, labels, vast: namen.map((n) => n.kader), namen, pijlen, openingen: maten, ...(afgebroken !== null ? { afgebroken } : {}) };
   }
@@ -775,7 +780,10 @@ export function tekenAftekening(a0: Aftekening, t: AftekenTeksten, papierKleur: 
       const ys = g.omtrek.map((q) => q.y);
       return p.x >= Math.min(...xs) - 1e-6 && p.x <= Math.max(...xs) + 1e-6 && p.y >= Math.min(...ys) - 1e-6 && p.y <= Math.max(...ys) + 1e-6;
     });
-  const a2 = uitsparingen.length ? { ...a0, inzetten: a0.inzetten.filter((z) => !z.punten.every(inUitsparing)) } : a0;
+  // G-27 (V937): een boog met haar straal op het vel ook niet: het detail was niet groter dan het vel en had geen maat
+  const bogen = t.vrijVel && t.straal ? bogenVan(a0, gaten) : [];
+  const opBoog = (z: Punt[]) => z.length > 2 && bogen.some((b) => z.filter((p) => b.punten.some((q) => Math.hypot(p.x - q.x, p.y - q.y) < 1e-6)).length >= z.length - 2);
+  const a2 = uitsparingen.length || bogen.length ? { ...a0, inzetten: a0.inzetten.filter((z) => !z.punten.every(inUitsparing) && !opBoog(z.punten)) } : a0;
   const a = t.vrijVel ? linialenVrij(a2) : a2;
   const opmaak = opmaakAftekening(a, t, { gaten, inkepingen });
   const s = opmaak.schaal;

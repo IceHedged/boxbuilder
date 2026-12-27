@@ -498,6 +498,11 @@ export interface Beeld {
    * (ernaast, met een korte lijn, zoals HS22): "vouw de omslagen onder de bodem" toont dan ook waar de bodem is.
    */
   codeGeest?: string[];
+  /**
+   * G-13 (0.9.7, stap G; V929): de platen (blok-ids) waar het papier van dit beeld op komt. `plaatVanVel` (stappen.ts) maakt er na
+   * het kiezen van de camera "op X" op het papier of `codeGeest` van en haalt het veld weg.
+   */
+  plaatVanVel?: string[];
   /** KH5 (bouwplan 0.8.6, blinde lezer E-7): het papier dat op het actiedeel geplakt is, wordt nooit een geest. */
   papierMetActie?: true;
   pijlen: BeeldPijl[];
@@ -601,7 +606,7 @@ export interface Nodig {
   /** `dikte` (H27.23, DI4, V314; blinde lezer 0.9.2, G-1): alleen bij een deel met een eigen dikte (niet t). */
   karton: { code: string; naam: Tekst; aantal: number; maat: string; dikte?: number; vorm?: Punt2[]; gaten?: Gat[] }[]; // `vorm`, `gaten` (V703): het silhouet is de ware vorm
   /** MD22 (bouwplan 0.8.7): `vouwkarton`: het vel van een inzet (kop "Vouwkarton" in plaats van "Papier en linnen"). */
-  papier: { naam: string; kleur: string; codes: string[]; linnen?: boolean; maat?: string; vouwkarton?: true; /** V701: de naam van een scharnierstrook zoals in de zin ("C L–NC L"), bij de codes van het snijvel. */ strook?: string[] }[];
+  papier: { naam: string; kleur: string; codes: string[]; linnen?: boolean; maat?: string; vouwkarton?: true; /** V701: de naam van een scharnierstrook zoals in de zin ("C L–NC L"), bij de codes van het snijvel. */ strook?: string[]; /** G-18 (V931): twee stroken op dezelfde naad: de kant. */ zijde?: "binnen" | "buiten" }[];
   /** V702 (0.9.7, O-096-78): wat in deze stap in de doos komt en geen karton of papier is: pen, lipje, band, lint, splitpennen, voetjes, vulling, magneten, folie, knop, kraftpapier. */
   onderdelen?: Tekst[];
   /** Het gereedschap (V702: uit de tekens van de beelden). */
