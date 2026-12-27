@@ -55,6 +55,8 @@ const LEZER_C3 = 844;
 const SLOT_C2 = [847, 848];
 // V849–V863: stap D; V864 en verder: stap E
 const EERSTE_E = 864;
+/** Stap E eindigt met V879; V880 en verder zijn van stap F (de snelheid). */
+const LAATSTE_E = 879;
 
 // de 19 oude kaarten: KAARTEN buiten de groep Modulair en zonder de Magneetdoos (27.33, "Namen")
 const OUD = KAARTEN.filter((k) => k.template !== "modulair" && k.template !== "magneetdoos");
@@ -171,7 +173,8 @@ describe("27.33 en 27.34: opbouw, stand 0.9.7, besluiten en G25", () => {
     expect(stand).toContain(`V${LAATSTE_C3 + 1}–V843, V845 en V846 uit stap D`);
     expect(stand).toContain(`V${SLOT_C2[0]} en V${SLOT_C2[1]} uit het slot van stap C2`);
     expect(stand).toContain("V849–V863 uit stap D");
-    expect(stand).toContain(`V${EERSTE_E}–V${besluiten[besluiten.length - 1]} uit stap E`);
+    expect(stand).toContain(`V${EERSTE_E}–V${LAATSTE_E} uit stap E`);
+    expect(stand).toContain(`V${LAATSTE_E + 1}–V${besluiten[besluiten.length - 1]} uit stap F`);
     expect(stand).toContain("zij zijn voorlopig tot STOP 2");
     expect(heel.split("**Stand 0.9.7**").length).toBe(2);
   });
@@ -197,12 +200,12 @@ describe("27.33 en 27.34: opbouw, stand 0.9.7, besluiten en G25", () => {
     for (const n of besluiten) {
       const r = rij(h2734, `V${n}`);
       // een besluit van stap B begint met "Stap B; voorlopig" (waar het vandaan komt) en eindigt met het antwoord van
-      // STOP 1; een besluit van stap C1, C2, C3, D of E begint met "Stap <stap>; voorlopig." en wacht op STOP 2 (W6)
+      // STOP 1; een besluit van stap C1, C2, C3, D, E of F begint met "Stap <stap>; voorlopig." en wacht op STOP 2 (W6)
       if (n <= LAATSTE_B) {
         expect(r, `V${n}`).toMatch(/^\| V\d+ \| Stap B; voorlopig[.;]/);
         expect(r.split("|")[2]!, `V${n}: het antwoord`).toMatch(/ (Akkoord|Besloten) bij STOP 1 \((antwoord \d+[ab]|geen eigen vraag)[^()]*\)\. $/);
       } else {
-        const stap = n <= LAATSTE_C1 ? "C1" : n <= LAATSTE_C2 || SLOT_C2.includes(n) ? "C2" : n <= LAATSTE_C3 || n === LEZER_C3 ? "C3" : n < EERSTE_E ? "D" : "E";
+        const stap = n <= LAATSTE_C1 ? "C1" : n <= LAATSTE_C2 || SLOT_C2.includes(n) ? "C2" : n <= LAATSTE_C3 || n === LEZER_C3 ? "C3" : n < EERSTE_E ? "D" : n <= LAATSTE_E ? "E" : "F";
         expect(r.startsWith(`| V${n} | Stap ${stap}; voorlopig. `), `V${n}: stap ${stap}`).toBe(true);
         expect(r.split("|")[2]!, `V${n}: nog geen akkoord`).not.toMatch(/Akkoord bij STOP|Besloten bij STOP/);
       }
