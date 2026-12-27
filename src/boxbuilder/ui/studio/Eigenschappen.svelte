@@ -30,6 +30,7 @@
   import { celIn, ladePlank, rompVanPad, vakkenSegment } from "../../kern/modulair/romp-bediening";
   import { meerRompen } from "../../kern/modulair/rompen";
   import { BASIS, hsVrij } from "../../kern/modulair/basis";
+  import { heeftDeellijn } from "../../kern/modulair/toren";
   import type { Gereedschap as CelGereedschap } from "../../kern/modulair/gereedschap";
   import { staat } from "../staat.svelte";
   import { profielen, voegToe, werkBij, uniekeNaam } from "../materiaalprofielen.svelte";
@@ -54,6 +55,9 @@
     botsing: Botsresultaat | null;
     openStand: number;
     onopen: (v: number) => void;
+    /** V845 (0.9.7, stap D): de stand van helft B en de weg erheen voor het paneel Deellijn, als de beweging fasen heeft. */
+    deellijnOpen?: number;
+    opDeellijnOpen?: (v: number) => void;
     symmetrie?: boolean;
     /** EV4: het vlak dat in 3D is aangeklikt (n telt elke klik, ook op hetzelfde vlak). */
     kies?: { vlak: string; n: number } | null;
@@ -68,14 +72,13 @@
     /** MO4: het veld bij een maat (naam), voor typen op het model; null = geen veld dat je kunt invullen. */
     veldVan?: (naam: string) => VeldOpModel | null;
   }
-  let { resultaat, maten, botsing, openStand, onopen, symmetrie = $bindable(true), kies = null, cel = null, opcel = () => false, romp = null, kiesRomp = () => {}, eenvoudig = $bindable([]), veldVan = $bindable(() => null) }: Props = $props();
+  let { resultaat, maten, botsing, openStand, onopen, deellijnOpen, opDeellijnOpen, symmetrie = $bindable(true), kies = null, cel = null, opcel = () => false, romp = null, kiesRomp = () => {}, eenvoudig = $bindable([]), veldVan = $bindable(() => null) }: Props = $props();
 
   const o = $derived(staat.ontwerp);
   const tpl = $derived(o.template as TemplateId);
   const info = $derived(templateInfo(o.template));
   /** TO1 (0.9.6): een modulaire doos met de basis toren heeft de invoer van de Bakkentoren (H17.2). */
   const torenInvoer = $derived(o.template === "modulair" && BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].invoer === "toren");
-  const DEELLIJN = ["d2", "d3", "bakkentoren"];
 
   // EV2: Eenvoudig of Alles, onthouden
   const NIVEAU = "bound.boxbuilder.niveau";
@@ -377,7 +380,8 @@
       if (o.template === "bakkentoren") extra.push("bakken");
       // TO1 (0.9.6, stap D; V574): de invoer van de toren (Ab, Db, n, H of hb, dak of deksel, de helft per laag …)
       if (torenInvoer) extra.push("basisdoos", "bakken");
-      if (DEELLIJN.includes(o.template)) extra.push("deellijn");
+      // H19.2; V652, V830 (0.9.7, stap D): ook de modulaire toren
+      if (heeftDeellijn(o)) extra.push("deellijn");
       if (modulair) {
         extra.push("basisdoos");
         if (celBestaat) extra.push("cel");
@@ -400,6 +404,8 @@
       // materiaal onderaan; sluiting, onderdelen en vakken net erboven
       // TO1 (0.9.6, stap D): bij een modulaire doos met de basis toren staat Bakken (de invoer van H17.2) na Basisdoos
       if (g.id === "bakken" && modulair) return 899.5;
+      // V830: en Deellijn daarna
+      if (g.id === "deellijn" && modulair) return 899.6;
       return g.id === "materiaal" ? 1000 : i >= 0 ? i : 900 + ["sluiting", "onderdelen", "vakken"].indexOf(g.id);
     };
     return [...per.values()].sort((a, b) => volgorde(a) - volgorde(b) || a.sleutel.localeCompare(b.sleutel));
@@ -532,7 +538,7 @@
         {/each}
         {#if (g.id === "basisdoos" || g.id === "cel" || g.id === "lossebak" || g.id === "lade" || g.id === "dek" || g.id === "deurtje" || g.id === "greep" || g.id === "inzet" || g.id === "plateau") && modulair}<Modulairpaneel deel={g.id} {cel} doe={opcel} {romp} {kiesRomp} kern={g.id === "basisdoos" ? basisKern : []} gebouwd={g.id === "basisdoos" ? rompenGebouwd : null} />{/if}
         {#if g.id === "bakken" && resultaat}<Bakkentorenpaneel {resultaat} {botsing} inModulair={modulair} kiesLaag={modulair ? (i) => kiesRomp(`laag${i}`) : undefined} />{/if}
-        {#if g.id === "deellijn" && resultaat && DEELLIJN.includes(o.template)}<Deellijnpaneel {resultaat} {botsing} open={openStand} {onopen} />{/if}
+        {#if g.id === "deellijn" && resultaat && heeftDeellijn(o)}<Deellijnpaneel {resultaat} {botsing} open={deellijnOpen ?? openStand} onopen={opDeellijnOpen ?? onopen} />{/if}
         {#if g.id === "sluiting" && resultaat}<Sluitingpaneel {resultaat} bind:symmetrie />{/if}
         {#if g.id === "onderdelen" && resultaat}<Onderdelenlijst {resultaat} />{/if}
         {#if g.id === "lade" && resultaat && ladeSegment}<Ladepaneel {resultaat} segment={staat.segment!} />{/if}

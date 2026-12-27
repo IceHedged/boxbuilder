@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { begripVeld } from "./namen";
+  import { begripVeld, torenKeuzeTekst } from "./namen";
   // H19.2, X6 (plan 0.4, K11): paneel "Deellijn". Vooraanzicht (D3: punten a en b), bovenaanzicht (D2: S, P_L,
   // P_R; bakkentoren: vaste diagonaal, alleen de hoek). Slepen met vastklikken, voorbeelden, schuif "open"
   // in graden, uitlezing (hoek, naad, kraag, per onderdeel vrij of botst) en de waarschuwingen DL1–DL3.
@@ -10,6 +10,9 @@
   import { vastklikken, voorbeelden } from "../kern/deellijn";
   import type { Botsresultaat } from "../kern/botsing";
   import type { TemplateResultaat } from "../kern/templates";
+  import type { Ontwerp } from "../kern/ontwerp";
+  import { heeftFasen } from "../kern/stand";
+  import { HELFT_B } from "../kern/modulair/toren";
 
   let {
     resultaat,
@@ -38,6 +41,17 @@
   function zet(naam: string, waarde: number | undefined) {
     if (waarde === undefined) return;
     o.parameters[naam] = { waarde, bron: "gebruiker", status: "vastgezet" };
+  }
+
+  // V652, V830 (0.9.7, stap D): de scharnierhoek van de toren. In de modulaire toren is een keuze die TO2 breekt voor
+  // wat er in een bak staat, geweigerd zoals in het paneel Bakken (V583): de reden staat onder de keuze
+  let hoekFout = $state<string | null>(null);
+  let hoekVersie = $state(0);
+  function zetHoek(waarde: number) {
+    hoekFout = o.template === "modulair" ? torenKeuzeTekst($state.snapshot(o) as Ontwerp, "scharnierhoek", waarde) : null;
+    // geweigerd: de keuze in beeld gaat terug naar die van het ontwerp
+    if (hoekFout) hoekVersie++;
+    else zet("scharnierhoek", waarde);
   }
 
   // punten in mm (u langs de breedte van de tekening, v omhoog)
@@ -110,7 +124,11 @@
     zet("b", v.b);
   }
 
-  const maxHoek = $derived(botsing ? Math.max(0, ...Object.values(botsing.maxHoek)) : 120);
+  // RP3, RP4, V577 (V830): een toren met inhoud beweegt in fasen: de schuif zet en toont de hoek van helft B (V845; niet die van het deksel of een
+  // klep in een bak) en de botsingscontrole is KB5, in het venster Meldingen; die van H17.6 kent geen fasen
+  const fasen = $derived(heeftFasen(resultaat));
+  const helftHoek = $derived(Math.round((Math.abs(resultaat.scharnieren?.find((s) => s.id === HELFT_B)?.hoek ?? 0) * 180) / Math.PI));
+  const maxHoek = $derived(fasen && helftHoek ? helftHoek : botsing ? Math.max(0, ...Object.values(botsing.maxHoek)) : 120);
   const botsend = $derived(botsing ? Object.entries(botsing.samen) : []);
   const DL = ["naad-te-vlak", "eindpunt-bij-hoek", "kraag-te-hoog"];
   const waarschuwingen = $derived(resultaat.meldingen.filter((m) => DL.includes(m.code)));
@@ -159,11 +177,14 @@
       <Getalveld id="dl-PR" {...begripVeld(o.template, "PR", "P_R")} waarde={af.PR} min={0} groter={false} onwijzig={(w) => zet("PR", w)} />
     </div>
   {:else}
+    {#key hoekVersie}
     <fieldset>
       <legend>{t("bt.scharnierhoek")}</legend>
-      <label><input type="radio" name="dl-hoek" checked={(o.parameters.scharnierhoek?.waarde ?? 0) === 0} onchange={() => zet("scharnierhoek", 0)} /> {t("bt.achter")}</label>
-      <label><input type="radio" name="dl-hoek" checked={(o.parameters.scharnierhoek?.waarde ?? 0) === 1} onchange={() => zet("scharnierhoek", 1)} /> {t("bt.voor")}</label>
+      <label><input type="radio" name="dl-hoek" checked={(o.parameters.scharnierhoek?.waarde ?? 0) === 0} onchange={() => zetHoek(0)} /> {t("bt.achter")}</label>
+      <label><input type="radio" name="dl-hoek" checked={(o.parameters.scharnierhoek?.waarde ?? 0) === 1} onchange={() => zetHoek(1)} /> {t("bt.voor")}</label>
     </fieldset>
+    {/key}
+    {#if hoekFout}<p class="waarschuwing" role="alert" data-toren-keuze-fout="deellijn">{hoekFout}</p>{/if}
   {/if}
 
   <label class="schuif">{t("dl.open")}
@@ -177,7 +198,9 @@
     {#if af.naad !== undefined}<dt>{t("dl.naad")}</dt><dd data-testid="dl-naad">{g(Math.round(af.naad * 10) / 10)} mm</dd>{/if}
     {#if af.hk !== undefined}<dt>{t("dl.kraag")}</dt><dd>{g(af.hk)} mm ({vul(t("dl.max"), { max: g(af.hkMax ?? 0) })})</dd>{/if}
   </dl>
-  {#if botsing}
+  {#if fasen}
+    <p class="uitleg" data-dl-kb5>{t("bt.botsingMeldingen")}</p>
+  {:else if botsing}
     {#if botsend.length === 0}
       <p class="vrij">{vul(t("bt.vrijTot"), { hoek: String(maxHoek) })}</p>
     {:else}
@@ -280,6 +303,11 @@
     margin: 0;
   }
   dd {
+    margin: 0;
+  }
+  .uitleg {
+    color: var(--inkt-55);
+    font-size: 0.78rem;
     margin: 0;
   }
   .vrij {

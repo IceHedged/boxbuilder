@@ -17,7 +17,7 @@ import { type BakPlaats, type ModulairPlan } from "./modules";
 // B4 (0.9.5): LUCHT en inBak staan in module/gedeeld.ts (ook voor de beweging van een bak met een lade, LN2)
 import { inBak, LUCHT, type RompBak } from "./module/gedeeld";
 import { BAK_BEWEGING } from "./module/lade";
-import { meerRompen, padInRomp, rompNamen } from "./rompen";
+import { laagVan, meerRompen, padInRomp, rompNamen, rompRuimte } from "./rompen";
 import { ROMP_TEKEN } from "./boom";
 
 /** MU5: de cel om een cel in een bak (Alt + klik); een cel van de doos heeft er geen. */
@@ -91,6 +91,24 @@ export function zetVakindeling(o: Ontwerp, segment: string, vakindeling: Vakinde
   if (o.template === "modulair" && meerRompen(o) && rompNamen(o).includes(segment)) return pasToe(o, { soort: "indeling", vakindeling }, padInRomp(o, segment, ""));
   if (o.template === "modulair") return pasToe(o, { soort: "indeling", vakindeling }, segment === SEGMENT_DOOS ? "" : segment);
   return { ...o, segmenten: { ...(o.segmenten ?? {}), [segment]: { ...(o.segmenten?.[segment] ?? {}), vakindeling } } };
+}
+
+/**
+ * H17.2, K6 ("kopiëren naar alle lagen"; 27.33 V652, V831; 0.9.7, stap D): de vakindeling van één bak van de modulaire
+ * toren naar alle bakken, zoals "Naar alle lagen" van de Bakkentoren. Elke bak gaat door hetzelfde gereedschap als het
+ * paneel Vakken (`zetVakindeling`): de inhoud verhuist mee met zijn vak (MA4) en de kaders gelden. Weigert één bak, dan
+ * verandert er niets: de weigering met het nummer van die bak. Een bak die de vakindeling al heeft, blijft zoals hij is.
+ */
+export function vakkenNaarAlleLagen(o: Ontwerp, romp: string): Ontwerp | { bak: number; weigering: Weigering } {
+  const vakindeling = rompRuimte(o, romp).vakindeling;
+  let uit = o;
+  for (const naam of rompNamen(o)) {
+    if (JSON.stringify(rompRuimte(o, naam).vakindeling) === JSON.stringify(vakindeling)) continue;
+    const na = zetVakindeling(uit, naam, structuredClone(vakindeling));
+    if (isWeigering(na)) return { bak: laagVan(naam) ?? 0, weigering: na };
+    uit = na;
+  }
+  return uit;
 }
 
 /**

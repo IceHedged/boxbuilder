@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { begripVeld } from "./namen";
+  import { begripVeld, torenKeuzeTekst, weigerTekst } from "./namen";
   // H17.2, X4 (plan 0.4): paneel van de bakkentoren: maten, lagen n, schakelaar (K2), bovenkant, scharnierhoek
   // (K4), per laag de helft A/B (BT3) en de vakindeling (K6, "naar alle lagen"); uitslag van de botsingscontrole.
   import Getalveld from "./Getalveld.svelte";
@@ -11,11 +11,11 @@
   import type { Botsresultaat } from "../kern/botsing";
   import type { TemplateResultaat } from "../kern/templates";
   import { heeftFasen } from "../kern/stand";
-  import { torenKeuzeFout } from "../kern/modulair/toren";
-  import type { Sleutel } from "../../i18n";
+  import { vakkenNaarAlleLagen } from "../kern/modulair/plaats";
 
   // TO1 (0.9.6, stap D; V574): hetzelfde paneel bij een modulaire doos met de basis toren. Daar staat de vakindeling in
-  // de boom (per romp): "Vakken" kiest de bak (`kiesLaag`), "Naar alle lagen" en de dikte t (groep Materiaal) vervallen.
+  // de boom (per romp): "Vakken" kiest de bak (`kiesLaag`); de dikte t (groep Materiaal) vervalt. "Naar alle lagen" werkt daar ook (V652,
+  // V831; 0.9.7, stap D), op de vakindeling in de boom.
   let { resultaat, botsing, inModulair = false, kiesLaag }: { resultaat: TemplateResultaat; botsing: Botsresultaat | null; inModulair?: boolean; kiesLaag?: (i: number) => void } = $props();
 
   const o = $derived(staat.ontwerp);
@@ -32,10 +32,9 @@
   function zet(naam: string, waarde: number | undefined) {
     if (waarde === undefined) return;
     if (inModulair) {
-      const fout = torenKeuzeFout($state.snapshot(o) as Ontwerp, naam, waarde);
-      if (fout) {
-        const waarden = Object.fromEntries(Object.entries(fout.waarden).map(([k, v]) => [k, typeof v === "number" ? g(Math.round(v * 10) / 10) : v]));
-        keuzeFout = { naam, tekst: vul(t("box.toren.keuzeBreekt"), { bak: String(fout.waarden.bak ?? ""), reden: vul(t(`weiger.${fout.code}.reden` as Sleutel), waarden) }) };
+      const tekst = torenKeuzeTekst($state.snapshot(o) as Ontwerp, naam, waarde);
+      if (tekst) {
+        keuzeFout = { naam, tekst };
         // de keuze in beeld gaat terug naar die van het ontwerp
         keuzeVersie++;
         return;
@@ -67,7 +66,29 @@
   }
 
   // K6, plan 0.4 (risico's): vakindeling van één laag naar alle lagen kopiëren
+  // V652, V831 (0.9.7, stap D): in de modulaire toren staat de vakindeling in de boom: `vakkenNaarAlleLagen` van de kern;
+  // past zij in een bak niet, dan verandert er niets en staan de bak, de reden en de remedie onder de lijst
+  let alleFout = $state<string | null>(null);
+  $effect(() => {
+    // een ander ontwerp, een andere maat (V845: dan past het misschien wel), een andere taal of een andere gekozen bak: de
+    // melding is voorbij
+    void o.modulair;
+    void JSON.stringify(o.parameters);
+    void o.instellingen.t;
+    void taal.huidig;
+    void staat.segment;
+    alleFout = null;
+  });
   function naarAlle(bron: string) {
+    if (inModulair) {
+      const na = vakkenNaarAlleLagen($state.snapshot(o) as Ontwerp, bron);
+      if ("weigering" in na) alleFout = vul(t("box.toren.naarAlleBreekt"), { bak: String(na.bak), reden: weigerTekst(na.weigering) });
+      else {
+        alleFout = null;
+        staat.ontwerp = na;
+      }
+      return;
+    }
     const v = o.segmenten?.[bron]?.vakindeling ?? resultaat.segmenten[bron]?.vakindeling;
     if (!v) return;
     o.segmenten ??= {};
@@ -156,12 +177,13 @@
             {/each}
           </span>
           <button class="vakken" data-laag-vakken={l.i} onclick={() => ((staat.segment = `laag${l.i}`), kiesLaag?.(l.i))}>{t("bt.vakken")}</button>
-          {#if staat.segment === `laag${l.i}` && !inModulair}
-            <button class="alle" onclick={() => naarAlle(`laag${l.i}`)}>{t("bt.naarAlle")}</button>
+          {#if staat.segment === `laag${l.i}`}
+            <button class="alle" data-laag-alle={l.i} data-tip={inModulair ? vul(t("box.toren.naarAlle.tip"), { n: String(l.i) }) : undefined} onclick={() => naarAlle(`laag${l.i}`)}>{t("bt.naarAlle")}</button>
           {/if}
         </li>
       {/each}
     </ul>
+    {#if alleFout}<p class="fout" role="alert" data-toren-alle-fout>{alleFout}</p>{/if}
     {#if keuzeFout && /^helft/.test(keuzeFout.naam)}<p class="fout" role="alert" data-toren-keuze-fout="helft">{keuzeFout.tekst}</p>{/if}
   </section>
 
@@ -282,6 +304,15 @@
     font-size: 0.82rem;
     padding: 0.1rem 0.2rem;
     border-radius: 4px;
+    /* V831: "Naar alle lagen" komt op een eigen regel; de knoppen A en B blijven naast elkaar */
+    flex-wrap: wrap;
+  }
+  .helften,
+  .alle {
+    white-space: nowrap;
+  }
+  .alle {
+    margin-left: 4rem;
   }
   .lagen li.gekozen {
     background: var(--werkvlak);

@@ -7,7 +7,7 @@ import { BAKKENTOREN, torenMaten } from "../templates/bakkentoren";
 import { O1 } from "../templates/o1-vakkenbak";
 import { O2 } from "../templates/o2-scharnierdoos";
 import { legeRuimte, type Modulair, type Romp } from "./boom";
-import { metTorenInvoer, ruimteLeeg } from "./rompen";
+import { metTorenInvoer, ruimteStandaard } from "./rompen";
 
 /** OZ1: de templates die een modulaire basis worden, met hun basis (MA2; 27.31, TO1). */
 const BASIS_VAN = { o1: "bak", o2: "scharnier", bakkentoren: "toren" } as const;
@@ -23,12 +23,6 @@ const isOud = (t: string): t is Oud => t in BASIS_VAN;
 export function houdtOudeTemplate(o: Ontwerp): boolean {
   return o.modus === "vrij" || (o.wijzigingslog?.length ?? 0) > 0 || Object.keys(o.onderdelen ?? {}).length > 0;
 }
-
-/**
- * OZ2, V844: een laag zonder regel in `rompen` krijgt één vak in de standaard: richting lengte, doorlopend, geen vaste maat.
- * Wijkt de laag daarvan af (ook met één vak), dan gaat haar vakindeling mee. `ruimteLeeg` kijkt alleen of er inhoud is.
- */
-const isStandaardLaag = (v: Vakindeling): boolean => ruimteLeeg(legeRuimte(v)) && v.richting === "lengte" && v.methode === "doorlopend" && v.rijen[0]!.vastMm === undefined;
 
 /** Het segment zonder zijn vakindeling (de schothoogte blijft, MA7); niets over: undefined. */
 function zonderVakindeling(s: Segment | undefined): Segment | undefined {
@@ -81,7 +75,8 @@ export function zetOm(o: Ontwerp): Ontwerp {
       const v = laag(k);
       nieuw[`laag${k}`] = zonderVakindeling(o.segmenten?.[`laag${k}`]);
       if (!v) continue;
-      if (!isStandaardLaag(v)) rompen[`laag${k}`] = { ruimte: legeRuimte(kopie(v)) };
+      const ruimte = legeRuimte(kopie(v));
+      if (!ruimteStandaard(ruimte)) rompen[`laag${k}`] = { ruimte };
     }
     const modulair: Modulair = { basis: "toren", ruimte: legeRuimte(eerste ? kopie(eerste) : undefined), ...(Object.keys(rompen).length > 0 ? { rompen } : {}) };
     return { ...rest, template: "modulair", ...metSegmenten(o, nieuw), modulair };

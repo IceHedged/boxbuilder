@@ -6,6 +6,7 @@
   import Papierpaneel from "../Papierpaneel.svelte";
   import { kantInBeeld, kernMeldingenVan, scharnierInBeeld } from "../../kern/modulair/romp-bediening";
   import { matenOpRomp } from "../../kern/modulair/romp-bediening";
+  import { heeftDeellijn, HELFT_B } from "../../kern/modulair/toren";
   import { ladetorenKeuze, MIDDEN_LADE } from "../../kern/modulair/ladetoren";
   import { schuiven, type Schuif } from "../../kern/modulair/schuiven";
   import { linnenRanden, maanRanden, metMaanRanden } from "../../kern/modulair/maanrand";
@@ -65,7 +66,7 @@
   import { PEN as SLUITPEN, sleepLusje, sleepSluiting } from "../../kern/bouwstenen/sluiting";
   import { MAGNEET_LIJST, magneetBlokken } from "../../kern/bouwstenen/magneet";
   import type { SleepAs } from "../../kern/ruimte";
-  import { kartonNaam, segmentNaamIn, vlakNaam, vlakNaamKaal, weigerTekst } from "../namen";
+  import { kartonNaam, segmentNaamIn, torenKeuzeTekst, vlakNaam, vlakNaamKaal, weigerTekst } from "../namen";
   import Papierbibliotheek from "../Papierbibliotheek.svelte";
   import { bib, laadBibliotheek } from "../bibliotheekopslag.svelte";
   import { metBibliotheek, voegBibliotheekPapierToe, type PapierRegel } from "../../kern/papierbibliotheek";
@@ -240,6 +241,8 @@
   // H7, H8.4: toggle "vrij boetseren"; bij uitschakelen met wijzigingen verschijnt de pop-up
   function wisselVrij() {
     if (!vrij) {
+      // V648, V832 (MU1, besluit B8): een modulaire doos heeft geen vrije modus, langs geen enkele weg (ook niet het menu)
+      if (modulair) return;
       staat.ontwerp.modus = "vrij";
       staat.ontwerp.wijzigingslog ??= [];
       staat.bovenaanzicht = false;
@@ -791,6 +794,13 @@
     halfOpen = false;
     scharnierStand = {};
   }
+  // V845 (0.9.7, stap D; RP3): de schuif Open in het paneel Deellijn is de hoek van helft B. In een beweging met fasen (deksel,
+  // helft B, modules) leest en zet zij alleen dat scharnier; de fasen blijven op orde (het deksel gaat eerst af)
+  const deellijnHelft = $derived(fasen && !!resultaat.scharnieren?.some((s) => s.id === HELFT_B));
+  // zonder eigen stand (de inhoud kwam erbij terwijl de toren open stond): het deel van de schuif, zoals 3D het toont
+  const hoekDeel = (id: string) => (scharnierHoeken(resultaat.scharnieren ?? [], openStand)[id] ?? 0) / (resultaat.scharnieren?.find((s) => s.id === id)?.hoek || 1);
+  const deellijnOpen = $derived(deellijnHelft ? (scharnierStand[HELFT_B] ?? hoekDeel(HELFT_B)) : openStand);
+  const zetDeellijnOpen = (v: number) => (deellijnHelft ? zetFase({ scharnier: { [HELFT_B]: v } }) : zetOpenDicht(v));
   /** TO2 (a), V565 (V577): het deksel van de toren (een dekseltje, een valse bodem) is na zijn fase af: uit beeld. */
   const af = $derived(fasen ? afInStand(resultaat, { lades: ladeStand, scharnieren: scharnierStand }) : []);
   /** ZN3 (V557, V577): de koppen van de splitpennen op de armen van de zwenkniveaus. */
@@ -902,7 +912,7 @@
   $effect(() => {
     if (staat.penseel && staat.penseel !== GUM) laatstePapier = staat.penseel;
   });
-  // GR2: Deellijn alleen bij d2, d3 en de bakkentoren; Vakken alleen met een segment; Sluiting alleen met een sluiting
+  // GR2: Deellijn alleen bij d2, d3, de bakkentoren en (V652, V830) de modulaire toren: `heeftDeellijn`; Vakken alleen met een segment; Sluiting alleen met een sluiting
   // H28, MG5a, MG8 (MM7): de magneten zijn verstopt; 3D toont ze alleen met het gereedschap Sluiting of "Scharnieren tonen"
   // MG12 (MM10): met het gereedschap Sluiting is een magneet in de voorwand te slepen, in x en y
   const magneetDelen = $derived(
@@ -926,7 +936,8 @@
         })
       : [],
   );
-  const DEELLIJN = ["d2", "d3", "bakkentoren"];
+  /** H17.1, V652: de deellijn van een toren (de Bakkentoren of de modulaire toren): de diagonaal; de keuze is de scharnierhoek. */
+  const torenDeellijn = $derived(staat.ontwerp.template === "bakkentoren" || (staat.ontwerp.template === "modulair" && heeftDeellijn(staat.ontwerp)));
   const heeftVakken = $derived(Object.keys(resultaat.segmenten).length > 0);
   // MU41: ook een modulaire doos met een lade (de ladevanger)
   // Bouwplan 0.9, ronde 0.9.0 (besluit 4 bij STOP 2): ook een modulaire doos met de basis Magneetdoos, zoals de
@@ -935,19 +946,28 @@
   function grijsVan(id: Gereedschap): string | null {
     if (vrij && id !== "kiezen" && id !== "vrij") return t("box.gr.inVrij");
     // MU1 (besluit B8): Vrij boetseren is grijs bij een modulaire doos; Niveau en Bak bestaan alleen daar
-    if (id === "vrij" && modulair) return t("box.gr.vrijModulair");
+    // V648, V832: uitzetten mag altijd (een bestand in de vrije modus blijft er anders in)
+    if (id === "vrij" && modulair && !vrij) return t("box.gr.vrijModulair");
     if (IS_MODULAIR_GEREEDSCHAP(id) && !modulair) return t("box.gr.alleenModulair");
-    if (id === "deellijn" && !DEELLIJN.includes(staat.ontwerp.template)) return t("box.gr.nietBijTemplate");
+    if (id === "deellijn" && !heeftDeellijn(staat.ontwerp)) return t(modulair ? "box.gr.alleenToren" : "box.gr.nietBijTemplate");
     if (id === "vakken" && !heeftVakken) return t("box.gr.geenVakken");
     if (id === "sluiting" && !heeftSluiting) return t("box.gr.geenSluiting");
     if (id === "meten") return t("box.gr.nogNiet");
     return null;
   }
-  /** 6.4: Deellijn in de optiezone: de voorbeelden (zoals het Deellijnpaneel; d3: vooraanzicht, anders bovenaanzicht). */
+  /**
+   * 6.4, V652, V830 (0.9.7, stap D): Deellijn in de optiezone: het scharnier. In de modulaire toren is een scharnierhoek
+   * die breekt wat er in een bak staat (TO2), geweigerd met de reden bij de muis, zoals elk gereedschap (MB2, V583).
+   */
+  function deellijnScharnier(naam: string, waarde: number) {
+    const fout = modulair ? torenKeuzeTekst($state.snapshot(staat.ontwerp) as Ontwerp, naam, waarde) : null;
+    if (fout) return toonTekst(fout);
+    staat.ontwerp.parameters[naam] = { waarde, bron: "gebruiker", status: "vastgezet" };
+  }
+  /** 6.4: Deellijn in de optiezone: de voorbeelden (zoals het Deellijnpaneel: alleen bij d3, het vooraanzicht). */
   function deellijnVoorbeeld(k: "standaard" | "horizontaal" | "hoekTotHoek") {
     const o = staat.ontwerp;
-    const h = o.template === "d3" ? (o.parameters.H?.waarde ?? 0) : resultaat.buitenmaat.breedte;
-    const v = voorbeelden(h)[k];
+    const v = voorbeelden(o.parameters.H?.waarde ?? 0)[k];
     o.parameters.a = { waarde: v.a, bron: "gebruiker", status: "vastgezet" };
     o.parameters.b = { waarde: v.b, bron: "gebruiker", status: "vastgezet" };
   }
@@ -1101,6 +1121,8 @@
     if (staat.segment && rompChips.some((r) => r.romp === staat.segment) && !rompGebouwd(staat.segment) && rompChips[0] && resultaat.segmenten[rompChips[0].romp]) staat.segment = rompChips[0].romp;
     if (alleenRomp && !rompChips.length) alleenRomp = false;
     if (!modulair && IS_MODULAIR_GEREEDSCHAP(keuze)) keuze = "kiezen";
+    // V830: een ontwerp zonder deellijn (een andere basis) heeft het gereedschap Deellijn niet meer
+    if (keuze === "deellijn" && !heeftDeellijn(staat.ontwerp)) keuze = "kiezen";
     if (uit > 0 && uitElkaarWeg(resultaat) === 0 && openDeel(resultaat) === 0.25 && !uitRompen) uit = 0;
   });
   // MU20 (bouwplan 0.8.6): ook de lade, het dek, het dekseltje, de klep, het lipje en de knop; stap J: het deurtje en zijn aanslag
@@ -1191,8 +1213,11 @@
   let sierMelding = $state<{ tekst: string; x: number; y: number } | null>(null);
   let sierKlok: ReturnType<typeof setTimeout> | undefined;
   function toonWeigering(w: Weigering) {
+    toonTekst(weigerTekst(w));
+  }
+  function toonTekst(tekst: string) {
     sierMelding = null;
-    weigering = { tekst: weigerTekst(w), x: muis.x, y: muis.y };
+    weigering = { tekst, x: muis.x, y: muis.y };
     clearTimeout(weigerKlok);
     weigerKlok = setTimeout(() => (weigering = null), 6000);
   }
@@ -1628,7 +1653,7 @@
         { icoon: "undo", naam: ongedaanNaam, toets: "Ctrl+Z", grijs: kanTerug && !vrij ? null : nietsOngedaan, doe: ongedaanMaken },
         { icoon: "redo", naam: opnieuwNaam, toets: "Ctrl+Y", grijs: kanOpnieuw && !vrij ? null : t("box.studio.nietsOpnieuw"), doe: opnieuwDoen },
         "-",
-        { icoon: "vrij", naam: t("box.gr.vrij"), toets: "F", vink: vrij, doe: wisselVrij },
+        { icoon: "vrij", naam: t("box.gr.vrij"), toets: "F", vink: vrij, grijs: grijsVan("vrij"), doe: wisselVrij },
         { icoon: "goed", naam: t("box.studio.doorvoeren"), grijs: vrij ? null : t("box.gr.alleenVrij"), doe: wisselVrij },
         { icoon: "delete", naam: t("box.gr.verwijder"), toets: "Del", grijs: vrij && selectie ? null : t("box.gr.alleenVrij"), doe: verwijderGekozen },
       ],
@@ -1922,13 +1947,15 @@
         {/if}
       {:else if gereedschap === "deellijn"}
         <span class="zacht">{t("dl.titel")}</span>
-        {#each [["standaard", "dl.standaard"], ["horizontaal", "dl.horizontaal"], ["hoekTotHoek", "dl.hoekTotHoek"]] as const as [k, n] (k)}
+        <!-- V830: de voorbeelden zetten a en b (H18.2): alleen bij D3, zoals in het paneel; bij D2 en de toren deden zij niets -->
+        {#each staat.ontwerp.template !== "d3" ? [] : [["standaard", "dl.standaard"], ["horizontaal", "dl.horizontaal"], ["hoekTotHoek", "dl.hoekTotHoek"]] as const as [k, n] (k)}
           <button type="button" class="tknop" data-voorbeeld={k} onclick={() => deellijnVoorbeeld(k)}>{t(n)}</button>
         {/each}
-        <!-- 6.4: het scharnier links / rechts (D3) of achter / voor (bakkentoren) -->
-        {#each staat.ontwerp.template === "d3" ? [["scharnier", 0, "dl.links"], ["scharnier", 1, "dl.rechts"]] as const : staat.ontwerp.template === "bakkentoren" ? [["scharnierhoek", 0, "bt.achter"], ["scharnierhoek", 1, "bt.voor"]] as const : [] as const as [p, w, n] (`${p}${w}`)}
+        <!-- 6.4: het scharnier links / rechts (D3) of achter / voor (bakkentoren; V652: ook de modulaire toren) -->
+        {#if torenDeellijn}<span class="zacht">{t("bt.scharnierhoek")}</span>{/if}
+        {#each staat.ontwerp.template === "d3" ? [["scharnier", 0, "dl.links"], ["scharnier", 1, "dl.rechts"]] as const : torenDeellijn ? [["scharnierhoek", 0, "bt.achter"], ["scharnierhoek", 1, "bt.voor"]] as const : [] as const as [p, w, n] (`${p}${w}`)}
           <button type="button" class="tknop" data-scharnier={w} aria-pressed={(staat.ontwerp.parameters[p]?.waarde ?? 0) === w}
-            onclick={() => (staat.ontwerp.parameters[p] = { waarde: w, bron: "gebruiker", status: "vastgezet" })}>{t(n)}</button>
+            onclick={() => deellijnScharnier(p, w)}>{t(n)}</button>
         {/each}
       {:else if gereedschap === "sluiting"}
         <!-- 6.4: Sluiting: symmetrie, automatisch -->
@@ -2203,7 +2230,7 @@
             <Vrijpaneel {blokken} {selectie} onklaar={wisselVrij} />
           {:else}
             <!-- 6.5, 6.6: groepen per deel met begrippen (vervangt het Template- en Parameterpaneel) -->
-            <Eigenschappen {resultaat} {maten} {botsing} {openStand} onopen={zetOpenDicht} bind:symmetrie bind:eenvoudig bind:veldVan kies={kiesVlak} cel={gekozenCel} opcel={doeCel} romp={werkRomp} {kiesRomp} />
+            <Eigenschappen {resultaat} {maten} {botsing} {openStand} onopen={zetOpenDicht} {deellijnOpen} opDeellijnOpen={zetDeellijnOpen} bind:symmetrie bind:eenvoudig bind:veldVan kies={kiesVlak} cel={gekozenCel} opcel={doeCel} romp={werkRomp} {kiesRomp} />
           {/if}
         </div>
       </Zwevend>

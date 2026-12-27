@@ -447,8 +447,7 @@ describe("27.33: de voorbeelden van OZ1–OZ3, nagerekend op de code van nu (MT5
     expect(tussen("### 27.31 Nieuwe vormen", "### 27.32")).toMatch(/^\| [A-Z]{2}\d \| \*\*Gelijkheid\*\* \(F10a, MA3, MT11\)\. Een toren zonder modules geeft dezelfde uitvoer als de Bakkentoren/m);
   });
   // (OZ1, OZ2 en OZ3, V643–V651: gebouwd in stap C3; de tests staan in tests/h27-097-bestanden.test.ts)
-  it.todo("V648 (stap D): het menu Bewerken → Vrij boetseren weigert een modulaire doos");
-  it.todo("V652 (stap D, antwoord 7b): de modulaire toren heeft het gereedschap Deellijn en de knop Naar alle lagen; de omgezette Bakkentoren verliest ze niet");
+  // (V648 en V652: gebouwd in stap D; de tests staan in tests/h27-097-deellijn-toren.test.ts en tests/ui/deellijn-toren-097.spec.ts)
   // (V667 met V692, O-096-4, en V668, O-096-71: gebouwd in stap C1, pakket P6; de tests staan in tests/h27-097-bouw-kern.test.ts)
   it("V689–V692 (stap C1, pakket P6): de Chitsu-blokken exact, de code BB, de polygoon aan de velrand, de smalle weigering van de reeks", () => {
     const cellen = (n: number) => rij(h2734, `V${n}`).split("|").map((x) => x.trim());

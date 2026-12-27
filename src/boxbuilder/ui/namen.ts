@@ -7,6 +7,7 @@ import type { TemplateId } from "../kern/ontwerp";
 import { BEGRIP_ICOON, begripVan, woordSleutel } from "./begrippen";
 import { rompNaam, rompVanPad } from "../kern/modulair/romp-bediening";
 import { meerRompen, rompNamen } from "../kern/modulair/rompen";
+import { torenKeuzeFout } from "../kern/modulair/toren";
 import type { Ontwerp } from "../kern/ontwerp";
 import { rompnamen, type Rompnamen } from "../teken/rompnamen";
 import type { TemplateResultaat } from "../kern/templates";
@@ -108,6 +109,18 @@ export function segmentNaamIn(id: string, cellen: readonly CelPlaats[], lades: r
 export function weigerTekst(w: { reden: string; remedie: string; waarden?: Record<string, string | number> }): string {
   const waarden = Object.fromEntries(Object.entries(w.waarden ?? {}).map(([k, v]) => [k, typeof v === "number" ? getal(taal.huidig, Math.round(v * 10) / 10) : v]));
   return `${vul(t(w.reden as Sleutel), waarden)} ${vul(t(w.remedie as Sleutel), waarden)}`;
+}
+
+/**
+ * TO2, V574 (2), V583: de reden en de remedie als een keuze van de modulaire toren (dak of deksel, de scharnierhoek, de
+ * helft van een laag) breekt wat er in een bak staat; null = de keuze mag. Eén tekst voor het paneel Bakken, het paneel
+ * Deellijn en de optiezone van het gereedschap Deellijn (V830).
+ */
+export function torenKeuzeTekst(o: Ontwerp, naam: string, waarde: number): string | null {
+  const fout = torenKeuzeFout(o, naam, waarde);
+  if (!fout) return null;
+  const waarden = Object.fromEntries(Object.entries(fout.waarden).map(([k, v]) => [k, typeof v === "number" ? getal(taal.huidig, Math.round(v * 10) / 10) : v]));
+  return vul(t("box.toren.keuzeBreekt"), { bak: String(fout.waarden.bak ?? ""), reden: vul(t(`weiger.${fout.code}.reden` as Sleutel), waarden) });
 }
 
 /** Naam van een parameter; per template mag een parameter een eigen naam hebben (param.<template>.<naam>). */

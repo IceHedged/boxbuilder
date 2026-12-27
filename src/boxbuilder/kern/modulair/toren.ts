@@ -414,6 +414,17 @@ export function basisWissel(o: Ontwerp, basis: Basis): BasisWissel | { weigering
  */
 export const voetjesFout = (o: Pick<Ontwerp, "modulair">): "voetjesBasis" | undefined => (BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].voetjes ? undefined : "voetjesBasis");
 
+/** De templates met een eigen deellijn (H19.2; H18.1, H18.2, H17). */
+const DEELLIJN_TEMPLATES: readonly string[] = ["d2", "d3", "bakkentoren"];
+
+/**
+ * H19.2, H17.3 (GR2; 27.33 V652, V830): heeft dit ontwerp een deellijn: hoort het gereedschap Deellijn erbij? De
+ * Diagonale deuren, de Kubus, de Bakkentoren en (0.9.7, stap D) de modulaire doos met de basis toren: haar deellijn is die
+ * van de Bakkentoren, de diagonaal van de scharnierhoek naar de open hoek (de parameter `scharnierhoek`; de naad `j`).
+ */
+export const heeftDeellijn = (o: Pick<Ontwerp, "template" | "modulair">): boolean =>
+  DEELLIJN_TEMPLATES.includes(o.template) || (o.template === "modulair" && BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].invoer === "toren");
+
 /** TO1 (H17.2): de KEUZES van de invoer van de toren (geen maat): dak of deksel, de scharnierhoek en de helft per laag. */
 export const TOREN_KEUZE = /^(bovenkant|scharnierhoek|helft\d+)$/;
 
