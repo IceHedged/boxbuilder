@@ -163,7 +163,7 @@ describe("LG-7, F-4, LG-6: de legenda", () => {
     expect(NL["legenda.richtlijn"]).toBe("Streepjes: richtlijn (hoek naar hoek) of snijlijn. Streep-punt: het midden van een deel.");
     expect(EN["legenda.richtlijn"]).toBe("Dashes: guide line (corner to corner) or cutting line. Dash-dot: the middle of a part.");
     expect(NL["legenda.kubus"]).toContain("Geen V of B: die zijde ligt onder of achter.");
-    expect(EN["legenda.kubus"]).toContain("No V or B: that side faces down or away.");
+    expect(EN["legenda.kubus"]).toContain("No F or T: that side faces down or away.");
   });
 });
 

@@ -122,7 +122,7 @@ describe("V586: de volgorde en de koppen", () => {
 });
 
 describe("V592: elke regel noemt de romp, nooit een id of een code", () => {
-  it.each([["nl", /· Bak(ken)? \d/], ["en", /· Box(es)? \d/]] as const)("de stuklijst en de vlakken (%s)", (taal, romp) => {
+  it.each([["nl", /· Bak(ken)? \d/], ["en", /· Trays? \d/]] as const)("de stuklijst en de vlakken (%s)", (taal, romp) => {
     for (const o of [KLEP_LADE, GELIJK, BAK, VAKKEN]) {
       const r = berekenTemplate(o);
       const t = tekstenVan(taal, o, r);

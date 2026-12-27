@@ -2735,6 +2735,8 @@
   "legenda.loep": "Loep: een klein detail vergroot",
   "legenda.inzet": "Cirkel \"van boven\": de vouw recht van boven. Gestreept: de flap vóór het vouwen.",
   "legenda.nummer": "Volgorde van de pijlen: eerst 1, dan 2",
+  "kubus.voor": "V",
+  "kubus.boven": "B",
   "legenda.kubus": "Kubus: V = voor, B = boven; na omdraaien B onder. Geen V of B: die zijde ligt onder of achter.",
   "legenda.streepjes": "Streepjes in kleur: hier snijden of hier plaatsen. De zin onder het beeld zegt welke van de twee. Streep-punt: het midden van een deel.",
   "legenda.streepjesVouw": "Streepjes in kleur: hier snijden of hier plaatsen. De zin onder het beeld zegt welke van de twee. Streep-punt, dun en zwart: het midden van een deel. Streep-punt, dik en in kleur: een vouw.",

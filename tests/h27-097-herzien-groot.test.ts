@@ -59,7 +59,7 @@ describe("D4, V763 en V764 (O-097-10; H18.3, M5): het lint en de maat van de bin
   const o = maak("d4@standaard");
   const r = berekenTemplate(o);
   const { model } = maakBeeldmodel(o, r);
-  it.each([["nl", ["1× lint 588 × 10 (sluiting)"], "onder de middenbak"], ["en", ["1× ribbon 588 × 10 (closure)"], "under the centre box"]] as const)("%s: de laatste stap voor Klaar noemt het lint met de maat uit de stuklijst, en waar het komt", (taal, regel, waar) => {
+  it.each([["nl", ["1× lint 588 × 10 (sluiting)"], "onder de middenbak"], ["en", ["1× ribbon 588 × 10 (closure)"], "under the centre tray"]] as const)("%s: de laatste stap voor Klaar noemt het lint met de maat uit de stuklijst, en waar het komt", (taal, regel, waar) => {
     const tk = teksten(taal);
     const n = model.stappen.at(-2)!.nodig;
     expect((n.onderdelen ?? []).map((t) => zinTekst(tk, t))).toEqual(regel);

@@ -27,7 +27,7 @@ describe("V638 (1), LO1: de vellen van 'Middendeel buiten' heten naar de plaat w
     expect(naam("nl")).toEqual(["bodem: Achterwand", "wandB: Bodem of dak", "wandB: Bodem of dak", "wandC: Zijwand", "wandC: Zijwand"]);
   });
   it("ook in het Engels (was 'Loose base', 'Long wall', 'Short wall')", () => {
-    expect(naam("en")).toEqual(["bodem: Back wall", "wandB: Base or top", "wandB: Base or top", "wandC: Side wall", "wandC: Side wall"]);
+    expect(naam("en")).toEqual(["bodem: Back wall", "wandB: Bottom or top", "wandB: Bottom or top", "wandC: Side wall", "wandC: Side wall"]);
   });
   it("de namen passen bij de kartondelen NA, NB en NC", () => {
     expect([nl["deel.NA"], nl["deel.NB"], nl["deel.NC"]]).toEqual(["Achterwand middendeel", "Bodem en dak middendeel", "Zijwand middendeel"]);

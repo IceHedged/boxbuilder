@@ -72,7 +72,7 @@ export function maatTekst(tk: HandleidingTeksten, s: string): string {
 
 /** De teken-instellingen van een beeld voor een PDF (kleuren uit het beeldmodel). */
 export function tekenInstelling(m: Beeldmodel, tk: HandleidingTeksten, kader: BeeldTeken["kader"]): BeeldTeken {
-  return { kader, actie: m.actiekleur, lijm: m.lijmkleur, patroon: new Set(m.patroon.map((p) => p.toLowerCase())), rolLabel: (r, nr) => tk.t(`rolkort.${r}`, nr === undefined ? undefined : { n: String(nr) }), vakLabel: (n) => tk.t("beeld.vakNummer", { n }), actieNaam: (x) => x.actieNaam?.alle ?? x.actieNaam?.code ?? (x.actieNaam?.sleutel ? tk.t(x.actieNaam.sleutel) : undefined), opLabel: (code) => tk.t("rolkort.op", { code }), getal: tk.g, inTaal: (s) => kernTekst(tk, s), ...(HERZIEN.includes(m.template) ? { herzien: true } : {}) };
+  return { kader, kubusLetters: { voor: tk.t("kubus.voor"), boven: tk.t("kubus.boven") }, actie: m.actiekleur, lijm: m.lijmkleur, patroon: new Set(m.patroon.map((p) => p.toLowerCase())), rolLabel: (r, nr) => tk.t(`rolkort.${r}`, nr === undefined ? undefined : { n: String(nr) }), vakLabel: (n) => tk.t("beeld.vakNummer", { n }), actieNaam: (x) => x.actieNaam?.alle ?? x.actieNaam?.code ?? (x.actieNaam?.sleutel ? tk.t(x.actieNaam.sleutel) : undefined), opLabel: (code) => tk.t("rolkort.op", { code }), getal: tk.g, inTaal: (s) => kernTekst(tk, s), ...(HERZIEN.includes(m.template) ? { herzien: true } : {}) };
 }
 
 export interface StapbladInhoud {

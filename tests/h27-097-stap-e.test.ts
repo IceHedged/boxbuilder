@@ -149,7 +149,7 @@ describe("het nakijken van stap E (de onafhankelijke lezer; V872 … V879)", () 
     expect(stappen("bakkentoren").find((x) => x.soort === "sluiting")!.uitleg.sleutel).toBe("tstap.sluiting.uitlegToren");
     for (const k of ["tstap.sluiting.uitlegToren", "tstap.sluiting.uitlegRompen"] as const) expect(nl[k]).not.toMatch(/klep|inhoud/);
     expect(zinnen("bakkentoren", "nl", /sluiting/)).toContain("Snijd 4 sneden (7 mm) in WL van helft B: 35 van onder/boven, 10 ertussen.");
-    expect(zinnen("bakkentoren", "en", /sluiting/)).toContain("Cut 4 slits (7 mm) in WL of half B: 35 from top/bottom, 10 apart.");
+    expect(zinnen("bakkentoren", "en", /sluiting/)).toContain("Cut 4 slots (7 mm) in WL of half B: 35 from top/bottom, 10 apart.");
     expect(stappen("bakkentoren").find((x) => x.soort === "sluiting")!.kop.sleutel).toBe("hkop.sluitingHelften");
     // S5a: de uiteinden van de lus zitten in helft B (de lus op WB1, de pen op WA2); in helft A ligt niets onder het papier
     const binnen = (h: string) => [...new Set(stappen("bakkentoren").filter((x) => x.onderdeel === h && x.fase === 6).map((x) => x.uitleg.sleutel))];
@@ -167,7 +167,7 @@ describe("het nakijken van stap E (de onafhankelijke lezer; V872 … V879)", () 
   it("één schot: kop, naam en uitleg in het enkelvoud; het kruis staat er alleen bij een kruis", () => {
     const buiten = stappen("o1-pennenbak").find((x) => x.uitleg.sleutel.startsWith("tstap.schottenBekleden"))!;
     expect(zinTekst(tk("nl"), buiten.kop as Tekst & never)).toBe("Schot (bak) buiten bekleden");
-    expect(zinTekst(tk("en"), buiten.kop as Tekst & never)).toBe("Divider (box): cover the outside");
+    expect(zinTekst(tk("en"), buiten.kop as Tekst & never)).toBe("Divider (tray): cover the outside");
     expect(kop("o1-pennenbak", "samen.schottenPlaatsen.bak", "nl")).toBe("Schot in de bak plaatsen");
     for (const kaart of ["o1-pennenbak", "o2"]) {
       const t = stappen(kaart).map((s) => vertaal("nl", s.uitleg.sleutel as never)).join(" ");

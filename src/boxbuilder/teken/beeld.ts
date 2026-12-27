@@ -42,6 +42,8 @@ export interface BeeldTeken {
   vakLabel?: (nummer: string) => string;
   /** Stap M (Engelse PDF): een tekst uit de kern in de taal ("24 u" bij een symbool, "1, 2 en 3" bij een doelvak). */
   inTaal?: (tekst: string) => string;
+  /** BT11 (0.9.7, V907): de letters van voor en boven op de kubus, bij het woord in de taal: V en B, in het Engels F en T. */
+  kubusLetters?: { voor: string; boven: string };
   /** LY3: de letter linksboven (standaard aan). */
   letter?: boolean;
   /** H25.13 (bouwplan 0.9, ronde 0.9.0): de beeldtaal van de kaarten met `herzien` (HT1–HT7); de 19 oude kaarten niet (G22). */
@@ -2023,8 +2025,8 @@ function opzijVan(m: BeeldMaat): Vec3 | undefined {
   return z;
 }
 
-/** BT11: de oriëntatiekubus (6 mm): V = voor, B = boven; na omdraaien ligt B onder (gestreept). */
-function kubusSvg(b: Beeld, x: number, y: number, vak?: Vak[], herzien = false): string {
+/** BT11: de oriëntatiekubus (6 mm): V = voor, B = boven; na omdraaien ligt B onder (gestreept). In het Engels F en T (V907). */
+function kubusSvg(b: Beeld, x: number, y: number, vak?: Vak[], herzien = false, letters = { voor: "V", boven: "B" }): string {
   const m = KIJK_MAT[b.camera];
   const z = 9 / 1.9; // H25.8: groot genoeg voor letters van 2,8 mm
   // HS6, J-9 (bouwplan 0.8.7): staat de doos gedraaid in het beeld (de bodem A heeft een matrix), dan draait de kubus mee:
@@ -2066,7 +2068,7 @@ function kubusSvg(b: Beeld, x: number, y: number, vak?: Vak[], herzien = false):
     const n = matRichting(m, r ? [r[0] * sn[0] + r[1] * sn[1] + r[2] * sn[2], r[4] * sn[0] + r[5] * sn[1] + r[6] * sn[2], r[8] * sn[0] + r[9] * sn[1] + r[10] * sn[2]] : sn);
     const zicht = n[0] + n[1] + n[2] > 1e-6;
     const q = s.punten.map(P);
-    const label = s.naam === bNaam ? "B" : s.naam === "voor" ? "V" : "";
+    const label = s.naam === bNaam ? letters.boven : s.naam === "voor" ? letters.voor : "";
     if (zicht) uit.push(`<path d="${pad(q)}" fill="${label ? "#ffffff" : "#eeeeee"}" stroke="#555" stroke-width="0.15"/>`);
     // W10 (STOP 2): een verborgen zijde (V van achter gezien) staat gestippeld bovenop, anders dekken de zichtbare vlakken hem
     const streep = zicht || !label ? "" : `<path d="${pad(q)}" fill="none" stroke="#888" stroke-width="0.12" stroke-dasharray="0.5 0.4"/>`;
@@ -2233,7 +2235,7 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
   });
   if (!t.zonderSymbolen && (weg.length || b.delen.some((d) => d.geest) || b.papier.some((p) => p.geest)) && !symbolen.some((x) => x.soort === "geest")) symbolen.push({ soort: "geest" });
   const kubusVak: Vak[] = [];
-  const kubus = t.klein ? "" : kubusSvg(b, k.x + 1.5, k.y + k.h - 11, kubusVak, !!t.herzien);
+  const kubus = t.klein ? "" : kubusSvg(b, k.x + 1.5, k.y + k.h - 11, kubusVak, !!t.herzien, t.kubusLetters);
   if (!t.klein) {
     if (t.letter !== false) hind.push({ soort: "letter", vak: { x0: k.x + 1.5, x1: k.x + 1.5 + b.id.length * 4 * 0.6, y0: k.y + 1.8, y1: k.y + 5.4 } });
     symboolPlaatsen(symbolen, k, t).forEach((p) => hind.push({ soort: "symbool", vak: p.vak }));
