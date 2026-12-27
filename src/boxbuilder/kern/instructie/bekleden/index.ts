@@ -155,6 +155,25 @@ function wandBij(y: Geplaatst, karton: Blok3D[]): Blok3D | undefined {
   return karton.filter(staat).sort((p, q) => af(p) - af(q))[0];
 }
 
+/**
+ * V751: de wand van een veelhoek waar het paneel op ligt. De omhullende van een schuine wand is zo diep als hij breed is: een lage
+ * schuine wand (het deksel van een veelhoek met kraag, 18 hoog) leek daardoor te liggen (`wandBij`) en kreeg geen naam. Daarom telt
+ * elke wand van de ring (een plank met vier hoeken), en de afstand in het bovenaanzicht tot de lijn over de lengte van de wand.
+ */
+function ringWandBij(y: Geplaatst, karton: Blok3D[]): Blok3D | undefined {
+  const m = midden(y.paneel.punten.map((p) => matPunt(y.gevouwen, lokaal(p))));
+  const af = (z: Blok3D) => {
+    const h = vlakkenVan(z).flatMap((f) => f.punten);
+    const [p, q] = h.flatMap((a, i) => h.slice(i + 1).map((b) => [a, b] as const)).sort((x, w) => vlakAf(w) - vlakAf(x))[0]!;
+    const d = [q[0] - p[0], q[2] - p[2]] as const;
+    const f = Math.min(1, Math.max(0, ((m[0] - p[0]) * d[0] + (m[2] - p[2]) * d[1]) / (d[0] ** 2 + d[1] ** 2 || 1)));
+    return Math.hypot(m[0] - p[0] - f * d[0], m[2] - p[2] - f * d[1]);
+  };
+  const vlakAf = ([a, b]: readonly [Vec3, Vec3]) => Math.hypot(a[0] - b[0], a[2] - b[2]);
+  const staat = (z: Blok3D) => z.prisma?.as === 1 && z.prisma.punten.length === 4;
+  return karton.filter(staat).map((z) => ({ z, a: af(z) })).sort((p, q) => p.a - q.a)[0]?.z;
+}
+
 /** BR7e: een paneel helemaal onder of boven de baan (y) van het basispaneel. */
 function buitenBaan(p: Paneel, basis: Paneel | undefined): boolean {
   if (!basis) return false;
@@ -866,7 +885,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
     // dat zij bij het bouwen kreeg (B5), niet haar plaats in de strook ("wand 7" was daar B5)
     const ringWand = (y: Geplaatst): string | undefined => {
       if (!herzien(c.r) || !ringOmVeelhoek(kartonD)) return undefined;
-      const w = wandBij(y, kartonD);
+      const w = ringWandBij(y, kartonD);
       return w && naamOpTekening(c.alle, w.id);
     };
     const papier = (sel: (y: Geplaatst) => Mat, opties: { actie?: (y: Geplaatst) => boolean; lijm?: boolean; schuif?: Vec3; contour?: boolean; tot?: number } = {}): BeeldPapier[] =>

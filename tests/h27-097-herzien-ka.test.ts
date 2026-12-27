@@ -1,6 +1,7 @@
 // Ronde 0.9.6 (versie 0.9.7), stap C2 (HZ1–HZ3): de templates o3a, d3, d7, veelhoek, o2 en o1 in de lijst HERZIEN, met de
 // herstelde beelden. "Telt" = 0 per kaart en maat meet tests/composities.zwaar.test.ts (ZWAAR=1) met `proefNieuw`; hier het
 // gedrag van elke herstelling en laag 1 (de berekening is met en zonder de lijst gelijk, HZ2).
+import { matrix as analyseMatrix } from "../scripts/analyse-matrix";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
 import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
@@ -117,6 +118,13 @@ describe("HZ2: veelhoek (Veelhoekbak) herzien", () => {
     expect(teksten(nieuwOntwerpVan("veelhoek", "nl"))).toBe("huitleg.skelet.veelhoek");
     expect(teksten(nieuwOntwerpVan("o1", "nl"))).toBe("tstap.bakBouwen.uitleg");
     expect(m.stappen.flatMap((s) => s.beelden).filter((b) => b.soort === "controleren").map((b) => b.zin.sleutel)).toContain("beeld.haaksOpBodem");
+  });
+  it("V751: ook de lage, schuine wanden van het deksel (veelhoek met kraag) hebben elk hun eigen nummer in de zin (BC11)", () => {
+    const o = analyseMatrix().find((x) => x.id === "veelhoek-kraag")!.maak();
+    const kraag = maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model;
+    const b = kraag.stappen.find((s) => s.id === "deksel.buiten:deksel.buiten")!.beelden;
+    expect(b.filter((x) => /^beeld\.strook(BeginWand|WandN)$/.test(x.zin.sleutel)).map((x) => x.zin.waarden!.n)).toEqual(["G4", "G3", "G2", "G1", "G8", "G7", "G6", "G5"]);
+    expect(b.map((x) => x.zin.sleutel)).not.toContain("beeld.omslagLang");
   });
   it("TS3b (V751): noemt de zin B1–B8, dan heeft elke wand in het beeld zijn nummer", () => {
     const b = m.stappen.flatMap((s) => s.beelden).find((x) => Object.values(x.zin.waarden ?? {}).includes("B1–B8"))!;
