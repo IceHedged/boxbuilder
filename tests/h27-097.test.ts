@@ -57,6 +57,8 @@ const SLOT_C2 = [847, 848];
 const EERSTE_E = 864;
 /** Stap E eindigt met V879; V880 en verder zijn van stap F (de snelheid). */
 const LAATSTE_E = 879;
+/** V667–V882 hebben het antwoord van STOP 2 ("Alles a"); V883 en verder volgen eruit (stap F) en wachten op STOP 3. */
+const LAATSTE_STOP2 = 882;
 
 // de 19 oude kaarten: KAARTEN buiten de groep Modulair en zonder de Magneetdoos (27.33, "Namen")
 const OUD = KAARTEN.filter((k) => k.template !== "modulair" && k.template !== "magneetdoos");
@@ -167,15 +169,16 @@ describe("27.33 en 27.34: opbouw, stand 0.9.7, besluiten en G25", () => {
     // staat er met het besluit; de besluiten van stap C1 zijn voorlopig tot STOP 2
     for (const x of ["F10b", "OZ1–OZ3", "F9", "HZ1–HZ4", "HZ5n", "27.33", "27.34", `hebben het antwoord van STOP 1: ${ANTWOORDEN}`, "de rijen hierboven blijven staan"]) expect(stand, x).toContain(x);
     for (const x of ["vervalt bij het omzetten (V645)", "geen veld `kaart` en geen melding", 'heet meteen "Modulaire doos" (V649, V650)', 'Deellijn en "Naar alle lagen" worden voor de modulaire toren nagebouwd (V652)']) expect(stand, x).toContain(x);
-    expect(stand).toContain(`V639–V${besluiten[besluiten.length - 1]}`);
+    expect(stand).toMatch(new RegExp(`V639–V${besluiten[besluiten.length - 1]}\\b`));
     expect(stand).toContain(`V639–V${LAATSTE_B} komen uit stap B`);
     expect(stand).toContain(`V${LAATSTE_B + 1}–V${LAATSTE_C1} komen uit stap C1 en V${LAATSTE_C1 + 1}–V${LAATSTE_C2} uit stap C2; V${LAATSTE_C2 + 1}–V${LAATSTE_C3} en V${LEZER_C3} uit stap C3`);
     expect(stand).toContain(`V${LAATSTE_C3 + 1}–V843, V845 en V846 uit stap D`);
     expect(stand).toContain(`V${SLOT_C2[0]} en V${SLOT_C2[1]} uit het slot van stap C2`);
     expect(stand).toContain("V849–V863 uit stap D");
     expect(stand).toContain(`V${EERSTE_E}–V${LAATSTE_E} uit stap E`);
-    expect(stand).toContain(`V${LAATSTE_E + 1}–V${besluiten[besluiten.length - 1]} uit stap F`);
-    expect(stand).toContain("zij zijn voorlopig tot STOP 2");
+    expect(stand).toContain(`V${LAATSTE_E + 1}–V${LAATSTE_STOP2} uit stap F`);
+    expect(stand).toContain("antwoordde bij STOP 2 op alle 17 vragen met (a)");
+    expect(stand).toContain(`(V${LAATSTE_STOP2 + 1} en verder) is voorlopig tot STOP 3`);
     expect(heel.split("**Stand 0.9.7**").length).toBe(2);
   });
   it("G25: OZ en HZ staan alleen in 27.33, 27.34 en de stand 0.9.7; de voorvoegsels van de andere rondes staan daar niet", () => {
@@ -207,7 +210,9 @@ describe("27.33 en 27.34: opbouw, stand 0.9.7, besluiten en G25", () => {
       } else {
         const stap = n <= LAATSTE_C1 ? "C1" : n <= LAATSTE_C2 || SLOT_C2.includes(n) ? "C2" : n <= LAATSTE_C3 || n === LEZER_C3 ? "C3" : n < EERSTE_E ? "D" : n <= LAATSTE_E ? "E" : "F";
         expect(r.startsWith(`| V${n} | Stap ${stap}; voorlopig. `), `V${n}: stap ${stap}`).toBe(true);
-        expect(r.split("|")[2]!, `V${n}: nog geen akkoord`).not.toMatch(/Akkoord bij STOP|Besloten bij STOP/);
+        // "Alles a" bij STOP 2; wat daarna komt, wacht op STOP 3
+        if (n <= LAATSTE_STOP2) expect(r.split("|")[2]!, `V${n}: het antwoord`).toMatch(/ (Akkoord|Besloten) bij STOP 2 \((antwoord \d+[ab]|geen eigen vraag)/);
+        else expect(r.split("|")[2]!, `V${n}: nog geen akkoord`).not.toMatch(/Akkoord bij STOP|Besloten bij STOP/);
       }
       expect(r.split("|").length, `V${n}`).toBe(6);
       expect(r.split("|")[3]!.trim(), `V${n}: getal`).not.toBe("");
