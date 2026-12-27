@@ -425,11 +425,12 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
       // K-1: de bovenkant van de steun is 2 mm breed: een loep op een stuk van 6 mm van de eerste lijmstrook
       if (opSteun.length && a.lijm[0]?.punten) a.loepPunten = stukVan(a.lijm[0].punten, 6);
       // V914 (N39, N40, V781): op de smalle bovenrand van wanden (de platen BP van D7): de contour om de lijm en een loep op een stuk
-      // ervan, zoals bij het dek op zijn steunen (D-5): op de schaal van het beeld is een rand van 2 mm bijna niet te zien
+      // ervan, zoals bij het dek op zijn steunen (D-5): op de schaal van het beeld is een rand van 2 mm bijna niet te zien (een magneetsteun heeft
+      // hierboven al haar eigen loep: K-1)
       const lang = (q: Vec3[]) => Math.max(...q.map((p, i) => Math.hypot(...plus(p, maal(q[(i + 1) % q.length]!, -1)))));
       const strook = a.lijm.map((l) => l.punten ?? []).filter((q) => q.length === 4).sort((p, q) => lang(q) - lang(p))[0];
       const smal = (q: Vec3[]) => q.length === 4 && Math.min(Math.hypot(...plus(q[1]!, maal(q[0]!, -1))), Math.hypot(...plus(q[2]!, maal(q[1]!, -1)))) < SMALLE_BAAN;
-      if (herzien(c.r) && strook && lijmOp.every((k) => k.normaal[1] > 0.999) && a.lijm.every((l) => smal(l.punten ?? [])) && eind.every((z) => z.max[1] - z.min[1] < 5)) {
+      if (herzien(c.r) && !opSteun.length && strook && lijmOp.every((k) => k.normaal[1] > 0.999) && a.lijm.every((l) => smal(l.punten ?? [])) && eind.every((z) => z.max[1] - z.min[1] < 5)) {
         Object.assign(a, { omtrekLijm: true, loepPunten: stukVanStrook(strook, 10), loepAantal: a.lijm.length });
       }
       // DT5, KH5a (MR25): de lijm voor de aanslag komt binnen in de bak, tegen de wand: een wand die hem bedekt, is laag
