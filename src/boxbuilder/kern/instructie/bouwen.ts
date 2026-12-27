@@ -168,6 +168,9 @@ export function skeletBouwen(c: ReceptContext): Beeld[] {
     });
     b.lijm = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: lijmVlak(k) }));
     b.doel = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index }));
+    // KH5a, BC2b (0.9.7, stap C2; V775; HZ2): een liggende plaat die tussen de staande wanden op de bodem komt (de binnenbodem
+    // van de Kraagdoos): de wanden ervoor zijn laag afgesneden, zoals binnen in een bak (MR20); doorzichtig dekten zij de lijm af
+    if (herzien(c.r) && liggend(groep) && !tussen && geplaatst.some((z) => !liggend([z]) && z.max[1] > hp.max[1] + 0.5) && [0, 2].every((i) => hp.min[i]! > hg.min[i]! + 0.5 && hp.max[i]! < hg.max[i]! - 0.5)) b.inBak = true;
     const w = maal(baan.weg, -1);
     b.beweging = { actie: namen, richting: w, afstand: baan.afstand, begin: middenVan(begin), eind: middenVan(groep) };
     // BT6a: de pijl begint aan de voorkant van het actiedeel en heeft een vaste lengte

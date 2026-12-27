@@ -341,7 +341,6 @@
      "delen": {
       "gastheer": ["A"],
       "rest": ["B1", "B2", "C1", "C2"],
-      "geest": ["B2", "C2"],
       "actie": ["binnenbodem"]
      }
     },
@@ -808,24 +807,24 @@
      "soort": "lijmen",
      "zin": "Smeer lijm op de bak, op de plaats van de kraag.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links",
+      "vanBinnen": true
      },
      "delen": {
-      "rest": ["A", "B1", "C1", "B2", "C2", "D1", "E1", "D2", "E2"],
-      "geest": ["B2", "C2", "D2"],
-      "actie": ["binnenbodem"]
+      "rest": ["A", "binnenbodem", "D1", "E1", "D2", "E2"],
+      "actie": ["B1", "C1", "B2", "C2"]
      }
     },
     {
      "id": "7b",
      "soort": "plaatsen",
-     "zin": "Zet de kraag op de bak.",
+     "zin": "Zet de kraag in de bak.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
-      "rest": ["A", "B1", "C1", "B2", "C2"],
-      "gastheer": ["binnenbodem"],
+      "rest": ["A", "binnenbodem"],
+      "gastheer": ["B1", "C1", "B2", "C2"],
       "actie": ["D1", "E1", "D2", "E2"]
      }
     },
@@ -834,11 +833,11 @@
      "soort": "aandrukken",
      "zin": "Druk de kraag aan en laat drogen onder een gewicht.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "rest": ["A", "B1", "C1", "B2", "C2", "binnenbodem"],
-      "geest": ["B2", "C2"],
+      "geest": ["C1"],
       "actie": ["D1", "E1", "D2", "E2"]
      }
     }
@@ -1158,7 +1157,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "a117a5ab67414cec",
+  "hash": "927b251f9e1786b6",
   "stappen": 12,
   "beelden": 65,
   "fouten": []

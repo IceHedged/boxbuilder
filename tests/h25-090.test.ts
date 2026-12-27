@@ -5,6 +5,7 @@
 // docs/0.9.0/schets/, de voorlopige besluiten V240–V250, de stand van 27.10 (MT49) en G25 (de voorvoegsels zijn vrij).
 // De voorbeelden die een beeldmodel of een handleiding nodig hebben, staan in `tests/h25-090.zwaar.test.ts`.
 import { existsSync, readFileSync, statSync } from "node:fs";
+import { OUDE_KAART, oudeKaart } from "./helpers/zonder-herzien";
 import { describe, expect, it } from "vitest";
 import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import { groteStip, pasCameraToe, STIP_LOEP, STIP_LOEP_090 } from "../src/boxbuilder/kern/instructie/camera";
@@ -332,6 +333,16 @@ describe("HT8, VT1 en VT2: het vouwsymbool", () => {
 const modellen = new Map<string, Beeldmodel>();
 function modelVan(naam: string): Beeldmodel {
   let m = modellen.get(naam);
+  // G22 (0.9.7, stap C2, V775): de Kraagdoos staat in HERZIEN; de tests van een kaart zonder `herzien` nemen de Kraagdoos
+  // met de template buiten de lijst
+  if (!m && naam === OUDE_KAART) {
+    m = oudeKaart("kraagdoos", () => {
+      const kaal = nieuwOntwerpVan("kraagdoos", "nl", undefined, "kraagdoos");
+      const o = vulBekleding(kaal, berekenTemplate(kaal));
+      return maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model;
+    });
+    modellen.set(naam, m);
+  }
   if (!m) {
     const kaal = naam === "magneetdoos" || naam === "kraagdoos" ? nieuwOntwerpVan(naam as "magneetdoos", "nl", undefined, naam) : voorbeeld(naam as "leeg", "nl");
     const o = vulBekleding(kaal, berekenTemplate(kaal));
@@ -394,8 +405,8 @@ describe("VT1 (stap E): het vouwsymbool in het beeldmodel en in de tekening", ()
     }
   });
 
-  it("G22: een oude kaart (Kraagdoos) heeft geen vouwsymbool en houdt haar boogpijlen en haar legenda", () => {
-    const m = modelVan("kraagdoos");
+  it("G22: een kaart zonder `herzien` (de Kraagdoos buiten de lijst) heeft geen vouwsymbool en houdt haar boogpijlen en haar legenda", () => {
+    const m = modelVan(OUDE_KAART);
     const beelden = m.stappen.flatMap((s) => s.beelden);
     expect(beelden.filter((b) => b.vouwen !== undefined)).toEqual([]);
     expect(beelden.filter((b) => b.soort === "vouwen" && b.pijlen.some((p) => p.soort === "boog")).length).toBeGreaterThan(0);
@@ -500,7 +511,7 @@ describe("VT2 (stap E): beeldcontrole BC41", () => {
   });
 
   it("G22: op een kaart zonder `herzien` telt BC41 niets, ook niet met een vouwlijn in het model", () => {
-    const m = kopie(modelVan("kraagdoos"));
+    const m = kopie(modelVan(OUDE_KAART));
     m.stappen[0]!.beelden[0]!.vouwen = [{ van: [0, 0, 0], naar: [10, 0, 0], vanaf: [0, 0, 1], hoek: 90, paneel: [5, 5, 0] }];
     expect(bc41(m)).toEqual([]);
   });
@@ -715,7 +726,7 @@ describe("HT1 (stap E): de plaat met een gat onder een vel is één vlak", () =>
 
   it("G22: op een oude kaart blijft de plaat 8 stukken (HT1 geldt alleen met `herzien`)", () => {
     const m = kopie(modelVan("venster"));
-    (m as { template: string }).template = "kraagdoos";
+    (m as { template: string }).template = OUDE_KAART;
     pasCameraToe(m);
     const b = m.stappen.flatMap((s) => s.beelden).find((x) => x.id === "11c")!;
     expect(b.delen.filter((d) => d.blok.code === "KL1" && d.blok.stuk)).toHaveLength(8);
@@ -892,7 +903,7 @@ describe("HT5 (stap E): de tijd rechts naast \"drogen\"", () => {
   });
 
   it("G22: een oude kaart houdt de tekst onder het symbool", () => {
-    const t = tekenInstelling(modelVan("kraagdoos"), teksten("nl"), kader);
+    const t = tekenInstelling(modelVan(OUDE_KAART), teksten("nl"), kader);
     expect(t.herzien).toBeFalsy();
     const [p] = symboolPlaatsen([{ soort: "drogen", tekst: "10 min" }], kader, t);
     expect(p!.naast).toBe(false);
@@ -904,7 +915,7 @@ describe("HT5 (stap E): de tijd rechts naast \"drogen\"", () => {
   it("de legenda: de tijd staat naast het symbool, de uitleg schuift op", () => {
     const svg = legendaPagina(modelVan("magneetdoos"), teksten("nl"), [], "voet");
     expect(svg).toContain('data-tijd="naast"');
-    expect(legendaPagina(modelVan("kraagdoos"), teksten("nl"), [], "voet")).not.toContain('data-tijd="naast"');
+    expect(legendaPagina(modelVan(OUDE_KAART), teksten("nl"), [], "voet")).not.toContain('data-tijd="naast"');
   });
 });
 
@@ -1048,7 +1059,7 @@ describe("HT7 (stap E): de kolom NODIG en de zin over de tafel", () => {
     expect((nl as Record<string, string>)["legenda.tafelZin"]!.startsWith(zin)).toBe(true);
     expect((en as Record<string, string>)["legenda.tafelZin"]).toMatch(/^Grey area: the table\. /);
     expect(legendaPagina(modelVan("magneetdoos"), teksten("nl"), [], "voet")).toContain(">Grijs vlak: de tafel. De kubus linksonder toont");
-    expect(legendaPagina(modelVan("kraagdoos"), teksten("nl"), [], "voet")).toContain(">De tafel; de kubus linksonder toont");
+    expect(legendaPagina(modelVan(OUDE_KAART), teksten("nl"), [], "voet")).toContain(">De tafel; de kubus linksonder toont");
   });
 });
 

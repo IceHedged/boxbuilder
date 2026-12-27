@@ -1,4 +1,5 @@
 // Bouwplan M7: de handleiding van de kraagdoos, geen tekst buiten de pagina.
+import { breedtePt } from "../src/gedeeld/lettertype/maten";
 import { describe, expect, it } from "vitest";
 import { berekenMaten } from "../src/boxbuilder/kern/maten";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
@@ -38,7 +39,9 @@ function tekstKaders(svg: string) {
     const y = num("y");
     const f = num("font-size");
     const vet = attr.includes('font-weight="bold"');
-    const breed = [...inhoud].length * f * (vet ? 0.62 : 0.58);
+    // (0.9.7, stap C2, V775: de breedte van de letter in de PDF, zoals V694, in plaats van de schatting 0,58 × de hoogte per
+    // teken: de Kraagdoos is herzien en haar legenda heeft nu de lange regel "Proef: …", geschat 97 mm, in Libron korter)
+    const breed = breedtePt(inhoud, vet ? "Libron-Bold" : "Libron", f);
     const anker = /text-anchor="(\w+)"/.exec(attr)?.[1] ?? "start";
     const midden = attr.includes('dominant-baseline="central"');
     const gedraaid = attr.includes("rotate(-90");

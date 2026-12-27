@@ -331,12 +331,18 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
       const l = contactVlakken(eind, rest, true);
       return l.length ? l : wandContact(eind, rest.filter((b) => !beweegt.has(b.id)));
     };
-    const contact = strak.length || klepKs || s.verbinding !== "lijm" ? strak : opStrook();
+    // HM7, H4 (0.9.7, stap C2; V776; HZ2): een deel dat tussen vier wanden in de bak komt (de kraag): de lijm komt op de wanden
+    // (de speling van het papier zit ertussen, dus geen contact op 0,1 mm), en de zin zegt "in", niet "op" (de uitleg van de stap)
+    // (alleen een deel met staande wanden: een liggende plaat ligt op haar vlak, ook als zij rondom iets raakt: de middendriehoek van D2)
+    const staand = eind.some((z) => z.max[1] - z.min[1] > Math.min(z.max[0] - z.min[0], z.max[2] - z.min[2]) + 0.5);
+    const wandLijm = herzien(c.r) && s.verbinding === "lijm" && !klepKs && staand ? contactVlakken(eind, rest, false, 1.5).filter((k) => Math.abs(k.normaal[1]) < 0.5) : [];
+    const tussenWanden = new Set(wandLijm.map((k) => k.normaal.map(Math.round).join())).size >= 4;
+    const contact = tussenWanden ? wandLijm : strak.length || klepKs || s.verbinding !== "lijm" ? strak : opStrook();
     // DT5 (blinde lezer J): de aanslag van een deurtje: de maat is wat voor de opening uitsteekt (5), niet de afstand tot
     // de voorrand van de bak
     const deurAanslag = naam === "lid.aanslag" ? opening5(eind, rest.filter((b) => !beweegt.has(b.id))) : undefined;
     // (LO1, V598: de tussenbodem van de ladetoren ligt op zijn mal; de mal geeft de maat)
-    const maten = klepKs || naam === "lid.ladetorenTussenbodem" ? [] : deurAanslag ? [deurAanslag] : aanslagen(eind, rest, contact.map((k) => k.gastheer.blok), c.gekanteld);
+    const maten = klepKs || tussenWanden || naam === "lid.ladetorenTussenbodem" ? [] : deurAanslag ? [deurAanslag] : aanslagen(eind, rest, contact.map((k) => k.gastheer.blok), c.gekanteld);
     const lijm = s.verbinding === "lijm" || s.verbinding === "inzet";
     /** De rug van de scharniersteun (het contactvlak van het actiedeel) op deze blokken. */
     const rugOp = (blokken: Blok3D[]) =>
@@ -365,13 +371,13 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
       const opSteun = s.id.startsWith("magneetvlakPlaatsen.") ? contactVlakken(eind, rest, false, 1).filter((k) => k.normaal[1] > 0.999) : [];
       const lijmOp = opSteun.length ? opSteun : contact;
       const a = uit.voeg({ soort: "lijmen", zin: zin("beeld.lijmOp", {}, { gastheer: gastNaam, actie: naam }), noemt: [gastNaam, naam], delen: [...delenVan(rest, (b) => (lijmOp.some((k) => k.gastheer.blok === b.id) ? "actie" : "rest")), ...delenVan(stuk && herzien(c.r) ? klaarNaast([wachtend, eind], rest) : opzij([...eind, ...wachtend], rest), () => "rest")], symbolen: [{ soort: "lijm" }] });
-      a.lijm = lijmOp.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: opSteun.length ? overlapRechthoek(k.actie.punten, k.gastheer.punten) : k.actie.punten }));
+      a.lijm = lijmOp.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: opSteun.length ? overlapRechthoek(k.actie.punten, k.gastheer.punten) : tussenWanden ? opGastheer(k) : k.actie.punten }));
       a.doel = lijmOp.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index }));
       // K-1: de bovenkant van de steun is 2 mm breed: een loep op een stuk van 6 mm van de eerste lijmstrook
       if (opSteun.length && a.lijm[0]?.punten) a.loepPunten = stukVan(a.lijm[0].punten, 6);
       // DT5, KH5a (MR25): de lijm voor de aanslag komt binnen in de bak, tegen de wand: een wand die hem bedekt, is laag
       // afgesneden, zoals bij een steun
-      if (herzien(c.r) && !strak.length) Object.assign(a, { inBak: true, vanBinnen: true });
+      if (herzien(c.r) && (!strak.length || tussenWanden)) Object.assign(a, { inBak: true, vanBinnen: true });
       // V354 (blinde lezer 0.9.3; SF2): de geleiders van een schuifdeksel komen binnen tegen de wand: de lijm
       // ligt op de binnenkant, dus ook van binnen gezien (eerst zag de lezer de buitenkant van de wand)
       if (s.id.startsWith("geleidersPlaatsen.")) {
@@ -389,7 +395,7 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     const achter = maten.find((m) => m.naam === "achter");
     const b = uit.voeg({
       soort: "plaatsen",
-      zin: klepKs ? zin("beeld.klepPlaats", {}, { actie: naam, wand: klepWand }) : deurAanslag ? zin(s.delen[0]?.startsWith("schotten.") ? "beeld.aanslagPlaatsSchot" : "beeld.aanslagPlaats", { m: g(deurAanslag.waarde), code: eind[0]?.code ?? "" }) : s.verbinding === "inzet" ? (achter ? zin("beeld.inzetAchter", { achter: g(achter.waarde) }, { actie: naam, gastheer: gastNaam }) : zin(flappen.length ? "beeld.inzetFlappen" : "beeld.inzet", flappen.length ? { f: g(SCHOT_FLAP) } : {}, { actie: naam, gastheer: gastNaam })) : voor && achter ? zin("beeld.plaatsVoorAchter", { voor: g(voor.waarde), achter: g(achter.waarde) }, { actie: naam, gastheer: gastNaam }) : voor ? zin("beeld.plaatsVoor", { voor: g(voor.waarde) }, { actie: naam, gastheer: gastNaam }) : achter ? zin("beeld.plaatsAchter", { achter: g(achter.waarde) }, { actie: naam, gastheer: gastNaam }) : zin("beeld.plaats", {}, { actie: naam, gastheer: gastNaam }),
+      zin: klepKs ? zin("beeld.klepPlaats", {}, { actie: naam, wand: klepWand }) : deurAanslag ? zin(s.delen[0]?.startsWith("schotten.") ? "beeld.aanslagPlaatsSchot" : "beeld.aanslagPlaats", { m: g(deurAanslag.waarde), code: eind[0]?.code ?? "" }) : tussenWanden ? zin("beeld.inzet", {}, { actie: naam, gastheer: gastNaam }) : s.verbinding === "inzet" ? (achter ? zin("beeld.inzetAchter", { achter: g(achter.waarde) }, { actie: naam, gastheer: gastNaam }) : zin(flappen.length ? "beeld.inzetFlappen" : "beeld.inzet", flappen.length ? { f: g(SCHOT_FLAP) } : {}, { actie: naam, gastheer: gastNaam })) : voor && achter ? zin("beeld.plaatsVoorAchter", { voor: g(voor.waarde), achter: g(achter.waarde) }, { actie: naam, gastheer: gastNaam }) : voor ? zin("beeld.plaatsVoor", { voor: g(voor.waarde) }, { actie: naam, gastheer: gastNaam }) : achter ? zin("beeld.plaatsAchter", { achter: g(achter.waarde) }, { actie: naam, gastheer: gastNaam }) : zin("beeld.plaats", {}, { actie: naam, gastheer: gastNaam }),
       noemt: [naam, gastNaam],
       delen: [...delenVan(rest, (z) => (contact.some((k) => k.gastheer.blok === z.id) ? "gastheer" : "rest")), ...delenVan(wachtend, () => "rest"), ...delenVan(begin, () => "actie")],
       maten,
@@ -447,7 +453,7 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
       b.lijm = contactVlakken(eind, rest, "alle", 1.5).map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
       if (b.lijm.length) b.symbolen.push({ soort: "lijm" });
     }
-    if (lijm && s.verbinding === "lijm") b.lijm = klepKs ? rugOp(begin) : contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
+    if (lijm && s.verbinding === "lijm") b.lijm = klepKs ? rugOp(begin) : tussenWanden ? [] : contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
     // HM7 c: op zijn plaats, aandrukken, drogen
     // HM7: schuiven zonder lijm (een deksel passen): c. op zijn plaats, zonder aandrukken en drogen
     if (s.verbinding === "schuif") {
@@ -570,6 +576,12 @@ function overlapRechthoek(a: Vec3[], b: Vec3[]): Vec3[] {
   const [x0, x1, z0, z1] = [grens(0, Math.min, Math.max), grens(0, Math.max, Math.min), grens(2, Math.min, Math.max), grens(2, Math.max, Math.min)];
   const y = b[0]![1];
   return [[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]];
+}
+
+/** V776: het lijmvlak op een staande wand: het vlak van het actiedeel, geknipt op het vlak van de gastheer. */
+function opGastheer(k: Contact): Vec3[] {
+  const b = k.gastheer.punten;
+  return k.actie.punten.map((p) => p.map((w, i) => Math.min(Math.max(w, Math.min(...b.map((q) => q[i]!))), Math.max(...b.map((q) => q[i]!)))) as Vec3);
 }
 
 /** Het middelste stuk van `lengte` mm van een liggende strook, langs haar lange zijde. */
