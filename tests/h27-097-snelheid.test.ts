@@ -1,7 +1,8 @@
 // Ronde 0.9.7 "omzetten", stap F, pakket FK: de kern en de tekening sneller (RS4). Werk aan de snelheid verandert geen uitvoer (G15):
 // elke versnelde berekening staat hier naast de gewone formule, en een geheugen geeft na een wijziging geen oud antwoord.
-// - V-FK-1: de plek van een tekst naast haar deel (`teken/meetkunde.ts`, `besteNaast` in `teken/beeld.ts`).
-// - V-FK-2: het zicht op een deel (`raster.ts`, `camera.ts`) en het zijvlak onder een vel (`werkstuk.ts`).
+// - V880: de plek van een tekst naast haar deel (`teken/meetkunde.ts`, `besteNaast` in `teken/beeld.ts`).
+// - V881: het zicht op een deel (`raster.ts`, `camera.ts`) en het zijvlak onder een vel (`werkstuk.ts`).
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { CAMERAS } from "../src/boxbuilder/kern/instructie/camera";
 import type { Beeld } from "../src/boxbuilder/kern/instructie/handeling";
@@ -17,6 +18,7 @@ import { beeldSvg, type BeeldVerslag } from "../src/boxbuilder/teken/beeld";
 import { afstandLijnen, afstandTotLijn, afstandTotRand, bijRand, dichterDan, kruisen, lijnDoorVak, lijnenDichterDan, lijnInVak, omhullingVan, Rooster, type P2, type Vak } from "../src/boxbuilder/teken/meetkunde";
 import { kadersVanStap, tekenInstelling } from "../src/boxbuilder/teken/stapblad";
 import { composities } from "./helpers/composities";
+import * as eens from "./helpers/eens";
 
 /** Een vaste reeks willekeurige getallen (0 … 1). */
 function reeks(zaad: number): () => number {
@@ -46,7 +48,7 @@ function knip(a: P2, e: P2, v: Vak, strikt: boolean): [number, number] | undefin
   return [t0, t1];
 }
 
-describe("V-FK-1: de meetkunde van de labels geeft de uitkomst van de gewone formule (G15)", () => {
+describe("V880: de meetkunde van de labels geeft de uitkomst van de gewone formule (G15)", () => {
   // (de helft van de punten op een raster van 1 mm: lijnen langs een rand, gelijke punten en afstanden precies op de grens)
   const r = reeks(7);
   const punt = (): P2 => (r() < 0.5 ? { x: Math.round(r() * 12), y: Math.round(r() * 12) } : { x: r() * 12, y: r() * 12 });
@@ -106,7 +108,7 @@ const { model } = maakBeeldmodel(o, berekenTemplate(o));
 const beelden = model.stappen.flatMap((s) => s.beelden).filter((b) => !b.fout);
 const kaders = model.stappen.flatMap((s) => kadersVanStap(s));
 
-describe("V-FK-1, V-FK-2: een geheugen geeft na een wijziging geen oud antwoord", () => {
+describe("V880, V881: een geheugen geeft na een wijziging geen oud antwoord", () => {
   /** De plaatsen van alle teksten en lijnen van een beeld, en de tekening zonder haar volgnummer. */
   const teken = (b: Beeld, kader: (typeof kaders)[number]["kader"]): string => {
     const verslag: BeeldVerslag = { teksten: [], hindernissen: [] };
@@ -153,7 +155,7 @@ describe("V-FK-1, V-FK-2: een geheugen geeft na een wijziging geen oud antwoord"
   });
 });
 
-describe("V-FK-2: het zicht op een deel geeft dezelfde uitkomst (G15)", () => {
+describe("V881: het zicht op een deel geeft dezelfde uitkomst (G15)", () => {
   it("een raster van alleen de gevulde vakjes: dezelfde vakjes als het volle raster; een buffer schrijft niet in een eigen lijst", () => {
     let n = 0;
     for (const b of beelden.slice(0, 30)) {
@@ -227,5 +229,63 @@ describe("V-FK-2: het zicht op een deel geeft dezelfde uitkomst (G15)", () => {
       expect([...stukNaden(laag)].sort()).toEqual([...gewoon(laag)].sort());
       expect([...stukNaden(plaat)]).toEqual([...eerst]);
     }
+  });
+});
+
+// LF-1, LF-2 (nakijker van stap F): een te vroege stop in `besteNaast` of een verkeerd overgenomen geest gooit niets om: het beeld
+// is alleen anders. Daarom liggen de plaats van elke tekst en het papier van elk beeld vast (W4: bij een bedoelde wijziging `-u`).
+const kaart = (id: string) => {
+  const ontwerp = composities().find((c) => c.id === id)!.maak();
+  return { id, ontwerp, resultaat: berekenTemplate(ontwerp) };
+};
+const VAST = ["modulair-ladetoren@standaard", "kraagdoos@standaard", "modulair-sierdoos@klein"].map((id) => {
+  const k = kaart(id);
+  return { ...k, model: maakBeeldmodel(k.ontwerp, k.resultaat).model };
+});
+const hash = (x: unknown): string => createHash("sha1").update(JSON.stringify(x, (_, v: unknown) => (typeof v === "number" ? Math.round(v * 1e6) / 1e6 + 0 : v))).digest("hex").slice(0, 10);
+
+describe("V880, V881: wat de versnelde keuze oplevert, ligt vast (G15, W4)", () => {
+  it.each(VAST.flatMap((k) => (["nl", "en"] as const).map((taal) => ({ id: k.id, taal, m: k.model }))))("de plaats van elke tekst (om en om nl en en, W1): $id, $taal", ({ m, taal }) => {
+    const uit = m.stappen.flatMap((s) => kadersVanStap(s)).filter((x, i) => !x.beeld.fout && i % 2 === (taal === "nl" ? 0 : 1)).map(({ beeld, kader }) => {
+      const verslag: BeeldVerslag = { teksten: [], hindernissen: [] };
+      beeldSvg(beeld, { ...tekenInstelling(m, teksten(taal), kader), verslag, alleenPlaats: true });
+      return `${beeld.id} ${hash(verslag.teksten)}`;
+    });
+    expect(uit.length).toBeGreaterThan(10);
+    expect(uit.join("\n")).toMatchSnapshot();
+  });
+
+  it.each(VAST)("het papier en de geesten van elk beeld: $id", ({ model: m }) => {
+    expect(m.stappen.flatMap((s) => s.beelden).map((b) => `${b.id} ${hash([b.camera, b.papier, b.delen.map((d) => [d.blok.id, !!d.geest])])}`).join("\n")).toMatchSnapshot();
+  });
+
+  it("LF-5: twee keer hetzelfde beeldmodel, ook na een andere maat en terug", () => {
+    const k = VAST[1]!;
+    const eerst = hash(k.model);
+    const ontwerp = structuredClone(k.ontwerp);
+    const reken = () => hash(maakBeeldmodel(ontwerp, berekenTemplate(ontwerp)).model);
+    expect(reken()).toBe(eerst);
+    const Li = ontwerp.parameters.Li!;
+    const eigen = Li.waarde;
+    Li.waarde = eigen + 7;
+    expect(reken()).not.toBe(eerst);
+    Li.waarde = eigen;
+    expect(reken()).toBe(eerst);
+  });
+});
+
+describe("V882: het geheugen van de tests (helpers/eens.ts) ziet een gewijzigde uitkomst", () => {
+  it("LF-3: een geleegde Set of Map in de staat: opnieuw gerekend", () => {
+    const { ontwerp, resultaat } = VAST[1]!;
+    const u = eens.maakBeeldmodel(ontwerp, resultaat);
+    expect(eens.maakBeeldmodel(ontwerp, resultaat)).toBe(u);
+    const laatste = u.staat.at(-1)!;
+    const n = [laatste.blokken.size, laatste.materiaal.size];
+    expect(Math.min(...n)).toBeGreaterThan(0);
+    laatste.blokken.clear();
+    const na = eens.maakBeeldmodel(ontwerp, resultaat).staat.at(-1)!;
+    expect([na.blokken.size, na.materiaal.size]).toEqual(n);
+    na.materiaal.clear();
+    expect(eens.maakBeeldmodel(ontwerp, resultaat).staat.at(-1)!.materiaal.size).toBe(n[1]);
   });
 });

@@ -203,7 +203,7 @@ function veelhoekenRekenen(b: Pick<Beeld, "delen" | "papier">): Veelhoek[] {
 }
 
 /**
- * Een veelhoek in de kijkruimte (na de draaiing van de camera). V-FK-2: binnen `metZichtGeheugen` één keer per veelhoek en camera
+ * Een veelhoek in de kijkruimte (na de draaiing van de camera). V881: binnen `metZichtGeheugen` één keer per veelhoek en camera
  * (BC2, BC8, BC38 en BC39 draaien dezelfde veelhoeken van `veelhoekenVan`; de aanroepers lezen alleen).
  */
 export function inCamera(v: Veelhoek, k: Kijk): Veelhoek {
@@ -417,9 +417,9 @@ export interface RasterOpties {
   kader?: { minX: number; minY: number; maxX: number; maxY: number };
   /** SD14 a: alleen deze vakjes (de rest blijft −1). */
   vakken?: Vakken;
-  /** V-FK-2: alleen welke vakjes gevuld zijn (`winnaar` ≥ 0 en `gevuld`), niet welk vlak vooraan ligt: dan is geen diepte nodig. */
+  /** V881: alleen welke vakjes gevuld zijn (`winnaar` ≥ 0 en `gevuld`), niet welk vlak vooraan ligt: dan is geen diepte nodig. */
   alleenGevuld?: boolean;
-  /** V-FK-2: `winnaar` in een buffer die blijft (0 of 1), voor een raster dat zijn functie niet verlaat; standaard een eigen lijst. */
+  /** V881: `winnaar` in een buffer die blijft (0 of 1), voor een raster dat zijn functie niet verlaat; standaard een eigen lijst. */
   werk?: 0 | 1;
 }
 /** De twee buffers van `werk`. */
@@ -984,7 +984,7 @@ function opLijnstuk(a: Vec3, b: Vec3, p: Vec3): boolean {
 function gleufBanden(delen: Beeld["delen"]): Veelhoek[] {
   const uit: Veelhoek[] = [];
   const perId = new Map(delen.map((d) => [d.blok.id, d]));
-  // V-FK-2: de punten en het midden van een blok één keer per aanroep (een plaat hoort bij verscheidene stroken)
+  // V881: de punten en het midden van een blok één keer per aanroep (een plaat hoort bij verscheidene stroken)
   const al = new Map<Blok3D, { punten: Vec3[]; midden: Vec3 }>();
   const van = (blok: Blok3D) => {
     let x = al.get(blok);

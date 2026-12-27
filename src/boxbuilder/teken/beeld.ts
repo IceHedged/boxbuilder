@@ -401,7 +401,7 @@ const ROOSTER = 8;
 
 /**
  * De stukken van een beeld op papier: hun punten, hun omhulling en een rooster erover ("welke stukken liggen bij dit punt?"). RS4
- * (0.9.7, stap F, V-FK-1): één keer per tekening gerekend, voor de lijnproef en voor de plaatsing van de teksten.
+ * (0.9.7, stap F, V880): één keer per tekening gerekend, voor de lijnproef en voor de plaatsing van de teksten.
  */
 interface OpPapier {
   Q: P2[][];
@@ -526,7 +526,7 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
   const karton = new Set(b.delen.filter((d) => d.blok.materiaal === "karton").map((d) => d.blok.id));
   const codeVan = (f: Fragment, sf: Stijl | undefined): string | undefined => sf?.code ?? (sf && !sf.geest && !f.bron.id.startsWith("papier:") && karton.has(f.bron.deel) ? stukCode.get(sleutelVan.get(f.bron.deel)!) : undefined);
   const sleutel = (f: Fragment) => sleutelVan.get(f.bron.deel) ?? f.bron.deel;
-  // wat de plaatsing over elk stuk vraagt, één keer per beeld (V-FK-1): `dekt`: geen geest en niet doorschijnend; `vast`: het deel onder vast papier
+  // wat de plaatsing over elk stuk vraagt, één keer per beeld (V880): `dekt`: geen geest en niet doorschijnend; `vast`: het deel onder vast papier
   const info = frags.map((f) => {
     const sf = st.get(f.bron.id);
     const vast = f.bron.vastOp ? f.bron.vastOp.split("#")[0]! : undefined;
@@ -953,7 +953,7 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
   };
   /**
    * Waar een tekst op dit punt staat: vrij of op het eigen deel, op het papier of op het karton van een ander deel (wat vooraan ligt telt).
-   * RS4 (V-FK-1): hetzelfde als kijken naar de lijst van `bovenAan`, zonder die lijst te maken (dit is de binnenste lus van `besteNaast`).
+   * RS4 (V880): hetzelfde als kijken naar de lijst van `bovenAan`, zonder die lijst te maken (dit is de binnenste lus van `besteNaast`).
    */
   const ondergrond = (x: number, y: number, eigen: string[]): "vrij" | "papier" | "karton" => {
     let uit2: "vrij" | "papier" | "karton" = "vrij";
@@ -1006,7 +1006,7 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
       return Math.sqrt(dx * dx + dy * dy) + d.prijs;
     };
     // de plekken per mm laagste prijs (`min`, zonder toeslag; `nr`: hun eigen volgorde). De plekken op de ringen (r mm van een punt tot de
-    // rand van de tekst) komen er pas bij als hun mm aan de beurt is: van de honderden zijn er meestal maar een paar nodig (V-FK-1)
+    // rand van de tekst) komen er pas bij als hun mm aan de beurt is: van de honderden zijn er meestal maar een paar nodig (V880)
     const perMm: { c: P2; min: number; nr: number }[][] = [];
     const zetIn = (c: P2, nr: number): void => {
       if (c.x - w / 2 < g.x || c.x + w / 2 > g.x + g.b || c.y - TEKST_MIN < g.y || c.y + TEKST_MIN > g.y + g.h) return;
@@ -1039,40 +1039,40 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
       return rest;
     };
     let best: { naast: P2; eind: P2; prijs: number } | undefined;
-    // RS4 (V-FK-1): elke toeslag maakt de prijs hoger, nooit lager. Is een deel van de prijs al ten minste de laagste prijs tot nu toe, dan
+    // RS4 (V880): elke toeslag maakt de prijs hoger, nooit lager. Is een deel van de prijs al ten minste de laagste prijs tot nu toe, dan
     // kan deze plek of deze lijn niet meer winnen en stopt het rekenen. De goedkope toeslagen gaan voor; de uitkomst verandert niet
     const kan = (c: P2, plek: number): boolean => !best || doelen.some((d, j) => plek + kaal(c, d) + punt[j]! < best!.prijs);
     // van goedkoop naar duur (gelijke in hun eigen volgorde): is een plek al duurder dan de beste, dan kan de rest niet meer winnen
     for (let mm = 0, rest = true; (rest || mm < perMm.length) && !(best && mm >= best.prijs); mm++) {
-     rest = haalOp(mm);
-     for (const { c, min } of perMm[mm]?.sort((a, e) => a.min - e.min || a.nr - e.nr) ?? []) {
-      if (best && min >= best.prijs) break;
-      const v = vakVan(c, w, TEKST_MIN);
-      if (nietVrij(v, groep)) continue;
-      const grond = ondergrond(c.x, c.y, eigenSleutels);
-      let plek: number = PRIJS[grond];
-      if (!kan(c, plek)) continue;
-      const hoekOp = (x: number, y: number) => ondergrond(x, y, eigenSleutels) === "karton";
-      if (!plek && (hoekOp(v.x0, v.y0) || hoekOp(v.x1, v.y0) || hoekOp(v.x1, v.y1) || hoekOp(v.x0, v.y1))) plek = PRIJS.hoekOp;
-      if (opLijn(v, LABEL_LUCHT)) plek += PRIJS.krap;
-      if (!kan(c, plek) || opRand(v)) continue;
-      for (let j = 0; j < doelen.length; j++) {
-        const d = doelen[j]!;
-        const prijs0 = plek + kaal(c, d);
-        const grens = best ? best.prijs : Infinity;
-        if (prijs0 + punt[j]! >= grens) continue;
-        const begin = lijnUitVak(v, d.c) ?? d.c;
-        // O-096-96 f: het stuk van de lijn over het karton van een ander deel telt dubbel (LV1 dwars over lade 2)
-        const l = Math.hypot(d.c.x - begin.x, d.c.y - begin.y);
-        const n = Math.ceil(l / 2);
-        // BT12: de korte lijn is te zien; op een ander deel is zij langer: anders leest de tekst als de naam van dat deel (ST1 op MC1)
-        let over = PRIJS.kort * Math.max(0, (grond === "vrij" ? PRIJS.teZien : PRIJS.teZienOp) - l);
-        const toeslag = lijnToeslag(begin, d.c, punt[j]!, prijs0 + over, grens);
-        for (let k = 0; k < n && prijs0 + over + toeslag < grens; k++) if (ondergrond(begin.x + ((d.c.x - begin.x) * (k + 0.5)) / n, begin.y + ((d.c.y - begin.y) * (k + 0.5)) / n, eigenSleutels) === "karton") over += l / n;
-        const prijs = prijs0 + over + toeslag;
-        if (prijs < grens) best = { naast: c, eind: d.c, prijs };
+      rest = haalOp(mm);
+      for (const { c, min } of perMm[mm]?.sort((a, e) => a.min - e.min || a.nr - e.nr) ?? []) {
+        if (best && min >= best.prijs) break;
+        const v = vakVan(c, w, TEKST_MIN);
+        if (nietVrij(v, groep)) continue;
+        const grond = ondergrond(c.x, c.y, eigenSleutels);
+        let plek: number = PRIJS[grond];
+        if (!kan(c, plek)) continue;
+        const hoekOp = (x: number, y: number) => ondergrond(x, y, eigenSleutels) === "karton";
+        if (!plek && (hoekOp(v.x0, v.y0) || hoekOp(v.x1, v.y0) || hoekOp(v.x1, v.y1) || hoekOp(v.x0, v.y1))) plek = PRIJS.hoekOp;
+        if (opLijn(v, LABEL_LUCHT)) plek += PRIJS.krap;
+        if (!kan(c, plek) || opRand(v)) continue;
+        for (let j = 0; j < doelen.length; j++) {
+          const d = doelen[j]!;
+          const prijs0 = plek + kaal(c, d);
+          const grens = best ? best.prijs : Infinity;
+          if (prijs0 + punt[j]! >= grens) continue;
+          const begin = lijnUitVak(v, d.c) ?? d.c;
+          // O-096-96 f: het stuk van de lijn over het karton van een ander deel telt dubbel (LV1 dwars over lade 2)
+          const l = Math.hypot(d.c.x - begin.x, d.c.y - begin.y);
+          const n = Math.ceil(l / 2);
+          // BT12: de korte lijn is te zien; op een ander deel is zij langer: anders leest de tekst als de naam van dat deel (ST1 op MC1)
+          let over = PRIJS.kort * Math.max(0, (grond === "vrij" ? PRIJS.teZien : PRIJS.teZienOp) - l);
+          const toeslag = lijnToeslag(begin, d.c, punt[j]!, prijs0 + over, grens);
+          for (let k = 0; k < n && prijs0 + over + toeslag < grens; k++) if (ondergrond(begin.x + ((d.c.x - begin.x) * (k + 0.5)) / n, begin.y + ((d.c.y - begin.y) * (k + 0.5)) / n, eigenSleutels) === "karton") over += l / n;
+          const prijs = prijs0 + over + toeslag;
+          if (prijs < grens) best = { naast: c, eind: d.c, prijs };
+        }
       }
-     }
     }
     return best;
   };
@@ -1374,7 +1374,7 @@ const ROND: readonly (readonly [number, number])[] = Array.from({ length: 16 }, 
 const RING_H = TEKST_MIN / 2 + 0.3;
 /** De plekken op de ringen om een punt voor een tekst van w bij 2 × RING_H mm: de verschuiving, de lengte `l` van de lijn naar dat punt en hun volgorde `nr`; van kort naar lang. */
 type RingPlek = { x: number; y: number; l: number; nr: number };
-/** V-FK-1: per breedte één keer (dezelfde codes staan in veel beelden); een breedte bepaalt de plekken helemaal, dus het geheugen veroudert niet. */
+/** V880: per breedte één keer (dezelfde codes staan in veel beelden); een breedte bepaalt de plekken helemaal, dus het geheugen veroudert niet. */
 const ringGeheugen = new Map<number, RingPlek[]>();
 function ringVan(w: number): RingPlek[] {
   const h = RING_H;

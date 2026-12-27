@@ -298,7 +298,7 @@ export function maakGeesten(b: Beeld, raster = 90, doorsnede = false): void {
     const alles = maakRasterInKijk(inKijk, { raster, kader, mee: (v) => !v.geest || doel(v), vakken, werk: 1 });
     let totaal = 0;
     const dekt = new Map<string, number>();
-    // V-FK-2: eerst tellen per vlak; de delen komen in `dekt` op de volgorde waarin zij voor het eerst voorkomen, zoals vakje voor vakje
+    // V881: eerst tellen per vlak; de delen komen in `dekt` op de volgorde waarin zij voor het eerst voorkomen, zoals vakje voor vakje
     const isDoel = alles.lijst.map(doel);
     const telW = new Int32Array(alles.lijst.length);
     // SD14 e (0.9.5, stap F): buiten `vakken` ligt in `alleen` niets; dezelfde vakjes, in dezelfde volgorde
@@ -827,7 +827,7 @@ export function pasCameraToe(m: Beeldmodel): void {
       delete b.buitenGroep;
       const raster = b.fijnZicht ? 360 : 90;
       delete b.fijnZicht;
-      // V-FK-2: het beeld met zijn geesten in deze camera, zoals `alsGeestAfdekt` het al rekende (dan niet nog een keer)
+      // V881: het beeld met zijn geesten in deze camera, zoals `alsGeestAfdekt` het al rekende (dan niet nog een keer)
       let klaar: Beeld | undefined;
       if (kies && heeftActie(b)) {
         const alsGeestAfdekt = (k: Kijk) => {

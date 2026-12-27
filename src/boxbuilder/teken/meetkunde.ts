@@ -1,5 +1,5 @@
 // Rekenen met lijnen en vakken op papier, voor de plaatsing van de labels (teken/beeld.ts; HT3, PH-9, V695). RS4 (0.9.7, stap F,
-// V-FK-1): deze functies draaien in de binnenste lus (duizenden plekken per tekst). Zij maken daarom geen lijsten of kleine objecten en
+// V880): deze functies draaien in de binnenste lus (duizenden plekken per tekst). Zij maken daarom geen lijsten of kleine objecten en
 // kijken eerst grof (rechthoeken); de uitkomst is precies die van de gewone formule. Zonder DOM. Maten in mm op papier.
 
 export type P2 = { x: number; y: number };
@@ -153,7 +153,7 @@ export class Rooster {
   private readonly nx: number;
   private readonly ny: number;
   private readonly cel: number;
-  /** Per rechthoek de ronde waarin `inVak` haar het laatst zag (elke rechthoek één keer). */
+  /** Per rechthoek de ronde waarin `eenInVak` haar het laatst zag (elke rechthoek één keer). */
   private readonly gezien: Int32Array;
   private ronde = 0;
   /** De grenzen van elke rechthoek achter elkaar (x0, x1, y0, y1): snel te lezen in `eenInVak`. */

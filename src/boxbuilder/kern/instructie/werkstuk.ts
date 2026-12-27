@@ -220,7 +220,7 @@ function omgekeerd(m: Mat): Mat {
   return [r[0][0], r[0][1], r[0][2], -dot3(r[0], t), r[1][0], r[1][1], r[1][2], -dot3(r[1], t), r[2][0], r[2][1], r[2][2], -dot3(r[2], t)];
 }
 
-/** V-FK-2: de vlakken van een blok, één keer per blok zolang de aanroeper zijn lus over de vellen loopt (de blokken staan dan stil). */
+/** V881: de vlakken van een blok, één keer per blok zolang de aanroeper zijn lus over de vellen loopt (de blokken staan dan stil). */
 function vlakkenInLus(): (b: Blok3D) => Vlak3[] {
   const al = new Map<Blok3D, Vlak3[]>();
   return (b) => {

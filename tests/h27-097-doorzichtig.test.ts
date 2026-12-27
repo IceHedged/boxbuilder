@@ -45,10 +45,11 @@ describe("O-096-96 c, PH-095-17 (V742): beklede wanden houden de kleur van hun p
     expect(op).toBeDefined();
     const lengte = (m: Beeldmodel, x: Beeld): number => [...svgVan(m, x).matchAll(/<path d="([^"]*)"[^>]*data-actie="1"/g)].flatMap((z) => [...z[1]!.matchAll(/M([-\d.]+) ([-\d.]+) L([-\d.]+) ([-\d.]+)/g)]).reduce((n, z) => n + Math.hypot(+z[1]! - +z[3]!, +z[2]! - +z[4]!), 0);
     const met = lengte(toren, b);
-    const oud = b.papier;
-    b.papier = b.papier.filter((p) => !p.opActie);
-    const zonder = lengte(toren, b);
-    b.papier = oud;
+    // (een kopie: het model uit `eens` is gedeeld)
+    const kopie = structuredClone(toren);
+    const kaal = alle(kopie).find((x) => x.id === b.id)!;
+    kaal.papier = kaal.papier.filter((p) => !p.opActie);
+    const zonder = lengte(kopie, kaal);
     expect(met).toBeGreaterThan(0.95 * zonder);
   });
   it("bij binnen bekleden zweeft geen papier boven een laag afgesneden wand", () => {

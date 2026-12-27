@@ -83,7 +83,7 @@ function nadenVan(groep: readonly Blok3D[], uit: Map<string, "binnen" | boolean[
 /**
  * V422 (ronde 0.9.4, stap F; RS2): de vlakken met ten minste één hoek op (bijna, 1e-6) dezelfde plaats als een hoek van
  * het vlak. Een raakvlak en een naad vragen allebei zo'n hoek; de vergelijking daarna blijft dezelfde. De hoeken
- * gesorteerd op één getal, x + 1,618·y + 2,718·z (V-FK-2; eerst alleen op x: bij een raster van stukken liggen honderden hoeken
+ * gesorteerd op één getal, x + 1,618·y + 2,718·z (V881; eerst alleen op x: bij een raster van stukken liggen honderden hoeken
  * op dezelfde x); alleen hoeken waarvan dat getal dicht genoeg bij elkaar ligt, worden vergeleken. (Een plaat met een vrij gat heeft tientallen
  * stukken: elk vlak met elk ander vlak vergelijken kostte seconden per ontwerp.)
  */

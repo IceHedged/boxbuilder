@@ -1,4 +1,4 @@
-// RS3 (0.9.7, stap F): hetzelfde één keer rekenen. `npm test` draait zonder isolatie per bestand (SD16): dit geheugen
+// RS3 (0.9.7, stap F, V882): hetzelfde één keer rekenen. `npm test` draait zonder isolatie per bestand (SD16): dit geheugen
 // blijft per werker staan, ook van het ene testbestand naar het andere. De functies heten zoals in src en geven hetzelfde
 // terug; een test kiest met de import. De sleutel is de hele invoer (ontwerp, resultaat, instellingen) en de lijst HERZIEN
 // (zonder-herzien.ts wijzigt haar), dus een andere invoer rekent altijd opnieuw.
@@ -28,12 +28,14 @@ function volledig(_: string, v: unknown): unknown {
   if (typeof v === "function" || typeof v === "symbol") throw new Error("eens.ts: een functie in de invoer heeft geen sleutel");
   return v;
 }
+/** Voor de afdruk van een uitkomst: ook een Map of Set telt mee (`staat[].blokken`, `staat[].materiaal`); een functie is een vaste tekst. */
+const metLijsten = (_: string, v: unknown): unknown => (v instanceof Map || v instanceof Set ? [...v] : typeof v === "function" ? "\u0000functie" : v);
 const sleutelVan = (x: unknown): string => createHash("sha256").update(JSON.stringify(x, volledig) ?? "").digest("base64");
 
 const geheugen = new Map<string, { uit: unknown; afdruk: string }>();
 /** Zoveel uitkomsten blijven per werker staan; de langst niet gebruikte gaat eruit. */
 const HOOGSTENS = 150;
-const afdrukVan = (x: unknown): string => createHash("sha1").update(JSON.stringify(x)).digest("base64");
+const afdrukVan = (x: unknown): string => createHash("sha1").update(JSON.stringify(x, metLijsten)).digest("base64");
 function eens<T>(soort: string, invoer: readonly unknown[], maak: () => T): T {
   const sleutel = [soort, HERZIEN.join(), ...invoer.map(sleutelVan)].join("|");
   let al = geheugen.get(sleutel);
