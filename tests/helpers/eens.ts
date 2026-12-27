@@ -5,8 +5,8 @@
 // De uitkomst is gedeeld: wijzig haar niet. Een test die haar moet wijzigen, werkt met een kopie of neemt de functie uit src
 // (net als een test die de tijd meet). Is een uitkomst (of iets uit de invoer dat erin zit) toch blijvend gewijzigd, dan ziet
 // `eens` dat aan de afdruk en rekent opnieuw. Een object uit de invoer (een blok van `r`) is in de uitkomst niet altijd
-// hetzelfde object: vergelijk op id. (Gemeten: bevroren of gekopieerde objecten maken src overal een kwart trager, omdat V8
-// dan met meer soorten objecten rekent; daarom de uitkomst zelf.)
+// hetzelfde object: vergelijk op id. (Geprobeerd: de uitkomst bevriezen, of elke
+// vraag een kopie geven. Beide gaven in `npm test` geen duidelijke winst; daarom de uitkomst zelf.)
 import { createHash } from "node:crypto";
 import { HERZIEN } from "../../src/boxbuilder/kern/herzien";
 import type { Taal } from "../../src/i18n";
