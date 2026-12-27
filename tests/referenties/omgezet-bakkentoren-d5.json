@@ -364,7 +364,7 @@
    "soort": "bouw",
    "fase": 1,
    "kop": "Helft A bouwen",
-   "uitleg": "Lijm per helft de korte wand tegen de binnenkant van de lange wand. Met dak: lijm de bodem- en daldriehoek tussen de wanden, met de schuine zijde 0,5 mm terug van de diagonaal. Eerst helft A, dan helft B.",
+   "uitleg": "Lijm per helft de korte wand tegen de binnenkant van de lange wand. Eerst helft A, dan helft B.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -409,7 +409,7 @@
    "soort": "bouw",
    "fase": 1,
    "kop": "Helft B bouwen",
-   "uitleg": "Lijm per helft de korte wand tegen de binnenkant van de lange wand. Met dak: lijm de bodem- en daldriehoek tussen de wanden, met de schuine zijde 0,5 mm terug van de diagonaal. Eerst helft A, dan helft B.",
+   "uitleg": "Lijm per helft de korte wand tegen de binnenkant van de lange wand. Eerst helft A, dan helft B.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -826,7 +826,7 @@
     {
      "id": "10c",
      "soort": "vouwen",
-     "zin": "Vouw de lange wand omhoog tegen de bak en wrijf aan.",
+     "zin": "Vouw de korte wand omhoog tegen de bak en wrijf aan.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -850,7 +850,7 @@
     {
      "id": "10e",
      "soort": "vouwen",
-     "zin": "Vouw de korte wand omhoog tegen de bak en wrijf aan.",
+     "zin": "Vouw de lange wand omhoog tegen de bak en wrijf aan.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -919,7 +919,7 @@
     {
      "id": "11d",
      "soort": "aandrukken",
-     "zin": "Druk de lange wand van vel P6 aan tegen de wand.",
+     "zin": "Druk de korte wand van vel P6 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -941,7 +941,7 @@
     {
      "id": "11f",
      "soort": "aandrukken",
-     "zin": "Druk de korte wand van vel P6 aan tegen de wand.",
+     "zin": "Druk de lange wand van vel P6 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1023,7 +1023,7 @@
     {
      "id": "13b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van G en zet hem tegen de rand van F.",
+     "zin": "Lijm de zijranden van G en zet ze tegen de rand van F.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1035,7 +1035,7 @@
     {
      "id": "13c",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van H en zet hem tegen F en G.",
+     "zin": "Lijm de zijranden van H en zet ze tegen F en G.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1091,7 +1091,7 @@
     {
      "id": "14c",
      "soort": "vouwen",
-     "zin": "Vouw de lange wand omhoog tegen het deksel en wrijf aan.",
+     "zin": "Vouw de korte wand omhoog tegen het deksel en wrijf aan.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1115,7 +1115,7 @@
     {
      "id": "14e",
      "soort": "vouwen",
-     "zin": "Vouw de korte wand omhoog tegen het deksel en wrijf aan.",
+     "zin": "Vouw de lange wand omhoog tegen het deksel en wrijf aan.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1198,7 +1198,7 @@
     {
      "id": "15e",
      "soort": "aandrukken",
-     "zin": "Druk de lange wand van vel P12 aan tegen de wand.",
+     "zin": "Druk de korte wand van vel P12 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts",
       "omgedraaid": true
@@ -1224,7 +1224,7 @@
     {
      "id": "15g",
      "soort": "aandrukken",
-     "zin": "Druk de korte wand van vel P12 aan tegen de wand.",
+     "zin": "Druk de lange wand van vel P12 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts",
       "omgedraaid": true
@@ -1252,7 +1252,7 @@
    "id": "samen.dekselPassen",
    "soort": "samenvoegen",
    "kop": "Deksel passen",
-   "uitleg": "Zet het deksel op de bak. Het moet zonder kracht passen; schuur zo nodig de kraag of de bovenrand.",
+   "uitleg": "Zet het deksel op de toren. Het moet zonder kracht passen; schuur zo nodig de bovenrand.",
    "beelden": [
     {
      "id": "16a",
@@ -1314,7 +1314,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "9b3f1e770ac6e7ec",
+  "hash": "3a4813e74e4e611e",
   "stappen": 17,
   "beelden": 68,
   "fouten": []

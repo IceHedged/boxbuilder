@@ -419,6 +419,9 @@ const vanLadeplank = (c: ReceptContext): boolean => !!c.r.modulair && ((c.stap.o
 
 const HOOFDROL = new Set<Rol>(["bodem", "langeWand", "korteWand", "wand", "plaat", "strook", "klep"]);
 
+/** V879: de codes die de stuklijst "Korte wand …" noemt (C, H, WK; CZ, CZR; MC1 …); tests/h27-097-stap-e.test.ts houdt ze gelijk. */
+export const KORTE_WAND = /^(C|H|WK|CZR?|MC)\d*$/;
+
 /** BR1, BR4: de sleutel van een rol (voor de zin) en het korte label (op het paneel). */
 const rolSleutel = (r: Rol) => `rol.${NAMEN[r] ?? "paneel"}`;
 
@@ -911,6 +914,17 @@ export function bekleden(c: ReceptContext): Beeld[] {
         if (onder && onder.blok.materiaal === "karton" && !onder.blok.volgt && /^[A-Z]{1,3}[0-9]*$/.test(onder.blok.code ?? "")) plaatOnder.set(y.paneel.id, onder.blok.code);
       }
     }
+    // V879 (0.9.7, stap E; BR1, TS1): bij een vierkante bodem zegt de vouwlijn niet welke wand lang heet. De naam komt dan van de plaat
+    // onder het paneel, zoals in "Nodig" (C "Korte wand bak"); de volgorde van de rondes blijft
+    const platenVan = (rl: Rol) => hoofdPanelen.filter((y) => rol.get(y.paneel.id) === rl).flatMap((y) => plaatOnder.get(y.paneel.id) ?? []);
+    const isKort = (code: string) => KORTE_WAND.test(code);
+    // (alleen vierkant: scheelt de lengte van de vouwlijnen, dan ziet de lezer welke wand lang is)
+    const vouwAanBodem = g0.filter((y) => y.ouder === g0.find((z) => !z.ouder)?.paneel.id && /Wand$/.test(rol.get(y.paneel.id) ?? "")).map(lijnLengte);
+    const vierkant = vouwAanBodem.length > 0 && Math.max(...vouwAanBodem) - Math.min(...vouwAanBodem) <= 0.5;
+    const omgewisseld = vierkant && platenVan("langeWand").some(isKort) && platenVan("langeWand").every(isKort) && !platenVan("korteWand").some(isKort);
+    const rolNaam = (rl: Rol): Rol => (!omgewisseld ? rl : rl === "langeWand" ? "korteWand" : rl === "korteWand" ? "langeWand" : rl);
+    const metRolNaam = (z: ReturnType<typeof zin>): ReturnType<typeof zin> =>
+      !omgewisseld || !z.sleutels ? z : { ...z, sleutels: Object.fromEntries(Object.entries(z.sleutels).map(([k, w]) => [k, w === "rol.langeWand" ? "rol.korteWand" : w === "rol.korteWand" ? "rol.langeWand" : w])) };
     // BR1a (O17): een paneel dat al op zijn plaat ligt (zijn stand na het vouwen), heeft geen label
     const opPlaats = (m: Mat, y: Geplaatst) => m.every((w, i) => Math.abs(w - y.gevouwen[i]!) < 1e-6);
     const labelVan = (id: string): Pick<BeeldPapier, "op" | "kaal"> => (hoofdPanelen.length === 1 && hoofdPanelen[0]!.paneel.id === id ? { kaal: true } : plaatOnder.has(id) ? { op: plaatOnder.get(id)! } : {});
@@ -982,7 +996,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
         const punten = pts.map((p) => plus(matPunt(m, lokaal(p)), opties.schuif ?? [0, 0, 0]));
         // VN3 (stap J): het gat van een spiegel ligt in het paneel (het vel blijft één paneel; het gat is uitgesneden)
         const gaten = tot === undefined ? ringen.filter((g) => g.punten.every((q) => binnenVeelhoek(heel, q.x, q.y))).map((g) => g.punten.map((q) => plus(matPunt(m, lokaal(q)), opties.schuif ?? [0, 0, 0]))) : [];
-        return [{ id: `${code}:${y.paneel.id}`, punten, materiaal: mat, ...(gaten.length ? { gaten } : {}), ...(doelVel.length ? { doel: doelVel } : {}), ...(doelEen ? { doelEen: true } : {}), rol: NAMEN[rol.get(y.paneel.id)!] ?? "paneel", ...(opPlaats(m, y) ? { kaal: true } : labelVan(y.paneel.id)), lijmkant: eenheid(matRichting(m, [0, -1, 0])), vouw: vouwRanden(pts, u), ...(breuk ? { breuk } : {}), ...(opties.actie?.(y) ? { actie: true } : {}), ...(opties.lijm ? { lijm: true } : {}) }];
+        return [{ id: `${code}:${y.paneel.id}`, punten, materiaal: mat, ...(gaten.length ? { gaten } : {}), ...(doelVel.length ? { doel: doelVel } : {}), ...(doelEen ? { doelEen: true } : {}), rol: NAMEN[rolNaam(rol.get(y.paneel.id)!)] ?? "paneel", ...(opPlaats(m, y) ? { kaal: true } : labelVan(y.paneel.id)), lijmkant: eenheid(matRichting(m, [0, -1, 0])), vouw: vouwRanden(pts, u), ...(breuk ? { breuk } : {}), ...(opties.actie?.(y) ? { actie: true } : {}), ...(opties.lijm ? { lijm: true } : {}) }];
       });
     // kast, plaat: het vel vóór het knippen is één rechthoek (de hoeken komen er in de knipstap af)
     const heelVel = (sel: (y: Geplaatst) => Mat, opties: { actie?: boolean; lijm?: boolean }): BeeldPapier[] => {
@@ -1175,7 +1189,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
         const breuk = tot !== undefined && voorbij(y.paneel.punten, tot) ? ([op({ x: tot, y: Math.min(...pts.map((q) => q.y)) }), op({ x: tot, y: Math.max(...pts.map((q) => q.y)) })] as [Vec3, Vec3]) : undefined;
         // VN3 (stap J): het gat van een spiegel ook in het vel naast het werkstuk
         const gaten = tot === undefined ? ringen.filter((g) => g.punten.every((q) => binnenVeelhoek(pts, q.x, q.y))).map((g) => g.punten.map((q) => op(q))) : [];
-        return [{ id: `${code}:${y.paneel.id}`, punten: pts.map((p) => op(p)), materiaal: mat, ...(gaten.length ? { gaten } : {}), rol: NAMEN[rol.get(y.paneel.id)!] ?? "paneel", ...labelVan(y.paneel.id), vouw: vouwRanden(pts, u), ...(breuk ? { breuk } : {}), actie: true, lijm: true }];
+        return [{ id: `${code}:${y.paneel.id}`, punten: pts.map((p) => op(p)), materiaal: mat, ...(gaten.length ? { gaten } : {}), rol: NAMEN[rolNaam(rol.get(y.paneel.id)!)] ?? "paneel", ...labelVan(y.paneel.id), vouw: vouwRanden(pts, u), ...(breuk ? { breuk } : {}), actie: true, lijm: true }];
       });
       if (stukkenLadetoren) a.papier.unshift(...klaarD());
     }
@@ -1420,7 +1434,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
       const hoofdRol = hoekstukje ? "flap" : rollen[0]!;
       // BC11, BR7: zou de zin gelijk zijn aan een eerdere zin van dit vel, dan noemt hij de wand waaraan de omslag of
       // flap vastzit; is ook die gelijk, dan de lange of de korte zijden (de lengte van de vouwlijn)
-      const gelijk = (z: ReturnType<typeof zin>) => uit.lijst.slice(eerste).some((x) => JSON.stringify(x.zin) === JSON.stringify(z));
+      const gelijk = (z: ReturnType<typeof zin>) => uit.lijst.slice(eerste).some((x) => JSON.stringify(x.zin) === JSON.stringify(metRolNaam(z)));
       let zinR = zinVan(soort, hoofdRol, k, max, naam, u, code, wandNr(hier, g0, rol, losHoekje, strookMetLade, c.t));
       const ring = zinR.sleutel === "beeld.strookWandN" ? ringWand(hier[0]!) : undefined;
       if (ring) zinR = zin("beeld.strookWandN", { n: ring });
@@ -1593,7 +1607,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
         const plaat = [...kartonD].filter((z) => z.max[1]! - z.min[1]! < Math.min(z.max[0]! - z.min[0]!, z.max[2]! - z.min[2]!)).sort((p0, q0) => af(p0) - af(q0))[0];
         if (plaat) zinR = zin("beeld.bodemOmRand", { plaat: plaat.code || naamOpTekening(c.alle, plaat.id) });
       }
-      const b = uit.voeg({ soort: soort === "binnen" ? "aandrukken" : "vouwen", zin: zinR, noemt: [naam, rolSleutel(hoofdRol)], delen: doelDelen() });
+      const b = uit.voeg({ soort: soort === "binnen" ? "aandrukken" : "vouwen", zin: metRolNaam(zinR), noemt: [naam, rolSleutel(rolNaam(hoofdRol))], delen: doelDelen() });
       // O5-1, V406 (herstel na de controle van stap F, MT53, BC2c): het buitenvel van de bak van een doos met een lade met
       // de nieuwe keuzes van 0.9.5 (frontplaat, ruimte, LK1, LN1): elk vouwbeeld kiest de camera waarin de wand te zien
       // is als de geest afdekt (`kiesZicht`, zoals V312). De oude ontwerpen houden hun beelden (G22; BEKEND_094).

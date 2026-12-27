@@ -22,7 +22,7 @@ describe("14.2, SU2: sluiting in vijf handelingen, maten uit r.sluiting", () => 
     const { r, model, fouten } = maak(id);
     expect(fouten).toEqual([]);
     const s = model.stappen.find((x) => x.id.includes("sluiting"))!;
-    expect(s.beelden.filter((b) => !b.vanAchter).map((b) => b.zin.sleutel)).toEqual([id === "bakkentoren" ? "beeld.snedenPlaatsHoog" : "beeld.snedenPlaats", "beeld.lusDoor", "beeld.lusVast", "beeld.lipjePen", "beeld.sluitProef"]);
+    expect(s.beelden.filter((b) => !b.vanAchter).map((b) => b.zin.sleutel)).toEqual([id === "bakkentoren" ? "beeld.snedenPlaatsHelft" : "beeld.snedenPlaats", "beeld.lusDoor", "beeld.lusVast", id === "bakkentoren" ? "beeld.lipjePenHelft" : "beeld.lipjePen", "beeld.sluitProef"]);
     // a. sneden als lijnen, met de afstand van de sneden en de lengte van een snede
     expect(s.beelden[0]!.richtlijnen.length).toBe(2 * r.sluiting!.posities.length);
     // O-096-44 (0.9.7, stap C1; V663): de lengte van een snede is de lusbreedte + 1 (S5); de test nam de breedte van het band
@@ -112,7 +112,7 @@ describe("SU2e (plan 0.8.1, P7, blinde lezer ronde 3): band en lipje komen haaks
     };
     const band = s.beelden.find((b) => b.zin.sleutel === "beeld.lusDoor")!;
     expect(Math.abs(band.beweging!.richting[dun(r.sluiting!.lusOp)]!)).toBe(1);
-    const lip = s.beelden.find((b) => b.zin.sleutel === "beeld.lipjePen")!;
+    const lip = s.beelden.find((b) => b.zin.sleutel.startsWith("beeld.lipjePen"))!;
     expect(Math.abs(lip.beweging!.richting[dun(r.sluiting!.penAan)]!)).toBe(1);
   });
   it("bakkentoren: de band begint 15 mm voor zijn plaats, niet boven de toren", () => {
@@ -127,7 +127,7 @@ describe("SU2f (plan 0.8.1, P7, blinde lezer ronde 3): proef met eigen camera, m
   it.each(["chitsu", "o4", "bakkentoren"] as const)("%s", (id) => {
     const { model } = maak(id);
     const s = model.stappen.find((x) => x.id.includes("sluiting"))!;
-    const sneden = s.beelden.find((b) => b.zin.sleutel === (id === "bakkentoren" ? "beeld.snedenPlaatsHoog" : "beeld.snedenPlaats"))!;
+    const sneden = s.beelden.find((b) => b.zin.sleutel === (id === "bakkentoren" ? "beeld.snedenPlaatsHelft" : "beeld.snedenPlaats"))!;
     expect(sneden.symbolen.map((x) => x.soort)).toContain("meetNa");
     const proef = s.beelden.filter((b) => b.zin.sleutel === "beeld.sluitProef");
     // één beeld: de sluiting is in de eigen camera te zien, geen beeld van achter
@@ -148,10 +148,11 @@ describe("SU2g, SU3c, SU3d, SH3h (plan 0.8.1, P7, blinde lezer ronde 4): sneden,
     }
     return perGeval.get(sleutel)!;
   };
-  it("SU2g: twee lussen: het beeld van de sneden heeft het symbool herhaal '× 2'", () => {
+  it("SU2g (V877, 0.9.7): twee lussen: de zin telt alle vier de sneden; geen symbool '× 2' dat er acht vraagt", () => {
     for (const id of ["o4", "chitsu", "bakkentoren"] as const) {
-      const b = stappen(id, false).find((x) => x.zin.sleutel === (id === "bakkentoren" ? "beeld.snedenPlaatsHoog" : "beeld.snedenPlaats"))!;
-      expect(b.symbolen.find((x) => x.soort === "herhaal")?.tekst, id).toBe("× 2");
+      const b = stappen(id, false).find((x) => x.zin.sleutel === (id === "bakkentoren" ? "beeld.snedenPlaatsHelft" : "beeld.snedenPlaats"))!;
+      expect(b.zin.waarden!.n, id).toBe(4);
+      expect(b.symbolen.filter((x) => x.soort === "herhaal"), id).toEqual([]);
     }
   });
   it("SU3c: de lengte van de snede van het lusje is de hoofdmaat; de loep staat op de snede", () => {

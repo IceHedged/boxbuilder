@@ -1953,7 +1953,7 @@
    "soort": "sluiting",
    "fase": 5,
    "kop": "Sluiting over de naad",
-   "uitleg": "Ná de buitenbekleding en vóór de binnenbekleding. Proefvouw eerst om de echte inhoud; markeer dan de klepkant en de lus.",
+   "uitleg": "Ná de buitenbekleding en vóór de binnenbekleding. Houd de rompen dicht tegen elkaar en teken eerst de plaats van elke lus en pen af.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -2847,7 +2847,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "818dc9e7363da3d6",
+  "hash": "e384d68c00e755da",
   "stappen": 30,
   "beelden": 138,
   "fouten": []

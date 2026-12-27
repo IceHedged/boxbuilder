@@ -822,7 +822,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Kast buiten bekleden",
-   "uitleg": "Lijm de platen op het linnen in één stuk, met de spleet g ertussen. Vouw de omslag van 15 mm rondom om. Looprichting evenwijdig aan de scharnieren.",
+   "uitleg": "Lijm de platen op het linnen in één stuk, met een spleet ertussen. Vouw de omslag van 15 mm rondom om. Looprichting evenwijdig aan de scharnieren.",
    "drogen": "Laat 24 uur drogen onder gewicht.",
    "beelden": [
     {
@@ -888,7 +888,7 @@
    "soort": "scharnieren",
    "fase": 4,
    "kop": "Kast: binnenscharnieren",
-   "uitleg": "Lijm over elke spleet een binnenscharnier van linnen (15 mm op elke plaat), ná de buitenbekleding en vóór de binnenbekleding.",
+   "uitleg": "Lijm over elke spleet een binnenscharnier van linnen (10 mm op elke plaat), ná de buitenbekleding en vóór de binnenbekleding.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -974,7 +974,7 @@
    "soort": "bekleed",
    "fase": 6,
    "kop": "Kast binnen bekleden",
-   "uitleg": "Bekleed elke plaat aan de binnenkant, 2 mm kleiner rondom. Over elk scharnier een binnenscharnier van linnen, g + 2 × 15 breed.",
+   "uitleg": "Bekleed de binnenkant met één vel over alle platen, 2 mm van de buitenrand. Druk het papier in elke spleet.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -1040,7 +1040,7 @@
    "id": "samen.bakOpKast",
    "soort": "samenvoegen",
    "kop": "Bak op de kast",
-   "uitleg": "Lijm de beklede bak op K1, tegen de rug, met de uitsteek uk aan de voorkant en de zijkanten.",
+   "uitleg": "Lijm de beklede bak op K1, tegen de rug. K1 steekt aan de voorkant en de zijkanten uit.",
    "drogen": "Laat 24 uur drogen onder gewicht.",
    "beelden": [
     {

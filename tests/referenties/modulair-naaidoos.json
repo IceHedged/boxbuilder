@@ -569,7 +569,7 @@
    "soort": "bekleed",
    "fase": 6,
    "kop": "Bak binnen bekleden",
-   "uitleg": "Bekleed de binnenkant van de bak. De schotten komen daarna, op de beklede bodem.",
+   "uitleg": "Bekleed de binnenkant van de bak. Het schot komt daarna, op de beklede bodem.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -645,8 +645,8 @@
    "id": "schotten.bak.buiten:schotten",
    "soort": "bekleed",
    "fase": 3,
-   "kop": "Schotten (bak) buiten bekleden",
-   "uitleg": "Bekleed elk schot met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden. Bij methode kruis: daarna de inkeping door papier en karton snijden.",
+   "kop": "Schot (bak) buiten bekleden",
+   "uitleg": "Bekleed het schot met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -699,14 +699,14 @@
    "nummer": 6,
    "id": "samen.schottenPlaatsen.bak",
    "soort": "samenvoegen",
-   "kop": "Schotten in de bak plaatsen",
-   "uitleg": "Lijm eerst de doorlopende schotten, dan de korte schotten. De flappen van 8 mm komen op de wanden. Controleer de vakmaten in het diagram.",
+   "kop": "Schot in de bak plaatsen",
+   "uitleg": "Lijm het schot op zijn plaats. De flappen van 8 mm komen op de wanden. Controleer de vakmaten in het diagram.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "6a",
      "soort": "plaatsen",
-     "zin": "Zet de schotten in de bak; lijm de flappen (8 mm) op de wanden.",
+     "zin": "Zet het schot in de bak; lijm de flappen (8 mm) op de wanden.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -718,7 +718,7 @@
     {
      "id": "6b",
      "soort": "aandrukken",
-     "zin": "Druk de schotten aan en laat drogen onder een gewicht.",
+     "zin": "Druk het schot aan en laat drogen onder een gewicht.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1105,7 +1105,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Kast buiten bekleden",
-   "uitleg": "Lijm de platen op het linnen in één stuk, met de spleet g ertussen. Vouw de omslag van 15 mm rondom om. Looprichting evenwijdig aan de scharnieren.",
+   "uitleg": "Lijm de platen op het linnen in één stuk, met een spleet ertussen. Vouw de omslag van 15 mm rondom om. Looprichting evenwijdig aan de scharnieren.",
    "drogen": "Laat 24 uur drogen onder gewicht.",
    "beelden": [
     {
@@ -1171,7 +1171,7 @@
    "soort": "scharnieren",
    "fase": 4,
    "kop": "Kast: binnenscharnieren",
-   "uitleg": "Lijm over elke spleet een binnenscharnier van linnen (15 mm op elke plaat), ná de buitenbekleding en vóór de binnenbekleding.",
+   "uitleg": "Lijm over elke spleet een binnenscharnier van linnen (10 mm op elke plaat), ná de buitenbekleding en vóór de binnenbekleding.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -1232,7 +1232,7 @@
    "soort": "bekleed",
    "fase": 6,
    "kop": "Kast binnen bekleden",
-   "uitleg": "Bekleed elke plaat aan de binnenkant, 2 mm kleiner rondom. Over elk scharnier een binnenscharnier van linnen, g + 2 × 15 breed.",
+   "uitleg": "Bekleed de binnenkant met één vel over alle platen, 2 mm van de buitenrand. Druk het papier in elke spleet.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -1298,7 +1298,7 @@
    "id": "samen.bakOpKast",
    "soort": "samenvoegen",
    "kop": "Bak op de kast",
-   "uitleg": "Lijm de beklede bak op K1, tegen de rug, met de uitsteek uk aan de voorkant en de zijkanten.",
+   "uitleg": "Lijm de beklede bak op K1, tegen de rug. K1 steekt aan de voorkant en de zijkanten uit.",
    "drogen": "Laat 24 uur drogen onder gewicht.",
    "beelden": [
     {
@@ -1432,7 +1432,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "81646a0eda8594b1",
+  "hash": "4a7eec93a6d46661",
   "stappen": 18,
   "beelden": 73,
   "fouten": []

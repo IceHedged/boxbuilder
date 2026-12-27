@@ -1506,8 +1506,8 @@
    "id": "schotten.0.0.1.buiten:schotten.lade2",
    "soort": "bekleed",
    "fase": 3,
-   "kop": "Schotten (lade 2) buiten bekleden",
-   "uitleg": "Bekleed elk schot met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden. Bij methode kruis: daarna de inkeping door papier en karton snijden.",
+   "kop": "Schot (lade 2) buiten bekleden",
+   "uitleg": "Bekleed het schot met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -1560,14 +1560,14 @@
    "nummer": 19,
    "id": "samen.schottenPlaatsen.0.0.1",
    "soort": "samenvoegen",
-   "kop": "Schotten in lade 2 plaatsen",
-   "uitleg": "Lijm eerst de doorlopende schotten, dan de korte schotten. De flappen van 8 mm komen op de wanden. Controleer de vakmaten in het diagram.",
+   "kop": "Schot in lade 2 plaatsen",
+   "uitleg": "Lijm het schot op zijn plaats. De flappen van 8 mm komen op de wanden. Controleer de vakmaten in het diagram.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "19a",
      "soort": "plaatsen",
-     "zin": "Zet de schotten in de lade, 67,5 mm van de wand; lijm de flappen vast.",
+     "zin": "Zet het schot in de lade, 67,5 mm van de wand; lijm de flappen vast.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1579,7 +1579,7 @@
     {
      "id": "19b",
      "soort": "aandrukken",
-     "zin": "Druk de schotten aan en laat drogen onder een gewicht.",
+     "zin": "Druk het schot aan en laat drogen onder een gewicht.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2144,7 +2144,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "5a8a30427428751f",
+  "hash": "25e816a3279b05d9",
   "stappen": 29,
   "beelden": 117,
   "fouten": []

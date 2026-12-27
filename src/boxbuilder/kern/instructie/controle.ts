@@ -31,6 +31,8 @@ export interface ControleContext {
   tekst: (t: Tekst) => string;
   /** HS7, V128 (bouwplan 0.8.7): de tekst in het Engels, voor BC22. */
   tekstEn?: (t: Tekst) => string;
+  /** BC12, V870 (0.9.7, stap E): de Nederlandse zin, als `tekst` een andere taal geeft. */
+  tekstNl?: (t: Tekst) => string;
   /** BR3, BC14: de vlaktypen met een recept. */
   recepten: ReadonlySet<string>;
   /** TS4: alle sleutels uit nl.json. */
@@ -400,7 +402,7 @@ export function interneNamen(t: string, sleutels?: ReadonlySet<string>): string[
 }
 
 /** BC12, TS3, TS4: de zin noemt elk actiedeel en elke maat; geen interne naam in zin of kop. */
-export function bc12(m: Beeldmodel, ctx: Pick<ControleContext, "tekst" | "sleutels" | "r">): string[] {
+export function bc12(m: Beeldmodel, ctx: Pick<ControleContext, "tekst" | "tekstNl" | "sleutels" | "r">): string[] {
   const uit: string[] = [];
   const codes = new Set(ctx.r.karton.map((d) => d.code));
   for (const s of m.stappen) {
@@ -412,17 +414,21 @@ export function bc12(m: Beeldmodel, ctx: Pick<ControleContext, "tekst" | "sleute
       for (const x of interneNamen(z, ctx.sleutels)) uit.push(`${fmt(b)}: interne naam "${x}"`);
       // W10 (STOP 2): een plaatshouder die niet is ingevuld ("{rol}")
       for (const x of z.match(/\{\w+\}/g) ?? []) uit.push(`${fmt(b)}: plaatshouder ${x} niet ingevuld`);
-      const klein = z.toLowerCase();
+      // V870 (0.9.7, stap E): of de zin elk deel en elke maat noemt, toetst BC12 op de Nederlandse zin, in elke taal gelijk: de maat
+      // staat hier met een komma. Met de Engelse zin ("8.1 mm") was elke handleiding in de Engelse app rood
+      const tekstNl = ctx.tekstNl ?? ctx.tekst;
+      const zn = tekstNl(b.zin);
+      const klein = zn.toLowerCase();
       // een naam in `noemt` mag een sleutel zijn ("lid.bak" → "de bak")
-      const genoemd = (b.noemt ?? []).some((n) => klein.includes(n.toLowerCase()) || klein.includes(ctx.tekst({ sleutel: n }).toLowerCase()));
-      const noemt = (w: string) => z.includes(w) || genoemd;
+      const genoemd = (b.noemt ?? []).some((n) => klein.includes(n.toLowerCase()) || klein.includes(tekstNl({ sleutel: n }).toLowerCase()));
+      const noemt = (w: string) => zn.includes(w) || genoemd;
       const actie = [...new Set(b.delen.filter((d) => d.rol === "actie" && codes.has(d.blok.code)).map((d) => d.blok.code))];
       const mist = actie.filter((c) => !noemt(c));
       if (actie.length && mist.length === actie.length && !genoemd) uit.push(`${fmt(b)}: zin noemt ${mist.join(", ")} niet`);
       for (const maat of b.maten) {
         if (maat.tegen) continue;
         const g = String(Math.round((maat.getoond ?? maat.waarde) * 10) / 10).replace(".", ",");
-        if (!z.includes(g) && !nodig.includes(g) && !z.includes(maat.naam)) uit.push(`${fmt(b)}: maat ${maat.naam} (${g}) niet in de zin`);
+        if (!zn.includes(g) && !nodig.includes(g) && !zn.includes(maat.naam)) uit.push(`${fmt(b)}: maat ${maat.naam} (${g}) niet in de zin`);
       }
     }
   }

@@ -769,7 +769,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Kast buiten bekleden",
-   "uitleg": "Lijm de platen op het linnen in één stuk, met de spleet g ertussen. Vouw de omslag van 15 mm rondom om. Looprichting evenwijdig aan de scharnieren.",
+   "uitleg": "Lijm de platen op het linnen in één stuk, met een spleet ertussen. Vouw de omslag van 15 mm rondom om. Looprichting evenwijdig aan de scharnieren.",
    "drogen": "Laat 24 uur drogen onder gewicht.",
    "beelden": [
     {
@@ -835,7 +835,7 @@
    "soort": "scharnieren",
    "fase": 4,
    "kop": "Kast: binnenscharnieren",
-   "uitleg": "Lijm over elke spleet een binnenscharnier van linnen (15 mm op elke plaat), ná de buitenbekleding en vóór de binnenbekleding.",
+   "uitleg": "Lijm over elke spleet een binnenscharnier van linnen (10 mm op elke plaat), ná de buitenbekleding en vóór de binnenbekleding.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {

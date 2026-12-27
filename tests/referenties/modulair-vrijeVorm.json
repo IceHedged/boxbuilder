@@ -715,7 +715,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Schotten (bak) buiten bekleden",
-   "uitleg": "Bekleed elk schot met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden. Bij methode kruis: daarna de inkeping door papier en karton snijden.",
+   "uitleg": "Bekleed elk schot met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -1252,7 +1252,7 @@
     {
      "id": "14b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van G en zet hem tegen de rand van F.",
+     "zin": "Lijm de zijranden van G en zet ze tegen de rand van F.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1264,7 +1264,7 @@
     {
      "id": "14c",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van H en zet hem tegen F en G.",
+     "zin": "Lijm de zijranden van H en zet ze tegen F en G.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1520,7 +1520,7 @@
    "id": "samen.dekselPassen",
    "soort": "samenvoegen",
    "kop": "Deksel passen",
-   "uitleg": "Zet het deksel op de bak. Het moet zonder kracht passen; schuur zo nodig de kraag of de bovenrand.",
+   "uitleg": "Zet het deksel op de bak. Het moet zonder kracht passen; schuur zo nodig de bovenrand.",
    "beelden": [
     {
      "id": "18a",
@@ -1538,7 +1538,7 @@
     {
      "id": "18b",
      "soort": "schuiven",
-     "zin": "Controleer of het deksel past: hij schuift zonder kracht op de bak en eraf.",
+     "zin": "Controleer of het deksel zonder kracht op de bak schuift, en er weer af.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1582,7 +1582,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "08740afcc72c2386",
+  "hash": "44c555800988be97",
   "stappen": 19,
   "beelden": 80,
   "fouten": []

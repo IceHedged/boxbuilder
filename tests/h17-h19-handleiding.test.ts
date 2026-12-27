@@ -42,9 +42,9 @@ describe("H17.5: bouwvolgorde bakkentoren", () => {
 
   it("bakken verlijmen per laag, onder naar boven, met de helft en de hoogte", () => {
     const t = pagina("bakkentoren", "Bakken verlijmen");
-    expect(t).toContain("Laag 1: helft A, onderkant op 3 mm");
-    expect(t).toContain("Laag 2: helft B, onderkant op 34 mm");
-    expect(t.indexOf("Laag 1")).toBeLessThan(t.indexOf("Laag 5"));
+    expect(t).toContain("Bak 1: helft A, onderkant op 3 mm");
+    expect(t).toContain("Bak 2: helft B, onderkant op 34 mm");
+    expect(t.indexOf("Bak 1")).toBeLessThan(t.indexOf("Bak 5"));
   });
 });
 

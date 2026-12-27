@@ -201,6 +201,8 @@ function dragerZin(c: ReceptContext, dragers: string[]): { zin: string; lid: str
   }));
   const [soort] = [...soorten];
   if (soorten.size !== 1 || soort === "steunen") return { zin: "beeld.dekLijm", lid: "lid.steun" };
+  // HS7, V865 (0.9.7, stap E): één dragend schot (zijn stukken tellen als één): "de bovenkant van het schot"
+  if (soort === "schotten" && new Set(dragers.map((id) => c.r.blokken.find((x) => x.id === id)?.stuk ?? id.replace(/-g\d+$/, ""))).size === 1) return { zin: "beeld.dekLijmSchot", lid: "lid.schot" };
   return soort === "richels" ? { zin: "beeld.dekLijmRichels", lid: "lid.richels" } : { zin: "beeld.dekLijmSchotten", lid: "lid.schotten" };
 }
 

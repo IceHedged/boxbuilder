@@ -651,7 +651,7 @@
     {
      "id": "7b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van G en zet hem tegen de rand van F.",
+     "zin": "Lijm de zijranden van G en zet ze tegen de rand van F.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -663,7 +663,7 @@
     {
      "id": "7c",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van H en zet hem tegen F en G.",
+     "zin": "Lijm de zijranden van H en zet ze tegen F en G.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1082,7 +1082,7 @@
    "id": "samen.dekselPassen",
    "soort": "samenvoegen",
    "kop": "Deksel passen",
-   "uitleg": "Zet het deksel op de bak. Het moet zonder kracht passen; schuur zo nodig de kraag of de bovenrand.",
+   "uitleg": "Zet het deksel op de bak. Het moet zonder kracht passen; schuur zo nodig de bovenrand.",
    "beelden": [
     {
      "id": "14a",
@@ -1100,7 +1100,7 @@
     {
      "id": "14b",
      "soort": "schuiven",
-     "zin": "Controleer of het deksel past: hij schuift zonder kracht op de bak en eraf.",
+     "zin": "Controleer of het deksel zonder kracht op de bak schuift, en er weer af.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1144,7 +1144,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "07dce8202d346869",
+  "hash": "09f6b9f222fff276",
   "stappen": 15,
   "beelden": 62,
   "fouten": []

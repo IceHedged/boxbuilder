@@ -172,3 +172,13 @@ test("V833 (O-096-13): het venster in de klep van een zwenkbak is met het gereed
   }
   expect(gelukt).toBe(true);
 });
+
+test("O-097-44 (0.9.7, stap E): de vensters Eigen modules en Open en dicht liggen bij het openen naast elkaar", async ({ page }) => {
+  await open(page, "bak-klep");
+  await toonVenster(page, "Eigen modules");
+  await openDicht(page);
+  const vak = async (naam: string) => (await page.getByRole("dialog", { name: naam, exact: true }).boundingBox())!;
+  const [modules, dicht, eigenschappen] = [await vak("Eigen modules"), await vak("Open en dicht"), await vak("Eigenschappen")];
+  expect(modules.x).toBeGreaterThanOrEqual(dicht.x + dicht.width);
+  expect(modules.x + modules.width).toBeLessThanOrEqual(eigenschappen.x);
+});

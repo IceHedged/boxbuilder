@@ -1089,7 +1089,8 @@ function lagenVerlijmen(c: ReceptContext, uit: Beelden, actieIds: Set<string>, z
     const naar = maal(baan.weg, -1);
     // H17.5: de bak zit met speling in zijn helft; het lijmvlak is de wand of bodem die hij (bijna) raakt
     const contact = contactVlakken(eind, rest, false, 1.5);
-    const helft = `helft ${laag.helft}`;
+    // HS7, V864 (0.9.7, stap E): de naam van de helft als sleutel, zodat het Engels "half A" zegt (was "into helft A")
+    const helft = `lid.helft${laag.helft}`;
     // BC10: de bakken die nog komen, staan als stapel naast het werkstuk (rechts, 20 mm vrij)
     const wachtend = stapelNaast([...rest, ...begin], lagen.filter((x) => x.y0 > laag.y0).map((x) => open.filter((z) => actieIds.has(z.id) && vanLaag(x.i, z.id))));
     // HM4e (plan 0.8.1, P8): een bak die niet op de tafel staat, hangt aan de wanden van zijn helft. De zin en een
@@ -1103,7 +1104,7 @@ function lagenVerlijmen(c: ReceptContext, uit: Beelden, actieIds: Set<string>, z
     const hoog = rust ? 0 : Math.round((onder - tafel) * 10) / 10;
     const b = uit.voeg({
       soort: "plaatsen",
-      zin: hoog > 0.5 ? zin(buig ? "beeld.laagInHoogPen" : "beeld.laagInHoog", { n: laag.i, helft, h: g(hoog) }) : zin(buig ? "beeld.laagInPen" : "beeld.laagIn", { n: laag.i, helft }),
+      zin: hoog > 0.5 ? zin(buig ? "beeld.laagInHoogPen" : "beeld.laagInHoog", { n: laag.i, h: g(hoog) }, { helft }) : zin(buig ? "beeld.laagInPen" : "beeld.laagIn", { n: laag.i }, { helft }),
       noemt: [helft],
       delen: [...delenVan(rest, (z) => (contact.some((k) => k.gastheer.blok === z.id) ? "gastheer" : "rest")), ...delenVan(wachtend, () => "rest"), ...delenVan(begin, () => "actie")],
       symbolen: [{ soort: "lijm" }],

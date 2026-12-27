@@ -338,12 +338,19 @@ function schottenPerSegment(
     const exemplaren = [...x.exemplaren.values()].map((e) => e.index).sort((a, b) => a - b);
     const gastheerDef = delen.find((d) => d.id === gastheer)!;
     const aantalGastheer = kandidaten.filter((k) => k.id === gastheer).length;
+    // (de stukken van een schot met een opening of een gat tellen als één schot)
+    const schotVan = new Map(schotten.map((b) => [b.id, stukVan(b) ?? b.id] as const));
+    const eenSchot = [...x.exemplaren.values()].every((e) => new Set(e.ids.map((i) => schotVan.get(i))).size === 1);
+    // V872: kop, naam en uitleg ook in het enkelvoud
+    const een = eenSchot ? "Een" : "";
     delen.splice(delen.indexOf(gastheerDef) + 1, 0, {
       id,
       soort: "schotten",
       bij: (b) => leden.has(b.id),
       exemplaar: (b) => leden.get(b.id) ?? "1",
-      naam: cel ? `onderdeel.schottenInVak${cel.vak}` : `onderdeel.schottenVan.${gastheer}`,
+      naam: cel ? `onderdeel.${eenSchot ? "schot" : "schotten"}InVak${cel.vak}` : `onderdeel.${eenSchot ? "schot" : "schotten"}Van.${gastheer}`,
+      // HS7, V865 (0.9.7, stap E): staat er in elk exemplaar één schot, dan zegt de zin "het schot" (was "de schotten")
+      ...(eenSchot ? { lid: "lid.schot" } : {}),
       gastheer: { id: gastheer, exemplaren },
     });
     for (const s of schotten) if (leden.has(s.id)) vanBlok.set(s.id, id);
@@ -361,11 +368,11 @@ function schottenPerSegment(
       ...(segmenten[0] === "bak" && !cel && inSchot.length ? { na: inSchot } : {}),
       ...(cel ? { celRuimte: cel.segment } : {}),
       kop: cel
-        ? { sleutel: "samen.schottenInVakPlaatsen.kop", waarden: { vak: String(cel.vak) } }
+        ? { sleutel: `samen.schottenInVakPlaatsen.kop${een}`, waarden: { vak: String(cel.vak) } }
         : alle
-        ? { sleutel: "samen.schottenPlaatsen.kop", sleutels: { gastheer: `gastheer.${gastheer}` } }
-        : { sleutel: "samen.schottenPlaatsenNr.kop", sleutels: { gastheer: `gastheerKaal.${gastheer}` }, waarden: { n: exemplaren.map((i) => String(i + 1)).join(", ") } },
-      uitleg: cel?.dragend ? { sleutel: "samen.schottenInVakPlaatsen.uitleg", waarden: { h: String(cel.hs).replace(".", ",") } } : { sleutel: "samen.schottenPlaatsen.uitleg" },
+        ? { sleutel: `samen.schottenPlaatsen.kop${een}`, sleutels: { gastheer: `gastheer.${gastheer}` } }
+        : { sleutel: `samen.schottenPlaatsenNr.kop${een}`, sleutels: { gastheer: `gastheerKaal.${gastheer}` }, waarden: { n: exemplaren.map((i) => String(i + 1)).join(", ") } },
+      uitleg: cel?.dragend ? { sleutel: `samen.schottenInVakPlaatsen.uitleg${een}`, waarden: { h: String(cel.hs).replace(".", ",") } } : { sleutel: "samen.schottenPlaatsen.uitleg" },
     });
   }
 }

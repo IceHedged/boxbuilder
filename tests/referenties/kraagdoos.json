@@ -771,7 +771,7 @@
    "id": "samen.kraagInBak",
    "soort": "samenvoegen",
    "kop": "Kraag in de bak",
-   "uitleg": "Lijm de beklede kraag binnen in de bak, tegen de beklede wanden, met de uitsteek u boven de rand.",
+   "uitleg": "Lijm de beklede kraag binnen in de bak, tegen de beklede wanden. Hij steekt boven de rand uit.",
    "drogen": "Laat 24 uur drogen onder gewicht; ga intussen verder met: Deksel.",
    "beelden": [
     {
@@ -1085,7 +1085,7 @@
     {
      "id": "13b",
      "soort": "schuiven",
-     "zin": "Controleer of het deksel past: hij schuift zonder kracht op de bak en eraf.",
+     "zin": "Controleer of het deksel zonder kracht op de bak schuift, en er weer af.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },

@@ -870,14 +870,14 @@
    "id": "helftA.sluiting",
    "soort": "sluiting",
    "fase": 5,
-   "kop": "Helft A: sluiting",
-   "uitleg": "Ná de buitenbekleding en vóór de binnenbekleding. Proefvouw eerst om de echte inhoud; markeer dan de klepkant en de lus.",
+   "kop": "Helften: sluiting",
+   "uitleg": "Ná de buitenbekleding en vóór de binnenbekleding. Houd de helften dicht tegen elkaar en teken eerst de plaats van elke lus en pen af.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "7a",
      "soort": "snijden",
-     "zin": "Snijd 4 sneden van 7 mm in WL: 35 van onder/boven, 10 mm uit elkaar.",
+     "zin": "Snijd 4 sneden (7 mm) in WL van helft B: 35 van onder/boven, 10 ertussen.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -916,7 +916,7 @@
     {
      "id": "7d",
      "soort": "plaatsen",
-     "zin": "Lijm het lipje met de pen 25 mm op WK; 24 mm blijft vrij.",
+     "zin": "Lijm het lipje 25 mm op WK van helft A; 24 mm blijft vrij.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -946,7 +946,7 @@
    "soort": "bekleed",
    "fase": 6,
    "kop": "Helft A binnen bekleden",
-   "uitleg": "Bekleed de binnenkant, 2 mm kleiner rondom, ná de lus en het lipje: het papier dekt hun uiteinden.",
+   "uitleg": "Bekleed de binnenkant, 2 mm kleiner rondom. Lijm dun en strijk van het midden naar de hoeken.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -1025,7 +1025,7 @@
    "soort": "bekleed",
    "fase": 6,
    "kop": "Helft B binnen bekleden",
-   "uitleg": "Bekleed de binnenkant, 2 mm kleiner rondom, ná de lus en het lipje: het papier dekt hun uiteinden.",
+   "uitleg": "Bekleed de binnenkant, 2 mm kleiner rondom, ná de sluiting: het papier dekt de uiteinden van de lus.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -1190,7 +1190,7 @@
     {
      "id": "11c",
      "soort": "vouwen",
-     "zin": "Vouw de lange wand omhoog tegen de bak en wrijf aan.",
+     "zin": "Vouw de korte wand omhoog tegen de bak en wrijf aan.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1214,7 +1214,7 @@
     {
      "id": "11e",
      "soort": "vouwen",
-     "zin": "Vouw de korte wand omhoog tegen de bak en wrijf aan.",
+     "zin": "Vouw de lange wand omhoog tegen de bak en wrijf aan.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1282,7 +1282,7 @@
     {
      "id": "12d",
      "soort": "aandrukken",
-     "zin": "Druk de lange wand van vel P10 aan tegen de wand.",
+     "zin": "Druk de korte wand van vel P10 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1304,7 +1304,7 @@
     {
      "id": "12f",
      "soort": "aandrukken",
-     "zin": "Druk de korte wand van vel P10 aan tegen de wand.",
+     "zin": "Druk de lange wand van vel P10 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1407,7 +1407,7 @@
     {
      "id": "14c",
      "soort": "vouwen",
-     "zin": "Vouw de lange wand omhoog tegen de bak en wrijf aan.",
+     "zin": "Vouw de korte wand omhoog tegen de bak en wrijf aan.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1431,7 +1431,7 @@
     {
      "id": "14e",
      "soort": "vouwen",
-     "zin": "Vouw de korte wand omhoog tegen de bak en wrijf aan.",
+     "zin": "Vouw de lange wand omhoog tegen de bak en wrijf aan.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1500,7 +1500,7 @@
     {
      "id": "15d",
      "soort": "aandrukken",
-     "zin": "Druk de lange wand van vel P11 aan tegen de wand.",
+     "zin": "Druk de korte wand van vel P11 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1522,7 +1522,7 @@
     {
      "id": "15f",
      "soort": "aandrukken",
-     "zin": "Druk de korte wand van vel P11 aan tegen de wand.",
+     "zin": "Druk de lange wand van vel P11 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1614,7 +1614,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "b2c91737709b8efb",
+  "hash": "0f4b94a2b9ee91a2",
   "stappen": 17,
   "beelden": 86,
   "fouten": []

@@ -2315,7 +2315,7 @@
 
     {#if eigen.venster}
       <!-- 27.31, EG2, EG3 (0.9.6, stap D; V579; de plaats: 0.9.7, stap D; V835, O-096-21: boven de doos, niet op haar rand): de bibliotheek "Eigen modules": kiezen om te plaatsen, hernoemen, weghalen, export en import -->
-      <Zwevend sleutel="box.modules" titel={t("box.venster.modules")} woord={t("box.venster.modules")} x={272} y={8} breedte={340} doorzichtig={vensters.doorzichtig} sluit={() => (eigen.venster = false)}>
+      <Zwevend sleutel="box.modules" titel={t("box.venster.modules")} woord={t("box.venster.modules")} x={380} y={8} breedte={340} doorzichtig={vensters.doorzichtig} sluit={() => (eigen.venster = false)}>
         <div class="vensterlijf" data-modules-venster><EigenModules kan={!modulair ? t("box.gr.alleenModulair") : vrij ? t("box.module.nietVrij") : null} /></div>
       </Zwevend>
     {/if}

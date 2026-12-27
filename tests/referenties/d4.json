@@ -673,7 +673,7 @@
     {
      "id": "5c",
      "soort": "vouwen",
-     "zin": "Vouw de lange wand omhoog tegen de bak en wrijf aan.",
+     "zin": "Vouw de korte wand omhoog tegen de bak en wrijf aan.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -697,7 +697,7 @@
     {
      "id": "5e",
      "soort": "vouwen",
-     "zin": "Vouw de korte wand omhoog tegen de bak en wrijf aan.",
+     "zin": "Vouw de lange wand omhoog tegen de bak en wrijf aan.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -765,7 +765,7 @@
     {
      "id": "6d",
      "soort": "aandrukken",
-     "zin": "Druk de lange wand van vel P10 aan tegen de wand.",
+     "zin": "Druk de korte wand van vel P10 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -787,7 +787,7 @@
     {
      "id": "6f",
      "soort": "aandrukken",
-     "zin": "Druk de korte wand van vel P10 aan tegen de wand.",
+     "zin": "Druk de lange wand van vel P10 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1060,7 +1060,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "f4fbceaba1710850",
+  "hash": "c28fde1502ef9af9",
   "stappen": 9,
   "beelden": 49,
   "fouten": []

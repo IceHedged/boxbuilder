@@ -10,7 +10,7 @@ import { lusBron } from "../kern/modulair/lus";
 import { doosDicht } from "../kern/modulair/romp-los";
 import { standVan } from "../kern/stand";
 import type { TemplateResultaat } from "../kern/templates";
-import { werkstukBlokken, handleidingVlakken } from "../kern/handleiding";
+import { uitlegBijBeelden, werkstukBlokken, handleidingVlakken } from "../kern/handleiding";
 import { legendaPagina } from "../teken/legenda";
 import { stapbladen, zinTekst } from "../teken/stapblad";
 import { verdeling } from "../kern/instructie/camera";
@@ -48,7 +48,8 @@ export function paginas08(o: Ontwerp, r: TemplateResultaat, taal: Taal, opties: 
   const tk = tekstenVan(taal, o, r);
   const { model, fouten, stappen } = maakBeeldmodel(o, r);
   // LY1, O-096-48 (0.9.7, stap C1; V688): de uitleg van elke stap (uit de handleiding, op het nummer van de stap)
-  const uitlegVan = new Map(stappen.map((h) => [h.nummer, h.uitleg]));
+  const beeldenVan = new Map(model.stappen.map((s) => [s.nummer, s.beelden]));
+  const uitlegVan = new Map(stappen.map((h) => [h.nummer, uitlegBijBeelden(h.uitleg, beeldenVan.get(h.nummer) ?? [])]));
   const inhoud: { titel: string; maak: (voet: string) => string }[] = [];
   if (opties.legenda !== false) {
     const papier = (o.papiersoorten ?? []).map((p) => ({ kleur: p.kleur, linnen: p.soort === "linnen" }));

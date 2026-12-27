@@ -665,7 +665,7 @@
    "soort": "bekleed",
    "fase": 6,
    "kop": "Bak binnen bekleden",
-   "uitleg": "Bekleed de binnenkant van de bak. De schotten komen daarna, op de beklede bodem.",
+   "uitleg": "Bekleed de binnenkant van de bak. Het schot komt daarna, op de beklede bodem.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -752,8 +752,8 @@
    "id": "schotten.bak.buiten:schotten",
    "soort": "bekleed",
    "fase": 3,
-   "kop": "Schotten (bak) buiten bekleden",
-   "uitleg": "Bekleed elk schot met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden. Bij methode kruis: daarna de inkeping door papier en karton snijden.",
+   "kop": "Schot (bak) buiten bekleden",
+   "uitleg": "Bekleed het schot met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -806,14 +806,14 @@
    "nummer": 6,
    "id": "samen.schottenPlaatsen.bak",
    "soort": "samenvoegen",
-   "kop": "Schotten in de bak plaatsen",
-   "uitleg": "Lijm eerst de doorlopende schotten, dan de korte schotten. De flappen van 8 mm komen op de wanden. Controleer de vakmaten in het diagram.",
+   "kop": "Schot in de bak plaatsen",
+   "uitleg": "Lijm het schot op zijn plaats. De flappen van 8 mm komen op de wanden. Controleer de vakmaten in het diagram.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "6a",
      "soort": "plaatsen",
-     "zin": "Zet de schotten in de bak; lijm de flappen (8 mm) op de wanden.",
+     "zin": "Zet het schot in de bak; lijm de flappen (8 mm) op de wanden.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -825,7 +825,7 @@
     {
      "id": "6b",
      "soort": "aandrukken",
-     "zin": "Druk de schotten aan en laat drogen onder een gewicht.",
+     "zin": "Druk het schot aan en laat drogen onder een gewicht.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1795,7 +1795,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "bd6d51194fa53aac",
+  "hash": "d0e7a4e9ff69b554",
   "stappen": 23,
   "beelden": 97,
   "fouten": []

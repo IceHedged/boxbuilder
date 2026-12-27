@@ -1,7 +1,7 @@
 // Plan 0.2, opdracht na T5: schermafdrukken van het paneel "Vakken" in docs/0.2/.
 // Alleen met SCHERMAFDRUK=1 (npx playwright test schermafdrukken), anders overgeslagen.
 import { expect, test } from "@playwright/test";
-import { naarStudio, naarHoofdmenu, openDicht } from "./helpers/box";
+import { naarStudio, naarHoofdmenu, openDicht, zorgVoorVenster } from "./helpers/box";
 
 test.skip(!process.env.SCHERMAFDRUK, "alleen met SCHERMAFDRUK=1");
 test.use({ viewport: { width: 1400, height: 900 } });
@@ -51,6 +51,7 @@ test("een gesleept schot", async ({ page }) => {
 // Plan 0.3, opdracht na W6: paneel "Papier" (O3 met sjabloon "Deksel / bak / binnen") in docs/0.3/.
 test("paneel Papier: O3 met sjabloon Deksel / bak / binnen", async ({ page }) => {
   await nieuw(page, "o3");
+  await zorgVoorVenster(page, "Bekleding"); // 0.8.4, 6.8; O-097-41 (0.9.7, stap E)
   const toewijzing = page.getByTestId("toewijzing");
   await toewijzing.getByRole("button", { name: "Deksel / bak / binnen" }).click();
   await toewijzing.scrollIntoViewIfNeeded();

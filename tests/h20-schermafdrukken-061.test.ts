@@ -24,7 +24,7 @@ describe.skipIf(!process.env.SCHERMAFDRUK)("0.6.1: pagina's voor de schermafdruk
   it("W4: clamshell met lade: twee stappen schotten (romp en lade)", () => {
     mkdirSync(MAP, { recursive: true });
     const o = vulBekleding({ ...nieuwOntwerpVan("o3", "nl", undefined, "Clamshell met lade"), segmenten: { bakBoven: indeling(2, 1), lade1: indeling(2, 2) } });
-    pagina("w4-clamshell-schotten-plaatsen", o, /Schotten in de/);
+    pagina("w4-clamshell-schotten-plaatsen", o, /Schot(ten)? in de/);
   });
 
   it("W6: ladekast legplanken plaatsen, kabinet kast plat, veelhoekbak kraag", () => {

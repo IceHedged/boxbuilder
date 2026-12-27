@@ -1,7 +1,7 @@
 // Plan 0.6.1, hoofdstuk 12: schermafdrukken in docs/0.6.1/ na W2, W3, W4, W6, W7 en W8.
 // Alleen met SCHERMAFDRUK=1 (npx playwright test schermafdrukken-061), anders overgeslagen.
 import { test, type Page } from "@playwright/test";
-import { naarStudio, naarHoofdmenu, openDicht } from "./helpers/box";
+import { naarStudio, naarHoofdmenu, openDicht, zorgVoorVenster } from "./helpers/box";
 import { kiesUit } from "./helpers/keuzelijst";
 
 test.skip(!process.env.SCHERMAFDRUK, "alleen met SCHERMAFDRUK=1");
@@ -42,8 +42,8 @@ test("W6: D7 hele klep open", async ({ page }) => {
   await nieuw(page, "d7");
   await page.locator('[data-keuze="heleKlep"] input') /* 0.8.4: groep Kap */.check();
   await page.waitForTimeout(300);
+  await openDicht(page); // 0.8.4, 6.2: ook de schuif Kappen staat in het venster Open en dicht; O-097-41 (0.9.7, stap E)
   await page.getByRole("slider", { name: "Kappen" }).fill("1");
-  await openDicht(page);
   await page.getByRole("slider", { name: "Open – dicht" }).fill("1");
   await page.waitForTimeout(600);
   await page.screenshot({ path: "docs/0.6.1/w6-d7-hele-klep-open.png" });
@@ -54,6 +54,7 @@ test("W6: bakkentoren Bekleed alle bakken uit", async ({ page }) => {
   await nieuw(page, "bakkentoren");
   await page.getByTestId("alle-bakken").uncheck();
   await page.waitForTimeout(300);
+  await zorgVoorVenster(page, "Bekleding"); // 0.8.4, 6.8; O-097-41 (0.9.7, stap E)
   await kiesUit(page.getByTestId("toewijzing").locator('li[data-vlak="bak3.binnen"] [role=combobox]').first(), "Sierpapier 2");
   await openDicht(page);
   await page.getByRole("slider", { name: "Open – dicht" }).fill("1");

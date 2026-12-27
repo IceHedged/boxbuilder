@@ -358,7 +358,7 @@ export const DEK: ModuleSoort<Ontwerp> = {
   bereken: dekUitvoer,
   voorbeelden: [voorbeeld("sieradendoos"), metDek(voorbeeld("naaidoos"), "0.1", { soort: "vast" })],
   begrippen: {},
-  teksten: ["beeld.dekLijm", "beeld.dekLijmRichels", "beeld.dekLijmSchotten", "samen.dekPlaatsen.uitlegTussen"],
+  teksten: ["beeld.dekLijm", "beeld.dekLijmRichels", "beeld.dekLijmSchotten", "beeld.dekLijmSchot", "samen.dekPlaatsen.uitlegTussen"],
   meldingen: [],
   tests: ["tests/h27-dek.test.ts", "tests/h27-bediening-g.test.ts"],
 };

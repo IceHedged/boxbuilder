@@ -907,7 +907,7 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"], beelden: re
   if (s.soort === "sluiting" && r.sluiting) {
     const sl = r.sluiting;
     const naam = (id: string) => naamOpTekening(c.alle, id);
-    const plaatsen = sl.posities.map((p) => g(Math.round(p * 2) / 2)).join(", ");
+    const plaatsen = sl.posities.map((p) => g(Math.round(p * 2) / 2)).join("; "); // V869 (0.9.7, stap E): een puntkomma, want "61,5, 139,5" leest niet
     // LO1, V600, V618: beide rompen dragen dezelfde code op de tekening ("C"): de regel noemt de romp erbij
     if (r.modulair?.ladetoren) notities.push(zin("sluiting.regelNaad", { n: String(sl.posities.length), pen: c.alle.find((b) => b.id === sl.penAan)!.code, lus: c.alle.find((b) => b.id === sl.lusOp)!.code, vrij: g(sl.vrijeLengte) }));
     // V716 (0.9.7, stap C1; O-096-96 p): de vrije lengte in mm

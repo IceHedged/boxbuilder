@@ -97,11 +97,11 @@ describe("6.3 kabinet (O4)", () => {
     expect(volgordeFouten(o, r, h)).toEqual([]);
   });
 
-  it("schotten in de romp direct na romp binnen, vóór “Romp op K1”", () => {
+  it("schot in de romp direct na romp binnen, vóór “Romp op K1”", () => {
     const o = vulBekleding({ ...nieuwOntwerpVan("o4", "nl"), segmenten: { bakBoven: { vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }, { aandeel: 1 }] }] } } } });
     const k = koppen(o);
-    expect(k.indexOf("Schotten in de romp plaatsen")).toBeGreaterThan(k.indexOf("Romp binnen bekleden"));
-    expect(k.indexOf("Schotten in de romp plaatsen")).toBeLessThan(k.indexOf("Romp op K1"));
+    expect(k.indexOf("Schot in de romp plaatsen")).toBeGreaterThan(k.indexOf("Romp binnen bekleden"));
+    expect(k.indexOf("Schot in de romp plaatsen")).toBeLessThan(k.indexOf("Romp op K1"));
   });
 });
 

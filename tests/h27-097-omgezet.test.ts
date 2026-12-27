@@ -45,7 +45,7 @@ describe("V862 (O-097-40; H11.2, SC6): de uitleg van het plaatsen noemt de flapp
   it("de teksten zonder papier noemen geen flap; de rest van de zin blijft (nl en en)", () => {
     for (const t of [nl, en] as Record<string, string>[]) {
       const kaal = Object.keys(t).filter((k) => /^samen\.(schotten|steunen)Plaatsen\..*Kaal$/.test(k));
-      expect(kaal).toHaveLength(5);
+      expect(kaal).toHaveLength(6); // (V867: ook één schot zonder papier)
       for (const k of kaal) {
         expect(t[k], k).not.toMatch(/flap|\b8\b/);
         const met = t[k.replace(/Kaal$/, "")]!.split(". ");

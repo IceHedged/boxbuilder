@@ -319,12 +319,13 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
   const omhoog = !!sneden[0] && Math.abs(eenheidVan(sneden[0].van, sneden[0].naar)[1]) > 0.5;
   const linkerRomp = naad ? [{ blokken: [plaat.id], rol: "rompLinks" }] : [];
   const rechterRomp = naad ? [{ blokken: [penPlaat.id], rol: "rompRechts" }] : [];
+  // V878 (0.9.7, stap E): in een toren hebben beide helften een plaat WL en WK: de zin noemt de helft
+  const helftVan = (id: string) => c.onderdelen.find((x) => x.soort === "helft" && x.blokken.includes(id))?.id;
+  const lusHelft = helftVan(s.lusOp);
   // a. sneden aftekenen en snijden
-  const a = uit.voeg({ ...lusGroep, soort: "snijden", zin: zin(naad ? "beeld.snedenLinks" : vanEind !== undefined ? (omhoog ? "beeld.snedenPlaatsHoog" : "beeld.snedenPlaats") : "beeld.sneden", { n: 2 * n, l: g(s.lus.snedeLengte), a: g(s.lus.afstandSneden), plaat: plaat.code, ...(!naad && vanEind !== undefined ? { p: g(halve(vanEind)) } : {}), ...(naad && tot ? { r: g(tot.sneden[0]) } : {}) }), noemt: [plaat.code], delen: delenVan(rest, (z) => (z.id === s.lusOp ? "actie" : "rest")), symbolen: [{ soort: "snijden" }, { soort: "meetNa" }] }); // N39: de plaat waarin gesneden wordt; S7, SU2f: de plaats van de lus is een "meet na"-maat
+  const a = uit.voeg({ ...lusGroep, soort: "snijden", zin: zin(naad ? "beeld.snedenLinks" : vanEind !== undefined ? (omhoog ? (lusHelft ? "beeld.snedenPlaatsHelft" : "beeld.snedenPlaatsHoog") : "beeld.snedenPlaats") : lusHelft ? "beeld.snedenHelft" : "beeld.sneden", { n: 2 * n, l: g(s.lus.snedeLengte), a: g(s.lus.afstandSneden), plaat: plaat.code, ...(!naad && vanEind !== undefined ? { p: g(halve(vanEind)) } : {}), ...(naad && tot ? { r: g(tot.sneden[0]) } : {}) }, ...(lusHelft && (omhoog || vanEind === undefined) ? [{ helft: `lid.${lusHelft}` }] : [])), noemt: [plaat.code], delen: delenVan(rest, (z) => (z.id === s.lusOp ? "actie" : "rest")), symbolen: [{ soort: "snijden" }, { soort: "meetNa" }] }); // N39: de plaat waarin gesneden wordt; S7, SU2f: de plaats van de lus is een "meet na"-maat
   a.richtlijnen = sneden;
-  // SU2g (plan 0.8.1, P7, blinde lezer ronde 4): de loep toont de sneden van één lus; bij meer lussen zegt het symbool
-  // "× n" dat de handeling op elke plaats gebeurt (de zin noemt alle sneden)
-  if (n > 1) a.symbolen.push({ soort: "herhaal", tekst: `× ${n}` });
+  // SU2g, V877 (0.9.7, stap E): de zin telt alle sneden (2 per lus); een teken "× n" ernaast vroeg er n keer zo veel
   if (sneden.length >= 2) {
     const [s0, s1] = sneden as [(typeof sneden)[0], (typeof sneden)[0]];
     const m0 = middenVan([{ ...plaat, min: s0.van, max: s0.naar }]);
@@ -480,7 +481,9 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
   // (V600: de wanden van twee gelijke rompen dragen dezelfde code; de zin noemt de romp erbij)
   // F7, S4 (0.9.7, stap C2; V799): de zin noemt het deel op de plaat en het vrije deel ("het lipje is 24" las als een afstand)
   const penNaam = naad ? penPlaat.code : naamOpTekening(c.alle, s.penAan);
-  const dd = uit.voeg({ soort: "plaatsen", zin: zin(naad ? "beeld.lipjePenRechts" : "beeld.lipjePen", { v: g(LIJMVLAK), l: g(ll), plaat: penNaam }), noemt: ["lipje", penNaam], delen: [...delenVan(restPen, (z) => (contact.some((k) => k.gastheer.blok === z.id) ? "gastheer" : "rest")), ...delenVan(lusBijPen, () => "rest"), ...delenVan(begin2, () => "actie")], symbolen: [{ soort: "lijm" }] });
+  // V878 (0.9.7, stap E): in een toren hebben beide helften een plaat WK: de zin noemt de helft met de pen
+  const penHelft = helftVan(s.penAan);
+  const dd = uit.voeg({ soort: "plaatsen", zin: zin(naad ? "beeld.lipjePenRechts" : penHelft ? "beeld.lipjePenHelft" : "beeld.lipjePen", { v: g(LIJMVLAK), l: g(ll), plaat: penNaam }, ...(penHelft ? [{ helft: `lid.${penHelft}` }] : [])), noemt: ["lipje", penNaam], delen: [...delenVan(restPen, (z) => (contact.some((k) => k.gastheer.blok === z.id) ? "gastheer" : "rest")), ...delenVan(lusBijPen, () => "rest"), ...delenVan(begin2, () => "actie")], symbolen: [{ soort: "lijm" }] });
   dd.actieNaam = { sleutel: "rolkort.lipje" }; // BT13
   dd.lijm = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
   dd.beweging = { actie: lipD.map((z) => z.id), richting: maal(baan2.weg, -1), afstand: baan2.afstand, begin: middenVan(begin2), eind: middenVan(lipD) };

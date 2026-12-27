@@ -72,7 +72,7 @@ describe("V618: de handleiding van de ladetoren", () => {
     expect(zinnen(s.nodig.hulp)).toEqual(expect.arrayContaining([nl["hulp.mes"], nl["hulp.meetlat"]]));
     const op = zinnen(s.nodig.notities).join(" ");
     expect(op).toContain("pen op C van de rechter romp, lus op C van de linker romp");
-    expect(op).toContain("vanaf de onderkant: 30, 104 mm");
+    expect(op).toContain("vanaf de onderkant: 30; 104 mm");
     expect(op).toContain("7 en 17 mm uit de rand van C bij de naad");
     // de maat rand → snede staat in het beeld; beide rompen hebben hun naam; de loep houdt de omgeving in beeld
     expect(s.beelden[0]!.maten).toContainEqual(expect.objectContaining({ naam: "r", waarde: 7 }));

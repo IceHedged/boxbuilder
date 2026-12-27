@@ -157,11 +157,14 @@ export function skeletBouwen(c: ReceptContext): Beeld[] {
     // V718 (0.9.7, stap C1; O-091-2 nr. 3): staat de wand naast een liggende plaat (de bodem), met de onderkant gelijk, dan zegt
     // de zin "tegen de rand van A": de wanden komen om de bodem, niet erop
     const naastBodem = gastheer.length === 1 && geplaatst.some((z) => z.id === gastheer[0] && liggend([z]) && Math.abs(z.min[1] - hp.min[1]) < 0.05);
+    // HS7, V866 (0.9.7, stap E): twee wanden met dezelfde code (G en G van het deksel van een toren) zijn ook meervoud: "de
+    // zijranden van G … zet ze" (was "de zijrand van G … zet hem", bij een beeld met twee wanden)
+    const meer = new Set(groep.map((z) => z.stuk ?? z.id.replace(/-g\d+$/, ""))).size > 1; // (de stukken "-g1", "-g2" van een schot met een opening zijn één schot)
     const b = uit.voeg({
       soort: "plaatsen",
       // een liggende plaat (binnenbodem, deksel) wordt plat gelijmd, een wand op zijn onderrand
       // een wand die alleen tegen een andere wand komt (geen contact van boven: kraag, helft zonder bodem): "tegen"
-      zin: tussen ? zin("beeld.plaatTussen", { actie: opsomming(genoemd), d: g(diep) }) : liggend(groep) ? zin("beeld.plaatOp", { actie: opsomming(genoemd), gastheer: opsomming(toon(gastheer)) }) : contact.every((k) => Math.abs(k.normaal[1]) < 0.5) ? zin(`${new Set(genoemd).size > 1 ? "beeld.wandenTegen" : "beeld.wandTegen"}${hoog || (naastBodem ? (new Set(genoemd).size > 3 ? "RandKort" /* TS1, BC22 (0.9.7, V747): met vier codes ten hoogste 15 woorden */ : "Rand") : "")}`, { actie: opsomming(genoemd), gastheer: opsomming(toon(gastheer)), ...(hoog ? { o: g(open) } : {}) }) : zin(new Set(genoemd).size > 1 ? "beeld.wandenOp" : "beeld.wandOp", { actie: opsomming(genoemd), gastheer: opsomming(toon(gastheer)) }),
+      zin: tussen ? zin("beeld.plaatTussen", { actie: opsomming(genoemd), d: g(diep) }) : liggend(groep) ? zin("beeld.plaatOp", { actie: opsomming(genoemd), gastheer: opsomming(toon(gastheer)) }) : contact.every((k) => Math.abs(k.normaal[1]) < 0.5) ? zin(`${meer ? "beeld.wandenTegen" : "beeld.wandTegen"}${hoog || (naastBodem ? (new Set(genoemd).size > 3 ? "RandKort" /* TS1, BC22 (0.9.7, V747): met vier codes ten hoogste 15 woorden */ : "Rand") : "")}`, { actie: opsomming(genoemd), gastheer: opsomming(toon(gastheer)), ...(hoog ? { o: g(open) } : {}) }) : zin(meer ? "beeld.wandenOp" : "beeld.wandOp", { actie: opsomming(genoemd), gastheer: opsomming(toon(gastheer)) }),
       noemt: genoemd,
       delen: [...delenVan(geplaatst, (z) => (gastheer.includes(z.id) ? "gastheer" : "rest")), ...delenVan(begin, () => "actie")],
       symbolen: [{ soort: "lijm" }],
