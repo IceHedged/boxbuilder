@@ -804,7 +804,7 @@
     {
      "id": "10a",
      "soort": "lijmen",
-     "zin": "Leg vel P3 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P3, P4 plat, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -886,7 +886,7 @@
     {
      "id": "11a",
      "soort": "lijmen",
-     "zin": "Leg vel P6 plat naast de bak, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P6, P7 naast de bak, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -897,7 +897,7 @@
     {
      "id": "11b",
      "soort": "plaatsen",
-     "zin": "Vouw vel P6 losjes voor en laat het in de opening zakken.",
+     "zin": "Vouw vel P6, P7 losjes voor en laat het in de opening zakken.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -908,7 +908,7 @@
     {
      "id": "11c",
      "soort": "aandrukken",
-     "zin": "Strijk vel P6 glad op de bodem.",
+     "zin": "Strijk vel P6, P7 glad op de bodem.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -919,7 +919,7 @@
     {
      "id": "11d",
      "soort": "aandrukken",
-     "zin": "Druk de korte wand van vel P6 aan tegen de wand.",
+     "zin": "Druk de korte wand van vel P6, P7 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -930,7 +930,7 @@
     {
      "id": "11e",
      "soort": "aandrukken",
-     "zin": "Druk de flap van vel P6 aan tegen de wand.",
+     "zin": "Druk de flap van vel P6, P7 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -941,7 +941,7 @@
     {
      "id": "11f",
      "soort": "aandrukken",
-     "zin": "Druk de lange wand van vel P6 aan tegen de wand.",
+     "zin": "Druk de lange wand van vel P6, P7 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1314,7 +1314,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "16b6d2eb791243a1",
+  "hash": "b5126db8c91ce29f",
   "stappen": 17,
   "beelden": 68,
   "fouten": []

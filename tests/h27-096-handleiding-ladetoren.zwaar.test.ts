@@ -60,7 +60,7 @@ describe("LO1–LO3: de handleiding van de ladetoren", () => {
     const nl = tekst("nl");
     const passen = nl.filter((t) => /Lade \d passen/.test(t));
     expect(passen.length).toBeGreaterThan(0);
-    for (const t of passen) expect(t).toMatch(/het front 1 mm achter de voorrand\./);
+    for (const t of passen) expect(t).toMatch(/niveau [\d en–tm]+: 1 mm achter de voorrand\./); // V900 (O-097-50): ten hoogste 15 woorden
     const lusje = nl.filter((t) => /Lade \d: lusje/.test(t));
     expect(lusje).toHaveLength(2);
     expect(lusje[0]).toContain("11 mm van onder.");
@@ -68,7 +68,7 @@ describe("LO1–LO3: de handleiding van de ladetoren", () => {
     expect(lusje[0]).toContain("Lijm het lusje binnen vast: 11 mm boven en 9 mm onder de snede.");
     expect(lusje[1]).toContain("(49 mm)");
     const en = tekst("en").join("\n");
-    expect(en).toContain("front 1 mm behind the edge.");
+    expect(en).toContain(": 1 mm behind the edge.");
     expect(en).toContain("(44.5 mm)");
   }, 240_000);
 });

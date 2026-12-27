@@ -223,7 +223,18 @@ function skeletUitleg(r: TemplateResultaat, o: Onderdeel): string {
  * H20.1, TX1, V876 (0.9.7, stap E): de uitleg van een bekleedstap bij haar beelden. Gaat het vel als strook om de wanden (H2,
  * BB10), dan zegt de uitleg dat; "eerst het basisvlak, dan de wanden met hun flappen" hoort bij een kruis.
  */
-export function uitlegBijBeelden(uitleg: Tekst, beelden: readonly { zin: { sleutel: string } }[]): Tekst {
+export function uitlegBijBeelden(uitleg: Tekst, beelden: readonly { zin: { sleutel: string }; maten?: readonly { waarde: number; naam?: string }[] }[]): Tekst {
+  // BB8, O-096-96 a, O-096-74 (6) (V899; antwoord 13a viii van STOP 2): de loep toont "10 · 1,2 · 10" bij een strook van 22:
+  // de uitleg noemt de breedte en het verschil. De getallen komen uit het beeld zelf
+  if (uitleg.waarden?.b && /^samen\.(rompenOpMidden|helftenScharnier)\.uitleg$/.test(uitleg.sleutel)) {
+    const maten = beelden.map((b) => b.maten ?? []).find((m) => m.some((x) => x.naam === "j") && m.filter((x) => x.naam === "strook").length === 2);
+    if (!maten) return uitleg;
+    const komma = (x: number) => String(Math.round(x * 10) / 10).replace(".", ",");
+    const k = maten.find((x) => x.naam === "strook")!.waarde;
+    const j = maten.find((x) => x.naam === "j")!.waarde;
+    const s = Number(uitleg.waarden.b.replace(",", ".")) - 2 * k - j;
+    return s > 0.05 ? { sleutel: `${uitleg.sleutel}Loep`, waarden: { ...uitleg.waarden, k: komma(k), j: komma(j), s: komma(s) } } : uitleg;
+  }
   return uitleg.sleutel === "huitleg.buiten" && beelden.some((b) => /^beeld\.strookBegin/.test(b.zin.sleutel)) ? { sleutel: "huitleg.buitenStrook" } : uitleg;
 }
 

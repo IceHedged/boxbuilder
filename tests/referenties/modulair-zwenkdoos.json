@@ -581,7 +581,7 @@
     {
      "id": "6a",
      "soort": "lijmen",
-     "zin": "Leg vel P2 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P2, P3 plat, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -783,7 +783,7 @@
     {
      "id": "9a",
      "soort": "lijmen",
-     "zin": "Leg vel P4 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P4–P11 plat, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1132,7 +1132,7 @@
     {
      "id": "14a",
      "soort": "lijmen",
-     "zin": "Leg vel P13 plat naast de bak, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P13, P14 naast de bak, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1143,7 +1143,7 @@
     {
      "id": "14b",
      "soort": "plaatsen",
-     "zin": "Vouw vel P13 losjes voor en laat het in de opening zakken.",
+     "zin": "Vouw vel P13, P14 losjes voor en laat het in de opening zakken.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1154,7 +1154,7 @@
     {
      "id": "14c",
      "soort": "aandrukken",
-     "zin": "Strijk vel P13 glad op de bodem.",
+     "zin": "Strijk vel P13, P14 glad op de bodem.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1165,7 +1165,7 @@
     {
      "id": "14d",
      "soort": "aandrukken",
-     "zin": "Druk de korte wand van vel P13 aan tegen de wand.",
+     "zin": "Druk de korte wand van vel P13, P14 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1176,7 +1176,7 @@
     {
      "id": "14e",
      "soort": "aandrukken",
-     "zin": "Druk de flap van vel P13 aan tegen de wand.",
+     "zin": "Druk de flap van vel P13, P14 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1187,7 +1187,7 @@
     {
      "id": "14f",
      "soort": "aandrukken",
-     "zin": "Druk de lange wand van vel P13 aan tegen de wand.",
+     "zin": "Druk de lange wand van vel P13, P14 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1230,7 +1230,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "c21d0b0e277b222b",
+  "hash": "a1b04a8fddbece5f",
   "stappen": 15,
   "beelden": 65,
   "fouten": []

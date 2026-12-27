@@ -31,6 +31,10 @@ export interface Tekst {
   waarden?: Record<string, string | number>;
   /** BR8, BC11: de P-code van het vel, achter de zin ("(vel P3)") als een stap meer vellen heeft. */
   vel?: string;
+  /** V896 (PH-095-22): bij "× n": alle vellen van de gelijke delen, in plaats van de ene code in `waarden.code` of `vel` ("P14, P15"). */
+  vellen?: string;
+  /** V896, BC22: met de lijst van vellen erachter geldt de kortere zin (`<sleutel>.kort`). */
+  kort?: true;
 }
 
 /** H25.4, WS1: het materiaal van een zijvlak. */
@@ -371,7 +375,8 @@ export interface Beeld {
   groep: string;
   /**
    * H28, PN3, MF3 (bouwplan 0.9, ronde 0.9.0): dit beeld toont een ander onderdeel dan dat van de stap (de bak met de
-   * lus in de stap van de kast; de kast plat in de stap van de bak): BC10 toetst het werkstuk van dít onderdeel.
+   * lus in de stap van de kast; de kast plat in de stap van de bak): BC10 toetst het werkstuk van dít onderdeel. Of "lipje" (V894): het losse
+   * lipje met de pen, vóór het aan de doos komt; dan staat er geen karton van de doos in het beeld.
    */
   werkstuk?: string;
   /**
@@ -511,9 +516,11 @@ export interface Beeld {
    * BT13 (plan 0.8.1, P7, blinde lezer): de naam van het actiedeel als het geen code op de tekening heeft: de P-code
    * van een vel ("P4") of een sleutel van een naam ("rolkort.lusje"). De tekening zet de naam op of naast het deel.
    */
-  actieNaam?: { code?: string; sleutel?: string };
+  actieNaam?: { code?: string; sleutel?: string; /** V896: alle vellen bij "× n" ("P14, P15") */ alle?: string };
   /** V81, F-8 (stap M2): delen zonder code (blok-ids) met hun naam (een rol: `rolkort.<rol>`), zoals BT13. */
-  namen?: { blokken: string[]; rol: string }[];
+  namen?: { blokken: string[]; rol: string; /** V895: het nummer in de naam ("bak 1") */ nr?: number }[];
+  /** O-093-14 (V897): dit beeld legt of zet een los deel op de tafel: geen pijl (BC23 toetst dat het er ook ligt). */
+  neerleggen?: true;
   /** KH4b (plan 0.8.1, P6, O15): de handeling gebeurt aan de binnenkant: de camera waarin het actiedeel het best te zien is. */
   vanBinnen?: boolean;
   /**

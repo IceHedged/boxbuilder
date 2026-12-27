@@ -861,7 +861,7 @@
     {
      "id": "7a",
      "soort": "lijmen",
-     "zin": "Leg vel P7 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P7, P8 plat, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1980,7 +1980,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "62cbf3f796ff05ef",
+  "hash": "5909c1a3c43ce8e5",
   "stappen": 26,
   "beelden": 103,
   "fouten": []

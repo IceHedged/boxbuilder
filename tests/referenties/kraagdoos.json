@@ -631,7 +631,7 @@
     {
      "id": "8a",
      "soort": "lijmen",
-     "zin": "Leg vel P3 plat naast de kraag, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P3, P4 naast de kraag, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -642,7 +642,7 @@
     {
      "id": "8b",
      "soort": "plaatsen",
-     "zin": "Vouw vel P3 losjes voor en houd het boven zijn plaats.",
+     "zin": "Vouw vel P3, P4 losjes voor en houd het boven zijn plaats.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -653,7 +653,7 @@
     {
      "id": "8c",
      "soort": "aandrukken",
-     "zin": "Strijk vel P3 glad op de wand.",
+     "zin": "Strijk vel P3, P4 glad op de wand.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -665,7 +665,7 @@
     {
      "id": "8d",
      "soort": "aandrukken",
-     "zin": "Druk de lange wand van vel P3 aan tegen de wand.",
+     "zin": "Druk de lange wand van vel P3, P4 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -676,7 +676,7 @@
     {
      "id": "8e",
      "soort": "aandrukken",
-     "zin": "Druk de korte wand van vel P3 aan tegen de wand.",
+     "zin": "Druk de korte wand van vel P3, P4 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -688,7 +688,7 @@
     {
      "id": "8f",
      "soort": "aandrukken",
-     "zin": "Druk de flap van vel P3 aan tegen de wand.",
+     "zin": "Druk de flap van vel P3, P4 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -699,7 +699,7 @@
     {
      "id": "8g",
      "soort": "aandrukken",
-     "zin": "Druk de omslag van vel P3 aan tegen de wand.",
+     "zin": "Druk de omslag van vel P3, P4 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -711,7 +711,7 @@
     {
      "id": "8h",
      "soort": "lijmen",
-     "zin": "Leg vel P5 plat naast de kraag, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P5, P6 naast de kraag, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -722,7 +722,7 @@
     {
      "id": "8i",
      "soort": "plaatsen",
-     "zin": "Vouw vel P5 losjes voor en houd het boven zijn plaats.",
+     "zin": "Vouw vel P5, P6 losjes voor en houd het boven zijn plaats.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -733,7 +733,7 @@
     {
      "id": "8j",
      "soort": "aandrukken",
-     "zin": "Strijk vel P5 glad op de wand.",
+     "zin": "Strijk vel P5, P6 glad op de wand.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -745,7 +745,7 @@
     {
      "id": "8k",
      "soort": "aandrukken",
-     "zin": "Druk de korte wand van vel P5 aan tegen de wand.",
+     "zin": "Druk de korte wand van vel P5, P6 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -756,7 +756,7 @@
     {
      "id": "8l",
      "soort": "aandrukken",
-     "zin": "Druk de omslag van vel P5 aan tegen de wand.",
+     "zin": "Druk de omslag van vel P5, P6 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1129,7 +1129,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "0372ae2997695685",
+  "hash": "58812de7d6ed1fe6",
   "stappen": 14,
   "beelden": 61,
   "fouten": []

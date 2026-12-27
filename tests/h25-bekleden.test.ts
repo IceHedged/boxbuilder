@@ -250,7 +250,7 @@ describe("O3: de rol van het basispaneel uit de uitslag", () => {
   it("d4, binnen van de schalen: elk vel is een plaat, niet de bodem; de zin zegt 'op de plaat'", () => {
     const { s, rollen } = namen("d4", /schaal.binnen/);
     expect(rollen).toEqual(["plaat"]);
-    expect(s.beelden.filter((b) => b.zin.sleutel === "beeld.binnenBodem").map((b) => zinTekst(tk, b.zin))).toContain("Strijk vel P11 glad op de plaat.");
+    expect(s.beelden.filter((b) => b.zin.sleutel === "beeld.binnenBodem").map((b) => zinTekst(tk, b.zin))).toContain("Strijk vel P11, P12 glad op de plaat.");
   });
   it("d2, de romp in losse stukken: een stuk op een wand heet wand, met flappen en omslagen; alleen het stuk 'bodem' heet bodem", () => {
     const { s, rollen } = namen("d2", /romp.buiten/);

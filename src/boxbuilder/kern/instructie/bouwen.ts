@@ -86,9 +86,12 @@ export function skeletBouwen(c: ReceptContext): Beeld[] {
     if (i === 0) {
       // een staande plaat (een kraag of een helft zonder bodem) staat rechtop op de tafel
       const b = uit.voeg({ soort: "plaatsen", zin: zin(liggend(groep) ? "beeld.bodemOpTafel" : "beeld.wandOpTafel", { actie: opsomming(genoemd) }), noemt: genoemd, delen: [...delenVan(geplaatst, () => "rest"), ...delenVan(groep, () => "actie")] });
-      // BT6a: de pijl eindigt op het doel (de bodem ligt al op zijn plaats)
-      const top = voorPunt(groep, [0, 1, 0]);
-      b.pijlen.push({ soort: "recht", van: [top[0], top[1] + 10, top[2]], naar: top, vast: "eind" });
+      if (herzien(c.r)) b.neerleggen = true; // O-093-14, BT6 (V897): het deel ligt op de tafel: geen pijl
+      else {
+        // BT6a: de pijl eindigt op het doel (de bodem ligt al op zijn plaats)
+        const top = voorPunt(groep, [0, 1, 0]);
+        b.pijlen.push({ soort: "recht", van: [top[0], top[1] + 10, top[2]], naar: top, vast: "eind" });
+      }
       geplaatst.push(...groep);
       return;
     }
@@ -121,11 +124,8 @@ export function skeletBouwen(c: ReceptContext): Beeld[] {
       const hl = omhulling(groep);
       const los = verplaats(groep, [hg.max[0] + 20 - hl.min[0], hg.min[1] - hl.min[1], hg.min[2] - hl.min[2]]);
       const b = uit.voeg({ soort: "plaatsen", zin: zin("beeld.losDeel", { actie: opsomming(genoemd) }), noemt: genoemd, delen: [...delenVan(geplaatst, () => "rest"), ...delenVan(los, () => "actie")] });
-      if (herzien(c.r)) {
-        // V767 (0.9.7, stap C2; BC23, BT6a): ook dit deel leg je neer: de pijl van boven die op het deel eindigt, zoals bij het eerste deel
-        const top = voorPunt(los, [0, 1, 0]);
-        b.pijlen.push({ soort: "recht", van: [top[0], top[1] + 10, top[2]], naar: top, vast: "eind" });
-      }
+      // V767, O-093-14 (V897): ook dit deel leg je op de tafel: geen pijl, zoals bij het eerste deel
+      if (herzien(c.r)) b.neerleggen = true;
       geplaatst.push(...los);
       return;
     }

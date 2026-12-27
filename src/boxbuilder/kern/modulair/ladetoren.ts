@@ -24,6 +24,7 @@ import { DEUR_OPEN, deurScharnierVlak } from "../templates/d2-diagonale-deuren";
 import { ladeDelen, metCode, voegSamen } from "../templates/gemeen";
 import type { Hulpmiddel, Linnendeel, TemplateMelding, TemplateResultaat, VangerResultaat } from "../templates/type";
 import { BASIS } from "./basis";
+import { klepZijden } from "./cellen";
 import { alleRuimtes, dekLooptDoor, ETIKET, FRONTPLAAT_DIKTE, ladeIn, LADETOREN, STANDAARD_MODULAIR, type Kant, type Ladetoren, type Niveau } from "./boom";
 import { dekGreep, knopMaat, LIPJE } from "./grepen";
 import { knopBlok } from "./module/greep";
@@ -184,6 +185,21 @@ export function ladetorenMaten(o: Ontwerp): LadetorenMaten {
     lade = { vak, maten: bouwLade({ B: vak.lengte, H: vak.hoogte, D: vak.diepte - terug, t, p, sl: o.parameters.sl?.waarde ?? 1, tf: 0, r: 0 }), ...(keuze.lade.greep === "knop" ? { terug, knop: knopMaat() } : {}) };
   }
   return { t, p, romp, uitsteek, naadFormule, naad, dm, midden, c: ROMP_C, dicht, open, stroken: { buiten: buitenStrook, binnen: binnenStrook, aantal: 2 }, ...(lade ? { lade } : {}) };
+}
+
+/**
+ * KP5, LC2, O-096-67 (V898; antwoord 13a vii van STOP 2): de rompen waar een klep recht boven een lade een steun heeft aan
+ * de kant van die lade: een deksteun (het scharnier links of rechts van de lade) of de scharniersteun zelf (het scharnier
+ * boven het front). Die steun staat in de lade. Alleen het scharnier tegenover het front houdt de lade vrij. Alleen uit een
+ * bestand dat met de hand is gemaakt: het gereedschap legt boven een lade een vast dek (`ladeDek`).
+ */
+export function steunInLade(o: Ontwerp): string[] {
+  if (!isLadetoren(o)) return [];
+  return [...new Set([...wandCellen(o)].flatMap(({ romp, niveau }) => {
+    const lade = ladeIn(niveau);
+    const dek = niveau.dek;
+    return lade && dek?.soort === "klep" && klepZijden(dek.kant ?? "achter", dek.drager === "rondom").includes(lade.kant) ? [romp] : [];
+  }))];
 }
 
 /** LO1, LO2: een fout van de ladetoren: de code (i18n `weiger.<code>.reden` en `.remedie`), het pad van de cel en de waarden. */
@@ -768,6 +784,8 @@ export function bouwLadetoren(ingevoerd: Ontwerp, berekenRomp: (o: Ontwerp) => T
   for (const f of fouten.filter((x) => x.code !== "ladetorenFrontplaat" && x.code !== "ladetorenLipje")) meldingen.push({ code: `ladetoren-${f.code}${f.waarden?.dmNodig !== undefined ? "Diep" : ""}`, waarden: f.waarden });
   // LO1, V629: het lipje van een klep of een dekseltje recht boven een lade: een melding bij de romp
   for (const f of fouten.filter((x) => x.code === "ladetorenLipje")) meldingen.push({ code: "ladetoren-ladetorenLipje", waarden: {}, rompen: [f.romp!] });
+  // KP5, LO1, O-096-67 (V898): een steun van een klep staat in de lade eronder: gebouwd zoals altijd, één melding per romp
+  for (const romp of steunInLade(o)) meldingen.push({ code: "ladetoren-steunInLade", waarden: {}, rompen: [romp] });
   // LO1, V627: een frontplaat uit een ontwerp van vóór V627: gebouwd zoals zij was; één melding per romp, met het aantal
   for (const romp of new Set(fouten.filter((x) => x.code === "ladetorenFrontplaat").map((x) => x.romp!)))
     meldingen.push({ code: "ladetoren-ladetorenFrontplaat", waarden: { aantal: fouten.filter((x) => x.code === "ladetorenFrontplaat" && x.romp === romp).length }, rompen: [romp] });
@@ -909,10 +927,12 @@ export function ladetorenBouwplan(r: TemplateResultaat): Bouwplan {
   const fase = (n: number) => ({ midden: n, ...Object.fromEntries(rompIds.map((id) => [id, n])) });
   const mal = r.modulair?.ladeplanken?.find((x) => x.blok === "NT");
   const terug = r.modulair?.ladetoren?.ladeTerug;
+  // O-096-96 a, V532, V551 (V899): de breedte van de buitenstrook voor de uitleg
+  const strook = r.linnenScharnieren?.find((x) => x.zijde === "buiten" && x.platen.some((p) => /^NC/.test(p)));
   return {
     delen: delen.filter((d) => heeft(d.id)),
     samen: [
-      { id: "rompenOpMidden", delen: ["midden", ...rompIds], verbinding: "linnen", vlak: "scharnier", fase: fase(1), voor: { ...fase(3), ...(heeft("tussenbodem") ? { tussenbodem: 1 } : {}), ...(heeft("middenlade") ? { middenlade: 1 } : {}) } },
+      { id: "rompenOpMidden", delen: ["midden", ...rompIds], verbinding: "linnen", vlak: "scharnier", fase: fase(1), voor: { ...fase(3), ...(heeft("tussenbodem") ? { tussenbodem: 1 } : {}), ...(heeft("middenlade") ? { middenlade: 1 } : {}) }, ...(strook ? { uitleg: { sleutel: "samen.rompenOpMidden.uitleg", waarden: { b: String(strook.breedte).replace(".", ",") } } } : {}) },
       ...(mal ? [{ id: "tussenbodemPlaatsen", delen: ["midden", "tussenbodem"], verbinding: "inzet" as const, eerst: true, mallen: [{ lengte: mal.malLengte!, breedte: mal.mal! }], open: [[0, 0, 1] as Vec3], uitleg: { sleutel: "samen.tussenbodemPlaatsen.uitleg", waarden: { h: String(mal.mal).replace(".", ",") } } }] : []),
       ...(heeft("lade") ? [{ id: "ladePassen", delen: ["bak", "lade"], verbinding: "schuif" as const, meetNa: true, blijftIn: true as const }] : []),
       // LO1, GP4, V628 (O-096-47): met een knop ligt het front van de lade onderin terug: de uitleg zegt hoever en waarom

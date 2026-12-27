@@ -261,7 +261,7 @@ describe("Paginacontrole stap H (HT3, V268, V286): de lijn van een naam eindigt 
   const lengte = (l: readonly [{ x: number; y: number }, { x: number; y: number }]) => Math.hypot(l[1].x - l[0].x, l[1].y - l[0].y);
   it("Doos met luikjes met magneet 23d: de lijn van P7 gaat naar de flap naast de tekst (< 8 mm), niet over de plaat naar de verste flap", () => {
     const nieuw = naamlijnen(true);
-    expect(nieuw.map((x) => x.tekst)).toEqual(["P7"]);
+    expect(nieuw.map((x) => x.tekst)).toEqual(["P7, P8"]); // V896: alle vellen bij "× 2"
     expect(lengte(nieuw[0]!.lijn!)).toBeLessThan(8);
     // de lijn eindigt op het vel zelf (HS26)
     expect(nieuw[0]!.eindDelen!.some((d) => nieuw[0]!.eigenDelen!.includes(d))).toBe(true);
@@ -274,7 +274,7 @@ describe("Paginacontrole stap H (HT3, V268, V286): de lijn van een naam eindigt 
       }
     // G22: zonder `herzien` het oude eindpunt (het grootste stuk)
     const oud = naamlijnen(false);
-    expect(oud.map((x) => x.tekst)).toEqual(["P7"]);
+    expect(oud.map((x) => x.tekst)).toEqual(["P7, P8"]); // V896: alle vellen bij "× 2"
     expect(lengte(oud[0]!.lijn!)).toBeGreaterThan(20);
   });
 });

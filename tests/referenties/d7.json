@@ -944,7 +944,7 @@
     {
      "id": "11a",
      "soort": "lijmen",
-     "zin": "Leg vel P2 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P2, P3 plat, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1109,7 +1109,7 @@
     {
      "id": "14a",
      "soort": "lijmen",
-     "zin": "Leg vel P4 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P4, P5 plat, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1120,7 +1120,7 @@
     {
      "id": "14b",
      "soort": "plaatsen",
-     "zin": "Zet de kap met KU op het vel, op de merktekens (vel P4).",
+     "zin": "Zet de kap met KU op het vel, op de merktekens (vel P4, P5).",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1131,7 +1131,7 @@
     {
      "id": "14c",
      "soort": "vouwen",
-     "zin": "Vouw de omslag naar binnen en wrijf aan (vel P4).",
+     "zin": "Vouw de omslag naar binnen en wrijf aan (vel P4, P5).",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1142,7 +1142,7 @@
     {
      "id": "14d",
      "soort": "vouwen",
-     "zin": "Vouw de bovenrand naar binnen en wrijf aan (vel P4).",
+     "zin": "Vouw de bovenrand naar binnen en wrijf aan (vel P4, P5).",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1154,7 +1154,7 @@
     {
      "id": "14e",
      "soort": "lijmen",
-     "zin": "Leg vel P6 plat naast de kap, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P6, P7 naast de kap, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1165,7 +1165,7 @@
     {
      "id": "14f",
      "soort": "plaatsen",
-     "zin": "Leg vel P6 op KB, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P6, P7 op KB, op de merktekens, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1176,7 +1176,7 @@
     {
      "id": "14g",
      "soort": "vouwen",
-     "zin": "Vouw de omslag naar binnen en wrijf aan (vel P6).",
+     "zin": "Vouw de omslag naar binnen en wrijf aan (vel P6, P7).",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1188,7 +1188,7 @@
     {
      "id": "14h",
      "soort": "lijmen",
-     "zin": "Leg vel P8 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P8–P11 plat, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1199,7 +1199,7 @@
     {
      "id": "14i",
      "soort": "plaatsen",
-     "zin": "Zet de kap met KC op het vel, op de merktekens (vel P8).",
+     "zin": "Zet de kap met KC op het vel, op de merktekens (vel P8–P11).",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1210,7 +1210,7 @@
     {
      "id": "14j",
      "soort": "vouwen",
-     "zin": "Vouw de omslag naar binnen en wrijf aan (vel P8).",
+     "zin": "Vouw de omslag naar binnen en wrijf aan (vel P8–P11).",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1222,7 +1222,7 @@
     {
      "id": "14k",
      "soort": "lijmen",
-     "zin": "Leg vel P12 plat naast de kap, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P12, P13 naast de kap, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1233,7 +1233,7 @@
     {
      "id": "14l",
      "soort": "plaatsen",
-     "zin": "Leg vel P12 op KA, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P12, P13 op KA, op de merktekens, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1244,7 +1244,7 @@
     {
      "id": "14m",
      "soort": "vouwen",
-     "zin": "Vouw de omslag naar binnen en wrijf aan (vel P12).",
+     "zin": "Vouw de omslag naar binnen en wrijf aan (vel P12, P13).",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1268,7 +1268,7 @@
     {
      "id": "15a",
      "soort": "lijmen",
-     "zin": "Leg vel P16 plat naast de kap, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P16, P17 naast de kap, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1279,7 +1279,7 @@
     {
      "id": "15b",
      "soort": "plaatsen",
-     "zin": "Leg vel P16 op KU, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P16, P17 op KU, op de merktekens, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1291,7 +1291,7 @@
     {
      "id": "15c",
      "soort": "lijmen",
-     "zin": "Leg vel P18 plat naast de kap, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P18, P19 naast de kap, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1302,7 +1302,7 @@
     {
      "id": "15d",
      "soort": "plaatsen",
-     "zin": "Leg vel P18 op KB, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P18, P19 op KB, op de merktekens, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1314,7 +1314,7 @@
     {
      "id": "15e",
      "soort": "lijmen",
-     "zin": "Leg vel P20 plat naast de kap, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P20–P23 naast de kap, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1325,7 +1325,7 @@
     {
      "id": "15f",
      "soort": "plaatsen",
-     "zin": "Leg vel P20 op KC, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P20–P23 op KC, op de merktekens, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1337,7 +1337,7 @@
     {
      "id": "15g",
      "soort": "lijmen",
-     "zin": "Leg vel P24 plat naast de kap, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P24, P25 naast de kap, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1348,7 +1348,7 @@
     {
      "id": "15h",
      "soort": "plaatsen",
-     "zin": "Leg vel P24 op KA, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P24, P25 op KA, op de merktekens, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1440,7 +1440,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "9456160dbe0be0ae",
+  "hash": "05472d5e34c6bb3c",
   "stappen": 17,
   "beelden": 65,
   "fouten": []

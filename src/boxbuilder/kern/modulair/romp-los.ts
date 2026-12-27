@@ -150,3 +150,6 @@ export function losseRompen(o: Ontwerp, r: TemplateResultaat): LosseRomp[] {
   GEHEUGEN.set(r, uit);
   return uit;
 }
+
+/** 6.3: hoort blok `id` bij de bak van laag `i`? (L2B1; TO1, RP1 (0.9.6): een bak met inhoud heet `laag2~…`) */
+export const vanLaag = (i: number, id: string): boolean => new RegExp(`^(L${i}(?!\\d)|laag${i}~)`).test(id);

@@ -17,12 +17,13 @@ const maak = (id: Parameters<typeof nieuwOntwerpVan>[0]) => {
   return gemaakt.get(id)!;
 };
 
-describe("14.2, SU2: sluiting in vijf handelingen, maten uit r.sluiting", () => {
+// V894 (O-096-96 d): vóór het lipje op de plaat komt, krijgt het in een eigen beeld de pen (zes handelingen)
+describe("14.2, SU2: sluiting in zes handelingen, maten uit r.sluiting", () => {
   it.each(["chitsu", "o4", "bakkentoren"] as const)("%s", (id) => {
     const { r, model, fouten } = maak(id);
     expect(fouten).toEqual([]);
     const s = model.stappen.find((x) => x.id.includes("sluiting"))!;
-    expect(s.beelden.filter((b) => !b.vanAchter).map((b) => b.zin.sleutel)).toEqual([id === "bakkentoren" ? "beeld.snedenPlaatsHelft" : "beeld.snedenPlaats", "beeld.lusDoor", "beeld.lusVast", id === "bakkentoren" ? "beeld.lipjePenHelft" : "beeld.lipjePen", "beeld.sluitProef"]);
+    expect(s.beelden.filter((b) => !b.vanAchter).map((b) => b.zin.sleutel)).toEqual([id === "bakkentoren" ? "beeld.snedenPlaatsHelft" : "beeld.snedenPlaats", "beeld.lusDoor", "beeld.lusVast", "beeld.penOpLipje", id === "bakkentoren" ? "beeld.lipjePenHelft" : "beeld.lipjePen", "beeld.sluitProef"]);
     // a. sneden als lijnen, met de afstand van de sneden en de lengte van een snede
     expect(s.beelden[0]!.richtlijnen.length).toBe(2 * r.sluiting!.posities.length);
     // O-096-44 (0.9.7, stap C1; V663): de lengte van een snede is de lusbreedte + 1 (S5); de test nam de breedte van het band
@@ -32,8 +33,9 @@ describe("14.2, SU2: sluiting in vijf handelingen, maten uit r.sluiting", () => 
     expect(r.sluiting!.lus.snedeLengte).toBe(r.sluiting!.lus.breedte + 1);
     // b. de hoogte van de lus
     expect(s.beelden[1]!.maten.some((m) => m.waarde === r.sluiting!.lus.hoogte)).toBe(true);
-    // d. het lipje met de pen komt op zijn plaats (een beweging met een vrije baan)
+    // d. de pen op het lipje; e. het lipje met de pen komt op zijn plaats (een beweging met een vrije baan)
     expect(s.beelden[3]!.beweging).toBeDefined();
+    expect(s.beelden[4]!.beweging).toBeDefined();
   });
 });
 

@@ -483,6 +483,7 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
   const penNaam = naad ? penPlaat.code : naamOpTekening(c.alle, s.penAan);
   // V878 (0.9.7, stap E): in een toren hebben beide helften een plaat WK: de zin noemt de helft met de pen
   const penHelft = helftVan(s.penAan);
+  if (herzien(c.r)) penOpLipje(uit, `${c.stap.onderdeel ?? c.stap.id}.pen`, lipje, lip.filter((z) => z.code === "pen"), la, ll + LIJMVLAK, n);
   const dd = uit.voeg({ soort: "plaatsen", zin: zin(naad ? "beeld.lipjePenRechts" : penHelft ? "beeld.lipjePenHelft" : "beeld.lipjePen", { v: g(LIJMVLAK), l: g(ll), plaat: penNaam }, ...(penHelft ? [{ helft: `lid.${penHelft}` }] : [])), noemt: ["lipje", penNaam], delen: [...delenVan(restPen, (z) => (contact.some((k) => k.gastheer.blok === z.id) ? "gastheer" : "rest")), ...delenVan(lusBijPen, () => "rest"), ...delenVan(begin2, () => "actie")], symbolen: [{ soort: "lijm" }] });
   dd.actieNaam = { sleutel: "rolkort.lipje" }; // BT13
   dd.lijm = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
@@ -534,6 +535,42 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
   }
   if (naad) proef.namen = [...(proef.namen ?? []), ...linkerRomp, ...rechterRomp];
   return uit.lijst;
+}
+
+/**
+ * S4, O-096-96 d (V894; antwoord 13a iii van STOP 2): de pen komt met lijm dwars op het lipje, vóór het lipje op de plaat
+ * gaat. Het lipje ligt plat op de tafel, in zijn hele lengte (het vrije deel en het lijmvlak); de pen komt van boven, zo ver
+ * van het vrije eind als in de gesloten doos. Geen maat verandert; bij meer sluitingen één paar met "× n" (HL8).
+ */
+function penOpLipje(uit: Beelden, groep: string, lipje: Blok3D, pennen: Blok3D[], as: 0 | 1 | 2, lengte: number, n: number): void {
+  const mid = middenVan([lipje]);
+  const pen = pennen.reduce((a, z) => (Math.hypot(...middenVan([z]).map((v, i) => v - mid[i]!)) < Math.hypot(...middenVan([a]).map((v, i) => v - mid[i]!)) ? z : a));
+  const eind = Math.min(pen.min[as] - lipje.min[as], lipje.max[as] - pen.max[as]);
+  const maat = (z: Blok3D) => [0, 1, 2].filter((i) => i !== as).map((i) => z.max[i]! - z.min[i]!).sort((a, b) => a - b) as [number, number];
+  const [dun, breed] = maat(lipje);
+  const [dik, lang] = maat(pen);
+  const plat = (z: Blok3D, min: Vec3, max: Vec3): Blok3D => {
+    const { vorm: _vorm, volgt: _volgt, ...kaal } = z;
+    void _vorm;
+    void _volgt;
+    return { ...kaal, min, max };
+  };
+  const strook = plat(lipje, [0, 0, -breed / 2], [lengte, dun, breed / 2]);
+  const x = lengte - eind - (pen.max[as] - pen.min[as]);
+  const op = plat(pen, [x, dun, -lang / 2], [lengte - eind, dun + dik, lang / 2]);
+  const boven = verplaats([op], [0, 15, 0]);
+  const b = uit.voeg({ soort: "plaatsen", groep, zin: zin("beeld.penOpLipje", { e: g(eind) }), noemt: ["pen", "lipje"], delen: [...delenVan([strook], () => "gastheer"), ...delenVan(boven, () => "actie")], symbolen: [{ soort: "lijm" }, ...(n > 1 ? [{ soort: "herhaal" as const, tekst: `× ${n}` }] : [])] });
+  b.actieNaam = { sleutel: "rolkort.pen" }; // BT13
+  b.namen = [{ blokken: [strook.id], rol: "lipje" }];
+  b.lijm = contactVlakken([op], [strook], "alle", 0.5).map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
+  b.beweging = { actie: [op.id], richting: [0, -1, 0], afstand: 15, begin: middenVan(boven), eind: middenVan([op]) };
+  const v = voorPunt(boven, [0, -1, 0]);
+  b.pijlen.push({ soort: "recht", van: v, naar: plus(v, [0, -1, 0]), vast: "begin" });
+  b.richtlijnen = richtlijnen(boven, [op], [0, -1, 0]);
+  b.maten.push({ van: [lengte - eind, dun, breed / 2], naar: [lengte, dun, breed / 2], waarde: Math.round(eind * 10) / 10, naam: "eind", hoofd: true, opzij: [0, 0, 1] });
+  b.buitenGroep = true;
+  // BC10, BC30: het werkstuk van dit beeld is het losse lipje met de pen, niet de doos
+  b.werkstuk = "lipje";
 }
 
 const middenAs = (b: Blok3D, i: number): number => (b.min[i]! + b.max[i]!) / 2;

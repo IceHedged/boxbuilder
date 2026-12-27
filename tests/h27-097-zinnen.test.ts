@@ -150,7 +150,7 @@ describe("V712 (O-095-16, PH-095-10; voorlopig): de frontplaat droogt onder gewi
 describe("V714 (PH-095-11): een binnenvel wordt aangedrukt, niet omgevouwen", () => {
   it("laag bakje (lk-niveau-boven): de laatste ronde noemt de wand met haar code", () => {
     const z = beelden("modulair-lade-008@klein", /^losseBak\.binnen/).map((b) => tekst(b));
-    expect(z.at(-1)).toMatch(/^Druk de lange wand van vel P\d+ aan tegen de andere MC1\.$/);
+    expect(z.at(-1)).toMatch(/^Druk de lange wand van vel P\d+, P\d+ aan tegen de andere MC1\.$/);
   });
   it.each(["kraagdoos@standaard", "kraagdoos@klein", "o3@klein", "o3@groot", "modulair-lade-008@klein", "095:lade in een bak"])("%s: geen 'lange zijden om' in een binnenvel, geen zin twee keer", (naam) => {
     for (const s of van(naam).model.stappen.filter((x) => /\.binnen:(?!.*onderzijde|kast)/.test(x.id))) {

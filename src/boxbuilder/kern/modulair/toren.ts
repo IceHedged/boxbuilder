@@ -192,6 +192,17 @@ export function torenFasen(o: Ontwerp): TorenPlan["fasen"] {
 }
 
 /**
+ * TO2 (a), RP3 (a), O-097-45 (V892; antwoord 13a ii van STOP 2): een toren met een los deksel en zonder bakken met inhoud
+ * (D5) opent in dezelfde fasen als een toren met inhoud (V577): het deksel gaat eerst af, dan draait helft B. Met een dak
+ * verandert er niets. Alleen de beweging; geen maat.
+ */
+export function torenDekselEerst(o: Ontwerp, kaal: TemplateResultaat): TemplateResultaat {
+  const { deksel, helft } = torenFasen(o);
+  if (deksel === undefined || !kaal.lades?.length) return kaal;
+  return { ...kaal, scharnieren: (kaal.scharnieren ?? []).map((s) => ({ ...s, fase: helft })), lades: kaal.lades.map((l) => ({ ...l, fase: deksel })) };
+}
+
+/**
  * TO1, BT1, RP1, RP3 (stap C deel 3): één bak met inhoud op zijn plaats in de toren. `r` is de bak als een modulaire doos
  * met één ruimte, in haar eigen assen (het midden van de bodem op x = z = 0, de onderkant op y = 0, voor = +z). De bak
  * schuift naar zijn hoek (`torenBakPlaats`); met de scharnierhoek voor spiegelt hij met de toren mee (M9, TO1: de kanten

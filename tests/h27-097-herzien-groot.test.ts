@@ -129,10 +129,9 @@ describe("D2, V766 tot V768 en V758 (HM1, HM2a, BC2b, BC23)", () => {
       for (const d of b.delen) if (d.blok.code.startsWith("MD") && d.rol === "rest" && d.blok.min[0] > Math.max(...b.delen.filter((x) => !x.blok.code.startsWith("MD")).map((x) => x.blok.max[0]))) expect(d.blok.min[1]).toBeCloseTo(laag, 6);
     }
   });
-  it("V767: het losse deel dat klaar wordt gelegd, heeft een pijl die erop eindigt", () => {
+  it("V767, V897: het losse deel dat klaar wordt gelegd, ligt op de tafel en heeft geen pijl (antwoord 13a vi)", () => {
     const b = m.stappen.flatMap((s) => s.beelden).find((x) => x.zin.sleutel === "beeld.losDeel")!;
-    expect(b.pijlen).toHaveLength(1);
-    expect(b.pijlen[0]).toMatchObject({ soort: "recht", vast: "eind" });
+    expect([b.pijlen.length, b.neerleggen]).toEqual([0, true]);
   });
   it("V768: elke buitenstrook wordt gezien van de kant waar zij op komt", () => {
     const b = m.stappen.flatMap((s) => s.beelden).filter((x) => x.zin.sleutel === "beeld.strookBuitenEvenwijdig");

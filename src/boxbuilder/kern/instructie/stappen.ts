@@ -8,6 +8,7 @@ import { etiketvakPlakken, voetjesPlakken, voetjeStrook } from "./sier";
 import { plateauLagen, plateauPlaatsen } from "./plateau";
 import { herzien } from "../herzien";
 import { zetVouwsymbolen } from "./vouw";
+import { noemAlleVellen } from "./velnamen";
 import { nummerPijlen } from "./pijlnummers";
 import { berekenPapier } from "../bekleding/papier";
 import { toewijzing } from "../bekleding/toewijzing";
@@ -130,6 +131,13 @@ const VEEL_LADES = 9;
 
 /** H25: het beeldmodel van een ontwerp (alle stappen, alle beelden). `camera: false` slaat camera.ts over. */
 export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; /** N52: false = alleen het eigen onderdeel van elke stap (om een recept los te testen). */ geheel?: boolean } = {}): BeeldmodelUit {
+  const uit = ruwModel(o, r, opties);
+  // HL8, PH-095-22 (V896): pas als alles samen is: de rompen (RP5) tellen mee in "× n"
+  noemAlleVellen(uit.model.stappen);
+  return uit;
+}
+
+function ruwModel(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; geheel?: boolean }): BeeldmodelUit {
   // H27.31, RP5 (V585; 0.9.6, stap E): een doos met meer rompen: het geheel en elke losse doos, samen één handleiding
   const los = losseRompen(o, r);
   if (!los.length) return modelVan(o, r, opties, handleidingStappen(o, r));
@@ -139,7 +147,7 @@ export function maakBeeldmodel(o: Ontwerp, r: TemplateResultaat, opties: { camer
   const g = modelVan(o, r, opties, ruw, sla);
   const geheel = { o, r, model: g.model, staat: g.staat, stappen: ruw, fouten: g.fouten };
   const rompen = los.map((deel) => {
-    const u = maakBeeldmodel(deel.ontwerp, deel.r, opties);
+    const u = ruwModel(deel.ontwerp, deel.r, opties);
     return { deel, uit: { o: deel.ontwerp, r: deel.r, model: u.model, staat: u.staat, stappen: u.stappen, fouten: u.fouten } };
   });
   return stelSamen(o, r, geheel, rompen);
@@ -902,8 +910,9 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"], beelden: re
   if (s.id === "samen.bakkenVerlijmen" && r.lagen) for (const l of r.lagen) notities.push(zin("handleiding.laag", { i: String(l.i), helft: l.helft, z: g(l.y0) }));
   if (r.template === "d3" && s.id === "bak.skelet" && a.a !== undefined && a.b !== undefined) notities.push(a.hoek !== undefined ? zin("handleiding.deellijnHoek", { maten: `a ${g(a.a)} – b ${g(a.b)}`, hoek: g(Math.round(a.hoek * 10) / 10) }) : zin("handleiding.deellijn", { maten: `a ${g(a.a)} – b ${g(a.b)}` }));
   if (s.id === "deur.skelet" && a.S !== undefined) notities.push(zin("handleiding.deellijn", { maten: `S ${g(a.S)} – P_L ${g(a.PL ?? 0)}, S ${g(a.S)} – P_R ${g(a.PR ?? 0)}` }));
-  // H17.2; V844 (0.9.7, stap C3): ook bij de modulaire toren (een omgezette Bakkentoren verliest de notitie niet)
-  if (s.id === "helftA.skelet" && (r.template === "bakkentoren" || isTorenBasis(c.o.modulair))) notities.push(zin("handleiding.diagonaal"));
+  // H17.2; V844 (0.9.7, stap C3): ook bij de modulaire toren (een omgezette Bakkentoren verliest de notitie niet).
+  // V893 (O-097-46): niet bij een toren met een los deksel (D5): zij heeft geen bodem- en daldriehoek
+  if (s.id === "helftA.skelet" && (r.template === "bakkentoren" || isTorenBasis(c.o.modulair)) && !(herzien(r) && a.hd !== undefined)) notities.push(zin("handleiding.diagonaal"));
   if (s.soort === "sluiting" && r.sluiting) {
     const sl = r.sluiting;
     const naam = (id: string) => naamOpTekening(c.alle, id);

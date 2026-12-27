@@ -721,7 +721,7 @@
     {
      "id": "5a",
      "soort": "lijmen",
-     "zin": "Leg vel P4 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P4, P5 plat, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -835,7 +835,7 @@
     {
      "id": "7a",
      "soort": "lijmen",
-     "zin": "Leg vel P7 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P7, P8 plat, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -846,7 +846,7 @@
     {
      "id": "7b",
      "soort": "plaatsen",
-     "zin": "Leg ST1a plat op het vel, op de merktekens (vel P7).",
+     "zin": "Leg ST1a plat op het vel, op de merktekens (vel P7, P8).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -857,7 +857,7 @@
     {
      "id": "7c",
      "soort": "vouwen",
-     "zin": "Vouw het vel over de bovenrand en wrijf aan (vel P7).",
+     "zin": "Vouw het vel over de bovenrand en wrijf aan (vel P7, P8).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -868,7 +868,7 @@
     {
      "id": "7d",
      "soort": "vouwen",
-     "zin": "Houd de steun rechtop. Vouw de flappen van 8 mm haaks naar buiten (vel P7).",
+     "zin": "Houd de steun rechtop. Vouw de flappen (8 mm) haaks naar buiten (vel P7, P8).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -879,7 +879,7 @@
     {
      "id": "7e",
      "soort": "lijmen",
-     "zin": "Leg vel P9 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P9, P10 plat, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -890,7 +890,7 @@
     {
      "id": "7f",
      "soort": "plaatsen",
-     "zin": "Leg ST2a plat op het vel, op de merktekens (vel P9).",
+     "zin": "Leg ST2a plat op het vel, op de merktekens (vel P9, P10).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -901,7 +901,7 @@
     {
      "id": "7g",
      "soort": "vouwen",
-     "zin": "Vouw het vel over de bovenrand en wrijf aan (vel P9).",
+     "zin": "Vouw het vel over de bovenrand en wrijf aan (vel P9, P10).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -912,7 +912,7 @@
     {
      "id": "7h",
      "soort": "vouwen",
-     "zin": "Houd de steun rechtop. Vouw de flappen van 8 mm haaks naar buiten (vel P9).",
+     "zin": "Houd de steun rechtop. Vouw de flappen (8 mm) haaks naar buiten (vel P9, P10).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1582,7 +1582,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "44c555800988be97",
+  "hash": "8f8213f3697d72e4",
   "stappen": 19,
   "beelden": 80,
   "fouten": []

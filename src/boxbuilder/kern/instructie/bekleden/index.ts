@@ -579,7 +579,10 @@ export function bekleden(c: ReceptContext): Beeld[] {
     const strookMetLade = bandMetLade || bakMetLade;
     const bodemMetLade = u.naam === "bodem" && (bakjeMetLade || (!!v.openingen?.some((o) => !o.boog) && c.stap.onderdeel === "bak" && !!c.r.modulair && ladeOfDrie));
     // KH10, HS23 (V852; O-097-37): de strook van methode 2 (bekleding "strook") gaat ook bij een kaart wand voor wand rond
-    const soort: VouwSoort = soortVlak === "kruis" && u.naam === "strook" && (strookMetLade || u.scharnierWanden || !c.r.modulair) ? "strook" : soortVlak;
+    // O-097-47, VH8 (V891; antwoord 13a i van STOP 2): het vel op de bodem of op het deksel van een veelhoekige doos met een
+    // omslag langs elke rand is geen strook maar een plaat met omslagen: elke rand om haar wand
+    const plaatVeelhoek = herzien(c.r) && soortVlak === "strook" && v.type === "veelhoek-buiten" && u.naam === "plaat" && u.vouwlijnen.length > 0;
+    const soort: VouwSoort = plaatVeelhoek ? "polygoon" : soortVlak === "kruis" && u.naam === "strook" && (strookMetLade || u.scharnierWanden || !c.r.modulair) ? "strook" : soortVlak;
     if (strookMetLade) u = metBaan(u);
     const code = deel.label ?? "";
     const eerste = uit.lijst.length;
@@ -904,7 +907,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
         g0 = g0.map((y) => ({ ...y, plat: verschuif(y.plat), gevouwen: verschuif(y.gevouwen) }));
       }
     }
-    const rol = rolVan(g0, soort, u, v.type);
+    const rol = plaatVeelhoek ? new Map(g0.map((y): [string, Rol] => [y.paneel.id, y.ouder ? "omslag" : "plaat"])) : rolVan(g0, soort, u, v.type);
     // BR1a (plan 0.8.1, P5, V7): één hoofdpaneel: geen rolnaam. Meer hoofdpanelen: de code van de plaat eronder
     // (de plaats van het paneel na het vouwen), zodat de lezer de panelen van een kruis of een strook herkent.
     const hoofdPanelen = g0.filter((y) => HOOFDROL.has(rol.get(y.paneel.id)!));
@@ -969,7 +972,9 @@ export function bekleden(c: ReceptContext): Beeld[] {
     // HL6, H25 (V788; 0.9.7, stap C2; O-096-83 (1); ZN2, V602): het vel om een arm van de zwenkdoos is smal en om 6 dik: de twee
     // lange zijden in één beeld lagen met hun geest, vouwlijnen en pijlen over elkaar. Elke lange zijde haar eigen beeld
     const omArm = herzien(c.r) && soort === "plaat" && kartonE.length > 0 && kartonE.every((z) => z.groep === GROEP_ARM);
-    const r = omArm ? zijdePerRonde(g0, receptRondes(g0, soort, rol, u, strookMetLade)) : receptRondes(g0, soort, rol, u, strookMetLade);
+    // V891: het vel op de plaat van een veelhoek: eerst elke rand tegen zijn wand, dan de hoekjes op de wand ernaast
+    const wortelV = g0.find((y) => !y.ouder)?.paneel.id;
+    const r = plaatVeelhoek ? new Map(g0.map((y) => [y.paneel.id, !y.ouder ? 0 : y.ouder === wortelV ? 1 : 2])) : omArm ? zijdePerRonde(g0, receptRondes(g0, soort, rol, u, strookMetLade)) : receptRondes(g0, soort, rol, u, strookMetLade);
     const ringen = gatRingen(u);
     // Stap G (0.9.5, blinde lezer G-5; BK1): de sneden van 45° bij een opening maken losse hoekjes (geen vouwlijn naar de
     // rest). Zij vallen eraf; zij bleven plat op de tafel liggen. Alleen bij een lade met een nieuwe keuze van 0.9.5 (G22)
@@ -1563,6 +1568,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
         // K8 (STOP 2): de korte omslagen van een strook om twee wanden gaan om de open randen naar binnen
         zinR = zin("beeld.omslagOpenRand");
       }
+      if (plaatVeelhoek) zinR = zin(k === 1 ? "beeld.veelhoekRanden" : "beeld.veelhoekHoeken");
       // G4, BK1 (plan 0.8.1, P3): de omslagen van een opening in een wand zijn geen onderrand: ze liggen niet onderaan
       if (zinR.sleutel === "beeld.omslagOnder" && v.openingen?.length) {
         // (slot van stap G, controle B: de losse hoekjes van twee openingen liggen plat onder de bak: zij tellen niet)

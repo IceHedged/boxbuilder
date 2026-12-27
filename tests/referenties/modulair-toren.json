@@ -1324,7 +1324,7 @@
     {
      "id": "12a",
      "soort": "lijmen",
-     "zin": "Leg vel P14 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P14, P15 plat, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -2089,7 +2089,7 @@
     {
      "id": "25a",
      "soort": "lijmen",
-     "zin": "Leg vel P20 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P20, P21 plat, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2822,7 +2822,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "18f8891dbef380ea",
+  "hash": "a9095b15c8157bb6",
   "stappen": 38,
   "beelden": 150,
   "fouten": []

@@ -31,7 +31,7 @@ export interface BeeldTeken {
   /** BT3: papierkleuren met een stippelpatroon. */
   patroon: ReadonlySet<string>;
   /** BR4: de naam van een rol op een paneel ("bodem"). */
-  rolLabel: (rol: string) => string;
+  rolLabel: (rol: string, nr?: number) => string;
   /** BR1a (V7): het label van een paneel op een vel met meer panelen: "op BV". */
   opLabel: (code: string) => string;
   /** BT13: de naam van het actiedeel zonder code (de P-code van een vel, "lusje", "band"). */
@@ -1270,7 +1270,7 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
     for (const n of b.namen ?? []) {
       const ids = new Set(n.blokken);
       const zicht = frags.filter((f) => ids.has(f.bron.deel) && !st.get(f.bron.id)?.geest);
-      if (zicht.length) zetNaam(t.rolLabel(n.rol), zicht, "#555");
+      if (zicht.length) zetNaam(t.rolLabel(n.rol, n.nr), zicht, "#555");
     }
   // O-095-11, V81 (0.9.7, stap C1; V698; alleen `herzien`): de lussen van een losse bak hebben geen code; zijn zij te zien, dan
   // krijgt één lus haar naam, als er een vrije plek is (een naam mag vervallen, HT3)

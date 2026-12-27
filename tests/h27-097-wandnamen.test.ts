@@ -53,8 +53,9 @@ describe("V883: de naam volgt de lengte", () => {
   it("beeld: het binnenvel op de korte kraagwand E zegt 'de korte wand' (was 'de lange wand')", () => {
     const { o, r } = kaart("kraagdoos");
     const zinnen = maakBeeldmodel(o, r).model.stappen.flatMap((s) => s.beelden).map((b) => zinTekst(tk, b.zin));
-    expect(zinnen).toContain("Druk de korte wand van vel P5 aan tegen de wand.");
-    expect(zinnen).not.toContain("Druk de lange wand van vel P5 aan tegen de wand.");
+    // (V896: een stap voor twee gelijke wanden noemt beide vellen)
+    expect(zinnen).toContain("Druk de korte wand van vel P5, P6 aan tegen de wand.");
+    expect(zinnen).not.toContain("Druk de lange wand van vel P5, P6 aan tegen de wand.");
   });
   it("snijvel: methode stuk per stuk op een bak die breder is dan lang: het vel van de langste wand heet Lange wand", () => {
     const o = nieuwOntwerpVan("o1", "nl");

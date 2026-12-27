@@ -42,11 +42,12 @@ describe("V844 (OZ2): een laag met één vak die van de standaard afwijkt, houdt
 });
 
 describe("V844 (H17.2): de notitie over de diagonaal bij 'Helft A bouwen'", () => {
-  it.each([["Bakkentoren", toren], ["D5", d5]] as const)("%s: ook na het omzetten", (_n, maak) => {
+  // V893 (O-097-46): D5 heeft een los deksel en geen dak: daar is geen diagonaal van het dak
+  it.each([["Bakkentoren", toren, ["helftA.skelet"]], ["D5", d5, []]] as const)("%s: ook na het omzetten", (_n, maak, stappen) => {
     const om = zetOm(maak());
     const { model } = maakBeeldmodel(om, berekenTemplate(om));
     const met = model.stappen.filter((s) => s.nodig.notities?.some((n) => n.sleutel === "handleiding.diagonaal"));
-    expect(met.map((s) => s.id)).toEqual(["helftA.skelet"]);
+    expect(met.map((s) => s.id)).toEqual(stappen);
   });
 });
 

@@ -605,15 +605,15 @@ const en = teksten("en");
 describe("PN3 (handleiding): het recept van pen en lus op de Magneetdoos", () => {
   const stap = () => modelVan(PEN_LUS).model.stappen.find((s) => s.id === "kast.sluiting")!;
 
-  it("de stap heeft 5 beelden: sneden, band door de sneden, band vast, lipje op K4, proef; geen terugval (N45)", () => {
+  it("de stap heeft 6 beelden: sneden, band door de sneden, band vast, pen op het lipje (V894), lipje op K4, proef; geen terugval (N45)", () => {
     const { fouten } = modelVan(PEN_LUS);
     expect(fouten).toEqual([]);
-    expect(stap().beelden.map((b) => b.zin.sleutel)).toEqual(["beeld.snedenPlaats", "beeld.lusDoor", "beeld.lusVast", "beeld.lipjePen", "beeld.sluitProef"]);
-    expect(stap().beelden.map((b) => b.soort)).toEqual(["snijden", "plaatsen", "lijmen", "plaatsen", "controleren"]);
+    expect(stap().beelden.map((b) => b.zin.sleutel)).toEqual(["beeld.snedenPlaats", "beeld.lusDoor", "beeld.lusVast", "beeld.penOpLipje", "beeld.lipjePen", "beeld.sluitProef"]);
+    expect(stap().beelden.map((b) => b.soort)).toEqual(["snijden", "plaatsen", "lijmen", "plaatsen", "plaatsen", "controleren"]);
   });
 
-  it("a–c tonen de bak alleen (de lus zit op B2 en de bak zit nog niet vast); d toont de kast plat met K4", () => {
-    const [a, b, c, d, e] = stap().beelden;
+  it("a–c tonen de bak alleen (de lus zit op B2 en de bak zit nog niet vast); e toont de kast plat met K4", () => {
+    const [a, b, c, , d, e] = stap().beelden;
     for (const x of [a!, b!, c!]) {
       expect(x.groep, x.id).toBe("bak");
       expect(x.werkstuk, x.id).toBe("bak");
@@ -634,7 +634,7 @@ describe("PN3 (handleiding): het recept van pen en lus op de Magneetdoos", () =>
 
   // O-096-44 (0.9.7, stap C1; V663): de zin noemde de breedte van het band (6); de snede is de lusbreedte + 1 = 7 (S5)
   it("de zinnen noemen 4 sneden van 7 in B, 10 uit elkaar; het lipje van 24 op K4", () => {
-    const [a, , , d] = stap().beelden;
+    const [a, , , , d] = stap().beelden;
     expect(zinTekst(nl, a!.zin)).toBe("Snijd 4 sneden van 7 mm in B: 45 van opzij, 10 mm uit elkaar.");
     expect(zinTekst(nl, d!.zin)).toBe("Lijm het lipje met de pen 25 mm op K4; 24 mm blijft vrij.");
     for (const b of stap().beelden) for (const tk of [nl, en]) expect(zinTekst(tk, b.zin)).not.toMatch(/\{\w+\}|beeld\./);

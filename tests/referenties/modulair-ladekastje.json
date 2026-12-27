@@ -789,7 +789,7 @@
     {
      "id": "5a",
      "soort": "lijmen",
-     "zin": "Leg vel P14 plat naast de ladeplank, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P14, P15 naast de ladeplank, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -800,7 +800,7 @@
     {
      "id": "5b",
      "soort": "plaatsen",
-     "zin": "Leg LG1 op de lijm van vel P14, op de merktekens.",
+     "zin": "Leg LG1 op de lijm van vel P14, P15, op de merktekens.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1223,7 +1223,7 @@
    "id": "samen.frontplaatPassen.lade1",
    "soort": "samenvoegen",
    "kop": "Frontplaat 1 passen",
-   "uitleg": "Schuif de lade in de opening en houd de frontplaat tegen de wand. Controleer de maat van de frontplaat tegen de opening: rondom 3 over de opening. Is de opening zo breed als de wand, dan is de frontplaat dat ook; tussen twee frontplaten blijft 2 vrij. Smeer lijm op het front van de lade en druk de frontplaat erop met de lade dicht. Leg de doos op de kant tegenover de frontplaat en laat drogen onder gewicht.",
+   "uitleg": "Schuif de lade in de opening en houd de frontplaat tegen de wand. Controleer de maat van de frontplaat tegen de opening: rondom 3 mm over de opening. Is de opening zo breed als de wand, dan is de frontplaat dat ook; tussen twee frontplaten blijft 2 mm vrij. Smeer lijm op het front van de lade en druk de frontplaat erop met de lade dicht. Leg de doos op de kant tegenover de frontplaat en laat drogen onder gewicht.",
    "drogen": "Laat 24 uur drogen onder gewicht; ga intussen verder met: Lade 2.",
    "beelden": [
     {
@@ -2048,7 +2048,7 @@
    "id": "samen.frontplaatPassen.lade2",
    "soort": "samenvoegen",
    "kop": "Frontplaat 2 passen",
-   "uitleg": "Schuif de lade in de opening en houd de frontplaat tegen de wand. Controleer de maat van de frontplaat tegen de opening: rondom 3 over de opening. Is de opening zo breed als de wand, dan is de frontplaat dat ook; tussen twee frontplaten blijft 2 vrij. Smeer lijm op het front van de lade en druk de frontplaat erop met de lade dicht. Leg de doos op de kant tegenover de frontplaat en laat drogen onder gewicht.",
+   "uitleg": "Schuif de lade in de opening en houd de frontplaat tegen de wand. Controleer de maat van de frontplaat tegen de opening: rondom 3 mm over de opening. Is de opening zo breed als de wand, dan is de frontplaat dat ook; tussen twee frontplaten blijft 2 mm vrij. Smeer lijm op het front van de lade en druk de frontplaat erop met de lade dicht. Leg de doos op de kant tegenover de frontplaat en laat drogen onder gewicht.",
    "drogen": "Laat 24 uur drogen onder gewicht.",
    "beelden": [
     {
@@ -2146,7 +2146,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "8521bf0b947da5ad",
+  "hash": "9a0c0a538631acd0",
   "stappen": 29,
   "beelden": 117,
   "fouten": []

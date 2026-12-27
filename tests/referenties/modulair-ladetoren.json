@@ -1186,7 +1186,7 @@
     {
      "id": "5b",
      "soort": "lijmen",
-     "zin": "Leg vel P19 plat naast het middendeel, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P19, P20 naast het middendeel, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1197,7 +1197,7 @@
     {
      "id": "5c",
      "soort": "plaatsen",
-     "zin": "Leg vel P19 op NB, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P19, P20 op NB, op de merktekens, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1208,7 +1208,7 @@
     {
      "id": "5d",
      "soort": "vouwen",
-     "zin": "Vouw de flap om de hoek en wrijf aan (vel P19).",
+     "zin": "Vouw de flap om de hoek en wrijf aan (vel P19, P20).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1220,7 +1220,7 @@
     {
      "id": "5e",
      "soort": "vouwen",
-     "zin": "Vouw de omslag naar binnen en wrijf aan (vel P19).",
+     "zin": "Vouw de omslag naar binnen en wrijf aan (vel P19, P20).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1244,7 +1244,7 @@
     {
      "id": "5g",
      "soort": "lijmen",
-     "zin": "Leg vel P21 plat naast het middendeel, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P21, P22 naast het middendeel, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1255,7 +1255,7 @@
     {
      "id": "5h",
      "soort": "plaatsen",
-     "zin": "Leg vel P21 op NC, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P21, P22 op NC, op de merktekens, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1267,7 +1267,7 @@
     {
      "id": "5i",
      "soort": "vouwen",
-     "zin": "Vouw de flap om de hoek en wrijf aan (vel P21).",
+     "zin": "Vouw de flap om de hoek en wrijf aan (vel P21, P22).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1813,7 +1813,7 @@
     {
      "id": "14a",
      "soort": "lijmen",
-     "zin": "Leg vel P1 plat naast de bak, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P1, P10 naast de bak, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1824,7 +1824,7 @@
     {
      "id": "14b",
      "soort": "plaatsen",
-     "zin": "Leg het begin van de strook buiten tegen de korte wand C (vel P1).",
+     "zin": "Leg het begin van de strook buiten tegen de korte wand C (vel P1, P10).",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1835,7 +1835,7 @@
     {
      "id": "14c",
      "soort": "vouwen",
-     "zin": "Vouw de strook naar wand 2, de lange wand B, en wrijf aan (vel P1).",
+     "zin": "Vouw de strook op wand 2 (de lange wand B); wrijf aan (vel P1, P10).",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1846,7 +1846,7 @@
     {
      "id": "14d",
      "soort": "vouwen",
-     "zin": "Vouw de omslagen onder de bodem en om de opening, en wrijf aan (vel P1).",
+     "zin": "Vouw de omslagen onder de bodem en om de opening; wrijf aan (vel P1, P10).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1858,7 +1858,7 @@
     {
      "id": "14e",
      "soort": "vouwen",
-     "zin": "Vouw de bovenrand naar binnen en wrijf aan (vel P1).",
+     "zin": "Vouw de bovenrand naar binnen en wrijf aan (vel P1, P10).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1869,7 +1869,7 @@
     {
      "id": "14f",
      "soort": "lijmen",
-     "zin": "Leg vel P2 plat naast de bak, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P2, P11 naast de bak, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1880,7 +1880,7 @@
     {
      "id": "14g",
      "soort": "plaatsen",
-     "zin": "Leg het begin van de strook buiten tegen de korte wand C (vel P2).",
+     "zin": "Leg het begin van de strook buiten tegen de korte wand C (vel P2, P11).",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1892,7 +1892,7 @@
     {
      "id": "14h",
      "soort": "vouwen",
-     "zin": "Vouw de omslagen onder de bodem en om de opening, en wrijf aan (vel P2).",
+     "zin": "Vouw de omslagen onder de bodem en om de opening; wrijf aan (vel P2, P11).",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1904,7 +1904,7 @@
     {
      "id": "14i",
      "soort": "vouwen",
-     "zin": "Vouw de bovenrand naar binnen en wrijf aan (vel P2).",
+     "zin": "Vouw de bovenrand naar binnen en wrijf aan (vel P2, P11).",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1915,7 +1915,7 @@
     {
      "id": "14j",
      "soort": "lijmen",
-     "zin": "Leg vel P3 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P3, P12 plat, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1926,7 +1926,7 @@
     {
      "id": "14k",
      "soort": "plaatsen",
-     "zin": "Zet de bak met de bodem op het vel, op de merktekens (vel P3).",
+     "zin": "Zet de bak met de bodem op het vel, op de merktekens (vel P3, P12).",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1937,7 +1937,7 @@
     {
      "id": "14l",
      "soort": "vouwen",
-     "zin": "Vouw de omslag om de rand van A naar binnen en wrijf aan (vel P3).",
+     "zin": "Vouw de omslag om de rand van A naar binnen; wrijf aan (vel P3, P12).",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1998,6 +1998,18 @@
     {
      "id": "15d",
      "soort": "plaatsen",
+     "zin": "Lijm de pen dwars op het lipje, 8,5 mm van het eind.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "gastheer": ["lipje1"],
+      "actie": ["pen1"]
+     }
+    },
+    {
+     "id": "15e",
+     "soort": "plaatsen",
      "zin": "Rechter romp: lijm het lipje met de pen 25 mm op C; 46 mm vrij.",
      "camera": {
       "kijk": "boven-voor-rechts"
@@ -2009,7 +2021,7 @@
      }
     },
     {
-     "id": "15e",
+     "id": "15f",
      "soort": "controleren",
      "zin": "Sluit de rompen: de lus gaat over de pen.",
      "camera": {
@@ -2035,7 +2047,7 @@
     {
      "id": "16a",
      "soort": "lijmen",
-     "zin": "Leg vel P25 plat naast de bak, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P25, P35 naast de bak, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -2046,7 +2058,7 @@
     {
      "id": "16b",
      "soort": "plaatsen",
-     "zin": "Vouw vel P25 losjes voor en laat het in de opening zakken.",
+     "zin": "Vouw vel P25, P35 losjes voor en laat het in de opening zakken.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -2057,7 +2069,7 @@
     {
      "id": "16c",
      "soort": "aandrukken",
-     "zin": "Strijk vel P25 glad op de bodem.",
+     "zin": "Strijk vel P25, P35 glad op de bodem.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -2068,7 +2080,7 @@
     {
      "id": "16d",
      "soort": "aandrukken",
-     "zin": "Druk de lange wand van vel P25 aan tegen de wand.",
+     "zin": "Druk de lange wand van vel P25, P35 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -2079,7 +2091,7 @@
     {
      "id": "16e",
      "soort": "aandrukken",
-     "zin": "Druk de flap van vel P25 aan tegen de wand.",
+     "zin": "Druk de flap van vel P25, P35 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -2090,7 +2102,7 @@
     {
      "id": "16f",
      "soort": "aandrukken",
-     "zin": "Druk de korte wand van vel P25 aan tegen de wand.",
+     "zin": "Druk de korte wand van vel P25, P35 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -2113,7 +2125,7 @@
     {
      "id": "17a",
      "soort": "lijmen",
-     "zin": "Leg vel P31 plat naast de ladeplank, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P31–P34, P41–P44 naast de ladeplank, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2124,7 +2136,7 @@
     {
      "id": "17b",
      "soort": "plaatsen",
-     "zin": "Leg LG1 op de lijm van vel P31, op de merktekens.",
+     "zin": "Leg LG1 op de lijm van vel P31–P34, P41–P44, op de merktekens.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2158,7 +2170,7 @@
     {
      "id": "18a",
      "soort": "lijmen",
-     "zin": "Leg vel P9 plat naast de bovenplaat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P9, P18 naast de bovenplaat, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2169,7 +2181,7 @@
     {
      "id": "18b",
      "soort": "plaatsen",
-     "zin": "Leg LG1 op de lijm van vel P9, op de merktekens.",
+     "zin": "Leg LG1 op de lijm van vel P9, P18, op de merktekens.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2309,7 +2321,7 @@
     {
      "id": "21a",
      "soort": "lijmen",
-     "zin": "Leg vel P4 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P4–P7, P13–P16 plat, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2391,7 +2403,7 @@
     {
      "id": "22a",
      "soort": "lijmen",
-     "zin": "Leg vel P26 plat naast de lade, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P26–P29, P36–P39 naast de lade, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2402,7 +2414,7 @@
     {
      "id": "22b",
      "soort": "plaatsen",
-     "zin": "Vouw vel P26 losjes voor en laat het in de opening zakken.",
+     "zin": "Vouw vel P26–P29, P36–P39 losjes voor en laat het in de opening zakken.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2413,7 +2425,7 @@
     {
      "id": "22c",
      "soort": "aandrukken",
-     "zin": "Strijk vel P26 glad op de bodem.",
+     "zin": "Strijk vel P26–P29, P36–P39 glad op de bodem.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2424,7 +2436,7 @@
     {
      "id": "22d",
      "soort": "aandrukken",
-     "zin": "Druk de lange wand van vel P26 aan tegen de wand.",
+     "zin": "Druk de lange wand van vel P26–P29, P36–P39 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2435,7 +2447,7 @@
     {
      "id": "22e",
      "soort": "aandrukken",
-     "zin": "Druk de flap van vel P26 aan tegen de wand.",
+     "zin": "Druk de flap van vel P26–P29, P36–P39 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2446,7 +2458,7 @@
     {
      "id": "22f",
      "soort": "aandrukken",
-     "zin": "Druk de korte wand van vel P26 aan tegen de wand.",
+     "zin": "Druk de korte wand van vel P26–P29, P36–P39 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2597,7 +2609,7 @@
     {
      "id": "26a",
      "soort": "lijmen",
-     "zin": "Leg vel P8 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P8, P17 plat, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2679,7 +2691,7 @@
     {
      "id": "27a",
      "soort": "lijmen",
-     "zin": "Leg vel P30 plat naast de lade, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P30, P40 naast de lade, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2690,7 +2702,7 @@
     {
      "id": "27b",
      "soort": "plaatsen",
-     "zin": "Vouw vel P30 losjes voor en laat het in de opening zakken.",
+     "zin": "Vouw vel P30, P40 losjes voor en laat het in de opening zakken.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2701,7 +2713,7 @@
     {
      "id": "27c",
      "soort": "aandrukken",
-     "zin": "Strijk vel P30 glad op de bodem.",
+     "zin": "Strijk vel P30, P40 glad op de bodem.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2712,7 +2724,7 @@
     {
      "id": "27d",
      "soort": "aandrukken",
-     "zin": "Druk de lange wand van vel P30 aan tegen de wand.",
+     "zin": "Druk de lange wand van vel P30, P40 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2723,7 +2735,7 @@
     {
      "id": "27e",
      "soort": "aandrukken",
-     "zin": "Druk de flap van vel P30 aan tegen de wand.",
+     "zin": "Druk de flap van vel P30, P40 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2734,7 +2746,7 @@
     {
      "id": "27f",
      "soort": "aandrukken",
-     "zin": "Druk de korte wand van vel P30 aan tegen de wand.",
+     "zin": "Druk de korte wand van vel P30, P40 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2847,9 +2859,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "e384d68c00e755da",
+  "hash": "3e234fd158751469",
   "stappen": 30,
-  "beelden": 138,
+  "beelden": 139,
   "fouten": []
  }
 }

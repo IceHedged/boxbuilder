@@ -19,7 +19,7 @@ import { GROEP_KNOP } from "../modulair/modules";
 import { DIKTEN } from "../modulair/boom";
 import { MIDDEN_LADE } from "../modulair/ladetoren";
 import { zwenkSamen } from "./zwenk";
-import { doosDicht, inHelften, inLagen } from "../modulair/romp-los";
+import { doosDicht, inHelften, inLagen, vanLaag } from "../modulair/romp-los";
 
 /**
  * H11.2, SC6 c (plan 0.8.1, P3): de flappen van het schotpapier, haaks naar buiten aan beide einden van het schot. Bij
@@ -1035,9 +1035,6 @@ function vakVoor(actie: Blok3D[], r: Vec3): Vec3[] {
   return [p(h.min[u]!, h.min[v]!), p(h.max[u]!, h.min[v]!), p(h.max[u]!, h.max[v]!), p(h.min[u]!, h.max[v]!)];
 }
 
-/** 6.3: hoort blok `id` bij de bak van laag `i`? (L2B1; TO1, RP1 (0.9.6): een bak met inhoud heet `laag2~…`) */
-const vanLaag = (i: number, id: string): boolean => new RegExp(`^(L${i}(?!\\d)|laag${i}~)`).test(id);
-
 /**
  * 6.3 (bakkentoren, D5): bakken verlijmen per laag. De helften staan open (HM4); elke bak komt van boven of van de
  * open kant van zijn helft (HM2: vrije baan), in de volgorde van de lagen; eindstand = de hoogte uit `r.lagen` (y0).
@@ -1112,6 +1109,18 @@ function lagenVerlijmen(c: ReceptContext, uit: Beelden, actieIds: Set<string>, z
       delen: [...delenVan(rest, (z) => (contact.some((k) => k.gastheer.blok === z.id) ? "gastheer" : "rest")), ...delenVan(wachtend, () => "rest"), ...delenVan(begin, () => "actie")],
       symbolen: [{ soort: "lijm" }],
     });
+    // O-096-74 (3), BC38 (V895; antwoord 13a iv van STOP 2): de andere bakken heten in dit beeld "bak 1", "bak 3", met het
+    // nummer uit de zin, in plaats van de code van elke plaat; de bak van dit beeld en de helften houden hun codes
+    if (herzien(c.r)) {
+      const andere = lagen.filter((x) => x.i !== laag.i).map((x) => ({ i: x.i, ids: new Set(b.delen.filter((d) => d.rol !== "actie" && actieIds.has(d.blok.id) && vanLaag(x.i, d.blok.id)).map((d) => d.blok.id)) })).filter((x) => x.ids.size);
+      b.delen = b.delen.map((d) => {
+        if (!andere.some((x) => x.ids.has(d.blok.id))) return d;
+        const { code: _code, ...zonder } = d;
+        void _code;
+        return zonder;
+      });
+      b.namen = [...(b.namen ?? []), ...andere.map((x) => ({ blokken: [...x.ids], rol: "bakNr", nr: x.i }))];
+    }
     b.lijm = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
     b.beweging = { actie: eind.map((z) => z.id), richting: naar, afstand: baan.afstand, begin: middenVan(begin), eind: middenVan(eind) };
     const vp = voorPunt(begin, naar);

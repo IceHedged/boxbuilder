@@ -573,7 +573,7 @@
     {
      "id": "3g",
      "soort": "lijmen",
-     "zin": "Leg vel P5 plat naast de kast, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P5, P6 naast de kast, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -584,7 +584,7 @@
     {
      "id": "3h",
      "soort": "plaatsen",
-     "zin": "Vouw vel P5 losjes voor en houd het boven zijn plaats.",
+     "zin": "Vouw vel P5, P6 losjes voor en houd het boven zijn plaats.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -595,7 +595,7 @@
     {
      "id": "3i",
      "soort": "aandrukken",
-     "zin": "Strijk vel P5 glad op de plaat.",
+     "zin": "Strijk vel P5, P6 glad op de plaat.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -657,6 +657,18 @@
     {
      "id": "4d",
      "soort": "plaatsen",
+     "zin": "Lijm de pen dwars op het lipje, 8,5 mm van het eind.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "gastheer": ["lipje1"],
+      "actie": ["pen1"]
+     }
+    },
+    {
+     "id": "4e",
+     "soort": "plaatsen",
      "zin": "Lijm het lipje met de pen 25 mm op P3; 25 mm blijft vrij.",
      "camera": {
       "kijk": "boven-voor-rechts"
@@ -668,7 +680,7 @@
      }
     },
     {
-     "id": "4e",
+     "id": "4f",
      "soort": "controleren",
      "zin": "Sluit de doos: de lus gaat over de pen.",
      "camera": {
@@ -781,9 +793,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "fca60650389ad140",
+  "hash": "efe753228008b0fd",
   "stappen": 6,
-  "beelden": 27,
+  "beelden": 28,
   "fouten": []
  }
 }

@@ -301,7 +301,7 @@ describe("27.29 FP: frontplaat", () => {
     expect(vel(65, 32)).toEqual({ l: 89, b: 56, k: 18 });
     expect(vel(264, 44)).toEqual({ l: 288, b: 68, k: 18 });
     const r = rij(h2729, "FP3");
-    for (const x of ["vel 89 × 56, k = 18", "vel 288 × 68", '"Controleer de maat van de frontplaat tegen de opening: rondom 3 over de opening."']) expect(r, x).toContain(x);
+    for (const x of ["vel 89 × 56, k = 18", "vel 288 × 68", '"Controleer de maat van de frontplaat tegen de opening: rondom 3 mm over de opening."']) expect(r, x).toContain(x);
   });
 });
 

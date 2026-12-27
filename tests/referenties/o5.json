@@ -533,7 +533,7 @@
     {
      "id": "5a",
      "soort": "lijmen",
-     "zin": "Leg vel P6 plat naast de legplank, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P6, P7 naast de legplank, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -544,7 +544,7 @@
     {
      "id": "5b",
      "soort": "plaatsen",
-     "zin": "Leg vel P6 op P, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P6, P7 op P, op de merktekens, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -698,7 +698,7 @@
     {
      "id": "8a",
      "soort": "lijmen",
-     "zin": "Leg vel P2 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P2–P4 plat, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -831,7 +831,7 @@
     {
      "id": "10a",
      "soort": "lijmen",
-     "zin": "Leg vel P8 plat naast de lade, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P8–P10 naast de lade, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -842,7 +842,7 @@
     {
      "id": "10b",
      "soort": "plaatsen",
-     "zin": "Vouw vel P8 losjes voor en laat het in de opening zakken.",
+     "zin": "Vouw vel P8–P10 losjes voor en laat het in de opening zakken.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -853,7 +853,7 @@
     {
      "id": "10c",
      "soort": "aandrukken",
-     "zin": "Strijk vel P8 glad op de bodem.",
+     "zin": "Strijk vel P8–P10 glad op de bodem.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -864,7 +864,7 @@
     {
      "id": "10d",
      "soort": "aandrukken",
-     "zin": "Druk de lange wand van vel P8 aan tegen de wand.",
+     "zin": "Druk de lange wand van vel P8–P10 aan tegen de wand.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -875,7 +875,7 @@
     {
      "id": "10e",
      "soort": "aandrukken",
-     "zin": "Druk de flap van vel P8 aan tegen de wand.",
+     "zin": "Druk de flap van vel P8–P10 aan tegen de wand.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -886,7 +886,7 @@
     {
      "id": "10f",
      "soort": "aandrukken",
-     "zin": "Druk de korte wand van vel P8 aan tegen de wand.",
+     "zin": "Druk de korte wand van vel P8–P10 aan tegen de wand.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -975,7 +975,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "e1335107bca84001",
+  "hash": "14adfcc49c8cb483",
   "stappen": 12,
   "beelden": 50,
   "fouten": []

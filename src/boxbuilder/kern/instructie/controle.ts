@@ -1,5 +1,6 @@
 // H25.10 (plan 0.8, BC1–BC15, N45; plan 0.8.1, N48: BC2b, BC3x, BC17–BC29): de beeldcontrole. Alle tests lopen op het beeldmodel (data), niet op pixels.
 // Elke controle geeft een lijst fouten (tekst); leeg = goed. De export stopt bij een fout (N45). Geen DOM.
+import { vanLaag } from "../modulair/romp-los";
 import { overElkaar, paneelVanPijl } from "./pijlnummers";
 import { VOUWSOORT } from "../bekleding/vouwreeks";
 import type { Bekledingsvlak } from "../bekleding/vlakken";
@@ -313,6 +314,14 @@ export function bc10(m: Beeldmodel, ctx: Pick<ControleContext, "r" | "stappen" |
       const hs = ctx.stappen.find((x) => x.nummer === s.nummer);
       const losseSchotten = hs?.soort === "bekleed" && ["schotten", "steun"].includes(onderdelen.find((o) => o.id === hs.onderdeel)?.soort ?? "") && [...want].some((id) => heeft.has(id));
       // H28, PN3, MF3 (0.9.0): een beeld van een ander onderdeel (`werkstuk`): dan staat dát onderdeel er heel in
+      // V894: een werkstuk dat geen onderdeel is, kan alleen het losse lipje met de pen zijn: alleen die twee staan er, en
+      // het volgende beeld zet ze op de doos
+      if (b.werkstuk !== undefined && !onderdelen.some((o) => o.id === b.werkstuk)) {
+        const na = s.beelden[s.beelden.indexOf(b) + 1];
+        const los = b.werkstuk === "lipje" && b.delen.every((d) => ["lipje", "pen"].includes(d.blok.code)) && b.delen.every((d) => na?.delen.some((x) => x.rol === "actie" && x.blok.id === d.blok.id));
+        if (!los) uit.push(`${fmt(b)}: het werkstuk ${b.werkstuk} is geen onderdeel van de doos`);
+        continue;
+      }
       const eigen = b.werkstuk !== undefined ? new Set(onderdelen.find((o) => o.id === b.werkstuk)?.exemplaren[0] ?? onderdelen.find((o) => o.id === b.werkstuk)?.blokken ?? []) : want;
       const mist = losseSchotten ? [] : [...eigen].filter((id) => (voor.has(id) || gedaan.has(id)) && !heeft.has(id) && !anders.has(id));
       if (mist.length) uit.push(`${fmt(b)}: ${mist.length} blokken weg (${mist.slice(0, 4).join(", ")}${mist.length > 4 ? " …" : ""})`);
@@ -1025,6 +1034,14 @@ export function bc23(m: Beeldmodel): string[] {
   const uit: string[] = [];
   for (const b of alleBeelden(m)) {
     if (b.soort === "vouwen" && b.pijlen.length === 0 && !b.vouwen?.length) uit.push(`${fmt(b)}: vouwen zonder pijl`);
+    // O-093-14, BT6 (V897; antwoord 13a vi van STOP 2): een deel op de tafel leggen of zetten heeft geen pijl (een lezer las de
+    // korte pijl omlaag als "druk aan"). Alleen zo'n beeld mag zonder, en dan ligt het deel ook echt op de tafel
+    if (b.neerleggen) {
+      const laagste = (ds: Beeld["delen"]) => Math.min(...ds.map((d) => Math.min(...hoekenVan(d.blok).map((p) => p[1]))));
+      if (b.pijlen.length) uit.push(`${fmt(b)}: op de tafel leggen met een pijl`);
+      if (b.soort !== "plaatsen" || !b.delen.some((d) => d.rol === "actie") || Math.abs(laagste(b.delen.filter((d) => d.rol === "actie")) - laagste(b.delen)) > 0.1) uit.push(`${fmt(b)}: het deel ligt niet op de tafel`);
+      continue;
+    }
     if ((b.soort === "plaatsen" || b.soort === "schuiven") && b.pijlen.length === 0 && b.richtlijnen.length === 0) uit.push(`${fmt(b)}: ${b.soort} zonder pijl en zonder richtlijnen`);
   }
   return uit;
@@ -1424,7 +1441,10 @@ export function bc38(m: Beeldmodel, raster = 160): string[] {
     // beeld (`namen`, rol "priem") telt hij als een deel zonder code
     // V637 (3): de priem is een naald aan een heft; de naam wijst naar het heft en geldt voor de hele priem
     const priemMetNaam = (d: Beeld["delen"][number]) => d.blok.groep === "priem" && !!b.namen?.some((x) => x.rol === "priem" && x.blokken.some((id) => id === d.blok.id || id === `${d.blok.id}.heft`));
-    const karton = b.delen.filter((d) => d.blok.materiaal === "karton" && !isStrook(d.blok) && !d.geest && !d.blok.volgt && !priemMetNaam(d) && !["uitgesneden", "mal", "pen"].includes(d.blok.groep) && !(d.blok.groep === "steun" && !d.code && d.rol !== "gastheer"));
+    // O-096-74 (3) (V895): een andere bak van de toren in "Lijm bak 2 in helft B" heet "bak 1": alleen met rol "bakNr",
+    // alleen de platen van precies die laag, nooit een actiedeel, en alleen in een beeld dat een bak lijmt
+    const bakMetNaam = (d: Beeld["delen"][number]) => d.rol !== "actie" && /^beeld\.laagIn/.test(b.zin.sleutel) && !!b.namen?.some((x) => x.rol === "bakNr" && x.nr !== undefined && vanLaag(x.nr, d.blok.id) && x.blokken.includes(d.blok.id));
+    const karton = b.delen.filter((d) => d.blok.materiaal === "karton" && !isStrook(d.blok) && !d.geest && !d.blok.volgt && !priemMetNaam(d) && !bakMetNaam(d) && !["uitgesneden", "mal", "pen"].includes(d.blok.groep) && !(d.blok.groep === "steun" && !d.code && d.rol !== "gastheer"));
     if (!karton.length) continue;
     const opp = zichtbaarKarton(b, raster);
     const eigen = eigenKarton(b);

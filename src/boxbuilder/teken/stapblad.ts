@@ -36,18 +36,22 @@ export function zinTekst(tk: HandleidingTeksten, t: Tekst): string {
   // stap M (Engelse PDF): de kern somt op met "en" (`opsomming`); de zin volgt de taal ("A and B1")
   // stap M2: een getal dat de kern als tekst geeft ("29,5") volgt ook de taal ("29.5")
   for (const [k, v] of Object.entries(t.waarden ?? {})) waarden[k] = typeof v === "number" ? tk.g(v) : /^-?\d+(,\d+)?$/.test(v) ? tk.g(Number(v.replace(",", "."))) : v.replaceAll(" en ", ` ${tk.t("woord.en")} `).replace(/\d+,\d+/g, (m) => tk.g(Number(m.replace(",", ".")))); // stap I (eigen paginacontrole, Engels): ook een getal in een maat ("10 × 10 × 1,5")
+  // PH-095-22 (V896): bij "× n" noemt de zin alle vellen ("P14, P15")
+  if (t.vellen && t.waarden?.code) waarden.code = t.vellen;
   // stap M (Engelse PDF): een naam na een woord met een kleine letter begint klein ("Place supports in compartment 4");
   // in het Nederlands staat de naam vooraan ("Steunen in vak 4 plaatsen")
-  const vorm = tk.t(t.sleutel);
+  // BC22 (V896): met een lijst van vellen erachter blijft de zin binnen 15 woorden
+  const sleutel = t.kort ? `${t.sleutel}.kort` : t.sleutel;
+  const vorm = tk.t(sleutel);
   for (const [k, s] of Object.entries(t.sleutels ?? {})) {
     const w = tk.t(s);
     waarden[k] = new RegExp(`[a-z] \{${k}\}`).test(vorm) && /^[A-Z][a-z]/.test(w) ? w[0]!.toLowerCase() + w.slice(1) : w;
   }
-  const z0 = tk.t(t.sleutel, waarden);
+  const z0 = tk.t(sleutel, waarden);
   // RP5 (0.9.6, V585): de romp vóór de kop ("Bak 1: Bak bouwen")
   const z = t.voor ? tk.t("romp.voor", { romp: zinTekst(tk, t.voor), tekst: z0 }) : z0;
   // BR8: met meer vellen in een stap noemt de zin het vel
-  return t.vel ? `${z.replace(/\.$/, "")} ${tk.t("beeld.velAchter", { code: t.vel })}.` : z;
+  return t.vel ? `${z.replace(/\.$/, "")} ${tk.t("beeld.velAchter", { code: (!t.waarden?.code && t.vellen) || t.vel })}.` : z;
 }
 
 /**
@@ -68,7 +72,7 @@ export function maatTekst(tk: HandleidingTeksten, s: string): string {
 
 /** De teken-instellingen van een beeld voor een PDF (kleuren uit het beeldmodel). */
 export function tekenInstelling(m: Beeldmodel, tk: HandleidingTeksten, kader: BeeldTeken["kader"]): BeeldTeken {
-  return { kader, actie: m.actiekleur, lijm: m.lijmkleur, patroon: new Set(m.patroon.map((p) => p.toLowerCase())), rolLabel: (r) => tk.t(`rolkort.${r}`), vakLabel: (n) => tk.t("beeld.vakNummer", { n }), actieNaam: (x) => x.actieNaam?.code ?? (x.actieNaam?.sleutel ? tk.t(x.actieNaam.sleutel) : undefined), opLabel: (code) => tk.t("rolkort.op", { code }), getal: tk.g, inTaal: (s) => kernTekst(tk, s), ...(HERZIEN.includes(m.template) ? { herzien: true } : {}) };
+  return { kader, actie: m.actiekleur, lijm: m.lijmkleur, patroon: new Set(m.patroon.map((p) => p.toLowerCase())), rolLabel: (r, nr) => tk.t(`rolkort.${r}`, nr === undefined ? undefined : { n: String(nr) }), vakLabel: (n) => tk.t("beeld.vakNummer", { n }), actieNaam: (x) => x.actieNaam?.alle ?? x.actieNaam?.code ?? (x.actieNaam?.sleutel ? tk.t(x.actieNaam.sleutel) : undefined), opLabel: (code) => tk.t("rolkort.op", { code }), getal: tk.g, inTaal: (s) => kernTekst(tk, s), ...(HERZIEN.includes(m.template) ? { herzien: true } : {}) };
 }
 
 export interface StapbladInhoud {

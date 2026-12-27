@@ -237,7 +237,7 @@ describe("V636 (8), G-8: het vel op de bovenplaat van het middendeel", () => {
       const p = b.pijlen[0]!;
       expect(Math.hypot(p.van[0] - p.naar[0], p.van[1] - p.naar[1], p.van[2] - p.naar[2]), b.id).toBeCloseTo(1, 6);
     }
-    expect(zinVan(leg[0]!)).toBe("Leg vel P19 op NB, op de merktekens, en wrijf het glad.");
+    expect(zinVan(leg[0]!)).toBe("Leg vel P19, P20 op NB, op de merktekens, en wrijf het glad.");
   });
   it("geen pijl zonder lengte in de vier handleidingen van de nieuwe vormen", () => {
     for (const x of [zwenk, naad, sier, toren])

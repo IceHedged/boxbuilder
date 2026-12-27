@@ -9,7 +9,7 @@ import { O2 } from "../templates/o2-scharnierdoos";
 import { berekenMagneetdoos, MAGNEETDOOS } from "../templates/magneetdoos";
 import { BAKKENTOREN, berekenBakkentoren, torenMaten } from "../templates/bakkentoren";
 import { alleRompen, laagVan, metTorenInvoer, rompenZonderPlaats, rompSoorten, torenBak } from "./rompen";
-import { gebouwdeBakken, plaatsTorenBak, torenBouwplan, torenFouten, torenKaderRemedie, torenMetBakken } from "./toren";
+import { gebouwdeBakken, plaatsTorenBak, torenBouwplan, torenDekselEerst, torenFouten, torenKaderRemedie, torenMetBakken } from "./toren";
 import { bouwLadetoren, ladetorenBouwplan } from "./ladetoren";
 import { metKlepTegenWand } from "./klep-wand";
 import { bouwZwenk, zwenkBouwplan } from "./zwenk";
@@ -336,7 +336,7 @@ function berekenToren(o: Ontwerp): TemplateResultaat {
   if (m.klepstop) meldingen.push({ code: "toren-klepstop", waarden: {} });
   if (m.acrylspiegel) meldingen.push({ code: "toren-acrylspiegel", waarden: {} });
   const kaal: TemplateResultaat = { ...basis, template: "modulair", meldingen, modulair: { bakken: [], steunen: [], cellen } };
-  return geplaatst.length ? torenMetBakken(ot, kaal, geplaatst, voegHulpmiddelToe) : kaal;
+  return geplaatst.length ? torenMetBakken(ot, kaal, geplaatst, voegHulpmiddelToe) : torenDekselEerst(ot, kaal);
 }
 
 /**

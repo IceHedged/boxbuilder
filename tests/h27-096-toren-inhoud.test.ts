@@ -368,11 +368,11 @@ describe("RP4: KB5 voor de toren, de baan in de ruimte per fase", () => {
     expect(R.scharnieren!.find((s) => s.id === HELFT_B)!.blokken).not.toContain(wand.id);
   });
 
-  it("TO3: een toren zonder gebouwde bak heeft geen fasen en loopt niet door KB5 (de oude controle blijft)", () => {
-    for (const o of [TA, TE]) {
+  it("TO3: een toren zonder gebouwde bak heeft geen fasen en loopt niet door KB5 (de oude controle blijft); met een los deksel wel: dat gaat eerst af (V892, O-097-45)", () => {
+    for (const [o, deksel] of [[TA, false], [TE, true]] as const) {
       const r = berekenTemplate(o);
-      expect(heeftFasen(r)).toBe(false);
-      expect(kb5Van(r)).toBeNull();
+      expect(heeftFasen(r)).toBe(deksel);
+      expect(kb5Van(r)).toEqual(deksel ? [] : null);
       expect(r.modulair!.toren).toBeUndefined();
     }
   });

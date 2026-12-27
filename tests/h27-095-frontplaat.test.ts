@@ -241,7 +241,7 @@ describe("FP3: bekleden en het recept", () => {
     expect(s.delen).toEqual(["lade", "frontplaat"]);
     expect(s.verbinding).toBe("lijm");
     expect(s.na).toContain("ladePassen");
-    expect((nl as Record<string, string>)["samen.frontplaatPassen.uitleg"]).toContain("Controleer de maat van de frontplaat tegen de opening: rondom 3 over de opening.");
+    expect((nl as Record<string, string>)["samen.frontplaatPassen.uitleg"]).toContain("Controleer de maat van de frontplaat tegen de opening: rondom 3 mm over de opening.");
   });
 });
 

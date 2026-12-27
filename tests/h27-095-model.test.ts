@@ -260,7 +260,7 @@ describe("27.29, tabel Gegevensmodel 0.9.5: elke nieuwe code heeft een tekst met
   it("FP3, V451: de samenvoeging frontplaat passen met de zin van K1", () => {
     beide("samen.frontplaatPassen.kop");
     beide("samen.frontplaatPassen.uitleg");
-    expect(NL["samen.frontplaatPassen.uitleg"]).toContain("Controleer de maat van de frontplaat tegen de opening: rondom 3 over de opening.");
+    expect(NL["samen.frontplaatPassen.uitleg"]).toContain("Controleer de maat van de frontplaat tegen de opening: rondom 3 mm over de opening.");
     expect(EN["samen.frontplaatPassen.uitleg"]).toContain("3 mm");
   });
 });

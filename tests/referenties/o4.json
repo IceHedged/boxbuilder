@@ -1095,6 +1095,18 @@
     {
      "id": "9d",
      "soort": "plaatsen",
+     "zin": "Lijm de pen dwars op het lipje, 8,5 mm van het eind.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "gastheer": ["lipje1"],
+      "actie": ["pen1"]
+     }
+    },
+    {
+     "id": "9e",
+     "soort": "plaatsen",
      "zin": "Lijm het lipje met de pen 25 mm op K4; 24,5 mm blijft vrij.",
      "camera": {
       "kijk": "boven-achter-rechts"
@@ -1106,7 +1118,7 @@
      }
     },
     {
-     "id": "9e",
+     "id": "9f",
      "soort": "controleren",
      "zin": "Sluit de doos: de lus gaat over de pen.",
      "camera": {
@@ -1600,9 +1612,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "9ff058b10e2e1707",
+  "hash": "e66b946fce5f5eb6",
   "stappen": 17,
-  "beelden": 79,
+  "beelden": 80,
   "fouten": []
  }
 }

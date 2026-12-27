@@ -486,7 +486,7 @@
     {
      "id": "5e",
      "soort": "lijmen",
-     "zin": "Leg vel P4 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P4–P7 plat, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -497,7 +497,7 @@
     {
      "id": "5f",
      "soort": "plaatsen",
-     "zin": "Leg SK1 plat op het vel, op de merktekens (vel P4).",
+     "zin": "Leg SK1 plat op het vel, op de merktekens (vel P4–P7).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -508,7 +508,7 @@
     {
      "id": "5g",
      "soort": "vouwen",
-     "zin": "Vouw het vel over de bovenrand en wrijf aan (vel P4).",
+     "zin": "Vouw het vel over de bovenrand en wrijf aan (vel P4–P7).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -519,7 +519,7 @@
     {
      "id": "5h",
      "soort": "vouwen",
-     "zin": "Houd het schot rechtop. Vouw de flappen van 8 mm haaks naar buiten (vel P4).",
+     "zin": "Houd het schot rechtop. Vouw de flappen (8 mm) haaks naar buiten (vel P4–P7).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -585,7 +585,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "6e8aa63741ed1e45",
+  "hash": "606aff85bdaf190e",
   "stappen": 7,
   "beelden": 28,
   "fouten": []
