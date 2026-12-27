@@ -298,7 +298,7 @@
           {/each}
         </ul>
         {#if herzien(o) && r.keuzes.length}
-          <!-- H27.23, LP1 (V309: alleen modulair en magneetdoos): de looprichting per papierdeel -->
+          <!-- H27.23, LP1 (V309: alleen de kaarten van HERZIEN): de looprichting per papierdeel -->
           <p class="sub">{t("looprichting.kop")}</p>
           <ul class="looprichting" data-testid={`looprichting-${r.papier.id}`}>
             {#each r.keuzes.flatMap((k) => k.optie.delen) as d (d.id)}
