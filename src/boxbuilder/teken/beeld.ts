@@ -196,6 +196,24 @@ function stippels(p: P2[], kleur: string, venster?: Venster, streepjes = false):
     : `<path d="${uit.join(" ")}" stroke="${tint(kleur, 0.6)}" stroke-width="0.3" stroke-linecap="round" fill="none" data-patroon="1"/>`;
 }
 
+/** Het deel van een vlak binnen een bol vlak `om` (Sutherland–Hodgman). */
+export function knipVlak(p: P2[], om: P2[]): P2[] {
+  const draai = om.reduce((s, a, i) => { const c = om[(i + 1) % om.length]!; return s + a.x * c.y - c.x * a.y; }, 0) >= 0 ? 1 : -1;
+  let uit = p;
+  for (let i = 0; i < om.length && uit.length; i++) {
+    const a = om[i]!;
+    const c = om[(i + 1) % om.length]!;
+    const d = (q: P2) => draai * ((c.x - a.x) * (q.y - a.y) - (c.y - a.y) * (q.x - a.x));
+    uit = uit.flatMap((q, j) => {
+      const r = uit[(j + 1) % uit.length]!;
+      const [x, y] = [d(q), d(r)];
+      const f = x / (x - y);
+      return [...(x >= 0 ? [q] : []), ...(x >= 0 !== y >= 0 ? [{ x: q.x + (r.x - q.x) * f, y: q.y + (r.y - q.y) * f }] : [])];
+    });
+  }
+  return uit;
+}
+
 function binnen(p: P2[], x: number, y: number): boolean {
   let in_ = false;
   for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
@@ -612,7 +630,10 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
   const m = KIJK_MAT[b.camera];
   // N40, B-3 (bouwplan 0.8.7): een lijmstrook hoort bij het stuk van haar vlak waar haar midden in ligt (een vlak kan in
   // stukken gedeeld zijn; een later stuk van hetzelfde vlak zou de lijm anders overschilderen); geen: het laatste stuk
-  const lijmBij = new Map<number, typeof b.lijm>();
+  // V771 (0.9.7, stap C2; alleen `herzien`): een deel hangt nog boven de lijm (`beweging`) en het midden van de lijm ligt op geen
+  // stuk van het vaste papier (de inslag van de kast loopt langs de rand): elk stuk krijgt alleen de lijm die erop ligt. Eerst
+  // tekende het laatste stuk de hele lijm, ook over de romp die erboven hangt
+  const lijmBij = new Map<number, { q: P2[]; deels?: true }[]>();
   const randen0 = new Set(b.papier.filter((p) => p.rand).map((p) => `papier:${p.id}`));
   for (const l of b.lijm.filter((x) => x.punten)) {
     const z = l.punten!.map((p) => P(matPunt(m, p)));
@@ -624,8 +645,15 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
       const inMidden = groep.find((i) => binnen(Q[i]!, mid.x, mid.y));
       // (V742: de rest van een ouder vel ligt naast de lijm, niet eronder: geen tweede keer de lijm)
       if (inMidden === undefined && randen0.has(id)) continue;
+      if (inMidden === undefined && t.herzien && b.beweging && id.startsWith("papier:")) {
+        for (const i of groep) {
+          const q = knipVlak(z, Q[i]!);
+          if (opp2(q) > 0.05) lijmBij.set(i, [...(lijmBij.get(i) ?? []), { q, deels: true }]);
+        }
+        continue;
+      }
       const doel = inMidden ?? groep.at(-1)!;
-      lijmBij.set(doel, [...(lijmBij.get(doel) ?? []), l]);
+      lijmBij.set(doel, [...(lijmBij.get(doel) ?? []), { q: z }]);
     }
   }
   const gatDicht = gatOnderVel(b);
@@ -643,7 +671,7 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
     const q = f.punten.map(P);
     if (streng && !s.geest) {
       if (s.lijm) gearceerd.push({ q, i });
-      for (const l of lijmBij.get(i) ?? []) gearceerd.push({ q: l.punten!.map((p) => P(matPunt(m, p))), i });
+      for (const l of lijmBij.get(i) ?? []) gearceerd.push({ q: l.q, i });
     }
     // G19 (bouwplan 0.8.8): BC39 tekent alleen de plaatsen; de vlakken en randen zijn tekst die niemand leest
     if (!t.alleenPlaats) {
@@ -663,8 +691,8 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
       // N40a (plan 0.8.1, P7, blinde lezer): ligt er vast papier of linnen op het vlak (de inslag van de kast), dan staat de
       // lijm ook boven dat papier; anders is het lijmvlak niet te zien
       for (const l of t.alleenPlaats ? [] : (lijmBij.get(i) ?? [])) {
-        const z = l.punten!.map((p) => P(matPunt(m, p)));
-        uit.push(`<path d="${pad(z)}" fill="${t.lijm}" fill-opacity="0.28" stroke="${t.lijm}" stroke-width="0.12"/>`, arcering(z, t.lijm, 0.8, 0.15, opties.venster));
+        const z = l.q;
+        uit.push(`<path d="${pad(z)}" fill="${t.lijm}" fill-opacity="0.28" ${l.deels ? 'stroke="none"' : `stroke="${t.lijm}" stroke-width="0.12"`}/>`, arcering(z, t.lijm, 0.8, 0.15, opties.venster));
       }
       // de randen: echt (geen snede van de BSP); een vouwlijn van het papier dun gestreept
       const randen: string[] = [];

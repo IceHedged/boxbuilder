@@ -179,8 +179,9 @@ export function skeletBouwen(c: ReceptContext): Beeld[] {
     b.richtlijnen = richtlijnen(begin, groep, w);
     // RC2a: de diepte onder de bovenrand, op de buitenhoek vooraan (daar is zij te zien; de plaat hangt er nog boven)
     if (tussen) b.maten.push({ van: [hg.max[0], hg.max[1], hg.max[2]], naar: [hg.max[0], hp.max[1], hg.max[2]], waarde: diep, naam: "diep", hoofd: true });
-    // V58, E-1: de maat van de opening
-    if (hoog && !b.maten.length) b.maten.push({ van: [hp.min[0], vloer, hp.max[2]], naar: [hp.min[0], hp.min[1], hp.max[2]], waarde: open, naam: "opening", hoofd: true });
+    // V58, E-1: de maat van de opening, aan de kant van de wand die op zijn plaats komt waar een getekende rand staat: het vlak dat
+    // tegen de zijwanden komt (BC37, 0.9.7, stap C2: het voorvlak van de wand lag bij karton van 3 en 4 mm los in de lucht)
+    if (hoog && !b.maten.length) b.maten.push({ van: [hp.min[0], vloer, hp.min[2]], naar: [hp.min[0], hp.min[1], hp.min[2]], waarde: open, naam: "opening", hoofd: true });
     geplaatst.push(...groep);
   };
   // RC1b (O16): een groep die nog niets raakt, wacht tot een latere groep geplaatst is (een kleine kraag: de tweede

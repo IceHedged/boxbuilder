@@ -2,10 +2,14 @@
 // zelf hersteld; elk herstel heeft hier zijn test (de V-nummers staan in 27.34).
 import { describe, expect, it } from "vitest";
 import { HERZIEN } from "../src/boxbuilder/kern/herzien";
-import { bc2b } from "../src/boxbuilder/kern/instructie/controle";
+import { bc19, bc2b, bc37 } from "../src/boxbuilder/kern/instructie/controle";
+import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import type { Beeld, Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
+import { beeldSvg, knipVlak } from "../src/boxbuilder/teken/beeld";
+import { tekenInstelling } from "../src/boxbuilder/teken/stapblad";
+import { teksten } from "../src/boxbuilder/pdf/handleiding";
 import { composities } from "./helpers/composities";
 import { zonderHerzien } from "./helpers/zonder-herzien";
 
@@ -36,7 +40,7 @@ for (const t of KAARTEN) {
 if (KAARTEN.includes("o5")) modelVan("o5@standaard", { camera: false, oud: true });
 
 describe("HZ1: de vier templates staan in de lijst", () => {
-  it("de lijst", () => expect(KAARTEN).toEqual(["o4", "d6"]));
+  it("de lijst", () => expect(KAARTEN).toEqual(["o4", "d6", "o3"]));
 });
 
 describe("V758 (LC8): 'lade passen' van een oude kaart: voor het vak, helemaal in, loopt vrij", () => {
@@ -71,6 +75,27 @@ describe("O-097-14, V757 (WS1): het front van een lade is bekleed in 'Klaar'", (
   });
 });
 
+describe("V771 (N40a): de lijm op de inslag van de kast ligt niet over de romp die erboven hangt", () => {
+  it("knipVlak: het deel van een vlak binnen een ander vlak", () => {
+    const v = (x0: number, y0: number, x1: number, y1: number) => [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }];
+    const opp = (p: { x: number; y: number }[]) => Math.abs(p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]!; return s + a.x * b.y - b.x * a.y; }, 0)) / 2;
+    expect(opp(knipVlak(v(0, 0, 10, 10), v(8, 0, 20, 10)))).toBeCloseTo(20, 9);
+    expect(opp(knipVlak(v(0, 0, 10, 10), [...v(8, 0, 20, 10)].reverse()))).toBeCloseTo(20, 9);
+    expect(knipVlak(v(0, 0, 10, 10), v(11, 0, 20, 10)).length).toBe(0);
+  });
+  it("o3 9b: geen lijmvlak met een rand (het hele vlak) in het beeld waarin de romp nog hangt", () => {
+    const m = modelVan("o3@standaard");
+    const b = m.stappen.flatMap((s) => s.beelden).find((x) => x.zin.sleutel === "beeld.zetMaten" || (x.soort === "plaatsen" && x.lijm.some((l) => l.blok === "K1")))!;
+    expect(b.beweging).toBeDefined();
+    const t = { ...tekenInstelling(m, teksten("nl"), { x: 0, y: 0, b: 120, h: 100 }), herzien: true };
+    const svg = beeldSvg(b, t);
+    const heel = (s: string) => (s.match(new RegExp(`fill="${t.lijm}" fill-opacity="0\\.28" stroke="${t.lijm}"`, "g")) ?? []).length;
+    const deel = (s: string) => (s.match(new RegExp(`fill="${t.lijm}" fill-opacity="0\\.28" stroke="none"`, "g")) ?? []).length;
+    expect(deel(svg)).toBeGreaterThan(0);
+    expect(heel(svg)).toBeLessThan(heel(beeldSvg(b, { ...t, herzien: false })));
+  });
+});
+
 describe("V759 (BR1a): het binnenvel op de kast heeft geen rolnaam 'plaat' naast de codes", () => {
   it("o4: elke plaat van het vel op de kast is kaal; het vel op de tafel niet; buiten de lijst zoals het was (G22)", () => {
     const op = (m: Beeldmodel) => beelden(m, "beeld.velGlad").flatMap((b) => b.papier).filter((p) => p.rol === "plaat");
@@ -86,6 +111,29 @@ describe("V751, V761 (TS3b): de platen in het beeld heten zoals de zin", () => {
   it("d6 2c: 'HW1–HW4': alle vier de platen hebben hun nummer", () => {
     const b = modelVan("d6@standaard").stappen.flatMap((s) => s.beelden).find((x) => Object.values(x.zin.waarden ?? {}).some((w) => String(w).includes("HW1–HW4")))!;
     expect(b.delen.map((d) => d.code).filter((c) => c?.startsWith("HW")).sort()).toEqual(["HW1", "HW2", "HW3", "HW4"]);
+  });
+});
+
+describe("V765 (BR1, BC19): een arm van een kruis staat tegen zijn wand", () => {
+  it.each(["o3@klein", "o3@groot", "o5@klein", "o5@groot"].filter((x) => KAARTEN.includes(x.split("@")[0]!)))("%s: elk vel ligt op al zijn doelplaten", (id) => {
+    expect(bc19(modelVan(id, { camera: false }))).toEqual([]);
+  });
+  it.each(["o3@standaard", "o3@klein"])("%s 4: elke arm van het binnenvel gaat van T af omhoog, geen hangt onder T", (id) => {
+    const m = modelVan(id, { camera: false });
+    const b = beelden(m, "beeld.binnenWand").concat(beelden(m, "beeld.binnenTegenAnder")).filter((x) => x.papier.some((p) => p.id.startsWith("P4:"))).at(-1)!;
+    const vel = b.papier.filter((p) => p.id.startsWith("P4:") && !p.id.endsWith(":voor"));
+    const bodem = vel.find((p) => p.rol === "bodem")!.punten[0]![1];
+    for (const p of vel) for (const q of p.punten) expect(q[1], p.id).toBeGreaterThan(bodem - 0.1);
+  });
+});
+
+describe("V58, BC37 (KB-L2): de maat van de opening onder RV begint en eindigt op een getekende rand", () => {
+  it.each([3, 4])("o3 met karton van %s", (t) => {
+    const o = composities().find((c) => c.id === "o3@standaard")!.maak();
+    const dik = vulBekleding({ ...o, instellingen: { ...o.instellingen, t } });
+    const m = maakBeeldmodel(dik, berekenTemplate(dik)).model;
+    const s = m.stappen.find((x) => x.beelden.some((b) => b.maten.some((q) => q.naam === "opening")))!;
+    expect(bc37({ ...m, stappen: [s] })).toEqual([]);
   });
 });
 
