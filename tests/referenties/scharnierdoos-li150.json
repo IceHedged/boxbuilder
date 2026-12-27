@@ -1,6 +1,6 @@
 {
  "kaart": "Scharnierdoos Li150",
- "template": "o2",
+ "template": "modulair",
  "buitenmaat": {
   "breedte": 102,
   "hoogte": 30.5,
@@ -920,7 +920,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "304ce1c6542cd048",
+  "hash": "6c77593b76126cf2",
   "stappen": 11,
   "beelden": 45,
   "fouten": []

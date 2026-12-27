@@ -817,11 +817,12 @@
     if (klaar) sleepStart = null;
   }
 
-  export function nieuw(o: Ontwerp) {
+  /** `segment`: het segment dat direct gekozen is (V652: de Vakkenbak uit het menu begint, ook omgezet, met zijn bak). */
+  export function nieuw(o: Ontwerp, segment: string | null = o.template === "o1" ? "bak" : null) {
     // MP7: een nieuw ontwerp krijgt het standaardprofiel
     staat.ontwerp = pasProfielToe(o, standaardVoorNieuw());
     // H12.3 punt 1: bij O1 is het segment direct gekozen
-    staat.segment = o.template === "o1" ? "bak" : null;
+    staat.segment = segment;
     staat.bovenaanzicht = false;
     openStand = 0;
     scharnierStand = {};

@@ -248,10 +248,14 @@ const TABEL: Record<string, Begrip> = {
   "hd@bakkentoren": r("deksel", undefined, "y"),
   "sd@bakkentoren": r("deksel", undefined, "speling"),
   // 27.31, TO1 (0.9.6): een modulaire toren heeft de velden van de Bakkentoren
-  "Ab@modulair": r("bakken", "buiten", "x"),
-  "Db@modulair": r("bakken", "buiten", "z"),
+  // V652, V844 (0.9.7, stap C3): de woorden Breedte en Diepte blijven voor de toren (BG4: zij is een kast)
+  "Ab@modulair": r("bakken", "buiten", "x", "breedte"),
+  "Db@modulair": r("bakken", "buiten", "z", "diepte"),
   "H@modulair": r("toren", "buiten", "y"),
   "hb@modulair": r("bakken", undefined, "y", "hoogtePerLaag"),
+  // V829 (0.9.7, stap C3): ook de twee spelingen (BG9: v had geen begrip, c heette naar het dekselbakje van de kraagdoos)
+  "c@modulair": r("bakken", undefined, "speling"),
+  "v@modulair": r("bakken", undefined, "speling", "spelingTussen"),
   "vo@modulair": r("bakken", undefined, "afstand", "afstandOnder"),
   "vb@modulair": r("bakken", undefined, "afstand", "afstandBoven"),
   "sd@modulair": r("deksel", undefined, "speling"),

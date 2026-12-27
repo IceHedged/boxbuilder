@@ -901,7 +901,8 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"], beelden: re
   if (s.id === "samen.bakkenVerlijmen" && r.lagen) for (const l of r.lagen) notities.push(zin("handleiding.laag", { i: String(l.i), helft: l.helft, z: g(l.y0) }));
   if (r.template === "d3" && s.id === "bak.skelet" && a.a !== undefined && a.b !== undefined) notities.push(a.hoek !== undefined ? zin("handleiding.deellijnHoek", { maten: `a ${g(a.a)} – b ${g(a.b)}`, hoek: g(Math.round(a.hoek * 10) / 10) }) : zin("handleiding.deellijn", { maten: `a ${g(a.a)} – b ${g(a.b)}` }));
   if (s.id === "deur.skelet" && a.S !== undefined) notities.push(zin("handleiding.deellijn", { maten: `S ${g(a.S)} – P_L ${g(a.PL ?? 0)}, S ${g(a.S)} – P_R ${g(a.PR ?? 0)}` }));
-  if (s.id === "helftA.skelet" && r.template === "bakkentoren") notities.push(zin("handleiding.diagonaal"));
+  // H17.2; V844 (0.9.7, stap C3): ook bij de modulaire toren (een omgezette Bakkentoren verliest de notitie niet)
+  if (s.id === "helftA.skelet" && (r.template === "bakkentoren" || c.o.modulair?.basis === "toren")) notities.push(zin("handleiding.diagonaal"));
   if (s.soort === "sluiting" && r.sluiting) {
     const sl = r.sluiting;
     const naam = (id: string) => naamOpTekening(c.alle, id);

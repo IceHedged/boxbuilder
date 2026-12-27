@@ -1,6 +1,6 @@
 {
  "kaart": "Bakkentoren 3 lagen bak1 sier2",
- "template": "bakkentoren",
+ "template": "modulair",
  "buitenmaat": {
   "breedte": 122,
   "hoogte": 160,
@@ -844,7 +844,20 @@
      "soort": "vouwen",
      "zin": "Vouw de omslag naar binnen en wrijf aan (vel P5).",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-links"
+     },
+     "delen": {
+      "rest": ["WB1", "WB2", "DB1", "DB2", "WB2-WA1.buiten:WB2", "WA1", "WA2", "DA1", "DA2", "WB2-WA1.buiten:WA1"],
+      "geest": ["WB1", "WB2"]
+     }
+    },
+    {
+     "id": "6k",
+     "soort": "vouwen",
+     "zin": "Vouw de omslag naar binnen en wrijf aan (vel P5).",
+     "camera": {
+      "kijk": "boven-achter-rechts",
+      "vanAchter": true
      },
      "delen": {
       "rest": ["WB1", "WB2", "DB1", "DB2", "WB2-WA1.buiten:WB2", "WA1", "WA2", "DA1", "DA2", "WB2-WA1.buiten:WA1"]
@@ -1601,9 +1614,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "7d7c63d938e9a1aa",
+  "hash": "3eafe619f0551674",
   "stappen": 17,
-  "beelden": 85,
+  "beelden": 86,
   "fouten": []
  }
 }

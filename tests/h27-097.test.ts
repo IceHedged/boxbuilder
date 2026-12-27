@@ -17,6 +17,7 @@ import { gelijkeIndeling } from "../src/boxbuilder/kern/bouwstenen/vakindeling";
 import { HERZIEN } from "../src/boxbuilder/kern/herzien";
 import { inv1, inv3 } from "../src/boxbuilder/kern/invarianten";
 import { basisOntwerp } from "../src/boxbuilder/kern/modulair/bouw";
+import { zetOm } from "../src/boxbuilder/kern/modulair/zet-om";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import { pasToe } from "../src/boxbuilder/kern/modulair/gereedschap";
 import { GROEP_LUS, LUS } from "../src/boxbuilder/kern/modulair/module/gedeeld";
@@ -122,11 +123,13 @@ describe("27.33 en 27.34: opbouw, stand 0.9.7, besluiten en G25", () => {
     for (const x of ["**Omzetten**", "**Herzien**", "**De lijst `HERZIEN`**", '**"Telt"**', '**"Bekend"**', "BC2b of BC3x in een beeld van een bekleedstap", "mogen alleen dalen"]) expect(namen, x).toContain(x);
   });
   it("de drie lagen in getallen: 44 referenties (21 oud, 23 modulair of Magneetdoos) en 1685 matrixregels", () => {
-    const map = readdirSync("tests/referenties").filter((x) => x.endsWith(".json"));
+    // (stap C3: zonder de omgezette kaarten, die er in deze ronde bij komen: 5 referenties en 15 matrixregels `omgezet-…`)
+    const omgezet = (x: string) => x.startsWith("omgezet-");
+    const map = readdirSync("tests/referenties").filter((x) => x.endsWith(".json") && !omgezet(x));
     const kaarten = map.filter((x) => x !== "matrix-088.json");
     const modulair = kaarten.filter((x) => /^(modulair-|magneetdoos)/.test(x));
     expect([kaarten.length, kaarten.length - modulair.length, modulair.length]).toEqual([44, 21, 23]);
-    expect(Object.keys(json<Record<string, unknown>>("tests/referenties/matrix-088.json"))).toHaveLength(1685);
+    expect(Object.keys(json<Record<string, unknown>>("tests/referenties/matrix-088.json")).filter((x) => !omgezet(x))).toHaveLength(1685);
     const lagen = h2733.split(/\r?\n/).find((r) => r.startsWith("- **Drie lagen")) ?? "";
     for (const x of ["44 bestanden", "21 bestanden", "23 bestanden", "1685 regels"]) expect(lagen, x).toContain(x);
     expect(rij(h2734, "V641").split("|")[3]!.trim()).toBe("44 referenties: 21 oud en 23 modulair; 1685 matrixregels");
@@ -433,7 +436,9 @@ describe("27.33: de voorbeelden van OZ1–OZ3, nagerekend op de code van nu (MT5
     }
     expect(json2(a.stuklijst)).toEqual(voor["kaart:o1"]!.stuklijst);
     const lees = leesOntwerp(readFileSync("tests/fixtures/0.4/o1.boxbuilder", "utf8"));
-    expect(lees.ok && lees.ontwerp.template).toBe("o1");
+    // (stap C3) het bestand opent omgezet, met dezelfde uitvoer
+    expect(lees.ok && lees.ontwerp.template).toBe("modulair");
+    if (lees.ok) expect(json2(referentieLicht(lees.ontwerp).stuklijst)).toEqual(voor["tests/fixtures/0.4/o1.boxbuilder"]!.stuklijst);
     // de regel verwijst met het paragraafnummer (G25): 27.2 voor de basis, 27.31 voor de toren
     const r = rij(h2733, "OZ3");
     expect(r).toContain("de gelijkheid van de basis (27.2, MA3)");
@@ -441,11 +446,7 @@ describe("27.33: de voorbeelden van OZ1–OZ3, nagerekend op de code van nu (MT5
     expect(heel.split(/\r?\n/).find((x) => x.startsWith("| MA3 |")) ?? "").toContain("**Gelijkheid.**");
     expect(tussen("### 27.31 Nieuwe vormen", "### 27.32")).toMatch(/^\| [A-Z]{2}\d \| \*\*Gelijkheid\*\* \(F10a, MA3, MT11\)\. Een toren zonder modules geeft dezelfde uitvoer als de Bakkentoren/m);
   });
-  it.todo("OZ1 (stap C3, antwoord 6b): een omgezet ontwerp heet in de app meteen Modulaire doos; het veld naam gaat één op één over");
-  it.todo("OZ2 (stap C3, antwoord 5b): de vakindeling van een torenlaag boven n vervalt bij het omzetten: zij staat niet in modulair.rompen en niet in segmenten; maten en stuklijst blijven gelijk");
-  it.todo("OZ2 (stap C3): zetOm zet een ontwerp van o1, o2 en bakkentoren om (vakindeling, standaard-vakindeling, deksel, lagen naar rompen); nieuwOntwerpVan blijft het oude ontwerp geven");
-  it.todo("OZ2 (stap C3, EK4): een bestand in de vrije modus, met een wijzigingslog of met een eigen onderdeel houdt de oude template, bij elk openen opnieuw; een omgezet bestand opent zonder melding (antwoord 6b)");
-  it.todo("OZ3 (stap C3): elk van de 11 bestanden en de 5 kaarten geeft na het omzetten de buitenmaat, de afgeleide maten en de stuklijst van uitvoer-096.json (tests/h27-097-bestanden.test.ts)");
+  // (OZ1, OZ2 en OZ3, V643–V651: gebouwd in stap C3; de tests staan in tests/h27-097-bestanden.test.ts)
   it.todo("V648 (stap D): het menu Bewerken → Vrij boetseren weigert een modulaire doos");
   it.todo("V652 (stap D, antwoord 7b): de modulaire toren heeft het gereedschap Deellijn en de knop Naar alle lagen; de omgezette Bakkentoren verliest ze niet");
   // (V667 met V692, O-096-4, en V668, O-096-71: gebouwd in stap C1, pakket P6; de tests staan in tests/h27-097-bouw-kern.test.ts)

@@ -1,6 +1,7 @@
 // H11.6, plan 0.2 T3: templates O1 vakkenbak en O2 scharnierdoos, met presets.
 import { describe, expect, it } from "vitest";
 import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
+import { zetOm } from "../src/boxbuilder/kern/modulair/zet-om";
 import { berekenTemplate, nieuwOntwerpVan, TEMPLATE_INFO } from "../src/boxbuilder/kern/templates";
 
 const stuk = (r: ReturnType<typeof berekenTemplate>, code: string) =>
@@ -86,7 +87,11 @@ describe("plan 0.2 2.4: elk nieuw ontwerp is een geldig bestand", () => {
   it("O1 en O2 (en de kraagdoos) openen na opslaan zonder fout", () => {
     for (const id of ["kraagdoos", "o1", "o2"] as const) {
       const o = nieuwOntwerpVan(id, "nl");
-      expect(leesOntwerp(schrijfOntwerp(o))).toEqual({ ok: true, ontwerp: o });
+      // 27.33, OZ1–OZ3 (0.9.7, stap C3): openen zet O1 en O2 om naar de modulaire doos; een bestand in de vrije modus
+      // houdt de oude template (EK4) en opent zonder verschil
+      expect(leesOntwerp(schrijfOntwerp(o))).toEqual({ ok: true, ontwerp: zetOm(o) });
+      const vrij = { ...o, modus: "vrij" as const };
+      expect(leesOntwerp(schrijfOntwerp(vrij))).toEqual({ ok: true, ontwerp: vrij });
       expect(berekenTemplate(o).blokken.length).toBeGreaterThan(0);
     }
   });

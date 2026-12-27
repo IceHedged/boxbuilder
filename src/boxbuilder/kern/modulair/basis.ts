@@ -134,6 +134,13 @@ export const BASIS: Record<Basis, BasisRegel> = {
   zwenk: { template: "o1", deksel: "bakken", dekselPlaat: null, klepstop: null, rug: null, voorklep: false, kast: false, dichteWanden: ["voor", "achter"], segment: "bak", rompen: "zwenk", invoer: "doos", voetjes: true, etiketBedekt: ["voor", "achter"], etiketBedektRomp: { zwenkLinks: ["rechts"], zwenkRechts: ["links"] }, naadWanden: { zwenkLinks: ["rechts"], zwenkRechts: ["links"] } },
 };
 
+/**
+ * V828, V844 (0.9.7, stap C3): hs (H11.2) is bij een modulaire doos vast te zetten bij de basis bak en scharnier, zoals bij de
+ * Vakkenbak en de Scharnierdoos. Bij de andere basissen deed het slot nooit iets; bij de zwenkniveaus zou één waarde ook
+ * voor de zwenkbakken gelden, die lager zijn (schot-te-hoog).
+ */
+export const hsVrij = (basis: Basis): boolean => basis === "bak" || basis === "scharnier";
+
 /** RP2: de basissen, in de volgorde van de tabel (de keuzes van MU40, het schema van het bestand). */
 export const BASISSEN = Object.keys(BASIS) as [Basis, ...Basis[]];
 

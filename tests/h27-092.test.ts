@@ -133,7 +133,8 @@ describe("27.23: DI, de voorbeelden rekenen na", () => {
     // ronde 0.9.5 (versie 0.9.6, V611, V612): de reeksen modulair-vorm en modulair-vormdoos en de vier kaarten (MT55);
     // stap G (V630): de drie ontwerpen modulair-vormzwenk; (V633): de twee ontwerpen modulair-vormklep
     const nieuw096 = (id: string) => /^modulair-(vorm-\d|vormdoos-\d|vormzwenk-\d|vormklep-\d|(toren|ladetoren|zwenkdoos|sierdoos)[@.])/.test(id);
-    const nieuw = (id: string) => id.startsWith("modulair-mat-") || id.includes("materiaal") || /^modulair-(ddw|wand)-/.test(id) || id.includes("dekDeurWand") || /^modulair-vv-/.test(id) || id.includes("vrijeVorm") || /^modulair-lade-(\d{3}@|vierkant-)/.test(id) || id.includes("ladekastje") || nieuw096(id);
+    // (0.9.7, stap C3: de omgezette kaarten `omgezet-…`)
+    const nieuw = (id: string) => id.startsWith("omgezet-") || id.startsWith("modulair-mat-") || id.includes("materiaal") || /^modulair-(ddw|wand)-/.test(id) || id.includes("dekDeurWand") || /^modulair-vv-/.test(id) || id.includes("vrijeVorm") || /^modulair-lade-(\d{3}@|vierkant-)/.test(id) || id.includes("ladekastje") || nieuw096(id);
     const n = Object.keys((hash as { hashes?: Record<string, unknown> }).hashes ?? hash).filter((id) => !nieuw(id)).length;
     expect(rij(h2723, "DI6")).toContain(`de ${n} ontwerpen van de matrix`);
     const refs = readdirSync("tests/referenties").filter((f) => f.endsWith(".json") && f !== "matrix-088.json" && !nieuw(f)).length;

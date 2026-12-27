@@ -25,11 +25,11 @@
   import Vakkenpaneel from "../Vakkenpaneel.svelte";
   import Modulairpaneel from "./Modulairpaneel.svelte";
   import { isStandaardPas, PASVELDEN, pasregels } from "../../kern/modulair/pasregels";
-  import { bakIn, inzetIn, ladeIn, plateauIn, STANDAARD_MODULAIR } from "../../kern/modulair/boom";
+  import { bakIn, inzetIn, ladeIn, plateauIn, SEGMENT_DOOS, STANDAARD_MODULAIR } from "../../kern/modulair/boom";
   // RP1 (0.9.6, stap D; V574): de cel in elke romp (een pad met de naam van de romp)
   import { celIn, ladePlank, rompVanPad, vakkenSegment } from "../../kern/modulair/romp-bediening";
   import { meerRompen } from "../../kern/modulair/rompen";
-  import { BASIS } from "../../kern/modulair/basis";
+  import { BASIS, hsVrij } from "../../kern/modulair/basis";
   import type { Gereedschap as CelGereedschap } from "../../kern/modulair/gereedschap";
   import { staat } from "../staat.svelte";
   import { profielen, voegToe, werkBij, uniekeNaam } from "../materiaalprofielen.svelte";
@@ -118,6 +118,7 @@
   }
   // B2: hs hoort bij het segment; de andere afgeleide parameters bij het ontwerp
   function isVast(naam: string): boolean {
+    if (naam === "hs" && o.template === "modulair") return o.segmenten?.[SEGMENT_DOOS]?.schotHoogte?.status === "vastgezet";
     if (naam === "hs") return Object.values(o.segmenten ?? {}).some((s) => s.schotHoogte?.status === "vastgezet");
     return o.parameters[naam]?.status === "vastgezet";
   }
@@ -128,7 +129,9 @@
       : { waarde: w, bron: "template" as const, status: "afgeleid" as const };
     if (naam === "hs") {
       o.segmenten ??= {};
-      for (const id of Object.keys(info.segmenten)) o.segmenten[id] = { ...(o.segmenten[id] ?? {}), schotHoogte: par };
+      // V828 (0.9.7, stap C3; 27.33, de bediening): een modulaire doos heeft geen segmenten in haar template (MA7); de
+      // schotten van de doos lezen hs uit het segment "bak", zoals bij de Vakkenbak en de Scharnierdoos
+      for (const id of o.template === "modulair" ? [SEGMENT_DOOS] : Object.keys(info.segmenten)) o.segmenten[id] = { ...(o.segmenten[id] ?? {}), schotHoogte: par };
     } else {
       o.parameters[naam] = par;
     }
@@ -189,6 +192,8 @@
     const regel = regelVan(naam);
     if (!regel) return null;
     const vast = isVast(naam);
+    // V844: bij een basis waar hs niet vast te zetten is, is de waarde alleen te lezen (staat zij al vast: wel vrij te geven)
+    if (naam === "hs" && o.template === "modulair" && !vast && !hsVrij((o.modulair ?? STANDAARD_MODULAIR).basis)) return { soort: "veld", naam, id: naam, regel, alles: true, waarde, uit: true, slot: "alleen", onwijzig: () => {} };
     return { soort: "veld", naam, id: naam, regel, alles: true, waarde, uit: !vast, slot: vast ? "vrij" : "berekend", onslot: () => zetAfgeleid(naam, undefined, !vast), onwijzig: (w) => zetAfgeleid(naam, w) };
   }
 
@@ -268,8 +273,9 @@
         const regel = regelVan(n);
         if (regel) uit.push({ soort: "keuze", naam: n, regel, alles: false, waarde: o.parameters[n]?.waarde ?? info.schakelaarStandaard?.[n] ?? 0, tekst: t(`schakelaar.${n}` as Sleutel), zet: (w) => zetVorm(n, Number(w)) });
       }
+      // (V844: bij de basis toren staat de dekselhoogte hd in het paneel Bakken, niet ook in een eigen groep Deksel)
       // afgeleid, vast te zetten (B2), en berekend (alleen lezen); alleen wat de template nu heeft (O1: hd alleen met deksel)
-      for (const n of info.afgeleid.filter((x) => resultaat.afgeleid[x] !== undefined)) {
+      for (const n of info.afgeleid.filter((x) => resultaat.afgeleid[x] !== undefined && !(torenInvoer && x === "hd"))) {
         const r = afgeleidRij(n, resultaat.afgeleid[n]);
         if (r) uit.push(r);
       }

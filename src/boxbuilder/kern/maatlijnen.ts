@@ -89,7 +89,8 @@ class Bouw {
 
   /** 27.31 (0.9.6): de basis toren (TO1) en de basis ladetoren (LO1) van een modulaire doos. */
   get isToren(): boolean {
-    return !!this.r.modulair?.toren;
+    // V844 (0.9.7, stap C3): de basis telt, niet het plan: een toren zonder inhoud (de omgezette Bakkentoren) heeft geen plan
+    return this.o.template === "modulair" && (this.o.modulair?.basis === "toren" || !!this.r.modulair?.toren);
   }
   get isLadetoren(): boolean {
     return !!this.r.modulair?.ladetoren;

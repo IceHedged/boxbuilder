@@ -10,6 +10,7 @@
   import { schrijfOntwerp } from "../kern/bestand";
   import type { Ontwerp } from "../kern/ontwerp";
   import { nieuwOntwerpVan } from "../kern/templates";
+  import { zetOm } from "../kern/modulair/zet-om";
   import type { PapierRegel } from "../kern/papierbibliotheek";
   import Studio from "./studio/Studio.svelte";
   import ExportScherm from "./export/ExportScherm.svelte";
@@ -51,8 +52,10 @@
   function openTemplate(sleutel: string) {
     const k = kaartVan(sleutel);
     if (!k || !app) return;
-    const o = nieuwOntwerpVan(k.template, taal.huidig, k.preset, t(k.naam as never));
-    app.nieuw(o);
+    // OZ1, OZ2 (27.33): de Vakkenbak, Pennenbak, Scharnierdoos, Bakkentoren en D5 beginnen als modulaire doos
+    const o = zetOm(nieuwOntwerpVan(k.template, taal.huidig, k.preset, t(k.naam as never)));
+    // V652 (H12.3 punt 1): het vooraf gekozen segment "bak" gaat mee voor O1 (de Vakkenbak en de Pennenbak)
+    app.nieuw(o, k.template === "o1" ? "bak" : undefined);
     huidigId = onthoud($state.snapshot(staat.ontwerp) as Ontwerp);
     bewaard = null;
     scherm = "studio";

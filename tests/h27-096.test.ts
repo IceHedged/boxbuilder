@@ -343,7 +343,8 @@ describe("27.31 RP-TO: meer rompen (RP1–RP6) en toren (TO1–TO3), de voorbeel
     // RP2, G22: de matrix (tests/referenties/matrix-088.json) en de referenties (de andere bestanden in die map)
     // (stap F, V611, V612: zonder de nieuwe ontwerpen en kaarten van deze ronde: RP2 gaat over de bestaande)
     // (stap G, V630: en zonder de drie ontwerpen modulair-vormzwenk; V633: en zonder de twee modulair-vormklep)
-    const oud = (id: string) => !/^modulair-(vorm-\d|vormdoos-\d|vormzwenk-\d|vormklep-\d|(toren|ladetoren|zwenkdoos|sierdoos)[@.])/.test(id);
+    // (0.9.7, stap C3: en zonder de omgezette kaarten `omgezet-…`)
+    const oud = (id: string) => !id.startsWith("omgezet-") && !/^modulair-(vorm-\d|vormdoos-\d|vormzwenk-\d|vormklep-\d|(toren|ladetoren|zwenkdoos|sierdoos)[@.])/.test(id);
     const map = readdirSync("tests/referenties").filter((x) => x.endsWith(".json") && oud(x));
     const matrix = Object.keys(JSON.parse(readFileSync("tests/referenties/matrix-088.json", "utf8")) as Record<string, unknown>).filter(oud).length;
     const referenties = map.filter((x) => x !== "matrix-088.json").length;
@@ -2465,7 +2466,7 @@ describe("27.32: de besluiten V611–V619 (stap F; akkoord bij STOP 2)", () => {
     expect(status).toContain("| O-096-34 | **Opgelost (stap F, V624).**");
   });
   it("V612, V630, V633: de matrix heeft 112 ontwerpen meer dan vóór deze ronde, 3 van stap G (modulair-vormzwenk) en 2 met een klep tot de wand (modulair-vormklep)", () => {
-    const ids = Object.keys(JSON.parse(readFileSync("tests/referenties/matrix-088.json", "utf8")) as Record<string, unknown>);
+    const ids = Object.keys(JSON.parse(readFileSync("tests/referenties/matrix-088.json", "utf8")) as Record<string, unknown>).filter((id) => !id.startsWith("omgezet-")); // (0.9.7, stap C3: de omgezette kaarten komen erbij)
     expect(ids.filter((id) => id.startsWith("modulair-vormzwenk-")).length).toBe(3);
     expect(ids.filter((id) => id.startsWith("modulair-vormklep-")).sort()).toEqual(["modulair-vormklep-001@standaard", "modulair-vormklep-002@standaard"]);
     expect(ids.length).toBe(1568 + 112 + 3 + 2);

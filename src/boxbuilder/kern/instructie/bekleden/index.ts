@@ -18,7 +18,7 @@ import type { Uitslagdeel } from "../../uitslag";
 import { vlakIndexen, vlakkenVan } from "../../zicht";
 import type { Beeld, BeeldPapier } from "../handeling";
 import { doorsnedeOppervlak, dot, eenheid, lengte, papierBuitenKarton, papierInKarton, maal, midden, middenVan, min, plus, verplaats, voorPunt } from "../geometrie";
-import { Beelden, delenVan, g, herzien, kantelPijl, naamOpTekening, nieuweVorm096, opsomming, zin, type ReceptContext } from "../recept";
+import { isStrook, Beelden, delenVan, g, herzien, kantelPijl, naamOpTekening, nieuweVorm096, opsomming, zin, type ReceptContext } from "../recept";
 import { eindRichting, vouwenMet, vouwVan } from "../vouw";
 import { vlakOnderPaneel } from "../werkstuk";
 import { kastBinnenVel } from "./kastbinnen";
@@ -1189,7 +1189,10 @@ export function bekleden(c: ReceptContext): Beeld[] {
       b.pijlen.push({ soort: "recht", van: [m0[0], laag, m0[2]], naar: [m0[0], laag - 1, m0[2]], vast: "begin" });
     } else if (opVel) {
       const til = 25;
-      const doel = kastAchtig && nieuw.size ? skeletD.filter((b) => nieuw.has(b.id) && b.materiaal === "karton") : kartonD;
+      // V827 (0.9.7, stap C3; O-097-7; BC10): zitten de platen van de kast al aan elkaar met linnen onder het papier, dan
+      // gaat de kast in één stuk op het vel, met de stroken eraan; geen losse platen op afstand
+      const eenStuk = herzien(c.r) && soort === "kast" && !nieuw.size && skeletD.some((b) => isStrook(b) && bestaat(b));
+      const doel = kastAchtig && nieuw.size ? skeletD.filter((b) => nieuw.has(b.id) && b.materiaal === "karton") : eenStuk ? skeletD.filter((b) => kartonD.includes(b) || (isStrook(b) && bestaat(b))) : kartonD;
       const boven = verplaats(doel, [0, til, 0]);
       const rest = vast.filter((b) => !doel.includes(b));
       const plaatAlleen = !kastAchtig && doel.length > 0 && doel.every((z) => z.max[1] - z.min[1] <= Math.min(z.max[0] - z.min[0], z.max[2] - z.min[2]));
@@ -1199,8 +1202,8 @@ export function bekleden(c: ReceptContext): Beeld[] {
         // H27.31, ZN2, V602 (0.9.6): een arm (drie gelijmde lagen) is één plaat op papier, geen platen op linnen
         // SI3, V606: het bord van een etiketvak ook
         // TS1 (plan 0.8.1, P5): meer dan vijf platen (chitsu B): het aantal, niet elke code (de codes staan op de platen)
-        zin: doel.length > 0 && doel.every((z) => z.groep === "arm" || z.venster) ? zin("beeld.plaatOpVel", { actie: doel[0]!.venster ? doel[0]!.code : lijstNamen(doel.slice(0, 1)) }) : kastAchtig ? (new Set(doel.map((z) => z.id)).size > 5 ? zin("beeld.platenOpVelN", { n: new Set(doel.map((z) => z.id)).size, j: g(spleet(doel)) }) : zin("beeld.platenOpVel", { actie: lijstNamen(doel), j: g(spleet(doel)) })) : plaatAlleen ? zin("beeld.plaatOpVel", { actie: lijstNamen(doel) }) : soort === "polygoon" && plaatNaam ? zin("beeld.opVelMet", { plaat: plaatNaam }, { actie: naam }) : zin(kantel ? "beeld.opVelRug" : "beeld.opVelSkelet", {}, { actie: naam }),
-        noemt: kastAchtig || plaatAlleen ? doel.map((z) => z.code) : [naam],
+        zin: eenStuk ? zin("beeld.kastOmOpVel", {}, { actie: naam }) : doel.length > 0 && doel.every((z) => z.groep === "arm" || z.venster) ? zin("beeld.plaatOpVel", { actie: doel[0]!.venster ? doel[0]!.code : lijstNamen(doel.slice(0, 1)) }) : kastAchtig ? (new Set(doel.map((z) => z.id)).size > 5 ? zin("beeld.platenOpVelN", { n: new Set(doel.map((z) => z.id)).size, j: g(spleet(doel)) }) : zin("beeld.platenOpVel", { actie: lijstNamen(doel), j: g(spleet(doel)) })) : plaatAlleen ? zin("beeld.plaatOpVel", { actie: lijstNamen(doel) }) : soort === "polygoon" && plaatNaam ? zin("beeld.opVelMet", { plaat: plaatNaam }, { actie: naam }) : zin(kantel ? "beeld.opVelRug" : "beeld.opVelSkelet", {}, { actie: naam }),
+        noemt: eenStuk ? [naam] : kastAchtig || plaatAlleen ? doel.map((z) => z.code) : [naam],
         delen: [...delenVan(rest, () => "rest"), ...delenVan(boven, () => "actie")],
       });
       // WS1, HM3: de vellen die al op het onderdeel zitten, gaan mee omhoog (ze hangen niet los onder het opgetilde
@@ -1221,7 +1224,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
       // O-096-93 (4) (0.9.7, stap C2; V805): een plaat uit drie gelijmde lagen (een arm, ZN2) op haar vel: vier streeplijnen en de
       // contour van elke laag samen lazen als een holle bak. Zij is één plaat, zoals in de zin; de pijl toont waar zij naartoe gaat
       b.richtlijnen = herzien(c.r) && boven.length > 1 && boven.every((z) => z.groep === GROEP_ARM) ? [] : richtlijnenNaar(boven, doel);
-      if (kastAchtig && doel.length > 1) {
+      if (kastAchtig && doel.length > 1 && !eenStuk) {
         // HS23 (bouwplan 0.8.8, blinde lezer H-2; V233): de platen zijn opgetild; de maat van de spleet ligt op het vel, tussen
         // de omtrekken van de platen op hun plaats (richtlijnen): de twee einden van de maat zijn getekend
         b.richtlijnen.push(...doel.flatMap((z) => {

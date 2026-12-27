@@ -2,7 +2,7 @@
 // W8 uitgebreid met sneden en lus; nu: plaatsen met lijm), scharnierstappen van een onderdeel (SN2) en "Klaar" (WS4).
 // Geen DOM.
 import { herzien } from "../herzien";
-import { eigenBlokken, opTafel } from "../onderdelen";
+import { eigenBlokken, omdraaien, opTafel } from "../onderdelen";
 import { omhulling, type Blok3D, type Vec3 } from "../ruimte";
 import type { TemplateResultaat } from "../templates";
 import { standBij, standVan, tafelHoeken, type Stand } from "../stand";
@@ -134,7 +134,14 @@ export function scharnierStap(c: ReceptContext): Beeld[] {
   const x = c.onderdelen.find((d) => d.id === c.stap.onderdeel);
   const uit = new Beelden(c, c.stap.onderdeel ?? c.stap.id);
   const ids = new Set([...c.stap.zichtbaar, ...c.stap.nieuw]);
-  const blokken = x ? eigenBlokken(c.r, x, c.alle).filter((b) => ids.has(b.id)) : standVan(c.r, 0, c.alle).filter((b) => ids.has(b.id));
+  let blokken = x ? eigenBlokken(c.r, x, c.alle).filter((b) => ids.has(b.id)) : standVan(c.r, 0, c.alle).filter((b) => ids.has(b.id));
+  // V827 (0.9.7, stap C3; O-097-7; BC2b, N34): de stroken van een platte kast liggen aan de buitenkant, onder het papier. Zij
+  // kwamen van onder tegen de platen en de platen dekten ze af. De platen liggen nu met de buitenkant boven
+  if (herzien(c.r) && x?.soort === "kast") {
+    const stroken = new Set((c.r.linnenScharnieren ?? []).filter((s) => c.stap.scharnieren.includes(s.id)).flatMap((s) => s.stroken.map((b) => b.id)));
+    const [hs, hp] = [blokken.filter((b) => stroken.has(b.id)), blokken.filter((b) => b.materiaal === "karton" && !isStrook(b))];
+    if (hs.length && hp.length && omhulling(hs).max[1] <= omhulling(hp).min[1] + 0.05) blokken = omdraaien(blokken);
+  }
   return scharnierBeelden(c, blokken, c.stap.scharnieren, uit);
 }
 

@@ -11,6 +11,7 @@ import { veelhoekenVan } from "../../src/boxbuilder/kern/instructie/raster";
 import { maakBeeldmodel } from "../../src/boxbuilder/kern/instructie/stappen";
 import { BEELDPROEF, BEKEND_IN_BEKLEEDSTAP, beeldproef, type ProefHulp } from "../../src/boxbuilder/kern/instructie/proef";
 import { INVARIANTEN, INV_CODES } from "../../src/boxbuilder/kern/invarianten";
+import { zetOm } from "../../src/boxbuilder/kern/modulair/zet-om";
 import type { Ontwerp, Sluiting, Vakindeling } from "../../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate, KAARTEN, nieuwOntwerpVan, templateInfo } from "../../src/boxbuilder/kern/templates";
 import type { TemplateResultaat } from "../../src/boxbuilder/kern/templates/type";
@@ -91,6 +92,24 @@ export function composities(): Compositie[] {
       kaart,
       variant: v.id,
       maak: () => schaal(nieuwOntwerpVan(k.template, "nl", k.preset, vertaal("nl", k.naam as Sleutel)), v.factor),
+    }));
+  });
+}
+
+/**
+ * 27.33, OZ1–OZ3 (stap C3): de vijf kaarten die het menu omzet, zoals de gebruiker ze krijgt (zetOm), in de drie maten. Zij
+ * horen bij de matrix van de modulaire doos (tests/h27-matrix.zwaar.test.ts), met een eigen id: `omgezet-o1@standaard`.
+ * De kaarten van `composities` blijven de oude template: een bestand volgens EK4 houdt haar.
+ */
+export const OMGEZETTE_TEMPLATES: readonly string[] = ["o1", "o2", "bakkentoren"];
+export function omgezetteKaarten(): Compositie[] {
+  return KAARTEN.filter((k) => OMGEZETTE_TEMPLATES.includes(k.template)).flatMap((k) => {
+    const kaart = `omgezet-${k.template}${k.preset ? `-${k.preset}` : ""}`;
+    return MAATVARIANTEN.map((v) => ({
+      id: `${kaart}@${v.id}`,
+      kaart,
+      variant: v.id,
+      maak: () => schaal(zetOm(nieuwOntwerpVan(k.template, "nl", k.preset, vertaal("nl", k.naam as Sleutel))), v.factor),
     }));
   });
 }

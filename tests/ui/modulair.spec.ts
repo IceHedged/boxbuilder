@@ -204,8 +204,11 @@ test("MU11: de statusbalk toont het oordeel over de handleiding; na een wijzigin
   await expect(chip).toHaveAttribute("data-handleiding", /^(goed|fout)$/, { timeout: 30_000 });
   console.log(`MU11 Magneetdoos: ${await chip.getAttribute("data-ms")} ms, ${await chip.getAttribute("data-fouten")} fouten, ${await chip.getAttribute("data-bekend")} bekend; ${await chip.getAttribute("data-tip")}`);
 
-  // een oude kaart (nullijn, D4) heeft geen oordeel in de statusbalk
+  // een oude kaart (nullijn, D4) heeft geen oordeel in de statusbalk (0.9.7, stap C3: de Vakkenbak uit het menu is een
+  // modulaire doos en heeft er wel een; de Clamshell houdt haar template)
   await nieuwOntwerp(page, "o1");
+  await expect(chip).toHaveAttribute("data-handleiding", /^(goed|fout)$/, { timeout: 30_000 });
+  await nieuwOntwerp(page, "o3a");
   await expect(chip).toHaveCount(0);
 });
 

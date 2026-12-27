@@ -19,7 +19,7 @@ import { berekenTemplate, type TemplateResultaat } from "../src/boxbuilder/kern/
 import { pasOnderdelenToe } from "../src/boxbuilder/kern/vrij/vertaal";
 import { teksten } from "../src/boxbuilder/pdf/handleiding";
 import { zinTekst } from "../src/boxbuilder/teken/stapblad";
-import { kaarten08, kaarten085 } from "../tests/helpers/kaarten-08";
+import { kaarten08, kaarten085, kaarten097 } from "../tests/helpers/kaarten-08";
 
 export const REFERENTIE_MAP = "tests/referenties";
 
@@ -60,10 +60,11 @@ export interface Referentie {
 
 /**
  * A2: de 19 kaarten van KAARTEN met hun standaardmaten en de fixtures van tests/fixtures/0.8/. Bouwplan 0.8.5 (3.5,
- * MM12; stap L, na het akkoord bij STOP 2): daarna de vijf referenties van 0.8.5 (`kaarten085`).
+ * MM12; stap L, na het akkoord bij STOP 2): daarna de vijf referenties van 0.8.5 (`kaarten085`). Bouwplan 0.9.7 (stap
+ * C3): daarna de vijf omgezette kaarten (`kaarten097`).
  */
 export function referentieKaarten(): { naam: string; o: Ontwerp }[] {
-  return [...kaarten08(), ...kaarten085()];
+  return [...kaarten08(), ...kaarten085(), ...kaarten097()];
 }
 
 /** A1: getallen op 0,01 (geen −0), sleutels gesorteerd, geen undefined; lijsten houden hun volgorde. */

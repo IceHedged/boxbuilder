@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { leesOntwerp } from "../../src/boxbuilder/kern/bestand";
 import type { Ontwerp } from "../../src/boxbuilder/kern/ontwerp";
 import { voorbeeld } from "../../src/boxbuilder/kern/modulair/voorbeelden";
+import { zetOm } from "../../src/boxbuilder/kern/modulair/zet-om";
 import { KAARTEN, nieuwOntwerpVan } from "../../src/boxbuilder/kern/templates";
 import { vertaal, type Sleutel } from "../../src/i18n";
 
@@ -33,4 +34,15 @@ export function kaarten08(): { naam: string; o: Ontwerp }[] {
 export function kaarten085(): { naam: string; o: Ontwerp }[] {
   const uit = KAARTEN.filter((k) => TEMPLATES_085.includes(k.template)).map((k) => ({ naam: k.preset ? `${k.template}-${k.preset}` : k.template, o: nieuwOntwerpVan(k.template, "nl", k.preset, vertaal("nl", k.naam as Sleutel)) }));
   return [...uit, { naam: "modulair-bakInBak", o: voorbeeld("bakInBak") }];
+}
+
+/**
+ * Bouwplan 0.9.7 (27.33, OZ1–OZ3; stap C3, V824): de vijf kaarten van O1, O2 en de Bakkentoren zoals het menu ze geeft
+ * (zetOm), onder een eigen naam (`omgezet-o1`). De oude kaarten van `kaarten08` blijven: een bestand volgens EK4 houdt de
+ * oude template.
+ */
+export function kaarten097(): { naam: string; o: Ontwerp }[] {
+  return kaarten08()
+    .filter((k) => ["o1", "o2", "bakkentoren"].includes(k.o.template))
+    .map((k) => ({ naam: `omgezet-${k.naam}`, o: zetOm(k.o) }));
 }
