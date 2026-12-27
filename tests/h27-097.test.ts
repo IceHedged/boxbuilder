@@ -129,13 +129,14 @@ describe("27.33 en 27.34: opbouw, stand 0.9.7, besluiten en G25", () => {
     for (const x of ["**Omzetten**", "**Herzien**", "**De lijst `HERZIEN`**", '**"Telt"**', '**"Bekend"**', "BC2b of BC3x in een beeld van een bekleedstap", "mogen alleen dalen"]) expect(namen, x).toContain(x);
   });
   it("de drie lagen in getallen: 44 referenties (21 oud, 23 modulair of Magneetdoos) en 1685 matrixregels", () => {
+    // (V863: en zonder `modulair-vormfront-001`, die in deze ronde bij de matrix komt)
     // (stap C3: zonder de omgezette kaarten, die er in deze ronde bij komen: 5 referenties en 15 matrixregels `omgezet-…`)
     const omgezet = (x: string) => x.startsWith("omgezet-");
     const map = readdirSync("tests/referenties").filter((x) => x.endsWith(".json") && !omgezet(x));
     const kaarten = map.filter((x) => x !== "matrix-088.json");
     const modulair = kaarten.filter((x) => /^(modulair-|magneetdoos)/.test(x));
     expect([kaarten.length, kaarten.length - modulair.length, modulair.length]).toEqual([44, 21, 23]);
-    expect(Object.keys(json<Record<string, unknown>>("tests/referenties/matrix-088.json")).filter((x) => !omgezet(x))).toHaveLength(1685);
+    expect(Object.keys(json<Record<string, unknown>>("tests/referenties/matrix-088.json")).filter((x) => !omgezet(x) && !x.startsWith("modulair-vormfront-"))).toHaveLength(1685);
     const lagen = h2733.split(/\r?\n/).find((r) => r.startsWith("- **Drie lagen")) ?? "";
     for (const x of ["44 bestanden", "21 bestanden", "23 bestanden", "1685 regels"]) expect(lagen, x).toContain(x);
     expect(rij(h2734, "V641").split("|")[3]!.trim()).toBe("44 referenties: 21 oud en 23 modulair; 1685 matrixregels");
@@ -167,7 +168,7 @@ describe("27.33 en 27.34: opbouw, stand 0.9.7, besluiten en G25", () => {
     expect(stand).toContain(`V${LAATSTE_B + 1}–V${LAATSTE_C1} komen uit stap C1 en V${LAATSTE_C1 + 1}–V${LAATSTE_C2} uit stap C2; V${LAATSTE_C2 + 1}–V${LAATSTE_C3} en V${LEZER_C3} uit stap C3`);
     expect(stand).toContain(`V${LAATSTE_C3 + 1}–V843, V845 en V846 uit stap D`);
     expect(stand).toContain(`V${SLOT_C2[0]} en V${SLOT_C2[1]} uit het slot van stap C2`);
-    expect(stand).toContain("V849–V861 uit stap D");
+    expect(stand).toContain("V849–V863 uit stap D");
     expect(stand).toContain("zij zijn voorlopig tot STOP 2");
     expect(heel.split("**Stand 0.9.7**").length).toBe(2);
   });

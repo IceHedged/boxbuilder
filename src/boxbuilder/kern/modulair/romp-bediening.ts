@@ -21,7 +21,7 @@ import type { ModulairPlan } from "./modules";
 import type { BaanBotsing } from "../botsing-baan";
 import { vensterGreep as vensterGreepInRomp } from "./module/venster";
 import { etiketGreep as etiketGreepInRomp, type EtiketGreep } from "./sier";
-import { celMaat as celMaatInRomp, cellenOnder, greepEigenaar as greepEigenaarInRomp, grepen as grepenInRomp, ladePlanken, opbouwBoom, type OpbouwKnoop } from "./plaats";
+import { celMaat as celMaatInRomp, cellenOnder, greepEigenaar as greepEigenaarInRomp, grepen as grepenInRomp, opbouwBoom, type OpbouwKnoop } from "./plaats";
 import { metTorenInvoer, alleRompen, eersteRomp, inRomp, isZwenkbak, laagVan, meerRompen, padInRomp, ROMP_RECHTS, rompNamen, rompOntwerp, rompRuimte, ruimteLeeg, torenBak, ZWENK_LINKS, type InRomp } from "./rompen";
 import { berekenTemplate } from "../templates";
 import { torenMaten } from "../templates/bakkentoren";
@@ -472,12 +472,6 @@ export function opbouwBomen(o: Ontwerp): RompKnoop {
   // LO1 (stap D, V582): het middendeel van de ladetoren is geen romp; zijn lade onderin staat er wel, met haar greep
   const lade = BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].rompen === "twee" ? ladetorenKeuze(o).lade : undefined;
   return { soort: "doos", kinderen: [...rompen, ...(lade ? [{ soort: "middendeel" as const, kinderen: [{ soort: "middenLade" as const, greep: lade.greep ?? "lusje", kinderen: [] }] }] : [])] };
-}
-
-/** LK1, RP1: de planken boven de lades van een groep, in elke romp (de paden van het hele ontwerp). */
-export function ladePlankenRompen(o: Ontwerp): Map<string, "tussen" | "boven"> {
-  if (!meerRompen(o)) return ladePlanken(o);
-  return new Map(alleRompen(o).flatMap((r) => [...ladePlanken(r.ontwerp)].map(([pad, v]) => [padInRomp(o, r.romp, pad), v] as [string, "tussen" | "boven"])));
 }
 
 /** Een maat van de basis in Eigenschappen: de waarde, of zij gezet is (`vrij`; anders de standaard) en haar grenzen. */

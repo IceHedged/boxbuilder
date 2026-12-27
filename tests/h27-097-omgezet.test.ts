@@ -8,6 +8,8 @@ import { zetOm } from "../src/boxbuilder/kern/modulair/zet-om";
 import { gelijkeIndeling } from "../src/boxbuilder/kern/bouwstenen/vakindeling";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
+import en from "../src/i18n/en.json";
+import nl from "../src/i18n/nl.json";
 import { kruis, metVak, papierPerVlak } from "./helpers/omzetten";
 
 /** De schotten zonder papier: de vlakken van de schotten zijn niet bekleed. */
@@ -29,6 +31,27 @@ describe("V826 (O-097-7; HS17, V207; BC34): schotten zonder papier die elkaar ni
   it("schotten die elkaar raken (het kruis van H12.6 met inkepingen) houden hun bouwstap; met papier ook", () => {
     const k = zetOm(zonderPapier(metVak(nieuwOntwerpVan("o1", "nl"), "bak", kruis(gelijkeIndeling("breedte", [2, 2])))));
     expect(handleidingStappen(k, berekenTemplate(k)).some((s) => s.soort === "bouw" && s.onderdeel?.startsWith("schotten"))).toBe(true);
+  });
+});
+
+describe("V862 (O-097-40; H11.2, SC6): de uitleg van het plaatsen noemt de flappen van 8 alleen bij papier", () => {
+  const uitleg = (o: Ontwerp, id: RegExp) => handleidingStappen(o, berekenTemplate(o)).filter((s) => id.test(s.id)).map((s) => s.uitleg.sleutel);
+  it("schotten met en zonder papier, bij de Vakkenbak en omgezet", () => {
+    for (const o of [nieuwOntwerpVan("o1", "nl"), zetOm(nieuwOntwerpVan("o1", "nl"))]) {
+      expect(uitleg(o, /^samen\.schottenPlaatsen/)).toEqual(["samen.schottenPlaatsen.uitleg"]);
+      expect(uitleg(zonderPapier(o), /^samen\.schottenPlaatsen/)).toEqual(["samen.schottenPlaatsen.uitlegKaal"]);
+    }
+  });
+  it("de teksten zonder papier noemen geen flap; de rest van de zin blijft (nl en en)", () => {
+    for (const t of [nl, en] as Record<string, string>[]) {
+      const kaal = Object.keys(t).filter((k) => /^samen\.(schotten|steunen)Plaatsen\..*Kaal$/.test(k));
+      expect(kaal).toHaveLength(5);
+      for (const k of kaal) {
+        expect(t[k], k).not.toMatch(/flap|\b8\b/);
+        const met = t[k.replace(/Kaal$/, "")]!.split(". ");
+        expect(met.length - t[k]!.split(". ").length, k).toBe(1);
+      }
+    }
   });
 });
 

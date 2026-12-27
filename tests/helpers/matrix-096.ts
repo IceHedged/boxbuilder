@@ -14,6 +14,7 @@ import { voorbeeld } from "../../src/boxbuilder/kern/modulair/voorbeelden";
 import { voorbeeldRomp } from "../../src/boxbuilder/kern/modulair/voorbeeld-rompen";
 import type { Ontwerp } from "../../src/boxbuilder/kern/ontwerp";
 import { basisdoos, paarsgewijsGeldig, SEED, type Compositie, type Variant } from "./composities";
+import { ladetoren, reeks } from "./ladetorens";
 
 /** Eén handeling: een gereedschap op een cel, of (EG2) de eigen module "Bak met lussen" uit de Naaidoos. */
 type Stap096 = [Gereedschap | "eigen", string];
@@ -260,7 +261,21 @@ export function matrix096Klep(): Compositie096<Keuze096>[] {
   });
 }
 
-/** MT53, V612: de hele groep van 0.9.6. */
+// ---- (5) V863 (0.9.7, T13; O-096-69 (2)): een etiketvak op een frontplaat in een romp
+/**
+ * V863: `modulair-vormfront-NNN`: het gereedschap weigert een frontplaat in elke romp (TO2, ZN1, V627). Een bestand van 0.9.6 van
+ * vóór V627 heeft haar nog: twee lades per romp en op de bovenste lade rechts een frontplaat van 3 met een etiketvak (SI3). Het
+ * ontwerp wordt gebouwd, met de melding `ladetoren-ladetorenFrontplaat`. Aan het eind van de groep: elk ouder nummer blijft.
+ */
+export function matrix096Front(): Compositie096<Keuze096>[] {
+  const kaart = "modulair-vormfront-001";
+  const { soort: _s, ...etiket } = ETIKET;
+  void _s;
+  const maakMet = () => ({ o: { ...ladetoren(reeks(2, 60), reeks(2, 60, {}, { frontplaat: { dikte: 3 }, etiketvak: etiket })), naam: kaart }, geweigerd: [] as string[] });
+  return [{ id: `${kaart}@standaard`, kaart, variant: "standaard", combinatie: { keuze: "ladetoren-frontplaat-etiket" }, maak: () => maakMet().o, maakMet }];
+}
+
+/** MT53, V612: de hele groep van 0.9.6 (en V863 aan het eind). */
 export function matrix096Vormen(): Compositie096<Combinatie096 | Combinatie096Doos | Keuze096>[] {
-  return [...matrix096Rompen(), ...matrix096Dozen(), ...matrix096Zwenk(), ...matrix096Klep()];
+  return [...matrix096Rompen(), ...matrix096Dozen(), ...matrix096Zwenk(), ...matrix096Klep(), ...matrix096Front()];
 }

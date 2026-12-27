@@ -435,6 +435,13 @@ export function metLosseRompen(geheel: HStap[], los: LosseRomp[]): { stappen: HS
 export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
   const vlakkenAlle = handleidingVlakken(o, r);
   const metPapier = new Set(vlakkenMetPapier(o, r).map((v) => v.id));
+  // H11.2, SC6, V862 (O-097-40): de flappen van 8 zijn van het schotpapier: schotten of steunen zonder papier hebben ze niet, en
+  // de uitleg van het plaatsen noemt ze dan niet
+  const zonderFlappen = (s: Samenvoeging): Tekst | undefined => {
+    if (!s.uitleg || !/^samen\.(schottenPlaatsen\.uitleg|steunenPlaatsen\.uitleg\.(achterVoor|linksRechts)(Lade)?)$/.test(s.uitleg.sleutel)) return undefined;
+    const vlakken = onderdelen.filter((x) => s.delen.slice(1).includes(x.id)).flatMap((x) => x.vlakken);
+    return vlakken.some((id) => metPapier.has(id)) ? undefined : { ...s.uitleg, sleutel: `${s.uitleg.sleutel}Kaal` };
+  };
   let { onderdelen } = onderdelenVan(r, vlakkenAlle);
   const { samenvoegingen } = onderdelenVan(r, vlakkenAlle);
   const perVlak = new Map(vlakkenAlle.map((v) => [v.id, v]));
@@ -721,7 +728,7 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
         soort: "samenvoegen",
         samenvoeging: s.id,
         kop: s.kop ?? { sleutel: `samen.${s.id}.kop` },
-        uitleg: s.uitleg ?? { sleutel: `samen.${s.id}.uitleg` },
+        uitleg: zonderFlappen(s) ?? s.uitleg ?? { sleutel: `samen.${s.id}.uitleg` },
         bouw: kaleSteun,
         codes: [...new Set(s.delen.flatMap((d) => codesVan(onderdelen.find((x) => x.id === d)!)))],
         ...(vlak ? { vlak } : {}),
