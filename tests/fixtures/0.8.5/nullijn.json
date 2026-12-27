@@ -27,11 +27,11 @@
   "BC15": 0,
   "BC16": 0,
   "reserve": 0,
-  "BC2b": 636,
+  "BC2b": 630,
   "BC3x": 128,
   "BC17": 0,
   "BC18": 18,
-  "BC19": 4,
+  "BC19": 0,
   "BC20": 0,
   "BC21": 0,
   "BC22": 0,
@@ -82,8 +82,7 @@
    "BC3x": 3
   },
   "o5": {
-   "BC2b": 48,
-   "BC19": 4
+   "BC2b": 42
   },
   "chitsu-A": {
    "BC2b": 3,
@@ -1254,7 +1253,7 @@
    "BC15": 0,
    "BC16": 0,
    "reserve": 0,
-   "BC2b": 16,
+   "BC2b": 14,
    "BC3x": 0,
    "BC17": 0,
    "BC18": 0,
@@ -1306,11 +1305,11 @@
    "BC15": 0,
    "BC16": 0,
    "reserve": 0,
-   "BC2b": 16,
+   "BC2b": 14,
    "BC3x": 0,
    "BC17": 0,
    "BC18": 0,
-   "BC19": 2,
+   "BC19": 0,
    "BC20": 0,
    "BC21": 0,
    "BC22": 0,
@@ -1358,11 +1357,11 @@
    "BC15": 0,
    "BC16": 0,
    "reserve": 0,
-   "BC2b": 16,
+   "BC2b": 14,
    "BC3x": 0,
    "BC17": 0,
    "BC18": 0,
-   "BC19": 2,
+   "BC19": 0,
    "BC20": 0,
    "BC21": 0,
    "BC22": 0,
@@ -3110,9 +3109,6 @@
    "kraagdoos@standaard": "beeld 2d: 52 % zichtbaar als de geest afdekt",
    "kraagdoos@klein": "beeld 2d: 53 % zichtbaar als de geest afdekt",
    "kraagdoos@groot": "beeld 2d: 52 % zichtbaar als de geest afdekt",
-   "o5@standaard": "beeld 3d: 50 % zichtbaar als de geest afdekt",
-   "o5@klein": "beeld 3e: 2 % zichtbaar als de geest afdekt",
-   "o5@groot": "beeld 3e: 3 % zichtbaar als de geest afdekt",
    "chitsu-A@standaard": "beeld 4c: 0 % zichtbaar als de geest afdekt",
    "chitsu-A@klein": "beeld 4c: 0 % zichtbaar als de geest afdekt",
    "chitsu-A@groot": "beeld 4c: 0 % zichtbaar als de geest afdekt",
@@ -3163,7 +3159,10 @@
    "o3a@groot": "bekend in een bekleedstap (HZ1, V654)",
    "o3@standaard": "bekend in een bekleedstap (HZ1, V654)",
    "o3@klein": "bekend in een bekleedstap (HZ1, V654)",
-   "o3@groot": "bekend in een bekleedstap (HZ1, V654)"
+   "o3@groot": "bekend in een bekleedstap (HZ1, V654)",
+   "o5@standaard": "bekend in een bekleedstap (HZ1, V654)",
+   "o5@klein": "bekend in een bekleedstap (HZ1, V654)",
+   "o5@groot": "bekend in een bekleedstap (HZ1, V654)"
   },
   "BC3x": {
    "kraagdoos@standaard": "beeld 4c: papier snijdt door B1 (43 mm²), C2 (27 mm²), C1 (27 mm²)",
@@ -3207,10 +3206,6 @@
    "kraagdoos@standaard": "beeld 11b: schuiven zonder pijl en zonder richtlijnen",
    "kraagdoos@klein": "beeld 11b: schuiven zonder pijl en zonder richtlijnen",
    "kraagdoos@groot": "beeld 11b: schuiven zonder pijl en zonder richtlijnen"
-  },
-  "BC19": {
-   "o5@klein": "beeld 3i: vel P1 ligt niet op P4 (doel: Z1, Z2, R, P1, P4)",
-   "o5@groot": "beeld 3i: vel P1 ligt niet op P4 (doel: Z1, Z2, R, P1, P4)"
   },
   "INV1": {
    "chitsu-A@klein": "S2 en P1 overlappen 34 mm³",

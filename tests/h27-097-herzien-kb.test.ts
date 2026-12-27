@@ -2,13 +2,13 @@
 // zelf hersteld; elk herstel heeft hier zijn test (de V-nummers staan in 27.34).
 import { describe, expect, it } from "vitest";
 import { HERZIEN } from "../src/boxbuilder/kern/herzien";
-import { bc19, bc2b, bc37 } from "../src/boxbuilder/kern/instructie/controle";
+import { bc19, bc22, bc2b, bc37 } from "../src/boxbuilder/kern/instructie/controle";
 import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import type { Beeld, Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
-import { berekenTemplate } from "../src/boxbuilder/kern/templates";
+import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { beeldSvg, knipVlak } from "../src/boxbuilder/teken/beeld";
-import { tekenInstelling } from "../src/boxbuilder/teken/stapblad";
+import { tekenInstelling, zinTekst } from "../src/boxbuilder/teken/stapblad";
 import { teksten } from "../src/boxbuilder/pdf/handleiding";
 import { composities } from "./helpers/composities";
 import { zonderHerzien } from "./helpers/zonder-herzien";
@@ -40,7 +40,7 @@ for (const t of KAARTEN) {
 if (KAARTEN.includes("o5")) modelVan("o5@standaard", { camera: false, oud: true });
 
 describe("HZ1: de vier templates staan in de lijst", () => {
-  it("de lijst", () => expect(KAARTEN).toEqual(["o4", "d6", "o3"]));
+  it("de lijst", () => expect(KAARTEN).toEqual(["o4", "d6", "o3", "o5"]));
 });
 
 describe("V758 (LC8): 'lade passen' van een oude kaart: voor het vak, helemaal in, loopt vrij", () => {
@@ -50,10 +50,18 @@ describe("V758 (LC8): 'lade passen' van een oude kaart: voor het vak, helemaal i
     const groepen = t === "d6" ? 4 : 1;
     expect(p).toHaveLength(3 * groepen);
     for (let i = 0; i < p.length; i += 3) {
-      expect(p.slice(i, i + 3).map((b) => b.zin.sleutel)).toEqual(["beeld.schuifVoor", "beeld.schuif", "beeld.ladeLoopt"]);
+      expect(p.slice(i, i + 3).map((b) => b.zin.sleutel)).toEqual(t === "o5" ? ["beeld.schuifVoor", "beeld.schuifAlle", "beeld.ladesLopen"] : ["beeld.schuifVoor", "beeld.schuif", "beeld.ladeLoopt"]);
       expect(p.slice(i + 1, i + 3).every((b) => (b.doel?.length ?? 0) > 0)).toBe(true);
     }
     expect(bc2b({ ...m, stappen: m.stappen.filter((s) => s.beelden === p) })).toEqual([]);
+  });
+  it("o5 met vier lades (V770): het meervoud, ten hoogste 15 woorden (BC22, KB-L3)", () => {
+    const kaal = nieuwOntwerpVan("o5", "nl");
+    for (const [k, w] of Object.entries({ Bi: 120, D: 200, n: 4, Hk: 60 })) kaal.parameters[k] = { ...kaal.parameters[k]!, waarde: w };
+    const o = vulBekleding(kaal);
+    const m = maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model;
+    expect(passen(m).map((b) => b.zin.sleutel)).toEqual(["beeld.schuifVoor", "beeld.schuifAlle", "beeld.ladesLopen"]);
+    for (const t of ["nl", "en"] as const) expect(bc22({ ...m, stappen: m.stappen.filter((x) => x.beelden === passen(m)) }, (z) => zinTekst(teksten(t), z))).toEqual([]);
   });
   it("d6: elke lade komt helemaal in haar vak vóór de volgende begint, met één camera per lade", () => {
     const p = passen(modelVan("d6@standaard"));
@@ -72,6 +80,9 @@ describe("O-097-14, V757 (WS1): het front van een lade is bekleed in 'Klaar'", (
     const n = bekleed(modelVan(`${t}@standaard`, { camera: false }));
     expect(n).toHaveLength({ o4: 2, d6: 8, o3: 2, o5: 6 }[t]!);
     expect(n.every((x) => x === 6)).toBe(true);
+  });
+  it("o5 buiten de lijst: het front van elke lade is grijs (5 van de 6; de oude beeldtaal)", () => {
+    expect(bekleed(modelVan("o5@standaard", { camera: false, oud: true }))).toEqual([6, 5, 6, 5, 6, 5]);
   });
 });
 
@@ -112,6 +123,13 @@ describe("V751, V761 (TS3b): de platen in het beeld heten zoals de zin", () => {
     const b = modelVan("d6@standaard").stappen.flatMap((s) => s.beelden).find((x) => Object.values(x.zin.waarden ?? {}).some((w) => String(w).includes("HW1–HW4")))!;
     expect(b.delen.map((d) => d.code).filter((c) => c?.startsWith("HW")).sort()).toEqual(["HW1", "HW2", "HW3", "HW4"]);
   });
+  it("o5 3b: 'vel P1' is het vel: plaat P krijgt geen volgnummer", () => {
+    const b = modelVan("o5@standaard").stappen.flatMap((s) => s.beelden).find((x) => x.zin.waarden?.code === "P1" && x.papier.some((p) => p.lijm))!;
+    expect(b.delen.filter((d) => d.code?.startsWith("P")).map((d) => d.code)).toEqual(["P", "P"]);
+    // waar de zin de plaat noemt, houdt zij haar nummer
+    expect(beelden(modelVan("o5@standaard"), b.zin.sleutel).length).toBeGreaterThan(0);
+    expect(modelVan("o5@standaard").stappen[1]!.beelden[0]!.delen.some((d) => d.code === "P1")).toBe(true);
+  });
 });
 
 describe("V765 (BR1, BC19): een arm van een kruis staat tegen zijn wand", () => {
@@ -124,6 +142,30 @@ describe("V765 (BR1, BC19): een arm van een kruis staat tegen zijn wand", () => 
     const vel = b.papier.filter((p) => p.id.startsWith("P4:") && !p.id.endsWith(":voor"));
     const bodem = vel.find((p) => p.rol === "bodem")!.punten[0]![1];
     for (const p of vel) for (const q of p.punten) expect(q[1], p.id).toBeGreaterThan(bodem - 0.1);
+  });
+  it("o5: het buitenvel dekt ook de achterwand van de gekantelde romp, D + t − 0,2 diep", () => {
+    const kaal = nieuwOntwerpVan("o5", "nl");
+    const o = vulBekleding(kaal, berekenTemplate(kaal));
+    expect(bc19(maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model)).toEqual([]);
+  });
+});
+
+describe("V756 (KB-L1): het papier van een laag afgesneden wand zweeft niet, ook niet als de romp gekanteld ligt", () => {
+  it("o5 6a en 6b: geen dekkend paneel op een afgesneden deel ligt boven de snede", () => {
+    const m = modelVan("o5@standaard");
+    const bb = m.stappen.find((s) => s.nummer === 6)!.beelden.slice(0, 2);
+    expect(bb).toHaveLength(2);
+    for (const b of bb) {
+      const laag = b.delen.filter((d) => d.doorsnede && d.vol);
+      expect(laag.length, b.zin.sleutel).toBeGreaterThan(0);
+      for (const d of laag) {
+        const top = d.blok.max[1], heel = d.vol!;
+        expect(heel.max[1]).toBeGreaterThan(top + 10);
+        // een paneel tegen dit deel (binnen 1 mm van het hele deel), dekkend en boven de snede
+        const los = b.papier.filter((p) => !p.geest && p.punten.every((q) => q.every((x, i) => x >= heel.min[i]! - 1 && x <= heel.max[i]! + 1)) && Math.max(...p.punten.map((q) => q[1])) > top + 1);
+        expect(los.map((p) => p.id), b.zin.sleutel).toEqual([]);
+      }
+    }
   });
 });
 

@@ -584,6 +584,7 @@
      },
      "delen": {
       "gastheer": ["Z1", "Z2", "R"],
+      "geest": ["Z2"],
       "rest": ["P1", "P4"],
       "actie": ["P2", "P3"]
      }
@@ -597,7 +598,7 @@
      },
      "delen": {
       "rest": ["Z1", "Z2", "R", "P1", "P4"],
-      "geest": ["Z2", "P1"],
+      "geest": ["Z2"],
       "actie": ["P2", "P3"]
      }
     },
@@ -911,9 +912,20 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["Z1", "Z2", "R", "P1", "P2", "P3", "P4"],
-      "geest": ["Z2", "P4"],
-      "actie": ["LB1", "LV1a", "LV1b", "LZ1a", "LZ1b", "LB2", "LV2a", "LV2b", "LZ2a", "LZ2b", "LB3", "LV3a", "LV3b", "LZ3a", "LZ3b", "lusje-lade1", "lusje-lade2", "lusje-lade3"]
+      "rest": ["Z1", "Z2", "R", "P1", "P2", "P3", "P4", "LB1", "LV1a", "LZ1a", "LZ1b", "lusje-lade1", "LB2", "LV2a", "LZ2a", "LZ2b", "lusje-lade2", "LB3", "LV3a", "LZ3a", "LZ3b", "lusje-lade3"],
+      "actie": ["LV1b", "LV2b", "LV3b"]
+     }
+    },
+    {
+     "id": "11c",
+     "soort": "schuiven",
+     "zin": "Schuif de lades heen en terug: zij lopen vrij.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["Z1", "Z2", "R", "P1", "P2", "P3", "P4", "LB1", "LV1a", "LZ1a", "LZ1b", "lusje-lade1", "LB2", "LV2a", "LZ2a", "LZ2b", "lusje-lade2", "LB3", "LV3a", "LZ3a", "LZ3b", "lusje-lade3"],
+      "actie": ["LV1b", "LV2b", "LV3b"]
      }
     }
    ]
@@ -951,9 +963,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "ec6f5170e49ecbb3",
+  "hash": "4fc72f7abd23c18a",
   "stappen": 12,
-  "beelden": 48,
+  "beelden": 49,
   "fouten": []
  }
 }
