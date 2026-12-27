@@ -680,21 +680,21 @@ describe("27.33: de voorbeelden van HZ1–HZ4 en HZ5n, nagerekend op de code van
   // (stap C1, V687 (pakket P5): BEKEND_091 had twee ontwerpen met 4 + 3 × BC39; O-091-1 is hersteld en de lijst is leeg)
   // (stap C1, V693 (pakket P7): BEKEND_094 had 14 ontwerpen met 38 × BC2c; O-097-1 is deels hersteld: 12 ontwerpen met 19. Deze
   // test eiste 14 en 38; de rij HZ5n houdt de stand van stap B en noemt de stand van stap C1 erachter)
-  it("HZ5n: de vier lijsten: 0 ontwerpen (was 9 × BC41, hersteld in stap C1), 0 (was 2 met BC39 4 + 3 = 7; hersteld in stap C1), 0 (was 2 met BC3 1 + 12 = 13; mat-007 en mat-034 hersteld in stap C1) en 12 (19 × BC2c: 11 modulaire met 17 en bakkentoren@standaard met 2; was 14 met 38)", () => {
+  // (stap C2, V772 en V773: de Bakkentoren is herzien en haar rij (2 × BC2c) is uit de lijst: 11 ontwerpen met 17)
+  it("HZ5n: de vier lijsten: 0 ontwerpen (was 9 × BC41, hersteld in stap C1), 0 (was 2 met BC39 4 + 3 = 7; hersteld in stap C1), 0 (was 2 met BC3 1 + 12 = 13; mat-007 en mat-034 hersteld in stap C1) en 11 (17 × BC2c, alle modulair; was 14 met 38, na stap C1 12 met 19)", () => {
     expect(BEKEND_090).toEqual({});
     expect(BEKEND_091).toEqual({});
     expect(BEKEND_092).toEqual({});
     const b094 = Object.entries(BEKEND_094);
-    expect(b094).toHaveLength(12);
+    expect(b094).toHaveLength(11);
     for (const [, b] of b094) expect(b.code).toBe("BC2c");
     for (const [id, b] of b094) expect(b.beelden.length, id).toBe(b.aantal);
-    expect(som(b094.map(([, b]) => b.aantal))).toBe(19);
+    expect(som(b094.map(([, b]) => b.aantal))).toBe(17);
     const oudeKaart = b094.filter(([id]) => !id.startsWith("modulair-"));
-    expect(oudeKaart.map(([id, b]) => [id, b.aantal])).toEqual([["bakkentoren@standaard", 2]]);
-    expect([b094.length - 1, 19 - 2]).toEqual([11, 17]);
+    expect(oudeKaart.map(([id, b]) => [id, b.aantal])).toEqual([]);
     // geen ontwerp heeft meer dan bij stap B (de lijst mag alleen korter worden of dalen): 2 per ontwerp, 5 in de reeksen van 0.8.6
     for (const [id, b] of b094) expect(b.aantal, id).toBeLessThanOrEqual(id.startsWith("modulair-reeks086-") ? 4 : id.startsWith("modulair-") ? 1 : 2);
-    expect(Object.keys(BEKEND_090).length + Object.keys(BEKEND_091).length + Object.keys(BEKEND_092).length + b094.length).toBe(27 - 9 - 1 - 1 - 2 - 2);
+    expect(Object.keys(BEKEND_090).length + Object.keys(BEKEND_091).length + Object.keys(BEKEND_092).length + b094.length).toBe(27 - 9 - 1 - 1 - 2 - 2 - 1);
     const r = rij(h2733, "HZ5n");
     for (const x of ["9 ontwerpen, elk 1 × BC41", "BC39 4 + 3 = 7", "BC3 1 + 12 = 13", "14 ontwerpen, 38 × BC2c", "13 modulaire ontwerpen met 36", "`bakkentoren@standaard` met 2", "Samen 27 regels", "stap C3", "mogen alleen dalen"]) expect(r, x).toContain(x);
     for (const x of ["Stap C1 (V670, V680, V664, V687, V693)", "`BEKEND_094` heeft nog 12 ontwerpen met 19 × BC2c (11 modulaire ontwerpen met 17 en `bakkentoren@standaard` met 2)", "de vraag staat bij V693"]) expect(r, x).toContain(x);

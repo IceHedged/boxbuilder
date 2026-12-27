@@ -196,6 +196,8 @@ export interface VlakExtra {
    * het binnenvel op de binnenkant van `voorwand` gelijmd zijn; `tot` = zo hoog boven de ladebodem ligt het bovenste eind.
    */
   lades?: { lengte: number; diepte: number; hoogte: number; blokken?: string[]; front?: string; nr?: number; lusje?: { tot: number; voorwand: string } }[];
+  /** N35, O-097-11 (0.9.7, V774): dit vlak staat voor meer bakken met hetzelfde papier: de ids van hun vlakken (elk met zijn eigen vel). */
+  samen?: string[];
   /** BK3: vrije plaat. */
   /** BK3: de plaat; `omslag` (standaard 15): 0 = een spiegel zonder omslag (DK9: de onderkant van een dek). */
   /**

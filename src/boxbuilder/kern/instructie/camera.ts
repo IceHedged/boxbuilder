@@ -584,9 +584,12 @@ function zichtGeestDekt(b: Beeld): number {
  * `kiesZicht`, V312); er komt geen beeld bij en geen wand wordt afgesneden. Laat geen camera alle panelen zien (een band om twee
  * evenwijdige wanden), dan komt het eigen beeld van achter erbij (V620, `vouwenAchter`). Laat ook dat het doel niet zien (een
  * omslag onder de bodem), dan blijft het beeld zoals het was.
+ * (5) HZ1 (0.9.7, stap C2; V773): een herziene kaart die geen modulaire doos is (`modulair` uit: de Bakkentoren): ook in een
+ * helft kiest het beeld zelf de camera met zicht, als die zonder afsnijden alles laat zien; er komt geen beeld bij dat hetzelfde
+ * nog eens toont. De modulaire toren houdt zijn beeld van achter (V614).
  * Een beeld dat de controles haalt, verandert niet (G22).
  */
-function vangnetZicht(stap: string, beelden: Beeld[]): Beeld[] {
+function vangnetZicht(stap: string, beelden: Beeld[], modulair = true): Beeld[] {
   const samen = stap.startsWith("samen.");
   const helft = /^helft[A-Z]?\./.test(stap);
   const zicht = new Map<Beeld, number>();
@@ -618,7 +621,7 @@ function vangnetZicht(stap: string, beelden: Beeld[]): Beeld[] {
       const x = opnieuw(b, k, snij, gedraaid);
       if (zichtGeestDekt(x) < 0.6) continue;
       // (O-097-1, V693: buiten een helft de camera met zicht in het beeld zelf; in een helft het eigen beeld van achter, V614)
-      if (samen || !helft) uit[uit.length - 1] = x;
+      if (samen || !helft || (!modulair && !snij)) uit[uit.length - 1] = x;
       else uit.push({ ...x, vanAchter: true });
       return;
     }
@@ -853,11 +856,12 @@ export function pasCameraToe(m: Beeldmodel): void {
         if (beste && beste.zicht > nu) nieuw.push(beste.achter);
       }
     }
-    // V614 (0.9.6, stap F): het vangnet voor BC2b en BC2c (alleen de modulaire doos)
+    // V614 (0.9.6, stap F): het vangnet voor BC2b en BC2c (de modulaire doos; sinds stap C2 van 0.9.7 elke template in de
+    // lijst HERZIEN: HZ1, V656, antwoord 3a)
     // O-097-1 (0.9.7, stap C1; V693): voor BC2c in elke stap, niet alleen in een helft van een toren (de camera met zicht)
     // (0.9.7, stap C2, antwoord 3a: voor elke herziene template)
     if (HERZIEN.includes(m.template)) {
-      const na = vangnetZicht(s.id, nieuw);
+      const na = vangnetZicht(s.id, nieuw, m.template === "modulair");
       nieuw.splice(0, nieuw.length, ...na);
     }
     neemSnedeOver(nieuw, HERZIEN.includes(m.template));

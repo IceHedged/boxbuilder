@@ -9,6 +9,8 @@ import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { teksten } from "../src/boxbuilder/pdf/handleiding";
 import { matrix } from "../scripts/analyse-matrix";
+import { hoekenVan, type Blok3D } from "../src/boxbuilder/kern/ruimte";
+import { vlakkenVan } from "../src/boxbuilder/kern/zicht";
 import { zinTekst } from "../src/boxbuilder/teken/stapblad";
 
 const tk = teksten("nl");
@@ -151,18 +153,28 @@ describe("S5a, SU2b, KH4b (plan 0.8.1, P6, O15): de uiteinden aan de binnenkant 
     const einden = b.delen.filter((d) => d.rol === "actie").map((d) => d.blok);
     expect(einden.map((e) => e.id)).toEqual(["lus1a-eind", "lus1b-eind", "lus2a-eind", "lus2b-eind"]);
     const plaat = b.delen.find((d) => d.blok.id === r.sluiting!.lusOp)!.blok;
-    const d = as(plaat).indexOf(Math.min(...as(plaat)));
-    for (const e of einden) {
+    // (0.9.7, stap C2, V772: de Bakkentoren staat in HERZIEN en haar helften staan in dit beeld open, V591: de plaat staat
+    // schuin op de tafel. De maten van de plaat, de lus en de uiteinden zijn daarom gemeten langs de assen van de plaat)
+    const assen = [...new Map(vlakkenVan(plaat).map((f) => [f.normaal.map((v) => Math.abs(Math.round(v * 1e6))).join(), f.normaal])).values()];
+    expect(assen).toHaveLength(3);
+    const vak = (z: Blok3D) => {
+      const p = assen.map((a) => hoekenVan(z).map((h) => h[0] * a[0] + h[1] * a[1] + h[2] * a[2]));
+      return { min: p.map((q) => Math.min(...q)), max: p.map((q) => Math.max(...q)) };
+    };
+    const P = vak(plaat);
+    const d = as(P).indexOf(Math.min(...as(P)));
+    for (const blok of einden) {
+      const e = { ...vak(blok), id: blok.id };
       const lang = Math.max(...as(e));
       expect(lang).toBeLessThanOrEqual(15 + 1e-9);
       expect(lang).toBeGreaterThan(5);
       // op een vlak van de plaat, aan de andere kant dan de lus
-      const lus = b.delen.find((x) => x.blok.id === e.id.slice(0, 4))!.blok;
-      const buiten = (lus.min[d]! + lus.max[d]!) / 2 > (plaat.min[d]! + plaat.max[d]!) / 2;
-      expect(buiten ? e.max[d] : e.min[d]).toBeCloseTo(buiten ? plaat.min[d]! : plaat.max[d]!, 6);
+      const lus = vak(b.delen.find((x) => x.blok.id === e.id.slice(0, 4))!.blok);
+      const buiten = (lus.min[d]! + lus.max[d]!) / 2 > (P.min[d]! + P.max[d]!) / 2;
+      expect(buiten ? e.max[d] : e.min[d]).toBeCloseTo(buiten ? P.min[d]! : P.max[d]!, 6);
     }
     // de twee uiteinden van één lus wijzen van elkaar af
-    const [a, c] = einden as [typeof einden[0], typeof einden[0]];
+    const [a, c] = [vak(einden[0]!), vak(einden[1]!)];
     const langs = as(a).indexOf(Math.max(...as(a)));
     expect(a.max[langs]! <= c.min[langs]! || c.max[langs]! <= a.min[langs]!).toBe(true);
     expect(b.lijm.length).toBe(einden.length);

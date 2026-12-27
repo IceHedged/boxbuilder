@@ -19,7 +19,7 @@ import { GROEP_KNOP } from "../modulair/modules";
 import { DIKTEN } from "../modulair/boom";
 import { MIDDEN_LADE } from "../modulair/ladetoren";
 import { zwenkSamen } from "./zwenk";
-import { doosDicht, inLagen } from "../modulair/romp-los";
+import { doosDicht, inHelften, inLagen } from "../modulair/romp-los";
 
 /**
  * H11.2, SC6 c (plan 0.8.1, P3): de flappen van het schotpapier, haaks naar buiten aan beide einden van het schot. Bij
@@ -148,7 +148,7 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
   let rest = dicht.filter((b) => !actieIds.has(b.id));
   if (actie.length === 0) return [];
   const naam = lidVan(c, nieuw);
-  const dekselOpToren = inLagen(c.o) && s.id === "dekselPassen";
+  const dekselOpToren = inHelften(c.o) && s.id === "dekselPassen";
   // (V595: de lusjes van de lades in de dichte toren staan niet in het beeld)
   // 27.33, HZ4 (0.9.7, stap C1; V659): in "Deksel passen" liggen de lussen van een losse bak plat op de rand (MR20), in
   // elke modulaire doos en in de toren; zij staken door het deksel heen (O-096-38, PH-095-18)
@@ -168,7 +168,7 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
   // 6.3, HM4: bakken in de helften van een bakkentoren: per laag, met de helften open
   // H27.31, TO3 (0.9.6, stap E; V588): in de basis toren gaan de schotten van een indeling per bak gewoon in hun bak
   // ("Zet de schotten in de bak"), niet "bak 2 in helft B" (de Bakkentoren van vóór 0.9.6 blijft zoals zij was, G22)
-  const schotInBak = inLagen(c.o) && c.onderdelen.find((x) => x.id === nieuw)?.soort === "schotten";
+  const schotInBak = inHelften(c.o) && c.onderdelen.find((x) => x.id === nieuw)?.soort === "schotten";
   if (!schotInBak && (c.r.lagen?.length ?? 0) > 0 && actie.some((b) => /^L\d+/.test(b.id))) return lagenVerlijmen(c, uit, actieIds, zicht);
   // HM4: een kast met scharnieren plat open op de tafel; het actiedeel volgt de plaat waar het op staat
   let plat: Map<string, Mat> | undefined;
@@ -439,6 +439,13 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
       const eindAs = [0, 2].find((k) => Math.abs(wm.van[k]! - wm.naar[k]!) > 1e-9) ?? 0;
       const opSchot = [wm.van, wm.naar].find((q) => Math.abs(q[eindAs]! - he.min[eindAs]!) < 1e-6 || Math.abs(q[eindAs]! - he.max[eindAs]!) < 1e-6);
       if (opSchot) b.richtlijnen.push(...peilLijnen([opSchot], eindAs === 0 ? 2 : 0));
+    }
+    // N39, N40, SC6 (0.9.7, stap C2; V772): de schotten in een bak van de Bakkentoren worden gelijmd (de tekst van de stap: "Lijm
+    // eerst de doorlopende schotten"): de lijm op de bodem en de wanden (over het papier heen: 1,5 mm), met het kwastje, zoals het
+    // beeld van de lagen het gaf. De modulaire toren blijft zoals zij is (V588)
+    if (schotInBak && !inLagen(c.o)) {
+      b.lijm = contactVlakken(eind, rest, "alle", 1.5).map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
+      if (b.lijm.length) b.symbolen.push({ soort: "lijm" });
     }
     if (lijm && s.verbinding === "lijm") b.lijm = klepKs ? rugOp(begin) : contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
     // HM7 c: op zijn plaats, aandrukken, drogen
@@ -960,7 +967,7 @@ function lagenVerlijmen(c: ReceptContext, uit: Beelden, actieIds: Set<string>, z
     let metBand = vrijeBaan(eind, rest, kandidaten);
     // O5, TO3, V614 (0.9.6, stap F): hangt de pen in de basis toren voor de hele open kant, dan buigt hij in dit beeld
     // opzij: de pen en zijn lipje een halve slag om de buitenrand van hun wand; de zin zegt het
-    const opzijGebogen = "fout" in metBand && inLagen(c.o) ? pennenOpzij(rest, helftIds, middenVan(eind)) : undefined;
+    const opzijGebogen = "fout" in metBand && inHelften(c.o) ? pennenOpzij(rest, helftIds, middenVan(eind)) : undefined;
     if (opzijGebogen) {
       const b2 = vrijeBaan(eind, opzijGebogen, kandidaten);
       if (!("fout" in b2)) [metBand, rest] = [b2, opzijGebogen];
@@ -1005,7 +1012,7 @@ function lagenVerlijmen(c: ReceptContext, uit: Beelden, actieIds: Set<string>, z
       b.richtlijnen.push(...peilLijnen([[hoek[0], tafel, hoek[2]]], 0));
       // H27.31, TO3 (0.9.6, stap E; V591): de basis toren (niet de Bakkentoren van vóór 0.9.6, G22): ook het einde van de
       // maat ligt op een lijn: waar de onderkant van de bak komt (de bak zelf staat in dit beeld nog naast de helft, BC37)
-      if (inLagen(c.o)) b.richtlijnen.push(...peilLijnen([[hoek[0], onder, hoek[2]]], 0));
+      if (inHelften(c.o)) b.richtlijnen.push(...peilLijnen([[hoek[0], onder, hoek[2]]], 0));
     }
     for (const id of ids) geplaatst.add(id);
   }

@@ -784,6 +784,18 @@
     {
      "id": "6e",
      "soort": "vouwen",
+     "zin": "Vouw de omslagen om op DD en wrijf aan (vel P4).",
+     "camera": {
+      "kijk": "boven-achter-rechts",
+      "vanAchter": true
+     },
+     "delen": {
+      "rest": ["WB1", "WB2", "DB1", "DB2", "WB2-WA1.buiten:WB2", "WA1", "WA2", "DA1", "DA2", "WB2-WA1.buiten:WA1"]
+     }
+    },
+    {
+     "id": "6f",
+     "soort": "vouwen",
      "zin": "Vouw de omslag om de open randen naar binnen en wrijf aan (vel P4).",
      "camera": {
       "kijk": "boven-voor-links"
@@ -794,7 +806,7 @@
      }
     },
     {
-     "id": "6f",
+     "id": "6g",
      "soort": "vouwen",
      "zin": "Vouw de omslag om de open randen naar binnen en wrijf aan (vel P4).",
      "camera": {
@@ -806,7 +818,7 @@
      }
     },
     {
-     "id": "6g",
+     "id": "6h",
      "soort": "lijmen",
      "zin": "Leg vel P5 plat, lijmkant boven, en smeer het in.",
      "camera": {
@@ -817,7 +829,7 @@
      }
     },
     {
-     "id": "6h",
+     "id": "6i",
      "soort": "plaatsen",
      "zin": "Zet de helft met DD op het vel, op de merktekens (vel P5).",
      "camera": {
@@ -829,15 +841,14 @@
      }
     },
     {
-     "id": "6i",
+     "id": "6j",
      "soort": "vouwen",
      "zin": "Vouw de omslag naar binnen en wrijf aan (vel P5).",
      "camera": {
-      "kijk": "boven-voor-links"
+      "kijk": "boven-achter-rechts"
      },
      "delen": {
-      "rest": ["WB1", "WB2", "DB1", "DB2", "WB2-WA1.buiten:WB2", "WA1", "WA2", "DA1", "DA2", "WB2-WA1.buiten:WA1"],
-      "geest": ["DB1"]
+      "rest": ["WB1", "WB2", "DB1", "DB2", "WB2-WA1.buiten:WB2", "WA1", "WA2", "DA1", "DA2", "WB2-WA1.buiten:WA1"]
      }
     }
    ]
@@ -881,13 +892,12 @@
      "soort": "lijmen",
      "zin": "Lijm de uiteinden van de band aan de binnenkant vast en druk aan.",
      "camera": {
-      "kijk": "boven-achter-links",
+      "kijk": "boven-voor-rechts",
       "vanBinnen": true
      },
      "delen": {
       "rest": ["WA1", "WA2", "WB2", "DA1", "DA2", "DB1", "DB2", "WB2-WA1.buiten:WB2", "WB2-WA1.buiten:WA1", "lus1", "lus1a", "lus1b", "lus2", "lus2a", "lus2b"],
       "gastheer": ["WB1"],
-      "geest": ["WB2", "DB2"],
       "actie": ["lus1a-eind", "lus1b-eind", "lus2a-eind", "lus2b-eind"]
      }
     },
@@ -1430,9 +1440,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "e684b22d2abe659e",
+  "hash": "6b2bcc796f828e29",
   "stappen": 14,
-  "beelden": 72,
+  "beelden": 73,
   "fouten": []
  }
 }

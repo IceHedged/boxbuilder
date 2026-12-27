@@ -19,7 +19,7 @@ import { lussenBeelden } from "./modulair";
 import { vlakkenVan } from "../zicht";
 import { GROEP_LUS } from "../modulair/modules";
 import { GROEP_LADEPLANK } from "../modulair/module/ladeplank";
-import { doosDicht, inLagen } from "../modulair/romp-los";
+import { doosDicht, inHelften, inLagen } from "../modulair/romp-los";
 import { ladetorenStand } from "../modulair/ladetoren";
 import { splitpenBlokken } from "../modulair/zwenk";
 
@@ -191,7 +191,7 @@ export function klaar(c: ReceptContext): Beeld[] {
       if (nu.some((b) => ladeIds.has(b.id) && b.materiaal === "karton" && deur.some((d) => overlapt(d, b)))) hoeken[s.id] = 0;
     }
     // H27.31, TO1, TO3 (0.9.6, stap E; V589): de basis toren (niet de Bakkentoren van vóór 0.9.6, G22)
-    if (inLagen(c.o)) {
+    if (inHelften(c.o)) {
       uit.voeg({ soort: "controleren", zin: zin("beeld.klaarOpen"), delen: delenVan(torenOpen(c.r, [...w, ...ook], hoeken), () => "rest") });
       return uit.lijst;
     }
@@ -361,7 +361,7 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
   cc.lijm = contactVlakken(einden, [plaat], "alle", 0.5).map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
   // H27.31, TO3 (0.9.6, stap E; V591): de basis toren (niet de Bakkentoren van vóór 0.9.6, G22): de helften staan in dit
   // beeld open, zodat de lezer de binnenkant van de wand met de uiteinden ziet (dicht dekten de andere wanden ze af, BC2b)
-  if (inLagen(c.o) && !lusDeel) {
+  if (inHelften(c.o) && !lusDeel) {
     const los = cc.delen.map((d) => d.blok);
     const open = standVan(c.r, { open: 1, lades: {}, deksel: 0, scharnieren: tafelHoeken(c.r, c.alle) }, los.map((z) => (z.id.endsWith("-eind") && !z.volgt ? { ...z, volgt: plaat.id } : z)));
     const M = new Map(open.map((z, i) => [los[i]!, z]));
@@ -369,6 +369,9 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
     const plaatOpen = open.find((z) => z.id === plaat.id) ?? plaat;
     cc.lijm = contactVlakken(open.filter((z) => z.id.endsWith("-eind")), [plaatOpen], "alle", 0.5).map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
     cc.kiesCamera = true;
+    // (0.9.7, stap C2; V772: dit beeld telt niet mee voor de camera van de groep: bij een hoge Bakkentoren sprong de camera van
+    // de hele helft anders naar de buitenkant van WK, V675. De modulaire toren blijft zoals zij is)
+    if (!inLagen(c.o)) cc.buitenGroep = true;
   }
   const boog = lus.find((z) => !/[ab]$/.test(z.id));
   if (boog) {

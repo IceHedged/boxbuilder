@@ -19,6 +19,7 @@ import { labelFoutenVan, lijnBevindingen } from "../src/boxbuilder/teken/labelco
 import { kadersVanStap, tekenInstelling } from "../src/boxbuilder/teken/stapblad";
 import { composities, matrix086, matrix095Lades } from "./helpers/composities";
 import { getBBoxLibron } from "./helpers/dom";
+import { zonderHerzien } from "./helpers/zonder-herzien";
 import { matrix096Vormen } from "./helpers/matrix-096";
 
 const nl = teksten("nl");
@@ -64,7 +65,10 @@ describe("V694 (HT3): de breedte van een tekst is die van de letter in de PDF", 
 });
 
 describe("V694: G22 en HS25", () => {
-  const m = model(van("bakkentoren@standaard"));
+  // (stap C2, V772: de Bakkentoren staat in HERZIEN. In haar nieuwe beeld 13e is van WK 29,5 mm² te zien, onder de grens van 30
+  // van BC38, en het midden van dat stuk is bedekt: daar komt geen code. Deze test toetst de letters in het beeld van een kaart
+  // zonder `herzien`: het model is gemaakt met de template buiten de lijst)
+  const m = zonderHerzien("bakkentoren", () => model(van("bakkentoren@standaard")));
   const { beeld: b, kader } = m.stappen.flatMap((s) => kadersVanStap(s)).find((x) => x.beeld.id === "13e")!;
   const verslagVan = (herzien: boolean): BeeldVerslag => {
     const v: BeeldVerslag = { teksten: [], hindernissen: [] };

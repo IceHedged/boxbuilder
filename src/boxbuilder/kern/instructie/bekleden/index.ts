@@ -21,7 +21,7 @@ import { vouwenMet, vouwVan } from "../vouw";
 import { vlakOnderPaneel } from "../werkstuk";
 import { kastBinnenVel } from "./kastbinnen";
 import { GROEP_LADEPLANK } from "../../modulair/module/ladeplank";
-import { inLagen } from "../../modulair/romp-los";
+import { inHelften } from "../../modulair/romp-los";
 
 /** BR3: de vlaktypen met een recept (alle soorten van VOUWSOORT). */
 export const RECEPTEN: ReadonlySet<string> = new Set(Object.keys(VOUWSOORT));
@@ -655,7 +655,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
       // V620 (0.9.6, stap F; BR4): het vel om een driehoek van de basis toren past gespiegeld bijna even goed (een vierkante
       // toren: twee gelijke rechte zijden). Dan ligt de lijmkant van het karton af, en keerde het recept de helft op haar kop,
       // met het vel erbovenop. De stand met de lijmkant op het karton telt. V622: ook binnen (het vel op de binnenkant van DD)
-      : soort === "polygoon" && inLagen(c.o) ? (g: Geplaatst[]) => lijmkantNaast(g, kartonE)
+      : soort === "polygoon" && inHelften(c.o) ? (g: Geplaatst[]) => lijmkantNaast(g, kartonE)
       // LO1, V625 (0.9.6): het binnenvel van het middendeel: de twee lange armen liggen op de wanden met het linnen
       : v.extra?.totScharnier ? (g: Geplaatst[]) => naastScharnier(g, kartonE, v.extra!.totScharnier!.platen)
       // N49, V625, O-096-55 (0.9.7, V686): het binnenvel van D7: de lange arm ligt op de achterwand B1, over het linnen
@@ -667,7 +667,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
     // Het binnenvel ligt op de andere kant van DD dan het buitenvel: bij twee ongelijke rechte zijden past het eerste vel daar
     // alleen met de lijmkant van het karton af (met de scharnierhoek voor, M9, juist het buitenvel). Dan toont het beeld het
     // andere vel van het paar, dat wel past
-    if (soort === "polygoon" && inLagen(c.o) && g0.length && lijmkantNaast(g0, kartonE) > 0) {
+    if (soort === "polygoon" && inHelften(c.o) && g0.length && lijmkantNaast(g0, kartonE) > 0) {
       const ander = keuze.optie.delen.find((d) => d !== deel && d.uitslag && sleutel(d.uitslag) === sleutel(u))?.uitslag;
       const g = ander ? vouw(ander, kartonE, opDoel(vrij()), soort, c.t, kies, voorkeuren[0], opWanden, mis, herzien(c.r)) : [];
       if (ander && g.length && lijmkantNaast(g, kartonE) === 0) {

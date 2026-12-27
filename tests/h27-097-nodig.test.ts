@@ -33,7 +33,7 @@ const onderdelen = (naam: string, id: string) => (stap(naam, id).nodig.onderdele
 const letOp = (naam: string, id: string) => (stap(naam, id).nodig.notities ?? []).map((t) => zinTekst(tk, t));
 const kolom = (naam: string, id: string) => nodigKolom({ model: van(naam).m, stap: stap(naam, id), template: van(naam).m.template }, tk).join("\n");
 
-const PROEF = ["o1", "o3", "o4", "chitsu-A", "bakkentoren", "d3", "d4", "magneetdoos", "modulair-luikjes", "modulair-magneetPen"] as const;
+const PROEF = ["o1", "o3", "o4", "chitsu-A", "bakkentoren", "bakkentoren-3-lagen-bak1-sier2", "d3", "d4", "magneetdoos", "modulair-luikjes", "modulair-magneetPen"] as const;
 
 describe("V701: vellen in 'Nodig'", () => {
   it("O-095-28, PH-093-6: een regel per maat", () => {

@@ -682,12 +682,14 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"], beelden: re
   if (s.vlak && !s.kraft) {
     const m = c.materiaalVan(s.vlak, s.nummer);
     // H16.3: de kraagdoos houdt zijn laag-ids in de papierkeuzes
-    const laag = c.vlakken.find((v) => v.id === s.vlak)?.extra?.laag ?? s.vlak;
-    const keuze = papier.flatMap((x) => x.keuzes).find((k) => k.laag === laag);
+    // O-097-11, LY2 (0.9.7, V774): gelijke bakken in één stap (× n): de vellen van al die bakken, niet alleen van de eerste
+    const extra = c.vlakken.find((v) => v.id === s.vlak)?.extra;
+    const lagen: string[] = extra?.samen ?? [extra?.laag ?? s.vlak];
+    const keuzes = lagen.flatMap((laag) => papier.flatMap((x) => x.keuzes).find((k) => k.laag === laag) ?? []);
     const naam = c.o.papiersoorten?.find((p) => p.id === m?.rol)?.naam ?? "";
     // V701 (PH-13): de stroken van het binnenscharnier staan in de stuklijst bij het linnen van de kast, maar zij horen bij hun
     // eigen stap: "kast bekleden" gebruikt alleen het grote vel
-    const alle = keuze?.optie.delen ?? [];
+    const alle = keuzes.flatMap((k) => k.optie.delen);
     const eigen = alle.filter((d) => !/^scharnier/.test(d.naam));
     const delen = eigen.length ? eigen : alle;
     const linnen = m?.soort === "linnen" ? { linnen: true } : {};

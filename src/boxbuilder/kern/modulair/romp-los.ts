@@ -18,6 +18,7 @@ import type { Blok3D, Scharnier } from "../ruimte";
 import { verplaats } from "../instructie/geometrie";
 import type { RompDeel } from "./module/gedeeld";
 import { lussenPlat } from "./lus";
+import { herzien } from "../herzien";
 import { BASIS } from "./basis";
 import { STANDAARD_MODULAIR, type Ruimte } from "./boom";
 import { isZwenkbak, rompRuimte, torenBak, zwenkBak } from "./rompen";
@@ -25,6 +26,16 @@ import { isZwenkbak, rompRuimte, torenBak, zwenkBak } from "./rompen";
 /** TO1, RP2: is dit ontwerp een modulaire doos met de rompen in lagen (de basis toren; niet de Bakkentoren van vóór 0.9.6, G22)? */
 export function inLagen(o: Ontwerp): boolean {
   return o.template === "modulair" && BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].rompen === "lagen";
+}
+
+/**
+ * HZ1 (0.9.7, stap C2; V772): is de handleiding die van twee helften met de bakken in lagen: de basis toren, en de
+ * Bakkentoren (ook D5) zodra zij in de lijst HERZIEN staat? Zij krijgt dan dezelfde recepten: het vel op DD met de lijmkant
+ * op het karton (V620, V622), de lus vastlijmen met de helften open (V591), "Zet de schotten in de bak" (V588), het
+ * deksel naast de open toren (V589) en de peillijn op de onderkant van een bak (V591). Alleen beelden en zinnen.
+ */
+export function inHelften(o: Ontwerp): boolean {
+  return inLagen(o) || (o.template === "bakkentoren" && herzien(o));
 }
 
 /**

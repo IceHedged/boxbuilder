@@ -94,3 +94,9 @@ De tabellen hierboven zijn de telling van 0.9.4 en blijven staan. In stap C1 van
 - `modulair-reeks086-022@klein` (was 5) en `modulair-reeks086-040@klein` (was 3) staan niet meer in de lijst: bij het begin van pakket P7 vond BC2c daar niets meer (gemeten).
 - In de twee ontwerpen van reeks 0.8.6 zijn de letters één opgeschoven: beeld c ("band om de hoek") heeft nu zijn eigen beeld van achter (d). Het zijn dezelfde beelden als 10d, 10h, 10m en 10o, en 12d, 12e, 12h en 12m van 0.9.4.
 - Wat blijft, is uit geen van de vier camera's voor 60 % te zien: een omslag onder de bodem, de omslagen binnen in de bak en de flappen in een opening van een wand. In de andere ontwerpen van de matrix staan dezelfde beelden als BC2b in `tests/fixtures/0.8.5/nullijn-modulair.json`; hier meldt BC2c ze, omdat de stap een beeld van achter van een ander beeld heeft.
+
+## Stand na 0.9.7, stap C2 (O-097-1, V772 en V773)
+
+De Bakkentoren is herzien (zij staat in de lijst `HERZIEN`). Haar twee beelden hebben nu zelf zicht: 6d ("band om de hoek") heeft zijn eigen beeld van achter, en het laatste vouwbeeld krijgt zelf de camera waarin de omslag te zien is. De rij `bakkentoren@standaard` is uit `BEKEND_094`; de andere rijen zijn gelijk aan de stand na stap C1.
+
+**Totaal: BC2c: 17 bevindingen in 11 ontwerpen** (alle van de matrix).

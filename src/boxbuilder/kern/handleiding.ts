@@ -168,7 +168,7 @@ export function handleidingVlakken(o: Ontwerp, r: TemplateResultaat): Bekledings
     const groep = groepen.get(sleutel(Number(m[1])))!;
     const leden = groep.map((i) => vlakken.find((x) => x.id === `bak${i}.${m[2]}`)!).filter(Boolean);
     for (const x of leden) gedaan.add(x.id);
-    uit.push({ ...v, id: `bak${groep[0]}.${m[2]}`, blokken: leden.flatMap((x) => x.blokken), extra: { ...v.extra, lades: leden.flatMap((x) => x.extra?.lades ?? []) } });
+    uit.push({ ...v, id: `bak${groep[0]}.${m[2]}`, blokken: leden.flatMap((x) => x.blokken), extra: { ...v.extra, lades: leden.flatMap((x) => x.extra?.lades ?? []), ...(leden.length > 1 ? { samen: leden.map((x) => x.id) } : {}) } });
   }
   return uit;
 }

@@ -92,20 +92,20 @@ describe("O-097-1 (V693), V620: twee evenwijdige wanden krijgen een eigen beeld 
 });
 
 describe("HZ5n, O-097-1: de vier lijsten na pakket P7", () => {
-  it("BEKEND_090, _091 en _092 zijn leeg; BEKEND_094: 12 ontwerpen met 19 × BC2c (was 14 met 38)", () => {
+  it("BEKEND_090, _091 en _092 zijn leeg; BEKEND_094: 11 ontwerpen met 17 × BC2c (was 14 met 38, na stap C1 12 met 19)", () => {
     expect(BEKEND_090).toEqual({});
     expect(BEKEND_091).toEqual({});
     expect(BEKEND_092).toEqual({});
     const b = Object.entries(BEKEND_094);
-    expect(b).toHaveLength(12);
-    expect(b.reduce((t, [, x]) => t + x.aantal, 0)).toBe(19);
+    expect(b).toHaveLength(11);
+    expect(b.reduce((t, [, x]) => t + x.aantal, 0)).toBe(17);
     // twee ontwerpen zijn uit de lijst: bij het begin van pakket P7 vond BC2c daar niets meer (gemeten)
     for (const id of ["modulair-reeks086-022@klein", "modulair-reeks086-040@klein"]) expect(BEKEND_094[id], id).toBeUndefined();
     // de negen ontwerpen in de maat groot: elk nog één beeld, het laatste vouwbeeld van de strook
     const groot = b.filter(([id]) => id.endsWith("@groot"));
     expect(groot).toHaveLength(9);
     for (const [id, x] of groot) expect([x.aantal, /^\d+h$/.test(x.beelden[0]!)], id).toEqual([1, true]);
-    // de Bakkentoren is een oude kaart: zij houdt haar twee beelden tot zij herzien en omgezet is (HZ2, stap C2 en C3)
-    expect(BEKEND_094["bakkentoren@standaard"]).toEqual({ code: "BC2c", beelden: ["6d", "6i"], aantal: 2 });
+    // de Bakkentoren is herzien (HZ2, stap C2, V772 en V773): haar twee beelden (6d en 6i) zijn hersteld
+    expect(BEKEND_094["bakkentoren@standaard"]).toBeUndefined();
   });
 });

@@ -1256,20 +1256,21 @@
    "beelden": [
     {
      "id": "16a",
-     "soort": "schuiven",
-     "zin": "Schuif het deksel in vak 1.",
+     "soort": "plaatsen",
+     "zin": "Zet het deksel op de toren.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "gastheer": ["WA1", "WA2", "WB1", "WB2", "L1A", "L1B1", "L1C1", "L1B2", "L1C2", "L2A", "L2B1", "L2C1", "L2B2", "L2C2", "WB2-WA1.buiten:WB2", "WB2-WA1.buiten:WA1"],
+      "gastheer": ["WA1", "WA2", "WB1", "WB2", "L2B1", "L2C1", "L2B2", "L2C2"],
+      "rest": ["L1A", "L1B1", "L1C1", "L1B2", "L1C2", "L2A", "WB2-WA1.buiten:WB2", "WB2-WA1.buiten:WA1"],
       "actie": ["KA", "KB1", "KC1", "KB2", "KC2"]
      }
     },
     {
      "id": "16b",
      "soort": "schuiven",
-     "zin": "Schuif het deksel helemaal in vak 1.",
+     "zin": "Controleer of het deksel past: het schuift er zonder kracht op en af.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1313,7 +1314,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "34d460873eabee0a",
+  "hash": "052dd2bfd30e08a5",
   "stappen": 17,
   "beelden": 68,
   "fouten": []

@@ -30,7 +30,7 @@ import { nieuwBeeld, type BeeldDeel, type Beeldmodel } from "../kern/instructie/
 import { isStrook } from "../kern/instructie/recept";
 import { inPlaat } from "../kern/instructie/stappen";
 import { lusBron } from "../kern/modulair/lus";
-import { doosDicht, inLagen } from "../kern/modulair/romp-los";
+import { doosDicht, inHelften } from "../kern/modulair/romp-los";
 import { splitpenBlokken } from "../kern/modulair/zwenk";
 import { effectieveStuklijst, type Stuklijst } from "../kern/stuklijst";
 import type { TemplateResultaat } from "../kern/templates";
@@ -332,7 +332,7 @@ export function voorbladStanden(ontwerp: Ontwerp, r: TemplateResultaat, ook: Blo
   // 27.33, HZ4 (0.9.7, V659): de lussen van een losse bak liggen plat onder het deksel of de klep (MR20)
   const dicht = doosDicht(ontwerp, r, standVan(r, 0, werkstuk));
   // H27.31, V589 (0.9.6, stap E): bij de basis toren staat het deksel naast de open toren, zoals in de stap "Klaar"
-  const open = inLagen(ontwerp) ? torenOpen(r, werkstuk) : standVan(r, r.modulair?.zwenk ? openStand(r) : 1, werkstuk);
+  const open = inHelften(ontwerp) ? torenOpen(r, werkstuk) : standVan(r, r.modulair?.zwenk ? openStand(r) : 1, werkstuk);
   return { dicht, open };
 }
 
