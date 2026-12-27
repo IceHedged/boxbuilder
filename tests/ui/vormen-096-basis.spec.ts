@@ -71,7 +71,7 @@ test("TO1, TO2, RP1, RP6: Toren kiezen → n = 3 → Bak 2 → een inzet erin �
   await expect(page.locator("[data-basis]")).toHaveCount(6);
   await basis(page, "toren").click();
   await expect(basis(page, "toren")).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator("[data-basis-melding]")).toHaveText("De basis is gewisseld: deze maten kregen hun standaard: lengte, breedte, aantal, hoogte.");
+  await expect(page.locator("[data-basis-melding]")).toHaveText("De basis is gewisseld: deze maten kregen hun standaard: breedte, diepte, aantal, hoogte.");
   // de toren staat er: vijf bakken, elk een romp (RP1); de chips "Werken in" en een knoop per romp in Opbouw
   await expect.poll(() => blok(page, "L5A")).toBe(true);
   await expect(page.locator("[data-werk-romp]")).toHaveCount(5);

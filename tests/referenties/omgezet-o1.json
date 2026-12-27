@@ -469,8 +469,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["SL1"],
-      "geest": ["SL1"]
+      "rest": ["SL1"]
      }
     },
     {
@@ -514,8 +513,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["SK1"],
-      "geest": ["SK1"]
+      "rest": ["SK1"]
      }
     },
     {
@@ -542,7 +540,7 @@
     {
      "id": "6a",
      "soort": "plaatsen",
-     "zin": "Zet de schotten in de bak; de flappen van 8 mm komen op de wanden.",
+     "zin": "Zet de schotten in de bak; lijm de flappen (8 mm) op de wanden.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -587,7 +585,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "81fdeda6f776dd59",
+  "hash": "2f4187f1554796d3",
   "stappen": 7,
   "beelden": 28,
   "fouten": []

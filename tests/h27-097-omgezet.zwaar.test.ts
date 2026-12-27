@@ -3,6 +3,9 @@
 // ontwerp met zijn hele beeldmodel. Draaien: ZWAAR=1 npx vitest run tests/h27-097-omgezet
 import { describe, expect, it } from "vitest";
 import { zetOm } from "../src/boxbuilder/kern/modulair/zet-om";
+import { gelijkeIndeling } from "../src/boxbuilder/kern/bouwstenen/vakindeling";
+import { isWeigering, pasToe } from "../src/boxbuilder/kern/modulair/gereedschap";
+import { vakkenNaarAlleLagen, zetVakindeling } from "../src/boxbuilder/kern/modulair/plaats";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { omgezetteKaarten, proefNieuw } from "./helpers/composities";
@@ -24,4 +27,21 @@ describe("V826 (O-097-7; HS17, V207; BC34): torens met schotten zonder papier di
 
 describe("V827 (O-097-7; HL9, N34, N49; BC2b, BC10): de kast van de Scharnierdoos in sierpapier", () => {
   it("telt 0 na het omzetten (was BC10 2 en BC2b 4)", () => expect(telt(zetOm(papierPerVlak(nieuwOntwerpVan("o2", "nl"))))).toEqual(niets), 60000);
+});
+
+describe("OZ1, V830, V831 (stap C3 en D samen): de omgezette Bakkentoren en D5 na het bewerken", () => {
+  const zet = (o: Ontwerp, naam: string, waarde: number): Ontwerp => ({ ...o, parameters: { ...o.parameters, [naam]: { waarde, bron: "gebruiker", status: "vastgezet" } } });
+  const ok = (x: Ontwerp | object): Ontwerp => {
+    if ("weigering" in x || isWeigering(x)) throw new Error(JSON.stringify(x));
+    return x as Ontwerp;
+  };
+  const alle = (o: Ontwerp) => ok(vakkenNaarAlleLagen(ok(zetVakindeling(o, "laag1", gelijkeIndeling("lengte", [1, 1]))), "laag1"));
+  for (const preset of [undefined, "d5"]) for (const hoek of [0, 1]) for (const deksel of [0, 1])
+    it(`${preset ?? "bakkentoren"}, scharnier ${hoek ? "voor" : "achter"}, ${deksel ? "deksel" : "dak"}: Naar alle lagen telt 0`, () => {
+      const o = zet(zet(zetOm(nieuwOntwerpVan("bakkentoren", "nl", preset)), "scharnierhoek", hoek), "bovenkant", deksel);
+      expect(telt(alle(o))).toEqual(niets);
+    }, 60000);
+  for (const preset of [undefined, "d5"]) it(`${preset ?? "bakkentoren"}: een inzet in bak 2 telt 0`, () => {
+    expect(telt(ok(pasToe(zetOm(nieuwOntwerpVan("bakkentoren", "nl", preset)), { soort: "inzet" }, "laag2~0.0.0")))).toEqual(niets);
+  }, 60000);
 });

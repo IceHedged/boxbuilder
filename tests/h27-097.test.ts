@@ -47,6 +47,10 @@ const ANTWOORDEN = "1a 2a 3a 4a 5b 6b 7b 8a 9a 10a 11a 12a 13a";
 // het laatste besluit van stap B; V667–V747 zijn van stap C1; V748 en verder van stap C2
 const LAATSTE_B = 666;
 const LAATSTE_C1 = 747;
+// V748–V823: stap C2; V824–V829 en V844 (het nakijken): stap C3; de rest: stap D
+const LAATSTE_C2 = 823;
+const LAATSTE_C3 = 829;
+const LEZER_C3 = 844;
 
 // de 19 oude kaarten: KAARTEN buiten de groep Modulair en zonder de Magneetdoos (27.33, "Namen")
 const OUD = KAARTEN.filter((k) => k.template !== "modulair" && k.template !== "magneetdoos");
@@ -158,7 +162,9 @@ describe("27.33 en 27.34: opbouw, stand 0.9.7, besluiten en G25", () => {
     for (const x of ["vervalt bij het omzetten (V645)", "geen veld `kaart` en geen melding", 'heet meteen "Modulaire doos" (V649, V650)', 'Deellijn en "Naar alle lagen" worden voor de modulaire toren nagebouwd (V652)']) expect(stand, x).toContain(x);
     expect(stand).toContain(`V639–V${besluiten[besluiten.length - 1]}`);
     expect(stand).toContain(`V639–V${LAATSTE_B} komen uit stap B`);
-    expect(stand).toContain(`V${LAATSTE_B + 1}–V${LAATSTE_C1} komen uit stap C1 en V${LAATSTE_C1 + 1}–V${besluiten[besluiten.length - 1]} uit stap C2; zij zijn voorlopig tot STOP 2`);
+    expect(stand).toContain(`V${LAATSTE_B + 1}–V${LAATSTE_C1} komen uit stap C1 en V${LAATSTE_C1 + 1}–V${LAATSTE_C2} uit stap C2; V${LAATSTE_C2 + 1}–V${LAATSTE_C3} en V${LEZER_C3} uit stap C3`);
+    expect(stand).toContain(`V${LAATSTE_C3 + 1}–V843, V845 en V${besluiten[besluiten.length - 1]} uit stap D`);
+    expect(stand).toContain("zij zijn voorlopig tot STOP 2");
     expect(heel.split("**Stand 0.9.7**").length).toBe(2);
   });
   it("G25: OZ en HZ staan alleen in 27.33, 27.34 en de stand 0.9.7; de voorvoegsels van de andere rondes staan daar niet", () => {
@@ -183,13 +189,13 @@ describe("27.33 en 27.34: opbouw, stand 0.9.7, besluiten en G25", () => {
     for (const n of besluiten) {
       const r = rij(h2734, `V${n}`);
       // een besluit van stap B begint met "Stap B; voorlopig" (waar het vandaan komt) en eindigt met het antwoord van
-      // STOP 1; een besluit van stap C1 begint met "Stap C1; voorlopig." en een van stap C2 met "Stap C2; voorlopig."; zij
-      // wachten op STOP 2 (W6)
+      // STOP 1; een besluit van stap C1, C2, C3 of D begint met "Stap <stap>; voorlopig." en wacht op STOP 2 (W6)
       if (n <= LAATSTE_B) {
         expect(r, `V${n}`).toMatch(/^\| V\d+ \| Stap B; voorlopig[.;]/);
         expect(r.split("|")[2]!, `V${n}: het antwoord`).toMatch(/ (Akkoord|Besloten) bij STOP 1 \((antwoord \d+[ab]|geen eigen vraag)[^()]*\)\. $/);
       } else {
-        expect(r, `V${n}`).toMatch(n <= LAATSTE_C1 ? /^\| V\d+ \| Stap C1; voorlopig\. / : /^\| V\d+ \| Stap C2; voorlopig\. /);
+        const stap = n <= LAATSTE_C1 ? "C1" : n <= LAATSTE_C2 ? "C2" : n <= LAATSTE_C3 || n === LEZER_C3 ? "C3" : "D";
+        expect(r.startsWith(`| V${n} | Stap ${stap}; voorlopig. `), `V${n}: stap ${stap}`).toBe(true);
         expect(r.split("|")[2]!, `V${n}: nog geen akkoord`).not.toMatch(/Akkoord bij STOP|Besloten bij STOP/);
       }
       expect(r.split("|").length, `V${n}`).toBe(6);
@@ -733,7 +739,7 @@ describe("27.33: de voorbeelden van HZ1–HZ4 en HZ5n, nagerekend op de code van
     for (const x of rijen.filter((y) => y.split("|").length === 6).slice(1)) expect(x.split("|")[4]!.trim(), x.slice(0, 40)).toMatch(/^(OZ[123]|HZ[1-4]|HZ5n)(, (OZ[123]|HZ[1-4]|HZ5n))*$/);
     for (const x of rijen.filter((y) => y.split("|").length === 5).slice(1)) expect(x.split("|")[3]!.trim(), x.slice(0, 40)).toMatch(/^(ja|verhuist|nee: wordt twee velden|niet omgezet: het bestand houdt de oude template)$/);
     expect(model).toContain("de template `modulair` en `modulair.basis` (bak, scharnier, toren); de kaart wordt niet bewaard | nee: wordt twee velden |");
-    expect(model).toContain("een laag met één vak krijgt geen regel; K boven n: vervalt (antwoord 5b van STOP 1) | verhuist |");
+    expect(model).toContain("een laag met één vak in de standaard krijgt geen regel (V844); K boven n: vervalt (antwoord 5b van STOP 1) | verhuist |");
     // het veld bestaat niet in de code en komt er niet: geen ontwerp heeft het, en het schema bewaart het niet
     for (const k of KAARTEN) expect("kaart" in nieuwOntwerpVan(k.template, "nl", k.preset), k.template).toBe(false);
     const metVeld = leesOntwerp(JSON.stringify({ ...nieuwOntwerpVan("modulair", "nl"), kaart: "o1" }));

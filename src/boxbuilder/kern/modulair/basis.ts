@@ -134,6 +134,9 @@ export const BASIS: Record<Basis, BasisRegel> = {
   zwenk: { template: "o1", deksel: "bakken", dekselPlaat: null, klepstop: null, rug: null, voorklep: false, kast: false, dichteWanden: ["voor", "achter"], segment: "bak", rompen: "zwenk", invoer: "doos", voetjes: true, etiketBedekt: ["voor", "achter"], etiketBedektRomp: { zwenkLinks: ["rechts"], zwenkRechts: ["links"] }, naadWanden: { zwenkLinks: ["rechts"], zwenkRechts: ["links"] } },
 };
 
+/** 27.31, TO1 (0.9.7, stap C3; V844): heeft deze modulaire doos de invoer van de toren: ook de omgezette Bakkentoren, zonder inhoud. */
+export const isTorenBasis = (m: { basis: Basis } | undefined): boolean => !!m && BASIS[m.basis].invoer === "toren";
+
 /**
  * V828, V844 (0.9.7, stap C3): hs (H11.2) is bij een modulaire doos vast te zetten bij de basis bak en scharnier, zoals bij de
  * Vakkenbak en de Scharnierdoos. Bij de andere basissen deed het slot nooit iets; bij de zwenkniveaus zou één waarde ook

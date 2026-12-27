@@ -423,8 +423,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["SK1"],
-      "geest": ["SK1"]
+      "rest": ["SK1"]
      }
     },
     {
@@ -451,7 +450,7 @@
     {
      "id": "6a",
      "soort": "plaatsen",
-     "zin": "Zet de schotten in de bak, 39,6 mm van de wand; flappen op de wanden.",
+     "zin": "Zet de schotten in de bak, 39,6 mm van de wand; lijm de flappen vast.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -496,7 +495,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "5fe920db7c87572d",
+  "hash": "71e99aa7f33ad473",
   "stappen": 7,
   "beelden": 24,
   "fouten": []

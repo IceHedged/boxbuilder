@@ -191,3 +191,58 @@ test("V648, V832: het menu Bewerken → Vrij boetseren weigert een modulaire doo
   await regel.click();
   await expect(page.locator('[data-gereedschap="vrij"]')).toHaveAttribute("aria-pressed", "true");
 });
+
+for (const [preset, naam] of [["", "Bakkentoren"], ["d5", "D5"]] as const) {
+  test(`OZ1, V824, V830–V832, V840 (stap C3 en D samen): de omgezette ${naam} uit het menu: Deellijn, Naar alle lagen, Ongedaan maken, het losse deksel en 3D`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await nieuwOntwerp(page, "bakkentoren", preset);
+    await expect(page.locator('[data-basis="toren"]')).toHaveAttribute("aria-pressed", "true");
+    await foto(page, `omgezet-${naam}-dicht`);
+    const bakken = groep(page, "bakken");
+    // Deellijn: het scharnier naar de andere hoek en met Ongedaan maken terug
+    await page.locator("body").click({ position: { x: 2, y: 200 } });
+    await page.keyboard.press("d");
+    const paneel = groep(page, "deellijn").getByTestId("deellijn");
+    await expect(paneel).toBeVisible();
+    const eerst = await zone(page).locator('[data-scharnier="0"]').getAttribute("aria-pressed");
+    await zone(page).locator(`[data-scharnier="${eerst === "true" ? 1 : 0}"]`).click();
+    await expect(zone(page).locator('[data-scharnier="0"]')).toHaveAttribute("aria-pressed", eerst === "true" ? "false" : "true");
+    await ongedaan(page).click();
+    await expect(zone(page).locator('[data-scharnier="0"]')).toHaveAttribute("aria-pressed", eerst!);
+    // open met de schuif van het paneel: 60 graden, vrij tot 120
+    await paneel.getByRole("slider", { name: "Open" }).fill("60");
+    await expect(paneel.locator(".schuif span")).toHaveText("60°");
+    await expect(paneel).toContainText("Alle onderdelen vrij tot 120°.");
+    await foto(page, `omgezet-${naam}-60`);
+    // bak 1 een vak erbij; Naar alle lagen; Ongedaan maken geeft bak 2 zijn eigen vakken terug
+    await bakken.locator('[data-laag-vakken="2"]').click();
+    await page.locator("body").click({ position: { x: 2, y: 200 } });
+    await page.keyboard.press("w");
+    const tal = zone(page).locator("[data-vakopties] .tal");
+    const oud = (await tal.textContent())!;
+    await bakken.locator('[data-laag-vakken="1"]').click();
+    await zone(page).locator('[data-optie="vak-erbij"]').click();
+    const nieuw = (await tal.textContent())!;
+    await page.waitForTimeout(500); // OM1
+    await bakken.locator('[data-laag-alle="1"]').click();
+    await bakken.locator('[data-laag-vakken="2"]').click();
+    await expect(tal).toHaveText(nieuw);
+    expect(nieuw).not.toBe(oud);
+    await foto(page, `omgezet-${naam}-alle`);
+    await ongedaan(page).click();
+    await expect(tal).toHaveText(oud);
+    // het losse deksel: open gaat het omhoog; Ongedaan maken haalt het weg (D5 heeft het al: daar eerst het dak erop en eraf)
+    const [deksel, dak] = [bakken.getByRole("radio", { name: "Deksel" }), bakken.getByRole("radio", { name: "Dak" })];
+    await (preset ? dak : deksel).check();
+    if (preset) await ongedaan(page).click();
+    await expect(deksel).toBeChecked();
+    await werkbalk(page).getByRole("button", { name: /^Open en dicht/ }).click();
+    await page.locator("[data-open-dicht-schuif]").fill("1");
+    await expect(page.locator("[data-open-dicht-schuif]")).toHaveValue("1");
+    await foto(page, `omgezet-${naam}-deksel`);
+    if (!preset) {
+      await ongedaan(page).click();
+      await expect(dak).toBeChecked();
+    }
+  });
+}

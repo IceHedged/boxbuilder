@@ -45,7 +45,7 @@ describe("V844 (H17.2): de notitie over de diagonaal bij 'Helft A bouwen'", () =
   it.each([["Bakkentoren", toren], ["D5", d5]] as const)("%s: ook na het omzetten", (_n, maak) => {
     const om = zetOm(maak());
     const { model } = maakBeeldmodel(om, berekenTemplate(om));
-    const met = model.stappen.filter((s) => s.notities.some((n) => n.sleutel === "handleiding.diagonaal"));
+    const met = model.stappen.filter((s) => s.nodig.notities?.some((n) => n.sleutel === "handleiding.diagonaal"));
     expect(met.map((s) => s.id)).toEqual(["helftA.skelet"]);
   });
 });
