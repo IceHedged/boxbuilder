@@ -48,7 +48,7 @@ describe("G-21 en G-23 (P6, P8): het buitenvel van een LK-groep ligt om de drie 
 describe("G-22 (P7): elke wand van de strook heeft een eigen beeld en een eigen nummer", () => {
   it.each(LK)("%s: begin, dan wand 2, 3 (en 4) zonder sprong; zoveel als de strook wanden heeft", (naam) => {
     const bs = beelden(naam, /^bak\.buiten:bak\.buiten/);
-    expect(bs.filter((b) => b.zin.sleutel === "beeld.strookBegin")).toHaveLength(1);
+    expect(bs.filter((b) => b.zin.sleutel.startsWith("beeld.strookBegin"))).toHaveLength(1);
     const wanden = bs.filter((b) => b.zin.sleutel.startsWith("beeld.strookWand")).map((b) => Number(b.zin.waarden!.n));
     // LK1: de wand van de opening ontbreekt helemaal, of er staat er een smalle rand van
     const o = vulBekleding(bron.get(naam)!());
@@ -75,8 +75,8 @@ describe("G-11 (P2): een ladeplank staat op haar mal, met de hoogte in het beeld
   it.each([["ladekastje", 1], ["lade-008", 1], ["lade-031", 2]] as [string, number][])("%s", (naam, n) => {
     const bs = beelden(naam, /^samen\.legplankenPlaatsen/);
     // (stap H, paginacontrole: komt de bovenplaat in hetzelfde beeld, dan noemt de zin haar ook: `…Boven`)
-    const op = bs.find((b) => ["beeld.ladeplankOpMal", "beeld.ladeplankOpMalBoven"].includes(b.zin.sleutel))!;
-    const aan = bs.find((b) => ["beeld.ladeplankAan", "beeld.ladeplankAanBoven"].includes(b.zin.sleutel))!;
+    const op = bs.find((b) => /^beeld\.ladeplank(en)?OpMal(Boven)?$/.test(b.zin.sleutel))!;
+    const aan = bs.find((b) => /^beeld\.ladeplank(en)?Aan(Boven)?$/.test(b.zin.sleutel))!;
     expect(op.delen.filter((d) => d.blok.groep === "mal")).toHaveLength(1);
     expect(aan.delen.filter((d) => d.blok.groep === "mal")).toHaveLength(n);
     expect(aan.maten).toHaveLength(n);

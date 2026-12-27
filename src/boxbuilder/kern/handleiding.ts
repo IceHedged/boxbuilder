@@ -471,6 +471,18 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
     const metLusje = fp.delen.some((d) => onderdelen.find((y) => y.id === d)?.blokken.some((id) => lusjeNaFrontplaat.has(id)));
     return metLusje ? "huitleg.skelet.ladeFrontplaat" : "huitleg.skelet.ladeFrontplaatKnop";
   };
+  // O-097-13 (0.9.7, stap C2; LT1, LO1, V623, V815): in de ladetoren zit de snede van een kort lusje niet altijd op de halve
+  // hoogte van de voorwand: dan noemt de uitleg bij het skelet de hoogte (dezelfde maat als in de stap van het lusje)
+  const skeletZin = (x: Onderdeel): Tekst => {
+    const sleutel = skeletSleutel(x);
+    if (sleutel !== "huitleg.skelet.lade") return { sleutel };
+    const eerste = new Set(x.exemplaren[0] ?? x.blokken);
+    const l = (r.lades ?? []).find((q) => !q.zonderLusje && q.blokken.some((id) => eerste.has(id)));
+    const front = lusjes.find((b) => b.id === `lusje-${l?.id}`)?.volgt;
+    const wand = front ? perBlok.get(front) : undefined;
+    if (!l?.lusje || !wand || Math.abs(l.lusje.hoogte - (wand.max[1] - wand.min[1]) / 2) < 0.05) return { sleutel };
+    return { sleutel: "huitleg.skelet.ladeGleufHoogte", waarden: { h: String(Math.round(l.lusje.hoogte * 10) / 10).replace(".", ",") } };
+  };
   const lusjeZichtbaar = (id: string) => (lusjeNaFrontplaat.has(id) ? lusjeKlaar.has(id) : lusjeGedaan);
   // H28, MG8: de onderdelen met de voorwand en met de voorklep
   const magneetWand = r.magneet ? vanBlok.get(r.magneet.wand) : undefined;
@@ -794,7 +806,7 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
       for (const c of codes) gebouwd.add(c);
       // H27, MR4: een losse bak heeft zijn eigen codes (MA, MB, MC): de uitleg noemt ze
       const los = r.modulair?.bakken.find((b) => b.id === x.id);
-      const uitleg: Tekst = los ? { sleutel: "huitleg.skelet.losseBak", waarden: { b: los.codes.B, c: los.codes.C } } : { sleutel: skeletSleutel(x), ...(x.soort === "lade" && lusjes.length ? { waarden: {} } : {}) };
+      const uitleg: Tekst = los ? { sleutel: "huitleg.skelet.losseBak", waarden: { b: los.codes.B, c: los.codes.C } } : { ...skeletZin(x), ...(x.soort === "lade" && lusjes.length ? { waarden: skeletZin(x).waarden ?? {} } : {}) };
       // H27.31, ZN2, DI1, V602 (0.9.6, stap E): een arm: drie platen grijsbord op elkaar lijmen
       if (x.id === "arm" && r.modulair?.zwenk) stap(x, 1, { id: `${x.id}.lagen`, soort: "bouw", lagen: true, kop: { sleutel: "hkop.plateauLagen", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.armLagen", waarden: { n: String(x.exemplaren[0]?.length ?? 0) } }, bouw: codes, codes, scharnieren: [], nieuw });
       else if (plateau) stap(x, 1, { id: `${x.id}.lagen`, soort: "bouw", lagen: true, kop: { sleutel: "hkop.plateauLagen", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.plateauLagen", waarden: { n: String(plateau.lagen) } }, bouw: codes, codes, scharnieren: [], nieuw });
@@ -914,7 +926,7 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
     if (f === 7 && x.soort !== "steun" && codes.some((c) => !gebouwd.has(c))) {
       const rest = codes.filter((c) => !gebouwd.has(c));
       for (const c of rest) gebouwd.add(c);
-      stap(x, 7, { id: `${x.id}.skelet`, soort: "bouw", kop: { sleutel: "hkop.skelet", sleutels: naam(x) }, uitleg: { sleutel: skeletSleutel(x) }, bouw: rest, codes, scharnieren: [], nieuw: (x.exemplaren[0] ?? x.blokken).filter((id) => kaal(perBlok.get(id)!)) });
+      stap(x, 7, { id: `${x.id}.skelet`, soort: "bouw", kop: { sleutel: "hkop.skelet", sleutels: naam(x) }, uitleg: skeletZin(x), bouw: rest, codes, scharnieren: [], nieuw: (x.exemplaren[0] ?? x.blokken).filter((id) => kaal(perBlok.get(id)!)) });
     }
   }
   // HL6: scharnieren die nergens gemaakt worden, in een eigen stap vóór "Klaar"

@@ -415,7 +415,7 @@
     {
      "id": "3b",
      "soort": "plaatsen",
-     "zin": "Leg het begin van de strook tegen de korte wand van de bak.",
+     "zin": "Leg het begin van de strook buiten tegen de korte wand C1.",
      "camera": {
       "kijk": "boven-achter-links"
      },
@@ -426,7 +426,7 @@
     {
      "id": "3c",
      "soort": "vouwen",
-     "zin": "Vouw de strook om naar wand 2, de lange wand, en wrijf aan.",
+     "zin": "Vouw de strook naar wand 2, de lange wand B1, en wrijf aan.",
      "camera": {
       "kijk": "boven-achter-links"
      },
@@ -437,7 +437,7 @@
     {
      "id": "3d",
      "soort": "vouwen",
-     "zin": "Vouw de strook om naar wand 3, de korte wand, en wrijf aan.",
+     "zin": "Vouw de strook naar wand 3, de korte wand C1, en wrijf aan.",
      "camera": {
       "kijk": "boven-achter-links"
      },
@@ -626,7 +626,7 @@
     {
      "id": "6c",
      "soort": "plaatsen",
-     "zin": "Leg het begin van de strook tegen de korte wand van de bak.",
+     "zin": "Leg het begin van de strook buiten tegen de korte wand C2.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -637,7 +637,7 @@
     {
      "id": "6d",
      "soort": "vouwen",
-     "zin": "Vouw de strook om naar wand 2, de lange wand, en wrijf aan.",
+     "zin": "Vouw de strook naar wand 2, de lange wand B2, en wrijf aan.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -649,7 +649,7 @@
     {
      "id": "6e",
      "soort": "vouwen",
-     "zin": "Vouw de strook om naar wand 3, de korte wand, en wrijf aan.",
+     "zin": "Vouw de strook naar wand 3, de korte wand C2, en wrijf aan.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1040,7 +1040,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "4c55d9dada0f7da4",
+  "hash": "e86c474b297bb240",
   "stappen": 12,
   "beelden": 52,
   "fouten": []

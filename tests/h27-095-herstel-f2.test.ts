@@ -10,6 +10,7 @@ import { describe, expect, it } from "vitest";
 import { gvFouten, handleidingStappen, volgordeFouten } from "../src/boxbuilder/kern/handleiding";
 import { overlapVolume } from "../src/boxbuilder/kern/instructie/geometrie";
 import { dekselMaten, losDeksel, standBij, standVan } from "../src/boxbuilder/kern/stand";
+import { LUSJE } from "../src/boxbuilder/kern/bouwstenen/lade";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import { maakCombinatie093, MATRIX092_MATEN, stappenCombinatie095, type Combinatie095 } from "./helpers/composities";
 
@@ -44,7 +45,7 @@ describe("FP1, LR1, LK1 (herstel na de controle van stap F): het losse deksel li
   // 0.9.7, stap C1 (O-095-7, O-092-4 (b); V664 draait V486 om, antwoord 9a): deze test legde het oude gebrek vast ("zonder
   // de nieuwe keuzes ligt het deksel waar het lag (de bak + 30 opzij), ook al steekt de lade erin"). Hij eist nu het
   // herstel: ook zonder de nieuwe keuzes ligt het deksel 10 voorbij de open lade, zonder overlap.
-  it("O-095-7 (V664): ook zonder de nieuwe keuzes ligt het deksel 10 voorbij de open lade rechts; geen overlap", () => {
+  it("O-095-7 (V664): ook zonder de nieuwe keuzes ligt het deksel 10 voorbij het lusje van de open lade rechts; geen overlap", () => {
     const r = berekenTemplate(ontwerp({}));
     const bak = r.blokken.filter((b) => b.groep !== "deksel");
     const breed = Math.max(...bak.map((b) => b.max[0])) - Math.min(...bak.map((b) => b.min[0]));
@@ -55,7 +56,8 @@ describe("FP1, LR1, LK1 (herstel na de controle van stap F): het losse deksel li
     const lade = new Set((r.lades ?? []).filter((l) => l.richting[0] > 0.5).flatMap((l) => l.blokken));
     const links = Math.min(...blokken.filter((b) => los.has(b.id)).map((b) => b.min[0]));
     const reik = Math.max(...blokken.filter((b) => lade.has(b.id)).map((b) => b.max[0]));
-    expect(links - reik).toBeCloseTo(10, 6);
+    // was: 10 voorbij het front; O-097-8 (0.9.7, stap C2; V813): 10 voorbij haar lusje, dat 12,5 uitsteekt
+    expect(links - reik).toBeCloseTo(10 + LUSJE.vrij / 2, 6);
     expect(overlapDekselLade({})).toBe(0);
   });
 

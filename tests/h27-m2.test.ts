@@ -302,16 +302,16 @@ describe("V58, E-1: de wandstrook boven de lade: de maat van de opening eronder"
 });
 
 describe("V58, E-1: de zin noemt de opening (BC12)", () => {
-  it("Sieradendoos 2d: \"…, 41,5 mm boven de vloer\" (nl en en)", () => {
+  it("Sieradendoos 2d: \"…, 41,5 mm boven de tafel\" (nl en en)", () => {
     const b = sieradendoos().stappen.find((s) => s.id === "bak.skelet")!.beelden.find((x) => x.zin.waarden?.actie === "WB1")!;
     expect(b.zin).toMatchObject({ sleutel: "beeld.wandTegenBoven", waarden: { o: "41,5" } });
-    expect(teksten("nl").t(b.zin.sleutel, b.zin.waarden as never)).toBe("Lijm de zijrand van WB1 tegen C1 en C2, 41,5 mm boven de vloer.");
+    expect(teksten("nl").t(b.zin.sleutel, b.zin.waarden as never)).toBe("Lijm de zijrand van WB1 tegen C1 en C2, 41,5 mm boven de tafel.");
   });
   it("BC22, TS1: de zin heeft ten hoogste 15 woorden (matrix M2: \"… en zet hem tegen …\" had er 17)", () => {
     // de matrix toetst BC22 in het Nederlands; in het Engels alleen de nieuwe zinnen van E-1
     for (const m of [sieradendoos(), ladedoos()]) {
       expect(bc22(m, (z) => teksten("nl").t(z.sleutel, z.waarden as never))).toEqual([]);
-      const en = bc22(m, (z) => teksten("en").t(z.sleutel, z.waarden as never)).filter((f) => f.includes("mm above the floor"));
+      const en = bc22(m, (z) => teksten("en").t(z.sleutel, z.waarden as never)).filter((f) => f.includes("mm above the table"));
       expect(en).toEqual([]);
     }
     expect(teksten("en").t("beeld.wandTegenBoven", { actie: "WB1", gastheer: "C1 and C2", o: "41.5" } as never).split(/\s+/).length).toBeLessThanOrEqual(15);

@@ -100,6 +100,13 @@ export function magneetStap(c: ReceptContext): Beeld[] {
   const d = min(wand.min, wand0.min);
   const tafel = omhulling(werk).min[1];
   const voor = wand.max[2];
+  // O-097-10 (0.9.7, stap C2; V811): is de voorwand één plaat in bolle stukken (V386), dan is de hele plaat de voorwand:
+  // alle stukken hebben de rol, en de maten beginnen op de rand en de middenlijn van de hele plaat
+  const plaat = wand.stuk === undefined ? [wand] : werk.filter((b) => b.stuk === wand.stuk);
+  const plaatIds = new Set(plaat.map((b) => b.id));
+  const rand = plaat.length > 1 ? omhulling(plaat) : wand;
+  /** Het stuk van de voorwand waar het midden van deze magneet op ligt. */
+  const stukVan = (z: Blok3D): string => plaat.find((b) => [0, 1].every((i) => middenVan([z])[i]! >= b.min[i]! - 1e-6 && middenVan([z])[i]! <= b.max[i]! + 1e-6))?.id ?? m.wand;
   const wandVlak = zijvlakMet(wand, n);
   // de voorklep plat vóór de voorwand: een kwartslag om de x-as (y → z, z → −y), de binnenkant boven, de vrije rand
   // tegen de voet van de wand
@@ -128,14 +135,14 @@ export function magneetStap(c: ReceptContext): Beeld[] {
     ...opWand.flatMap((p) => omtrek(p, [1, 0, 0], op, ink.l, ink.b, !!ink.rond)),
     ...opKlep.flatMap((p) => omtrek(p, [1, 0, 0], n, inkKlep.l, inkKlep.b, !!inkKlep.rond)),
   ];
-  const platen = (wandRol: DeelRol, klepRol: DeelRol): BeeldDeel[] => [...delenVan(werk, (z) => (z.id === m.wand ? wandRol : "rest")), ...delenVan([klepPlat], () => klepRol)];
+  const platen = (wandRol: DeelRol, klepRol: DeelRol): BeeldDeel[] => [...delenVan(werk, (z) => (plaatIds.has(z.id) ? wandRol : "rest")), ...delenVan([klepPlat], () => klepRol)];
   // HS27a (bouwplan 0.8.8): de ingesneden inkepingen, te zien tot de magneet erin ligt (met lijm: dan toont de lijm de plaats)
   const inkWand = opWand.map((p, i) => inkepingBlok(`${m.wand}-inkeping${i}`, omtrek(p, [1, 0, 0], op, ink.l, ink.b, !!ink.rond), n));
   const inkKlepB = opKlep.map((p, i) => inkepingBlok(`${m.klep}-inkeping${i}`, omtrek(p, [1, 0, 0], n, inkKlep.l, inkKlep.b, !!inkKlep.rond), op));
 
   // a. aftekenen (MG9, MG10): langs de lengte vanaf de middenlijn, in de hoogte vanaf de onderrand (voorwand) of de
   // vrije rand (voorklep)
-  const xm = (wand.min[0] + wand.max[0]) / 2;
+  const xm = (rand.min[0] + rand.max[0]) / 2;
   const maten: BeeldMaat[] = [];
   const uitMidden: number[] = [];
   opWand.forEach((p) => {
@@ -146,13 +153,13 @@ export function magneetStap(c: ReceptContext): Beeld[] {
   // HS23, V212 (bouwplan 0.8.8): de maat uit het midden begint op de middenlijn van de wand; de klep krijgt de zijne
   // (dezelfde afstand uit het midden, MG9)
   const xk = (klepPlat.min[0] + klepPlat.max[0]) / 2;
-  const middenlijnen: Richtlijn[] = uitMidden.some((w) => w > 0) ? [{ van: [xm, wand.min[1], voor], naar: [xm, wand.max[1], voor] }, { van: [xk, klepPlat.max[1], klepPlat.min[2]], naar: [xk, klepPlat.max[1], klepPlat.max[2]] }] : [];
+  const middenlijnen: Richtlijn[] = uitMidden.some((w) => w > 0) ? [{ van: [xm, rand.min[1], voor], naar: [xm, rand.max[1], voor] }, { van: [xk, klepPlat.max[1], klepPlat.min[2]], naar: [xk, klepPlat.max[1], klepPlat.max[2]] }] : [];
   const hoogWand: number[] = [];
   opWand.forEach((p) => {
-    const w = r1(p[1] - wand.min[1]);
+    const w = r1(p[1] - rand.min[1]);
     if (hoogWand.includes(w)) return;
     hoogWand.push(w);
-    maten.push({ van: [p[0], wand.min[1], voor], naar: p, waarde: w, naam: "hoog", ...(hoogWand.length === 1 ? { hoofd: true } : {}), opzij: [-1, 0, 0] });
+    maten.push({ van: [p[0], rand.min[1], voor], naar: p, waarde: w, naam: "hoog", ...(hoogWand.length === 1 ? { hoofd: true } : {}), opzij: [-1, 0, 0] });
   });
   const hoogKlep: number[] = [];
   opKlep.forEach((p) => {
@@ -206,7 +213,7 @@ export function magneetStap(c: ReceptContext): Beeld[] {
     const eind = [...inWandZ, ...stipsWand];
     const begin = verplaats(eind, maal(n, AFSTAND));
     const dd = uit.voeg({ soort: "plaatsen", zin: zin(staal ? "beeld.magneetLijmenStaal" : "beeld.magneetLijmen", namen), noemt: ["magneet"], delen: [...platen("gastheer", "rest"), ...inkKlepB.map((z) => deel(z, "rest", stap)), ...begin.map((z) => deel(z, "actie", stap))], symbolen: [{ soort: "lijm" }] });
-    dd.lijm = inWand.map((z) => ({ blok: m.wand, index: wandVlak, punten: vlakVan(z, n) }));
+    dd.lijm = inWand.map((z) => ({ blok: stukVan(z), index: wandVlak, punten: vlakVan(z, n) }));
     dd.beweging = { actie: eind.map((z) => z.id), richting: maal(n, -1), afstand: AFSTAND, begin: middenVan(begin), eind: middenVan(eind) };
     dd.pijlen = begin.slice(0, paren).map((z) => {
       const vp = voorPunt([z], maal(n, -1));

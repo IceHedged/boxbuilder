@@ -1,4 +1,5 @@
 // Plan 0.8, W8 (H25.6.3–6.4, SN5, SU1–SU3, 14.2): scharnieren, sluiting en lusje.
+import { snedenTotRand } from "../src/boxbuilder/kern/sluiting3d";
 import { describe, expect, it } from "vitest";
 import { bc15 } from "../src/boxbuilder/kern/instructie/controle";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
@@ -21,11 +22,13 @@ describe("14.2, SU2: sluiting in vijf handelingen, maten uit r.sluiting", () => 
     const { r, model, fouten } = maak(id);
     expect(fouten).toEqual([]);
     const s = model.stappen.find((x) => x.id.includes("sluiting"))!;
-    expect(s.beelden.filter((b) => !b.vanAchter).map((b) => b.zin.sleutel)).toEqual(["beeld.sneden", "beeld.lusDoor", "beeld.lusVast", "beeld.lipjePen", "beeld.sluitProef"]);
+    expect(s.beelden.filter((b) => !b.vanAchter).map((b) => b.zin.sleutel)).toEqual([id === "bakkentoren" ? "beeld.snedenPlaatsHoog" : "beeld.snedenPlaats", "beeld.lusDoor", "beeld.lusVast", "beeld.lipjePen", "beeld.sluitProef"]);
     // a. sneden als lijnen, met de afstand van de sneden en de lengte van een snede
     expect(s.beelden[0]!.richtlijnen.length).toBe(2 * r.sluiting!.posities.length);
     // O-096-44 (0.9.7, stap C1; V663): de lengte van een snede is de lusbreedte + 1 (S5); de test nam de breedte van het band
-    expect(s.beelden[0]!.maten.map((m) => m.waarde)).toEqual([r.sluiting!.lus.afstandSneden, r.sluiting!.lus.snedeLengte]);
+    expect(s.beelden[0]!.maten.slice(0, 2).map((m) => m.waarde)).toEqual([r.sluiting!.lus.afstandSneden, r.sluiting!.lus.snedeLengte]);
+    // F7, O-096-74 (5) (0.9.7, stap C2; V800): ook de plaats langs de rand (S3) en de afstand tot de rand (S5)
+    expect(s.beelden[0]!.maten.slice(2).map((m) => [m.naam, m.waarde])).toEqual([["p", Math.round(Math.min(...r.sluiting!.posities) * 10) / 10], ["r", Math.round(snedenTotRand(r)!.sneden[0] * 10) / 10]]);
     expect(r.sluiting!.lus.snedeLengte).toBe(r.sluiting!.lus.breedte + 1);
     // b. de hoogte van de lus
     expect(s.beelden[1]!.maten.some((m) => m.waarde === r.sluiting!.lus.hoogte)).toBe(true);
@@ -124,7 +127,7 @@ describe("SU2f (plan 0.8.1, P7, blinde lezer ronde 3): proef met eigen camera, m
   it.each(["chitsu", "o4", "bakkentoren"] as const)("%s", (id) => {
     const { model } = maak(id);
     const s = model.stappen.find((x) => x.id.includes("sluiting"))!;
-    const sneden = s.beelden.find((b) => b.zin.sleutel === "beeld.sneden")!;
+    const sneden = s.beelden.find((b) => b.zin.sleutel === (id === "bakkentoren" ? "beeld.snedenPlaatsHoog" : "beeld.snedenPlaats"))!;
     expect(sneden.symbolen.map((x) => x.soort)).toContain("meetNa");
     const proef = s.beelden.filter((b) => b.zin.sleutel === "beeld.sluitProef");
     // één beeld: de sluiting is in de eigen camera te zien, geen beeld van achter
@@ -147,7 +150,7 @@ describe("SU2g, SU3c, SU3d, SH3h (plan 0.8.1, P7, blinde lezer ronde 4): sneden,
   };
   it("SU2g: twee lussen: het beeld van de sneden heeft het symbool herhaal '× 2'", () => {
     for (const id of ["o4", "chitsu", "bakkentoren"] as const) {
-      const b = stappen(id, false).find((x) => x.zin.sleutel === "beeld.sneden")!;
+      const b = stappen(id, false).find((x) => x.zin.sleutel === (id === "bakkentoren" ? "beeld.snedenPlaatsHoog" : "beeld.snedenPlaats"))!;
       expect(b.symbolen.find((x) => x.soort === "herhaal")?.tekst, id).toBe("× 2");
     }
   });

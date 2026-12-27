@@ -105,8 +105,8 @@ describe("K5, MR27, DK4 (stap L): de eigen ruimte op een tussenbodem", () => {
   it("DK4 (eigen controle): de zinnen van de steunen in vak 4 noemen de tussenbodem, niet de bodem; die van vak 1 de bodem", () => {
     const stappen = maakBeeldmodel(doos(), r(), { camera: false }).model.stappen;
     const sleutels = (id: string) => stappen.find((s) => s.id === id)!.beelden.map((b) => b.zin.sleutel);
-    expect(sleutels("samen.steunenPlaatsen.bak.4")).toEqual(["beeld.steunenLijm", "beeld.steunenPlaatsTb", "beeld.steunAanTb"]);
-    expect(sleutels("samen.steunenPlaatsen.bak.1")).toEqual(["beeld.steunenLijm", "beeld.steunenPlaats", "beeld.steunAan"]);
+    expect(sleutels("samen.steunenPlaatsen.bak.4")).toEqual(["beeld.steunenLijmFlappen", "beeld.steunenPlaatsTb", "beeld.steunAanTb"]);
+    expect(sleutels("samen.steunenPlaatsen.bak.1")).toEqual(["beeld.steunenLijmFlappen", "beeld.steunenPlaats", "beeld.steunAan"]);
   });
   it("DK4: de steunen van het dek in vak 3 staan op de tussenbodem: zij komen ná 'dek plaatsen' van die tussenbodem", () => {
     const ids = handleidingStappen(doos(), r()).map((s) => s.id);
@@ -199,8 +199,8 @@ describe("Stap M (Engelse PDF): een opsomming in een zin volgt de taal", () => {
   });
   it("stap M2: een getal dat de kern als tekst geeft ('29,5') volgt de taal: in het Engels '29.5', in het Nederlands '29,5'", () => {
     const z = { sleutel: "beeld.wandTegenBoven", waarden: { actie: "WB1", gastheer: "C1 en WO1", o: "29,5" } };
-    expect(zinTekst(teksten("en"), z)).toBe("Glue the edge of WB1 to C1 and WO1, 29.5 mm above the floor.");
-    expect(zinTekst(teksten("nl"), z)).toBe("Lijm de zijrand van WB1 tegen C1 en WO1, 29,5 mm boven de vloer.");
+    expect(zinTekst(teksten("en"), z)).toBe("Glue the edge of WB1 to C1 and WO1, 29.5 mm above the table.");
+    expect(zinTekst(teksten("nl"), z)).toBe("Lijm de zijrand van WB1 tegen C1 en WO1, 29,5 mm boven de tafel.");
     const o = vulBekleding(voorbeeld("ladedoos", "en"));
     const m = maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model;
     const zinnen = m.stappen.flatMap((s) => s.beelden.map((b) => zinTekst(teksten("en"), b.zin)));

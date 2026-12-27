@@ -17,7 +17,7 @@ import { berekenTemplate, type TemplateResultaat } from "../templates";
 import type { Blok3D, Scharnier } from "../ruimte";
 import { verplaats } from "../instructie/geometrie";
 import type { RompDeel } from "./module/gedeeld";
-import { lussenPlat } from "./lus";
+import { lussenOnderPlat, lussenPlat } from "./lus";
 import { herzien } from "../herzien";
 import { BASIS } from "./basis";
 import { STANDAARD_MODULAIR, type Ruimte } from "./boom";
@@ -62,11 +62,18 @@ export function torenDicht(o: Ontwerp, r: Pick<TemplateResultaat, "lades">, blok
  * daarna de lusjes van de lades naar binnen (`torenDicht`). `alle`: waar de wand van een lus te vinden is als zij niet
  * in `blokken` staat. Een doos zonder lussen en zonder lagen: dezelfde lijst (G22).
  * MR20, B6 (bouwplan 0.8.6; V683): de lussen liggen alleen plat als iets de doos sluit: een klep (een scharnier) of een
- * deksel. In een bak zonder klep en zonder deksel staan zij altijd, zoals in de 3D-weergave (`zetLussen`).
+ * deksel. In een bak zonder klep en zonder deksel staan zij, zoals in de 3D-weergave (`zetLussen`).
+ * O-097-9 (0.9.7, stap C2; V812): ook dan ligt een lus plat zodra er iets op haar bak ligt (de bak van een hoger
+ * niveau, een dekseltje): `lussenOnderPlat`.
  */
-export function doosDicht(o: Ontwerp, r: Pick<TemplateResultaat, "lades" | "scharnieren" | "blokken">, blokken: Blok3D[], alle: readonly Blok3D[] = blokken): Blok3D[] {
+export function doosDicht(o: Ontwerp, r: Pick<TemplateResultaat, "lades" | "scharnieren" | "blokken" | "modulair">, blokken: Blok3D[], alle: readonly Blok3D[] = blokken): Blok3D[] {
   const sluit = (r.scharnieren?.length ?? 0) > 0 || r.blokken.some((b) => b.groep === "deksel");
-  return torenDicht(o, r, sluit ? lussenPlat(blokken, alle) : blokken);
+  return torenDicht(o, r, sluit ? lussenPlat(blokken, alle) : lussenOnderPlat(blokken, bakBlokken(r), alle));
+}
+
+/** O-097-9 (V812): per losse bak (elk exemplaar) de ids van haar blokken. */
+export function bakBlokken(r: Pick<TemplateResultaat, "modulair">): string[][] {
+  return (r.modulair?.bakken ?? []).flatMap((b) => b.exemplaren.map((e) => e.blokken));
 }
 
 /** RP5: de binnenmaten (karton) van een romp: de torenbak (TO1), de zwenkbak (ZN1) of Li, Wi en Hi van de invoer (LO1; de doos van de zwenkniveaus). */

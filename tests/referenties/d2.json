@@ -1132,28 +1132,27 @@
     {
      "id": "8a",
      "soort": "plaatsen",
-     "zin": "Zet de legplank in de romp, 2 mm van de achterrand.",
+     "zin": "Zet 2 legplanken tussen de wanden, elk op een mal van 42 mm.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
       "gastheer": ["Z1", "Z2", "R"],
-      "geest": ["Z2"],
-      "rest": ["P1", "P4", "DZL", "DVL", "DZR", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2"],
+      "rest": ["P1", "P4", "DZL", "DVL", "DZR", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2", "mal.P2"],
       "actie": ["P2", "P3"]
      }
     },
     {
      "id": "8b",
      "soort": "aandrukken",
-     "zin": "Druk de legplank aan en laat drogen onder een gewicht.",
+     "zin": "Leg gewicht op de legplanken. Laat drogen; haal de mallen (42 mm) weg.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
-      "rest": ["Z1", "Z2", "R", "P1", "P4", "DZL", "DVL", "DZR", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2"],
-      "geest": ["Z2"],
-      "actie": ["P2", "P3"]
+      "rest": ["Z1", "Z2", "R", "P1", "P4", "DZL", "DVL", "DZR", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2", "mal.P2", "mal.P3"],
+      "actie": ["P2", "P3"],
+      "geest": ["mal.P3"]
      }
     },
     {
@@ -1860,7 +1859,7 @@
     {
      "id": "16a",
      "soort": "snijden",
-     "zin": "Snijd een snede van 7 mm in LV: opzij 79, onder 20 mm.",
+     "zin": "Snijd een snede van 7 mm in LV: 79 van opzij, 20 mm van onder.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -2055,7 +2054,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "05a8dc0ae65367e0",
+  "hash": "17a808880d435179",
   "stappen": 19,
   "beelden": 106,
   "fouten": []

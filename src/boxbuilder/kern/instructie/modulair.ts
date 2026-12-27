@@ -83,17 +83,28 @@ export function steunenPlaatsen(c: ReceptContext, s: Samenvoeging, uit: Beelden,
         .map((f) => ({ ...f, punten: f.punten.map((q): Vec3 => q.map((w, i) => (i === as ? w + (f.id.includes(":min:") ? -0.4 : 0.4) : w)) as Vec3) }));
     });
     alleFlappen.push(...flappen);
+    const metFlap = flappen.length > 0 && herzien(c.r);
     // a. lijm op de wand; de steunen liggen ernaast
+    const opzij = naast([...blokken, ...wachtend], vast);
     const a = uit.voeg({
       soort: "lijmen",
-      zin: zin(`beeld.${meer}Lijm`, { code }, { wand }),
+      // SC6 c, H11.2 (V782; PH-095-16): ook de flappen krijgen lijm; ze komen op de wanden ernaast
+      zin: zin(`beeld.${meer}Lijm${metFlap ? "Flappen" : ""}`, { code }, { wand }),
       noemt: [wand, code],
-      delen: [...delenVan(vast, (b) => (doelIds.has(b.id) ? "actie" : "rest")), ...delenVan(naast([...blokken, ...wachtend], vast), () => "rest")],
+      delen: [...delenVan(vast, (b) => (doelIds.has(b.id) ? "actie" : "rest")), ...delenVan(opzij, () => "rest")],
       symbolen: [{ soort: "lijm" }],
     });
     a.lijm = lijm;
     a.doel = doel;
     a.inBak = true;
+    if (herzien(c.r)) {
+      // N39 (V781; O-094-14): de contour om de plek van de lijm, niet om de hele wand (die las als lijm op de buitenkant)
+      a.omtrekLijm = true;
+      const schuif = opzij[0]!.min.map((w, i) => w - blokken[0]!.min[i]!) as Vec3;
+      // (V428: wordt een steun laag afgesneden om de lijm te tonen, dan gaan haar flappen mee: zij horen bij die steun)
+      const steunVan = (q: Vec3[]) => blokken.find((z) => q.some((v) => [0, 1, 2].every((i) => v[i]! >= z.min[i]! - 1 && v[i]! <= z.max[i]! + 1)))?.id;
+      if (metFlap) a.papier = flappen.map((f) => ({ ...f, ...(steunVan(f.punten) ? { vastOp: `${steunVan(f.punten)}#0` } : {}), actie: false, lijm: true, punten: f.punten.map((q) => plus(q, schuif)) }));
+    }
     // b. de steun recht van boven, tot op de beklede bodem (HM2: de baan is vrij)
     const d = afstandVan(blokken, vast, OMHOOG);
     const botst = baanVrij(blokken, vast, OMHOOG, d);
@@ -120,7 +131,7 @@ export function steunenPlaatsen(c: ReceptContext, s: Samenvoeging, uit: Beelden,
     // V428 (stap G, O-094-10): een lage steun (een door-plateau) tegen twee wanden: de schotten in een smal vak bedekken
     // elk minder dan 15 % van de achterwand, samen meer dan 40 %. Dan worden zij laag afgesneden tot het beeld 60 % haalt.
     if (herzien(c.r)) b.snijTotZicht = true;
-    if (flappen.length) b.papier = flappen.map((f) => ({ ...f, punten: f.punten.map((q) => plus(q, maal(OMHOOG, d))) }));
+    if (flappen.length) b.papier = flappen.map((f) => ({ ...f, ...(metFlap ? { lijm: true } : {}), punten: f.punten.map((q) => plus(q, maal(OMHOOG, d))) }));
     geplaatst.push(...blokken);
   });
   // c. aandrukken; MR25: de maat van de hoogte (de bovenkant van de steun boven de beklede bodem), per hoogte één maat
@@ -140,14 +151,40 @@ export function steunenPlaatsen(c: ReceptContext, s: Samenvoeging, uit: Beelden,
     // links of rechts); het andere eind staat achter een wand die naar de kijker toe staat
     const langs = (as: 0 | 2): number => (x.richting[as] === 0 ? z.min[as] : x.richting[as] > 0 ? z.min[as] : z.max[as]);
     const hoek: Vec3 = [langs(0), z.min[1], langs(2)];
-    e.maten.push({ van: hoek, naar: [hoek[0], z.max[1], hoek[2]], waarde: h, naam: "h", ...(i === 0 ? { hoofd: true } : {}) });
+    // (staan een hoge en een lage steun tegen elkaar, dan lagen beide maten op dezelfde lijn: de lagere schuift 20 langs de steun op en haar
+    // maatlijn komt aan de andere kant, BC39)
+    const opzij: Vec3 = [0, 0, 0];
+    if (i > 0 && herzien(c.r)) {
+      const as = z.max[0] - z.min[0] >= z.max[2] - z.min[2] ? 0 : 2;
+      opzij[as] = hoek[as] === z.min[as] ? 1 : -1;
+      hoek[as] += opzij[as] * Math.min(20 * i, 0.4 * (z.max[as] - z.min[as]));
+    }
+    e.maten.push({ van: hoek, naar: [hoek[0], z.max[1], hoek[2]], waarde: h, naam: "h", ...(i === 0 ? { hoofd: true } : opzij[0] || opzij[2] ? { opzij } : {}) });
   });
   e.inBak = true;
   if (alleFlappen.length) e.papier = alleFlappen;
-  const top = omhulling(geplaatst);
-  const m = middenVan(geplaatst);
-  const bx = (top.max[0] - top.min[0]) * 0.2;
-  e.pijlen.push({ soort: "zigzag", van: [m[0] - bx, top.max[1] + 6, m[2]], naar: [m[0] + bx, top.max[1] + 6, m[2]] });
+  // G-14 (V781): de wrijfpijl ligt op elke steun, langs haar lengte (hij lag midden tussen de steunen, op de bodem)
+  // (steunen in twee richtingen: midden op één steun per richting; vier pijlen duwden de codes tot 30 mm weg, HT3)
+  const langsBreed = (y: Blok3D) => y.max[0] - y.min[0] >= y.max[2] - y.min[2];
+  const tweeKanten = geplaatst.some(langsBreed) && geplaatst.some((y) => !langsBreed(y));
+  const deel = tweeKanten ? 0 : 0.25;
+  // (staat een lage steun tegen een hoge, dan drukt één pijl op de lage steun beide aan: met vier pijlen lag een maat op een pijl, BC39)
+  const drukt = (z: Blok3D) => !geplaatst.some((q) => q.max[1] < z.max[1] - 1 && langsBreed(q) === langsBreed(z) && [0, 2].every((i) => q.min[i]! < z.max[i]! + 1.5 && q.max[i]! > z.min[i]! - 1.5));
+  const pijlOp = geplaatst.filter(drukt).filter((z, i, l) => !tweeKanten || !l.slice(i + 1).some((y) => langsBreed(y) === langsBreed(z)));
+  for (const z of herzien(c.r) ? pijlOp : []) {
+    const m = middenVan([z]);
+    const as = z.max[0] - z.min[0] >= z.max[2] - z.min[2] ? 0 : 2;
+    const half = Math.min(15, (z.max[as]! - z.min[as]!) * 0.2);
+    const plek = deel * (z.max[as]! - z.min[as]!);
+    const op = (d: number): Vec3 => [m[0] + (as === 0 ? plek + d : 0), z.max[1] + 3, m[2] + (as === 2 ? plek + d : 0)];
+    e.pijlen.push({ soort: "zigzag", van: op(-half), naar: op(half) });
+  }
+  if (!e.pijlen.length) {
+    const top = omhulling(geplaatst);
+    const m = middenVan(geplaatst);
+    const bx = (top.max[0] - top.min[0]) * 0.2;
+    e.pijlen.push({ soort: "zigzag", van: [m[0] - bx, top.max[1] + 6, m[2]], naar: [m[0] + bx, top.max[1] + 6, m[2]] });
+  }
   return uit.lijst;
 }
 
@@ -212,6 +249,13 @@ export function dekPlaatsen(c: ReceptContext, s: Samenvoeging, uit: Beelden, ges
   a.inBak = true;
   // H27.23 (V312): de lijm op de drager: zoals V274 de camera waarin de drager 60 % te zien is als de geest afdekt
   if (herzien(c.r)) a.kiesZicht = true;
+  // D-5 (V781; N39, N40, HS27c): de bovenkant van een steun of richel is zo smal als haar dikte: de contour om de lijm zelf, en
+  // een loep op een stuk van de eerste strook, waar de arcering te zien is, met "× n"
+  if (herzien(c.r) && lijm.length) {
+    a.omtrekLijm = true;
+    a.loepPunten = stukVanStrook(lijm[0]!.punten, 10);
+    a.loepAantal = lijm.length;
+  }
   // HS1 (bouwplan 0.8.7, V122): dekt een module in de cel de drager af (in een camera minder dan 60 % te zien, ook na
   // het afsnijden van de wanden, MR20; de camera van de groep ligt nog niet vast), dan ligt de lijm op de onderkant van
   // het dek, langs de rand: het dek ligt omgedraaid naast de doos. Alleen op steunen (HS1); richels en schotten houden hun
@@ -223,6 +267,7 @@ export function dekPlaatsen(c: ReceptContext, s: Samenvoeging, uit: Beelden, ges
     const dx = plaat.min[0] - h.min[0];
     // omdraaien om de lengteas: voor en achter wisselen
     const spiegel = (z: number) => h.min[2] + h.max[2] - z;
+    delete a.omtrekLijm;
     a.zin = zin("beeld.dekLijmOnder", {}, { actie: naam });
     a.noemt = [naam];
     a.delen = [...delenVan(rest, () => "rest"), ...delenVan(omgedraaid, () => "actie")];
@@ -608,7 +653,7 @@ export type { BakPlaats };
  * het begin van de maat een getekende lijn, aan beide kanten (de camera kiest de kant, MH5).
  */
 /** HS27c: een stuk van `lengte` mm aan het eind van een smalle strook (vier punten, de korte zijde eerst of tweede). */
-function stukVanStrook(p: Vec3[], lengte: number): Vec3[] {
+export function stukVanStrook(p: Vec3[], lengte: number): Vec3[] {
   const l = (a: Vec3, b: Vec3) => Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
   // (de korte zijde a–b; de lange zijde b–c)
   const k = l(p[0]!, p[1]!) <= l(p[1]!, p[2]!) ? 0 : 1;

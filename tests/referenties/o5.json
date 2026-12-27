@@ -578,28 +578,27 @@
     {
      "id": "6a",
      "soort": "plaatsen",
-     "zin": "Zet de legplank in de romp, 2 mm van de achterrand.",
+     "zin": "Zet 2 legplanken tussen de wanden, elk op een mal van 42 mm.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
       "gastheer": ["Z1", "Z2", "R"],
-      "geest": ["Z2"],
-      "rest": ["P1", "P4"],
+      "rest": ["P1", "P4", "mal.P2"],
       "actie": ["P2", "P3"]
      }
     },
     {
      "id": "6b",
      "soort": "aandrukken",
-     "zin": "Druk de legplank aan en laat drogen onder een gewicht.",
+     "zin": "Leg gewicht op de legplanken. Laat drogen; haal de mallen (42 mm) weg.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
-      "rest": ["Z1", "Z2", "R", "P1", "P4"],
-      "geest": ["Z2"],
-      "actie": ["P2", "P3"]
+      "rest": ["Z1", "Z2", "R", "P1", "P4", "mal.P2", "mal.P3"],
+      "actie": ["P2", "P3"],
+      "geest": ["mal.P3"]
      }
     },
     {
@@ -768,7 +767,7 @@
     {
      "id": "9a",
      "soort": "snijden",
-     "zin": "Snijd een snede van 7 mm in LV: opzij 79, onder 20 mm.",
+     "zin": "Snijd een snede van 7 mm in LV: 79 van opzij, 20 mm van onder.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -963,7 +962,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "4fc72f7abd23c18a",
+  "hash": "5442535207b66d26",
   "stappen": 12,
   "beelden": 49,
   "fouten": []

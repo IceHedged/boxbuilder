@@ -175,6 +175,6 @@ describe("HZ2, O-097-5: o1 (Vakkenbak, Pennenbak) herzien", () => {
     expect(zinnen).toEqual(["beeld.velLijm", "beeld.plaatOpVel", "beeld.vouwOverRand", "beeld.flappenPlat"]);
   });
   it("bij de Vakkenbak staan de schotten in het midden: de zin blijft zonder maat", () => {
-    expect(model("o1").stappen.flatMap((s) => s.beelden).map((b) => b.zin.sleutel)).toContain("beeld.inzetFlappen");
+    expect(model("o1").stappen.flatMap((s) => s.beelden).map((b) => b.zin.sleutel)).toContain("beeld.inzetFlappenLijm");
   });
 });

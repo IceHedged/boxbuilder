@@ -83,7 +83,7 @@ describe("V618: de handleiding van de ladetoren", () => {
   });
 
   it("GV3, LK1: evenveel mallen als ladeplanken op een mal: 2 per romp onder Nodig, 4 in de stuklijst, × 2 op de beelden", () => {
-    const s = x.model.stappen.find((y) => y.beelden.some((b) => /ladeplankAan/.test(b.zin.sleutel)) && /legplanken/.test(y.id))!;
+    const s = x.model.stappen.find((y) => y.beelden.some((b) => /ladeplank(en)?Aan/.test(b.zin.sleutel)) && /legplanken/.test(y.id))!;
     expect(zinnen(s.nodig.hulp).find((h) => /mallen/.test(h))).toMatch(/^2 mallen .* per romp/);
     const mal = x.r.hulpmiddelen!.filter((h) => h.code === "mal").map((h) => h.aantal);
     expect(mal.sort()).toEqual([1, 4]); // (de ene is de mal van de tussenbodem)
@@ -91,7 +91,8 @@ describe("V618: de handleiding van de ladetoren", () => {
   });
 
   it("V598: het plaatsen van de tussenbodem toont de achterwand en beide zijwanden heel; de maat van de mal ligt op haar zichtbare eind", () => {
-    const [a, b] = stap(x.model, /tussenbodemPlaatsen/).beelden as [Beeld, Beeld];
+    // (V783, 0.9.7: het eerste beeld is de lijm op de randen)
+    const [a, b] = stap(x.model, /tussenbodemPlaatsen/).beelden.slice(1) as [Beeld, Beeld];
     for (const code of ["NA", "NC"]) for (const d of a.delen.filter((y) => y.blok.code === code)) expect([d.doorsnede, d.geest]).toEqual([undefined, undefined]);
     const mal = b.delen.find((d) => d.blok.id === "mal.NT")!.blok;
     const m = b.maten.find((y) => y.naam === "m")!;

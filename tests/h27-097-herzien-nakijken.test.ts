@@ -91,7 +91,7 @@ describe("O-097-5, V755: meer schotten tegelijk: de maat geldt voor het eerste",
     expect(z.maten).toEqual([25.4]);
   });
   it("één schot: de maat zonder 'het eerste'; schotten in gelijke afstand: geen maat", () => {
-    expect(zin(met([25, undefined])).tekst).toBe("Zet de schotten in de bak, 25,4 mm van de wand; flappen op de wanden.");
+    expect(zin(met([25, undefined])).tekst).toBe("Zet de schotten in de bak, 25,4 mm van de wand; lijm de flappen vast.");
     expect(zin(met([30, undefined, 30])).maten).toEqual([]);
   });
 });

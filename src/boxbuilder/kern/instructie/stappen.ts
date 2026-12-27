@@ -11,7 +11,7 @@ import { nummerPijlen } from "./pijlnummers";
 import { berekenPapier } from "../bekleding/papier";
 import { toewijzing } from "../bekleding/toewijzing";
 import { handleidingBlokken, LATER_GROEPEN, handleidingStappen, handleidingVlakken, isFrontplaat, stappenVanGeheel, vanLosseRomp, type HStap } from "../handleiding";
-import { inLagen, losseRompen } from "../modulair/romp-los";
+import { bakBlokken, inLagen, losseRompen } from "../modulair/romp-los";
 import { stelSamen, type Samengesteld } from "./rompen";
 import { standaardInstellingen, type Ontwerp } from "../ontwerp";
 import { eigenBlokken, kantelen, kantelMat, lidSleutel, naPlakken, omdraaien, onderdelenVan, openZijkant } from "../onderdelen";
@@ -27,6 +27,7 @@ import { papierBuitenKarton, stapelStroken, verplaats } from "./geometrie";
 import { skeletBouwen } from "./bouwen";
 import { eigenKarton, teZien, zichtbaarKarton } from "./raster";
 import { pasCameraToe } from "./camera";
+import { doelZicht } from "./raster";
 import { stapTekens } from "./tekens";
 import { isProefZin, nieuwBeeld, type Beeld, type BeeldDeel, type Beeldmodel, type Materiaal, type Nodig, type StapBeelden, type Tekst } from "./handeling";
 import { plaatCode, plaatNamen } from "./scharnier";
@@ -37,8 +38,9 @@ import { vouwkartonVan } from "../vouwkarton";
 import { inzetPlaatsen, inzetStap, inzetVan, kleurVan, vouwkartonKleur } from "./inzet";
 import { eenKeerOpTafel, kartonSnijden, klaar, lusjeStap, scharnierStap, sluitingStap } from "./overig";
 import { binnenpapierNaDrogen, boogPapierNaBekleden, gatPapierNaBekleden, openingenInKarton } from "./opening";
-import { Beelden, delenVan, g, kantelPijl, naamOpTekening, nieuweVorm096, zin, type Recept, type ReceptContext } from "./recept";
-import { metWatVastzit, velOpTafel } from "./geheel";
+import { Beelden, delenVan, g, kantelPijl, lussenInBeeld, naamOpTekening, nieuweVorm096, zin, type Recept, type ReceptContext } from "./recept";
+import { rompenDicht } from "./rompen-dicht";
+import { klepUitgeklapt, metWatVastzit, velOpTafel } from "./geheel";
 import { klepStand, strookDrieOud } from "./bekleden";
 import { samenvoegen } from "./samenvoegen";
 import { greepStap } from "./greep";
@@ -283,9 +285,11 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
         const laatst = kern.at(-1);
         const terug: Beeld[] = [];
         if (laatst && !blijft) {
-          const recht = laatst.delen.map((d) => alle.find((q) => q.id === d.blok.id) ?? d.blok);
+          // (V822: de mal van de legplanken is weg voordat de kast rechtop gaat)
+          const heel = laatst.delen.filter((d) => d.blok.groep !== "mal");
+          const recht = heel.map((d) => alle.find((q) => q.id === d.blok.id) ?? d.blok);
           const b = nieuwBeeld(stap.nummer, 0, { soort: "omdraaien", camera: "boven-voor-rechts", groep: laatst.groep, zin: zin("beeld.rechtop", {}, { actie: naam }), noemt: [naam] });
-          b.delen = laatst.delen.map((d, i) => ({ ...d, rol: "actie" as const, geest: false, blok: recht[i]! }));
+          b.delen = heel.map((d, i) => ({ ...d, rol: "actie" as const, geest: false, blok: recht[i]! }));
           b.symbolen = [{ soort: "omdraaien" }];
           b.pijlen = [kantelPijl(omhulling(recht), open, true)];
           terug.push(b);
@@ -303,6 +307,11 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
       beelden = [];
     }
     if (beelden.length === 0) beelden = reserve(c);
+    // GV6, O-096-93 (6) (0.9.7, stap C2; V803): "Nodig" noemt een droogtijd en geen beeld had het teken (het bekleden): het
+    // staat dan bij het laatste beeld van de stap dat geen proef is (een proefbeeld heeft alleen "controleer": K-3, HS22).
+    // Bij de sluiting komt het drogen ná de proef (S8)
+    if (stap.drogen && herzien(r) && !beelden.some((b) => b.symbolen.some((x) => x.soort === "drogen")))
+      (beelden.filter((b) => b.soort !== "controleren" || /sluiting$/.test(stap.id)).at(-1) ?? beelden.at(-1)!).symbolen.push({ soort: "drogen", tekst: stap.drogen.sleutel.startsWith("drogen.kort") ? "10 min" : "24 u" });
     // H27.31, SI1, V608 (0.9.6): met de vulling erbij droogt het deel zonder gewicht: een eigen zin, en niet het teken
     // van drogen (dat toont een gewicht; W17: geen nieuw teken)
     if (stap.drogen?.sleutel.endsWith("Vulling"))
@@ -399,6 +408,20 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
       if (blijft) ligt.add(kd);
       else ligt.delete(kd);
     }
+    // O-096-70 (0.9.7, stap C2; BC31, V816): een smalle klep staat niet op de rand van haar scharniersteun
+    const uitgeklapt = new Set<Beeld>();
+    const klepSoort = stap.vast?.length || stap.samenvoeging ? undefined : r.modulair?.kleppen?.find((k) => k.id === stap.onderdeel && k.scharniersteun);
+    const klepPlaats = klepSoort?.exemplaren[0];
+    if (klepPlaats?.scharniersteun) {
+      const linnen = stappen.find((s) => s.onderdeel === stap.onderdeel && s.vlak === `${stap.onderdeel}.linnen`);
+      const opSteun = stap.vlak === `${stap.onderdeel}.scharniersteun` ? beelden.find((b) => b.soort === "plaatsen") : undefined;
+      beelden = beelden.map((b) => {
+        const los = !linnen || stap.nummer < linnen.nummer || (stap === linnen && b.zin.sleutel === "beeld.omdraaien");
+        const x = klepUitgeklapt(b, klepPlaats.blok, klepPlaats.scharniersteun!, los, opSteun);
+        if (x !== b) uitgeklapt.add(x);
+        return x;
+      });
+    }
     // HM3, N52: wat al aan het onderdeel vastzit, staat erbij, in de stand van het onderdeel
     // SU2a (plan 0.8.1, P6, O15): de lus op een plaat van een ander onderdeel: het recept toont al het hele werkstuk,
     // dicht. Een tweede stand zou de lus en zijn plaat uit elkaar halen.
@@ -411,8 +434,12 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
     // O-097-10 (0.9.7, stap C2; V748): vanaf het binnenpapier van de klep ligt het gelijmde eind van de trekker eronder
     if (trekkerOnder && stap.fase === 6 && vlakken.find((x) => x.id === stap.vlak)?.blokken.some((z) => z.id === trekkerOnder.volgt)) trekkerBedekt = true;
     if (trekkerBedekt) for (const b of beelden) for (const d of b.delen) if (d.blok.id === trekkerOnder!.id) d.blok = inPlaat(d.blok);
+    // N52 a, LO1 (V786; O-096-80): een vel op een zijkant van het middendeel van de ladetoren: de rompen dicht
+    if (herzien(r) && r.modulair?.ladetoren && stap.vlak === "midden.buiten") beelden = rompenDicht({ r, alle, stap }, beelden);
     // BR4, N57 d: het platte vel met lijm ligt op de tafel, naast het werkstuk
-    beelden = velOpTafel(beelden);
+    beelden = velOpTafel(beelden, uitgeklapt);
+    // O-097-9 (0.9.7, stap C2; MR20, V812): ligt er in een beeld iets op een losse bak, dan liggen haar lussen plat
+    if (r.modulair?.bakken.length) beelden = beelden.map((b) => lussenInBeeld(b, bakBlokken(r)));
     // OP7 (stap I): een plaat met een gat of uitsparing is één plaat uit meer blokken (`stuk`): haar code staat één keer
     // in het beeld, op het grootste blok
     for (const b of beelden) eenCodePerStuk(b);
@@ -484,6 +511,17 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
       beelden,
     });
   }
+  // HM3, FP3, PH-095-22 (0.9.7, stap C2; V809): de lade zat al in de doos voor haar frontplaat; in de stap met de knop of het lusje
+  // staat zij los en leeg op de tafel. "Let op" zegt dat zij eruit moet, en alleen als er al een losse bak in zit: maak haar leeg
+  for (const [i, st] of uit.entries()) {
+    const [, romp, lade] = /^(.*~)?(lade\d*)\.(?:knop|lusje)$/.exec(st.id) ?? [];
+    const front = `${romp ?? ""}samen.frontplaatPassen${lade === "lade" ? "" : `.${lade}`}`;
+    if (!lade || !herzien(r) || !uit.slice(0, i).some((y) => y.id === front)) continue;
+    const inDoos = uit.slice(0, i).find((y) => y.id === front.replace("frontplaatPassen", "ladePassen"));
+    const losse = new Set(bakBlokken(r).flat());
+    const vol = !!inDoos?.beelden.some((b) => b.delen.some((d) => d.rol === "actie" && losse.has(d.blok.id)));
+    st.nodig.notities = [zin(vol ? "nodig.ladeEruitLeeg" : "nodig.ladeEruit"), ...(st.nodig.notities ?? [])];
+  }
   const model: Beeldmodel = { kaart: o.naam, template: o.template, actiekleur: kleuren.actie, lijmkleur: kleuren.lijm, patroon: kleuren.patroon, stappen: uit };
   // TS3a: platen met dezelfde code in twee gelijke stroken heten op de tekening "DZ L" en "DZ R", zoals in de zin
   const namen = plaatNamen(r, alleHeel);
@@ -514,11 +552,21 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
     pasCameraToe(model);
     for (const st of model.stappen)
       for (const b of st.beelden) {
+        papierNaCamera(b);
         codeOpZichtbaarStuk(b);
         plaatUitZinOpVel(b);
       }
   }
   return { model, staat, stappen, fouten };
+}
+
+/** V789 (O-3): de flappen van een vel dat in zijn geheel beweegt, worden actiedeel nadat de camera gekozen is. */
+function papierNaCamera(b: Beeld): void {
+  if (!b.papier.some((p) => p.actieNaCamera)) return;
+  const eerst = b.papier.map(({ actieNaCamera: _a, ...p }) => p);
+  b.papier = b.papier.map(({ actieNaCamera, ...p }) => (actieNaCamera ? { ...p, actie: true } : p));
+  // (BC2: ligt het vel in deze camera voor een groot deel achter een wand, dan blijft alleen het middenpaneel actiedeel)
+  if (doelZicht(b, (v) => v.actie === true, false) < 0.6) b.papier = eerst;
 }
 
 /** TG2 (V308): de eigen zinnen van de stap Tegenkasjeren (het vel heet "kraftpapier", geen P-code). */

@@ -610,7 +610,7 @@
     {
      "id": "2d",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van WB1 tegen C1 en C2, 41,5 mm boven de vloer.",
+     "zin": "Lijm de zijrand van WB1 tegen C1 en C2, 41,5 mm boven de tafel.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -656,7 +656,7 @@
     {
      "id": "3b",
      "soort": "plaatsen",
-     "zin": "Leg het begin van de strook tegen de lange wand van de bak.",
+     "zin": "Leg het begin van de strook buiten tegen de lange wand B.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -679,7 +679,7 @@
     {
      "id": "3d",
      "soort": "vouwen",
-     "zin": "Vouw de strook om naar wand 2, de korte wand, en wrijf aan.",
+     "zin": "Vouw de strook naar wand 2, de korte wand C, en wrijf aan.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -691,7 +691,7 @@
     {
      "id": "3e",
      "soort": "vouwen",
-     "zin": "Vouw de strook om naar wand 3, de lange wand, en wrijf aan.",
+     "zin": "Vouw de strook naar wand 3, de lange wand WB1, en wrijf aan.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -702,7 +702,7 @@
     {
      "id": "3f",
      "soort": "vouwen",
-     "zin": "Vouw de strook om naar wand 4, de korte wand, en wrijf aan.",
+     "zin": "Vouw de strook naar wand 4, de korte wand C, en wrijf aan.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -896,8 +896,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["ST1a"],
-      "geest": ["ST1a"]
+      "rest": ["ST1a"]
      }
     },
     {
@@ -924,7 +923,7 @@
     {
      "id": "7a",
      "soort": "lijmen",
-     "zin": "Smeer lijm op de linker- en de rechterwand, waar de steunen ST1 komen.",
+     "zin": "Smeer lijm op de flappen van ST1 en op de linker- en de rechterwand.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1405,8 +1404,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["MK1a"],
-      "geest": ["MK1a"]
+      "rest": ["MK1a"]
      }
     },
     {
@@ -1433,7 +1431,7 @@
     {
      "id": "16a",
      "soort": "plaatsen",
-     "zin": "Zet de schotten in de bak; de flappen van 8 mm komen op de wanden.",
+     "zin": "Zet de schotten in de bak; lijm de flappen (8 mm) op de wanden.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1606,7 +1604,7 @@
     {
      "id": "19a",
      "soort": "snijden",
-     "zin": "Snijd een snede van 7 mm in LV1: opzij 126,5, onder 18,8 mm.",
+     "zin": "Snijd een snede van 7 mm in LV1: 126,5 van opzij, 18,8 mm van onder.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -2036,7 +2034,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "gastheer": ["K1", "K2", "K3", "A", "B1", "C1", "B2.boven", "C2", "ST1a", "ST1b", "MA1", "MB1a", "MC1a", "MB1b", "MC1b", "MK1a", "MK1b", "lus.MC1a", "lus.MC1b", "TB1", "K1-K2.buiten:K1", "K1-K2.buiten:K2", "K2-K3.buiten:K2", "K2-K3.buiten:K3", "K1-K2.binnen:K1", "K1-K2.binnen:K2", "K2-K3.binnen:K2", "K2-K3.binnen:K3"],
+      "gastheer": ["K1", "K2", "K3", "A", "B1", "C1", "B2.boven", "C2", "ST1a", "ST1b", "MA1", "MB1a", "MC1a", "MB1b", "MC1b", "MK1a", "MK1b", "TB1", "K1-K2.buiten:K1", "K1-K2.buiten:K2", "K2-K3.buiten:K2", "K2-K3.buiten:K3", "K1-K2.binnen:K1", "K1-K2.binnen:K2", "K2-K3.binnen:K2", "K2-K3.binnen:K3", "lus.MC1a:vast", "lus.MC1a:plat", "lus.MC1b:vast", "lus.MC1b:plat"],
       "actie": ["LB1", "LV1a", "LV1b", "LZ1a", "LZ1b", "lusje-0.0.0"]
      }
     },
@@ -2048,7 +2046,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["K1", "K2", "K3", "A", "B1", "C1", "B2.boven", "C2", "ST1a", "ST1b", "MA1", "MB1a", "MC1a", "MB1b", "MC1b", "MK1a", "MK1b", "lus.MC1a", "lus.MC1b", "TB1", "K1-K2.buiten:K1", "K1-K2.buiten:K2", "K2-K3.buiten:K2", "K2-K3.buiten:K3", "K1-K2.binnen:K1", "K1-K2.binnen:K2", "K2-K3.binnen:K2", "K2-K3.binnen:K3", "LB1", "LV1b", "LZ1a", "LZ1b"],
+      "rest": ["K1", "K2", "K3", "A", "B1", "C1", "B2.boven", "C2", "ST1a", "ST1b", "MA1", "MB1a", "MC1a", "MB1b", "MC1b", "MK1a", "MK1b", "TB1", "K1-K2.buiten:K1", "K1-K2.buiten:K2", "K2-K3.buiten:K2", "K2-K3.buiten:K3", "K1-K2.binnen:K1", "K1-K2.binnen:K2", "K2-K3.binnen:K2", "K2-K3.binnen:K3", "LB1", "LV1b", "LZ1a", "LZ1b", "lus.MC1a:vast", "lus.MC1a:plat", "lus.MC1b:vast", "lus.MC1b:plat"],
       "actie": ["LV1a", "lusje-0.0.0"]
      }
     },
@@ -2060,7 +2058,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["K1", "K2", "K3", "A", "B1", "C1", "B2.boven", "C2", "ST1a", "ST1b", "MA1", "MB1a", "MC1a", "MB1b", "MC1b", "MK1a", "MK1b", "lus.MC1a", "lus.MC1b", "TB1", "K1-K2.buiten:K1", "K1-K2.buiten:K2", "K2-K3.buiten:K2", "K2-K3.buiten:K3", "K1-K2.binnen:K1", "K1-K2.binnen:K2", "K2-K3.binnen:K2", "K2-K3.binnen:K3", "LB1", "LV1b", "LZ1a", "LZ1b"],
+      "rest": ["K1", "K2", "K3", "A", "B1", "C1", "B2.boven", "C2", "ST1a", "ST1b", "MA1", "MB1a", "MC1a", "MB1b", "MC1b", "MK1a", "MK1b", "TB1", "K1-K2.buiten:K1", "K1-K2.buiten:K2", "K2-K3.buiten:K2", "K2-K3.buiten:K3", "K1-K2.binnen:K1", "K1-K2.binnen:K2", "K2-K3.binnen:K2", "K2-K3.binnen:K3", "LB1", "LV1b", "LZ1a", "LZ1b", "lus.MC1a:vast", "lus.MC1a:plat", "lus.MC1b:vast", "lus.MC1b:plat"],
       "actie": ["LV1a", "lusje-0.0.0"]
      }
     }
@@ -2099,7 +2097,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "72c97beb8769a929",
+  "hash": "9b61e1cd5cc064fb",
   "stappen": 27,
   "beelden": 109,
   "fouten": []

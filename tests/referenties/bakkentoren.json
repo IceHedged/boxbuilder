@@ -865,7 +865,7 @@
     {
      "id": "7a",
      "soort": "snijden",
-     "zin": "Snijd 4 sneden van 7 mm in WL, 10 mm uit elkaar.",
+     "zin": "Snijd 4 sneden van 7 mm in WL: 35 van onder/boven, 10 mm uit elkaar.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -904,7 +904,7 @@
     {
      "id": "7d",
      "soort": "plaatsen",
-     "zin": "Lijm het lipje met de pen op WK; het lipje is 24 mm.",
+     "zin": "Lijm het lipje met de pen 25 mm op WK; 24 mm blijft vrij.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1440,7 +1440,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "6b2bcc796f828e29",
+  "hash": "a15d1458248764b4",
   "stappen": 14,
   "beelden": 73,
   "fouten": []

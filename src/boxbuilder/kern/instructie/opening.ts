@@ -176,12 +176,30 @@ export function gatPapierNaBekleden(c: ReceptContext, eerder: Beeld[]): Beeld[] 
 }
 
 /**
+ * PH-095-19 (0.9.7, stap C2; V795; HM3, `herzien`): ging het onderdeel in het vorige beeld naar het bodemvel ("Zet de bak met de
+ * bodem op het vel"), dan staat het daar in het beeld erna ook: de delen en hun papier op hun eindplaats. Zij bleven 25 boven
+ * het vel zweven, terwijl de lezer in de boog snijdt.
+ */
+function neergezet(c: ReceptContext, vorige: Beeld): Beeld {
+  const bw = vorige.beweging;
+  if (!herzien(c.r) || vorige.soort !== "plaatsen" || !bw || bw.richting[1] > -0.999) return vorige;
+  const d = [0, 1, 2].map((i) => bw.eind[i]! - bw.begin[i]!) as Vec3;
+  const mee = new Set(bw.actie);
+  const schuif = (b: Blok3D) => (mee.has(b.id) || (b.volgt !== undefined && mee.has(b.volgt)) ? transformeer(b, [1, 0, 0, d[0], 0, 1, 0, d[1], 0, 0, 1, d[2]]) : b);
+  return {
+    ...vorige,
+    delen: vorige.delen.map((x) => ({ ...x, blok: schuif(x.blok), ...(x.vol ? { vol: schuif(x.vol) } : {}) })),
+    papier: vorige.papier.map((q) => (q.opActie ? { ...q, punten: q.punten.map((p) => [p[0] + d[0], p[1] + d[1], p[2] + d[2]] as Vec3) } : q)),
+  };
+}
+
+/**
  * GP3, BK4 (stap K): na het buitenvel van een vlak met een halve maan of duimuitsparing: (a) het papier in de boog van
  * het midden van de bovenrand uit insnijden, om de 10°, tot t van de boog; (b) de flappen om de boog naar binnen vouwen
  * (een deel tegen de rand, t breed, de rest op de binnenkant). Het werkstuk staat zoals in het laatste beeld van de stap.
  */
 export function boogPapierNaBekleden(c: ReceptContext, eerder: Beeld[]): Beeld[] {
-  const vorige = eerder.at(-1);
+  const vorige = eerder.length ? neergezet(c, eerder.at(-1)!) : undefined;
   const vlak = c.stap.vlak;
   const v = vlak ? c.vlakken.find((x) => x.id === vlak) : undefined;
   // GP3, SF3, V360 (O-093-4): ook de duimuitsparing van een schuifdeksel (een liggende plaat; het bovenvel, met omslag)

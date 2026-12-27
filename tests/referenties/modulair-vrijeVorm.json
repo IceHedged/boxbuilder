@@ -748,8 +748,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["SK2"],
-      "geest": ["SK2"]
+      "rest": ["SK2"]
      }
     },
     {
@@ -801,7 +800,7 @@
     {
      "id": "6a",
      "soort": "plaatsen",
-     "zin": "Zet de schotten in de bak; de flappen van 8 mm komen op de wanden.",
+     "zin": "Zet de schotten in de bak; lijm de flappen (8 mm) op de wanden.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -863,8 +862,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["ST1a"],
-      "geest": ["ST1a"]
+      "rest": ["ST1a"]
      }
     },
     {
@@ -908,8 +906,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["ST2a"],
-      "geest": ["ST2a"]
+      "rest": ["ST2a"]
      }
     },
     {
@@ -936,7 +933,7 @@
     {
      "id": "8a",
      "soort": "lijmen",
-     "zin": "Smeer lijm op de achter- en de voorwand, waar de steunen ST1 komen.",
+     "zin": "Smeer lijm op de flappen van ST1 en op de achter- en de voorwand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -961,7 +958,7 @@
     {
      "id": "8c",
      "soort": "lijmen",
-     "zin": "Smeer lijm op de linker- en de rechterwand, waar de steunen ST2 komen.",
+     "zin": "Smeer lijm op de flappen van ST2 en op de linker- en de rechterwand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1585,7 +1582,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "6e06123c0ea38ca4",
+  "hash": "08740afcc72c2386",
   "stappen": 19,
   "beelden": 80,
   "fouten": []

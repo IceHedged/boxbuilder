@@ -608,7 +608,7 @@ describe("PN3 (handleiding): het recept van pen en lus op de Magneetdoos", () =>
   it("de stap heeft 5 beelden: sneden, band door de sneden, band vast, lipje op K4, proef; geen terugval (N45)", () => {
     const { fouten } = modelVan(PEN_LUS);
     expect(fouten).toEqual([]);
-    expect(stap().beelden.map((b) => b.zin.sleutel)).toEqual(["beeld.sneden", "beeld.lusDoor", "beeld.lusVast", "beeld.lipjePen", "beeld.sluitProef"]);
+    expect(stap().beelden.map((b) => b.zin.sleutel)).toEqual(["beeld.snedenPlaats", "beeld.lusDoor", "beeld.lusVast", "beeld.lipjePen", "beeld.sluitProef"]);
     expect(stap().beelden.map((b) => b.soort)).toEqual(["snijden", "plaatsen", "lijmen", "plaatsen", "controleren"]);
   });
 
@@ -635,8 +635,8 @@ describe("PN3 (handleiding): het recept van pen en lus op de Magneetdoos", () =>
   // O-096-44 (0.9.7, stap C1; V663): de zin noemde de breedte van het band (6); de snede is de lusbreedte + 1 = 7 (S5)
   it("de zinnen noemen 4 sneden van 7 in B, 10 uit elkaar; het lipje van 24 op K4", () => {
     const [a, , , d] = stap().beelden;
-    expect(zinTekst(nl, a!.zin)).toBe("Snijd 4 sneden van 7 mm in B, 10 mm uit elkaar.");
-    expect(zinTekst(nl, d!.zin)).toBe("Lijm het lipje met de pen op K4; het lipje is 24 mm.");
+    expect(zinTekst(nl, a!.zin)).toBe("Snijd 4 sneden van 7 mm in B: 45 van opzij, 10 mm uit elkaar.");
+    expect(zinTekst(nl, d!.zin)).toBe("Lijm het lipje met de pen 25 mm op K4; 24 mm blijft vrij.");
     for (const b of stap().beelden) for (const tk of [nl, en]) expect(zinTekst(tk, b.zin)).not.toMatch(/\{\w+\}|beeld\./);
   });
 

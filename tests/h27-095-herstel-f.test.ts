@@ -106,11 +106,12 @@ describe("FP3, HM7 a: bij lijm op het front wacht de frontplaat naast de doos, n
     [{ soort: "frontplaat" }, "0.0.0"],
   ]);
   const r = berekenTemplate(o);
-  it("lade rechts: de frontplaat ligt links naast de doos (rechts ligt het front met de lijm)", () => {
+  it("lade rechts: de frontplaat staat voor de doos (rechts ligt het front met de lijm; O-095-21, V796)", () => {
     const st = maakBeeldmodel(o, r, { camera: false }).model.stappen.find((s) => s.id === "samen.frontplaatPassen")!;
     const b = st.beelden.find((x) => x.zin.sleutel === "beeld.frontplaatLijm")!;
     const plaat = b.delen.find((d) => d.blok.code === "LF1")!.blok;
-    const doos = Math.min(...b.delen.filter((d) => d.blok.code !== "LF1").map((d) => d.blok.min[0]));
-    expect(plaat.max[0]).toBeLessThan(doos);
+    // was "links ernaast": daar lag zij grotendeels achter de doos
+    const doos = Math.max(...b.delen.filter((d) => d.blok.code !== "LF1").map((d) => d.blok.max[2]));
+    expect(plaat.min[2]).toBeGreaterThan(doos);
   });
 });

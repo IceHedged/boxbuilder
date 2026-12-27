@@ -607,7 +607,7 @@
     {
      "id": "3b",
      "soort": "plaatsen",
-     "zin": "Leg het begin van de strook tegen de korte wand van de bak (vel P1).",
+     "zin": "Leg het begin van de strook buiten tegen de korte wand C (vel P1).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -618,7 +618,7 @@
     {
      "id": "3c",
      "soort": "vouwen",
-     "zin": "Vouw de strook om naar wand 2, de lange wand, en wrijf aan (vel P1).",
+     "zin": "Vouw de strook naar wand 2, de lange wand B, en wrijf aan (vel P1).",
      "camera": {
       "kijk": "boven-achter-links"
      },
@@ -629,7 +629,7 @@
     {
      "id": "3d",
      "soort": "vouwen",
-     "zin": "Vouw de strook om naar wand 3, de korte wand, en wrijf aan (vel P1).",
+     "zin": "Vouw de strook naar wand 3, de korte wand C, en wrijf aan (vel P1).",
      "camera": {
       "kijk": "boven-achter-links"
      },
@@ -830,6 +830,19 @@
    "beelden": [
     {
      "id": "6a",
+     "soort": "lijmen",
+     "zin": "Smeer lijm op de zijkanten en de achterkant van elke plaat LG1.",
+     "camera": {
+      "kijk": "boven-achter-rechts",
+      "vanBinnen": true
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "C2", "LG1.2"],
+      "actie": ["LG1"]
+     }
+    },
+    {
+     "id": "6b",
      "soort": "plaatsen",
      "zin": "Zet de ladeplank op de mal van 47,5 mm, de bovenplaat gelijk met de rand.",
      "camera": {
@@ -841,7 +854,7 @@
      }
     },
     {
-     "id": "6b",
+     "id": "6c",
      "soort": "aandrukken",
      "zin": "Leg gewicht op de ladeplank (mal 47,5 mm) en de bovenplaat. Laat drogen.",
      "camera": {
@@ -1079,7 +1092,7 @@
     {
      "id": "10a",
      "soort": "schuiven",
-     "zin": "Schuif de lade in vak 1, niveau 1.",
+     "zin": "Schuif de lade in vak 1, niveau 1 (geteld van onder).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1214,7 +1227,7 @@
     {
      "id": "13a",
      "soort": "controleren",
-     "zin": "Houd LF1 los voor de opening, in het midden, 0,5 mm van de onderrand.",
+     "zin": "Houd LF1 los tegen het front, in het midden, 0,5 mm van de onderrand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1527,8 +1540,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["LS2a"],
-      "geest": ["LS2a"]
+      "rest": ["LS2a"]
      }
     },
     {
@@ -1555,7 +1567,7 @@
     {
      "id": "19a",
      "soort": "plaatsen",
-     "zin": "Zet de schotten in de lade, 67,5 mm van de wand; flappen op de wanden.",
+     "zin": "Zet de schotten in de lade, 67,5 mm van de wand; lijm de flappen vast.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1905,7 +1917,7 @@
     {
      "id": "24a",
      "soort": "schuiven",
-     "zin": "Schuif de lade in vak 1, niveau 2.",
+     "zin": "Schuif de lade in vak 1, niveau 2 (geteld van onder).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2040,7 +2052,7 @@
     {
      "id": "27a",
      "soort": "controleren",
-     "zin": "Houd LF2 los voor de opening, in het midden, 52 mm van de onderrand.",
+     "zin": "Houd LF2 los tegen het front, in het midden, 52 mm van de onderrand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2132,9 +2144,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "c488d5b1297ecdcd",
+  "hash": "5a8a30427428751f",
   "stappen": 29,
-  "beelden": 116,
+  "beelden": 117,
   "fouten": []
  }
 }

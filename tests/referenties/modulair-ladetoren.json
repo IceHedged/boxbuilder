@@ -1231,6 +1231,18 @@
     },
     {
      "id": "5f",
+     "soort": "dichtklappen",
+     "zin": "Klap de rompen dicht, over het middendeel: de zijkanten zijn vrij.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["NA", "NB1", "NB2", "NC1", "NC2", "B1-NC1.buiten:NC1", "C2-NC1.binnen:NC1", "rompRechts~B1-NC2.buiten:NC2", "rompRechts~C1-NC2.binnen:NC2"],
+      "actie": ["A", "B1", "C1", "C2", "B1-NC1.buiten:B1", "C2-NC1.binnen:C2", "rompRechts~A", "rompRechts~B1", "rompRechts~C1", "rompRechts~C2", "rompRechts~B1-NC2.buiten:rompRechts~B1", "rompRechts~C1-NC2.binnen:rompRechts~C1"]
+     }
+    },
+    {
+     "id": "5g",
      "soort": "lijmen",
      "zin": "Leg vel P21 plat naast het middendeel, lijmkant boven, en smeer het in.",
      "camera": {
@@ -1241,7 +1253,7 @@
      }
     },
     {
-     "id": "5g",
+     "id": "5h",
      "soort": "plaatsen",
      "zin": "Leg vel P21 op NC, op de merktekens, en wrijf het glad.",
      "camera": {
@@ -1249,11 +1261,11 @@
      },
      "delen": {
       "rest": ["NA", "NB1", "NB2", "NC1", "NC2", "B1-NC1.buiten:NC1", "C2-NC1.binnen:NC1", "rompRechts~B1-NC2.buiten:NC2", "rompRechts~C1-NC2.binnen:NC2", "A", "B1", "C1", "C2", "B1-NC1.buiten:B1", "C2-NC1.binnen:C2", "rompRechts~A", "rompRechts~B1", "rompRechts~C1", "rompRechts~C2", "rompRechts~B1-NC2.buiten:rompRechts~B1", "rompRechts~C1-NC2.binnen:rompRechts~C1"],
-      "geest": ["rompRechts~A", "rompRechts~B1", "rompRechts~B1-NC2.buiten:rompRechts~B1"]
+      "geest": ["rompRechts~B1-NC2.buiten:NC2"]
      }
     },
     {
-     "id": "5h",
+     "id": "5i",
      "soort": "vouwen",
      "zin": "Vouw de flap om de hoek en wrijf aan (vel P21).",
      "camera": {
@@ -1261,11 +1273,23 @@
      },
      "delen": {
       "rest": ["NA", "NB1", "NB2", "NC1", "NC2", "B1-NC1.buiten:NC1", "C2-NC1.binnen:NC1", "rompRechts~B1-NC2.buiten:NC2", "rompRechts~C1-NC2.binnen:NC2", "A", "B1", "C1", "C2", "B1-NC1.buiten:B1", "C2-NC1.binnen:C2", "rompRechts~A", "rompRechts~B1", "rompRechts~C1", "rompRechts~C2", "rompRechts~B1-NC2.buiten:rompRechts~B1", "rompRechts~C1-NC2.binnen:rompRechts~C1"],
-      "geest": ["NA", "NC2", "rompRechts~A", "rompRechts~B1"]
+      "geest": ["NA", "NC2"]
      }
     },
     {
-     "id": "5i",
+     "id": "5j",
+     "soort": "dichtklappen",
+     "zin": "Klap de rompen weer open.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["NA", "NB1", "NB2", "NC1", "NC2", "B1-NC1.buiten:NC1", "C2-NC1.binnen:NC1", "rompRechts~B1-NC2.buiten:NC2", "rompRechts~C1-NC2.binnen:NC2"],
+      "actie": ["A", "B1", "C1", "C2", "B1-NC1.buiten:B1", "C2-NC1.binnen:C2", "rompRechts~A", "rompRechts~B1", "rompRechts~C1", "rompRechts~C2", "rompRechts~B1-NC2.buiten:rompRechts~B1", "rompRechts~C1-NC2.binnen:rompRechts~C1"]
+     }
+    },
+    {
+     "id": "5k",
      "soort": "lijmen",
      "zin": "Leg vel P23 plat, lijmkant boven, en smeer het in.",
      "camera": {
@@ -1277,7 +1301,7 @@
      }
     },
     {
-     "id": "5j",
+     "id": "5l",
      "soort": "plaatsen",
      "zin": "Zet het middendeel met de achterkant op het vel, op de merktekens (vel P23).",
      "camera": {
@@ -1325,7 +1349,7 @@
     {
      "id": "6c",
      "soort": "aandrukken",
-     "zin": "Strijk vel P45 glad op de bodem.",
+     "zin": "Strijk vel P45 glad op NA.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1452,6 +1476,19 @@
    "beelden": [
     {
      "id": "8a",
+     "soort": "lijmen",
+     "zin": "Smeer lijm op de zijkanten en de achterkant van de tussenbodem.",
+     "camera": {
+      "kijk": "boven-achter-rechts",
+      "vanBinnen": true
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "C2", "rompRechts~A", "rompRechts~B1", "rompRechts~C1", "rompRechts~C2", "NA", "NB1", "NB2", "NC1", "NC2", "B1-NC1.buiten:B1", "B1-NC1.buiten:NC1", "C2-NC1.binnen:C2", "C2-NC1.binnen:NC1", "rompRechts~B1-NC2.buiten:rompRechts~B1", "rompRechts~B1-NC2.buiten:NC2", "rompRechts~C1-NC2.binnen:rompRechts~C1", "rompRechts~C1-NC2.binnen:NC2"],
+      "actie": ["NT"]
+     }
+    },
+    {
+     "id": "8b",
      "soort": "plaatsen",
      "zin": "Zet de tussenbodem op de mal van 42 mm, tussen de wanden.",
      "camera": {
@@ -1464,7 +1501,7 @@
      }
     },
     {
-     "id": "8b",
+     "id": "8c",
      "soort": "aandrukken",
      "zin": "Druk de tussenbodem aan op de mal van 42 mm. Laat drogen onder gewicht.",
      "camera": {
@@ -1787,7 +1824,7 @@
     {
      "id": "14b",
      "soort": "plaatsen",
-     "zin": "Leg het begin van de strook tegen de korte wand van de bak (vel P1).",
+     "zin": "Leg het begin van de strook buiten tegen de korte wand C (vel P1).",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1798,7 +1835,7 @@
     {
      "id": "14c",
      "soort": "vouwen",
-     "zin": "Vouw de strook om naar wand 2, de lange wand, en wrijf aan (vel P1).",
+     "zin": "Vouw de strook naar wand 2, de lange wand B, en wrijf aan (vel P1).",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1843,7 +1880,7 @@
     {
      "id": "14g",
      "soort": "plaatsen",
-     "zin": "Leg het begin van de strook tegen de korte wand van de bak (vel P2).",
+     "zin": "Leg het begin van de strook buiten tegen de korte wand C (vel P2).",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1961,7 +1998,7 @@
     {
      "id": "15d",
      "soort": "plaatsen",
-     "zin": "Rechter romp: lijm het lipje met de pen op C; het lipje is 46 mm.",
+     "zin": "Rechter romp: lijm het lipje met de pen 25 mm op C; 46 mm vrij.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2164,8 +2201,21 @@
    "beelden": [
     {
      "id": "19a",
+     "soort": "lijmen",
+     "zin": "Smeer lijm op de zijkanten en de achterkant van elke plaat LG1.",
+     "camera": {
+      "kijk": "boven-achter-rechts",
+      "vanBinnen": true
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "C2", "LG1.2", "LG1.3", "LG1.4", "LG1.5"],
+      "actie": ["LG1"]
+     }
+    },
+    {
+     "id": "19b",
      "soort": "plaatsen",
-     "zin": "Zet de ladeplank op de mal van 23,5 mm, de bovenplaat gelijk met de rand.",
+     "zin": "Zet 4 ladeplanken elk op een mal (23,5 mm), de bovenplaat gelijk met de rand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2175,9 +2225,9 @@
      }
     },
     {
-     "id": "19b",
+     "id": "19c",
      "soort": "aandrukken",
-     "zin": "Leg gewicht op de ladeplank (mal 23,5 mm) en de bovenplaat. Laat drogen.",
+     "zin": "Leg gewicht op de 4 ladeplanken (mallen 23,5 mm) en de bovenplaat. Laat drogen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2441,7 +2491,7 @@
     {
      "id": "24a",
      "soort": "schuiven",
-     "zin": "Schuif de lade in vak 1, niveau 1–4.",
+     "zin": "Schuif de lade in vak 1, niveau 1–4 (geteld van onder).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2729,7 +2779,7 @@
     {
      "id": "29a",
      "soort": "schuiven",
-     "zin": "Schuif de lade in vak 1, niveau 5.",
+     "zin": "Schuif de lade in vak 1, niveau 5 (geteld van onder).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2797,9 +2847,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "0a8ada2a2ecac267",
+  "hash": "818dc9e7363da3d6",
   "stappen": 30,
-  "beelden": 134,
+  "beelden": 138,
   "fouten": []
  }
 }

@@ -617,7 +617,7 @@
     {
      "id": "4a",
      "soort": "snijden",
-     "zin": "Snijd 4 sneden van 7 mm in S1, 10 mm uit elkaar.",
+     "zin": "Snijd 4 sneden van 7 mm in S1: 47,5 van opzij, 10 mm uit elkaar.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -657,7 +657,7 @@
     {
      "id": "4d",
      "soort": "plaatsen",
-     "zin": "Lijm het lipje met de pen op P3; het lipje is 25 mm.",
+     "zin": "Lijm het lipje met de pen 25 mm op P3; 25 mm blijft vrij.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -781,7 +781,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "7829456a44a8269b",
+  "hash": "7bef84810e779bb2",
   "stappen": 6,
   "beelden": 27,
   "fouten": []

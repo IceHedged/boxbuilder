@@ -8,6 +8,7 @@ import { HERZIEN } from "../herzien";
 import { hoekenVan, matPunt, vlakAssen, type Blok3D, type Vec3 } from "../ruimte";
 import { KIJK_MAT, projecteer, type Kijk } from "../zicht";
 import type { Beeld, BeeldDeel, BeeldMaat, Beeldmodel, BeeldPapier, Nodig, Vouw } from "./handeling";
+import { papierBuitenKarton } from "./geometrie";
 import { letterVan } from "./handeling";
 import { diepteFunctie, inCamera, zichtbaarVanKijker, gevuldeVakken, maakRasterInKijk, omhullingOpPapier, veelhoekenVan, zichtDeel, type Veelhoek } from "./raster";
 
@@ -171,7 +172,12 @@ function snijPapierMee(b: Beeld): void {
     const d = gesneden.find((x) => ligtOp(p.punten, x.vol!));
     if (!d || p.actie) return [p];
     const punten = knipOnder(p.punten, d.blok.max[1]!);
-    return punten.length >= 3 ? [{ ...p, punten, geest: false }] : [];
+    if (punten.length < 3) return [];
+    // BR5 (0.9.7, stap C2; V817): na het afknippen opnieuw buiten het karton. Van een hoekflap blijft bij een lage snede een driehoekje
+    // van 1 mm over; dat stak door de afronding van het vel (H1.1) 0,1 in de wand ernaast (O2 en de Magneetdoos × 1,17)
+    const rest = { ...p, punten, geest: false };
+    papierBuitenKarton([rest], b.delen.filter((x) => x.blok.materiaal === "karton" && !x.blok.volgt).map((x) => x.blok));
+    return [rest];
   });
 }
 
@@ -826,6 +832,9 @@ export function pasCameraToe(m: Beeldmodel): void {
       // (eerst volgt elk paneel zijn stuk, O7: een omslag op een stuk dat geen geest is, blijft te zien)
       volgBlok(b);
       if (HERZIEN.includes(m.template)) plaatOnderVel(b);
+      // V785 (O-096-73): is de scharniersteun alleen niet te zien (de klep ligt ervoor), dan is de klep weer mee actiedeel
+      if (b.actieTerug?.length && zichtDeel(veelhoekenVan(b).map((v) => (doelVan(b)(v) ? v : { ...v, geest: false })), doelVan(b), b.camera) < 0.6) for (const d of b.delen) if (b.actieTerug.includes(d.blok.id)) Object.assign(d, { rol: "actie", geest: false });
+      delete b.actieTerug;
       nieuw.push(b);
       // (hetzelfde raster als BC2: een dunne strook valt anders tussen de punten)
       // LC8 (bouwplan 0.8.6): bij `zonderGeest` telt het zicht als de geest afdekt (zoals BC2b)
@@ -1138,7 +1147,7 @@ export function zetLoep(b: Beeld): void {
     klein = hoofd.waarde;
     // SH3b (BB12): de hoofdmaat is deel van een ketting (maten die op elkaar aansluiten): de loep toont de hele ketting
     // alleen de kleine maten (< 8 mm op papier); een grote maat staat in het beeld zelf (teken/beeld.ts)
-    const k = kettingVan(b.maten.filter((x) => x === hoofd || x.waarde * s < 8), hoofd);
+    const k = kettingVan(b.maten.filter((x) => x === hoofd || (x.waarde * s < 8 && !x.toon)), hoofd);
     const pts = k.flatMap((x) => [x.van, x.naar]);
     const lijn = (a: Vec3, c: Vec3) => Math.hypot(a[0] - c[0], a[1] - c[1], a[2] - c[2]);
     let [p, q] = [hoofd.van, hoofd.naar];

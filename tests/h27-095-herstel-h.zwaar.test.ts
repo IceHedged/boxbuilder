@@ -122,7 +122,7 @@ describe("de frontplaat (FP1, FP3, N10)", () => {
 
 describe("lades boven elkaar (LK1, V443)", () => {
   it("ladekastje: de zin van de ladeplank noemt ook de bovenplaat die in het beeld komt", () => {
-    expect(beelden("ladekastje", /^samen\.legplankenPlaatsen/).map((b) => b.zin.sleutel)).toEqual(["beeld.ladeplankOpMalBoven", "beeld.ladeplankAanBoven"]);
+    expect(beelden("ladekastje", /^samen\.legplankenPlaatsen/).map((b) => b.zin.sleutel)).toEqual(["beeld.plankLijmElk", "beeld.ladeplankOpMalBoven", "beeld.ladeplankAanBoven"]);
   }, 60000);
   it("ladekastje: de zin noemt het niveau van de lade", () => {
     const n = beelden("ladekastje", /^samen\.ladePassen/).filter((b) => /Niveau$/.test(b.zin.sleutel)).map((b) => b.zin.waarden!.niveau);

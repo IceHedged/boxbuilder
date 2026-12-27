@@ -4,7 +4,7 @@ import type { PapierPerVlak } from "../bekleding/papier";
 import type { Bekledingsvlak } from "../bekleding/vlakken";
 import type { HStap } from "../handleiding";
 import { GROEP_LUS } from "../modulair/module/gedeeld";
-import { lusBron } from "../modulair/lus";
+import { lusBron, lusPlat, lussenBedekt } from "../modulair/lus";
 import { GROEP_FOLIE } from "../modulair/module/venster";
 /** VN6: de dekking van de folie in de beelden. */
 const FOLIE_DEKKING = 0.25;
@@ -72,6 +72,22 @@ export function delenVan(blokken: Blok3D[], rol: (b: Blok3D) => DeelRol): BeeldD
   // 27.33, HZ4 (0.9.7, V659): een platte lus is haar staande lus in een andere vorm (twee blokken): voor BC10 staat de
   // lus in het beeld (`stukken`, zoals een plaat met een gat, HT1)
   return blokken.map((b) => ({ blok: b, rol: rol(b), ...(b.materiaal === "karton" && !b.volgt && !isStrook(b) && b.groep !== "pen" ? { code: b.code } : {}), ...(b.groep === GROEP_FOLIE ? { dekking: FOLIE_DEKKING } : {}), ...(lusBron(b.id) !== b.id && b.groep === GROEP_LUS ? { stukken: [lusBron(b.id)] } : {}) }));
+}
+
+/**
+ * O-097-9 (0.9.7, stap C2; MR20, HZ4, V812): een beeld met de lussen plat van elke losse bak waar in dit beeld iets op
+ * ligt (de bak van een hoger niveau, een dekseltje, een dichte klep). `bakken`: per losse bak haar blokken. Zonder zo'n bak
+ * hetzelfde beeld (G22).
+ */
+export function lussenInBeeld(b: Beeld, bakken: readonly (readonly string[])[]): Beeld {
+  const plat = lussenBedekt(b.delen.map((d) => d.blok), bakken);
+  if (!plat.size) return b;
+  const perId = new Map(b.delen.map((d) => [d.blok.id, d.blok]));
+  const platVan = new Map([...plat].map((id) => [id, lusPlat(perId.get(id)!, perId.get(perId.get(id)!.volgt!)!)]));
+  // (de platte lussen achteraan, zoals `lussenOnderPlat`: anders verandert de tekenvolgorde van de andere delen)
+  const delen = [...b.delen.filter((d) => !platVan.has(d.blok.id)), ...b.delen.flatMap((d) => platVan.get(d.blok.id)?.map((blok): BeeldDeel => ({ ...d, blok, stukken: [d.blok.id] })) ?? [])];
+  // (beweegt de bak, dan bewegen de twee blokken van haar platte lus mee)
+  return { ...b, delen, ...(b.beweging ? { beweging: { ...b.beweging, actie: b.beweging.actie.flatMap((id) => platVan.get(id)?.map((z) => z.id) ?? [id]) } } : {}) };
 }
 
 /** TS1: een opsomming van namen: "K1, K2 en K3". */

@@ -162,14 +162,16 @@ describe("F-2 met O-1 (V672): de strook om de bak van de Ladedoos gaat om de hoe
   // De plaat het dichtst bij is dan bodem A: de zin werd "Vouw het vel om de hoek tegen A". Die ronde hield
   // eerst de zin van vóór 0.9.7; V717: "Vouw de omslag onder de bodem en wrijf aan."
   it.each([
-    ["modulair-lade-halve-maan-rechts@standaard"],
-    ["modulair-twee-lades@standaard"],
-  ])("V673, V717: %s: geen 'om de hoek tegen A' en geen 'omhoog'; de ronde onder de bodem zegt dat", (id) => {
+    ["modulair-lade-halve-maan-rechts@standaard", "beeld.omslagOnderOpening"],
+    ["modulair-twee-lades@standaard", "beeld.omslagOnderBodem"],
+  ])("V673, V717: %s: geen 'om de hoek tegen A' en geen 'omhoog'; de ronde onder de bodem zegt dat", (id, sleutel) => {
     const o = modulaireVoorbeelden().find((c) => c.id === id)!.maak();
     const beelden = maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model.stappen.find((s) => s.id.startsWith("bak.buiten"))!.beelden;
     const hoek = beelden.filter((b) => b.zin.sleutel === "beeld.bandOmHoek").map((b) => b.zin.waarden?.plaat);
     expect(hoek).not.toContain("A");
     expect(beelden.filter((b) => b.zin.sleutel === "beeld.vouwOp")).toEqual([]);
-    expect(beelden.map((b) => b.zin.sleutel)).toContain("beeld.omslagOnderBodem");
+    // O-095-22 (stap C2; V793): het vel met een lade in een deel van een wand gaat nu wand voor wand; de ronde onder de bodem
+    // heet dan "onder de bodem en in de opening"
+    expect(beelden.map((b) => b.zin.sleutel)).toContain(sleutel);
   });
 });

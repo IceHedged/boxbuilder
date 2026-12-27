@@ -178,7 +178,13 @@ describe("plan 0.8.1, P8: ernstige fouten uit de visuele controle (HM4d, RC2a, H
   });
   it("BR7e: o3a-klein: de strook heeft drie wanden; het paneel op de bodem is omslag", () => {
     const z = zinnen("o3a-klein").filter((x) => /naar wand \d/.test(x));
-    expect([...new Set(z)]).toEqual(["Vouw de strook om naar wand 2, de lange wand, en wrijf aan.", "Vouw de strook om naar wand 3, de korte wand, en wrijf aan."]);
+    expect([...new Set(z)]).toEqual([
+      // O-096-92 (2) (0.9.7, stap C2; V798): met de code van de plaat; de tweede strook gaat om B2 en C2
+      "Vouw de strook naar wand 2, de lange wand B1, en wrijf aan.",
+      "Vouw de strook naar wand 3, de korte wand C1, en wrijf aan.",
+      "Vouw de strook naar wand 2, de lange wand B2, en wrijf aan.",
+      "Vouw de strook naar wand 3, de korte wand C2, en wrijf aan.",
+    ]);
     // gelijk aan het standaardgeval
     expect(zinnen("o3a-std").filter((x) => /naar wand \d/.test(x))).toEqual(z);
   });

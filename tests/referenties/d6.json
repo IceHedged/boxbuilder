@@ -707,7 +707,7 @@
     {
      "id": "6e",
      "soort": "vouwen",
-     "zin": "Vouw de lange wand omhoog tegen de lade en wrijf aan.",
+     "zin": "Vouw de lange wand omhoog en de omslag van de korte wand naar binnen.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -743,7 +743,7 @@
     {
      "id": "7a",
      "soort": "snijden",
-     "zin": "Snijd een snede van 7 mm in LV: opzij 39,5, onder 23,5 mm.",
+     "zin": "Snijd een snede van 7 mm in LV: 39,5 van opzij, 23,5 mm van onder.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1051,7 +1051,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "2b5f96040dbb8ea9",
+  "hash": "3070650a9c727520",
   "stappen": 10,
   "beelden": 52,
   "fouten": []

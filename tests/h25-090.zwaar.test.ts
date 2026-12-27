@@ -72,14 +72,15 @@ describe("VT1, VT2 en HT8: de vouwbeelden van de 15 voorbeelden", () => {
   // 0.9.7 (stap C1; V672, F-2): 24 zinnen in plaats van 23. De strook om de bak van de Ladedoos heeft de zin van de band om een
   // staande hoek (`beeld.bandOmHoek`), die in de 15 voorbeelden nog niet voorkwam; het aantal beelden (265, 1279) is gelijk
   // V717 (0.9.7, stap C1): 26 zinnen: "onder de bodem" en "onder de bodem en boven naar binnen" komen erbij; de aantallen beelden zijn gelijk
-  it("265 vouwbeelden in 26 recepten (was 24, V672: was 23), per voorbeeld zoals VT2 ze noemt; 1279 beelden", () => {
+  // 0.9.7, stap C2 (ronde 2): 27 zinnen: `beeld.vouwOpEnOmslag` komt erbij (één keer in plaats van `beeld.vouwOp`); de aantallen beelden zijn gelijk
+  it("265 vouwbeelden in 27 recepten (was 26, 24, V672: was 23), per voorbeeld zoals VT2 ze noemt; 1279 beelden", () => {
     const per = NAMEN.map(([naam, titel]) => `${titel} ${beelden(naam).filter((b) => b.soort === "vouwen").length}`);
     expect(rij("VT2")).toContain(`${per.join(", ")}; samen 265`);
     const alle = NAMEN.flatMap(([naam]) => beelden(naam));
     expect(alle).toHaveLength(1279);
     const vouw = alle.filter((b) => b.soort === "vouwen");
     expect(vouw).toHaveLength(265);
-    expect(new Set(vouw.map((b) => b.zin.sleutel)).size).toBe(26);
+    expect(new Set(vouw.map((b) => b.zin.sleutel)).size).toBe(27);
   }, 120000);
 
   // 0.9.7 (stap C1; V676, V678): 657 tekens (353 kwart, 304 half). Ladedoos 3d: de twee zijomslagen bij de opening gaan haaks
@@ -126,7 +127,8 @@ describe("VT1, VT2 en HT8: de vouwbeelden van de 15 voorbeelden", () => {
     const b = beeld("luikjesMagneet", "20d");
     expect(b.zin).toMatchObject({ sleutel: "beeld.aanslagFlappen", waarden: { f: "8" } });
     expect([pijlen(b, "recht"), pijlen(b, "boog")]).toEqual([0, 0]);
-    expect(symbolen(b)).toEqual([]);
+    // (0.9.7, stap C2, HM7 c: de stap met lijm heeft het symbool "drogen" op zijn laatste beeld met een handeling)
+    expect(symbolen(b)).toEqual(["drogen:10 min"]);
     expect(b.delen.map((d) => d.code)).toEqual(["AS1"]);
     const as1 = geval("luikjesMagneet").r.karton.find((k) => k.code === "AS1")!;
     expect([as1.lengte, as1.breedte].sort((a, c) => a - c)).toEqual([25, 56]);

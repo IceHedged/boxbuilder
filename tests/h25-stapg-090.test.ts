@@ -7,6 +7,7 @@ import { bc35, bc36 } from "../src/boxbuilder/kern/instructie/controle";
 import { gebruiktInBeelden, isProefZin, legendaInhoud, PROEF_ZINNEN, stippelPapier, type Beeld, type Beeldmodel, type Vouw } from "../src/boxbuilder/kern/instructie/handeling";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
+import { matPunt } from "../src/boxbuilder/kern/ruimte";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { teksten } from "../src/boxbuilder/pdf/handleiding";
 import { beeldSvg, vouwPlaatsen, type BeeldVerslag } from "../src/boxbuilder/teken/beeld";
@@ -108,7 +109,10 @@ describe("G-2 (V278): een plaat met een vorm houdt die vorm als zij plat ligt", 
     const s = m.stappen.find((x) => x.id.startsWith("aanslag."))!;
     const c = s.beelden.find((b) => b.zin.sleutel === "beeld.vouwOverRand")!;
     const as1 = c.delen.find((d) => d.blok.code === "AS1")!.blok;
-    const pts = as1.prisma!.punten;
+    // V820 (0.9.7, stap C2): de plaat ligt bij het vouwen op haar vel, een halve slag om haar lengte in z gedraaid; de vorm draait mee
+    const { prisma, matrix } = as1.vorm!;
+    expect(prisma!.as).toBe(1);
+    const pts = prisma!.punten.map(([x, z]): [number, number] => { const q = matPunt(matrix, [x, as1.vorm!.min[1], z]); return [q[0], q[2]]; });
     const breed = (z: number) => { const xs = pts.filter((q) => Math.abs(q[1] - z) < 1e-6).map((q) => q[0]); return xs.length ? Math.max(...xs) - Math.min(...xs) : 0; };
     // de rand waar de plaat over haar hele lengte loopt (56) ligt op z = 0; het eind van het uitstek (20) op z = 25
     expect([breed(as1.min[2]), breed(as1.max[2])]).toEqual([56, 20]);

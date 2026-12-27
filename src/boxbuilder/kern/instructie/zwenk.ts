@@ -14,7 +14,7 @@ import { blokTussen, inverseMat, omhulling, prismaBlok, transformeer, vlakAssen,
 import { standVan } from "../stand";
 import type { Beeld, BeeldMaat, SplitpenSnede } from "./handeling";
 import { maal, middenVan, plus, verplaats } from "./geometrie";
-import { Beelden, delenVan, g, naamOpTekening, opsomming, richtlijnen, zijvlakMet, zin, type ReceptContext } from "./recept";
+import { Beelden, delenVan, g, herzien, naamOpTekening, opsomming, richtlijnen, zijvlakMet, zin, type ReceptContext } from "./recept";
 
 /** De halve lengte van een streep van het kruisje op een gat (zoals bij de knop, V233). */
 const KRUIS = 4;
@@ -143,7 +143,8 @@ export function splitpenGaten(c: ReceptContext): Beeld[] {
       : // (op het gat het verst van het eind: bij een hoge bak valt het getal anders op de rand van de loep, SH3b)
         // V636 (2) (blinde lezer G-2): de hoogte viel buiten de loep en was op papier korter dan 8 mm: zij stond nergens
         { van: met(naarEind[1]!, 1, naarEind[1]![1] - ZWENK.draai), naar: naarEind[1]!, waarde: ZWENK.draai, naam: "h", toon: true };
-    b.maten.push({ van: met(naarEind[1]!, 0, eind), naar: naarEind[1]!, waarde: x2, naam: "b", hoofd: true, ...getoond(x2) }, { van: met(naarEind[0]!, 0, eind), naar: naarEind[0]!, waarde: x1, naam: "a", ...getoond(x1) }, hoogte);
+    // O-096-93 (1) (0.9.7, stap C2; V804): de twee maten van hetzelfde eind lagen op één lijn: de verste nu boven de gaten
+    b.maten.push({ van: met(naarEind[1]!, 0, eind), naar: naarEind[1]!, waarde: x2, naam: "b", hoofd: true, ...(herzien(c.r) ? { opzij: [0, 1, 0] as Vec3 } : {}), ...getoond(x2) }, { van: met(naarEind[0]!, 0, eind), naar: naarEind[0]!, waarde: x1, naam: "a", ...getoond(x1) }, hoogte);
   }
   const voor = kanten[0]!;
   const wand = wandVan(1, voor.gaten[0]!.punt[1], voor.gaten[0]!.punt[0])!;
@@ -256,6 +257,9 @@ export function zwenkSamen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dich
   for (const [i, naar] of ([1, -1] as const).entries()) {
     const n: Vec3 = [0, 0, naar];
     const mijn = (b: Blok3D) => naarKant(b) === naar;
+    // V787 (0.9.7, stap C2; O-096-81; ZN3): de armen liggen al op hun plaats tegen de wand; alleen de splitpen hangt ervoor.
+    // Een arm die 25 voor de wand hing, lag op papier naast de hoek van de doos en leek bij wand C te horen
+    const voorArm = herzien(c.r) ? 0 : VOOR;
     const VER = opDoos ? VOOR : VOOR_PEN;
     const armenHier = armen.filter(mijn);
     const pennen = vanHier.filter(mijn);
@@ -266,7 +270,7 @@ export function zwenkSamen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dich
     // (BC10: de armen van de achterkant liggen nog plat naast de doos)
     const later = opDoos && i === 0 ? naastDoos(armen.filter((b) => !mijn(b)), doosBak) : [];
     const rest = [...doosBak, ...later, ...(opDoos ? (i > 0 ? armen.filter((b) => !mijn(b)) : []) : armen), ...klaar];
-    const begin = opDoos ? [...verplaats(armenHier, maal(n, VOOR)), ...verplaats(pennen, maal(n, VOOR + VOOR_ARM_PEN))] : verplaats(pennen, maal(n, VER));
+    const begin = opDoos ? [...verplaats(armenHier, maal(n, voorArm)), ...verplaats(pennen, maal(n, voorArm + VOOR_ARM_PEN))] : verplaats(pennen, maal(n, VER));
     const b = uit.voeg({
       soort: "plaatsen",
       zin: zin(`beeld.zwenkPen${opDoos ? "Doos" : "Bak"}${i === 0 ? "" : "Achter"}`, { arm: codeArm, wand: opsomming(wand.map((w) => naamOpTekening(c.alle, w.id))) }, opDoos ? undefined : { actie: lidBak }),
@@ -277,7 +281,7 @@ export function zwenkSamen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dich
     b.kijkOp = n;
     // ZN4, V624: de arm draait om deze punten: op de doos het gat in elke arm die komt, op de bakken de plaats van elke pen
     // en de pennen die al vastzitten. De pen die nog onderweg is, hangt er los voor, zonder stip en met zijn naam
-    b.draaipunten = draaipunten(opDoos ? verplaats(pennen, maal(n, VOOR)) : [...alVast, ...pennen], naar);
+    b.draaipunten = draaipunten(opDoos ? verplaats(pennen, maal(n, voorArm)) : [...alVast, ...pennen], naar);
     // V626: de loep toont één losse pen met zijn stip en zijn pijl (de pen die op papier het meest rechts ligt), niet vier
     // losse pennen naast de stip van een andere arm
     if (!opDoos) {
@@ -288,11 +292,11 @@ export function zwenkSamen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dich
     if (opDoos) b.namen = [{ blokken: pennen.map((x) => x.id), rol: "splitpen" }];
     else b.actieNaam = { sleutel: pen };
     b.doel = wand.flatMap((w) => { const index = zijvlakMet(w, n); return index === undefined ? [] : [{ blok: w.id, index }]; });
-    b.beweging = { actie: (opDoos ? armenHier : actieE).map((x) => x.id), richting: maal(n, -1), afstand: VER, begin: middenVan(opDoos ? begin.slice(0, armenHier.length) : begin), eind: middenVan(opDoos ? armenHier : actieE) };
+    b.beweging = opDoos && !voorArm ? { actie: pennen.map((x) => x.id), richting: maal(n, -1), afstand: VOOR_ARM_PEN, begin: middenVan(begin.slice(armenHier.length)), eind: middenVan(pennen) } : { actie: (opDoos ? armenHier : actieE).map((x) => x.id), richting: maal(n, -1), afstand: VER, begin: middenVan(opDoos ? begin.slice(0, armenHier.length) : begin), eind: middenVan(opDoos ? armenHier : actieE) };
     for (const q of pennen) {
       const m = middenVan([q]);
       // (op de doos gaat de pen eerst in het gat van zijn arm)
-      b.pijlen.push({ soort: "recht", van: plus(m, maal(n, opDoos ? VOOR + VOOR_ARM_PEN : VER)), naar: opDoos ? plus(m, maal(n, VOOR)) : m, vast: "eind" });
+      b.pijlen.push({ soort: "recht", van: plus(m, maal(n, opDoos ? voorArm + VOOR_ARM_PEN : VER)), naar: opDoos ? plus(m, maal(n, voorArm)) : m, vast: "eind" });
     }
   }
   // (c) ZN3: binnen de benen plat

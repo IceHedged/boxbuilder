@@ -479,7 +479,7 @@
      "soort": "plaatsen",
      "zin": "Leg A plat op de tafel.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "actie": ["A"]
@@ -490,7 +490,7 @@
      "soort": "plaatsen",
      "zin": "Lijm de zijrand van B en zet hem tegen de rand van A.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "gastheer": ["A"],
@@ -502,7 +502,7 @@
      "soort": "plaatsen",
      "zin": "Lijm de zijranden van C1 en C2 en zet ze tegen A en B.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "gastheer": ["A", "B1"],
@@ -514,7 +514,7 @@
      "soort": "plaatsen",
      "zin": "Lijm de zijrand van WU1 en zet hem tegen A, C1 en C2.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "gastheer": ["A", "C1", "C2"],
@@ -527,7 +527,7 @@
      "soort": "controleren",
      "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "rest": ["A", "B1", "C1", "C2", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5"]
@@ -549,18 +549,19 @@
      "soort": "lijmen",
      "zin": "Leg vel P1 plat naast de bak, lijmkant boven, en smeer het in.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
-      "rest": ["A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "C2"]
+      "rest": ["A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "C2"],
+      "geest": ["B2-g1", "B2-g3", "B2-g4"]
      }
     },
     {
      "id": "3b",
      "soort": "plaatsen",
-     "zin": "Leg vel P1 op C, op de merktekens, en wrijf het glad.",
+     "zin": "Leg het begin van de strook buiten tegen de lange wand B (vel P1).",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "rest": ["A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "C2"]
@@ -569,55 +570,18 @@
     {
      "id": "3c",
      "soort": "vouwen",
-     "zin": "Vouw het vel om de hoek tegen B en wrijf aan (vel P1).",
+     "zin": "Vouw de overlap van 5 mm om de hoek en lijm hem vast (vel P1).",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
-      "rest": ["A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "C2"],
-      "geest": ["B1"]
+      "rest": ["A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "C2"]
      }
     },
     {
      "id": "3d",
      "soort": "vouwen",
-     "zin": "Vouw de omslag onder de bodem en wrijf aan (vel P1).",
-     "camera": {
-      "kijk": "boven-voor-rechts"
-     },
-     "delen": {
-      "rest": ["A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "C2"],
-      "geest": ["A", "B2-g1", "B2-g2", "C2"]
-     }
-    },
-    {
-     "id": "3e",
-     "soort": "vouwen",
-     "zin": "Vouw alle omslagen naar binnen, ook om de opening, en wrijf aan (vel P1).",
-     "camera": {
-      "kijk": "boven-voor-rechts"
-     },
-     "delen": {
-      "rest": ["A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "C2"],
-      "geest": ["C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "C2"]
-     }
-    },
-    {
-     "id": "3f",
-     "soort": "vouwen",
-     "zin": "Vouw de omslag onder de bodem en boven naar binnen en wrijf aan (vel P1).",
-     "camera": {
-      "kijk": "boven-voor-rechts"
-     },
-     "delen": {
-      "rest": ["A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "C2"],
-      "geest": ["A", "B2-g1", "B2-g3"]
-     }
-    },
-    {
-     "id": "3g",
-     "soort": "lijmen",
-     "zin": "Leg vel P2 plat, lijmkant boven, en smeer het in.",
+     "zin": "Vouw de strook naar wand 2, de korte wand C, en wrijf aan (vel P1).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -626,11 +590,68 @@
      }
     },
     {
+     "id": "3e",
+     "soort": "vouwen",
+     "zin": "Vouw de strook naar wand 3, de lange wand WU1, en wrijf aan (vel P1).",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "C2"]
+     }
+    },
+    {
+     "id": "3f",
+     "soort": "vouwen",
+     "zin": "Vouw de strook naar wand 4, de korte wand C, en wrijf aan (vel P1).",
+     "camera": {
+      "kijk": "boven-achter-links"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "C2"]
+     }
+    },
+    {
+     "id": "3g",
+     "soort": "vouwen",
+     "zin": "Vouw de omslagen onder de bodem en om de opening, en wrijf aan (vel P1).",
+     "camera": {
+      "kijk": "boven-achter-links"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "C2"],
+      "geest": ["A", "B1", "C1"]
+     }
+    },
+    {
      "id": "3h",
+     "soort": "vouwen",
+     "zin": "Vouw de bovenrand naar binnen en wrijf aan (vel P1).",
+     "camera": {
+      "kijk": "boven-achter-links"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "C2"],
+      "geest": ["B1", "C1"]
+     }
+    },
+    {
+     "id": "3i",
+     "soort": "lijmen",
+     "zin": "Leg vel P2 plat, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-achter-links"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "C2"]
+     }
+    },
+    {
+     "id": "3j",
      "soort": "plaatsen",
      "zin": "Zet de bak met de bodem op het vel, op de merktekens (vel P2).",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "actie": ["A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "C2"]
@@ -652,7 +673,7 @@
      "soort": "lijmen",
      "zin": "Leg vel P5 plat naast de bak, lijmkant boven, en smeer het in.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "rest": ["A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "C2"]
@@ -663,7 +684,7 @@
      "soort": "plaatsen",
      "zin": "Vouw vel P5 losjes voor en laat het in de opening zakken.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "rest": ["A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "C2"]
@@ -674,7 +695,7 @@
      "soort": "aandrukken",
      "zin": "Strijk vel P5 glad op de bodem.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "rest": ["A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "C2"]
@@ -685,7 +706,7 @@
      "soort": "aandrukken",
      "zin": "Druk de lange wand van vel P5 aan tegen de wand.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "rest": ["A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "C2"]
@@ -696,7 +717,7 @@
      "soort": "aandrukken",
      "zin": "Druk de flap van vel P5 aan tegen de wand.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "rest": ["A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "C2"]
@@ -707,7 +728,7 @@
      "soort": "aandrukken",
      "zin": "Druk de korte wand van vel P5 aan tegen de wand.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "rest": ["A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "C2"]
@@ -718,7 +739,7 @@
      "soort": "snijden",
      "zin": "Snijd na het drogen het binnenpapier in de opening langs de rand weg.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "rest": ["A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "C2"]
@@ -765,8 +786,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["SK1"],
-      "geest": ["SK1"]
+      "rest": ["SK1"]
      }
     },
     {
@@ -793,7 +813,7 @@
     {
      "id": "6a",
      "soort": "plaatsen",
-     "zin": "Zet de schotten in de bak; de flappen van 8 mm komen op de wanden.",
+     "zin": "Zet de schotten in de bak; lijm de flappen (8 mm) op de wanden.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -855,8 +875,7 @@
       "kijk": "boven-voor-links"
      },
      "delen": {
-      "rest": ["ST1a"],
-      "geest": ["ST1a"]
+      "rest": ["ST1a"]
      }
     },
     {
@@ -883,7 +902,7 @@
     {
      "id": "8a",
      "soort": "lijmen",
-     "zin": "Smeer lijm op de achter- en de voorwand, waar de steunen ST1 komen.",
+     "zin": "Smeer lijm op de flappen van ST1 en op de achter- en de voorwand.",
      "camera": {
       "kijk": "boven-achter-links"
      },
@@ -958,8 +977,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["ST2a"],
-      "geest": ["ST2a"]
+      "rest": ["ST2a"]
      }
     },
     {
@@ -986,7 +1004,7 @@
     {
      "id": "10a",
      "soort": "lijmen",
-     "zin": "Smeer lijm op de linker- en de rechterwand, waar de steunen ST2 komen.",
+     "zin": "Smeer lijm op de flappen van ST2 en op de linker- en de rechterwand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1298,7 +1316,7 @@
     {
      "id": "15e",
      "soort": "vouwen",
-     "zin": "Vouw de lange wand omhoog tegen de bak en wrijf aan.",
+     "zin": "Vouw de lange wand omhoog en de omslag van de korte wand naar binnen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1548,7 +1566,7 @@
     {
      "id": "19e",
      "soort": "vouwen",
-     "zin": "Vouw de lange wand omhoog tegen de lade en wrijf aan.",
+     "zin": "Vouw de lange wand omhoog en de omslag van de korte wand naar binnen.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1583,7 +1601,7 @@
     {
      "id": "20a",
      "soort": "snijden",
-     "zin": "Snijd een snede van 7 mm in LV1: opzij 54,5, onder 21,3 mm.",
+     "zin": "Snijd een snede van 7 mm in LV1: 54,5 van opzij, 21,3 mm van onder.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1777,9 +1795,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "576e3d131f3b1bd7",
+  "hash": "bd6d51194fa53aac",
   "stappen": 23,
-  "beelden": 95,
+  "beelden": 97,
   "fouten": []
  }
 }

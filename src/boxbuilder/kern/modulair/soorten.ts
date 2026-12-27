@@ -314,7 +314,7 @@ export const STEUN: ModuleSoort<Ontwerp> = {
   bereken: steunUitvoer,
   voorbeelden: [voorbeeld("naaidoos"), voorbeeld("schrijfdoos"), metNiveau1(voorbeeld("naaidoos"), 90)],
   begrippen: { [MAAT_NIVEAU]: { begrip: "hoogte", plaats: "binnen" } },
-  teksten: ["beeld.steunLijm", "beeld.steunenLijm", "beeld.steunPlaats", "beeld.steunenPlaats", "beeld.steunAan", "beeld.steunAanMeer", "beeld.steunFlappen",
+  teksten: ["beeld.steunLijm", "beeld.steunenLijm", "beeld.steunLijmFlappen", "beeld.steunenLijmFlappen", "beeld.steunPlaats", "beeld.steunenPlaats", "beeld.steunAan", "beeld.steunAanMeer", "beeld.steunFlappen",
     // DK4, K5 (bouwplan 0.8.6, stap L): steunen op een tussenbodem
     "beeld.steunPlaatsTb", "beeld.steunenPlaatsTb", "beeld.steunAanTb", "beeld.steunAanMeerTb", "huitleg.steunenBekleden",
     // DR2, DR5 (bouwplan 0.8.6): de richel

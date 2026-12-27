@@ -655,7 +655,7 @@
      "soort": "plaatsen",
      "zin": "Lijm het lint 20 mm op SK2, 31,5 mm onder de bovenkant.",
      "camera": {
-      "kijk": "boven-voor-links"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "gastheer": ["SK1"]
@@ -666,7 +666,7 @@
      "soort": "lijmen",
      "zin": "Leg vel P5 plat, lijmkant boven, en smeer het in.",
      "camera": {
-      "kijk": "boven-voor-links"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "rest": ["SK1"]
@@ -677,7 +677,7 @@
      "soort": "plaatsen",
      "zin": "Leg SK1 plat op het vel, op de merktekens.",
      "camera": {
-      "kijk": "boven-voor-links"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "actie": ["SK1"]
@@ -688,11 +688,10 @@
      "soort": "vouwen",
      "zin": "Vouw het vel over de bovenrand en wrijf aan.",
      "camera": {
-      "kijk": "boven-voor-links"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["SK1"],
-      "geest": ["SK1"]
+      "rest": ["SK1"]
      }
     },
     {
@@ -700,7 +699,7 @@
      "soort": "vouwen",
      "zin": "Houd het schot rechtop. Vouw de flappen van 8 mm haaks naar buiten.",
      "camera": {
-      "kijk": "boven-voor-links"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "rest": ["SK1"]
@@ -1538,7 +1537,7 @@
      "soort": "lijmen",
      "zin": "Leg vel P20 plat, lijmkant boven, en smeer het in.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "rest": ["AS1a"]
@@ -1549,7 +1548,7 @@
      "soort": "plaatsen",
      "zin": "Leg AS1 plat op het vel, op de merktekens.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "actie": ["AS1a"]
@@ -1560,11 +1559,10 @@
      "soort": "vouwen",
      "zin": "Vouw het vel over de bovenrand en wrijf aan.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["AS1a"],
-      "geest": ["AS1a"]
+      "rest": ["AS1a"]
      }
     },
     {
@@ -1572,7 +1570,7 @@
      "soort": "vouwen",
      "zin": "Houd de aanslag rechtop. Vouw de flappen van 8 mm haaks naar buiten.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "rest": ["AS1a"]
@@ -1640,7 +1638,7 @@
     {
      "id": "21a",
      "soort": "plaatsen",
-     "zin": "Zet de schotten in de bak; de flappen van 8 mm komen op de wanden.",
+     "zin": "Zet de schotten in de bak; lijm de flappen (8 mm) op de wanden.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1715,8 +1713,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["ST1a"],
-      "geest": ["ST1a"]
+      "rest": ["ST1a"]
      }
     },
     {
@@ -1743,7 +1740,7 @@
     {
      "id": "23a",
      "soort": "lijmen",
-     "zin": "Smeer lijm op de linker- en de rechterwand, waar de steunen ST1 komen.",
+     "zin": "Smeer lijm op de flappen van ST1 en op de linker- en de rechterwand.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1795,7 +1792,7 @@
      "soort": "lijmen",
      "zin": "Leg vel P9 plat, lijmkant boven, en smeer het in.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "rest": ["ST2a"]
@@ -1806,7 +1803,7 @@
      "soort": "plaatsen",
      "zin": "Leg ST2a plat op het vel, op de merktekens (vel P9).",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "actie": ["ST2a"]
@@ -1817,11 +1814,10 @@
      "soort": "vouwen",
      "zin": "Vouw het vel over de bovenrand en wrijf aan (vel P9).",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["ST2a"],
-      "geest": ["ST2a"]
+      "rest": ["ST2a"]
      }
     },
     {
@@ -1829,7 +1825,7 @@
      "soort": "vouwen",
      "zin": "Houd de steun rechtop. Vouw de flappen van 8 mm haaks naar buiten (vel P9).",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "rest": ["ST2a"]
@@ -1840,7 +1836,7 @@
      "soort": "lijmen",
      "zin": "Leg vel P11 plat, lijmkant boven, en smeer het in.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "rest": ["ST3a"]
@@ -1851,7 +1847,7 @@
      "soort": "plaatsen",
      "zin": "Leg ST3a plat op het vel, op de merktekens (vel P11).",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "actie": ["ST3a"]
@@ -1862,11 +1858,10 @@
      "soort": "vouwen",
      "zin": "Vouw het vel over de bovenrand en wrijf aan (vel P11).",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["ST3a"],
-      "geest": ["ST3a"]
+      "rest": ["ST3a"]
      }
     },
     {
@@ -1874,7 +1869,7 @@
      "soort": "vouwen",
      "zin": "Houd de steun rechtop. Vouw de flappen van 8 mm haaks naar buiten (vel P11).",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "rest": ["ST3a"]
@@ -1893,7 +1888,7 @@
     {
      "id": "25a",
      "soort": "lijmen",
-     "zin": "Smeer lijm op de achter- en de voorwand, waar de steunen ST2 komen.",
+     "zin": "Smeer lijm op de flappen van ST2 en op de achter- en de voorwand.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1918,7 +1913,7 @@
     {
      "id": "25c",
      "soort": "lijmen",
-     "zin": "Smeer lijm op de linker- en de rechterwand, waar de steunen ST3 komen.",
+     "zin": "Smeer lijm op de flappen van ST3 en op de linker- en de rechterwand.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1993,11 +1988,11 @@
      "soort": "aandrukken",
      "zin": "Druk de scharniersteun KS1 tegen de achterwand; laat drogen onder gewicht.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
-      "rest": ["A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "B2-g6", "B2-g7", "B2-g8", "C2", "SK1", "SK2", "ST1a", "ST1b", "ST2a", "ST2b", "ST3a", "ST3b", "DE1a", "AS1a", "lipje.DE1a.onder", "lipje.DE1a.rand", "lipje.DE1a.boven", "deurtje.scharnier.buiten:a", "deurtje.scharnier.buiten:b", "deurtje.scharnier.binnen:a", "deurtje.scharnier.binnen:b"],
-      "actie": ["KL1a", "KS1a", "lipje.KL1a.onder", "lipje.KL1a.rand", "lipje.KL1a.boven", "klep.scharnier:a", "klep.scharnier:b"]
+      "rest": ["A", "B1", "C1", "B2-g1", "B2-g2", "B2-g3", "B2-g4", "B2-g5", "B2-g6", "B2-g7", "B2-g8", "C2", "SK1", "SK2", "ST1a", "ST1b", "ST2a", "ST2b", "ST3a", "ST3b", "DE1a", "AS1a", "lipje.DE1a.onder", "lipje.DE1a.rand", "lipje.DE1a.boven", "deurtje.scharnier.buiten:a", "deurtje.scharnier.buiten:b", "deurtje.scharnier.binnen:a", "deurtje.scharnier.binnen:b", "KL1a", "lipje.KL1a.onder", "lipje.KL1a.rand", "lipje.KL1a.boven", "klep.scharnier:a", "klep.scharnier:b"],
+      "actie": ["KS1a"]
      }
     }
    ]
@@ -2120,7 +2115,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "3caac5f7417aa1d5",
+  "hash": "973fcc9587576e3f",
   "stappen": 29,
   "beelden": 107,
   "fouten": []

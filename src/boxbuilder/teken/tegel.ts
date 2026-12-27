@@ -31,6 +31,10 @@ function escape(tekst: string): string {
 // eerste (3) gold altijd en blijft, zodat de pagina gelijk blijft (G1) en de titel op de pagina past.
 const tekst = (x: number, y: number, inhoud: string, extra = "", grootte = LETTER) =>
   `<text x="${n3(x)}" y="${n3(y)}" font-family="sans-serif" font-size="${n3(grootte)}" ${extra}>${escape(inhoud)}</text>`;
+/** V810: "↑" komt uit de reserveletter (DejaVu Sans): 0,838 em breed; Libron heeft dat teken niet. */
+const PIJL_EM = 0.838;
+/** V810: de breedte van "↑ A1": het teken uit de reserveletter, de rest in Libron. */
+const pijlBreedte = (t: string, grootte: number) => PIJL_EM * grootte + breedtePt(t.slice(1), "Libron", grootte);
 const pad = (p: Punt[]) => p.map((q, i) => `${i ? "L" : "M"}${n3(q.x)} ${n3(q.y)}`).join(" ") + " Z";
 const lijnen = (l: Lijn[]) => l.map((q) => `M${n3(q.van.x)} ${n3(q.van.y)} L${n3(q.naar.x)} ${n3(q.naar.y)}`).join(" ");
 
@@ -140,14 +144,19 @@ export function tegelSvg(
 
   // P1, P3: tegelcode, printinstructie, pijlen naar de buren (in de marge)
   // PH-095-21 (0.9.7, stap C1; V727): een lange titel staat kleiner en raakt de printinstructie op dezelfde regel niet (2 mm lucht)
-  const kop = `${tegel.code} · ${t.titel}`;
-  delen.push(tekst(MARGE, MARGE - 3, kop, 'font-weight="bold"', pasGrootte(kop, LETTER, pagina.b - 2 * MARGE - breedtePt(t.printinstructie, "Libron", LETTER) - 2)));
-  delen.push(tekst(pagina.b - MARGE, MARGE - 3, t.printinstructie, 'text-anchor="end"'));
   const telt = (code?: string) => (code && (!geprint || geprint.has(code)) ? code : undefined);
   const b = { rechts: telt(tegel.buren.rechts), links: telt(tegel.buren.links), boven: telt(tegel.buren.boven), onder: telt(tegel.buren.onder) };
+  // O-097-15 (0.9.7, stap C2; V810): de pijl naar de buur erboven staat vlak voor de printinstructie, niet in het midden
+  // van de regel: daar liep een lange titel erdoor. De titel houdt van beide 2 mm lucht
+  const kop = `${tegel.code} · ${t.titel}`;
+  const pijlBoven = b.boven ? `↑ ${b.boven}` : "";
+  const instructieLinks = pagina.b - MARGE - breedtePt(t.printinstructie, "Libron", LETTER);
+  const rechtsVrij = pijlBoven ? instructieLinks - 4 - pijlBreedte(pijlBoven, LETTER) : instructieLinks;
+  delen.push(tekst(MARGE, MARGE - 3, kop, 'font-weight="bold"', pasGrootte(kop, LETTER, rechtsVrij - MARGE - 2)));
+  delen.push(tekst(pagina.b - MARGE, MARGE - 3, t.printinstructie, 'text-anchor="end"'));
   if (b.rechts) delen.push(tekst(pagina.b - 1.5, pagina.h / 2, `→ ${b.rechts}`, 'text-anchor="end"'));
   if (b.links) delen.push(tekst(1.5, pagina.h / 2, `← ${b.links}`));
-  if (b.boven) delen.push(tekst(pagina.b / 2, MARGE - 3, `↑ ${b.boven}`, 'text-anchor="middle"'));
+  if (pijlBoven) delen.push(tekst(instructieLinks - 4, MARGE - 3, pijlBoven, 'text-anchor="end"'));
   if (b.onder) delen.push(tekst(pagina.b / 2, pagina.h - 3, `↓ ${b.onder}`, 'text-anchor="middle"'));
   // V296: op welke kant de mal komt (in de marge onder, links)
   if (t.mal) delen.push(tekst(MARGE, pagina.h - 3, t.mal, 'data-mal="1"'));

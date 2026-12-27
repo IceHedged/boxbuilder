@@ -47,17 +47,17 @@ describe("BC37, BC39, BC40: 0 op de voorbeelden", () => {
 });
 
 describe("HS28: de volgorde van twee vouwen over elkaar (twee openingen, 3e)", () => {
-  it("de overlap (onder) is 1, de laatste wand (erover) is 2; de andere vouwen hebben geen nummer (0.9.0, VT1: op het vouwsymbool)", () => {
-    const b = beeldVan(vanCompositie("modulair-twee-openingen@standaard"), "3e");
-    // bouwplan 0.9, ronde 0.9.0 (VT1, HS28 op het vouwsymbool): een kaart met `herzien` heeft in een vouwbeeld geen
-    // boogpijlen meer; het nummer van de volgorde staat op het vouwsymbool (`vouwen[].nummer`)
-    expect(b.pijlen.filter((p) => p.nummer !== undefined)).toEqual([]);
-    const vouwen = b.vouwen ?? [];
-    const nrs = vouwen.map((v) => v.nummer).filter((n) => n !== undefined);
-    expect(nrs.sort()).toEqual([1, 2]);
-    const een = vouwen.findIndex((v) => v.nummer === 1);
-    const twee = vouwen.findIndex((v) => v.nummer === 2);
-    expect(een).toBeLessThan(twee);
+  // V793 (0.9.7, stap C2; O-095-22): de strook vouwt nu wand voor wand. De overlap en de laatste wand stonden als 1 en 2 in één
+  // beeld (3e); nu is de volgorde die van de beelden, en houden alleen de omslagen die in één beeld over elkaar gaan hun nummers
+  it("de overlap (onder) komt in een eerder beeld dan de laatste wand (erover); de omslagen over elkaar zijn doorgenummerd", () => {
+    const bs = vanCompositie("modulair-twee-openingen@standaard").stappen.find((s) => s.nummer === 3)!.beelden;
+    const k = bs.map((b) => b.zin.sleutel);
+    expect(k.filter((x) => x === "beeld.overlap")).toHaveLength(1);
+    expect(k.indexOf("beeld.overlap")).toBeLessThan(k.lastIndexOf("beeld.strookWand"));
+    // (VT1: geen nummer op een boogpijl; het staat op het vouwsymbool)
+    expect(bs.flatMap((b) => b.pijlen).filter((p) => p.nummer !== undefined)).toEqual([]);
+    const reeksen = bs.map((b) => (b.vouwen ?? []).map((v) => v.nummer).filter((n) => n !== undefined).sort((a, c) => a - c)).filter((n) => n.length);
+    expect(reeksen).toEqual([[1, 2, 3, 4, 5, 6, 7]]);
   }, 60000);
 });
 

@@ -584,7 +584,7 @@
     {
      "id": "2d",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van WB1 tegen C1 en C2, 29,5 mm boven de vloer.",
+     "zin": "Lijm de zijrand van WB1 tegen C1 en C2, 29,5 mm boven de tafel.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -727,7 +727,7 @@
     {
      "id": "4b",
      "soort": "plaatsen",
-     "zin": "Leg het begin van de strook tegen de lange wand van de bak.",
+     "zin": "Leg het begin van de strook buiten tegen de lange wand B.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -751,7 +751,7 @@
     {
      "id": "4d",
      "soort": "vouwen",
-     "zin": "Vouw de strook om naar wand 2, de korte wand, en wrijf aan.",
+     "zin": "Vouw de strook naar wand 2, de korte wand C, en wrijf aan.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -762,7 +762,7 @@
     {
      "id": "4e",
      "soort": "vouwen",
-     "zin": "Vouw de strook om naar wand 3, de lange wand, en wrijf aan.",
+     "zin": "Vouw de strook naar wand 3, de lange wand WB1, en wrijf aan.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -773,7 +773,7 @@
     {
      "id": "4f",
      "soort": "vouwen",
-     "zin": "Vouw de strook om naar wand 4, de korte wand, en wrijf aan.",
+     "zin": "Vouw de strook naar wand 4, de korte wand C, en wrijf aan.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -943,7 +943,7 @@
      "soort": "lijmen",
      "zin": "Leg vel P6 plat, lijmkant boven, en smeer het in.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "rest": ["ST1a"]
@@ -954,7 +954,7 @@
      "soort": "plaatsen",
      "zin": "Leg ST1a plat op het vel, op de merktekens.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "actie": ["ST1a"]
@@ -965,11 +965,10 @@
      "soort": "vouwen",
      "zin": "Vouw het vel over de bovenrand en wrijf aan.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["ST1a"],
-      "geest": ["ST1a"]
+      "rest": ["ST1a"]
      }
     },
     {
@@ -977,7 +976,7 @@
      "soort": "vouwen",
      "zin": "Houd de steun rechtop. Vouw de flappen van 8 mm haaks naar buiten.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "rest": ["ST1a"]
@@ -996,7 +995,7 @@
     {
      "id": "8a",
      "soort": "lijmen",
-     "zin": "Smeer lijm op de linker- en de rechterwand, waar de steunen ST1 komen.",
+     "zin": "Smeer lijm op de flappen van ST1 en op de linker- en de rechterwand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1320,7 +1319,7 @@
     {
      "id": "14a",
      "soort": "snijden",
-     "zin": "Snijd een snede van 7 mm in LV1: opzij 96,5, onder 12,8 mm.",
+     "zin": "Snijd een snede van 7 mm in LV1: 96,5 van opzij, 12,8 mm van onder.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1803,7 +1802,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "3233f2cab843faf5",
+  "hash": "46d5676eda2aeded",
   "stappen": 21,
   "beelden": 91,
   "fouten": []

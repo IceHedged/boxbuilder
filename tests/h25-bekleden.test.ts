@@ -629,8 +629,9 @@ describe("H11.2, SC6 c: de flappen van het schotpapier in \"Schotten plaatsen\""
       expect(afstand, p.id).toBeLessThan(0.8);
     }
   });
+  // V782 (0.9.7, stap C2): de O1 staat in de lijst herzien; de lijm op de flappen staat nu in het beeld en in de zin
   it("de zin noemt de flappen", () => {
-    expect(zinTekst(tk, s.beelden.find((x) => x.soort === "plaatsen")!.zin)).toBe("Zet de schotten in de bak; de flappen van 8 mm komen op de wanden.");
+    expect(zinTekst(tk, s.beelden.find((x) => x.soort === "plaatsen")!.zin)).toBe("Zet de schotten in de bak; lijm de flappen (8 mm) op de wanden.");
   });
   it("een kraagdeel van D3 heeft geen flappen (het vel is zo lang als het deel)", () => {
     expect(model("d3").stappen.flatMap((x) => x.beelden).flatMap((b) => b.papier).filter((p) => /:flap:/.test(p.id))).toEqual([]);

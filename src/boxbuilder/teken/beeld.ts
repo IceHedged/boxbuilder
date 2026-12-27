@@ -633,7 +633,7 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
   // V771 (0.9.7, stap C2; alleen `herzien`): een deel hangt nog boven de lijm (`beweging`) en het midden van de lijm ligt op geen
   // stuk van het vaste papier (de inslag van de kast loopt langs de rand): elk stuk krijgt alleen de lijm die erop ligt. Eerst
   // tekende het laatste stuk de hele lijm, ook over de romp die erboven hangt
-  const lijmBij = new Map<number, { q: P2[]; deels?: true }[]>();
+  const lijmBij = new Map<number, { q: P2[]; bron: (typeof b.lijm)[number]; deels?: true }[]>();
   const randen0 = new Set(b.papier.filter((p) => p.rand).map((p) => `papier:${p.id}`));
   for (const l of b.lijm.filter((x) => x.punten)) {
     const z = l.punten!.map((p) => P(matPunt(m, p)));
@@ -648,15 +648,16 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
       if (inMidden === undefined && t.herzien && b.beweging && id.startsWith("papier:")) {
         for (const i of groep) {
           const q = knipVlak(z, Q[i]!);
-          if (opp2(q) > 0.05) lijmBij.set(i, [...(lijmBij.get(i) ?? []), { q, deels: true }]);
+          if (opp2(q) > 0.05) lijmBij.set(i, [...(lijmBij.get(i) ?? []), { q, bron: l, deels: true }]);
         }
         continue;
       }
       const doel = inMidden ?? groep.at(-1)!;
-      lijmBij.set(doel, [...(lijmBij.get(doel) ?? []), { q: z }]);
+      lijmBij.set(doel, [...(lijmBij.get(doel) ?? []), { q: z, bron: l }]);
     }
   }
   const gatDicht = gatOnderVel(b);
+  const metLijm = new Set(b.lijm.filter((l) => l.punten).map((l) => l.blok));
   // BT1, KH5 (V742): het papier dat al op het actiedeel zit, dekt de contour van dat deel af. Een rand van dat papier die op een
   // ribbe van het actiedeel ligt, is daarom de contour in de actiekleur (ook als het een vouw van het papier is)
   const opActie = new Set(b.papier.filter((p) => p.opActie && !p.actie && !p.geest).map((p) => `papier:${p.id}`));
@@ -668,6 +669,8 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
   };
   for (const [i, f] of frags.entries()) {
     const s = st.get(f.bron.id) ?? { kleur: KLEUR.karton, linnen: false, geest: false, actie: false, lijm: false };
+    // N39, BT1 (V781): de contour van de actiekleur ligt om de lijm, niet om de hele wand
+    const omDeel = s.actie && !(b.omtrekLijm && t.herzien && metLijm.has(f.bron.deel));
     const q = f.punten.map(P);
     if (streng && !s.geest) {
       if (s.lijm) gearceerd.push({ q, i });
@@ -714,7 +717,7 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
       if (contour.length) actieLijn(contour.join(" "));
       if (randen.length) {
         const d = randen.join(" ");
-        if (s.actie) actieLijn(d);
+        if (omDeel) actieLijn(d);
         else uit.push(`<path d="${d}" stroke="${s.geest ? KLEUR.geestLijn : KLEUR.lijn}" stroke-width="0.2" fill="none" stroke-linecap="round"${s.geest ? ' stroke-dasharray="0.8 0.5"' : ""}/>`);
       }
     }
@@ -732,6 +735,38 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
         // HS25: past "plaat KL1" niet, dan staat de code alleen, als code (op het vel of ernaast)
         else if (s.labelCode) teksten.push({ q, i, tekst: s.labelCode, kleur: "#3a3a3a", code: true, deel: f.bron.deel });
       }
+    }
+  }
+  // N39, N40, BT1 (V781; 0.9.7, stap C2; O-094-14, G-14, D-5): de omtrek van elke lijmstrook in de actiekleur, na alle
+  // vlakken. Waar een ander deel ervoor staat (de strook op de binnenkant van de wand bij de lezer), een streeplijn zoals een
+  // deel dat door een ander heen te zien is (HS6, V126)
+  if (b.omtrekLijm && t.herzien && !t.alleenPlaats) {
+    const plek = new Map<(typeof b.lijm)[number], number>();
+    for (const [i, ls] of lijmBij) for (const l of ls) plek.set(l.bron, i);
+    const dekt = frags.map((f) => { const sf = st.get(f.bron.id); return !sf?.geest && sf?.dekking === undefined; });
+    for (const l of b.lijm.filter((x) => x.punten)) {
+      const q = l.punten!.map((p) => P(matPunt(m, p)));
+      const i = plek.get(l);
+      const zelf = `${l.blok}#${l.index}`;
+      const vrij = (c: P2) => i !== undefined && !bij(c).some((j) => j > i && dekt[j] && frags[j]!.bron.id !== zelf && frags[j]!.bron.vastOp !== zelf && opStuk(j, c));
+      const [wel, niet]: [string[], string[]] = [[], []];
+      q.forEach((a, k) => {
+        const e = q[(k + 1) % q.length]!;
+        const n = Math.max(1, Math.ceil(Math.hypot(e.x - a.x, e.y - a.y)));
+        const op = (f: number): P2 => ({ x: a.x + (e.x - a.x) * f, y: a.y + (e.y - a.y) * f });
+        const zicht = Array.from({ length: n }, (_, j) => vrij(op((j + 0.5) / n)));
+        for (let j = 0; j < n; ) {
+          let r = j + 1;
+          while (r < n && zicht[r] === zicht[j]) r++;
+          (zicht[j] ? wel : niet).push(`M${n3(op(j / n).x)} ${n3(op(j / n).y)} L${n3(op(r / n).x)} ${n3(op(r / n).y)}`);
+          j = r;
+        }
+      });
+      // (een strook smaller dan 3 mm op papier: een dunne lijn zonder witte rand, anders verdwijnt de arcering eronder)
+      const hoog = (x: P2, y: P2, z: P2) => Math.abs((y.x - x.x) * (z.y - x.y) - (y.y - x.y) * (z.x - x.x)) / Math.max(1e-9, Math.hypot(y.x - x.x, y.y - x.y));
+      const smal = Math.min(...q.map((a, k) => Math.max(...q.map((z) => hoog(a, q[(k + 1) % q.length]!, z))))) < 3;
+      if (wel.length) uit.push(`${smal ? "" : `<path d="${wel.join(" ")}" stroke="#ffffff" stroke-width="1.2" fill="none"/>`}<path d="${wel.join(" ")}" stroke="${t.actie}" stroke-width="${smal ? 0.35 : 0.6}" fill="none" stroke-linecap="round" data-omtrek-lijm="1"/>`);
+      if (niet.length) uit.push(`<path d="${niet.join(" ")}" stroke="${t.actie}" stroke-width="0.3" stroke-dasharray="0.6 0.5" fill="none" data-omtrek-lijm="achter"/>`);
     }
   }
   // BT12 (plan 0.8.1, P5, O17): één plaatsing voor alle teksten op de delen, na de vlakken (geen vlak over een tekst).
@@ -1503,6 +1538,25 @@ export const VOUW = { straal: 4, lijn: 0.35, ritme: "3 0.8 0.4 0.8", boog: PIJL.
 export const vouwStraal = (v: Pick<Vouw, "hoek">): number => VOUW.straal * Math.min(3, Math.max(1, 90 / Math.max(Math.abs(v.hoek), 1e-6)));
 
 /**
+ * VT1, O-096-74 (2) (0.9.7, stap C2; V801): kijkt de lezer langs de vouwlijn-doorsnede (de boog ligt in een vlak met de
+ * kijkrichting), dan valt de boog op papier samen tot een recht streepje op en neer: dat leest als "schuif". De boog buigt dan
+ * langs zijn vouwlijn opzij (3 mm), met begin en eind op hun plaats. Een boog die al bol is, verandert niet.
+ */
+export function bolleBoog<T extends P2>(boog: T[], lijn: [P2, P2]): T[] {
+  const [a, e] = [boog[0]!, boog.at(-1)!];
+  const [kx, ky] = [e.x - a.x, e.y - a.y];
+  const k = Math.hypot(kx, ky);
+  const l = Math.hypot(lijn[1].x - lijn[0].x, lijn[1].y - lijn[0].y);
+  if (k < 1 || l < 3) return boog;
+  const bol = Math.max(...boog.map((q) => Math.abs((q.x - a.x) * ky - (q.y - a.y) * kx) / k));
+  const u = { x: (lijn[1].x - lijn[0].x) / l, y: (lijn[1].y - lijn[0].y) / l };
+  // (een vouwlijn die op papier langs de pijl loopt, geeft geen bolling)
+  if (bol >= 0.6 || Math.abs(u.x * ky - u.y * kx) / k < 0.4) return boog;
+  const n = boog.length - 1;
+  return boog.map((q, i) => ({ ...q, x: q.x + 3 * Math.sin((Math.PI * i) / n) * u.x, y: q.y + 3 * Math.sin((Math.PI * i) / n) * u.y }));
+}
+
+/**
  * VT1: het vouwsymbool: de vouwlijn (streep-punt, in de actiekleur, van eind tot eind) en de boogpijl om het midden
  * van de lijn (straal 4 mm op papier, in het vlak haaks op de lijn). Het deel van de boog achter een deel (van je af)
  * is gestreept. `s`: mm op papier per mm in de wereld; `naarKijker`: de richting naar de kijker (wereld).
@@ -1516,7 +1570,7 @@ export function vouwSvg(v: Vouw, P: (x: Vec3) => P2, s: number, kleur: string, n
     vorm?.push(...lijnen.map(([p, q]) => [p, q]));
     return `<g data-vouw="${Math.abs(v.hoek)}" data-zonder-boog="1">${lijnSvg}</g>`;
   }
-  const boog = boogVanVouw(v, vouwStraal(v) / Math.max(s, 1e-6), naarKijker, blokken, 24, bij).map((q) => ({ ...P(q.punt), achter: q.achter }));
+  const boog = bolleBoog(boogVanVouw(v, vouwStraal(v) / Math.max(s, 1e-6), naarKijker, blokken, 24, bij).map((q) => ({ ...P(q.punt), achter: q.achter })), lijnen[0]!);
   const eind = boog.at(-1)!;
   // de as van de punt: de raaklijn aan het eind van de boog (over de laatste punten, ten minste 0,3 mm)
   let i = boog.length - 2;

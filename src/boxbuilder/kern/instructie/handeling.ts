@@ -71,6 +71,11 @@ export interface BeeldPapier {
   materiaal: Exclude<Materiaal, { soort: "karton" }>;
   /** N39: dit vel is het actiedeel. */
   actie?: boolean;
+  /**
+   * V789 (0.9.7, stap C2; O-3): pas na het kiezen van de camera wordt dit paneel actiedeel: de camera van
+   * een reeks stappen volgt het vlak waar het om gaat, niet de flappen eromheen. stappen.ts haalt het veld na gebruik weg.
+   */
+  actieNaCamera?: true;
   geest?: boolean;
   /** N40: lijm op de kant naar de kijker (arcering). */
   lijm?: boolean;
@@ -432,6 +437,11 @@ export interface Beeld {
    */
   fijnZicht?: true;
   /**
+   * V785 (0.9.7, stap C2; O-096-73; BC2b): blokken die alleen actiedeel worden als het smallere actiedeel (de scharniersteun)
+   * geen 60 % haalt als de geest afdekt. camera.ts haalt het veld na gebruik weg.
+   */
+  actieTerug?: string[];
+  /**
    * V428 (ronde 0.9.3, versie 0.9.4, stap G; O-094-10): haalt het beeld binnen in de bak geen 60 % als de geest afdekt
    * (BC2b), dan worden de delen die het doel het meest bedekken één voor één laag afgesneden, ook onder de grens van
    * 15 % (KH5). camera.ts haalt de vlag na gebruik weg (DI6).
@@ -485,6 +495,11 @@ export interface Beeld {
   loepMin?: number;
   /** SU2, V618 (0.9.6): de loep vergroot ten hoogste zoveel: het detail blijft in zijn omgeving te herkennen. */
   loepMax?: number;
+  /**
+   * V781 (0.9.7, stap C2; O-094-14, G-14, D-5; N39, BT1): de contour in de actiekleur ligt om elke lijmstrook (`lijm`), niet
+   * om het hele deel dat de lijm krijgt; een strook achter een wand krijgt een streeplijn. Alleen herziene kaarten.
+   */
+  omtrekLijm?: true;
   /** HS24: de loep toont één van zoveel gelijke details ("× 4" naast de loep). */
   loepAantal?: number;
   beweging?: Beweging;

@@ -23,6 +23,8 @@ export function locator(o: Ontwerp, r: TemplateResultaat, s: StapBeelden): Beeld
   if (blokken.length === 0) return undefined;
   const actie = new Set(s.beelden.flatMap((b) => b.delen.filter((d) => d.rol === "actie" || d.rol === "gastheer").map((d) => d.blok.id)));
   if (actie.size === 0) for (const b of s.beelden) for (const d of b.delen) actie.add(d.blok.id);
+  // O-097-9 (0.9.7, stap C2; V812): een platte lus telt als haar staande lus (in de locator kan zij anders liggen)
+  for (const id of [...actie]) actie.add(lusBron(id));
   // RP5 (0.9.6, V585): een stap van een losse romp: haar blokken staan in het geheel met het voorvoegsel van de romp
   if (s.romp) for (const id of [...actie]) actie.add(s.romp.voor + id);
   const { onderdelen } = onderdelenVan(r, handleidingVlakken(o, r));

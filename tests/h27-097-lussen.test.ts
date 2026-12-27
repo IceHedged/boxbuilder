@@ -6,6 +6,7 @@
 //   ook bij de basis toren.
 // - B-5 (HZ4; V660, V684): het lijmbeeld toont de lus opgetild, met de lijm op de wand als arcering (N40).
 // De modellen worden één keer gemaakt, buiten de tests (W1).
+import { LUSJE } from "../src/boxbuilder/kern/bouwstenen/lade";
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
@@ -62,17 +63,18 @@ describe("O-095-7, O-092-4 (b), V664: in 'klaar, open' ligt het losse deksel voo
   const los = new Set(losDeksel(r));
   const lade = new Set(rechts.flatMap((l) => l.blokken));
 
-  it("mat-034@groot: een oude lade naar rechts (zonder `vrijVanDeksel`); het deksel ligt 10 voorbij haar, niet op de bak + 30", () => {
+  it("mat-034@groot: een oude lade naar rechts (zonder `vrijVanDeksel`); het deksel ligt 10 voorbij haar lusje, niet op de bak + 30", () => {
     expect(rechts).toHaveLength(1);
     expect(rechts[0]!.vrijVanDeksel).toBeUndefined();
     const bak = r.blokken.filter((b) => b.groep !== "deksel");
     const breed = Math.max(...bak.map((b) => b.max[0])) - Math.min(...bak.map((b) => b.min[0]));
-    // was: de bak + 30 = 354 (V486: het oude gebrek bleef); nu 432,15
+    // was: de bak + 30 = 354 (V486: het oude gebrek bleef); V664: 432,15 (10 voorbij het front, het lusje stak door het
+    // deksel); O-097-8 (0.9.7, stap C2; V813): 12,5 verder, 10 voorbij het lusje
     expect(breed + 30).toBeCloseTo(354, 6);
-    expect(dekselMaten(r)!.opzij).toBeCloseTo(432.15, 6);
+    expect(dekselMaten(r)!.opzij).toBeCloseTo(444.65, 6);
     const links = Math.min(...eind.filter((b) => los.has(b.id)).map((b) => b.min[0]));
     const reik = Math.max(...eind.filter((b) => lade.has(b.id)).map((b) => b.max[0]));
-    expect(links - reik).toBeCloseTo(10, 6);
+    expect(links - reik).toBeCloseTo(10 + LUSJE.vrij / 2, 6);
   });
   it("geen karton van het deksel in karton van de lade (was 1093 mm³: KC2 en LL1b, BC3 in beeld 31b)", () => {
     const karton = eind.filter((b) => b.materiaal === "karton");

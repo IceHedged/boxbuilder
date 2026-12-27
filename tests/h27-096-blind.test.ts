@@ -48,7 +48,7 @@ describe("V636 (1), G-1: het lusje van een lade in een nieuwe vorm", () => {
     const [a] = beelden(naad.model, /lade\.lusje$/).filter((b) => b.soort === "snijden");
     expect(a!.zin.sleutel).toBe("beeld.lusjeSnedeHoogte");
     // O-096-44 (0.9.7, stap C1; V663): de zin noemde de breedte van het band (6); de snede is 6 + 1 = 7 (S5, BV3)
-    expect(zinVan(a!)).toMatch(/^Snijd een snede van 7 mm in LV1Z: opzij [\d,]+, onder [\d,]+ mm\.$/);
+    expect(zinVan(a!)).toMatch(/^Snijd een snede van 7 mm in LV1Z: [\d,]+ van opzij, [\d,]+ mm van onder\.$/);
     expect(a!.maten.map((x) => x.naam).sort()).toEqual(["l", "o", "p"]);
   });
   it("het lusje hangt 28 mm voor het front; de pijl eindigt 4 mm voor de snede, die vrij blijft; de loep toont lusje en snede", () => {
@@ -175,9 +175,9 @@ describe("V636 (4), G-4: de hoeken van het vel van een arm", () => {
     expect(zinVan(b!)).toBe("Knip de hoeken af onder 45°, 9,5 mm van de plaat.");
     const hm = b!.maten.find((x) => x.naam === "hm")!;
     expect(hm.waarde).toBe(9.5);
-    // de maat ligt op het vel (de bovenkant van de arm van 6 dik), niet op de tafel
-    const top = Math.max(...b!.delen.filter((d) => d.blok.groep === "arm").map((d) => d.blok.max[1]));
-    expect(hm.van[1]).toBeCloseTo(top, 3);
+    // de maat ligt op het vel (V788, 0.9.7: de arm ligt op het vel, dus het vel ligt aan zijn onderkant; eerst erbovenop)
+    const onder = Math.min(...b!.delen.filter((d) => d.blok.groep === "arm").map((d) => d.blok.min[1]));
+    expect(hm.van[1]).toBeCloseTo(onder, 3);
     // en eindigt op de knip: op de schuine rand van het hoekstuk van het vel (V669: een vijfhoek; eerst een driehoekje)
     const knip = b!.papier.some((p) => {
       if (!p.punten.some((q) => Math.hypot(q[0] - hm.van[0], q[2] - hm.van[2]) < 0.01)) return false;

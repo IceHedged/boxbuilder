@@ -4,6 +4,7 @@
 // 27.33, HZ4 (0.9.7, stap C1; V659, V683, antwoord 8a): de functie staat in de kern; 3D en de handleiding gebruiken dezelfde.
 // De handleiding legt de lussen plat in elk beeld dat de doos dicht toont: "Klaar: de doos dicht", "Deksel passen", het
 // voorblad en de locator, ook bij de basis toren (V37 in 27.19, O-096-38, PH-095-18). Zuiver, geen DOM.
+import { overlapVolume } from "../instructie/geometrie";
 import type { Blok3D, Vec3 } from "../ruimte";
 import { GROEP_LUS, LUS } from "./module/gedeeld";
 
@@ -61,4 +62,46 @@ export function lussenPlat(blokken: Blok3D[], alle: readonly Blok3D[] = blokken)
     const wand = b.volgt ? perId.get(b.volgt) : undefined;
     return wand && !wand.vorm ? lusPlat(b, wand) : [b];
   });
+}
+
+/**
+ * 27.33, HZ4 (0.9.7, stap C2; O-097-9; V812): de ids van de lussen die plat liggen omdat er iets op haar bak ligt: het
+ * vrije deel van de staande lus (25 boven de rand) zit in een liggende plaat (de bodem van de bak erboven, een dekseltje, een
+ * dichte klep; een staand schot ligt niet op de bak). `bakken`: per losse bak haar blokken; van zo'n bak liggen beide lussen
+ * plat. Een lus of wand die gedraaid is, telt niet.
+ */
+export function lussenBedekt(blokken: readonly Blok3D[], bakken: readonly (readonly string[])[] = [], alle: readonly Blok3D[] = blokken): Set<string> {
+  const lussen = blokken.filter((b) => b.groep === GROEP_LUS && !b.vorm && b.id === lusBron(b.id));
+  const uit = new Set<string>();
+  if (!lussen.length) return uit;
+  const perId = new Map([...alle, ...blokken].map((b) => [b.id, b]));
+  const bakVan = new Map(bakken.flatMap((ids, i) => ids.map((id): [string, number] => [id, i])));
+  const dik = (b: Blok3D, i: number) => b.max[i]! - b.min[i]!;
+  const karton = blokken.filter((b) => b.materiaal === "karton" && dik(b, 1) < Math.min(dik(b, 0), dik(b, 2)));
+  const bedekt = new Set<number>();
+  // (alleen de lus van een bak die rechtop staat: haar vrije deel steekt LUS.vrij boven de rand van haar wand)
+  const wandVan = (l: Blok3D): Blok3D | undefined => {
+    const w = l.volgt ? perId.get(l.volgt) : undefined;
+    return w && !w.vorm && Math.abs(l.max[1] - w.max[1] - LUS.vrij) < 1e-6 ? w : undefined;
+  };
+  for (const l of lussen) {
+    const wand = wandVan(l);
+    if (!wand) continue;
+    const vrij: Blok3D = { ...l, min: [l.min[0], wand.max[1], l.min[2]] };
+    if (!karton.some((b) => b.id !== wand.id && overlapVolume(vrij, b) > 0.01)) continue;
+    uit.add(l.id);
+    const bak = bakVan.get(wand.id);
+    if (bak !== undefined) bedekt.add(bak);
+  }
+  for (const l of lussen) if (l.volgt && bakVan.has(l.volgt) && bedekt.has(bakVan.get(l.volgt)!) && wandVan(l)) uit.add(l.id);
+  return uit;
+}
+
+/** O-097-9 (V812): `blokken` met elke bedekte lus plat (`lussenBedekt`); zonder bedekte lus dezelfde lijst (G22). */
+export function lussenOnderPlat(blokken: Blok3D[], bakken: readonly (readonly string[])[], alle: readonly Blok3D[] = blokken): Blok3D[] {
+  const plat = lussenBedekt(blokken, bakken, alle);
+  if (!plat.size) return blokken;
+  const perId = new Map([...alle, ...blokken].map((b) => [b.id, b]));
+  // (de platte lussen achteraan: op de plaats van de staande lus veranderde de tekenvolgorde, en vielen oranje randen half weg)
+  return [...blokken.filter((b) => !plat.has(b.id)), ...blokken.filter((b) => plat.has(b.id)).flatMap((b) => lusPlat(b, perId.get(b.volgt!)!))];
 }

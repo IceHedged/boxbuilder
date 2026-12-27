@@ -11,7 +11,7 @@ import type { Beeld } from "./handeling";
 import { afstandVan, baanVrij, contactVlakken, dot, maal, middenVan, plus, verplaats, voorPunt, vrijeBaan } from "./geometrie";
 import { Beelden, delenVan, g, isStrook, naamOpTekening, nieuweVorm096, richtlijnen, zin, type ReceptContext } from "./recept";
 import { scharnierBeelden } from "./scharnier";
-import { BAND, snedenTotRand } from "../sluiting3d";
+import { BAND, sluitingPlaats, snedenTotRand } from "../sluiting3d";
 import { LUSJE } from "../bouwstenen/lade";
 import { SNEDE_SPELING } from "../bouwstenen/sluiting";
 import { lidVan } from "./samenvoegen";
@@ -303,11 +303,17 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
   const n = s.posities.length;
   // LO1, V600, V618: de afstand van de eerste snede tot de rand bij de naad, en de naam van de romp bij de wand (beide
   // rompen dragen dezelfde code)
-  const tot = naad ? snedenTotRand(c.r) : undefined;
+  // O-096-74 (5) (0.9.7, stap C2; V800): die afstand staat in elke doos in het beeld, niet alleen in de ladetoren
+  const tot = snedenTotRand(c.r);
+  // S3, F7, O-6 (V800): de plaats van de eerste lus van het eind van de rand, op 0,5 zoals in "Let op": in de zin en in het beeld
+  const vanEind = sluitingPlaats(c.r)?.eind;
+  const halve = (v: number) => Math.round(v * 2) / 2;
+  // (loopt die maat in het beeld omhoog, zoals bij de Bakkentoren, dan telt zij van onder en boven, niet van opzij)
+  const omhoog = !!sneden[0] && Math.abs(eenheidVan(sneden[0].van, sneden[0].naar)[1]) > 0.5;
   const linkerRomp = naad ? [{ blokken: [plaat.id], rol: "rompLinks" }] : [];
   const rechterRomp = naad ? [{ blokken: [penPlaat.id], rol: "rompRechts" }] : [];
   // a. sneden aftekenen en snijden
-  const a = uit.voeg({ ...lusGroep, soort: "snijden", zin: zin(naad ? "beeld.snedenLinks" : "beeld.sneden", { n: 2 * n, l: g(s.lus.snedeLengte), a: g(s.lus.afstandSneden), plaat: plaat.code, ...(tot ? { r: g(tot.sneden[0]) } : {}) }), noemt: [plaat.code], delen: delenVan(rest, (z) => (z.id === s.lusOp ? "actie" : "rest")), symbolen: [{ soort: "snijden" }, { soort: "meetNa" }] }); // N39: de plaat waarin gesneden wordt; S7, SU2f: de plaats van de lus is een "meet na"-maat
+  const a = uit.voeg({ ...lusGroep, soort: "snijden", zin: zin(naad ? "beeld.snedenLinks" : vanEind !== undefined ? (omhoog ? "beeld.snedenPlaatsHoog" : "beeld.snedenPlaats") : "beeld.sneden", { n: 2 * n, l: g(s.lus.snedeLengte), a: g(s.lus.afstandSneden), plaat: plaat.code, ...(!naad && vanEind !== undefined ? { p: g(halve(vanEind)) } : {}), ...(naad && tot ? { r: g(tot.sneden[0]) } : {}) }), noemt: [plaat.code], delen: delenVan(rest, (z) => (z.id === s.lusOp ? "actie" : "rest")), symbolen: [{ soort: "snijden" }, { soort: "meetNa" }] }); // N39: de plaat waarin gesneden wordt; S7, SU2f: de plaats van de lus is een "meet na"-maat
   a.richtlijnen = sneden;
   // SU2g (plan 0.8.1, P7, blinde lezer ronde 4): de loep toont de sneden van één lus; bij meer lussen zegt het symbool
   // "× n" dat de handeling op elke plaats gebeurt (de zin noemt alle sneden)
@@ -320,6 +326,15 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
     a.maten.push({ van: m0, naar: m1, waarde: Math.round(s.lus.afstandSneden * 10) / 10, naam: "a", hoofd: true, opzij: langs });
     a.maten.push({ van: s0.van, naar: s0.naar, waarde: Math.round(s.lus.snedeLengte * 10) / 10, naam: "l", opzij: eenheidVan(m0, m1) });
   }
+  // S3, F7, O-6 (0.9.7, stap C2; V800): de plaats van de eerste lus langs de rand staat ook in het beeld (was: alleen in "Let op")
+  if (vanEind !== undefined && sneden[0]) {
+    const m = middenVan([{ ...plaat, min: sneden[0].van, max: sneden[0].naar }]);
+    const langs = eenheidVan(sneden[0].van, sneden[0].naar);
+    const as = ([0, 1, 2] as const).find((i) => Math.abs(langs[i]!) > 0.5)!;
+    const eind: Vec3 = [...m];
+    eind[as] = m[as] + (m[as] < (plaat.min[as] + plaat.max[as]) / 2 ? -vanEind : vanEind);
+    a.maten.push({ van: eind, naar: m, waarde: Math.round(vanEind * 10) / 10, getoond: halve(vanEind), naam: "p", toon: true, opzij: eenheidVan(...([sneden[0], sneden[1] ?? sneden[0]].map((x) => middenVan([{ ...plaat, min: x.van, max: x.naar }])) as [Vec3, Vec3])) });
+  }
   if (tot && sneden[0]) {
     // (de rand van de plaat bij de naad, op de hoogte van de eerste lus: de rand het dichtst bij de sneden)
     const bij = sneden.slice(0, 2).map((x) => middenVan([{ ...plaat, min: x.van, max: x.naar }]));
@@ -329,7 +344,7 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
     const opRand: Vec3 = [...m];
     opRand[as] = rand;
     a.maten.push({ van: opRand, naar: m, waarde: tot.sneden[0], naam: "r", opzij: eenheidVan(sneden[0].van, sneden[0].naar) });
-    a.namen = linkerRomp;
+    if (naad) a.namen = linkerRomp;
   }
   // b. de band door de sneden
   const baan0 = vrijeBaan(lus, rest);
@@ -456,8 +471,9 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
   const baan2 = haaksOfVrij(lipD, [...restPen, ...lusBijPen], haaks2, baan20);
   const begin2 = verplaats(lipD, maal(baan2.weg, baan2.afstand));
   // (V600: de wanden van twee gelijke rompen dragen dezelfde code; de zin noemt de romp erbij)
+  // F7, S4 (0.9.7, stap C2; V799): de zin noemt het deel op de plaat en het vrije deel ("het lipje is 24" las als een afstand)
   const penNaam = naad ? penPlaat.code : naamOpTekening(c.alle, s.penAan);
-  const dd = uit.voeg({ soort: "plaatsen", zin: zin(naad ? "beeld.lipjePenRechts" : "beeld.lipjePen", { l: g(ll), plaat: penNaam }), noemt: ["lipje", penNaam], delen: [...delenVan(restPen, (z) => (contact.some((k) => k.gastheer.blok === z.id) ? "gastheer" : "rest")), ...delenVan(lusBijPen, () => "rest"), ...delenVan(begin2, () => "actie")], symbolen: [{ soort: "lijm" }] });
+  const dd = uit.voeg({ soort: "plaatsen", zin: zin(naad ? "beeld.lipjePenRechts" : "beeld.lipjePen", { v: g(LIJMVLAK), l: g(ll), plaat: penNaam }), noemt: ["lipje", penNaam], delen: [...delenVan(restPen, (z) => (contact.some((k) => k.gastheer.blok === z.id) ? "gastheer" : "rest")), ...delenVan(lusBijPen, () => "rest"), ...delenVan(begin2, () => "actie")], symbolen: [{ soort: "lijm" }] });
   dd.actieNaam = { sleutel: "rolkort.lipje" }; // BT13
   dd.lijm = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
   dd.beweging = { actie: lipD.map((z) => z.id), richting: maal(baan2.weg, -1), afstand: baan2.afstand, begin: middenVan(begin2), eind: middenVan(lipD) };

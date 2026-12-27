@@ -93,8 +93,10 @@ describe("HS18 (V209): het vel van de aanslag met uitstek ligt in het beeld op d
     // de achterkant van het uitstek (p7) op de hele hoogte, de rand (p6) om het eind van het uitstek.
     const bereik = (id: string, as: 0 | 2) => { const p = b.papier.find((q) => q.id.endsWith(id) && !q.id.includes(":voor"))!; const v = p.punten.map((q) => q[as]); return [Math.min(...v), Math.max(...v)].map((x) => Math.round(x * 1000) / 1000 + 0); };
     expect([bereik(":p1", 0), bereik(":p1", 2)]).toEqual([[0, 66], [0, 31]]);
-    expect([bereik(":p8", 0), bereik(":p8", 2)]).toEqual([[0, 23], [0, 10]]);
-    expect([bereik(":p5", 0), bereik(":p5", 2)]).toEqual([[43, 66], [0, 10]]);
+    // V820 (0.9.7, stap C2): de plaat ligt met het vel een halve slag gedraaid om z (het vel onder, de omslag erover): p8 en p5
+    // wisselen van kant; de plaat zelf is symmetrisch
+    expect([bereik(":p8", 0), bereik(":p8", 2)]).toEqual([[43, 66], [0, 10]]);
+    expect([bereik(":p5", 0), bereik(":p5", 2)]).toEqual([[0, 23], [0, 10]]);
     expect([bereik(":p7", 0), bereik(":p7", 2)]).toEqual([[23, 43], [0, 31]]);
     expect(bereik(":p6", 2)).toEqual([31, 31]);
   });

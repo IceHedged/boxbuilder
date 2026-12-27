@@ -588,7 +588,7 @@
     {
      "id": "2e",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van WB1 tegen C en WO1, 29,5 mm boven de vloer.",
+     "zin": "Lijm de zijrand van WB1 tegen C en WO1, 29,5 mm boven de tafel.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -922,8 +922,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["CK1a"],
-      "geest": ["CK1a"]
+      "rest": ["CK1a"]
      }
     },
     {
@@ -953,7 +952,7 @@
      "soort": "lijmen",
      "zin": "Leg vel P8 plat, lijmkant boven, en smeer het in.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "rest": ["ST1a"]
@@ -964,7 +963,7 @@
      "soort": "plaatsen",
      "zin": "Leg ST1a plat op het vel, op de merktekens.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "actie": ["ST1a"]
@@ -975,11 +974,10 @@
      "soort": "vouwen",
      "zin": "Vouw het vel over de bovenrand en wrijf aan.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["ST1a"],
-      "geest": ["ST1a"]
+      "rest": ["ST1a"]
      }
     },
     {
@@ -987,7 +985,7 @@
      "soort": "vouwen",
      "zin": "Houd de steun rechtop. Vouw de flappen van 8 mm haaks naar buiten.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "rest": ["ST1a"]
@@ -1006,7 +1004,7 @@
     {
      "id": "9a",
      "soort": "lijmen",
-     "zin": "Smeer lijm op de linker- en de rechterwand, waar de steunen ST1 komen.",
+     "zin": "Smeer lijm op de flappen van ST1 en op de linker- en de rechterwand.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1056,7 +1054,7 @@
      "soort": "lijmen",
      "zin": "Leg vel P10 plat, lijmkant boven, en smeer het in.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "rest": ["ST2a"]
@@ -1067,7 +1065,7 @@
      "soort": "plaatsen",
      "zin": "Leg ST2a plat op het vel, op de merktekens.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "actie": ["ST2a"]
@@ -1078,11 +1076,10 @@
      "soort": "vouwen",
      "zin": "Vouw het vel over de bovenrand en wrijf aan.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["ST2a"],
-      "geest": ["ST2a"]
+      "rest": ["ST2a"]
      }
     },
     {
@@ -1090,7 +1087,7 @@
      "soort": "vouwen",
      "zin": "Houd de steun rechtop. Vouw de flappen van 8 mm haaks naar buiten.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "rest": ["ST2a"]
@@ -1247,7 +1244,7 @@
     {
      "id": "14a",
      "soort": "plaatsen",
-     "zin": "Zet de schotten in de bak; de flappen van 8 mm komen op de wanden.",
+     "zin": "Zet de schotten in de bak; lijm de flappen (8 mm) op de wanden.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1281,7 +1278,7 @@
     {
      "id": "15a",
      "soort": "lijmen",
-     "zin": "Smeer lijm op de achter- en de voorwand, waar de steunen ST2 komen.",
+     "zin": "Smeer lijm op de flappen van ST2 en op de achter- en de voorwand.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1605,7 +1602,7 @@
     {
      "id": "21a",
      "soort": "snijden",
-     "zin": "Snijd een snede van 7 mm in LV1: opzij 116,5, onder 12,8 mm.",
+     "zin": "Snijd een snede van 7 mm in LV1: 116,5 van opzij, 12,8 mm van onder.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1915,7 +1912,7 @@
     {
      "id": "26a",
      "soort": "snijden",
-     "zin": "Snijd een snede van 7 mm in LV2: opzij 71,5, onder 22,8 mm.",
+     "zin": "Snijd een snede van 7 mm in LV2: 71,5 van opzij, 22,8 mm van onder.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -2109,7 +2106,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "203f01308a7fc71c",
+  "hash": "40777b93753f9803",
   "stappen": 29,
   "beelden": 111,
   "fouten": []
