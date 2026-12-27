@@ -59,6 +59,9 @@ const EERSTE_E = 864;
 const LAATSTE_E = 879;
 /** V667–V882 hebben het antwoord van STOP 2 ("Alles a"); V883 en verder volgen eruit (stap F) en wachten op STOP 3. */
 const LAATSTE_STOP2 = 882;
+/** V883–V912: stap F; V913–V941: stap G (het herstel na de blinde lezing g1). */
+const LAATSTE_F = 912;
+const LAATSTE_G = 941;
 
 // de 19 oude kaarten: KAARTEN buiten de groep Modulair en zonder de Magneetdoos (27.33, "Namen")
 const OUD = KAARTEN.filter((k) => k.template !== "modulair" && k.template !== "magneetdoos");
@@ -179,6 +182,9 @@ describe("27.33 en 27.34: opbouw, stand 0.9.7, besluiten en G25", () => {
     expect(stand).toContain(`V${LAATSTE_E + 1}–V${LAATSTE_STOP2} uit stap F`);
     expect(stand).toContain("antwoordde bij STOP 2 op alle 17 vragen met (a)");
     expect(stand).toContain(`(V${LAATSTE_STOP2 + 1} en verder) is voorlopig tot STOP 3`);
+    expect(stand).toContain(`V${LAATSTE_STOP2 + 1}–V${LAATSTE_F} uit stap F`);
+    expect(stand).toContain(`V${LAATSTE_F + 1}–V${LAATSTE_G} uit stap G`);
+    expect(besluiten[besluiten.length - 1]).toBe(LAATSTE_G);
     expect(heel.split("**Stand 0.9.7**").length).toBe(2);
   });
   it("G25: OZ en HZ staan alleen in 27.33, 27.34 en de stand 0.9.7; de voorvoegsels van de andere rondes staan daar niet", () => {
@@ -203,12 +209,12 @@ describe("27.33 en 27.34: opbouw, stand 0.9.7, besluiten en G25", () => {
     for (const n of besluiten) {
       const r = rij(h2734, `V${n}`);
       // een besluit van stap B begint met "Stap B; voorlopig" (waar het vandaan komt) en eindigt met het antwoord van
-      // STOP 1; een besluit van stap C1, C2, C3, D, E of F begint met "Stap <stap>; voorlopig." en wacht op STOP 2 (W6)
+      // STOP 1; een besluit van stap C1, C2, C3, D, E, F of G begint met "Stap <stap>; voorlopig." en wacht op STOP 2 (W6)
       if (n <= LAATSTE_B) {
         expect(r, `V${n}`).toMatch(/^\| V\d+ \| Stap B; voorlopig[.;]/);
         expect(r.split("|")[2]!, `V${n}: het antwoord`).toMatch(/ (Akkoord|Besloten) bij STOP 1 \((antwoord \d+[ab]|geen eigen vraag)[^()]*\)\. $/);
       } else {
-        const stap = n <= LAATSTE_C1 ? "C1" : n <= LAATSTE_C2 || SLOT_C2.includes(n) ? "C2" : n <= LAATSTE_C3 || n === LEZER_C3 ? "C3" : n < EERSTE_E ? "D" : n <= LAATSTE_E ? "E" : "F";
+        const stap = n <= LAATSTE_C1 ? "C1" : n <= LAATSTE_C2 || SLOT_C2.includes(n) ? "C2" : n <= LAATSTE_C3 || n === LEZER_C3 ? "C3" : n < EERSTE_E ? "D" : n <= LAATSTE_E ? "E" : n <= LAATSTE_F ? "F" : "G";
         expect(r.startsWith(`| V${n} | Stap ${stap}; voorlopig. `), `V${n}: stap ${stap}`).toBe(true);
         // "Alles a" bij STOP 2; wat daarna komt, wacht op STOP 3
         if (n <= LAATSTE_STOP2) expect(r.split("|")[2]!, `V${n}: het antwoord`).toMatch(/ (Akkoord|Besloten) bij STOP 2 \((antwoord \d+[ab]|geen eigen vraag)/);
@@ -228,7 +234,7 @@ describe("27.33 en 27.34: opbouw, stand 0.9.7, besluiten en G25", () => {
     expect(h2734).toContain("wacht op het akkoord van STOP 1");
     // stap C1: de inleiding van 27.34 noemt de antwoorden en wat een rij van stap C1 is
     const inleiding = h2734.split(/\r?\n/).find((x) => x.startsWith("**Besluiten 0.9.7**")) ?? "";
-    for (const x of [`De gebruiker antwoordde bij STOP 1: ${ANTWOORDEN}.`, "antwoord 5b: V645; antwoord 6b: V649 en V650; antwoord 7b: V652", "het einde van de rij geldt", 'Een besluit van stap C1 begint met "Stap C1; voorlopig." en wacht op het akkoord van STOP 2.', 'Een besluit van stap C2 (V748 en verder) begint met "Stap C2; voorlopig." en wacht ook op STOP 2.', "De antwoorden 11a (O-097-4", "12a (de grens van `npm test` blijft 100 s"]) expect(inleiding, x).toContain(x);
+    for (const x of [`De gebruiker antwoordde bij STOP 1: ${ANTWOORDEN}.`, "antwoord 5b: V645; antwoord 6b: V649 en V650; antwoord 7b: V652", "het einde van de rij geldt", 'Een besluit van stap C1 begint met "Stap C1; voorlopig." en wacht op het akkoord van STOP 2.', 'Een besluit van stap C2 (V748 en verder) begint met "Stap C2; voorlopig." en wacht ook op STOP 2.', "De antwoorden 11a (O-097-4", "12a (de grens van `npm test` blijft 100 s", 'Een besluit van stap G (V913 en verder) begint met "Stap G; voorlopig."']) expect(inleiding, x).toContain(x);
     expect(besluiten[besluiten.length - 1]).toBeGreaterThanOrEqual(669);
   });
   it("STOP 1: elk antwoord staat bij zijn besluit; 5b, 6b en 7b veranderen V645, V649, V650 en V652; V648 blijft", () => {
