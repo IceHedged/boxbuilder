@@ -51,6 +51,16 @@ function uiteindeBinnen(id: string, band: Blok3D, plaat: Blok3D, as: 0 | 1 | 2, 
   return { ...kaal, id, min, max };
 }
 
+/** V777: het uiteinde van een band boven op de linnen stroken die op die kant van de plaat liggen. */
+function opLinnen(eind: Blok3D, plaat: Blok3D, d: 0 | 1 | 2, rest: Blok3D[]): Blok3D {
+  const kant = eind.min[d]! >= plaat.max[d]! - 1e-6 ? 1 : -1;
+  const vlak = (z: Blok3D) => (kant > 0 ? z.max[d]! : -z.min[d]!);
+  const stroken = rest.filter((z) => z.materiaal !== "karton" && z.volgt === plaat.id && vlak(z) > vlak(plaat) + 1e-6 && [0, 1, 2].every((i) => i === d || (z.min[i]! < eind.max[i]! - 0.01 && z.max[i]! > eind.min[i]! + 0.01)));
+  const weg: Vec3 = [0, 0, 0];
+  weg[d] = kant * Math.max(0, ...stroken.map((z) => vlak(z) - vlak(plaat)));
+  return stroken.length ? verplaats([eind], weg)[0]! : eind;
+}
+
 /**
  * O-096-5, V599 (0.9.6, stap E): meer dan 60 kartondelen in een ladetoren (of haar losse romp): elk deel één keer op de tafel.
  * V609: ook in een zwenkdoos: 24 gelijke lagen van de armen (ZA) lieten geen code vrij (BC39).
@@ -346,7 +356,10 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
     const d0 = dunsteAs(plaat);
     const ander = poten.find((q) => q !== p && q.id.slice(0, -1) === p.id.slice(0, -1)) ?? p; // de andere poot van dezelfde lus
     const as = ([0, 1, 2] as const).filter((i) => i !== d0).reduce((x, i) => (Math.abs(middenAs(p, i) - middenAs(ander, i)) > Math.abs(middenAs(p, x) - middenAs(ander, x)) ? i : x));
-    return uiteindeBinnen(`${p.id}-eind`, p, plaat, as, middenAs(p, as), middenAs(p, as) >= middenAs(ander, as) ? 1 : -1);
+    const eind = uiteindeBinnen(`${p.id}-eind`, p, plaat, as, middenAs(p, as), middenAs(p, as) >= middenAs(ander, as) ? 1 : -1);
+    // V777 (0.9.7, stap C2; SU2b, BC2b): ligt er al binnenlinnen op de plaat (de kast van de Chitsu, stap 3), dan komen de uiteinden
+    // op dat linnen; zij lagen eronder en waren in geen enkel beeld te zien
+    return herzien(c.r) ? opLinnen(eind, plaat, d0, rest) : eind;
   });
   // PN3 (0.9.0, V260): op de bak van de Magneetdoos zit de lus laag op de voorwand; van achter gezien dekt de zijwand de
   // uiteinden van de lus ernaast af (BC2b). Dan zijn de uiteinden van één lus het actiedeel, met "× n" (zoals SU2g)
@@ -358,7 +371,8 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
   cc.actieNaam = { sleutel: "rolkort.band" }; // BT13
   if (naad) cc.namen = linkerRomp;
   // N40: lijm op de plaat, onder de uiteinden
-  cc.lijm = contactVlakken(einden, [plaat], "alle", 0.5).map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
+  const onderEind = herzien(c.r) ? [plaat, ...rest.filter((z) => z.materiaal !== "karton" && z.volgt === plaat.id)] : [plaat];
+  cc.lijm = contactVlakken(einden, onderEind, "alle", 0.5).map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
   // H27.31, TO3 (0.9.6, stap E; V591): de basis toren (niet de Bakkentoren van vóór 0.9.6, G22): de helften staan in dit
   // beeld open, zodat de lezer de binnenkant van de wand met de uiteinden ziet (dicht dekten de andere wanden ze af, BC2b)
   if (inHelften(c.o) && !lusDeel) {

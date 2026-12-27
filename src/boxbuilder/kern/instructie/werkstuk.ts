@@ -139,7 +139,9 @@ export function werkstukStaat(o: Ontwerp, r: TemplateResultaat, stappen: HStap[]
         }
         // BB9, WS1, PH-095-20 (0.9.7, stap C1; V743): het ene binnenvel van de kast loopt over de spleten: het ligt ook op de
         // binnenstroken van de scharnieren. Zij hielden de kleur van het linnen, en de spleet leek na deze stap weer zonder papier
-        const rij = herzien(r) ? v.extra?.binnenVel?.rij.map((x) => x.code) : undefined;
+        const binnen = herzien(r) ? v.extra?.binnenVel : undefined;
+        // V779 (0.9.7, stap C2; WS1, O-097-14): ook de platen van de kolom (de kopwanden en de kopkleppen van Chitsu B en C)
+        const rij = binnen && [...binnen.rij, ...(binnen.kolom?.voor ?? []), ...(binnen.kolom?.na ?? [])].map((x) => x.code);
         if (rij) for (const sch of r.linnenScharnieren ?? []) {
           if (sch.zijde !== "binnen" || !sch.platen.every((x) => rij.includes(x))) continue;
           for (const b of sch.stroken) for (const x of vlakkenVan(b)) materiaal.set(sleutel(b.id, x.index), { soort: p.soort === "linnen" ? "linnen" : "papier", rol, kleur: p.kleur, vlak: v.id, stap: s.nummer });

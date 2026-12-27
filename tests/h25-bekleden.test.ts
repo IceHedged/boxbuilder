@@ -501,17 +501,23 @@ describe("H2.1: het linnen van chitsu B ligt met elk paneel op zijn eigen plaat"
     };
     expect(Math.abs(lang("F1") - lang("F2"))).toBeGreaterThan(0.5);
   });
-  it("in het eerste beeld met de panelen ligt onder elke plaat een paneel van dezelfde maat, op dezelfde plaats", () => {
+  it("in het eerste beeld met de panelen ligt onder elke plaat haar eigen stuk van het vel: dezelfde maat, dezelfde plaats", () => {
     const b = s.beelden.find((x) => x.papier.filter((p) => !p.geest).length > 5)!;
     for (const id of ["P1", "P2", "P3", "E1", "E2", "F1", "F2"]) {
       const d = b.delen.find((x) => x.blok.id === id)!.blok;
-      const past = b.papier.some((p) => {
-        const xs = p.punten.map((q) => q[0]);
-        const zs = p.punten.map((q) => q[2]);
-        // (een plaat mag 1 mm smaller zijn dan zijn paneel: de kopkleppen F zijn 2 mm smaller dan de rug)
-        return Math.abs(Math.min(...zs) - d.min[2]) < 0.05 && Math.abs(Math.max(...zs) - d.max[2]) < 0.05 && Math.abs(Math.min(...xs) - d.min[0]) < 1.05 && Math.abs(Math.max(...xs) - d.max[0]) < 1.05;
-      });
+      // V778 (0.9.7, stap C2; BC18): met meer dan 35 panelen in een beeld worden panelen in één vlak samengevoegd (een paneel per
+      // plaat bestaat dan niet meer): elke hoek van de plaat is een hoekpunt van het vel, op dezelfde plaats
+      // (een plaat mag 1 mm smaller zijn dan zijn paneel: de kopkleppen F zijn 2 mm smaller dan de rug)
+      const punten = b.papier.filter((p) => !p.geest).flatMap((p) => p.punten);
+      const past = [d.min[0], d.max[0]].every((x) => [d.min[2], d.max[2]].every((z) => punten.some((q) => Math.abs(q[2] - z) < 0.05 && Math.abs(q[0] - x) < 1.05)));
       expect(past, id).toBe(true);
+      // (KD-L7) en er zit geen gat onder de plaat: 9 punten per plaat (2, 50 en 98 % van de breedte en de diepte) liggen op het vel
+      const vel = b.papier.filter((p) => !p.geest).map((p) => p.punten.map((q) => [q[0], q[2]] as const));
+      const erin = (x: number, z: number) => vel.some((v) => v.reduce((in_, [x0, z0], i) => {
+        const [x1, z1] = v[(i + 1) % v.length]!;
+        return z0 > z !== z1 > z && x < x0 + ((z - z0) / (z1 - z0)) * (x1 - x0) ? !in_ : in_;
+      }, false));
+      for (const f of [0.02, 0.5, 0.98]) for (const h of [0.02, 0.5, 0.98]) expect(erin(d.min[0] + f * (d.max[0] - d.min[0]), d.min[2] + h * (d.max[2] - d.min[2])), `${id} ${f} ${h}`).toBe(true);
     }
   });
   it("BC19: het vel ligt op al zijn doelplaten", () => {

@@ -1275,7 +1275,11 @@ export function bekleden(c: ReceptContext): Beeld[] {
       b.papier = [...klaarD(), ...papier(plat, { actie: (y) => (isFrontplaat ? y !== g0[0] : metOmslag ? rol.get(y.paneel.id) === "omslag" : y === g0[0]) })];
       // N10, BT8a: de hoekmarge op een hoek van de platen: van de hoek van de plaat langs de diagonaal tot de knip
       const hp = omhulling(skeletD.filter((z) => z.materiaal === "karton"));
-      const hoekP: Vec3 = [hp.max[0], hp.min[1], hp.max[2]];
+      // V780 (0.9.7, stap C2; N10, BT8a): op die hoek ligt niet altijd een plaat (Chitsu B en C: een kruis van platen); dan de hoek
+      // van de plaat die er het dichtst bij ligt. De maat stond naast het vel en de loep toonde een lege tafel
+      const inHoek = (z: Blok3D) => hp.max[0] - z.max[0] + hp.max[2] - z.max[2];
+      const hoekPlaat = herzien(c.r) ? skeletD.filter((z) => z.materiaal === "karton").sort((a, z) => inHoek(a) - inHoek(z))[0] : undefined;
+      const hoekP: Vec3 = hoekPlaat ? [hoekPlaat.max[0], hp.min[1], hoekPlaat.max[2]] : [hp.max[0], hp.min[1], hp.max[2]];
       const diag: Vec3 = [Math.SQRT1_2, 0, Math.SQRT1_2];
       if (isFrontplaat) {
         // Stap G (0.9.5, blinde lezer G-3; FP3, V479): de frontplaat staat rechtop: de maat ligt in het vlak van het vel, van
@@ -1632,6 +1636,9 @@ export function bekleden(c: ReceptContext): Beeld[] {
         if (z) bezet.set(z.blok.id, new Set([...(bezet.get(z.blok.id) ?? []), z.index]));
       }
     }
+    // V778 (0.9.7, stap C2; H2.1, BC18): in het linnen van een kast vouwt niets op de randen van de spleten. Een kast met kopkleppen
+    // (Chitsu B en C) lag er in 57 tot 79 stukjes: wat in één vlak aan elkaar vast zit, is één stuk linnen
+    if (soort === "kast" && herzien(c.r)) for (const b of uit.lijst.slice(eerste)) if (b.papier.filter((p) => !p.geest).length > VEEL_PANELEN) b.papier = eenStuk(b.papier);
     const n = aantal(u);
     if (n > 1) for (const b of uit.lijst.slice(eerste)) if (!b.symbolen.some((x) => x.soort === "herhaal")) b.symbolen.push({ soort: "herhaal", tekst: `× ${n}` });
     // (in de stand van het onderdeel zonder draaiing bewaard)
@@ -1651,6 +1658,75 @@ export function bekleden(c: ReceptContext): Beeld[] {
     if (delen.length > 1) for (const b of uit.lijst.slice(eerste)) if (!Object.values(b.zin.waarden ?? {}).includes(code)) b.zin = { ...b.zin, vel: code };
   }
   return uit.lijst;
+}
+
+/** V778: met meer panelen in één beeld (BC18) worden de stukken van een kastlinnen samengevoegd. */
+const VEEL_PANELEN = 35;
+
+/**
+ * V778: de panelen van een vel die in één vlak met een hele rand aan elkaar vast zitten en in het beeld hetzelfde zijn (rol, actie,
+ * lijm), als één paneel. De randen tussen de stukken vervallen. Zou er een gat in het stuk komen, dan blijven de stukken los.
+ */
+function eenStuk(papier: BeeldPapier[]): BeeldPapier[] {
+  const punt = (p: Vec3) => p.map((w) => Math.round(w * 50)).join(",");
+  const normaal = (q: Vec3[]): Vec3 => {
+    const n: Vec3 = [0, 0, 0];
+    q.forEach((a, i) => {
+      const b = q[(i + 1) % q.length]!;
+      n[0] += a[1] * b[2] - a[2] * b[1];
+      n[1] += a[2] * b[0] - a[0] * b[2];
+      n[2] += a[0] * b[1] - a[1] * b[0];
+    });
+    return eenheid(n);
+  };
+  const soort = (p: BeeldPapier) => {
+    const { id, punten: _q, vouw: _v, ...rest } = p;
+    void _q;
+    void _v;
+    return `${id.split(":")[0]}|${JSON.stringify(rest)}`;
+  };
+  /** De omtrek van a en b samen, of undefined: niet in één vlak, geen hele rand gemeen, of een gat. */
+  const samen = (a: BeeldPapier, b: BeeldPapier): BeeldPapier | undefined => {
+    const na = normaal(a.punten);
+    const nb = normaal(b.punten);
+    if (Math.abs(dot(na, nb)) < 0.9999) return undefined;
+    const ringen = [a, b].map((p, k) => {
+      const om = k === 1 && dot(na, nb) < 0;
+      const q = om ? [...p.punten].reverse() : p.punten;
+      const n = q.length;
+      // (rand i van de omgekeerde ring is rand n − 2 − i van de oude)
+      return q.map((van, i) => ({ van, naar: q[(i + 1) % n]!, vouw: p.vouw?.[om ? (2 * n - 2 - i) % n : i] ?? false })).filter((r) => punt(r.van) !== punt(r.naar));
+    });
+    const sleutel = (r: { van: Vec3; naar: Vec3 }) => `${punt(r.van)}>${punt(r.naar)}`;
+    const terug = (r: { van: Vec3; naar: Vec3 }) => `${punt(r.naar)}>${punt(r.van)}`;
+    const [sa, sb] = ringen.map((r) => new Set(r.map(sleutel))) as [Set<string>, Set<string>];
+    const over = [...ringen[0]!.filter((r) => !sb.has(terug(r))), ...ringen[1]!.filter((r) => !sa.has(terug(r)))];
+    if (over.length === ringen[0]!.length + ringen[1]!.length) return undefined;
+    const vanaf = new Map(over.map((r) => [punt(r.van), r]));
+    if (vanaf.size !== over.length) return undefined;
+    const rond = [over[0]!];
+    while (rond.length <= over.length) {
+      const r = vanaf.get(punt(rond.at(-1)!.naar));
+      if (!r) return undefined;
+      if (r === rond[0]) break;
+      rond.push(r);
+    }
+    if (rond.length !== over.length) return undefined;
+    return { ...a, punten: rond.map((r) => r.van), vouw: rond.map((r) => r.vouw) };
+  };
+  const uit: BeeldPapier[] = [];
+  for (const p of papier) {
+    let nu = p;
+    for (let i = 0; i < uit.length; i++) {
+      const m = !nu.geest && !uit[i]!.geest && soort(uit[i]!) === soort(nu) ? samen(uit[i]!, nu) : undefined;
+      if (!m) continue;
+      uit.splice(i, 1);
+      nu = m;
+      i = -1;
+    }
+    uit.push(nu);
+  }
+  return uit;
 }
 
 /** De oppervlakte van een vlakke veelhoek in de ruimte. */

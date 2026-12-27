@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
 import { herzien } from "../src/boxbuilder/kern/herzien";
-import { bc15, bc19, bc2b } from "../src/boxbuilder/kern/instructie/controle";
+import { bc15, bc18, bc19, bc2b } from "../src/boxbuilder/kern/instructie/controle";
 import type { Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
 import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
@@ -180,5 +180,42 @@ describe("D2 bij andere maten: V766 en de opening onder een wand (gevonden door 
       expect(b.map((x) => x.zin.sleutel)).toEqual(["beeld.schuifVoor", "beeld.schuifAlle", "beeld.ladesLopen"]);
       for (const x of b) for (const t of ["nl", "en"] as const) expect(zinTekst(teksten(t), x.zin).split(/\s+/).length).toBeLessThanOrEqual(15);
     }
+  });
+});
+
+describe("Chitsu, V777 tot V780 (H2.1, SU2b, BB9, BC2b, BC18)", () => {
+  it.each(["chitsu-A@standaard", "chitsu-B@klein", "chitsu-C@groot"])("%s: ten hoogste 35 panelen per vel, elke vouw op een vouwlijn, en de uiteinden van de band zijn te zien", (id) => {
+    const { m } = model(id);
+    expect(bc18(m)).toEqual([]);
+    expect(bc2b(m)).toEqual([]);
+    expect(bc19(m)).toEqual([]);
+    const c = m.stappen.flatMap((s) => s.beelden).find((b) => b.zin.sleutel === "beeld.lusVast")!;
+    const linnen = c.delen.filter((d) => d.blok.volgt === "S1" && d.blok.id.includes("binnen"));
+    const einden = c.delen.filter((d) => d.blok.id.endsWith("-eind"));
+    expect(einden.length).toBeGreaterThan(0);
+    for (const e of einden) expect(e.blok.min[1]).toBeGreaterThanOrEqual(Math.max(...linnen.map((d) => d.blok.max[1])) - 1e-6);
+  });
+  it("V778: samenvoegen verandert het papier niet: dezelfde oppervlakte in 'hoeken afknippen' als de uitslag", () => {
+    const { o, r, m } = model("chitsu-B@standaard", false);
+    const u = berekenPapier(o, r).flatMap((p) => p.keuzes).find((k) => k.laag === "kast.buiten")!.optie.delen[0]!.uitslag!;
+    const opp = (q: number[][]) => Math.abs(q.reduce((n, a, i) => n + a[0]! * q[(i + 1) % q.length]![1]! - q[(i + 1) % q.length]![0]! * a[1]!, 0)) / 2;
+    const b = m.stappen.flatMap((s) => s.beelden).find((x) => x.zin.sleutel === "beeld.hoeken")!;
+    const som = b.papier.reduce((n, p) => n + opp(p.punten.map((q) => [q[0], q[2]])), 0);
+    expect(som).toBeCloseTo(opp(u.contour.map((q) => [q.x, q.y])), 0);
+    expect(b.papier.length).toBeLessThan(35);
+    // V780: de maat begint op een hoek van een plaat
+    const van = b.maten[0]!.van;
+    expect(b.delen.some((d) => Math.abs(d.blok.max[0] - van[0]) < 1e-6 && Math.abs(d.blok.max[2] - van[2]) < 1e-6)).toBe(true);
+  });
+  it("V779: het binnenvel ligt boven de binnenstroken, en de kopwanden zijn in 'Klaar' met papier bekleed", () => {
+    const { m } = model("chitsu-B@standaard", false);
+    const b = m.stappen.flatMap((s) => s.beelden).find((x) => x.zin.sleutel === "beeld.velGlad")!;
+    const stroken = b.delen.filter((d) => /\.binnen:/.test(d.blok.id));
+    expect(stroken.length).toBeGreaterThan(0);
+    expect(Math.min(...b.papier.filter((p) => p.actie).flatMap((p) => p.punten.map((q) => q[1])))).toBeGreaterThan(Math.max(...stroken.map((d) => d.blok.max[1])));
+    const klaar = m.stappen.at(-1)!.beelden.at(-1)!;
+    const kop = klaar.delen.filter((d) => /^E\d-P2\.binnen:/.test(d.blok.id));
+    expect(kop.length).toBeGreaterThan(0);
+    for (const d of kop) expect(d.bekleed!.every((x) => x.materiaal.soort === "papier")).toBe(true);
   });
 });

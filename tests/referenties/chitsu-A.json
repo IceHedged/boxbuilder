@@ -484,13 +484,12 @@
      "soort": "lijmen",
      "zin": "Lijm de uiteinden van de band aan de binnenkant vast en druk aan.",
      "camera": {
-      "kijk": "boven-achter-links",
+      "kijk": "boven-voor-rechts",
       "vanBinnen": true
      },
      "delen": {
       "rest": ["P2", "S2", "P1", "P3", "P1-S1.buiten:P1", "P1-S1.buiten:S1", "S1-P2.buiten:S1", "S1-P2.buiten:P2", "P2-S2.buiten:P2", "P2-S2.buiten:S2", "S2-P3.buiten:S2", "S2-P3.buiten:P3", "P1-S1.binnen:P1", "P1-S1.binnen:S1", "S1-P2.binnen:S1", "S1-P2.binnen:P2", "P2-S2.binnen:P2", "P2-S2.binnen:S2", "S2-P3.binnen:S2", "S2-P3.binnen:P3", "lus1", "lus1a", "lus1b", "lus2", "lus2a", "lus2b"],
       "gastheer": ["S1"],
-      "geest": ["S1-P2.binnen:S1"],
       "actie": ["lus1a-eind", "lus1b-eind", "lus2a-eind", "lus2b-eind"]
      }
     },
@@ -621,7 +620,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "ac93a83b256925d7",
+  "hash": "efda2a47e82b0990",
   "stappen": 6,
   "beelden": 24,
   "fouten": []
