@@ -16,7 +16,7 @@ import { handleidingBlokken, LATER_GROEPEN, handleidingStappen, handleidingVlakk
 import { bakBlokken, inLagen, losseRompen } from "../modulair/romp-los";
 import { stelSamen, type Samengesteld } from "./rompen";
 import { standaardInstellingen, type Ontwerp } from "../ontwerp";
-import { eigenBlokken, kantelen, kantelMat, lidSleutel, naPlakken, omdraaien, onderdelenVan, openZijkant } from "../onderdelen";
+import { eigenBlokken, kantelen, kantelMat, lidSleutel, losDekselOpKop, naPlakken, omdraaien, onderdelenVan, openZijkant } from "../onderdelen";
 import { matPunt, omhulling, transformeer, vormVan, type Blok3D, type Vec3 } from "../ruimte";
 import { LINT } from "../bouwstenen/lint";
 import type { TemplateResultaat } from "../templates";
@@ -349,9 +349,14 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
     // omgedraaid (de klep na het lipje en de folie), dan niet opnieuw; een stap zonder eigen beeld "Draai om" (de folie
     // van een dek, na de bovenzijde) krijgt er een.
     const vorigeStap = stappen[stappen.indexOf(stap) - 1];
-    const alOm = !!vorigeStap?.aanzicht.omgedraaid && !!stap.onderdeel && vorigeStap.onderdeel === stap.onderdeel;
+    // (V989, RC1: een los deksel is op zijn kop gebouwd en ligt dus al met de open kant boven)
+    const deel = onderdelen.find((x) => x.id === stap.onderdeel);
+    const opKopGebouwd = !!deel && vorigeStap?.onderdeel === deel.id && vorigeStap.soort === "bouw" && losDekselOpKop(r, deel);
+    const alOm = opKopGebouwd || (!!vorigeStap?.aanzicht.omgedraaid && !!stap.onderdeel && vorigeStap.onderdeel === stap.onderdeel);
+    // (V989, SI1: de vulling komt op de buitenkant van F: het deksel ligt na het bouwen op zijn kop, eerst "Draai het deksel om")
+    const vullingOpDeksel = opKopGebouwd && stap.greep === "vulling" && !stap.aanzicht.omgedraaid;
     if (stap.aanzicht.omgedraaid && alOm && beelden.length > 1 && beelden[0]!.soort === "omdraaien" && beelden[0]!.zin.sleutel === "beeld.omdraaien") beelden = beelden.slice(1);
-    else if (stap.aanzicht.omgedraaid && !alOm && beelden[0] && beelden[0].soort !== "omdraaien") {
+    else if (((stap.aanzicht.omgedraaid && !alOm) || vullingOpDeksel) && beelden[0] && beelden[0].soort !== "omdraaien") {
       const eerste = beelden[0];
       const recht = omdraaien(eerste.delen.map((y) => y.vol ?? y.blok));
       const ys = recht;
@@ -369,6 +374,8 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
     }
     // OM1, J-1 (stap J, blinde lezer): in een omgedraaide stap ligt het deel omgedraaid in elk beeld na "Draai om": de
     // kubus toont B onder (ook in de beelden van het bekleden)
+    // (V989: ook bij het bouwen van een los deksel: het staat daar al op zijn kop)
+    if (stap.soort === "bouw" && deel && losDekselOpKop(r, deel)) for (const b of beelden) b.omgedraaid = true;
     if (stap.aanzicht.omgedraaid) {
       let om = alOm;
       for (const b of beelden) {

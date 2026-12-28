@@ -973,8 +973,15 @@ function vlakOnder(strook: Blok3D, plaat: Blok3D): number | undefined {
   return undefined;
 }
 
-/** BC20, BB15, BB16, BV5: een scharnierstrook wordt niet gelegd op een vlak dat al bekleed is. Eén melding per stap. */
-export function bc20(m: Beeldmodel, ctx: Pick<ControleContext, "staat"> & { r: Pick<TemplateResultaat, "linnenScharnieren"> }): string[] {
+/** BB15, N49 (V990; O-097-82): alleen bij de Vleugelkubus komt de strook op papier: op het buitenvel van de middenbak, en daar altijd. */
+const STROOK_OP_PAPIER: Readonly<Record<string, string>> = { d4: "middenbak.buiten" };
+
+/**
+ * BC20, BB15, BB16, BV5: een scharnierstrook wordt niet gelegd op een vlak dat al bekleed is. Eén melding per stap. Bij de D4 (V990) moet
+ * het buitenvel van de middenbak er juist al zitten: komt het pas na de strook, dan is dat ook een fout.
+ */
+export function bc20(m: Beeldmodel, ctx: Pick<ControleContext, "staat"> & { r: Pick<TemplateResultaat, "linnenScharnieren"> & Partial<Pick<TemplateResultaat, "template">> }): string[] {
+  const opPapier = STROOK_OP_PAPIER[ctx.r.template ?? ""];
   const uit = new Set<string>();
   for (const s of m.stappen) {
     const voor = ctx.staat[s.nummer - 1];
@@ -989,6 +996,12 @@ export function bc20(m: Beeldmodel, ctx: Pick<ControleContext, "staat"> & { r: P
           const plaat = b.delen.find((d) => d.blok.id === sch.platen[i])?.blok;
           const index = plaat ? vlakOnder(helft!, plaat) : undefined;
           const mat = plaat && index !== undefined ? voor.materiaal.get(`${plaat.id}#${index}`) : undefined;
+          if (opPapier && plaat && index !== undefined) {
+            // (heeft de middenbak geen buitenpapier, dan ligt de strook op het karton)
+            const komt = ctx.staat.at(-1)?.materiaal.get(`${plaat.id}#${index}`);
+            if (!mat && komt?.vlak === opPapier) uit.add(`stap ${s.nummer}: strook ${sch.id} ligt op ${plaat.id} vóór vlak ${opPapier} (stap ${komt.stap})`);
+            if (mat?.vlak === opPapier) return;
+          }
           if (mat) uit.add(`stap ${s.nummer}: strook ${sch.id} ligt op ${plaat!.id}, al bekleed in stap ${mat.stap} (vlak ${mat.vlak})`);
         });
       }

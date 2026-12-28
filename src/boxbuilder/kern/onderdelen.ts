@@ -598,6 +598,17 @@ export function bekleedRechtop(r: TemplateResultaat, x: Onderdeel, fase: number 
   return x.soort === "bak" && ondersteboven(eigenBlokken(r, x).filter((b) => b.materiaal === "karton" && !b.volgt));
 }
 
+/**
+ * V989 (0.9.7, na STOP 3; O-097-51; AZ3, BR1, H11.6): een los deksel (een plaat met wanden, niet aan de doos vast) wordt op zijn kop
+ * gebouwd (RC1) en zo ook buiten bekleed: de plaat ligt op het vel, de open kant boven, de wanden van het vel gaan omhoog.
+ */
+export function losDekselOpKop(r: TemplateResultaat, x: Onderdeel): boolean {
+  if (!herzien(r) || x.soort !== "deksel") return false;
+  const karton = eigenBlokken(r, x).filter((b) => b.materiaal === "karton" && !b.volgt);
+  const ids = new Set(karton.map((b) => b.id));
+  return !(r.scharnieren ?? []).some((s) => s.blokken.some((id) => ids.has(id))) && ondersteboven(karton);
+}
+
 /** AZ3: 180° om de lengteas (x), daarna weer op de tafel. */
 export function omdraaien(blokken: Blok3D[]): Blok3D[] {
   if (blokken.length === 0) return blokken;
@@ -737,6 +748,8 @@ function schotVlakkenPerOnderdeel(r: TemplateResultaat, onderdelen: Onderdeel[])
 
 /** H18.6, VH1 (0.9.7, stap C2; V752): de wanden staan als ring om een veelhoekige bodem (vijf of meer, met één letter); hun onderlinge hoeken zijn dan niet haaks. */
 export function ringOmVeelhoek(blokken: readonly Blok3D[]): boolean {
-  const staand = blokken.filter((b) => b.prisma?.as === 1);
-  return staand.some((a) => a.prisma!.punten.length >= 5 && staand.filter((b) => b !== a && b.code !== a.code && b.prisma!.punten.length === 4).length >= 5);
+  // (V989: een deksel op zijn kop houdt zijn eigen vorm met een matrix)
+  const vorm = (b: Blok3D) => b.prisma ?? b.vorm?.prisma;
+  const staand = blokken.filter((b) => vorm(b)?.as === 1);
+  return staand.some((a) => vorm(a)!.punten.length >= 5 && staand.filter((b) => b !== a && b.code !== a.code && vorm(b)!.punten.length === 4).length >= 5);
 }

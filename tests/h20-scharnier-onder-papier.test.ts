@@ -1,5 +1,5 @@
 // H20, N49 (plan 0.8.1, P1; besluit V4 en V16): bij D2, D3 en D4 komen de stroken van linnen op het kale karton, als de
-// skeletten klaar zijn, vóór het buiten bekleden van beide delen (BB15, BB16, BB8, BV5). Schotten, kraag en legplanken
+// skeletten klaar zijn, vóór het buiten bekleden van beide delen (BB15, BB16, BB8, BV5); V990: de middenbak van D4 is dan al buiten bekleed. Schotten, kraag en legplanken
 // komen daarna in de binnen beklede bak (N24, SC3, GV4 met de uitzondering van N49).
 import { describe, expect, it } from "vitest";
 import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
@@ -25,7 +25,7 @@ const GEVALLEN: [string, () => Ontwerp, string, string[], string[]][] = [
 ];
 
 describe("N49: scharnier onder het papier vóór de inzetten", () => {
-  it.each(GEVALLEN)("%s: skeletten → stroken → buiten → binnen → inzetten", (_naam, maak, scharnier, delen, inzetten) => {
+  it.each(GEVALLEN)("%s: skeletten → stroken → buiten → binnen → inzetten (V990: bij D4 de middenbak buiten vóór de stroken)", (_naam, maak, scharnier, delen, inzetten) => {
     const o = maak();
     const r = berekenTemplate(o);
     // (geen kring in de bouwvolgorde: handleidingStappen gooit niet)
@@ -36,7 +36,8 @@ describe("N49: scharnier onder het papier vóór de inzetten", () => {
     for (const d of delen) {
       expect(nr((s) => s.onderdeel === d && s.soort === "bouw"), `skelet ${d}`).toBeLessThan(strook);
       const buiten = nr((s) => s.onderdeel === d && s.fase === 3);
-      expect(buiten, `buiten ${d}`).toBeGreaterThan(strook);
+      if (d === "middenbak") expect(buiten, `buiten ${d}`).toBeLessThan(strook);
+      else expect(buiten, `buiten ${d}`).toBeGreaterThan(strook);
     }
     const binnen = nr((s) => s.onderdeel === delen[0] && s.fase === 6);
     for (const i of inzetten) expect(nr((s) => s.samenvoeging === i), i).toBeGreaterThan(Math.max(strook, binnen));

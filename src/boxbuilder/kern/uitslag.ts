@@ -595,8 +595,11 @@ export function bouwBinnenDeksel(maten: Maten, f: number): Uitslagdeel {
 }
 
 /**
- * H4: papier voor de kraag. D: plaat + 2 × 3 flap om de kopse kant, alleen in het uitstekende deel (u + t),
- * flaphoek 45°. E: zonder flap. Van boven naar beneden: buitenzijde (20, ≥ u + 5), bovenrand (t), binnenzijde.
+ * H4: papier voor de kraag. Van boven naar beneden: buitenzijde (20, ≥ u + 5), bovenrand (t), binnenzijde. E: een rechthoek.
+ * H4, H16.3 (V988; O-097-76): de korte wanden E staan tussen de lange wanden D. Daarom is het deel aan de binnenzijde van D zo breed
+ * als de kale ruimte tussen de E's (D − 2t); de sprong ligt op de tweede vouw. De bovenrand en de buitenzijde houden de lengte van D,
+ * en aan de buitenzijde zit aan elk eind een flap van 3 om de kopse kant van D (t), alleen in het uitstekende deel (u); flaphoek
+ * 45°. Papier E komt er daarna overheen.
  * H5: looprichting langs de hoogte van de kraag (y).
  */
 export function bouwKraagpapier(maten: Maten, naam: "D" | "E"): Uitslagdeel {
@@ -606,37 +609,23 @@ export function bouwKraagpapier(maten: Maten, naam: "D" | "E"): Uitslagdeel {
   const H = buiten + t + plaat.breedte;
   const flap = naam === "D" ? 3 : 0;
   const L = plaat.lengte;
-  const zone = Math.min(maten.uitsteekWerkelijk, plaat.breedte) + t; // H4: u + t
+  const zone = Math.min(maten.uitsteekWerkelijk, plaat.breedte, buiten); // H4: u
+  const in_ = naam === "D" ? t : 0; // V988: de E's staan tussen de D's
   const x0 = flap;
   const x1 = flap + L;
   const contour: Punt[] = [{ x: x0, y: 0 }, { x: x1, y: 0 }];
-  if (flap > 0) {
-    // H4: flaphoek 45° aan beide einden van de flap.
-    const f = Math.min(flap, zone / 2);
-    contour.push(
-      { x: x1, y: buiten },
-      { x: x1 + f, y: buiten + f },
-      { x: x1 + f, y: buiten + zone - f },
-      { x: x1, y: buiten + zone },
-    );
-  }
-  contour.push({ x: x1, y: H }, { x: x0, y: H });
-  if (flap > 0) {
-    const f = Math.min(flap, zone / 2);
-    contour.push(
-      { x: x0, y: buiten + zone },
-      { x: x0 - f, y: buiten + zone - f },
-      { x: x0 - f, y: buiten + f },
-      { x: x0, y: buiten },
-    );
-  }
+  // H4: flaphoek 45° aan beide einden van de flap.
+  const f = Math.min(flap, zone / 2);
+  if (flap > 0) contour.push({ x: x1, y: buiten - zone }, { x: x1 + f, y: buiten - zone + f }, { x: x1 + f, y: buiten - f }, { x: x1, y: buiten });
+  contour.push({ x: x1, y: buiten + t }, { x: x1 - in_, y: buiten + t }, { x: x1 - in_, y: H }, { x: x0 + in_, y: H }, { x: x0 + in_, y: buiten + t }, { x: x0, y: buiten + t });
+  if (flap > 0) contour.push({ x: x0, y: buiten }, { x: x0 - f, y: buiten - f }, { x: x0 - f, y: buiten - zone + f }, { x: x0, y: buiten - zone });
   // H6, R2: alleen de eerste vouw op de bovenrand van de kraag; de vouw t verder alleen in de uitslagweergave.
   const vouwlijnen: Lijn[] = [{ van: { x: x0, y: buiten }, naar: { x: x1, y: buiten } }];
-  const hulpvouwen: Lijn[] = [{ van: { x: x0, y: buiten + t }, naar: { x: x1, y: buiten + t } }];
+  const hulpvouwen: Lijn[] = [{ van: { x: x0 + in_, y: buiten + t }, naar: { x: x1 - in_, y: buiten + t } }];
   if (flap > 0) {
     vouwlijnen.push(
-      { van: { x: x0, y: buiten }, naar: { x: x0, y: buiten + zone } },
-      { van: { x: x1, y: buiten }, naar: { x: x1, y: buiten + zone } },
+      { van: { x: x0, y: buiten - zone }, naar: { x: x0, y: buiten } },
+      { van: { x: x1, y: buiten - zone }, naar: { x: x1, y: buiten } },
     );
   }
   return normaliseer({

@@ -8,7 +8,7 @@ import type { Bekledingsvlak } from "./bekleding/vlakken";
 import { vlakZonderBlok } from "./bekleding/velnaam";
 import { alleVlakken, toewijzing } from "./bekleding/toewijzing";
 import type { Ontwerp } from "./ontwerp";
-import { alleBlokken, bekleedRechtop, eigenBlokken, kantelen, naPlakken, omdraaien, onderdelenVan, openZijkant, opTafel, ringOmVeelhoek, vlakFase, type Onderdeel, type Samenvoeging } from "./onderdelen";
+import { alleBlokken, bekleedRechtop, eigenBlokken, kantelen, losDekselOpKop, naPlakken, omdraaien, onderdelenVan, openZijkant, opTafel, ringOmVeelhoek, vlakFase, type Onderdeel, type Samenvoeging } from "./onderdelen";
 import { omhulling, vlakAssen, type Blok3D, type Vec3 } from "./ruimte";
 import { herzien } from "./herzien";
 import { lusjeBlokken, sluitingBlokken } from "./sluiting3d";
@@ -1258,7 +1258,9 @@ function aanzichtVan(r: TemplateResultaat, stap: Omit<HStap, "aanzicht">, onderd
   // H27.27, BE4 (0.9.4): een plateau met een gat ligt omgedraaid voor de onderzijde (zoals het dek met een venster)
   // V431 (stap G, blinde lezer G-1): ook een bed; het vel van de onderkant kwam anders van onder, met een pijl omhoog
   const plateauOnder = !!x && !!r.modulair?.plateaus?.some((z) => z.id === x.id) && !!stap.vlak?.endsWith(".onderzijde");
-  const omgedraaid = klep || dekVenster || kraftOnder || plateauOnder || (!!x && stap.fase === 6 && (x.soort === "deksel" || x.soort === "dekselbak") && !klepAanDoos(r, x));
+  // V989 (O-097-51): een los deksel ligt bij het buiten bekleden met de plaat op het vel, de open kant boven
+  const dekselOpVel = !!x && stap.fase === 3 && stap.soort === "bekleed" && !stap.kraft && losDekselOpKop(r, x);
+  const omgedraaid = klep || dekVenster || kraftOnder || plateauOnder || dekselOpVel || (!!x && stap.fase === 6 && (x.soort === "deksel" || x.soort === "dekselbak") && !klepAanDoos(r, x));
   // V971 (0.9.7, stap H; H-20; H18.5): de middenklep van de D7 zit al met linnen aan de doos: zij staat open op de tafel, zoals bij de
   // trekker (V748). Omgedraaid lag zij onder de dichte doos en kon niemand bij haar binnenkant
   if (x && stap.fase === 6 && klepAanDoos(r, x)) for (const y of r.scharnieren ?? []) if (y.blokken.every((id) => x.blokken.includes(id))) stand[y.id] = openOpTafel(r, y.id);

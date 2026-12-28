@@ -27,13 +27,14 @@ describe("H4 kraagpapier", () => {
     expect([E.breedte, E.hoogte]).toEqual([66, 100.5]);
   });
 
-  it("D: flap van 3 alleen in het uitstekende deel (u + t), 45°", () => {
-    // buitenzijde 20, dan t = 2; uitsteek werkelijk 14,9 → zone 16,9 vanaf y = 20
+  it("D: flap van 3 aan de buitenzijde, alleen in het uitstekende deel (u), 45°; binnen D − 2t (V988)", () => {
+    // buitenzijde 20 (y = 0 is haar onderrand); uitsteek werkelijk 14,9 → de flap van y = 5,1 tot de eerste vouw op 20
     const flapPunten = D.contour.filter((p) => p.x < 3 - 1e-9);
-    expect(Math.min(...flapPunten.map((p) => p.y))).toBeCloseTo(23, 9);
-    expect(Math.max(...flapPunten.map((p) => p.y))).toBeCloseTo(20 + 16.9 - 3, 9);
-    // onder de wandlijn geen flap: vanaf y = 36,9 loopt de rand recht naar beneden op x = 3
-    expect(D.contour).toContainEqual({ x: 3, y: 100.5 });
+    expect(Math.min(...flapPunten.map((p) => p.y))).toBeCloseTo(5.1 + 3, 9);
+    expect(Math.max(...flapPunten.map((p) => p.y))).toBeCloseTo(20 - 3, 9);
+    // de binnenzijde (vanaf de tweede vouw, y = 22) ligt tussen de E's: 2 smaller aan elk eind
+    expect(D.contour).toContainEqual({ x: 5, y: 22 });
+    expect(D.contour).toContainEqual({ x: 5, y: 100.5 });
   });
 
   it("vouwlijn op de bovenrand van de kraag (20); H6, R2: de vouw op 20 + t alleen in de uitslagweergave", () => {

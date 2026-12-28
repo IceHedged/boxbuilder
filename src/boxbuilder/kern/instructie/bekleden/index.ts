@@ -196,7 +196,7 @@ function ringWandBij(y: Geplaatst, karton: Blok3D[]): Blok3D | undefined {
     return Math.hypot(m[0] - p[0] - f * d[0], m[2] - p[2] - f * d[1]);
   };
   const vlakAf = ([a, b]: readonly [Vec3, Vec3]) => Math.hypot(a[0] - b[0], a[2] - b[2]);
-  const staat = (z: Blok3D) => z.prisma?.as === 1 && z.prisma.punten.length === 4;
+  const staat = (z: Blok3D) => { const p = z.prisma ?? z.vorm?.prisma; return p?.as === 1 && p.punten.length === 4; }; // (V989: ook op zijn kop)
   return karton.filter(staat).map((z) => ({ z, a: af(z) })).sort((p, q) => p.a - q.a)[0]?.z;
 }
 
@@ -1328,7 +1328,10 @@ export function bekleden(c: ReceptContext): Beeld[] {
     const zonderOpening = v.type === "binnenlinnen" || v.type === "kraag" || v.type === "kast-binnen";
     // (V944: zonder opening blijft het vel op 70°: op 8° lag de omslag van de kraag vrijwel tegen het vel)
     const los = herzien(c.r) && !zonderOpening ? standK(-1, steil) : standK(-1);
-    const binnenStand = (k: number) => standK(k);
+    // V991 (O-097-66; BR6, BR7b): bij "Strijk vel … glad op de bodem" staan de losse wanden nog zoals het vel door de opening ging (8°);
+    // op 70° hingen zij over de bodem en kruisten hun randen. De 70° begint bij de lange wand
+    const opBodemSteil = (k: number) => k === 0 && herzien(c.r) && !zonderOpening;
+    const binnenStand = (k: number, bodem = false) => (bodem && opBodemSteil(k) ? standK(k, steil) : standK(k));
     // b. het skelet op het vel (liggend) of het vel tegen de eerste wand (staand)
     if (soort === "binnen") {
       // BR6: het vel losjes voorgevouwen boven de opening; de voorste wanden worden geest (camera.ts, KH5)
@@ -1581,10 +1584,10 @@ export function bekleden(c: ReceptContext): Beeld[] {
         if (op) zinR = zin("beeld.omslagBuitenWand", { code, plaat: op }, { rol: rolSleutel(hoofdRol) });
       }
       // V955 (0.9.7, stap H; H-7; H16.3, BR1): het kraagvel heeft geen lange of korte wand: wat over de bovenrand gaat, wat om de hoek
-      // gaat (de flap van 3) en het hoekje daarvan krijgen hun eigen zin
+      // gaat (de flap van 3; V988: aan de buitenzijde, na de omslag) krijgen hun eigen zin
       else if (herzien(c.r) && v.type === "kraag" && zinR.sleutel === "beeld.binnenWand") {
         const overRand = hier.some((y) => Math.abs(matRichting(y.gevouwen, [0, 1, 0])[1]) > 0.9);
-        zinR = hoofdRol === "flap" ? zin("beeld.kraagHoekje", {}, { rol: rolSleutel(hoofdRol) }) : overRand ? zin("beeld.kraagRand", { code }, { rol: rolSleutel(hoofdRol) }) : zin("beeld.kraagFlap", { code }, { rol: rolSleutel(hoofdRol) });
+        zinR = overRand ? zin("beeld.kraagRand", { code }, { rol: rolSleutel(hoofdRol) }) : zin("beeld.kraagFlap", { code }, { rol: rolSleutel(hoofdRol) });
       }
       const hoogte = (y: Geplaatst) => midden(y.paneel.punten.map((p) => matPunt(y.gevouwen, lokaal(p))))[1];
       // V717 (0.9.7, stap C1; O-096-53, F-2, V673; H2, B7, GP3): de strook om een bak of lade die als kruis vouwt, begint op
@@ -1752,7 +1755,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
       // het actiedeel, en het vouwsymbool staat op de rand. Alleen het strookje op de rand (2 mm) was oranje, en dat was niet te zien
       const overRand = b.zin.sleutel === "beeld.kraagRand" ? hier : [];
       const mee = new Set(overRand.length ? g0.filter((y) => overRand.some((o) => o.paneel.id === y.ouder) && (r.get(y.paneel.id) ?? 0) > k && breedteVan(y.paneel) > 20 && hoogteVan(y.paneel) > 5).map((y) => y.paneel.id) : []);
-      b.papier = [...klaarD(), ...papier(soort === "binnen" ? binnenStand(k) : stand(g0, r, k), { actie: (y) => (r.get(y.paneel.id) ?? 0) === k || mee.has(y.paneel.id), ...(tk !== undefined ? { tot: tk } : {}) })];
+      b.papier = [...klaarD(), ...papier(soort === "binnen" ? binnenStand(k, zinR.sleutel === "beeld.binnenBodem" && hoofdRol === "bodem") : stand(g0, r, k), { actie: (y) => (r.get(y.paneel.id) ?? 0) === k || mee.has(y.paneel.id), ...(tk !== undefined ? { tot: tk } : {}) })];
       // G-20, H25.2.3, HS15 (V933): "Knip de inkepingen en vouw …": het teken "snijden", zoals bij "Knip de hoeken af"
       if (herzien(c.r) && KNIP_ZINNEN.includes(b.zin.sleutel)) b.symbolen.push({ soort: "snijden" });
       if (strookMetLade) contourStrook(b, g0, u);
@@ -1783,6 +1786,12 @@ export function bekleden(c: ReceptContext): Beeld[] {
           const c0 = plus(m0, maal(n, 2));
           b.pijlen.push({ soort: "zigzag", van: plus(c0, maal(langs, -l4)), naar: plus(c0, maal(langs, l4)) });
         }
+      }
+      // V988 (O-097-76; H4, H16.3): de flap van 3 om de kopse kant van D is klein: een loep op het eind aan de kant van de kijker (links)
+      if (b.zin.sleutel === "beeld.kraagFlap") {
+        const eind = hier.map((y) => y.paneel.punten.map((p) => matPunt(y.gevouwen, lokaal(p)))).sort((p, q) => midden(p)[0] - midden(q)[0])[0]!;
+        b.loepPunten = eind;
+        b.loepMax = 5;
       }
       for (const y of overRand) for (const z of g0.filter((o) => mee.has(o.paneel.id) && o.ouder === y.paneel.id && y.scharnier)) {
         // (de vouwlijn is de rand waar het strookje over gaat; de boog volgt de omslag)

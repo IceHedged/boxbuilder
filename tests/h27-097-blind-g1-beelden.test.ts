@@ -41,7 +41,7 @@ describe("G-13, G-21 (V929, V934): de plaat waar het papier op komt, staat in he
     expect(op("bakkentoren@standaard", "5c")).toContain("op WK");
     expect(op("veelhoek@standaard", "3h")).toContain("op B1");
     expect(op("o4@standaard", "3b")).toContain("op RA");
-    expect(op("kraagdoos@standaard", "12b")).toContain("op F"); // (was D3 8c, "op DV": sinds V979 staat haar klep open en staat DV zelf in beeld)
+    expect(op("kraagdoos@standaard", "12a")).toContain("op F"); // (V989: was 12b; was D3 8c, "op DV": sinds V979 staat haar klep open en staat DV zelf in beeld)
   });
   it("een vel van onder: de plaat waar het op komt en de platen ernaast houden hun code (D3 8f)", () => {
     // (V979: was D3 8c, toen de klep dicht was: de codes van de platen achter het vel stonden er toen niet op)
@@ -239,7 +239,7 @@ describe("G-27 (V937): een boog op een kartonvel", () => {
 describe("G-29, G-32 (V938, V939): \"180°\" en \"drogen\"", () => {
   klaar("kraagdoos@standaard", "d2@standaard");
   it("G-29: 180° ligt naast het deksel, met een witte rand", () => {
-    const { svg, teksten: t } = getekend("kraagdoos@standaard", "12h"); // (V979: de Kubus draait niet meer om)
+    const { svg, teksten: t } = getekend("kraagdoos@standaard", "12g"); // (V989: was 12h; V979: de Kubus draait niet meer om)
     const hoek = t.find((x) => x.soort === "hoek")!;
     expect(hoek.op).toBeUndefined();
     expect(svg).toMatch(/data-witte-rand="1">180°/);

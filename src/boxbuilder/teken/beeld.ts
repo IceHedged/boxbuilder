@@ -667,6 +667,8 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
   // alleen een licht vlak: hun gestreepte randen liepen kriskras over de bodem
   const losWand = new Set(t.herzien && b.zin.sleutel === "beeld.binnenBodem" ? b.papier.filter((p) => p.geest && !p.vastOp && p.id.startsWith(`${b.zin.waarden?.code}:`)).map((p) => `papier:${p.id}`) : []);
   const bodemStuk = !!t.herzien && b.zin.sleutel === "beeld.binnenBodem";
+  // V991 (O-097-66): de losse wanden staan in dit beeld op 8° en dekten de contour van het bodemstuk af: zij komt na alle vlakken
+  const bodemContour: string[] = [];
   for (const [i, f] of frags.entries()) {
     const s = st.get(f.bron.id) ?? { kleur: KLEUR.karton, linnen: false, geest: false, actie: false, lijm: false };
     // N39, BT1 (V781): de contour van de actiekleur ligt om de lijm, niet om de hele wand
@@ -715,7 +717,8 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
       if (vouwen.length && !s.geest) uit.push(`<path d="${vouwen.join(" ")}" stroke="${tint(s.kleur, 0.55)}" stroke-width="0.15" stroke-dasharray="0.9 0.6" fill="none" data-vouw="1"/>`);
       // de witte rand met platte uiteinden: hij loopt niet over een aansluitend stuk contour heen (geen gaatjes)
       const actieLijn = (d: string) => uit.push(`<path d="${d}" stroke="#ffffff" stroke-width="1.2" fill="none" stroke-linecap="butt"/><path d="${d}" stroke="${t.actie}" stroke-width="0.6" fill="none" stroke-linecap="round" data-actie="1"/>`);
-      if (contour.length) actieLijn(contour.join(" "));
+      if (contour.length && bodemStuk && s.actie) bodemContour.push(contour.join(" "));
+      else if (contour.length) actieLijn(contour.join(" "));
       if (randen.length) {
         const d = randen.join(" ");
         if (omDeel) actieLijn(d);
@@ -737,6 +740,10 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
         else if (s.labelCode) teksten.push({ q, i, tekst: s.labelCode, kleur: "#3a3a3a", code: true, deel: f.bron.deel });
       }
     }
+  }
+  if (bodemContour.length) {
+    const d = bodemContour.join(" ");
+    uit.push(`<path d="${d}" stroke="#ffffff" stroke-width="1.2" fill="none" stroke-linecap="butt"/><path d="${d}" stroke="${t.actie}" stroke-width="0.6" fill="none" stroke-linecap="round" data-actie="1"/>`);
   }
   // N39, N40, BT1 (V781; 0.9.7, stap C2; O-094-14, G-14, D-5): de omtrek van elke lijmstrook in de actiekleur, na alle
   // vlakken. Waar een ander deel ervoor staat (de strook op de binnenkant van de wand bij de lezer), een streeplijn zoals een

@@ -129,8 +129,8 @@ describe("H-3 en H-4: de omslag ligt om de rand die je ziet (V953, V954)", () =>
 });
 
 describe("de kraag, de hoeken, de legplank, de kast (V955 … V959)", () => {
-  it("V955, V956, V957: Kraagdoos 5a, 5b, 8d … 8k", () => {
-    expect(zinnen("kraagdoos", /^kraag\.buiten/).filter((z) => z.startsWith("Vouw") && !z.includes("losjes"))).toEqual(["Vouw vel P3, P4 over de bovenrand en wrijf aan.", "Vouw de flap van vel P3, P4 om de hoek en wrijf aan.", "Vouw ook het hoekje over de rand en wrijf aan (vel P3, P4).", "Vouw vel P5, P6 over de bovenrand en wrijf aan."]);
+  it("V955, V956, V957: Kraagdoos 5a, 5b, 8d … 8j", () => {
+    expect(zinnen("kraagdoos", /^kraag\.buiten/).filter((z) => z.startsWith("Vouw") && !z.includes("losjes"))).toEqual(["Vouw vel P3, P4 over de bovenrand en wrijf aan.", "Vouw de flap van vel P3, P4 om de hoek en wrijf aan.", "Vouw vel P5, P6 over de bovenrand en wrijf aan."]);
     // (het vel van de binnenbodem is heel tot "Knip de hoeken af": één rechthoek)
     for (const nr of ["5a", "5b"]) expect(actiepapier(beeld("kraagdoos", nr)).map((p) => p.length)).toEqual([4]);
     // (wat al op de deur zit, blijft in beeld bij het volgende vel)
@@ -352,7 +352,7 @@ describe("Kubus en Kraagdoos (V979, V982)", () => {
     expect(uitleg("d7", /klepBinnenScharnier/)).toMatch(/^Open de klep\. /);
     expect(uitleg("d7", /^klep\.binnen/)).not.toContain("Open de klep");
   });
-  it.each(["8d", "8k"])("V982: Kraagdoos %s: de omslag die over de rand gaat, is het actiedeel, met een vouwsymbool op de rand", (nr) => {
+  it.each(["8d", "8j"])("V982: Kraagdoos %s: de omslag die over de rand gaat, is het actiedeel, met een vouwsymbool op de rand", (nr) => {
     const b = beeld("kraagdoos", nr);
     const maat = (p: Vec3[]) => Math.max(...[0, 1, 2].map((i) => Math.max(...p.map((q) => q[i]!)) - Math.min(...p.map((q) => q[i]!)))) > 40 && [0, 1, 2].filter((i) => Math.max(...p.map((q) => q[i]!)) - Math.min(...p.map((q) => q[i]!)) > 5).length;
     expect(actiepapier(b).some((p) => Number(maat(p)) >= 2)).toBe(true);

@@ -123,7 +123,7 @@ describe("HZ2: veelhoek (Veelhoekbak) herzien", () => {
     const o = analyseMatrix().find((x) => x.id === "veelhoek-kraag")!.maak();
     const kraag = maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model;
     const b = kraag.stappen.find((s) => s.id === "deksel.buiten:deksel.buiten")!.beelden;
-    expect(b.filter((x) => /^beeld\.strook(BeginWand|WandN)$/.test(x.zin.sleutel)).map((x) => x.zin.waarden!.n)).toEqual(["G4", "G3", "G2", "G1", "G8", "G7", "G6", "G5"]);
+    expect(b.filter((x) => /^beeld\.strook(BeginWand|WandN)$/.test(x.zin.sleutel)).map((x) => x.zin.waarden!.n)).toEqual(["G2", "G3", "G4", "G5", "G6", "G7", "G8", "G1"]); // (V989: op zijn kop loopt de strook andersom rond)
     expect(b.map((x) => x.zin.sleutel)).not.toContain("beeld.omslagLang");
   });
   it("TS3b (V751): noemt de zin B1–B8, dan heeft elke wand in het beeld zijn nummer", () => {

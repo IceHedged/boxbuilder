@@ -54,7 +54,7 @@ describe("V942 (G2-1): wat aan de doos vastzit, draait niet los van de doos om",
 });
 
 describe("V943 (G2-2, H16.3): de omslag van het kraagvel gaat buiten tegen de wand", () => {
-  it("Kraagdoos 8g en 8l: buiten, tegen wand D en tegen wand E", () => {
+  it("Kraagdoos 8e en 8k: buiten, tegen wand D en tegen wand E", () => {
     expect(met("kraagdoos", "beeld.omslagBuitenWand").map(nl)).toEqual(["Druk de omslag van vel P3, P4 buiten aan tegen wand D.", "Druk de omslag van vel P5, P6 buiten aan tegen wand E."]);
     expect(en(met("kraagdoos", "beeld.omslagBuitenWand")[0]!)).toBe("Press the turn-in of sheet P3, P4 outside against wall D.");
     for (const b of met("kraagdoos", "beeld.omslagBuitenWand")) {
@@ -68,8 +68,8 @@ describe("V943 (G2-2, H16.3): de omslag van het kraagvel gaat buiten tegen de wa
 });
 
 describe("V944 (L11-1, BR6 b, BR7b): een vel zonder opening houdt zijn vouw", () => {
-  it("Kraagdoos 8b en 8i: de omslag staat duidelijk schuin op het vel", () => {
-    for (const nr of ["8b", "8i"]) {
+  it("Kraagdoos 8b en 8h: de omslag staat duidelijk schuin op het vel", () => {
+    for (const nr of ["8b", "8h"]) {
       const vel = beeld("kraagdoos", nr).papier.filter((p) => p.actie).map((p) => p.punten);
       const normaal = (p: Vec3[]) => { const [u, v] = [p[1]!.map((x, i) => x - p[0]![i]!), p[2]!.map((x, i) => x - p[0]![i]!)] as [number[], number[]]; const n = [u[1]! * v[2]! - u[2]! * v[1]!, u[2]! * v[0]! - u[0]! * v[2]!, u[0]! * v[1]! - u[1]! * v[0]!]; const l = Math.hypot(...n); return n.map((x) => x / l); };
       const opp = (p: Vec3[]) => ver(p[0]!, p[1]!) * ver(p[1]!, p[2]!);
