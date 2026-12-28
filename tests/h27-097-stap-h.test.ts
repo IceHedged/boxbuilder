@@ -138,8 +138,8 @@ describe("de kraag, de hoeken, de legplank, de kast (V955 … V959)", () => {
     const codes = (b: Beeld) => new Set(b.papier.filter((p) => !p.actie).map((p) => p.id.split(":")[0]));
     expect(nl(beeld("d2", "10e"))).toMatch(/^Leg vel P25, P26 naast/);
     for (const c of ["P23", "P24"]) expect(codes(beeld("d2", "10e")).has(c), c).toBe(true); // (naast het vel)
-    expect(nl(beeld("d6", "3d"))).toMatch(/^Leg vel P3–P6 plat/);
-    expect(codes(beeld("d6", "3d")).has("P1")).toBe(true); // (op het vel)
+    expect(nl(beeld("d6", "3e"))).toMatch(/^Leg vel P3–P6 plat/);
+    expect(codes(beeld("d6", "3e")).has("P1")).toBe(true); // (op het vel)
   });
   it("V957: Chitsu B 2c: ook de vier hoekvakken gaan eraf", () => {
     expect(nl(beeld("chitsu-B", "2c"))).toBe("Knip de vier hoekvakken weg; de hoeken onder 45°, 3,5 mm van de plaat.");
@@ -299,15 +299,15 @@ describe("D6 en D7 (V969 … V971)", () => {
     expect(z[0]).toMatch(/^Leg vel P1, P2 plat/);
     expect(z.at(-1)).toBe("Leg de romp op de achterkant: de open voorkant boven.");
     // (het droogteken staat bij het laatste plakwerk, niet bij het kantelen; H20.9)
-    expect(["3f", "3g"].map((nr) => beeld("d6", nr).symbolen.some((x) => x.soort === "drogen"))).toEqual([true, false]);
+    expect(["3g", "3h"].map((nr) => beeld("d6", nr).symbolen.some((x) => x.soort === "drogen"))).toEqual([true, false]);
   });
   it("V969: 4d: wand A ervoor is laag afgesneden; het vel erachter is te zien", () => {
     const a = beeld("d6", "4d").delen.find((d) => d.blok.code === "A")!;
     expect(a.vol).toBeDefined();
     expect(a.blok.max[1] - a.blok.min[1]).toBeLessThan(0.2 * (a.vol!.max[1] - a.vol!.min[1]));
   });
-  it("V970, V981: 3g toont het papier van alle zes vellen: de top, de bodem en de vier halve wanden", () => {
-    const b = beeld("d6", "3g");
+  it("V970, V981: 3h toont het papier van alle zes vellen: de top, de bodem en de vier halve wanden", () => {
+    const b = beeld("d6", "3h");
     const top = (code: string) => karton(b).filter((z) => z.code === code);
     const opVlak = (z: Blok3D) => [0, 1, 2].some((i) => [z.min[i]!, z.max[i]!].some((v) => b.papier.some((p) => !p.geest && p.punten.every((q) => Math.abs(q[i]! - v) < 0.05) && [0, 1, 2].filter((j) => j !== i).every((j) => Math.min(...p.punten.map((q) => q[j]!)) < z.min[j]! + 1 && Math.max(...p.punten.map((q) => q[j]!)) > z.max[j]! - 1))));
     expect(["A", "T", "HW"].map((c) => top(c).length)).toEqual([1, 1, 4]);

@@ -90,7 +90,7 @@ describe("V996: de zinnen en de beelden van de Molenwiek", () => {
     expect(fouten).toEqual([]);
     const stap = model.stappen.find((s) => s.id === "romp.buiten:koker.buiten")!;
     const zinnen = stap.beelden.map((b) => zinTekst(tk, b.zin));
-    expect(zinnen.slice(2, 4)).toEqual(["Vouw de omslag bij HW omhoog en druk hem buiten aan tegen HW (vel P1, P2).", "Vouw de omslag in elke opening naar binnen en wrijf aan (vel P1, P2)."]);
+    expect(zinnen.slice(2, 4)).toEqual(["Vouw de omslag bij HW omhoog, buiten tegen de wand aan (vel P1, P2).", "Vouw de omslag in elke opening naar binnen en wrijf aan (vel P1, P2)."]);
     const om = (i: number) => stap.beelden[i]!.papier.filter((p) => p.actie && p.rol === "omslag").map((p) => p.punten);
     // buiten tegen HW: het vlak staat rechtop, tot 15 hoog, op de buitenkant van de romp (84)
     const staand = om(2).filter((p) => Math.max(...p.map((q) => q[1])) - Math.min(...p.map((q) => q[1])) > 14);
@@ -102,6 +102,9 @@ describe("V996: de zinnen en de beelden van de Molenwiek", () => {
       expect(Math.max(...p.map((q) => q[1])) - Math.min(...p.map((q) => q[1]))).toBeLessThan(0.1);
       expect(Math.max(...p.flatMap((q) => [Math.abs(q[0]), Math.abs(q[2])]))).toBeLessThan(84.5);
     }
+  });
+  it("BC22: elke zin heeft ten hoogste 15 woorden, ook in het Engels", () => {
+    for (const t of [tk, teksten("en")]) for (const b of model.stappen.flatMap((s) => s.beelden)) if (/^beeld\.omslag(TegenWand|InOpening)$/.test(b.zin.sleutel)) expect(zinTekst(t, b.zin).split(/\s+/).length).toBeLessThanOrEqual(15);
   });
   it("Let op noemt de knip met haar maat, en de schaar staat bij Nodig", () => {
     const nodig = model.stappen.find((s) => s.id === "romp.buiten:koker.buiten")!.nodig!;
