@@ -1,4 +1,4 @@
-// Ronde 0.9.6 (versie 0.9.7), stap H, na STOP 3, pakket B: de antwoorden 5, 6, 7, 8, 11 en 15 (V996–V1001): de knippen en de inkepingen van
+// Ronde 0.9.6 (versie 0.9.7), stap H, na STOP 3, pakket B: de antwoorden 5, 6, 7, 8, 11 en 15 (V993–V998): de knippen en de inkepingen van
 // de Molenwiek, een vel per dekseltje, het verstek in het vel van de bak van de Kubus, het aantal mallen voor de legplanken en de
 // codes MK1.1 en MK1.2.
 import { beforeAll, describe, expect, it } from "vitest";
@@ -39,7 +39,7 @@ const vellen = (o: Ontwerp) => berekenPapier(o, berekenTemplate(o)).flatMap((v) 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const lang = (l: Lijn) => Math.hypot(l.van.x - l.naar.x, l.van.y - l.naar.y);
 
-describe("V996 (vraag 5; O-097-83; H18.4): Molenwiek P1 en P2: een knip bij elke overgang", () => {
+describe("V993 (vraag 5; O-097-83; H18.4): Molenwiek P1 en P2: een knip bij elke overgang", () => {
   const vel = (o: Ontwerp) => vellen(o).filter((d) => d.naam.startsWith("bodem en top"));
   const recht = (o: Ontwerp, i: number) => vel(o)[i]!.uitslag!.sneden!.filter((s) => s.van.x === s.naar.x || s.van.y === s.naar.y);
 
@@ -82,7 +82,7 @@ describe("V996 (vraag 5; O-097-83; H18.4): Molenwiek P1 en P2: een knip bij elke
   });
 });
 
-describe("V996: de zinnen en de beelden van de Molenwiek", () => {
+describe("V993: de zinnen en de beelden van de Molenwiek", () => {
   let model: Beeldmodel;
   let fouten: string[];
   const o = nieuwOntwerpVan("d6", "nl");
@@ -121,7 +121,7 @@ describe("V996: de zinnen en de beelden van de Molenwiek", () => {
   });
 });
 
-describe("V997 (vraag 6; O-097-77; M6): de inkepingen van KS1 en KS2", () => {
+describe("V994 (vraag 6; O-097-77; M6): de inkepingen van KS1 en KS2", () => {
   const o = nieuwOntwerpVan("d6", "nl");
   const lijst = effectieveStuklijst(o, berekenTemplate(o));
   it("op het kartonvel: een snijlijn van 2,3 × 24,5 op 82,85; KS1 van boven, KS2 van onder", () => {
@@ -143,7 +143,7 @@ describe("V997 (vraag 6; O-097-77; M6): de inkepingen van KS1 en KS2", () => {
   });
 });
 
-describe("V998 (vraag 8; O-097-57; BK4): het vel van de bak van de Kubus", () => {
+describe("V995 (vraag 8; O-097-57; BK4): het vel van de bak van de Kubus", () => {
   it.each([[{}, undefined], [{ scharnier: 1 }, undefined], [{ L: 150, W: 150, H: 150 }, 3]] as const)("%j, karton %s: hetzelfde verstek als de klep; de velmaat blijft", (maat, t) => {
     const o = met(nieuwOntwerpVan("d3", "nl"), maat, t);
     const wand = vellen(o).filter((d) => d.laag === "bak.buiten" && d.naam.startsWith("voorwand"));
@@ -161,7 +161,7 @@ describe("V998 (vraag 8; O-097-57; BK4): het vel van de bak van de Kubus", () =>
   });
 });
 
-describe("V999 (vraag 7; O-097-62): elk dekseltje zijn eigen vellen", () => {
+describe("V996 (vraag 7; O-097-62): elk dekseltje zijn eigen vellen", () => {
   const o = kaart("modulair-theedoos");
   const ds = (x: Ontwerp) => vellen(x).filter((d) => d.laag.startsWith("dekseltje"));
   it("de Theedoos: zes vellen, elk met zijn eigen dekseltje", () => {
@@ -182,7 +182,7 @@ describe("V999 (vraag 7; O-097-62): elk dekseltje zijn eigen vellen", () => {
   });
 });
 
-describe("V1000 (vraag 11; O-097-85; GV3): de mallen voor de legplanken", () => {
+describe("V997 (vraag 11; O-097-85; GV3): de mallen voor de legplanken", () => {
   it.each(["o5", "d2"] as const)("%s: het aantal lades min één, uit een extra stuk karton; de hoogte blijft 42", (template) => {
     const h = berekenTemplate(nieuwOntwerpVan(template, "nl")).hulpmiddelen!.filter((x) => x.code === "mal");
     expect(h).toEqual([{ code: "mal", lengte: 158, breedte: 42, aantal: 2, extra: true }]);
@@ -202,7 +202,7 @@ describe("V1000 (vraag 11; O-097-85; GV3): de mallen voor de legplanken", () => 
   });
 });
 
-describe("V1001 (vraag 15; O-097-61; SC4): MK1.1 en MK1.2", () => {
+describe("V998 (vraag 15; O-097-61; SC4): MK1.1 en MK1.2", () => {
   const vak = (n: number) => Array.from({ length: n }, () => ({ aandeel: 1 }));
   const VR = { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: vak(3) }, { aandeel: 2, vakken: vak(2) }] };
   const een = (n: number) => ({ richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: vak(n) }] });
@@ -259,7 +259,7 @@ describe("V1001 (vraag 15; O-097-61; SC4): MK1.1 en MK1.2", () => {
   });
 });
 
-describe("V1001: de zinnen en de beelden", () => {
+describe("V998: de zinnen en de beelden", () => {
   let model: Beeldmodel;
   let fouten: string[];
   beforeAll(() => {

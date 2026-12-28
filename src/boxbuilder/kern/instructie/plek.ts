@@ -1,4 +1,4 @@
-// V1009 (0.9.7, STOP 3, antwoord 14; O-097-87, H-39; H6, R2, H2.1): waar een vel op de plaat komt. Op een vel staan geen merktekens, alleen
+// V1003 (0.9.7, STOP 3, antwoord 14; O-097-87, H-39; H6, R2, H2.1): waar een vel op de plaat komt. Op een vel staan geen merktekens, alleen
 // vouwlijnen: de plaat ligt tussen de vouwlijnen. Heeft het vel er maar één, dan ligt die op de rand van de plaat. Heeft het er geen (een
 // spiegel, een losse bodem), dan zegt de zin hoe ver het vel van de rand blijft: tot de rand van de plaat, of tot de plaat die erop staat.
 // Geen DOM.

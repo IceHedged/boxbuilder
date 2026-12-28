@@ -669,7 +669,7 @@ interface PlaatMetGaten {
   /** H27.27, VV5: een vrij gat heeft ook zijn omtrek (VV2, in de assen van de plaat). */
   gaten?: { x: number; y: number; l: number; b: number; omtrek?: [number, number][]; vorm?: Vorm }[];
   uitsparingen?: { x: number; y: number; l: number; b: number }[];
-  /** V997 (H18.4, M6): de halve inkepingen per exemplaar. */
+  /** V994 (H18.4, M6): de halve inkepingen per exemplaar. */
   sleuven?: Record<string, { x: number; y: number; l: number; b: number; omtrek?: [number, number][]; vorm?: Vorm }[]>;
 }
 
@@ -697,7 +697,7 @@ export function gatenOpVel(a: Aftekening, stuklijst: { karton: PlaatMetGaten[]; 
     for (const d of a.delen.filter((x) => labels.includes(x.label))) {
       const T = (u: number, v: number): Punt =>
         d.draai === 90 ? { x: d.x + B - v, y: d.y + u } : d.draai === 180 ? { x: d.x + L - u, y: d.y + B - v } : d.draai === 270 ? { x: d.x + v, y: d.y + L - u } : { x: d.x + u, y: d.y + v };
-      // V997: de sleuf van dit exemplaar is een snijlijn, zoals een gat
+      // V994: de sleuf van dit exemplaar is een snijlijn, zoals een gat
       for (const { g, soort } of [...lijst, ...(p.sleuven?.[d.label] ?? []).map((g) => ({ g, soort: "gat" as const }))]) {
         const vm = V(g.y + g.b / 2);
         const um = g.x + g.l / 2;
@@ -725,7 +725,7 @@ export function gatenOpVel(a: Aftekening, stuklijst: { karton: PlaatMetGaten[]; 
 }
 
 /**
- * V996 (0.9.7, stap H; H18.4, OP5): de knippen in de omslag van een vel (de Molenwiek: bij elke overgang van HW naar een opening), met de
+ * V993 (0.9.7, stap H; H18.4, OP5): de knippen in de omslag van een vel (de Molenwiek: bij elke overgang van HW naar een opening), met de
  * maat van de hoek aan de kant van HW (het langste stuk van de vouwlijn) tot de knip, op een maatlijn in de omslag.
  */
 export function knippenOpVel(a: Aftekening): GatOpVel[] {

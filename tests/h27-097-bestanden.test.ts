@@ -81,7 +81,7 @@ describe("OZ2 (plan 0.9.7, stap A): de stuklijst en de maten van elk bestand van
   // O-096-50 (stap C1; antwoord 1a; V662, V679): het enige verschil met 0.9.6 dat akkoord is voor deze bestanden: het binnenvel
   // van een lage lade met een lusje (O5) is 11 langer aan één kant. De voor-stand (0.9.6) blijft staan; de test telt de 11 erbij
   // op precies die vellen en eist dat al het andere gelijk is
-  // V1000 (0.9.7, stap H; STOP 3, vraag 11; O-097-85): de mal voor de legplanken van O5 staat er twee keer (3 lades), uit een extra stuk karton
+  // V997 (0.9.7, stap H; STOP 3, vraag 11; O-097-85): de mal voor de legplanken van O5 staat er twee keer (3 lades), uit een extra stuk karton
   type Deel = { laag: string; naam: string; h: number };
   const metAkkoord = (lijst: ReturnType<typeof uitvoer>["stuklijst"], template: string): typeof lijst =>
     template !== "o5" ? lijst : ({ ...lijst, hulpmiddelen: (lijst.hulpmiddelen as unknown as { code: string }[]).map((h) => (h.code === "mal" ? { ...h, aantal: 2, extra: true } : h)), papier: (lijst.papier as unknown as { delen: Deel[] }[]).map((x) => ({ ...x, delen: x.delen.map((d) => (d.laag === "lade.binnen" ? { ...d, h: d.h + 11 } : d)) })) } as unknown as typeof lijst);
@@ -92,7 +92,7 @@ describe("OZ2 (plan 0.9.7, stap A): de stuklijst en de maten van elk bestand van
       expect(nu.buitenmaat).toEqual(was.buitenmaat);
       expect(nu.afgeleid).toEqual(was.afgeleid);
       expect(nu.stuklijst).toEqual(metAkkoord(was.stuklijst, g.o.template));
-      // (het karton, het linnen, het band en de sluiting: zonder uitzondering gelijk; de hulpmiddelen op de mal van O5 na, V1000)
+      // (het karton, het linnen, het band en de sluiting: zonder uitzondering gelijk; de hulpmiddelen op de mal van O5 na, V997)
       for (const k of ["karton", "vrij", "linnen", "scharnieren", "band", "hulpmiddelen", "sluiting"] as const) expect(nu.stuklijst[k], k).toEqual((k === "hulpmiddelen" ? metAkkoord(was.stuklijst, g.o.template) : was.stuklijst)[k]);
     });
   }

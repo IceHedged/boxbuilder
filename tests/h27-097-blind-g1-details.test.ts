@@ -129,7 +129,7 @@ describe("V927 (G-10, BB15, KH3): een strook op twee haakse platen", () => {
       const zicht = vlakken.filter((n) => naarLezer(b, n)).length;
       expect(b.maten.map((m) => m.waarde)).toEqual(Array.from({ length: Math.min(2, zicht) }, () => 10));
       for (const m of b.maten) expect(ver(m.van, m.naar)).toBeCloseTo(10, 1);
-      // (V1008: het getal bij de binnenstrook is 9: zij gaat ook over de rand van een plaat)
+      // (V1002: het getal bij de binnenstrook is 9: zij gaat ook over de rand van een plaat)
       expect(b.maten.map((m) => m.getoond)).toEqual(b.maten.map(() => (b.zin.sleutel === "beeld.strookBinnenSmal" ? 9 : undefined)));
       const buiten = b.zin.sleutel !== "beeld.strookBinnenSmal";
       // binnen en buiten bij D2: beide platen te zien; buiten bij D4 ligt de tweede plaat onder

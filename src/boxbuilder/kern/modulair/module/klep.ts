@@ -350,7 +350,7 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
     if (ks0 && ksCode) uit.karton.push({ ...plaat(ksCode, ks0.lengte, ks0.hoogte, "in"), exact: { lengte: ks0.vrij, breedte: ks0.hoogte }, aantal: n, ...(ks0.dikte !== undefined ? { dikte: ks0.dikte } : {}) });
     // DK9, KP6: aan beide zijden bekleed (vrij-plaat, BK3): de bovenzijde met een omslag van 15; de onderzijde een spiegel
     // 2 binnen de rand, ná het linnen en het lipje (fase binnen)
-    // V999 (0.9.7, stap H; STOP 3, vraag 7; O-097-62): elk dekseltje zijn eigen vel boven en onder (zoals de armen, V602), niet één vel
+    // V996 (0.9.7, stap H; STOP 3, vraag 7; O-097-62): elk dekseltje zijn eigen vel boven en onder (zoals de armen, V602), niet één vel
     // voor drie gelijke dekseltjes
     const perDekseltje = id.startsWith("dekseltje") && n > 1 ? { aantal: n, doel: plaatIds.map((b) => [b]) } : {};
     uit.bekleding.push(

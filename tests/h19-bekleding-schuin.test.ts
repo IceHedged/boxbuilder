@@ -85,7 +85,7 @@ describe("H18.2: D3 bak voorwand (BK4)", () => {
   it("vierhoek met de schuine bovenrand; omslag o rondom; inkeping op elke hoek", () => {
     const u = deel("d3", "bak.buiten", "voorwand");
     expect(u.vouwlijnen.length).toBeGreaterThanOrEqual(4);
-    // (V998: op de deellijn een verstek; de twee onderhoeken houden hun inkeping)
+    // (V995: op de deellijn een verstek; de twee onderhoeken houden hun inkeping)
     expect(u.sneden).toHaveLength(2);
     expect(u.verstek).toBe(true);
     expect(tekenUitslag(u, "D3 bak voorwand")).toMatchSnapshot();

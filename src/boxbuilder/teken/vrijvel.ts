@@ -171,7 +171,7 @@ export function plaatsOpeningen(v: VrijVel): OpeningLabel[] {
   // de maat l × b in de opening zelf, als hij daar vrij ligt
   const teDoen: { k: GatOpVel; tekst: string; omtrek: Punt[] }[] = [];
   for (const k of v.openingen.gaten) {
-    // V996: een knip heeft alleen haar maatlijn, geen l × b
+    // V993: een knip heeft alleen haar maatlijn, geen l × b
     if (k.soort === "knip") continue;
     const tekst = openingMaat(k, v.getal);
     const omtrek = k.omtrek.map(v.P);

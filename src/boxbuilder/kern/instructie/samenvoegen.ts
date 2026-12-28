@@ -41,7 +41,7 @@ export function schotFlappen(c: ReceptContext, blokken: Blok3D[]): BeeldPapier[]
       // Pennenbak is hoger dan lang en stond zonder flappen in het beeld, terwijl zijn vel ze heeft)
       if (!s || s.lengte < Math.max(dx, dz) + 2 * SCHOT_FLAP - 1) continue;
       // V885 (0.9.7, stap F): aan het eind bij de opening van een lade heeft het vel van een steun geen flap
-      // V1005 (0.9.7, STOP 3): en het vel van een schot geen flap aan de kant van de lade (een schot met een gat: het id van het hele schot)
+      // V999 (0.9.7, STOP 3): en het vel van een schot geen flap aan de kant van de lade (een schot met een gat: het id van het hele schot)
       const heelId = (id: string | undefined) => c.r.blokken.find((z) => z.id === id)?.stuk ?? id;
       const plaats = s.exemplaren?.find((x) => v.blokken[x.zijde]?.id === b.id || heelId(v.blokken[x.zijde]?.id) === b.id);
       const zonder = plaats?.zonder;

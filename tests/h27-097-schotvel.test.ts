@@ -1,4 +1,4 @@
-// Ronde 0.9.6 (versie 0.9.7), na STOP 3, pakket C: de antwoorden 9, 10, 13, 14 en 16 (V1005–V1012; O-097-58, -79, -84, -87, -63).
+// Ronde 0.9.6 (versie 0.9.7), na STOP 3, pakket C: de antwoorden 9, 10, 13, 14 en 16 (V999–V1006; O-097-58, -79, -84, -87, -63).
 // H11.2, SC4, SC6, MR2, KP4, MG23, BB8, BB15, BB16, H6, H2.1.
 import { beforeAll, describe, expect, it } from "vitest";
 import nlJson from "../src/i18n/nl.json";
@@ -65,7 +65,7 @@ const draai = ({ as, plaatsen }: { as: 0 | 2; plaatsen: string[] }): number => {
   return e * k * (as === 0 ? 1 : -1);
 };
 
-describe("V1005 (antwoord 9; O-097-58; H11.2): een schot naast een lade", () => {
+describe("V999 (antwoord 9; O-097-58; H11.2): een schot naast een lade", () => {
   it("Doos met eigen dikten: het vel van SK blijft 165,5 × 199; één flap van 8 minder, en geen strookje meer", () => {
     const [d] = vel(geval(MATERIAAL), /^SK$/);
     expect([d!.b, d!.h]).toEqual([165.5, 199]);
@@ -125,7 +125,7 @@ describe("V1005 (antwoord 9; O-097-58; H11.2): een schot naast een lade", () => 
   });
 });
 
-describe("V1006 (antwoord 10; O-097-79; H11.2, SC6): het strookje van 8 × t is uitgesneden", () => {
+describe("V1000 (antwoord 10; O-097-79; H11.2, SC6): het strookje van 8 × t is uitgesneden", () => {
   it("het vel: de buitenmaat blijft, aan elk eind een uitsnede van 8 × t op de bovenrand, en geen vouwlijn erdoor", () => {
     const u = schotpapier("buiten", 116, 82, 2);
     expect([u.breedte, u.hoogte, opp(u.contour)]).toEqual([116, 82, 116 * 82 - 2 * 8 * 2]);
@@ -163,7 +163,7 @@ describe("V1006 (antwoord 10; O-097-79; H11.2, SC6): het strookje van 8 × t is 
   });
 });
 
-describe("V1007 (antwoord 10; MG23, KP4): het magneetvlak en de scharniersteun", () => {
+describe("V1001 (antwoord 10; MG23, KP4): het magneetvlak en de scharniersteun", () => {
   it("het magneetvlak heeft boven geen flap: de hoeken van die helft zijn uitgesneden, de maat blijft", () => {
     const g = geval(THEEDOOS);
     const l = vel(g, /^MV/);
@@ -187,7 +187,7 @@ describe("V1007 (antwoord 10; MG23, KP4): het magneetvlak en de scharniersteun",
   });
 });
 
-describe("V1008 (antwoord 13; O-097-84; BB8, BB15, BB16): de binnenstrook van 20", () => {
+describe("V1002 (antwoord 13; O-097-84; BB8, BB15, BB16): de binnenstrook van 20", () => {
   it("op elke plaat blijft (20 − t) / 2 over; bij de ladetoren 8,3", () => {
     expect([opElkePlaat(1.5), opElkePlaat(2), opElkePlaat(3), opElkePlaat(4), opElkePlaat(2, true)]).toEqual([9, 9, 9, 8, 8]);
   });
@@ -207,7 +207,7 @@ describe("V1008 (antwoord 13; O-097-84; BB8, BB15, BB16): de binnenstrook van 20
   });
 });
 
-describe("V1009 (antwoord 14; O-097-87; H6, H2.1): waar een vel komt", () => {
+describe("V1003 (antwoord 14; O-097-87; H6, H2.1): waar een vel komt", () => {
   it("geen tekst noemt nog een merkteken", () => {
     expect(Object.entries(nlJson).filter(([, v]) => /merkteken/.test(v))).toEqual([]);
     expect(Object.entries(enJson).filter(([, v]) => /on the marks/.test(v))).toEqual([]);
@@ -234,7 +234,7 @@ describe("V1009 (antwoord 14; O-097-87; H6, H2.1): waar een vel komt", () => {
   });
 });
 
-describe("V1010 (antwoord 16; O-097-63; HS7): de Engelse namen van vellen", () => {
+describe("V1004 (antwoord 16; O-097-63; HS7): de Engelse namen van vellen", () => {
   // (een code van een plaat, "DZL" of "SK2", is geen woord)
   const woorden = (s: string) => s.split(/[^A-Za-z0-9]+/).filter((w) => !/^[A-Z]+\d*([A-Z]\d*)?[a-z]?$/.test(w)).map((w) => w.toLowerCase()).filter((w) => w.length > 2);
   // elke naam van een vel en een vlak: alle 41 kaarten (de delen van een inzet heten naar hun onderdeel)

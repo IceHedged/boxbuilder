@@ -72,7 +72,7 @@ describe("V884: het verstek in het vel van de klep van de Kubus", () => {
       expect(p.y).toBeLessThanOrEqual(d.h + 0.001);
     }
   });
-  it("V998 (STOP 3, vraag 8; O-097-57): het vel van de bak (P1, P2) heeft hetzelfde verstek; de velmaat blijft", () => {
+  it("V995 (STOP 3, vraag 8; O-097-57): het vel van de bak (P1, P2) heeft hetzelfde verstek; de velmaat blijft", () => {
     const [p1] = wanden(met({}), "bak.buiten");
     expect(p1!.uitslag!.sneden).toHaveLength(2);
     expect(p1!.uitslag!.verstek).toBe(true);

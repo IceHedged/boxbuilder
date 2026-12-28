@@ -13,7 +13,7 @@ import { maakBeeldmodel } from "./helpers/eens";
 const KAARTEN = referentieKaarten();
 const kaart = (naam: string) => KAARTEN.find((k) => k.naam === naam)!.o;
 const vellen = (o: Ontwerp) => berekenPapier(o, berekenTemplate(o)).flatMap((v) => v.keuzes.flatMap((k) => k.optie.delen)).filter((d) => /^(ST|RI)\d/.test(d.naam));
-const steunen = (o: Ontwerp) => vellen(o).map((d) => [d.naam, d.b, d.h, new Set(d.uitslag!.vouwlijnen.filter((l) => l.van.x === l.naar.x).map((l) => l.van.x)).size /* (V1006: elke flap heeft zijn eigen stuk vouwlijn) */, !!d.uitslag!.zonderFlap] as const);
+const steunen = (o: Ontwerp) => vellen(o).map((d) => [d.naam, d.b, d.h, new Set(d.uitslag!.vouwlijnen.filter((l) => l.van.x === l.naar.x).map((l) => l.van.x)).size /* (V1000: elke flap heeft zijn eigen stuk vouwlijn) */, !!d.uitslag!.zonderFlap] as const);
 
 describe("V885: de flap van een steun bij de opening van een lade vervalt", () => {
   it("Sieradendoos: het vel van de steunen haaks op de voorwand is 175,5 → 167,5 lang met één flap", () => {

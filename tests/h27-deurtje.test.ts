@@ -433,7 +433,7 @@ describe("DT5: de aanslag aan de binnenkant van de wand, langs de vrije rand", (
     expect(liggend.max[1] - liggend.min[1]).toBeCloseTo(2, 3);
     expect(liggend.min[1]).toBeCloseTo(8, 3);
   });
-  it("V102, blinde lezer J: de zin zegt rechtop of til het op (V1006: bij elk deel dezelfde zin)", () => {
+  it("V102, blinde lezer J: de zin zegt rechtop of til het op (V1000: bij elk deel dezelfde zin)", () => {
     const zin = (m: ReturnType<typeof modelLuikjes>) => m.stappen.find((s) => s.id.startsWith("aanslag."))!.beelden.at(-1)!.zin.sleutel;
     expect(zin(modelLuikjes())).toBe("beeld.schotFlappen");
     expect(zin(modelDeksel())).toBe("beeld.schotFlappenPlat");

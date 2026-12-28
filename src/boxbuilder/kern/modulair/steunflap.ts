@@ -1,7 +1,7 @@
 // H11.2, H27 MR2, V885 (0.9.7, stap F; STOP 2, vraag 6; PH-095-5): de flap van 8 aan het eind van een steun plakt op de wand
 // ernaast. Is daar de opening van een lade (LC4, LK1), dan is er niets om op te plakken en zit de flap in de weg van de lade: de flap
 // aan dat eind vervalt en het vel van die steun is 8 korter. Elk ander eind houdt zijn flap.
-// V1005 (0.9.7, STOP 3, antwoord 9; O-097-58): bij een schot tussen twee vakken vervalt alleen de flap aan de kant van de lade; de
+// V999 (0.9.7, STOP 3, antwoord 9; O-097-58): bij een schot tussen twee vakken vervalt alleen de flap aan de kant van de lade; de
 // maat van het vel blijft. Alleen met een lade aan beide kanten is het vel aan dat eind 8 korter. Geen DOM.
 import type { Bekledingsvlak } from "../bekleding/vlakken";
 import { SCHOT_FLAP } from "../bekleding/vormen";
@@ -73,7 +73,7 @@ export function zonderFlapBijLade(bekleding: Bekledingsvlak[], plan: Pick<Modula
 }
 
 /**
- * V1005 (0.9.7, STOP 3, antwoord 9; O-097-58; H11.2): de schotten (SK, SL, ook met een gat en in een losse bak). `blokken` zijn alle blokken
+ * V999 (0.9.7, STOP 3, antwoord 9; O-097-58; H11.2): de schotten (SK, SL, ook met een gat en in een losse bak). `blokken` zijn alle blokken
  * van de doos, na het maken van de openingen (een schot met een gat is meer blokken met `stuk`). `inLade`: de blokken die met een lade mee
  * bewegen: een schot in de lade zelf plakt op de wanden van de lade en houdt zijn flappen.
  */

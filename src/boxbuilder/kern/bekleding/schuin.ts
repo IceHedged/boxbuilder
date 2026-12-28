@@ -37,7 +37,7 @@ export interface PolyDeel {
    */
   verstek?: number;
   /**
-   * V996 (0.9.7, stap H; STOP 3, vraag 5; O-097-83; H18.4): een punt op een rand waar de omslag van richting wisselt (de Molenwiek: tegen
+   * V993 (0.9.7, stap H; STOP 3, vraag 5; O-097-83; H18.4): een punt op een rand waar de omslag van richting wisselt (de Molenwiek: tegen
    * een halve wand en in een opening). Daar een knip haaks op de rand, van de velrand tot t van de vouwlijn.
    */
   knippen?: P2[];
@@ -122,7 +122,7 @@ export function polygoonUitslag(laag: Laag, deel: PolyDeel, t: number): Uitslagd
       metVerstek.push(p);
     }
   }
-  // V996: de knippen waar de omslag van richting wisselt; `overgangen` = het stukje van de knip tot de vouwlijn (alleen voor het vouwen)
+  // V993: de knippen waar de omslag van richting wisselt; `overgangen` = het stukje van de knip tot de vouwlijn (alleen voor het vouwen)
   const overgangen: [P2, P2][] = [];
   for (const q of deel.knippen ?? []) for (let i = 0; i < n; i++) {
     const r0 = rand(i);
@@ -188,7 +188,7 @@ export function polygoonUitslag(laag: Laag, deel: PolyDeel, t: number): Uitslagd
   return sneden.length ? { ...u, sneden: rond(sneden), ...(overgangen.length ? { overgangen: rond(overgangen) } : {}) } : u;
 }
 
-/** V996 (H18.4): de hoek aan de kant van HW bij een overgang (het verste eind van de vouwlijn) en de maat van die hoek tot de knip. */
+/** V993 (H18.4): de hoek aan de kant van HW bij een overgang (het verste eind van de vouwlijn) en de maat van die hoek tot de knip. */
 export function knipVanHoek(u: Pick<Uitslagdeel, "vouwlijnen">, overgang: Lijn): { hoek: Punt; maat: number } | undefined {
   const q = overgang.naar;
   const af = (p: Punt) => Math.hypot(p.x - q.x, p.y - q.y);

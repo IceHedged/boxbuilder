@@ -10,12 +10,12 @@
 
   let { sleutel, naam, app }: { sleutel: string; naam: string; app: "x" | "y" | null } = $props();
 
-  // V888: een schot met een eigen nummer (SK1) leest de keuze van een ouder bestand ("karton:SK"); V999: een vel per dekseltje ook
+  // V888: een schot met een eigen nummer (SK1) leest de keuze van een ouder bestand ("karton:SK"); V996: een vel per dekseltje ook
   const oud = $derived(sleutel.startsWith("karton:") ? kartonLooprichting(staat.ontwerp.looprichting, sleutel.slice(7)) : velLooprichting(staat.ontwerp.looprichting, sleutel));
   const waarde = $derived(staat.ontwerp.looprichting?.[sleutel] ?? oud ?? "");
 
   function kies(keuze: string): void {
-    // ("Zoals de app" is bij karton vrij: zo wint de oude keuze voor alle schotten niet meer bij dit schot; V999: bij een vel de
+    // ("Zoals de app" is bij karton vrij: zo wint de oude keuze voor alle schotten niet meer bij dit schot; V996: bij een vel de
     // richting van de app zelf)
     const w = keuze === "" && oud !== undefined && staat.ontwerp.looprichting?.[sleutel] !== oud ? (app ?? "vrij") : keuze;
     const { [sleutel]: _oud, ...rest } = staat.ontwerp.looprichting ?? {};

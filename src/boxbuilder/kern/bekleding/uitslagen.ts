@@ -395,7 +395,7 @@ function gespiegeld(p: PolyDeel): PolyDeel {
 }
 
 /**
- * V1005 (0.9.7, STOP 3, antwoord 9; H11.2): waar het vel van een schot geen flap heeft, van de doos naar het vel. De helft y < hs van het vel
+ * V999 (0.9.7, STOP 3, antwoord 9; H11.2): waar het vel van een schot geen flap heeft, van de doos naar het vel. De helft y < hs van het vel
  * komt op de kant "max" van het schot. Het vel is getekend met de lijmkant naar de lezer (V190), dus zoals in het eerste beeld van het
  * bekleden: langs x van de doos loopt het vel van min naar max, langs z van max naar min.
  */

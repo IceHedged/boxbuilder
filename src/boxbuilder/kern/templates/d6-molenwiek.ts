@@ -47,7 +47,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
   const vak = (S - 3 * t) / 2;
   // H18.4: lade met B = vak, H = H − 2t, D = vak + t, tf = 0, r = 0 (geen wand aan de open kant)
   const lade = bouwLade({ B: vak, H: h, D: vak + t, t, p, sl, tf: 0, r: 0 });
-  // M6, V997: de halve inkepingen (t + 0,3 breed, h / 2 diep) in het midden: KS1 van boven, KS2 van onder
+  // M6, V994: de halve inkepingen (t + 0,3 breed, h / 2 diep) in het midden: KS1 van boven, KS2 van onder
   const ks = plaat("KS", S, h, "in", 2);
   const sleuf = { x: (ks.lengte - t - 0.3) / 2, l: t + 0.3, b: ks.breedte / 2 };
   const delen: Plaat[] = [
@@ -78,7 +78,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
   // H18.4: koker stuk per stuk (bodem, top, halve wanden met omslag 10 om de open kopse kanten, K8); lades (K14)
   const om = o.instellingen.o ?? standaardInstellingen.o;
   const ladeIds = [1, 2, 3, 4].map((n) => ({ front: `LV${n}b`, voorwand: `LV${n}b`, achter: `LV${n}a`, zij: [`LZ${n}a`, `LZ${n}b`] as [string, string], bodem: `LB${n}` }));
-  // V996 (O-097-83): aan elke zijkant wisselt de omslag van bodem en top op S/2 + t/2 van de hoek waar HW begint (HW en de kop van KS):
+  // V993 (O-097-83): aan elke zijkant wisselt de omslag van bodem en top op S/2 + t/2 van de hoek waar HW begint (HW en de kop van KS):
   // daar een knip; tegen HW blijft de omslag buiten, in de opening gaat hij naar binnen. De punten van buiten gezien (de bodem van
   // onder: x naar rechts, z omhoog); de top is het spiegelbeeld (HL8a)
   const over = X + t / 2;

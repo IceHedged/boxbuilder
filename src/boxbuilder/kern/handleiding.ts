@@ -1136,7 +1136,7 @@ export function stapBlokken(r: TemplateResultaat, stap: Pick<HStap, "soort" | "o
     const metPlaten = erbij.length ? { ...x, exemplaren: [[...(x.exemplaren[0] ?? x.blokken), ...erbij], ...x.exemplaren.slice(1)] } : x;
     let b = eigenBlokken(r, metPlaten, basis).filter((z) => zicht.has(z.id));
     // SC4: schotten bekleden: één schot per soort (SL, SK), los en plat op de tafel, naast elkaar; geen samengesteld kruis
-    // MG23, V1006 (0.9.7, STOP 3, antwoord 10): de magneetsteun ook: hetzelfde recept en beeld als een steun
+    // MG23, V1000 (0.9.7, STOP 3, antwoord 10): de magneetsteun ook: hetzelfde recept en beeld als een steun
     if ((x.soort === "schotten" || x.soort === "steun" || x.id.startsWith("magneetsteun.")) && stap.fase === 3) return platteSchotten(b, herzien(r), eigenVellen(r));
     // H27.25, LW2 (V341): een losse wand ligt in haar eigen stappen plat, de eerste zijde boven (zoals een dek)
     const zijde = r.modulair?.losseWanden?.some((w) => w.id === x.id) ? r.bekleding.find((v) => v.id === `${x.id}.zijde`)?.blokken[0]?.alleen?.[0] : undefined;
@@ -1150,7 +1150,7 @@ export function stapBlokken(r: TemplateResultaat, stap: Pick<HStap, "soort" | "o
 }
 
 /**
- * SC4, V1005 (0.9.7, STOP 3): welk vel een schot of steun naast een lade krijgt (blok-id → waar het geen flap heeft). Twee schotten met
+ * SC4, V999 (0.9.7, STOP 3): welk vel een schot of steun naast een lade krijgt (blok-id → waar het geen flap heeft). Twee schotten met
  * dezelfde code en een ander vel liggen allebei in de stap "bekleden".
  */
 function eigenVellen(r: TemplateResultaat): Map<string, string> {

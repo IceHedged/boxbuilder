@@ -726,7 +726,7 @@ export const SCHOT_FLAP = 8;
 
 /**
  * H11.2: schotpapier (lengte + 2 × 8) × (2 × hs + t): flappen van 8 op de wanden, vouw over de bovenrand.
- * V1006 (0.9.7, antwoord 10 van STOP 3): tussen de twee flappen van een uiteinde zit op de bovenrand een strookje van 8 × t. Het is een
+ * V1000 (0.9.7, antwoord 10 van STOP 3): tussen de twee flappen van een uiteinde zit op de bovenrand een strookje van 8 × t. Het is een
  * uitsnede in de snijlijn: het gaat er bij het snijden al af. De buitenmaat van het vel blijft.
  */
 export function schotpapier(laag: Laag, heel: number, breedte: number, t: number, zonder?: "begin" | "eind" | "beide", open: OpenFlappen = {}, kops = false): Uitslagdeel {
@@ -736,7 +736,7 @@ export function schotpapier(laag: Laag, heel: number, breedte: number, t: number
   const eind = zonder !== "eind" && zonder !== "beide";
   const lengte = heel - (begin ? 0 : SCHOT_FLAP) - (eind ? 0 : SCHOT_FLAP);
   const [x0, x1] = [begin ? SCHOT_FLAP : 0, eind ? lengte - SCHOT_FLAP : lengte];
-  // V1005 (antwoord 9): de helft van het vel zonder flap aan dit eind houdt op bij de vouwlijn
+  // V999 (antwoord 9): de helft van het vel zonder flap aan dit eind houdt op bij de vouwlijn
   const links = (h: 0 | 1) => (begin && open.begin === h ? x0 : 0);
   const rechts = (h: 0 | 1) => (eind && open.eind === h ? x1 : lengte);
   const y1 = hs + t;
@@ -766,7 +766,7 @@ export function schotpapier(laag: Laag, heel: number, breedte: number, t: number
 }
 
 /**
- * V1005 (V190): een vel met één flap minder is niet gelijk aan zijn spiegelbeeld. De tekening toont de lijmkant; de vouwreeks legt een vel
+ * V999 (V190): een vel met één flap minder is niet gelijk aan zijn spiegelbeeld. De tekening toont de lijmkant; de vouwreeks legt een vel
  * met de goede kant boven. Dit geeft het vel zoals het om het karton gaat. Elk ander vel blijft zoals het was.
  */
 export function vanDeGoedeKant(u: Uitslagdeel): Uitslagdeel {
@@ -781,7 +781,7 @@ export function vanDeGoedeKant(u: Uitslagdeel): Uitslagdeel {
   };
 }
 
-/** V1005, V1007 (0.9.7, STOP 3): per eind de helft van het vel zonder flap: 0 = boven de bovenrand op het vel (y < hs), 1 = eronder. */
+/** V999, V1001 (0.9.7, STOP 3): per eind de helft van het vel zonder flap: 0 = boven de bovenrand op het vel (y < hs), 1 = eronder. */
 export interface OpenFlappen {
   begin?: 0 | 1;
   eind?: 0 | 1;
@@ -799,7 +799,7 @@ export function schotpapierUitstek(laag: Laag, lengte: number, breedte: number, 
   const S = u.strook;
   const ws = (S - t) / 2;
   const wu = (breedte - t) / 2;
-  // V1006 (0.9.7, antwoord 10 van STOP 3): het strookje van 8 × t tussen de twee flappen van een eind is uitgesneden
+  // V1000 (0.9.7, antwoord 10 van STOP 3): het strookje van 8 × t tussen de twee flappen van een eind is uitgesneden
   const F = SCHOT_FLAP;
   const contour: Punt[] = [
     { x: 0, y: 0 }, { x: lengte, y: 0 }, { x: lengte, y: ws }, { x: lengte - F, y: ws }, { x: lengte - F, y: ws + t }, { x: lengte, y: ws + t }, { x: lengte, y: S },

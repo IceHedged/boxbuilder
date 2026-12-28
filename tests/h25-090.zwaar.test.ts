@@ -73,7 +73,7 @@ describe("VT1, VT2 en HT8: de vouwbeelden van de 15 voorbeelden", () => {
   // staande hoek (`beeld.bandOmHoek`), die in de 15 voorbeelden nog niet voorkwam; het aantal beelden (265, 1279) is gelijk
   // V717 (0.9.7, stap C1): 26 zinnen: "onder de bodem" en "onder de bodem en boven naar binnen" komen erbij; de aantallen beelden zijn gelijk
   // 0.9.7, stap C2 (ronde 2): 27 zinnen: `beeld.vouwOpEnOmslag` komt erbij (één keer in plaats van `beeld.vouwOp`); de aantallen beelden zijn gelijk
-  // V1006, V1007 (0.9.7, na STOP 3): 25 zinnen: steun, aanslag en magneetsteun hebben de zin van het schot; `beeld.flappenKops` komt erbij
+  // V1000, V1001 (0.9.7, na STOP 3): 25 zinnen: steun, aanslag en magneetsteun hebben de zin van het schot; `beeld.flappenKops` komt erbij
   it("265 vouwbeelden in 25 recepten (was 27, 26, 24, V672: was 23), per voorbeeld zoals VT2 ze noemt; 1276 beelden (V989: was 1279)", () => {
     const per = NAMEN.map(([naam, titel]) => `${titel} ${beelden(naam).filter((b) => b.soort === "vouwen").length}`);
     expect(rij("VT2")).toContain(`${per.join(", ")}; samen 265`);
@@ -89,9 +89,9 @@ describe("VT1, VT2 en HT8: de vouwbeelden van de 15 voorbeelden", () => {
   // om de kop van de wand (was plat terug op de buitenkant): 2 half → 2 kwart (V676). Magneetdoos met lade: de strook ligt niet
   // meer ondersteboven (V678); het beeld van de omslag om de bovenrand heeft 5 halve bogen (was 4 halve en 2 kwart)
   // V885 (stap F, na STOP 2): tien flappen van steunen bij een ladeopening zijn vervallen: 10 kwartbogen minder: 647 (343, 304)
-  // V1006, V1007 (na STOP 3): de 8 strookjes aan de 4 scharniersteunen zijn uitgesneden (8 halve bogen minder) en het magneetvlak heeft boven
+  // V1000, V1001 (na STOP 3): de 8 strookjes aan de 4 scharniersteunen zijn uitgesneden (8 halve bogen minder) en het magneetvlak heeft boven
   // geen flappen (2 kwartbogen minder): 637 (341, 296)
-  it("VT1: elk vouwbeeld heeft vouwsymbolen: 637 tekens (341 kwart, 296 half) na V1006 en V1007 (V885: 647, V676 en V678: 657, stap G: 658, stap E: 660, stap B: 670); 0 boogpijlen (was 675)", () => {
+  it("VT1: elk vouwbeeld heeft vouwsymbolen: 637 tekens (341 kwart, 296 half) na V1000 en V1001 (V885: 647, V676 en V678: 657, stap G: 658, stap E: 660, stap B: 670); 0 boogpijlen (was 675)", () => {
     const vouw = NAMEN.flatMap(([naam]) => beelden(naam)).filter((b) => b.soort === "vouwen");
     expect(vouw.filter((b) => !b.vouwen?.length)).toEqual([]);
     expect(vouw.reduce((n, b) => n + pijlen(b, "boog"), 0)).toBe(0);
@@ -140,7 +140,7 @@ describe("VT1, VT2 en HT8: de vouwbeelden van de 15 voorbeelden", () => {
     const as1 = geval("luikjesMagneet").r.karton.find((k) => k.code === "AS1")!;
     expect([as1.lengte, as1.breedte].sort((a, c) => a - c)).toEqual([25, 56]);
     // per kopse kant twee flappen van 8 (voor en achter), elk met een kwartboog; het strookje van 2 mm over de rand
-    // is er niet meer (V1006: uitgesneden)
+    // is er niet meer (V1000: uitgesneden)
     expect(b.vouwen!.map((v) => Math.abs(v.hoek))).toEqual([90, 90, 90, 90]);
     expect(b.vouwen!.map((v) => Math.round(Math.hypot(v.naar[0] - v.van[0], v.naar[1] - v.van[1], v.naar[2] - v.van[2])))).toEqual([8, 8, 8, 8]);
     expect(b.vouwen!.reduce((n, v) => n + (v.extra?.length ?? 0), 0)).toBe(0);

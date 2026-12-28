@@ -157,7 +157,7 @@ describe("de kraag, de hoeken, de legplank, de kast (V955 … V959)", () => {
 });
 
 describe("wat de stap vraagt, staat erbij (V960 … V968)", () => {
-  it("V960, V976, V1006: het strookje tussen de flappen van een schot gaat er bij het snijden al af: geen zin en geen schaar meer", () => {
+  it("V960, V976, V1000: het strookje tussen de flappen van een schot gaat er bij het snijden al af: geen zin en geen schaar meer", () => {
     expect([nl(beeld("o1", "5d")), en(beeld("o1", "5d"))]).toEqual(["Houd het deel rechtop. Vouw de flappen (8 mm) haaks opzij (vel P3).", "Hold the part upright. Fold the 8 mm flaps out at 90° (sheet P3)."]);
     expect(hulp("o1", /^schotten/)).not.toContain("Schaar");
   });
@@ -189,7 +189,7 @@ describe("wat de stap vraagt, staat erbij (V960 … V968)", () => {
       expect([Math.min(...lijm) - lang.min[as], lang.max[as] - Math.max(...lijm)], nr).toEqual([expect.closeTo(8, 1), expect.closeTo(8, 1)]);
     }
   });
-  it("V1007: de scharniersteun van een klep: geen strookje, en de flappen met lijm om de kopse kant", () => {
+  it("V1001: de scharniersteun van een klep: geen strookje, en de flappen met lijm om de kopse kant", () => {
     const b = (nr: string) => beeld("mm-014", nr);
     expect(["7a", "7d"].map((nr) => nl(b(nr)))).toEqual(["Leg vel P20 plat naast de klep, lijmkant boven, en smeer het in.", "Vouw de flappen (8 mm) om de kopse kant en wrijf ze aan."]);
     expect(en(b("7d"))).toBe("Fold the 8 mm flaps around the end edges and rub them down.");
@@ -213,7 +213,7 @@ describe("wat de stap vraagt, staat erbij (V960 … V968)", () => {
     expect(b.papier.filter((p) => p.geest && /:voor$/.test(p.id))).toEqual([]);
   });
   // (elk ontwerp van de matrix en elke herziene kaart: in h27-matrix.zwaar.test.ts en composities.zwaar.test.ts)
-  it.each(["o1", "o1-pennenbak", "o2", "o4", "mm-014", "mm-013", "mm-020", "mg-045"])("V983, V1006: %s: bij elk deel dezelfde zin en hetzelfde beeld: geen strookje, droge flappen", (k) => {
+  it.each(["o1", "o1-pennenbak", "o2", "o4", "mm-014", "mm-013", "mm-020", "mg-045"])("V983, V1000: %s: bij elk deel dezelfde zin en hetzelfde beeld: geen strookje, droge flappen", (k) => {
     expect(schotflapFouten(modellen.get(k)!.m)).toEqual([]);
     expect(beelden(k).some((b) => /^beeld\.schotFlappen/.test(b.zin.sleutel))).toBe(true);
   });

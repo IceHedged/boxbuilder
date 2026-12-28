@@ -482,7 +482,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
       : c.stap.onderdeel
         ? stapBlokken(c.r, { ...c.stap, aanzicht: { omgedraaid: false, stand: { [draai.id]: 1 } } }, ctx)
         : standVan(c.r, { open: 0, lades: {}, deksel: 0, scharnieren: { [draai.id]: 1 } }, c.alle).filter((b) => zichtbaar.has(b.id));
-    if (sch) return binnenStrook(c, uit, open, sch.platen as [string, string], keuze.optie.delen[0]?.label ?? "", mat, opElkePlaat(c.t) /* V1008: de strook van 20 gaat ook over de rand van de klep */);
+    if (sch) return binnenStrook(c, uit, open, sch.platen as [string, string], keuze.optie.delen[0]?.label ?? "", mat, opElkePlaat(c.t) /* V1002: de strook van 20 gaat ook over de rand van de klep */);
   }
   // BB9: de binnenkant van een kast als één vel
   // (de kast ligt dan plat op de tafel: geen scharnier open, BB9)
@@ -525,7 +525,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
   }
   // HL8, BR8: herhaalde delen één keer; elk ander vel zijn eigen beelden
   const gezien = new Set<string>();
-  const sleutel = (u: NonNullable<(typeof keuze.optie.delen)[number]["uitslag"]>) => `${u.naam}|${Math.round(u.breedte * 10)}|${Math.round(u.hoogte * 10)}|${u.contour.length}${u.openFlap ? `|${u.openFlap.begin ?? ""}|${u.openFlap.eind ?? ""}` : "" /* V1005: elkaars spiegelbeeld */}`;
+  const sleutel = (u: NonNullable<(typeof keuze.optie.delen)[number]["uitslag"]>) => `${u.naam}|${Math.round(u.breedte * 10)}|${Math.round(u.hoogte * 10)}|${u.contour.length}${u.openFlap ? `|${u.openFlap.begin ?? ""}|${u.openFlap.eind ?? ""}` : "" /* V999: elkaars spiegelbeeld */}`;
   const delen = keuze.optie.delen.filter((d) => {
     const u = d.uitslag;
     if (!u || (u.naam === "scharnier" && v.id !== "scharnier")) return false;
@@ -1021,9 +1021,9 @@ export function bekleden(c: ReceptContext): Beeld[] {
       const ring = ringOmVeelhoek(kartonD);
       return [...new Set(ys.filter((y) => Math.abs(opp(y.paneel.punten)) > 0.5 * groot).flatMap((y) => (ring ? ringWandBij(y, kartonD)?.id : wandBij(y, kartonD)?.id) ?? []))];
     };
-    // V980, V1006 (0.9.7, STOP 3, antwoord 10; H11.2, SC6; O-097-79): het vel van een schot, steun, richel, aanslag, magneetsteun, geleider of
+    // V980, V1000 (0.9.7, STOP 3, antwoord 10; H11.2, SC6; O-097-79): het vel van een schot, steun, richel, aanslag, magneetsteun, geleider of
     // magneetvlak: de flappen aan de uiteinden blijven droog tot het plaatsen. Het strookje ertussen is al uitgesneden (de snijlijn van het vel).
-    // V1007 (KP4): bij een scharniersteun gaan de flappen om de kopse kant: die krijgen lijm, zoals een omslag
+    // V1001 (KP4): bij een scharniersteun gaan de flappen om de kopse kant: die krijgen lijm, zoals een omslag
     const schotVel = soort === "schot" && u.naam === "schot" && !u.kopseFlap && [...rol.values()].includes("flap");
     const papier = (sel: (y: Geplaatst) => Mat, opties: { actie?: (y: Geplaatst) => boolean; lijm?: boolean; schuif?: Vec3; contour?: boolean; tot?: number } = {}): BeeldPapier[] =>
       // BR7b (besluit gebruiker): wat later wordt gevouwen of aangedrukt, ligt erover: de vellen in de volgorde van
@@ -1363,7 +1363,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
       if (los1) for (const z of wacht) wachtend.set(z.id, z);
       const plaatAlleen = !kastAchtig && doel.length > 0 && doel.every((z) => z.max[1] - z.min[1] <= Math.min(z.max[0] - z.min[0], z.max[2] - z.min[2]));
       const plek = plekOpVel(g0, doel, true);
-      const opHetVel = (sleutel: string, waarden: Record<string, string | number>, sleutels: Record<string, string>) => zin(sleutel, { ...waarden, ...plek.waarden }, { ...sleutels, plek: plek.sleutel }); // (V1009)
+      const opHetVel = (sleutel: string, waarden: Record<string, string | number>, sleutels: Record<string, string>) => zin(sleutel, { ...waarden, ...plek.waarden }, { ...sleutels, plek: plek.sleutel }); // (V1003)
       const b = uit.voeg({
         soort: "plaatsen",
         // W10 (STOP 2): een losse plaat (schot, legplank) heeft geen bodem: "Leg SK plat op het vel"
@@ -1427,7 +1427,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
         const h = omhulling(kartonD);
         return breedteVan(g0[0]!.paneel) > Math.max(h.max[0] - h.min[0], h.max[2] - h.min[2]) - 6 ? "langeWand" : "korteWand";
       };
-      const plek = plekOpVel(g0, kartonD); // (V1009)
+      const plek = plekOpVel(g0, kartonD); // (V1003)
       const b = strookAchtig || !onder
         ? uit.voeg({ soort: "plaatsen", zin: bandMetLade && onder ? zin("beeld.bandBegin", { code, plaat: onder.code || naamOpTekening(c.alle, onder.id), ...plek.waarden }, { plek: plek.sleutel }) : ringWand(g0[0]!) ? zin("beeld.strookBeginWand", { n: ringWand(g0[0]!)! }, { actie: naam }) : onder && wandNr([g0[0]!], g0, rol, losHoekje, false, c.t).gelijk ? zin("beeld.strookBeginGelijk", { plaat: onder.code || naamOpTekening(c.alle, onder.id) }) : zin("beeld.strookBegin", onder ? { plaat: onder.code || naamOpTekening(c.alle, onder.id) } : {}, { rol: rolSleutel(eersteWand()), actie: naam }), noemt: [naam], delen: delenVan(vast, () => "rest") })
         : uit.voeg({ soort: "plaatsen", zin: zin("beeld.velOpPlaat", { code, plaat: onder.code || naamOpTekening(c.alle, onder.id), ...plek.waarden }, { plek: plek.sleutel }), noemt: [code, onder.code || naamOpTekening(c.alle, onder.id)], delen: delenVan(vast, () => "rest") });
@@ -1612,7 +1612,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
       if (soort === "plaat" && u.vouwlijnen.length === 3 && hier.filter((y) => y.ouder === wortel).length === 1 && hoofdRol === "omslag" && (zinR.sleutel === "beeld.omslagLang" || zinR.sleutel === "beeld.omslagKort")) {
         zinR = zin(zinR.sleutel === "beeld.omslagKort" ? "beeld.omslagVrijeRandHoek" : "beeld.omslagVrijeRand");
       }
-      // V1007 (0.9.7, STOP 3, antwoord 10; KP4): de flappen van een scharniersteun gaan om de kopse kant
+      // V1001 (0.9.7, STOP 3, antwoord 10; KP4): de flappen van een scharniersteun gaan om de kopse kant
       if (u.kopseFlap && hoofdRol === "omslag" && hier.every((y) => vouwStaatOpVel(y))) zinR = zin("beeld.flappenKops", { f: g(SCHOT_FLAP) }, { rol: rolSleutel(hoofdRol) });
       // KP4 (blinde lezer F): de scharniersteun hangt onder de klep; zijn vel gaat om de vrije rand, onderaan
       if (zinR.sleutel === "beeld.vouwOverRand" && (c.r.modulair?.kleppen ?? []).some((k) => v?.id === `${k.id}.scharniersteun`)) zinR = { ...zinR, sleutel: "beeld.vouwOverOnderrand" };
@@ -1668,7 +1668,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
         // K8 (STOP 2): de korte omslagen van een strook om twee wanden gaan om de open randen naar binnen
         zinR = zin("beeld.omslagOpenRand");
       }
-      // V996 (0.9.7, stap H; H18.4): de Molenwiek: tegen HW blijft de omslag buiten, in de opening gaat hij om de rand van de plaat
+      // V993 (0.9.7, stap H; H18.4): de Molenwiek: tegen HW blijft de omslag buiten, in de opening gaat hij om de rand van de plaat
       if (soort === "polygoon" && u.overgangen && hoofdRol === "omslag") zinR = graden(hier[0]!.hoek) < 135 ? zin("beeld.omslagTegenWand", { plaat: wandBij(hier[0]!, kartonD)?.code ?? "" }) : zin("beeld.omslagInOpening");
       if (plaatVeelhoek) zinR = zin(k === 1 ? "beeld.veelhoekRanden" : "beeld.veelhoekHoeken");
       // G4, BK1 (plan 0.8.1, P3): de omslagen van een opening in een wand zijn geen onderrand: ze liggen niet onderaan
@@ -1926,7 +1926,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
           if (dwars || (schotVel && (!kan || vanKlep))) b.papier = b.papier.filter((q) => !q.geest || !/:voor$/.test(q.id));
           // (KH5, V821; 0.9.7, stap C2: de klep naast haar scharniersteun is niet de plaat van dit vel: dekt zij de flappen af, dan
           // wordt zij doorzichtig)
-          // (V1007: de twee flappen van een magneetvlak zitten onder de plaat: dekt zij ze af, dan wordt zij ook doorzichtig)
+          // (V1001: de twee flappen van een magneetvlak zitten onder de plaat: dekt zij ze af, dan wordt zij ook doorzichtig)
           b.dicht = u.openFlap?.plaats === "boven" ? [] : [...b.delen.filter((d) => d.blok.materiaal === "karton" && !(vanKlep && d.blok.groep === "dek")).map((d) => d.blok.id), ...b.papier.filter((q) => !q.actie && !q.geest).map((q) => q.id)];
           b.codeNaast = [...new Set([...(b.codeNaast ?? []), ...b.delen.filter((d) => d.blok.materiaal === "karton" && d.blok.code).map((d) => d.blok.code!)])];
         } else if (rechtUit.length) b.pijlen = [...b.pijlen.filter((q) => q.soort !== "boog"), ...rechtUit];
@@ -1979,7 +1979,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
       const leg = uit.lijst.findIndex((b, i) => i >= eerste && b.zin.sleutel === "beeld.plaatOpVel");
       const h = omhulling(kartonE);
       const om: Mat = [-1, 0, 0, h.min[0] + h.max[0], 0, -1, 0, h.min[1] + h.max[1], 0, 0, 1, 0];
-      // V1005 (V190): een vel met één flap minder ligt in "Leg vel … plat" en "Leg … op het vel" echt met de lijmkant boven, onder de plaat: een
+      // V999 (V190): een vel met één flap minder ligt in "Leg vel … plat" en "Leg … op het vel" echt met de lijmkant boven, onder de plaat: een
       // halve slag om, zoals in het beeld erna. (Elk ander vel is daar gelijk aan zijn spiegelbeeld)
       if (u.openFlap) for (let i = eerste; i <= leg; i++) uit.lijst[i]!.papier = uit.lijst[i]!.papier.map((q) => (q.id.startsWith(`${code}:`) ? { ...q, punten: q.punten.map((pt) => matPunt(om, pt)), ...(q.lijmkant ? { lijmkant: matRichting(om, q.lijmkant) } : {}) } : q));
       if (leg >= 0) for (let i = leg + 1; i < uit.lijst.length; i++) {
@@ -2267,7 +2267,7 @@ function zijdePerRonde(g0: Geplaatst[], r: Map<string, number>): Map<string, num
   return new Map([...r].map(([id, k]) => [id, k > 1 || tweede.has(id) ? k + 1 : k]));
 }
 
-/** V1007: de vouwlijn van dit paneel loopt op het vel van boven naar beneden: een flap aan een uiteinde. */
+/** V1001: de vouwlijn van dit paneel loopt op het vel van boven naar beneden: een flap aan een uiteinde. */
 const vouwStaatOpVel = (y: Geplaatst) => !!y.scharnier && Math.abs(y.scharnier.van.x - y.scharnier.naar.x) < 0.01;
 
 /** De zin van een ronde (TS2: uit de rol van het actiedeel, geen tekst per index). */

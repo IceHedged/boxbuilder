@@ -1,4 +1,4 @@
-// V983, V1006, V1007 (0.9.7, stap H en STOP 3, antwoord 10; H11.2, SC6; O-097-79): de zin en het beeld bij de flappen van een vel met de vorm
+// V983, V1000, V1001 (0.9.7, stap H en STOP 3, antwoord 10; H11.2, SC6; O-097-79): de zin en het beeld bij de flappen van een vel met de vorm
 // van een schot horen bij elkaar, bij elk schot, elke steun, richel, aanslag, geleider, magneetsteun en elk magneetvlak: het strookje van
 // 8 × t is in geen enkel beeld van dat vel (het is al uitgesneden), de flappen kregen geen lijm en de zin zegt dat. Bij een scharniersteun
 // gaan de flappen om de kopse kant, met lijm.

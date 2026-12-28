@@ -176,7 +176,7 @@ describe("HS18 (I-5, V208): het vel van een aanslag met uitstek volgt de plaat",
     // een snede in elke binnenhoek, tot de plaat (de rand van de strook, 8)
     expect(u.sneden).toEqual([{ van: { x: 26, y: 18 }, naar: { x: 26, y: 8 } }, { van: { x: 46, y: 18 }, naar: { x: 46, y: 8 } }]);
     // de flappen van 8 aan de korte einden (SC4)
-    // (V1006: met het strookje van 8 × 2 op de rand uitgesneden: elke flap zijn eigen stuk vouwlijn)
+    // (V1000: met het strookje van 8 × 2 op de rand uitgesneden: elke flap zijn eigen stuk vouwlijn)
     for (const x of [8, 64]) for (const [y0, y1] of [[0, 8], [10, 18]]) expect(u.vouwlijnen).toContainEqual({ van: { x, y: y0 }, naar: { x, y: y1 } });
     for (const p of [[0, 8], [8, 8], [8, 10], [0, 10], [72, 8], [64, 8], [64, 10], [72, 10]]) expect(u.contour).toContainEqual({ x: p[0], y: p[1] });
   });

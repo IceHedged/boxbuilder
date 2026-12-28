@@ -60,7 +60,7 @@ export interface PapierDeel extends TePlaatsen {
   label?: string;
   uitslag?: Uitslagdeel;
   /**
-   * V1001 (0.9.7, stap H; O-097-61): de code van de plaat, als er een punt in staat (MK1.1): de naam van het vel is die code, of de code met
+   * V998 (0.9.7, stap H; O-097-61): de code van de plaat, als er een punt in staat (MK1.1): de naam van het vel is die code, of de code met
    * een punt en het volgnummer (MK1.1.2). Zonder: de code is het stuk van de naam vóór de punt.
    */
   plaatCode?: string;

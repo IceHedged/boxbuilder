@@ -234,7 +234,7 @@ function doorlopendeStrook(groep: LinnenScharnier[], blokken: Blok3D[], strookId
 }
 
 /**
- * V1008 (0.9.7, STOP 3, antwoord 13; O-097-84; BB15, BB16): de binnenstrook is 20 breed. Ligt de klep, deur of romp open, dan gaat zij ook
+ * V1002 (0.9.7, STOP 3, antwoord 13; O-097-84; BB15, BB16): de binnenstrook is 20 breed. Ligt de klep, deur of romp open, dan gaat zij ook
  * over de rand van een plaat (t; bij de ladetoren ook over de speling c + 2p = 1,4). Op elke plaat blijft (20 − t) / 2 over: 9 bij karton van
  * 2, bij de ladetoren 8,3. De zin zegt "8 tot 9 mm"; het getal in het beeld is die maat, op hele millimeters.
  */

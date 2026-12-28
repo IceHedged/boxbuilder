@@ -440,7 +440,7 @@ function berekenModules(o: Ontwerp, romp?: string): TemplateResultaat {
   const metInkepingen = <T extends { code: string; inkepingen?: Inkeping[] }>(k: T): T => (vanger.inkepingen.has(k.code) ? { ...k, inkepingen: [...(k.inkepingen ?? []), ...vanger.inkepingen.get(k.code)!] } : k);
   // H12.9, SC1: met schotten in een losse bak heeft elke gastheer zijn eigen vlak; dat van de doos heet "schotten.bak"
   const eigenSchotten = mod.bekleding.some((v) => /^schotten\./.test(v.id));
-  // V1005 (0.9.7, STOP 3): de flap van een schot aan de kant van een lade vervalt (na de openingen: een schot met een gat heeft een eigen code)
+  // V999 (0.9.7, STOP 3): de flap van een schot aan de kant van een lade vervalt (na de openingen: een schot met een gat heeft een eigen code)
   const metFlappen = (l: Bekledingsvlak[]) => schotFlapBijLade(l, ruimten, [...wanden.blokken, ...mod.blokken], new Set(mod.lades.flatMap((x) => x.blokken)));
   return {
     ...basis,

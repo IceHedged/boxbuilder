@@ -120,7 +120,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
   const deellijnRand = (pts: P2[]) => pts.findIndex((q, i) => { const z = pts[(i + 1) % pts.length]!; return Math.abs(z[0] - q[0]) > 1e-6 && Math.abs(z[1] - q[1]) > 1e-6; });
   const bekleding: Bekledingsvlak[] = [
     polyVlak("bak.buiten", "buiten", [
-      // V998 (0.9.7, stap H; STOP 3, vraag 8; O-097-57): de bak ook
+      // V995 (0.9.7, stap H; STOP 3, vraag 8; O-097-57): de bak ook
       { naam: "voorwand", punten: wand.rechts, omslag: alleOm(wand.rechts, om), aantal: 2, doel: [["BV1"], ["BV2"]], ...(deellijnRand(wand.rechts) >= 0 ? { verstek: deellijnRand(wand.rechts) } : {}) },
       zij("zijwand links", a - j / 2, "BZL"),
       zij("zijwand rechts", b - j / 2, "BZR"),

@@ -60,14 +60,14 @@ export function wandNamen(o: Ontwerp, r: TemplateResultaat): TemplateResultaat {
 }
 
 /**
- * V888: de code van vóór de nummering (SK2 → SK): in een bestand (`onderdelen`, `looprichting`) staat die. V1001 (0.9.7, stap H;
+ * V888: de code van vóór de nummering (SK2 → SK): in een bestand (`onderdelen`, `looprichting`) staat die. V998 (0.9.7, stap H;
  * O-097-61): ook MK1.2 → MK1 en MK1.2T2 → MK1T2.
  */
 export const oudeSchotcode = (code: string): string => (/^S[KL]\d+$/.test(code) ? code.slice(0, 2) : code.replace(/^([MC][KL]\d+)\.\d+(?=\D|$)/, "$1"));
 
-/** V1001: de code van een schot in een losse bak (MK, ML) of in een vakindeling binnen een cel (CK, CL), met de letters van een romp (RP5). */
+/** V998: de code van een schot in een losse bak (MK, ML) of in een vakindeling binnen een cel (CK, CL), met de letters van een romp (RP5). */
 const SCHOT_BINNEN = /^([MC][KL]\d+)(ZR|Z|T\d+|R)?$/;
-/** V888, V1001: de code van maat i (0, 1 …): SK → SK1; MK1 → MK1.1 (MK1a is al de naam van een exemplaar), met de letters erachter. */
+/** V888, V998: de code van maat i (0, 1 …): SK → SK1; MK1 → MK1.1 (MK1a is al de naam van een exemplaar), met de letters erachter. */
 const nummerCode = (code: string, i: number): string => {
   const m = SCHOT_BINNEN.exec(code);
   return m ? `${m[1]}.${i + 1}${m[2] ?? ""}` : `${code}${i + 1}`;
@@ -76,7 +76,7 @@ const nummerCode = (code: string, i: number): string => {
 /** LP1, V888: de looprichting van een plaat; een schot met een eigen nummer leest ook de keuze van vóór de nummering. */
 export const kartonLooprichting = <T>(keuzes: Record<string, T> | undefined, code: string): T | undefined => keuzes?.[`karton:${code}`] ?? keuzes?.[`karton:${oudeSchotcode(code)}`];
 
-/** LP1, V999: de looprichting van een vel; een vel per dekseltje ("dekseltje.boven:plaat (2)") leest ook de keuze van het ene vel van vroeger. */
+/** LP1, V996: de looprichting van een vel; een vel per dekseltje ("dekseltje.boven:plaat (2)") leest ook de keuze van het ene vel van vroeger. */
 export const velLooprichting = <T>(keuzes: Record<string, T> | undefined, id: string): T | undefined => keuzes?.[id] ?? keuzes?.[id.replace(/^((?:.*~)?dekseltje\d*\.\w+:plaat) \(\d+\)$/, "$1")];
 
 const maten = (b: Blok3D) => [b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]].sort((a, c) => c - a);
@@ -88,7 +88,7 @@ const maat = (p: Plaat) => `${p.lengte}|${p.breedte}|${p.dikte ?? ""}`;
  */
 export function schotNummers(r: TemplateResultaat): TemplateResultaat {
   let uit = r;
-  // V1001 (0.9.7, stap H; STOP 3, vraag 15; O-097-61): ook de schotten in een losse bak en in een vakindeling binnen een cel
+  // V998 (0.9.7, stap H; STOP 3, vraag 15; O-097-61): ook de schotten in een losse bak en in een vakindeling binnen een cel
   for (const code of new Set(["SL", "SK", ...r.karton.map((p) => p.code).filter((c) => SCHOT_BINNEN.test(c) && r.blokken.some((b) => b.code === c && b.groep === "schot"))])) {
     const platen = r.karton.filter((p) => p.code === code);
     const soorten = [...new Set(platen.map(maat))];

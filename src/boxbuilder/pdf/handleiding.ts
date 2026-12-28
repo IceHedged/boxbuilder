@@ -231,7 +231,7 @@ export function papierPaginas(papier: PapierResultaat[], tk: HandleidingTeksten,
             },
             r.papier.kleur,
             [],
-            // V996 (H18.4): de knippen in de omslag van de Molenwiek met hun maat
+            // V993 (H18.4): de knippen in de omslag van de Molenwiek met hun maat
             knippenOpVel(a),
           ),
       });

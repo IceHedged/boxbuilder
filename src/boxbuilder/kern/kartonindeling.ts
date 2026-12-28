@@ -62,7 +62,7 @@ export function plaatLabels(p: { code: string; aantal: number; label?: string; b
   if (p.blokken && p.blokken.length === p.aantal) return p.blokken;
   const naam = p.label ?? p.code;
   // (V888: een schot met een eigen nummer altijd: "SK1a", niet "SK11")
-  // (V1001: ook "MK1.1a", en met de letters van een romp "MK1.1T2a", "MK1.1Ra")
+  // (V998: ook "MK1.1a", en met de letters van een romp "MK1.1T2a", "MK1.1Ra")
   const letter = ((stukLetter || oudeSchotcode(p.code) !== p.code) && /\d$/.test(naam)) || /\.\d+(ZR|Z|R)$/.test(naam);
   return Array.from({ length: p.aantal }, (_, i) => (p.aantal > 1 ? `${naam}${letter ? stukNaam(i) : i + 1}` : naam));
 }

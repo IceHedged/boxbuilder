@@ -34,9 +34,9 @@ export interface Uitslagdeel {
   verstek?: true;
   /** V885 (0.9.7, stap F): het vel van een steun heeft aan dit eind geen flap (de opening van een lade). */
   zonderFlap?: "begin" | "eind" | "beide";
-  /** V1005, V1007 (0.9.7, STOP 3): per eind de helft van het vel van een schot of magneetvlak zonder flap (0 = y boven de bovenrand, 1 = eronder). */
+  /** V999, V1001 (0.9.7, STOP 3): per eind de helft van het vel van een schot of magneetvlak zonder flap (0 = y boven de bovenrand, 1 = eronder). */
   openFlap?: import("./bekleding/vormen").OpenFlappen;
-  /** V1007 (0.9.7, STOP 3; KP4): de flappen van dit vel gaan om de kopse kant (een scharniersteun staat met zijn rug tegen de wand). */
+  /** V1001 (0.9.7, STOP 3; KP4): de flappen van dit vel gaan om de kopse kant (een scharniersteun staat met zijn rug tegen de wand). */
   kopseFlap?: true;
   /** V883 (0.9.7, stap F): stuk per stuk: het stuk op C is langer dan dat op B, en heet dan "Lange wand" (`velnaam.ts`). */
   wandOmgekeerd?: true;
@@ -61,7 +61,7 @@ export interface Uitslagdeel {
   looprichting: "x" | "y" | null;
   /** H15.3, BK1: losse sneden binnen de contour (inkeping 45° bij de hoeken van een opening). */
   sneden?: Lijn[];
-  /** V996 (0.9.7, stap H; H18.4): bij een knip waar de omslag van richting wisselt: van het eind van de knip tot de vouwlijn. Niet op de tekening. */
+  /** V993 (0.9.7, stap H; H18.4): bij een knip waar de omslag van richting wisselt: van het eind van de knip tot de vouwlijn. Niet op de tekening. */
   overgangen?: Lijn[];
   /**
    * H30, OP6 (stap I): de randen van een gat in het vel. Ze staan ook in `vouwlijnen` (de tekening); bij het plakken ligt

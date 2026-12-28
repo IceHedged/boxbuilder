@@ -217,7 +217,7 @@ export function panelen(u: Uitslagdeel): { panelen: Paneel[]; scharnieren: { a: 
   // vel niet op: het vel blijft één paneel, zoals bij de randen van een gat (OP6)
   const ring = new Set<Lijn>(gatRingen(u).flatMap((r) => r.lijnen));
   for (const s of u.sneden ?? []) if (!ring.has(s)) lijnen.push({ van: s.van, naar: s.naar, vouw: false });
-  // V996: de omslag aan elke kant van een overgang is een eigen paneel
+  // V993: de omslag aan elke kant van een overgang is een eigen paneel
   for (const s of u.overgangen ?? []) lijnen.push({ van: s.van, naar: s.naar, vouw: false });
   // (de inkeping op een hoek (BK4) deelt het hoekvak in twee driehoekjes: het ene gaat met de omslag tegen HW om de kop van HW, het andere
   // ligt dubbel daarop. Een heel hoekvak stak met 15 × 2 door de rand van de bodem, BC3x)
@@ -936,7 +936,7 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
     const ys = g.filter((x) => x.ouder).flatMap((x) => x.paneel.punten.map((q) => matPunt(x.gevouwen, lokaal(q))[1]));
     return ys.reduce((som, y) => som + Math.abs(y - y0 - t), 0) / Math.max(ys.length, 1);
   };
-  // V1005, V1007 (0.9.7, STOP 3; H11.2, BC19): het vel van een schot of magneetvlak met een helft zonder flap past ook gedraaid even goed: de
+  // V999, V1001 (0.9.7, STOP 3; H11.2, BC19): het vel van een schot of magneetvlak met een helft zonder flap past ook gedraaid even goed: de
   // stand telt waarbij die helft op haar eigen kant ligt en de rand boven aan het schot. Geeft het aantal fouten van een stand
   const openMis = (g: Geplaatst[]): number => {
     const open = u.openFlap;
@@ -1073,7 +1073,7 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
     const maten = skelet.map((b) => [b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]].sort((a, c) => c - a) as Vec3);
     const langsteBlok = Math.max(0, ...maten.map((m) => m[0]));
     // V885 (0.9.7, stap F): een vel van een steun kan aan één eind (of aan beide) geen flap hebben
-    // V1007 (0.9.7, STOP 3; KP4): de flappen van een scharniersteun gaan om de kopse kant: zij staat met haar rug tegen de wand
+    // V1001 (0.9.7, STOP 3; KP4): de flappen van een scharniersteun gaan om de kopse kant: zij staat met haar rug tegen de wand
     const aantal = u.kopseFlap || u.zonderFlap === "beide" ? 0 : u.zonderFlap ? 1 : 2;
     if (!aantal) return false;
     const hogerDanLang = maten.some((m) => Math.abs(u.breedte - m[1] - aantal * SCHOT_FLAP) <= 1 && u.hoogte >= 2 * m[0] && u.hoogte <= 2 * m[0] + 2 * m[2] + 1);
@@ -1107,7 +1107,7 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
       const kind = s.a === id ? s.b : s.b === id ? s.a : null;
       if (!kind || uit.has(kind)) continue;
       if (Math.abs(s.van.x - s.naar.x) < EPS && Math.min(s.van.y, s.naar.y) > kraagRand - EPS) continue;
-      // V996: het driehoekje naast de omslag die in de opening gaat, hangt aan het andere driehoekje
+      // V993: het driehoekje naast de omslag die in de opening gaat, hangt aan het andere driehoekje
       if (u.overgangen && Math.abs(ouder.hoek) > Math.PI * 0.75 && ouder.diepte === 1) continue;
       const P = perId.get(kind)!;
       // H11.2, SC6 (plan 0.8.1, P3): een flap aan het eind van het schotpapier hangt aan zijn eigen paneel (zijde, rand,
@@ -1215,7 +1215,7 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
         // driehoeken), gaat daarop en niet om de rand naar binnen
         if (soort === "polygoon" && best !== haaks && Math.abs(Math.abs(haaks.hoek) - Math.PI / 2) < 1e-6 && haaks.score < best.score + 1.5) best = haaks;
       }
-      // V996: het hoekdriehoekje dat om de kop van HW gaat, ligt binnen op de bodem, niet erin: de eerste t gaat over de kop
+      // V993: het hoekdriehoekje dat om de kop van HW gaat, ligt binnen op de bodem, niet erin: de eerste t gaat over de kop
       if (u.overgangen && ouder.diepte === 1) {
         const ver = (q: Punt) => Math.hypot(q.x - basisMidden.x, q.y - basisMidden.y);
         const [a, b] = ver(s.van) < ver(s.naar) ? [s.van, s.naar] : [s.naar, s.van];
@@ -1298,7 +1298,7 @@ export function rondes(g: Geplaatst[], soort: VouwSoort, u: Uitslagdeel): Map<st
     } else if (soort === "kast" || soort === "plaat") {
       r = richting(x) === (lang ? "x" : "y") ? 2 : 3;
     } else if (soort === "polygoon" && u.overgangen) {
-      // V996 (H18.4): eerst wat buiten tegen HW gaat (met het hoekje dat eraan hangt), dan wat in de opening naar binnen gaat
+      // V993 (H18.4): eerst wat buiten tegen HW gaat (met het hoekje dat eraan hangt), dan wat in de opening naar binnen gaat
       r = !o.ouder ? (Math.abs(x.hoek) < Math.PI * 0.75 ? 2 : 3) : ronde(o);
     } else if (soort === "polygoon") {
       r = !o.ouder ? (!u.verstek && x.diepte % 2 === 1 && Number(x.paneel.id.slice(1)) % 2 === 0 ? 2 : 3) : ronde(o);

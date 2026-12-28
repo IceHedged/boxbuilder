@@ -39,7 +39,7 @@ export interface Plaat extends Karton {
    */
   uitsparingen?: Gat[];
   /**
-   * V997 (0.9.7, stap H; STOP 3, vraag 6; O-097-77; H18.4, M6): de halve inkeping van een kruisschot, per exemplaar (KS1 van
+   * V994 (0.9.7, stap H; STOP 3, vraag 6; O-097-77; H18.4, M6): de halve inkeping van een kruisschot, per exemplaar (KS1 van
    * boven, KS2 van onder): een snijlijn op het kartonvel en in het snijoverzicht. De maat van de plaat en de indeling blijven.
    */
   sleuven?: Record<string, Gat[]>;

@@ -19,7 +19,7 @@ export interface Snijregel {
   vorm?: Punt2[];
   /** H30, OP4 (vanaf 0.8.6): de gaten van de plaat (in de assen van de regel: x langs de lengte). */
   gaten?: Gat[];
-  /** V997 (H18.4, M6): de halve inkeping van een kruisschot, zoals zij van boven ligt (in de assen van de plaat zoals getekend). */
+  /** V994 (H18.4, M6): de halve inkeping van een kruisschot, zoals zij van boven ligt (in de assen van de plaat zoals getekend). */
   sleuven?: Gat[];
   /**
    * O-096-94 (0.9.7, stap C1; V720): de plaat zoals zij in de stuklijst staat, als haar eerste maat de kleinste is (B 104 × 134): het
@@ -57,7 +57,7 @@ export function snijoverzicht(stuklijst: Stuklijst, looprichting?: Record<string
           ? { x: r6(lengte - g.y - g.b), y: g.x, l: g.b, b: g.l, ...(g.vorm ? { vorm: g.vorm } : {}), omtrek: g.omtrek.map(([u, v]) => [r6(lengte - v), u] as [number, number]) }
           : { x: g.y, y: g.x, l: g.b, b: g.l, ...(g.vorm ? { vorm: g.vorm } : {}), ...(g.omtrek ? { omtrek: g.omtrek } : {}) },
     );
-    // V997: de inkeping van het eerste exemplaar; het andere is dezelfde plaat, ondersteboven. Een eigen regel, zoals een gat (OP4)
+    // V994: de inkeping van het eerste exemplaar; het andere is dezelfde plaat, ondersteboven. Een eigen regel, zoals een gat (OP4)
     const sleuven = Object.values(d.sleuven ?? {})[0];
     const lr = kartonLooprichting(looprichting, d.code);
     const loop: Snijregel["looprichting"] = lr === "x" || lr === "y" ? ((lr === "x") !== gedraaid ? "lengte" : "breedte") : null;

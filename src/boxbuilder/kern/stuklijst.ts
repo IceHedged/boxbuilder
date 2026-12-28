@@ -134,7 +134,7 @@ export function effectieveStuklijst(ontwerp: Ontwerp, resultaat: TemplateResulta
       parameter: { lengte: regel.lengte, breedte: regel.breedte, dikte: regel.dikte },
       blokken: [b.toon ?? b.id],
     };
-    // V997: de plaats van de inkeping hoort bij de maat van de template
+    // V994: de plaats van de inkeping hoort bij de maat van de template
     delete eigen.sleuven;
     delete eigen.verwijderd;
     delete eigen.doorgestreept;

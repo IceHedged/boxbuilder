@@ -793,7 +793,7 @@ function velVanStrook(papier: ReceptContext["papier"]): (x: { id: string; vlak: 
 }
 
 /**
- * V983, V1006 (0.9.7, STOP 3, antwoord 10; H11.2, SC6 c): de flappen van een schot, steun, richel, aanslag, geleider, magneetsteun of
+ * V983, V1000 (0.9.7, STOP 3, antwoord 10; H11.2, SC6 c): de flappen van een schot, steun, richel, aanslag, geleider, magneetsteun of
  * magneetvlak blijven bij het bekleden droog. Zegt geen zin bij het plaatsen dat zij lijm krijgen, dan staat het onder "Let op".
  */
 function flappenNogDroog(delen: readonly string[], beelden: readonly Beeld[], eerder: readonly StapBeelden[]): boolean {
@@ -991,7 +991,7 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"], beelden: re
   const gleuf = s.uitleg.sleutel === "huitleg.skelet.lade" || s.uitleg.sleutel === "huitleg.skelet.ladeGleufHoogte";
   // V965 (H-12; H18.4, M6): de halve inkepingen in de kruisschotten van de D6
   const kruis = herzien(c.r) && !c.r.modulair && s.bouw.includes("KS") ? c.r.karton.find((d) => d.code === "KS") : undefined;
-  // V996 (H18.4, O-097-83): de knippen in de omslag van bodem en top van de D6
+  // V993 (H18.4, O-097-83): de knippen in de omslag van bodem en top van de D6
   const knipVellen = s.soort === "bekleed" && s.vlak ? papier.flatMap((x) => x.keuzes).filter((k) => k.laag === s.vlak).flatMap((k) => k.optie.delen).filter((d) => d.uitslag?.overgangen) : [];
   if (tekens.snijden || folieStroken || overmaat || gleuf || kruis) hulp.push(zin("hulp.mes"));
   // V966 (H-17): "schuur de randen haaks" en "schuur zo nodig …": het schuurpapier staat erbij
@@ -1038,8 +1038,8 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"], beelden: re
     if (buur && s.vlak && c.vlakken.find((v) => v.id === s.vlak)?.type === "kast-buiten") notities.push(zin(`magneet.klepLigt${soort}`, { klep: naamMg(mg.klep), buur: naamMg(buur) }));
     if (rug && s.id === "samen.bakOpKast") notities.push(zin(`magneet.wandVoor${soort}`, { wand: naamMg(mg.wand), rug }));
   }
-  if (flappenDroog) notities.push(zin("nodig.flappenDroog", { f: g(SCHOT_FLAP) })); // (V983, V1006)
-  // V1005 (0.9.7, STOP 3, antwoord 9; H11.2): een schot naast een lade heeft aan die kant geen flap: "Let op" zegt het bij het bekleden en bij
+  if (flappenDroog) notities.push(zin("nodig.flappenDroog", { f: g(SCHOT_FLAP) })); // (V983, V1000)
+  // V999 (0.9.7, STOP 3, antwoord 9; H11.2): een schot naast een lade heeft aan die kant geen flap: "Let op" zegt het bij het bekleden en bij
   // het plaatsen (dan ziet de lezer welke kant bij de lade hoort)
   const schotVlakken = c.vlakken.filter((v) => v.extra?.schotten?.some((x) => x.exemplaren?.some((e) => e.open || (e.zonder && c.alle.find((z) => z.id === v.blokken[e.zijde]?.id)?.groep === "schot"))));
   if (schotVlakken.some((v) => (s.vlak === v.id && s.soort === "bekleed") || (s.id.startsWith("samen.schottenPlaatsen") && v.blokken.some((z) => s.nieuw.includes(z.id))))) notities.push(zin("nodig.flapBijLade"));
