@@ -73,11 +73,12 @@ describe("VT1, VT2 en HT8: de vouwbeelden van de 15 voorbeelden", () => {
   // staande hoek (`beeld.bandOmHoek`), die in de 15 voorbeelden nog niet voorkwam; het aantal beelden (265, 1279) is gelijk
   // V717 (0.9.7, stap C1): 26 zinnen: "onder de bodem" en "onder de bodem en boven naar binnen" komen erbij; de aantallen beelden zijn gelijk
   // 0.9.7, stap C2 (ronde 2): 27 zinnen: `beeld.vouwOpEnOmslag` komt erbij (één keer in plaats van `beeld.vouwOp`); de aantallen beelden zijn gelijk
-  it("265 vouwbeelden in 27 recepten (was 26, 24, V672: was 23), per voorbeeld zoals VT2 ze noemt; 1279 beelden", () => {
+  it("265 vouwbeelden in 27 recepten (was 26, 24, V672: was 23), per voorbeeld zoals VT2 ze noemt; 1276 beelden (V989: was 1279)", () => {
     const per = NAMEN.map(([naam, titel]) => `${titel} ${beelden(naam).filter((b) => b.soort === "vouwen").length}`);
     expect(rij("VT2")).toContain(`${per.join(", ")}; samen 265`);
     const alle = NAMEN.flatMap(([naam]) => beelden(naam));
-    expect(alle).toHaveLength(1279);
+    // V989 (na STOP 3): "Draai het deksel om" vervalt bij de drie voorbeelden met een los deksel: het ligt al op zijn kop
+    expect(alle).toHaveLength(1276);
     const vouw = alle.filter((b) => b.soort === "vouwen");
     expect(vouw).toHaveLength(265);
     expect(new Set(vouw.map((b) => b.zin.sleutel)).size).toBe(27);

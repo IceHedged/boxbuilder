@@ -963,7 +963,7 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
    * hoogste zes per stuk van de acht grootste. `kaal`: de lijn eindigt liever op het karton dan op het losse vel dat er in dit
    * beeld op komt (O-094-18: de lijn van PV1 eindigde op P12).
    */
-  const eindPunten = (stukken: P2[][], eigen: string[], code: boolean): { c: P2; prijs: number }[] => {
+  const eindPunten = (stukken: P2[][], eigen: string[], code: boolean, vrijVanPijl = false): { c: P2; prijs: number }[] => {
     const uit2: { c: P2; prijs: number }[] = [];
     if (!eigen.length) return uit2;
     for (const q of grootsteEerst(stukken, 8)) {
@@ -979,7 +979,7 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
       });
       const goed: { c: P2; prijs: number; d: number }[] = [];
       for (const c of punten) {
-        if (!binnen(q, c.x, c.y) || !eigenBovenAan(c, eigen) || labelVakken.some(({ vak: v }) => c.x > v.x0 && c.x < v.x1 && c.y > v.y0 && c.y < v.y1)) continue;
+        if ((vrijVanPijl && puntToeslag(c) > 0) || !binnen(q, c.x, c.y) || !eigenBovenAan(c, eigen) || labelVakken.some(({ vak: v }) => c.x > v.x0 && c.x < v.x1 && c.y > v.y0 && c.y < v.y1)) continue;
         const d = afstandTotRand(c, q);
         // een punt vlak langs de rand leest als het deel ernaast
         goed.push({ c, d, prijs: (d < PRIJS.randLucht ? PRIJS.rand * (1 - d / PRIJS.randLucht) : 0) + (code && onderLosVel(c) ? PRIJS.losVel : 0) });
@@ -1035,7 +1035,13 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
    * geen lijn, pijl, symbool, loep of andere tekst, met 1 mm lucht.
    */
   const besteNaast = (tekst: string, eigen: P2[][], eigenSleutels: string[], code: boolean, groep?: string): { naast: P2; eind: P2 } | undefined => {
-    const doelen = eindPunten(eigen, eigenSleutels, code);
+    let doelen = eindPunten(eigen, eigenSleutels, code);
+    // V992 (V695, HT3; volgt uit V989): ligt elk gekozen punt van een klein stuk vlak bij een pijlpunt, dan de punten die er wel vrij van
+    // zijn (H in 15f van de vrije vorm: het deksel ligt nu op zijn kop en zijn wand is maar een smal stuk te zien)
+    if (doelen.length && doelen.every((d) => puntToeslag(d.c) > 0)) {
+      const vrij = eindPunten(eigen, eigenSleutels, code, true);
+      if (vrij.length) doelen = vrij;
+    }
     if (!doelen.length) return undefined;
     const w = breed(tekst, TEKST_MIN, groep === undefined);
     const g = tekenGebied(t.kader);

@@ -1792,6 +1792,8 @@ export function bekleden(c: ReceptContext): Beeld[] {
         const eind = hier.map((y) => y.paneel.punten.map((p) => matPunt(y.gevouwen, lokaal(p)))).sort((p, q) => midden(p)[0] - midden(q)[0])[0]!;
         b.loepPunten = eind;
         b.loepMax = 5;
+        // (de twee flappen, elk aan een eind, telden zwaar in de keuze: bij een andere maat stond de kraag ineens van achter in beeld)
+        b.buitenGroep = true;
       }
       for (const y of overRand) for (const z of g0.filter((o) => mee.has(o.paneel.id) && o.ouder === y.paneel.id && y.scharnier)) {
         // (de vouwlijn is de rand waar het strookje over gaat; de boog volgt de omslag)

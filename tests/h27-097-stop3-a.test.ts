@@ -14,6 +14,7 @@ import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templat
 import { teksten } from "../src/boxbuilder/pdf/handleiding";
 import { beeldSvg } from "../src/boxbuilder/teken/beeld";
 import { kadersVanStap, tekenInstelling, zinTekst } from "../src/boxbuilder/teken/stapblad";
+import { composities } from "./helpers/composities";
 import { maakBeeldmodel } from "./helpers/eens";
 
 const [nl, en] = [teksten("nl"), teksten("en")];
@@ -84,6 +85,14 @@ describe("V988 (H4, H16.3; O-097-76): het kraagvel P3 en P4", () => {
     const binnen = b[2]!.papier.filter((p) => p.actie).flatMap((p) => p.punten.map((q) => q[0]));
     expect(Math.min(...binnen)).toBeCloseTo(h.min[0] + 2, 1);
     expect(Math.max(...binnen)).toBeCloseTo(h.max[0] - 2, 1);
+  });
+});
+
+describe("V988: de twee kleine flappen kiezen de camera van de kraag niet", () => {
+  it.each(["kraagdoos@groot", "kraagdoos@klein"])("%s: elk beeld van de kraag van links voor (was: van rechts of van achter)", (id) => {
+    const { model: m, stappen } = model(composities().find((c) => c.id === id)!.maak());
+    const nrs = new Set(stappen.filter((s) => s.onderdeel === "kraag").map((s) => s.nummer));
+    expect(new Set(m.stappen.filter((s) => nrs.has(s.nummer)).flatMap((s) => s.beelden.map((b) => b.camera)))).toEqual(new Set(["boven-voor-links"]));
   });
 });
 

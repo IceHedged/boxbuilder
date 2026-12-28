@@ -61,7 +61,7 @@ describe("V695 (PH-9, HT3): de plek en het eindpunt van een korte lijn", () => {
   });
   it("een lijn kruist bijna nooit een pijl, eindigt bijna nooit bij een pijlpunt en is bijna nooit langer dan 20 mm", () => {
     expect(alles("pijl").length).toBeLessThanOrEqual(4);
-    expect(alles("punt").length).toBeLessThanOrEqual(11);
+    expect(alles("punt").length).toBeLessThanOrEqual(10); // (V992: was 11; zonder V992 met V989 12)
     expect(alles("lang").length).toBeLessThanOrEqual(7);
   });
   it("BT12: een code op een ander deel heeft een lijn die te zien is: ST1 in 17a van de naaidoos (stond op MC1 met een lijn van 1 mm)", () => {
