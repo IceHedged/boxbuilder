@@ -177,7 +177,8 @@
     display: block;
     padding: 0;
     border: none;
-    background: white;
+    /* IN2: een uitslag is een vel: altijd licht, de lijnen van de tekening zijn vast en donker */
+    background: var(--vel);
     cursor: pointer;
   }
   .tekening :global(svg) {

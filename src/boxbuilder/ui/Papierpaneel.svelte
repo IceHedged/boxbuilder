@@ -326,8 +326,9 @@
         <div class="vellen">
           {#each r.vellen as v, vi (vi)}
             <figure>
+              <!-- IN2: de vel-indeling is een vel: altijd licht, lijnen en tekst in --vel-inkt -->
               <svg viewBox={`-2 -2 ${v.vel.breedte + 4} ${v.vel.hoogte + 4}`} style:width={`${(v.vel.breedte + 4) * 0.6}px`}>
-                <rect x="0" y="0" width={v.vel.breedte} height={v.vel.hoogte} style:fill="var(--papier)" style:stroke="var(--inkt)" stroke-width="1" />
+                <rect x="0" y="0" width={v.vel.breedte} height={v.vel.hoogte} style:fill="var(--vel)" style:stroke="var(--vel-inkt)" stroke-width="1" />
                 {#each v.plaatsingen as p (p.id)}
                   {@const uit = p.deel.uitslag}
                   {@const d = p.draai ?? (p.gedraaid ? 90 : 0)}
@@ -336,12 +337,12 @@
                   <g transform={`translate(${p.x + (d === 90 ? p.deel.h : d === 180 ? p.deel.b : 0)} ${p.y + (d === 180 ? p.deel.h : d === 270 ? p.deel.b : 0)}) rotate(${d})`}>
                     {#if uit}
                       <path d={uit.contour.map((q, i) => `${i ? "L" : "M"}${q.x} ${q.y}`).join(" ") + " Z"}
-                        fill={r.papier.kleur} fill-opacity="0.55" style:stroke="var(--inkt)" stroke-width="0.6" />
+                        fill={r.papier.kleur} fill-opacity="0.55" style:stroke="var(--vel-inkt)" stroke-width="0.6" />
                     {:else}
-                      <rect width={p.deel.b} height={p.deel.h} fill={r.papier.kleur} fill-opacity="0.55" style:stroke="var(--inkt)" stroke-width="0.6" />
+                      <rect width={p.deel.b} height={p.deel.h} fill={r.papier.kleur} fill-opacity="0.55" style:stroke="var(--vel-inkt)" stroke-width="0.6" />
                     {/if}
                   </g>
-                  <text x={mid.x} y={mid.y} font-size="9" text-anchor="middle" dominant-baseline="middle" style:fill="var(--inkt)">{paneelNaam(p.deel)}</text>
+                  <text x={mid.x} y={mid.y} font-size="9" text-anchor="middle" dominant-baseline="middle" style:fill="var(--vel-inkt)">{paneelNaam(p.deel)}</text>
                 {/each}
               </svg>
               <figcaption>{g(v.vel.breedte)} × {g(v.vel.hoogte)} · {vul(t("papier.speling"), { speling: g(v.speling) })}</figcaption>
@@ -408,7 +409,8 @@
   }
   .soort,
   .resultaat {
-    background: white;
+    /* U1 (TH6): een kader met velden, knoppen en tekst is een UI-vlak, geen vel; de vellen erin zijn --vel (IN2) */
+    background: var(--papier);
     border: 1px solid var(--rand);
     padding: 0.6rem;
   }

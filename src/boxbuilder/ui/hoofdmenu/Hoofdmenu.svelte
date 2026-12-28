@@ -9,7 +9,8 @@
   import Dialoog from "../../../gedeeld/ui/raam/Dialoog.svelte";
   import Dropdown from "../../../gedeeld/ui/raam/Dropdown.svelte";
   import Statusbalk from "../../../gedeeld/ui/raam/Statusbalk.svelte";
-  import type { Menu, MenuRegel, Scherm } from "../../../gedeeld/ui/raam/menu";
+  import type { Menu, Scherm } from "../../../gedeeld/ui/raam/menu";
+  import { beeldRegels, helpRegels } from "../../../gedeeld/ui/raam/beeldmenu";
   import { KAARTEN } from "../../kern/templates";
   import Papierbibliotheek from "../Papierbibliotheek.svelte";
   import { bib } from "../bibliotheekopslag.svelte";
@@ -26,8 +27,6 @@
     actief,
     kiesScherm,
     naarStart,
-    taalMenu,
-    overBound,
     openTemplate,
     openRegel,
     importeer,
@@ -37,8 +36,6 @@
     actief: boolean;
     kiesScherm: (s: Scherm) => void;
     naarStart?: () => void;
-    taalMenu: MenuRegel;
-    overBound: MenuRegel;
     openTemplate: (sleutel: string) => void;
     openRegel: (r: OntwerpRegel) => void;
     importeer: () => void;
@@ -114,10 +111,12 @@
       regels: [
         ...TABS.map((x, i) => ({ icoon: x.icoon, naam: t(`hoofdmenu.${x.id}`), toets: String(i + 1), vink: tab === x.id, doe: () => (tab = x.id) })),
         "-",
-        taalMenu,
+        // plan 0.9.8, DM6: Thema en Taal, in elk scherm van Bound gelijk
+        ...beeldRegels(),
       ],
     },
-    { naam: t("box.menu.help"), regels: [overBound] },
+    // LG6: Help › Over Bound opent het gedeelde venster
+    { naam: t("box.menu.help"), regels: helpRegels() },
   ]);
 
   function toets(e: KeyboardEvent) {
@@ -207,7 +206,7 @@
       {#if tab === "templates"}
         <TemplatesTab {zoek} {filter} bind:gekozen={gekozenTemplate} onopen={openTemplate} />
       {:else if tab === "ontwerpen"}
-        <OntwerpenTab {regels} zoek={ontwerpen.regels.length ? zoek.trim() : ""} bind:gekozen={gekozenOntwerp} onopen={openRegel} />
+        <OntwerpenTab {regels} zoek={ontwerpen.regels.length ? zoek.trim() : ""} bind:gekozen={gekozenOntwerp} onopen={openRegel} onnieuw={() => (tab = "templates")} />
       {:else}
         <!-- HM4: de papierbibliotheek als tab (geen venster) -->
         <Papierbibliotheek stand="beheer" ingebed bind:gekozen={gekozenPapier} onsluit={() => {}} />

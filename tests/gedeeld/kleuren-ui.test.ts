@@ -1,6 +1,6 @@
 // Plan 0.9.8, TT1 (TH6): geen kleur buiten de tokens van src/gedeeld/thema.css in de UI. Dit is de kleurtest van
 // bouwplan 0.8.4 (T7, tests/ui-boxbuilder/kleuren.test.ts), nu over src/start/, src/gedeeld/ui/, src/stab/ui/ en
-// src/boxbuilder/ui/ (en src/gedeeld/Taalkeuze.svelte), en ook op kleurnamen in CSS (`background: white`, U1).
+// src/boxbuilder/ui/, en ook op kleurnamen in CSS (`background: white`, U1).
 // IN1: inhoud houdt haar kleur in elk thema. Elk bestand met inhoud staat in UITZONDERINGEN, met de reden.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -17,7 +17,8 @@ function bestanden(map: string): string[] {
 
 // TH6: de mappen van de UI
 const MAPPEN = ["src/start", "src/gedeeld/ui", "src/stab/ui", "src/boxbuilder/ui"];
-const LOS = ["src/gedeeld/Taalkeuze.svelte"];
+// HM8: src/gedeeld/Taalkeuze.svelte is vervallen (de taalkeuze staat in Beeld › Taal)
+const LOS: string[] = [];
 
 // TH6: kleurnamen van CSS. `transparent`, `currentColor`, `none` en `inherit` zijn geen kleur van een thema.
 const NAMEN =
@@ -70,11 +71,6 @@ const UITZONDERINGEN: Uitzondering[] = [
     bestand: "src/boxbuilder/ui/kaartrenderer.ts",
     patroon: /\b(?:Hemisphere|Directional)Light\(0x/,
     reden: "IN1, IN3: het licht van de 3D-scène (wit licht, warme grond) hoort bij het model en zijn materialen; zelfde licht als drie-d/weergave.ts (TK4)",
-  },
-  {
-    bestand: "src/boxbuilder/ui/kaartrenderer.ts",
-    patroon: /setClearColor\(0x000000, 0\)/,
-    reden: "geen kleur: de renderer wist naar volledig doorzichtig (alfa 0); het vlak eronder komt uit de CSS van de kaart",
   },
 ];
 

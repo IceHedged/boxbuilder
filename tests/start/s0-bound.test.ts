@@ -59,7 +59,8 @@ describe("B15: versie 0.9.7 (bouwplan 0.9, ronde 0.9.6 omzetten en herzien), naa
   });
   it("startvenster in beide talen", () => {
     for (const t of [nl, en] as Record<string, string>[]) {
-      for (const k of ["start.vraag", "start.stab", "start.boxbuilder", "start.onthoud", "start.terug", "start.binnenkort"]) expect(t[k]).toBeTruthy();
+      // Plan 0.9.8, HM8: start.vraag en start.binnenkort zijn vervallen (zie tests/start/hoofdmenu.test.ts)
+      for (const k of ["start.stab", "start.boxbuilder", "start.onthoud", "start.terug"]) expect(t[k]).toBeTruthy();
     }
     expect((nl as Record<string, string>)["app.naam"]).toBe("Bound");
   });

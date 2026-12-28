@@ -119,7 +119,8 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    background: white;
+    /* IN2: de tekening voor en na ligt op een vel (vaste kleuren uit teken/) */
+    background: var(--vel);
     border: 1px solid var(--rand);
     padding: 0.4rem;
   }
@@ -132,6 +133,10 @@
   .klein {
     color: var(--inkt-55);
     font-size: 0.75rem;
+  }
+  /* IN2: tekst op een vel is een tint van --vel-inkt, nooit van --inkt (in licht gelijk aan --inkt-55) */
+  .tekening span {
+    color: color-mix(in oklab, var(--vel-inkt) 55%, var(--vel));
   }
   ul {
     padding-left: 1.1rem;

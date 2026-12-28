@@ -1,18 +1,30 @@
 // Plan 0.7, S0 (3.1): Bound start met het keuzevenster; keuze onthouden; terug naar start.
-import { expect, test } from "@playwright/test";
+// Plan 0.9.8, hoofdstuk 4 (HM1–HM9, 4.3) en TT8 (AN1–AN5): het hoofdmenu met de menubalk en de twee kaarten.
+import { expect, test, type Page } from "@playwright/test";
 
 test.use({ storageState: { cookies: [], origins: [] } });
+
+const kop = (page: Page) => page.getByRole("heading", { level: 1, name: "Bound", exact: true });
+/** een menu van de menubalk openen (HM1) */
+const menu = (page: Page, naam: string) => page.getByRole("menubar").getByRole("menuitem", { name: naam, exact: true }).click();
+/** TT8: loopt de animatie van deze kaart? null = geen WebGL (de kaart toont dan het stilstaande beeld, IL5) */
+const bezig = (page: Page, module: "stab" | "boxbuilder") =>
+  page.evaluate((m) => {
+    const canvas = document.querySelector(`[data-kaart="${m}"] canvas`) as (HTMLCanvasElement & { __illustratie?: { bezig(): boolean } }) | null;
+    return canvas?.__illustratie ? canvas.__illustratie.bezig() : null;
+  }, module);
 
 test("startvenster: twee keuzes, Boxbuilder kiezen en terug", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle("Bound");
-  await expect(page.getByRole("heading", { name: "Wat ga je maken?" })).toBeVisible();
+  await expect(kop(page)).toBeVisible();
+  await expect(page.getByText("Ontwerpstudio voor boekbinden en kartonnage.")).toBeVisible();
   await expect(page.getByRole("button", { name: /StabApp Studio/ })).toBeVisible();
   await page.getByRole("button", { name: /Boxbuilder 3D Suite/ }).click();
   await expect(page.getByRole("button", { name: "Nieuw" })).toBeVisible();
   // zonder vinkje: na herladen weer het startvenster
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Wat ga je maken?" })).toBeVisible();
+  await expect(kop(page)).toBeVisible();
 });
 
 test("onthoud mijn keuze, en de knop terug vergeet de keuze", async ({ page }) => {
@@ -22,9 +34,9 @@ test("onthoud mijn keuze, en de knop terug vergeet de keuze", async ({ page }) =
   await page.reload();
   await expect(page.getByRole("button", { name: "Terug naar het startvenster" })).toBeVisible();
   await page.getByRole("button", { name: "Terug naar het startvenster" }).click();
-  await expect(page.getByRole("heading", { name: "Wat ga je maken?" })).toBeVisible();
+  await expect(kop(page)).toBeVisible();
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Wat ga je maken?" })).toBeVisible();
+  await expect(kop(page)).toBeVisible();
 });
 
 test("Libron is het lettertype van de schermen", async ({ page }) => {
@@ -35,15 +47,108 @@ test("Libron is het lettertype van de schermen", async ({ page }) => {
   expect(await page.evaluate(() => document.fonts.check('16px "Libron"'))).toBe(true);
 });
 
-test("controle 0.8.4: de taalkeuze is een keuzelijst van de app (geen <select>)", async ({ page }) => {
+test("HM1, HM2, HM8: de menubalk van het hoofdmenu; de taal wisselt via Beeld › Taal (geen <select>)", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("select")).toHaveCount(0);
-  const taal = page.getByRole("combobox", { name: "Taal" });
-  await expect(taal).toHaveText("Nederlands");
-  await taal.click();
-  await page.getByRole("option", { name: "English" }).click();
-  await expect(page.getByRole("heading", { name: "What are you making?" })).toBeVisible();
-  await page.getByRole("combobox", { name: "Language" }).click();
-  await page.getByRole("option", { name: "Nederlands" }).click();
-  await expect(page.getByRole("heading", { name: "Wat ga je maken?" })).toBeVisible();
+  // HM1: Bestand, Beeld, Help; geen schermkeuze; rechts de versie
+  await expect(page.getByRole("menubar").getByRole("menuitem")).toHaveText(["Bestand", "Beeld", "Help"]);
+  await expect(page.getByRole("tab")).toHaveCount(0);
+  await expect(page.locator(".menubalk")).toContainText(/\d+\.\d+\.\d+/);
+  // HM8: de vraag en de derde kaart zijn vervallen
+  await expect(page.getByText("Wat ga je maken?")).toHaveCount(0);
+  await expect(page.locator("[data-kaart]")).toHaveCount(2);
+  // HM2: Bestand heeft Openen… en Afsluiten
+  await menu(page, "Bestand");
+  await expect(page.getByRole("menuitem", { name: /Openen…/ })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Afsluiten" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  // HM8: Beeld › Taal
+  await menu(page, "Beeld");
+  await page.getByRole("menuitem", { name: /Taal/ }).hover();
+  await page.getByRole("menuitem", { name: "English" }).click();
+  await expect(page.getByText("Design studio for bookbinding and box making.")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Japanese stabbinding/ })).toBeVisible();
+  await expect(page.getByLabel("Remember my choice")).toBeVisible();
+  await menu(page, "View");
+  await page.getByRole("menuitem", { name: /Language/ }).hover();
+  await page.getByRole("menuitem", { name: "Nederlands" }).click();
+  await expect(page.getByRole("button", { name: /Japanse steekbindingen/ })).toBeVisible();
+  await expect(kop(page)).toBeVisible();
+});
+
+test("HM2: Help › Over Bound opent het venster", async ({ page }) => {
+  await page.goto("/");
+  await menu(page, "Help");
+  await page.getByRole("menuitem", { name: "Over Bound" }).click();
+  await expect(page.getByRole("dialog")).toContainText("Bound");
+});
+
+test("HM2: een bestand openen kiest de module; een onbekend bestand geeft een melding", async ({ page }) => {
+  await page.goto("/");
+  const kies = async (naam: string, tekst: string) => {
+    const wacht = page.waitForEvent("filechooser");
+    await page.keyboard.press("Control+o"); // HM2: Ctrl+O
+    await (await wacht).setFiles({ name: naam, mimeType: "application/json", buffer: Buffer.from(tekst) });
+  };
+  await kies("x.json", JSON.stringify({ a: 1 }));
+  await expect(page.getByRole("status").filter({ hasText: "Bound herkent dit bestand niet: x.json" })).toBeVisible();
+  await expect(kop(page)).toBeVisible();
+  await kies("leeg.json", JSON.stringify({ name: "leeg", holes: [] }));
+  // een patroon opent StabApp Studio
+  await expect(page.getByRole("button", { name: "Terug naar het startvenster" })).toBeVisible();
+});
+
+test("HM5: Tab bereikt de kaarten en Enter opent de module", async ({ page }) => {
+  await page.goto("/");
+  await page.locator('[data-kaart="boxbuilder"]').focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Nieuw" })).toBeVisible();
+});
+
+test("HM9: bij 1024 × 640 past het hoofdmenu zonder schuiven; onder 900 px staan de kaarten onder elkaar", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 640 });
+  await page.goto("/");
+  const vak = async (m: string) => (await page.locator(`[data-kaart="${m}"]`).boundingBox())!;
+  const [a, b] = [await vak("stab"), await vak("boxbuilder")];
+  expect(Math.abs(a.width - b.width)).toBeLessThan(1); // HM4: even breed
+  expect(Math.abs(a.y - b.y)).toBeLessThan(1); // naast elkaar
+  const onthoud = (await page.getByLabel("Onthoud mijn keuze").boundingBox())!;
+  expect(onthoud.y + onthoud.height).toBeLessThanOrEqual(640);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true);
+  await page.setViewportSize({ width: 880, height: 640 });
+  expect((await vak("boxbuilder")).y).toBeGreaterThan((await vak("stab")).y + 100);
+});
+
+test("TT8 (AN1, AN2): hover op een kaart start de animatie; de muis weg stopt haar", async ({ page }) => {
+  await page.goto("/");
+  test.skip((await bezig(page, "stab")) === null, "geen WebGL in deze browser: de kaart toont het stilstaande beeld (IL5)");
+  expect(await bezig(page, "stab")).toBe(false); // IL4: in rust loopt er geen lus
+  await page.locator('[data-kaart="stab"]').hover();
+  await expect.poll(() => bezig(page, "stab")).toBe(true);
+  expect(await bezig(page, "boxbuilder")).toBe(false);
+  await page.getByRole("heading", { level: 1 }).hover();
+  await expect.poll(() => bezig(page, "stab")).toBe(false); // AN2: in 0,55 s terug naar de ruststand
+});
+
+test("TT8 (AN1): focus op een kaart start de animatie", async ({ page }) => {
+  await page.goto("/");
+  test.skip((await bezig(page, "boxbuilder")) === null, "geen WebGL in deze browser (IL5)");
+  await page.locator('[data-kaart="boxbuilder"]').focus();
+  await expect.poll(() => bezig(page, "boxbuilder")).toBe(true);
+});
+
+test("TT8 (AN3): met prefers-reduced-motion start de animatie niet", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  test.skip((await bezig(page, "stab")) === null, "geen WebGL in deze browser (IL5)");
+  await page.locator('[data-kaart="stab"]').hover();
+  await page.waitForTimeout(300);
+  expect(await bezig(page, "stab")).toBe(false);
+});
+
+test("TT8 (AN5): een klik opent de module direct, ook als de animatie loopt", async ({ page }) => {
+  await page.goto("/");
+  await page.locator('[data-kaart="boxbuilder"]').hover();
+  await page.locator('[data-kaart="boxbuilder"]').click();
+  await expect(page.getByRole("button", { name: "Nieuw" })).toBeVisible();
 });

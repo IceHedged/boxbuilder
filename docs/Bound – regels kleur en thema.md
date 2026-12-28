@@ -52,7 +52,7 @@ Bij KL5: de donkere modus bestaat vanaf 0.9.8. De laatste zin van KL5 ("Donker v
 | TH2 | Een thema geeft alleen `--papier` en `--inkt` een waarde. Licht: `#faf5ea` en `#2a2620`. Donker: `#2a2620` en `#faf5ea`. `--vermiljoen` is in beide thema's `#e34234`. |
 | TH3 | Elke andere tint is een mengsel van de basiskleuren, met één vast percentage voor beide thema's (tabel in paragraaf 3). Een mengsel krijgt nooit een eigen waarde per thema. Enige uitzondering: `--schaduw` (TH7). |
 | TH4 | Het thema staat op `<html>` als `data-thema="licht"` of `data-thema="donker"`. Alleen `src/gedeeld/thema.css` heeft een selector op `data-thema`. Het blok voor donker zet `--papier`, `--inkt`, `--schaduw` en `color-scheme`. |
-| TH5 | Een component kent het thema niet. Geen `if (donker)`, geen selector op `data-thema`, geen `prefers-color-scheme` buiten `src/gedeeld/`. |
+| TH5 | Een component kent het thema niet. Geen `if (donker)`, geen selector op `data-thema`, geen `prefers-color-scheme` buiten `src/gedeeld/`. Enige uitzondering: het startblok van `index.html` (TK3, voorlopig). |
 | TH6 | Geen kleur buiten de tokens in de UI: geen hex, geen `rgb(`, geen `hsl(`, geen kleurnaam (ook niet `white` en `black` in CSS). Dit geldt voor `src/start/`, `src/gedeeld/ui/`, `src/stab/ui/` en `src/boxbuilder/ui/`. |
 | TH7 | `--schaduw` is in licht `inkt 14 % + transparant`. In donker is inkt licht; een lichte schaduw is fout. Daarom in donker: `zwart 45 % + transparant` (voorlopig, VK7). Een zwevend vlak heeft in beide thema's ook een rand van 1 px in `--rand`. |
 | TH8 | Een inktvlak (de primaire knop, een actief gereedschap, een tooltip) is altijd `background: var(--inkt)` met `color: var(--papier)`. Nooit een van de twee los. |
@@ -93,7 +93,26 @@ Een mengsel met inkt is "inkt + papier"; `--verm-zacht` is "vermiljoen 12 % + pa
 
 `--vel` en `--vel-inkt` hebben in beide thema's de lichte waarde. `--schaduw` is het enige token met een eigen waarde per thema (TH3).
 
-### 3.3 Bekend punt: `--inkt-55`
+### 3.3 De 3D-ruimte (voorlopig)
+
+IN3 zegt: de achtergrond van de 3D-ruimte is `--werkvlak`. Maar de lichte 3D-achtergrond van vóór 0.9.8 is `#faf8f4`. Dat is geen mengsel van papier en inkt, en `--werkvlak` is in licht `#ece7dc`. Met `--werkvlak` zou de 3D-weergave in licht dus veranderen, en dat mag niet (TH9). Daarom heeft de 3D-ruimte voorlopig eigen tokens. In licht hebben zij de kleur van vóór 0.9.8; in donker volgen de achtergrond en de assen het thema.
+
+| Token | Licht | Donker | Op `--ruimte`: licht | Op `--ruimte`: donker | Mag voor |
+| --- | --- | --- | --- | --- | --- |
+| `--ruimte` | `#faf8f4` | `--werkvlak` (`#35302a`) | – | – | het vlak van de 3D-ruimte |
+| `--ruimte-as` | `#222222` | `--inkt` (`#faf5ea`) | 15,0 | 12,0 | stippellijnen, maatlijnen en assen in de 3D-ruimte (CT2: 3 : 1 of meer in beide thema's) |
+| `--ruimte-lijn` | `#3a3a3a` | `#3a3a3a` | – | – | de randlijn van een deel; ligt op het model (IN1), geen eis |
+| `--ruimte-greep` | `#1f6feb` | `#1f6feb` | 4,4 | **2,8** | de greep om een deel te verslepen; ligt op het model |
+| `--ruimte-pijl` | `#d9822b` | `#d9822b` | 2,8 | 4,5 | de pijl van een beweging bij het model |
+| `--ruimte-botsing` | `#d03030` | `#d03030` | 4,8 | 2,6 | een botsing: de kleur van het deel van het model dat botst |
+
+Hoe het werkt: `--ruimte` en `--ruimte-as` zijn `light-dark(licht, donker)`. Die functie volgt `color-scheme`, en dat zet het thema al (TH4). Het blok voor donker blijft dus precies vier dingen zetten. De vier andere tokens liggen op het model (inhoud, IN1) en hebben één vaste waarde.
+
+Bekend punt: `--ruimte-greep` haalt naast het model, op `--ruimte`, in donker 2,8 : 1. Dat is net onder 3 : 1 (CT2). Op het model zelf hangt het contrast af van het materiaal. De test legt de waarde vast.
+
+**Open vraag aan de gebruiker.** Mag de lichte 3D-achtergrond later `--werkvlak` worden (iets donkerder dan nu)? Dan vervallen `--ruimte` en `--ruimte-as`: de 3D-ruimte gebruikt dan `--werkvlak` en `--inkt`, zoals IN3 zegt. Tot dat besluit gelden de tokens hierboven.
+
+### 3.4 Bekend punt: `--inkt-55`
 
 `--inkt-55` op papier is in licht 3,9 : 1. Het plan UI-vernieuwing gebruikt deze tint voor sneltoetsen en eenheden (kleine tekst). Dat is minder dan 4,5 : 1. Op `--balk` is het 3,5 : 1. Dit bestaat al; de donkere modus maakt het niet erger (4,8).
 
@@ -119,7 +138,7 @@ Voorlopig (VK2): het blijft zoals het is. Het lichte thema verandert niet (TH9).
 | --- | --- |
 | IN1 | **Inhoud houdt haar kleur in elk thema.** Inhoud is: de kleur van een papier, een materiaal of het palet; een scan of foto; de PDF; een SVG- of PNG-export; een materiaal op het 3D-model. |
 | IN2 | **Een vel is altijd licht.** Een voorbeeld van een pagina, een uitslag, een vel of een print 1:1 ligt op een vlak `--vel` met tekst en lijnen in `--vel-inkt`. Deze twee tokens hebben in beide thema's de lichte waarde (`#faf5ea` en `#2a2620`; voorlopig, VK3). De zeven keer `background: white` wordt `var(--vel)`. Tekst op een vel is `--vel-inkt`, nooit `--inkt`. |
-| IN3 | **De 3D-ruimte is UI, het model is inhoud.** De achtergrond is `--werkvlak`. Randlijnen, stippellijnen, maatlijnen, labels en grepen lezen een token. De materialen in `drie-d/kleuren.ts` blijven vast. |
+| IN3 | **De 3D-ruimte is UI, het model is inhoud.** De achtergrond is `--werkvlak` (voorlopig: `--ruimte`, zie 3.3). Randlijnen, stippellijnen, maatlijnen, labels en grepen lezen een token. De materialen in `drie-d/kleuren.ts` blijven vast. |
 | IN4 | **Code die op een canvas tekent** (three.js, 2D-canvas, WebGL) leest kleuren van de UI alleen met `themaKleur(naam)` uit `src/gedeeld/thema.ts`. Deze code luistert naar het signaal `themaGewijzigd` en tekent dan opnieuw. Een bewaard beeld vervalt bij dat signaal. |
 | IN5 | **Een export gebruikt nooit de kleuren van het scherm.** Het lijndiagram (PNG) en elke andere export tekenen met vaste, lichte kleuren (KL6). |
 | IN6 | Iconen gebruiken `currentColor` (IR1). Het logo in de UI ook. |
@@ -139,7 +158,7 @@ Bij IN5: de plaatsen waar een beeld naar een canvas gaat, zijn `Studio.svelte` e
 | --- | --- |
 | TK1 | Beeld › Thema heeft drie keuzes: **Systeem** (standaard), **Licht**, **Donker** (voorlopig, VK4). De keuze staat in `localStorage` (`bound.thema`), zoals de taal. |
 | TK2 | Bij "Systeem" volgt Bound `prefers-color-scheme`, ook als Windows wisselt terwijl de app open is. |
-| TK3 | Het thema staat op `<html>` vóór de eerste tekening (in `src/main.ts`, vóór `mount`). Er is geen lichte flits bij de start in donker. |
+| TK3 | Het thema staat op `<html>` vóór de eerste tekening. `src/main.ts` roept daarvoor `startThema()` uit `src/gedeeld/thema.ts` aan, vóór `mount`. Alleen `thema.ts` zet het attribuut; `index.html` heeft het niet. Er is geen lichte flits bij de start in donker. **Eén uitzondering (voorlopig):** `index.html` loopt vóór de bundel en kan `thema.css` en `thema.ts` dan nog niet gebruiken. Een klein blok daar leest de keuze (`bound.thema`, bij "Systeem" `prefers-color-scheme`) en zet alleen de achtergrond en de tekstkleur van `<html>`, met de waarden van TH2. Het laadscherm (LG5) staat in hetzelfde bestand en gebruikt ook `--vermiljoen` als vaste waarde. `src/main.ts` haalt die kleuren en het laadscherm weg zodra de app er is. `tests/gedeeld/thema.test.ts` vergelijkt de waarden met `thema.css`. |
 | TK4 | De titelbalk van het venster volgt het thema, als Tauri 2 dat toelaat (`setTheme` op het venster). Kan het niet: de titelbalk volgt Windows; noteer het. |
 | TK5 | De wissel heeft geen animatie. Bij `prefers-reduced-motion` verandert er dus niets extra. |
 | TK6 | Sleutels: `thema.titel`, `thema.systeem`, `thema.licht`, `thema.donker` (nl en en). |
@@ -152,7 +171,7 @@ Deze regels volgen voorstel (a) van het plan 0.9.8, hoofdstuk 10. Zij gelden voo
 
 | # | Keuze | Wat nu geldt (voorlopig) | De andere keuze | Regel |
 | --- | --- | --- | --- | --- |
-| VK2 | `--inkt-55` voor kleine tekst | Het blijft zoals het is; het is een bekend punt (3.3). Het lichte thema verandert niet (TH9). | Het mengsel sterker maken, tot 4,5 : 1. Sneltoetsen en eenheden worden dan iets donkerder in licht. | tabel 3.1 |
+| VK2 | `--inkt-55` voor kleine tekst | Het blijft zoals het is; het is een bekend punt (3.4). Het lichte thema verandert niet (TH9). | Het mengsel sterker maken, tot 4,5 : 1. Sneltoetsen en eenheden worden dan iets donkerder in licht. | tabel 3.1 |
 | VK3 | De kleur van een vel | Het lichte papier `#faf5ea`, ook in donker. | Zuiver wit `#ffffff`. | IN2, tabel 3.2 |
 | VK4 | Wie kiest het thema | Systeem, Licht en Donker; standaard Systeem. | Alleen Licht en Donker; standaard Licht. | TK1 |
 | VK7 | De schaduw in donker | Zwart 45 %. | Geen schaduw in donker, alleen de rand. | TH7, tabel 3.2 |

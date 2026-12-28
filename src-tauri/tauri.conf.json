@@ -18,7 +18,19 @@
       }
     ],
     "security": {
-      "csp": null
+      "csp": null,
+      "capabilities": [
+        "default",
+        {
+          "identifier": "thema",
+          "windows": [
+            "main"
+          ],
+          "permissions": [
+            "core:window:allow-set-theme"
+          ]
+        }
+      ]
     }
   },
   "bundle": {

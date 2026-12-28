@@ -26,6 +26,7 @@
   import Dialoog from "../../../gedeeld/ui/raam/Dialoog.svelte";
   import SneltoetsenVenster from "../studio/SneltoetsenVenster.svelte";
   import type { Menu, MenuRegel, Scherm } from "../../../gedeeld/ui/raam/menu";
+  import { beeldRegels, helpRegels } from "../../../gedeeld/ui/raam/beeldmenu";
   import NaaiproefPaneel from "./NaaiproefPaneel.svelte";
   import { bundelMap, bundelOpties, exporteerBundel, zipSchrijver } from "../../export/bundel";
   import AfdrukVenster from "./AfdrukVenster.svelte";
@@ -475,7 +476,10 @@
       { icoon: "controles", naam: t("stab.e.controles"), grijs: geenPatroon, doe: () => (controleOpen = true) },
       ...(doos ? ["-" as const, { icoon: "box", naam: t("stab.ui.doos"), grijs: geenPatroon, doe: () => patroon && doos(patroon, echteOpties) }] : []),
     ] },
-    { naam: t("stab.ui.m.help"), regels: [{ icoon: "help", naam: t("stab.ui.sneltoetsen"), toets: "F1", doe: () => (toetsenOpen = true) }] },
+    // plan 0.9.8, DM6 (voorlopig): Export krijgt een menu Beeld met alleen Thema en Taal, zoals elk scherm van Bound
+    { naam: t("stab.ui.m.beeld"), regels: beeldRegels() },
+    // LG6: Help › Over Bound opent het gedeelde venster
+    { naam: t("stab.ui.m.help"), regels: helpRegels([{ icoon: "help", naam: t("stab.ui.sneltoetsen"), toets: "F1", doe: () => (toetsenOpen = true) }]) },
   ]);
   const splitRegels = $derived<MenuRegel[]>([
     { icoon: "map", naam: `${t("stab.e.bundel")} – ${t("stab.e.bundelMap")}`, tip: t("stab.e.bundelUitleg"), grijs: opties.sizes.length ? null : t("stab.ui.e.kiesMaat"), doe: () => { bundelZip = false; void bundelNu(); } },
@@ -901,7 +905,8 @@
     max-width: 100%;
     max-height: 100%;
     height: auto;
-    background: var(--papier);
+    /* IN2: een pagina is een vel: altijd licht (de tekening uit teken/ heeft vaste, donkere kleuren) */
+    background: var(--vel);
     box-shadow: 0 4px 18px var(--schaduw);
   }
   .bladeren {

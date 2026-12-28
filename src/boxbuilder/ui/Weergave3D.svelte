@@ -8,6 +8,7 @@
   import { t } from "../../i18n/taal.svelte";
   import { bib, werkbeeld } from "./bibliotheekopslag.svelte";
   import Maatlaag, { type ToonMaat } from "./Maatlaag.svelte";
+  import { beeld as beeldkeuze } from "../../gedeeld/ui/raam/beeld.svelte";
 
   let {
     blokken,
@@ -166,6 +167,12 @@
   $effect(() => {
     weergave?.toon(blokken, kleuren, beweging, zijden, scharnierWeergave);
     if (weergave) houder.dataset.kleuren = weergave.kleurenInBeeld().join(" ");
+  });
+
+  // LG3: met het logo in de achtergrond is het doek doorzichtig waar geen model staat. De kleur van de 3D-ruimte en
+  // het logo liggen dan in het werkvlak eronder (.werk.ruimte en LogoSchaduw in studio/Studio.svelte).
+  $effect(() => {
+    weergave?.zetDoorzichtig(beeldkeuze.logoAchter);
   });
 
   $effect(() => {

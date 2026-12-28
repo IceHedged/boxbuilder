@@ -13,6 +13,7 @@
   import Dialoog from "../../../gedeeld/ui/raam/Dialoog.svelte";
   import MapOpenen from "../../../gedeeld/ui/MapOpenen.svelte";
   import type { Menu, MenuRegel, Scherm } from "../../../gedeeld/ui/raam/menu";
+  import { beeldRegels, helpRegels } from "../../../gedeeld/ui/raam/beeldmenu";
   import AfdrukVenster from "../../../stab/ui/export/AfdrukVenster.svelte";
   import { PAPIER, type Papier } from "../../../stab/export/afdrukken";
   import { inTauri, TauriBestanden } from "../../../stab/bibliotheek/tauri-bestanden";
@@ -38,15 +39,11 @@
     kiesScherm,
     naarStart,
     naarHoofdmenu,
-    taalMenu,
-    overBound,
   }: {
     actief: boolean;
     kiesScherm: (s: Scherm) => void;
     naarStart?: () => void;
     naarHoofdmenu: () => void;
-    taalMenu?: MenuRegel;
-    overBound?: MenuRegel;
   } = $props();
 
   // ---------------------------------------------------------------- de keuzes (EX2), onthouden
@@ -364,10 +361,13 @@
       regels: [
         { icoon: "vorige", naam: t("box.e.vorige"), toets: "←", grijs: pagina > 0 ? null : t("box.e.eerstePagina"), doe: () => blader(-1) },
         { icoon: "volgende", naam: t("box.e.volgende"), toets: "→", grijs: pagina < aantal - 1 ? null : t("box.e.laatstePagina"), doe: () => blader(1) },
-        ...(taalMenu ? ["-" as const, taalMenu] : []),
+        "-",
+        // plan 0.9.8, DM6: Thema en Taal, in elk scherm van Bound gelijk
+        ...beeldRegels(),
       ],
     },
-    { naam: t("box.menu.help"), regels: overBound ? [overBound] : [] },
+    // LG6: Help › Over Bound opent het gedeelde venster
+    { naam: t("box.menu.help"), regels: helpRegels() },
   ]);
 
   function toets(e: KeyboardEvent) {
@@ -757,7 +757,8 @@
     margin: auto;
     max-width: calc(100% - 32px);
     max-height: calc(100% - 32px);
-    background: var(--papier);
+    /* IN2: een pagina van de handleiding is een vel: altijd licht */
+    background: var(--vel);
     box-shadow: 0 2px 10px color-mix(in oklab, var(--inkt) 18%, transparent);
     display: block;
   }

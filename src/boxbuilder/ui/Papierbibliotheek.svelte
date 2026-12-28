@@ -596,7 +596,8 @@
     gap: 0.35rem;
     padding: 0.6rem 0.8rem;
     border: 1px solid var(--rand);
-    background: white;
+    /* U1 (TH6): een formulier met velden en knoppen is een UI-vlak, geen vel (IN2) */
+    background: var(--papier);
     font-size: 0.85rem;
   }
   .formulier label {
@@ -653,7 +654,8 @@
     align-items: center;
     gap: 0.25rem;
     padding: 0.5rem;
-    background: white;
+    /* U1 (TH6): de kaart van een papier is een UI-vlak; de scan erop is inhoud (IN1) */
+    background: var(--papier);
     font-size: 0.8rem;
   }
   .kaart {

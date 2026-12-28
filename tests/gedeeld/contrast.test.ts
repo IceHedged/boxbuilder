@@ -72,6 +72,20 @@ const waarde = (naam: string, thema: Thema) => (thema === "donker" ? DONKER.get(
 const NAMEN: Record<string, Rgb> = { black: [0, 0, 0], white: [255, 255, 255] };
 const MENGSEL = /^color-mix\(in oklab, (.+?) (\d+(?:\.\d+)?)%, (.+)\)$/;
 
+/** De twee delen van `light-dark(a, b)`, gesplitst op de komma buiten haakjes; null als het geen light-dark is. */
+function lichtDonker(tekst: string): [string, string] | null {
+  const m = /^light-dark\((.*)\)$/.exec(tekst.trim());
+  if (!m) return null;
+  let diepte = 0;
+  for (let i = 0; i < m[1]!.length; i++) {
+    const c = m[1]![i];
+    if (c === "(") diepte++;
+    else if (c === ")") diepte--;
+    else if (c === "," && diepte === 0) return [m[1]!.slice(0, i).trim(), m[1]!.slice(i + 1).trim()];
+  }
+  return null;
+}
+
 /** De kleur van een dekkend token of een dekkende waarde in een thema. */
 function kleur(tekst: string, thema: Thema): Rgb {
   const t = tekst.trim();
@@ -84,6 +98,9 @@ function kleur(tekst: string, thema: Thema): Rgb {
     if (w === undefined) throw new Error(`thema.css heeft geen token ${t}`);
     return kleur(w, thema);
   }
+  // light-dark(a, b) volgt color-scheme: a in licht, b in donker (de 3D-ruimte, IN3)
+  const ld = lichtDonker(t);
+  if (ld) return kleur(ld[thema === "licht" ? 0 : 1], thema);
   const m = MENGSEL.exec(t);
   if (m) {
     if (m[3] === "transparent" || m[1] === "transparent") throw new Error(`${t} is niet dekkend`);
@@ -105,6 +122,9 @@ type Rol =
   | "sier" // geen eis
   | "vlak" // geen eigen eis; tekst in --inkt erop
   | "vel" // IN2: in beide thema's licht
+  | "ruimte" // IN3 (voorlopig): het vlak van de 3D-ruimte; in licht zoals vóór 0.9.8 (TH9), in donker het werkvlak
+  | "ruimte-lijn" // CT2: een hulplijn van de 3D-ruimte, 3 : 1 of meer op --ruimte in beide thema's
+  | "op het model" // IN1: ligt op het model (inhoud eronder); een vaste waarde, geen eis op papier
   | "schaduw"; // TH7
 
 type Regel = {
@@ -112,6 +132,8 @@ type Regel = {
   mengsel: string | null;
   licht: string;
   donker: string;
+  /** contrast op --ruimte, licht en donker (de 3D-ruimte) */
+  opRuimte?: [number, number];
   /** contrast op papier, licht en donker (tabel 3.2) */
   opPapier?: [number, number];
   /** het kleinste contrast van tekst in --inkt op dit vlak (tabel 3.2, "mag voor") */
@@ -139,6 +161,13 @@ const MAG_VOOR: Record<string, Regel> = {
   // IN2 (VK3 a): een vel is altijd licht
   "--vel": { mengsel: null, licht: "#faf5ea", donker: "#faf5ea", rol: "vel", magVoor: "het vlak van een vel, een uitslag of een print (IN2)" },
   "--vel-inkt": { mengsel: null, licht: "#2a2620", donker: "#2a2620", rol: "vel", magVoor: "tekst en lijnen op een vel (IN2)" },
+  // IN3 (voorlopig): de 3D-ruimte. light-dark(): in licht de kleuren van vóór 0.9.8 (TH9), in donker een token.
+  "--ruimte": { mengsel: null, licht: "#faf8f4", donker: "#35302a", rol: "ruimte", magVoor: "het vlak van de 3D-ruimte (IN3)" },
+  "--ruimte-as": { mengsel: null, licht: "#222222", donker: "#faf5ea", opRuimte: [15.0, 12.0], rol: "ruimte-lijn", magVoor: "stippellijnen, maatlijnen en assen in de 3D-ruimte (CT2)" },
+  "--ruimte-lijn": { mengsel: null, licht: "#3a3a3a", donker: "#3a3a3a", rol: "op het model", magVoor: "de randlijn van een deel van het model (IN1: ligt op het materiaal)" },
+  "--ruimte-greep": { mengsel: null, licht: "#1f6feb", donker: "#1f6feb", opRuimte: [4.4, 2.8], rol: "op het model", magVoor: "de greep om een deel te verslepen; ligt op het model. Bekend punt: op --ruimte in donker 2,8 : 1" },
+  "--ruimte-pijl": { mengsel: null, licht: "#d9822b", donker: "#d9822b", opRuimte: [2.8, 4.5], rol: "op het model", magVoor: "de pijl van een beweging bij het model. Op --ruimte in licht 2,8 : 1 (zoals vóór 0.9.8)" },
+  "--ruimte-botsing": { mengsel: null, licht: "#d03030", donker: "#d03030", opRuimte: [4.8, 2.6], rol: "op het model", magVoor: "een botsing: de kleur van het deel van het model dat botst (IN1)" },
   // TH7: geen contrasteis; de test van de schaduw staat hieronder
   "--schaduw": { mengsel: null, licht: "inkt 14 % + transparant", donker: "zwart 45 % + transparant", rol: "schaduw", magVoor: "de schaduw van menu's en vensters (TH7)" },
 };
@@ -238,6 +267,22 @@ describe.each(THEMAS)("TT3 (CT5): tabel 3.2 in %s", (thema) => {
     expect(echt).toBeGreaterThanOrEqual(4.5);
   });
 
+  // IN3 (voorlopig): de 3D-ruimte
+  it.each(dekkend.filter(([, r]) => r.opRuimte).map(([naam, r]) => [naam, r.opRuimte![i]!] as const))("%s op --ruimte: %f : 1 (± 0,1)", (naam, verwacht) => {
+    const echt = op(naam, "--ruimte", thema);
+    expect(dichtbij(echt, verwacht), `${naam} op --ruimte in ${thema}: ${echt.toFixed(2)}, tabel: ${verwacht}`).toBe(true);
+  });
+  it.each(metRol("ruimte-lijn"))("CT2: %s op --ruimte is 3 : 1 of meer", (naam) => {
+    expect(op(naam, "--ruimte", thema)).toBeGreaterThanOrEqual(3);
+  });
+  it("IN3: --ruimte is in donker het werkvlak; in licht de kleur van vóór 0.9.8 (TH9)", () => {
+    expect(hex("--ruimte", thema)).toBe(thema === "donker" ? hex("--werkvlak", "donker") : "#faf8f4");
+  });
+  it.each(metRol("op het model"))("IN1: %s ligt op het model en is in beide thema's gelijk", (naam) => {
+    expect(hex(naam, thema)).toBe(hex(naam, "licht"));
+    expect(WORTEL.get(naam)).toMatch(/^#[0-9a-f]{6}$/);
+  });
+
   // IN2: een vel is altijd licht
   it("IN2: --vel-inkt op --vel is 13,8 : 1 en het vel is licht", () => {
     const echt = op("--vel-inkt", "--vel", thema);
@@ -270,6 +315,17 @@ describe("TT3 (VK2 a): --inkt-55 is een bekend punt", () => {
   });
 });
 
+describe("TT3 (IN3, voorlopig): --ruimte-greep is een bekend punt", () => {
+  // De greep (#1f6feb, de kleur van vóór 0.9.8) ligt op het model. Naast het model, op --ruimte, haalt hij in donker
+  // geen 3 : 1 (CT2). Deze test legt de waarde vast; een andere kleur voor de greep is een keuze van de gebruiker.
+  it("op --ruimte: licht 3 : 1 of meer, donker onder 3 : 1 (2,8)", () => {
+    expect(op("--ruimte-greep", "--ruimte", "licht")).toBeGreaterThanOrEqual(3);
+    const donker = op("--ruimte-greep", "--ruimte", "donker");
+    expect(dichtbij(donker, 2.8), donker.toFixed(2)).toBe(true);
+    expect(donker).toBeLessThan(3);
+  });
+});
+
 describe("TT3 (TH7): de schaduw", () => {
   const delen = (thema: Thema) => MENGSEL.exec(waarde("--schaduw", thema) ?? "");
   it("licht: inkt 14 % met transparant", () => {
@@ -286,7 +342,7 @@ describe("TT3 (TH7): de schaduw", () => {
 });
 
 describe("TT3 (CT5): elk kleurtoken heeft een regel in de tabel \"mag voor\"", () => {
-  const isKleur = (w: string) => /^#[0-9a-fA-F]{3,8}$|color-mix\(|^var\(--|^(?:rgba?|hsla?|oklab|oklch|lab|lch|hwb)\(|^(?:black|white|transparent|currentColor)$/i.test(w);
+  const isKleur = (w: string) => /^#[0-9a-fA-F]{3,8}$|color-mix\(|light-dark\(|^var\(--|^(?:rgba?|hsla?|oklab|oklch|lab|lch|hwb)\(|^(?:black|white|transparent|currentColor)$/i.test(w);
   const tokens = [...new Set([...WORTEL, ...DONKER].filter(([naam, w]) => naam.startsWith("--") && isKleur(w)).map(([naam]) => naam))];
 
   it("er zijn kleurtokens gevonden; --letter is er geen", () => {

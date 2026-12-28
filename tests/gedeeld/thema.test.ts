@@ -68,8 +68,9 @@ describe("TT2 (TH4): alleen thema.css heeft een selector op data-thema", () => {
 });
 
 describe("TT2 (TH5): prefers-color-scheme staat alleen onder src/gedeeld/", () => {
-  it("geen bestand buiten src/gedeeld/", () => {
-    expect(met(/prefers-color-scheme/).filter((p) => !p.startsWith("src/gedeeld/"))).toEqual([]);
+  it("geen bestand buiten src/gedeeld/, behalve het startblok van index.html (TK3, voorlopig)", () => {
+    // index.html loopt vóór de bundel: het is de ene benoemde uitzondering (zie de tests van het startblok hieronder)
+    expect(met(/prefers-color-scheme/).filter((p) => !p.startsWith("src/gedeeld/"))).toEqual(["index.html"]);
   });
   it("thema.css zelf volgt het systeem niet met @media: thema.ts kiest (TK1, TK2)", () => {
     expect(css).not.toMatch(/prefers-color-scheme/);
@@ -88,9 +89,6 @@ describe("TT2 (TH5): een component kent het thema niet", () => {
         .flatMap((r, i) => (VERBODEN.test(r) ? [`${p}:${i + 1}: ${r.trim()}`] : [])),
     );
     expect(fout).toEqual([]);
-  });
-  it("src/gedeeld/Taalkeuze.svelte ook niet", () => {
-    expect(lees("src/gedeeld/Taalkeuze.svelte")).not.toMatch(VERBODEN);
   });
 });
 
@@ -141,5 +139,44 @@ describe("TT2 (IN2): een vel is altijd licht", () => {
     expect(themaBlokken).toHaveLength(1);
     expect(donker.has("--vel")).toBe(false);
     expect(donker.has("--vel-inkt")).toBe(false);
+  });
+});
+
+// TK3 en LG5 (voorlopig): index.html loopt vóór de bundel en kan thema.css en thema.ts nog niet gebruiken. Het is
+// de ene plaats buiten src/gedeeld/ die het systeem leest en de waarden van TH2 kent. Deze tests houden haar klein
+// en gelijk aan thema.css en thema.ts.
+describe("TT2 (TK3): het startblok van index.html", () => {
+  const html = lees("index.html");
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)?.[1] ?? "";
+  const hex = (tekst: string) => [...new Set(tekst.match(/#[0-9a-fA-F]{3,8}\b/g) ?? [])].sort();
+
+  it("er is één inline script, vóór de bundel", () => {
+    expect(html.match(/<script>/g) ?? []).toHaveLength(1);
+    expect(html.indexOf("<script>")).toBeLessThan(html.indexOf('src="/src/main.ts"'));
+  });
+  it("het leest dezelfde sleutel en dezelfde vraag aan het systeem als thema.ts", () => {
+    const ts = lees(THEMA_TS);
+    expect(ts).toContain('THEMASLEUTEL = "bound.thema"');
+    expect(script).toContain('localStorage.getItem("bound.thema")');
+    expect(ts).toContain('"(prefers-color-scheme: dark)"');
+    expect(script).toContain('matchMedia("(prefers-color-scheme: dark)")');
+    // zonder keuze of met een onbekende waarde: het systeem (VK4 a), zoals leesThema
+    expect(script).toMatch(/keuze === "donker" \|\| \(keuze !== "licht" &&/);
+  });
+  it("het zet alleen de achtergrond en de tekstkleur van <html>, met de waarden van TH2 uit thema.css", () => {
+    expect(hex(script)).toEqual([licht.get("--papier"), licht.get("--inkt")].sort());
+    expect(script).toContain(`stijl.background = donker ? "${donker.get("--papier")}" : "${licht.get("--papier")}"`);
+    expect(script).toContain(`stijl.color = donker ? "${donker.get("--inkt")}" : "${licht.get("--inkt")}"`);
+    expect(script).not.toMatch(/setAttribute|dataset|classList/);
+  });
+  it("buiten het script staat in index.html één kleur: vermiljoen, zoals in thema.css (LG5)", () => {
+    expect(hex(html.replace(script, ""))).toEqual([licht.get("--vermiljoen")]);
+    expect(html).not.toMatch(/\brgba?\(|\bhsla?\(/);
+  });
+  it("main.ts haalt de inline kleuren weg na de eerste tekening: daarna geldt thema.css", () => {
+    const main = lees("src/main.ts");
+    expect(main).toContain('style.removeProperty("background")');
+    expect(main).toContain('style.removeProperty("color")');
+    expect(main.indexOf("startThema()")).toBeLessThan(main.indexOf("mount(Bound"));
   });
 });

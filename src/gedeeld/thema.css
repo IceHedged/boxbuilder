@@ -46,6 +46,35 @@
   --color-text-primary: var(--inkt);
   --color-border-secondary: var(--rand);
   --color-text-secondary: var(--inkt-55);
+  /* Plan 0.9.8, IN2 (VK3 a, voorlopig): een vel is altijd licht. Vaste waarden, geen var(): die wisselt mee. */
+  --vel: #faf5ea;
+  --vel-inkt: #2a2620;
+  /* Plan 0.9.8, IN3 (voorlopig): de 3D-ruimte. In licht de kleuren van vóór 0.9.8 (TH9: het lichte thema verandert
+     niet); in donker het werkvlak en inkt. light-dark() volgt color-scheme, dus het blok voor donker blijft vier
+     dingen zetten (TH4). De lijn, de greep, de pijl en de botsing liggen op het model (inhoud, IN1) en zijn vast. */
+  --ruimte: light-dark(#faf8f4, var(--werkvlak));
+  --ruimte-as: light-dark(#222222, var(--inkt));
+  --ruimte-lijn: #3a3a3a;
+  --ruimte-greep: #1f6feb;
+  --ruimte-pijl: #d9822b;
+  --ruimte-botsing: #d03030;
+  color-scheme: light;
+}
+
+/* Plan 0.9.8, TH2, TH4, TH7: het donkere thema is één wissel. Papier en inkt wisselen van waarde; alle mengsels
+   volgen vanzelf. Dit blok zet precies vier dingen. src/gedeeld/thema.ts zet het attribuut op <html> (TK3). */
+:root[data-thema="donker"] {
+  --papier: #2a2620;
+  --inkt: #faf5ea;
+  --schaduw: color-mix(in oklab, black 45%, transparent);
+  color-scheme: dark;
+}
+
+/* de kleuren van de pagina (stond in BoxApp.svelte; geldt voor heel Bound, ook voor het hoofdmenu) */
+html,
+body {
+  background: var(--papier);
+  color: var(--inkt);
 }
 
 html,

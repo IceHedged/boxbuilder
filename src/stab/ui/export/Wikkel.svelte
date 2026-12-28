@@ -270,7 +270,8 @@
   .vel {
     border: 1px solid var(--rand);
     max-width: 22rem;
-    background: var(--papier);
+    /* IN2: het wikkelvel is een vel: altijd licht */
+    background: var(--vel);
   }
   .vel :global(svg) {
     width: 100%;
