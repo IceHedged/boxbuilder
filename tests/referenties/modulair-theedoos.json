@@ -1292,7 +1292,7 @@
     {
      "id": "18b",
      "soort": "plaatsen",
-     "zin": "Zet het deksel met de bodem op het vel, tussen de vouwlijnen.",
+     "zin": "Zet het deksel met F op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-voor-rechts",
       "omgedraaid": true
@@ -1520,7 +1520,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "84a6ecf0678d674e",
+  "hash": "1757fb966f9ff00e",
   "stappen": 21,
   "beelden": 76,
   "fouten": []

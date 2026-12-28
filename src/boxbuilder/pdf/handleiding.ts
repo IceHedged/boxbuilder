@@ -13,7 +13,7 @@ import { tegelsMetInhoud, verdeelInTegels } from "../kern/tegels";
 import { inhoudVan, overzichtSvg, tegelSvg, type TegelTeksten } from "../teken/tegel";
 import { snijoverzichtPagina, voorbladTemplate, type HandleidingTeksten, type PapierInfo, type VoorbladBeeld, type VouwkartonInfo } from "../teken/handleiding";
 import { berekenVouwkarton, vouwkartonVan } from "../kern/vouwkarton";
-import { deelSleutel, plaatSleutel, velCode, zonderSoort, vlakZonderBlok } from "../kern/bekleding/velnaam";
+import { deelSleutel, lijmkantNoemen, plaatSleutel, velCode, zonderSoort, vlakZonderBlok } from "../kern/bekleding/velnaam";
 import { berekenPapier } from "../kern/bekleding/papier";
 import { werkstukBlokken } from "../kern/handleiding";
 import { standVan } from "../kern/stand";
@@ -155,6 +155,8 @@ export function papierPaginas(papier: PapierResultaat[], tk: HandleidingTeksten,
   const inhoud: Pagina[] = [];
   const print: Pagina[] = [];
   const pastNiet: string[] = [];
+  // V999 (Z1): bij een vel dat niet gelijk is aan zijn spiegelbeeld staat erbij welke kant boven ligt
+  const velNaamVan = (naam: string, d: PapierDeel) => (lijmkantNoemen(d) ? tk.t("afteken.lijmkant", { naam }) : naam);
   for (const r of papier) {
     const afteken = magAftekenen(keuze, r.papier.id);
     const druk = magPrinten(keuze, r.papier.id);
@@ -175,7 +177,7 @@ export function papierPaginas(papier: PapierResultaat[], tk: HandleidingTeksten,
               hoogte: tk.g(a.vel.hoogte),
             })
           : tk.t("afteken.vel", { soort: r.papier.naam, nr: String(i + 1), totaal: String(lijstA.length), breedte: tk.g(a.vel.breedte), hoogte: tk.g(a.vel.hoogte) });
-      const namen = new Map(a.delen.map((d) => [d.label, `${velNaam(tk, d.deel)} – ${uitslagdeelNaam(tk, d.deel, ht6)}`]));
+      const namen = new Map(a.delen.map((d) => [d.label, velNaamVan(`${velNaam(tk, d.deel)} – ${uitslagdeelNaam(tk, d.deel, ht6)}`, d.deel)]));
       if (druk) {
         // P2, P5: tegels met inhoud, en een overzichtspagina met het tegelraster
         const ind = verdeelInTegels(a.vel);

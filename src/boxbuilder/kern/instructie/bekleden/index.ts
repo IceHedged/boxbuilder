@@ -1366,13 +1366,15 @@ export function bekleden(c: ReceptContext): Beeld[] {
       const plaatAlleen = !kastAchtig && doel.length > 0 && (doel.every(ligt) || (soort === "schot" && !!doel[0]!.stuk && doel.every((z) => z.stuk === doel[0]!.stuk) && ligt(omhulling(doel))));
       const plek = plekOpVel(g0, doel, true);
       const opHetVel = (sleutel: string, waarden: Record<string, string | number>, sleutels: Record<string, string>) => zin(sleutel, { ...waarden, ...plek.waarden }, { ...sleutels, plek: plek.sleutel }); // (V1003)
+      // V989 (Z3 van de nakijker na STOP 3): een los deksel op zijn kop heeft geen bodem: "Zet het deksel met F op het vel"
+      const dekselPlaat = naam === "lid.deksel" && !kastAchtig && !kantel ? doel.filter((z) => z.code && z.max[1] - z.min[1] < 0.5 * Math.min(z.max[0] - z.min[0], z.max[2] - z.min[2])).sort((p, q) => p.min[1] - q.min[1])[0]?.code : undefined;
       const b = uit.voeg({
         soort: "plaatsen",
         // W10 (STOP 2): een losse plaat (schot, legplank) heeft geen bodem: "Leg SK plat op het vel"
         // H27.31, ZN2, V602 (0.9.6): een arm (drie gelijmde lagen) is één plaat op papier, geen platen op linnen
         // SI3, V606: het bord van een etiketvak ook
         // TS1 (plan 0.8.1, P5): meer dan vijf platen (chitsu B): het aantal, niet elke code (de codes staan op de platen)
-        zin: eenStuk ? opHetVel("beeld.kastOmOpVel", {}, { actie: naam }) : doel.length > 0 && doel.every((z) => z.groep === "arm" || z.venster) ? opHetVel("beeld.plaatOpVel", { actie: doel[0]!.venster ? doel[0]!.code : lijstNamen(doel.slice(0, 1)) }, {}) : kastAchtig ? (new Set(doel.map((z) => z.id)).size > 5 ? zin("beeld.platenOpVelN", { n: new Set(doel.map((z) => z.id)).size, j: g(spleet(doel)) }) : platenZin(doel, herzien(c.r))) : plaatAlleen ? opHetVel("beeld.plaatOpVel", { actie: lijstNamen(doel) }, {}) : soort === "polygoon" && plaatNaam ? opHetVel("beeld.opVelMet", { plaat: plaatNaam }, { actie: naam }) : opHetVel(kantel ? "beeld.opVelRug" : "beeld.opVelSkelet", {}, { actie: naam }),
+        zin: eenStuk ? opHetVel("beeld.kastOmOpVel", {}, { actie: naam }) : doel.length > 0 && doel.every((z) => z.groep === "arm" || z.venster) ? opHetVel("beeld.plaatOpVel", { actie: doel[0]!.venster ? doel[0]!.code : lijstNamen(doel.slice(0, 1)) }, {}) : kastAchtig ? (new Set(doel.map((z) => z.id)).size > 5 ? zin("beeld.platenOpVelN", { n: new Set(doel.map((z) => z.id)).size, j: g(spleet(doel)) }) : platenZin(doel, herzien(c.r))) : plaatAlleen ? opHetVel("beeld.plaatOpVel", { actie: lijstNamen(doel) }, {}) : soort === "polygoon" && plaatNaam ? opHetVel("beeld.opVelMet", { plaat: plaatNaam }, { actie: naam }) : dekselPlaat ? opHetVel("beeld.opVelMet", { plaat: dekselPlaat }, { actie: naam }) : opHetVel(kantel ? "beeld.opVelRug" : "beeld.opVelSkelet", {}, { actie: naam }),
         noemt: eenStuk ? [naam] : kastAchtig || plaatAlleen ? doel.map((z) => z.code) : [naam],
         delen: [...delenVan(wacht, () => "rest"), ...delenVan(boven, () => "actie")],
       });

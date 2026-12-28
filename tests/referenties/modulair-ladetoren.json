@@ -1302,7 +1302,7 @@
     {
      "id": "5l",
      "soort": "plaatsen",
-     "zin": "Zet het middendeel met de achterkant op het vel, rondom 1 mm over (vel P23).",
+     "zin": "Zet het middendeel met de achterkant op het vel, rondom 1 mm erbuiten (vel P23).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },

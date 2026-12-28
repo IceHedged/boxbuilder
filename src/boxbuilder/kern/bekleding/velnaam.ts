@@ -53,5 +53,11 @@ export const velCode = (naam: string, plaatCode?: string): string =>
 /** SC4, N52: de code van de plaat waar een vel bij hoort: "SK.1" → "SK"; V998: "MK1.1.2" → "MK1.1". */
 export const velPlaat = (d: Pick<PapierDeel, "naam" | "plaatCode">): string => d.plaatCode ?? d.naam.split(".")[0]!;
 
+/**
+ * V999, V190 (Z1 van de nakijker na STOP 3): een vel met aan één eind een flap minder is niet gelijk aan zijn spiegelbeeld. De tekening
+ * toont de lijmkant; de naam op het snijvel zegt dat dan ("lijmkant boven", `afteken.lijmkant`).
+ */
+export const lijmkantNoemen = (d: Pick<PapierDeel, "uitslag">): boolean => !!d.uitslag?.openFlap && d.uitslag.openFlap.begin !== d.uitslag.openFlap.eind;
+
 /** V975 (0.9.7, stap H; H-26; O-096-89): "Binnenkruis (1)", niet "Binnenkruis kruis (1)" (en in het Engels geen Nederlands woord). */
 export const zonderSoort = (code: string): string => code.replace(/^kruis (?=\()/, "");

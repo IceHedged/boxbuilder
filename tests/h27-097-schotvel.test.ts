@@ -215,7 +215,7 @@ describe("V1003 (antwoord 14; O-097-87; H6, H2.1): waar een vel komt", () => {
   it.each([
     ["o1", "beeld.opVelSkelet", "Zet de bak met de bodem op het vel, tussen de vouwlijnen.", "Place the tray bottom down on the sheet, between the fold lines."],
     ["o1", "beeld.plaatOpVel", "Leg SL plat op het vel, tussen de vouwlijnen (vel P3).", "Lay SL flat on the sheet, between the fold lines (sheet P3)."],
-    ["modulair-luikjes", "beeld.opVelSkelet", "Zet de bak met de bodem op het vel, rondom 1 mm over (vel P2).", "Place the tray bottom down on the sheet, with 1 mm overhang (sheet P2)."],
+    ["modulair-luikjes", "beeld.opVelSkelet", "Zet de bak met de bodem op het vel, rondom 1 mm erbuiten (vel P2).", "Place the tray bottom down on the sheet, sticking out 1 mm (sheet P2)."],
     ["modulair-luikjes", "beeld.velOnderPlaat", "Leg vel P12 van onder tegen DK1, 2 mm van elke rand; wrijf glad.", "Lay sheet P12 against DK1 from below, 2 mm from each edge; smooth it."],
   ])("%s, %s: %s", (n, sleutel, z, e) => {
     const b = geval(n).m.stappen.flatMap((s) => s.beelden).find((x) => x.zin.sleutel === sleutel)!;

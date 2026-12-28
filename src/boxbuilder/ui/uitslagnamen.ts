@@ -2,7 +2,7 @@
 import type { Sleutel } from "../../i18n";
 import { t } from "../../i18n/taal.svelte";
 import type { PapierDeel } from "../kern/papier";
-import { deelSleutel, plaatSleutel, velCode, zonderSoort } from "../kern/bekleding/velnaam";
+import { deelSleutel, lijmkantNoemen, plaatSleutel, velCode, zonderSoort } from "../kern/bekleding/velnaam";
 import { namenMetRomp, vlakNaam } from "./namen";
 
 /** Naam van een laag (kraagdoos) of een vlak. */
@@ -20,6 +20,12 @@ export function deelNaam(d: PapierDeel): string {
   const eigen = t(`uitslag.deel.${d.naam}` as Sleutel) !== `uitslag.deel.${d.naam}` || /^[a-z]+\d*\./.test(d.naam);
   return d.naam !== naam && !d.naam.startsWith(naam) && !eigen ? `${basis} ${zonderSoort(velCode(d.naam, d.plaatCode))}` : basis;
 }
+
+/** V1004 (M1 van de nakijker na STOP 3): het paneel Papier noemt een deel zoals de PDF, in de taal van de app; zonder uitslag de code. */
+export const paneelNaam = (d: PapierDeel): string => (d.uitslag ? deelNaam(d) : velCode(d.naam, d.plaatCode));
+
+/** V999 (Z1): dezelfde naam op het snijvel; bij een vel dat niet gelijk is aan zijn spiegelbeeld met "lijmkant boven". */
+export const snijvelNaam = (naam: string, d: PapierDeel): string => (lijmkantNoemen(d) ? t("afteken.lijmkant").replace("{naam}", () => naam) : naam);
 
 /** 0.9.5 (V443, FP3): een ladeplank en een frontplaat heten naar hun plaat. */
 export const velNaam = (d: PapierDeel): string => {

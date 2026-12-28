@@ -1028,7 +1028,7 @@
     {
      "id": "6j",
      "soort": "plaatsen",
-     "zin": "Zet de romp met de achterkant op het vel, rondom 1 mm over (vel P5).",
+     "zin": "Zet de romp met de achterkant op het vel, rondom 1 mm erbuiten (vel P5).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },

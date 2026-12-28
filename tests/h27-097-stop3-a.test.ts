@@ -135,6 +135,12 @@ describe("V989 (AZ3, KH2, OM1; O-097-51): een los deksel met de plaat op het vel
       for (const [voor, na] of paren) expect(na).toBeGreaterThan(voor + 20);
     }
   });
+  it('een deksel heeft geen bodem: "Zet het deksel met F op het vel" (Z3 van de nakijker)', () => {
+    const { model: m } = model(kraagdoos());
+    const b = m.stappen.flatMap((x) => x.beelden).filter((x) => x.zin.sleutel === "beeld.opVelMet");
+    expect(b.map(zin)[0]).toMatch(/^Zet het deksel met F op het vel, /);
+    expect(zinTekst(en, b[0]!.zin)).toMatch(/^Place the lid with F on the sheet, /);
+  });
   it("veelhoek met deksel: de zin noemt de wand met haar nummer (V751), ook op zijn kop", () => {
     const { beelden } = model(veelhoek());
     const z = beelden("deksel.buiten:deksel.buiten").map(zin).filter((x) => /wand/.test(x) && /strook/.test(x));

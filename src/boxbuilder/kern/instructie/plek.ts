@@ -49,7 +49,7 @@ export function randAfstanden(g0: readonly Geplaatst[], karton: readonly Blok3D[
 
 /**
  * Waar het vel op zijn plaat komt, voor de zin ("…, tussen de vouwlijnen"). `opVel`: het werkstuk gaat op het vel ("Zet de bak … op het
- * vel, rondom 1 mm over"), anders gaat het vel op de plaat ("Leg vel … op KL1, 2 mm van elke rand").
+ * vel, rondom 1 mm erbuiten"), anders gaat het vel op de plaat ("Leg vel … op KL1, 2 mm van elke rand").
  */
 export function plekOpVel(g0: readonly Geplaatst[], karton: readonly Blok3D[], opVel = false): Plek {
   const basis = g0[0]!;

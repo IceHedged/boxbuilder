@@ -784,7 +784,7 @@
     {
      "id": "5k",
      "soort": "plaatsen",
-     "zin": "Zet de bak met A op het vel, rondom 1 mm over (vel P5).",
+     "zin": "Zet de bak met A op het vel, rondom 1 mm erbuiten (vel P5).",
      "camera": {
       "kijk": "boven-voor-links"
      },

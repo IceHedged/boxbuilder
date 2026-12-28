@@ -2242,7 +2242,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Bak 2: Klep: scharniersteun bekleden",
-   "uitleg": "Bekleed de scharniersteun zoals een steun, met papier over de bovenrand; alleen de onderkant blijft kaal. De flappen van 8 mm gaan om de kopse kant.",
+   "uitleg": "Bekleed de scharniersteun zoals een steun, met papier om de onderrand; alleen de bovenkant blijft kaal. De flappen van 8 mm gaan om de kopse kant.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -2592,7 +2592,7 @@
     {
      "id": "35b",
      "soort": "plaatsen",
-     "zin": "Zet het deksel met de bodem op het vel, tussen de vouwlijnen.",
+     "zin": "Zet het deksel met F op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-voor-rechts",
       "omgedraaid": true
@@ -2820,7 +2820,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "0451821f0e808b36",
+  "hash": "bf5da7141a00b076",
   "stappen": 38,
   "beelden": 149,
   "fouten": []

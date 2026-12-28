@@ -693,7 +693,7 @@
     {
      "id": "3g",
      "soort": "plaatsen",
-     "zin": "Zet de bak met de bodem op het vel, rondom 1 mm over (vel P2).",
+     "zin": "Zet de bak met de bodem op het vel, rondom 1 mm erbuiten (vel P2).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
