@@ -7,7 +7,10 @@ on:
     branches: [main]
     tags: ["v*"]
   # Bouwplan 0.8.8, SD18 (K5): een pull request met alleen documenten start geen run
+  # Plan 0.9.8, LW5: een concept-pull-request bouwt niet. De run start als het pull request op "klaar" gaat
+  # (ready_for_review) en bij elke push daarna.
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths-ignore:
       - "docs/**"
       - "**/*.md"
@@ -24,10 +27,13 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       code: ${{ steps.kijk.outputs.code }}
+      zwaar: ${{ steps.slot.outputs.zwaar }}
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
+          # alleen de geschiedenis en de namen zijn nodig, niet de inhoud van 2 GB aan beelden in docs/
+          filter: blob:none
       - id: kijk
         shell: bash
         env:
@@ -44,9 +50,42 @@ jobs:
           fi
           git diff --name-only "$VOOR" "$NA" 2>/dev/null | head -20 || true
 
+      # Plan 0.9.8, LW1 en LW4: het slot op de rekenkern. Raakt de wijziging alleen het uiterlijk (de lijst LICHT
+      # hieronder), dan kan geen zware test van de rekenkern een andere uitkomst geven; de run slaat die tests over.
+      # Een pull request: de hele diff tegen de basis. Een push naar main: de diff van die push.
+      # Een tag, een run met de hand (workflow_dispatch) en elk geval van twijfel: alles draait.
+      - id: slot
+        shell: bash
+        env:
+          GEBEURTENIS: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          PR_BASIS: ${{ github.event.pull_request.base.sha }}
+          PR_KOP: ${{ github.event.pull_request.head.sha }}
+          VOOR: ${{ github.event.before }}
+          NA: ${{ github.sha }}
+        run: |
+          LICHT='^(docs/|img/|skill/|\.github/|src/start/|src/gedeeld/thema\.(css|ts)$|src/gedeeld/ui/|src/gedeeld/Taalkeuze\.svelte$|src/stab/ui/|src/boxbuilder/ui/|src/boxbuilder/drie-d/weergave\.ts$|src/i18n/|src/main\.ts$|src/app\.css$|index\.html$|src-tauri/icons/|src-tauri/tauri\.conf\.json$|src-tauri/Cargo\.(toml|lock)$|package(-lock)?\.json$|tests/ui/|tests/start/|tests/ui-boxbuilder/|tests/gedeeld/[^/]*\.test\.ts$|tests/talen\.test\.ts$|[^/]*\.md$)'
+          zwaar=true
+          if [ "$GEBEURTENIS" = "pull_request" ]; then
+            BASIS=$(git merge-base "$PR_BASIS" "$PR_KOP" 2>/dev/null || true); KOP="$PR_KOP"
+          elif [ "$GEBEURTENIS" = "push" ] && [ "${REF#refs/heads/}" != "$REF" ]; then
+            BASIS="$VOOR"; KOP="$NA"
+          else
+            BASIS=""; KOP=""
+          fi
+          if [ -n "$BASIS" ] && git cat-file -e "$BASIS^{commit}" 2>/dev/null && git cat-file -e "$KOP^{commit}" 2>/dev/null; then
+            LIJST=$(git diff --name-only "$BASIS" "$KOP")
+            BUITEN=$(printf '%s\n' "$LIJST" | grep -vE "$LICHT" | grep -v '^$' || true)
+            if [ -n "$LIJST" ] && [ -z "$BUITEN" ]; then zwaar=false; fi
+            echo "Bestanden buiten de lijst LICHT (deze vragen de zware tests):"
+            printf '%s\n' "$BUITEN" | head -40
+          fi
+          echo "zwaar=$zwaar" >> "$GITHUB_OUTPUT"
+          echo "zwaar=$zwaar"
+
   bouwen:
     needs: wijziging
-    if: needs.wijziging.outputs.code == 'true'
+    if: needs.wijziging.outputs.code == 'true' && !(github.event_name == 'pull_request' && github.event.pull_request.draft)
     # SD18: een nieuwe push naar een pull request breekt de lopende bouw van dezelfde branch af. Een push naar main en
     # een tag draaien altijd helemaal (een eigen groep per run). Een push met alleen documenten bouwt niet en breekt
     # dus ook niets af.
@@ -79,25 +118,44 @@ jobs:
 
       # Plan 0.7, W1/W6: de zware tests (PDF's van de steekbinding, K4) in CI
       - name: Zware tests
+        if: needs.wijziging.outputs.zwaar == 'true'
         run: npm run test:zwaar
 
       # Bouwplan 0.8.6, B2 (K6 b): de referenties en de composities van Boxbuilder. De volle modulaire matrix
       # (het script voor de matrix in package.json, ongeveer 6 min lokaal) draait alleen met de hand en vóór een release.
       - name: Zware tests Boxbuilder
+        if: needs.wijziging.outputs.zwaar == 'true'
         run: npm run test:zwaar:boxbuilder
 
       # Bouwplan H1: Playwright voor de UI-rooktest, met de Edge van de runner.
       - name: UI-rooktest
         run: npm run test:ui
 
-      - name: App bouwen (.msi), bij een tag ook de release
+      # Plan 0.9.8, LW8: de release zonder handwerk. Een push naar main met een versie in package.json waar nog geen tag
+      # van bestaat, maakt de tag v<versie> en de release op deze commit. Een tag met de hand (v*) werkt ook nog.
+      - id: release
+        name: Release bepalen
+        shell: bash
+        run: |
+          tag=""
+          if [ "${GITHUB_REF#refs/tags/v}" != "$GITHUB_REF" ]; then
+            tag="$GITHUB_REF_NAME"
+          elif [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            versie=$(node -p "require('./package.json').version")
+            if [ -z "$(git ls-remote --tags origin "refs/tags/v$versie")" ]; then tag="v$versie"; fi
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag"
+
+      - name: App bouwen (.msi), bij een release ook de tag en de release
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           args: --bundles msi
-          tagName: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
-          releaseName: Bound ${{ github.ref_name }}
+          tagName: ${{ steps.release.outputs.tag }}
+          releaseCommitish: ${{ github.sha }}
+          releaseName: Bound ${{ steps.release.outputs.tag }}
           releaseBody: "Installatiebestand voor Windows. Zie CHANGELOG.md voor wat er in deze versie zit."
           releaseDraft: false
           prerelease: false
