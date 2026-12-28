@@ -91,7 +91,7 @@ describe("TS1 (plan 0.8.1, P5, O12): een zin noemt de delen één keer", () => {
   });
   it("veelhoek: de acht wanden staan als reeks in de zin", () => {
     const alle = model("veelhoek").stappen.flatMap((s) => s.beelden.map((b) => zinTekst(tk, b.zin)));
-    const z = alle.find((x) => x.startsWith("Lijm de zijranden van B1"))!;
+    const z = alle.find((x) => x.startsWith("Lijm de rand van A en zet B1"))! /* V952 */;
     expect(z).toContain("B1–B");
     expect(z.split(" ").length).toBeLessThanOrEqual(15);
   });
@@ -116,7 +116,7 @@ describe("RC1b, BC34 (plan 0.8.1, P6, O16): geen deel wordt klaargelegd", () => 
   it("een kleine kraag: D1, dan de korte wanden, dan D2; elk deel raakt het vorige", () => {
     const m = modelVan("kraagdoos-klein");
     const s = m.stappen.find((x) => x.id === "kraag.skelet")!;
-    expect(s.beelden.map((b) => b.zin.sleutel)).toEqual(["beeld.wandOpTafel", "beeld.wandenTegen", "beeld.wandTegen", "beeld.haaks"]);
+    expect(s.beelden.map((b) => b.zin.sleutel)).toEqual(["beeld.wandOpTafel", "beeld.wandenTegen", "beeld.wandTegenRanden" /* V952: D2 komt met zijn vlak tegen de randen van E1 en E2 */, "beeld.haaks"]);
     expect(s.beelden.map((b) => (b.noemt ?? []).join())).toEqual(["D1", "E1,E2", "D2", ""]);
     expect(bc34(m)).toEqual([]);
   });

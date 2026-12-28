@@ -243,7 +243,7 @@ describe("V732 (BK2; PH-095-8): de hoeken die het beeld na het plakken knipt, st
       for (const b of s.beelden) {
         const c = b.zin.waarden?.code ?? b.zin.vel;
         if (typeof c === "string" && /^P\d/.test(c)) code = c;
-        if (b.zin.sleutel === "beeld.hoeken") inBeeld.add(vorm(code));
+        if (b.zin.sleutel === "beeld.hoeken" || b.zin.sleutel === "beeld.hoekenKruis") inBeeld.add(vorm(code));
       }
     }
     const opVel = delen.filter((d) => knipNaPlakken(d.uitslag));

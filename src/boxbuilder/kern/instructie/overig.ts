@@ -93,7 +93,10 @@ export function kartonSnijden(c: ReceptContext): Beeld[] {
         z += rij + 15;
         rij = 0;
       }
-      blokken.push({ id: i === 0 ? `snij:${d.code}` : `snij:${d.code}:${i + 1}`, code: d.code, groep: "los", materiaal: "karton", min: [x, 0, z], max: [x + d.lengte, c.t, z + d.breedte] });
+      blokken.push({ id: i === 0 ? `snij:${d.code}` : `snij:${d.code}:${i + 1}`, code: d.code, groep: "los", materiaal: "karton", min: [x, 0, z], max: [x + d.lengte, c.t, z + d.breedte],
+        // V961 (0.9.7, stap H; H-11; H19.1): een deel dat geen rechthoek is (een driehoek DD, de bodem van een veelhoek, KU met haar
+        // uitsparing) ligt er met zijn eigen vorm, zoals op het snijoverzicht
+        ...(d.vorm && herzien(c.r) ? { prisma: { as: 1 as const, punten: d.vorm.map(([u, v]): [number, number] => [x + u, z + v]) } } : {}) });
       x += d.lengte + 15;
       rij = Math.max(rij, d.breedte);
     }

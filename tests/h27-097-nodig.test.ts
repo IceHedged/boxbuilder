@@ -5,6 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { referentieKaarten } from "../scripts/referenties";
 import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
+import type { HStap } from "../src/boxbuilder/kern/handleiding";
 import type { Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
 import { maakBeeldmodel } from "./helpers/eens";
 import { stapTekens } from "../src/boxbuilder/kern/instructie/tekens";
@@ -16,13 +17,14 @@ import { breekMaat, nodigKolom, zinTekst } from "../src/boxbuilder/teken/stapbla
 
 const tk = teksten("nl");
 const kaarten = new Map(referentieKaarten().map((k) => [k.naam, k.o]));
-const geheugen = new Map<string, { r: TemplateResultaat; m: Beeldmodel }>();
+const geheugen = new Map<string, { r: TemplateResultaat; m: Beeldmodel; stappen: HStap[] }>();
 const van = (naam: string) => {
   let x = geheugen.get(naam);
   if (!x) {
     const o = structuredClone(kaarten.get(naam)!);
     const r = berekenTemplate(o);
-    geheugen.set(naam, (x = { r, m: maakBeeldmodel(o, r, { camera: false }).model }));
+    const { model: m, stappen } = maakBeeldmodel(o, r, { camera: false });
+    geheugen.set(naam, (x = { r, m, stappen }));
   }
   return x;
 };
@@ -70,7 +72,10 @@ describe("V702: gereedschap uit de tekens, onderdelen apart", () => {
     for (const s of van(naam).m.stappen) {
       const t = stapTekens(s.beelden);
       const h = new Set(s.nodig.hulp.map((x) => x.sleutel));
-      expect([h.has("hulp.mes"), h.has("hulp.schaar"), h.has("hulp.winkelhaak"), h.has("hulp.lijm")], s.id).toEqual([t.snijden, t.knippen, t.haaks, t.lijm || !!s.nodig.drogen]);
+      // (V963, V964, V965: het mes ook als de stap het vraagt zonder eigen beeld: de overmaat van een strook, de gleuf in de lade, het kruisschot)
+      const uitleg = van(naam).stappen.find((x) => x.nummer === s.nummer)!.uitleg.sleutel;
+      const mes = (s.nodig.notities ?? []).some((x) => x.sleutel === "nodig.naDrogen" || x.sleutel === "nodig.kruisInkeping") || uitleg === "huitleg.skelet.lade" || uitleg === "huitleg.skelet.ladeGleufHoogte";
+      expect([h.has("hulp.mes"), h.has("hulp.schaar"), h.has("hulp.winkelhaak"), h.has("hulp.lijm")], s.id).toEqual([t.snijden || mes, t.knippen, t.haaks, t.lijm || !!s.nodig.drogen]);
       if (t.aftekenen) expect(h.has("hulp.meetlat"), s.id).toBe(true);
     }
   });

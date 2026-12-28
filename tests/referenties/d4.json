@@ -397,7 +397,7 @@
    "id": "karton",
    "soort": "karton",
    "kop": "Karton snijden",
-   "uitleg": "Snijd alle kartondelen uit de stuklijst. Gebruik de aftekentekening van het karton achterin; meet vanaf de linker- en bovenrand van het vel.",
+   "uitleg": "Snijd alle kartondelen van het snijoverzicht. De bladen \"Grijsbord – vel\" achterin geven de maten; meet vanaf de linker- en bovenrand van het vel.",
    "beelden": [
     {
      "id": "1a",
@@ -418,7 +418,7 @@
    "soort": "bouw",
    "fase": 1,
    "kop": "Middenbak bouwen",
-   "uitleg": "Lijm de wanden om de bodem: lange wanden B over de kopse kanten van de korte wanden C. Zet de bak haaks en laat drogen.",
+   "uitleg": "Lijm de wanden om de bodem: wand B over de kopse kanten van de wanden C. Zet de bak haaks en laat drogen.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -435,7 +435,7 @@
     {
      "id": "2b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van B1 en B2 en zet ze tegen de rand van A.",
+     "zin": "Lijm de rand van A en zet B1 en B2 ertegen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -493,7 +493,7 @@
     {
      "id": "3b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van SZL en zet hem tegen de rand van SDL.",
+     "zin": "Lijm de rand van SDL en zet SZL ertegen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -645,7 +645,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Middenbak buiten bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "uitleg": "Bekleed de buitenkant in de volgorde van de beelden: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -804,7 +804,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Schaal buiten bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "uitleg": "Bekleed de buitenkant in de volgorde van de beelden: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
    "herhaling": 2,
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
@@ -840,7 +840,7 @@
      },
      "delen": {
       "rest": ["SZL", "SDL", "SVL1", "SVL2", "SZL-C1.buiten:SZL", "SZL-C1.binnen:SZL", "A", "B1", "C1", "B2", "C2", "SZL-C1.buiten:C1", "SZL-C1.binnen:C1", "SZR-C2.buiten:C2", "SZR-C2.binnen:C2"],
-      "geest": ["SVL2", "C1", "B2"]
+      "geest": ["SDL", "SVL2", "C1"]
      }
     },
     {
@@ -910,7 +910,7 @@
      },
      "delen": {
       "rest": ["SZL", "SDL", "SVL1", "SVL2", "SZL-C1.buiten:SZL", "SZL-C1.binnen:SZL", "A", "B1", "C1", "B2", "C2", "SZL-C1.buiten:C1", "SZL-C1.binnen:C1", "SZR-C2.buiten:C2", "SZR-C2.binnen:C2"],
-      "geest": ["SZL", "SDL"]
+      "geest": ["SVL1"]
      }
     }
    ]
@@ -921,7 +921,7 @@
    "soort": "bekleed",
    "fase": 6,
    "kop": "Schaal binnen bekleden",
-   "uitleg": "Bekleed de binnenkant, 2 mm kleiner rondom. Lijm dun en strijk van het midden naar de hoeken.",
+   "uitleg": "Bekleed de binnenkant. Het vel is op maat en stopt vóór de rand: snijd er niets af. Lijm dun en strijk van het midden naar de hoeken.",
    "herhaling": 2,
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
@@ -1033,7 +1033,7 @@
    "id": "klaar",
    "soort": "klaar",
    "kop": "Klaar",
-   "uitleg": "Laat alle delen 24 uur drogen onder licht gewicht; sluit de doos pas daarna.",
+   "uitleg": "Laat alles 24 uur drogen onder licht gewicht. Laat de doos zo lang open; sluit haar alleen kort om te passen.",
    "beelden": [
     {
      "id": "9a",
@@ -1061,7 +1061,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "d17e653ee26b43db",
+  "hash": "e7b87efbe142bc1e",
   "stappen": 9,
   "beelden": 49,
   "fouten": []

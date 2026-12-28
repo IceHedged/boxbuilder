@@ -243,7 +243,7 @@ describe("SM27 (kern): de handleiding tekent het paar met één schuine snee", (
     const aan = pdf();
     const uit = pdf(false);
     expect(aan.length).toBeLessThan(uit.length);
-    expect(aan.some((svg) => svg.includes('data-snee="schuin"') && svg.includes("Snijd daarna de schuine lijn."))).toBe(true);
+    expect(aan.some((svg) => svg.includes('data-snee="schuin"') && svg.includes("Snijd daarna de schuine lijn ertussen."))).toBe(true);
     expect(uit.some((svg) => svg.includes('data-snee="schuin"'))).toBe(false);
   });
 });

@@ -144,7 +144,7 @@
    "id": "karton",
    "soort": "karton",
    "kop": "Karton snijden",
-   "uitleg": "Snijd alle kartondelen uit de stuklijst. Gebruik de aftekentekening van het karton achterin; meet vanaf de linker- en bovenrand van het vel.",
+   "uitleg": "Snijd alle kartondelen van het snijoverzicht. De bladen \"Grijsbord – vel\" achterin geven de maten; meet vanaf de linker- en bovenrand van het vel.",
    "beelden": [
     {
      "id": "1a",
@@ -165,7 +165,7 @@
    "soort": "bouw",
    "fase": 1,
    "kop": "Bak bouwen",
-   "uitleg": "Lijm de wanden één voor één om de bodem, met hun zijranden tegen elkaar. Zet elke wand haaks op de bodem en laat drogen.",
+   "uitleg": "Lijm de wanden één voor één om de bodem en lijm ook hun zijranden tegen elkaar. Zet elke wand haaks op de bodem en laat drogen.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -182,7 +182,7 @@
     {
      "id": "2b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van B1–B8 tegen de rand van A.",
+     "zin": "Lijm de rand van A en zet B1–B8 ertegen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -210,7 +210,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Bak buiten bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "uitleg": "Bekleed de buitenkant in de volgorde van de beelden: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -464,7 +464,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "b4d4e3b5342aeb3b",
+  "hash": "09f0641d98419418",
   "stappen": 5,
   "beelden": 24,
   "fouten": []

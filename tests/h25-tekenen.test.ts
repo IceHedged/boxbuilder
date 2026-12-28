@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { nieuwBeeld, SYMBOLEN, type Beeld, type BeeldDeel } from "../src/boxbuilder/kern/instructie/handeling";
 import { KLEUR } from "../src/boxbuilder/kern/instructie/kleur";
 import { orakelStukken, veelhoekenVan } from "../src/boxbuilder/kern/instructie/raster";
-import type { Blok3D, Vec3 } from "../src/boxbuilder/kern/ruimte";
+import { inverseMat, matPunt, vormVan, type Blok3D, type Vec3 } from "../src/boxbuilder/kern/ruimte";
 import { vlakkenVan } from "../src/boxbuilder/kern/zicht";
 import { teksten } from "../src/boxbuilder/pdf/handleiding";
 import { beeldSvg } from "../src/boxbuilder/teken/beeld";
@@ -326,7 +326,8 @@ describe("HM6c (plan 0.8.1, P7, blinde lezer ronde 3): een pijl bij het vel dat 
         });
         expect(opVlak, id + " " + b.id).toBe(true);
         // de pijl gaat niet door karton: het begin ligt niet in een blok
-        const inBlok = b.delen.some((dl) => !dl.geest && [0, 1, 2].every((i) => p.van[i]! > dl.blok.min[i]! + 0.01 && p.van[i]! < dl.blok.max[i]! - 0.01));
+        // (V954: een schuin staand blok, DZL van D3, in zijn eigen stand: zijn omhulling is veel groter dan de plaat)
+        const inBlok = b.delen.some((dl) => { const v = vormVan(dl.blok); const q = matPunt(inverseMat(v.matrix), p.van); return !dl.geest && [0, 1, 2].every((i) => q[i]! > v.min[i]! + 0.01 && q[i]! < v.max[i]! - 0.01); });
         expect(inBlok, id + " " + b.id).toBe(false);
       }
     }

@@ -35,7 +35,8 @@ const inLoep = (b: Beeld, p: Vec3) => { const [c, q] = [papier(b, b.loep!.midden
 const svg = (k: string, b: Beeld) => { const m = modellen.get(k)!; const x = m.stappen.flatMap((s) => kadersVanStap(s)).find((z) => z.beeld.id === b.id)!; return beeldSvg(x.beeld, tekenInstelling(m, tk, x.kader)); };
 
 describe("V942 (G2-1): een deksel of klep die aan de doos vastzit, draait met de hele doos om", () => {
-  it.each(["d3", "d7"])("%s: alles is actie, de boog gaat over het geheel, de zin noemt de doos", (k) => {
+  // (V971, stap H: bij D7 hoeft de doos niet meer om: haar klep staat open. D3 houdt het)
+  it.each(["d3"])("%s: alles is actie, de boog gaat over het geheel, de zin noemt de doos", (k) => {
     const bs = met(k, "beeld.omdraaien", "beeld.draaiTerug").filter((b) => karton(b).some((d) => /^(A|B|BV)$/.test(d.blok.code)));
     expect(bs.map(nl)).toEqual(["Draai de doos om.", "Draai de doos terug."]);
     expect(bs.map(en)).toEqual(["Turn the box over.", "Turn the box back over."]);
@@ -163,9 +164,9 @@ describe("V948 (G2-5): op een plaat van de open kast staat de spleet in de loep 
 describe("V949 (G2-4): de voorrand ligt vooraan bij MD1 en MD2 van D2", () => {
   it("de camera kijkt tegen de voorrand; de zin noemt haar", () => {
     const bs = met("d2", "beeld.aandrukkenMeetVoor");
-    expect(bs.map(nl)).toEqual(["MD1", "MD2"].map((x) => `Druk ${x} aan; meet na: 2 mm van de voorrand. Laat drogen onder een gewicht.`));
+    expect(bs.map(nl)).toEqual(["MD1", "MD2"].map((x) => `Druk ${x} aan; meet na: 2 mm achter de deuren. Laat drogen onder gewicht.`));
     for (const b of bs) for (const z of [nl(b), en(b)]) expect(z.split(/\s+/).length, z).toBeLessThanOrEqual(15);
-    for (const b of [...bs, ...met("d2", "beeld.plaatsVoor").filter((x) => /MD/.test(nl(x)))]) {
+    for (const b of [...bs, ...met("d2", "beeld.plaatsVoorDeur" /* V973 */).filter((x) => /MD/.test(nl(x)))]) {
       const diep = (p: Vec3) => { const q = matPunt(KIJK_MAT[b.camera], p); return q[0] + q[1] + q[2]; };
       expect(diep([0, 0, 1]) - diep([0, 0, 0])).toBeGreaterThan(0.5);
     }

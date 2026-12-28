@@ -106,7 +106,7 @@ describe("de frontplaat (FP1, FP3, N10)", () => {
   }, 60000);
   it.each(["ladekastje", "lade-010"])("%s: één losse plaat: geen lijm, geen winkelhaak, geen droogtijd", (naam) => {
     for (const s of stappen(naam, /^frontplaat\d*\.skelet/)) {
-      expect(s.nodig.hulp).toEqual([]);
+      expect(s.nodig.hulp.map((x) => x.sleutel)).toEqual(["hulp.schuurpapier"]); // (V966, 0.9.7: de uitleg zegt "schuur de randen haaks")
       expect(s.nodig.drogen).toBeUndefined();
     }
   }, 60000);

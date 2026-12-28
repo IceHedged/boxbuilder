@@ -62,6 +62,8 @@ const LAATSTE_STOP2 = 882;
 /** V883–V912: stap F; V913–V949: stap G (het herstel na de blinde lezingen g1 en g2). */
 const LAATSTE_F = 912;
 const LAATSTE_G = 949;
+/** V950–V975: stap H (de paginacontrole). */
+const LAATSTE_H = 975;
 
 // de 19 oude kaarten: KAARTEN buiten de groep Modulair en zonder de Magneetdoos (27.33, "Namen")
 const OUD = KAARTEN.filter((k) => k.template !== "modulair" && k.template !== "magneetdoos");
@@ -184,7 +186,8 @@ describe("27.33 en 27.34: opbouw, stand 0.9.7, besluiten en G25", () => {
     expect(stand).toContain(`(V${LAATSTE_STOP2 + 1} en verder) is voorlopig tot STOP 3`);
     expect(stand).toContain(`V${LAATSTE_STOP2 + 1}–V${LAATSTE_F} uit stap F`);
     expect(stand).toContain(`V${LAATSTE_F + 1}–V${LAATSTE_G} uit stap G`);
-    expect(besluiten[besluiten.length - 1]).toBe(LAATSTE_G);
+    expect(stand).toContain(`V${LAATSTE_G + 1}–V${LAATSTE_H} uit stap H`);
+    expect(besluiten[besluiten.length - 1]).toBe(LAATSTE_H);
     expect(heel.split("**Stand 0.9.7**").length).toBe(2);
   });
   it("G25: OZ en HZ staan alleen in 27.33, 27.34 en de stand 0.9.7; de voorvoegsels van de andere rondes staan daar niet", () => {
@@ -209,12 +212,12 @@ describe("27.33 en 27.34: opbouw, stand 0.9.7, besluiten en G25", () => {
     for (const n of besluiten) {
       const r = rij(h2734, `V${n}`);
       // een besluit van stap B begint met "Stap B; voorlopig" (waar het vandaan komt) en eindigt met het antwoord van
-      // STOP 1; een besluit van stap C1, C2, C3, D, E, F of G begint met "Stap <stap>; voorlopig." en wacht op STOP 2 (W6)
+      // STOP 1; een besluit van stap C1, C2, C3, D, E, F, G of H begint met "Stap <stap>; voorlopig." en wacht op STOP 2 (W6)
       if (n <= LAATSTE_B) {
         expect(r, `V${n}`).toMatch(/^\| V\d+ \| Stap B; voorlopig[.;]/);
         expect(r.split("|")[2]!, `V${n}: het antwoord`).toMatch(/ (Akkoord|Besloten) bij STOP 1 \((antwoord \d+[ab]|geen eigen vraag)[^()]*\)\. $/);
       } else {
-        const stap = n <= LAATSTE_C1 ? "C1" : n <= LAATSTE_C2 || SLOT_C2.includes(n) ? "C2" : n <= LAATSTE_C3 || n === LEZER_C3 ? "C3" : n < EERSTE_E ? "D" : n <= LAATSTE_E ? "E" : n <= LAATSTE_F ? "F" : "G";
+        const stap = n <= LAATSTE_C1 ? "C1" : n <= LAATSTE_C2 || SLOT_C2.includes(n) ? "C2" : n <= LAATSTE_C3 || n === LEZER_C3 ? "C3" : n < EERSTE_E ? "D" : n <= LAATSTE_E ? "E" : n <= LAATSTE_F ? "F" : n <= LAATSTE_G ? "G" : "H";
         expect(r.startsWith(`| V${n} | Stap ${stap}; voorlopig. `), `V${n}: stap ${stap}`).toBe(true);
         // "Alles a" bij STOP 2; wat daarna komt, wacht op STOP 3
         if (n <= LAATSTE_STOP2) expect(r.split("|")[2]!, `V${n}: het antwoord`).toMatch(/ (Akkoord|Besloten) bij STOP 2 \((antwoord \d+[ab]|geen eigen vraag)/);

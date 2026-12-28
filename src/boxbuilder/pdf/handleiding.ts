@@ -13,7 +13,7 @@ import { tegelsMetInhoud, verdeelInTegels } from "../kern/tegels";
 import { inhoudVan, overzichtSvg, tegelSvg, type TegelTeksten } from "../teken/tegel";
 import { snijoverzichtPagina, voorbladTemplate, type HandleidingTeksten, type PapierInfo, type VoorbladBeeld, type VouwkartonInfo } from "../teken/handleiding";
 import { berekenVouwkarton, vouwkartonVan } from "../kern/vouwkarton";
-import { deelSleutel, plaatSleutel, velCode, vlakZonderBlok } from "../kern/bekleding/velnaam";
+import { deelSleutel, plaatSleutel, velCode, zonderSoort, vlakZonderBlok } from "../kern/bekleding/velnaam";
 import { berekenPapier } from "../kern/bekleding/papier";
 import { werkstukBlokken } from "../kern/handleiding";
 import { standVan } from "../kern/stand";
@@ -141,7 +141,7 @@ export function uitslagdeelNaam(tk: HandleidingTeksten, d: Pick<PapierDeel, "naa
   // stap K (0.8.7): een deelnaam die zelf een uitslagdeel is ("kruis" van een binnenkruis) komt er niet nog eens achter
   // en een intern id ("klep.scharnier") komt er niet achter: alleen een code (WB1, ST1.1)
   const eigen = tk.t(`uitslag.deel.${d.naam}`) !== `uitslag.deel.${d.naam}` || /^[a-z]+\d*\./.test(d.naam);
-  return d.naam !== naam && !d.naam.startsWith(naam) && !eigen ? `${basis} ${velCode(d.naam)}` : basis;
+  return d.naam !== naam && !d.naam.startsWith(naam) && !eigen ? `${basis} ${zonderSoort(velCode(d.naam))}` : basis;
 }
 
 /**

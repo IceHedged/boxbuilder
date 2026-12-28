@@ -414,7 +414,7 @@
    "id": "karton",
    "soort": "karton",
    "kop": "Karton snijden",
-   "uitleg": "Snijd alle kartondelen uit de stuklijst. Gebruik de aftekentekening van het karton achterin; meet vanaf de linker- en bovenrand van het vel.",
+   "uitleg": "Snijd alle kartondelen van het snijoverzicht. De bladen \"Grijsbord – vel\" achterin geven de maten; meet vanaf de linker- en bovenrand van het vel.",
    "beelden": [
     {
      "id": "1a",
@@ -463,7 +463,7 @@
     {
      "id": "2c",
      "soort": "snijden",
-     "zin": "Knip de hoeken af onder 45°, 3,5 mm van de plaat.",
+     "zin": "Knip de vier hoekvakken weg; de hoeken onder 45°, 3,5 mm van de plaat.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -501,7 +501,7 @@
    "soort": "bekleed",
    "fase": 4,
    "kop": "Kast: binnenlinnen",
-   "uitleg": "Lijm op elke dunne plaat (S1, S2, kopwanden) één strook linnen over de plaat en beide spleten, 15 mm op de buurplaten. Dit is het scharnier.",
+   "uitleg": "Lijm op elke dunne plaat één strook linnen over de plaat en beide spleten, 15 mm op de buurplaten. Dit is het scharnier.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -724,7 +724,7 @@
    "soort": "bekleed",
    "fase": 6,
    "kop": "Kast binnen bekleden",
-   "uitleg": "Bekleed de binnenkant met één vel over alle platen, 2 mm van de buitenrand. Druk het papier in elke spleet.",
+   "uitleg": "Bekleed de binnenkant met één vel over alle platen, 2 mm van de buitenrand. Het vel is langer dan de platen samen: het zakt in elke spleet. Werk plaat voor plaat.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -741,7 +741,7 @@
     {
      "id": "5b",
      "soort": "plaatsen",
-     "zin": "Leg vel P1 op de platen, 2 mm van de buitenrand.",
+     "zin": "Leg vel P1 aan één kant op de platen, 2 mm van de buitenrand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -752,7 +752,7 @@
     {
      "id": "5c",
      "soort": "aandrukken",
-     "zin": "Strijk vel P1 glad op de platen.",
+     "zin": "Strijk vel P1 plaat voor plaat glad, van die kant af.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -763,7 +763,7 @@
     {
      "id": "5d",
      "soort": "aandrukken",
-     "zin": "Druk het papier met het vouwbeen in elke spleet.",
+     "zin": "Druk het papier in elke spleet vóór je de volgende plaat strijkt.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -818,7 +818,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "8523f16cfa5d4fa2",
+  "hash": "6c609dea0906d8a0",
   "stappen": 6,
   "beelden": 30,
   "fouten": []

@@ -55,7 +55,7 @@ describe("V865, V867: één schot is enkelvoud, in de zin en in de uitleg", () =
   });
   it("de Vakkenbak (een kruis): meervoud, zoals het was", () => {
     expect(zinnen("o1", "nl", /schottenPlaatsen/)[0]).toMatch(/^Zet de schotten in de bak/);
-    expect(uitleg("o1", "samen.schottenPlaatsen.bak", "nl")).toMatch(/^Lijm eerst de doorlopende schotten/);
+    expect(uitleg("o1", "samen.schottenPlaatsen.bak", "nl")).toMatch(/^Lijm de schotten één voor één: eerst de doorlopende, dan de korte/) /* V960 */;
   });
   it("O-097-40: schotten zonder papier: de uitleg noemt geen flappen", () => {
     for (const [kaart, begin] of [["o1", "Lijm eerst de doorlopende schotten"], ["o1-pennenbak", "Lijm het schot op zijn plaats"]] as const) {
@@ -72,7 +72,7 @@ describe("V865, V867: één schot is enkelvoud, in de zin en in de uitleg", () =
 describe("V866: twee platen met dezelfde code zijn meervoud", () => {
   it("het deksel van D5: G en G, H en H", () => {
     const z = zinnen("bakkentoren-d5", "nl", /^deksel\.skelet/);
-    expect(z).toContain("Lijm de zijranden van G en zet ze tegen de rand van F.");
+    expect(z).toContain("Lijm de rand van F en zet G ertegen." /* V952 */);
     expect(z).toContain("Lijm de zijranden van H en zet ze tegen F en G.");
     expect(z.filter((x) => /zijrand van [GH]\b/.test(x))).toEqual([]);
   });
@@ -116,7 +116,7 @@ describe("het nakijken van stap E (de onafhankelijke lezer; V872 … V879)", () 
     const kast = stappen("o2").filter((x) => x.onderdeel === "kast").map((x) => vertaal("nl", x.uitleg.sleutel as never) as string);
     expect(kast.filter((x) => x.includes("binnenscharnier"))).toHaveLength(1);
     expect(kast.find((x) => x.includes("binnenscharnier"))).toContain("(10 mm op elke plaat)");
-    expect(kast).toContain("Bekleed de binnenkant met één vel over alle platen, 2 mm van de buitenrand. Druk het papier in elke spleet.");
+    expect(kast).toContain("Bekleed de binnenkant met één vel over alle platen, 2 mm van de buitenrand. Het vel is langer dan de platen samen: het zakt in elke spleet. Werk plaat voor plaat." /* V959 */);
   });
   it("SU2g: de zin telt alle sneden; dan staat er geen teken '× n' bij", () => {
     const { r, model } = van("bakkentoren");

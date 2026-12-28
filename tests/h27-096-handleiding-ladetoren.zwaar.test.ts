@@ -63,7 +63,7 @@ describe("LO1–LO3: de handleiding van de ladetoren", () => {
     for (const t of passen) expect(t).toMatch(/niveau [\d en–tm]+: 1 mm achter de voorrand\./); // V900 (O-097-50): ten hoogste 15 woorden
     const lusje = nl.filter((t) => /Lade \d: lusje/.test(t));
     expect(lusje).toHaveLength(2);
-    expect(lusje[0]).toContain(", 11 van onder.");
+    expect(lusje[0]).toContain(", 11 onder." /* V964 */);
     expect(lusje[0]).toContain("Steek het lusje (44,5 mm) dubbel door de snede: ± 10 mm blijft buiten.");
     expect(lusje[0]).toContain("Lijm het lusje binnen vast: 11 mm boven en 9 mm onder de snede.");
     expect(lusje[1]).toContain("(49 mm)");

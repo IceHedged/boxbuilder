@@ -241,7 +241,7 @@ describe("H11.2, SC6: de flappen van het schotpapier staan haaks, na de vouw ove
     const sleutels = s.beelden.map((b) => b.zin.sleutel).filter((k) => k === "beeld.vouwOverRand" || k === "beeld.schotFlappen");
     expect(sleutels).toEqual(["beeld.vouwOverRand", "beeld.schotFlappen", "beeld.vouwOverRand", "beeld.schotFlappen"]);
     expect(s.beelden.some((b) => b.zin.sleutel === "beeld.vouwBinnen")).toBe(false);
-    expect(zinTekst(tk, s.beelden.find((b) => b.zin.sleutel === "beeld.schotFlappen")!.zin)).toMatch(/^Houd het schot rechtop. Vouw de flappen van 8 mm haaks naar buiten/);
+    expect(zinTekst(tk, s.beelden.find((b) => b.zin.sleutel === "beeld.schotFlappen")!.zin)).toMatch(/^Knip de flappen \(8 mm\) los\. Vouw ze haaks uit: opzij en omhoog/);
   });
   it("elke flap staat haaks op het schot, op het vlak van een kopse kant, 8 mm van het schot af", () => {
     for (const b of s.beelden.filter((x) => x.zin.sleutel === "beeld.schotFlappen")) {

@@ -3,8 +3,9 @@
 // Geen DOM.
 import { voetjesMal } from "./modulair/sier";
 import type { Bekledingsvlak } from "./bekleding/vlakken";
+import { herzien } from "./herzien";
 import type { Bouwplan, OnderdeelDef as Def } from "./bouwplan";
-import { EENHEID, draaiMat, inverseMat, matMaal, matRichting, omhulling, schuifMat, transformeer, type Blok3D, type Mat, type Vec3 } from "./ruimte";
+import { EENHEID, draaiMat, hoekenVan, inverseMat, matMaal, matRichting, omhulling, schuifMat, transformeer, type Blok3D, type Mat, type Vec3 } from "./ruimte";
 import { lusjeBlokken, sluitingBlokken } from "./sluiting3d";
 import type { LinnenScharnier } from "./scharnieren";
 import { templateInfo } from "./templates";
@@ -42,8 +43,9 @@ export interface Onderdeel {
 }
 
 /** De naam van een onderdeel in een zin ("de bak", "het deurtje"). */
-export function lidSleutel(x: Pick<Onderdeel, "soort" | "lid"> | undefined): string {
-  return x ? (x.lid ?? `lid.${x.soort}`) : "lid.bak";
+export function lidSleutel(x: (Pick<Onderdeel, "soort" | "lid"> & { id?: string }) | undefined): string {
+  // V971 (0.9.7, stap H): de klep van de D7 en de D3 heet in de titel "Klep"; de zinnen zeiden "het deksel"
+  return x ? (x.lid ?? (x.id === "klep" ? "lid.klep" : `lid.${x.soort}`)) : "lid.bak";
 }
 
 /** Een tekst uit i18n (zoals Tekst in de handleiding). */
@@ -557,6 +559,43 @@ export function opTafel(blokken: Blok3D[]): Blok3D[] {
   const o = omhulling(blokken);
   const d: Vec3 = [-(o.min[0] + o.max[0]) / 2, -o.min[1], -(o.min[2] + o.max[2]) / 2];
   return blokken.map((b) => transformeer(b, schuifMat(d)));
+}
+
+/** Het oppervlak van een blok in het bovenaanzicht. */
+const vloerMaat = (b: Blok3D): number => {
+  const h = hoekenVan(b);
+  return ([0, 2] as const).map((i) => Math.max(...h.map((p) => p[i])) - Math.min(...h.map((p) => p[i]))).reduce((x, y) => x * y, 1);
+};
+
+/** De dikte langs y is de kleinste maat: een liggende plaat. */
+export function liggend(groep: Blok3D[]): boolean {
+  return groep.every((b) => {
+    const m = [0, 1, 2].map((i) => b.max[i]! - b.min[i]!);
+    return m[1]! <= Math.min(m[0]!, m[2]!) + 1e-6;
+  });
+}
+
+/** RC1: de grootste liggende plaat ligt boven en er ligt geen even grote onder: het onderdeel hangt ondersteboven. */
+export function ondersteboven(blokken: Blok3D[]): boolean {
+  if (blokken.length < 2) return false;
+  const h = omhulling(blokken);
+  const platen = blokken.filter((b) => liggend([b]));
+  if (platen.length === 0) return false;
+  const grootste = [...platen].sort((a, b) => vloerMaat(b) - vloerMaat(a))[0]!;
+  const boven = grootste.max[1] > h.max[1] - 0.05 && grootste.min[1] > h.min[1] + 0.05;
+  const onder = platen.some((b) => b.min[1] < h.min[1] + 0.05 && vloerMaat(b) >= vloerMaat(grootste) * 0.9);
+  return boven && !onder;
+}
+
+/**
+ * V953 (0.9.7, stap H; H-3; H11.6, H3, BR1): de buitenbak van O3a en de dekselbak van O3 hangen in het model met de open kant omlaag. Op
+ * de werkbank worden zij rechtop gebouwd (RC1) en rechtop bekleed, met de open rand boven: de omslag gaat om de vrije rand. In het
+ * beeld lag hij tegen A2 of K3 en bleef de rand die je ziet kaal.
+ */
+export function bekleedRechtop(r: TemplateResultaat, x: Onderdeel, fase: number | undefined): boolean {
+  if (!herzien(r)) return false;
+  if (x.soort === "dekselbak") return fase === 3;
+  return x.soort === "bak" && ondersteboven(eigenBlokken(r, x).filter((b) => b.materiaal === "karton" && !b.volgt));
 }
 
 /** AZ3: 180° om de lengteas (x), daarna weer op de tafel. */

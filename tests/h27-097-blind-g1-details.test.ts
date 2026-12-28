@@ -64,7 +64,7 @@ describe("V923 (G-8, S3, HS23): de maat van een snede loopt tot haar midden", ()
   });
   it.each(["o5", "d2", "modulair-ladedoos"])("%s: het lusje: 'midden … van opzij', met een hartlijn door de snede", (id) => {
     const b = beeld(id, "beeld.lusjeSnedeHoogte");
-    expect(zinTekst(teksten("nl"), b.zin)).toMatch(/^Snijd een snede \(7 mm\) in \w+: midden [\d,]+ van opzij, [\d,]+ van onder\.$/);
+    expect(zinTekst(teksten("nl"), b.zin)).toMatch(/^Snijd het papier bij de gleuf \(7 mm\) in \w+: midden [\d,]+ opzij, [\d,]+ onder\.$/ /* V964 (BV3) */);
     const [p, h, s] = [b.maten.find((m) => m.naam === "p")!, b.middenlijnen![0]!, b.richtlijnen[0]!];
     expect(ver(p.naar, mid(s.van, s.naar))).toBeLessThan(1e-6);
     expect(ver(mid(h.van, h.naar), p.naar)).toBeLessThan(1e-6);

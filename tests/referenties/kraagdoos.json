@@ -272,7 +272,7 @@
    "id": "karton",
    "soort": "karton",
    "kop": "Karton snijden",
-   "uitleg": "Snijd alle kartondelen uit de stuklijst. Gebruik de aftekentekening van het karton achterin; meet vanaf de linker- en bovenrand van het vel.",
+   "uitleg": "Snijd alle kartondelen van het snijoverzicht. De bladen \"Grijsbord – vel\" achterin geven de maten; meet vanaf de linker- en bovenrand van het vel.",
    "beelden": [
     {
      "id": "1a",
@@ -293,7 +293,7 @@
    "soort": "bouw",
    "fase": 1,
    "kop": "Bak bouwen",
-   "uitleg": "Lijm de wanden om de bodem: lange wanden B over de kopse kanten van de korte wanden C. Zet de bak haaks en laat drogen.",
+   "uitleg": "Lijm de wanden om de bodem: wand B over de kopse kanten van de wanden C. Zet de bak haaks en laat drogen.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -310,7 +310,7 @@
     {
      "id": "2b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van B1 en B2 en zet ze tegen de rand van A.",
+     "zin": "Lijm de rand van A en zet B1 en B2 ertegen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -350,7 +350,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Bak buiten bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "uitleg": "Bekleed de buitenkant in de volgorde van de beelden: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -596,7 +596,7 @@
     {
      "id": "7c",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van D2 en zet hem tegen E1 en E2.",
+     "zin": "Lijm de randen van E1 en E2 en zet D2 ertegen.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -624,7 +624,7 @@
    "id": "kraag.buiten:kraag",
    "soort": "bekleed",
    "fase": 3,
-   "kop": "Kraag buiten bekleden",
+   "kop": "Kraag bekleden",
    "uitleg": "Bekleed de kraag met papier over de bovenrand, aan de binnen- en de buitenkant. Zet de kraag pas daarna in de beklede bak.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
@@ -665,7 +665,7 @@
     {
      "id": "8d",
      "soort": "aandrukken",
-     "zin": "Druk de lange wand van vel P3, P4 aan tegen de wand.",
+     "zin": "Vouw vel P3, P4 over de bovenrand en wrijf aan.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -676,7 +676,7 @@
     {
      "id": "8e",
      "soort": "aandrukken",
-     "zin": "Druk de korte wand van vel P3, P4 aan tegen de wand.",
+     "zin": "Vouw de flap van vel P3, P4 om de hoek en wrijf aan.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -688,7 +688,7 @@
     {
      "id": "8f",
      "soort": "aandrukken",
-     "zin": "Druk de flap van vel P3, P4 aan tegen de wand.",
+     "zin": "Vouw ook het hoekje over de rand en wrijf aan (vel P3, P4).",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -745,7 +745,7 @@
     {
      "id": "8k",
      "soort": "aandrukken",
-     "zin": "Druk de korte wand van vel P5, P6 aan tegen de wand.",
+     "zin": "Vouw vel P5, P6 over de bovenrand en wrijf aan.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -838,7 +838,7 @@
     {
      "id": "10b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van G1 en G2 en zet ze tegen de rand van F.",
+     "zin": "Lijm de rand van F en zet G1 en G2 ertegen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -878,7 +878,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Deksel buiten bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "uitleg": "Bekleed de buitenkant in de volgorde van de beelden: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -959,7 +959,7 @@
    "soort": "bekleed",
    "fase": 6,
    "kop": "Deksel binnen bekleden (omgedraaid)",
-   "uitleg": "Bekleed de binnenkant, 2 mm kleiner rondom. Lijm dun en strijk van het midden naar de hoeken.",
+   "uitleg": "Bekleed de binnenkant. Het vel is op maat en stopt vóór de rand: snijd er niets af. Lijm dun en strijk van het midden naar de hoeken.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -1101,7 +1101,7 @@
    "id": "drogen",
    "soort": "klaar",
    "kop": "Klaar",
-   "uitleg": "Laat alle delen 24 uur drogen onder licht gewicht; sluit de doos pas daarna.",
+   "uitleg": "Laat alles 24 uur drogen onder licht gewicht. Laat de doos zo lang open; sluit haar alleen kort om te passen.",
    "beelden": [
     {
      "id": "14a",
@@ -1129,7 +1129,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "12773818f3836c32",
+  "hash": "ea3cfee5a46e7801",
   "stappen": 14,
   "beelden": 61,
   "fouten": []

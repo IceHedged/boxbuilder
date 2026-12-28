@@ -2,9 +2,10 @@
 // de tafel ligt eerst (bodem); daarna de delen die de bodem raken, per code, langste eerst; daarna de delen die alleen
 // wanden raken. Per code één beeld: lijm op de plaats en de wand(en) erop met richtlijnen; gelijke wanden samen.
 // Laatste beeld: controleren met de winkelhaak. Geen DOM.
-import { eigenBlokken, ringOmVeelhoek } from "../onderdelen";
+import { eigenBlokken, liggend, ondersteboven, ringOmVeelhoek } from "../onderdelen";
 import { draaiMat, hoekenVan, omhulling, transformeer, type Blok3D } from "../ruimte";
 import type { Beeld } from "./handeling";
+import { vlakkenVan } from "../zicht";
 import { contactVlakken, kruisMetInkeping, maal, middenVan, plus, verplaats, voorPunt, vrijeBaan } from "./geometrie";
 import { Beelden, delenVan, g, herzien, isStrook, naamOpTekening, opsomming, richtlijnen, zin, type ReceptContext } from "./recept";
 
@@ -141,8 +142,12 @@ export function skeletBouwen(c: ReceptContext): Beeld[] {
     const hg = omhulling(geplaatst);
     const hp = omhulling(groep);
     const diep = Math.round((hg.max[1] - hp.max[1]) * 10) / 10;
-    const tussen = liggend(groep) && baan0.weg[1] > 0.999 && contact.every((k) => Math.abs(k.normaal[1]) < 0.5) && hp.min[1] > hg.min[1] + 0.5 && diep > 0.5;
-    const baan = tussen ? { weg: baan0.weg, afstand: Math.max(baan0.afstand, hg.max[1] - hp.min[1] + 15) } : baan0;
+    const ertussen = liggend(groep) && baan0.weg[1] > 0.999 && contact.every((k) => Math.abs(k.normaal[1]) < 0.5) && hp.min[1] > hg.min[1] + 0.5;
+    // V951 (0.9.7, stap H; H-2): ligt de plaat met de bovenkant gelijk met de wanden (de daldriehoek DD, de top P4 van O5 en D2), dan
+    // komt zij ook tussen de wanden; de zin zei "plat op WL en WK" en de lezer legde haar erbovenop
+    const tussen = ertussen && diep > 0.5;
+    const gelijk = ertussen && !tussen && herzien(c.r);
+    const baan = tussen || gelijk ? { weg: baan0.weg, afstand: Math.max(baan0.afstand, hg.max[1] - hp.min[1] + 15) } : baan0;
     const begin = verplaats(groep, maal(baan.weg, baan.afstand));
     // V58, E-1 (blinde lezer E, stap M2): een staande wand die niet tot op de vloer komt (de wandstrook boven een
     // opening): de maat van de opening eronder, van de vloer tot zijn onderkant, aan zijn linker voorhoek in zijn
@@ -157,6 +162,9 @@ export function skeletBouwen(c: ReceptContext): Beeld[] {
     // V718 (0.9.7, stap C1; O-091-2 nr. 3): staat de wand naast een liggende plaat (de bodem), met de onderkant gelijk, dan zegt
     // de zin "tegen de rand van A": de wanden komen om de bodem, niet erop
     const naastBodem = gastheer.length === 1 && geplaatst.some((z) => z.id === gastheer[0] && liggend([z]) && Math.abs(z.min[1] - hp.min[1]) < 0.05);
+    // V952 (0.9.7, stap H; H-1; RC2): komt de wand met zijn vlakke kant tegen de kopse randen van wat er staat (B1 en B2 om A, D2 tegen
+    // E1 en E2), dan ligt de lijm op die randen en noemt de zin die randen, zoals het beeld; "de zijranden van B1" raken daar niets
+    const plat = contact.every((k) => k.actie.punten.length >= 4 && vlakMaat(k.actie.punten) > 0.5 * Math.max(...groep.filter((z) => z.id === k.actie.blok).flatMap((z) => vlakkenVan(z).map((v) => vlakMaat(v.punten)))));
     // HS7, V866 (0.9.7, stap E): twee wanden met dezelfde code (G en G van het deksel van een toren) zijn ook meervoud: "de
     // zijranden van G … zet ze" (was "de zijrand van G … zet hem", bij een beeld met twee wanden)
     const meer = new Set(groep.map((z) => z.stuk ?? z.id.replace(/-g\d+$/, ""))).size > 1; // (de stukken "-g1", "-g2" van een schot met een opening zijn één schot)
@@ -164,7 +172,7 @@ export function skeletBouwen(c: ReceptContext): Beeld[] {
       soort: "plaatsen",
       // een liggende plaat (binnenbodem, deksel) wordt plat gelijmd, een wand op zijn onderrand
       // een wand die alleen tegen een andere wand komt (geen contact van boven: kraag, helft zonder bodem): "tegen"
-      zin: tussen ? zin("beeld.plaatTussen", { actie: opsomming(genoemd), d: g(diep) }) : liggend(groep) ? zin("beeld.plaatOp", { actie: opsomming(genoemd), gastheer: opsomming(toon(gastheer)) }) : contact.every((k) => Math.abs(k.normaal[1]) < 0.5) ? zin(`${meer ? "beeld.wandenTegen" : "beeld.wandTegen"}${hoog || (naastBodem ? (new Set(genoemd).size > 3 ? "RandKort" /* TS1, BC22 (0.9.7, V747): met vier codes ten hoogste 15 woorden */ : "Rand") : "")}`, { actie: opsomming(genoemd), gastheer: opsomming(toon(gastheer)), ...(hoog ? { o: g(open) } : {}) }) : zin(meer ? "beeld.wandenOp" : "beeld.wandOp", { actie: opsomming(genoemd), gastheer: opsomming(toon(gastheer)) }),
+      zin: tussen ? zin("beeld.plaatTussen", { actie: opsomming(genoemd), d: g(diep) }) : gelijk ? zin("beeld.plaatTussenGelijk", { actie: opsomming(genoemd), gastheer: opsomming(toon(gastheer)) }) : liggend(groep) ? zin("beeld.plaatOp", { actie: opsomming(genoemd), gastheer: opsomming(toon(gastheer)) }) : contact.every((k) => Math.abs(k.normaal[1]) < 0.5) ? plat && !(naastBodem && !hoog) ? zin(`beeld.wandTegenRanden${hoog}`, { actie: opsomming(genoemd), gastheer: opsomming(toon(gastheer)), ...(hoog ? { o: g(open) } : {}) }) : zin(`${meer ? "beeld.wandenTegen" : "beeld.wandTegen"}${hoog || (naastBodem ? (new Set(genoemd).size > 3 ? "RandKort" /* TS1, BC22 (0.9.7, V747): met vier codes ten hoogste 15 woorden */ : "Rand") : "")}`, { actie: opsomming(genoemd), gastheer: opsomming(toon(gastheer)), ...(hoog ? { o: g(open) } : {}) }) : zin(meer ? "beeld.wandenOp" : "beeld.wandOp", { actie: opsomming(genoemd), gastheer: opsomming(toon(gastheer)) }),
       noemt: genoemd,
       delen: [...delenVan(geplaatst, (z) => (gastheer.includes(z.id) ? "gastheer" : "rest")), ...delenVan(begin, () => "actie")],
       symbolen: [{ soort: "lijm" }],
@@ -219,22 +227,14 @@ function lijmVlak(k: ReturnType<typeof contactVlakken>[number]): [number, number
   return k.actie.punten.map((p) => c(p));
 }
 
-/** De dikte langs y is de kleinste maat: een liggende plaat. */
-function liggend(groep: Blok3D[]): boolean {
-  return groep.every((b) => {
-    const m = [0, 1, 2].map((i) => b.max[i]! - b.min[i]!);
-    return m[1]! <= Math.min(m[0]!, m[2]!) + 1e-6;
-  });
-}
-
-/** RC1: de grootste liggende plaat ligt boven en er ligt geen even grote onder: het onderdeel hangt ondersteboven. */
-function ondersteboven(blokken: Blok3D[]): boolean {
-  if (blokken.length < 2) return false;
-  const h = omhulling(blokken);
-  const platen = blokken.filter((b) => liggend([b]));
-  if (platen.length === 0) return false;
-  const grootste = [...platen].sort((a, b) => opp(b) - opp(a))[0]!;
-  const boven = grootste.max[1] > h.max[1] - 0.05 && grootste.min[1] > h.min[1] + 0.05;
-  const onder = platen.some((b) => b.min[1] < h.min[1] + 0.05 && opp(b) >= opp(grootste) * 0.9);
-  return boven && !onder;
+/** Het oppervlak van een vlak in de ruimte. */
+function vlakMaat(p: readonly (readonly number[])[]): number {
+  const s = [0, 0, 0];
+  for (let i = 1; i + 1 < p.length; i++) {
+    const [a, b] = [p[i]!.map((x, k) => x - p[0]![k]!), p[i + 1]!.map((x, k) => x - p[0]![k]!)] as [number[], number[]];
+    s[0]! += a[1]! * b[2]! - a[2]! * b[1]!;
+    s[1]! += a[2]! * b[0]! - a[0]! * b[2]!;
+    s[2]! += a[0]! * b[1]! - a[1]! * b[0]!;
+  }
+  return Math.hypot(...s) / 2;
 }

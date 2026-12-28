@@ -146,7 +146,7 @@ describe("V916 (G-11): een maat eindigt op een lijn die er staat", () => {
     for (const k of ["o3", "o4"]) expect(nl(met(k, "beeld.plaatTussen")[0]!)).toMatch(/^Lijm T tussen de wanden, de bovenkant [\d,]+ mm onder de bovenrand\.$/);
   });
   it("d2: de maat van MD1 en MD2 staat waar de driehoek op zijn plaats ligt, aan haar punt op de bovenkant", () => {
-    expect(met("d2", "beeld.plaatsVoor").map((b) => b.maten.length)).toEqual([0, 0]);
+    expect(met("d2", "beeld.plaatsVoorDeur").map((b) => b.maten.length)).toEqual([0, 0]);
     const na = met("d2", "beeld.aandrukkenMeetVoor");
     expect(na).toHaveLength(2);
     for (const b of na) {

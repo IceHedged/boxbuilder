@@ -61,11 +61,11 @@ describe("V776: de kraag in de bak: de lijm op de vier wanden, en 'in de bak'", 
 });
 
 describe("V776 en V766 samen: een liggende plaat die rondom iets raakt, ligt op haar vlak", () => {
-  it("D2 13: 'Zet MD1 op de romp, 2 mm van de voorrand', met de lijm op P1, niet 'in de romp'", () => {
+  it("D2 13: 'Zet MD1 op de romp, 2 mm achter de voorkant van de deuren', met de lijm op P1, niet 'in de romp'", () => {
     const m = model(nieuwOntwerpVan("d2", "nl", undefined, "D2"), false);
     const b = stap(m, "samen.middendriehoekOpRomp").beelden;
     expect(b.map((x) => x.zin.sleutel)).not.toContain("beeld.inzet");
-    expect(b.filter((x) => x.zin.sleutel === "beeld.plaatsVoor").map((x) => x.lijm.map((l) => l.blok).filter((id) => /^P/.test(id)))).toEqual([["P1"], ["P4"]]);
+    expect(b.filter((x) => x.zin.sleutel === "beeld.plaatsVoorDeur").map((x) => x.lijm.map((l) => l.blok).filter((id) => /^P/.test(id)))).toEqual([["P1"], ["P4"]]);
   });
 });
 

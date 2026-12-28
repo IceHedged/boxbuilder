@@ -73,7 +73,7 @@ describe("O-096-44, V663: de snede voor een lus en een lusje is de breedte van h
     const stap = o4.model.stappen.find((s) => s.id === "lade.lusje")!;
     const a = stap.beelden.find((b) => b.soort === "snijden")!;
     // V711 (0.9.7, stap C1; O-095-15): ook de hoogte van de snede
-    expect(zinVan(a)).toMatch(/^Snijd een snede \(7 mm\) in \S+: midden [\d,]+ van opzij, [\d,]+ van onder\.$/);
+    expect(zinVan(a)).toMatch(/^Snijd het papier bij de gleuf \(7 mm\) in \S+: midden [\d,]+ opzij, [\d,]+ onder\.$/ /* V964 (BV3) */);
     expect(a.maten.find((m) => m.naam === "l")!.waarde).toBe(7);
     expect(lang(a.richtlijnen[0]!)).toBeCloseTo(7, 6);
     // het midden van de snede ligt op het midden van het front (LT1): de plaats is de halve lengte van het front

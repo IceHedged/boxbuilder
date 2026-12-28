@@ -409,7 +409,7 @@
    "id": "karton",
    "soort": "karton",
    "kop": "Karton snijden",
-   "uitleg": "Snijd alle kartondelen uit de stuklijst. Gebruik de aftekentekening van het karton achterin; meet vanaf de linker- en bovenrand van het vel.",
+   "uitleg": "Snijd alle kartondelen van het snijoverzicht. De bladen \"Grijsbord – vel\" achterin geven de maten; meet vanaf de linker- en bovenrand van het vel.",
    "beelden": [
     {
      "id": "1a",
@@ -447,7 +447,7 @@
     {
      "id": "2b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van RA en zet hem tegen de rand van A.",
+     "zin": "Lijm de rand van A en zet RA ertegen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -471,7 +471,7 @@
     {
      "id": "2d",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van RV tegen RZ1 en RZ2, 47 mm boven de tafel.",
+     "zin": "Lijm de randen van RZ1 en RZ2. Zet RV ertegen, 47 mm boven de tafel.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -513,7 +513,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Romp buiten bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "uitleg": "Bekleed de buitenkant in de volgorde van de beelden: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -738,7 +738,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Dekselbak buiten bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "uitleg": "Bekleed de buitenkant in de volgorde van de beelden: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -783,7 +783,7 @@
      },
      "delen": {
       "rest": ["G", "H1", "H2"],
-      "geest": ["G", "H1"]
+      "geest": ["G", "H2"]
      }
     },
     {
@@ -795,7 +795,7 @@
      },
      "delen": {
       "rest": ["G", "H1", "H2"],
-      "geest": ["G", "H2"]
+      "geest": ["G", "H1"]
      }
     }
    ]
@@ -807,7 +807,7 @@
    "fase": 3,
    "kop": "Kast buiten bekleden",
    "uitleg": "Lijm de platen op het linnen in één stuk, met een spleet ertussen. Vouw de omslag van 15 mm rondom om. Looprichting evenwijdig aan de scharnieren.",
-   "drogen": "Laat 24 uur drogen onder gewicht; ga intussen verder met: Dekselbak.",
+   "drogen": "Laat 24 uur drogen onder gewicht; ga intussen verder met: Lade.",
    "beelden": [
     {
      "id": "7a",
@@ -907,8 +907,8 @@
    "id": "samen.rompOpK1",
    "soort": "samenvoegen",
    "kop": "Romp op K1",
-   "uitleg": "Lijm de beklede romp op K1, tegen de rug. Met een sluiting pas na het drogen van de sluiting.",
-   "drogen": "Laat 24 uur drogen onder gewicht; ga intussen verder met: Dekselbak.",
+   "uitleg": "Lijm de beklede romp op K1, tegen de rug. Zit er een sluiting op de kast, laat die dan eerst drogen.",
+   "drogen": "Laat 24 uur drogen onder gewicht; ga intussen verder met: Lade.",
    "beelden": [
     {
      "id": "9a",
@@ -978,7 +978,7 @@
    "id": "samen.dekselbakOpK3",
    "soort": "samenvoegen",
    "kop": "Dekselbak op K3",
-   "uitleg": "Klap de kast dicht over de romp, zet de dekselbak erover en lijm hem op K3, de open kant tegen de rug.",
+   "uitleg": "Leg de kast open en lijm de dekselbak op K3, de open kant tegen de rug. Klap de kast pas dicht als de lijm droog is.",
    "drogen": "Laat 24 uur drogen onder gewicht; ga intussen verder met: Lade.",
    "beelden": [
     {
@@ -1050,7 +1050,7 @@
    "soort": "bekleed",
    "fase": 6,
    "kop": "Dekselbak binnen bekleden (omgedraaid)",
-   "uitleg": "Bekleed de binnenkant, 2 mm kleiner rondom. Lijm dun en strijk van het midden naar de hoeken.",
+   "uitleg": "Bekleed de binnenkant. Het vel is op maat en stopt vóór de rand: snijd er niets af. Lijm dun en strijk van het midden naar de hoeken.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -1154,7 +1154,7 @@
     {
      "id": "12b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van LV1 en LV2 en zet ze tegen de rand van LB.",
+     "zin": "Lijm de rand van LB en zet LV1 en LV2 ertegen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1194,7 +1194,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Lade buiten bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "uitleg": "Bekleed de buitenkant in de volgorde van de beelden: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -1281,7 +1281,7 @@
     {
      "id": "14a",
      "soort": "snijden",
-     "zin": "Snijd een snede (7 mm) in LV: midden 104 van opzij, 21,5 van onder.",
+     "zin": "Snijd het papier bij de gleuf (7 mm) in LV: midden 104 opzij, 21,5 onder.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1325,7 +1325,7 @@
    "soort": "bekleed",
    "fase": 6,
    "kop": "Lade binnen bekleden",
-   "uitleg": "Bekleed de binnenkant, 2 mm kleiner rondom, ná het lusje: het papier dekt de uiteinden van het lusje.",
+   "uitleg": "Bekleed de binnenkant ná het lusje: het papier dekt de uiteinden van het lusje. Het vel is op maat: snijd er niets af.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -1401,7 +1401,7 @@
    "id": "samen.ladePassen",
    "soort": "samenvoegen",
    "kop": "Lade passen",
-   "uitleg": "Schuif de lade in het vak. Achter blijft 1 mm ruimte: vul die na het passen met een stopstrook.",
+   "uitleg": "Schuif de lade in het vak. Achter de lade blijft ruimte over: meet die na het passen en vul haar met een strook restkarton van die dikte (de stopstrook).",
    "beelden": [
     {
      "id": "16a",
@@ -1446,7 +1446,7 @@
    "id": "klaar",
    "soort": "klaar",
    "kop": "Klaar",
-   "uitleg": "Laat alle delen 24 uur drogen onder licht gewicht; sluit de doos pas daarna.",
+   "uitleg": "Laat alles 24 uur drogen onder licht gewicht. Laat de doos zo lang open; sluit haar alleen kort om te passen.",
    "beelden": [
     {
      "id": "17a",
@@ -1474,7 +1474,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "baba92da54037a32",
+  "hash": "4c4f90cc62cda8de",
   "stappen": 17,
   "beelden": 76,
   "fouten": []

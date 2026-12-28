@@ -2311,7 +2311,16 @@ export function beeldSvg(b: Beeld, t: BeeldTeken): string {
     // G-29 (0.9.7, stap G; V938): liefst naast het werkstuk (oranje op donker papier is niet te lezen), ten hoogste 14 mm van de boog
     const naastWerk = t.herzien && !b.kantel ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14].flatMap((d) => [[-d, 0], [d, 0], [0, -d], [-d, -d / 2], [d, -d / 2], [-d, d / 2], [d, d / 2]].map(([dx, dy]) => ({ x: h.top.x + dx!, y: h.top.y - 2.8 + dy! }))) : [];
     const opDeel = (x: P2): boolean => { const v = tekstVak(x, h.tekst, 3); return [[x.x, x.y], [v.x0, v.y0], [v.x1, v.y0], [v.x1, v.y1], [v.x0, v.y1]].some(([px, py]) => papier.bij(px!, py!).some((i) => binnenVak(papier.Q[i]!, px!, py!))); };
-    const w = naastWerk.find((x) => vrijeHoek(x) && !opDeel(x)) ?? plekken.find(vrijeHoek) ?? plekken[0]!;
+    // V950 (0.9.7, stap H; HS26, BC39): draait de hele doos om (V942), dan is er soms geen van deze plekken vrij: dan de dichtstbijzijnde vrije
+    // plek in het tekenvlak, liefst naast het werkstuk
+    const verder = (): P2 | undefined => {
+      if (!t.herzien) return undefined;
+      const raster: P2[] = [];
+      for (let y = g.y + 2; y <= g.y + g.h - 2; y += 1) for (let x = g.x + 5; x <= g.x + g.b - 5; x += 1) raster.push({ x, y });
+      const vrij = raster.sort((p, q) => Math.hypot(p.x - h.top.x, p.y - h.top.y) - Math.hypot(q.x - h.top.x, q.y - h.top.y)).filter(vrijeHoek);
+      return vrij.find((x) => !opDeel(x)) ?? vrij[0];
+    };
+    const w = naastWerk.find((x) => vrijeHoek(x) && !opDeel(x)) ?? plekken.find(vrijeHoek) ?? verder() ?? plekken[0]!;
     const vak = tekstVak(w, h.tekst, 3);
     const op = t.herzien ? opLijnen(inkt(vak)) : [];
     maatVakken.push(vak);

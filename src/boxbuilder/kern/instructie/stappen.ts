@@ -323,7 +323,7 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
     // Bij de sluiting komt het drogen ná de proef (S8)
     // G-32 (0.9.7, stap G; V939; zoals V849): een stap die alleen losse platen klaarlegt, lijmt niets: geen teken
     if (stap.drogen && herzien(r) && !beelden.every((b) => LOS_NEERGELEGD.includes(b.zin.sleutel)) && !beelden.some((b) => b.symbolen.some((x) => x.soort === "drogen")))
-      (beelden.filter((b) => b.soort !== "controleren" || /sluiting$/.test(stap.id)).at(-1) ?? beelden.at(-1)!).symbolen.push({ soort: "drogen", tekst: stap.drogen.sleutel.startsWith("drogen.kort") ? "10 min" : "24 u" });
+      (beelden.filter((b) => b.zin.sleutel !== "beeld.kantel" && (b.soort !== "controleren" || /sluiting$/.test(stap.id))).at(-1) ?? beelden.at(-1)!).symbolen.push({ soort: "drogen", tekst: stap.drogen.sleutel.startsWith("drogen.kort") ? "10 min" : "24 u" });
     // H27.31, SI1, V608 (0.9.6): met de vulling erbij droogt het deel zonder gewicht: een eigen zin, en niet het teken
     // van drogen (dat toont een gewicht; W17: geen nieuw teken)
     if (stap.drogen?.sleutel.endsWith("Vulling"))
@@ -966,7 +966,16 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"], beelden: re
   if (s.greep === "splitpengat") hulp.push(zin("hulp.priemWijd", { d: g(r0.modulair!.zwenk!.splitpen.gat) }));
   // MF3: de stroken magneetfolie worden op maat gesneden (de maat staat onder Onderdelen)
   const folieStroken = !!s.magneet && r0.magneet?.paar === "folie";
-  if (tekens.snijden || folieStroken) hulp.push(zin("hulp.mes"));
+  // V963 (0.9.7, stap H; H-6; H3, H6): een strook met overmaat ("na drogen snijden" op het vel): het bijsnijden stond in geen stap
+  const buitenvlak = herzien(c.r) && s.soort === "bekleed" && s.vlak ? c.vlakken.find((v) => v.id === s.vlak && v.groep !== "binnen") : undefined;
+  const overmaat = !!buitenvlak && papier.flatMap((x) => x.keuzes).some((k) => k.laag === (buitenvlak.extra?.laag ?? buitenvlak.id) && k.optie.delen.some((d) => (d.uitslag?.naam === "strook" || d.uitslag?.naam === "wand3") && d.uitslag.naDrogenSnijden.length > 0));
+  // V964 (H-10; BV3, LT4): de gleuf voor het lusje hoort bij "lade bouwen": daar staat dus ook het mes
+  const gleuf = s.uitleg.sleutel === "huitleg.skelet.lade" || s.uitleg.sleutel === "huitleg.skelet.ladeGleufHoogte";
+  // V965 (H-12; H18.4, M6): de halve inkepingen in de kruisschotten van de D6
+  const kruis = herzien(c.r) && !c.r.modulair && s.bouw.includes("KS") ? c.r.karton.find((d) => d.code === "KS") : undefined;
+  if (tekens.snijden || folieStroken || overmaat || gleuf || kruis) hulp.push(zin("hulp.mes"));
+  // V966 (H-17): "schuur de randen haaks" en "schuur zo nodig …": het schuurpapier staat erbij
+  if (herzien(c.r) && /^(huitleg\.skelet\.(plaat|klepPlaat|frontplaat)|samen\.dekselPassen\.uitleg.*)$/.test(s.uitleg.sleutel)) hulp.push(zin("hulp.schuurpapier"));
   // V702 (PH-095-2): "Knip de hoeken af", "Knip de inkepingen": de schaar (BK2, FP3)
   if (tekens.knippen) hulp.push(zin("hulp.schaar"));
   if (s.soort === "bekleed" || s.soort === "scharnieren" || s.scharnieren.length || inzet || (folieStroken && r0.magneet!.opPapier)) hulp.push(zin("hulp.vouwbeen"));
@@ -983,9 +992,30 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"], beelden: re
   const a = r.afgeleid;
   const notities: Tekst[] = [];
 
+  if (overmaat) notities.push(zin("nodig.naDrogen"));
+  if (kruis) notities.push(zin("nodig.kruisInkeping", { een: "KS1", twee: "KS2", b: g(c.t + 0.3), d: g(Math.min(kruis.lengte, kruis.breedte) / 2) }));
+  // V967 (0.9.7, stap H; H-14; H28, MG4, MG8): waar de magneten (of de folie, het staal) na het bekleden komen: de bak is dan aan twee kanten
+  // gelijk, en K4 past ook omgekeerd
+  const mg = r.magneet && !r.magneet.opPapier ? r.magneet : undefined;
+  if (mg && herzien(r)) {
+    const naamMg = (id: string) => naamOpTekening(c.alle, id);
+    const paar = (r.linnenScharnieren ?? []).find((x) => x.platen.includes(mg.klep));
+    const buur = paar?.platen.find((z) => z !== mg.klep);
+    const rug = buur ? (r.linnenScharnieren ?? []).flatMap((x) => x.platen).find((z) => z === "K2") : undefined;
+    const soort = mg.paar === "folie" ? ".folie" : "";
+    if (rug && s.magneet) notities.push(zin(`magneet.merkWand${soort}`, { wand: naamMg(mg.wand) }));
+    if (buur && s.vlak && c.vlakken.find((v) => v.id === s.vlak)?.type === "kast-buiten") notities.push(zin(`magneet.klepLigt${soort}`, { klep: naamMg(mg.klep), buur: naamMg(buur) }));
+    if (rug && s.id === "samen.bakOpKast") notities.push(zin(`magneet.wandVoor${soort}`, { wand: naamMg(mg.wand), rug }));
+  }
+  // V968 (0.9.7, stap H; H-15; BV3, O-096-50): het binnenvel van een lade met één hogere kant (V679): die hoort bij het lusje
+  const lusjeKant = herzien(r) && s.vlak ? c.vlakken.find((v) => v.id === s.vlak) : undefined;
+  if (lusjeKant && papier.flatMap((x) => x.keuzes).some((k) => k.laag === (lusjeKant.extra?.laag ?? lusjeKant.id) && k.optie.delen.some((d) => d.uitslag?.lusjeArm))) {
+    const wand = (lusjeKant.extra?.lades ?? []).find((l) => l.lusje)?.lusje?.voorwand;
+    if (wand) notities.push(zin("nodig.hogeKant", { wand: c.alle.find((b) => b.id === wand)?.code ?? wand }));
+  }
   if (s.id === "samen.bakkenVerlijmen" && r.lagen) for (const l of r.lagen) notities.push(zin("handleiding.laag", { i: String(l.i), helft: l.helft, z: g(l.y0) }));
-  if (r.template === "d3" && s.id === "bak.skelet" && a.a !== undefined && a.b !== undefined) notities.push(a.hoek !== undefined ? zin("handleiding.deellijnHoek", { maten: `a ${g(a.a)} – b ${g(a.b)}`, hoek: g(Math.round(a.hoek * 10) / 10) }) : zin("handleiding.deellijn", { maten: `a ${g(a.a)} – b ${g(a.b)}` }));
-  if (s.id === "deur.skelet" && a.S !== undefined) notities.push(zin("handleiding.deellijn", { maten: `S ${g(a.S)} – P_L ${g(a.PL ?? 0)}, S ${g(a.S)} – P_R ${g(a.PR ?? 0)}` }));
+  if (r.template === "d3" && s.id === "bak.skelet" && a.a !== undefined && a.b !== undefined) notities.push(a.hoek !== undefined ? zin("handleiding.deellijnHoek", { a: g(a.a), b: g(a.b), hoek: g(Math.round(a.hoek * 10) / 10) }) : zin("handleiding.deellijnVoor", { a: g(a.a), b: g(a.b) }));
+  if (s.id === "deur.skelet" && a.S !== undefined) notities.push(zin("handleiding.deellijnBoven", { s: g(a.S), l: g(a.PL ?? 0), r: g(a.PR ?? 0) }));
   // H17.2; V844 (0.9.7, stap C3): ook bij de modulaire toren (een omgezette Bakkentoren verliest de notitie niet).
   // V893 (O-097-46): niet bij een toren met een los deksel (D5): zij heeft geen bodem- en daldriehoek
   if (s.id === "helftA.skelet" && (r.template === "bakkentoren" || isTorenBasis(c.o.modulair)) && !(herzien(r) && a.hd !== undefined)) notities.push(zin("handleiding.diagonaal"));

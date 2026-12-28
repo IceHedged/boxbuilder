@@ -8,7 +8,7 @@ import type { Bekledingsvlak } from "./bekleding/vlakken";
 import { vlakZonderBlok } from "./bekleding/velnaam";
 import { alleVlakken, toewijzing } from "./bekleding/toewijzing";
 import type { Ontwerp } from "./ontwerp";
-import { alleBlokken, eigenBlokken, kantelen, naPlakken, omdraaien, onderdelenVan, openZijkant, opTafel, ringOmVeelhoek, vlakFase, type Onderdeel, type Samenvoeging } from "./onderdelen";
+import { alleBlokken, bekleedRechtop, eigenBlokken, kantelen, naPlakken, omdraaien, onderdelenVan, openZijkant, opTafel, ringOmVeelhoek, vlakFase, type Onderdeel, type Samenvoeging } from "./onderdelen";
 import { omhulling, vlakAssen, type Blok3D, type Vec3 } from "./ruimte";
 import { herzien } from "./herzien";
 import { lusjeBlokken, sluitingBlokken } from "./sluiting3d";
@@ -202,6 +202,8 @@ function skeletUitleg(r: TemplateResultaat, o: Onderdeel): string {
   if (o.soort === "deksel" && o.id === "klep") return "huitleg.skelet.klepPlaat";
   // H18.6, VH1 (0.9.7, stap C2; V752): een veelhoekbak heeft één soort wand (geen lange B over korte C)
   if (o.soort === "bak" && ringOmVeelhoek(r.blokken.filter((b) => o.blokken.includes(b.id)))) return "huitleg.skelet.veelhoek";
+  // LO1, V972 (0.9.7, stap H): het middendeel van de ladetoren heeft geen wanden B en C
+  if (o.id === "midden") return "huitleg.skelet.midden";
   if (o.soort === "romp") return r.template === "d6" ? "tstap.kokerBouwen.uitleg" : r.template === "o5" || r.template === "d2" ? "tstap.kastBouwen.uitleg" : "tstap.rompBouwen.uitleg";
   const vast: Partial<Record<Onderdeel["soort"], string>> = {
     // V868 (0.9.7, stap E; H17): een toren met een los deksel heeft geen bodem- en daldriehoek
@@ -288,6 +290,8 @@ function bekleedUitleg(o: Onderdeel, v: Bekledingsvlak, fase: number, e: Eigensc
   if (/^deurtje\d*\.buiten$/.test(v.id)) return "huitleg.deurtjeBuiten";
   if (/^deurtje\d*\.binnen$/.test(v.id)) return "huitleg.deurtjeBinnen";
   if (o.soort === "kraag") return "huitleg.kraagBekleden";
+  // V958 (0.9.7, stap H; H-13): een legplank is een plaat zonder wanden en flappen
+  if (o.soort === "legplank" && fase !== 7) return "huitleg.legplankBekleden";
   // H4, H5 (6), V849: de kartonnen binnenbodem van de Kraagdoos is een eigen plaat
   if (v.type === "binnenbodem" && o.id === "binnenbodem") return "huitleg.binnenbodemBekleden";
   // H27, MR23: een steun krijgt het papier van een schot (SC4), maar heet steun (TX4)
@@ -928,7 +932,7 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
       /** Het eerste exemplaar van het onderdeel waar dit vlak op ligt. */
       const exemplaarVan = (y: Onderdeel, v: Bekledingsvlak): number => Math.max(0, y.exemplaren.findIndex((e) => v.blokken.some((z) => e.includes(z.id))));
       const plankKop = (v: Bekledingsvlak): string | undefined => (metBovenplaat && v.extra?.legplank ? (v.extra.legplank.boven ? "hkop.ladebovenplaat" : "hkop.ladeplanken") : undefined);
-      const omgedraaid = f === 6 && (x.soort === "deksel" || x.soort === "dekselbak");
+      const omgedraaid = f === 6 && (x.soort === "deksel" || x.soort === "dekselbak") && !klepAanDoos(r, x);
       lijst.forEach((v, i) => {
         // VN4 (stap J): bij een dek (niet een klep) liggen boven- en onderzijde in fase 3; de folie komt tussen beide
         // (vóór de spiegel, die over haar rand ligt)
@@ -942,7 +946,7 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
         const bouw = samen && f === 3 && i === 0 && !kraftGesneden ? (x.soort === "kast" ? codes.filter((c) => !gebouwd.has(c)) : codes) : [];
         for (const c of bouw) gebouwd.add(c);
         const hier = eigen.filter((s) => s.vlak === v.id && s.zijde === "buiten" && !s.onderPapier).map((s) => s.id);
-        const basis = v.type === "veelhoek-kraag" ? "hkop.kraagMaken" : x.soort === "steun" || etiketvak || v.id === "bak.binnenbodem" && x.id === "binnenbodem" ? "hkop.bekleden" : f === 3 ? "hkop.buiten" : f === 7 ? "hkop.front" : omgedraaid ? "hkop.binnenOm" : "hkop.binnen";
+        const basis = v.type === "veelhoek-kraag" ? "hkop.kraagMaken" : x.soort === "steun" || x.soort === "kraag" /* V955: het vel gaat binnen en buiten */ || etiketvak || v.id === "bak.binnenbodem" && x.id === "binnenbodem" ? "hkop.bekleden" : f === 3 ? "hkop.buiten" : f === 7 ? "hkop.front" : omgedraaid ? "hkop.binnenOm" : "hkop.binnen";
         stap(x, f, {
           id: `${x.id}.${f === 3 ? "buiten" : f === 7 ? "front" : "binnen"}:${v.id}`,
           soort: "bekleed",
@@ -1086,7 +1090,10 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
     const hier = s.onderdeel ?? sv?.delen.at(-1);
     // (FP3, stap H: bij "frontplaat passen" droogt ook de lade zelf: "ga intussen verder met" noemt die lade niet)
     const droogt = !!sv && isFrontplaat(onderdelen, sv.delen.at(-1));
-    const volgende = uit.slice(i + 1).find((x) => x.onderdeel && x.onderdeel !== hier && !alGebouwd(x.onderdeel, i) && !(droogt && sv!.delen.includes(x.onderdeel)));
+    // V962 (0.9.7, stap H; H-16; GV6): ook geen onderdeel dat eerst nog op dit deel komt (de dekselbak van O3: haar binnenkant komt pas
+    // als zij op de droge kast staat)
+    const wachtOp = (id: string, tot: number) => herzien(r) && uit.slice(i + 1, tot).some((y) => { const w = y.samenvoeging ? samenvoegingen.find((z) => z.id === y.samenvoeging) : undefined; return !!w && w.delen.includes(id) && w.delen.some((d) => d === hier || !!sv?.delen.includes(d)); });
+    const volgende = uit.find((x, j) => j > i && !!x.onderdeel && x.onderdeel !== hier && !alGebouwd(x.onderdeel, i) && !(droogt && sv!.delen.includes(x.onderdeel)) && !wachtOp(x.onderdeel, j));
     const x = volgende ? onderdelen.find((d) => d.id === volgende.onderdeel) : undefined;
     s.drogen = x ? { sleutel: `drogen.langVerder${zacht}`, sleutels: { onderdeel: x.naam ?? `onderdeel.${x.id}` } } : { sleutel: `drogen.lang${zacht}` };
   });
@@ -1223,6 +1230,9 @@ export function context(r: TemplateResultaat, bekleding: Bekledingsvlak[] = r.be
   return { onderdelen, samenvoegingen, blokken: alleBlokken(r) };
 }
 
+/** V971 (H18.5): de klep van de D7: één plaat die met linnen aan de doos hangt voordat haar binnenkant bekleed wordt. */
+const klepAanDoos = (r: TemplateResultaat, x: Onderdeel): boolean => herzien(r) && !r.modulair && x.id === "klep" && r.blokken.filter((b) => x.blokken.includes(b.id) && b.materiaal === "karton").length === 1;
+
 /** AZ2, AZ3: de stand van een stap (eigen scharnieren open bij binnen bekleden; deksel omgedraaid). */
 function aanzichtVan(r: TemplateResultaat, stap: Omit<HStap, "aanzicht">, onderdelen: Onderdeel[], samen: Samenvoeging[]): Aanzicht {
   const x = stap.onderdeel ? onderdelen.find((d) => d.id === stap.onderdeel) : undefined;
@@ -1248,10 +1258,13 @@ function aanzichtVan(r: TemplateResultaat, stap: Omit<HStap, "aanzicht">, onderd
   // H27.27, BE4 (0.9.4): een plateau met een gat ligt omgedraaid voor de onderzijde (zoals het dek met een venster)
   // V431 (stap G, blinde lezer G-1): ook een bed; het vel van de onderkant kwam anders van onder, met een pijl omhoog
   const plateauOnder = !!x && !!r.modulair?.plateaus?.some((z) => z.id === x.id) && !!stap.vlak?.endsWith(".onderzijde");
-  const omgedraaid = klep || dekVenster || kraftOnder || plateauOnder || (!!x && stap.fase === 6 && (x.soort === "deksel" || x.soort === "dekselbak"));
+  const omgedraaid = klep || dekVenster || kraftOnder || plateauOnder || (!!x && stap.fase === 6 && (x.soort === "deksel" || x.soort === "dekselbak") && !klepAanDoos(r, x));
+  // V971 (0.9.7, stap H; H-20; H18.5): de middenklep van de D7 zit al met linnen aan de doos: zij staat open op de tafel, zoals bij de
+  // trekker (V748). Omgedraaid lag zij onder de dichte doos en kon niemand bij haar binnenkant
+  if (x && stap.fase === 6 && klepAanDoos(r, x)) for (const y of r.scharnieren ?? []) if (y.blokken.every((id) => x.blokken.includes(id))) stand[y.id] = openOpTafel(r, y.id);
   // KH2b: een kast (open zijkant, dichte bovenkant) ligt bij het bekleden op zijn rug, de opening boven
   // (alleen een romp of een bak: een helft, deur, kap of schaal heeft een schuine of open zijde, maar is geen kast)
-  const kantel = x && stap.vlak && !omgedraaid && (x.soort === "romp" || x.soort === "bak") ? openZijkant(eigenBlokken(r, x)) : undefined;
+  const kantel = x && stap.vlak && !omgedraaid && !bekleedRechtop(r, x, stap.fase) && (x.soort === "romp" || x.soort === "bak") ? openZijkant(eigenBlokken(r, x)) : undefined;
   return { onderdelen: x ? [x.id] : s ? [...s.delen] : [], stand, omgedraaid, ...(kantel ? { kantel } : {}) };
 }
 

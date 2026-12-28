@@ -892,7 +892,9 @@ export function knipNaPlakken(u: Uitslagdeel | undefined): boolean {
   return u.contour.some((p, i) => {
     const q = u.contour[(i + 1) % u.contour.length]!;
     const [dx, dy] = [Math.abs(q.x - p.x), Math.abs(q.y - p.y)];
-    return dx > 0.01 && Math.abs(dx - dy) < 0.01 && opRand(p) === 1 && opRand(q) === 1;
+    // (V957, 0.9.7, stap H: bij het kruis van linnen om een kast met kopkleppen ligt één eind op de rand van het vel, het andere op de zijkant
+    // van de arm)
+    return dx > 0.01 && Math.abs(dx - dy) < 0.01 && (u.methode === "kast" ? opRand(p) + opRand(q) >= 1 : opRand(p) === 1 && opRand(q) === 1);
   });
 }
 

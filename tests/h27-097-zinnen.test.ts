@@ -236,7 +236,7 @@ describe("V717 (O-096-53, F-2, V673): wat onder de bodem gaat, gaat niet omhoog"
 describe("V718 (O-091-2 nr. 3, 7, 12, 14): bak en inzet", () => {
   it("nr. 3: de wand komt tegen de rand van de bodem: de onderkanten liggen gelijk", () => {
     const b = beelden("modulair-magneetInzet@standaard", /^bak\.skelet/).find((x) => /^beeld\.wand(en)?TegenRand$/.test(x.zin.sleutel))!;
-    expect(tekst(b)).toBe("Lijm de zijranden van B1 en B2 en zet ze tegen de rand van A.");
+    expect(tekst(b)).toBe("Lijm de rand van A en zet B1 en B2 ertegen." /* V952 */);
     const { r } = van("modulair-magneetInzet@standaard");
     const laag = (code: string) => r.blokken.filter((x) => x.code === code && x.groep === "bak").map((x) => x.min[1]);
     expect(new Set([...laag("A"), ...laag("B")]).size).toBe(1);

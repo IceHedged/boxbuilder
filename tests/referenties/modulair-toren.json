@@ -674,7 +674,7 @@
    "id": "karton",
    "soort": "karton",
    "kop": "Karton snijden",
-   "uitleg": "Snijd alle kartondelen uit de stuklijst. Gebruik de aftekentekening van het karton achterin; meet vanaf de linker- en bovenrand van het vel.",
+   "uitleg": "Snijd alle kartondelen van het snijoverzicht. De bladen \"Grijsbord – vel\" achterin geven de maten; meet vanaf de linker- en bovenrand van het vel.",
    "beelden": [
     {
      "id": "1a",
@@ -820,7 +820,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Helft A buiten bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "uitleg": "Bekleed de buitenkant in de volgorde van de beelden: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -945,7 +945,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Helft B buiten bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "uitleg": "Bekleed de buitenkant in de volgorde van de beelden: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -1070,7 +1070,7 @@
    "soort": "bouw",
    "fase": 1,
    "kop": "Bak 1: Bak bouwen",
-   "uitleg": "Lijm de wanden om de bodem: lange wanden B over de kopse kanten van de korte wanden C. Zet de bak haaks en laat drogen.",
+   "uitleg": "Lijm de wanden om de bodem: wand B over de kopse kanten van de wanden C. Zet de bak haaks en laat drogen.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -1087,7 +1087,7 @@
     {
      "id": "9b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van BT1 en zet hem tegen de rand van AT1.",
+     "zin": "Lijm de rand van AT1 en zet BT1 ertegen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1127,7 +1127,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Bak 1: Bak buiten bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "uitleg": "Bekleed de buitenkant in de volgorde van de beelden: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -1420,7 +1420,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Bak 1: Dichte bovenkant van vak 1: bovenkant bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "uitleg": "Bekleed de buitenkant in de volgorde van de beelden: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -1477,7 +1477,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Bak 1: Dichte bovenkant van vak 1: onderkant bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "uitleg": "Bekleed de buitenkant in de volgorde van de beelden: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -1575,7 +1575,7 @@
     {
      "id": "17b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van LZ1T1a en LZ1T1b en zet ze tegen de rand van LB1T1.",
+     "zin": "Lijm de rand van LB1T1 en zet LZ1T1a en LZ1T1b ertegen.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1587,7 +1587,7 @@
     {
      "id": "17c",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van LV1T1a en LV1T1b en zet ze tegen LB1T1, LZ1T1a en LZ1T1b.",
+     "zin": "Lijm de randen van LB1T1, LZ1T1a en LZ1T1b en zet LV1T1a en LV1T1b ertegen.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1615,7 +1615,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Bak 1: Lade buiten bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "uitleg": "Bekleed de buitenkant in de volgorde van de beelden: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -1702,7 +1702,7 @@
     {
      "id": "19a",
      "soort": "snijden",
-     "zin": "Snijd een snede (7 mm) in LV1T1: midden 56,3 van opzij, 27,5 van onder.",
+     "zin": "Snijd het papier bij de gleuf (7 mm) in LV1T1: midden 56,3 opzij, 27,5 onder.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1746,7 +1746,7 @@
    "soort": "bekleed",
    "fase": 6,
    "kop": "Bak 1: Lade binnen bekleden",
-   "uitleg": "Bekleed de binnenkant, 2 mm kleiner rondom, ná het lusje: het papier dekt de uiteinden van het lusje.",
+   "uitleg": "Bekleed de binnenkant ná het lusje: het papier dekt de uiteinden van het lusje. Het vel is op maat: snijd er niets af.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -1822,7 +1822,7 @@
    "id": "torenbak1~samen.ladePassen",
    "soort": "samenvoegen",
    "kop": "Bak 1: Lade passen",
-   "uitleg": "Schuif de lade in het vak. Achter blijft 1 mm ruimte: vul die na het passen met een stopstrook.",
+   "uitleg": "Schuif de lade in het vak. Achter de lade blijft ruimte over: meet die na het passen en vul haar met een strook restkarton van die dikte (de stopstrook).",
    "beelden": [
     {
      "id": "21a",
@@ -1868,7 +1868,7 @@
    "soort": "bouw",
    "fase": 1,
    "kop": "Bak 2: Bak bouwen",
-   "uitleg": "Lijm de wanden om de bodem: lange wanden B over de kopse kanten van de korte wanden C. Zet de bak haaks en laat drogen.",
+   "uitleg": "Lijm de wanden om de bodem: wand B over de kopse kanten van de wanden C. Zet de bak haaks en laat drogen.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -1885,7 +1885,7 @@
     {
      "id": "22b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van BT2a en BT2b en zet ze tegen de rand van AT2.",
+     "zin": "Lijm de rand van AT2 en zet BT2a en BT2b ertegen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1925,7 +1925,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Bak 2: Bak buiten bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "uitleg": "Bekleed de buitenkant in de volgorde van de beelden: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -2185,7 +2185,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Bak 2: Klep: bovenkant bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "uitleg": "Bekleed de buitenkant in de volgorde van de beelden: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -2531,7 +2531,7 @@
     {
      "id": "34b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van G en zet ze tegen de rand van F.",
+     "zin": "Lijm de rand van F en zet G ertegen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2571,7 +2571,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Deksel buiten bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "uitleg": "Bekleed de buitenkant in de volgorde van de beelden: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -2652,7 +2652,7 @@
    "soort": "bekleed",
    "fase": 6,
    "kop": "Deksel binnen bekleden (omgedraaid)",
-   "uitleg": "Bekleed de binnenkant, 2 mm kleiner rondom. Lijm dun en strijk van het midden naar de hoeken.",
+   "uitleg": "Bekleed de binnenkant. Het vel is op maat en stopt vóór de rand: snijd er niets af. Lijm dun en strijk van het midden naar de hoeken.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -2794,7 +2794,7 @@
    "id": "klaar",
    "soort": "klaar",
    "kop": "Klaar",
-   "uitleg": "Laat alle delen 24 uur drogen onder licht gewicht; sluit de doos pas daarna.",
+   "uitleg": "Laat alles 24 uur drogen onder licht gewicht. Laat de doos zo lang open; sluit haar alleen kort om te passen.",
    "beelden": [
     {
      "id": "38a",
@@ -2822,7 +2822,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "7e3fdc3fc8232640",
+  "hash": "b6344b610df8b0a0",
   "stappen": 38,
   "beelden": 150,
   "fouten": []

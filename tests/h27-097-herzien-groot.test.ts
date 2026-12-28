@@ -118,7 +118,7 @@ describe("D2, V766 tot V768 en V758 (HM1, HM2a, BC2b, BC23)", () => {
   const { m } = model("d2@standaard");
   it("V766: voor de onderste middendriehoek gaat de romp om, en daarna terug", () => {
     const s = m.stappen.find((x) => x.beelden.some((b) => b.groep === "samen.middenOpRomp" || /MD1/.test(JSON.stringify(b.zin))) && x.beelden.some((b) => b.soort === "omdraaien"))!;
-    expect(s.beelden.map((b) => b.zin.sleutel)).toEqual(["beeld.omdraaien", "beeld.lijmOp", "beeld.plaatsVoor", "beeld.aandrukkenMeetVoor", "beeld.draaiTerug", "beeld.lijmOp", "beeld.plaatsVoor", "beeld.aandrukkenMeetVoor"]);
+    expect(s.beelden.map((b) => b.zin.sleutel)).toEqual(["beeld.omdraaien", "beeld.lijmOp", "beeld.plaatsVoorDeur", "beeld.aandrukkenMeetVoor", "beeld.draaiTerug", "beeld.lijmOp", "beeld.plaatsVoorDeur", "beeld.aandrukkenMeetVoor"]);
     expect(s.beelden.map((b) => !!b.omgedraaid)).toEqual([false, true, true, true, false, false, false, false]);
     expect(zichtFouten(m, s)).toEqual([]);
     // elk stuk komt van boven op zijn plaats
@@ -158,7 +158,7 @@ describe("D2 bij andere maten: V766 en de opening onder een wand (gevonden door 
   // (karton van 2,5 en dikker, of 80 diep: er was toevallig een vrije baan voor beide driehoeken samen, en de romp ging niet om)
   it.each([[2.5, {}], [3, {}], [4, {}], [undefined, { D: 80 }]] as [number | undefined, Record<string, number>][])("t = %s, %o: de romp gaat om voor de onderste driehoek; 'Draai om' toont de stand vóór het draaien", (t, p) => {
     const b = midden(beeldmodel(met(maak("d2@standaard"), t, p)));
-    expect(b.map((x) => x.zin.sleutel)).toEqual(["beeld.omdraaien", "beeld.lijmOp", "beeld.plaatsVoor", "beeld.aandrukken", "beeld.draaiTerug", "beeld.lijmOp", "beeld.plaatsVoor", "beeld.aandrukken"]);
+    expect(b.map((x) => x.zin.sleutel)).toEqual(["beeld.omdraaien", "beeld.lijmOp", "beeld.plaatsVoorDeur", "beeld.aandrukken", "beeld.draaiTerug", "beeld.lijmOp", "beeld.plaatsVoorDeur", "beeld.aandrukken"]);
     // de romp staat voor het draaien zoals na het terugdraaien (alleen MD1 zit er dan aan); in 13b ligt zij op haar kop
     const y = (x: (typeof b)[number], id: string) => {
       const laag = Math.min(...x.delen.filter((d) => !d.blok.code.startsWith("MD")).map((d) => d.blok.min[1]));
@@ -198,7 +198,7 @@ describe("Chitsu, V777 tot V780 (H2.1, SU2b, BB9, BC2b, BC18)", () => {
     const { o, r, m } = model("chitsu-B@standaard", false);
     const u = berekenPapier(o, r).flatMap((p) => p.keuzes).find((k) => k.laag === "kast.buiten")!.optie.delen[0]!.uitslag!;
     const opp = (q: number[][]) => Math.abs(q.reduce((n, a, i) => n + a[0]! * q[(i + 1) % q.length]![1]! - q[(i + 1) % q.length]![0]! * a[1]!, 0)) / 2;
-    const b = m.stappen.flatMap((s) => s.beelden).find((x) => x.zin.sleutel === "beeld.hoeken")!;
+    const b = m.stappen.flatMap((s) => s.beelden).find((x) => x.zin.sleutel === "beeld.hoekenKruis" /* V957 */)!;
     const som = b.papier.reduce((n, p) => n + opp(p.punten.map((q) => [q[0], q[2]])), 0);
     expect(som).toBeCloseTo(opp(u.contour.map((q) => [q.x, q.y])), 0);
     expect(b.papier.length).toBeLessThan(35);

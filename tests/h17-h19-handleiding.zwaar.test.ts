@@ -29,10 +29,10 @@ describe("H17.5: bouwvolgorde bakkentoren", () => {
 
 describe("H19.4: deellijn als maten van de eindpunten", () => {
   it("D3: a 14 – b 100, de hoek klein ter controle", () => {
-    expect(pagina("d3", "Bak bouwen")).toContain("Deellijn: a 14 – b 100 (hoek 37° ter controle)");
+    expect(pagina("d3", "Bak bouwen")).toContain("Deellijn: links 14 en rechts 100 mm hoog, met de halve naad erbij (hoek 37° ter controle).");
   });
   it("D2: S – P_L en S – P_R", () => {
-    expect(pagina("d2", "Deur bouwen")).toContain("Deellijn: S 84 – P_L 0, S 84 – P_R 168");
+    expect(pagina("d2", "Deur bouwen")).toContain("Deellijn van boven: van 84 mm op de voorrand naar 0 en naar 168 mm op de achterrand, gemeten van links.");
   });
 });
 

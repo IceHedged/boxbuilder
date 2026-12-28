@@ -441,7 +441,7 @@ describe("H2.1: de omslag van elke plaat van een kast vouwt om", () => {
       for (const p of omslagen) expect(Math.min(...p.punten.map((q) => q[1])), p.id).toBeGreaterThan(onder + 0.3);
     });
     it(`${id}: in het beeld "hoeken knippen" zijn de omslagen het deel met de actie`, () => {
-      const b = s.beelden.find((x) => x.zin.sleutel === "beeld.hoeken")!;
+      const b = s.beelden.find((x) => /^beeld\.hoeken(Kruis)?$/.test(x.zin.sleutel) /* V957 */)!;
       const actie = b.papier.filter((p) => p.actie);
       expect(actie.length).toBeGreaterThan(3);
       for (const p of actie) expect(p.rol, p.id).toBe("omslag");

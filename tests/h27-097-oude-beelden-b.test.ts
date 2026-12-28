@@ -75,7 +75,7 @@ describe("de frontplaat en de strook boven de lade", () => {
     expect(Math.max(...plat.punten.map((q) => q[as]!)) - Math.min(...plat.punten.map((q) => q[as]!))).toBeLessThan(0.01);
   });
   it("PH-095-22 (n59 9d): de hoogte van de strook telt vanaf de tafel, en dat zegt de zin", () => {
-    const b = met("vb:sieradendoos", /^bak\.skelet/, "beeld.wandTegenBoven")[0]!;
+    const b = met("vb:sieradendoos", /^bak\.skelet/, "beeld.wandTegenRandenBoven" /* V952 */)[0]!;
     const wb = b.delen.find((d) => d.rol === "actie")!.blok;
     const tafel = Math.min(...b.delen.filter((d) => d.rol !== "actie").map((d) => d.blok.min[1]!));
     const zak = b.beweging!.eind[1]! - b.beweging!.begin[1]!;

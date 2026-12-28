@@ -33,6 +33,10 @@ export function deelSleutel(d: Pick<PapierDeel, "naam" | "uitslag">, naam: strin
   // LO1, V597 (0.9.6): een stuk van de strook van een romp gaat niet rondom
   if ((u?.scharnierWanden?.length ?? 4) < 4) return "uitslag.deel.strookDeel";
   if (naam === "schot") return `uitslag.deel.${PAPIER_VAN.find(([p]) => p.test(d.naam))?.[1] ?? naam}`;
+  // V974 (0.9.7, stap H; H-25; BB15, BB16, V636 (7)): het vlak "scharnier" van D2, D3, D4, D7 en de Bakkentoren heeft een strook die
+  // buiten over de naad komt, en bij D2 en D4 een binnenstrook. Alle stroken heetten "Binnenscharnier" of "scharnier binnen"
+  if (u?.laag === "scharnier" && naam === "scharnier") return "uitslag.deel.strookBuiten";
+  if (u?.laag === "scharnier" && naam === "scharnier binnen") return "uitslag.deel.strookBinnen";
   const midden = middenDeel(u?.laag, naam);
   // V883 (0.9.7, stap F; vraag 4): stuk per stuk: "Lange wand" en "Korte wand" volgen de lengte, zoals in de stuklijst
   return `uitslag.deel.${midden === naam && u?.wandOmgekeerd ? (naam === "wandB" ? "wandC" : "wandB") : midden}`;
@@ -44,3 +48,6 @@ export function deelSleutel(d: Pick<PapierDeel, "naam" | "uitslag">, naam: strin
  */
 export const velCode = (naam: string): string =>
   naam.replace(/^([A-Z]+\d*(?:T\d+|ZR|Z|R)?)\.(\d+)$/, (_, code: string, n: string) => (/\d(?:ZR|Z|R)?$/.test(code) ? code + stukNaam(Number(n) - 1) : code + n));
+
+/** V975 (0.9.7, stap H; H-26; O-096-89): "Binnenkruis (1)", niet "Binnenkruis kruis (1)" (en in het Engels geen Nederlands woord). */
+export const zonderSoort = (code: string): string => code.replace(/^kruis (?=\()/, "");

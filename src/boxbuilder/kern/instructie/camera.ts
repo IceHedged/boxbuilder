@@ -862,7 +862,7 @@ export function pasCameraToe(m: Beeldmodel): void {
       // O-096-53 (V680), BC31: de lade blijft in het beeld op een vlak staan
       if (b.voetVast) voetOpVlak(b);
       delete b.voetVast;
-      if (b.snijTotZicht) snijTotZicht(b);
+      if (b.snijTotZicht) snijTotZicht(b, false, b.snijTotZicht === "gedraaid");
       delete b.snijTotZicht;
       if (b.elkDeelInZicht) snijPerDeel(b);
       delete b.elkDeelInZicht;

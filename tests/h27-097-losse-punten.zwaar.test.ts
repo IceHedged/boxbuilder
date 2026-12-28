@@ -136,7 +136,7 @@ describe("O-096-48, V688 (LY1, H25.8): de uitleg van een stap staat in de kop va
     const bouwen = pdfO1.paginas.filter((p) => p.titel === "2. Bak bouwen");
     expect(bouwen).toHaveLength(1);
     const regels = [...bouwen[0]!.svg.matchAll(/<text[^>]*data-uitleg="1"[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]);
-    expect(regels.join(" ")).toBe("Lijm de wanden om de bodem: lange wanden B over de kopse kanten van de korte wanden C. Zet de bak haaks en laat drogen.");
+    expect(regels.join(" ")).toBe("Lijm de wanden om de bodem: wand B over de kopse kanten van de wanden C. Zet de bak haaks en laat drogen.");
     for (const s of stappen) {
       const ps = pdfO1.paginas.filter((p) => p.titel.startsWith(`${s.nummer}. `));
       expect(ps[0]!.svg, `stap ${s.nummer}`).toContain('data-uitleg="1"');

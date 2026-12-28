@@ -483,7 +483,7 @@ export interface Beeld {
    * (BC2b), dan worden de delen die het doel het meest bedekken één voor één laag afgesneden, ook onder de grens van
    * 15 % (KH5). camera.ts haalt de vlag na gebruik weg (DI6).
    */
-  snijTotZicht?: true;
+  snijTotZicht?: true | "gedraaid"; // ("gedraaid": V969, ook een wand van een gekanteld deel)
   /**
    * H27.31, ZN3, V626 (0.9.6): is één actiedeel op zich voor minder dan 60 % te zien (een paar benen van een splitpen in de
    * hoek), dan wordt de wand ervoor laag afgesneden, ook als het beeld als geheel wel 60 % haalt. camera.ts haalt de vlag na

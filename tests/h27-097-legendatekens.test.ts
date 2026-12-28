@@ -52,7 +52,7 @@ describe("O-096-96 j (V902): \"× n\" in elk beeld van een stap voor n gelijke d
 
 describe("O-096-79 (V903; KH2b): het teken van kantelen", () => {
   let m: Beeldmodel;
-  beforeAll(() => void (m = modelVan("o3a")));
+  beforeAll(() => void (m = modelVan("o5"))); // (V953: de buitenbak van O3a wordt rechtop bekleed; de romp van O5 ligt op haar rug)
   it("90° om de onderrand: die rand blijft liggen, de hoogte wordt de diepte en de diepte de hoogte", () => {
     const h = { min: [0, 0, 0], max: [100, 30, 60] };
     const op = kantelTeken(h, [0, 0, 1]); // open naar voren (+z): op de rug, dus om de achterrand
@@ -61,7 +61,7 @@ describe("O-096-79 (V903; KH2b): het teken van kantelen", () => {
     const terug = kantelTeken(op.na, [0, 0, 1], true); // en weer rechtop: terug op zijn plaats
     expect(terug).toEqual({ rechtop: true, rand: [[0, 0, 0], [100, 0, 0]], na: { min: [0, 0, 0], max: [100, 30, 60] } });
   });
-  it("o3a: elk beeld met een pijl van 90° heeft het teken; \"rechtop\" toont het deel zoals het nog ligt", () => {
+  it("o5: elk beeld met een pijl van 90° heeft het teken; \"rechtop\" toont het deel zoals het nog ligt", () => {
     const met = beelden(m).filter((b) => b.pijlen.some((p) => p.soort === "draai" && p.tekst === "90°"));
     expect(met.length).toBe(2);
     for (const b of met) {
@@ -79,7 +79,7 @@ describe("O-096-79 (V903; KH2b): het teken van kantelen", () => {
     // de hoogte van het liggende deel is niet die van het deel rechtop
     const [ligt, staat] = [met.find((b) => b.kantel!.rechtop)!, met.find((b) => !b.kantel!.rechtop)!];
     const hoog = (b: Beeld) => b.kantel!.na.max[1] - b.kantel!.na.min[1];
-    expect(hoog(ligt)).toBeLessThan(hoog(staat));
+    expect([hoog(ligt), hoog(staat)]).toEqual([134, 127]); // (de romp van O5: 134 hoog en 127 diep)
   });
   it("een kaart zonder `herzien` houdt haar beeld (G22)", () => zonderHerzien("o3a", () => {
     expect(beelden(modelVan("o3a")).some((b) => b.kantel || b.lijm.some((l) => l.verborgen))).toBe(false);
@@ -146,7 +146,7 @@ describe("V904 (vraag 9): de regels a … h in de legenda van de handleiding", (
     const n = { id: "p", actie: true, materiaal: { soort: "papier", rol: "x", kleur: "#aaa", vlak: "v", stap: 1 }, punten: [[0, 0, 0], [60, 0, -60], [60, 0.5, -60], [0, 0.5, 0]] } as never;
     expect(teken(leeg({ papier: [n] }))).toEqual(["dun"]);
   });
-  it.each([["magneetdoos", ["zigzag", "inkeping", "lijmrand"], ["kraft", "kantel"]], ["o3a", ["kantel", "schaal"], ["inkeping", "kraft"]]] as const)("%s: de regels van de tekens die er staan, en geen andere; alles past op het blad (nl en en)", (naam, wel, niet) => {
+  it.each([["magneetdoos", ["zigzag", "inkeping", "lijmrand"], ["kraft", "kantel"]], ["o5", ["kantel", "schaal"], ["inkeping", "kraft"]]] as const)("%s: de regels van de tekens die er staan, en geen andere; alles past op het blad (nl en en)", (naam, wel, niet) => {
     const m = modelVan(naam);
     const tekens = legendaInhoud(m).tekens;
     for (const t of wel) expect(tekens).toContain(t);
