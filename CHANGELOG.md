@@ -32,6 +32,22 @@ Versie 0.9.7 is de eerste release na 0.9.1. De versies 0.9.2 tot en met 0.9.6 zi
 
 Hieronder staat per versie wat er is veranderd, met de besluitnummers en de tests.
 
+## 0.9.8 – 28 december 2026 – visuele vernieuwing (kleurregels, donkere modus, hoofdmenu, logo)
+
+Plan: `docs/Bound – plan 0.9.8 visuele vernieuwing (kleurregels, donkere modus, hoofdmenu, logo).md` (branch `0.9.8-visueel`, lichte werkwijze LW1–LW9). De regels staan in het nieuwe `docs/Bound – regels kleur en thema.md`. Verslag, met alle voorlopige keuzes en open punten: `docs/status/0.9.8-visueel.md`. Beelden: `docs/0.9.8/png/`. De rekenkern, de tekeningen, de PDF's en hun referenties zijn niet geraakt (LW1, TT10, KL6).
+
+- **Kleurregels (KL, TH, CT, IN):** één plek voor kleur, `src/gedeeld/thema.css`. Elk scherm gebruikt alleen tokens; twee basiskleuren (`--papier`, `--inkt`) en mengsels daarvan. Een vel (uitslag, aftekening, voorbeeld van de PDF) is in beide thema's het lichte papier (`--vel`, IN2). Tests: `tests/gedeeld/kleuren-ui.test.ts` (TT1), `thema.test.ts` (TT2), `contrast.test.ts` (TT3), `export-kleuren.test.ts`.
+- **Donkere modus (DM, TK):** Beeld › Thema met Systeem, Licht en Donker (standaard Systeem); de keuze wordt bewaard. Het thema staat er vóór de eerste tekening (geen lichte flits), ook op het nieuwe laadscherm. De 3D-weergave, de kaarten van templates en de illustraties volgen het thema. De titelbalk volgt het thema in de app (Tauri `setTheme`, recht `core:window:allow-set-theme`). Nieuw: `src/gedeeld/thema.ts`.
+- **Het lichte thema is gelijk gebleven (TH9),** behalve het hoofdmenu, de menubalk, de vlakken van IN2, de lege toestanden, Over Bound en het menu Beeld. Bewaakt met 122 referentiebeelden (`tests/ui/thema-licht.spec.ts`, TT6; draait alleen lokaal op Linux met `THEMA_LICHT=1`). Twee schermen hebben een speling van 5 beeldpunten (zie het verslag).
+- **Hoofdmenu (HM):** het startvenster is het hoofdmenu van Bound, met een menubalk (Bestand, Beeld, Help), twee kaarten met een bewegende illustratie (een boek met Japanse steekbinding, een doos) en het logo groot in de achtergrond. Zonder WebGL tekent het een stilstaand beeld. Nieuw: `src/start/illustratie/`.
+- **Logo en icoon (LG):** het nieuwe logo staat in de menubalk, in het werkvlak (Beeld › Logo in de achtergrond, standaard aan), in lege toestanden, in Over Bound en op het laadscherm. Nieuwe iconen van de app in `src-tauri/icons/`, gemaakt met `node img/logo/maak-iconen.mjs` uit `img/logo/`.
+- **Menu's:** StabApp Export heeft nu ook het menu Beeld. De taalkeuze staat in Beeld; het losse onderdeel `src/gedeeld/Taalkeuze.svelte` is weg. Bestand › Afsluiten sluit de app (recht `core:window:allow-close`).
+- **Teksten:** nieuwe sleutels voor het hoofdmenu, het thema, het logo, de lege toestanden en Over Bound. Vervallen: `start.vraag`, `start.binnenkort`, `start.andereBinding`, `box.menu.overTekst`, `box.menu.taal`, `box.menu.over`, `stab.ui.over`.
+- **Tests:** nieuw `tests/gedeeld/{beeldmenu,export-kleuren,icoon,logo-plaatsen,thema-canvas,thema-keuze,thema-schermen}.test.ts`, `tests/start/{hoofdmenu,illustratie}.test.ts`, `tests/ui/{thema,thema-licht,thema-schermen}.spec.ts` en de schermlijst `tests/ui/helpers/schermen/` (134 schermen; in donker meet TT5 op elk scherm het contrast van de tekst, ten minste 3 : 1). Gewijzigd: `tests/start/s0-bound.test.ts` (versie en het nieuwe startvenster) en `tests/ui/start.spec.ts`. De hulpfunctie `nieuwOntwerp` kiest nu eenduidig tussen de twee knoppen "Nieuw patroon…". Geen snapshot van een tekening of een PDF is gewijzigd (W4).
+- **CI:** het slot van de lichte werkwijze leest nu ook een bestandsnaam met een streepje goed (`git -c core.quotepath=off`); de lijst LICHT is niet ruimer.
+- **Geen nieuwe bibliotheek (W7).**
+- **Bekend:** in het lichte thema zijn een paar knoppen en velden nog die van het systeem; in donker tekent Bound ze zelf. De primaire knop in vijf kleine vensters is nog geen inktvlak. Dat veranderen zou het lichte thema veranderen; het staat als keuze in het verslag.
+
 ## 0.9.7 – 28 december 2026 – bouwplan 0.9, ronde 0.9.6 (omzetten en herzien)
 
 Bouwplan 0.9, ronde 0.9.6 (stappen A tot en met I, branch `0.9.7-omzetten`, gemaakt van `main`). De regels staan in 27.33 van het regeldocument, de besluiten V639–V1007 in 27.34. Akkoord bij STOP 1 (1a 2a 3a 4a 5b 6b 7b 8a 9a 10a 11a 12a 13a), STOP 2 (alles a) en STOP 3 (alles a, behalve 3b, 12b en 18b). Verslag: `docs/status/0.9.7-omzetten.md`; alle details per stap: `docs/changelog/0.9.7-omzetten.md`.
