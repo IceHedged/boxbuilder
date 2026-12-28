@@ -1036,8 +1036,8 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
    */
   const besteNaast = (tekst: string, eigen: P2[][], eigenSleutels: string[], code: boolean, groep?: string): { naast: P2; eind: P2 } | undefined => {
     let doelen = eindPunten(eigen, eigenSleutels, code);
-    // V992 (V695, HT3; volgt uit V989): ligt elk gekozen punt van een klein stuk vlak bij een pijlpunt, dan de punten die er wel vrij van
-    // zijn (H in 15f van de vrije vorm: het deksel ligt nu op zijn kop en zijn wand is maar een smal stuk te zien)
+    // V992 (V695, HT3): ligt elk gekozen punt van een klein stuk vlak bij een pijlpunt, dan de punten die er wel vrij van zijn (de pen in
+    // 15f van de Ladetoren)
     if (doelen.length && doelen.every((d) => puntToeslag(d.c) > 0)) {
       const vrij = eindPunten(eigen, eigenSleutels, code, true);
       if (vrij.length) doelen = vrij;
