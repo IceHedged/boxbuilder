@@ -32,7 +32,7 @@ function modelVan(naam: string, camera = true): Beeldmodel {
   return m;
 }
 const beelden = (m: Beeldmodel, sleutel: RegExp): Beeld[] => m.stappen.flatMap((s) => s.beelden).filter((b) => sleutel.test(b.zin.sleutel));
-const FLAPPEN = /^beeld\.(schotFlappen|steunFlappen|aanslagFlappen|magneetsteunFlappen|flappenPlat|schotFlappenPlat|aanslagFlappenPlat)$/;
+const FLAPPEN = /^beeld\.schotFlappen(Plat)?$/;
 
 describe("G-1 (HT8, V277): de flappen haaks, zoals de schets van STOP 1", () => {
   it("een flappenpaar (een T): elke boog schuift 3,5 mm van het midden, de ene naar de ene kant, de andere naar de andere", () => {
@@ -102,7 +102,7 @@ describe("G-2 (V278): een plaat met een vorm houdt die vorm als zij plat ligt", 
     expect([Math.min(...zs), Math.max(...zs)]).toEqual([as1.min[2], as1.max[2]]);
     expect(as1.prisma!.punten).toHaveLength(8);
     // het recept van een schot: plat op het vel, over de bovenrand, de flappen haaks
-    expect(s.beelden.map((b) => b.zin.sleutel)).toEqual(["beeld.velLijm", "beeld.plaatOpVel", "beeld.vouwOverRand", "beeld.aanslagFlappen"]);
+    expect(s.beelden.map((b) => b.zin.sleutel)).toEqual(["beeld.velLijmSchot", "beeld.plaatOpVel", "beeld.vouwOverRand", "beeld.schotFlappen"]);
   });
   it("HS18: de strook van de T ligt op z = 0 (de kale rand); het gevouwen vel ligt overal op het karton van de T", () => {
     const m = modelVan("luikjesMagneet", false);
@@ -248,10 +248,10 @@ describe("Paginacontrole stap H (HT3, V268, V286): de lijn van een naam eindigt 
   const tk = teksten("nl");
   function naamlijnen(herzien: boolean) {
     const m: Beeldmodel = structuredClone(modelVan("luikjesMagneet", false));
-    m.stappen = m.stappen.filter((s) => s.beelden.some((b) => b.zin.sleutel === "beeld.steunFlappen")).slice(0, 1);
+    m.stappen = m.stappen.filter((s) => s.id.startsWith("steunen.") && s.beelden.some((b) => b.zin.sleutel === "beeld.schotFlappen")).slice(0, 1);
     pasCameraToe(m);
     return kadersVanStap(m.stappen[0]!)
-      .filter(({ beeld }) => beeld.zin.sleutel === "beeld.steunFlappen")
+      .filter(({ beeld }) => beeld.zin.sleutel === "beeld.schotFlappen")
       .flatMap(({ beeld, kader }) => {
         const verslag: BeeldVerslag = { teksten: [], hindernissen: [] };
         beeldSvg(beeld, { ...tekenInstelling(m, tk, kader), herzien, verslag });

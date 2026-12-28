@@ -155,12 +155,11 @@ describe("V809 (PH-095-22): de lade eruit, en alleen leeg als er iets in zit", (
 });
 
 describe("V816 met V755 (BC31, KP4): het vel om de scharniersteun van een klep", () => {
-  it.each(DIKTES)("t = %s: de klep komt niet op haar rand; staat het geheel rechtop op te weinig karton (1,5 mm), dan zegt de zin: til het deel op", (t) => {
+  it.each(DIKTES)("t = %s: de klep komt niet op haar rand; de flappen gaan om de kopse kant (V1007), dus het geheel hoeft niet rechtop", (t) => {
     const u = SMAL.get(t)!;
     const s = u.m.stappen.find((x) => x.id.endsWith("klep.scharniersteun"))!;
     const b = s.beelden.filter((x) => /[fF]lappen/.test(x.zin.sleutel));
-    // (V102: bij 2 en 4 mm beslaan de onderranden samen 100 mm² of meer, en het geheel staat)
-    if (t === 1.5) for (const x of b) expect(x.zin.sleutel).toBe("beeld.schotFlappenPlat"); // (V983)
+    expect(b.map((x) => x.zin.sleutel)).toEqual(["beeld.flappenKops"]); // (V1007)
     expect(bc31({ ...u.m, stappen: [s] } as Beeldmodel)).toEqual([]);
   });
 });

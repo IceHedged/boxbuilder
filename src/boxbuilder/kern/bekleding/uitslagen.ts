@@ -7,6 +7,7 @@ import { bakOpties, optiesVoorLaag, type Optie, type PapierDeel } from "../papie
 import { omhulling, type Blok3D } from "../ruimte";
 import type { TemplateMelding } from "../templates/type";
 import { bouwKastbekleding, bouwKruisLinnen, bouwVeelhoekStrook, F_MINIMUM, O_MINIMUM, omslagDeksel, vrijeHoekenKruis, type Uitslagdeel } from "../uitslag";
+import type { OpenKant } from "../bouwstenen/schotten";
 import type { Bekledingsvlak } from "./vlakken";
 import { polygoonUitslag, type PolyDeel } from "./schuin";
 import type { P2 } from "../polygoon";
@@ -35,6 +36,7 @@ import {
   binnenVelKeuzes,
   omtrekSneden,
   wand3,
+  type OpenFlappen,
   type VelStuk,
   type Wandmaten,
 } from "./vormen";
@@ -285,7 +287,7 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
       for (const s of v.extra?.schotten ?? []) {
         for (let i = 0; i < s.aantal; i++) {
           const x = s.exemplaren?.[i];
-          delen.push({ ...alsDeel(laag, s.flappen === false ? kraagvel(laag, s.lengte, s.breedte, s.rand ?? t, s.binnenKorter ?? 0) : s.uitstek ? schotpapierUitstek(laag, s.lengte, s.breedte, s.rand ?? t, s.uitstek) : schotpapier(laag, s.lengte, s.breedte, s.rand ?? t, x?.zonder), naam(s.code, s.aantal, i), undefined, naam(s.was ?? s.code, s.aantal, i)), ...(s.code.includes(".") ? { plaatCode: s.code } : {}), ...(x ? { doel: [v.blokken[x.zijde]!.id] } : {}) });
+          delen.push({ ...alsDeel(laag, s.flappen === false ? kraagvel(laag, s.lengte, s.breedte, s.rand ?? t, s.binnenKorter ?? 0) : s.uitstek ? schotpapierUitstek(laag, s.lengte, s.breedte, s.rand ?? t, s.uitstek) : schotpapier(laag, s.lengte, s.breedte, s.rand ?? t, x?.zonder, s.eenHelft ? { begin: 0, eind: 0, plaats: "boven" } : opHetVel(x?.open), s.kops), naam(s.code, s.aantal, i), undefined, naam(s.was ?? s.code, s.aantal, i)), ...(s.code.includes(".") ? { plaatCode: s.code } : {}), ...(x ? { doel: x.stukken ?? [v.blokken[x.zijde]!.id] } : {}) });
         }
       }
       return { opties: enkel("rechthoek", delen), meldingen };
@@ -390,6 +392,20 @@ export function uitslagenPerVlak(ontwerp: Ontwerp, vlakken: Bekledingsvlak[], bl
 function gespiegeld(p: PolyDeel): PolyDeel {
   const X = Math.max(...p.punten.map((q) => q[0])) + Math.min(...p.punten.map((q) => q[0]));
   return { ...p, punten: p.punten.map(([x, y]) => [X - x, y] as P2), ...(p.knikken ? { knikken: p.knikken.map((k) => X - k) } : {}), ...(p.knippen ? { knippen: p.knippen.map(([x, y]) => [X - x, y] as P2) } : {}) };
+}
+
+/**
+ * V1005 (0.9.7, STOP 3, antwoord 9; H11.2): waar het vel van een schot geen flap heeft, van de doos naar het vel. De helft y < hs van het vel
+ * komt op de kant "max" van het schot. Het vel is getekend met de lijmkant naar de lezer (V190), dus zoals in het eerste beeld van het
+ * bekleden: langs x van de doos loopt het vel van min naar max, langs z van max naar min.
+ */
+export function opHetVel(open: readonly OpenKant[] | undefined): OpenFlappen {
+  const uit: OpenFlappen = open?.length ? { plaats: open } : {};
+  for (const o of open ?? []) {
+    const begin = (o.eind === "min") === (o.langs === 0);
+    uit[begin ? "begin" : "eind"] = o.kant === "max" ? 0 : 1;
+  }
+  return uit;
 }
 
 /**

@@ -22,6 +22,18 @@ export interface Schotindeling {
   rijen: { maat: number; vakken: number[] }[];
 }
 
+/** V1005 (0.9.7, STOP 3, antwoord 9): hier heeft het vel van een schot geen flap: het eind (min of max langs het schot, as x of z) en de kant (min of max haaks erop). */
+export interface OpenKant {
+  langs: 0 | 2;
+  eind: "min" | "max";
+  kant: "min" | "max";
+}
+
+/** V1005: de vorm van het vel van een schot: gelijk bij twee schotten waarvan het vel op elkaar past (met de lijmkant naar dezelfde kant). */
+export function flapSleutel(e: { zonder?: string; open?: readonly OpenKant[] }): string {
+  return [e.zonder ?? "", ...(e.open ?? []).map((o) => `${(o.eind === "min") === (o.langs === 0) ? "begin" : "eind"}${o.kant === "max" ? 0 : 1}`).sort()].join("|");
+}
+
 export interface Schotpapier {
   code: string;
   /** V888 (0.9.7, stap F): de code van vóór de nummering (SK); het id van het vel in een bestand houdt die. */
@@ -39,7 +51,11 @@ export interface Schotpapier {
    * V885 (0.9.7, stap F): per vel van een steun de zijde van het vlak (zijn plaats in `blokken`) en het eind zonder flap (daar ligt
    * de opening van een lade; het vel is per eind 8 korter). Ontbreekt: elk vel heeft aan beide einden een flap.
    */
-  exemplaren?: { zijde: number; zonder?: "begin" | "eind" | "beide" }[];
+  exemplaren?: { zijde: number; zonder?: "begin" | "eind" | "beide"; open?: OpenKant[]; /** V1005: een schot met een gat: al zijn stukken. */ stukken?: string[] }[];
+  /** V1007 (0.9.7, STOP 3; MG23): elk vel heeft aan beide einden maar op één helft een flap (het magneetvlak: boven geen flap). */
+  eenHelft?: true;
+  /** V1007 (0.9.7, STOP 3; KP4): de flappen gaan om de kopse kant (de scharniersteun). */
+  kops?: true;
   /**
    * HS18, V208: een aanslag met uitstek (MG24). Het vel volgt de plaat: alleen tussen `van` en `tot` (langs de lengte van
    * het vel, de flap van 8 meegeteld) is het `breedte` breed; daarbuiten `strook` breed (2 × de strook + t).

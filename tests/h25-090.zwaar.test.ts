@@ -73,7 +73,8 @@ describe("VT1, VT2 en HT8: de vouwbeelden van de 15 voorbeelden", () => {
   // staande hoek (`beeld.bandOmHoek`), die in de 15 voorbeelden nog niet voorkwam; het aantal beelden (265, 1279) is gelijk
   // V717 (0.9.7, stap C1): 26 zinnen: "onder de bodem" en "onder de bodem en boven naar binnen" komen erbij; de aantallen beelden zijn gelijk
   // 0.9.7, stap C2 (ronde 2): 27 zinnen: `beeld.vouwOpEnOmslag` komt erbij (één keer in plaats van `beeld.vouwOp`); de aantallen beelden zijn gelijk
-  it("265 vouwbeelden in 27 recepten (was 26, 24, V672: was 23), per voorbeeld zoals VT2 ze noemt; 1276 beelden (V989: was 1279)", () => {
+  // V1006, V1007 (0.9.7, na STOP 3): 25 zinnen: steun, aanslag en magneetsteun hebben de zin van het schot; `beeld.flappenKops` komt erbij
+  it("265 vouwbeelden in 25 recepten (was 27, 26, 24, V672: was 23), per voorbeeld zoals VT2 ze noemt; 1276 beelden (V989: was 1279)", () => {
     const per = NAMEN.map(([naam, titel]) => `${titel} ${beelden(naam).filter((b) => b.soort === "vouwen").length}`);
     expect(rij("VT2")).toContain(`${per.join(", ")}; samen 265`);
     const alle = NAMEN.flatMap(([naam]) => beelden(naam));
@@ -81,25 +82,28 @@ describe("VT1, VT2 en HT8: de vouwbeelden van de 15 voorbeelden", () => {
     expect(alle).toHaveLength(1276);
     const vouw = alle.filter((b) => b.soort === "vouwen");
     expect(vouw).toHaveLength(265);
-    expect(new Set(vouw.map((b) => b.zin.sleutel)).size).toBe(27);
+    expect(new Set(vouw.map((b) => b.zin.sleutel)).size).toBe(25);
   }, 120000);
 
   // 0.9.7 (stap C1; V676, V678): 657 tekens (353 kwart, 304 half). Ladedoos 3d: de twee zijomslagen bij de opening gaan haaks
   // om de kop van de wand (was plat terug op de buitenkant): 2 half → 2 kwart (V676). Magneetdoos met lade: de strook ligt niet
   // meer ondersteboven (V678); het beeld van de omslag om de bovenrand heeft 5 halve bogen (was 4 halve en 2 kwart)
   // V885 (stap F, na STOP 2): tien flappen van steunen bij een ladeopening zijn vervallen: 10 kwartbogen minder: 647 (343, 304)
-  it("VT1: elk vouwbeeld heeft vouwsymbolen: 647 tekens (343 kwart, 304 half) na V885 (V676 en V678: 657, stap G: 658, stap E: 660, stap B: 670); 0 boogpijlen (was 675)", () => {
+  // V1006, V1007 (na STOP 3): de 8 strookjes aan de 4 scharniersteunen zijn uitgesneden (8 halve bogen minder) en het magneetvlak heeft boven
+  // geen flappen (2 kwartbogen minder): 637 (341, 296)
+  it("VT1: elk vouwbeeld heeft vouwsymbolen: 637 tekens (341 kwart, 296 half) na V1006 en V1007 (V885: 647, V676 en V678: 657, stap G: 658, stap E: 660, stap B: 670); 0 boogpijlen (was 675)", () => {
     const vouw = NAMEN.flatMap(([naam]) => beelden(naam)).filter((b) => b.soort === "vouwen");
     expect(vouw.filter((b) => !b.vouwen?.length)).toEqual([]);
     expect(vouw.reduce((n, b) => n + pijlen(b, "boog"), 0)).toBe(0);
     const hoeken = tel(vouw.flatMap((b) => b.vouwen!), (v) => String(Math.abs(v.hoek)));
     // stap E, V262: de omslag achter het strookje over de bovenrand vouwt niet meer terug (per rand één vouwlijn)
     // stap G, V278 (W4): de aanslag met een uitstek (Doos met luikjes met magneet) ligt plat, zoals een steun: 658 (was 660)
-    expect(hoeken).toEqual({ "90": 343, "180": 304 });
+    expect(hoeken).toEqual({ "90": 341, "180": 296 });
     expect(rij("VT1")).toContain("660 vouwsymbolen (356 met een kwartboog, 304 met een halve boog)");
     expect(rij("VT1")).toContain("658 vouwsymbolen (353 met een kwartboog, 305 met een halve boog)");
     expect(rij("VT1")).toContain("657 vouwsymbolen (353 met een kwartboog, 304 met een halve boog)");
     expect(rij("VT1")).toContain("647 vouwsymbolen (343 met een kwartboog, 304 met een halve boog)");
+    expect(rij("VT1")).toContain("637 vouwsymbolen (341 met een kwartboog, 296 met een halve boog)");
   }, 120000);
 
   it("VT2: BC41 geeft 0 fouten op de 15 voorbeelden; geen ander beeld heeft een vouwlijn", () => {
@@ -109,8 +113,8 @@ describe("VT1, VT2 en HT8: de vouwbeelden van de 15 voorbeelden", () => {
 
   it("HT8: de 37 beelden \"flappen haaks\": alleen kwartbogen, geen pijl, geen \"aandrukken\" (was 222 rechte pijlen)", () => {
     const vouw = NAMEN.flatMap(([naam]) => beelden(naam)).filter((b) => b.soort === "vouwen");
-    const haaks = vouw.filter((b) => ["beeld.schotFlappen", "beeld.steunFlappen", "beeld.aanslagFlappen", "beeld.magneetsteunFlappen", "beeld.flappenPlat", "beeld.schotFlappenPlat"].includes(b.zin.sleutel));
-    expect(tel(haaks, (b) => b.zin.sleutel)).toEqual({ "beeld.schotFlappen": 13, "beeld.steunFlappen": 20, "beeld.aanslagFlappen": 2, "beeld.magneetsteunFlappen": 1, "beeld.schotFlappenPlat": 1 });
+    const haaks = vouw.filter((b) => /^beeld\.schotFlappen(Plat)?$/.test(b.zin.sleutel));
+    expect(tel(haaks, (b) => b.zin.sleutel)).toEqual({ "beeld.schotFlappen": 36, "beeld.schotFlappenPlat": 1 });
     expect(haaks).toHaveLength(37);
     for (const b of haaks) {
       expect(b.pijlen, b.id).toEqual([]);
@@ -128,7 +132,7 @@ describe("VT1, VT2 en HT8: de vouwbeelden van de 15 voorbeelden", () => {
 
   it("HT8: Doos met luikjes met magneet 20d: 4 vouwlijnen met elk een kwartboog (was 6 rechte pijlen en \"aandrukken\")", () => {
     const b = beeld("luikjesMagneet", "20d");
-    expect(b.zin).toMatchObject({ sleutel: "beeld.aanslagFlappen", waarden: { f: "8" } });
+    expect(b.zin).toMatchObject({ sleutel: "beeld.schotFlappen", waarden: { f: "8" } });
     expect([pijlen(b, "recht"), pijlen(b, "boog")]).toEqual([0, 0]);
     // (0.9.7, stap C2, HM7 c: de stap met lijm heeft het symbool "drogen" op zijn laatste beeld met een handeling)
     expect(symbolen(b)).toEqual(["drogen:10 min"]);
@@ -136,10 +140,10 @@ describe("VT1, VT2 en HT8: de vouwbeelden van de 15 voorbeelden", () => {
     const as1 = geval("luikjesMagneet").r.karton.find((k) => k.code === "AS1")!;
     expect([as1.lengte, as1.breedte].sort((a, c) => a - c)).toEqual([25, 56]);
     // per kopse kant twee flappen van 8 (voor en achter), elk met een kwartboog; het strookje van 2 mm over de rand
-    // heeft alleen zijn lijn (V261)
+    // is er niet meer (V1006: uitgesneden)
     expect(b.vouwen!.map((v) => Math.abs(v.hoek))).toEqual([90, 90, 90, 90]);
     expect(b.vouwen!.map((v) => Math.round(Math.hypot(v.naar[0] - v.van[0], v.naar[1] - v.van[1], v.naar[2] - v.van[2])))).toEqual([8, 8, 8, 8]);
-    expect(b.vouwen!.reduce((n, v) => n + (v.extra?.length ?? 0), 0)).toBe(2);
+    expect(b.vouwen!.reduce((n, v) => n + (v.extra?.length ?? 0), 0)).toBe(0);
     expect(rij("HT8")).toContain("6 rechte pijlen en \"aandrukken\" worden 4 vouwlijnen met elk een kwartboog");
   }, 60000);
 

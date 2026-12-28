@@ -374,7 +374,7 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
       uit.bekleding.push(
         vlak(`${id}.scharniersteun`, "schotten", "schotpapier", { Lo: ks0.lengte, Wo: tsKs, Ho: ks0.hoogte }, ksIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["links", "rechts", "boven", "voor", "achter"] })), "schottenBekleden", {
           zichtbaar: "open",
-          extra: { schotten: [{ code: ksCode, lengte: ks0.lengte + 2 * 8, breedte: 2 * ks0.hoogte + (ks0.dikte ?? t), aantal: n }] },
+          extra: { schotten: [{ code: ksCode, lengte: ks0.lengte + 2 * 8, breedte: 2 * ks0.hoogte + (ks0.dikte ?? t), aantal: n, kops: true }] },
         }),
       );
       // DR4: een scharniersteun die een richel is, gaat op de mal (zoals de richels)
@@ -420,7 +420,7 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
         }),
         vlak(`${id}.magneetvlak`, "schotten", "schotpapier", { Lo: mg.vlak.lengte, Wo: ts, Ho: mg.vlak.breedte }, mvIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["links", "rechts", "boven", "onder", "voor", "achter"] })), "schottenBekleden", {
           zichtbaar: "open",
-          extra: { schotten: [{ code: mg.vlak.code, lengte: mg.vlak.lengte + 2 * 8, breedte: 2 * mg.vlak.breedte + t, aantal: n }] },
+          extra: { schotten: [{ code: mg.vlak.code, lengte: mg.vlak.lengte + 2 * 8, breedte: 2 * mg.vlak.breedte + t, aantal: n, eenHelft: true }] },
         }),
       );
     } else delete soort.magneet;

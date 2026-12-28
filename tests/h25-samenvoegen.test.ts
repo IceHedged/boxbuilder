@@ -158,7 +158,7 @@ describe("plan 0.8.1, P8: ernstige fouten uit de visuele controle (HM4d, RC2a, H
     const z = zinnen("o4-lade-vakken");
     expect(z.some((x) => x.includes("lade1"))).toBe(false);
     // (V888, 0.9.7: de schotten van de lade en van het vak hebben een andere maat en dus elk een nummer: SK2)
-    expect(z).toContain("Leg SK2a plat op het vel, op de merktekens.");
+    expect(z).toContain("Leg SK2a plat op het vel, tussen de vouwlijnen.");
   });
   it("TS3b: geen zin van de matrix noemt een segment (\"lade1.\", \"schotten.\")", () => {
     for (const id of ["o5-lade-vakken", "o4-lade-vakken"]) expect(zinnen(id).filter((x) => /(lade[0-9]+|schotten)[.]/.test(x)), id).toEqual([]);

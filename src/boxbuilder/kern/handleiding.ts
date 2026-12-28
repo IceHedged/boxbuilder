@@ -5,6 +5,7 @@
 // Geen DOM.
 import { isKorteWand, wandPaar } from "./plaatnamen";
 import type { Bekledingsvlak } from "./bekleding/vlakken";
+import { flapSleutel } from "./bouwstenen/schotten";
 import { vlakZonderBlok } from "./bekleding/velnaam";
 import { alleVlakken, toewijzing } from "./bekleding/toewijzing";
 import type { Ontwerp } from "./ontwerp";
@@ -1135,7 +1136,8 @@ export function stapBlokken(r: TemplateResultaat, stap: Pick<HStap, "soort" | "o
     const metPlaten = erbij.length ? { ...x, exemplaren: [[...(x.exemplaren[0] ?? x.blokken), ...erbij], ...x.exemplaren.slice(1)] } : x;
     let b = eigenBlokken(r, metPlaten, basis).filter((z) => zicht.has(z.id));
     // SC4: schotten bekleden: één schot per soort (SL, SK), los en plat op de tafel, naast elkaar; geen samengesteld kruis
-    if ((x.soort === "schotten" || x.soort === "steun") && stap.fase === 3) return platteSchotten(b, herzien(r));
+    // MG23, V1006 (0.9.7, STOP 3, antwoord 10): de magneetsteun ook: hetzelfde recept en beeld als een steun
+    if ((x.soort === "schotten" || x.soort === "steun" || x.id.startsWith("magneetsteun.")) && stap.fase === 3) return platteSchotten(b, herzien(r), eigenVellen(r));
     // H27.25, LW2 (V341): een losse wand ligt in haar eigen stappen plat, de eerste zijde boven (zoals een dek)
     const zijde = r.modulair?.losseWanden?.some((w) => w.id === x.id) ? r.bekleding.find((v) => v.id === `${x.id}.zijde`)?.blokken[0]?.alleen?.[0] : undefined;
     const normaal: Record<string, Vec3> = { voor: [0, 0, 1], achter: [0, 0, -1], links: [-1, 0, 0], rechts: [1, 0, 0] };
@@ -1147,8 +1149,18 @@ export function stapBlokken(r: TemplateResultaat, stap: Pick<HStap, "soort" | "o
   return ctx.blokken.filter((z) => zicht.has(z.id));
 }
 
+/**
+ * SC4, V1005 (0.9.7, STOP 3): welk vel een schot of steun naast een lade krijgt (blok-id → waar het geen flap heeft). Twee schotten met
+ * dezelfde code en een ander vel liggen allebei in de stap "bekleden".
+ */
+function eigenVellen(r: TemplateResultaat): Map<string, string> {
+  const uit = new Map<string, string>();
+  for (const v of r.bekleding) for (const s of v.extra?.schotten ?? []) for (const e of s.exemplaren ?? []) if (e.zonder || e.open) uit.set(v.blokken[e.zijde]!.id, flapSleutel(e));
+  return uit;
+}
+
 /** SC4: van elke soort schot (code) het eerste, plat (de dikte omhoog), naast elkaar met 15 ertussen. */
-function platteSchotten(blokken: Blok3D[], metVorm = false): Blok3D[] {
+function platteSchotten(blokken: Blok3D[], metVorm = false, vel: ReadonlyMap<string, string> = new Map()): Blok3D[] {
   const uit: Blok3D[] = [];
   let z = 0;
   const gedaan = new Set<string>();
@@ -1157,7 +1169,7 @@ function platteSchotten(blokken: Blok3D[], metVorm = false): Blok3D[] {
   // het midden staat) heeft een eigen vel: het ligt er ook, achteraan (de plaats van de andere schotten blijft gelijk)
   // (met speling: vier gelijke korte schotten van 48,85 verschillen in de berekening een fractie; het verschil dat telt is 0,5, H1.1)
   const maten = (b: Blok3D) => [0, 1, 2].map((i) => b.max[i]! - b.min[i]!).sort((p, q) => q - p);
-  const gelijk = (a: Blok3D, b: Blok3D) => { const mb = maten(b); return maten(a).every((m, i) => Math.abs(m - mb[i]!) < 0.25); };
+  const gelijk = (a: Blok3D, b: Blok3D) => { if (vel.get(a.id) !== vel.get(b.id)) return false; const mb = maten(b); return maten(a).every((m, i) => Math.abs(m - mb[i]!) < 0.25); };
   const extra: Blok3D[] = [];
   if (metVorm) for (const b of blokken) if (b.stuk === undefined && b.volgt === undefined && b.materiaal === "karton" && [...eerste, ...extra].every((x) => x.stuk === undefined && (x.code !== b.code || !gelijk(x, b)))) extra.push(b);
   for (const b of [...eerste, ...extra]) {

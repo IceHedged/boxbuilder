@@ -13,7 +13,7 @@ import { maakBeeldmodel } from "./helpers/eens";
 const KAARTEN = referentieKaarten();
 const kaart = (naam: string) => KAARTEN.find((k) => k.naam === naam)!.o;
 const vellen = (o: Ontwerp) => berekenPapier(o, berekenTemplate(o)).flatMap((v) => v.keuzes.flatMap((k) => k.optie.delen)).filter((d) => /^(ST|RI)\d/.test(d.naam));
-const steunen = (o: Ontwerp) => vellen(o).map((d) => [d.naam, d.b, d.h, d.uitslag!.vouwlijnen.filter((l) => l.van.x === l.naar.x).length, !!d.uitslag!.zonderFlap] as const);
+const steunen = (o: Ontwerp) => vellen(o).map((d) => [d.naam, d.b, d.h, new Set(d.uitslag!.vouwlijnen.filter((l) => l.van.x === l.naar.x).map((l) => l.van.x)).size /* (V1006: elke flap heeft zijn eigen stuk vouwlijn) */, !!d.uitslag!.zonderFlap] as const);
 
 describe("V885: de flap van een steun bij de opening van een lade vervalt", () => {
   it("Sieradendoos: het vel van de steunen haaks op de voorwand is 175,5 → 167,5 lang met één flap", () => {
@@ -47,7 +47,7 @@ describe("V885: de flap van een steun bij de opening van een lade vervalt", () =
     expect(zonder.length).toBeGreaterThan(0);
     const { model, fouten } = maakBeeldmodel(o, r);
     expect(fouten).toEqual([]);
-    const vouw = model.stappen.flatMap((s) => s.beelden).filter((b) => b.zin.sleutel === "beeld.steunFlappen");
+    const vouw = model.stappen.flatMap((s) => s.beelden).filter((b) => b.zin.sleutel === "beeld.schotFlappen");
     expect(vouw.length).toBeGreaterThan(0);
   });
   it("een bestand met een looprichting voor het vel van een steun houdt die keuze: het id blijft", () => {

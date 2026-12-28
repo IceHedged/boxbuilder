@@ -130,8 +130,8 @@ describe("G-19, G-20 (V932, V933): de veelhoek", () => {
 describe("G-22 (V940): een vel op de bovenste plaat ligt niet onder het werkstuk", () => {
   klaar("d2@standaard", "d3@standaard");
   it("D2 9g, 9o en D3 7k: het vel gaat op de plaat en is te zien", () => {
-    expect(zinTekst(tk, beeld("d2@standaard", "9g").zin)).toBe("Leg vel P10, P11 op DD, op de merktekens, en wrijf het glad.");
-    expect(zinTekst(tk, beeld("d2@standaard", "9o").zin)).toBe("Leg vel P13, P14 op DD, op de merktekens, en wrijf het glad.");
+    expect(zinTekst(tk, beeld("d2@standaard", "9g").zin)).toBe("Leg vel P10, P11 op DD, vouwlijn op de rand, en wrijf het glad.");
+    expect(zinTekst(tk, beeld("d2@standaard", "9o").zin)).toBe("Leg vel P13, P14 op DD, vouwlijn op de rand, en wrijf het glad.");
     expect(op("d2@standaard", "9g")).toContain("P10, P11");
   });
   it("bij elk beeld \"op het vel\" ligt het vel onder het hele werkstuk", () => {

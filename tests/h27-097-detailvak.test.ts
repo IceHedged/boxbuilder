@@ -216,7 +216,7 @@ describe("V734 en V735 (TS1, BC22; PC5:115, PC5:116): de zinnen", () => {
   it("een vel dat van onder tegen een tussenbodem komt, heet zo; elk ander vel houdt 'Leg vel … op'", () => {
     const b = zinnen("modulair-ladedoos@standaard").filter((x) => /^beeld\.velO(p|nder)Plaat$/.test(x.zin.sleutel));
     const onder = b.filter((x) => x.zin.sleutel === "beeld.velOnderPlaat");
-    expect(onder.map((x) => zinTekst(tk, x.zin))).toEqual(["TB1", "DK2"].map((c) => expect.stringContaining(`van onder tegen ${c}, op de merktekens`)));
+    expect(onder.map((x) => zinTekst(tk, x.zin))).toEqual(["TB1", "DK2"].map((c) => expect.stringContaining(`van onder tegen ${c}, 2 mm van elke rand`)));
     for (const x of b) {
       const pijl = x.pijlen.find((p) => p.vast === "eind")!;
       expect(pijl.naar[1] - pijl.van[1] > 0.5, zinTekst(tk, x.zin)).toBe(x.zin.sleutel === "beeld.velOnderPlaat");

@@ -423,7 +423,7 @@ describe("DT5: de aanslag aan de binnenkant van de wand, langs de vrije rand", (
   it("SC6 c, V102: de aanslag staat bij het omvouwen van de flappen op zijn onderrand (56 × 2); een korte aanslag (23,5 × 2) ligt, opgetild", () => {
     const flappen = (m: ReturnType<typeof modelLuikjes>) => {
       const st = m.stappen.find((s) => s.id.startsWith("aanslag."))!;
-      const b = st.beelden.find((x) => x.zin.sleutel.startsWith("beeld.aanslagFlappen"))!;
+      const b = st.beelden.find((x) => x.zin.sleutel.startsWith("beeld.schotFlappen"))!;
       return b.delen.find((d) => d.blok.code === "AS1")!.blok;
     };
     const staand = flappen(modelLuikjes());
@@ -433,10 +433,10 @@ describe("DT5: de aanslag aan de binnenkant van de wand, langs de vrije rand", (
     expect(liggend.max[1] - liggend.min[1]).toBeCloseTo(2, 3);
     expect(liggend.min[1]).toBeCloseTo(8, 3);
   });
-  it("V102, blinde lezer J: de zin zegt rechtop of boven de tafel, en noemt de aanslag", () => {
+  it("V102, blinde lezer J: de zin zegt rechtop of til het op (V1006: bij elk deel dezelfde zin)", () => {
     const zin = (m: ReturnType<typeof modelLuikjes>) => m.stappen.find((s) => s.id.startsWith("aanslag."))!.beelden.at(-1)!.zin.sleutel;
-    expect(zin(modelLuikjes())).toBe("beeld.aanslagFlappen");
-    expect(zin(modelDeksel())).toBe("beeld.aanslagFlappenPlat");
+    expect(zin(modelLuikjes())).toBe("beeld.schotFlappen");
+    expect(zin(modelDeksel())).toBe("beeld.schotFlappenPlat");
   });
   it("DT5, V23, blinde lezer J: plaatsen: de zin noemt aanslag AS1 en de 5 mm voor de opening (maat langs de wand)", () => {
     const st = modelLuikjes().stappen.find((s) => s.id.startsWith("samen.aanslagPlaatsen"))!;

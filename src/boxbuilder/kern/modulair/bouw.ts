@@ -1,7 +1,7 @@
 // H27 (modulaire doos, vanaf 0.8.5), bouwplan 0.8.5 MK1–MK3 (G6: één motor): een modulair ontwerp → `TemplateResultaat`
 // en bouwplan. De basisdoos rekent met de bestaande templates O1 (basis bak) en O2 (basis scharnier): de formules
 // staan daar, niet hier (MK2). Daarna komen de modules in de cellen (stap G). Geen DOM.
-import { zonderFlapBijLade } from "./steunflap";
+import { ladeRuimten, schotFlapBijLade, zonderFlapBijLade } from "./steunflap";
 import type { Bouwplan } from "../bouwplan";
 import { type Ontwerp, standaardInstellingen } from "../ontwerp";
 import { O1 } from "../templates/o1-vakkenbak";
@@ -398,7 +398,8 @@ function berekenModules(o: Ontwerp, romp?: string): TemplateResultaat {
   const inBak = alleOpeningen.filter((o) => o.gastheer);
   // V885 (0.9.7, stap F): de flap van een steun aan het eind bij een ladeopening vervalt
   const hele = [...basis.blokken, ...mod.blokken];
-  mod.bekleding = zonderFlapBijLade(mod.bekleding, mod.plan, alleOpeningen, (o) => hele.find((b) => b.id === (o.gastheer?.blok ?? WAND[o.kant])), mod.blokken);
+  const ruimten = ladeRuimten(mod.plan, alleOpeningen, (o) => hele.find((b) => b.id === (o.gastheer?.blok ?? WAND[o.kant])));
+  mod.bekleding = zonderFlapBijLade(mod.bekleding, mod.plan, ruimten, mod.blokken);
   const nr = { WB: 0, WO: 0, WU: 0, WG: 0 };
   const doosOpeningen = inBak.length ? alleOpeningen.filter((o) => !o.gastheer) : alleOpeningen;
   const geopend0 = metOpeningen(basis, doosOpeningen, t, undefined, nr, o.modulair?.losVan !== undefined);
@@ -439,12 +440,14 @@ function berekenModules(o: Ontwerp, romp?: string): TemplateResultaat {
   const metInkepingen = <T extends { code: string; inkepingen?: Inkeping[] }>(k: T): T => (vanger.inkepingen.has(k.code) ? { ...k, inkepingen: [...(k.inkepingen ?? []), ...vanger.inkepingen.get(k.code)!] } : k);
   // H12.9, SC1: met schotten in een losse bak heeft elke gastheer zijn eigen vlak; dat van de doos heet "schotten.bak"
   const eigenSchotten = mod.bekleding.some((v) => /^schotten\./.test(v.id));
+  // V1005 (0.9.7, STOP 3): de flap van een schot aan de kant van een lade vervalt (na de openingen: een schot met een gat heeft een eigen code)
+  const metFlappen = (l: Bekledingsvlak[]) => schotFlapBijLade(l, ruimten, [...wanden.blokken, ...mod.blokken], new Set(mod.lades.flatMap((x) => x.blokken)));
   return {
     ...basis,
     template: "modulair",
     karton: [...wanden.karton, ...mod.karton].map(metInkepingen),
     blokken: [...wanden.blokken, ...mod.blokken],
-    bekleding: [...wanden.bekleding.map((v) => (eigenSchotten && v.id === "schotten" ? { ...v, id: "schotten.bak" } : v)), ...mod.bekleding],
+    bekleding: metFlappen([...wanden.bekleding.map((v) => (eigenSchotten && v.id === "schotten" ? { ...v, id: "schotten.bak" } : v)), ...mod.bekleding]),
     // LC7 (bouwplan 0.8.6): de lades in de cellen; KP2: de dekseltjes gaan omhoog
     ...(mod.lades.length ? { lades: [...(basis.lades ?? []), ...mod.lades, ...bakBewegingen(mod, wanden.blokken)] } : {}),
     ...(magneet ? { magneet } : {}),

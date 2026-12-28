@@ -549,7 +549,7 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
       kop: stap.kop,
       ...(stap.nieuwOnderdeel && x ? { onderdeel: { sleutel: x.naam ?? `onderdeel.${x.id}` } } : {}),
       ...(stap.herhaling ? { herhaling: stap.herhaling } : {}),
-      nodig: nodigVan(c, kraft?.papier ?? papier, beelden, stappen[stappen.indexOf(stap) + 1]?.id === "klaar", stappen.some((z) => z.magneet), drogeFlappen(stap, uit)),
+      nodig: nodigVan(c, kraft?.papier ?? papier, beelden, stappen[stappen.indexOf(stap) + 1]?.id === "klaar", stappen.some((z) => z.magneet), !!samenvoeging && flappenNogDroog(samenvoeging.delen, beelden, uit)),
       beelden,
     };
     // HL8, O-096-96 j (V902): het teken "× n" in elk handelingsbeeld van een stap voor n gelijke delen (G22: `herzien`)
@@ -793,20 +793,20 @@ function velVanStrook(papier: ReceptContext["papier"]): (x: { id: string; vlak: 
 }
 
 /**
+ * V983, V1006 (0.9.7, STOP 3, antwoord 10; H11.2, SC6 c): de flappen van een schot, steun, richel, aanslag, geleider, magneetsteun of
+ * magneetvlak blijven bij het bekleden droog. Zegt geen zin bij het plaatsen dat zij lijm krijgen, dan staat het onder "Let op".
+ */
+function flappenNogDroog(delen: readonly string[], beelden: readonly Beeld[], eerder: readonly StapBeelden[]): boolean {
+  if (beelden.some((b) => /Flappen/.test(b.zin.sleutel))) return false;
+  return delen.slice(1).some((d) => eerder.some((y) => y.id.startsWith(`${d}.`) && y.id.includes(":") && y.beelden.some((b) => b.zin.sleutel.startsWith("beeld.schotFlappen"))));
+}
+
+/**
  * LY2 (H25.8): de kolom "Nodig" van een stap. V702 (0.9.7, stap C1; PH-095-2, O-096-78): het gereedschap volgt uit de tekens
  * van de beelden (`stapTekens`): wat de lezer in een beeld doet, staat er met zijn gereedschap, en niets anders. Wat in de doos
  * blijft (pen, lipje, band, splitpennen, magneten, vulling …), staat onder "Onderdelen".
  */
-/** V983: bij "klep plaatsen" en "magneetvlak plaatsen": de zin over de flappen die bij het bekleden droog bleven (het beeld met het strookje). */
-function drogeFlappen(stap: { id: string }, eerder: readonly StapBeelden[]): string | undefined {
-  const [, voor, soort, klep] = /^(.*~)?samen\.(klepPlaatsen|magneetvlakPlaatsen)\.(.+)$/.exec(stap.id) ?? [];
-  if (!klep) return undefined;
-  const vlak = `:${klep}.${soort === "klepPlaatsen" ? "scharniersteun" : "magneetvlak"}`;
-  const droog = eerder.some((y) => y.id.startsWith(voor ?? "") && y.id.endsWith(vlak) && y.beelden.some((b) => b.zin.sleutel.startsWith("beeld.schotFlappen")));
-  return droog ? (soort === "klepPlaatsen" ? "nodig.flappenKlep" : "nodig.flappenMagneetvlak") : undefined;
-}
-
-function nodigVan(c: ReceptContext, papier: ReceptContext["papier"], beelden: readonly Beeld[], voorKlaar = false, metMagneetstap = false, flappenDroog?: string): Nodig {
+function nodigVan(c: ReceptContext, papier: ReceptContext["papier"], beelden: readonly Beeld[], voorKlaar = false, metMagneetstap = false, flappenDroog = false): Nodig {
   const tekens = stapTekens(beelden);
   const s = c.stap;
   const r0 = c.r;
@@ -1038,9 +1038,11 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"], beelden: re
     if (buur && s.vlak && c.vlakken.find((v) => v.id === s.vlak)?.type === "kast-buiten") notities.push(zin(`magneet.klepLigt${soort}`, { klep: naamMg(mg.klep), buur: naamMg(buur) }));
     if (rug && s.id === "samen.bakOpKast") notities.push(zin(`magneet.wandVoor${soort}`, { wand: naamMg(mg.wand), rug }));
   }
-  // V983 (0.9.7, stap H, tweede herstel na de nakijker; KP4, MG23; H11.2): de flappen van de scharniersteun en van het magneetvlak blijven bij het
-  // bekleden droog; bij het plaatsen krijgen zij hun lijm, zoals die van een schot
-  if (flappenDroog) notities.push(zin(flappenDroog, { f: g(SCHOT_FLAP) }));
+  if (flappenDroog) notities.push(zin("nodig.flappenDroog", { f: g(SCHOT_FLAP) })); // (V983, V1006)
+  // V1005 (0.9.7, STOP 3, antwoord 9; H11.2): een schot naast een lade heeft aan die kant geen flap: "Let op" zegt het bij het bekleden en bij
+  // het plaatsen (dan ziet de lezer welke kant bij de lade hoort)
+  const schotVlakken = c.vlakken.filter((v) => v.extra?.schotten?.some((x) => x.exemplaren?.some((e) => e.open || (e.zonder && c.alle.find((z) => z.id === v.blokken[e.zijde]?.id)?.groep === "schot"))));
+  if (schotVlakken.some((v) => (s.vlak === v.id && s.soort === "bekleed") || (s.id.startsWith("samen.schottenPlaatsen") && v.blokken.some((z) => s.nieuw.includes(z.id))))) notities.push(zin("nodig.flapBijLade"));
   // V968 (0.9.7, stap H; H-15; BV3, O-096-50): het binnenvel van een lade met één hogere kant (V679): die hoort bij het lusje
   const lusjeKant = herzien(r) && s.vlak ? c.vlakken.find((v) => v.id === s.vlak) : undefined;
   if (lusjeKant && papier.flatMap((x) => x.keuzes).some((k) => k.laag === (lusjeKant.extra?.laag ?? lusjeKant.id) && k.optie.delen.some((d) => d.uitslag?.lusjeArm))) {

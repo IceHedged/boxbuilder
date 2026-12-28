@@ -44,7 +44,7 @@ export function zinTekst(tk: HandleidingTeksten, t: Tekst): string {
   const sleutel = t.kort ? `${t.sleutel}.kort` : t.sleutel;
   const vorm = tk.t(sleutel);
   for (const [k, s] of Object.entries(t.sleutels ?? {})) {
-    const w = tk.t(s);
+    const w = tk.t(s, waarden); // (V1009: een deel van een zin met een maat: "2 mm van elke rand")
     waarden[k] = new RegExp(`[a-z] \{${k}\}`).test(vorm) && /^[A-Z][a-z]/.test(w) ? w[0]!.toLowerCase() + w.slice(1) : w;
   }
   const z0 = tk.t(sleutel, waarden);

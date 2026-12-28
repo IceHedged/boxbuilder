@@ -91,7 +91,7 @@ export function scharnierBeelden(c: ReceptContext, blokken: Blok3D[], scharniere
     const groep = vel ? scharnieren.map((x) => perId.get(x)).filter((x): x is NonNullable<typeof x> => !!x && x.stroken[0].vel === vel) : [s];
     for (const x of groep) gedaan.add(x.id);
     if (s.evenwijdig) {
-      evenwijdigeStrook(s, blokken, strookIds, gelegd, uit, metLinnen, (id) => plaatCode(c.r, blokken, id));
+      evenwijdigeStrook(s, blokken, strookIds, gelegd, uit, metLinnen, (id) => plaatCode(c.r, blokken, id), opElkePlaat(c.t, !!c.r.modulair?.ladetoren));
       continue;
     }
     if (groep.length > 1) {
@@ -234,11 +234,20 @@ function doorlopendeStrook(groep: LinnenScharnier[], blokken: Blok3D[], strookId
 }
 
 /**
+ * V1008 (0.9.7, STOP 3, antwoord 13; O-097-84; BB15, BB16): de binnenstrook is 20 breed. Ligt de klep, deur of romp open, dan gaat zij ook
+ * over de rand van een plaat (t; bij de ladetoren ook over de speling c + 2p = 1,4). Op elke plaat blijft (20 − t) / 2 over: 9 bij karton van
+ * 2, bij de ladetoren 8,3. De zin zegt "8 tot 9 mm"; het getal in het beeld is die maat, op hele millimeters.
+ */
+export function opElkePlaat(t: number, ladetoren = false): number {
+  return Math.min(9, Math.max(8, Math.round((20 - t - (ladetoren ? 1.4 : 0)) / 2)));
+}
+
+/**
  * BB15: een strook tussen twee evenwijdige platen (D4). Binnen: 10 mm op de zijkant van de bak en 10 mm op de
  * binnenkant van de deksel (de deksel open); buiten: 10 mm op de buitenkant van de deksel, onder de dikte door, en
  * 10 mm op de onderkant van de bak (de deksel dicht). b. lijm, de strook erboven, maten 10 · 10 · c. aandrukken.
  */
-function evenwijdigeStrook(s: LinnenScharnier, blokken: Blok3D[], strookIds: Set<string>, gelegd: Set<string>, uit: Beelden, metLinnen: <T extends { blok: Blok3D }>(x: T) => T, naamVan: (id: string) => string): void {
+function evenwijdigeStrook(s: LinnenScharnier, blokken: Blok3D[], strookIds: Set<string>, gelegd: Set<string>, uit: Beelden, metLinnen: <T extends { blok: Blok3D }>(x: T) => T, naamVan: (id: string) => string, smal: number): void {
   const [ida, idb] = s.stroken.map((b) => b.id) as [string, string];
   const A = blokken.find((b) => b.id === ida);
   const B = blokken.find((b) => b.id === idb);
@@ -287,14 +296,14 @@ function evenwijdigeStrook(s: LinnenScharnier, blokken: Blok3D[], strookIds: Set
       if (plaat.max[as] > van[as] && plaat.max[as] < naar[as]) van[as] = plaat.max[as];
       else if (plaat.min[as] < naar[as] && plaat.min[as] > van[as]) naar[as] = plaat.min[as];
     }
-    maten.push({ van, naar, waarde: Math.round(lengte(min(van, naar)) * 10) / 10, naam: "strook", ...(maten.length ? {} : { hoofd: true }), opzij: eenheid(min(f[(kort + 2) % 4]!, f[(kort + 1) % 4]!)) });
+    maten.push({ van, naar, waarde: Math.round(lengte(min(van, naar)) * 10) / 10, ...(s.zijde === "binnen" ? { getoond: smal } : {}), naam: "strook", ...(maten.length ? {} : { hoofd: true }), opzij: eenheid(min(f[(kort + 2) % 4]!, f[(kort + 1) % 4]!)) });
   }
   const b = uit.voeg({
     soort: "lijmen",
     // de plaat waar de tweede helft op ligt (binnen: de wand van de bak; buiten: de bodem of de achterwand)
     // L11-3 (0.9.7, stap G; V945): ligt de tweede helft onder de doos (D4), dan ligt zij deels op de bodem en deels op de rand van een wand
     // ernaast (8 + 2): de zin noemt "onder de doos", niet één plaat
-    zin: zin(s.zijde === "binnen" ? "beeld.strookBinnenEvenwijdig" : teZien(nAchter) ? "beeld.strookBuitenEvenwijdig" : "beeld.strookBuitenOnder", { code: naam, a: naamVan(s.platen[0]), b: naamVan(opPlaat(B, rest, s.platen[0]) ?? s.platen[1]), maat: S }),
+    zin: zin(s.zijde === "binnen" ? "beeld.strookBinnenSmal" : teZien(nAchter) ? "beeld.strookBuitenEvenwijdig" : "beeld.strookBuitenOnder", { code: naam, a: naamVan(s.platen[0]), b: naamVan(opPlaat(B, rest, s.platen[0]) ?? s.platen[1]), maat: S }),
     noemt: [s.platen[0], s.platen[1], "rol.strook"],
     delen: [...delenVan(rest, (x) => (x.id === s.platen[0] || x.id === s.platen[1] ? "gastheer" : "rest")), ...delenVan(boven, () => "actie")].map(metLinnen),
     symbolen: [{ soort: "lijm" }],

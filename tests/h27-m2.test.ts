@@ -179,9 +179,9 @@ describe("J-4, HT8: de flappen haaks naar buiten: het vouwsymbool met een kwartb
   // de rechte pijlen en het symbool "aandrukken" vervallen. De boog wijst van het karton af (naar buiten).
   const afstand = (q: readonly number[], b: { min: readonly number[]; max: readonly number[] }) =>
     Math.hypot(...[0, 1, 2].map((i) => Math.max(b.min[i]! - q[i]!, 0, q[i]! - b.max[i]!)));
-  for (const sleutel of ["beeld.schotFlappen", "beeld.aanslagFlappen"]) {
-    it(`luikjes, ${sleutel}: per vouwlijn een kwartboog die van het karton af wijst; geen rechte pijl, geen boogpijl`, () => {
-      const b = luikjes().stappen.flatMap((s) => s.beelden).find((x) => x.zin.sleutel === sleutel)!;
+  for (const deel of ["schotten.", "aanslag."]) {
+    it(`luikjes, ${deel}: per vouwlijn een kwartboog die van het karton af wijst; geen rechte pijl, geen boogpijl`, () => {
+      const b = luikjes().stappen.filter((s) => s.id.startsWith(deel)).flatMap((s) => s.beelden).find((x) => x.zin.sleutel === "beeld.schotFlappen")!;
       expect(b.pijlen.filter((p) => p.soort === "boog")).toEqual([]);
       expect(b.pijlen.filter((p) => p.soort === "recht")).toEqual([]);
       expect(b.symbolen.map((s) => s.soort)).not.toContain("aandrukken");

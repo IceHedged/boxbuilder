@@ -7,7 +7,7 @@ import { matMaal, matPunt, matRichting, draaiMat, vormVan, type Blok3D, type Mat
 import { vlakkenVan, type Vlak3, type VlakIndexen } from "../zicht";
 import type { Lijn, Punt, Uitslagdeel } from "../uitslag";
 import type { Bekledingsvlak } from "./vlakken";
-import { SCHOT_FLAP } from "./vormen";
+import { SCHOT_FLAP, vanDeGoedeKant } from "./vormen";
 
 export interface VouwFase {
   /** VR5: korte tekst (i18n) met waarden. */
@@ -391,7 +391,7 @@ export function panelen(u: Uitslagdeel): { panelen: Paneel[]; scharnieren: { a: 
 // ------------------------------------------------------------------ plaatsen en vouwen
 
 /** Een convex lichaam als vlakken (normaal, waarde): binnen als n·p ≤ c voor elk vlak. */
-interface Lichaam {
+export interface Lichaam {
   vlakken: { n: Vec3; c: number }[];
   /** Een prisma met een inspringende rand: de omtrek in het vlak van de kap (assen e1, e2) en de twee kappen. */
   omtrek?: { e1: Vec3; e2: Vec3; punten: Punt[]; kappen: { n: Vec3; c: number }[]; min: Punt; max: Punt };
@@ -404,7 +404,7 @@ const norm = (a: Vec3): Vec3 => {
   return [a[0] / l, a[1] / l, a[2] / l];
 };
 
-function lichaamVan(b: Blok3D): Lichaam {
+export function lichaamVan(b: Blok3D): Lichaam {
   const vl = vlakkenVan(b);
   const uit: Lichaam = { vlakken: vl.map((v) => ({ n: v.normaal, c: dot(v.normaal, v.punten[0]!) })) };
   // BC19 (N56): een plaat met een inspringende rand (de boog van de kap van D7) is geen bolle vorm: de vlakken van de
@@ -936,7 +936,27 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
     const ys = g.filter((x) => x.ouder).flatMap((x) => x.paneel.punten.map((q) => matPunt(x.gevouwen, lokaal(q))[1]));
     return ys.reduce((som, y) => som + Math.abs(y - y0 - t), 0) / Math.max(ys.length, 1);
   };
-  const proef = (naad || metKlep || kraagvel || uitstekVel || omRand || soort === "strook" || soort === "veelhoekKraag" || (soort === "polygoon" && nodig)) && lijst.length > 1 ? kandidaten.filter((x) => x.score < kandidaten[0]!.score + 0.5).slice(0, 8) : kandidaten.slice(0, 1);
+  // V1005, V1007 (0.9.7, STOP 3; H11.2, BC19): het vel van een schot of magneetvlak met een helft zonder flap past ook gedraaid even goed: de
+  // stand telt waarbij die helft op haar eigen kant ligt en de rand boven aan het schot. Geeft het aantal fouten van een stand
+  const openMis = (g: Geplaatst[]): number => {
+    const open = u.openFlap;
+    if (!open?.plaats) return 0;
+    const y1 = u.hoogte / 2;
+    const helft = (h: 0 | 1) => g.find((x) => binnenVeelhoek(x.paneel.punten, u.breedte / 2, h ? u.hoogte - y1 / 2 : y1 / 2));
+    const lijm = (h: 0 | 1) => (helft(h) ? matRichting(helft(h)!.gevouwen, [0, -1, 0]) : ([0, 0, 0] as Vec3));
+    if (open.plaats === "boven") return lijm(open.begin ?? 0)[1] < -0.5 ? 0 : 1;
+    const op = (x: number, h: 0 | 1, y: number) => matPunt(helft(h)?.gevouwen ?? g[0]!.gevouwen, lokaal({ x, y }));
+    // (de rand van het vel ligt op y = hoogte / 2; de onderkant van de helft 0 op y = 0)
+    let fout = op(u.breedte / 2, 0, 0)[1] < op(u.breedte / 2, 0, y1)[1] ? 0 : 1;
+    for (const o of open.plaats) {
+      const dwars = o.langs === 0 ? 2 : 0;
+      const h = lijm(0)[dwars] * (o.kant === "max" ? -1 : 1) > 0.5 ? 0 : 1;
+      const links = op(0, h, h ? u.hoogte : 0)[o.langs] < op(u.breedte, h, h ? u.hoogte : 0)[o.langs];
+      if (open[(o.eind === "min") === links ? "begin" : "eind"] !== h) fout++;
+    }
+    return fout;
+  };
+  const proef = (u.openFlap?.plaats || naad || metKlep || kraagvel || uitstekVel || omRand || soort === "strook" || soort === "veelhoekKraag" || (soort === "polygoon" && nodig)) && lijst.length > 1 ? kandidaten.filter((x) => x.score < kandidaten[0]!.score + 0.5).slice(0, 8) : kandidaten.slice(0, 1);
   let gekozen: { totaal: number; lijst: Geplaatst[] } | undefined;
   let naadGekozen = Infinity;
   // V678 (0.9.7, stap C1; H2, BK1, V132): bij een gelijke afstand van de naad past de strook met een inkeping aan de onderrand
@@ -978,6 +998,7 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
     // (bij een gelijke pasvorm de stand met de lijmkant naar het karton: de score van het basispaneel)
     r.totaal += k.score;
     if (omRand) r.totaal += 100 * naastBovenkant(r.lijst);
+    r.totaal += 100 * openMis(r.lijst);
     if (kraagvel) {
       const rest = r.lijst.filter((x) => x.ouder);
       const y = rest.flatMap((x) => x.paneel.punten.map((q) => matPunt(x.gevouwen, lokaal(q))[1]));
@@ -1052,7 +1073,8 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
     const maten = skelet.map((b) => [b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]].sort((a, c) => c - a) as Vec3);
     const langsteBlok = Math.max(0, ...maten.map((m) => m[0]));
     // V885 (0.9.7, stap F): een vel van een steun kan aan één eind (of aan beide) geen flap hebben
-    const aantal = u.zonderFlap === "beide" ? 0 : u.zonderFlap ? 1 : 2;
+    // V1007 (0.9.7, STOP 3; KP4): de flappen van een scharniersteun gaan om de kopse kant: zij staat met haar rug tegen de wand
+    const aantal = u.kopseFlap || u.zonderFlap === "beide" ? 0 : u.zonderFlap ? 1 : 2;
     if (!aantal) return false;
     const hogerDanLang = maten.some((m) => Math.abs(u.breedte - m[1] - aantal * SCHOT_FLAP) <= 1 && u.hoogte >= 2 * m[0] && u.hoogte <= 2 * m[0] + 2 * m[2] + 1);
     if (soort !== "schot" || u.naam !== "schot" || (!hogerDanLang && u.breedte < langsteBlok + aantal * SCHOT_FLAP - 1)) return false;
@@ -1314,9 +1336,9 @@ export function vouwreeks(
   const zijden: VlakIndexen = opties.zijden ?? new Map(skelet.map((b) => [b.id, new Set(vlakkenVan(b).map((v) => v.index))]));
   // HL8: herhaalde delen (n lades) één keer; scharnierstroken horen bij hun eigen stap
   const gezien = new Set<string>();
-  const delen = uitslagen.filter((u) => {
+  const delen = uitslagen.map(vanDeGoedeKant).filter((u) => {
     if (u.naam === "scharnier" && vlak.id !== "scharnier") return false;
-    const k = `${u.naam}|${Math.round(u.breedte * 10)}|${Math.round(u.hoogte * 10)}|${u.contour.length}`;
+    const k = `${u.naam}|${Math.round(u.breedte * 10)}|${Math.round(u.hoogte * 10)}|${u.contour.length}|${u.openFlap?.begin ?? ""}|${u.openFlap?.eind ?? ""}`;
     if (gezien.has(k)) return false;
     gezien.add(k);
     return true;

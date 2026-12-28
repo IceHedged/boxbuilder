@@ -122,14 +122,16 @@ describe("V926 (G-25, BB9): een wrijfpijl in elke spleet", () => {
 
 describe("V927 (G-10, BB15, KH3): een strook op twee haakse platen", () => {
   it.each(["d2", "d4"])("%s: alleen een maat op een plaat die te zien is; de zin noemt beide platen", (id) => {
-    const lijst = [...beelden(id, "beeld.strookBinnenEvenwijdig"), ...beelden(id, "beeld.strookBuitenEvenwijdig"), ...beelden(id, "beeld.strookBuitenOnder")];
+    const lijst = [...beelden(id, "beeld.strookBinnenSmal"), ...beelden(id, "beeld.strookBuitenEvenwijdig"), ...beelden(id, "beeld.strookBuitenOnder")];
     expect(lijst.length).toBe(4);
     for (const b of lijst) {
       const vlakken = b.lijm.map((l) => vlakkenVan(blok(b, l.blok)).find((v) => v.index === l.index)!.normaal);
       const zicht = vlakken.filter((n) => naarLezer(b, n)).length;
       expect(b.maten.map((m) => m.waarde)).toEqual(Array.from({ length: Math.min(2, zicht) }, () => 10));
       for (const m of b.maten) expect(ver(m.van, m.naar)).toBeCloseTo(10, 1);
-      const buiten = b.zin.sleutel !== "beeld.strookBinnenEvenwijdig";
+      // (V1008: het getal bij de binnenstrook is 9: zij gaat ook over de rand van een plaat)
+      expect(b.maten.map((m) => m.getoond)).toEqual(b.maten.map(() => (b.zin.sleutel === "beeld.strookBinnenSmal" ? 9 : undefined)));
+      const buiten = b.zin.sleutel !== "beeld.strookBinnenSmal";
       // binnen en buiten bij D2: beide platen te zien; buiten bij D4 ligt de tweede plaat onder
       expect(b.maten.length).toBe(id === "d4" && buiten ? 1 : 2);
     }

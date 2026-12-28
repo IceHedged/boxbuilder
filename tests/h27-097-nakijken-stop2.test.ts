@@ -141,10 +141,10 @@ describe("V883: de drempel van de naam op het vel (bevinding 9a-6)", () => {
   });
 });
 
-it("V912 (V907): twee Engelse zinnen: geen 'bottom' twee keer, en 'at 90°' bij elke korte zin over flappen", () => {
+it("V912 (V907): twee Engelse zinnen: geen 'bottom' twee keer, en 'at 90°' bij elke zin over flappen", () => {
   const e = en as Record<string, string>;
   expect(e["beeld.omslagOnder"]).toBe("Cut the notches and fold the lower edge onto the bottom.");
-  for (const k of ["schotFlappen", "steunFlappen", "richelFlappen", "aanslagFlappen", "magneetsteunFlappen"]) expect(e[`beeld.${k}.kort`], k).toMatch(/out at 90°\.$/);
+  for (const k of ["schotFlappen", "schotFlappenPlat"]) expect(e[`beeld.${k}`], k).toMatch(/out(ward)? at 90°\.$/);
 });
 
 it("V892 (TK12): de schuif Alles bij D5: eerst het deksel af met helft B dicht, dan gaat helft B open", () => {

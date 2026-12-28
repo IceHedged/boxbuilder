@@ -34,6 +34,10 @@ export interface Uitslagdeel {
   verstek?: true;
   /** V885 (0.9.7, stap F): het vel van een steun heeft aan dit eind geen flap (de opening van een lade). */
   zonderFlap?: "begin" | "eind" | "beide";
+  /** V1005, V1007 (0.9.7, STOP 3): per eind de helft van het vel van een schot of magneetvlak zonder flap (0 = y boven de bovenrand, 1 = eronder). */
+  openFlap?: import("./bekleding/vormen").OpenFlappen;
+  /** V1007 (0.9.7, STOP 3; KP4): de flappen van dit vel gaan om de kopse kant (een scharniersteun staat met zijn rug tegen de wand). */
+  kopseFlap?: true;
   /** V883 (0.9.7, stap F): stuk per stuk: het stuk op C is langer dan dat op B, en heet dan "Lange wand" (`velnaam.ts`). */
   wandOmgekeerd?: true;
   naam: DeelNaam;

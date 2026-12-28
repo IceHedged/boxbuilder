@@ -724,28 +724,69 @@ export function binnenscharnier(laag: Laag, lengte: number, g: number): Uitslagd
 /** H11.2: de flap aan elk eind van het schotpapier (op de wand). */
 export const SCHOT_FLAP = 8;
 
-/** H11.2: schotpapier (lengte + 2 × 8) × (2 × hs + t): flappen van 8 op de wanden, vouw over de bovenrand. */
-export function schotpapier(laag: Laag, heel: number, breedte: number, t: number, zonder?: "begin" | "eind" | "beide"): Uitslagdeel {
+/**
+ * H11.2: schotpapier (lengte + 2 × 8) × (2 × hs + t): flappen van 8 op de wanden, vouw over de bovenrand.
+ * V1006 (0.9.7, antwoord 10 van STOP 3): tussen de twee flappen van een uiteinde zit op de bovenrand een strookje van 8 × t. Het is een
+ * uitsnede in de snijlijn: het gaat er bij het snijden al af. De buitenmaat van het vel blijft.
+ */
+export function schotpapier(laag: Laag, heel: number, breedte: number, t: number, zonder?: "begin" | "eind" | "beide", open: OpenFlappen = {}, kops = false): Uitslagdeel {
   const hs = (breedte - t) / 2;
   // V885 (0.9.7, stap F): zonder de flap aan een eind (een steun bij de opening van een lade) is het vel daar 8 korter
   const begin = zonder !== "begin" && zonder !== "beide";
   const eind = zonder !== "eind" && zonder !== "beide";
   const lengte = heel - (begin ? 0 : SCHOT_FLAP) - (eind ? 0 : SCHOT_FLAP);
-  const deel = vlakDeel(
+  const [x0, x1] = [begin ? SCHOT_FLAP : 0, eind ? lengte - SCHOT_FLAP : lengte];
+  // V1005 (antwoord 9): de helft van het vel zonder flap aan dit eind houdt op bij de vouwlijn
+  const links = (h: 0 | 1) => (begin && open.begin === h ? x0 : 0);
+  const rechts = (h: 0 | 1) => (eind && open.eind === h ? x1 : lengte);
+  const y1 = hs + t;
+  const contour: Punt[] = [
+    { x: links(0), y: 0 }, { x: rechts(0), y: 0 }, { x: rechts(0), y: hs }, { x: x1, y: hs }, { x: x1, y: y1 }, { x: rechts(1), y: y1 },
+    { x: rechts(1), y: breedte }, { x: links(1), y: breedte }, { x: links(1), y: y1 }, { x: x0, y: y1 }, { x: x0, y: hs }, { x: links(0), y: hs },
+  ].filter((q, i, l) => { const v = l[(i + l.length - 1) % l.length]!; return Math.abs(q.x - v.x) + Math.abs(q.y - v.y) > 1e-9; });
+  const staand = (x: number, eindFlap: 0 | 1 | undefined): Lijn[] =>
+    ([0, 1] as const).filter((h) => h !== eindFlap).map((h) => ({ van: { x, y: h ? y1 : 0 }, naar: { x, y: h ? breedte : hs } }));
+  const deel = normaliseer({
+    naam: "schot",
     laag,
-    "schot",
-    lengte,
-    breedte,
-    [
-      ...(begin ? [{ van: { x: SCHOT_FLAP, y: 0 }, naar: { x: SCHOT_FLAP, y: breedte } }] : []),
-      ...(eind ? [{ van: { x: lengte - SCHOT_FLAP, y: 0 }, naar: { x: lengte - SCHOT_FLAP, y: breedte } }] : []),
-      { van: { x: 0, y: hs }, naar: { x: lengte, y: hs } },
+    methode: "rechthoek",
+    contour,
+    vouwlijnen: [
+      ...(begin ? staand(x0, open.begin) : []),
+      ...(eind ? staand(x1, open.eind) : []),
+      { van: { x: x0, y: hs }, naar: { x: x1, y: hs } },
       // H11.2: de bovenrand (t breed) heeft twee ribben: een vouwlijn aan elke kant van de rand
-      { van: { x: 0, y: hs + t }, naar: { x: lengte, y: hs + t } },
+      { van: { x: x0, y: y1 }, naar: { x: x1, y: y1 } },
     ],
-    "y",
-  );
-  return zonder ? { ...deel, zonderFlap: zonder } : deel;
+    naDrogenSnijden: [],
+    flappen: [],
+    looprichting: "y",
+  });
+  return { ...deel, ...(zonder ? { zonderFlap: zonder } : {}), ...(open.begin !== undefined || open.eind !== undefined ? { openFlap: open } : {}), ...(kops ? { kopseFlap: true as const } : {}) };
+}
+
+/**
+ * V1005 (V190): een vel met één flap minder is niet gelijk aan zijn spiegelbeeld. De tekening toont de lijmkant; de vouwreeks legt een vel
+ * met de goede kant boven. Dit geeft het vel zoals het om het karton gaat. Elk ander vel blijft zoals het was.
+ */
+export function vanDeGoedeKant(u: Uitslagdeel): Uitslagdeel {
+  if (!u.openFlap) return u;
+  const { begin, eind, ...rest } = u.openFlap;
+  const p = (q: Punt): Punt => ({ x: Math.round((u.breedte - q.x) * 1e6) / 1e6 + 0, y: q.y });
+  return {
+    ...u,
+    contour: u.contour.map(p).reverse(),
+    vouwlijnen: u.vouwlijnen.map((l) => ({ van: p(l.van), naar: p(l.naar) })),
+    openFlap: { ...rest, ...(eind !== undefined ? { begin: eind } : {}), ...(begin !== undefined ? { eind: begin } : {}) },
+  };
+}
+
+/** V1005, V1007 (0.9.7, STOP 3): per eind de helft van het vel zonder flap: 0 = boven de bovenrand op het vel (y < hs), 1 = eronder. */
+export interface OpenFlappen {
+  begin?: 0 | 1;
+  eind?: 0 | 1;
+  /** Waar dat in de doos is (de stand van het vel in het beeld): deze kanten van het schot, of de bovenkant van een plaat die ligt. */
+  plaats?: readonly import("../bouwstenen/schotten").OpenKant[] | "boven";
 }
 
 /**
@@ -758,7 +799,12 @@ export function schotpapierUitstek(laag: Laag, lengte: number, breedte: number, 
   const S = u.strook;
   const ws = (S - t) / 2;
   const wu = (breedte - t) / 2;
-  const contour: Punt[] = [{ x: 0, y: 0 }, { x: lengte, y: 0 }, { x: lengte, y: S }, { x: u.tot, y: S }, { x: u.tot, y: breedte }, { x: u.van, y: breedte }, { x: u.van, y: S }, { x: 0, y: S }];
+  // V1006 (0.9.7, antwoord 10 van STOP 3): het strookje van 8 × t tussen de twee flappen van een eind is uitgesneden
+  const F = SCHOT_FLAP;
+  const contour: Punt[] = [
+    { x: 0, y: 0 }, { x: lengte, y: 0 }, { x: lengte, y: ws }, { x: lengte - F, y: ws }, { x: lengte - F, y: ws + t }, { x: lengte, y: ws + t }, { x: lengte, y: S },
+    { x: u.tot, y: S }, { x: u.tot, y: breedte }, { x: u.van, y: breedte }, { x: u.van, y: S }, { x: 0, y: S }, { x: 0, y: ws + t }, { x: F, y: ws + t }, { x: F, y: ws }, { x: 0, y: ws },
+  ];
   const langs = (y: number, x0: number, x1: number) => ({ van: { x: x0, y }, naar: { x: x1, y } });
   return normaliseer({
     naam: "schot",
@@ -766,10 +812,9 @@ export function schotpapierUitstek(laag: Laag, lengte: number, breedte: number, 
     methode: "rechthoek",
     contour,
     vouwlijnen: [
-      { van: { x: SCHOT_FLAP, y: 0 }, naar: { x: SCHOT_FLAP, y: S } },
-      { van: { x: lengte - SCHOT_FLAP, y: 0 }, naar: { x: lengte - SCHOT_FLAP, y: S } },
+      ...[F, lengte - F].flatMap((x) => [{ van: { x, y: 0 }, naar: { x, y: ws } }, { van: { x, y: ws + t }, naar: { x, y: S } }]),
       // H11.2: de rand (t breed) met een vouwlijn aan elke kant; over het uitstek ligt de rand verder van de plaat
-      langs(ws, 0, u.van), langs(ws + t, 0, u.van), langs(ws, u.tot, lengte), langs(ws + t, u.tot, lengte),
+      langs(ws, F, u.van), langs(ws + t, F, u.van), langs(ws, u.tot, lengte - F), langs(ws + t, u.tot, lengte - F),
       langs(wu, u.van, u.tot), langs(wu + t, u.van, u.tot),
     ],
     sneden: [{ van: { x: u.van, y: S }, naar: { x: u.van, y: ws } }, { van: { x: u.tot, y: S }, naar: { x: u.tot, y: ws } }],

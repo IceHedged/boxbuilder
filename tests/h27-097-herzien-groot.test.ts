@@ -79,10 +79,10 @@ describe("D4, V763 en V764 (O-097-10; H18.3, M5): het lint en de maat van de bin
     expect(m.stappen.map((s) => s.id).some((id) => id.endsWith(vlak))).toBe(false);
     expect(m.stappen.flatMap((s, i) => (s.nodig.onderdelen ?? []).filter((t) => t.sleutel === "hulp.lintSluiting").map(() => m.stappen.length - i))).toEqual([2]);
   });
-  it("de binnenstrook meet 10, zoals de zin (was 8)", () => {
-    const b = stap(model, "samen.schalenScharnier").beelden.filter((x) => x.zin.sleutel === "beeld.strookBinnenEvenwijdig");
+  it("de binnenstrook ligt 10 op elke plaat getekend; de zin zegt 8 tot 9 en het beeld 9 (V1008)", () => {
+    const b = stap(model, "samen.schalenScharnier").beelden.filter((x) => x.zin.sleutel === "beeld.strookBinnenSmal");
     expect(b).toHaveLength(2);
-    for (const x of b) expect(x.maten.map((m) => m.waarde)).toEqual([10, 10]); // V927 (stap G, G-10): op elke plaat die te zien is een maat
+    for (const x of b) expect(x.maten.map((m) => [m.waarde, m.getoond])).toEqual([[10, 9], [10, 9]]); // V927 (stap G, G-10): op elke plaat die te zien is een maat
   });
   it("antwoord 3a: het vangnet van de camera: elke strook is te zien, zonder een beeld erbij", () => {
     expect(herzien(r)).toBe(true);
