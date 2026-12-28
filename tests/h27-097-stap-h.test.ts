@@ -302,9 +302,11 @@ describe("D6 en D7 (V969 … V971)", () => {
     // (het droogteken staat bij het laatste plakwerk, niet bij het kantelen; H20.9)
     expect(["3g", "3h"].map((nr) => beeld("d6", nr).symbolen.some((x) => x.soort === "drogen"))).toEqual([true, false]);
   });
-  it("V969: 4d: wand A ervoor is laag afgesneden; het vel erachter is te zien", () => {
-    const a = beeld("d6", "4d").delen.find((d) => d.blok.code === "A")!;
-    expect(a.vol).toBeDefined();
+  // (V1007, na STOP 3: de camera van de romp kijkt sindsdien van de kant van T, niet van A)
+  it("V969: 4d: de wand ervoor is laag afgesneden (T; alleen die); het vel erachter is te zien", () => {
+    const gesneden = beeld("d6", "4d").delen.filter((d) => d.vol && /^[AT]$/.test(d.blok.code ?? ""));
+    expect(gesneden.map((d) => d.blok.code)).toEqual(["T"]);
+    const a = gesneden[0]!;
     expect(a.blok.max[1] - a.blok.min[1]).toBeLessThan(0.2 * (a.vol!.max[1] - a.vol!.min[1]));
   });
   it("V970, V981: 3h toont het papier van alle zes vellen: de top, de bodem en de vier halve wanden", () => {

@@ -3,10 +3,10 @@
 exports[`H18.2: D3 bak voorwand (BK4) > vierhoek met de schuine bovenrand; omslag o rondom; inkeping op elke hoek 1`] = `
 "<svg xmlns="http://www.w3.org/2000/svg" width="154mm" height="154.479mm" viewBox="-5 -5 154 154.479">
 <title>D3 bak voorwand</title>
-<path d="M0 0 L144 0 L144 144.479 L0 144.479 Z M0 144.479 L144 144.479 L144 0 L0 108.632 Z" fill="#d0302b" fill-opacity="0.12" fill-rule="evenodd" stroke="none"/>
+<path d="M0 0 L144 0 L144 144.479 L0 144.479 Z M0 144.479 L144 144.479 L144 30.105 L129 30.105 L110.137 25.546 L0.137 108.528 L15 116.105 L0 116.105 Z" fill="#d0302b" fill-opacity="0.12" fill-rule="evenodd" stroke="none"/>
 <path d="M15 129.479 L129 129.479 M129 129.479 L129 30.105 M129 30.105 L15 116.105 M15 116.105 L15 129.479" fill="none" stroke="#8a8a8a" stroke-width="0.25" stroke-dasharray="2 1.5"/>
-<path d="M0 144.479 L144 144.479 L144 0 L0 108.632 Z" fill="none" stroke="#1d4e89" stroke-width="0.5" stroke-linejoin="miter"/>
-<path d="M0 144.479 L13.586 130.893 M144 144.479 L130.414 130.893 M144 0 L129.892 28.315 M0 108.632 L13.21 115.213" fill="none" stroke="#1d4e89" stroke-width="0.5"/>
+<path d="M0 144.479 L144 144.479 L144 30.105 L129 30.105 L110.137 25.546 L0.137 108.528 L15 116.105 L0 116.105 Z" fill="none" stroke="#1d4e89" stroke-width="0.5" stroke-linejoin="miter"/>
+<path d="M0 144.479 L13.586 130.893 M144 144.479 L130.414 130.893" fill="none" stroke="#1d4e89" stroke-width="0.5"/>
 <text x="72" y="72.24" font-family="sans-serif" font-size="4" fill="#555555" text-anchor="middle" dominant-baseline="middle">D3 bak voorwand</text>
 </svg>
 "
