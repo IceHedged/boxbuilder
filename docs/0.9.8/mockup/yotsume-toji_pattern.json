@@ -1,0 +1,6 @@
+{"name":"yotsume-toji","title":"Yotsume-toji","designer":"traditional","status":"draft","spine":210,"grid":1,"block":8,
+ "holes":{"1":[21,15],"2":[77,15],"3":[133,15],"4":[189,15]},
+ "lines":[[1,2],[2,3],[3,4]],
+ "knot":1,"tie":[1,2],
+ "wraps":[{"hole":1,"kind":"spine"},{"hole":1,"kind":"head"},{"hole":2,"kind":"spine"},{"hole":3,"kind":"spine"},{"hole":4,"kind":"spine"},{"hole":4,"kind":"tail"}],
+ "modules":[{"name":"binding","holes":[1,2,3,4]}]}
