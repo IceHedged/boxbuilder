@@ -204,6 +204,8 @@ export interface BeeldMaat {
    * dan `toon` en staat aan het eind bij de lezer (camera.ts, `zetLoep`). Het veld gaat daarna weg.
    */
   buitenLoep?: { van: Vec3; naar: Vec3 }[];
+  /** V948 (0.9.7, stap G): deze maat blijft in de loep; ligt haar plaats achter een deel, dan neemt zij een van `buitenLoep`. Het veld gaat daarna weg. */
+  blijftHoofd?: true;
   /**
    * V916 (0.9.7, stap G; HS23): plaatsen waar deze maat ook kan staan; `zetLoep` (camera.ts) neemt de plaats waarvan het vlak
    * (`normaal`) naar de lezer kijkt en die geen deel bedekt, het dichtst bij de lezer. Het veld gaat daarna weg.
@@ -541,6 +543,8 @@ export interface Beeld {
   zonderLoep?: true;
   /** Blinde lezer 0.8.6, B-3 (bouwplan 0.8.7): punten (wereld) die ook in de loep van `loepDelen` vallen (de lijm in de plaat). */
   loepPunten?: Vec3[];
+  /** V946 (0.9.7, stap G; BC25): deze punten staan alle in de loep: haar midden ligt ertussen en zij vergroot zo nodig minder (twee inkepingen). */
+  loepHeel?: Vec3[];
   /** HS24 (bouwplan 0.8.8): de loep staat op een punt van een vlak (`loepPunten`) met ten minste deze vergroting. */
   loepMin?: number;
   /** SU2, V618 (0.9.6): de loep vergroot ten hoogste zoveel: het detail blijft in zijn omgeving te herkennen. */

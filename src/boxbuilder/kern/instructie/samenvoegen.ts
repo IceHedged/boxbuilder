@@ -471,6 +471,10 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
       delen: [...delenVan(rest, (z) => (contact.some((k) => k.gastheer.blok === z.id) ? "gastheer" : "rest")), ...delenVan(wachtend, () => "rest"), ...delenVan(begin, () => "actie")],
       maten,
     });
+    // G2-5 (0.9.7, stap G; V948): op een plaat van de open kast staat de spleet altijd in de loep en de buitenrand in het beeld zelf, op elke
+    // kaart gelijk (bij de dekselbak van O3 stonden zij andersom: de 2 werd aan de buitenrand gelezen)
+    const spleetMaat = opKast && herzien(c.r) ? (opKast.voor ? voor : achter) : undefined;
+    if (spleetMaat) for (const m of b.maten) if (m === spleetMaat) Object.assign(m, { hoofd: true, blijftHoofd: true }); else delete m.hoofd;
     if (kastPlaat) b.codeNaast = [kastPlaat];
     // HS6, V125 (bouwplan 0.8.7): de scharniersteun ligt achter de klep; haar code staat er toch (naast de plaat)
     if (klepKs) b.codeNaast = [klepKs];
@@ -499,7 +503,10 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     b.pijlen.push({ soort: "recht", van: vp, naar: plus(vp, naar), vast: "begin" });
     b.richtlijnen = richtlijnen(begin, eind, naar);
     // V915 (BT7, HS23): het deel hangt nog boven zijn plaats: de voetlijn toont waar het komt, en de maten tot de rand eindigen erop
-    if (voor || achter) b.richtlijnen.push(...voetlijn(eind));
+    // (V947, L11-2: per los stuk; één rechthoek om drie losse steunen toonde geen enkele plaats)
+    // (wat al in de bak staat, een schot of een inzet, raakt de gastheer niet en heeft er dus geen voetlijn)
+    const laag = omhulling(eind).min[1];
+    if (voor || achter) b.richtlijnen.push(...(herzien(c.r) ? losseStukken(eind).filter((x) => omhulling(x).min[1] < laag + 0.5) : [eind]).flatMap(voetlijn));
     // O-096-76 (V784): elke plank haar eigen pijl; de pijlen staan verspreid over de voorrand (geen nummer: BC40, HS28)
     if (herzien(c.r) && mallen.length && begin.length > 1) {
       const breed = Math.abs(naar[0]) > Math.abs(naar[2]) ? 2 : 0;
@@ -569,6 +576,10 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     if (klepKs && herzien(c.r)) Object.assign(cc, { kiesCamera: true, actieTerug: eind.filter((z) => !z.id.startsWith(klepKs)).map((z) => z.id) });
     if (aanslagCode) cc.codeNaast = [aanslagCode];
     if (flappen.length) cc.papier = flappen;
+    // G2-4 (0.9.7, stap G; V949): de punt van MD1 (D2) wijst naar de voorrand; die lag achter in het beeld, naast een naad die op haar leek:
+    // de camera kijkt tegen die rand aan, in dit beeld (met de maat) en in het beeld ervoor
+    const punt = maten.find((m) => m.inVolgende);
+    if (herzien(c.r) && punt) b.kijkOp = cc.kijkOp = [0, 0, punt.naam === "voor" ? 1 : -1];
     // KH5a (BC2b), H27 MR25: schotten aandrukken gebeurt binnen in de bak: een wand die de schotten bedekt (2 × 2
     // vakken), is laag afgesneden in plaats van doorzichtig, zoals bij een steun en een losse bak
     // KP4 (bouwplan 0.8.6): een klep aandrukken ook (de scharniersteun zit in de cel, tegen de wand)

@@ -860,13 +860,13 @@
     {
      "id": "9a",
      "soort": "omdraaien",
-     "zin": "Draai het deksel om.",
+     "zin": "Draai de doos om.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "actie": ["MK", "trekker.MK.onder", "trekker.MK.rand", "trekker.MK.boven", "MK-B1.buiten:MK"],
-      "rest": ["A", "B1", "C1", "B2", "C2", "MK-B1.buiten:B1"]
+      "actie": ["MK", "trekker.MK.onder", "trekker.MK.rand", "trekker.MK.boven", "MK-B1.buiten:MK", "A", "B1", "C1", "B2", "C2"],
+      "rest": ["MK-B1.buiten:B1"]
      }
     },
     {
@@ -897,13 +897,13 @@
     {
      "id": "9d",
      "soort": "omdraaien",
-     "zin": "Draai het deksel terug.",
+     "zin": "Draai de doos terug.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "actie": ["MK", "trekker.MK.onder", "trekker.MK.rand", "trekker.MK.boven", "MK-B1.buiten:MK"],
-      "rest": ["A", "B1", "C1", "B2", "C2", "MK-B1.buiten:B1"]
+      "actie": ["MK", "trekker.MK.onder", "trekker.MK.rand", "trekker.MK.boven", "MK-B1.buiten:MK", "A", "B1", "C1", "B2", "C2"],
+      "rest": ["MK-B1.buiten:B1"]
      }
     }
    ]
@@ -1440,7 +1440,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "89ac6deb0616ba61",
+  "hash": "157c6b2c7e3a5493",
   "stappen": 17,
   "beelden": 65,
   "fouten": []

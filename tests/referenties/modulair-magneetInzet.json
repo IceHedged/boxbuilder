@@ -433,7 +433,7 @@
     {
      "id": "3a",
      "soort": "controleren",
-     "zin": "Teken op B2 en K4 inkepingen af: 57 uit het midden, 11 en 10,5 hoog.",
+     "zin": "Teken inkepingen op B2 en K4: hart 57 uit het midden, 11 en 10,5 hoog.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1139,7 +1139,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "dcfc296ee2dd9554",
+  "hash": "afad2e40fd687fa2",
   "stappen": 12,
   "beelden": 57,
   "fouten": []

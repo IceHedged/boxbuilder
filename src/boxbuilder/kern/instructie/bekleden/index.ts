@@ -201,7 +201,7 @@ function ringWandBij(y: Geplaatst, karton: Blok3D[]): Blok3D | undefined {
 }
 
 /** G-13 (V929): de zinnen die zeggen tegen welke plaat het papier komt (met haar code, of "de wand"). */
-const PLAAT_ZINNEN = /^beeld\.(velOmHoek|omslagOp|strookWand(N|Gelijk)?|binnenWand|binnenTegen(Ander)?|bandOmHoek(Ander)?)$/;
+const PLAAT_ZINNEN = /^beeld\.(velOmHoek|omslagOp|strookWand(N|Gelijk)?|binnenWand|omslagBuitenWand|binnenTegen(Ander)?|bandOmHoek(Ander)?)$/;
 
 /** BR7e: een paneel helemaal onder of boven de baan (y) van het basispaneel. */
 function buitenBaan(p: Paneel, basis: Paneel | undefined): boolean {
@@ -1292,16 +1292,17 @@ export function bekleden(c: ReceptContext): Beeld[] {
       };
       return M;
     };
-    const los = herzien(c.r) ? standK(-1, steil) : standK(-1);
+    // BR6b (plan 0.8.1, P7, O2): een strook binnenlinnen, een kraag en het binnenvel van een kast hebben geen opening:
+    // de zin noemt de plaats van het vel, niet "de opening"
+    const zonderOpening = v.type === "binnenlinnen" || v.type === "kraag" || v.type === "kast-binnen";
+    // (V944: zonder opening blijft het vel op 70°: op 8° lag de omslag van de kraag vrijwel tegen het vel)
+    const los = herzien(c.r) && !zonderOpening ? standK(-1, steil) : standK(-1);
     const binnenStand = (k: number) => standK(k);
     // b. het skelet op het vel (liggend) of het vel tegen de eerste wand (staand)
     if (soort === "binnen") {
       // BR6: het vel losjes voorgevouwen boven de opening; de voorste wanden worden geest (camera.ts, KH5)
       const h = omhulling(kartonD);
       const til = h.max[1] - h.min[1] + 12;
-      // BR6b (plan 0.8.1, P7, O2): een strook binnenlinnen, een kraag en het binnenvel van een kast hebben geen opening:
-      // de zin noemt de plaats van het vel, niet "de opening"
-      const zonderOpening = v.type === "binnenlinnen" || v.type === "kraag" || v.type === "kast-binnen";
       // G-14, BR6b (V930): is het vel in het beeld plat, dan zegt de zin niets over voorvouwen: zij noemt de plaat waar het vel op of
       // tegen komt; het vouwen staat in de volgende beelden
       const losP = g0.map((y) => y.paneel.punten.map((p) => matPunt(los(y), lokaal(p))));
@@ -1539,6 +1540,11 @@ export function bekleden(c: ReceptContext): Beeld[] {
         // (slot van stap G, blinde lezer G-26: twee wanden met dezelfde code: de zin noemt de andere, niet "de lange zijden")
         if (bandMetLade && gelijk(zinR)) zinR = { ...zinR, sleutel: "beeld.bandOmHoekAnder" };
       }
+      // G2-2, H16.3 (0.9.7, stap G; V943): de omslag van het kraagvel gaat over de rand naar buiten: de zin noemt die kant en de wand
+      if (herzien(c.r) && v.type === "kraag" && zinR.sleutel === "beeld.binnenWand" && hoofdRol === "omslag") {
+        const op = wandBij(hier[0]!, kartonD)?.code;
+        if (op) zinR = zin("beeld.omslagBuitenWand", { code, plaat: op }, { rol: rolSleutel(hoofdRol) });
+      }
       const hoogte = (y: Geplaatst) => midden(y.paneel.punten.map((p) => matPunt(y.gevouwen, lokaal(p))))[1];
       // V717 (0.9.7, stap C1; O-096-53, F-2, V673; H2, B7, GP3): de strook om een bak of lade die als kruis vouwt, begint op
       // een wand. Wat onder de bodem gaat, is een omslag (de zin zei "Vouw de korte wand omhoog"); wat om een staande hoek
@@ -1694,7 +1700,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
         const klep = c.alle.find((z) => z.id === v.extra!.klep!.blok);
         if (stuk && klep) klepPijl = { stuk, klep };
       }
-      if (b.zin.sleutel === "beeld.binnenWand") b.plaatVanVel = [...(b.plaatVanVel ?? []), ...(herzien(c.r) ? naastePlaat(g0[0]!, kartonE) : [])];
+      if (b.zin.sleutel === "beeld.binnenWand" || b.zin.sleutel === "beeld.omslagBuitenWand") b.plaatVanVel = [...(b.plaatVanVel ?? []), ...(herzien(c.r) ? naastePlaat(g0[0]!, kartonE) : [])];
       if (soort !== "binnen" && c.stap.onderdeel === "bak" && (c.r.lades ?? []).some((l) => l.vrijVanDeksel || l.naBak)) b.kiesZicht = true;
       // (V675: de omslag ligt in de opening; de camera kijkt de opening in)
       if (omRand) Object.assign(b, { kiesZicht: true, buitenGroep: true });

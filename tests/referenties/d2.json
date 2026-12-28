@@ -1643,7 +1643,7 @@
      "soort": "plaatsen",
      "zin": "Zet MD1 op de romp, 2 mm van de voorrand.",
      "camera": {
-      "kijk": "boven-achter-rechts",
+      "kijk": "boven-voor-rechts",
       "omgedraaid": true
      },
      "delen": {
@@ -1655,9 +1655,9 @@
     {
      "id": "13d",
      "soort": "aandrukken",
-     "zin": "Druk MD1 aan en meet na: 2 mm. Laat drogen onder een gewicht.",
+     "zin": "Druk MD1 aan; meet na: 2 mm van de voorrand. Laat drogen onder een gewicht.",
      "camera": {
-      "kijk": "boven-achter-rechts",
+      "kijk": "boven-voor-rechts",
       "omgedraaid": true
      },
      "delen": {
@@ -1694,7 +1694,7 @@
      "soort": "plaatsen",
      "zin": "Zet MD2 op de romp, 2 mm van de voorrand.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "gastheer": ["Z1", "Z2", "R", "P4", "DZL", "DZR"],
@@ -1705,9 +1705,9 @@
     {
      "id": "13h",
      "soort": "aandrukken",
-     "zin": "Druk MD2 aan en meet na: 2 mm. Laat drogen onder een gewicht.",
+     "zin": "Druk MD2 aan; meet na: 2 mm van de voorrand. Laat drogen onder een gewicht.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "rest": ["Z1", "Z2", "R", "P1", "P2", "P3", "P4", "DZL", "DVL", "DZR", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2", "MD1"],
@@ -2064,7 +2064,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "d69fd52a9f8cf078",
+  "hash": "9d65a09a04b03c8f",
   "stappen": 19,
   "beelden": 107,
   "fouten": []

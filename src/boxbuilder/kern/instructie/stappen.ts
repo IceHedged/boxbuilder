@@ -448,10 +448,17 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
     const lusElders = stap.soort === "sluiting" && !!r.sluiting && !!eigenDeel && (!!r.modulair?.ladetoren || !eigenDeel.blokken.includes(r.sluiting.lusOp)); // (V600: de naad van de ladetoren)
     if (opties.geheel !== false && !lusElders) {
       const stand = stap.soort === "bekleed" ? klepStand(r, vlakken.find((x) => x.id === stap.vlak)) : undefined;
+      const eigenKarton = new Set(beelden.flatMap((b) => b.delen.map((d) => d.blok.id)));
       beelden = metWatVastzit(beelden, { stap, r, alle, onderdelen, samen, vastePlaat, ...(stand ? { stand } : {}) });
       // O-096-79 (V903): wat aan het gekantelde deel vastzit (de rompen naast het middendeel van de ladetoren), kantelt mee: het
       // teken en de pijl gelden voor het geheel
       if (herzien(r)) for (const b of beelden) if (b.kantel && stap.aanzicht.kantel && b.delen.some((d) => d.rol !== "actie")) kantelGeheel(b, stap.aanzicht.kantel);
+      // G2-1 (0.9.7, stap G; V942): bij 180° ook: het deksel van D3 en klep MK van D7 zitten met linnen aan de doos vast, dus de hele doos gaat om
+      // (alleen wat hier erbij kwam, omdat het vastzit; een los deel dat op de tafel wacht, draait niet mee)
+      if (herzien(r)) for (const b of beelden) {
+        const erbij = b.delen.filter((d) => d.blok.materiaal === "karton" && !eigenKarton.has(d.blok.id));
+        if (erbij.length && ["beeld.omdraaien", "beeld.draaiTerug"].includes(b.zin.sleutel)) draaiGeheel(b, erbij.map((d) => d.blok.id), !!eigenDeel && AAN_DE_DOOS.includes(eigenDeel.soort));
+      }
     }
     // O-097-10 (0.9.7, stap C2; V748): vanaf het binnenpapier van de klep ligt het gelijmde eind van de trekker eronder
     if (trekkerOnder && stap.fase === 6 && vlakken.find((x) => x.id === stap.vlak)?.blokken.some((z) => z.id === trekkerOnder.volgt)) trekkerBedekt = true;
@@ -611,6 +618,20 @@ function kantelGeheel(b: Beeld, open: Vec3): void {
   const rechtop = !!b.kantel!.rechtop;
   b.kantel = kantelTeken(h, open, rechtop);
   b.pijlen = [{ ...kantelPijl(h, rechtop ? [-open[0], 0, -open[2]] : open), hoekBuiten: true }];
+}
+
+/** V942: de soorten onderdelen die aan een scharnier aan de doos zitten: draait zo'n deel om, dan heet het geheel "de doos". */
+const AAN_DE_DOOS: readonly string[] = ["deksel", "dekselbak", "klep", "deur"];
+
+/** V942 (G2-1, zoals V903): wat aan het omgedraaide deel vastzit, draait mee; de boog gaat over het geheel. */
+function draaiGeheel(b: Beeld, erbij: string[], doos: boolean): void {
+  for (const d of b.delen) if (erbij.includes(d.blok.id)) d.rol = "actie";
+  const h = omhulling(b.delen.filter((d) => d.rol === "actie").map((d) => d.vol ?? d.blok));
+  const m = (h.min[1] + h.max[1]) / 2;
+  b.pijlen = b.pijlen.map((p) => (p.soort === "draai" ? { ...p, van: [h.min[0], m, h.max[2] + 5], naar: [h.max[0], m, h.max[2] + 5] } : p));
+  if (!doos) return;
+  b.zin = { ...b.zin, sleutels: { ...b.zin.sleutels, actie: "lid.doos" } };
+  b.noemt = ["lid.doos"];
 }
 
 /** G-32 (V939): de zinnen van een plaat die los op de tafel komt; daar is niets gelijmd. */

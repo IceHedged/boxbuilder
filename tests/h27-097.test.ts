@@ -59,9 +59,9 @@ const EERSTE_E = 864;
 const LAATSTE_E = 879;
 /** V667–V882 hebben het antwoord van STOP 2 ("Alles a"); V883 en verder volgen eruit (stap F) en wachten op STOP 3. */
 const LAATSTE_STOP2 = 882;
-/** V883–V912: stap F; V913–V941: stap G (het herstel na de blinde lezing g1). */
+/** V883–V912: stap F; V913–V949: stap G (het herstel na de blinde lezingen g1 en g2). */
 const LAATSTE_F = 912;
-const LAATSTE_G = 941;
+const LAATSTE_G = 949;
 
 // de 19 oude kaarten: KAARTEN buiten de groep Modulair en zonder de Magneetdoos (27.33, "Namen")
 const OUD = KAARTEN.filter((k) => k.template !== "modulair" && k.template !== "magneetdoos");

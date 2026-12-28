@@ -118,7 +118,7 @@ describe("D2, V766 tot V768 en V758 (HM1, HM2a, BC2b, BC23)", () => {
   const { m } = model("d2@standaard");
   it("V766: voor de onderste middendriehoek gaat de romp om, en daarna terug", () => {
     const s = m.stappen.find((x) => x.beelden.some((b) => b.groep === "samen.middenOpRomp" || /MD1/.test(JSON.stringify(b.zin))) && x.beelden.some((b) => b.soort === "omdraaien"))!;
-    expect(s.beelden.map((b) => b.zin.sleutel)).toEqual(["beeld.omdraaien", "beeld.lijmOp", "beeld.plaatsVoor", "beeld.aandrukkenMeet", "beeld.draaiTerug", "beeld.lijmOp", "beeld.plaatsVoor", "beeld.aandrukkenMeet"]);
+    expect(s.beelden.map((b) => b.zin.sleutel)).toEqual(["beeld.omdraaien", "beeld.lijmOp", "beeld.plaatsVoor", "beeld.aandrukkenMeetVoor", "beeld.draaiTerug", "beeld.lijmOp", "beeld.plaatsVoor", "beeld.aandrukkenMeetVoor"]);
     expect(s.beelden.map((b) => !!b.omgedraaid)).toEqual([false, true, true, true, false, false, false, false]);
     expect(zichtFouten(m, s)).toEqual([]);
     // elk stuk komt van boven op zijn plaats

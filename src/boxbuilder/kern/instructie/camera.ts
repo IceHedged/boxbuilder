@@ -981,7 +981,8 @@ export function pasCameraToe(m: Beeldmodel): void {
       nxt.maten.push(...mee);
       b.maten = b.maten.filter((x) => !vrij.includes(x));
       const getal = (n: number) => String(Math.round(n * 10) / 10).replace(".", ",");
-      nxt.zin = { ...nxt.zin, sleutel: "beeld.aandrukkenMeet", waarden: { ...nxt.zin.waarden, maten: [...new Set(mee.map((x) => getal(x.waarde) + " mm"))].join(", ") } };
+      // (G2-4, V949: de punt van een driehoek: de zin noemt ook de rand)
+      nxt.zin = { ...nxt.zin, sleutel: mee.every((x) => x.naam === "voor") && vrij.every((x) => x.inVolgende) ? "beeld.aandrukkenMeetVoor" : "beeld.aandrukkenMeet", waarden: { ...nxt.zin.waarden, maten: [...new Set(mee.map((x) => getal(x.waarde) + " mm"))].join(", ") } };
       if (!nxt.symbolen.some((x) => x.soort === "meetNa")) nxt.symbolen.push({ soort: "meetNa" });
     });
   }
@@ -1128,9 +1129,9 @@ export function zetLoep(b: Beeld): void {
   // is op papier korter dan 8 mm: zij krijgt `toon`, aan het eind dat het dichtst bij de lezer ligt
   const s = b.schaal ?? 1;
   b.maten = b.maten.map((x) => {
-    if (!x.buitenLoep && !x.inVolgende) return x;
-    const { buitenLoep = [], inVolgende: _i, ...maat } = x;
-    void _i;
+    if (!x.buitenLoep && !x.inVolgende && !x.blijftHoofd) return x;
+    const { buitenLoep = [], inVolgende: _i, blijftHoofd: _h, ...maat } = x;
+    void _i, _h;
     const l = b.loep;
     if (!l || !buitenLoep.length || x.waarde * s >= 8 || [x.van, x.naar].every((p) => Math.hypot(p[0] - l.midden[0], p[1] - l.midden[1], p[2] - l.midden[2]) <= l.straal * 1.05)) return maat;
     return { ...maat, ...[...buitenLoep].sort((p, q) => diep(q.van) - diep(p.van))[0]!, toon: true };
@@ -1138,6 +1139,7 @@ export function zetLoep(b: Beeld): void {
 }
 
 function bepaalLoep(b: Beeld): void {
+  const diep = (p: Vec3) => { const q = matPunt(KIJK_MAT[b.camera], p); return q[0] + q[1] + q[2]; };
   const s = b.schaal ?? 1;
   // V637 (1) (0.9.6, stap G, tweede lezing van de blinde lezer, G-10): dit beeld wil geen loep (het bord van een etiketvak
   // dat voor de wand hangt: de loep toonde het bord groter, zonder maat, en bedekte de hoek waar de maat begint)
@@ -1167,7 +1169,10 @@ function bepaalLoep(b: Beeld): void {
   // SH3f (plan 0.8.1, P7, blinde lezer): ligt de hoofdmaat achter een deel (de aanslag "voor" achter de bak die boven
   // zijn plaats hangt), dan staat de loep op een andere kleine maat die wel te zien is; die wordt de hoofdmaat
   if (hoofd && maatBedekt(b, hoofd)) {
-    const ander = b.maten.find((x) => x !== hoofd && x.waarde > 0 && !x.tegen && x.waarde * s < 8 && !maatBedekt(b, x));
+    // G2-5 (V948): de spleet van de kast blijft in de loep, bij het eind van het deel waar de lezer haar ziet
+    const vrij = hoofd.blijftHoofd ? [...(hoofd.buitenLoep ?? [])].filter((e) => !maatBedekt(b, { ...hoofd!, ...e })).sort((p, q) => diep(q.van) - diep(p.van))[0] : undefined;
+    if (vrij) Object.assign(hoofd, vrij);
+    const ander = vrij ? undefined : b.maten.find((x) => x !== hoofd && x.waarde > 0 && !x.tegen && x.waarde * s < 8 && !maatBedekt(b, x));
     if (ander) {
       delete hoofd.hoofd;
       ander.hoofd = true;
@@ -1279,6 +1284,16 @@ function bepaalLoep(b: Beeld): void {
   const nodig = Math.ceil(8 / Math.max(klein * s, 1e-6) - 1e-9);
   const past = lang > 0 ? Math.floor(LOEP_RUIMTE / (lang * s) + 1e-9) : LOEP_MAX;
   let vergroting = Math.max(2, Math.min(nodig, past, grens, b.loepMax ?? LOEP_MAX), b.loepMin ?? 0);
+  // G2-3 (V946): de punten die alle in de loep horen (de inkeping van de voorwand en die van de klep; de laatste viel half buiten de cirkel)
+  if (b.loepHeel?.length) {
+    const pts = b.loepHeel.map((p) => ({ q: projecteer(matPunt(KIJK_MAT[b.camera], p)) }));
+    const m = [0, 1, 2].map((i) => (Math.min(...b.loepHeel!.map((p) => p[i]!)) + Math.max(...b.loepHeel!.map((p) => p[i]!))) / 2) as Vec3;
+    const c = projecteer(matPunt(KIJK_MAT[b.camera], m));
+    const ver = Math.max(...pts.map(({ q }) => Math.hypot(q.x - c.x, q.y - c.y)));
+    // (liggen de punten te ver uit elkaar voor 3 keer, dan blijft de loep zoals zij was)
+    const heel = Math.floor(LOEP_STRAAL / (ver * s) + 1e-9);
+    if (heel >= 3) [midden, vergroting] = [m, Math.min(vergroting, heel)];
+  }
   // V637 (2): het beeld wijst zelf het midden van de loep aan (de snede van een lusje). BC25 gaat voor: toont de loep
   // daar geen actiedeel (2 mm op papier in de loep; een kleine tekening op een grote schaal), dan schuift het midden in
   // acht stappen terug naar het gewone midden, tot het actiedeel in de loep staat

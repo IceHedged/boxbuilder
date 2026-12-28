@@ -590,7 +590,7 @@
     {
      "id": "4e",
      "soort": "lijmen",
-     "zin": "Lijm strook SZ L–C L buiten om: 10 mm op SZ L en op A.",
+     "zin": "Lijm strook SZ L–C L buiten: 10 mm op SZ L en onder de doos.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -615,7 +615,7 @@
     {
      "id": "4g",
      "soort": "lijmen",
-     "zin": "Lijm strook SZ R–C R buiten om: 10 mm op SZ R en op A.",
+     "zin": "Lijm strook SZ R–C R buiten: 10 mm op SZ R en onder de doos.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1061,7 +1061,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "e8e4a2439376b0ff",
+  "hash": "d17e653ee26b43db",
   "stappen": 9,
   "beelden": 49,
   "fouten": []

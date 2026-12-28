@@ -292,7 +292,9 @@ function evenwijdigeStrook(s: LinnenScharnier, blokken: Blok3D[], strookIds: Set
   const b = uit.voeg({
     soort: "lijmen",
     // de plaat waar de tweede helft op ligt (binnen: de wand van de bak; buiten: de bodem of de achterwand)
-    zin: zin(s.zijde === "binnen" ? "beeld.strookBinnenEvenwijdig" : "beeld.strookBuitenEvenwijdig", { code: naam, a: naamVan(s.platen[0]), b: naamVan(opPlaat(B, rest, s.platen[0]) ?? s.platen[1]), maat: S }),
+    // L11-3 (0.9.7, stap G; V945): ligt de tweede helft onder de doos (D4), dan ligt zij deels op de bodem en deels op de rand van een wand
+    // ernaast (8 + 2): de zin noemt "onder de doos", niet één plaat
+    zin: zin(s.zijde === "binnen" ? "beeld.strookBinnenEvenwijdig" : teZien(nAchter) ? "beeld.strookBuitenEvenwijdig" : "beeld.strookBuitenOnder", { code: naam, a: naamVan(s.platen[0]), b: naamVan(opPlaat(B, rest, s.platen[0]) ?? s.platen[1]), maat: S }),
     noemt: [s.platen[0], s.platen[1], "rol.strook"],
     delen: [...delenVan(rest, (x) => (x.id === s.platen[0] || x.id === s.platen[1] ? "gastheer" : "rest")), ...delenVan(boven, () => "actie")].map(metLinnen),
     symbolen: [{ soort: "lijm" }],

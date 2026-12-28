@@ -351,14 +351,14 @@ describe("SH3g (plan 0.8.1, P7): de aanslagmaat staat in het beeld waar zij te z
       }
       expect(beelden.some((b) => b.zin.sleutel === "beeld.inzetAchter"), id).toBe(false);
       // (V916: alleen de middendriehoeken van d2 hebben hun maat van 2 mm in het beeld van het aandrukken)
-      expect(beelden.filter((b) => b.zin.sleutel === "beeld.aandrukkenMeet").map((b) => b.zin.waarden!.actie), id).toEqual(id === "d2-klein" ? ["MD1", "MD2"] : []);
+      expect(beelden.filter((b) => b.zin.sleutel === "beeld.aandrukkenMeetVoor").map((b) => b.zin.waarden!.actie), id).toEqual(id === "d2-klein" ? ["MD1", "MD2"] : []);
       expect(beelden.flatMap((b) => b.maten).some((x) => x.naam === "voor" && x.waarde > 5), id).toBe(false);
     }
   });
   it("een beeld aandrukken zonder verplaatste maat houdt zijn zin", () => {
     const o = nieuwOntwerpVan("o2", "nl", undefined, "o2");
     const beelden = maakBeeldmodel(o, berekenTemplate(o)).model.stappen.flatMap((s) => s.beelden);
-    expect(beelden.some((b) => b.zin.sleutel === "beeld.aandrukkenMeet")).toBe(false);
+    expect(beelden.some((b) => b.zin.sleutel.startsWith("beeld.aandrukkenMeet"))).toBe(false);
     expect(beelden.some((b) => b.zin.sleutel === "beeld.aandrukken")).toBe(true);
   });
 });

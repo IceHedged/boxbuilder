@@ -25,6 +25,8 @@ export const ZICHT = 0.05;
 export const AFSTAND_LIJM = 15;
 /** De stip op een pool: 3 mm doorsnee. */
 const STIP = 3;
+/** V946: zover steekt een hartlijn buiten de inkeping uit. */
+const HART_UIT = 3;
 /** N38 (kleur = materiaal), BC13 (ΔE ≥ 12 van karton): de magneet staalgrijs, het staalplaatje donkerder, de stip donker. */
 // MF3 (0.9.0): de strook magneetfolie donker (zwartbruin, zoals de folie zelf); het merk erop licht
 const KLEUR = { magneet: "#8d99a6", staal: "#66727f", stip: "#1c1c1c", inkeping: "#9a917f", folie: "#4a4541", merk: "#ffe066" } as const;
@@ -164,6 +166,9 @@ export function magneetStap(c: ReceptContext): Beeld[] {
   // (dezelfde afstand uit het midden, MG9)
   const xk = (klepPlat.min[0] + klepPlat.max[0]) / 2;
   const middenlijnen: Richtlijn[] = uitMidden.some((w) => w > 0) ? [{ van: [xm, rand.min[1], voor], naar: [xm, rand.max[1], voor] }, { van: [xk, klepPlat.max[1], klepPlat.min[2]], naar: [xk, klepPlat.max[1], klepPlat.max[2]] }] : [];
+  // G2-3, HS23 (0.9.7, stap G; V946; zoals V923): een kort hartkruis (streep-punt) door elke inkeping: de maten lopen tot haar hart
+  const kruis = (p: Vec3, v: Vec3, l: number, br: number): Richtlijn[] => [{ van: plus(p, [-l / 2 - HART_UIT, 0, 0]), naar: plus(p, [l / 2 + HART_UIT, 0, 0]) }, { van: plus(p, maal(v, -br / 2 - HART_UIT)), naar: plus(p, maal(v, br / 2 + HART_UIT)) }];
+  if (herzien(c.r)) middenlijnen.push(...opWand.flatMap((p) => kruis(p, op, ink.l, ink.b)), ...opKlep.flatMap((p) => kruis(p, n, inkKlep.l, inkKlep.b)));
   const hoogWand: number[] = [];
   opWand.forEach((p) => {
     const w = r1(p[1] - rand.min[1]);
@@ -180,7 +185,14 @@ export function magneetStap(c: ReceptContext): Beeld[] {
   });
   // SH3b, V925 (0.9.7, stap G, blinde lezer G-12): de grootte van de inkeping (MG5) staat al bij het aftekenen, in de loep; de zin noemt
   // de inkeping, en die van het snijden haar maat
-  if (herzien(c.r)) maten.push(...inkepingMaten(opWand[0]!, ink, voor).map((x) => ({ ...x, naam: "inkeping" })));
+  // (V946: staan beide inkepingen in de loep en zijn zij gelijk, dan staat de breedte op die van de klep: twee getallen naast één vierkant
+  // bedekten het)
+  if (herzien(c.r)) {
+    const [l, b] = inkepingMaten(opWand[0]!, ink, voor).map((x) => ({ ...x, naam: "inkeping" }));
+    const k = opKlep[0]!;
+    const bijElkaar = hoogKlep[0]! <= 2 * inkKlep.b && inkKlep.l === ink.l && inkKlep.b === ink.b;
+    maten.push(l!, ...(b ? [bijElkaar ? { ...b, van: plus(k, [-ink.l / 2, 0, -ink.b / 2]), naar: plus(k, [-ink.l / 2, 0, ink.b / 2]), opzij: [-1, 0, 0] as Vec3 } : b] : []));
+  }
   const naast = uitMidden.filter((w) => w > 0);
   const hoogte = { yw: hoogWand.map(g).join(", "), yk: hoogKlep.map(g).join(", ") };
   const enkel = hoogWand.length === 1 && hoogKlep.length === 1;
@@ -194,6 +206,11 @@ export function magneetStap(c: ReceptContext): Beeld[] {
   a.richtlijnen = lijnen;
   a.maten = maten;
   if (middenlijnen.length) a.middenlijnen = middenlijnen;
+  // V946: de eerste inkeping van de voorwand en die van de klep ertegenover staan heel in de loep, met de rand waar hun hoogte begint
+  if (herzien(c.r)) {
+    const bij = [...opKlep].sort((p, q) => Math.abs(p[0] - opWand[0]![0]) - Math.abs(q[0] - opWand[0]![0]))[0]!;
+    a.loepHeel = [...omtrek(opWand[0]!, [1, 0, 0], op, ink.l, ink.b, !!ink.rond), ...omtrek(bij, [1, 0, 0], n, inkKlep.l, inkKlep.b, !!inkKlep.rond)].map((r) => r.van);
+  }
 
   // b. de omtrek insnijden en de lagen wegpellen tot de diepte van de magneet (MG5)
   const maat = { l: g(ink.l), b: g(ink.b), d: g(ink.diepte), ls: g(inkKlep.l), bs: g(inkKlep.b) };

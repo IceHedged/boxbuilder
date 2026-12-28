@@ -699,7 +699,7 @@
     {
      "id": "8g",
      "soort": "aandrukken",
-     "zin": "Druk de omslag van vel P3, P4 aan tegen de wand.",
+     "zin": "Druk de omslag van vel P3, P4 buiten aan tegen wand D.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -756,7 +756,7 @@
     {
      "id": "8l",
      "soort": "aandrukken",
-     "zin": "Druk de omslag van vel P5, P6 aan tegen de wand.",
+     "zin": "Druk de omslag van vel P5, P6 buiten aan tegen wand E.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1129,7 +1129,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "aed1777f9e623ec1",
+  "hash": "12773818f3836c32",
   "stappen": 14,
   "beelden": 61,
   "fouten": []

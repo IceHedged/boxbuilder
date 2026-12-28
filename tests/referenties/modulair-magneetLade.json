@@ -619,7 +619,7 @@
     {
      "id": "3a",
      "soort": "controleren",
-     "zin": "Teken op WB1 en K4 inkepingen af: 57 uit het midden, 10,5 en 39,5 hoog.",
+     "zin": "Teken inkepingen op WB1 en K4: hart 57 uit het midden, 10,5 en 39,5 hoog.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1802,7 +1802,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "c095a450a7b29746",
+  "hash": "4f1d65198b54deff",
   "stappen": 21,
   "beelden": 91,
   "fouten": []

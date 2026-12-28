@@ -1,12 +1,17 @@
 // Ronde 0.9.7 "omzetten en herzien", stap G (MT57): het herstel na de blinde lezing g1 (docs/0.9.7/blind-g1-punten.json), pakket GB:
 // de sluiting (G-4, G-7, G-8), het lusje van een lade (G-6, G-8), de magneten (G-2, G-12), de strook op twee haakse platen (G-10),
 // het binnenvel van de kast (G-12, G-25) en kleine dingen die werden afgedekt (G-28).
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { type Vec3 } from "../src/boxbuilder/kern/ruimte";
 import { vlakkenVan } from "../src/boxbuilder/kern/zicht";
 import { teksten } from "../src/boxbuilder/pdf/handleiding";
 import { zinTekst } from "../src/boxbuilder/teken/stapblad";
 import { band, lipje, beeld, beelden, blok, inLoep, maak, mid, naarLezer, svg, ver } from "./helpers/g1-details";
+
+// W1: de modellen worden één keer gemaakt, buiten de tests (de eerste test per kaart bouwde haar model: tot 1,1 s)
+beforeAll(() => {
+  for (const id of ["magneetdoos", "modulair-magneetLade", "chitsu-A", "chitsu-B", "chitsu-C", "o4", "modulair-magneetPen", "bakkentoren", "omgezet-bakkentoren", "o5", "d2", "modulair-ladedoos", "o3", "d6", "veelhoek", "d4", "o3a"]) maak(id);
+}, 60000);
 
 describe("V920 (G-2, MG11, HT2 b): de tweede magneet ligt met de stip onder", () => {
   it.each(["magneetdoos", "modulair-magneetLade"])("%s", (id) => {
@@ -117,18 +122,18 @@ describe("V926 (G-25, BB9): een wrijfpijl in elke spleet", () => {
 
 describe("V927 (G-10, BB15, KH3): een strook op twee haakse platen", () => {
   it.each(["d2", "d4"])("%s: alleen een maat op een plaat die te zien is; de zin noemt beide platen", (id) => {
-    const lijst = [...beelden(id, "beeld.strookBinnenEvenwijdig"), ...beelden(id, "beeld.strookBuitenEvenwijdig")];
+    const lijst = [...beelden(id, "beeld.strookBinnenEvenwijdig"), ...beelden(id, "beeld.strookBuitenEvenwijdig"), ...beelden(id, "beeld.strookBuitenOnder")];
     expect(lijst.length).toBe(4);
     for (const b of lijst) {
       const vlakken = b.lijm.map((l) => vlakkenVan(blok(b, l.blok)).find((v) => v.index === l.index)!.normaal);
       const zicht = vlakken.filter((n) => naarLezer(b, n)).length;
       expect(b.maten.map((m) => m.waarde)).toEqual(Array.from({ length: Math.min(2, zicht) }, () => 10));
       for (const m of b.maten) expect(ver(m.van, m.naar)).toBeCloseTo(10, 1);
-      const buiten = b.zin.sleutel === "beeld.strookBuitenEvenwijdig";
+      const buiten = b.zin.sleutel !== "beeld.strookBinnenEvenwijdig";
       // binnen en buiten bij D2: beide platen te zien; buiten bij D4 ligt de tweede plaat onder
       expect(b.maten.length).toBe(id === "d4" && buiten ? 1 : 2);
     }
-    expect(zinTekst(teksten("nl"), beeld(id, "beeld.strookBuitenEvenwijdig").zin)).toBe(id === "d2" ? "Lijm strook DZ L–Z L buiten om: 10 mm op DZ L en op R." : "Lijm strook SZ L–C L buiten om: 10 mm op SZ L en op A.");
+    expect(zinTekst(teksten("nl"), beeld(id, id === "d2" ? "beeld.strookBuitenEvenwijdig" : "beeld.strookBuitenOnder").zin)).toBe(id === "d2" ? "Lijm strook DZ L–Z L buiten om: 10 mm op DZ L en op R." : "Lijm strook SZ L–C L buiten: 10 mm op SZ L en onder de doos.");
   });
 });
 

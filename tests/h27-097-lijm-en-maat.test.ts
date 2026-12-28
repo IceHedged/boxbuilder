@@ -147,7 +147,7 @@ describe("V916 (G-11): een maat eindigt op een lijn die er staat", () => {
   });
   it("d2: de maat van MD1 en MD2 staat waar de driehoek op zijn plaats ligt, aan haar punt op de bovenkant", () => {
     expect(met("d2", "beeld.plaatsVoor").map((b) => b.maten.length)).toEqual([0, 0]);
-    const na = met("d2", "beeld.aandrukkenMeet");
+    const na = met("d2", "beeld.aandrukkenMeetVoor");
     expect(na).toHaveLength(2);
     for (const b of na) {
       const h = omhulling(actie(b));
