@@ -241,7 +241,7 @@ describe("H11.2, SC6: de flappen van het schotpapier staan haaks, na de vouw ove
     const sleutels = s.beelden.map((b) => b.zin.sleutel).filter((k) => k === "beeld.vouwOverRand" || k === "beeld.schotFlappen");
     expect(sleutels).toEqual(["beeld.vouwOverRand", "beeld.schotFlappen", "beeld.vouwOverRand", "beeld.schotFlappen"]);
     expect(s.beelden.some((b) => b.zin.sleutel === "beeld.vouwBinnen")).toBe(false);
-    expect(zinTekst(tk, s.beelden.find((b) => b.zin.sleutel === "beeld.schotFlappen")!.zin)).toMatch(/^Knip de flappen \(8 mm\) los\. Vouw ze haaks uit: opzij en omhoog/);
+    expect(zinTekst(tk, s.beelden.find((b) => b.zin.sleutel === "beeld.schotFlappen")!.zin)).toMatch(/^Knip het strookje tussen de flappen weg\. Vouw ze \(8 mm\) haaks opzij/); // (V976)
   });
   it("elke flap staat haaks op het schot, op het vlak van een kopse kant, 8 mm van het schot af", () => {
     for (const b of s.beelden.filter((x) => x.zin.sleutel === "beeld.schotFlappen")) {
@@ -251,7 +251,7 @@ describe("H11.2, SC6: de flappen van het schotpapier staan haaks, na de vouw ove
       expect(schot.max[1] - schot.min[1]).toBeGreaterThan(schot.max[2] - schot.min[2]);
       for (const q of b.papier) for (const pt of q.punten) expect(pt[1], q.id).toBeGreaterThan(-0.01);
       const flappen = b.papier.filter((q) => !q.geest && q.rol === "flap");
-      expect(flappen.length).toBe(6);
+      expect(flappen.length).toBe(4); // (V976: twee per kopse kant; het strookje van 2 ertussen is weggeknipt en stond omhoog)
       for (const f of flappen) {
         const xs = f.punten.map((q) => q[0]);
         expect(Math.max(...xs) - Math.min(...xs), f.id).toBeLessThan(0.2);

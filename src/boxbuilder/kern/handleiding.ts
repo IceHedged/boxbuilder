@@ -1230,8 +1230,8 @@ export function context(r: TemplateResultaat, bekleding: Bekledingsvlak[] = r.be
   return { onderdelen, samenvoegingen, blokken: alleBlokken(r) };
 }
 
-/** V971 (H18.5): de klep van de D7: één plaat die met linnen aan de doos hangt voordat haar binnenkant bekleed wordt. */
-const klepAanDoos = (r: TemplateResultaat, x: Onderdeel): boolean => herzien(r) && !r.modulair && x.id === "klep" && r.blokken.filter((b) => x.blokken.includes(b.id) && b.materiaal === "karton").length === 1;
+/** V971 (H18.5), V979 (H18.2): de klep van de D7 en de D3: zij hangt met linnen aan de doos (haar scharnier) voordat haar binnenkant bekleed wordt. */
+export const klepAanDoos = (r: TemplateResultaat, x: Onderdeel): boolean => herzien(r) && !r.modulair && x.id === "klep" && (r.scharnieren ?? []).some((s) => s.blokken.length > 0 && s.blokken.every((id) => x.blokken.includes(id)));
 
 /** AZ2, AZ3: de stand van een stap (eigen scharnieren open bij binnen bekleden; deksel omgedraaid). */
 function aanzichtVan(r: TemplateResultaat, stap: Omit<HStap, "aanzicht">, onderdelen: Onderdeel[], samen: Samenvoeging[]): Aanzicht {

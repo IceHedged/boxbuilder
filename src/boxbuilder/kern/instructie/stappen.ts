@@ -1003,6 +1003,14 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"], beelden: re
     const buur = paar?.platen.find((z) => z !== mg.klep);
     const rug = buur ? (r.linnenScharnieren ?? []).flatMap((x) => x.platen).find((z) => z === "K2") : undefined;
     const soort = mg.paar === "folie" ? ".folie" : "";
+    // V977 (0.9.7, stap H, herstel na de nakijker; vervangt het merk van V967): een merk op de wand verdwijnt onder het papier. De pijl staat op de
+    // onderkant van de bodem: daar blijft het midden kaal (de omslag is 15, H3), en zij is na het lijmen op K1 niet te zien. Een kruisvel of een los
+    // vel voor de bodem (H2) dekt de pijl: dan komt hij opnieuw, op dat papier
+    const bakBuiten = s.vlak && c.vlakken.find((v) => v.id === s.vlak)?.id === "bak.buiten" ? papier.flatMap((x) => x.keuzes).filter((k) => k.laag === "bak.buiten").flatMap((k) => k.optie.delen) : [];
+    if (rug && bakBuiten.some((d) => d.uitslag?.naam === "kruis" || d.uitslag?.naam === "bodem")) {
+      notities.push(zin(`magneet.merkOpnieuw`, { wand: naamMg(mg.wand) }));
+      if (!hulp.some((h) => h.sleutel === "hulp.meetlat")) hulp.push(zin("hulp.potlood"));
+    }
     if (rug && s.magneet) notities.push(zin(`magneet.merkWand${soort}`, { wand: naamMg(mg.wand) }));
     if (buur && s.vlak && c.vlakken.find((v) => v.id === s.vlak)?.type === "kast-buiten") notities.push(zin(`magneet.klepLigt${soort}`, { klep: naamMg(mg.klep), buur: naamMg(buur) }));
     if (rug && s.id === "samen.bakOpKast") notities.push(zin(`magneet.wandVoor${soort}`, { wand: naamMg(mg.wand), rug }));

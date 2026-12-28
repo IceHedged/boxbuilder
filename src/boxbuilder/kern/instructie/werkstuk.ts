@@ -230,10 +230,22 @@ function vlakkenInLus(): (b: Blok3D) => Vlak3[] {
   };
 }
 
+/** Ligt het punt (in het vlak) binnen de bolle rand, met 0,7 speling? */
+function inVlak(c: Vec3, rand: readonly Vec3[], n: Vec3): boolean {
+  const zij = rand.map((a, i) => {
+    const b = rand[(i + 1) % rand.length]!;
+    const [e, w]: Vec3[] = [[b[0] - a[0], b[1] - a[1], b[2] - a[2]], [c[0] - a[0], c[1] - a[1], c[2] - a[2]]];
+    const l = Math.hypot(...e!) || 1;
+    return (n[0] * (e![1] * w![2] - e![2] * w![1]) + n[1] * (e![2] * w![0] - e![0] * w![2]) + n[2] * (e![0] * w![1] - e![1] * w![0])) / l;
+  });
+  return zij.every((x) => x > -0.7) || zij.every((x) => x < 0.7);
+}
+
 /** Het zijvlak van een blok waar een paneel op ligt: elk punt binnen 0,7 mm van het vlak, het midden binnen zijn rand. */
 export function vlakOnderPaneel(punten: Vec3[], delen: Beeld["delen"], vlakken: (b: Blok3D) => Vlak3[] = vlakkenEenKeer): { blok: Blok3D; index: number; normaal: Vec3; steun: Vec3; rand: Vec3[] } | undefined {
   const c = [0, 1, 2].map((i) => punten.reduce((a, q) => a + q[i]! / punten.length, 0)) as Vec3;
   const n = normaalVan(punten);
+  let naast: ReturnType<typeof vlakOnderPaneel>;
   for (const d of delen) {
     const blok = d.vol ?? d.blok;
     for (const v of vlakken(blok)) {
@@ -241,10 +253,15 @@ export function vlakOnderPaneel(punten: Vec3[], delen: Beeld["delen"], vlakken: 
       if (Math.abs(dot3(v.normaal, n)) < 0.99) continue;
       const h = dot3(v.normaal, v.punten[0]!);
       if (punten.some((q) => Math.abs(dot3(v.normaal, q) - h) > 0.7)) continue;
-      if ([0, 1, 2].every((i) => c[i]! >= Math.min(...v.punten.map((q) => q[i]!)) - 0.7 && c[i]! <= Math.max(...v.punten.map((q) => q[i]!)) + 0.7)) return { blok, index: v.index, normaal: v.normaal, steun: v.punten[0]!, rand: v.punten };
+      if (!([0, 1, 2].every((i) => c[i]! >= Math.min(...v.punten.map((q) => q[i]!)) - 0.7 && c[i]! <= Math.max(...v.punten.map((q) => q[i]!)) + 0.7))) continue;
+      const hier = { blok, index: v.index, normaal: v.normaal, steun: v.punten[0]!, rand: v.punten };
+      // V979 (0.9.7, stap H): bij een gekanteld zijvlak (de klep van de Kubus staat open) is zijn omhulling groter dan het vlak: het papier op DV
+      // telde dan bij de rand van T, die in hetzelfde vlak ligt. Een zijvlak met het midden binnen zijn rand gaat voor
+      if (inVlak(c, v.punten, v.normaal)) return hier;
+      naast ??= hier;
     }
   }
-  return undefined;
+  return naast;
 }
 
 /**

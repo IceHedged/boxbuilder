@@ -436,13 +436,13 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Schotten (bak) buiten bekleden",
-   "uitleg": "Bekleed elk schot met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden. Smeer de flappen nog niet in. Knip ze los bij de bovenrand en houd het schot rechtop als je ze uitvouwt.",
+   "uitleg": "Bekleed elk schot met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden. Smeer de flappen nog niet in. Knip bij elk uiteinde het strookje op de bovenrand weg, tussen de twee flappen, en houd het schot rechtop als je ze uitvouwt.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "5a",
      "soort": "lijmen",
-     "zin": "Leg vel P3 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P3 plat, lijmkant boven. Smeer het in, niet op de flappen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -475,7 +475,7 @@
     {
      "id": "5d",
      "soort": "vouwen",
-     "zin": "Knip de flappen (8 mm) los. Vouw ze haaks uit: opzij en omhoog (vel P3).",
+     "zin": "Knip het strookje tussen de flappen weg. Vouw ze (8 mm) haaks opzij (vel P3).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -486,7 +486,7 @@
     {
      "id": "5e",
      "soort": "lijmen",
-     "zin": "Leg vel P4–P7 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P4–P7 plat, lijmkant boven. Smeer het in, niet op de flappen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -519,7 +519,7 @@
     {
      "id": "5h",
      "soort": "vouwen",
-     "zin": "Knip de flappen (8 mm) los. Vouw ze haaks: opzij en omhoog (vel P4–P7).",
+     "zin": "Knip het strookje tussen de flappen weg; vouw ze (8 mm) haaks (vel P4–P7).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -585,7 +585,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "ac2b1aeb60cfd948",
+  "hash": "ae9af17627637d35",
   "stappen": 7,
   "beelden": 28,
   "fouten": []

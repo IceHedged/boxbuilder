@@ -766,15 +766,15 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Schot (bak) buiten bekleden",
-   "uitleg": "Bekleed het schot met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden. Smeer de flappen nog niet in. Knip ze los bij de bovenrand en houd het schot rechtop als je ze uitvouwt.",
+   "uitleg": "Bekleed het schot met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden. Smeer de flappen nog niet in. Knip bij elk uiteinde het strookje op de bovenrand weg, tussen de twee flappen, en houd het schot rechtop als je ze uitvouwt.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "5a",
      "soort": "lijmen",
-     "zin": "Leg vel P5 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P5 plat, lijmkant boven. Smeer het in, niet op de flappen.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-rechts"
      },
      "delen": {
       "rest": ["SK1"]
@@ -785,7 +785,7 @@
      "soort": "plaatsen",
      "zin": "Leg SK plat op het vel, op de merktekens.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-rechts"
      },
      "delen": {
       "actie": ["SK1"]
@@ -796,7 +796,7 @@
      "soort": "vouwen",
      "zin": "Vouw het vel over de bovenrand en wrijf aan.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-rechts"
      },
      "delen": {
       "rest": ["SK1"]
@@ -805,9 +805,9 @@
     {
      "id": "5d",
      "soort": "vouwen",
-     "zin": "Knip de flappen (8 mm) los. Vouw ze haaks uit: opzij en omhoog.",
+     "zin": "Knip het strookje tussen de flappen weg. Vouw ze (8 mm) haaks opzij.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-rechts"
      },
      "delen": {
       "rest": ["SK1"]
@@ -1225,13 +1225,13 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Schot (losse bak 1) buiten bekleden",
-   "uitleg": "Bekleed het schot met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden. Smeer de flappen nog niet in. Knip ze los bij de bovenrand en houd het schot rechtop als je ze uitvouwt.",
+   "uitleg": "Bekleed het schot met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden. Smeer de flappen nog niet in. Knip bij elk uiteinde het strookje op de bovenrand weg, tussen de twee flappen, en houd het schot rechtop als je ze uitvouwt.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "13a",
      "soort": "lijmen",
-     "zin": "Leg vel P10 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P10 plat, lijmkant boven. Smeer het in, niet op de flappen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1264,7 +1264,7 @@
     {
      "id": "13d",
      "soort": "vouwen",
-     "zin": "Knip de flappen (8 mm) los. Vouw ze haaks uit: opzij en omhoog.",
+     "zin": "Knip het strookje tussen de flappen weg. Vouw ze (8 mm) haaks opzij.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1529,13 +1529,13 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Schot (losse bak 2) buiten bekleden",
-   "uitleg": "Bekleed het schot met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden. Smeer de flappen nog niet in. Knip ze los bij de bovenrand en houd het schot rechtop als je ze uitvouwt.",
+   "uitleg": "Bekleed het schot met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden. Smeer de flappen nog niet in. Knip bij elk uiteinde het strookje op de bovenrand weg, tussen de twee flappen, en houd het schot rechtop als je ze uitvouwt.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "18a",
      "soort": "lijmen",
-     "zin": "Leg vel P12 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P12 plat, lijmkant boven. Smeer het in, niet op de flappen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1568,7 +1568,7 @@
     {
      "id": "18d",
      "soort": "vouwen",
-     "zin": "Knip de flappen (8 mm) los. Vouw ze haaks uit: opzij en omhoog.",
+     "zin": "Knip het strookje tussen de flappen weg. Vouw ze (8 mm) haaks opzij.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1980,7 +1980,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "13e1498546b42fe2",
+  "hash": "2fe64035b054503f",
   "stappen": 26,
   "beelden": 103,
   "fouten": []

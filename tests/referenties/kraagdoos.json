@@ -664,7 +664,7 @@
     },
     {
      "id": "8d",
-     "soort": "aandrukken",
+     "soort": "vouwen",
      "zin": "Vouw vel P3, P4 over de bovenrand en wrijf aan.",
      "camera": {
       "kijk": "boven-voor-links"
@@ -744,7 +744,7 @@
     },
     {
      "id": "8k",
-     "soort": "aandrukken",
+     "soort": "vouwen",
      "zin": "Vouw vel P5, P6 over de bovenrand en wrijf aan.",
      "camera": {
       "kijk": "boven-voor-links"
@@ -1129,7 +1129,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "ea3cfee5a46e7801",
+  "hash": "e514e3b0bb8ae2fa",
   "stappen": 14,
   "beelden": 61,
   "fouten": []

@@ -1,10 +1,11 @@
-// Bouwplan 0.9, ronde 0.9.7, stap H: het herstel na de paginacontrole (docs/0.9.7/paginacontrole.md): V950 tot en met V972.
+// Bouwplan 0.9, ronde 0.9.7, stap H: het herstel na de paginacontrole (docs/0.9.7/paginacontrole.md): V950 tot en met V982.
 import { beforeAll, describe, expect, it } from "vitest";
 import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
 import { knipNaPlakken } from "../src/boxbuilder/kern/bekleding/vormen";
 import type { HStap } from "../src/boxbuilder/kern/handleiding";
+import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import type { Beeld, Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
-import { omhulling, type Vec3 } from "../src/boxbuilder/kern/ruimte";
+import { omhulling, type Blok3D, type Vec3 } from "../src/boxbuilder/kern/ruimte";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import { teksten, uitslagdeelNaam } from "../src/boxbuilder/pdf/handleiding";
 import { bc39 } from "../src/boxbuilder/teken/labelcontrole";
@@ -15,9 +16,18 @@ import { maakBeeldmodel } from "./helpers/eens";
 const tk = teksten("nl");
 const te = teksten("en");
 const KAARTEN = ["o1", "o3", "o3a", "o4", "o5", "d2", "d3", "d4", "d6", "d7", "kraagdoos", "magneetdoos", "bakkentoren", "chitsu-B", "veelhoek"] as const;
+/** V977: de magneetdoos met een kruisvel, stuk per stuk, met folie, met een inzet en met een lade; V976: de Pennenbak. */
+const metMethode = (o: Ontwerp, methode: string): Ontwerp => ({ ...o, bekleding: o.bekleding!.map((b) => (b.vlakken === "bak.buiten" ? { ...b, methode: methode as never } : b)) });
+const kaart = (id: string) => composities().find((c) => c.id === id)!.maak();
+const EXTRA: Record<string, () => Ontwerp> = {
+  "mg-kruis": () => metMethode(kaart("magneetdoos@standaard"), "kruis"), "mg-stuk": () => metMethode(kaart("magneetdoos@standaard"), "stuk"),
+  "mg-folie": () => kaart("modulair-magneetFolie@standaard"), "mg-inzet": () => kaart("modulair-magneetInzet@standaard"), "mg-lade": () => kaart("modulair-magneetLade@standaard"),
+  "o1-pennenbak": () => kaart("o1-pennenbak@standaard"), o2: () => kaart("o2@standaard"),
+};
 const modellen = new Map<string, { m: Beeldmodel; stappen: HStap[] }>();
 beforeAll(() => {
   for (const k of KAARTEN) { const o = composities().find((c) => c.id === `${k}@standaard`)!.maak(); const { model: m, stappen } = maakBeeldmodel(o, berekenTemplate(o)); modellen.set(k, { m, stappen }); }
+  for (const [k, maak] of Object.entries(EXTRA)) { const o = maak(); const { model: m, stappen } = maakBeeldmodel(o, berekenTemplate(o)); modellen.set(k, { m, stappen }); }
 }, 60000);
 const beelden = (k: string, stap?: RegExp): Beeld[] => modellen.get(k)!.m.stappen.filter((s) => !stap || stap.test(s.id)).flatMap((s) => s.beelden);
 const beeld = (k: string, nr: string): Beeld => beelden(k).find((b) => b.id === nr)!;
@@ -29,6 +39,7 @@ const hulp = (k: string, stap: RegExp) => modellen.get(k)!.m.stappen.filter((s) 
 const uitleg = (k: string, stap: RegExp) => { const s = modellen.get(k)!.stappen.find((x) => stap.test(x.id))!.uitleg; return zinTekst(tk, s as never); };
 const karton = (b: Beeld) => b.delen.filter((d) => d.blok.materiaal === "karton").map((d) => d.blok);
 const actiepapier = (b: Beeld): Vec3[][] => b.papier.filter((p) => p.actie).map((p) => p.punten);
+const actiecode = (b: Beeld) => b.papier.find((p) => p.actie)!.id.split(":")[0]!;
 const mid = (p: Vec3[]): Vec3 => [0, 1, 2].map((i) => p.reduce((s, q) => s + q[i]!, 0) / p.length) as Vec3;
 
 describe("H-1 en H-2: de zin noemt de rand waar de lijm op komt (V951, V952)", () => {
@@ -64,10 +75,33 @@ describe("H-3 en H-4: de omslag ligt om de rand die je ziet (V953, V954)", () =>
     for (const p of actiepapier(laatste)) expect(Math.max(...p.map((q) => q[1]))).toBeGreaterThan(top - 0.5);
     expect(bs.map((b) => b.zin.sleutel)).not.toContain("beeld.kantel");
   });
+  it("V953: O3: de omslag van de dekselbak ligt aan de open rand, van K3 af", () => {
+    const code = actiecode(beelden("o3", /^dekselbak\.buiten/).at(-1)!);
+    for (const nr of ["10a", "10b"]) {
+      const b = beeld("o3", nr);
+      const wand = omhulling(karton(b).filter((z) => /^[GH]$/.test(z.code))); // (de kant tegen K3 is onder)
+      const omslag = b.papier.filter((p) => p.id.startsWith(`${code}:`) && Math.max(...p.punten.map((q) => q[1])) - Math.min(...p.punten.map((q) => q[1])) < 20);
+      expect(omslag.length, nr).toBe(3);
+      for (const p of omslag) expect(mid(p.punten)[1], `${nr} ${p.id}`).toBeGreaterThan((wand.min[1] + wand.max[1]) / 2);
+    }
+  });
+  it("V954: Vleugelkubus 7c: het vel van SZ slaat niet om de rand met het scharnier", () => {
+    const b = beeld("d4", "7c");
+    const sz = karton(b).find((z) => z.id === "SZL")!;
+    const as = b.delen.map((d) => d.blok).filter((z) => z.id.startsWith("SZL-C1")).map((z) => mid([z.min, z.max])[0]);
+    const kant = as[0]! > mid([sz.min, sz.max])[0] ? 1 : -1;
+    const rand = kant > 0 ? sz.max[0] : sz.min[0];
+    expect(actiepapier(b).length).toBeGreaterThan(2);
+    for (const p of actiepapier(b)) expect(Math.min(...p.map((q) => Math.abs(q[0] - rand))) < 1 && Math.abs(mid(p)[0] - rand) < 16).toBe(false);
+  });
   it("V954: Kubus 5f: het vel van de scharnierwand BZL slaat onder om, niet over de scharnierrand", () => {
     const b = beeld("d3", "5f");
     const wand = karton(b).find((z) => z.id === "BZL")!;
     for (const p of actiepapier(b)) expect(mid(p)[1]).toBeLessThan((wand.min[1] + wand.max[1]) / 2);
+  });
+  it.each(["5h", "7e"])("V954: Kubus %s: zo'n vel kiest zijn eigen camera: geen wand hoeft doorzichtig", (nr) => {
+    expect(nl(beeld("d3", nr))).toMatch(/^Leg vel P\d+ op [BD]Z[LR], op de merktekens/);
+    expect(beeld("d3", nr).delen.filter((d) => d.geest).map((d) => d.blok.id)).toEqual([]);
   });
   it("V954: Vleugelkubus 7i: het vel van SV slaat om de twee vrije randen, niet om de rand tegen SZ of SD", () => {
     const b = beelden("d4", /^schaal\.buiten/).at(-1)!;
@@ -85,9 +119,12 @@ describe("de kraag, de hoeken, de legplank, de kast (V955 … V959)", () => {
     // (het vel van de binnenbodem is heel tot "Knip de hoeken af": één rechthoek)
     for (const nr of ["5a", "5b"]) expect(actiepapier(beeld("kraagdoos", nr)).map((p) => p.length)).toEqual([4]);
     // (wat al op de deur zit, blijft in beeld bij het volgende vel)
-    const ds = beelden("d2", /^deur\.binnen/).filter((b) => b.soort === "lijmen");
-    expect(ds.length).toBeGreaterThan(2);
-    expect(ds[1]!.papier.some((p) => !p.actie)).toBe(true);
+    // (de code van het vorige vel, niet zomaar papier: het papier van de romp staat er altijd)
+    const codes = (b: Beeld) => new Set(b.papier.filter((p) => !p.actie).map((p) => p.id.split(":")[0]));
+    expect(nl(beeld("d2", "10e"))).toMatch(/^Leg vel P25, P26 naast/);
+    for (const c of ["P23", "P24"]) expect(codes(beeld("d2", "10e")).has(c), c).toBe(true); // (naast het vel)
+    expect(nl(beeld("d6", "3d"))).toMatch(/^Leg vel P3–P6 plat/);
+    expect(codes(beeld("d6", "3d")).has("P1")).toBe(true); // (op het vel)
   });
   it("V957: Chitsu B 2c: ook de vier hoekvakken gaan eraf", () => {
     expect(nl(beeld("chitsu-B", "2c"))).toBe("Knip de vier hoekvakken weg; de hoeken onder 45°, 3,5 mm van de plaat.");
@@ -105,9 +142,36 @@ describe("de kraag, de hoeken, de legplank, de kast (V955 … V959)", () => {
 });
 
 describe("wat de stap vraagt, staat erbij (V960 … V968)", () => {
-  it("V960: de flappen van een schot zitten bovenaan vast: eerst losknippen, met de schaar", () => {
-    expect(nl(beeld("o1", "5d"))).toBe("Knip de flappen (8 mm) los. Vouw ze haaks uit: opzij en omhoog (vel P3).");
+  it("V960, V976: het strookje tussen de flappen van een schot gaat eraf, met de schaar", () => {
+    expect([nl(beeld("o1", "5d")), en(beeld("o1", "5d"))]).toEqual(["Knip het strookje tussen de flappen weg. Vouw ze (8 mm) haaks opzij (vel P3).", "Cut off the strip between the 8 mm flaps; fold out at 90° (sheet P3)."]);
     expect(hulp("o1", /^schotten/)).toContain("Schaar");
+  });
+  it.each(["o1", "o1-pennenbak", "o2", "o4", "kraagdoos"])("V976: %s: geen papier van een schot boven de rand van het schot of van de wand", (k) => {
+    const om = beelden(k, /^schotten/);
+    if (k.startsWith("o1") || k === "o2") expect(om.some((b) => b.zin.sleutel === "beeld.schotFlappen")).toBe(true);
+    for (const b of om.filter((z) => z.zin.sleutel === "beeld.schotFlappen")) {
+      // (een strookje van 2 × 8 is er niet meer; staat het schot rechtop, dan komt niets boven zijn rand)
+      const maten = (p: Vec3[]) => [0, 1, 2].map((i) => Math.max(...p.map((q) => q[i]!)) - Math.min(...p.map((q) => q[i]!))).sort((x, y) => y - x);
+      for (const p of b.papier) expect(maten(p.punten)[0]! < 9 && maten(p.punten)[1]! < 3, `${b.id} ${p.id}`).toBe(false);
+      const top = omhulling(karton(b)).max[1];
+      if (karton(b).every((z) => z.max[1] - z.min[1] < 5)) continue; // (de Pennenbak: het schot ligt)
+      for (const p of b.papier) expect(Math.max(...p.punten.map((q) => q[1])), `${b.id} ${p.id}`).toBeLessThan(top + 0.5);
+    }
+    for (const b of beelden(k, /^samen\.schotten/).slice(1)) {
+      const wand = omhulling(karton(b).filter((z) => z.groep !== "schot")).max[1];
+      for (const p of b.papier.filter((q) => q.rol === "flap" && !b.beweging)) expect(Math.max(...p.punten.map((q) => q[1])), `${b.id} ${p.id}`).toBeLessThan(wand);
+    }
+  });
+  it("V980: de lijm komt niet op de flappen: in de zin en in het beeld", () => {
+    expect([nl(beeld("o1", "5a")), en(beeld("o1", "5a"))]).toEqual(["Leg vel P3 plat, lijmkant boven. Smeer het in, niet op de flappen.", "Lay sheet P3 flat, glue side up. Spread glue, but not on the flaps."]);
+    for (const nr of ["5a", "5b", "5e"]) {
+      const b = beeld("o1", nr);
+      const vel = b.papier.filter((p) => p.id.startsWith("P"));
+      const lang = omhulling(vel.map((p) => ({ min: [0, 1, 2].map((i) => Math.min(...p.punten.map((q) => q[i]!))), max: [0, 1, 2].map((i) => Math.max(...p.punten.map((q) => q[i]!))) }) as never));
+      const as = lang.max[0] - lang.min[0] > lang.max[2] - lang.min[2] ? 0 : 2;
+      const lijm = vel.filter((p) => p.lijm).flatMap((p) => p.punten.map((q) => q[as]));
+      expect([Math.min(...lijm) - lang.min[as], lang.max[as] - Math.max(...lijm)], nr).toEqual([expect.closeTo(8, 1), expect.closeTo(8, 1)]);
+    }
   });
   it.each([["bakkentoren", "DD", 3], ["veelhoek", "A", 8], ["d2", "DD", 3]] as const)("V961: %s 1a: %s ligt er met zijn eigen vorm", (k, code, n) => {
     const bs = beeld(k, "1a").delen.filter((d) => d.blok.code === code);
@@ -139,10 +203,29 @@ describe("wat de stap vraagt, staat erbij (V960 … V968)", () => {
     expect(hulp("kraagdoos", /^binnenbodem\.skelet/)).toContain("Schuurpapier");
     expect(hulp("kraagdoos", /dekselPassen/)).toContain("Schuurpapier");
   });
-  it("V967: Magneetdoos: welke wand de magneten heeft, en hoe K4 ligt", () => {
-    expect(letOp("magneetdoos", /^bak\.magneet/)).toEqual(["Merk B2 met potlood: na het bekleden zie je niet meer welke wand de magneten heeft."]);
+  it("V967, V977: Magneetdoos: welke wand de magneten heeft, en hoe K4 ligt", () => {
+    expect(letOp("magneetdoos", /^bak\.magneet/)).toEqual(["Teken midden onder op de bodem een pijl naar B2: na het bekleden zie je niet meer welke wand de magneten heeft."]);
+    expect(letOp("magneetdoos", /^bak\.buiten/).join()).not.toContain("pijl");
     expect(letOp("magneetdoos", /^kast\.buiten/)).toEqual(["Leg K4 met de magneten boven en aan de vrije rand, niet aan de kant van K3."]);
-    expect(letOp("magneetdoos", /^samen\.bakOpKast/)).toEqual(["Wand B2, met de magneten, komt aan de voorkant: van de rug K2 af."]);
+    expect(letOp("magneetdoos", /^samen\.bakOpKast/)).toEqual(["De pijl onder de bodem wijst naar B2, de wand met de magneten. Die wand komt aan de voorkant: van de rug K2 af."]);
+  });
+  it.each(["magneetdoos", "mg-kruis", "mg-stuk", "mg-folie", "mg-inzet", "mg-lade"])("V977: %s: de pijl onder de bodem is na het bekleden te zien, of hij komt opnieuw op het papier", (k) => {
+    // (het midden van de onderkant blijft kaal als geen vel verder reikt dan de helft van de bodem: een strook is zo hoog als de wand, met een
+    // omslag boven en onder. Een kruisvel, en een los vel voor de bodem, liggen op het midden)
+    const o = EXTRA[k]?.() ?? kaart(`${k}@standaard`);
+    const r = berekenTemplate(o);
+    const bak = omhulling(r.blokken.filter((z) => z.materiaal === "karton" && (z.id === "A" || z.id.startsWith("B1") || z.id.startsWith("C"))));
+    const vellen = berekenPapier(o, r).flatMap((p) => p.keuzes.filter((x) => x.laag === "bak.buiten").flatMap((x) => x.optie.delen));
+    const [hoog, diep] = [bak.max[1] - bak.min[1], bak.max[2] - bak.min[2]];
+    expect(vellen.length).toBeGreaterThan(0);
+    const dekt = vellen.some((d) => d.uitslag!.naam === "bodem" || Math.min(d.b, d.h) - hoog > diep / 2);
+    const wand = k === "mg-lade" ? "WB1" : "B2"; // (boven de lade staat een strook voorwand)
+    expect(dekt).toBe(k === "mg-kruis" || k === "mg-stuk");
+    expect(letOp(k, /^bak\.magneet/).some((t) => t.startsWith(`Teken midden onder op de bodem een pijl naar ${wand}`))).toBe(true);
+    const opnieuw = letOp(k, /^bak\.buiten/).filter((t) => t.includes("teken de pijl opnieuw, op het papier"));
+    expect(opnieuw.length).toBe(dekt ? 1 : 0);
+    if (dekt) expect(hulp(k, /^bak\.buiten/)).toContain("Potlood");
+    expect(letOp(k, /^samen\.bakOpKast/).some((t) => t.startsWith(`De pijl onder de bodem wijst naar ${wand}`))).toBe(true);
   });
   it("V968: de hoge kant van het binnenvel van een lade hoort bij het lusje", () => {
     for (const k of ["o3", "o4", "o5", "d2", "d6"]) expect(letOp(k, /^lade\.binnen/), k).toEqual(["Eén kant van het vel is hoger. Die kant komt op de voorwand LV, over de uiteinden van het lusje."]);
@@ -162,12 +245,56 @@ describe("D6 en D7 (V969 … V971)", () => {
     const z = zinnen("d6", /^romp\.buiten/);
     expect(z[0]).toMatch(/^Leg vel P1, P2 plat/);
     expect(z.at(-1)).toBe("Leg de romp op de achterkant: de open voorkant boven.");
+    // (het droogteken staat bij het laatste plakwerk, niet bij het kantelen; H20.9)
+    expect(["3f", "3g"].map((nr) => beeld("d6", nr).symbolen.some((x) => x.soort === "drogen"))).toEqual([true, false]);
+  });
+  it("V969: 4d: wand A ervoor is laag afgesneden; het vel erachter is te zien", () => {
+    const a = beeld("d6", "4d").delen.find((d) => d.blok.code === "A")!;
+    expect(a.vol).toBeDefined();
+    expect(a.blok.max[1] - a.blok.min[1]).toBeLessThan(0.2 * (a.vol!.max[1] - a.vol!.min[1]));
+  });
+  it("V970, V981: 3g toont het papier van alle zes vellen: de top, de bodem en de vier halve wanden", () => {
+    const b = beeld("d6", "3g");
+    const top = (code: string) => karton(b).filter((z) => z.code === code);
+    const opVlak = (z: Blok3D) => [0, 1, 2].some((i) => [z.min[i]!, z.max[i]!].some((v) => b.papier.some((p) => !p.geest && p.punten.every((q) => Math.abs(q[i]! - v) < 0.05) && [0, 1, 2].filter((j) => j !== i).every((j) => Math.min(...p.punten.map((q) => q[j]!)) < z.min[j]! + 1 && Math.max(...p.punten.map((q) => q[j]!)) > z.max[j]! - 1))));
+    expect(["A", "T", "HW"].map((c) => top(c).length)).toEqual([1, 1, 4]);
+    for (const c of ["A", "T", "HW"]) for (const z of top(c)) expect(opVlak(z), z.id).toBe(true);
   });
   it("V971: Middenklep: de klep staat open en de doos hoeft niet om", () => {
     expect(zinnen("d7", /^klep\.binnen/)).toEqual(["Leg vel P15 plat naast de klep, lijmkant boven, en smeer het in.", "Leg vel P15 op MK, op de merktekens, en wrijf het glad."]);
     const b = beelden("d7", /^klep\.binnen/)[1]!;
     const mk = b.delen.find((d) => d.blok.code === "MK")!.blok;
     expect(mk.max[1]).toBeGreaterThan(Math.max(...karton(b).filter((z) => z.code === "B").map((z) => z.max[1])) + 30);
+  });
+});
+
+describe("Kubus en Kraagdoos (V979, V982)", () => {
+  it("V979: Kubus stap 8: de klep staat open, de doos gaat niet om, en elk vel komt op de binnenkant", () => {
+    const bs = beelden("d3", /^klep\.binnen/);
+    expect(bs.map(nl)).toEqual([
+      "Leg vel P16, P17 naast de klep, lijmkant boven, en smeer in.", "Leg vel P16, P17 op DV, op de merktekens, en wrijf het glad.",
+      "Leg vel P18 plat naast de klep, lijmkant boven, en smeer het in.", "Leg vel P18 op DZL, op de merktekens, en wrijf het glad.",
+      "Leg vel P19 plat naast de klep, lijmkant boven, en smeer het in.", "Leg vel P19 van onder tegen DZR, op de merktekens, en wrijf het glad.",
+      "Leg vel P20 plat naast de klep, lijmkant boven, en smeer het in.", "Leg vel P20 op T, op de merktekens, en wrijf het glad.",
+    ]);
+    expect(modellen.get("d3")!.stappen.find((s) => /^klep\.binnen/.test(s.id))!.kop.sleutel).toBe("hkop.binnen");
+    for (const b of bs) {
+      // (open: DZL ligt naast de bak, en T staat niet meer boven de bodem A)
+      const [a, t] = ["A", "T"].map((c) => omhulling(karton(b).filter((z) => z.code === c)));
+      expect(t!.max[0], b.id).toBeLessThan(a!.min[0]);
+    }
+    // (het vel ligt aan de kant van de klep waar T en DZL op uitkijken: de binnenkant)
+    const b = beeld("d3", "8b");
+    const klep = omhulling(karton(b).filter((z) => /^D|^T$/.test(z.code)));
+    const p = actiepapier(b)[0]!;
+    expect(mid(p)[2]).toBeCloseTo(klep.min[2] + 2, 0);
+  });
+  it.each(["8d", "8k"])("V982: Kraagdoos %s: de omslag die over de rand gaat, is het actiedeel, met een vouwsymbool op de rand", (nr) => {
+    const b = beeld("kraagdoos", nr);
+    const maat = (p: Vec3[]) => Math.max(...[0, 1, 2].map((i) => Math.max(...p.map((q) => q[i]!)) - Math.min(...p.map((q) => q[i]!)))) > 40 && [0, 1, 2].filter((i) => Math.max(...p.map((q) => q[i]!)) - Math.min(...p.map((q) => q[i]!)) > 5).length;
+    expect(actiepapier(b).some((p) => Number(maat(p)) >= 2)).toBe(true);
+    expect(b.vouwen?.length).toBe(1);
+    expect(Math.abs(b.vouwen![0]!.hoek)).toBeGreaterThan(45);
   });
 });
 
@@ -216,7 +343,7 @@ describe("V950: het label 180° zoekt verder", () => {
 
 describe("V960, V972: nog drie teksten", () => {
   it("de flappen nog niet insmeren; het middendeel heeft zijn eigen uitleg; het snijvel noemt geen rechthoek", () => {
-    expect(uitleg("o1", /^schotten/)).toContain("Smeer de flappen nog niet in.");
+    expect(uitleg("o1", /^schotten/)).toContain("Smeer de flappen nog niet in. Knip bij elk uiteinde het strookje op de bovenrand weg, tussen de twee flappen,");
     expect(tk.t("huitleg.skelet.midden")).not.toMatch(/\bB\b|\bC\b/);
     expect(tk.t("handleiding.snijSchuinNa", { a: "MD1", b: "MD2" })).toBe("Snijd eerst MD1 en MD2 samen uit. Snijd daarna de schuine lijn ertussen.");
   });

@@ -37,16 +37,17 @@ const zinnen = (id: string, t: HandleidingTeksten = tk) => alle(id).map((b) => z
 
 describe("G-13, G-21 (V929, V934): de plaat waar het papier op komt, staat in het beeld", () => {
   klaar("bakkentoren@standaard", "veelhoek@standaard", "o4@standaard", "o3a@standaard", "kraagdoos@standaard", "d3@standaard", "d7@standaard");
-  it("op het papier: \"op WK\", \"op B1\", \"op RA\", \"op DV\"", () => {
+  it("op het papier: \"op WK\", \"op B1\", \"op RA\", \"op F\"", () => {
     expect(op("bakkentoren@standaard", "5c")).toContain("op WK");
     expect(op("veelhoek@standaard", "3h")).toContain("op B1");
     expect(op("o4@standaard", "3b")).toContain("op RA");
-    expect(op("d3@standaard", "8c")).toContain("op DV");
+    expect(op("kraagdoos@standaard", "12b")).toContain("op F"); // (was D3 8c, "op DV": sinds V979 staat haar klep open en staat DV zelf in beeld)
   });
-  it("de codes van platen erachter staan niet op dat vel (D3 8c)", () => {
-    expect(op("d3@standaard", "8c")).not.toContain("DZL");
-    expect(op("d3@standaard", "8c")).not.toContain("T");
-    expect(op("d3@standaard", "8c")).toEqual(expect.arrayContaining(["BV", "BZR", "DZR"]));
+  it("een vel van onder: de plaat waar het op komt en de platen ernaast houden hun code (D3 8f)", () => {
+    // (V979: was D3 8c, toen de klep dicht was: de codes van de platen achter het vel stonden er toen niet op)
+    expect(op("d3@standaard", "8f").filter((t) => t === "DZR")).toHaveLength(1);
+    expect(op("d3@standaard", "8f")).not.toContain("op T");
+    expect(op("d3@standaard", "8f")).toEqual(expect.arrayContaining(["P19", "T", "BV", "BZR", "DZL"]));
   });
   it("past de code niet op het papier, dan houdt de doorzichtige plaat haar code", () => {
     // twee platen D: voor (te zien) en achter (de wand waar de omslag op komt)
@@ -236,14 +237,16 @@ describe("G-27 (V937): een boog op een kartonvel", () => {
 });
 
 describe("G-29, G-32 (V938, V939): \"180°\" en \"drogen\"", () => {
-  klaar("d3@standaard", "d2@standaard");
+  klaar("kraagdoos@standaard", "d2@standaard");
   it("G-29: 180° ligt naast het deksel, met een witte rand", () => {
-    const { svg, teksten: t } = getekend("d3@standaard", "8j");
+    const { svg, teksten: t } = getekend("kraagdoos@standaard", "12h"); // (V979: de Kubus draait niet meer om)
     const hoek = t.find((x) => x.soort === "hoek")!;
     expect(hoek.op).toBeUndefined();
     expect(svg).toMatch(/data-witte-rand="1">180°/);
-    // links van elke code van het werkstuk
-    for (const c of t.filter((x) => x.soort === "code")) expect(hoek.vak.x1).toBeLessThan(c.vak.x0);
+    // vrij van elke code van het werkstuk
+    const codes = t.filter((x) => x.soort === "code");
+    expect(codes.length).toBeGreaterThan(3);
+    for (const c of codes) expect(hoek.vak.x1 < c.vak.x0 || hoek.vak.x0 > c.vak.x1 || hoek.vak.y1 < c.vak.y0 || hoek.vak.y0 > c.vak.y1, c.tekst).toBe(true);
   });
   it("G-32: een stap met alleen losse platen heeft geen teken \"drogen\"", () => {
     const stap = modellen.get("d2@standaard")!.stappen.find((s) => s.nummer === 11)!;

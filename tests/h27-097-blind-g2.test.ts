@@ -34,17 +34,16 @@ const papier = (b: Beeld, p: Vec3) => projecteer(matPunt(KIJK_MAT[b.camera], p))
 const inLoep = (b: Beeld, p: Vec3) => { const [c, q] = [papier(b, b.loep!.midden), papier(b, p)]; return Math.hypot(c.x - q.x, c.y - q.y) <= b.loep!.straal + 1e-6; };
 const svg = (k: string, b: Beeld) => { const m = modellen.get(k)!; const x = m.stappen.flatMap((s) => kadersVanStap(s)).find((z) => z.beeld.id === b.id)!; return beeldSvg(x.beeld, tekenInstelling(m, tk, x.kader)); };
 
-describe("V942 (G2-1): een deksel of klep die aan de doos vastzit, draait met de hele doos om", () => {
-  // (V971, stap H: bij D7 hoeft de doos niet meer om: haar klep staat open. D3 houdt het)
-  it.each(["d3"])("%s: alles is actie, de boog gaat over het geheel, de zin noemt de doos", (k) => {
-    const bs = met(k, "beeld.omdraaien", "beeld.draaiTerug").filter((b) => karton(b).some((d) => /^(A|B|BV)$/.test(d.blok.code)));
-    expect(bs.map(nl)).toEqual(["Draai de doos om.", "Draai de doos terug."]);
-    expect(bs.map(en)).toEqual(["Turn the box over.", "Turn the box back over."]);
-    for (const b of bs) {
-      expect(karton(b).every((d) => d.rol === "actie")).toBe(true);
-      const h = omhulling(karton(b).map((d) => d.blok));
+describe("V942 (G2-1): wat aan de doos vastzit, draait niet los van de doos om", () => {
+  // (V971 en V979, stap H: de klep van D7 en van D3 staat open; geen kaart draait nog een deel om dat aan de doos vastzit)
+  it.each(["d3", "d7"])("%s: de klep staat open: geen beeld draait de doos of de klep om", (k) => {
+    expect(met(k, "beeld.omdraaien", "beeld.draaiTerug").filter((b) => karton(b).some((d) => /^(A|B|BV|MK|T)$/.test(d.blok.code))).map(nl)).toEqual([]);
+  });
+  it.each(["d2", "d3", "d7", "kraagdoos"])("%s: wat omdraait, draait in zijn geheel: de boog gaat over het actiedeel", (k) => {
+    for (const b of met(k, "beeld.omdraaien", "beeld.draaiTerug")) {
+      const h = omhulling(karton(b).filter((d) => d.rol === "actie").map((d) => d.blok));
       const p = b.pijlen.find((x) => x.soort === "draai")!;
-      expect([p.van[0], p.naar[0]]).toEqual([expect.closeTo(h.min[0], 0), expect.closeTo(h.max[0], 0)]);
+      expect([p.van[0], p.naar[0]], b.id).toEqual([expect.closeTo(h.min[0], 0), expect.closeTo(h.max[0], 0)]);
     }
   });
   it("een los deel dat op de tafel wacht (MD van D2) draait niet mee, en de zin houdt haar eigen naam", () => {

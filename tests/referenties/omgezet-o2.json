@@ -539,13 +539,13 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Schot (bak) buiten bekleden",
-   "uitleg": "Bekleed het schot met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden. Smeer de flappen nog niet in. Knip ze los bij de bovenrand en houd het schot rechtop als je ze uitvouwt.",
+   "uitleg": "Bekleed het schot met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden. Smeer de flappen nog niet in. Knip bij elk uiteinde het strookje op de bovenrand weg, tussen de twee flappen, en houd het schot rechtop als je ze uitvouwt.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "5a",
      "soort": "lijmen",
-     "zin": "Leg vel P3 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P3 plat, lijmkant boven. Smeer het in, niet op de flappen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -578,7 +578,7 @@
     {
      "id": "5d",
      "soort": "vouwen",
-     "zin": "Knip de flappen (8 mm) los. Vouw ze haaks uit: opzij en omhoog.",
+     "zin": "Knip het strookje tussen de flappen weg. Vouw ze (8 mm) haaks opzij.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -920,7 +920,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "c43544148a686f8c",
+  "hash": "beb9df71f7f61e0b",
   "stappen": 11,
   "beelden": 45,
   "fouten": []
