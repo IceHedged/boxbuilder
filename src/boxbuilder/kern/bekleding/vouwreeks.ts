@@ -219,6 +219,12 @@ export function panelen(u: Uitslagdeel): { panelen: Paneel[]; scharnieren: { a: 
   for (const s of u.sneden ?? []) if (!ring.has(s)) lijnen.push({ van: s.van, naar: s.naar, vouw: false });
   // V996: de omslag aan elke kant van een overgang is een eigen paneel
   for (const s of u.overgangen ?? []) lijnen.push({ van: s.van, naar: s.naar, vouw: false });
+  // (de inkeping op een hoek (BK4) deelt het hoekvak in twee driehoekjes: het ene gaat met de omslag tegen HW om de kop van HW, het andere
+  // ligt dubbel daarop. Een heel hoekvak stak met 15 × 2 door de rand van de bodem, BC3x)
+  if (u.overgangen) for (const s of u.sneden ?? []) {
+    const hoek = u.vouwlijnen.flatMap((l) => [l.van, l.naar]).find((p) => { const d = Math.hypot(p.x - s.naar.x, p.y - s.naar.y); return d > EPS && d < 5; });
+    if (hoek && Math.abs(s.van.x - s.naar.x) > EPS && Math.abs(s.van.y - s.naar.y) > EPS) lijnen.push({ van: s.naar, naar: hoek, vouw: true });
+  }
   const puntBij = (p: Punt): Punt | undefined => {
     let best: Punt | undefined;
     let d = BIJ_PUNT;
@@ -1066,6 +1072,7 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
   // plaat hangt aan de plaat ernaast, niet aan een omgevouwen hoekje van de omslag (chitsu B: de kopkleppen E en F
   // vouwden zo 180° mee op de middenplaat).
   const vlakNet = new Set([basis.id]);
+  const basisMidden = basis.punten.reduce((a, q) => ({ x: a.x + q.x / basis.punten.length, y: a.y + q.y / basis.punten.length }), { x: 0, y: 0 });
   while (rij.length) {
     // H17.7 (STOP 2): een veelhoekig vel: het grootste paneel eerst, zodat een omslag aan zijn eigen wand hangt (lange
     // vouwlijn) en niet via het korte stukje rand van een inkeping aan de omslag van de buurwand
@@ -1078,6 +1085,8 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
       const kind = s.a === id ? s.b : s.b === id ? s.a : null;
       if (!kind || uit.has(kind)) continue;
       if (Math.abs(s.van.x - s.naar.x) < EPS && Math.min(s.van.y, s.naar.y) > kraagRand - EPS) continue;
+      // V996: het driehoekje naast de omslag die in de opening gaat, hangt aan het andere driehoekje
+      if (u.overgangen && Math.abs(ouder.hoek) > Math.PI * 0.75 && ouder.diepte === 1) continue;
       const P = perId.get(kind)!;
       // H11.2, SC6 (plan 0.8.1, P3): een flap aan het eind van het schotpapier hangt aan zijn eigen paneel (zijde, rand,
       // andere zijde), niet aan de flap ernaast
@@ -1141,6 +1150,7 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
         return u.contour.some((c0, j) => opLijn(c0, u.contour[(j + 1) % u.contour.length]!, m) !== null);
       });
       if (soort === "kast" && (s.hulp || !smal || !aanRand)) probeer(0, 0);
+      else if (u.overgangen && ouder.diepte === 2) probeer(Math.PI, 0);
       else if (eindFlap(P)) {
         // H11.2: de flappen van 8 komen op de wanden van de bak: haaks op het schot, van het schot af (niet om de
         // kopse kant van het schot)
@@ -1182,6 +1192,14 @@ export function vouw(u: Uitslagdeel, skelet0: Blok3D[], zijden0: VlakIndexen, so
         // H17.7 (STOP 2): een omslag die haaks op een ander vlak van karton ligt (de wanden van een helft: op de
         // driehoeken), gaat daarop en niet om de rand naar binnen
         if (soort === "polygoon" && best !== haaks && Math.abs(Math.abs(haaks.hoek) - Math.PI / 2) < 1e-6 && haaks.score < best.score + 1.5) best = haaks;
+      }
+      // V996: het hoekdriehoekje dat om de kop van HW gaat, ligt binnen op de bodem, niet erin: de eerste t gaat over de kop
+      if (u.overgangen && ouder.diepte === 1) {
+        const ver = (q: Punt) => Math.hypot(q.x - basisMidden.x, q.y - basisMidden.y);
+        const [a, b] = ver(s.van) < ver(s.naar) ? [s.van, s.naar] : [s.naar, s.van];
+        const l = Math.hypot(b.x - a.x, b.y - a.y);
+        const d = matRichting(ouder.gevouwen, [((b.x - a.x) * t) / l, 0, ((b.y - a.y) * t) / l]);
+        best = { ...best, m: best.m.map((w, i) => w + (i % 4 === 3 ? d[(i - 3) / 4]! : 0)) as unknown as Mat };
       }
       totaal += best.score;
       // (een stuk met een rand op de contour van het vel is omslag, ook het stukje van 3 mm boven een spleet: het hoort

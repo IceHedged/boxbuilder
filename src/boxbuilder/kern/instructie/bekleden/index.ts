@@ -1229,9 +1229,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
     const wachtend = new Map<string, Blok3D>();
     // V956 (0.9.7, stap H; H-8; WS1): bij de oude kaarten staat wat al geplakt is ook in het beeld met het volgende platte vel: het
     // werkstuk leek weer kaal. Niet als dat papier door karton gaat (BR5: een bekende fout van dat vel, die er dan een beeld bij kreeg)
-    // V996: het hoekje van het vel van de Molenwiek ligt om de kop van HW, met zijn eerste 2 mm in de rand van de bodem: geen reden om het weg te laten
-    const overgang = new Set(delen.filter((d) => d.uitslag?.overgangen).map((d) => d.label ?? d.naam));
-    const toonKlaar = () => herzien(c.r) && !c.r.modulair && !kartonD.some((z) => z.prisma && z.prisma.as !== 1) /* D3: het schuine deel dekt het vel dan af */ && !klaarD().some((q) => !overgang.has(q.id.split(":")[0]!) && papierInKarton(q.punten, kartonD));
+    const toonKlaar = () => herzien(c.r) && !c.r.modulair && !kartonD.some((z) => z.prisma && z.prisma.as !== 1) /* D3: het schuine deel dekt het vel dan af */ && !klaarD().some((q) => papierInKarton(q.punten, kartonD));
     if (opVel) {
       // G-23, WS1 (V935): gelijke losse platen (de twee MD van D2) liggen op een stapel naast het vel; de bovenste hing op haar plaats in de doos
       const ligt = (z: Blok3D) => z.max[1] - z.min[1] <= Math.min(z.max[0] - z.min[0], z.max[2] - z.min[2]);

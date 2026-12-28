@@ -8,6 +8,7 @@ import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
 import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
 import { velCode } from "../src/boxbuilder/kern/bekleding/velnaam";
 import { hulpmiddelTekst } from "../src/boxbuilder/kern/bouwstenen/magneet";
+import { bc3x } from "../src/boxbuilder/kern/instructie/controle";
 import type { Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
 import { naamOpTekening } from "../src/boxbuilder/kern/instructie/recept";
 import { grijsbordPerDikte } from "../src/boxbuilder/kern/kartonindeling";
@@ -105,6 +106,15 @@ describe("V996: de zinnen en de beelden van de Molenwiek", () => {
   });
   it("BC22: elke zin heeft ten hoogste 15 woorden, ook in het Engels", () => {
     for (const t of [tk, teksten("en")]) for (const b of model.stappen.flatMap((s) => s.beelden)) if (/^beeld\.omslag(TegenWand|InOpening)$/.test(b.zin.sleutel)) expect(zinTekst(t, b.zin).split(/\s+/).length).toBeLessThanOrEqual(15);
+  });
+  it("BC3x: in geen beeld van deze stap snijdt papier door karton, ook bij karton van 1 en 3; het vel op de bodem blijft in beeld", () => {
+    const stap = (m: Beeldmodel) => ({ ...m, stappen: m.stappen.filter((s) => s.id === "romp.buiten:koker.buiten") });
+    for (const t of [undefined, 1, 3]) {
+      const x = met(nieuwOntwerpVan("d6", "nl"), {}, t);
+      const m = stap(t === undefined ? model : maakBeeldmodel(x, berekenTemplate(x)).model);
+      expect(bc3x(m), `karton ${t}`).toEqual([]);
+      for (const b of m.stappen[0]!.beelden) expect(b.papier.some((p) => p.id.startsWith("P1:")), b.id).toBe(true);
+    }
   });
   it("Let op noemt de knip met haar maat, en de schaar staat bij Nodig", () => {
     const nodig = model.stappen.find((s) => s.id === "romp.buiten:koker.buiten")!.nodig!;
