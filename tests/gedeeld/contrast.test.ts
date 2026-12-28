@@ -1,0 +1,310 @@
+// Plan 0.9.8, TT3 (CT1–CT5): rekent tabel 3.2 van het plan na uit src/gedeeld/thema.css, voor beide thema's.
+// De mengsels zijn `color-mix(in oklab, A p%, B)`: een rechte menging in OKLab, daarna terug naar sRGB (8 bits).
+// Het contrast is de formule van WCAG 2. "Tekst" is 4,5 : 1 of meer; "niet-tekst" is 3 : 1 of meer.
+// CT5: een nieuw kleurtoken zonder regel in MAG_VOOR (of in ALIASSEN) maakt deze test rood.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+// ---------- kleurrekenen (geen bibliotheek, W7) ----------
+
+type Rgb = [number, number, number];
+
+const lineair = (c: number) => (c / 255 <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4);
+const acht = (v: number) => Math.round(Math.min(1, Math.max(0, v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055)) * 255);
+
+function vanHex(hex: string): Rgb {
+  const h = hex.length === 4 ? `#${hex[1]}${hex[1]}${hex[2]}${hex[2]}${hex[3]}${hex[3]}` : hex;
+  return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as Rgb;
+}
+const naarHex = (c: Rgb) => `#${c.map((x) => x.toString(16).padStart(2, "0")).join("")}`;
+
+// sRGB → OKLab (Björn Ottosson, de matrices van CSS Color 4)
+function naarOklab(c: Rgb): Rgb {
+  const [r, g, b] = c.map(lineair) as Rgb;
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+}
+function vanOklab([L, a, b]: Rgb): Rgb {
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  return [acht(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s), acht(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s), acht(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s)];
+}
+/** color-mix(in oklab, a p%, b) voor twee dekkende kleuren. */
+function meng(a: Rgb, deel: number, b: Rgb): Rgb {
+  const A = naarOklab(a);
+  const B = naarOklab(b);
+  return vanOklab(A.map((x, i) => x * deel + B[i]! * (1 - deel)) as Rgb);
+}
+/** WCAG 2: de relatieve luminantie. */
+const luminantie = (c: Rgb) => 0.2126 * lineair(c[0]) + 0.7152 * lineair(c[1]) + 0.0722 * lineair(c[2]);
+/** WCAG 2: het contrast van twee kleuren (1 … 21). */
+function contrast(a: Rgb, b: Rgb): number {
+  const [licht, donker] = [luminantie(a), luminantie(b)].sort((x, y) => y - x) as [number, number];
+  return (licht + 0.05) / (donker + 0.05);
+}
+
+// ---------- thema.css lezen ----------
+
+const css = readFileSync(join(__dirname, "..", "..", "src", "gedeeld", "thema.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+
+function declaraties(selector: string): Map<string, string> {
+  const uit = new Map<string, string>();
+  for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (m[1]!.trim().replace(/\s+/g, " ") !== selector) continue;
+    for (const d of m[2]!.split(";")) {
+      const i = d.indexOf(":");
+      if (i > 0) uit.set(d.slice(0, i).trim(), d.slice(i + 1).trim().replace(/\s+/g, " "));
+    }
+  }
+  return uit;
+}
+
+type Thema = "licht" | "donker";
+const THEMAS: Thema[] = ["licht", "donker"];
+const WORTEL = declaraties(":root");
+const DONKER = declaraties(':root[data-thema="donker"]'); // TH4
+const waarde = (naam: string, thema: Thema) => (thema === "donker" ? DONKER.get(naam) : undefined) ?? WORTEL.get(naam);
+
+const NAMEN: Record<string, Rgb> = { black: [0, 0, 0], white: [255, 255, 255] };
+const MENGSEL = /^color-mix\(in oklab, (.+?) (\d+(?:\.\d+)?)%, (.+)\)$/;
+
+/** De kleur van een dekkend token of een dekkende waarde in een thema. */
+function kleur(tekst: string, thema: Thema): Rgb {
+  const t = tekst.trim();
+  if (/^#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?$/.test(t)) return vanHex(t);
+  if (t in NAMEN) return NAMEN[t]!;
+  const v = /^var\((--[\w-]+)\)$/.exec(t);
+  if (v) return kleur(`${v[1]}`, thema);
+  if (t.startsWith("--")) {
+    const w = waarde(t, thema);
+    if (w === undefined) throw new Error(`thema.css heeft geen token ${t}`);
+    return kleur(w, thema);
+  }
+  const m = MENGSEL.exec(t);
+  if (m) {
+    if (m[3] === "transparent" || m[1] === "transparent") throw new Error(`${t} is niet dekkend`);
+    return meng(kleur(m[1]!, thema), Number(m[2]) / 100, kleur(m[3]!, thema));
+  }
+  throw new Error(`geen kleur: ${t}`);
+}
+const hex = (naam: string, thema: Thema) => naarHex(kleur(naam, thema));
+const op = (voor: string, vlak: string, thema: Thema) => contrast(kleur(voor, thema), kleur(vlak, thema));
+
+// ---------- tabel 3.2 ----------
+
+type Rol =
+  | "basis" // TH1: papier, inkt
+  | "tekst" // CT1: 4,5 : 1 of meer op papier, balk, hover, werkvlak en verm-zacht
+  | "niet-tekst" // CT2, CT3: 3 : 1 of meer; geen kleine tekst
+  | "bekend punt" // VK2 (a): blijft zoals het is
+  | "uitgeschakeld" // geen eis
+  | "sier" // geen eis
+  | "vlak" // geen eigen eis; tekst in --inkt erop
+  | "vel" // IN2: in beide thema's licht
+  | "schaduw"; // TH7
+
+type Regel = {
+  /** het mengsel in thema.css (TH3: één percentage voor beide thema's); null = een vaste waarde */
+  mengsel: string | null;
+  licht: string;
+  donker: string;
+  /** contrast op papier, licht en donker (tabel 3.2) */
+  opPapier?: [number, number];
+  /** het kleinste contrast van tekst in --inkt op dit vlak (tabel 3.2, "mag voor") */
+  inktErop?: number;
+  rol: Rol;
+  magVoor: string;
+};
+
+const mix = (basis: string, p: number) => `color-mix(in oklab, var(${basis}) ${p}%, var(--papier))`;
+
+/** Tabel 3.2: per token de rol en de eis. Een token dat hier niet staat, mag niet bestaan (CT5). */
+const MAG_VOOR: Record<string, Regel> = {
+  "--papier": { mengsel: null, licht: "#faf5ea", donker: "#2a2620", rol: "basis", magVoor: "het vlak (TH1)" },
+  "--inkt": { mengsel: null, licht: "#2a2620", donker: "#faf5ea", opPapier: [13.8, 13.8], rol: "tekst", magVoor: "alle tekst, iconen, lijnen" },
+  "--inkt-70": { mengsel: mix("--inkt", 70), licht: "#625d56", donker: "#b6b1a7", opPapier: [6.0, 7.0], rol: "tekst", magVoor: "tweede tekst" },
+  "--inkt-55": { mengsel: mix("--inkt", 55), licht: "#807b73", donker: "#959088", opPapier: [3.9, 4.8], rol: "bekend punt", magVoor: "zie VK2: sneltoetsen en eenheden; in licht onder 4,5 : 1" },
+  "--inkt-30": { mengsel: mix("--inkt", 30), licht: "#b6b1a7", donker: "#625d56", opPapier: [2.0, 2.3], rol: "uitgeschakeld", magVoor: "alleen uitgeschakeld (geen eis)" },
+  "--rand": { mengsel: mix("--inkt", 15), licht: "#d7d2c8", donker: "#45413a", opPapier: [1.4, 1.5], rol: "sier", magVoor: "scheidingslijnen (sier)" },
+  "--raster": { mengsel: mix("--inkt", 12), licht: "#ded9cf", donker: "#3f3b34", rol: "sier", magVoor: "raster" },
+  "--hover": { mengsel: mix("--inkt", 8), licht: "#e7e2d8", donker: "#38342d", inktErop: 11.4, rol: "vlak", magVoor: "vlak onder tekst in --inkt (11,4 of meer)" },
+  "--werkvlak": { mengsel: mix("--inkt", 6), licht: "#ece7dc", donker: "#35302a", rol: "vlak", magVoor: "vlak" },
+  "--balk": { mengsel: mix("--inkt", 4), licht: "#f1ece1", donker: "#312d27", inktErop: 12.6, rol: "vlak", magVoor: "vlak onder tekst in --inkt (12,6 of meer)" },
+  "--vermiljoen": { mengsel: null, licht: "#e34234", donker: "#e34234", opPapier: [3.8, 3.7], rol: "niet-tekst", magVoor: "niet-tekst; geen kleine tekst (KL2)" },
+  "--verm-zacht": { mengsel: mix("--vermiljoen", 12), licht: "#fbe1d4", donker: "#3f2c23", inktErop: 12.1, rol: "vlak", magVoor: "vlak onder tekst in --inkt (12,1)" },
+  // IN2 (VK3 a): een vel is altijd licht
+  "--vel": { mengsel: null, licht: "#faf5ea", donker: "#faf5ea", rol: "vel", magVoor: "het vlak van een vel, een uitslag of een print (IN2)" },
+  "--vel-inkt": { mengsel: null, licht: "#2a2620", donker: "#2a2620", rol: "vel", magVoor: "tekst en lijnen op een vel (IN2)" },
+  // TH7: geen contrasteis; de test van de schaduw staat hieronder
+  "--schaduw": { mengsel: null, licht: "inkt 14 % + transparant", donker: "zwart 45 % + transparant", rol: "schaduw", magVoor: "de schaduw van menu's en vensters (TH7)" },
+};
+
+/** Namen die een ander token doorgeven (de schets van de steekbinding leest ze). Geen eigen regel: de regel van het doel geldt. */
+const ALIASSEN: Record<string, string> = {
+  "--color-text-primary": "--inkt",
+  "--color-border-secondary": "--rand",
+  "--color-text-secondary": "--inkt-55",
+};
+
+const TOLERANTIE_KANAAL = 1; // afronding op 8 bits
+const TOLERANTIE_CONTRAST = 0.1;
+const dichtbij = (a: number, b: number) => Math.abs(a - b) <= TOLERANTIE_CONTRAST + 1e-9;
+function verschil(a: string, b: string): number {
+  const [x, y] = [vanHex(a), vanHex(b)];
+  return Math.max(...x.map((v, i) => Math.abs(v - y[i]!)));
+}
+
+const dekkend = Object.entries(MAG_VOOR).filter(([, r]) => r.rol !== "schaduw");
+const metRol = (...rollen: Rol[]) => Object.entries(MAG_VOOR).filter(([, r]) => rollen.includes(r.rol)).map(([naam]) => naam);
+const VLAKKEN_VOOR_TEKST = ["--papier", "--balk", "--hover", "--werkvlak", "--verm-zacht"];
+
+describe("TT3: het rekenwerk zelf", () => {
+  it("zwart op wit is 21 : 1; een kleur op zichzelf 1 : 1", () => {
+    expect(contrast([0, 0, 0], [255, 255, 255])).toBeCloseTo(21, 6);
+    expect(contrast([227, 66, 52], [227, 66, 52])).toBe(1);
+  });
+  it("sRGB → OKLab → sRGB geeft dezelfde kleur", () => {
+    for (const h of ["#faf5ea", "#2a2620", "#e34234", "#000000", "#ffffff", "#807b73"]) expect(naarHex(vanOklab(naarOklab(vanHex(h))))).toBe(h);
+  });
+  it("een mengsel van 100 % en van 0 % is de kleur zelf", () => {
+    expect(naarHex(meng(vanHex("#2a2620"), 1, vanHex("#faf5ea")))).toBe("#2a2620");
+    expect(naarHex(meng(vanHex("#2a2620"), 0, vanHex("#faf5ea")))).toBe("#faf5ea");
+  });
+});
+
+describe("TT3 (TH4): thema.css heeft twee thema's", () => {
+  it("het blok :root[data-thema=\"donker\"] bestaat en wisselt papier en inkt", () => {
+    expect(DONKER.size).toBeGreaterThan(0);
+    expect(hex("--papier", "donker")).toBe(hex("--inkt", "licht"));
+    expect(hex("--inkt", "donker")).toBe(hex("--papier", "licht"));
+  });
+});
+
+describe("TT3 (TH3): elk mengsel heeft het percentage van tabel 3.2", () => {
+  it.each(dekkend.filter(([, r]) => r.mengsel).map(([naam, r]) => [naam, r.mengsel!] as const))("%s: %s", (naam, mengsel) => {
+    expect(WORTEL.get(naam)).toBe(mengsel);
+  });
+});
+
+describe.each(THEMAS)("TT3 (CT5): tabel 3.2 in %s", (thema) => {
+  const i = thema === "licht" ? 0 : 1;
+
+  it.each(dekkend.map(([naam, r]) => [naam, r[thema]] as const))("%s is %s (± 1 per kanaal)", (naam, verwacht) => {
+    const echt = hex(naam, thema);
+    expect(verschil(echt, verwacht), `${naam} in ${thema}: ${echt}, tabel: ${verwacht}`).toBeLessThanOrEqual(TOLERANTIE_KANAAL);
+  });
+
+  it.each(dekkend.filter(([, r]) => r.opPapier).map(([naam, r]) => [naam, r.opPapier![i]!] as const))("%s op papier: %f : 1 (± 0,1)", (naam, verwacht) => {
+    const echt = op(naam, "--papier", thema);
+    expect(dichtbij(echt, verwacht), `${naam} op papier in ${thema}: ${echt.toFixed(2)}, tabel: ${verwacht}`).toBe(true);
+  });
+
+  // CT1: tekst is --inkt of --inkt-70, op papier en op elk vlak onder tekst
+  it.each(metRol("tekst").flatMap((t) => VLAKKEN_VOOR_TEKST.map((v) => [t, v] as const)))("CT1: tekst in %s op %s is 4,5 : 1 of meer", (tekst, vlak) => {
+    expect(op(tekst, vlak, thema)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  // CT2: niet-tekst (iconen, lijnen, focusring) is 3 : 1 of meer
+  it.each(metRol("niet-tekst"))("CT2: %s op papier is 3 : 1 of meer", (naam) => {
+    expect(op(naam, "--papier", thema)).toBeGreaterThanOrEqual(3);
+  });
+  // CT3 (KL2): vermiljoen haalt 4,5 : 1 nergens; het is dus nooit kleine tekst
+  it.each(metRol("niet-tekst"))("CT3: %s is geen kleur voor kleine tekst (onder 4,5 : 1 op papier en op inkt)", (naam) => {
+    expect(op(naam, "--papier", thema)).toBeLessThan(4.5);
+    expect(op(naam, "--inkt", thema)).toBeLessThan(4.5);
+  });
+  it("CT3: vermiljoen op een inktvlak is 3,7 (licht) of 3,8 (donker): alleen niet-tekst", () => {
+    const echt = op("--vermiljoen", "--inkt", thema);
+    expect(dichtbij(echt, [3.7, 3.8][i]!), echt.toFixed(2)).toBe(true);
+    expect(echt).toBeGreaterThanOrEqual(3);
+  });
+
+  // tabel 3.2, "mag voor": een vlak onder tekst in --inkt
+  it.each(dekkend.filter(([, r]) => r.inktErop).map(([naam, r]) => [naam, r.inktErop!] as const))("tekst in --inkt op %s is %f : 1 of meer (± 0,1)", (vlak, eis) => {
+    expect(op("--inkt", vlak, thema)).toBeGreaterThanOrEqual(eis - TOLERANTIE_CONTRAST);
+  });
+  it.each(metRol("vlak"))("%s is een vlak: het wijkt weinig af van papier (onder 1,3 : 1)", (vlak) => {
+    expect(op(vlak, "--papier", thema)).toBeLessThan(1.3);
+  });
+
+  // TH8: een inktvlak is background --inkt met color --papier
+  it("TH8: papier op een inktvlak is 13,8 : 1", () => {
+    const echt = op("--papier", "--inkt", thema);
+    expect(dichtbij(echt, 13.8), echt.toFixed(2)).toBe(true);
+    expect(echt).toBeGreaterThanOrEqual(4.5);
+  });
+
+  // IN2: een vel is altijd licht
+  it("IN2: --vel-inkt op --vel is 13,8 : 1 en het vel is licht", () => {
+    const echt = op("--vel-inkt", "--vel", thema);
+    expect(dichtbij(echt, 13.8), echt.toFixed(2)).toBe(true);
+    expect(luminantie(kleur("--vel", thema))).toBeGreaterThan(0.8);
+    expect(hex("--vel", thema)).toBe(hex("--vel", "licht"));
+    expect(hex("--vel-inkt", thema)).toBe(hex("--vel-inkt", "licht"));
+  });
+});
+
+describe("TT3 (VK2 a): --inkt-55 is een bekend punt", () => {
+  // Bekend punt (plan 3.2, bevinding): --inkt-55 draagt kleine tekst (sneltoetsen, eenheden) en haalt in licht geen
+  // 4,5 : 1. Keuze VK2 (a): het blijft zo, want het lichte thema verandert niet (TH9). Deze test legt de waarde vast.
+  // Wordt het mengsel sterker (VK2 b), dan wordt deze test rood en gaat --inkt-55 naar de rol "tekst".
+  it("licht: 3,9 : 1 op papier – onder de eis voor tekst (4,5), boven die voor niet-tekst (3)", () => {
+    const echt = op("--inkt-55", "--papier", "licht");
+    expect(dichtbij(echt, 3.9), echt.toFixed(2)).toBe(true);
+    expect(echt).toBeGreaterThanOrEqual(3);
+    expect(echt).toBeLessThan(4.5);
+  });
+  it("licht: 3,5 : 1 op --balk (± 0,1), 3 : 1 of meer", () => {
+    const echt = op("--inkt-55", "--balk", "licht");
+    expect(dichtbij(echt, 3.5), echt.toFixed(2)).toBe(true);
+    expect(echt).toBeGreaterThanOrEqual(3);
+  });
+  it("donker: 4,5 : 1 of meer op papier (de donkere modus maakt het niet erger)", () => {
+    expect(DONKER.size).toBeGreaterThan(0);
+    expect(op("--inkt-55", "--papier", "donker")).toBeGreaterThanOrEqual(4.5);
+    expect(op("--inkt-55", "--papier", "donker")).toBeGreaterThan(op("--inkt-55", "--papier", "licht"));
+  });
+});
+
+describe("TT3 (TH7): de schaduw", () => {
+  const delen = (thema: Thema) => MENGSEL.exec(waarde("--schaduw", thema) ?? "");
+  it("licht: inkt 14 % met transparant", () => {
+    const m = delen("licht");
+    expect(m?.slice(1)).toEqual(["var(--inkt)", "14", "transparent"]);
+  });
+  it("donker: geen lichte schaduw – de kleur is zwart (luminantie 0), met transparant", () => {
+    expect(DONKER.has("--schaduw")).toBe(true);
+    const m = delen("donker");
+    expect(m?.[3]).toBe("transparent");
+    expect(luminantie(kleur(m![1]!, "donker"))).toBe(0);
+    expect(Number(m![2])).toBe(45);
+  });
+});
+
+describe("TT3 (CT5): elk kleurtoken heeft een regel in de tabel \"mag voor\"", () => {
+  const isKleur = (w: string) => /^#[0-9a-fA-F]{3,8}$|color-mix\(|^var\(--|^(?:rgba?|hsla?|oklab|oklch|lab|lch|hwb)\(|^(?:black|white|transparent|currentColor)$/i.test(w);
+  const tokens = [...new Set([...WORTEL, ...DONKER].filter(([naam, w]) => naam.startsWith("--") && isKleur(w)).map(([naam]) => naam))];
+
+  it("er zijn kleurtokens gevonden; --letter is er geen", () => {
+    expect(tokens).toContain("--papier");
+    expect(tokens).not.toContain("--letter");
+  });
+  it("geen kleurtoken zonder regel (een nieuw token: eerst een regel in tabel 3.2 en in MAG_VOOR)", () => {
+    expect(tokens.filter((naam) => !(naam in MAG_VOOR) && !(naam in ALIASSEN))).toEqual([]);
+  });
+  it("elke regel van MAG_VOOR heeft een token in thema.css", () => {
+    expect(Object.keys(MAG_VOOR).filter((naam) => !WORTEL.has(naam))).toEqual([]);
+  });
+  it.each(Object.entries(ALIASSEN))("%s is alleen een andere naam voor %s", (alias, doel) => {
+    expect(WORTEL.get(alias)).toBe(`var(${doel})`);
+    expect(doel in MAG_VOOR).toBe(true);
+    expect(DONKER.has(alias)).toBe(false);
+  });
+  it("elke regel noemt waar het token voor mag", () => {
+    for (const [naam, r] of Object.entries(MAG_VOOR)) expect(r.magVoor.length, naam).toBeGreaterThan(3);
+  });
+});
