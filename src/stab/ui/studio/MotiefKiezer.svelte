@@ -47,7 +47,7 @@
 
 {#if studio.kiesMotief}
   <div class="dialoog" role="dialog" aria-label={t("stab.studio.motiefInvoegen.titel")}>
-    <div class="vak">
+    <div class="vak bound-venster">
       <h3>{t("stab.studio.motiefInvoegen.titel")}</h3>
       <input type="search" bind:value={zoek} placeholder={t("stab.studio.motiefInvoegen.zoek")} aria-label={t("stab.studio.motiefInvoegen.zoek")} />
       {#if motieven === null}
@@ -85,10 +85,11 @@
   }
   .vak {
     background: var(--papier);
-    /* TH7, TH9: haarlijn om het zwevende vlak; in licht doorzichtig (voorlopig) */
+    color: var(--inkt);
+    /* TH7, TH9: haarlijn om het zwevende vlak; in licht doorzichtig (de vorm van het venster valt buiten besluit K1) */
     box-shadow: 0 0 0 1px var(--tip-rand);
-    padding: 1rem 1.3rem;
     border-radius: 4px;
+    padding: 1rem 1.3rem;
     display: flex;
     flex-direction: column;
     gap: 0.6rem;
@@ -113,9 +114,10 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 0.2rem;
+    /* K1: een kaart is hoger dan een knop van 28 px; rand, vlak en tekst komen van het venster */
+    height: auto;
     padding: 0.5rem;
     text-align: left;
-    background: var(--papier);
   }
   .mini {
     display: block;

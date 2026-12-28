@@ -134,7 +134,7 @@ describe("4.1: de opbouw van Startvenster.svelte", () => {
     expect(stijl).toMatch(/opacity: 0\.045/);
     expect(stijl).toMatch(/pointer-events: none/);
   });
-  it("HM7 (voorlopig): de maat van de schaduw is die van het artboard (1020 px op 900 hoog), niet 'ongeveer 70 %'", () => {
+  it("HM7 (besluit K3): de maat van de schaduw is die van het artboard (1020 px op 900 hoog), niet 'ongeveer 70 %'", () => {
     // docs/0.9.8/mockup/canvas/Main.dc.html: right -170px, top 70px, 1020 × 1020 px op een artboard van 900 hoog
     const artboard = lees("docs/0.9.8/mockup/canvas/Main.dc.html");
     expect(artboard).toContain("right: -170px; top: 70px; width: 1020px; height: 1020px");

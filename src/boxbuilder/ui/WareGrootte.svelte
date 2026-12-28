@@ -155,7 +155,8 @@
 <svelte:window onkeydowncapture={toets} />
 
 <!-- PW2: over het hele scherm, boven de bibliotheek; een klik buiten het beeld sluit niet -->
-<div class="ware" role="dialog" aria-modal="true" aria-label={t("bib.wareGrootte")} tabindex="-1" data-testid="ware-grootte"
+<!-- K1: de klasse bound-venster geeft de knop Sluiten de stijl van Bound (thema.css): vlak --papier met tekst --inkt -->
+<div class="ware bound-venster" role="dialog" aria-modal="true" aria-label={t("bib.wareGrootte")} tabindex="-1" data-testid="ware-grootte"
   data-schaal={schaal} data-passend={passendStand} use:focus
   onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.stopPropagation()}>
   <div class="vak" bind:this={vak} bind:clientWidth={vakB} bind:clientHeight={vakH} role="presentation"
@@ -230,9 +231,5 @@
   }
   .ruimte {
     flex: 1;
-  }
-  .balk button {
-    font: inherit;
-    color: var(--inkt);
   }
 </style>

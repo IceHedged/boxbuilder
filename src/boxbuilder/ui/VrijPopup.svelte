@@ -56,7 +56,8 @@
 </script>
 
 <div class="achtergrond" role="presentation">
-  <div class="venster" role="dialog" aria-modal="true" aria-labelledby="vrij-titel">
+  <!-- K1 (KL3, TH8): de klasse bound-venster geeft de knoppen en de keuzerondjes de stijl van Bound (thema.css) -->
+  <div class="venster bound-venster" role="dialog" aria-modal="true" aria-labelledby="vrij-titel">
     <h2 id="vrij-titel">{t("vrij.titel")}</h2>
     <div class="tekening">
       <!-- eslint-disable-next-line svelte/no-at-html-tags -- eigen SVG -->
@@ -84,7 +85,7 @@
       <p class="melding" role="status">⚠ {vul(t(`melding.${m.code}` as Sleutel), waarden(m.waarden))}</p>
     {/each}
     <div class="knoppen">
-      <button class="hoofd" onclick={() => onklaar(pasToe(ontwerp, vertaling, keuzes))}>{t("vrij.aanpassen")}</button>
+      <button class="primair" onclick={() => onklaar(pasToe(ontwerp, vertaling, keuzes))}>{t("vrij.aanpassen")}</button>
       <button onclick={() => onklaar(zetTerug(ontwerp))}>{t("vrij.terugzetten")}</button>
       <button onclick={onblijf}>{t("vrij.blijf")}</button>
     </div>
@@ -159,8 +160,5 @@
     gap: 0.4rem;
     justify-content: flex-end;
     margin-top: 0.8rem;
-  }
-  .hoofd {
-    font-weight: 600;
   }
 </style>

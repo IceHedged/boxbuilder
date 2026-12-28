@@ -55,7 +55,7 @@
 </script>
 
 {#if studio.item && !studio.motiefPad}
-  <div class="paneel-lijf">
+  <div class="paneel-lijf bound-venster">
     {#if !studio.versieLijst.length}
       <p class="hint">{t("stab.v.leeg")}</p>
     {:else}
@@ -121,8 +121,10 @@
     gap: 0.25rem;
     flex-wrap: wrap;
   }
+  /* K1: een kleine knop in een regel van de lijst; rand, vlak en tekst komen van het venster */
   .knoppen button {
+    height: 22px;
     font-size: 0.75rem;
-    padding: 0.1rem 0.35rem;
+    padding: 0 0.35rem;
   }
 </style>

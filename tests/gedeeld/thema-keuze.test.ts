@@ -46,10 +46,22 @@ describe("IN4: themaKleur zonder DOM geeft de lichte waarde", () => {
   const css = lees("src/gedeeld/thema.css").replace(/\/\*[\s\S]*?\*\//g, "");
   const blok = /:root\s*\{([^{}]*)\}/.exec(css)![1]!;
   const waarde = (naam: string) => new RegExp(`${naam}\\s*:\\s*([^;]+);`).exec(blok)?.[1]?.trim();
-  const licht = (w: string | undefined) => /^light-dark\(\s*(#[0-9a-f]{6})\s*,/.exec(w ?? "")?.[1] ?? w;
+  /** de lichte waarde: een hex, het lichte deel van light-dark(), of het token dat een naam doorgeeft (var()) */
+  const licht = (w: string | undefined): string | undefined => {
+    const door = /^var\((--[\w-]+)\)$/.exec(w ?? "")?.[1];
+    return door ? licht(waarde(door)) : (/^light-dark\(\s*(#[0-9a-f]{6})\s*,/.exec(w ?? "")?.[1] ?? w);
+  };
+  // K2 (IN3): --ruimte geeft --werkvlak door, en dat is een mengsel. De reserve is de lichte uitkomst van dat mengsel;
+  // tests/gedeeld/contrast.test.ts rekent haar na (daar staat het kleurrekenen).
+  const MENGSEL_DOORGEGEVEN: Record<string, string> = { "--ruimte": "var(--werkvlak)" };
 
-  it.each(Object.entries(RESERVE))("RESERVE %s = %s, zoals in thema.css", (naam, hex) => {
+  it.each(Object.entries(RESERVE).filter(([naam]) => !(naam in MENGSEL_DOORGEGEVEN)))("RESERVE %s = %s, zoals in thema.css", (naam, hex) => {
     expect(licht(waarde(naam))).toBe(hex);
+  });
+  it.each(Object.entries(MENGSEL_DOORGEGEVEN))("RESERVE %s: thema.css geeft %s door (een mengsel; de waarde staat in TT3)", (naam, door) => {
+    expect(waarde(naam)).toBe(door);
+    expect(RESERVE[naam]).toMatch(/^#[0-9a-f]{6}$/);
+    expect(licht(waarde(naam))).toMatch(/^color-mix\(/);
   });
   it("elk token van thema.css met een vaste waarde staat in RESERVE", () => {
     const vast = [...blok.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].filter((m) => /^#[0-9a-f]{6}$|^light-dark\(\s*#[0-9a-f]{6}\s*,/.test(m[2]!.trim())).map((m) => m[1]!);

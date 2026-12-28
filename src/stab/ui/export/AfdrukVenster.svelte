@@ -52,7 +52,7 @@
 </script>
 
 <div class="dialoog" role="dialog" aria-label={t("stab.da.titel")}>
-  <div>
+  <div class="bound-venster">
     <h3>{t("stab.da.titel")}</h3>
     <p class="klein">{titel} · {vul(t(paginas.length === 1 ? "stab.da.pagina" : "stab.da.paginas"), { n: String(paginas.length) })}</p>
     {#if stap === "kiezen"}
@@ -85,7 +85,8 @@
   }
   .dialoog > div {
     background: var(--papier);
-    /* TH7, TH9: haarlijn om het zwevende vlak; in licht doorzichtig (voorlopig) */
+    color: var(--inkt);
+    /* TH7, TH9: haarlijn om het zwevende vlak; in licht doorzichtig (de vorm van het venster valt buiten besluit K1) */
     box-shadow: 0 0 0 1px var(--tip-rand);
     border-radius: 6px;
     padding: 1rem 1.2rem;

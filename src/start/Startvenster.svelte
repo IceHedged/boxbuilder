@@ -177,7 +177,7 @@
     color: var(--inkt);
     font-size: 13px;
   }
-  /* HM7: groot, rechts, deels buiten beeld; inkt met dekking 4,5 %. Voorlopig de maten van het artboard (1020 px
+  /* HM7: groot, rechts, deels buiten beeld; inkt met dekking 4,5 %. Besluit K3: de maten van het artboard (1020 px
      breed en hoog, 70 px van boven en 170 px buiten beeld, op 900 hoog), niet de "ongeveer 70 %" van het plan. */
   .schaduw {
     position: absolute;

@@ -85,6 +85,70 @@ describe("TT2 (TH4): alleen thema.css heeft een selector op data-thema", () => {
   });
 });
 
+// Besluit K1 (KL3, TH8): een klein venster met de klasse .bound-venster krijgt in BEIDE thema's de stijl van Bound voor
+// kale knoppen en velden. Dit is het ene mechanisme naast de regels voor donker: benoemd, gewicht nul, alleen tokens.
+describe("TT2 (K1): .bound-venster geeft kale knoppen en velden de stijl van Bound, in beide thema's", () => {
+  const VENSTER = ":where(.bound-venster) ";
+  const venster = alle.filter((b) => b.selector.includes("bound-venster"));
+  const rest = (b: Blok) => b.selector.slice(VENSTER.length);
+  const metDeel = (deel: string) => venster.filter((b) => rest(b).includes(deel));
+
+  it("de regels bestaan en beginnen alle met :where(.bound-venster): gewicht nul", () => {
+    expect(venster.length).toBeGreaterThan(0);
+    for (const b of venster) {
+      expect(b.selector.startsWith(VENSTER), b.selector).toBe(true);
+      expect(rest(b) === "::placeholder" || /^(?::where\([^{}]+\))+$/.test(rest(b)), b.selector).toBe(true);
+    }
+  });
+  it("zij kennen het thema niet (TH5) en zetten geen token; elke kleur is een token", () => {
+    for (const b of venster) {
+      expect(b.selector).not.toMatch(/data-thema/);
+      for (const [naam, waarde] of b.regels) {
+        expect(naam.startsWith("--"), `${b.selector}: ${naam}`).toBe(false);
+        expect(naam, b.selector).not.toBe("color-scheme");
+        expect(waarde.replace(/var\(--[\w-]+\)/g, ""), `${b.selector}: ${naam}`).not.toMatch(/#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|light-dark|color-mix)\(|\b(?:white|black)\b/);
+      }
+    }
+  });
+  it("de enige klasse van een component in thema.css is .primair, en alleen binnen .bound-venster", () => {
+    for (const b of venster) expect(rest(b).match(/\.[a-z][\w-]*/g)?.every((k) => k === ".primair") ?? true, b.selector).toBe(true);
+    expect(alle.filter((b) => /[.#][a-z]/i.test(b.selector.replace(/"[^"]*"/g, "")) && !b.selector.startsWith(VENSTER)).map((b) => b.selector)).toEqual([]);
+  });
+  it("KL3, TH8: de primaire knop (button.primair) is een inktvlak: vlak --inkt en tekst --papier, samen, ook bij hover", () => {
+    const primair = metDeel(".primair");
+    expect(primair).toHaveLength(1);
+    expect(rest(primair[0]!)).toBe(":where(button.primair, button.primair:enabled:hover)");
+    expect(primair[0]!.regels.get("background-color")).toBe("var(--inkt)");
+    expect(primair[0]!.regels.get("color")).toBe("var(--papier)");
+    expect(primair[0]!.regels.get("border-color")).toBe("var(--inkt)");
+    // bij gelijk gewicht wint de laatste regel: het inktvlak staat ná de gewone knop en ná hover
+    const volg = venster.map(rest);
+    expect(volg.indexOf(rest(primair[0]!))).toBeGreaterThan(volg.indexOf(":where(button:enabled:hover)"));
+    expect(volg.indexOf(":where(button:enabled:hover)")).toBeGreaterThan(volg.indexOf(":where(button)"));
+  });
+  it("de maten en kleuren zijn die van .dknop en de velden in Dialoog.svelte", () => {
+    const knop = venster.find((b) => rest(b) === ":where(button)")!.regels;
+    expect(Object.fromEntries(knop)).toEqual({ height: "28px", padding: "0 14px", border: "1px solid var(--inkt-55)", "border-radius": "3px", "background-color": "var(--papier)", color: "var(--inkt)", font: "inherit" });
+    const veld = venster.find((b) => rest(b).startsWith(":where(select, textarea, input:not("))!.regels;
+    expect(Object.fromEntries(veld)).toEqual({ "min-height": "24px", padding: "0 6px", border: "1px solid var(--veld-rand)", "border-radius": "2px", "background-color": "var(--papier)", color: "var(--inkt)", font: "inherit" });
+    const dialoog = lees("src/gedeeld/ui/raam/Dialoog.svelte");
+    for (const deel of ["height: 28px;", "padding: 0 14px;", "border: 1px solid var(--inkt-55);", "border-radius: 3px;", "border: 1px solid var(--veld-rand);", "min-height: 24px;", "padding: 0 6px;", "opacity: 0.45;", "accent-color: var(--inkt);"]) expect(dialoog, deel).toContain(deel);
+    expect(metDeel(":disabled")[0]!.regels.get("opacity")).toBe("0.45");
+    expect(metDeel('[type="checkbox"], input[type="radio"]')[0]!.regels.get("accent-color")).toBe("var(--inkt)");
+  });
+  it("CT2: de focusring is vermiljoen", () => {
+    expect(metDeel(":focus-visible")[0]!.regels.get("outline")).toBe("2px solid var(--vermiljoen)");
+  });
+  it("de regels staan ná die voor donker: een venster is in beide thema's gelijk", () => {
+    const eersteVenster = alle.findIndex((b) => b.selector.startsWith(VENSTER));
+    const laatsteDonker = alle.reduce((n, b, i) => (b.selector.includes("data-thema") ? i : n), -1);
+    expect(eersteVenster).toBeGreaterThan(laatsteDonker);
+  });
+  it("TH5: geen component stijlt de klasse zelf of maakt haar na (alleen thema.css kent de selector)", () => {
+    expect(met(/\.bound-venster\b/).sort()).toEqual([THEMA_CSS]);
+  });
+});
+
 describe("TT2 (TH5): prefers-color-scheme staat alleen onder src/gedeeld/", () => {
   it("geen bestand buiten src/gedeeld/, behalve het startblok van index.html (TK3, voorlopig)", () => {
     // index.html loopt vóór de bundel: het is de ene benoemde uitzondering (zie de tests van het startblok hieronder)

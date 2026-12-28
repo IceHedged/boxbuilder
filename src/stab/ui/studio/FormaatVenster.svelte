@@ -72,6 +72,7 @@
 
 <div class="dialoog" role="dialog" aria-label={t("stab.studio.formaat.titel")}>
   <form
+    class="bound-venster"
     onsubmit={(e) => {
       e.preventDefault();
       if ("r" in uitkomst) void toepassen(uitkomst.r, kopie || kopieVerplicht);
@@ -136,11 +137,12 @@
   }
   form {
     background: var(--papier);
-    /* TH7, TH9: haarlijn om het zwevende vlak; in licht doorzichtig (voorlopig). Binnen de rand (inset): een
-       doorzichtige schaduw buiten het vlak verandert in licht de kleur van een uitgeschakelde keuzelijst (1 van 255). */
+    color: var(--inkt);
+    /* TH7, TH9: haarlijn om het zwevende vlak; in licht doorzichtig (de vorm van het venster valt buiten besluit K1).
+       Binnen de rand (inset), zoals vóór K1. */
     box-shadow: inset 0 0 0 1px var(--tip-rand);
-    padding: 1rem 1.3rem;
     border-radius: 4px;
+    padding: 1rem 1.3rem;
     display: flex;
     flex-direction: column;
     gap: 0.6rem;

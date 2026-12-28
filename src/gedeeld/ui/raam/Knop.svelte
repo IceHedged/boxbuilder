@@ -61,6 +61,8 @@
   .knop:disabled {
     color: var(--inkt-30);
     background: transparent;
+    /* K1: in een klein venster (klasse bound-venster) dimt thema.css een uitgeschakelde kale knop; deze knop dimt zichzelf al */
+    opacity: 1;
   }
   .knop:focus-visible {
     outline: 2px solid var(--vermiljoen);

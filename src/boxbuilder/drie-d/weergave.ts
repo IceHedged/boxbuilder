@@ -66,8 +66,9 @@ const DOORZICHTIG = 0.35;
 // H6: grijsbord grijs.
 const KLEUR_KARTON = 0x9a9a96;
 const KLEUR_PAPIER = 0xe8dcc8;
-// Plan 0.9.8, IN3 (U2): de kleuren van de 3D-ruimte komen uit thema.css. In licht zijn het de waarden van vóór 0.9.8
-// (TH9: #faf8f4, #3a3a3a, #222222, #1f6feb, #d9822b, #d03030). De materialen, het licht en de arcering blijven vast (IN1).
+// Plan 0.9.8, IN3 (U2, besluit K2): de kleuren van de 3D-ruimte komen uit thema.css. Het vlak is het werkvlak en de
+// assen zijn inkt, in beide thema's. De lijn, de greep, de pijl en de botsing liggen op het model en zijn de waarden
+// van vóór 0.9.8 (#3a3a3a, #1f6feb, #d9822b, #d03030). De materialen, het licht en de arcering blijven vast (IN1).
 const KLEUR_RUIMTE = (): number => tokenHex("--ruimte");
 const KLEUR_RAND = (): number => tokenHex("--ruimte-lijn");
 const KLEUR_AS = (): number => tokenHex("--ruimte-as");

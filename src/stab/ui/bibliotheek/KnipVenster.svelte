@@ -77,7 +77,7 @@
 </script>
 
 <div class="dialoog" role="dialog" aria-label={t("stab.k.titel")}>
-  <div>
+  <div class="bound-venster">
     <h3>{t("stab.k.titel")}: {item.title}</h3>
     <div class="raster">
       <label for="k-keuze">{inst ? t("stab.k.module") : t("stab.k.motief")}</label>
@@ -127,7 +127,8 @@
   }
   .dialoog > div {
     background: var(--papier);
-    /* TH7, TH9: haarlijn om het zwevende vlak; in licht doorzichtig (voorlopig) */
+    color: var(--inkt);
+    /* TH7, TH9: haarlijn om het zwevende vlak; in licht doorzichtig (de vorm van het venster valt buiten besluit K1) */
     box-shadow: 0 0 0 1px var(--tip-rand);
     padding: 1rem 1.3rem;
     max-width: 50rem;
@@ -158,9 +159,5 @@
     display: flex;
     gap: 0.5rem;
     justify-content: flex-end;
-  }
-  .primair {
-    background: var(--inkt);
-    color: var(--papier);
   }
 </style>

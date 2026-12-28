@@ -127,8 +127,9 @@ export const RESERVE: Readonly<Record<string, string>> = {
   "--vermiljoen": "#e34234",
   "--vel": "#faf5ea",
   "--vel-inkt": "#2a2620",
-  "--ruimte": "#faf8f4",
-  "--ruimte-as": "#222222",
+  // IN3 (K2): --ruimte is var(--werkvlak) en --ruimte-as is var(--inkt); hier de lichte uitkomst (TT3 rekent haar na)
+  "--ruimte": "#ece7dc",
+  "--ruimte-as": "#2a2620",
   "--ruimte-lijn": "#3a3a3a",
   "--ruimte-greep": "#1f6feb",
   "--ruimte-pijl": "#d9822b",

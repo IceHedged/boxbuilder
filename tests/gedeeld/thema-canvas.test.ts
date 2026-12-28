@@ -1,6 +1,6 @@
 // Plan 0.9.8, IN3, IN4 (U2, U3): code die op een canvas tekent (three.js), leest de kleuren van de UI alleen met
-// themaKleur en tekent opnieuw bij themaGewijzigd. TH9: de tokens van de 3D-ruimte hebben in licht de waarden van
-// vóór 0.9.8, zodat het lichte beeld gelijk blijft.
+// themaKleur en tekent opnieuw bij themaGewijzigd. K2: het vlak van de 3D-ruimte is het werkvlak en de assen zijn
+// inkt, in beide thema's. De tokens op het model (IN1) houden de waarden van vóór 0.9.8.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -65,11 +65,22 @@ describe("IN3: de kleuren van de 3D-ruimte komen uit de tokens", () => {
   });
 });
 
-describe("TH9: in licht zijn de tokens van de ruimte de kleuren van vóór 0.9.8", () => {
+describe("IN3 (K2): het vlak en de assen van de ruimte zijn UI en volgen de tokens", () => {
+  it("--ruimte geeft --werkvlak door en --ruimte-as geeft --inkt door, zonder waarde per thema", () => {
+    expect(waarde(licht, "--ruimte")).toBe("var(--werkvlak)");
+    expect(waarde(licht, "--ruimte-as")).toBe("var(--inkt)");
+    // zonder DOM (tests in Node) geeft themaKleur de lichte uitkomst
+    expect(RESERVE["--ruimte"]).toBe("#ece7dc");
+    expect(RESERVE["--ruimte-as"]).toBe(waarde(licht, "--inkt"));
+  });
+  it("de lichte achtergrond van vóór 0.9.8 staat niet meer in thema.css of thema.ts", () => {
+    for (const pad of ["src/gedeeld/thema.css", "src/gedeeld/thema.ts"]) expect(lees(pad).toLowerCase(), pad).not.toMatch(/faf8f4|#222222/);
+  });
+});
+
+describe("IN1: de tokens op het model hebben de kleuren van vóór 0.9.8", () => {
   it.each([
-    ["--ruimte", "#faf8f4"],
     ["--ruimte-lijn", "#3a3a3a"],
-    ["--ruimte-as", "#222222"],
     ["--ruimte-greep", "#1f6feb"],
     ["--ruimte-pijl", "#d9822b"],
     ["--ruimte-botsing", "#d03030"],
@@ -82,7 +93,7 @@ describe("TH9: in licht zijn de tokens van de ruimte de kleuren van vóór 0.9.8
     expect(RESERVE[naam]).toBe(oud);
   });
 
-  it("TH4: het blok voor donker zet geen token van de ruimte (light-dark volgt color-scheme)", () => {
+  it("TH4: het blok voor donker zet geen token van de ruimte (de tokens volgen papier en inkt)", () => {
     expect(donker.slice(0, donker.indexOf("}"))).not.toMatch(/--ruimte/);
   });
 

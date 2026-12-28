@@ -73,7 +73,7 @@
   const pct = (x: number) => `${x > 0 ? "+" : ""}${g(x)} %`;
 </script>
 
-<section class="kaart" aria-label={t("stab.np.titel")}>
+<section class="kaart bound-venster" aria-label={t("stab.np.titel")}>
   <h3>{t("stab.np.titel")}</h3>
   {#if proeven.length}
     <table>

@@ -130,7 +130,7 @@
   };
 </script>
 
-<section class="kaart wikkel" aria-label={t("wikkel.vinkje")} data-wikkel>
+<section class="kaart wikkel bound-venster" aria-label={t("wikkel.vinkje")} data-wikkel>
   <h3>{vul(t("wikkel.kop"), { mm: status.maten.join(" / ") })}</h3>
   {#if status.keuzelijst}
     <label class="rij">{t("wikkel.formaat")}
@@ -251,6 +251,8 @@
   }
   .vak {
     text-align: left;
+    /* K1: twee regels tekst; niet de vaste hoogte van een knop in een klein venster (klasse bound-venster) */
+    height: auto;
     padding: 0.3rem;
     font-size: 0.8rem;
     overflow: hidden;

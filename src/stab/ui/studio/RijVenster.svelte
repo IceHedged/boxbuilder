@@ -14,7 +14,7 @@
 
 {#if studio.rij}
   {@const o = studio.rij.opties}
-  <div class="rij" role="dialog" aria-label={t("stab.rij.titel")}>
+  <div class="rij bound-venster" role="dialog" aria-label={t("stab.rij.titel")}>
     <h3>{t("stab.rij.titel")}</h3>
     <p class="hint">{t("stab.rij.uitleg")}</p>
     <label>{t("stab.rij.aantal")} <input type="number" min="1" max="99" step="1" bind:value={o.n} /></label>
@@ -49,6 +49,7 @@
     max-height: calc(100% - 3rem);
     overflow-y: auto;
     background: var(--papier);
+    color: var(--inkt);
     border: 1px solid var(--rand);
     border-radius: 6px;
     box-shadow: 0 4px 14px var(--schaduw);

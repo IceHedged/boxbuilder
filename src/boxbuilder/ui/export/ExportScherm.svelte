@@ -439,7 +439,8 @@
         <Icoon naam="grijsbord" maat={16} />{vul(t("box.e.grijsbordKnop"), { formaat: formaatNaam, dikte: g(dikte) })} ▾
       </button>
       {#if open_ === "grijsbord"}
-        <div class="paneel" role="dialog" aria-label={t("box.e.grijsbord")}><Grijsbordpaneel {stuklijst} /></div>
+        <!-- K1: de klasse bound-venster geeft de kale knoppen en velden van het paneel de stijl van Bound (thema.css) -->
+        <div class="paneel bound-venster" role="dialog" aria-label={t("box.e.grijsbord")}><Grijsbordpaneel {stuklijst} /></div>
       {/if}
     </span>
     <span class="uitklap">
@@ -546,7 +547,7 @@
   </Dialoog>
 {/if}
 {#if grijsbordOpen}
-  <Dialoog titel={t("box.e.grijsbord")} sluit={() => (grijsbordOpen = false)} breedte={520}><Grijsbordpaneel {stuklijst} /></Dialoog>
+  <Dialoog titel={t("box.e.grijsbord")} sluit={() => (grijsbordOpen = false)} breedte={520}><div class="bound-venster"><Grijsbordpaneel {stuklijst} /></div></Dialoog>
 {/if}
 {#if profielenOpen}<Materiaalprofielen sluit={() => (profielenOpen = false)} />{/if}
 {#if afdruk}<AfdrukVenster paginas={afdruk} titel={o.naam} template={false} sleutel={PRINTPAPIER} sluit={() => (afdruk = null)} />{/if}
