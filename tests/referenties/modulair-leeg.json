@@ -223,7 +223,7 @@
     {
      "id": "3b",
      "soort": "plaatsen",
-     "zin": "Zet de bak met de bodem op het vel, op de merktekens.",
+     "zin": "Zet de bak met de bodem op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -380,7 +380,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "516221b078d18d91",
+  "hash": "d21b949d97b1b62a",
   "stappen": 5,
   "beelden": 18,
   "fouten": []

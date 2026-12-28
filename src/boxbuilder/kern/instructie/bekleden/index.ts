@@ -1361,7 +1361,9 @@ export function bekleden(c: ReceptContext): Beeld[] {
       const los1 = herzien(c.r) && !kastAchtig && rest.length > 0 && doel.length === 1 && rest.every((z) => z.materiaal === "karton" && z.code === doel[0]!.code) && !klaarD().length;
       const wacht = los1 ? verplaats(rest, naastVel(rest, papier(plat))) : rest;
       if (los1) for (const z of wacht) wachtend.set(z.id, z);
-      const plaatAlleen = !kastAchtig && doel.length > 0 && doel.every((z) => z.max[1] - z.min[1] <= Math.min(z.max[0] - z.min[0], z.max[2] - z.min[2]));
+      const ligt = (z: { min: Vec3; max: Vec3 }) => z.max[1] - z.min[1] <= Math.min(z.max[0] - z.min[0], z.max[2] - z.min[2]);
+      // (V398: een schot met een vrij gat bestaat uit smalle stukken van één plaat: ook dat is een plaat, geen "schotten met de bodem")
+      const plaatAlleen = !kastAchtig && doel.length > 0 && (doel.every(ligt) || (soort === "schot" && !!doel[0]!.stuk && doel.every((z) => z.stuk === doel[0]!.stuk) && ligt(omhulling(doel))));
       const plek = plekOpVel(g0, doel, true);
       const opHetVel = (sleutel: string, waarden: Record<string, string | number>, sleutels: Record<string, string>) => zin(sleutel, { ...waarden, ...plek.waarden }, { ...sleutels, plek: plek.sleutel }); // (V1003)
       const b = uit.voeg({
@@ -2011,6 +2013,10 @@ export function bekleden(c: ReceptContext): Beeld[] {
     if (soort === "polygoon" && stand0 === EENHEID && omslagMis([]) && omslagAan(g0)) for (const b of uit.lijst.slice(eerste)) if (b.soort !== "lijmen") Object.assign(b, { kiesZicht: true, buitenGroep: true });
     if (kruisvak) for (const b of uit.lijst.slice(eerste)) if (b.zin.sleutel === "beeld.binnenBodem") Object.assign(b, { zin: zin("beeld.binnenOpPlaat", { code, plaat: "KS" }), noemt: [code, "KS"] }); // (niet de bodem: het kruisschot)
     if (kruisvak) for (const b of uit.lijst.slice(eerste)) if (b.soort === "aandrukken") Object.assign(b, { inBak: true, snijTotZicht: "gedraaid", kiesZicht: true, buitenGroep: true }); // (V969: diep in een vak: elk beeld zijn eigen zicht)
+    // V1007 (KH5, BC2b; na STOP 3; V1001, V993): het vel met flappen om de kopse kant en de omslagen van de Molenwiek kiezen hun eigen zicht: in
+    // de camera van de groep dekt de plaat ze af
+    const eigenZicht = u.kopseFlap ? /^beeld\.(flappenKops|velOpPlaat)$/ : v.id === "koker.buiten" ? /^beeld\.(omslagTegenWand|omslagInOpening|vouwBinnen)$/ : undefined;
+    if (eigenZicht) for (const b of uit.lijst.slice(eerste)) if (eigenZicht.test(b.zin.sleutel)) Object.assign(b, { kiesZicht: true, buitenGroep: true });
     if (kantel && stand0 !== EENHEID) for (const b of uit.lijst.slice(eerste)) staand.add(b);
     if (vanLadeplank(c)) plankOpVel(uit.lijst.slice(eerste), g0, kartonD, papier(plat, { lijm: true }), code);
     // HL8 (STOP 2): de gelijke (gespiegelde) vellen van "× n" bezetten hun eigen zijde (P7 op de bovenste driehoek): het

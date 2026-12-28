@@ -249,7 +249,7 @@
     {
      "id": "3b",
      "soort": "plaatsen",
-     "zin": "Zet de bak met de bodem op het vel, op de merktekens.",
+     "zin": "Zet de bak met de bodem op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -390,7 +390,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Schot (bak) buiten bekleden",
-   "uitleg": "Bekleed het schot met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden. Smeer de flappen nog niet in. Knip bij elk uiteinde het strookje op de bovenrand weg, tussen de twee flappen, en houd het schot rechtop als je ze uitvouwt.",
+   "uitleg": "Bekleed het schot met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden. Smeer de flappen nog niet in. Houd het schot rechtop als je ze uitvouwt.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -407,7 +407,7 @@
     {
      "id": "5b",
      "soort": "plaatsen",
-     "zin": "Leg SK plat op het vel, op de merktekens.",
+     "zin": "Leg SK plat op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -429,7 +429,7 @@
     {
      "id": "5d",
      "soort": "vouwen",
-     "zin": "Til het op. Knip het strookje tussen de flappen weg; vouw ze haaks.",
+     "zin": "Til het deel op. Vouw de flappen (8 mm) haaks naar buiten.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -495,7 +495,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "99667a2951e0a851",
+  "hash": "f9ed77600239fec2",
   "stappen": 7,
   "beelden": 24,
   "fouten": []

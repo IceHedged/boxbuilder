@@ -644,7 +644,7 @@
     {
      "id": "5b",
      "soort": "plaatsen",
-     "zin": "Zet de helft met WL op het vel, op de merktekens (vel P1).",
+     "zin": "Zet de helft met WL op het vel, tussen de vouwlijnen (vel P1).",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -703,7 +703,7 @@
     {
      "id": "5g",
      "soort": "plaatsen",
-     "zin": "Zet de helft met DD op het vel, op de merktekens (vel P2, P3).",
+     "zin": "Zet de helft met DD op het vel, langs de vouwlijn (vel P2, P3).",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -749,7 +749,7 @@
     {
      "id": "6b",
      "soort": "plaatsen",
-     "zin": "Zet de helft met WL op het vel, op de merktekens (vel P4).",
+     "zin": "Zet de helft met WL op het vel, tussen de vouwlijnen (vel P4).",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -831,7 +831,7 @@
     {
      "id": "6i",
      "soort": "plaatsen",
-     "zin": "Zet de helft met DD op het vel, op de merktekens (vel P5, P6).",
+     "zin": "Zet de helft met DD op het vel, langs de vouwlijn (vel P5, P6).",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -963,7 +963,7 @@
     {
      "id": "8b",
      "soort": "plaatsen",
-     "zin": "Leg vel P17 op WL, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P17 op WL, 1–3 mm van de rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -986,7 +986,7 @@
     {
      "id": "8d",
      "soort": "plaatsen",
-     "zin": "Leg vel P18 op WK, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P18 op WK, 2 mm van elke rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1009,7 +1009,7 @@
     {
      "id": "8f",
      "soort": "plaatsen",
-     "zin": "Leg vel P19, P20 op DD, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P19, P20 op DD, 0–3 mm van de rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1042,7 +1042,7 @@
     {
      "id": "9b",
      "soort": "plaatsen",
-     "zin": "Leg vel P21 op WL, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P21 op WL, 1–3 mm van de rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1065,7 +1065,7 @@
     {
      "id": "9d",
      "soort": "plaatsen",
-     "zin": "Leg vel P22 op WK, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P22 op WK, 2 mm van elke rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1088,7 +1088,7 @@
     {
      "id": "9f",
      "soort": "plaatsen",
-     "zin": "Leg vel P23, P24 op DD, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P23, P24 op DD, 0–3 mm van de rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1181,7 +1181,7 @@
     {
      "id": "11b",
      "soort": "plaatsen",
-     "zin": "Zet de bak met de bodem op het vel, op de merktekens.",
+     "zin": "Zet de bak met de bodem op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1279,25 +1279,11 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["L1A", "L1B1", "L1C1", "L1B2", "L1C2"],
-      "geest": ["L1B2", "L1C2"]
+      "rest": ["L1A", "L1B1", "L1C1", "L1B2", "L1C2"]
      }
     },
     {
      "id": "12d",
-     "soort": "aandrukken",
-     "zin": "Strijk vel P12–P16 glad op de bodem.",
-     "camera": {
-      "kijk": "boven-achter-links",
-      "vanAchter": true
-     },
-     "delen": {
-      "rest": ["L1A", "L1B1", "L1C1", "L1B2", "L1C2"],
-      "geest": ["L1B1", "L1C1"]
-     }
-    },
-    {
-     "id": "12e",
      "soort": "aandrukken",
      "zin": "Druk de korte wand van vel P12–P16 aan tegen de wand.",
      "camera": {
@@ -1308,7 +1294,7 @@
      }
     },
     {
-     "id": "12f",
+     "id": "12e",
      "soort": "aandrukken",
      "zin": "Druk de flap van vel P12–P16 aan tegen de wand.",
      "camera": {
@@ -1319,7 +1305,7 @@
      }
     },
     {
-     "id": "12g",
+     "id": "12f",
      "soort": "aandrukken",
      "zin": "Druk de lange wand van vel P12–P16 aan tegen de wand.",
      "camera": {
@@ -1452,9 +1438,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "05c7cbbe042e817d",
+  "hash": "4faf2a7d8823c56f",
   "stappen": 14,
-  "beelden": 74,
+  "beelden": 73,
   "fouten": []
  }
 }

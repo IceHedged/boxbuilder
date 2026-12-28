@@ -54,7 +54,25 @@
     },
     "label": "KS",
     "lengte": 168,
-    "meetNa": false
+    "meetNa": false,
+    "sleuven": {
+     "KS1": [
+      {
+       "b": 24.5,
+       "l": 2.3,
+       "x": 82.85,
+       "y": 24.5
+      }
+     ],
+     "KS2": [
+      {
+       "b": 24.5,
+       "l": 2.3,
+       "x": 82.85,
+       "y": 0
+      }
+     ]
+    }
    },
    {
     "aantal": 4,
@@ -363,7 +381,7 @@
      "soort": "plaatsen",
      "zin": "Leg A plat op de tafel.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "actie": ["A"]
@@ -374,7 +392,7 @@
      "soort": "plaatsen",
      "zin": "Lijm de onderranden van KS1 en KS2 en zet ze op A.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "gastheer": ["A"],
@@ -386,7 +404,7 @@
      "soort": "plaatsen",
      "zin": "Lijm de onderranden van HW1–HW4 en zet ze op A, KS1 en KS2.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "gastheer": ["A", "KS1", "KS2"],
@@ -398,7 +416,7 @@
      "soort": "plaatsen",
      "zin": "Lijm T plat op KS1, KS2 en HW1–HW4.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "rest": ["A"],
@@ -411,7 +429,7 @@
      "soort": "controleren",
      "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "rest": ["A", "KS1", "KS2", "HW1", "HW2", "HW3", "HW4", "T"]
@@ -433,7 +451,7 @@
      "soort": "lijmen",
      "zin": "Leg vel P1, P2 plat, lijmkant boven, en smeer het in.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "rest": ["A", "T", "KS1", "KS2", "HW1", "HW2", "HW3", "HW4"]
@@ -442,9 +460,9 @@
     {
      "id": "3b",
      "soort": "plaatsen",
-     "zin": "Zet de romp met A op het vel, op de merktekens (vel P1, P2).",
+     "zin": "Zet de romp met A op het vel, tussen de vouwlijnen (vel P1, P2).",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "actie": ["A", "T", "KS1", "KS2", "HW1", "HW2", "HW3", "HW4"]
@@ -453,9 +471,9 @@
     {
      "id": "3c",
      "soort": "vouwen",
-     "zin": "Vouw de omslag naar binnen en wrijf aan (vel P1, P2).",
+     "zin": "Vouw de omslag bij HW omhoog, buiten tegen de wand aan (vel P1, P2).",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "rest": ["A", "T", "KS1", "KS2", "HW1", "HW2", "HW3", "HW4"],
@@ -464,28 +482,40 @@
     },
     {
      "id": "3d",
+     "soort": "vouwen",
+     "zin": "Vouw de omslag in elke opening naar binnen en wrijf aan (vel P1, P2).",
+     "camera": {
+      "kijk": "boven-achter-links"
+     },
+     "delen": {
+      "rest": ["A", "T", "KS1", "KS2", "HW1", "HW2", "HW3", "HW4"],
+      "geest": ["T"]
+     }
+    },
+    {
+     "id": "3e",
      "soort": "lijmen",
      "zin": "Leg vel P3–P6 plat, lijmkant boven, en smeer het in.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "rest": ["A", "T", "KS1", "KS2", "HW1", "HW2", "HW3", "HW4"]
      }
     },
     {
-     "id": "3e",
+     "id": "3f",
      "soort": "plaatsen",
-     "zin": "Zet de romp met HW op het vel, op de merktekens (vel P3–P6).",
+     "zin": "Zet de romp met HW op het vel, tussen de vouwlijnen (vel P3–P6).",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "actie": ["A", "T", "KS1", "KS2", "HW1", "HW2", "HW3", "HW4"]
      }
     },
     {
-     "id": "3f",
+     "id": "3g",
      "soort": "vouwen",
      "zin": "Vouw de omslag naar binnen en wrijf aan (vel P3–P6).",
      "camera": {
@@ -497,11 +527,11 @@
      }
     },
     {
-     "id": "3g",
+     "id": "3h",
      "soort": "omdraaien",
      "zin": "Leg de romp op de achterkant: de open voorkant boven.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "actie": ["A", "T", "KS1", "KS2", "HW1", "HW2", "HW3", "HW4"]
@@ -523,7 +553,7 @@
      "soort": "lijmen",
      "zin": "Leg vel P11–P14 naast de romp, lijmkant boven, en smeer in.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "rest": ["A", "T", "KS1", "KS2", "HW1", "HW2", "HW3", "HW4"]
@@ -534,7 +564,7 @@
      "soort": "plaatsen",
      "zin": "Vouw vel P11–P14 losjes voor en laat het in de opening zakken.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "rest": ["A", "T", "KS1", "KS2", "HW1", "HW2", "HW3", "HW4"]
@@ -545,11 +575,11 @@
      "soort": "aandrukken",
      "zin": "Strijk vel P11–P14 glad op KS.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "rest": ["A", "T", "KS1", "KS2", "HW1", "HW2", "HW3", "HW4"],
-      "geest": ["A", "HW1"]
+      "geest": ["T", "KS2"]
      }
     },
     {
@@ -557,11 +587,10 @@
      "soort": "aandrukken",
      "zin": "Druk de lange wand van vel P11–P14 aan tegen de wand.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
-      "rest": ["A", "T", "KS1", "KS2", "HW1", "HW2", "HW3", "HW4"],
-      "geest": ["HW1"]
+      "rest": ["A", "T", "KS1", "KS2", "HW1", "HW2", "HW3", "HW4"]
      }
     },
     {
@@ -580,11 +609,10 @@
      "soort": "aandrukken",
      "zin": "Druk de korte wand van vel P11–P14 aan tegen de wand.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
-      "rest": ["A", "T", "KS1", "KS2", "HW1", "HW2", "HW3", "HW4"],
-      "geest": ["A"]
+      "rest": ["A", "T", "KS1", "KS2", "HW1", "HW2", "HW3", "HW4"]
      }
     },
     {
@@ -592,7 +620,7 @@
      "soort": "omdraaien",
      "zin": "Zet de romp weer rechtop.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "actie": ["A", "T", "KS1", "KS2", "HW1", "HW2", "HW3", "HW4"]
@@ -682,7 +710,7 @@
     {
      "id": "6b",
      "soort": "plaatsen",
-     "zin": "Zet de lade met de bodem op het vel, op de merktekens.",
+     "zin": "Zet de lade met de bodem op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1060,9 +1088,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "856835fd21a66e76",
+  "hash": "97f9f652c48227f3",
   "stappen": 10,
-  "beelden": 53,
+  "beelden": 54,
   "fouten": []
  }
 }

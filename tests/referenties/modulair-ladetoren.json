@@ -1056,13 +1056,13 @@
    "id": "samen.rompenOpMidden",
    "soort": "samenvoegen",
    "kop": "Rompen aan het middendeel",
-   "uitleg": "Lijm per romp twee stroken linnen op het kale karton. Binnen, met de romp open: 10 mm op de wand van de romp tegen het middendeel en 10 mm op de binnenkant van de zijwand van het middendeel. Buiten, met de romp dicht: half op de zijwand van het middendeel, half op de wand van de romp; laat de spleet vrij. Open de romp daarna één keer.",
+   "uitleg": "Lijm per romp twee stroken linnen op het kale karton. Binnen, met de romp open: 8 tot 9 mm op de wand van de romp tegen het middendeel en op de binnenkant van de zijwand van het middendeel. Buiten, met de romp dicht: half op de zijwand van het middendeel, half op de wand van de romp; laat de spleet vrij. Open de romp daarna één keer.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "4a",
      "soort": "lijmen",
-     "zin": "Lijm strook C L–NC L binnen, 10 mm op elke plaat.",
+     "zin": "Lijm strook C L–NC L binnen, 8 tot 9 mm op elke plaat.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1087,7 +1087,7 @@
     {
      "id": "4c",
      "soort": "lijmen",
-     "zin": "Lijm strook C R–NC R binnen, 10 mm op elke plaat.",
+     "zin": "Lijm strook C R–NC R binnen, 8 tot 9 mm op elke plaat.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1196,7 +1196,7 @@
     {
      "id": "5c",
      "soort": "plaatsen",
-     "zin": "Leg vel P19, P20 op NB, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P19, P20 op NB, tussen de vouwlijnen, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1254,7 +1254,7 @@
     {
      "id": "5h",
      "soort": "plaatsen",
-     "zin": "Leg vel P21, P22 op NC, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P21, P22 op NC, vouwlijn op de rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1302,7 +1302,7 @@
     {
      "id": "5l",
      "soort": "plaatsen",
-     "zin": "Zet het middendeel met de achterkant op het vel, op de merktekens (vel P23).",
+     "zin": "Zet het middendeel met de achterkant op het vel, rondom 1 mm over (vel P23).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1430,7 +1430,7 @@
     {
      "id": "7b",
      "soort": "plaatsen",
-     "zin": "Leg NT op de lijm van vel P46, op de merktekens.",
+     "zin": "Leg NT op de lijm van vel P46, vouwlijn op de rand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1579,7 +1579,7 @@
     {
      "id": "10b",
      "soort": "plaatsen",
-     "zin": "Zet de lade met de bodem op het vel, op de merktekens.",
+     "zin": "Zet de lade met de bodem op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1911,7 +1911,7 @@
     {
      "id": "14k",
      "soort": "plaatsen",
-     "zin": "Zet de bak met de bodem op het vel, op de merktekens (vel P3, P12).",
+     "zin": "Zet de bak met bodem op het vel, langs de vouwlijn (vel P3, P12).",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -2121,7 +2121,7 @@
     {
      "id": "17b",
      "soort": "plaatsen",
-     "zin": "Leg LG1 op de lijm van vel P31–P34, P41–P44, op de merktekens.",
+     "zin": "Leg LG1 op de lijm van vel P31–P34, P41–P44, vouwlijn op de rand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2166,7 +2166,7 @@
     {
      "id": "18b",
      "soort": "plaatsen",
-     "zin": "Leg LG1 op de lijm van vel P9, P18, op de merktekens.",
+     "zin": "Leg LG1 op de lijm van vel P9, P18, vouwlijn op de rand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2317,7 +2317,7 @@
     {
      "id": "21b",
      "soort": "plaatsen",
-     "zin": "Zet de lade met de bodem op het vel, op de merktekens.",
+     "zin": "Zet de lade met de bodem op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2605,7 +2605,7 @@
     {
      "id": "26b",
      "soort": "plaatsen",
-     "zin": "Zet de lade met de bodem op het vel, op de merktekens.",
+     "zin": "Zet de lade met de bodem op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2844,7 +2844,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "13c38b95ceb026b3",
+  "hash": "646e0939c9452d9b",
   "stappen": 30,
   "beelden": 138,
   "fouten": []

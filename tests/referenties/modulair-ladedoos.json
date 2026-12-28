@@ -634,7 +634,7 @@
     {
      "id": "3b",
      "soort": "plaatsen",
-     "zin": "Leg vel P1 op C, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P1 op C, tussen de vouwlijnen, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -693,7 +693,7 @@
     {
      "id": "3g",
      "soort": "plaatsen",
-     "zin": "Zet de bak met de bodem op het vel, op de merktekens (vel P2).",
+     "zin": "Zet de bak met de bodem op het vel, rondom 1 mm over (vel P2).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -829,7 +829,7 @@
     {
      "id": "5b",
      "soort": "plaatsen",
-     "zin": "Leg vel P6 op WB1, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P6 op WB1, vouwlijn op de rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -873,7 +873,7 @@
     {
      "id": "6b",
      "soort": "plaatsen",
-     "zin": "Leg vel P7 op WO1, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P7 op WO1, vouwlijn op de rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -889,7 +889,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Schotten in vak 1 buiten bekleden",
-   "uitleg": "Bekleed elk schot met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden. Smeer de flappen nog niet in. Knip bij elk uiteinde het strookje op de bovenrand weg, tussen de twee flappen, en houd het schot rechtop als je ze uitvouwt.",
+   "uitleg": "Bekleed elk schot met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden. Smeer de flappen nog niet in. Houd het schot rechtop als je ze uitvouwt.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -906,7 +906,7 @@
     {
      "id": "7b",
      "soort": "plaatsen",
-     "zin": "Leg CK1a plat op het vel, op de merktekens.",
+     "zin": "Leg CK1a plat op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -928,7 +928,7 @@
     {
      "id": "7d",
      "soort": "vouwen",
-     "zin": "Knip het strookje tussen de flappen weg. Vouw ze (8 mm) haaks opzij.",
+     "zin": "Houd het deel rechtop. Vouw de flappen (8 mm) haaks opzij.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -944,13 +944,13 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Steunen in vak 1 bekleden",
-   "uitleg": "Bekleed elke steun met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden. Aan een eind bij de opening van een lade zit geen flap: daar loopt het vel tot het eind van de steun.",
+   "uitleg": "Bekleed elke steun met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden. Smeer de flappen nog niet in. Aan een eind bij de opening van een lade zit geen flap: daar loopt het vel tot het eind van de steun.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "8a",
      "soort": "lijmen",
-     "zin": "Leg vel P8, P9 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P8, P9 plat, lijmkant boven. Smeer het in, niet op de flappen.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -961,7 +961,7 @@
     {
      "id": "8b",
      "soort": "plaatsen",
-     "zin": "Leg ST1a plat op het vel, op de merktekens.",
+     "zin": "Leg ST1a plat op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -983,7 +983,7 @@
     {
      "id": "8d",
      "soort": "vouwen",
-     "zin": "Houd de steun rechtop. Vouw de flappen van 8 mm haaks naar buiten.",
+     "zin": "Houd het deel rechtop. Vouw de flappen (8 mm) haaks opzij.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1046,13 +1046,13 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Steunen in vak 4 bekleden",
-   "uitleg": "Bekleed elke steun met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden. Aan een eind bij de opening van een lade zit geen flap: daar loopt het vel tot het eind van de steun.",
+   "uitleg": "Bekleed elke steun met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden. Smeer de flappen nog niet in. Aan een eind bij de opening van een lade zit geen flap: daar loopt het vel tot het eind van de steun.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "10a",
      "soort": "lijmen",
-     "zin": "Leg vel P10, P11 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P10, P11 plat, lijmkant boven. Smeer het in, niet op de flappen.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1063,7 +1063,7 @@
     {
      "id": "10b",
      "soort": "plaatsen",
-     "zin": "Leg ST2a plat op het vel, op de merktekens.",
+     "zin": "Leg ST2a plat op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1085,7 +1085,7 @@
     {
      "id": "10d",
      "soort": "vouwen",
-     "zin": "Houd de steun rechtop. Vouw de flappen van 8 mm haaks naar buiten.",
+     "zin": "Houd het deel rechtop. Vouw de flappen (8 mm) haaks opzij.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1118,7 +1118,7 @@
     {
      "id": "11b",
      "soort": "plaatsen",
-     "zin": "Leg vel P14 op TB1, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P14 op TB1, tussen de vouwlijnen, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1175,7 +1175,7 @@
     {
      "id": "12b",
      "soort": "plaatsen",
-     "zin": "Leg vel P15 van onder tegen TB1, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P15 van onder tegen TB1, 2 mm van elke rand; wrijf glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1337,7 +1337,7 @@
     {
      "id": "16b",
      "soort": "plaatsen",
-     "zin": "Leg vel P16 op DK2, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P16 op DK2, tussen de vouwlijnen, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1394,7 +1394,7 @@
     {
      "id": "17b",
      "soort": "plaatsen",
-     "zin": "Leg vel P17 van onder tegen DK2, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P17 van onder tegen DK2, 2 mm van elke rand; wrijf glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1532,7 +1532,7 @@
     {
      "id": "20b",
      "soort": "plaatsen",
-     "zin": "Zet de lade met de bodem op het vel, op de merktekens.",
+     "zin": "Zet de lade met de bodem op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1842,7 +1842,7 @@
     {
      "id": "25b",
      "soort": "plaatsen",
-     "zin": "Zet de lade met de bodem op het vel, op de merktekens.",
+     "zin": "Zet de lade met de bodem op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -2105,7 +2105,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "af52827d94f92964",
+  "hash": "044a0a7c5af05a86",
   "stappen": 29,
   "beelden": 111,
   "fouten": []

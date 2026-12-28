@@ -1211,7 +1211,7 @@
     {
      "id": "13b",
      "soort": "plaatsen",
-     "zin": "Zet de lade met de bodem op het vel, op de merktekens.",
+     "zin": "Zet de lade met de bodem op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1474,7 +1474,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "4c4f90cc62cda8de",
+  "hash": "39cc882a72d55ced",
   "stappen": 17,
   "beelden": 76,
   "fouten": []

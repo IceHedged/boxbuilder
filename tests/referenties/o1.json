@@ -295,7 +295,7 @@
     {
      "id": "3b",
      "soort": "plaatsen",
-     "zin": "Zet de bak met de bodem op het vel, op de merktekens.",
+     "zin": "Zet de bak met de bodem op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -436,7 +436,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Schotten (bak) buiten bekleden",
-   "uitleg": "Bekleed elk schot met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden. Smeer de flappen nog niet in. Knip bij elk uiteinde het strookje op de bovenrand weg, tussen de twee flappen, en houd het schot rechtop als je ze uitvouwt.",
+   "uitleg": "Bekleed elk schot met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden. Smeer de flappen nog niet in. Houd het schot rechtop als je ze uitvouwt.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -453,7 +453,7 @@
     {
      "id": "5b",
      "soort": "plaatsen",
-     "zin": "Leg SL plat op het vel, op de merktekens (vel P3).",
+     "zin": "Leg SL plat op het vel, tussen de vouwlijnen (vel P3).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -475,7 +475,7 @@
     {
      "id": "5d",
      "soort": "vouwen",
-     "zin": "Knip het strookje tussen de flappen weg. Vouw ze (8 mm) haaks opzij (vel P3).",
+     "zin": "Houd het deel rechtop. Vouw de flappen (8 mm) haaks opzij (vel P3).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -497,7 +497,7 @@
     {
      "id": "5f",
      "soort": "plaatsen",
-     "zin": "Leg SK1 plat op het vel, op de merktekens (vel P4–P7).",
+     "zin": "Leg SK1 plat op het vel, tussen de vouwlijnen (vel P4–P7).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -519,7 +519,7 @@
     {
      "id": "5h",
      "soort": "vouwen",
-     "zin": "Knip het strookje tussen de flappen weg; vouw ze (8 mm) haaks (vel P4–P7).",
+     "zin": "Houd het deel rechtop. Vouw de flappen (8 mm) haaks opzij (vel P4–P7).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -585,7 +585,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "ae9af17627637d35",
+  "hash": "ae968f0ca15144cc",
   "stappen": 7,
   "beelden": 28,
   "fouten": []

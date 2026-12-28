@@ -364,7 +364,7 @@
     {
      "id": "3n",
      "soort": "plaatsen",
-     "zin": "Zet de bak met de bodem op het vel, op de merktekens (vel P2).",
+     "zin": "Zet de bak met de bodem op het vel, rondom 2 mm over (vel P2).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -397,7 +397,7 @@
     {
      "id": "4b",
      "soort": "plaatsen",
-     "zin": "Leg vel P3 op B, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P3 op B, tussen de vouwlijnen, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -431,7 +431,7 @@
     {
      "id": "4e",
      "soort": "plaatsen",
-     "zin": "Leg vel P4 op A, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P4 op A, 2 mm van elke rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -464,7 +464,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "09f0641d98419418",
+  "hash": "6d139546dba2bace",
   "stappen": 5,
   "beelden": 24,
   "fouten": []

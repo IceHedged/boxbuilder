@@ -728,6 +728,20 @@ function voetDicht(b: Beeld): void {
 }
 
 /**
+ * BC31 (0.9.7, na STOP 3, het samenvoegen; V398, V999): een plaat met een vrij gat bestaat uit stukken (`stuk`). Is bijna de hele plaat een
+ * geest, dan ook haar laatste smalle stukjes: anders leek de plaat op zo'n randje van een halve millimeter te staan.
+ */
+function stukVolgtPlaat(b: Beeld): void {
+  const platen = new Map<string, Beeld["delen"]>();
+  for (const d of b.delen) if (d.blok.stuk && d.blok.materiaal === "karton" && d.rol !== "actie") platen.set(d.blok.stuk, [...(platen.get(d.blok.stuk) ?? []), d]);
+  const maat = (delen: Beeld["delen"]) => delen.reduce((n, { blok: z }) => n + [0, 1, 2].reduce((m, i) => m * (z.max[i]! - z.min[i]!), 1), 0);
+  for (const delen of platen.values()) {
+    const dicht = delen.filter((d) => !d.geest);
+    if (dicht.length && dicht.length < delen.length && maat(dicht) < 0.1 * maat(delen)) for (const d of dicht) d.geest = true;
+  }
+}
+
+/**
  * O-096-53 (0.9.7, stap C1; V680), BC31, zoals V614: een beeld met `voetVast` (de strook om een lade met een halve maan in een
  * doos met één romp). Ligt de handeling onder of achter de lade, dan worden bijna al haar platen een geest; blijft alleen een
  * plaat op haar rand dicht (minder dan 100 mm² op de tafel, de grens van BC31), dan lijkt de lade op die rand te staan. De
@@ -858,6 +872,7 @@ export function pasCameraToe(m: Beeldmodel): void {
         b.delen.forEach((d, i) => Object.assign(d, delen[i]!));
         b.papier.forEach((p, i) => Object.assign(p, papier[i]!));
       } else maakGeesten(b, raster, binnen || !!b.inBak);
+      stukVolgtPlaat(b);
       if (m.template === "modulair") voetDicht(b);
       // O-096-53 (V680), BC31: de lade blijft in het beeld op een vlak staan
       if (b.voetVast) voetOpVlak(b);

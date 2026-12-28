@@ -296,15 +296,47 @@
       "laag": "dekseltje.boven",
       "label": "P13",
       "methode": "rechthoek",
-      "naam": "plaat"
+      "naam": "plaat (1)"
+     },
+     {
+      "b": 105.5,
+      "h": 117,
+      "laag": "dekseltje.boven",
+      "label": "P14",
+      "methode": "rechthoek",
+      "naam": "plaat (2)"
+     },
+     {
+      "b": 105.5,
+      "h": 117,
+      "laag": "dekseltje.boven",
+      "label": "P15",
+      "methode": "rechthoek",
+      "naam": "plaat (3)"
      },
      {
       "b": 71.5,
       "h": 83,
       "laag": "dekseltje.onderzijde",
-      "label": "P14",
+      "label": "P16",
       "methode": "rechthoek",
-      "naam": "plaat"
+      "naam": "plaat (1)"
+     },
+     {
+      "b": 71.5,
+      "h": 83,
+      "laag": "dekseltje.onderzijde",
+      "label": "P17",
+      "methode": "rechthoek",
+      "naam": "plaat (2)"
+     },
+     {
+      "b": 71.5,
+      "h": 83,
+      "laag": "dekseltje.onderzijde",
+      "label": "P18",
+      "methode": "rechthoek",
+      "naam": "plaat (3)"
      }
     ],
     "id": "p2",
@@ -471,7 +503,7 @@
     {
      "id": "3b",
      "soort": "plaatsen",
-     "zin": "Zet de bak met de bodem op het vel, op de merktekens.",
+     "zin": "Zet de bak met de bodem op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -612,7 +644,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Schotten (bak) buiten bekleden",
-   "uitleg": "Bekleed elk schot met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden. Smeer de flappen nog niet in. Knip bij elk uiteinde het strookje op de bovenrand weg, tussen de twee flappen, en houd het schot rechtop als je ze uitvouwt.",
+   "uitleg": "Bekleed elk schot met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden. Smeer de flappen nog niet in. Houd het schot rechtop als je ze uitvouwt.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -629,7 +661,7 @@
     {
      "id": "5b",
      "soort": "plaatsen",
-     "zin": "Leg SK1 plat op het vel, op de merktekens.",
+     "zin": "Leg SK1 plat op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -651,7 +683,7 @@
     {
      "id": "5d",
      "soort": "vouwen",
-     "zin": "Knip het strookje tussen de flappen weg. Vouw ze (8 mm) haaks opzij.",
+     "zin": "Houd het deel rechtop. Vouw de flappen (8 mm) haaks opzij.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -701,13 +733,13 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Steunen in vak 1 bekleden",
-   "uitleg": "Bekleed elke steun met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden.",
+   "uitleg": "Bekleed elke steun met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden. Smeer de flappen nog niet in.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "7a",
      "soort": "lijmen",
-     "zin": "Leg vel P7, P8 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P7, P8 plat, lijmkant boven. Smeer het in, niet op de flappen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -718,7 +750,7 @@
     {
      "id": "7b",
      "soort": "plaatsen",
-     "zin": "Leg ST1a plat op het vel, op de merktekens.",
+     "zin": "Leg ST1a plat op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -740,7 +772,7 @@
     {
      "id": "7d",
      "soort": "vouwen",
-     "zin": "Houd de steun rechtop. Vouw de flappen van 8 mm haaks naar buiten.",
+     "zin": "Houd het deel rechtop. Vouw de flappen (8 mm) haaks opzij.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -803,13 +835,13 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Steunen in vak 2 bekleden",
-   "uitleg": "Bekleed elke steun met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden.",
+   "uitleg": "Bekleed elke steun met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden. Smeer de flappen nog niet in.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "9a",
      "soort": "lijmen",
-     "zin": "Leg vel P9, P10 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P9, P10 plat, lijmkant boven. Smeer het in, niet op de flappen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -820,7 +852,7 @@
     {
      "id": "9b",
      "soort": "plaatsen",
-     "zin": "Leg ST2a plat op het vel, op de merktekens.",
+     "zin": "Leg ST2a plat op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -842,7 +874,7 @@
     {
      "id": "9d",
      "soort": "vouwen",
-     "zin": "Houd de steun rechtop. Vouw de flappen van 8 mm haaks naar buiten.",
+     "zin": "Houd het deel rechtop. Vouw de flappen (8 mm) haaks opzij.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -905,13 +937,13 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Steunen in vak 3 bekleden",
-   "uitleg": "Bekleed elke steun met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden.",
+   "uitleg": "Bekleed elke steun met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden. Smeer de flappen nog niet in.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "11a",
      "soort": "lijmen",
-     "zin": "Leg vel P11, P12 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P11, P12 plat, lijmkant boven. Smeer het in, niet op de flappen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -922,7 +954,7 @@
     {
      "id": "11b",
      "soort": "plaatsen",
-     "zin": "Leg ST3a plat op het vel, op de merktekens.",
+     "zin": "Leg ST3a plat op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -944,7 +976,7 @@
     {
      "id": "11d",
      "soort": "vouwen",
-     "zin": "Houd de steun rechtop. Vouw de flappen van 8 mm haaks naar buiten.",
+     "zin": "Houd het deel rechtop. Vouw de flappen (8 mm) haaks opzij.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1014,7 +1046,7 @@
     {
      "id": "13a",
      "soort": "lijmen",
-     "zin": "Leg vel P13 plat naast de plaat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P13–P15 naast de plaat, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1025,7 +1057,7 @@
     {
      "id": "13b",
      "soort": "plaatsen",
-     "zin": "Leg vel P13 op DS1, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P13–P15 op DS1, tussen de vouwlijnen, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1108,7 +1140,7 @@
     {
      "id": "15a",
      "soort": "lijmen",
-     "zin": "Leg vel P14 plat naast de plaat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P16–P18 naast de plaat, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-rechts",
       "omgedraaid": true
@@ -1120,7 +1152,7 @@
     {
      "id": "15b",
      "soort": "plaatsen",
-     "zin": "Leg vel P14 op DS1, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P16–P18 op DS1, 2 mm van elke rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts",
       "omgedraaid": true
@@ -1189,7 +1221,8 @@
      "soort": "plaatsen",
      "zin": "Leg F plat op de tafel.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "actie": ["KA"]
@@ -1200,7 +1233,8 @@
      "soort": "plaatsen",
      "zin": "Lijm de rand van F en zet G ertegen.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "gastheer": ["KA"],
@@ -1212,7 +1246,8 @@
      "soort": "plaatsen",
      "zin": "Lijm de zijranden van H en zet ze tegen F en G.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "gastheer": ["KA", "KB1", "KB2"],
@@ -1224,7 +1259,8 @@
      "soort": "controleren",
      "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["KA", "KB1", "KB2", "KC1", "KC2"]
@@ -1246,7 +1282,8 @@
      "soort": "lijmen",
      "zin": "Leg vel P2 plat, lijmkant boven, en smeer het in.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["KA", "KB1", "KC1", "KB2", "KC2"]
@@ -1255,9 +1292,10 @@
     {
      "id": "18b",
      "soort": "plaatsen",
-     "zin": "Zet het deksel met de bodem op het vel, op de merktekens.",
+     "zin": "Zet het deksel met de bodem op het vel, tussen de vouwlijnen.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "actie": ["KA", "KB1", "KC1", "KB2", "KC2"]
@@ -1268,11 +1306,12 @@
      "soort": "vouwen",
      "zin": "Vouw de lange wand omhoog tegen het deksel en wrijf aan.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["KA", "KB1", "KC1", "KB2", "KC2"],
-      "geest": ["KA", "KB1"]
+      "geest": ["KB2"]
      }
     },
     {
@@ -1280,11 +1319,12 @@
      "soort": "vouwen",
      "zin": "Vouw de flap om de hoek en wrijf aan.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["KA", "KB1", "KC1", "KB2", "KC2"],
-      "geest": ["KA", "KC1", "KB2"]
+      "geest": ["KB1", "KC1"]
      }
     },
     {
@@ -1292,11 +1332,12 @@
      "soort": "vouwen",
      "zin": "Vouw de korte wand omhoog tegen het deksel en wrijf aan.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["KA", "KB1", "KC1", "KB2", "KC2"],
-      "geest": ["KA", "KC1"]
+      "geest": ["KC1"]
      }
     },
     {
@@ -1304,11 +1345,12 @@
      "soort": "vouwen",
      "zin": "Vouw de omslag naar binnen en wrijf aan.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["KA", "KB1", "KC1", "KB2", "KC2"],
-      "geest": ["KA", "KB2"]
+      "geest": ["KB1"]
      }
     }
    ]
@@ -1324,17 +1366,6 @@
    "beelden": [
     {
      "id": "19a",
-     "soort": "omdraaien",
-     "zin": "Draai het deksel om.",
-     "camera": {
-      "kijk": "boven-voor-rechts"
-     },
-     "delen": {
-      "actie": ["KA", "KB1", "KC1", "KB2", "KC2"]
-     }
-    },
-    {
-     "id": "19b",
      "soort": "lijmen",
      "zin": "Leg vel P6 plat naast het deksel, lijmkant boven, en smeer het in.",
      "camera": {
@@ -1346,7 +1377,7 @@
      }
     },
     {
-     "id": "19c",
+     "id": "19b",
      "soort": "plaatsen",
      "zin": "Vouw vel P6 losjes voor en laat het in de opening zakken.",
      "camera": {
@@ -1358,7 +1389,7 @@
      }
     },
     {
-     "id": "19d",
+     "id": "19c",
      "soort": "aandrukken",
      "zin": "Strijk vel P6 glad op de bodem.",
      "camera": {
@@ -1371,7 +1402,7 @@
      }
     },
     {
-     "id": "19e",
+     "id": "19d",
      "soort": "aandrukken",
      "zin": "Druk de lange wand van vel P6 aan tegen de wand.",
      "camera": {
@@ -1384,7 +1415,7 @@
      }
     },
     {
-     "id": "19f",
+     "id": "19e",
      "soort": "aandrukken",
      "zin": "Druk de flap van vel P6 aan tegen de wand.",
      "camera": {
@@ -1397,7 +1428,7 @@
      }
     },
     {
-     "id": "19g",
+     "id": "19f",
      "soort": "aandrukken",
      "zin": "Druk de korte wand van vel P6 aan tegen de wand.",
      "camera": {
@@ -1410,7 +1441,7 @@
      }
     },
     {
-     "id": "19h",
+     "id": "19g",
      "soort": "omdraaien",
      "zin": "Draai het deksel terug.",
      "camera": {
@@ -1489,9 +1520,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "6a0554af953a4082",
+  "hash": "84a6ecf0678d674e",
   "stappen": 21,
-  "beelden": 77,
+  "beelden": 76,
   "fouten": []
  }
 }

@@ -243,9 +243,10 @@
   ],
   "hulpmiddelen": [
    {
-    "aantal": 1,
+    "aantal": 2,
     "breedte": 42,
     "code": "mal",
+    "extra": true,
     "lengte": 158
    }
   ],
@@ -381,7 +382,7 @@
     {
      "id": "3c",
      "soort": "plaatsen",
-     "zin": "Zet de romp met de achterkant op het vel, op de merktekens.",
+     "zin": "Zet de romp met de achterkant op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -544,7 +545,7 @@
     {
      "id": "5b",
      "soort": "plaatsen",
-     "zin": "Leg vel P6, P7 op P, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P6, P7 op P, vouwlijn op de rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -709,7 +710,7 @@
     {
      "id": "8b",
      "soort": "plaatsen",
-     "zin": "Zet de lade met de bodem op het vel, op de merktekens.",
+     "zin": "Zet de lade met de bodem op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -975,7 +976,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "fa93e60190691359",
+  "hash": "6ddff2f4514f16d3",
   "stappen": 12,
   "beelden": 50,
   "fouten": []

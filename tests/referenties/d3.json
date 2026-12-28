@@ -681,7 +681,7 @@
     {
      "id": "5b",
      "soort": "plaatsen",
-     "zin": "Leg vel P1, P2 op BV, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P1, P2 op BV, tussen de vouwlijnen, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -715,7 +715,7 @@
     {
      "id": "5e",
      "soort": "plaatsen",
-     "zin": "Leg vel P3 op BZL, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P3 op BZL, vouwlijn op de rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -750,7 +750,7 @@
     {
      "id": "5h",
      "soort": "plaatsen",
-     "zin": "Leg vel P4 op BZR, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P4 op BZR, tussen de vouwlijnen, en wrijf het glad.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -784,7 +784,7 @@
     {
      "id": "5k",
      "soort": "plaatsen",
-     "zin": "Zet de bak met A op het vel, op de merktekens (vel P5).",
+     "zin": "Zet de bak met A op het vel, rondom 1 mm over (vel P5).",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -818,7 +818,7 @@
     {
      "id": "6b",
      "soort": "plaatsen",
-     "zin": "Leg vel P11, P12 op BV, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P11, P12 op BV, 0–1 mm van de rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -841,7 +841,7 @@
     {
      "id": "6d",
      "soort": "plaatsen",
-     "zin": "Leg vel P13 op BZL, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P13 op BZL, 1–3 mm van de rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -864,7 +864,7 @@
     {
      "id": "6f",
      "soort": "plaatsen",
-     "zin": "Leg vel P14 op BZR, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P14 op BZR, 1–3 mm van de rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -887,7 +887,7 @@
     {
      "id": "6h",
      "soort": "plaatsen",
-     "zin": "Leg vel P15 op A, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P15 op A, 2 mm van elke rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -921,7 +921,7 @@
     {
      "id": "7b",
      "soort": "plaatsen",
-     "zin": "Leg vel P6, P7 op DV, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P6, P7 op DV, tussen de vouwlijnen, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -955,7 +955,7 @@
     {
      "id": "7e",
      "soort": "plaatsen",
-     "zin": "Leg vel P8 op DZL, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P8 op DZL, vouwlijn op de rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-achter-links"
      },
@@ -988,7 +988,7 @@
     {
      "id": "7h",
      "soort": "plaatsen",
-     "zin": "Leg vel P9 op DZR, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P9 op DZR, vouwlijn op de rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1021,7 +1021,7 @@
     {
      "id": "7k",
      "soort": "plaatsen",
-     "zin": "Leg vel P10 op T, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P10 op T, 1 mm van elke rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1054,7 +1054,7 @@
     {
      "id": "8b",
      "soort": "plaatsen",
-     "zin": "Leg vel P16, P17 op DV, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P16, P17 op DV, 0–1 mm van de rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1076,7 +1076,7 @@
     {
      "id": "8d",
      "soort": "plaatsen",
-     "zin": "Leg vel P18 op DZL, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P18 op DZL, 1–3 mm van de rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1099,7 +1099,7 @@
     {
      "id": "8f",
      "soort": "plaatsen",
-     "zin": "Leg vel P19 van onder tegen DZR, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P19 van onder tegen DZR, 1–3 mm van de rand; wrijf glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1122,7 +1122,7 @@
     {
      "id": "8h",
      "soort": "plaatsen",
-     "zin": "Leg vel P20 op T, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P20 op T, 2 mm van elke rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1214,7 +1214,7 @@
     {
      "id": "10b",
      "soort": "plaatsen",
-     "zin": "Leg vel P21, P22 op KV, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P21, P22 op KV, vouwlijn op de rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1248,7 +1248,7 @@
     {
      "id": "10e",
      "soort": "plaatsen",
-     "zin": "Leg vel P23, P24 op KZ, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P23, P24 op KZ, vouwlijn op de rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1337,7 +1337,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "0eb8671afbc0309f",
+  "hash": "b53f5769dce00266",
   "stappen": 12,
   "beelden": 65,
   "fouten": []

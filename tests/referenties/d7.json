@@ -655,7 +655,7 @@
     {
      "id": "5b",
      "soort": "plaatsen",
-     "zin": "Zet de bak met de bodem op het vel, op de merktekens.",
+     "zin": "Zet de bak met de bodem op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -743,13 +743,13 @@
    "id": "samen.klepBinnenScharnier",
    "soort": "samenvoegen",
    "kop": "Klep: binnenstrook van linnen",
-   "uitleg": "Open de klep. Lijm de linnen strook binnen over de naad: 10 mm op de achterwand en 10 mm op de klep.",
+   "uitleg": "Open de klep. Lijm de linnen strook binnen over de naad: 8 tot 9 mm op de achterwand en op de klep; de rest gaat over de rand van de klep.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "7a",
      "soort": "lijmen",
-     "zin": "Lijm strook P27 binnen, 10 mm op elke plaat.",
+     "zin": "Lijm strook P27 binnen, 8 tot 9 mm op elke plaat.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -871,7 +871,7 @@
     {
      "id": "9b",
      "soort": "plaatsen",
-     "zin": "Leg vel P15 op MK, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P15 op MK, 2 mm van elke rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -928,7 +928,7 @@
     {
      "id": "11b",
      "soort": "plaatsen",
-     "zin": "Leg BP1 plat op het vel, op de merktekens.",
+     "zin": "Leg BP1 plat op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1093,7 +1093,7 @@
     {
      "id": "14b",
      "soort": "plaatsen",
-     "zin": "Zet de kap met KU op het vel, op de merktekens (vel P4, P5).",
+     "zin": "Zet de kap met KU op het vel, tussen de vouwlijnen (vel P4, P5).",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1138,7 +1138,7 @@
     {
      "id": "14f",
      "soort": "plaatsen",
-     "zin": "Leg vel P6, P7 op KB, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P6, P7 op KB, tussen de vouwlijnen, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1172,7 +1172,7 @@
     {
      "id": "14i",
      "soort": "plaatsen",
-     "zin": "Zet de kap met KC op het vel, op de merktekens (vel P8–P11).",
+     "zin": "Zet de kap met KC op het vel, tussen de vouwlijnen (vel P8–P11).",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1206,7 +1206,7 @@
     {
      "id": "14l",
      "soort": "plaatsen",
-     "zin": "Leg vel P12, P13 op KA, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P12, P13 op KA, tussen de vouwlijnen, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1252,7 +1252,7 @@
     {
      "id": "15b",
      "soort": "plaatsen",
-     "zin": "Leg vel P16, P17 op KU, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P16, P17 op KU, 1–3 mm van de rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1275,7 +1275,7 @@
     {
      "id": "15d",
      "soort": "plaatsen",
-     "zin": "Leg vel P18, P19 op KB, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P18, P19 op KB, 0–3 mm van de rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1298,7 +1298,7 @@
     {
      "id": "15f",
      "soort": "plaatsen",
-     "zin": "Leg vel P20–P23 op KC, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P20–P23 op KC, 1–3 mm van de rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1321,7 +1321,7 @@
     {
      "id": "15h",
      "soort": "plaatsen",
-     "zin": "Leg vel P24, P25 op KA, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P24, P25 op KA, 2 mm van elke rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1413,7 +1413,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "2b813f526c9e2404",
+  "hash": "cb3648182722f5de",
   "stappen": 17,
   "beelden": 63,
   "fouten": []

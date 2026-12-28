@@ -22,6 +22,7 @@ export function schotflapFouten(model: Beeldmodel): string[] {
   for (const s of model.stappen) {
     let begin = 0; // (het eerste beeld van dit vel)
     let droog: string | undefined; // (een vel met "niet op de flappen" waarvan de flappen nog niet gevouwen zijn)
+    let vorige = ""; // (de zin en het vel van het vorige beeld met flappen: het beeld van achter (KH4) hoort daarbij)
     s.beelden.forEach((b, i) => {
       const k = b.zin.sleutel;
       if (/^beeld\.vel(Lijm|Naast)/.test(k)) {
@@ -32,11 +33,14 @@ export function schotflapFouten(model: Beeldmodel): string[] {
       const [haaks, kops] = [HAAKS.test(k), KOPS.test(k)];
       if (!haaks && !kops) return;
       const vel = vellen(b);
+      const dit = `${k}|${[...vel].join()}`;
+      const nogEens = !!b.vanAchter && dit === vorige;
+      vorige = dit;
       const reeks = s.beelden.slice(begin, i + 1);
       const nat = reeks.some((x) => x.papier.some((p) => p.rol === "flap" && p.lijm && vel.has(p.id.split(":")[0]!)));
       if (reeks.some((x) => strookjes(x, vel) > 0)) fout.push(`beeld ${b.id}: het strookje tussen de flappen is er nog`);
       if (haaks && nat) fout.push(`beeld ${b.id}: lijm op de flappen`);
-      if (haaks !== !!droog) fout.push(`beeld ${b.id}: "niet op de flappen" ${droog ? "bij flappen om de kopse kant" : "ontbreekt"}`);
+      if (!nogEens && haaks !== !!droog) fout.push(`beeld ${b.id}: "niet op de flappen" ${droog ? "bij flappen om de kopse kant" : "ontbreekt"}`);
       droog = undefined;
     });
     if (droog) fout.push(`beeld ${droog}: "niet op de flappen", maar geen beeld vouwt ze`);

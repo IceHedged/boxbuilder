@@ -579,9 +579,10 @@
   ],
   "hulpmiddelen": [
    {
-    "aantal": 1,
+    "aantal": 2,
     "breedte": 42,
     "code": "mal",
+    "extra": true,
     "lengte": 158
    }
   ],
@@ -707,7 +708,7 @@
     {
      "id": "3b",
      "soort": "plaatsen",
-     "zin": "Leg vel P18, P19 op P, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P18, P19 op P, vouwlijn op de rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -811,7 +812,7 @@
     {
      "id": "5a",
      "soort": "lijmen",
-     "zin": "Lijm strook DZ L–Z L binnen, 10 mm op elke plaat.",
+     "zin": "Lijm strook DZ L–Z L binnen, 8 tot 9 mm op elke plaat.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -836,7 +837,7 @@
     {
      "id": "5c",
      "soort": "lijmen",
-     "zin": "Lijm strook DZ R–Z R binnen, 10 mm op elke plaat.",
+     "zin": "Lijm strook DZ R–Z R binnen, 8 tot 9 mm op elke plaat.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -945,7 +946,7 @@
     {
      "id": "6c",
      "soort": "plaatsen",
-     "zin": "Leg vel P1, P2 op P, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P1, P2 op P, tussen de vouwlijnen, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -991,7 +992,7 @@
     {
      "id": "6g",
      "soort": "plaatsen",
-     "zin": "Leg vel P3, P4 op Z, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P3, P4 op Z, vouwlijn op de rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1027,7 +1028,7 @@
     {
      "id": "6j",
      "soort": "plaatsen",
-     "zin": "Zet de romp met de achterkant op het vel, op de merktekens (vel P5).",
+     "zin": "Zet de romp met de achterkant op het vel, rondom 1 mm over (vel P5).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1204,7 +1205,7 @@
     {
      "id": "9b",
      "soort": "plaatsen",
-     "zin": "Zet de deur met DZ op het vel, op de merktekens (vel P9).",
+     "zin": "Zet de deur met DZ op het vel, tussen de vouwlijnen (vel P9).",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1262,7 +1263,7 @@
     {
      "id": "9g",
      "soort": "plaatsen",
-     "zin": "Leg vel P10, P11 op DD, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P10, P11 op DD, vouwlijn op de rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1296,7 +1297,7 @@
     {
      "id": "9j",
      "soort": "plaatsen",
-     "zin": "Zet de deur met DZ op het vel, op de merktekens (vel P12).",
+     "zin": "Zet de deur met DZ op het vel, tussen de vouwlijnen (vel P12).",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1354,7 +1355,7 @@
     {
      "id": "9o",
      "soort": "plaatsen",
-     "zin": "Leg vel P13, P14 op DD, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P13, P14 op DD, vouwlijn op de rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1400,7 +1401,7 @@
     {
      "id": "10b",
      "soort": "plaatsen",
-     "zin": "Leg vel P23 op DZ, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P23 op DZ, 1–3 mm van de rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1423,7 +1424,7 @@
     {
      "id": "10d",
      "soort": "plaatsen",
-     "zin": "Leg vel P24 op DV, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P24 op DV, 2 mm van elke rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1446,7 +1447,7 @@
     {
      "id": "10f",
      "soort": "plaatsen",
-     "zin": "Leg vel P25, P26 op DD, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P25, P26 op DD, 0–4 mm van de rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1469,7 +1470,7 @@
     {
      "id": "10h",
      "soort": "plaatsen",
-     "zin": "Leg vel P27 op DZ, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P27 op DZ, 1–3 mm van de rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1492,7 +1493,7 @@
     {
      "id": "10j",
      "soort": "plaatsen",
-     "zin": "Leg vel P28 op DV, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P28 op DV, 2 mm van elke rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1515,7 +1516,7 @@
     {
      "id": "10l",
      "soort": "plaatsen",
-     "zin": "Leg vel P29, P30 op DD, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P29, P30 op DD, 0–4 mm van de rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1583,7 +1584,7 @@
     {
      "id": "12b",
      "soort": "plaatsen",
-     "zin": "Leg MD1 plat op het vel, op de merktekens.",
+     "zin": "Leg MD1 plat op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1798,7 +1799,7 @@
     {
      "id": "15b",
      "soort": "plaatsen",
-     "zin": "Zet de lade met de bodem op het vel, op de merktekens.",
+     "zin": "Zet de lade met de bodem op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -2064,7 +2065,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "8efbd46f134ff2bb",
+  "hash": "f60ac19d1d31918c",
   "stappen": 19,
   "beelden": 107,
   "fouten": []

@@ -130,7 +130,7 @@ describe("27.31 en 27.32: opbouw, stand 0.9.6, besluiten en G25", () => {
     expect(status).not.toContain("nog geen akkoord");
   });
   it("elk besluit dat 27.31 noemt, staat in 27.32; elk verschil met het bouwplan (E2) is een besluit", () => {
-    const genoemd = [...new Set([...h2731.matchAll(/V(\d{3})/g)].map((m) => Number(m[1])))];
+    const genoemd = [...new Set([...h2731.matchAll(/V(\d{3,4})/g)].map((m) => Number(m[1])))];
     expect(genoemd.length).toBeGreaterThan(20);
     for (const n of genoemd) expect(besluiten, `V${n}`).toContain(n);
     const verschil = [...h2731.matchAll(/\*\*Verschil met het bouwplan \(V(\d+)\):\*\*/g)].map((m) => m[1]!);

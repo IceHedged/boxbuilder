@@ -404,7 +404,7 @@
     {
      "id": "3b",
      "soort": "plaatsen",
-     "zin": "Zet de bak met de bodem op het vel, op de merktekens.",
+     "zin": "Zet de bak met de bodem op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -592,7 +592,7 @@
     {
      "id": "6b",
      "soort": "plaatsen",
-     "zin": "Zet de bak met de bodem op het vel, op de merktekens.",
+     "zin": "Zet de bak met de bodem op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -794,7 +794,7 @@
     {
      "id": "9b",
      "soort": "plaatsen",
-     "zin": "Leg ZA plat op het vel, op de merktekens.",
+     "zin": "Leg ZA plat op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1230,7 +1230,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "3e76843e2e28dfa7",
+  "hash": "97003980f1ab2f06",
   "stappen": 15,
   "beelden": 65,
   "fouten": []

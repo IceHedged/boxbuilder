@@ -57,13 +57,17 @@ const SLOT_C2 = [847, 848];
 const EERSTE_E = 864;
 /** Stap E eindigt met V879; V880 en verder zijn van stap F (de snelheid). */
 const LAATSTE_E = 879;
-/** V667–V882 hebben het antwoord van STOP 2 ("Alles a"); V883 en verder volgen eruit (stap F) en wachten op STOP 3. */
+/** V667–V882 hebben het antwoord van STOP 2 ("Alles a"); V883–V987 volgen eruit en hebben het akkoord van STOP 3 (antwoord 20a). */
 const LAATSTE_STOP2 = 882;
 /** V883–V912: stap F; V913–V949: stap G (het herstel na de blinde lezingen g1 en g2). */
 const LAATSTE_F = 912;
 const LAATSTE_G = 949;
 /** V950–V987: stap H (de paginacontrole; V976 en verder na de nakijkers). */
 const LAATSTE_H = 987;
+/** V988 en verder bouwen de antwoorden van STOP 3 ("alles a, 3b 12b 18b"); elke rij noemt haar antwoord. */
+const LAATSTE = 1007;
+/** Per antwoord met een bouw: zijn besluiten. 3b, 12b en 18b hebben er geen; 19a, 20a en 21a bouwen niets. */
+const STOP3: Readonly<Record<string, number[]>> = { "1a": [989, 992], "2a": [988], "4a": [990], "5a": [993], "6a": [994], "7a": [996], "8a": [995], "9a": [999, 1005], "10a": [1000, 1001, 1006, 1007], "11a": [997], "13a": [1002], "14a": [1003], "15a": [998], "16a": [1004], "17a": [991] };
 
 // de 19 oude kaarten: KAARTEN buiten de groep Modulair en zonder de Magneetdoos (27.33, "Namen")
 const OUD = KAARTEN.filter((k) => k.template !== "modulair" && k.template !== "magneetdoos");
@@ -183,11 +187,15 @@ describe("27.33 en 27.34: opbouw, stand 0.9.7, besluiten en G25", () => {
     expect(stand).toContain(`V${EERSTE_E}–V${LAATSTE_E} uit stap E`);
     expect(stand).toContain(`V${LAATSTE_E + 1}–V${LAATSTE_STOP2} uit stap F`);
     expect(stand).toContain("antwoordde bij STOP 2 op alle 17 vragen met (a)");
-    expect(stand).toContain(`(V${LAATSTE_STOP2 + 1} en verder) is voorlopig tot STOP 3`);
+    expect(stand).toContain(`(V${LAATSTE_STOP2 + 1}–V${LAATSTE_H}) heeft het akkoord van STOP 3 (antwoord 20a)`);
+    expect(stand).toContain("antwoordde bij STOP 3: alles a, behalve 3b, 12b en 18b");
+    expect(stand).toContain(`V${LAATSTE_H + 1}–V${LAATSTE} bouwen die antwoorden`);
+    expect(stand).toContain("Niet gebouwd (3b, 12b, 18b)");
+    expect(stand).not.toContain("voorlopig tot STOP 3");
     expect(stand).toContain(`V${LAATSTE_STOP2 + 1}–V${LAATSTE_F} uit stap F`);
     expect(stand).toContain(`V${LAATSTE_F + 1}–V${LAATSTE_G} uit stap G`);
     expect(stand).toContain(`V${LAATSTE_G + 1}–V${LAATSTE_H} uit stap H`);
-    expect(besluiten[besluiten.length - 1]).toBe(LAATSTE_H);
+    expect(besluiten[besluiten.length - 1]).toBe(LAATSTE);
     expect(heel.split("**Stand 0.9.7**").length).toBe(2);
   });
   it("G25: OZ en HZ staan alleen in 27.33, 27.34 en de stand 0.9.7; de voorvoegsels van de andere rondes staan daar niet", () => {
@@ -212,16 +220,23 @@ describe("27.33 en 27.34: opbouw, stand 0.9.7, besluiten en G25", () => {
     for (const n of besluiten) {
       const r = rij(h2734, `V${n}`);
       // een besluit van stap B begint met "Stap B; voorlopig" (waar het vandaan komt) en eindigt met het antwoord van
-      // STOP 1; een besluit van stap C1, C2, C3, D, E, F, G of H begint met "Stap <stap>; voorlopig." en wacht op STOP 2 (W6)
+      // STOP 1; een besluit van stap C1, C2, C3, D, E, F, G of H begint met "Stap <stap>; voorlopig." (W6); het einde van de rij is
+      // het antwoord van STOP 2 of van STOP 3
       if (n <= LAATSTE_B) {
         expect(r, `V${n}`).toMatch(/^\| V\d+ \| Stap B; voorlopig[.;]/);
         expect(r.split("|")[2]!, `V${n}: het antwoord`).toMatch(/ (Akkoord|Besloten) bij STOP 1 \((antwoord \d+[ab]|geen eigen vraag)[^()]*\)\. $/);
+      } else if (n > LAATSTE_H) {
+        // na STOP 3: de bouw van een antwoord; de rij noemt het
+        const a = Object.keys(STOP3).find((x) => STOP3[x]!.includes(n));
+        expect(a, `V${n}: geen antwoord`).toBeDefined();
+        expect(r, `V${n}: antwoord ${a}`).toMatch(new RegExp(`^\\| V${n} \\| Na STOP 3; (hoort bij )?antwoord ${a}[. ;(]`));
+        expect(r.split("|")[2]!, `V${n}`).not.toContain("voorlopig");
       } else {
         const stap = n <= LAATSTE_C1 ? "C1" : n <= LAATSTE_C2 || SLOT_C2.includes(n) ? "C2" : n <= LAATSTE_C3 || n === LEZER_C3 ? "C3" : n < EERSTE_E ? "D" : n <= LAATSTE_E ? "E" : n <= LAATSTE_F ? "F" : n <= LAATSTE_G ? "G" : "H";
         expect(r.startsWith(`| V${n} | Stap ${stap}; voorlopig. `), `V${n}: stap ${stap}`).toBe(true);
-        // "Alles a" bij STOP 2; wat daarna komt, wacht op STOP 3
+        // "Alles a" bij STOP 2; wat daarna komt, heeft het akkoord van STOP 3
         if (n <= LAATSTE_STOP2) expect(r.split("|")[2]!, `V${n}: het antwoord`).toMatch(/ (Akkoord|Besloten) bij STOP 2 \((antwoord \d+[ab]|geen eigen vraag)/);
-        else expect(r.split("|")[2]!, `V${n}: nog geen akkoord`).not.toMatch(/Akkoord bij STOP|Besloten bij STOP/);
+        else expect(r.split("|")[2]!, `V${n}: het antwoord`).toMatch(/ Akkoord bij STOP 3 \(antwoord 20a\)(; [^|]*V\d+[^|]*)?\. $/);
       }
       expect(r.split("|").length, `V${n}`).toBe(6);
       expect(r.split("|")[3]!.trim(), `V${n}: getal`).not.toBe("");
@@ -239,6 +254,13 @@ describe("27.33 en 27.34: opbouw, stand 0.9.7, besluiten en G25", () => {
     const inleiding = h2734.split(/\r?\n/).find((x) => x.startsWith("**Besluiten 0.9.7**")) ?? "";
     for (const x of [`De gebruiker antwoordde bij STOP 1: ${ANTWOORDEN}.`, "antwoord 5b: V645; antwoord 6b: V649 en V650; antwoord 7b: V652", "het einde van de rij geldt", 'Een besluit van stap C1 begint met "Stap C1; voorlopig." en wacht op het akkoord van STOP 2.', 'Een besluit van stap C2 (V748 en verder) begint met "Stap C2; voorlopig." en wacht ook op STOP 2.', "De antwoorden 11a (O-097-4", "12a (de grens van `npm test` blijft 100 s", 'Een besluit van stap G (V913 en verder) begint met "Stap G; voorlopig."']) expect(inleiding, x).toContain(x);
     expect(besluiten[besluiten.length - 1]).toBeGreaterThanOrEqual(669);
+  });
+  it("STOP 3: elk antwoord met een bouw heeft zijn besluit en geen besluit staat dubbel; 3b, 12b en 18b hebben er geen", () => {
+    expect(Object.values(STOP3).flat().sort((a, b) => a - b)).toEqual(Array.from({ length: LAATSTE - LAATSTE_H }, (_, i) => LAATSTE_H + 1 + i));
+    const inleiding = h2734.split(/\r?\n/).find((x) => x.startsWith("**Besluiten 0.9.7**")) ?? "";
+    for (const x of ["De gebruiker antwoordde bij STOP 3: alles a, behalve 3b, 12b en 18b.", "3b (de legplanken, de tussenbodem van de Ladetoren en de mal van 42 blijven)", "12b (de sluiting met lipje en pen blijft, zonder extra zin)", "18b (twee oude controles blijven buiten de opdrachten)", 'begint met "Na STOP 3;" en noemt zijn antwoord']) expect(inleiding, x).toContain(x);
+    // een rij die een antwoord verandert, wijst naar een besluit van na STOP 3
+    for (const [oud, nieuw] of [[884, 995], [885, 999], [888, 998], [896, 996], [941, 991], [955, 988], [965, 994], [975, 1004], [976, 1000], [983, 1001]]) expect(rij(h2734, `V${oud}`).split("|")[2]!, `V${oud}`).toMatch(new RegExp(`Akkoord bij STOP 3 .*V${nieuw}\\b`));
   });
   it("STOP 1: elk antwoord staat bij zijn besluit; 5b, 6b en 7b veranderen V645, V649, V650 en V652; V648 blijft", () => {
     const cel = (n: number) => rij(h2734, `V${n}`).split("|")[2]!;
@@ -305,7 +327,7 @@ describe("27.33 en 27.34: opbouw, stand 0.9.7, besluiten en G25", () => {
     for (const [n, punt] of drie) expect(status.split(/\r?\n/).find((x) => x.startsWith(`| ${punt} |`)) ?? "", punt).toContain(`V${n}`);
   });
   it("elk besluit dat 27.33 noemt, staat in 27.34 of is een ouder besluit dat bestaat", () => {
-    const genoemd = [...new Set([...h2733.matchAll(/V(\d{2,3})(?!\d)/g)].map((m) => Number(m[1])))];
+    const genoemd = [...new Set([...h2733.matchAll(/V(\d{2,4})(?!\d)/g)].map((m) => Number(m[1])))];
     expect(genoemd.filter((n) => n >= 639).length).toBeGreaterThanOrEqual(20);
     for (const n of genoemd) expect(heel, `V${n}`).toMatch(new RegExp(`^\\| V${n} \\|`, "m"));
     // elk verschil met het bouwplan (E2) in 27.33 noemt zijn besluit
