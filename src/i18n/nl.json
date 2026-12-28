@@ -1555,6 +1555,7 @@
   "huitleg.buiten": "Bekleed de buitenkant in de volgorde van de beelden: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
   "huitleg.buitenStrook": "Bekleed de buitenkant met een strook: wand voor wand rond, daarna de omslag. Lijm dun en strijk van het midden naar buiten.",
   "huitleg.binnen": "Bekleed de binnenkant. Het vel is op maat en stopt vóór de rand: snijd er niets af. Lijm dun en strijk van het midden naar de hoeken.",
+  "huitleg.binnenKlepOpen": "Open de klep en laat haar open liggen. Het vel is op maat en stopt vóór de rand: snijd er niets af. Lijm dun en strijk van het midden naar de hoeken.",
   "huitleg.bakBinnen": "Bekleed de binnenkant in zo weinig mogelijk stukken, vóór er iets in komt. Lijm dun en strijk van het midden naar de hoeken.",
   "huitleg.binnenNaLusje": "Bekleed de binnenkant ná het lusje: het papier dekt de uiteinden van het lusje. Het vel is op maat: snijd er niets af.",
   "huitleg.binnenNaSluiting": "Bekleed de binnenkant ná de lus en het lipje: het papier dekt hun uiteinden. Het vel is op maat: snijd er niets af.",
@@ -2458,6 +2459,8 @@
   "beeld.vouwOverOnderrand": "Vouw het vel om de onderrand en wrijf aan.",
   "beeld.schotFlappen": "Knip het strookje tussen de flappen weg. Vouw ze ({f} mm) haaks opzij.",
   "beeld.schotFlappen.kort": "Knip het strookje tussen de flappen weg; vouw ze ({f} mm) haaks.",
+  "beeld.schotFlappenPlat": "Til het op. Knip het strookje tussen de flappen weg; vouw ze haaks.",
+  "beeld.schotFlappenPlat.kort": "Til op. Knip het strookje tussen de flappen weg; vouw ze haaks.",
   "beeld.vouwBinnenVan": "Vouw {rol} van {wand} naar binnen en wrijf aan.",
   "beeld.vouwOmVan": "Vouw {rol} van {wand} om de hoek en wrijf aan.",
   "beeld.flapOmslag": "Vouw de flappen van de omslag om de hoek en wrijf aan.",
@@ -4539,5 +4542,9 @@
   "huitleg.skelet.midden": "Zet de achterwand NA en de zijwanden NC op de bodem NB1 en lijm NB2 erbovenop. Zet alles haaks en laat drogen.",
   "magneet.merkOpnieuw": "Dit vel dekt de pijl onder op de bodem. Onthoud welke wand {wand} is en teken de pijl opnieuw, op het papier.",
   "hulp.potlood": "Potlood",
-  "beeld.velLijmSchot": "Leg vel {code} plat, lijmkant boven. Smeer het in, niet op de flappen."
+  "beeld.velLijmSchot": "Leg vel {code} plat, lijmkant boven. Smeer het in, niet op de flappen.",
+  "beeld.velNaastSchot": "Leg vel {code} naast {actie}, lijmkant boven. Smeer in, niet op de flappen.",
+  "beeld.velNaastSchot.kort": "Leg vel {code} naast {actie}, lijmkant boven. Houd de flappen droog.",
+  "nodig.flappenKlep": "Smeer bij het plaatsen ook de flappen ({f} mm) van de scharniersteun in en druk ze aan.",
+  "nodig.flappenMagneetvlak": "Smeer bij het plaatsen ook de flappen ({f} mm) van het magneetvlak in en druk ze aan."
 }

@@ -32,7 +32,7 @@ function modelVan(naam: string, camera = true): Beeldmodel {
   return m;
 }
 const beelden = (m: Beeldmodel, sleutel: RegExp): Beeld[] => m.stappen.flatMap((s) => s.beelden).filter((b) => sleutel.test(b.zin.sleutel));
-const FLAPPEN = /^beeld\.(schotFlappen|steunFlappen|aanslagFlappen|magneetsteunFlappen|flappenPlat|aanslagFlappenPlat)$/;
+const FLAPPEN = /^beeld\.(schotFlappen|steunFlappen|aanslagFlappen|magneetsteunFlappen|flappenPlat|schotFlappenPlat|aanslagFlappenPlat)$/;
 
 describe("G-1 (HT8, V277): de flappen haaks, zoals de schets van STOP 1", () => {
   it("een flappenpaar (een T): elke boog schuift 3,5 mm van het midden, de ene naar de ene kant, de andere naar de andere", () => {

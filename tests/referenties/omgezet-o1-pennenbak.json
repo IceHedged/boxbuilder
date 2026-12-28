@@ -429,7 +429,7 @@
     {
      "id": "5d",
      "soort": "vouwen",
-     "zin": "Knip het strookje tussen de flappen weg. Vouw ze (8 mm) haaks opzij.",
+     "zin": "Til het op. Knip het strookje tussen de flappen weg; vouw ze haaks.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -495,7 +495,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "235ddc4c7e59eeb9",
+  "hash": "99667a2951e0a851",
   "stappen": 7,
   "beelden": 24,
   "fouten": []

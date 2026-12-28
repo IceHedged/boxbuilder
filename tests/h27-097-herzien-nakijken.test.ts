@@ -100,6 +100,6 @@ describe("O-097-5, V755: meer schotten tegelijk: de maat geldt voor het eerste",
 describe("V755: een plaat die in de doos ligt, is geen schot", () => {
   it("het magneetvlak MV1 van de Theedoos met magneten wordt opgetild om de flappen te vouwen; de zin noemt geen schot", () => {
     const b = model(voorbeeld("theedoosMagneet", "nl")).stappen.flatMap((s) => s.beelden).filter((x) => /flappenPlat|schotFlappen/i.test(x.zin.sleutel) && x.delen.some((d) => d.blok.code.startsWith("MV")));
-    expect(b.map((x) => x.zin.sleutel)).toEqual(["beeld.flappenPlat"]);
+    expect(b.map((x) => x.zin.sleutel)).toEqual(["beeld.schotFlappenPlat"]);
   });
 });

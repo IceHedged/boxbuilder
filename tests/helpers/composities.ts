@@ -1,6 +1,7 @@
 // Bouwplan 0.8.5, stap D (D2–D4; plan AR6): de compositiematrix. Een generator van ontwerpen met een vaste seed, en
 // de proef per ontwerp. Fase 1: de 19 kaarten × 3 maatvarianten (standaard, alle invoer × 0,8, alle invoer × 1,3).
 // In fase 2 en 3 komen de modulaire bomen en de Magneetdoos erbij (MT2).
+import { schotflapFouten } from "./schotflap";
 import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { beeldmodelHash } from "../../scripts/referenties";
@@ -1723,8 +1724,9 @@ export function bekleedStappen(c: Compositie): Set<number> {
   }
 }
 
-export function proefNieuw(c: Compositie, hash?: (h: MatrixHash) => void): { fouten: Uitkomst; bekend: Record<string, number>; bc2c: string[] } {
+export function proefNieuw(c: Compositie, hash?: (h: MatrixHash) => void): { fouten: Uitkomst; bekend: Record<string, number>; bc2c: string[]; schotflap: string[] } {
   let model = "geen";
+  let schotflap: string[] = []; // (V983: naast de gehashte lijst)
   // O5-1, V390: BC2c naast de gehashte lijst, in het geheugen van het zicht van de beeldproef (SD13)
   let ruwBc2c: string[] = [];
   laatste = undefined;
@@ -1733,7 +1735,10 @@ export function proefNieuw(c: Compositie, hash?: (h: MatrixHash) => void): { fou
     (m) => {
       if (hash) model = beeldmodelHash(m);
     },
-    (m) => (ruwBc2c = bc2c(m)),
+    (m) => {
+      ruwBc2c = bc2c(m);
+      schotflap = schotflapFouten(m);
+    },
   );
   const al = laatste as { o: Ontwerp; r: TemplateResultaat } | undefined;
   laatste = undefined;
@@ -1749,7 +1754,7 @@ export function proefNieuw(c: Compositie, hash?: (h: MatrixHash) => void): { fou
     const o = al?.o ?? c.maak();
     bekleed = new Set(handleidingStappen(o, al?.r ?? berekenTemplate(o)).filter((s) => s.soort === "bekleed").map((s) => s.nummer));
   } catch {
-    return { fouten, bekend, bc2c: b094.rest };
+    return { fouten, bekend, bc2c: b094.rest, schotflap };
   }
   for (const code of BEKEND_IN_BEKLEEDSTAP) {
     const [in_, buiten] = [[] as string[], [] as string[]];
@@ -1784,7 +1789,7 @@ export function proefNieuw(c: Compositie, hash?: (h: MatrixHash) => void): { fou
   }
   // V376: de telling van BC2c (stap C, deel C7): elke bevinding, met het id (BC2C_TELLING=<pad>, één JSON-regel per ontwerp)
   if (process.env.BC2C_TELLING && ruwBc2c.length) appendFileSync(process.env.BC2C_TELLING, JSON.stringify({ id: c.id, bekleed: [...bekleed], bc2c: ruwBc2c }) + "\n");
-  return { fouten, bekend, bc2c: b094.rest };
+  return { fouten, bekend, bc2c: b094.rest, schotflap };
 }
 
 export const NULLIJN_MODULAIR = "tests/fixtures/0.8.5/nullijn-modulair.json";

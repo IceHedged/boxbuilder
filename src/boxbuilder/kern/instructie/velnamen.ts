@@ -16,7 +16,7 @@ export function vellenLijst(codes: readonly string[]): string {
 }
 
 /** BC22: deze zinnen zijn met de lijst erbij langer dan 15 woorden of 2 regels; dan geldt hun kortere vorm (`<sleutel>.kort`). */
-export const KORT: ReadonlySet<string> = new Set([...["schot", "steun", "richel", "aanslag", "magneetsteun"].map((x) => `beeld.${x}Flappen`), "beeld.flappenPlat", "beeld.overlap", "beeld.bandOmHoekAnder", "beeld.velNaast", "beeld.strookWand", "beeld.omslagOnderOpening", "beeld.omslagOnderOpeningen", "beeld.bodemOmRand"]);
+export const KORT: ReadonlySet<string> = new Set([...["schot", "steun", "richel", "aanslag", "magneetsteun"].map((x) => `beeld.${x}Flappen`), "beeld.flappenPlat", "beeld.schotFlappenPlat", "beeld.overlap", "beeld.bandOmHoekAnder", "beeld.velNaast", "beeld.velNaastSchot", "beeld.strookWand", "beeld.omslagOnderOpening", "beeld.omslagOnderOpeningen", "beeld.bodemOmRand"]);
 
 const codeIn = (b: Beeld): string | undefined => {
   const c = b.zin.waarden?.code ?? b.zin.vel ?? b.actieNaam?.code;

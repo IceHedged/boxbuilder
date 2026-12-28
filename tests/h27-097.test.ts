@@ -62,8 +62,8 @@ const LAATSTE_STOP2 = 882;
 /** V883–V912: stap F; V913–V949: stap G (het herstel na de blinde lezingen g1 en g2). */
 const LAATSTE_F = 912;
 const LAATSTE_G = 949;
-/** V950–V982: stap H (de paginacontrole; V976 en verder na de nakijker). */
-const LAATSTE_H = 982;
+/** V950–V987: stap H (de paginacontrole; V976 en verder na de nakijkers). */
+const LAATSTE_H = 987;
 
 // de 19 oude kaarten: KAARTEN buiten de groep Modulair en zonder de Magneetdoos (27.33, "Namen")
 const OUD = KAARTEN.filter((k) => k.template !== "modulair" && k.template !== "magneetdoos");

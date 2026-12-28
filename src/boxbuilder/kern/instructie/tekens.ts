@@ -3,7 +3,7 @@
 import type { Beeld } from "./handeling";
 
 /** De zinnen met "Knip …": dun papier, met de schaar (BK2: de hoeken; HS15: de inkepingen bij een boog). Elk ander snijden is met het mes. */
-export const KNIP_ZINNEN: readonly string[] = ["beeld.hoeken", "beeld.hoekenKruis", "beeld.omslagOnder", "beeld.schotFlappen" /* V960: de flappen los langs de bovenrand */];
+export const KNIP_ZINNEN: readonly string[] = ["beeld.hoeken", "beeld.hoekenKruis", "beeld.omslagOnder", "beeld.schotFlappen", "beeld.schotFlappenPlat" /* V960: de flappen los langs de bovenrand */];
 
 export interface StapTekens {
   /** Het teken "lijm", of lijm op een vlak in het beeld. */

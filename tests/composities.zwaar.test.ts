@@ -24,11 +24,12 @@ describe("stap D: de compositiematrix (AR6)", () => {
   for (const c of alle) {
     if (HERZIEN.includes(c.maak().template)) {
       it(`${c.id} (herzien)`, () => {
-        const { fouten, bekend, bc2c: rest } = proefNieuw(c);
+        const { fouten, bekend, bc2c: rest, schotflap } = proefNieuw(c);
         perOntwerp[c.id] = Object.fromEntries(CONTROLES.map((k) => [k, bekend[k] ?? 0]));
         // HZ1, V654: telt = 0 (elke fout buiten BC2b en BC3x in een bekleedstap, en BC2c)
         expect(Object.entries(fouten).flatMap(([k, l]) => l.map((f) => `${k}: ${f}`)), `${c.id}: telt`).toEqual([]);
         expect(rest, `${c.id}: BC2c`).toEqual([]);
+        expect(schotflap, `${c.id}: V983`).toEqual([]);
         for (const code of CONTROLES) if (perOntwerp[c.id]![code]) (voorbeelden[code] ??= {})[c.id] = "bekend in een bekleedstap (HZ1, V654)";
         // bekend: in de nullijn, en alleen dalen (G23)
         if (oud) for (const code of CONTROLES) expect(perOntwerp[c.id]![code], code).toBeLessThanOrEqual(oud.perOntwerp[c.id]?.[code] ?? 0);

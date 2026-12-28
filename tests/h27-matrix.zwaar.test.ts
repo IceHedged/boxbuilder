@@ -47,6 +47,7 @@ describe("MT2: de matrix van de modulaire doos (zwaar)", () => {
       if (uit.bc2c.length) rood.push(`${c.id}: BC2c ${uit.bc2c.length} (${uit.bc2c[0]})`);
       expect(fout.map((code) => `${code}: ${uit.fouten[code]![0]}`), c.id).toEqual([]);
       expect(uit.bc2c, `${c.id}: BC2c`).toEqual([]);
+      expect(uit.schotflap, `${c.id}: V983`).toEqual([]);
       if (oud?.perOntwerp[c.id]) for (const code of BEKEND_IN_BEKLEEDSTAP) expect(uit.bekend[code], `${code} (bekend)`).toBeLessThanOrEqual(oud.perOntwerp[c.id]![code] ?? 0);
       // SD22: het beeldmodel en de lijst fouten zijn gelijk aan de matrixhash (G15)
       if (hashRef?.[c.id]) {

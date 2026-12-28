@@ -108,8 +108,8 @@ describe("VT1, VT2 en HT8: de vouwbeelden van de 15 voorbeelden", () => {
 
   it("HT8: de 37 beelden \"flappen haaks\": alleen kwartbogen, geen pijl, geen \"aandrukken\" (was 222 rechte pijlen)", () => {
     const vouw = NAMEN.flatMap(([naam]) => beelden(naam)).filter((b) => b.soort === "vouwen");
-    const haaks = vouw.filter((b) => ["beeld.schotFlappen", "beeld.steunFlappen", "beeld.aanslagFlappen", "beeld.magneetsteunFlappen", "beeld.flappenPlat"].includes(b.zin.sleutel));
-    expect(tel(haaks, (b) => b.zin.sleutel)).toEqual({ "beeld.schotFlappen": 13, "beeld.steunFlappen": 20, "beeld.aanslagFlappen": 2, "beeld.magneetsteunFlappen": 1, "beeld.flappenPlat": 1 });
+    const haaks = vouw.filter((b) => ["beeld.schotFlappen", "beeld.steunFlappen", "beeld.aanslagFlappen", "beeld.magneetsteunFlappen", "beeld.flappenPlat", "beeld.schotFlappenPlat"].includes(b.zin.sleutel));
+    expect(tel(haaks, (b) => b.zin.sleutel)).toEqual({ "beeld.schotFlappen": 13, "beeld.steunFlappen": 20, "beeld.aanslagFlappen": 2, "beeld.magneetsteunFlappen": 1, "beeld.schotFlappenPlat": 1 });
     expect(haaks).toHaveLength(37);
     for (const b of haaks) {
       expect(b.pijlen, b.id).toEqual([]);

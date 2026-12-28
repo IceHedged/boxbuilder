@@ -1555,6 +1555,7 @@
   "huitleg.buiten": "Cover the outside in the order of the pictures: first the base, then the walls with their flaps, then the turn-in. Glue thinly and smooth from the middle outwards.",
   "huitleg.buitenStrook": "Cover the outside with a strip: round wall by wall, then the turn-in. Glue thinly and smooth from the middle outwards.",
   "huitleg.binnen": "Line the inside. The sheet is cut to size and stops before the edge: do not trim it. Glue thinly and smooth from the middle to the corners.",
+  "huitleg.binnenKlepOpen": "Open the flap and leave it open. The sheet is cut to size and stops before the edge: do not trim it. Glue thinly and smooth from the middle to the corners.",
   "huitleg.bakBinnen": "Line the inside in as few pieces as possible, before anything goes in. Glue thinly and smooth from the middle to the corners.",
   "huitleg.binnenNaLusje": "Line the inside after the pull loop: the paper covers the ends of the pull loop. The sheet is cut to size: do not trim it.",
   "huitleg.binnenNaSluiting": "Line the inside after the loop and tab: the paper covers their ends. The sheet is cut to size: do not trim it.",
@@ -2458,6 +2459,8 @@
   "beeld.vouwOverOnderrand": "Fold the sheet around the bottom edge and rub down.",
   "beeld.schotFlappen": "Cut off the strip between the {f} mm flaps; fold out at 90°.",
   "beeld.schotFlappen.kort": "Remove the strip between the {f} mm flaps; fold out at 90°.",
+  "beeld.schotFlappenPlat": "Lift it. Cut off the strip between the flaps; fold them at 90°.",
+  "beeld.schotFlappenPlat.kort": "Lift it. Cut off the strip between the flaps; fold to 90°.",
   "beeld.vouwBinnenVan": "Fold {rol} of {wand} inwards and rub down.",
   "beeld.vouwOmVan": "Fold {rol} of {wand} around the corner and rub down.",
   "beeld.flapOmslag": "Fold the flaps of the turn-in around the corner and rub down.",
@@ -4539,5 +4542,9 @@
   "huitleg.skelet.midden": "Set the back wall NA and the side walls NC on the bottom NB1 and glue NB2 on top. Keep everything square and let it dry.",
   "magneet.merkOpnieuw": "This sheet covers the arrow on the underside of the bottom. Remember which wall is {wand} and draw the arrow again, on the paper.",
   "hulp.potlood": "Pencil",
-  "beeld.velLijmSchot": "Lay sheet {code} flat, glue side up. Spread glue, but not on the flaps."
+  "beeld.velLijmSchot": "Lay sheet {code} flat, glue side up. Spread glue, but not on the flaps.",
+  "beeld.velNaastSchot": "Lay sheet {code} beside {actie}, glue side up. Glue all but the end flaps.",
+  "beeld.velNaastSchot.kort": "Lay sheet {code} beside {actie}, glue side up. Keep the end flaps dry.",
+  "nodig.flappenKlep": "When placing, also spread glue on the {f} mm end flaps of the hinge support and press them down.",
+  "nodig.flappenMagneetvlak": "When placing, also spread glue on the {f} mm end flaps of the magnet plate and press them down."
 }

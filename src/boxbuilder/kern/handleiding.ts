@@ -955,7 +955,7 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
           // LO1, V628 (0.9.6): de ladeplanken (binnenpapier) en de bovenplaat van een romp van de ladetoren (buitenpapier)
           kop: dek && (f === 3 || f === 6) ? { sleutel: dekKop(v, f), sleutels: naam(x) } : plankKop(v) ? { sleutel: plankKop(v)! } : vlakKop(v, basis, lijst.length),
           // V827: zitten de platen al aan elkaar (linnen onder het papier), dan geen "platen op het linnen"
-          uitleg: { sleutel: v.extra?.legplank?.boven ? "huitleg.ladebovenplaat" : v.type === "kast-buiten" && herzien(r) && uit.some((s) => s.id === `${x.id}.onderScharnier`) ? "huitleg.kastOpPapier" : bekleedUitleg(x, v, f, eig) },
+          uitleg: { sleutel: v.extra?.legplank?.boven ? "huitleg.ladebovenplaat" : v.type === "kast-buiten" && herzien(r) && uit.some((s) => s.id === `${x.id}.onderScharnier`) ? "huitleg.kastOpPapier" : f === 6 && klepAanDoos(r, x) && r.blokken.filter((b) => b.materiaal === "karton" && x.blokken.includes(b.id)).length > 1 ? "huitleg.binnenKlepOpen" /* V987, H18.2: een klep met wanden (D3), de doos was dicht; de D7 zegt "Open de klep" al bij de binnenstrook */ : bekleedUitleg(x, v, f, eig) },
           ...(plankKop(v) ? { aantalVlak: v.extra!.legplank!.aantal } : {}),
           ...(plankKop(v) && exemplaarVan(x, v) > 0 ? { exemplaar: exemplaarVan(x, v) } : {}),
           bouw,

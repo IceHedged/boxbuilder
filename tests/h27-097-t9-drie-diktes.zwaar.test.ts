@@ -160,7 +160,7 @@ describe("V816 met V755 (BC31, KP4): het vel om de scharniersteun van een klep",
     const s = u.m.stappen.find((x) => x.id.endsWith("klep.scharniersteun"))!;
     const b = s.beelden.filter((x) => /[fF]lappen/.test(x.zin.sleutel));
     // (V102: bij 2 en 4 mm beslaan de onderranden samen 100 mm² of meer, en het geheel staat)
-    if (t === 1.5) for (const x of b) expect(x.zin.sleutel).toBe("beeld.flappenPlat");
+    if (t === 1.5) for (const x of b) expect(x.zin.sleutel).toBe("beeld.schotFlappenPlat"); // (V983)
     expect(bc31({ ...u.m, stappen: [s] } as Beeldmodel)).toEqual([]);
   });
 });

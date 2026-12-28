@@ -53,6 +53,7 @@ import { materiaalVan, metVastePanelen, vastePanelen, inzettenVanRompen, werkstu
 import { KRAFT_KLEUR, KRAFT_RAND, tegenkasjerenKanten } from "../materiaal";
 import type { Bekledingsvlak } from "../bekleding/vlakken";
 import type { PapierPerVlak } from "../bekleding/papier";
+import { SCHOT_FLAP } from "../bekleding/vormen";
 
 /** H27.23, TG2: het id van de papiersoort "kraftpapier" in het ontwerp van de stap Tegenkasjeren (niet in het bestand). */
 const KRAFT = "kraft";
@@ -540,7 +541,7 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
       kop: stap.kop,
       ...(stap.nieuwOnderdeel && x ? { onderdeel: { sleutel: x.naam ?? `onderdeel.${x.id}` } } : {}),
       ...(stap.herhaling ? { herhaling: stap.herhaling } : {}),
-      nodig: nodigVan(c, kraft?.papier ?? papier, beelden, stappen[stappen.indexOf(stap) + 1]?.id === "klaar"),
+      nodig: nodigVan(c, kraft?.papier ?? papier, beelden, stappen[stappen.indexOf(stap) + 1]?.id === "klaar", stappen.some((z) => z.magneet), drogeFlappen(stap, uit)),
       beelden,
     };
     // HL8, O-096-96 j (V902): het teken "× n" in elk handelingsbeeld van een stap voor n gelijke delen (G22: `herzien`)
@@ -788,7 +789,16 @@ function velVanStrook(papier: ReceptContext["papier"]): (x: { id: string; vlak: 
  * van de beelden (`stapTekens`): wat de lezer in een beeld doet, staat er met zijn gereedschap, en niets anders. Wat in de doos
  * blijft (pen, lipje, band, splitpennen, magneten, vulling …), staat onder "Onderdelen".
  */
-function nodigVan(c: ReceptContext, papier: ReceptContext["papier"], beelden: readonly Beeld[], voorKlaar = false): Nodig {
+/** V983: bij "klep plaatsen" en "magneetvlak plaatsen": de zin over de flappen die bij het bekleden droog bleven (het beeld met het strookje). */
+function drogeFlappen(stap: { id: string }, eerder: readonly StapBeelden[]): string | undefined {
+  const [, voor, soort, klep] = /^(.*~)?samen\.(klepPlaatsen|magneetvlakPlaatsen)\.(.+)$/.exec(stap.id) ?? [];
+  if (!klep) return undefined;
+  const vlak = `:${klep}.${soort === "klepPlaatsen" ? "scharniersteun" : "magneetvlak"}`;
+  const droog = eerder.some((y) => y.id.startsWith(voor ?? "") && y.id.endsWith(vlak) && y.beelden.some((b) => b.zin.sleutel.startsWith("beeld.schotFlappen")));
+  return droog ? (soort === "klepPlaatsen" ? "nodig.flappenKlep" : "nodig.flappenMagneetvlak") : undefined;
+}
+
+function nodigVan(c: ReceptContext, papier: ReceptContext["papier"], beelden: readonly Beeld[], voorKlaar = false, metMagneetstap = false, flappenDroog?: string): Nodig {
   const tekens = stapTekens(beelden);
   const s = c.stap;
   const r0 = c.r;
@@ -996,7 +1006,8 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"], beelden: re
   if (kruis) notities.push(zin("nodig.kruisInkeping", { een: "KS1", twee: "KS2", b: g(c.t + 0.3), d: g(Math.min(kruis.lengte, kruis.breedte) / 2) }));
   // V967 (0.9.7, stap H; H-14; H28, MG4, MG8): waar de magneten (of de folie, het staal) na het bekleden komen: de bak is dan aan twee kanten
   // gelijk, en K4 past ook omgekeerd
-  const mg = r.magneet && !r.magneet.opPapier ? r.magneet : undefined;
+  // (V984: is er geen stap "magneten", melding `magneet-opening` (V811), dan is er geen pijl en zijn er geen magneten om naar te wijzen)
+  const mg = metMagneetstap && r.magneet && !r.magneet.opPapier ? r.magneet : undefined;
   if (mg && herzien(r)) {
     const naamMg = (id: string) => naamOpTekening(c.alle, id);
     const paar = (r.linnenScharnieren ?? []).find((x) => x.platen.includes(mg.klep));
@@ -1015,6 +1026,9 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"], beelden: re
     if (buur && s.vlak && c.vlakken.find((v) => v.id === s.vlak)?.type === "kast-buiten") notities.push(zin(`magneet.klepLigt${soort}`, { klep: naamMg(mg.klep), buur: naamMg(buur) }));
     if (rug && s.id === "samen.bakOpKast") notities.push(zin(`magneet.wandVoor${soort}`, { wand: naamMg(mg.wand), rug }));
   }
+  // V983 (0.9.7, stap H, tweede herstel na de nakijker; KP4, MG23; H11.2): de flappen van de scharniersteun en van het magneetvlak blijven bij het
+  // bekleden droog; bij het plaatsen krijgen zij hun lijm, zoals die van een schot
+  if (flappenDroog) notities.push(zin(flappenDroog, { f: g(SCHOT_FLAP) }));
   // V968 (0.9.7, stap H; H-15; BV3, O-096-50): het binnenvel van een lade met één hogere kant (V679): die hoort bij het lusje
   const lusjeKant = herzien(r) && s.vlak ? c.vlakken.find((v) => v.id === s.vlak) : undefined;
   if (lusjeKant && papier.flatMap((x) => x.keuzes).some((k) => k.laag === (lusjeKant.extra?.laag ?? lusjeKant.id) && k.optie.delen.some((d) => d.uitslag?.lusjeArm))) {
