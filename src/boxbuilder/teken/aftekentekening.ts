@@ -7,7 +7,8 @@ import { VOETJE_CODE } from "../kern/modulair/sier";
 import { plaatLabels } from "../kern/kartonindeling";
 import type { Aftekening, AftekenDeel, GedeeldeSnee, Inzet, Segment } from "../kern/aftekenen";
 import { binnenPunt } from "../kern/polygoon";
-import { INZET_VERGROTING, MAAT_GRENS } from "../kern/aftekenen";
+import { INZET_VERGROTING, MAAT_GRENS, opVel } from "../kern/aftekenen";
+import { knipVanHoek } from "../kern/bekleding/schuin";
 import type { Lijn, Punt } from "../kern/uitslag";
 import { dichtstePunt, letterKader, lijnRaaktKader, nieuwePlaatser, overlappen, plaatsBijLijn, spreid, tekstKader, type GeplaatstLabel, type Kader } from "./labels";
 import { STIJL } from "./uitslag";
@@ -636,7 +637,7 @@ const INKEPING_KLEUR = "#1d4e89";
 export interface GatOpVel {
   /** Het label van de plaat op het vel. */
   label: string;
-  soort: "gat" | "uitsparing";
+  soort: "gat" | "uitsparing" | "knip";
   /** OP5: de twee plaatsmaten: vanaf de linkerrand en vanaf de onderrand van de plaat. */
   vanLinks: number;
   vanOnder: number;
@@ -668,6 +669,8 @@ interface PlaatMetGaten {
   /** H27.27, VV5: een vrij gat heeft ook zijn omtrek (VV2, in de assen van de plaat). */
   gaten?: { x: number; y: number; l: number; b: number; omtrek?: [number, number][]; vorm?: Vorm }[];
   uitsparingen?: { x: number; y: number; l: number; b: number }[];
+  /** V997 (H18.4, M6): de halve inkepingen per exemplaar. */
+  sleuven?: Record<string, { x: number; y: number; l: number; b: number; omtrek?: [number, number][]; vorm?: Vorm }[]>;
 }
 
 /** V436: de vorm van een vrij gat, als het geen rechthoek is (een uitsparing heeft geen vorm). */
@@ -685,7 +688,7 @@ export function gatenOpVel(a: Aftekening, stuklijst: { karton: PlaatMetGaten[]; 
   const uit: GatOpVel[] = [];
   for (const p of [...stuklijst.karton, ...(stuklijst.vrij ?? [])]) {
     const lijst = [...(p.gaten ?? []).map((g) => ({ g, soort: "gat" as const })), ...(p.uitsparingen ?? []).map((g) => ({ g, soort: "uitsparing" as const }))];
-    if (!lijst.length) continue;
+    if (!lijst.length && !p.sleuven) continue;
     const labels = plaatLabels(p, stukLetter);
     const L = p.lengte;
     const B = p.breedte;
@@ -694,7 +697,8 @@ export function gatenOpVel(a: Aftekening, stuklijst: { karton: PlaatMetGaten[]; 
     for (const d of a.delen.filter((x) => labels.includes(x.label))) {
       const T = (u: number, v: number): Punt =>
         d.draai === 90 ? { x: d.x + B - v, y: d.y + u } : d.draai === 180 ? { x: d.x + L - u, y: d.y + B - v } : d.draai === 270 ? { x: d.x + v, y: d.y + L - u } : { x: d.x + u, y: d.y + v };
-      for (const { g, soort } of lijst) {
+      // V997: de sleuf van dit exemplaar is een snijlijn, zoals een gat
+      for (const { g, soort } of [...lijst, ...(p.sleuven?.[d.label] ?? []).map((g) => ({ g, soort: "gat" as const }))]) {
         const vm = V(g.y + g.b / 2);
         const um = g.x + g.l / 2;
         uit.push({
@@ -718,6 +722,28 @@ export function gatenOpVel(a: Aftekening, stuklijst: { karton: PlaatMetGaten[]; 
     }
   }
   return uit;
+}
+
+/**
+ * V996 (0.9.7, stap H; H18.4, OP5): de knippen in de omslag van een vel (de Molenwiek: bij elke overgang van HW naar een opening), met de
+ * maat van de hoek aan de kant van HW (het langste stuk van de vouwlijn) tot de knip, op een maatlijn in de omslag.
+ */
+export function knippenOpVel(a: Aftekening): GatOpVel[] {
+  return a.delen.flatMap((d) => {
+    const u = d.deel.uitslag!;
+    const T = (p: Punt) => opVel(p, u, d.x, d.y, d.draai);
+    return (u.overgangen ?? []).flatMap((o): GatOpVel[] => {
+      const snede = (u.sneden ?? []).find((s) => Math.hypot(s.naar.x - o.van.x, s.naar.y - o.van.y) < 1e-3);
+      const plek = knipVanHoek(u, o);
+      if (!snede || !plek) return [];
+      const { hoek, maat } = plek;
+      // halverwege de omslag
+      const [dx, dy] = [(snede.van.x - o.naar.x) / 2, (snede.van.y - o.naar.y) / 2];
+      const van = T({ x: hoek.x + dx, y: hoek.y + dy });
+      const naar = T({ x: o.naar.x + dx, y: o.naar.y + dy });
+      return [{ label: d.label, soort: "knip", vanLinks: maat, vanOnder: 0, l: 0, b: 0, omtrek: [T(snede.van), T(snede.naar)], maatLinks: { van, naar }, maatOnder: { van: naar, naar }, midden: naar }];
+    });
+  });
 }
 
 /**
@@ -968,6 +994,7 @@ export function tekenAftekening(a0: Aftekening, t: AftekenTeksten, papierKleur: 
     };
     maat(k.maatLinks, k.vanLinks, toon.x, "links");
     maat(k.maatOnder, k.vanOnder, toon.y, "onder");
+    if (k.soort === "knip") continue;
     const m = P(k.midden);
     // V436: een rond gat met zijn middellijn
     label(m.x, m.y, k.vorm === "cirkel" && Math.abs(k.l - k.b) < 1e-6 ? `Ø ${g(toon.l)}` : `${g(toon.l)} × ${g(toon.b)}`, "maat");

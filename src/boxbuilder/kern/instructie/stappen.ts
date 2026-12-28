@@ -1,6 +1,7 @@
 // H25 (plan 0.8, AR1): stap → beelden. handleidingStappen() blijft de bron voor de volgorde en de droogtijd; dit
 // bestand kiest per stap het recept, geeft elk deel het materiaal uit de werkstukstaat (WS3) en vult de kolom
 // "Nodig" (LY2). Camera, geest, schaal en loep komen daarna uit camera.ts. Geen DOM.
+import { knipVanHoek } from "../bekleding/schuin";
 import { LUSJE } from "../bouwstenen/lade";
 import { isTorenBasis } from "../modulair/basis";
 import { GROEP_VULLING } from "../modulair/module/klep";
@@ -990,11 +991,13 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"], beelden: re
   const gleuf = s.uitleg.sleutel === "huitleg.skelet.lade" || s.uitleg.sleutel === "huitleg.skelet.ladeGleufHoogte";
   // V965 (H-12; H18.4, M6): de halve inkepingen in de kruisschotten van de D6
   const kruis = herzien(c.r) && !c.r.modulair && s.bouw.includes("KS") ? c.r.karton.find((d) => d.code === "KS") : undefined;
+  // V996 (H18.4, O-097-83): de knippen in de omslag van bodem en top van de D6
+  const knipVellen = s.soort === "bekleed" && s.vlak ? papier.flatMap((x) => x.keuzes).filter((k) => k.laag === s.vlak).flatMap((k) => k.optie.delen).filter((d) => d.uitslag?.overgangen) : [];
   if (tekens.snijden || folieStroken || overmaat || gleuf || kruis) hulp.push(zin("hulp.mes"));
   // V966 (H-17): "schuur de randen haaks" en "schuur zo nodig …": het schuurpapier staat erbij
   if (herzien(c.r) && /^(huitleg\.skelet\.(plaat|klepPlaat|frontplaat)|samen\.dekselPassen\.uitleg.*)$/.test(s.uitleg.sleutel)) hulp.push(zin("hulp.schuurpapier"));
   // V702 (PH-095-2): "Knip de hoeken af", "Knip de inkepingen": de schaar (BK2, FP3)
-  if (tekens.knippen) hulp.push(zin("hulp.schaar"));
+  if (tekens.knippen || knipVellen.length) hulp.push(zin("hulp.schaar"));
   if (s.soort === "bekleed" || s.soort === "scharnieren" || s.scharnieren.length || inzet || (folieStroken && r0.magneet!.opPapier)) hulp.push(zin("hulp.vouwbeen"));
   if (tekens.haaks) hulp.push(zin("hulp.winkelhaak"));
   if (s.drogen && !s.drogen.sleutel.endsWith("Vulling")) hulp.push(zin("hulp.gewicht"));
@@ -1011,6 +1014,8 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"], beelden: re
 
   if (overmaat) notities.push(zin("nodig.naDrogen"));
   if (kruis) notities.push(zin("nodig.kruisInkeping", { een: "KS1", twee: "KS2", b: g(c.t + 0.3), d: g(Math.min(kruis.lengte, kruis.breedte) / 2) }));
+  const knipU = knipVellen[0]?.uitslag;
+  if (knipU) notities.push(zin("nodig.knipOvergang", { m: g(knipVanHoek(knipU, knipU.overgangen![0]!)?.maat ?? 0), t: g(c.t) }));
   // V967 (0.9.7, stap H; H-14; H28, MG4, MG8): waar de magneten (of de folie, het staal) na het bekleden komen: de bak is dan aan twee kanten
   // gelijk, en K4 past ook omgekeerd
   // (V984: is er geen stap "magneten", melding `magneet-opening` (V811), dan is er geen pijl en zijn er geen magneten om naar te wijzen)

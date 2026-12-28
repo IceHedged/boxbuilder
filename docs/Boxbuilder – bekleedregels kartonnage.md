@@ -1110,7 +1110,7 @@ A = Li × Wi; B = (Li + 2t) × (Hi + t), 2×; C = Wi × (Hi + t), 2×. Wanden st
 - ts = t + 2p. hs = Hi − p − 1, naar beneden (H7: schot 1 lager dan de wand; het schot staat op de beklede bodem).
 - **Doorlopend:** doorlopende schotten over de netto lengte A (Li − 2p), naar beneden, aantal = rijen − 1. Korte schotten per rij: lengte = rijmaat, naar beneden, aantal = vakken in de rij − 1.
 - **Kruis** (H12.6): elk schot loopt door over de netto maat. Inkeping breedte ts + 0,3, diepte hs / 2. Schotten in de ene richting ingekeept van boven, in de andere richting van onder.
-- Schotpapier = (lengte + 2 × 8) × (2 × hs + t). Flappen van 8 op de wanden. Het papier heet naar zijn deel (V889: Schotpapier, Steunpapier, Richelpapier, Aanslagpapier); schotten met een andere maat hebben elk een nummer, SK1 en SK2 (V888). Bij "kruis": papier rond het schot vóór het inkepen; daarna de inkeping door papier en karton snijden.
+- Schotpapier = (lengte + 2 × 8) × (2 × hs + t). Flappen van 8 op de wanden. Het papier heet naar zijn deel (V889: Schotpapier, Steunpapier, Richelpapier, Aanslagpapier); schotten met een andere maat hebben elk een nummer, SK1 en SK2 (V888); in een losse bak en in een vakindeling binnen een cel met een punt, MK1.1 en MK1.2 (ook ML, CK en CL), want MK1a en MK1b zijn twee gelijke schotten (V1001). Bij "kruis": papier rond het schot vóór het inkepen; daarna de inkeping door papier en karton snijden.
 - Volgorde: bak binnen bekleden → schotten bekleden → doorlopende schotten → korte schotten.
 - Melding O2/O3: hs > ruimte onder het deksel → "Schot raakt het deksel."
 
@@ -1659,7 +1659,7 @@ Alle templates gebruiken de bestaande bouwstenen. Elke lade krijgt een lusje (LT
 
 **Testwaarden:** hoek deellijn 37,0°; naad 142,8; kraag hk = H − r − 2 = 98; kraag 106 → botsing (KB), de app stelt max. 100 voor.
 
-**Bekleding:** bak.buiten, deksel.buiten (stuk per stuk; voor- en achterwand als polygoon met BK4); bak.binnen, deksel.binnen; kraag; scharnier.
+**Bekleding:** bak.buiten, deksel.buiten (stuk per stuk; voor- en achterwand als polygoon met BK4, op de deellijn met een verstek, bij de klep (V884) en bij de bak (V998); de velmaat blijft); bak.binnen, deksel.binnen; kraag; scharnier.
 
 ### 18.3 D4 vleugelkubus
 
@@ -1688,7 +1688,7 @@ Alle templates gebruiken de bestaande bouwstenen. Elke lade krijgt een lusje (LT
 **Formules:**
 
 - Bodem en top: S × S. Wanden en schotten staan ertussen, hoogte H − 2t.
-- Kruisschot (M6): 2× S × (H − 2t), halve inkeping t + 0,3, onbekleed (ts = t).
+- Kruisschot (M6): 2× S × (H − 2t), halve inkeping t + 0,3 breed en (H − 2t) / 2 diep in het midden, KS1 van boven en KS2 van onder, onbekleed (ts = t). De inkeping is een snijlijn met haar maat op het kartonvel en in het snijoverzicht (V997); de maat van de plaat in de stuklijst blijft.
 - Halve wand: (S/2 − t/2) × (H − 2t), 4×; elke halve wand dekt één buitenhoek.
 - Vak = (S − 2t − t) / 2.
 - Lade (4×) = bouwsteen lade met B = vak, H = H − 2t, D = vak + t (geen wand aan de open kant), tf = 0, r = 0.
@@ -1696,6 +1696,8 @@ Alle templates gebruiken de bestaande bouwstenen. Elke lade krijgt een lusje (LT
 **Testwaarden:** vak 81 × 81; lade 79 × 81 × 47 (4×), elk met lusje.
 
 **Bekleding:** koker.buiten (stuk per stuk: bodem, top, halve wanden); lades (K14).
+
+- De omslag van bodem en top (V996): aan elke zijkant een knip op S/2 + t/2 van de hoek waar de halve wand begint (de halve wand en de kop van het kruisschot), van de velrand tot t van de vouwlijn. Tegen de halve wand blijft de omslag buiten; in de opening gaat hij om de rand van de plaat naar binnen. Het vel van de top is het spiegelbeeld van dat van de bodem. Voorbeeld: S = 168: vel 198 × 198, vier knippen van 13 op 85 van de hoek; inkeping 2,3 × 24,5 op 82,85 van de zijkant.
 
 ### 18.5 D7 middenklep met kopkappen
 
@@ -1957,7 +1959,7 @@ Echte mensen bouwen deze dozen. Efficiëntie en handigheid gaan voor. BV1–BV7 
 | --- | --- |
 | GV1 | **Groot vóór klein.** Bekleed een romp, bak of helft binnen in zo weinig mogelijk stukken, **vóór** er een inzet in komt. Een inzet = legplank, schot, kraag, tussenbodem. |
 | GV2 | **Inzetten los** (N27). Een inzet wordt los bekleed (alle zichtbare zijden en de voorkant) en daarna in de al beklede gastheer gezet. De inzet is een eigen onderdeel. |
-| GV3 | **Mal bij plaatsen.** Een stap die een inzet op hoogte zet, geeft een mal: een strook grijsbord met de vakhoogte. Tekst: "Zet een mal van <h> mm op de bodem; zet de legplank erop." De mal staat in de stuklijst bij "Hulpmiddelen". |
+| GV3 | **Mal bij plaatsen.** Een stap die een inzet op hoogte zet, geeft een mal: een strook grijsbord met de vakhoogte. Tekst: "Zet een mal van <h> mm op de bodem; zet de legplank erop." De mal staat in de stuklijst bij "Hulpmiddelen". De legplanken van de Ladekast en van de Ladekast met diagonale deuren drogen tegelijk: het aantal mallen is het aantal lades min één, uit een extra stuk karton (V1000; 3 lades: 2 mallen van 158 × 42). |
 | GV4 | **Binnenwerk vóór samenvoegen.** Alles in een bak (schotten, kraag, binnenpapier) komt vóór de bak aan de kast, de toren of de romp vastzit. Uitzondering: wat pas na het passen bekend is (A10, "meet na"). **Uitzondering (N49):** een scharnier onder het papier. **Uitzondering (N51):** een bak zonder bodem (de dekselbak van O3) wordt binnen bekleed als hij op zijn plaat staat. |
 | GV5 | **Gelijke delen in één reeks.** Gelijke onderdelen (n lades, n bakken, 2 deuren) doen elke stap samen (× n). |
 | GV6 | **Droogtijd.** Elke stap heeft een droogtijd (kort: 10 min onder gewicht; lang: 24 uur). Na een lange droogtijd volgt, als het kan, een stap aan een ander onderdeel: "Laat drogen; ga intussen verder met <onderdeel>". |
@@ -2969,7 +2971,7 @@ De gebruiker is akkoord met elk voorstel. Bij V2 geldt: zo laten, en het draagvl
 | # | Regel |
 | --- | --- |
 | KP1 | **Waar.** Op het bovenste niveau van een vak, van de doos of van een losse bak. Niet in een cel met een lade (daar ligt een vast dek). Voorbeeld: Sieradendoos: niveau 1 heeft een lade en dus een tussenbodem; een klep kan alleen op niveau 2 (de cel is dan 109,8 − 41,6 = 68,2 hoog). Een cel met een lade weigert eerst met de regel van de lade (`ladeNiveau`, LC2), daarna met KP1 (besluit V76). |
-| KP2 | **Dekseltje.** Een los dek met een greep. Het rust op de deksteunen. Samenvoeging: schuif, zoals "deksel passen"; recept "dekseltje past". Voorbeeld: Theedoos, elk vak: 2 deksteunen van 78 × 66,5; dekseltje 75,5 × 87 (DK5, DK6). Het dekseltje gaat recht omhoog, 15 boven de bovenrand, na het deksel (een `Ladebeweging`; besluit V74). Gelijke dekseltjes en kleppen zijn één soort (× n), in de stuklijst en de handleiding (besluit V75). |
+| KP2 | **Dekseltje.** Een los dek met een greep. Het rust op de deksteunen. Samenvoeging: schuif, zoals "deksel passen"; recept "dekseltje past". Voorbeeld: Theedoos, elk vak: 2 deksteunen van 78 × 66,5; dekseltje 75,5 × 87 (DK5, DK6). Het dekseltje gaat recht omhoog, 15 boven de bovenrand, na het deksel (een `Ladebeweging`; besluit V74). Gelijke dekseltjes en kleppen zijn één soort (× n), in de stuklijst en de handleiding (besluit V75). Elk dekseltje heeft zijn eigen vel boven en onder (V999): de Theedoos heeft er zes. |
 | KP3 | **Klep.** Een dek met een linnen scharnier aan de zijde `kant` (standaard achter). Tussen de klep en de wand aan die zijde ligt de spleet g = t + 1 (H11.3). Aan de drie andere zijden: MS5. Voorbeeld: Doos met luikjes, vak 1, scharnier achter: 89,6 − 3 − 1,0 = 85,6 en 78,27 − 2,0 = 76,27, min 2p, naar beneden: klep 75,5 × 85; spleet 3. Een klep mag ook tegen een schot liggen: de scharniersteun staat dan tegen het schot (besluit V70). |
 | KP4 | **Scharnier** (voorstel). Eén strook linnen aan de onderkant: 10 op de klep en 10 op de binnenkant van de scharniersteun, met daartussen de spleet tussen de klep en de scharniersteun: g − ts = 0,6 (BB8: breedte = spleet + 2 × 10); lengte = de klep − 4 (BB8). De maker zet de klep en de scharniersteun vlak op tafel aan het linnen. Daarna gaat de scharniersteun tegen de wand. Zo is geen maat op het werkstuk nodig. Recepten "klep en scharniersteun op het linnen" en "klep in de cel". Voorbeeld: Doos met luikjes, vak 1: linnen 20,6 × 71,5. De lijm komt op de buitenkant (de rug) van de scharniersteun, het vlak tegen de wand; in het lijmbeeld ligt de klep een halve slag gedraaid naast de doos, zodat de lijm te zien is (besluit V77). De strook op de scharniersteun ligt op zijn karton, zoals die op de klep (BC15; besluit V80). |
 | KP5 | **Rusten.** De klep rust op de deksteunen aan de twee zijden haaks op het scharnier. Met de drager rondom ook op een steun aan de vrije rand. **Zijden (voorstel V31):** bij een klep zijn de zijden afgeleid, zoals bij de lade (LC2): de twee zijden haaks op het scharnier, plus de scharniersteun ertussen (zoals rondom, MR13); de keuze "rondom" blijft. Voorbeeld: Doos met luikjes, vak 1: 2 deksteunen van 89,5 × 66,5 en een scharniersteun van 73 × 66,5. Bij een klep telt de keuze lang of kort van de drager niet (besluit V71). |

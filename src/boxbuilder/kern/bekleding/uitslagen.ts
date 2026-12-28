@@ -285,7 +285,7 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
       for (const s of v.extra?.schotten ?? []) {
         for (let i = 0; i < s.aantal; i++) {
           const x = s.exemplaren?.[i];
-          delen.push({ ...alsDeel(laag, s.flappen === false ? kraagvel(laag, s.lengte, s.breedte, s.rand ?? t, s.binnenKorter ?? 0) : s.uitstek ? schotpapierUitstek(laag, s.lengte, s.breedte, s.rand ?? t, s.uitstek) : schotpapier(laag, s.lengte, s.breedte, s.rand ?? t, x?.zonder), naam(s.code, s.aantal, i), undefined, naam(s.was ?? s.code, s.aantal, i)), ...(x ? { doel: [v.blokken[x.zijde]!.id] } : {}) });
+          delen.push({ ...alsDeel(laag, s.flappen === false ? kraagvel(laag, s.lengte, s.breedte, s.rand ?? t, s.binnenKorter ?? 0) : s.uitstek ? schotpapierUitstek(laag, s.lengte, s.breedte, s.rand ?? t, s.uitstek) : schotpapier(laag, s.lengte, s.breedte, s.rand ?? t, x?.zonder), naam(s.code, s.aantal, i), undefined, naam(s.was ?? s.code, s.aantal, i)), ...(s.code.includes(".") ? { plaatCode: s.code } : {}), ...(x ? { doel: [v.blokken[x.zijde]!.id] } : {}) });
         }
       }
       return { opties: enkel("rechthoek", delen), meldingen };
@@ -389,7 +389,7 @@ export function uitslagenPerVlak(ontwerp: Ontwerp, vlakken: Bekledingsvlak[], bl
 /** H18.1, H19.4: het spiegelbeeld van een polygoondeel (x gespiegeld; polygoonUitslag zet de draairichting terug). */
 function gespiegeld(p: PolyDeel): PolyDeel {
   const X = Math.max(...p.punten.map((q) => q[0])) + Math.min(...p.punten.map((q) => q[0]));
-  return { ...p, punten: p.punten.map(([x, y]) => [X - x, y] as P2), ...(p.knikken ? { knikken: p.knikken.map((k) => X - k) } : {}) };
+  return { ...p, punten: p.punten.map(([x, y]) => [X - x, y] as P2), ...(p.knikken ? { knikken: p.knikken.map((k) => X - k) } : {}), ...(p.knippen ? { knippen: p.knippen.map(([x, y]) => [X - x, y] as P2) } : {}) };
 }
 
 /**

@@ -217,6 +217,8 @@ export function panelen(u: Uitslagdeel): { panelen: Paneel[]; scharnieren: { a: 
   // vel niet op: het vel blijft één paneel, zoals bij de randen van een gat (OP6)
   const ring = new Set<Lijn>(gatRingen(u).flatMap((r) => r.lijnen));
   for (const s of u.sneden ?? []) if (!ring.has(s)) lijnen.push({ van: s.van, naar: s.naar, vouw: false });
+  // V996: de omslag aan elke kant van een overgang is een eigen paneel
+  for (const s of u.overgangen ?? []) lijnen.push({ van: s.van, naar: s.naar, vouw: false });
   const puntBij = (p: Punt): Punt | undefined => {
     let best: Punt | undefined;
     let d = BIJ_PUNT;
@@ -1255,6 +1257,9 @@ export function rondes(g: Geplaatst[], soort: VouwSoort, u: Uitslagdeel): Map<st
       r = richting(x) === "x" ? Math.max(1, ronde(o)) : 2;
     } else if (soort === "kast" || soort === "plaat") {
       r = richting(x) === (lang ? "x" : "y") ? 2 : 3;
+    } else if (soort === "polygoon" && u.overgangen) {
+      // V996 (H18.4): eerst wat buiten tegen HW gaat (met het hoekje dat eraan hangt), dan wat in de opening naar binnen gaat
+      r = !o.ouder ? (Math.abs(x.hoek) < Math.PI * 0.75 ? 2 : 3) : ronde(o);
     } else if (soort === "polygoon") {
       r = !o.ouder ? (!u.verstek && x.diepte % 2 === 1 && Number(x.paneel.id.slice(1)) % 2 === 0 ? 2 : 3) : ronde(o);
     } else if (!o.ouder) {

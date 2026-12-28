@@ -18,7 +18,7 @@ export function deelNaam(d: PapierDeel): string {
   // spiegels, schotpapier en fronten: de code of het nummer van het deel erbij
   // stap K (0.8.7): een deelnaam die zelf een uitslagdeel is ("kruis" van een binnenkruis) niet nog eens
   const eigen = t(`uitslag.deel.${d.naam}` as Sleutel) !== `uitslag.deel.${d.naam}` || /^[a-z]+\d*\./.test(d.naam);
-  return d.naam !== naam && !d.naam.startsWith(naam) && !eigen ? `${basis} ${zonderSoort(velCode(d.naam))}` : basis;
+  return d.naam !== naam && !d.naam.startsWith(naam) && !eigen ? `${basis} ${zonderSoort(velCode(d.naam, d.plaatCode))}` : basis;
 }
 
 /** 0.9.5 (V443, FP3): een ladeplank en een frontplaat heten naar hun plaat. */

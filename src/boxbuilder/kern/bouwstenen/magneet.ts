@@ -402,7 +402,7 @@ export function hulpmiddelRegel(h: Hulpmiddel, tk: { t: (sleutel: string) => str
   if (h.code === "vulling") return `${h.aantal > 1 ? `${h.aantal}× ` : ""}${tk.t("hulpmiddel.vulling")} ${g(h.lengte)} × ${g(h.breedte)} × ${g(h.dikte ?? 0)}`;
   // 27.31, SI2 (0.9.6, V537): "4 voetjes Ø 10 × 5" (gekochte voetjes: doorsnee × hoogte)
   if (h.code === "voetje") return `${h.aantal} ${tk.t("hulpmiddel.voetje")} Ø ${g(h.lengte)} × ${g(h.dikte ?? 0)}`;
-  if (h.code !== "magneet" && h.code !== "staal") return `${tk.t(`hulpmiddel.${h.code}`).replace("{deel}", h.voor ?? "")}: ${h.aantal}× ${g(h.lengte)} × ${g(h.breedte)}`;
+  if (h.code !== "magneet" && h.code !== "staal") return `${tk.t(`hulpmiddel.${h.code}${h.extra ? "Extra" : ""}`).replace("{deel}", h.voor ?? "")}: ${h.aantal}× ${g(h.lengte)} × ${g(h.breedte)}`;
   const naam = tk.t(`hulpmiddel.${h.code}.${h.aantal === 1 ? "een" : "meer"}`);
   const vorm = h.code === "magneet" ? ` ${tk.t(`magneet.vorm.${h.vorm ?? "blok"}`)}` : "";
   const maat = h.vorm === "schijf" ? `Ø ${g(h.lengte)} × ${g(h.dikte ?? 0)}` : `${g(h.lengte)} × ${g(h.breedte)} × ${g(h.dikte ?? 0)}`;

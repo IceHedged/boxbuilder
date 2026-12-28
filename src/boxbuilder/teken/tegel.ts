@@ -72,7 +72,7 @@ export function tegelSvg(
   /** H28, MG9 (MM5): de omtrek van elke inkeping (velcoördinaten); alleen op de tegels waar zij op ligt. */
   inkepingen: { omtrek: Punt[] }[] = [],
   /** H30, OP5: de omtrek van elk gat (velcoördinaten), een snijlijn; een uitsparing ligt al in de contour. */
-  gaten: { omtrek: Punt[]; soort: "gat" | "uitsparing" }[] = [],
+  gaten: { omtrek: Punt[]; soort: "gat" | "uitsparing" | "knip" }[] = [],
 ): string {
   const { pagina } = ind;
   const ox = MARGE - tegel.x;

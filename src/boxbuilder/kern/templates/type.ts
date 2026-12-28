@@ -159,6 +159,8 @@ export interface Hulpmiddel {
   omtrek?: UitsnedeVorm;
   /** H27.23, TG2, V890 (0.9.7, stap F): de plaat waar het kraftpapier op komt ("Kraftpapier voor TB1 (tegenkasjeren)"). */
   voor?: string;
+  /** GV3, V1000 (0.9.7, stap H; STOP 3, vraag 11): de mal voor de legplanken past in geen rest van de vellen: uit een extra stuk karton. */
+  extra?: true;
 }
 
 /** Linnen (H2.1) of een linnen deel zonder bord (stofklep chitsu B). */

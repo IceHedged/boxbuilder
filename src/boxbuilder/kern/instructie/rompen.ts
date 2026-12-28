@@ -54,7 +54,7 @@ export function naamTabel(o: Ontwerp, r: TemplateResultaat, d: LosseRomp): Map<s
     const nieuw = naamInGeheel(naam, b.code, g.code);
     if (!tabel.has(naam)) tabel.set(naam, nieuw);
     // (een plaat uit twee stukken heet in de zin zonder haar stukletter: DE1a → DE1)
-    const kaal = naam.replace(/^([A-Z]+\d+)[a-z]$/, "$1");
+    const kaal = naam.replace(/^([A-Z]+\d+(?:\.\d+)?)[a-z]$/, "$1");
     if (!tabel.has(kaal)) tabel.set(kaal, naamInGeheel(kaal, b.code, g.code));
   }
   // de vellen: hetzelfde vlak (met het voorvoegsel van de romp), hetzelfde vel in de volgorde van de uitslag

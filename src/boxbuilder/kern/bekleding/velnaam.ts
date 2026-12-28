@@ -46,8 +46,12 @@ export function deelSleutel(d: Pick<PapierDeel, "naam" | "uitslag">, naam: strin
  * V887 (0.9.7, stap F; vraag 8; PH-14): de code van een vel zonder punt: "SK.1" → "SK1". Eindigt de code op een cijfer, dan een
  * letter, zoals in de zin en in de stuklijst (HT6 c): "ST1.1" → "ST1a". De naam in de kern (`d.naam`) verandert niet.
  */
-export const velCode = (naam: string): string =>
-  naam.replace(/^([A-Z]+\d*(?:T\d+|ZR|Z|R)?)\.(\d+)$/, (_, code: string, n: string) => (/\d(?:ZR|Z|R)?$/.test(code) ? code + stukNaam(Number(n) - 1) : code + n));
+export const velCode = (naam: string, plaatCode?: string): string =>
+  // V1001 (0.9.7, stap H; O-097-61): een code met een punt blijft: "MK1.1", en van meer gelijke "MK1.1a"
+  plaatCode ? plaatCode + (naam === plaatCode ? "" : stukNaam(Number(naam.slice(plaatCode.length + 1)) - 1)) : naam.replace(/^([A-Z]+\d*(?:T\d+|ZR|Z|R)?)\.(\d+)$/, (_, code: string, n: string) => (/\d(?:ZR|Z|R)?$/.test(code) ? code + stukNaam(Number(n) - 1) : code + n));
+
+/** SC4, N52: de code van de plaat waar een vel bij hoort: "SK.1" → "SK"; V1001: "MK1.1.2" → "MK1.1". */
+export const velPlaat = (d: Pick<PapierDeel, "naam" | "plaatCode">): string => d.plaatCode ?? d.naam.split(".")[0]!;
 
 /** V975 (0.9.7, stap H; H-26; O-096-89): "Binnenkruis (1)", niet "Binnenkruis kruis (1)" (en in het Engels geen Nederlands woord). */
 export const zonderSoort = (code: string): string => code.replace(/^kruis (?=\()/, "");

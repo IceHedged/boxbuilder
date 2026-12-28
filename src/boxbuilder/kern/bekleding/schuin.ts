@@ -36,6 +36,11 @@ export interface PolyDeel {
    * gaat (de klep van de Kubus). Aan beide einden een verstek: zie `verstek`. De maat van het vel blijft.
    */
   verstek?: number;
+  /**
+   * V996 (0.9.7, stap H; STOP 3, vraag 5; O-097-83; H18.4): een punt op een rand waar de omslag van richting wisselt (de Molenwiek: tegen
+   * een halve wand en in een opening). Daar een knip haaks op de rand, van de velrand tot t van de vouwlijn.
+   */
+  knippen?: P2[];
 }
 
 /**
@@ -117,6 +122,16 @@ export function polygoonUitslag(laag: Laag, deel: PolyDeel, t: number): Uitslagd
       metVerstek.push(p);
     }
   }
+  // V996: de knippen waar de omslag van richting wisselt; `overgangen` = het stukje van de knip tot de vouwlijn (alleen voor het vouwen)
+  const overgangen: [P2, P2][] = [];
+  for (const q of deel.knippen ?? []) for (let i = 0; i < n; i++) {
+    const r0 = rand(i);
+    const wi = w[i] ?? 0;
+    if (wi <= t || Math.abs((q[0] - r0.a[0]) * r0.n[0] + (q[1] - r0.a[1]) * r0.n[1]) > 1e-6) continue;
+    const bij = verschoven(q, r0.n, t);
+    sneden.push([verschoven(q, r0.n, wi), bij]);
+    overgangen.push([bij, q]);
+  }
   const vouwlijnen: [P2, P2][] = [];
   for (let i = 0; i < n; i++) if ((w[i] ?? 0) > 0) vouwlijnen.push([rand(i).a, rand(i).b]);
   // H17.7, H3: de buitenhoeken van een strook om meer wanden (alleen een rechthoek, linksom vanaf (0, 0))
@@ -169,7 +184,18 @@ export function polygoonUitslag(laag: Laag, deel: PolyDeel, t: number): Uitslagd
     looprichting: null,
   });
   const u = schuin === undefined ? heel : { ...heel, contour: metVerstek.map(naar).map((q) => ({ x: r(q.x), y: r(q.y) })), verstek: true as const };
-  return sneden.length ? { ...u, sneden: sneden.map(lijn).map((s) => ({ van: { x: r(s.van.x), y: r(s.van.y) }, naar: { x: r(s.naar.x), y: r(s.naar.y) } })) } : u;
+  const rond = (l: [P2, P2][]): Lijn[] => l.map(lijn).map((s) => ({ van: { x: r(s.van.x), y: r(s.van.y) }, naar: { x: r(s.naar.x), y: r(s.naar.y) } }));
+  return sneden.length ? { ...u, sneden: rond(sneden), ...(overgangen.length ? { overgangen: rond(overgangen) } : {}) } : u;
+}
+
+/** V996 (H18.4): de hoek aan de kant van HW bij een overgang (het verste eind van de vouwlijn) en de maat van die hoek tot de knip. */
+export function knipVanHoek(u: Pick<Uitslagdeel, "vouwlijnen">, overgang: Lijn): { hoek: Punt; maat: number } | undefined {
+  const q = overgang.naar;
+  const af = (p: Punt) => Math.hypot(p.x - q.x, p.y - q.y);
+  const vouw = u.vouwlijnen.find((l) => Math.abs(af(l.van) + af(l.naar) - Math.hypot(l.van.x - l.naar.x, l.van.y - l.naar.y)) < 1e-3);
+  if (!vouw) return undefined;
+  const hoek = af(vouw.van) > af(vouw.naar) ? vouw.van : vouw.naar;
+  return { hoek, maat: Math.round(af(hoek) * 100) / 100 };
 }
 
 /** Een rechthoek als polygoondeel (b × h) met omslag onder, rechts, boven, links. */

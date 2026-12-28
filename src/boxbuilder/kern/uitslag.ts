@@ -57,6 +57,8 @@ export interface Uitslagdeel {
   looprichting: "x" | "y" | null;
   /** H15.3, BK1: losse sneden binnen de contour (inkeping 45° bij de hoeken van een opening). */
   sneden?: Lijn[];
+  /** V996 (0.9.7, stap H; H18.4): bij een knip waar de omslag van richting wisselt: van het eind van de knip tot de vouwlijn. Niet op de tekening. */
+  overgangen?: Lijn[];
   /**
    * H30, OP6 (stap I): de randen van een gat in het vel. Ze staan ook in `vouwlijnen` (de tekening); bij het plakken ligt
    * het vel over het gat, dus de vouwstanden (vouwreeks, panelen) delen het vel er niet mee op.

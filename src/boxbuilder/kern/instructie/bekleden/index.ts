@@ -5,6 +5,7 @@
 //
 // Let op (W2, plan 0.8 risico's): de rol van een paneel komt nu nog uit de geometrie van de vouw (rolVan). BR1 zet
 // de rol in de uitslaggenerator (W7); dan vervalt rolVan.
+import { velPlaat } from "../../bekleding/velnaam";
 import type { Bekledingsvlak } from "../../bekleding/vlakken";
 import { SCHOT_FLAP } from "../../bekleding/vormen";
 import { draaiBeeld, standTussen } from "../geheel";
@@ -667,7 +668,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
     // SC4, SC6, N52 (O19): het vel van een schot hoort bij dat schot (de naam van het vel begint met de code: "SL",
     // "SK.1"). Alleen dat schot staat in de beelden van dit vel; een ander schot heeft zijn eigen vel.
     if (soort === "schot" && (x?.soort === "schotten" || x?.soort === "steun")) {
-      const doelCode = deel.naam.split(".")[0]!;
+      const doelCode = velPlaat(deel);
       const opCode = karton.filter((b, i) => b.code === doelCode && (b.stuk !== undefined || !karton.some((z, j) => j < i && z.code === b.code)));
       // SC4, H11.2 (V854; O-097-34): twee schotten met dezelfde code en een andere lengte (SK aan beide kanten van een doorlopend
       // schot uit het midden): het vel hoort bij het schot dat met zijn twee flappen zo lang is als het vel (het karton is op 0,5 naar
@@ -695,7 +696,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
     // er wordt niet met een score tussen alle platen van het onderdeel gezocht. Bij herhaling (HL8): het exemplaar met
     // de doelplaten.
     // N56 d: een deel dat naar een plaat heet ("SD.1" bij de binnenvellen van een schaal van D4), komt op die plaat
-    const codeDoel = soort === "schot" && (x?.soort === "schotten" || x?.soort === "steun") ? [] : karton.filter((b) => zijden.has(b.id) && b.code === deel.naam.split(".")[0]).map((b) => b.id);
+    const codeDoel = soort === "schot" && (x?.soort === "schotten" || x?.soort === "steun") ? [] : karton.filter((b) => zijden.has(b.id) && b.code === velPlaat(deel)).map((b) => b.id);
     // N50: het midden van het kruis komt op de bodem: de plaat van het vlak die geen wand en geen klep is
     const bodemDoel = v.extra?.klep && v.extra.wanden ? [...zijden.keys()].filter((id) => id !== v.extra!.klep!.blok && !Object.values(v.extra!.wanden!).includes(id)) : [];
     const doelIds = deel.doel ? new Set(deel.doel) : codeDoel.length ? new Set(codeDoel) : bodemDoel.length ? new Set(bodemDoel) : undefined;
@@ -940,7 +941,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
       for (const y of hoofdPanelen) {
         const onder = vlakOnderPaneel(y.paneel.punten.map((p) => matPunt(y.gevouwen, lokaal(p))), delenK);
         // (alleen een plaat die haar code op de tekening draagt: delenVan in recept.ts)
-        if (onder && onder.blok.materiaal === "karton" && !onder.blok.volgt && /^[A-Z]{1,3}[0-9]*$/.test(onder.blok.code ?? "")) plaatOnder.set(y.paneel.id, onder.blok.code);
+        if (onder && onder.blok.materiaal === "karton" && !onder.blok.volgt && /^[A-Z]{1,3}[0-9]*(\.\d+)?$/.test(onder.blok.code ?? "")) plaatOnder.set(y.paneel.id, onder.blok.code);
       }
     }
     // V879 (0.9.7, stap E; BR1, TS1): bij een vierkante bodem zegt de vouwlijn niet welke wand lang heet. De naam komt dan van de plaat
@@ -965,7 +966,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
     //  2. het vlak heeft één vel per exemplaar (kruis, strook): alle platen van het vlak (de blokzijden) in dit exemplaar;
     //  3. anders (band, stuk per stuk: "wandB1"): geen doel, de controle oordeelt niet.
     const opVlak = [...zijden.keys()].filter((id) => [...kartonE, ...bodemErbij].some((z) => z.id === id));
-    const opCode = opVlak.filter((id) => kartonE.find((z) => z.id === id)?.code === deel.naam.split(".")[0]);
+    const opCode = opVlak.filter((id) => kartonE.find((z) => z.id === id)?.code === velPlaat(deel));
     const vellen = keuze.optie.delen.filter((d) => d.uitslag && (d.uitslag.naam !== "scharnier" || v.id === "scharnier")).length;
     // V474, V276 (0.9.5, stap F): bij een LK-groep zonder strook boven ligt de kopse rand van de bodem bloot in de opening
     // (de wand ervoor ontbreekt). Het vel bedekt die rand niet (de opening begint aan de onderrand): een plaat waarvan
@@ -1671,6 +1672,8 @@ export function bekleden(c: ReceptContext): Beeld[] {
         // K8 (STOP 2): de korte omslagen van een strook om twee wanden gaan om de open randen naar binnen
         zinR = zin("beeld.omslagOpenRand");
       }
+      // V996 (0.9.7, stap H; H18.4): de Molenwiek: tegen HW blijft de omslag buiten, in de opening gaat hij om de rand van de plaat
+      if (soort === "polygoon" && u.overgangen && hoofdRol === "omslag") zinR = graden(hier[0]!.hoek) < 135 ? zin("beeld.omslagTegenWand", { plaat: wandBij(hier[0]!, kartonD)?.code ?? "" }) : zin("beeld.omslagInOpening");
       if (plaatVeelhoek) zinR = zin(k === 1 ? "beeld.veelhoekRanden" : "beeld.veelhoekHoeken");
       // G4, BK1 (plan 0.8.1, P3): de omslagen van een opening in een wand zijn geen onderrand: ze liggen niet onderaan
       if (zinR.sleutel === "beeld.omslagOnder" && v.openingen?.length) {

@@ -184,14 +184,21 @@ export function snijoverzichtPagina(naam: string, template: string, regels: Snij
     // H30, OP4: een gat in de plaat (y vanaf de onderrand)
     // H27.27, VV5: een vrij gat met zijn omtrek (VV2)
     for (const gat of gaten ?? []) uit.push(gat.omtrek?.length ? `<polygon points="${gat.omtrek.map(([u, v]) => `${n3(x + u * s)},${n3(y + (hoog(r) - v) * s)}`).join(" ")}" fill="#ffffff" stroke="#333" stroke-width="0.3" data-gat="${escape(deel)}"/>` : `<rect x="${n3(x + gat.x * s)}" y="${n3(y + (hoog(r) - gat.y - gat.b) * s)}" width="${n3(gat.l * s)}" height="${n3(gat.b * s)}" fill="#ffffff" stroke="#333" stroke-width="0.3" data-gat="${escape(deel)}"/>`);
+    // V997 (H18.4, M6): de halve inkeping van een kruisschot met haar maat; de naam staat dan links ervan, over de breedte tot de snede
+    const sleuf = r.sleuven?.[0];
+    if (sleuf) {
+      uit.push(`<rect x="${n3(x + sleuf.x * s)}" y="${n3(y + (hoog(r) - sleuf.y - sleuf.b) * s)}" width="${n3(sleuf.l * s)}" height="${n3(sleuf.b * s)}" fill="#ffffff" stroke="#333" stroke-width="0.3" data-sleuf="${escape(deel)}"/>`);
+      uit.push(tekst(x + (sleuf.x + sleuf.l) * s + 1, y + Math.min(3.5, (sleuf.b * s) / 2 + 0.8), `${g(sleuf.l)} × ${g(sleuf.b)}`, Math.min(2.2, sleuf.b * s * 0.6)));
+    }
+    const bn = sleuf ? sleuf.x * s : b;
     const label = `${g(breed(r))} × ${g(hoog(r))}`;
     // V720: een smalle staande plaat (AS1 5 × 86): de tekst staat langs de lange kant, niet over de randen
     const maatVan = (lang: number, kort: number) => Math.min(3, kort / 3.2, lang / Math.max(6, Math.max(deel.length, label.length) * 0.62));
-    const gedraaid = maatVan(b, h) < 1.4 && maatVan(h, b) > maatVan(b, h);
-    const grootte = Math.max(1.4, gedraaid ? maatVan(h, b) : maatVan(b, h));
-    const draai = gedraaid ? ` transform="rotate(-90 ${n3(x + b / 2)} ${n3(y + h / 2)})"` : "";
-    uit.push(tekst(x + b / 2, y + h / 2 - grootte * 0.2, deel, grootte, `text-anchor="middle" font-weight="bold"${draai}`));
-    uit.push(tekst(x + b / 2, y + h / 2 + grootte * 1.1, label, grootte * 0.85, `text-anchor="middle"${draai}`));
+    const gedraaid = maatVan(bn, h) < 1.4 && maatVan(h, bn) > maatVan(bn, h);
+    const grootte = Math.max(1.4, gedraaid ? maatVan(h, bn) : maatVan(bn, h));
+    const draai = gedraaid ? ` transform="rotate(-90 ${n3(x + bn / 2)} ${n3(y + h / 2)})"` : "";
+    uit.push(tekst(x + bn / 2, y + h / 2 - grootte * 0.2, deel, grootte, `text-anchor="middle" font-weight="bold"${draai}`));
+    uit.push(tekst(x + bn / 2, y + h / 2 + grootte * 1.1, label, grootte * 0.85, `text-anchor="middle"${draai}`));
     if (r.aantal > 1) uit.push(tekst(x + b + 1.5, y + Math.min(h, 8) / 2 + 2.5, `× ${r.aantal}`, 5, 'font-weight="bold"'));
   });
   // HL3: tabel code, naam, maat, aantal, dikte, looprichting

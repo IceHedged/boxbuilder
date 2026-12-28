@@ -1,6 +1,7 @@
 // H25 (plan 0.8): de recepten zonder eigen hoofdstuk: karton snijden (LY8), sluiting en lusje (SU2, SU3: in 0.8.0
 // W8 uitgebreid met sneden en lus; nu: plaatsen met lijm), scharnierstappen van een onderdeel (SN2) en "Klaar" (WS4).
 // Geen DOM.
+import { oudeSchotcode } from "../plaatnamen";
 import { herzien } from "../herzien";
 import { eigenBlokken, omdraaien, opTafel } from "../onderdelen";
 import { omhulling, type Blok3D, type Vec3 } from "../ruimte";
@@ -70,7 +71,7 @@ function opLinnen(eind: Blok3D, plaat: Blok3D, d: 0 | 1 | 2, rest: Blok3D[]): Bl
  */
 export function eenKeerOpTafel(c: Pick<ReceptContext, "r" | "o">): boolean {
   if (c.r.modulair?.zwenk) return true;
-  return c.r.karton.reduce((n, d) => n + d.aantal, 0) > 45 && !!(c.r.modulair?.ladetoren || c.o.modulair?.losVan || (c.r.modulair?.ladeplanken?.length ?? 0) >= 4 || c.r.karton.some((d) => /^S[KL]\d+$/.test(d.code)));
+  return c.r.karton.reduce((n, d) => n + d.aantal, 0) > 45 && !!(c.r.modulair?.ladetoren || c.o.modulair?.losVan || (c.r.modulair?.ladeplanken?.length ?? 0) >= 4 || c.r.karton.some((d) => oudeSchotcode(d.code) !== d.code));
 }
 
 /** LY8: de kartondelen plat op de tafel, in de kartonkleur, met hun codes (zoals het snijoverzicht). */

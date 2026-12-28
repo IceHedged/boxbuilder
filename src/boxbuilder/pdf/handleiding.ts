@@ -8,7 +8,7 @@ import type { Ontwerp } from "../kern/ontwerp";
 import type { Blok3D, Vec3 } from "../kern/ruimte";
 import { vlakkenVan } from "../kern/zicht";
 import type { PapierDeel, PapierResultaat } from "../kern/papier";
-import { gatenOpVel, inkepingenOpVel, tekenAftekening, velTekens, type AftekenTeksten } from "../teken/aftekentekening";
+import { gatenOpVel, inkepingenOpVel, knippenOpVel, tekenAftekening, velTekens, type AftekenTeksten } from "../teken/aftekentekening";
 import { tegelsMetInhoud, verdeelInTegels } from "../kern/tegels";
 import { inhoudVan, overzichtSvg, tegelSvg, type TegelTeksten } from "../teken/tegel";
 import { snijoverzichtPagina, voorbladTemplate, type HandleidingTeksten, type PapierInfo, type VoorbladBeeld, type VouwkartonInfo } from "../teken/handleiding";
@@ -129,10 +129,10 @@ export function inzetNaam(tk: HandleidingTeksten, id: string): string {
 /** RP1, RP5 (0.9.6): het voorvoegsel van de romp in een naam ("laag2~inzet"); het vlak ervoor noemt de romp al. */
 const ROMP_VOOR = /^[A-Za-z]+\d*~/;
 
-export function uitslagdeelNaam(tk: HandleidingTeksten, d: Pick<PapierDeel, "naam" | "uitslag">, stukLetter = false): string {
+export function uitslagdeelNaam(tk: HandleidingTeksten, d: Pick<PapierDeel, "naam" | "uitslag" | "plaatCode">, stukLetter = false): string {
   // HT6 c (0.9.0; alleen `herzien`): een stuk heeft op het vel de schrijfwijze van de zin: "ST1a", niet "ST1.1"
   // (RP5, 0.9.6: ook met de letters van een romp: "ST1T2a", niet "ST1T2.1")
-  if (stukLetter && /^[A-Z]+\d+(?:T\d+|ZR|Z|R)?\.\d+$/.test(d.naam)) return uitslagdeelNaam(tk, { ...d, naam: d.naam.replace(/\.(\d+)$/, (_, n: string) => stukNaam(Number(n) - 1)) });
+  if (stukLetter && !d.plaatCode && /^[A-Z]+\d+(?:T\d+|ZR|Z|R)?\.\d+$/.test(d.naam)) return uitslagdeelNaam(tk, { ...d, naam: d.naam.replace(/\.(\d+)$/, (_, n: string) => stukNaam(Number(n) - 1)) });
   const naam = (d.uitslag?.naam ?? d.naam).replace(ROMP_VOOR, "");
   // H29, IZ16: een inzet heet naar zijn onderdeel (Inzet, Inzet 2 …)
   if (/^inzet\d*$/.test(naam)) return inzetNaam(tk, naam);
@@ -141,7 +141,7 @@ export function uitslagdeelNaam(tk: HandleidingTeksten, d: Pick<PapierDeel, "naa
   // stap K (0.8.7): een deelnaam die zelf een uitslagdeel is ("kruis" van een binnenkruis) komt er niet nog eens achter
   // en een intern id ("klep.scharnier") komt er niet achter: alleen een code (WB1, ST1.1)
   const eigen = tk.t(`uitslag.deel.${d.naam}`) !== `uitslag.deel.${d.naam}` || /^[a-z]+\d*\./.test(d.naam);
-  return d.naam !== naam && !d.naam.startsWith(naam) && !eigen ? `${basis} ${zonderSoort(velCode(d.naam))}` : basis;
+  return d.naam !== naam && !d.naam.startsWith(naam) && !eigen ? `${basis} ${zonderSoort(velCode(d.naam, d.plaatCode))}` : basis;
 }
 
 /**
@@ -230,6 +230,9 @@ export function papierPaginas(papier: PapierResultaat[], tk: HandleidingTeksten,
               ...(ht6 ? { vrijVel: true, breekAf: r.papier.soort === "linnen", knipNaPlakken: tk.t("afteken.knipNaPlakken"), tekens: velTekens(tk.t) } : {}),
             },
             r.papier.kleur,
+            [],
+            // V996 (H18.4): de knippen in de omslag van de Molenwiek met hun maat
+            knippenOpVel(a),
           ),
       });
     });

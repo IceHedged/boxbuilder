@@ -119,7 +119,8 @@ export function berekenRomp(o: Ontwerp, opties: RompOpties): TemplateResultaat {
     segmenten: {},
     meldingen,
     // GV3 (plan 0.6.1): een mal met de vakhoogte om de legplanken op hoogte te zetten
-    ...(n > 1 ? { hulpmiddelen: [...new Set(hoogten.slice(0, n - 1))].map((h) => ({ code: "mal", lengte: Bi - 2, breedte: h, aantal: 1 })) } : {}),
+    // V1000 (0.9.7, stap H; O-097-85): de legplanken drogen tegelijk, elk op haar eigen mal: samen het aantal lades min één
+    ...(n > 1 ? { hulpmiddelen: [...new Set(hoogten.slice(0, n - 1))].map((h) => ({ code: "mal", lengte: Bi - 2, breedte: h, aantal: hoogten.slice(0, n - 1).filter((x) => x === h).length, extra: true as const })) } : {}),
   };
 }
 
