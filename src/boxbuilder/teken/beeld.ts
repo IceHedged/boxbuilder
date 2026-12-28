@@ -667,8 +667,22 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
   // alleen een licht vlak: hun gestreepte randen liepen kriskras over de bodem
   const losWand = new Set(t.herzien && b.zin.sleutel === "beeld.binnenBodem" ? b.papier.filter((p) => p.geest && !p.vastOp && p.id.startsWith(`${b.zin.waarden?.code}:`)).map((p) => `papier:${p.id}`) : []);
   const bodemStuk = !!t.herzien && b.zin.sleutel === "beeld.binnenBodem";
-  // V991 (O-097-66): de losse wanden staan in dit beeld op 8° en dekten de contour van het bodemstuk af: zij komt na alle vlakken
+  // V991 (O-097-66): de losse wanden staan in dit beeld op 8° en dekten de contour van het bodemstuk af: zij komt na alle vlakken, met
+  // elk stuk dat alleen achter die losse wanden ligt. Wat achter dicht karton of ander papier ligt, blijft weg
   const bodemContour: string[] = [];
+  const voegBodemContour = (i: number, a: P2, e: P2): void => {
+    const vel = info[i]!.id.slice(0, info[i]!.id.lastIndexOf(":") + 1);
+    const n = Math.max(1, Math.ceil(Math.hypot(e.x - a.x, e.y - a.y)));
+    const op = (f: number): P2 => ({ x: a.x + (e.x - a.x) * f, y: a.y + (e.y - a.y) * f });
+    const vrij = (c: P2) => !bij(c).some((j) => j > i && info[j]!.dekt && !info[j]!.id.startsWith(vel) && opStuk(j, c));
+    for (let j = 0; j < n; ) {
+      const zicht = vrij(op((j + 0.5) / n));
+      let r = j + 1;
+      while (r < n && vrij(op((r + 0.5) / n)) === zicht) r++;
+      if (zicht) bodemContour.push(`M${n3(op(j / n).x)} ${n3(op(j / n).y)} L${n3(op(r / n).x)} ${n3(op(r / n).y)}`);
+      j = r;
+    }
+  };
   for (const [i, f] of frags.entries()) {
     const s = st.get(f.bron.id) ?? { kleur: KLEUR.karton, linnen: false, geest: false, actie: false, lijm: false };
     // N39, BT1 (V781): de contour van de actiekleur ligt om de lijm, niet om de hele wand
@@ -704,6 +718,7 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
       const vouwen: string[] = [];
       const contour: string[] = [];
       const dicht = s.geest ? gatDicht.get(f.bron.deel) : undefined;
+      const stuk = i;
       f.punten.forEach((_, i) => {
         if (!f.rand[i] || losWand.has(f.bron.id)) return;
         // HS27b (bouwplan 0.8.8, blinde lezer J-7): de rand van het gat onder een vel dat nog niet is ingesneden
@@ -711,14 +726,14 @@ function tekenStukken(frags: Fragment[], st: Map<string, Stijl>, P: (p: Vec3) =>
         const a = q[i]!;
         const c = q[(i + 1) % q.length]!;
         // (V941, N39: het bodemstuk dat je glad strijkt, heeft alleen vouwen als rand: zij zijn hier zijn contour)
-        const ribbe = (bodemStuk && s.actie) || opActie.has(f.bron.id) && ribben.some((r) => bij3(f.punten[i]!, r) && bij3(f.punten[(i + 1) % f.punten.length]!, r));
+        if (bodemStuk && s.actie) return voegBodemContour(stuk, a, c);
+        const ribbe = opActie.has(f.bron.id) && ribben.some((r) => bij3(f.punten[i]!, r) && bij3(f.punten[(i + 1) % f.punten.length]!, r));
         (ribbe ? contour : f.vouw[i] ? vouwen : randen).push(`M${n3(a.x)} ${n3(a.y)} L${n3(c.x)} ${n3(c.y)}`);
       });
       if (vouwen.length && !s.geest) uit.push(`<path d="${vouwen.join(" ")}" stroke="${tint(s.kleur, 0.55)}" stroke-width="0.15" stroke-dasharray="0.9 0.6" fill="none" data-vouw="1"/>`);
       // de witte rand met platte uiteinden: hij loopt niet over een aansluitend stuk contour heen (geen gaatjes)
       const actieLijn = (d: string) => uit.push(`<path d="${d}" stroke="#ffffff" stroke-width="1.2" fill="none" stroke-linecap="butt"/><path d="${d}" stroke="${t.actie}" stroke-width="0.6" fill="none" stroke-linecap="round" data-actie="1"/>`);
-      if (contour.length && bodemStuk && s.actie) bodemContour.push(contour.join(" "));
-      else if (contour.length) actieLijn(contour.join(" "));
+      if (contour.length) actieLijn(contour.join(" "));
       if (randen.length) {
         const d = randen.join(" ");
         if (omDeel) actieLijn(d);

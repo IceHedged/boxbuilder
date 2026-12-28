@@ -184,15 +184,30 @@ describe("V991 (BR6, BR7b; O-097-66): \"Strijk vel … glad op de bodem\"", () =
   });
 });
 
-describe("V991 (N39, BT1): de contour van het bodemstuk ligt boven de losse wanden", () => {
-  it("D5, deksel: na de contour in de actiekleur komt geen gevuld vlak van het vel of het karton meer", () => {
-    const { model: m, beelden } = model(d5());
+describe("V991 (N39, BT1): de contour van het bodemstuk ligt boven de losse wanden, niet over een dichte wand", () => {
+  const tekening = (o: Ontwerp) => {
+    const { model: m, beelden } = model(o);
     const id = beelden("deksel.binnen:deksel.binnen").find((x) => /glad op de bodem/.test(zin(x)))!.id;
     const x = m.stappen.flatMap((s) => kadersVanStap(s)).find((k) => k.beeld.id === id)!;
     const svg = beeldSvg(x.beeld, tekenInstelling(m, nl, x.kader));
-    const contour = svg.indexOf('data-actie="1"');
-    expect(contour).toBeGreaterThan(0);
+    const lijn = /d="([^"]+)"[^>]*data-actie="1"/.exec(svg)![1]!;
+    // de lengte van de contour langs elke as van de bodem (de twee assen lopen in het beeld elk een andere kant op)
+    const lang = [0, 0];
+    for (const [, x0, y0, x1, y1] of lijn.matchAll(/M(\S+) (\S+) L(\S+) (\S+)/g)) {
+      const [dx, dy] = [Number(x1) - Number(x0), Number(y1) - Number(y0)];
+      lang[dx * dy > 0 ? 0 : 1]! += Math.hypot(dx, dy);
+    }
+    return { svg, lang };
+  };
+  it("D5, deksel: na de contour in de actiekleur komt geen gevuld vlak van het vel of het karton meer; alle vier de randen", () => {
+    const { svg, lang } = tekening(d5());
     // (een vlak heeft een vulling en een rand van 0,08 in dezelfde kleur)
-    expect(svg.lastIndexOf('stroke-width="0.08"')).toBeLessThan(contour);
+    expect(svg.lastIndexOf('stroke-width="0.08"')).toBeLessThan(svg.indexOf('data-actie="1"'));
+    expect(lang[0]! / lang[1]!).toBeCloseTo(1, 1);
+  });
+  it("Theedoos, deksel: de rand achter de dichte wand H is niet getekend", () => {
+    const { lang } = tekening(voorbeeld("theedoos"));
+    // (F is 255,5 × 105,5: met alle vier de randen was dit 0,41)
+    expect(lang[1]! / lang[0]!).toBeLessThan(0.3);
   });
 });
