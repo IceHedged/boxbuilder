@@ -16,7 +16,7 @@ const STROOK = 34;
   fs.mkdirSync(doel, { recursive: true });
   const browser = await chromium.launch().catch(() => chromium.launch({ channel: "msedge" })).catch(() => chromium.launch({ channel: "chrome" }));
   const page = await browser.newPage({ viewport: { width: 2376, height: 2 * (840 + STROOK) } });
-  const lijst = fs.readdirSync(map).filter((x) => x.endsWith(".png")).sort();
+  const lijst = fs.readdirSync(map).filter((x) => x.endsWith(".png")).sort((a, b) => a.localeCompare(b, "nl", { numeric: true })); // (0.9.7: 100 na 99, niet na 10)
   for (let i = 0; i < lijst.length; i += 4) {
     const tegels = lijst.slice(i, i + 4).map((f) => `<div style="position:relative;width:1188px;height:${840 + STROOK}px;float:left"><img style="display:block" src="data:image/png;base64,${fs.readFileSync(path.join(map, f)).toString("base64")}" width="1188" height="840"><b style="position:absolute;right:8px;bottom:3px;font:bold 22px sans-serif;background:#ff0;padding:1px 6px">${f.replace(".png", "")}</b></div>`);
     await page.setContent(`<html><body style="margin:0;background:#888">${tegels.join("")}</body></html>`);

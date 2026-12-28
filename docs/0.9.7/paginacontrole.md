@@ -132,3 +132,5 @@ Zelf bekeken: Pennenbak p. 8, Kubus p. 14 en 15, en van de matrix `modulair-mm-0
 `docs/0.9.7/pdf/` bevat alle 41 kaarten in het Nederlands (1636 pagina's) en vijf handleidingen in het Engels (`-en`: Kraagdoos, Magneetdoos, O1, Chitsu B en de Ladetoren; 194 pagina's). De contactbladen (vier pagina's per blad, 474 bladen) staan in `docs/0.9.7/contact/`, met de naam van de PDF. Ze zijn gemaakt met de code van `85007534`, dus ná het herstel hierboven. De tekst van alle 46 PDF's bevat geen "undefined", "NaN", lege plek of kale vertaalsleutel.
 
 Gemaakt met `tests/h27-export-085.zwaar.test.ts` (`ZWAAR=1 EXPORT085=1 MAP=… KAART=…`, Engels met `TAAL=en`), `scripts/svg-naar-png.cjs` en `scripts/contact-085.cjs`; de bladen zijn daarna teruggebracht tot 128 kleuren.
+
+Een nakijker bekeek de contactbladen daarna: van zeven kaarten elk blad, van de andere het eerste, een middelste en het laatste. Elke PDF heeft evenveel pagina's als haar bladen. Geen lege pagina en niets dat van de pagina loopt. Vier kleine punten: de bladen van de Ladetoren stonden in de verkeerde volgorde (hersteld), en drie punten staan bij O-097-89 en O-097-90.
