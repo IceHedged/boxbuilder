@@ -118,7 +118,8 @@
     width: 20px;
     height: 20px;
     padding: 0;
-    border: 1px solid var(--rand);
+    /* IN1, CT2 (voorlopig): een staal in de kleur van het papier blijft in donker te zien; in licht --rand (TH9) */
+    border: 1px solid var(--veld-rand);
     border-radius: 2px;
     cursor: pointer;
   }
@@ -135,7 +136,7 @@
   .voorbeeld {
     width: 20px;
     height: 20px;
-    border: 1px solid var(--rand);
+    border: 1px solid var(--veld-rand);
     border-radius: 2px;
   }
   .hex input {
@@ -143,7 +144,7 @@
     font: inherit;
     font-size: 13px;
     font-variant-numeric: tabular-nums;
-    border: 1px solid var(--rand);
+    border: 1px solid var(--veld-rand);
     background: var(--papier);
     color: var(--inkt);
     padding: 2px 4px;

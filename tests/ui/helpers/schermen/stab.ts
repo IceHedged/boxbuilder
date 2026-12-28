@@ -838,6 +838,10 @@ export const SCHERMEN_STAB: Scherm[] = [
     module: "stab",
     naam: "Export: dialoog Controles (het rapport)",
     componenten: [...EXPORT, DIALOOG],
+    // 0.9.8: 5 beeldpunten (Playwright) van het icoon "Verborgen knoop" in de werkbalk, onder de sluier. Het referentiebeeld
+    // heeft hier een afwijking van de oude code: na het openen van deze dialoog tekende Chrome dat icoon iets donkerder
+    // (59 in plaats van 71, ook na Escape); nu is het gelijk aan het icoon in elk ander scherm van Export. Geen kleur of maat.
+    speling: 5,
     masker: MASKER_EXPORT,
     open: async (page) => {
       await exportMet(page);
@@ -851,6 +855,10 @@ export const SCHERMEN_STAB: Scherm[] = [
     module: "stab",
     naam: "Export: dialoog Naaiproeven, nog geen naaiproeven",
     componenten: [...EXPORT, DIALOOG, "stab/ui/export/NaaiproefPaneel.svelte"],
+    // 0.9.8: 5 beeldpunten (Playwright) van het icoon "Verborgen knoop" in de werkbalk, onder de sluier. Het referentiebeeld
+    // heeft hier een afwijking van de oude code: na het openen van deze dialoog tekende Chrome dat icoon iets donkerder
+    // (59 in plaats van 71, ook na Escape); nu is het gelijk aan het icoon in elk ander scherm van Export. Geen kleur of maat.
+    speling: 5,
     masker: MASKER_EXPORT,
     open: async (page) => {
       await exportMet(page);

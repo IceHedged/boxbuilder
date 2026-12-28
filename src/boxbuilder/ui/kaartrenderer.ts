@@ -160,7 +160,11 @@ export class Kaart {
     // IN4 (U3): bij een wissel van het thema krijgen de randen de nieuwe inkt en tekent de kaart opnieuw; stop() meldt af
     this.themaAf = themaGewijzigd(() => {
       this.ts.rand.color.copy(inkt());
-      this.teken();
+      try {
+        this.teken();
+      } catch {
+        // geen WebGL: de kaart blijft leeg; de andere luisteraars en de titelbalk (TK4) gaan door
+      }
     });
   }
 

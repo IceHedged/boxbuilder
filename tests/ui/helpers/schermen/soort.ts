@@ -20,6 +20,8 @@ export interface Scherm {
   vel?: string[];
   /** TT6: selectors van vlakken die in licht mogen veranderen (TH9) of die bewegen; worden afgedekt */
   masker?: string[];
+  /** TT6: zoveel beeldpunten mogen in licht verschillen (alleen met een reden in commentaar) */
+  speling?: number;
   /** TT6: dit scherm heeft in licht geen vast beeld (bijv. een animatie); geen referentie */
   geenReferentie?: string;
 }

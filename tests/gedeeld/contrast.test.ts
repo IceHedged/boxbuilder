@@ -125,7 +125,9 @@ type Rol =
   | "ruimte" // IN3 (voorlopig): het vlak van de 3D-ruimte; in licht zoals vóór 0.9.8 (TH9), in donker het werkvlak
   | "ruimte-lijn" // CT2: een hulplijn van de 3D-ruimte, 3 : 1 of meer op --ruimte in beide thema's
   | "op het model" // IN1: ligt op het model (inhoud eronder); een vaste waarde, geen eis op papier
-  | "schaduw"; // TH7
+  | "schaduwkleur" // TH7: de kleur onder een eigen percentage: in licht inkt, in donker zwart
+  | "veldrand" // CT2 (voorlopig): in licht --rand zoals vóór 0.9.8 (TH9), in donker 3 : 1 of meer
+  | "schaduw"; // TH7: met transparant; geen dekkende kleur
 
 type Regel = {
   /** het mengsel in thema.css (TH3: één percentage voor beide thema's); null = een vaste waarde */
@@ -170,6 +172,23 @@ const MAG_VOOR: Record<string, Regel> = {
   "--ruimte-botsing": { mengsel: null, licht: "#d03030", donker: "#d03030", opRuimte: [4.8, 2.6], rol: "op het model", magVoor: "een botsing: de kleur van het deel van het model dat botst (IN1)" },
   // TH7: geen contrasteis; de test van de schaduw staat hieronder
   "--schaduw": { mengsel: null, licht: "inkt 14 % + transparant", donker: "zwart 45 % + transparant", rol: "schaduw", magVoor: "de schaduw van menu's en vensters (TH7)" },
+  // TH7, TH9 (voorlopig): light-dark(): in licht letterlijk het mengsel van vóór 0.9.8, in donker zwart. De test staat hieronder.
+  "--schaduw-inkt": { mengsel: null, licht: "#2a2620", donker: "#000000", rol: "schaduwkleur", magVoor: "de kleur van een sluier of schaduw met een eigen percentage en transparant (TH7); nooit dekkend, nooit voor tekst" },
+  "--sluier": { mengsel: null, licht: "inkt 18 % + transparant", donker: "zwart 45 % + transparant", rol: "schaduw", magVoor: "de sluier achter een dialoog (TH7)" },
+  "--sluier-zwaar": { mengsel: null, licht: "inkt 35 % + transparant", donker: "zwart 60 % + transparant", rol: "schaduw", magVoor: "de sluier achter een venster over het hele scherm (TH7)" },
+  "--schaduw-18": { mengsel: null, licht: "inkt 18 % + transparant", donker: "--schaduw", rol: "schaduw", magVoor: "de schaduw van een vel en van een zwevend paneel in Export (TH7)" },
+  "--schaduw-20": { mengsel: null, licht: "inkt 20 % + transparant", donker: "--schaduw", rol: "schaduw", magVoor: "de schaduw van het venster in de Uitsnede-editor (TH7)" },
+  "--tip-rand": { mengsel: null, licht: "transparant", donker: "--rand", rol: "schaduw", magVoor: "de haarlijn om een zwevend inktvlak (tooltip, TH7); in licht geen lijn" },
+  "--veld-rand": { mengsel: null, licht: "#d7d2c8", donker: "#959088", opPapier: [1.4, 4.8], rol: "veldrand", magVoor: "de rand van een invoerveld of een staal (CT2); in licht --rand, zoals het was (bekend punt)" },
+};
+
+/** De tokens met `light-dark(licht, donker)` die niet dekkend zijn: letterlijk de twee delen in thema.css. */
+const PER_THEMA: Record<string, [string, string]> = {
+  "--sluier": ["color-mix(in oklab, var(--inkt) 18%, transparent)", "color-mix(in oklab, black 45%, transparent)"],
+  "--sluier-zwaar": ["color-mix(in oklab, var(--inkt) 35%, transparent)", "color-mix(in oklab, black 60%, transparent)"],
+  "--schaduw-18": ["color-mix(in oklab, var(--inkt) 18%, transparent)", "var(--schaduw)"],
+  "--schaduw-20": ["color-mix(in oklab, var(--inkt) 20%, transparent)", "var(--schaduw)"],
+  "--tip-rand": ["transparent", "var(--rand)"],
 };
 
 /** Namen die een ander token doorgeven (de schets van de steekbinding leest ze). Geen eigen regel: de regel van het doel geldt. */
@@ -341,13 +360,75 @@ describe("TT3 (TH7): de schaduw", () => {
   });
 });
 
+describe("TT3 (TH7, TH9): sluier, schaduw en rand met een waarde per thema", () => {
+  // In donker is inkt licht: een mengsel van inkt met transparant wordt een lichte waas of gloed. Deze tokens geven in
+  // licht letterlijk de waarde van vóór 0.9.8 (TH9: geen beeldpunt anders) en in donker zwart of een bestaand token.
+  it("elk token met de rol schaduw (behalve --schaduw) staat in PER_THEMA, en andersom", () => {
+    expect(Object.keys(PER_THEMA).sort()).toEqual(metRol("schaduw").filter((naam) => naam !== "--schaduw").sort());
+  });
+  it.each(Object.entries(PER_THEMA))("%s is light-dark(%s) – het blok voor donker zet het niet (TH4)", (naam, delen) => {
+    expect(lichtDonker(WORTEL.get(naam) ?? "")).toEqual(delen);
+    expect(DONKER.has(naam)).toBe(false);
+  });
+  it.each(Object.entries(PER_THEMA))("%s: in licht geen andere kleur dan inkt, in donker geen lichte kleur", (naam, [licht, donker]) => {
+    const m = MENGSEL.exec(licht);
+    if (m) expect([m[1], m[3]]).toEqual(["var(--inkt)", "transparent"]);
+    else expect(licht).toBe("transparent");
+    const d = MENGSEL.exec(donker);
+    if (d) {
+      expect(d[3]).toBe("transparent");
+      expect(luminantie(kleur(d[1]!, "donker"))).toBe(0);
+    } else if (donker === "var(--schaduw)") {
+      expect(MENGSEL.exec(waarde("--schaduw", "donker") ?? "")?.[1]).toBe("black");
+    } else {
+      // een dekkend token: donkerder dan inkt (geen lichte lijn)
+      expect(luminantie(kleur(donker, "donker")), naam).toBeLessThan(0.1);
+    }
+  });
+  it("de sluier is in donker sterker dan de schaduw is in licht; zwaar is sterker dan gewoon", () => {
+    const deel = (naam: string, i: 0 | 1) => Number(MENGSEL.exec(PER_THEMA[naam]![i])![2]);
+    expect(deel("--sluier", 0)).toBe(18);
+    expect(deel("--sluier-zwaar", 0)).toBe(35);
+    expect(deel("--sluier-zwaar", 1)).toBeGreaterThan(deel("--sluier", 1));
+  });
+  it("--schaduw-inkt is light-dark(var(--inkt), black): in licht inkt, in donker zwart", () => {
+    expect(lichtDonker(WORTEL.get("--schaduw-inkt") ?? "")).toEqual(["var(--inkt)", "black"]);
+    expect(hex("--schaduw-inkt", "licht")).toBe(hex("--inkt", "licht"));
+    expect(luminantie(kleur("--schaduw-inkt", "donker"))).toBe(0);
+  });
+  it("--veld-rand is in licht --rand (TH9) en haalt in donker 3 : 1 op papier (CT2)", () => {
+    expect(lichtDonker(WORTEL.get("--veld-rand") ?? "")).toEqual(["var(--rand)", "var(--inkt-55)"]);
+    expect(hex("--veld-rand", "licht")).toBe(hex("--rand", "licht"));
+    expect(op("--veld-rand", "--papier", "donker")).toBeGreaterThanOrEqual(3);
+    // bekend punt, bestond al: in licht onder 3 : 1
+    expect(op("--veld-rand", "--papier", "licht")).toBeLessThan(3);
+  });
+});
+
 describe("TT3 (CT5): elk kleurtoken heeft een regel in de tabel \"mag voor\"", () => {
-  const isKleur = (w: string) => /^#[0-9a-fA-F]{3,8}$|color-mix\(|light-dark\(|^var\(--|^(?:rgba?|hsla?|oklab|oklch|lab|lch|hwb)\(|^(?:black|white|transparent|currentColor)$/i.test(w);
-  const tokens = [...new Set([...WORTEL, ...DONKER].filter(([naam, w]) => naam.startsWith("--") && isKleur(w)).map(([naam]) => naam))];
+  // Elke eigen eigenschap (`--naam`) in elk blok van thema.css is een kleurtoken, tenzij zij hier staat. Zo telt ook
+  // `--nieuw: gold;` mee, en een token in een ander blok dan :root (bv. `html, body { --x: … }`).
+  const GEEN_KLEUR: Record<string, string> = { "--letter": "het lettertype (Libron, met DejaVu als reserve)" };
+  const perBlok = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap((m) =>
+    m[2]!
+      .split(";")
+      .map((d) => d.slice(0, Math.max(0, d.indexOf(":"))).trim())
+      .filter((naam) => naam.startsWith("--"))
+      .map((naam) => ({ naam, selector: m[1]!.trim().replace(/\s+/g, " ") })),
+  );
+  const tokens = [...new Set(perBlok.map((t) => t.naam))].filter((naam) => !(naam in GEEN_KLEUR));
 
   it("er zijn kleurtokens gevonden; --letter is er geen", () => {
     expect(tokens).toContain("--papier");
     expect(tokens).not.toContain("--letter");
+    for (const naam of Object.keys(GEEN_KLEUR)) expect(WORTEL.has(naam), `${naam} staat niet meer in thema.css`).toBe(true);
+  });
+  it("een token staat alleen in :root of in het blok voor donker (TH4), niet in een ander blok", () => {
+    expect(perBlok.filter((t) => t.selector !== ":root" && t.selector !== ':root[data-thema="donker"]')).toEqual([]);
+  });
+  it("thema.css heeft geen geneste regel of @media met een token (de lezer ziet elk blok)", () => {
+    // alles buiten de gelezen blokken: alleen witruimte
+    expect(css.replace(/[^{}]+\{[^{}]*\}/g, "").trim()).toBe("");
   });
   it("geen kleurtoken zonder regel (een nieuw token: eerst een regel in tabel 3.2 en in MAG_VOOR)", () => {
     expect(tokens.filter((naam) => !(naam in MAG_VOOR) && !(naam in ALIASSEN))).toEqual([]);

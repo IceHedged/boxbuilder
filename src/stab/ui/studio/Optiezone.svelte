@@ -201,7 +201,8 @@
   .veld {
     display: inline-flex;
     align-items: center;
-    border: 1px solid var(--rand);
+    /* CT2: de rand van een veld; in licht zoals het was (TH9) */
+    border: 1px solid var(--veld-rand);
     background: var(--papier);
     border-radius: 2px;
     height: 24px;

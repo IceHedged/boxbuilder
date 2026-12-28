@@ -41,6 +41,21 @@
   --verm-zacht: color-mix(in oklab, var(--vermiljoen) 12%, var(--papier));
   /* aanvulling (mockup, keuze): de schaduw van menu's en vensters */
   --schaduw: color-mix(in oklab, var(--inkt) 14%, transparent);
+  /* Plan 0.9.8, TH7 en TH9 (voorlopig): een mengsel van inkt met transparant is in donker LICHT (een waas, een gloed).
+     Deze tokens geven in licht letterlijk de waarde van vóór 0.9.8 (TH9) en in donker zwart. light-dark() volgt
+     color-scheme, dus het blok voor donker blijft vier dingen zetten (TH4). Een component gebruikt alleen het token.
+     --schaduw-inkt: de kleur voor een eigen percentage: color-mix(in oklab, var(--schaduw-inkt) 60%, transparent). */
+  --schaduw-inkt: light-dark(var(--inkt), black);
+  /* de sluier achter een dialoog: 18 % (Dialoog) en 35 % (een venster over het hele scherm) */
+  --sluier: light-dark(color-mix(in oklab, var(--inkt) 18%, transparent), color-mix(in oklab, black 45%, transparent));
+  --sluier-zwaar: light-dark(color-mix(in oklab, var(--inkt) 35%, transparent), color-mix(in oklab, black 60%, transparent));
+  /* een zwevend vlak met een sterkere schaduw dan --schaduw (in licht 18 % en 20 %; in donker --schaduw) */
+  --schaduw-18: light-dark(color-mix(in oklab, var(--inkt) 18%, transparent), var(--schaduw));
+  --schaduw-20: light-dark(color-mix(in oklab, var(--inkt) 20%, transparent), var(--schaduw));
+  /* CT2 (voorlopig): de rand van een invoerveld of een staal. In licht --rand, zoals het was (TH9); in donker 4,8 : 1. */
+  --veld-rand: light-dark(var(--rand), var(--inkt-55));
+  /* TH7: de haarlijn om een inktvlak dat zweeft (tooltip). In licht geen lijn, zoals het was (TH9). */
+  --tip-rand: light-dark(transparent, var(--rand));
   /* de schets van de steekbinding (src/stab/teken/schets.ts) leest deze namen; op het scherm in het palet.
      In de PDF gelden de vaste reservekleuren van de schets (KL6). */
   --color-text-primary: var(--inkt);
@@ -71,10 +86,14 @@
 }
 
 /* de kleuren van de pagina (stond in BoxApp.svelte; geldt voor heel Bound, ook voor het hoofdmenu) */
-html,
-body {
+/* TK3: body erft de achtergrond van <html>. Vóór de bundel heeft <html> de inline kleur van het startblok van
+   index.html; een eigen achtergrond op body zou die afdekken (lichte flits bij de start in donker). */
+html {
   background: var(--papier);
   color: var(--inkt);
+}
+body {
+  background: inherit;
 }
 
 html,
@@ -84,6 +103,30 @@ input,
 select,
 textarea {
   font-family: "Libron", "DejaVuSans", system-ui, sans-serif;
+}
+
+/* Plan 0.9.8, TH6 en TH9: knoppen, velden, keuzelijsten en vinkjes ZONDER eigen stijl. In licht tekent de browser ze
+   (dat blijft zo: een regel van de auteur op het vlak of de rand zet de systeemtekening uit en verandert licht). In
+   donker geeft de browser koud grijs en blauw; daar krijgen zij de tokens. :where() heeft gewicht nul: elke stijl
+   van een component wint. Dit zijn de enige regels naast het blok voor donker die het thema kennen (TH4). */
+:where(:root[data-thema="donker"]) :where(button, select, textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"])) {
+  background-color: var(--papier);
+  color: var(--inkt);
+  border: 1px solid var(--inkt-55);
+  border-radius: 2px;
+}
+:where(:root[data-thema="donker"]) :where(button:enabled:hover) {
+  background-color: var(--hover);
+}
+:where(:root[data-thema="donker"]) :where(button:disabled, select:disabled, textarea:disabled, input:disabled) {
+  color: var(--inkt-30);
+}
+:where(:root[data-thema="donker"]) :where(input[type="checkbox"], input[type="radio"], input[type="range"], progress) {
+  accent-color: var(--inkt);
+}
+/* CT1: de tekst van een plaatshouder (de browser geeft een vast grijs: in donker 2,4 : 1) */
+:where(:root[data-thema="donker"]) ::placeholder {
+  color: var(--inkt-70);
 }
 
 /* Reserveletter voor tekens die Libron niet heeft (→, ⟲); ook nodig om ze in de PDF juist te meten. */

@@ -596,7 +596,8 @@
     overflow: auto;
     background: var(--papier);
     border: 1px solid var(--rand);
-    box-shadow: 0 4px 16px color-mix(in oklab, var(--inkt) 18%, transparent);
+    /* TH7: in donker een zwarte schaduw; in licht inkt 18 %, zoals het was (TH9) */
+    box-shadow: 0 4px 16px var(--schaduw-18);
     padding: 8px;
   }
   .chips {
@@ -704,7 +705,9 @@
     width: 9px;
     height: 9px;
     border-radius: 50%;
-    border: 1px solid color-mix(in oklab, var(--inkt) 25%, transparent);
+    /* IN1, TH7: de ring om een papierkleur is in beide thema's donker (in licht inkt 25 %, zoals het was);
+       op de gekozen chip (in donker een licht inktvlak) blijft een licht papier zo te zien */
+    border: 1px solid color-mix(in oklab, var(--schaduw-inkt) 25%, transparent);
   }
   .wissel {
     width: 30px;
@@ -759,7 +762,7 @@
     max-height: calc(100% - 32px);
     /* IN2: een pagina van de handleiding is een vel: altijd licht */
     background: var(--vel);
-    box-shadow: 0 2px 10px color-mix(in oklab, var(--inkt) 18%, transparent);
+    box-shadow: 0 2px 10px var(--schaduw-18);
     display: block;
   }
   .bladeren {

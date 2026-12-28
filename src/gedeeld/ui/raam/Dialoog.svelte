@@ -88,7 +88,8 @@
     z-index: 200;
     display: grid;
     place-items: center;
-    background: color-mix(in oklab, var(--inkt) 18%, transparent);
+    /* TH7: in donker is inkt licht; --sluier is in licht inkt 18 % en in donker zwart */
+    background: var(--sluier);
   }
   .dialoog {
     background: var(--papier);
@@ -135,7 +136,8 @@
     font: inherit;
     color: var(--inkt);
     background: var(--papier);
-    border: 1px solid var(--rand);
+    /* CT2 (voorlopig): in licht --rand, zoals het was (TH9) */
+    border: 1px solid var(--veld-rand);
     border-radius: 2px;
     min-height: 24px;
     padding: 0 6px;

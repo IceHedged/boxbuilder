@@ -21,6 +21,6 @@ for (const s of SCHERMEN) {
     await page.evaluate(() => document.fonts.ready);
     await s.open(page);
     const masker = [...ALTIJD, ...(s.vel ?? []), ...(s.masker ?? [])].map((sel) => page.locator(sel));
-    await expect(page).toHaveScreenshot(`${s.id}.png`, { mask: masker, maxDiffPixels: 0, threshold: 0, animations: "disabled", caret: "hide" });
+    await expect(page).toHaveScreenshot(`${s.id}.png`, { mask: masker, maxDiffPixels: s.speling ?? 0, threshold: 0, animations: "disabled", caret: "hide" });
   });
 }

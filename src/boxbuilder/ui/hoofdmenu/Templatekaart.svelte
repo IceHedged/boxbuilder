@@ -38,7 +38,14 @@
       if (!canvas) return;
       const m = model();
       kaart = new Kaart(canvas, m, kleurVan ? (b) => kleurVan(b, m) : undefined);
-      kaart.teken(0, 0);
+      try {
+        kaart.teken(0, 0);
+      } catch {
+        // geen WebGL: de kaart blijft leeg; geen luisteraar van het thema die achterblijft (IN4)
+        kaart.stop();
+        kaart = null;
+        return;
+      }
       waarnemer = new ResizeObserver(() => kaart?.teken());
       waarnemer.observe(canvas);
     }, 0);

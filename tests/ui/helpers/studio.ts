@@ -36,7 +36,8 @@ export async function plaats(page: Page, kiezer: string) {
 /** Een nieuw, leeg ontwerp (Bibliotheek › Nieuw patroon… › dialoog Nieuw ontwerp). */
 export async function nieuwOntwerp(page: Page, titel: string) {
   await page.goto("/");
-  await page.getByRole("button", { name: /^Nieuw patroon/ }).click();
+  // LG4: de lege bibliotheek heeft een tweede knop "Nieuw patroon…"; de knop van de werkbalk is er altijd
+  await page.getByRole("toolbar", { name: "Werkbalk" }).getByRole("button", { name: /^Nieuw patroon/ }).click();
   const venster = page.getByRole("dialog", { name: "Nieuw ontwerp" });
   await venster.getByRole("textbox").first().fill(titel);
   await venster.getByRole("button", { name: "Maken" }).click();

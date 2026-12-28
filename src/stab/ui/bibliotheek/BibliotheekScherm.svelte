@@ -74,6 +74,8 @@
   let motieven = $state.raw<Motief[]>([]);
   let filter = $state<{ tag?: string; kenmerk?: string; rol?: string; status?: string; alleenGeldig?: boolean }>({});
   let voorbeeld = $state<Motief | null>(null);
+  // LG4: een lege toestand hoort bij een lege bibliotheek, niet bij een lijst die nog wordt gelezen
+  let geladen = $state(false);
 
   /** H2: na elke handeling de lijst opnieuw. */
   async function ververs() {
@@ -90,16 +92,21 @@
   onMount(async () => {
     // K9: bij de eerste start de mappen van StabApp overnemen (het origineel blijft)
     const VLAG = "bound.stab.overgenomen";
-    if (stabapp && !globalThis.localStorage?.getItem(VLAG)) {
-      try {
-        const [np, nm] = await neemOver(bib.fs, stabapp, bib.root, motiefMap);
-        if (np || nm) melding = vul(t("stab.b.overgenomen"), { p: String(np), m: String(nm) });
-      } catch {
-        /* geen StabApp-map */
+    try {
+      if (stabapp && !globalThis.localStorage?.getItem(VLAG)) {
+        try {
+          const [np, nm] = await neemOver(bib.fs, stabapp, bib.root, motiefMap);
+          if (np || nm) melding = vul(t("stab.b.overgenomen"), { p: String(np), m: String(nm) });
+        } catch {
+          /* geen StabApp-map */
+        }
+        globalThis.localStorage?.setItem(VLAG, "1");
       }
-      globalThis.localStorage?.setItem(VLAG, "1");
+      await ververs();
+    } finally {
+      // ook na een fout bij het lezen: de lege toestand blijft niet voor altijd weg
+      geladen = true;
     }
-    await ververs();
   });
 
   const item = $derived(items.find((i) => i.name === gekozen) ?? null);
@@ -365,7 +372,7 @@
 
     {#if deel === "patronen"}
       <!-- LG4: een lege bibliotheek en een leeg zoekresultaat zijn twee toestanden -->
-      {#if !items.length}
+      {#if geladen && !items.length}
         {#if zoek.trim()}
           <LegeToestand kop={vul(t("stab.b.nietsGevonden"), { zoek: zoek.trim() })} uitleg={t("stab.b.nietsGevondenUitleg")} />
         {:else}
@@ -388,8 +395,10 @@
       </ul>
     {:else}
       <!-- LG4: nog geen motief, of een filter zonder treffer -->
-      {#if !motieven.length}
-        <LegeToestand kop={t("stab.b.motievenLeegKop")} uitleg={t("stab.b.motievenLeeg")} />
+      {#if !geladen}
+        <!-- de lijst wordt nog gelezen: geen lege toestand -->
+      {:else if !motieven.length}
+        <LegeToestand kop={t("stab.b.motievenLeegKop")} uitleg={t("stab.b.motievenLeeg")} knop={{ naam: t("stab.b.importeerMotieven"), icoon: "import", doe: importeerMotieven }} />
       {:else if !motieven.some((m) => Motieven.past(m, filter))}
         <LegeToestand kop={t("stab.b.filterLeegKop")} uitleg={t("stab.b.filterLeeg")} />
       {/if}
@@ -489,7 +498,8 @@
     align-items: center;
     gap: 6px;
     height: 26px;
-    border: 1px solid var(--rand);
+    /* CT2: de rand van een veld; in licht zoals het was (TH9) */
+    border: 1px solid var(--veld-rand);
     background: var(--papier);
     padding: 0 8px;
     width: 220px;

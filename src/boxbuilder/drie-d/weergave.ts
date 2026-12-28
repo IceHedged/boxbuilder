@@ -200,6 +200,9 @@ export class Weergave {
     if (this.weg) return;
     this.zetAchtergrond();
     this.greep.material.color.setHex(KLEUR_GREEP());
+    // de arcering leest --vermiljoen: bij een wissel een nieuwe textuur (de oude vrijgeven)
+    this.arceerTex?.dispose();
+    this.arceerTex = null;
     // zoals herkader(), maar zonder eersteKeer en zelfBewogen: de kijkhoek en de zoom blijven
     this.toon(this.laatste.blokken, this.laatste.kleuren, this.laatste.beweging, this.laatste.zijden, this.laatste.scharnierWeergave);
     this.zetGeest(this.laatsteGeest.nieuw, this.laatsteGeest.weg);
@@ -389,6 +392,9 @@ export class Weergave {
     this.toon(this.laatste.blokken, this.laatste.kleuren, this.laatste.beweging, this.laatste.zijden, this.laatste.scharnierWeergave);
   }
 
+  /** SZ2: één textuur voor alle gearceerde stroken; material.dispose() ruimt een map niet op, dus hier bewaard en vrijgegeven. */
+  private arceerTex: THREE.CanvasTexture | null = null;
+
   /** SZ2: arcering voor een binnenscharnier (schuine strepen in de accentkleur). */
   private static arcering(): THREE.CanvasTexture {
     const doek = document.createElement("canvas");
@@ -478,7 +484,7 @@ export class Weergave {
         ? new THREE.MeshStandardMaterial({
             // SZ2: buitenscharnier vol, binnenscharnier gearceerd; SZ3: gekozen strook licht op
             color: gekozenStrook ? KLEUR_SCHARNIER_GEKOZEN : b.groep === "scharnier-binnen" ? 0xffffff : KLEUR_SCHARNIER(),
-            ...(b.groep === "scharnier-binnen" && !gekozenStrook ? { map: Weergave.arcering() } : {}),
+            ...(b.groep === "scharnier-binnen" && !gekozenStrook ? { map: (this.arceerTex ??= Weergave.arcering()) } : {}),
             roughness: 0.8,
             side: THREE.DoubleSide,
           })
@@ -1324,6 +1330,8 @@ export class Weergave {
     doek.removeEventListener("pointerleave", this.verlaat);
     doek.removeEventListener("dblclick", this.dubbel);
     this.toon([]);
+    this.arceerTex?.dispose();
+    this.arceerTex = null;
     this.renderer.dispose();
     this.renderer.domElement.remove();
   }

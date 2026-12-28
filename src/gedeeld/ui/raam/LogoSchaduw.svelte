@@ -6,11 +6,14 @@
   // (position), ligt erboven: het ontwerp, de bladen en de zwevende vensters.
   import { beeld } from "./beeld.svelte";
   import { logoSvg } from "./logo";
+
+  /** px vanaf de rechterrand: de breedte van een venster dat rechts in het werkvlak open staat (anders ligt het logo erachter) */
+  let { rechts = 0 }: { rechts?: number } = $props();
 </script>
 
 {#if beeld.logoAchter}
   <!-- LG8: sier. Geen naam voor een schermlezer, geen invloed op klikken. -->
-  <div class="logoschaduw" data-logoschaduw aria-hidden="true">{@html logoSvg("vol")}</div>
+  <div class="logoschaduw" data-logoschaduw aria-hidden="true" style={rechts > 0 ? `right:${rechts}px` : undefined}>{@html logoSvg("vol")}</div>
 {/if}
 
 <style>

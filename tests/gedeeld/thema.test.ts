@@ -45,15 +45,33 @@ const wortelBlokken = alle.filter((b) => b.selector === ":root");
 const licht = new Map(wortelBlokken.flatMap((b) => [...b.regels]));
 const themaBlokken = alle.filter((b) => b.selector.includes("data-thema"));
 const donker = themaBlokken.find((b) => b.selector === ':root[data-thema="donker"]')?.regels ?? new Map<string, string>();
+/** het begin van een basisregel voor kale elementen in donker (gewicht nul) */
+const KAAL = ':where(:root[data-thema="donker"]) ';
 
 describe("TT2 (TH4): alleen thema.css heeft een selector op data-thema", () => {
   it("thema.css heeft de selector", () => {
     expect(css).toContain('[data-thema="donker"]');
   });
-  it("er is precies één selector met data-thema: :root[data-thema=\"donker\"]", () => {
-    expect(themaBlokken.map((b) => b.selector)).toEqual([':root[data-thema="donker"]']);
+  it("er is precies één blok met data-thema dat tokens zet: :root[data-thema=\"donker\"]", () => {
+    expect(themaBlokken.filter((b) => !b.selector.startsWith(KAAL)).map((b) => b.selector)).toEqual([':root[data-thema="donker"]']);
     // ook niet in een @media of een geneste regel
-    expect(css.replace(/\/\*[\s\S]*?\*\//g, "").match(/data-thema/g) ?? []).toHaveLength(1);
+    expect(css.replace(/\/\*[\s\S]*?\*\//g, "").match(/data-thema/g) ?? []).toHaveLength(themaBlokken.length);
+  });
+  // TH6, TH9: een knop, veld, keuzelijst of vinkje zonder eigen stijl tekent de browser. In licht blijft dat zo; in
+  // donker geeft thema.css ze de tokens. Die regels hebben gewicht nul (:where) en zetten geen token.
+  it("de andere regels met data-thema zijn basisregels voor kale elementen: gewicht nul, geen token, alleen tokens als kleur", () => {
+    const kaal = themaBlokken.filter((b) => b.selector.startsWith(KAAL));
+    expect(kaal.length).toBeGreaterThan(0);
+    for (const b of kaal) {
+      const rest = b.selector.slice(KAAL.length);
+      expect(rest === "::placeholder" || /^:where\([^{}]+\)$/.test(rest), b.selector).toBe(true);
+      expect(rest, b.selector).not.toMatch(/[.#]/); // geen class of id van een component
+      for (const [naam, waarde] of b.regels) {
+        expect(naam.startsWith("--"), `${b.selector}: ${naam}`).toBe(false);
+        expect(naam, b.selector).not.toBe("color-scheme");
+        expect(waarde.replace(/var\(--[\w-]+\)/g, ""), `${b.selector}: ${naam}`).not.toMatch(/#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|light-dark|color-mix)\(|\b(?:white|black)\b/);
+      }
+    }
   });
   it("in src/ en index.html staat data-thema alleen in thema.css (de selector) en thema.ts (zet het attribuut)", () => {
     expect(met(/data-thema|dataset\.thema\b|dataset\[["']thema["']\]/).sort()).toEqual([THEMA_CSS, THEMA_TS]);
@@ -79,17 +97,65 @@ describe("TT2 (TH5): prefers-color-scheme staat alleen onder src/gedeeld/", () =
 
 describe("TT2 (TH5): een component kent het thema niet", () => {
   const mappen = ["src/start", "src/gedeeld/ui", "src/stab/ui", "src/boxbuilder/ui", "src/boxbuilder/drie-d"];
-  const VERBODEN = /data-thema|dataset\.thema\b|prefers-color-scheme|matchMedia\(\s*["'`]\(prefers-color-scheme/;
-  it.each(mappen)("%s: geen data-thema, geen prefers-color-scheme, geen eigen matchMedia", (map) => {
-    const lijst = bestanden(map);
-    expect(lijst.length).toBeGreaterThan(0);
-    const fout = lijst.flatMap((p) =>
+  // Elke vorm van "if (donker)": het attribuut, het systeem, de keuze van de gebruiker (leesThema, themaVan,
+  // beeld.thema), een kleur per thema (light-dark, color-scheme) en de naam van een thema als tekst.
+  const VERBODEN =
+    /data-thema|dataset\.thema\b|prefers-color-scheme|matchMedia\(\s*["'`]\(prefers-color-scheme|light-dark\(|color-scheme|colorScheme|\bthemaVan\b|\bleesThema\b|\bbeeld\.thema\b|["'`](?:donker|licht)["'`]/;
+
+  type Uitzondering = { bestand: string; patroon: RegExp; reden: string };
+  // Zo smal mogelijk: een bestand én een patroon van de regel (zoals UITZONDERINGEN in TT1).
+  const UITZONDERINGEN: Uitzondering[] = [
+    {
+      bestand: "src/gedeeld/ui/raam/beeld.svelte.ts",
+      patroon: /\bleesThema\b|^beeld\.thema = k;$/,
+      reden: "het menu Beeld › Thema zelf: de staat van het menu leest de bewaarde keuze en onthoudt de nieuwe (TK1); thema.ts zet het thema",
+    },
+    {
+      bestand: "src/gedeeld/ui/raam/beeldmenu.ts",
+      patroon: /vink: beeld\.thema === k\b/,
+      reden: "het menu Beeld › Thema zelf: het vinkje staat bij de gekozen regel (Licht, Donker, Systeem)",
+    },
+  ];
+  const magHier = (p: string, r: string) => UITZONDERINGEN.some((u) => u.bestand === p && u.patroon.test(r.trim()));
+  const treffers = (map: string) =>
+    bestanden(map).flatMap((p) =>
       lees(p)
         .split(/\r?\n/)
-        .flatMap((r, i) => (VERBODEN.test(r) ? [`${p}:${i + 1}: ${r.trim()}`] : [])),
+        .flatMap((r, i) => (VERBODEN.test(r) ? [{ bestand: p, regel: i + 1, tekst: r.trim() }] : [])),
     );
+
+  it.each(mappen)("%s: geen data-thema, prefers-color-scheme, eigen matchMedia, light-dark(), color-scheme, leesThema, themaVan, beeld.thema of \"donker\"", (map) => {
+    expect(bestanden(map).length).toBeGreaterThan(0);
+    const fout = treffers(map)
+      .filter((t) => !magHier(t.bestand, t.tekst))
+      .map((t) => `${t.bestand}:${t.regel}: ${t.tekst}`);
     expect(fout).toEqual([]);
   });
+  it.each(UITZONDERINGEN.map((u) => [u.bestand, String(u.patroon), u] as const))("uitzondering %s %s: heeft een reden, ligt in een map van de UI en heeft nog een treffer", (_b, _p, u) => {
+    expect(u.reden.length).toBeGreaterThan(20);
+    expect(mappen.some((m) => u.bestand.startsWith(`${m}/`))).toBe(true);
+    expect(existsSync(join(wortel, u.bestand)), `${u.bestand} bestaat niet meer`).toBe(true);
+    const regels = lees(u.bestand).split(/\r?\n/);
+    expect(regels.some((r) => VERBODEN.test(r) && u.patroon.test(r.trim())), `${u.bestand}: geen treffer meer voor ${u.patroon}`).toBe(true);
+  });
+  it.each([
+    '{#if beeld.thema === "donker"}',
+    'if (themaVan(leesThema(), systeem) === "donker") {',
+    "background: light-dark(var(--papier), var(--inkt));",
+    "color-scheme: dark;",
+    "const donker = getComputedStyle(document.documentElement).colorScheme;",
+    'const k = keuze === "licht" ? a : b;',
+    "@media (prefers-color-scheme: dark) {",
+    ':global([data-thema="donker"]) .a {',
+  ])("de zoeker zelf: %s is verboden", (regel) => {
+    expect(VERBODEN.test(regel)).toBe(true);
+  });
+  it.each(["background: var(--papier);", "const kleur = themaKleur(\"--inkt\");", "window.addEventListener(themaGewijzigd, teken);", "/* donker en licht volgen het token */"])(
+    "de zoeker zelf: %s mag",
+    (regel) => {
+      expect(VERBODEN.test(regel)).toBe(false);
+    },
+  );
 });
 
 describe("TT2 (TH2): een thema geeft alleen papier en inkt een waarde", () => {
@@ -136,7 +202,7 @@ describe("TT2 (IN2): een vel is altijd licht", () => {
     expect(licht.get("--vel-inkt")).toBe("#2a2620");
   });
   it("het blok voor donker zet --vel en --vel-inkt niet", () => {
-    expect(themaBlokken).toHaveLength(1);
+    expect(themaBlokken.filter((b) => [...b.regels.keys()].some((naam) => naam.startsWith("--")))).toHaveLength(1);
     expect(donker.has("--vel")).toBe(false);
     expect(donker.has("--vel-inkt")).toBe(false);
   });

@@ -17,21 +17,30 @@ export async function leesStartbestand(): Promise<Startbestand | null> {
 /**
  * Plan 0.9.8, HM2: Bestand › Openen… in het hoofdmenu. Een bestand kiezen (in de app het systeemvenster, in de
  * browser een invoerveld) en de module kiezen zoals bij een dubbelgeklikt bestand (moduleVoorBestand).
- * Geeft null bij annuleren, en `{ onbekend: naam }` voor een bestand dat bij geen module hoort.
+ * Geeft null bij annuleren, en `{ onbekend: naam }` voor een bestand dat bij geen module hoort of niet te lezen is.
  */
 export async function kiesStartbestand(): Promise<Startbestand | { onbekend: string } | null> {
   const gekozen = await kiesBestand();
   if (!gekozen) return null;
-  const module = moduleVoorBestand(gekozen.pad, gekozen.tekst);
-  return module ? { module, ...gekozen } : { onbekend: gekozen.pad.split(/[\\/]/).pop() ?? gekozen.pad };
+  const { pad, tekst } = gekozen;
+  const module = tekst === null ? null : moduleVoorBestand(pad, tekst);
+  return module && tekst !== null ? { module, pad, tekst } : { onbekend: pad.split(/[\\/]/).pop() ?? pad };
 }
 
-async function kiesBestand(): Promise<{ pad: string; tekst: string } | null> {
+/** `tekst: null` = het bestand is gekozen, maar niet als tekst te lezen (geen UTF-8, weg of vergrendeld). */
+async function kiesBestand(): Promise<{ pad: string; tekst: string | null } | null> {
   if ("__TAURI_INTERNALS__" in window) {
     const { open } = await import("@tauri-apps/plugin-dialog");
     const { readTextFile } = await import("@tauri-apps/plugin-fs");
     const pad = await open({ multiple: false, filters: [{ name: "Bound", extensions: ["boxbuilder", "json"] }] });
-    return typeof pad === "string" ? { pad, tekst: await readTextFile(pad) } : null;
+    if (typeof pad !== "string") return null;
+    try {
+      return { pad, tekst: await readTextFile(pad) };
+    } catch (e) {
+      // HM2: de ruwe (Engelse) fout van Tauri hoort niet in het scherm; het hoofdmenu meldt het bestand bij naam
+      console.error(e);
+      return { pad, tekst: null };
+    }
   }
   return new Promise((klaar) => {
     const invoer = document.createElement("input");
@@ -39,7 +48,11 @@ async function kiesBestand(): Promise<{ pad: string; tekst: string } | null> {
     invoer.accept = ".boxbuilder,.json,application/json";
     invoer.onchange = () => {
       const bestand = invoer.files?.[0];
-      if (bestand) void bestand.text().then((tekst) => klaar({ pad: bestand.name, tekst }));
+      if (bestand)
+        void bestand.text().then(
+          (tekst) => klaar({ pad: bestand.name, tekst }),
+          () => klaar({ pad: bestand.name, tekst: null }),
+        );
       else klaar(null);
     };
     invoer.oncancel = () => klaar(null);

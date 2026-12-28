@@ -127,7 +127,8 @@
   .dialoog {
     position: fixed;
     inset: 0;
-    background: color-mix(in oklab, var(--inkt) 18%, transparent);
+    /* TH7: de sluier is in donker zwart, niet een mengsel van inkt */
+    background: var(--sluier);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -135,6 +136,9 @@
   }
   form {
     background: var(--papier);
+    /* TH7, TH9: haarlijn om het zwevende vlak; in licht doorzichtig (voorlopig). Binnen de rand (inset): een
+       doorzichtige schaduw buiten het vlak verandert in licht de kleur van een uitgeschakelde keuzelijst (1 van 255). */
+    box-shadow: inset 0 0 0 1px var(--tip-rand);
     padding: 1rem 1.3rem;
     border-radius: 4px;
     display: flex;

@@ -6,6 +6,7 @@
   import StabApp from "../stab/ui/StabApp.svelte";
   import OverBound from "../gedeeld/ui/raam/OverBound.svelte";
   import Tooltip from "../gedeeld/ui/raam/Tooltip.svelte";
+  import { beeld } from "../gedeeld/ui/raam/beeld.svelte";
   import { bewaarKeuze, leesKeuze, type Module } from "./keuze";
   import type { Startbestand } from "./startbestand";
 
@@ -30,6 +31,7 @@
   // Plan 0.9.8, HM2: Bestand › Openen… in het hoofdmenu volgt het pad van een dubbelgeklikt bestand
   let gekozen = $state<Startbestand | null>(null);
   function open(b: Startbestand) {
+    beeld.overOpen = false; // LG6: een module start nooit met het venster Over Bound erboven
     gekozen = b;
     module = b.module;
   }

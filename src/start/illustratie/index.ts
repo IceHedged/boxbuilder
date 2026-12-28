@@ -65,8 +65,9 @@ export type Haak = Pick<Illustratie, "toon" | "bezig" | "start" | "stop">;
 /**
  * Zet een illustratie op een canvas en tekent de ruststand (IL4: één beeld, geen lus).
  * null = geen WebGL: de kaart toont dan rustSvg(soort) (IL5).
+ * `bijVerlies`: de WebGL-context is weggevallen; de illustratie heeft zichzelf opgeruimd en de kaart toont rustSvg(soort).
  */
-export function monteerIllustratie(canvas: HTMLCanvasElement, soort: Soort): Illustratie | null {
+export function monteerIllustratie(canvas: HTMLCanvasElement, soort: Soort, bijVerlies?: () => void): Illustratie | null {
   const doek = Doek.maak(canvas);
   if (!doek) return null;
   const scene = scenes[soort];
@@ -133,7 +134,13 @@ export function monteerIllustratie(canvas: HTMLCanvasElement, soort: Soort): Ill
   document.addEventListener("visibilitychange", zichtbaarheid);
   // de maat van de kaart verandert: de ruststand opnieuw (tijdens een animatie doet het volgende beeld dat)
   const maatkijker = typeof ResizeObserver === "function" ? new ResizeObserver(() => stand === "rust" && !weg && teken(0, null)) : null;
-  maatkijker?.observe(canvas);
+  // IL4: de maat in beeldpunten telt, niet alleen die in CSS-px: op een scherm met een andere schaal is de ruststand
+  // anders onscherp tot de eerste hover. Een browser zonder deze box kijkt naar de gewone maat.
+  try {
+    maatkijker?.observe(canvas, { box: "device-pixel-content-box" });
+  } catch {
+    maatkijker?.observe(canvas);
+  }
   // IN4, IN7: na een wissel van thema zijn de kleuren nieuw
   const meldAf = themaGewijzigd(() => {
     if (stand === "rust" && !weg) teken(0, null);
@@ -141,9 +148,8 @@ export function monteerIllustratie(canvas: HTMLCanvasElement, soort: Soort): Ill
 
   const haak: Haak = { toon, bezig, start, stop };
   Object.defineProperty(canvas, "__illustratie", { value: haak, configurable: true });
-  teken(0, null);
 
-  return {
+  const il: Illustratie = {
     start,
     stop,
     toon,
@@ -155,10 +161,22 @@ export function monteerIllustratie(canvas: HTMLCanvasElement, soort: Soort): Ill
       if (lus) cancelAnimationFrame(lus);
       lus = 0;
       document.removeEventListener("visibilitychange", zichtbaarheid);
+      canvas.removeEventListener("webglcontextlost", verlies);
       maatkijker?.disconnect();
       meldAf();
       delete (canvas as { __illustratie?: Haak }).__illustratie;
       doek.vernietig();
     },
   };
+  // IL4, IL5: de WebGL-context valt weg (slaapstand, nieuw stuurprogramma): elke latere tekening gaat in een dode
+  // context en het canvas blijft leeg. De illustratie ruimt zich op; de kaart toont het stilstaande beeld.
+  function verlies(): void {
+    if (weg) return;
+    il.vernietig();
+    bijVerlies?.();
+  }
+  canvas.addEventListener("webglcontextlost", verlies);
+  teken(0, null);
+
+  return il;
 }

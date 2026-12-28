@@ -109,7 +109,8 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 0 10px 0 8px;
+    /* TH9: het logo (22 px) is 6 px breder dan het oude icoon (16 px); de knop blijft even breed, zodat de rest van de balk in licht gelijk blijft */
+    padding: 0 7px 0 5px;
     border: 0;
     background: transparent;
     font-weight: 700;

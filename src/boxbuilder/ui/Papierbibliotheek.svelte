@@ -517,7 +517,7 @@
   .achtergrond {
     position: fixed;
     inset: 0;
-    background: color-mix(in oklab, var(--inkt) 35%, transparent);
+    background: var(--sluier-zwaar);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -549,7 +549,8 @@
     width: min(56rem, 94vw);
     max-height: 88vh;
     overflow-y: auto;
-    box-shadow: 0 6px 30px var(--schaduw);
+    /* TH7: een haarlijn om het zwevende venster; in licht doorzichtig, zoals het was (TH9) */
+    box-shadow: 0 0 0 1px var(--tip-rand), 0 6px 30px var(--schaduw);
     display: flex;
     flex-direction: column;
     gap: 0.7rem;

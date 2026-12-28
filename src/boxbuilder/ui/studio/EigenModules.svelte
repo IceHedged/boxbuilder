@@ -201,7 +201,8 @@
   input {
     font: inherit;
     padding: 2px 4px;
-    border: 1px solid var(--rand);
+    /* CT2: de rand van een invoerveld; in licht --rand, zoals het was (TH9) */
+    border: 1px solid var(--veld-rand);
     background: var(--papier);
     color: var(--inkt);
   }

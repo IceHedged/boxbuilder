@@ -7,11 +7,11 @@ import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { holesOf } from "../../src/stab/kern/patroon";
 import { formatText, write } from "../../src/stab/kern/reeks";
-import { boekCams } from "../../src/start/illustratie/boek";
+import { boekCams, tekenBoek } from "../../src/start/illustratie/boek";
 import { doosCams } from "../../src/start/illustratie/doos";
 import { rustSvg } from "../../src/start/illustratie/index";
 import { boekPad, boekPatroon, bouwPad, padPunt, reeksUitKern, type Zet } from "../../src/start/illustratie/pad";
-import { leesPalet, tint } from "../../src/start/illustratie/tekenaar";
+import { alsSvg, BREEDTE, HOOGTE, leesPalet, meng3, Tekenaar, tint, type Palet } from "../../src/start/illustratie/tekenaar";
 import {
   boekDuur,
   boekRust,
@@ -256,5 +256,49 @@ describe("TT7 (e), IL5: het stilstaande SVG-beeld", () => {
     expect(hex(tint(palet, 1))).toBe("#2a2620");
     expect(rustSvg("boek")).toContain(`fill="${hex(palet.vermiljoen)}"`);
     expect(rustSvg("doos")).toContain(`fill="${hex(palet.vermiljoen)}"`);
+  });
+
+  // IN7: de tekenaar met papier en inkt gewisseld (zoals in donker). Dit bewaakt de tekenaar; dat het hoofdmenu na
+  // themaGewijzigd opnieuw tekent, bewaken tests/start/hoofdmenu.test.ts en tests/ui/thema.spec.ts.
+  describe("IN7: met papier en inkt gewisseld is het boek licht en het vlak donker", () => {
+    const licht = leesPalet();
+    const donker: Palet = { ...licht, papier: licht.inkt, inkt: licht.papier, vlak: meng3(licht.inkt, licht.papier, 0.04) };
+    const helder = (k: readonly number[]) => 0.2126 * k[0]! + 0.7152 * k[1]! + 0.0722 * k[2]!;
+    const svgMet = (palet: Palet) => {
+      const C = boekCams(BREEDTE, HOOGTE);
+      const R = new Tekenaar();
+      R.begin(C.rust, palet);
+      tekenBoek(R, boekRust(C));
+      return alsSvg(R, BREEDTE, HOOGTE);
+    };
+    /** de gemiddelde helderheid van de tekening, gewogen naar het oppervlak van elke veelhoek */
+    const gemiddeld = (svg: string) => {
+      let som = 0;
+      let vlak = 0;
+      for (const groep of svg.matchAll(/<g fill="#([0-9a-f]{6})"[^>]*>(.*?)<\/g>/g)) {
+        const kleur = [0, 2, 4].map((i) => Number.parseInt(groep[1]!.slice(i, i + 2), 16));
+        for (const veelhoek of groep[2]!.matchAll(/points="([^"]+)"/g)) {
+          const p = veelhoek[1]!.split(" ").map((q) => q.split(",").map(Number) as [number, number]);
+          let a = 0;
+          for (let i = 0; i < p.length; i++) a += p[i]![0] * p[(i + 1) % p.length]![1] - p[(i + 1) % p.length]![0] * p[i]![1];
+          som += (Math.abs(a) / 2) * helder(kleur);
+          vlak += Math.abs(a) / 2;
+        }
+      }
+      return som / vlak;
+    };
+
+    it("het palet zonder argument is het lichte palet (zelfde SVG als rustSvg)", () => {
+      expect(svgMet(licht)).toBe(rustSvg("boek"));
+    });
+    it("de tekening verschilt, en de kaft is lichter dan het vlak (in licht: donkerder)", () => {
+      const [a, b] = [svgMet(licht), svgMet(donker)];
+      expect(b).not.toBe(a);
+      expect(helder(donker.vlak)).toBeLessThan(helder(licht.vlak));
+      expect(gemiddeld(a)).toBeLessThan(helder(licht.vlak) - 60);
+      expect(gemiddeld(b)).toBeGreaterThan(helder(donker.vlak) + 60);
+      // het accent wisselt niet (TH2)
+      expect(b).toContain(`fill="${hex(donker.vermiljoen)}"`);
+    });
   });
 });

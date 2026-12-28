@@ -43,12 +43,12 @@ jobs:
           # alleen een nieuwe push naar een pull request kan "alleen documenten" zijn; al het andere bouwt
           if [ "${{ github.event_name }}" != "pull_request" ] || [ "${{ github.event.action }}" != "synchronize" ] || [ -z "$VOOR" ] || ! git cat-file -e "$VOOR^{commit}" 2>/dev/null || ! git cat-file -e "$NA^{commit}" 2>/dev/null; then
             echo "code=true" >> "$GITHUB_OUTPUT"
-          elif git diff --name-only "$VOOR" "$NA" | grep -qvE '^docs/|\.md$'; then
+          elif git -c core.quotepath=off diff --name-only "$VOOR" "$NA" | grep -qvE '^docs/|\.md$'; then
             echo "code=true" >> "$GITHUB_OUTPUT"
           else
             echo "code=false" >> "$GITHUB_OUTPUT"
           fi
-          git diff --name-only "$VOOR" "$NA" 2>/dev/null | head -20 || true
+          git -c core.quotepath=off diff --name-only "$VOOR" "$NA" 2>/dev/null | head -20 || true
 
       # Plan 0.9.8, LW1 en LW4: het slot op de rekenkern. Raakt de wijziging alleen het uiterlijk (de lijst LICHT
       # hieronder), dan kan geen zware test van de rekenkern een andere uitkomst geven; de run slaat die tests over.
@@ -74,7 +74,7 @@ jobs:
             BASIS=""; KOP=""
           fi
           if [ -n "$BASIS" ] && git cat-file -e "$BASIS^{commit}" 2>/dev/null && git cat-file -e "$KOP^{commit}" 2>/dev/null; then
-            LIJST=$(git diff --name-only "$BASIS" "$KOP")
+            LIJST=$(git -c core.quotepath=off diff --name-only "$BASIS" "$KOP")
             BUITEN=$(printf '%s\n' "$LIJST" | grep -vE "$LICHT" | grep -v '^$' || true)
             if [ -n "$LIJST" ] && [ -z "$BUITEN" ]; then zwaar=false; fi
             echo "Bestanden buiten de lijst LICHT (deze vragen de zware tests):"

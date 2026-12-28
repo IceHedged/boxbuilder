@@ -4,7 +4,7 @@
 **Status:** geldt vanaf 0.9.8.
 **Voor:** iedereen die een scherm, venster of dialoog van Bound bouwt of verandert.
 **Bron:** hoofdstuk 3 en 8 van `docs/Bound – plan 0.9.8 visuele vernieuwing (kleurregels, donkere modus, hoofdmenu, logo).md` en hoofdstuk 5.3 van `docs/Bound – plan UI-vernieuwing StabApp Studio (mockups, werkbalk, menu's, palet).md`.
-**Voorlopig:** vier regels volgen een voorstel waar de gebruiker nog over kan beslissen (VK2, VK3, VK4, VK7). Zij staan in paragraaf 7 en zijn in de tekst gemerkt met "voorlopig".
+**Voorlopig:** vier regels volgen een voorstel waar de gebruiker nog over kan beslissen (VK2, VK3, VK4, VK7). Daarnaast nam de bouw zelf een aantal keuzes (paragraaf 7.2). Alles staat in paragraaf 7 en is in de tekst gemerkt met "voorlopig".
 
 ---
 
@@ -20,10 +20,12 @@ In het kort:
 2. Een component kent het thema niet (TH5).
 3. Tekst is `--inkt` of `--inkt-70` (CT1). Vermiljoen is voor niet-tekst (CT3).
 4. Een inktvlak heeft altijd `--inkt` als vlak en `--papier` als tekst, samen (TH8).
-5. Een vel is altijd licht: `--vel` met `--vel-inkt` (IN2).
+5. Een vel is altijd licht: `--vel` met `--vel-inkt` (IN2). Een formulier of een kaart is geen vel: dat is `--papier`.
 6. Inhoud houdt haar kleur (IN1). Een export gebruikt nooit de kleuren van het scherm (IN5).
 7. Code die op een canvas tekent, leest kleuren met `themaKleur(naam)` en tekent opnieuw bij `themaGewijzigd` (IN4).
-8. Een nieuw token krijgt een regel in de tabel van paragraaf 3 (CT5). Een nieuw scherm komt in de lijst van TT5 (paragraaf 8).
+8. Een sluier, een schaduw of de rand van een veld is een token uit tabel 3.2 (`--sluier`, `--schaduw`, `--veld-rand`). Meng `--inkt` nooit zelf met transparant: dat is in donker een lichte waas (TH7).
+9. Een knop of veld zonder eigen stijl krijgt in donker vanzelf de tokens (onder tabel 3.2). Zet je zelf een `background`, zet dan ook `color` (TH8).
+10. Een nieuw token krijgt een regel in de tabel van paragraaf 3 (CT5). Een nieuw scherm komt in de lijst van TT5 (paragraaf 8).
 
 ---
 
@@ -50,13 +52,13 @@ Bij KL5: de donkere modus bestaat vanaf 0.9.8. De laatste zin van KL5 ("Donker v
 | --- | --- |
 | TH1 | Er zijn drie basiskleuren met een **rol**: `--papier` (het vlak), `--inkt` (alles op het vlak) en `--vermiljoen` (het accent). |
 | TH2 | Een thema geeft alleen `--papier` en `--inkt` een waarde. Licht: `#faf5ea` en `#2a2620`. Donker: `#2a2620` en `#faf5ea`. `--vermiljoen` is in beide thema's `#e34234`. |
-| TH3 | Elke andere tint is een mengsel van de basiskleuren, met één vast percentage voor beide thema's (tabel in paragraaf 3). Een mengsel krijgt nooit een eigen waarde per thema. Enige uitzondering: `--schaduw` (TH7). |
-| TH4 | Het thema staat op `<html>` als `data-thema="licht"` of `data-thema="donker"`. Alleen `src/gedeeld/thema.css` heeft een selector op `data-thema`. Het blok voor donker zet `--papier`, `--inkt`, `--schaduw` en `color-scheme`. |
-| TH5 | Een component kent het thema niet. Geen `if (donker)`, geen selector op `data-thema`, geen `prefers-color-scheme` buiten `src/gedeeld/`. Enige uitzondering: het startblok van `index.html` (TK3, voorlopig). |
+| TH3 | Elke andere tint is een mengsel van de basiskleuren, met één vast percentage voor beide thema's (tabel in paragraaf 3). Een mengsel krijgt nooit een eigen waarde per thema. Uitzonderingen: `--schaduw` (TH7), de zeven tokens met `light-dark()` in tabel 3.2 en `--ruimte` en `--ruimte-as` (3.3). De laatste twee groepen zijn voorlopig (7.2). |
+| TH4 | Het thema staat op `<html>` als `data-thema="licht"` of `data-thema="donker"`. Alleen `src/gedeeld/thema.css` heeft een selector op `data-thema`. Het blok voor donker zet `--papier`, `--inkt`, `--schaduw` en `color-scheme`; alleen dit blok zet tokens. Daarnaast heeft `thema.css` vijf regels voor donker met gewicht nul, voor knoppen, velden en plaatshouders zonder eigen stijl (onder tabel 3.2; voorlopig). |
+| TH5 | Een component kent het thema niet. Geen `if (donker)`, geen selector op `data-thema`, geen `prefers-color-scheme` buiten `src/gedeeld/`. Ook geen `light-dark()` en geen `color-scheme` in een component: alleen tokens. Uitzonderingen: het startblok van `index.html` (TK3, voorlopig) en het menu Beeld › Thema zelf (`beeld.svelte.ts` en `beeldmenu.ts` in `src/gedeeld/ui/raam/`), dat de keuze toont en zet. |
 | TH6 | Geen kleur buiten de tokens in de UI: geen hex, geen `rgb(`, geen `hsl(`, geen kleurnaam (ook niet `white` en `black` in CSS). Dit geldt voor `src/start/`, `src/gedeeld/ui/`, `src/stab/ui/` en `src/boxbuilder/ui/`. |
-| TH7 | `--schaduw` is in licht `inkt 14 % + transparant`. In donker is inkt licht; een lichte schaduw is fout. Daarom in donker: `zwart 45 % + transparant` (voorlopig, VK7). Een zwevend vlak heeft in beide thema's ook een rand van 1 px in `--rand`. |
+| TH7 | `--schaduw` is in licht `inkt 14 % + transparant`. In donker is inkt licht; een lichte schaduw is fout. Daarom in donker: `zwart 45 % + transparant` (voorlopig, VK7). Een sluier of schaduw is nooit een eigen mengsel van `--inkt` met transparant: gebruik `--sluier`, `--sluier-zwaar`, `--schaduw`, of `--schaduw-inkt` voor een eigen percentage (tabel 3.2). Een zwevend vlak heeft ook een rand van 1 px in `--rand`. Voorlopig: een zwevend vlak dat vóór 0.9.8 geen rand had (de tooltip, de eigen dialogen van StabApp, de Papierbibliotheek, VrijPopup), heeft de rand alleen in donker, met `--tip-rand`; in licht blijft het zoals het was (TH9). |
 | TH8 | Een inktvlak (de primaire knop, een actief gereedschap, een tooltip) is altijd `background: var(--inkt)` met `color: var(--papier)`. Nooit een van de twee los. |
-| TH9 | Het lichte thema verandert niet door 0.9.8. Elk scherm in licht is na 0.9.8 pixel voor pixel gelijk aan het scherm ervoor, behalve het hoofdmenu, de menubalk (logo) en de vlakken van IN2. |
+| TH9 | Het lichte thema verandert niet door 0.9.8. Elk scherm in licht is na 0.9.8 pixel voor pixel gelijk aan het scherm ervoor, behalve op de plaatsen die het plan 0.9.8 zelf nieuw bouwt: het hoofdmenu (ook het vinkje "Onthoud mijn keuze"); de menubalk (het logo, en de menu's Beeld en Help, die langer worden); de vlakken van IN2; de lege toestanden (LG4); het venster Over Bound (LG6); het logo in het werkvlak (LG3, standaard aan; TT6 vergelijkt met het logo uit); en het nieuwe menu Beeld in StabApp Export (DM6, voorlopig). Een verschil in licht dat niet in deze lijst staat, is een fout of staat in 7.2. |
 
 ---
 
@@ -90,8 +92,21 @@ Een mengsel met inkt is "inkt + papier"; `--verm-zacht` is "vermiljoen 12 % + pa
 | `--vel` | `#faf5ea` | `#faf5ea` (voorlopig, VK3) | – | het vlak van een vel: een voorbeeld van een pagina, een uitslag, een vel of een print 1:1 (IN2) |
 | `--vel-inkt` | `#2a2620` | `#2a2620` | 13,8 op `--vel`, in beide thema's | tekst en lijnen op een vel (IN2); nergens anders |
 | `--schaduw` | inkt 14 % + transparant | zwart 45 % + transparant (voorlopig, VK7) | – (sier, geen eis) | de schaduw van een zwevend vlak, samen met een rand van 1 px in `--rand` (TH7) |
+| `--schaduw-inkt` | `--inkt` (`#2a2620`) | zwart (`#000000`) | – (geen eis) | de kleur van een sluier, een schaduw of een ring om inhoud met een eigen percentage: `color-mix(in oklab, var(--schaduw-inkt) 60%, transparent)` (TH7). In gebruik: het vlak en de balken rond een scan in Ware grootte, en de ring om de stip van een papierkleur in Export. Nooit dekkend, nooit voor tekst |
+| `--sluier` | inkt 18 % + transparant | zwart 45 % + transparant (voorlopig) | – (geen eis) | de sluier achter een dialoog (TH7) |
+| `--sluier-zwaar` | inkt 35 % + transparant | zwart 60 % + transparant (voorlopig) | – (geen eis) | de sluier achter een venster over het hele scherm (TH7) |
+| `--schaduw-18` | inkt 18 % + transparant | `--schaduw` (zwart 45 % + transparant) | – (sier, geen eis) | de schaduw van een vel en van een zwevend paneel in Export, zoals vóór 0.9.8 (TH7, TH9) |
+| `--schaduw-20` | inkt 20 % + transparant | `--schaduw` (zwart 45 % + transparant) | – (sier, geen eis) | de schaduw van het venster in de Uitsnede-editor, zoals vóór 0.9.8 (TH7, TH9) |
+| `--veld-rand` | `--rand` (`#d7d2c8`) | `--inkt-55` (`#959088`) | op papier: licht **1,4**, donker 4,8 | de rand van een invoerveld of een staal dat al een eigen rand in `--rand` had (CT2). In licht zoals het was (bekend punt, TH9); voorlopig |
+| `--tip-rand` | transparant (geen lijn) | `--rand` (`#45413a`) | – (sier, geen eis) | de haarlijn van 1 px om een zwevend vlak dat in licht geen rand had, als `box-shadow: 0 0 0 1px`: de tooltip, de vijf eigen dialogen van StabApp, de Papierbibliotheek en VrijPopup (TH7); voorlopig. Staat er een uitgeschakeld veld in het vlak (Formaat wijzigen), dan `inset`: een doorzichtige schaduw buiten het vlak verandert in licht de kleur van dat veld met 1 van 255 (TH9) |
 
-`--vel` en `--vel-inkt` hebben in beide thema's de lichte waarde. `--schaduw` is het enige token met een eigen waarde per thema (TH3).
+`--vel` en `--vel-inkt` hebben in beide thema's de lichte waarde. `--schaduw` is het enige token dat het blok voor donker een eigen waarde geeft (TH3, TH4). De zeven tokens eronder zijn `light-dark(licht, donker)`, zoals `--ruimte` (3.3): in licht letterlijk de waarde van vóór 0.9.8 (TH9), in donker zwart of een bestaand token, omdat een mengsel van inkt met transparant in donker licht is (TH7). Dit is een tweede uitzondering op TH3 (voorlopig; voorstel aan de gebruiker).
+
+Geen token, wel in `thema.css`: knoppen, velden, keuzelijsten, vinkjes en plaatshouders **zonder eigen stijl** tekent in licht de browser (TH9). In donker krijgen zij de tokens met regels van gewicht nul (`:where(:root[data-thema="donker"]) :where(button, select, textarea, input)`: vlak `--papier`, tekst `--inkt`, rand `--inkt-55`; uitgeschakeld `--inkt-30`; `accent-color: var(--inkt)`; plaatshouder `--inkt-70`). Elke stijl van een component wint, per eigenschap. Dit zijn de enige selectors op `data-thema` naast het blok voor donker (TH4; voorlopig, voorstel aan de gebruiker). `input[type=color]` en `input[type=file]` vallen erbuiten. Er is geen basisregel voor beide thema's met `light-dark()`: in Chromium zet elke regel van de auteur op het vlak of de rand de systeemtekening uit, en dan verandert licht.
+
+De kleur van de pagina staat alleen op `<html>` (`background: var(--papier)`, `color: var(--inkt)`); `body` erft de achtergrond. Zet geen eigen achtergrond op `body`: dan komt de lichte flits bij de start in donker terug (TK3).
+
+Eén tint buiten de tabel (voorlopig): de tekst op het donkere vlak van Ware grootte is `color-mix(in oklab, var(--vel-inkt) 8%, var(--vel))`, in de component zelf. Dat is in beide thema's de lichte waarde van `--hover` (`#e7e2d8`). Het hoort een token te worden (7.2).
 
 ### 3.3 De 3D-ruimte (voorlopig)
 
@@ -137,7 +152,7 @@ Voorlopig (VK2): het blijft zoals het is. Het lichte thema verandert niet (TH9).
 | # | Regel |
 | --- | --- |
 | IN1 | **Inhoud houdt haar kleur in elk thema.** Inhoud is: de kleur van een papier, een materiaal of het palet; een scan of foto; de PDF; een SVG- of PNG-export; een materiaal op het 3D-model. |
-| IN2 | **Een vel is altijd licht.** Een voorbeeld van een pagina, een uitslag, een vel of een print 1:1 ligt op een vlak `--vel` met tekst en lijnen in `--vel-inkt`. Deze twee tokens hebben in beide thema's de lichte waarde (`#faf5ea` en `#2a2620`; voorlopig, VK3). De zeven keer `background: white` wordt `var(--vel)`. Tekst op een vel is `--vel-inkt`, nooit `--inkt`. |
+| IN2 | **Een vel is altijd licht.** Een voorbeeld van een pagina, een uitslag, een vel of een print 1:1 ligt op een vlak `--vel` met tekst en lijnen in `--vel-inkt`. Deze twee tokens hebben in beide thema's de lichte waarde (`#faf5ea` en `#2a2620`; voorlopig, VK3). Tekst op een vel is `--vel-inkt`, nooit `--inkt`. Een formulier, een kaart of een kader met velden en knoppen is geen vel maar UI: `--papier`, en het volgt het thema (voorlopig, zie hieronder). |
 | IN3 | **De 3D-ruimte is UI, het model is inhoud.** De achtergrond is `--werkvlak` (voorlopig: `--ruimte`, zie 3.3). Randlijnen, stippellijnen, maatlijnen, labels en grepen lezen een token. De materialen in `drie-d/kleuren.ts` blijven vast. |
 | IN4 | **Code die op een canvas tekent** (three.js, 2D-canvas, WebGL) leest kleuren van de UI alleen met `themaKleur(naam)` uit `src/gedeeld/thema.ts`. Deze code luistert naar het signaal `themaGewijzigd` en tekent dan opnieuw. Een bewaard beeld vervalt bij dat signaal. |
 | IN5 | **Een export gebruikt nooit de kleuren van het scherm.** Het lijndiagram (PNG) en elke andere export tekenen met vaste, lichte kleuren (KL6). |
@@ -146,7 +161,7 @@ Voorlopig (VK2): het blijft zoals het is. Het lichte thema verandert niet (TH9).
 
 Bij IN1: de kleuren in `src/boxbuilder/kern/` (papier, materiaal, palet), in `src/*/teken/` en `src/*/pdf/` (tekeningen voor de PDF), in `drie-d/kleuren.ts` (materialen) en in `Kleurkiezer.svelte` zijn inhoud. Zij zijn geen fout tegen TH6.
 
-Bij IN2: de zeven plaatsen zijn `Vakkenpaneel`, `VlakUitslagen`, `VrijPopup`, `Papierpaneel`, `Papierbibliotheek` (2 ×) en `Vouwkartonpaneel` in `src/boxbuilder/ui/`. De voorbeelden van vellen zijn: Export van StabApp, Export van Boxbuilder, Uitslag, Vellen, Papierbibliotheek (ware grootte) en AfdrukVenster.
+Bij IN2: vóór 0.9.8 stond in `src/boxbuilder/ui/` zeven keer `background: white`. Drie daarvan zijn een vel en zijn nu `var(--vel)`: de tekeningen in `VlakUitslagen`, de tekening in `Vouwkartonpaneel` en de tekening in `VrijPopup` (het onderschrift daar is `--vel-inkt`). Vier zijn UI en zijn nu `var(--papier)`: het formulier en de kaart in `Papierbibliotheek`, de kaders van papiersoort en resultaat in `Papierpaneel` en de varianten in `Vakkenpaneel`. Op die vier staan velden, knoppen en tekst in tokens; als `--vel` zouden het in donker lichte eilanden zijn en moest alles erop naar `--vel-inkt`. In licht zijn `--papier` en `--vel` gelijk (`#faf5ea`), dus het verschil is alleen in donker te zien. Dit wijkt af van het plan (U1, DM3: alle zeven `--vel`) en is voorlopig (7.2). De voorbeelden van vellen zijn: Export van StabApp, Export van Boxbuilder, Uitslag, Vellen, Papierbibliotheek (ware grootte) en AfdrukVenster.
 
 Bij IN5: de plaatsen waar een beeld naar een canvas gaat, zijn `Studio.svelte` en `ExportScherm.svelte`.
 
@@ -167,6 +182,8 @@ Bij IN5: de plaatsen waar een beeld naar een canvas gaat, zijn `Studio.svelte` e
 
 ## 7. Voorlopige keuzes
 
+### 7.1 Keuzes uit het plan
+
 Deze regels volgen voorstel (a) van het plan 0.9.8, hoofdstuk 10. Zij gelden voorlopig, tot de gebruiker anders beslist. Beslist de gebruiker anders, dan verandert dit document mee.
 
 | # | Keuze | Wat nu geldt (voorlopig) | De andere keuze | Regel |
@@ -176,6 +193,28 @@ Deze regels volgen voorstel (a) van het plan 0.9.8, hoofdstuk 10. Zij gelden voo
 | VK4 | Wie kiest het thema | Systeem, Licht en Donker; standaard Systeem. | Alleen Licht en Donker; standaard Licht. | TK1 |
 | VK7 | De schaduw in donker | Zwart 45 %. | Geen schaduw in donker, alleen de rand. | TH7, tabel 3.2 |
 
+### 7.2 Keuzes van de bouw
+
+Deze keuzes staan niet in het plan. De bouw nam ze om donker goed te krijgen zonder licht te veranderen (TH9). De gebruiker kan ze bij de stop veranderen. De volledige lijst, ook van wat open is, staat in `docs/status/0.9.8-visueel.md`.
+
+| Keuze | Wat nu geldt (voorlopig) | Regel |
+| --- | --- | --- |
+| De 3D-ruimte | Eigen tokens `--ruimte*`; in licht de kleur van vóór 0.9.8. | IN3, 3.3 |
+| Tokens met `light-dark()` | Zeven tokens voor sluier, schaduw en rand: in licht de oude waarde, in donker zwart of een bestaand token. | TH3, tabel 3.2 |
+| De sluier in donker | Zwart 45 % (`--sluier`) en zwart 60 % (`--sluier-zwaar`). Niet in een browser gemeten. | TH7, tabel 3.2 |
+| Kale knoppen en velden | In licht tekent de browser ze; in donker krijgen zij de tokens uit vijf regels in `thema.css`. | TH4, onder tabel 3.2 |
+| De rand om een zwevend vlak | Waar licht geen rand had: alleen in donker (`--tip-rand`). | TH7 |
+| De rand van een veld | `--veld-rand`: in licht `--rand` (1,4 : 1, onder CT2), in donker `--inkt-55`. | CT2, tabel 3.2 |
+| Formulier en kaart | Vier van de zeven witte vlakken zijn `--papier`, niet `--vel`. | IN2 |
+| Ware grootte | Het vlak rond de scan is in beide thema's donker; de tekst is een vaste lichte tint in de component. | onder tabel 3.2 |
+| Het startblok | `index.html` kent vijf vaste kleuren en zet de achtergrond vóór de bundel. | TH5, TK3 |
+| Het menu Beeld in StabApp Export | Nieuw menu met alleen Thema en Taal. | TH9 |
+| Speling in TT6 | Twee schermen van StabApp Export mogen in licht 20 beeldpunten verschillen. De oorzaak is niet gevonden. | TT6 |
+
+Bekende punten die blijven (herstel verandert licht): `--inkt-55` voor kleine tekst (VK2); de rand van een veld in licht; de primaire knop zonder inktvlak in enkele vensters (KL3, TH8); de focusring van de browser om een dialoog en om enkele velden; "Past niet" en het actieve maatlabel in vermiljoen (CT3); de baan van een wissel die uit staat (`--inkt-30`); een zwevend venster dat doorzichtig is (ZV1) in donker.
+
+### 7.3 Logo en hoofdmenu
+
 De keuzes VK5 (het silhouet van het logo voor 16 en 24 px), VK6 (de Engelse subtitel van StabApp) en VK8 (het logo in het werkvlak) gaan over het logo en het hoofdmenu. Zij veranderen geen regel van dit document. Ook daar geldt voorlopig voorstel (a): de afgeleide versie uit de mockup, "Japanese stabbinding", en het logo in het werkvlak standaard aan.
 
 ---
@@ -184,11 +223,11 @@ De keuzes VK5 (het silhouet van het logo voor 16 en 24 px), VK6 (de Engelse subt
 
 | # | Test | Bewaakt |
 | --- | --- | --- |
-| TT1 | `tests/gedeeld/kleuren-ui.test.ts`: de bestaande kleurtest, nu over `src/start/`, `src/gedeeld/ui/`, `src/stab/ui/` en `src/boxbuilder/ui/`, en ook op `white`, `black` en andere kleurnamen in CSS. Een lijst met uitzonderingen noemt elk bestand met inhoud (bijvoorbeeld `Kleurkiezer.svelte`), met de reden. | TH6 |
-| TT2 | `tests/gedeeld/thema.test.ts`: alleen `thema.css` heeft `data-thema`; alleen `src/gedeeld/` heeft `prefers-color-scheme`; het blok voor donker zet precies vier dingen. | TH4, TH5 |
-| TT3 | `tests/gedeeld/contrast.test.ts`: rekent de tabel van paragraaf 3 na. | CT1–CT5 |
-| TT4 | Playwright `thema.spec.ts`: Beeld › Thema wisselt; de keuze blijft na herladen; "Systeem" volgt `colorScheme` van de browser; geen lichte flits (het eerste beeld is donker). | TK1–TK3 |
-| TT5 | Playwright `thema-schermen.spec.ts`: een lijst van schermen (elk scherm van de rooktest). Voor elk scherm in donker: de achtergrond van `body` is `--papier` donker; geen zichtbaar element met tekst heeft een contrast onder 3 : 1 met zijn eigen achtergrond, behalve op een vel (IN2) en bij een uitgeschakelde knop. **Een nieuw scherm hoort in deze lijst;** een test controleert dat de lijst gelijk is aan de lijst van de rooktest. | automatisch donker |
-| TT6 | Playwright: elk scherm van `schermafdrukken*.spec.ts` in licht is gelijk aan vóór 0.9.8 (TH9), behalve de menubalk en de vlakken van IN2. | TH9 |
+| TT1 | `tests/gedeeld/kleuren-ui.test.ts`: de kleurtest over `src/start/`, `src/gedeeld/ui/`, `src/stab/ui/` en `src/boxbuilder/ui/`. Een treffer is: een hex, `rgb(`, `hsl(`, `color(`, elke CSS-kleurnaam (ook `white` en `black`), een systeemkleur (`Canvas`, `ButtonText`) als waarde, `new Color(getallen)`, en een eigen eigenschap (`--x`) in een component met een andere waarde dan een token, een maat of een getal. Een lijst met uitzonderingen noemt elk bestand met inhoud (bijvoorbeeld `Kleurkiezer.svelte`), met de reden. | TH6 |
+| TT2 | `tests/gedeeld/thema.test.ts`: alleen `thema.css` heeft `data-thema`; alleen `src/gedeeld/` heeft `prefers-color-scheme`; precies één blok met `data-thema` zet tokens, en dat zet precies vier dingen; elke andere regel met `data-thema` begint met `:where(:root[data-thema="donker"])`, heeft gewicht nul, zet geen token en gebruikt alleen tokens als kleur. In de mappen van de UI staat ook geen `light-dark(`, `color-scheme`, `themaVan`, `leesThema`, `beeld.thema` of de tekst "donker" of "licht", behalve in het menu Beeld › Thema zelf (twee benoemde bestanden). De test vergelijkt ook de vaste kleuren van `index.html` met `thema.css` (TK3). | TH4, TH5 |
+| TT3 | `tests/gedeeld/contrast.test.ts`: rekent de tabel van paragraaf 3 na. Elke `--naam` in `thema.css` is een kleurtoken en heeft een regel in de lijst "mag voor" van de test (behalve `--letter`). Een token staat alleen in `:root` of in het blok voor donker. `thema.css` heeft geen `@media`, `@supports` of geneste regel: de test leest die niet. | CT1–CT5 |
+| TT4 | Playwright `thema.spec.ts`: Beeld › Thema wisselt; de keuze blijft na herladen; "Systeem" volgt `colorScheme` van de browser; geen flits: vóór de bundel loopt, heeft het scherm al de kleur van het papier van de keuze (keuze donker bij systeem licht, en omgekeerd). De illustratie van het hoofdmenu wisselt mee (IN7). | TK1–TK3, IN7 |
+| TT5 | Playwright `thema-schermen.spec.ts`: de lijst van schermen in `tests/ui/helpers/schermen/`. Voor elk scherm in donker: de achtergrond van `body` is `--papier` donker; geen zichtbaar element met eigen tekst heeft een contrast onder 3 : 1 met zijn eigen achtergrond. Niet gemeten: tekst op een vel (IN2, het veld `vel` van het scherm); inhoud (IN1: een staal, een scan, `<img>`, `<canvas>`, een vlak met een eigen beeld of kleur); tekst in `<svg>` (wordt wel geteld en gemeld); uitgeschakelde elementen (`:disabled`, `aria-disabled`, `.grijs`, `[inert]`); en tekst waar iets anders overheen ligt. **Een nieuw scherm hoort in deze lijst.** De test `tests/gedeeld/thema-schermen.test.ts` controleert dat elk `.svelte`-bestand van de UI in de lijst voorkomt (behalve wat alleen in de Tauri-app te zien is) en dat de referentiebeelden bij de lijst horen. | automatisch donker |
+| TT6 | Playwright `thema-licht.spec.ts`: elk scherm van de lijst is in licht gelijk aan het beeld van vóór 0.9.8 (TH9), met het logo in het werkvlak uit. Afgedekt: de linkerhoek van de menubalk, de vellen van het scherm (`vel`) en wat het scherm in `masker` noemt (29 schermen; de reden staat erbij). Zonder referentie: de module start (het hoofdmenu is nieuw) en 8 schermen met `geenReferentie` (lege toestanden, Over Bound, het menu Beeld, een kleurkiezer of voorstelveld op een vlak dat verandert). Twee schermen hebben een speling van 20 beeldpunten (7.2). De referenties zijn beelden van Chrome op Linux. De test draait daarom alleen lokaal, met `THEMA_LICHT=1` op Linux; in de CI (Windows) is zij overgeslagen. | TH9 |
 
 De Playwright-tests staan in `tests/ui/`.

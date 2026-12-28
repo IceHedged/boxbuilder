@@ -1,6 +1,7 @@
 // Plan 0.7, S0 (3.1): Bound start met het keuzevenster; keuze onthouden; terug naar start.
 // Plan 0.9.8, hoofdstuk 4 (HM1–HM9, 4.3) en TT8 (AN1–AN5): het hoofdmenu met de menubalk en de twee kaarten.
 import { expect, test, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
@@ -93,16 +94,111 @@ test("HM2: een bestand openen kiest de module; een onbekend bestand geeft een me
   await kies("x.json", JSON.stringify({ a: 1 }));
   await expect(page.getByRole("status").filter({ hasText: "Bound herkent dit bestand niet: x.json" })).toBeVisible();
   await expect(kop(page)).toBeVisible();
-  await kies("leeg.json", JSON.stringify({ name: "leeg", holes: [] }));
-  // een patroon opent StabApp Studio
+  // een .json met holes dat de kern niet kan lezen: dezelfde melding, en het hoofdmenu blijft staan
+  await kies("kapot.json", JSON.stringify({ holes: 5 }));
+  await expect(page.getByRole("status").filter({ hasText: "Bound herkent dit bestand niet: kapot.json" })).toBeVisible();
+  await expect(kop(page)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Terug naar het startvenster" })).toHaveCount(0);
+  // een patroon opent StabApp Studio, met het patroon in de Studio
+  await kies("lotus.json", readFileSync("tests/stab/referentie/patronen/lotus.json", "utf8"));
   await expect(page.getByRole("button", { name: "Terug naar het startvenster" })).toBeVisible();
+  await expect(page.getByRole("application", { name: "Ontwerp (canvas)" })).toBeVisible();
 });
 
-test("HM5: Tab bereikt de kaarten en Enter opent de module", async ({ page }) => {
+test("HM2, LG6: Ctrl+O doet niets achter het venster Over Bound", async ({ page }) => {
   await page.goto("/");
-  await page.locator('[data-kaart="boxbuilder"]').focus();
+  let gevraagd = 0;
+  page.on("filechooser", () => gevraagd++);
+  await menu(page, "Help");
+  await page.getByRole("menuitem", { name: "Over Bound" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Control+o");
+  await page.waitForTimeout(300);
+  expect(gevraagd).toBe(0);
+  // zonder het venster vraagt Ctrl+O wel om een bestand (de meting hierboven kan dus iets zien)
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.keyboard.press("Control+o");
+  await expect.poll(() => gevraagd).toBe(1);
+});
+
+test("HM5: Tab bereikt de kaarten, de focus heeft de ring in vermiljoen en Enter opent de module", async ({ page }) => {
+  await page.goto("/");
+  await expect(kop(page)).toBeVisible();
+  const stab = page.locator('[data-kaart="stab"]');
+  const heeftFocus = () => stab.evaluate((e) => e === document.activeElement);
+  // eerst de menubalk (Bestand, Beeld, Help), dan de eerste kaart
+  let tabs = 0;
+  while (tabs < 6 && !(await heeftFocus())) {
+    await page.keyboard.press("Tab");
+    tabs++;
+  }
+  await expect(stab).toBeFocused();
+  expect(tabs).toBeGreaterThan(1); // de menubalk komt vóór de kaarten
+  // de ring: 2 px vermiljoen (getComputedStyle geeft rgb; een proefelement geeft de waarde van het token)
+  const ring = await stab.evaluate((e) => {
+    const proef = document.createElement("span");
+    proef.style.color = "var(--vermiljoen)";
+    document.body.append(proef);
+    const vermiljoen = getComputedStyle(proef).color;
+    proef.remove();
+    const s = getComputedStyle(e);
+    return { stijl: s.outlineStyle, breedte: s.outlineWidth, kleur: s.outlineColor, vermiljoen };
+  });
+  expect(ring.vermiljoen).toBe("rgb(227, 66, 52)");
+  expect(ring).toMatchObject({ stijl: "solid", breedte: "2px", kleur: ring.vermiljoen });
+  // de volgorde: kaart 1, kaart 2, het vinkje
+  await page.keyboard.press("Tab");
+  await expect(page.locator('[data-kaart="boxbuilder"]')).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByLabel("Onthoud mijn keuze")).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(page.locator('[data-kaart="boxbuilder"]')).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("button", { name: "Nieuw" })).toBeVisible();
+});
+
+test("HM6: het vinkje is met het toetsenbord te zetten en is dan een inktvlak (TH8)", async ({ page }) => {
+  await page.goto("/");
+  const vinkje = page.getByLabel("Onthoud mijn keuze");
+  const vlak = () => vinkje.evaluate((e) => getComputedStyle(e).backgroundColor);
+  const kleuren = await page.evaluate(() => {
+    const s = getComputedStyle(document.documentElement);
+    return { papier: s.backgroundColor, inkt: s.color };
+  });
+  expect(await vlak()).toBe(kleuren.papier);
+  await vinkje.focus();
+  await page.keyboard.press("Space");
+  await expect(vinkje).toBeChecked();
+  expect(await vlak()).toBe(kleuren.inkt);
+  expect(await vinkje.evaluate((e) => getComputedStyle(e, "::before").borderBottomColor)).toBe(kleuren.papier);
+});
+
+test("IN7, IL5: zonder WebGL toont de kaart het stilstaande beeld, en dat volgt het thema", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  // geen WebGL: getContext geeft null voor webgl en webgl2 (het 2D-doek van themaKleur blijft werken)
+  await page.addInitScript(() => {
+    const echt = HTMLCanvasElement.prototype.getContext as (this: HTMLCanvasElement, ...a: unknown[]) => unknown;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...a: unknown[]) {
+      return /webgl/i.test(String(a[0])) ? null : echt.apply(this, a);
+    } as unknown as typeof HTMLCanvasElement.prototype.getContext;
+  });
+  await page.goto("/");
+  await expect(kop(page)).toBeVisible();
+  await expect(page.locator("[data-kaart] canvas")).toHaveCount(0);
+  const vullingen = (m: string) => page.locator(`[data-kaart="${m}"] .rust svg g`).evaluateAll((g) => g.map((e) => e.getAttribute("fill")).join(" "));
+  const licht = { stab: await vullingen("stab"), boxbuilder: await vullingen("boxbuilder") };
+  expect(licht.stab.length).toBeGreaterThan(20);
+  await menu(page, "Beeld");
+  await page.getByRole("menuitem", { name: /^Thema/ }).hover();
+  await page.getByRole("menuitem", { name: "Donker", exact: true }).click();
+  await expect.poll(() => vullingen("stab")).not.toBe(licht.stab);
+  await expect.poll(() => vullingen("boxbuilder")).not.toBe(licht.boxbuilder);
+  // en terug: weer precies de lichte tekening (dat de kaft in donker licht is, meet tests/start/illustratie.test.ts)
+  await menu(page, "Beeld");
+  await page.getByRole("menuitem", { name: /^Thema/ }).hover();
+  await page.getByRole("menuitem", { name: "Licht", exact: true }).click();
+  await expect.poll(() => vullingen("stab")).toBe(licht.stab);
 });
 
 test("HM9: bij 1024 × 640 past het hoofdmenu zonder schuiven; onder 900 px staan de kaarten onder elkaar", async ({ page }) => {
@@ -114,7 +210,19 @@ test("HM9: bij 1024 × 640 past het hoofdmenu zonder schuiven; onder 900 px staa
   expect(Math.abs(a.y - b.y)).toBeLessThan(1); // naast elkaar
   const onthoud = (await page.getByLabel("Onthoud mijn keuze").boundingBox())!;
   expect(onthoud.y + onthoud.height).toBeLessThanOrEqual(640);
-  expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true);
+  // .start is position: fixed met overflow: hidden: het document schuift nooit. Gemeten wordt daarom de inhoud zelf:
+  // zij is niet hoger dan haar vak, en de kop begint onder de menubalk (gecentreerde inhoud valt anders boven uit beeld).
+  const past = await page.evaluate(() => {
+    const inhoud = document.querySelector(".start .inhoud")!;
+    return {
+      hoogte: inhoud.scrollHeight,
+      vak: inhoud.clientHeight,
+      kop: document.querySelector(".start h1")!.getBoundingClientRect().top,
+      balk: document.querySelector(".start .menubalk")!.getBoundingClientRect().bottom,
+    };
+  });
+  expect(past.hoogte).toBeLessThanOrEqual(past.vak);
+  expect(past.kop).toBeGreaterThanOrEqual(past.balk);
   await page.setViewportSize({ width: 880, height: 640 });
   expect((await vak("boxbuilder")).y).toBeGreaterThan((await vak("stab")).y + 100);
 });

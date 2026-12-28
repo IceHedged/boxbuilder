@@ -461,7 +461,8 @@
     flex: 1;
     font: inherit;
     padding: 0.2rem 0.35rem;
-    border: 1px solid var(--rand);
+    /* CT2: de rand van een invoerveld; in licht --rand, zoals het was (TH9) */
+    border: 1px solid var(--veld-rand);
     border-radius: 3px;
   }
   .samen {

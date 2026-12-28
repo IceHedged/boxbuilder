@@ -95,7 +95,7 @@
   .achtergrond {
     position: fixed;
     inset: 0;
-    background: color-mix(in oklab, var(--inkt) 35%, transparent);
+    background: var(--sluier-zwaar);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -108,7 +108,8 @@
     width: min(40rem, 92vw);
     max-height: 88vh;
     overflow-y: auto;
-    box-shadow: 0 6px 30px var(--schaduw);
+    /* TH7: een haarlijn om het zwevende venster; in licht doorzichtig, zoals het was (TH9) */
+    box-shadow: 0 0 0 1px var(--tip-rand), 0 6px 30px var(--schaduw);
     font-size: 0.85rem;
   }
   h2 {
@@ -134,9 +135,9 @@
     color: var(--inkt-55);
     font-size: 0.75rem;
   }
-  /* IN2: tekst op een vel is een tint van --vel-inkt, nooit van --inkt (in licht gelijk aan --inkt-55) */
+  /* IN2, CT1: tekst op een vel is --vel-inkt, nooit --inkt en geen eigen tint (TH3) */
   .tekening span {
-    color: color-mix(in oklab, var(--vel-inkt) 55%, var(--vel));
+    color: var(--vel-inkt);
   }
   ul {
     padding-left: 1.1rem;

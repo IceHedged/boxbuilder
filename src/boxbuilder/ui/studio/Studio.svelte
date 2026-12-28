@@ -2592,6 +2592,10 @@
   .werk.ruimte {
     background: var(--ruimte);
   }
+  /* TH9: zonder WebGL is er geen doek (Weergave3D toont .geen3d): dan blijft het werkvlak --werkvlak, zoals vóór 0.9.8 */
+  .werk.ruimte:has(:global(.geen3d)) {
+    background: var(--werkvlak);
+  }
   .blad {
     position: absolute;
     inset: 0;

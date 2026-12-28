@@ -137,12 +137,11 @@
 <Tooltip />
 
 <style>
-  /* de pagina vult het venster (was in de oude Studio); kleuren uit het thema */
+  /* de pagina vult het venster (was in de oude Studio). De kleuren staan in src/gedeeld/thema.css: daar erft body
+     de achtergrond van <html> (TK3: geen lichte flits bij de start in donker); hier dus geen background en color. */
   :global(html, body) {
     margin: 0;
     height: 100%;
-    background: var(--papier);
-    color: var(--inkt);
   }
   :global(body) {
     display: flex;

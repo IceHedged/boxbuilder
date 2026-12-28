@@ -52,7 +52,7 @@ describe("IN4: themaKleur zonder DOM geeft de lichte waarde", () => {
     expect(licht(waarde(naam))).toBe(hex);
   });
   it("elk token van thema.css met een vaste waarde staat in RESERVE", () => {
-    const vast = [...blok.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].filter((m) => /^#[0-9a-f]{6}$|^light-dark\(/.test(m[2]!.trim())).map((m) => m[1]!);
+    const vast = [...blok.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].filter((m) => /^#[0-9a-f]{6}$|^light-dark\(\s*#[0-9a-f]{6}\s*,/.test(m[2]!.trim())).map((m) => m[1]!);
     expect(vast.filter((naam) => !(naam in RESERVE))).toEqual([]);
   });
   it("themaKleur geeft de reserve; een mengsel of een onbekend token geeft inkt", () => {

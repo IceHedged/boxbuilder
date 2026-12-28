@@ -65,7 +65,7 @@ describe("4.1: de opbouw van Startvenster.svelte", () => {
   it("HM4, HM5: twee kaarten, elk één <button>, met de illustratie en een pijl", () => {
     expect(scherm.match(/module: "(stab|boxbuilder)", soort: "(boek|doos)"/g)).toEqual(['module: "stab", soort: "boek"', 'module: "boxbuilder", soort: "doos"']);
     expect(scherm.match(/<button\b/g)).toHaveLength(1); // één knop in de lus over de kaarten
-    expect(scherm).toMatch(/monteerIllustratie\(canvas, soort\)/);
+    expect(scherm).toMatch(/monteerIllustratie\(canvas, soort, \(\) => \{/); // IL4, IL5: met wat er bij verlies van de context gebeurt
     expect(scherm).toMatch(/rustSvg\(k\.soort\)/); // IL5
     expect(scherm).toMatch(/<Icoon naam="volgende"/); // IR3
     expect(existsSync("img/icons/ui/volgende.svg")).toBe(true);
@@ -83,12 +83,67 @@ describe("4.1: de opbouw van Startvenster.svelte", () => {
   it("HM6: het vinkje is een gewone checkbox in een label", () => {
     expect(scherm).toMatch(/<label class="onthoud"><input type="checkbox" bind:checked=\{onthoud\} \/>\{t\("start\.onthoud"\)\}<\/label>/);
   });
+  it("HM6, TH6, TH8: het vakje is getekend met tokens; aangevinkt een inktvlak met het vinkje in papier", () => {
+    const vak = /\.onthoud input \{([^}]*)\}/.exec(scherm)?.[1] ?? "";
+    expect(vak).toMatch(/appearance: none/);
+    expect(vak).toMatch(/border: 1px solid var\(--inkt-55\)/); // CT2: 3 : 1 of meer in beide thema's
+    expect(vak).toMatch(/background: var\(--papier\)/);
+    const aan = /\.onthoud input:checked \{([^}]*)\}/.exec(scherm)?.[1] ?? "";
+    expect(aan).toMatch(/background: var\(--inkt\)/);
+    const vink = /\.onthoud input:checked::before \{([^}]*)\}/.exec(scherm)?.[1] ?? "";
+    expect(vink).toMatch(/border: solid var\(--papier\)/);
+    expect(scherm).toMatch(/\.onthoud input:focus-visible \{\s*outline: 2px solid var\(--vermiljoen\)/);
+  });
+  it("IN4, IN7, IL5: het stilstaande beeld wordt na een wissel van thema opnieuw getekend", () => {
+    expect(scherm).toMatch(/import \{ themaGewijzigd \} from "\.\.\/gedeeld\/thema"/);
+    expect(scherm).toMatch(/const meldAf = themaGewijzigd\(\(\) => themaTeller\+\+\)/);
+    expect(scherm).toMatch(/\{#key themaTeller\}<span class="rust"[^\n]*rustSvg\(k\.soort\)[^\n]*\{\/key\}/);
+    expect(scherm).toMatch(/onDestroy\(\(\) => \{\s*meldAf\(\);/);
+  });
+  it("IL4, IL5: bij verlies van de WebGL-context ruimt de illustratie zich op en toont de kaart het stilstaande beeld", () => {
+    const bron = lees("src/start/illustratie/index.ts");
+    expect(bron).toMatch(/canvas\.addEventListener\("webglcontextlost", verlies\)/);
+    expect(bron).toMatch(/canvas\.removeEventListener\("webglcontextlost", verlies\)/);
+    expect(bron).toMatch(/function verlies\(\): void \{\s*if \(weg\) return;\s*il\.vernietig\(\);\s*bijVerlies\?\.\(\);/);
+    expect(scherm).toMatch(/monteerIllustratie\(canvas, soort, \(\) => \{\s*illustraties\.delete\(soort\);\s*zonderWebgl\[soort\] = true;/);
+  });
+  it("IL4: de illustratie kijkt naar de maat in beeldpunten (een scherm met een andere schaal)", () => {
+    const bron = lees("src/start/illustratie/index.ts");
+    expect(bron).toMatch(/maatkijker\?\.observe\(canvas, \{ box: "device-pixel-content-box" \}\);\s*\} catch \{\s*maatkijker\?\.observe\(canvas\);/);
+  });
+  it("HM2: Afsluiten sluit het venster van Tauri, en het recht daarvoor bestaat", () => {
+    expect(scherm).toContain("getCurrentWindow().close()");
+    expect(scherm).not.toMatch(/window\.close\(\)/); // geen terugval die in de app niets doet
+    const rechten = lees("src-tauri/tauri.conf.json") + lees("src-tauri/capabilities/default.json");
+    expect(rechten).toContain('"core:window:allow-close"');
+  });
+  it("HM2, LG6: Ctrl+O doet niets achter het venster Over Bound", () => {
+    expect(scherm).toMatch(/if \(!beeld\.overOpen && \(e\.ctrlKey \|\| e\.metaKey\)/);
+    expect(lees("src/start/Bound.svelte")).toMatch(/function open\(b: Startbestand\) \{\s*beeld\.overOpen = false;/);
+  });
+  it("HM2: een bestand dat niet te lezen is, geeft de melding met de naam, geen ruwe fout", () => {
+    expect(scherm).not.toMatch(/melding = String\(/);
+    expect(scherm).toMatch(/b\.module === "stab" && !leesPatroon\(b\.tekst\)\.ok/);
+    const bron = lees("src/start/startbestand.ts");
+    expect(bron).toMatch(/catch \(e\) \{[\s\S]*?console\.error\(e\);\s*return \{ pad, tekst: null \};/);
+  });
   it("HM7, LG8: het logo als schaduw: inkt, dekking 4,5 %, sier, geen invloed op klikken", () => {
     expect(scherm).toMatch(/<div class="schaduw" aria-hidden="true">/);
     const stijl = /\.schaduw \{([^}]*)\}/.exec(scherm)?.[1] ?? "";
     expect(stijl).toMatch(/color: var\(--inkt\)/);
     expect(stijl).toMatch(/opacity: 0\.045/);
     expect(stijl).toMatch(/pointer-events: none/);
+  });
+  it("HM7 (voorlopig): de maat van de schaduw is die van het artboard (1020 px op 900 hoog), niet 'ongeveer 70 %'", () => {
+    // docs/0.9.8/mockup/canvas/Main.dc.html: right -170px, top 70px, 1020 × 1020 px op een artboard van 900 hoog
+    const artboard = lees("docs/0.9.8/mockup/canvas/Main.dc.html");
+    expect(artboard).toContain("right: -170px; top: 70px; width: 1020px; height: 1020px");
+    const stijl = /\.schaduw \{([^}]*)\}/.exec(scherm)?.[1] ?? "";
+    const vh = (naam: string) => Number(new RegExp(`\\b${naam}: (-?[\\d.]+)vh;`).exec(stijl)?.[1]);
+    expect(vh("width")).toBe(Math.round((1020 / 900) * 100)); // 113
+    expect(vh("height")).toBe(vh("width"));
+    expect(vh("top")).toBe(Math.round((70 / 900) * 100)); // 8
+    expect(vh("right")).toBe(Math.round((-170 / 900) * 100)); // -19
   });
   it("HM9: onder 900 px breed staan de kaarten onder elkaar", () => {
     expect(scherm).toMatch(/@media \(max-width: 899px\)[\s\S]*grid-template-columns: minmax\(0, 1fr\)/);

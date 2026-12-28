@@ -171,8 +171,12 @@ async function uitsnedeEditor(page: Page): Promise<Locator> {
 // ---- IN2: de vellen ----
 /** de uitslag per vlak (Uitslag) */
 const VEL_UITSLAG = [".uitslagen .tekening"];
-/** de vel-indeling en de aftekentekening per papiersoort, en de tekening van het vouwkarton (Vellen) */
-const VEL_VELLEN = [".blad.vellen .resultaat", "[data-vouwkarton] .tekening svg"];
+/**
+ * de vel-indeling en de aftekentekening per papiersoort, en de tekening van het vouwkarton (Vellen). Alleen de
+ * tekening zelf is een vel: het kader `.resultaat` eromheen is een UI-vlak (`--papier`) en zijn tekst meet TT5 mee.
+ * De aftekening bevat alleen een SVG, dus de houder volstaat.
+ */
+const VEL_VELLEN = [".blad.vellen .resultaat .vellen figure svg", ".blad.vellen .aftekening", "[data-vouwkarton] .tekening svg"];
 /** het voorbeeld van een pagina (handleiding, uitslagen, print 1:1) in Export */
 const VEL_EXPORT = ["[data-voorbeeld] .pagina img"];
 /**
@@ -182,8 +186,8 @@ const VEL_EXPORT = ["[data-voorbeeld] .pagina img"];
  */
 
 // ---- TH9 (U1): witte vlakken die geen vel zijn, maar in 0.9.8 wel van kleur veranderen (`background: white` weg) ----
-/** het formulier van een papiersoort in Vellen (velden en knoppen op een wit vlak) */
-const WIT_VELLEN = [".blad.vellen .soort"];
+/** het formulier van een papiersoort en het kader van een resultaat in Vellen (velden, knoppen en tekst op een wit vlak) */
+const WIT_VELLEN = [".blad.vellen .soort", ".blad.vellen .resultaat"];
 /** de kaart van een papier en het formulier van een scan in de papierbibliotheek */
 const WIT_BIBLIOTHEEK = ["[data-papier].kaart", '[data-testid="bib-formulier"]'];
 
@@ -208,6 +212,7 @@ export const SCHERMEN_BOX: Scherm[] = [
     module: "boxbuilder",
     naam: "Hoofdmenu, tab Templates: zoeken zonder resultaat (lege toestand)",
     componenten: [...HOOFDMENU, `${B}hoofdmenu/TemplatesTab.svelte`],
+    geenReferentie: "LG4: de lege toestand is in 0.9.8 nieuw gebouwd (logo, kop, uitleg, knop)",
     open: async (page) => {
       await page.getByRole("searchbox", { name: "Zoeken" }).fill("zzzz");
       await expect(page.locator("p.leeg")).toBeVisible();
@@ -219,6 +224,7 @@ export const SCHERMEN_BOX: Scherm[] = [
     module: "boxbuilder",
     naam: "Hoofdmenu, tab Ontwerpen: nog geen ontwerp (lege toestand)",
     componenten: [...HOOFDMENU, `${B}hoofdmenu/OntwerpenTab.svelte`],
+    geenReferentie: "LG4: de lege toestand is in 0.9.8 nieuw gebouwd (logo, kop, uitleg, knop)",
     open: async (page) => {
       await hoofdmenuTab(page, /^Ontwerpen/);
       await expect(page.locator("p.leeg")).toBeVisible();
@@ -635,8 +641,10 @@ export const SCHERMEN_BOX: Scherm[] = [
       await expect(page.getByTestId("vakkenpaneel")).toBeVisible();
       await rust(page);
     },
-    // IN2 (U1): de kleine tekeningen van de varianten liggen op een wit vlak
-    vel: ['[data-testid="vakkenpaneel"] .variant'],
+    // IN2: alleen de kleine tekening van een variant is een vel; de knop eromheen is een UI-vlak (`--papier`) en zijn
+    // onderschrift meet TT5 mee. TH9 (U1): de knop was wit en is in licht van kleur veranderd, dus afgedekt voor TT6.
+    vel: ['[data-testid="vakkenpaneel"] .variant svg'],
+    masker: ['[data-testid="vakkenpaneel"] .variant'],
   },
   {
     id: "box-studio-lade",

@@ -10,11 +10,14 @@
   import Menubalk from "../gedeeld/ui/raam/Menubalk.svelte";
   import Toast from "../gedeeld/ui/raam/Toast.svelte";
   import { beeldRegels, helpRegels } from "../gedeeld/ui/raam/beeldmenu";
+  import { beeld } from "../gedeeld/ui/raam/beeld.svelte";
   import { logoSvg } from "../gedeeld/ui/raam/logo";
   import type { Menu } from "../gedeeld/ui/raam/menu";
   import { monteerIllustratie, rustSvg, type Illustratie, type Soort } from "./illustratie";
   import type { Module } from "./keuze";
   import { kiesStartbestand, type Startbestand } from "./startbestand";
+  import { themaGewijzigd } from "../gedeeld/thema";
+  import { leesPatroon } from "../stab/kern/patroon";
 
   let { kies, open }: { kies: (m: Module, onthoud: boolean) => void; open?: (b: Startbestand) => void } = $props();
   let onthoud = $state(false);
@@ -32,30 +35,29 @@
       const b = await kiesStartbestand();
       if (!b) return;
       if ("onbekend" in b) melding = t("start.bestandOnbekend", { naam: b.onbekend });
+      // HM2: een .json met holes of motifs dat de kern niet kan lezen, opent StabApp Studio niet: dezelfde melding
+      else if (b.module === "stab" && !leesPatroon(b.tekst).ok) melding = t("start.bestandOnbekend", { naam: bestandsnaam(b.pad) });
       else open?.(b);
     } catch (e) {
-      melding = String((e as Error).message ?? e);
+      // het venster om te kiezen is mislukt: er is geen bestand; de ruwe fout hoort niet in het scherm
+      console.error(e);
     }
   }
+  const bestandsnaam = (pad: string) => pad.split(/[\\/]/).pop() ?? pad;
 
-  // HM2: Afsluiten sluit het venster. In de browser (ontwikkelen, testen) doet window.close() niets.
+  // HM2: Afsluiten sluit het venster (het recht core:window:allow-close staat in src-tauri/tauri.conf.json).
+  // In de browser (ontwikkelen, testen) is er geen venster van Bound om te sluiten: daar gebeurt niets.
   async function sluitAf() {
-    if ("__TAURI_INTERNALS__" in window) {
-      try {
-        const { getCurrentWindow } = await import("@tauri-apps/api/window");
-        await getCurrentWindow().close();
-        return;
-      } catch {
-        // geen recht om het venster te sluiten: het venster van de browser proberen
-      }
-    }
-    window.close();
+    if (!("__TAURI_INTERNALS__" in window)) return;
+    const { getCurrentWindow } = await import("@tauri-apps/api/window");
+    await getCurrentWindow().close();
   }
+  const afsluiten = () => void sluitAf().catch((e: unknown) => console.error(e));
 
   const menus = $derived<Menu[]>([
     {
       naam: t("menu.bestand"),
-      regels: [{ icoon: "map", naam: t("menu.openen"), toets: "Ctrl+O", doe: () => void openBestand() }, "-", { naam: t("menu.afsluiten"), doe: () => void sluitAf() }],
+      regels: [{ icoon: "map", naam: t("menu.openen"), toets: "Ctrl+O", doe: () => void openBestand() }, "-", { naam: t("menu.afsluiten"), doe: afsluiten }],
     },
     { naam: t("menu.beeld"), regels: beeldRegels() },
     { naam: t("menu.help"), regels: helpRegels() },
@@ -66,7 +68,11 @@
   const illustraties = new Map<Soort, Illustratie>();
 
   function monteer(canvas: HTMLCanvasElement, soort: Soort) {
-    const il = monteerIllustratie(canvas, soort);
+    // IL4, IL5: valt de WebGL-context weg, dan toont de kaart het stilstaande beeld
+    const il = monteerIllustratie(canvas, soort, () => {
+      illustraties.delete(soort);
+      zonderWebgl[soort] = true;
+    });
     if (!il) {
       zonderWebgl[soort] = true;
       return;
@@ -82,7 +88,13 @@
   };
   const stop = (soort: Soort) => illustraties.get(soort)?.stop();
 
+  // IN4, IN7: het stilstaande beeld heeft de kleuren van het ogenblik waarop het getekend is; na een wissel van
+  // thema opnieuw. TH5: het scherm kent het thema niet, alleen het signaal.
+  let themaTeller = $state(0);
+  const meldAf = themaGewijzigd(() => themaTeller++);
+
   onDestroy(() => {
+    meldAf();
     for (const il of illustraties.values()) il.vernietig();
     illustraties.clear();
   });
@@ -91,8 +103,8 @@
 <svelte:head><title>{t("app.naam")}</title></svelte:head>
 <svelte:window
   onkeydown={(e) => {
-    // HM2: Ctrl+O opent een bestand
-    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "o") {
+    // HM2: Ctrl+O opent een bestand; niet achter het venster Over Bound (LG6)
+    if (!beeld.overOpen && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "o") {
       e.preventDefault();
       void openBestand();
     }
@@ -131,7 +143,7 @@
         >
           <span class="illustratie">
             {#if zonderWebgl[k.soort]}
-              <span class="rust" aria-hidden="true">{@html rustSvg(k.soort)}</span>
+              {#key themaTeller}<span class="rust" aria-hidden="true">{@html rustSvg(k.soort)}</span>{/key}
             {:else}
               <canvas aria-hidden="true" {@attach (c) => monteer(c, k.soort)}></canvas>
             {/if}
@@ -165,7 +177,8 @@
     color: var(--inkt);
     font-size: 13px;
   }
-  /* HM7: groot, rechts, deels buiten beeld; inkt met dekking 4,5 % (maten van het artboard: 1020 op 900 hoog) */
+  /* HM7: groot, rechts, deels buiten beeld; inkt met dekking 4,5 %. Voorlopig de maten van het artboard (1020 px
+     breed en hoog, 70 px van boven en 170 px buiten beeld, op 900 hoog), niet de "ongeveer 70 %" van het plan. */
   .schaduw {
     position: absolute;
     right: -19vh;
@@ -290,11 +303,31 @@
     align-self: flex-start;
     font-size: 13px;
   }
+  /* HM6, TH6: een eigen vakje in het palet (de browser tekent het in donker koud grijs). TH8: aangevinkt een
+     inktvlak met het vinkje in papier. */
   .onthoud input {
+    appearance: none;
+    box-sizing: border-box;
     width: 15px;
     height: 15px;
     margin: 0;
-    accent-color: var(--inkt);
+    display: inline-grid;
+    place-content: center;
+    border: 1px solid var(--inkt-55);
+    border-radius: 2px;
+    background: var(--papier);
+  }
+  .onthoud input:checked {
+    background: var(--inkt);
+    border-color: var(--inkt);
+  }
+  .onthoud input:checked::before {
+    content: "";
+    width: 4px;
+    height: 8px;
+    border: solid var(--papier);
+    border-width: 0 2px 2px 0;
+    transform: translateY(-1px) rotate(45deg);
   }
   .onthoud input:focus-visible {
     outline: 2px solid var(--vermiljoen);

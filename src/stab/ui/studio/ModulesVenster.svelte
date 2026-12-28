@@ -92,7 +92,8 @@
     flex: 1;
     min-width: 0;
     height: 24px;
-    border: 1px solid var(--rand);
+    /* CT2: de rand van een veld; in licht zoals het was (TH9) */
+    border: 1px solid var(--veld-rand);
     background: var(--papier);
     color: var(--inkt);
     font: inherit;

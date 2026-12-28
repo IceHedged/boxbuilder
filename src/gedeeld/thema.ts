@@ -60,7 +60,14 @@ function pasToe(meld: boolean): void {
   zichtbaar = nieuw;
   if (!gewisseld) return;
   bewaardeKleuren.clear();
-  if (meld) for (const l of [...luisteraars]) l();
+  if (!meld) return;
+  for (const l of [...luisteraars]) {
+    try {
+      l();
+    } catch (fout) {
+      console.error(fout); // één luisteraar die faalt (geen WebGL) breekt de wissel voor de anderen niet af
+    }
+  }
 }
 
 /** TK4: de titelbalk van het venster volgt het thema (Tauri 2, setTheme). In de browser gebeurt er niets. */
