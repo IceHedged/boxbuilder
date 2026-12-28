@@ -67,7 +67,7 @@ test("HM1, HM2, HM8: de menubalk van het hoofdmenu; de taal wisselt via Beeld â€
   await menu(page, "Beeld");
   await page.getByRole("menuitem", { name: /Taal/ }).hover();
   await page.getByRole("menuitem", { name: "English" }).click();
-  await expect(page.getByText("Design studio for bookbinding and box making.")).toBeVisible();
+  await expect(page.getByText("Design studio for bookbinding and boxmaking.")).toBeVisible();
   await expect(page.getByRole("button", { name: /Japanese stabbinding/ })).toBeVisible();
   await expect(page.getByLabel("Remember my choice")).toBeVisible();
   await menu(page, "View");

@@ -45,6 +45,7 @@ Plan: `docs/Bound – plan 0.9.8 visuele vernieuwing (kleurregels, donkere modus
 - **Teksten:** nieuwe sleutels voor het hoofdmenu, het thema, het logo, de lege toestanden en Over Bound. Vervallen: `start.vraag`, `start.binnenkort`, `start.andereBinding`, `box.menu.overTekst`, `box.menu.taal`, `box.menu.over`, `stab.ui.over`.
 - **Tests:** nieuw `tests/gedeeld/{beeldmenu,export-kleuren,icoon,logo-plaatsen,thema-canvas,thema-keuze,thema-schermen}.test.ts`, `tests/start/{hoofdmenu,illustratie}.test.ts`, `tests/ui/{thema,thema-licht,thema-schermen}.spec.ts` en de schermlijst `tests/ui/helpers/schermen/` (134 schermen; in donker meet TT5 op elk scherm het contrast van de tekst, ten minste 3 : 1). Gewijzigd: `tests/start/s0-bound.test.ts` (versie en het nieuwe startvenster) en `tests/ui/start.spec.ts`. De hulpfunctie `nieuwOntwerp` kiest nu eenduidig tussen de twee knoppen "Nieuw patroon…". Geen snapshot van een tekening of een PDF is gewijzigd (W4).
 - **CI:** het slot van de lichte werkwijze leest nu ook een bestandsnaam met een streepje goed (`git -c core.quotepath=off`); de lijst LICHT is niet ruimer.
+- **Engels:** "boxmaking" als één woord in de ondertitels (test V907 over het woord "box").
 - **Geen nieuwe bibliotheek (W7).**
 - **Bekend:** in het lichte thema zijn een paar knoppen en velden nog die van het systeem; in donker tekent Bound ze zelf. De primaire knop in vijf kleine vensters is nog geen inktvlak. Dat veranderen zou het lichte thema veranderen; het staat als keuze in het verslag.
 

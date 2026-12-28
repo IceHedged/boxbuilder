@@ -78,11 +78,11 @@ describe("TK6: de sleutels van het thema en de menu's in beide talen", () => {
   });
   it("4.2: de teksten van het hoofdmenu (VK6 a)", () => {
     expect(nl["app.ondertitelBound"]).toBe("Ontwerpstudio voor boekbinden en kartonnage.");
-    expect(en["app.ondertitelBound"]).toBe("Design studio for bookbinding and box making.");
+    expect(en["app.ondertitelBound"]).toBe("Design studio for bookbinding and boxmaking.");
     expect(nl["start.stabUitleg"]).toBe("Japanse steekbindingen");
     expect(en["start.stabUitleg"]).toBe("Japanese stabbinding");
     expect(nl["start.boxbuilderUitleg"]).toBe("Kartonnage");
-    expect(en["start.boxbuilderUitleg"]).toBe("Box making");
+    expect(en["start.boxbuilderUitleg"]).toBe("Boxmaking");
   });
 });
 

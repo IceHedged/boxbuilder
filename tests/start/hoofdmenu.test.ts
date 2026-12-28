@@ -13,11 +13,11 @@ const scherm = lees("src/start/Startvenster.svelte");
 describe("4.2: de teksten van het hoofdmenu", () => {
   it.each([
     ["app.naam", "Bound", "Bound"],
-    ["app.ondertitelBound", "Ontwerpstudio voor boekbinden en kartonnage.", "Design studio for bookbinding and box making."],
+    ["app.ondertitelBound", "Ontwerpstudio voor boekbinden en kartonnage.", "Design studio for bookbinding and boxmaking."],
     ["start.stab", "StabApp Studio", "StabApp Studio"],
     ["start.stabUitleg", "Japanse steekbindingen", "Japanese stabbinding"], // VK6 a
     ["start.boxbuilder", "Boxbuilder 3D Suite", "Boxbuilder 3D Suite"],
-    ["start.boxbuilderUitleg", "Kartonnage", "Box making"],
+    ["start.boxbuilderUitleg", "Kartonnage", "Boxmaking"],
     ["start.onthoud", "Onthoud mijn keuze", "Remember my choice"], // HM6
   ])("%s", (sleutel, nederlands, engels) => {
     expect(NL[sleutel]).toBe(nederlands);
