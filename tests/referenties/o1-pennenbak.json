@@ -154,7 +154,7 @@
    "id": "karton",
    "soort": "karton",
    "kop": "Karton snijden",
-   "uitleg": "Snijd alle kartondelen uit de stuklijst. Gebruik de aftekentekening van het karton achterin; meet vanaf de linker- en bovenrand van het vel.",
+   "uitleg": "Snijd alle kartondelen van het snijoverzicht. De bladen \"Grijsbord – vel\" achterin geven de maten; meet vanaf de linker- en bovenrand van het vel.",
    "beelden": [
     {
      "id": "1a",
@@ -175,7 +175,7 @@
    "soort": "bouw",
    "fase": 1,
    "kop": "Bak bouwen",
-   "uitleg": "Lijm de wanden om de bodem: lange wanden B over de kopse kanten van de korte wanden C. Zet de bak haaks en laat drogen.",
+   "uitleg": "Lijm de wanden om de bodem: wand B over de kopse kanten van de wanden C. Zet de bak haaks en laat drogen.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -192,7 +192,7 @@
     {
      "id": "2b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van B1 en B2 en zet ze tegen A.",
+     "zin": "Lijm de rand van A en zet B1 en B2 ertegen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -232,13 +232,13 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Bak buiten bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "uitleg": "Bekleed de buitenkant in de volgorde van de beelden: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "3a",
      "soort": "lijmen",
-     "zin": "Leg vel P1 plat naast de bak, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P1 plat, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -249,12 +249,12 @@
     {
      "id": "3b",
      "soort": "plaatsen",
-     "zin": "Leg vel P1 op B, op de merktekens, en wrijf het glad.",
+     "zin": "Zet de bak met de bodem op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A", "B1", "C1", "B2", "C2"]
+      "actie": ["A", "B1", "C1", "B2", "C2"]
      }
     },
     {
@@ -266,7 +266,7 @@
      },
      "delen": {
       "rest": ["A", "B1", "C1", "B2", "C2"],
-      "geest": ["A", "B2"]
+      "geest": ["B1"]
      }
     },
     {
@@ -302,19 +302,7 @@
      },
      "delen": {
       "rest": ["A", "B1", "C1", "B2", "C2"],
-      "geest": ["B1", "B2", "C2"]
-     }
-    },
-    {
-     "id": "3g",
-     "soort": "vouwen",
-     "zin": "Vouw de flappen van de omslag om de hoek en wrijf aan.",
-     "camera": {
-      "kijk": "boven-voor-rechts"
-     },
-     "delen": {
-      "rest": ["A", "B1", "C1", "B2", "C2"],
-      "geest": ["C1", "B2"]
+      "geest": ["B2"]
      }
     }
    ]
@@ -325,7 +313,7 @@
    "soort": "bekleed",
    "fase": 6,
    "kop": "Bak binnen bekleden",
-   "uitleg": "Bekleed de binnenkant van de bak. De schotten komen daarna, op de beklede bodem.",
+   "uitleg": "Bekleed de binnenkant van de bak. Het schot komt daarna, op de beklede bodem.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -401,14 +389,14 @@
    "id": "schotten.bak.buiten:schotten",
    "soort": "bekleed",
    "fase": 3,
-   "kop": "Schotten (bak) buiten bekleden",
-   "uitleg": "Bekleed elk schot met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden. Bij methode kruis: daarna de inkeping door papier en karton snijden.",
+   "kop": "Schot (bak) buiten bekleden",
+   "uitleg": "Bekleed het schot met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden. Smeer de flappen nog niet in. Houd het schot rechtop als je ze uitvouwt.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "5a",
      "soort": "lijmen",
-     "zin": "Leg vel P3 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P3 plat, lijmkant boven. Smeer het in, niet op de flappen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -419,7 +407,7 @@
     {
      "id": "5b",
      "soort": "plaatsen",
-     "zin": "Leg SK1 plat op het vel, op de merktekens.",
+     "zin": "Leg SK plat op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -430,7 +418,7 @@
     {
      "id": "5c",
      "soort": "vouwen",
-     "zin": "Vouw de omslag naar binnen en wrijf aan.",
+     "zin": "Vouw het vel over de bovenrand en wrijf aan.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -441,13 +429,12 @@
     {
      "id": "5d",
      "soort": "vouwen",
-     "zin": "Vouw het vel over de bovenrand en wrijf aan.",
+     "zin": "Til het deel op. Vouw de flappen (8 mm) haaks naar buiten.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["SK1"],
-      "geest": ["SK1"]
+      "rest": ["SK1"]
      }
     }
    ]
@@ -456,14 +443,14 @@
    "nummer": 6,
    "id": "samen.schottenPlaatsen.bak",
    "soort": "samenvoegen",
-   "kop": "Schotten in de bak plaatsen",
-   "uitleg": "Lijm eerst de doorlopende schotten, dan de korte schotten. De flappen van 8 mm komen op de wanden. Controleer de vakmaten in het diagram.",
+   "kop": "Schot in de bak plaatsen",
+   "uitleg": "Lijm het schot op zijn plaats. De flappen van 8 mm komen op de wanden. Controleer de vakmaten in het diagram.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "6a",
      "soort": "plaatsen",
-     "zin": "Zet de schotten in de bak.",
+     "zin": "Zet het schot in de bak, 39,6 mm van de wand; lijm de flappen vast.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -475,13 +462,12 @@
     {
      "id": "6b",
      "soort": "aandrukken",
-     "zin": "Druk de schotten aan en laat drogen onder een gewicht.",
+     "zin": "Druk het schot aan en laat drogen onder een gewicht.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
       "rest": ["A", "B1", "C1", "B2", "C2"],
-      "geest": ["B2"],
       "actie": ["SK1"]
      }
     }
@@ -492,7 +478,7 @@
    "id": "drogen",
    "soort": "klaar",
    "kop": "Klaar",
-   "uitleg": "Laat alle delen 24 uur drogen onder licht gewicht; sluit de doos pas daarna.",
+   "uitleg": "Laat de bak 24 uur drogen onder licht gewicht.",
    "beelden": [
     {
      "id": "7a",
@@ -509,9 +495,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "a882b08aa7f0d4c5",
+  "hash": "c7fb09b6102ab891",
   "stappen": 7,
-  "beelden": 25,
+  "beelden": 24,
   "fouten": []
  }
 }

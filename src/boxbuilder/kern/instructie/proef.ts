@@ -23,6 +23,8 @@ export interface ProefHulp {
   labels?: (m: ReturnType<typeof maakBeeldmodel>["model"]) => string[];
   /** HS7, V128 (bouwplan 0.8.7): de tekst in het Engels (BC22 toetst beide talen). */
   tekstEn?: (t: Tekst | HTekst) => string;
+  /** BC12, V870 (0.9.7, stap E): de Nederlandse tekst, als `tekst` Engels is (de app in het Engels). */
+  tekstNl?: (t: Tekst | HTekst) => string;
   /** SD1 (bouwplan 0.8.8): de rekentijd per deel van de proef, in ms. Alleen meten: de uitkomst hangt er niet van af. */
   meet?: (deel: ProefDeel, ms: number) => void;
   /** SD21 (bouwplan 0.8.8): het beeldmodel van de proef, voor de matrixhash. Alleen lezen. */
@@ -80,7 +82,7 @@ function controles(deel: ModelDeel, hulp: ProefHulp, klok: (deel: ProefDeel) => 
   // SD13, G19 (bouwplan 0.8.8, stap H): het model is af; de controles rekenen het zicht van elk beeld één keer (BC38, BC39)
   metZichtGeheugen(() => {
     const kleuren = [...new Set(alleBeelden(model).flatMap((b) => [...b.papier.map((p) => p.materiaal.kleur), ...b.delen.flatMap((d) => (d.bekleed ?? []).flatMap((x) => (x.materiaal.soort !== "karton" ? [x.materiaal.kleur] : [])))]))];
-    const ctx = { r, stappen, staat, vlakken: handleidingVlakken(o, r), tekst: hulp.tekst as (t: Tekst) => string, ...(hulp.tekstEn ? { tekstEn: hulp.tekstEn as (t: Tekst) => string } : {}), recepten: RECEPTEN, papierKleuren: kleuren };
+    const ctx = { r, stappen, staat, vlakken: handleidingVlakken(o, r), tekst: hulp.tekst as (t: Tekst) => string, ...(hulp.tekstEn ? { tekstEn: hulp.tekstEn as (t: Tekst) => string } : {}), ...(hulp.tekstNl ? { tekstNl: hulp.tekstNl as (t: Tekst) => string } : {}), recepten: RECEPTEN, papierKleuren: kleuren };
     const f = beeldcontrole(model, ctx, hulp.volgorde, BC.filter((x) => x !== "BC8"));
     for (const code of BC) if (code !== "BC8") fouten[code] = f[code]!;
     klok("beeldcontrole");

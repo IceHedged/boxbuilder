@@ -150,11 +150,12 @@ describe("HT1 (V275): alleen een vel dat óver het gat ligt, maakt de plaat éé
   });
 });
 
-describe("V276: de bekende fouten van 0.8.8 die BC41 zichtbaar maakt", () => {
-  it("negen ontwerpen van de reeks van 0.8.6, elk één bevinding van BC41; elk heeft een bak zonder een korte wand", () => {
-    const ids = Object.keys(BEKEND_090);
-    expect(ids).toHaveLength(9);
-    expect(Object.values(BEKEND_090).every((x) => JSON.stringify(x) === '{"BC41":1}')).toBe(true);
+describe("V276: de bekende fouten van 0.8.8 die BC41 zichtbaar maakte; hersteld in 0.9.7 (V670)", () => {
+  // (aangepast in 0.9.7, stap C1: hier stond dat BEKEND_090 negen ontwerpen had, elk met {"BC41":1}. Het vel is hersteld
+  // (V276, O-096-35; V670): de lijst is leeg. De negen ontwerpen zijn nog dezelfde: een bak zonder een korte wand)
+  it("BEKEND_090 is leeg; de negen ontwerpen van de reeks van 0.8.6 hebben nog een bak zonder een korte wand", () => {
+    expect(BEKEND_090).toEqual({});
+    const ids = ["018@klein", "025@standaard", "075@standaard", "119@standaard", "139@standaard", "155@standaard", "161@standaard", "181@standaard", "189@standaard"].map((x) => `modulair-reeks086-${x}`);
     const alle = new Map(gereedschapReeksen086().map((c) => [c.id, c]));
     for (const id of ids) {
       const r = berekenTemplate(alle.get(id)!.maak());

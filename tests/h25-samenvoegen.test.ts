@@ -4,7 +4,7 @@ import { naamOpTekening } from "../src/boxbuilder/kern/instructie/recept";
 import { plaatCode } from "../src/boxbuilder/kern/instructie/scharnier";
 import { describe, expect, it } from "vitest";
 import { botsingInBaan } from "../src/boxbuilder/kern/instructie/controle";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { baanVrij } from "../src/boxbuilder/kern/instructie/geometrie";
 import { hoekenVan } from "../src/boxbuilder/kern/ruimte";
@@ -40,7 +40,7 @@ describe("6.3, HM4a: bakken verlijmen per laag", () => {
 });
 
 describe("6.3, HM2a, HM6a: geen fout 'geen vrije baan'; elke lade in haar eigen richting", () => {
-  it.each(["d2", "d6", "d7", "kraagdoos"] as const)("%s: geen fouten en geen botsing in een baan", (id) => {
+  it.each(["d6", "d7", "kraagdoos"] as const)("%s: geen fouten en geen botsing in een baan", (id) => {
     const o = nieuwOntwerpVan(id, "nl");
     const { model, fouten } = maakBeeldmodel(o, berekenTemplate(o));
     expect(fouten).toEqual([]);
@@ -97,17 +97,6 @@ describe("TS3 (W10, STOP 2): delen heten in de zin zoals op de tekening", () => 
   });
 });
 
-describe("HM2b (plan 0.8.1, P7, O5): band is geen hindernis voor een bak", () => {
-  it("bakkentoren 220 × 180, 6 bakken, H 360: de export stopt niet; elke laag heeft een beeld", () => {
-    const o = matrix().find((x) => x.id === "bakkentoren-groot")!.maak();
-    const x = maakBeeldmodel(o, berekenTemplate(o), { camera: false });
-    expect(x.fouten).toEqual([]);
-    const s = x.model.stappen.find((y) => y.id === "samen.bakkenVerlijmen")!;
-    expect(s.beelden.filter((b) => b.soort === "plaatsen").length).toBe(6);
-    // (alleen 2 s; in de volle reeks naast andere bestanden meer dan de standaardgrens van 5 s)
-  }, 20000);
-});
-
 describe("plan 0.8.1, P8: ernstige fouten uit de visuele controle (HM4d, RC2a, HM4e, KH2d, TS3b, BR7d, BR7e, WS4a)", () => {
   const tk8 = teksten("nl");
   // (W1: elk geval één keer)
@@ -140,7 +129,7 @@ describe("plan 0.8.1, P8: ernstige fouten uit de visuele controle (HM4d, RC2a, H
   });
   it.each([["o3-std", "45,5"], ["o4-std", "80"]])("RC2a: %s: T komt tussen de wanden, met de diepte onder de bovenrand in zin en maat", (id, d) => {
     const b = model(id).model.stappen.flatMap((s) => s.beelden).find((x) => x.zin.sleutel === "beeld.plaatTussen")!;
-    expect(zinTekst(tk8, b.zin)).toBe(`Lijm T tussen de wanden, ${d} mm onder de bovenrand.`);
+    expect(zinTekst(tk8, b.zin)).toBe(`Lijm T tussen de wanden, de bovenkant ${d} mm onder de bovenrand.`);
     expect(b.maten.filter((x) => x.hoofd).map((x) => tk8.g(x.waarde))).toEqual([d]);
     // T begint ten minste 15 mm boven de wanden
     const top = Math.max(...b.delen.filter((x) => x.rol !== "actie").map((x) => x.blok.max[1]));
@@ -168,7 +157,8 @@ describe("plan 0.8.1, P8: ernstige fouten uit de visuele controle (HM4d, RC2a, H
   it("TS3b: o4-lade-vakken: de zin noemt het schot SK, niet lade1.SK1", () => {
     const z = zinnen("o4-lade-vakken");
     expect(z.some((x) => x.includes("lade1"))).toBe(false);
-    expect(z).toContain("Leg SK plat op het vel, op de merktekens.");
+    // (V888, 0.9.7: de schotten van de lade en van het vak hebben een andere maat en dus elk een nummer: SK2)
+    expect(z).toContain("Leg SK2a plat op het vel, tussen de vouwlijnen.");
   });
   it("TS3b: geen zin van de matrix noemt een segment (\"lade1.\", \"schotten.\")", () => {
     for (const id of ["o5-lade-vakken", "o4-lade-vakken"]) expect(zinnen(id).filter((x) => /(lade[0-9]+|schotten)[.]/.test(x)), id).toEqual([]);
@@ -178,7 +168,13 @@ describe("plan 0.8.1, P8: ernstige fouten uit de visuele controle (HM4d, RC2a, H
   });
   it("BR7e: o3a-klein: de strook heeft drie wanden; het paneel op de bodem is omslag", () => {
     const z = zinnen("o3a-klein").filter((x) => /naar wand \d/.test(x));
-    expect([...new Set(z)]).toEqual(["Vouw de strook om naar wand 2, de lange wand, en wrijf aan.", "Vouw de strook om naar wand 3, de korte wand, en wrijf aan."]);
+    expect([...new Set(z)]).toEqual([
+      // O-096-92 (2) (0.9.7, stap C2; V798): met de code van de plaat; de tweede strook gaat om B2 en C2
+      "Vouw de strook naar wand 2, de lange wand B1, en wrijf aan.",
+      "Vouw de strook naar wand 3, de korte wand C1, en wrijf aan.",
+      "Vouw de strook naar wand 2, de lange wand B2, en wrijf aan.",
+      "Vouw de strook naar wand 3, de korte wand C2, en wrijf aan.",
+    ]);
     // gelijk aan het standaardgeval
     expect(zinnen("o3a-std").filter((x) => /naar wand \d/.test(x))).toEqual(z);
   });

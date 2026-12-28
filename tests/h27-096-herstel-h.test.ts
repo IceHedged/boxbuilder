@@ -4,7 +4,6 @@
 import { describe, expect, it } from "vitest";
 import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
 import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
@@ -28,7 +27,7 @@ describe("V638 (1), LO1: de vellen van 'Middendeel buiten' heten naar de plaat w
     expect(naam("nl")).toEqual(["bodem: Achterwand", "wandB: Bodem of dak", "wandB: Bodem of dak", "wandC: Zijwand", "wandC: Zijwand"]);
   });
   it("ook in het Engels (was 'Loose base', 'Long wall', 'Short wall')", () => {
-    expect(naam("en")).toEqual(["bodem: Back wall", "wandB: Base or top", "wandB: Base or top", "wandC: Side wall", "wandC: Side wall"]);
+    expect(naam("en")).toEqual(["bodem: Back wall", "wandB: Bottom or top", "wandB: Bottom or top", "wandC: Side wall", "wandC: Side wall"]);
   });
   it("de namen passen bij de kartondelen NA, NB en NC", () => {
     expect([nl["deel.NA"], nl["deel.NB"], nl["deel.NC"]]).toEqual(["Achterwand middendeel", "Bodem en dak middendeel", "Zijwand middendeel"]);
@@ -50,12 +49,8 @@ describe("V638 (2), LO1: 'Let op' bij de sluiting over de naad noemt de vrije le
   it("de zin van de ladetoren eindigt op 'vrije lengte lipje {vrij} mm.'; de oude zin van één romp is gelijk (G22)", () => {
     expect(nl["sluiting.regelNaad"]).toMatch(/vrije lengte lipje \{vrij\} mm\.$/);
     expect(en["sluiting.regelNaad"]).toMatch(/free tab length \{vrij\} mm\.$/);
-    expect(nl["sluiting.regel"]).toBe("{n} sluitingen: pen aan {pen}, lus op {lus}; vrije lengte lipje {vrij}.");
-  });
-  it("in het beeldmodel van de kaart staat de notitie met de maat 46", () => {
-    const { model } = maakBeeldmodel(toren.o, toren.r);
-    const notities = model.stappen.flatMap((s) => s.nodig.notities ?? []).filter((n) => n.sleutel === "sluiting.regelNaad");
-    expect(notities.length).toBe(1);
-    expect(notities[0]!.waarden).toMatchObject({ n: "2", vrij: "46" });
+    // V716 (0.9.7, stap C1; O-096-96 p): ook de regel van de andere kaarten noemt de eenheid
+    expect(nl["sluiting.regel"]).toBe("{n} sluitingen: pen aan {pen}, lus op {lus}; vrije lengte lipje {vrij} mm.");
+    expect(en["sluiting.regel"]).toMatch(/free tab length \{vrij\} mm\.$/);
   });
 });

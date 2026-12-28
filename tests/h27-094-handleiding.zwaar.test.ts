@@ -214,8 +214,8 @@ describe("Herstel na stap I (V438–V442): de open punten van 0.9.4", () => {
     expect(draai.map((b) => b.zin.sleutel)).toEqual(["beeld.omdraaien", "beeld.draaiTerug"]);
     // beide: "Draai om" (recept bekleden) en "Draai terug" (OM1)
     for (const b of draai) expect(b.pijlen.every((p) => p.soort === "draai" && p.hoekBuiten), b.id).toBe(true);
-    // G22: de andere draaipijlen (klep, deksel) houden de oude stand
-    for (const s of m.stappen) if (s !== plateau) for (const b of s.beelden) for (const p of b.pijlen) expect(p.hoekBuiten, `${s.id} ${b.id}`).toBeUndefined();
+    // G-29 (0.9.7, stap G; V938): op een kaart met `herzien` ook elk ander omdraaien (klep, deksel); een pijl die niet draait nooit
+    for (const s of m.stappen) if (s !== plateau) for (const b of s.beelden) for (const p of b.pijlen) expect(!!p.hoekBuiten, `${s.id} ${b.id}`).toBe(p.soort === "draai" && (b.soort === "omdraaien" || !!b.kantel));
     for (const { beeld, verslag } of getekend(id, "plateau.binnen:plateau.onderzijde")) {
       if (beeld.soort !== "omdraaien") continue;
       const hoek = verslag.teksten.find((x) => x.tekst === "180°");

@@ -1,0 +1,762 @@
+[
+ {
+  "deel": 1,
+  "antwoorden": [
+   {
+    "beeld": "beeld-001.png",
+    "doen": "Ik zet de bak (bodem A1, wanden B1 en C1) recht naar beneden op plaat K1 van de omslag, die al lijm heeft. De open/voorste onderrand komt 2 mm naast de voeg (de donkere strook tussen de platen) en de zijkant blijft 6,5 mm van de rand van K1.",
+    "tekens": "Oranje contour: de bak die ik nu beweeg. Oranje pijl omlaag: verplaatsen. Oranje/groene streepjes: plaats van de bak met lijm op de onderrand of op K1. Loep 20:1 met 2 mm van de streeplijn tot de donkere strook. 6,5 mm van de bak tot de rand van K1. K3 = andere plaat, C1/B1 = wanden, A1 = bodem. Kubus met alleen B: boven is boven, voorkant ligt achter.",
+    "onduidelijk": "De oranje en groene streepjes liggen over elkaar; of de lijm op K1 of onder de bak zit, is niet zeker. De donkere strook in de loep heeft geen code en staat niet in de legenda. Het lijkt of de bak aan de kant van de voeg geen wand heeft, maar dat is niet zeker. Er staat geen kwastsymbool."
+   },
+   {
+    "beeld": "beeld-003.png",
+    "doen": "Ik doe lijm langs de vier randen van plaat T en laat T recht in de bak (RV, RZ, RA) zakken, tot 45,5 mm onder de bovenrand van de wanden. T zit dan als tussenbodem boven bodem A.",
+    "tekens": "Oranje contour en pijl omlaag: T verplaatsen. Oranje streepjes: de weg omlaag. Groene dubbele streepjes: lijm op een rand die ik niet zie, op de hoogte van T. Kwast: lijm aanbrengen. Loep 2:1 met 45,5 mm van de bovenrand tot de lijmlijn. RV voor, RA achter, RZ zijkanten; A bodem.",
+    "onduidelijk": "Meet ik 45,5 tot de bovenkant of tot de onderkant van T? Lijm op de randen van T of op de wanden: niet te zien. Hoe ik T op die hoogte houd tijdens het lijmen staat er niet. De voorwand RV hangt boven een opening; dat is alleen uit de vorm af te leiden."
+   },
+   {
+    "beeld": "beeld-005.png",
+    "doen": "Ik snijd de vier hoeken van het linnen P5 schuin af, op 3,5 mm van de hoekpunten van de kartonplaten K1 en K3.",
+    "tekens": "Mes: snijden. Oranje contour: linnen P5, dat ik nu bewerk, met al afgeschuinde hoeken. Loep 20:1: 3,5 mm tussen de hoek van het karton en de snijlijn. K1, K2, K3: kartonplaten, K2 is de smalle rug. Dunne streepjes in de loep: waarschijnlijk de latere vouwen langs het karton. Kubus: V voor, B boven.",
+    "onduidelijk": "De snijlijn is een doorgetrokken contour, geen gekleurde streepjes zoals de legenda zegt. De hoek (45 graden) staat er niet bij. De grijze streepjes in de loep staan niet in de legenda."
+   },
+   {
+    "beeld": "beeld-007.png",
+    "doen": "Ik zet de papieren strook tegen de achterwand B van de bak (bodem A, wanden B en C) en druk hem ertegenaan; boven steekt een rand uit en rechts een klein stuk om de hoek.",
+    "tekens": "Oranje pijl: strook naar wand B toe verplaatsen. 'strook': het papier. Zigzaglijn links: het vel loopt door en is korter getekend. Oog: doorzichtig getekend. Streepjeslijnen op de strook: de bovenrand van de wand of vouwlijnen. Inkepingen bij de hoeken in de bovenrand. Kubus: V voor, B boven.",
+    "onduidelijk": "Er is geen lijm of maat aangegeven: hoever de strook uitsteekt boven en rechts staat er niet. De dubbele streepjeslijn is niet uitgelegd. Er is geen oranje contour om de strook. Bij de rechteronderhoek staat een klein rood stipje dat ik niet begrijp."
+   },
+   {
+    "beeld": "beeld-009.png",
+    "doen": "Ik steek het lusje van linnen van buiten door de sleuf in de voorwand LV van de lade. Dat doe ik bij alle 3 de laden.",
+    "tekens": "x 3: herhalen voor 3 gelijke delen. Oranje contour met 'lusje': het deel dat ik beweeg. Pijl: naar de sleuf toe. Loep 2:1: oranje streepjes zijn de sleuf. LV = voor- en achterwand, LZ = zijwand, LB = bodem.",
+    "onduidelijk": "Hoever het lusje erdoor moet en of het binnen wordt vastgelijmd, zie ik niet. Het is niet duidelijk welk eind (open einden of vouw) eerst gaat. Geen lijm getekend."
+   },
+   {
+    "beeld": "beeld-011.png",
+    "doen": "Ik schuif de rechterkap (KU, KC, KA) naar links over de gesloten doos, tot zij tegen de andere kap komt. De halfronde uitsparingen in KU wijzen naar elkaar toe.",
+    "tekens": "Oranje contour: de kap die ik beweeg. Pijl naar linksachter: verplaatsen. Oranje streepjes: de baan van de kap. KU bovenvlak, KC zijwand, KA kopwand van de kap; MK klep, BP bovenplaat, B en C wanden van de doos. Kubus: V voor, B boven.",
+    "onduidelijk": "Hoe ver de kap erop moet: of de twee kappen elkaar raken, is niet getekend. Er staat geen teken voor een pasproef, dus ik weet niet of het passen of sluiten is."
+   },
+   {
+    "beeld": "beeld-013.png",
+    "doen": "Ik vouw de onderste flappen van papier P1 een voor een naar binnen tegen de onderkant van bodem A: eerst voor (1), dan linksvoor (2), dan achter (3) en dan rechtsvoor (4). De mestekening zegt dat er ook iets gesneden wordt, maar waar zie ik niet.",
+    "tekens": "Cijfers 1 tot 4 in cirkels: volgorde. Oranje pijlen: vouwen; gestreepte pijl: gaat achter het vel langs. Streep-punt-lijn: vouw langs de bodemrand. Grijze gestreepte flappen: hun stand voor het vouwen. Oog: doorzichtig. Mes: snijden. B: de wanden van de achthoek, A bodem, P1 papier.",
+    "onduidelijk": "Er zijn meer pijlen dan cijfers (ongeveer 8 flappen, 4 nummers), dus de volgorde is niet volledig. Wat er met het mes gesneden moet worden, is niet te zien: geen snijlijn. Geen lijm- of wrijfteken. Het beeld is erg druk; de flappen gaan naar binnen of onder de bodem: dat is niet zeker."
+   },
+   {
+    "beeld": "beeld-015.png",
+    "doen": "De doos (F, G, H) ligt op zijn kop. Ik wrijf het binnenpapier P8 vast tegen de binnenkant van de twee lange wanden G, met het vouwbeen.",
+    "tekens": "Zigzagpijlen met twee punten: aandrukken en wrijven, op beide wanden G. Symbool met twee golfpijlen: vouwbeen. Oog: voorwand is doorzichtig getekend. Oranje lijnen: bovenrand van het papier P8. Gestippeld vlak: papier met kartonkleur. Kubus met alleen V: bovenkant ligt onder.",
+    "onduidelijk": "Dat P8 over het hele vlak en tegen beide wanden loopt, leid ik af; de code wijst maar op een plek. De zwarte lijnen op het papier bij de hoeken (hoekflapjes) zijn niet uitgelegd. Of er lijm op zit, staat er niet."
+   },
+   {
+    "beeld": "beeld-017.png",
+    "doen": "Ik wrijf de driehoekige plaat MD1 goed vast op het vlak DD van de doos. Hij blijft 2 mm van de rand of hoek; ik meet dat na en laat het 24 uur drogen onder gewicht.",
+    "tekens": "Zigzagpijl en vouwbeensymbool: aandrukken, wrijven. Liniaal met vinkje: nameten. Klok met gewicht, 24 u: drogen. Loep 20:1: 2 mm. Oranje contour: MD1. MD: tweede driehoek, die nog op tafel ligt. DZ, R: wanden. Kubus met streepjes, V en B aan de achterkant en onderkant.",
+    "onduidelijk": "Waar de 2 mm precies tussen zit, kan ik in de loep niet goed zien: tot de rand van het karton of tot de scharnierhoek. DD staat twee keer. De kubus met gestreepte binnenlijnen en grijze letters staat niet in de legenda; ik denk dat de doos op zijn kop staat."
+   },
+   {
+    "beeld": "beeld-019.png",
+    "doen": "Ik teken met potlood op wand B2 en op klep K4 de plaatsen van twee keer twee vierkantjes af (10,5 x 10,5 mm), 57 mm links en rechts van het midden. Op B2 11 mm vanaf de vouw/onderrand, op K4 10,5 mm ervandaan. Ik meet na.",
+    "tekens": "Potlood: merken. Liniaal met vinkje: nameten. Zwarte streep-punt-lijn: het midden van B2 en K4. 57 mm naar links en rechts. Loep 4:1: 10,5 breed, 10,5 hoog, 11 en 10,5 afstand. Oranje streepjes: de plaats van de vierkantjes. Oranje contour: B2 en K4.",
+    "onduidelijk": "De maat 11 loopt voor mij onduidelijk: tot de bovenrand, het midden of de onderrand van het vierkant? Hetzelfde voor de 10,5 op K4, waarvan het vierkant in de loep is afgesneden. De 57 gaat waarschijnlijk tot het midden van het vierkant, maar dat is niet zeker. Waarvoor de vierkantjes dienen (magneten?) staat hier niet."
+   },
+   {
+    "beeld": "beeld-021.png",
+    "doen": "Ik leg de kartonnen driehoek MD1 recht naar beneden op het papier met lijm, met rondom een rand papier voor de omslag. Daarna doe ik hetzelfde met de tweede driehoek MD.",
+    "tekens": "x 2: twee gelijke delen. Oranje contour en pijl: MD1 neerleggen. Oranje streepjes: de weg naar de plaats. Groene arcering op het blauwe papier: lijm. Grijze streepjeslijn op het papier: plaats van het karton. MD: de tweede driehoek.",
+    "onduidelijk": "Er staat geen code op het papier en geen maat voor de rand. Het lijkt of het papier aan de lange zijde rechtsboven geen omslag heeft, maar dat is moeilijk te zien onder MD1. Het kwastsymbool ontbreekt."
+   },
+   {
+    "beeld": "beeld-023.png",
+    "doen": "Ik vouw het korte uiteinde van papier P1 (5 mm breed) om de achterhoek en leg het op de smalle kant/wand C van de bak.",
+    "tekens": "Oranje streep-punt-lijn: vouw. Pijl: de flap om de hoek naar de wand. Grijze streepjes: de flap voor het vouwen. Loep 4:1 met 5 mm: breedte van de flap. Oog: doorzichtig. Zigzaglijn: het vel loopt door. A bodem, B lange wanden, C korte wanden.",
+    "onduidelijk": "De pijl is erg klein in het hoofdbeeld. Of er lijm onder moet, staat er niet. De doorgetrokken oranje lijn is de rand van de flap, maar lijkt op een aparte strook."
+   },
+   {
+    "beeld": "beeld-025.png",
+    "doen": "Ik snijd in strook/plaat K0 van de omslag twee paar korte sleufjes van 7 mm lang. De paren liggen 39,5 mm van de korte zijkanten van K0; de eerste sleuf ligt 7 mm van de rand en de tweede 10 mm verder. Ik meet eerst na.",
+    "tekens": "Mes: snijden. Liniaal met vinkje: nameten. Oog: doorzichtig getekend. Oranje streepjes: snijlijnen. Loep 6:1: 7 mm tot de rand, 10 mm tussen de sleufjes, 7 mm lengte. 39,5 mm: afstand van de zijkant. Dunne streep-punt-lijn: midden van de sleuven. K0 tot K4: platen met linnen. Kubus: alleen B, voor ligt achter.",
+    "onduidelijk": "39,5 staat maar aan een kant; ik neem aan dat de andere kant gespiegeld is. Tot waar 39,5 loopt (midden of begin van de sleuf) zie ik niet zeker. Twee maten 7 dicht bij elkaar zijn verwarrend. Of ik door karton en linnen heen snijd, staat er niet. De grijze streepjeslijnen over K0 zijn niet uitgelegd."
+   },
+   {
+    "beeld": "beeld-027.png",
+    "doen": "Ik zet de bak met tussenschot (A, B, C, SK) recht naar beneden op plaat K1 met lijm. De bak komt 2,2 mm van de voeg naast K2 en 3,3 mm van de zijrand van K1.",
+    "tekens": "Oranje contour en pijl omlaag: de bak neerzetten. Groene arcering: lijm op K1. Oranje streepjes: plaats van de bak. Loep 20:1: 2,2 mm van de streeplijn tot de donkere strook. 3,3 mm: afstand tot de zijrand. SK: schot in de bak. K2 smalle plaat, K3 grote plaat.",
+    "onduidelijk": "De donkere strook in de loep heeft geen naam; waarschijnlijk de voeg. De maat tot de achterrand van K1 ontbreekt. 2,2 en 3,3 mm zijn lastig te meten."
+   },
+   {
+    "beeld": "beeld-029.png",
+    "doen": "Ik doe lijm op bodem SZ L langs de middelste bak, 10 mm breed, en leg de gevouwen linnen strook in de hoek: 10 mm op de bodem SZ L en 10 mm omhoog tegen wand C L.",
+    "tekens": "Kwast en groene arcering: lijm. Oranje contour en pijl: de strook naar beneden in de hoek. Loep 4:1: 10 mm liggend en 10 mm staand. Oog: voorwand SV doorzichtig. L en R: links en rechts. SV, SD: wanden van de zijbak; B, C: wanden van de middenbak. Kubus: V staat rechts.",
+    "onduidelijk": "Of er ook lijm op wand C L moet, is in het hoofdbeeld niet te zien. De loep lijkt ook op de wandkant groen te tonen maar dat is niet duidelijk. Of hetzelfde rechts bij SZ R moet, staat er niet (geen x 2). De code van de strook ontbreekt."
+   },
+   {
+    "beeld": "beeld-031.png",
+    "doen": "Ik leg de linnen strook P3 over de voeg S1, tussen de platen P1 en P2, en laat hem recht zakken.",
+    "tekens": "Oranje contour en pijl omlaag: de strook neerleggen. P1, P2, P3: platen; F1, F2: flappen opzij. S1, S2, E: de voegen of smalle ruimten ertussen. Linnen omslag langs de buitenranden.",
+    "onduidelijk": "P3 staat twee keer: bij de linnen strook en op een kartonplaat. Dat is verwarrend. Er staan geen maten, geen lijm en geen kwast. Wat S1, S2 en E betekenen (deel of voeg) staat niet in de legenda. De pijl wijst naar het midden van P2, niet naar S1."
+   },
+   {
+    "beeld": "beeld-033.png",
+    "doen": "Ik zet de bak (A, B, C) recht naar beneden op plaat K1 met lijm, 2,2 mm van de voeg naast K2 en 2,3 mm van de zijrand.",
+    "tekens": "Oranje contour en pijl: de bak neerzetten. Groene arcering: lijm op K1. Oranje streepjes: de plaats. Loep 20:1: 2,2 mm van de streeplijn tot de donkere strook. 2,3 mm tot de zijrand van K1. K2, K3, K4: andere platen. Kubus alleen B: voor ligt achter.",
+    "onduidelijk": "2,2 en 2,3 mm verschillen maar 0,1 mm; dat kan ik met een liniaal niet zien. De donkere strook in de loep heeft geen naam. De afstand tot de achterrand ontbreekt."
+   },
+   {
+    "beeld": "beeld-035.png",
+    "doen": "Ik draai de hele omslag (P1, P2, P3, F1, F2) 180 graden om, zodat de andere kant boven komt.",
+    "tekens": "Boogpijl met 180 graden en symbool rechtsboven: werkstuk omdraaien. Oranje contour: alle panelen bewegen samen. Kubus met V en B. Twee oranje blokjes bij de rand van P2.",
+    "onduidelijk": "Is dit de stand voor of na het omdraaien? De buitenkant van linnen is boven, en op de kubus staat B boven. Om welke as ik draai, is niet zeker. De twee kleine oranje blokjes bij P2 hebben geen code en staan niet in de legenda."
+   },
+   {
+    "beeld": "beeld-037.png",
+    "doen": "Ik vouw de papieren randen om de driehoek MD: eerst de linker rand (1), dan de voorste rand (2). Ik wrijf ze aan met het vouwbeen, laat 10 minuten drogen onder gewicht en doe hetzelfde bij de tweede driehoek.",
+    "tekens": "1 en 2: volgorde. Oranje pijlen: vouwen over de streep-punt-lijn. Oranje contour: omgevouwen randen van P15, P16. Grijze streepjes: de randen voor het vouwen. Oog: doorzichtig. Klok 10 min: drogen. x 2: twee keer. Golfpijlen: vouwbeen.",
+    "onduidelijk": "De derde (lange) zijde rechtsboven krijgt geen omslag; waarom, staat er niet. Of er nog lijm op de randen moet, staat er niet. P15, P16: ik neem aan een vel per driehoek."
+   },
+   {
+    "beeld": "beeld-039.png",
+    "doen": "Ik snijd in voorwand LV van de lade een sleuf van 7 mm lang, met het midden op 79 mm van de linkerkant en 20 mm boven de onderrand. Dat doe ik bij alle 3 de laden.",
+    "tekens": "Mes: snijden. x 3: drie laden. Oranje contour: wand LV. 79: afstand vanaf links. Loep 4:1: 20 mm vanaf onder, 7 mm lengte, oranje streepjes is de snijlijn. Dunne streep-punt-lijn: midden van de sleuf.",
+    "onduidelijk": "Hoe breed de sleuf moet zijn en of ik door papier en karton heen snijd. De sleuf is in het hoofdbeeld nauwelijks zichtbaar."
+   },
+   {
+    "beeld": "beeld-041.png",
+    "doen": "Ik vouw het korte uiteinde van papier P1, 5 mm breed, om de rechterachterhoek en leg het tegen wand C.",
+    "tekens": "Streep-punt-lijn: vouw. Oranje pijl: vouwrichting naar C. Grijze streepjes: de flap voor het vouwen. Loep 4:1: 5 mm. Zigzaglijn: het vel loopt door. Oog: doorzichtig. A bodem, B en C wanden.",
+    "onduidelijk": "Er staat geen lijm bij. Het linkereind met de zigzaglijn valt over wand C heen en is moeilijk te lezen."
+   },
+   {
+    "beeld": "beeld-043.png",
+    "doen": "Ik wrijf het binnenpapier vast op de bodem van een vak in de kast, het vak rechtsonder, met het vouwbeen. De flappen hangen nog los. Dat doe ik voor de 4 vakken met P11 tot en met P14.",
+    "tekens": "Oranje zigzagpijl en golfpijlen: aandrukken en wrijven. Oranje contour: het vlak van het papier dat ik bewerk. x 4: vier vakken. Oog en grijze streepjes: doorzichtige delen. HW buitenwanden, T bodem of rug, KS schotten, P11 tot P14 papier. Kubus met V boven: de kast ligt op zijn rug.",
+    "onduidelijk": "De tekening is heel druk; ik kan niet goed zien op welk vlak het papier ligt: op HW onderaan of op achterwand T. De flappen steken buiten de kast uit, wat vreemd lijkt. De kast lijkt te staan of te zweven boven de tafel, terwijl de kubus zegt dat hij ligt."
+   },
+   {
+    "beeld": "beeld-045.png",
+    "doen": "Ik draai het deksel (F, G, H) 180 graden om, zodat F onder ligt.",
+    "tekens": "Boogpijl 180 graden en symbool rechtsboven: omdraaien. Oranje contour: het hele deksel. F groot vlak, G lange wanden, H korte wanden. Kubus: V voor, B boven.",
+    "onduidelijk": "Is dit de stand voor of na het draaien? De kubus staat rechtop. De draai-as is niet aangegeven."
+   },
+   {
+    "beeld": "beeld-047.png",
+    "doen": "Ik lijm twee lipjes met een pen erin op de rand van plaat P3: 25 mm van het lipje ligt vast op het karton, 24 mm steekt over de rand naar buiten met de pen eraan.",
+    "tekens": "Kwast en groene arcering: lijm op P3. Oranje contouren en pijlen omlaag: de lipjes met pen neerleggen. Loep 2:1: 25 en 24 mm. P1, P2, P3: platen van de omslag. Oranje streepjes: de plaats waar het deel komt of het hangende eind.",
+    "onduidelijk": "De plaats van de lipjes langs de rand (afstand tot de hoek) ontbreekt. Waar de maten 25 en 24 precies lopen, is lastig te zien. Of ik lipje en pen nu samenvoeg of dat dit al gedaan is, weet ik niet. De dikke zwarte lijnen naast P1 en P2 zijn niet uitgelegd."
+   },
+   {
+    "beeld": "beeld-049.png",
+    "doen": "Ik laat het binnenpapier P15 tot en met P18 van boven in de zijbak zakken en zet het tegen de binnenkant van wand SV. Dat doe ik voor 4 wanden.",
+    "tekens": "Oranje contour en pijl omlaag: het papier naar zijn plaats. x 4: vier gelijke stukken. Gestippeld: papier met kartonkleur. SV, SD: wanden van de zijbak, SZ bodem; B, C: middenbak.",
+    "onduidelijk": "De pijl eindigt boven de rand van de middenbak, dus ik twijfel of het papier in de zijbak (SV) of in de middenbak gaat; alleen SV achter is nog kaal. Er staat geen lijm of maat bij."
+   },
+   {
+    "beeld": "beeld-051.png",
+    "doen": "Ik zet de tweede bak (A2, B2, C2) recht naar beneden op plaat K3, 2 mm van de voeg en 3 mm van de zijrand. De eerste bak (A1) zit al vast.",
+    "tekens": "Oranje contour en pijl: bak A2 neerzetten. Groene en oranje streepjes: plaats met lijm op de onderrand. Loep 20:1: 2 mm van de streeplijn tot de donkere strook. 3 mm: tot de zijrand van K3. Kubus: V en B.",
+    "onduidelijk": "De donkere strook in de loep heeft geen naam. Of de lijm op K3 of onder de bak zit, is niet zeker; er staat geen kwast. De afstand tot de achterrand ontbreekt."
+   },
+   {
+    "beeld": "beeld-053.png",
+    "doen": "Ik wrijf het bovenste stuk papier van P5, P6 vast op de buitenkant van wand E, vlak onder de rand. Daarna 10 minuten drogen onder gewicht, en hetzelfde aan de andere kant.",
+    "tekens": "Zigzagpijl en golfpijlen: wrijven met het vouwbeen. Oranje contour: de strook papier over de rand. x 2: twee keer. Klok: 10 min. Oog: doorzichtig. D en E: wanden. P5, P6: papier, gestippeld. Kubus: V rechts.",
+    "onduidelijk": "Ik zie niet zeker of de strook op de buitenkant of op de binnenkant van E ligt. De gestippelde vlakken op D en E lopen in elkaar over. De breedte van de strook staat er niet."
+   },
+   {
+    "beeld": "beeld-055.png",
+    "doen": "Ik draai het gesloten deksel (T, DV, DZR) 180 graden. Waarschijnlijk haal ik het van de onderdoos (BV, BZR) af en leg het op zijn kop.",
+    "tekens": "Boogpijl 180 graden en symbool rechtsboven: omdraaien. Oranje contour: alleen het deksel. BV en BZR: wanden van de onderbak. DV en DZR: wanden van het deksel. Kubus: V voor, B boven.",
+    "onduidelijk": "Alleen het deksel is oranje, maar het symbool zegt 'werkstuk omdraaien': draai ik alleen het deksel of de hele doos? Er is geen pijl voor optillen. De draai-as ontbreekt."
+   },
+   {
+    "beeld": "beeld-057.png",
+    "doen": "Ik zou het niet weten. Ik pak de tweede driehoek MD2; de eerste, MD, ligt er al. Wat ik ermee doe, zie ik niet; misschien klaarleggen.",
+    "tekens": "Oranje contour: MD2 beweeg of bewerk ik nu. MD en MD2: twee kartonnen driehoeken. Lichtgrijs vlak: tafel. Kubus: V voor, B boven.",
+    "onduidelijk": "Er is geen pijl, geen symbool, geen maat en geen lijm. De handeling is dus niet te lezen. Waarom de ene MD heet en de andere MD2, is niet duidelijk."
+   },
+   {
+    "beeld": "beeld-059.png",
+    "doen": "Ik wrijf het binnenpapier P2 vast op bodem A van de bak, met het vouwbeen, tot in de hoeken en langs de wanden.",
+    "tekens": "Zigzagpijl en golfpijlen: aandrukken en wrijven. Oranje lijn: de rand van papier P2. Oog: de voorwand B is afgesneden getekend. Gestippeld: papier met kartonkleur. A bodem, B en C wanden.",
+    "onduidelijk": "De zwarte lijnen en schuine hoekjes op het papier zijn waarschijnlijk hoekflappen, maar niet uitgelegd. De omslag tegen de wanden is niet te zien."
+   },
+   {
+    "beeld": "beeld-061.png",
+    "doen": "Ik zet twee tussenschotten P in de kist en houd ze met kartonnen mallen op 42 mm van elkaar of van de wand. Dan laat ik het 10 minuten drogen.",
+    "tekens": "Oranje contour: de twee schotten P. 'mal': kartonnen afstandhouders. Loep 2:1: 42 mm. Klok met gewicht: 10 min drogen. Oog: doorzichtig. Z zijwanden, P lange wanden en schotten, R rug of bodem. Kubus alleen B: voor ligt achter.",
+    "onduidelijk": "P staat bij schotten en bij buitenwanden: verwarrend. De twee mallen zijn moeilijk van de schotten te onderscheiden. Of 42 geldt voor alle vakken, staat er niet. Er is geen lijm of pijl getekend. Moet er echt een gewicht op de staande schotten?"
+   },
+   {
+    "beeld": "beeld-063.png",
+    "doen": "Ik lijm twee lipjes met een pen aan de binnenkant van wand WK, bij de voorrand: 25 mm vastgelijmd op de wand, 24 mm steekt uit voorbij de rand met de pen.",
+    "tekens": "Kwast en groene arcering: lijm. Oranje contour en pijlen: lipje en pen verplaatsen. Loep 2:1: 25 en 24 mm. WL, WK: wanden, DD: driehoekige boven- en onderkant. Kleine lusjes links op WL: waarschijnlijk de tegenhangers. Kubus: V rechts.",
+    "onduidelijk": "De pijlen wijzen naar rechtsboven, van de wand af, terwijl ik de lipjes erop moet leggen; dat verwart. De hoogte van de lipjes op de wand ontbreekt. De lijmvlakjes zijn deels verborgen."
+   },
+   {
+    "beeld": "beeld-065.png",
+    "doen": "Ik smeer plaat K3 van de omslag helemaal in met lijm, voor de tweede bak (A2), die ernaast klaarstaat.",
+    "tekens": "Kwast en groene arcering: lijm op K3. Oranje contour: K3 bewerk ik nu. A1, B1, C1: eerste bak, al vast. A2, B2, C2: tweede bak. Kubus: V voor, B boven.",
+    "onduidelijk": "Het groen gaat tot aan de rand; of er een rand vrij van lijm moet blijven, staat er niet (geen maat). De grijze streepjes in het groen zijn niet uitgelegd."
+   },
+   {
+    "beeld": "beeld-067.png",
+    "doen": "Ik vouw het papier P1 omhoog om de rand van de hoekbak en leg het vlak tegen de achterste wand WK ('op WK').",
+    "tekens": "Oranje pijl: vouwen, richting naar de wand. Streep-punt-lijn: vouw langs de rand van WL. 'op WK': dit stuk komt op wand WK. Grijze streepjes: stand voor het vouwen of doorzichtige delen. Oog: doorzichtig. Bruine strook: linnen. Kubus: V rechts.",
+    "onduidelijk": "WK staat ook op de voorste wand; er zijn dus twee wanden WK. Er staat geen lijmteken. Of WL de bodem is of een wand die op tafel ligt, is moeilijk te zien."
+   },
+   {
+    "beeld": "beeld-069.png",
+    "doen": "Ik laat het gevouwen binnenpapier P10 als een koker in de middenbak zakken, met de stukken 'op B' en 'op C' tegen die wanden.",
+    "tekens": "Oranje contour en pijl omlaag: P10 naar beneden. 'op B', 'op C': waar elk stuk komt. Schaal 1:6: eigen schaal. SV, SD, SZ: zijbakken; B, C: middenbak. Gestippeld: papier met kartonkleur.",
+    "onduidelijk": "Dat het papier taps is, komt waarschijnlijk van het naar binnen duwen, maar staat er niet. De oranje haakjes bovenaan en bij de hoeken (plakranden?) zijn niet uitgelegd. Er staan geen lijm en geen maat."
+   },
+   {
+    "beeld": "beeld-071.png",
+    "doen": "Ik doe lijm op de vier omgevouwen flapjes van schot SK en laat het schot van boven in de bak zakken, op tussenbodem T, 56,1 mm van de linkerwand. De flapjes komen tegen RV en RA.",
+    "tekens": "Kwast en groene arcering: lijm op de flapjes. Oranje contour en pijl omlaag: SK plaatsen. Oranje streepjes: de plaats en de weg. 56,1: afstand tot de linkerwand RZ. Oog: wand RV doorzichtig, afgesneden bovenkant. T tussenbodem, A bodem.",
+    "onduidelijk": "Van welk punt van het schot ik 56,1 meet (midden of zijkant) staat er niet. Of er ook lijm onder het schot moet, zie ik niet. Zwarte streepjes voor de weggelaten wand, niet grijs zoals in de legenda."
+   },
+   {
+    "beeld": "beeld-073.png",
+    "doen": "Ik leg het papier P10, P11 van boven op het driehoekige vlak DD van de kast. Dat doe ik twee keer, voor beide deuren of kanten.",
+    "tekens": "Oranje contour en pijl omlaag: het papier neerleggen. x 2: twee gelijke stukken. Grijze streepjeslijn: rand van DD onder het papier; het papier steekt aan die kant uit. P bovenvlak, DZ, R wanden. Bruin: linnen op de hoeken. Kubus: V rechts.",
+    "onduidelijk": "Het papier steekt over de schuine kant uit, maar er is geen maat en geen uitleg of dat later wordt omgevouwen. Geen lijm getekend. Waar de tweede komt, is niet te zien (onderkant of de andere deur?)."
+   },
+   {
+    "beeld": "beeld-075.png",
+    "doen": "Ik wrijf het bovenste stuk papier P3, P4 vast tegen de binnenkant van wand D, vlak onder de rand. Dat doe ik twee keer, ook bij de andere D.",
+    "tekens": "Zigzagpijl en golfpijlen: wrijven met het vouwbeen. Oranje contour: de strook papier over de rand. x 2: twee keer. Oog: wand D is doorzichtig getekend. D en E: wanden. Kubus: V rechts.",
+    "onduidelijk": "Door de doorzichtige wand D zie ik niet of het papier op de binnenkant of de buitenkant zit. De breedte van de strook staat er niet. Er is geen lijm aangegeven."
+   },
+   {
+    "beeld": "beeld-077.png",
+    "doen": "Ik zet het deksel (G, H) recht naar beneden op plaat K3 met lijm: 3 mm van de voorrand en 2 mm van de zijrand. De bak met T staat al vast.",
+    "tekens": "Oranje contour en pijl omlaag: deksel G, H neerzetten. Oranje streepjes en groene arcering: plaats en lijm. Loep 20:1: 3 mm van de streeplijn tot de rand van K3. 2 mm bij H tot de zijrand. RA, RV, RZ, T: de bak. Kubus alleen B: voor ligt achter.",
+    "onduidelijk": "Waar de 2 mm bij H precies loopt, is slecht te zien: tot de zijrand of tot de voeg. Of de lijm alleen langs de rand of ook in het midden komt, is niet zeker. Er staat geen kwast."
+   },
+   {
+    "beeld": "beeld-079.png",
+    "doen": "Ik wrijf het binnenpapier P1 in de vier voegen rond het middenpaneel P2 aan, heen en weer langs de vouwen, met het vouwbeen. Daarna 10 minuten drogen onder gewicht.",
+    "tekens": "Acht oranje zigzagpijlen: wrijven langs de voegen, twee per voeg. Golfpijlen: vouwbeen. Klok: 10 min. P1, P2, P3: panelen, F1, F2: zijflappen. Oranje lijntje bij P1: het papier.",
+    "onduidelijk": "P1 staat twee keer: voor het paneel en voor het papier. Er zijn per voeg twee pijlen; of dat twee vouwen zijn, zie ik niet. Kleine zwarte haakjes op P3 (pennen?) zijn niet benoemd."
+   },
+   {
+    "beeld": "beeld-081.png",
+    "doen": "Ik lijm twee lipjes met een pen op de rand van plaat P3: 25 mm van het lipje ligt vast op het karton en 25 mm steekt uit met de pen eraan.",
+    "tekens": "Kwast en groene arcering: lijm. Oranje contour en pijlen omlaag: lipje en pen neerleggen. Loep 3:1: 25 en 25 mm. P1, P2, P3, F1, F2: panelen van de omslag.",
+    "onduidelijk": "De afstand van de lipjes tot de hoeken ontbreekt. Tot waar de twee maten 25 lopen (rand of pen), is lastig te zien. F1 wordt deels bedekt door de loep. Of lipje en pen al in elkaar zitten, staat er niet."
+   },
+   {
+    "beeld": "beeld-083.png",
+    "doen": "Ik wrijf het binnenpapier P2 vast op bodem A van de bak met het vouwbeen, tot in de lijn langs de achterwand B.",
+    "tekens": "Zigzagpijl en golfpijlen: aandrukken en wrijven. Oranje lijn: de vouw- of papierrand langs B. Oog: voorwand B en zijwand C afgesneden en delen doorzichtig. A bodem, B en C wanden, P2 papier.",
+    "onduidelijk": "De flappen van het papier staan schuin omhoog en steken door de wanden heen; dat begrijp ik niet. Rechts steekt een puntje papier buiten de doos. Wat ik met de flappen doe, staat er niet."
+   },
+   {
+    "beeld": "beeld-085.png",
+    "doen": "Ik vouw het korte uiteinde van papier P1, 15 mm breed, om de hoek en leg het op de volgende wand B van de achthoek.",
+    "tekens": "Streep-punt-lijn: vouw. 15 mm: breedte van het uiteinde. Oranje pijl: vouwrichting naar wand B. Grijze streepjes: de flap voor het vouwen. 'op B': dit stuk komt op wand B. Zigzaglijn: het vel loopt door. Oog: doorzichtig.",
+    "onduidelijk": "Alle wanden heten B; ik zie niet welke wand 'op B' bedoelt. Er staat geen lijm bij. De pijl is klein en loopt over het vlak, niet over de vouw."
+   },
+   {
+    "beeld": "beeld-087.png",
+    "doen": "Ik steek twee gevouwen bandjes van buiten door de sleufjes in de rand van wand WL: het ene boven, het andere onder. Het lusje is of blijft 4 mm.",
+    "tekens": "Oranje contour 'band': het bandje dat ik beweeg. Pijlen: naar de wand toe. Oranje streepjes: de sleufjes. Loep 3:1: 4 mm bij het lusje. WK, WL wanden, DD boven, bruin linnen. Kubus: V rechts.",
+    "onduidelijk": "Wat 4 mm precies meet: hoe ver het lusje uitsteekt, of de dikte van het lusje? Of het band aan de binnenkant wordt vastgelijmd, staat er niet. De pijlen staan los van de bandjes."
+   },
+   {
+    "beeld": "beeld-089.png",
+    "doen": "Ik snijd in voorwand LV van de lade een sleuf van 7 mm lang, op 79 mm van de linkerkant en 20 mm van de onderrand. Dat doe ik voor 3 laden.",
+    "tekens": "Mes: snijden. x 3: drie laden. Oranje contour: LV. 79 vanaf links. Loep 4:1: 20 en 7 mm, oranje streepjes is de snijlijn. Streep-punt-lijn: midden van de sleuf.",
+    "onduidelijk": "De breedte van de sleuf en of ik helemaal door de wand snijd. De sleuf is in het hoofdbeeld bijna niet te zien."
+   },
+   {
+    "beeld": "beeld-091.png",
+    "doen": "Ik leg het binnenpapier (P1) in een keer recht naar beneden op de binnenkant van de omslag, met rondom 2 mm van de rand vrij.",
+    "tekens": "Oranje contour en pijl omlaag: het vel neerleggen. Loep 20:1: 2 mm van beide randen bij de hoek; oranje streepjes: de hoek van het papier. P1, P3, F1, F2: panelen. Gestippeld: papier met kartonkleur. Grijze streepjes: voegen onder het papier.",
+    "onduidelijk": "De code P1 staat twee keer (paneel en papier) en P2 staat naast het vel. Er is geen lijmteken. De oranje streeplijn in de loep is alleen een verticale lijn, geen hoek; daardoor is 2 en 2 lastig te plaatsen."
+   },
+   {
+    "beeld": "beeld-093.png",
+    "doen": "Ik leg de linnen strook P5 (en daarna P6) recht naar beneden over de voeg E tussen P2 en F1; daarna hetzelfde bij F2.",
+    "tekens": "Oranje contour en pijl omlaag: strook neerleggen. x 2: twee stroken P5 en P6. Loep 2:1: de strook over de voeg. S1, S2: voegen tussen P1, P2 en P3, al met linnen. E: voegen bij F1 en F2.",
+    "onduidelijk": "In de loep staat geen maat, dus hoeveel de strook aan elke kant overlapt, weet ik niet. Er is geen lijm. P1, P2, P3 zijn platen en P5, P6 linnen: verwarrend. E en S staan niet in de legenda."
+   },
+   {
+    "beeld": "beeld-095.png",
+    "doen": "Ik leg het binnenpapier P1 recht naar beneden op de omslag (P1, P2, P3, F1, F2), met 2 mm vrij langs de randen.",
+    "tekens": "Oranje contour en pijl omlaag: het vel neerleggen. Loep 20:1: 2 mm van beide randen bij de hoek; oranje streepjes: plaats van de papierhoek. Grijze streepjes: voegen onder het papier. Zwarte haakjes op P3: waarschijnlijk de pennen.",
+    "onduidelijk": "P1 staat twee keer: op een paneel en voor het papier. De loep toont maar een verticale streeplijn, geen hoek. Er is geen lijm aangegeven."
+   },
+   {
+    "beeld": "beeld-097.png",
+    "doen": "Ik doe lijm op de twee plaatsen op klep K4 en leg daar de tweede magneten, recht tegenover de magneten in wand B2, met de stip onder. Daarna 10 minuten drogen onder gewicht.",
+    "tekens": "Kwast en groene arcering: lijm. Oranje contour en pijlen omlaag: magneten neerleggen. Loep 3:1: magneet met 'stip' (gestreept, dus aan de onderkant). Klok: 10 min. Blauwgrijs vlak in B2: de eerste magneet. K4: klep.",
+    "onduidelijk": "Wat de stip betekent (waarschijnlijk een merk voor de pool) staat niet in de legenda; ik denk dat hij onder zit omdat hij gestreept is. Of de magneet in een inkeping gaat, is niet te zien."
+   },
+   {
+    "beeld": "beeld-099.png",
+    "doen": "Ik doe lijm op de vier flapjes van schot SK en laat het van boven in de bak zakken op bodem A, 39,6 mm van de rechterwand C. De flapjes komen tegen de wanden B.",
+    "tekens": "Kwast en groene arcering: lijm op de flapjes. Oranje contour en pijl omlaag: SK plaatsen. Oranje streepjes: plaats en weg. 39,6: afstand tot de rechterwand C. Oog: voorwand B doorzichtig, afgesneden.",
+    "onduidelijk": "Meet ik 39,6 tot de zijkant of het midden van het schot, en vanaf de binnen- of buitenkant van C? Of er lijm onder het schot moet, staat er niet."
+   },
+   {
+    "beeld": "beeld-101.png",
+    "doen": "Ik wrijf het binnenpapier P6 in de vier voegen tussen K0, K1, K2, K3 en K4 aan met het vouwbeen, en laat het 10 minuten drogen onder gewicht.",
+    "tekens": "Vier zigzagpijlen: wrijven langs elke voeg. Golfpijlen: vouwbeen. Klok: 10 min. Grijze streepjes met oranje eind: de voegen. K0 tot K4: platen onder het papier. Kubus alleen B: voor ligt achter.",
+    "onduidelijk": "De twee kleine delen met pen voor K4 hebben geen code. De rest is duidelijk."
+   },
+   {
+    "beeld": "beeld-103.png",
+    "doen": "Ik zet de papieren strook tegen de buitenkant van de achterwand RA van de bak ('op RA'), met een rand die boven uitsteekt en een stukje om de hoek.",
+    "tekens": "Oranje pijl: de strook naar de wand. 'op RA': waar het komt. Zigzaglijn: het vel loopt door. Oog en grijze streepjes: doorzichtig getekende wanden. Inkepingen bij de hoeken. RV voorwand, RZ zijwand, A bodem.",
+    "onduidelijk": "Er is geen lijm en geen maat voor hoeveel de strook uitsteekt. Er is geen oranje contour om de strook. De doorzichtige rechterwand maakt het moeilijk. Klein rood stipje rechtsonder is niet uitgelegd."
+   },
+   {
+    "beeld": "beeld-105.png",
+    "doen": "Ik doe lijm op een strook van 10 mm langs de rand van wand DZ L van de linkerdeur en zet daar de gevouwen linnen strook tegen; de andere 10 mm komt tegen wand Z L van de kast.",
+    "tekens": "Kwast en groene arcering: lijm. Oranje contour en pijl: de strook naar DZ L. Loep 6:1: 10 mm op de deur, 10 mm op de kast. L en R: links en rechts. DV, DZ, DD: delen van de deur; P, Z: delen van de kast. Kubus: V rechts.",
+    "onduidelijk": "Of er ook lijm op Z L moet, is niet te zien. Ook rechts (DZ R, Z R) heeft zo'n strook nodig, maar er staat geen x 2. De code van de strook ontbreekt."
+   },
+   {
+    "beeld": "beeld-107.png",
+    "doen": "Ik snijd de vier hoeken van het linnen P7 schuin af, op 3,5 mm van de hoeken van de platen K0 en K4.",
+    "tekens": "Mes: snijden. Oranje contour: P7, met schuine hoeken. Loep 20:1: 3,5 mm tussen de kartonhoek en de snede. K0 tot K4: kartonplaten. Kubus alleen B: voor ligt achter.",
+    "onduidelijk": "De snijlijn is een doorgetrokken contour en niet gestreept zoals in de legenda. De grijze streepjes in de loep zijn niet uitgelegd."
+   },
+   {
+    "beeld": "beeld-109.png",
+    "doen": "Ik vouw de papieren strook verder om de achthoek en leg het volgende stuk tegen wand B1 ('op B1'), om de hoek met de vouwlijn.",
+    "tekens": "Streep-punt-lijn: vouw op de hoek. Oranje pijl: vouwrichting naar de wand. 'op B1': waar het stuk komt. Grijze streepjes: stand voor het vouwen. Zigzaglijn: het vel loopt door. Oog: doorzichtig.",
+    "onduidelijk": "De andere wanden heten alleen B; B1 komt maar een keer voor. Geen lijm- of wrijfteken. De pijl is erg klein en ligt niet over de vouwlijn."
+   },
+   {
+    "beeld": "beeld-111.png",
+    "doen": "Ik vouw de papieren strook om de achterhoek en leg hem tegen de linker zijwand RZ ('op RZ').",
+    "tekens": "Streep-punt-lijn: vouw op de hoek tussen RA en RZ. Oranje pijl: vouwrichting. 'op RZ': plaats van het stuk. Grijze streepjes: stand voor het vouwen en doorzichtige wanden. Zigzaglijn: loopt door. Oog: doorzichtig.",
+    "onduidelijk": "De voorwand is heel licht getekend, zodat ik eerst dacht dat hij ontbreekt. De opening onder RV is door de streepjes moeilijk te lezen. Geen lijm aangegeven."
+   },
+   {
+    "beeld": "beeld-113.png",
+    "doen": "Ik vouw papier P1 aan de voor- en achterkant omhoog tegen de lange wanden B. Het achterste stuk steekt hoog uit; dat duw ik door naar de doos toe.",
+    "tekens": "Pijlen: vouwen omhoog; gestreepte pijl gaat achter het vel langs. Rechte pijl boven: verplaatsen naar de doos toe. Streep-punt-lijn: vouwen langs de bodem. Grijze streepjes: stand voor het vouwen. MK: karton in de klep. A bodem, B, C wanden. Oog: doorzichtig.",
+    "onduidelijk": "Wat de rechte pijl boven bij de klep precies vraagt, weet ik niet: de klep doorschuiven of het papier tegen de wand drukken? De volgorde is vrij, want er staan geen nummers. De bruine strook naast MK heeft geen eigen code. Geen lijmteken."
+   },
+   {
+    "beeld": "beeld-115.png",
+    "doen": "Ik lijm twee lipjes met een pen op de rand van plaat K4: 25 mm van het lipje ligt vast op het karton, 24,5 mm steekt uit met de pen.",
+    "tekens": "Kwast en groene arcering: lijm. Oranje contour en pijlen omlaag: lipjes neerleggen. Loep 2:1: 25 en 24,5 mm. K0 tot K4: platen met linnen. Kubus alleen B: voor ligt achter.",
+    "onduidelijk": "De afstand van de lipjes tot de hoeken of zijkanten ontbreekt. Waar de maten precies beginnen en eindigen, is moeilijk te zien. Of lipje en pen al een geheel zijn, staat er niet."
+   },
+   {
+    "beeld": "beeld-117.png",
+    "doen": "Ik vouw papier P1 omhoog om de rand van WL en leg het tegen de achterste wand WK ('op WK').",
+    "tekens": "Streep-punt-lijn: vouw langs WL. Oranje pijl: vouwrichting. 'op WK': plaats van het stuk. Grijze streepjes: stand voor het vouwen en doorzichtige delen. Oog: doorzichtig. DD: driehoekige delen. Bruine strook: linnen. Kubus: V rechts.",
+    "onduidelijk": "WK staat ook op de voorste wand. De diagonale grijze lijnen (rand van DD) zijn verwarrend. Er staat geen lijmteken."
+   },
+   {
+    "beeld": "vel-1.png",
+    "doen": "Ik teken op grijsbord van A5 (148 x 210 mm) de delen KU2 (119,5 x 114,5) en KA1 (115,5 x 55,5) af, gemeten vanaf de linker- en bovenrand, meet na en snijd ze uit. In KU2 snijd ik een halve cirkel met straal 25 uit de onderrand, 34,75 mm van de zijkanten.",
+    "tekens": "Blauwe lijn: snijlijn. Grijs vlak: karton. Dikke zwarte lijn: rand van het vel. Getallen langs boven en links: afstand vanaf de linkerrand en bovenrand (115,5; 119,5; 114,5; 116,5; 172). Controleblok: maten en beginpunt x en y van elk deel. Rest 148 x 38 blijft bruikbaar. Schaal 1:1,4. Vel 2 van 7.",
+    "onduidelijk": "34,75 staat maar aan een kant; ik neem aan dat het links gelijk is. Waarom er 2 mm tussen KU2 en KA1 zit (114,5 en 116,5), staat er niet. Het middelpunt van de cirkel is niet gemerkt. De dikte van het karton staat er niet."
+   },
+   {
+    "beeld": "nodig-1.png",
+    "doen": "Ik leg klaar: linnen stroken P31 en P32 (buiten, 22 x 134 mm) en P33 en P34 (binnen, 20 x 134 mm), lijm en kwast, vouwbeen en gewicht. Ik denk dat dit is om de deuren links en rechts (DZ L en DZ R) met linnen scharnieren aan de kast (Z L en Z R) vast te maken.",
+    "tekens": "Bruin rondje: kleur linnen. DZ L-Z L en DZ R-Z R: welke delen de strook verbindt, L links, R rechts. Buiten en binnen: de kant van de strook. 22 x 134 en 20 x 134: maat in mm. Klok met gewicht: 10 minuten drogen onder gewicht.",
+    "onduidelijk": "DZ en Z staan niet uitgeschreven. Of 134 de hoogte is, leid ik af. Hoe ik een gewicht op een staande hoek zet, staat er niet."
+   },
+   {
+    "beeld": "nodig-3.png",
+    "doen": "Ik leg klaar: linnen strook P8 (123 x 222 mm), lijm en kwast, vouwbeen en gewicht. Ik denk dat dit is om de platen K1, K2 en K3 van de omslag met een strook aan elkaar te plakken over de rug.",
+    "tekens": "Bruin rondje: kleur linnen. K1-K2-K3: de delen die de strook verbindt. 123 x 222: maat in mm. Klok met gewicht: 10 minuten drogen onder gewicht.",
+    "onduidelijk": "Of de strook aan de binnenkant of buitenkant komt, staat er niet. Welke maat langs de rug loopt, staat er niet. Een strook van 123 breed is erg breed voor een scharnier."
+   },
+   {
+    "beeld": "nodig-5.png",
+    "doen": "Ik leg klaar: lijm en kwast, en gewicht. Het werk is iets lijmen dat 24 uur onder gewicht moet drogen; intussen ga ik verder met de kap. Wat ik lijm, zie ik niet.",
+    "tekens": "Klok met gewicht: drogen, 24 uur. 'ga intussen verder met: Kap': een ander onderdeel dat ik in de wachttijd maak.",
+    "onduidelijk": "Er staan geen delen of papier in de lijst, dus ik zou niet weten welk werk dit is; misschien een bak op de omslag lijmen. Waar 'Kap' staat (welke stap of pagina), staat er niet bij."
+   }
+  ]
+ },
+ {
+  "deel": 2,
+  "antwoorden": [
+   {
+    "beeld": "beeld-002.png",
+    "doen": "Ik smeer lijm op de binnenwanden van de rechter helft van het kabinet, bovenaan onder deksel DD, en schuif bak 5 daar schuin naar achteren in, boven bak 1 en bak 3. Bak 5 komt op 127 mm hoogte.",
+    "tekens": "Kwast: lijm aanbrengen. Groene arcering bovenin: lijm op de wanden. Dikke oranje contour: bak 5 beweeg ik nu. Oranje pijl: verplaatsen. Dunne oranje streepjes: waar de bak komt. 127: hoogte in mm. Codes A, B, C: bodem en wanden van de bak; DD: deksels. Kubus: V links, B boven.",
+    "onduidelijk": "Het is niet goed te zien van waar tot waar de 127 loopt (onderkant kast tot onderkant bak 5?). De tekening is klein; bak 2 en bak 4 zijn slecht te zien en hun lijntjes lopen door bak 5 heen. De lijm zelf zie ik maar voor een klein deel."
+   },
+   {
+    "beeld": "beeld-004.png",
+    "doen": "Ik draai het hele met linnen beklede plat (P1, P2, P3, F1, F2) 180° om, zodat de kale kartonkant onder komt.",
+    "tekens": "Cirkelpijl rechtsboven: werkstuk omdraaien. Oranje boog met 180°: omdraaien, van links naar voren. Oranje contour om het geheel: dit beweeg ik. Kubus: V en B, de stand voor het omdraaien. Weefsel: linnen; grijs: karton.",
+    "onduidelijk": "Om welke as ik draai is lastig te zien: de boog loopt van de linkerhoek naar de voorste hoek; ik denk dat P1 en P3 van plaats wisselen, maar zeker is dat niet. De dikke oranje lijn tussen P2 en P3 is onderbroken en verwarrend."
+   },
+   {
+    "beeld": "beeld-006.png",
+    "doen": "Ik schuif de twee kappen (KU, KC, KA) van links en van rechts over de doos naar elkaar toe, tot zij in het midden tegen elkaar komen. De doos is dan dicht en door het ronde gat blijft MK zichtbaar.",
+    "tekens": "Twee oranje pijlen: verplaatsen, volgorde vrij (geen nummers). Dikke contour: beide kappen beweeg ik. Rondje met MK: uitsparing waardoor je de klep ziet. Kubus: V voor, B boven.",
+    "onduidelijk": "Of dit een pasproef is of het einde (er staat geen vinkje). De kappen zijn al dicht getekend, dus de pijlen tonen een beweging die al gedaan is. Of de rand van het rondje ook iets vraagt, staat er niet."
+   },
+   {
+    "beeld": "beeld-008.png",
+    "doen": "Ik lijm de uiteinden van de twee bandjes bij K0 aan de binnenkant vast: het ene eind op de linnen omslag, het andere op het karton van K0. Daarna wrijf ik ze aan met het vouwbeen.",
+    "tekens": "Kwast: lijm. Zigzaglijntjes: aanwrijven met het vouwbeen. Oranje contouren: de uiteinden van de band. Groene streepjes: lijm op een rand die je niet ziet. Loep 3:1: detail vergroot. K0 tot K4: kartonnen platen. Kubus: alleen B, dus voorkant is niet zichtbaar.",
+    "onduidelijk": "Eén uiteinde heeft groene streepjes en het andere niet; ik weet niet of beide lijm krijgen. Naar welke kant ik de uiteinden plat leg, staat er niet. Er staat geen aandrukpijl op de plek zelf."
+   },
+   {
+    "beeld": "beeld-010.png",
+    "doen": "Ik schuif de linker kap (KU, KC, KB) met de open kant over het linkereinde van de doos, over BP en B, in de richting van het midden. De ronde uitsparing komt boven klep MK.",
+    "tekens": "Oranje contour: linker kap beweeg ik nu. Oranje pijl: verplaatsen naar rechts. Dunne oranje streepjes: de baan en plaats van de kap. Codes: BP vaste bovenplaten, MK middenklep, B en C wanden, KA/KB/KC/KU kapdelen. Kubus: V en B.",
+    "onduidelijk": "KB en C zijn niet in de legenda uitgelegd; KB lijkt de onderkant van de kap. Of ik de rechter kap ook nu al doe, staat er niet; alleen de linker heeft een pijl."
+   },
+   {
+    "beeld": "beeld-012.png",
+    "doen": "Ik leg de linnen strook P4 over de naad S2, tussen P2 en P3, op de binnenkant van het plat.",
+    "tekens": "Oranje contour: strook P4 beweeg ik. Pijl omlaag: verplaatsen naar beneden. P1, P2, P3: platen; S1, S2: smalle delen of naden. Weefsel: linnen. Kubus: V en B.",
+    "onduidelijk": "Er is geen lijm of kwast te zien, dus ik weet niet of de strook al gelijmd is. Er staan geen maten voor de plaats. De pijlpunt eindigt op P3 in plaats van op S2. P4 lijkt een plaatcode, maar is linnen."
+   },
+   {
+    "beeld": "beeld-014.png",
+    "doen": "Ik smeer lijm op een baan van 10 mm langs de rand van wand R en zet daar de gevouwen linnen strook op de hoek tussen R en DZ L. Eén been van 10 mm komt op R, het andere van 10 mm op DZ L.",
+    "tekens": "Kwast en groene arcering: lijm. Oranje contour: strook beweeg ik. Pijl: verplaatsen naar R. Loep 6:1 met 10 en 10: breedte van beide benen in mm. DD, P, R, DZ L: delen; L is links. Kubus: alleen B, voorkant is achter.",
+    "onduidelijk": "Ik zie alleen lijm op R; of DZ L ook nu lijm krijgt, zie ik niet. In de loep loopt de tweede 10 tot de rand van de strook en is het verschil tussen hoek en strook klein."
+   },
+   {
+    "beeld": "beeld-016.png",
+    "doen": "Ik wrijf de vier smalle hoekflappen van voering P2 in de hoeken tegen de wanden aan met het vouwbeen. De grote flappen \"op C\" liggen nog plat op bodem A.",
+    "tekens": "Oog: delen zijn doorzichtig of afgesneden. Zigzaglijntjes en oranje zigzagpijlen: aandrukken, wrijven. Oranje contour: de hoekflappen. \"op C\": dit stuk komt later op wand C. Donkere bovenkant vooraan: afgesneden wand. Kubus: V en B.",
+    "onduidelijk": "De twee voorste flappen zitten tegen een afgesneden wand B en lijken in de lucht te staan. Of de flappen op de wanden B komen, moet ik afleiden."
+   },
+   {
+    "beeld": "beeld-018.png",
+    "doen": "Ik zet de tussenwanden P in de kast en houd met de kartonnen mal 42 mm afstand tot de zijkant. Dan laat ik het 10 minuten onder gewicht drogen.",
+    "tekens": "Oranje contour: de twee platen P die ik nu plaats. mal: hulpstuk voor de afstand. Loep 2:1 met 42: afstand in mm. Klok met gewicht, 10 min: drogen. Oog: doorzichtig getekend. DV, DD, DZ, Z, R: andere delen. Kubus: alleen B.",
+    "onduidelijk": "Er staan twee woorden \"mal\": of het twee mallen zijn en waar de tweede staat, zie ik niet goed. Er is geen lijm getekend. Een pijl ontbreekt. Van welk vlak de 42 precies gemeten wordt, is niet zeker: de buitenste rand of de wand P. De code P staat bij vier delen."
+   },
+   {
+    "beeld": "beeld-020.png",
+    "doen": "Ik steek de twee bandjes van boven door de gleufjes in de linnen kant, bij de rug tussen P2 en P1. Ik laat de lus 4 mm boven het linnen staan.",
+    "tekens": "Pijlen omlaag: verplaatsen, de band erin. Oranje contour: band. Oranje streepjes in de loep: de gleuven. Loep 5:1 met 4: hoogte van de lus in mm. P1, P2, P3, F1, F2: delen. Kubus zonder B: het werk ligt omgedraaid, B is onder.",
+    "onduidelijk": "Of 4 mm de ruimte onder de lus is of de hoogte tijdens het insteken, is niet zeker. Er staat niet waarvoor de lus is of hoe ik de 4 mm maat houd."
+   },
+   {
+    "beeld": "beeld-022.png",
+    "doen": "Ik steek het linnen lusje van buiten in de snede in voorwand LV. Dat doe ik bij 4 gelijke laden.",
+    "tekens": "Oranje contour: lusje. Pijl: verplaatsen, naar de wand toe. Oranje streepjes: de snede waar het in gaat. Loep 2:1: detail. x 4: herhaal voor vier gelijke delen. LV, LZ, LB: voor-, zijwand en bodem. Kubus: V en B.",
+    "onduidelijk": "Hoe ver het lusje naar binnen moet en hoeveel buiten blijft, staat er niet. Er zijn geen maten."
+   },
+   {
+    "beeld": "beeld-024.png",
+    "doen": "Ik smeer de hele achterkant van de driehoekige papieren P15 en P16 in met lijm. Zij zijn voor de twee driehoeken MD die ernaast liggen; ik doe het twee keer.",
+    "tekens": "Kwast en groene arcering: lijm over het hele vlak. Oranje contour: papier bewerk ik nu. Streepjeslijn: de vouw- of plaatslijn van de omslag. x 2: herhalen. Schaal 1:4,5: eigen schaal van dit beeld. MD: driehoekig karton. Kubus: V en B.",
+    "onduidelijk": "De dunne grijze streepjes op het papier staan niet in de legenda; ik neem aan dat het de omtrek van het karton is. MD lijkt uit lagen te bestaan; ik weet niet of dat twee of drie delen zijn. Het papier heeft geen omslag aan de lange zijde; waarom, staat er niet."
+   },
+   {
+    "beeld": "beeld-026.png",
+    "doen": "Ik leg het voeringpapier P1 van boven op het hele plat (platen P1, P2 en P3), zo dat het aan alle kanten 2 mm binnen de rand blijft.",
+    "tekens": "Oranje contour: papier P1 beweeg ik. Pijl omlaag: verplaatsen. Loep 20:1 met 2 en 2: 2 mm vanaf beide randen. Oranje streepje: waar de hoek van het papier komt. Gestippeld: papier. Grijze streepjes: de ruggen eronder. Kubus: V en B.",
+    "onduidelijk": "P1 staat er twee keer: voor een plaat en voor het papier. Lijm is niet getekend. In de loep staat maar één streepje in plaats van een hoek, dus de plaats van de rand is moeilijk te zien. De bandjes aan P3 zijn niet benoemd."
+   },
+   {
+    "beeld": "beeld-028.png",
+    "doen": "Ik wrijf de linnen strook aan in de binnenhoek tussen bodem SZ L en wand C L met het vouwbeen, half op SZ L en half op C L.",
+    "tekens": "Oranje contour: strook. Oranje zigzagpijl en zigzaglijntjes: aandrukken, wrijven. SV, SD, SZ, C, B: delen; L en R: links en rechts. Lage donkere rand vooraan bij SV: afgesneden wand. Kubus: V rechts, B boven.",
+    "onduidelijk": "Of ik dit aan de rechterkant bij SZ R ook moet doen, staat er niet (geen x 2). Er is geen maat."
+   },
+   {
+    "beeld": "beeld-030.png",
+    "doen": "Ik smeer lijm op de wanden WL en WK van de linker helft en laat bak 2 er van boven in zakken, tot de onderkant op 63 mm hoogte zit.",
+    "tekens": "Kwast: lijm. Groene streepjes: lijm op een rand of vlak dat je niet ziet. Oranje contour en pijl omlaag: bak 2 naar beneden plaatsen. 63: hoogte in mm. bak 1 zit al rechts. Kubus: V en B, gedraaid.",
+    "onduidelijk": "De bak staat al op de lijmplek of er vlak boven; hoe ver hij nog zakt, is niet zeker. Of de 63 vanaf de onderrand van de wand geldt, neem ik aan. Hoe de bak op hoogte blijft tijdens het drogen, staat er niet."
+   },
+   {
+    "beeld": "beeld-032.png",
+    "doen": "Ik wrijf het bodemdeel van de voering (P12 tot en met P16) vlak op bodem A met het vouwbeen, tot in de hoeken. Dit doe ik bij vijf bakken.",
+    "tekens": "Oranje zigzagpijl en zigzaglijntjes: aandrukken, wrijven. Oog: voorste wanden zijn doorzichtig of weggelaten. x 5: herhalen. \"op B\", \"op C\": flappen die later op die wanden komen. Oranje lijn: rand van het papier. Kubus: V en B.",
+    "onduidelijk": "De flappen liggen naar binnen over de bodem; met alle lijnen door elkaar is dat lastig te zien. Bij de achterste flappen staat geen woord, en bij de hoek achter staat een klein haakje dat ik niet herken."
+   },
+   {
+    "beeld": "beeld-034.png",
+    "doen": "Ik smeer lijm onder in de rechter helft van de kast, op bodem DD en onderaan op wanden WL en WK, en schuif bak 1 erin.",
+    "tekens": "Kwast en groene arcering: lijm. Oranje contour: bak 1. Pijl: verplaatsen naar de hoek. Oranje streepjes: baan van de bak. bak 2 tot bak 5 staan klaar. A, B, C: bakdelen. Kubus: V en B.",
+    "onduidelijk": "De tekening is klein. De zwarte haakjes aan de zijkant van WK en WL zijn niet benoemd (sluiting of band?). DD staat er drie keer: twee keer boven en één keer onder."
+   },
+   {
+    "beeld": "beeld-036.png",
+    "doen": "Ik laat het voeringpapier P5 met de flappen omhoog in de bak met wanden H en G zakken, op bodem K3. De flappen komen op H en G.",
+    "tekens": "Oranje contour en pijl omlaag: P5 verplaatsen. \"op H\", \"op G\": op die wand komt het stuk. Schaal 1:9: eigen schaal. RZ, RA, RV, T, A, K1: delen van de andere bak. Kubus: alleen V, dus B is onder.",
+    "onduidelijk": "Of er lijm op P5 zit, is niet te zien. De kubus toont geen B, terwijl het werk gewoon open naar boven lijkt te staan; dat verwart mij. De bak heeft aan één kant geen wand; welke rand van P5 daar komt, moet ik afleiden."
+   },
+   {
+    "beeld": "beeld-038.png",
+    "doen": "Ik laat de voering (P12 tot en met P16) met de randen omhoog recht in de bak zakken, op bodem A en tegen wanden B en C. Dit doe ik vijf keer, één papier per bak.",
+    "tekens": "Oranje contour en pijl omlaag: papier verplaatsen. x 5: herhalen. Schaal 1:3: eigen schaal. A, B, C: bodem en wanden. Gestippeld: papier. Kubus: V en B.",
+    "onduidelijk": "Of het papier al lijm heeft, is niet te zien. De kleine omgevouwen hoekjes zijn nauwelijks te lezen. De codes C en B staan op het zwevende papier en lijken daardoor bij het papier te horen."
+   },
+   {
+    "beeld": "beeld-040.png",
+    "doen": "Ik wrijf papier P5 aan de binnenkant op de korte wand E, met het vouwbeen op en neer. Daarna hetzelfde met P6 op de andere korte wand.",
+    "tekens": "Oranje contour: papier P5/P6. Zigzagpijl en zigzaglijntjes: aandrukken, wrijven. Oog en grijze streepjes: voorste wand doorzichtig. x 2: twee gelijke delen. D, E: wanden. Kubus: V rechts, B boven.",
+    "onduidelijk": "De wand waarop het papier zit, heeft hier geen code; ik leid E af. Of het papier binnen of buiten op de wand zit, is lastig te zien. De punt linksboven is waarschijnlijk de omslag over de rand, maar die is niet benoemd."
+   },
+   {
+    "beeld": "beeld-042.png",
+    "doen": "Ik draai het hele lange plat (K0 tot en met K4) 180° om, om de lange kant, zodat de buitenkant van linnen boven komt.",
+    "tekens": "Cirkelpijl: werkstuk omdraaien. Boog met 180°: omdraaien, van achter naar voren. Oranje contour en dikke lijn voor: het geheel, met de rand waarover ik draai. K0 tot K4: platen. Kubus: alleen B.",
+    "onduidelijk": "Dat de dikke voorrand de draai-as is, neem ik aan; in deze legenda's geldt de dikke rand voor kantelen."
+   },
+   {
+    "beeld": "beeld-044.png",
+    "doen": "Ik snijd de vier hoeken van papier P7 schuin af, op 2,8 mm buiten de hoek van karton BB.",
+    "tekens": "Mes: snijden. Oranje contour: het papier bewerk ik. Loep 10:1 met 2,8: afstand in mm van de kartonhoek tot de snijlijn. Grijze streepjes: omtrek van BB, onder of op het papier. Kubus: V en B.",
+    "onduidelijk": "De snijlijn is een doorgetrokken contour en geen oranje streepjes zoals in de legenda. De papieren hoeken zijn al weg, dus je moet raden dat je die nu afsnijdt. BB is alleen als streepjeslijn te zien; ik denk dat het karton onder het papier ligt."
+   },
+   {
+    "beeld": "beeld-046.png",
+    "doen": "Ik leg plaat MK voor me op tafel, plat. Welke bewerking er dan volgt, zou ik niet weten.",
+    "tekens": "Dikke oranje contour: dit deel beweeg of bewerk ik nu. MK: code van de kartonnen plaat. Grijs vlak: tafel. Kubus: V en B.",
+    "onduidelijk": "Er is geen pijl, symbool, maat of lijm; alleen het deel zelf. In de zijkant zie ik één of twee lagen; misschien is het dubbel karton, maar dat staat nergens."
+   },
+   {
+    "beeld": "beeld-048.png",
+    "doen": "Ik vouw de uiteinden van de twee bandjes bij S1 plat uit elkaar, lijm ze vast op het linnen en wrijf ze aan met het vouwbeen.",
+    "tekens": "Kwast: lijm. Zigzaglijntjes: aanwrijven met vouwbeen. Oranje contour: uiteinden van de band. Loep 4:1: detail. P1, P2, P3, F1, F2, S1: delen. Kubus: V en B.",
+    "onduidelijk": "Er is geen groene arcering, dus waar precies de lijm komt weet ik niet. In de loep zie je niet dat de uiteinden omgevouwen zijn of naar welke kant. Een maat ontbreekt."
+   },
+   {
+    "beeld": "beeld-050.png",
+    "doen": "Ik snijd in voorwand LV een gleuf van 7 mm breed, met het midden op 39,5 mm van de zijkant en 23,5 mm boven de onderkant. Dit doe ik bij 4 laden.",
+    "tekens": "Mes: snijden. Oranje streepjes: snijlijn. 39,5, 23,5 en 7: maten in mm. Zwarte streep-puntlijn: midden. Loep 3:1. Oranje contour: wand LV bewerk ik. x 4: herhalen. Kubus: V en B.",
+    "onduidelijk": "Hoe breed de snede moet zijn (één snede of een smalle gleuf), staat er niet. De 23,5 lijkt vanaf de onderrand te lopen, maar het getal staat scheef voor de lijn. Dat 39,5 het midden is, leid ik af."
+   },
+   {
+    "beeld": "beeld-052.png",
+    "doen": "Ik steek het linnen lusje van buiten in de snede in voorwand LV. Dit doe ik bij 3 laden.",
+    "tekens": "Oranje contour en pijl: lusje verplaatsen naar de wand. Oranje streepjes: de snede. Loep 2:1. x 3: herhalen. LB, LV, LZ: bodem en wanden. Kubus: V en B.",
+    "onduidelijk": "Hoe diep het lusje erin gaat, staat er niet. De snede is in de grote tekening bijna onzichtbaar."
+   },
+   {
+    "beeld": "beeld-054.png",
+    "doen": "Ik smeer lijm op de bovenranden van de doos, links en rechts van klep MK: op wanden C en de eindstukken van wanden B. Daar komen de twee platen BP op.",
+    "tekens": "Kwast, groene lijnen en arcering: lijm op de randen. Loep 8:1: detail van de hoek. x 6: zes randstukken. Oog en grijze streepjes: de klep is doorzichtig. BP: bovenplaten. Kubus: V en B.",
+    "onduidelijk": "\"x 6\" staat bij de loep; ik lees het als zes randen met lijm, maar het kan ook zes gelijke delen betekenen. De dunne oranje streepjes op de groene randen begrijp ik niet. De klep in het midden heeft geen code."
+   },
+   {
+    "beeld": "beeld-056.png",
+    "doen": "Ik smeer lijm op strook P27 en plak die als scharnier op de binnenkant van achterwand B1 en klep MK: 10 mm op de klep en 10 mm op de wand.",
+    "tekens": "Kwast en groene arcering: lijm. Oranje contour en pijl omlaag: strook plaatsen. Loep 3:1 met 10 en 10: breedte in mm op beide delen. trekker: lipje aan de klep. A, B, C: doosdelen. Kubus: V en B.",
+    "onduidelijk": "De arcering staat op de kant die naar mij toe wijst, terwijl daar de zichtbare kant van de strook zou zijn; of de lijm op de strook of op het karton moet, weet ik niet. Welke stand de klep moet hebben, staat er niet. De lange lijn van de loep loopt over de klep en lijkt een vouw."
+   },
+   {
+    "beeld": "beeld-058.png",
+    "doen": "Ik smeer de hele achterkant van papier P10 in met lijm. Het komt daarna waarschijnlijk op plaat T, boven op de doos.",
+    "tekens": "Kwast en groene arcering: lijm op het hele vel. Oranje contour: P10 bewerk ik. Schaal 1:5: eigen schaal. T, DV, DZR, BV, BZR: doosdelen; R is rechts. Kubus: V en B.",
+    "onduidelijk": "Waar P10 komt, is niet aangegeven; dat T als enige kaal bovenvlak overblijft is een vermoeden, want DV en DZR zijn ook kaal."
+   },
+   {
+    "beeld": "beeld-060.png",
+    "doen": "Ik smeer een baan lijm van 10 mm onderaan op wand SZ R en plak daar de linnen strook op. De andere helft van de strook gaat onder de rand door.",
+    "tekens": "Kwast en groene arcering: lijm. Oranje contour en pijl: strook naar de wand brengen. Loep 4:1 met 10: hoogte van de lijmbaan in mm. SV, SD, SZ R: delen; R rechts. Kubus: V en B.",
+    "onduidelijk": "Waar de onderste helft van de strook heen gaat en of die ook lijm krijgt, zie ik niet. Of het links ook moet, staat er niet."
+   },
+   {
+    "beeld": "beeld-062.png",
+    "doen": "Ik wrijf het bodemdeel van papier P5 op bodem K3 vast met het vouwbeen, tussen wanden H en G.",
+    "tekens": "Oranje zigzagpijl en zigzaglijntjes: aandrukken, wrijven. Oog en grijze streepjes: voorste wand H doorzichtig. Oranje lijn: rand van het papier. RZ, RA, RV, T, A, K1: andere bak. Kubus: alleen V.",
+    "onduidelijk": "De flappen van P5 zijn bijna niet te zien. De kubus heeft geen B op de bovenkant, terwijl ik in de bak kijk. P5 staat op de doorzichtige wand, niet op het papier in het midden."
+   },
+   {
+    "beeld": "beeld-064.png",
+    "doen": "Ik meet en snijd bij S1 per bandje twee gleufjes van 7 mm lang, 10 mm uit elkaar, het eerste 6 mm van de rand van S1. Het midden ligt op 47,5 mm van het uiteinde; ik meet eerst na en doe het op twee plaatsen.",
+    "tekens": "Mes: snijden. Liniaal met vinkje: meet na. Oog: doorzichtig. Oranje streepjes: snijlijnen. 47,5, 6, 10 en 7: maten in mm. Zwarte streep-punt: midden. Loep 8:1. Oranje contour: S1. Kubus: V en B.",
+    "onduidelijk": "Vanaf welke rand de 6 loopt, is door de vele lijnen lastig te zien. De tweede plaats heeft alleen een dun streepje, geen maat; ik neem aan dat die gespiegeld is. S1 zit onder het linnen, dus de rand is in het echt slecht te zien."
+   },
+   {
+    "beeld": "beeld-066.png",
+    "doen": "Ik smeer de achterkant van de driehoekige papieren P10 en P11 in met lijm. Zij komen op de twee driehoeken DD.",
+    "tekens": "Kwast en groene arcering: lijm. Oranje contour: papier bewerk ik. x 2: twee papieren. Schaal 1:6: eigen schaal. DD, P, R, DZ: delen. Bruin: linnen strook op de hoeken. Kubus: V rechts, B boven.",
+    "onduidelijk": "Dat zij op DD komen, leid ik af uit de vorm en omdat DD nog kaal is. De tweede DD is niet te zien. De grijze streepjes op het papier staan niet in de legenda; ik denk dat het een omslaglijn is."
+   },
+   {
+    "beeld": "beeld-068.png",
+    "doen": "Ik draai klep MK met de linnen scharnierstrook en het lipje 180° om en leg hem op de doos, in het midden.",
+    "tekens": "Cirkelpijl: omdraaien. Boog met 180°: omdraaien. Oranje contour: klep met strook en lipje. A, B, C: bodem en wanden. Kubus: V en B.",
+    "onduidelijk": "Of ik alleen de klep of de hele doos omdraai, is niet zeker: het symbool zegt \"werkstuk\", de contour alleen de klep. De boog loopt langs de voorrand; dan zou de klep van links naar rechts omdraaien. Ligt de klep los of zit hij al vast? Dat zie ik niet."
+   },
+   {
+    "beeld": "beeld-070.png",
+    "doen": "Ik wrijf het voeringpapier P1 aan in de vier vouwgroeven rond P2 met het vouwbeen. Daarna laat ik het 10 minuten onder gewicht drogen.",
+    "tekens": "Oranje zigzagpijlen en zigzaglijntjes: wrijven langs de groeven, twee per groef. Klok met gewicht, 10 min: drogen. P1, P2, P3, F1, F2: delen. Kubus: V en B.",
+    "onduidelijk": "P1 staat er twee keer: als plaat en als papier. De acht pijlen verbergen de groeven. Volgorde is vrij. De zwarte haakjes op P3 zijn niet benoemd. Of ik vlak of met gebogen flappen laat drogen, staat er niet."
+   },
+   {
+    "beeld": "beeld-072.png",
+    "doen": "Ik druk de papieren strook binnenin de achthoekige doos tegen de wanden B, van het midden naar buiten, en wrijf hem aan met het vouwbeen.",
+    "tekens": "Vier oranje pijlen: naar buiten, tegen de wanden. Zigzaglijntjes: aanwrijven. Oog: voorste wanden doorzichtig. Oranje contour: strook. A: bodem. Kubus: V en B.",
+    "onduidelijk": "De tekening is erg klein. De pijlen zijn van de soort \"verplaatsen\", niet \"wrijven\". Ook de voorste wanden: moet de strook daar ook tegenaan? De code A staat op de voorste wand. De plaats waar de strook begint, het naadje, zie ik niet zeker."
+   },
+   {
+    "beeld": "beeld-074.png",
+    "doen": "Ik zet de achthoekige ring van wanden B met bodem A van boven op het gelijmde achthoekige papier of deel eronder. Daarna laat ik het 10 minuten onder gewicht drogen.",
+    "tekens": "Oranje contour en pijl omlaag: de doos verplaatsen. Groene arcering: lijm. Oranje streepjes: waar hij neerkomt. Klok met gewicht, 10 min: drogen. Kubus: V en B.",
+    "onduidelijk": "Het onderste deel heeft geen code: ik weet niet of het papier of beklede bodem is. Er is geen maat voor de rand rondom."
+   },
+   {
+    "beeld": "beeld-076.png",
+    "doen": "Ik leg de driehoek MD1 van boven op de gelijmde plaat P aan de onderkant van het werk, precies langs de rand bij R.",
+    "tekens": "Oranje contour en pijl omlaag: MD1 verplaatsen. Groene arcering: lijm. Oranje streepjes: waar hij komt. MD: tweede driehoek, die klaarligt. DD, DZ, R, P: delen. Kubus met V en B gestreept: werk ligt op zijn kop, B onder en V achter.",
+    "onduidelijk": "De kubus met doorzichtige vlakken staat niet in de legenda. MD1 en MD: waarom de één een nummer heeft en de ander niet, weet ik niet. Waarvoor de tweede MD is en waar hij komt, staat er niet."
+   },
+   {
+    "beeld": "beeld-078.png",
+    "doen": "Ik leg het voeringpapier P6 van boven op het lange plat, over K0 tot en met K4, met de hoek 2 mm binnen beide randen.",
+    "tekens": "Oranje contour en pijl omlaag: P6 verplaatsen. Loep 20:1 met 2 en 2: afstand tot de randen in mm. Oranje streepje: plaats van de hoek. Grijze streepjes: ruggen. Kubus: alleen B.",
+    "onduidelijk": "In de loep staat maar één oranje streepje in plaats van een hoek. Lijm is niet getekend. De kruisvormige dingen bij K4 zijn niet benoemd (bandjes of sluitingen?). In de loep is één zijkant grijs en één bruin; waarom, weet ik niet."
+   },
+   {
+    "beeld": "beeld-080.png",
+    "doen": "Ik wrijf het voeringpapier (P11 tot en met P14) in één vak tegen de wanden KS en HW aan met het vouwbeen. Daarna 10 minuten laten drogen en herhalen voor alle vier vakken.",
+    "tekens": "Zigzagpijlen en zigzaglijntjes: aandrukken, wrijven. Klok, 10 min: drogen. x 4: vier vakken. Oog: voorste wanden doorzichtig. Oranje contour: flappen van het papier. HW, KS, T, A: delen. Kubus: V op het bovenvlak, dus de voorkant ligt boven.",
+    "onduidelijk": "De tekening is erg vol: drie pijlen over elkaar, met doorzichtige vlakken. Welke flap op welke wand komt, kan ik niet lezen. De kast ligt op zijn rug, maar dat zie je alleen aan de kubus."
+   },
+   {
+    "beeld": "beeld-082.png",
+    "doen": "Ik wrijf de flap van papier P4 aan op de lage wand B2, onderaan de binnenkant van plaat A2, met het vouwbeen.",
+    "tekens": "Zigzagpijl en zigzaglijntjes: aandrukken, wrijven. Oranje lijn: rand van het papier. Oog: A2 is doorzichtig. C2: zijwanden. Kubus: V en B.",
+    "onduidelijk": "A2 is bijna geheel doorzichtig, dus ik zie niet of het papier voor of achter A2 ligt. Of ik de flap op B2 of op de rand van A2 wrijf, is niet zeker. De flappen bij C2 zijn ook te zien, maar hebben geen pijl."
+   },
+   {
+    "beeld": "beeld-084.png",
+    "doen": "Ik laat voering P12 met de flappen omhoog in de bak zakken, op bodem F. De flappen komen op de wanden G en H.",
+    "tekens": "Oranje contour en pijl omlaag: P12 verplaatsen. \"op G\", \"op H\": op die wand komt dat stuk. Schaal 1:4: eigen schaal. Kubus: alleen V, B is onder.",
+    "onduidelijk": "De codes G en H staan op het papier door elkaar met \"op H\" en \"op G\" (op het vlak \"op G\" staat ook H), dat verwart. Lijm is niet te zien. De kubus zonder B lijkt vreemd, want ik kijk van boven in een open bak."
+   },
+   {
+    "beeld": "beeld-086.png",
+    "doen": "Ik plak papier P23 aan de binnenkant op wand KZ en laat het bovenste stuk boven de rand uitsteken voor de omslag. Met P24 doe ik hetzelfde op de andere KZ.",
+    "tekens": "Oranje contour: papier. Pijl: verplaatsen, naar de wand toe. \"op KZ\": hier op de wand; \"omslag\": gaat later om de rand. Oog: wand doorzichtig. x 2: twee keer. KV: andere wand. Kubus: V rechts, B boven.",
+    "onduidelijk": "Of het papier binnen of buiten op KZ komt, is moeilijk te zien; de pijl wijst naar buiten, dus ik denk binnen. Er is geen maat voor de omslag en geen lijm."
+   },
+   {
+    "beeld": "beeld-088.png",
+    "doen": "Ik laat voering P6 met de flappen omhoog in de bak zakken, op bodem A, met de flappen tegen wanden B en C. Met P7 doe ik hetzelfde in de tweede bak.",
+    "tekens": "Oranje contour en pijl omlaag: papier verplaatsen. \"op B\", \"op C\": waar dat stuk komt. x 2: twee keer. Schaal 1:4: eigen schaal. Kubus: V en B.",
+    "onduidelijk": "Op het vlak \"op B\" staat ook de code C, en op \"op C\" ook B; dat is waarschijnlijk de wand erachter, maar het lijkt tegenstrijdig. Lijm is niet te zien."
+   },
+   {
+    "beeld": "beeld-090.png",
+    "doen": "Ik smeer lijm op de wanden van de linker helft en schuif bak 2 daar in. De onderkant van de bak komt op 34 mm hoogte.",
+    "tekens": "Kwast, groene arcering en groene streepjes: lijm, ook op een wand die je niet ziet. Oranje contour en pijl: bak 2 verplaatsen. Loep 4:1 met 34: hoogte in mm. Oranje streepjes: baan van de bak. bak 1 zit al rechts. Kubus: V en B.",
+    "onduidelijk": "De 34 staat in de loep bij de rand van bak 1; ik weet niet zeker of het de hoogte van bak 1 of de plaats van bak 2 is. De oranje streepjes in de loep verwarren. De zwarte haakjes zijn niet benoemd."
+   },
+   {
+    "beeld": "beeld-092.png",
+    "doen": "Ik wrijf de vier smalle hoekflappen van papier P4 boven blad T in de hoeken tegen de wanden aan met het vouwbeen.",
+    "tekens": "Zigzaglijntjes rechtsboven: aanwrijven. Oog: delen zijn afgesneden of doorzichtig. Oranje contour: vier hoekflappen. \"op RZ\": flap die later op RZ komt. RA, RV, RZ, A, T: delen. Donkere bovenkant: afgesneden wand. Kubus: V en B.",
+    "onduidelijk": "Er staan geen oranje pijlen bij de flappen; de handeling lees ik alleen uit het symbool. Op welke wand de hoekflappen komen (RA en RV?), staat er niet."
+   },
+   {
+    "beeld": "beeld-094.png",
+    "doen": "Ik steek twee bandjes van boven door de gleufjes in plaat K0. Ik laat de lus 4 mm boven het linnen staan.",
+    "tekens": "Pijlen omlaag: verplaatsen. Oranje contour: band. Oranje streepjes: gleuven. Loep 4:1 met 4: hoogte in mm. K0 tot K4: platen. Kubus met V en B gestreept: werk omgedraaid, B onder en V achter.",
+    "onduidelijk": "De kubus met streepjes staat niet in de legenda. Of 4 mm de blijvende ruimte onder de lus is, is niet zeker."
+   },
+   {
+    "beeld": "beeld-096.png",
+    "doen": "Ik smeer lijm op de groene banen op K1, K2 en K3 en leg de linnen strook over K2: 10 mm op K1, een groef van 3, 27 mm K2, een groef van 3 en 10 mm op K3.",
+    "tekens": "Kwast en groene arcering: lijm. Oranje contour en pijl omlaag: strook plaatsen. Loep 2:1 met 10, 3, 27, 3, 10: maten in mm. Donkere banen op de strook: de groeven. Kubus: V en B.",
+    "onduidelijk": "De loep staat ver weg en de getallen zitten dicht op elkaar; bij de rechter 10 en 3 is lastig te zien welke bij welk stukje hoort. Of ik het linnen in de groeven duw, staat er niet."
+   },
+   {
+    "beeld": "beeld-098.png",
+    "doen": "Ik meet en snijd bij S1 op twee plaatsen twee gleufjes van 7 mm, 10 mm uit elkaar, het eerste 5 mm van de rand van S1. Het midden ligt 46,5 mm van het uiteinde.",
+    "tekens": "Mes: snijden. Liniaal met vinkje: meet na. Oog: doorzichtig. Oranje streepjes: snijlijnen. 46,5, 5, 10, 7: maten in mm. Zwarte streep-punt: midden. Loep 6:1. Oranje contour: S1. Kubus: V en B.",
+    "onduidelijk": "Vanaf welke lijn de 5 begint, is lastig te zien. De tweede plaats heeft geen maat; ik neem gespiegeld aan."
+   },
+   {
+    "beeld": "beeld-100.png",
+    "doen": "Ik smeer een smalle rand lijm op drie zijden van plaat K3: de buitenrand en de twee zijkanten, niet langs de rug. Daar komt daarna het deel met wanden G en H op.",
+    "tekens": "Kwast en dikke groene lijn: lijm op de rand. G, H: wanden die klaarstaan; K3: plaat. RZ, RA, RV, T: andere bak. Kubus: alleen B.",
+    "onduidelijk": "De breedte van de lijmrand staat er niet. De dikke groene lijn zonder arcering staat niet in de legenda. Dat G en H daar komen, leid ik af. Geen deel heeft een oranje contour."
+   },
+   {
+    "beeld": "beeld-102.png",
+    "doen": "Ik smeer lijm onderaan op wanden WL en WK van de rechter helft en laat bak 1 van boven in de hoek zakken, tot onderaan.",
+    "tekens": "Kwast en groene arcering: lijm. Oranje contour en pijl omlaag: bak 1 plaatsen. Oranje streepjes: waar hij neerkomt. bak 2 staat klaar. A, B, C: bodem en wanden. Kubus: V en B.",
+    "onduidelijk": "Hoe hoog de lijm moet komen, staat er niet; ik neem de hoogte van de bak. De groene arcering onder de bak kan ook op de tafel lijken."
+   },
+   {
+    "beeld": "beeld-104.png",
+    "doen": "Ik smeer de binnenkant van de wanden B en C van de blauwe bak helemaal in met lijm. De kraag met wanden D en E komt er daarna in.",
+    "tekens": "Kwast en groene arcering: lijm op de binnenwanden. Oranje contour: deze bak bewerk ik nu. D, E: gestippeld beklede kraag die klaarstaat. Kubus: V rechts, B boven.",
+    "onduidelijk": "Dat de kraag erin gaat, is niet getekend. Of de lijm tot aan de bovenrand gaat, lijkt zo, maar dan kan er lijm uit komen; er is geen maat. De bodem krijgt kennelijk geen lijm."
+   },
+   {
+    "beeld": "beeld-106.png",
+    "doen": "Ik laat papier P3 van boven in de doos zakken, tegen de binnenkant van lange wand D. P4 gaat op dezelfde manier tegen de andere D.",
+    "tekens": "Oranje contour en pijl omlaag: papier verplaatsen. x 2: twee keer. Schaal 1:4: eigen schaal. D, E: wanden. Kubus: V rechts, B boven.",
+    "onduidelijk": "Of het papier al lijm heeft, is niet te zien. De kleine lipjes bovenaan zijn niet uitgelegd; ik denk omslag over de rand. Hoeveel er boven de rand moet uitsteken, staat er niet."
+   },
+   {
+    "beeld": "beeld-108.png",
+    "doen": "Ik zet de bak (T, RA, RV, RZ) van boven op het gelijmde deel K1. Hij komt 2 mm van de groef en 7 mm binnen de buitenrand.",
+    "tekens": "Oranje contour en pijl omlaag: bak verplaatsen. Groene arcering: lijm. Oranje streepjes: waar de bak komt. Loep 20:1 met 2: afstand tot de groef. 7: afstand tot de rand. K1, K3: platen. Kubus: alleen B.",
+    "onduidelijk": "Bij welke rand de 7 hoort (zijkant of buitenkant), is lastig te zien doordat hij klein in de hoek staat. Of de andere zijkant dezelfde afstand krijgt, staat er niet."
+   },
+   {
+    "beeld": "beeld-110.png",
+    "doen": "Ik breng papier P16 van onderaf of van binnen omhoog tegen de binnenkant van DV. Met P17 doe ik hetzelfde op de tweede DV.",
+    "tekens": "Oranje contour: papier. Pijl omhoog: verplaatsen. \"op DV\": komt op DV. Oog: DV doorzichtig. x 2: twee keer. A, BV, BZR, DZR: delen. Kubus: V boven, B voor: de doos is gekanteld.",
+    "onduidelijk": "Hoe ik erbij kom als de doos dicht is, snap ik niet; de pijl begint buiten op BZR. Of het papier aan de binnenkant of buitenkant komt, is niet zeker. De stand van de doos zie ik alleen aan de kubus. Lijm is niet getekend."
+   },
+   {
+    "beeld": "beeld-112.png",
+    "doen": "Ik smeer lijm op de randen van blad T en laat T tussen de wanden zakken, tot 80 mm onder de bovenrand, dat is gelijk met de onderrand van RV.",
+    "tekens": "Kwast en groene streepjes: lijm op een rand die je niet ziet. Oranje contour en pijl omlaag: T plaatsen. Oranje streepjes: de baan omlaag. 80: maat in mm. RA, RV, RZ, A: delen. Kubus: V en B.",
+    "onduidelijk": "Of de lijm op de wanden of op de rand van T komt, is niet zeker. Of de 80 tot de boven- of onderkant van T geldt, zie ik niet. Hoe T op hoogte blijft, staat er niet."
+   },
+   {
+    "beeld": "beeld-114.png",
+    "doen": "Ik plaats papier P3 bij de scharnierrand tussen DZL en BZL, tegen BZL aan, met de bovenste flap nog omhoog.",
+    "tekens": "Oranje contour: bovenste deel van P3. Pijl: verplaatsen naar rechts, naar de onderbak. Oog: BV vooraan is doorzichtig. DZR, DV, T, DZL, BV, BZR, BZL, A: delen; L links, R rechts. Kubus: V en B.",
+    "onduidelijk": "Moet ik P3 verplaatsen of de flap over de rand vouwen? De rechte pijl zegt verplaatsen, maar het papier lijkt al te zitten en de flap omgevouwen te worden. De blauwe punten bij A en BZR zijn niet benoemd. Geen lijm en geen maat."
+   },
+   {
+    "beeld": "beeld-116.png",
+    "doen": "Ik leg papier P10 van boven op plaat T, gelijk met de randen. Daarna laat ik het 10 minuten onder gewicht drogen.",
+    "tekens": "Oranje contour en pijl omlaag: P10 verplaatsen. Klok met gewicht, 10 min: drogen. Oog en grijze streepjes: wat eronder ligt, doorzichtig getekend. DV, BV, BZR, DZR: delen. Kubus: V en B.",
+    "onduidelijk": "Of het papier precies gelijk komt met de rand of iets erbinnen, staat er niet. De grijze streepjes bij DZR zijn waarschijnlijk een omslag van het vorige papier, maar dat staat er niet."
+   },
+   {
+    "beeld": "beeld-118.png",
+    "doen": "Ik druk de twee platen BP links en rechts van klep MK stevig aan op de randen van de doos. Daarna laat ik het 24 uur onder gewicht drogen.",
+    "tekens": "Oranje contour: beide BP. Zigzagpijlen en zigzaglijntjes: aandrukken, wrijven. Klok met gewicht, 24 u: drogen. MK: klep; B, C: wanden. Kubus: V en B.",
+    "onduidelijk": "Of klep MK vrij moet blijven van het gewicht of de lijm, staat er niet."
+   },
+   {
+    "beeld": "vel-2.png",
+    "doen": "Ik teken op een vel grijsbord A5 (148 x 210) de delen KU1 (119,5 x 114,5, met een halve cirkel met straal 25 aan de onderrand) en BP2 (114 x 57,5) af. Ik meet na met het controleblok en snijd dan langs de blauwe lijnen.",
+    "tekens": "Blauwe lijn: snijlijn. Grijs: karton. Zwarte dikke rand: het vel. Zwarte getallen boven en links: afstanden vanaf linkerrand (114; 119,5) en bovenrand (114,5; 116,5; 174). Blauwe getallen: maten van de delen; 34,75 is het rechte stuk naast de halve cirkel. x en y: plaats van de linkerbovenhoek. Schaal 1:1,4: niet op ware grootte. Rest 148 x 36 bewaren.",
+    "onduidelijk": "Het middelpunt van de halve cirkel is niet aangegeven; ik bereken 34,75 + 25 = 59,75 vanaf de zijkant. De 2 mm tussen de delen is niet uitgelegd. Dat het vel verkleind is getekend, staat alleen klein onderaan."
+   },
+   {
+    "beeld": "nodig-2.png",
+    "doen": "Ik leg klaar: linnen strook P6 van 53 x 223,5 mm, lijm en kwast, vouwbeen en gewicht. Ik denk dat ik hiermee de platen K1, K2 en K3 met een strook aan elkaar plak; daarna 10 minuten drogen onder gewicht.",
+    "tekens": "Bruin rondje: kleur van het linnen. \"strook K1-K2-K3\": over deze drie delen. 53 x 223,5: maat in mm. Klok met gewicht: 10 minuten drogen.",
+    "onduidelijk": "Of de strook aan de binnenkant of de buitenkant komt, staat er niet. Eenheid staat er niet bij; ik neem mm."
+   },
+   {
+    "beeld": "nodig-4.png",
+    "doen": "Ik leg klaar: twee linnen stroken P19 en P20 (22 x 94) voor buiten, twee stroken P21 en P22 (20 x 94) voor binnen, lijm en kwast, vouwbeen en gewicht. Ik denk dat ik hiermee de scharnieren tussen SZ L en C L en tussen SZ R en C R maak.",
+    "tekens": "Bruine rondjes: linnen. L en R: links en rechts. \"buiten\", \"binnen\": kant van het scharnier. 22 x 94 en 20 x 94: maten in mm. Klok met gewicht: 10 minuten drogen.",
+    "onduidelijk": "Of 22 x 94 voor elke strook geldt en welke (P19 of P20) links hoort, moet ik uit de volgorde afleiden. De stroken van 20 en 22 lijken veel op elkaar; je moet ze goed uit elkaar houden."
+   }
+  ]
+ }
+]

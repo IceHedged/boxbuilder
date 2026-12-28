@@ -310,9 +310,18 @@ describe("LO3, LK2 (MT11, V453): de gelijkheid met de Ladekast (O5) geldt voor e
 describe("LO3, O-096-6: de gum op de bovenste lade van een reeks; Lade erboven valt terug op de afgeleide hoogte", () => {
   const HOOG = doos(160, 123, 200);
   /** 2 gewone niveaus en daarboven een reeks van n lades voor (het kader MA8 d is vol: 2 + 1 = 3). */
+  // 0.9.7, stap C1 (V667, V692; O-096-4): het gereedschap weigert een NIEUWE reeks die boven een gewoon niveau begint en
+  // tot het bovenste niveau reikt (`ladeReeksOnder`; de bovenplaat ligt dan in de opening, INV7). Een bestand dat haar al
+  // heeft, wordt gebouwd zoals het was, en de gum en "Lade erboven" werken er als voorheen: de tweede lade van de reeks
+  // komt hier daarom "uit een bestand" (het niveau dat "Lade erboven" tot 0.9.6 maakte), de volgende met het gereedschap
+  const uitBestand = (o: Ontwerp): Ontwerp => {
+    expect(reden(o, BOVEN, `0.0.${o.modulair!.ruimte.inhoud["0.0"]!.length - 1}`)).toBe("weiger.ladeReeksOnder.reden");
+    return { ...o, modulair: { ...o.modulair!, ruimte: { ...o.modulair!.ruimte, inhoud: { "0.0": [...o.modulair!.ruimte.inhoud["0.0"]!, { drager: "kort", dek: { soort: "vast" }, module: { soort: "lade", kant: "voor" } }] } } } } as Ontwerp;
+  };
   const tweeEnReeks = (n: number): Ontwerp => {
     let o = stappen(HOOG, [[NIVEAU, "0.0.0"], [NIVEAU, "0.0.1"], [LADE_VOOR, "0.0.2"]]);
-    for (let i = 1; i < n; i++) o = stappen(o, [[BOVEN, `0.0.${i + 1}`]]);
+    if (n > 1) o = uitBestand(o);
+    for (let i = 2; i < n; i++) o = stappen(o, [[BOVEN, `0.0.${i + 1}`]]);
     return o;
   };
   const niveaus = (o: Ontwerp) => o.modulair!.ruimte.inhoud["0.0"]!;
@@ -364,7 +373,7 @@ describe("LO3, O-096-6: de gum op de bovenste lade van een reeks; Lade erboven v
     expect(na.modulair!.ruimte.inhoud["0.0"]!.map((n) => n.module?.soort)).toEqual(["lade", "lade"]);
     // 1 gewoon niveau en een reeks van 2: de bovenste lade weg met haar niveau
     let o = stappen(HOOG, [[NIVEAU, "0.0.0"], [LADE_VOOR, "0.0.1"]]);
-    o = stappen(o, [[BOVEN, "0.0.1"]]);
+    o = uitBestand(o);
     const weg = stappen(o, [[GUM, "0.0.2"]]);
     expect(niveaus(weg).map((n) => n.module?.soort)).toEqual([undefined, "lade"]);
     // van 6 lades terug naar 1, lade voor lade: nooit een weigering, nooit een leeg niveau (de blinde gebruiker liep vast bij 4)

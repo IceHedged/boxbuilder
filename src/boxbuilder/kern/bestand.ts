@@ -5,6 +5,7 @@ import { INVOER, SCHEMAVERSIE, TEMPLATES, type Ontwerp } from "./ontwerp";
 import { migreerBekleding } from "./bekleding/toewijzing";
 import { DIKTEN, ETIKET, VULLING, type Niveau, type Ruimte } from "./modulair/boom";
 import { BASIS, BASISSEN } from "./modulair/basis";
+import { zetOm } from "./modulair/zet-om";
 
 const maat = z.number().finite();
 const positief = maat.positive();
@@ -476,7 +477,9 @@ export function leesOntwerp(tekst: string): Leesresultaat {
   if (resultaat.success) {
     // G21 (bouwplan 0.9): een veld dat de app niet kent, valt weg (zod) en geeft een melding met zijn plaats
     for (const pad of onbekendeVelden(data, resultaat.data)) waarschuwingen.push({ code: "onbekend-veld", waarden: { pad } });
-    const ontwerp = migreerBekleding({ ...resultaat.data, schema: SCHEMAVERSIE } satisfies Ontwerp);
+    // OZ2 (27.33), V645: een bestand van O1, O2 of de Bakkentoren opent als modulaire doos, met dezelfde maten en stuklijst
+    // (EK4: niet in de vrije modus of met eigen onderdelen). Zonder melding (antwoord 6b van STOP 1; V650)
+    const ontwerp = zetOm(migreerBekleding({ ...resultaat.data, schema: SCHEMAVERSIE } satisfies Ontwerp));
     return waarschuwingen.length > 0 ? { ok: true, ontwerp, waarschuwingen } : { ok: true, ontwerp };
   }
   return {

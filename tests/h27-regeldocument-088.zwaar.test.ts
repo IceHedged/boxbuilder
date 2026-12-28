@@ -109,19 +109,20 @@ describe("HS23: een maat uit het midden", () => {
 });
 
 describe("HS19, HS28 (V100): twee-openingen, stap 3", () => {
-  it("nu 8 beelden (3a–3h) met één kijkrichting; in 3e de omslagen, de overlap en de laatste wand: 7 vouwlijnen (0.9.0, VT1; was 6 pijlen)", () => {
+  // V793 (0.9.7, stap C2; O-095-22): de strook vouwt wand voor wand. Dat zijn 10 beelden (was 8); de rij HS19 houdt het getal van 0.8.8
+  it("10 beelden (3a–3j); elke wand in een beeld waarin hij te zien is; de omslagen in 3g, na de overlap en alle wanden", () => {
     const m = model("twee", () => modulaireVoorbeelden().find((c) => c.id === "modulair-twee-openingen@standaard")!.maak());
     const stap = vanStap(m, 3);
-    expect(stap.map((b) => b.id)).toEqual(["3a", "3b", "3c", "3d", "3e", "3f", "3g", "3h"]);
-    expect(new Set(stap.map((b) => b.camera)).size).toBe(1);
-    const e = stap[4]!;
-    expect(e.zin.sleutel).toBe("beeld.omslagBinnenOpeningen");
+    expect(stap.map((b) => b.id)).toEqual(["3a", "3b", "3c", "3d", "3e", "3f", "3g", "3h", "3i", "3j"]);
+    // (V793: elk beeld van de strook kiest de camera waarin het vel te zien is, BC2b; de rest van de stap houdt één kijkrichting)
+    expect(stap.map((b) => b.camera.replace("boven-", ""))).toEqual(["achter-links", "achter-links", "voor-links", "voor-rechts", "voor-rechts", ...Array<string>(5).fill("achter-links")]);
+    expect(stap.slice(1, 6).map((b) => b.zin.sleutel)).toEqual(["beeld.strookBegin", "beeld.overlap", "beeld.strookWand", "beeld.strookWand", "beeld.strookWand"]);
+    const e = stap[6]!;
     // bouwplan 0.9, ronde 0.9.0 (VT1): één vouwsymbool per vouwlijn in plaats van één boogpijl per paneel
     expect(e.pijlen).toHaveLength(0);
     expect(e.soort).toBe("vouwen");
-    expect(e.vouwen).toHaveLength(7);
-    expect(e.vouwen!.map((v) => v.nummer).filter((n) => n !== undefined)).toEqual([1, 2]);
-    expect(stap[5]!.zin.sleutel).toBe("beeld.flapOmslag");
+    expect(e.vouwen).toHaveLength(11);
+    expect(e.vouwen!.map((v) => v.nummer).filter((n) => n !== undefined)).toEqual([1, 7, 2, 4, 5, 6, 3]);
     expect(rij("HS19")).toContain("nu 8 beelden (3a–3h); in 3e vouwt de lezer de omslagen en ook de laatste wand (links) en de overlap: 6 pijlen");
   });
 });

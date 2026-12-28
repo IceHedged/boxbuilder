@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { alleVlakken, laagVoor, migreerBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
 import { berekenMaten } from "../src/boxbuilder/kern/maten";
+import { zetOm } from "../src/boxbuilder/kern/modulair/zet-om";
 import { nieuwOntwerp, type Ontwerp, type TemplateId } from "../src/boxbuilder/kern/ontwerp";
 import { berekenPapier } from "../src/boxbuilder/kern/papier";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
@@ -78,7 +79,12 @@ describe("H16.3: migratie van 0.2.0", () => {
   it("migratie verandert een bestand van 0.3 niet", () => {
     const o = nieuwOntwerpVan("o2", "nl");
     expect(migreerBekleding(o)).toEqual(o);
-    expect(lees(o)).toEqual(o);
+    // 27.33, OZ1–OZ3 (0.9.7, stap C3): openen zet O2 om naar de modulaire doos, met dezelfde papiersoorten en lagen; in de
+    // vrije modus houdt het bestand de oude template (EK4) en verandert er niets
+    expect(lees(o)).toEqual(zetOm(o));
+    expect([lees(o).papiersoorten, lees(o).bekleding]).toEqual([o.papiersoorten, o.bekleding]);
+    const vrij: Ontwerp = { ...o, modus: "vrij" };
+    expect(lees(vrij)).toEqual(vrij);
   });
 });
 

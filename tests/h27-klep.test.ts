@@ -15,7 +15,7 @@ import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
 import { gelijkeIndeling } from "../src/boxbuilder/kern/bouwstenen/vakindeling";
 import { handleidingStappen, type HStap } from "../src/boxbuilder/kern/handleiding";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import type { Niveau } from "../src/boxbuilder/kern/modulair/boom";
 import { cellenVan } from "../src/boxbuilder/kern/modulair/cellen";
 import { gumDoel, pasToe, type Gereedschap, type Weigering } from "../src/boxbuilder/kern/modulair/gereedschap";

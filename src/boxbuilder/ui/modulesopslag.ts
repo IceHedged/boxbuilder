@@ -147,8 +147,3 @@ export function modulesOpslag(): Promise<ModulesOpslag> {
   })();
   return opslag;
 }
-
-/** Voor de tests: opnieuw beginnen. */
-export function vergeetModulesOpslag(): void {
-  opslag = null;
-}

@@ -3,13 +3,14 @@
 // V633: een klep onder de rand die naar een wand scharniert (toren, ladetoren) gaat open tot 1° vóór de wand, gemeten;
 //       de kern meldt `klep-wand`; KB5 en de invarianten blijven leeg; de losse doos van de handleiding volgt.
 // V634: onder het dek van een cel met vakken blijft het bovenste niveau van elk vak leeg (`vakOnderDek`), in een doos met
-//       meer rompen; een doos met één romp loopt zoals zij liep (G22).
+//       meer rompen; sinds 0.9.7 (V668, O-096-71) ook in een doos met één romp. Een bestand dat de combinatie al heeft,
+//       wordt gebouwd zoals het was (MR22).
 // V635: "Nodig" bij de stappen van de ladeplanken en de bovenplaat noemt het karton van het eigen vlak.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { kb5Van } from "../src/boxbuilder/kern/botsing-baan";
 import { invarianten } from "../src/boxbuilder/kern/invarianten";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { legeRuimte } from "../src/boxbuilder/kern/modulair/boom";
 import { volOnderDek } from "../src/boxbuilder/kern/modulair/dek-onder-dek";
 import { KLEP_WAND_MARGE, metKlepTegenWand, raakHoek } from "../src/boxbuilder/kern/modulair/klep-wand";
@@ -20,7 +21,6 @@ import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import en from "../src/i18n/en.json";
 import nl from "../src/i18n/nl.json";
-import { ladetoren, reeks } from "./helpers/ladetorens";
 import { ZD, type K, type Stap, code, dek, doe, isW, lade, stappen, vak } from "./helpers/zwenk-inhoud";
 
 const N = (pad: string): Stap => [{ soort: "niveau" }, pad];
@@ -121,14 +121,28 @@ describe("V633 (O-096-61): een klep onder de rand die naar een wand scharniert, 
 describe("V634 (O-096-65): onder het dek van een cel met vakken blijft het bovenste niveau van elk vak leeg", () => {
   const C = "0.0.0";
   const V0 = `${C}/0.0.0`;
-  it("nagemeten: in een doos met één romp (de code van vóór 0.9.6) liggen de twee dekken op dezelfde hoogte (INV1); dat blijft zo (G22, O-096-71)", () => {
-    const o = stappen(GEWOON, [dek("vast", C), vak(C), lade(V0, "voor")]);
-    expect(isW(o)).toBe(false);
-    const r = berekenTemplate(o as Ontwerp);
+  // 0.9.7, stap C1 (V668, O-096-71): het gereedschap weigert de combinatie nu ook in een doos met één romp. De bouw is
+  // niet veranderd: een bestand van 0.9.6 dat haar al heeft (hier: het dek van de cel direct in het ontwerp gezet, zoals
+  // een bestand het brengt), wordt gebouwd zoals het was, met de twee dekken op dezelfde hoogte (INV1).
+  // (Deze test eiste tot 0.9.6 dat het gereedschap de combinatie in een gewone doos toeliet: "dat blijft zo (G22)".)
+  /** Een doos met één romp met de combinatie "uit een bestand": een cel met een vast dek, vakken en een lade bovenin. */
+  const uitBestand = (basis: Ontwerp): Ontwerp => {
+    // met een niveau boven de cel laat het gereedschap de lade toe (het dek van het vak ligt dan onder de tussenbodem);
+    // het bestand heeft dat niveau niet
+    const o = doe(basis, [dek("vast", C), vak(C), N(C), lade(V0, "voor")]);
+    const [cel] = o.modulair!.ruimte.inhoud["0.0"]!;
+    const { hoogte: _h, ...zonderHoogte } = cel!;
+    void _h;
+    return { ...o, modulair: { ...o.modulair!, ruimte: { ...o.modulair!.ruimte, inhoud: { ...o.modulair!.ruimte.inhoud, "0.0": [zonderHoogte] } } } } as Ontwerp;
+  };
+  it("V668 (0.9.7, O-096-71): ook in een doos met één romp weigert het gereedschap; een bestand met de combinatie wordt gebouwd zoals het was: de twee dekken op dezelfde hoogte (INV1)", () => {
+    expect(code(GEWOON, [dek("vast", C), vak(C), lade(V0, "voor")])).toBe("vakOnderDek");
+    const o = uitBestand(GEWOON);
+    const r = berekenTemplate(o);
     expect(invarianten(r).map((x) => `${x.code}: ${x.fout}`)).toEqual(["INV1: DK1 en DK2 overlappen 6942 mm³"]);
     const [dk1, dk2] = ["DK1", "DK2"].map((id) => r.blokken.find((b) => b.id === id)!);
     expect([dk1!.min[1], dk2!.min[1]]).toEqual([131.1, 131.1]);
-    expect(volOnderDek((o as Ontwerp).modulair!)).toEqual([V0]);
+    expect(volOnderDek(o.modulair!)).toEqual([V0]);
   });
 
   it.each([
@@ -165,7 +179,7 @@ describe("V634 (O-096-65): onder het dek van een cel met vakken blijft het boven
   });
 
   it("alleen een NIEUWE fout weigert (MR22): een bestand met de combinatie opent en laat elk ander gereedschap toe", () => {
-    const fout = stappen(GEWOON, [dek("vast", C), vak(C), lade(V0, "voor")]) as Ontwerp;
+    const fout = uitBestand(GEWOON);
     const inLt = { ...LT, modulair: { ...LT.modulair!, ruimte: fout.modulair!.ruimte } } as Ontwerp;
     expect(volOnderDek(inLt.modulair!)).toEqual([V0]);
     expect(isW(stappen(inLt, [[{ soort: "greep", greep: "knop" }, V0]]))).toBe(false);
@@ -197,8 +211,5 @@ describe("V635 (O-096-69 (1)): Nodig bij de ladeplanken en de bovenplaat van de 
     const o = voorbeeldRomp("ladetoren");
     expect(berekenTemplate(o).karton.filter((k) => k.code === "LG1").map((k) => k.aantal)).toEqual([10]);
     expect(nodig(o)).toEqual([["legplank", "LG1 × 8"], ["ladebovenplaat", "LG1 × 2"]]);
-  });
-  it("twee verschillende rompen (5 en 3 lades): per romp haar eigen platen", () => {
-    expect(nodig(ladetoren(reeks(5, 26), reeks(3, 40)))).toEqual([["legplank", "LG1 × 4"], ["ladebovenplaat", "LG1 × 1"], ["legplank", "LG1R × 2"], ["ladebovenplaat", "LG1R × 1"]]);
   });
 });

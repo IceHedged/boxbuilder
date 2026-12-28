@@ -35,7 +35,7 @@
   function zetKeuze(veld: "formaat" | "velrand", waarde: string | number): void {
     staat.ontwerp = { ...staat.ontwerp, grijsbord: { ...(staat.ontwerp.grijsbord ?? {}), [veld]: waarde } };
   }
-  // H27.23, LP1 (V309: alleen modulair en magneetdoos): de looprichting per kartondeel; de app kiest vrij (V304)
+  // H27.23, LP1 (V309: alleen de kaarten van HERZIEN): de looprichting per kartondeel; de app kiest vrij (V304)
   const kartonCodes = $derived(herzien(staat.ontwerp) ? [...new Set([...stuklijst.karton, ...stuklijst.vrij].filter((r) => r.aantal > 0).map((r) => r.code))] : []);
   const telling = $derived(
     indeling.map((x) => {

@@ -63,13 +63,14 @@ describe("G-1: de lade in de losse bak helemaal in: de pijl duwt tegen het front
 });
 
 describe("G-2: het lusje door de gleuf (LT4, B8): de pijl eindigt op de gleuf, de gleuf is te zien", () => {
-  it.each(["lade-012", "in-bak"])("%s: pijl van het lusje tot in het midden van de gleuf; het lusje hangt ten minste 20 van het front", (naam) => {
+  it.each(["lade-012", "in-bak"])("%s: pijl van het lusje tot 4 voor het midden van de gleuf; het lusje hangt ten minste 20 van het front", (naam) => {
     const b = beelden(naam, /\.lusje$/).find((x) => x.zin.sleutel === "beeld.lusjeDoor")!;
     const gleuf = b.richtlijnen[0]!;
     const midden = gleuf.van.map((v, i) => (v + gleuf.naar[i]!) / 2) as Vec3;
     const pijl = b.pijlen[0]!;
     expect(pijl.vast).toBe("eind");
-    expect(lengte(min(pijl.naar, midden))).toBeLessThan(1.5);
+    // V924 (0.9.7, stap G, G-6): bij elke lade zoals in V636 (1): de punt van de pijl bedekte de gleuf
+    expect(lengte(min(pijl.naar, midden))).toBeCloseTo(4, 6);
     expect(b.beweging!.afstand).toBeGreaterThanOrEqual(20);
     // de loep (als die er is) toont het lusje én de gleuf
     expect(b.loepPunten?.length ?? 0).toBeGreaterThan(0);
@@ -105,8 +106,9 @@ describe("G-2, tweede lezing (O-095-15): de gleuf in het front van een lade in e
     expect(vel.filter((p) => p.geest).map((p) => p.id)).toEqual([]);
     for (const t of [nl, en] as Record<string, string>[]) for (const v of ["{l}", "{p}", "{o}", "{front}"]) expect(t["beeld.lusjeSnedeHoogte"]).toContain(v);
   }, 60000);
-  it("sieradendoos (oud): de oude zin (G22)", () => {
-    expect(beelden("sieradendoos", /\.lusje$/)[0]!.zin.sleutel).toBe("beeld.lusjeSnede");
+  // V711 (0.9.7, stap C1; besluit 4a bij STOP 1): de zin van een lade van voor 0.9.5 noemt nu ook de hoogte
+  it("sieradendoos (oud): ook de hoogte", () => {
+    expect(beelden("sieradendoos", /\.lusje$/)[0]!.zin.sleutel).toBe("beeld.lusjeSnedeHoogte");
   }, 60000);
 });
 
@@ -274,9 +276,12 @@ describe("G22: een oude kaart met een lade houdt haar beelden", () => {
   it("sieradendoos: de oude zinnen en de oude pijlen", () => {
     const alle = model("sieradendoos").stappen.flatMap((s) => s.beelden);
     const sleutels = new Set(alle.map((b) => b.zin.sleutel));
-    for (const s of ["beeld.bandOmHoek", "beeld.vouwOmVoorrand", "beeld.plankOpVel", "beeld.bandBegin", "beeld.omslagOnderOpening", "beeld.lusjeSnedeHoogte"]) expect(sleutels.has(s)).toBe(false);
+    for (const s of ["beeld.bandOmHoek", "beeld.vouwOmVoorrand", "beeld.plankOpVel", "beeld.bandBegin", "beeld.omslagOnderOpening"]) expect(sleutels.has(s)).toBe(false);
+    // V711 (0.9.7, stap C1; O-095-15): de snede noemt voortaan ook haar hoogte
+    expect(sleutels.has("beeld.lusjeSnedeHoogte")).toBe(true);
     const lusje = alle.find((b) => b.zin.sleutel === "beeld.lusjeDoor")!;
-    expect(lusje.pijlen[0]!.vast).toBe("begin");
+    // V924 (0.9.7, stap G, G-6): het beeld van het lusje is dat van de nieuwe vormen: de pijl eindigt voor de snede
+    expect(lusje.pijlen[0]!.vast).toBe("eind");
     expect(alle.find((b) => b.zin.sleutel === "beeld.schuif")!.delen.filter((d) => d.rol === "actie").length).toBe(2);
   }, 60000);
 });

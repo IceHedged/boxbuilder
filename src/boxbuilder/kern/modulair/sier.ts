@@ -383,6 +383,32 @@ export function metEtiketvakken(o: Ontwerp, r: TemplateResultaat, romp?: string)
   return { ...r, ...(lades ? { lades } : {}), karton: [...r.karton, ...karton], blokken: [...r.blokken, ...blokken], bekleding: [...r.bekleding, ...bekleding], modulair: { ...(r.modulair ?? { bakken: [], steunen: [], cellen: [] }), etiketvakken: soorten } };
 }
 
+/** SI3 (0.9.7, stap D; V836, O-096-20): het etiketvak van een blok (het bord), om het in 3D te slepen: de cel, de kant en de plaats van nu. */
+export interface EtiketGreep {
+  pad: string;
+  op: "wand" | "frontplaat";
+  kant: Kant;
+  plaats: { x: number; y: number };
+}
+
+/** SI3 (V836): het etiketvak waar dit blok het bord van is (één romp), of null. */
+export function etiketGreep(r: Pick<TemplateResultaat, "modulair">, blok: string): EtiketGreep | null {
+  const e = (r.modulair?.etiketvakken ?? []).flatMap((s) => s.exemplaren).find((x) => x.blok === blok);
+  return e ? { pad: e.pad, op: e.op, kant: e.kant, plaats: { x: e.plaats.x0, y: e.plaats.y0 } } : null;
+}
+
+/**
+ * SI3 (V836): de plaats van het bord na slepen over `d` (in de assen van zijn romp); stap 1 mm, fijn 0,1 mm (zoals het
+ * venster en de magneet, MG12). x telt vanaf de linkerrand van buiten gezien, y vanaf de onderrand. De kern toetst de
+ * plaats daarna met `pasToe` (`etiketPast`: 2 binnen de rand en 2 van een opening of de greep).
+ */
+export function sleepEtiket(g: Pick<EtiketGreep, "kant" | "plaats">, d: Vec3, fijn: boolean): { x: number; y: number } {
+  const per = fijn ? 10 : 1;
+  const op = (w: number) => Math.round(w * per) / per;
+  const langs = g.kant === "voor" ? d[0] : g.kant === "achter" ? -d[0] : g.kant === "links" ? d[2] : -d[2];
+  return { x: r6(g.plaats.x + op(langs)), y: r6(g.plaats.y + op(d[1])) };
+}
+
 // ------------------------------------------------------------------ de weigeringen van het hele ontwerp
 
 /**

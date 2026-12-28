@@ -414,15 +414,17 @@ export const KB5_LOS_DEK = /^(?:[^~]*~)?(?:dekseltje|vals)\./;
 export const KB5_BAKKEN_DICHT = "bakken dicht: ";
 
 /** Wat KB5 van het plan van een modulaire doos leest (de ladetoren, de toren en de zwenkniveaus). */
-type Kb5Plan = { modulair?: { ladetoren?: { maxHoek: number; rompen: { scharnier: string }[] }; toren?: { fasen: { deksel?: number } }; zwenk?: { bakken: { voor: string; naadLades?: string[] }[] } } };
+type Kb5Plan = { modulair?: { ladetoren?: { maxHoek: number; rompen: { scharnier: string }[] }; zwenk?: { bakken: { voor: string; naadLades?: string[] }[] } } };
 
 /**
- * TO2 (a), M10 (V565), RP3 (a), MR29 (V568): de bewegingen die na hun eigen fase WEG zijn: het deksel van een toren met
- * inhoud (het gaat eerst af), een dekseltje en een valse bodem (je neemt ze eraf). Leeg = geen.
+ * TO2 (a), M10 (V565), RP3 (a), MR29 (V568): de bewegingen die na hun eigen fase WEG zijn: het deksel van een toren (het gaat eerst af), een dekseltje en een valse bodem (je neemt ze eraf). Leeg = geen.
  */
-export function kb5Weg(r: Pick<Beweging, "lades"> & Kb5Plan): string[] {
+export function kb5Weg(r: Pick<Beweging, "scharnieren" | "lades">): string[] {
+  // V892 (O-097-45): elke toren met een los deksel, ook zonder inhoud: het deksel heeft een fase vóór helft B
+  const fase = (r.lades ?? []).find((l) => l.id === TOREN_DEKSEL)?.fase;
+  const torenDeksel = fase !== undefined && (r.scharnieren ?? []).some((s) => (s.fase ?? 1) > fase);
   const los = (r.lades ?? []).filter((l) => KB5_LOS_DEK.test(l.id)).map((l) => l.id);
-  return [...(r.modulair?.toren?.fasen.deksel !== undefined && (r.lades ?? []).some((l) => l.id === TOREN_DEKSEL) ? [TOREN_DEKSEL] : []), ...los];
+  return [...(torenDeksel ? [TOREN_DEKSEL] : []), ...los];
 }
 
 /**

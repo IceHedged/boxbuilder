@@ -10,7 +10,7 @@ import { draaiBeeld } from "./geheel";
 import { openingRuimte, WAND } from "../modulair/bouw";
 import type { Kant } from "../modulair/boom";
 import { letterVan, nieuwBeeld, type Beeld, type BeeldDeel, type BeeldMaat, type BeeldPapier, type Materiaal, type Richtlijn } from "./handeling";
-import { delenVan, g, zin, type ReceptContext } from "./recept";
+import { delenVan, g, herzien, zin, type ReceptContext } from "./recept";
 import { vouwenOmRand } from "./vouw";
 import { contextVan } from "../bekleding/uitslagen";
 import type { Bekledingsvlak } from "../bekleding/vlakken";
@@ -105,7 +105,7 @@ function verder(beelden: Beeld[], stap: number, eerder: number): Beeld[] {
 /** OP8 (stap I): in de stap karton, na het snijoverzicht: elke plaat met een gat of een uitsparing (een lade in een wand). */
 export function openingenInKarton(c: ReceptContext, eerder: number): Beeld[] {
   const platen = c.r.karton.filter((p) => p.aantal > 0 && ((p.gaten?.length ?? 0) > 0 || (p.uitsparingen?.length ?? 0) > 0));
-  return verder(openingSnijden({ platen, stap: c.stap.nummer, groep: "karton", t: c.t }), c.stap.nummer, eerder);
+  return verder(openingSnijden({ platen, stap: c.stap.nummer, groep: "karton", t: c.t, metAantal: herzien(c.r) }), c.stap.nummer, eerder);
 }
 
 /**
@@ -176,12 +176,30 @@ export function gatPapierNaBekleden(c: ReceptContext, eerder: Beeld[]): Beeld[] 
 }
 
 /**
+ * PH-095-19 (0.9.7, stap C2; V795; HM3, `herzien`): ging het onderdeel in het vorige beeld naar het bodemvel ("Zet de bak met de
+ * bodem op het vel"), dan staat het daar in het beeld erna ook: de delen en hun papier op hun eindplaats. Zij bleven 25 boven
+ * het vel zweven, terwijl de lezer in de boog snijdt.
+ */
+function neergezet(c: ReceptContext, vorige: Beeld): Beeld {
+  const bw = vorige.beweging;
+  if (!herzien(c.r) || vorige.soort !== "plaatsen" || !bw || bw.richting[1] > -0.999) return vorige;
+  const d = [0, 1, 2].map((i) => bw.eind[i]! - bw.begin[i]!) as Vec3;
+  const mee = new Set(bw.actie);
+  const schuif = (b: Blok3D) => (mee.has(b.id) || (b.volgt !== undefined && mee.has(b.volgt)) ? transformeer(b, [1, 0, 0, d[0], 0, 1, 0, d[1], 0, 0, 1, d[2]]) : b);
+  return {
+    ...vorige,
+    delen: vorige.delen.map((x) => ({ ...x, blok: schuif(x.blok), ...(x.vol ? { vol: schuif(x.vol) } : {}) })),
+    papier: vorige.papier.map((q) => (q.opActie ? { ...q, punten: q.punten.map((p) => [p[0] + d[0], p[1] + d[1], p[2] + d[2]] as Vec3) } : q)),
+  };
+}
+
+/**
  * GP3, BK4 (stap K): na het buitenvel van een vlak met een halve maan of duimuitsparing: (a) het papier in de boog van
  * het midden van de bovenrand uit insnijden, om de 10°, tot t van de boog; (b) de flappen om de boog naar binnen vouwen
  * (een deel tegen de rand, t breed, de rest op de binnenkant). Het werkstuk staat zoals in het laatste beeld van de stap.
  */
 export function boogPapierNaBekleden(c: ReceptContext, eerder: Beeld[]): Beeld[] {
-  const vorige = eerder.at(-1);
+  const vorige = eerder.length ? neergezet(c, eerder.at(-1)!) : undefined;
   const vlak = c.stap.vlak;
   const v = vlak ? c.vlakken.find((x) => x.id === vlak) : undefined;
   // GP3, SF3, V360 (O-093-4): ook de duimuitsparing van een schuifdeksel (een liggende plaat; het bovenvel, met omslag)
@@ -290,8 +308,10 @@ export function boogPapierNaBekleden(c: ReceptContext, eerder: Beeld[]): Beeld[]
     if (vouwen.length) omvouwen.vouwen = vouwen;
   }
   // LO1, V623 (0.9.6; HL8): in een romp van een nieuwe vorm: het papier in de boog van elke gelijke lade ("× 4"). `maalN`
-  // maakt er met twee gelijke rompen × 8 van; het stond op × 2. Een doos met één romp heeft hier geen teken (G22, O-096-49)
-  const n = c.o.modulair?.losVan !== undefined ? (c.stap.herhaling ?? 1) : 1;
+  // maakt er met twee gelijke rompen × 8 van; het stond op × 2.
+  // HL8, O-096-49 (0.9.7, V685): het teken geldt voor elke doos, ook met één romp (eerst alleen in een romp van een
+  // nieuwe vorm, G22); ook voor n gelijke losse bakken met een duimgreep. O-096-96 j (de zwenkdoos) blijft open
+  const n = c.stap.herhaling ?? 1;
   if (n > 1) for (const b of [insnijden, omvouwen]) b.symbolen = [...b.symbolen, { soort: "herhaal", tekst: `× ${n}` }];
   return verder([insnijden, omvouwen], c.stap.nummer, eerder.length);
 }
@@ -551,7 +571,7 @@ function gatZin(o: Gat): string {
  * H30, OP8: "opening snijden": één beeld per plaat met een gat of een uitsparing, met de maten van OP5 (twee plaatsmaten
  * vanaf de linkerrand en de onderrand, en de lengte en hoogte). Het uitgesneden stuk hangt boven zijn plaats (actie).
  */
-export function openingSnijden(x: { platen: readonly Plaat[]; stap: number; groep: string; t: number }): Beeld[] {
+export function openingSnijden(x: { platen: readonly Plaat[]; stap: number; groep: string; t: number; /** V735: noem bij een halve maan hoeveel gelijke platen er zijn. */ metAantal?: boolean }): Beeld[] {
   const uit: Beeld[] = [];
   for (const p of x.platen) {
     const gaten = p.gaten ?? [];
@@ -640,17 +660,19 @@ export function openingSnijden(x: { platen: readonly Plaat[]; stap: number; groe
     // V442 (PH-094-1): een vrij gat met een vorm met de getoonde maten (op 0,5)
     const toonE = gaten.length ? getoondeGatMaat(eerste) : eerste;
     const maat = { code: p.code, l: g(toonE.l), b: g(toonE.b), x: g(gaten.length ? toonE.x : midden), y: g(toonE.y) };
+    // V735 (0.9.7, stap C1; PC5:115; OP8): een halve maan in meer gelijke platen: "uit 2× MB1", zoals "Nodig"
+    const meer: { sleutel: "" | "N"; n: Record<string, number> } = x.metAantal && p.aantal > 1 ? { sleutel: "N", n: { n: p.aantal } } : { sleutel: "", n: {} };
     const tekst =
       gaten.length + uitsparingen.length > 1 ? zin("beeld.openingenSnijden", { code: p.code, n: gaten.length + uitsparingen.length })
       // V360: een boog in de zijrand: 2r × r, het midden vanaf de onderrand
-      : zijBoog(eerste, gaten.length) ? zin("beeld.uitsparingSnijdenZij", { code: p.code, l: g(eerste.b), b: g(eerste.l), y: g(eerste.y + eerste.b / 2) })
+      : zijBoog(eerste, gaten.length) ? zin(`beeld.uitsparingSnijdenZij${meer.sleutel}`, { ...meer.n, code: p.code, l: g(eerste.b), b: g(eerste.l), y: g(eerste.y + eerste.b / 2) })
       // V432 (G-2): een vrij gat met een vorm noemt die vorm; een cirkel met haar middellijn
       : gaten.length === 1 && eerste.vorm && eerste.vorm.vorm !== "rechthoek" ? zin(gatZin(eerste), maat)
       : gaten.length === 1 ? zin("beeld.openingSnijden", maat)
       : rechthoekig && eerste.y > 1e-6 && eerste.x <= 1e-6 ? zin("beeld.uitsparingLinksboven", maat)
       : rechthoekig && eerste.y > 1e-6 && eerste.x + eerste.l >= p.lengte - 1e-6 ? zin("beeld.uitsparingRechtsboven", maat)
       : rechthoekig ? zin(eerste.y > 1e-6 ? "beeld.uitsparingRechthoekBoven" : "beeld.uitsparingRechthoek", maat)
-      : zin("beeld.uitsparingSnijden", maat);
+      : zin(`beeld.uitsparingSnijden${meer.sleutel}`, { ...maat, ...meer.n });
     const b = nieuwBeeld(x.stap, uit.length, {
       soort: "snijden",
       camera: "boven-voor-rechts",

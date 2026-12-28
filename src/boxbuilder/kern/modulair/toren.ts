@@ -192,6 +192,17 @@ export function torenFasen(o: Ontwerp): TorenPlan["fasen"] {
 }
 
 /**
+ * TO2 (a), RP3 (a), O-097-45 (V892; antwoord 13a ii van STOP 2): een toren met een los deksel en zonder bakken met inhoud
+ * (D5) opent in dezelfde fasen als een toren met inhoud (V577): het deksel gaat eerst af, dan draait helft B. Met een dak
+ * verandert er niets. Alleen de beweging; geen maat.
+ */
+export function torenDekselEerst(o: Ontwerp, kaal: TemplateResultaat): TemplateResultaat {
+  const { deksel, helft } = torenFasen(o);
+  if (deksel === undefined || !kaal.lades?.length) return kaal;
+  return { ...kaal, scharnieren: (kaal.scharnieren ?? []).map((s) => ({ ...s, fase: helft })), lades: kaal.lades.map((l) => ({ ...l, fase: deksel })) };
+}
+
+/**
  * TO1, BT1, RP1, RP3 (stap C deel 3): één bak met inhoud op zijn plaats in de toren. `r` is de bak als een modulaire doos
  * met één ruimte, in haar eigen assen (het midden van de bodem op x = z = 0, de onderkant op y = 0, voor = +z). De bak
  * schuift naar zijn hoek (`torenBakPlaats`); met de scharnierhoek voor spiegelt hij met de toren mee (M9, TO1: de kanten
@@ -413,6 +424,17 @@ export function basisWissel(o: Ontwerp, basis: Basis): BasisWissel | { weigering
  * tabel BASIS (`voetjes`).
  */
 export const voetjesFout = (o: Pick<Ontwerp, "modulair">): "voetjesBasis" | undefined => (BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].voetjes ? undefined : "voetjesBasis");
+
+/** De templates met een eigen deellijn (H19.2; H18.1, H18.2, H17). */
+const DEELLIJN_TEMPLATES: readonly string[] = ["d2", "d3", "bakkentoren"];
+
+/**
+ * H19.2, H17.3 (GR2; 27.33 V652, V830): heeft dit ontwerp een deellijn: hoort het gereedschap Deellijn erbij? De
+ * Diagonale deuren, de Kubus, de Bakkentoren en (0.9.7, stap D) de modulaire doos met de basis toren: haar deellijn is die
+ * van de Bakkentoren, de diagonaal van de scharnierhoek naar de open hoek (de parameter `scharnierhoek`; de naad `j`).
+ */
+export const heeftDeellijn = (o: Pick<Ontwerp, "template" | "modulair">): boolean =>
+  DEELLIJN_TEMPLATES.includes(o.template) || (o.template === "modulair" && BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].invoer === "toren");
 
 /** TO1 (H17.2): de KEUZES van de invoer van de toren (geen maat): dak of deksel, de scharnierhoek en de helft per laag. */
 export const TOREN_KEUZE = /^(bovenkant|scharnierhoek|helft\d+)$/;

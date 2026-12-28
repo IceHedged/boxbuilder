@@ -2,7 +2,7 @@
 // beeldmodel is JSON-baar. Met BEELDMODEL=1 schrijft deze test het beeldmodel van elke kaart naar docs/0.8/beeldmodel/.
 import { describe, expect, it } from "vitest";
 import { bc29, bc3, bc32, bc9 } from "../src/boxbuilder/kern/instructie/controle";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { binnenRand, materiaalVan, maatVan, vlakOnderPaneel } from "../src/boxbuilder/kern/instructie/werkstuk";
 import type { Blok3D, Vec3 } from "../src/boxbuilder/kern/ruimte";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";

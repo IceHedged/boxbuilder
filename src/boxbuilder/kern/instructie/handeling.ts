@@ -1,7 +1,9 @@
 // H25 (plan 0.8, N36, N42): het handelingsmodel en het beeldmodel. Eén beeld = één handeling. Het beeldmodel is data
 // (JSON-baar, AR5): de tekening (teken/beeld.ts) en de beeldcontrole (controle.ts) lezen hetzelfde beeldmodel.
 // Geen DOM.
-import { HERZIEN_085 } from "../herzien";
+import { tekensInBeelden, type LegendaTeken } from "./legendatekens";
+import { HERZIEN } from "../herzien";
+import type { Gat, Punt2 } from "../bouwstenen/karton";
 import type { Blok3D, Vec3 } from "../ruimte";
 import type { Kijk } from "../zicht";
 
@@ -30,6 +32,10 @@ export interface Tekst {
   waarden?: Record<string, string | number>;
   /** BR8, BC11: de P-code van het vel, achter de zin ("(vel P3)") als een stap meer vellen heeft. */
   vel?: string;
+  /** V896 (PH-095-22): bij "× n": alle vellen van de gelijke delen, in plaats van de ene code in `waarden.code` of `vel` ("P14, P15"). */
+  vellen?: string;
+  /** V896, BC22: met de lijst van vellen erachter geldt de kortere zin (`<sleutel>.kort`). */
+  kort?: true;
 }
 
 /** H25.4, WS1: het materiaal van een zijvlak. */
@@ -70,6 +76,11 @@ export interface BeeldPapier {
   materiaal: Exclude<Materiaal, { soort: "karton" }>;
   /** N39: dit vel is het actiedeel. */
   actie?: boolean;
+  /**
+   * V789 (0.9.7, stap C2; O-3): pas na het kiezen van de camera wordt dit paneel actiedeel: de camera van
+   * een reeks stappen volgt het vlak waar het om gaat, niet de flappen eromheen. stappen.ts haalt het veld na gebruik weg.
+   */
+  actieNaCamera?: true;
   geest?: boolean;
   /** N40: lijm op de kant naar de kijker (arcering). */
   lijm?: boolean;
@@ -98,12 +109,21 @@ export interface BeeldPapier {
   doelEen?: boolean;
   /** O7, WS5 (plan 0.8.1, P4): in een eerdere stap geplakt op dit zijvlak ("blok#index"); het hoort nu bij dat zijvlak. */
   vastOp?: string;
+  /** KH5, O-096-96 c (0.9.7, V742): dit vel zit al op het actiedeel (de bak die op het vel gaat): het hoort erbij en wordt geen geest. */
+  opActie?: true;
+  /** PH-095-17 (0.9.7, V742): de rest van een ouder vel naast het nieuwe vel (de bovenrand boven het binnenvel). */
+  rand?: true;
+  /** K14, HL8 (0.9.7, V744): papier per lade: dit vel zit op lade 2 of 3; schuift die lade, dan hoort het papier bij het actiedeel. */
+  eigenLade?: true;
   /** BB6: het vel is hier afgebroken getekend (breuklijn); de volle maat staat in "Nodig". */
   breuk?: [Vec3, Vec3];
 }
 
 /** BT6: soorten pijlen. Bouwplan 0.8.6, MH9: "heenEnTerug", een rechte pijl met een punt aan beide einden. */
 export type PijlSoort = "recht" | "boog" | "zigzag" | "draai" | "heenEnTerug";
+
+/** V915 (0.9.7, stap G): een maat met `toon` staat in het beeld vanaf deze lengte op papier (mm); een andere vanaf 0,3. */
+export const TOON_KORT = 0.1;
 
 export interface BeeldPijl {
   soort: PijlSoort;
@@ -179,6 +199,20 @@ export interface BeeldMaat {
    * van 0.9.6 zetten de vlag (G22).
    */
   toon?: boolean;
+  /**
+   * V915 (0.9.7, stap G; SH3b): twee plaatsen (bij de twee einden) voor deze maat als zij kort is en buiten de loep valt: zij krijgt
+   * dan `toon` en staat aan het eind bij de lezer (camera.ts, `zetLoep`). Het veld gaat daarna weg.
+   */
+  buitenLoep?: { van: Vec3; naar: Vec3 }[];
+  /** V948 (0.9.7, stap G): deze maat blijft in de loep; ligt haar plaats achter een deel, dan neemt zij een van `buitenLoep`. Het veld gaat daarna weg. */
+  blijftHoofd?: true;
+  /**
+   * V916 (0.9.7, stap G; HS23): plaatsen waar deze maat ook kan staan; `zetLoep` (camera.ts) neemt de plaats waarvan het vlak
+   * (`normaal`) naar de lezer kijkt en die geen deel bedekt, het dichtst bij de lezer. Het veld gaat daarna weg.
+   */
+  einden?: { van: Vec3; naar: Vec3; normaal?: Vec3 }[];
+  /** V916 (SH3g): deze maat hoort in het volgende beeld (het deel op zijn plaats), op deze plaats: de punt van een driehoek. */
+  inVolgende?: { van: Vec3; naar: Vec3 };
   /** Richting op papier waarin de maatlijn uitsteekt (wereld). */
   opzij?: Vec3;
   /**
@@ -209,7 +243,7 @@ export const SYMBOLEN_096: readonly SymboolSoort[] = ["draaipunt", "doorsnede"];
  * houdt de winkelhaak. FP3 (0.9.5): de maat van de frontplaat tegen de opening; LN1: de lade loopt in de losse bak (nieuwe zinnen: geen oud
  * beeld verandert).
  */
-export const PROEF_ZINNEN: readonly string[] = ["beeld.bakPast", "beeld.bakPast2", "beeld.bakkenPassen", "beeld.bakkenPassen2", "beeld.zitOp", "beeld.ladeLoopt", "beeld.proef", "beeld.magneetProef", "beeld.folieProef", "beeld.folieProefDicht", "beeld.vangerProef", "beeld.inzetControle", "beeld.inzetVoorwerp", "beeld.inzetVoorwerpen", "beeld.frontplaatMaat", "beeld.frontplaatMaatVol", "beeld.ladeLooptIn", "beeld.ladeLooptNiveau"];
+export const PROEF_ZINNEN: readonly string[] = ["beeld.bakPast", "beeld.bakPast2", "beeld.bakkenPassen", "beeld.bakkenPassen2", "beeld.zitOp", "beeld.ladeLoopt", "beeld.ladesLopen", "beeld.proef", "beeld.magneetProef", "beeld.folieProef", "beeld.folieProefDicht", "beeld.vangerProef", "beeld.inzetControle", "beeld.inzetVoorwerp", "beeld.inzetVoorwerpen", "beeld.frontplaatMaat", "beeld.frontplaatMaatVol", "beeld.ladeLooptIn", "beeld.ladeLooptNiveau"];
 /**
  * PN3, V279 (bouwplan 0.9, stap G, blinde lezer G-3): op een kaart met `herzien` is ook de proef van pen en lus ("Sluit
  * de doos: de lus gaat over de pen") een proef met het symbool "controleer". De oude kaarten houden hun beeld (G22).
@@ -238,7 +272,7 @@ const GROEP_FOLIE_BEELD = "folie";
  * een magneet). Alleen op een kaart met `herzien`; anders undefined.
  */
 export function stippelPapier(model: Pick<Beeldmodel, "stappen"> & Partial<Pick<Beeldmodel, "patroon" | "template">>): string | undefined {
-  if (!model.patroon?.length || !model.template || !HERZIEN_085.includes(model.template)) return undefined;
+  if (!model.patroon?.length || !model.template || !HERZIEN.includes(model.template)) return undefined;
   const patroon = new Set(model.patroon.map((k) => k.toLowerCase()));
   for (const b of model.stappen.flatMap((s) => s.beelden)) {
     for (const m of [...b.papier.map((p) => p.materiaal), ...b.delen.flatMap((d) => d.bekleed ?? []).map((x) => x.materiaal)]) {
@@ -248,8 +282,19 @@ export function stippelPapier(model: Pick<Beeldmodel, "stappen"> & Partial<Pick<
   return undefined;
 }
 
+/** HS21, VT1 d, V287, V904: wat er in de legenda van een handleiding staat, of wat haar beelden gebruiken. */
+export interface LegendaInhoud {
+  symbolen: SymboolSoort[];
+  pijlen: PijlSoort[];
+  stalen: Staal[];
+  vouw: boolean;
+  inzet: boolean;
+  /** V904 (vraag 9 en 10; W17): de tekens met een eigen regel (`legendatekens.ts`); alleen op een kaart met `herzien` (G22). */
+  tekens: LegendaTeken[];
+}
+
 /** HS21: wat de beelden van een handleiding gebruiken: symbolen, pijlsoorten en stalen (BC35). */
-export function gebruiktInBeelden(model: Pick<Beeldmodel, "stappen"> & Partial<Pick<Beeldmodel, "patroon" | "template">>): { symbolen: SymboolSoort[]; pijlen: PijlSoort[]; stalen: Staal[]; vouw: boolean; inzet: boolean } {
+export function gebruiktInBeelden(model: Pick<Beeldmodel, "stappen"> & Partial<Pick<Beeldmodel, "patroon" | "template">>): LegendaInhoud {
   const beelden = model.stappen.flatMap((s) => s.beelden);
   const symbolen = new Set<SymboolSoort>();
   const pijlen = new Set<PijlSoort>();
@@ -265,7 +310,7 @@ export function gebruiktInBeelden(model: Pick<Beeldmodel, "stappen"> & Partial<P
       // H27.27, W17 (0.9.4): de acrylspiegel (glansstrepen)
       else if (d.blok.groep === "acrylspiegel") stalen.add("acrylspiegel");
       // V288: de strook magneetfolie (MF3)
-      else if (d.blok.code === "magneetfolie" && !d.geest && model.template && HERZIEN_085.includes(model.template)) stalen.add("magneetfolie");
+      else if (d.blok.code === "magneetfolie" && !d.geest && model.template && HERZIEN.includes(model.template)) stalen.add("magneetfolie");
       else if (d.blok.materiaal === "karton") stalen.add("karton");
       for (const x of d.bekleed ?? []) if (x.materiaal.soort !== "karton") stalen.add(x.materiaal.rol === "vouwkarton" ? "vouwkarton" : x.materiaal.soort);
     }
@@ -274,7 +319,7 @@ export function gebruiktInBeelden(model: Pick<Beeldmodel, "stappen"> & Partial<P
   // V288: papier met stippen (BT3)
   if (stippelPapier(model)) stalen.add("stippen");
   // VT1 d (0.9.0): het vouwsymbool (alleen op de kaarten met `herzien`: de andere hebben het teken niet)
-  return { symbolen: [...symbolen], pijlen: [...pijlen], stalen: [...stalen], vouw: beelden.some((b) => !!b.vouwen?.length), inzet: beelden.some((b) => b.inzet === "vanBoven") };
+  return { symbolen: [...symbolen], pijlen: [...pijlen], stalen: [...stalen], vouw: beelden.some((b) => !!b.vouwen?.length), inzet: beelden.some((b) => b.inzet === "vanBoven"), tekens: model.template && HERZIEN.includes(model.template) ? tekensInBeelden(model) : [] };
 }
 
 /**
@@ -292,7 +337,7 @@ export function vouwkartonMateriaal(model: Pick<Beeldmodel, "stappen">): Exclude
  * HS21 (bouwplan 0.8.8): de inhoud van de legenda van een handleiding. De legenda (`teken/legenda.ts`) en de controle
  * (BC35) lezen deze ene lijst: de vaste symbolen, pijlen en stalen, en de extra die de beelden gebruiken.
  */
-export function legendaInhoud(model: Pick<Beeldmodel, "stappen"> & Partial<Pick<Beeldmodel, "patroon" | "template">>): { symbolen: SymboolSoort[]; pijlen: PijlSoort[]; stalen: Staal[]; vouw: boolean; inzet: boolean } {
+export function legendaInhoud(model: Pick<Beeldmodel, "stappen"> & Partial<Pick<Beeldmodel, "patroon" | "template">>): LegendaInhoud {
   const g = gebruiktInBeelden(model);
   return {
     symbolen: [...SYMBOLEN, ...[...SYMBOLEN_EXTRA, ...SYMBOLEN_096].filter((x) => g.symbolen.includes(x))],
@@ -303,6 +348,8 @@ export function legendaInhoud(model: Pick<Beeldmodel, "stappen"> & Partial<Pick<
     vouw: g.vouw,
     // HT8, V287: de uitleg van de inzet "van boven" als een beeld haar heeft
     inzet: g.inzet,
+    // V904: elke regel alleen als het teken in een beeld van de handleiding staat
+    tekens: g.tekens,
   };
 }
 
@@ -359,7 +406,8 @@ export interface Beeld {
   groep: string;
   /**
    * H28, PN3, MF3 (bouwplan 0.9, ronde 0.9.0): dit beeld toont een ander onderdeel dan dat van de stap (de bak met de
-   * lus in de stap van de kast; de kast plat in de stap van de bak): BC10 toetst het werkstuk van dít onderdeel.
+   * lus in de stap van de kast; de kast plat in de stap van de bak): BC10 toetst het werkstuk van dít onderdeel. Of "lipje" (V894): het losse
+   * lipje met de pen, vóór het aan de doos komt; dan staat er geen karton van de doos in het beeld.
    */
   werkstuk?: string;
   /**
@@ -374,7 +422,8 @@ export interface Beeld {
   delen: BeeldDeel[];
   papier: BeeldPapier[];
   /** N40: zijvlakken van karton met lijm (arcering); `punten` = alleen dit deel van het zijvlak (de lijmstrook). */
-  lijm: { blok: string; index: number; punten?: Vec3[] }[];
+  // PH-10 (V903): `verborgen`: de strook is in dit beeld niet te zien: een gestreepte omtrek in de lijmkleur (lijmrand.ts)
+  lijm: { blok: string; index: number; punten?: Vec3[]; verborgen?: true }[];
   /** KH4, BC2: het doelvlak van de handeling (zijvlakken), naast het actiedeel. */
   doel?: { blok: string; index: number }[];
   /** LC8 (bouwplan 0.8.6), KH4, BC2b: het doel moet te zien zijn als de geest afdekt; anders een beeld van achter. */
@@ -409,16 +458,32 @@ export interface Beeld {
    */
   kiesZicht?: true;
   /**
+   * O-096-52 (0.9.7, V675): bij `kiesZicht`: dit beeld telt niet mee voor de camera van zijn groep (de andere beelden van de
+   * groep houden hun camera, G22). Gaat na het kiezen weg, zoals `kiesZicht`.
+   */
+  buitenGroep?: true;
+  /**
+   * O-096-53 (0.9.7, stap C1; V680; BC31, V614): het werkstuk blijft in dit beeld op een vlak staan: is na het kiezen van de
+   * geesten alleen een plaat op haar rand nog dicht (minder dan 100 mm² op de tafel), dan wordt de plaat op de tafel die het
+   * doel het minst bedekt weer dicht, als het doel dan nog voor 60 % te zien is. Gaat na gebruik weg, zoals `kiesZicht`.
+   */
+  voetVast?: true;
+  /**
    * Stap H (0.9.5, paginacontrole P1; BC2): bij `kiesZicht`: het zicht op een fijn raster. Een flap van 2,5 mm valt anders
    * tussen de vakjes: geen wand werd doorzichtig en de flap was niet te zien. Gaat na het kiezen weg, zoals `kiesZicht`.
    */
   fijnZicht?: true;
   /**
+   * V785 (0.9.7, stap C2; O-096-73; BC2b): blokken die alleen actiedeel worden als het smallere actiedeel (de scharniersteun)
+   * geen 60 % haalt als de geest afdekt. camera.ts haalt het veld na gebruik weg.
+   */
+  actieTerug?: string[];
+  /**
    * V428 (ronde 0.9.3, versie 0.9.4, stap G; O-094-10): haalt het beeld binnen in de bak geen 60 % als de geest afdekt
    * (BC2b), dan worden de delen die het doel het meest bedekken één voor één laag afgesneden, ook onder de grens van
    * 15 % (KH5). camera.ts haalt de vlag na gebruik weg (DI6).
    */
-  snijTotZicht?: true;
+  snijTotZicht?: true | "gedraaid"; // ("gedraaid": V969, ook een wand van een gekanteld deel)
   /**
    * H27.31, ZN3, V626 (0.9.6): is één actiedeel op zich voor minder dan 60 % te zien (een paar benen van een splitpen in de
    * hoek), dan wordt de wand ervoor laag afgesneden, ook als het beeld als geheel wel 60 % haalt. camera.ts haalt de vlag na
@@ -430,9 +495,24 @@ export interface Beeld {
    * naast het deel met een korte lijn.
    */
   codeNaast?: string[];
+  /**
+   * HS25, O-095-23 (0.9.7, stap C1; V745): deze delen (blok-ids) noemt de zin; is zo'n deel een geest, dan houdt het zijn code
+   * (ernaast, met een korte lijn, zoals HS22): "vouw de omslagen onder de bodem" toont dan ook waar de bodem is.
+   */
+  codeGeest?: string[];
+  /**
+   * G-13 (0.9.7, stap G; V929): de platen (blok-ids) waar het papier van dit beeld op komt. `plaatVanVel` (stappen.ts) maakt er na
+   * het kiezen van de camera "op X" op het papier of `codeGeest` van en haalt het veld weg.
+   */
+  plaatVanVel?: string[];
   /** KH5 (bouwplan 0.8.6, blinde lezer E-7): het papier dat op het actiedeel geplakt is, wordt nooit een geest. */
   papierMetActie?: true;
   pijlen: BeeldPijl[];
+  /**
+   * O-096-79 (V903; W17; KH2b): het deel kantelt 90° om deze onderrand (dik, in de actiekleur; de rand blijft op de tafel);
+   * `na`: de omhulling waar het daarna staat (grijze streepjes). Het beeld toont het deel zoals het nu ligt; `rechtop`: weer omhoog.
+   */
+  kantel?: { rand: [Vec3, Vec3]; na: { min: Vec3; max: Vec3 }; rechtop?: true };
   /** VT1 (0.9.0): de vouwsymbolen van een vouwbeeld (alleen op de kaarten met `herzien`). */
   vouwen?: Vouw[];
   richtlijnen: Richtlijn[];
@@ -442,6 +522,11 @@ export interface Beeld {
    */
   middenlijnen?: Richtlijn[];
   maten: BeeldMaat[];
+  /**
+   * V925 (0.9.7, stap G; SH3f): dezelfde maat op verschillende hoeken: camera.ts voegt de set toe die de lezer het best ziet (vooraan,
+   * niet achter een deel) en haalt het veld weg.
+   */
+  kiesMaten?: BeeldMaat[][];
   symbolen: BeeldSymbool[];
   loep?: Loep;
   /** SH3h (plan 0.8.1, P7, blinde lezer ronde 4): de loep staat op deze delen (blok-ids), ook als er meer actiedelen zijn. */
@@ -458,10 +543,17 @@ export interface Beeld {
   zonderLoep?: true;
   /** Blinde lezer 0.8.6, B-3 (bouwplan 0.8.7): punten (wereld) die ook in de loep van `loepDelen` vallen (de lijm in de plaat). */
   loepPunten?: Vec3[];
+  /** V946 (0.9.7, stap G; BC25): deze punten staan alle in de loep: haar midden ligt ertussen en zij vergroot zo nodig minder (twee inkepingen). */
+  loepHeel?: Vec3[];
   /** HS24 (bouwplan 0.8.8): de loep staat op een punt van een vlak (`loepPunten`) met ten minste deze vergroting. */
   loepMin?: number;
   /** SU2, V618 (0.9.6): de loep vergroot ten hoogste zoveel: het detail blijft in zijn omgeving te herkennen. */
   loepMax?: number;
+  /**
+   * V781 (0.9.7, stap C2; O-094-14, G-14, D-5; N39, BT1): de contour in de actiekleur ligt om elke lijmstrook (`lijm`), niet
+   * om het hele deel dat de lijm krijgt; een strook achter een wand krijgt een streeplijn. Alleen herziene kaarten.
+   */
+  omtrekLijm?: true;
   /** HS24: de loep toont één van zoveel gelijke details ("× 4" naast de loep). */
   loepAantal?: number;
   beweging?: Beweging;
@@ -473,9 +565,11 @@ export interface Beeld {
    * BT13 (plan 0.8.1, P7, blinde lezer): de naam van het actiedeel als het geen code op de tekening heeft: de P-code
    * van een vel ("P4") of een sleutel van een naam ("rolkort.lusje"). De tekening zet de naam op of naast het deel.
    */
-  actieNaam?: { code?: string; sleutel?: string };
+  actieNaam?: { code?: string; sleutel?: string; /** V896: alle vellen bij "× n" ("P14, P15") */ alle?: string };
   /** V81, F-8 (stap M2): delen zonder code (blok-ids) met hun naam (een rol: `rolkort.<rol>`), zoals BT13. */
-  namen?: { blokken: string[]; rol: string }[];
+  namen?: { blokken: string[]; rol: string; /** V895: het nummer in de naam ("bak 1") */ nr?: number }[];
+  /** O-093-14 (V897): dit beeld legt of zet een los deel op de tafel: geen pijl (BC23 toetst dat het er ook ligt). */
+  neerleggen?: true;
   /** KH4b (plan 0.8.1, P6, O15): de handeling gebeurt aan de binnenkant: de camera waarin het actiedeel het best te zien is. */
   vanBinnen?: boolean;
   /**
@@ -514,9 +608,12 @@ export interface Beeld {
 /** LY2: wat de lezer nodig heeft (de kolom "Nodig"). */
 export interface Nodig {
   /** `dikte` (H27.23, DI4, V314; blinde lezer 0.9.2, G-1): alleen bij een deel met een eigen dikte (niet t). */
-  karton: { code: string; naam: Tekst; aantal: number; maat: string; dikte?: number }[];
+  karton: { code: string; naam: Tekst; aantal: number; maat: string; dikte?: number; vorm?: Punt2[]; gaten?: Gat[] }[]; // `vorm`, `gaten` (V703): het silhouet is de ware vorm
   /** MD22 (bouwplan 0.8.7): `vouwkarton`: het vel van een inzet (kop "Vouwkarton" in plaats van "Papier en linnen"). */
-  papier: { naam: string; kleur: string; codes: string[]; linnen?: boolean; maat?: string; vouwkarton?: true }[];
+  papier: { naam: string; kleur: string; codes: string[]; linnen?: boolean; maat?: string; vouwkarton?: true; /** V701: de naam van een scharnierstrook zoals in de zin ("C L–NC L"), bij de codes van het snijvel. */ strook?: string[]; /** G-18 (V931): twee stroken op dezelfde naad: de kant. */ zijde?: "binnen" | "buiten" }[];
+  /** V702 (0.9.7, O-096-78): wat in deze stap in de doos komt en geen karton of papier is: pen, lipje, band, lint, splitpennen, voetjes, vulling, magneten, folie, knop, kraftpapier. */
+  onderdelen?: Tekst[];
+  /** Het gereedschap (V702: uit de tekens van de beelden). */
   hulp: Tekst[];
   drogen?: Tekst;
   /** H27.31, LO1, V599 (0.9.6): karton snijden met elk deel één keer op de tafel: past de lijst niet op de bladzijde, dan zonder namen. */
@@ -551,6 +648,40 @@ export interface Beeldmodel {
   /** BT3: papierkleuren met een stippelpatroon (te dicht bij karton). */
   patroon: string[];
   stappen: StapBeelden[];
+}
+
+/** MT54: de zinnen van een klaar-beeld ("Klaar: …"): het toont geen handeling. */
+const KLAAR_ZIN = /^beeld\.(klaar|dekseltjeLigt$|valsLigt$|losseWandStaat$)/;
+
+/**
+ * HL8, O-096-96 j (V902; W17): hoe vaak de lezer de handelingen van een stap met `herhaling` nog moet doen als hij de
+ * beelden gevolgd heeft. De stap toont één exemplaar: "× herhaling". Tonen de beelden van de stap zelf al meer exemplaren
+ * (de twee deuren met elk hun vel, de lades in vak 1, 2 en 3), dan zoveel minder, en bij alle exemplaren 1: geen teken.
+ * `exemplaren`: per herhaald deel van de stap de blokken van elk exemplaar.
+ */
+export function keerTeDoen(s: Pick<StapBeelden, "herhaling" | "beelden" | "nodig">, exemplaren: string[][][] = []): number {
+  const n = s.herhaling ?? 1;
+  if (n < 2) return 1;
+  let getoond = 1;
+  if (s.nodig.papier.length) {
+    // een vel per exemplaar: de codes van gelijke vellen staan op één regel van "Je hebt nodig" (P9, P12)
+    const codes = new Set(s.beelden.filter((b) => !b.symbolen.some((x) => x.soort === "herhaal")).map((b) => String(b.zin.waarden?.code ?? b.zin.vel ?? "")));
+    for (const p of s.nodig.papier) getoond = Math.max(getoond, p.codes.filter((x) => codes.has(x)).length);
+    const rij = s.nodig.papier.find((p) => p.codes.filter((x) => codes.has(x)).length === getoond);
+    if (getoond > 1 && rij) return rij.codes.length % getoond ? 1 : rij.codes.length / getoond;
+  } else {
+    const actie = new Set(s.beelden.flatMap((b) => b.delen.filter((d) => d.rol === "actie" && !d.geest).map((d) => d.blok.id)));
+    getoond = Math.max(1, ...exemplaren.map((x) => x.filter((e) => e.some((id) => actie.has(id))).length));
+  }
+  return n % getoond ? 1 : n / getoond;
+}
+
+export const isKlaarBeeld = (b: Pick<Beeld, "zin">): boolean => KLAAR_ZIN.test(b.zin.sleutel);
+
+/** V902: "× n" in elk handelingsbeeld dat het teken nog niet heeft; een klaar-beeld toont geen handeling (MT54). */
+export function metHerhaling(beelden: Beeld[], n: number): Beeld[] {
+  if (n < 2) return beelden;
+  return beelden.map((b) => (isKlaarBeeld(b) || b.symbolen.some((x) => x.soort === "herhaal") ? b : { ...b, symbolen: [...b.symbolen, { soort: "herhaal", tekst: `× ${n}` }] }));
 }
 
 /** De letter van beeld i (0 → a, 25 → z, 26 → aa). */

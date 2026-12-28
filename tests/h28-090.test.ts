@@ -17,7 +17,7 @@ import type { Ontwerp, Sluiting } from "../src/boxbuilder/kern/ontwerp";
 import { sluitingBlokken } from "../src/boxbuilder/kern/sluiting3d";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { effectieveStuklijst } from "../src/boxbuilder/kern/stuklijst";
 import { teksten } from "../src/boxbuilder/pdf/handleiding";
 import { voorbladTemplate } from "../src/boxbuilder/teken/handleiding";
@@ -605,15 +605,15 @@ const en = teksten("en");
 describe("PN3 (handleiding): het recept van pen en lus op de Magneetdoos", () => {
   const stap = () => modelVan(PEN_LUS).model.stappen.find((s) => s.id === "kast.sluiting")!;
 
-  it("de stap heeft 5 beelden: sneden, band door de sneden, band vast, lipje op K4, proef; geen terugval (N45)", () => {
+  it("de stap heeft 6 beelden: sneden, band door de sneden, band vast, pen op het lipje (V894), lipje op K4, proef; geen terugval (N45)", () => {
     const { fouten } = modelVan(PEN_LUS);
     expect(fouten).toEqual([]);
-    expect(stap().beelden.map((b) => b.zin.sleutel)).toEqual(["beeld.sneden", "beeld.lusDoor", "beeld.lusVast", "beeld.lipjePen", "beeld.sluitProef"]);
-    expect(stap().beelden.map((b) => b.soort)).toEqual(["snijden", "plaatsen", "lijmen", "plaatsen", "controleren"]);
+    expect(stap().beelden.map((b) => b.zin.sleutel)).toEqual(["beeld.snedenPlaats", "beeld.lusDoor", "beeld.lusVast", "beeld.penOpLipje", "beeld.lipjePen", "beeld.sluitProef"]);
+    expect(stap().beelden.map((b) => b.soort)).toEqual(["snijden", "plaatsen", "lijmen", "plaatsen", "plaatsen", "controleren"]);
   });
 
-  it("a–c tonen de bak alleen (de lus zit op B2 en de bak zit nog niet vast); d toont de kast plat met K4", () => {
-    const [a, b, c, d, e] = stap().beelden;
+  it("a–c tonen de bak alleen (de lus zit op B2 en de bak zit nog niet vast); e toont de kast plat met K4", () => {
+    const [a, b, c, , d, e] = stap().beelden;
     for (const x of [a!, b!, c!]) {
       expect(x.groep, x.id).toBe("bak");
       expect(x.werkstuk, x.id).toBe("bak");
@@ -632,10 +632,11 @@ describe("PN3 (handleiding): het recept van pen en lus op de Magneetdoos", () =>
     for (const id of ["A", "B2", "K1", "K4"]) expect(ids.has(id), id).toBe(true);
   });
 
-  it("de zinnen noemen 4 sneden van 6 in B, 10 uit elkaar; het lipje van 24 op K4", () => {
-    const [a, , , d] = stap().beelden;
-    expect(zinTekst(nl, a!.zin)).toBe("Snijd 4 sneden van 6 mm in B, 10 mm uit elkaar.");
-    expect(zinTekst(nl, d!.zin)).toBe("Lijm het lipje met de pen op K4; het lipje is 24 mm.");
+  // O-096-44 (0.9.7, stap C1; V663): de zin noemde de breedte van het band (6); de snede is de lusbreedte + 1 = 7 (S5)
+  it("de zinnen noemen 4 sneden van 7 in B, 10 uit elkaar; het lipje van 24 op K4", () => {
+    const [a, , , , d] = stap().beelden;
+    expect(zinTekst(nl, a!.zin)).toBe("Snijd 4 sneden (7 mm) in B: midden 45 van elk eind, 10 ertussen.");
+    expect(zinTekst(nl, d!.zin)).toBe("Lijm het lipje met de pen 25 mm op K4; 24 mm blijft vrij.");
     for (const b of stap().beelden) for (const tk of [nl, en]) expect(zinTekst(tk, b.zin)).not.toMatch(/\{\w+\}|beeld\./);
   });
 
@@ -652,7 +653,8 @@ describe("PN3 (handleiding): het recept van pen en lus op de Magneetdoos", () =>
 
 describe("MF3 (handleiding): het recept van de magneetfolie", () => {
   const stap = (s: Sluiting) => modelVan(s).model.stappen.find((x) => x.id === "bak.magneet")!;
-  const hulp = (s: Sluiting) => stap(s).nodig.hulp.map((h) => zinTekst(nl, h));
+  // (V702, 0.9.7: de magneetfolie staat onder Onderdelen)
+  const hulp = (s: Sluiting) => [...(stap(s).nodig.onderdelen ?? []), ...stap(s).nodig.hulp].map((h) => zinTekst(nl, h));
 
   it("onder het papier: 5 beelden (de stap magneten heeft er 7); de kop is 'Bak: magneetfolie'", () => {
     expect(modelVan(FOLIE).fouten).toEqual([]);

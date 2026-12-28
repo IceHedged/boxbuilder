@@ -1,6 +1,6 @@
 // Plan 0.2, 2.1: register van de templates: id → invoer, afgeleide parameters, segmenten, presets, bereken.
 import { nieuwOntwerp, type Ontwerp, type Parameter, type TemplateId } from "../ontwerp";
-import { berekenMaten } from "./kraagdoos";
+import { BINNENBODEM_CODE, berekenMaten } from "./kraagdoos";
 import { bouwBlokken } from "./kraagdoos3d";
 import { O1 } from "./o1-vakkenbak";
 import { O2 } from "./o2-scharnierdoos";
@@ -28,6 +28,7 @@ import { alsLosseStrook, linnenScharnierenVan, type LinnenScharnier } from "../s
 import { metLadeSegmenten } from "./lades";
 import { LUSJE } from "../bouwstenen/lade";
 import { groep } from "../bouwplan";
+import { schotNummers, wandNamen } from "../plaatnamen";
 import { materiaalVan } from "../materiaal";
 
 /** H15.2: de vijf lagen van de kraagdoos als bekledingsvlakken (H16.3: oude laag-ids als alias). */
@@ -70,7 +71,10 @@ const KRAAGDOOS: TemplateInfo = {
     const m = berekenMaten(o);
     return {
       template: "kraagdoos",
-      karton: Object.values(m.delen),
+      // O-097-2 (0.9.7; V657, V690), H4, A6, H14: de kartonnen binnenbodem (Li − 1 × Wi − 1) is een regel van de
+      // kartonstuklijst, alleen bij de binnenbodem "karton". De plaat is t dik (het blok in 3D is db = t + 2p: de plaat
+      // met haar papier). De code is BB, zoals bij de Veelhoekdoos (VH7); het blok houdt zijn id "binnenbodem".
+      karton: [...Object.values(m.delen), ...(m.binnenbodem.plaat ? [{ code: BINNENBODEM_CODE, ...m.binnenbodem.plaat }] : [])],
       blokken: bouwBlokken(m),
       bekleding: kraagdoosVlakken(m),
       // H4: het deksel rust op de buitenwand; dicht = bak + hd
@@ -85,17 +89,25 @@ const KRAAGDOOS: TemplateInfo = {
     };
   },
   // OD4, AR2 (bouwplan 0.8.5, stap B): de onderdelen en samenvoegingen van de kraagdoos, in de volgorde van BV1
-  bouwplan: () => ({
+  // H4, H5 (6), GV1 (V849): de kartonnen binnenbodem is een eigen plaat: eerst bekleed (de omslag onder de plaat), dan in de
+  // beklede bak gelijmd, vóór de kraag. Alleen papier (A6): het vel gaat direct op de bodem van de bak, zoals het was.
+  bouwplan: (r) => {
+    const plaat = r.blokken.some((b) => b.groep === "binnenbodem" && b.materiaal === "karton");
+    return {
     delen: [
-      { id: "bak", soort: "bak", bij: groep("bak", "binnenbodem") },
+      { id: "bak", soort: "bak", bij: plaat ? groep("bak") : groep("bak", "binnenbodem") },
+      ...(plaat ? [{ id: "binnenbodem", soort: "plaat" as const, bij: groep("binnenbodem"), lid: "lid.binnenbodem" }] : []),
       { id: "kraag", soort: "kraag", bij: groep("kraag") },
       { id: "deksel", soort: "deksel", bij: groep("deksel") },
     ],
     samen: [
-      { id: "kraagInBak", delen: ["bak", "kraag"], verbinding: "lijm" },
+      ...(plaat ? [{ id: "binnenbodemInBak", delen: ["bak", "binnenbodem"], verbinding: "lijm" as const }] : []),
+      // (GV4, DK4: de kraag staat op de binnenbodem, H4, en komt dus na het plaatsen van die plaat)
+      { id: "kraagInBak", ...(plaat ? { na: ["binnenbodemInBak"] } : {}), delen: ["bak", "kraag"], verbinding: "lijm" },
       { id: "dekselPassen", delen: ["bak", "kraag", "deksel"], verbinding: "schuif" },
     ],
-  }),
+    };
+  },
 };
 
 /** Templates die in deze versie gebouwd zijn, in de volgorde van de templatekeuze. */
@@ -130,7 +142,8 @@ export function berekenTemplate(o: Ontwerp): TemplateResultaat {
   const r = metLusjes(metLadeSegmenten(o, templateInfo(o.template).bereken(o)));
   // H21, SZ6: de linnen scharnieren uit de kern; H15.7, BZ2: binnen en buiten per exemplaar
   // KP4 (bouwplan 0.8.6): de stroken van de kleppen van een modulaire doos komen uit de template zelf
-  const uit = metExemplaren(linnenApart(o, { ...r, linnenScharnieren: [...onderSierpapier(o, linnenScharnierenVan(r), r), ...(r.linnenScharnieren ?? [])] }));
+  // V883, V888 (0.9.7, stap F): "Lange wand" en "Korte wand" volgen de lengte; schotten met een andere maat krijgen een nummer
+  const uit = wandNamen(o, schotNummers(metExemplaren(linnenApart(o, { ...r, linnenScharnieren: [...onderSierpapier(o, linnenScharnierenVan(r), r), ...(r.linnenScharnieren ?? [])] }))));
   // H27.23, LP3, TG1, TG2 (bouwplan 0.9, 0.9.2): de meldingen over het materiaal en het kraftpapier (V309: herzien)
   const m = materiaalVan(o, uit);
   if (!m.meldingen.length && !m.hulpmiddelen.length) return uit;

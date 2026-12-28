@@ -65,8 +65,10 @@ describe("MT53, V612 (ronde 0.9.5, versie 0.9.6): de matrixgroep vorm-* paarsgew
     const ids = matrix096Vormen().map((c) => c.id);
     // V630 (stap G): drie vaste ontwerpen erbij (`modulair-vormzwenk-NNN`): een lade door de wand aan de naad van de zwenkbakken
     // V633 (stap G): twee erbij (`modulair-vormklep-NNN`): een klep onder de rand naar een wand, in de toren en de ladetoren
-    expect(new Set(ids).size).toBe(rompen.length + dozen.length + 3 + 2);
-    for (const id of ids) expect(id).toMatch(/^modulair-vorm(doos|zwenk|klep)?-\d{3}@(standaard|klein|groot)$/);
+    // V863 (0.9.7, T13): één erbij, aan het eind (`modulair-vormfront-001`): een etiketvak op een frontplaat in een romp
+    expect(ids[ids.length - 1]).toBe("modulair-vormfront-001@standaard");
+    expect(new Set(ids).size).toBe(rompen.length + dozen.length + 3 + 2 + 1);
+    for (const id of ids) expect(id).toMatch(/^modulair-vorm(doos|zwenk|klep|front)?-\d{3}@(standaard|klein|groot)$/);
     expect(matrix096Klep().map((c) => [c.id, c.combinatie.keuze])).toEqual([
       ["modulair-vormklep-001@standaard", "toren-klep-voor"],
       ["modulair-vormklep-002@standaard", "ladetoren-klep-links"],

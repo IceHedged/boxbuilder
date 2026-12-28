@@ -359,12 +359,15 @@ function bouwplan(r: TemplateResultaat, bekleding: Bekledingsvlak[]): Bouwplan {
     ...bakDefs,
     ...(heeft("deksel") ? [{ id: "deksel", soort: "deksel" as const, bij: groep("deksel") }] : []),
   ];
+  // O-096-74 (6), BB8 (V899): de breedte van de strook voor de uitleg: 10 op elke helft en de dikte van het karton
+  const strook = r.linnenScharnieren?.find((x) => x.vlak === "scharnier");
+  const getal = (x: number) => String(Math.round(x * 10) / 10).replace(".", ",");
   return {
     delen,
     samen: [
       // H17.5 (N28, H20.9), BV5: het linnen scharnier over de volle hoogte komt op het kale karton, na het skelet (fase 1)
       // en vóór de buitenbekleding (fase 3) van de helften
-      { id: "helftenScharnier", delen: ["helftA", "helftB"], verbinding: "linnen", vlak: "scharnier", fase: { helftA: 1, helftB: 1 }, voor: { helftA: 3, helftB: 3 } },
+      { id: "helftenScharnier", delen: ["helftA", "helftB"], verbinding: "linnen", vlak: "scharnier", fase: { helftA: 1, helftB: 1 }, voor: { helftA: 3, helftB: 3 }, ...(strook ? { uitleg: { sleutel: "samen.helftenScharnier.uitleg", waarden: { b: getal(strook.breedte), v: getal(STROOK_PER_KANT), d: getal(strook.breedte - 2 * STROOK_PER_KANT) } } } : {}) },
       // N28, GV1 (plan 0.6.1, correctie van plan 0.6, 6.9): de helften binnen bekleed vóór de bakken erin komen
       { id: "bakkenVerlijmen", delen: ["helftA", "helftB", ...bakDefs.map((d) => d.id)], verbinding: "lijm" },
       ...(heeft("deksel") ? [{ id: "dekselPassen", delen: ["helftA", "helftB", ...bakDefs.map((d) => d.id), "deksel"], verbinding: "schuif" as const }] : []),

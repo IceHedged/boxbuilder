@@ -107,13 +107,13 @@ describe("FP1–FP3, B8: frontplaat passen ná lade passen; lusje en knop daarna
     expect(ids(naam).filter((x) => x === "lade.knop")).toHaveLength(1);
   });
   it("FP3: de uitleg van frontplaat passen noemt de maat letterlijk (nl) en de lade dicht, drogen onder gewicht", () => {
-    expect(NL["samen.frontplaatPassen.uitleg"]).toContain("Controleer de maat van de frontplaat tegen de opening: rondom 3 over de opening.");
+    expect(NL["samen.frontplaatPassen.uitleg"]).toContain("Controleer de maat van de frontplaat tegen de opening: rondom 3 mm over de opening.");
     expect(sv("frontplaat lusje", "frontplaatPassen").uitleg!.sleutel).toBe("samen.frontplaatPassen.uitleg");
     for (const k of ["beeld.frontplaatMaat", "beeld.frontplaatMaatVol", "beeld.frontplaatLijm", "beeld.frontplaatDrukken"]) {
       expect(NL[k], k).toBeTruthy();
       expect(velden(NL[k]!), k).toEqual(velden(EN[k]!));
     }
-    expect(NL["beeld.frontplaatMaat"]).toContain("rondom 3 over de opening");
+    expect(NL["beeld.frontplaatMaat"]).toContain("rondom 3 mm over de opening");
     expect(NL["beeld.frontplaatDrukken"]).toContain("lade dicht");
     expect(NL["beeld.frontplaatDrukken"]).toContain("gewicht");
     expect(PROEF_ZINNEN).toContain("beeld.frontplaatMaat");
@@ -221,9 +221,9 @@ describe("V474: de matrixhash van één oude reeks opnieuw geschreven, met naam 
     expect(x.reden).toContain("V474");
     expect((leesMatrixHash() ?? {})["modulair-reeks086-029@standaard"]).toEqual(x.hash);
   });
-  it("de negen oude ontwerpen van V276 blijven bekend (tot 0.9.6)", () => {
-    expect(Object.keys(BEKEND_090)).toHaveLength(9);
-    expect(Object.keys(BEKEND_090)).not.toContain("modulair-reeks086-029@standaard");
+  // (aangepast in 0.9.7, stap C1: hier stond "blijven bekend (tot 0.9.6)" met negen ontwerpen in BEKEND_090)
+  it("de negen oude ontwerpen van V276 zijn hersteld in 0.9.7 (V670): BEKEND_090 is leeg", () => {
+    expect(BEKEND_090).toEqual({});
   });
   it("de doos van LK1 met 2 lades rechts is een LK-groep (de plank LG ertussen)", () => {
     expect(berekenTemplate(lkDoos(2, "rechts", [240, 150, 100])).karton.some((p) => p.code.startsWith("LG"))).toBe(true);

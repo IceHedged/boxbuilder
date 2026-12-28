@@ -11,6 +11,7 @@ import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import { maakHandleidingVan } from "../src/boxbuilder/pdf/handleiding";
 import { composities, proef } from "./helpers/composities";
 import { LADETORENS, ladetoren, reeks } from "./helpers/ladetorens";
+import { getBBoxLibron } from "./helpers/dom";
 
 beforeAll(() => {
   const { window } = new JSDOM("<!doctype html><html><body></body></html>");
@@ -19,9 +20,7 @@ beforeAll(() => {
     if (g[naam] === undefined) g[naam] = naam === "window" ? window : (window as unknown as Record<string, unknown>)[naam];
   }
   const proto = (window as unknown as { SVGElement: { prototype: Record<string, unknown> } }).SVGElement.prototype;
-  proto.getBBox ??= function (this: { textContent: string | null }) {
-    return { x: 0, y: 0, width: (this.textContent?.length ?? 0) * 1.3, height: 2.5 };
-  };
+  proto.getBBox ??= getBBoxLibron;
 });
 
 const ALLE = Object.entries(LADETORENS);
@@ -61,15 +60,15 @@ describe("LO1–LO3: de handleiding van de ladetoren", () => {
     const nl = tekst("nl");
     const passen = nl.filter((t) => /Lade \d passen/.test(t));
     expect(passen.length).toBeGreaterThan(0);
-    for (const t of passen) expect(t).toMatch(/het front 1 mm achter de voorrand\./);
+    for (const t of passen) expect(t).toMatch(/niveau [\d en–tm]+: 1 mm achter de voorrand\./); // V900 (O-097-50): ten hoogste 15 woorden
     const lusje = nl.filter((t) => /Lade \d: lusje/.test(t));
     expect(lusje).toHaveLength(2);
-    expect(lusje[0]).toContain("onder 11 mm.");
+    expect(lusje[0]).toContain(", 11 onder." /* V964 */);
     expect(lusje[0]).toContain("Steek het lusje (44,5 mm) dubbel door de snede: ± 10 mm blijft buiten.");
     expect(lusje[0]).toContain("Lijm het lusje binnen vast: 11 mm boven en 9 mm onder de snede.");
     expect(lusje[1]).toContain("(49 mm)");
     const en = tekst("en").join("\n");
-    expect(en).toContain("front 1 mm behind the edge.");
+    expect(en).toContain(": 1 mm behind the edge.");
     expect(en).toContain("(44.5 mm)");
   }, 240_000);
 });

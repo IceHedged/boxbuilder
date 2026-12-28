@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { nieuwBeeld, SYMBOLEN, type Beeld, type BeeldDeel } from "../src/boxbuilder/kern/instructie/handeling";
 import { KLEUR } from "../src/boxbuilder/kern/instructie/kleur";
 import { orakelStukken, veelhoekenVan } from "../src/boxbuilder/kern/instructie/raster";
-import type { Blok3D, Vec3 } from "../src/boxbuilder/kern/ruimte";
+import { inverseMat, matPunt, vormVan, type Blok3D, type Vec3 } from "../src/boxbuilder/kern/ruimte";
 import { vlakkenVan } from "../src/boxbuilder/kern/zicht";
 import { teksten } from "../src/boxbuilder/pdf/handleiding";
 import { beeldSvg } from "../src/boxbuilder/teken/beeld";
@@ -13,7 +13,7 @@ import { bspStukken, bspVolgorde } from "../src/boxbuilder/teken/bsp";
 import { legendaPagina } from "../src/boxbuilder/teken/legenda";
 import { symboolSvg } from "../src/boxbuilder/teken/symbolen";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { maakHandleiding08 } from "../src/boxbuilder/pdf/handleiding08";
 import { zinTekst } from "../src/boxbuilder/teken/stapblad";
 import { matrix } from "../scripts/analyse-matrix";
@@ -292,11 +292,13 @@ describe("BT12a, N40a, SH3f (plan 0.8.1, P7, blinde lezer ronde 2): tekst, lijm 
         expect(b.maten.filter((x) => x !== hoofd && x.waarde > 0 && !x.tegen && x.waarde * s < 8 && !maatBedekt(b, x)).map((x) => x.naam), id + " " + b.id).toEqual([]);
       }
     }
-    // o2: de aanslag "voor" ligt achter de bak die boven zijn plaats hangt; de loep staat op "achter"
+    // o2: de loep staat op "achter" (de spleet); V915 (0.9.7): "voor" (de buitenrand) lag achter de bak die boven zijn plaats hangt en
+    // staat nu in het beeld zelf, aan het eind bij de lezer
     const o = nieuwOntwerpVan("o2", "nl", undefined, "o2");
-    const b = maakBeeldmodel(o, berekenTemplate(o)).model.stappen.flatMap((s) => s.beelden).find((x) => x.zin.sleutel === "beeld.plaatsVoorAchter")!;
+    const b = maakBeeldmodel(o, berekenTemplate(o)).model.stappen.flatMap((s) => s.beelden).find((x) => x.zin.sleutel === "beeld.plaatsSpleetRand")!;
     expect(b.maten.find((x) => x.hoofd)!.naam).toBe("achter");
-    expect(maatBedekt(b, b.maten.find((x) => x.naam === "voor")!)).toBe(true);
+    expect(b.maten.find((x) => x.naam === "voor")!.toon).toBe(true);
+    expect(maatBedekt(b, b.maten.find((x) => x.naam === "voor")!)).toBe(false);
   });
 });
 
@@ -324,7 +326,8 @@ describe("HM6c (plan 0.8.1, P7, blinde lezer ronde 3): een pijl bij het vel dat 
         });
         expect(opVlak, id + " " + b.id).toBe(true);
         // de pijl gaat niet door karton: het begin ligt niet in een blok
-        const inBlok = b.delen.some((dl) => !dl.geest && [0, 1, 2].every((i) => p.van[i]! > dl.blok.min[i]! + 0.01 && p.van[i]! < dl.blok.max[i]! - 0.01));
+        // (V954: een schuin staand blok, DZL van D3, in zijn eigen stand: zijn omhulling is veel groter dan de plaat)
+        const inBlok = b.delen.some((dl) => { const v = vormVan(dl.blok); const q = matPunt(inverseMat(v.matrix), p.van); return !dl.geest && [0, 1, 2].every((i) => q[i]! > v.min[i]! + 0.01 && q[i]! < v.max[i]! - 0.01); });
         expect(inBlok, id + " " + b.id).toBe(false);
       }
     }
@@ -335,21 +338,28 @@ describe("HM6c (plan 0.8.1, P7, blinde lezer ronde 3): een pijl bij het vel dat 
 describe("SH3g (plan 0.8.1, P7): de aanslagmaat staat in het beeld waar zij te zien is", () => {
   // KH2d (plan 0.8.1, P8): het voorbeeld van SH3g (o5-klein, "20 mm") was de hoogte van het vak, gelezen als afstand tot
   // de rand. Die maat bestaat niet meer; geen geval van de matrix heeft nu een verplaatste maat.
-  it("KH2d: o5-klein en d2-klein: de legplank staat 2 mm van de achterrand; de hoogte van het vak is geen aanslagmaat", () => {
+  // O-095-12 (0.9.7, stap C2; V822; GV3): de plank staat nu op haar mal, met de hoogte van het vak als maat van die mal; de "2 mm
+  // van de achterrand" (de dikte van de achterwand) staat er niet meer
+  it("KH2d, V822: o5-klein en d2-klein: de legplank staat op haar mal; geen beeld aandrukken met een maat en geen maat tot de voorrand", () => {
     for (const id of ["o5-klein", "d2-klein"]) {
       const o = matrix().find((x) => x.id === id)!.maak();
       const beelden = maakBeeldmodel(o, berekenTemplate(o)).model.stappen.flatMap((s) => s.beelden);
-      const inzet = beelden.filter((b) => b.zin.sleutel === "beeld.inzetAchter");
+      const inzet = beelden.filter((b) => /^beeld\.legplank(en)?(OpMal|Aan)$/.test(b.zin.sleutel));
       expect(inzet.length, id).toBeGreaterThan(0);
-      for (const b of inzet) expect(zinTekst(tk, b.zin), id).toContain("2 mm van de achterrand");
-      expect(beelden.some((b) => b.zin.sleutel === "beeld.aandrukkenMeet"), id).toBe(false);
+      for (const b of inzet) {
+        const mal = Number(/mal van ([\d,]+) mm/.exec(zinTekst(tk, b.zin))![1]!.replace(",", "."));
+        expect(b.maten.some((x) => x.waarde === mal), id).toBe(true);
+      }
+      expect(beelden.some((b) => b.zin.sleutel === "beeld.inzetAchter"), id).toBe(false);
+      // (V916: alleen de middendriehoeken van d2 hebben hun maat van 2 mm in het beeld van het aandrukken)
+      expect(beelden.filter((b) => b.zin.sleutel === "beeld.aandrukkenMeetVoor").map((b) => b.zin.waarden!.actie), id).toEqual(id === "d2-klein" ? ["MD1", "MD2"] : []);
       expect(beelden.flatMap((b) => b.maten).some((x) => x.naam === "voor" && x.waarde > 5), id).toBe(false);
     }
   });
   it("een beeld aandrukken zonder verplaatste maat houdt zijn zin", () => {
     const o = nieuwOntwerpVan("o2", "nl", undefined, "o2");
     const beelden = maakBeeldmodel(o, berekenTemplate(o)).model.stappen.flatMap((s) => s.beelden);
-    expect(beelden.some((b) => b.zin.sleutel === "beeld.aandrukkenMeet")).toBe(false);
+    expect(beelden.some((b) => b.zin.sleutel.startsWith("beeld.aandrukkenMeet"))).toBe(false);
     expect(beelden.some((b) => b.zin.sleutel === "beeld.aandrukken")).toBe(true);
   });
 });

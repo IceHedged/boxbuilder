@@ -7,7 +7,7 @@ import { kaderFouten } from "../src/boxbuilder/kern/modulair/kaders";
 import { isWeigering, pasToe, type Gereedschap } from "../src/boxbuilder/kern/modulair/gereedschap";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { matrix093DekDeurWand, matrix093Duim } from "./helpers/composities";
 import { effectieveStuklijst } from "../src/boxbuilder/kern/stuklijst";
 import { grijsbordKeuze, grijsbordPerDikte } from "../src/boxbuilder/kern/kartonindeling";
@@ -91,11 +91,12 @@ describe("27.26 V357 (PH-093-2): het klaar-beeld van de valse bodem en de losse 
     expect(b.pijlen).toEqual([]);
     expect(b.delen.some((d) => d.rol === "actie")).toBe(false);
   });
-  it("G22: het dekseltje van 0.8.6 (Theedoos) houdt zijn klaar-beeld met pijl en actie", () => {
+  // PH-093-2 (0.9.7, stap C2; V806): was "houdt zijn klaar-beeld met pijl en actie" (G22 beschermt de oude kaarten niet meer, 2a)
+  it("ook het dekseltje van 0.8.6 (Theedoos) heeft een klaar-beeld zonder pijl en actie", () => {
     const b = beelden(voorbeeld("theedoos", "nl")).find((x) => x.zin.sleutel === "beeld.dekseltjeLigt")!;
-    expect(b.soort).toBe("schuiven");
-    expect(b.pijlen.length).toBeGreaterThan(0);
-    expect(b.delen.some((d) => d.rol === "actie")).toBe(true);
+    expect(b.soort).toBe("controleren");
+    expect(b.pijlen).toEqual([]);
+    expect(b.delen.some((d) => d.rol === "actie")).toBe(false);
   });
 });
 

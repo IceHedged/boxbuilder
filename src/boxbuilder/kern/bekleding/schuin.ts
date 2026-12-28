@@ -31,6 +31,32 @@ export interface PolyDeel {
   gaten?: Gat[];
   /** H30, OP6: de omslag o naar binnen in een gat; standaard de grootste omslag van het deel. */
   gatOmslag?: number;
+  /**
+   * V884 (0.9.7, stap F; STOP 2, vraag 5; O-097-30): de schuine rand (rand i) van een wand die om de hoek op de wand ernaast
+   * gaat (de klep van de Kubus). Aan beide einden een verstek: zie `verstek`. De maat van het vel blijft.
+   */
+  verstek?: number;
+  /**
+   * V993 (0.9.7, stap H; STOP 3, vraag 5; O-097-83; H18.4): een punt op een rand waar de omslag van richting wisselt (de Molenwiek: tegen
+   * een halve wand en in een opening). Daar een knip haaks op de rand, van de velrand tot t van de vouwlijn.
+   */
+  knippen?: P2[];
+}
+
+/**
+ * V884, BK4: het verstek op het hoekpunt p tussen een omslag om de hoek (de zijrand) en de omslag langs de schuine rand.
+ * De omslag van de zijrand stopt haaks op die rand: gevouwen loopt hij gelijk met de rand van de wand ernaast. De omslag van
+ * de schuine rand gaat over de dikte t naar binnen en stopt daar op de binnenkant van de wand ernaast. Wat ertussen ligt (de
+ * hoekflap) gaat eraf. `d` = de richting van de schuine rand vanaf p de wand in, `nd` en `nz` = de buitennormaal van de schuine
+ * rand en van de zijrand, `wd` en `wz` = hun omslag.
+ */
+function verstek(p: P2, d: P2, nd: P2, nz: P2, wd: number, wz: number, t: number): { zij: P2; schuin: P2 } {
+  // hoeveel de schuine omslag bij p langs de rand korter is: na het vouwen (diepte wd − t) ligt zijn eind t binnen de zijrand
+  const nn = nd[0] * nz[0] + nd[1] * nz[1];
+  const dn = -(d[0] * nz[0] + d[1] * nz[1]);
+  // (ten hoogste tot de rand van het vel: de maat blijft)
+  const langs = Math.max(t - (wd - t) * nn, wd * nn - wz) / dn;
+  return { zij: [p[0] + nz[0] * wz, p[1] + nz[1] * wz], schuin: [p[0] + d[0] * langs + nd[0] * wd, p[1] + d[1] * langs + nd[1] * wd] };
 }
 
 const oppervlak = (p: P2[]) => p.reduce((s, a, i) => s + a[0] * p[(i + 1) % p.length]![1] - p[(i + 1) % p.length]![0] * a[1], 0) / 2;
@@ -48,10 +74,12 @@ export function polygoonUitslag(laag: Laag, deel: PolyDeel, t: number): Uitslagd
   let pts = deel.punten;
   let w = deel.omslag;
   const n = pts.length;
+  let schuin = deel.verstek;
   // linksom (y omhoog), zodat de buitennormaal van rand (dx, dy) gelijk is aan (dy, −dx)
   if (oppervlak(pts) < 0) {
     pts = [...pts].reverse();
     w = pts.map((_, i) => deel.omslag[(2 * n - 2 - i) % n]!);
+    if (schuin !== undefined) schuin = (2 * n - 2 - schuin) % n;
   }
   const rand = (i: number) => {
     const a = pts[i]!;
@@ -61,6 +89,8 @@ export function polygoonUitslag(laag: Laag, deel: PolyDeel, t: number): Uitslagd
   };
   const verschoven = (p: P2, nn: P2, m: number): P2 => [p[0] + nn[0] * m, p[1] + nn[1] * m];
   const contour: P2[] = [];
+  // V884: de contour met de verstekken; `contour` blijft de maat van het vel (de rechthoek die je snijdt)
+  const metVerstek: P2[] = [];
   const sneden: [P2, P2][] = [];
   for (let i = 0; i < n; i++) {
     const voor = rand((i + n - 1) % n);
@@ -71,16 +101,36 @@ export function polygoonUitslag(laag: Laag, deel: PolyDeel, t: number): Uitslagd
     if (wa !== 0 && wb !== 0) {
       const M = snijpunt(verschoven(p, voor.n, wa), voor.d, verschoven(p, na.n, wb), na.d) ?? verschoven(p, na.n, wb);
       contour.push(M);
+      if (wa > 0 && wb > 0 && (i === schuin || (i + n - 1) % n === schuin)) {
+        const bij = i === schuin;
+        const x = verstek(p, bij ? na.d : [-voor.d[0], -voor.d[1]], bij ? na.n : voor.n, bij ? voor.n : na.n, bij ? wb : wa, bij ? wa : wb, t);
+        metVerstek.push(...(bij ? [x.zij, p, x.schuin] : [x.schuin, p, x.zij]));
+        continue;
+      }
+      metVerstek.push(M);
       // BK4: inkeping op de bissectrice van de hoek, tot t van het hoekpunt (alleen bij een echte omslag)
       const l = Math.hypot(M[0] - p[0], M[1] - p[1]);
       if (wa > 0 && wb > 0 && l > t + 1e-9) sneden.push([M, [p[0] + ((M[0] - p[0]) * t) / l, p[1] + ((M[1] - p[1]) * t) / l]]);
     } else if (wa !== 0) {
       contour.push(verschoven(p, voor.n, wa), p);
+      metVerstek.push(verschoven(p, voor.n, wa), p);
     } else if (wb !== 0) {
       contour.push(p, verschoven(p, na.n, wb));
+      metVerstek.push(p, verschoven(p, na.n, wb));
     } else {
       contour.push(p);
+      metVerstek.push(p);
     }
+  }
+  // V993: de knippen waar de omslag van richting wisselt; `overgangen` = het stukje van de knip tot de vouwlijn (alleen voor het vouwen)
+  const overgangen: [P2, P2][] = [];
+  for (const q of deel.knippen ?? []) for (let i = 0; i < n; i++) {
+    const r0 = rand(i);
+    const wi = w[i] ?? 0;
+    if (wi <= t || Math.abs((q[0] - r0.a[0]) * r0.n[0] + (q[1] - r0.a[1]) * r0.n[1]) > 1e-6) continue;
+    const bij = verschoven(q, r0.n, t);
+    sneden.push([verschoven(q, r0.n, wi), bij]);
+    overgangen.push([bij, q]);
   }
   const vouwlijnen: [P2, P2][] = [];
   for (let i = 0; i < n; i++) if ((w[i] ?? 0) > 0) vouwlijnen.push([rand(i).a, rand(i).b]);
@@ -122,7 +172,8 @@ export function polygoonUitslag(laag: Laag, deel: PolyDeel, t: number): Uitslagd
   const maxY = Math.max(...contour.map((q) => q[1]));
   const naar = (q: P2): Punt => ({ x: q[0] - minX, y: maxY - q[1] });
   const lijn = ([a, b]: [P2, P2]): Lijn => ({ van: naar(a), naar: naar(b) });
-  const u = normaliseer({
+  const r = (x: number) => Math.round(x * 1000) / 1000 + 0;
+  const heel = normaliseer({
     naam: deel.naam,
     laag,
     methode: "stuk",
@@ -132,8 +183,19 @@ export function polygoonUitslag(laag: Laag, deel: PolyDeel, t: number): Uitslagd
     flappen: [],
     looprichting: null,
   });
-  const r = (x: number) => Math.round(x * 1000) / 1000 + 0;
-  return sneden.length ? { ...u, sneden: sneden.map(lijn).map((s) => ({ van: { x: r(s.van.x), y: r(s.van.y) }, naar: { x: r(s.naar.x), y: r(s.naar.y) } })) } : u;
+  const u = schuin === undefined ? heel : { ...heel, contour: metVerstek.map(naar).map((q) => ({ x: r(q.x), y: r(q.y) })), verstek: true as const };
+  const rond = (l: [P2, P2][]): Lijn[] => l.map(lijn).map((s) => ({ van: { x: r(s.van.x), y: r(s.van.y) }, naar: { x: r(s.naar.x), y: r(s.naar.y) } }));
+  return sneden.length ? { ...u, sneden: rond(sneden), ...(overgangen.length ? { overgangen: rond(overgangen) } : {}) } : u;
+}
+
+/** V993 (H18.4): de hoek aan de kant van HW bij een overgang (het verste eind van de vouwlijn) en de maat van die hoek tot de knip. */
+export function knipVanHoek(u: Pick<Uitslagdeel, "vouwlijnen">, overgang: Lijn): { hoek: Punt; maat: number } | undefined {
+  const q = overgang.naar;
+  const af = (p: Punt) => Math.hypot(p.x - q.x, p.y - q.y);
+  const vouw = u.vouwlijnen.find((l) => Math.abs(af(l.van) + af(l.naar) - Math.hypot(l.van.x - l.naar.x, l.van.y - l.naar.y)) < 1e-3);
+  if (!vouw) return undefined;
+  const hoek = af(vouw.van) > af(vouw.naar) ? vouw.van : vouw.naar;
+  return { hoek, maat: Math.round(af(hoek) * 100) / 100 };
 }
 
 /** Een rechthoek als polygoondeel (b × h) met omslag onder, rechts, boven, links. */

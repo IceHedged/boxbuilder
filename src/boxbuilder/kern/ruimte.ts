@@ -51,6 +51,8 @@ export interface Blok3D {
    * het dichte bord (strenger). Ontbreekt = een dicht blok (elk blok van vóór 0.9.6, G22).
    */
   venster?: { rand: number };
+  /** V888 (0.9.7, stap F): de naam van dit exemplaar op de tekening en in de stuklijst (SK1a), als het id anders heet. */
+  toon?: string;
 }
 
 /** AZ7: affiene matrix (3 × 4, rij voor rij): [r00 r01 r02 tx, r10 r11 r12 ty, r20 r21 r22 tz]. */
@@ -190,8 +192,8 @@ function isVerschuiving(m: Mat): boolean {
 /** SG3: de as waarlangs een sluiting (of lusje) schuift, met het begin van de rand (gesloten stand). */
 export interface SleepAs {
   /** niveau (H27, MU2): een steun, langs y; magneet (H28, MG12, MM10): over de voorwand, in x en y. */
-  soort: "sluiting" | "lusje" | "niveau" | "magneet" | "vanger" | "venster";
-  /** sluiting en magneet: index; lusje: lade-id; niveau: het pad van de cel (MA6); vanger (MU41): "i.n" (vanger i, paar n); venster (MU42): het blok-id. */
+  soort: "sluiting" | "lusje" | "niveau" | "magneet" | "vanger" | "venster" | "etiketvak";
+  /** sluiting en magneet: index; lusje: lade-id; niveau: het pad van de cel (MA6); vanger (MU41): "i.n" (vanger i, paar n); venster (MU42) en etiketvak (SI3, V836): het blok-id. */
   sleutel: number | string;
   /** Wereldas (0 = x, 1 = y, 2 = z) en het begin van de rand op die as. */
   as: 0 | 1 | 2;

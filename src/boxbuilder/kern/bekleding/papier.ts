@@ -1,6 +1,7 @@
 // H16.5: papierindeling met bekledingsvlakken, voor alle templates. Per papiersoort: alle delen van alle
 // vlakken met dat papier, keuzelogica H2 per vlak, indeling H5 op de vellen, A8 bij te weinig ruimte.
 // Linnen (F3) volgt dezelfde indeling op linnenbanen (G2: standaard 1000 × 700). Zuiver, geen DOM.
+import { velLooprichting } from "../plaatnamen";
 import type { VelMaat } from "../indeling";
 import type { Ontwerp } from "../ontwerp";
 import { omhulling, type Blok3D } from "../ruimte";
@@ -146,7 +147,7 @@ function metLooprichting(ontwerp: Ontwerp, opties: Optie[], app: Map<string, "x"
   return opties.map((o) => ({
     ...o,
     delen: o.delen.map((d) => {
-      const w = keuze[d.id];
+      const w = velLooprichting(keuze, d.id);
       if (w === undefined) return d;
       app.set(d.id, d.looprichting);
       const looprichting = w === "vrij" ? null : w;

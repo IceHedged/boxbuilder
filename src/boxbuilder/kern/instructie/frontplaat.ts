@@ -17,12 +17,13 @@ function dunsteAs(b: Blok3D): 0 | 1 | 2 {
 
 /**
  * HM7 a: een deel dat wacht, ligt rechts naast het werkstuk (20 mm vrij), op de tafel. Stap F (MT53, BC2b): ligt het
- * front met de lijm rechts (`links`), dan links naast het werkstuk (rechts zou de plaat het front afdekken).
+ * front met de lijm rechts (`rechts`), dan niet rechts (daar zou de plaat het front afdekken). O-095-21 (0.9.7, stap C2;
+ * V796): dan staat zij voor het werkstuk, tegen de linkerkant: links ernaast lag zij grotendeels achter de doos.
  */
-function naast(delen: Blok3D[], werkstuk: Blok3D[], links = false): Blok3D[] {
+function naast(delen: Blok3D[], werkstuk: Blok3D[], rechts = false): Blok3D[] {
   const hd = omhulling(delen);
   const hw = omhulling(werkstuk.length ? werkstuk : delen);
-  return verplaats(delen, [links ? hw.min[0] - 20 - hd.max[0] : hw.max[0] + 20 - hd.min[0], hw.min[1] - hd.min[1], 0]);
+  return verplaats(delen, rechts ? [hw.min[0] - hd.min[0], hw.min[1] - hd.min[1], hw.max[2] + 20 - hd.min[2]] : [hw.max[0] + 20 - hd.min[0], hw.min[1] - hd.min[1], 0]);
 }
 
 /** FP3 (V451): frontplaat passen: controleren, lijm op het front, aandrukken met de lade dicht en drogen onder gewicht. */
@@ -77,16 +78,19 @@ export function frontplaatPassen(c: ReceptContext, s: Samenvoeging, uit: Beelden
   if (!vol || voet >= 1) a.maten.push({ van: opWand, naar: tot, waarde: vol ? voet : FRONTPLAAT_OVER, naam: vol ? "m" : "over", hoofd: true });
   a.kiesZicht = true;
   // b. lijm op het front van de lade; de frontplaat ligt ervoor, van de wand af
-  // (de frontplaat wacht naast de doos, HM7 a: zij dekt het front niet af; bij een front rechts links ernaast)
+  // (de frontplaat wacht naast de doos, HM7 a: zij dekt het front niet af; bij een front rechts ervoor, V796)
   const frontCodes = [...new Set(rest.filter((z) => frontIds.has(z.id)).map((z) => z.code))].join(", ");
   const b = uit.voeg({ soort: "lijmen", zin: zin("beeld.frontplaatLijm", { front: frontCodes }), noemt: [frontCodes], delen: [...delenVan(rest, (z) => (frontIds.has(z.id) ? "actie" : "rest")), ...delenVan(naast(actie, rest, weg[0] > 0), () => "rest")], symbolen: [{ soort: "lijm" }] });
   b.lijm = front.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
   b.doel = front.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index }));
   b.kiesZicht = true;
+  const tegenover = d === 0 ? (weg[0] > 0 ? "links" : "rechts") : weg[2] > 0 ? "achter" : "voor";
   // c. de frontplaat erop drukken met de lade dicht; drogen onder gewicht
   const cc = uit.voeg({
     soort: "aandrukken",
-    zin: zin("beeld.frontplaatDrukken", { code: codes }),
+    // V712 (0.9.7, stap C1; O-095-16, PH-095-10; voorlopig): "onder gewicht" kan niet op een staande plaat: de doos ligt op de
+    // kant tegenover de frontplaat, dan ligt de frontplaat boven
+    zin: zin("beeld.frontplaatDrukken", { code: codes }, { kant: `doosKant.${tegenover}` }),
     noemt: [codes],
     delen: [...delenVan(rest, (z) => (frontIds.has(z.id) ? "gastheer" : "rest")), ...delenVan(voor, () => "actie")],
     symbolen: [{ soort: "aandrukken" }, ...(c.stap.drogen ? [{ soort: "drogen" as const, tekst: c.stap.drogen.sleutel.startsWith("drogen.kort") ? "10 min" : "24 u" }] : [])],

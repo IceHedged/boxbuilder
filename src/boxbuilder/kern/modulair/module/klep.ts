@@ -350,6 +350,9 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
     if (ks0 && ksCode) uit.karton.push({ ...plaat(ksCode, ks0.lengte, ks0.hoogte, "in"), exact: { lengte: ks0.vrij, breedte: ks0.hoogte }, aantal: n, ...(ks0.dikte !== undefined ? { dikte: ks0.dikte } : {}) });
     // DK9, KP6: aan beide zijden bekleed (vrij-plaat, BK3): de bovenzijde met een omslag van 15; de onderzijde een spiegel
     // 2 binnen de rand, ná het linnen en het lipje (fase binnen)
+    // V996 (0.9.7, stap H; STOP 3, vraag 7; O-097-62): elk dekseltje zijn eigen vel boven en onder (zoals de armen, V602), niet één vel
+    // voor drie gelijke dekseltjes
+    const perDekseltje = id.startsWith("dekseltje") && n > 1 ? { aantal: n, doel: plaatIds.map((b) => [b]) } : {};
     uit.bekleding.push(
       // LO1, V628 (0.9.6): sluit het dek een romp van de ladetoren van boven (`buiten`), dan krijgt het vel op de bovenkant
       // standaard het buitenpapier (`buitenpapier`; het recept van de plaat blijft)
@@ -357,13 +360,13 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
         randen: { boven: "omslag", onder: "omslag" },
         // H27.23, DI3: het recept rekent met de eigen dikte van de klep
         // 27.31, SI1 (0.9.6, V536): het buitenvel is rondom de dikte van de vulling groter: vel = de plaat + 2 × (de omslag + de vulling)
-        extra: { ...(eerste.cel.dek!.buiten ? { buitenpapier: true as const } : {}), ...(eigenDikte !== undefined ? { t: eigenDikte } : {}), plaat: { lengte: L, breedte: B, ...(vulling ? { omslag: OMSLAG_DEK + vulling.dikte, vulling: vulling.dikte } : {}), ...(venster ? { gat: bovenGat(venster) } : {}), ...(duim ? { boog: duim } : {}) } },
+        extra: { ...(eerste.cel.dek!.buiten ? { buitenpapier: true as const } : {}), ...(eigenDikte !== undefined ? { t: eigenDikte } : {}), plaat: { lengte: L, breedte: B, ...(vulling ? { omslag: OMSLAG_DEK + vulling.dikte, vulling: vulling.dikte } : {}), ...(venster ? { gat: bovenGat(venster) } : {}), ...(duim ? { boog: duim } : {}), ...perDekseltje } },
       }),
       vlak(`${id}.onderzijde`, "binnen", "vrij-plaat", { Lo: L - 4, Wo: td, Ho: B - 4 }, plaatIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["onder"] })), "plaatBekleden", {
         // GP3, V360 (zoals VN3: 1 groter, vooraf uitgesneden): de spiegel ligt 2 binnen de rand; haar boog heeft het
         // midden op haar eigen rand (− 2) en de straal + 1: overal ten minste 1 ruimer dan de boog in het karton
         // H27.27, SPI2 (V367): het venster voor de acrylspiegel, 3 kleiner rondom; VV6: een venster met een vorm, 1 groter
-        extra: { ...(eigenDikte !== undefined ? { t: eigenDikte } : {}), plaat: { lengte: L - 4, breedte: B - 4, omslag: 0, ...(venster ? { gat: spiegelGat(venster, 2) } : spiegel ? { gat: spiegelBinnenGat(spiegel, 2) } : {}), ...(duim ? { boog: { rand: duim.rand, midden: duim.midden - 2, straal: duim.straal + 1 } } : {}) } },
+        extra: { ...(eigenDikte !== undefined ? { t: eigenDikte } : {}), plaat: { lengte: L - 4, breedte: B - 4, omslag: 0, ...(venster ? { gat: spiegelGat(venster, 2) } : spiegel ? { gat: spiegelBinnenGat(spiegel, 2) } : {}), ...(duim ? { boog: { rand: duim.rand, midden: duim.midden - 2, straal: duim.straal + 1 } } : {}), ...perDekseltje } },
       }),
     );
     // KP4, MR2: de scharniersteun bekleed als een schot (H11.2), vóór hij op het linnen komt
@@ -371,7 +374,7 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
       uit.bekleding.push(
         vlak(`${id}.scharniersteun`, "schotten", "schotpapier", { Lo: ks0.lengte, Wo: tsKs, Ho: ks0.hoogte }, ksIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["links", "rechts", "boven", "voor", "achter"] })), "schottenBekleden", {
           zichtbaar: "open",
-          extra: { schotten: [{ code: ksCode, lengte: ks0.lengte + 2 * 8, breedte: 2 * ks0.hoogte + (ks0.dikte ?? t), aantal: n }] },
+          extra: { schotten: [{ code: ksCode, lengte: ks0.lengte + 2 * 8, breedte: 2 * ks0.hoogte + (ks0.dikte ?? t), ...(ks0.dikte !== undefined ? { rand: ks0.dikte } : {}), aantal: n, kops: true }] },
         }),
       );
       // DR4: een scharniersteun die een richel is, gaat op de mal (zoals de richels)
@@ -417,7 +420,7 @@ export function bouwKleppen(cellen: KlepCel[], uit: ModuleDelen, gastId: (g: num
         }),
         vlak(`${id}.magneetvlak`, "schotten", "schotpapier", { Lo: mg.vlak.lengte, Wo: ts, Ho: mg.vlak.breedte }, mvIds.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["links", "rechts", "boven", "onder", "voor", "achter"] })), "schottenBekleden", {
           zichtbaar: "open",
-          extra: { schotten: [{ code: mg.vlak.code, lengte: mg.vlak.lengte + 2 * 8, breedte: 2 * mg.vlak.breedte + t, aantal: n }] },
+          extra: { schotten: [{ code: mg.vlak.code, lengte: mg.vlak.lengte + 2 * 8, breedte: 2 * mg.vlak.breedte + t, aantal: n, eenHelft: true }] },
         }),
       );
     } else delete soort.magneet;

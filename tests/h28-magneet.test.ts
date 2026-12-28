@@ -374,9 +374,9 @@ describe("MG3, MG5, MG5a, MG7: inkeping, staal, verstopt en tussenlaag", () => {
     expect(tekst(met({ soort: "magneet", magneet: { ...MAGNEET_STANDAARD, paar: "staal" } }))).toEqual(["2 magneten blok 10 × 10 × 1,5", "2 staalplaatjes 14 × 14 × 1,5"]);
     expect(tekst(met({ soort: "magneet", aantal: 1, magneet: { ...MAGNEET_STANDAARD, vorm: "schijf", l: 10, b: 10, d: 1, paar: "staal" } }))).toEqual(["1 magneet schijf Ø 10 × 1", "1 staalplaatje Ø 14 × 1"]);
     expect(tekst(met({ soort: "geen" }))).toEqual([]);
-    // een bestaand hulpmiddel (de mal van de ladekast, GV3) houdt zijn regel
+    // een bestaand hulpmiddel (de mal van de ladekast, GV3; V997: uit een extra stuk karton) houdt zijn regel
     const mal = berekenTemplate(nieuwOntwerpVan("o5", "nl")).hulpmiddelen![0]!;
-    expect(hulpmiddelTekst(mal, "nl")).toBe(`${vertaal("nl", "hulpmiddel.mal")}: ${mal.aantal}× ${String(mal.lengte).replace(".", ",")} × ${String(mal.breedte).replace(".", ",")}`);
+    expect(hulpmiddelTekst(mal, "nl")).toBe(`${vertaal("nl", "hulpmiddel.malExtra")}: ${mal.aantal}× ${String(mal.lengte).replace(".", ",")} × ${String(mal.breedte).replace(".", ",")}`);
   });
 
   it("MG5a: altijd verstopt: de magneet van de voorwand aan de buitenkant, die van K4 aan de binnenkant; niet in de blokken van de doos", () => {

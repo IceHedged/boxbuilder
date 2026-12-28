@@ -10,7 +10,7 @@ import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
 import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
 import { nieuwBeeld, SYMBOLEN, SYMBOLEN_EXTRA, type Beeld, type Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
 import { KLEUR } from "../src/boxbuilder/kern/instructie/kleur";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { grijsbordKeuze, grijsbordPerDikte, plaatLabels } from "../src/boxbuilder/kern/kartonindeling";
 import { cellenVan, draagvlakVan } from "../src/boxbuilder/kern/modulair/cellen";
 import { gumDoel, pasToe } from "../src/boxbuilder/kern/modulair/gereedschap";
@@ -21,7 +21,7 @@ import type { Blok3D } from "../src/boxbuilder/kern/ruimte";
 import { standVan } from "../src/boxbuilder/kern/stand";
 import { effectieveStuklijst } from "../src/boxbuilder/kern/stuklijst";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
-import { lusPlat } from "../src/boxbuilder/drie-d/lus";
+import { lusPlat } from "../src/boxbuilder/kern/modulair/lus";
 import { teksten } from "../src/boxbuilder/pdf/handleiding";
 import { opmaakAftekening } from "../src/boxbuilder/teken/aftekentekening";
 import { beeldSvg } from "../src/boxbuilder/teken/beeld";
@@ -29,6 +29,7 @@ import { overlappen } from "../src/boxbuilder/teken/labels";
 import { legendaPagina } from "../src/boxbuilder/teken/legenda";
 import { tekenInstelling } from "../src/boxbuilder/teken/stapblad";
 import { symboolSvg } from "../src/boxbuilder/teken/symbolen";
+import { zonderHerzien } from "./helpers/zonder-herzien";
 import { modulaireVoorbeelden } from "./helpers/composities";
 
 const tk = teksten("nl");
@@ -206,10 +207,11 @@ describe("B5 (G1): namen op het snijvel en het linnenvel, alleen voor modulair e
     // de oude templates houden hun namen
     expect(plaatLabels({ code: "MC1", aantal: 2 }, false)).toEqual(["MC11", "MC12"]);
   });
-  it("grijsbordKeuze zet de letter aan voor modulair en magneetdoos, niet voor de andere templates", () => {
+  it("grijsbordKeuze zet de letter aan voor een herziene template (sinds 0.9.7, stap C2, ook o1), niet voor een andere of zonder template", () => {
     expect(grijsbordKeuze(undefined, "modulair").instelling.stukLetter).toBe(true);
     expect(grijsbordKeuze(undefined, "magneetdoos").instelling.stukLetter).toBe(true);
-    expect(grijsbordKeuze(undefined, "o1").instelling).toEqual({ velrand: 0 });
+    expect(grijsbordKeuze(undefined, "o1").instelling).toEqual({ velrand: 0, stukLetter: true });
+    expect(zonderHerzien("o1", () => grijsbordKeuze(undefined, "o1").instelling)).toEqual({ velrand: 0 });
     expect(grijsbordKeuze(undefined).instelling).toEqual({ velrand: 0 });
   });
   it("Naaidoos: op het snijvel MC1a en MC1b (HT6 c), geen MC11", () => {
@@ -278,7 +280,8 @@ describe("B6 (MU20, O9): de gum noemt wat hij weghaalt; de lussen liggen plat in
       expect(plat.length).toBeGreaterThan(0);
       for (const p of plat) {
         expect(rest.filter((b) => raakt(p, b)).map((b) => b.id), p.id).toEqual([]);
-        expect(p.max[1]).toBeLessThanOrEqual(wand.max[1] + 0.3 + 1e-9);
+        // 0.9.7, stap C1 (HZ4, V659): de grens volgt de regel MR20 (dikte 0,6, dubbel band), akkoord 8a; was 0,3
+        expect(p.max[1]).toBeLessThanOrEqual(wand.max[1] + 0.6 + 1e-9);
         expect(p.volgt).toBe(wand.id);
       }
       // het deel met lijm blijft op de wand

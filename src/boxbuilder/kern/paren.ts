@@ -71,8 +71,12 @@ export interface PaarOpties {
   velLooprichting: boolean;
   /** SM5: past een deel b × h (met deze looprichting) op het grootste vel? */
   past: (b: number, h: number, looprichting: "x" | "y" | null) => boolean;
-  /** SM12: tijdstip (Date.now()) waarna geen nieuwe kandidaten meer gezocht worden. */
-  tot?: number;
+  /**
+   * SM12, GB11 (0.9.7, V905): boven `hoogstens` stappen worden geen nieuwe kandidaten meer gezocht. Een vast aantal,
+   * geen klok; `werk` telt mee met de rest van de zoektocht. Eén stap = één zijde naast een andere bekijken.
+   */
+  werk?: { stappen: number };
+  hoogstens?: number;
 }
 
 // SM4, SM5: grenzen
@@ -82,6 +86,8 @@ const RECHTHOEK = 0.98;
 const WINST = 0.15;
 const LEEG_MIN = 0.03;
 const RONDES = 3;
+/** GB11 (V905): zo zwaar telt één kandidaat van een paar in de zoekstappen (gemeten: even lang als zoveel vrije rechthoeken). */
+const PAARSTAP = 20;
 
 /** Een deelnemer: een deel of een samengesteld deel, met de contour linksom en de zijden die mee mogen doen. */
 interface Stuk<T> {
@@ -196,7 +202,7 @@ function kandidaten<T>(stukken: Stuk<T>[], o: PaarOpties): Kandidaat<T>[] {
   for (let ai = 0; ai < stukken.length; ai++) {
     const a = stukken[ai]!;
     for (let i = 0; i < a.poly.length; i++) {
-      if (o.tot !== undefined && Date.now() > o.tot) return uit;
+      if (o.werk && o.werk.stappen > (o.hoogstens ?? Infinity)) return uit;
       const p = a.poly[i]!;
       const q = a.poly[(i + 1) % a.poly.length]!;
       if (!opZijde(p, q, a.goed)) continue;
@@ -204,6 +210,7 @@ function kandidaten<T>(stukken: Stuk<T>[], o: PaarOpties): Kandidaat<T>[] {
       const k = Math.round(la * 10);
       for (const z of [...(index.get(k - 1) ?? []), ...(index.get(k) ?? []), ...(index.get(k + 1) ?? [])]) {
         if (z.s <= ai) continue;
+        if (o.werk) o.werk.stappen += PAARSTAP;
         const b = stukken[z.s]!;
         if (!draaiingen(a, b, o.velLooprichting).includes(z.d)) continue;
         if (Math.abs(lengte(z.p, z.q) - la) > LENGTE_MARGE) continue;
@@ -290,7 +297,7 @@ function samen<T>(k: Kandidaat<T>): Stuk<T> {
 export function maakParen<T extends PaarDeel>(delen: T[], opties: PaarOpties): (T | SamengesteldDeel<T>)[] {
   let stukken = delen.map((d) => stukVan(d));
   for (let ronde = 0; ronde < RONDES; ronde++) {
-    if (opties.tot !== undefined && Date.now() > opties.tot) break;
+    if (opties.werk && opties.werk.stappen > (opties.hoogstens ?? Infinity)) break;
     const mee = stukken.filter((s) => doetMee(s));
     if (mee.length < 2) break;
     // SM7, SM9: eerst een rechthoek, dan gelijke delen, dan de hoogste vulling, dan de langste gedeelde zijde

@@ -5,7 +5,7 @@ import { sleepLusje, sleepSluiting } from "../src/boxbuilder/kern/bouwstenen/slu
 import { lusjeBlokken, sluitingBlokken } from "../src/boxbuilder/kern/sluiting3d";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
-import { maakHandleidingVan as maakTemplateHandleiding } from "../src/boxbuilder/pdf/handleiding";
+import { maakHandleidingVan as maakTemplateHandleiding } from "./helpers/eens";
 
 const maat = (b: { min: number[]; max: number[] }) => [0, 1, 2].map((i) => +(b.max[i]! - b.min[i]!).toFixed(3));
 const midden = (b: { min: number[]; max: number[] }) => [0, 1, 2].map((i) => (b.min[i]! + b.max[i]!) / 2);
@@ -101,7 +101,8 @@ describe("SG6, SG7: vastgezette plaats in de kern, stuklijst en handleiding", ()
     const o = metPosities([67, 145]);
     const h = maakTemplateHandleiding(o, berekenTemplate(o), "nl");
     const tekst = h.paginas.map((p) => p.svg).join(" ");
-    expect(tekst).toContain("67, 145");
+    // V702 (0.9.7, O-6): 67 en 145 op een rand van 212 liggen even ver van beide einden: één maat (was: "67, 145" zonder rand)
+    expect(tekst.replace(/<[^>]+>\s*/g, " ").replace(/\s+/g, " ")).toContain("Midden van elke sluiting: 67 mm van elk eind van de rand.");
   });
 
   it("de lusjes volgen de versleepte plaats", () => {

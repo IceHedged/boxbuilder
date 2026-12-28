@@ -94,10 +94,11 @@ test("6.2, DW4: Open en dicht: de schuif Alles volgt standBij (D5: eerst het dek
   const venster = page.locator("[data-open-dicht]");
   await venster.getByRole("slider", { name: "Alles" }).fill("0.25");
   const w = page.getByTestId("weergave3d");
-  await expect(w).toHaveAttribute("data-open", "0");
+  // V892 (0.9.7): deze toren heeft openingsfasen; `data-open` is fase 1 (het deksel). Helft B is fase 2: tests/h27-097-nakijken-stop2
+  await expect(w).toHaveAttribute("data-open", "0.5");
   await expect(w).toHaveAttribute("data-lades", "deksel:0.5");
   await venster.getByRole("slider", { name: "Alles" }).fill("0.75");
-  await expect(w).toHaveAttribute("data-open", "0.5");
+  await expect(w).toHaveAttribute("data-open", "1");
   await expect(w).toHaveAttribute("data-lades", "deksel:1");
 });
 

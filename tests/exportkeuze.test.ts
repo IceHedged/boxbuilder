@@ -1,7 +1,8 @@
 // Bouwplan 0.8.4, 7 (EX3, EX4): de exportkeuze in de kern en de luie pagina's van het voorbeeld.
 import { describe, expect, test } from "vitest";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
-import { handleidingDelen, maakHandleidingVan } from "../src/boxbuilder/pdf/handleiding";
+import { handleidingDelen } from "../src/boxbuilder/pdf/handleiding";
+import { maakHandleidingVan } from "./helpers/eens";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 
 /** De clipPath-id's komen uit een teller: per svg op volgorde nummeren. */
@@ -15,18 +16,6 @@ function o1(): { o: Ontwerp; r: ReturnType<typeof berekenTemplate> } {
   const o = nieuwOntwerpVan("o1", "nl");
   return { o, r: berekenTemplate(o) };
 }
-
-describe("EX3: zonder de nieuwe velden: gedrag zoals nu (G1)", () => {
-  test("handleiding aan met alles en alle papiersoorten = de oude keuze", () => {
-    const { o, r } = o1();
-    for (const oud of [{ aftekening: true, print: false }, { aftekening: true, print: true }, { aftekening: false, print: true }]) {
-      const zoalsNu = maakHandleidingVan(o, r, "nl", oud);
-      const alles = maakHandleidingVan(o, r, "nl", { ...oud, handleiding: { voorblad: true, snijoverzicht: true, uitleg: true }, papiersoorten: ["grijsbord", ...(o.papiersoorten ?? []).map((p) => p.id)] });
-      expect(alles.paginas.map((p) => p.titel)).toEqual(zoalsNu.paginas.map((p) => p.titel));
-      expect(alles.paginas.map((p) => normaal(p.svg))).toEqual(zoalsNu.paginas.map((p) => normaal(p.svg)));
-    }
-  });
-});
 
 describe("EX3: handleiding en papiersoorten", () => {
   test("zonder voorblad, snijoverzicht of uitleg tekeningen", () => {

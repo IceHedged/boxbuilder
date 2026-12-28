@@ -4,9 +4,11 @@ import { t, taal } from "../../i18n/taal.svelte";
 import { vlakZonderBlok } from "../kern/bekleding/velnaam";
 import type { CelPlaats } from "../kern/modulair/modules";
 import type { TemplateId } from "../kern/ontwerp";
+import { oudeSchotcode } from "../kern/plaatnamen";
 import { BEGRIP_ICOON, begripVan, woordSleutel } from "./begrippen";
 import { rompNaam, rompVanPad } from "../kern/modulair/romp-bediening";
 import { meerRompen, rompNamen } from "../kern/modulair/rompen";
+import { torenKeuzeFout } from "../kern/modulair/toren";
 import type { Ontwerp } from "../kern/ontwerp";
 import { rompnamen, type Rompnamen } from "../teken/rompnamen";
 import type { TemplateResultaat } from "../kern/templates";
@@ -35,7 +37,9 @@ const ROMP_LETTERS: [RegExp, (n: string) => string][] = [
  */
 export function kartonNaam(groep: string, code: string): string | undefined {
   // TO1: de delen van de toren zelf (WL, DD, V …) heten zoals in de Bakkentoren (H17)
-  const zoek = (c: string): string | undefined => [`deel.${groep}.${c}`, `deel.${c}`, ...(groep === "modulair" ? [`deel.bakkentoren.${c}`] : [])].map((k) => [k, t(k as Sleutel)] as const).find(([k, tekst]) => tekst !== k)?.[1];
+  // (V888: een schot met een eigen nummer, SK1, heet zoals SK)
+  const zoek = (c0: string): string | undefined => zoekKaal(c0) ?? (oudeSchotcode(c0) !== c0 ? zoekKaal(oudeSchotcode(c0)) : undefined);
+  const zoekKaal = (c: string): string | undefined => [`deel.${groep}.${c}`, `deel.${c}`, ...(groep === "modulair" ? [`deel.bakkentoren.${c}`] : [])].map((k) => [k, t(k as Sleutel)] as const).find(([k, tekst]) => tekst !== k)?.[1];
   const direct = zoek(code);
   if (direct !== undefined || groep !== "modulair") return direct;
   for (const [patroon, romp] of ROMP_LETTERS) {
@@ -108,6 +112,18 @@ export function segmentNaamIn(id: string, cellen: readonly CelPlaats[], lades: r
 export function weigerTekst(w: { reden: string; remedie: string; waarden?: Record<string, string | number> }): string {
   const waarden = Object.fromEntries(Object.entries(w.waarden ?? {}).map(([k, v]) => [k, typeof v === "number" ? getal(taal.huidig, Math.round(v * 10) / 10) : v]));
   return `${vul(t(w.reden as Sleutel), waarden)} ${vul(t(w.remedie as Sleutel), waarden)}`;
+}
+
+/**
+ * TO2, V574 (2), V583: de reden en de remedie als een keuze van de modulaire toren (dak of deksel, de scharnierhoek, de
+ * helft van een laag) breekt wat er in een bak staat; null = de keuze mag. Eén tekst voor het paneel Bakken, het paneel
+ * Deellijn en de optiezone van het gereedschap Deellijn (V830).
+ */
+export function torenKeuzeTekst(o: Ontwerp, naam: string, waarde: number): string | null {
+  const fout = torenKeuzeFout(o, naam, waarde);
+  if (!fout) return null;
+  const waarden = Object.fromEntries(Object.entries(fout.waarden).map(([k, v]) => [k, typeof v === "number" ? getal(taal.huidig, Math.round(v * 10) / 10) : v]));
+  return vul(t("box.toren.keuzeBreekt"), { bak: String(fout.waarden.bak ?? ""), reden: vul(t(`weiger.${fout.code}.reden` as Sleutel), waarden) });
 }
 
 /** Naam van een parameter; per template mag een parameter een eigen naam hebben (param.<template>.<naam>). */

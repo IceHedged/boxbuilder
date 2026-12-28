@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import { handleidingStappen, stapBlokken, volgordeFouten } from "../src/boxbuilder/kern/handleiding";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { nieuweOntwerpen } from "./helpers/ontwerpen-093";
 import { matrix093DekDeurWand } from "./helpers/composities";

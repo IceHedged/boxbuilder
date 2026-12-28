@@ -6,7 +6,8 @@ import { omhulling, type Blok3D } from "./blokken";
 import { GEEST_NIEUW, GEEST_WEG } from "./kleuren";
 import { type Ladebeweging, type Scharnier, type SleepAs, type Vec3 } from "../kern/ruimte";
 import { eigenDoos, maakBoom, zetDekselGroep, zetLadeGroep, zetScharnieren, type Boom } from "./boom";
-import { lusPlat } from "./lus";
+import { lusPlat } from "../kern/modulair/lus";
+import { platteLussen } from "./lussen";
 import { raamGeometrie } from "./raam";
 import { GROEP_LUS } from "../kern/modulair/modules";
 import { ZIJDEN6, type Zijde6 } from "../kern/bekleding/vlakken";
@@ -38,6 +39,8 @@ export interface Beweging {
    * `draai`) en het punt op de zijkant, in de dichte stand. 3D tekent het lint als een lijn ertussen.
    */
   linten?: { draai: string; klep: Vec3; zijkant: Vec3 }[];
+  /** MR20, HZ4 (0.9.7, stap D; V839): per losse bak haar blokken (`losseBakken`): van een bedekte bak liggen beide lussen plat. */
+  bakken?: string[][];
 }
 
 /** H21, SZ1–SZ5: weergave "Scharnieren": grijsbord doorzichtig, stroken in de accentkleur, assen gestippeld. */
@@ -78,6 +81,9 @@ export class Weergave {
   private readonly kader = { midden: new THREE.Vector3(), straal: 0 };
   /** Zolang de gebruiker niet zelf draait of zoomt, past de camera zich aan het venster aan. */
   private zelfBewogen = false;
+  /** V846: de gebruiker houdt de camera vast (tussen "start" en "end" van OrbitControls); `kadert`: de app zet haar zelf. */
+  private camerahand = false;
+  private kadert = false;
   private frame = 0;
   private weg = false;
   private eersteKeer = true;
@@ -110,7 +116,7 @@ export class Weergave {
   onSleep?: (b: Blok3D, deltaMm: number, klaar: boolean, fijn: boolean) => void;
   // SG3–SG6: pen, lus en lusje verslepen langs één as; dubbelklik = terug naar automatisch
   private greep = new THREE.Mesh(new THREE.SphereGeometry(3, 16, 12), new THREE.MeshBasicMaterial({ color: 0x1f6feb, depthTest: false }));
-  private sluitSleep: { blok: Blok3D; start: THREE.Vector2; perMm: THREE.Vector2; perMm2?: THREE.Vector2 } | null = null;
+  private sluitSleep: { blok: Blok3D; bezig: boolean; start: THREE.Vector2; perMm: THREE.Vector2; perMm2?: THREE.Vector2 } | null = null;
   onSluiting?: (s: SleepAs, deltaMm: number, klaar: boolean, opties: { fijn: boolean; alleen: boolean; delta2?: number }) => void;
   onSluitingAuto?: (s: SleepAs) => void;
   private vorigeGreep: { id: string; tijd: number } | null = null;
@@ -136,8 +142,14 @@ export class Weergave {
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
-    this.controls.addEventListener("start", () => (this.zelfBewogen = true));
-    this.controls.addEventListener("change", () => this.vraagTeken());
+    // V846 (0.9.7, stap D): pas als de gebruiker de camera echt draait, schuift of zoomt, volgt zij het model niet meer; een klik
+    // (ook om een cel te kiezen) telt niet
+    this.controls.addEventListener("start", () => (this.camerahand = true));
+    this.controls.addEventListener("end", () => (this.camerahand = false));
+    this.controls.addEventListener("change", () => {
+      if (this.camerahand && !this.kadert) this.zelfBewogen = true;
+      this.vraagTeken();
+    });
 
     const doek = this.renderer.domElement;
     doek.addEventListener("pointerdown", this.neer);
@@ -167,7 +179,9 @@ export class Weergave {
   private ladeGroepen = new Map<string, { groep: THREE.Group; tegen?: THREE.Group; l: Ladebeweging }>();
   private openStand = 0;
   /** Bouwplan 0.8.6, B6 (O9): de lussen staand (open doos) en plat (dichte doos). */
-  private lusDelen: { deel: THREE.Object3D; plat: boolean }[] = [];
+  private lusDelen: { deel: THREE.Object3D; plat: boolean; lus: string }[] = [];
+  /** O-097-9 (V839): de lussen die in deze stand plat liggen. */
+  private lussenPlatNu: string[] = [];
   /** H27.25, KT1: de linten van de klepstop: de lijn en haar twee ankers (het ene draait mee met de klep). */
   private lintLijnen: { lijn: THREE.Line; klep: THREE.Object3D; zijkant: THREE.Object3D }[] = [];
   private ladeStand: Record<string, number> = {};
@@ -391,12 +405,13 @@ export class Weergave {
     this.lusDelen = [];
     const plat = new Set<string>();
     const lussen = new Set<string>();
+    const vanLus = new Map<string, string>();
     const metPlat = blokken.flatMap((b) => {
       const wand = b.groep === GROEP_LUS && b.volgt ? this.blokPerId.get(b.volgt) : undefined;
       if (!wand) return [b];
       lussen.add(b.id);
       const p = lusPlat(b, wand);
-      for (const x of p) plat.add(x.id);
+      for (const x of p) (plat.add(x.id), vanLus.set(x.id, b.id));
       return [b, ...p];
     });
     // H30, OP7: een plaat met een gat (blokken van één stuk) krijgt één omtrek, zonder naad
@@ -461,7 +476,7 @@ export class Weergave {
       }
       // SZ2: een strook volgt zijn plaat
       boom.plaats(b, deel);
-      if (lussen.has(b.id) || plat.has(b.id)) this.lusDelen.push({ deel, plat: plat.has(b.id) });
+      if (lussen.has(b.id) || plat.has(b.id)) this.lusDelen.push({ deel, plat: plat.has(b.id), lus: vanLus.get(b.id) ?? b.id });
     }
 
     // SZ2: de draaias als stippellijn; een as van een beweging draait mee met zijn ouder
@@ -533,7 +548,9 @@ export class Weergave {
     const richting = kijk ?? new THREE.Vector3(1.6, 1.2, 2.2).normalize();
     this.controls.target.copy(midden);
     this.camera.position.copy(midden).addScaledVector(richting, afstand);
+    this.kadert = true;
     this.controls.update();
+    this.kadert = false;
   }
 
   private zacht(): number {
@@ -661,13 +678,26 @@ export class Weergave {
 
   /**
    * Bouwplan 0.8.6, B6 (O9): in een dichte doos (alle kleppen dicht, of het losse deksel op de doos) liggen de lussen
-   * plat; anders staan zij. Zonder klep en zonder deksel staan zij altijd.
+   * plat; anders staan zij.
+   * MR20, HZ4 (0.9.7, stap D; V839, O-097-9 (b)): ook in een open doos, of zonder klep en zonder deksel, ligt een lus
+   * plat zodra er iets op haar bak ligt (`lussenBedekt`, dezelfde regel als in de handleiding).
    */
   private zetLussen(): void {
     const klep = this.scharnierGroepen.size > 0 && this.vasteHoek === null && this.openStand < 0.02;
     const deksel = this.dekselBoom.ids.size > 0 && this.dekselOpen < 0.02;
     const dicht = klep || deksel;
-    for (const { deel, plat } of this.lusDelen) deel.traverse((o) => (o.visible = plat === dicht));
+    if (!this.lusDelen.length) return void (this.lussenPlatNu = []);
+    const { blokken, beweging } = this.laatste;
+    const vast = this.vasteHoek;
+    const per = vast === null ? this.scharnierStand : Object.fromEntries((beweging?.scharnieren ?? []).map((s) => [s.id, s.hoek === 0 ? 0 : Math.min(1, vast / Math.abs(s.hoek))]));
+    const bedekt = dicht ? null : platteLussen({ blokken, ...(beweging?.scharnieren ? { scharnieren: beweging.scharnieren } : {}), ...(beweging?.lades ? { lades: beweging.lades } : {}) }, { open: this.openStand, lades: this.ladeStand, deksel: this.dekselOpen, scharnieren: per }, beweging?.bakken ?? [], this.af);
+    for (const { deel, plat, lus } of this.lusDelen) deel.traverse((o) => (o.visible = plat === (bedekt?.has(lus) ?? true)));
+    this.lussenPlatNu = [...new Set(this.lusDelen.filter((x) => bedekt?.has(x.lus) ?? true).map((x) => x.lus))];
+  }
+
+  /** De lussen van band die nu plat liggen (voor de rooktest; V839). */
+  lussenPlatInBeeld(): string[] {
+    return this.lussenPlatNu;
   }
 
   /** AZ4, MR29: de stand per scharnier uit standBij (leeg = alle scharnieren volgen `stand`). */
@@ -679,17 +709,28 @@ export class Weergave {
     if (per !== undefined) this.scharnierStand = per;
     zetScharnieren({ scharnierGroepen: this.scharnierGroepen }, stand, this.vasteHoek, this.scharnierStand);
     this.zetLussen();
-    // zolang de gebruiker niet zelf draait: de camera volgt de open vorm (chitsu open is veel breder)
-    if (this.scharnierGroepen.size > 0 && !this.zelfBewogen && !this.boven) {
-      this.model.updateMatrixWorld(true);
-      const doos = new THREE.Box3().setFromObject(this.model);
-      if (!doos.isEmpty()) {
-        doos.getCenter(this.kader.midden);
-        this.kader.straal = doos.getSize(new THREE.Vector3()).length() / 2;
-        this.kaderIn();
-      }
-    }
+    this.volgOpenVorm();
     this.vraagTeken();
+  }
+
+  /**
+   * Zolang de gebruiker niet zelf draait: de camera volgt de open vorm (chitsu open is veel breder). TO2 (0.9.7, stap D;
+   * V840, O-096-30): ook het deksel van de toren dat omhoog gaat blijft in beeld; wat af is (V565) telt niet mee.
+   */
+  private volgOpenVorm(): void {
+    if (this.scharnierGroepen.size === 0 || this.zelfBewogen || this.boven) return;
+    this.model.updateMatrixWorld(true);
+    const doos = new THREE.Box3();
+    this.model.traverseVisible((o) => {
+      const g = (o as THREE.Mesh).geometry as THREE.BufferGeometry | undefined;
+      if (!g) return;
+      if (!g.boundingBox) g.computeBoundingBox();
+      if (g.boundingBox) doos.union(g.boundingBox.clone().applyMatrix4(o.matrixWorld));
+    });
+    if (doos.isEmpty()) return;
+    doos.getCenter(this.kader.midden);
+    this.kader.straal = doos.getSize(new THREE.Vector3()).length() / 2;
+    this.kaderIn();
   }
 
   /** SZ5: "Half open" (hoek in graden) of terug naar de schuif (null). */
@@ -704,6 +745,8 @@ export class Weergave {
     const x = this.ladeGroepen.get(id);
     if (!x) return;
     zetLadeGroep(x, stand);
+    this.zetLussen();
+    if (id === "deksel") this.volgOpenVorm();
     this.vraagTeken();
   }
 
@@ -721,6 +764,8 @@ export class Weergave {
       x.groep.visible = !set.has(id);
       if (x.tegen) x.tegen.visible = !set.has(id);
     }
+    this.zetLussen();
+    if (ids.includes("deksel")) this.volgOpenVorm();
     this.vraagTeken();
   }
 
@@ -978,6 +1023,9 @@ export class Weergave {
     return b.max[0] - b.min[0] < b.max[2] - b.min[2] ? 0 : 2;
   }
 
+  /** V841: deze grepen (met Kiezen te slepen) zijn ook een deel van de doos: pas vanaf 4 px is het slepen. */
+  private static readonly KLIK_OF_SLEEP: readonly SleepAs["soort"][] = ["lusje", "etiketvak"];
+
   private neer = (e: PointerEvent): void => {
     if (this.vrij && this.grepen.children.length > 0) {
       this.straalVan(e);
@@ -1004,9 +1052,12 @@ export class Weergave {
       const w = this.blokInWereld(greep.id, greep.sleep.as);
       if (w) {
         const w2 = greep.sleep.as2 === undefined ? null : this.blokInWereld(greep.id, greep.sleep.as2);
-        this.sluitSleep = { blok: greep, start: new THREE.Vector2(e.clientX, e.clientY), perMm: this.schermLangs(w.punt, w.richting), ...(w2 ? { perMm2: this.schermLangs(w2.punt, w2.richting) } : {}) };
+        this.sluitSleep = { blok: greep, bezig: !Weergave.KLIK_OF_SLEEP.includes(greep.sleep.soort), start: new THREE.Vector2(e.clientX, e.clientY), perMm: this.schermLangs(w.punt, w.richting), ...(w2 ? { perMm2: this.schermLangs(w2.punt, w2.richting) } : {}) };
         this.controls.enabled = false;
         this.renderer.domElement.setPointerCapture(e.pointerId);
+        // V841 (O-096-30): een klik zonder slepen (< 4 px) op het lusje of het etiketvak kiest de cel, zoals een klik ernaast
+        const onder = this.sluitSleep.bezig ? null : this.trefZijde(e);
+        this.klik = onder ? { blok: onder.blok, x: e.clientX, y: e.clientY, zijde: onder.zijde, punt: onder.punt } : null;
         return;
       }
     }
@@ -1073,7 +1124,8 @@ export class Weergave {
 
   private beweeg = (e: PointerEvent): void => {
     if (this.sluitSleep) {
-      this.onSluiting?.(this.sluitSleep.blok.sleep!, this.sluitDelta(e), false, this.sluitOpties(e));
+      if (!this.sluitSleep.bezig && this.sluitSleep.start.distanceTo(new THREE.Vector2(e.clientX, e.clientY)) >= 4) this.sluitSleep.bezig = true;
+      if (this.sluitSleep.bezig) this.onSluiting?.(this.sluitSleep.blok.sleep!, this.sluitDelta(e), false, this.sluitOpties(e));
       return;
     }
     // SG3: hover toont een greep (bolletje) op een pen, lus of lusje
@@ -1122,10 +1174,14 @@ export class Weergave {
 
   private op = (e: PointerEvent): void => {
     if (this.sluitSleep) {
-      this.onSluiting?.(this.sluitSleep.blok.sleep!, this.sluitDelta(e), true, this.sluitOpties(e));
+      const { blok, bezig } = this.sluitSleep;
+      if (bezig) this.onSluiting?.(blok.sleep!, this.sluitDelta(e), true, this.sluitOpties(e));
       this.sluitSleep = null;
       this.controls.enabled = true;
-      return;
+      if (bezig) {
+        this.klik = null;
+        return;
+      }
     }
     if (this.vlakSleep) {
       this.onVlak?.(this.vlakSleep.id, this.vlakSleep.vlak, (["x", "y", "z"] as const)[this.vlakSleep.as], this.vlakDelta(e), true);

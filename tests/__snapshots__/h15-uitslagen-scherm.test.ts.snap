@@ -396,7 +396,7 @@ exports[`uitslagen-scherm: voor elk vlak een uitslag > o3: vormen per vlak (snap
     "vormen": [
       {
         "delen": [
-          "kruis 260 × 195",
+          "kruis 260 × 206",
         ],
         "methode": "kruis",
       },
@@ -486,7 +486,7 @@ exports[`uitslagen-scherm: voor elk vlak een uitslag > o4: vormen per vlak (snap
     "vormen": [
       {
         "delen": [
-          "kruis 220 × 178",
+          "kruis 220 × 189",
         ],
         "methode": "kruis",
       },
@@ -660,9 +660,9 @@ exports[`uitslagen-scherm: voor elk vlak een uitslag > o5: vormen per vlak (snap
     "vormen": [
       {
         "delen": [
-          "kruis (1) 204 × 169",
-          "kruis (2) 204 × 169",
-          "kruis (3) 204 × 169",
+          "kruis (1) 204 × 180",
+          "kruis (2) 204 × 180",
+          "kruis (3) 204 × 180",
         ],
         "methode": "kruis",
       },

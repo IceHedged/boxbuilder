@@ -10,6 +10,8 @@ export const KLEUR = {
   lijmReserve: "#7048e8",
   lijn: "#333333",
   geestLijn: "#8a8a8a",
+  /** O-096-79 (V903): de streepjes van de stand na het kantelen. */
+  kantel: "#6f6f6f",
   /** KH5a: het snijvlak van een doorsnede. */
   snede: "#5f5b54",
   tafel: "#f4f2ee",

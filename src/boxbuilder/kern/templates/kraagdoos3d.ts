@@ -1,7 +1,7 @@
 // Plaatst de kartondelen van de kraagdoos als blokken in 3D, uit de berekende maten (H1, H4).
 // Zuivere functie zonder Three.js, zodat de opbouw te testen is.
 // Assen: x = lengte, y = omhoog, z = breedte. Oorsprong: midden onder de bak. Alle maten in mm.
-import type { Maten } from "./kraagdoos";
+import { BINNENBODEM_CODE, type Maten } from "./kraagdoos";
 import { blok, type Blok3D } from "../ruimte";
 
 export function bouwBlokken(m: Maten): Blok3D[] {
@@ -33,7 +33,8 @@ export function bouwBlokken(m: Maten): Blok3D[] {
   blokken.push(
     blok(
       "binnenbodem",
-      "binnenbodem",
+      // O-097-2 (0.9.7; V690), H14: de kartonnen plaat heeft de code van haar regel in de stuklijst (INV3)
+      binnenbodem === "karton" ? BINNENBODEM_CODE : "binnenbodem",
       "binnenbodem",
       [0, t + m.db / 2, 0],
       [bbMaat.lengte, m.db, bbMaat.breedte],

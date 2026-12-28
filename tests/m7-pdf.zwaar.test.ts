@@ -8,6 +8,7 @@ import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import { nieuwOntwerp } from "../src/boxbuilder/kern/ontwerp";
 import { maakHandleidingVan } from "../src/boxbuilder/pdf/handleiding";
 import { maakPdf } from "../src/boxbuilder/pdf/pdf";
+import { getBBoxLibron } from "./helpers/dom";
 
 const letters = testLetters;
 
@@ -21,9 +22,7 @@ describe("bouwplan M7: PDF", () => {
     }
     // jsdom meet geen tekst; een ruwe schatting is genoeg voor deze structuurtest.
     const proto = (window as unknown as { SVGElement: { prototype: Record<string, unknown> } }).SVGElement.prototype;
-    proto.getBBox = function (this: { textContent: string | null }) {
-      return { x: 0, y: 0, width: (this.textContent?.length ?? 0) * 1.3, height: 2.5 };
-    };
+    proto.getBBox = getBBoxLibron;
   });
 
   for (const taal of ["nl", "en"] as const) {

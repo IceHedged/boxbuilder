@@ -320,7 +320,7 @@
    "id": "karton",
    "soort": "karton",
    "kop": "Karton snijden",
-   "uitleg": "Snijd alle kartondelen uit de stuklijst. Gebruik de aftekentekening van het karton achterin; meet vanaf de linker- en bovenrand van het vel.",
+   "uitleg": "Snijd alle kartondelen van het snijoverzicht. De bladen \"Grijsbord – vel\" achterin geven de maten; meet vanaf de linker- en bovenrand van het vel.",
    "beelden": [
     {
      "id": "1a",
@@ -341,7 +341,7 @@
    "soort": "bouw",
    "fase": 1,
    "kop": "Binnenbak bouwen",
-   "uitleg": "Lijm de wanden om de bodem: lange wanden B over de kopse kanten van de korte wanden C. Zet de bak haaks en laat drogen.",
+   "uitleg": "Lijm de wanden om de bodem: wand B over de kopse kanten van de wanden C. Zet de bak haaks en laat drogen.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -358,7 +358,7 @@
     {
      "id": "2b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van B1 en zet hem tegen A1.",
+     "zin": "Lijm de rand van A1 en zet B1 ertegen.",
      "camera": {
       "kijk": "boven-achter-links"
      },
@@ -398,7 +398,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Binnenbak buiten bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "uitleg": "Bekleed de buitenkant in de volgorde van de beelden: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -415,7 +415,7 @@
     {
      "id": "3b",
      "soort": "plaatsen",
-     "zin": "Leg het begin van de strook tegen de korte wand van de bak.",
+     "zin": "Leg het begin van de strook buiten tegen de korte wand C1.",
      "camera": {
       "kijk": "boven-achter-links"
      },
@@ -426,7 +426,7 @@
     {
      "id": "3c",
      "soort": "vouwen",
-     "zin": "Vouw de strook om naar wand 2, de lange wand, en wrijf aan.",
+     "zin": "Vouw de strook naar wand 2, de lange wand B1, en wrijf aan.",
      "camera": {
       "kijk": "boven-achter-links"
      },
@@ -437,7 +437,7 @@
     {
      "id": "3d",
      "soort": "vouwen",
-     "zin": "Vouw de strook om naar wand 3, de korte wand, en wrijf aan.",
+     "zin": "Vouw de strook naar wand 3, de korte wand C1, en wrijf aan.",
      "camera": {
       "kijk": "boven-achter-links"
      },
@@ -541,7 +541,7 @@
    "soort": "bouw",
    "fase": 1,
    "kop": "Buitenbak bouwen",
-   "uitleg": "Lijm de wanden om de bodem: lange wanden B over de kopse kanten van de korte wanden C. Zet de bak haaks en laat drogen.",
+   "uitleg": "Lijm de wanden om de bodem: wand B over de kopse kanten van de wanden C. Zet de bak haaks en laat drogen.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -558,7 +558,7 @@
     {
      "id": "5b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van B2 en zet hem tegen A2.",
+     "zin": "Lijm de rand van A2 en zet B2 ertegen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -598,22 +598,11 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Buitenbak buiten bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "uitleg": "Bekleed de buitenkant in de volgorde van de beelden: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "6a",
-     "soort": "omdraaien",
-     "zin": "Leg de bak op de achterkant: de open voorkant boven.",
-     "camera": {
-      "kijk": "boven-voor-rechts"
-     },
-     "delen": {
-      "actie": ["A2", "C2a", "C2b", "B2"]
-     }
-    },
-    {
-     "id": "6b",
      "soort": "lijmen",
      "zin": "Leg vel P2 plat naast de bak, lijmkant boven, en smeer het in.",
      "camera": {
@@ -624,9 +613,33 @@
      }
     },
     {
-     "id": "6c",
+     "id": "6b",
      "soort": "plaatsen",
-     "zin": "Leg het begin van de strook tegen de korte wand van de bak.",
+     "zin": "Leg het begin van de strook buiten tegen de korte wand C2.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A2", "C2a", "C2b", "B2"],
+      "geest": ["C2a"]
+     }
+    },
+    {
+     "id": "6c",
+     "soort": "vouwen",
+     "zin": "Vouw de strook naar wand 2, de lange wand B2, en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A2", "C2a", "C2b", "B2"],
+      "geest": ["B2"]
+     }
+    },
+    {
+     "id": "6d",
+     "soort": "vouwen",
+     "zin": "Vouw de strook naar wand 3, de korte wand C2, en wrijf aan.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -635,38 +648,15 @@
      }
     },
     {
-     "id": "6d",
-     "soort": "vouwen",
-     "zin": "Vouw de strook om naar wand 2, de lange wand, en wrijf aan.",
-     "camera": {
-      "kijk": "boven-voor-rechts"
-     },
-     "delen": {
-      "rest": ["A2", "C2a", "C2b", "B2"],
-      "geest": ["A2", "B2"]
-     }
-    },
-    {
      "id": "6e",
-     "soort": "vouwen",
-     "zin": "Vouw de strook om naar wand 3, de korte wand, en wrijf aan.",
-     "camera": {
-      "kijk": "boven-voor-rechts"
-     },
-     "delen": {
-      "rest": ["A2", "C2a", "C2b", "B2"],
-      "geest": ["A2", "C2a"]
-     }
-    },
-    {
-     "id": "6f",
      "soort": "vouwen",
      "zin": "Vouw de bovenrand naar binnen en wrijf aan.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A2", "C2a", "C2b", "B2"]
+      "rest": ["A2", "C2a", "C2b", "B2"],
+      "geest": ["C2b"]
      }
     }
    ]
@@ -710,8 +700,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A2", "C2a", "C2b", "B2"],
-      "geest": ["A2"]
+      "rest": ["A2", "C2a", "C2b", "B2"]
      }
     },
     {
@@ -722,8 +711,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["A2", "C2a", "C2b", "B2"],
-      "geest": ["A2"]
+      "rest": ["A2", "C2a", "C2b", "B2"]
      }
     },
     {
@@ -735,7 +723,7 @@
      },
      "delen": {
       "rest": ["A2", "C2a", "C2b", "B2"],
-      "geest": ["A2", "C2b"]
+      "geest": ["C2b"]
      }
     },
     {
@@ -747,18 +735,7 @@
      },
      "delen": {
       "rest": ["A2", "C2a", "C2b", "B2"],
-      "geest": ["A2", "C2b"]
-     }
-    },
-    {
-     "id": "7g",
-     "soort": "omdraaien",
-     "zin": "Zet de bak weer rechtop.",
-     "camera": {
-      "kijk": "boven-voor-rechts"
-     },
-     "delen": {
-      "actie": ["A2", "C2a", "C2b", "B2"]
+      "geest": ["C2b"]
      }
     }
    ]
@@ -769,7 +746,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Kast buiten bekleden",
-   "uitleg": "Lijm de platen op het linnen in één stuk, met de spleet g ertussen. Vouw de omslag van 15 mm rondom om. Looprichting evenwijdig aan de scharnieren.",
+   "uitleg": "Lijm de platen op het linnen in één stuk, met een spleet ertussen. Vouw de omslag van 15 mm rondom om. Looprichting evenwijdig aan de scharnieren.",
    "drogen": "Laat 24 uur drogen onder gewicht.",
    "beelden": [
     {
@@ -835,7 +812,7 @@
    "soort": "scharnieren",
    "fase": 4,
    "kop": "Kast: binnenscharnieren",
-   "uitleg": "Lijm over elke spleet een binnenscharnier van linnen (15 mm op elke plaat), ná de buitenbekleding en vóór de binnenbekleding.",
+   "uitleg": "Lijm over elke spleet een binnenscharnier van linnen (10 mm op elke plaat), ná de buitenbekleding en vóór de binnenbekleding.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -888,7 +865,7 @@
     {
      "id": "10b",
      "soort": "plaatsen",
-     "zin": "Zet de bak op de kast: voor 6,5 mm, achter 2 mm van de rand.",
+     "zin": "Zet de bak op K1: 2 mm van de spleet, 6,5 mm van de buitenrand.",
      "camera": {
       "kijk": "boven-achter-links"
      },
@@ -941,7 +918,7 @@
    "id": "samen.buitenbakOpK3",
    "soort": "samenvoegen",
    "kop": "Buitenbak op K3",
-   "uitleg": "Klap de kast dicht om de binnenbak, zet de buitenbak erover en lijm hem op K3. Laat dicht drogen.",
+   "uitleg": "Leg de kast open en lijm de buitenbak op K3, de open kant tegen de rug. Klap de kast pas dicht als de lijm droog is.",
    "drogen": "Laat 24 uur drogen onder gewicht.",
    "beelden": [
     {
@@ -959,7 +936,7 @@
     {
      "id": "11b",
      "soort": "plaatsen",
-     "zin": "Zet de bak op de kast: voor 2 mm, achter 3 mm van de rand.",
+     "zin": "Zet de bak op K3: 2 mm van de spleet, 3 mm van de buitenrand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1012,7 +989,7 @@
    "id": "klaar",
    "soort": "klaar",
    "kop": "Klaar",
-   "uitleg": "Laat alle delen 24 uur drogen onder licht gewicht; sluit de doos pas daarna.",
+   "uitleg": "Laat alles 24 uur drogen onder licht gewicht. Laat de doos zo lang open; sluit haar alleen kort om te passen.",
    "beelden": [
     {
      "id": "12a",
@@ -1040,9 +1017,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "08ae2b4dca156c2f",
+  "hash": "d8dd9eedef5619ac",
   "stappen": 12,
-  "beelden": 52,
+  "beelden": 50,
   "fouten": []
  }
 }

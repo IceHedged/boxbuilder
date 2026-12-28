@@ -367,7 +367,7 @@
      },
      {
       "b": 204,
-      "h": 167.5,
+      "h": 178.5,
       "laag": "lade.binnen",
       "label": "P20",
       "methode": "kruis",
@@ -375,7 +375,7 @@
      },
      {
       "b": 204,
-      "h": 167.5,
+      "h": 178.5,
       "laag": "lade.binnen",
       "label": "P21",
       "methode": "kruis",
@@ -383,7 +383,7 @@
      },
      {
       "b": 204,
-      "h": 167.5,
+      "h": 178.5,
       "laag": "lade.binnen",
       "label": "P22",
       "methode": "kruis",
@@ -579,9 +579,10 @@
   ],
   "hulpmiddelen": [
    {
-    "aantal": 1,
+    "aantal": 2,
     "breedte": 42,
     "code": "mal",
+    "extra": true,
     "lengte": 158
    }
   ],
@@ -598,7 +599,7 @@
    "id": "karton",
    "soort": "karton",
    "kop": "Karton snijden",
-   "uitleg": "Snijd alle kartondelen uit de stuklijst. Gebruik de aftekentekening van het karton achterin; meet vanaf de linker- en bovenrand van het vel.",
+   "uitleg": "Snijd alle kartondelen van het snijoverzicht. De bladen \"Grijsbord – vel\" achterin geven de maten; meet vanaf de linker- en bovenrand van het vel.",
    "beelden": [
     {
      "id": "1a",
@@ -619,7 +620,7 @@
    "soort": "bouw",
    "fase": 1,
    "kop": "Romp bouwen",
-   "uitleg": "Lijm de bodem, de legplanken en de top tussen de zijwanden Z; zet de achterwand R erachter. Controleer de hoogte van elk ladevak.",
+   "uitleg": "Lijm de bodem en de top tussen de zijwanden Z en zet de achterwand R erachter. De legplanken komen pas na het bekleden.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -636,7 +637,7 @@
     {
      "id": "2b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van R en zet hem tegen P1.",
+     "zin": "Lijm de rand van P1 en zet R ertegen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -660,7 +661,7 @@
     {
      "id": "2d",
      "soort": "plaatsen",
-     "zin": "Lijm P4 plat op Z2, Z1 en R.",
+     "zin": "Lijm de randen van P4. Zet P4 tegen Z2, Z1 en R, de bovenkant gelijk.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -689,14 +690,14 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Legplank buiten bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "uitleg": "Bekleed de plank met één vel, om de voorrand heen. De zijkanten en de achterkant blijven kaal: zij komen tegen de beklede wanden.",
    "herhaling": 2,
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "3a",
      "soort": "lijmen",
-     "zin": "Leg vel P18 plat naast de legplank, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P18, P19 naast de legplank, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -707,7 +708,7 @@
     {
      "id": "3b",
      "soort": "plaatsen",
-     "zin": "Leg vel P18 op P, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P18, P19 op P, vouwlijn op de rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -718,7 +719,7 @@
     {
      "id": "3c",
      "soort": "vouwen",
-     "zin": "Vouw het vel over de bovenrand en wrijf aan.",
+     "zin": "Vouw het vel om de voorrand van de plank en wrijf aan.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -753,7 +754,7 @@
     {
      "id": "4b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van DVL en zet hem tegen DDL1.",
+     "zin": "Lijm de rand van DDL1 en zet DVL ertegen.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -765,7 +766,7 @@
     {
      "id": "4c",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van DZL en zet hem tegen DDL1 en DVL.",
+     "zin": "Lijm de randen van DDL1 en DVL en zet DZL ertegen.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -777,7 +778,7 @@
     {
      "id": "4d",
      "soort": "plaatsen",
-     "zin": "Lijm DDL2 plat op DVL en DZL.",
+     "zin": "Lijm de randen van DDL2. Zet DDL2 tegen DVL en DZL, de bovenkant gelijk.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -811,13 +812,12 @@
     {
      "id": "5a",
      "soort": "lijmen",
-     "zin": "Lijm strook DZ L–Z L binnen, 10 mm op elke plaat.",
+     "zin": "Lijm strook DZ L–Z L binnen, 8 tot 9 mm op elke plaat.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "gastheer": ["Z1", "DZL"],
-      "geest": ["Z1", "P4"],
       "rest": ["Z2", "R", "P1", "P4", "DVL", "DZR", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2"],
       "actie": ["DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1"]
      }
@@ -827,18 +827,17 @@
      "soort": "aandrukken",
      "zin": "Wrijf de binnenstrook DZ L–Z L aan, ook in de vouw.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "rest": ["Z1", "Z2", "R", "P1", "P4", "DZL", "DVL", "DZR", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2"],
-      "geest": ["Z1", "P4"],
       "actie": ["DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1"]
      }
     },
     {
      "id": "5c",
      "soort": "lijmen",
-     "zin": "Lijm strook DZ R–Z R binnen, 10 mm op elke plaat.",
+     "zin": "Lijm strook DZ R–Z R binnen, 8 tot 9 mm op elke plaat.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -863,9 +862,9 @@
     {
      "id": "5e",
      "soort": "lijmen",
-     "zin": "Lijm strook DZ L–Z L buiten om de rand, 10 mm op elke plaat.",
+     "zin": "Lijm strook DZ L–Z L buiten om: 10 mm op DZ L en op R.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "gastheer": ["Z1", "DZL"],
@@ -878,7 +877,7 @@
      "soort": "aandrukken",
      "zin": "Wrijf de buitenstrook DZ L–Z L aan, ook om de rand.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-links"
      },
      "delen": {
       "rest": ["Z1", "Z2", "R", "P1", "P4", "DZL", "DVL", "DZR", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2"],
@@ -888,9 +887,9 @@
     {
      "id": "5g",
      "soort": "lijmen",
-     "zin": "Lijm strook DZ R–Z R buiten om de rand, 10 mm op elke plaat.",
+     "zin": "Lijm strook DZ R–Z R buiten om: 10 mm op DZ R en op R.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-rechts"
      },
      "delen": {
       "rest": ["Z1", "R", "P1", "P4", "DZL", "DVL", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2"],
@@ -903,7 +902,7 @@
      "soort": "aandrukken",
      "zin": "Wrijf de buitenstrook DZ R–Z R aan, ook om de rand.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-achter-rechts"
      },
      "delen": {
       "rest": ["Z1", "Z2", "R", "P1", "P4", "DZL", "DVL", "DZR", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2"],
@@ -918,7 +917,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Romp buiten bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "uitleg": "Bekleed de buitenkant in de volgorde van de beelden: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -929,15 +928,14 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "actie": ["Z1", "Z2", "R", "P1", "P4", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:Z2"],
-      "rest": ["DZL", "DVL", "DDL1", "DDL2", "DZL-Z1.buiten:DZL", "DZL-Z1.binnen:DZL", "DZR", "DVR", "DDR1", "DDR2", "DZR-Z2.buiten:DZR", "DZR-Z2.binnen:DZR"],
-      "geest": ["DVL", "DZR", "DVR"]
+      "actie": ["Z1", "Z2", "R", "P1", "P4", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:Z2", "DZL", "DVL", "DDL1", "DDL2", "DZR", "DVR", "DDR1", "DDR2"],
+      "rest": ["DZL-Z1.buiten:DZL", "DZL-Z1.binnen:DZL", "DZR-Z2.buiten:DZR", "DZR-Z2.binnen:DZR"]
      }
     },
     {
      "id": "6b",
      "soort": "lijmen",
-     "zin": "Leg vel P1 plat naast de romp, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P1, P2 naast de romp, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -948,7 +946,7 @@
     {
      "id": "6c",
      "soort": "plaatsen",
-     "zin": "Leg vel P1 op P, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P1, P2 op P, tussen de vouwlijnen, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -959,7 +957,7 @@
     {
      "id": "6d",
      "soort": "vouwen",
-     "zin": "Vouw de flap om de hoek en wrijf aan (vel P1).",
+     "zin": "Vouw de flap om de hoek en wrijf aan (vel P1, P2).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -971,7 +969,7 @@
     {
      "id": "6e",
      "soort": "vouwen",
-     "zin": "Vouw de omslag naar binnen en wrijf aan (vel P1).",
+     "zin": "Vouw de omslag naar binnen en wrijf aan (vel P1, P2).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -983,7 +981,7 @@
     {
      "id": "6f",
      "soort": "lijmen",
-     "zin": "Leg vel P3 plat naast de romp, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P3, P4 naast de romp, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -994,7 +992,7 @@
     {
      "id": "6g",
      "soort": "plaatsen",
-     "zin": "Leg vel P3 op Z, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P3, P4 op Z, vouwlijn op de rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1006,7 +1004,7 @@
     {
      "id": "6h",
      "soort": "vouwen",
-     "zin": "Vouw de omslag naar binnen en wrijf aan (vel P3).",
+     "zin": "Vouw de omslag naar binnen en wrijf aan (vel P3, P4).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1024,13 +1022,13 @@
      },
      "delen": {
       "rest": ["Z1", "Z2", "R", "P1", "P4", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:Z2", "DZL", "DVL", "DDL1", "DDL2", "DZL-Z1.buiten:DZL", "DZL-Z1.binnen:DZL", "DZR", "DVR", "DDR1", "DDR2", "DZR-Z2.buiten:DZR", "DZR-Z2.binnen:DZR"],
-      "geest": ["Z1", "P1", "DZL", "DDL1"]
+      "geest": ["Z1", "P1", "DDL1"]
      }
     },
     {
      "id": "6j",
      "soort": "plaatsen",
-     "zin": "Zet de romp met de achterkant op het vel, op de merktekens (vel P5).",
+     "zin": "Zet de romp met de achterkant op het vel, rondom 1 mm erbuiten (vel P5).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1093,24 +1091,11 @@
      },
      "delen": {
       "rest": ["Z1", "Z2", "R", "P1", "P4", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:Z2", "DZL", "DVL", "DDL1", "DDL2", "DZL-Z1.buiten:DZL", "DZL-Z1.binnen:DZL", "DZR", "DVR", "DDR1", "DDR2", "DZR-Z2.buiten:DZR", "DZR-Z2.binnen:DZR"],
-      "geest": ["Z2", "P1", "DZR", "DVR"]
+      "geest": ["Z2", "P1", "DZR", "DVR", "DDR1"]
      }
     },
     {
      "id": "7e",
-     "soort": "aandrukken",
-     "zin": "Druk de lange wand van vel P17 aan tegen de wand.",
-     "camera": {
-      "kijk": "boven-achter-links",
-      "vanAchter": true
-     },
-     "delen": {
-      "rest": ["Z1", "Z2", "R", "P1", "P4", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:Z2", "DZL", "DVL", "DDL1", "DDL2", "DZL-Z1.buiten:DZL", "DZL-Z1.binnen:DZL", "DZR", "DVR", "DDR1", "DDR2", "DZR-Z2.buiten:DZR", "DZR-Z2.binnen:DZR"],
-      "geest": ["Z1", "P4", "DZL", "DVL"]
-     }
-    },
-    {
-     "id": "7f",
      "soort": "aandrukken",
      "zin": "Druk de flap van vel P17 aan tegen de wand.",
      "camera": {
@@ -1122,7 +1107,7 @@
      }
     },
     {
-     "id": "7g",
+     "id": "7f",
      "soort": "aandrukken",
      "zin": "Druk de korte wand van vel P17 aan tegen de wand.",
      "camera": {
@@ -1146,32 +1131,45 @@
    "beelden": [
     {
      "id": "8a",
+     "soort": "lijmen",
+     "zin": "Smeer lijm op de zijkanten en de achterkant van alle legplanken.",
+     "camera": {
+      "kijk": "boven-achter-rechts",
+      "vanBinnen": true
+     },
+     "delen": {
+      "rest": ["Z1", "Z2", "R", "P1", "P4", "DZL", "DVL", "DZR", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2", "P3"],
+      "actie": ["P2"]
+     }
+    },
+    {
+     "id": "8b",
      "soort": "plaatsen",
-     "zin": "Zet de legplank in de romp, 2 mm van de achterrand.",
+     "zin": "Zet 2 legplanken tussen de wanden, elk op een mal van 42 mm.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
       "gastheer": ["Z1", "Z2", "R"],
-      "rest": ["P1", "P4", "DZL", "DVL", "DZR", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2"],
-      "actie": ["P2", "P3"]
-     }
-    },
-    {
-     "id": "8b",
-     "soort": "aandrukken",
-     "zin": "Druk de legplank aan en laat drogen onder een gewicht.",
-     "camera": {
-      "kijk": "boven-voor-rechts"
-     },
-     "delen": {
-      "rest": ["Z1", "Z2", "R", "P1", "P4", "DZL", "DVL", "DZR", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2"],
-      "geest": ["Z2", "P1"],
+      "rest": ["P1", "P4", "DZL", "DVL", "DZR", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2", "mal.P2"],
       "actie": ["P2", "P3"]
      }
     },
     {
      "id": "8c",
+     "soort": "aandrukken",
+     "zin": "Leg gewicht op de legplanken. Laat drogen; haal de mallen (42 mm) weg.",
+     "camera": {
+      "kijk": "boven-achter-links"
+     },
+     "delen": {
+      "rest": ["Z1", "Z2", "R", "P1", "P4", "DZL", "DVL", "DZR", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2", "mal.P2", "mal.P3"],
+      "actie": ["P2", "P3"],
+      "geest": ["mal.P3"]
+     }
+    },
+    {
+     "id": "8d",
      "soort": "omdraaien",
      "zin": "Zet de romp weer rechtop.",
      "camera": {
@@ -1189,7 +1187,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Deur buiten bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "uitleg": "Bekleed de buitenkant in de volgorde van de beelden: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
    "herhaling": 2,
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
@@ -1207,7 +1205,7 @@
     {
      "id": "9b",
      "soort": "plaatsen",
-     "zin": "Zet de deur met DZ op het vel, op de merktekens (vel P9).",
+     "zin": "Zet de deur met DZ op het vel, tussen de vouwlijnen (vel P9).",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1254,7 +1252,7 @@
     {
      "id": "9f",
      "soort": "lijmen",
-     "zin": "Leg vel P10 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P10, P11 naast de deur, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1265,19 +1263,18 @@
     {
      "id": "9g",
      "soort": "plaatsen",
-     "zin": "Zet de deur met DD op het vel, op de merktekens (vel P10).",
+     "zin": "Leg vel P10, P11 op DD, vouwlijn op de rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
      "delen": {
-      "rest": ["DZL-Z1.buiten:DZL", "DZL-Z1.binnen:DZL"],
-      "actie": ["DZL", "DVL", "DDL1", "DDL2", "Z1", "Z2", "R", "P1", "P4", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:Z2", "P2", "P3"]
+      "rest": ["DZL", "DVL", "DDL1", "DDL2", "DZL-Z1.buiten:DZL", "DZL-Z1.binnen:DZL", "Z1", "Z2", "R", "P1", "P4", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:Z2", "P2", "P3"]
      }
     },
     {
      "id": "9h",
      "soort": "vouwen",
-     "zin": "Vouw de omslag naar binnen en wrijf aan (vel P10).",
+     "zin": "Vouw de omslag naar binnen en wrijf aan (vel P10, P11).",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1300,7 +1297,7 @@
     {
      "id": "9j",
      "soort": "plaatsen",
-     "zin": "Zet de deur met DZ op het vel, op de merktekens (vel P12).",
+     "zin": "Zet de deur met DZ op het vel, tussen de vouwlijnen (vel P12).",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1347,7 +1344,7 @@
     {
      "id": "9n",
      "soort": "lijmen",
-     "zin": "Leg vel P13 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P13, P14 naast de deur, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1358,19 +1355,18 @@
     {
      "id": "9o",
      "soort": "plaatsen",
-     "zin": "Zet de deur met DD op het vel, op de merktekens (vel P13).",
+     "zin": "Leg vel P13, P14 op DD, vouwlijn op de rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
      "delen": {
-      "rest": ["DZR-Z2.buiten:DZR", "DZR-Z2.binnen:DZR"],
-      "actie": ["DZR", "DVR", "DDR1", "DDR2", "Z1", "Z2", "R", "P1", "P4", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:Z2", "P2", "P3"]
+      "rest": ["DZR", "DVR", "DDR1", "DDR2", "DZR-Z2.buiten:DZR", "DZR-Z2.binnen:DZR", "Z1", "Z2", "R", "P1", "P4", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:Z2", "P2", "P3"]
      }
     },
     {
      "id": "9p",
      "soort": "vouwen",
-     "zin": "Vouw de omslag naar binnen en wrijf aan (vel P13).",
+     "zin": "Vouw de omslag naar binnen en wrijf aan (vel P13, P14).",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1387,7 +1383,7 @@
    "soort": "bekleed",
    "fase": 6,
    "kop": "Deur binnen bekleden",
-   "uitleg": "Bekleed de binnenkant, 2 mm kleiner rondom. Lijm dun en strijk van het midden naar de hoeken.",
+   "uitleg": "Bekleed de binnenkant. Het vel is op maat en stopt vóór de rand: snijd er niets af. Lijm dun en strijk van het midden naar de hoeken.",
    "herhaling": 2,
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
@@ -1405,7 +1401,7 @@
     {
      "id": "10b",
      "soort": "plaatsen",
-     "zin": "Leg vel P23 op DZ, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P23 op DZ, 1–3 mm van de rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1428,7 +1424,7 @@
     {
      "id": "10d",
      "soort": "plaatsen",
-     "zin": "Leg vel P24 op DV, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P24 op DV, 2 mm van elke rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1440,7 +1436,7 @@
     {
      "id": "10e",
      "soort": "lijmen",
-     "zin": "Leg vel P25 plat naast de deur, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P25, P26 naast de deur, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1451,7 +1447,7 @@
     {
      "id": "10f",
      "soort": "plaatsen",
-     "zin": "Leg vel P25 op DD, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P25, P26 op DD, 0–4 mm van de rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1474,7 +1470,7 @@
     {
      "id": "10h",
      "soort": "plaatsen",
-     "zin": "Leg vel P27 op DZ, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P27 op DZ, 1–3 mm van de rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1497,7 +1493,7 @@
     {
      "id": "10j",
      "soort": "plaatsen",
-     "zin": "Leg vel P28 op DV, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P28 op DV, 2 mm van elke rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1509,7 +1505,7 @@
     {
      "id": "10k",
      "soort": "lijmen",
-     "zin": "Leg vel P29 plat naast de deur, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P29, P30 naast de deur, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1520,7 +1516,7 @@
     {
      "id": "10l",
      "soort": "plaatsen",
-     "zin": "Leg vel P29 op DD, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P29, P30 op DD, 0–4 mm van de rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1571,13 +1567,13 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Middendriehoeken buiten bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "uitleg": "Bekleed de buitenkant in de volgorde van de beelden: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "12a",
      "soort": "lijmen",
-     "zin": "Leg vel P15 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P15, P16 plat, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1588,7 +1584,7 @@
     {
      "id": "12b",
      "soort": "plaatsen",
-     "zin": "Leg MD1 plat op het vel, op de merktekens.",
+     "zin": "Leg MD1 plat op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1620,41 +1616,39 @@
    "beelden": [
     {
      "id": "13a",
-     "soort": "lijmen",
-     "zin": "Smeer lijm op de romp, op de plaats van MD1.",
+     "soort": "omdraaien",
+     "zin": "Draai de romp om.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
      "delen": {
-      "actie": ["Z1", "Z2", "R", "P1", "DZL", "DZR"],
-      "rest": ["P2", "P3", "P4", "DVL", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2", "MD1", "MD2"]
+      "actie": ["Z1", "Z2", "R", "P1", "P2", "P3", "P4", "DZL", "DVL", "DZR", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2"],
+      "rest": ["MD2", "MD1"]
      }
     },
     {
      "id": "13b",
-     "soort": "plaatsen",
-     "zin": "Zet MD1 op de romp, 2 mm van de voorrand.",
+     "soort": "lijmen",
+     "zin": "Smeer lijm op de romp, op de plaats van MD1.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-achter-rechts",
+      "omgedraaid": true
      },
      "delen": {
-      "gastheer": ["Z1", "Z2", "R", "P1", "DZL", "DZR"],
-      "geest": ["R", "P1"],
-      "rest": ["P2", "P3", "P4", "DVL", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2", "MD2"],
-      "actie": ["MD1"]
+      "actie": ["Z1", "Z2", "R", "P1", "DZL", "DZR"],
+      "rest": ["P2", "P3", "P4", "DVL", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2", "MD2", "MD1"]
      }
     },
     {
      "id": "13c",
      "soort": "plaatsen",
-     "zin": "Zet MD1 op de romp, 2 mm van de voorrand.",
+     "zin": "Zet MD1 op de romp, 2 mm achter de voorkant van de deuren.",
      "camera": {
-      "kijk": "boven-voor-links",
-      "vanAchter": true
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "gastheer": ["Z1", "Z2", "R", "P1", "DZL", "DZR"],
-      "geest": ["Z1", "P1", "P2", "DZL", "DVL", "DDL1"],
       "rest": ["P2", "P3", "P4", "DVL", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2", "MD2"],
       "actie": ["MD1"]
      }
@@ -1662,28 +1656,26 @@
     {
      "id": "13d",
      "soort": "aandrukken",
-     "zin": "Druk MD1 aan en laat drogen onder een gewicht.",
+     "zin": "Druk MD1 aan; meet na: 2 mm achter de deuren. Laat drogen onder gewicht.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["Z1", "Z2", "R", "P1", "P2", "P3", "P4", "DZL", "DVL", "DZR", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2", "MD2"],
-      "geest": ["R", "P1", "P2"],
       "actie": ["MD1"]
      }
     },
     {
      "id": "13e",
-     "soort": "aandrukken",
-     "zin": "Druk MD1 aan en laat drogen onder een gewicht.",
+     "soort": "omdraaien",
+     "zin": "Draai de romp terug.",
      "camera": {
-      "kijk": "boven-voor-links",
-      "vanAchter": true
+      "kijk": "boven-achter-rechts"
      },
      "delen": {
-      "rest": ["Z1", "Z2", "R", "P1", "P2", "P3", "P4", "DZL", "DVL", "DZR", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2", "MD2"],
-      "geest": ["Z1", "P1", "P2", "P3", "DZL", "DVL"],
-      "actie": ["MD1"]
+      "actie": ["Z1", "Z2", "R", "P1", "P2", "P3", "P4", "DZL", "DVL", "DZR", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2", "MD1"],
+      "rest": ["MD2"]
      }
     },
     {
@@ -1701,9 +1693,9 @@
     {
      "id": "13g",
      "soort": "plaatsen",
-     "zin": "Zet MD2 op de romp, 2 mm van de voorrand.",
+     "zin": "Zet MD2 op de romp, 2 mm achter de voorkant van de deuren.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "gastheer": ["Z1", "Z2", "R", "P4", "DZL", "DZR"],
@@ -1714,9 +1706,9 @@
     {
      "id": "13h",
      "soort": "aandrukken",
-     "zin": "Druk MD2 aan en laat drogen onder een gewicht.",
+     "zin": "Druk MD2 aan; meet na: 2 mm achter de deuren. Laat drogen onder gewicht.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "rest": ["Z1", "Z2", "R", "P1", "P2", "P3", "P4", "DZL", "DVL", "DZR", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2", "MD1"],
@@ -1749,7 +1741,7 @@
     {
      "id": "14b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van LV1a en LV1b en zet ze tegen LB1.",
+     "zin": "Lijm de rand van LB1 en zet LV1a en LV1b ertegen.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1789,14 +1781,14 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Lade buiten bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "uitleg": "Bekleed de buitenkant in de volgorde van de beelden: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
    "herhaling": 3,
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "15a",
      "soort": "lijmen",
-     "zin": "Leg vel P6 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P6–P8 plat, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1807,7 +1799,7 @@
     {
      "id": "15b",
      "soort": "plaatsen",
-     "zin": "Zet de lade met de bodem op het vel, op de merktekens.",
+     "zin": "Zet de lade met de bodem op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1871,16 +1863,16 @@
    "soort": "lusje",
    "fase": 5,
    "kop": "Lade: lusje",
-   "uitleg": "Snijd het papier bij de gleuf in en vouw het naar binnen. Steek het lusje (6 mm breed) door de gleuf: 25 mm vrij buiten, de uiteinden 15 mm binnen verlijmd. Daarna pas de binnenbekleding: die dekt de uiteinden.",
+   "uitleg": "Snijd het papier bij de gleuf in en vouw het naar binnen. Meet van de randen van het front tot het midden van de gleuf. Steek het lusje (6 mm breed) dubbel door de gleuf: 25 mm vrij buiten, de uiteinden 15 mm binnen verlijmd. Daarna pas de binnenbekleding: die dekt de uiteinden.",
    "herhaling": 3,
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "16a",
      "soort": "snijden",
-     "zin": "Snijd een snede van 6 mm in LV, 79 mm van de rand.",
+     "zin": "Snijd het papier bij de gleuf (7 mm) in LV: midden 79 opzij, 20 onder.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "rest": ["LB1", "LV1a", "LZ1a", "LZ1b"],
@@ -1890,7 +1882,7 @@
     {
      "id": "16b",
      "soort": "plaatsen",
-     "zin": "Steek het lusje door de snede.",
+     "zin": "Steek het lusje dubbel door de snede: ± 25 mm blijft buiten.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1922,14 +1914,14 @@
    "soort": "bekleed",
    "fase": 6,
    "kop": "Lade binnen bekleden",
-   "uitleg": "Bekleed de binnenkant, 2 mm kleiner rondom, ná het lusje: het papier dekt de uiteinden van het lusje.",
+   "uitleg": "Bekleed de binnenkant ná het lusje: het papier dekt de uiteinden van het lusje. Het vel is op maat: snijd er niets af.",
    "herhaling": 3,
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "17a",
      "soort": "lijmen",
-     "zin": "Leg vel P20 plat naast de lade, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P20–P22 naast de lade, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1940,7 +1932,7 @@
     {
      "id": "17b",
      "soort": "plaatsen",
-     "zin": "Vouw vel P20 losjes voor en laat het in de opening zakken.",
+     "zin": "Vouw vel P20–P22 losjes voor en laat het in de opening zakken.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1951,7 +1943,7 @@
     {
      "id": "17c",
      "soort": "aandrukken",
-     "zin": "Strijk vel P20 glad op de bodem.",
+     "zin": "Strijk vel P20–P22 glad op de bodem.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1962,7 +1954,7 @@
     {
      "id": "17d",
      "soort": "aandrukken",
-     "zin": "Druk de lange wand van vel P20 aan tegen de wand.",
+     "zin": "Druk de lange wand van vel P20–P22 aan tegen de wand.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1973,7 +1965,7 @@
     {
      "id": "17e",
      "soort": "aandrukken",
-     "zin": "Druk de flap van vel P20 aan tegen de wand.",
+     "zin": "Druk de flap van vel P20–P22 aan tegen de wand.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1984,7 +1976,7 @@
     {
      "id": "17f",
      "soort": "aandrukken",
-     "zin": "Druk de korte wand van vel P20 aan tegen de wand.",
+     "zin": "Druk de korte wand van vel P20–P22 aan tegen de wand.",
      "camera": {
       "kijk": "boven-achter-rechts"
      },
@@ -1999,7 +1991,7 @@
    "id": "samen.ladePassen",
    "soort": "samenvoegen",
    "kop": "Lade passen",
-   "uitleg": "Schuif de lade in het vak. Achter blijft 1 mm ruimte: vul die na het passen met een stopstrook.",
+   "uitleg": "Schuif de lade in het vak. Achter de lade blijft ruimte over: meet die na het passen en vul haar met een strook restkarton van die dikte (de stopstrook).",
    "herhaling": 3,
    "beelden": [
     {
@@ -2022,9 +2014,20 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["Z1", "Z2", "R", "P1", "P2", "P3", "P4", "DZL", "DVL", "DZR", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "MD1", "MD2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2"],
-      "geest": ["Z2", "P4", "MD2"],
-      "actie": ["LB1", "LV1a", "LV1b", "LZ1a", "LZ1b", "LB2", "LV2a", "LV2b", "LZ2a", "LZ2b", "LB3", "LV3a", "LV3b", "LZ3a", "LZ3b", "lusje-lade1", "lusje-lade2", "lusje-lade3"]
+      "rest": ["Z1", "Z2", "R", "P1", "P2", "P3", "P4", "DZL", "DVL", "DZR", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "MD1", "MD2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2", "LB1", "LV1a", "LZ1a", "LZ1b", "lusje-lade1", "LB2", "LV2a", "LZ2a", "LZ2b", "lusje-lade2", "LB3", "LV3a", "LZ3a", "LZ3b", "lusje-lade3"],
+      "actie": ["LV1b", "LV2b", "LV3b"]
+     }
+    },
+    {
+     "id": "18c",
+     "soort": "schuiven",
+     "zin": "Schuif de lades heen en terug: zij lopen vrij.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["Z1", "Z2", "R", "P1", "P2", "P3", "P4", "DZL", "DVL", "DZR", "DVR", "DDL1", "DDL2", "DDR1", "DDR2", "MD1", "MD2", "DZL-Z1.buiten:DZL", "DZL-Z1.buiten:Z1", "DZL-Z1.binnen:DZL", "DZL-Z1.binnen:Z1", "DZR-Z2.buiten:DZR", "DZR-Z2.buiten:Z2", "DZR-Z2.binnen:DZR", "DZR-Z2.binnen:Z2", "LB1", "LV1a", "LZ1a", "LZ1b", "lusje-lade1", "LB2", "LV2a", "LZ2a", "LZ2b", "lusje-lade2", "LB3", "LV3a", "LZ3a", "LZ3b", "lusje-lade3"],
+      "actie": ["LV1b", "LV2b", "LV3b"]
      }
     }
    ]
@@ -2034,7 +2037,7 @@
    "id": "klaar",
    "soort": "klaar",
    "kop": "Klaar",
-   "uitleg": "Laat alle delen 24 uur drogen onder licht gewicht; sluit de doos pas daarna.",
+   "uitleg": "Laat alles 24 uur drogen onder licht gewicht. Laat de doos zo lang open; sluit haar alleen kort om te passen.",
    "beelden": [
     {
      "id": "19a",
@@ -2062,9 +2065,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "43645d6ad0d2feee",
+  "hash": "f60ac19d1d31918c",
   "stappen": 19,
-  "beelden": 106,
+  "beelden": 107,
   "fouten": []
  }
 }

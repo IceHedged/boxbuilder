@@ -22,12 +22,14 @@ describe("stap I: het snijoverzicht in het Engels", () => {
   const vellen = new Map(regels.flatMap((x) => x.codes.map((c): [string, number[]] => [c, [1]])));
   it("een kop die breder is dan zijn kolom ('Thickness') raakt de volgende kop ('Sheet') niet", () => {
     const k = koppen(snijoverzichtPagina(o.naam, r.template, regels, teksten("en"), "voet", vellen));
-    expect(k.map((x) => x.t)).toEqual(["Code", "Name", "Size", "Qty", "Thickness", "Sheet", "Grain"]);
+    // O-096-94 (0.9.7, V721): zonder looprichting geen kolom "Grain"
+    expect(k.map((x) => x.t)).toEqual(["Code", "Name", "Size", "Qty", "Thickness", "Sheet"]);
     for (const [i, a] of k.slice(0, -1).entries()) expect(a.x + a.t.length * 2.4 * 0.5).toBeLessThan(k[i + 1]!.x);
   });
-  it("in het Nederlands blijven de kolommen gelijk", () => {
+  // O-096-94 (0.9.7, V719): "Aantal" en "Dikte" zijn in de vette Libron breder dan hun kolom: de kolommen erna schuiven op
+  it("in het Nederlands schuiven alleen de kolommen na Aantal op", () => {
     const k = koppen(snijoverzichtPagina(o.naam, r.template, regels, teksten("nl"), "voet", vellen));
-    expect(k.map((x) => Math.round(x.x - k[0]!.x))).toEqual([0, 16, 48, 70, 78, 85, 93]);
+    expect(k.map((x) => Math.round(x.x - k[0]!.x))).toEqual([0, 16, 48, 70, 80, 88]);
   });
 });
 

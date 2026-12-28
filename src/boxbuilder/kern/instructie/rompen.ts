@@ -9,7 +9,7 @@ import { handleidingBlokken, metLosseRompen, type HStap, type StapBron } from ".
 import type { LosseRomp } from "../modulair/romp-los";
 import type { Ontwerp } from "../ontwerp";
 import type { TemplateResultaat } from "../templates";
-import { letterVan, type Beeld, type Beeldmodel, type Materiaal, type Nodig, type StapBeelden, type Tekst } from "./handeling";
+import { isKlaarBeeld, letterVan, type Beeld, type Beeldmodel, type Materiaal, type Nodig, type StapBeelden, type Tekst } from "./handeling";
 import { naamOpTekening } from "./recept";
 import type { Staat } from "./werkstuk";
 
@@ -54,7 +54,7 @@ export function naamTabel(o: Ontwerp, r: TemplateResultaat, d: LosseRomp): Map<s
     const nieuw = naamInGeheel(naam, b.code, g.code);
     if (!tabel.has(naam)) tabel.set(naam, nieuw);
     // (een plaat uit twee stukken heet in de zin zonder haar stukletter: DE1a → DE1)
-    const kaal = naam.replace(/^([A-Z]+\d+)[a-z]$/, "$1");
+    const kaal = naam.replace(/^([A-Z]+\d+(?:\.\d+)?)[a-z]$/, "$1");
     if (!tabel.has(kaal)) tabel.set(kaal, naamInGeheel(kaal, b.code, g.code));
   }
   // de vellen: hetzelfde vlak (met het voorvoegsel van de romp), hetzelfde vel in de volgorde van de uitslag
@@ -106,6 +106,9 @@ function maalN(symbolen: Beeld["symbolen"], n: number): Beeld["symbolen"] {
   return symbolen.map((x) => (x === al ? { ...x, tekst: `× ${Number((x.tekst ?? "").replace(/\D/g, "") || 1) * n}` } : x));
 }
 
+/** V902: een "× n" uit het recept zelf (niet van de herhaling van de stap). */
+const eigenTeken = (b: Beeld, herhaling = 1) => b.symbolen.some((x) => x.soort === "herhaal" && x.tekst !== `× ${herhaling}`);
+
 /** RP5 (V585): één stap van de losse doos in het geheel: het nieuwe nummer, de romp in de kop, de namen van het geheel. */
 function hernoem(s: StapBeelden, nummer: number, d: LosseRomp, tabel: Map<string, string>, nummers: Map<number, number>, h: HStap, gelijke: Map<string, string[]>, naMontage = false): StapBeelden {
   const naam = (x: string) => tabel.get(x) ?? x;
@@ -113,7 +116,9 @@ function hernoem(s: StapBeelden, nummer: number, d: LosseRomp, tabel: Map<string
   const nodig: Nodig = {
     ...s.nodig,
     karton: s.nodig.karton.map((k) => ({ ...k, code: naam(k.code), aantal: k.aantal * d.aantal })),
-    papier: s.nodig.papier.map((p) => ({ ...p, codes: p.codes.map((c) => vertaal(tabel, c)).flatMap((c) => [c, ...(gelijke.get(c) ?? [])]) })),
+    papier: s.nodig.papier.map((p) => ({ ...p, codes: p.codes.map((c) => vertaal(tabel, c)).flatMap((c) => [c, ...(gelijke.get(c) ?? [])]), ...(p.strook ? { strook: p.strook.map((x) => vertaal(tabel, x)) } : {}) })),
+    // V702: gelijke rompen vragen ook hun onderdelen zo vaak (zoals het karton)
+    ...(s.nodig.onderdelen ? { onderdelen: s.nodig.onderdelen.map((t) => (d.aantal > 1 && t.waarden?.n !== undefined ? { ...t, waarden: { ...t.waarden, n: String(Number(t.waarden.n) * d.aantal) } } : t)) } : {}),
     ...(s.nodig.notities ? { notities: s.nodig.notities.map((t) => tekst(tabel, t)) } : {}),
     // LO1, V596, V597 (stap E): de losse doos toont de romp zonder het middendeel waar hij al aan hangt; van twee gelijke
     // rompen zijn de vellen van de rechter het spiegelbeeld
@@ -128,7 +133,9 @@ function hernoem(s: StapBeelden, nummer: number, d: LosseRomp, tabel: Map<string
     id: `${nummer}${b.letter}`,
     // HL8, HD5: bij gelijke rompen dragen de beelden van het bekleden "× n", zoals bij de lege bakken
     // (V618: ook die van de ladeplanken: de kop telt de planken van beide rompen, het beeld toont die van één)
-    symbolen: d.aantal > 1 && (s.nodig.papier.length || h.samenvoeging === "legplankenPlaatsen") ? maalN(b.symbolen, d.aantal) : b.symbolen,
+    // O-096-96 j (V902): elk handelingsbeeld van gelijke rompen. De losse doos zette "× n" al waar haar beelden niet alle
+    // exemplaren tonen; heeft een recept een eigen teken (twee wanden bij één bak), dan blijft dat (geen verkeerd getal)
+    symbolen: d.aantal > 1 && !isKlaarBeeld(b) && (s.nodig.papier.length || h.samenvoeging === "legplankenPlaatsen" || !eigenTeken(b, s.herhaling)) ? maalN(b.symbolen, d.aantal) : b.symbolen,
     delen: b.delen.map((x) => ({
       ...x,
       blok: x.blok.code && tabel.has(x.blok.code) && x.blok.materiaal === "karton" ? { ...x.blok, code: naam(x.blok.code) } : x.blok,
@@ -168,13 +175,21 @@ function hernummer(s: StapBeelden, nummer: number, nummers: Map<number, number>)
  * model van het geheel zonder de stappen die de losse dozen bouwen (zie `metLosseRompen`).
  */
 export function stelSamen(o: Ontwerp, r: TemplateResultaat, geheel: ModelDeel, rompen: { deel: LosseRomp; uit: ModelDeel }[]): { model: Beeldmodel; stappen: HStap[]; staat: Staat[]; fouten: string[]; samengesteld: Samengesteld } {
-  const { stappen, bron } = metLosseRompen(geheel.stappen, rompen.map((x) => x.deel));
+  const { stappen: los, bron } = metLosseRompen(geheel.stappen, rompen.map((x) => x.deel));
   // per bron het nieuwe nummer van elke stap
   const nummers = [new Map<number, number>(), ...rompen.map(() => new Map<number, number>())];
   bron.forEach((b, i) => nummers[b.romp === undefined ? 0 : b.romp + 1]!.set(b.nummer, i + 1));
   // (het papier dat de losse doos al draagt, houdt in het geheel het nummer van de stap die het plakte)
   const tabellen = rompen.map((x) => naamTabel(o, r, x.deel));
   const gelijke = rompen.map((x) => vellenVanGelijke(o, r, x.deel));
+  // V883 (0.9.7, stap F): de uitleg bij het skelet noemt de wanden met de code van het geheel (BZ en CZ), zoals het beeld en de stuklijst
+  const stappen = los.map((s, i): HStap => {
+    const romp = bron[i]!.romp;
+    if (romp === undefined) return s;
+    const tabel = tabellen[romp]!;
+    if (s.uitleg.sleutel === "tstap.bakBouwen.uitleg" && tabel.has("B") && tabel.has("C") && tabel.get("B") !== "B") return { ...s, uitleg: { sleutel: "huitleg.skelet.losseBak", waarden: { b: tabel.get("B")!, c: tabel.get("C")! } } };
+    return s.uitleg.sleutel.startsWith("huitleg.skelet.losseBak") ? { ...s, uitleg: { ...s.uitleg, waarden: Object.fromEntries(Object.entries(s.uitleg.waarden ?? {}).map(([k, w]) => [k, tabel.get(w) ?? w])) } } : s;
+  });
   const uit: StapBeelden[] = [];
   bron.forEach((b, i) => {
     if (b.romp === undefined) {

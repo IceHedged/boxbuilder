@@ -46,7 +46,8 @@ describe("MM12, MT6: de beeldcontrole op de Magneetdoos (3 maatvarianten)", () =
       // en daarbinnen precies wat het gedeelde recept op o2 ook geeft (niet meer)
       expect(nietNul(u)).toEqual({ BC2b: 4, BC3x: 1 });
       const ref = o2[`o2@${c.variant}`]!;
-      expect(ref.BC2b).toBeGreaterThanOrEqual(4);
+      // (0.9.7, stap C2: 3 of 4; de omslag aan de binnenkant, 4c, is bij o2 klein en standaard nu te zien)
+      expect(ref.BC2b).toBeGreaterThanOrEqual(3);
       expect(ref.BC3x).toBeGreaterThanOrEqual(1);
     }, 60000);
   }

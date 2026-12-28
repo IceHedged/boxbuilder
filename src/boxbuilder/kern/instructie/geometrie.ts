@@ -3,6 +3,7 @@
 // Zuiver, geen DOM. Alle maten in mm.
 import { hoekenVan, omhulling, schuifMat, transformeer, type Blok3D, type Vec3 } from "../ruimte";
 import { vlakkenVan, type Vlak3 } from "../zicht";
+import { vlakkenEenKeer } from "./raster";
 
 export const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 export const plus = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -13,6 +14,27 @@ export const eenheid = (a: Vec3): Vec3 => maal(a, 1 / (lengte(a) || 1));
 
 export function midden(p: Vec3[]): Vec3 {
   return p.reduce<Vec3>((s, q) => [s[0] + q[0] / p.length, s[1] + q[1] / p.length, s[2] + q[2] / p.length], [0, 0, 0]);
+}
+
+/**
+ * BT7, G-23 (V935): ten hoogste vier hoeken van een omtrek, het verst uit elkaar: eerst de twee uitersten, dan telkens het punt dat het
+ * verst van de gekozen punten ligt (een driehoek: haar drie hoeken).
+ */
+export function hoekenVanOmtrek(punten: readonly Vec3[]): Vec3[] {
+  const p: Vec3[] = [];
+  for (const q of punten) if (!p.some((x) => lengte(min(x, q)) < 1)) p.push(q);
+  if (p.length < 3) return p;
+  let uit: Vec3[] = [];
+  let ver = -1;
+  for (const [i, a] of p.entries()) for (const b of p.slice(i + 1)) if (lengte(min(a, b)) > ver + 1e-6) [uit, ver] = [[a, b], lengte(min(a, b))];
+  while (uit.length < 4) {
+    const af = (q: Vec3) => Math.min(...uit.map((x) => lengte(min(x, q))));
+    const q = p.reduce((a, b) => (af(b) > af(a) + 1e-6 ? b : a));
+    // (niet vlak naast een punt dat er al is: een afgeronde hoek)
+    if (af(q) < 0.15 * ver) break;
+    uit.push(q);
+  }
+  return uit;
 }
 
 /** Het midden van de omhulling van blokken. */
@@ -29,7 +51,7 @@ export function verplaats(blokken: Blok3D[], d: Vec3): Blok3D[] {
 
 /** Een convex lichaam als vlakken (normaal, waarde): binnen als n·p ≤ c. */
 export function lichaam(b: Blok3D): { n: Vec3; c: number }[] {
-  return vlakkenVan(b).map((v) => ({ n: v.normaal, c: dot(v.normaal, v.punten[0]!) }));
+  return vlakkenEenKeer(b).map((v) => ({ n: v.normaal, c: dot(v.normaal, v.punten[0]!) }));
 }
 
 /** De doos om een blok (wereld). */
@@ -290,7 +312,11 @@ export function papierBuitenKarton(papier: { punten: Vec3[]; lijmkant?: Vec3 }[]
     // lukt dat niet, dan als laatste uitweg elke richting
     const eigenKant = kandidaten.filter((x) => !p.lijmkant || dot(x, p.lijmkant) < 0.3);
     const vrij = (r: Vec3) => diepte(schuif(p.punten, r, max + 0.05)).diep <= 0.05;
-    for (const r of eigenKant.some(vrij) ? eigenKant : kandidaten) {
+    // BR5 (V850; O-097-31): een flap die schuin staat (nog niet aangedrukt) en alleen met haar vouwrand een fractie in het karton
+    // valt, heeft daar geen kant: zij gaat de kortste weg eruit (de weg van de lijmkant af ging dwars door de wand, in het papier
+    // aan de andere kant)
+    const alleenRand = begin.diep <= 0.3 && Math.abs(dot(nv, begin.n)) < 0.98;
+    for (const r of !alleenRand && eigenKant.some(vrij) ? eigenKant : kandidaten) {
       if (diepte(schuif(p.punten, r, max + 0.05)).diep > 0.05) continue;
       // de kleinste verschuiving die vrij is (bisectie)
       let lo = 0;

@@ -3,33 +3,21 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import en from "../src/i18n/en.json";
 import nl from "../src/i18n/nl.json";
-import { gvFouten, handleidingStappen, stappenVanGeheel } from "../src/boxbuilder/kern/handleiding";
+import { gvFouten, stappenVanGeheel } from "../src/boxbuilder/kern/handleiding";
 import type { Beeld } from "../src/boxbuilder/kern/instructie/handeling";
-import { veelhoekenVan } from "../src/boxbuilder/kern/instructie/raster";
-import { beeldproef } from "../src/boxbuilder/kern/instructie/proef";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { ladetorenFouten } from "../src/boxbuilder/kern/modulair/ladetoren";
 import { losseRompen } from "../src/boxbuilder/kern/modulair/romp-los";
 import { voetjesPlaatsen } from "../src/boxbuilder/kern/modulair/sier";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { lusBandVan, snedenTotRand } from "../src/boxbuilder/kern/sluiting3d";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
-import { teksten } from "../src/boxbuilder/pdf/handleiding";
-import { bspStukken } from "../src/boxbuilder/teken/bsp";
-import { breek } from "../src/boxbuilder/teken/handleiding";
-import { BLAD, zinTekst } from "../src/boxbuilder/teken/stapblad";
 import { ladetoren, LEEG, reeks } from "./helpers/ladetorens";
 import { SIERDOZEN } from "./helpers/sierdozen";
 import { TORENS } from "./helpers/torens";
 import { ZWENKDOZEN } from "./helpers/zwenkdozen";
 
 type Model = ReturnType<typeof maakBeeldmodel>["model"];
-const tk = teksten("nl");
-const hulp = {
-  tekst: (t: unknown) => zinTekst(tk, t as Parameters<typeof zinTekst>[1]),
-  volgorde: (b: Beeld) => bspStukken(veelhoekenVan(b), b.camera),
-  regels: (z: string) => breek(z, 72, BLAD.zin).length,
-};
 const maak = (o: Ontwerp) => {
   const r = berekenTemplate(o);
   return { o, r, model: maakBeeldmodel(o, r).model };
@@ -67,10 +55,12 @@ describe("V618: de handleiding van de ladetoren", () => {
 
   it("H13, LO1: Nodig noemt pen, lipje, band met lengte, mes en potlood; Let op noemt de romp, de onderkant en de rand", () => {
     const s = x.model.stappen.find((y) => y.beelden.some((b) => b.zin.sleutel === "beeld.snedenLinks"))!;
-    expect(zinnen(s.nodig.hulp)).toEqual(expect.arrayContaining(["2× pen 30 × 7", "2× lipje 71 × 8 (linnen band)", "2× linnen band 52 × 6 (lus)", nl["hulp.mes"], nl["hulp.meetlat"]]));
+    // V702 (0.9.7): pen, lipje en band onder Onderdelen; het lipje met zijn vrije deel en zijn lijmvlak (S4)
+    expect(zinnen(s.nodig.onderdelen)).toEqual(["2× pen 30 × 7", "2× lipje 71 × 8 (linnen band): 46 vrij, 25 op de plaat", "2× linnen band 52 × 6 (lus)"]);
+    expect(zinnen(s.nodig.hulp)).toEqual(expect.arrayContaining([nl["hulp.mes"], nl["hulp.meetlat"]]));
     const op = zinnen(s.nodig.notities).join(" ");
     expect(op).toContain("pen op C van de rechter romp, lus op C van de linker romp");
-    expect(op).toContain("vanaf de onderkant: 30, 104 mm");
+    expect(op).toContain("vanaf de onderkant: 30; 104 mm");
     expect(op).toContain("7 en 17 mm uit de rand van C bij de naad");
     // de maat rand → snede staat in het beeld; beide rompen hebben hun naam; de loep houdt de omgeving in beeld
     expect(s.beelden[0]!.maten).toContainEqual(expect.objectContaining({ naam: "r", waarde: 7 }));
@@ -81,7 +71,7 @@ describe("V618: de handleiding van de ladetoren", () => {
   });
 
   it("GV3, LK1: evenveel mallen als ladeplanken op een mal: 2 per romp onder Nodig, 4 in de stuklijst, × 2 op de beelden", () => {
-    const s = x.model.stappen.find((y) => y.beelden.some((b) => /ladeplankAan/.test(b.zin.sleutel)) && /legplanken/.test(y.id))!;
+    const s = x.model.stappen.find((y) => y.beelden.some((b) => /ladeplank(en)?Aan/.test(b.zin.sleutel)) && /legplanken/.test(y.id))!;
     expect(zinnen(s.nodig.hulp).find((h) => /mallen/.test(h))).toMatch(/^2 mallen .* per romp/);
     const mal = x.r.hulpmiddelen!.filter((h) => h.code === "mal").map((h) => h.aantal);
     expect(mal.sort()).toEqual([1, 4]); // (de ene is de mal van de tussenbodem)
@@ -89,7 +79,8 @@ describe("V618: de handleiding van de ladetoren", () => {
   });
 
   it("V598: het plaatsen van de tussenbodem toont de achterwand en beide zijwanden heel; de maat van de mal ligt op haar zichtbare eind", () => {
-    const [a, b] = stap(x.model, /tussenbodemPlaatsen/).beelden as [Beeld, Beeld];
+    // (V783, 0.9.7: het eerste beeld is de lijm op de randen)
+    const [a, b] = stap(x.model, /tussenbodemPlaatsen/).beelden.slice(1) as [Beeld, Beeld];
     for (const code of ["NA", "NC"]) for (const d of a.delen.filter((y) => y.blok.code === code)) expect([d.doorsnede, d.geest]).toEqual([undefined, undefined]);
     const mal = b.delen.find((d) => d.blok.id === "mal.NT")!.blok;
     const m = b.maten.find((y) => y.naam === "m")!;
@@ -102,7 +93,8 @@ describe("V619: de voetjes (SI2) en de splitpennen (ZN3)", () => {
     const { r, model } = maak(SIERDOZEN["bak met blokjes"]!());
     expect(r.hulpmiddelen).toContainEqual({ code: "mal", lengte: 60, breedte: 10, aantal: 1 });
     const s = stap(model, /voetjesPlakken/);
-    expect(zinnen(s.nodig.hulp)).toEqual(expect.arrayContaining(["4 voetjes VJ (blokjes)", nl["hulp.meetlat"]]));
+    expect(zinnen(s.nodig.onderdelen)).toEqual(["4 voetjes VJ (blokjes)"]); // V702 (0.9.7)
+    expect(zinnen(s.nodig.hulp)).toContain(nl["hulp.meetlat"]);
     // (van boven vallen de voetjes achter de wanden: de zin bij het terugdraaien zegt waar zij zijn)
     expect(zinnen([s.beelden.at(-1)!.zin])[0]).toContain("uit het zicht");
     expect(zinnen([s.beelden[1]!.zin])[0]).toMatch(/mal vier plekken op .*, 10 mm uit beide randen; lijm/);
@@ -142,7 +134,6 @@ describe("herstel in de regels en de teksten", () => {
 
 describe("eigen gedragstests: V587 en V590", () => {
   // twee kleine rompen met een vierkante bodem, links een lade over de hele voorwand
-  const o = ladetoren(reeks(1, 0), LEEG(), undefined, { Li: 100, Wi: 100 });
 
   it("V590: het binnenvel van een torenbak met een open voorwand: drie wandpanelen, op achter, links en rechts, geen dubbel", () => {
     // (de vierkante bak 1 van 124 × 124: het vel past ook een kwart gedraaid, dan ligt een arm in de opening)
@@ -150,7 +141,7 @@ describe("eigen gedragstests: V587 en V590", () => {
     const r = berekenTemplate(toren);
     const los = losseRompen(toren, r).find((l) => l.r.lades?.length)!;
     const m = maakBeeldmodel(los.ontwerp, los.r).model;
-    const panelen = m.stappen.find((s) => s.id.startsWith("bak.binnen"))!.beelden.at(-1)!.papier.map((p) => p.punten);
+    const panelen = m.stappen.find((s) => s.id.startsWith("bak.binnen"))!.beelden.at(-1)!.papier.filter((p) => !p.rand).map((p) => p.punten); // (V742: niet de rest van het vel dat er al op zat)
     /** De wand waar een staand paneel op ligt: de as waarop al zijn punten gelijk zijn. */
     const kant = (p: (typeof panelen)[number]) => {
       const vast = ([0, 2] as const).find((i) => p.every((q) => Math.abs(q[i] - p[0]![i]) < 0.5));
@@ -160,18 +151,6 @@ describe("eigen gedragstests: V587 en V590", () => {
     const breed = (p: (typeof panelen)[number], i: 0 | 2) => Math.max(...p.map((q) => q[i])) - Math.min(...p.map((q) => q[i]));
     const wanden = panelen.filter((p) => kant(p) && breed(p, kant(p)!.startsWith("x") ? 2 : 0) > 50).map(kant);
     expect(wanden.sort()).toEqual(["x+", "x-", "z-"]);
-  });
-
-  let fouten: Record<string, string[]>;
-  beforeAll(() => {
-    // (een te lange zin in elk beeld: TS1; elke stap van de samengestelde handleiding moet hem melden)
-    fouten = beeldproef(o, berekenTemplate(o), { ...hulp, tekst: () => Array(30).fill("woord").join(" ") });
-  });
-  it("V587: de beeldproef keurt het geheel en elke losse doos, met de nummers van de handleiding", () => {
-    const r = berekenTemplate(o);
-    const stappen = new Set(Object.values(fouten).flat().flatMap((x) => (/^beeld (\d+)/.exec(x) ? [Number(/^beeld (\d+)/.exec(x)![1])] : [])));
-    const { model } = maakBeeldmodel(o, r);
-    expect([...stappen].sort((a, b) => a - b)).toEqual(model.stappen.map((s) => s.nummer));
   });
 
   it("V587: de sluiting over de naad is één stap voor beide rompen (GV5): alleen bij de ladetoren", () => {

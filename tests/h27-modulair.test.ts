@@ -10,6 +10,7 @@ import { cellenVan, ruimteCellen } from "../src/boxbuilder/kern/modulair/cellen"
 import { pasToe, type Weigering } from "../src/boxbuilder/kern/modulair/gereedschap";
 import { losseBakMaten } from "../src/boxbuilder/kern/modulair/losse-bak";
 import { VOORBEELDEN, voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
+import { zetOm } from "../src/boxbuilder/kern/modulair/zet-om";
 import type { Ontwerp, Vakindeling } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import en from "../src/i18n/en.json";
@@ -467,9 +468,15 @@ describe("MT5, G2: bestand", () => {
   });
 
   it("G2: een bestand van 0.8.4 (zonder modulair) opent zonder verschil", () => {
-    const o = nieuwOntwerpVan("o2", "nl");
-    const terug = leesOntwerp(schrijfOntwerp(o));
-    expect(terug.ok && terug.ontwerp).toEqual(o);
-    expect("modulair" in o).toBe(false);
+    // (0.9.7, stap C3: met O3a; O1, O2 en de Bakkentoren krijgen bij het openen `modulair` (27.33, OZ1–OZ3), behalve in de
+    // vrije modus (EK4))
+    for (const o of [nieuwOntwerpVan("o3a", "nl"), { ...nieuwOntwerpVan("o2", "nl"), modus: "vrij" as const }]) {
+      const terug = leesOntwerp(schrijfOntwerp(o));
+      expect(terug.ok && terug.ontwerp).toEqual(o);
+      expect("modulair" in o).toBe(false);
+    }
+    const o2 = nieuwOntwerpVan("o2", "nl");
+    const om = leesOntwerp(schrijfOntwerp(o2));
+    expect(om.ok && om.ontwerp).toEqual(zetOm(o2));
   });
 });

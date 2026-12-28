@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
 import { armTotScharnier, binnenKruis, RAND_SCHARNIER } from "../src/boxbuilder/kern/bekleding/vormen";
 import { maanRanden, metMaanRanden } from "../src/boxbuilder/kern/modulair/maanrand";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { eindBeeld, materiaalVan } from "../src/boxbuilder/kern/instructie/werkstuk";
 import type { Ladetoren } from "../src/boxbuilder/kern/modulair/boom";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
@@ -47,12 +47,16 @@ const meet = (o: Ontwerp) => {
   const r = berekenTemplate(o);
   const stap = maakBeeldmodel(o, r).model.stappen.find((s) => s.id.includes("midden.binnen"))!;
   const beeld = eindBeeld(stap.beelden)!;
-  const papier = beeld.papier.filter((p) => typeof p.materiaal === "object" && p.materiaal.vlak === "midden.binnen").map((p) => p.punten);
+  // V903 (0.9.7): "Zet … weer rechtop" toont het deel zoals het nog ligt: hier 90° terug om de breedte-as
+  const recht = (q: Vec3): Vec3 => (beeld.kantel?.rechtop ? [q[0], -q[2], q[1]] : q);
+  const papier = beeld.papier.filter((p) => typeof p.materiaal === "object" && p.materiaal.vlak === "midden.binnen").map((p) => p.punten.map(recht));
   const linnen = r.linnenScharnieren!.flatMap((s) => (s.zijde === "binnen" ? s.stroken : []));
   return ["NC1", "NC2"].map((id) => {
     const b = r.blokken.find((x) => x.id === id)!;
     // (het middendeel ligt in het beeld recht, alleen verschoven)
-    const d = beeld.delen.find((x) => x.blok.id === id)!.blok.min.map((x, i) => x - b.min[i]!);
+    const g = beeld.delen.find((x) => x.blok.id === id)!.blok;
+    const [p, q] = [recht(g.min), recht(g.max)];
+    const d = p.map((x, i) => Math.min(x, q[i]!) - b.min[i]!);
     return zonderPapier(b, papier.map((p) => p.map((q) => q.map((x, i) => x - d[i]!) as Vec3)), linnen);
   });
 };
@@ -115,7 +119,9 @@ describe("V625, LK1, BK4: de voorranden in 3D en in Klaar", () => {
       expect(bekleed(b.id, true)).toHaveLength(vlakkenVan(b).length);
     }
   });
-  it("Klaar: dezelfde randen hebben in de handleiding papier; een gewone doos houdt haar beeld (G22, O-096-56)", () => {
+  // O-096-56 (0.9.7, stap C1; antwoord 8a): de test hield vast dat een gewone doos haar grijze randen hield; dat is hersteld:
+  // elke modulaire doos (tests/h27-097-lades.test.ts rekent de gewone doos na)
+  it("Klaar: dezelfde randen hebben in de handleiding papier; sinds 0.9.7 ook in een gewone modulaire doos (O-096-56)", () => {
     const klein = ladetoren(reeks(1, 0, HALVE_MAAN), reeks(1, 0, HALVE_MAAN));
     const rk = berekenTemplate(klein);
     const eind = maakBeeldmodel(klein, rk).samengesteld!.geheel.staat.at(-1)!;
@@ -123,7 +129,8 @@ describe("V625, LK1, BK4: de voorranden in 3D en in Klaar", () => {
     expect(fronten).toHaveLength(2);
     for (const b of fronten) expect(vlakkenVan(b).filter((f) => materiaalVan(eind, b.id, f.index).soort === "karton")).toEqual([]);
     expect(metMaanRanden(klein)).toBe(true);
-    expect(metMaanRanden({ modulair: { ...klein.modulair!, basis: "bak" } })).toBe(false);
+    expect(metMaanRanden({ modulair: { ...klein.modulair!, basis: "bak" } })).toBe(true);
+    expect(metMaanRanden({})).toBe(false);
     expect(metMaanRanden({ modulair: { ...klein.modulair!, basis: "bak", losUit: "ladetoren" } })).toBe(true); // RP5: de losse romp
   });
   it("de rompen: het linnen ligt op de buitenkant van B1 en C, onder het buitenvel; binnen in een romp ligt geen linnen", () => {

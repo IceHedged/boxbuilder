@@ -2,7 +2,7 @@
 // tussenbodem (C5). Sluiting met pen en lus (H13, T7). Vanaf 0.5 (N3, plan 0.5 8.2, bron img/box1.png): K3 en K4
 // zijn één L-deksel met het scharnier op de rug (K2–K3); K4 staat vast onder de voorrand van K3.
 import { bouwKast } from "../bouwstenen/kast";
-import { bouwLade, DIKTE_LUSJE } from "../bouwstenen/lade";
+import { bouwLade, DIKTE_LUSJE, lusjeEindBoven } from "../bouwstenen/lade";
 import { bouwRomp } from "../bouwstenen/romp";
 import { bouwSluiting } from "../bouwstenen/sluiting";
 import type { Vakindeling } from "../ontwerp";
@@ -77,7 +77,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
     bekleding: [
       rompBuiten(romp, t, "buiten"),
       bakBinnen(Li, Wi, Hb, [{ id: "T", zijde: "binnen", alleen: ["boven"] }, ...binnen("RA", "RZ1", "RZ2", "RV")], "rompBekleden"),
-      ...ladeVlakken([lade], [{ front: "LV2", voorwand: "LV2", achter: "LV1", zij: ["LZ1", "LZ2"], bodem: "LB" }], t, 0),
+      ...ladeVlakken([lade], [{ front: "LV2", voorwand: "LV2", achter: "LV1", zij: ["LZ1", "LZ2"], bodem: "LB" }], t, 0, [lusjeEindBoven(lade, t)]), // BV3, O-096-50 (V679): het lusje onder het binnenvel
       ...schotVlak(schotten, blokken, t + 2 * p),
       ...kastVlakken(kast, ["K0", "K1", "K2", "K3", "K4"], { binnen: true }),
     ],

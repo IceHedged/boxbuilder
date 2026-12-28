@@ -7,6 +7,7 @@ import type { TemplateId } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { maakPdf } from "../src/boxbuilder/pdf/pdf";
 import { maakHandleidingVan as maakTemplateHandleiding } from "../src/boxbuilder/pdf/handleiding";
+import { getBBoxLibron } from "./helpers/dom";
 
 const TEMPLATES: TemplateId[] = ["o1", "o2", "o3", "o4", "o5", "chitsu"];
 
@@ -18,9 +19,7 @@ describe("T11: PDF per template opent", () => {
       if (g[naam] === undefined) g[naam] = naam === "window" ? window : (window as unknown as Record<string, unknown>)[naam];
     }
     const proto = (window as unknown as { SVGElement: { prototype: Record<string, unknown> } }).SVGElement.prototype;
-    proto.getBBox = function (this: { textContent: string | null }) {
-      return { x: 0, y: 0, width: (this.textContent?.length ?? 0) * 1.3, height: 2.5 };
-    };
+    proto.getBBox = getBBoxLibron;
   });
   const letters = testLetters;
 

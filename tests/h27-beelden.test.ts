@@ -6,8 +6,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { gereedschapReeksen, modulaireMatrix, modulaireVoorbeelden, type Compositie } from "./helpers/composities";
 import { bc16, bc23, bc2b, bc3x } from "../src/boxbuilder/kern/instructie/controle";
 import type { Beeld, Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
-import { HERZIEN_085, herzien } from "../src/boxbuilder/kern/instructie/recept";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { HERZIEN, herzien } from "../src/boxbuilder/kern/instructie/recept";
+import { maakBeeldmodel } from "./helpers/eens";
 import { handleidingStappen, type HStap } from "../src/boxbuilder/kern/handleiding";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import { teksten } from "../src/boxbuilder/pdf/handleiding";
@@ -24,10 +24,11 @@ function model(id: string): { m: Beeldmodel; stappen: HStap[]; beelden: (stap: R
   return { m, stappen, beelden: (stap) => m.stappen.filter((s) => stap.test(stappen.find((x) => x.nummer === s.nummer)?.id ?? "")).flatMap((s) => s.beelden) };
 }
 
-describe("G1: verbeteringen van bestaande recepten gelden alleen voor de ontwerpen van 0.8.5", () => {
-  it("herzien: modulair en magneetdoos; geen van de bestaande templates", () => {
-    expect(HERZIEN_085).toEqual(["modulair", "magneetdoos"]);
-    for (const t of ["o1", "o2", "o3a", "kraagdoos", "d2", "d4"]) expect(herzien({ template: t }), t).toBe(false);
+describe("G1, HZ1: verbeteringen van bestaande recepten gelden voor de templates in de lijst HERZIEN", () => {
+  it("herzien: modulair en magneetdoos, en sinds 0.9.7 (stap C2) de oude templates die op 0 staan; alleen de lijst telt", () => {
+    expect(HERZIEN.slice(0, 2)).toEqual(["modulair", "magneetdoos"]);
+    for (const t of ["o1", "o2", "o3a", "kraagdoos", "d2", "d4"]) expect(herzien({ template: t }), t).toBe(HERZIEN.includes(t));
+    expect(herzien({ template: "bestaat-niet" })).toBe(false);
     expect(herzien({ template: "modulair" })).toBe(true);
   });
 });
@@ -155,18 +156,6 @@ describe("SH3: een loep van 20:1 (de speling van een losse bak) tekent zijn patr
     // geen stip ver buiten de pagina (A4 liggend: 297 × 210)
     const ver = [...svg.matchAll(/M(-?[\d.]+) (-?[\d.]+) h0\.01/g)].filter((m) => Math.abs(Number(m[1])) > 400 || Math.abs(Number(m[2])) > 400);
     expect(ver).toHaveLength(0);
-  });
-});
-
-describe("MR20: band en lint op het voorblad heeft een naam in beide talen", () => {
-  it("elke bandcode van de voorbeelden en de matrix is een sleutel `band.<code>` in nl en en", () => {
-    const codes = new Set<string>();
-    for (const c of alle) for (const b of berekenTemplate(c.maak()).band ?? []) codes.add(b.code);
-    expect([...codes]).toContain("lus");
-    for (const taal of ["nl", "en"] as const) {
-      const { t } = teksten(taal);
-      for (const code of codes) expect(t(`band.${code}`), `${taal} band.${code}`).not.toBe(`band.${code}`);
-    }
   });
 });
 

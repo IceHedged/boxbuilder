@@ -12,7 +12,7 @@
   import { namenMetRomp, vlakNaam } from "./namen";
   import { aftekeningen, opVel, type Aftekening } from "../kern/aftekenen";
   import { binnenPunt } from "../kern/polygoon";
-  import { tekenAftekening } from "../teken/aftekentekening";
+  import { tekenAftekening, velTekens } from "../teken/aftekentekening";
   import { herzien } from "../kern/herzien";
   import { kiesEnSchrijf } from "./bestanden";
   import PapierMenu from "./PapierMenu.svelte";
@@ -21,6 +21,7 @@
   import Kleurkiezer from "../../gedeeld/ui/raam/Kleurkiezer.svelte";
   import { bib } from "./bibliotheekopslag.svelte";
   import { koppelLos, type BibliotheekVerschil } from "../kern/papierbibliotheek";
+  import { paneelNaam, snijvelNaam } from "./uitslagnamen";
 
   // H6: aftekentekening per vel (of per deel zonder velmaat).
   let open = $state<string | null>(null);
@@ -29,13 +30,14 @@
     const w = { soort: r.papier.naam, breedte: g(a.vel.breedte), hoogte: g(a.vel.hoogte) };
     if (r.status === "geen-maat") {
       const d = a.delen[0];
-      return vul(t("afteken.deel"), { ...w, deel: d ? `${d.label} ${deelLaag(d.deel)} – ${d.deel.naam}` : "" });
+      // V733 (O-096-90): "uit een vel van ten minste …", zoals in de PDF
+      return vul(t(herzien(staat.ontwerp) ? "afteken.deelTenMinste" : "afteken.deel"), { ...w, deel: d ? `${d.label} ${deelLaag(d.deel)} – ${paneelNaam(d.deel)}` : "" });
     }
     return vul(t("afteken.vel"), { ...w, nr: String(i + 1), totaal: String(totaal) });
   }
 
   function aftekenSvg(r: PapierResultaat, a: Aftekening, i: number, totaal: number): string {
-    const namen = new Map(a.delen.map((d) => [d.label, `${deelLaag(d.deel)} – ${d.deel.naam}`]));
+    const namen = new Map(a.delen.map((d) => [d.label, snijvelNaam(`${deelLaag(d.deel)} – ${paneelNaam(d.deel)}`, d.deel)]));
     return tekenAftekening(
       a,
       {
@@ -60,7 +62,8 @@
         getal: g,
         deelnaam: (label) => namen.get(label) ?? label,
         // bouwplan 0.8.6, B5: de naam van een smalle strook ernaast (modulair, magneetdoos)
-        ...(herzien(staat.ontwerp) ? { naamBuiten: true } : {}),
+        // 0.9.7, V704 … V708, V728 … V732: dezelfde opmaak als in de PDF
+        ...(herzien(staat.ontwerp) ? { naamBuiten: true, vrijVel: true, breekAf: r.papier.soort === "linnen", knipNaPlakken: t("afteken.knipNaPlakken"), tekens: velTekens(t) } : {}),
       },
       r.papier.kleur,
     );
@@ -296,11 +299,11 @@
           {/each}
         </ul>
         {#if herzien(o) && r.keuzes.length}
-          <!-- H27.23, LP1 (V309: alleen modulair en magneetdoos): de looprichting per papierdeel -->
+          <!-- H27.23, LP1 (V309: alleen de kaarten van HERZIEN): de looprichting per papierdeel -->
           <p class="sub">{t("looprichting.kop")}</p>
           <ul class="looprichting" data-testid={`looprichting-${r.papier.id}`}>
             {#each r.keuzes.flatMap((k) => k.optie.delen) as d (d.id)}
-              <Looprichtingkeuze sleutel={d.id} naam={`${d.label ?? ""} ${deelLaag(d)} – ${d.naam}`.trim()} app={"appLooprichting" in d ? (d.appLooprichting ?? null) : d.looprichting} />
+              <Looprichtingkeuze sleutel={d.id} naam={`${d.label ?? ""} ${deelLaag(d)} – ${paneelNaam(d)}`.trim()} app={"appLooprichting" in d ? (d.appLooprichting ?? null) : d.looprichting} />
             {/each}
           </ul>
         {/if}
@@ -312,7 +315,7 @@
           <p class="sub">{t("papier.kleinsteVel")}</p>
           <ul class="keuzes">
             {#each r.kleinsteVellen as k (k.deel.id)}
-              <li>{deelLaag(k.deel)} – {k.deel.naam}: {g(k.breedte)} × {g(k.hoogte)} mm</li>
+              <li>{deelLaag(k.deel)} – {paneelNaam(k.deel)}: {g(k.breedte)} × {g(k.hoogte)} mm</li>
             {/each}
           </ul>
           {#if r.minimaleVelmaat}
@@ -338,7 +341,7 @@
                       <rect width={p.deel.b} height={p.deel.h} fill={r.papier.kleur} fill-opacity="0.55" style:stroke="var(--inkt)" stroke-width="0.6" />
                     {/if}
                   </g>
-                  <text x={mid.x} y={mid.y} font-size="9" text-anchor="middle" dominant-baseline="middle" style:fill="var(--inkt)">{p.deel.naam}</text>
+                  <text x={mid.x} y={mid.y} font-size="9" text-anchor="middle" dominant-baseline="middle" style:fill="var(--inkt)">{paneelNaam(p.deel)}</text>
                 {/each}
               </svg>
               <figcaption>{g(v.vel.breedte)} × {g(v.vel.hoogte)} · {vul(t("papier.speling"), { speling: g(v.speling) })}</figcaption>

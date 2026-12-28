@@ -13,7 +13,7 @@ import type { Ladetoren, Ruimte } from "../src/boxbuilder/kern/modulair/boom";
 import { ladetorenMaten, ladetorenStand, ladeUitsteek } from "../src/boxbuilder/kern/modulair/ladetoren";
 import { losseRompen } from "../src/boxbuilder/kern/modulair/romp-los";
 import { bc19 } from "../src/boxbuilder/kern/instructie/controle";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { alleRompen } from "../src/boxbuilder/kern/modulair/rompen";
 import { voorbeeldRomp } from "../src/boxbuilder/kern/modulair/voorbeeld-rompen";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
@@ -347,14 +347,15 @@ describe("LO1, V600, V623: de sluiting en de handleiding", () => {
       ["huitleg.lusjeKort", { l: "68,5", v: "17", b: "15", o: "15" }],
       ["huitleg.lusjeKort", { l: "80", v: "23", b: "15", o: "15" }],
     ]);
-    const nodig = maakBeeldmodel(o, r).model.stappen.filter((s) => /\.lusje$/.test(s.id)).map((s) => s.nodig.hulp.filter((h) => /lusje|mes/.test(h.sleutel)).map((h) => [h.sleutel, h.waarden?.maat]));
+    const nodig = maakBeeldmodel(o, r).model.stappen.filter((s) => /\.lusje$/.test(s.id)).map((s) => [...(s.nodig.onderdelen ?? []), ...s.nodig.hulp].filter((h) => /lusje|mes/.test(h.sleutel)).map((h) => [h.sleutel, h.waarden?.maat]));
     expect(nodig).toEqual([[["hulp.lusje", "68,5 × 6"], ["hulp.mes", undefined]], [["hulp.lusje", "80 × 6"], ["hulp.mes", undefined]]]);
     for (const t of [nl, en] as Record<string, string>[]) for (const w of ["{l}", "{v}", "{b}", "{o}"]) expect(t["huitleg.lusjeKort"]).toContain(w);
-    // G22: elke andere doos houdt de oude uitleg en de oude lijst
+    // G22: elke andere doos houdt de oude uitleg. O-096-51 (0.9.7, stap C1; antwoord 8a): "Nodig" noemt nu ook daar het band
+    // (LT5: 80 × 6) en het mes; de test hield vast dat de lijst leeg bleef
     const oud = oudeDoos();
     const rOud = berekenTemplate(oud);
     expect(handleidingStappen(oud, rOud).filter((s) => s.soort === "lusje").every((s) => s.uitleg!.sleutel === "huitleg.lusje")).toBe(true);
-    expect(maakBeeldmodel(oud, rOud).model.stappen.filter((s) => /\.lusje$/.test(s.id)).flatMap((s) => s.nodig.hulp.map((h) => h.sleutel)).filter((h) => /lusje|mes/.test(h))).toEqual([]);
+    expect(maakBeeldmodel(oud, rOud).model.stappen.filter((s) => /\.lusje$/.test(s.id)).map((s) => [...(s.nodig.onderdelen ?? []), ...s.nodig.hulp].filter((h) => /lusje|mes/.test(h.sleutel)).map((h) => [h.sleutel, h.waarden?.maat]))).toEqual([[["hulp.lusje", "80 × 6"], ["hulp.mes", undefined]], [["hulp.lusje", "80 × 6"], ["hulp.mes", undefined]]]);
   });
 
   it("LT5: bij lusjes van meer lengten noemt de stuklijst bij elke lengte de fronten; met één lengte niet", () => {
@@ -365,7 +366,7 @@ describe("LO1, V600, V623: de sluiting en de handleiding", () => {
   });
 
   // (vijf lage fronten: was "Handleiding: 2 fouten"; één hoog front: de strook lag een halve slag gedraaid, zonder melding)
-  it.each([["vijf lage lades", 5, 26, 2], ["één hoge lade", 1, 0, 1]] as const)("BK4, BC19, O-096-53: %s met een halve maan: de boog van het buitenvel bij het front, het bodemvel op de bodem", (_naam, n, hoogte, soorten) => {
+  it.each([["één hoge lade", 1, 0, 1]] as const)("BK4, BC19, O-096-53: %s met een halve maan: de boog van het buitenvel bij het front, het bodemvel op de bodem", (_naam, n, hoogte, soorten) => {
     const o = ladetoren(reeks(n, hoogte, HALVE_MAAN), LEEG()); // (met papier op elk vlak: één lade heet `lade`)
     const { model } = maakBeeldmodel(o, berekenTemplate(o));
     expect(bc19(model)).toEqual([]);

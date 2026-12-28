@@ -8,6 +8,7 @@
 //   dat hij gelijk is aan de waarde;
 // - een kleine maat zonder eigen rand in 3D (speling, uitsteek, afstand, inhoud …): een lijn met de lengte van de waarde
 //   op de plaats waar hij hoort (SP6: zo eenvoudig mogelijk; genoteerd in de status).
+import { isTorenBasis } from "./modulair/basis";
 import type { Ontwerp } from "./ontwerp";
 import type { Blok3D, Vec3 } from "./ruimte";
 import type { TemplateResultaat } from "./templates/type";
@@ -89,7 +90,8 @@ class Bouw {
 
   /** 27.31 (0.9.6): de basis toren (TO1) en de basis ladetoren (LO1) van een modulaire doos. */
   get isToren(): boolean {
-    return !!this.r.modulair?.toren;
+    // V844 (0.9.7, stap C3): de basis telt, niet het plan: een toren zonder inhoud (de omgezette Bakkentoren) heeft geen plan
+    return this.o.template === "modulair" && (isTorenBasis(this.o.modulair) || !!this.r.modulair?.toren);
   }
   get isLadetoren(): boolean {
     return !!this.r.modulair?.ladetoren;

@@ -401,7 +401,9 @@ describe("TO2, MR22 (V583): een keuze van de toren die TO2 breekt, is geweigerd 
   });
   it("het paneel van de toren vraagt het de kern en zet de tekst onder de keuze", () => {
     const b = bron("src/boxbuilder/ui/Bakkentorenpaneel.svelte");
-    expect(b).toContain("torenKeuzeFout(");
+    // (0.9.7, stap D, V830: de vraag aan de kern en de tekst staan in namen.ts: ook het paneel Deellijn en de optiezone gebruiken ze)
+    expect(b).toContain("torenKeuzeTekst(");
+    expect(bron("src/boxbuilder/ui/namen.ts")).toContain("torenKeuzeFout(");
     expect(b).toContain("data-toren-keuze-fout");
     for (const t of [nl, en]) expect(t["box.toren.keuzeBreekt"]).toContain("{reden}");
   });
@@ -448,7 +450,9 @@ describe("MU13 (V581): de naam van Ongedaan maken na Vakken", () => {
   it("een andere vakindeling van een ruimte die er al was: ja, ook in een romp; een nieuwe ruimte of andere inhoud: nee", () => {
     expect(vakkenVeranderd({ basis: "toren", ruimte: ruimte(1) }, { basis: "toren", ruimte: ruimte(2) })).toBe(true);
     expect(vakkenVeranderd({ ruimte: ruimte(1), rompen: { laag2: { ruimte: ruimte(1) } } }, { ruimte: ruimte(1), rompen: { laag2: { ruimte: ruimte(2) } } })).toBe(true);
-    expect(vakkenVeranderd({ ruimte: ruimte(1) }, { ruimte: ruimte(1), rompen: { laag2: { ruimte: ruimte(2) } } })).toBe(false);
+    // RP1, V831 (0.9.7, stap D): een lege romp staat niet in het veld rompen: krijgt zij alleen vakken, dan is het "Vakken"
+    expect(vakkenVeranderd({ ruimte: ruimte(1) }, { ruimte: ruimte(1), rompen: { laag2: { ruimte: ruimte(2) } } })).toBe(true);
+    expect(vakkenVeranderd({ ruimte: ruimte(1) }, { ruimte: ruimte(1), rompen: { laag2: { ruimte: { ...ruimte(2), inhoud: { "0.0": [{}] } } } } })).toBe(false);
     expect(vakkenVeranderd({ ruimte: ruimte(2) }, { ruimte: { ...ruimte(2), inhoud: { "0.0": [{}] } } })).toBe(false);
     expect(vakkenVeranderd(undefined, { ruimte: ruimte(2) })).toBe(false);
   });

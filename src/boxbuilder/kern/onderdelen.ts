@@ -3,8 +3,9 @@
 // Geen DOM.
 import { voetjesMal } from "./modulair/sier";
 import type { Bekledingsvlak } from "./bekleding/vlakken";
+import { herzien } from "./herzien";
 import type { Bouwplan, OnderdeelDef as Def } from "./bouwplan";
-import { EENHEID, draaiMat, inverseMat, matMaal, matRichting, omhulling, schuifMat, transformeer, type Blok3D, type Mat, type Vec3 } from "./ruimte";
+import { EENHEID, draaiMat, hoekenVan, inverseMat, matMaal, matRichting, omhulling, schuifMat, transformeer, type Blok3D, type Mat, type Vec3 } from "./ruimte";
 import { lusjeBlokken, sluitingBlokken } from "./sluiting3d";
 import type { LinnenScharnier } from "./scharnieren";
 import { templateInfo } from "./templates";
@@ -42,8 +43,9 @@ export interface Onderdeel {
 }
 
 /** De naam van een onderdeel in een zin ("de bak", "het deurtje"). */
-export function lidSleutel(x: Pick<Onderdeel, "soort" | "lid"> | undefined): string {
-  return x ? (x.lid ?? `lid.${x.soort}`) : "lid.bak";
+export function lidSleutel(x: (Pick<Onderdeel, "soort" | "lid"> & { id?: string }) | undefined): string {
+  // V971 (0.9.7, stap H): de klep van de D7 en de D3 heet in de titel "Klep"; de zinnen zeiden "het deksel"
+  return x ? (x.lid ?? (x.id === "klep" ? "lid.klep" : `lid.${x.soort}`)) : "lid.bak";
 }
 
 /** Een tekst uit i18n (zoals Tekst in de handleiding). */
@@ -338,12 +340,19 @@ function schottenPerSegment(
     const exemplaren = [...x.exemplaren.values()].map((e) => e.index).sort((a, b) => a - b);
     const gastheerDef = delen.find((d) => d.id === gastheer)!;
     const aantalGastheer = kandidaten.filter((k) => k.id === gastheer).length;
+    // (de stukken van een schot met een opening of een gat tellen als één schot)
+    const schotVan = new Map(schotten.map((b) => [b.id, stukVan(b) ?? b.id] as const));
+    const eenSchot = [...x.exemplaren.values()].every((e) => new Set(e.ids.map((i) => schotVan.get(i))).size === 1);
+    // V872: kop, naam en uitleg ook in het enkelvoud
+    const een = eenSchot ? "Een" : "";
     delen.splice(delen.indexOf(gastheerDef) + 1, 0, {
       id,
       soort: "schotten",
       bij: (b) => leden.has(b.id),
       exemplaar: (b) => leden.get(b.id) ?? "1",
-      naam: cel ? `onderdeel.schottenInVak${cel.vak}` : `onderdeel.schottenVan.${gastheer}`,
+      naam: cel ? `onderdeel.${eenSchot ? "schot" : "schotten"}InVak${cel.vak}` : `onderdeel.${eenSchot ? "schot" : "schotten"}Van.${gastheer}`,
+      // HS7, V865 (0.9.7, stap E): staat er in elk exemplaar één schot, dan zegt de zin "het schot" (was "de schotten")
+      ...(eenSchot ? { lid: "lid.schot" } : {}),
       gastheer: { id: gastheer, exemplaren },
     });
     for (const s of schotten) if (leden.has(s.id)) vanBlok.set(s.id, id);
@@ -361,11 +370,11 @@ function schottenPerSegment(
       ...(segmenten[0] === "bak" && !cel && inSchot.length ? { na: inSchot } : {}),
       ...(cel ? { celRuimte: cel.segment } : {}),
       kop: cel
-        ? { sleutel: "samen.schottenInVakPlaatsen.kop", waarden: { vak: String(cel.vak) } }
+        ? { sleutel: `samen.schottenInVakPlaatsen.kop${een}`, waarden: { vak: String(cel.vak) } }
         : alle
-        ? { sleutel: "samen.schottenPlaatsen.kop", sleutels: { gastheer: `gastheer.${gastheer}` } }
-        : { sleutel: "samen.schottenPlaatsenNr.kop", sleutels: { gastheer: `gastheerKaal.${gastheer}` }, waarden: { n: exemplaren.map((i) => String(i + 1)).join(", ") } },
-      uitleg: cel?.dragend ? { sleutel: "samen.schottenInVakPlaatsen.uitleg", waarden: { h: String(cel.hs).replace(".", ",") } } : { sleutel: "samen.schottenPlaatsen.uitleg" },
+        ? { sleutel: `samen.schottenPlaatsen.kop${een}`, sleutels: { gastheer: `gastheer.${gastheer}` } }
+        : { sleutel: `samen.schottenPlaatsenNr.kop${een}`, sleutels: { gastheer: `gastheerKaal.${gastheer}` }, waarden: { n: exemplaren.map((i) => String(i + 1)).join(", ") } },
+      uitleg: cel?.dragend ? { sleutel: `samen.schottenInVakPlaatsen.uitleg${een}`, waarden: { h: String(cel.hs).replace(".", ",") } } : { sleutel: "samen.schottenPlaatsen.uitleg" },
     });
   }
 }
@@ -552,6 +561,54 @@ export function opTafel(blokken: Blok3D[]): Blok3D[] {
   return blokken.map((b) => transformeer(b, schuifMat(d)));
 }
 
+/** Het oppervlak van een blok in het bovenaanzicht. */
+const vloerMaat = (b: Blok3D): number => {
+  const h = hoekenVan(b);
+  return ([0, 2] as const).map((i) => Math.max(...h.map((p) => p[i])) - Math.min(...h.map((p) => p[i]))).reduce((x, y) => x * y, 1);
+};
+
+/** De dikte langs y is de kleinste maat: een liggende plaat. */
+export function liggend(groep: Blok3D[]): boolean {
+  return groep.every((b) => {
+    const m = [0, 1, 2].map((i) => b.max[i]! - b.min[i]!);
+    return m[1]! <= Math.min(m[0]!, m[2]!) + 1e-6;
+  });
+}
+
+/** RC1: de grootste liggende plaat ligt boven en er ligt geen even grote onder: het onderdeel hangt ondersteboven. */
+export function ondersteboven(blokken: Blok3D[]): boolean {
+  if (blokken.length < 2) return false;
+  const h = omhulling(blokken);
+  const platen = blokken.filter((b) => liggend([b]));
+  if (platen.length === 0) return false;
+  const grootste = [...platen].sort((a, b) => vloerMaat(b) - vloerMaat(a))[0]!;
+  const boven = grootste.max[1] > h.max[1] - 0.05 && grootste.min[1] > h.min[1] + 0.05;
+  const onder = platen.some((b) => b.min[1] < h.min[1] + 0.05 && vloerMaat(b) >= vloerMaat(grootste) * 0.9);
+  return boven && !onder;
+}
+
+/**
+ * V953 (0.9.7, stap H; H-3; H11.6, H3, BR1): de buitenbak van O3a en de dekselbak van O3 hangen in het model met de open kant omlaag. Op
+ * de werkbank worden zij rechtop gebouwd (RC1) en rechtop bekleed, met de open rand boven: de omslag gaat om de vrije rand. In het
+ * beeld lag hij tegen A2 of K3 en bleef de rand die je ziet kaal.
+ */
+export function bekleedRechtop(r: TemplateResultaat, x: Onderdeel, fase: number | undefined): boolean {
+  if (!herzien(r)) return false;
+  if (x.soort === "dekselbak") return fase === 3;
+  return x.soort === "bak" && ondersteboven(eigenBlokken(r, x).filter((b) => b.materiaal === "karton" && !b.volgt));
+}
+
+/**
+ * V989 (0.9.7, na STOP 3; O-097-51; AZ3, BR1, H11.6): een los deksel (een plaat met wanden, niet aan de doos vast) wordt op zijn kop
+ * gebouwd (RC1) en zo ook buiten bekleed: de plaat ligt op het vel, de open kant boven, de wanden van het vel gaan omhoog.
+ */
+export function losDekselOpKop(r: TemplateResultaat, x: Onderdeel): boolean {
+  if (!herzien(r) || x.soort !== "deksel") return false;
+  const karton = eigenBlokken(r, x).filter((b) => b.materiaal === "karton" && !b.volgt);
+  const ids = new Set(karton.map((b) => b.id));
+  return !(r.scharnieren ?? []).some((s) => s.blokken.some((id) => ids.has(id))) && ondersteboven(karton);
+}
+
 /** AZ3: 180° om de lengteas (x), daarna weer op de tafel. */
 export function omdraaien(blokken: Blok3D[]): Blok3D[] {
   if (blokken.length === 0) return blokken;
@@ -687,4 +744,12 @@ function schotVlakkenPerOnderdeel(r: TemplateResultaat, onderdelen: Onderdeel[])
     return { ...sv, id: `schotten.${o.id.slice("schotten.".length)}`, blokken: sv.blokken.filter((z) => ids.has(z.id)), extra: { ...sv.extra, schotten: papier } };
   });
   return { ...r, bekleding: r.bekleding.flatMap((v) => (v === sv ? nieuw : [v])) };
+}
+
+/** H18.6, VH1 (0.9.7, stap C2; V752): de wanden staan als ring om een veelhoekige bodem (vijf of meer, met één letter); hun onderlinge hoeken zijn dan niet haaks. */
+export function ringOmVeelhoek(blokken: readonly Blok3D[]): boolean {
+  // (V989: een deksel op zijn kop houdt zijn eigen vorm met een matrix)
+  const vorm = (b: Blok3D) => b.prisma ?? b.vorm?.prisma;
+  const staand = blokken.filter((b) => vorm(b)?.as === 1);
+  return staand.some((a) => vorm(a)!.punten.length >= 5 && staand.filter((b) => b !== a && b.code !== a.code && vorm(b)!.punten.length === 4).length >= 5);
 }

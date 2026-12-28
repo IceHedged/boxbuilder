@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { MAGNEET_STANDAARD } from "../src/boxbuilder/kern/bouwstenen/magneet";
 import { dekking, gvFouten, handleidingStappen, volgordeFouten } from "../src/boxbuilder/kern/handleiding";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { grijsbordPerDikte } from "../src/boxbuilder/kern/kartonindeling";
 import type { Ontwerp, Sluiting } from "../src/boxbuilder/kern/ontwerp";
 import { effectieveStuklijst } from "../src/boxbuilder/kern/stuklijst";

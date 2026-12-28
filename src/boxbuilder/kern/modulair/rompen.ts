@@ -105,6 +105,15 @@ export function ruimteLeeg(r: Ruimte): boolean {
 }
 
 /**
+ * RP1, V844 (0.9.7, stap C3): de ruimte van een romp zonder regel in `rompen`: leeg, en haar ene vak in de standaard (richting
+ * lengte, doorlopend, geen vaste maat). Alleen dan valt de regel weg; `ruimteLeeg` kijkt alleen of er inhoud of een schot is.
+ */
+export function ruimteStandaard(r: Ruimte): boolean {
+  const v = r.vakindeling;
+  return ruimteLeeg(r) && v.richting === "lengte" && v.methode === "doorlopend" && v.rijen[0]!.vastMm === undefined;
+}
+
+/**
  * RP1: het ontwerp gezien vanuit één romp: haar ruimte op de plaats van `modulair.ruimte`, zonder de andere rompen. De
  * functies van de kern rekenen hiermee zoals met elke doos, met paden zonder voorvoegsel. De eerste romp van een ontwerp
  * zonder het veld `rompen`: het ontwerp zelf (hetzelfde object).
@@ -150,7 +159,7 @@ export function metRompRuimte(o: Ontwerp, naam: string, ruimte: Ruimte): Ontwerp
   const m = o.modulair ?? STANDAARD_MODULAIR;
   if (naam === eersteRomp(o)) return { ...o, modulair: { ...m, ruimte } };
   const rompen: Record<string, Romp> = { ...(m.rompen ?? {}) };
-  if (ruimteLeeg(ruimte)) delete rompen[naam];
+  if (ruimteStandaard(ruimte)) delete rompen[naam];
   else rompen[naam] = { ...(rompen[naam] ?? {}), ruimte };
   const { rompen: _r, ...rest } = m;
   void _r;

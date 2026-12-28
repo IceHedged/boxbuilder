@@ -22,6 +22,9 @@
 <path d="M60.03 30.893 L139.909 77.011 L99.97 100.07 L20.091 53.952 Z" fill="#bebbb3" stroke="#333" stroke-width="0.25" stroke-linejoin="round"/>
 <path d="M139.909 77.849 L139.909 77.011 L99.97 100.07 L99.97 100.908 Z" fill="#949088" stroke="#333" stroke-width="0.25" stroke-linejoin="round"/>
 <path d="M20.091 54.79 L99.97 100.908 L99.97 100.07 L20.091 53.952 Z" fill="#7e7b74" stroke="#333" stroke-width="0.25" stroke-linejoin="round"/>
+<path d="M62.935 52.275 L66.566 54.371 L61.12 57.516 L57.489 55.419 Z" fill="#bebbb3" stroke="#333" stroke-width="0.25" stroke-linejoin="round"/>
+<path d="M66.566 54.497 L66.566 54.371 L61.12 57.516 L61.12 57.641 Z" fill="#949088" stroke="#333" stroke-width="0.25" stroke-linejoin="round"/>
+<path d="M57.489 55.545 L61.12 57.641 L61.12 57.516 L57.489 55.419 Z" fill="#7e7b74" stroke="#333" stroke-width="0.25" stroke-linejoin="round"/>
 <path d="M139.909 56.048 L140.635 56.467 L100.696 79.526 L99.97 79.107 Z" fill="#bebbb3" stroke="#333" stroke-width="0.25" stroke-linejoin="round"/>
 <path d="M140.635 78.268 L140.635 56.467 L100.696 79.526 L100.696 101.327 Z" fill="#949088" stroke="#333" stroke-width="0.25" stroke-linejoin="round"/>
 <path d="M99.97 100.908 L100.696 101.327 L100.696 79.526 L99.97 79.107 Z" fill="#7e7b74" stroke="#333" stroke-width="0.25" stroke-linejoin="round"/>
@@ -34,6 +37,12 @@
 <path d="M81.089 20.412 L120.302 43.051 L78.911 66.949 L39.698 44.309 Z" fill="#bebbb3" stroke="#333" stroke-width="0.25" stroke-linejoin="round"/>
 <path d="M120.302 43.89 L120.302 43.051 L78.911 66.949 L78.911 67.787 Z" fill="#949088" stroke="#333" stroke-width="0.25" stroke-linejoin="round"/>
 <path d="M39.698 45.148 L78.911 67.787 L78.911 66.949 L39.698 44.309 Z" fill="#7e7b74" stroke="#333" stroke-width="0.25" stroke-linejoin="round"/>
+<path d="M65.695 49.634 L69.325 51.73 L61.12 56.467 L57.489 54.371 Z" fill="#bebbb3" stroke="#333" stroke-width="0.25" stroke-linejoin="round"/>
+<path d="M69.325 51.856 L69.325 51.73 L61.12 56.467 L61.12 56.593 Z" fill="#949088" stroke="#333" stroke-width="0.25" stroke-linejoin="round"/>
+<path d="M57.489 54.497 L61.12 56.593 L61.12 56.467 L57.489 54.371 Z" fill="#7e7b74" stroke="#333" stroke-width="0.25" stroke-linejoin="round"/>
+<path d="M57.416 54.413 L61.047 56.509 L60.938 56.572 L57.307 54.476 Z" fill="#bebbb3" stroke="#333" stroke-width="0.25" stroke-linejoin="round"/>
+<path d="M61.047 57.683 L61.047 56.509 L60.938 56.572 L60.938 57.746 Z" fill="#949088" stroke="#333" stroke-width="0.25" stroke-linejoin="round"/>
+<path d="M57.307 55.65 L60.938 57.746 L60.938 56.572 L57.307 54.476 Z" fill="#7e7b74" stroke="#333" stroke-width="0.25" stroke-linejoin="round"/>
 <path d="M17.459 31.47 L59.032 55.472 L58.306 55.891 L16.733 31.889 Z" fill="#bebbb3" stroke="#333" stroke-width="0.25" stroke-linejoin="round"/>
 <path d="M59.032 78.74 L59.032 55.472 L58.306 55.891 L58.306 79.159 Z" fill="#949088" stroke="#333" stroke-width="0.25" stroke-linejoin="round"/>
 <path d="M16.733 55.157 L58.306 79.159 L58.306 55.891 L16.733 31.889 Z" fill="#7e7b74" stroke="#333" stroke-width="0.25" stroke-linejoin="round"/>

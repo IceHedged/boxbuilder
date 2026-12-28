@@ -100,7 +100,12 @@ describe("TO3: een toren zonder modules is de Bakkentoren met dezelfde invoer", 
       const oud = berekenTemplate(o);
       const nieuw = berekenTemplate(alsToren(o));
       expect(nieuw.template).toBe("modulair");
-      for (const k of ["karton", "bekleding", "blokken", "buitenmaat", "afgeleid", "scharnieren", "sluiting", "lagen", "segmenten", "lades", "botsing"] as const) expect(nieuw[k], k).toEqual(oud[k]);
+      for (const k of ["karton", "bekleding", "blokken", "buitenmaat", "afgeleid", "scharnieren", "sluiting", "lagen", "segmenten", "lades", "botsing"] as const) {
+        // V892 (O-097-45): met een los deksel (BT-e) hebben het deksel en helft B een fase; verder is alles gelijk
+        const kaal = (x: unknown) => (naam === "BT-e" && Array.isArray(x) && (k === "scharnieren" || k === "lades") ? x.map(({ fase: _f, ...rest }) => rest) : x);
+        expect(kaal(nieuw[k]), k).toEqual(oud[k]);
+      }
+      if (naam === "BT-e") expect([nieuw.lades!.map((l) => l.fase), nieuw.scharnieren!.map((s) => s.fase)]).toEqual([[1], [2]]);
       expect(nieuw.meldingen).toEqual(oud.meldingen);
       // de volgorde van de stappen: het bouwplan van de Bakkentoren
       const plan = templateInfo("modulair").bouwplan(nieuw, nieuw.bekleding);

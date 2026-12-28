@@ -1,6 +1,7 @@
 // H20, HL3 (plan 0.5, Y12): snijoverzicht grijsbord. Elk uniek formaat één keer; delen met dezelfde maat en dikte
 // (ook uit verschillende bouwstenen) zijn één regel (Q2). Polygonen houden hun vorm. Geen DOM.
 import type { Gat, Punt2 } from "./bouwstenen/karton";
+import { kartonLooprichting } from "./plaatnamen";
 import type { Stuklijst } from "./stuklijst";
 
 export interface Snijregel {
@@ -18,6 +19,13 @@ export interface Snijregel {
   vorm?: Punt2[];
   /** H30, OP4 (vanaf 0.8.6): de gaten van de plaat (in de assen van de regel: x langs de lengte). */
   gaten?: Gat[];
+  /** V994 (H18.4, M6): de halve inkeping van een kruisschot, zoals zij van boven ligt (in de assen van de plaat zoals getekend). */
+  sleuven?: Gat[];
+  /**
+   * O-096-94 (0.9.7, stap C1; V720): de plaat zoals zij in de stuklijst staat, als haar eerste maat de kleinste is (B 104 × 134): het
+   * snijoverzicht noemt en tekent haar zo, in dezelfde volgorde als het voorblad en "Nodig". Van het eerste deel van de regel.
+   */
+  staand?: { vorm?: Punt2[]; gaten?: Gat[] };
   /** Looprichting van het karton; null = geen voorkeur (de stuklijst kent er geen). */
   looprichting: "lengte" | "breedte" | null;
 }
@@ -49,16 +57,18 @@ export function snijoverzicht(stuklijst: Stuklijst, looprichting?: Record<string
           ? { x: r6(lengte - g.y - g.b), y: g.x, l: g.b, b: g.l, ...(g.vorm ? { vorm: g.vorm } : {}), omtrek: g.omtrek.map(([u, v]) => [r6(lengte - v), u] as [number, number]) }
           : { x: g.y, y: g.x, l: g.b, b: g.l, ...(g.vorm ? { vorm: g.vorm } : {}), ...(g.omtrek ? { omtrek: g.omtrek } : {}) },
     );
-    const lr = looprichting?.[`karton:${d.code}`];
+    // V994: de inkeping van het eerste exemplaar; het andere is dezelfde plaat, ondersteboven. Een eigen regel, zoals een gat (OP4)
+    const sleuven = Object.values(d.sleuven ?? {})[0];
+    const lr = kartonLooprichting(looprichting, d.code);
     const loop: Snijregel["looprichting"] = lr === "x" || lr === "y" ? ((lr === "x") !== gedraaid ? "lengte" : "breedte") : null;
-    const sleutel = `${lengte}×${breedte}×${d.dikte}|${sleutelVorm(d.vorm)}${gaten?.length ? `|${gaten.map((g) => `${g.x},${g.y},${g.l},${g.b}${g.vorm ? `,${JSON.stringify(g.vorm)}` : ""}`).join(";")}` : ""}${loop ? `|${loop}` : ""}`;
+    const sleutel = `${lengte}×${breedte}×${d.dikte}|${sleutelVorm(d.vorm)}${gaten?.length ? `|${gaten.map((g) => `${g.x},${g.y},${g.l},${g.b}${g.vorm ? `,${JSON.stringify(g.vorm)}` : ""}`).join(";")}` : ""}${sleuven ? "|sleuf" : ""}${loop ? `|${loop}` : ""}`;
     const r = regels.get(sleutel);
     if (r) {
       if (!r.codes.includes(d.label)) r.codes.push(d.label);
       if (d.naam) r.namen = { ...r.namen, [d.label]: d.naam };
       r.aantal += d.aantal;
     } else {
-      regels.set(sleutel, { codes: [d.label], ...(d.naam ? { namen: { [d.label]: d.naam } } : {}), lengte, breedte, dikte: d.dikte, aantal: d.aantal, ...(d.vorm ? { vorm: d.vorm } : {}), ...(gaten?.length ? { gaten } : {}), looprichting: loop });
+      regels.set(sleutel, { codes: [d.label], ...(d.naam ? { namen: { [d.label]: d.naam } } : {}), lengte, breedte, dikte: d.dikte, aantal: d.aantal, ...(d.vorm ? { vorm: d.vorm } : {}), ...(gaten?.length ? { gaten } : {}), ...(sleuven ? { sleuven } : {}), looprichting: loop, ...(gedraaid ? { staand: { ...(d.vorm ? { vorm: d.vorm } : {}), ...(d.gaten?.length ? { gaten: d.gaten } : {}) } } : {}) });
     }
   }
   // grootste eerst (zo legt de tekening ze ook neer)

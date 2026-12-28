@@ -12,7 +12,7 @@ import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
 import { kb5Van } from "../src/boxbuilder/kern/botsing-baan";
 import { invarianten } from "../src/boxbuilder/kern/invarianten";
 import { handleidingBlokken, handleidingStappen } from "../src/boxbuilder/kern/handleiding";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import type { Ruimte } from "../src/boxbuilder/kern/modulair/boom";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import type { TemplateResultaat } from "../src/boxbuilder/kern/templates/type";

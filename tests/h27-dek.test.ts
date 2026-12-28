@@ -12,7 +12,7 @@ import { pasSjabloonToe, vulBekleding } from "../src/boxbuilder/kern/bekleding/t
 import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
 import { handleidingStappen, type HStap } from "../src/boxbuilder/kern/handleiding";
 import type { Beeld } from "../src/boxbuilder/kern/instructie/handeling";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { bakIn, legeRuimte, type Niveau } from "../src/boxbuilder/kern/modulair/boom";
 import { cellenVan } from "../src/boxbuilder/kern/modulair/cellen";
 import { gumDoel, pasToe, type Gereedschap, type Weigering } from "../src/boxbuilder/kern/modulair/gereedschap";

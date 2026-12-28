@@ -2,6 +2,7 @@
 // nieuwe ontwerp, of een weigering met een reden en een remedie als tekstsleutels (AR10). Geen stille correctie: een
 // gereedschap dat een kader van MA8 zou breken, verandert niets. Geen DOM.
 import { volOnderDek } from "./dek-onder-dek";
+import { reeksenBovenNiveau } from "./reeks-onder";
 import { bewerk, type Bewerking } from "../bouwstenen/vakindeling";
 import { EEN_VAK } from "../templates/lades";
 import { dikten } from "../templates/gemeen";
@@ -115,7 +116,11 @@ export type Gereedschap =
    */
   | { soort: "dikte"; doel: DikteDoel; waarde: number | null }
   /** GP3, V86 (bouwplan 0.8.6, stap K): de straal van de halve maan of de duimuitsparing in de cel; null = 10 (V25). */
-  | { soort: "straal"; waarde: number | null }
+  /**
+   * GP5 (0.9.7, stap D; V834, O-096-20): `doel`, zoals bij `greep`: de uitsparing van de module (de lade of de losse bak)
+   * of van het dek (het schuifdeksel). Zonder doel: de eerste uitsparing in de volgorde lade, losse bak, dek, zoals altijd.
+   */
+  | { soort: "straal"; waarde: number | null; doel?: GreepDoel }
   /** IZ11, IZ12, MU34 (bouwplan 0.8.7): een gevouwen inzet zonder uitsnede in de cel. */
   | { soort: "inzet" }
   /**
@@ -297,7 +302,25 @@ function pasToeZonderSier(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | We
   if (meerRompen(o) || (g.soort === "basis" && BASIS[g.basis].rompen !== "een")) return pasToeRomp(o, g, pad);
   // RP1: een pad met de naam van een romp in een doos met één romp: die romp bestaat niet
   if (splitsRompPad(pad).romp !== undefined) return weiger("rompOnbekend");
-  return pasToeDoos(o, g, pad);
+  const uit = pasToeDoos(o, g, pad);
+  // RP6, MR22: het wisselen van de basis gaat door
+  if (isWeigering(uit) || g.soort === "basis") return uit;
+  return bouwWeigering(o.modulair ?? STANDAARD_MODULAIR, uit.modulair ?? STANDAARD_MODULAIR) ?? uit;
+}
+
+/**
+ * 27.34, V667 en V668 (0.9.7, stap C1; MR22: alleen een NIEUWE fout weigert, een bestand dat haar al heeft wordt gebouwd
+ * zoals het was). V668 (O-096-71; V634, DR6, LC2): onder het dek van een cel met vakken blijft het bovenste niveau van
+ * elk vak leeg, nu ook in een doos met één romp (`vakOnderDek`; INV1: twee dekken op dezelfde hoogte). V667, V692
+ * (O-096-4; LO3, INV7): een reeks lades boven elkaar die tot het bovenste niveau reikt, begint op het onderste niveau van
+ * haar vak (`ladeReeksOnder`).
+ */
+function bouwWeigering(voor: Modulair, na: Modulair): Weigering | undefined {
+  const vol = new Set(volOnderDek(voor));
+  if (volOnderDek(na).some((x) => !vol.has(x))) return weiger("vakOnderDek");
+  const reeksen = new Set(reeksenBovenNiveau(voor));
+  if (reeksenBovenNiveau(na).some((x) => !reeksen.has(x))) return weiger("ladeReeksOnder");
+  return undefined;
 }
 
 /**
@@ -310,7 +333,8 @@ function pasToeRomp(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weigerin
   if (g.soort === "basis") {
     // RP6: wisselen van basis
     const uit = basisWissel(o, g.basis);
-    if ("weigering" in uit) return weiger(uit.weigering);
+    // RP6 (0.9.7, stap D; V842, O-096-30): de ladetoren heeft rompen, geen bakken
+    if ("weigering" in uit) return isLadetoren(o) ? { reden: "weiger.basisRompen.reden.ladetoren", remedie: "weiger.basisRompen.remedie.ladetoren" } : weiger(uit.weigering);
     // terug naar een basis met één romp: daarna de regels van die basis (MG19: de rug, de voorklep), zoals altijd
     return BASIS[g.basis].rompen === "een" ? pasToeDoos(uit.ontwerp, g, "") : uit.ontwerp;
   }
@@ -319,7 +343,7 @@ function pasToeRomp(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weigerin
     const oud = new Set(ladetorenFouten(o).map((f) => `${f.code}|${f.pad}`));
     const fout = ladetorenFouten(nieuw).find((f) => !oud.has(`${f.code}|${f.pad}`));
     // LO2 (V570, voorlopig): een deurtje of een gat in een dichte wand heeft zijn eigen woord in de remedie
-    return fout ? { ...weiger(fout.code, fout.waarden), ...(fout.remedie ? { remedie: fout.remedie } : {}) } : undefined;
+    return fout ? { ...weiger(fout.code, fout.waarden), ...(fout.reden ? { reden: fout.reden } : {}), ...(fout.remedie ? { remedie: fout.remedie } : {}) } : undefined;
   };
   if (g.soort === "ladetoren") {
     // LO1: het middendeel hoort bij de basis ladetoren
@@ -380,7 +404,7 @@ function inRompToe(o: Ontwerp, g: Gereedschap, pad: string, r: InRomp): Ontwerp 
   const ladetorenFout = (nieuw: Ontwerp): Weigering | undefined => {
     const oud = new Set(ladetorenFouten(o).map((f) => `${f.code}|${f.pad}`));
     const fout = ladetorenFouten(nieuw).find((f) => !oud.has(`${f.code}|${f.pad}`));
-    return fout ? { ...weiger(fout.code, fout.waarden), ...(fout.remedie ? { remedie: fout.remedie } : {}) } : undefined;
+    return fout ? { ...weiger(fout.code, fout.waarden), ...(fout.reden ? { reden: fout.reden } : {}), ...(fout.remedie ? { remedie: fout.remedie } : {}) } : undefined;
   };
   // ZN1, ZN2 (0.9.6): alleen een NIEUWE fout van de zwenkniveaus weigert (MR22)
   const zwenkFout = (nieuw: Ontwerp): Weigering | undefined => {
@@ -398,8 +422,9 @@ function inRompToe(o: Ontwerp, g: Gereedschap, pad: string, r: InRomp): Ontwerp 
   }
   // V634 (O-096-65; DR6, LC2): onder het dek van een cel met vakken blijft het bovenste niveau van elk vak leeg: een dek,
   // een lade (met haar vaste dek) of een losse bak daar ligt in het dek van de cel. Alleen een NIEUWE fout weigert (MR22)
-  const vol = new Set(volOnderDek(r.ontwerp.modulair ?? STANDAARD_MODULAIR));
-  if (volOnderDek(uit.modulair ?? STANDAARD_MODULAIR).some((x) => !vol.has(x))) return weiger("vakOnderDek");
+  // V667, V692 (0.9.7, O-096-4): en een reeks lades tot het bovenste niveau begint op het onderste (`ladeReeksOnder`)
+  const bouw = bouwWeigering(r.ontwerp.modulair ?? STANDAARD_MODULAIR, uit.modulair ?? STANDAARD_MODULAIR);
+  if (bouw) return bouw;
   // de uitkomst terug in haar romp: de eerste romp en de andere rompen blijven zoals zij waren
   const nieuw = uitRompOntwerp(o, r.romp, uit);
   // TO2: de regels van de toren; alleen een nieuwe fout weigert
@@ -802,17 +827,18 @@ function pasToeEen(o: Ontwerp, g: Gereedschap, pad: string, vastOvernemen: boole
         }
         case "straal": {
           // GP3, V86: alleen bij de halve maan (lade) of de duimuitsparing (losse bak); OP3 toetst de kaderregel (straalPast)
-          const lade = ladeIn(cel.niveau);
+          // GP5 (0.9.7, stap D; V834): met een doel alleen dat deel
+          const lade = g.doel && g.doel !== "module" ? undefined : ladeIn(cel.niveau);
           if (lade?.greep === "halveMaan") {
             nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, module: g.waarde === null ? zonder(lade, "straal") : { ...lade, straal: vast(g.waarde) } } : n)));
             break;
           }
-          if (!lade && bak?.duim) {
+          if (!lade && bak?.duim && (!g.doel || g.doel === "module")) {
             nieuw = wijzigBak(m, pad, (b) => (g.waarde === null ? zonder(b, "straal") : { ...b, straal: vast(g.waarde) }));
             break;
           }
           // SF3, V360: de duimuitsparing van een schuifdeksel
-          const dek = cel.niveau.dek;
+          const dek = g.doel && g.doel !== "dek" ? undefined : cel.niveau.dek;
           if (!lade && dek?.soort === "schuif" && dek.greep === "duim") {
             nieuw = wijzigNiveaus(m, pad, (niveaus, i) => niveaus.map((n, j) => (j === i ? { ...n, dek: g.waarde === null ? zonder(dek, "straal") : { ...dek, straal: vast(g.waarde) } } : n)));
             break;

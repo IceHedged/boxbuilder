@@ -20,7 +20,7 @@ import { schotHoogte } from "../src/boxbuilder/kern/bouwstenen/schotten";
 import { gelijkeIndeling } from "../src/boxbuilder/kern/bouwstenen/vakindeling";
 import { handleidingStappen, type HStap } from "../src/boxbuilder/kern/handleiding";
 import type { Beeld } from "../src/boxbuilder/kern/instructie/handeling";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { celOp, leesPad, type Niveau } from "../src/boxbuilder/kern/modulair/boom";
 import { cellenVan } from "../src/boxbuilder/kern/modulair/cellen";
 import { pasToe, type Gereedschap, type Weigering } from "../src/boxbuilder/kern/modulair/gereedschap";

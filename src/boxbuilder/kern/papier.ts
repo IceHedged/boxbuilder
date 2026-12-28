@@ -59,6 +59,11 @@ export interface PapierDeel extends TePlaatsen {
   /** Legenda: P1, P2… label van een papier-uitslagdeel in de handleiding. */
   label?: string;
   uitslag?: Uitslagdeel;
+  /**
+   * V998 (0.9.7, stap H; O-097-61): de code van de plaat, als er een punt in staat (MK1.1): de naam van het vel is die code, of de code met
+   * een punt en het volgnummer (MK1.1.2). Zonder: de code is het stuk van de naam vóór de punt.
+   */
+  plaatCode?: string;
   /** BR1 (N56): de blok-ids van de platen waar dit vel op komt (uit de template). */
   doel?: string[];
   /** SM6 (H5.1): een samengesteld deel (samen geplaatst); alleen tijdens de indeling, daarna uitgepakt (SM11). */
@@ -247,6 +252,8 @@ export function bakOpties(laag: LaagId, blok: { lengte: number; breedte: number;
               ...(b.wanden ? { wanden: b.wanden } : {}),
               ...(b.onder ? { onder: b.onder } : {}),
               ...(b.openingen ? { openingen: b.openingen } : {}),
+              // (PH-095-3, V677: het vel wordt op de scharnierhoek geknipt: de naad blijft waar zij was)
+              ...(b.scharnierHoek ? { naadVast: true } : {}),
             })
           : bouwStrook(laag, blok.lengte, blok.breedte, m),
         b.scharnierHoek,

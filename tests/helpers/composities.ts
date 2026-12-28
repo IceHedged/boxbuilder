@@ -1,6 +1,7 @@
 // Bouwplan 0.8.5, stap D (D2–D4; plan AR6): de compositiematrix. Een generator van ontwerpen met een vaste seed, en
 // de proef per ontwerp. Fase 1: de 19 kaarten × 3 maatvarianten (standaard, alle invoer × 0,8, alle invoer × 1,3).
 // In fase 2 en 3 komen de modulaire bomen en de Magneetdoos erbij (MT2).
+import { schotflapFouten } from "./schotflap";
 import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { beeldmodelHash } from "../../scripts/referenties";
@@ -11,6 +12,7 @@ import { veelhoekenVan } from "../../src/boxbuilder/kern/instructie/raster";
 import { maakBeeldmodel } from "../../src/boxbuilder/kern/instructie/stappen";
 import { BEELDPROEF, BEKEND_IN_BEKLEEDSTAP, beeldproef, type ProefHulp } from "../../src/boxbuilder/kern/instructie/proef";
 import { INVARIANTEN, INV_CODES } from "../../src/boxbuilder/kern/invarianten";
+import { zetOm } from "../../src/boxbuilder/kern/modulair/zet-om";
 import type { Ontwerp, Sluiting, Vakindeling } from "../../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate, KAARTEN, nieuwOntwerpVan, templateInfo } from "../../src/boxbuilder/kern/templates";
 import type { TemplateResultaat } from "../../src/boxbuilder/kern/templates/type";
@@ -91,6 +93,24 @@ export function composities(): Compositie[] {
       kaart,
       variant: v.id,
       maak: () => schaal(nieuwOntwerpVan(k.template, "nl", k.preset, vertaal("nl", k.naam as Sleutel)), v.factor),
+    }));
+  });
+}
+
+/**
+ * 27.33, OZ1–OZ3 (stap C3): de vijf kaarten die het menu omzet, zoals de gebruiker ze krijgt (zetOm), in de drie maten. Zij
+ * horen bij de matrix van de modulaire doos (tests/h27-matrix.zwaar.test.ts), met een eigen id: `omgezet-o1@standaard`.
+ * De kaarten van `composities` blijven de oude template: een bestand volgens EK4 houdt haar.
+ */
+export const OMGEZETTE_TEMPLATES: readonly string[] = ["o1", "o2", "bakkentoren"];
+export function omgezetteKaarten(): Compositie[] {
+  return KAARTEN.filter((k) => OMGEZETTE_TEMPLATES.includes(k.template)).flatMap((k) => {
+    const kaart = `omgezet-${k.template}${k.preset ? `-${k.preset}` : ""}`;
+    return MAATVARIANTEN.map((v) => ({
+      id: `${kaart}@${v.id}`,
+      kaart,
+      variant: v.id,
+      maak: () => schaal(zetOm(nieuwOntwerpVan(k.template, "nl", k.preset, vertaal("nl", k.naam as Sleutel))), v.factor),
     }));
   });
 }
@@ -213,6 +233,20 @@ export function schrijfNullijn(perOntwerp: Nullijn["perOntwerp"], voorbeelden: N
   if (!existsSync("tests/fixtures/0.8.5")) mkdirSync("tests/fixtures/0.8.5", { recursive: true });
   writeFileSync(NULLIJN, JSON.stringify(uit, null, 1) + "\n");
   return uit;
+}
+
+/** HZ1 (0.9.7, stap C2): alleen de ontwerpen van één template bijwerken (BIJWERKEN=1 GEVAL=<kaart>); een teller mag alleen dalen (G23). */
+export function werkNullijnBij(perOntwerp: Nullijn["perOntwerp"], voorbeelden: Nullijn["voorbeelden"]): Nullijn {
+  const oud = leesNullijn();
+  for (const [id, t] of Object.entries(perOntwerp)) for (const c of CONTROLES) {
+    const was = oud.perOntwerp[id]?.[c];
+    if (was === undefined || (t[c] ?? 0) > was) throw new Error(`nullijn: ${id} ${c} ${was ?? "onbekend"} -> ${t[c] ?? 0} is geen daling`);
+  }
+  const alle = { ...oud.perOntwerp, ...perOntwerp };
+  const nieuw: Nullijn["voorbeelden"] = {};
+  for (const [c, x] of Object.entries(oud.voorbeelden)) for (const [id, f] of Object.entries(x)) if (!(id in perOntwerp)) (nieuw[c] ??= {})[id] = f;
+  for (const [c, x] of Object.entries(voorbeelden)) for (const [id, f] of Object.entries(x)) (nieuw[c] ??= {})[id] = f;
+  return schrijfNullijn(alle, nieuw);
 }
 
 // ------------------------------------------------------------------ MT2: de matrix van de modulaire doos (fase 2)
@@ -366,8 +400,19 @@ export function paarsgewijs086(seed = SEED): Combinatie086[] {
   return paarsgewijs(MATRIX086_ASSEN, seed * 1000 + 86) as Combinatie086[];
 }
 
+/** RS3 (0.9.7, stap F): een lijst combinaties hangt alleen af van de assen en het zaad: één keer rekenen; elke vraag krijgt een kopie. */
+const lijsten = new Map<string, readonly object[]>();
+function eenLijst<T extends object>(sleutel: string, reken: () => T[]): T[] {
+  let uit = lijsten.get(sleutel) as readonly T[] | undefined;
+  if (!uit) lijsten.set(sleutel, (uit = reken()));
+  return uit.map((c) => ({ ...c }));
+}
+
 /** MT12, MT53: paarsgewijze combinaties van de waarden van de assen, met een vast zaad (zie `paarsgewijs086`). */
 export function paarsgewijs<T extends Record<string, readonly string[]>>(ASSEN: T, zaad: number): { [K in keyof T]: T[K][number] }[] {
+  return eenLijst(`${zaad}|${JSON.stringify(ASSEN)}`, () => rekenPaarsgewijs(ASSEN, zaad));
+}
+function rekenPaarsgewijs<T extends Record<string, readonly string[]>>(ASSEN: T, zaad: number): { [K in keyof T]: T[K][number] }[] {
   const assen = Object.keys(ASSEN);
   const waarden = (a: string) => ASSEN[a]!;
   const sleutel = (a: number, x: string, b: number, y: string) => `${a}=${x}|${b}=${y}`;
@@ -1134,6 +1179,9 @@ export function paarsgewijs095(seed = SEED): Combinatie095[] {
  * combinaties met dat paar (willekeurig, met een vaste seed) die met de meeste open paren.
  */
 export function paarsgewijsGeldig(ASSEN: Record<string, readonly string[]>, zaad: number, geldig: (c: Record<string, string>) => boolean): Record<string, string>[] {
+  return eenLijst(`${zaad}|${geldig}|${JSON.stringify(ASSEN)}`, () => rekenPaarsgewijsGeldig(ASSEN, zaad, geldig));
+}
+function rekenPaarsgewijsGeldig(ASSEN: Record<string, readonly string[]>, zaad: number, geldig: (c: Record<string, string>) => boolean): Record<string, string>[] {
   const assen = Object.keys(ASSEN);
   const alle = alleCombinaties(ASSEN).filter(geldig);
   const paren = (c: Record<string, string>) => assen.flatMap((a, i) => assen.slice(i + 1).map((b) => `${a}=${c[a]}|${b}=${c[b]}`));
@@ -1600,18 +1648,10 @@ export { BEKEND_IN_BEKLEEDSTAP };
  * op main; 0.8.8 had geen controle die het zag). Niet hersteld in 0.9.0 (G20); zie de tabel "Open" van het statusbestand.
  * Per ontwerp het aantal bevindingen dat bekend is: zij tellen apart (zoals BEKEND_IN_BEKLEEDSTAP) en mogen alleen
  * dalen. Meer bevindingen, een andere code of een ander ontwerp is rood.
+ * Hersteld in 0.9.7 (stap C1; V670): het vel is de strook om de drie andere wanden; de lijst is leeg (waren negen ontwerpen
+ * van de reeks van 0.8.6: 018@klein, 025, 075, 119, 139, 155, 161, 181 en 189@standaard, elk BC41 1).
  */
-export const BEKEND_090: Readonly<Record<string, Readonly<Record<string, number>>>> = {
-  "modulair-reeks086-018@klein": { BC41: 1 },
-  "modulair-reeks086-025@standaard": { BC41: 1 },
-  "modulair-reeks086-075@standaard": { BC41: 1 },
-  "modulair-reeks086-119@standaard": { BC41: 1 },
-  "modulair-reeks086-139@standaard": { BC41: 1 },
-  "modulair-reeks086-155@standaard": { BC41: 1 },
-  "modulair-reeks086-161@standaard": { BC41: 1 },
-  "modulair-reeks086-181@standaard": { BC41: 1 },
-  "modulair-reeks086-189@standaard": { BC41: 1 },
-};
+export const BEKEND_090: Readonly<Record<string, Readonly<Record<string, number>>>> = {};
 
 /**
  * V474 (0.9.5, stap E; akkoord "ja voorstel A", 21 december 2026): de uitzondering op V455. Een oude matrixreeks met een
@@ -1622,8 +1662,8 @@ export const BEKEND_090: Readonly<Record<string, Readonly<Record<string, number>
  */
 export const HERSCHREVEN_095: Readonly<Record<string, { reden: string; hash: MatrixHash }>> = {
   "modulair-reeks086-029@standaard": {
-    reden: "V474: een LK-groep sinds LK1 (0.9.4 weigerde de stap, openingBoven); het vel van bak buiten bekleden (V276, BC41) en het lusje achter (BC2b) hersteld; herstel na de controle van stap D/E (V443): de plank heet ladeplank en bovenplaat (alleen de naam-sleutels, de lijst fouten gelijk; model was d3955eefca7d272c); herstel na de controle van stap F: een LK-groep krijgt in bak buiten bekleden en bij het lusje de camera met zicht (kiesZicht, snijTotZicht): 2 bekende BC2b minder (was 721b396117481b34, bab0093da7bf6a20, BC2b 17); herstel na de metingen van stap F (V276 binnen V474): het buitenvel van de bak vouwt langs een spookwand op de plaats van de ontbrekende wand en als strook (niet als kruis), het eind van de strook niet vóór zijn rand: 1 bekende BC2b en 2 bekende BC3x minder (was 85e69d798e9ba953, dabc08dad627b4d2, BC2b 15, BC3x 5); stap G, blinde lezer: de ladeplank om de voorrand en het lusje van buiten door de gleuf (docs/0.9.5/blinde-lezer.md, G-2 en G-6); stap G, tweede lezing (G-6, G-19, G-20): de plank komt op de lijm van het vel, het vel vouwt om de zichtbare rand, en de zin noemt de omslagen onder de bodem en om de opening (was model ce6285d5e36df947, BC2b 14); stap G, herstel na de controle (V499, V500, V502): het buitenvel is een strook om drie wanden, elke wand een eigen beeld, de mal onder de ladeplank (was e3066ff4e6da4d47, 1155d84fee64053a, BC2b 13, BC3x 3; één beeld meer met hetzelfde papier); slot van stap G: de strook om drie wanden lag ondersteboven, het bodemvel volgt de ontbrekende wand, een hele contour (was ebc9eb4100adcf3f, f72bac86ce12e2eb; BC3x 4 -> 0); stap H (paginacontrole): de zinnen van de ladeplank noemen ook de bovenplaat, en het front van de lade zonder frontplaat is bekleed getekend (O-095-20): twee percentages van BC2b 51 -> 49, evenveel fouten (was 60cab02e94cf4f5f, cf53ca408e99a3ab)",
-    hash: { model: "3751fcba065c01e3", fouten: "dbc4b87f1e09fea2", telling: { BC2b: 15 } },
+    reden: "V474: een LK-groep sinds LK1 (0.9.4 weigerde de stap, openingBoven); het vel van bak buiten bekleden (V276, BC41) en het lusje achter (BC2b) hersteld; herstel na de controle van stap D/E (V443): de plank heet ladeplank en bovenplaat (alleen de naam-sleutels, de lijst fouten gelijk; model was d3955eefca7d272c); herstel na de controle van stap F: een LK-groep krijgt in bak buiten bekleden en bij het lusje de camera met zicht (kiesZicht, snijTotZicht): 2 bekende BC2b minder (was 721b396117481b34, bab0093da7bf6a20, BC2b 17); herstel na de metingen van stap F (V276 binnen V474): het buitenvel van de bak vouwt langs een spookwand op de plaats van de ontbrekende wand en als strook (niet als kruis), het eind van de strook niet vóór zijn rand: 1 bekende BC2b en 2 bekende BC3x minder (was 85e69d798e9ba953, dabc08dad627b4d2, BC2b 15, BC3x 5); stap G, blinde lezer: de ladeplank om de voorrand en het lusje van buiten door de gleuf (docs/0.9.5/blinde-lezer.md, G-2 en G-6); stap G, tweede lezing (G-6, G-19, G-20): de plank komt op de lijm van het vel, het vel vouwt om de zichtbare rand, en de zin noemt de omslagen onder de bodem en om de opening (was model ce6285d5e36df947, BC2b 14); stap G, herstel na de controle (V499, V500, V502): het buitenvel is een strook om drie wanden, elke wand een eigen beeld, de mal onder de ladeplank (was e3066ff4e6da4d47, 1155d84fee64053a, BC2b 13, BC3x 3; één beeld meer met hetzelfde papier); slot van stap G: de strook om drie wanden lag ondersteboven, het bodemvel volgt de ontbrekende wand, een hele contour (was ebc9eb4100adcf3f, f72bac86ce12e2eb; BC3x 4 -> 0); stap H (paginacontrole): de zinnen van de ladeplank noemen ook de bovenplaat, en het front van de lade zonder frontplaat is bekleed getekend (O-095-20): twee percentages van BC2b 51 -> 49, evenveel fouten (was 60cab02e94cf4f5f, cf53ca408e99a3ab); 0.9.7, stap C1: gelijk aan de matrix na groep M en T1, T2, T4 en T8 (commit e3386da8; was 3751fcba065c01e3, dbc4b87f1e09fea2; BC2b blijft 15); 0.9.7, stap F: gelijk aan de matrix na stap C2, C3, D en E (commit 8b118242; was 3042ca61d2562286, b54afcd06e0f9799; BC2b 15 -> 13); 0.9.7, stap H: gelijk aan de matrix na de paginacontrole (V950 tot en met V987: zinnen en beelden; was 1eb4b0d846666af7, evenveel fouten); 0.9.7, na STOP 3: gelijk aan de matrix met de antwoorden (V988 tot en met V1007; was e668a05aed36d196, 33d2a9ba9fd36395; BC2b 13 -> 12)",
+    hash: { model: "6d04613c4b985b91", fouten: "0580abb49e211e94", telling: { BC2b: 12 } },
   },
 };
 
@@ -1633,25 +1673,26 @@ export const HERSCHREVEN_095: Readonly<Record<string, { reden: string; hash: Mat
  * V148, HS23/BC37) zichtbaar maakt: twee maten in het snijbeeld van de inzet botsen. Per ontwerp het beeld en het
  * aantal; alleen die bevindingen tellen apart als "bekend" en mogen alleen dalen. Meer bevindingen, een ander beeld,
  * een andere code of een ander ontwerp is rood. Herstel: een latere ronde (tabel "Open", O-091-1).
+ * Hersteld in 0.9.7, stap C1 (O-091-1; V687): de lijst is leeg. modulair-svg-009@standaard (4 × BC39 in beeld 10b) had
+ * bij het begin van stap C1 al geen bevinding meer; modulair-svg-010@standaard (3 × BC39 in beeld 8b) heeft er 0 doordat
+ * een maat zonder vrije plek aan haar eigen kant naar de andere kant van het deel gaat.
  */
-export const BEKEND_091: Readonly<Record<string, { code: string; beeld: string; aantal: number }>> = {
-  "modulair-svg-009@standaard": { code: "BC39", beeld: "10b", aantal: 4 },
-  "modulair-svg-010@standaard": { code: "BC39", beeld: "8b", aantal: 3 },
-};
+export const BEKEND_091: Readonly<Record<string, { code: string; beeld: string; aantal: number }>> = {};
 
 /**
  * V313 (ronde 0.9.1, versie 0.9.2; besluit van de gebruiker bij STOP 2, 18 december 2026: "ja zo doen": de ontwerpen met
  * dik karton herstellen, de andere vastleggen als bekend): twee ontwerpen van de matrixgroep "materiaal" met een gebrek
  * dat al in 0.8.8 bestond en dat geen bestaand ontwerp raakte. Per ontwerp de code, de beelden en het aantal; alleen die
  * bevindingen tellen apart als "bekend" en mogen alleen dalen. Herstel: een latere ronde (tabel "Open", O-092-4).
- * - mat-034 (de maat groot): in "klaar, open" schuift de lade (60 % uit) in de wand van het deksel naast de doos.
- * - mat-007 (besluit van de gebruiker bij STOP 3, V313): een lade van 4 met een halve maan in de maat klein: de vouw (`vouw`,
- *   vouwreeks.ts) legt het vel t/2 voorbij de hoek; bij 4 mm vouwt de korte wand scheef. Ook met t = 4 voor de hele doos.
+ * - mat-034 (de maat groot; 1 × BC3 in beeld 31b): in "klaar, open" schoof de lade (60 % uit) in de wand van het deksel
+ *   naast de doos. Hersteld in 0.9.7, stap C1 (O-092-4 (b) met O-095-7; V664 draait V486 om): het deksel ligt 10 voorbij
+ *   elke open lade naar rechts. De rij is uit de lijst.
+ * - mat-007 (een lade van 4 met een halve maan in de maat klein; 12 × BC3) is hersteld in 0.9.7, stap C1 (O-092-4 (a), met
+ *   O-096-53; V680): het buitenvel van een lade met een halve maan vouwt nu in elke modulaire doos als strook met een los
+ *   bodemvel. De rij is uit de lijst.
+ * De lijst is leeg (HZ5n) en mag niet meer groeien.
  */
-export const BEKEND_092: Readonly<Record<string, { code: string; beelden: readonly string[]; aantal: number }>> = {
-  "modulair-mat-034@groot": { code: "BC3", beelden: ["31b"], aantal: 1 },
-  "modulair-mat-007@klein": { code: "BC3", beelden: ["12d", "12e", "12f", "12h", "12i", "12j"], aantal: 12 },
-};
+export const BEKEND_092: Readonly<Record<string, { code: string; beelden: readonly string[]; aantal: number }>> = {};
 
 /**
  * V376, V390 (ronde 0.9.3, versie 0.9.4; O5-1): wat BC2c ("BC2b per beeld") vindt in de ontwerpen van vóór 0.9.4 (de
@@ -1659,6 +1700,8 @@ export const BEKEND_092: Readonly<Record<string, { code: string; beelden: readon
  * van 0.9.3 (G22: de beelden veranderen niet); per ontwerp, stap en beeld in docs/0.9.4/o51-telling.md. Alleen die
  * bevindingen tellen apart als "bekend" en mogen alleen dalen. Meer bevindingen, een ander beeld of een ander ontwerp is
  * rood. De nullijnen en de matrixhashes worden niet herschreven: BC2c staat buiten `CONTROLES`.
+ * O-097-1 (0.9.7, stap C1; V693): de camera met zicht waar BC2c afgaat. De lijst is korter: 12 ontwerpen met 19 bevindingen
+ * (was 14 met 38). Wat blijft, is uit geen camera te zien (HZ5n: de lijst moet leeg; de vraag staat bij V693).
  */
 export const BEKEND_094_PAD = "tests/fixtures/0.9.4/bekend-094.json";
 export const BEKEND_094: Readonly<Record<string, { code: string; beelden: readonly string[]; aantal: number }>> = existsSync(BEKEND_094_PAD) ? (JSON.parse(readFileSync(BEKEND_094_PAD, "utf8")) as Record<string, { code: string; beelden: string[]; aantal: number }>) : {};
@@ -1681,8 +1724,9 @@ export function bekleedStappen(c: Compositie): Set<number> {
   }
 }
 
-export function proefNieuw(c: Compositie, hash?: (h: MatrixHash) => void): { fouten: Uitkomst; bekend: Record<string, number>; bc2c: string[] } {
+export function proefNieuw(c: Compositie, hash?: (h: MatrixHash) => void): { fouten: Uitkomst; bekend: Record<string, number>; bc2c: string[]; schotflap: string[] } {
   let model = "geen";
+  let schotflap: string[] = []; // (V983: naast de gehashte lijst)
   // O5-1, V390: BC2c naast de gehashte lijst, in het geheugen van het zicht van de beeldproef (SD13)
   let ruwBc2c: string[] = [];
   laatste = undefined;
@@ -1691,7 +1735,10 @@ export function proefNieuw(c: Compositie, hash?: (h: MatrixHash) => void): { fou
     (m) => {
       if (hash) model = beeldmodelHash(m);
     },
-    (m) => (ruwBc2c = bc2c(m)),
+    (m) => {
+      ruwBc2c = bc2c(m);
+      schotflap = schotflapFouten(m);
+    },
   );
   const al = laatste as { o: Ontwerp; r: TemplateResultaat } | undefined;
   laatste = undefined;
@@ -1707,7 +1754,7 @@ export function proefNieuw(c: Compositie, hash?: (h: MatrixHash) => void): { fou
     const o = al?.o ?? c.maak();
     bekleed = new Set(handleidingStappen(o, al?.r ?? berekenTemplate(o)).filter((s) => s.soort === "bekleed").map((s) => s.nummer));
   } catch {
-    return { fouten, bekend, bc2c: b094.rest };
+    return { fouten, bekend, bc2c: b094.rest, schotflap };
   }
   for (const code of BEKEND_IN_BEKLEEDSTAP) {
     const [in_, buiten] = [[] as string[], [] as string[]];
@@ -1742,7 +1789,7 @@ export function proefNieuw(c: Compositie, hash?: (h: MatrixHash) => void): { fou
   }
   // V376: de telling van BC2c (stap C, deel C7): elke bevinding, met het id (BC2C_TELLING=<pad>, één JSON-regel per ontwerp)
   if (process.env.BC2C_TELLING && ruwBc2c.length) appendFileSync(process.env.BC2C_TELLING, JSON.stringify({ id: c.id, bekleed: [...bekleed], bc2c: ruwBc2c }) + "\n");
-  return { fouten, bekend, bc2c: b094.rest };
+  return { fouten, bekend, bc2c: b094.rest, schotflap };
 }
 
 export const NULLIJN_MODULAIR = "tests/fixtures/0.8.5/nullijn-modulair.json";

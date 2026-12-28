@@ -343,7 +343,7 @@
    "id": "karton",
    "soort": "karton",
    "kop": "Karton snijden",
-   "uitleg": "Snijd alle kartondelen uit de stuklijst. Gebruik de aftekentekening van het karton achterin; meet vanaf de linker- en bovenrand van het vel.",
+   "uitleg": "Snijd alle kartondelen van het snijoverzicht. De bladen \"Grijsbord – vel\" achterin geven de maten; meet vanaf de linker- en bovenrand van het vel.",
    "beelden": [
     {
      "id": "1a",
@@ -364,7 +364,7 @@
    "soort": "bouw",
    "fase": 1,
    "kop": "Helft A bouwen",
-   "uitleg": "Lijm per helft de korte wand tegen de binnenkant van de lange wand. Met dak: lijm de bodem- en daldriehoek tussen de wanden, met de schuine zijde 0,5 mm terug van de diagonaal. Eerst helft A, dan helft B.",
+   "uitleg": "Lijm per helft de korte wand tegen de binnenkant van de lange wand. Eerst helft A, dan helft B.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -409,7 +409,7 @@
    "soort": "bouw",
    "fase": 1,
    "kop": "Helft B bouwen",
-   "uitleg": "Lijm per helft de korte wand tegen de binnenkant van de lange wand. Met dak: lijm de bodem- en daldriehoek tussen de wanden, met de schuine zijde 0,5 mm terug van de diagonaal. Eerst helft A, dan helft B.",
+   "uitleg": "Lijm per helft de korte wand tegen de binnenkant van de lange wand. Eerst helft A, dan helft B.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -489,7 +489,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Helft A buiten bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "uitleg": "Bekleed de buitenkant in de volgorde van de beelden: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -506,7 +506,7 @@
     {
      "id": "5b",
      "soort": "plaatsen",
-     "zin": "Zet de helft met WL op het vel, op de merktekens.",
+     "zin": "Zet de helft met WL op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -574,7 +574,7 @@
     {
      "id": "6b",
      "soort": "plaatsen",
-     "zin": "Leg vel P8 op WL, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P8 op WL, 1–4 mm van de rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -597,7 +597,7 @@
     {
      "id": "6d",
      "soort": "plaatsen",
-     "zin": "Leg vel P9 op WK, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P9 op WK, 2 mm van elke rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -614,7 +614,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Helft B buiten bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "uitleg": "Bekleed de buitenkant in de volgorde van de beelden: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -631,7 +631,7 @@
     {
      "id": "7b",
      "soort": "plaatsen",
-     "zin": "Zet de helft met WL op het vel, op de merktekens.",
+     "zin": "Zet de helft met WL op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -699,7 +699,7 @@
     {
      "id": "8b",
      "soort": "plaatsen",
-     "zin": "Leg vel P10 op WL, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P10 op WL, 1–4 mm van de rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -722,7 +722,7 @@
     {
      "id": "8d",
      "soort": "plaatsen",
-     "zin": "Leg vel P11 op WK, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P11 op WK, 2 mm van elke rand, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -739,7 +739,7 @@
    "soort": "bouw",
    "fase": 1,
    "kop": "Bak bouwen",
-   "uitleg": "Lijm de wanden om de bodem: lange wanden B over de kopse kanten van de korte wanden C. Zet de bak haaks en laat drogen.",
+   "uitleg": "Lijm de wanden om de bodem: wand B over de kopse kanten van de wanden C. Zet de bak haaks en laat drogen.",
    "herhaling": 2,
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
@@ -757,7 +757,7 @@
     {
      "id": "9b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van B1 en B2 en zet ze tegen A.",
+     "zin": "Lijm de rand van A en zet B1 en B2 ertegen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -797,14 +797,14 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Bak buiten bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "uitleg": "Bekleed de buitenkant in de volgorde van de beelden: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
    "herhaling": 2,
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "10a",
      "soort": "lijmen",
-     "zin": "Leg vel P3 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P3, P4 plat, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -815,7 +815,7 @@
     {
      "id": "10b",
      "soort": "plaatsen",
-     "zin": "Zet de bak met de bodem op het vel, op de merktekens.",
+     "zin": "Zet de bak met de bodem op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -826,7 +826,7 @@
     {
      "id": "10c",
      "soort": "vouwen",
-     "zin": "Vouw de lange wand omhoog tegen de bak en wrijf aan.",
+     "zin": "Vouw de korte wand omhoog tegen de bak en wrijf aan.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -850,7 +850,7 @@
     {
      "id": "10e",
      "soort": "vouwen",
-     "zin": "Vouw de korte wand omhoog tegen de bak en wrijf aan.",
+     "zin": "Vouw de lange wand omhoog tegen de bak en wrijf aan.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -886,7 +886,7 @@
     {
      "id": "11a",
      "soort": "lijmen",
-     "zin": "Leg vel P6 plat naast de bak, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P6, P7 naast de bak, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -897,7 +897,7 @@
     {
      "id": "11b",
      "soort": "plaatsen",
-     "zin": "Vouw vel P6 losjes voor en laat het in de opening zakken.",
+     "zin": "Vouw vel P6, P7 losjes voor en laat het in de opening zakken.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -908,7 +908,7 @@
     {
      "id": "11c",
      "soort": "aandrukken",
-     "zin": "Strijk vel P6 glad op de bodem.",
+     "zin": "Strijk vel P6, P7 glad op de bodem.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -919,7 +919,7 @@
     {
      "id": "11d",
      "soort": "aandrukken",
-     "zin": "Druk de lange wand van vel P6 aan tegen de wand.",
+     "zin": "Druk de korte wand van vel P6, P7 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -930,7 +930,7 @@
     {
      "id": "11e",
      "soort": "aandrukken",
-     "zin": "Druk de flap van vel P6 aan tegen de wand.",
+     "zin": "Druk de flap van vel P6, P7 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -941,7 +941,7 @@
     {
      "id": "11f",
      "soort": "aandrukken",
-     "zin": "Druk de korte wand van vel P6 aan tegen de wand.",
+     "zin": "Druk de lange wand van vel P6, P7 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1014,7 +1014,8 @@
      "soort": "plaatsen",
      "zin": "Leg F plat op de tafel.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "actie": ["KA"]
@@ -1023,9 +1024,10 @@
     {
      "id": "13b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van G en zet hem tegen F.",
+     "zin": "Lijm de rand van F en zet G ertegen.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "gastheer": ["KA"],
@@ -1035,9 +1037,10 @@
     {
      "id": "13c",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van H en zet hem tegen F en G.",
+     "zin": "Lijm de zijranden van H en zet ze tegen F en G.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "gastheer": ["KA", "KB1", "KB2"],
@@ -1049,7 +1052,8 @@
      "soort": "controleren",
      "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["KA", "KB1", "KB2", "KC1", "KC2"]
@@ -1063,7 +1067,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Deksel buiten bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "uitleg": "Bekleed de buitenkant in de volgorde van de beelden: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -1071,7 +1075,8 @@
      "soort": "lijmen",
      "zin": "Leg vel P5 plat, lijmkant boven, en smeer het in.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["KA", "KB1", "KC1", "KB2", "KC2"]
@@ -1080,9 +1085,10 @@
     {
      "id": "14b",
      "soort": "plaatsen",
-     "zin": "Zet het deksel met de bodem op het vel, op de merktekens.",
+     "zin": "Zet het deksel met F op het vel, tussen de vouwlijnen.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "actie": ["KA", "KB1", "KC1", "KB2", "KC2"]
@@ -1091,13 +1097,14 @@
     {
      "id": "14c",
      "soort": "vouwen",
-     "zin": "Vouw de lange wand omhoog tegen het deksel en wrijf aan.",
+     "zin": "Vouw de korte wand omhoog tegen het deksel en wrijf aan.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["KA", "KB1", "KC1", "KB2", "KC2"],
-      "geest": ["KA", "KC1"]
+      "geest": ["KC1"]
      }
     },
     {
@@ -1105,23 +1112,25 @@
      "soort": "vouwen",
      "zin": "Vouw de flap om de hoek en wrijf aan.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["KA", "KB1", "KC1", "KB2", "KC2"],
-      "geest": ["KA", "KB1", "KC2"]
+      "geest": ["KB2"]
      }
     },
     {
      "id": "14e",
      "soort": "vouwen",
-     "zin": "Vouw de korte wand omhoog tegen het deksel en wrijf aan.",
+     "zin": "Vouw de lange wand omhoog tegen het deksel en wrijf aan.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["KA", "KB1", "KC1", "KB2", "KC2"],
-      "geest": ["KA", "KB1"]
+      "geest": ["KB2"]
      }
     },
     {
@@ -1129,11 +1138,12 @@
      "soort": "vouwen",
      "zin": "Vouw de omslag naar binnen en wrijf aan.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
      },
      "delen": {
       "rest": ["KA", "KB1", "KC1", "KB2", "KC2"],
-      "geest": ["KA", "KB2", "KC2"]
+      "geest": ["KB1", "KC2"]
      }
     }
    ]
@@ -1144,22 +1154,11 @@
    "soort": "bekleed",
    "fase": 6,
    "kop": "Deksel binnen bekleden (omgedraaid)",
-   "uitleg": "Bekleed de binnenkant, 2 mm kleiner rondom. Lijm dun en strijk van het midden naar de hoeken.",
+   "uitleg": "Bekleed de binnenkant. Het vel is op maat en stopt vóór de rand: snijd er niets af. Lijm dun en strijk van het midden naar de hoeken.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "15a",
-     "soort": "omdraaien",
-     "zin": "Draai het deksel om.",
-     "camera": {
-      "kijk": "boven-voor-rechts"
-     },
-     "delen": {
-      "actie": ["KA", "KB1", "KC1", "KB2", "KC2"]
-     }
-    },
-    {
-     "id": "15b",
      "soort": "lijmen",
      "zin": "Leg vel P12 plat naast het deksel, lijmkant boven, en smeer het in.",
      "camera": {
@@ -1171,7 +1170,7 @@
      }
     },
     {
-     "id": "15c",
+     "id": "15b",
      "soort": "plaatsen",
      "zin": "Vouw vel P12 losjes voor en laat het in de opening zakken.",
      "camera": {
@@ -1183,7 +1182,7 @@
      }
     },
     {
-     "id": "15d",
+     "id": "15c",
      "soort": "aandrukken",
      "zin": "Strijk vel P12 glad op de bodem.",
      "camera": {
@@ -1196,9 +1195,9 @@
      }
     },
     {
-     "id": "15e",
+     "id": "15d",
      "soort": "aandrukken",
-     "zin": "Druk de lange wand van vel P12 aan tegen de wand.",
+     "zin": "Druk de korte wand van vel P12 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts",
       "omgedraaid": true
@@ -1209,7 +1208,7 @@
      }
     },
     {
-     "id": "15f",
+     "id": "15e",
      "soort": "aandrukken",
      "zin": "Druk de flap van vel P12 aan tegen de wand.",
      "camera": {
@@ -1222,9 +1221,9 @@
      }
     },
     {
-     "id": "15g",
+     "id": "15f",
      "soort": "aandrukken",
-     "zin": "Druk de korte wand van vel P12 aan tegen de wand.",
+     "zin": "Druk de lange wand van vel P12 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts",
       "omgedraaid": true
@@ -1235,7 +1234,7 @@
      }
     },
     {
-     "id": "15h",
+     "id": "15g",
      "soort": "omdraaien",
      "zin": "Draai het deksel terug.",
      "camera": {
@@ -1252,24 +1251,25 @@
    "id": "samen.dekselPassen",
    "soort": "samenvoegen",
    "kop": "Deksel passen",
-   "uitleg": "Zet het deksel op de bak. Het moet zonder kracht passen; schuur zo nodig de kraag of de bovenrand.",
+   "uitleg": "Zet het deksel op de toren. Het moet zonder kracht passen; schuur zo nodig de bovenrand.",
    "beelden": [
     {
      "id": "16a",
-     "soort": "schuiven",
-     "zin": "Schuif het deksel in vak 1.",
+     "soort": "plaatsen",
+     "zin": "Zet het deksel op de toren.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "gastheer": ["WA1", "WA2", "WB1", "WB2", "L1A", "L1B1", "L1C1", "L1B2", "L1C2", "L2A", "L2B1", "L2C1", "L2B2", "L2C2", "WB2-WA1.buiten:WB2", "WB2-WA1.buiten:WA1"],
+      "gastheer": ["WA1", "WA2", "WB1", "WB2", "L2B1", "L2C1", "L2B2", "L2C2"],
+      "rest": ["L1A", "L1B1", "L1C1", "L1B2", "L1C2", "L2A", "WB2-WA1.buiten:WB2", "WB2-WA1.buiten:WA1"],
       "actie": ["KA", "KB1", "KC1", "KB2", "KC2"]
      }
     },
     {
      "id": "16b",
      "soort": "schuiven",
-     "zin": "Schuif het deksel helemaal in vak 1.",
+     "zin": "Controleer of het deksel past: het schuift er zonder kracht op en af.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1285,7 +1285,7 @@
    "id": "klaar",
    "soort": "klaar",
    "kop": "Klaar",
-   "uitleg": "Laat alle delen 24 uur drogen onder licht gewicht; sluit de doos pas daarna.",
+   "uitleg": "Laat alles 24 uur drogen onder licht gewicht. Laat de doos zo lang open; sluit haar alleen kort om te passen.",
    "beelden": [
     {
      "id": "17a",
@@ -1313,9 +1313,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "09c38b031e63a3c2",
+  "hash": "fa73685e6c1122d6",
   "stappen": 17,
-  "beelden": 68,
+  "beelden": 67,
   "fouten": []
  }
 }

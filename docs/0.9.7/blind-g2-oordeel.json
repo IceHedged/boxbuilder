@@ -1,0 +1,122 @@
+{
+ "bevindingen": [
+  {
+   "nr": "G2-1",
+   "ernst": "zou goed zijn",
+   "wat": "Hoort bij G-29, maar is een nieuw gezien punt. Beelden: deel 1 beeld-055 (Kubus 8j, \"Draai het deksel terug.\") en deel 2 beeld-068 (Middenklep 9a, \"Draai het deksel om.\"). Oordeel: verschil in handeling en deel. Het label 180° zelf is nu wel goed te lezen.",
+   "bewijs": "Alleen het deksel (T, DV, DZR) of de klep MK heeft de oranje contour. De lezer van 055 haalt het deksel waarschijnlijk van de onderdoos af en legt het op zijn kop. De lezer van 068 draait klep MK om en vraagt of de klep los of vast zit. Het deksel en de klep zitten met linnen aan de doos vast. In de volgende beelden ligt de hele doos omgekeerd: Middenklep 9b (docs/0.9.7/svg/oud-d7/12.svg) heeft bodem A boven, en Kubus 8c heeft V boven op de kubus. De handeling is dus: de hele doos omdraaien. De zin lost het niet op, want ook die noemt alleen \"het deksel\". Bij D7 staat er \"deksel\", terwijl de kop en het beeld klep MK noemen. Er wordt niets verkeerd gebouwd: het volgende beeld toont de goede stand.",
+   "herstel": "Oorzaak: src/boxbuilder/kern/instructie/bekleden/index.ts:450 (Draai om) en src/boxbuilder/kern/instructie/stappen.ts:382-391 (Draai terug) maken het beeld met alleen de blokken van het onderdeel. Daarna voegt metWatVastzit (src/boxbuilder/kern/instructie/geheel.ts, aanroep in stappen.ts na 425) de doos toe als \"rest\". Herstel: krijgt een omdraaibeeld er karton bij dat aan het onderdeel vastzit, dan wordt dat ook actie, zoals kantelGeheel (V903) dat bij kantelen al doet. De boog gaat dan over het geheel. De zin wordt \"Draai de doos om.\" en \"Draai de doos terug.\" (nl en en). Test op d3 en d7: elk kartonblok in dat beeld is actie."
+  },
+  {
+   "nr": "G2-2",
+   "ernst": "zou goed zijn",
+   "wat": "Hoort bij G-13. Beeld: deel 1 beeld-075 (Doosje met kraag 8g, \"Druk de omslag van vel P3, P4 aan tegen de wand.\"). Oordeel: verschil in plaats; G-13 is hier niet hersteld.",
+   "bewijs": "De lezer wrijft de omslag \"tegen de binnenkant van wand D\". Het vel zit binnen (8b tot en met 8e). De omslag gaat over de bovenrand naar buiten, zoals 8l bij wand E van buiten laat zien. In 8g is de achterste wand D doorzichtig. Het al geplakte binnenvel is er niet getekend, dus de strook lijkt binnen te liggen. De zin zegt niet binnen of buiten. In g1 kon een lezer hetzelfde beeld ook niet lezen (blind-g1 beeld-350). Verkeerd bouwen is nauwelijks mogelijk: de omslag kan alleen over de rand.",
+   "herstel": "(a) Voorstel: de zin noemt de kant bij een omslag van de kraag: \"Druk de omslag van vel P3, P4 buiten aan tegen wand D.\" (nl en en, binnen 15 woorden). De plaats is src/boxbuilder/kern/instructie/bekleden/index.ts:2104 (`beeld.binnenWand`) met een eigen sleutel voor type kraag en rol omslag. (b) Of een camera waarin de buitenkant van D te zien is, zoals bij 8l. Test: Kraagdoos 8g en 8l, en de kraag van de Kubus."
+  },
+  {
+   "nr": "G2-3",
+   "ernst": "zou goed zijn",
+   "wat": "Hoort bij G-12. Beeld: deel 1 beeld-019 (Magneetdoos 3a, \"Teken op B2 en K4 inkepingen af: 57 uit het midden, 11 en 10,5 hoog.\"). Oordeel: onduidelijk waar een maat eindigt. De grootte van het vierkant (10,5 × 10,5) is nu wel goed gelezen.",
+   "bewijs": "De lezer weet niet of 11 en 10,5 tot de bovenrand, het midden of de onderrand van het vierkant lopen, en is ook bij 57 niet zeker. In de code lopen alle drie tot het midden (magneet.ts:145-172, opWand en opKlep). De zin zegt dat niet. Wie tot de rand meet, zit een halve inkeping (5,25 mm) verkeerd. Leest hij B2 en K4 verschillend, dan liggen de magneten niet tegenover elkaar. Verder loopt in de loep het vierkant van K4 buiten de cirkel. Het begin van 11 en van de hoogte 10,5 ligt dicht bij elkaar.",
+   "herstel": "Dezelfde oplossing als V923. In src/boxbuilder/kern/instructie/magneet.ts:145-190 korte hartlijnen (streep-punt, bestaand lijntype) door het midden van elke inkeping toevoegen aan `middenlijnen`; de maatlijnen eindigen daarop. In src/i18n/nl.json:2545-2548 en en.json zegt de zin dat de maten tot het midden van de inkeping lopen, binnen 15 woorden. Bijvoorbeeld: \"Teken op B2 en K4 inkepingen af (tot hun hart): 57 opzij, 11 en 10,5 hoog.\" De loep iets ruimer, zodat het vierkant van K4 erin past. Geen getal verandert."
+  },
+  {
+   "nr": "G2-4",
+   "ernst": "zou goed zijn",
+   "wat": "Hoort bij G-11, het deel over MD1 van D2. Beelden: deel 2 beeld-076 (13c, \"Zet MD1 op de romp, 2 mm van de voorrand.\") en deel 1 beeld-017 (13d, \"Druk MD1 aan en meet na: 2 mm.\"). Oordeel: de maat ontbreekt in 13c en is in 13d niet te plaatsen. De andere delen van G-11 (schot, bak, T) zijn goed.",
+   "bewijs": "In 13c staat geen maat; de lezer legt MD1 \"precies langs de rand bij R\". In 13d leest hij 2 mm, maar \"waar de 2 mm precies tussen zit, kan ik in de loep niet goed zien\". In de loep van 20:1 begint de maat op de bovenste van twee evenwijdige lijnen. Vlak eronder ligt de open naad tussen de twee deuren DD. Niets wijst de voorrand van de romp aan. Bij g1 was hetzelfde beeld ook niet te lezen (blind-g1 beeld-201). De voorrand ligt achter in het beeld en heeft geen naam.",
+   "herstel": "V916 (4) verschoof de maat met opzet naar 13d (`inVolgende`: src/boxbuilder/kern/instructie/samenvoegen.ts:877, camera.ts:977). Voorstel: in 13d een camera met de voorrand naar de lezer toe, zodat de punt van MD1 vooraan ligt en de loep niet over de naad achterin kijkt. In zin 13d ook de rand noemen: \"Druk MD1 aan en meet na: 2 mm van de voorrand.\" De droogtijd staat al in het teken. Lukt de camera niet binnen drie pogingen (W10), dan alleen de zin. Getal en plaats blijven gelijk."
+  },
+  {
+   "nr": "G2-5",
+   "ernst": "zou goed zijn",
+   "wat": "Hoort bij G-9. Beeld: deel 1 beeld-077 (Scharnierdoos met laden 10b, \"Zet de dekselbak op K3: 2 mm van de spleet, 3 mm van de buitenrand.\"). Oordeel: de maat 2 is aan de verkeerde rand gelezen. Bij de vier andere kaarten en de romp op K1 is G-9 goed.",
+   "bewijs": "De lezer schrijft \"3 mm van de voorrand en 2 mm van de zijrand\" en weet niet of de 2 tot de zijrand of tot de voeg loopt. In het beeld valt de 2 over wand H, die nog boven zijn plaats hangt. De twee pijlen liggen over de oranje contour en de spleet is daar nauwelijks te zien. In de andere kaarten staat de spleetmaat juist in de loep en de buitenrand los ernaast; dat leest iedereen goed. De zin noemt de goede randen.",
+   "herstel": "src/boxbuilder/kern/instructie/samenvoegen.ts, `aanslagen` (de regel `if (uit.length) uit[0]!.hoofd = true`): bij een plaat van de open kast de maat tot de spleet als hoofdmaat nemen (die komt in de loep). De buitenrand komt dan in het beeld zelf (`buitenLoep`, camera.ts:1131-1136), zoals bij O2, O3a en de Magneetdoos. Zo ziet elke kaart er gelijk uit. Test: O3 10b en O3a 11b hebben dezelfde maat in de loep."
+  },
+  {
+   "nr": "G2-6",
+   "ernst": "melding",
+   "wat": "Hoort bij G-32 en G-39. Beelden: deel 1 beeld-057 (D2 11b, \"Leg MD2 klaar naast het werkstuk: een los deel voor later.\") en nodig-5 (D7 stap 12). Oordeel: \"ik zou het niet weten\"; sluiten met de reden van g1.",
+   "bewijs": "057: het teken \"drogen\" is weg (V939 werkt). De lezer ziet geen teken en raadt \"misschien klaarleggen\", en dat klopt met de zin. De plaat heet in 11b MD2, zoals in de zin. nodig-5: de lijst noemt lijm, gewicht en 24 uur drogen, maar geen delen. Dat is hetzelfde als blind-g1 nodig-12.",
+   "herstel": "Geen. G-39 is gesloten: de kop en de zin noemen de delen, en een lijst van eerder gemaakte delen zou nieuw zijn (W17)."
+  },
+  {
+   "nr": "G2-7",
+   "ernst": "melding",
+   "wat": "Hoort bij G-4. Beelden: deel 1 beeld-047, 063, 081 en 115 (het lipje met de pen op P3, WK en K4). Geteld als goed: de 25 en 24, de plaat en de richting zijn alle vier de keren goed gelezen.",
+   "bewijs": "Alle vier missen de plaats van de lipjes langs de rand (afstand tot de hoek, of de hoogte op WK). Die staat niet in het beeld en niet in de zin. Zij staat wel op dezelfde bladzijde onder \"Let op\": \"Midden van elke sluiting: 46,5 mm van elk eind van de rand\" (O4 39,5, Bakkentoren 35). De tekst is gelezen in docs/0.9.7/svg.",
+   "herstel": "Als het klein blijft: de bestaande maat p van het beeld met de sneden ook in dit beeld zetten, met een hartlijn door het lipje (src/boxbuilder/kern/instructie/overig.ts:606-630). Anders als open punt voor groep L."
+  },
+  {
+   "nr": "G2-8",
+   "ernst": "melding",
+   "wat": "Hoort bij G-11, de hoogte van een bak. Beeld: deel 2 beeld-090 (Bakkentoren 13b, 34 mm boven de tafel). Geteld als goed: de lezer zet bak 2 op 34 mm.",
+   "bewijs": "De lezer twijfelt of 34 de hoogte van bak 1 of de plaats van bak 2 is. In de loep van 4:1 staat de maatlijn op de naad tussen de helften, vlak tegen de rand van bak 1. Bij 127 (beeld-002) en 63 (beeld-030) staat de maat vrij en is zij goed gelezen.",
+   "herstel": "De maat aan het andere eind van de groene baan zetten, weg van bak 1. De maat kan bij het schot al twee plaatsen hebben (`einden`, samenvoegen.ts, wandMaat)."
+  },
+  {
+   "nr": "G2-9",
+   "ernst": "melding",
+   "wat": "Hoort bij G-7. Beelden: deel 2 beeld-008 (O4 9e) en beeld-048 (Chitsu C 4e), de uiteinden van de band vastlijmen. Geteld als goed: handeling, deel en plaats kloppen.",
+   "bewijs": "In 9e heeft één uiteinde groene streepjes en het andere niet; in 4e heeft geen van beide groen. De oranje contour bedekt de lijm. De lezers weten niet of beide uiteinden lijm krijgen en naar welke kant zij plat gaan. De zin zegt \"de uiteinden\".",
+   "herstel": "src/boxbuilder/kern/instructie/overig.ts:453: de lijm bij beide uiteinden gelijk tekenen, of bij geen van beide. Klein; open punt."
+  },
+  {
+   "nr": "G2-10",
+   "ernst": "melding",
+   "wat": "Hoort bij G-24 en O-097-66. Beelden: deel 1 beeld-083 (Pennenbak 4c) en beeld-043 (D6 4c), deel 2 beeld-032 (Bakkentoren 12c). Geteld als goed.",
+   "bewijs": "De handeling is drie keer goed gelezen. Alle drie noemen de flappen onleesbaar: in 083 steken zij door de wanden en rechts steekt een punt buiten de doos; in 043 hangen zij onder de kast door de tafel; in 032 kruisen de randen op de bodem. De vellen boven de opening (beeld-036, 038, 084, 088) zijn alle vier goed gelezen als een bakje.",
+   "herstel": "Geen nieuw punt. Beeld-043 en beeld-083 als bewijs bij de vraag O-097-66 (STOP 3) zetten."
+  },
+  {
+   "nr": "G2-11",
+   "ernst": "melding",
+   "wat": "Kleine verschillen tussen kaarten die geen leesfout gaven. Beelden: deel 2 beeld-092 (O3 4e) en beeld-056 (D7 7a); deel 1 beeld-031 en deel 2 beeld-012 (Chitsu 3b en 3e).",
+   "bewijs": "092: de vier hoekflappen hebben geen zigzagpijl, terwijl dezelfde handeling in de Pennenbak (beeld-016) er op elke flap een heeft; in de code valt een paneel tot 400 mm² af (bekleden/index.ts:1723-1724). 056: de lijm ligt in het beeld over de zichtbare kant van strook P27, en de lezer weet niet of strook of karton lijm krijgt. 031 en 012: de pijl eindigt op P2 of P3 in plaats van op de naad S1 of S2; de lezers kiezen toch de goede naad.",
+   "herstel": "Geen herstel nodig; hooguit noteren in \"Open\", groep L."
+  }
+ ],
+ "bevestigd": [
+  "G-1: goed. De spleet en de buitenrand zijn gelezen bij O3a (001, 051), O2 (027), Magneetdoos (033) en O3 romp (108). Bij O3 10b (077) staan de zin en de plaats van de bak goed, maar de 2 is aan de verkeerde rand gelezen (G2-5).",
+  "G-2: goed (097). De lezer legt de tweede magneet met de stip onder.",
+  "G-3: niet hersteld (keuze van de gebruiker, O-097-51) en niet in de steekproef voor D5. Het Kubus-deel is goed: vel P10 op T (116).",
+  "G-4: goed (047, 063, 081, 115). 25 vast en 24, 24,5 of 25 vrij, op de goede plaat; de plaats langs de rand ontbreekt in het beeld (G2-7).",
+  "G-5: goed (054, 034, 102). Lijm op de bovenranden en in de hoek, niet in de open bak of op de tafel.",
+  "G-6: goed (009, 022, 052). Het lusje gaat van buiten door de snede.",
+  "G-7: goed (004, 020, 035, 042, 087, 094; 008 en 048 met een kleine opmerking, G2-9).",
+  "G-8: goed (025, 039, 050, 064, 089, 098). De maat tot het midden is in elk beeld goed gebruikt; de lezers vragen soms bevestiging, en de zin geeft die.",
+  "G-9: goed bij O2, O3a, Magneetdoos en O3 9b; niet bij O3 10b (077, G2-5).",
+  "G-10: goed (014, 029, 060, 105; ook 028). 10 mm op elke plaat, om de hoek.",
+  "G-11: goed voor het schot (071, 099), de bakken (002, 030, 090) en T (003, 112); niet voor MD1 van D2 (017, 076, G2-4).",
+  "G-12: goed voor het vel 2 mm van de rand (026, 078, 091, 095) en de overlap van 5 en 15 (023, 041, 085); bij de magneten is de grootte goed, maar het eind van de maten 11 en 10,5 niet (019, G2-3).",
+  "G-13: goed (007, 067, 082, 086, 103, 109, 110, 111, 117; ook 040, 053 en 106); niet bij de Kraagdoos 8g (075, G2-2).",
+  "G-14: goed (012, 031, 049, 093).",
+  "G-15: goed (018, 061). Drogen onder gewicht, geen wrijven meer. Het weghalen van de mallen staat alleen in de zin (zoals V917).",
+  "G-16: goed (118). Aandrukken op beide platen BP, niet op MK.",
+  "G-17: goed (006, 010, 011). De kap gaat over de doos.",
+  "G-18: goed (nodig-1 tot en met nodig-4). Binnen en buiten zijn uit elkaar gehouden, en K1–K2–K3 is als één strook gelezen.",
+  "G-19: goed (072). De strook gaat binnen tegen de wanden.",
+  "G-20: goed (013). Het mes is gezien; wat er geknipt wordt, zegt de zin.",
+  "G-21: goed (113). MK en de pijl zijn gezien; wat de pijl vraagt, zegt de zin.",
+  "G-22: goed (066, 073; ook 058 en 116). Het vel gaat van boven op de plaat.",
+  "G-23: goed (021, 024, 074). Geen losse streepjes meer genoemd.",
+  "G-24: deels goed. Het bakje boven de opening is vier keer goed gelezen (036, 038, 084, 088); de flappen bij het gladstrijken blijven onleesbaar (032, 043, 083; O-097-66).",
+  "G-25: goed (070, 079, 101). Een pijl in elke spleet.",
+  "G-26: goed (044). 2,8 van de hoek van de plaat tot de kniplijn.",
+  "G-27: goed (vel-1, vel-2). Straal 25 is gelezen; 115,5 en 114 zijn niet meer met de boog verward.",
+  "G-28: goed (096, 100). 10, 3, 27, 3, 10 met K2, en de lijmbaan op drie randen.",
+  "G-29: het label 180° is goed gelezen (045, 055, 068). Wel een nieuw punt: het deksel lijkt alleen te draaien (G2-1).",
+  "G-32: het teken drogen is weg (057); de lezer weet de handeling zonder zin niet (G2-6, sluiten).",
+  "G-30, G-31 en G-33 tot en met G-39: niet hersteld in stap G. Wat er toch van te zien was: G-31 (dubbele P-codes bij de Chitsu) wordt weer verwarrend genoemd, zonder verkeerde handeling; G-39 komt terug in nodig-5."
+ ],
+ "nietNagekeken": [
+  "Alle 125 antwoorden zijn naast hun zin gelegd. Ongeveer 60 beelden zijn zelf bekeken, de rest alleen op antwoord en zin.",
+  "G-3 (los deksel op het vel, D5 14b tot en met 14e) zit niet in g2, omdat het punt openstaat als vraag.",
+  "De beoordeelde kolommen Nodig en de vellen (vel-1, vel-2) zijn niet nagerekend tegen de stuklijst; alleen nodig-3 en nodig-5 zijn als beeld bekeken.",
+  "Er zijn geen tests en geen matrix gedraaid en er is niets gewijzigd. De herstelvoorstellen zijn niet geprobeerd. De oorzaken komen uit het lezen van de code; de maat tot het midden bij de magneten staat zo in magneet.ts.",
+  "De teksten onder \"Let op\" en de volgorde van de beelden zijn gelezen in docs/0.9.7/svg. Die map is van vóór stap G; van de nieuwe export zijn alleen de losse beelden bekeken."
+ ],
+ "samenvatting": "Gelezen: 125 bestanden (deel 1: 63, deel 2: 62). Goed: 116 (56 + 60). Verschil: 9 (7 + 2). Samen 116 + 9 = 125.\n\nDe 9 verschillen:\n- Verschil in handeling of deel: 2 (055, 068; G2-1)\n- Verschil in plaats: 1 (075; G2-2)\n- Maat ontbreekt, is niet te plaatsen of aan de verkeerde rand gelezen: 4 (019 G2-3; 017 en 076 G2-4; 077 G2-5)\n- Weet het niet: 2 (057, nodig-5; G2-6, sluiten met reden)\n\nGeen enkel verschil heeft ernst \"moet\": geen beeld leidt aantoonbaar tot een verkeerd gebouwde doos en geen herstel maakte een beeld slechter. De vier punten van g1 met misbouw die hersteld zijn (G-1, G-2, G-4, G-5) lezen nu goed; G-3 staat nog open als vraag.\n\nVijf punten zijn de moeite van herstel waard (G2-1 tot en met G2-5). G2-1 is nieuw: bij \"Draai het deksel om/terug\" van de Kubus en de Middenklep moet de hele doos om, maar de contour en de zin noemen alleen het deksel. G2-2 tot en met G2-5 zijn resten van G-13, G-12, G-11 en G-9, elk in één kaart. G2-7 tot en met G2-11 zijn meldingen bij beelden die als goed zijn geteld."
+}

@@ -532,7 +532,7 @@ describe("ZN1, ZN2: de weigeringen, elk met een code, een reden en een remedie (
     expect(isW(pasToe(laag, { soort: "zwenk", splitpen: 5 }, ""))).toBe(false);
     expect(nee(laag, { soort: "zwenk", hb: 20 }, "").waarden).toMatchObject({ deel: "bak" });
     heeft("zwenkHoogte");
-    expect([nl["weiger.zwenkHoogte.reden"], nl["weiger.zwenkHoogte.remedie"]]).toEqual(["De draaipunten passen niet in de wand.", "Maak de bak of de doos hoger."]);
+    expect([nl["weiger.zwenkHoogte.reden"], nl["weiger.zwenkHoogte.remedie"]]).toEqual(["De draaipunten passen niet in de wand: die moet ten minste {min} mm hoog zijn.", "Maak de bak of de doos hoger."]);
     for (const t of teksten) for (const deel of ["Bak", "Doos"]) expect(t[`melding.zwenk-zwenkHoogte${deel}`]).toBeTruthy();
   });
 

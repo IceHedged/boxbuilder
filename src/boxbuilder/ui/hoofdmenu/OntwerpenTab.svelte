@@ -1,6 +1,7 @@
 <script lang="ts">
   // Bouwplan 0.8.4, HM3: de eigen ontwerpen. Kaart: miniatuur met het eigen papier (zelfde kaartrenderer, TK7), naam,
-  // één regel "template · buitenmaat · bewerkt".
+  // één regel "template · buitenmaat · bewerkt". O-097-42 (V901): bij een modulaire doos staat haar basis erbij
+  // ("Modulaire doos · Toren"); alleen in deze lijst
   import type { Sleutel } from "../../../i18n";
   import { taal, t } from "../../../i18n/taal.svelte";
   import { vul } from "../../../i18n";
@@ -23,7 +24,8 @@
       if (!o) return [];
       const m = berekenTemplate(o).buitenmaat;
       const datum = new Date(r.bewerkt).toLocaleDateString(taal.huidig, { day: "numeric", month: "short" });
-      const sub = `${t(kaartNaam(o) as Sleutel)} · ${g(m.lengte)} × ${g(m.breedte)} × ${g(m.hoogte)} · ${vul(t("hoofdmenu.bewerkt"), { datum })}`;
+      const basis = o.modulair ? ` · ${t(`box.cel.basis.${o.modulair.basis}`)}` : "";
+      const sub = `${t(kaartNaam(o) as Sleutel)}${basis} · ${g(m.lengte)} × ${g(m.breedte)} × ${g(m.hoogte)} · ${vul(t("hoofdmenu.bewerkt"), { datum })}`;
       // TK7: het model pas bij het tekenen van de kaart (lui), één keer
       let mo: ReturnType<typeof modelVanOntwerp> | null = null;
       const lui = () => (mo ??= modelVanOntwerp(o));

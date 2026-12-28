@@ -2,7 +2,7 @@
 // open; elke zijkant heeft één halve wand (achter de lade van de buurman). Kwadrant 1 (+x, +z) opent naar
 // voren; elk volgend kwadrant is 90° gedraaid (2: links, 3: achter, 4: rechts).
 import { plaat, type Plaat } from "../bouwstenen/karton";
-import { bouwLade, type Lade } from "../bouwstenen/lade";
+import { bouwLade, lusjeEindBoven, type Lade } from "../bouwstenen/lade";
 import { waarde, type Ontwerp, standaardInstellingen } from "../ontwerp";
 import { blokTussen, type Blok3D, type Ladebeweging, type Vec3 } from "../ruimte";
 import { afgeleidOf, dikten, ladeDelen, voegSamen } from "./gemeen";
@@ -47,10 +47,13 @@ function bereken(o: Ontwerp): TemplateResultaat {
   const vak = (S - 3 * t) / 2;
   // H18.4: lade met B = vak, H = H − 2t, D = vak + t, tf = 0, r = 0 (geen wand aan de open kant)
   const lade = bouwLade({ B: vak, H: h, D: vak + t, t, p, sl, tf: 0, r: 0 });
+  // M6, V994: de halve inkepingen (t + 0,3 breed, h / 2 diep) in het midden: KS1 van boven, KS2 van onder
+  const ks = plaat("KS", S, h, "in", 2);
+  const sleuf = { x: (ks.lengte - t - 0.3) / 2, l: t + 0.3, b: ks.breedte / 2 };
   const delen: Plaat[] = [
     plaat("A", S, S, "overig", 1),
     plaat("T", S, S, "overig", 1),
-    plaat("KS", S, h, "in", 2),
+    { ...ks, sleuven: { KS1: [{ ...sleuf, y: ks.breedte / 2 }], KS2: [{ ...sleuf, y: 0 }] } },
     plaat("HW", X - t / 2, h, "overig", 4),
     ...[1, 2, 3, 4].flatMap(() => ladeDelen(lade)),
   ];
@@ -75,8 +78,13 @@ function bereken(o: Ontwerp): TemplateResultaat {
   // H18.4: koker stuk per stuk (bodem, top, halve wanden met omslag 10 om de open kopse kanten, K8); lades (K14)
   const om = o.instellingen.o ?? standaardInstellingen.o;
   const ladeIds = [1, 2, 3, 4].map((n) => ({ front: `LV${n}b`, voorwand: `LV${n}b`, achter: `LV${n}a`, zij: [`LZ${n}a`, `LZ${n}b`] as [string, string], bodem: `LB${n}` }));
+  // V993 (O-097-83): aan elke zijkant wisselt de omslag van bodem en top op S/2 + t/2 van de hoek waar HW begint (HW en de kop van KS):
+  // daar een knip; tegen HW blijft de omslag buiten, in de opening gaat hij naar binnen. De punten van buiten gezien (de bodem van
+  // onder: x naar rechts, z omhoog); de top is het spiegelbeeld (HL8a)
+  const over = X + t / 2;
+  const knippen: [number, number][] = [[over, S], [S, S - over], [S - over, 0], [0, over]];
   const bekleding: Bekledingsvlak[] = [
-    polyVlak("koker.buiten", "buiten", [{ ...rechthoekDeel("bodem en top", S, S, [om, om, om, om], 2), doel: [["A"], ["T"]] }, { ...rechthoekDeel("halve wand", X - t / 2, h, [0, 10, 0, 10], 4), doel: [["HW1"], ["HW2"], ["HW3"], ["HW4"]] }], buiten("A", "T", "HW1", "HW2", "HW3", "HW4"), "kokerBekleden"),
+    polyVlak("koker.buiten", "buiten", [{ ...rechthoekDeel("bodem en top", S, S, [om, om, om, om], 2), knippen, doel: [["A"], ["T"]] }, { ...rechthoekDeel("halve wand", X - t / 2, h, [0, 10, 0, 10], 4), doel: [["HW1"], ["HW2"], ["HW3"], ["HW4"]] }], buiten("A", "T", "HW1", "HW2", "HW3", "HW4"), "kokerBekleden"),
     // F7b, 6.7, GV7 (plan 0.6.1): koker.binnen: elk vak is een doosje dat aan één kant open is (achter een helft van
     // het kruisschot, opzij de andere helft en de halve wand, onder A, boven T): per vak één binnen-kruis (AF6)
     vlak(
@@ -94,7 +102,8 @@ function bereken(o: Ontwerp): TemplateResultaat {
       "kokerBekleden",
       { randen: { boven: "verborgen", onder: "bodem" }, zichtbaar: "open", extra: { lades: [1, 2, 3, 4].map(() => ({ lengte: vak, diepte: h, hoogte: vak + t })) } },
     ),
-    ...ladeVlakken([lade, lade, lade, lade], ladeIds, t, 0),
+    // BV3, O-096-50 (V679): het lusje onder het binnenvel
+    ...ladeVlakken([lade, lade, lade, lade], ladeIds, t, 0, [lade, lade, lade, lade].map((l) => lusjeEindBoven(l, t))),
   ];
   return {
     template: "d6",

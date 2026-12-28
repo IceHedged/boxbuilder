@@ -8,7 +8,7 @@ import { uitslagenPerVlak } from "../src/boxbuilder/kern/bekleding/uitslagen";
 import { handleidingBlokken, handleidingStappen, handleidingVlakken } from "../src/boxbuilder/kern/handleiding";
 import { alleBeelden, bc31 } from "../src/boxbuilder/kern/instructie/controle";
 import type { Beeldmodel } from "../src/boxbuilder/kern/instructie/handeling";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { invarianten } from "../src/boxbuilder/kern/invarianten";
 import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
 import { legeRuimte } from "../src/boxbuilder/kern/modulair/boom";

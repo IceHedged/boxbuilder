@@ -5,7 +5,7 @@
 import type { Blok3D, Vec3 } from "../ruimte";
 import type { LinnenScharnier } from "../scharnieren";
 import type { Beeld, BeeldMaat } from "./handeling";
-import { contactVlakken, dot, eenheid, maal, middenVan, min, plus, verplaats, voorPunt } from "./geometrie";
+import { contactVlakken, dot, eenheid, lengte, maal, middenVan, min, plus, verplaats, voorPunt } from "./geometrie";
 import { hoekenVan, omhulling } from "../ruimte";
 import { vlakkenVan } from "../zicht";
 import { Beelden, delenVan, g, zin, type ReceptContext } from "./recept";
@@ -91,7 +91,7 @@ export function scharnierBeelden(c: ReceptContext, blokken: Blok3D[], scharniere
     const groep = vel ? scharnieren.map((x) => perId.get(x)).filter((x): x is NonNullable<typeof x> => !!x && x.stroken[0].vel === vel) : [s];
     for (const x of groep) gedaan.add(x.id);
     if (s.evenwijdig) {
-      evenwijdigeStrook(s, blokken, strookIds, gelegd, uit, metLinnen, (id) => plaatCode(c.r, blokken, id));
+      evenwijdigeStrook(s, blokken, strookIds, gelegd, uit, metLinnen, (id) => plaatCode(c.r, blokken, id), opElkePlaat(c.t, !!c.r.modulair?.ladetoren));
       continue;
     }
     if (groep.length > 1) {
@@ -217,6 +217,8 @@ function doorlopendeStrook(groep: LinnenScharnier[], blokken: Blok3D[], strookId
     symbolen: [{ soort: "lijm" }],
     maten,
   });
+  // HS6, V928 (0.9.7, stap G, blinde lezer G-28): de middelste plaat ligt onder de strook; de zin noemt haar, dus haar code staat ernaast
+  b.codeNaast = platenIds.slice(1, -1).map(naamVan);
   b.lijm = contactVlakken(helften, [...platen, ...rest.filter((x) => strookIds.has(x.id))], true).map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
   b.beweging = { actie: ids, richting: maal(nA, -1), afstand: til, begin: middenVan(boven), eind: middenVan(helften) };
   const vp = voorPunt(boven, maal(nA, -1));
@@ -232,11 +234,20 @@ function doorlopendeStrook(groep: LinnenScharnier[], blokken: Blok3D[], strookId
 }
 
 /**
+ * V1002 (0.9.7, STOP 3, antwoord 13; O-097-84; BB15, BB16): de binnenstrook is 20 breed. Ligt de klep, deur of romp open, dan gaat zij ook
+ * over de rand van een plaat (t; bij de ladetoren ook over de speling c + 2p = 1,4). Op elke plaat blijft (20 − t) / 2 over: 9 bij karton van
+ * 2, bij de ladetoren 8,3. De zin zegt "8 tot 9 mm"; het getal in het beeld is die maat, op hele millimeters.
+ */
+export function opElkePlaat(t: number, ladetoren = false): number {
+  return Math.min(9, Math.max(8, Math.round((20 - t - (ladetoren ? 1.4 : 0)) / 2)));
+}
+
+/**
  * BB15: een strook tussen twee evenwijdige platen (D4). Binnen: 10 mm op de zijkant van de bak en 10 mm op de
  * binnenkant van de deksel (de deksel open); buiten: 10 mm op de buitenkant van de deksel, onder de dikte door, en
  * 10 mm op de onderkant van de bak (de deksel dicht). b. lijm, de strook erboven, maten 10 · 10 · c. aandrukken.
  */
-function evenwijdigeStrook(s: LinnenScharnier, blokken: Blok3D[], strookIds: Set<string>, gelegd: Set<string>, uit: Beelden, metLinnen: <T extends { blok: Blok3D }>(x: T) => T, naamVan: (id: string) => string): void {
+function evenwijdigeStrook(s: LinnenScharnier, blokken: Blok3D[], strookIds: Set<string>, gelegd: Set<string>, uit: Beelden, metLinnen: <T extends { blok: Blok3D }>(x: T) => T, naamVan: (id: string) => string, smal: number): void {
   const [ida, idb] = s.stroken.map((b) => b.id) as [string, string];
   const A = blokken.find((b) => b.id === ida);
   const B = blokken.find((b) => b.id === idb);
@@ -257,42 +268,60 @@ function evenwijdigeStrook(s: LinnenScharnier, blokken: Blok3D[], strookIds: Set
   const boven = verplaats([A, B], maal(naarBuiten, til));
   const naam = `${naamVan(s.platen[0])}–${naamVan(s.platen[1])}`;
   const S = 10;
+  const grootte = (p: Vec3[]) => lengte(min(p[1]!, p[0]!)) * lengte(min(p[2]!, p[1]!));
+  const contact = contactVlakken([A, B], rest, true);
+  /** Het lijmvlak van een helft op haar plaat: de normaal van die plaat (naar de strook toe). */
+  const vlakBij = (h: Blok3D): Vec3 | undefined => [...contact].filter((k) => k.actie.blok === h.id).sort((x, y) => y.oppervlak - x.oppervlak)[0]?.gastheer.normaal;
+  const [nVoor, nAchter] = [vlakBij(A), vlakBij(B)];
+  // KH3, D-3, V927 (0.9.7, stap G, blinde lezer G-10): de camera kijkt in de hoek (of tegen de rand) tussen de twee platen, zodat beide
+  // lijmvlakken te zien zijn; alleen tegen de eerste plaat aan lag de tweede achter de doos. De onderkant is van boven nooit te zien
+  const kijk = eenheid(plus(nVoor ?? naarBuiten, nAchter ?? [0, 0, 0]));
+  const teZien = (n: Vec3 | undefined): boolean => !n || n[1] > -0.5;
   const maten: BeeldMaat[] = [];
-  // (een helft die met een open deur is meegedraaid, krijgt geen maat: zijn omhulling is schuin)
-  for (const h of [A, B].filter((x) => !x.vorm)) {
-    const m = [0, 1, 2].map((i) => h.max[i]! - h.min[i]!);
-    const ln = m.map((v, i) => ({ v, i })).filter((x) => x.v > 0.5).sort((x, y) => x.v - y.v)[0]!;
-    const van = [...middenVan([h])] as Vec3;
-    const naar = [...van] as Vec3;
-    van[ln.i] = h.min[ln.i]!;
-    naar[ln.i] = h.max[ln.i]!;
+  for (const [h, n] of [[A, nVoor], [B, nAchter]] as const) {
+    // V927: alleen een maat op een helft die in dit beeld te zien is; de zin noemt de andere ("op elke plaat")
+    if (!teZien(n)) continue;
+    // (ook een helft die met een open deur is meegedraaid: gemeten op haar eigen vlak, van rand tot rand)
+    const f = vlakkenVan(h).map((v) => v.punten).filter((p) => p.length === 4).sort((x, y) => grootte(y) - grootte(x))[0];
+    if (!f) continue;
+    const zij = [0, 1, 2, 3].map((i) => ({ i, l: lengte(min(f[i]!, f[(i + 1) % 4]!)) })).sort((x, y) => x.l - y.l);
+    const kort = zij[0]!.i;
+    const half = (i: number): Vec3 => maal(plus(f[i % 4]!, f[(i + 1) % 4]!), 0.5);
+    let [van, naar] = [half(kort + 3), half(kort + 1)];
     // de buitenstrook onder de bak: alleen het deel onder de bak (zonder de dikte van de deksel)
-    if (h === B && plaat.max[ln.i]! - plaat.min[ln.i]! < 5) {
-      if (plaat.max[ln.i]! > van[ln.i]! && plaat.max[ln.i]! < naar[ln.i]!) van[ln.i] = plaat.max[ln.i]!;
-      else if (plaat.min[ln.i]! < naar[ln.i]! && plaat.min[ln.i]! > van[ln.i]!) naar[ln.i] = plaat.min[ln.i]!;
-      ln.v = naar[ln.i]! - van[ln.i]!;
+    // (V764, 0.9.7: niet bij de binnenstrook: beide helften liggen 10 op hun plaat, zoals de zin zegt; de maat toonde 8)
+    const as = ([0, 1, 2] as const).find((i) => Math.abs(naar[i] - van[i]) > 0.5);
+    if (h === B && s.zijde === "buiten" && as !== undefined && !h.vorm && plaat.max[as] - plaat.min[as] < 5) {
+      if (van[as] > naar[as]) [van, naar] = [naar, van];
+      if (plaat.max[as] > van[as] && plaat.max[as] < naar[as]) van[as] = plaat.max[as];
+      else if (plaat.min[as] < naar[as] && plaat.min[as] > van[as]) naar[as] = plaat.min[as];
     }
-    const opz: Vec3 = [0, 0, 0];
-    opz[[0, 1, 2].find((i) => i !== ln.i && m[i]! > 5)!] = 1;
-    maten.push({ van, naar, waarde: Math.round(ln.v * 10) / 10, naam: "strook", ...(h === A ? { hoofd: true } : {}), opzij: opz });
+    maten.push({ van, naar, waarde: Math.round(lengte(min(van, naar)) * 10) / 10, ...(s.zijde === "binnen" ? { getoond: smal } : {}), naam: "strook", ...(maten.length ? {} : { hoofd: true }), opzij: eenheid(min(f[(kort + 2) % 4]!, f[(kort + 1) % 4]!)) });
   }
   const b = uit.voeg({
     soort: "lijmen",
     // de plaat waar de tweede helft op ligt (binnen: de wand van de bak; buiten: de bodem of de achterwand)
-    zin: zin(s.zijde === "binnen" ? "beeld.strookBinnenEvenwijdig" : "beeld.strookBuitenEvenwijdig", { code: naam, a: naamVan(s.platen[0]), b: naamVan(opPlaat(B, rest, s.platen[0]) ?? s.platen[1]), maat: S }),
+    // L11-3 (0.9.7, stap G; V945): ligt de tweede helft onder de doos (D4), dan ligt zij deels op de bodem en deels op de rand van een wand
+    // ernaast (8 + 2): de zin noemt "onder de doos", niet één plaat
+    zin: zin(s.zijde === "binnen" ? "beeld.strookBinnenSmal" : teZien(nAchter) ? "beeld.strookBuitenEvenwijdig" : "beeld.strookBuitenOnder", { code: naam, a: naamVan(s.platen[0]), b: naamVan(opPlaat(B, rest, s.platen[0]) ?? s.platen[1]), maat: S }),
     noemt: [s.platen[0], s.platen[1], "rol.strook"],
     delen: [...delenVan(rest, (x) => (x.id === s.platen[0] || x.id === s.platen[1] ? "gastheer" : "rest")), ...delenVan(boven, () => "actie")].map(metLinnen),
     symbolen: [{ soort: "lijm" }],
     maten,
   });
-  b.lijm = contactVlakken([A, B], rest, true).map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
+  b.lijm = contact.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: k.actie.punten }));
   b.beweging = { actie: [ida, idb], richting: maal(naarBuiten, -1), afstand: til, begin: middenVan(boven), eind: middenVan([A, B]) };
   const vp = voorPunt(boven, maal(naarBuiten, -1));
   b.pijlen.push({ soort: "recht", van: vp, naar: plus(vp, maal(naarBuiten, -1)), vast: "begin" });
+  // V768 (0.9.7, stap C2; KH3, D-3): de camera kijkt tegen de kant aan waar de buitenstrook op komt (D2: de linker strook lag
+  // achter de doos; alleen haar bovenrand was te zien en de loep toonde een lege plaat)
+  // V927 (G-10): bij beide zijden, tegen beide platen aan
+  b.kijkOp = kijk;
   gelegd.add(ida);
   gelegd.add(idb);
   const nu = blokken.filter((x) => !strookIds.has(x.id) || gelegd.has(x.id));
   const cc = uit.voeg({ soort: "aandrukken", zin: zin(s.zijde === "binnen" ? "beeld.strookAanBinnen" : "beeld.strookAanBuiten", { code: naam }), noemt: [naamVan(s.platen[0]), "rol.strook"], delen: delenVan(nu, (x) => (x.id === ida || x.id === idb ? "actie" : "rest")).map(metLinnen), symbolen: [{ soort: "aandrukken" }] });
+  cc.kijkOp = kijk;
   const langs = langsVan(A);
   const l4 = breedteLangs(A, langs) * 0.2;
   const m0 = plus(middenVan([A]), maal(naarBuiten, 2));

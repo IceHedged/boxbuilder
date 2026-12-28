@@ -2,7 +2,7 @@
   // Berekende kartondelen en buitenmaten (H1, H4, H9.2). "Meet na" volgens H5 en A10.
   import { getal, vul, type Sleutel } from "../../i18n";
   import { taal, t } from "../../i18n/taal.svelte";
-  import type { Blok, Maten, Rechthoek } from "../kern/maten";
+  import type { Blok, Maten } from "../kern/maten";
   import type { UitslagMelding } from "../kern/uitslag";
   import type { Stuklijst as StuklijstData } from "../kern/stuklijst";
   import Stuklijst from "./Stuklijst.svelte";
@@ -23,7 +23,6 @@
   }
 
   const g = (w: number) => getal(taal.huidig, w);
-  const r = (m: Rechthoek) => `${g(m.lengte)} × ${g(m.breedte)}`;
   const b = (m: Blok) => `${g(m.lengte)} × ${g(m.breedte)} × ${g(m.hoogte)}`;
 </script>
 
@@ -34,19 +33,7 @@
   {#each stuklijst.meldingen as m, i (i)}
     <p class="melding" role="status">⚠ {vul(t(`melding.${m.code}` as Sleutel), Object.fromEntries(Object.entries(m.waarden ?? {}).map(([k, v]) => [k, String(v)])))}</p>
   {/each}
-  <table>
-    <tbody>
-      {#if maten.binnenbodem.plaat}
-        <tr>
-          <th></th>
-          <td>{t("deel.binnenbodem")}</td>
-          <td class="getal">1×</td>
-          <td class="getal">{r(maten.binnenbodem.plaat)}</td>
-          <td></td>
-        </tr>
-      {/if}
-    </tbody>
-  </table>
+  <!-- O-097-2 (0.9.7; V657, V690), H4: de kartonnen binnenbodem staat als regel in de stuklijst hierboven (was een eigen rij hier) -->
   <Papierlijst resultaten={papier} />
   <dl>
     <dt>{t("resultaat.buitenmaatBak")}</dt>
@@ -71,24 +58,6 @@
     letter-spacing: 0.04em;
     color: var(--inkt-55);
     margin: 0 0 0.4rem;
-  }
-  table {
-    border-collapse: collapse;
-    font-size: 0.82rem;
-    width: 100%;
-  }
-  th {
-    text-align: left;
-    width: 1.4rem;
-  }
-  td,
-  th {
-    padding: 0.15rem 0.3rem 0.15rem 0;
-  }
-  .getal {
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
   }
   dl {
     display: grid;

@@ -1,11 +1,13 @@
 // Plan 0.2, hoofdstuk 9 (T11): handleiding per template.
+import { breedteMm } from "../src/gedeeld/lettertype/maten";
 import { describe, expect, it } from "vitest";
 import type { TemplateId } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
-import { maakHandleidingVan as maakTemplateHandleiding } from "../src/boxbuilder/pdf/handleiding";
+import { maakHandleidingVan as maakTemplateHandleiding } from "./helpers/eens";
 
-const TEMPLATES: TemplateId[] = ["o1", "o2", "o3", "o4", "o5", "chitsu"];
+// W1 (0.9.7, V906): o1 hier als snelle test; de andere vijf in h9-handleiding-template-w1.zwaar.test.ts
+const TEMPLATES: TemplateId[] = ["o1"];
 
 /** Geschatte tekstkaders (zoals in de test van de handleiding van de kraagdoos). */
 function tekstKaders(svg: string, pagina: { b: number; h: number }) {
@@ -27,7 +29,9 @@ function tekstKaders(svg: string, pagina: { b: number; h: number }) {
       uit.push({ tekst: inhoud, x0: e!, x1: e!, y0: f2!, y1: f2! });
       continue;
     }
-    const breed = [...inhoud].length * f * (attr.includes('font-weight="bold"') ? 0.62 : 0.58);
+    // V760 (0.9.7, stap C2): de echte breedte in de letter van de PDF (was: het aantal tekens x 0,58; de regel "Proef: controleer
+    // of het past, …" op de pagina "Zo lees je de tekeningen" kwam zo op 303,6 uit, en eindigt in werkelijkheid op 283,2)
+    const breed = breedteMm(inhoud, attr.includes('font-weight="bold"') ? "Libron-Bold" : "Libron", (f * 72) / 25.4);
     const anker = /text-anchor="(\w+)"/.exec(attr)?.[1] ?? "start";
     const x0 = anker === "middle" ? x - breed / 2 : anker === "end" ? x - breed : x;
     uit.push({ tekst: inhoud, x0, x1: x0 + breed, y0: y - f, y1: y + 0.25 * f });
@@ -98,7 +102,8 @@ describe("T11: handleiding per template", () => {
 
   it("vakdiagram met maten op de pagina 'schotten plaatsen'", () => {
     const o = nieuwOntwerpVan("o1", "nl");
-    const h = maakTemplateHandleiding(o, berekenTemplate(o), "nl");
+    // RS3 (0.9.7, stap F): dezelfde handleiding als bij "o1, nl" hierboven (helpers/eens.ts rekent haar één keer)
+    const h = maakTemplateHandleiding(o, berekenTemplate(o), "nl", { aftekening: true, print: true });
     const p = h.paginas.find((x) => x.titel.includes("Schotten in de bak plaatsen"))!;
     expect(p.svg).toContain("73 × 73,5");
   });

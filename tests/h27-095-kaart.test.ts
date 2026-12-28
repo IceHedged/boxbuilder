@@ -23,7 +23,7 @@ describe("MT55 (0.9.5): de kaart Ladekastje met frontplaten", () => {
   it("in het hoofdmenu, groep Modulair, met een naam in nl en en", () => {
     expect(KAARTEN.filter((k) => k.preset === "ladekastje")).toEqual([{ template: "modulair", preset: "ladekastje", naam: "preset.ladekastje" }]);
     expect(vertaal("nl", "preset.ladekastje")).toBe("Ladekastje met frontplaten");
-    expect(vertaal("en", "preset.ladekastje")).toBe("Small chest of drawers with drawer fronts");
+    expect(vertaal("en", "preset.ladekastje")).toBe("Small chest of drawers with front panels");
     expect(o.naam).toBe("Ladekastje met frontplaten");
     expect([o.parameters.Li!.waarde, o.parameters.Wi!.waarde, o.parameters.Hi!.waarde]).toEqual([210, 150, 100]);
   });

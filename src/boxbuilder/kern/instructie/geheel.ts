@@ -4,7 +4,7 @@
 import { vouwenMet } from "./vouw";
 import type { HStap } from "../handleiding";
 import { platteKast, type Onderdeel } from "../onderdelen";
-import { EENHEID, hoekenVan, matMaal, matPunt, matRichting, omhulling, transformeer, type Blok3D, type Mat, type Vec3 } from "../ruimte";
+import { draaiMat, EENHEID, hoekenVan, matMaal, matPunt, matRichting, omhulling, schuifMat, transformeer, type Blok3D, type Mat, type Vec3 } from "../ruimte";
 import { openOpTafel, standVan } from "../stand";
 import type { TemplateResultaat } from "../templates";
 import { contactVlakken } from "./geometrie";
@@ -104,12 +104,53 @@ export function draaiBeeld(b: Beeld, Q: Mat, ids: ReadonlySet<string>): Beeld {
   };
 }
 
+/** V816: de ruimte tussen een klep en haar losse scharniersteun op de tafel: de omslag van 15 aan elke plaat raakt niets. */
+const KLEP_LOS = 35;
+
+/**
+ * O-096-70 (0.9.7, stap C2; BC31, N57, KP4, KP6; V816): een smalle klep stond in haar stappen op de rand van haar
+ * scharniersteun (minder dan 100 mm²): zo blijft zij niet staan. Dan liggen beide platen plat op de tafel, de buitenkanten
+ * boven: de steun een kwartslag naar buiten geklapt. Vóór het binnenlinnen zijn het twee losse platen (`los`), daarna zit de
+ * steun aan de klep, met de spleet ertussen. `opSteun`: de handeling gaat over de steun: het papier, de pijlen en de maten
+ * draaien mee, en de kant waar haar vel op komt (in het beeld `opSteun` ligt het vel plat tegen de steun) ligt boven. Een beeld waarin de klep omgedraaid ligt (de steun erbovenop), of met een brede steun, blijft hetzelfde (G22).
+ */
+export function klepUitgeklapt(b: Beeld, klep: string, steun: string, los: boolean, opSteun?: Beeld): Beeld {
+  const van = (id: string) => b.delen.find((d) => d.blok.id === id);
+  const [kl, ks] = [van(klep), van(steun)];
+  if (!kl || !ks) return b;
+  const [K, S] = [omhulling([kl.vol ?? kl.blok]), omhulling([ks.vol ?? ks.blok])];
+  if ((S.max[0] - S.min[0]) * (S.max[2] - S.min[2]) >= 100 || S.max[1] > K.min[1] + 1) return b;
+  // de dunne as van de steun, en de kant van de klep waar zij hangt
+  const d = S.max[0] - S.min[0] < S.max[2] - S.min[2] ? 0 : 2;
+  const kant = S.min[d] + S.max[d] >= K.min[d] + K.max[d] ? 1 : -1;
+  const as: Vec3 = d === 0 ? [0, 0, 1] : [1, 0, 0];
+  const hoek = [Math.PI / 2, -Math.PI / 2].find((h) => matRichting(draaiMat([0, 0, 0], as, h), [0, -1, 0])[d]! * kant > 0.5)!;
+  // het vel ligt tegen de kant van de steun naar de klep: dan ligt die kant boven (een halve slag verder)
+  const vel = (opSteun?.papier ?? []).filter((p) => p.actie).flatMap((p) => p.punten.map((q) => q[d]!));
+  const binnen = vel.length > 0 && (vel.reduce((s, x) => s + x, 0) / vel.length - (S.min[d] + S.max[d]) / 2) * kant < 0;
+  const D = binnen ? matMaal(draaiMat([0, 0, 0], [0, 1, 0], Math.PI), draaiMat([0, 0, 0], as, -hoek)) : draaiMat([0, 0, 0], as, hoek);
+  const na = omhulling([transformeer(ks.vol ?? ks.blok, D)]);
+  const ruimte = los ? KLEP_LOS : K.min[1] - S.max[1];
+  const schuif: Vec3 = [0, K.max[1] - na.max[1], 0];
+  schuif[d] = kant > 0 ? K.max[d] + ruimte - na.min[d] : K.min[d] - ruimte - na.max[d];
+  const Q = matMaal(schuifMat(schuif), D);
+  // (het vel dat plat op de tafel wordt ingesmeerd, ligt al goed)
+  const uit = opSteun && b.soort !== "lijmen" ? draaiBeeld(b, Q, new Set([steun])) : { ...b, delen: draaiBeeld(b, Q, new Set([steun])).delen };
+  // (de draaipijl van "Draai de klep om" gaat om de twee platen samen)
+  if (b.soort === "omdraaien") {
+    const h = omhulling(uit.delen.map((x) => x.blok));
+    const m = (h.min[1] + h.max[1]) / 2;
+    uit.pijlen = uit.pijlen.map((p) => (p.soort === "draai" ? { ...p, van: [h.min[0], m, h.max[2] + 5], naar: [h.max[0], m, h.max[2] + 5] } : p));
+  }
+  return uit;
+}
+
 /**
  * BR4, N57 d: een plat vel met lijm ("Leg vel P9 plat, lijmkant boven") ligt op de tafel: op de hoogte van het laagste
  * karton in het beeld, en naast het werkstuk (10 mm ruimte). Het vel zweeft niet op de hoogte waar het later op het
  * onderdeel komt.
  */
-export function velOpTafel(beelden: Beeld[]): Beeld[] {
+export function velOpTafel(beelden: Beeld[], naast: ReadonlySet<Beeld> = new Set()): Beeld[] {
   return beelden.map((b) => {
     const vel = b.papier.filter((p) => p.actie && p.lijm && !p.geest);
     if (b.soort !== "lijmen" || b.fout || vel.length === 0) return b;
@@ -121,7 +162,8 @@ export function velOpTafel(beelden: Beeld[]): Beeld[] {
     const tafel = Math.min(...karton.flatMap((z) => vlakkenVan(z).flatMap((v) => v.punten.map((q) => q[1]))));
     const dy = tafel - Math.min(...ys);
     // (tot 6 mm blijft het vel liggen: het ligt op of onder een plaat van de stap)
-    if (Math.abs(dy) <= 6) return b;
+    // (O-096-70, V816: naast een uitgeklapte klep ligt het vel altijd los van de platen)
+    if (Math.abs(dy) <= 6 && !naast.has(b)) return b;
     // naast het werkstuk: de kortste van de vier verschuivingen die het vel vrij legt
     const h = omhulling(karton);
     const lo = [0, 2].map((i) => Math.min(...pts.map((p) => p[i]!)));

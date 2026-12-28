@@ -52,8 +52,10 @@ function bereken(o: Ontwerp): TemplateResultaat {
     blokTussen("S1", "S1", "kast", [x0 - t, 0, z0], [x0, h1, z1]),
     blokTussen("S2", "S2", "kast", [x1, 0, z0], [x1 + t, h2, z1]),
     // BB14: P1 ligt tussen de wanden (S1 = inhoud + beide platen); P3 (één t breder) ligt over de bovenkant van S1
-    blokTussen("P1", "P1", "deksel", [x0, h1 - t, z0], [x0 + P1.lengte, h1, z1]),
-    blokTussen("P3", "P3", "deksel", [x0 - t, h2 - t, z0], [x0 - t + P3.lengte, h2, z1]),
+    // O-097-3 (0.9.7, V689), H11.7, H1.1: de blokken van P1 en P3 hebben de exacte maat (Wc en Wc + t), zoals de
+    // wanden; de afgeronde plaat (op 0,5) stak bij Wc = 120,4 over 0,1 in S2 (INV1). De stuklijst houdt de afgeronde maat.
+    blokTussen("P1", "P1", "deksel", [x0, h1 - t, z0], [x0 + P1.exact.lengte, h1, z1]),
+    blokTussen("P3", "P3", "deksel", [x0 - t, h2 - t, z0], [x0 - t + P3.exact.lengte, h2, z1]),
   ];
   const E = c.kop.find((d) => d.code === "E");
   const F1 = c.kop.find((d) => d.code === "F1");

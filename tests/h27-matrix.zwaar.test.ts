@@ -7,7 +7,7 @@
 // bestand (een deel van de matrix): MATRIXHASH=<pad>.
 import { writeFileSync } from "node:fs";
 import { afterAll, describe, expect, it } from "vitest";
-import { BEKEND_IN_BEKLEEDSTAP, composities, CONTROLES, gereedschapReeksen, gereedschapReeksen086, leesMatrixHash, leesNullijnModulair, matrix086, matrix087Magneet, matrix087Module, matrix087Vanger, matrix087Venster, matrix090Magneetdoos, matrix090Sluiting, matrix091Svg, matrix092Materiaal, matrix093DekDeurWand, matrix093Duim, matrix094Kaart, matrix094VrijeVorm, matrix095Lades, matrix095Vierkant, MATRIXHASH, modulaireMatrix, modulaireVoorbeelden, proefNieuw, schrijfMatrixHash, schrijfNullijnModulair, telling, type MatrixHash } from "./helpers/composities";
+import { BEKEND_IN_BEKLEEDSTAP, composities, CONTROLES, gereedschapReeksen, gereedschapReeksen086, leesMatrixHash, leesNullijnModulair, matrix086, matrix087Magneet, matrix087Module, matrix087Vanger, matrix087Venster, matrix090Magneetdoos, matrix090Sluiting, matrix091Svg, matrix092Materiaal, matrix093DekDeurWand, matrix093Duim, matrix094Kaart, matrix094VrijeVorm, matrix095Lades, matrix095Vierkant, MATRIXHASH, modulaireMatrix, modulaireVoorbeelden, omgezetteKaarten, proefNieuw, schrijfMatrixHash, schrijfNullijnModulair, telling, type MatrixHash } from "./helpers/composities";
 import { matrix096Vormen } from "./helpers/matrix-096";
 
 const kies = process.env.GEVAL?.split(",");
@@ -23,8 +23,9 @@ const kaarten = composities().filter((c) => c.kaart.startsWith("modulair-") || c
 // versie 0.9.4 (MT53): vrije vorm (matrix094VrijeVorm); stap G (V428, V429): de kaart met bed en door (matrix094Kaart);
 // ronde 0.9.4, versie 0.9.5 (MT53, V456): lades (matrix095Lades); stap G (V490):
 // een LK-groep met een vierkante bodem (matrix095Vierkant); ronde 0.9.5, versie 0.9.6 (MT53, V612): de nieuwe vormen
-// (matrix096Vormen); de vier kaarten van 0.9.6 komen via `composities`
-const alle = [...kaarten, ...modulaireVoorbeelden(), ...modulaireMatrix(), ...gereedschapReeksen(), ...matrix086(), ...gereedschapReeksen086(), ...matrix087Magneet(), ...matrix087Vanger(), ...matrix087Module(), ...matrix087Venster(), ...matrix090Sluiting(), ...matrix090Magneetdoos(), ...matrix091Svg(), ...matrix092Materiaal(), ...matrix093DekDeurWand(), ...matrix093Duim(), ...matrix094VrijeVorm(), ...matrix094Kaart(), ...matrix095Lades(), ...matrix095Vierkant(), ...matrix096Vormen()].filter((c) => !kies || kies.some((k) => c.id.startsWith(k))).filter((_, i) => !deel || i % deel[1] === deel[0] - 1);
+// (matrix096Vormen); de vier kaarten van 0.9.6 komen via `composities`;
+// ronde 0.9.6, versie 0.9.7 (27.33, OZ1–OZ3, stap C3): de vijf omgezette kaarten in drie maten (omgezetteKaarten)
+const alle = [...kaarten, ...omgezetteKaarten(), ...modulaireVoorbeelden(), ...modulaireMatrix(), ...gereedschapReeksen(), ...matrix086(), ...gereedschapReeksen086(), ...matrix087Magneet(), ...matrix087Vanger(), ...matrix087Module(), ...matrix087Venster(), ...matrix090Sluiting(), ...matrix090Magneetdoos(), ...matrix091Svg(), ...matrix092Materiaal(), ...matrix093DekDeurWand(), ...matrix093Duim(), ...matrix094VrijeVorm(), ...matrix094Kaart(), ...matrix095Lades(), ...matrix095Vierkant(), ...matrix096Vormen()].filter((c) => !kies || kies.some((k) => c.id.startsWith(k))).filter((_, i) => !deel || i % deel[1] === deel[0] - 1);
 const bekend: Record<string, Record<string, number>> = {};
 const rood: string[] = [];
 // SD21, SD22: de matrixhash
@@ -46,6 +47,7 @@ describe("MT2: de matrix van de modulaire doos (zwaar)", () => {
       if (uit.bc2c.length) rood.push(`${c.id}: BC2c ${uit.bc2c.length} (${uit.bc2c[0]})`);
       expect(fout.map((code) => `${code}: ${uit.fouten[code]![0]}`), c.id).toEqual([]);
       expect(uit.bc2c, `${c.id}: BC2c`).toEqual([]);
+      expect(uit.schotflap, `${c.id}: V983`).toEqual([]);
       if (oud?.perOntwerp[c.id]) for (const code of BEKEND_IN_BEKLEEDSTAP) expect(uit.bekend[code], `${code} (bekend)`).toBeLessThanOrEqual(oud.perOntwerp[c.id]![code] ?? 0);
       // SD22: het beeldmodel en de lijst fouten zijn gelijk aan de matrixhash (G15)
       if (hashRef?.[c.id]) {

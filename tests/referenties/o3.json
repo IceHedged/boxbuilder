@@ -274,7 +274,7 @@
      },
      {
       "b": 260,
-      "h": 195,
+      "h": 206,
       "laag": "lade.binnen",
       "label": "P6",
       "methode": "kruis",
@@ -409,7 +409,7 @@
    "id": "karton",
    "soort": "karton",
    "kop": "Karton snijden",
-   "uitleg": "Snijd alle kartondelen uit de stuklijst. Gebruik de aftekentekening van het karton achterin; meet vanaf de linker- en bovenrand van het vel.",
+   "uitleg": "Snijd alle kartondelen van het snijoverzicht. De bladen \"Grijsbord – vel\" achterin geven de maten; meet vanaf de linker- en bovenrand van het vel.",
    "beelden": [
     {
      "id": "1a",
@@ -447,7 +447,7 @@
     {
      "id": "2b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van RA en zet hem tegen A.",
+     "zin": "Lijm de rand van A en zet RA ertegen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -471,7 +471,7 @@
     {
      "id": "2d",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van RV en zet hem tegen RZ1 en RZ2.",
+     "zin": "Lijm de randen van RZ1 en RZ2. Zet RV ertegen, 47 mm boven de tafel.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -484,7 +484,7 @@
     {
      "id": "2e",
      "soort": "plaatsen",
-     "zin": "Lijm T tussen de wanden, 45,5 mm onder de bovenrand.",
+     "zin": "Lijm T tussen de wanden, de bovenkant 45,5 mm onder de bovenrand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -513,7 +513,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Romp buiten bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "uitleg": "Bekleed de buitenkant in de volgorde van de beelden: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -530,7 +530,7 @@
     {
      "id": "3b",
      "soort": "plaatsen",
-     "zin": "Leg het begin van de strook tegen de lange wand van de romp.",
+     "zin": "Leg het begin van de strook buiten tegen de lange wand RA.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -553,7 +553,7 @@
     {
      "id": "3d",
      "soort": "vouwen",
-     "zin": "Vouw de strook om naar wand 2, de korte wand, en wrijf aan.",
+     "zin": "Vouw de strook naar wand 2, de korte wand RZ, en wrijf aan.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -565,7 +565,7 @@
     {
      "id": "3e",
      "soort": "vouwen",
-     "zin": "Vouw de strook om naar wand 3, de lange wand, en wrijf aan.",
+     "zin": "Vouw de strook naar wand 3, de lange wand RV, en wrijf aan.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -576,7 +576,7 @@
     {
      "id": "3f",
      "soort": "vouwen",
-     "zin": "Vouw de strook om naar wand 4, de korte wand, en wrijf aan.",
+     "zin": "Vouw de strook naar wand 4, de korte wand RZ, en wrijf aan.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -682,8 +682,7 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["RA", "RZ1", "RZ2", "A", "T", "RV"],
-      "geest": ["T"]
+      "rest": ["RA", "RZ1", "RZ2", "A", "T", "RV"]
      }
     }
    ]
@@ -739,7 +738,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Dekselbak buiten bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "uitleg": "Bekleed de buitenkant in de volgorde van de beelden: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -756,7 +755,7 @@
     {
      "id": "6b",
      "soort": "plaatsen",
-     "zin": "Leg het begin van de strook tegen de korte wand van de dekselbak.",
+     "zin": "Leg het begin van de strook buiten tegen de korte wand H.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -767,7 +766,7 @@
     {
      "id": "6c",
      "soort": "vouwen",
-     "zin": "Vouw de strook om naar wand 2, de lange wand, en wrijf aan.",
+     "zin": "Vouw de strook naar wand 2, de lange wand G, en wrijf aan.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -778,13 +777,13 @@
     {
      "id": "6d",
      "soort": "vouwen",
-     "zin": "Vouw de strook om naar wand 3, de korte wand, en wrijf aan.",
+     "zin": "Vouw de strook naar wand 3, de korte wand H, en wrijf aan.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
       "rest": ["G", "H1", "H2"],
-      "geest": ["G", "H1"]
+      "geest": ["G", "H2"]
      }
     },
     {
@@ -796,7 +795,7 @@
      },
      "delen": {
       "rest": ["G", "H1", "H2"],
-      "geest": ["G", "H2"]
+      "geest": ["G", "H1"]
      }
     }
    ]
@@ -807,8 +806,8 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Kast buiten bekleden",
-   "uitleg": "Lijm de platen op het linnen in één stuk, met de spleet g ertussen. Vouw de omslag van 15 mm rondom om. Looprichting evenwijdig aan de scharnieren.",
-   "drogen": "Laat 24 uur drogen onder gewicht; ga intussen verder met: Dekselbak.",
+   "uitleg": "Lijm de platen op het linnen in één stuk, met een spleet ertussen. Vouw de omslag van 15 mm rondom om. Looprichting evenwijdig aan de scharnieren.",
+   "drogen": "Laat 24 uur drogen onder gewicht; ga intussen verder met: Lade.",
    "beelden": [
     {
      "id": "7a",
@@ -873,7 +872,7 @@
    "soort": "scharnieren",
    "fase": 4,
    "kop": "Kast: binnenscharnieren",
-   "uitleg": "Lijm over elke spleet een binnenscharnier van linnen (15 mm op elke plaat), ná de buitenbekleding en vóór de binnenbekleding.",
+   "uitleg": "Lijm over elke spleet een binnenscharnier van linnen (10 mm op elke plaat), ná de buitenbekleding en vóór de binnenbekleding.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -908,8 +907,8 @@
    "id": "samen.rompOpK1",
    "soort": "samenvoegen",
    "kop": "Romp op K1",
-   "uitleg": "Lijm de beklede romp op K1, tegen de rug. Met een sluiting pas na het drogen van de sluiting (S10).",
-   "drogen": "Laat 24 uur drogen onder gewicht; ga intussen verder met: Dekselbak.",
+   "uitleg": "Lijm de beklede romp op K1, tegen de rug. Zit er een sluiting op de kast, laat die dan eerst drogen.",
+   "drogen": "Laat 24 uur drogen onder gewicht; ga intussen verder met: Lade.",
    "beelden": [
     {
      "id": "9a",
@@ -926,7 +925,7 @@
     {
      "id": "9b",
      "soort": "plaatsen",
-     "zin": "Zet de romp op de kast: voor 7 mm, achter 2 mm van de rand.",
+     "zin": "Zet de romp op K1: 2 mm van de spleet, 7 mm van de buitenrand.",
      "camera": {
       "kijk": "boven-achter-links"
      },
@@ -979,7 +978,7 @@
    "id": "samen.dekselbakOpK3",
    "soort": "samenvoegen",
    "kop": "Dekselbak op K3",
-   "uitleg": "Klap de kast dicht over de romp, zet de dekselbak erover en lijm hem op K3, de open kant tegen de rug.",
+   "uitleg": "Leg de kast open en lijm de dekselbak op K3, de open kant tegen de rug. Klap de kast pas dicht als de lijm droog is.",
    "drogen": "Laat 24 uur drogen onder gewicht; ga intussen verder met: Lade.",
    "beelden": [
     {
@@ -997,7 +996,7 @@
     {
      "id": "10b",
      "soort": "plaatsen",
-     "zin": "Zet de dekselbak op de kast: voor 2 mm, achter 3 mm van de rand.",
+     "zin": "Zet de dekselbak op K3: 2 mm van de spleet, 3 mm van de buitenrand.",
      "camera": {
       "kijk": "boven-achter-links"
      },
@@ -1051,7 +1050,7 @@
    "soort": "bekleed",
    "fase": 6,
    "kop": "Dekselbak binnen bekleden (omgedraaid)",
-   "uitleg": "Bekleed de binnenkant, 2 mm kleiner rondom. Lijm dun en strijk van het midden naar de hoeken.",
+   "uitleg": "Bekleed de binnenkant. Het vel is op maat en stopt vóór de rand: snijd er niets af. Lijm dun en strijk van het midden naar de hoeken.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -1088,7 +1087,7 @@
      },
      "delen": {
       "rest": ["G", "H1", "H2", "RA", "RZ1", "RZ2", "A", "T", "RV", "K1", "K2", "K3", "K1-K2.buiten:K1", "K1-K2.buiten:K2", "K2-K3.buiten:K2", "K2-K3.buiten:K3", "K1-K2.binnen:K1", "K1-K2.binnen:K2", "K2-K3.binnen:K2", "K2-K3.binnen:K3"],
-      "geest": ["H2", "K3"]
+      "geest": ["H2"]
      }
     },
     {
@@ -1107,14 +1106,27 @@
     {
      "id": "11e",
      "soort": "aandrukken",
-     "zin": "Druk de omslag van vel P5 aan tegen de wand.",
+     "zin": "Druk de flap van vel P5 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts",
       "omgedraaid": true
      },
      "delen": {
       "rest": ["G", "H1", "H2", "RA", "RZ1", "RZ2", "A", "T", "RV", "K1", "K2", "K3", "K1-K2.buiten:K1", "K1-K2.buiten:K2", "K2-K3.buiten:K2", "K2-K3.buiten:K3", "K1-K2.binnen:K1", "K1-K2.binnen:K2", "K2-K3.binnen:K2", "K2-K3.binnen:K3"],
-      "geest": ["G", "H2", "K3"]
+      "geest": ["H2"]
+     }
+    },
+    {
+     "id": "11f",
+     "soort": "aandrukken",
+     "zin": "Druk de korte wand van vel P5 aan tegen de wand.",
+     "camera": {
+      "kijk": "boven-voor-rechts",
+      "omgedraaid": true
+     },
+     "delen": {
+      "rest": ["G", "H1", "H2", "RA", "RZ1", "RZ2", "A", "T", "RV", "K1", "K2", "K3", "K1-K2.buiten:K1", "K1-K2.buiten:K2", "K2-K3.buiten:K2", "K2-K3.buiten:K3", "K1-K2.binnen:K1", "K1-K2.binnen:K2", "K2-K3.binnen:K2", "K2-K3.binnen:K3"],
+      "geest": ["H2"]
      }
     }
    ]
@@ -1133,7 +1145,7 @@
      "soort": "plaatsen",
      "zin": "Leg LB plat op de tafel.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "actie": ["LB"]
@@ -1142,9 +1154,9 @@
     {
      "id": "12b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van LV1 en LV2 en zet ze tegen LB.",
+     "zin": "Lijm de rand van LB en zet LV1 en LV2 ertegen.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "gastheer": ["LB"],
@@ -1156,7 +1168,7 @@
      "soort": "plaatsen",
      "zin": "Lijm de zijranden van LZ1 en LZ2 en zet ze tegen LB, LV2 en LV1.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "gastheer": ["LB", "LV1", "LV2"],
@@ -1168,7 +1180,7 @@
      "soort": "controleren",
      "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "rest": ["LB", "LV1", "LV2", "LZ1", "LZ2"]
@@ -1182,7 +1194,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Lade buiten bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "uitleg": "Bekleed de buitenkant in de volgorde van de beelden: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -1190,7 +1202,7 @@
      "soort": "lijmen",
      "zin": "Leg vel P2 plat, lijmkant boven, en smeer het in.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "rest": ["LB", "LV1", "LV2", "LZ1", "LZ2"]
@@ -1199,9 +1211,9 @@
     {
      "id": "13b",
      "soort": "plaatsen",
-     "zin": "Zet de lade met de bodem op het vel, op de merktekens.",
+     "zin": "Zet de lade met de bodem op het vel, tussen de vouwlijnen.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "actie": ["LB", "LV1", "LV2", "LZ1", "LZ2"]
@@ -1212,11 +1224,11 @@
      "soort": "vouwen",
      "zin": "Vouw de lange wand omhoog tegen de lade en wrijf aan.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "rest": ["LB", "LV1", "LV2", "LZ1", "LZ2"],
-      "geest": ["LV2"]
+      "geest": ["LV1"]
      }
     },
     {
@@ -1224,11 +1236,11 @@
      "soort": "vouwen",
      "zin": "Vouw de flap om de hoek en wrijf aan.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "rest": ["LB", "LV1", "LV2", "LZ1", "LZ2"],
-      "geest": ["LV1", "LZ1"]
+      "geest": ["LV2", "LZ1"]
      }
     },
     {
@@ -1236,7 +1248,7 @@
      "soort": "vouwen",
      "zin": "Vouw de korte wand omhoog tegen de lade en wrijf aan.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "rest": ["LB", "LV1", "LV2", "LZ1", "LZ2"],
@@ -1248,11 +1260,11 @@
      "soort": "vouwen",
      "zin": "Vouw de omslag naar binnen en wrijf aan.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "rest": ["LB", "LV1", "LV2", "LZ1", "LZ2"],
-      "geest": ["LV1"]
+      "geest": ["LV2"]
      }
     }
    ]
@@ -1263,15 +1275,15 @@
    "soort": "lusje",
    "fase": 5,
    "kop": "Lade: lusje",
-   "uitleg": "Snijd het papier bij de gleuf in en vouw het naar binnen. Steek het lusje (6 mm breed) door de gleuf: 25 mm vrij buiten, de uiteinden 15 mm binnen verlijmd. Daarna pas de binnenbekleding: die dekt de uiteinden.",
+   "uitleg": "Snijd het papier bij de gleuf in en vouw het naar binnen. Meet van de randen van het front tot het midden van de gleuf. Steek het lusje (6 mm breed) dubbel door de gleuf: 25 mm vrij buiten, de uiteinden 15 mm binnen verlijmd. Daarna pas de binnenbekleding: die dekt de uiteinden.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "14a",
      "soort": "snijden",
-     "zin": "Snijd een snede van 6 mm in LV, 104 mm van de rand.",
+     "zin": "Snijd het papier bij de gleuf (7 mm) in LV: midden 104 opzij, 21,5 onder.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "rest": ["LB", "LV1", "LZ1", "LZ2"],
@@ -1281,7 +1293,7 @@
     {
      "id": "14b",
      "soort": "plaatsen",
-     "zin": "Steek het lusje door de snede.",
+     "zin": "Steek het lusje dubbel door de snede: ± 25 mm blijft buiten.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1296,7 +1308,7 @@
      "soort": "lijmen",
      "zin": "Lijm de uiteinden van het lusje aan de binnenkant vast en druk aan.",
      "camera": {
-      "kijk": "boven-achter-rechts",
+      "kijk": "boven-achter-links",
       "vanBinnen": true
      },
      "delen": {
@@ -1313,7 +1325,7 @@
    "soort": "bekleed",
    "fase": 6,
    "kop": "Lade binnen bekleden",
-   "uitleg": "Bekleed de binnenkant, 2 mm kleiner rondom, ná het lusje: het papier dekt de uiteinden van het lusje.",
+   "uitleg": "Bekleed de binnenkant ná het lusje: het papier dekt de uiteinden van het lusje. Het vel is op maat: snijd er niets af.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -1321,7 +1333,7 @@
      "soort": "lijmen",
      "zin": "Leg vel P6 plat naast de lade, lijmkant boven, en smeer het in.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "rest": ["LB", "LV1", "LV2", "LZ1", "LZ2", "lusje-lade"]
@@ -1332,7 +1344,7 @@
      "soort": "plaatsen",
      "zin": "Vouw vel P6 losjes voor en laat het in de opening zakken.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "rest": ["LB", "LV1", "LV2", "LZ1", "LZ2", "lusje-lade"]
@@ -1343,7 +1355,7 @@
      "soort": "aandrukken",
      "zin": "Strijk vel P6 glad op de bodem.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "rest": ["LB", "LV1", "LV2", "LZ1", "LZ2", "lusje-lade"]
@@ -1354,7 +1366,7 @@
      "soort": "aandrukken",
      "zin": "Druk de lange wand van vel P6 aan tegen de wand.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "rest": ["LB", "LV1", "LV2", "LZ1", "LZ2", "lusje-lade"]
@@ -1365,7 +1377,7 @@
      "soort": "aandrukken",
      "zin": "Druk de flap van vel P6 aan tegen de wand.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "rest": ["LB", "LV1", "LV2", "LZ1", "LZ2", "lusje-lade"]
@@ -1376,7 +1388,7 @@
      "soort": "aandrukken",
      "zin": "Druk de korte wand van vel P6 aan tegen de wand.",
      "camera": {
-      "kijk": "boven-achter-rechts"
+      "kijk": "boven-voor-rechts"
      },
      "delen": {
       "rest": ["LB", "LV1", "LV2", "LZ1", "LZ2", "lusje-lade"]
@@ -1389,7 +1401,7 @@
    "id": "samen.ladePassen",
    "soort": "samenvoegen",
    "kop": "Lade passen",
-   "uitleg": "Schuif de lade in het vak. Achter blijft 1 mm ruimte: vul die na het passen met een stopstrook.",
+   "uitleg": "Schuif de lade in het vak. Achter de lade blijft ruimte over: meet die na het passen en vul haar met een strook restkarton van die dikte (de stopstrook).",
    "beelden": [
     {
      "id": "16a",
@@ -1411,9 +1423,20 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["K1", "K2", "K3", "G", "H1", "H2", "RA", "RZ1", "RZ2", "A", "T", "RV", "K1-K2.buiten:K1", "K1-K2.buiten:K2", "K2-K3.buiten:K2", "K2-K3.buiten:K3", "K1-K2.binnen:K1", "K1-K2.binnen:K2", "K2-K3.binnen:K2", "K2-K3.binnen:K3"],
-      "geest": ["RZ2", "T", "RV"],
-      "actie": ["LB", "LV1", "LV2", "LZ1", "LZ2", "lusje-lade"]
+      "rest": ["K1", "K2", "K3", "G", "H1", "H2", "RA", "RZ1", "RZ2", "A", "T", "RV", "K1-K2.buiten:K1", "K1-K2.buiten:K2", "K2-K3.buiten:K2", "K2-K3.buiten:K3", "K1-K2.binnen:K1", "K1-K2.binnen:K2", "K2-K3.binnen:K2", "K2-K3.binnen:K3", "LB", "LV1", "LZ1", "LZ2", "lusje-lade"],
+      "actie": ["LV2"]
+     }
+    },
+    {
+     "id": "16c",
+     "soort": "schuiven",
+     "zin": "Schuif de lade in vak 1 heen en terug: zij loopt vrij.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["K1", "K2", "K3", "G", "H1", "H2", "RA", "RZ1", "RZ2", "A", "T", "RV", "K1-K2.buiten:K1", "K1-K2.buiten:K2", "K2-K3.buiten:K2", "K2-K3.buiten:K3", "K1-K2.binnen:K1", "K1-K2.binnen:K2", "K2-K3.binnen:K2", "K2-K3.binnen:K3", "LB", "LV1", "LZ1", "LZ2", "lusje-lade"],
+      "actie": ["LV2"]
      }
     }
    ]
@@ -1423,7 +1446,7 @@
    "id": "klaar",
    "soort": "klaar",
    "kop": "Klaar",
-   "uitleg": "Laat alle delen 24 uur drogen onder licht gewicht; sluit de doos pas daarna.",
+   "uitleg": "Laat alles 24 uur drogen onder licht gewicht. Laat de doos zo lang open; sluit haar alleen kort om te passen.",
    "beelden": [
     {
      "id": "17a",
@@ -1451,9 +1474,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "54d0fb221682cd1d",
+  "hash": "39cc882a72d55ced",
   "stappen": 17,
-  "beelden": 74,
+  "beelden": 76,
   "fouten": []
  }
 }

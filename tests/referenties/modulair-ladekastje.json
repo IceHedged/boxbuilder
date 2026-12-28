@@ -80,6 +80,7 @@
     "label": "MB1",
     "lengte": 64.5,
     "meetNa": false,
+    "naam": "deel.modulair.MC1",
     "uitsparingen": [
      {
       "b": 10,
@@ -126,7 +127,8 @@
     },
     "label": "MC1",
     "lengte": 139,
-    "meetNa": false
+    "meetNa": false,
+    "naam": "deel.modulair.MB1"
    },
    {
     "aantal": 1,
@@ -283,7 +285,7 @@
      },
      {
       "b": 212,
-      "h": 150,
+      "h": 168,
       "laag": "bak.buiten",
       "label": "P2",
       "methode": "strook",
@@ -500,7 +502,7 @@
    "id": "karton",
    "soort": "karton",
    "kop": "Karton snijden",
-   "uitleg": "Snijd alle kartondelen uit de stuklijst. Gebruik de aftekentekening van het karton achterin; meet vanaf de linker- en bovenrand van het vel.",
+   "uitleg": "Snijd alle kartondelen van het snijoverzicht. De bladen \"Grijsbord – vel\" achterin geven de maten; meet vanaf de linker- en bovenrand van het vel.",
    "beelden": [
     {
      "id": "1a",
@@ -516,7 +518,7 @@
     {
      "id": "1b",
      "soort": "snijden",
-     "zin": "Snijd een halve maan van 20 × 10 uit MB1, midden 32,3 mm van links.",
+     "zin": "Snijd een halve maan (20 × 10) uit 2× MB1, midden 32,3 mm van links.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -533,7 +535,7 @@
    "soort": "bouw",
    "fase": 1,
    "kop": "Bak bouwen",
-   "uitleg": "Lijm de wanden om de bodem: lange wanden B over de kopse kanten van de korte wanden C. Zet de bak haaks en laat drogen.",
+   "uitleg": "Lijm de wanden om de bodem: wand B over de kopse kanten van de wanden C. Zet de bak haaks en laat drogen.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -550,7 +552,7 @@
     {
      "id": "2b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van B1 en zet hem tegen A.",
+     "zin": "Lijm de rand van A en zet B ertegen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -562,7 +564,7 @@
     {
      "id": "2c",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van C1 en C2 en zet ze tegen A en B1.",
+     "zin": "Lijm de zijranden van C1 en C2 en zet ze tegen A en B.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -590,7 +592,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Bak buiten bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "uitleg": "Bekleed de buitenkant in de volgorde van de beelden: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -607,7 +609,7 @@
     {
      "id": "3b",
      "soort": "plaatsen",
-     "zin": "Leg het begin van de strook tegen de korte wand van de bak (vel P1).",
+     "zin": "Leg het begin van de strook buiten tegen de korte wand C (vel P1).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -618,7 +620,7 @@
     {
      "id": "3c",
      "soort": "vouwen",
-     "zin": "Vouw de strook om naar wand 2, de lange wand, en wrijf aan (vel P1).",
+     "zin": "Vouw de strook naar wand 2, de lange wand B, en wrijf aan (vel P1).",
      "camera": {
       "kijk": "boven-achter-links"
      },
@@ -629,7 +631,7 @@
     {
      "id": "3d",
      "soort": "vouwen",
-     "zin": "Vouw de strook om naar wand 3, de korte wand, en wrijf aan (vel P1).",
+     "zin": "Vouw de strook naar wand 3, de korte wand C, en wrijf aan (vel P1).",
      "camera": {
       "kijk": "boven-achter-links"
      },
@@ -676,12 +678,23 @@
     {
      "id": "3h",
      "soort": "plaatsen",
-     "zin": "Zet de bak met de bodem op het vel, op de merktekens (vel P2).",
+     "zin": "Zet de bak met de bodem op het vel, langs de vouwlijn (vel P2).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
       "actie": ["A", "B1", "C1", "C2"]
+     }
+    },
+    {
+     "id": "3i",
+     "soort": "vouwen",
+     "zin": "Vouw de omslag om de rand van A naar binnen en wrijf aan (vel P2).",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "C2"]
      }
     }
    ]
@@ -769,14 +782,14 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Ladeplank en bovenplaat buiten bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "uitleg": "Bekleed de plank met één vel, om de voorrand heen. De zijkanten en de achterkant blijven kaal: zij komen tegen de beklede wanden.",
    "herhaling": 2,
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "5a",
      "soort": "lijmen",
-     "zin": "Leg vel P14 plat naast de ladeplank, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P14, P15 naast de ladeplank, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -787,7 +800,7 @@
     {
      "id": "5b",
      "soort": "plaatsen",
-     "zin": "Leg LG1 op de lijm van vel P14, op de merktekens.",
+     "zin": "Leg LG1 op de lijm van vel P14, P15, vouwlijn op de rand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -819,6 +832,19 @@
    "beelden": [
     {
      "id": "6a",
+     "soort": "lijmen",
+     "zin": "Smeer lijm op de zijkanten en de achterkant van elke plaat LG1.",
+     "camera": {
+      "kijk": "boven-achter-rechts",
+      "vanBinnen": true
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "C2", "LG1.2"],
+      "actie": ["LG1"]
+     }
+    },
+    {
+     "id": "6b",
      "soort": "plaatsen",
      "zin": "Zet de ladeplank op de mal van 47,5 mm, de bovenplaat gelijk met de rand.",
      "camera": {
@@ -830,7 +856,7 @@
      }
     },
     {
-     "id": "6b",
+     "id": "6c",
      "soort": "aandrukken",
      "zin": "Leg gewicht op de ladeplank (mal 47,5 mm) en de bovenplaat. Laat drogen.",
      "camera": {
@@ -866,7 +892,7 @@
     {
      "id": "7b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van LV1a en LV1b en zet ze tegen LB1.",
+     "zin": "Lijm de rand van LB1 en zet LV1a en LV1b ertegen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -906,7 +932,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Lade 1 buiten bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "uitleg": "Bekleed de buitenkant in de volgorde van de beelden: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -923,7 +949,7 @@
     {
      "id": "8b",
      "soort": "plaatsen",
-     "zin": "Zet de lade met de bodem op het vel, op de merktekens.",
+     "zin": "Zet de lade met de bodem op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -987,7 +1013,7 @@
    "soort": "bekleed",
    "fase": 6,
    "kop": "Lade 1 binnen bekleden",
-   "uitleg": "Bekleed de binnenkant, 2 mm kleiner rondom. Lijm dun en strijk van het midden naar de hoeken.",
+   "uitleg": "Bekleed de binnenkant. Het vel is op maat en stopt vóór de rand: snijd er niets af. Lijm dun en strijk van het midden naar de hoeken.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -1063,12 +1089,12 @@
    "id": "samen.ladePassen.lade1",
    "soort": "samenvoegen",
    "kop": "Lade 1 passen",
-   "uitleg": "Schuif de lade in het vak. Achter blijft 1 mm ruimte: vul die na het passen met een stopstrook.",
+   "uitleg": "Schuif de lade in het vak. Achter de lade blijft ruimte over: meet die na het passen en vul haar met een strook restkarton van die dikte (de stopstrook).",
    "beelden": [
     {
      "id": "10a",
      "soort": "schuiven",
-     "zin": "Schuif de lade in vak 1, niveau 1.",
+     "zin": "Schuif de lade in vak 1, niveau 1 (geteld van onder).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1147,7 +1173,7 @@
     {
      "id": "12b",
      "soort": "plaatsen",
-     "zin": "Leg vel P6 op LF1, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P6 op LF1, tussen de vouwlijnen, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1197,13 +1223,13 @@
    "id": "samen.frontplaatPassen.lade1",
    "soort": "samenvoegen",
    "kop": "Frontplaat 1 passen",
-   "uitleg": "Schuif de lade in de opening en houd de frontplaat tegen de wand. Controleer de maat van de frontplaat tegen de opening: rondom 3 over de opening. Is de opening zo breed als de wand, dan is de frontplaat zo breed als de wand; tussen twee frontplaten blijft 2 vrij. Smeer lijm op het front van de lade, druk de frontplaat erop met de lade dicht en laat drogen onder gewicht.",
+   "uitleg": "Schuif de lade in de opening en houd de frontplaat tegen de wand. Controleer de maat van de frontplaat tegen de opening: rondom 3 mm over de opening. Is de opening zo breed als de wand, dan is de frontplaat dat ook; tussen twee frontplaten blijft 2 mm vrij. Smeer lijm op het front van de lade en druk de frontplaat erop met de lade dicht. Leg de doos op de kant tegenover de frontplaat en laat drogen onder gewicht.",
    "drogen": "Laat 24 uur drogen onder gewicht; ga intussen verder met: Lade 2.",
    "beelden": [
     {
      "id": "13a",
      "soort": "controleren",
-     "zin": "Houd LF1 los voor de opening, in het midden, 0,5 mm van de onderrand.",
+     "zin": "Houd LF1 los tegen het front, in het midden, 0,5 mm van de onderrand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1227,7 +1253,7 @@
     {
      "id": "13c",
      "soort": "aandrukken",
-     "zin": "Druk LF1 op het front met de lade dicht. Laat drogen onder gewicht.",
+     "zin": "Druk LF1 aan, lade dicht. Leg de doos op de achterkant, gewicht erop.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1245,12 +1271,12 @@
    "soort": "greep",
    "fase": 7,
    "kop": "Lade 1: knop",
-   "uitleg": "Prik een gat door de frontplaat en het front en zet de knop vast: de pen gaat door beide.",
+   "uitleg": "Prik een gat door de frontplaat en het front, gemeten vanaf de randen van de frontplaat. Steek de pen of splitpen van de knop door beide en zet hem binnen vast; geen lijm.",
    "beelden": [
     {
      "id": "14a",
      "soort": "plaatsen",
-     "zin": "Prik een gat op 107 en 24,8 mm van de randen. Zet de knop vast.",
+     "zin": "Prik een gat: 107 mm van opzij, 24,8 mm van onder. Zet de knop vast.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1285,7 +1311,7 @@
     {
      "id": "15b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van LV2a en LV2b en zet ze tegen LB2.",
+     "zin": "Lijm de rand van LB2 en zet LV2a en LV2b ertegen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1325,7 +1351,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Lade 2 buiten bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "uitleg": "Bekleed de buitenkant in de volgorde van de beelden: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -1342,7 +1368,7 @@
     {
      "id": "16b",
      "soort": "plaatsen",
-     "zin": "Zet de lade met de bodem op het vel, op de merktekens.",
+     "zin": "Zet de lade met de bodem op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1406,7 +1432,7 @@
    "soort": "bekleed",
    "fase": 6,
    "kop": "Lade 2 binnen bekleden",
-   "uitleg": "Bekleed de binnenkant, 2 mm kleiner rondom. Lijm dun en strijk van het midden naar de hoeken.",
+   "uitleg": "Bekleed de binnenkant. Het vel is op maat en stopt vóór de rand: snijd er niets af. Lijm dun en strijk van het midden naar de hoeken.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -1482,14 +1508,14 @@
    "id": "schotten.0.0.1.buiten:schotten.lade2",
    "soort": "bekleed",
    "fase": 3,
-   "kop": "Schotten (lade 2) buiten bekleden",
-   "uitleg": "Bekleed elk schot met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden. Bij methode kruis: daarna de inkeping door papier en karton snijden.",
+   "kop": "Schot (lade 2) buiten bekleden",
+   "uitleg": "Bekleed het schot met papier over de bovenrand, aan beide zijden, met flappen van 8 mm aan de uiteinden. Smeer de flappen nog niet in. Houd het schot rechtop als je ze uitvouwt.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "18a",
      "soort": "lijmen",
-     "zin": "Leg vel P13 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P13 plat, lijmkant boven. Smeer het in, niet op de flappen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1500,7 +1526,7 @@
     {
      "id": "18b",
      "soort": "plaatsen",
-     "zin": "Leg LS2a plat op het vel, op de merktekens.",
+     "zin": "Leg LS2 plat op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1516,14 +1542,13 @@
       "kijk": "boven-voor-rechts"
      },
      "delen": {
-      "rest": ["LS2a"],
-      "geest": ["LS2a"]
+      "rest": ["LS2a"]
      }
     },
     {
      "id": "18d",
      "soort": "vouwen",
-     "zin": "Houd het schot rechtop. Vouw de flappen van 8 mm haaks naar buiten.",
+     "zin": "Houd het deel rechtop. Vouw de flappen (8 mm) haaks opzij.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1537,14 +1562,14 @@
    "nummer": 19,
    "id": "samen.schottenPlaatsen.0.0.1",
    "soort": "samenvoegen",
-   "kop": "Schotten in lade 2 plaatsen",
-   "uitleg": "Lijm eerst de doorlopende schotten, dan de korte schotten. De flappen van 8 mm komen op de wanden. Controleer de vakmaten in het diagram.",
+   "kop": "Schot in lade 2 plaatsen",
+   "uitleg": "Lijm het schot op zijn plaats. De flappen van 8 mm komen op de wanden. Controleer de vakmaten in het diagram.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "19a",
      "soort": "plaatsen",
-     "zin": "Zet de schotten in de lade; de flappen van 8 mm komen op de wanden.",
+     "zin": "Zet het schot in de lade, 67,5 mm van de wand; lijm de flappen vast.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1556,7 +1581,7 @@
     {
      "id": "19b",
      "soort": "aandrukken",
-     "zin": "Druk de schotten aan en laat drogen onder een gewicht.",
+     "zin": "Druk het schot aan en laat drogen onder een gewicht.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1573,7 +1598,7 @@
    "soort": "bouw",
    "fase": 1,
    "kop": "Losse bak bouwen",
-   "uitleg": "Lijm de wanden om de bodem: lange wanden MB1 over de kopse kanten van de korte wanden MC1. Zet de bak haaks en laat drogen.",
+   "uitleg": "Lijm de wanden om de bodem: korte wanden MB1 over de kopse kanten van de lange wanden MC1. Zet de bak haaks en laat drogen.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -1590,7 +1615,7 @@
     {
      "id": "20b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van MC1a en MC1b en zet ze tegen MA1.",
+     "zin": "Lijm de rand van MA1 en zet MC1a en MC1b ertegen.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1602,7 +1627,7 @@
     {
      "id": "20c",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van MB1a en MB1b en zet ze tegen MA1, MC1a en MC1b.",
+     "zin": "Lijm de randen van MA1, MC1a en MC1b en zet MB1a en MB1b ertegen.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1630,7 +1655,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Losse bak buiten bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "uitleg": "Bekleed de buitenkant in de volgorde van de beelden: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -1647,7 +1672,7 @@
     {
      "id": "21b",
      "soort": "plaatsen",
-     "zin": "Leg het begin van vel P3 buiten tegen MB1, op de merktekens.",
+     "zin": "Leg het begin van vel P3 buiten tegen MB1, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1737,7 +1762,7 @@
     {
      "id": "21j",
      "soort": "plaatsen",
-     "zin": "Zet de bak met de bodem op het vel, op de merktekens (vel P4).",
+     "zin": "Zet de bak met de bodem op het vel, rondom 1 mm erbuiten (vel P4).",
      "camera": {
       "kijk": "boven-voor-links"
      },
@@ -1889,12 +1914,12 @@
    "id": "samen.ladePassen.lade2",
    "soort": "samenvoegen",
    "kop": "Lade 2 passen",
-   "uitleg": "Schuif de lade in het vak. Achter blijft 1 mm ruimte: vul die na het passen met een stopstrook.",
+   "uitleg": "Schuif de lade in het vak. Achter de lade blijft ruimte over: meet die na het passen en vul haar met een strook restkarton van die dikte (de stopstrook).",
    "beelden": [
     {
      "id": "24a",
      "soort": "schuiven",
-     "zin": "Schuif de lade in vak 1, niveau 2.",
+     "zin": "Schuif de lade in vak 1, niveau 2 (geteld van onder).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1973,7 +1998,7 @@
     {
      "id": "26b",
      "soort": "plaatsen",
-     "zin": "Leg vel P8 op LF2, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P8 op LF2, tussen de vouwlijnen, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2023,13 +2048,13 @@
    "id": "samen.frontplaatPassen.lade2",
    "soort": "samenvoegen",
    "kop": "Frontplaat 2 passen",
-   "uitleg": "Schuif de lade in de opening en houd de frontplaat tegen de wand. Controleer de maat van de frontplaat tegen de opening: rondom 3 over de opening. Is de opening zo breed als de wand, dan is de frontplaat zo breed als de wand; tussen twee frontplaten blijft 2 vrij. Smeer lijm op het front van de lade, druk de frontplaat erop met de lade dicht en laat drogen onder gewicht.",
+   "uitleg": "Schuif de lade in de opening en houd de frontplaat tegen de wand. Controleer de maat van de frontplaat tegen de opening: rondom 3 mm over de opening. Is de opening zo breed als de wand, dan is de frontplaat dat ook; tussen twee frontplaten blijft 2 mm vrij. Smeer lijm op het front van de lade en druk de frontplaat erop met de lade dicht. Leg de doos op de kant tegenover de frontplaat en laat drogen onder gewicht.",
    "drogen": "Laat 24 uur drogen onder gewicht.",
    "beelden": [
     {
      "id": "27a",
      "soort": "controleren",
-     "zin": "Houd LF2 los voor de opening, in het midden, 52 mm van de onderrand.",
+     "zin": "Houd LF2 los tegen het front, in het midden, 52 mm van de onderrand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2053,7 +2078,7 @@
     {
      "id": "27c",
      "soort": "aandrukken",
-     "zin": "Druk LF2 op het front met de lade dicht. Laat drogen onder gewicht.",
+     "zin": "Druk LF2 aan, lade dicht. Leg de doos op de achterkant, gewicht erop.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2071,12 +2096,12 @@
    "soort": "greep",
    "fase": 7,
    "kop": "Lade 2: knop",
-   "uitleg": "Prik een gat door de frontplaat en het front en zet de knop vast: de pen gaat door beide.",
+   "uitleg": "Prik een gat door de frontplaat en het front, gemeten vanaf de randen van de frontplaat. Steek de pen of splitpen van de knop door beide en zet hem binnen vast; geen lijm.",
    "beelden": [
     {
      "id": "28a",
      "soort": "plaatsen",
-     "zin": "Prik een gat op 107 en 25 mm van de randen. Zet de knop vast.",
+     "zin": "Prik een gat: 107 mm van opzij, 25 mm van onder. Zet de knop vast.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -2093,7 +2118,7 @@
    "id": "klaar",
    "soort": "klaar",
    "kop": "Klaar",
-   "uitleg": "Laat alle delen 24 uur drogen onder licht gewicht; sluit de doos pas daarna.",
+   "uitleg": "Laat alles 24 uur drogen onder licht gewicht. Laat de doos zo lang open; sluit haar alleen kort om te passen.",
    "beelden": [
     {
      "id": "29a",
@@ -2121,9 +2146,9 @@
   }
  ],
  "beeldmodel": {
-  "hash": "8d47ba610e4c071e",
+  "hash": "0ba9e1423901a3b5",
   "stappen": 29,
-  "beelden": 115,
+  "beelden": 117,
   "fouten": []
  }
 }

@@ -10,7 +10,7 @@ import { describe as punt } from "../../src/stab/kern/punten";
 import { formatText, parseText, STRINGS, stepsEqual, write } from "../../src/stab/kern/reeks";
 import { G, maakHandleiding, modulesText, sequenceItems } from "../../src/stab/teken/handleiding";
 import { schetsSvg } from "../../src/stab/teken/schets";
-import { maakStappenblad } from "../../src/stab/teken/stappenblad";
+import { maakStappenblad } from "../helpers/eens";
 import { DRAAD, RAND } from "../../src/stab/teken/svg";
 import { diagramNumbers, maakTemplate, PREVIEW_RATIO, TEXT } from "../../src/stab/teken/template";
 import { Frame, Pagina } from "../../src/stab/teken/svg";

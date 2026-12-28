@@ -7,6 +7,7 @@ import { bakOpties, optiesVoorLaag, type Optie, type PapierDeel } from "../papie
 import { omhulling, type Blok3D } from "../ruimte";
 import type { TemplateMelding } from "../templates/type";
 import { bouwKastbekleding, bouwKruisLinnen, bouwVeelhoekStrook, F_MINIMUM, O_MINIMUM, omslagDeksel, vrijeHoekenKruis, type Uitslagdeel } from "../uitslag";
+import type { OpenKant } from "../bouwstenen/schotten";
 import type { Bekledingsvlak } from "./vlakken";
 import { polygoonUitslag, type PolyDeel } from "./schuin";
 import type { P2 } from "../polygoon";
@@ -15,6 +16,7 @@ import {
   binnenKruis,
   binnenKruisMetArmen,
   armTotScharnier,
+  ladeArmTotRand,
   binnenscharnier,
   opleg,
   plaatMetOmslag,
@@ -34,6 +36,7 @@ import {
   binnenVelKeuzes,
   omtrekSneden,
   wand3,
+  type OpenFlappen,
   type VelStuk,
   type Wandmaten,
 } from "./vormen";
@@ -64,9 +67,9 @@ export interface VlakOpties {
   meldingen: TemplateMelding[];
 }
 
-function alsDeel(laag: string, u: Uitslagdeel, naam: string, vrij?: TePlaatsen["vrij"]): PapierDeel {
+function alsDeel(laag: string, u: Uitslagdeel, naam: string, vrij?: TePlaatsen["vrij"], idNaam = naam): PapierDeel {
   return {
-    id: `${laag}:${naam}`,
+    id: `${laag}:${idNaam}`,
     laag,
     naam,
     b: u.breedte,
@@ -198,7 +201,12 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
       const maten = lades && lades.length > 1 ? lades.map((l) => ({ Li: l.lengte, Wi: l.diepte, Hi: l.hoogte })) : [{ Li: v.maat.Lo, Wi: v.maat.Wo, Hi: v.maat.Ho }];
       const delen = maten.map((m, i) => {
         // V93 (stap I): de gedeeltelijke openingen van de doos (niet bij een kruis per lade)
-        const u0 = binnenKruis(laag, m.Li, m.Wi, m.Hi, o, f, v.extra?.zonderArm, v.openingen?.length && maten.length === 1 ? { openingen: v.openingen, t } : undefined, v.extra?.totScharnier?.kanten);
+        // BV3, O-096-50 (0.9.7, stap C1; V662, V679): een lage lade met een lusje: de arm op de voorwand tot 2 van de rand
+        // N49, V625, O-096-55 (0.9.7, V686): `armTotRand`: de arm op een lange wand met linnen (D7: B1) tot 2 van de rand
+        const lusje = lades?.[i]?.lusje;
+        const totRand = lusje && !v.extra?.zonderArm && ladeArmTotRand(m.Hi, o, lusje.tot);
+        const kruis = binnenKruis(laag, m.Li, m.Wi, m.Hi, o, f, v.extra?.zonderArm, v.openingen?.length && maten.length === 1 ? { openingen: v.openingen, t } : undefined, totRand || v.extra?.armTotRand ? ["voor"] : v.extra?.totScharnier?.kanten);
+        const u0: Uitslagdeel = totRand ? { ...kruis, lusjeArm: "voor" } : kruis;
         const armen = binnenKruisMetArmen(m.Hi, o);
         // H27.27, SPI2, V385 (0.9.4): het venster voor de acrylspiegel in de bodem van het binnenvel van het deksel F (de
         // bodem ligt op A … A + Li × A … A + Wi; de voorrand onder, zoals de arm voor), vooraf uitgesneden
@@ -274,8 +282,13 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
 
     case "schotpapier": {
       const delen: PapierDeel[] = [];
+      // V888: de naam volgt de code van de stuklijst (SK2.1); het id (looprichting in een bestand) blijft zoals het was
+      const naam = (code: string, n: number, i: number) => (n > 1 ? `${code}.${i + 1}` : code);
       for (const s of v.extra?.schotten ?? []) {
-        for (let i = 0; i < s.aantal; i++) delen.push(alsDeel(laag, s.flappen === false ? kraagvel(laag, s.lengte, s.breedte, s.rand ?? t, s.binnenKorter ?? 0) : s.uitstek ? schotpapierUitstek(laag, s.lengte, s.breedte, s.rand ?? t, s.uitstek) : schotpapier(laag, s.lengte, s.breedte, s.rand ?? t), s.aantal > 1 ? `${s.code}.${i + 1}` : s.code));
+        for (let i = 0; i < s.aantal; i++) {
+          const x = s.exemplaren?.[i];
+          delen.push({ ...alsDeel(laag, s.flappen === false ? kraagvel(laag, s.lengte, s.breedte, s.rand ?? t, s.binnenKorter ?? 0) : s.uitstek ? schotpapierUitstek(laag, s.lengte, s.breedte, s.rand ?? t, s.uitstek) : schotpapier(laag, s.lengte, s.breedte, s.rand ?? t, x?.zonder, s.eenHelft ? { begin: 0, eind: 0, plaats: "boven" } : opHetVel(x?.open), s.kops), naam(s.code, s.aantal, i), undefined, naam(s.was ?? s.code, s.aantal, i)), ...(s.code.includes(".") ? { plaatCode: s.code } : {}), ...(x ? { doel: x.stukken ?? [v.blokken[x.zijde]!.id] } : {}) });
+        }
       }
       return { opties: enkel("rechthoek", delen), meldingen };
     }
@@ -378,7 +391,21 @@ export function uitslagenPerVlak(ontwerp: Ontwerp, vlakken: Bekledingsvlak[], bl
 /** H18.1, H19.4: het spiegelbeeld van een polygoondeel (x gespiegeld; polygoonUitslag zet de draairichting terug). */
 function gespiegeld(p: PolyDeel): PolyDeel {
   const X = Math.max(...p.punten.map((q) => q[0])) + Math.min(...p.punten.map((q) => q[0]));
-  return { ...p, punten: p.punten.map(([x, y]) => [X - x, y] as P2), ...(p.knikken ? { knikken: p.knikken.map((k) => X - k) } : {}) };
+  return { ...p, punten: p.punten.map(([x, y]) => [X - x, y] as P2), ...(p.knikken ? { knikken: p.knikken.map((k) => X - k) } : {}), ...(p.knippen ? { knippen: p.knippen.map(([x, y]) => [X - x, y] as P2) } : {}) };
+}
+
+/**
+ * V999 (0.9.7, STOP 3, antwoord 9; H11.2): waar het vel van een schot geen flap heeft, van de doos naar het vel. De helft y < hs van het vel
+ * komt op de kant "max" van het schot. Het vel is getekend met de lijmkant naar de lezer (V190), dus zoals in het eerste beeld van het
+ * bekleden: langs x van de doos loopt het vel van min naar max, langs z van max naar min.
+ */
+export function opHetVel(open: readonly OpenKant[] | undefined): OpenFlappen {
+  const uit: OpenFlappen = open?.length ? { plaats: open } : {};
+  for (const o of open ?? []) {
+    const begin = (o.eind === "min") === (o.langs === 0);
+    uit[begin ? "begin" : "eind"] = o.kant === "max" ? 0 : 1;
+  }
+  return uit;
 }
 
 /**

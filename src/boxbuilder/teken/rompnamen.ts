@@ -79,3 +79,13 @@ export function rompnamen(t: Vertaler, o: Ontwerp, r: Pick<TemplateResultaat, "b
     },
   };
 }
+
+/**
+ * V576 (2), RP5, V580 (0.9.7, stap D: hierheen uit Studio.svelte, O-096-30): een deel met zijn romp ervoor. Een naam die de
+ * romp al noemt ("Klep · Bak 3 (KL1T3)", "Wand met gat · Zwenkbak (WG1Z)") krijgt haar niet twee keer: de romp staat
+ * vooraan, één keer ("Bak 3 · Klep (KL1T3)", "Zwenkbak links · Wand met gat (WG1Z)").
+ */
+export function deelMetRomp(romp: string, deel: string): string {
+  const m = /^(.*) · ([^·(]+) (\([^()]*\))$/.exec(deel);
+  return m && romp.startsWith(m[2]!) ? `${romp} · ${m[1]} ${m[3]}` : `${romp} · ${deel}`;
+}

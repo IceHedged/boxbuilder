@@ -1,8 +1,10 @@
 // H27, 27.31 RP1 met DR6 en LC2 (V634; ronde 0.9.5 "nieuwe vormen", versie 0.9.6, stap G; O-096-65): de eigen ruimte van een
 // cel op het bovenste niveau die zelf een dek draagt (DR6: de schotten dragen dat dek), reikt tot aan dat dek. Wat het
 // bovenste niveau van een vak daarin vult (een dek, een lade met haar vaste dek van LC2, een losse bak), ligt in het dek
-// van de cel (INV1). In een doos met meer rompen weigert het gereedschap zo'n NIEUWE combinatie (`vakOnderDek`; `dekOnderDek` is de oudere weigering van V120); een doos
-// met één romp loopt door de code van vóór 0.9.6 (G22; O-096-71). Dit bestand zoekt die vakken. Zuivere functies, geen DOM.
+// van de cel (INV1). Het gereedschap weigert zo'n NIEUWE combinatie (`vakOnderDek`; `dekOnderDek` is de oudere weigering
+// van V120): in een doos met meer rompen sinds 0.9.6, in een doos met één romp sinds 0.9.7 (V668 in 27.34, O-096-71). De
+// bouw is niet veranderd: een bestand dat de combinatie al heeft, wordt gebouwd zoals het was (MR22).
+// Dit bestand zoekt die vakken. Zuivere functies, geen DOM.
 import { alleRuimtes, bakIn, celOp, ladeIn, maakPad, niveausVan, type Modulair } from "./boom";
 
 /**

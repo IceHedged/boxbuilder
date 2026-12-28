@@ -1,0 +1,977 @@
+[
+ {
+  "deel": 1,
+  "gelezen": 73,
+  "goed": 58,
+  "nietBeoordeeld": [],
+  "rijen": [
+   {
+    "bestand": "beeld-013.png",
+    "ontwerp": "oud-magneetdoos",
+    "plaats": "9b, 14.svg",
+    "oordeel": "maat ontbreekt of verkeerd",
+    "lezer": "Zet de bak op K1 met 2,2 mm tot de lijn van de voeg, maar kan de 2,2 niet plaatsen: breedte van de voeg of afstand van de bak? De 2,3 aan de voorkant noemt hij niet.",
+    "oorzaak": "Loep 20:1: de maatlijn van 2,2 begint midden in de donkere band (de voeg K1-K2) en eindigt er net buiten. Zij raakt de rand van het lijmvlak (de plaats van de bak) niet. De bak staat niet in de loep. De 2,3 (voor) uit de zin staat nergens in het beeld.",
+    "bekend": "niet gevonden in de tabellen (zelfde fout als beeld-139)",
+    "voorstel": "Teken de maat van de rand van K1 tot de plaats van de bak (gestreepte lijn of rand van het lijmvlak), met beide lijnen in de loep. Zet de maat aan de voorkant ook in het beeld."
+   },
+   {
+    "bestand": "beeld-139.png",
+    "ontwerp": "oud-o3",
+    "plaats": "9b, 13.svg",
+    "oordeel": "maat ontbreekt of verkeerd",
+    "lezer": "Zet de romp op K1 met 2 mm tot de lijn van de voeg; ziet niet waarvan de 2 gemeten wordt. De 7 aan de voorkant leest hij niet.",
+    "oorzaak": "Zelfde recept als beeld-013: de maatlijn van 2 begint in de donkere band en eindigt erbuiten, los van het lijmvlak. De 7 (voor) uit de zin staat niet in het beeld. Het deel tussen K1 en K3 (K2) heeft geen code.",
+    "bekend": "niet gevonden in de tabellen (zelfde fout als beeld-013)",
+    "voorstel": "Als bij beeld-013; de 7 mm is op deze schaal groot genoeg voor een eigen loep of maat aan de voorrand. Geef K2 zijn code."
+   },
+   {
+    "bestand": "beeld-055.png",
+    "ontwerp": "oud-magneetdoos",
+    "plaats": "3g, 07.svg",
+    "oordeel": "verschil in deel",
+    "lezer": "Houdt K4 tegen de 'open voorkant' van de bak en probeert of het past. Weet niet waarop de magneten moeten trekken.",
+    "oorzaak": "K4 is precies tegen de voorwand getekend en bedekt B2 helemaal; de code B2 ontbreekt. De bak lijkt dus geen voorwand te hebben. De magneten zijn alleen een woord met een lijntje, zonder getekende plaats in B2 of K4.",
+    "bekend": "niet gevonden (O-097-27 gaat over maten van magneten, niet hierover)",
+    "voorstel": "Teken K4 een stuk voor de bak met een pijl naar B2. Toon B2 met zijn code en teken de magneten in beide delen."
+   },
+   {
+    "bestand": "beeld-115.png",
+    "ontwerp": "oud-d2",
+    "plaats": "5a, 08.svg",
+    "oordeel": "maat ontbreekt of verkeerd",
+    "lezer": "Doet lijm op de rand van DZ L en leest dat de strook 10 mm oversteekt. Weet niet of de 10 op DZ L ligt en of Z L ook lijm krijgt.",
+    "oorzaak": "In de loep loopt de 10 over het eerste vlak van de zwevende strook, naast het groene lijmvlak op DZ L. De zin vraagt 10 mm op elke plaat. Alleen DZ L is groen; op Z L is geen lijm en geen maat te zien.",
+    "bekend": "niet gevonden in de tabellen",
+    "voorstel": "Zet de 10 op het lijmvlak van DZ L en een tweede 10 op Z L, en teken op beide platen lijm."
+   },
+   {
+    "bestand": "beeld-211.png",
+    "ontwerp": "oud-d4",
+    "plaats": "4g, 08.svg",
+    "oordeel": "maat ontbreekt of verkeerd",
+    "lezer": "Doet een lijmstrook van 10 hoog onderaan SZ R en zet de strook ertegen. De tweede, schuine 10 begrijpt hij niet; dat de strook om de rand gaat, vermoedt hij alleen.",
+    "oorzaak": "De tweede 10 hoort bij de onderkant (C R), maar die is van boven niet te zien. De maatlijn ligt daardoor over de lijm van SZ R. De code C R en een vouwlijn op de strook ontbreken.",
+    "bekend": "niet gevonden in de tabellen; geldt ook voor de spiegel 4e (SZ L)",
+    "voorstel": "Kijk van onderen of leg de doos zo dat SZ R en C R beide te zien zijn, elk met lijm en een eigen 10; of toon een doorsnede in de loep. Teken de vouwlijn op de strook."
+   },
+   {
+    "bestand": "beeld-121.png",
+    "ontwerp": "oud-chitsu-A",
+    "plaats": "4a, 07.svg",
+    "oordeel": "verschil in plaats",
+    "lezer": "Snijdt twee sneetjes aan een kant van S1; ziet niet hoeveel paren er komen en waar de 46,5 precies eindigt.",
+    "oorzaak": "De zin vraagt 4 sneden. Het beeld toont maar een paar, bij het achterste eind van S1. Bij het andere eind staan geen streepjes. De 46,5 eindigt in de lijst van S1 en niet zichtbaar bij het midden van een snede (het midden staat alleen in Nodig).",
+    "bekend": "niet gevonden voor de Chitsu; verwant O-096-74 (sneden bij de bakkentoren, hersteld in C2 en F). Beeld-283 toont wel beide paren.",
+    "voorstel": "Teken ook het tweede paar streepjes, zoals in de Bakkentoren 7a, en laat de 46,5 bij een hartlijn van het paar eindigen."
+   },
+   {
+    "bestand": "beeld-127.png",
+    "ontwerp": "oud-bakkentoren-d5",
+    "plaats": "14b, 17.svg",
+    "oordeel": "verschil in handeling",
+    "lezer": "Zet het deksel met F boven recht omlaag op het vel, dus met de open kant op het papier; twijfelt of dat zo hoort.",
+    "oorzaak": "Het deksel is getekend met F als dicht bovenvlak (kubus: B boven), terwijl de zin zegt 'met de bodem op het vel': F hoort op het papier te liggen.",
+    "bekend": "O-097-51 (naar groep L, antwoord 16a: raakt veel beelden)",
+    "voorstel": "Opnieuw afwegen: een blinde lezer plakt hier de verkeerde kant op het vel. Teken het deksel omgekeerd (F onder, opening boven), zoals in stap 15."
+   },
+   {
+    "bestand": "beeld-187.png",
+    "ontwerp": "oud-d2",
+    "plaats": "8c, 13.svg",
+    "oordeel": "verschil in handeling",
+    "lezer": "Zet een plank P met een mal op 42 mm, wrijft hem vast en laat drogen. Weet niet of het een of twee planken zijn; het weghalen van de mallen leest hij niet.",
+    "oorzaak": "Het beeld heeft de tekens van aandrukken (kronkelpijl op een plank en vouwbeen) terwijl de zin zegt: gewicht op beide planken, drogen, mallen weg. De kronkelpijl loopt langs de rand van een plank. Er is een mal benoemd, de tweede is bijna niet te zien, en niets toont dat de mallen eruit gaan.",
+    "bekend": "O-096-76 (ladeplanken op de mal, hersteld in C2, V784) geldt hier niet voor de legplank; O-097-19 (3), wanneer de mal weg mag (groep L)",
+    "voorstel": "Haal kronkelpijl en vouwbeen weg, zet op of bij beide planken een pijl met gewicht, benoem beide mallen, en maak van 'haal de mallen weg' een eigen beeld met een pijl."
+   },
+   {
+    "bestand": "beeld-193.png",
+    "ontwerp": "oud-chitsu-B",
+    "plaats": "3h, 07.svg",
+    "oordeel": "verschil in handeling",
+    "lezer": "Legt de linnen strook P5 (en P6) recht omlaag over de kopwand E. Het voorvouwen en het boven de plaats houden leest hij niet.",
+    "oorzaak": "De zin zegt 'Vouw losjes voor en houd het boven zijn plaats'. De strook is vlak getekend, zonder vouwlijnen of vouwpijl; er is alleen een pijl omlaag. De loep vergroot de vlakke strook zonder extra gegeven.",
+    "bekend": "niet gevonden in de tabellen (zelfde recept als beeld-217)",
+    "voorstel": "Teken de strook licht gevouwen langs E, met de vouwlijnen; of maak de zin gelijk aan het beeld: 'Leg vel P5, P6 op zijn plaats'."
+   },
+   {
+    "bestand": "beeld-217.png",
+    "ontwerp": "oud-chitsu-A",
+    "plaats": "3e, 06.svg",
+    "oordeel": "verschil in handeling",
+    "lezer": "Legt strook P4 recht omlaag over S2; het voorvouwen leest hij niet. Mist hoeveel de strook op P2 en P3 ligt.",
+    "oorzaak": "Zelfde recept als beeld-193: de strook is vlak getekend met alleen een pijl omlaag, zonder vouwlijn of vouwpijl.",
+    "bekend": "niet gevonden in de tabellen (zelfde recept als beeld-193)",
+    "voorstel": "Als bij beeld-193: de strook voorgevouwen tekenen, of de zin aanpassen aan het neerleggen."
+   },
+   {
+    "bestand": "beeld-229.png",
+    "ontwerp": "oud-o3a",
+    "plaats": "7d, 10.svg",
+    "oordeel": "weet het niet",
+    "lezer": "Wrijft de smalle rand van P4 vast 'op de onderkant van bak B2', maar komt er niet uit: bodem of B2? Het grote vlak heeft geen code.",
+    "oorzaak": "De bak staat op zijn kant: B2 ligt smal onderaan en bodem A2 staat rechtop, bijna geheel doorzichtig en zonder code. Daardoor is niet te zien dat P4 tegen een wand gaat. Het werkstuk is klein in het vak en de kronkelpijl is groter dan de wand.",
+    "bekend": "niet gevonden in de tabellen (O-095-23, doorzichtige bodem met code, is alleen voor omslagen onder de bodem hersteld)",
+    "voorstel": "Teken de bak plat met de opening boven, zoals beeld-289 van de Binnenbak; of geef in elk geval A2 zijn code, toon het gestippelde papier op A2 en gebruik een loep op B2."
+   },
+   {
+    "bestand": "beeld-367.png",
+    "ontwerp": "oud-chitsu-A",
+    "plaats": "4e, 07.svg",
+    "oordeel": "maat ontbreekt of verkeerd",
+    "lezer": "Zet het lipje zo dat de pen 24 mm van de rand op P3 komt. Weet niet waar de 24 begint en eindigt, en of de lijm op P3 of op het lipje komt.",
+    "oorzaak": "De zin zegt 25 mm op P3 gelijmd en 24 mm vrij. Het lipje staat omhoog, maar lijkt op papier over P3 naar binnen te liggen; de 24 lijkt zo een afstand van de rand naar binnen. De 25 van het lijmvlak ontbreekt. De pijl staat los tussen de twee lipjes.",
+    "bekend": "O-096-74 (bakkentoren: 24 of 46 als afstand gelezen; hersteld in C2 en F); hier hetzelfde punt bij de Chitsu",
+    "voorstel": "Teken het lipje plat met het vrije deel en de pen buiten de rand van P3, het lijmvlak met 25 en het vrije deel met 24 in dezelfde loep, en een pijl per lipje."
+   },
+   {
+    "bestand": "beeld-145.png",
+    "ontwerp": "oud-chitsu-C",
+    "plaats": "6b, 10.svg",
+    "oordeel": "weet het niet",
+    "lezer": "Zou niet weten wat te doen; vraagt of dit een eindbeeld is.",
+    "oorzaak": "Beeld bij 'Klaar: de doos open': geen pijl, contour of teken. Met de zin erbij is het duidelijk.",
+    "bekend": "geen O-nummer; gesloten met een reden in G-9 van docs/0.9.6/blinde-lezer.md (beelden zonder handeling)",
+    "voorstel": "Geen herstel nodig. Eventueel een woord of vinkje 'klaar' in de hoek (een nieuw teken: vraag aan de gebruiker)."
+   },
+   {
+    "bestand": "beeld-205.png",
+    "ontwerp": "oud-o1-pennenbak",
+    "plaats": "7a, 10.svg",
+    "oordeel": "weet het niet",
+    "lezer": "Zou niet weten wat te doen; misschien schuift hij SK op zijn plaats, of het is een eindbeeld.",
+    "oorzaak": "Beeld bij 'Klaar: de bak': geen pijl, contour of teken. Met de zin erbij is het duidelijk. De codes zijn erg klein.",
+    "bekend": "geen O-nummer; gesloten met een reden in G-9 van docs/0.9.6/blinde-lezer.md",
+    "voorstel": "Geen herstel nodig; als bij beeld-145."
+   },
+   {
+    "bestand": "beeld-253.png",
+    "ontwerp": "oud-bakkentoren",
+    "plaats": "14a, 20.svg",
+    "oordeel": "weet het niet",
+    "lezer": "Zou niet weten wat te doen; misschien de doos zo sluiten of alleen bekijken.",
+    "oorzaak": "Beeld bij 'Klaar: de doos dicht': geen pijl, contour of teken. Met de zin erbij is het duidelijk; pen en lus zijn in stap 7 benoemd.",
+    "bekend": "geen O-nummer; gesloten met een reden in G-9 van docs/0.9.6/blinde-lezer.md",
+    "voorstel": "Geen herstel nodig; als bij beeld-145."
+   }
+  ]
+ },
+ {
+  "deel": 2,
+  "gelezen": 73,
+  "goed": 59,
+  "nietBeoordeeld": [],
+  "rijen": [
+   {
+    "bestand": "beeld-338.png",
+    "ontwerp": "oud-d2",
+    "plaats": "15.svg, stap 9 Deur buiten bekleden, 9g",
+    "oordeel": "weet het niet",
+    "lezer": "Zet het werkstuk (DZ met DD en het blok P, R, Z) omlaag op de tafel, naast of tegen een ander deel. \"Waarop precies zou ik niet weten.\" De zin: zet de deur met DD op het vel (P10, P11), op de merktekens.",
+    "oorzaak": "Het ingelijmde vel P10/P11 is nergens te zien: het ligt achter DZ en R, en de camera staat aan de kant waar de deur het vel bedekt. Er is geen groene arcering en geen code van het vel. De merktekens zijn losse korte oranje streepjes op DZ en op R. De enige zichtbare DD (met code) is de bovenste, terwijl de onderste op het vel komt. Een niet omlijnde strook linnen steekt onder de deur uit.",
+    "bekend": "",
+    "voorstel": "Kies voor 9g een camera waarbij het vel onder DD in beeld komt, of teken de deur hoger boven het vel. Zet de code P10, P11 bij het vel en laat plaatslijnen die over een ander deel vallen weg. Controleer in elk beeld \"zet … op het vel\" of het vel deels zichtbaar is."
+   },
+   {
+    "bestand": "beeld-104.png",
+    "ontwerp": "oud-chitsu-B",
+    "plaats": "08.svg, stap 4 Kast: sluiting, 4b",
+    "oordeel": "verschil in handeling",
+    "lezer": "Legt het band als U met de einden omhoog óp het linnen scharnier tussen P1 en P2. Vraagt of de einden omhoog steken of door een gleuf naar beneden gaan. De zin: haal de band door de sneden; de lus staat 4 mm hoog.",
+    "oorzaak": "De vier sneden van 4a zijn in 4b niet getekend, ook niet in de loep 20:1. Het band ligt als een losse U op het linnen, met een rechte pijl omlaag (verplaatsen) ernaast en niet door een snede. De maat 4 staat bij een los eind en leest daardoor als de hoogte van het eind, niet van de lus aan de buitenkant.",
+    "bekend": "Verwant met G-1 en G-11 (docs/0.9.6/blinde-lezer.md: het lusje en de snede in de loep). Die zijn hersteld, maar voor het lusje van een lade, niet voor de lus van de Chitsu-kast.",
+    "voorstel": "Teken in 4b de twee sneden van 7 mm in de loep, met de einden er zichtbaar half door en de pijl langs het eind. Zet de 4 bij de lus en niet bij het eind."
+   },
+   {
+    "bestand": "beeld-182.png",
+    "ontwerp": "oud-bakkentoren-d5",
+    "plaats": "17.svg, stap 14 Deksel buiten bekleden, 14c",
+    "oordeel": "verschil in handeling",
+    "lezer": "Vouwt de twee flappen van P5 om de bovenrand van wand H naar binnen en omlaag; denkt dat de bak geen bodem heeft. De zin: vouw de korte wand omhoog tegen het deksel en wrijf aan.",
+    "oorzaak": "Het deksel ligt in beeld met F boven en de open kant onder; het vel ligt bovenop. De pijlen en de vouw aan de bovenrand gaan daardoor omlaag, terwijl de zin \"omhoog\" zegt. F is doorzichtig en heeft geen code, dus het lijkt een open bak.",
+    "bekend": "O-097-51 (naar groep L, antwoord 16a: raakt veel beelden)",
+    "voorstel": "Teken 14b tot en met 14f met F onder op het vel, zoals bij de bak. Kleiner: pas de zin aan (\"Vouw de korte wand om tegen het deksel\") en zet de code F op het doorzichtige bovenvlak. De blinde lezer doet hier echt iets anders: overweeg het punt uit groep L te halen."
+   },
+   {
+    "bestand": "beeld-248.png",
+    "ontwerp": "oud-bakkentoren-d5",
+    "plaats": "17.svg, stap 14 Deksel buiten bekleden, 14e",
+    "oordeel": "verschil in handeling",
+    "lezer": "Vouwt de twee flappen van P5 om de bovenrand van wand G naar binnen en omlaag. De zin: vouw de lange wand omhoog tegen het deksel en wrijf aan.",
+    "oorzaak": "Zelfde oorzaak als 14c: F ligt boven en is doorzichtig zonder code, de pijlen gaan omlaag, de zin zegt \"omhoog\". De lezer denkt dat hij een omslag over een open rand naar binnen vouwt.",
+    "bekend": "O-097-51 (naar groep L, antwoord 16a: raakt veel beelden)",
+    "voorstel": "Samen met 14c herstellen."
+   },
+   {
+    "bestand": "beeld-212.png",
+    "ontwerp": "oud-d7",
+    "plaats": "15.svg, stap 12 Bovenplaten op de doos, 12a",
+    "oordeel": "verschil in plaats",
+    "lezer": "Smeert lijm aan de binnenkant van de bak: op de korte wanden C en op de einden van bodem A en wanden B. De zin: smeer lijm op de bak, op de plaats van de plaat (volgens de kop en de uitleg: op de wanden, dus op de bovenranden).",
+    "oorzaak": "De groene arcering vult de hele projectie van de bovenplaat, als een vlak over de open bak. Lijm kan alleen op de bovenranden van de wanden. Door de doorzichtige voorwand valt de arcering op papier precies over de binnenwand C en bodem A.",
+    "bekend": "",
+    "voorstel": "Knip het lijmvlak bij op het karton dat er echt ligt: alleen de bovenranden van C en B onder BP. Laat het teken doorzichtig dan weg. 12b heeft dezelfde arcering en gaat mee."
+   },
+   {
+    "bestand": "beeld-350.png",
+    "ontwerp": "oud-kraagdoos",
+    "plaats": "12.svg, stap 8 Kraag buiten bekleden, 8g",
+    "oordeel": "weet het niet",
+    "lezer": "Wrijft de strook P3 aan langs de bovenrand van de achterste wand, maar: \"Of het papier binnen of buiten zit, zou ik niet weten\"; het lijkt of er achter geen wand is. De zin: druk de omslag van vel P3, P4 aan tegen de wand.",
+    "oorzaak": "De omslag ligt op de verre kant van de achterste wand D. Die wand is als geest getekend, zonder code en zonder vulling; het binnenvlak van het vel is ook niet te zien. Er blijft een zwevende strook over een open kant over.",
+    "bekend": "",
+    "voorstel": "Draai de camera zodat de wand met de omslag vooraan staat (zoals 8l bij wand E); dan is geen geest nodig. Anders: zet de code D op de doorzichtige wand en teken het vel op de binnenkant licht door."
+   },
+   {
+    "bestand": "beeld-098.png",
+    "ontwerp": "oud-d2",
+    "plaats": "19.svg, stap 11 Middendriehoeken bouwen, 11b",
+    "oordeel": "weet het niet",
+    "lezer": "\"Aan MD2 moet ik iets doen en daarna 10 minuten laten drogen onder gewicht. Wat ik precies moet doen, zou ik niet weten.\" De zin: leg MD2 klaar naast het werkstuk, een los deel voor later.",
+    "oorzaak": "Het teken drogen, 10 min met gewicht, staat bij twee losse platen waaraan niets gelijmd is; het spreekt de zin tegen. Er is geen pijl. Dezelfde plaat heet in 11a MD1 en in 11b MD.",
+    "bekend": "O-097-48 (naar groep L, antwoord 16a: losse platen krijgen droogtijd en lijm terwijl er nog niets gelijmd is)",
+    "voorstel": "Laat bij losse platen het teken drogen weg, met lijm, gewicht en droogtijd in Nodig, zoals al gedaan bij de binnenbodem (V849). Noem de eerste plaat in 11b ook MD1. Een klein herstel dat een onjuiste handeling voorkomt."
+   },
+   {
+    "bestand": "beeld-290.png",
+    "ontwerp": "oud-d2",
+    "plaats": "25.svg, stap 16 Lade: lusje, 16a",
+    "oordeel": "maat ontbreekt of verkeerd",
+    "lezer": "Leest 7, 20 en 79, maar weet niet of 79 tot het midden of tot een rand van de snede loopt, en of 20 vanaf de binnenkant of de onderkant geldt.",
+    "oorzaak": "De maatlijn van 79 eindigt boven de snede in de hoofdtekening, waar de snede zelf nauwelijks zichtbaar is; het lijkt het midden van de snede. In de loep van 3:1 komt 79 niet terug. De 20 begint in de loep op de bovenkant van bodem LB, terwijl de zin \"van onder\" zegt. Het verschil is 3,5 mm opzij en mogelijk een kartondikte in de hoogte.",
+    "bekend": "O-095-15 (hersteld in C1, V711: opzij en onder staan in zin en beeld) dekt niet van waar tot waar",
+    "voorstel": "Zet in de zin \"midden 79 mm van opzij\" en \"20 mm boven de bodem\", als dat de regel is. Teken in de loep een hartlijn door de snede waar de maatlijn van 79 op eindigt."
+   },
+   {
+    "bestand": "beeld-278.png",
+    "ontwerp": "oud-d2",
+    "plaats": "09.svg, stap 5 Deuren op de romp, 5e",
+    "oordeel": "maat ontbreekt of verkeerd",
+    "lezer": "Leest lijm en strook op de achterrand van DZ L, maar kan de twee maten 10 niet uit elkaar houden en weet niet of de strook om de hoek gaat. De zin: buiten om de rand, 10 mm op elke plaat.",
+    "oorzaak": "De tweede maat 10 hoort bij het vlak dat achter de rand verborgen ligt (Z L), maar valt in de loep van 6:1 over de arcering van DZ L heen, door de eerste maat. Z L zelf is niet zichtbaar en heeft geen code. De pijl loopt over DZ L naar achteren en toont niet dat de strook om de rand gaat.",
+    "bekend": "",
+    "voorstel": "Toon in de loep alleen de 10 op het zichtbare vlak en laat de zin de andere noemen, of draai de camera zodat beide vlakken en de rand te zien zijn. Teken de strook in de loep om de rand, met de code Z L."
+   },
+   {
+    "bestand": "beeld-344.png",
+    "ontwerp": "oud-d3",
+    "plaats": "05.svg, stap 2 Bak bouwen, 2c",
+    "oordeel": "verschil in deel",
+    "lezer": "Smeert lijm op de rand van bodem A en op de smalle kanten van BV1 en BV2, en weet niet of BZL op A komt of ernaast. De zin: lijm de zijrand van BZL en zet hem tegen A, BV1 en BV2.",
+    "oorzaak": "Zin en beeld noemen een ander deel voor de lijm: de groene streepjes staan op A, BV1 en BV2, en BZL zelf heeft geen lijm. De streepjes van A liggen op een verborgen kant, zodat niet te zien is dat BZL tegen de zijkant van A komt en niet erop.",
+    "bekend": "",
+    "voorstel": "Maak zin en beeld gelijk: \"Lijm de rand van A, BV1 en BV2 en zet BZL ertegen\", of teken de lijm op BZL. Een loep op de onderhoek, met BZL naast de kant van A, maakt de plaats duidelijk."
+   },
+   {
+    "bestand": "beeld-170.png",
+    "ontwerp": "oud-o3",
+    "plaats": "14.svg, stap 10 Dekselbak op K3, 10a",
+    "oordeel": "opmaak",
+    "lezer": "Leest lijm langs drie randen van K3, maar ziet de baan nauwelijks en weet niet of de rechterrand lijm krijgt: die is dik oranje zonder groen.",
+    "oorzaak": "De oranje contour ligt om heel K3 en is op schaal 1:12 even breed als de lijmbaan; aan de rechterkant valt de baan helemaal onder de contour. Er is in 10a geen loep; die staat pas in 10b.",
+    "bekend": "",
+    "voorstel": "Teken de lijm boven de contour, of geef K3 in een lijmbeeld geen dikke contour als de baan op papier smaller is dan de lijn. Zet de loep met de afstand tot de rand ook in 10a."
+   },
+   {
+    "bestand": "beeld-314.png",
+    "ontwerp": "oud-bakkentoren-d5",
+    "plaats": "18.svg, stap 15 Deksel binnen bekleden, 15c",
+    "oordeel": "opmaak",
+    "lezer": "Leest de handeling goed (laat P12 met gebogen flappen zakken), maar de oranje lijnen kruisen elkaar en volgen de vorm niet; hij weet niet of de flappen naar boven of naar beneden staan.",
+    "oorzaak": "De contour van het voorgevormde vel is niet gesloten: de zijranden van de flappen zijn dik oranje en lopen door over het midden, terwijl de buitenranden dun gestreept grijs zijn. De achterste vlakken schijnen door. Zo ontstaan driehoeken in de hoeken en losse oranje punten.",
+    "bekend": "",
+    "voorstel": "Trek de contour alleen om de buitenomtrek van het gevouwen vel, ook langs de vier buitenranden, en laat lijnen achter een ander deel van het vel weg. Geef de vouwen een dunne lijn. Geldt voor elk beeld \"Vouw vel … losjes voor en laat het in de opening zakken\"."
+   },
+   {
+    "bestand": "beeld-332.png",
+    "ontwerp": "oud-bakkentoren-d5",
+    "plaats": "14.svg, stap 11 Bak binnen bekleden, 11b",
+    "oordeel": "opmaak",
+    "lezer": "Leest de handeling goed (laat P6 of P7 op bodem A zakken), maar: \"zonder andere beelden kan ik de vorm niet lezen\".",
+    "oorzaak": "Zelfde als 15c: kruisende oranje lijnen, gestreepte buitenranden in plaats van een gesloten contour, en losse oranje punten bij de flappen.",
+    "bekend": "",
+    "voorstel": "Samen met beeld-314 herstellen: één gesloten contour om de zichtbare buitenomtrek."
+   },
+   {
+    "bestand": "vel-2.png",
+    "ontwerp": "oud-bakkentoren-d5",
+    "plaats": "23.svg, vel grijsbord A5; hetzelfde in vel-8 (oud-d4 18.svg), vel-14 (oud-o1-pennenbak 12.svg) en vel-20 (oud-veelhoek 12.svg), daar als goed geteld",
+    "oordeel": "opmaak",
+    "lezer": "Leest alle maten goed, maar vraagt bij alle vier de vellen of hij ook langs de linker- en bovenrand van het vel moet snijden.",
+    "oorzaak": "De blauwe snijlijn van een deel dat tegen de velrand ligt, wordt over de zwarte velrand getekend. Volgens de sleutel op de pagina is blauw een snijlijn, dus daar lijkt een snee te staan.",
+    "bekend": "",
+    "voorstel": "Teken geen snijlijn waar de rand van een deel op de velrand ligt (x 0 of y 0, of de andere twee randen)."
+   }
+  ]
+ },
+ {
+  "deel": 3,
+  "gelezen": 71,
+  "goed": 62,
+  "nietBeoordeeld": [],
+  "rijen": [
+   {
+    "bestand": "beeld-339.png",
+    "ontwerp": "oud-bakkentoren",
+    "plaats": "12.svg, beeld 7b (Helften: sluiting)",
+    "oordeel": "verschil in handeling",
+    "lezer": "Schuift twee banden naar de doos en steekt of plakt ze in of tegen de wand, 'met 4 mm tussen de twee uiteinden'. Zin: haal de band door de sneden; de lus staat 4 mm hoog.",
+    "oorzaak": "De camera staat zo dat de band op de zichtrand van de wand ligt. De sneden staan alleen als vier heel kleine oranje streepjes en ontbreken in de loep. De loep (14:1) toont één groot vlak van de band, afgesneden door de cirkel. Daardoor leest de 4 als de afstand tussen twee einden en niet als de hoogte van de lus boven de wand.",
+    "bekend": "Niet als eigen punt. Verwant: F7 (rest) en O-096-74 (de sneden, V800), hersteld; dat ging over de plaats van de sluiting, niet over het doorhalen van de band.",
+    "voorstel": "Kies de camera die recht op de wand met de sneden kijkt (zoals 7f). Toon in de loep het wandvlak met beide sneden en de band erdoor, met de 4 van het wandvlak tot de top van de lus. Zet in de loep de naam 'lus'. Kijk ook naar hetzelfde beeld 4b van de Chitsu's (20:1)."
+   },
+   {
+    "bestand": "beeld-333.png",
+    "ontwerp": "oud-d3",
+    "plaats": "15.svg, beeld 8j (Klep binnen bekleden, omgedraaid)",
+    "oordeel": "verschil in handeling",
+    "lezer": "'Ik draai het werkstuk 180 graden om'; hij denkt alleen het bovendeel, maar weet het niet. De as en de richting ziet hij niet. Zin: draai het deksel terug.",
+    "oorzaak": "Het teken in de hoek betekent 'werkstuk omdraaien', terwijl alleen het deksel (oranje rand) draait. Het beeld toont de eindstand (deksel dicht op de bak), zonder geest van de beginstand. De boogpijl begint links van DV en eindigt op BV, dus as en kant zijn niet te zien. '180°' staat in oranje op het donkere vlak DV en over de oranje rand.",
+    "bekend": "O-096-79 is verwant (de draaipijl toont as en kant niet), hersteld met V903, maar alleen voor kantelen over 90° (10 beelden op 5 kaarten). Dit beeld van 180° valt daar niet onder.",
+    "voorstel": "Teken het deksel in de beginstand als geest, met de draaias (de scharnierlijn) en de pijl rond die as. Geef '180°' een lichte achtergrond, buiten het deksel. Laat het hoekteken weg als niet het hele werkstuk draait."
+   },
+   {
+    "bestand": "beeld-345.png",
+    "ontwerp": "oud-chitsu-C",
+    "plaats": "08.svg, beeld 4a (Kast: sluiting)",
+    "oordeel": "verschil in handeling",
+    "lezer": "Snijdt twee sleufjes van 7 mm in S1 en weet niet of er aan de andere kant van S1 ook sleuven komen. Hij weet ook niet of 47,5 tot het begin of het midden van de snede loopt. Zin: snijd 4 sneden van 7 mm.",
+    "oorzaak": "Alleen het paar sneden bij de achterrand krijgt een loep en een maat. Het tweede paar, aan de voorkant van S1, valt in het kleine hoofdbeeld weg tussen de oranje randen van S1. Er staat geen '× 2'. Het eind van 47,5 heeft geen teken voor 'midden van de snede'. De 6 (afstand tot de rand) staat wel in het beeld, maar niet in de zin.",
+    "bekend": "F7 (rest) en V800: de plaats van de sluiting in beeld en zin, hersteld. Het aantal en 'midden' staan daar niet als punt.",
+    "voorstel": "Zet 47,5 aan beide einden van S1, of '2×' bij de loep, en teken het tweede paar zichtbaar. Laat de maatlijn eindigen op een hartlijn door het midden van de snede. Noem de 6 in de zin of laat hem weg."
+   },
+   {
+    "bestand": "beeld-147.png",
+    "ontwerp": "oud-o5",
+    "plaats": "13.svg, beeld 9a (Lade: lusje)",
+    "oordeel": "maat ontbreekt of verkeerd",
+    "lezer": "Leest: de ene kant van het sleufje ligt op 79 mm van de hoek. Hij vraagt of 79 tot het begin, het midden of het eind loopt.",
+    "oorzaak": "LV is 158 lang, dus 79 is het midden van de snede. Wie het leest als de lezer, snijdt 3,5 mm naast het midden. In het hoofdbeeld is de snede zelf bijna niet te zien. De loep toont 7 en 20, maar niet waar 79 eindigt; het midden is nergens gemarkeerd. De zin zegt alleen '79 van opzij'. Alleen de uitleg boven de stap zegt 'tot het midden van de gleuf'.",
+    "bekend": "O-095-15 is verwant (snede zonder hoogte in de zin), hersteld met V711. Het punt 'tot het midden' staat niet in de tabel.",
+    "voorstel": "Zet in de loep een hartlijn door het midden van de snede en laat 79 daarop eindigen. Zeg in de zin: 'het midden 79 van opzij'."
+   },
+   {
+    "bestand": "beeld-201.png",
+    "ontwerp": "oud-d2",
+    "plaats": "21.svg, beeld 13c (Middendriehoeken op de romp)",
+    "oordeel": "maat ontbreekt of verkeerd",
+    "lezer": "Legt MD1 op de lijm op 2 mm van 'de rand die de loep aanwijst', maar begrijpt de loep niet: 'ik zie blokjes en randen maar niet welke 2 mm'. Zin: 2 mm van de voorrand.",
+    "oorzaak": "De loep (20:1) staat bij de punt waar DD, de romp en de driehoek samenkomen. Hij toont losse randen, binnenpapier en de naad. De 2 loopt schuin van een streepje op de oranje plaatslijn naar een punt op de grens van de lijm, over een donkere opening. MD1 staat nog in de lucht en de voorrand is niet benoemd. De kubus is van onder gezien (V achter, B onder), dus ook 'voor' is niet te vinden.",
+    "voorstel": "Zet de loep midden op de voorrand, waar alleen de rand van de romp en de rand van MD1 lopen. Laat de 2 haaks tussen die twee lijnen staan, met de naam 'voorrand'. Beter nog: toon de maat in 13d, waar MD1 op zijn plaats ligt."
+   },
+   {
+    "bestand": "beeld-081.png",
+    "ontwerp": "oud-o1-pennenbak",
+    "plaats": "09.svg, beeld 6a (Schot in de bak plaatsen)",
+    "oordeel": "maat ontbreekt of verkeerd",
+    "lezer": "Schot op 39,6 mm van de rechterwand C, maar hij weet niet of dat vanaf de binnen- of de buitenkant van C is, en ook niet tot het hart of tot de zijkant van SK.",
+    "oorzaak": "De maat is van binnenkant wand tot schot (nagerekend in het beeld: het eindstreepje ligt op de binnenlijn van C). Wand C staat er dicht voor, dus het eindstreepje en het getal liggen op het buitenvlak van C. Aan de andere kant begint de maat op een kort los streepje op de bodem, zonder de voetlijn van SK.",
+    "bekend": "O-097-5 met V755 is verwant: de vraag bruto of netto (39,6 van karton tot karton) is bij STOP 2 beantwoord met 'zo laten'. De plaats van de maatlijn over wand C staat daar niet bij.",
+    "voorstel": "Meet vanaf de linkerwand C, waarvan de binnenkant wel te zien is, of maak de rechterwand C doorzichtig. Teken de hele voetlijn van SK op de bodem en laat de maatlijn daarop eindigen. Zeg in de zin: 'van de binnenkant van de wand'."
+   },
+   {
+    "bestand": "beeld-159.png",
+    "ontwerp": "oud-chitsu-B",
+    "plaats": "09.svg, beeld 5d (Kast binnen bekleden)",
+    "oordeel": "verschil in plaats",
+    "lezer": "Wrijft alleen in de vouwgroeven tussen P1, P2 en P3 en vraagt of dat bij F1 en F2 ook moet. Zin: druk het papier in elke spleet.",
+    "oorzaak": "Er staan vier wrijfpijlen in de spleten bij S1 en S2 en geen in de vier spleten langs de kopwanden E, naar F1 en F2. Die spleten staan wel gestreept onder het papier. Het beeld zegt dus minder dan de zin.",
+    "voorstel": "Zet ook een wrijfpijl in de spleten naar F1 en F2, of kortere pijlen in alle spleten. Kijk of de Chitsu's A en C hetzelfde beeld hebben."
+   },
+   {
+    "bestand": "beeld-039.png",
+    "ontwerp": "oud-d6",
+    "plaats": "08.svg, beeld 4e (Romp binnen bekleden)",
+    "oordeel": "verschil in deel",
+    "lezer": "Wrijft de hele bekleding in het vak vast, op de bodem en tegen KS en HW. Hij ziet niet welke flap op welke wand komt. Zin: druk de omslag van het vel aan tegen de wand (de bodem en de lange wanden zijn al in 4c en 4d gedaan).",
+    "oorzaak": "Het vak beslaat in beeld maar ongeveer 150 bij 150 van de 584 bij 600 punten. Drie wrijfpijlen en de oranje randen van de omslagen liggen daar over elkaar, deels over de doorzichtige HW. De omslag heeft geen naam en twee van de drie pijlen lijken op de bodem te liggen.",
+    "voorstel": "Vergroot het ene vak (een eigen schaal of een loep) en laat de andere drie vakken weg of afgesneden. Zet één pijl per omslag, op het vlak van de omslag zelf, met een grijs woord 'omslag'."
+   },
+   {
+    "bestand": "beeld-243.png",
+    "ontwerp": "oud-chitsu-B",
+    "plaats": "10.svg, beeld 6a (Klaar)",
+    "oordeel": "weet het niet",
+    "lezer": "'Ik zou het niet weten': een gesloten doos zonder pijl of handeling; misschien dichtklappen of het eindresultaat. Zin: klaar: de doos dicht.",
+    "oorzaak": "Een klaar-beeld heeft geen teken, pijl of oranje rand. Met de zin erbij is het duidelijk.",
+    "bekend": "Blinde lezer 0.9.3, nr. 5 (zonder O-nummer, in de tabel van docs/status/0.9.7-omzetten.md): gesloten, want een klaar-beeld toont het resultaat en is geen handeling (MT54, V357).",
+    "voorstel": "Niets doen; het punt is met reden gesloten en de zin zegt het."
+   }
+  ]
+ },
+ {
+  "deel": 4,
+  "gelezen": 71,
+  "goed": 55,
+  "nietBeoordeeld": [],
+  "rijen": [
+   {
+    "bestand": "beeld-094.png",
+    "ontwerp": "oud-d2",
+    "plaats": "25.svg, 16b (lade.lusje)",
+    "oordeel": "weet het niet",
+    "lezer": "Steekt het lusje door LV of schuift het ertegenaan; ziet geen gleuf ('door de wand, tegen de wand of onder de bodem? Ik zou het zonder zin niet weten'). Zin: dubbel door de snede, ± 25 mm blijft buiten.",
+    "oorzaak": "De snede in LV is in 16b niet getekend en ook niet in de loep. Het lusje ligt voor de onderrand van LV, half boven de tafel, zodat het onder de wand lijkt te gaan. De 25 mm die buiten blijft, staat niet in het beeld.",
+    "bekend": "O-095-19 (hersteld in C1, V711: alleen in de zin, 'het beeld is niet veranderd'); dezelfde fout als G-1 van 0.9.6 (185, 063), daar alleen in de nieuwe vormen hersteld",
+    "voorstel": "Het herstel van G-1 ook voor de oude lades: de snede in LV zichtbaar, in de loep de snede en het lusje in één lijn, de pijlpunt vóór de snede, en de maat 25."
+   },
+   {
+    "bestand": "beeld-118.png",
+    "ontwerp": "oud-chitsu-C",
+    "plaats": "08.svg, 4e (kast.sluiting)",
+    "oordeel": "maat ontbreekt of verkeerd",
+    "lezer": "Leest 25 als 'van de rand tot de pen' en weet niet of 25 de vrije lengte of het gelijmde deel is; de pijl wijst volgens hem van het werkstuk af. Zin: 25 mm op P3, 25 mm blijft vrij.",
+    "oorzaak": "Het lipje met de pen hangt boven P3 en is in de loep met een staande maatlijn gemeten: van de zwevende pen tot de rand van de plaat. Zo lijkt 25 een hoogte of een afstand tot de rand. De tweede 25 (vrij) staat er niet. De pijl staat tussen de twee sluitingen, naast de rand van P3, en eindigt op de tafel. De lijm onder het lipje is nauwelijks te zien.",
+    "bekend": "",
+    "voorstel": "In de loep het lipje plat op P3 tekenen met twee maten langs het lipje: 25 op de plaat (met de lijm) en 25 vrij. De pijl bij één lipje zetten, met de punt op zijn plaats."
+   },
+   {
+    "bestand": "beeld-136.png",
+    "ontwerp": "oud-o3a",
+    "plaats": "13.svg, 9a (kast.binnenScharnier)",
+    "oordeel": "opmaak",
+    "lezer": "Leest 10, 3, 27, 3, 10 goed, maar meldt dat de getallen over elkaar lopen en dat K2 (de rug) niet als code in het beeld staat.",
+    "oorzaak": "In de loep dekt het witte vlak van de linker 3 de 0 van '10' af (er staat '1C'), en dekt de rechter 10 de rechter 3 bijna geheel af. De zin noemt K2 (27 mm), maar het beeld heeft alleen de codes K1 en K3. De loep staat ver van zijn cirkel.",
+    "bekend": "",
+    "voorstel": "Op een rij korte maten de getallen om en om boven en onder de lijn zetten, of een grotere loep. De code K2 in het beeld."
+   },
+   {
+    "bestand": "beeld-148.png",
+    "ontwerp": "oud-d4",
+    "plaats": "07.svg, 4a (samen.schalenScharnier)",
+    "oordeel": "verschil in plaats",
+    "lezer": "Smeert lijm op de bovenrand van C L en zet de strook als scharnier over die rand, 10 mm aan elke kant; weet niet of hij in de knik of over een rand komt. Zin: strook SZ L–C L binnen, 10 mm op elke plaat.",
+    "oorzaak": "C L is afgesneden tot een lage reep: de donkere snijrand leest als de bovenrand waar de strook overheen gaat. Het lijmvlak op C L is alleen gestreept (van achteren gezien). De enige 10 in de loep loopt van het lijmvlak op SZ L over de donkere snijrand; de 10 op C L is niet te onderscheiden. Beeld 4c, dezelfde handeling rechts, is van de binnenkant getekend en toont de hoek wel.",
+    "bekend": "",
+    "voorstel": "4a zoals 4b en 4c tekenen: de camera aan de kant van SZ L, zodat de hoek tussen SZ L en C L open ligt en C L niet is afgesneden; in de loep twee maten van 10, één op elke plaat."
+   },
+   {
+    "bestand": "beeld-160.png",
+    "ontwerp": "oud-o1-pennenbak",
+    "plaats": "08.svg, 5d (schotten.bak.buiten)",
+    "oordeel": "verschil in handeling",
+    "lezer": "Vouwt de ene strook naar boven of binnen op SK en de andere naar onder; vraagt of zij plat op SK komen of haaks als voetjes naar buiten. Zin: til het deel op, vouw de flappen van 8 mm haaks naar buiten.",
+    "oorzaak": "Vier gebogen pijlen: de twee voor de bovenste flappen buigen met de punt over SK heen en lezen als 'plat op SK'. Er staat geen teken voor haaks of 90°. De stand vóór het vouwen (plat uitstekend) is niet als gestreepte omtrek te zien; alleen losse stukjes links achter. Het optillen staat niet in het beeld: SK ligt op de tafel terwijl de onderste flappen eronderdoor steken.",
+    "bekend": "O-10 (gesloten: hoofdbeeld hersteld in C2, V791; '× 2' akkoord bij STOP 2)",
+    "voorstel": "De pijlpunten laten eindigen bij de staande flap met '90°' erbij, de platte stand als gestreepte omtrek, en SK iets boven de tafel."
+   },
+   {
+    "bestand": "beeld-190.png",
+    "ontwerp": "oud-magneetdoos",
+    "plaats": "07.svg, 3f (bak.magneet)",
+    "oordeel": "verschil in handeling",
+    "lezer": "Legt de tweede magneet in de inkeping 'met de stip boven zoals getekend' en vraagt of de stip onder of boven moet. Zin: met de stip naar beneden. Zo gelegd is de pool omgekeerd en stoten de magneten elkaar af.",
+    "oorzaak": "In de loep staat 'stip' boven de losse magneet. De enige zichtbare stip zit op de magneet in wand B2, half achter de losse magneet. Dat de stip van de losse magneet onder zit, is niet getekend.",
+    "bekend": "",
+    "voorstel": "De stip aan de onderkant laten zien: de losse magneet gekanteld in de loep, of een gestreepte stip op zijn onderkant met 'stip onder'. De stip op de magneet in B2 weglaten of verklaren. Een fout hier is na het lijmen niet te herstellen."
+   },
+   {
+    "bestand": "beeld-226.png",
+    "ontwerp": "oud-o1-pennenbak",
+    "plaats": "07.svg, 4c (bak.binnen)",
+    "oordeel": "opmaak",
+    "lezer": "Leest de handeling goed (P2 op bodem A wrijven), maar noemt de flappen een kluwen van lijnen met grote driehoeken die hij niet kan duiden, ziet rechts papier door de wand naar buiten steken en mist de contour om P2.",
+    "oorzaak": "De opstaande randen en hoeken van P2 staan schuin; hun verborgen randen zijn als lange gestreepte lijnen dwars over bodem A getekend. Een hoek van P2 steekt rechts buiten de achterwand B. P2 heeft geen oranje contour.",
+    "bekend": "",
+    "voorstel": "De verborgen randen van de flappen in dit beeld weglaten, de flappen binnen de bak houden en de contour om het deel op A zetten."
+   },
+   {
+    "bestand": "beeld-250.png",
+    "ontwerp": "oud-d7",
+    "plaats": "08.svg, 5c (binnendoos.buiten)",
+    "oordeel": "verschil in deel",
+    "lezer": "Vouwt de twee lange zijden omhoog tegen de wanden B, maar denkt dat de hoge klep van P1 al staat en blijft staan ('vouw ik die ook?'). Zin: vouw de lange wand omhoog tegen de bak en tegen klep MK, en wrijf aan.",
+    "oorzaak": "Klep MK staat achter het papier en heeft in 5c geen code; alleen 'P1' staat op het hoge stuk. Dat stuk is al opgezet getekend, zonder oranje contour, zonder gestreepte omtrek van de platte stand en zonder eigen pijl. De bruine strook onder aan de klep heeft geen naam. Het teken voor aanwrijven ontbreekt, zoals ook in beeld-028, -052 en -100, waar de zin 'wrijf aan' zegt.",
+    "bekend": "Alleen het teken aanwrijven: O-097-19 (17), groep L. De klep zelf staat niet in de tabel.",
+    "voorstel": "Een pijl en een gestreepte omtrek voor het stuk op de klep, met de code MK en een verwijslijn; het teken aanwrijven erbij."
+   },
+   {
+    "bestand": "beeld-256.png",
+    "ontwerp": "oud-o3",
+    "plaats": "14.svg, 10b (samen.dekselbakOpK3)",
+    "oordeel": "maat ontbreekt of verkeerd",
+    "lezer": "Zet de U-vorm op K3 met de buitenkant 3 mm van de rand; 'hoe ver aan de andere zijden staat er niet'. Zin: voor 2 mm, achter 3 mm van de rand.",
+    "oorzaak": "Alleen de 3 staat in het beeld, in een loep aan de buitenrand van K3 onder wand G; de 2 ontbreekt. De kast ligt open en is van achteren getekend (de kubus toont alleen B), dus welke rand 'voor' en welke 'achter' heet, is niet te zien: de rand met de 3 is na het dichtklappen juist de rand bij de opening.",
+    "bekend": "",
+    "voorstel": "Beide maten in het beeld, elk in een eigen loep. In de zin de rand noemen in plaats van voor en achter, bijvoorbeeld 'wand G … mm van de buitenrand van K3'. Eerst nagaan bij welke rand 2 en 3 horen."
+   },
+   {
+    "bestand": "beeld-280.png",
+    "ontwerp": "oud-veelhoek",
+    "plaats": "09.svg, 4c (bak.binnen)",
+    "oordeel": "verschil in plaats",
+    "lezer": "Legt de strook om de buitenkant van de achthoekige doos; vraagt of de strook binnen of buiten komt. Zin: druk de strook aan, wand na wand, tot in elke hoek (binnen bekleden).",
+    "oorzaak": "De pijlen beginnen buiten de doos en wijzen tegen de buitenkant van de wanden. De platte stand van de strook steekt links en rechts buiten de doos uit. De voorste wanden zijn doorzichtig met de stippen en de oranje lijnen ervoor, zodat het papier op de buitenkant lijkt te liggen; het blauw van de buitenkant is er niet te zien. Het beeld is klein in een groot leeg kader.",
+    "bekend": "",
+    "voorstel": "De voorste wanden laag afsnijden in plaats van doorzichtig tekenen, met het blauw van de buitenkant zichtbaar; de pijlen binnen de doos laten lopen; het beeld groter."
+   },
+   {
+    "bestand": "beeld-298.png",
+    "ontwerp": "oud-chitsu-A",
+    "plaats": "08.svg, 5b (kast.binnen)",
+    "oordeel": "maat ontbreekt of verkeerd",
+    "lezer": "Legt het vel op de drie platen 'binnen de linnen rand' en meldt dat niet staat hoeveel linnen rondom zichtbaar blijft. Zin: 2 mm van de buitenrand.",
+    "oorzaak": "De 2 mm staat alleen in de zin; er is geen loep of maat. De omtrek van het vel op de platen (de merktekens) is ook niet getekend.",
+    "bekend": "",
+    "voorstel": "Een loep op één hoek met de maat 2 aan beide zijden, zoals in 10b van O3 of 13c van D2."
+   },
+   {
+    "bestand": "beeld-304.png",
+    "ontwerp": "oud-d7",
+    "plaats": "22.svg, 16a (samen.kappenSchuiven)",
+    "oordeel": "weet het niet",
+    "lezer": "Schuift de kap over het eind van de doos, maar noemt 'vak 1' misleidend en denkt dat de kap misschien juist in de doos schuift. Zin: schuif de kap in vak 1.",
+    "oorzaak": "De kap gaat over de doos (kop en uitleg), maar zin en beeld gebruiken de tekst van een lade: 'vak 1' met een gestreepte opening op het eind van de doos. De Middenklep heeft hier geen vak. De zin lost de twijfel niet op, maar maakt hem groter; 16b ('vak 2') en 16c ('de kap in vak 1 en 2') hebben hetzelfde.",
+    "bekend": "O-095-9 / O-096-96 b (gesloten, V700: het cijfer 1 werd 'vak 1'); dat het bij een kap niet klopt, staat er niet",
+    "voorstel": "Een eigen zin voor kappen: 'Schuif de linkerkap over de doos.', 'Schuif de rechterkap over de doos.', 'Schuif beide kappen tot zij elkaar raken.'; in het beeld geen 'vak n' en geen opening, wel de gestreepte eindstand van de kap om de doos."
+   },
+   {
+    "bestand": "beeld-316.png",
+    "ontwerp": "oud-bakkentoren",
+    "plaats": "17.svg, 12b (bak.binnen)",
+    "oordeel": "verschil in handeling",
+    "lezer": "Laat het vel recht in de bak zakken; ziet niet of de randen voorgevouwen omhoog staan of nog plat zijn, en noemt de contour verwarrend omdat hij niet om het vel loopt. Zin: vouw het vel losjes voor en laat het zakken.",
+    "oorzaak": "Het voorvouwen heeft geen pijl en geen vouwlijn. De schuin omhoog staande randen lezen in deze stand als één plat vel; hun buitenrand is een dunne streeplijn, terwijl de oranje contour langs de bodem en de hoeken loopt en elkaar aan de hoeken kruist. De codes A, B en C van de bak staan op het vel.",
+    "bekend": "",
+    "voorstel": "De contour om de buitenrand van het hele vel, de vouwen als streep-puntlijn met vier korte vouwpijlen, de randen steiler, en A, B en C niet op het vel."
+   },
+   {
+    "bestand": "beeld-322.png",
+    "ontwerp": "oud-chitsu-A",
+    "plaats": "05.svg, 2e (kast.buiten)",
+    "oordeel": "verschil in handeling",
+    "lezer": "Vouwt de korte randen om, wrijft en laat drogen; ziet in de loep een schuin gesneden flap en schrijft dat het instoppen van de hoek niet is aangegeven. Zin: vouw de korte zijden om en stop de hoekvouw in.",
+    "oorzaak": "De loep toont alleen de eindstand: de schuine rand van de flap op het linnen van de lange zijde. Het hoekje dat eerst om de dikte van het karton wordt ingedrukt, heeft geen pijl en geen eigen stand.",
+    "bekend": "O-4 (gesloten: hersteld in C2, V790); in dit beeld van de chitsu is het instoppen niet te lezen",
+    "voorstel": "In de loep de stand vóór het omvouwen tekenen, met het hoekje en een pijl naar binnen, of een eigen beeld voor het instoppen."
+   },
+   {
+    "bestand": "vel-10.png",
+    "ontwerp": "oud-d7",
+    "plaats": "25.svg, vel 2 van 7 (grijsbord), deel KU2",
+    "oordeel": "maat ontbreekt of verkeerd",
+    "lezer": "Mist de straal of diepte van de uitsparing en rekent zelf 119,5 − 2 × 34,75 = 50 breed, straal 25 'als het een halve cirkel is'; leest 115,5 (de maat van KA1) in de opening van de boog als de breedte daarvan.",
+    "oorzaak": "Bij de boog van KU2 staat alleen 34,75, rechts. Straal, breedte en diepte ontbreken, ook in het controleblok en in het detail. Het detail heet 'groter' maar is 1× en heeft geen enkele maat. Het getal 115,5 van KA1 staat precies in de open mond van de boog. De boog is als een hoekige lijn getekend.",
+    "bekend": "Verwant: O-092-9, O-093-3 (hersteld in C1, V706: geen snijmaat over een maat van een opening) en O-096-88 (hersteld in C1, V728: detailvakken); de ontbrekende straal staat er niet",
+    "voorstel": "'straal 25' en de 34,75 aan beide kanten bij de boog en in het detail; 115,5 onder de bovenrand in KA1 zetten; het detail weglaten als het niet groter is dan de tekening."
+   },
+   {
+    "bestand": "nodig-34.png",
+    "ontwerp": "oud-o3a",
+    "plaats": "13.svg, NODIG bij stap 9 (kast.binnenScharnier)",
+    "oordeel": "verschil in plaats",
+    "lezer": "Plakt de strook over de naad tussen K1 en K2 en weet niet of 'K1–K2' ook K2 zelf betreft. Zinnen 9a en 9b: strook K1–K2–K3, over K2 en beide spleten.",
+    "oorzaak": "NODIG noemt het linnen 'P6 · strook K1–K2', de zinnen van dezelfde stap noemen 'strook K1–K2–K3'. Eén strook heeft twee namen, en de naam in NODIG wijst maar één van de twee spleten aan.",
+    "bekend": "O-096-91 (gesloten in C1, V701: code en naam staan samen onder Nodig; de zin zelf is niet veranderd)",
+    "voorstel": "In NODIG en op het snijvel dezelfde naam als in de zin: 'strook K1–K2–K3'."
+   }
+  ]
+ },
+ {
+  "deel": 5,
+  "gelezen": 70,
+  "goed": 50,
+  "nietBeoordeeld": [],
+  "rijen": [
+   {
+    "bestand": "beeld-101.png",
+    "ontwerp": "oud-bakkentoren",
+    "plaats": "12.svg, 7e: \"Lijm het lipje 25 mm op WK van helft A; 24 mm blijft vrij.\"",
+    "oordeel": "verschil in plaats",
+    "lezer": "Steekt lipje en pen door sleuven in de hoek, trekt ze langs WL en lijmt de uiteinden op de groene plekken aan de andere kant van WL. Maten ontbreken.",
+    "oorzaak": "Het doelvlak WK van helft A ligt aan de verborgen achterkant; de lijm schijnt als groen kruisje door de rand van WL. Pen en lipje hangen op papier over de zichtbare WK, dus de code WK wijst naar het verkeerde vlak. De gestreepte hulplijnen lopen langs WL en lezen als een band. De 25 en de 24 uit de zin staan niet in het beeld.",
+    "bekend": "O-096-74 (het lipje met de pen; hersteld in C2/F, V800, V895), O-097-64 (alleen de zin van 7e, open); de plaats en de maten in 7e niet",
+    "voorstel": "Camera naar de kant waar WK van helft A te zien is; lipje kort voor zijn plaats; 25 en 24 in de loep, zoals 4e van de Chitsu met 25."
+   },
+   {
+    "bestand": "beeld-329.png",
+    "ontwerp": "oud-chitsu-C",
+    "plaats": "08.svg, 4c: \"Lijm de uiteinden van de band aan de binnenkant vast en druk aan.\"",
+    "oordeel": "weet het niet",
+    "lezer": "Kleine bandjes op de voeg tussen P1 en P2 plaatsen, door gleufjes?; \"ik zou dit niet zonder tekst kunnen doen\".",
+    "oorzaak": "De uiteinden zijn vier heel kleine oranje blokjes, ook in de loep van 2:1; geen pijl, geen lijmarcering bij het teken kwast, de sneden zijn niet te zien en de code S1 ontbreekt.",
+    "bekend": "",
+    "voorstel": "Sterkere loep op één sluiting (zoals 12:1 in 4a), met de sneden, groene lijm onder de uiteinden, een wrijfpijl en de code S1."
+   },
+   {
+    "bestand": "beeld-347.png",
+    "ontwerp": "oud-chitsu-B",
+    "plaats": "08.svg, 4f: \"Sluit de doos: de lus gaat over de pen.\"",
+    "oordeel": "verschil in deel",
+    "lezer": "Steekt de twee pennen door de lussen in de zijkant.",
+    "oorzaak": "Pen en lus hebben dezelfde oranje contour en de rechte pijl wijst haaks op de wand naar de pen: niet te zien is dat de lus over de pen gaat.",
+    "bekend": "",
+    "voorstel": "Alleen het deel dat beweegt een oranje contour, en de pijl in de richting waarin de lus over de pen schuift. Hetzelfde beeld staat in Chitsu C en (3:1) in de Bakkentoren 7f."
+   },
+   {
+    "bestand": "beeld-155.png",
+    "ontwerp": "oud-o5",
+    "plaats": "10.svg, 6c: \"Leg gewicht op de legplanken. Laat drogen; haal de mallen (42 mm) weg.\"",
+    "oordeel": "verschil in handeling",
+    "lezer": "Houdt de mal tegen de zijkant, zet de schotten ertegenaan en wrijft; daarna 10 min drogen. Het weghalen van de mal en het gewicht op de planken niet gelezen.",
+    "oorzaak": "De zigzagpijl en de golfpijlen zeggen wrijven, terwijl de zin gewicht zegt. Niets toont dat de mallen weg gaan. Er is één mal te zien, de tweede zit achter de plank. De romp ligt op zijn kant, maar de kubus toont B boven.",
+    "bekend": "O-097-19 (3) (wanneer de mal weg mag; naar groep L, een los beeldpunt), O-097-64 (kubus bij O5 6d; open)",
+    "voorstel": "In 6c alleen het teken van drogen, zonder wrijfpijl; het weghalen van de mallen een eigen beeld met een pijl, of ten minste een pijl op de mal."
+   },
+   {
+    "bestand": "beeld-341.png",
+    "ontwerp": "oud-bakkentoren",
+    "plaats": "05.svg, 2b: \"Lijm de zijrand van WK en zet hem tegen de rand van DD.\"",
+    "oordeel": "verschil in plaats",
+    "lezer": "Lijm op de achterrand van DD en WK er rechtop op zetten; op of tegen is niet zeker te zien.",
+    "oorzaak": "De pijl gaat recht omlaag boven de rand en de groene streepjes liggen op de bovenrand van DD; de gestreepte hulplijnen vallen bijna samen met die rand. Of WK naast DD komt of erop, is zo niet te zien.",
+    "bekend": "",
+    "voorstel": "Een loep op één hoek met de voet van de wand naast de plaat, of de hulplijnen tot op de tafel met de voetafdruk van de wand gestreept naast de plaat."
+   },
+   {
+    "bestand": "beeld-131.png",
+    "ontwerp": "oud-bakkentoren-d5",
+    "plaats": "16.svg, 13b: \"Lijm de zijranden van G en zet ze tegen de rand van F.\"",
+    "oordeel": "verschil in plaats",
+    "lezer": "Zet G \"op of tegen\" de randen van F; niet te zien welke van de twee.",
+    "oorzaak": "Zelfde als beeld-341: de pijl gaat omlaag boven de rand van F, de hulplijnen vallen maar net buiten F, en de lijm op de voorrand is een dunne donkere lijn.",
+    "bekend": "",
+    "voorstel": "Zelfde herstel als bij beeld-341; de lijm op de zichtbare voorrand duidelijk groen."
+   },
+   {
+    "bestand": "beeld-119.png",
+    "ontwerp": "oud-d4",
+    "plaats": "14.svg, 8h: \"Vouw vel P15–P18 losjes voor en houd het boven zijn plaats.\"",
+    "oordeel": "weet het niet",
+    "lezer": "Laat het papier in de schaal zakken tegen SD, tegen de achterwand of tegen C; \"ik zou het niet zeker weten\".",
+    "oorzaak": "Het vel hangt half achter de middenbak en de punt van de pijl staat bij de rand van C. Er zijn geen merktekens en er staat geen \"op SV\"; de zin noemt de wand ook niet.",
+    "bekend": "",
+    "voorstel": "\"op SV\" onder de code van het vel (zoals \"op LB\" elders), hulplijnen naar SV, de pijl binnen de schaal; of de wand in de zin. In 8g ontbreekt \"op SV\" ook."
+   },
+   {
+    "bestand": "beeld-311.png",
+    "ontwerp": "oud-o4",
+    "plaats": "10.svg, 6a: \"Zet het schot in de romp, 56,1 mm van de wand; lijm de flappen vast.\"",
+    "oordeel": "maat ontbreekt of verkeerd",
+    "lezer": "Leest 56,1 als de afstand van SK naar een los oranje streepje midden op T: \"ik weet niet waar ik moet meten\".",
+    "oorzaak": "De maat loopt goed, van de voet van de linkerwand RZ naar de lijn van het schot. Maar die lijn staat niet op T: er is alleen een kort los streepje. De verticale hulplijn van SK loopt op papier precies door het wandeind van de maat, zodat dat eind de plaats van het schot lijkt.",
+    "bekend": "",
+    "voorstel": "De voetlijn van SK over heel T gestreept tekenen en de maat op een plaats zetten waar geen hulplijn door haar begin loopt."
+   },
+   {
+    "bestand": "beeld-161.png",
+    "ontwerp": "oud-kraagdoos",
+    "plaats": "08.svg, 5c: \"Knip de hoeken af onder 45°, 2,8 mm van de plaat.\"",
+    "oordeel": "maat ontbreekt of verkeerd",
+    "lezer": "Knipt de hoeken af, maar de 2,8 loopt in het lege vlak buiten de snijlijn: \"ik weet niet wat ik moet meten\".",
+    "oorzaak": "In de loep staat de maat onder de oranje snijlijn, op de tafel: zij hoort bij de onderkant van de plaat, terwijl het papier in dit beeld hoger ligt. Het puntje van de plaat steekt onder de snijlijn uit, dus de knip lijkt binnen de plaat te vallen.",
+    "bekend": "G-4 van 0.9.6 (V636, docs/0.9.6/blinde-lezer.md: \"de maat lag op de tafel\"); daar alleen hersteld in de nieuwe vormen",
+    "voorstel": "De maat op de hoogte van het papier zetten, van de gestreepte plaathoek naar de snijlijn, zoals 2c van de Chitsu (3,5). Elke plaat onder het papier nalopen."
+   },
+   {
+    "bestand": "beeld-263.png",
+    "ontwerp": "oud-o3a",
+    "plaats": "15.svg, 11b: \"Zet de bak op de kast: voor 2 mm, achter 3 mm van de rand.\"",
+    "oordeel": "maat ontbreekt of verkeerd",
+    "lezer": "Zet de bak 2 mm van de voeg; de afstand tot de andere randen ontbreekt.",
+    "oorzaak": "De loep toont alleen de 2 aan de kant van de voeg. De 3 achter staat niet in het beeld, en \"voor\" en \"de rand\" uit de zin zijn niet terug te vinden: de 2 staat bij de voeg.",
+    "bekend": "",
+    "voorstel": "De 3 ook in het beeld (tweede loep of een maat met verwijslijn) en in de zin \"2 mm van de voeg\" in plaats van \"voor\"."
+   },
+   {
+    "bestand": "beeld-227.png",
+    "ontwerp": "oud-magneetdoos",
+    "plaats": "08.svg, 4c: \"Vouw de overlap van 5 mm om de hoek en lijm hem vast.\"",
+    "oordeel": "maat ontbreekt of verkeerd",
+    "lezer": "Vouwt het flapje om de hoek; \"de breedte van het flapje staat er niet\". Lijm niet gelezen.",
+    "oorzaak": "De loep van 2:1 heeft plaats genoeg, maar de 5 van de zin staat er niet in; ook het teken kwast ontbreekt, terwijl de zin \"lijm vast\" zegt.",
+    "bekend": "",
+    "voorstel": "De 5 in de loep op het flapje, en het teken lijm als er hier nog gelijmd wordt."
+   },
+   {
+    "bestand": "beeld-041.png",
+    "ontwerp": "oud-magneetdoos",
+    "plaats": "06.svg, 3a: \"Teken op B2 en K4 inkepingen af: 57 uit het midden, 11 en 10,5 hoog.\"",
+    "oordeel": "maat ontbreekt of verkeerd",
+    "lezer": "Tekent de plaatsen goed af (57, 57, 11, 10,5), maar de grootte van het vierkant ontbreekt, en of 11 en 10,5 tot het hart of tot de rand lopen is niet duidelijk.",
+    "oorzaak": "De maat van de inkeping (10,5 × 10,5) komt pas in 3b, terwijl hier wordt afgetekend. Zin en beeld zeggen niet dat de maten tot het hart lopen; \"10,5 hoog\" op de liggende klep K4 is een afstand vanaf de vouw.",
+    "bekend": "",
+    "voorstel": "In de zin of de loep \"10,5 × 10,5\" toevoegen en een hartkruisje in het vierkant; \"van de vouw\" in plaats van \"hoog\"."
+   },
+   {
+    "bestand": "nodig-11.png",
+    "ontwerp": "oud-d2",
+    "plaats": "08.svg, NODIG van stap 5 \"Deuren op de romp\"",
+    "oordeel": "weet het niet",
+    "lezer": "Twee breedten (22 en 20) met dezelfde namen; welke binnen en welke buiten komt, staat er niet.",
+    "oorzaak": "P31, P32 (22 × 134) en P33, P34 (20 × 134) heten allebei \"strook DZ L–Z L, DZ R–Z R\". De zinnen 5a tot en met 5h zeggen \"strook DZ L–Z L binnen\" en \"buiten\", zonder code of breedte. Het snijvel (74.svg) helpt niet: P31 heet \"Binnenscharnier\" en P33 \"scharnier binnen\".",
+    "bekend": "G-7 van 0.9.6 en O-096-91 (hersteld in C1, V701: code en naam samen onder Nodig); binnen of buiten staat daar niet bij",
+    "voorstel": "In NODIG en op het snijvel \"binnen\" en \"buiten\" bij de strook zetten, en de code (P31 …) in de zin of in het beeld."
+   },
+   {
+    "bestand": "beeld-257.png",
+    "ontwerp": "oud-d7",
+    "plaats": "15.svg, 12c: \"Druk de plaat aan en laat drogen onder een gewicht.\"",
+    "oordeel": "opmaak",
+    "lezer": "Drukt de BP's aan, maar vraagt welk deel: de zigzagpijl staat op MK.",
+    "oorzaak": "De wrijfpijl staat in het midden tussen de twee platen BP en ligt daardoor op klep MK, die los moet blijven. De zin zegt \"de plaat\" zonder code.",
+    "bekend": "O-097-64 (alleen de zin \"de plaat\" bij twee platen, open); de pijl op MK niet",
+    "voorstel": "Een wrijfpijl op elke BP, of op één BP; \"Druk beide platen BP aan\"."
+   },
+   {
+    "bestand": "beeld-113.png",
+    "ontwerp": "oud-veelhoek",
+    "plaats": "08.svg, 3n: \"Zet de bak met de bodem op het vel, op de merktekens (vel P2).\"",
+    "oordeel": "opmaak",
+    "lezer": "Zet de bak goed op het vel, maar de oranje streepjes staan ver buiten de bak op de tafel \"en lijken nergens bij te horen\".",
+    "oorzaak": "De hulplijnen staan op de vier hoeken van de rechthoek om de achthoek, niet op de hoeken van de achthoek. De merktekens van de zin zijn zo niet te vinden.",
+    "bekend": "",
+    "voorstel": "De hulplijnen op echte hoeken van de bodem zetten, bij elke veelhoek."
+   },
+   {
+    "bestand": "beeld-149.png",
+    "ontwerp": "oud-d3",
+    "plaats": "08.svg, 5f: \"Vouw de omslag naar binnen en wrijf aan (vel P3).\"",
+    "oordeel": "opmaak",
+    "lezer": "Vouwt de flap goed, maar ziet losse blauwe punten bij de hoek BZR/BV: moeten die ook gevouwen worden?",
+    "oorzaak": "Aan de staande hoek bij BZR steken twee driehoekige hoekflappen van het papier van de bak in de lucht en over de wand; ook links bij BZL steekt een puntje uit.",
+    "bekend": "O-097-57 (het vel van de bak van de Kubus, P1 en P2, heeft geen verstek op de deellijn; open, vraag bij STOP 3); vermoedelijk dezelfde oorzaak",
+    "voorstel": "O-097-57 (a): hetzelfde verstek als bij P6 (V884); daarna dit beeld opnieuw bekijken."
+   },
+   {
+    "bestand": "beeld-275.png",
+    "ontwerp": "oud-chitsu-B",
+    "plaats": "06.svg, 3c: \"Strijk vel P3 glad op de plaat.\"",
+    "oordeel": "opmaak",
+    "lezer": "Wrijft de goede strook aan, maar P3 staat er twee keer (kartonplaat en linnen): \"echt verwarrend\". Hetzelfde bij beeld-083 en beeld-239 (P2).",
+    "oorzaak": "Platen en vellen van de Chitsu delen de letter P; in één beeld staat P3 bij de plaat en bij het vel. De zin noemt alleen \"de plaat\", niet S1.",
+    "bekend": "O-097-60 (naar groep L, antwoord 16a: een andere letter raakt elke stuklijst)",
+    "voorstel": "Zonder de codes te veranderen: in het beeld \"vel P3\" schrijven bij papier en linnen, en in de zin het doel noemen (\"over S1\")."
+   },
+   {
+    "bestand": "nodig-5.png",
+    "ontwerp": "oud-chitsu-A",
+    "plaats": "05.svg, NODIG van stap 2 \"Kast buiten bekleden\"",
+    "oordeel": "opmaak",
+    "lezer": "Legt alles goed klaar, maar P2 is zowel het karton Bodem als het linnen.",
+    "oorzaak": "P2 Bodem (150 × 212) en Linnen P2 (536 × 242) staan in dezelfde kolom; de zinnen 2a en 2b noemen eerst het vel P2 en dan de plaat P2.",
+    "bekend": "O-097-60 (naar groep L, antwoord 16a); de rij noemt alleen Chitsu B en C, het geldt ook voor A",
+    "voorstel": "\"vel P2\" in NODIG en in het beeld; O-097-60 aanvullen met Chitsu A."
+   },
+   {
+    "bestand": "beeld-203.png",
+    "ontwerp": "oud-o4",
+    "plaats": "06.svg, 3b: \"Leg het begin van de strook buiten tegen de lange wand RA.\"",
+    "oordeel": "opmaak",
+    "lezer": "Plaatst de strook tegen de achterwand, maar weet niet zeker of het de achterwand of de rechter zijwand is.",
+    "oorzaak": "De code RA uit de zin staat niet in het beeld, omdat de strook ervoor ligt. De strook heeft geen oranje contour. De zigzaglijn loopt over RZ.",
+    "bekend": "O-097-28 (zelfde punt bij O3 3b; naar groep L, een los beeldpunt)",
+    "voorstel": "\"op RA\" in grijs op de strook, zoals bij andere vellen, en de oranje contour om de strook."
+   },
+   {
+    "bestand": "vel-5.png",
+    "ontwerp": "oud-chitsu-C",
+    "plaats": "16.svg, Linnen vel 1",
+    "oordeel": "opmaak",
+    "lezer": "Snijdt de goede delen, maar weet niet bij welk deel de looprichting hoort (P4 of P5) en kan schuine maten in de details niet aan een lijn koppelen.",
+    "oorzaak": "De pijlen van de looprichting van P3 tot en met P6 staan buiten de delen; die van P4 en P5 staan naast elkaar onder P4. De vier details staan op 1×, dus even klein als de tekening, terwijl de legenda \"groter\" zegt; teksten als \"14 × 13,5 schuin\" lopen over de snijlijnen.",
+    "bekend": "O-096-88 (detailvakken niet goed te lezen; hersteld in C1, V728) en O-094-19 (maten tot op 0,01; groep L); hier nog te zien bij een kruisvormig vel",
+    "voorstel": "De looprichting in het deel zetten, of met een verwijslijn; per detail alleen de hoek tonen op ten minste 2×, met de maten naast het deel."
+   }
+  ]
+ },
+ {
+  "deel": 6,
+  "gelezen": 70,
+  "goed": 51,
+  "rijen": [
+   {
+    "bestand": "beeld-036.png",
+    "ontwerp": "oud-chitsu-A",
+    "plaats": "pagina 06, beeld 3a",
+    "oordeel": "opmaak",
+    "lezer": "Smeert de strook P3 in (goed), maar: \"P3 staat er twee keer (...) Heel verwarrend\".",
+    "oorzaak": "Het vel linnen P3 en de plaat karton P3 dragen dezelfde code in één beeld; niets in de code zegt welk van de twee een vel is.",
+    "bekend": "O-097-60 (groep L: een andere letter raakt elke stuklijst). Het punt noemt alleen Chitsu B en C; Chitsu A heeft het ook.",
+    "voorstel": "In het beeld het label van een vel als \"vel P3\" schrijven als een plaat dezelfde code heeft; de stuklijst blijft dan gelijk."
+   },
+   {
+    "bestand": "beeld-054.png",
+    "ontwerp": "oud-bakkentoren",
+    "plaats": "pagina 19, beeld 13b",
+    "oordeel": "maat ontbreekt of verkeerd",
+    "lezer": "\"Waartussen de 34 mm loopt zie ik niet; in de loep zijn het twee losse korte streepjes in het niets.\" Vermoedt: van bodem DD tot de onderkant van de bak. Leest bak 3, 4 en 5 als al geplaatst.",
+    "oorzaak": "De maat 34 staat los in de ruimte tussen de bak en de helft, met twee korte oranje streepjes. Zij raakt de tafel, de helft en de onderrand van de bak niet zichtbaar. De zin zegt \"34 mm boven de tafel\". Het bakje dat beweegt heeft geen label \"bak 2\", en de wachtende bakken 3, 4 en 5 staan achter de helft alsof zij er al in zitten.",
+    "bekend": "O-096-74, punt (3): hersteld in F (V895, codes van de andere bakken); de plaats van de maat is niet opgelost.",
+    "voorstel": "De maat tekenen op de wand WK zelf, van de tafel tot de onderkant van de groene baan (de lijmbaan toont de plaats al). Het bewegende bakje het label \"bak 2\" geven."
+   },
+   {
+    "bestand": "beeld-066.png",
+    "ontwerp": "oud-d2",
+    "plaats": "pagina 20, beeld 12b",
+    "oordeel": "opmaak",
+    "lezer": "Legt MD1 op het vel (goed), maar: \"Er zweven losse oranje streepjes links en onder boven de tafel die nergens bij horen\"; weet niet wat de zwevende driehoek MD doet.",
+    "oorzaak": "Twee van de vier geleidelijnen staan niet bij een hoek van de driehoek; zij lijken op de hoeken van de omhullende rechthoek te staan. De tweede plaat MD hangt in haar stand in de doos boven de tafel, zonder reden in deze stap.",
+    "bekend": "",
+    "voorstel": "Geleidelijnen alleen op de echte hoeken van de omtrek van het deel. De tweede MD weglaten (× 2 zegt genoeg) of plat naast het vel leggen."
+   },
+   {
+    "bestand": "beeld-072.png",
+    "ontwerp": "oud-bakkentoren",
+    "plaats": "pagina 19, beeld 13a",
+    "oordeel": "verschil in plaats",
+    "lezer": "\"bak 2 t/m 5: al geplaatst in de andere deur\"; \"De groene arcering steekt buiten bodem DD uit over de tafel: moet daar lijm op de onderkant van het bakje?\"",
+    "oorzaak": "Het lijmvlak op de bodem is het hele vierkant van de bak, terwijl DD een driehoek is; de helft van de groene arcering ligt op de tafel. De bakken 2 tot en met 5, die nog niet geplaatst zijn, staan opgestapeld achter de helft. Bak 1 zelf heeft geen label.",
+    "bekend": "O-096-74, punt (3), alleen voor de codes van de andere bakken (hersteld in F, V895). Het lijmvlak buiten DD: niet gevonden.",
+    "voorstel": "Het lijmvlak afsnijden op de omtrek van DD. Bakken die nog moeten komen weglaten uit het beeld, en \"bak 1\" bij het bakje zetten."
+   },
+   {
+    "bestand": "beeld-126.png",
+    "ontwerp": "oud-d3",
+    "plaats": "pagina 13, beeld 7k",
+    "oordeel": "weet het niet",
+    "lezer": "Zet \"het hele dichtgeklapte werkstuk\" op de tafel. \"Waar de doos op komt zie ik niet (...) Er staat geen lijm. Dus ik zou niet zeker weten wat het doel is.\"",
+    "oorzaak": "De zin zegt \"Zet het deksel met T op het vel\". In het beeld ligt T boven, zit het deksel dicht op de bak, heeft de hele doos de oranje contour, en is vel P10 onder de doos niet te zien.",
+    "bekend": "O-097-60 (de Kubus toont het deksel op de bak in plaats van op het vel, 7k), naar groep L. De blinde lezer weet hier echt niet wat hij moet doen: weeg het punt opnieuw.",
+    "voorstel": "Het deksel omgedraaid tekenen met T onder, boven het ingelijmde vel P10 met merktekens, en de bak opengeklapt ernaast; zoals bij de andere beelden \"op het vel\"."
+   },
+   {
+    "bestand": "beeld-144.png",
+    "ontwerp": "oud-bakkentoren",
+    "plaats": "pagina 17, beeld 12c",
+    "oordeel": "opmaak",
+    "lezer": "Wrijft het vel op de bodem vast (goed), maar: de flappen lijken \"naar binnen geklapt; of ik die eerst moet vouwen zie ik niet. De lijnen kruisen elkaar in de hoeken en geven een onleesbaar beeld.\"",
+    "oorzaak": "De flappen \"op B\" en \"op C\" liggen naar binnen geklapt plat op de bodem, in dezelfde kleur en met dezelfde stippen als het bodemvlak. Alleen zwarte lijnen scheiden ze, en in de vier hoeken kruisen die. Het bodemvlak zelf heeft geen contour.",
+    "bekend": "",
+    "voorstel": "De flappen losjes omhoog tekenen (bijvoorbeeld 45°), of de rand van een liggende flap licht en gestreept, en het bodemvlak als enige een oranje contour geven."
+   },
+   {
+    "bestand": "beeld-156.png",
+    "ontwerp": "oud-d3",
+    "plaats": "pagina 14, beeld 8c",
+    "oordeel": "weet het niet",
+    "lezer": "Schuift P16, P17 \"tegen de binnenkant bij DZL en T\". \"De drager heeft geen eigen code (...) De pijl begint in de bak: moet het van onderaf naar boven? Ik zou het niet zeker weten.\"",
+    "oorzaak": "De zin zegt \"van onder tegen DV\", maar DV is doorzichtig en heeft in dit beeld geen code. De codes DZL en T, van vlakken erachter, staan op het papier. De doos is dicht, dus het papier zit in een gesloten doos; de pijl begint op BZR. De zin zegt \"wrijf glad\", het teken aanwrijven ontbreekt.",
+    "bekend": "",
+    "voorstel": "Het deksel open of los tekenen met de binnenkant van DV naar boven. Op zijn minst: DV als code bij de gestreepte plaat, DZL en T weg, en het teken aanwrijven erbij."
+   },
+   {
+    "bestand": "beeld-162.png",
+    "ontwerp": "oud-bakkentoren",
+    "plaats": "pagina 08, beeld 5c",
+    "oordeel": "verschil in deel",
+    "lezer": "Klapt P1 omhoog \"tegen de open achterzijde (de wand naast WL)\"; \"De wand achter P1 heeft geen eigen code zichtbaar; ik weet niet of daar karton zit.\"",
+    "oorzaak": "De zin zegt \"tegen WK\", maar de code WK staat in het beeld op de wand linksvoor. Dat is de WK van de andere helft. De wand waar het vel tegen komt, ligt achter het papier en heeft geen code; wie de zin volgt, zoekt de verkeerde wand. De twee helften staan dicht tegen elkaar en hun delen dragen dezelfde codes.",
+    "bekend": "Verwant: O-096-74, punt (1) (het label \"op WK\" als doel gelezen; hersteld in C2), maar niet dit beeld.",
+    "voorstel": "De andere helft zonder codes of doorzichtig tekenen, en op het vel \"op WK\" zetten, zoals in 5a."
+   },
+   {
+    "bestand": "beeld-192.png",
+    "ontwerp": "oud-d6",
+    "plaats": "pagina 10, beeld 6e",
+    "oordeel": "weet het niet",
+    "lezer": "Leest de twee vouwen goed, maar: \"Er zijn vier of vijf pijlen zonder nummer die elkaar overlappen; de volgorde lijkt mij niet vrij (...) Ik zou dit niet zeker kunnen uitvoeren.\"",
+    "oorzaak": "Eén beeld toont twee handelingen: de lange wand omhoog en de omslag van de korte wand naar binnen. Vier pijlen en alle vouwlijnen zijn oranje en hebben geen nummer, en de lade is klein getekend (schaal 1:6; ongeveer de halve breedte van het kader is leeg).",
+    "bekend": "O-096-77 (pijlen zonder volgorde); in de tabel van 0.9.7 als dubbel verwerkt onder T1, T3 en T8.",
+    "voorstel": "Twee beelden maken (eerst de lange wand omhoog, dan de omslag), of de pijlen 1 en 2 nummeren en het beeld groter tekenen."
+   },
+   {
+    "bestand": "beeld-198.png",
+    "ontwerp": "oud-veelhoek",
+    "plaats": "pagina 07, beeld 3h",
+    "oordeel": "verschil in deel",
+    "lezer": "\"Alle wanden heten B, dus welke aan de beurt is lees je alleen aan de vouwlijn. Waar de strook begint en eindigt is lastig.\"",
+    "oorzaak": "De zin zegt \"naar wand B1\". In het beeld heten alle zichtbare wanden B, zonder nummer, en de wand die aan de beurt is ligt achter het papier zonder code.",
+    "bekend": "Verwant: O-097-28 (de code uit de zin staat niet in het beeld), groep L; dat gaat over O3 3b.",
+    "voorstel": "In de reeks \"strook om de bak\" de wanden in het beeld nummeren zoals in de zin (B1, B2, ...), met de code op de strook bij de wand die aan de beurt is."
+   },
+   {
+    "bestand": "beeld-282.png",
+    "ontwerp": "oud-veelhoek",
+    "plaats": "pagina 08, beeld 3k",
+    "oordeel": "verschil in handeling",
+    "lezer": "Vouwt alleen de flappen om op de bodem, in de volgorde 1 tot en met 4; noemt geen knippen. \"Er zijn meer pijlen dan nummers.\"",
+    "oorzaak": "De zin zegt \"Knip de inkepingen en vouw de onderrand om\". Het beeld heeft geen teken voor knippen en geen kniplijnen, en de inkepingen zijn al open (ook al in 3c en 3h). Het knippen is nergens te zien.",
+    "bekend": "Alleen het tweede deel: O-095-17 (meer pijlen dan nummers), hersteld in F met een regel in de legenda (V904).",
+    "voorstel": "Als het vel al ingeknipt op het snijvel staat: \"Knip de inkepingen en\" uit de zin halen. Anders een apart beeld vóór 3k met de schaar en de kniplijnen."
+   },
+   {
+    "bestand": "beeld-300.png",
+    "ontwerp": "oud-d7",
+    "plaats": "pagina 17, beeld 14d",
+    "oordeel": "opmaak",
+    "lezer": "Leest het omvouwen goed, maar: \"Bij de ronding liggen veel pijlen over elkaar en is het heel klein; welke tandjes welke kant op gaan kan ik niet lezen. Een loep ontbreekt.\"",
+    "oorzaak": "Bij de halve maan liggen de tandjes, hun stand vóór het vouwen en vier pijlen (heel en gestreept) over elkaar in een klein vlak, met wand KC ervoor; de helft van de boog ligt achter die wand.",
+    "bekend": "",
+    "voorstel": "Een loep op de boog met de tandjes en één pijl naar binnen; in het grote beeld de pijlen bij de tandjes weglaten."
+   },
+   {
+    "bestand": "beeld-312.png",
+    "ontwerp": "oud-veelhoek",
+    "plaats": "pagina 06, beeld 3c",
+    "oordeel": "maat ontbreekt of verkeerd",
+    "lezer": "Vouwt het flapje om de hoek (goed); \"Hoe breed het flapje is staat er niet.\"",
+    "oorzaak": "De zin noemt \"de overlap van 15 mm\", het beeld toont geen 15. Licht punt: de vouwlijn ligt vast en de strook is al op maat gesneden.",
+    "bekend": "",
+    "voorstel": "De maat 15 bij het flapje zetten, van de vouwlijn tot de rand."
+   },
+   {
+    "bestand": "beeld-318.png",
+    "ontwerp": "oud-chitsu-A",
+    "plaats": "pagina 08, beeld 5c",
+    "oordeel": "opmaak",
+    "lezer": "Wrijft het voeringvel vast (goed), maar: \"P1 staat er twee keer: als plaat links en (denk ik) als papier rechts. Verwarrend.\"",
+    "oorzaak": "Het binnenvel P1 heeft dezelfde code als plaat P1, en het label van het vel staat op plaat P3, los van de contour van het vel.",
+    "bekend": "O-097-60 (groep L); zie ook beeld-036.",
+    "voorstel": "Het label \"vel P1\" met een aanwijslijn naar de rand van het vel."
+   },
+   {
+    "bestand": "beeld-330.png",
+    "ontwerp": "oud-chitsu-B",
+    "plaats": "pagina 09, beeld 5b",
+    "oordeel": "maat ontbreekt of verkeerd",
+    "lezer": "\"Afstand tot de rand staat er niet.\" Ook: \"P1 staat er twee keer\", \"De losse oranje streepjes op de tafel horen nergens bij\", en F1 en F2 missen aan één kant de contour.",
+    "oorzaak": "De zin zegt \"2 mm van de buitenrand\", maar er is geen maat en geen loep. De geleidelijnen staan bij de hoeken van de omhullende rechthoek en niet bij het kruisvormige vel. De contour is bij F1 en F2 aan de buitenkant onderbroken.",
+    "bekend": "De dubbele code: O-097-60. De maat en de geleidelijnen: niet gevonden.",
+    "voorstel": "Een loep op een hoek met de maat 2 van het vel tot de buitenrand, geleidelijnen op de echte hoeken van het vel (zelfde oorzaak als beeld-066), en de contour rondom sluiten."
+   },
+   {
+    "bestand": "beeld-336.png",
+    "ontwerp": "oud-o2",
+    "plaats": "pagina 14, beeld 10b",
+    "oordeel": "maat ontbreekt of verkeerd",
+    "lezer": "\"De 2,2 lijkt in de loep de breedte van een grijze strook te zijn; of dat de groef is of de afstand van bak tot rand zie ik niet, want de bak staat niet in de loep. Een maat tot de buitenrand ontbreekt.\"",
+    "oorzaak": "De loep (20:1) toont alleen papier en de donkere spleet. De achterrand van de bak, waar de 2,2 naartoe loopt, is niet getekend omdat de bak nog in de lucht hangt. De 3,3 mm aan de voorkant uit de zin staat niet in het beeld.",
+    "bekend": "O-097-19, punt (14) (3,3 mm niet in beeld), naar groep L. De loep zonder de bak: niet gevonden.",
+    "voorstel": "In de loep de omtrek van de bak op zijn plaats tekenen (oranje streepjes), met 2,2 tot de rand van K1, en een tweede loep of maat voor de 3,3 aan de voorkant."
+   },
+   {
+    "bestand": "beeld-342.png",
+    "ontwerp": "oud-o3",
+    "plaats": "pagina 05, beeld 2e",
+    "oordeel": "maat ontbreekt of verkeerd",
+    "lezer": "Plaatst T goed, maar: \"45,5 lees ik van de bovenrand naar de lijmlijn, maar of dat de boven- of onderkant van T is staat er niet.\"",
+    "oorzaak": "In de loep eindigt de maat bij een dubbele groene streepjeslijn (de boven- en onderkant van de dikte van T). De twee lijnen liggen dicht op elkaar en T zelf is op die plaats niet getekend. De zin zegt ook niet welke kant. Volgens de maten (RV 47,5 en karton van 2) is het de bovenkant.",
+    "bekend": "",
+    "voorstel": "Zin: \"Lijm T tussen de wanden, de bovenkant 45,5 mm onder de bovenrand.\" In de loep de dikte van T op haar plaats tekenen, met de maat op de bovenste lijn."
+   },
+   {
+    "bestand": "beeld-348.png",
+    "ontwerp": "oud-d2",
+    "plaats": "pagina 13, beeld 8a",
+    "oordeel": "opmaak",
+    "lezer": "Smeert drie randen van P in (goed), maar: \"In de loep zit de lijm maar op de bovenste helft van de dikte; is dat zo bedoeld, of is dat het voeringpapier?\"; ook \"maar één schot, geen × 2\".",
+    "oorzaak": "Het lijmvlak en de oranje contour dekken in de loep (10:1) maar ongeveer de helft van de kopse kant; daaronder blijft een grijze strook karton zonder lijm. De zin zegt \"alle legplanken\", het beeld toont één plank zonder \"× 2\".",
+    "bekend": "O-097-17 (hersteld in D, V855: daar is dit beeld gemaakt); de halve dikte is een rest daarvan.",
+    "voorstel": "Het lijmvlak over de volle dikte van de plank tekenen, en \"× 2\" boven het beeld zetten."
+   },
+   {
+    "bestand": "nodig-12.png",
+    "ontwerp": "oud-d2",
+    "plaats": "pagina 21, stap 13, kolom NODIG",
+    "oordeel": "weet het niet",
+    "lezer": "\"Welke delen ik nodig heb staat er niet; ik kan dus niet zeggen voor welk werk het is. Een onderdelenlijst ontbreekt.\"",
+    "oorzaak": "De stap \"Middendriehoeken op de romp\" lijmt MD1 en MD2 op de romp, maar NODIG noemt alleen lijm, kwast, gewicht en de droogtijd. Een montagestap noemt geen eerder gemaakte delen; dezelfde vorm staat in stap 10 van oud-o2 en stap 13 van oud-bakkentoren.",
+    "bekend": "O-096-78 (hersteld in C1: V702, V703, V740, V704). Dat herstel dekt onderdelen onder de verkeerde kop en de gaten, niet de beklede delen in een montagestap.",
+    "voorstel": "In montagestappen een kop \"Klaar uit eerdere stappen\" met de delen, hier: romp, en 2× middendriehoek MD (stap 12)."
+   }
+  ],
+  "nietBeoordeeld": []
+ }
+]

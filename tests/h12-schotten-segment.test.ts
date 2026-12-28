@@ -8,7 +8,7 @@ import { omhulling } from "../src/boxbuilder/kern/ruimte";
 import { berekenTemplate, KAARTEN, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import type { TemplateResultaat } from "../src/boxbuilder/kern/templates/type";
 import { vertaal, vul, type Sleutel } from "../src/i18n";
-import { maakHandleidingVan } from "../src/boxbuilder/pdf/handleiding";
+import { maakHandleidingVan } from "./helpers/eens";
 
 const indeling = (rijen: number, vakken: number) => ({
   vakindeling: { richting: "lengte" as const, methode: "doorlopend" as const, rijen: Array.from({ length: rijen }, () => ({ aandeel: 1, vakken: Array.from({ length: vakken }, () => ({ aandeel: 1 })) })) },
@@ -53,7 +53,7 @@ describe("SC-a … SC-c: testgevallen", () => {
     const stappen = handleidingStappen(o, r);
     expect(stappen.filter((s) => s.id.startsWith("samen.schottenPlaatsen")).map((s) => s.segment)).toEqual(["bakBoven", "lade1"]);
     const k = koppen(o);
-    expect(index(k, "Schotten in de romp plaatsen")).toBeLessThan(index(k, "Romp op K1"));
+    expect(index(k, "Schot in de romp plaatsen")).toBeLessThan(index(k, "Romp op K1"));
     expect(index(k, "Schotten in de lade plaatsen")).toBeLessThan(index(k, "Lade passen"));
     expect(binnenGastheer(r)).toEqual([]);
     // SC4: elk schottenonderdeel een eigen bekleedstap met een eigen vlak; HL9 en BV6 blijven gedekt
@@ -80,12 +80,12 @@ describe("SC-a … SC-c: testgevallen", () => {
     expect(binnenGastheer(r)).toEqual([]);
   });
 
-  it("SC-c: bakkentoren met vakken in laag 2: “Schotten in bak 2 plaatsen” vóór “Bakken verlijmen”", () => {
+  it("SC-c: bakkentoren met vakken in laag 2: “Schot in bak 2 plaatsen” vóór “Bakken verlijmen”", () => {
     const o = met(nieuwOntwerpVan("bakkentoren", "nl"), { laag2: indeling(1, 2) });
     const r = berekenTemplate(o);
     expect(onderdelenVan(r).fouten).toEqual([]);
     const k = koppen(o);
-    expect(index(k, "Schotten in bak 2 plaatsen")).toBeLessThan(k.findIndex((x) => x.startsWith("Bakken verlijmen")));
+    expect(index(k, "Schot in bak 2 plaatsen")).toBeLessThan(k.findIndex((x) => x.startsWith("Bakken verlijmen")));
     expect(binnenGastheer(r)).toEqual([]);
   });
 });

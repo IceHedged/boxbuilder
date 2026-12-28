@@ -4,7 +4,8 @@
 // Zuivere functies; elk gereedschap gaat door `pasToe` (MK4): er is geen tweede weg naar een ontwerp.
 import type { Maatlijn } from "../maatlijnen";
 import type { Ontwerp, Vakindeling } from "../ontwerp";
-import type { Blok3D, Vec3 } from "../ruimte";
+import type { LinnenScharnier } from "../scharnieren";
+import type { Blok3D, Scharnier, Vec3 } from "../ruimte";
 import { berekenTemplate } from "../templates";
 import type { TemplateResultaat } from "../templates/type";
 import { vakRechthoeken, vakMaten } from "../bouwstenen/vakindeling";
@@ -17,8 +18,9 @@ import { type BakPlaats, type ModulairPlan } from "./modules";
 // B4 (0.9.5): LUCHT en inBak staan in module/gedeeld.ts (ook voor de beweging van een bak met een lade, LN2)
 import { inBak, LUCHT, type RompBak } from "./module/gedeeld";
 import { BAK_BEWEGING } from "./module/lade";
-import { meerRompen, padInRomp, rompNamen } from "./rompen";
+import { laagVan, meerRompen, padInRomp, rompNamen, rompRuimte } from "./rompen";
 import { ROMP_TEKEN } from "./boom";
+import { zwenkPlafond } from "./zwenk-beeld";
 
 /** MU5: de cel om een cel in een bak (Alt + klik); een cel van de doos heeft er geen. */
 export function ouderCel(pad: string): string | null {
@@ -94,6 +96,24 @@ export function zetVakindeling(o: Ontwerp, segment: string, vakindeling: Vakinde
 }
 
 /**
+ * H17.2, K6 ("kopiëren naar alle lagen"; 27.33 V652, V831; 0.9.7, stap D): de vakindeling van één bak van de modulaire
+ * toren naar alle bakken, zoals "Naar alle lagen" van de Bakkentoren. Elke bak gaat door hetzelfde gereedschap als het
+ * paneel Vakken (`zetVakindeling`): de inhoud verhuist mee met zijn vak (MA4) en de kaders gelden. Weigert één bak, dan
+ * verandert er niets: de weigering met het nummer van die bak. Een bak die de vakindeling al heeft, blijft zoals hij is.
+ */
+export function vakkenNaarAlleLagen(o: Ontwerp, romp: string): Ontwerp | { bak: number; weigering: Weigering } {
+  const vakindeling = rompRuimte(o, romp).vakindeling;
+  let uit = o;
+  for (const naam of rompNamen(o)) {
+    if (JSON.stringify(rompRuimte(o, naam).vakindeling) === JSON.stringify(vakindeling)) continue;
+    const na = zetVakindeling(uit, naam, structuredClone(vakindeling));
+    if (isWeigering(na)) return { bak: laagVan(naam) ?? 0, weigering: na };
+    uit = na;
+  }
+  return uit;
+}
+
+/**
  * MU2, ME1: slepen aan een steun: de hoogte van het niveau eronder (cel `pad`), van `start` met `delta` mm. Stap 1 mm
  * (MR18: een hoogte is een heel getal); Alt = fijn: 0,5. De hoogte is daarna vastgezet. Buiten de kaders: geweigerd.
  */
@@ -127,6 +147,9 @@ export function grepen(r: Pick<TemplateResultaat, "modulair" | "blokken">): Map<
 }
 
 
+/** V838: ligt het midden van het blok in het karton van de bak? */
+const middenIn = (b: Blok3D, bak: { min: Vec3; max: Vec3 }): boolean => [0, 1, 2].every((i) => (b.min[i]! + b.max[i]!) / 2 > bak.min[i]! && (b.min[i]! + b.max[i]!) / 2 < bak.max[i]!);
+
 /**
  * Per losse bak (exemplaar): hoe ver hij stijgt ten opzichte van zijn gastheer, en wat er met hem meegaat. H27.25, LW2
  * (bouwplan 0.9, 0.9.3): ook per losse wand: zij stijgt uit haar sleuven (met haar lusje), zoals een bak.
@@ -152,9 +175,15 @@ function banen(r: Pick<TemplateResultaat, "modulair" | "blokken" | "lades">): { 
     const lade = new Set((r.lades ?? []).filter((l) => l.naBak === (bak.beweging ?? `${BAK_BEWEGING}${bak.pad}`)).flatMap((l) => l.blokken));
     const vrij = (gast ? gast.max[1] : (bak.rand ?? randDoos)) - bak.min[1] + LUCHT;
     // TO2 (c) (0.9.6, stap D; V581): hangt er een bak van de toren boven de romp, dan stijgt de bak tot daar, niet erin
-    const weg = bak.plafond === undefined ? vrij : Math.max(0, Math.min(vrij, bak.plafond - bak.max[1]));
-    if (lade.size) return { weg, bevat: (b: Blok3D) => (vanRomp(b, bak.voor) && inBak(b, bak, wandIds)) || lade.has(b.id), eigen: true as const };
-    return { weg, bevat: (b: Blok3D) => vanRomp(b, bak.voor) && inBak(b, bak, wandIds) };
+    // ZN2, V630 (0.9.7, stap D; V837, O-096-64): in de doos van de zwenkniveaus is dat een open zwenkbak op de rand
+    const plafond = bak.plafond ?? (gast ? undefined : zwenkPlafond(r, bak, bak.voor));
+    const weg = plafond === undefined ? vrij : Math.max(0, Math.min(vrij, plafond - bak.max[1]));
+    // MU9 (0.9.7, stap D; V838): ook een module die in de bak ligt en zelf beweegt (een inzet, een dekseltje, een klep,
+    // een deurtje) gaat met de bak mee, en het losse dekseltje dat op de bak ligt (het gaat eerst af, dan komt de bak)
+    const dek = new Set((r.lades ?? []).filter((l) => l.id === (bak.beweging ?? `${BAK_BEWEGING}${bak.pad}`).replace(BAK_BEWEGING, "dekseltje.")).flatMap((l) => l.blokken));
+    const bevat = (b: Blok3D) => (vanRomp(b, bak.voor) && (inBak(b, bak, wandIds) || middenIn(b, bak))) || dek.has(b.id);
+    if (lade.size) return { weg, bevat: (b: Blok3D) => bevat(b) || lade.has(b.id), eigen: true as const };
+    return { weg, bevat };
   });
   const losse = wanden.flatMap((e) => {
     const wand = r.blokken.find((b) => b.id === e.blok);
@@ -188,6 +217,49 @@ export function uitElkaar(r: Pick<TemplateResultaat, "modulair" | "blokken" | "l
     const op = (v: Vec3): Vec3 => [v[0], v[1] + dy, v[2]];
     return { ...b, min: op(b.min), max: op(b.max) };
   });
+}
+
+/**
+ * MU9 (0.9.7, stap D; V838): de scharnieren onder Uit elkaar (f van 0 tot 1): de as van een klep of een deurtje in een
+ * losse bak gaat met die bak mee omhoog. Niets in een bak: dezelfde lijst (G22).
+ */
+export function uitElkaarScharnieren(r: Pick<TemplateResultaat, "modulair" | "blokken" | "lades" | "scharnieren">, f: number): Scharnier[] | undefined {
+  const stijging = scharnierStijging(r, f);
+  if (!stijging.size) return r.scharnieren;
+  return r.scharnieren!.map((s) => (stijging.has(s.id) ? { ...s, punt: omhoog(s.punt, stijging.get(s.id)!) } : s));
+}
+
+const omhoog = (v: Vec3, dy: number): Vec3 => [v[0], v[1] + dy, v[2]];
+
+/** V838, V846: hoe ver elk scharnier in een losse bak onder Uit elkaar (f van 0 tot 1) met die bak stijgt; niets: een lege lijst. */
+function scharnierStijging(r: Pick<TemplateResultaat, "modulair" | "blokken" | "lades" | "scharnieren">, f: number): Map<string, number> {
+  const uit = new Map<string, number>();
+  const lijst = f > 0 && r.scharnieren?.length ? banen(r) : [];
+  if (!lijst.length) return uit;
+  const perId = new Map(r.blokken.map((b) => [b.id, b]));
+  for (const s of r.scharnieren!) {
+    const eigen = s.blokken.flatMap((id) => perId.get(id) ?? []);
+    const dy = eigen.length ? lijst.filter((x) => eigen.every((b) => x.bevat(b))).reduce((a, x) => a + x.weg * f, 0) : 0;
+    if (dy) uit.set(s.id, dy);
+  }
+  return uit;
+}
+
+/**
+ * MU9, KT1, H21 (0.9.7, stap D; V846): wat aan zo'n scharnier vastzit en geen blok van het model is, gaat ook mee: de linten van
+ * een klepstop en de stroken en de as van een linnen scharnier. Geen scharnier in een losse bak: dezelfde lijsten (G22).
+ */
+export function uitElkaarBanden<L extends { draai: string; klep: Vec3; zijkant: Vec3 }>(r: Pick<TemplateResultaat, "modulair" | "blokken" | "lades" | "scharnieren">, linten: L[], linnen: LinnenScharnier[], f: number): { linten: L[]; linnen: LinnenScharnier[] } {
+  const stijging = scharnierStijging(r, f);
+  if (!stijging.size) return { linten, linnen };
+  const op = (b: Blok3D, dy: number): Blok3D => ({ ...b, min: omhoog(b.min, dy), max: omhoog(b.max, dy) });
+  return {
+    linten: linten.map((l) => (stijging.has(l.draai) ? { ...l, klep: omhoog(l.klep, stijging.get(l.draai)!), zijkant: omhoog(l.zijkant, stijging.get(l.draai)!) } : l)),
+    linnen: linnen.map((s) => {
+      const dy = s.draai ? stijging.get(s.draai) : undefined;
+      return dy ? { ...s, as: { ...s.as, punt: omhoog(s.as.punt, dy) }, stroken: [op(s.stroken[0], dy), op(s.stroken[1], dy)] } : s;
+    }),
+  };
 }
 
 /** MU9: de grootste weg van "Uit elkaar" (0 = er is niets om uit elkaar te halen: de schuif is grijs). */

@@ -82,7 +82,7 @@ export function bouwSteunen(steunen: SteunVerzameld[], uit: ModuleDelen, gastId:
     });
     // MR2: bekleed als een schot (H11.2): papier (lengte + 2 × 8) × (2 × hoogte + t), over de bovenrand
     // H27.23, DI2: met de eigen dikte van de steun (2 × hoogte + t_d)
-    const papier = uit.karton.filter((r) => soort.codes.includes(r.code)).map((r) => ({ code: r.code, lengte: r.lengte + 2 * 8, breedte: 2 * r.breedte + (r.dikte ?? t), aantal: r.aantal }));
+    const papier = uit.karton.filter((r) => soort.codes.includes(r.code)).map((r) => ({ code: r.code, lengte: r.lengte + 2 * 8, breedte: 2 * r.breedte + (r.dikte ?? t), ...(r.dikte !== undefined ? { rand: r.dikte } : {}), aantal: r.aantal }));
     const eerste = uit.karton.find((r) => r.code === soort.codes[0])!;
     uit.bekleding.push(
       vlak(id, "schotten", "schotpapier", { Lo: eerste.lengte, Wo: eerste.dikte !== undefined ? eerste.dikte + 2 * p : ts, Ho: eerste.breedte }, ids.map((b) => ({ id: b, zijde: "buiten" as const, alleen: ["links", "rechts", "boven", "voor", "achter"] })), "schottenBekleden", {

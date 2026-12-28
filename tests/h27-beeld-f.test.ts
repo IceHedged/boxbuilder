@@ -3,7 +3,7 @@
 // De ontwerpen zijn de composities van stap F (tests/helpers/composities.ts, f086); de beelden zonder camera (snel).
 import { describe, expect, it } from "vitest";
 import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import { modulaireVoorbeelden } from "./helpers/composities";
@@ -126,9 +126,10 @@ describe("GP4: de knop: het gat vanaf de dichtstbijzijnde randen; beide maten in
     expect(voet[1]).toBeGreaterThanOrEqual(plaat.max[1]);
     expect(voet[1]).toBeLessThan(plaat.max[1] + 0.5);
   });
-  it("GP4: de knop: geen lijm en geen droogtijd; een priem voor het gat (Nodig)", () => {
+  it("GP4: de knop: geen lijm en geen droogtijd; een meetlat en een priem voor het gat (Nodig, V702)", () => {
     const stap = klepKnop().model.stappen.find((s) => s.id === "klep.knop")!;
-    expect(stap.nodig.hulp.map((t) => t.sleutel)).toEqual(["hulp.priem"]);
+    expect(stap.nodig.hulp.map((t) => t.sleutel)).toEqual(["hulp.meetlat", "hulp.priem"]);
+    expect(stap.nodig.onderdelen!.map((t) => [t.sleutel, t.waarden!.n])).toEqual([["hulp.knop", "1"]]);
     expect(stap.nodig.drogen).toBeUndefined();
   });
   it("GP4, LC8: de knop van een lade hoort bij het front: in 'lade passen' zijn de frontplaat en de knop het actiedeel", () => {

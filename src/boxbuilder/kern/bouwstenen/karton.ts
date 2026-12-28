@@ -39,6 +39,11 @@ export interface Plaat extends Karton {
    */
   uitsparingen?: Gat[];
   /**
+   * V994 (0.9.7, stap H; STOP 3, vraag 6; O-097-77; H18.4, M6): de halve inkeping van een kruisschot, per exemplaar (KS1 van
+   * boven, KS2 van onder): een snijlijn op het kartonvel en in het snijoverzicht. De maat van de plaat en de indeling blijven.
+   */
+  sleuven?: Record<string, Gat[]>;
+  /**
    * HS9, V108 (bouwplan 0.8.7): een eigen naamsleutel voor dit deel (i18n), als de code alleen niet genoeg zegt: LV is
    * "Achterkant lade" als het front met de halve maan een eigen code heeft (LH). Zonder: de naam van de code.
    */

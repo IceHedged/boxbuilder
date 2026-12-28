@@ -1,0 +1,567 @@
+{
+ "punten": [
+  {
+   "nr": "G-1",
+   "soort": "maat ontbreekt of verkeerd",
+   "wat": "Een bak op K3 zetten (O3a 11b, O3 10b): de zin zegt \"voor 2 mm, achter 3 mm van de rand\". Volgens het beeld is de 2 de afstand tot de voeg (de rug) en de 3 die tot de buitenrand. In de dichte doos is de buitenrand van K3 juist de voorkant. Wie de zin volgt, zet de bak omgekeerd: 1 mm verschoven.",
+   "beelden": [
+    "beeld-263",
+    "beeld-256"
+   ],
+   "oorzaak": "src/boxbuilder/kern/instructie/samenvoegen.ts:755-775 (aanslagen) noemt de +z-kant altijd \"voor\". De kast ligt daar opengeklapt (plat); K3 is omgedraaid, dus voor en achter wisselen. De zin wordt gemaakt op samenvoegen.ts:442 (beeld.plaatsVoorAchter). Vergelijk regeldocument: K1 = K3 = W + t + uk (t = 2 aan de rug, uk = 3 aan de andere kanten).",
+   "herstel": "Bij een plaat van de open kast de randen noemen in plaats van voor en achter: \"2 mm van de voeg, 3 mm van de buitenrand\". De maten zelf blijven gelijk. Een test voor O3 en O3a. Hetzelfde bij K1, zodat elke kaart één zin heeft.",
+   "slot": "herstellen",
+   "ernst": "misbouw",
+   "nieuwSinds096": "Nee: aanslagen() en de zin staan ook zo op origin/main."
+  },
+  {
+   "nr": "G-2",
+   "soort": "verschil in handeling",
+   "wat": "Magneetdoos 3f: de loep toont \"stip\" boven de losse magneet. De lezer legt hem met de stip boven; de zin zegt beneden. Zo gelijmd stoten de magneten elkaar af, en dat is niet te herstellen.",
+   "beelden": [
+    "beeld-190"
+   ],
+   "oorzaak": "src/boxbuilder/teken/beeld.ts:2724-2728 geeft het label aan elke zichtbare stip binnen de loep. In 3f is dat de stip van de magneet in B2 (src/boxbuilder/kern/instructie/magneet.ts:244, stipsWand). De stip onder de losse magneet wordt niet getekend.",
+   "herstel": "Label alleen bij een stip van het actiedeel. In 3f de stippen van B2 weglaten en op de losse magneet een gestreepte stip aan de onderkant tekenen (bestaand streepje voor verborgen), met het bestaande label \"stip\". Alleen in dit beeld; de poolregel verandert niet.",
+   "slot": "herstellen",
+   "ernst": "misbouw",
+   "nieuwSinds096": "Nee: label en stipsWand staan ook op origin/main (sinds 0.9.0)."
+  },
+  {
+   "nr": "G-3",
+   "soort": "verschil in handeling",
+   "wat": "Een deksel op het vel. Los deksel (D5 14b, 14c, 14e): F ligt in het beeld boven en de open kant op het vel, terwijl de zin zegt \"met de bodem op het vel\"; daarna gaan de pijlen omlaag en zegt de zin \"omhoog\". De lezer plakt de open kant op het vel. Kubus 7k: de hele dichte doos met T boven, terwijl de zin zegt \"het deksel met T op het vel\"; de lezer weet niet wat hij doet.",
+   "beelden": [
+    "beeld-127",
+    "beeld-182",
+    "beeld-248",
+    "beeld-126"
+   ],
+   "oorzaak": "src/boxbuilder/kern/instructie/bekleden/index.ts:1276-1310 (opVel) tilt het skelet op zoals het in de stand van de stap staat en keert een deksel niet om. Bij de Kubus is de hele dichte doos het actiedeel.",
+   "herstel": "Bekend als O-097-51 en O-097-60 (beide groep L, antwoord 16a). Zij staan hier omdat de lezer echt iets anders bouwt. (a) Nu herstellen: het deksel ligt in deze beelden op zijn kop, met F of T op het vel; geen vel en geen maat verandert, wel een reeks beelden van D5 en D3 (voorstel). (b) Laten staan in groep L, met alleen de code F op het vlak en een zin die het beeld volgt.",
+   "slot": "open: keuze van de gebruiker",
+   "ernst": "misbouw",
+   "nieuwSinds096": "Nee: O-097-51 is al zo op origin/main; de Kubus was vóór STOP 2 bekend."
+  },
+  {
+   "nr": "G-4",
+   "soort": "maat ontbreekt of verkeerd",
+   "wat": "Het lipje met de pen op de plaat (Chitsu 4e, Bakkentoren 7e). De 24 of 25 leest als een afstand van de rand naar binnen; het gelijmde deel van 25 staat niet in het beeld. Bij de Bakkentoren ligt de WK van helft A achter, en de zichtbare code WK hoort bij de andere wand: de lezer lijmt op de verkeerde plaats. Een lipje dat naar binnen ligt, laat de doos niet sluiten.",
+   "beelden": [
+    "beeld-367",
+    "beeld-118",
+    "beeld-101"
+   ],
+   "oorzaak": "src/boxbuilder/kern/instructie/overig.ts:483-505: het beeld heeft één maat (het vrije deel, regel 505), in de loep verticaal getekend omdat het lipje boven de plaat hangt. Er is geen maat voor LIJMVLAK. Beeld dd heeft geen kijkOp naar de plaat met de pen. De pijl staat midden tussen de twee lipjes (voorPunt van beide samen).",
+   "herstel": "Een tweede maat van 25 op het lijmvlak op de plaat; beide maten langs het lipje in de loep; een pijl per lipje; dd.kijkOp naar het vlak van penPlaat (Bakkentoren). Getallen en zin blijven gelijk.",
+   "slot": "herstellen",
+   "ernst": "misbouw",
+   "nieuwSinds096": "Deels: het recept bestond al; de zin met 25 en 24 is van V799 (0.9.7). Verwant O-096-74 (4), dat het bij de Chitsu niet oploste."
+  },
+  {
+   "nr": "G-5",
+   "soort": "verschil in plaats",
+   "wat": "Het groene lijmvlak is de hele plaats van het nieuwe deel, ook waar geen karton ligt. D7 12a: de arcering vult de open bak en de lezer smeert lijm in de bak (op C en A) in plaats van op de bovenranden. Bakkentoren 13a: de helft van de arcering ligt naast de driehoek DD op de tafel.",
+   "beelden": [
+    "beeld-212",
+    "beeld-072"
+   ],
+   "oorzaak": "src/boxbuilder/kern/instructie/samenvoegen.ts:413 (a.lijm) en :1129 (b.lijm in lagenVerlijmen) gebruiken k.actie.punten, het hele vlak van het actiedeel, zonder het af te snijden op het vlak van de gastheer. opGastheer en overlapRechthoek (regel 679-690) bestaan al.",
+   "herstel": "Het lijmvlak in beide regels afsnijden op de omtrek van de gastheer (ook een driehoek). Bij 12a en 12b blijven dan alleen de bovenranden groen. Neem bij 13a mee: het bewegende bakje heet \"bak 1\" en de wachtende bakken staan los naast de helft.",
+   "slot": "herstellen",
+   "ernst": "misbouw",
+   "nieuwSinds096": "Nee: dezelfde regel staat op origin/main (samenvoegen.ts:340 daar)."
+  },
+  {
+   "nr": "G-6",
+   "soort": "weet het niet",
+   "wat": "Lusje van een oude lade (D2 16b): de snede in LV is niet te zien, ook niet in de loep; het lusje lijkt onder de wand te gaan. De lezer weet niet waar het door moet.",
+   "beelden": [
+    "beeld-094"
+   ],
+   "oorzaak": "src/boxbuilder/kern/instructie/overig.ts:646-647 en 703-717: het lusje ruim voor het front, de pijl tot vlak voor de snede en de loep op de snede gelden alleen bij nieuw096/zicht095 (nieuwe vormen). De oude lades houden het beeld van vóór G-1 en G-11.",
+   "herstel": "Het herstel van V636 (1) en V637 (2) ook voor de oude kaarten in de lijst HERZIEN (O3, O4, O5, D2, D6). Geen maat en geen nieuw teken.",
+   "slot": "herstellen",
+   "ernst": "hindert",
+   "nieuwSinds096": "Nee: bestond al; O-095-19 (V711) veranderde alleen de zin."
+  },
+  {
+   "nr": "G-7",
+   "soort": "verschil in handeling",
+   "wat": "De band door de sneden (Chitsu 4b, Bakkentoren 7b) en de uiteinden vastlijmen (Chitsu 4c). In de loep van 14:1 of 20:1 is alleen de band te zien, geen snede. De lezer legt de band op het linnen of leest de 4 als de afstand tussen twee einden. In 4c zijn de uiteinden vier blokjes in een loep van 2:1, zonder zichtbare lijm of snede en zonder de code S1.",
+   "beelden": [
+    "beeld-104",
+    "beeld-339",
+    "beeld-329"
+   ],
+   "oorzaak": "src/boxbuilder/kern/instructie/overig.ts:375-378: alleen de ladetoren (naad) krijgt loepMax 7 en de wand eromheen (V618). De Bakkentoren heeft geen kijkOp naar de wand met de sneden. Beeld c (regel 390-400) heeft geen loepDelen, dus de loep omvat beide lussen.",
+   "herstel": "loepMax en loepPunten op de sneden voor elke kaart in HERZIEN, zoals V618; kijkOp haaks op de wand met de sneden; de pijl eindigt vlak voor de snede; in beeld c loepDelen = de uiteinden van één lus, met de code S1.",
+   "slot": "herstellen",
+   "ernst": "hindert",
+   "nieuwSinds096": "Nee: het recept bestond al; V618 herstelde het in 0.9.6 alleen voor de ladetoren."
+  },
+  {
+   "nr": "G-8",
+   "soort": "maat ontbreekt of verkeerd",
+   "wat": "De plaats van een snede: tot het begin, het midden of het eind? Bij het lusje (79) en bij de Chitsu (46,5 en 47,5) loopt de maat tot het midden, maar zin en beeld zeggen dat niet; wie tot het begin meet, snijdt 3,5 mm ernaast. Bij de Chitsu is van de 4 sneden maar één paar goed te zien.",
+   "beelden": [
+    "beeld-290",
+    "beeld-147",
+    "beeld-121",
+    "beeld-345"
+   ],
+   "oorzaak": "src/boxbuilder/kern/instructie/overig.ts:667 (lusje) en :346 (sluiting): de maat eindigt op het midden (mid, m) zonder hartlijn. De zinnen beeld.lusjeSnedeHoogte (src/i18n/nl.json:3958) en beeld.snedenPlaats (:2536) zeggen \"van opzij\". Dat het midden bedoeld is, staat alleen in de uitleg (huitleg.lusje) en onder Nodig.",
+   "herstel": "In de zinnen \"midden 79 van opzij\" en \"midden 46,5 van elk eind\" (nl en en, binnen 15 woorden) en een korte hartlijn (streep-punt, bestaand lijntype) waar de maatlijn eindigt. Het tweede paar sneden boven de contour van S1 tekenen. Getallen blijven gelijk.",
+   "slot": "herstellen",
+   "ernst": "hindert",
+   "nieuwSinds096": "Deels: bij het lusje bestond de vraag al; de maat van de Chitsu in zin en beeld is nieuw (V800)."
+  },
+  {
+   "nr": "G-9",
+   "soort": "maat ontbreekt of verkeerd",
+   "wat": "De bak of romp op K1 (Magneetdoos 9b, O3 9b, O2 10b): de loep van 20:1 toont de maat van 2 of 2,2 naast de voeg, zonder de plaats van de bak; de lezer weet niet waartussen hij meet. De maat aan de voorkant (2,3, 7 en 3,3) staat niet in het beeld.",
+   "beelden": [
+    "beeld-013",
+    "beeld-139",
+    "beeld-336"
+   ],
+   "oorzaak": "src/boxbuilder/kern/instructie/samenvoegen.ts:766-767: de maat eindigt op de onderrand van de bak op zijn plaats, maar daar staat in de loep geen lijn (de bak hangt erboven). Alleen de eerste maat is hoofdmaat en krijgt een loep (regel 773); een korte tweede maat valt weg (SH3b).",
+   "herstel": "De voetlijn van de bak als bestaande richtlijn (oranje streepjes) op K1, zodat de maat van plaatrand tot voetlijn loopt; de tweede maat de vlag toon geven, zoals V636 (2). Samen met G-1 doen. O-097-19 (14) (3,3 mm niet in beeld, groep L) gaat dan mee dicht.",
+   "slot": "herstellen",
+   "ernst": "hindert",
+   "nieuwSinds096": "Nee: aanslagen en de loep zijn van vóór 0.9.7."
+  },
+  {
+   "nr": "G-10",
+   "soort": "maat ontbreekt of verkeerd",
+   "wat": "Strook linnen op twee haakse platen (D2 5a en 5e, D4 4a en 4g): \"10 mm op elke plaat\" staat als twee maten over elkaar op één vlak, of op de zwevende strook. De tweede plaat (Z L, C R) is niet te zien en heeft geen code. De lezer weet niet of de strook om de rand gaat en of de tweede plaat lijm krijgt.",
+   "beelden": [
+    "beeld-115",
+    "beeld-211",
+    "beeld-278",
+    "beeld-148"
+   ],
+   "oorzaak": "src/boxbuilder/kern/instructie/scharnier.ts:256-281: voor beide helften een maat, ook als het vlak van de tweede helft van de kijker af ligt. Regel 295 (V768) richt de camera op één kant. Bij \"binnen\" is er geen kijkOp, zodat 4a de achterkant van C L toont en 4c wel goed is.",
+   "herstel": "Alleen een maat tekenen op een helft die in dit beeld te zien is; de zin noemt de andere. Bij binnen: kijkOp in de hoek, zodat 4a eruitziet als 4c. De code van de tweede plaat met een korte lijn (codeNaast).",
+   "slot": "herstellen",
+   "ernst": "hindert",
+   "nieuwSinds096": "Deels: de twee maten bestonden al; de camera van 5e is van V768 (0.9.7)."
+  },
+  {
+   "nr": "G-11",
+   "soort": "maat ontbreekt of verkeerd",
+   "wat": "Een maat eindigt los in de ruimte, omdat het deel nog boven zijn plaats hangt: het schot 39,6 en 56,1 van de wand, de bak 34 boven de tafel, T 45,5 onder de bovenrand (boven- of onderkant?), en MD1 2 mm van de voorrand in een onleesbare loep. De lezer raadt waar hij meet.",
+   "beelden": [
+    "beeld-081",
+    "beeld-311",
+    "beeld-054",
+    "beeld-342",
+    "beeld-201"
+   ],
+   "oorzaak": "src/boxbuilder/kern/instructie/samenvoegen.ts:731-750 (wandMaat) en :1138 (hoogte van een bak): aan het eind staat alleen een kort peilstreepje. src/boxbuilder/kern/instructie/bouwen.ts:167 (beeld.plaatTussen) noemt de bovenkant niet. Bij MD1 kiest de loep de hoek waar DD, romp en driehoek samenkomen.",
+   "herstel": "De hele voetlijn van het deel op zijn plaats als bestaande richtlijn, en de maat daarop laten eindigen. Bij de bak de maat op wand WK langs de groene baan. Bij T in de zin \"de bovenkant 45,5 mm onder de bovenrand\". Bij MD1 de loep midden op de voorrand. Geen getal verandert; 39,6 blijft van karton tot karton (O-097-5, vraag 17i).",
+   "slot": "herstellen",
+   "ernst": "hindert",
+   "nieuwSinds096": "Deels: de maat van het schot in de zin is nieuw (V755), de herziene beelden van D2 ook (V766); de losse eindstreepjes bestonden al."
+  },
+  {
+   "nr": "G-12",
+   "soort": "maat ontbreekt of verkeerd",
+   "wat": "Een maat uit de zin staat niet in het beeld: het voeringvel 2 mm van de buitenrand (Chitsu 5b), de overlap van 5 en van 15 mm. Bij het aftekenen van de magneten (3a) ontbreekt de grootte van de inkeping (10,5 × 10,5), die pas in 3b komt.",
+   "beelden": [
+    "beeld-298",
+    "beeld-330",
+    "beeld-227",
+    "beeld-312",
+    "beeld-041"
+   ],
+   "oorzaak": "src/boxbuilder/kern/instructie/bekleden/kastbinnen.ts:130 (velOpKast) en src/boxbuilder/kern/instructie/bekleden/index.ts:1681 (overlap) voegen geen maat toe; bij 3a staat de grootte alleen in de volgende zin (beeld.magneetSnijden).",
+   "herstel": "Een maat van 2 met loep op een hoek van het vel; een maat op het flapje van de overlap; in de loep van 3a de grootte van het vierkant. De getallen bestaan al. De zin van 3a niet langer maken.",
+   "slot": "herstellen",
+   "ernst": "hindert",
+   "nieuwSinds096": "Nee: deze recepten hadden de maat ook op origin/main niet."
+  },
+  {
+   "nr": "G-13",
+   "soort": "verschil in deel",
+   "wat": "De plaat waar het papier tegen komt, is in het beeld niet te vinden: de code staat er niet, of hetzelfde teken staat op een andere plaat. Bakkentoren 5c: \"tegen WK\", maar de zichtbare WK is die van de andere helft. Veelhoek 3h: \"wand B1\", en alle wanden heten B. O4 3b: RA. Kraagdoos 8g: de geest van D. O3a 7d: bodem A2. Kubus 8c: DV, terwijl DZL en T op het vel staan.",
+   "beelden": [
+    "beeld-162",
+    "beeld-198",
+    "beeld-203",
+    "beeld-350",
+    "beeld-229",
+    "beeld-156"
+   ],
+   "oorzaak": "src/boxbuilder/kern/instructie/bekleden/index.ts:1566 (velOmHoek), :1446 en :2011 (strookWandN) en :2004 (binnenWand): de zin noemt de plaat, maar het beeld krijgt haar code niet als zij achter papier of doorzichtig is. b.codeGeest (regel 1626, V745) bestaat, maar geldt alleen voor de bodem.",
+   "herstel": "codeGeest of het bestaande grijze \"op X\" ook voor de plaat die de zin noemt; de codes van een andere helft of een vlak erachter weglaten; bij de veelhoek de wand die aan de beurt is \"B1\" noemen, alleen in het beeld. O-097-28 (hetzelfde bij O3 3b, groep L) gaat dan mee.",
+   "slot": "herstellen",
+   "ernst": "hindert",
+   "nieuwSinds096": "Nee: de beelden zonder code bestonden al."
+  },
+  {
+   "nr": "G-14",
+   "soort": "verschil in handeling",
+   "wat": "\"Vouw vel … losjes voor en houd het boven zijn plaats\", terwijl het vel vlak getekend is (Chitsu 3e en 3h, D4 8h). De lezer legt het vel gewoon neer. Bij D4 8h hangt het vel half achter de middenbak en noemt niets de wand SV.",
+   "beelden": [
+    "beeld-193",
+    "beeld-217",
+    "beeld-119"
+   ],
+   "oorzaak": "src/boxbuilder/kern/instructie/bekleden/index.ts:1269: zonderOpening kiest beeld.velBovenPlaats (src/i18n/nl.json:2478), ook als geen paneel in het beeld een hoek maakt.",
+   "herstel": "Is het vel in het beeld plat, dan een zin zonder voorvouwen: \"Houd vel P4 boven zijn plaats, over S2\"; bij D4 \"tegen SV\". Het vouwen staat al in de volgende beelden. Nl en en.",
+   "slot": "herstellen",
+   "ernst": "hindert",
+   "nieuwSinds096": "Nee: de zin en de platte strook bestonden al."
+  },
+  {
+   "nr": "G-15",
+   "soort": "verschil in handeling",
+   "wat": "Legplanken drogen (D2 8c, O5 6c): de zin vraagt gewicht, drogen en de mallen weghalen; het beeld toont wrijven (zigzagpijl en het teken aanwrijven). Eén van de twee mallen is benoemd en niets toont dat zij weggaan.",
+   "beelden": [
+    "beeld-187",
+    "beeld-155"
+   ],
+   "oorzaak": "src/boxbuilder/kern/instructie/samenvoegen.ts:557 (zin met gewicht) en :583 (elk beeld na het plaatsen krijgt de zigzagpijl; ook het symbool aandrukken blijft staan).",
+   "herstel": "Bij legplankenAan de zigzagpijl en het teken aanwrijven weglaten; het teken drogen met gewicht blijft. Beide mallen de naam \"mal\" geven. Geen eigen beeld voor het weghalen: de zin zegt het. O-097-19 (3) blijft in groep L.",
+   "slot": "herstellen",
+   "ernst": "hindert",
+   "nieuwSinds096": "Deels: de pijl bestond al, de mallen en deze zin zijn van V822 (0.9.7)."
+  },
+  {
+   "nr": "G-16",
+   "soort": "opmaak",
+   "wat": "D7 12c: de zigzagpijl voor het aandrukken van de twee platen BP ligt op klep MK, die los moet blijven.",
+   "beelden": [
+    "beeld-257"
+   ],
+   "oorzaak": "src/boxbuilder/kern/instructie/samenvoegen.ts:568 en 582-583: de pijl staat op het midden van alle actiedelen samen (middenVan(eind)); bij twee losse platen ligt dat ertussen.",
+   "herstel": "Bij losse stukken een pijl op het eerste stuk of op elk stuk. De zin \"beide platen\" volgt O-097-64 (open).",
+   "slot": "herstellen",
+   "ernst": "hindert",
+   "nieuwSinds096": "Nee: dezelfde pijl staat op origin/main."
+  },
+  {
+   "nr": "G-17",
+   "soort": "weet het niet",
+   "wat": "D7 16a tot en met 16c: de kap gaat over de doos heen, maar zin en beeld zeggen \"Schuif de kap in vak 1\" en tekenen een opening op het eind van de doos. De lezer denkt dat de kap in de doos schuift.",
+   "beelden": [
+    "beeld-304"
+   ],
+   "oorzaak": "src/boxbuilder/kern/instructie/samenvoegen.ts:833-834 (een kap met l.tegen krijgt nr 1 en 2) en :857-858: dezelfde zin (beeld.schuifVoor) en hetzelfde vak als een lade.",
+   "herstel": "Eigen zinnen voor kappen: \"Schuif de linkerkap over de doos\", \"Schuif de rechterkap over de doos\", \"Schuif beide kappen tot zij elkaar raken\" (nl en en), en geen vak-opening bij l.tegen. V700 blijft voor lades.",
+   "slot": "herstellen",
+   "ernst": "hindert",
+   "nieuwSinds096": "Deels: zin en opening bestonden al; het woord \"vak 1\" in het beeld is van V700 (0.9.7)."
+  },
+  {
+   "nr": "G-18",
+   "soort": "weet het niet",
+   "wat": "Namen van stroken onder Nodig. D2 stap 5: P31, P32 (22 breed) en P33, P34 (20 breed) heten precies gelijk, zonder binnen of buiten. O3a stap 9: Nodig zegt \"strook K1–K2\", de zin \"strook K1–K2–K3\". De bouwer kan de brede en de smalle strook verwisselen.",
+   "beelden": [
+    "nodig-11",
+    "nodig-34"
+   ],
+   "oorzaak": "src/boxbuilder/kern/instructie/stappen.ts:800-813 (V701): de naam komt alleen uit x.platen, zonder x.zijde en zonder de middelste plaat van een doorlopende strook.",
+   "herstel": "\"binnen\" of \"buiten\" achter de strook als dezelfde naam twee keer voorkomt, en de naam van de doorlopende strook gelijk aan de zin. Alleen de kolom Nodig; stuklijst en vel blijven gelijk.",
+   "slot": "herstellen",
+   "ernst": "hindert",
+   "nieuwSinds096": "Ja: de namen onder Nodig zijn van V701 (0.9.7)."
+  },
+  {
+   "nr": "G-19",
+   "soort": "verschil in plaats",
+   "wat": "Veelhoek 4c: de strook hoort aan de binnenkant, maar de pijlen beginnen buiten en wijzen tegen de buitenkant; de voorste wanden zijn doorzichtig met papier ervoor. De lezer legt de strook om de buitenkant. De zin zegt niet \"binnen\"; alleen de kop doet dat.",
+   "beelden": [
+    "beeld-280"
+   ],
+   "oorzaak": "src/boxbuilder/kern/instructie/bekleden/index.ts:1561 en src/i18n/nl.json:2803 (beeld.strookBinnenWanden) zonder \"binnen\"; de vouwpijlen beginnen bij de uitgevouwen strook, buiten de doos.",
+   "herstel": "De zin: \"Druk de strook binnen aan, wand na wand, tot in elke hoek\" (nl en en), en in dit beeld pijlen van binnen naar de wand. De voorste wanden laag afsnijden zoals bij een gewone bak (MR25) als dat klein blijft.",
+   "slot": "herstellen",
+   "ernst": "hindert",
+   "nieuwSinds096": "Niet nagegaan of zin en pijlen al zo op origin/main staan."
+  },
+  {
+   "nr": "G-20",
+   "soort": "verschil in handeling",
+   "wat": "Veelhoek 3k: \"Knip de inkepingen en vouw de onderrand om\". In het beeld is geen knip of schaar te zien en de inkepingen zijn al open. De lezer vouwt alleen.",
+   "beelden": [
+    "beeld-282"
+   ],
+   "oorzaak": "src/i18n/nl.json:2453 (beeld.omslagOnder), gekozen in src/boxbuilder/kern/instructie/bekleden/index.ts:2009. src/boxbuilder/kern/instructie/tekens.ts:6 zet voor deze zin wel de schaar onder Nodig, maar het beeld krijgt het symbool \"snijden\" niet.",
+   "herstel": "Het bestaande symbool \"snijden\" in dit beeld zetten, zoals bij \"Knip de hoeken af\". Niet het knippen uit de zin halen: het regeldocument noemt de inkepingen.",
+   "slot": "herstellen",
+   "ernst": "klein",
+   "nieuwSinds096": "Nee: de zin bestond al. De nummers bij de pijlen zijn O-095-17 (V904), dicht."
+  },
+  {
+   "nr": "G-21",
+   "soort": "verschil in deel",
+   "wat": "D7 5c: de zin zegt \"tegen de bak en tegen klep MK\", maar MK staat niet in het beeld. Het stuk papier op de klep lijkt al te staan, zonder eigen pijl.",
+   "beelden": [
+    "beeld-250"
+   ],
+   "oorzaak": "src/boxbuilder/kern/instructie/bekleden/index.ts:1607 (beeld.vouwOpKlep) voegt klepCode toe aan de zin, maar niet aan de codes van het beeld.",
+   "herstel": "De code MK in het beeld (codeNaast met een korte lijn) en een vouwpijl op het paneel van de klep. Het teken aanwrijven blijft O-097-19 (17), groep L.",
+   "slot": "herstellen",
+   "ernst": "klein",
+   "nieuwSinds096": "Niet nagegaan; de zin met klep MK is niet vergeleken met origin/main."
+  },
+  {
+   "nr": "G-22",
+   "soort": "weet het niet",
+   "wat": "D2 9g: \"Zet de deur met DD op het vel\". Het ingelijmde vel P10, P11 ligt achter de deur en is nergens te zien; de zichtbare DD is de bovenste.",
+   "beelden": [
+    "beeld-338"
+   ],
+   "oorzaak": "src/boxbuilder/kern/instructie/bekleden/index.ts:1276-1310 (opVel): til is altijd 25, en de camera van de groep houdt geen rekening met het vel onder het werkstuk.",
+   "herstel": "In een beeld \"op het vel\" waarin het vel niet te zien is: de camera kiezen waarin het deels zichtbaar is (kiesCamera) of het werkstuk hoger tillen; de code van het vel erbij. Eerst alleen D2 9g; lukt het niet in drie pogingen (W10), dan openzetten.",
+   "slot": "herstellen",
+   "ernst": "hindert",
+   "nieuwSinds096": "Niet nagegaan; het recept opVel bestond al, D2 is in deze ronde herzien."
+  },
+  {
+   "nr": "G-23",
+   "soort": "opmaak",
+   "wat": "De richtlijnen staan op de hoeken van de rechthoek om het deel, niet op het deel zelf: bij de driehoek MD1 en de achthoek zweven oranje streepjes los boven de tafel (ook in beeld-330, het kruisvormige vel). In 12b hangt bovendien de tweede MD boven de tafel.",
+   "beelden": [
+    "beeld-066",
+    "beeld-113"
+   ],
+   "oorzaak": "src/boxbuilder/kern/instructie/bekleden/index.ts:2580 (richtlijnenNaar) voor een deel op het vel, en src/boxbuilder/kern/instructie/bekleden/kastbinnen.ts:131-138 (hoek met min en max) voor het voeringvel: beide nemen de omhulling.",
+   "herstel": "De echte hoeken van de omtrek nemen (de punten van plaat of vel), ten hoogste vier, het verst uit elkaar. De wachtende MD plat naast het vel leggen.",
+   "slot": "herstellen",
+   "ernst": "klein",
+   "nieuwSinds096": "Nee: kastbinnen heeft op origin/main dezelfde richtlijnen; bij het vel is het hetzelfde principe."
+  },
+  {
+   "nr": "G-24",
+   "soort": "opmaak",
+   "wat": "Een voorgevouwen binnenvel boven of in de bak: de oranje contour is niet gesloten, de lijnen kruisen in de hoeken en verborgen randen lopen dwars over de bodem. Vier lezers noemen de vorm onleesbaar; één ziet niet dat hij moet voorvouwen (316). De handeling zelf is meestal goed gelezen.",
+   "beelden": [
+    "beeld-314",
+    "beeld-332",
+    "beeld-316",
+    "beeld-226",
+    "beeld-144"
+   ],
+   "oorzaak": "src/boxbuilder/teken/beeld.ts:654-710: de contour komt per paneel uit ribben; zij volgt de vouwen in plaats van de buitenrand van het hele vel. De stand van de flappen komt uit src/boxbuilder/kern/instructie/bekleden/index.ts:1257-1271 (standK(-1)).",
+   "herstel": "Voor een vel dat het actiedeel is: de contour om de buitenomtrek van alle panelen samen, vouwen dun, en verborgen randen van datzelfde vel weglaten. Dit raakt veel beelden van alle dozen: eerst een proef op D5 11b, ten hoogste drie pogingen (W10), anders open.",
+   "slot": "herstellen",
+   "ernst": "hindert",
+   "nieuwSinds096": "Niet nagegaan of de contour al zo was op origin/main; de voorgevouwen stand (BR6) bestond al."
+  },
+  {
+   "nr": "G-25",
+   "soort": "verschil in plaats",
+   "wat": "Chitsu B 5d: \"Druk het papier in elke spleet\", maar er staan alleen wrijfpijlen in de vier spleten bij S1 en S2 en geen in de vier spleten naar F1 en F2.",
+   "beelden": [
+    "beeld-159"
+   ],
+   "oorzaak": "src/boxbuilder/kern/instructie/bekleden/kastbinnen.ts:143-150: de lus loopt alleen over s.rij; de spleten van s.kolom (de kopkleppen) krijgen geen pijl.",
+   "herstel": "Ook een zigzagpijl per spleet van s.kolom.delen; ook voor Chitsu C.",
+   "slot": "herstellen",
+   "ernst": "klein",
+   "nieuwSinds096": "Nee: dezelfde lus staat op origin/main."
+  },
+  {
+   "nr": "G-26",
+   "soort": "maat ontbreekt of verkeerd",
+   "wat": "Kraagdoos 5c: de 2,8 bij \"Knip de hoeken af\" ligt in de loep op de tafel, buiten de kniplijn; de lezer weet niet wat hij meet.",
+   "beelden": [
+    "beeld-161"
+   ],
+   "oorzaak": "src/boxbuilder/kern/instructie/bekleden/index.ts:1407-1417 en de gewone tak van hm (rond 1431): de maat begint op hp.min[1], de onderkant van de plaat, terwijl het vel hier hoger ligt.",
+   "herstel": "De maat op de hoogte van het papier zetten, zoals V636 (G-4 van 0.9.6) bij de arm doet. Zin en getal blijven gelijk.",
+   "slot": "herstellen",
+   "ernst": "hindert",
+   "nieuwSinds096": "Nee: dezelfde fout als G-4 van 0.9.6, die alleen in de nieuwe vormen is hersteld. De waarde 2,8 is van V709 (0.9.7)."
+  },
+  {
+   "nr": "G-27",
+   "soort": "maat ontbreekt of verkeerd",
+   "wat": "D7, vel met KU2: bij de halve maan staat alleen 34,75; straal en breedte ontbreken. De 115,5 van KA1 staat in de opening van de boog en leest als de breedte. Het detail heet \"groter\" maar is 1× en heeft geen maat. De lezer rekent zelf 50 breed uit.",
+   "beelden": [
+    "vel-10"
+   ],
+   "oorzaak": "src/boxbuilder/teken/aftekentekening.ts (maten langs snijlijnen; plaats van 115,5) en src/boxbuilder/teken/detailvak.ts (trappen vanaf 1×): een boog krijgt geen eigen maat. De precieze regel is niet gezocht.",
+   "herstel": "Bij een boog op een kartonvel het label \"straal 25\" (bestaand gegeven ru), 115,5 onder de bovenrand van KA1, en een detail van 1× zonder maten weglaten. Geen vorm en geen maat van het deel verandert.",
+   "slot": "herstellen",
+   "ernst": "hindert",
+   "nieuwSinds096": "Nee, voor zover te zien; verwant V706 en V728 (0.9.7), die dit geval niet dekken."
+  },
+  {
+   "nr": "G-28",
+   "soort": "opmaak",
+   "wat": "Tekeningen waarin iets kleins wordt afgedekt. O3a 9a: in de loep dekt het getal 3 de 10 af (\"1C\") en de code K2 ontbreekt. O3 10a: de oranje contour om K3 is even breed als de lijmbaan en bedekt haar rechts.",
+   "beelden": [
+    "beeld-136",
+    "beeld-170"
+   ],
+   "oorzaak": "src/boxbuilder/kern/instructie/scharnier.ts (de keten van maten bij strookDoor) met de plaatsing van getallen in src/boxbuilder/teken/beeld.ts; de contour van de gastheer in beeld.ts rond 665 (V781: contour om de lijm geldt hier niet).",
+   "herstel": "Getallen in een keten om en om boven en onder de maatlijn; K2 met een korte lijn; bij een smalle lijmbaan de contour om de lijm (V781) in plaats van om de hele plaat.",
+   "slot": "herstellen",
+   "ernst": "klein",
+   "nieuwSinds096": "Niet nagegaan."
+  },
+  {
+   "nr": "G-29",
+   "soort": "verschil in handeling",
+   "wat": "Kubus 8j \"Draai het deksel terug\": het label 180° staat oranje op donkerblauw en over de rand, en is bijna niet te lezen. De lezer weet niet zeker of het hele werkstuk draait en om welke as.",
+   "beelden": [
+    "beeld-333"
+   ],
+   "oorzaak": "src/boxbuilder/kern/instructie/stappen.ts:380-392: de pijl met tekst \"180°\" loopt van links naar rechts voor het deel; de tekst krijgt geen lichte achtergrond.",
+   "herstel": "Alleen de tekst een witte rand of achtergrond geven, zoals codes, en buiten het deksel zetten. De as en de stand ervoor bij 180° niet: V903 geeft dat teken alleen voor 90° (W17); de zin noemt het deksel.",
+   "slot": "herstellen",
+   "ernst": "klein",
+   "nieuwSinds096": "Nee: beeld en pijl bestonden al."
+  },
+  {
+   "nr": "G-30",
+   "soort": "verschil in plaats",
+   "wat": "\"Lijm de zijrand van WK en zet hem tegen de rand van DD\" (ook G op F, BZL op A): zonder de zin is niet te zien of de wand op of naast de plaat komt; het groen staat op de vaste plaat en niet op de wand.",
+   "beelden": [
+    "beeld-341",
+    "beeld-131",
+    "beeld-344"
+   ],
+   "oorzaak": "src/boxbuilder/kern/instructie/bouwen.ts:159-172: de lijm staat op het contactvlak van de gastheer, de wand komt van boven (RC2).",
+   "herstel": "Geen. De zin zegt sinds V718 \"tegen de rand van\", de richtlijnen eindigen net naast de plaat en de lijm op een verborgen rand is gestreept (V903, met een regel in de legenda). Lijm op de wand of op de plaat geeft dezelfde verbinding.",
+   "slot": "sluiten met reden",
+   "ernst": "klein",
+   "nieuwSinds096": "Nee: het recept bestond al; zin en streepjes zijn in 0.9.7 juist duidelijker gemaakt (V718, V903)."
+  },
+  {
+   "nr": "G-31",
+   "soort": "opmaak",
+   "wat": "Chitsu A, B en C: P1, P2 en P3 zijn zowel platen karton als vellen papier of linnen, in één beeld en onder Nodig. De handeling is steeds goed gelezen, maar de lezers noemen het verwarrend.",
+   "beelden": [
+    "beeld-036",
+    "beeld-275",
+    "beeld-318",
+    "nodig-5"
+   ],
+   "oorzaak": "De platen van de Chitsu heten P1 tot en met P3 en elk vel krijgt ook een P-code (P50); het beeld toont de code zonder \"vel\".",
+   "herstel": "Bekend als O-097-60 (groep L, antwoord 16a). Aanvullen: het geldt ook voor Chitsu A. Voorstel voor later: in beeld en Nodig \"vel P3\" schrijven als een plaat dezelfde code heeft; dan verandert de stuklijst niet.",
+   "slot": "al bekend",
+   "ernst": "hindert",
+   "nieuwSinds096": "Nee."
+  },
+  {
+   "nr": "G-32",
+   "soort": "weet het niet",
+   "wat": "D2 11b: twee losse platen MD met het teken \"10 min drogen onder gewicht\", terwijl niets gelijmd is. De eerste plaat heet in 11a MD1 en in 11b MD.",
+   "beelden": [
+    "beeld-098"
+   ],
+   "oorzaak": "src/boxbuilder/kern/instructie/stappen.ts:322-325 (V803): heeft de stap een droogtijd en geen beeld het teken, dan komt het bij het laatste beeld. De droogtijd van een losse plaat zelf is O-097-48 (huitleg.skelet.plaat).",
+   "herstel": "Bekend als O-097-48 (groep L). Kan alsnog klein mee: geen teken bij een stap waarvan elk beeld \"los deel\" is, zoals V849 bij de binnenbodem.",
+   "slot": "al bekend",
+   "ernst": "klein",
+   "nieuwSinds096": "Deels: de droogtijd bestond al; het teken in het beeld is van V803 (0.9.7)."
+  },
+  {
+   "nr": "G-33",
+   "soort": "opmaak",
+   "wat": "Kubus 5f: losse blauwe hoekpunten van het vel van de bak steken bij BZR en BZL in de lucht uit.",
+   "beelden": [
+    "beeld-149"
+   ],
+   "oorzaak": "Vermoedelijk hetzelfde als O-097-57: het vel van de bak (P1, P2) heeft op de deellijn geen verstek. Niet in de code nagerekend.",
+   "herstel": "O-097-57, al een vraag voor STOP 3: (a) hetzelfde verstek als bij P6 (V884; voorstel); (b) zo laten. Voeg dit beeld bij de vraag.",
+   "slot": "al bekend",
+   "ernst": "klein",
+   "nieuwSinds096": "Nee."
+  },
+  {
+   "nr": "G-34",
+   "soort": "verschil in handeling",
+   "wat": "Volle of kleine vouwbeelden waarvan de handeling met de zin klopt: flappen haaks (Pennenbak 5d), de hoekvouw (Chitsu 2e), twee vouwen in één beeld (D6 6e), de tandjes bij de halve maan (D7 14d) en het vak van de koker met drie wrijfpijlen (D6 4e).",
+   "beelden": [
+    "beeld-160",
+    "beeld-322",
+    "beeld-192",
+    "beeld-300",
+    "beeld-039"
+   ],
+   "oorzaak": "src/boxbuilder/kern/instructie/bekleden/index.ts:1638 (V790, loep op de hoekvouw), :1663 (een wrijfpijl per omslag), :1788 (V791, flappen) en de pijlen per omslag.",
+   "herstel": "Eerder gesloten of verwerkt: O-10 (V791), O-4 (V790), O-096-77 met O-095-17 (V904: een pijl zonder nummer mag in elke volgorde). Voor de tandjes en de koker is geen eigen punt; de zin noemt de handeling en de lezer deed haar goed of bijna goed.",
+   "slot": "al bekend",
+   "ernst": "klein",
+   "nieuwSinds096": "Deels: V790 en V791 zijn van 0.9.7, de drukte in de beelden bestond al."
+  },
+  {
+   "nr": "G-35",
+   "soort": "verschil in deel",
+   "wat": "Twee proefbeelden: Magneetdoos 3g (K4 ligt over B2, dus de voorwand lijkt te ontbreken) en Chitsu 4f (pen en lus hebben allebei een oranje rand).",
+   "beelden": [
+    "beeld-055",
+    "beeld-347"
+   ],
+   "oorzaak": "src/boxbuilder/kern/instructie/magneet.ts:261-271 (K4 in de dichte stand, zonder pijl) en src/boxbuilder/kern/instructie/overig.ts:519-530 (alle sluitingsdelen zijn actiedeel).",
+   "herstel": "Geen. \"Houd K4 tegen B2 en controleer … of de magneten aantrekken\" en \"de lus gaat over de pen\" zeggen het; beide magneten, de pen en de lus hebben hun naam. Dat 3g geen pijl heeft, is een eerder besluit na een blinde lezer (0.8.6 B-3, 0.8.7 K-3).",
+   "slot": "sluiten met reden",
+   "ernst": "klein",
+   "nieuwSinds096": "Nee."
+  },
+  {
+   "nr": "G-36",
+   "soort": "opmaak",
+   "wat": "Vellen karton: de blauwe snijlijn ligt op de velrand. De lezer vraagt of hij daar ook moet snijden (ook in vel-8, vel-14 en vel-20, daar als goed geteld).",
+   "beelden": [
+    "vel-2"
+   ],
+   "oorzaak": "src/boxbuilder/teken/aftekentekening.ts:856-857 (HT6 d).",
+   "herstel": "Geen. HT6 d met V249 en V264 (akkoord van de gebruiker bij STOP 2 van 0.9.0) kiest deze lijn. Alle maten zijn goed gelezen, en een snede op de rand verandert niets aan het deel.",
+   "slot": "sluiten met reden",
+   "ernst": "klein",
+   "nieuwSinds096": "Nee."
+  },
+  {
+   "nr": "G-37",
+   "soort": "opmaak",
+   "wat": "Linnen vel van Chitsu C: de pijlen van de looprichting van P4 en P5 staan naast elkaar buiten hun deel, en de details staan op 1× met teksten over de snijlijnen.",
+   "beelden": [
+    "vel-5"
+   ],
+   "oorzaak": "src/boxbuilder/teken/detailvak.ts:144-255 (keuze van schaal en plaats) en de plaats van de looprichting in de tekening van het vel.",
+   "herstel": "Bekend: O-096-88 (V728, hersteld, rest bij een kruisvormig vel), O-094-19 en O-097-19 (6), (13), (15) in groep L. Voeg vel-5 toe aan O-097-19.",
+   "slot": "al bekend",
+   "ernst": "klein",
+   "nieuwSinds096": "Nee, voor zover te zien."
+  },
+  {
+   "nr": "G-38",
+   "soort": "opmaak",
+   "wat": "D2 8a: in de loep lijkt de lijm maar op de halve dikte van de legplank te zitten, en er staat geen \"× 2\".",
+   "beelden": [
+    "beeld-348"
+   ],
+   "oorzaak": "src/boxbuilder/kern/instructie/samenvoegen.ts:598-606 (plankLijm): de grijze strook onder de lijm is geen halve plank maar de tweede plank, die eronder op de tafel ligt. De lijm staat dus op de volle dikte van de bovenste (afgeleid uit de code en het beeld).",
+   "herstel": "Geen. De zin zegt \"alle legplanken\", beide planken liggen er en de lezer smeerde de goede drie randen in.",
+   "slot": "sluiten met reden",
+   "ernst": "klein",
+   "nieuwSinds096": "Ja: het beeld is van V855 (0.9.7)."
+  },
+  {
+   "nr": "G-39",
+   "soort": "weet het niet",
+   "wat": "Beelden \"Klaar\" zonder pijl of teken (Chitsu C 6b, Pennenbak 7a, Bakkentoren 14a, Chitsu B 6a) en Nodig van een montagestap zonder eerder gemaakte delen (D2 stap 13).",
+   "beelden": [
+    "beeld-145",
+    "beeld-205",
+    "beeld-253",
+    "beeld-243",
+    "nodig-12"
+   ],
+   "oorzaak": "src/i18n/nl.json:2618-2620 (beeld.klaar…): een resultaat, geen handeling. Nodig (src/boxbuilder/kern/instructie/stappen.ts) noemt materiaal en gereedschap; de delen uit eerdere stappen staan in de kop, de zinnen en de beelden.",
+   "herstel": "Geen. Al gesloten: G-9 van docs/0.9.6/blinde-lezer.md en nr. 5 van de blinde lezer van 0.9.3 (MT54, V357). De kop \"Middendriehoeken op de romp\" en zin 13c noemen romp en MD1. Een vinkje of een kop \"Klaar uit eerdere stappen\" zou nieuw zijn (W17).",
+   "slot": "sluiten met reden",
+   "ernst": "klein",
+   "nieuwSinds096": "Nee."
+  }
+ ],
+ "telling": "Gelezen: 428 bestanden (73 + 73 + 71 + 71 + 70 + 70), niets onbeoordeeld. Goed 335 (58 + 59 + 62 + 55 + 50 + 51). Maat ontbreekt of verkeerd 24. Opmaak 19. Weet het niet 17. Verschil in handeling 16. Verschil in plaats 10. Verschil in deel 7. Samen 335 + 93 = 428. De 93 rijen staan elk één keer in 39 punten: 28 herstellen, 1 keuze van de gebruiker, 5 sluiten met reden, 5 al bekend. Ernst: 5 misbouw, 19 hindert, 15 klein.",
+ "samenvatting": "Van de 428 gelezen bestanden zijn er 335 goed. De 93 andere rijen zijn 39 punten geworden.\n\nVijf punten kunnen tot een verkeerd gebouwde doos leiden:\n- G-1: de zin bij een bak op K3 (O3, O3a) wisselt voor en achter om, 2 tegen 3 mm. Dit is een fout in de zin zelf, niet alleen in het beeld.\n- G-2: het woord \"stip\" in de loep van de Magneetdoos wijst naar de verkeerde magneet. De lezer lijmt de pool omgekeerd.\n- G-3: het deksel ligt in het beeld niet op zijn kop (D5, Kubus). O-097-51 en O-097-60 stonden in groep L. De lezer plakt hier de verkeerde kant op het vel, dus dit is opnieuw een keuze voor de gebruiker: (a) nu herstellen (voorstel) of (b) later.\n- G-4: het lipje met de pen; de 24 of 25 leest als een afstand naar binnen, en bij de Bakkentoren wijst de code naar de verkeerde wand.\n- G-5: de lijm staat ook getekend waar geen karton is (D7 12a, Bakkentoren 13a).\n\nDe meeste van de 28 herstelpunten zijn klein: een maat of code die al bestaat in het beeld zetten, of een herstel van 0.9.6 ook voor de oude kaarten laten gelden. G-13 en G-24 raken veel beelden; voor G-22 en G-24 stel ik ten hoogste drie pogingen voor (W10). Geen herstelvoorstel verandert een maat, een vel, de stuklijst of een teken. Wel veranderen zinnen in nl en en, en dus snapshots: G-1, G-8, G-11, G-14, G-17 en G-19.\n\nDoor ronde 0.9.7 zelf ontstaan zijn G-18 (namen van stroken onder Nodig, V701) en G-38 (het nieuwe lijmbeeld van de legplank, V855; geen fout). Deels nieuw zijn G-4, G-8, G-10, G-11, G-15, G-17, G-32 en G-34. Bij G-19, G-21, G-22, G-24 en G-28 is dat niet nagegaan. De rest bestond al of lijkt al te bestaan.\n\nNakijken bij het herstel: bij G-27 en G-28 is de precieze coderegel niet gevonden, en de oorzaak van G-33 is een vermoeden. Van de meeste punten zijn de beelden zelf bekeken, maar niet elk beeld: de vier beelden van G-39 en de beelden 248, 275, 312 en 318 zijn alleen op het oordeel van de beoordelaars verwerkt. Er is niets gewijzigd en er zijn geen tests gedraaid."
+}

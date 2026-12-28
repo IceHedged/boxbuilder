@@ -3,7 +3,7 @@
 import { rondKarton } from "../afronden";
 import { plaat } from "../bouwstenen/karton";
 import { bouwKast } from "../bouwstenen/kast";
-import { bouwLade, DIKTE_LUSJE } from "../bouwstenen/lade";
+import { bouwLade, DIKTE_LUSJE, lusjeEindBoven } from "../bouwstenen/lade";
 // LT3, M2: de dekselbak sluit voor de lade → r = dikte lusje + 1 = 1,6
 import { bouwRomp } from "../bouwstenen/romp";
 import { gelijkeIndeling } from "../bouwstenen/vakindeling";
@@ -81,7 +81,7 @@ function bereken(o: Ontwerp): TemplateResultaat {
       bakBinnen(Li, Wi, Hb, [{ id: "T", zijde: "binnen", alleen: ["boven"] }, ...binnen("RA", "RZ1", "RZ2", "RV")], "rompBekleden"),
       // H2 punt 5: dekselbak met 3 wanden: binnen een kruis zonder arm aan de open kant, midden op K3
       bakBinnen(L, W, Hd + t, [...binnen("G", "H1", "H2"), { id: "K3", zijde: "binnen", alleen: ["onder"] }], "dekselbakBouwen", "dekselbak.binnen", { zonderArm: "achter" }),
-      ...ladeVlakken([lade], [{ front: "LV2", voorwand: "LV2", achter: "LV1", zij: ["LZ1", "LZ2"], bodem: "LB" }], t, 0),
+      ...ladeVlakken([lade], [{ front: "LV2", voorwand: "LV2", achter: "LV1", zij: ["LZ1", "LZ2"], bodem: "LB" }], t, 0, [lusjeEindBoven(lade, t)]), // BV3, O-096-50 (V679): het lusje onder het binnenvel
       ...schotVlak(schotten, blokken, t + 2 * p),
       ...kastVlakken(kast, ["K1", "K2", "K3"], { binnen: false }),
     ],

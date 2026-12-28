@@ -3,11 +3,13 @@
 // unieke kop (AZ5) en een aanzicht (AZ1–AZ3): welke blokken, in welke stand, uit welke kijkhoek. Eén bekleedstap per
 // vlak (HL5), scharnieren (HL6), sluiting en lusjes (HL7), herhaling (HL8), dekkingstest (HL9), volgordetest (BV6).
 // Geen DOM.
+import { isKorteWand, wandPaar } from "./plaatnamen";
 import type { Bekledingsvlak } from "./bekleding/vlakken";
+import { flapSleutel } from "./bouwstenen/schotten";
 import { vlakZonderBlok } from "./bekleding/velnaam";
 import { alleVlakken, toewijzing } from "./bekleding/toewijzing";
 import type { Ontwerp } from "./ontwerp";
-import { alleBlokken, eigenBlokken, kantelen, naPlakken, omdraaien, onderdelenVan, openZijkant, opTafel, vlakFase, type Onderdeel, type Samenvoeging } from "./onderdelen";
+import { alleBlokken, bekleedRechtop, eigenBlokken, kantelen, losDekselOpKop, naPlakken, omdraaien, onderdelenVan, openZijkant, opTafel, ringOmVeelhoek, vlakFase, type Onderdeel, type Samenvoeging } from "./onderdelen";
 import { omhulling, vlakAssen, type Blok3D, type Vec3 } from "./ruimte";
 import { herzien } from "./herzien";
 import { lusjeBlokken, sluitingBlokken } from "./sluiting3d";
@@ -15,6 +17,7 @@ import { openOpTafel, standVan } from "./stand";
 import type { TemplateResultaat } from "./templates";
 import { losseRompen, type LosseRomp } from "./modulair/romp-los";
 import { GROEP_KNOP, GROEP_LIPJE, GROEP_LUS } from "./modulair/modules";
+import { kruisMetInkeping } from "./instructie/geometrie";
 import { GROEP_FOLIE } from "./modulair/module/venster";
 import { GROEP_VULLING } from "./modulair/module/klep";
 import { GROEP_ACRYL } from "./modulair/module/acrylspiegel";
@@ -168,7 +171,7 @@ export function handleidingVlakken(o: Ontwerp, r: TemplateResultaat): Bekledings
     const groep = groepen.get(sleutel(Number(m[1])))!;
     const leden = groep.map((i) => vlakken.find((x) => x.id === `bak${i}.${m[2]}`)!).filter(Boolean);
     for (const x of leden) gedaan.add(x.id);
-    uit.push({ ...v, id: `bak${groep[0]}.${m[2]}`, blokken: leden.flatMap((x) => x.blokken), extra: { ...v.extra, lades: leden.flatMap((x) => x.extra?.lades ?? []) } });
+    uit.push({ ...v, id: `bak${groep[0]}.${m[2]}`, blokken: leden.flatMap((x) => x.blokken), extra: { ...v.extra, lades: leden.flatMap((x) => x.extra?.lades ?? []), ...(leden.length > 1 ? { samen: leden.map((x) => x.id) } : {}) } });
   }
   return uit;
 }
@@ -192,9 +195,20 @@ function skeletUitleg(r: TemplateResultaat, o: Onderdeel): string {
   if (r.template === "d3" && (o.id === "bak" || o.id === "klep")) return "tstap.kubusBouwen.uitleg";
   // FP3 (0.9.5, herstel na de controle): de frontplaat van een lade in een cel is één plaat (niet de middendriehoeken)
   if (o.lid === "lid.frontplaat") return "huitleg.skelet.frontplaat";
+  // V710 (0.9.7, stap C1; O-095-6): alleen de D2 heeft middendriehoeken; een magneetsteun, een magneetvlak (MG16) of de bovenplaat
+  // van een D7 is een gewone plaat
+  if (o.soort === "plaat" && o.id !== "middendriehoek") return "huitleg.skelet.plaat";
+  // (0.9.7, stap C2; V749; H18.5) een klep die geen bak is (de middenklep van de D7), is één losse plaat zonder dekselwanden;
+  // de klep van de D3 staat hierboven
+  if (o.soort === "deksel" && o.id === "klep") return "huitleg.skelet.klepPlaat";
+  // H18.6, VH1 (0.9.7, stap C2; V752): een veelhoekbak heeft één soort wand (geen lange B over korte C)
+  if (o.soort === "bak" && ringOmVeelhoek(r.blokken.filter((b) => o.blokken.includes(b.id)))) return "huitleg.skelet.veelhoek";
+  // LO1, V972 (0.9.7, stap H): het middendeel van de ladetoren heeft geen wanden B en C
+  if (o.id === "midden") return "huitleg.skelet.midden";
   if (o.soort === "romp") return r.template === "d6" ? "tstap.kokerBouwen.uitleg" : r.template === "o5" || r.template === "d2" ? "tstap.kastBouwen.uitleg" : "tstap.rompBouwen.uitleg";
   const vast: Partial<Record<Onderdeel["soort"], string>> = {
-    helft: "tstap.helftBouwen.uitleg",
+    // V868 (0.9.7, stap E; H17): een toren met een los deksel heeft geen bodem- en daldriehoek
+    helft: r.blokken.some((b) => b.code === "DD") ? "tstap.helftBouwen.uitleg" : "tstap.helftBouwen.uitlegZonderDak",
     deur: "tstap.deurenBouwen.uitleg",
     plaat: "huitleg.skelet.middendriehoek",
     schaal: "tstap.schalenBouwen.uitleg",
@@ -208,12 +222,37 @@ function skeletUitleg(r: TemplateResultaat, o: Onderdeel): string {
   return vast[o.soort] ?? "huitleg.skelet.algemeen";
 }
 
+/**
+ * H20.1, TX1, V876 (0.9.7, stap E): de uitleg van een bekleedstap bij haar beelden. Gaat het vel als strook om de wanden (H2,
+ * BB10), dan zegt de uitleg dat; "eerst het basisvlak, dan de wanden met hun flappen" hoort bij een kruis.
+ */
+export function uitlegBijBeelden(uitleg: Tekst, beelden: readonly { zin: { sleutel: string }; maten?: readonly { waarde: number; naam?: string }[] }[]): Tekst {
+  // BB8, O-096-96 a, O-096-74 (6) (V899; antwoord 13a viii van STOP 2): de loep toont "10 · 1,2 · 10" bij een strook van 22:
+  // de uitleg noemt de breedte en het verschil. De getallen komen uit het beeld zelf
+  if (uitleg.waarden?.b && /^samen\.(rompenOpMidden|helftenScharnier)\.uitleg$/.test(uitleg.sleutel)) {
+    const maten = beelden.map((b) => b.maten ?? []).find((m) => m.some((x) => x.naam === "j") && m.filter((x) => x.naam === "strook").length === 2);
+    if (!maten) return uitleg;
+    const komma = (x: number) => String(Math.round(x * 10) / 10).replace(".", ",");
+    const k = maten.find((x) => x.naam === "strook")!.waarde;
+    const j = maten.find((x) => x.naam === "j")!.waarde;
+    const s = Number(uitleg.waarden.b.replace(",", ".")) - 2 * k - j;
+    return s > 0.05 ? { sleutel: `${uitleg.sleutel}Loep`, waarden: { ...uitleg.waarden, k: komma(k), j: komma(j), s: komma(s) } } : uitleg;
+  }
+  return uitleg.sleutel === "huitleg.buiten" && beelden.some((b) => /^beeld\.strookBegin/.test(b.zin.sleutel)) ? { sleutel: "huitleg.buitenStrook" } : uitleg;
+}
+
 /** H20.1, TX2: de eigenschappen van een onderdeel die een zin in de tekst bepalen. */
 interface Eigenschappen {
   schotten: boolean;
+  /** V872 (0.9.7, stap E): er staat straks precies één schot in dit onderdeel. */
+  eenSchot: boolean;
+  /** V872: de schotten van dit onderdeel vormen een kruis met inkepingen (H12.6). */
+  kruis: boolean;
   lusje: boolean;
   scharnieren: boolean;
   sluiting: boolean;
+  /** V873 (0.9.7, stap E): de sluiting van een toren: "lus" = de uiteinden van de lus zitten binnen in dit deel; "lipje" = het lipje zit er op de buitenkant. */
+  torenSluiting?: "lus" | "lipje";
 }
 
 /**
@@ -232,7 +271,7 @@ function dekKop(v: Bekledingsvlak, f: number): string {
 
 function bekleedUitleg(o: Onderdeel, v: Bekledingsvlak, fase: number, e: Eigenschappen): string {
   if (v.type === "kast-buiten") return "tstap.kastBekleden.uitleg";
-  if (v.type === "kast-binnen" && o.soort === "kast") return "tstap.kastBinnen.uitleg";
+  if (v.type === "kast-binnen" && o.soort === "kast") return v.extra?.binnenVel ? "tstap.kastBinnen.uitlegEenVel" : "tstap.kastBinnen.uitleg"; // BB9, V874: één vel over alle platen
   if (v.id === "kast.scharnieren") return "huitleg.binnenScharnier";
   // KP4, KP6 (bouwplan 0.8.6): de scharniersteun van een klep en de onderzijde van een dekseltje of klep
   if (v.id.endsWith(".scharniersteun")) return "huitleg.scharniersteun";
@@ -252,14 +291,21 @@ function bekleedUitleg(o: Onderdeel, v: Bekledingsvlak, fase: number, e: Eigensc
   if (/^deurtje\d*\.buiten$/.test(v.id)) return "huitleg.deurtjeBuiten";
   if (/^deurtje\d*\.binnen$/.test(v.id)) return "huitleg.deurtjeBinnen";
   if (o.soort === "kraag") return "huitleg.kraagBekleden";
+  // V958 (0.9.7, stap H; H-13): een legplank is een plaat zonder wanden en flappen
+  if (o.soort === "legplank" && fase !== 7) return "huitleg.legplankBekleden";
+  // H4, H5 (6), V849: de kartonnen binnenbodem van de Kraagdoos is een eigen plaat
+  if (v.type === "binnenbodem" && o.id === "binnenbodem") return "huitleg.binnenbodemBekleden";
   // H27, MR23: een steun krijgt het papier van een schot (SC4), maar heet steun (TX4)
   // DR2, DR5 (bouwplan 0.8.6): een richel ook, en heet richel
-  if (v.type === "schotpapier") return o.soort === "steun" ? (o.id.startsWith("richels.") ? "huitleg.richelsBekleden" : "huitleg.steunenBekleden") : "tstap.schottenBekleden.uitleg";
+  if (v.type === "schotpapier") return o.soort === "steun" ? (o.id.startsWith("richels.") ? "huitleg.richelsBekleden" : v.extra?.schotten?.some((s) => s.exemplaren) ? "huitleg.steunenBekledenLade" : "huitleg.steunenBekleden") : `tstap.schottenBekleden.uitleg${o.lid === "lid.schot" ? "Een" : e.kruis ? "" : "ZonderKruis"}`;
   if (v.type === "lade-front") return "huitleg.front";
   if (fase === 6) {
-    if ((o.soort === "bak" || o.soort === "romp") && e.schotten) return "tstap.bakBinnen.uitleg";
+    if ((o.soort === "bak" || o.soort === "romp") && e.schotten) return e.eenSchot ? "tstap.bakBinnen.uitlegEen" : "tstap.bakBinnen.uitleg";
     if (e.lusje) return "huitleg.binnenNaLusje";
-    if (e.sluiting) return "huitleg.binnenNaSluiting";
+    // V873 (0.9.7, stap E; S5a, LO1): bij een toren zitten alleen de uiteinden van de lus binnen; het lipje zit buiten
+    if (e.torenSluiting === "lus") return "huitleg.binnenNaLus";
+    if (e.torenSluiting === "lipje" && o.soort === "helft") return "huitleg.binnen";
+    if (e.sluiting && !e.torenSluiting) return "huitleg.binnenNaSluiting";
     if (e.scharnieren) return "huitleg.binnenNaScharnier";
     return o.soort === "bak" || o.soort === "romp" || o.soort === "helft" ? "huitleg.bakBinnen" : "huitleg.binnen";
   }
@@ -432,14 +478,37 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
   const perBlok = new Map(blokken.map((b) => [b.id, b]));
   const kartonCodes = new Set(r.karton.map((d) => d.code));
   const scharnierPer = new Map((r.linnenScharnieren ?? []).map((s) => [s.id, s]));
+  /**
+   * V826 (0.9.7, stap C3; O-097-7; HS17, V207; BC34): schotten van een onderdeel die elkaar niet raken en niet in elkaar
+   * grijpen (H12.6: het doorlopende schot en de korte schotten ernaast, met speling). Zonder papier is er dan geen stap
+   * "schotten bouwen": zij gaan los de bak in. Een kruis (de inkepingen) houdt zijn bouwstap; één schot ook.
+   */
+  const losseSchotten = (x: Onderdeel): boolean => {
+    if (x.soort !== "schotten" || !herzien(r)) return false;
+    const delen = (x.exemplaren[0] ?? x.blokken).map((id) => perBlok.get(id)!).filter((b) => b.materiaal === "karton");
+    if (delen.length < 2) return false;
+    const raakt = (a: Blok3D, b: Blok3D) => [0, 1, 2].every((i) => Math.min(a.max[i]!, b.max[i]!) - Math.max(a.min[i]!, b.min[i]!) >= -0.1);
+    const vast = [delen[0]!];
+    for (let n = 0; n < vast.length; n++) for (const b of delen) if (!vast.includes(b) && raakt(vast[n]!, b)) vast.push(b);
+    return vast.length < delen.length;
+  };
+  // H12.6, V872 (0.9.7, stap E): twee schotten van het onderdeel in een kruis met inkepingen
+  const metKruis = (x: Onderdeel): boolean => {
+    const delen = (x.exemplaren[0] ?? x.blokken).map((id) => perBlok.get(id)!);
+    return delen.some((a, i) => delen.slice(i + 1).some((b) => kruisMetInkeping(a, b)));
+  };
+  // V873: de sluiting over de deellijn van een toren of over de naad van een ladetoren
+  const torenSluiting = !!r.sluiting && (!!r.modulair?.ladetoren || onderdelen.some((x) => x.soort === "helft"));
   const vanBlok = new Map<string, string>();
   for (const x of onderdelen) for (const b of x.blokken) vanBlok.set(b, x.id);
   const sluitingIds = r.sluiting ? sluitingBlokken(r).map((b) => b.id) : [];
   const sluitingDelen = [...new Set(sluitingIds.map((id) => vanBlok.get(id)).filter((x): x is string => x !== undefined))];
   const lusjes = lusjeBlokken(r);
   // GP1, V598 (0.9.6, stap E): bij meer rompen heeft de ene lade een lusje en de andere een knop: de stap van het lusje
-  // alleen bij een lade die er zelf een heeft (een doos met één romp: zoals altijd, G22)
-  const eigenLusje = (x: Onderdeel) => !(r.modulair?.rompDelen || o.modulair?.losVan) || (r.lades ?? []).some((l) => !l.zonderLusje && l.blokken.some((id) => x.exemplaren[0]?.includes(id)));
+  // alleen bij een lade die er zelf een heeft
+  // V710 (0.9.7, stap C1; O-095-6; V598): ook in een modulaire doos met één romp (twee lades, de ene met een knop: zij kreeg een
+  // stap "lusje" zonder lusje, en een gleuf in de uitleg). Een doos van een oude template heeft in elke lade dezelfde greep
+  const eigenLusje = (x: Onderdeel) => !r.modulair || (r.lades ?? []).some((l) => !l.zonderLusje && l.blokken.some((id) => x.exemplaren[0]?.includes(id)));
   // B8, FP3 (0.9.5): de lades met een frontplaat: hun lusje en knop komen ná "frontplaat passen"
   const metFrontplaat = new Map(samenvoegingen.filter((s) => s.frontplaat).map((s) => [s.delen[0]!, s.id]));
   // B8 (0.9.5, herstel na de controle): het lusje van zo'n lade verschijnt pas na haar eigen stap "lusje" (bij meer
@@ -455,9 +524,45 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
   // "Lade bouwen" noemt dan geen gleuf in de voorwand
   const skeletSleutel = (x: Onderdeel): string => {
     const fp = samenvoegingen.find((s) => s.frontplaat && s.delen[0] === x.id);
+    // V710 (0.9.7, stap C1; O-095-6; GP1): een lade met een knop of een halve maan krijgt geen gleuf
+    if (x.soort === "lade" && !fp && !(lusjes.length > 0 && eigenLusje(x))) return "huitleg.skelet.ladeZonderGleuf";
     if (x.soort !== "lade" || !fp) return skeletUitleg(r, x);
     const metLusje = fp.delen.some((d) => onderdelen.find((y) => y.id === d)?.blokken.some((id) => lusjeNaFrontplaat.has(id)));
     return metLusje ? "huitleg.skelet.ladeFrontplaat" : "huitleg.skelet.ladeFrontplaatKnop";
+  };
+  // O-097-13 (0.9.7, stap C2; LT1, LO1, V623, V815): in de ladetoren zit de snede van een kort lusje niet altijd op de halve
+  // hoogte van de voorwand: dan noemt de uitleg bij het skelet de hoogte (dezelfde maat als in de stap van het lusje)
+  // H27, MR4; V883 (0.9.7, stap F; vraag 4): de zin noemt lang en kort zoals de stuklijst: naar de lengte van de platen
+  const wandUitleg = (b: string, c: string): Tekst => ({ sleutel: `huitleg.skelet.losseBak${isKorteWand(r.karton, b) ? "Kort" : ""}`, waarden: { b, c } });
+  const wandCodes = (x: Onderdeel) => [...new Set(x.blokken.flatMap((id) => perBlok.get(id)?.code || []))];
+  const skeletZin = (x: Onderdeel): Tekst => {
+    const sleutel = skeletSleutel(x);
+    // V883: de zwenkbak heeft eigen codes (BZ, CZ), en een bak waarvan C de langste is een eigen zin
+    if (sleutel === "tstap.bakBouwen.uitleg") {
+      const b = wandCodes(x).find((c) => wandPaar(c)?.eerste);
+      const c = b && wandPaar(b)!.ander;
+      return b && c && (!/^B\d*$/.test(b) || isKorteWand(r.karton, b)) && r.karton.some((p) => p.code === c) ? wandUitleg(b, c) : { sleutel };
+    }
+    if (sleutel !== "huitleg.skelet.lade") return { sleutel };
+    const eerste = new Set(x.exemplaren[0] ?? x.blokken);
+    const l = (r.lades ?? []).find((q) => !q.zonderLusje && q.blokken.some((id) => eerste.has(id)));
+    const front = lusjes.find((b) => b.id === `lusje-${l?.id}`)?.volgt;
+    const wand = front ? perBlok.get(front) : undefined;
+    if (!l?.lusje || !wand || Math.abs(l.lusje.hoogte - (wand.max[1] - wand.min[1]) / 2) < 0.05) return { sleutel };
+    return { sleutel: "huitleg.skelet.ladeGleufHoogte", waarden: { h: String(Math.round(l.lusje.hoogte * 10) / 10).replace(".", ",") } };
+  };
+  // HS7, V867 (0.9.7, stap E): de uitleg van een samenvoeging noemt alleen wat er is: het deksel van een doos zonder kraag en dat
+  // van een toren, één schot, en schotten zonder papier (O-097-40: geen flappen)
+  const samenUitleg = (s: Samenvoeging, deel: Onderdeel): Tekst => {
+    const vast = s.uitleg ?? { sleutel: `samen.${s.id}.uitleg` };
+    if (vast.sleutel === "samen.dekselPassen.uitleg" && !s.delen.includes("kraag")) return { sleutel: `${vast.sleutel}${s.delen.includes("helftA") ? "Toren" : "Bak"}` };
+    // H11.2, SC6, V862 (O-097-40): de flappen van 8 zijn van het schotpapier: schotten of steunen zonder papier hebben ze niet
+    const steunen = /^samen\.steunenPlaatsen\.uitleg\.(achterVoor|linksRechts)(Lade)?$/.test(vast.sleutel);
+    if (vast.sleutel !== "samen.schottenPlaatsen.uitleg" && !steunen) return vast;
+    const flappen = onderdelen.filter((x) => s.delen.slice(1).includes(x.id)).some((x) => x.vlakken.some((id) => metPapier.has(id)));
+    if (steunen) return flappen ? vast : { ...vast, sleutel: `${vast.sleutel}Kaal` };
+    const soort = `${deel.lid === "lid.schot" ? "Een" : ""}${flappen ? "" : "Kaal"}`;
+    return { sleutel: `${vast.sleutel}${soort}` };
   };
   const lusjeZichtbaar = (id: string) => (lusjeNaFrontplaat.has(id) ? lusjeKlaar.has(id) : lusjeGedaan);
   // H28, MG8: de onderdelen met de voorwand en met de voorklep
@@ -624,7 +729,7 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
     if (taak.soort === "sluiting") {
       sluitingGedaan = true;
       const x = onderdelen.find((d) => d.id === vanBlok.get(sluitingIds[0]!))!;
-      stap(x, 5, { id: `${x.id}.sluiting`, soort: "sluiting", kop: r.modulair?.ladetoren ? { sleutel: "hkop.sluitingNaad" } : { sleutel: "hkop.sluiting", sleutels: naam(x) }, uitleg: { sleutel: "tstap.sluiting.uitleg" }, bouw: [], codes: [], scharnieren: [], sluiting: true, nieuw: sluitingIds });
+      stap(x, 5, { id: `${x.id}.sluiting`, soort: "sluiting", kop: r.modulair?.ladetoren ? { sleutel: "hkop.sluitingNaad" } : torenSluiting ? { sleutel: "hkop.sluitingHelften" } : { sleutel: "hkop.sluiting", sleutels: naam(x) }, uitleg: { sleutel: `tstap.sluiting.uitleg${!torenSluiting ? "" : r.modulair?.ladetoren ? "Rompen" : "Toren"}` }, bouw: [], codes: [], scharnieren: [], sluiting: true, nieuw: sluitingIds });
       // LO1, V600: de sluiting over de naad is er één keer, ook al zijn de rompen gelijk (× 2)
       if (r.modulair?.ladetoren) delete uit.at(-1)!.herhaling;
       continue;
@@ -673,14 +778,15 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
       });
       const vlak = s.vlak && metPapier.has(s.vlak) ? s.vlak : undefined;
       // HS17: een kale steun (zonder papier, zonder skelet) wordt in deze stap gebouwd
-      const kaleSteun = nieuwDeel.soort === "steun" ? codesVan(nieuwDeel).filter((c) => !gebouwd.has(c)) : [];
+      // V826 (HS17, BC34): schotten zonder papier die elkaar niet raken, ook
+      const kaleSteun = nieuwDeel.soort === "steun" || losseSchotten(nieuwDeel) ? codesVan(nieuwDeel).filter((c) => !gebouwd.has(c)) : [];
       for (const c of kaleSteun) gebouwd.add(c);
       uit.push({
         id: `samen.${s.id}`,
         soort: "samenvoegen",
         samenvoeging: s.id,
         kop: s.kop ?? { sleutel: `samen.${s.id}.kop` },
-        uitleg: s.uitleg ?? { sleutel: `samen.${s.id}.uitleg` },
+        uitleg: samenUitleg(s, nieuwDeel),
         bouw: kaleSteun,
         codes: [...new Set(s.delen.flatMap((d) => codesVan(onderdelen.find((x) => x.id === d)!)))],
         ...(vlak ? { vlak } : {}),
@@ -708,10 +814,13 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
     // TX2: wat dit onderdeel heeft
     const eig: Eigenschappen = {
       schotten: onderdelen.some((d) => d.gastheer?.id === x.id),
+      eenSchot: onderdelen.filter((d) => d.gastheer?.id === x.id).length === 1 && onderdelen.some((d) => d.gastheer?.id === x.id && d.lid === "lid.schot"),
+      kruis: x.soort === "schotten" && metKruis(x),
       // B8 (0.9.5): met een frontplaat komt het lusje na het binnenvel (het papier dekt de uiteinden niet)
       lusje: x.soort === "lade" && lusjes.length > 0 && !metFrontplaat.has(x.id) && eigenLusje(x),
       scharnieren: x.scharnieren.some((id) => scharnierPer.get(id)?.zijde === "binnen"),
       sluiting: sluitingDelen.includes(x.id),
+      ...(torenSluiting && sluitingDelen.includes(x.id) ? { torenSluiting: x.blokken.includes(r.sluiting!.lusOp) ? ("lus" as const) : ("lipje" as const) } : {}),
     };
     const vanFase = (n: number) => vlakken.filter((v) => (vlakFase(v) === 7 ? 7 : vlakFase(v)) === n);
     const folieStap = (x: Onderdeel, f0: number) => {
@@ -777,12 +886,13 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
     }
     // HS17, V207 (O2): een steun of een richel is een losse plaat (zij raken elkaar niet): geen skelet, ook zonder papier.
     // Zonder papier gaat zij kaal naar de stap "steunen plaatsen" (die stap bouwt haar, HL9).
-    else if (f === 1 && !samen && x.soort !== "steun") {
+    // V826 (0.9.7, stap C3; O-097-7; BC34): schotten die elkaar niet raken ook niet: er valt niets aan elkaar te lijmen
+    else if (f === 1 && !samen && x.soort !== "steun" && !losseSchotten(x)) {
       const nieuw = (x.exemplaren[0] ?? x.blokken).filter((id) => kaal(perBlok.get(id)!));
       for (const c of codes) gebouwd.add(c);
       // H27, MR4: een losse bak heeft zijn eigen codes (MA, MB, MC): de uitleg noemt ze
       const los = r.modulair?.bakken.find((b) => b.id === x.id);
-      const uitleg: Tekst = los ? { sleutel: "huitleg.skelet.losseBak", waarden: { b: los.codes.B, c: los.codes.C } } : { sleutel: skeletSleutel(x), ...(x.soort === "lade" && lusjes.length ? { waarden: {} } : {}) };
+      const uitleg: Tekst = los ? wandUitleg(los.codes.B, los.codes.C) : { ...skeletZin(x), ...(x.soort === "lade" && lusjes.length ? { waarden: skeletZin(x).waarden ?? {} } : {}) };
       // H27.31, ZN2, DI1, V602 (0.9.6, stap E): een arm: drie platen grijsbord op elkaar lijmen
       if (x.id === "arm" && r.modulair?.zwenk) stap(x, 1, { id: `${x.id}.lagen`, soort: "bouw", lagen: true, kop: { sleutel: "hkop.plateauLagen", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.armLagen", waarden: { n: String(x.exemplaren[0]?.length ?? 0) } }, bouw: codes, codes, scharnieren: [], nieuw });
       else if (plateau) stap(x, 1, { id: `${x.id}.lagen`, soort: "bouw", lagen: true, kop: { sleutel: "hkop.plateauLagen", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.plateauLagen", waarden: { n: String(plateau.lagen) } }, bouw: codes, codes, scharnieren: [], nieuw });
@@ -792,7 +902,14 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
       // BV5: scharnieren die onder het papier liggen (N22: buitenstroken onder sierpapier); en buitenscharnieren
       // van een vlak zonder papier
       const onder = eigen.filter((s) => s.zijde === "buiten" && (s.onderPapier || !metPapier.has(s.vlak))).map((s) => s.id);
-      if (onder.length) stap(x, 2, { id: `${x.id}.onderScharnier`, soort: "scharnieren", kop: { sleutel: "hkop.onderScharnier", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.onderScharnier" }, bouw: [], codes: [], scharnieren: onder, nieuw: strokenVan(onder) });
+      // V827 (0.9.7, stap C3; O-097-7; HL9, N34): de platen van een kast in sierpapier zijn hier voor het eerst nodig (de
+      // stroken komen erop vóór het papier): deze stap neemt ze, niet pas "buiten bekleden"
+      const bouw = x.soort === "kast" && samen ? codes.filter((c) => !gebouwd.has(c)) : [];
+      if (onder.length) {
+        for (const c of bouw) gebouwd.add(c);
+        const platen = bouw.length ? (x.exemplaren[0] ?? x.blokken).filter((id) => kaal(perBlok.get(id)!)) : [];
+        stap(x, 2, { id: `${x.id}.onderScharnier`, soort: "scharnieren", kop: { sleutel: "hkop.onderScharnier", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.onderScharnier" }, bouw, codes: bouw, scharnieren: onder, nieuw: [...platen, ...strokenVan(onder)] });
+      }
       // H28, MG8: de magneet komt vóór het bekleden van zijn plaat (zoals het scharnier onder het papier, N49): na het
       // skelet van het onderdeel met de voorwand, vóór buiten bekleden. De voorklep is dan nog een losse plaat (MG10 f).
       if (r.magneet && !r.magneet.opPapier && magneetWand === x.id) stap(x, 2, { id: `${x.id}.magneet`, soort: "sluiting", kop: { sleutel: r.magneet.paar === "folie" ? "hkop.magneetfolie" : "hkop.magneet", sleutels: naam(x) }, uitleg: { sleutel: r.magneet.paar === "folie" ? "huitleg.magneetfolie" : "huitleg.magneet" }, bouw: [], codes: [], scharnieren: [], magneet: true, nieuw: [] });
@@ -816,7 +933,7 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
       /** Het eerste exemplaar van het onderdeel waar dit vlak op ligt. */
       const exemplaarVan = (y: Onderdeel, v: Bekledingsvlak): number => Math.max(0, y.exemplaren.findIndex((e) => v.blokken.some((z) => e.includes(z.id))));
       const plankKop = (v: Bekledingsvlak): string | undefined => (metBovenplaat && v.extra?.legplank ? (v.extra.legplank.boven ? "hkop.ladebovenplaat" : "hkop.ladeplanken") : undefined);
-      const omgedraaid = f === 6 && (x.soort === "deksel" || x.soort === "dekselbak");
+      const omgedraaid = f === 6 && (x.soort === "deksel" || x.soort === "dekselbak") && !klepAanDoos(r, x);
       lijst.forEach((v, i) => {
         // VN4 (stap J): bij een dek (niet een klep) liggen boven- en onderzijde in fase 3; de folie komt tussen beide
         // (vóór de spiegel, die over haar rand ligt)
@@ -826,10 +943,11 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
           if (samen) for (const c of codes) gebouwd.add(c);
           kraftGesneden = true;
         }
-        const bouw = samen && f === 3 && i === 0 && !kraftGesneden ? codes : [];
+        // (V827: een code die al in "scharnieren onder papier" is genomen, komt niet nog eens)
+        const bouw = samen && f === 3 && i === 0 && !kraftGesneden ? (x.soort === "kast" ? codes.filter((c) => !gebouwd.has(c)) : codes) : [];
         for (const c of bouw) gebouwd.add(c);
         const hier = eigen.filter((s) => s.vlak === v.id && s.zijde === "buiten" && !s.onderPapier).map((s) => s.id);
-        const basis = v.type === "veelhoek-kraag" ? "hkop.kraagMaken" : x.soort === "steun" || etiketvak ? "hkop.bekleden" : f === 3 ? "hkop.buiten" : f === 7 ? "hkop.front" : omgedraaid ? "hkop.binnenOm" : "hkop.binnen";
+        const basis = v.type === "veelhoek-kraag" ? "hkop.kraagMaken" : x.soort === "steun" || x.soort === "kraag" /* V955: het vel gaat binnen en buiten */ || etiketvak || v.id === "bak.binnenbodem" && x.id === "binnenbodem" ? "hkop.bekleden" : f === 3 ? "hkop.buiten" : f === 7 ? "hkop.front" : omgedraaid ? "hkop.binnenOm" : "hkop.binnen";
         stap(x, f, {
           id: `${x.id}.${f === 3 ? "buiten" : f === 7 ? "front" : "binnen"}:${v.id}`,
           soort: "bekleed",
@@ -837,7 +955,8 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
           // KP6: een dekseltje of klep: de bovenzijde (fase 3), de scharniersteun (fase 3) en de onderzijde (fase 6)
           // LO1, V628 (0.9.6): de ladeplanken (binnenpapier) en de bovenplaat van een romp van de ladetoren (buitenpapier)
           kop: dek && (f === 3 || f === 6) ? { sleutel: dekKop(v, f), sleutels: naam(x) } : plankKop(v) ? { sleutel: plankKop(v)! } : vlakKop(v, basis, lijst.length),
-          uitleg: { sleutel: v.extra?.legplank?.boven ? "huitleg.ladebovenplaat" : bekleedUitleg(x, v, f, eig) },
+          // V827: zitten de platen al aan elkaar (linnen onder het papier), dan geen "platen op het linnen"
+          uitleg: { sleutel: v.extra?.legplank?.boven ? "huitleg.ladebovenplaat" : v.type === "kast-buiten" && herzien(r) && uit.some((s) => s.id === `${x.id}.onderScharnier`) ? "huitleg.kastOpPapier" : f === 6 && klepAanDoos(r, x) && r.blokken.filter((b) => b.materiaal === "karton" && x.blokken.includes(b.id)).length > 1 ? "huitleg.binnenKlepOpen" /* V987, H18.2: een klep met wanden (D3), de doos was dicht; de D7 zegt "Open de klep" al bij de binnenstrook */ : bekleedUitleg(x, v, f, eig) },
           ...(plankKop(v) ? { aantalVlak: v.extra!.legplank!.aantal } : {}),
           ...(plankKop(v) && exemplaarVan(x, v) > 0 ? { exemplaar: exemplaarVan(x, v) } : {}),
           bouw,
@@ -895,14 +1014,14 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
       const eerste = new Set(x.exemplaren[0] ?? x.blokken);
       const nieuw = ids.filter((id) => eerste.has(id));
       // H27.25, LI2 (V342): een lusje van lint (valse bodem, losse wand) heet naar het lint
-      const tekst = soort === "lipje" && nieuw.length > 0 && nieuw.every((id) => id.startsWith("lusjeLint.")) ? "lusjeLint" : soort;
+      const tekst = soort === "lipje" && nieuw.length > 0 && nieuw.every((id) => id.startsWith("lusjeLint.")) ? "lusjeLint" : soort === "lipje" && nieuw.length > 0 && nieuw.every((id) => id.startsWith("trekker.")) ? "trekker" : soort;
       stap(x, f0, { id: `${x.id}.${soort}`, soort: "greep", greep: soort, kop: { sleutel: `hkop.${tekst}`, sleutels: naam(x) }, uitleg: { sleutel: `huitleg.${tekst}` }, bouw: [], codes: [], scharnieren: [], nieuw });
     }
     // een onderdeel zonder skelet- en bekleedstap (bijv. een kast zonder papier): toch een bouwstap (HL9)
-    if (f === 7 && x.soort !== "steun" && codes.some((c) => !gebouwd.has(c))) {
+    if (f === 7 && x.soort !== "steun" && !losseSchotten(x) && codes.some((c) => !gebouwd.has(c))) {
       const rest = codes.filter((c) => !gebouwd.has(c));
       for (const c of rest) gebouwd.add(c);
-      stap(x, 7, { id: `${x.id}.skelet`, soort: "bouw", kop: { sleutel: "hkop.skelet", sleutels: naam(x) }, uitleg: { sleutel: skeletSleutel(x) }, bouw: rest, codes, scharnieren: [], nieuw: (x.exemplaren[0] ?? x.blokken).filter((id) => kaal(perBlok.get(id)!)) });
+      stap(x, 7, { id: `${x.id}.skelet`, soort: "bouw", kop: { sleutel: "hkop.skelet", sleutels: naam(x) }, uitleg: skeletZin(x), bouw: rest, codes, scharnieren: [], nieuw: (x.exemplaren[0] ?? x.blokken).filter((id) => kaal(perBlok.get(id)!)) });
     }
   }
   // HL6: scharnieren die nergens gemaakt worden, in een eigen stap vóór "Klaar"
@@ -910,7 +1029,9 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
   const rest = (r.linnenScharnieren ?? []).filter((s) => !gedaan.has(s.id)).map((s) => s.id);
   if (rest.length) uit.push({ id: "scharnieren", soort: "scharnieren", kop: { sleutel: "tstap.scharnieren.kop" }, uitleg: { sleutel: "tstap.scharnieren.uitleg" }, bouw: [], codes: [], scharnieren: rest, zichtbaar: blokken.map((b) => b.id), nieuw: strokenVan(rest) });
   const open = (r.scharnieren?.length ?? 0) > 0 || (r.lades?.length ?? 0) > 0;
-  uit.push({ id: open ? "klaar" : "drogen", soort: "klaar", kop: { sleutel: "tstap.klaar.kop" }, uitleg: { sleutel: r.template === "chitsu" ? "tstap.drogenOpen.uitleg" : blokken.some((b) => b.groep === GROEP_VULLING) ? "tstap.drogenVulling.uitleg" : "tstap.drogen.uitleg" }, bouw: [], codes: [], scharnieren: [], zichtbaar: blokken.map((b) => b.id), nieuw: [] });
+  // V875 (0.9.7, stap E): een open bak (zonder deksel, klep, kast of helften) wordt niet gesloten
+  const openBak = !open && onderdelen.every((x) => ["bak", "schotten", "steun", "inzet", "voetjes", "etiketvak"].includes(x.soort));
+  uit.push({ id: open ? "klaar" : "drogen", soort: "klaar", kop: { sleutel: "tstap.klaar.kop" }, uitleg: { sleutel: r.template === "chitsu" ? "tstap.drogenOpen.uitleg" : `tstap.drogen${blokken.some((b) => b.groep === GROEP_VULLING) ? "Vulling" : ""}.uitleg${openBak ? "Bak" : ""}` }, bouw: [], codes: [], scharnieren: [], zichtbaar: blokken.map((b) => b.id), nieuw: [] });
   // 6.1: een code die bij meer onderdelen hoort (P van de ladekast): per stap de eigen delen
   const codeOnderdelen = new Map<string, Set<string>>();
   for (const x of onderdelen) for (const id of x.blokken) {
@@ -956,6 +1077,8 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
     if (s.magneet && r.magneet?.paar === "folie" && r.magneet.opPapier) return;
     // FP3 (0.9.5, stap H; paginacontrole): het "skelet" van een frontplaat is één losse plaat: geen lijm, geen droogtijd
     if (s.soort === "bouw" && isFrontplaat(onderdelen, s.onderdeel)) return;
+    // H4 (V849): ook de kartonnen binnenbodem van de Kraagdoos is één losse plaat
+    if (s.soort === "bouw" && s.onderdeel === "binnenbodem") return;
     const sv = s.samenvoeging ? samenvoegingen.find((x) => x.id === s.samenvoeging) : undefined;
     if (sv && (sv.verbinding === "schuif" || sv.verbinding === "splitpen")) return;
     // SI1, V608 (0.9.6): is de vulling erbij, dan droogt het deel zonder gewicht (een gewicht drukt haar plat)
@@ -968,7 +1091,10 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
     const hier = s.onderdeel ?? sv?.delen.at(-1);
     // (FP3, stap H: bij "frontplaat passen" droogt ook de lade zelf: "ga intussen verder met" noemt die lade niet)
     const droogt = !!sv && isFrontplaat(onderdelen, sv.delen.at(-1));
-    const volgende = uit.slice(i + 1).find((x) => x.onderdeel && x.onderdeel !== hier && !alGebouwd(x.onderdeel, i) && !(droogt && sv!.delen.includes(x.onderdeel)));
+    // V962 (0.9.7, stap H; H-16; GV6): ook geen onderdeel dat eerst nog op dit deel komt (de dekselbak van O3: haar binnenkant komt pas
+    // als zij op de droge kast staat)
+    const wachtOp = (id: string, tot: number) => herzien(r) && uit.slice(i + 1, tot).some((y) => { const w = y.samenvoeging ? samenvoegingen.find((z) => z.id === y.samenvoeging) : undefined; return !!w && w.delen.includes(id) && w.delen.some((d) => d === hier || !!sv?.delen.includes(d)); });
+    const volgende = uit.find((x, j) => j > i && !!x.onderdeel && x.onderdeel !== hier && !alGebouwd(x.onderdeel, i) && !(droogt && sv!.delen.includes(x.onderdeel)) && !wachtOp(x.onderdeel, j));
     const x = volgende ? onderdelen.find((d) => d.id === volgende.onderdeel) : undefined;
     s.drogen = x ? { sleutel: `drogen.langVerder${zacht}`, sleutels: { onderdeel: x.naam ?? `onderdeel.${x.id}` } } : { sleutel: `drogen.lang${zacht}` };
   });
@@ -990,7 +1116,7 @@ export function metExemplaar(x: Onderdeel, k: number | undefined): Onderdeel {
 /** AZ2: de scharnieren die helemaal binnen een onderdeel liggen (de klep van de binnendoos van D7). */
 function eigenDraaiing(r: TemplateResultaat, x: Onderdeel): string[] {
   const ids = new Set(x.blokken);
-  return (r.scharnieren ?? []).filter((s) => s.blokken.every((b) => ids.has(b)) && x.blokken.some((b) => !s.blokken.includes(b) && !b.includes(":"))).map((s) => s.id);
+  return (r.scharnieren ?? []).filter((s) => s.blokken.every((b) => ids.has(b)) && x.blokken.some((b) => !s.blokken.includes(b) && !b.includes(":") && !b.startsWith("trekker."))).map((s) => s.id);
 }
 
 /**
@@ -1010,7 +1136,8 @@ export function stapBlokken(r: TemplateResultaat, stap: Pick<HStap, "soort" | "o
     const metPlaten = erbij.length ? { ...x, exemplaren: [[...(x.exemplaren[0] ?? x.blokken), ...erbij], ...x.exemplaren.slice(1)] } : x;
     let b = eigenBlokken(r, metPlaten, basis).filter((z) => zicht.has(z.id));
     // SC4: schotten bekleden: één schot per soort (SL, SK), los en plat op de tafel, naast elkaar; geen samengesteld kruis
-    if ((x.soort === "schotten" || x.soort === "steun") && stap.fase === 3) return platteSchotten(b, herzien(r));
+    // MG23, V1000 (0.9.7, STOP 3, antwoord 10): de magneetsteun ook: hetzelfde recept en beeld als een steun
+    if ((x.soort === "schotten" || x.soort === "steun" || x.id.startsWith("magneetsteun.")) && stap.fase === 3) return platteSchotten(b, herzien(r), eigenVellen(r));
     // H27.25, LW2 (V341): een losse wand ligt in haar eigen stappen plat, de eerste zijde boven (zoals een dek)
     const zijde = r.modulair?.losseWanden?.some((w) => w.id === x.id) ? r.bekleding.find((v) => v.id === `${x.id}.zijde`)?.blokken[0]?.alleen?.[0] : undefined;
     const normaal: Record<string, Vec3> = { voor: [0, 0, 1], achter: [0, 0, -1], links: [-1, 0, 0], rechts: [1, 0, 0] };
@@ -1022,13 +1149,30 @@ export function stapBlokken(r: TemplateResultaat, stap: Pick<HStap, "soort" | "o
   return ctx.blokken.filter((z) => zicht.has(z.id));
 }
 
+/**
+ * SC4, V999 (0.9.7, STOP 3): welk vel een schot of steun naast een lade krijgt (blok-id → waar het geen flap heeft). Twee schotten met
+ * dezelfde code en een ander vel liggen allebei in de stap "bekleden".
+ */
+function eigenVellen(r: TemplateResultaat): Map<string, string> {
+  const uit = new Map<string, string>();
+  for (const v of r.bekleding) for (const s of v.extra?.schotten ?? []) for (const e of s.exemplaren ?? []) if (e.zonder || e.open) uit.set(v.blokken[e.zijde]!.id, flapSleutel(e));
+  return uit;
+}
+
 /** SC4: van elke soort schot (code) het eerste, plat (de dikte omhoog), naast elkaar met 15 ertussen. */
-function platteSchotten(blokken: Blok3D[], metVorm = false): Blok3D[] {
+function platteSchotten(blokken: Blok3D[], metVorm = false, vel: ReadonlyMap<string, string> = new Map()): Blok3D[] {
   const uit: Blok3D[] = [];
   let z = 0;
   const gedaan = new Set<string>();
-  for (const code of [...new Set(blokken.map((b) => b.code))]) {
-    const b = blokken.find((x) => x.code === code)!;
+  const eerste = [...new Set(blokken.map((b) => b.code))].map((code) => blokken.find((x) => x.code === code)!);
+  // SC4 (V854; O-097-34): een schot met dezelfde code en een andere lengte (SK aan beide kanten van een doorlopend schot dat niet in
+  // het midden staat) heeft een eigen vel: het ligt er ook, achteraan (de plaats van de andere schotten blijft gelijk)
+  // (met speling: vier gelijke korte schotten van 48,85 verschillen in de berekening een fractie; het verschil dat telt is 0,5, H1.1)
+  const maten = (b: Blok3D) => [0, 1, 2].map((i) => b.max[i]! - b.min[i]!).sort((p, q) => q - p);
+  const gelijk = (a: Blok3D, b: Blok3D) => { if (vel.get(a.id) !== vel.get(b.id)) return false; const mb = maten(b); return maten(a).every((m, i) => Math.abs(m - mb[i]!) < 0.25); };
+  const extra: Blok3D[] = [];
+  if (metVorm) for (const b of blokken) if (b.stuk === undefined && b.volgt === undefined && b.materiaal === "karton" && [...eerste, ...extra].every((x) => x.stuk === undefined && (x.code !== b.code || !gelijk(x, b)))) extra.push(b);
+  for (const b of [...eerste, ...extra]) {
     if (gedaan.has(b.id)) continue;
     // V340 (ronde 0.9.3; OP7, DH2): een schot met een gat is één plaat in stukken: alle stukken (en de stroken
     // die erop liggen) liggen samen plat, als één plaat
@@ -1098,6 +1242,9 @@ export function context(r: TemplateResultaat, bekleding: Bekledingsvlak[] = r.be
   return { onderdelen, samenvoegingen, blokken: alleBlokken(r) };
 }
 
+/** V971 (H18.5), V979 (H18.2): de klep van de D7 en de D3: zij hangt met linnen aan de doos (haar scharnier) voordat haar binnenkant bekleed wordt. */
+export const klepAanDoos = (r: TemplateResultaat, x: Onderdeel): boolean => herzien(r) && !r.modulair && x.id === "klep" && (r.scharnieren ?? []).some((s) => s.blokken.length > 0 && s.blokken.every((id) => x.blokken.includes(id)));
+
 /** AZ2, AZ3: de stand van een stap (eigen scharnieren open bij binnen bekleden; deksel omgedraaid). */
 function aanzichtVan(r: TemplateResultaat, stap: Omit<HStap, "aanzicht">, onderdelen: Onderdeel[], samen: Samenvoeging[]): Aanzicht {
   const x = stap.onderdeel ? onderdelen.find((d) => d.id === stap.onderdeel) : undefined;
@@ -1111,6 +1258,8 @@ function aanzichtVan(r: TemplateResultaat, stap: Omit<HStap, "aanzicht">, onderd
   // V341: een losse wand ligt zoals een dekseltje omgedraaid voor het lusje en de tegenzijde
   const isKlep = !!x && (!!r.modulair?.kleppen?.some((k) => k.id === x.id) || !!r.modulair?.losseWanden?.some((w) => w.id === x.id));
   if (x && binnen && x.soort !== "kast" && !isKlep) for (const id of eigenDraaiing(r, x)) stand[id] = openOpTafel(r, id);
+  // O-097-10 (0.9.7, stap C2; V748): de trekker komt aan de onderkant van een klep die al aan de doos hangt: zij staat open
+  if (x && stap.nieuw.some((id) => id.startsWith("trekker."))) for (const y of r.scharnieren ?? []) if (y.blokken.every((id) => x.blokken.includes(id))) stand[y.id] = openOpTafel(r, y.id);
   // KP6 (bouwplan 0.8.6): een dekseltje of klep ligt omgedraaid voor het linnen, het lipje en de onderzijde (fase 4–6)
   const klep = isKlep && (stap.fase === 4 || stap.fase === 5 || stap.fase === 6);
   // VN4 (stap J): een dek met een venster ligt omgedraaid voor de folie en de onderzijde (de spiegel): beide komen
@@ -1121,10 +1270,15 @@ function aanzichtVan(r: TemplateResultaat, stap: Omit<HStap, "aanzicht">, onderd
   // H27.27, BE4 (0.9.4): een plateau met een gat ligt omgedraaid voor de onderzijde (zoals het dek met een venster)
   // V431 (stap G, blinde lezer G-1): ook een bed; het vel van de onderkant kwam anders van onder, met een pijl omhoog
   const plateauOnder = !!x && !!r.modulair?.plateaus?.some((z) => z.id === x.id) && !!stap.vlak?.endsWith(".onderzijde");
-  const omgedraaid = klep || dekVenster || kraftOnder || plateauOnder || (!!x && stap.fase === 6 && (x.soort === "deksel" || x.soort === "dekselbak"));
+  // V989 (O-097-51): een los deksel ligt bij het buiten bekleden met de plaat op het vel, de open kant boven
+  const dekselOpVel = !!x && stap.fase === 3 && stap.soort === "bekleed" && !stap.kraft && losDekselOpKop(r, x);
+  const omgedraaid = klep || dekVenster || kraftOnder || plateauOnder || dekselOpVel || (!!x && stap.fase === 6 && (x.soort === "deksel" || x.soort === "dekselbak") && !klepAanDoos(r, x));
+  // V971 (0.9.7, stap H; H-20; H18.5): de middenklep van de D7 zit al met linnen aan de doos: zij staat open op de tafel, zoals bij de
+  // trekker (V748). Omgedraaid lag zij onder de dichte doos en kon niemand bij haar binnenkant
+  if (x && stap.fase === 6 && klepAanDoos(r, x)) for (const y of r.scharnieren ?? []) if (y.blokken.every((id) => x.blokken.includes(id))) stand[y.id] = openOpTafel(r, y.id);
   // KH2b: een kast (open zijkant, dichte bovenkant) ligt bij het bekleden op zijn rug, de opening boven
   // (alleen een romp of een bak: een helft, deur, kap of schaal heeft een schuine of open zijde, maar is geen kast)
-  const kantel = x && stap.vlak && !omgedraaid && (x.soort === "romp" || x.soort === "bak") ? openZijkant(eigenBlokken(r, x)) : undefined;
+  const kantel = x && stap.vlak && !omgedraaid && !bekleedRechtop(r, x, stap.fase) && (x.soort === "romp" || x.soort === "bak") ? openZijkant(eigenBlokken(r, x)) : undefined;
   return { onderdelen: x ? [x.id] : s ? [...s.delen] : [], stand, omgedraaid, ...(kantel ? { kantel } : {}) };
 }
 

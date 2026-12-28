@@ -30,6 +30,16 @@ export type Methode = "kruis" | "band" | "rechthoek" | "strook" | "stuk" | "kast
 export type DeelNaam = "kruis" | "band" | "S1" | "S2" | "D" | "E" | "binnenbodem" | "strook" | "bodem" | "wandB" | "wandC" | "linnen" | "plaat" | (string & {});
 
 export interface Uitslagdeel {
+  /** V884 (0.9.7, stap F): het vel heeft een verstek op de deellijn (de klep van de Kubus); al zijn omslagen gaan in één ronde om. */
+  verstek?: true;
+  /** V885 (0.9.7, stap F): het vel van een steun heeft aan dit eind geen flap (de opening van een lade). */
+  zonderFlap?: "begin" | "eind" | "beide";
+  /** V999, V1001 (0.9.7, STOP 3): per eind de helft van het vel van een schot of magneetvlak zonder flap (0 = y boven de bovenrand, 1 = eronder). */
+  openFlap?: import("./bekleding/vormen").OpenFlappen;
+  /** V1001 (0.9.7, STOP 3; KP4): de flappen van dit vel gaan om de kopse kant (een scharniersteun staat met zijn rug tegen de wand). */
+  kopseFlap?: true;
+  /** V883 (0.9.7, stap F): stuk per stuk: het stuk op C is langer dan dat op B, en heet dan "Lange wand" (`velnaam.ts`). */
+  wandOmgekeerd?: true;
   naam: DeelNaam;
   laag: Laag;
   methode: Methode;
@@ -51,6 +61,8 @@ export interface Uitslagdeel {
   looprichting: "x" | "y" | null;
   /** H15.3, BK1: losse sneden binnen de contour (inkeping 45° bij de hoeken van een opening). */
   sneden?: Lijn[];
+  /** V993 (0.9.7, stap H; H18.4): bij een knip waar de omslag van richting wisselt: van het eind van de knip tot de vouwlijn. Niet op de tekening. */
+  overgangen?: Lijn[];
   /**
    * H30, OP6 (stap I): de randen van een gat in het vel. Ze staan ook in `vouwlijnen` (de tekening); bij het plakken ligt
    * het vel over het gat, dus de vouwstanden (vouwreeks, panelen) delen het vel er niet mee op.
@@ -60,6 +72,12 @@ export interface Uitslagdeel {
   volleOpening?: ("achter" | "voor" | "links" | "rechts")[];
   /** LK1, BK1 (0.9.5): de strook om drie wanden: de kant van de wand die ontbreekt (de opening van een LK-groep). */
   drieWanden?: "achter" | "voor" | "links" | "rechts";
+  /** PH-095-3 (0.9.7, V677): de wanden van de strook rondom van links naar rechts, als de naad niet achter-links ligt. */
+  wandVolgorde?: ("achter" | "rechts" | "voor" | "links")[];
+  /** O-096-52 (0.9.7, V675): het bodemvel met een omslag om de rand van bodem A: de kant van de wand die ontbreekt. */
+  omslagOmRand?: "achter" | "voor" | "links" | "rechts";
+  /** O-096-50 (0.9.7, V679): het binnenkruis van een lage lade met een lusje: deze arm is langer en hoort op de voorwand. */
+  lusjeArm?: "voor";
   /** LO1, V597 (0.9.6; N54): een stuk van de strook, geknipt op de hoek met het linnen scharnier: de hoek waar het stopt. */
   scharnierRand?: "achter-links" | "achter-rechts";
   /** LO1, V597: de wanden waar dit stuk op komt, van links naar rechts op het vel (voor de plaats in de handleiding). */
@@ -583,8 +601,11 @@ export function bouwBinnenDeksel(maten: Maten, f: number): Uitslagdeel {
 }
 
 /**
- * H4: papier voor de kraag. D: plaat + 2 × 3 flap om de kopse kant, alleen in het uitstekende deel (u + t),
- * flaphoek 45°. E: zonder flap. Van boven naar beneden: buitenzijde (20, ≥ u + 5), bovenrand (t), binnenzijde.
+ * H4: papier voor de kraag. Van boven naar beneden: buitenzijde (20, ≥ u + 5), bovenrand (t), binnenzijde. E: een rechthoek.
+ * H4, H16.3 (V988; O-097-76): de korte wanden E staan tussen de lange wanden D. Daarom is het deel aan de binnenzijde van D zo breed
+ * als de kale ruimte tussen de E's (D − 2t); de sprong ligt op de tweede vouw. De bovenrand en de buitenzijde houden de lengte van D,
+ * en aan de buitenzijde zit aan elk eind een flap van 3 om de kopse kant van D (t), alleen in het uitstekende deel (u); flaphoek
+ * 45°. Papier E komt er daarna overheen.
  * H5: looprichting langs de hoogte van de kraag (y).
  */
 export function bouwKraagpapier(maten: Maten, naam: "D" | "E"): Uitslagdeel {
@@ -594,37 +615,23 @@ export function bouwKraagpapier(maten: Maten, naam: "D" | "E"): Uitslagdeel {
   const H = buiten + t + plaat.breedte;
   const flap = naam === "D" ? 3 : 0;
   const L = plaat.lengte;
-  const zone = Math.min(maten.uitsteekWerkelijk, plaat.breedte) + t; // H4: u + t
+  const zone = Math.min(maten.uitsteekWerkelijk, plaat.breedte, buiten); // H4: u
+  const in_ = naam === "D" ? t : 0; // V988: de E's staan tussen de D's
   const x0 = flap;
   const x1 = flap + L;
   const contour: Punt[] = [{ x: x0, y: 0 }, { x: x1, y: 0 }];
-  if (flap > 0) {
-    // H4: flaphoek 45° aan beide einden van de flap.
-    const f = Math.min(flap, zone / 2);
-    contour.push(
-      { x: x1, y: buiten },
-      { x: x1 + f, y: buiten + f },
-      { x: x1 + f, y: buiten + zone - f },
-      { x: x1, y: buiten + zone },
-    );
-  }
-  contour.push({ x: x1, y: H }, { x: x0, y: H });
-  if (flap > 0) {
-    const f = Math.min(flap, zone / 2);
-    contour.push(
-      { x: x0, y: buiten + zone },
-      { x: x0 - f, y: buiten + zone - f },
-      { x: x0 - f, y: buiten + f },
-      { x: x0, y: buiten },
-    );
-  }
+  // H4: flaphoek 45° aan beide einden van de flap.
+  const f = Math.min(flap, zone / 2);
+  if (flap > 0) contour.push({ x: x1, y: buiten - zone }, { x: x1 + f, y: buiten - zone + f }, { x: x1 + f, y: buiten - f }, { x: x1, y: buiten });
+  contour.push({ x: x1, y: buiten + t }, { x: x1 - in_, y: buiten + t }, { x: x1 - in_, y: H }, { x: x0 + in_, y: H }, { x: x0 + in_, y: buiten + t }, { x: x0, y: buiten + t });
+  if (flap > 0) contour.push({ x: x0, y: buiten }, { x: x0 - f, y: buiten - f }, { x: x0 - f, y: buiten - zone + f }, { x: x0, y: buiten - zone });
   // H6, R2: alleen de eerste vouw op de bovenrand van de kraag; de vouw t verder alleen in de uitslagweergave.
   const vouwlijnen: Lijn[] = [{ van: { x: x0, y: buiten }, naar: { x: x1, y: buiten } }];
-  const hulpvouwen: Lijn[] = [{ van: { x: x0, y: buiten + t }, naar: { x: x1, y: buiten + t } }];
+  const hulpvouwen: Lijn[] = [{ van: { x: x0 + in_, y: buiten + t }, naar: { x: x1 - in_, y: buiten + t } }];
   if (flap > 0) {
     vouwlijnen.push(
-      { van: { x: x0, y: buiten }, naar: { x: x0, y: buiten + zone } },
-      { van: { x: x1, y: buiten }, naar: { x: x1, y: buiten + zone } },
+      { van: { x: x0, y: buiten - zone }, naar: { x: x0, y: buiten } },
+      { van: { x: x1, y: buiten - zone }, naar: { x: x1, y: buiten } },
     );
   }
   return normaliseer({
@@ -821,6 +828,8 @@ export function bouwStukPerStuk(laag: Laag, Lo: number, Wo: number, m: Maat, zon
       naam,
       laag,
       methode: "stuk",
+      // V883: B loopt over de kopse kanten van C: B is de korte wand als C (de maat ertussen) nog langer is
+      ...(Wo - Lo > 2 * t + 0.05 ? { wandOmgekeerd: true as const } : {}),
       contour: zonderDubbel(contour),
       vouwlijnen: voegSamen(naam === zonderOnder ? vouwlijnen.filter((l) => !(l.van.y === rib && l.naar.y === rib)) : kaal ? vouwlijnen.filter((l) => !(l.van.y === rand && l.naar.y === rand)) : vouwlijnen),
       hulpvouwen: kaal ? [] : [{ van: { x: t, y: o }, naar: { x: w - t, y: o } }],

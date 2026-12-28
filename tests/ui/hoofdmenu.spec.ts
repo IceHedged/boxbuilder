@@ -1,5 +1,6 @@
 // Bouwplan 0.8.4, stap D: BoxApp, rij 1, hoofdmenu met drie tabs (HM1–HM6, RM1, RM3, RM4) en de templatekaart in
 // WebGL (TK1–TK4, TK13; tests TK10 a, b, g).
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
 const kaart = (page: Page, sleutel: string) => page.locator(`[data-kaart="${sleutel}"]`);
@@ -139,3 +140,25 @@ test("TK3: met prefers-reduced-motion meteen open in het kader klein", async ({ 
   await expect(canvas).toHaveAttribute("data-k", "1");
   expect(await beeld(page, "d4")).not.toBe(stil);
 });
+
+// O-097-42 (0.9.7, stap F; V901): in de lijst Ontwerpen staat bij een modulaire doos haar basis, op 1280 breed niet
+// afgekapt; bij een andere kaart verandert niets
+for (const [code, regel] of [["nl", /^Modulaire doos · Toren · .*bewerkt/], ["en", /^Modular box · Tower · /]] as const)
+  test(`Ontwerpen: een modulaire doos noemt haar basis (${code})`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const bestand = (n: string) => readFileSync(`tests/fixtures/${n}.boxbuilder`, "utf8");
+    const rij = (id: string, tekst: string) => ({ id, naam: JSON.parse(tekst).naam ?? id, tekst, bewerkt: "2026-12-27T10:00:00.000Z" });
+    const rijen = [rij("toren", bestand("0.9.6/toren")), rij("ladetoren", bestand("0.9.6/ladetoren")), rij("zwenk", bestand("0.9.6/zwenk"))];
+    await page.addInitScript(([r, c]) => {
+      localStorage.setItem("bound.boxbuilder.ontwerpen", r!);
+      localStorage.setItem("boxbuilder.taal", c!);
+    }, [JSON.stringify(rijen), code] as const);
+    await page.goto("/");
+    await page.getByRole("tab", { name: code === "nl" ? /^Ontwerpen/ : /^Designs/ }).click();
+    const sub = page.locator('[data-ontwerpkaart="toren"] .nm > span');
+    await expect(sub).toHaveText(regel);
+    await expect(page.locator('[data-ontwerpkaart="ladetoren"] .nm > span')).toContainText(code === "nl" ? "Modulaire doos · Ladetoren · " : "Modular box · Drawer tower · ");
+    // elke regel staat er helemaal: niets valt buiten de kaart
+    for (const s of await page.locator("[data-ontwerpkaart] .nm > span").all()) expect(await s.evaluate((e) => [e.scrollWidth <= e.clientWidth, getComputedStyle(e).textOverflow, e.getBoundingClientRect().bottom <= e.closest("button")!.getBoundingClientRect().bottom])).toEqual([true, "clip", true]);
+    if (process.env.FOTO) await page.screenshot({ path: `${process.env.FOTO}-${code}.png` });
+  });

@@ -5,8 +5,9 @@ import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import { pasCameraToe } from "../src/boxbuilder/kern/instructie/camera";
 import { bc35, bc36 } from "../src/boxbuilder/kern/instructie/controle";
 import { gebruiktInBeelden, isProefZin, legendaInhoud, PROEF_ZINNEN, stippelPapier, type Beeld, type Beeldmodel, type Vouw } from "../src/boxbuilder/kern/instructie/handeling";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
+import { matPunt } from "../src/boxbuilder/kern/ruimte";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { teksten } from "../src/boxbuilder/pdf/handleiding";
 import { beeldSvg, vouwPlaatsen, type BeeldVerslag } from "../src/boxbuilder/teken/beeld";
@@ -14,14 +15,16 @@ import { legendaPagina } from "../src/boxbuilder/teken/legenda";
 import { kadersVanStap, tekenInstelling } from "../src/boxbuilder/teken/stapblad";
 import en from "../src/i18n/en.json";
 import nl from "../src/i18n/nl.json";
+import { herzien } from "../src/boxbuilder/kern/herzien";
+import { zonderHerzien } from "./helpers/zonder-herzien";
 import { sluiting090 } from "./helpers/composities";
 
 const modellen = new Map<string, Beeldmodel>();
 function modelVan(naam: string, camera = true): Beeldmodel {
-  const sleutel = `${naam}:${camera}`;
+  const sleutel = `${naam}:${camera}:${herzien({ template: naam as never })}`;
   let m = modellen.get(sleutel);
   if (!m) {
-    const kaal = naam === "folie-op-papier" ? { ...voorbeeld("magneetFolie", "nl"), sluiting: sluiting090("folie-papier") } : naam === "o4" || naam === "o1" ? nieuwOntwerpVan(naam, "nl", undefined, naam) : voorbeeld(naam as "leeg", "nl");
+    const kaal = naam === "folie-op-papier" ? { ...voorbeeld("magneetFolie", "nl"), sluiting: sluiting090("folie-papier") } : naam === "o4" || naam === "o1" || naam === "o5" ? nieuwOntwerpVan(naam, "nl", undefined, naam) : voorbeeld(naam as "leeg", "nl");
     const o = vulBekleding(kaal, berekenTemplate(kaal));
     m = maakBeeldmodel(o, berekenTemplate(o), camera ? {} : { camera: false }).model;
     modellen.set(sleutel, m);
@@ -29,7 +32,7 @@ function modelVan(naam: string, camera = true): Beeldmodel {
   return m;
 }
 const beelden = (m: Beeldmodel, sleutel: RegExp): Beeld[] => m.stappen.flatMap((s) => s.beelden).filter((b) => sleutel.test(b.zin.sleutel));
-const FLAPPEN = /^beeld\.(schotFlappen|steunFlappen|aanslagFlappen|magneetsteunFlappen|flappenPlat|aanslagFlappenPlat)$/;
+const FLAPPEN = /^beeld\.schotFlappen(Plat)?$/;
 
 describe("G-1 (HT8, V277): de flappen haaks, zoals de schets van STOP 1", () => {
   it("een flappenpaar (een T): elke boog schuift 3,5 mm van het midden, de ene naar de ene kant, de andere naar de andere", () => {
@@ -71,13 +74,13 @@ describe("G-1 (HT8, V277): de flappen haaks, zoals de schets van STOP 1", () => 
     expect(b!.pijlen.filter((p) => p.soort === "boog")).toHaveLength(0);
   });
 
-  it("G22: een oude kaart (o1, de doos met schotten) houdt haar beeld: geen `dicht`, geen maat op de flap", () => {
-    // (o1: de doos met schotten, een van de 19 oude kaarten)
+  it("een kaart buiten de lijst HERZIEN houdt haar beeld: geen `dicht`, geen maat op de flap; o1 (de doos met schotten) staat sinds stap C2 in de lijst", () => {
     const kaal = nieuwOntwerpVan("o1", "nl", undefined, "o1");
     const o = vulBekleding(kaal, berekenTemplate(kaal));
-    const m = maakBeeldmodel(o, berekenTemplate(o), {}).model;
-    const lijst = beelden(m, FLAPPEN);
+    const maakM = () => maakBeeldmodel(o, berekenTemplate(o), {}).model;
+    const lijst = beelden(zonderHerzien("o1", maakM), FLAPPEN);
     expect(lijst.length).toBeGreaterThan(0);
+    for (const b of beelden(maakM(), FLAPPEN)) expect([b.dicht !== undefined, b.maten.some((x) => x.naam === "flap")]).toEqual([true, true]);
     for (const b of lijst) {
       expect(b.dicht).toBeUndefined();
       expect(b.maten.some((x) => x.naam === "flap")).toBe(false);
@@ -99,14 +102,17 @@ describe("G-2 (V278): een plaat met een vorm houdt die vorm als zij plat ligt", 
     expect([Math.min(...zs), Math.max(...zs)]).toEqual([as1.min[2], as1.max[2]]);
     expect(as1.prisma!.punten).toHaveLength(8);
     // het recept van een schot: plat op het vel, over de bovenrand, de flappen haaks
-    expect(s.beelden.map((b) => b.zin.sleutel)).toEqual(["beeld.velLijm", "beeld.plaatOpVel", "beeld.vouwOverRand", "beeld.aanslagFlappen"]);
+    expect(s.beelden.map((b) => b.zin.sleutel)).toEqual(["beeld.velLijmSchot", "beeld.plaatOpVel", "beeld.vouwOverRand", "beeld.schotFlappen"]);
   });
   it("HS18: de strook van de T ligt op z = 0 (de kale rand); het gevouwen vel ligt overal op het karton van de T", () => {
     const m = modelVan("luikjesMagneet", false);
     const s = m.stappen.find((x) => x.id.startsWith("aanslag."))!;
     const c = s.beelden.find((b) => b.zin.sleutel === "beeld.vouwOverRand")!;
     const as1 = c.delen.find((d) => d.blok.code === "AS1")!.blok;
-    const pts = as1.prisma!.punten;
+    // V820 (0.9.7, stap C2): de plaat ligt bij het vouwen op haar vel, een halve slag om haar lengte in z gedraaid; de vorm draait mee
+    const { prisma, matrix } = as1.vorm!;
+    expect(prisma!.as).toBe(1);
+    const pts = prisma!.punten.map(([x, z]): [number, number] => { const q = matPunt(matrix, [x, as1.vorm!.min[1], z]); return [q[0], q[2]]; });
     const breed = (z: number) => { const xs = pts.filter((q) => Math.abs(q[1] - z) < 1e-6).map((q) => q[0]); return xs.length ? Math.max(...xs) - Math.min(...xs) : 0; };
     // de rand waar de plaat over haar hele lengte loopt (56) ligt op z = 0; het eind van het uitstek (20) op z = 25
     expect([breed(as1.min[2]), breed(as1.max[2])]).toEqual([56, 20]);
@@ -129,7 +135,7 @@ describe("G-2 (V278): een plaat met een vorm houdt die vorm als zij plat ligt", 
 
 describe("G-3 (PN3, V279): pen en lus op de Magneetdoos", () => {
   const stap = () => modelVan("magneetPen").stappen.find((x) => x.beelden.some((b) => b.zin.sleutel === "beeld.sluitProef"))!;
-  it("de proef heeft het symbool \"controleer\" (BC36) en de namen lus en pen; een oude kaart niet (G22)", () => {
+  it("de proef heeft het symbool \"controleer\" (BC36) en de namen lus en pen; een niet herziene kaart niet (G22)", () => {
     expect(isProefZin("beeld.sluitProef", true)).toBe(true);
     expect(isProefZin("beeld.sluitProef", false)).toBe(false);
     expect(PROEF_ZINNEN).not.toContain("beeld.sluitProef");
@@ -140,8 +146,17 @@ describe("G-3 (PN3, V279): pen en lus op de Magneetdoos", () => {
     expect(bc36(modelVan("magneetPen"))).toEqual([]);
     expect((nl as Record<string, string>)["rolkort.pen"]).toBe("pen");
     expect((en as Record<string, string>)["rolkort.pen"]).toBe("peg");
-    // o4 (een van de 19 oude kaarten) heeft pen en lus: de proef houdt haar beeld
-    const oud = modelVan("o4").stappen.flatMap((x) => x.beelden).filter((b) => b.zin.sleutel === "beeld.sluitProef");
+    // o4 heeft pen en lus. Sinds 0.9.7 (stap C2) staat zij in de lijst HERZIEN: haar proef krijgt het symbool en de namen ook
+    const nu = modelVan("o4").stappen.flatMap((x) => x.beelden).filter((b) => b.zin.sleutel === "beeld.sluitProef");
+    expect(nu.length).toBeGreaterThan(0);
+    for (const b of nu) {
+      expect(b.symbolen[0]?.soort).toBe("controleer");
+      expect(b.namen?.map((n) => n.rol)).toEqual(["lus", "pen"]);
+    }
+    // een template buiten de lijst: de proef houdt haar beeld (G22)
+    const kaal = nieuwOntwerpVan("o4", "nl", undefined, "o4");
+    const o = vulBekleding(kaal, berekenTemplate(kaal));
+    const oud = zonderHerzien("o4", () => maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model).stappen.flatMap((x) => x.beelden).filter((b) => b.zin.sleutel === "beeld.sluitProef");
     expect(oud.length).toBeGreaterThan(0);
     for (const b of oud) {
       expect(b.symbolen.some((x) => x.soort === "controleer")).toBe(false);
@@ -233,10 +248,10 @@ describe("Paginacontrole stap H (HT3, V268, V286): de lijn van een naam eindigt 
   const tk = teksten("nl");
   function naamlijnen(herzien: boolean) {
     const m: Beeldmodel = structuredClone(modelVan("luikjesMagneet", false));
-    m.stappen = m.stappen.filter((s) => s.beelden.some((b) => b.zin.sleutel === "beeld.steunFlappen")).slice(0, 1);
+    m.stappen = m.stappen.filter((s) => s.id.startsWith("steunen.") && s.beelden.some((b) => b.zin.sleutel === "beeld.schotFlappen")).slice(0, 1);
     pasCameraToe(m);
     return kadersVanStap(m.stappen[0]!)
-      .filter(({ beeld }) => beeld.zin.sleutel === "beeld.steunFlappen")
+      .filter(({ beeld }) => beeld.zin.sleutel === "beeld.schotFlappen")
       .flatMap(({ beeld, kader }) => {
         const verslag: BeeldVerslag = { teksten: [], hindernissen: [] };
         beeldSvg(beeld, { ...tekenInstelling(m, tk, kader), herzien, verslag });
@@ -246,7 +261,7 @@ describe("Paginacontrole stap H (HT3, V268, V286): de lijn van een naam eindigt 
   const lengte = (l: readonly [{ x: number; y: number }, { x: number; y: number }]) => Math.hypot(l[1].x - l[0].x, l[1].y - l[0].y);
   it("Doos met luikjes met magneet 23d: de lijn van P7 gaat naar de flap naast de tekst (< 8 mm), niet over de plaat naar de verste flap", () => {
     const nieuw = naamlijnen(true);
-    expect(nieuw.map((x) => x.tekst)).toEqual(["P7"]);
+    expect(nieuw.map((x) => x.tekst)).toEqual(["P7, P8"]); // V896: alle vellen bij "× 2"
     expect(lengte(nieuw[0]!.lijn!)).toBeLessThan(8);
     // de lijn eindigt op het vel zelf (HS26)
     expect(nieuw[0]!.eindDelen!.some((d) => nieuw[0]!.eigenDelen!.includes(d))).toBe(true);
@@ -259,7 +274,7 @@ describe("Paginacontrole stap H (HT3, V268, V286): de lijn van een naam eindigt 
       }
     // G22: zonder `herzien` het oude eindpunt (het grootste stuk)
     const oud = naamlijnen(false);
-    expect(oud.map((x) => x.tekst)).toEqual(["P7"]);
+    expect(oud.map((x) => x.tekst)).toEqual(["P7, P8"]); // V896: alle vellen bij "× 2"
     expect(lengte(oud[0]!.lijn!)).toBeGreaterThan(20);
   });
 });
@@ -277,7 +292,7 @@ describe("Stap I (HT8, V287; besluit 1 van STOP 3): de inzet \"van boven\" bij f
   const getallen = (d: string) => [...d.matchAll(/-?\d+(?:\.\d+)?/g)].map((x) => Number(x[0]));
   const lijnen = (svg: string, kenmerk: string) => [...svg.matchAll(new RegExp(`<path d="M([^"]+)"[^>]*${kenmerk}="1"`, "g"))].map((x) => getallen(x[1]!)).map(([x0, y0, x1, y1]) => ({ x0: x0!, y0: y0!, x1: x1!, y1: y1! }));
 
-  it("het model: een plaat die op haar rand staat, heeft de inzet; een oude kaart niet (G22)", () => {
+  it("het model: een plaat die op haar rand staat, heeft de inzet; een kaart buiten de lijst HERZIEN niet", () => {
     for (const naam of ["magneetPen", "luikjesMagneet"]) {
       const bs = beelden(modelVan(naam), FLAPPEN);
       expect(bs.length, naam).toBeGreaterThan(0);
@@ -289,7 +304,8 @@ describe("Stap I (HT8, V287; besluit 1 van STOP 3): de inzet \"van boven\" bij f
       }
       expect(bs.some((b) => b.inzet === "vanBoven"), naam).toBe(true);
     }
-    expect(beelden(modelVan("o1"), FLAPPEN).some((b) => b.inzet)).toBe(false);
+    expect(beelden(zonderHerzien("o1", () => modelVan("o1")), FLAPPEN).some((b) => b.inzet)).toBe(false);
+    expect(beelden(modelVan("o1"), FLAPPEN).some((b) => b.inzet)).toBe(true);
   });
 
   it("Doos met luikjes met magneet 23d: de plaat als balk, twee flappen (begin gestreept, eind haaks, uit elkaar), twee kwartbogen, de maat 8, \"van boven\"", () => {
@@ -355,7 +371,7 @@ describe("Stap I (HT8, V287; besluit 1 van STOP 3): de inzet \"van boven\" bij f
     const [en0] = inzetBeelden("magneetPen", "en");
     expect(en0!.svg).toContain(`>${en["rolkort.vanBoven"]}</text>`);
     expect(en0!.svg).not.toContain(nl["rolkort.vanBoven"]);
-    const oud = inzetBeelden("o1", "nl", false);
+    const oud = zonderHerzien("o1", () => inzetBeelden("o1", "nl", false));
     expect(oud.length).toBeGreaterThan(0);
     for (const o of oud) expect(o.svg).not.toContain("data-inzet");
   });
@@ -367,8 +383,9 @@ describe("Stap I (HT8, V287; besluit 1 van STOP 3): de inzet \"van boven\" bij f
     expect((met.match(/data-legenda-inzet="1"/g) ?? []).length).toBeLessThanOrEqual(3);
     expect(met.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")).toContain("Gestreept: de flap vóór het");
     // een handleiding zonder flappen haaks: geen regel
-    expect(legendaInhoud(modelVan("o1")).inzet).toBe(false);
-    expect(legendaPagina(modelVan("o1"), teksten("nl") as never, [], "voet")).not.toContain("data-legenda-inzet");
+    expect(legendaInhoud(modelVan("o5")).inzet).toBe(false);
+    expect(legendaPagina(modelVan("o5"), teksten("nl") as never, [], "voet")).not.toContain("data-legenda-inzet");
+    expect(legendaInhoud(modelVan("o1")).inzet).toBe(true);
     expect(Object.keys(en)).toContain("legenda.inzet");
   });
 });
@@ -400,11 +417,11 @@ describe("V288 (stap I; besluit van de gebruiker na STOP 3: \"regels in legenda\
     expect(en["legenda.magneetfolie"]).toBe("Magnetic sheet: the dark strip; yellow: the mark");
   });
 
-  it("G22: een oude kaart houdt haar legenda (geen stippen, ook als haar papier stippen heeft)", () => {
+  it("een kaart buiten de lijst HERZIEN houdt haar legenda (geen stippen, ook als haar papier stippen heeft)", () => zonderHerzien("o1", () => {
     const m = modelVan("o1");
     expect(m.patroon.length).toBeGreaterThan(0);
     expect(stippelPapier(m)).toBeUndefined();
     expect(legendaInhoud(m).stalen).toEqual(["karton", "papier", "linnen"]);
     expect(legendaPagina(m, teksten("nl") as never, [], "voet")).not.toContain("data-legenda-staal");
-  });
+  }));
 });

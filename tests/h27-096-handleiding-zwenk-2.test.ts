@@ -2,7 +2,7 @@
 // elk bestand onder 5 s).
 import { describe, expect, it } from "vitest";
 import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { losseRompen } from "../src/boxbuilder/kern/modulair/romp-los";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import { ZWENKDOZEN } from "./helpers/zwenkdozen";

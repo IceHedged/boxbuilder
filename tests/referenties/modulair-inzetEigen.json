@@ -128,7 +128,7 @@
    "id": "karton",
    "soort": "karton",
    "kop": "Karton snijden",
-   "uitleg": "Snijd alle kartondelen uit de stuklijst. Gebruik de aftekentekening van het karton achterin; meet vanaf de linker- en bovenrand van het vel.",
+   "uitleg": "Snijd alle kartondelen van het snijoverzicht. De bladen \"Grijsbord – vel\" achterin geven de maten; meet vanaf de linker- en bovenrand van het vel.",
    "beelden": [
     {
      "id": "1a",
@@ -149,7 +149,7 @@
    "soort": "bouw",
    "fase": 1,
    "kop": "Bak bouwen",
-   "uitleg": "Lijm de wanden om de bodem: lange wanden B over de kopse kanten van de korte wanden C. Zet de bak haaks en laat drogen.",
+   "uitleg": "Lijm de wanden om de bodem: wand B over de kopse kanten van de wanden C. Zet de bak haaks en laat drogen.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -166,7 +166,7 @@
     {
      "id": "2b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van B1 en B2 en zet ze tegen A.",
+     "zin": "Lijm de rand van A en zet B1 en B2 ertegen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -206,7 +206,7 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Bak buiten bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "uitleg": "Bekleed de buitenkant in de volgorde van de beelden: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -223,7 +223,7 @@
     {
      "id": "3b",
      "soort": "plaatsen",
-     "zin": "Zet de bak met de bodem op het vel, op de merktekens.",
+     "zin": "Zet de bak met de bodem op het vel, tussen de vouwlijnen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -370,7 +370,7 @@
     {
      "id": "5a",
      "soort": "snijden",
-     "zin": "Snijd VK1 uit vouwkarton: de omtrek, 266 × 196.",
+     "zin": "Snijd VK1 uit vouwkarton: de omtrek, 266 × 196 over alles, met de zijden.",
      "camera": {
       "kijk": "boven-voor-rechts",
       "omgedraaid": true
@@ -382,7 +382,7 @@
     {
      "id": "5b",
      "soort": "snijden",
-     "zin": "Snijd langs de mal (print 1:1): 127 × 44, 35,5 van links, 42 van voor.",
+     "zin": "Snijd langs de mal (print 1:1): 127 × 44; rillijn links 35,5, voor 42.",
      "camera": {
       "kijk": "boven-voor-rechts",
       "omgedraaid": true
@@ -479,7 +479,7 @@
    "id": "klaar",
    "soort": "klaar",
    "kop": "Klaar",
-   "uitleg": "Laat alle delen 24 uur drogen onder licht gewicht; sluit de doos pas daarna.",
+   "uitleg": "Laat alles 24 uur drogen onder licht gewicht. Laat de doos zo lang open; sluit haar alleen kort om te passen.",
    "beelden": [
     {
      "id": "7a",
@@ -507,7 +507,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "6ddf509b25ab4bc0",
+  "hash": "cf7b7398c3af7eb0",
   "stappen": 7,
   "beelden": 27,
   "fouten": []

@@ -16,6 +16,12 @@ export type DeelCode = "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H";
 
 export type { Blok, Rechthoek };
 
+/**
+ * O-097-2 (0.9.7; V657, V690), H4, A6: de code van de kartonnen binnenbodem in de stuklijst en op het snijvel, zoals bij
+ * de Veelhoekdoos (VH7). Het blok in 3D houdt zijn id "binnenbodem" (de zinnen en een vrij bewerkt bestand noemen dat).
+ */
+export const BINNENBODEM_CODE = "BB";
+
 /** Een kartondeel. Bij wanden en kraagplaten is "breedte" de hoogte. */
 export interface KartonDeel extends Karton {
   code: DeelCode;

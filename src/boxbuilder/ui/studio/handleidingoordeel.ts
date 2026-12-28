@@ -18,12 +18,15 @@ export type OordeelDeel = "template" | ProefDeel;
 
 /** MU11: het oordeel van de worker over één ontwerp. `meet` (SD1) krijgt de tijd per deel; de uitkomst hangt er niet van af. */
 export function werkerOordeel(ontwerp: Ontwerp, taal: Taal, meet?: (deel: OordeelDeel, ms: number) => void): Oordeel {
-  const tk: HandleidingTeksten = { t: (sleutel, waarden) => vul(vertaal(taal, sleutel as Sleutel), waarden ?? {}), g: (n) => getal(taal, n) };
+  const van = (x: Taal): HandleidingTeksten => ({ t: (sleutel, waarden) => vul(vertaal(x, sleutel as Sleutel), waarden ?? {}), g: (n) => getal(x, n) });
+  const tk = van(taal);
   const t0 = meet ? performance.now() : 0;
   const r = berekenTemplate(ontwerp);
   meet?.("template", performance.now() - t0);
   return oordeel(ontwerp, r, {
     tekst: (t) => zinTekst(tk, t as Parameters<typeof zinTekst>[1]),
+    // BC12, V870 (0.9.7, stap E): dezelfde uitkomst in elke taal
+    ...(taal === "nl" ? {} : { tekstNl: (t: Parameters<typeof zinTekst>[1]) => zinTekst(van("nl"), t) }),
     volgorde: (b) => bspStukken(veelhoekenVan(b), b.camera),
     // BC22: het smalste kader van de pagina (3 kolommen met "Nodig") is 73 mm breed
     regels: (z) => breek(z, 73 - 1, BLAD.zin).length,

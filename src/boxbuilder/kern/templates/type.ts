@@ -157,6 +157,10 @@ export interface Hulpmiddel {
   zelfklevend?: boolean;
   /** H27.27, SPI3 (0.9.4, V377): de vorm van een acrylspiegel ("Acrylspiegel (vorm) l × b × d"); ontbreekt = geen. */
   omtrek?: UitsnedeVorm;
+  /** H27.23, TG2, V890 (0.9.7, stap F): de plaat waar het kraftpapier op komt ("Kraftpapier voor TB1 (tegenkasjeren)"). */
+  voor?: string;
+  /** GV3, V997 (0.9.7, stap H; STOP 3, vraag 11): de mal voor de legplanken past in geen rest van de vellen: uit een extra stuk karton. */
+  extra?: true;
 }
 
 /** Linnen (H2.1) of een linnen deel zonder bord (stofklep chitsu B). */

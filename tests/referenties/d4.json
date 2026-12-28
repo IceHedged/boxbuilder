@@ -397,7 +397,7 @@
    "id": "karton",
    "soort": "karton",
    "kop": "Karton snijden",
-   "uitleg": "Snijd alle kartondelen uit de stuklijst. Gebruik de aftekentekening van het karton achterin; meet vanaf de linker- en bovenrand van het vel.",
+   "uitleg": "Snijd alle kartondelen van het snijoverzicht. De bladen \"Grijsbord – vel\" achterin geven de maten; meet vanaf de linker- en bovenrand van het vel.",
    "beelden": [
     {
      "id": "1a",
@@ -418,7 +418,7 @@
    "soort": "bouw",
    "fase": 1,
    "kop": "Middenbak bouwen",
-   "uitleg": "Lijm de wanden om de bodem: lange wanden B over de kopse kanten van de korte wanden C. Zet de bak haaks en laat drogen.",
+   "uitleg": "Lijm de wanden om de bodem: wand B over de kopse kanten van de wanden C. Zet de bak haaks en laat drogen.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
@@ -435,7 +435,7 @@
     {
      "id": "2b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijranden van B1 en B2 en zet ze tegen A.",
+     "zin": "Lijm de rand van A en zet B1 en B2 ertegen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -471,6 +471,87 @@
   },
   {
    "nummer": 3,
+   "id": "middenbak.buiten:middenbak.buiten",
+   "soort": "bekleed",
+   "fase": 3,
+   "kop": "Middenbak buiten bekleden",
+   "uitleg": "Bekleed de buitenkant in de volgorde van de beelden: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "drogen": "Droogtijd: 10 minuten onder gewicht.",
+   "beelden": [
+    {
+     "id": "3a",
+     "soort": "lijmen",
+     "zin": "Leg vel P1 plat, lijmkant boven, en smeer het in.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"]
+     }
+    },
+    {
+     "id": "3b",
+     "soort": "plaatsen",
+     "zin": "Zet de bak met de bodem op het vel, tussen de vouwlijnen.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "actie": ["A", "B1", "C1", "B2", "C2"]
+     }
+    },
+    {
+     "id": "3c",
+     "soort": "vouwen",
+     "zin": "Vouw de korte wand omhoog tegen de bak en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"],
+      "geest": ["C1", "B2"]
+     }
+    },
+    {
+     "id": "3d",
+     "soort": "vouwen",
+     "zin": "Vouw de flap om de hoek en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"],
+      "geest": ["B1", "C2"]
+     }
+    },
+    {
+     "id": "3e",
+     "soort": "vouwen",
+     "zin": "Vouw de lange wand omhoog tegen de bak en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"],
+      "geest": ["B1", "C2"]
+     }
+    },
+    {
+     "id": "3f",
+     "soort": "vouwen",
+     "zin": "Vouw de omslag naar binnen en wrijf aan.",
+     "camera": {
+      "kijk": "boven-voor-rechts"
+     },
+     "delen": {
+      "rest": ["A", "B1", "C1", "B2", "C2"],
+      "geest": ["B2", "C2"]
+     }
+    }
+   ]
+  },
+  {
+   "nummer": 4,
    "id": "schaal.skelet",
    "soort": "bouw",
    "fase": 1,
@@ -480,7 +561,7 @@
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
-     "id": "3a",
+     "id": "4a",
      "soort": "plaatsen",
      "zin": "Leg SDL plat op de tafel.",
      "camera": {
@@ -491,9 +572,9 @@
      }
     },
     {
-     "id": "3b",
+     "id": "4b",
      "soort": "plaatsen",
-     "zin": "Lijm de zijrand van SZL en zet hem tegen SDL.",
+     "zin": "Lijm de rand van SDL en zet SZL ertegen.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -503,7 +584,7 @@
      }
     },
     {
-     "id": "3c",
+     "id": "4c",
      "soort": "plaatsen",
      "zin": "Lijm de onderranden van SVL1 en SVL2 en zet ze op SZL en SDL.",
      "camera": {
@@ -515,7 +596,7 @@
      }
     },
     {
-     "id": "3d",
+     "id": "4d",
      "soort": "controleren",
      "zin": "Controleer met de winkelhaak of alle hoeken haaks zijn.",
      "camera": {
@@ -528,44 +609,43 @@
    ]
   },
   {
-   "nummer": 4,
+   "nummer": 5,
    "id": "samen.schalenScharnier",
    "soort": "samenvoegen",
    "kop": "Schalen: scharnieren van linnen",
-   "uitleg": "Lijm de linnen strook tussen de beklede middenbak en het onbeklede skelet van elke schaal, vóór de buitenbekleding van de schalen.",
+   "uitleg": "Lijm de linnen stroken tussen de beklede middenbak en het skelet van elke schaal, vóór het bekleden van de schalen.",
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
-     "id": "4a",
+     "id": "5a",
      "soort": "lijmen",
-     "zin": "Lijm strook SZ L–C L binnen, 10 mm op elke plaat.",
+     "zin": "Lijm strook SZ L–C L binnen, 8 tot 9 mm op elke plaat.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "rest": ["A", "B1", "B2", "C2", "SDL", "SVL1", "SVL2", "SZR", "SDR", "SVR1", "SVR2", "SZL-C1.buiten:SZL", "SZL-C1.buiten:C1", "SZR-C2.buiten:SZR", "SZR-C2.buiten:C2"],
       "gastheer": ["C1", "SZL"],
-      "geest": ["C1", "B2"],
+      "geest": ["SVL1"],
       "actie": ["SZL-C1.binnen:SZL", "SZL-C1.binnen:C1"]
      }
     },
     {
-     "id": "4b",
+     "id": "5b",
      "soort": "aandrukken",
      "zin": "Wrijf de binnenstrook SZ L–C L aan, ook in de vouw.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "rest": ["A", "B1", "C1", "B2", "C2", "SZL", "SDL", "SVL1", "SVL2", "SZR", "SDR", "SVR1", "SVR2", "SZL-C1.buiten:SZL", "SZL-C1.buiten:C1", "SZR-C2.buiten:SZR", "SZR-C2.buiten:C2"],
-      "geest": ["C1", "B2"],
       "actie": ["SZL-C1.binnen:SZL", "SZL-C1.binnen:C1"]
      }
     },
     {
-     "id": "4c",
+     "id": "5c",
      "soort": "lijmen",
-     "zin": "Lijm strook SZ R–C R binnen, 10 mm op elke plaat.",
+     "zin": "Lijm strook SZ R–C R binnen, 8 tot 9 mm op elke plaat.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -577,7 +657,7 @@
      }
     },
     {
-     "id": "4d",
+     "id": "5d",
      "soort": "aandrukken",
      "zin": "Wrijf de binnenstrook SZ R–C R aan, ook in de vouw.",
      "camera": {
@@ -585,41 +665,38 @@
      },
      "delen": {
       "rest": ["A", "B1", "C1", "B2", "C2", "SZL", "SDL", "SVL1", "SVL2", "SZR", "SDR", "SVR1", "SVR2", "SZL-C1.buiten:SZL", "SZL-C1.buiten:C1", "SZL-C1.binnen:SZL", "SZL-C1.binnen:C1", "SZR-C2.buiten:SZR", "SZR-C2.buiten:C2"],
-      "geest": ["SVR1"],
       "actie": ["SZR-C2.binnen:SZR", "SZR-C2.binnen:C2"]
      }
     },
     {
-     "id": "4e",
+     "id": "5e",
      "soort": "lijmen",
-     "zin": "Lijm strook SZ L–C L buiten om de rand, 10 mm op elke plaat.",
+     "zin": "Lijm strook SZ L–C L buiten: 10 mm op SZ L en onder de doos.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "rest": ["A", "B1", "B2", "C2", "SDL", "SVL1", "SVL2", "SZR", "SDR", "SVR1", "SVR2", "SZL-C1.binnen:SZL", "SZL-C1.binnen:C1", "SZR-C2.binnen:SZR", "SZR-C2.binnen:C2"],
       "gastheer": ["C1", "SZL"],
-      "geest": ["C1", "B2", "SZL", "SVL1", "SVR1", "SZL-C1.binnen:SZL"],
       "actie": ["SZL-C1.buiten:SZL", "SZL-C1.buiten:C1"]
      }
     },
     {
-     "id": "4f",
+     "id": "5f",
      "soort": "aandrukken",
      "zin": "Wrijf de buitenstrook SZ L–C L aan, ook om de rand.",
      "camera": {
-      "kijk": "boven-voor-rechts"
+      "kijk": "boven-voor-links"
      },
      "delen": {
       "rest": ["A", "B1", "C1", "B2", "C2", "SZL", "SDL", "SVL1", "SVL2", "SZR", "SDR", "SVR1", "SVR2", "SZL-C1.binnen:SZL", "SZL-C1.binnen:C1", "SZR-C2.binnen:SZR", "SZR-C2.binnen:C2"],
-      "geest": ["A", "C1", "B2", "SZL", "SVL1", "SVR1"],
       "actie": ["SZL-C1.buiten:SZL", "SZL-C1.buiten:C1"]
      }
     },
     {
-     "id": "4g",
+     "id": "5g",
      "soort": "lijmen",
-     "zin": "Lijm strook SZ R–C R buiten om de rand, 10 mm op elke plaat.",
+     "zin": "Lijm strook SZ R–C R buiten: 10 mm op SZ R en onder de doos.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -630,7 +707,7 @@
      }
     },
     {
-     "id": "4h",
+     "id": "5h",
      "soort": "aandrukken",
      "zin": "Wrijf de buitenstrook SZ R–C R aan, ook om de rand.",
      "camera": {
@@ -639,88 +716,6 @@
      "delen": {
       "rest": ["A", "B1", "C1", "B2", "C2", "SZL", "SDL", "SVL1", "SVL2", "SZR", "SDR", "SVR1", "SVR2", "SZL-C1.buiten:SZL", "SZL-C1.buiten:C1", "SZL-C1.binnen:SZL", "SZL-C1.binnen:C1", "SZR-C2.binnen:SZR", "SZR-C2.binnen:C2"],
       "actie": ["SZR-C2.buiten:SZR", "SZR-C2.buiten:C2"]
-     }
-    }
-   ]
-  },
-  {
-   "nummer": 5,
-   "id": "middenbak.buiten:middenbak.buiten",
-   "soort": "bekleed",
-   "fase": 3,
-   "kop": "Middenbak buiten bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
-   "drogen": "Droogtijd: 10 minuten onder gewicht.",
-   "beelden": [
-    {
-     "id": "5a",
-     "soort": "lijmen",
-     "zin": "Leg vel P1 plat, lijmkant boven, en smeer het in.",
-     "camera": {
-      "kijk": "boven-voor-rechts"
-     },
-     "delen": {
-      "rest": ["A", "B1", "C1", "B2", "C2", "SZL-C1.buiten:C1", "SZL-C1.binnen:C1", "SZR-C2.buiten:C2", "SZR-C2.binnen:C2", "SZL", "SDL", "SVL1", "SVL2", "SZL-C1.buiten:SZL", "SZL-C1.binnen:SZL", "SZR", "SDR", "SVR1", "SVR2", "SZR-C2.buiten:SZR", "SZR-C2.binnen:SZR"]
-     }
-    },
-    {
-     "id": "5b",
-     "soort": "plaatsen",
-     "zin": "Zet de bak met de bodem op het vel, op de merktekens.",
-     "camera": {
-      "kijk": "boven-voor-rechts"
-     },
-     "delen": {
-      "rest": ["SZL-C1.buiten:C1", "SZL-C1.binnen:C1", "SZR-C2.buiten:C2", "SZR-C2.binnen:C2"],
-      "actie": ["A", "B1", "C1", "B2", "C2", "SZL", "SDL", "SVL1", "SVL2", "SZL-C1.buiten:SZL", "SZL-C1.binnen:SZL", "SZR", "SDR", "SVR1", "SVR2", "SZR-C2.buiten:SZR", "SZR-C2.binnen:SZR"]
-     }
-    },
-    {
-     "id": "5c",
-     "soort": "vouwen",
-     "zin": "Vouw de lange wand omhoog tegen de bak en wrijf aan.",
-     "camera": {
-      "kijk": "boven-voor-rechts"
-     },
-     "delen": {
-      "rest": ["A", "B1", "C1", "B2", "C2", "SZL-C1.buiten:C1", "SZL-C1.binnen:C1", "SZR-C2.buiten:C2", "SZR-C2.binnen:C2", "SZL", "SDL", "SVL1", "SVL2", "SZL-C1.buiten:SZL", "SZL-C1.binnen:SZL", "SZR", "SDR", "SVR1", "SVR2", "SZR-C2.buiten:SZR", "SZR-C2.binnen:SZR"],
-      "geest": ["C1", "B2"]
-     }
-    },
-    {
-     "id": "5d",
-     "soort": "vouwen",
-     "zin": "Vouw de flap om de hoek en wrijf aan.",
-     "camera": {
-      "kijk": "boven-voor-rechts"
-     },
-     "delen": {
-      "rest": ["A", "B1", "C1", "B2", "C2", "SZL-C1.buiten:C1", "SZL-C1.binnen:C1", "SZR-C2.buiten:C2", "SZR-C2.binnen:C2", "SZL", "SDL", "SVL1", "SVL2", "SZL-C1.buiten:SZL", "SZL-C1.binnen:SZL", "SZR", "SDR", "SVR1", "SVR2", "SZR-C2.buiten:SZR", "SZR-C2.binnen:SZR"],
-      "geest": ["B1", "C2"]
-     }
-    },
-    {
-     "id": "5e",
-     "soort": "vouwen",
-     "zin": "Vouw de korte wand omhoog tegen de bak en wrijf aan.",
-     "camera": {
-      "kijk": "boven-voor-rechts"
-     },
-     "delen": {
-      "rest": ["A", "B1", "C1", "B2", "C2", "SZL-C1.buiten:C1", "SZL-C1.binnen:C1", "SZR-C2.buiten:C2", "SZR-C2.binnen:C2", "SZL", "SDL", "SVL1", "SVL2", "SZL-C1.buiten:SZL", "SZL-C1.binnen:SZL", "SZR", "SDR", "SVR1", "SVR2", "SZR-C2.buiten:SZR", "SZR-C2.binnen:SZR"],
-      "geest": ["B1", "C2"]
-     }
-    },
-    {
-     "id": "5f",
-     "soort": "vouwen",
-     "zin": "Vouw de omslag naar binnen en wrijf aan.",
-     "camera": {
-      "kijk": "boven-voor-rechts"
-     },
-     "delen": {
-      "rest": ["A", "B1", "C1", "B2", "C2", "SZL-C1.buiten:C1", "SZL-C1.binnen:C1", "SZR-C2.buiten:C2", "SZR-C2.binnen:C2", "SZL", "SDL", "SVL1", "SVL2", "SZL-C1.buiten:SZL", "SZL-C1.binnen:SZL", "SZR", "SDR", "SVR1", "SVR2", "SZR-C2.buiten:SZR", "SZR-C2.binnen:SZR"],
-      "geest": ["B2", "C2"]
      }
     }
    ]
@@ -770,7 +765,7 @@
     {
      "id": "6d",
      "soort": "aandrukken",
-     "zin": "Druk de lange wand van vel P10 aan tegen de wand.",
+     "zin": "Druk de korte wand van vel P10 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -792,7 +787,7 @@
     {
      "id": "6f",
      "soort": "aandrukken",
-     "zin": "Druk de korte wand van vel P10 aan tegen de wand.",
+     "zin": "Druk de lange wand van vel P10 aan tegen de wand.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -808,14 +803,14 @@
    "soort": "bekleed",
    "fase": 3,
    "kop": "Schaal buiten bekleden",
-   "uitleg": "Bekleed de buitenkant volgens de vouwreeks rechts: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
+   "uitleg": "Bekleed de buitenkant in de volgorde van de beelden: eerst het basisvlak, dan de wanden met hun flappen, dan de omslag. Lijm dun en strijk van het midden naar buiten.",
    "herhaling": 2,
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "7a",
      "soort": "lijmen",
-     "zin": "Leg vel P2 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P2, P3 plat, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -826,7 +821,7 @@
     {
      "id": "7b",
      "soort": "plaatsen",
-     "zin": "Zet de schaal met SZ op het vel, op de merktekens (vel P2).",
+     "zin": "Zet de schaal met SZ op het vel, tussen de vouwlijnen (vel P2, P3).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -838,19 +833,19 @@
     {
      "id": "7c",
      "soort": "vouwen",
-     "zin": "Vouw de omslag naar binnen en wrijf aan (vel P2).",
+     "zin": "Vouw de omslag naar binnen en wrijf aan (vel P2, P3).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
       "rest": ["SZL", "SDL", "SVL1", "SVL2", "SZL-C1.buiten:SZL", "SZL-C1.binnen:SZL", "A", "B1", "C1", "B2", "C2", "SZL-C1.buiten:C1", "SZL-C1.binnen:C1", "SZR-C2.buiten:C2", "SZR-C2.binnen:C2"],
-      "geest": ["SVL2", "C1", "B2"]
+      "geest": ["SDL", "SVL2", "C1"]
      }
     },
     {
      "id": "7d",
      "soort": "lijmen",
-     "zin": "Leg vel P4 plat, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P4, P5 plat, lijmkant boven, en smeer het in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -862,7 +857,7 @@
     {
      "id": "7e",
      "soort": "plaatsen",
-     "zin": "Zet de schaal met SD op het vel, op de merktekens (vel P4).",
+     "zin": "Zet de schaal met SD op het vel, tussen de vouwlijnen (vel P4, P5).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -874,7 +869,7 @@
     {
      "id": "7f",
      "soort": "vouwen",
-     "zin": "Vouw de omslag naar binnen en wrijf aan (vel P4).",
+     "zin": "Vouw de omslag naar binnen en wrijf aan (vel P4, P5).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -886,7 +881,7 @@
     {
      "id": "7g",
      "soort": "lijmen",
-     "zin": "Leg vel P6 plat naast de schaal, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P6–P9 naast de schaal, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -897,7 +892,7 @@
     {
      "id": "7h",
      "soort": "plaatsen",
-     "zin": "Leg vel P6 op SV, op de merktekens, en wrijf het glad.",
+     "zin": "Leg vel P6–P9 op SV, tussen de vouwlijnen, en wrijf het glad.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -908,13 +903,13 @@
     {
      "id": "7i",
      "soort": "vouwen",
-     "zin": "Vouw de omslag naar binnen en wrijf aan (vel P6).",
+     "zin": "Vouw de omslag naar binnen en wrijf aan (vel P6–P9).",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
      "delen": {
       "rest": ["SZL", "SDL", "SVL1", "SVL2", "SZL-C1.buiten:SZL", "SZL-C1.binnen:SZL", "A", "B1", "C1", "B2", "C2", "SZL-C1.buiten:C1", "SZL-C1.binnen:C1", "SZR-C2.buiten:C2", "SZR-C2.binnen:C2"],
-      "geest": ["SZL", "SDL"]
+      "geest": ["SVL1"]
      }
     }
    ]
@@ -925,14 +920,14 @@
    "soort": "bekleed",
    "fase": 6,
    "kop": "Schaal binnen bekleden",
-   "uitleg": "Bekleed de binnenkant, 2 mm kleiner rondom. Lijm dun en strijk van het midden naar de hoeken.",
+   "uitleg": "Bekleed de binnenkant. Het vel is op maat en stopt vóór de rand: snijd er niets af. Lijm dun en strijk van het midden naar de hoeken.",
    "herhaling": 2,
    "drogen": "Droogtijd: 10 minuten onder gewicht.",
    "beelden": [
     {
      "id": "8a",
      "soort": "lijmen",
-     "zin": "Leg vel P11 plat naast de schaal, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P11, P12 naast de schaal, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -943,7 +938,7 @@
     {
      "id": "8b",
      "soort": "plaatsen",
-     "zin": "Vouw vel P11 losjes voor en houd het boven zijn plaats.",
+     "zin": "Houd vel P11, P12 boven zijn plaats, over SZ.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -954,7 +949,7 @@
     {
      "id": "8c",
      "soort": "aandrukken",
-     "zin": "Strijk vel P11 glad op de plaat.",
+     "zin": "Strijk vel P11, P12 glad op de plaat.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -966,7 +961,7 @@
     {
      "id": "8d",
      "soort": "lijmen",
-     "zin": "Leg vel P13 plat naast de schaal, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P13, P14 naast de schaal, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -977,7 +972,7 @@
     {
      "id": "8e",
      "soort": "plaatsen",
-     "zin": "Vouw vel P13 losjes voor en houd het boven zijn plaats.",
+     "zin": "Houd vel P13, P14 boven zijn plaats, tegen SD.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -988,7 +983,7 @@
     {
      "id": "8f",
      "soort": "aandrukken",
-     "zin": "Strijk vel P13 glad op de plaat.",
+     "zin": "Strijk vel P13, P14 glad op de plaat.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1000,7 +995,7 @@
     {
      "id": "8g",
      "soort": "lijmen",
-     "zin": "Leg vel P15 plat naast de schaal, lijmkant boven, en smeer het in.",
+     "zin": "Leg vel P15–P18 naast de schaal, lijmkant boven, en smeer in.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1011,7 +1006,7 @@
     {
      "id": "8h",
      "soort": "plaatsen",
-     "zin": "Vouw vel P15 losjes voor en houd het boven zijn plaats.",
+     "zin": "Houd vel P15–P18 boven zijn plaats, tegen SV.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1022,7 +1017,7 @@
     {
      "id": "8i",
      "soort": "aandrukken",
-     "zin": "Strijk vel P15 glad op de plaat.",
+     "zin": "Strijk vel P15–P18 glad op de plaat.",
      "camera": {
       "kijk": "boven-voor-rechts"
      },
@@ -1037,7 +1032,7 @@
    "id": "klaar",
    "soort": "klaar",
    "kop": "Klaar",
-   "uitleg": "Laat alle delen 24 uur drogen onder licht gewicht; sluit de doos pas daarna.",
+   "uitleg": "Laat alles 24 uur drogen onder licht gewicht. Laat de doos zo lang open; sluit haar alleen kort om te passen.",
    "beelden": [
     {
      "id": "9a",
@@ -1065,7 +1060,7 @@
   }
  ],
  "beeldmodel": {
-  "hash": "ed22758f6bdbac3d",
+  "hash": "0f44063bc270328e",
   "stappen": 9,
   "beelden": 49,
   "fouten": []

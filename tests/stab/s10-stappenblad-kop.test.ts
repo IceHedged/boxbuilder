@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { expand, leesPatroon, type Patroon } from "../../src/stab/kern/patroon";
 import { write } from "../../src/stab/kern/reeks";
 import { calc } from "../../src/stab/kern/draad";
-import { maakStappenblad } from "../../src/stab/teken/stappenblad";
+import { maakStappenblad } from "../helpers/eens";
 import { leesRef, svgTeksten, vergelijkPagina } from "./helpers/pdfvergelijk";
 
 const REF = "tests/stab/referentie";

@@ -1,5 +1,6 @@
 // H25.10 (plan 0.8, BC1–BC15, N45; plan 0.8.1, N48: BC2b, BC3x, BC17–BC29): de beeldcontrole. Alle tests lopen op het beeldmodel (data), niet op pixels.
 // Elke controle geeft een lijst fouten (tekst); leeg = goed. De export stopt bij een fout (N45). Geen DOM.
+import { vanLaag } from "../modulair/romp-los";
 import { overElkaar, paneelVanPijl } from "./pijlnummers";
 import { VOUWSOORT } from "../bekleding/vouwreeks";
 import type { Bekledingsvlak } from "../bekleding/vlakken";
@@ -10,8 +11,8 @@ import { standVan } from "../stand";
 import type { TemplateResultaat } from "../templates";
 import { KIJK_MAT, projecteer } from "../zicht";
 import { afstandTotVeelhoek, LOEP_DEEL, maatOpPapier, tekenGebied, VUL_MIN } from "./camera";
-import { gebruiktInBeelden, isProefZin, legendaInhoud, vouwkartonMateriaal, type Beeld, type BeeldMaat, type Beeldmodel, type StapBeelden, type Tekst } from "./handeling";
-import { HERZIEN_085 } from "../herzien";
+import { gebruiktInBeelden, isProefZin, legendaInhoud, TOON_KORT, vouwkartonMateriaal, type Beeld, type BeeldMaat, type Beeldmodel, type StapBeelden, type Tekst } from "./handeling";
+import { HERZIEN } from "../herzien";
 import { deltaE, KLEUR } from "./kleur";
 import { eindRichting } from "./vouw";
 import { doorsnedeOppervlak, doos, kruisMetInkeping, lichaam, overlapMetDozen, overlapVolume } from "./geometrie";
@@ -31,6 +32,8 @@ export interface ControleContext {
   tekst: (t: Tekst) => string;
   /** HS7, V128 (bouwplan 0.8.7): de tekst in het Engels, voor BC22. */
   tekstEn?: (t: Tekst) => string;
+  /** BC12, V870 (0.9.7, stap E): de Nederlandse zin, als `tekst` een andere taal geeft. */
+  tekstNl?: (t: Tekst) => string;
   /** BR3, BC14: de vlaktypen met een recept. */
   recepten: ReadonlySet<string>;
   /** TS4: alle sleutels uit nl.json. */
@@ -311,6 +314,14 @@ export function bc10(m: Beeldmodel, ctx: Pick<ControleContext, "r" | "stappen" |
       const hs = ctx.stappen.find((x) => x.nummer === s.nummer);
       const losseSchotten = hs?.soort === "bekleed" && ["schotten", "steun"].includes(onderdelen.find((o) => o.id === hs.onderdeel)?.soort ?? "") && [...want].some((id) => heeft.has(id));
       // H28, PN3, MF3 (0.9.0): een beeld van een ander onderdeel (`werkstuk`): dan staat dát onderdeel er heel in
+      // V894: een werkstuk dat geen onderdeel is, kan alleen het losse lipje met de pen zijn: alleen die twee staan er, en
+      // het volgende beeld zet ze op de doos
+      if (b.werkstuk !== undefined && !onderdelen.some((o) => o.id === b.werkstuk)) {
+        const na = s.beelden[s.beelden.indexOf(b) + 1];
+        const los = b.werkstuk === "lipje" && b.delen.every((d) => ["lipje", "pen"].includes(d.blok.code)) && b.delen.every((d) => na?.delen.some((x) => x.rol === "actie" && x.blok.id === d.blok.id));
+        if (!los) uit.push(`${fmt(b)}: het werkstuk ${b.werkstuk} is geen onderdeel van de doos`);
+        continue;
+      }
       const eigen = b.werkstuk !== undefined ? new Set(onderdelen.find((o) => o.id === b.werkstuk)?.exemplaren[0] ?? onderdelen.find((o) => o.id === b.werkstuk)?.blokken ?? []) : want;
       const mist = losseSchotten ? [] : [...eigen].filter((id) => (voor.has(id) || gedaan.has(id)) && !heeft.has(id) && !anders.has(id));
       if (mist.length) uit.push(`${fmt(b)}: ${mist.length} blokken weg (${mist.slice(0, 4).join(", ")}${mist.length > 4 ? " …" : ""})`);
@@ -400,7 +411,7 @@ export function interneNamen(t: string, sleutels?: ReadonlySet<string>): string[
 }
 
 /** BC12, TS3, TS4: de zin noemt elk actiedeel en elke maat; geen interne naam in zin of kop. */
-export function bc12(m: Beeldmodel, ctx: Pick<ControleContext, "tekst" | "sleutels" | "r">): string[] {
+export function bc12(m: Beeldmodel, ctx: Pick<ControleContext, "tekst" | "tekstNl" | "sleutels" | "r">): string[] {
   const uit: string[] = [];
   const codes = new Set(ctx.r.karton.map((d) => d.code));
   for (const s of m.stappen) {
@@ -412,17 +423,21 @@ export function bc12(m: Beeldmodel, ctx: Pick<ControleContext, "tekst" | "sleute
       for (const x of interneNamen(z, ctx.sleutels)) uit.push(`${fmt(b)}: interne naam "${x}"`);
       // W10 (STOP 2): een plaatshouder die niet is ingevuld ("{rol}")
       for (const x of z.match(/\{\w+\}/g) ?? []) uit.push(`${fmt(b)}: plaatshouder ${x} niet ingevuld`);
-      const klein = z.toLowerCase();
+      // V870 (0.9.7, stap E): of de zin elk deel en elke maat noemt, toetst BC12 op de Nederlandse zin, in elke taal gelijk: de maat
+      // staat hier met een komma. Met de Engelse zin ("8.1 mm") was elke handleiding in de Engelse app rood
+      const tekstNl = ctx.tekstNl ?? ctx.tekst;
+      const zn = tekstNl(b.zin);
+      const klein = zn.toLowerCase();
       // een naam in `noemt` mag een sleutel zijn ("lid.bak" → "de bak")
-      const genoemd = (b.noemt ?? []).some((n) => klein.includes(n.toLowerCase()) || klein.includes(ctx.tekst({ sleutel: n }).toLowerCase()));
-      const noemt = (w: string) => z.includes(w) || genoemd;
+      const genoemd = (b.noemt ?? []).some((n) => klein.includes(n.toLowerCase()) || klein.includes(tekstNl({ sleutel: n }).toLowerCase()));
+      const noemt = (w: string) => zn.includes(w) || genoemd;
       const actie = [...new Set(b.delen.filter((d) => d.rol === "actie" && codes.has(d.blok.code)).map((d) => d.blok.code))];
       const mist = actie.filter((c) => !noemt(c));
       if (actie.length && mist.length === actie.length && !genoemd) uit.push(`${fmt(b)}: zin noemt ${mist.join(", ")} niet`);
       for (const maat of b.maten) {
         if (maat.tegen) continue;
         const g = String(Math.round((maat.getoond ?? maat.waarde) * 10) / 10).replace(".", ",");
-        if (!z.includes(g) && !nodig.includes(g) && !z.includes(maat.naam)) uit.push(`${fmt(b)}: maat ${maat.naam} (${g}) niet in de zin`);
+        if (!zn.includes(g) && !nodig.includes(g) && !zn.includes(maat.naam)) uit.push(`${fmt(b)}: maat ${maat.naam} (${g}) niet in de zin`);
       }
     }
   }
@@ -958,8 +973,15 @@ function vlakOnder(strook: Blok3D, plaat: Blok3D): number | undefined {
   return undefined;
 }
 
-/** BC20, BB15, BB16, BV5: een scharnierstrook wordt niet gelegd op een vlak dat al bekleed is. Eén melding per stap. */
-export function bc20(m: Beeldmodel, ctx: Pick<ControleContext, "staat"> & { r: Pick<TemplateResultaat, "linnenScharnieren"> }): string[] {
+/** BB15, N49 (V990; O-097-82): alleen bij de Vleugelkubus komt de strook op papier: op het buitenvel van de middenbak, en daar altijd. */
+const STROOK_OP_PAPIER: Readonly<Record<string, string>> = { d4: "middenbak.buiten" };
+
+/**
+ * BC20, BB15, BB16, BV5: een scharnierstrook wordt niet gelegd op een vlak dat al bekleed is. Eén melding per stap. Bij de D4 (V990) moet
+ * het buitenvel van de middenbak er juist al zitten: komt het pas na de strook, dan is dat ook een fout.
+ */
+export function bc20(m: Beeldmodel, ctx: Pick<ControleContext, "staat"> & { r: Pick<TemplateResultaat, "linnenScharnieren"> & Partial<Pick<TemplateResultaat, "template">> }): string[] {
+  const opPapier = STROOK_OP_PAPIER[ctx.r.template ?? ""];
   const uit = new Set<string>();
   for (const s of m.stappen) {
     const voor = ctx.staat[s.nummer - 1];
@@ -974,6 +996,12 @@ export function bc20(m: Beeldmodel, ctx: Pick<ControleContext, "staat"> & { r: P
           const plaat = b.delen.find((d) => d.blok.id === sch.platen[i])?.blok;
           const index = plaat ? vlakOnder(helft!, plaat) : undefined;
           const mat = plaat && index !== undefined ? voor.materiaal.get(`${plaat.id}#${index}`) : undefined;
+          if (opPapier && plaat && index !== undefined) {
+            // (heeft de middenbak geen buitenpapier, dan ligt de strook op het karton)
+            const komt = ctx.staat.at(-1)?.materiaal.get(`${plaat.id}#${index}`);
+            if (!mat && komt?.vlak === opPapier) uit.add(`stap ${s.nummer}: strook ${sch.id} ligt op ${plaat.id} vóór vlak ${opPapier} (stap ${komt.stap})`);
+            if (mat?.vlak === opPapier) return;
+          }
           if (mat) uit.add(`stap ${s.nummer}: strook ${sch.id} ligt op ${plaat!.id}, al bekleed in stap ${mat.stap} (vlak ${mat.vlak})`);
         });
       }
@@ -1019,6 +1047,14 @@ export function bc23(m: Beeldmodel): string[] {
   const uit: string[] = [];
   for (const b of alleBeelden(m)) {
     if (b.soort === "vouwen" && b.pijlen.length === 0 && !b.vouwen?.length) uit.push(`${fmt(b)}: vouwen zonder pijl`);
+    // O-093-14, BT6 (V897; antwoord 13a vi van STOP 2): een deel op de tafel leggen of zetten heeft geen pijl (een lezer las de
+    // korte pijl omlaag als "druk aan"). Alleen zo'n beeld mag zonder, en dan ligt het deel ook echt op de tafel
+    if (b.neerleggen) {
+      const laagste = (ds: Beeld["delen"]) => Math.min(...ds.map((d) => Math.min(...hoekenVan(d.blok).map((p) => p[1]))));
+      if (b.pijlen.length) uit.push(`${fmt(b)}: op de tafel leggen met een pijl`);
+      if (b.soort !== "plaatsen" || !b.delen.some((d) => d.rol === "actie") || Math.abs(laagste(b.delen.filter((d) => d.rol === "actie")) - laagste(b.delen)) > 0.1) uit.push(`${fmt(b)}: het deel ligt niet op de tafel`);
+      continue;
+    }
     if ((b.soort === "plaatsen" || b.soort === "schuiven") && b.pijlen.length === 0 && b.richtlijnen.length === 0) uit.push(`${fmt(b)}: ${b.soort} zonder pijl en zonder richtlijnen`);
   }
   return uit;
@@ -1207,7 +1243,8 @@ export function bc32(m: Beeldmodel, ctx: Pick<ControleContext, "staat">): string
     const eind = [...s.beelden].reverse().find((b) => !b.fout && !b.vanAchter && b.papier.some((p) => !p.geest));
     if (!eind) continue;
     for (const p of eind.papier) {
-      if (p.geest || p.punten.length < 3 || oppervlak3(p.punten) < 20) continue;
+      // (PH-095-17, V742: de rest van een ouder vel ligt op een zijvlak dat al bekleed is: het telde nooit mee)
+      if (p.rand || p.geest || p.punten.length < 3 || oppervlak3(p.punten) < 20) continue;
       const v = vlakOnderPaneel(p.punten, eind.delen);
       if (v && !na?.materiaal.has(`${v.blok.id}#${v.index}`)) los.set(p.id, { blok: v.blok.id, index: v.index, stap: s.nummer, maat: maatVan(v.blok) });
     }
@@ -1284,6 +1321,9 @@ export function bc35(m: Beeldmodel): string[] {
     ...(l.stalen.includes("vouwkarton") && vouwkartonMateriaal(m)?.rol !== "vouwkarton" ? ["het staal vouwkarton heeft geen streepjes (geen vouwkarton in de beelden)"] : []),
     // VT1 d (0.9.0): het vouwsymbool
     ...(g.vouw && !l.vouw ? ["het vouwsymbool staat niet in de legenda"] : []),
+    // V904 (0.9.7; vraag 9 en 10; W17): de tekens met een eigen regel, in beide richtingen (een regel zonder teken is ook fout)
+    ...g.tekens.filter((x) => !l.tekens.includes(x)).map((x) => `teken ${x} staat niet in de legenda`),
+    ...l.tekens.filter((x) => !g.tekens.includes(x)).map((x) => `teken ${x} staat in de legenda maar niet in een beeld`),
   ];
 }
 
@@ -1291,7 +1331,7 @@ export function bc35(m: Beeldmodel): string[] {
 export function bc36(m: Beeldmodel): string[] {
   const uit: string[] = [];
   for (const b of alleBeelden(m)) {
-    const proef = isProefZin(b.zin.sleutel, HERZIEN_085.includes(m.template));
+    const proef = isProefZin(b.zin.sleutel, HERZIEN.includes(m.template));
     const heeft = b.symbolen.some((x) => x.soort === "controleer");
     if (proef && b.symbolen[0]?.soort !== "controleer") uit.push(`${fmt(b)}: proef (${b.zin.sleutel}) zonder het symbool "controleer"`);
     if (!proef && heeft) uit.push(`${fmt(b)}: het symbool "controleer" zonder proef (${b.zin.sleutel})`);
@@ -1355,7 +1395,7 @@ export function bc37(m: Beeldmodel): string[] {
     for (const x of b.maten) {
       if (x.waarde === 0 || x.tegen) continue;
       if (b.loep && !x.toon && (inLoep(x) || x.waarde * s < 8)) continue; // (V636 (2): een maat met `toon` staat in het beeld zelf)
-      if (Math.hypot(x.naar[0] - x.van[0], x.naar[1] - x.van[1], x.naar[2] - x.van[2]) * s < 0.3) continue;
+      if (Math.hypot(x.naar[0] - x.van[0], x.naar[1] - x.van[1], x.naar[2] - x.van[2]) * s < (x.toon ? TOON_KORT : 0.3)) continue;
       for (const [eind, w] of [["begin", x.van], ["einde", x.naar]] as const) {
         const p = P(w);
         const op = [...randen, ...lijnen].some(([a, c]) => afstand(p, a, c) <= grens) || midden.some((c) => Math.hypot(p.x - c.x, p.y - c.y) <= grens);
@@ -1417,7 +1457,10 @@ export function bc38(m: Beeldmodel, raster = 160): string[] {
     // beeld (`namen`, rol "priem") telt hij als een deel zonder code
     // V637 (3): de priem is een naald aan een heft; de naam wijst naar het heft en geldt voor de hele priem
     const priemMetNaam = (d: Beeld["delen"][number]) => d.blok.groep === "priem" && !!b.namen?.some((x) => x.rol === "priem" && x.blokken.some((id) => id === d.blok.id || id === `${d.blok.id}.heft`));
-    const karton = b.delen.filter((d) => d.blok.materiaal === "karton" && !isStrook(d.blok) && !d.geest && !d.blok.volgt && !priemMetNaam(d) && !["uitgesneden", "mal", "pen"].includes(d.blok.groep) && !(d.blok.groep === "steun" && !d.code && d.rol !== "gastheer"));
+    // O-096-74 (3) (V895): een andere bak van de toren in "Lijm bak 2 in helft B" heet "bak 1": alleen met rol "bakNr",
+    // alleen de platen van precies die laag, nooit een actiedeel, en alleen in een beeld dat een bak lijmt
+    const bakMetNaam = (d: Beeld["delen"][number]) => d.rol !== "actie" && /^beeld\.laagIn/.test(b.zin.sleutel) && !!b.namen?.some((x) => x.rol === "bakNr" && x.nr !== undefined && vanLaag(x.nr, d.blok.id) && x.blokken.includes(d.blok.id));
+    const karton = b.delen.filter((d) => d.blok.materiaal === "karton" && !isStrook(d.blok) && !d.geest && !d.blok.volgt && !priemMetNaam(d) && !bakMetNaam(d) && !["uitgesneden", "mal", "pen"].includes(d.blok.groep) && !(d.blok.groep === "steun" && !d.code && d.rol !== "gastheer"));
     if (!karton.length) continue;
     const opp = zichtbaarKarton(b, raster);
     const eigen = eigenKarton(b);
@@ -1519,7 +1562,7 @@ function deeltRand(a: Vec3[], b: Vec3[], tol: number): boolean {
  * met `herzien` (G22): de andere kaarten hebben het teken niet.
  */
 export function bc41(m: Beeldmodel): string[] {
-  if (!HERZIEN_085.includes(m.template)) return [];
+  if (!HERZIEN.includes(m.template)) return [];
   const uit: string[] = [];
   for (const b of alleBeelden(m)) {
     const vouwen = b.vouwen ?? [];

@@ -16,18 +16,10 @@ import { kaarten08 } from "./helpers/kaarten-08";
  * reden, en is gemeld bij STOP 1 (docs/status/0.8.5-modulair.md). `fouten` is de exacte uitvoer: een afwijking kan
  * niet ongemerkt groeien, en een afwijking die verdwijnt, maakt de test ook rood (de lijst blijft waar).
  */
-const AFWIJKINGEN: { kaart: string; inv: InvCode; reden: string; fouten: string[] }[] = [
-  {
-    kaart: "kraagdoos",
-    inv: "INV3",
-    // H4, A6: de binnenbodem is standaard een beklede kartonplaat Li − 1 × Wi − 1. De kraagdoos geeft als karton alleen
-    // de delen A … H (`Object.values(m.delen)`); de plaat staat in `maten.binnenbodem.plaat` en als blok in 3D, maar
-    // niet in `r.karton`. Het scherm Resultaat toont de plaat apart; de effectieve stuklijst (H14), de
-    // grijsbordindeling en de PDF lezen `r.karton`: de plaat ontbreekt daar.
-    reden: "H4, A6: de kartonnen binnenbodem (Li − 1 × Wi − 1) staat niet in de kartonstuklijst van de kraagdoos; bestaand gedrag sinds 0.1, niet hersteld in stap C",
-    fouten: ["blok binnenbodem (binnenbodem, 111 × 71 × 2,4) heeft geen regel in de stuklijst"],
-  },
-];
+// 0.9.7, stap C1 (O-097-2; V657, V690): de afwijking van de kraagdoos (INV3: "blok binnenbodem (binnenbodem, 111 × 71 ×
+// 2,4) heeft geen regel in de stuklijst", bestaand gedrag sinds 0.1) is hersteld: de kartonnen binnenbodem is een regel
+// van de stuklijst (BB). De lijst is leeg.
+const AFWIJKINGEN: { kaart: string; inv: InvCode; reden: string; fouten: string[] }[] = [];
 
 const afwijking = (kaart: string, inv: InvCode) => AFWIJKINGEN.find((a) => a.kaart === kaart && a.inv === inv);
 

@@ -12,7 +12,7 @@ import { berekenVouwkarton } from "../src/boxbuilder/kern/vouwkarton";
 import { tekenAftekening } from "../src/boxbuilder/teken/aftekentekening";
 import { tegelsMetInhoud, verdeelInTegels } from "../src/boxbuilder/kern/tegels";
 import { tegelSvg } from "../src/boxbuilder/teken/tegel";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { maakTemplateHandleiding } from "../src/boxbuilder/pdf/handleiding";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import type { Uitsnede } from "../src/boxbuilder/kern/bouwstenen/uitsnede";
@@ -123,17 +123,6 @@ describe("V296 (besluit van de gebruiker, O-091-3): de mal op de buitenkant", ()
   const u = uitsnedeVan(VORM, "Proef");
   const malPaginas = (o: Ontwerp, taal: "nl" | "en") =>
     maakTemplateHandleiding(o, berekenTemplate(o), taal, { aftekening: true, print: true }).paginas.filter((p) => p.svg.includes('data-mal="1"'));
-
-  it("elke tegel van het vel vouwkarton met een vorm uit een SVG zegt het, in nl en en", () => {
-    const o = metUitsnede(u);
-    const nl = malPaginas(o, "nl");
-    expect(nl.length).toBeGreaterThan(0);
-    for (const p of nl) expect(p.svg).toContain("Leg de mal op de buitenkant.");
-    for (const p of malPaginas(o, "en")) expect(p.svg).toContain("Place the template on the outside.");
-    // alleen de tegels (print 1:1), niet de aftekentekening of de stappen
-    const tegels = maakTemplateHandleiding(o, berekenTemplate(o), "nl", { aftekening: true, print: true }).paginas.filter((p) => p.svg.includes("data-controle") && p.svg.includes("Vouwkarton"));
-    expect(nl.map((p) => p.titel)).toEqual(tegels.map((p) => p.titel));
-  });
 
   it("een uitsnede zonder bron svg: geen regel (de print van 0.9.0, HG2)", () => {
     const { naam: _n, bron: _b, ...gewoon } = u;

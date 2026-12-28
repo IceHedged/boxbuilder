@@ -5,12 +5,12 @@
 // tussen de rompen). Een ontwerp met één romp loopt door precies dezelfde code als vóór 0.9.6 (G22). Geen DOM.
 import { MATERIAALMELDINGEN } from "../materiaal";
 import type { Ontwerp, Parameter } from "../ontwerp";
-import { matPunt, type Blok3D, type Vec3 } from "../ruimte";
+import { inverseMat, matPunt, type Blok3D, type Mat, type Vec3 } from "../ruimte";
 import type { SegmentResultaat, TemplateResultaat } from "../templates/type";
 import * as b from "./bediening";
 import type { Keuze } from "./bediening";
 import { BASIS } from "./basis";
-import { LADETOREN, STANDAARD_MODULAIR, ZWENK, ZWENK_SPLITPEN, celOp, ladeIn, niveausVan, splitsRompPad, type Cel, type DekSoort, type DeurScharnier, type Kant } from "./boom";
+import { LADE_KANTEN, LADETOREN, STANDAARD_MODULAIR, ZWENK, ZWENK_SPLITPEN, celOp, ladeIn, niveausVan, splitsRompPad, type Cel, type DekSoort, type DeurScharnier, type Kant } from "./boom";
 import { kleppenOnderRand } from "./klep-wand";
 import { ladetorenKeuze } from "./ladetoren";
 import { zwenkKeuze } from "./zwenk";
@@ -19,7 +19,9 @@ import { draagvlakVan as draagvlakInRomp } from "./cellen";
 import { gumDoel as gumDoelInRomp, isWeigering, pasToe, type DikteDoel, type Gereedschap, type GreepDoel } from "./gereedschap";
 import type { ModulairPlan } from "./modules";
 import type { BaanBotsing } from "../botsing-baan";
-import { celMaat as celMaatInRomp, cellenOnder, ladePlanken, opbouwBoom, type OpbouwKnoop } from "./plaats";
+import { vensterGreep as vensterGreepInRomp } from "./module/venster";
+import { etiketGreep as etiketGreepInRomp, type EtiketGreep } from "./sier";
+import { celMaat as celMaatInRomp, cellenOnder, greepEigenaar as greepEigenaarInRomp, grepen as grepenInRomp, opbouwBoom, type OpbouwKnoop } from "./plaats";
 import { metTorenInvoer, alleRompen, eersteRomp, inRomp, isZwenkbak, laagVan, meerRompen, padInRomp, ROMP_RECHTS, rompNamen, rompOntwerp, rompRuimte, ruimteLeeg, torenBak, ZWENK_LINKS, type InRomp } from "./rompen";
 import { berekenTemplate } from "../templates";
 import { torenMaten } from "../templates/bakkentoren";
@@ -75,7 +77,23 @@ export const ladeBovenKeuze = inElkeRomp(b.ladeBovenKeuze);
 export const deurKeuzes = inElkeRomp(b.deurKeuzes);
 export const klepstopKeuzes = inElkeRomp(b.klepstopKeuzes);
 export const losseWandKeuzes = inElkeRomp(b.losseWandKeuzes);
-export const klepKeuzes = inElkeRomp(b.klepKeuzes);
+/**
+ * MU16, V334, RP1 (0.9.7, stap D; V842, O-096-30): de chips van het dek. Weigert het HELE ontwerp de afgeleide schuifkant
+ * van een nieuw schuifdeksel (de wand aan de naad van een zwenkbak, de wand van de andere helft van de toren), dan zet de
+ * chip het in de eerste wand die wel kan, in de volgorde van V334; kan geen wand, dan de weigering van de eerste.
+ */
+export function klepKeuzes(o: Ontwerp, pad: string): Keuze<DekSoort>[] {
+  const lijst = inElkeRomp(b.klepKeuzes)(o, pad);
+  if (!meerRompen(o)) return lijst;
+  return lijst.map((k) => {
+    if (k.waarde !== "schuif" || !k.weigering || k.aan) return k;
+    const gereedschap = LADE_KANTEN.map((kant) => klepGereedschap(o, pad, "schuif", kant)).find((g) => !isWeigering(pasToe(o, g, pad)));
+    if (!gereedschap) return k;
+    const { weigering: _w, ...rest } = k;
+    void _w;
+    return { ...rest, gereedschap };
+  });
+}
 export const dekSchakelaar = inElkeRomp(b.dekSchakelaar);
 export const greepKeuzes = inElkeRomp((o: Ontwerp, pad: string, proef?: boolean, doel?: GreepDoel) => b.greepKeuzes(o, pad, proef, doel));
 export const dragerKeuzes = inElkeRomp(b.dragerKeuzes);
@@ -239,6 +257,79 @@ function lokaalBlok(o: Ontwerp, r: TemplateResultaat, id: string, volgt?: string
   return { romp, lokaal, id: s.pad, ...(volgt === undefined ? {} : { volgt: splitsRompPad(volgt).pad }) };
 }
 
+/** RP1 (V833): de matrix van een romp: van haar eigen assen naar de dichte stand van de hele doos. De doos zelf (de eerste romp van de zwenkniveaus) ligt al op haar plaats: undefined. */
+function rompMatrix(r: Pick<TemplateResultaat, "modulair">, romp: string): Mat | undefined {
+  const m = r.modulair;
+  return [...(m?.toren?.bakken ?? []), ...(m?.ladetoren?.rompen ?? []), ...(m?.zwenk?.bakken ?? [])].find((x) => x.romp === romp)?.matrix;
+}
+
+/**
+ * MU42, RP1 (0.9.7, stap D; V833, O-096-13): het venster onder een stuk van een plaat (`vensterGreep`), in elke romp;
+ * het pad is het pad in het hele ontwerp. Eén romp: `vensterGreep` (G22).
+ */
+export function vensterGreep(o: Ontwerp, r: TemplateResultaat, blok: { id: string; stuk?: string }): ReturnType<typeof vensterGreepInRomp> {
+  if (!meerRompen(o)) return r.modulair ? vensterGreepInRomp(r.modulair, blok) : null;
+  if (!blok.stuk) return null;
+  const x = lokaalBlok(o, r, blok.id, blok.stuk);
+  const g = x?.lokaal.modulair ? vensterGreepInRomp(x.lokaal.modulair, { id: x.id, ...(x.volgt !== undefined ? { stuk: x.volgt } : {}) }) : null;
+  return g && x ? { ...g, pad: padInRomp(o, x.romp, g.pad) } : null;
+}
+
+/**
+ * MU42, SI3, RP1 (0.9.7, stap D; V833): een verschuiving over de assen van de dichte doos (wat de muis sleept) in de
+ * assen van de romp van het pad: een romp van de ladetoren staat een kwartslag gedraaid, een bak van een toren met de
+ * scharnierhoek voor staat gespiegeld. Eén romp, of de doos van de zwenkniveaus: dezelfde verschuiving.
+ */
+export function inRompAssen(o: Ontwerp, r: Pick<TemplateResultaat, "modulair">, pad: string, d: Vec3): Vec3 {
+  const m = meerRompen(o) ? rompMatrix(r, rompVanPad(o, pad)) : undefined;
+  if (!m) return d;
+  return [m[0] * d[0] + m[4] * d[1] + m[8] * d[2], m[1] * d[0] + m[5] * d[1] + m[9] * d[2], m[2] * d[0] + m[6] * d[1] + m[10] * d[2]];
+}
+
+const NORMAAL: Record<Kant, Vec3> = { voor: [0, 0, 1], achter: [0, 0, -1], links: [-1, 0, 0], rechts: [1, 0, 0] };
+/** MU16, RP1 (0.9.7, stap D; V833): de rand van de cel onder de muis (`klepKant`) als kant in de assen van haar romp (gedraaid of gespiegeld, `inRompAssen`). Eén romp: `klepKant` (G22). */
+export function klepKant(o: Ontwerp, r: Pick<TemplateResultaat, "modulair">, pad: string, x: number, z: number): Kant | undefined {
+  const kant = r.modulair ? b.klepKant(r.modulair, pad, x, z) : undefined;
+  if (kant === undefined || !meerRompen(o)) return kant;
+  const n = inRompAssen(o, r, pad, NORMAAL[kant]);
+  return (Object.keys(NORMAAL) as Kant[]).find((k) => NORMAAL[k].every((w, i) => Math.abs(w - n[i]!) < 1e-6)) ?? kant;
+}
+
+/** MU18, RP1 (0.9.7, stap D; V833, O-096-13): de verticale rand van het deurtje onder de muis (`deurRand`), in elke romp: het punt gaat naar de assen van die romp. Eén romp: `deurRand` (G22). */
+export function deurRand(o: Ontwerp, r: TemplateResultaat, pad: string, punt: Vec3, blok: string): DeurScharnier | undefined {
+  if (!meerRompen(o)) return b.deurRand(r, pad, punt[0], punt[2]);
+  const x = lokaalBlok(o, r, blok);
+  if (!x) return undefined;
+  const m = rompMatrix(r, x.romp);
+  const p = m ? matPunt(inverseMat(m), punt) : punt;
+  return b.deurRand(x.lokaal, padZonderRomp(pad), p[0], p[2]);
+}
+
+/** ME1, DR8, RP1 (0.9.7, stap D; V833, O-096-13): de eigenaar van de greep op een steun, een richel of een dragend schot (`greepEigenaar`), in elke romp. */
+export function greepEigenaar(o: Ontwerp, r: TemplateResultaat, blok: string): string | null {
+  if (!meerRompen(o)) return greepEigenaarInRomp(r, blok);
+  const x = lokaalBlok(o, r, blok);
+  const pad = x ? greepEigenaarInRomp(x.lokaal, x.id) : null;
+  return pad === null || !x ? null : padInRomp(o, x.romp, pad);
+}
+
+/** SI3, RP1 (0.9.7, stap D; V836, O-096-20): het etiketvak van een blok (`etiketGreep`), in elke romp; het pad is het pad in het hele ontwerp. */
+export function etiketGreep(o: Ontwerp, r: TemplateResultaat, blok: string): EtiketGreep | null {
+  if (!meerRompen(o)) return etiketGreepInRomp(r, blok);
+  const x = lokaalBlok(o, r, blok);
+  const g = x ? etiketGreepInRomp(x.lokaal, x.id) : null;
+  return g && x ? { ...g, pad: padInRomp(o, x.romp, g.pad) } : null;
+}
+
+/** ME1, DR8, RP1 (V833): alle grepen van een resultaat (blok → eigenaar), in elke romp. */
+export function grepen(o: Ontwerp, r: TemplateResultaat): Map<string, string> {
+  if (!meerRompen(o)) return grepenInRomp(r);
+  return new Map(r.blokken.flatMap((x) => {
+    const e = greepEigenaar(o, r, x.id);
+    return e === null ? [] : [[x.id, e] as [string, string]];
+  }));
+}
+
 /** GP5, RP1 (stap D, V578): het doel van Greep voor het blok onder de muis (`greepDoelVanBlok`), in elke romp. */
 export function greepDoelVanBlok(o: Ontwerp, r: TemplateResultaat, id: string, volgt?: string): GreepDoel | undefined {
   if (!meerRompen(o)) return b.greepDoelVanBlok(r, id, volgt);
@@ -381,12 +472,6 @@ export function opbouwBomen(o: Ontwerp): RompKnoop {
   // LO1 (stap D, V582): het middendeel van de ladetoren is geen romp; zijn lade onderin staat er wel, met haar greep
   const lade = BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].rompen === "twee" ? ladetorenKeuze(o).lade : undefined;
   return { soort: "doos", kinderen: [...rompen, ...(lade ? [{ soort: "middendeel" as const, kinderen: [{ soort: "middenLade" as const, greep: lade.greep ?? "lusje", kinderen: [] }] }] : [])] };
-}
-
-/** LK1, RP1: de planken boven de lades van een groep, in elke romp (de paden van het hele ontwerp). */
-export function ladePlankenRompen(o: Ontwerp): Map<string, "tussen" | "boven"> {
-  if (!meerRompen(o)) return ladePlanken(o);
-  return new Map(alleRompen(o).flatMap((r) => [...ladePlanken(r.ontwerp)].map(([pad, v]) => [padInRomp(o, r.romp, pad), v] as [string, "tussen" | "boven"])));
 }
 
 /** Een maat van de basis in Eigenschappen: de waarde, of zij gezet is (`vrij`; anders de standaard) en haar grenzen. */

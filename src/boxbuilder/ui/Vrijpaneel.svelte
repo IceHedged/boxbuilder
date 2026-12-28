@@ -4,15 +4,17 @@
   import { staat } from "./staat.svelte";
   import { getal, vul, type Sleutel } from "../../i18n";
   import { taal, t } from "../../i18n/taal.svelte";
+  import type { Plaat } from "../kern/bouwstenen/karton";
   import type { Blok3D } from "../kern/ruimte";
   import type { Wijziging } from "../kern/ontwerp";
   import { dunsteAs } from "../kern/vrij/log";
   import { legWijziging, nieuwDeel, verwijderDeel } from "./studio/vrij";
 
-  let { blokken, selectie, onklaar }: { blokken: Blok3D[]; selectie: string | null; onklaar: () => void } = $props();
+  let { blokken, selectie, onklaar, karton = [] }: { /** V883: de platen met hun eigen naam (HS9). */ karton?: readonly Plaat[]; blokken: Blok3D[]; selectie: string | null; onklaar: () => void } = $props();
 
   const g = (w: number) => getal(taal.huidig, Math.round(w * 10) / 10);
   const b = $derived(selectie ? blokken.find((x) => x.id === selectie) : undefined);
+  const naamVan = (code: string) => t((karton.find((p) => p.code === code)?.naam ?? `deel.${code}`) as Sleutel);
   const log = $derived(staat.ontwerp.wijzigingslog ?? []);
 
   function leg(w: Omit<Wijziging, "tijdstip">) {
@@ -30,7 +32,7 @@
   <p class="uitleg">{t("vrij.uitleg")}</p>
   {#if b}
     {@const maat = [b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]]}
-    <p>{vul(t("vrij.deel"), { id: b.id, naam: t(`deel.${b.code}` as Sleutel), x: g(maat[0]!), y: g(maat[1]!), z: g(maat[2]!) })}</p>
+    <p>{vul(t("vrij.deel"), { id: b.toon ?? b.id, naam: naamVan(b.code), x: g(maat[0]!), y: g(maat[1]!), z: g(maat[2]!) })}</p>
     <Getalveld id="vrij-dikte" label={t("bb.begrip.dikte")} icoon="b-dikte" begrip="dikte" tip={t("vrij.dikte")} waarde={maat[dunsteAs(b)]} onwijzig={dikte} />
     <button onclick={() => verwijderDeel(staat.ontwerp, b.id)}>{t("vrij.verwijder")}</button>
   {:else}

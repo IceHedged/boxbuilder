@@ -314,11 +314,11 @@ export const STEUN: ModuleSoort<Ontwerp> = {
   bereken: steunUitvoer,
   voorbeelden: [voorbeeld("naaidoos"), voorbeeld("schrijfdoos"), metNiveau1(voorbeeld("naaidoos"), 90)],
   begrippen: { [MAAT_NIVEAU]: { begrip: "hoogte", plaats: "binnen" } },
-  teksten: ["beeld.steunLijm", "beeld.steunenLijm", "beeld.steunPlaats", "beeld.steunenPlaats", "beeld.steunAan", "beeld.steunAanMeer", "beeld.steunFlappen",
+  teksten: ["beeld.steunLijm", "beeld.steunenLijm", "beeld.steunLijmFlappen", "beeld.steunenLijmFlappen", "beeld.steunPlaats", "beeld.steunenPlaats", "beeld.steunAan", "beeld.steunAanMeer",
     // DK4, K5 (bouwplan 0.8.6, stap L): steunen op een tussenbodem
-    "beeld.steunPlaatsTb", "beeld.steunenPlaatsTb", "beeld.steunAanTb", "beeld.steunAanMeerTb", "huitleg.steunenBekleden",
+    "beeld.steunPlaatsTb", "beeld.steunenPlaatsTb", "beeld.steunAanTb", "beeld.steunAanMeerTb", "huitleg.steunenBekleden", "huitleg.steunenBekledenLade",
     // DR2, DR5 (bouwplan 0.8.6): de richel
-    "beeld.richelFlappen", "huitleg.richelsBekleden", "beeld.malPlaats", "beeld.richelOpMal", "beeld.richelsOpMal", "beeld.malWeg"],
+    "huitleg.richelsBekleden", "beeld.malPlaats", "beeld.richelOpMal", "beeld.richelsOpMal", "beeld.malWeg"],
   meldingen: [
     { code: "kader-niveaus", remedie: "weiger.niveaus.remedie" },
     { code: "kader-niveauhoogte", remedie: "weiger.niveauhoogte.remedie" },
@@ -358,7 +358,7 @@ export const DEK: ModuleSoort<Ontwerp> = {
   bereken: dekUitvoer,
   voorbeelden: [voorbeeld("sieradendoos"), metDek(voorbeeld("naaidoos"), "0.1", { soort: "vast" })],
   begrippen: {},
-  teksten: ["beeld.dekLijm", "beeld.dekLijmRichels", "beeld.dekLijmSchotten", "samen.dekPlaatsen.uitlegTussen"],
+  teksten: ["beeld.dekLijm", "beeld.dekLijmRichels", "beeld.dekLijmSchotten", "beeld.dekLijmSchot", "samen.dekPlaatsen.uitlegTussen"],
   meldingen: [],
   tests: ["tests/h27-dek.test.ts", "tests/h27-bediening-g.test.ts"],
 };

@@ -2,16 +2,21 @@
 // Alle maten vanaf de linker- en bovenrand van het vel (H5). Tekst minimaal: maten, namen van delen,
 // één regel per detail (H6). Alle maten blijven leesbaar: labels overlappen niet; staat een label niet
 // direct naast zijn lijn, dan wijst een verwijslijn naar de juiste lijn.
+import { breedtePt } from "../../gedeeld/lettertype/maten";
 import { VOETJE_CODE } from "../kern/modulair/sier";
 import { plaatLabels } from "../kern/kartonindeling";
 import type { Aftekening, AftekenDeel, GedeeldeSnee, Inzet, Segment } from "../kern/aftekenen";
 import { binnenPunt } from "../kern/polygoon";
-import { INZET_VERGROTING, MAAT_GRENS } from "../kern/aftekenen";
+import { INZET_VERGROTING, MAAT_GRENS, opVel } from "../kern/aftekenen";
+import { knipVanHoek } from "../kern/bekleding/schuin";
 import type { Lijn, Punt } from "../kern/uitslag";
-import { dichtstePunt, lijnRaaktKader, nieuwePlaatser, overlappen, plaatsBijLijn, spreid, tekstKader, type GeplaatstLabel, type Kader } from "./labels";
+import { dichtstePunt, letterKader, lijnRaaktKader, nieuwePlaatser, overlappen, plaatsBijLijn, spreid, tekstKader, type GeplaatstLabel, type Kader } from "./labels";
 import { STIJL } from "./uitslag";
+import { knipNaPlakken } from "../kern/bekleding/vormen";
 import { BOOG_VV2, omtrekVan, type UitsnedeVorm, type Vorm } from "../kern/bouwstenen/vorm";
 import { getoondeGatMaat } from "../kern/bouwstenen/opening";
+import { DETAIL_LETTER, detailvakken, matenIn, opmaakDetailvak, vakIndeling, type Detailvak } from "./detailvak";
+import { afbreekBreedte, inVeelhoek, linialenVrij, velGaten, vouwlijnenVrij, plaatsNamen, plaatsOpeningen, plaatsSnijmaten, type Openingen, type OpeningLabel, type VrijVel, bogenVan, plaatsStralen } from "./vrijvel";
 
 export interface AftekenTeksten {
   titel: string;
@@ -64,9 +69,38 @@ export interface AftekenTeksten {
    * looprichting x of y krijgt een pijl met het teken ≋ (`Opmaak.pijlen`).
    */
   looprichting?: boolean;
+  /**
+   * V704 … V707 (bouwplan 0.9, versie 0.9.7, stap C1; O-096-86, O-096-96 g en n, O-094-17, PH-095-13, O-092-9,
+   * O-093-16 b, PH-5; alleen de kaarten met `herzien`): namen en maten liggen vrij (`vrijvel.ts`): een naam in zijn deel en
+   * niet op een lijn, de maten van een opening vóór de namen en de snijmaten, elke lengte één keer, de getallen van de
+   * linialen verder uit elkaar. Vervangt `naamBuiten` en `naamVrij`.
+   */
+  vrijVel?: boolean;
+  /** G-27 (0.9.7, stap G; V937): "straal 25" bij een boog in een kartondeel (de kap van D7); de boog heeft dan geen detailvak. */
+  straal?: (r: string) => string;
+  /** V708 (O-096-84): een lang vel (linnen op de rol) breekt af na het laatste deel, als het dan groter getekend wordt. */
+  breekAf?: boolean;
+  /**
+   * V732 (PH-095-8, BK2): de regel in een detailvak met de hoeken van een plaat met een omslag: het beeld knipt ze pas na
+   * het plakken ("knip na het plakken").
+   */
+  knipNaPlakken?: string;
   /** LP2 (stap H): de naam van de pijl in de legenda bovenaan, alleen op een vel met een pijl ("looprichting"). */
   looprichtingNaam?: string;
+  /**
+   * V904 (W17; PH-092-11; vraag 9, i … k): de namen van drie tekens in de legenda boven het vel, elk alleen op een vel
+   * waar het teken staat: het bruine kader van een detail, de twee schuine streepjes en de dunne blauwe maatlijn.
+   */
+  tekens?: VelTekens;
 }
+
+/** V904: de regels i, j en k van de legenda boven het vel. */
+export type VelTekens = Record<"detail" | "ingekort" | "maatlijn", string>;
+export const velTekens = (t: (sleutel: "afteken.teken.detail" | "afteken.teken.ingekort" | "afteken.teken.maatlijn") => string): VelTekens => ({
+  detail: t("afteken.teken.detail"),
+  ingekort: t("afteken.teken.ingekort"),
+  maatlijn: t("afteken.teken.maatlijn"),
+});
 
 /** HT6 d (V249): de lucht tussen een maat en de velrand en tussen twee maten (mm op het papier). */
 export const MAAT_LUCHT = 2;
@@ -79,11 +113,18 @@ const KOLOM = { x: 208, y: 30, b: 80 }; // rechterkolom: controleblok en details
 const LETTER = 2.3;
 const MAAT = 2.2; // lettergrootte maatlabels
 const TUSSEN = 0.5; // minimale ruimte tussen liniaallabels
+/** V707 (O-096-96 n): de ruimte tussen twee getallen van een liniaal, als er plaats is (mm). */
+export const TUSSEN_RUIM = 1.5;
 
 const n3 = (n: number) => String(Math.round(n * 1000) / 1000 + 0);
 
 function escape(tekst: string): string {
   return tekst.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+}
+
+/** V727: de lettergrootte waarbij een vette titel in de breedte past (met de echte breedte van Libron), ten hoogste `grootte`. */
+export function pasGrootte(titel: string, grootte: number, breedte: number): number {
+  return Math.min(grootte, Math.floor((breedte / breedtePt(titel, "Libron-Bold", 1)) * 100) / 100);
 }
 
 function tekst(x: number, y: number, inhoud: string, extra = ""): string {
@@ -113,6 +154,10 @@ export interface Opmaak {
   namen: { label: string; midden: Punt; kader: Kader; leider?: { van: Punt; naar: Punt }; staand?: true; /** V607: een kleinere letter (mm), in het deel zelf. */ letter?: number }[];
   /** LP2 (V306): de pijlen van de looprichting (paginacoördinaten); leeg zonder `looprichting`. */
   pijlen: Looppijl[];
+  /** V706 (alleen met `vrijVel`): de maten van de openingen en de inkepingen (OP5, MG9). */
+  openingen?: OpeningLabel[];
+  /** V708: de getekende breedte (mm) van een vel dat na het laatste deel is afgebroken. */
+  afgebroken?: number;
 }
 
 /** LP2, V306: een pijl van de looprichting: 12 mm, een punt aan beide einden, ≋ van 3 mm in het midden. */
@@ -130,17 +175,6 @@ export interface Looppijl {
 export const PIJL_LENGTE = 12;
 export const PIJL_TEKEN = 3;
 export const PIJL_KLEIN = 20;
-
-/** Ligt een punt in een veelhoek (even-oneven)? */
-function inVeelhoek(p: Punt, veelhoek: Punt[]): boolean {
-  let binnen = false;
-  for (let i = 0, j = veelhoek.length - 1; i < veelhoek.length; j = i++) {
-    const a = veelhoek[i]!;
-    const b = veelhoek[j]!;
-    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) binnen = !binnen;
-  }
-  return binnen;
-}
 
 /** Tekenvlak van het vel; schuift op als de linialen meer kolommen of rijen nodig hebben. */
 /** SM17: de gedeelde schuine sneden van een vel. */
@@ -185,9 +219,18 @@ function liniaalPast(aantal: number, optie: { n: number; f: number }, beschikbaa
 /** SI2 (V607): de naam van een laagje van een voetje op het kartonvel ("VJ3"). */
 const VOETJE = new RegExp(`^${VOETJE_CODE}\\d*$`);
 
+/** V707: de ruimte tussen de getallen van een liniaal: 1,5 mm, of minder als er dan niet genoeg plaats is. */
+function liniaalTussen(aantal: number, optie: { n: number; f: number }, beschikbaar: number): number {
+  const perKolom = Math.ceil(aantal / optie.n);
+  if (perKolom < 2) return TUSSEN;
+  return Math.max(TUSSEN, Math.min(TUSSEN_RUIM, (beschikbaar - perKolom * optie.f * 1.05) / (perKolom - 1)));
+}
+
 /** Rekent de plaats van alle maatlabels uit (paginacoördinaten). Zuiver, voor tekenen en tests. */
-export function opmaakAftekening(a: Aftekening, t: Pick<AftekenTeksten, "getal" | "recht" | "schuin" | "naamBuiten" | "naamVrij" | "ht6" | "looprichting">): Opmaak {
+export function opmaakAftekening(a1: Aftekening, t: Pick<AftekenTeksten, "getal" | "recht" | "schuin" | "naamBuiten" | "naamVrij" | "ht6" | "looprichting" | "vrijVel" | "breekAf" | "straal">, openingen: Openingen = { gaten: [], inkepingen: [] }): Opmaak {
   const g = t.getal;
+  // V729: de linialen noemen ook de maat van een los vel en de plaats van een gat
+  const a = t.vrijVel ? linialenVrij(a1) : a1;
   // HT6 a: de voet en de schaal staan onder het vel en onder de liniaal
   const voet = t.ht6 ? VOET_H : 0;
   const tekstX = a.xLiniaal.map((x) => g(x));
@@ -199,11 +242,14 @@ export function opmaakAftekening(a: Aftekening, t: Pick<AftekenTeksten, "getal" 
   let iy = 0;
   let vlak = maakVlak(1, 0, 1, 0);
   let s = 1;
+  let afgebroken: number | null = null;
   for (let poging = 0; poging < 12; poging++) {
     const ox = LINIAAL_OPTIES[ix]!;
     const oy = LINIAAL_OPTIES[iy]!;
     vlak = maakVlak(oy.n, langste(tekstY, oy.f) + 2.5, ox.n, langste(tekstX, ox.f) + 2.5, voet);
-    s = Math.min(vlak.b / a.vel.breedte, vlak.h / a.vel.hoogte);
+    // V708 (O-096-84): een lang vel tot voorbij het laatste deel
+    afgebroken = t.breekAf ? afbreekBreedte(a, vlak) : null;
+    s = afgebroken !== null ? Math.min(1, vlak.b / afgebroken, vlak.h / a.vel.hoogte) : Math.min(vlak.b / a.vel.breedte, vlak.h / a.vel.hoogte);
     const xPast = liniaalPast(tekstX.length, ox, X_LINIAAL_MAX - (vlak.x - 2));
     const yPast = liniaalPast(tekstY.length, oy, Y_LINIAAL_MAX - voet - (vlak.y - 2));
     if (xPast && yPast) break;
@@ -215,9 +261,11 @@ export function opmaakAftekening(a: Aftekening, t: Pick<AftekenTeksten, "getal" 
   const oy = LINIAAL_OPTIES[iy]!;
   const P = (p: Punt): Punt => ({ x: vlak.x + p.x * s, y: vlak.y + p.y * s });
   const labels: Maatlabel[] = [];
-  const velB = a.vel.breedte * s;
+  const velB = (afgebroken ?? a.vel.breedte) * s;
   const velH = a.vel.hoogte * s;
 
+  const tussenX = t.vrijVel ? liniaalTussen(tekstX.length, ox, X_LINIAAL_MAX - (vlak.x - 2)) : TUSSEN;
+  const tussenY = t.vrijVel ? liniaalTussen(tekstY.length, oy, Y_LINIAAL_MAX - voet - (vlak.y - 2)) : TUSSEN;
   // --- linialen: spreiden zonder overlap, met verwijslijn naar de maatstreep ---
   // H6: liniaal boven (x); staande labels (A13: labels draaien). Buren om en om in een andere rij.
   {
@@ -225,9 +273,11 @@ export function opmaakAftekening(a: Aftekening, t: Pick<AftekenTeksten, "getal" 
     const midden = a.xLiniaal.map((x) => P({ x, y: 0 }).x);
     for (let rij = 0; rij < ox.n; rij++) {
       const leden = midden.map((_, i) => i).filter((i) => i % ox.n === rij);
-      const plek = spreid(leden.map((i) => midden[i]!), leden.map(() => ox.f * 1.05), TUSSEN, vlak.x - 2, X_LINIAAL_MAX);
+      const plek = spreid(leden.map((i) => midden[i]!), leden.map(() => ox.f * 1.05), tussenX, vlak.x - 2, X_LINIAAL_MAX);
       leden.forEach((i, j) => {
-        const k = tekstKader(plek[j]!, 0, tekstX[i]!, ox.f, false, true);
+        // V730 (PH-092-7): een getal van één cijfer staat rechtop: een liggende 8 leest als "∞"
+        const staand = !(t.vrijVel && tekstX[i]!.length === 1);
+        const k = tekstKader(plek[j]!, 0, tekstX[i]!, ox.f, false, staand);
         const onder = vlak.y - 7 - rij * rijH;
         const kader = { ...k, y: onder - k.h };
         const anker = { x: midden[i]!, y: vlak.y - 2 };
@@ -237,7 +287,7 @@ export function opmaakAftekening(a: Aftekening, t: Pick<AftekenTeksten, "getal" 
           kader,
           anker,
           leider: { van: anker, naar: { x: plek[j]!, y: onder + 0.5 } },
-          staand: true,
+          staand,
           vet: false,
           grootte: ox.f,
           kleur: "#111",
@@ -252,7 +302,7 @@ export function opmaakAftekening(a: Aftekening, t: Pick<AftekenTeksten, "getal" 
     const midden = a.yLiniaal.map((y) => P({ x: 0, y }).y);
     for (let kolom = 0; kolom < oy.n; kolom++) {
       const leden = midden.map((_, i) => i).filter((i) => i % oy.n === kolom);
-      const plek = spreid(leden.map((i) => midden[i]!), leden.map(() => oy.f * 1.05), TUSSEN, vlak.y - 2, Y_LINIAAL_MAX - voet);
+      const plek = spreid(leden.map((i) => midden[i]!), leden.map(() => oy.f * 1.05), tussenY, vlak.y - 2, Y_LINIAAL_MAX - voet);
       leden.forEach((i, j) => {
         const k = tekstKader(0, plek[j]!, tekstY[i]!, oy.f);
         const rechts = vlak.x - 7 - kolom * kolomB;
@@ -277,8 +327,8 @@ export function opmaakAftekening(a: Aftekening, t: Pick<AftekenTeksten, "getal" 
   // --- maten bij de snijlijnen: vrije plek naast de lijn, anders met verwijslijn ---
   const snijlijnen: [Punt, Punt][] = a.delen.flatMap((d) => d.segmenten.map((sg) => [P(sg.van), P(sg.naar)] as [Punt, Punt]));
   // binnen het vel en een strook rechts en onder; links en boven liggen de linialen
-  const pl = nieuwePlaatser({ x: vlak.x, y: vlak.y, b: velB + (t.ht6 ? 7 : 4), h: velH + (t.ht6 ? 6 : 4) }, snijlijnen);
-  if (t.ht6) {
+  const pl = nieuwePlaatser({ x: vlak.x, y: vlak.y, b: velB + (t.ht6 || t.vrijVel ? 7 : 4), h: velH + (t.ht6 || t.vrijVel ? 6 : 4) }, snijlijnen);
+  if (t.ht6 || t.vrijVel) {
     // HT6 d (V249): een maat ligt ten minste 2 mm van de velrand en van een andere maat
     const h = [{ x: vlak.x, y: vlak.y }, { x: vlak.x + velB, y: vlak.y }, { x: vlak.x + velB, y: vlak.y + velH }, { x: vlak.x, y: vlak.y + velH }];
     pl.randen = h.map((q, i) => [q, h[(i + 1) % 4]!]);
@@ -286,6 +336,32 @@ export function opmaakAftekening(a: Aftekening, t: Pick<AftekenTeksten, "getal" 
     pl.margeBezet = MAAT_LUCHT;
   }
   for (const l of labels) if (l.leider) pl.leiders.push([l.leider.van, l.leider.naar]);
+  if (t.vrijVel) {
+    pl.kaderVan = letterKader;
+    const vel = { x: vlak.x, y: vlak.y, b: velB, h: velH };
+    const buiten = { ...vel, b: Math.max(pl.grens.b, Math.min(velB + 22, KOLOM.x - 4 - vlak.x)), h: pl.grens.h };
+    const v: VrijVel = { a, P, pl, vel, buiten, getal: g, openingen };
+    // V706: eerst de maten van de openingen (hun lijnen liggen vast)
+    const maten = plaatsOpeningen(v);
+    // V704: dan de namen; de laagjes van de voetjes houden hun plaats (V607)
+    const klein: Opmaak["namen"] = a.delen.flatMap((d) => voetjeNaam(d, P, s) ?? []);
+    pl.hindernissen = klein.map((n) => n.kader);
+    const los = plaatsNamen(v, new Set(klein.map((n) => n.label)));
+    const namen = a.delen.map((d) => [...klein, ...los].find((n) => n.label === d.label)!);
+    // LP2: dan de pijlen, vrij van de maten en de lijnen van de openingen
+    // (V729: ook niet in een gat van een vel papier)
+    const bezet = [...maten.map((m) => ({ label: "", midden: m.anker, kader: m.kader })), ...velGaten(a).map((x) => ({ label: "", midden: P(x), kader: { ...P(x), b: x.b * s, h: x.h * s } }))];
+    const pijlen = t.looprichting ? plaatsPijlen(a, P, s, vel, [...namen, ...bezet], pl.lijnen) : [];
+    pl.hindernissen!.push(...pijlen.map((p) => p.kader));
+    // V705: dan de lengten van de snijlijnen, elk één keer
+    const schuin = schuineSneden(a);
+    // G-27 (V937): eerst de straal van een boog, dan de lengten
+    const bogen = t.straal ? bogenVan(a, openingen.gaten) : [];
+    if (t.straal) for (const l of plaatsStralen(v, bogen, t.straal)) labels.push({ ...l, soort: "segment", vet: true, grootte: MAAT, kleur: STIJL.snij.kleur });
+    for (const l of plaatsSnijmaten(v, (sg) => sg.schuin && opSchuineSnee(sg.van, sg.naar, schuin), bogen))
+      labels.push({ ...l, soort: "segment", vet: true, grootte: MAAT, kleur: STIJL.snij.kleur });
+    return { schaal: s, vlak, labels, vast: namen.map((n) => n.kader), namen, pijlen, openingen: maten, ...(afgebroken !== null ? { afgebroken } : {}) };
+  }
   const vast: Kader[] = [];
   const namen: Opmaak["namen"] = [];
   const smal: AftekenDeel[] = [];
@@ -294,17 +370,11 @@ export function opmaakAftekening(a: Aftekening, t: Pick<AftekenTeksten, "getal" 
     const m = P(labelPunt(d));
     const k = tekstKader(m.x, m.y, d.label, 4, true);
     // B5: past de naam niet in het deel (met 0,5 mm rand), dan komt hij ernaast
-    if ((t.naamBuiten || t.naamVrij) && VOETJE.test(d.label)) {
-      // H27.31, SI2, V607 (0.9.6, stap E): de laagjes van de voetjes (10 × 10, naast elkaar): twaalf namen ernaast vielen over
-      // elkaar, met kruisende lijntjes. De naam staat klein in het laagje zelf
-      const mid = P({ x: d.x + d.breedte / 2, y: d.y + d.hoogte / 2 });
-      const f = Math.min(1, (0.8 * d.breedte * s) / k.b, (0.8 * d.hoogte * s) / k.h);
-      if (f * 4 >= 1.2) {
-        const klein = { x: mid.x - (k.b * f) / 2, y: mid.y - (k.h * f) / 2, b: k.b * f, h: k.h * f };
-        vast.push(klein);
-        namen.push({ label: d.label, midden: mid, kader: klein, letter: 4 * f });
-        continue;
-      }
+    const klein = t.naamBuiten || t.naamVrij ? voetjeNaam(d, P, s) : null;
+    if (klein) {
+      vast.push(klein.kader);
+      namen.push(klein);
+      continue;
     }
     if (t.naamBuiten && (k.b > d.breedte * s - 1 || k.h > d.hoogte * s - 1)) {
       smal.push(d);
@@ -398,6 +468,19 @@ export function opmaakAftekening(a: Aftekening, t: Pick<AftekenTeksten, "getal" 
   }
 
   return { schaal: s, vlak, labels, vast, namen, pijlen };
+}
+
+/**
+ * H27.31, SI2, V607 (0.9.6, stap E): de laagjes van de voetjes (10 × 10, naast elkaar): twaalf namen ernaast vielen over
+ * elkaar, met kruisende lijntjes. De naam staat klein in het laagje zelf. Null: geen voetje, of te klein.
+ */
+function voetjeNaam(d: AftekenDeel, P: (p: Punt) => Punt, s: number): Opmaak["namen"][number] | null {
+  if (!VOETJE.test(d.label)) return null;
+  const mid = P({ x: d.x + d.breedte / 2, y: d.y + d.hoogte / 2 });
+  const k = tekstKader(mid.x, mid.y, d.label, 4, true);
+  const f = Math.min(1, (0.8 * d.breedte * s) / k.b, (0.8 * d.hoogte * s) / k.h);
+  if (f * 4 < 1.2) return null;
+  return { label: d.label, midden: mid, kader: { x: mid.x - (k.b * f) / 2, y: mid.y - (k.h * f) / 2, b: k.b * f, h: k.h * f }, letter: 4 * f };
 }
 
 /**
@@ -554,7 +637,7 @@ const INKEPING_KLEUR = "#1d4e89";
 export interface GatOpVel {
   /** Het label van de plaat op het vel. */
   label: string;
-  soort: "gat" | "uitsparing";
+  soort: "gat" | "uitsparing" | "knip";
   /** OP5: de twee plaatsmaten: vanaf de linkerrand en vanaf de onderrand van de plaat. */
   vanLinks: number;
   vanOnder: number;
@@ -586,6 +669,8 @@ interface PlaatMetGaten {
   /** H27.27, VV5: een vrij gat heeft ook zijn omtrek (VV2, in de assen van de plaat). */
   gaten?: { x: number; y: number; l: number; b: number; omtrek?: [number, number][]; vorm?: Vorm }[];
   uitsparingen?: { x: number; y: number; l: number; b: number }[];
+  /** V994 (H18.4, M6): de halve inkepingen per exemplaar. */
+  sleuven?: Record<string, { x: number; y: number; l: number; b: number; omtrek?: [number, number][]; vorm?: Vorm }[]>;
 }
 
 /** V436: de vorm van een vrij gat, als het geen rechthoek is (een uitsparing heeft geen vorm). */
@@ -603,7 +688,7 @@ export function gatenOpVel(a: Aftekening, stuklijst: { karton: PlaatMetGaten[]; 
   const uit: GatOpVel[] = [];
   for (const p of [...stuklijst.karton, ...(stuklijst.vrij ?? [])]) {
     const lijst = [...(p.gaten ?? []).map((g) => ({ g, soort: "gat" as const })), ...(p.uitsparingen ?? []).map((g) => ({ g, soort: "uitsparing" as const }))];
-    if (!lijst.length) continue;
+    if (!lijst.length && !p.sleuven) continue;
     const labels = plaatLabels(p, stukLetter);
     const L = p.lengte;
     const B = p.breedte;
@@ -612,7 +697,8 @@ export function gatenOpVel(a: Aftekening, stuklijst: { karton: PlaatMetGaten[]; 
     for (const d of a.delen.filter((x) => labels.includes(x.label))) {
       const T = (u: number, v: number): Punt =>
         d.draai === 90 ? { x: d.x + B - v, y: d.y + u } : d.draai === 180 ? { x: d.x + L - u, y: d.y + B - v } : d.draai === 270 ? { x: d.x + v, y: d.y + L - u } : { x: d.x + u, y: d.y + v };
-      for (const { g, soort } of lijst) {
+      // V994: de sleuf van dit exemplaar is een snijlijn, zoals een gat
+      for (const { g, soort } of [...lijst, ...(p.sleuven?.[d.label] ?? []).map((g) => ({ g, soort: "gat" as const }))]) {
         const vm = V(g.y + g.b / 2);
         const um = g.x + g.l / 2;
         uit.push({
@@ -636,6 +722,28 @@ export function gatenOpVel(a: Aftekening, stuklijst: { karton: PlaatMetGaten[]; 
     }
   }
   return uit;
+}
+
+/**
+ * V993 (0.9.7, stap H; H18.4, OP5): de knippen in de omslag van een vel (de Molenwiek: bij elke overgang van HW naar een opening), met de
+ * maat van de hoek aan de kant van HW (het langste stuk van de vouwlijn) tot de knip, op een maatlijn in de omslag.
+ */
+export function knippenOpVel(a: Aftekening): GatOpVel[] {
+  return a.delen.flatMap((d) => {
+    const u = d.deel.uitslag!;
+    const T = (p: Punt) => opVel(p, u, d.x, d.y, d.draai);
+    return (u.overgangen ?? []).flatMap((o): GatOpVel[] => {
+      const snede = (u.sneden ?? []).find((s) => Math.hypot(s.naar.x - o.van.x, s.naar.y - o.van.y) < 1e-3);
+      const plek = knipVanHoek(u, o);
+      if (!snede || !plek) return [];
+      const { hoek, maat } = plek;
+      // halverwege de omslag
+      const [dx, dy] = [(snede.van.x - o.naar.x) / 2, (snede.van.y - o.naar.y) / 2];
+      const van = T({ x: hoek.x + dx, y: hoek.y + dy });
+      const naar = T({ x: o.naar.x + dx, y: o.naar.y + dy });
+      return [{ label: d.label, soort: "knip", vanLinks: maat, vanOnder: 0, l: 0, b: 0, omtrek: [T(snede.van), T(snede.naar)], maatLinks: { van, naar }, maatOnder: { van: naar, naar }, midden: naar }];
+    });
+  });
 }
 
 /**
@@ -698,8 +806,12 @@ export function tekenAftekening(a0: Aftekening, t: AftekenTeksten, papierKleur: 
       const ys = g.omtrek.map((q) => q.y);
       return p.x >= Math.min(...xs) - 1e-6 && p.x <= Math.max(...xs) + 1e-6 && p.y >= Math.min(...ys) - 1e-6 && p.y <= Math.max(...ys) + 1e-6;
     });
-  const a = uitsparingen.length ? { ...a0, inzetten: a0.inzetten.filter((z) => !z.punten.every(inUitsparing)) } : a0;
-  const opmaak = opmaakAftekening(a, t);
+  // G-27 (V937): een boog met haar straal op het vel ook niet: het detail was niet groter dan het vel en had geen maat
+  const bogen = t.vrijVel && t.straal ? bogenVan(a0, gaten) : [];
+  const opBoog = (z: Punt[]) => z.length > 2 && bogen.some((b) => z.filter((p) => b.punten.some((q) => Math.hypot(p.x - q.x, p.y - q.y) < 1e-6)).length >= z.length - 2);
+  const a2 = uitsparingen.length || bogen.length ? { ...a0, inzetten: a0.inzetten.filter((z) => !z.punten.every(inUitsparing) && !opBoog(z.punten)) } : a0;
+  const a = t.vrijVel ? linialenVrij(a2) : a2;
+  const opmaak = opmaakAftekening(a, t, { gaten, inkepingen });
   const s = opmaak.schaal;
   const VLAK = opmaak.vlak;
   const P = (p: Punt): Punt => ({ x: VLAK.x + p.x * s, y: VLAK.y + p.y * s });
@@ -713,12 +825,16 @@ export function tekenAftekening(a0: Aftekening, t: AftekenTeksten, papierKleur: 
     `<svg xmlns="http://www.w3.org/2000/svg" width="${PAGINA.b}mm" height="${PAGINA.h}mm" viewBox="0 0 ${PAGINA.b} ${PAGINA.h}">`,
     `<title>${escape(t.titel)}</title>`,
     `<rect width="${PAGINA.b}" height="${PAGINA.h}" fill="white"/>`,
-    tekst(10, 12, t.titel, 'font-size="4" font-weight="bold"'),
+    // PH-095-21 (0.9.7, stap C1; V727): een titel die niet tussen de kantlijnen past, staat kleiner (zelden; anders 4)
+    tekst(10, 12, t.titel, `font-size="${n3(pasGrootte(t.titel, 4, PAGINA.b - 20))}" font-weight="bold"`),
   );
 
   // H6: legenda bovenaan (lijnsoorten en papiersoort).
   let lx = 10;
-  for (const [naam, soort] of t.legenda) {
+  // O-096-78 (0.9.7, stap C1; V740): de legenda van een vel (`vrijVel`, de kaarten met `herzien`) noemt alleen de lijnen die op dit vel staan
+  // (een vouwlijn die helemaal onder "na drogen snijden" ligt, is niet getekend: V730)
+  const staatErop = { snij: true, papier: true, vouw: a.delen.some((d) => vouwlijnenVrij(d).length), naDrogen: a.delen.some((d) => d.naDrogenSnijden.length) };
+  for (const [naam, soort] of t.legenda.filter(([, x]) => !t.vrijVel || staatErop[x])) {
     const y = 19;
     if (soort === "snij") uit.push(`<line x1="${lx}" y1="${y}" x2="${lx + 8}" y2="${y}" stroke="${STIJL.snij.kleur}" stroke-width="0.5"/>`);
     if (soort === "vouw") uit.push(`<line x1="${lx}" y1="${y}" x2="${lx + 8}" y2="${y}" stroke="${STIJL.vouw.kleur}" stroke-width="0.25" stroke-dasharray="${STIJL.vouw.streep}"/>`);
@@ -731,7 +847,10 @@ export function tekenAftekening(a0: Aftekening, t: AftekenTeksten, papierKleur: 
   if (opmaak.pijlen.length && t.looprichtingNaam) {
     uit.push(pijlSvg({ label: "", midden: { x: lx + PIJL_LENGTE / 2, y: 19 }, liggend: true, kader: { x: lx, y: 19 - PIJL_TEKEN / 2, b: PIJL_LENGTE, h: PIJL_TEKEN }, naast: false }).replace(' data-deel=""', ' data-legenda="looprichting"'));
     uit.push(tekst(lx + PIJL_LENGTE + 2, 19.8, t.looprichtingNaam));
+    lx += PIJL_LENGTE + 6 + breedtePt(t.looprichtingNaam, "Libron", LETTER);
   }
+  // V904: de tekens van het vel zijn pas bekend als het vel getekend is; hun regels komen dan op deze plaats
+  const legendaPlek = uit.length;
 
   // H6, R7: geen afvalvlak en geen rasterlijnen over het vel; delen in een lichte kleur van het papier.
   for (const d of a.delen) {
@@ -739,7 +858,8 @@ export function tekenAftekening(a0: Aftekening, t: AftekenTeksten, papierKleur: 
     uit.push(`<path d="${pad(d.contour)}" fill="${papierKleur}" fill-opacity="0.35"/>`);
   }
   for (const d of a.delen) {
-    for (const l of d.vouwlijnen) uit.push(`<path d="${lijnPad(l)}" fill="none" stroke="${STIJL.vouw.kleur}" stroke-width="0.25" stroke-dasharray="${STIJL.vouw.streep}"/>`);
+    // V730 (PH-092-12): waar de lijn "na drogen snijden" op een vouwlijn ligt, staat alleen die lijn
+    for (const l of t.vrijVel ? vouwlijnenVrij(d) : d.vouwlijnen) uit.push(`<path d="${lijnPad(l)}" fill="none" stroke="${STIJL.vouw.kleur}" stroke-width="0.25" stroke-dasharray="${STIJL.vouw.streep}"/>`);
     for (const l of d.naDrogenSnijden) uit.push(`<path d="${lijnPad(l)}" fill="none" stroke="${STIJL.naDrogen.kleur}" stroke-width="0.35" stroke-dasharray="${STIJL.naDrogen.streep}"/>`);
     // SM17: een gedeelde schuine snee niet per deel (twee lijnen over elkaar), maar één keer, hieronder
     const metSchuin = d.segmenten.some((sg) => sg.schuin && opSchuineSnee(sg.van, sg.naar, schuineSneden(a)));
@@ -761,7 +881,12 @@ export function tekenAftekening(a0: Aftekening, t: AftekenTeksten, papierKleur: 
   }
 
   // H6: velranden dik, met "vanaf linkerrand" en "vanaf bovenrand".
-  uit.push(`<rect x="${VLAK.x}" y="${VLAK.y}" width="${n3(a.vel.breedte * s)}" height="${n3(a.vel.hoogte * s)}" fill="none" stroke="#111" stroke-width="0.9"/>`);
+  if (opmaak.afgebroken !== undefined) {
+    // V708 (O-096-84): het vel loopt door; de velrand breekt af met de onderbreking van een inzet (R5)
+    const [x1, y1] = [VLAK.x + opmaak.afgebroken * s, VLAK.y + a.vel.hoogte * s];
+    uit.push(`<path d="M${n3(x1)} ${n3(VLAK.y)} L${n3(VLAK.x)} ${n3(VLAK.y)} L${n3(VLAK.x)} ${n3(y1)} L${n3(x1)} ${n3(y1)}" fill="none" stroke="#111" stroke-width="0.9" data-velrand="afgebroken"/>`);
+    for (const y of [VLAK.y, y1]) uit.push(onderbreking({ x: x1 - 3, y }, { x: x1 + 1, y }));
+  } else uit.push(`<rect x="${VLAK.x}" y="${VLAK.y}" width="${n3(a.vel.breedte * s)}" height="${n3(a.vel.hoogte * s)}" fill="none" stroke="#111" stroke-width="0.9"/>`);
   // HT6 d (V249, V264): een snijlijn op de velrand is een lijn van 0,5 mm in de kleur van de snijlijn, boven op de velrand
   if (t.ht6) for (const d of a.delen) for (const sg of d.segmenten) if (sg.opRand) uit.push(`<path d="${lijnPad(sg)}" fill="none" stroke="${STIJL.snij.kleur}" stroke-width="0.5" stroke-linecap="butt" data-snijlijn="velrand"/>`);
   uit.push(tekst(VLAK.x, 25, `${t.vanafLinks} →`, 'font-weight="bold"'));
@@ -784,7 +909,8 @@ export function tekenAftekening(a0: Aftekening, t: AftekenTeksten, papierKleur: 
   // gat (met een vorm, ook een rechthoek; G22).
   const opVel = (q: Punt) => ({ x: (q.x - VLAK.x) / s, y: (q.y - VLAK.y) / s });
   const naamPlek = (n: (typeof opmaak.namen)[number]): Punt => {
-    if (n.leider || n.staand) return n.midden;
+    // V704: met `vrijVel` ligt de naam al vrij van elk gat
+    if (n.leider || n.staand || t.vrijVel) return n.midden;
     const q = opVel(n.midden);
     const k = gaten.find((x) => x.vrij && x.label === n.label && q.x >= Math.min(...x.omtrek.map((p) => p.x)) && q.x <= Math.max(...x.omtrek.map((p) => p.x)) && q.y >= Math.min(...x.omtrek.map((p) => p.y)) && q.y <= Math.max(...x.omtrek.map((p) => p.y)));
     const d = k && a.delen.find((x) => x.label === n.label);
@@ -825,6 +951,7 @@ export function tekenAftekening(a0: Aftekening, t: AftekenTeksten, papierKleur: 
       const maat = (l: { van: Punt; naar: Punt }, waarde: number, soort: "midden" | "rand") => {
         if (waarde < 1e-6) return;
         uit.push(lijn(l, 'stroke-width="0.15"'));
+        if (t.vrijVel) return;
         const van = P(l.van);
         const naar = P(l.naar);
         const mx = (van.x + naar.x) / 2;
@@ -848,6 +975,7 @@ export function tekenAftekening(a0: Aftekening, t: AftekenTeksten, papierKleur: 
   for (const k of gaten) {
     if (k.soort === "gat") uit.push(`<path d="${pad(k.omtrek)}" fill="white" stroke="${STIJL.snij.kleur}" stroke-width="0.5" data-gat="omtrek"/>`);
     const label = (x: number, y: number, inhoud: string, soort: string) => {
+      if (t.vrijVel) return;
       const b = tekstKader(0, 0, inhoud, 1.9).b;
       uit.push(`<rect x="${n3(x - b / 2)}" y="${n3(y - 1.1)}" width="${n3(b)}" height="2.2" fill="white" fill-opacity="0.85"/>`);
       uit.push(tekst(x, y, inhoud, `font-size="1.9" fill="${INKEPING_KLEUR}" text-anchor="middle" dominant-baseline="central" data-gat-maat="${soort}"`));
@@ -866,9 +994,17 @@ export function tekenAftekening(a0: Aftekening, t: AftekenTeksten, papierKleur: 
     };
     maat(k.maatLinks, k.vanLinks, toon.x, "links");
     maat(k.maatOnder, k.vanOnder, toon.y, "onder");
+    if (k.soort === "knip") continue;
     const m = P(k.midden);
     // V436: een rond gat met zijn middellijn
     label(m.x, m.y, k.vorm === "cirkel" && Math.abs(k.l - k.b) < 1e-6 ? `Ø ${g(toon.l)}` : `${g(toon.l)} × ${g(toon.b)}`, "maat");
+  }
+
+  // V706: de maten van de openingen en de inkepingen op hun vrije plek
+  for (const l of opmaak.openingen ?? []) {
+    if (l.leider) uit.push(`<line x1="${n3(l.leider.van.x)}" y1="${n3(l.leider.van.y)}" x2="${n3(l.leider.naar.x)}" y2="${n3(l.leider.naar.y)}" stroke="${INKEPING_KLEUR}" stroke-width="0.12"/><circle cx="${n3(l.leider.van.x)}" cy="${n3(l.leider.van.y)}" r="0.35" fill="${INKEPING_KLEUR}"/>`);
+    uit.push(`<rect x="${n3(l.kader.x)}" y="${n3(l.kader.y)}" width="${n3(l.kader.b)}" height="${n3(l.kader.h)}" fill="white" fill-opacity="0.85"/>`);
+    uit.push(tekst(l.kader.x + l.kader.b / 2, l.kader.y + l.kader.h / 2, l.tekst, `font-size="1.9" fill="${INKEPING_KLEUR}" text-anchor="middle" dominant-baseline="central" data-${l.bron}-maat="${l.soort}"`));
   }
 
   // H5, H6: controleblok met totaalmaten (nameten vóór het snijden).
@@ -913,17 +1049,37 @@ export function tekenAftekening(a0: Aftekening, t: AftekenTeksten, papierKleur: 
       s.as === "schuin"
         ? t.gedeeldeSchuin(g(s.van!.x), g(s.van!.y), g(s.naar!.x), g(s.naar!.y), s.delen.join(", "))
         : t.gedeeldeSnee(s.as, g(s.waarde), s.delen.join(", "));
-    uit.push(tekst(KOLOM.x, ky, regel, 'font-weight="bold" fill="#1d4e89"'));
-    ky += 4;
+    for (const [i, r] of (t.vrijVel ? breekRegel(regel, KOLOM.b, LETTER, true) : [regel]).entries()) {
+      uit.push(tekst(KOLOM.x + (i ? 2 : 0), ky, r, 'font-weight="bold" fill="#1d4e89"'));
+      ky += t.vrijVel && i ? 3.2 : 4;
+    }
   }
   // SM20: eerst de rechthoek van het paar uitsnijden, daarna de schuine lijn
   for (const s of a.gedeeldeSneden.filter((x) => x.as === "schuin" && x.delen.length === 2)) {
-    uit.push(tekst(KOLOM.x, ky, t.snijSchuinNa(t.deelnaam(s.delen[0]!), t.deelnaam(s.delen[1]!)), 'fill="#1d4e89"'));
-    ky += 4;
+    const regel = t.snijSchuinNa(t.deelnaam(s.delen[0]!), t.deelnaam(s.delen[1]!));
+    for (const r of t.vrijVel ? breekRegel(regel, KOLOM.b, LETTER) : [regel]) {
+      uit.push(tekst(KOLOM.x, ky, r, 'fill="#1d4e89"'));
+      ky += t.vrijVel ? 3.2 : 4;
+    }
   }
 
   // H6, R5: inzetten, elk type één keer, vanaf een rasterpunt, met "recht" en "a × b schuin".
-  if (a.inzetten.length > 0) {
+  if (t.vrijVel && a.inzetten.length > 0) {
+    // V728 (O-096-88, PH-095-14): de detailvakken uit de echte omtrek, zo groot als de kolom toelaat
+    ky += 3;
+    uit.push(tekst(KOLOM.x, ky, t.details, 'font-weight="bold" font-size="3"'));
+    ky += 3;
+    const vakken = detailvakken(a);
+    // (de brede vakken eerst: dan blijft er geen half lege rij)
+    vakken.sort((p, q) => Number(matenIn(q) > 7) - Number(matenIn(p) > 7));
+    const plaatsen = vakIndeling(vakken.map(matenIn), { x: KOLOM.x, y: ky, b: KOLOM.b, h: PAGINA.h - 11 - ky });
+    vakken.forEach((vak, i) => {
+      const k = plaatsen[i];
+      if (k) uit.push(...tekenDetailvak(vak, a.vel, k, t, papierKleur));
+    });
+    const over = plaatsen.filter((k) => !k).length;
+    if (over) uit.push(tekst(KOLOM.x, PAGINA.h - 7.5, `+ ${over}`, 'fill="#8a4300"'));
+  } else if (a.inzetten.length > 0) {
     ky += 3;
     uit.push(tekst(KOLOM.x, ky, t.details, 'font-weight="bold" font-size="3"'));
     ky += 3;
@@ -955,8 +1111,91 @@ export function tekenAftekening(a0: Aftekening, t: AftekenTeksten, papierKleur: 
     uit.push(tekst(PAGINA.b - 10, PAGINA.h - 5, t.ht6.schaal(g(groot ? Math.round(s * 10) / 10 : n), groot), 'font-size="2.8" font-weight="bold" text-anchor="end" data-schaal="1"'));
   }
 
+  // V904: i (kader van een detail), j (ingekorte lijn) en k (dunne blauwe maatlijn), alleen als het teken op dit vel staat
+  if (t.tekens) uit.splice(legendaPlek, 0, ...legendaTekens(uit.slice(legendaPlek).join("\n"), t.tekens, lx));
+
   uit.push(`</svg>`);
   return uit.filter(Boolean).join("\n") + "\n";
+}
+
+/** V904: het bruine kader van een detail, het witte gat van een onderbreking en de twee dunne blauwe lijnen, zoals getekend. */
+const DETAIL_KADER = 'stroke="#8a4300" stroke-width="0.25"';
+const BREUK_GAT = 'stroke="white" stroke-width="0.8"';
+const MAAT_LIJN = [`stroke="${INKEPING_KLEUR}" stroke-width="0.12"`, `stroke="${INKEPING_KLEUR}" stroke-width="0.15"`];
+
+/**
+ * V904 (W17; vraag 9): de regels i, j en k in de legenda boven het vel, na de lijnsoorten. Welke tekens op het vel staan,
+ * komt uit de tekening zelf. Past een regel niet meer naast de andere, dan gaat hij naar een tweede regel, rechts van
+ * "vanaf linkerrand".
+ */
+function legendaTekens(tekening: string, namen: VelTekens, x0: number): string[] {
+  const uit: string[] = [];
+  const staat = { detail: tekening.includes(DETAIL_KADER), ingekort: tekening.includes(BREUK_GAT), maatlijn: MAAT_LIJN.some((l) => tekening.includes(l)) };
+  let [x, y] = [x0, 19];
+  for (const soort of ["detail", "ingekort", "maatlijn"] as const) {
+    if (!staat[soort]) continue;
+    const b = 10 + breedtePt(namen[soort], "Libron", LETTER);
+    if (y === 19 && x + b > PAGINA.b - 10) [x, y] = [60, 24];
+    const teken =
+      soort === "detail"
+        ? `<rect x="${n3(x)}" y="${y - 2}" width="8" height="4" fill="white" ${DETAIL_KADER}/>`
+        : soort === "ingekort"
+          ? `<line x1="${n3(x)}" y1="${y}" x2="${n3(x + 8)}" y2="${y}" stroke="${STIJL.snij.kleur}" stroke-width="0.5"/>${onderbreking({ x, y }, { x: x + 8, y })}`
+          : `<line x1="${n3(x)}" y1="${y}" x2="${n3(x + 8)}" y2="${y}" ${MAAT_LIJN[1]}/>`;
+    uit.push(`<g data-legenda="${soort}">${teken}${tekst(x + 10, y + 0.8, namen[soort])}</g>`);
+    x += b + 4;
+  }
+  return uit;
+}
+
+/** V731 (O-096-36): een regel die in de kolom past: afgebroken op een spatie, met de breedte van de letter van de PDF. */
+export function breekRegel(regel: string, breedte: number, letter: number, vet = false): string[] {
+  const uit: string[] = [];
+  let nu = "";
+  for (const woord of regel.split(" ")) {
+    const met = nu ? `${nu} ${woord}` : woord;
+    // de tweede regel springt 2 mm in
+    if (nu && breedtePt(met, vet ? "Libron-Bold" : "Libron", letter) > breedte - (uit.length ? 2 : 0)) {
+      uit.push(nu);
+      nu = woord;
+    } else nu = met;
+  }
+  return nu ? [...uit, nu] : uit;
+}
+
+/** V728: een detailvak: het papier rond de vorm in zijn kleur, de vorm als snijlijn, de rest van de omtrek dun. */
+function tekenDetailvak(vak: Detailvak, vel: Aftekening["vel"], k: Kader, t: AftekenTeksten, papierKleur: string): string[] {
+  const g = t.getal;
+  const knip = t.knipNaPlakken && knipNaPlakken(vak.deel.deel.uitslag) ? t.knipNaPlakken : "";
+  const d = opmaakDetailvak(vak, vel, k, t, knip ? 2 : 1);
+  const lijn = ([p, q]: [Punt, Punt], stijl: string) => `<line x1="${n3(p.x)}" y1="${n3(p.y)}" x2="${n3(q.x)}" y2="${n3(q.y)}" ${stijl}/>`;
+  const vlak = d.papier.map((p, i) => `${i ? "L" : "M"}${n3(p.x)} ${n3(p.y)}`).join(" ") + " Z";
+  const vouw = `stroke="${STIJL.vouw.kleur}" stroke-width="0.2" stroke-dasharray="${STIJL.vouw.streep}"`;
+  const { venster: w, punt } = d;
+  const uit = [
+    `<g data-detail="${n3(vak.punt.x)},${n3(vak.punt.y)}">`,
+    `<rect x="${n3(k.x)}" y="${n3(k.y)}" width="${n3(k.b)}" height="${n3(k.h)}" fill="white" ${DETAIL_KADER}/>`,
+    d.papier.length ? `<path d="${vlak}" fill="${papierKleur}" fill-opacity="0.35" data-detail-papier="1"/>` : "",
+    // R5: het rasterpunt, absoluut vanaf de velranden, met de twee rasterlijnen erdoor
+    lijn([{ x: w.x, y: punt.y }, { x: w.x + w.b, y: punt.y }], 'stroke="#c9d3e0" stroke-width="0.12"'),
+    lijn([{ x: punt.x, y: w.y }, { x: punt.x, y: w.y + w.h }], 'stroke="#c9d3e0" stroke-width="0.12"'),
+    ...d.velrand.map((s) => lijn(s, 'stroke="#111" stroke-width="0.35"')),
+    ...d.vouwlijnen.map((s) => lijn(s, vouw)),
+    ...d.omtrek.map((s) => lijn(s, `stroke="${STIJL.snij.kleur}" stroke-width="0.2"`)),
+    tekst(k.x + 1.5, k.y + 3, t.inzetPunt(g(vak.punt.x), g(vak.punt.y)), 'font-size="2.2" font-weight="bold" fill="#111"'),
+  ];
+  for (const s of d.stukken) {
+    uit.push(lijn(s.lijn, s.hulp ? vouw : `stroke="${STIJL.snij.kleur}" stroke-width="0.5" stroke-linecap="round" data-detail-stuk="1"`));
+    if (s.ingekort) uit.push(onderbreking(s.lijn[0], s.lijn[1]));
+  }
+  uit.push(`<circle cx="${n3(punt.x)}" cy="${n3(punt.y)}" r="0.6" fill="#111"/>`);
+  const labels = d.labels.map((l): Maatlabel => ({ ...l, soort: "inzet", staand: false, vet: false, grootte: DETAIL_LETTER, kleur: "#222" }));
+  for (const l of labels) uit.push(leiderSvg(l));
+  for (const l of labels) uit.push(labelSvg(l));
+  // R5: één regel per inzet; V732: en wanneer je knipt
+  if (knip) uit.push(tekst(k.x + 1.5, k.y + k.h - 4.2, knip, 'font-size="1.9" fill="#8a4300" data-knip="1"'));
+  uit.push(tekst(k.x + 1.5, k.y + k.h - 1.5, t.inzetAantal(vak.aantal, vak.gespiegeld), 'font-size="1.9" fill="#8a4300"'), "</g>");
+  return uit;
 }
 
 // R5: in een inzet worden lange stukken ingekort getekend (met een onderbreking), zodat de kleine vorm
@@ -1032,7 +1271,7 @@ function tekenInzet(inzet: Inzet, k: Kader, t: AftekenTeksten): string[] {
   const g = t.getal;
   const { labels, stukken, punt } = opmaakInzet(inzet, k, t);
   const uit = [
-    `<rect x="${n3(k.x)}" y="${n3(k.y)}" width="${k.b}" height="${k.h}" fill="white" stroke="#8a4300" stroke-width="0.25"/>`,
+    `<rect x="${n3(k.x)}" y="${n3(k.y)}" width="${k.b}" height="${k.h}" fill="white" ${DETAIL_KADER}/>`,
     // R5: het rasterpunt, absoluut vanaf de velranden, met de twee rasterlijnen erdoor
     `<line x1="${n3(k.x + 1)}" y1="${n3(punt.y)}" x2="${n3(k.x + k.b - 1)}" y2="${n3(punt.y)}" stroke="#c9d3e0" stroke-width="0.12"/>`,
     `<line x1="${n3(punt.x)}" y1="${n3(k.y + KOP)}" x2="${n3(punt.x)}" y2="${n3(k.y + k.h - 4)}" stroke="#c9d3e0" stroke-width="0.12"/>`,
@@ -1067,6 +1306,6 @@ function onderbreking(a: Punt, b: Punt): string {
     const c = { x: m.x + ux * d, y: m.y + uy * d };
     return `<line x1="${n3(c.x - sx)}" y1="${n3(c.y - sy)}" x2="${n3(c.x + sx)}" y2="${n3(c.y + sy)}" stroke="#111" stroke-width="0.2"/>`;
   };
-  const gat = `<line x1="${n3(m.x - ux * 0.5)}" y1="${n3(m.y - uy * 0.5)}" x2="${n3(m.x + ux * 0.5)}" y2="${n3(m.y + uy * 0.5)}" stroke="white" stroke-width="0.8"/>`;
+  const gat = `<line x1="${n3(m.x - ux * 0.5)}" y1="${n3(m.y - uy * 0.5)}" x2="${n3(m.x + ux * 0.5)}" y2="${n3(m.y + uy * 0.5)}" ${BREUK_GAT}/>`;
   return gat + streep(-0.5) + streep(0.5);
 }

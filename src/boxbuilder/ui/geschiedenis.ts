@@ -162,12 +162,26 @@ export function handelingVan(oud: Ontwerp, nieuw: Ontwerp): Handeling {
  * MU13, MU31 (0.9.6, stap D; V581): is tussen twee opbouwen (`modulair`) de vakindeling van een ruimte die in beide
  * bestaat veranderd (de groep Vakken, de schuiven van Vakkenopties, slepen aan een schot)? Dan heet de handeling
  * "Vakken", ook als zij niet door een gereedschap ging (de naam van de vorige handeling bleef anders staan). Een nieuwe
- * of verdwenen ruimte (Bak, Gum, een eigen module) telt niet.
+ * of verdwenen ruimte (Bak, Gum, een eigen module) telt niet. Behalve een romp (RP1): een lege romp staat niet in het veld
+ * `rompen` maar bestaat wel; krijgt of verliest zij alleen vakken ("Naar alle lagen", V831), dan is dat ook "Vakken".
  */
 export function vakkenVeranderd(oud: unknown, nieuw: unknown): boolean {
+  return ruimteVeranderd(oud, nieuw) || rompVakken(oud, nieuw) || rompVakken(nieuw, oud);
+}
+
+/** RP1: staat in `b` een romp met alleen vakken (meer dan één, geen inhoud) die in `a` leeg is (ontbreekt)? */
+function rompVakken(a: unknown, b: unknown): boolean {
+  type M = { rompen?: Record<string, { ruimte: { vakindeling: { rijen: { vakken: unknown[] }[] }; inhoud: object } }> } | null | undefined;
+  // de ene opbouw ontbreekt (een andere template): geen vakken die veranderden
+  if (!a || !b) return false;
+  const ra = (a as M)?.rompen ?? {};
+  return Object.entries((b as M)?.rompen ?? {}).some(([k, { ruimte }]) => !(k in ra) && Object.keys(ruimte.inhoud).length === 0 && ruimte.vakindeling.rijen.reduce((n, r) => n + r.vakken.length, 0) > 1);
+}
+
+function ruimteVeranderd(oud: unknown, nieuw: unknown): boolean {
   if (oud === null || nieuw === null || typeof oud !== "object" || typeof nieuw !== "object") return false;
   const a = oud as Record<string, unknown>;
   const b = nieuw as Record<string, unknown>;
   if ("vakindeling" in a && "vakindeling" in b && "inhoud" in a && "inhoud" in b && !gelijk(a.vakindeling, b.vakindeling)) return true;
-  return Object.keys(b).some((k) => k !== "vakindeling" && k in a && vakkenVeranderd(a[k], b[k]));
+  return Object.keys(b).some((k) => k !== "vakindeling" && k in a && ruimteVeranderd(a[k], b[k]));
 }

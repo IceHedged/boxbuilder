@@ -11,7 +11,7 @@ import { uitslagenPerVlak } from "../src/boxbuilder/kern/bekleding/uitslagen";
 import { bouwLade } from "../src/boxbuilder/kern/bouwstenen/lade";
 import { gelijkeIndeling } from "../src/boxbuilder/kern/bouwstenen/vakindeling";
 import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { invarianten, INV_CODES } from "../src/boxbuilder/kern/invarianten";
 import { cellenVan } from "../src/boxbuilder/kern/modulair/cellen";
 import { pasToe, type Gereedschap, type Weigering } from "../src/boxbuilder/kern/modulair/gereedschap";
@@ -345,10 +345,7 @@ describe("OP8, OP6: de handleiding: opening snijden, papier insnijden; matrix 0"
     expect(en["deel.modulair.WG#"]).toBeTruthy();
   });
   it("OP6: de omslag om de randen van een uitsparing staat in de zin (het buitenvel)", () => {
-    for (const [o, r] of [[uitsp(), rUitsp()], [linksAchter(), rLinksAchter()]] as const) {
-      const z = zinnen(o, r);
-      expect(z.some((k) => k === "beeld.omslagBinnenOpening" || k === "beeld.omslagBinnenOpeningen" || k === "beeld.omslagOpening")).toBe(true);
-    }
+    for (const [o, r, sleutel] of [[uitsp(), rUitsp(), "beeld.omslagOnderOpening"], [linksAchter(), rLinksAchter(), "beeld.omslagOnderOpeningen"]] as const) expect(zinnen(o, r)).toContain(sleutel);
   });
   it("OP6, V93: na het binnenvel: het binnenpapier in de opening na het drogen afsnijden (één beeld, de laatste van de stap)", () => {
     const st = maakBeeldmodel(uitsp(), rUitsp(), { camera: false }).model.stappen.find((s) => s.id === "bak.binnen:bak.binnen")!;
@@ -395,10 +392,15 @@ describe("OP8, OP6: de handleiding: opening snijden, papier insnijden; matrix 0"
     expect(ingekeept(twee(), rTwee())).toEqual(["voor"]);
     expect(ingekeept(uitsp(), rUitsp())).toEqual(["voor"]);
   });
-  it("BK1 (blinde lezer I2, 3c): de strook vanaf de korte wand C: de wanden die omhoog gaan zijn de lange wanden", () => {
+  // F-2 met O-1 (0.9.7, stap C1; V672): was "de wanden die omhoog gaan zijn de lange wanden" (`beeld.vouwOp` met `rol.langeWand`).
+  // De strook gaat om een staande hoek, niet omhoog: de zin noemt nu de lange wand B waar het vel tegenaan komt
+  it("BK1 (blinde lezer I2, 3c), F-2 (V672): de strook begint tegen de lange wand B en gaat wand voor wand om (O-095-22, V793)", () => {
     const st = maakBeeldmodel(twee(), rTwee(), { camera: false }).model.stappen.find((s) => s.id.startsWith("bak.buiten"))!;
-    const op = st.beelden.filter((b) => b.zin.sleutel === "beeld.vouwOp").map((b) => b.zin.sleutels?.rol);
-    expect(op).toEqual(["rol.langeWand"]);
+    expect(st.beelden.filter((b) => b.zin.sleutel === "beeld.vouwOp")).toEqual([]);
+    // O-095-22 (0.9.7, stap C2; V793): was één beeld "bandOmHoek" tegen B; de vierde wand zat in "Vouw alle omslagen"
+    const wanden = st.beelden.filter((b) => b.zin.sleutel === "beeld.strookWand").map((b) => b.zin.waarden!);
+    expect(wanden.map((w) => w.n)).toEqual([2, 3, 4]);
+    expect([st.beelden.find((b) => b.zin.sleutel === "beeld.strookBegin")!.zin.waarden!.plaat, ...wanden.map((w) => w.plaat)]).toEqual(["B", "C", "WU1", "C"]);
   });
   it("matrix 0: geen fouten in de beelden van de vijf ontwerpen", () => {
     for (const [o, r] of [[uitsp(), rUitsp()], [gat(), rGat()], [twee(), rTwee()], [linksAchter(), rLinksAchter()]] as const) expect(maakBeeldmodel(o, r, { camera: false }).fouten).toEqual([]);

@@ -1,5 +1,52 @@
 # Wijzigingen
 
+## In het kort: wat er nieuw is in Bound sinds 0.9.1
+
+Versie 0.9.7 is de eerste release na 0.9.1. De versies 0.9.2 tot en met 0.9.6 zijn nooit apart uitgebracht: alles zit in 0.9.7.
+
+**Je eigen bestanden blijven werken.** Een oud bestand opent met dezelfde maten en dezelfde kartondelen. De Vakkenbak, de Pennenbak, de Scharnierdoos en de Bakkentoren openen nu als modulaire doos; daarna kun je er alles van hieronder aan toevoegen. Een bestand dat je in 0.9.7 bewaart, opent niet meer goed in een oudere versie: bewaar een kopie als je die nog gebruikt.
+
+**Een paar vellen van oude dozen zijn beter.** Heb je een handleiding van een oudere versie half af, werk die dan met de oude PDF af.
+
+- Kraagdoos: het vel van de kraag past nu tussen de korte wanden.
+- Molenwiek: het vel van de buitenkant heeft knippen bij de opening, en de inkepingen van het kruis staan op het kartonvel.
+- Kubus: de twee vellen hebben een verstek op de deellijn.
+- Schotten en steunen: het strookje tussen de flappen is al een snijlijn. Naast een lade vervalt de flap die in de weg zat.
+- Vleugelkubus: de middenbak wordt buiten bekleed vóór het linnen.
+- Ladekast (ook met diagonale deuren): de stuklijst noemt twee mallen in plaats van één.
+
+**Nieuw om te maken**
+
+- **Materiaal (0.9.2):** een eigen dikte per deel, de looprichting per deel, en tegenkasjeren van een plaat die krom kan trekken.
+- **Deksels, deuren en wanden (0.9.3):** een klepstop, een valse bodem met een geheim vak, een schuifdeksel, een valklep, een deurtje in een schot en een losse tussenwand.
+- **Vrije vormen (0.9.4):** een gat of venster in elke vorm, ook uit een SVG-bestand, een acrylspiegel, een plateau met een bed voor een voorwerp, en vakken die de maat van je voorwerp volgen.
+- **Lades (0.9.5):** lades boven elkaar, vakken en bakjes in een lade, een frontplaat en een lade in een losse bak.
+- **Nieuwe dozen (0.9.6):** de Toren met inhoud, de Ladetoren en de Zwenkdoos. Verder een gevuld deksel, voetjes, een etiketvak, en een vak bewaren als eigen module.
+
+**Een betere handleiding (0.9.7).** Elke doos heeft nu dezelfde soort beelden en zinnen. Bij elke stap staat wat je nodig hebt, elk vel heeft een duidelijke naam, en de Engelse handleiding is helemaal Engels.
+
+**Goed om te weten**
+
+- De legplanken van de Ladekast (ook met diagonale deuren) en de tussenbodem van de Ladetoren klemmen een beetje: na het bekleden is er 0,4 mm te weinig ruimte. Snijd ze iets smaller als je dat niet wilt.
+- Bij de Molenwiek stoot het ene eind van de omslag in de opening op de laatste 2 mm tegen het karton. Knip dat stukje recht af.
+
+Hieronder staat per versie wat er is veranderd, met de besluitnummers en de tests.
+
+## 0.9.7 – 28 december 2026 – bouwplan 0.9, ronde 0.9.6 (omzetten en herzien)
+
+Bouwplan 0.9, ronde 0.9.6 (stappen A tot en met I, branch `0.9.7-omzetten`, gemaakt van `main`). De regels staan in 27.33 van het regeldocument, de besluiten V639–V1007 in 27.34. Akkoord bij STOP 1 (1a 2a 3a 4a 5b 6b 7b 8a 9a 10a 11a 12a 13a), STOP 2 (alles a) en STOP 3 (alles a, behalve 3b, 12b en 18b). Verslag: `docs/status/0.9.7-omzetten.md`; alle details per stap: `docs/changelog/0.9.7-omzetten.md`.
+
+- **Omzetten (OZ1–OZ3; V824, V825):** de Vakkenbak, de Pennenbak, de Scharnierdoos en de Bakkentoren (ook D5) zijn modulaire dozen, uit het menu en bij het openen van een bestand. Maten, stuklijst en papier blijven gelijk. De modulaire toren heeft ook Deellijn en "Naar alle lagen" (V830, V831).
+- **Herzien (HZ1–HZ4):** elke oude kaart gebruikt de nieuwe recepten, beelden en zinnen (O1 tot en met O5, D2 tot en met D7, Kraagdoos, Bakkentoren, Veelhoekdoos, Chitsu A, B en C). G22 geldt niet meer voor hun beelden (plan 0.9.7).
+- **Papier en vellen:** de strook om drie wanden bij een open wand (V670), papier rond een opening, een eigen vel per dekseltje (V996), en de vellen van STOP 2 en STOP 3 (V883–V890, V988–V1001).
+- **Bediening en 3D (V833–V846):** venster, deurtje, klep en steun werken in elke romp; een klik op een lusje of een etiketvak kiest de cel; "Uit elkaar" laat niets meer door elkaar gaan.
+- **Teksten (V864–V879, V907, V1002–V1006):** elke zin nagelezen in het Nederlands en het Engels; maten met een puntkomma; "Op de merktekens" is weg.
+- **Snelheid (RS4; V880–V882):** het beeldmodel van de Ladetoren van ongeveer 2,3 naar 1,2 s.
+- **Nagekeken:** twee blinde lezingen (V913–V949), een paginacontrole van 868 pagina's (V950–V975) en onafhankelijke nakijkers na elke ronde (V976–V987, V1007).
+- **Snapshots en referenties (W4):** `tests/referenties/*.json`, `tests/referenties/matrix-088.json` (1701 ontwerpen, 0 rood) en de snapshots, elk met naam en reden in `docs/changelog/0.9.7-omzetten.md`.
+- Geen nieuwe bibliotheken (W7). Geen controle minder en geen grens ruimer (G16, G23).
+- Open punten: `docs/status/0.9.7-omzetten.md`, tabel "Open".
+
 ## 0.9.6 – 25 december 2026 – bouwplan 0.9, ronde 0.9.5 (nieuwe vormen)
 
 Bouwplan 0.9, ronde 0.9.5 (stappen A t/m I, branch `0.9.6-vormen`, gemaakt van `0.9.5-lades`; VO1): meer rompen in één doos (RP), de toren met inhoud (TO), de zwenkniveaus (ZN), de ladetoren (LO), eigen modules (EG) en de sierkeuzes gevuld deksel, voetjes en etiketvak (SI). De regels staan in 27.31 van het regeldocument, de besluiten V514–V638 in 27.32. Akkoord: STOP 1 op 23 december 2026 ("Alles akkoord behalve 2": V514–V547), STOP 2 op 25 december 2026 ("1a 2b 3a 4a 5b 6a 7b 8a 9a 10a 11a 12a": V548–V626, met de wijzigingen 2b, 5b en 7b, gebouwd in V627–V632) en STOP 3 op 25 december 2026 ("Alles akkoord op a": V633–V638). De stand na stap I: versie 0.9.6, elk besluit van de ronde heeft zijn akkoord, de open punten gaan naar ronde 0.9.6 (versie 0.9.7). Verslag: `docs/status/0.9.6-vormen.md`.

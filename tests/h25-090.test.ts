@@ -5,6 +5,7 @@
 // docs/0.9.0/schets/, de voorlopige besluiten V240–V250, de stand van 27.10 (MT49) en G25 (de voorvoegsels zijn vrij).
 // De voorbeelden die een beeldmodel of een handleiding nodig hebben, staan in `tests/h25-090.zwaar.test.ts`.
 import { existsSync, readFileSync, statSync } from "node:fs";
+import { OUDE_KAART, oudeKaart } from "./helpers/zonder-herzien";
 import { describe, expect, it } from "vitest";
 import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import { groteStip, pasCameraToe, STIP_LOEP, STIP_LOEP_090 } from "../src/boxbuilder/kern/instructie/camera";
@@ -13,7 +14,7 @@ import { stipOp } from "../src/boxbuilder/kern/instructie/magneet";
 import { blok } from "../src/boxbuilder/kern/ruimte";
 import { bc23, bc35, bc40, bc41 } from "../src/boxbuilder/kern/instructie/controle";
 import { legendaInhoud, type Beeldmodel, type Vouw } from "../src/boxbuilder/kern/instructie/handeling";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { boogVanVouw, voegVouwenSamen, vouwVan, zetVouwsymbolen } from "../src/boxbuilder/kern/instructie/vouw";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
@@ -332,6 +333,16 @@ describe("HT8, VT1 en VT2: het vouwsymbool", () => {
 const modellen = new Map<string, Beeldmodel>();
 function modelVan(naam: string): Beeldmodel {
   let m = modellen.get(naam);
+  // G22 (0.9.7, stap C2, V775): de Kraagdoos staat in HERZIEN; de tests van een kaart zonder `herzien` nemen de Kraagdoos
+  // met de template buiten de lijst
+  if (!m && naam === OUDE_KAART) {
+    m = oudeKaart("kraagdoos", () => {
+      const kaal = nieuwOntwerpVan("kraagdoos", "nl", undefined, "kraagdoos");
+      const o = vulBekleding(kaal, berekenTemplate(kaal));
+      return maakBeeldmodel(o, berekenTemplate(o), { camera: false }).model;
+    });
+    modellen.set(naam, m);
+  }
   if (!m) {
     const kaal = naam === "magneetdoos" || naam === "kraagdoos" ? nieuwOntwerpVan(naam as "magneetdoos", "nl", undefined, naam) : voorbeeld(naam as "leeg", "nl");
     const o = vulBekleding(kaal, berekenTemplate(kaal));
@@ -394,8 +405,8 @@ describe("VT1 (stap E): het vouwsymbool in het beeldmodel en in de tekening", ()
     }
   });
 
-  it("G22: een oude kaart (Kraagdoos) heeft geen vouwsymbool en houdt haar boogpijlen en haar legenda", () => {
-    const m = modelVan("kraagdoos");
+  it("G22: een kaart zonder `herzien` (de Kraagdoos buiten de lijst) heeft geen vouwsymbool en houdt haar boogpijlen en haar legenda", () => {
+    const m = modelVan(OUDE_KAART);
     const beelden = m.stappen.flatMap((s) => s.beelden);
     expect(beelden.filter((b) => b.vouwen !== undefined)).toEqual([]);
     expect(beelden.filter((b) => b.soort === "vouwen" && b.pijlen.some((p) => p.soort === "boog")).length).toBeGreaterThan(0);
@@ -500,7 +511,7 @@ describe("VT2 (stap E): beeldcontrole BC41", () => {
   });
 
   it("G22: op een kaart zonder `herzien` telt BC41 niets, ook niet met een vouwlijn in het model", () => {
-    const m = kopie(modelVan("kraagdoos"));
+    const m = kopie(modelVan(OUDE_KAART));
     m.stappen[0]!.beelden[0]!.vouwen = [{ van: [0, 0, 0], naar: [10, 0, 0], vanaf: [0, 0, 1], hoek: 90, paneel: [5, 5, 0] }];
     expect(bc41(m)).toEqual([]);
   });
@@ -715,7 +726,7 @@ describe("HT1 (stap E): de plaat met een gat onder een vel is één vlak", () =>
 
   it("G22: op een oude kaart blijft de plaat 8 stukken (HT1 geldt alleen met `herzien`)", () => {
     const m = kopie(modelVan("venster"));
-    (m as { template: string }).template = "kraagdoos";
+    (m as { template: string }).template = OUDE_KAART;
     pasCameraToe(m);
     const b = m.stappen.flatMap((s) => s.beelden).find((x) => x.id === "11c")!;
     expect(b.delen.filter((d) => d.blok.code === "KL1" && d.blok.stuk)).toHaveLength(8);
@@ -892,7 +903,7 @@ describe("HT5 (stap E): de tijd rechts naast \"drogen\"", () => {
   });
 
   it("G22: een oude kaart houdt de tekst onder het symbool", () => {
-    const t = tekenInstelling(modelVan("kraagdoos"), teksten("nl"), kader);
+    const t = tekenInstelling(modelVan(OUDE_KAART), teksten("nl"), kader);
     expect(t.herzien).toBeFalsy();
     const [p] = symboolPlaatsen([{ soort: "drogen", tekst: "10 min" }], kader, t);
     expect(p!.naast).toBe(false);
@@ -904,7 +915,7 @@ describe("HT5 (stap E): de tijd rechts naast \"drogen\"", () => {
   it("de legenda: de tijd staat naast het symbool, de uitleg schuift op", () => {
     const svg = legendaPagina(modelVan("magneetdoos"), teksten("nl"), [], "voet");
     expect(svg).toContain('data-tijd="naast"');
-    expect(legendaPagina(modelVan("kraagdoos"), teksten("nl"), [], "voet")).not.toContain('data-tijd="naast"');
+    expect(legendaPagina(modelVan(OUDE_KAART), teksten("nl"), [], "voet")).not.toContain('data-tijd="naast"');
   });
 });
 
@@ -993,10 +1004,11 @@ describe("HT6 (stap E): de vellen", () => {
     // de blokken van het beeld (en de zin) heten gelijk
     const ids = new Set(berekenTemplate(voorbeeld("sieradendoosVanger", "nl")).blokken.map((b) => b.id));
     for (const l of ["ST1a", "ST1b", "MB1a", "MB1b"]) expect(ids.has(l), l).toBe(true);
-    // het papier van een stuk: "Schotpapier ST1a" (de kern houdt de naam ST1.1)
+    // (V887, V889: zonder punt, en het papier van een steun heet "Steunpapier")
+    // het papier van een stuk: "Steunpapier ST1a" (de kern houdt de naam ST1.1)
     const deel = { naam: "ST1.2", uitslag: { naam: "schot" } } as Parameters<typeof uitslagdeelNaam>[1];
-    expect(uitslagdeelNaam(tk, deel, true)).toBe("Schotpapier ST1b");
-    expect(uitslagdeelNaam(tk, deel)).toBe("Schotpapier ST1.2");
+    expect(uitslagdeelNaam(tk, deel, true)).toBe("Steunpapier ST1b");
+    expect(uitslagdeelNaam(tk, deel)).toBe("Steunpapier ST1b");
   });
 });
 
@@ -1024,10 +1036,23 @@ describe("HT7 (stap E): de kolom NODIG en de zin over de tafel", () => {
     expect(svg).toMatch(/ h10 M/);
   });
 
-  it("G22: een oude kaart houdt 1:5 en de hoogte van ten hoogste 14 mm", () => {
+  // 0.9.7, stap C1 (V703; O-9, PH-092-10): HT7 a geldt voor elke kaart. (Deze test hield het oude beeld vast: 1:5, de
+  // hoogte afgekapt op 14 mm, en geen tekeningetjes bij 9 delen.)
+  it("V703: ook een oude kaart: één schaal en de ware verhouding; past de kolom niet, dan de volgende schaal", () => {
     const m = modelVan("kraagdoos");
-    const svg = nodigKolom({ model: m, stap: m.stappen.find((s) => s.nodig.karton.length > 0)!, template: m.template }, teksten("nl")).join("\n");
-    expect(svg).not.toContain("data-silhouet");
+    const alle = m.stappen.find((s) => s.nodig.karton.length > 0)!;
+    expect(alle.nodig.karton.map((k) => k.code)).toEqual(["A", "B", "C", "D", "E", "F", "G", "H", "BB"]);
+    const tekst = nodigKolom({ model: m, stap: alle, template: m.template }, teksten("nl")).join("\n");
+    expect(tekst).toContain(">BB Binnenbodem 1× 111 × 71<");
+    // (de langste plaat, 116,5, past op 1:5, maar negen platen onder elkaar niet: 1:10)
+    expect(nodigSchaal(alle.nodig.karton.map((k) => k.maat.split(" × ").map((v) => Number(v.replace(",", "."))) as [number, number]))).toBe(5);
+    expect(tekst).toContain(">100 mm · 1:10<");
+    expect(silhouetten(tekst).slice(0, 3)).toEqual([["A", 11.2, 7.2], ["B", 11.6, 6.8], ["C", 7.2, 6.8]]);
+    const stap = m.stappen.find((s) => s.nodig.karton.length > 0 && s.nodig.karton.length < 9)!;
+    // (0.9.7, stap D, V849: de binnenbodem BB is een eigen onderdeel met een eigen bouwstap)
+    expect(stap.nodig.karton.map((k) => k.code)).toEqual(["A", "B", "C"]);
+    const svg = nodigKolom({ model: m, stap, template: m.template }, teksten("nl")).join("\n");
+    expect(silhouetten(svg)[0]).toEqual(["A", 22.4, 14.4]);
     expect(svg).toContain(">50 mm · 1:5<");
   });
 
@@ -1036,7 +1061,7 @@ describe("HT7 (stap E): de kolom NODIG en de zin over de tafel", () => {
     expect((nl as Record<string, string>)["legenda.tafelZin"]!.startsWith(zin)).toBe(true);
     expect((en as Record<string, string>)["legenda.tafelZin"]).toMatch(/^Grey area: the table\. /);
     expect(legendaPagina(modelVan("magneetdoos"), teksten("nl"), [], "voet")).toContain(">Grijs vlak: de tafel. De kubus linksonder toont");
-    expect(legendaPagina(modelVan("kraagdoos"), teksten("nl"), [], "voet")).toContain(">De tafel; de kubus linksonder toont");
+    expect(legendaPagina(modelVan(OUDE_KAART), teksten("nl"), [], "voet")).toContain(">De tafel; de kubus linksonder toont");
   });
 });
 
@@ -1055,7 +1080,9 @@ describe("27.10 (MT49): de stand van 0.9.0; G25: de voorvoegsels", () => {
     // ronde 0.9.3 (versie 0.9.4): VV, SPI, BE en VM staan in 27.27, 27.28 en de stand 0.9.4 (tests/h27-094.test.ts)
     // ronde 0.9.4 (versie 0.9.5): LN, LR, FP en LK staan in 27.29, 27.30 en de stand 0.9.5 (tests/h27-095.test.ts)
     // ronde 0.9.5 (versie 0.9.6): RP, TO, ZN, LO, EG en SI staan in 27.31, 27.32 en de stand 0.9.6 (tests/h27-096.test.ts)
-    const LATER = ["VO", "OZ"];
+    // ronde 0.9.6 (versie 0.9.7): OZ en HZ staan in 27.33, 27.34 en de stand 0.9.7 (G25 daarvan: tests/h27-097.test.ts).
+    // 0.9.7, stap B: OZ is daarom uit deze lijst (OZ1–OZ3 staan nu in het regeldocument); VO blijft: 0 keer in het document.
+    const LATER = ["VO"];
     const tel = (bron: string, v: string) => [...bron.matchAll(new RegExp(`(?<![A-Za-z0-9])${v}\\d`, "g"))].length;
     for (const v of LATER) expect(tel(heel, v), v).toBe(0);
     const stand = heel.split(/\r?\n/).filter((r) => /^\*\*Stand 0\.9\.0:?\*\*/.test(r)).join("\n");

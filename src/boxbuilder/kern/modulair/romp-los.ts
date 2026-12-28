@@ -16,7 +16,9 @@ import { waarde, type Ontwerp, type Parameter } from "../ontwerp";
 import { berekenTemplate, type TemplateResultaat } from "../templates";
 import type { Blok3D, Scharnier } from "../ruimte";
 import { verplaats } from "../instructie/geometrie";
-import { GROEP_LUS, type RompDeel } from "./module/gedeeld";
+import type { RompDeel } from "./module/gedeeld";
+import { lussenOnderPlat, lussenPlat } from "./lus";
+import { herzien } from "../herzien";
 import { BASIS } from "./basis";
 import { STANDAARD_MODULAIR, type Ruimte } from "./boom";
 import { isZwenkbak, rompRuimte, torenBak, zwenkBak } from "./rompen";
@@ -27,20 +29,51 @@ export function inLagen(o: Ontwerp): boolean {
 }
 
 /**
- * H27.31, TO1 (0.9.6, stap E; V595): de dichte basis toren: de slappe lussen van een lade of een losse bak liggen dan
- * naar binnen gevouwen, achter de helften en onder het deksel. In het beeld schuiven zij hun eigen lengte naar binnen:
- * de lus van een lade terug langs haar weg, de lus van een bak naar beneden (anders steken zij door het karton heen).
+ * HZ1 (0.9.7, stap C2; V772): is de handleiding die van twee helften met de bakken in lagen: de basis toren, en de
+ * Bakkentoren (ook D5) zodra zij in de lijst HERZIEN staat? Zij krijgt dan dezelfde recepten: het vel op DD met de lijmkant
+ * op het karton (V620, V622), de lus vastlijmen met de helften open (V591), "Zet de schotten in de bak" (V588), het
+ * deksel naast de open toren (V589) en de peillijn op de onderkant van een bak (V591). Alleen beelden en zinnen.
+ */
+export function inHelften(o: Ontwerp): boolean {
+  return inLagen(o) || (o.template === "bakkentoren" && herzien(o));
+}
+
+/**
+ * H27.31, TO1 (0.9.6, stap E; V595): de dichte basis toren: het slappe lusje van een lade ligt dan naar binnen gevouwen,
+ * achter de helften. In het beeld schuift het zijn eigen lengte naar binnen, terug langs de weg van de lade (anders
+ * steekt het door het karton heen).
+ * 27.33, HZ4 (0.9.7, stap C1; V659, antwoord 8a): de lus van een losse bak schoof hier haar eigen lengte naar beneden
+ * (verbergen); zij ligt nu omgevouwen op de rand, zoals in elke doos: `doosDicht`.
  */
 export function torenDicht(o: Ontwerp, r: Pick<TemplateResultaat, "lades">, blokken: Blok3D[]): Blok3D[] {
   if (!inLagen(o)) return blokken;
   return blokken.map((b) => {
-    if (b.groep === GROEP_LUS) return verplaats([b], [0, b.min[1] - b.max[1], 0])[0]!;
     const lade = b.code === "lusje" ? (r.lades ?? []).find((l) => b.id === `lusje-${l.id}`) : undefined;
     if (!lade) return b;
     const maat = Math.max(...lade.richting.map((v, i) => Math.abs(v) * (b.max[i]! - b.min[i]!)));
     // (1 mm verder dan het front: niets van de lus ligt in het vlak van het front)
     return verplaats([b], lade.richting.map((v) => -v * (maat + 1)) as [number, number, number])[0]!;
   });
+}
+
+/**
+ * 27.33, HZ4 (MR20; V659, antwoord 8a): de blokken van een dichte doos zoals de handleiding haar toont: elke lus van
+ * band plat over de rand van haar bak (`lussenPlat`), in elke modulaire doos en ook in de basis toren; bij de toren
+ * daarna de lusjes van de lades naar binnen (`torenDicht`). `alle`: waar de wand van een lus te vinden is als zij niet
+ * in `blokken` staat. Een doos zonder lussen en zonder lagen: dezelfde lijst (G22).
+ * MR20, B6 (bouwplan 0.8.6; V683): de lussen liggen alleen plat als iets de doos sluit: een klep (een scharnier) of een
+ * deksel. In een bak zonder klep en zonder deksel staan zij, zoals in de 3D-weergave (`zetLussen`).
+ * O-097-9 (0.9.7, stap C2; V812): ook dan ligt een lus plat zodra er iets op haar bak ligt (de bak van een hoger
+ * niveau, een dekseltje): `lussenOnderPlat`.
+ */
+export function doosDicht(o: Ontwerp, r: Pick<TemplateResultaat, "lades" | "scharnieren" | "blokken" | "modulair">, blokken: Blok3D[], alle: readonly Blok3D[] = blokken): Blok3D[] {
+  const sluit = (r.scharnieren?.length ?? 0) > 0 || r.blokken.some((b) => b.groep === "deksel");
+  return torenDicht(o, r, sluit ? lussenPlat(blokken, alle) : lussenOnderPlat(blokken, bakBlokken(r), alle));
+}
+
+/** O-097-9 (V812): per losse bak (elk exemplaar) de ids van haar blokken. */
+export function bakBlokken(r: Pick<TemplateResultaat, "modulair">): string[][] {
+  return (r.modulair?.bakken ?? []).flatMap((b) => b.exemplaren.map((e) => e.blokken));
 }
 
 /** RP5: de binnenmaten (karton) van een romp: de torenbak (TO1), de zwenkbak (ZN1) of Li, Wi en Hi van de invoer (LO1; de doos van de zwenkniveaus). */
@@ -117,3 +150,6 @@ export function losseRompen(o: Ontwerp, r: TemplateResultaat): LosseRomp[] {
   GEHEUGEN.set(r, uit);
   return uit;
 }
+
+/** 6.3: hoort blok `id` bij de bak van laag `i`? (L2B1; TO1, RP1 (0.9.6): een bak met inhoud heet `laag2~…`) */
+export const vanLaag = (i: number, id: string): boolean => new RegExp(`^(L${i}(?!\\d)|laag${i}~)`).test(id);

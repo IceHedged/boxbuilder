@@ -108,6 +108,32 @@ export function labelFoutenVan(id: string, v: BeeldVerslag): string[] {
   return fouten;
 }
 
+/**
+ * PH-9, PH-092-9, O-095-13, O-096-82 (0.9.7, stap C1; V695, V697): wat een lezer bij de korte lijnen van een beeld hindert. Een
+ * meting voor de tests (geen melding): `pijl`: de lijn kruist een pijl; `punt`: zij eindigt binnen 2 mm van een pijlpunt;
+ * `kruis`: zij kruist een andere korte lijn; `tekst`: zij loopt door een andere tekst; `lang`: zij is langer dan 20 mm;
+ * `getal`: een getal staat verder dan 3 mm van zijn maatlijn, zonder korte lijn.
+ */
+export function lijnBevindingen(v: BeeldVerslag): Record<"pijl" | "punt" | "kruis" | "tekst" | "lang" | "getal", string[]> {
+  type P = { x: number; y: number };
+  const kant = (o: P, r: P, s: P) => (r.x - o.x) * (s.y - o.y) - (r.y - o.y) * (s.x - o.x);
+  const kruisen = (a: P, e: P, p: P, q: P) => kant(p, q, a) * kant(p, q, e) < -1e-9 && kant(a, e, p) * kant(a, e, q) < -1e-9;
+  const uit: ReturnType<typeof lijnBevindingen> = { pijl: [], punt: [], kruis: [], tekst: [], lang: [], getal: [] };
+  const pijlen = v.hindernissen.flatMap((h) => (h.soort === "pijl" && h.lijn ? [h.lijn] : []));
+  const met = v.teksten.filter((x) => x.lijn);
+  met.forEach((x, i) => {
+    const [a, e] = x.lijn!;
+    const l = Math.hypot(e.x - a.x, e.y - a.y);
+    if (l > 20) uit.lang.push(`${x.tekst} (${Math.round(l)})`);
+    if (pijlen.some((p) => p.slice(1).some((q, j) => kruisen(a, e, p[j]!, q)))) uit.pijl.push(x.tekst);
+    if (pijlen.some((p) => Math.hypot(p.at(-1)!.x - e.x, p.at(-1)!.y - e.y) < 2)) uit.punt.push(x.tekst);
+    for (const y of met.slice(i + 1)) if (kruisen(a, e, ...y.lijn!)) uit.kruis.push(`${x.tekst} en ${y.tekst}`);
+    for (const y of v.teksten) if (y !== x && lijnDoorVak(a, e, krimp(y.vak))) uit.tekst.push(`${x.tekst} door ${y.tekst}`);
+  });
+  for (const x of v.teksten) if (!x.lijn && (x.los ?? 0) > 3) uit.getal.push(`${x.tekst} (${x.los!.toFixed(1)})`);
+  return uit;
+}
+
 /** BC39 voor één beeld in zijn kader. */
 export function labelFouten(b: Beeld, t: BeeldTeken): string[] {
   const verslag: BeeldVerslag = { teksten: [], hindernissen: [] };

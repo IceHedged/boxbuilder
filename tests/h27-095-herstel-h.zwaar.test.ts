@@ -96,17 +96,17 @@ describe("P5 (BK1): 'Vouw de bovenrand' vouwt alleen de bovenrand; de omslag ond
 });
 
 describe("de frontplaat (FP1, FP3, N10)", () => {
-  it.each(["ladekastje", "lade-010"])("%s: het vel is heel tot de hoeken eraf gaan; het mes staat in NODIG", (naam) => {
+  it.each(["ladekastje", "lade-010"])("%s: het vel is heel tot de hoeken eraf gaan; de schaar staat in NODIG (V702: 'Knip')", (naam) => {
     for (const s of stappen(naam, /^frontplaat\d*\.front:/)) {
       const i = s.beelden.findIndex((b) => b.zin.sleutel === "beeld.hoeken");
       expect(i).toBe(2);
       for (const b of s.beelden.slice(0, i)) expect(b.papier.filter((p) => p.actie).map((p) => p.punten.length), b.id).toEqual([4]);
-      expect(s.nodig.hulp.map((x) => x.sleutel)).toContain("hulp.mes");
+      expect(s.nodig.hulp.map((x) => x.sleutel)).toContain("hulp.schaar");
     }
   }, 60000);
   it.each(["ladekastje", "lade-010"])("%s: één losse plaat: geen lijm, geen winkelhaak, geen droogtijd", (naam) => {
     for (const s of stappen(naam, /^frontplaat\d*\.skelet/)) {
-      expect(s.nodig.hulp).toEqual([]);
+      expect(s.nodig.hulp.map((x) => x.sleutel)).toEqual(["hulp.schuurpapier"]); // (V966, 0.9.7: de uitleg zegt "schuur de randen haaks")
       expect(s.nodig.drogen).toBeUndefined();
     }
   }, 60000);
@@ -122,7 +122,7 @@ describe("de frontplaat (FP1, FP3, N10)", () => {
 
 describe("lades boven elkaar (LK1, V443)", () => {
   it("ladekastje: de zin van de ladeplank noemt ook de bovenplaat die in het beeld komt", () => {
-    expect(beelden("ladekastje", /^samen\.legplankenPlaatsen/).map((b) => b.zin.sleutel)).toEqual(["beeld.ladeplankOpMalBoven", "beeld.ladeplankAanBoven"]);
+    expect(beelden("ladekastje", /^samen\.legplankenPlaatsen/).map((b) => b.zin.sleutel)).toEqual(["beeld.plankLijmElk", "beeld.ladeplankOpMalBoven", "beeld.ladeplankAanBoven"]);
   }, 60000);
   it("ladekastje: de zin noemt het niveau van de lade", () => {
     const n = beelden("ladekastje", /^samen\.ladePassen/).filter((b) => /Niveau$/.test(b.zin.sleutel)).map((b) => b.zin.waarden!.niveau);

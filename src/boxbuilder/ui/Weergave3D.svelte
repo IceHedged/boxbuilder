@@ -70,7 +70,7 @@
     /** H27, MU2–MU5: een gereedschap wijst een cel aan: het punt onder de muis; MU4: de geest vóór de klik. */
     wijzen?: boolean;
     onwijs?: (raak: { blok: Blok3D; punt: [number, number, number] } | null) => void;
-    geest?: { nieuw: Blok3D[]; weg: Blok3D[] } | null;
+    geest?: { nieuw: Blok3D[]; weg: Blok3D[]; rood?: Blok3D } | null;
     onsleep?: (b: Blok3D, deltaMm: number, klaar: boolean, fijn: boolean) => void;
     /** H8: vrij boetseren, gekozen deel en de handelingen. */
     vrij?: boolean;
@@ -141,6 +141,8 @@
     (houder as HTMLDivElement & { greepInBeeld?: unknown }).greepInBeeld = () => w.greepInBeeld;
     // rooktest (bouwplan 0.9, 0.9.5, MT56): het midden van een blok in de stand van nu (een lade, een bak, een bakje)
     (houder as HTMLDivElement & { blokMidden?: unknown }).blokMidden = (id: string) => w.blokMidden(id);
+    // rooktest (0.9.7, stap D; V839): de lussen van band die nu plat liggen
+    (houder as HTMLDivElement & { lussenPlat?: unknown }).lussenPlat = () => w.lussenPlatInBeeld();
     // H26, PR6: het werkbeeld van een bibliotheekpapier; PR9: de UV's van een zijvlak (rooktest)
     w.papierBron = werkbeeld;
     // PR9: na elk beeld (ook als een textuur later klaar is) de kleuren en papieren in beeld
@@ -227,7 +229,9 @@
   });
 
   $effect(() => {
-    weergave?.zetGeest(geest?.nieuw ?? [], geest?.weg ?? []);
+    weergave?.zetGeest(geest?.nieuw ?? [], [...(geest?.weg ?? []), ...(geest?.rood ? [geest.rood] : [])]);
+    // EG2 (0.9.7, stap D; V835): de cel die een module weigert, is rood
+    if (houder) houder.dataset.geestRood = geest?.rood?.id ?? "";
     if (houder) houder.dataset.geest = geest ? `${geest.nieuw.length}+${geest.weg.length}` : "";
     // EG2 (0.9.6, stap D; V579): de ids van de blokken van de geest (voor de tests: ook het vaste dek onder een lade)
     if (houder) houder.dataset.geestBlokken = geest ? geest.nieuw.map((b) => b.id).join(" ") : "";

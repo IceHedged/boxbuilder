@@ -100,7 +100,7 @@ describe.skipIf(!process.env.CONTROLE08)("W10: controlelijst per PDF", () => {
       const sluiting = model.stappen.some((s) => /sluiting/.test(s.id));
       const sluitDelen = ["beeld.sneden", "beeld.lusDoor", "beeld.lusVast"];
       const mist = sluiting ? sluitDelen.filter((x) => ![...zinnen].some((z) => z === x || z.startsWith(x))) : [];
-      p.push(uit(mist.map((x) => `geen ${x}`), sluiting ? `sneden, lus${zinnen.has("beeld.lipjePen") ? ", lipje/pen" : ""}` : "geen sluiting"));
+      p.push(uit(mist.map((x) => `geen ${x}`), sluiting ? `sneden, lus${[...zinnen].some((z) => z.startsWith("beeld.lipjePen")) ? ", lipje/pen" : ""}` : "geen sluiting"));
       // 13: BC6, BC7, en één camera per groep (zonder "van achter")
       const cams = new Map<string, Set<string>>();
       for (const b of beelden.filter((x) => !x.vanAchter)) cams.set(b.groep, new Set([...(cams.get(b.groep) ?? []), b.camera]));

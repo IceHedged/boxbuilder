@@ -355,7 +355,7 @@
     <div class="rij" role="group" aria-label={t("box.etiket.front")}>{@render chip(ek.front, pad, t("box.etiket.front"), "data-eg-etiket-front", t("box.etiket"))}</div>
     {#if ek.lade}{@render etiketMaten(pad, ek.lade, undefined)}{:else}{@render etiketVoorafVelden(pad, "front")}{/if}
   {/if}
-  <Getalveld id="lade-speling" label={t("box.lade.speling")} icoon="b-speling" tip={t("box.lade.speling.tip")} begrip="speling" waarde={sl?.waarde ?? 1}
+  <Getalveld id="lade-speling" heel label={t("box.lade.speling")} icoon="b-speling" tip={t("box.lade.speling.tip")} begrip="speling" waarde={sl?.waarde ?? 1}
     slot={sl?.status === "vastgezet" ? "vrij" : "berekend"}
     onslot={() => (sl?.status === "vastgezet" ? delete staat.ontwerp.parameters.sl : (staat.ontwerp.parameters.sl = { waarde: sl?.waarde ?? 1, bron: "gebruiker", status: "vastgezet" }))}
     onwijzig={(w) => w !== undefined && (staat.ontwerp.parameters.sl = { waarde: w, bron: "gebruiker", status: "vastgezet" })} />
@@ -470,14 +470,19 @@
   {/if}
   <!-- GP3, V86 (stap K): de straal van de halve maan of de duimuitsparing (10, of vastgezet); V360: ook de duimuitsparing
        van een schuifdeksel (zoals pasToe: eerst de lade, dan de bak, dan het dek) -->
-  {@const dekDuim = !lade && !bak?.bron.duim && dek?.soort === "schuif" && dek.greep === "duim" ? dek : undefined}
-  {#if lade?.greep === "halveMaan" || (!lade && bak?.bron.duim) || dekDuim}
-    {@const boogEigenaar = lade?.greep === "halveMaan" ? lade : !lade && bak?.bron.duim ? bak.bron : dekDuim!}
+  <!-- GP5 (0.9.7, stap D; V834, O-096-20): meer delen met een greep: de straal van het gekozen deel ("Greep van") -->
+  {@const boogDoel = delen.length > 1 ? greepDeel?.doel : undefined}
+  {@const boogLade = boogDoel === undefined || boogDoel === "module" ? lade : undefined}
+  {@const boogBak = !boogLade && (boogDoel === undefined || boogDoel === "module") && bak?.bron.duim ? bak.bron : undefined}
+  {@const dekDuim = !boogLade && !boogBak && boogDoel !== "module" && boogDoel !== "deur" && dek?.soort === "schuif" && dek.greep === "duim" ? dek : undefined}
+  {#if boogLade?.greep === "halveMaan" || boogBak || dekDuim}
+    {@const boogEigenaar = boogLade?.greep === "halveMaan" ? boogLade : (boogBak ?? dekDuim!)}
+    {@const boogNaar = boogDoel ? { doel: boogDoel } : {}}
     {@const vastS = boogEigenaar.straal?.status === "vastgezet"}
     {@const ws = boogEigenaar.straal?.waarde ?? HALVE_MAAN}
-    <Getalveld id="greep-straal" label={t("box.greep.straal")} icoon="b-y" tip={t("box.greep.straal.tip")} waarde={ws}
-      slot={vastS ? "vrij" : "berekend"} onslot={() => probeer({ soort: "straal", waarde: vastS ? null : ws }, pad, t("box.greep.straal"))}
-      onwijzig={(x) => x !== undefined && probeer({ soort: "straal", waarde: x }, pad, t("box.greep.straal"))} />
+    <Getalveld id="greep-straal" heel label={t("box.greep.straal")} icoon="b-y" tip={t("box.greep.straal.tip")} waarde={ws}
+      slot={vastS ? "vrij" : "berekend"} onslot={() => probeer({ soort: "straal", waarde: vastS ? null : ws, ...boogNaar }, pad, t("box.greep.straal"))}
+      onwijzig={(x) => x !== undefined && probeer({ soort: "straal", waarde: x, ...boogNaar }, pad, t("box.greep.straal"))} />
   {/if}
 {:else if deel === "inzet" && cel && maat?.inzet}
   {@const pad = cel}
@@ -527,7 +532,7 @@
       slot={pk.speling.vrij ? "vrij" : "berekend"} onslot={() => probeer({ soort: "plateau", speling: pk.speling.vrij ? null : pk.speling.waarde }, pad, t("box.inzet.speling"))}
       onwijzig={(x) => x !== undefined && probeer({ soort: "plateau", speling: x }, pad, t("box.inzet.speling"))} />
     {#if pk.maten}
-      <Getalveld id="plateau-hoogte" label={t("box.plateau.hoogte")} icoon="b-y" tip={t("box.plateau.hoogte.tip")} waarde={pk.maten.P} slot="alleen" uit onwijzig={() => {}} />
+      <Getalveld id="plateau-hoogte" heel label={t("box.plateau.hoogte")} icoon="b-y" tip={t("box.plateau.hoogte.tip")} waarde={pk.maten.P} slot="alleen" uit onwijzig={() => {}} />
       <Getalveld id="plateau-steun" label={t("box.plateau.steun")} icoon="b-y" tip={t("box.plateau.steun.tip")} waarde={pk.maten.steun} slot="alleen" uit onwijzig={() => {}} />
     {/if}
   {/if}

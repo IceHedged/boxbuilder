@@ -31,7 +31,7 @@ describe("6.1 ladekast (O5): romp en legplanken (N27)", () => {
     expect(k.indexOf("Romp binnen bekleden")).toBeGreaterThanOrEqual(0);
     const s = handleidingStappen(o, berekenTemplate(o)).find((x) => x.samenvoeging === "legplankenPlaatsen")!;
     expect(tekst(s.uitleg)).toContain("mal van 42 mm");
-    expect(berekenTemplate(o).hulpmiddelen).toEqual([{ code: "mal", lengte: 158, breedte: 42, aantal: 1 }]);
+    expect(berekenTemplate(o).hulpmiddelen).toEqual([{ code: "mal", lengte: 158, breedte: 42, aantal: 2, extra: true }]);
   });
   it("de stuklijst houdt P (4×); de handleiding noemt P1 en P4 bij de romp, P2 en P3 bij de legplanken", () => {
     const r = berekenTemplate(o);
@@ -97,11 +97,11 @@ describe("6.3 kabinet (O4)", () => {
     expect(volgordeFouten(o, r, h)).toEqual([]);
   });
 
-  it("schotten in de romp direct na romp binnen, vóór “Romp op K1”", () => {
+  it("schot in de romp direct na romp binnen, vóór “Romp op K1”", () => {
     const o = vulBekleding({ ...nieuwOntwerpVan("o4", "nl"), segmenten: { bakBoven: { vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }, { aandeel: 1 }] }] } } } });
     const k = koppen(o);
-    expect(k.indexOf("Schotten in de romp plaatsen")).toBeGreaterThan(k.indexOf("Romp binnen bekleden"));
-    expect(k.indexOf("Schotten in de romp plaatsen")).toBeLessThan(k.indexOf("Romp op K1"));
+    expect(k.indexOf("Schot in de romp plaatsen")).toBeGreaterThan(k.indexOf("Romp binnen bekleden"));
+    expect(k.indexOf("Schot in de romp plaatsen")).toBeLessThan(k.indexOf("Romp op K1"));
   });
 });
 

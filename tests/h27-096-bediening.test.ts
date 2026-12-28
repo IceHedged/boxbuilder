@@ -162,9 +162,11 @@ describe("(c) RP1, V574: werken in elke romp", () => {
     metTekst(laag2[0]!.weigering);
     // in laag 1 mag de lade naar voren; de andere wanden staan tegen de toren
     expect(rb.ladeKanten(T, "0.0.0").map((k) => [k.waarde, k.weigering?.reden])).toEqual([["voor", undefined], ["rechts", "weiger.torenLadeWand.reden"], ["achter", "weiger.torenLadeWand.reden"], ["links", "weiger.torenLadeWand.reden"]]);
-    // TO2: een klep onder het dak of onder de bak erboven; een dicht dek mag
+    // TO2: een klep onder het dak of onder de bak erboven; een dicht dek mag. SF1, V334 (0.9.7, stap D; V842): het
+    // schuifdeksel kan niet naar voren (de wand tegen de toren), wel naar rechts: de chip kiest die wand (was: grijs)
     const klep = rb.klepKeuzes(T, "laag2~0.0.0");
-    expect(klep.map((k) => [k.waarde, k.weigering?.reden])).toEqual([["klep", "weiger.torenKlepDak.reden"], ["los", "weiger.torenKlepDak.reden"], ["schuif", "weiger.torenWand.reden"], ["vast", undefined]]);
+    expect(klep.map((k) => [k.waarde, k.weigering?.reden])).toEqual([["klep", "weiger.torenKlepDak.reden"], ["los", "weiger.torenKlepDak.reden"], ["schuif", undefined], ["vast", undefined]]);
+    expect(klep[2]!.gereedschap).toMatchObject({ dek: { soort: "schuif", kant: "rechts" } });
     for (const k of klep.filter((x) => x.weigering)) metTekst(k.weigering);
     // de keuze doet wat zij zegt, in haar romp
     const na = doe(T, klep[3]!.gereedschap, "laag2~0.0.0");

@@ -1,7 +1,7 @@
 // H27, LC1–LC9 (bouwplan 0.8.7 HS10, uit modules.ts): de lades in de cellen. Geen DOM.
 import { ladeVlakken, vlak, type Bekledingsvlak } from "../../bekleding/vlakken";
 import { bouwSchotten, schotDikte, schotHoogte } from "../../bouwstenen/schotten";
-import { kortLusje, LUSJE } from "../../bouwstenen/lade";
+import { kortLusje, LUSJE, lusjeEindBoven } from "../../bouwstenen/lade";
 import { vakMaten } from "../../bouwstenen/vakindeling";
 import { EEN_VAK } from "../../templates/lades";
 import { HALVE_MAAN } from "../../bouwstenen/uitsparing";
@@ -294,7 +294,9 @@ export function bouwLades(cellen: LadeCel[], uit: ModuleDelen, t: number, p: num
     const boog = maan?.uitsparingen?.[0];
     const maanOpening = boog ? [{ wand: "voor" as const, z0: boog.y, z1: boog.y + boog.b, x0: boog.x, x1: boog.x + boog.l, boog: { straal } }] : undefined;
     uit.bekleding.push(
-      ...ladeVlakken(s.cellen.map((c) => c.cel.lade!.maten), ids, td, fp?.dikte ?? 0).map((v) => ({
+      // BV3, O-096-50 (0.9.7, V679): een lusje zonder frontplaat komt vóór het binnenvel: het papier dekt zijn einden (met een
+      // frontplaat komt het lusje na het binnenvel, B8)
+      ...ladeVlakken(s.cellen.map((c) => c.cel.lade!.maten), ids, td, fp?.dikte ?? 0, s.cellen.map((c) => (soort.lusje && !fp ? lusjeEindBoven(c.cel.lade!.maten, td, soort.lusjeMaat) : undefined))).map((v) => ({
         ...v,
         id: v.id.replace(/^lade\./, `${id}.`), ...(maanOpening && v.id === "lade.buiten" ? { openingen: maanOpening } : {}),
         // HS9, V109: een opleg op het front (ander frontpapier) krijgt dezelfde boog

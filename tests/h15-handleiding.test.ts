@@ -1,11 +1,10 @@
 // W8: handleiding per template: bekleedstappen per vlak (H15.4), stuklijst per papiersoort, eigen maten (E4).
 import { describe, expect, it } from "vitest";
-import { alleVlakken, laagVoor, pasSjabloonToe } from "../src/boxbuilder/kern/bekleding/toewijzing";
-import type { Ontwerp, TemplateId, Wijziging } from "../src/boxbuilder/kern/ontwerp";
+import { alleVlakken, laagVoor } from "../src/boxbuilder/kern/bekleding/toewijzing";
+import type { TemplateId } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
 import { handleidingStappen, vlakkenMetPapier } from "../src/boxbuilder/kern/handleiding";
-import { pasToe, vertaalOntwerp } from "../src/boxbuilder/kern/vrij/vertaal";
-import { maakHandleidingVan as maakTemplateHandleiding } from "../src/boxbuilder/pdf/handleiding";
+import { maakHandleidingVan as maakTemplateHandleiding } from "./helpers/eens";
 
 const TEMPLATES: TemplateId[] = ["o1", "o2", "o3", "o4", "o5", "chitsu"];
 const tekst = (svg: string) => [...svg.matchAll(/<text [^>]*>([^<]*)<\/text>/g)].map((m) => m[1]!).join("\n");
@@ -47,7 +46,8 @@ describe("H15.4, BV2: bekleedstappen per vlak (plan 0.6: per onderdeel)", () => 
 });
 
 describe("W8: PDF per template", () => {
-  for (const id of TEMPLATES) {
+  // W1 (0.9.7, V906): o1 hier als snelle test; de andere vijf in h15-handleiding.zwaar.test.ts
+  for (const id of ["o1"] as const) {
     it(`${id}: elke bekleedstap noemt een papier; stuklijst per papiersoort (de PDF zelf: h9-handleiding-template)`, () => {
       const o = nieuwOntwerpVan(id, "nl");
       const r = berekenTemplate(o);
@@ -72,25 +72,5 @@ describe("W8: PDF per template", () => {
     const o = nieuwOntwerpVan("chitsu", "nl", "A");
     const titels = maakTemplateHandleiding(o, berekenTemplate(o), "nl").paginas.map((p) => p.titel);
     expect(titels.findIndex((x) => x.endsWith("Kast binnen bekleden"))).toBeGreaterThan(titels.findIndex((x) => x.endsWith("Kast: sluiting")));
-  });
-
-  it("sjabloon Deksel / bak / binnen op O3: elke stap noemt het papier van het sjabloon", () => {
-    // H16.6 (0.5): het sjabloon gebruikt de rollen van het palet: deksel Sierpapier 1, binnen Binnenpapier
-    const o = pasSjabloonToe(nieuwOntwerpVan("o3", "nl"), "dekselBakBinnen");
-    const h = maakTemplateHandleiding(o, berekenTemplate(o), "nl");
-    // H20, HL5: één bekleedstap per vlak; de pagina's van de dekselbak noemen beide papieren
-    const stap = h.paginas.filter((p) => p.titel.includes("Dekselbak")).map((p) => tekst(p.svg)).join(" | ");
-    // W9: de kolom "Nodig" noemt het papier van de stap
-    expect(stap).toContain("Sierpapier 1");
-    expect(stap).toContain("Binnenpapier");
-  });
-
-  it("E4: een eigen maat staat in de stuklijst van de handleiding, met icoon en parametrische maat", () => {
-    const log: Wijziging[] = [{ onderdeel: "H1", vlak: "boven", as: "y", verschuiving: 3, tijdstip: "2026-11-26T12:00:00Z" }];
-    const basis: Ontwerp = { ...nieuwOntwerpVan("o3", "nl"), modus: "vrij", wijzigingslog: log };
-    const o = pasToe(basis, vertaalOntwerp(basis), { 0: "uitzondering" });
-    const titel = tekst(maakTemplateHandleiding(o, berekenTemplate(o), "nl").paginas[0]!.svg);
-    expect(titel).toContain("◆");
-    expect(titel).toContain("parameter: 150,5 × 97");
   });
 });

@@ -5,23 +5,8 @@ import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import { context, handleidingStappen, stapBlokken } from "../src/boxbuilder/kern/handleiding";
 import { omhulling } from "../src/boxbuilder/kern/ruimte";
 import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
-import { maakHandleidingVan } from "../src/boxbuilder/pdf/handleiding";
 
-const tekst = (svg: string) => [...svg.matchAll(/<text [^>]*>([^<]*)<\/text>/g)].map((m) => m[1]!).join("\n");
 const vast = (waarde: number) => ({ waarde, bron: "gebruiker" as const, status: "vastgezet" as const });
-
-describe("6.3 scharnierdoos: elk binnenscharnier een eigen tekening met codes en stripmaat", () => {
-  it("de pagina Kast: binnenscharnieren toont K1–K2 en K2–K3, elk 23 × 141,5 (plaatlengte − 4, G5; g + 2 × 10, BB8), met de codes op de platen", () => {
-    const o = nieuwOntwerpVan("o2", "nl");
-    const h = maakHandleidingVan(o, berekenTemplate(o), "nl", { aftekening: false, print: false });
-    const p = h.paginas.find((x) => x.titel.endsWith("Kast: binnenscharnieren"))!;
-    const t = tekst(p.svg);
-    // W9: de kolom "Nodig" noemt de stroken met hun platen en hun maat
-    const vlak = t.replace(/\n/g, " ");
-    expect(vlak).toMatch(/K1–K2, K2–K3 · 23 × 141,5/);
-    for (const code of ["K1", "K2", "K3"]) expect(p.svg).toContain(`data-code="${code}"`);
-  });
-});
 
 describe("6.10 D2 en 6.12 D7: de linnen scharnieren zitten aan de vaste romp of doos", () => {
   it("D2: deur aan zijwand Z van de romp; D7: klep aan de achterwand B1", () => {

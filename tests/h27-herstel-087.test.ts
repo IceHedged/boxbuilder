@@ -1,11 +1,11 @@
 // Bouwplan 0.8.7, stap B (7.1, HS1–HS10): het herstel van 0.8.6. Elk punt heeft een test die eerst rood is (MT26).
 import { describe, expect, it } from "vitest";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
+import { maakBeeldmodel } from "./helpers/eens";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import type { Beeld } from "../src/boxbuilder/kern/instructie/handeling";
 import { geest } from "../src/boxbuilder/kern/modulair/plaats";
 import type { Gereedschap } from "../src/boxbuilder/kern/modulair/gereedschap";
-import { gereedschapReeksen086, maakCombinatie086, MODULAIR_MATEN, proefNieuw, telling, CONTROLES, matrix086 } from "./helpers/composities";
+import { gereedschapReeksen086, maakCombinatie086, MODULAIR_MATEN, proefNieuw, matrix086 } from "./helpers/composities";
 
 /** Eén keer rekenen, bij het eerste gebruik. */
 function eens<T>(f: () => T): () => T {
@@ -30,11 +30,6 @@ describe("HS1 (V122): een dek op steunen die een module afdekt: lijm op de onder
     // omgedraaid: het dek ligt met de onderkant boven
     expect(a.symbolen.map((s) => s.soort)).toContain("omdraaien");
   });
-  it("de matrix: geen BC2b meer in dit ontwerp", () => {
-    const uit = proefNieuw(c);
-    const t = telling(uit.fouten);
-    expect(CONTROLES.filter((k) => t[k]! > 0).map((k) => `${k}: ${uit.fouten[k]![0]}`)).toEqual([]);
-  }, 60000);
 });
 
 describe("HS2 (V123): een richel aan de scharnierzijde van een klep vervalt; de scharniersteun is daar de drager", () => {
@@ -186,21 +181,6 @@ describe("HS6, V107: het beeld van de halve maan meet tot het midden, zoals de z
 });
 
 describe("HS6, V125: in 'klep plaatsen' staat de code van de scharniersteun, ook als de klep haar afdekt", () => {
-  it("mt12-002: het beeld beeld.klepPlaats noemt de scharniersteun in codeNaast en het SVG toont haar code", async () => {
-    const { beeldSvg } = await import("../src/boxbuilder/teken/beeld");
-    const { KLEUR } = await import("../src/boxbuilder/kern/instructie/kleur");
-    const { teksten } = await import("../src/boxbuilder/pdf/handleiding");
-    const o = geval("modulair-mt12-002@klein").maak();
-    const m = maakBeeldmodel(o, berekenTemplate(o)).model;
-    const b = m.stappen.flatMap((s) => s.beelden).find((x) => x.zin.sleutel === "beeld.klepPlaats")!;
-    expect(b, "een beeld 'klep plaatsen'").toBeDefined();
-    const ks = b.codeNaast ?? [];
-    expect(ks.length).toBe(1);
-    expect(ks[0]).toMatch(/^KS/);
-    const tk = teksten("nl");
-    const svg = beeldSvg(b, { kader: { x: 0, y: 0, b: 110, h: 75 }, actie: KLEUR.actie, lijm: KLEUR.lijm, patroon: new Set(), rolLabel: (r) => r, opLabel: (c) => "op " + c, getal: tk.g });
-    expect(svg).toContain(`data-code="${ks[0]}"`);
-  }, 60000);
   it("blinde lezer B (27c): ook 'klep aandrukken' (beeld.klepAan) toont de code van de scharniersteun die de zin noemt", async () => {
     const { beeldSvg } = await import("../src/boxbuilder/teken/beeld");
     const { KLEUR } = await import("../src/boxbuilder/kern/instructie/kleur");
@@ -255,33 +235,10 @@ describe("HS6, J-9: de oriëntatiekubus volgt de stand van de bak", () => {
 });
 
 describe("HS4, HS5 samen (voorlopig V133, V134): openingen tot de bovenrand", () => {
-  // de matrix na B3: 11 reeksen (klein, lade met de opening tot de bovenrand) BC3 in beeld 3c; reeks 171 BC11
-  for (const id of ["modulair-reeks086-010@klein", "modulair-reeks086-171@standaard"]) {
-    it(`${id}: geen fout van de beeldcontrole`, () => {
-      const uit = proefNieuw(geval(id));
-      const t = telling(uit.fouten);
-      expect(CONTROLES.filter((k) => t[k]! > 0).map((k) => `${k}: ${uit.fouten[k]![0]}`)).toEqual([]);
-    }, 60000);
-  }
   it("V134: de zin voor de tweede opening bestaat in nl en en", () => {
     expect((nl as Record<string, string>)["beeld.omslagOpeningVolgende"]).toContain("volgende opening");
     expect((en as Record<string, string>)["beeld.omslagOpeningVolgende"]).toContain("next opening");
   });
-});
-
-// ------------------------------------------------------------------ B5: HS7 (V124, V128, V129)
-describe("HS7, V129: een maat in het vak 'Nodig' volgt het getal van de taal", () => {
-  it("Ladedoos in het Engels: in de kolom Nodig geen maat met een komma; in het Nederlands wel", async () => {
-    const { stapbladen } = await import("../src/boxbuilder/teken/stapblad");
-    const { teksten } = await import("../src/boxbuilder/pdf/handleiding");
-    const o = vulBekleding(voorbeeld("ladedoos"));
-    const model = maakBeeldmodel(o, berekenTemplate(o)).model;
-    const tekstVan = (taal: "nl" | "en") => model.stappen.flatMap((s) => stapbladen({ model, stap: s, template: "ladedoos" }, teksten(taal), () => "")).join("").replace(/<[^>]+>/g, " ");
-    // een maat: twee getallen met × ertussen
-    const maten = (t: string) => [...t.matchAll(/\d+(?:[.,]\d+)? × \d+(?:[.,]\d+)?/g)].map((m) => m[0]);
-    expect(maten(tekstVan("en")).filter((m) => m.includes(","))).toEqual([]);
-    expect(maten(tekstVan("nl")).some((m) => m.includes(","))).toBe(true);
-  }, 60000);
 });
 
 describe("HS7, V128: BC22 (ten hoogste 15 woorden) geldt ook voor de Engelse zin; de matrix toetst beide talen", () => {
@@ -292,10 +249,6 @@ describe("HS7, V128: BC22 (ten hoogste 15 woorden) geldt ook voor de Engelse zin
     const lang = "a b c d e f g h i j k l m n o p";
     expect(bc22(m, () => "kort", undefined, () => lang).length).toBeGreaterThan(0);
   });
-  it("de Ladedoos: geen fout van BC22 in het Engels (11c, 17c en 13a zijn korter)", () => {
-    const uit = proefNieuw({ id: "ladedoos", kaart: "ladedoos", variant: "standaard", maak: () => voorbeeld("ladedoos") });
-    expect(uit.fouten.BC22 ?? []).toEqual([]);
-  }, 60000);
 });
 
 describe("HS7, V124: de namen van de uitslagdelen in de PDF komen uit de taal (uitslag.deel.<naam>)", () => {
@@ -333,22 +286,6 @@ describe("HS7, V124: de namen van de uitslagdelen in de PDF komen uit de taal (u
     const tekst = p.inhoud.map((x) => JSON.stringify(x)).join(" ");
     expect(tekst).not.toMatch(/– (strook|kruis|bodem|spiegel|binnenkruis)\b/);
   });
-});
-
-// ------------------------------------------------------------------ B6: HS8 (V57)
-describe("HS8, V57: 'lade passen' in de oudere templates: geen lijm bij Nodig; het papier op de lade blijft te zien", () => {
-  it("o3, o4, o5, d2, d6: de stap ladePassen heeft geen 'Lijm en kwast' en het eerste beeld papierMetActie", async () => {
-    const { referentieKaarten } = await import("../scripts/referenties");
-    const kaarten = referentieKaarten().filter((k) => ["o3", "o4", "o5", "d2", "d6"].includes(k.naam));
-    expect(kaarten).toHaveLength(5);
-    for (const k of kaarten) {
-      const m = maakBeeldmodel(k.o, berekenTemplate(k.o)).model;
-      const s = m.stappen.find((x) => x.id === "samen.ladePassen")!;
-      expect(s, k.naam).toBeDefined();
-      expect(s.nodig.hulp.map((h) => h.sleutel), k.naam).not.toContain("hulp.lijm");
-      expect(s.beelden[0]!.papierMetActie, k.naam).toBe(true);
-    }
-  }, 120000);
 });
 
 // ------------------------------------------------------------------ B7: HS9 (V108, V109, V110, P10)

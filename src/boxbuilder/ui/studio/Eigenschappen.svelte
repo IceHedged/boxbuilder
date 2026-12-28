@@ -25,11 +25,12 @@
   import Vakkenpaneel from "../Vakkenpaneel.svelte";
   import Modulairpaneel from "./Modulairpaneel.svelte";
   import { isStandaardPas, PASVELDEN, pasregels } from "../../kern/modulair/pasregels";
-  import { bakIn, inzetIn, ladeIn, plateauIn, STANDAARD_MODULAIR } from "../../kern/modulair/boom";
+  import { bakIn, inzetIn, ladeIn, plateauIn, SEGMENT_DOOS, STANDAARD_MODULAIR } from "../../kern/modulair/boom";
   // RP1 (0.9.6, stap D; V574): de cel in elke romp (een pad met de naam van de romp)
   import { celIn, ladePlank, rompVanPad, vakkenSegment } from "../../kern/modulair/romp-bediening";
   import { meerRompen } from "../../kern/modulair/rompen";
-  import { BASIS } from "../../kern/modulair/basis";
+  import { BASIS, hsVrij } from "../../kern/modulair/basis";
+  import { heeftDeellijn } from "../../kern/modulair/toren";
   import type { Gereedschap as CelGereedschap } from "../../kern/modulair/gereedschap";
   import { staat } from "../staat.svelte";
   import { profielen, voegToe, werkBij, uniekeNaam } from "../materiaalprofielen.svelte";
@@ -54,6 +55,9 @@
     botsing: Botsresultaat | null;
     openStand: number;
     onopen: (v: number) => void;
+    /** V845 (0.9.7, stap D): de stand van helft B en de weg erheen voor het paneel Deellijn, als de beweging fasen heeft. */
+    deellijnOpen?: number;
+    opDeellijnOpen?: (v: number) => void;
     symmetrie?: boolean;
     /** EV4: het vlak dat in 3D is aangeklikt (n telt elke klik, ook op hetzelfde vlak). */
     kies?: { vlak: string; n: number } | null;
@@ -68,14 +72,13 @@
     /** MO4: het veld bij een maat (naam), voor typen op het model; null = geen veld dat je kunt invullen. */
     veldVan?: (naam: string) => VeldOpModel | null;
   }
-  let { resultaat, maten, botsing, openStand, onopen, symmetrie = $bindable(true), kies = null, cel = null, opcel = () => false, romp = null, kiesRomp = () => {}, eenvoudig = $bindable([]), veldVan = $bindable(() => null) }: Props = $props();
+  let { resultaat, maten, botsing, openStand, onopen, deellijnOpen, opDeellijnOpen, symmetrie = $bindable(true), kies = null, cel = null, opcel = () => false, romp = null, kiesRomp = () => {}, eenvoudig = $bindable([]), veldVan = $bindable(() => null) }: Props = $props();
 
   const o = $derived(staat.ontwerp);
   const tpl = $derived(o.template as TemplateId);
   const info = $derived(templateInfo(o.template));
   /** TO1 (0.9.6): een modulaire doos met de basis toren heeft de invoer van de Bakkentoren (H17.2). */
   const torenInvoer = $derived(o.template === "modulair" && BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].invoer === "toren");
-  const DEELLIJN = ["d2", "d3", "bakkentoren"];
 
   // EV2: Eenvoudig of Alles, onthouden
   const NIVEAU = "bound.boxbuilder.niveau";
@@ -118,6 +121,7 @@
   }
   // B2: hs hoort bij het segment; de andere afgeleide parameters bij het ontwerp
   function isVast(naam: string): boolean {
+    if (naam === "hs" && o.template === "modulair") return o.segmenten?.[SEGMENT_DOOS]?.schotHoogte?.status === "vastgezet";
     if (naam === "hs") return Object.values(o.segmenten ?? {}).some((s) => s.schotHoogte?.status === "vastgezet");
     return o.parameters[naam]?.status === "vastgezet";
   }
@@ -128,7 +132,9 @@
       : { waarde: w, bron: "template" as const, status: "afgeleid" as const };
     if (naam === "hs") {
       o.segmenten ??= {};
-      for (const id of Object.keys(info.segmenten)) o.segmenten[id] = { ...(o.segmenten[id] ?? {}), schotHoogte: par };
+      // V828 (0.9.7, stap C3; 27.33, de bediening): een modulaire doos heeft geen segmenten in haar template (MA7); de
+      // schotten van de doos lezen hs uit het segment "bak", zoals bij de Vakkenbak en de Scharnierdoos
+      for (const id of o.template === "modulair" ? [SEGMENT_DOOS] : Object.keys(info.segmenten)) o.segmenten[id] = { ...(o.segmenten[id] ?? {}), schotHoogte: par };
     } else {
       o.parameters[naam] = par;
     }
@@ -189,6 +195,8 @@
     const regel = regelVan(naam);
     if (!regel) return null;
     const vast = isVast(naam);
+    // V844: bij een basis waar hs niet vast te zetten is, is de waarde alleen te lezen (staat zij al vast: wel vrij te geven)
+    if (naam === "hs" && o.template === "modulair" && !vast && !hsVrij((o.modulair ?? STANDAARD_MODULAIR).basis)) return { soort: "veld", naam, id: naam, regel, alles: true, waarde, uit: true, slot: "alleen", onwijzig: () => {} };
     return { soort: "veld", naam, id: naam, regel, alles: true, waarde, uit: !vast, slot: vast ? "vrij" : "berekend", onslot: () => zetAfgeleid(naam, undefined, !vast), onwijzig: (w) => zetAfgeleid(naam, w) };
   }
 
@@ -268,8 +276,9 @@
         const regel = regelVan(n);
         if (regel) uit.push({ soort: "keuze", naam: n, regel, alles: false, waarde: o.parameters[n]?.waarde ?? info.schakelaarStandaard?.[n] ?? 0, tekst: t(`schakelaar.${n}` as Sleutel), zet: (w) => zetVorm(n, Number(w)) });
       }
+      // (V844: bij de basis toren staat de dekselhoogte hd in het paneel Bakken, niet ook in een eigen groep Deksel)
       // afgeleid, vast te zetten (B2), en berekend (alleen lezen); alleen wat de template nu heeft (O1: hd alleen met deksel)
-      for (const n of info.afgeleid.filter((x) => resultaat.afgeleid[x] !== undefined)) {
+      for (const n of info.afgeleid.filter((x) => resultaat.afgeleid[x] !== undefined && !(torenInvoer && x === "hd"))) {
         const r = afgeleidRij(n, resultaat.afgeleid[n]);
         if (r) uit.push(r);
       }
@@ -371,7 +380,8 @@
       if (o.template === "bakkentoren") extra.push("bakken");
       // TO1 (0.9.6, stap D; V574): de invoer van de toren (Ab, Db, n, H of hb, dak of deksel, de helft per laag …)
       if (torenInvoer) extra.push("basisdoos", "bakken");
-      if (DEELLIJN.includes(o.template)) extra.push("deellijn");
+      // H19.2; V652, V830 (0.9.7, stap D): ook de modulaire toren
+      if (heeftDeellijn(o)) extra.push("deellijn");
       if (modulair) {
         extra.push("basisdoos");
         if (celBestaat) extra.push("cel");
@@ -394,6 +404,8 @@
       // materiaal onderaan; sluiting, onderdelen en vakken net erboven
       // TO1 (0.9.6, stap D): bij een modulaire doos met de basis toren staat Bakken (de invoer van H17.2) na Basisdoos
       if (g.id === "bakken" && modulair) return 899.5;
+      // V830: en Deellijn daarna
+      if (g.id === "deellijn" && modulair) return 899.6;
       return g.id === "materiaal" ? 1000 : i >= 0 ? i : 900 + ["sluiting", "onderdelen", "vakken"].indexOf(g.id);
     };
     return [...per.values()].sort((a, b) => volgorde(a) - volgorde(b) || a.sleutel.localeCompare(b.sleutel));
@@ -526,7 +538,7 @@
         {/each}
         {#if (g.id === "basisdoos" || g.id === "cel" || g.id === "lossebak" || g.id === "lade" || g.id === "dek" || g.id === "deurtje" || g.id === "greep" || g.id === "inzet" || g.id === "plateau") && modulair}<Modulairpaneel deel={g.id} {cel} doe={opcel} {romp} {kiesRomp} kern={g.id === "basisdoos" ? basisKern : []} gebouwd={g.id === "basisdoos" ? rompenGebouwd : null} />{/if}
         {#if g.id === "bakken" && resultaat}<Bakkentorenpaneel {resultaat} {botsing} inModulair={modulair} kiesLaag={modulair ? (i) => kiesRomp(`laag${i}`) : undefined} />{/if}
-        {#if g.id === "deellijn" && resultaat && DEELLIJN.includes(o.template)}<Deellijnpaneel {resultaat} {botsing} open={openStand} {onopen} />{/if}
+        {#if g.id === "deellijn" && resultaat && heeftDeellijn(o)}<Deellijnpaneel {resultaat} {botsing} open={deellijnOpen ?? openStand} onopen={opDeellijnOpen ?? onopen} />{/if}
         {#if g.id === "sluiting" && resultaat}<Sluitingpaneel {resultaat} bind:symmetrie />{/if}
         {#if g.id === "onderdelen" && resultaat}<Onderdelenlijst {resultaat} />{/if}
         {#if g.id === "lade" && resultaat && ladeSegment}<Ladepaneel {resultaat} segment={staat.segment!} />{/if}

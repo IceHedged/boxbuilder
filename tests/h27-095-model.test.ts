@@ -113,7 +113,15 @@ describe("G22, V455, MT51: een bestand van 0.9.4, 0.9.3, 0.9.2 en 0.8.8 opent me
     const terug = heenEnTerug(r.ontwerp);
     expect(terug.waarschuwingen).toBeUndefined();
     expect(schrijfOntwerp(terug.ontwerp)).toBe(schrijfOntwerp(r.ontwerp));
-    const hash = createHash("sha256").update(JSON.stringify(berekenTemplate(r.ontwerp))).digest("hex");
+    // O-096-50 (0.9.7, stap C1; V662, V679): het binnenvlak van een lade met een lusje noemt nu haar lusje (`lusje` in
+    // `extra.lades`); het vel wordt daardoor 11 langer aan één kant. De hash telt dat ene veld niet mee: al het andere van de
+    // uitvoer is nog gelijk aan 0.9.4 (het vel zelf rekent tests/h27-097-lades.test.ts na)
+    const zonderLusje = (k: string, v: unknown) => (k === "lusje" && v !== null && typeof v === "object" && "voorwand" in v ? undefined : v);
+    // V883, V885 (0.9.7, stap F): de naam van een wand volgt haar lengte (`naam` bij MB en MC), en een vel van een steun noemt het
+    // eind bij de opening van een lade (`exemplaren`). Ook die twee velden tellen niet mee; al het andere is gelijk aan 0.9.4
+    // (tests/h27-097-wandnamen.test.ts en tests/h27-097-steunflap.test.ts rekenen ze na)
+    const zonderNieuw = (k: string, v: unknown) => (k === "exemplaren" && Array.isArray(v) && v.some((x) => typeof x === "object" && x && "zijde" in x) ? undefined : k === "naam" && /^deel\.modulair\.M[BC]\d$/.test(String(v)) ? undefined : zonderLusje(k, v));
+    const hash = createHash("sha256").update(JSON.stringify(berekenTemplate(r.ontwerp), zonderNieuw)).digest("hex");
     expect(hash).toBe(UITVOER[bestand]);
   });
 });
@@ -252,7 +260,7 @@ describe("27.29, tabel Gegevensmodel 0.9.5: elke nieuwe code heeft een tekst met
   it("FP3, V451: de samenvoeging frontplaat passen met de zin van K1", () => {
     beide("samen.frontplaatPassen.kop");
     beide("samen.frontplaatPassen.uitleg");
-    expect(NL["samen.frontplaatPassen.uitleg"]).toContain("Controleer de maat van de frontplaat tegen de opening: rondom 3 over de opening.");
+    expect(NL["samen.frontplaatPassen.uitleg"]).toContain("Controleer de maat van de frontplaat tegen de opening: rondom 3 mm over de opening.");
     expect(EN["samen.frontplaatPassen.uitleg"]).toContain("3 mm");
   });
 });

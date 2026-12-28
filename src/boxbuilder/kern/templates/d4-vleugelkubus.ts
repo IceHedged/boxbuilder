@@ -123,8 +123,9 @@ function bouwplan(): Bouwplan {
       { id: "middenbak", soort: "bak", bij: groep("bak") },
       { id: "schaal", soort: "schaal", bij: groep("schaal"), exemplaar: (b) => (/L\d*$/.test(b.id) ? "L" : "R") },
     ],
-    // 6.11, BV5, BB15 (V4, N49): de stroken komen als de skeletten van bak en schalen klaar zijn: vóór de
-    // buitenbekleding van de schalen én van de middenbak (op kaal karton; het papier loopt erover)
-    samen: [{ id: "schalenScharnier", delen: ["middenbak", "schaal"], verbinding: "linnen", vlak: "scharnier", fase: { middenbak: 1, schaal: 1 }, voor: { middenbak: 3, schaal: 3 } }],
+    // 6.11, BV5, BB15, N49 (V990; O-097-82): het kruisvel om de middenbak kan niet meer op C als de stroken er al zitten. Daarom
+    // eerst de middenbak buiten bekleden, dan de stroken: op de middenbak op het papier, op de schalen op het kale karton (het
+    // papier van een schaal loopt eroverheen)
+    samen: [{ id: "schalenScharnier", delen: ["middenbak", "schaal"], verbinding: "linnen", vlak: "scharnier", fase: { middenbak: 3, schaal: 1 }, voor: { middenbak: 6, schaal: 3 } }],
   };
 }

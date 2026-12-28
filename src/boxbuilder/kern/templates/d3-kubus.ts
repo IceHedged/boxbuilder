@@ -116,15 +116,18 @@ function bereken(o: Ontwerp): TemplateResultaat {
     return { ...rechthoekDeel(naam, W - 2 * t, h, [aanScharnier && inDeksel ? 0 : om, 0, aanScharnier && !inDeksel ? 0 : om, 0]), doel: [[doel]] };
   };
   const binnenZij = (naam: string, h: number, doel: string): PolyDeel => ({ ...rechthoekDeel(naam, W - 2 * t, Math.max(h - t, 1), [-2, -2, -2, -2]), doel: [[doel]] });
+  // V884 (0.9.7, stap F; O-097-30): op de deellijn een verstek in het vel van de klep; anders steken de hoekflappen voorbij de wand
+  const deellijnRand = (pts: P2[]) => pts.findIndex((q, i) => { const z = pts[(i + 1) % pts.length]!; return Math.abs(z[0] - q[0]) > 1e-6 && Math.abs(z[1] - q[1]) > 1e-6; });
   const bekleding: Bekledingsvlak[] = [
     polyVlak("bak.buiten", "buiten", [
-      { naam: "voorwand", punten: wand.rechts, omslag: alleOm(wand.rechts, om), aantal: 2, doel: [["BV1"], ["BV2"]] },
+      // V995 (0.9.7, stap H; STOP 3, vraag 8; O-097-57): de bak ook
+      { naam: "voorwand", punten: wand.rechts, omslag: alleOm(wand.rechts, om), aantal: 2, doel: [["BV1"], ["BV2"]], ...(deellijnRand(wand.rechts) >= 0 ? { verstek: deellijnRand(wand.rechts) } : {}) },
       zij("zijwand links", a - j / 2, "BZL"),
       zij("zijwand rechts", b - j / 2, "BZR"),
       { ...rechthoekDeel("bodem", L - 2, W - 2, [0, 0, 0, 0]), doel: [["A"]] },
     ], buiten("BV1", "BV2", "BZL", "BZR", "A"), "bakBekleden"),
     polyVlak("deksel.buiten", "buiten", [
-      { naam: "voorwand", punten: wand.links, omslag: alleOm(wand.links, om), aantal: 2, doel: [["DV1"], ["DV2"]] },
+      { naam: "voorwand", punten: wand.links, omslag: alleOm(wand.links, om), aantal: 2, doel: [["DV1"], ["DV2"]], ...(deellijnRand(wand.links) >= 0 ? { verstek: deellijnRand(wand.links) } : {}) },
       zij("zijwand links", H - a - j / 2, "DZL"),
       zij("zijwand rechts", H - b - j / 2, "DZR"),
       { ...rechthoekDeel("top", L - 2, W - 2, [0, 0, 0, 0]), doel: [["T"]] },

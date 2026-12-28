@@ -1,7 +1,7 @@
 // H11.6: O5 ladekast: zijwanden Z over de volle hoogte; bodem, legplanken en top P tussen de zijwanden;
 // achterwand R achter alles. Lades met frontplaat tf = t alleen met de schakelaar "Frontplaat" (N14, plan 0.6).
 import { karton } from "../bouwstenen/karton";
-import { bouwLade, type Lade } from "../bouwstenen/lade";
+import { bouwLade, lusjeEindBoven, type Lade } from "../bouwstenen/lade";
 import { waarde, type Ontwerp } from "../ontwerp";
 import { blokTussen, verschuif, type Blok3D } from "../ruimte";
 import { afgeleidOf, dikten, ladeDelen, metCode, voegSamen } from "./gemeen";
@@ -98,7 +98,7 @@ export function berekenRomp(o: Ontwerp, opties: RompOpties): TemplateResultaat {
           ),
         ]
       : []),
-    ...ladeVlakken(lades, lades.map((_, i) => ({ front: tf > 0 ? `LF${i + 1}` : `LV${i + 1}b`, voorwand: `LV${i + 1}b`, achter: `LV${i + 1}a`, zij: [`LZ${i + 1}a`, `LZ${i + 1}b`] as [string, string], bodem: `LB${i + 1}` })), t, tf),
+    ...ladeVlakken(lades, lades.map((_, i) => ({ front: tf > 0 ? `LF${i + 1}` : `LV${i + 1}b`, voorwand: `LV${i + 1}b`, achter: `LV${i + 1}a`, zij: [`LZ${i + 1}a`, `LZ${i + 1}b`] as [string, string], bodem: `LB${i + 1}` })), t, tf, lades.map((l) => lusjeEindBoven(l, t))), // BV3, O-096-50 (V679): het lusje onder het binnenvel
   ];
 
   return {
@@ -119,7 +119,8 @@ export function berekenRomp(o: Ontwerp, opties: RompOpties): TemplateResultaat {
     segmenten: {},
     meldingen,
     // GV3 (plan 0.6.1): een mal met de vakhoogte om de legplanken op hoogte te zetten
-    ...(n > 1 ? { hulpmiddelen: [...new Set(hoogten.slice(0, n - 1))].map((h) => ({ code: "mal", lengte: Bi - 2, breedte: h, aantal: 1 })) } : {}),
+    // V997 (0.9.7, stap H; O-097-85): de legplanken drogen tegelijk, elk op haar eigen mal: samen het aantal lades min één
+    ...(n > 1 ? { hulpmiddelen: [...new Set(hoogten.slice(0, n - 1))].map((h) => ({ code: "mal", lengte: Bi - 2, breedte: h, aantal: hoogten.slice(0, n - 1).filter((x) => x === h).length, extra: true as const })) } : {}),
   };
 }
 

@@ -7,7 +7,8 @@ import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import { effectieveStuklijst, teSnijden } from "../src/boxbuilder/kern/stuklijst";
 import type { TemplateId } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate, KAARTEN, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
-import { grijsbordPaginas, maakHandleidingVan, teksten } from "../src/boxbuilder/pdf/handleiding";
+import { grijsbordPaginas, teksten } from "../src/boxbuilder/pdf/handleiding";
+import { maakHandleidingVan } from "./helpers/eens";
 
 const plaat = (code: string, lengte: number, breedte: number, aantal = 1): Plaat => ({ code, lengte, breedte, aantal, dikte: 2, rol: "overig" }) as unknown as Plaat;
 const kraagdoos = () => berekenTemplate(nieuwOntwerpVan("kraagdoos", "nl")).karton;
@@ -87,20 +88,6 @@ describe("GB6: elk deel uit de stuklijst op precies één vel", () => {
       expect(new Set(labels).size).toBe(nodig);
     });
   }
-
-  it("F14: clamshell met lade: K2, G en RA staan op een vel; de kolom Vel heeft geen –", () => {
-    const o = nieuwOntwerpVan("o3", "nl");
-    const g = grijsbordVellen(teSnijden(effectieveStuklijst(o, berekenTemplate(o))));
-    const op = g.vellen.flatMap((v) => v.aftekening.delen.map((d) => d.label));
-    for (const code of ["K1", "K2", "K3", "G", "RA", "RV"]) expect(op).toContain(code);
-    // 7.3: de delen die niet op A5 passen op 4 × A4, de andere vullen de rest
-    expect(g.vellen.filter((v) => v.naam === "A4")).toHaveLength(4);
-    const h = maakHandleidingVan(o, berekenTemplate(o), "nl", { aftekening: false, print: false });
-    // de kolom Vel staat op x = 186 + 85 (teken/handleiding.ts)
-    const cellen = [...h.paginas[1]!.svg.matchAll(/<text x="271"[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]);
-    expect(cellen.length).toBeGreaterThan(1);
-    expect(cellen).not.toContain("–");
-  });
 });
 
 describe("GB7: gedeelde snede tussen rechthoeken", () => {
@@ -256,7 +243,7 @@ describe("SM27 (kern): de handleiding tekent het paar met één schuine snee", (
     const aan = pdf();
     const uit = pdf(false);
     expect(aan.length).toBeLessThan(uit.length);
-    expect(aan.some((svg) => svg.includes('data-snee="schuin"') && svg.includes("Snijd daarna de schuine lijn."))).toBe(true);
+    expect(aan.some((svg) => svg.includes('data-snee="schuin"') && svg.includes("Snijd daarna de schuine lijn ertussen."))).toBe(true);
     expect(uit.some((svg) => svg.includes('data-snee="schuin"'))).toBe(false);
   });
 });

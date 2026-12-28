@@ -3,6 +3,7 @@
 import { bewerk, verschuifSchot, STANDAARD_VAKREGELS } from "../bouwstenen/vakindeling";
 import { berekenMaten } from "../maten";
 import { standaardInstellingen, type Onderdeel, type Ontwerp, type Parameter, type Vakindeling, type Wijziging } from "../ontwerp";
+import { oudeSchotcode } from "../plaatnamen";
 import type { Blok3D } from "../ruimte";
 import { berekenTemplate, type TemplateResultaat } from "../templates";
 import { EIGENAARS, type As, type Eigenaarsregel } from "./eigenaars";
@@ -58,7 +59,7 @@ function codeVan(ctx: Context, id: string): string {
 }
 
 function idsVan(ctx: Context, codes: string[]): string[] {
-  if (ctx.blokken) return ctx.blokken.filter((b) => codes.includes(b.code)).map((b) => b.id);
+  if (ctx.blokken) return ctx.blokken.filter((b) => codes.includes(oudeSchotcode(b.code))).map((b) => b.id);
   return codes.flatMap((c) => {
     const n = ctx.aantallen?.[c] ?? 1;
     return n === 1 ? [c] : Array.from({ length: n }, (_, i) => `${c}${i + 1}`);
@@ -68,7 +69,7 @@ function idsVan(ctx: Context, codes: string[]): string[] {
 function regelVoor(ctx: Context, id: string, as: As, soort: Eigenaarsregel["soort"]): Eigenaarsregel | undefined {
   const code = codeVan(ctx, id);
   return (EIGENAARS[ctx.template] ?? []).find(
-    (r) => r.as === as && r.soort === soort && r.codes.includes(code) && (!r.ids || r.ids.includes(id)),
+    (r) => r.as === as && r.soort === soort && r.codes.includes(oudeSchotcode(code)) && (!r.ids || r.ids.includes(id)),
   );
 }
 
@@ -173,10 +174,10 @@ function vertaalKern(ctx: Context, log: Wijziging[]): Vertaling {
 
 /** H8.2 O1: ligt een nieuw kort schot over een hele rij? Geeft de rij (of undefined). */
 function rijVoorNieuwSchot(ctx: Context, nieuw: Onderdeel): number | undefined {
-  if (nieuw.code !== "SK" || !ctx.blokken) return undefined;
+  if (oudeSchotcode(nieuw.code) !== "SK" || !ctx.blokken) return undefined;
   const wand = ctx.blokken.filter((b) => b.code === "A")[0];
   if (!wand) return undefined;
-  const schotten = ctx.blokken.filter((b) => b.code === "SL").map((b) => (b.min[2] + b.max[2]) / 2).sort((a, b) => a - b);
+  const schotten = ctx.blokken.filter((b) => oudeSchotcode(b.code) === "SL").map((b) => (b.min[2] + b.max[2]) / 2).sort((a, b) => a - b);
   const z0 = nieuw.positie.z;
   const z1 = z0 + nieuw.breedte;
   const grenzen = [wand.min[2], ...schotten, wand.max[2]];
