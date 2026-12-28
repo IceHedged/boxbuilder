@@ -128,6 +128,13 @@ textarea {
 :where(:root[data-thema="donker"]) ::placeholder {
   color: var(--inkt-70);
 }
+/* de knop van een bestandskiezer (input type=file): in donker uit tokens, zoals een kale knop */
+:where(:root[data-thema="donker"]) ::file-selector-button {
+  background-color: var(--papier);
+  color: var(--inkt);
+  border: 1px solid var(--inkt-55);
+  border-radius: 2px;
+}
 
 /* Reserveletter voor tekens die Libron niet heeft (→, ⟲); ook nodig om ze in de PDF juist te meten. */
 @font-face {

@@ -64,7 +64,7 @@ describe("TT2 (TH4): alleen thema.css heeft een selector op data-thema", () => {
     expect(kaal.length).toBeGreaterThan(0);
     for (const b of kaal) {
       const rest = b.selector.slice(KAAL.length);
-      expect(rest === "::placeholder" || /^:where\([^{}]+\)$/.test(rest), b.selector).toBe(true);
+      expect(rest === "::placeholder" || rest === "::file-selector-button" || /^:where\([^{}]+\)$/.test(rest), b.selector).toBe(true);
       expect(rest, b.selector).not.toMatch(/[.#]/); // geen class of id van een component
       for (const [naam, waarde] of b.regels) {
         expect(naam.startsWith("--"), `${b.selector}: ${naam}`).toBe(false);
