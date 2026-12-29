@@ -18,7 +18,7 @@ import type { Samenvoeging, Verbinding } from "../onderdelen";
 import type { Ontwerp, Parameter, TemplateId } from "../ontwerp";
 import type { Blok3D, Mat, Vec3 } from "../ruimte";
 import type { Stand } from "../stand";
-import type { Hulpmiddel, TemplateResultaat } from "../templates/type";
+import type { Hulpmiddel, TemplateInfo, TemplateMelding, TemplateResultaat } from "../templates/type";
 
 /** Wat een vorm in een resultaat zet: een veld van het plan (`TemplateResultaat.modulair`). */
 export type MetPlan = Pick<TemplateResultaat, "modulair">;
@@ -96,6 +96,8 @@ export interface BouwHulp {
   /** De bestaande motor voor één romp, in haar eigen assen (RP1). */
   berekenRomp(o: Ontwerp, romp?: string): TemplateResultaat;
   voegHulpmiddel(lijst: Hulpmiddel[], h: Hulpmiddel): void;
+  /** MA4, MR22: de meldingen van een vak dat verdween met een module erin. */
+  zonderVak(m: Modulair): TemplateMelding[];
 }
 
 /** `weiger` van het gereedschap (gereedschap.ts): de code met haar reden en remedie. */
@@ -125,8 +127,12 @@ export interface VormRegels {
   geenKant?(eerste: Weigering): Weigering;
   /** H2: het hele resultaat van een ontwerp met deze vorm. */
   bouw?(o: Ontwerp, hulp: BouwHulp): TemplateResultaat;
+  /** H2, MA2: het ontwerp zoals de template van de basisdoos het leest; ontbreekt: O1 of O2 met de vakken van de doos. */
+  basisOntwerp?(o: Ontwerp): Ontwerp;
+  /** H2, MR16: de kale basis van één romp als zij niet de basisdoos zelf is (een bak van de toren). */
+  rompBasis?(o: Ontwerp, romp: string | undefined): TemplateResultaat;
   /** H2: de onderdelen en samenvoegingen; undefined: het bouwplan van de basisdoos en de modules. */
-  bouwplan?(r: TemplateResultaat): Bouwplan | undefined;
+  bouwplan?(r: TemplateResultaat, bekleding: Parameters<TemplateInfo["bouwplan"]>[1]): Bouwplan | undefined;
   /** H6, LO2: de stand met de rompen open en de lades dicht. */
   rompenOpen?(r: TemplateResultaat): Stand;
   /** H6, V577, V619: de koppen van de splitpennen (geen karton, niet in `blokken`), voor 3D en de beelden. */

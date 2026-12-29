@@ -1,14 +1,10 @@
 // H27.31, RP6 (V521): het wisselen van basis (hierheen uit toren.ts, onderhoud 0.9.9). Geen DOM.
 import type { Ontwerp, Parameter } from "../ontwerp";
-import { BAKKENTOREN_INVOER, BAKKENTOREN_NIEUW } from "../templates/bakkentoren";
 import type { TemplateMelding } from "../templates/type";
 import { VORM_REGELS } from "../contract/vormen-regels";
 import { BASIS, type Basis } from "./basis";
 import { STANDAARD_MODULAIR, type Modulair } from "./boom";
 import { meerRompen, rompenMetInhoud } from "./rompen";
-
-/** RP6, H17.2: de invoer van de toren die geen standaardwaarde in het ontwerp heeft (ontbreekt = de standaard van H17.2). */
-const TOREN_EIGEN = new Set(["bovenkant", "scharnierhoek", "vast", "hb", "c", "v", "j", "sd"]);
 
 const par = (waarde: number): Parameter => ({ waarde, bron: "template", status: "vastgezet" });
 
@@ -49,18 +45,5 @@ export function basisWissel(o: Ontwerp, basis: Basis): BasisWissel | { weigering
   // RP6: van de ene basis met meer rompen naar de andere (toren ↔ ladetoren): de namen van de rompen verschillen; hebben
   // de andere rompen inhoud, dan weigert de app zoals bij terug naar één romp (`basisRompen`)
   if (meerRompen(o) && rompenMetInhoud(o).length) return { weigering: "basisRompen" };
-  const eigen = VORM_REGELS.find((x) => x.vorm.rompen === naar.rompen)?.wissel;
-  if (eigen) return eigen(o, rest, basis, par);
-  // naar de toren: de standaard van H17.2 en van een nieuw ontwerp (BA3)
-  const invoer: Record<string, number> = { ...BAKKENTOREN_INVOER, ...BAKKENTOREN_NIEUW };
-  // RP6: de toren krijgt zijn STANDAARD (H17.2: dak, de hoogte H vast, de scharnierhoek achter, de helften om en om):
-  // wat een eerdere toren in het ontwerp liet staan (deksel, vaste bakhoogte, een omgewisselde helft, eigen c, v, j,
-  // sd), vervalt, anders is de toren half de standaard en half de oude. `hd` blijft: het is ook de rand van het losse
-  // deksel van de basis bak (MR15)
-  const oud = Object.fromEntries(Object.entries(o.parameters).filter(([k]) => !TOREN_EIGEN.has(k) && !/^helft\d+$/.test(k)));
-  const parameters = { ...oud, ...Object.fromEntries(Object.entries(invoer).map(([k, w]) => [k, par(w)])) };
-  return {
-    ontwerp: { ...o, parameters, modulair: { ...rest, basis } },
-    meldingen: [{ code: "basisMaat", waarden: { maten: Object.keys(BAKKENTOREN_INVOER).join(", ") } }],
-  };
+  return VORM_REGELS.find((x) => x.vorm.rompen === naar.rompen)!.wissel!(o, rest, basis, par);
 }
