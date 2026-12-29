@@ -9,6 +9,32 @@
     "core:default",
     "dialog:allow-open",
     "dialog:allow-save",
+    "fs:allow-read-text-file",
+    "fs:allow-write-text-file",
+    "fs:allow-write-file",
+    "fs:allow-read-dir",
+    "fs:allow-exists",
+    "fs:allow-mkdir",
+    "fs:allow-rename",
+    "fs:allow-stat",
+    "fs:allow-read-file",
+    {
+      "identifier": "fs:scope",
+      "allow": [
+        {
+          "path": "$DOCUMENT/Bound"
+        },
+        {
+          "path": "$DOCUMENT/Bound/**"
+        },
+        {
+          "path": "$DOCUMENT/StabApp"
+        },
+        {
+          "path": "$DOCUMENT/StabApp/**"
+        }
+      ]
+    },
     {
       "identifier": "fs:allow-read-text-file",
       "allow": [
@@ -20,9 +46,6 @@
         }
       ]
     },
-    "fs:allow-write-text-file",
-    "fs:allow-write-file",
-    "fs:allow-read-dir",
     {
       "identifier": "fs:allow-exists",
       "allow": [
@@ -34,8 +57,6 @@
         }
       ]
     },
-    "fs:allow-mkdir",
-    "fs:allow-rename",
     {
       "identifier": "fs:allow-stat",
       "allow": [
@@ -55,23 +76,6 @@
         },
         {
           "path": "$DOCUMENT/Atelier Zadoks/Foto's/Scans/Cropped/Origami/**"
-        }
-      ]
-    },
-    {
-      "identifier": "fs:scope",
-      "allow": [
-        {
-          "path": "$DOCUMENT/Bound"
-        },
-        {
-          "path": "$DOCUMENT/Bound/**"
-        },
-        {
-          "path": "$DOCUMENT/StabApp"
-        },
-        {
-          "path": "$DOCUMENT/StabApp/**"
         }
       ]
     }

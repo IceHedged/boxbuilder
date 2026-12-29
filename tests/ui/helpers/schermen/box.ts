@@ -2,6 +2,7 @@
 // Eén regel per scherm, zwevend venster, paneel, dialoog, menu en lege toestand. Samen noemen de regels elk
 // .svelte-bestand onder src/boxbuilder/ui/ (tests/gedeeld/thema-schermen.test.ts controleert dat).
 // De stappen kiezen op rol en naam: zij werken vóór en na 0.9.8, in licht en in donker.
+import { Proeflade } from "../papierlade";
 import { crc32, deflateSync } from "node:zlib";
 import { expect, type Locator, type Page } from "@playwright/test";
 import { naarStudio, openDicht, toonVenster, zorgVoorVenster } from "../box";
@@ -25,8 +26,8 @@ const STUDIO = [
   `${B}Palet.svelte`,
 ];
 const STUDIO_3D = [...STUDIO, `${B}Weergave3D.svelte`];
-const EXPORT = [`${B}BoxApp.svelte`, `${R}Menubalk.svelte`, `${R}Icoon.svelte`, `${R}Knop.svelte`, `${B}export/ExportScherm.svelte`];
-const BIBLIOTHEEK = [`${B}Papierbibliotheek.svelte`, `${R}Keuzelijst.svelte`, `${R}Voorstelveld.svelte`];
+const EXPORT = [`${B}BoxApp.svelte`, `${R}Menubalk.svelte`, `${R}Icoon.svelte`, `${R}Knop.svelte`, `${B}export/ExportScherm.svelte`, `${B}export/Exportvoorbeeld.svelte`];
+const BIBLIOTHEEK = [`${B}Papierbibliotheek.svelte`, `${B}Papierkaart.svelte`, `${R}Keuzelijst.svelte`, `${R}Voorstelveld.svelte`];
 
 // ---- hulp ----
 const werkbalk = (page: Page) => page.getByRole("toolbar", { name: "Werkbalk" });
@@ -792,6 +793,29 @@ export const SCHERMEN_BOX: Scherm[] = [
       await page.locator("#p1-v0-h").fill("400");
       await page.keyboard.press("Tab");
       await expect(page.locator(".blad.vellen figure svg").first()).toBeVisible();
+      await rust(page);
+    },
+    vel: VEL_VELLEN,
+    masker: WIT_VELLEN,
+  },
+  {
+    id: "box-studio-vellen-papierlade",
+    module: "boxbuilder",
+    naam: "Studio, Vellen: papieren uit de papierlade: wat er ligt, en een papier dat op is",
+    geenReferentie: "H26.9: de papierlade is nieuw in 0.9.10; van vóór 0.9.8 is er geen beeld",
+    componenten: [...STUDIO, `${B}Papierpaneel.svelte`, `${B}Bibliotheekregel.svelte`, `${B}Looprichtingkeuze.svelte`, `${R}Kleurkiezer.svelte`, `${B}Grijsbordpaneel.svelte`],
+    open: async (page) => {
+      await studio(page);
+      // de papierlade komt vanzelf in de app (PL9)
+      await new Proeflade().bewaar(page);
+      for (const naam of ["groen_marmer", "rood_op"]) {
+        await page.getByTestId("palet").getByRole("button", { name: "Papier toevoegen" }).click();
+        await page.getByRole("menuitem", { name: "Uit de bibliotheek…" }).click();
+        await page.getByTestId("papierbibliotheek").getByRole("option", { name: new RegExp(`^${naam} `) }).click({ timeout: 10_000 });
+      }
+      await weergaveKnop(page, /^Vellen/);
+      await expect(page.getByTestId("voorraad")).toHaveCount(2);
+      await page.getByTestId("voorraad").last().scrollIntoViewIfNeeded();
       await rust(page);
     },
     vel: VEL_VELLEN,
