@@ -22,7 +22,7 @@ import { BASIS } from "../../kern/modulair/basis";
 import { alleRuimtes, ladeIn, STANDAARD_MODULAIR, ZWENK, ZWENK_SPLITPEN, type Kant, type Zwenk } from "../../kern/modulair/boom";
 import type { RompDeel } from "../../kern/modulair/module/gedeeld";
 import { alleRuimteMaten, buitenwanden, doosMaten, schuifKant } from "../../kern/modulair/cellen";
-import { ladeFase, onderDek, plaatsRomp, rompBakkenVan, voegBand, type GeplaatsteRomp, type LadetorenRomp } from "../../kern/modulair/ladetoren";
+import { ladeFase, onderDek, plaatsRomp, rompBakkenVan, voegBand, type GeplaatsteRomp, type LadetorenRomp } from "../../kern/modulair/romp-plaats";
 import { alleRompen, dichteWandenVan, isZwenkbak, naadWandenVan, padInRomp, rompenZonderPlaats, rompSoorten, ruimteLeeg, zwenkBak, ZWENK_LINKS, ZWENK_RECHTS, type RompSoort } from "../../kern/modulair/rompen";
 
 /** ZN2: de code van de plaat van een arm (3 platen per arm). */

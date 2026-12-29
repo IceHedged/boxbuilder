@@ -6,7 +6,7 @@ import { invarianten } from "../src/boxbuilder/kern/invarianten";
 import { legeRuimte } from "../src/boxbuilder/kern/modulair/boom";
 import { bewaarAlsModule, plaatsModule } from "../src/boxbuilder/kern/modulair/eigen-module";
 import { pasToe, type Gereedschap, type Weigering } from "../src/boxbuilder/kern/modulair/gereedschap";
-import { ladeFase, onderDek } from "../src/boxbuilder/kern/modulair/ladetoren";
+import { ladeFase, onderDek } from "../src/boxbuilder/kern/modulair/romp-plaats";
 import { ZWENK_LINKS, ZWENK_RECHTS } from "../src/boxbuilder/kern/modulair/rompen";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { voorbeeldRomp } from "../src/boxbuilder/kern/modulair/voorbeeld-rompen";

@@ -16,7 +16,7 @@ import type { Hulpmiddel, TemplateResultaat } from "../templates/type";
 import { BASIS } from "./basis";
 import { alleRuimtes, STANDAARD_MODULAIR, type Kant, type Niveau, type Ruimte } from "./boom";
 import { doosMaten, schuifKant } from "./cellen";
-import { plaatsRomp, voegBand, type GeplaatsteRomp, type LadetorenRomp } from "./ladetoren";
+import { plaatsRomp, voegBand, type GeplaatsteRomp, type LadetorenRomp } from "./romp-plaats";
 import { LUCHT, type RompBak, type RompDeel } from "./module/gedeeld";
 import { BAK_BEWEGING } from "./module/lade";
 import { alleRompen, dichteWandenVan, laagVan, metTorenInvoer, padInRomp, rompSoorten, type RompSoort } from "./rompen";
