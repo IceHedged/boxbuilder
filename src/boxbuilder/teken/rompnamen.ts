@@ -5,6 +5,7 @@
 // GEBRUIK: `rompnamen(t, o, r)` geeft de naamgever van dit ontwerp, of undefined bij een doos met één romp (dan blijft
 // elke naam zoals zij was, G22). `deel(code, naam?)` = een kartondeel; `vlak(id, naam)` = een bekledingsvlak of een vel;
 // `rompen(lijst)` = de naam van één of meer rompen. `t` vertaalt een sleutel (onbekend = de sleutel zelf). Geen DOM.
+import { vormVanOntwerp } from "../kern/contract/vormen";
 import { rompNaam } from "../kern/modulair/romp-bediening";
 import { eersteRomp, laagVan, meerRompen, rompNamen } from "../kern/modulair/rompen";
 import { BASIS } from "../kern/modulair/basis";
@@ -55,7 +56,7 @@ export function rompnamen(t: Vertaler, o: Ontwerp, r: Pick<TemplateResultaat, "b
     if (nummers.length > 1) return t("onderdeel.bakkenNr", { n: nummers.join(", ") });
     if (nummers.length === 1) return t(`onderdeel.bakNr.${nummers[0]}`);
     // V552, V554: twee gelijke rompen of zwenkbakken zijn één soort (× 2)
-    if (lijst.length > 1) return t(lijst.some((x) => x.startsWith("zwenk")) ? "onderdeel.zwenkBak" : "onderdeel.ladetorenRomp");
+    if (lijst.length > 1) return t(vormVanOntwerp(o).gelijkeRompen ?? "onderdeel.ladetorenRomp");
     return t(rompNaam(o, lijst[0]!).sleutel);
   };
   const zoek = (code: string, eigen: boolean): string | undefined =>

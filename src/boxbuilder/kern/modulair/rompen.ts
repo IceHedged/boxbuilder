@@ -8,6 +8,7 @@
 // andere rompen). Dit bestand verdeelt een pad over de rompen (`inRomp`), zet de uitkomst terug (`metRompRuimte`) en
 // loopt alle rompen af (`alleRompen`). Een ontwerp zonder `modulair.rompen` bij een basis met één romp komt hier niet:
 // het loopt door precies dezelfde code als vóór 0.9.6 (G22). Zuivere functies, geen DOM.
+import { ZWENK_LINKS, ZWENK_RECHTS } from "../../vormen/zwenk";
 import { rondKarton } from "../afronden";
 import { bouwBak } from "../bouwstenen/bak";
 import { P, standaardInstellingen, waarde, type Ontwerp, type Parameter } from "../ontwerp";
@@ -45,9 +46,7 @@ export function torenBak(o: Ontwerp): { Li: number; Wi: number; Hi: number } {
 /** RP1, LO1 (0.9.6): de naam van de rechter romp van de ladetoren in het veld `rompen`. */
 export const ROMP_RECHTS = "rompRechts";
 
-/** RP1, ZN1 (0.9.6): de namen van de twee zwenkbakken in het veld `rompen`. */
-export const ZWENK_LINKS = "zwenkLinks";
-export const ZWENK_RECHTS = "zwenkRechts";
+export { ZWENK_LINKS, ZWENK_RECHTS };
 
 /** ZN1: is deze romp een zwenkbak van dit ontwerp (de basis zwenk, niet de doos)? */
 export const isZwenkbak = (o: Pick<Ontwerp, "modulair">, naam: string): boolean => BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].rompen === "zwenk" && naam !== eersteRomp(o);

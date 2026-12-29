@@ -3,6 +3,7 @@
 // en een pad met de naam van de romp ("laag2~0.0.0"): zij lezen in het ontwerp gezien vanuit die romp (`rompOntwerp`),
 // en elke keuze wordt daarna gekeurd met `pasToe` op het HELE ontwerp (de regels van TO2, ZN1–ZN4 en LO1–LO3 gelden
 // tussen de rompen). Een ontwerp met één romp loopt door precies dezelfde code als vóór 0.9.6 (G22). Geen DOM.
+import { vormVanOntwerp } from "../contract/vormen";
 import { MATERIAALMELDINGEN } from "../materiaal";
 import type { Ontwerp, Parameter } from "../ontwerp";
 import { inverseMat, matPunt, type Blok3D, type Mat, type Vec3 } from "../ruimte";
@@ -22,7 +23,7 @@ import type { BaanBotsing } from "../botsing-baan";
 import { vensterGreep as vensterGreepInRomp } from "./module/venster";
 import { etiketGreep as etiketGreepInRomp, type EtiketGreep } from "./sier";
 import { celMaat as celMaatInRomp, cellenOnder, greepEigenaar as greepEigenaarInRomp, grepen as grepenInRomp, opbouwBoom, type OpbouwKnoop } from "./plaats";
-import { metTorenInvoer, alleRompen, eersteRomp, inRomp, isZwenkbak, laagVan, meerRompen, padInRomp, ROMP_RECHTS, rompNamen, rompOntwerp, rompRuimte, ruimteLeeg, torenBak, ZWENK_LINKS, type InRomp } from "./rompen";
+import { metTorenInvoer, alleRompen, eersteRomp, inRomp, laagVan, meerRompen, padInRomp, ROMP_RECHTS, rompNamen, rompOntwerp, rompRuimte, ruimteLeeg, torenBak, type InRomp } from "./rompen";
 import { berekenTemplate } from "../templates";
 import { torenMaten } from "../templates/bakkentoren";
 
@@ -433,8 +434,7 @@ export function rompNaam(o: Ontwerp, romp: string): RompNaam {
   const laag = laagVan(romp);
   if (laag !== undefined) return { sleutel: "box.romp.laag", nummer: laag };
   if (romp === ROMP_RECHTS) return { sleutel: "box.romp.rechts" };
-  if (isZwenkbak(o, romp)) return { sleutel: romp === ZWENK_LINKS ? "box.romp.zwenkLinks" : "box.romp.zwenkRechts" };
-  return { sleutel: BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].rompen === "twee" ? "box.romp.links" : "box.romp.doos" };
+  return vormVanOntwerp(o).rompNaam?.(o, romp) ?? { sleutel: BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].rompen === "twee" ? "box.romp.links" : "box.romp.doos" };
 }
 
 /** Een chip van de keuze "Werken in": de romp, haar naam, het pad van haar ruimte, of zij gekozen is en of zij leeg is. */

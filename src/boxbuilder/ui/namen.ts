@@ -7,6 +7,7 @@ import type { TemplateId } from "../kern/ontwerp";
 import { oudeSchotcode } from "../kern/plaatnamen";
 import { BEGRIP_ICOON, begripVan, woordSleutel } from "./begrippen";
 import { rompNaam, rompVanPad } from "../kern/modulair/romp-bediening";
+import { VORMEN } from "../kern/contract/vormen";
 import { meerRompen, rompNamen } from "../kern/modulair/rompen";
 import { torenKeuzeFout } from "../kern/modulair/toren";
 import type { Ontwerp } from "../kern/ontwerp";
@@ -25,8 +26,8 @@ export function rompTekst(o: Ontwerp, romp: string): string {
  * ROMP_CODE); hier alleen de naam voor de gebruiker.
  */
 const ROMP_LETTERS: [RegExp, (n: string) => string][] = [
-  [/^(.+)ZR$/, () => t("box.romp.zwenkRechts")],
-  [/^(.+)Z$/, () => t("onderdeel.zwenkBak")],
+  // (de langste letters eerst: ZR vóór R)
+  ...[...VORMEN].reverse().flatMap((v) => (v.letters ?? []).map(([patroon, sleutel]): [RegExp, (n: string) => string] => [patroon, (n) => vul(t(sleutel), { n })])),
   [/^(.+)T(\d+)$/, (n) => vul(t("box.romp.laag"), { n })],
   [/^(.+)R$/, () => t("box.romp.rechts")],
 ];

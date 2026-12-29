@@ -2,7 +2,10 @@
 // gedeelde code roept een vorm alleen via het register aan (vormen.ts, vormen-regels.ts, vormen-handleiding.ts). Elke
 // aansluiting is optioneel: ontbreekt zij, dan doet de gedeelde code wat zij voor een doos zonder vorm doet. Alleen typen.
 // De lagen en de reden ervan: docs/0.9.9/aansluitingen.md.
+import type { Sleutel } from "../../../i18n";
 import type { BasisRegel } from "../modulair/basis";
+import type { RompNaam } from "../modulair/romp-bediening";
+import type { Ontwerp } from "../ontwerp";
 import type { Stand } from "../stand";
 import type { TemplateResultaat } from "../templates/type";
 
@@ -15,6 +18,12 @@ export interface Vorm {
   rompen?: BasisRegel["rompen"];
   /** Heeft dit resultaat deze vorm? */
   inResultaat?(r: MetPlan): boolean;
+  /** H7: de naam van een romp voor de gebruiker; undefined: de naam van altijd ("Doos"). */
+  rompNaam?(o: Pick<Ontwerp, "modulair">, romp: string): RompNaam | undefined;
+  /** H7: de sleutel van de naam van meer gelijke rompen samen. */
+  gelijkeRompen?: string;
+  /** H7: de letters achter de code van een deel in een romp, met de sleutel van de naam ({n} = het tweede deel van het patroon). */
+  letters?: readonly (readonly [RegExp, Sleutel])[];
   /** H8: de open stand in "Klaar" en op het voorblad, uit de stand van altijd (`standBij(r, 1)`). */
   openStand?(r: Pick<TemplateResultaat, "lades">, stand: Stand): Stand;
 }
