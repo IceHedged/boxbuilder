@@ -12,7 +12,7 @@ import { alleRompen, laagVan, metTorenInvoer, rompenZonderPlaats, rompSoorten, t
 import { gebouwdeBakken, plaatsTorenBak, torenBouwplan, torenDekselEerst, torenFouten, torenKaderRemedie, torenMetBakken } from "./toren";
 import { bouwLadetoren, ladetorenBouwplan } from "./ladetoren";
 import { metKlepTegenWand } from "./klep-wand";
-import { bouwZwenk, zwenkBouwplan } from "./zwenk";
+import { regelsVan, regelsVanOntwerp } from "../contract/vormen-regels";
 import { rompOntwerp } from "./rompen";
 import type { WandOpening as MagneetOpening } from "../bouwstenen/magneet";
 import type { Preset, TemplateInfo, TemplateMelding, TemplateResultaat } from "../templates/type";
@@ -102,9 +102,8 @@ function berekenBasis(o0: Ontwerp): TemplateResultaat {
   if (BASIS[m.basis].rompen === "lagen") return metKlepTegenWand(o, berekenToren(o), dikten(o).p);
   // 27.31, LO1, LO2 (0.9.6): de ladetoren: elke romp door dezelfde motor (`berekenDoos`), daarna op haar plaats
   if (BASIS[m.basis].rompen === "twee") return metKlepTegenWand(o, bouwLadetoren(o, berekenRompDoos, voegHulpmiddelToe), dikten(o).p);
-  // 27.31, ZN1–ZN4 (0.9.6): de zwenkniveaus: de doos en elke bak door dezelfde motor, daarna de bakken op de rand en de armen
-  if (BASIS[m.basis].rompen === "zwenk") return bouwZwenk(o, berekenRompDoos, voegHulpmiddelToe);
-  return berekenDoos(o);
+  // een vorm met een eigen opbouw (kern/contract): elke romp door dezelfde motor, daarna op haar plaats
+  return regelsVanOntwerp(o).bouw?.(o, { berekenRomp: berekenRompDoos, voegHulpmiddel: voegHulpmiddelToe }) ?? berekenDoos(o);
 }
 
 /** De doos met één romp (alles van vóór 0.9.6); ook één romp van de ladetoren, in haar eigen assen (RP1). */
@@ -903,8 +902,8 @@ function bouwplan(r: TemplateResultaat, bekleding: Parameters<TemplateInfo["bouw
   // Magneetdoos heeft hetzelfde bouwplan als O2)
   // LO1 (0.9.6): de ladetoren heeft zijn eigen plan (het resultaat draagt het)
   if (r.modulair?.ladetoren) return ladetorenBouwplan(r);
-  // ZN1 (0.9.6): ook de zwenkniveaus, als de bakken gebouwd zijn (anders staat er een gewone doos)
-  if (r.modulair?.zwenk?.bakken.length) return zwenkBouwplan(r);
+  const eigen = regelsVan(r).bouwplan?.(r);
+  if (eigen) return eigen;
   const metKast = r.blokken.some((b) => b.groep === "kast");
   // TO1 (0.9.6): de toren is te herkennen aan zijn lagen (H17)
   const metLagen = !!r.lagen;

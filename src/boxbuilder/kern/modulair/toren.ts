@@ -8,18 +8,18 @@
 // bij de scharnierhoek voor), voegt haar bij de Bakkentoren (`torenMetBakken`: de bak in helft B draait met de helft
 // mee; de fasen van RP3) en maakt de onderdelen (`torenBouwplan`). Zuivere functies, geen DOM.
 import type { Bouwplan, OnderdeelDef } from "../bouwplan";
-import { standaardInstellingen, type Ontwerp, type Parameter } from "../ontwerp";
+import { standaardInstellingen, type Ontwerp } from "../ontwerp";
 import type { Blok3D, Ladebeweging, Mat, Scharnier } from "../ruimte";
-import { BAKKENTOREN_INVOER, BAKKENTOREN_NIEUW, helftVan, torenBakPlaats, torenMaten, type Helft } from "../templates/bakkentoren";
+import { helftVan, torenBakPlaats, torenMaten, type Helft } from "../templates/bakkentoren";
 import { voegSamen } from "../templates/gemeen";
-import type { Hulpmiddel, TemplateMelding, TemplateResultaat } from "../templates/type";
-import { BASIS, type Basis } from "./basis";
-import { alleRuimtes, LADETOREN_INVOER, STANDAARD_MODULAIR, type Kant, type Modulair, type Niveau, type Ruimte } from "./boom";
+import type { Hulpmiddel, TemplateResultaat } from "../templates/type";
+import { BASIS } from "./basis";
+import { alleRuimtes, STANDAARD_MODULAIR, type Kant, type Niveau, type Ruimte } from "./boom";
 import { doosMaten, schuifKant } from "./cellen";
 import { plaatsRomp, voegBand, type GeplaatsteRomp, type LadetorenRomp } from "./ladetoren";
 import { LUCHT, type RompBak, type RompDeel } from "./module/gedeeld";
 import { BAK_BEWEGING } from "./module/lade";
-import { alleRompen, dichteWandenVan, laagVan, meerRompen, metTorenInvoer, padInRomp, rompenMetInhoud, rompSoorten, type RompSoort } from "./rompen";
+import { alleRompen, dichteWandenVan, laagVan, metTorenInvoer, padInRomp, rompSoorten, type RompSoort } from "./rompen";
 
 /** TO2: een weigering van de toren: de code (i18n `weiger.<code>.reden` en `.remedie`), het pad van de cel en de waarden. */
 export interface Torenfout {
@@ -345,77 +345,6 @@ export function torenKaderRemedie(code: string, waarden?: Record<string, number 
     return kleiner("hoogte", "minHoogte") ? "torenKaderHoogte" : kleiner("lengte", "minLengte") ? "torenKaderBreedte" : undefined;
   }
   return KADER_HOOGTE.has(code) ? "torenKaderHoogte" : KADER_BREEDTE.has(code) ? "torenKaderBreedte" : undefined;
-}
-
-/** RP6, H17.2: de invoer van de toren die geen standaardwaarde in het ontwerp heeft (ontbreekt = de standaard van H17.2). */
-const TOREN_EIGEN = new Set(["bovenkant", "scharnierhoek", "vast", "hb", "c", "v", "j", "sd"]);
-
-const par = (waarde: number): Parameter => ({ waarde, bron: "template", status: "vastgezet" });
-
-export interface BasisWissel {
-  ontwerp: Ontwerp;
-  /** RP6: `basisMaat`: de maten die bij het wisselen hun standaard kregen. */
-  meldingen: TemplateMelding[];
-}
-
-/**
- * RP6 (V521, MR22): wisselen van of naar een basis met meer rompen. Naar de toren: de ruimte van de doos wordt de eerste
- * romp (laag 1), de andere rompen zijn leeg; de toren krijgt zijn standaardinvoer (H17.2: Ab = Db = 117, n = 5, H = 160,
- * vo = vb = 1) en de app meldt het (`basisMaat`). Li, Wi en Hi blijven in het ontwerp bewaard (de toren leest ze niet):
- * terug naar bak, scharnier of magneet gelden zij weer. Terug: de eerste romp wordt de ruimte van de doos; hebben de
- * andere rompen inhoud: de code `basisRompen`. Past de inhoud daarna niet: het wisselen gaat door (het bouwen meldt het).
- */
-export function basisWissel(o: Ontwerp, basis: Basis): BasisWissel | { weigering: "basisRompen" } {
-  const m: Modulair = o.modulair ?? STANDAARD_MODULAIR;
-  const naar = BASIS[basis];
-  // LO1 (0.9.6): het veld `ladetoren` (het middendeel) hoort bij de basis ladetoren en gaat niet mee naar een andere basis
-  // ZN1 (0.9.6): ook het veld `zwenk` (de hoogte van de bakken, de splitpen) hoort alleen bij de basis zwenk
-  const { deksel: _d, rompen: _r, ladetoren: _l, zwenk: _z, ...rest } = m;
-  void _d;
-  void _r;
-  void _l;
-  void _z;
-  if (naar.rompen === "een") {
-    // terug: de andere rompen moeten leeg zijn
-    if (meerRompen(o) && rompenMetInhoud(o).length) return { weigering: "basisRompen" };
-    const nieuw: Modulair = naar.deksel === "keuze" && m.deksel !== undefined ? { ...rest, deksel: m.deksel, basis } : { ...rest, basis };
-    // de doos krijgt haar eigen invoer terug (bewaard); ontbreekt die (een toren uit een bestand): de invoer van de Lege basisdoos (MU12)
-    const mist = (["Li", "Wi", "Hi"] as const).filter((k) => o.parameters[k] === undefined);
-    const standaard = { Li: 200, Wi: 130, Hi: 70 };
-    const parameters = mist.length ? { ...o.parameters, ...Object.fromEntries(mist.map((k) => [k, par(standaard[k])])) } : o.parameters;
-    return { ontwerp: { ...o, parameters, modulair: nieuw }, meldingen: mist.length ? [{ code: "basisMaat", waarden: { maten: mist.join(", ") } }] : [] };
-  }
-  if (BASIS[m.basis].rompen === naar.rompen) return { ontwerp: { ...o, modulair: { ...m, basis } }, meldingen: [] };
-  // RP6: van de ene basis met meer rompen naar de andere (toren ↔ ladetoren): de namen van de rompen verschillen; hebben
-  // de andere rompen inhoud, dan weigert de app zoals bij terug naar één romp (`basisRompen`)
-  if (meerRompen(o) && rompenMetInhoud(o).length) return { weigering: "basisRompen" };
-  // RP6, LO1 (0.9.6): naar de ladetoren: de ruimte van de doos wordt de linker romp, de rechter is leeg; Li, Wi en Hi
-  // krijgen de standaard van de Ladetoren (één romp van binnen 100 × 80 × 132) en de app meldt het (`basisMaat`)
-  if (naar.rompen === "twee") {
-    const maten = Object.fromEntries(Object.entries(LADETOREN_INVOER).map(([k, w]) => [k, par(w)]));
-    return { ontwerp: { ...o, parameters: { ...o.parameters, ...maten }, modulair: { ...rest, basis } }, meldingen: [{ code: "basisMaat", waarden: { maten: Object.keys(LADETOREN_INVOER).join(", ") } }] };
-  }
-  // RP6, ZN1 (0.9.6, V521): naar de zwenkniveaus: de ruimte van de doos blijft de doos (de eerste romp), de bakken zijn
-  // leeg; Li, Wi en Hi blijven, alleen de hoogte van de bakken en de splitpen krijgen hun standaard (`basisMaat`).
-  // Ontbreken Li, Wi of Hi (een toren uit een bestand): de invoer van de Lege basisdoos
-  if (naar.rompen === "zwenk") {
-    const mist = (["Li", "Wi", "Hi"] as const).filter((k) => o.parameters[k] === undefined);
-    const standaard = { Li: 200, Wi: 130, Hi: 70 };
-    const parameters = mist.length ? { ...o.parameters, ...Object.fromEntries(mist.map((k) => [k, par(standaard[k])])) } : o.parameters;
-    return { ontwerp: { ...o, parameters, modulair: { ...rest, basis } }, meldingen: [{ code: "basisMaat", waarden: { maten: [...mist, "hb", "splitpen"].join(", ") } }] };
-  }
-  // naar de toren: de standaard van H17.2 en van een nieuw ontwerp (BA3)
-  const invoer: Record<string, number> = { ...BAKKENTOREN_INVOER, ...BAKKENTOREN_NIEUW };
-  // RP6: de toren krijgt zijn STANDAARD (H17.2: dak, de hoogte H vast, de scharnierhoek achter, de helften om en om):
-  // wat een eerdere toren in het ontwerp liet staan (deksel, vaste bakhoogte, een omgewisselde helft, eigen c, v, j,
-  // sd), vervalt, anders is de toren half de standaard en half de oude. `hd` blijft: het is ook de rand van het losse
-  // deksel van de basis bak (MR15)
-  const oud = Object.fromEntries(Object.entries(o.parameters).filter(([k]) => !TOREN_EIGEN.has(k) && !/^helft\d+$/.test(k)));
-  const parameters = { ...oud, ...Object.fromEntries(Object.entries(invoer).map(([k, w]) => [k, par(w)])) };
-  return {
-    ontwerp: { ...o, parameters, modulair: { ...rest, basis } },
-    meldingen: [{ code: "basisMaat", waarden: { maten: Object.keys(BAKKENTOREN_INVOER).join(", ") } }],
-  };
 }
 
 /**

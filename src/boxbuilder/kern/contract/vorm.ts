@@ -3,12 +3,15 @@
 // aansluiting is optioneel: ontbreekt zij, dan doet de gedeelde code wat zij voor een doos zonder vorm doet. Alleen typen.
 // De lagen en de reden ervan: docs/0.9.9/aansluitingen.md.
 import type { Sleutel } from "../../../i18n";
-import type { BasisRegel } from "../modulair/basis";
+import type { Bouwplan } from "../bouwplan";
+import type { Basis, BasisRegel } from "../modulair/basis";
+import type { BasisWissel } from "../modulair/basis-wissel";
+import type { Modulair } from "../modulair/boom";
 import type { RompNaam } from "../modulair/romp-bediening";
-import type { Ontwerp } from "../ontwerp";
-import type { Mat } from "../ruimte";
+import type { Ontwerp, Parameter } from "../ontwerp";
+import type { Mat, Vec3 } from "../ruimte";
 import type { Stand } from "../stand";
-import type { TemplateResultaat } from "../templates/type";
+import type { Hulpmiddel, TemplateResultaat } from "../templates/type";
 
 /** Wat een vorm in een resultaat zet: een veld van het plan (`TemplateResultaat.modulair`). */
 export type MetPlan = Pick<TemplateResultaat, "modulair">;
@@ -35,4 +38,24 @@ export interface Vorm {
   rompPlaatsen?(r: MetPlan): readonly { romp: string; matrix: Mat }[];
   /** H8: de open stand in "Klaar" en op het voorblad, uit de stand van altijd (`standBij(r, 1)`). */
   openStand?(r: Pick<TemplateResultaat, "lades">, stand: Stand): Stand;
+}
+
+/** Wat de gedeelde code aan het bouwen van een vorm meegeeft. */
+export interface BouwHulp {
+  /** De bestaande motor voor één romp, in haar eigen assen (RP1). */
+  berekenRomp(o: Ontwerp, romp?: string): TemplateResultaat;
+  voegHulpmiddel(lijst: Hulpmiddel[], h: Hulpmiddel): void;
+}
+
+/** De laag van de regels (`vormen/<naam>/regels.ts`, register vormen-regels.ts): bouwen, bedienen en wisselen. */
+export interface VormRegels {
+  vorm: Vorm;
+  /** H2: het hele resultaat van een ontwerp met deze vorm. */
+  bouw?(o: Ontwerp, hulp: BouwHulp): TemplateResultaat;
+  /** H2: de onderdelen en samenvoegingen; undefined: het bouwplan van de basisdoos en de modules. */
+  bouwplan?(r: TemplateResultaat): Bouwplan | undefined;
+  /** H2, V837: tot hoe hoog een losse bak in de romp met dit voorvoegsel mag stijgen; undefined: vrij. */
+  plafond?(r: Pick<TemplateResultaat, "modulair" | "lades" | "blokken">, kist: { min: Vec3; max: Vec3 }, voor: string | undefined): number | undefined;
+  /** H2, RP6: wisselen naar deze basis; `rest`: de doos zonder de velden van een vorm, `par`: een waarde van de template. */
+  wissel?(o: Ontwerp, rest: Modulair, basis: Basis, par: (waarde: number) => Parameter): BasisWissel;
 }

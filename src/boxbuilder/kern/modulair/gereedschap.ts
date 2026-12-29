@@ -18,8 +18,9 @@ import { celHaaks, MAGNEET_CEL, vrijeZijde } from "./module/klep";
 import { BASIS, ietsBoven } from "./basis";
 import { inRomp, meerRompen, uitRompOntwerp, type InRomp } from "./rompen";
 import { isZwenk, metZwenk, splitpenPast, zwenkFouten, zwenkfoutSleutel, type ZwenkWijziging } from "./zwenk";
-import { splitsRompPad, ZWENK, ZWENK_SPLITPEN } from "./boom";
-import { basisWissel, torenFouten, torenKaderRemedie } from "./toren";
+import { splitsRompPad, VULLING, ZWENK, ZWENK_SPLITPEN, type Etiketvak, type Voetjes } from "./boom";
+import { basisWissel } from "./basis-wissel";
+import { torenFouten, torenKaderRemedie } from "./toren";
 import { isLadetoren, ladetorenFouten, metLadetoren, type LadetorenWijziging } from "./ladetoren";
 import { MAGNEET_STANDAARD } from "../bouwstenen/magneet";
 import { berekenTemplate } from "../templates";
@@ -33,7 +34,6 @@ import { basisSpiegelPlaat, RONDOM, spiegelPlan, spiegelSoort } from "./module/a
 import { dekGreep } from "./grepen";
 import { doosVraag } from "./voorwerp-maat";
 import { heeftSier, sierFouten, sierfoutSleutel } from "./sier";
-import { VULLING, type Etiketvak, type Voetjes } from "./boom";
 
 /** MU1–MU3, MU6, MU7: de gereedschappen en de keuzes van de optiezone en van Eigenschappen. */
 export type Gereedschap =
