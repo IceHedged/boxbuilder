@@ -7,7 +7,7 @@ import type { Ontwerp } from "../ontwerp";
 import type { TemplateResultaat } from "../templates/type";
 import { ROMP_TEKEN } from "./boom";
 import { BAK_BEWEGING } from "./module/lade";
-import { MIDDEN_LADE, ROMP_SCHARNIER } from "./ladetoren";
+import { vormVanOntwerp } from "../contract/vormen";
 import { eersteRomp, meerRompen, rompNamen } from "./rompen";
 import { rompNaam, type RompNaam } from "./romp-bediening";
 
@@ -66,7 +66,7 @@ export function schuiven(o: Ontwerp, r: Pick<TemplateResultaat, "scharnieren" | 
   if (basis.length > 1) {
     for (const s of basis) {
       // LO2: het scharnier van de linker romp van de ladetoren heet "rompLinks"; haar romp is de eerste (het segment "bak")
-      const romp = rompen.find((n) => s.id === n || s.id.startsWith(`${n}.`)) ?? (s.id === ROMP_SCHARNIER.links ? eersteRomp(o) : undefined);
+      const romp = rompen.find((n) => s.id === n || s.id.startsWith(`${n}.`)) ?? vormVanOntwerp(o).rompVanScharnier?.(o, s.id);
       if (romp) uit.push({ id: s.id, soort: "scharnier", sleutel: "box.schuif.romp", romp: rompNaam(o, romp) });
     }
   }
@@ -76,8 +76,9 @@ export function schuiven(o: Ontwerp, r: Pick<TemplateResultaat, "scharnieren" | 
     if (sleutel) uit.push({ id: s.id, soort: "scharnier", sleutel, romp: rompNaam(o, romp) });
   }
   for (const l of r.lades ?? []) {
+    const eigen = vormVanOntwerp(o).schuifNaam?.(l.id);
     if (l.id === "deksel") uit.push({ id: l.id, soort: "lade", sleutel: "drie-d.deksel" });
-    else if (l.id === MIDDEN_LADE) uit.push({ id: l.id, soort: "lade", sleutel: "box.schuif.middenLade" });
+    else if (eigen) uit.push({ id: l.id, soort: "lade", sleutel: eigen });
     else {
       const { romp, rest } = splits(o, l.id);
       uit.push({ id: l.id, soort: "lade", sleutel: LADE_SOORTEN.find(([voor]) => rest.startsWith(voor))?.[1] ?? "drie-d.lade", romp: rompNaam(o, romp) });

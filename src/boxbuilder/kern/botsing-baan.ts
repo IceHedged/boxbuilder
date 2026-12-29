@@ -453,8 +453,7 @@ export function kb5Van(
   opties: Kb5Opties = {},
 ): BaanBotsing[] | null {
   if (!heeftFasen(r)) return null;
-  const lt = r.modulair?.ladetoren;
-  const maxHoek = lt ? Object.fromEntries(lt.rompen.map((x) => [x.scharnier, (lt.maxHoek * Math.PI) / 180])) : {};
+  const maxHoek = Object.fromEntries(Object.entries(basisVorm(r).maxHoek?.(r) ?? {}).map(([id, graden]) => [id, (graden * Math.PI) / 180]));
   // TO2 (a), M10 (V565): het deksel van een toren met inhoud gaat eerst af: na zijn fase is het weg
   // RP3 (a), MR29 (V568, voorlopig): een dekseltje en een valse bodem neem je eraf: na hun fase zijn zij weg (zoals het
   // losse deksel in de oude controle, MR29); wat eronder ligt, opent een fase later (`onderDek`) en raakt ze niet meer

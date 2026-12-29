@@ -22,6 +22,7 @@ import { standInFasen, type Beweging, type Stand } from "../../kern/stand";
 import { DEUR_OPEN, deurScharnierVlak } from "../../kern/templates/d2-diagonale-deuren";
 import { ladeDelen, metCode, voegSamen } from "../../kern/templates/gemeen";
 import type { Hulpmiddel, Linnendeel, TemplateMelding, TemplateResultaat } from "../../kern/templates/type";
+import { MIDDEN_LADE, ROMP_SCHARNIER } from ".";
 import { BASIS } from "../../kern/modulair/basis";
 import { klepZijden } from "../../kern/modulair/cellen";
 import { alleRuimtes, dekLooptDoor, ETIKET, FRONTPLAAT_DIKTE, ladeIn, LADETOREN, STANDAARD_MODULAIR, type Kant, type Ladetoren, type Niveau } from "../../kern/modulair/boom";
@@ -32,16 +33,13 @@ import { plaatsRomp, voegBand, zijdenMetRomp, type LadetorenRomp } from "../../k
 import type { LadeplankPlaats, RompDeel } from "../../kern/modulair/module/gedeeld";
 import { alleRompen, dichteWandenVan, padInRomp, ROMP_RECHTS, rompenZonderPlaats, rompSoorten, type RompSoort } from "../../kern/modulair/rompen";
 
+export { MIDDEN_LADE, ROMP_SCHARNIER };
 /** LO2: een romp draait 90° open. */
 export const ROMP_OPEN = 90;
 /** LO2 (H18.1): ten hoogste 110°, zoals de deuren van D2. */
 export const ROMP_MAX = DEUR_OPEN;
 /** LO1: tussen het middendeel en de dichte rompen ligt c = 1. */
 export const ROMP_C = 1;
-/** LO1: de ids van de scharnieren van de linker en de rechter romp. */
-export const ROMP_SCHARNIER = { links: "rompLinks", rechts: "rompRechts" } as const;
-/** LO1 (H11.4, H11.5): de id van de beweging van de lade onderin het middendeel. */
-export const MIDDEN_LADE = "middenLade";
 /** RP5, V552: de codes van een rechter romp met een eigen inhoud krijgen deze letter erachter (A → AR, LB1 → LB1R). */
 export const ROMP_CODE = "R";
 

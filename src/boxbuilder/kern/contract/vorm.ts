@@ -13,6 +13,7 @@ import type { BasisWissel } from "../modulair/basis-wissel";
 import type { Modulair } from "../modulair/boom";
 import type { Weigering } from "../modulair/gereedschap";
 import type { BasisInvoer, RompNaam } from "../modulair/romp-bediening";
+import type { SchuifSleutel } from "../modulair/schuiven";
 import type { Samenvoeging, Verbinding } from "../onderdelen";
 import type { Ontwerp, Parameter } from "../ontwerp";
 import type { Blok3D, Mat, Vec3 } from "../ruimte";
@@ -56,6 +57,12 @@ export interface Vorm {
   binnenGroep?: Sleutel;
   /** H9, ZN2, V580: de meldingen van de kern die in de groep Basisdoos staan, bij de maten. */
   kaderMelding?: RegExp;
+  /** H4, LO2: de grootste hoek (graden) waarover KB5 een scharnier van deze vorm toetst. */
+  maxHoek?(r: MetPlan): Record<string, number>;
+  /** H4, RP3 (V581): de romp van een scharnier dat niet naar zijn romp heet; undefined: geen. */
+  rompVanScharnier?(o: Ontwerp, scharnier: string): string | undefined;
+  /** H4, V581: de naam (sleutel) van de schuif van een lade die bij geen romp hoort. */
+  schuifNaam?(lade: string): SchuifSleutel | undefined;
   /** H8: de open stand in "Klaar" en op het voorblad, uit de stand van altijd (`standBij(r, 1)`). */
   openStand?(r: Pick<TemplateResultaat, "lades">, stand: Stand): Stand;
 }

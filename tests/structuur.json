@@ -5,7 +5,6 @@
    "kern/modulair/gereedschap.ts": 1
   },
   "ladetoren": {
-   "kern/botsing-baan.ts": 1,
    "kern/handleiding.ts": 5,
    "kern/instructie/bekleden/index.ts": 1,
    "kern/instructie/overig.ts": 2,
@@ -85,7 +84,7 @@
   "ui/studio/Modulairpaneel.svelte": 763,
   "ui/studio/Studio.svelte": 2832,
   "ui/studio/Uitsnedeeditor.svelte": 694,
-  "vormen/ladetoren/regels.ts": 662,
+  "vormen/ladetoren/regels.ts": 660,
   "vormen/zwenk/regels.ts": 762
  },
  "kringen": [
