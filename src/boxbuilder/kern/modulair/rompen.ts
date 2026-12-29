@@ -9,6 +9,7 @@
 // loopt alle rompen af (`alleRompen`). Een ontwerp zonder `modulair.rompen` bij een basis met één romp komt hier niet:
 // het loopt door precies dezelfde code als vóór 0.9.6 (G22). Zuivere functies, geen DOM.
 import { vormVanOntwerp } from "../contract/vormen";
+import { ROMP_RECHTS } from "../../vormen/ladetoren";
 import { zwenkBak, ZWENK_LINKS, ZWENK_RECHTS } from "../../vormen/zwenk";
 import { bouwBak } from "../bouwstenen/bak";
 import { P, standaardInstellingen, waarde, type Ontwerp, type Parameter } from "../ontwerp";
@@ -43,8 +44,7 @@ export function torenBak(o: Ontwerp): { Li: number; Wi: number; Hi: number } {
   return { Li: bak.A.lengte, Wi: bak.A.breedte, Hi: bak.B.breedte - t };
 }
 
-/** RP1, LO1 (0.9.6): de naam van de rechter romp van de ladetoren in het veld `rompen`. */
-export const ROMP_RECHTS = "rompRechts";
+export { ROMP_RECHTS };
 
 export { zwenkBak, ZWENK_LINKS, ZWENK_RECHTS };
 
@@ -63,8 +63,6 @@ export const eersteRomp = (o: Pick<Ontwerp, "modulair">): string => BASIS[(o.mod
 export function rompNamen(o: Ontwerp): string[] {
   const regel = BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis];
   if (regel.rompen === "een") return [regel.segment];
-  // LO1 (0.9.6): de ladetoren: de linker romp (`modulair.ruimte`, het segment "bak") en de rechter
-  if (regel.rompen === "twee") return [regel.segment, ROMP_RECHTS];
   const eigen = vormVanOntwerp(o).rompNamen;
   if (eigen) return eigen(o, regel.segment);
   const n = torenMaten(metTorenInvoer(o)).n;

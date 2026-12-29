@@ -15,7 +15,7 @@
    "kern/maatlijnen.ts": 1,
    "kern/modulair/bouw.ts": 1,
    "kern/modulair/gereedschap.ts": 5,
-   "kern/modulair/romp-bediening.ts": 5,
+   "kern/modulair/romp-bediening.ts": 4,
    "kern/modulair/romp-plaats.ts": 2,
    "kern/sluiting3d.ts": 1,
    "kern/templates/index.ts": 2,
