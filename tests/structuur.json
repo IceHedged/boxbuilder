@@ -1,8 +1,7 @@
 {
  "vormnaam": {
   "zwenk": {
-   "kern/modulair/basis.ts": 2,
-   "kern/modulair/gereedschap.ts": 1
+   "kern/modulair/basis.ts": 2
   },
   "ladetoren": {
    "kern/handleiding.ts": 5,
@@ -13,7 +12,6 @@
    "kern/instructie/scharnier.ts": 3,
    "kern/instructie/stappen.ts": 5,
    "kern/maatlijnen.ts": 1,
-   "kern/modulair/gereedschap.ts": 5,
    "kern/modulair/romp-bediening.ts": 4,
    "kern/modulair/romp-plaats.ts": 2,
    "kern/sluiting3d.ts": 1,
@@ -66,7 +64,7 @@
   "kern/modulair/boom.ts": 783,
   "kern/modulair/bouw.ts": 933,
   "kern/modulair/cellen.ts": 1645,
-  "kern/modulair/gereedschap.ts": 1726,
+  "kern/modulair/gereedschap.ts": 1704,
   "kern/modulair/module/gedeeld.ts": 677,
   "kern/modulair/module/klep.ts": 627,
   "kern/modulair/modules.ts": 719,

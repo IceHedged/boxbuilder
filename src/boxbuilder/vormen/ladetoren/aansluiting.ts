@@ -5,11 +5,28 @@ import { LADETOREN_INVOER } from "../../kern/modulair/boom";
 import { metKlepTegenWand } from "../../kern/modulair/klep-wand";
 import { dikten } from "../../kern/templates/gemeen";
 import { LADETOREN_VORM } from ".";
-import { bouwLadetoren, ladetorenBouwplan } from "./regels";
+import { bouwLadetoren, ladetorenBouwplan, ladetorenFouten, metLadetoren, type LadetorenWijziging } from "./regels";
+
+/** LO1: het gereedschap van de basis ladetoren (`pasToe`). */
+export type LadetorenGereedschap = { soort: "ladetoren" } & LadetorenWijziging;
 
 /** Wat de gedeelde code van de regels van de ladetoren vraagt (kern/contract/vorm.ts). */
 export const LADETOREN_REGELS: VormRegels = {
   vorm: LADETOREN_VORM,
+  gereedschap: {
+    // LO1: het middendeel hoort bij de basis ladetoren
+    soort: "ladetoren",
+    basis: "ladetorenBasis",
+    pas(o, g) {
+      const { soort: _s, ...wijziging } = g as LadetorenGereedschap;
+      void _s;
+      return metLadetoren(o, wijziging);
+    },
+  },
+  // LO2 (V570, voorlopig): een deurtje of een gat in een dichte wand heeft zijn eigen woord in de remedie (`ladeTorenWand`)
+  fouten: (o, weiger) => ladetorenFouten(o).map((f) => ({ sleutel: `${f.code}|${f.pad}`, weigering: { ...weiger(f.code, f.waarden), ...(f.reden ? { reden: f.reden } : {}), ...(f.remedie ? { remedie: f.remedie } : {}) } })),
+  // RP6 (0.9.7, stap D; V842, O-096-30): de ladetoren heeft rompen, geen bakken
+  basisRompen: { reden: "weiger.basisRompen.reden.ladetoren", remedie: "weiger.basisRompen.remedie.ladetoren" },
   // 27.31, LO1, LO2 (0.9.6): elke romp door dezelfde motor, daarna op haar plaats
   // V633 (O-096-61): een klep onder de rand die naar een wand scharniert, gaat open tot waar zij de wand raakt
   bouw: (o, h) => metKlepTegenWand(o, bouwLadetoren(o, h.berekenRomp, h.voegHulpmiddel), dikten(o).p),

@@ -22,7 +22,7 @@ import type { ZwenkGereedschap } from "../../vormen/zwenk/aansluiting";
 import { splitsRompPad, VULLING, type Etiketvak, type Voetjes } from "./boom";
 import { basisWissel } from "./basis-wissel";
 import { torenFouten, torenKaderRemedie } from "./toren";
-import { isLadetoren, ladetorenFouten, metLadetoren, type LadetorenWijziging } from "./ladetoren";
+import type { LadetorenGereedschap } from "../../vormen/ladetoren/aansluiting";
 import { MAGNEET_STANDAARD } from "../bouwstenen/magneet";
 import { berekenTemplate } from "../templates";
 import type { TemplateMelding } from "../templates/type";
@@ -154,7 +154,7 @@ export type Gereedschap =
    * 27.31, LO1 (0.9.6, V531): het middendeel van de ladetoren (pad ""): de diepte Dm, de lade onderin (`hoogte` = de
    * hoogte van het ladevak) en de sluiting over de naad. null = terug naar de standaard (Dm 60, geen lade, geen sluiting).
    */
-  | ({ soort: "ladetoren" } & LadetorenWijziging)
+  | LadetorenGereedschap
   /**
    * 27.31, ZN1, ZN3 (0.9.6, V525, V529): de zwenkniveaus (pad ""): de hoogte hb van de bakken en de doorsnee van de
    * splitpen. null = terug naar de standaard (hb 40, splitpen 4).
@@ -335,24 +335,9 @@ function pasToeRomp(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weigerin
     // RP6: wisselen van basis
     const uit = basisWissel(o, g.basis);
     // RP6 (0.9.7, stap D; V842, O-096-30): de ladetoren heeft rompen, geen bakken
-    if ("weigering" in uit) return isLadetoren(o) ? { reden: "weiger.basisRompen.reden.ladetoren", remedie: "weiger.basisRompen.remedie.ladetoren" } : weiger(uit.weigering);
+    if ("weigering" in uit) return regelsVanOntwerp(o).basisRompen ?? weiger(uit.weigering);
     // terug naar een basis met één romp: daarna de regels van die basis (MG19: de rug, de voorklep), zoals altijd
     return BASIS[g.basis].rompen === "een" ? pasToeDoos(uit.ontwerp, g, "") : uit.ontwerp;
-  }
-  // LO1, LO2 (0.9.6): alleen een NIEUWE fout van de ladetoren weigert (wat al in het ontwerp zat, houdt niets tegen, MR22)
-  const ladetorenFout = (nieuw: Ontwerp): Weigering | undefined => {
-    const oud = new Set(ladetorenFouten(o).map((f) => `${f.code}|${f.pad}`));
-    const fout = ladetorenFouten(nieuw).find((f) => !oud.has(`${f.code}|${f.pad}`));
-    // LO2 (V570, voorlopig): een deurtje of een gat in een dichte wand heeft zijn eigen woord in de remedie
-    return fout ? { ...weiger(fout.code, fout.waarden), ...(fout.reden ? { reden: fout.reden } : {}), ...(fout.remedie ? { remedie: fout.remedie } : {}) } : undefined;
-  };
-  if (g.soort === "ladetoren") {
-    // LO1: het middendeel hoort bij de basis ladetoren
-    if (!isLadetoren(o)) return weiger("ladetorenBasis");
-    const { soort: _s, ...wijziging } = g;
-    void _s;
-    const nieuw = metLadetoren(o, wijziging);
-    return ladetorenFout(nieuw) ?? nieuw;
   }
   // het gereedschap van een vorm (kern/contract): alleen bij haar eigen basis; alleen een NIEUWE fout weigert (MR22)
   const eigen = VORM_REGELS.find((x) => x.gereedschap?.soort === g.soort);
@@ -385,6 +370,9 @@ function pasToeRomp(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weigerin
   return inRompToe(o, g, pad, r);
 }
 
+/** H3: is dit het gereedschap van een vorm zelf? */
+const isVormGereedschap = (g: Gereedschap): g is ZwenkGereedschap | LadetorenGereedschap => VORM_REGELS.some((x) => x.gereedschap?.soort === g.soort);
+
 /** H3 (kern/contract), MR22: de eerste fout van de vorm die in `nieuw` staat en in `o` nog niet. */
 function nieuweFout(o: Ontwerp, nieuw: Ontwerp): Weigering | undefined {
   const { fouten } = regelsVanOntwerp(nieuw);
@@ -396,12 +384,6 @@ function nieuweFout(o: Ontwerp, nieuw: Ontwerp): Weigering | undefined {
 /** RP1: één gereedschap in zijn romp (`pasToeDoos` op het ontwerp gezien vanuit de romp), daarna de regels tussen de rompen. */
 function inRompToe(o: Ontwerp, g: Gereedschap, pad: string, r: InRomp): Ontwerp | Weigering {
   void pad;
-  // LO1, LO2 (0.9.6): alleen een NIEUWE fout van de ladetoren weigert (MR22)
-  const ladetorenFout = (nieuw: Ontwerp): Weigering | undefined => {
-    const oud = new Set(ladetorenFouten(o).map((f) => `${f.code}|${f.pad}`));
-    const fout = ladetorenFouten(nieuw).find((f) => !oud.has(`${f.code}|${f.pad}`));
-    return fout ? { ...weiger(fout.code, fout.waarden), ...(fout.reden ? { reden: fout.reden } : {}), ...(fout.remedie ? { remedie: fout.remedie } : {}) } : undefined;
-  };
   const uit = pasToeDoos(r.ontwerp, g, r.pad);
   if (isWeigering(uit)) {
     // TO1: de remedie van een kader in een torenbak. LO3, V570 (herstel na de volledigheidscontrole): alleen in de
@@ -423,7 +405,7 @@ function inRompToe(o: Ontwerp, g: Gereedschap, pad: string, r: InRomp): Ontwerp 
   if (fout) return { reden: `weiger.${fout.code}.reden`, remedie: fout.remedie ?? `weiger.${fout.code}.remedie`, waarden: fout.waarden };
   // LO2: de dichte wanden van een romp van de ladetoren (`ladeTorenWand`)
   // ZN1: de wanden waar de armen draaien (`zwenkArmWand`)
-  return ladetorenFout(nieuw) ?? nieuweFout(o, nieuw) ?? nieuw;
+  return nieuweFout(o, nieuw) ?? nieuw;
 }
 
 /** `pasToe` in een doos met één romp (alles van vóór 0.9.6). */
@@ -460,18 +442,14 @@ function pasToeEen(o: Ontwerp, g: Gereedschap, pad: string, vastOvernemen: boole
       }
     }
   }
+  // het gereedschap van een vorm (LO1, ZN1) hoort bij haar basis (`pasToeRomp`); in een doos met één romp bestaat het niet
+  if (isVormGereedschap(g)) return weiger(VORM_REGELS.find((x) => x.gereedschap?.soort === g.soort)!.gereedschap!.basis);
   let nieuw: Modulair;
   switch (g.soort) {
     case "voetjes":
       // SI2 (0.9.6, V537): de voetjes onder de doos; `voetjesBasis` en `voetjesKlein` toetst `sierWeigering`
       nieuw = g.voetjes === null ? zonder(m, "voetjes") : { ...zonder(m, "voetjes"), voetjes: kopie(g.voetjes) };
       break;
-    case "ladetoren":
-      // LO1 (0.9.6): het middendeel hoort bij de basis ladetoren (`pasToeRomp`); in een doos met één romp bestaat het niet
-      return weiger("ladetorenBasis");
-    case "zwenk":
-      // ZN1 (0.9.6): de bakken en de splitpen horen bij de basis zwenk (`pasToeRomp`)
-      return weiger("zwenkBasis");
     case "deksel":
       // MR15: het deksel hoort bij de basis bak
       // ZN1, TO1, LO1 (V569, voorlopig): een nieuwe basis heeft haar eigen reden (de tekst van de kast, "Een scharnierdoos
