@@ -9,7 +9,6 @@
    "ui/studio/Modulairpaneel.svelte": 2
   },
   "toren": {
-   "kern/handleiding.ts": 1,
    "kern/instructie/recept.ts": 1,
    "kern/instructie/samenvoegen.ts": 3,
    "kern/maatlijnen.ts": 1,
@@ -18,7 +17,6 @@
    "kern/modulair/romp-bediening.ts": 2,
    "kern/modulair/voorbeeld-rompen.ts": 1,
    "kern/modulair/zet-om.ts": 2,
-   "kern/sluiting3d.ts": 1,
    "kern/templates/bakkentoren.ts": 1,
    "kern/templates/index.ts": 2,
    "ui/Bakkentorenpaneel.svelte": 3,

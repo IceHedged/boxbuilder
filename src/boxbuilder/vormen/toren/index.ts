@@ -51,6 +51,9 @@ export const TOREN_VORM: Vorm = {
   },
   // M9: met de scharnierhoek voor staat de toren gespiegeld
   gespiegeld: (o) => !torenMaten(metTorenInvoer(o)).achter,
+  eenKeer: ["bakkenVerlijmen"],
+  // S5a, V618: de lengte van het band voor één lus
+  lusBand: true,
   // TO1: de delen van de toren zelf (WL, DD, V …) en de gewone bakken heten zoals in de Bakkentoren (H17)
   deelNamenVan: "bakkentoren",
   letters: [[/^(.+)T(\d+)$/, "box.romp.laag"]],

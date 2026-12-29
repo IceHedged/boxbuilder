@@ -77,7 +77,7 @@ function ruimte(r: TemplateResultaat) {
  * een andere doos: geen lengte (G22: de stuklijst en de handleiding blijven zoals zij waren).
  */
 export function lusBandVan(r: Pick<TemplateResultaat, "sluiting" | "blokken" | "modulair">): number | undefined {
-  return vormVan(r).lusBand || r.modulair?.toren ? lusBandMaat(r) : undefined;
+  return vormVan(r).lusBand ? lusBandMaat(r) : undefined;
 }
 
 /** S5a, V702 (0.9.7; F7, PH-6): dezelfde lengte voor elke doos met een lus; de kolom "Nodig" noemt haar, de stuklijst blijft (G22). */

@@ -87,6 +87,8 @@ export interface Vorm {
   rompHelft?(o: Ontwerp, romp: string): "A" | "B" | undefined;
   /** H1, M9 (V581): staat het geheel gespiegeld (voor en achter gewisseld)? */
   gespiegeld?(o: Ontwerp): boolean;
+  /** H5, TO1: deze samenvoeging is één stap voor alle rompen: zonder "× n". */
+  eenKeer?: readonly string[];
   /** H8: de open stand in "Klaar" en op het voorblad, uit de stand van altijd (`standBij(r, 1)`). */
   openStand?(r: Pick<TemplateResultaat, "lades">, stand: Stand): Stand;
 }

@@ -798,7 +798,7 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
         ...(s.segment ? { segment: s.segment } : {}),
         ...(s.meetNa ? { meetNa: true } : {}),
         // (H27.31, V588: een toren met inhoud: de stap toont elke bak; "× n" van één soort bak zou niet kloppen)
-        ...(nieuwDeel.herhaling && s.verbinding !== "linnen" && s.verbinding !== "splitpen" && !(s.id === "bakkenVerlijmen" && r.modulair?.toren) && !s.plakt ? { herhaling: nieuwDeel.herhaling } : {}),
+        ...(nieuwDeel.herhaling && s.verbinding !== "linnen" && s.verbinding !== "splitpen" && !vormVan(r).eenKeer?.includes(s.id) && !s.plakt ? { herhaling: nieuwDeel.herhaling } : {}),
         // HL8, V606: gelijke frontplaten, elk met hun etiketvak: × n
         ...(s.plakt && new Set(s.plakt.exemplaren.map((e) => e.drager)).size > 1 ? { herhaling: new Set(s.plakt.exemplaren.map((e) => e.drager)).size } : {}),
         // SC5: de gastheer is nog los (niet op de kast, niet in de romp)
