@@ -8,13 +8,13 @@
 // andere rompen). Dit bestand verdeelt een pad over de rompen (`inRomp`), zet de uitkomst terug (`metRompRuimte`) en
 // loopt alle rompen af (`alleRompen`). Een ontwerp zonder `modulair.rompen` bij een basis met één romp komt hier niet:
 // het loopt door precies dezelfde code als vóór 0.9.6 (G22). Zuivere functies, geen DOM.
-import { ZWENK_LINKS, ZWENK_RECHTS } from "../../vormen/zwenk";
-import { rondKarton } from "../afronden";
+import { vormVanOntwerp } from "../contract/vormen";
+import { zwenkBak, ZWENK_LINKS, ZWENK_RECHTS } from "../../vormen/zwenk";
 import { bouwBak } from "../bouwstenen/bak";
 import { P, standaardInstellingen, waarde, type Ontwerp, type Parameter } from "../ontwerp";
 import { BAKKENTOREN_INVOER, helftVan, torenMaten, type Helft } from "../templates/bakkentoren";
 import { BASIS } from "./basis";
-import { legeRuimte, rompPad, splitsRompPad, STANDAARD_MODULAIR, ZWENK, type Kant, type Modulair, type Romp, type Ruimte } from "./boom";
+import { legeRuimte, rompPad, splitsRompPad, STANDAARD_MODULAIR, type Kant, type Modulair, type Romp, type Ruimte } from "./boom";
 
 /** RP1: heeft de basis van dit ontwerp meer dan één romp (toren; later zwenk en ladetoren)? */
 export const meerRompen = (o: Pick<Ontwerp, "modulair">): boolean => BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].rompen !== "een";
@@ -46,23 +46,10 @@ export function torenBak(o: Ontwerp): { Li: number; Wi: number; Hi: number } {
 /** RP1, LO1 (0.9.6): de naam van de rechter romp van de ladetoren in het veld `rompen`. */
 export const ROMP_RECHTS = "rompRechts";
 
-export { ZWENK_LINKS, ZWENK_RECHTS };
+export { zwenkBak, ZWENK_LINKS, ZWENK_RECHTS };
 
-/** ZN1: is deze romp een zwenkbak van dit ontwerp (de basis zwenk, niet de doos)? */
-export const isZwenkbak = (o: Pick<Ontwerp, "modulair">, naam: string): boolean => BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].rompen === "zwenk" && naam !== eersteRomp(o);
-
-/**
- * ZN1 (V525), H11.1: de binnenmaten van het karton van een zwenkbak, uit de invoer van de doos (Li, Wi, Hi): de bakken
- * zijn samen zo lang en precies zo breed als de doos. Li = (de beklede lengte van de doos − c) ÷ 2 − 2p − 2t, naar
- * beneden op 0,5 (H1.1: de bakken passen óp de doos); Wi = Wi van de doos; Hi = hb − t (hb is het karton van de wand B).
- * `o` is het hele ontwerp (niet het ontwerp gezien vanuit een zwenkbak).
- */
-export function zwenkBak(o: Ontwerp): { Li: number; Wi: number; Hi: number } {
-  const t = o.instellingen.t ?? standaardInstellingen.t;
-  const doos = bouwBak(waarde(o, "Li"), waarde(o, "Wi"), waarde(o, "Hi"), t, P);
-  const hb = o.modulair?.zwenk?.hb ?? ZWENK.hb;
-  return { Li: rondKarton((doos.bekleed.lengte - ZWENK.c) / 2 - 2 * P - 2 * t, "in"), Wi: waarde(o, "Wi"), Hi: hb - t };
-}
+/** ZN1: is deze romp een zwenkbak van dit ontwerp (een romp met een eigen maat; niet de doos)? */
+export const isZwenkbak = (o: Pick<Ontwerp, "modulair">, naam: string): boolean => !!vormVanOntwerp(o).eigenMaat && naam !== eersteRomp(o);
 
 /** RP1: de naam van de eerste romp (`modulair.ruimte`): het segment uit de tabel BASIS ("bak"; bij de toren "laag1"). */
 export const eersteRomp = (o: Pick<Ontwerp, "modulair">): string => BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].segment;
@@ -78,8 +65,8 @@ export function rompNamen(o: Ontwerp): string[] {
   if (regel.rompen === "een") return [regel.segment];
   // LO1 (0.9.6): de ladetoren: de linker romp (`modulair.ruimte`, het segment "bak") en de rechter
   if (regel.rompen === "twee") return [regel.segment, ROMP_RECHTS];
-  // ZN1 (0.9.6): de zwenkniveaus: de doos (`modulair.ruimte`, het segment "bak") en de twee bakken erop
-  if (regel.rompen === "zwenk") return [regel.segment, ZWENK_LINKS, ZWENK_RECHTS];
+  const eigen = vormVanOntwerp(o).rompNamen;
+  if (eigen) return eigen(o, regel.segment);
   const n = torenMaten(metTorenInvoer(o)).n;
   return Array.from({ length: n }, (_, i) => `laag${i + 1}`);
 }
@@ -124,9 +111,10 @@ export function rompOntwerp(o: Ontwerp, naam: string): Ontwerp {
   void _r;
   // ZN1 (0.9.6): een zwenkbak heeft haar eigen maten (`zwenkBak`) op de plaats van Li, Wi en Hi, en boven haar ligt niets
   // (`deksel: false`, de tabel BASIS). `uitRompOntwerp` zet de invoer van de doos terug
-  if (isZwenkbak(o, naam)) {
+  const eigen = vormVanOntwerp(o).eigenMaat?.(o, naam);
+  if (eigen) {
     const par = (w: number): Parameter => ({ waarde: w, bron: "template", status: "vastgezet" });
-    const { Li, Wi, Hi } = zwenkBak(o);
+    const { Li, Wi, Hi } = eigen;
     return { ...o, parameters: { ...o.parameters, Li: par(Li), Wi: par(Wi), Hi: par(Hi) }, modulair: { ...rest, deksel: false, ruimte: rompRuimte(o, naam) } };
   }
   return { ...o, modulair: { ...rest, ruimte: rompRuimte(o, naam) } };

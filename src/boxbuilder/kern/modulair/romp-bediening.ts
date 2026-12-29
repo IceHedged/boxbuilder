@@ -261,7 +261,7 @@ function lokaalBlok(o: Ontwerp, r: TemplateResultaat, id: string, volgt?: string
 /** RP1 (V833): de matrix van een romp: van haar eigen assen naar de dichte stand van de hele doos. De doos zelf (de eerste romp van de zwenkniveaus) ligt al op haar plaats: undefined. */
 function rompMatrix(r: Pick<TemplateResultaat, "modulair">, romp: string): Mat | undefined {
   const m = r.modulair;
-  return [...(m?.toren?.bakken ?? []), ...(m?.ladetoren?.rompen ?? []), ...(m?.zwenk?.bakken ?? [])].find((x) => x.romp === romp)?.matrix;
+  return [...(m?.toren?.bakken ?? []), ...(m?.ladetoren?.rompen ?? []), ...(vormVan(r).rompPlaatsen?.(r) ?? [])].find((x) => x.romp === romp)?.matrix;
 }
 
 /**

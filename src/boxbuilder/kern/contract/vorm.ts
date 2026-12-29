@@ -6,6 +6,7 @@ import type { Sleutel } from "../../../i18n";
 import type { BasisRegel } from "../modulair/basis";
 import type { RompNaam } from "../modulair/romp-bediening";
 import type { Ontwerp } from "../ontwerp";
+import type { Mat } from "../ruimte";
 import type { Stand } from "../stand";
 import type { TemplateResultaat } from "../templates/type";
 
@@ -26,6 +27,12 @@ export interface Vorm {
   letters?: readonly (readonly [RegExp, Sleutel])[];
   /** H4, ZN4 (V567): de bakken die ook dicht gebruikt worden: het voorvoegsel van hun blokken en hun lades aan de naad. */
   zwenkendeBakken?(r: MetPlan): readonly { voor: string; naadLades?: string[] }[];
+  /** H1, RP1: de namen van de rompen, de eerste eerst (`segment`); ontbreekt: één romp. */
+  rompNamen?(o: Ontwerp, segment: string): string[];
+  /** H1, ZN1: de eigen Li, Wi en Hi van een romp met andere maten dan de invoer van de doos (een zwenkbak). */
+  eigenMaat?(o: Ontwerp, romp: string): { Li: number; Wi: number; Hi: number } | undefined;
+  /** H1, V833: per romp haar plaats in het geheel: de matrix van haar eigen assen naar de dichte stand. */
+  rompPlaatsen?(r: MetPlan): readonly { romp: string; matrix: Mat }[];
   /** H8: de open stand in "Klaar" en op het voorblad, uit de stand van altijd (`standBij(r, 1)`). */
   openStand?(r: Pick<TemplateResultaat, "lades">, stand: Stand): Stand;
 }
