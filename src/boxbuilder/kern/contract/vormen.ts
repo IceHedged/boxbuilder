@@ -1,0 +1,20 @@
+// Onderhoud 0.9.9, stap F2 en F3: het register van de vormen, de lichte laag. Het leest de index van elke vorm. Geen DOM.
+import { BASIS } from "../modulair/basis";
+import { STANDAARD_MODULAIR } from "../modulair/boom";
+import type { Ontwerp } from "../ontwerp";
+import type { MetPlan, Vorm } from "./vorm";
+
+/** De vormen, in de volgorde van de kaarten. */
+export const VORMEN: readonly Vorm[] = [];
+
+/** Een doos zonder vorm: geen enkele aansluiting. */
+export const GEEN_VORM: Vorm = {};
+
+/** F3: de vorm van een resultaat, of de lege vorm. */
+export const vormVan = (r: MetPlan): Vorm => VORMEN.find((v) => v.inResultaat?.(r)) ?? GEEN_VORM;
+
+/** De vorm van een ontwerp (uit de tabel BASIS), of de lege vorm. */
+export const vormVanOntwerp = (o: Pick<Ontwerp, "modulair">): Vorm => {
+  const { rompen } = BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis];
+  return VORMEN.find((v) => v.rompen === rompen) ?? GEEN_VORM;
+};
