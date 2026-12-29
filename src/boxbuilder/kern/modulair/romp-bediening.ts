@@ -495,7 +495,6 @@ export type BasisInvoer =
 
 export function basisInvoer(o: Ontwerp): BasisInvoer | null {
   const m = o.modulair ?? STANDAARD_MODULAIR;
-  const regel = BASIS[m.basis];
   return regelsVanOntwerp(o).invoer?.(m, o) ?? null;
 }
 
