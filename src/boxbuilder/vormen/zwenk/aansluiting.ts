@@ -3,11 +3,35 @@
 import type { VormRegels } from "../../kern/contract/vorm";
 import { ZWENKDOOS } from ".";
 import { zwenkPlafond } from "./beeld";
-import { bouwZwenk, zwenkBouwplan } from "./regels";
+import { ZWENK, ZWENK_SPLITPEN } from "../../kern/modulair/boom";
+import { bouwZwenk, metZwenk, splitpenPast, zwenkBouwplan, zwenkFouten, zwenkfoutSleutel, type ZwenkWijziging } from "./regels";
+
+/** ZN1, ZN3: het gereedschap van de basis zwenk (`pasToe`). */
+export type ZwenkGereedschap = { soort: "zwenk" } & ZwenkWijziging;
 
 /** Wat de gedeelde code van de regels van de zwenkdoos vraagt (kern/contract/vorm.ts). */
 export const ZWENK_REGELS: VormRegels = {
   vorm: ZWENKDOOS,
+  gereedschap: {
+    // ZN1: de bakken en de splitpen horen bij de basis zwenk
+    soort: "zwenk",
+    basis: "zwenkBasis",
+    pas(o, g, weiger) {
+      const { soort: _s, ...wijziging } = g as ZwenkGereedschap;
+      void _s;
+      // ZN3 (V556; herstel na de controle): de doorsnee van de splitpen is een getal groter dan 0 (`zwenkSplitpen`); het
+      // bestand leest niets anders (`positief`), dus het gereedschap laat het ook niet in het ontwerp
+      // ZN3 (V567, voorlopig): het kader: 2 tot en met 8 (het gat past dan in de arm met 3 karton aan elke kant)
+      if (wijziging.splitpen !== undefined && wijziging.splitpen !== null && !splitpenPast(wijziging.splitpen)) return weiger("zwenkSplitpen", { doorsnee: String(wijziging.splitpen), min: ZWENK_SPLITPEN.min, max: ZWENK_SPLITPEN.max });
+      // ZN1, ZN2: een hoogte die geen getal is, is geen hoogte (`zwenkHoogte`; de vergelijking met 32 ziet NaN niet)
+      if (wijziging.hb !== undefined && wijziging.hb !== null && !Number.isFinite(wijziging.hb)) return weiger("zwenkHoogte", { deel: "bak", hoogte: String(wijziging.hb), min: ZWENK.draai + ZWENK.rand });
+      return metZwenk(o, wijziging);
+    },
+  },
+  // ZN1, ZN2: de wanden waar de armen draaien (`zwenkArmWand`) en de andere regels van de zwenkniveaus
+  fouten: (o, weiger) => zwenkFouten(o).map((f) => ({ sleutel: zwenkfoutSleutel(f), weigering: weiger(f.code, f.waarden) })),
+  // (bij de armen met de remedie van een ander vak)
+  geenKant: (eerste) => (eerste.reden === "weiger.zwenkArmWand.reden" ? { ...eerste, reden: "weiger.zwenkArmVak.reden", remedie: "weiger.zwenkArmVak.remedie" } : eerste),
   // 27.31, ZN1–ZN4 (0.9.6): de zwenkniveaus: de doos en elke bak door dezelfde motor, daarna de bakken op de rand en de armen
   bouw: (o, h) => bouwZwenk(o, h.berekenRomp, h.voegHulpmiddel),
   // ZN1 (0.9.6): als de bakken gebouwd zijn (anders staat er een gewone doos)

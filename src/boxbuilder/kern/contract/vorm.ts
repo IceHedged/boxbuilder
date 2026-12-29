@@ -7,6 +7,7 @@ import type { Bouwplan } from "../bouwplan";
 import type { Basis, BasisRegel } from "../modulair/basis";
 import type { BasisWissel } from "../modulair/basis-wissel";
 import type { Modulair } from "../modulair/boom";
+import type { Weigering } from "../modulair/gereedschap";
 import type { RompNaam } from "../modulair/romp-bediening";
 import type { Ontwerp, Parameter } from "../ontwerp";
 import type { Mat, Vec3 } from "../ruimte";
@@ -47,9 +48,23 @@ export interface BouwHulp {
   voegHulpmiddel(lijst: Hulpmiddel[], h: Hulpmiddel): void;
 }
 
+/** `weiger` van het gereedschap (gereedschap.ts): de code met haar reden en remedie. */
+export type Weiger = (code: string, waarden?: Weigering["waarden"]) => Weigering;
+
 /** De laag van de regels (`vormen/<naam>/regels.ts`, register vormen-regels.ts): bouwen, bedienen en wisselen. */
 export interface VormRegels {
   vorm: Vorm;
+  /** H3: het gereedschap van de basis zelf (het hele ontwerp; `weiger` maakt een weigering uit een code). */
+  gereedschap?: {
+    soort: string;
+    /** De code van de weigering bij een andere basis. */
+    basis: string;
+    pas(o: Ontwerp, g: object, weiger: Weiger): Ontwerp | Weigering;
+  };
+  /** H3: de fouten tussen de rompen, elk met een sleutel: alleen een NIEUWE fout weigert (MR22). */
+  fouten?(o: Ontwerp, weiger: Weiger): { sleutel: string; weigering: Weigering }[];
+  /** H3, MU15, MU18: de weigering als een lade of een deurtje in geen enkele wand kan. */
+  geenKant?(eerste: Weigering): Weigering;
   /** H2: het hele resultaat van een ontwerp met deze vorm. */
   bouw?(o: Ontwerp, hulp: BouwHulp): TemplateResultaat;
   /** H2: de onderdelen en samenvoegingen; undefined: het bouwplan van de basisdoos en de modules. */

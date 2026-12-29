@@ -17,8 +17,9 @@ import { HALVE_MAAN } from "../bouwstenen/uitsparing";
 import { celHaaks, MAGNEET_CEL, vrijeZijde } from "./module/klep";
 import { BASIS, ietsBoven } from "./basis";
 import { inRomp, meerRompen, uitRompOntwerp, type InRomp } from "./rompen";
-import { isZwenk, metZwenk, splitpenPast, zwenkFouten, zwenkfoutSleutel, type ZwenkWijziging } from "./zwenk";
-import { splitsRompPad, VULLING, ZWENK, ZWENK_SPLITPEN, type Etiketvak, type Voetjes } from "./boom";
+import { VORM_REGELS, regelsVanOntwerp } from "../contract/vormen-regels";
+import type { ZwenkGereedschap } from "../../vormen/zwenk/aansluiting";
+import { splitsRompPad, VULLING, type Etiketvak, type Voetjes } from "./boom";
 import { basisWissel } from "./basis-wissel";
 import { torenFouten, torenKaderRemedie } from "./toren";
 import { isLadetoren, ladetorenFouten, metLadetoren, type LadetorenWijziging } from "./ladetoren";
@@ -158,7 +159,7 @@ export type Gereedschap =
    * 27.31, ZN1, ZN3 (0.9.6, V525, V529): de zwenkniveaus (pad ""): de hoogte hb van de bakken en de doorsnee van de
    * splitpen. null = terug naar de standaard (hb 40, splitpen 4).
    */
-  | ({ soort: "zwenk" } & ZwenkWijziging)
+  | ZwenkGereedschap
   /**
    * 27.31, SI1 (0.9.6, V536): de vulling van de klep of het dekseltje in de cel, of (pad "") van het deksel F van de basis
    * bak. Zonder velden: aan (standaard 3 dik) of uit; `aan` zet haar aan of uit; `dikte` (1 tot en met 5; null = 3) zet
@@ -353,25 +354,12 @@ function pasToeRomp(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weigerin
     const nieuw = metLadetoren(o, wijziging);
     return ladetorenFout(nieuw) ?? nieuw;
   }
-  // ZN1, ZN2 (0.9.6): alleen een NIEUWE fout van de zwenkniveaus weigert (MR22)
-  const zwenkFout = (nieuw: Ontwerp): Weigering | undefined => {
-    const oud = new Set(zwenkFouten(o).map(zwenkfoutSleutel));
-    const fout = zwenkFouten(nieuw).find((f) => !oud.has(zwenkfoutSleutel(f)));
-    return fout ? weiger(fout.code, fout.waarden) : undefined;
-  };
-  if (g.soort === "zwenk") {
-    // ZN1: de bakken en de splitpen horen bij de basis zwenk
-    if (!isZwenk(o)) return weiger("zwenkBasis");
-    const { soort: _s, ...wijziging } = g;
-    void _s;
-    // ZN3 (V556; herstel na de controle): de doorsnee van de splitpen is een getal groter dan 0 (`zwenkSplitpen`); het
-    // bestand leest niets anders (`positief`), dus het gereedschap laat het ook niet in het ontwerp
-    // ZN3 (V567, voorlopig): het kader: 2 tot en met 8 (het gat past dan in de arm met 3 karton aan elke kant)
-    if (wijziging.splitpen !== undefined && wijziging.splitpen !== null && !splitpenPast(wijziging.splitpen)) return weiger("zwenkSplitpen", { doorsnee: String(wijziging.splitpen), min: ZWENK_SPLITPEN.min, max: ZWENK_SPLITPEN.max });
-    // ZN1, ZN2: een hoogte die geen getal is, is geen hoogte (`zwenkHoogte`; de vergelijking met 32 ziet NaN niet)
-    if (wijziging.hb !== undefined && wijziging.hb !== null && !Number.isFinite(wijziging.hb)) return weiger("zwenkHoogte", { deel: "bak", hoogte: String(wijziging.hb), min: ZWENK.draai + ZWENK.rand });
-    const nieuw = metZwenk(o, wijziging);
-    return zwenkFout(nieuw) ?? nieuw;
+  // het gereedschap van een vorm (kern/contract): alleen bij haar eigen basis; alleen een NIEUWE fout weigert (MR22)
+  const eigen = VORM_REGELS.find((x) => x.gereedschap?.soort === g.soort);
+  if (eigen) {
+    if (regelsVanOntwerp(o) !== eigen) return weiger(eigen.gereedschap!.basis);
+    const nieuw = eigen.gereedschap!.pas(o, g, weiger);
+    return isWeigering(nieuw) ? nieuw : (nieuweFout(o, nieuw) ?? nieuw);
   }
   // MR15, SPI1, KT1: het deksel, de klepstop en de acrylspiegel van de basis horen niet bij een toren (de tabel BASIS)
   const r = inRomp(o, pad);
@@ -392,9 +380,17 @@ function pasToeRomp(o: Ontwerp, g: Gereedschap, pad: string): Ontwerp | Weigerin
       const uit = inRompToe(o, { ...g, kant }, pad, r);
       if (!isWeigering(uit)) return uit;
     }
-    return eerste.reden === "weiger.zwenkArmWand.reden" ? { ...eerste, reden: "weiger.zwenkArmVak.reden", remedie: "weiger.zwenkArmVak.remedie" } : eerste;
+    return regelsVanOntwerp(o).geenKant?.(eerste) ?? eerste;
   }
   return inRompToe(o, g, pad, r);
+}
+
+/** H3 (kern/contract), MR22: de eerste fout van de vorm die in `nieuw` staat en in `o` nog niet. */
+function nieuweFout(o: Ontwerp, nieuw: Ontwerp): Weigering | undefined {
+  const { fouten } = regelsVanOntwerp(nieuw);
+  if (!fouten) return undefined;
+  const oud = new Set(fouten(o, weiger).map((f) => f.sleutel));
+  return fouten(nieuw, weiger).find((f) => !oud.has(f.sleutel))?.weigering;
 }
 
 /** RP1: één gereedschap in zijn romp (`pasToeDoos` op het ontwerp gezien vanuit de romp), daarna de regels tussen de rompen. */
@@ -405,12 +401,6 @@ function inRompToe(o: Ontwerp, g: Gereedschap, pad: string, r: InRomp): Ontwerp 
     const oud = new Set(ladetorenFouten(o).map((f) => `${f.code}|${f.pad}`));
     const fout = ladetorenFouten(nieuw).find((f) => !oud.has(`${f.code}|${f.pad}`));
     return fout ? { ...weiger(fout.code, fout.waarden), ...(fout.reden ? { reden: fout.reden } : {}), ...(fout.remedie ? { remedie: fout.remedie } : {}) } : undefined;
-  };
-  // ZN1, ZN2 (0.9.6): alleen een NIEUWE fout van de zwenkniveaus weigert (MR22)
-  const zwenkFout = (nieuw: Ontwerp): Weigering | undefined => {
-    const oud = new Set(zwenkFouten(o).map(zwenkfoutSleutel));
-    const fout = zwenkFouten(nieuw).find((f) => !oud.has(zwenkfoutSleutel(f)));
-    return fout ? weiger(fout.code, fout.waarden) : undefined;
   };
   const uit = pasToeDoos(r.ontwerp, g, r.pad);
   if (isWeigering(uit)) {
@@ -433,7 +423,7 @@ function inRompToe(o: Ontwerp, g: Gereedschap, pad: string, r: InRomp): Ontwerp 
   if (fout) return { reden: `weiger.${fout.code}.reden`, remedie: fout.remedie ?? `weiger.${fout.code}.remedie`, waarden: fout.waarden };
   // LO2: de dichte wanden van een romp van de ladetoren (`ladeTorenWand`)
   // ZN1: de wanden waar de armen draaien (`zwenkArmWand`)
-  return ladetorenFout(nieuw) ?? zwenkFout(nieuw) ?? nieuw;
+  return ladetorenFout(nieuw) ?? nieuweFout(o, nieuw) ?? nieuw;
 }
 
 /** `pasToe` in een doos met één romp (alles van vóór 0.9.6). */
