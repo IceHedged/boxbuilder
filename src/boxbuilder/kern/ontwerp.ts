@@ -233,6 +233,8 @@ export interface Papiersoort {
   bibliotheek?: string;
   /** SM21 (H5.1, vanaf 0.8.3): schuine delen samen plaatsen; ontbreekt = aan, false = de indeling van 0.8.2. */
   samenPlaatsen?: boolean;
+  /** PL10 (H26.9, vanaf 0.9.10): de vellen zijn de stukken uit de papierlade ("Reken met wat er ligt"), niet één heel vel. */
+  uitVoorraad?: true;
 }
 
 // H9.1: Bekledingslaag = papiersoort-id, vlakken, methode, o, f. H16.1: één vlak-id; papier null = niet bekleden.

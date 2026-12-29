@@ -2,6 +2,7 @@
 // controle van de verhouding en het kiezen van een papier in het palet. Zuiver: geen DOM, geen bestanden.
 import { z } from "zod";
 import type { Ontwerp, Papiersoort } from "./ontwerp";
+import { isScanmaat, regelVan, type LadeGegevens } from "./papierlade";
 import { STANDAARD_VOUWKARTON } from "./vouwkarton";
 
 /** PB3: één regel in bibliotheek.json. */
@@ -13,6 +14,8 @@ export interface PapierRegel {
   breedte: number;
   /** mm */
   hoogte: number;
+  /** PL3 (vanaf 0.9.10): hoeveel mm het beeld laat zien, voor het patroon in 3D; ontbreekt = de velmaat. */
+  beeldmaat?: { breedte: number; hoogte: number };
   looprichting?: "breedte" | "hoogte";
   /** MU39 (bouwplan 0.8.7): vouwkarton voor de inzet, met dezelfde bediening als papier. */
   soort: "papier" | "linnen" | "vouwkarton";
@@ -28,6 +31,8 @@ export interface PapierRegel {
   categorie?: string;
   /** PK1 (vanaf 0.8.3): de hoofdkleur van de scan (hex), om op kleur te ordenen; `kleur` blijft voor PDF en 3D (B3). */
   hoofdkleur?: string;
+  /** PL1 (vanaf 0.9.10): alleen bij een papier uit de papierlade; staat nooit in bibliotheek.json (PL8). */
+  lade?: LadeGegevens;
 }
 
 const positief = z.number().positive();
@@ -41,6 +46,8 @@ export const bibliotheekSchema = z.object({
       naam: z.string(),
       breedte: positief,
       hoogte: positief,
+      // PL3
+      beeldmaat: z.object({ breedte: positief, hoogte: positief }).optional(),
       looprichting: z.enum(["breedte", "hoogte"]).optional(),
       soort: z.enum(["papier", "linnen", "vouwkarton"]),
       kleur: z.string().regex(/^#[0-9a-fA-F]{6}$/),
@@ -200,13 +207,17 @@ export function gemiddeldeKleur(rgba: ArrayLike<number>): string {
   return `#${hex(r)}${hex(g)}${hex(b)}`;
 }
 
+/** PB15: één vel met de maat en de looprichting uit de bibliotheek. */
+const heelVel = (r: PapierRegel) => ({ breedte: r.breedte, hoogte: r.hoogte, aantal: 1, ...(r.looprichting ? { looprichting: r.looprichting } : {}) });
+
 /**
  * PB14–PB17: een papier uit de bibliotheek in het palet: een extra rol met naam, kleur (gemiddelde kleur), soort en één
  * vel met de maat en looprichting uit de bibliotheek. Staat het papier al in het palet, dan geen tweede rol (PB17).
  */
 export function voegBibliotheekPapierToe(ontwerp: Ontwerp, regel: PapierRegel): { ontwerp: Ontwerp; id: string } {
   const soorten = [...(ontwerp.papiersoorten ?? [])];
-  const al = soorten.find((p) => p.bibliotheek === regel.id);
+  // PL2: ook onder een tweede id is het hetzelfde papier
+  const al = soorten.find((p) => regelVan([regel], p.bibliotheek));
   if (al) return { ontwerp, id: al.id };
   let i = soorten.length + 1;
   while (soorten.some((p) => p.id === `p${i}`)) i += 1;
@@ -217,7 +228,8 @@ export function voegBibliotheekPapierToe(ontwerp: Ontwerp, regel: PapierRegel): 
     kleur: regel.kleur,
     soort: regel.soort,
     bibliotheek: regel.id,
-    vellen: [{ breedte: regel.breedte, hoogte: regel.hoogte, aantal: 1, ...(regel.looprichting ? { looprichting: regel.looprichting } : {}) }],
+    // PL6: een onbekende velmaat geeft geen vel
+    vellen: regel.lade?.velOnbekend ? [] : [heelVel(regel)],
     // MU39, MD21: vouwkarton krijgt de dikte en het gewicht van de standaard (de bibliotheek bewaart ze niet)
     ...(regel.soort === "vouwkarton" ? { dikte: STANDAARD_VOUWKARTON.dikte, gewicht: STANDAARD_VOUWKARTON.gewicht } : {}),
   };
@@ -244,10 +256,9 @@ const maatTekst = (b: number, h: number) => `${b} × ${h}`;
 export function metBibliotheek(ontwerp: Ontwerp, regels: PapierRegel[]): { ontwerp: Ontwerp; verschillen: BibliotheekVerschil[] } {
   const verschillen: BibliotheekVerschil[] = [];
   if (!ontwerp.papiersoorten?.some((p) => p.bibliotheek)) return { ontwerp, verschillen };
-  const perId = new Map(regels.map((r) => [r.id, r]));
   let anders = false;
   const soorten = ontwerp.papiersoorten.map((p) => {
-    const r = p.bibliotheek ? perId.get(p.bibliotheek) : undefined;
+    const r = regelVan(regels, p.bibliotheek);
     if (!r) return p;
     const nieuw: Papiersoort = { ...p, naam: r.naam, kleur: r.kleur, soort: r.soort };
     const verschil = (veld: BibliotheekVerschil["veld"], oud: string, nw: string) => {
@@ -257,7 +268,19 @@ export function metBibliotheek(ontwerp: Ontwerp, regels: PapierRegel[]): { ontwe
     verschil("kleur", p.kleur.toLowerCase(), r.kleur.toLowerCase());
     verschil("soort", p.soort ?? "papier", r.soort);
     const eerste = p.vellen[0];
-    if (eerste) {
+    if (r.lade && p.uitVoorraad) {
+      // PL10: de vellen zijn de stukken die in de lade lagen; alleen de knop verandert ze
+    } else if (r.lade?.velOnbekend) {
+      // PL6: de maat van een scan is geen vel; een vel dat de gebruiker invulde, blijft
+      if (eerste && isScanmaat(eerste, r.lade)) {
+        nieuw.vellen = p.vellen.slice(1);
+        verschil("maat", maatTekst(eerste.breedte, eerste.hoogte), "");
+      }
+    } else if (r.lade && !eerste && p.rol === undefined) {
+      // PL9: de velmaat was onbekend en staat nu in de lade
+      nieuw.vellen = [heelVel(r)];
+      verschil("maat", "", maatTekst(r.breedte, r.hoogte));
+    } else if (eerste) {
       const { looprichting: _, ...rest } = eerste;
       nieuw.vellen = [{ ...rest, breedte: r.breedte, hoogte: r.hoogte, ...(r.looprichting ? { looprichting: r.looprichting } : {}) }, ...p.vellen.slice(1)];
       verschil("maat", maatTekst(eerste.breedte, eerste.hoogte), maatTekst(r.breedte, r.hoogte));
