@@ -9,7 +9,7 @@ const vast = (waarde: number): Parameter => ({ waarde, bron: "gebruiker", status
 /**
  * LO3 (V546), 27.29: één vak met `n` lades voor boven elkaar: de onderste n − 1 op een niveau van `hoogte`, de bovenste
  * in de rest; een ladeplank tussen twee lades (het vaste dek), een bovenplaat boven de bovenste. Zo zet het gereedschap
- * Lade "boven elkaar" ze neer (de test in tests/h27-096-ladetoren.test.ts bouwt hetzelfde met het gereedschap).
+ * Lade "boven elkaar" ze neer (de test in tests/vormen/ladetoren/h27-096-ladetoren.test.ts bouwt hetzelfde met het gereedschap).
  */
 export function ladeReeks(n: number, hoogte: number, greep?: Lade["greep"]): Ruimte {
   const niveaus: Niveau[] = Array.from({ length: n }, (_, i) => ({

@@ -2,17 +2,17 @@
 // gereedschap Deellijn en "Naar alle lagen" van de Bakkentoren (H17.2, H19.2, K6) ook voor de modulaire toren (TO1).
 // De bediening zelf staat in tests/ui/deellijn-toren-097.spec.ts.
 import { describe, expect, it } from "vitest";
-import { gelijkeIndeling } from "../src/boxbuilder/kern/bouwstenen/vakindeling";
-import { BASISSEN } from "../src/boxbuilder/kern/modulair/basis";
-import { isWeigering, pasToe, type Gereedschap } from "../src/boxbuilder/kern/modulair/gereedschap";
-import { vakkenNaarAlleLagen, zetVakindeling } from "../src/boxbuilder/kern/modulair/plaats";
-import { rompNamen, rompRuimte } from "../src/boxbuilder/kern/modulair/rompen";
-import { heeftDeellijn, HELFT_B, torenKeuzeFout } from "../src/boxbuilder/vormen/toren/regels";
-import { zetInFasen } from "../src/boxbuilder/kern/stand";
-import { voorbeeldRomp } from "../src/boxbuilder/kern/modulair/voorbeeld-rompen";
-import { TEMPLATES, type Ontwerp } from "../src/boxbuilder/kern/ontwerp";
-import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
-import { vakkenVeranderd } from "../src/boxbuilder/ui/geschiedenis";
+import { gelijkeIndeling } from "../../../src/boxbuilder/kern/bouwstenen/vakindeling";
+import { BASISSEN } from "../../../src/boxbuilder/kern/modulair/basis";
+import { isWeigering, pasToe, type Gereedschap } from "../../../src/boxbuilder/kern/modulair/gereedschap";
+import { vakkenNaarAlleLagen, zetVakindeling } from "../../../src/boxbuilder/kern/modulair/plaats";
+import { rompNamen, rompRuimte } from "../../../src/boxbuilder/kern/modulair/rompen";
+import { heeftDeellijn, HELFT_B, torenKeuzeFout } from "../../../src/boxbuilder/vormen/toren/regels";
+import { zetInFasen } from "../../../src/boxbuilder/kern/stand";
+import { voorbeeldRomp } from "../../../src/boxbuilder/kern/modulair/voorbeeld-rompen";
+import { TEMPLATES, type Ontwerp } from "../../../src/boxbuilder/kern/ontwerp";
+import { berekenTemplate, nieuwOntwerpVan } from "../../../src/boxbuilder/kern/templates";
+import { vakkenVeranderd } from "../../../src/boxbuilder/ui/geschiedenis";
 
 const doe = (o: Ontwerp, g: Gereedschap, pad: string): Ontwerp => {
   const x = pasToe(o, g, pad);

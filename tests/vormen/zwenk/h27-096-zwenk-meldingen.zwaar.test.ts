@@ -2,12 +2,12 @@
 // deze tests zijn ongewijzigd hierheen verplaatst; zij duren meer dan 1 s of delen een voorbereiding van meer dan 1 s.
 // Draait met ZWAAR=1 (`npm run test:zwaar:boxbuilder`), ook in GitHub.
 import { describe, expect, it } from "vitest";
-import { kb5Van } from "../src/boxbuilder/kern/botsing-baan";
-import { invarianten } from "../src/boxbuilder/kern/invarianten";
-import { kernMeldingenVan } from "../src/boxbuilder/kern/modulair/romp-bediening";
-import { zwenkFouten } from "../src/boxbuilder/vormen/zwenk/regels";
-import { berekenTemplate } from "../src/boxbuilder/kern/templates";
-import { ZD, M, L, R, type K, type Stap, code, doe, lade, meldingen } from "./helpers/zwenk-inhoud";
+import { kb5Van } from "../../../src/boxbuilder/kern/botsing-baan";
+import { invarianten } from "../../../src/boxbuilder/kern/invarianten";
+import { kernMeldingenVan } from "../../../src/boxbuilder/kern/modulair/romp-bediening";
+import { zwenkFouten } from "../../../src/boxbuilder/vormen/zwenk/regels";
+import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
+import { ZD, M, L, R, type K, type Stap, code, doe, lade, meldingen } from "../../helpers/zwenk-inhoud";
 
 const BAK = (pad: string): Stap => [{ soort: "bak" }, pad];
 const INZET = (pad: string): Stap => [{ soort: "inzet" }, pad];

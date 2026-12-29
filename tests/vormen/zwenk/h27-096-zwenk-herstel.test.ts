@@ -5,14 +5,14 @@
 // V567 (voorlopig, stap C deel 3): de doorsnee heeft nu een kader (2 tot en met 8): de tekst van de weigering noemt het
 // en 0,5 wordt geweigerd (de regels van het kader zelf: tests/h27-096-zwenk-inhoud.test.ts).
 import { describe, expect, it } from "vitest";
-import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
-import { pasToe, type Gereedschap, type Weigering } from "../src/boxbuilder/kern/modulair/gereedschap";
-import { voorbeeldRomp } from "../src/boxbuilder/kern/modulair/voorbeeld-rompen";
-import { zwenkMaten } from "../src/boxbuilder/vormen/zwenk/regels";
-import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
-import { berekenTemplate } from "../src/boxbuilder/kern/templates";
-import en from "../src/i18n/en.json";
-import nl from "../src/i18n/nl.json";
+import { leesOntwerp, schrijfOntwerp } from "../../../src/boxbuilder/kern/bestand";
+import { pasToe, type Gereedschap, type Weigering } from "../../../src/boxbuilder/kern/modulair/gereedschap";
+import { voorbeeldRomp } from "../../../src/boxbuilder/kern/modulair/voorbeeld-rompen";
+import { zwenkMaten } from "../../../src/boxbuilder/vormen/zwenk/regels";
+import type { Ontwerp } from "../../../src/boxbuilder/kern/ontwerp";
+import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
+import en from "../../../src/i18n/en.json";
+import nl from "../../../src/i18n/nl.json";
 
 const isW = (x: unknown): x is Weigering => typeof x === "object" && x !== null && "reden" in x && "remedie" in x;
 const ZD = voorbeeldRomp("zwenk");

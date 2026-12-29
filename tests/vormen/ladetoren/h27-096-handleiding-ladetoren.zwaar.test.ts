@@ -3,15 +3,15 @@
 // de export. Zwaar (enkele minuten): draait met `npm run test:zwaar:boxbuilder`.
 import { JSDOM } from "jsdom";
 import { beforeAll, describe, expect, it } from "vitest";
-import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
-import { bc2b } from "../src/boxbuilder/kern/instructie/controle";
-import { BEELDPROEF, splitsBekend } from "../src/boxbuilder/kern/instructie/proef";
-import { maakBeeldmodel } from "../src/boxbuilder/kern/instructie/stappen";
-import { berekenTemplate } from "../src/boxbuilder/kern/templates";
-import { maakHandleidingVan } from "../src/boxbuilder/pdf/handleiding";
-import { composities, proef } from "./helpers/composities";
-import { LADETORENS, ladetoren, reeks } from "./helpers/ladetorens";
-import { getBBoxLibron } from "./helpers/dom";
+import { handleidingStappen } from "../../../src/boxbuilder/kern/handleiding";
+import { bc2b } from "../../../src/boxbuilder/kern/instructie/controle";
+import { BEELDPROEF, splitsBekend } from "../../../src/boxbuilder/kern/instructie/proef";
+import { maakBeeldmodel } from "../../../src/boxbuilder/kern/instructie/stappen";
+import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
+import { maakHandleidingVan } from "../../../src/boxbuilder/pdf/handleiding";
+import { composities, proef } from "../../helpers/composities";
+import { LADETORENS, ladetoren, reeks } from "../../helpers/ladetorens";
+import { getBBoxLibron } from "../../helpers/dom";
 
 beforeAll(() => {
   const { window } = new JSDOM("<!doctype html><html><body></body></html>");

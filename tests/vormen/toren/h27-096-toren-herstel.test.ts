@@ -3,14 +3,14 @@
 // 3 niveaus, ten hoogste 3 bakken in elkaar) houdt zijn eigen remedie. (2) RP6: wisselen naar de toren geeft de hele
 // standaard van H17.2, ook als het ontwerp eerder een toren met een deksel was.
 import { describe, expect, it } from "vitest";
-import { legeRuimte, type Niveau } from "../src/boxbuilder/kern/modulair/boom";
-import { pasToe, type Gereedschap, type Weigering } from "../src/boxbuilder/kern/modulair/gereedschap";
-import { torenBak } from "../src/boxbuilder/kern/modulair/rompen";
-import { basisWissel } from "../src/boxbuilder/kern/modulair/basis-wissel";
-import { torenKaderRemedie } from "../src/boxbuilder/vormen/toren/regels";
-import { voorbeeldRomp } from "../src/boxbuilder/kern/modulair/voorbeeld-rompen";
-import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
-import { berekenTemplate } from "../src/boxbuilder/kern/templates";
+import { legeRuimte, type Niveau } from "../../../src/boxbuilder/kern/modulair/boom";
+import { pasToe, type Gereedschap, type Weigering } from "../../../src/boxbuilder/kern/modulair/gereedschap";
+import { torenBak } from "../../../src/boxbuilder/kern/modulair/rompen";
+import { basisWissel } from "../../../src/boxbuilder/kern/modulair/basis-wissel";
+import { torenKaderRemedie } from "../../../src/boxbuilder/vormen/toren/regels";
+import { voorbeeldRomp } from "../../../src/boxbuilder/kern/modulair/voorbeeld-rompen";
+import type { Ontwerp } from "../../../src/boxbuilder/kern/ontwerp";
+import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
 
 const isWeigering = (x: unknown): x is Weigering => typeof x === "object" && x !== null && "reden" in x && "remedie" in x;
 const met = (o: Ontwerp, g: Gereedschap, pad: string): Ontwerp => {

@@ -8,23 +8,23 @@
 // (6) RP5: dezelfde inhoud met de velden in een andere volgorde is dezelfde soort romp (× 2, geen codes met R).
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { maakBoom, zetLadeGroep, zetScharnieren } from "../src/boxbuilder/drie-d/boom";
-import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
-import { kb5Van } from "../src/boxbuilder/kern/botsing-baan";
-import { invarianten } from "../src/boxbuilder/kern/invarianten";
-import { pasToe, type Gereedschap, type Weigering } from "../src/boxbuilder/kern/modulair/gereedschap";
-import { LIPJE } from "../src/boxbuilder/kern/modulair/grepen";
-import { ladetorenMaten, ladeUitsteek, MIDDEN_LADE } from "../src/boxbuilder/vormen/ladetoren/regels";
-import { vangerBlokken } from "../src/boxbuilder/kern/modulair/module/vanger";
-import { ROMP_RECHTS, rompSoorten } from "../src/boxbuilder/kern/modulair/rompen";
-import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
-import { voorbeeldRomp } from "../src/boxbuilder/kern/modulair/voorbeeld-rompen";
-import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
-import { matPunt, type Vec3 } from "../src/boxbuilder/kern/ruimte";
-import { standBij, standMatrices } from "../src/boxbuilder/kern/stand";
-import { berekenTemplate } from "../src/boxbuilder/kern/templates";
-import en from "../src/i18n/en.json";
-import nl from "../src/i18n/nl.json";
+import { maakBoom, zetLadeGroep, zetScharnieren } from "../../../src/boxbuilder/drie-d/boom";
+import { leesOntwerp, schrijfOntwerp } from "../../../src/boxbuilder/kern/bestand";
+import { kb5Van } from "../../../src/boxbuilder/kern/botsing-baan";
+import { invarianten } from "../../../src/boxbuilder/kern/invarianten";
+import { pasToe, type Gereedschap, type Weigering } from "../../../src/boxbuilder/kern/modulair/gereedschap";
+import { LIPJE } from "../../../src/boxbuilder/kern/modulair/grepen";
+import { ladetorenMaten, ladeUitsteek, MIDDEN_LADE } from "../../../src/boxbuilder/vormen/ladetoren/regels";
+import { vangerBlokken } from "../../../src/boxbuilder/kern/modulair/module/vanger";
+import { ROMP_RECHTS, rompSoorten } from "../../../src/boxbuilder/kern/modulair/rompen";
+import { voorbeeld } from "../../../src/boxbuilder/kern/modulair/voorbeelden";
+import { voorbeeldRomp } from "../../../src/boxbuilder/kern/modulair/voorbeeld-rompen";
+import type { Ontwerp } from "../../../src/boxbuilder/kern/ontwerp";
+import { matPunt, type Vec3 } from "../../../src/boxbuilder/kern/ruimte";
+import { standBij, standMatrices } from "../../../src/boxbuilder/kern/stand";
+import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
+import en from "../../../src/i18n/en.json";
+import nl from "../../../src/i18n/nl.json";
 
 const isW = (x: unknown): x is Weigering => typeof x === "object" && x !== null && "reden" in x && "remedie" in x;
 const doe = (o: Ontwerp, g: Gereedschap, pad: string): Ontwerp => {

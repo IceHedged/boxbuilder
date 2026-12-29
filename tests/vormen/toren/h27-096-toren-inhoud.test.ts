@@ -5,24 +5,24 @@
 // (TO1, M9), de open vragen van TO2 (V564) en wat er niet stuk mag gaan (handleiding, invarianten, 3D, TO3).
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { maakBoom, zetLadeGroep, zetScharnieren } from "../src/boxbuilder/drie-d/boom";
-import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
-import { uitslagenPerVlak } from "../src/boxbuilder/kern/bekleding/uitslagen";
-import { kb5, kb5Van, TOREN_DEKSEL } from "../src/boxbuilder/kern/botsing-baan";
-import { handleidingBlokken, handleidingStappen, handleidingVlakken } from "../src/boxbuilder/kern/handleiding";
-import { invarianten } from "../src/boxbuilder/kern/invarianten";
-import { gatKeuzes } from "../src/boxbuilder/kern/modulair/bediening";
-import { legeRuimte } from "../src/boxbuilder/kern/modulair/boom";
-import { pasToe, type Gereedschap, type Weigering } from "../src/boxbuilder/kern/modulair/gereedschap";
-import { gebouwdeBakken, HELFT_B, torenBakMetInhoud, torenFasen, torenFouten, vrijeHoogte } from "../src/boxbuilder/vormen/toren/regels";
-import { onderdelenVan } from "../src/boxbuilder/kern/onderdelen";
-import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
-import { matPunt, omhulling, type Blok3D, type Vec3 } from "../src/boxbuilder/kern/ruimte";
-import { aantalFasen, heeftFasen, standInFasen, standMatrices, standVan } from "../src/boxbuilder/kern/stand";
-import { berekenTemplate, nieuwOntwerpVan } from "../src/boxbuilder/kern/templates";
-import { torenBakPlaats } from "../src/boxbuilder/kern/templates/bakkentoren";
-import en from "../src/i18n/en.json";
-import nl from "../src/i18n/nl.json";
+import { maakBoom, zetLadeGroep, zetScharnieren } from "../../../src/boxbuilder/drie-d/boom";
+import { berekenPapier } from "../../../src/boxbuilder/kern/bekleding/papier";
+import { uitslagenPerVlak } from "../../../src/boxbuilder/kern/bekleding/uitslagen";
+import { kb5, kb5Van, TOREN_DEKSEL } from "../../../src/boxbuilder/kern/botsing-baan";
+import { handleidingBlokken, handleidingStappen, handleidingVlakken } from "../../../src/boxbuilder/kern/handleiding";
+import { invarianten } from "../../../src/boxbuilder/kern/invarianten";
+import { gatKeuzes } from "../../../src/boxbuilder/kern/modulair/bediening";
+import { legeRuimte } from "../../../src/boxbuilder/kern/modulair/boom";
+import { pasToe, type Gereedschap, type Weigering } from "../../../src/boxbuilder/kern/modulair/gereedschap";
+import { gebouwdeBakken, HELFT_B, torenBakMetInhoud, torenFasen, torenFouten, vrijeHoogte } from "../../../src/boxbuilder/vormen/toren/regels";
+import { onderdelenVan } from "../../../src/boxbuilder/kern/onderdelen";
+import type { Ontwerp } from "../../../src/boxbuilder/kern/ontwerp";
+import { matPunt, omhulling, type Blok3D, type Vec3 } from "../../../src/boxbuilder/kern/ruimte";
+import { aantalFasen, heeftFasen, standInFasen, standMatrices, standVan } from "../../../src/boxbuilder/kern/stand";
+import { berekenTemplate, nieuwOntwerpVan } from "../../../src/boxbuilder/kern/templates";
+import { torenBakPlaats } from "../../../src/boxbuilder/kern/templates/bakkentoren";
+import en from "../../../src/i18n/en.json";
+import nl from "../../../src/i18n/nl.json";
 
 const isW = (x: unknown): x is Weigering => typeof x === "object" && x !== null && "reden" in x && "remedie" in x;
 const doe = (o: Ontwerp, g: Gereedschap, pad: string): Ontwerp => {

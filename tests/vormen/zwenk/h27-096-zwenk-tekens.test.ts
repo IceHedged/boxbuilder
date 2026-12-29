@@ -1,23 +1,23 @@
 // H27.31, ZN3, ZN4, V530, V624 (ronde 0.9.5 "nieuwe vormen", versie 0.9.6, stap F; W17: akkoord bij STOP 1): de twee
 // tekens van de zwenkniveaus: de stip met de ring op een draaipunt en de inzet met de doorsnede van arm, wand en splitpen.
 import { describe, expect, it } from "vitest";
-import en from "../src/i18n/en.json";
-import nl from "../src/i18n/nl.json";
-import { bc25, bc35 } from "../src/boxbuilder/kern/instructie/controle";
-import { legendaInhoud, SYMBOLEN, SYMBOLEN_096, type Beeld } from "../src/boxbuilder/kern/instructie/handeling";
-import { KLEUR } from "../src/boxbuilder/kern/instructie/kleur";
-import { maakBeeldmodel } from "./helpers/eens";
-import { splitpenSnede } from "../src/boxbuilder/vormen/zwenk/handleiding";
-import { zwenkMaten } from "../src/boxbuilder/vormen/zwenk/regels";
-import { KIJK_MAT, projecteer } from "../src/boxbuilder/kern/zicht";
-import { matPunt, omhulling, type Vec3 } from "../src/boxbuilder/kern/ruimte";
-import { berekenTemplate } from "../src/boxbuilder/kern/templates";
-import { teksten } from "../src/boxbuilder/pdf/handleiding";
-import { beeldSvg, inzetDoorsnede } from "../src/boxbuilder/teken/beeld";
-import { legendaPagina } from "../src/boxbuilder/teken/legenda";
-import { tekenInstelling } from "../src/boxbuilder/teken/stapblad";
-import { DRAAIPUNT_STRAAL } from "../src/boxbuilder/teken/symbolen";
-import { ZWENKDOZEN } from "./helpers/zwenkdozen";
+import en from "../../../src/i18n/en.json";
+import nl from "../../../src/i18n/nl.json";
+import { bc25, bc35 } from "../../../src/boxbuilder/kern/instructie/controle";
+import { legendaInhoud, SYMBOLEN, SYMBOLEN_096, type Beeld } from "../../../src/boxbuilder/kern/instructie/handeling";
+import { KLEUR } from "../../../src/boxbuilder/kern/instructie/kleur";
+import { maakBeeldmodel } from "../../helpers/eens";
+import { splitpenSnede } from "../../../src/boxbuilder/vormen/zwenk/handleiding";
+import { zwenkMaten } from "../../../src/boxbuilder/vormen/zwenk/regels";
+import { KIJK_MAT, projecteer } from "../../../src/boxbuilder/kern/zicht";
+import { matPunt, omhulling, type Vec3 } from "../../../src/boxbuilder/kern/ruimte";
+import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
+import { teksten } from "../../../src/boxbuilder/pdf/handleiding";
+import { beeldSvg, inzetDoorsnede } from "../../../src/boxbuilder/teken/beeld";
+import { legendaPagina } from "../../../src/boxbuilder/teken/legenda";
+import { tekenInstelling } from "../../../src/boxbuilder/teken/stapblad";
+import { DRAAIPUNT_STRAAL } from "../../../src/boxbuilder/teken/symbolen";
+import { ZWENKDOZEN } from "../../helpers/zwenkdozen";
 
 const o = ZWENKDOZEN["het voorbeeld (leeg)"]!();
 const r = berekenTemplate(o);

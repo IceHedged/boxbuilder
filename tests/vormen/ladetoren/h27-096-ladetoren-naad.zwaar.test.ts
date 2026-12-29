@@ -2,10 +2,10 @@
 // deze tests zijn ongewijzigd hierheen verplaatst; zij duren meer dan 1 s of delen een voorbereiding van meer dan 1 s.
 // Draait met ZWAAR=1 (`npm run test:zwaar:boxbuilder`), ook in GitHub.
 import { describe, expect, it } from "vitest";
-import { bc19 } from "../src/boxbuilder/kern/instructie/controle";
-import { maakBeeldmodel } from "./helpers/eens";
-import { berekenTemplate } from "../src/boxbuilder/kern/templates";
-import { ladetoren, LEEG, reeks } from "./helpers/ladetorens";
+import { bc19 } from "../../../src/boxbuilder/kern/instructie/controle";
+import { maakBeeldmodel } from "../../helpers/eens";
+import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
+import { ladetoren, LEEG, reeks } from "../../helpers/ladetorens";
 
 const HALVE_MAAN = { greep: "halveMaan" };
 

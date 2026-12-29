@@ -3,11 +3,11 @@
 // goed (INV1, INV5 met KB5 met de bakken open en dicht, INV6); wat nooit kan, is geweigerd. Zwaar (ruim een minuut):
 // draait met `npm run test:zwaar:boxbuilder`. De regels zelf staan in tests/h27-096-zwenk-inhoud.test.ts.
 import { describe, expect, it } from "vitest";
-import { invarianten } from "../src/boxbuilder/kern/invarianten";
-import { pasToe, type Gereedschap, type Weigering } from "../src/boxbuilder/kern/modulair/gereedschap";
-import { voorbeeldRomp } from "../src/boxbuilder/kern/modulair/voorbeeld-rompen";
-import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
-import { berekenTemplate } from "../src/boxbuilder/kern/templates";
+import { invarianten } from "../../../src/boxbuilder/kern/invarianten";
+import { pasToe, type Gereedschap, type Weigering } from "../../../src/boxbuilder/kern/modulair/gereedschap";
+import { voorbeeldRomp } from "../../../src/boxbuilder/kern/modulair/voorbeeld-rompen";
+import type { Ontwerp } from "../../../src/boxbuilder/kern/ontwerp";
+import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
 
 type Stap = [Gereedschap, string];
 const isW = (x: unknown): x is Weigering => typeof x === "object" && x !== null && "reden" in x && "remedie" in x;

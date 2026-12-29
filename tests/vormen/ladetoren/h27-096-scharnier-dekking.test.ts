@@ -2,17 +2,17 @@
 // ligt het linnen van de romp langs de voorrand en is er geen omslag van het buitenvel (N54, V597); het binnenpapier dekt
 // het linnen (N49) tot 2 van de rand. De dekking wordt gemeten aan de gevouwen vellen op het karton, niet aan de kleur.
 import { describe, expect, it } from "vitest";
-import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
-import { armTotScharnier, binnenKruis, RAND_SCHARNIER } from "../src/boxbuilder/kern/bekleding/vormen";
-import { maanRanden, metMaanRanden } from "../src/boxbuilder/kern/modulair/maanrand";
-import { maakBeeldmodel } from "./helpers/eens";
-import { eindBeeld, materiaalVan } from "../src/boxbuilder/kern/instructie/werkstuk";
-import type { Ladetoren } from "../src/boxbuilder/kern/modulair/boom";
-import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
-import type { Blok3D, Vec3 } from "../src/boxbuilder/kern/ruimte";
-import { berekenTemplate } from "../src/boxbuilder/kern/templates";
-import { vlakIndexen, vlakkenVan } from "../src/boxbuilder/kern/zicht";
-import { ladetoren, LEEG, reeks } from "./helpers/ladetorens";
+import { berekenPapier } from "../../../src/boxbuilder/kern/bekleding/papier";
+import { armTotScharnier, binnenKruis, RAND_SCHARNIER } from "../../../src/boxbuilder/kern/bekleding/vormen";
+import { maanRanden, metMaanRanden } from "../../../src/boxbuilder/kern/modulair/maanrand";
+import { maakBeeldmodel } from "../../helpers/eens";
+import { eindBeeld, materiaalVan } from "../../../src/boxbuilder/kern/instructie/werkstuk";
+import type { Ladetoren } from "../../../src/boxbuilder/kern/modulair/boom";
+import type { Ontwerp } from "../../../src/boxbuilder/kern/ontwerp";
+import type { Blok3D, Vec3 } from "../../../src/boxbuilder/kern/ruimte";
+import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
+import { vlakIndexen, vlakkenVan } from "../../../src/boxbuilder/kern/zicht";
+import { ladetoren, LEEG, reeks } from "../../helpers/ladetorens";
 
 const metDikte = (o: Ontwerp, t: number): Ontwerp => ({ ...o, instellingen: { ...o.instellingen, t } });
 const leeg = (keuze?: Ladetoren, maten?: Record<string, number>, t = 2) => metDikte(ladetoren(LEEG(), LEEG(), keuze, maten), t);

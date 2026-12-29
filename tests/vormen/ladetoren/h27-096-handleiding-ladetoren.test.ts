@@ -3,16 +3,16 @@
 // karton snijden met veel delen (V599) en de sluiting over de naad (V600). De beelden zelf en de PDF:
 // tests/h27-096-handleiding-ladetoren.zwaar.test.ts.
 import { describe, expect, it } from "vitest";
-import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
-import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
-import { eenKeerOpTafel } from "../src/boxbuilder/kern/instructie/overig";
-import { naamTabel, vellenVanGelijke } from "../src/boxbuilder/kern/instructie/rompen";
-import { losseRompen } from "../src/boxbuilder/kern/modulair/romp-los";
-import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
-import { berekenTemplate } from "../src/boxbuilder/kern/templates";
-import { teksten } from "../src/boxbuilder/pdf/handleiding";
-import { tekstVan } from "../src/boxbuilder/teken/handleiding";
-import { LADETORENS } from "./helpers/ladetorens";
+import { berekenPapier } from "../../../src/boxbuilder/kern/bekleding/papier";
+import { handleidingStappen } from "../../../src/boxbuilder/kern/handleiding";
+import { eenKeerOpTafel } from "../../../src/boxbuilder/kern/instructie/overig";
+import { naamTabel, vellenVanGelijke } from "../../../src/boxbuilder/kern/instructie/rompen";
+import { losseRompen } from "../../../src/boxbuilder/kern/modulair/romp-los";
+import type { Ontwerp } from "../../../src/boxbuilder/kern/ontwerp";
+import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
+import { teksten } from "../../../src/boxbuilder/pdf/handleiding";
+import { tekstVan } from "../../../src/boxbuilder/teken/handleiding";
+import { LADETORENS } from "../../helpers/ladetorens";
 
 const van = (naam: keyof typeof LADETORENS & string) => {
   const o = LADETORENS[naam]!();

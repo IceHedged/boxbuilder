@@ -3,13 +3,13 @@
 // met de hoogte van de bakken aan de grenzen. Zwaar (enkele minuten): draait met `npm run test:zwaar:boxbuilder`.
 import { JSDOM } from "jsdom";
 import { beforeAll, describe, expect, it } from "vitest";
-import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
-import { BEELDPROEF, splitsBekend } from "../src/boxbuilder/kern/instructie/proef";
-import { berekenTemplate } from "../src/boxbuilder/kern/templates";
-import { maakHandleidingVan } from "../src/boxbuilder/pdf/handleiding";
-import { proef } from "./helpers/composities";
-import { ZWENKDOZEN, ZWENKDOZEN_STOP2 } from "./helpers/zwenkdozen";
-import { getBBoxLibron } from "./helpers/dom";
+import { handleidingStappen } from "../../../src/boxbuilder/kern/handleiding";
+import { BEELDPROEF, splitsBekend } from "../../../src/boxbuilder/kern/instructie/proef";
+import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
+import { maakHandleidingVan } from "../../../src/boxbuilder/pdf/handleiding";
+import { proef } from "../../helpers/composities";
+import { ZWENKDOZEN, ZWENKDOZEN_STOP2 } from "../../helpers/zwenkdozen";
+import { getBBoxLibron } from "../../helpers/dom";
 
 beforeAll(() => {
   const { window } = new JSDOM("<!doctype html><html><body></body></html>");

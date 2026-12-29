@@ -1,11 +1,11 @@
 // H27.31, ZN1–ZN4, RP5 (V601; versie 0.9.6): vervolg van tests/h27-096-handleiding-zwenk.test.ts (stap F, RS3: in tweeën,
 // elk bestand onder 5 s).
 import { describe, expect, it } from "vitest";
-import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
-import { maakBeeldmodel } from "./helpers/eens";
-import { losseRompen } from "../src/boxbuilder/kern/modulair/romp-los";
-import { berekenTemplate } from "../src/boxbuilder/kern/templates";
-import { ZWENKDOZEN } from "./helpers/zwenkdozen";
+import { handleidingStappen } from "../../../src/boxbuilder/kern/handleiding";
+import { maakBeeldmodel } from "../../helpers/eens";
+import { losseRompen } from "../../../src/boxbuilder/kern/modulair/romp-los";
+import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
+import { ZWENKDOZEN } from "../../helpers/zwenkdozen";
 
 const van = (naam: string) => {
   const o = ZWENKDOZEN[naam]!();

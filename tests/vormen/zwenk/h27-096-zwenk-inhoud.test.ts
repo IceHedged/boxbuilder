@@ -11,22 +11,22 @@
 // (5) RP3 (a): wat onder een dek ligt dat beweegt (een plateau onder een klep), komt een fase later.
 // Wat uit een bestand komt, wordt gebouwd en gemeld (`zwenk-…`, MR22); KB5 laat dan de botsing zien (de rode tests).
 import { describe, expect, it } from "vitest";
-import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
-import { KB5_BAKKEN_DICHT, kb5, kb5Van } from "../src/boxbuilder/kern/botsing-baan";
-import { invarianten } from "../src/boxbuilder/kern/invarianten";
-import { BASIS, BASISSEN } from "../src/boxbuilder/kern/modulair/basis";
-import { ZWENK, ZWENK_SPLITPEN } from "../src/boxbuilder/kern/modulair/boom";
-import { pasToe, type Weigering } from "../src/boxbuilder/kern/modulair/gereedschap";
-import { dichteWandenVan, metRompRuimte, naadWandenVan, ZWENK_LINKS, ZWENK_RECHTS } from "../src/boxbuilder/kern/modulair/rompen";
-import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
-import { voorbeeldRomp } from "../src/boxbuilder/kern/modulair/voorbeeld-rompen";
-import { splitpenPast, zwenkFouten, zwenkMaten } from "../src/boxbuilder/vormen/zwenk/regels";
-import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
-import type { Blok3D } from "../src/boxbuilder/kern/ruimte";
-import { berekenTemplate } from "../src/boxbuilder/kern/templates";
-import en from "../src/i18n/en.json";
-import nl from "../src/i18n/nl.json";
-import { type Stap, isW, doe, code, ZD, M, L, R, KANTEN, type K, dek, lade, deur, knop, plateau, vak, hb, ruimteVan, uitBestand, meldingen, teksten, NIEUW } from "./helpers/zwenk-inhoud";
+import { leesOntwerp, schrijfOntwerp } from "../../../src/boxbuilder/kern/bestand";
+import { KB5_BAKKEN_DICHT, kb5, kb5Van } from "../../../src/boxbuilder/kern/botsing-baan";
+import { invarianten } from "../../../src/boxbuilder/kern/invarianten";
+import { BASIS, BASISSEN } from "../../../src/boxbuilder/kern/modulair/basis";
+import { ZWENK, ZWENK_SPLITPEN } from "../../../src/boxbuilder/kern/modulair/boom";
+import { pasToe, type Weigering } from "../../../src/boxbuilder/kern/modulair/gereedschap";
+import { dichteWandenVan, metRompRuimte, naadWandenVan, ZWENK_LINKS, ZWENK_RECHTS } from "../../../src/boxbuilder/kern/modulair/rompen";
+import { voorbeeld } from "../../../src/boxbuilder/kern/modulair/voorbeelden";
+import { voorbeeldRomp } from "../../../src/boxbuilder/kern/modulair/voorbeeld-rompen";
+import { splitpenPast, zwenkFouten, zwenkMaten } from "../../../src/boxbuilder/vormen/zwenk/regels";
+import type { Ontwerp } from "../../../src/boxbuilder/kern/ontwerp";
+import type { Blok3D } from "../../../src/boxbuilder/kern/ruimte";
+import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
+import en from "../../../src/i18n/en.json";
+import nl from "../../../src/i18n/nl.json";
+import { type Stap, isW, doe, code, ZD, M, L, R, KANTEN, type K, dek, lade, deur, knop, plateau, vak, hb, ruimteVan, uitBestand, meldingen, teksten, NIEUW } from "../../helpers/zwenk-inhoud";
 
 describe("V567: de tabel en de teksten", () => {
   it("RP2: de tabel BASIS heeft per zwenkbak haar wand aan de naad; de wanden met armen blijven voor en achter; een andere basis heeft geen naad", () => {

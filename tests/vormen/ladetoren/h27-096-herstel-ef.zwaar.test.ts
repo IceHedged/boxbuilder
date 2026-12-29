@@ -2,16 +2,16 @@
 // deze tests zijn ongewijzigd hierheen verplaatst; zij duren meer dan 1 s of delen een voorbereiding van meer dan 1 s.
 // Draait met ZWAAR=1 (`npm run test:zwaar:boxbuilder`), ook in GitHub.
 import { beforeAll, describe, expect, it } from "vitest";
-import type { Beeld } from "../src/boxbuilder/kern/instructie/handeling";
-import { veelhoekenVan } from "../src/boxbuilder/kern/instructie/raster";
-import { beeldproef } from "../src/boxbuilder/kern/instructie/proef";
-import { maakBeeldmodel } from "./helpers/eens";
-import { berekenTemplate } from "../src/boxbuilder/kern/templates";
-import { teksten } from "../src/boxbuilder/pdf/handleiding";
-import { bspStukken } from "../src/boxbuilder/teken/bsp";
-import { breek } from "../src/boxbuilder/teken/handleiding";
-import { BLAD, zinTekst } from "../src/boxbuilder/teken/stapblad";
-import { ladetoren, LEEG, reeks } from "./helpers/ladetorens";
+import type { Beeld } from "../../../src/boxbuilder/kern/instructie/handeling";
+import { veelhoekenVan } from "../../../src/boxbuilder/kern/instructie/raster";
+import { beeldproef } from "../../../src/boxbuilder/kern/instructie/proef";
+import { maakBeeldmodel } from "../../helpers/eens";
+import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
+import { teksten } from "../../../src/boxbuilder/pdf/handleiding";
+import { bspStukken } from "../../../src/boxbuilder/teken/bsp";
+import { breek } from "../../../src/boxbuilder/teken/handleiding";
+import { BLAD, zinTekst } from "../../../src/boxbuilder/teken/stapblad";
+import { ladetoren, LEEG, reeks } from "../../helpers/ladetorens";
 
 const tk = teksten("nl");
 const hulp = {

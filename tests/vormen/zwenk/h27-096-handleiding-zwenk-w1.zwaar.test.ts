@@ -2,13 +2,13 @@
 // deze tests zijn ongewijzigd hierheen verplaatst; zij duren meer dan 1 s of delen een voorbereiding van meer dan 1 s.
 // Draait met ZWAAR=1 (`npm run test:zwaar:boxbuilder`), ook in GitHub.
 import { describe, expect, it } from "vitest";
-import { handleidingStappen, type HStap } from "../src/boxbuilder/kern/handleiding";
-import { maakBeeldmodel } from "./helpers/eens";
-import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
-import { berekenTemplate, type TemplateResultaat } from "../src/boxbuilder/kern/templates";
-import { teksten } from "../src/boxbuilder/pdf/handleiding";
-import { tekstVan } from "../src/boxbuilder/teken/handleiding";
-import { ZWENKDOZEN } from "./helpers/zwenkdozen";
+import { handleidingStappen, type HStap } from "../../../src/boxbuilder/kern/handleiding";
+import { maakBeeldmodel } from "../../helpers/eens";
+import type { Ontwerp } from "../../../src/boxbuilder/kern/ontwerp";
+import { berekenTemplate, type TemplateResultaat } from "../../../src/boxbuilder/kern/templates";
+import { teksten } from "../../../src/boxbuilder/pdf/handleiding";
+import { tekstVan } from "../../../src/boxbuilder/teken/handleiding";
+import { ZWENKDOZEN } from "../../helpers/zwenkdozen";
 
 // RS3 (stap F): elk ontwerp en elk beeldmodel één keer; de tests lezen alleen
 const gerekend = new Map<string, { o: Ontwerp; r: TemplateResultaat; stappen: HStap[] }>();

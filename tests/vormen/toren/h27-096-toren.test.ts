@@ -1,21 +1,21 @@
 // H27, 27.31 TO1–TO3 (V516, V522–V524; ronde 0.9.5 "nieuwe vormen", versie 0.9.6, stap C): de basis toren met de echte
 // kern: de maten van een torenbak (TO1), de gelijkheid met de Bakkentoren (TO3) en de weigeringen van TO2.
 import { describe, expect, it } from "vitest";
-import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
-import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
-import { invarianten } from "../src/boxbuilder/kern/invarianten";
-import { BASIS } from "../src/boxbuilder/kern/modulair/basis";
-import { legeRuimte } from "../src/boxbuilder/kern/modulair/boom";
-import { doosMaten } from "../src/boxbuilder/kern/modulair/cellen";
-import { pasToe, type Gereedschap, type Weigering } from "../src/boxbuilder/kern/modulair/gereedschap";
-import { dichteWandenVan, rompNamen, rompOntwerp, torenBak } from "../src/boxbuilder/kern/modulair/rompen";
-import { torenFouten, voetjesFout, vrijeHoogte } from "../src/boxbuilder/vormen/toren/regels";
-import { voorbeeldRomp, VOORBEELDEN_ROMPEN } from "../src/boxbuilder/kern/modulair/voorbeeld-rompen";
-import { VOORBEELDEN } from "../src/boxbuilder/kern/modulair/voorbeeld-bomen";
-import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
-import { berekenTemplate, nieuwOntwerpVan, templateInfo } from "../src/boxbuilder/kern/templates";
-import nl from "../src/i18n/nl.json";
-import en from "../src/i18n/en.json";
+import { leesOntwerp, schrijfOntwerp } from "../../../src/boxbuilder/kern/bestand";
+import { handleidingStappen } from "../../../src/boxbuilder/kern/handleiding";
+import { invarianten } from "../../../src/boxbuilder/kern/invarianten";
+import { BASIS } from "../../../src/boxbuilder/kern/modulair/basis";
+import { legeRuimte } from "../../../src/boxbuilder/kern/modulair/boom";
+import { doosMaten } from "../../../src/boxbuilder/kern/modulair/cellen";
+import { pasToe, type Gereedschap, type Weigering } from "../../../src/boxbuilder/kern/modulair/gereedschap";
+import { dichteWandenVan, rompNamen, rompOntwerp, torenBak } from "../../../src/boxbuilder/kern/modulair/rompen";
+import { torenFouten, voetjesFout, vrijeHoogte } from "../../../src/boxbuilder/vormen/toren/regels";
+import { voorbeeldRomp, VOORBEELDEN_ROMPEN } from "../../../src/boxbuilder/kern/modulair/voorbeeld-rompen";
+import { VOORBEELDEN } from "../../../src/boxbuilder/kern/modulair/voorbeeld-bomen";
+import type { Ontwerp } from "../../../src/boxbuilder/kern/ontwerp";
+import { berekenTemplate, nieuwOntwerpVan, templateInfo } from "../../../src/boxbuilder/kern/templates";
+import nl from "../../../src/i18n/nl.json";
+import en from "../../../src/i18n/en.json";
 
 const isWeigering = (x: unknown): x is Weigering => typeof x === "object" && x !== null && "reden" in x && "remedie" in x;
 const met = (o: Ontwerp, g: Gereedschap, pad: string): Ontwerp => {

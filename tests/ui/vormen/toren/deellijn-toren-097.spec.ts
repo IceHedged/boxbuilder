@@ -2,7 +2,7 @@
 // toren heeft het gereedschap Deellijn (D), het paneel Deellijn en "Naar alle lagen", zoals de Bakkentoren (H17.2, H19.2);
 // het menu Bewerken → Vrij boetseren weigert een modulaire doos. Met FOTO_MAP=<map> maakt de test schermbeelden.
 import { expect, test, type Page } from "@playwright/test";
-import { nieuwOntwerp } from "./helpers/box";
+import { nieuwOntwerp } from "../../helpers/box";
 
 const werkbalk = (page: Page) => page.getByRole("toolbar", { name: "Werkbalk" });
 const ongedaan = (page: Page) => werkbalk(page).getByRole("button", { name: /^Ongedaan maken/ });

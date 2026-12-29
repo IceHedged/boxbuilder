@@ -2,17 +2,17 @@
 // zwenkniveaus: de volgorde (V601), de armen (V602), de splitpennen (V603) en de aftekentekening van de draaipunten
 // (V604). Elk deel na haar montage: tests/h27-096-handleiding-zwenk-2.test.ts (RS3). De beeldproef en de PDF: tests/h27-096-handleiding-zwenk.zwaar.test.ts.
 import { describe, expect, it } from "vitest";
-import { berekenPapier } from "../src/boxbuilder/kern/bekleding/papier";
-import { toewijzing } from "../src/boxbuilder/kern/bekleding/toewijzing";
-import { handleidingStappen, handleidingVlakken, type HStap } from "../src/boxbuilder/kern/handleiding";
-import { isProefZin } from "../src/boxbuilder/kern/instructie/handeling";
-import { maakBeeldmodel } from "./helpers/eens";
-import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
-import { losseRompen } from "../src/boxbuilder/kern/modulair/romp-los";
-import { berekenTemplate, type TemplateResultaat } from "../src/boxbuilder/kern/templates";
-import { teksten } from "../src/boxbuilder/pdf/handleiding";
-import { tekstVan } from "../src/boxbuilder/teken/handleiding";
-import { ZWENKDOZEN } from "./helpers/zwenkdozen";
+import { berekenPapier } from "../../../src/boxbuilder/kern/bekleding/papier";
+import { toewijzing } from "../../../src/boxbuilder/kern/bekleding/toewijzing";
+import { handleidingStappen, handleidingVlakken, type HStap } from "../../../src/boxbuilder/kern/handleiding";
+import { isProefZin } from "../../../src/boxbuilder/kern/instructie/handeling";
+import { maakBeeldmodel } from "../../helpers/eens";
+import type { Ontwerp } from "../../../src/boxbuilder/kern/ontwerp";
+import { losseRompen } from "../../../src/boxbuilder/kern/modulair/romp-los";
+import { berekenTemplate, type TemplateResultaat } from "../../../src/boxbuilder/kern/templates";
+import { teksten } from "../../../src/boxbuilder/pdf/handleiding";
+import { tekstVan } from "../../../src/boxbuilder/teken/handleiding";
+import { ZWENKDOZEN } from "../../helpers/zwenkdozen";
 
 // RS3 (stap F): elk ontwerp en elk beeldmodel één keer; de tests lezen alleen
 const gerekend = new Map<string, { o: Ontwerp; r: TemplateResultaat; stappen: HStap[] }>();
