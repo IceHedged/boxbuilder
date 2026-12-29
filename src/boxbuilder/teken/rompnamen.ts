@@ -8,8 +8,6 @@
 import { vormVanOntwerp } from "../kern/contract/vormen";
 import { rompNaam } from "../kern/modulair/romp-bediening";
 import { eersteRomp, laagVan, meerRompen, rompNamen } from "../kern/modulair/rompen";
-import { BASIS } from "../kern/modulair/basis";
-import { STANDAARD_MODULAIR } from "../kern/modulair/boom";
 import type { Ontwerp } from "../kern/ontwerp";
 import type { TemplateResultaat } from "../kern/templates";
 
@@ -30,7 +28,7 @@ const GEHEEL = /^(midden|scharnier|binnenscharnier|arm|ZA)/;
 
 /** RP5: de rompen waar de kartondelen met deze code in zitten, in de volgorde van de rompen (leeg = een deel van het geheel). */
 export function rompenVanCode(o: Ontwerp, r: Pick<TemplateResultaat, "blokken">, code: string): string[] {
-  const lagen = BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].rompen === "lagen";
+  const lagen = !!vormVanOntwerp(o).deelNamenVan;
   const van = new Set<string>();
   for (const b of r.blokken) {
     if (b.code !== code || b.materiaal !== "karton") continue;
@@ -45,7 +43,7 @@ export function rompenVanCode(o: Ontwerp, r: Pick<TemplateResultaat, "blokken">,
 
 export function rompnamen(t: Vertaler, o: Ontwerp, r: Pick<TemplateResultaat, "blokken">): Rompnamen | undefined {
   if (o.template !== "modulair" || !meerRompen(o)) return undefined;
-  const lagen = BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].rompen === "lagen";
+  const lagen = !!vormVanOntwerp(o).deelNamenVan;
   const weet = (sleutel: string): string | undefined => {
     const x = t(sleutel);
     return x === sleutel ? undefined : x;

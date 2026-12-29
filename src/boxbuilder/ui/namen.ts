@@ -28,7 +28,6 @@ export function rompTekst(o: Ontwerp, romp: string): string {
 const ROMP_LETTERS: [RegExp, (n: string) => string][] = [
   // (de langste letters eerst: ZR vóór R)
   ...[...VORMEN].reverse().flatMap((v) => (v.letters ?? []).map(([patroon, sleutel]): [RegExp, (n: string) => string] => [patroon, (n) => vul(t(sleutel), { n })])),
-  [/^(.+)T(\d+)$/, (n) => vul(t("box.romp.laag"), { n })],
 ];
 /**
  * H14, F1, RP5 (V580): de naam van een kartondeel bij zijn code. Eerst de eigen naam van de template

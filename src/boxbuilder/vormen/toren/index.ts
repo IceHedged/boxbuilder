@@ -6,4 +6,7 @@ export const TOREN_VORM: Vorm = {
   rompen: "lagen",
   // (alleen een toren met inhoud heeft een plan; een lege toren is een Bakkentoren)
   inResultaat: (r) => !!r.modulair?.toren,
+  // TO1: de delen van de toren zelf (WL, DD, V …) en de gewone bakken heten zoals in de Bakkentoren (H17)
+  deelNamenVan: "bakkentoren",
+  letters: [[/^(.+)T(\d+)$/, "box.romp.laag"]],
 };

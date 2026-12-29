@@ -15,7 +15,7 @@ import type { Gereedschap, Weigering } from "../modulair/gereedschap";
 import type { BasisInvoer, RompKnoop, RompNaam } from "../modulair/romp-bediening";
 import type { SchuifSleutel } from "../modulair/schuiven";
 import type { Samenvoeging, Verbinding } from "../onderdelen";
-import type { Ontwerp, Parameter } from "../ontwerp";
+import type { Ontwerp, Parameter, TemplateId } from "../ontwerp";
 import type { Blok3D, Mat, Vec3 } from "../ruimte";
 import type { Stand } from "../stand";
 import type { Hulpmiddel, TemplateResultaat } from "../templates/type";
@@ -77,6 +77,8 @@ export interface Vorm {
   gedraaid?: true;
   /** H9, LO3 (V546): elke romp heeft een reeks lades: het paneel toont hun aantal en "Lade erboven". */
   ladeReeks?: true;
+  /** H7, TO1: de delen van het geheel heten zoals die van deze oudere template (`deel.<template>.<code>`, H17). */
+  deelNamenVan?: TemplateId;
   /** H8: de open stand in "Klaar" en op het voorblad, uit de stand van altijd (`standBij(r, 1)`). */
   openStand?(r: Pick<TemplateResultaat, "lades">, stand: Stand): Stand;
 }
