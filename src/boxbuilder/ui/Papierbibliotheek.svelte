@@ -9,13 +9,13 @@
   import { plaats } from "../../gedeeld/ui/plaats";
   import { staat } from "./staat.svelte";
   import { tick } from "svelte";
+  import Papierkaart from "./Papierkaart.svelte";
   import WareGrootte from "./WareGrootte.svelte";
-  import Icoon from "../../gedeeld/ui/raam/Icoon.svelte";
   import Knop from "../../gedeeld/ui/raam/Knop.svelte";
   import LegeToestand from "../../gedeeld/ui/raam/LegeToestand.svelte";
   import Keuzelijst from "../../gedeeld/ui/raam/Keuzelijst.svelte";
   import Voorstelveld from "../../gedeeld/ui/raam/Voorstelveld.svelte";
-  import { bewaarScan, bib, laadBibliotheek, leesScan, standaardNaam, toonLade, verwijderPapier, vraagTegel, wijzigPapier, zetCategorie, type NieuweScan, type PapierVelden } from "./bibliotheekopslag.svelte";
+  import { bewaarScan, bib, laadBibliotheek, leesScan, standaardNaam, toonLade, verwijderPapier, wijzigPapier, zetCategorie, type NieuweScan, type PapierVelden } from "./bibliotheekopslag.svelte";
 
   // Bouwplan 0.8.4, HM4: ingebed = de tab Papier van het hoofdmenu (geen venster, geen Sluiten; Esc sluit niets)
   // HM5: de tab leest de keuze voor "Op het palet" (gekozen is bindbaar)
@@ -99,17 +99,6 @@
   const uitLade = (id: string) => !!bib.regels.find((r) => r.id === id)?.lade;
   /** KZ2: met een papierlade voeg je papier daar toe; de knop in Bound is dan voor vouwkarton. */
   const metLade = $derived(bib.regels.some((r) => r.lade));
-  /** PL5: de kaart vraagt haar tegel pas als zij in beeld komt. */
-  function tegelInBeeld(el: HTMLElement, r: PapierRegel) {
-    if (!r.lade) return;
-    const kijker = new IntersectionObserver((lijst) => {
-      if (!lijst.some((x) => x.isIntersecting)) return;
-      kijker.disconnect();
-      vraagTegel(r.id);
-    });
-    kijker.observe(el);
-    return { destroy: () => kijker.disconnect() };
-  }
 
   /** PW1, PW2: "Ware grootte" van dit papier. */
   let ware = $state<PapierRegel | null>(null);
@@ -310,12 +299,6 @@
     }
   }
 
-  /** PB22: ✎ en 🗑 kiezen niet (de klik gaat niet naar de kaart). */
-  function knop(e: MouseEvent, doe: () => void) {
-    e.stopPropagation();
-    doe();
-  }
-
   async function verwijderNu() {
     if (!weg) return;
     const id = weg.id;
@@ -488,43 +471,8 @@
             {/if}
             <div class="kaarten">
         {#each gr.regels as r (r.id)}
-          <!-- PB19: een kaart is geen knop (er staan knoppen in); focus met Tab, kiezen met klik, Enter of spatie -->
-          <div class="kaart" class:gekozen={gekozen.includes(r.id)} role="option" tabindex="0" aria-selected={gekozen.includes(r.id)} aria-label={`${r.naam} ${maat(r)}`} data-papier={r.id} use:tegelInBeeld={r}
-            onclick={(e) => klik(r, e)} ondblclick={() => dubbelklik(r)} onkeydown={(e) => kaartToets(r, e)}
-            oncontextmenu={(e) => {
-              // PB21: het contextmenu bij de muis (in beide standen)
-              e.preventDefault();
-              menu = { regel: r, x: e.clientX, y: e.clientY };
-            }}>
-            <span class="beeld" class:tegel={r.lade}>
-              {#if bib.urls[r.id]}
-                <img src={bib.urls[r.id]} alt="" />
-              {:else}
-                <span class="geen-beeld" style:background={r.kleur} data-tip={t("bib.nietGevonden")}></span>
-              {/if}
-              {#if heeftBeeld(r)}
-                <!-- PW1: vergroten rechtsonder in de miniatuur (controle 0.8.4: icoon vergroten) -->
-                <button type="button" class="ware-knop" data-tip={t("bib.wareGrootte")} aria-label={t("bib.wareGrootte")} data-testid="kaart-ware"
-                  onclick={(e) => knop(e, () => (ware = r))} ondblclick={(e) => e.stopPropagation()}><Icoon naam="vergroten" maat={14} /></button>
-              {/if}
-            </span>
-            <!-- PK7: een stip in de hoofdkleur links van de naam -->
-            <strong><span class="hoofdkleur" style:background={r.hoofdkleur ?? r.kleur} data-hoofdkleur={r.hoofdkleur ?? r.kleur}></span>{r.naam}</strong>
-            <span class="maat">{maat(r)}</span>
-            <span class="acties">
-              <!-- controle 0.8.4: potlood (uit het Studio-icoon) en de prullenbak van de app -->
-              {#if r.lade}
-                <!-- PL8 -->
-                <button type="button" data-tip={t("bib.tonen")} aria-label={t("bib.tonen")} data-testid="kaart-tonen"
-                  onclick={(e) => knop(e, () => void toonLade())} ondblclick={(e) => e.stopPropagation()}><Icoon naam="find_in_folder" maat={16} /></button>
-              {:else}
-              <button type="button" data-tip={t("bib.bewerken")} aria-label={t("bib.bewerken")} data-testid="kaart-bewerken"
-                onclick={(e) => knop(e, () => beginBewerken(r))} ondblclick={(e) => e.stopPropagation()}><Icoon naam="potlood" maat={16} /></button>
-              <button type="button" data-tip={t("bib.verwijderen")} aria-label={t("bib.verwijderen")} data-testid="kaart-verwijderen"
-                onclick={(e) => knop(e, () => (weg = r))} ondblclick={(e) => e.stopPropagation()}><Icoon naam="delete" maat={16} /></button>
-              {/if}
-            </span>
-          </div>
+          <Papierkaart regel={r} gekozen={gekozen.includes(r.id)} {maat} onklik={(e) => klik(r, e)} ondubbel={() => dubbelklik(r)} ontoets={(e) => kaartToets(r, e)}
+            onmenu={(e) => (menu = { regel: r, x: e.clientX, y: e.clientY })} onware={() => (ware = r)} onbewerk={() => beginBewerken(r)} onweg={() => (weg = r)} />
         {/each}
             </div>
           </section>
@@ -667,16 +615,6 @@
     border-top: 1px solid var(--rand);
     padding-top: 0.5rem;
   }
-  .hoofdkleur {
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    margin-right: 0.3rem;
-    vertical-align: middle;
-    border: 1px solid var(--rand);
-    box-sizing: border-box;
-  }
   .groeptitel {
     margin: 0 0 0.4rem;
     font-size: 0.75rem;
@@ -687,75 +625,6 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
     gap: 0.6rem;
-  }
-  .kaart {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.25rem;
-    padding: 0.5rem;
-    /* U1 (TH6): de kaart van een papier is een UI-vlak; de scan erop is inhoud (IN1) */
-    background: var(--papier);
-    font-size: 0.8rem;
-  }
-  .kaart {
-    position: relative;
-    cursor: pointer;
-    border: 1px solid var(--rand);
-    border-radius: 4px;
-  }
-  .kaart:focus-visible {
-    outline: 2px solid var(--inkt);
-    outline-offset: 1px;
-  }
-  /* PB19: bewerken en verwijderen rechtsboven, zichtbaar bij hover en focus */
-  .acties {
-    position: absolute;
-    top: 0.3rem;
-    right: 0.3rem;
-    display: flex;
-    gap: 0.2rem;
-    visibility: hidden;
-  }
-  .kaart:hover .acties,
-  .kaart:focus-within .acties {
-    visibility: visible;
-  }
-  .acties button {
-    display: grid;
-    place-items: center;
-    width: 1.6rem;
-    height: 1.6rem;
-    padding: 0;
-    color: var(--inkt);
-    font-size: 0.85rem;
-    line-height: 1;
-    background: color-mix(in oklab, var(--papier) 92%, transparent);
-    border: 1px solid var(--rand);
-    border-radius: 3px;
-    cursor: pointer;
-  }
-  .beeld {
-    position: relative;
-    display: block;
-  }
-  /* PW1: 20 × 20, half doorzichtig wit */
-  .ware-knop {
-    position: absolute;
-    right: 3px;
-    bottom: 3px;
-    display: grid;
-    place-items: center;
-    width: 20px;
-    height: 20px;
-    padding: 0;
-    color: var(--inkt);
-    font-size: 12px;
-    line-height: 1;
-    background: color-mix(in oklab, var(--papier) 70%, transparent);
-    border: 1px solid var(--rand);
-    border-radius: 3px;
-    cursor: zoom-in;
   }
   .gevolg {
     flex-basis: 100%;
@@ -786,28 +655,5 @@
   .kaartmenu button:hover,
   .kaartmenu button:focus-visible {
     background: var(--hover);
-  }
-  .kaart.gekozen {
-    outline: 2px solid var(--inkt);
-  }
-  .kaart img,
-  .geen-beeld {
-    width: 120px;
-    height: 90px;
-    object-fit: cover;
-    display: block;
-  }
-  /* PL5: de tegel is vierkant en vult het hele vak */
-  .kaart .tegel img,
-  .kaart .tegel .geen-beeld {
-    width: 104px;
-    height: 104px;
-    object-fit: fill;
-  }
-  /* controle 0.8.4: de maat kleiner dan de naam */
-  .maat {
-    color: var(--inkt-55);
-    font-size: 11px;
-    font-variant-numeric: tabular-nums;
   }
 </style>

@@ -22,7 +22,7 @@ import {
   type Scanformaat,
 } from "../kern/papierbibliotheek";
 import type { Draai } from "../kern/bekleding/papieruv";
-import { gedraaideMaat, ladePad, leesPapierlade, regelVan, voegLadeSamen } from "../kern/papierlade";
+import { gedraaideMaat, ladePad, leesPapierlade, patroonMaat, regelVan, voegLadeSamen } from "../kern/papierlade";
 import { toonInVerkenner } from "./bestanden";
 import { ladeBron } from "./ladebron";
 
@@ -374,6 +374,12 @@ async function haalTegel(id: string): Promise<void> {
 export function scanWeg(id: string): boolean {
   const r = regelVan(bib.regels, id);
   return r?.lade ? !!bib.tegelWeg[r.id] : !bib.urls[id];
+}
+
+/** PR2, PL3: het papier van een bekledingsvlak voor 3D: zijn id en de maat van het beeld (niet van het vel). */
+export function patroonVan(id: string | undefined): { bibliotheek: string; breedte: number; hoogte: number } | undefined {
+  const r = regelVan(bib.regels, id);
+  return r && { bibliotheek: r.id, ...patroonMaat(r) };
 }
 
 const werkbeeldBezig = new Map<string, Promise<Blob | null>>();
