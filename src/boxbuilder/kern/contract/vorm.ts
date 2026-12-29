@@ -11,8 +11,8 @@ import type { Beelden, ReceptContext } from "../instructie/recept";
 import type { Basis, BasisRegel } from "../modulair/basis";
 import type { BasisWissel } from "../modulair/basis-wissel";
 import type { Modulair } from "../modulair/boom";
-import type { Weigering } from "../modulair/gereedschap";
-import type { BasisInvoer, RompNaam } from "../modulair/romp-bediening";
+import type { Gereedschap, Weigering } from "../modulair/gereedschap";
+import type { BasisInvoer, RompKnoop, RompNaam } from "../modulair/romp-bediening";
 import type { SchuifSleutel } from "../modulair/schuiven";
 import type { Samenvoeging, Verbinding } from "../onderdelen";
 import type { Ontwerp, Parameter } from "../ontwerp";
@@ -42,7 +42,7 @@ export interface Vorm {
   /** H1, ZN1: de eigen Li, Wi en Hi van een romp met andere maten dan de invoer van de doos (een zwenkbak). */
   eigenMaat?(o: Ontwerp, romp: string): { Li: number; Wi: number; Hi: number } | undefined;
   /** H1, V833: per romp haar plaats in het geheel: de matrix van haar eigen assen naar de dichte stand. */
-  rompPlaatsen?(r: MetPlan): readonly { romp: string; matrix: Mat }[];
+  rompPlaatsen?(r: MetPlan): readonly { romp: string; matrix: Mat; voor: string }[];
   /** H5: de uitleg bij een onderdeel dat uit lagen karton op elkaar bestaat (de sleutel), of undefined. */
   lagenUitleg?(onderdeel: string): string | undefined;
   /** H5, ZN3: de uitleg van de stap die gaten door het beklede bord prikt, na het bekleden van de buitenkant; undefined: geen gaten. */
@@ -75,6 +75,8 @@ export interface Vorm {
   ladeTerug?(r: MetPlan): number | undefined;
   /** H6, LO1: de romp staat dicht een kwartslag gedraaid: Li loopt langs z (de maatlijnen in 3D). */
   gedraaid?: true;
+  /** H9, LO3 (V546): elke romp heeft een reeks lades: het paneel toont hun aantal en "Lade erboven". */
+  ladeReeks?: true;
   /** H8: de open stand in "Klaar" en op het voorblad, uit de stand van altijd (`standBij(r, 1)`). */
   openStand?(r: Pick<TemplateResultaat, "lades">, stand: Stand): Stand;
 }
@@ -101,6 +103,10 @@ export interface VormRegels {
   };
   /** H9: de invoer van de basis in Eigenschappen › Basisdoos (V574). */
   invoer?(m: Modulair, o: Ontwerp): BasisInvoer;
+  /** H9, MU8: de knopen van het venster Opbouw die geen romp zijn (het middendeel), na de rompen. */
+  eigenKnopen?(o: Ontwerp): RompKnoop[];
+  /** H9, GP4 (V582): Greep op de lade buiten de rompen: haar greep wisselt. */
+  wisselGreep?(o: Ontwerp): Gereedschap;
   /** H3: de fouten tussen de rompen, elk met een sleutel: alleen een NIEUWE fout weigert (MR22). */
   fouten?(o: Ontwerp, weiger: Weiger): { sleutel: string; weigering: Weigering }[];
   /** H3, RP6 (V842): de weigering om van basis te wisselen zolang een andere romp inhoud heeft; ontbreekt: `basisRompen`. */

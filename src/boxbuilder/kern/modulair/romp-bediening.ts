@@ -13,7 +13,7 @@ import type { Keuze } from "./bediening";
 import { BASIS } from "./basis";
 import { LADE_KANTEN, LADETOREN, STANDAARD_MODULAIR, ZWENK, ZWENK_SPLITPEN, celOp, ladeIn, niveausVan, splitsRompPad, type Cel, type DekSoort, type DeurScharnier, type Kant } from "./boom";
 import { kleppenOnderRand } from "./klep-wand";
-import { ladetorenKeuze } from "./ladetoren";
+import type { LadetorenInvoer } from "../../vormen/ladetoren/aansluiting";
 import { regelsVanOntwerp } from "../contract/vormen-regels";
 import type { ZwenkInvoer } from "../../vormen/zwenk/aansluiting";
 import type { CelMaten } from "./cellen";
@@ -470,9 +470,7 @@ const metVoorvoegsel = (k: OpbouwKnoop, voor: (pad: string) => string): RompKnoo
 export function opbouwBomen(o: Ontwerp): RompKnoop {
   if (!meerRompen(o)) return opbouwBoom(o);
   const rompen = alleRompen(o).map((r): RompKnoop => ({ soort: "romp", romp: rompNaam(o, r.romp), pad: r.voor, kinderen: opbouwBoom(r.ontwerp).kinderen.map((k) => metVoorvoegsel(k, (pad) => padInRomp(o, r.romp, pad))) }));
-  // LO1 (stap D, V582): het middendeel van de ladetoren is geen romp; zijn lade onderin staat er wel, met haar greep
-  const lade = BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].rompen === "twee" ? ladetorenKeuze(o).lade : undefined;
-  return { soort: "doos", kinderen: [...rompen, ...(lade ? [{ soort: "middendeel" as const, kinderen: [{ soort: "middenLade" as const, greep: lade.greep ?? "lusje", kinderen: [] }] }] : [])] };
+  return { soort: "doos", kinderen: [...rompen, ...(regelsVanOntwerp(o).eigenKnopen?.(o) ?? [])] };
 }
 
 /** Een maat van de basis in Eigenschappen: de waarde, of zij gezet is (`vrij`; anders de standaard) en haar grenzen. */
@@ -493,7 +491,7 @@ export interface BasisMaat {
 export type BasisInvoer =
   | { soort: "toren" }
   | ZwenkInvoer
-  | { soort: "ladetoren"; dm: BasisMaat; lade: { aan: boolean; hoogte: BasisMaat; greep: "lusje" | "knop" }; sluiting: boolean };
+  | LadetorenInvoer;
 
 export function basisInvoer(o: Ontwerp): BasisInvoer | null {
   const m = o.modulair ?? STANDAARD_MODULAIR;
@@ -501,15 +499,6 @@ export function basisInvoer(o: Ontwerp): BasisInvoer | null {
   if (regel.rompen === "lagen") return { soort: "toren" };
   const eigen = regelsVanOntwerp(o).invoer?.(m, o);
   if (eigen) return eigen;
-  if (regel.rompen === "twee") {
-    const k = ladetorenKeuze(o);
-    return {
-      soort: "ladetoren",
-      dm: { waarde: k.dm, vrij: m.ladetoren?.dm !== undefined, min: LADETOREN.dmMin, max: LADETOREN.dmMax },
-      lade: { aan: !!k.lade, hoogte: { waarde: k.lade?.hoogte ?? LADETOREN.ladevak, vrij: k.lade?.hoogte !== undefined }, greep: k.lade?.greep ?? "lusje" },
-      sluiting: k.sluiting === "penLus",
-    };
-  }
   return null;
 }
 
@@ -522,7 +511,7 @@ export const ZWENK_HB = ZWENK.hb;
  * onderste cel. `pad`: de cel waarop de keuze werkt. Een andere basis: undefined.
  */
 export function ladesInRomp(o: Ontwerp, romp: string): { aantal: number; pad: string; keuze: Keuze<"boven" | "lade"> } | undefined {
-  if (BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].rompen !== "twee" || !rompNamen(o).includes(romp)) return undefined;
+  if (!vormVanOntwerp(o).ladeReeks || !rompNamen(o).includes(romp)) return undefined;
   const niveaus = niveausVan(rompRuimte(o, romp), 0, 0);
   const lades = niveaus.map((n, i) => (ladeIn(n) ? i : -1)).filter((i) => i >= 0);
   const boven = lades[lades.length - 1];
@@ -652,10 +641,10 @@ export function botsRegels(o: Ontwerp, r: TemplateResultaat, botsingen: readonly
  * inverse is de getransponeerde). Een andere basis, de eerste romp of een romp zonder plaats: de lijnen zoals zij zijn.
  */
 export function matenOpRomp<T extends { van?: Vec3; naar?: Vec3; punt?: Vec3; volgt?: string }>(o: Ontwerp, r: Pick<TemplateResultaat, "modulair" | "blokken">, maten: T[], romp: string | null): T[] {
-  const plan = r.modulair?.ladetoren;
+  const plan = vormVan(r).gedraaid ? vormVan(r).rompPlaatsen?.(r) : undefined;
   if (!plan || romp === null || romp === eersteRomp(o)) return maten;
-  const van = plan.rompen.find((x) => x.romp === eersteRomp(o))?.matrix;
-  const doel = plan.rompen.find((x) => x.romp === romp);
+  const van = plan.find((x) => x.romp === eersteRomp(o))?.matrix;
+  const doel = plan.find((x) => x.romp === romp);
   if (!van || !doel) return maten;
   const a = van;
   // de inverse van een starre matrix: Rᵀ en −Rᵀ·t

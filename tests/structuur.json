@@ -4,11 +4,9 @@
    "kern/modulair/basis.ts": 2
   },
   "ladetoren": {
-   "kern/modulair/romp-bediening.ts": 4,
    "kern/modulair/romp-plaats.ts": 2,
    "kern/templates/index.ts": 2,
-   "ui/studio/Modulairpaneel.svelte": 26,
-   "ui/studio/Studio.svelte": 1
+   "ui/studio/Modulairpaneel.svelte": 2
   },
   "toren": {
    "kern/handleiding.ts": 1,
@@ -58,7 +56,7 @@
   "kern/modulair/module/gedeeld.ts": 677,
   "kern/modulair/module/klep.ts": 627,
   "kern/modulair/modules.ts": 719,
-  "kern/modulair/romp-bediening.ts": 704,
+  "kern/modulair/romp-bediening.ts": 693,
   "kern/onderdelen.ts": 755,
   "kern/svgpad.ts": 679,
   "kern/uitslag.ts": 1024,
@@ -67,9 +65,9 @@
   "teken/vrijvel.ts": 687,
   "ui/Papierbibliotheek.svelte": 770,
   "ui/export/ExportScherm.svelte": 841,
-  "ui/studio/Eigenschappen.svelte": 689,
-  "ui/studio/Modulairpaneel.svelte": 763,
-  "ui/studio/Studio.svelte": 2832,
+  "ui/studio/Eigenschappen.svelte": 688,
+  "ui/studio/Modulairpaneel.svelte": 737,
+  "ui/studio/Studio.svelte": 2831,
   "ui/studio/Uitsnedeeditor.svelte": 694,
   "vormen/ladetoren/regels.ts": 660,
   "vormen/zwenk/regels.ts": 762

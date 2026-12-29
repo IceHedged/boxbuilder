@@ -3,6 +3,7 @@
 import type { Component, Snippet } from "svelte";
 import type { Gereedschap } from "../../kern/modulair/gereedschap";
 import type { BasisInvoer } from "../../kern/modulair/romp-bediening";
+import Ladetoren from "../../vormen/ladetoren/paneel.svelte";
 import Zwenk from "../../vormen/zwenk/paneel.svelte";
 
 export interface VormpaneelProps<I> {
@@ -13,5 +14,5 @@ export interface VormpaneelProps<I> {
   foutOnder: Snippet<[string]>;
 }
 
-export const VORMPANELEN: Partial<Record<BasisInvoer["soort"], Component<VormpaneelProps<never>>>> = { zwenk: Zwenk };
-export const VORMVELDEN: readonly string[] = ["zwenk-hb", "zwenk-splitpen"];
+export const VORMPANELEN: Partial<Record<BasisInvoer["soort"], Component<VormpaneelProps<never>>>> = { ladetoren: Ladetoren, zwenk: Zwenk };
+export const VORMVELDEN: readonly string[] = ["zwenk-hb", "zwenk-splitpen", "ladetoren-dm", "ladetoren-lade", "ladetoren-ladevak", "ladetoren-greep"];

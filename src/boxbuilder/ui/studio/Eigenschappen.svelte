@@ -464,7 +464,6 @@
     if (id === "bak" && modulair && meerRompen(o)) {
       const binnen = vormVanOntwerp(o).binnenGroep;
       if (binnen) return t(binnen);
-      if (BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].rompen === "twee") return t("bb.groep.romp");
     }
     return t(`bb.groep.${id}` as Sleutel);
   };
