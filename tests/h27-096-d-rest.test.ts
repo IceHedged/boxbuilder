@@ -13,7 +13,7 @@ import { MIDDEN_LADE, middenLadeTerug } from "../src/boxbuilder/kern/modulair/la
 import { uitElkaar } from "../src/boxbuilder/kern/modulair/plaats";
 import { etiketKeuzes, gespiegeld, kantInBeeld, kernMeldingenVan, matenOpRomp, opbouwBomen, scharnierInBeeld } from "../src/boxbuilder/kern/modulair/romp-bediening";
 import { torenKeuzeFout } from "../src/boxbuilder/kern/modulair/toren";
-import { zwenkFouten, zwenkHoogsteBak } from "../src/boxbuilder/kern/modulair/zwenk";
+import { zwenkFouten, zwenkHoogsteBak } from "../src/boxbuilder/vormen/zwenk/regels";
 import { vakkenVeranderd } from "../src/boxbuilder/ui/geschiedenis";
 import { schuiven } from "../src/boxbuilder/kern/modulair/schuiven";
 import { GROEP_ETIKET, GROEP_VULLING } from "../src/boxbuilder/kern/modulair/sier";

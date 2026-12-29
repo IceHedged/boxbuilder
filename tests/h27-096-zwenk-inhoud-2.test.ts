@@ -10,7 +10,7 @@ import { ladeFase, onderDek } from "../src/boxbuilder/kern/modulair/ladetoren";
 import { ZWENK_LINKS, ZWENK_RECHTS } from "../src/boxbuilder/kern/modulair/rompen";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { voorbeeldRomp } from "../src/boxbuilder/kern/modulair/voorbeeld-rompen";
-import { zwenkFouten } from "../src/boxbuilder/kern/modulair/zwenk";
+import { zwenkFouten } from "../src/boxbuilder/vormen/zwenk/regels";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import type { Ladebeweging } from "../src/boxbuilder/kern/ruimte";
 import { aantalFasen } from "../src/boxbuilder/kern/stand";

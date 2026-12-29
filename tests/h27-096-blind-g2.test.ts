@@ -3,7 +3,7 @@
 // blind gelezen: deze tests leggen vast wat er hersteld is. Elk punt geldt alleen in de nieuwe vormen van 0.9.6 (G22).
 import { describe, expect, it } from "vitest";
 import { maakBeeldmodel } from "./helpers/eens";
-import { PRIEM } from "../src/boxbuilder/kern/instructie/zwenk";
+import { PRIEM } from "../src/boxbuilder/vormen/zwenk/handleiding";
 import { nieuwOntwerpVan, berekenTemplate } from "../src/boxbuilder/kern/templates";
 import { vulBekleding } from "../src/boxbuilder/kern/bekleding/toewijzing";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";

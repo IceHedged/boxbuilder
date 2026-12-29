@@ -15,7 +15,7 @@ import { ROMP_RECHTS } from "../src/boxbuilder/kern/modulair/rompen";
 import { sleepEtiket } from "../src/boxbuilder/kern/modulair/sier";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { voorbeeldRomp } from "../src/boxbuilder/kern/modulair/voorbeeld-rompen";
-import { zwenkInBeeld, zwenkPlafond } from "../src/boxbuilder/kern/modulair/zwenk-beeld";
+import { zwenkInBeeld, zwenkPlafond } from "../src/boxbuilder/vormen/zwenk/beeld";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { matPunt, omhulling, type Blok3D, type Vec3 } from "../src/boxbuilder/kern/ruimte";
 import { standBij, standVan, type Stand } from "../src/boxbuilder/kern/stand";

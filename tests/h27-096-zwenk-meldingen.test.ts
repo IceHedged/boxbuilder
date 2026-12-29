@@ -20,7 +20,7 @@ import { schuiven } from "../src/boxbuilder/kern/modulair/schuiven";
 import { torenFouten } from "../src/boxbuilder/kern/modulair/toren";
 import { ZWENK_LINKS, ZWENK_RECHTS } from "../src/boxbuilder/kern/modulair/rompen";
 import { voorbeeldRomp } from "../src/boxbuilder/kern/modulair/voorbeeld-rompen";
-import { zwenkFouten } from "../src/boxbuilder/kern/modulair/zwenk";
+import { zwenkFouten } from "../src/boxbuilder/vormen/zwenk/regels";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { standMatrices, zetInFasen, type Stand } from "../src/boxbuilder/kern/stand";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";

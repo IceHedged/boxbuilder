@@ -11,7 +11,7 @@ import { SCHOT_FLAP, vanDeGoedeKant } from "../../bekleding/vormen";
 import { opElkePlaat } from "../scharnier";
 import { plekOpVel } from "../plek";
 import { draaiBeeld, standTussen } from "../geheel";
-import { GROEP_ARM } from "../../modulair/zwenk";
+import { GROEP_ARM } from "../../../vormen/zwenk/regels";
 import { standVan } from "../../stand";
 import { binnenVeelhoek, gatRingen, platBij, rondes as vouwRondes, vouw, lokaal, oppervlak2, VOUWSOORT, vouwSoortVan, BINNENKRUIS, BINNENKRUIS_DEKSEL, type Geplaatst, type Paneel, type VouwSoort } from "../../bekleding/vouwreeks";
 import { context, handleidingBlokken, klepAanDoos, stapBlokken } from "../../handleiding";

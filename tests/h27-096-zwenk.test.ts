@@ -21,7 +21,7 @@ import { pasToe, zetDoosMaat, type Gereedschap, type Weigering } from "../src/bo
 import { dichteWandenVan, rompNamen, rompOntwerp, rompSoorten, zwenkBak, ZWENK_LINKS, ZWENK_RECHTS } from "../src/boxbuilder/kern/modulair/rompen";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { voorbeeldRomp } from "../src/boxbuilder/kern/modulair/voorbeeld-rompen";
-import { ARMEN, armAfstand, isZwenk, zwenkFouten, zwenkKleinsteLengte, zwenkMaten, zwenkPlaats, zwenkStand } from "../src/boxbuilder/kern/modulair/zwenk";
+import { ARMEN, armAfstand, isZwenk, zwenkFouten, zwenkKleinsteLengte, zwenkMaten, zwenkPlaats, zwenkStand } from "../src/boxbuilder/vormen/zwenk/regels";
 import { onderdelenVan } from "../src/boxbuilder/kern/onderdelen";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { blokMaten, matPunt, omhulling, rechteHoeken, transformeer, schuifMat, type Blok3D, type Scharnier, type Vec3 } from "../src/boxbuilder/kern/ruimte";

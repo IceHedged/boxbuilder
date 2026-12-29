@@ -5,7 +5,7 @@ import { pasToe, zetDoosMaat, type Gereedschap, type Weigering } from "../../src
 import { metRompRuimte, ZWENK_LINKS, ZWENK_RECHTS } from "../../src/boxbuilder/kern/modulair/rompen";
 import { voorbeeld } from "../../src/boxbuilder/kern/modulair/voorbeelden";
 import { voorbeeldRomp } from "../../src/boxbuilder/kern/modulair/voorbeeld-rompen";
-import { zwenkMaten } from "../../src/boxbuilder/kern/modulair/zwenk";
+import { zwenkMaten } from "../../src/boxbuilder/vormen/zwenk/regels";
 import type { Ontwerp } from "../../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate } from "../../src/boxbuilder/kern/templates";
 import en from "../../src/i18n/en.json";

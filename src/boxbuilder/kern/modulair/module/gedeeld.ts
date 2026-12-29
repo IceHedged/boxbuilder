@@ -15,7 +15,7 @@ import type { Hulpmiddel } from "../../templates/type";
 import { type Steun, type Zijde } from "../steun";
 import type { Vorm } from "../../bouwstenen/vorm";
 import type { LadetorenPlan } from "../ladetoren";
-import type { ZwenkPlan } from "../zwenk";
+import type { ZwenkPlan } from "../../../vormen/zwenk/regels";
 import type { TorenPlan } from "../toren";
 
 /** De groep van de blokken van een losse bak en van een steun (kleur, keuze in 3D). */

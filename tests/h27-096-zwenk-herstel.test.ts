@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
 import { pasToe, type Gereedschap, type Weigering } from "../src/boxbuilder/kern/modulair/gereedschap";
 import { voorbeeldRomp } from "../src/boxbuilder/kern/modulair/voorbeeld-rompen";
-import { zwenkMaten } from "../src/boxbuilder/kern/modulair/zwenk";
+import { zwenkMaten } from "../src/boxbuilder/vormen/zwenk/regels";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import en from "../src/i18n/en.json";

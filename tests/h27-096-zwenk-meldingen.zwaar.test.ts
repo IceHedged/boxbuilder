@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { kb5Van } from "../src/boxbuilder/kern/botsing-baan";
 import { invarianten } from "../src/boxbuilder/kern/invarianten";
 import { kernMeldingenVan } from "../src/boxbuilder/kern/modulair/romp-bediening";
-import { zwenkFouten } from "../src/boxbuilder/kern/modulair/zwenk";
+import { zwenkFouten } from "../src/boxbuilder/vormen/zwenk/regels";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import { ZD, M, L, R, type K, type Stap, code, doe, lade, meldingen } from "./helpers/zwenk-inhoud";
 

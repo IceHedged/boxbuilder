@@ -7,7 +7,7 @@ import type { Beeld, Beeldmodel } from "../src/boxbuilder/kern/instructie/handel
 import { veelhoekenVan, zichtDeel } from "../src/boxbuilder/kern/instructie/raster";
 import { maakBeeldmodel } from "./helpers/eens";
 import { materiaalVan } from "../src/boxbuilder/kern/instructie/werkstuk";
-import { splitpenSnede } from "../src/boxbuilder/kern/instructie/zwenk";
+import { splitpenSnede } from "../src/boxbuilder/vormen/zwenk/handleiding";
 import { linnenRanden } from "../src/boxbuilder/kern/modulair/maanrand";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { matPunt, omhulling, type Vec3 } from "../src/boxbuilder/kern/ruimte";

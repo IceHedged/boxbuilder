@@ -14,7 +14,7 @@ import { uitElkaarStand } from "../src/boxbuilder/kern/modulair/bediening";
 import { vangerAssen, vangerBlokken } from "../src/boxbuilder/kern/modulair/module/vanger";
 import { uitElkaar, uitElkaarWeg } from "../src/boxbuilder/kern/modulair/plaats";
 import { GROEP_VOETJE, GROEP_ETIKET, GROEP_VULLING } from "../src/boxbuilder/kern/modulair/sier";
-import { GROEP_ARM, GROEP_SPLITPEN, splitpenBlokken } from "../src/boxbuilder/kern/modulair/zwenk";
+import { GROEP_ARM, GROEP_SPLITPEN, splitpenBlokken } from "../src/boxbuilder/vormen/zwenk/regels";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { hoekenVan, matPunt, type Blok3D, type Vec3 } from "../src/boxbuilder/kern/ruimte";
 import { aantalFasen, heeftFasen, LADE_OPEN, standBij, standMatrices, standVan, zetInFasen, type Stand } from "../src/boxbuilder/kern/stand";

@@ -18,7 +18,7 @@ import * as rb from "../src/boxbuilder/kern/modulair/romp-bediening";
 import { ROMP_RECHTS, ZWENK_LINKS, ZWENK_RECHTS } from "../src/boxbuilder/kern/modulair/rompen";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { voorbeeldRomp } from "../src/boxbuilder/kern/modulair/voorbeeld-rompen";
-import { zwenkFouten } from "../src/boxbuilder/kern/modulair/zwenk";
+import { zwenkFouten } from "../src/boxbuilder/vormen/zwenk/regels";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import { werkerBotsing } from "../src/boxbuilder/ui/studio/botsingoordeel";

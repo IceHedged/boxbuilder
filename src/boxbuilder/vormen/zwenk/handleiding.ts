@@ -10,7 +10,7 @@ import { context, stapBlokken } from "../../kern/handleiding";
 import type { VormHandleiding } from "../../kern/contract/vorm";
 import { ZWENKDOOS } from ".";
 import { ZWENK } from "../../kern/modulair/boom";
-import { ARMEN_OP_DOOS, GROEP_ARM, GROEP_SPLITPEN, splitpenBlokken, SPLITPEN_CODE, SPLITPEN_KOP_RAND, zwenkMaten, zwenkStand, type ZwenkArm } from "../../kern/modulair/zwenk";
+import { ARMEN_OP_DOOS, GROEP_ARM, GROEP_SPLITPEN, splitpenBlokken, SPLITPEN_CODE, SPLITPEN_KOP_RAND, zwenkMaten, zwenkStand, type ZwenkArm } from "./regels";
 import { kantelen, type Samenvoeging } from "../../kern/onderdelen";
 import { blokTussen, inverseMat, omhulling, prismaBlok, transformeer, vlakAssen, type Blok3D, type Vec3 } from "../../kern/ruimte";
 import { standVan } from "../../kern/stand";
