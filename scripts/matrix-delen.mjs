@@ -21,12 +21,20 @@ if (process.env.MATRIXHASH && !schrijf) {
   process.exit(2);
 }
 const n = Number(process.env.MATRIX_DELEN) || Math.max(1, Math.min(4, availableParallelism()));
+// Onderhoud 0.9.9, C5: SHARD=i/m (de CI): alleen het i-de van m delen van de matrix, verdeeld over de n processen; de telling
+// tegen de matrixhash en de nullijn geldt dan voor dat deel.
+const [shard, shards] = process.env.SHARD ? process.env.SHARD.split("/").map(Number) : [1, 1];
+if (schrijf && shards > 1) {
+  console.error("MATRIXHASH=schrijf hoort bij de hele matrix, zonder SHARD.");
+  process.exit(2);
+}
 const map = mkdtempSync(join(tmpdir(), "matrix-delen-"));
 const start = Date.now();
 
 function deel(i) {
   return new Promise((klaar) => {
     const env = { ...process.env, ZWAAR: "1", DEEL: `${i}/${n}`, ROOD: join(map, `rood-${i}.txt`), MATRIX_UIT: join(map, `uit-${i}.json`) };
+    if (shards > 1) env.DEEL = `${shard + (i - 1) * shards}/${shards * n}`;
     // het deel vergelijkt niet met de matrixhash als hij geschreven wordt (zoals één proces met MATRIXHASH=schrijf)
     if (schrijf) env.MATRIXHASH = join(map, `hash-${i}.json`);
     const p = spawn("npx", ["vitest", "run", bestand, "--reporter=dot"], { env, stdio: ["ignore", "pipe", "pipe"], shell: process.platform === "win32" });
@@ -71,11 +79,11 @@ for (const d of delen) {
 // de controles van één proces (afterAll van het testbestand): niet minder ontwerpen dan de matrixhash en de nullijn
 const ref = existsSync(HASH) ? JSON.parse(readFileSync(HASH, "utf8")) : undefined;
 const nul = existsSync(NULLIJN) ? JSON.parse(readFileSync(NULLIJN, "utf8")) : undefined;
-if (ref && !schrijf && ids.size < Object.keys(ref).length) {
+if (ref && !schrijf && ids.size < Object.keys(ref).length && (shards === 1 || ids.size < Math.floor(Object.keys(ref).length / shards))) {
   fout = true;
   console.log(`ontwerpen: ${ids.size}, de matrixhash heeft er ${Object.keys(ref).length}`);
 }
-if (nul && ids.size < nul.ontwerpen) {
+if (nul && ids.size < nul.ontwerpen && (shards === 1 || ids.size < Math.floor(nul.ontwerpen / shards))) {
   fout = true;
   console.log(`ontwerpen: ${ids.size}, de nullijn heeft er ${nul.ontwerpen}`);
 }
