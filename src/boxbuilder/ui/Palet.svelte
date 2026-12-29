@@ -17,7 +17,8 @@
   import type { Ontwerp, Papiersoort } from "../kern/ontwerp";
   import PapierMenu from "./PapierMenu.svelte";
   import Icoon from "../../gedeeld/ui/raam/Icoon.svelte";
-  import { bib } from "./bibliotheekopslag.svelte";
+  import { bib, vraagTegel } from "./bibliotheekopslag.svelte";
+  import { regelVan } from "../kern/papierlade";
 
   const rollen = $derived(palet(staat.ontwerp));
 
@@ -36,12 +37,19 @@
 
   /** De scan op schaal, het midden zichtbaar; zonder maat in de bibliotheek: passend (cover). */
   function beeld(p: Papiersoort): { url: string; maat: string } | null {
-    const url = p.bibliotheek ? bib.urls[p.bibliotheek] : undefined;
+    const r = regelVan(bib.regels, p.bibliotheek);
+    const url = p.bibliotheek ? bib.urls[r?.id ?? p.bibliotheek] : undefined;
     if (!url) return null;
-    const r = bib.regels.find((x) => x.id === p.bibliotheek);
+    // PL5: de tegel van de lade vult het hele staal, zonder eigen uitsnede, schaal of draaiing
+    if (r?.lade) return { url, maat: "100% 100%" };
     const maat = r && r.breedte > 0 && r.hoogte > 0 ? `${r.breedte * PX_PER_MM}px ${r.hoogte * PX_PER_MM}px` : "cover";
     return { url, maat };
   }
+
+  // PL5: de tegels van de papieren uit de lade
+  $effect(() => {
+    for (const p of rollen) vraagTegel(p.bibliotheek);
+  });
 
   const tip = (naam: string, i: number) => (i < 5 ? `${naam} (${i + 1})` : naam);
   const gekozenNaam = $derived(staat.penseel === GUM ? t("palet.gum") : rollen.find((p) => p.id === staat.penseel)?.naam ?? "");

@@ -155,7 +155,7 @@
   // PR7, PR8: de bibliotheek is veranderd (toegevoegd, gewijzigd, verwijderd): de texturen opnieuw laden
   let papierVersie = 0;
   $effect(() => {
-    const v = bib.versie;
+    const v = bib.beeldVersie;
     if (weergave && v !== papierVersie) {
       papierVersie = v;
       weergave.herlaadPapier();

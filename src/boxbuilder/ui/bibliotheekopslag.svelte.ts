@@ -21,6 +21,10 @@ import {
   type PapierRegel,
   type Scanformaat,
 } from "../kern/papierbibliotheek";
+import type { Draai } from "../kern/bekleding/papieruv";
+import { gedraaideMaat, ladePad, leesPapierlade, regelVan, voegLadeSamen } from "../kern/papierlade";
+import { toonInVerkenner } from "./bestanden";
+import { ladeBron } from "./ladebron";
 
 const JSON_NAAM = "bibliotheek.json";
 const SLEUTEL = "bound.boxbuilder.papierbibliotheek";
@@ -58,7 +62,18 @@ export const bib = $state({
   origineel: {} as Record<string, boolean>,
   /** PB25a: "Bewerken in bibliotheek": het venster opent met het formulier van dit papier. */
   bewerkId: null as string | null,
+  /** Teller: verandert als een beeld voor 3D anders is (PR7, PL9); een andere voorraad laadt geen texturen opnieuw. */
+  beeldVersie: 0,
+  /** PL5: de tegel van dit papier is niet te lezen (per id). */
+  tegelWeg: {} as Record<string, boolean>,
+  /** PL12: papierlade.js is fout; en de nummers van materialen die Bound niet kan lezen (PL1). */
+  ladeFout: false,
+  ladeOvergeslagen: [] as string[],
 });
+
+/** De regels van de oude bibliotheek en van de lade; `bib.regels` is altijd de twee samen (PL11). */
+let oudeRegels: PapierRegel[] = [];
+let ladeRegels: PapierRegel[] = [];
 
 let opslag: Promise<{ fs: Bestanden; map: string }> | null = null;
 
@@ -105,8 +120,9 @@ async function schrijfJson(regels: PapierRegel[]): Promise<void> {
 
 /** PB5, PR6: het werkbeeld van een papier (null als het ontbreekt, B4). */
 export async function werkbeeld(id: string): Promise<Blob | null> {
-  const regel = bib.regels.find((r) => r.id === id);
+  const regel = regelVan(bib.regels, id);
   if (!regel) return null;
+  if (regel.lade) return ladeWerkbeeld(regel);
   const { fs, map } = await opslagVan();
   const pad = `${map}/${regel.werkbeeld}`;
   try {
@@ -162,12 +178,14 @@ const MIME: Record<string, string> = { jpg: "image/jpeg", jpeg: "image/jpeg", pn
 
 /** PW3, PW4: het origineel als object-URL (de aanroeper geeft hem vrij, PW9); null als het ontbreekt. */
 export async function origineel(id: string): Promise<string | null> {
-  const regel = bib.regels.find((r) => r.id === id);
+  const regel = regelVan(bib.regels, id);
   if (!regel) return null;
-  const { fs, map } = await opslagVan();
-  const pad = `${map}/${regel.origineel}`;
+  // PL14: bij een papier uit de lade het beeld uit de lade zelf
+  const lade = regel.lade ? await ladeBron() : null;
+  const { fs, map } = lade ? { fs: lade, map: lade.map } : await opslagVan();
+  const pad = lade ? ladePad(map, regel.origineel) : `${map}/${regel.origineel}`;
   try {
-    if (!(await fs.bestaat(pad))) return null;
+    if (!pad || !(await fs.bestaat(pad))) return null;
     const ext = regel.origineel.split(".").pop()?.toLowerCase() ?? "";
     return URL.createObjectURL(new Blob([(await fs.leesBinair(pad)) as BlobPart], { type: MIME[ext] ?? "application/octet-stream" }));
   } catch {
@@ -177,22 +195,237 @@ export async function origineel(id: string): Promise<string | null> {
 
 /** PB2: de bibliotheek lezen (bij de start en na elke wijziging) en de miniaturen klaarzetten. */
 export async function laadBibliotheek(): Promise<void> {
-  const regels = await vulHoofdkleur(await leesJson());
-  const urls: Record<string, string> = {};
-  for (const url of Object.values(bib.urls)) URL.revokeObjectURL(url);
-  bib.regels = regels;
+  const oud = await vulHoofdkleur(await leesJson());
+  await leesLade();
+  oudeRegels = oud;
+  for (const url of oudeUrls.values()) URL.revokeObjectURL(url);
+  oudeUrls.clear();
+  bib.regels = voegLadeSamen(ladeRegels, oudeRegels);
+  // alleen de oude papieren: een tegel uit de lade laadt pas als een beeld haar toont (PL5)
+  const regels = bib.regels.filter((r) => !r.lade);
   for (const r of regels) {
     const blob = await werkbeeld(r.id);
-    if (blob) urls[r.id] = URL.createObjectURL(blob);
+    if (blob) oudeUrls.set(r.id, URL.createObjectURL(blob));
   }
-  bib.urls = urls;
+  zetUrls();
   // PW1: is het origineel er (anders geen knop ⤢ als ook het werkbeeld ontbreekt)
   const { fs, map } = await opslagVan();
   const orig: Record<string, boolean> = {};
   for (const r of regels) orig[r.id] = await fs.bestaat(`${map}/${r.origineel}`).catch(() => false);
-  bib.origineel = orig;
+  oudOrigineel = orig;
+  zetOrigineel();
   bib.geladen = true;
   bib.versie += 1;
+  bib.beeldVersie += 1;
+}
+
+// ---------------------------------------------------------------- de papierlade (H26.9)
+
+/** De object-URL's van de werkbeelden (oude bibliotheek) en van de tegels (lade), per id. */
+const oudeUrls = new Map<string, string>();
+const tegels = new Map<string, { sleutel: string; url: string }>();
+let oudOrigineel: Record<string, boolean> = {};
+
+function zetUrls(): void {
+  bib.urls = Object.fromEntries([...oudeUrls, ...[...tegels].map(([id, t]) => [id, t.url] as const)]);
+}
+function zetOrigineel(): void {
+  bib.origineel = { ...oudOrigineel, ...Object.fromEntries(ladeRegels.map((r) => [r.id, !!r.lade?.bron])) };
+}
+
+const LADE_BESTAND = "papierlade.js";
+/** PL9: de datum en de grootte van papierlade.js zoals het laatst gelezen (ook als het toen fout was). */
+let ladeTijd: string | null = null;
+/** Hoeveel ronden achter elkaar de lade weg of fout is: één ronde kan zij midden in het opslaan zijn. */
+let missers = 0;
+
+/** PL1, PL9, PL12: papierlade.js lezen als de datum anders is. Geeft terug of er iets veranderd is. */
+async function leesLade(): Promise<boolean> {
+  let tijd: string | null = null;
+  let gelezen: ReturnType<typeof leesPapierlade> = null;
+  let bestaat = false;
+  try {
+    const bron = await ladeBron();
+    const pad = `${bron.map}/${LADE_BESTAND}`;
+    bestaat = await bron.bestaat(pad);
+    if (bestaat) {
+      const s = await bron.staat(pad);
+      const nu = `${s.gewijzigd}|${s.grootte}`;
+      if (nu === ladeTijd) return false;
+      gelezen = leesPapierlade(await bron.lees(pad));
+      tijd = nu;
+    }
+  } catch {
+    gelezen = null; // geen rechten of net weg: de volgende ronde opnieuw
+  }
+  if (gelezen) {
+    ladeRegels = gelezen.regels;
+    ladeTijd = tijd;
+    missers = 0;
+    bib.ladeFout = false;
+    bib.ladeOvergeslagen = gelezen.fout;
+    return true;
+  }
+  // PL9: was de lade er net nog, wacht dan één ronde
+  if (ladeRegels.length && missers++ === 0) return false;
+  if (bestaat) {
+    // PL12: een fout bestand: een melding; wat al gelezen was, blijft staan. Pas na een nieuwe datum opnieuw lezen.
+    ladeTijd = tijd;
+    const nieuw = !bib.ladeFout;
+    bib.ladeFout = true;
+    return nieuw;
+  }
+  // PL12: geen lade: de oude bibliotheek, zonder melding
+  const anders = ladeRegels.length > 0 || bib.ladeFout;
+  ladeRegels = [];
+  ladeTijd = null;
+  bib.ladeFout = false;
+  bib.ladeOvergeslagen = [];
+  return anders;
+}
+
+/** PL4: wat het beeld voor 3D bepaalt. */
+const beeldSleutel = (r: PapierRegel | undefined) => (r?.lade ? `${r.lade.bron}|${r.lade.draai}|${r.lade.tegelVersie}` : "");
+
+let kijkt = false;
+/** PL9: één ronde: is de lade veranderd, dan de nieuwe regels; daarna de tegels die een nieuwe versie hebben. */
+async function kijkNaarLade(): Promise<void> {
+  if (kijkt || !bib.geladen) return;
+  kijkt = true;
+  try {
+    const voor = ladeRegels;
+    if (await leesLade()) {
+      const oud = new Map(voor.map((r) => [r.id, beeldSleutel(r)]));
+      bib.regels = voegLadeSamen(ladeRegels, oudeRegels);
+      const nu = new Set(ladeRegels.map((r) => r.id));
+      for (const [id, t] of tegels) {
+        if (nu.has(id)) continue;
+        URL.revokeObjectURL(t.url);
+        tegels.delete(id);
+      }
+      zetUrls();
+      zetOrigineel();
+      // PL12: een oud papier dat achter de lade stond, is weer te zien: ook zijn werkbeeld laden
+      if (bib.regels.some((r) => !r.lade && oudOrigineel[r.id] === undefined)) await laadBibliotheek();
+      else {
+        bib.versie += 1;
+        // PR7: alleen opnieuw laden als een beeld anders is
+        if (ladeRegels.length !== voor.length || ladeRegels.some((r) => oud.get(r.id) !== beeldSleutel(r))) bib.beeldVersie += 1;
+      }
+    }
+    await Promise.all([...gevraagd].map(haalTegel));
+  } finally {
+    kijkt = false;
+  }
+}
+
+/** PL9: volg de lade: bij focus, en elke 2 seconden zolang het venster zichtbaar is. Geeft de functie om te stoppen. */
+export function volgLade(): () => void {
+  const ronde = () => {
+    if (document.visibilityState === "visible") void kijkNaarLade();
+  };
+  const klok = setInterval(ronde, 2000);
+  window.addEventListener("focus", ronde);
+  document.addEventListener("visibilitychange", ronde);
+  return () => {
+    clearInterval(klok);
+    window.removeEventListener("focus", ronde);
+    document.removeEventListener("visibilitychange", ronde);
+  };
+}
+
+/** PL5: de papieren (id's) waarvan een beeld in het scherm de tegel vroeg. */
+const gevraagd = new Set<string>();
+const tegelBezig = new Set<string>();
+
+/** PL5: een staal, kaart of miniatuur komt in beeld: haal de tegel (alleen bij een papier uit de lade). */
+export function vraagTegel(id: string | undefined): void {
+  const r = regelVan(bib.regels, id);
+  if (!r?.lade) return;
+  gevraagd.add(r.id);
+  void haalTegel(r.id);
+}
+
+/** PL5, PL9: de tegel lezen, ongewijzigd. Lukt het niet, dan blijft het vorige beeld en probeert de volgende ronde het weer. */
+async function haalTegel(id: string): Promise<void> {
+  const r = ladeRegels.find((x) => x.id === id);
+  if (!r?.lade || tegelBezig.has(id)) return;
+  const sleutel = `${r.lade.nummer}|${r.lade.tegelVersie}|${r.lade.draai}`;
+  if (tegels.get(id)?.sleutel === sleutel) return;
+  tegelBezig.add(id);
+  try {
+    const bron = await ladeBron();
+    const data = await bron.leesBinair(`${bron.map}/${r.lade.tegel}`);
+    if (!scanformaat(data)) throw new Error("geen beeld");
+    const oud = tegels.get(id);
+    tegels.set(id, { sleutel, url: URL.createObjectURL(new Blob([data as BlobPart], { type: "image/jpeg" })) });
+    zetUrls();
+    delete bib.tegelWeg[id];
+    // pas vrijgeven als het scherm het nieuwe beeld heeft
+    if (oud) setTimeout(() => URL.revokeObjectURL(oud.url), 1000);
+  } catch {
+    if (!tegels.has(id)) bib.tegelWeg[id] = true;
+  } finally {
+    tegelBezig.delete(id);
+  }
+}
+
+/** PR7, PL5: is er van dit papier geen beeld? (Een tegel die nog laadt, telt niet als weg.) */
+export function scanWeg(id: string): boolean {
+  const r = regelVan(bib.regels, id);
+  return r?.lade ? !!bib.tegelWeg[r.id] : !bib.urls[id];
+}
+
+const werkbeeldBezig = new Map<string, Promise<Blob | null>>();
+
+/**
+ * PL4: het beeld voor 3D: `beelden[0]` in de stand van de lade, als werkbeeld (PB5) in `Papierbibliotheek/lade/`. Het kaartje
+ * ernaast (json) zegt waarvan het gemaakt is: een andere draai, datum of grootte van de bron geeft een nieuw werkbeeld.
+ */
+function ladeWerkbeeld(r: PapierRegel): Promise<Blob | null> {
+  const sleutel = `${r.id}|${beeldSleutel(r)}`;
+  const bezig = werkbeeldBezig.get(sleutel);
+  if (bezig) return bezig;
+  const p = maakLadeWerkbeeld(r).finally(() => werkbeeldBezig.delete(sleutel));
+  werkbeeldBezig.set(sleutel, p);
+  return p;
+}
+
+async function maakLadeWerkbeeld(r: PapierRegel): Promise<Blob | null> {
+  const lade = r.lade!;
+  const bron = await ladeBron();
+  const pad = lade.bron ? ladePad(bron.map, lade.bron) : null;
+  if (!pad) return null;
+  const { fs, map } = await opslagVan();
+  const doel = `${map}/${r.werkbeeld}`;
+  const kaartje = doel.replace(/\.jpg$/, ".json");
+  const jpg = (data: Uint8Array) => new Blob([data as BlobPart], { type: "image/jpeg" });
+  try {
+    const s = await bron.staat(pad);
+    const van = JSON.stringify({ bron: lade.bron, draai: lade.draai, gewijzigd: s.gewijzigd, grootte: s.grootte });
+    try {
+      if ((await fs.bestaat(doel)) && (await fs.bestaat(kaartje)) && (await fs.lees(kaartje)) === van) return jpg(await fs.leesBinair(doel));
+    } catch {
+      /* het bewaarde beeld is niet te lezen: opnieuw maken */
+    }
+    const { jpg: data } = await maakWerkbeeld(await bron.leesBinair(pad), lade.draai);
+    try {
+      // eerst het kaartje leeg: breekt het schrijven af, dan telt het halve beeld niet
+      await fs.schrijf(kaartje, "{}");
+      await fs.schrijfBinair(doel, data);
+      await fs.schrijf(kaartje, van);
+    } catch {
+      /* niet te bewaren: het beeld van nu werkt wel */
+    }
+    return jpg(data);
+  } catch {
+    return null;
+  }
+}
+
+/** PL8: papierlade.html aanwijzen in Verkenner. */
+export async function toonLade(): Promise<void> {
+  await toonInVerkenner(`${(await ladeBron()).map}/papierlade.html`);
 }
 
 /** PB5: de grootste textuur van de grafische kaart (eenmaal gevraagd); zonder WebGL 4096. */
@@ -234,14 +467,18 @@ export async function leesScan(bestand: File): Promise<NieuweScan | "formaat"> {
 export const standaardNaam = (s: NieuweScan) => naamUitBestand(s.bestand);
 
 /** PB5, B5: werkbeeld (JPG 0,9, lange zijde ≤ 4096 en ≤ de textuurgrens) en de gemiddelde kleur. */
-async function maakWerkbeeld(data: Uint8Array): Promise<{ jpg: Uint8Array; kleur: string; hoofd: string }> {
+async function maakWerkbeeld(data: Uint8Array, draai: Draai = 0): Promise<{ jpg: Uint8Array; kleur: string; hoofd: string }> {
   const beeld = await createImageBitmap(new Blob([data as BlobPart]));
   const maat = werkbeeldMaat({ breedte: beeld.width, hoogte: beeld.height }, maxTextuur());
   const doek = document.createElement("canvas");
-  doek.width = maat.breedte;
-  doek.height = maat.hoogte;
+  // PL4: in de stand van de lade, met de klok mee
+  const vak = gedraaideMaat(maat, draai);
+  doek.width = vak.breedte;
+  doek.height = vak.hoogte;
   const c = doek.getContext("2d")!;
-  c.drawImage(beeld, 0, 0, maat.breedte, maat.hoogte);
+  c.translate(vak.breedte / 2, vak.hoogte / 2);
+  c.rotate((draai * Math.PI) / 180);
+  c.drawImage(beeld, -maat.breedte / 2, -maat.hoogte / 2, maat.breedte, maat.hoogte);
   // B5: gemiddelde kleur uit een kleine versie
   const klein = document.createElement("canvas");
   klein.width = klein.height = 16;

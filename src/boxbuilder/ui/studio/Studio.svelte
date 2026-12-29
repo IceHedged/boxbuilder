@@ -71,6 +71,7 @@
   import Papierbibliotheek from "../Papierbibliotheek.svelte";
   import { bib, laadBibliotheek } from "../bibliotheekopslag.svelte";
   import { metBibliotheek, voegBibliotheekPapierToe, type PapierRegel } from "../../kern/papierbibliotheek";
+  import { patroonMaat, regelVan } from "../../kern/papierlade";
   import { untrack } from "svelte";
   import { normaliseerDraai, vlakMidden } from "../../kern/bekleding/papieruv";
   import { draaiVan, laagVoor, zetDraai } from "../../kern/bekleding/toewijzing";
@@ -276,7 +277,8 @@
       const kleur = staat.oplichten === id ? OPLICHTEN : soort?.kleur;
       if (!kleur) continue;
       // H26, PR1–PR4, PO1: een bibliotheekpapier: de scan in ware maat, rond het midden van het bekledingsvlak
-      const regel = staat.oplichten !== id && soort?.bibliotheek ? bib.regels.find((r) => r.id === soort.bibliotheek) : undefined;
+      // PL3, PL14: de maat van het beeld (niet van het vel); de draai van het vlak komt boven op de stand uit de lade
+      const regel = staat.oplichten !== id && soort?.bibliotheek ? regelVan(bib.regels, soort.bibliotheek) : undefined;
       let waarde: Zijdekleuren[string][number] = kleur;
       if (regel) {
         const zijvlakken = [...ix].flatMap(([blok, set]) => {
@@ -286,7 +288,7 @@
           delete plat.vorm;
           return vlakkenVan(plat).filter((f) => set.has(f.index));
         });
-        waarde = { kleur, papier: { bibliotheek: regel.id, breedte: regel.breedte, hoogte: regel.hoogte, draai: draaiVan(staat.ontwerp, id), midden: vlakMidden(zijvlakken) } };
+        waarde = { kleur, papier: { bibliotheek: regel.id, ...patroonMaat(regel), draai: draaiVan(staat.ontwerp, id), midden: vlakMidden(zijvlakken) } };
       }
       for (const [blok, set] of ix) {
         uit[blok] ??= {};
