@@ -89,6 +89,10 @@ export interface Vorm {
   gespiegeld?(o: Ontwerp): boolean;
   /** H5, TO1: deze samenvoeging is één stap voor alle rompen: zonder "× n". */
   eenKeer?: readonly string[];
+  /** H6, TO1, RP5 (V588): de rompen gaan per laag het geheel in, elk als een losse, al afgewerkte bak. */
+  bakkenPerLaag?: true;
+  /** H6, V588: het voorvoegsel van de scharnieren die in een romp zitten (zij blijven dicht als het geheel open staat). */
+  scharnierenInRomp?(r: MetPlan): readonly string[];
   /** H8: de open stand in "Klaar" en op het voorblad, uit de stand van altijd (`standBij(r, 1)`). */
   openStand?(r: Pick<TemplateResultaat, "lades">, stand: Stand): Stand;
 }

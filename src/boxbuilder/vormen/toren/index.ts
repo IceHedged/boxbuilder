@@ -54,6 +54,8 @@ export const TOREN_VORM: Vorm = {
   eenKeer: ["bakkenVerlijmen"],
   // S5a, V618: de lengte van het band voor één lus
   lusBand: true,
+  bakkenPerLaag: true,
+  scharnierenInRomp: (r) => (r.modulair?.toren?.bakken ?? []).map((x) => x.idVoor),
   // TO1: de delen van de toren zelf (WL, DD, V …) en de gewone bakken heten zoals in de Bakkentoren (H17)
   deelNamenVan: "bakkentoren",
   letters: [[/^(.+)T(\d+)$/, "box.romp.laag"]],

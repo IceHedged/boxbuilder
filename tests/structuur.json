@@ -9,8 +9,7 @@
    "ui/studio/Modulairpaneel.svelte": 2
   },
   "toren": {
-   "kern/instructie/recept.ts": 1,
-   "kern/instructie/samenvoegen.ts": 3,
+   "kern/instructie/samenvoegen.ts": 1,
    "kern/maatlijnen.ts": 1,
    "kern/modulair/basis.ts": 5,
    "kern/modulair/bouw.ts": 1,

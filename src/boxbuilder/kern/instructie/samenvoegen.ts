@@ -191,12 +191,12 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
   const gastNaam = dekselOpToren ? "lid.toren" : lidVan(c, s.delen[0]!);
   // H27.31, TO1, RP5 (0.9.6, stap E; V588): een toren met inhoud: alle bakken van de samenvoeging (de lege en die met
   // inhoud) gaan per laag de helften in, zoals in de Bakkentoren. Een bak met inhoud is dan al af (zijn losse doos).
-  if (c.r.modulair?.toren && (c.r.lagen?.length ?? 0) > 0 && c.onderdelen.find((x) => x.id === nieuw)?.soort === "bak") {
+  if (vormVan(c.r).bakkenPerLaag && (c.r.lagen?.length ?? 0) > 0 && c.onderdelen.find((x) => x.id === nieuw)?.soort === "bak") {
     const bakken = s.delen.map((d) => c.onderdelen.find((x) => x.id === d)).filter((x) => x?.soort === "bak");
     if (bakken.length) {
       // (V588: wat al in een bak zit, de legplank en de lade, gaat met haar mee)
       // (ook de schotten van een indeling per bak, die al in hun bak staan)
-      const mee = new Set([...(c.r.modulair.rompDelen ?? []).flatMap((d) => d.onderdelen), ...c.onderdelen.filter((x) => x.soort === "schotten").map((x) => x.id)]);
+      const mee = new Set([...(c.r.modulair?.rompDelen ?? []).flatMap((d) => d.onderdelen), ...c.onderdelen.filter((x) => x.soort === "schotten").map((x) => x.id)]);
       return lagenVerlijmen(c, uit, new Set([...bakken, ...c.onderdelen.filter((x) => mee.has(x.id))].flatMap((x) => x!.blokken)), zicht);
     }
   }
@@ -1185,7 +1185,7 @@ function vakVoor(actie: Blok3D[], r: Vec3): Vec3[] {
  */
 function lagenVerlijmen(c: ReceptContext, uit: Beelden, actieIds: Set<string>, zicht: Set<string>): Beeld[] {
   // H27.31, TO1 (0.9.6, stap E; V588): alleen de helften staan open; een klep of een deurtje ín een bak blijft dicht
-  const inBak = Object.fromEntries((c.r.modulair?.toren?.bakken ?? []).flatMap((x) => (c.r.scharnieren ?? []).filter((q) => q.id.startsWith(x.idVoor)).map((q) => [q.id, 0])));
+  const inBak = Object.fromEntries((vormVan(c.r).scharnierenInRomp?.(c.r) ?? []).flatMap((voor) => (c.r.scharnieren ?? []).filter((q) => q.id.startsWith(voor)).map((q) => [q.id, 0])));
   const open = standVan(c.r, { open: 1, lades: {}, deksel: 0, scharnieren: { ...tafelHoeken(c.r, c.alle), ...inBak } }, c.alle).filter((b) => zicht.has(b.id));
   const lagen = [...(c.r.lagen ?? [])].sort((a, b) => a.y0 - b.y0);
   const geplaatst = new Set<string>();

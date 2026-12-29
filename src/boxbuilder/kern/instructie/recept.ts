@@ -214,4 +214,4 @@ export function kantelTeken(h: { min: readonly number[]; max: readonly number[] 
  * losse romp daarvan (RP5: `losUit`)? Herstel na de blinde lezer in een recept dat ook een gewone doos bouwt, geldt alleen
  * hier: een doos met één romp houdt haar uitvoer (G22).
  */
-export const nieuweVorm096 = (c: Pick<ReceptContext, "o" | "r">): boolean => !!c.o.modulair?.losUit || vormVan(c.r) !== GEEN_VORM || !!c.r.modulair?.toren;
+export const nieuweVorm096 = (c: Pick<ReceptContext, "o" | "r">): boolean => !!c.o.modulair?.losUit || vormVan(c.r) !== GEEN_VORM;
