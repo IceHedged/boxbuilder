@@ -35,9 +35,9 @@ Vóór: 11990 bestanden, 2321 MB. Na: 820 bestanden, 34 MB. Weg: 11170 bestanden
 | `docs/ui-mockup-boxbuilder` | 37 | 5.3 | 1 | 0.0 |
 | `docs/ui-mockup-modulair` | 5 | 0.2 | 2 | 0.0 |
 
-## Verwijderde branches
+## Branches die weg kunnen (niet verwijderd)
 
-Elke branch zat helemaal in `main` (`git merge-base --is-ancestor`). Terughalen: `git push origin <commit>:refs/heads/<naam>`.
+Elke branch zit helemaal in `main` (`git merge-base --is-ancestor`). De cloudsessie mocht geen branch verwijderen; zij staan er dus nog. Weghalen kan op https://github.com/IceHedged/boxbuilder/branches. Daarna terughalen kan met `git push origin <commit>:refs/heads/<naam>`.
 
 | Branch | Commit |
 | --- | --- |
@@ -68,4 +68,4 @@ Elke branch zat helemaal in `main` (`git merge-base --is-ancestor`). Terughalen:
 | `plan-0.8.7` | `811b2a08ba3af813f1b0552421e532fa504244fa` |
 | `plan-0.8.8` | `8ff24fe860e131ee7564eb4ee94ae2241ef014fd` |
 
-Gebleven: `claude/gracious-archimedes-954ywn`, `plan-0.9` en `plan-0.9.7` (eigen commits), en `claude/gifted-davinci-ahermm` (de werkbranch van deze cloudsessie; hij zit wel in `main`).
+Blijven in elk geval staan: `claude/gracious-archimedes-954ywn`, `plan-0.9` en `plan-0.9.7` (eigen commits), en `claude/gifted-davinci-ahermm` (de werkbranch van deze cloudsessie; hij zit wel in `main`).
