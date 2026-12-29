@@ -2,9 +2,9 @@
 // (H2) en bedienen (H3). De regels zelf staan in regels.ts. Geen DOM.
 import type { VormRegels } from "../../kern/contract/vorm";
 import { ZWENKDOOS } from ".";
-import { zwenkPlafond } from "./beeld";
+import { zwenkInBeeld, zwenkPlafond } from "./beeld";
 import { ZWENK, ZWENK_SPLITPEN } from "../../kern/modulair/boom";
-import { bouwZwenk, metZwenk, splitpenPast, zwenkBouwplan, zwenkFouten, zwenkfoutSleutel, type ZwenkWijziging } from "./regels";
+import { bouwZwenk, metZwenk, splitpenBlokken, splitpenPast, zwenkBouwplan, zwenkFouten, zwenkfoutSleutel, type ZwenkWijziging } from "./regels";
 
 /** ZN1, ZN3: het gereedschap van de basis zwenk (`pasToe`). */
 export type ZwenkGereedschap = { soort: "zwenk" } & ZwenkWijziging;
@@ -37,6 +37,8 @@ export const ZWENK_REGELS: VormRegels = {
   // ZN1 (0.9.6): als de bakken gebouwd zijn (anders staat er een gewone doos)
   bouwplan: (r) => (r.modulair?.zwenk?.bakken.length ? zwenkBouwplan(r) : undefined),
   plafond: zwenkPlafond,
+  koppen: splitpenBlokken,
+  inBeeld: zwenkInBeeld,
   // RP6, ZN1 (0.9.6, V521): naar de zwenkniveaus: de ruimte van de doos blijft de doos (de eerste romp), de bakken zijn
   // leeg; Li, Wi en Hi blijven, alleen de hoogte van de bakken en de splitpen krijgen hun standaard (`basisMaat`).
   // Ontbreken Li, Wi of Hi (een toren uit een bestand): de invoer van de Lege basisdoos

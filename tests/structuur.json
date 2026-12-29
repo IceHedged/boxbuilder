@@ -1,8 +1,6 @@
 {
  "vormnaam": {
   "zwenk": {
-   "kern/instructie/overig.ts": 1,
-   "kern/instructie/recept.ts": 1,
    "kern/modulair/basis.ts": 2,
    "kern/modulair/gereedschap.ts": 1,
    "kern/modulair/romp-bediening.ts": 5,
@@ -91,7 +89,7 @@
   "ui/export/ExportScherm.svelte": 841,
   "ui/studio/Eigenschappen.svelte": 689,
   "ui/studio/Modulairpaneel.svelte": 767,
-  "ui/studio/Studio.svelte": 2833,
+  "ui/studio/Studio.svelte": 2832,
   "ui/studio/Uitsnedeeditor.svelte": 694,
   "vormen/zwenk/regels.ts": 762
  },

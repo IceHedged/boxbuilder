@@ -18,7 +18,7 @@ import { bakPassen, dekPlaatsen, peilLijnen, richelsPlaatsen, steunenPlaatsen, s
 import { GROEP_KNOP } from "../modulair/modules";
 import { DIKTEN } from "../modulair/boom";
 import { MIDDEN_LADE } from "../modulair/ladetoren";
-import { zwenkSamen } from "./zwenk";
+import { VORM_HANDLEIDINGEN } from "../contract/vormen-handleiding";
 import { doosDicht, inHelften, inLagen, vanLaag } from "../modulair/romp-los";
 
 /**
@@ -161,8 +161,8 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     }
     return scharnierBeelden(c, dicht, s.scharnieren, uit);
   }
-  // H27.31, ZN3, V603 (0.9.6, stap E): de armen en de bakken van de zwenkniveaus, met splitpennen
-  if (s.verbinding === "splitpen") return zwenkSamen(c, s, uit, dicht);
+  const eigen = VORM_HANDLEIDINGEN.find((x) => x.samen?.[s.verbinding])?.samen?.[s.verbinding]; // de verbinding van een vorm (kern/contract)
+  if (eigen) return eigen(c, s, uit, dicht);
   // H27, MR25 (MH2): de eigen beelden van de modulaire doos: steun tegen de wand, bak op de steunen
   if (s.steunen) return steunenPlaatsen(c, s, uit, dicht);
   // H27, DR5 (bouwplan 0.8.6): richels op de mal

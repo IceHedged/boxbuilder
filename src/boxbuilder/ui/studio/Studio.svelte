@@ -97,7 +97,7 @@
   import { heeftFasen, standBij, standMatrices, losDeksel, zetInFasen } from "../../kern/stand";
   import { matPunt } from "../../kern/ruimte";
   import { afInStand } from "../../kern/botsing-baan";
-  import { GROEP_SPLITPEN, splitpenBlokken } from "../../kern/modulair/zwenk";
+  import { GROEP_SPLITPEN, inBeeld, koppenVan } from "../../kern/contract/vormen-regels";
   import { sleepVenster } from "../../kern/modulair/module/venster";
   import { GROEP_ETIKET, sleepEtiket } from "../../kern/modulair/sier";
   import { kaartNaam } from "../../kern/templates";
@@ -109,7 +109,6 @@
   import { tick } from "svelte";
   import { isWeigering, pasToe, pasToeMeldingen, type Gereedschap as CelGereedschap, type Weigering } from "../../kern/modulair/gereedschap";
   import { losseBakken } from "../../drie-d/lussen";
-  import { zwenkInBeeld } from "../../kern/modulair/zwenk-beeld";
   import { celMaten, geest as geestVan, moduleGeest, ouderCel, sleepNiveau, uitElkaar, uitElkaarBanden, uitElkaarScharnieren, uitElkaarWeg, zetVakindeling } from "../../kern/modulair/plaats";
   import { GROEP_AANSLAG, GROEP_DEK, GROEP_KNOP, GROEP_LADE, GROEP_LIPJE, GROEP_LOSSE_BAK, GROEP_LUS, GROEP_STEUN } from "../../kern/modulair/modules";
   import { STANDAARD_MODULAIR } from "../../kern/modulair/boom";
@@ -840,7 +839,7 @@
   /** TO2 (a), V565 (V577): het deksel van de toren (een dekseltje, een valse bodem) is na zijn fase af: uit beeld. */
   const af = $derived(fasen ? afInStand(resultaat, { lades: ladeStand, scharnieren: scharnierStand }) : []);
   /** ZN3 (V557, V577): de koppen van de splitpennen op de armen van de zwenkniveaus. */
-  const splitpenDelen = $derived(vrij ? [] : splitpenBlokken(resultaat));
+  const splitpenDelen = $derived(vrij ? [] : koppenVan(resultaat));
   function sleep3d(b: Blok3D, delta: number, klaar: boolean, fijn: boolean) {
     const seg = b.segment ? resultaat.segmenten[b.segment] : undefined;
     if (!seg || !b.greep || !b.segment) return;
@@ -1534,7 +1533,7 @@
     alles = v;
     halfOpen = false;
     // ZN2, V630 (0.9.7, stap D; V837): onder een open zwenkbak stopt wat omhoog gaat; een lade aan de naad stopt ervoor
-    const bij = zwenkInBeeld(resultaat, standBij(resultaat, v), uitElkaar);
+    const bij = inBeeld(resultaat, standBij(resultaat, v), uitElkaar);
     const s = uitElkaar ? uitElkaarStand(resultaat, bij) : bij;
     if (resultaat.scharnieren?.length) (openStand = s.open), (scharnierStand = s.scharnieren ?? {});
     if (resultaat.lades?.length) ladeStand = s.lades;

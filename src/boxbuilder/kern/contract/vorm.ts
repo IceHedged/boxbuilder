@@ -6,13 +6,16 @@ import type { Sleutel } from "../../../i18n";
 import type { Bouwplan } from "../bouwplan";
 import type { ZwenkMaten } from "../../vormen/zwenk/regels";
 import type { Tekst } from "../handleiding";
+import type { Beeld } from "../instructie/handeling";
+import type { Beelden, ReceptContext } from "../instructie/recept";
 import type { Basis, BasisRegel } from "../modulair/basis";
 import type { BasisWissel } from "../modulair/basis-wissel";
 import type { Modulair } from "../modulair/boom";
 import type { Weigering } from "../modulair/gereedschap";
 import type { RompNaam } from "../modulair/romp-bediening";
+import type { Samenvoeging, Verbinding } from "../onderdelen";
 import type { Ontwerp, Parameter } from "../ontwerp";
-import type { Mat, Vec3 } from "../ruimte";
+import type { Blok3D, Mat, Vec3 } from "../ruimte";
 import type { Stand } from "../stand";
 import type { Hulpmiddel, TemplateResultaat } from "../templates/type";
 
@@ -45,6 +48,8 @@ export interface Vorm {
   gatenUitleg?(r: MetPlan, onderdeel: string): Tekst | undefined;
   /** H5, ZN3: de splitpennen: hun maten, het gat en het aantal (de verbinding "splitpen" en de greep "splitpengat"). */
   splitpen?(r: MetPlan): ZwenkMaten["splitpen"];
+  /** H6, V609: de kartondelen één keer op de tafel: altijd, of boven 45 delen. */
+  eenKeerOpTafel?: "altijd" | "veel";
   /** H8: de open stand in "Klaar" en op het voorblad, uit de stand van altijd (`standBij(r, 1)`). */
   openStand?(r: Pick<TemplateResultaat, "lades">, stand: Stand): Stand;
 }
@@ -77,8 +82,21 @@ export interface VormRegels {
   bouw?(o: Ontwerp, hulp: BouwHulp): TemplateResultaat;
   /** H2: de onderdelen en samenvoegingen; undefined: het bouwplan van de basisdoos en de modules. */
   bouwplan?(r: TemplateResultaat): Bouwplan | undefined;
+  /** H6, V577, V619: de koppen van de splitpennen (geen karton, niet in `blokken`), voor 3D en de beelden. */
+  koppen?(r: Pick<TemplateResultaat, "modulair" | "blokken">): Blok3D[];
+  /** H4, V837: de stand van de schuif Alles in 3D (ook onder Uit elkaar). */
+  inBeeld?(r: TemplateResultaat, s: Stand, uitElkaar: boolean): Stand;
   /** H2, V837: tot hoe hoog een losse bak in de romp met dit voorvoegsel mag stijgen; undefined: vrij. */
   plafond?(r: Pick<TemplateResultaat, "modulair" | "lades" | "blokken">, kist: { min: Vec3; max: Vec3 }, voor: string | undefined): number | undefined;
   /** H2, RP6: wisselen naar deze basis; `rest`: de doos zonder de velden van een vorm, `par`: een waarde van de template. */
   wissel?(o: Ontwerp, rest: Modulair, basis: Basis, par: (waarde: number) => Parameter): BasisWissel;
+}
+
+/** De laag van de handleiding (`vormen/<naam>/handleiding.ts`, register vormen-handleiding.ts). */
+export interface VormHandleiding {
+  vorm: Vorm;
+  /** H6: de beelden van een samenvoeging met deze verbinding. */
+  samen?: Partial<Record<Verbinding, (c: ReceptContext, s: Samenvoeging, uit: Beelden, dicht: Blok3D[]) => Beeld[]>>;
+  /** H6: de beelden van een stap met deze greep. */
+  greep?: Partial<Record<string, (c: ReceptContext) => Beeld[]>>;
 }

@@ -7,6 +7,8 @@
 // doorsnede van arm, wand en splitpen, daar waar de lezer ze nodig heeft. De splitpen is een getekend deel: zijn kop buiten op de arm, zijn benen
 // plat binnen op de wand. Eén handeling per beeld (H25). Geen DOM. Alle maten in mm.
 import { context, stapBlokken } from "../../kern/handleiding";
+import type { VormHandleiding } from "../../kern/contract/vorm";
+import { ZWENKDOOS } from ".";
 import { ZWENK } from "../../kern/modulair/boom";
 import { ARMEN_OP_DOOS, GROEP_ARM, GROEP_SPLITPEN, splitpenBlokken, SPLITPEN_CODE, SPLITPEN_KOP_RAND, zwenkMaten, zwenkStand, type ZwenkArm } from "../../kern/modulair/zwenk";
 import { kantelen, type Samenvoeging } from "../../kern/onderdelen";
@@ -352,3 +354,12 @@ export function zwenkSamen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dich
   }
   return uit.lijst;
 }
+
+/** Wat de gedeelde code van de recepten van de zwenkdoos vraagt (kern/contract/vorm.ts). */
+export const ZWENK_HANDLEIDING: VormHandleiding = {
+  vorm: ZWENKDOOS,
+  // H27.31, ZN3, V603 (0.9.6, stap E): de armen en de bakken van de zwenkniveaus, met splitpennen
+  samen: { splitpen: zwenkSamen },
+  // H27.31, ZN3, V604 (0.9.6, stap E): de gaten van de splitpennen
+  greep: { splitpengat: splitpenGaten },
+};

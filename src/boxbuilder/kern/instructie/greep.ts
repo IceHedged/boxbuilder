@@ -7,7 +7,7 @@ import { LINT, LUSJE_LINT, TREKKER } from "../bouwstenen/lint";
 import { matPunt, matRichting, transformeer, vormVan, type Blok3D, type Vec3 } from "../ruimte";
 import type { Beeld } from "./handeling";
 import { contactVlakken, maal, middenVan, plus, verplaats } from "./geometrie";
-import { splitpenGaten } from "./zwenk";
+import { VORM_HANDLEIDINGEN } from "../contract/vormen-handleiding";
 import { Beelden, delenVan, g, herzien, zijvlakMet, zin, type ReceptContext } from "./recept";
 import { strookBeelden, vullingBeelden } from "./sier";
 
@@ -38,8 +38,9 @@ function zonderSteun(c: ReceptContext, rest: Blok3D[]): Blok3D[] {
 
 /** GP2, GP4: de stap "lipje" of "knop" van een dekseltje, klep of lade. */
 export function greepStap(c: ReceptContext): Beeld[] {
-  // H27.31, ZN3, V604 (0.9.6, stap E): de gaten van de splitpennen
-  if (c.stap.greep === "splitpengat") return splitpenGaten(c);
+  // de greep van een vorm (kern/contract)
+  const vanVorm = VORM_HANDLEIDINGEN.find((x) => x.greep?.[c.stap.greep ?? ""])?.greep?.[c.stap.greep!];
+  if (vanVorm) return vanVorm(c);
   const uit = new Beelden(c, c.stap.onderdeel ?? c.stap.id);
   const ctx = { ...context(c.r), onderdelen: c.onderdelen, samenvoegingen: c.samenvoegingen, blokken: c.alle };
   const blokken = stapBlokken(c.r, c.stap, ctx);

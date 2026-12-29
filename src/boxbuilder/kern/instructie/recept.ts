@@ -1,5 +1,6 @@
 // H25.6 (plan 0.8, N42): wat elk recept nodig heeft. Een recept maakt van één stap de beelden (data): de zin en het
 // beeld komen uit dezelfde handeling (TS2). Geen DOM.
+import { GEEN_VORM, vormVan } from "../contract/vormen";
 import type { PapierPerVlak } from "../bekleding/papier";
 import type { Bekledingsvlak } from "../bekleding/vlakken";
 import type { HStap } from "../handleiding";
@@ -213,4 +214,4 @@ export function kantelTeken(h: { min: readonly number[]; max: readonly number[] 
  * losse romp daarvan (RP5: `losUit`)? Herstel na de blinde lezer in een recept dat ook een gewone doos bouwt, geldt alleen
  * hier: een doos met één romp houdt haar uitvoer (G22).
  */
-export const nieuweVorm096 = (c: Pick<ReceptContext, "o" | "r">): boolean => !!c.o.modulair?.losUit || !!c.r.modulair?.zwenk || !!c.r.modulair?.ladetoren || !!c.r.modulair?.toren;
+export const nieuweVorm096 = (c: Pick<ReceptContext, "o" | "r">): boolean => !!c.o.modulair?.losUit || vormVan(c.r) !== GEEN_VORM || !!c.r.modulair?.ladetoren || !!c.r.modulair?.toren;

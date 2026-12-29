@@ -22,7 +22,7 @@ import { GROEP_LUS } from "../modulair/modules";
 import { doosDicht, inHelften, inLagen } from "../modulair/romp-los";
 import { vormVan } from "../contract/vormen";
 import { ladetorenStand } from "../modulair/ladetoren";
-import { splitpenBlokken } from "../modulair/zwenk";
+import { koppenVan } from "../contract/vormen-regels";
 
 /** S4: het lijmvlak van het lipje op de plaat met de pen (≥ 25). */
 const LIJMVLAK = 25;
@@ -71,7 +71,7 @@ function opLinnen(eind: Blok3D, plaat: Blok3D, d: 0 | 1 | 2, rest: Blok3D[]): Bl
  * en de langere code paste niet meer op het schot van 4,5 × 2,5 mm op papier (3 × BC39).
  */
 export function eenKeerOpTafel(c: Pick<ReceptContext, "r" | "o">): boolean {
-  if (c.r.modulair?.zwenk) return true;
+  if (vormVan(c.r).eenKeerOpTafel === "altijd") return true;
   return c.r.karton.reduce((n, d) => n + d.aantal, 0) > 45 && !!(c.r.modulair?.ladetoren || c.o.modulair?.losVan || (c.r.modulair?.ladeplanken?.length ?? 0) >= 4 || c.r.karton.some((d) => oudeSchotcode(d.code) !== d.code));
 }
 
@@ -192,7 +192,7 @@ export function openStand(r: TemplateResultaat): Stand {
 export function klaar(c: ReceptContext): Beeld[] {
   const uit = new Beelden(c, "klaar");
   // ZN3, V603, V619 (0.9.6): de koppen van de splitpennen horen bij het resultaat (een doos zonder zwenkbakken heeft ze niet)
-  const w = [...werkstukBlokken(c.r), ...splitpenBlokken(c.r)];
+  const w = [...werkstukBlokken(c.r), ...koppenVan(c.r)];
   const ook = c.alle.filter((b) => isStrook(b) && c.voor.blokken.has(b.id));
   // WS4a (plan 0.8.1, P8): een bak zonder deksel, scharnier of lade kan niet dicht: "Klaar: de bak."
   const kanOpen = (c.r.scharnieren?.length ?? 0) > 0 || (c.r.lades?.length ?? 0) > 0 || w.some((b) => b.groep === "deksel");
