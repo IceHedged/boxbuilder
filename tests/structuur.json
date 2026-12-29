@@ -16,7 +16,6 @@
    "kern/maatlijnen.ts": 1,
    "kern/modulair/bouw.ts": 1,
    "kern/modulair/gereedschap.ts": 5,
-   "kern/modulair/ladetoren.ts": 7,
    "kern/modulair/romp-bediening.ts": 5,
    "kern/modulair/romp-plaats.ts": 2,
    "kern/modulair/voorbeeld-rompen.ts": 1,
@@ -72,7 +71,6 @@
   "kern/modulair/bouw.ts": 937,
   "kern/modulair/cellen.ts": 1645,
   "kern/modulair/gereedschap.ts": 1726,
-  "kern/modulair/ladetoren.ts": 662,
   "kern/modulair/module/gedeeld.ts": 677,
   "kern/modulair/module/klep.ts": 627,
   "kern/modulair/modules.ts": 719,
@@ -89,6 +87,7 @@
   "ui/studio/Modulairpaneel.svelte": 763,
   "ui/studio/Studio.svelte": 2832,
   "ui/studio/Uitsnedeeditor.svelte": 694,
+  "vormen/ladetoren/regels.ts": 662,
   "vormen/zwenk/regels.ts": 762
  },
  "kringen": [

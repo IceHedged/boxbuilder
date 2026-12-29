@@ -2,11 +2,12 @@
 import { BASIS } from "../modulair/basis";
 import { STANDAARD_MODULAIR } from "../modulair/boom";
 import type { Ontwerp } from "../ontwerp";
+import { LADETOREN_VORM } from "../../vormen/ladetoren";
 import { ZWENKDOOS } from "../../vormen/zwenk";
 import type { MetPlan, Vorm } from "./vorm";
 
 /** De vormen, in de volgorde van de kaarten. */
-export const VORMEN: readonly Vorm[] = [ZWENKDOOS];
+export const VORMEN: readonly Vorm[] = [LADETOREN_VORM, ZWENKDOOS];
 
 /** Een doos zonder vorm: geen enkele aansluiting. */
 export const GEEN_VORM: Vorm = {};
