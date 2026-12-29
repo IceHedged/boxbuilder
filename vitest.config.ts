@@ -12,7 +12,8 @@ export default defineConfig({
     include: ["tests/**/*.test.ts"],
     // Plan 0.7, W1: npm test blijft snel; de zware tests (PDF's opbouwen via jsdom, > 1 s) draaien met
     // `npm run test:zwaar` (ook in CI).
-    exclude: process.env.ZWAAR ? [] : ["tests/**/*.zwaar.test.ts"],
+    // Onderhoud 0.9.9: de meetlat (tests/gouden/*.gouden.test.ts) draait alleen via scripts/meetlat.ts (GOUDEN).
+    exclude: [...(process.env.ZWAAR ? [] : ["tests/**/*.zwaar.test.ts"]), ...(process.env.GOUDEN ? [] : ["tests/**/*.gouden.test.ts"])],
     environment: "node",
     // Bouwplan 0.8.8, SD16: `npm test` zonder isolatie per bestand (de modules worden één keer per werker geladen).
     // Bewijs: in vier runs dezelfde 5120 tests met dezelfde uitkomst als met isolatie (statusbestand 0.8.8, stap D).
