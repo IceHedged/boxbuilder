@@ -21,8 +21,7 @@ import { vlakkenVan } from "../zicht";
 import { GROEP_LUS } from "../modulair/modules";
 import { doosDicht, inHelften, inLagen } from "../modulair/romp-los";
 import { vormVan } from "../contract/vormen";
-import { ladetorenStand } from "../modulair/ladetoren";
-import { koppenVan } from "../contract/vormen-regels";
+import { koppenVan, regelsVan } from "../contract/vormen-regels";
 
 /** S4: het lijmvlak van het lipje op de plaat met de pen (≥ 25). */
 const LIJMVLAK = 25;
@@ -72,7 +71,7 @@ function opLinnen(eind: Blok3D, plaat: Blok3D, d: 0 | 1 | 2, rest: Blok3D[]): Bl
  */
 export function eenKeerOpTafel(c: Pick<ReceptContext, "r" | "o">): boolean {
   if (vormVan(c.r).eenKeerOpTafel === "altijd") return true;
-  return c.r.karton.reduce((n, d) => n + d.aantal, 0) > 45 && !!(c.r.modulair?.ladetoren || c.o.modulair?.losVan || (c.r.modulair?.ladeplanken?.length ?? 0) >= 4 || c.r.karton.some((d) => oudeSchotcode(d.code) !== d.code));
+  return c.r.karton.reduce((n, d) => n + d.aantal, 0) > 45 && !!(vormVan(c.r).eenKeerOpTafel || c.o.modulair?.losVan || (c.r.modulair?.ladeplanken?.length ?? 0) >= 4 || c.r.karton.some((d) => oudeSchotcode(d.code) !== d.code));
 }
 
 /** LY8: de kartondelen plat op de tafel, in de kartonkleur, met hun codes (zoals het snijoverzicht). */
@@ -293,8 +292,8 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
   // H27.31, LO1, V600 (0.9.6, stap E): de sluiting over de naad van de ladetoren: de lus op de voorwand van de linker romp
   // en het lipje op die van de rechter. De rompen zitten al aan het middendeel (HM3): in de beelden a–d staan zij open,
   // met de lege rompen naar de lezer; de proef (e) toont de ladetoren dicht
-  const naad = !!c.r.modulair?.ladetoren;
-  const heelOpen = () => standVan(c.r, { ...ladetorenStand(c.r, "open"), deksel: 0 }, c.alle).filter((b) => (c.voor.blokken.has(b.id) || ids.has(b.id)) && (b.materiaal === "karton" || ids.has(b.id) || b.volgt));
+  const naad = !!vormVan(c.r).sluitingOverNaad;
+  const heelOpen = () => standVan(c.r, { ...regelsVan(c.r).rompenOpen!(c.r), deksel: 0 }, c.alle).filter((b) => (c.voor.blokken.has(b.id) || ids.has(b.id)) && (b.materiaal === "karton" || ids.has(b.id) || b.volgt));
   const lusDeel = s.bron === "lus" && !blokken.some((b) => b.id === s.lusOp) ? c.onderdelen.find((d) => d.blokken.includes(s.lusOp)) : undefined;
   let lusBlokken = blokken;
   if (lusDeel) {

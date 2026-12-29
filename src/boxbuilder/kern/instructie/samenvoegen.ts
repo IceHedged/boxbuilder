@@ -2,7 +2,7 @@
 // De richting komt uit het contactvlak en een vrije baan (HM1, HM2), nooit uit middelpunten. Een kast met scharnieren
 // ligt plat open (HM4). Met lijm drie beelden: lijm, erboven met richtlijnen en aanslagmaten, op zijn plaats (HM7).
 // Een lade schuift vóór haar eigen vak in (HM4, HM6). Geen DOM.
-import { GROEP_LUS } from "../modulair/modules";
+import { GROEP_LUS, GROEP_KNOP } from "../modulair/modules";
 import { frontplaatPassen } from "./frontplaat";
 import { lidSleutel, opTafel, platteKast } from "../onderdelen";
 import { draaiMat, EENHEID, hoekenVan, matRichting, omhulling, transformeer, type Blok3D, type Mat, type Vec3 } from "../ruimte";
@@ -15,9 +15,9 @@ import { Beelden, delenVan, g, herzien, naamOpTekening, nieuweVorm096, opsomming
 import { bekleden } from "./bekleden";
 import { scharnierBeelden } from "./scharnier";
 import { bakPassen, dekPlaatsen, peilLijnen, richelsPlaatsen, steunenPlaatsen, stukVanStrook } from "./modulair";
-import { GROEP_KNOP } from "../modulair/modules";
 import { DIKTEN } from "../modulair/boom";
 import { MIDDEN_LADE } from "../modulair/ladetoren";
+import { vormVan } from "../contract/vormen";
 import { VORM_HANDLEIDINGEN } from "../contract/vormen-handleiding";
 import { doosDicht, inHelften, inLagen, vanLaag } from "../modulair/romp-los";
 
@@ -1061,7 +1061,7 @@ function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[
       // (de uitleg van een stap staat niet op de pagina)
       // LO1, GP4, V628 (0.9.6; antwoord 3a bij STOP 2, O-096-47): ook de lade onderin het middendeel met een knop: haar front
       // ligt 9,5 achter de voorrand van het middendeel (V582), zodat de knop achter de dichte rompen blijft
-      const terug = inMidden ? c.r.modulair?.ladetoren?.ladeTerug : (c.r.modulair?.lades ?? []).find((x) => x.exemplaren.some((e) => lades.some((l) => l.id === e.pad)))?.maten.terug;
+      const terug = inMidden ? vormVan(c.r).ladeTerug?.(c.r) : (c.r.modulair?.lades ?? []).find((x) => x.exemplaren.some((e) => lades.some((l) => l.id === e.pad)))?.maten.terug;
       // (V770: drie of vier lades in één beeld, O5 en D2: de zin zegt "ze", niet "de lade")
       const samen = oudeKaart && gr.nrs.length > 1;
       const [sleutel, waarden] = metNiveau(terug ? "beeld.schuifTerug" : samen ? "beeld.schuifAlle" : "beeld.schuif", nr, gr.blokken);

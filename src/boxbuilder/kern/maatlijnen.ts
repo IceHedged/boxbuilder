@@ -8,6 +8,7 @@
 //   dat hij gelijk is aan de waarde;
 // - een kleine maat zonder eigen rand in 3D (speling, uitsteek, afstand, inhoud …): een lijn met de lengte van de waarde
 //   op de plaats waar hij hoort (SP6: zo eenvoudig mogelijk; genoteerd in de status).
+import { vormVan } from "./contract/vormen";
 import { isTorenBasis } from "./modulair/basis";
 import type { Ontwerp } from "./ontwerp";
 import type { Blok3D, Vec3 } from "./ruimte";
@@ -94,7 +95,7 @@ class Bouw {
     return this.o.template === "modulair" && (isTorenBasis(this.o.modulair) || !!this.r.modulair?.toren);
   }
   get isLadetoren(): boolean {
-    return !!this.r.modulair?.ladetoren;
+    return !!vormVan(this.r).gedraaid;
   }
 
   /** H17, TO1: bak i van een Bakkentoren, of de bak in laag i van een modulaire toren (zijn eigen wanden, zonder inhoud). */

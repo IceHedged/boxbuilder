@@ -8,6 +8,7 @@
 // (ZN1–ZN3), zet de bakken op de rand van de doos, bouwt de armen en de beweging (ZN4, RP3: de eerste arm is een
 // scharnier, de bak is zijn kind met `recht`, de andere armen zijn kinderen van de bak met `recht`; fase 1 de bakken,
 // fase 2 wat in de doos en in de bakken zit) en telt de stuklijst op (RP5). Zuivere functies, geen DOM.
+import { GROEP_ARM } from ".";
 import { rondKarton } from "../../kern/afronden";
 import type { Bouwplan, OnderdeelDef } from "../../kern/bouwplan";
 import { bouwBak, type Bak } from "../../kern/bouwstenen/bak";
@@ -31,8 +32,7 @@ export const ARM_CODE = "ZA";
 export const SPLITPEN_CODE = "splitpen";
 /** ZN3 (V577): de kop van een splitpen is 4 breder dan de splitpen. */
 export const SPLITPEN_KOP_RAND = 4;
-/** ZN2: de groep van de blokken van een arm (3D tekent een arm in zijn echte, schuine vorm: `Blok3D.vorm`). */
-export const GROEP_ARM = "arm";
+export { GROEP_ARM };
 /** ZN3 (stap D, V577): de groep van de koppen van de splitpennen in 3D. */
 export const GROEP_SPLITPEN = "splitpen";
 /** ZN2, V602 (stap E): het bekledingsvlak van de armen (één vel per arm). */

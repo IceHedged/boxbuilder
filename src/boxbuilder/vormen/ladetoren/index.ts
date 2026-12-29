@@ -23,6 +23,11 @@ export const LADETOREN_VORM: Vorm = {
   sluitingOverNaad: true,
   lusBand: true,
   stukVoorStuk: true,
+  korteStrook: true,
+  ladeTerug: (r) => r.modulair?.ladetoren?.ladeTerug,
+  gedraaid: true,
+  // V599, V613: meer dan 45 kartondelen in een ladetoren: elk deel één keer op de tafel
+  eenKeerOpTafel: "veel",
   // (de rechter romp heeft in elke basis haar naam: `rompNaam`, romp-bediening.ts)
   rompNaam: () => ({ sleutel: "box.romp.links" }),
   // V552, V554: twee gelijke rompen zijn één soort (× 2)

@@ -6,6 +6,9 @@ import { LADETOREN_VORM } from "../../vormen/ladetoren";
 import { ZWENKDOOS } from "../../vormen/zwenk";
 import type { MetPlan, Vorm } from "./vorm";
 
+/** ZN2: de groep van de blokken van een arm (3D tekent haar schuin; het papier gaat er rondom). */
+export { GROEP_ARM } from "../../vormen/zwenk";
+
 /** De vormen, in de volgorde van de kaarten. */
 export const VORMEN: readonly Vorm[] = [LADETOREN_VORM, ZWENKDOOS];
 

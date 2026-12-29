@@ -4,13 +4,6 @@
    "kern/modulair/basis.ts": 2
   },
   "ladetoren": {
-   "kern/instructie/bekleden/index.ts": 1,
-   "kern/instructie/overig.ts": 2,
-   "kern/instructie/recept.ts": 1,
-   "kern/instructie/samenvoegen.ts": 1,
-   "kern/instructie/scharnier.ts": 3,
-   "kern/instructie/stappen.ts": 1,
-   "kern/maatlijnen.ts": 1,
    "kern/modulair/romp-bediening.ts": 4,
    "kern/modulair/romp-plaats.ts": 2,
    "kern/templates/index.ts": 2,
@@ -53,7 +46,7 @@
   "kern/instructie/handeling.ts": 696,
   "kern/instructie/modulair.ts": 676,
   "kern/instructie/opening.ts": 984,
-  "kern/instructie/overig.ts": 877,
+  "kern/instructie/overig.ts": 876,
   "kern/instructie/raster.ts": 1067,
   "kern/instructie/samenvoegen.ts": 1348,
   "kern/instructie/stappen.ts": 1243,

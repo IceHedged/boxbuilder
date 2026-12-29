@@ -69,6 +69,12 @@ export interface Vorm {
   lusBand?: true;
   /** H5, LO1 (V597): de delen worden stuk voor stuk bekleed: het papier gaat mee rechtop en het linnen ligt eronder. */
   stukVoorStuk?: true;
+  /** H6, LO1: de strook linnen van een scharnier is kort: hij ligt ook over de speling, en elk beeld kiest zijn camera. */
+  korteStrook?: true;
+  /** H6, LO1 (V623): zo ver ligt het front van de lade buiten de rompen terug. */
+  ladeTerug?(r: MetPlan): number | undefined;
+  /** H6, LO1: de romp staat dicht een kwartslag gedraaid: Li loopt langs z (de maatlijnen in 3D). */
+  gedraaid?: true;
   /** H8: de open stand in "Klaar" en op het voorblad, uit de stand van altijd (`standBij(r, 1)`). */
   openStand?(r: Pick<TemplateResultaat, "lades">, stand: Stand): Stand;
 }
@@ -105,6 +111,8 @@ export interface VormRegels {
   bouw?(o: Ontwerp, hulp: BouwHulp): TemplateResultaat;
   /** H2: de onderdelen en samenvoegingen; undefined: het bouwplan van de basisdoos en de modules. */
   bouwplan?(r: TemplateResultaat): Bouwplan | undefined;
+  /** H6, LO2: de stand met de rompen open en de lades dicht. */
+  rompenOpen?(r: TemplateResultaat): Stand;
   /** H6, V577, V619: de koppen van de splitpennen (geen karton, niet in `blokken`), voor 3D en de beelden. */
   koppen?(r: Pick<TemplateResultaat, "modulair" | "blokken">): Blok3D[];
   /** H4, V837: de stand van de schuif Alles in 3D (ook onder Uit elkaar). */
@@ -120,6 +128,8 @@ export interface VormHandleiding {
   vorm: Vorm;
   /** H6: de beelden van een samenvoeging met deze verbinding. */
   samen?: Partial<Record<Verbinding, (c: ReceptContext, s: Samenvoeging, uit: Beelden, dicht: Blok3D[]) => Beeld[]>>;
+  /** H6, N52 a (V786): de beelden van een bekleedstap, aangevuld door de vorm (de rompen dicht tijdens het bekleden). */
+  bekleed?(c: Pick<ReceptContext, "r" | "alle" | "stap">, beelden: Beeld[]): Beeld[];
   /** H6: de beelden van een stap met deze greep. */
   greep?: Partial<Record<string, (c: ReceptContext) => Beeld[]>>;
 }

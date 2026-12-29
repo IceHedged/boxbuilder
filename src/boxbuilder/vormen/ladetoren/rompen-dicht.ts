@@ -2,11 +2,11 @@
 // zijkant NC van het middendeel. Hij staat al zo ver open als zijn scharnier toelaat (90°, V551) en zit in de weg van het werk:
 // N52 a zegt "dan dicht". Een beeld vóór het vel klapt de rompen dicht (over de open voorkant van het middendeel, dat op zijn
 // rug ligt), een beeld erna klapt ze weer open. Geen DOM.
-import { ROMP_SCHARNIER } from "../modulair/ladetoren";
-import { draaiMat, omhulling, transformeer, type Blok3D, type Vec3 } from "../ruimte";
-import { letterVan, nieuwBeeld, type Beeld } from "./handeling";
-import { maal, middenVan, plus } from "./geometrie";
-import { delenVan, zin, type ReceptContext } from "./recept";
+import { ROMP_SCHARNIER } from "../../kern/modulair/ladetoren";
+import { draaiMat, omhulling, transformeer, type Blok3D, type Vec3 } from "../../kern/ruimte";
+import { letterVan, nieuwBeeld, type Beeld } from "../../kern/instructie/handeling";
+import { maal, middenVan, plus } from "../../kern/instructie/geometrie";
+import { delenVan, zin, type ReceptContext } from "../../kern/instructie/recept";
 
 export function rompenDicht(c: Pick<ReceptContext, "r" | "alle" | "stap">, beelden: Beeld[]): Beeld[] {
   const rompen = Object.values(ROMP_SCHARNIER).flatMap((id) => (c.r.scharnieren ?? []).filter((x) => x.id === id));

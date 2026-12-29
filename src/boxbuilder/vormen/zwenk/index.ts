@@ -7,6 +7,8 @@ import { BASIS } from "../../kern/modulair/basis";
 import { ZWENK } from "../../kern/modulair/boom";
 import { P, standaardInstellingen, waarde, type Ontwerp } from "../../kern/ontwerp";
 
+/** ZN2: de groep van de blokken van een arm (3D tekent een arm in zijn echte, schuine vorm: `Blok3D.vorm`). */
+export const GROEP_ARM = "arm";
 /** RP1, ZN1 (0.9.6): de namen van de twee zwenkbakken in het veld `rompen`. */
 export const ZWENK_LINKS = "zwenkLinks";
 export const ZWENK_RECHTS = "zwenkRechts";

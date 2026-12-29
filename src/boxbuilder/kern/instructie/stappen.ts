@@ -43,7 +43,7 @@ import { eenKeerOpTafel, kartonSnijden, klaar, lusjeStap, scharnierStap, sluitin
 import { binnenpapierNaDrogen, boogPapierNaBekleden, gatPapierNaBekleden, openingenInKarton } from "./opening";
 import { merkVerborgenLijm } from "./lijmrand";
 import { Beelden, delenVan, g, kantelPijl, kantelTeken, lussenInBeeld, naamOpTekening, nieuweVorm096, zin, type Recept, type ReceptContext } from "./recept";
-import { rompenDicht } from "./rompen-dicht";
+import { VORM_HANDLEIDINGEN } from "../contract/vormen-handleiding";
 import { klepUitgeklapt, metWatVastzit, velOpTafel } from "./geheel";
 import { klepStand, strookDrieOud } from "./bekleden";
 import { samenvoegen } from "./samenvoegen";
@@ -473,7 +473,7 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
     if (trekkerOnder && stap.fase === 6 && vlakken.find((x) => x.id === stap.vlak)?.blokken.some((z) => z.id === trekkerOnder.volgt)) trekkerBedekt = true;
     if (trekkerBedekt) for (const b of beelden) for (const d of b.delen) if (d.blok.id === trekkerOnder!.id) d.blok = inPlaat(d.blok);
     // N52 a, LO1 (V786; O-096-80): een vel op een zijkant van het middendeel van de ladetoren: de rompen dicht
-    if (herzien(r) && r.modulair?.ladetoren && stap.vlak === "midden.buiten") beelden = rompenDicht({ r, alle, stap }, beelden);
+    if (herzien(r)) beelden = VORM_HANDLEIDINGEN.find((x) => x.vorm === basisVorm(r))?.bekleed?.({ r, alle, stap }, beelden) ?? beelden;
     // BR4, N57 d: het platte vel met lijm ligt op de tafel, naast het werkstuk
     beelden = velOpTafel(beelden, uitgeklapt);
     // O-097-9 (0.9.7, stap C2; MR20, V812): ligt er in een beeld iets op een losse bak, dan liggen haar lussen plat

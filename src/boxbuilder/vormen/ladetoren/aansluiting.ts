@@ -5,7 +5,7 @@ import { LADETOREN_INVOER } from "../../kern/modulair/boom";
 import { metKlepTegenWand } from "../../kern/modulair/klep-wand";
 import { dikten } from "../../kern/templates/gemeen";
 import { LADETOREN_VORM } from ".";
-import { bouwLadetoren, ladetorenBouwplan, ladetorenFouten, metLadetoren, type LadetorenWijziging } from "./regels";
+import { bouwLadetoren, ladetorenBouwplan, ladetorenFouten, ladetorenStand, metLadetoren, type LadetorenWijziging } from "./regels";
 
 /** LO1: het gereedschap van de basis ladetoren (`pasToe`). */
 export type LadetorenGereedschap = { soort: "ladetoren" } & LadetorenWijziging;
@@ -31,6 +31,7 @@ export const LADETOREN_REGELS: VormRegels = {
   // V633 (O-096-61): een klep onder de rand die naar een wand scharniert, gaat open tot waar zij de wand raakt
   bouw: (o, h) => metKlepTegenWand(o, bouwLadetoren(o, h.berekenRomp, h.voegHulpmiddel), dikten(o).p),
   bouwplan: ladetorenBouwplan,
+  rompenOpen: (r) => ladetorenStand(r, "open"),
   // RP6, LO1 (0.9.6): naar de ladetoren: de ruimte van de doos wordt de linker romp, de rechter is leeg; Li, Wi en Hi
   // krijgen de standaard van de Ladetoren (één romp van binnen 100 × 80 × 132) en de app meldt het (`basisMaat`)
   wissel(o, rest, basis, par) {
