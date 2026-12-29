@@ -12,3 +12,7 @@ Alleen paden: van een import, van een gelezen bestand, of van de map waar een te
 | ladetoren V7 | 11 bestanden | imports naar `vormen/ladetoren/` |
 | I2 | 22 testbestanden en 1 schermtest | verplaatst naar `tests/vormen/<vorm>/` en `tests/ui/vormen/toren/`; alleen de paden van de imports; de namen in `package.json` |
 | toren V7 | 10 bestanden | imports naar `vormen/toren/` |
+
+## De versie (stap J3)
+
+`tests/start/s0-bound.test.ts` legt het versienummer vast. Zes keer `0.9.8` is daar `0.9.9` geworden. Dit is de enige verwachte waarde die is veranderd; J3 vraagt deze versie en de test moet haar volgen. De naam van de test is gelijk gebleven.
