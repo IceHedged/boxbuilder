@@ -435,7 +435,7 @@ export function rompNaam(o: Ontwerp, romp: string): RompNaam {
   const laag = laagVan(romp);
   if (laag !== undefined) return { sleutel: "box.romp.laag", nummer: laag };
   if (romp === ROMP_RECHTS) return { sleutel: "box.romp.rechts" };
-  return vormVanOntwerp(o).rompNaam?.(o, romp) ?? { sleutel: BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].rompen === "twee" ? "box.romp.links" : "box.romp.doos" };
+  return vormVanOntwerp(o).rompNaam?.(o, romp) ?? { sleutel: "box.romp.doos" };
 }
 
 /** Een chip van de keuze "Werken in": de romp, haar naam, het pad van haar ruimte, of zij gekozen is en of zij leeg is. */

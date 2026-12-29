@@ -5,4 +5,9 @@ import type { Vorm } from "../../kern/contract/vorm";
 export const LADETOREN_VORM: Vorm = {
   rompen: "twee",
   inResultaat: (r) => !!r.modulair?.ladetoren,
+  // (de rechter romp heeft in elke basis haar naam: `rompNaam`, romp-bediening.ts)
+  rompNaam: () => ({ sleutel: "box.romp.links" }),
+  // V552, V554: twee gelijke rompen zijn één soort (× 2)
+  gelijkeRompen: "onderdeel.ladetorenRomp",
+  letters: [[/^(.+)R$/, "box.romp.rechts"]],
 };
