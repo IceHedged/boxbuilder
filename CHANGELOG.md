@@ -32,6 +32,27 @@ Versie 0.9.7 is de eerste release na 0.9.1. De versies 0.9.2 tot en met 0.9.6 zi
 
 Hieronder staat per versie wat er is veranderd, met de besluitnummers en de tests.
 
+## 0.9.9 – onderhoud
+
+Geen wijziging voor de gebruiker van de app. De maten, de stuklijst, de handleiding en het scherm zijn gelijk aan die van 0.9.8.
+
+**Gedaan**
+
+- Een meetlat (`npm run meetlat`) legt de uitvoer van de app vast en vergelijkt haar: 222 kaarten en bestanden, 1701 ontwerpen van de matrix, elke pagina in het Nederlands en het Engels, 162 standen van het scherm en de lijst van alle tests.
+- `docs/` is van 2321 naar 34 MB gegaan. Wat weg is, staat bij de tag `v0.9.8` (`docs/archief.md`).
+- Tests schrijven hun beelden in `test-results/`, niet meer in `docs/`. Veertien zware testbestanden die nooit draaiden, draaien nu mee (`npm run test:zwaar:los`).
+- GitHub verdeelt de controles over machines, met drie niveaus.
+- De zwenkdoos, de ladetoren en de toren hebben elk een eigen map in `src/boxbuilder/vormen/`, met hun tests in `tests/vormen/`. De gedeelde code vraagt een vorm via een register (`kern/contract/`). `tests/structuur.test.ts` bewaakt dat.
+- Een nieuwe `CLAUDE.md`, vijf procedures, een kaart, een inhoudsopgave van het regelboek, de werkwijze en één lijst van open punten.
+
+**Overgeslagen**
+
+- Oude branches verwijderen: dat mocht de sessie niet. De lijst staat in `docs/archief.md`.
+- `tests/x1-geldige-xml.zwaar.test.ts` draait niet mee: één geval haalt de tijdgrens van 20 s niet.
+- De toren deelt zijn paneel, zijn maten en een deel van zijn beelden met de oude kaart Bakkentoren. Die code staat nog op haar oude plaats.
+
+Geen nieuwe bibliotheek.
+
 ## 0.9.8 – 28 december 2026 – visuele vernieuwing (kleurregels, donkere modus, hoofdmenu, logo)
 
 Plan: `docs/Bound – plan 0.9.8 visuele vernieuwing (kleurregels, donkere modus, hoofdmenu, logo).md` (branch `0.9.8-visueel`, lichte werkwijze LW1–LW9). De regels staan in het nieuwe `docs/Bound – regels kleur en thema.md`. Verslag, met alle voorlopige keuzes en open punten: `docs/status/0.9.8-visueel.md`. Beelden: `docs/0.9.8/png/`. De rekenkern, de tekeningen, de PDF's en hun referenties zijn niet geraakt (LW1, TT10, KL6).

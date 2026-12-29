@@ -134,7 +134,7 @@ function vergelijkLijst(nieuw: { vitest: Lijst; scherm: Lijst }, soorten: ("vite
   }
 }
 
-/** Alle tests van deel 5 draaien. Klokmetingen (npm test, Playwright) alleen; de zware reeksen naast elkaar. */
+/** Alle tests van deel 5 draaien, na elkaar: elke reeks gebruikt zelf alle kernen. */
 async function draaiTests(uit: string) {
   rmSync(uit, { recursive: true, force: true });
   mkdirSync(uit, { recursive: true });
@@ -152,10 +152,9 @@ async function draaiTests(uit: string) {
     return m ? m[1]!.trim().split(/\s+/) : [];
   };
   const box = zwaar("test:zwaar:boxbuilder");
-  await Promise.all([
-    stap("zwaar-stab", ["vitest", "run", ...zwaar("test:zwaar"), ...json("zwaar-stab")], { ZWAAR: "1" }),
-    ...[1, 2, 3].map((i) => stap(`zwaar-box${i}`, ["vitest", "run", ...box, `--shard=${i}/3`, ...json(`zwaar-box${i}`)], { ZWAAR: "1", ...(box.length ? {} : { ZWAAR_BOX: "1" }) })),
-  ]);
+  // (StabApp meet de klok: alleen; de reeks van Boxbuilder verdeelt haar bestanden zelf over de kernen, C4)
+  await stap("zwaar-stab", ["vitest", "run", ...zwaar("test:zwaar"), ...json("zwaar-stab")], { ZWAAR: "1" });
+  await stap("zwaar-box", ["vitest", "run", ...box, ...json("zwaar-box")], { ZWAAR: "1" });
   await stap("scherm", ["playwright", "test", "--trace", "off", "--reporter=list,json"], { PLAYWRIGHT_JSON_OUTPUT_NAME: `${uit}/scherm.json` });
 }
 
