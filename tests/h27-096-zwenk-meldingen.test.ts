@@ -14,7 +14,7 @@ import { kb5Van } from "../src/boxbuilder/kern/botsing-baan";
 import { invarianten } from "../src/boxbuilder/kern/invarianten";
 import { legeRuimte } from "../src/boxbuilder/kern/modulair/boom";
 import { kleppenOnderRand } from "../src/boxbuilder/kern/modulair/klep-wand";
-import { ladetorenFouten } from "../src/boxbuilder/kern/modulair/ladetoren";
+import { ladetorenFouten } from "../src/boxbuilder/vormen/ladetoren/regels";
 import { botsRegels, celVanBlok, rompNaam } from "../src/boxbuilder/kern/modulair/romp-bediening";
 import { schuiven } from "../src/boxbuilder/kern/modulair/schuiven";
 import { torenFouten } from "../src/boxbuilder/kern/modulair/toren";

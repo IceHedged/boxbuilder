@@ -16,7 +16,7 @@ import { bekleden } from "./bekleden";
 import { scharnierBeelden } from "./scharnier";
 import { bakPassen, dekPlaatsen, peilLijnen, richelsPlaatsen, steunenPlaatsen, stukVanStrook } from "./modulair";
 import { DIKTEN } from "../modulair/boom";
-import { MIDDEN_LADE } from "../modulair/ladetoren";
+import { MIDDEN_LADE } from "../../vormen/ladetoren/regels";
 import { vormVan } from "../contract/vormen";
 import { VORM_HANDLEIDINGEN } from "../contract/vormen-handleiding";
 import { doosDicht, inHelften, inLagen, vanLaag } from "../modulair/romp-los";

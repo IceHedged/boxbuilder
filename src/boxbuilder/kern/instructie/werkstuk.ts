@@ -15,7 +15,7 @@ import { herzien } from "../herzien";
 import { onderdelenVan } from "../onderdelen";
 import { lusjeBlokken, sluitingBlokken } from "../sluiting3d";
 import type { TemplateResultaat } from "../templates";
-import { MIDDEN_LADE } from "../modulair/ladetoren";
+import { MIDDEN_LADE } from "../../vormen/ladetoren/regels";
 import { losseRompen } from "../modulair/romp-los";
 import { matPunt, vormVan, type Blok3D, type Mat, type Vec3 } from "../ruimte";
 import { vouwkartonVan } from "../vouwkarton";

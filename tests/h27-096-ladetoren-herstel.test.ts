@@ -14,7 +14,7 @@ import { kb5Van } from "../src/boxbuilder/kern/botsing-baan";
 import { invarianten } from "../src/boxbuilder/kern/invarianten";
 import { pasToe, type Gereedschap, type Weigering } from "../src/boxbuilder/kern/modulair/gereedschap";
 import { LIPJE } from "../src/boxbuilder/kern/modulair/grepen";
-import { ladetorenMaten, ladeUitsteek, MIDDEN_LADE } from "../src/boxbuilder/kern/modulair/ladetoren";
+import { ladetorenMaten, ladeUitsteek, MIDDEN_LADE } from "../src/boxbuilder/vormen/ladetoren/regels";
 import { vangerBlokken } from "../src/boxbuilder/kern/modulair/module/vanger";
 import { ROMP_RECHTS, rompSoorten } from "../src/boxbuilder/kern/modulair/rompen";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";

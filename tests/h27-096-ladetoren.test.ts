@@ -16,7 +16,7 @@ import { basisKeuzes } from "../src/boxbuilder/kern/modulair/bediening";
 import { LADETOREN, LADETOREN_INVOER } from "../src/boxbuilder/kern/modulair/boom";
 import { berekenRompVan } from "../src/boxbuilder/kern/modulair/bouw";
 import { pasToe, type Gereedschap, type Weigering } from "../src/boxbuilder/kern/modulair/gereedschap";
-import { ladetorenFouten, ladetorenMaten, ladetorenStand, ladeUitsteek, MIDDEN_LADE, ROMP_MAX, ROMP_OPEN, ROMP_SCHARNIER } from "../src/boxbuilder/kern/modulair/ladetoren";
+import { ladetorenFouten, ladetorenMaten, ladetorenStand, ladeUitsteek, MIDDEN_LADE, ROMP_MAX, ROMP_OPEN, ROMP_SCHARNIER } from "../src/boxbuilder/vormen/ladetoren/regels";
 import { dichteWandenVan, ROMP_RECHTS, rompNamen, rompSoorten } from "../src/boxbuilder/kern/modulair/rompen";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { voorbeeldRomp } from "../src/boxbuilder/kern/modulair/voorbeeld-rompen";

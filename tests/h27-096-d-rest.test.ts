@@ -9,7 +9,7 @@ import { alleVlakken, toewijzing, vulBekleding } from "../src/boxbuilder/kern/be
 import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
 import { kb5Van } from "../src/boxbuilder/kern/botsing-baan";
 import { isWeigering, pasToe } from "../src/boxbuilder/kern/modulair/gereedschap";
-import { MIDDEN_LADE, middenLadeTerug } from "../src/boxbuilder/kern/modulair/ladetoren";
+import { MIDDEN_LADE, middenLadeTerug } from "../src/boxbuilder/vormen/ladetoren/regels";
 import { uitElkaar } from "../src/boxbuilder/kern/modulair/plaats";
 import { etiketKeuzes, gespiegeld, kantInBeeld, kernMeldingenVan, matenOpRomp, opbouwBomen, scharnierInBeeld } from "../src/boxbuilder/kern/modulair/romp-bediening";
 import { torenKeuzeFout } from "../src/boxbuilder/kern/modulair/toren";

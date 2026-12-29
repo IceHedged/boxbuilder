@@ -19,7 +19,7 @@ import { TOREN_ANDERE_HELFT, vrijeHoogte } from "../src/boxbuilder/kern/modulair
 import { kb5Van, KB5_GRENS, KB5_STAP } from "../src/boxbuilder/kern/botsing-baan";
 import { invarianten } from "../src/boxbuilder/kern/invarianten";
 import { FRONTPLAAT_DIKTE, VOETJES as VOETJES_KERN, VULLING as VULLING_KERN, ZWENK } from "../src/boxbuilder/kern/modulair/boom";
-import { ladetorenMaten, ladetorenStand, ladeUitsteek } from "../src/boxbuilder/kern/modulair/ladetoren";
+import { ladetorenMaten, ladetorenStand, ladeUitsteek } from "../src/boxbuilder/vormen/ladetoren/regels";
 import { armAfstand, zwenkFouten, zwenkKleinsteLengte, zwenkMaten, zwenkPlaats, zwenkStand } from "../src/boxbuilder/vormen/zwenk/regels";
 import { omhulling } from "../src/boxbuilder/kern/ruimte";
 import { standBij, standVan } from "../src/boxbuilder/kern/stand";
