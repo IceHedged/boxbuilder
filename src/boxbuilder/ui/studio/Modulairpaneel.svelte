@@ -27,10 +27,12 @@
   import { basisKeuzes, type EtiketStand, type Keuze } from "../../kern/modulair/bediening";
   import type { Kant } from "../../kern/modulair/boom";
   // RP1 (0.9.6, stap D; V574): de keuzes in elke romp (een pad met de naam van de romp), gekeurd op het hele ontwerp
-  import { basisInvoer, celIn, celMaat, dekSchakelaar, deurKeuzes, draagvlakVan, dragerKeuzes, greepKeuzes, klepGereedschap, klepKeuzes, klepstopKeuzes, ladeBovenKeuze, ladeKanten, ladesInRomp, losseWandKeuzes, rompKeuzes, vensterKeuzes, acrylspiegelKeuzes, gatKeuzes, plateauKeuzes, voorwerpKeuzes, frontplaatKeuzes, bakKeuzes, ladePlank, vullingKeuzes, voetjesKeuzes, etiketKeuzes, greepDoelen, knopVanCel, ZWENK_HB, type RompNaam } from "../../kern/modulair/romp-bediening";
+  import { basisInvoer, celIn, celMaat, dekSchakelaar, deurKeuzes, draagvlakVan, dragerKeuzes, greepKeuzes, klepGereedschap, klepKeuzes, klepstopKeuzes, ladeBovenKeuze, ladeKanten, ladesInRomp, losseWandKeuzes, rompKeuzes, vensterKeuzes, acrylspiegelKeuzes, gatKeuzes, plateauKeuzes, voorwerpKeuzes, frontplaatKeuzes, bakKeuzes, ladePlank, vullingKeuzes, voetjesKeuzes, etiketKeuzes, greepDoelen, knopVanCel, type RompNaam } from "../../kern/modulair/romp-bediening";
   import { middenLadeTerug } from "../../kern/modulair/ladetoren";
   // TO1 (0.9.6, stap D; V581): met de scharnierhoek voor noemt de tekst de kant zoals de gebruiker haar ziet
   import { kantInBeeld, scharnierInBeeld } from "../../kern/modulair/romp-bediening";
+  import { vormVanOntwerp } from "../../kern/contract/vormen";
+  import { VORMPANELEN, VORMVELDEN } from "./vormpanelen";
   import { proefAan } from "../../kern/modulair/register";
   import { weigerTekst } from "../namen";
   import type { Sleutel } from "../../../i18n";
@@ -84,7 +86,7 @@
   let etiketVooraf = $state<{ pad: string; venster: { b: number; h: number }; rand: number } | null>(null);
   const voorafVan = (pad: string) => (etiketVooraf?.pad === pad ? { venster: etiketVooraf.venster, rand: etiketVooraf.rand } : undefined);
   /** De plaatsen met een eigen regel voor de weigering (`foutOnder`); elke andere weigering staat onderaan de groep. */
-  const BIJ = ["basis", "zwenk-hb", "zwenk-splitpen", "ladetoren-dm", "ladetoren-lade", "ladetoren-ladevak", "ladetoren-greep"];
+  const BIJ = ["basis", ...VORMVELDEN, "ladetoren-dm", "ladetoren-lade", "ladetoren-ladevak", "ladetoren-greep"];
   /** De weigering van het veld `id` (voor het veld zelf: rood tijdens het typen). */
   const foutVan = (id: string) => (fout && foutBij === id ? fout : undefined);
   // V580: een weigering hoort bij de poging: na de volgende wijziging van het ontwerp (hier of elders) is zij weg
@@ -132,8 +134,8 @@
   }
   /** RP6 (V580): een maat in de melding van het wisselen met de naam van haar veld ("Hoogte bakken", "lengte"), niet haar letter. */
   function maatNaam(naam: string): string {
-    if (invoer?.soort === "zwenk" && naam === "hb") return t("box.zwenk.hb");
-    if (naam === "splitpen") return t("box.zwenk.splitpen");
+    const eigen = vormVanOntwerp(o).maatNamen?.[naam];
+    if (eigen) return t(eigen);
     if (naam === "dm") return t("box.ladetoren.dm");
     const label = begripVeld(o.template, naam).label;
     return label.startsWith("param.") ? naam : label;
@@ -172,16 +174,10 @@
   {#each basisRegels as regel, i (i)}<p class="melding" role="status" data-basis-melding>{regel}</p>{/each}
   <!-- ZN2 (V580): een kader van de basis is gebroken (de bakken en de armen zijn niet gebouwd): de reden en de remedie hier, bij de maten -->
   {#each kern as regel, i (i)}<p class="fout" role="alert" data-basis-kern>{regel}</p>{/each}
-  {#if invoer?.soort === "zwenk"}
-    <!-- ZN1, ZN3 (V525, V529): de hoogte van de zwenkbakken en de doorsnee van de splitpen; door pasToe (één stap) -->
-    <Getalveld id="zwenk-hb" heel label={t("box.zwenk.hb")} icoon="b-y" begrip="hoogte" tip={t("box.zwenk.hb.tip")} waarde={invoer.hb.waarde} weigering={foutVan("zwenk-hb")}
-      slot={invoer.hb.vrij ? "vrij" : "berekend"} onslot={() => probeer({ soort: "zwenk", hb: invoer.hb.vrij ? null : invoer.hb.waarde }, "", t("box.zwenk.hb"), "zwenk-hb")}
-      onwijzig={(w) => w !== undefined && probeer({ soort: "zwenk", hb: w === ZWENK_HB && !invoer.hb.vrij ? null : w }, "", t("box.zwenk.hb"), "zwenk-hb")} />
-    {@render foutOnder("zwenk-hb")}
-    <Getalveld id="zwenk-splitpen" heel label={t("box.zwenk.splitpen")} icoon="b-straal" tip={t("box.zwenk.splitpen.tip")} waarde={invoer.splitpen.waarde} groter={false} weigering={foutVan("zwenk-splitpen")}
-      slot={invoer.splitpen.vrij ? "vrij" : "berekend"} onslot={() => probeer({ soort: "zwenk", splitpen: invoer.splitpen.vrij ? null : invoer.splitpen.waarde }, "", t("box.zwenk.splitpen"), "zwenk-splitpen")}
-      onwijzig={(w) => w !== undefined && probeer({ soort: "zwenk", splitpen: w }, "", t("box.zwenk.splitpen"), "zwenk-splitpen")} />
-    {@render foutOnder("zwenk-splitpen")}
+  {#if invoer && invoer.soort in VORMPANELEN}
+    <!-- H9 (kern/contract): de velden van een vorm: vormen/<naam>/paneel.svelte -->
+    {@const Paneel = VORMPANELEN[invoer.soort]!}
+    <Paneel invoer={invoer as never} {probeer} {foutVan} {foutOnder} />
   {:else if invoer?.soort === "ladetoren"}
     <!-- LO1 (V530–V533): de diepte van het middendeel, de lade onderin en de sluiting over de naad; door pasToe -->
     <Getalveld id="ladetoren-dm" heel label={t("box.ladetoren.dm")} icoon="b-z" begrip="breedte" tip={t("box.ladetoren.dm.tip")} waarde={invoer.dm.waarde} weigering={foutVan("ladetoren-dm")}

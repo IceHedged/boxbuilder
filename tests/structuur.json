@@ -2,10 +2,7 @@
  "vormnaam": {
   "zwenk": {
    "kern/modulair/basis.ts": 2,
-   "kern/modulair/gereedschap.ts": 1,
-   "kern/modulair/romp-bediening.ts": 5,
-   "ui/studio/Eigenschappen.svelte": 1,
-   "ui/studio/Modulairpaneel.svelte": 16
+   "kern/modulair/gereedschap.ts": 1
   },
   "ladetoren": {
    "kern/botsing-baan.ts": 1,
@@ -78,7 +75,7 @@
   "kern/modulair/module/gedeeld.ts": 677,
   "kern/modulair/module/klep.ts": 627,
   "kern/modulair/modules.ts": 719,
-  "kern/modulair/romp-bediening.ts": 705,
+  "kern/modulair/romp-bediening.ts": 704,
   "kern/onderdelen.ts": 755,
   "kern/svgpad.ts": 679,
   "kern/uitslag.ts": 1024,
@@ -88,7 +85,7 @@
   "ui/Papierbibliotheek.svelte": 770,
   "ui/export/ExportScherm.svelte": 841,
   "ui/studio/Eigenschappen.svelte": 689,
-  "ui/studio/Modulairpaneel.svelte": 767,
+  "ui/studio/Modulairpaneel.svelte": 763,
   "ui/studio/Studio.svelte": 2832,
   "ui/studio/Uitsnedeeditor.svelte": 694,
   "vormen/zwenk/regels.ts": 762

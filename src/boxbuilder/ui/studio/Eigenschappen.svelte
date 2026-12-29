@@ -31,6 +31,7 @@
   import { meerRompen } from "../../kern/modulair/rompen";
   import { BASIS, hsVrij } from "../../kern/modulair/basis";
   import { heeftDeellijn } from "../../kern/modulair/toren";
+  import { vormVanOntwerp } from "../../kern/contract/vormen";
   import type { Gereedschap as CelGereedschap } from "../../kern/modulair/gereedschap";
   import { staat } from "../staat.svelte";
   import { profielen, voegToe, werkBij, uniekeNaam } from "../materiaalprofielen.svelte";
@@ -335,10 +336,9 @@
   // ZN2 (0.9.6, stap D; V580): een maat die een kader van de basis breekt (de doos te kort of te laag voor de armen): de
   // bakken en de armen worden niet gebouwd. De reden en de remedie staan in Basisdoos, bij de maten (niet alleen in het
   // venster Meldingen), en een romp die er niet staat, is niet te kiezen
-  const BASIS_KADER = /^zwenk-zwenk(Lengte|Hoogte)/;
   const basisKern = $derived(
     resultaat && modulair && meerRompen(o)
-      ? resultaat.meldingen.filter((x) => BASIS_KADER.test(x.code)).map((x) => vul(t(`melding.${x.code}` as Sleutel), Object.fromEntries(Object.entries(x.waarden ?? {}).map(([k, v]) => [k, typeof v === "number" ? getal(taal.huidig, Math.round(v * 10) / 10) : v]))))
+      ? resultaat.meldingen.filter((x) => vormVanOntwerp(o).kaderMelding?.test(x.code)).map((x) => vul(t(`melding.${x.code}` as Sleutel), Object.fromEntries(Object.entries(x.waarden ?? {}).map(([k, v]) => [k, typeof v === "number" ? getal(taal.huidig, Math.round(v * 10) / 10) : v]))))
       : [],
   );
   const rompenGebouwd = $derived(resultaat?.modulair && modulair && meerRompen(o) ? [...new Set(resultaat.modulair.cellen.map((c) => rompVanPad(o, c.pad)))] : null);
@@ -462,9 +462,9 @@
   // ("Romp binnen"), bij de zwenkniveaus de doos ("Doos binnen"); elke andere doos: "Bak", zoals altijd (G22)
   const groepNaam = (id: string): string => {
     if (id === "bak" && modulair && meerRompen(o)) {
-      const rompen = BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].rompen;
-      if (rompen === "twee") return t("bb.groep.romp");
-      if (rompen === "zwenk") return t("box.romp.doos");
+      const binnen = vormVanOntwerp(o).binnenGroep;
+      if (binnen) return t(binnen);
+      if (BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].rompen === "twee") return t("bb.groep.romp");
     }
     return t(`bb.groep.${id}` as Sleutel);
   };

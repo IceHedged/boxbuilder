@@ -12,7 +12,7 @@ import type { Basis, BasisRegel } from "../modulair/basis";
 import type { BasisWissel } from "../modulair/basis-wissel";
 import type { Modulair } from "../modulair/boom";
 import type { Weigering } from "../modulair/gereedschap";
-import type { RompNaam } from "../modulair/romp-bediening";
+import type { BasisInvoer, RompNaam } from "../modulair/romp-bediening";
 import type { Samenvoeging, Verbinding } from "../onderdelen";
 import type { Ontwerp, Parameter } from "../ontwerp";
 import type { Blok3D, Mat, Vec3 } from "../ruimte";
@@ -50,6 +50,12 @@ export interface Vorm {
   splitpen?(r: MetPlan): ZwenkMaten["splitpen"];
   /** H6, V609: de kartondelen één keer op de tafel: altijd, of boven 45 delen. */
   eenKeerOpTafel?: "altijd" | "veel";
+  /** H9: de sleutel van de naam van een maat van deze basis in de melding van het wisselen (RP6, V580). */
+  maatNamen?: Readonly<Record<string, Sleutel>>;
+  /** H9, V581: de naam van de groep met de binnenmaten in Eigenschappen; ontbreekt: "Bak". */
+  binnenGroep?: Sleutel;
+  /** H9, ZN2, V580: de meldingen van de kern die in de groep Basisdoos staan, bij de maten. */
+  kaderMelding?: RegExp;
   /** H8: de open stand in "Klaar" en op het voorblad, uit de stand van altijd (`standBij(r, 1)`). */
   openStand?(r: Pick<TemplateResultaat, "lades">, stand: Stand): Stand;
 }
@@ -74,6 +80,8 @@ export interface VormRegels {
     basis: string;
     pas(o: Ontwerp, g: object, weiger: Weiger): Ontwerp | Weigering;
   };
+  /** H9: de invoer van de basis in Eigenschappen › Basisdoos (V574). */
+  invoer?(m: Modulair, o: Ontwerp): BasisInvoer;
   /** H3: de fouten tussen de rompen, elk met een sleutel: alleen een NIEUWE fout weigert (MR22). */
   fouten?(o: Ontwerp, weiger: Weiger): { sleutel: string; weigering: Weigering }[];
   /** H3, MU15, MU18: de weigering als een lade of een deurtje in geen enkele wand kan. */

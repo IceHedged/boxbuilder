@@ -50,6 +50,10 @@ export const ZWENKDOOS: Vorm = {
   splitpen: (r) => r.modulair!.zwenk!.splitpen,
   // V609: 24 gelijke lagen van de armen (ZA) lieten geen code vrij (BC39)
   eenKeerOpTafel: "altijd",
+  maatNamen: { hb: "box.zwenk.hb", splitpen: "box.zwenk.splitpen" },
+  binnenGroep: "box.romp.doos",
+  // ZN2 (0.9.6, stap D; V580): de doos te kort of te laag voor de armen
+  kaderMelding: /^zwenk-zwenk(Lengte|Hoogte)/,
   // H27.31, ZN4 (0.9.6, stap E; V601): wat recht omhoog uit zijn vak gaat (een inzet), blijft in de beelden liggen. De inzet
   // in de doos gaat anders door de rand van de open zwenkbakken, en een inzet in een zwenkbak zweeft erboven
   openStand: (r, stand) => ({ ...stand, lades: { ...stand.lades, ...Object.fromEntries((r.lades ?? []).filter((l) => l.richting[1] > 0).map((l) => [l.id, 0])) } }),

@@ -3,11 +3,15 @@
 import type { VormRegels } from "../../kern/contract/vorm";
 import { ZWENKDOOS } from ".";
 import { zwenkInBeeld, zwenkPlafond } from "./beeld";
+import type { BasisMaat } from "../../kern/modulair/romp-bediening";
 import { ZWENK, ZWENK_SPLITPEN } from "../../kern/modulair/boom";
-import { bouwZwenk, metZwenk, splitpenBlokken, splitpenPast, zwenkBouwplan, zwenkFouten, zwenkfoutSleutel, type ZwenkWijziging } from "./regels";
+import { bouwZwenk, metZwenk, splitpenBlokken, splitpenPast, zwenkBouwplan, zwenkFouten, zwenkfoutSleutel, zwenkKeuze, type ZwenkWijziging } from "./regels";
 
 /** ZN1, ZN3: het gereedschap van de basis zwenk (`pasToe`). */
 export type ZwenkGereedschap = { soort: "zwenk" } & ZwenkWijziging;
+
+/** ZN1, ZN3 (V574): de invoer van de basis zwenk in Eigenschappen. */
+export type ZwenkInvoer = { soort: "zwenk"; hb: BasisMaat; splitpen: BasisMaat };
 
 /** Wat de gedeelde code van de regels van de zwenkdoos vraagt (kern/contract/vorm.ts). */
 export const ZWENK_REGELS: VormRegels = {
@@ -27,6 +31,11 @@ export const ZWENK_REGELS: VormRegels = {
       if (wijziging.hb !== undefined && wijziging.hb !== null && !Number.isFinite(wijziging.hb)) return weiger("zwenkHoogte", { deel: "bak", hoogte: String(wijziging.hb), min: ZWENK.draai + ZWENK.rand });
       return metZwenk(o, wijziging);
     },
+  },
+  // ZN1, ZN3 (V574): de hoogte hb van de bakken (standaard 40) en de doorsnee van de splitpen (standaard 4; 2 tot en met 8)
+  invoer(m, o) {
+    const k = zwenkKeuze(o);
+    return { soort: "zwenk", hb: { waarde: k.hb, vrij: m.zwenk?.hb !== undefined }, splitpen: { waarde: k.splitpen, vrij: m.zwenk?.splitpen !== undefined, min: ZWENK_SPLITPEN.min, max: ZWENK_SPLITPEN.max } };
   },
   // ZN1, ZN2: de wanden waar de armen draaien (`zwenkArmWand`) en de andere regels van de zwenkniveaus
   fouten: (o, weiger) => zwenkFouten(o).map((f) => ({ sleutel: zwenkfoutSleutel(f), weigering: weiger(f.code, f.waarden) })),

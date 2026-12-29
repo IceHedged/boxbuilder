@@ -14,7 +14,8 @@ import { BASIS } from "./basis";
 import { LADE_KANTEN, LADETOREN, STANDAARD_MODULAIR, ZWENK, ZWENK_SPLITPEN, celOp, ladeIn, niveausVan, splitsRompPad, type Cel, type DekSoort, type DeurScharnier, type Kant } from "./boom";
 import { kleppenOnderRand } from "./klep-wand";
 import { ladetorenKeuze } from "./ladetoren";
-import { zwenkKeuze } from "./zwenk";
+import { regelsVanOntwerp } from "../contract/vormen-regels";
+import type { ZwenkInvoer } from "../../vormen/zwenk/aansluiting";
 import type { CelMaten } from "./cellen";
 import { draagvlakVan as draagvlakInRomp } from "./cellen";
 import { gumDoel as gumDoelInRomp, isWeigering, pasToe, type DikteDoel, type Gereedschap, type GreepDoel } from "./gereedschap";
@@ -491,17 +492,15 @@ export interface BasisMaat {
  */
 export type BasisInvoer =
   | { soort: "toren" }
-  | { soort: "zwenk"; hb: BasisMaat; splitpen: BasisMaat }
+  | ZwenkInvoer
   | { soort: "ladetoren"; dm: BasisMaat; lade: { aan: boolean; hoogte: BasisMaat; greep: "lusje" | "knop" }; sluiting: boolean };
 
 export function basisInvoer(o: Ontwerp): BasisInvoer | null {
   const m = o.modulair ?? STANDAARD_MODULAIR;
   const regel = BASIS[m.basis];
   if (regel.rompen === "lagen") return { soort: "toren" };
-  if (regel.rompen === "zwenk") {
-    const k = zwenkKeuze(o);
-    return { soort: "zwenk", hb: { waarde: k.hb, vrij: m.zwenk?.hb !== undefined }, splitpen: { waarde: k.splitpen, vrij: m.zwenk?.splitpen !== undefined, min: ZWENK_SPLITPEN.min, max: ZWENK_SPLITPEN.max } };
-  }
+  const eigen = regelsVanOntwerp(o).invoer?.(m, o);
+  if (eigen) return eigen;
   if (regel.rompen === "twee") {
     const k = ladetorenKeuze(o);
     return {
