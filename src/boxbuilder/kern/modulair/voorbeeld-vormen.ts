@@ -2,6 +2,7 @@
 // ronde als gegevens: Toren met lade en klep, Ladetoren, Zwenkdoos en de doos met de sierkeuzes. Een EIGEN lijst naast
 // VOORBEELDEN (voorbeeld-bomen.ts): die lijst voedt ook de metingen en de tests van vóór 0.9.6, en die blijven gelijk (G22).
 // Alleen gegevens: geen import van de templates (bouw.ts leest dit bestand voor zijn presets).
+import { ZWENK_KAART } from "../../vormen/zwenk/voorbeelden";
 import type { Parameter } from "../ontwerp";
 import { legeRuimte, type Lade, type Modulair, type Niveau, type Ruimte } from "./boom";
 
@@ -58,8 +59,7 @@ export const VOORBEELDEN_VORMEN = {
       ladetoren: { lade: { greep: "knop" }, sluiting: "penLus" },
     },
   },
-  /** ZN1–ZN4: de Zwenkdoos van ZN1: een doos van 240 × 150 × 60 met twee zwenkbakken van 40 hoog op 8 armen. */
-  zwenkdoos: { invoer: { Li: 240, Wi: 150, Hi: 60 }, modulair: { basis: "zwenk", ruimte: legeRuimte() } },
+  zwenkdoos: ZWENK_KAART,
   /**
    * SI1–SI3: de Lege basisdoos, 125 hoog, met alle drie de sierkeuzes: een los deksel met een vulling van 3, blokjes als
    * voetjes en een etiketvak op de voorwand (venster 60 × 20, rand 5: het past onder de rand van het deksel, V558).

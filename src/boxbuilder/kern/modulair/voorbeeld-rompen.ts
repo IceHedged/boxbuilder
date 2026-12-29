@@ -1,6 +1,7 @@
 // H27, 27.31 TO1, TO3 (ronde 0.9.5 "nieuwe vormen", versie 0.9.6, stap C): de voorbeelden van de basissen met meer
 // rompen. Een EIGEN lijst, niet in VOORBEELDEN (voorbeeld-bomen.ts): die lijst voedt de kaarten en de matrix, en die
 // veranderen in stap C niet (G22; de matrix is stap F: tests/helpers/matrix-096.ts; de kaarten: voorbeeld-vormen.ts). Zuivere gegevens en één functie, geen DOM.
+import { ZWENK_VOORBEELD } from "../../vormen/zwenk/voorbeelden";
 import { vulBekleding } from "../bekleding/toewijzing";
 import type { Ontwerp, Parameter } from "../ontwerp";
 import { nieuwOntwerpVan } from "../templates";
@@ -26,11 +27,7 @@ export const VOORBEELDEN_ROMPEN = {
    * 5 lades voor (niveaus 26, 26, 26, 26 en de rest), een middendeel van 60 diep, zonder lade onderin en zonder sluiting.
    */
   ladetoren: { naam: { nl: "Ladetoren", en: "Drawer tower" }, invoer: { Li: 100, Wi: 80, Hi: 132 }, modulair: { basis: "ladetoren", ruimte: ladeReeks(5, 26), rompen: { rompRechts: { ruimte: ladeReeks(5, 26) } } } },
-  /**
-   * ZN1–ZN4: het voorbeeld Zwenkdoos: een doos van binnen 240 × 150 × 60 met twee lege bakken van 40 hoog erop, op 8
-   * armen met 16 splitpennen van 4.
-   */
-  zwenk: { naam: { nl: "Zwenkdoos", en: "Cantilever box" }, invoer: { Li: 240, Wi: 150, Hi: 60 }, modulair: { basis: "zwenk", ruimte: legeRuimte() } },
+  zwenk: ZWENK_VOORBEELD,
 } as const satisfies Record<string, VoorbeeldRomp>;
 
 export type VoorbeeldRompNaam = keyof typeof VOORBEELDEN_ROMPEN;
