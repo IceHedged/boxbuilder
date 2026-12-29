@@ -10,40 +10,17 @@
 // het loopt door precies dezelfde code als vóór 0.9.6 (G22). Zuivere functies, geen DOM.
 import { vormVanOntwerp } from "../contract/vormen";
 import { ROMP_RECHTS } from "../../vormen/ladetoren";
+import { laagVan, metTorenInvoer, torenBak } from "../../vormen/toren";
 import { zwenkBak, ZWENK_LINKS, ZWENK_RECHTS } from "../../vormen/zwenk";
-import { bouwBak } from "../bouwstenen/bak";
-import { P, standaardInstellingen, waarde, type Ontwerp, type Parameter } from "../ontwerp";
-import { BAKKENTOREN_INVOER, helftVan, torenMaten, type Helft } from "../templates/bakkentoren";
+import type { Ontwerp, Parameter } from "../ontwerp";
+import { type Helft } from "../templates/bakkentoren";
 import { BASIS } from "./basis";
-import { legeRuimte, rompPad, splitsRompPad, STANDAARD_MODULAIR, type Kant, type Modulair, type Romp, type Ruimte } from "./boom";
+import { legeRuimte, rompPad, splitsRompPad, STANDAARD_MODULAIR, type Kant, type Romp, type Ruimte } from "./boom";
 
 /** RP1: heeft de basis van dit ontwerp meer dan één romp (toren; later zwenk en ladetoren)? */
 export const meerRompen = (o: Pick<Ontwerp, "modulair">): boolean => BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].rompen !== "een";
 
-/**
- * TO1, H17.2: een ontwerp met de basis toren met elke invoer die de formules van H17.3 nodig hebben: wat ontbreekt
- * (een bestand zonder Ab, Db of n), krijgt de standaard van de Bakkentoren (Ab = Db = 117, n = 5). Heeft het alles: het
- * object zelf.
- */
-export function metTorenInvoer(o: Ontwerp): Ontwerp {
-  const mist = (["Ab", "Db", "n"] as const).filter((k) => o.parameters[k] === undefined);
-  if (mist.length === 0) return o;
-  const par = (waarde: number): Parameter => ({ waarde, bron: "template", status: "vastgezet" });
-  return { ...o, parameters: { ...o.parameters, ...Object.fromEntries(mist.map((k) => [k, par(BAKKENTOREN_INVOER[k])])) } };
-}
-
-/**
- * TO1 (V516), MR16: de binnenmaten van het karton van een torenbak: Li = de lengte van A, Wi = de breedte van A, Hi = de
- * hoogte van B − t. De bak is de bouwsteen bak van H17.3 (Li = Ab − 2t − 2p, Hi = hb − t − p); alle bakken van een toren
- * zijn gelijk. De netto ruimte is daarna Li − 2p × Wi − 2p, Hr = Hi − p (MR1, zoals elke doos).
- */
-export function torenBak(o: Ontwerp): { Li: number; Wi: number; Hi: number } {
-  const t = o.instellingen.t ?? standaardInstellingen.t;
-  const { Ab, Db, hb } = torenMaten(metTorenInvoer(o));
-  const bak = bouwBak(Ab - 2 * t - 2 * P, Db - 2 * t - 2 * P, hb - t - P, t, P);
-  return { Li: bak.A.lengte, Wi: bak.A.breedte, Hi: bak.B.breedte - t };
-}
-
+export { metTorenInvoer, torenBak };
 export { ROMP_RECHTS };
 
 export { zwenkBak, ZWENK_LINKS, ZWENK_RECHTS };
@@ -62,18 +39,10 @@ export const eersteRomp = (o: Pick<Ontwerp, "modulair">): string => BASIS[(o.mod
  */
 export function rompNamen(o: Ontwerp): string[] {
   const regel = BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis];
-  if (regel.rompen === "een") return [regel.segment];
-  const eigen = vormVanOntwerp(o).rompNamen;
-  if (eigen) return eigen(o, regel.segment);
-  const n = torenMaten(metTorenInvoer(o)).n;
-  return Array.from({ length: n }, (_, i) => `laag${i + 1}`);
+  return vormVanOntwerp(o).rompNamen?.(o, regel.segment) ?? [regel.segment];
 }
 
-/** TO1: het nummer van de laag van een romp van de toren ("laag3" → 3); geen laag: undefined. */
-export function laagVan(naam: string): number | undefined {
-  const m = /^laag(\d+)$/.exec(naam);
-  return m ? Number(m[1]) : undefined;
-}
+export { laagVan };
 
 /** RP1: de ruimte van een romp; een romp die in het veld ontbreekt, is een lege ruimte met één vak. */
 export function rompRuimte(o: Pick<Ontwerp, "modulair">, naam: string): Ruimte {
@@ -241,11 +210,7 @@ export function rompSoorten(o: Ontwerp): RompSoort[] {
 }
 
 /** BT1, BT3 (H17): de helft van een romp van de toren (A: de vaste helft; B draait); een andere basis: undefined. */
-export function rompHelft(o: Ontwerp, romp: string): Helft | undefined {
-  if (BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].rompen !== "lagen") return undefined;
-  const i = laagVan(romp);
-  return i === undefined ? undefined : helftVan(o, i);
-}
+export const rompHelft = (o: Ontwerp, romp: string): Helft | undefined => vormVanOntwerp(o).rompHelft?.(o, romp);
 
 const TEGENOVER: Record<Kant, Kant> = { voor: "achter", achter: "voor", links: "rechts", rechts: "links" };
 

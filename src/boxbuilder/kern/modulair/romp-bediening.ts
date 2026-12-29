@@ -11,7 +11,7 @@ import type { SegmentResultaat, TemplateResultaat } from "../templates/type";
 import * as b from "./bediening";
 import type { Keuze } from "./bediening";
 import { BASIS } from "./basis";
-import { LADE_KANTEN, LADETOREN, STANDAARD_MODULAIR, ZWENK, ZWENK_SPLITPEN, celOp, ladeIn, niveausVan, splitsRompPad, type Cel, type DekSoort, type DeurScharnier, type Kant } from "./boom";
+import { LADE_KANTEN, STANDAARD_MODULAIR, ZWENK, celOp, ladeIn, niveausVan, splitsRompPad, type Cel, type DekSoort, type DeurScharnier, type Kant } from "./boom";
 import { kleppenOnderRand } from "./klep-wand";
 import type { LadetorenInvoer } from "../../vormen/ladetoren/aansluiting";
 import { regelsVanOntwerp } from "../contract/vormen-regels";
@@ -24,9 +24,8 @@ import type { BaanBotsing } from "../botsing-baan";
 import { vensterGreep as vensterGreepInRomp } from "./module/venster";
 import { etiketGreep as etiketGreepInRomp, type EtiketGreep } from "./sier";
 import { celMaat as celMaatInRomp, cellenOnder, greepEigenaar as greepEigenaarInRomp, grepen as grepenInRomp, opbouwBoom, type OpbouwKnoop } from "./plaats";
-import { metTorenInvoer, alleRompen, eersteRomp, inRomp, laagVan, meerRompen, padInRomp, ROMP_RECHTS, rompNamen, rompOntwerp, rompRuimte, ruimteLeeg, torenBak, type InRomp } from "./rompen";
+import { alleRompen, eersteRomp, inRomp, laagVan, meerRompen, padInRomp, ROMP_RECHTS, rompNamen, rompOntwerp, rompRuimte, ruimteLeeg, type InRomp } from "./rompen";
 import { berekenTemplate } from "../templates";
-import { torenMaten } from "../templates/bakkentoren";
 
 /** RP1: de romp van een pad: de naam vóór de tilde, of (zonder naam) de eerste romp. */
 export const rompVanPad = (o: Pick<Ontwerp, "modulair">, pad: string): string => splitsRompPad(pad).romp ?? eersteRomp(o);
@@ -253,7 +252,8 @@ function lokaalBlok(o: Ontwerp, r: TemplateResultaat, id: string, volgt?: string
     // TO1, V631: een torenbak heeft geen Li, Wi en Hi in de invoer: als losse bak krijgt hij die van `torenBak` (zonder
     // deze regel gooide de botsingscontrole voor de gebruiker bij elke toren met een botsing: "parameter Li ontbreekt")
     const par = (w: number): Parameter => ({ waarde: w, bron: "template", status: "vastgezet" });
-    const parameters = BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].rompen === "lagen" ? { ...zicht.parameters, ...Object.fromEntries(Object.entries(torenBak(o)).map(([k, w]) => [k, par(w)])) } : zicht.parameters;
+    const bakMaat = vormVanOntwerp(o).bakMaat?.(o);
+    const parameters = bakMaat ? { ...zicht.parameters, ...Object.fromEntries(Object.entries(bakMaat).map(([k, w]) => [k, par(w)])) } : zicht.parameters;
     per.set(romp, (lokaal = berekenTemplate({ ...zicht, parameters, modulair: { ...(zicht.modulair ?? STANDAARD_MODULAIR), basis: "bak", deksel: false } })));
   }
   return { romp, lokaal, id: s.pad, ...(volgt === undefined ? {} : { volgt: splitsRompPad(volgt).pad }) };
@@ -261,8 +261,7 @@ function lokaalBlok(o: Ontwerp, r: TemplateResultaat, id: string, volgt?: string
 
 /** RP1 (V833): de matrix van een romp: van haar eigen assen naar de dichte stand van de hele doos. De doos zelf (de eerste romp van de zwenkniveaus) ligt al op haar plaats: undefined. */
 function rompMatrix(r: Pick<TemplateResultaat, "modulair">, romp: string): Mat | undefined {
-  const m = r.modulair;
-  return [...(m?.toren?.bakken ?? []), ...(vormVan(r).rompPlaatsen?.(r) ?? [])].find((x) => x.romp === romp)?.matrix;
+  return (vormVan(r).rompPlaatsen?.(r) ?? []).find((x) => x.romp === romp)?.matrix;
 }
 
 /**
@@ -667,8 +666,7 @@ export function matenOpRomp<T extends { van?: Vec3; naar?: Vec3; punt?: Vec3; vo
  * `scharnierInBeeld` wisselt links en rechts van een deurtje (van buiten gezien). Elke andere doos: de kant zelf (G22).
  */
 export function gespiegeld(o: Ontwerp): boolean {
-  if (o.template !== "modulair" || BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].invoer !== "toren") return false;
-  return !torenMaten(metTorenInvoer(o)).achter;
+  return o.template === "modulair" && !!vormVanOntwerp(o).gespiegeld?.(o);
 }
 export function kantInBeeld(o: Ontwerp, kant: Kant): Kant {
   if (!gespiegeld(o)) return kant;

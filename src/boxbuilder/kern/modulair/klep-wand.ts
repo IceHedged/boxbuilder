@@ -4,14 +4,14 @@
 // in de wand (V567 (4), V573 (3)). De zwenkniveaus weigeren zo'n klep (`zwenkKlepWand`, zwenk.ts). De toren en de
 // ladetoren laten haar toe; de botsingscontrole KB5 meldt haar dan met deze reden en remedie (`botsRegels`). Dit bestand
 // zoekt die kleppen, bij elke basis met meer rompen. Zuivere functies, geen DOM.
+import { vormVanOntwerp } from "../contract/vormen";
 import { doorsnede, draai, overlap, TOLERANTIE, vlak, type P2 } from "../botsing";
 import type { Ontwerp } from "../ontwerp";
 import type { Blok3D } from "../ruimte";
 import type { TemplateResultaat } from "../templates/type";
-import { BASIS } from "./basis";
 import { alleRuimtes, splitsRompPad, STANDAARD_MODULAIR, type Kant } from "./boom";
 import { alleRuimteMaten, buitenwanden, doosMaten } from "./cellen";
-import { alleRompen, meerRompen, metTorenInvoer, padInRomp, ruimteLeeg } from "./rompen";
+import { alleRompen, meerRompen, padInRomp, ruimteLeeg } from "./rompen";
 
 /** V631: een klep onder de rand die naar een wand van haar romp scharniert: het pad van haar cel (met de romp) en de kant. */
 export interface KlepOnderRand {
@@ -28,7 +28,7 @@ export interface KlepOnderRand {
 export function kleppenOnderRand(ontwerp: Ontwerp): KlepOnderRand[] {
   if (ontwerp.template !== "modulair" || !meerRompen(ontwerp)) return [];
   // TO1: een toren heeft geen Li, Wi en Hi: de maten van haar bakken komen uit haar eigen invoer
-  const o = BASIS[(ontwerp.modulair ?? STANDAARD_MODULAIR).basis].rompen === "lagen" ? metTorenInvoer(ontwerp) : ontwerp;
+  const o = vormVanOntwerp(ontwerp).volledigeInvoer?.(ontwerp) ?? ontwerp;
   const uit: KlepOnderRand[] = [];
   for (const r of alleRompen(o)) {
     const md = r.ontwerp.modulair ?? STANDAARD_MODULAIR;

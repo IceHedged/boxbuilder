@@ -22,7 +22,7 @@ import { herzien } from "../herzien";
 import { BASIS } from "./basis";
 import { STANDAARD_MODULAIR, type Ruimte } from "./boom";
 import { vormVanOntwerp } from "../contract/vormen";
-import { rompRuimte, torenBak } from "./rompen";
+import { rompRuimte } from "./rompen";
 
 /** TO1, RP2: is dit ontwerp een modulaire doos met de rompen in lagen (de basis toren; niet de Bakkentoren van vóór 0.9.6, G22)? */
 export function inLagen(o: Ontwerp): boolean {
@@ -79,8 +79,7 @@ export function bakBlokken(r: Pick<TemplateResultaat, "modulair">): string[][] {
 
 /** RP5: de binnenmaten (karton) van een romp: de torenbak (TO1), de zwenkbak (ZN1) of Li, Wi en Hi van de invoer (LO1; de doos van de zwenkniveaus). */
 export function rompMaten(o: Ontwerp, romp: string): { Li: number; Wi: number; Hi: number } {
-  if (BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].rompen === "lagen") return torenBak(o);
-  return vormVanOntwerp(o).eigenMaat?.(o, romp) ?? { Li: waarde(o, "Li"), Wi: waarde(o, "Wi"), Hi: waarde(o, "Hi") };
+  return vormVanOntwerp(o).bakMaat?.(o) ?? vormVanOntwerp(o).eigenMaat?.(o, romp) ?? { Li: waarde(o, "Li"), Wi: waarde(o, "Wi"), Hi: waarde(o, "Hi") };
 }
 
 /**

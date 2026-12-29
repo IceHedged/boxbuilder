@@ -27,7 +27,7 @@ import { metVoorwerpMaat } from "./voorwerp-maat";
 import { aanslagVan } from "./module/deurtje";
 import { MAGNEET_CEL } from "./module/klep";
 import { BASIS, ietsBoven, losDeksel } from "./basis";
-import { torenBak } from "./rompen";
+import { vormVanOntwerp } from "../contract/vormen";
 
 export interface NiveauMaat {
   /** Vanaf 0. */
@@ -1397,7 +1397,7 @@ export function doosMatenVan(o: Ontwerp): RuimteMaten {
   const m: Modulair = ruimte === m0.ruimte ? m0 : { ...m0, ruimte };
   // 27.31, TO1 (0.9.6, V516), RP2: bij de basis toren is de doos van MR16 een bak van de toren: Li, Wi en Hi volgen uit
   // de invoer van H17.2 (`torenBak`); bij elke andere basis zijn zij de invoer (ongewijzigd)
-  const maat = BASIS[m.basis].invoer === "toren" ? torenBak(o) : { Li: waarde(o, "Li"), Wi: waarde(o, "Wi"), Hi: waarde(o, "Hi") };
+  const maat = vormVanOntwerp(o).bakMaat?.(o) ?? { Li: waarde(o, "Li"), Wi: waarde(o, "Wi"), Hi: waarde(o, "Hi") };
   const Hi = maat.Hi;
   // MR1: netto Li − 2p × Wi − 2p (H11.1), Hr = Hi − p
   const bak = bouwBak(maat.Li, maat.Wi, Hi, t, P);

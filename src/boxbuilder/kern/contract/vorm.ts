@@ -79,6 +79,14 @@ export interface Vorm {
   ladeReeks?: true;
   /** H7, TO1: de delen van het geheel heten zoals die van deze oudere template (`deel.<template>.<code>`, H17). */
   deelNamenVan?: TemplateId;
+  /** H1, TO1: het ontwerp met elke invoer die de formules van deze vorm nodig hebben (wat ontbreekt: de standaard). */
+  volledigeInvoer?(o: Ontwerp): Ontwerp;
+  /** H1, TO1: Li, Wi en Hi van een romp als zij niet de invoer zijn (alle rompen gelijk: de torenbak). */
+  bakMaat?(o: Ontwerp): { Li: number; Wi: number; Hi: number };
+  /** H1, BT1, BT3: de helft van een romp (A staat vast, B draait mee). */
+  rompHelft?(o: Ontwerp, romp: string): "A" | "B" | undefined;
+  /** H1, M9 (V581): staat het geheel gespiegeld (voor en achter gewisseld)? */
+  gespiegeld?(o: Ontwerp): boolean;
   /** H8: de open stand in "Klaar" en op het voorblad, uit de stand van altijd (`standBij(r, 1)`). */
   openStand?(r: Pick<TemplateResultaat, "lades">, stand: Stand): Stand;
 }
