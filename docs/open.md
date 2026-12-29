@@ -124,3 +124,12 @@ Eén regel per open punt uit de tabellen "Open" van 0.9.7 en 0.9.8 (stap D6). De
 | De tekst van HM7 in het plan ("ongeveer 70 %") klopt niet met de bouw; de bouw geldt (besluit K3). | Niet hersteld (andere reden) | 197 |
 | `--ruimte-pijl` is in licht 2,4 : 1 op het nieuwe vlak (was 2,8); `--ruimte-botsing` 4,1 en `--ruimte-greep` 3,8. | Niet hersteld (andere reden) | 198 |
 | `CHANGELOG.md`: nog te noemen zijn de vervallen sleutels, het menu Beeld in StabApp Export, het nieuwe icoon met het script en de gewijzigde snapshots (W4). | Niet hersteld (andere reden) | 199 |
+
+## Uit 0.9.9
+
+| Punt | Onderdeel |
+| --- | --- |
+| Twee schermtests met 3D (MO5 in `maatlijnen`, DI5 in `materiaal-092`) halen op een trage Windows-machine van GitHub soms hun tijdgrens van 30 s niet. | tests |
+| `x1-geldige-xml.zwaar.test.ts`: chitsu C heeft meer dan 20 s nodig; de test draait daarom niet mee. | tests |
+| De toren deelt paneel, maten en beelden met de oude kaart Bakkentoren. | toren |
+| 26 oude branches kunnen weg (`docs/archief.md`). | repo |
