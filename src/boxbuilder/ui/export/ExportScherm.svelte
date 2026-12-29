@@ -17,6 +17,8 @@
   import AfdrukVenster from "../../../stab/ui/export/AfdrukVenster.svelte";
   import { PAPIER, type Papier } from "../../../stab/export/afdrukken";
   import { inTauri, TauriBestanden } from "../../../stab/bibliotheek/tauri-bestanden";
+  import Exportvoorbeeld from "./Exportvoorbeeld.svelte";
+  import { lees, SLEUTEL, type Keuzes, type Regel } from "./keuzes";
   import Grijsbordpaneel from "../Grijsbordpaneel.svelte";
   import Materiaalprofielen from "../studio/Materiaalprofielen.svelte";
   import { staat } from "../staat.svelte";
@@ -47,30 +49,7 @@
   } = $props();
 
   // ---------------------------------------------------------------- de keuzes (EX2), onthouden
-  type Regel = "handleiding" | "grijsbord" | "papier" | "print" | "uitslagen";
-  interface Keuzes {
-    aan: Record<Regel, boolean>;
-    handleiding: { voorblad: boolean; snijoverzicht: boolean; uitleg: boolean };
-    /** papiersoorten (id) die uit staan */
-    papierUit: string[];
-    print: { grijsbord: boolean; papier: boolean };
-  }
-  const SLEUTEL = "bound.boxbuilder.export";
   const PRINTPAPIER = "bound.boxbuilder.printpapier";
-  const STANDAARD: Keuzes = {
-    aan: { handleiding: true, grijsbord: true, papier: true, print: false, uitslagen: false },
-    handleiding: { voorblad: true, snijoverzicht: true, uitleg: true },
-    papierUit: [],
-    print: { grijsbord: true, papier: true },
-  };
-  function lees(): Keuzes {
-    try {
-      const x = JSON.parse(globalThis.localStorage?.getItem(SLEUTEL) ?? "null") as Partial<Keuzes> | null;
-      return x ? { ...STANDAARD, ...x, aan: { ...STANDAARD.aan, ...x.aan }, handleiding: { ...STANDAARD.handleiding, ...x.handleiding }, print: { ...STANDAARD.print, ...x.print } } : structuredClone(STANDAARD);
-    } catch {
-      return structuredClone(STANDAARD);
-    }
-  }
   let keuzes = $state<Keuzes>(lees());
   $effect(() => {
     globalThis.localStorage?.setItem(SLEUTEL, JSON.stringify(keuzes));
@@ -500,18 +479,7 @@
     </div>
 
     <!-- EX4: het voorbeeld -->
-    <div class="voorbeeld" data-voorbeeld>
-      {#if huidig && beeld}
-        <div class="pagina"><img src={beeld} alt={huidig.titel} class:staand={huidig.formaat === "staand"} /></div>
-      {:else}
-        <div class="pagina leeg"><p class="zacht">{fout ?? (keuzes.aan[gekozen] ? t("box.e.niets") : t("box.e.staatUit"))}</p></div>
-      {/if}
-      <div class="bladeren">
-        <Knop icoon="vorige" tip={t("box.e.vorige")} maat={26} grijs={pagina > 0 ? null : t("box.e.eerstePagina")} onclick={() => blader(-1)} />
-        <span class="tekst" data-paginanummer>{#if aantal}<b>{Math.min(pagina, aantal - 1) + 1}</b> / {aantal} · {huidig?.titel ?? ""}{:else}–{/if}</span>
-        <Knop icoon="volgende" tip={t("box.e.volgende")} maat={26} grijs={pagina < aantal - 1 ? null : t("box.e.laatstePagina")} onclick={() => blader(1)} />
-      </div>
-    </div>
+    <Exportvoorbeeld {beeld} titel={huidig?.titel ?? ""} staand={huidig?.formaat === "staand"} leeg={fout ?? (keuzes.aan[gekozen] ? t("box.e.niets") : t("box.e.staatUit"))} {pagina} {aantal} {blader} />
     {#if melding}
       <div class="toast"><Toast soort={melding.soort} tekst={melding.tekst} sluit={() => (melding = null)} /></div>
     {/if}
@@ -738,51 +706,6 @@
   .wissel[aria-checked="true"]::after {
     left: 15px;
     background: var(--papier);
-  }
-  .voorbeeld {
-    min-height: 0;
-    display: grid;
-    grid-template-rows: 1fr auto;
-    background: var(--werkvlak);
-  }
-  .pagina {
-    position: relative;
-    min-height: 0;
-    overflow: hidden;
-  }
-  .pagina.leeg {
-    display: grid;
-    place-items: center;
-  }
-  /* de pagina past in het vak (EX4): midden, zo groot als kan */
-  .pagina img {
-    position: absolute;
-    inset: 0;
-    margin: auto;
-    max-width: calc(100% - 32px);
-    max-height: calc(100% - 32px);
-    /* IN2: een pagina van de handleiding is een vel: altijd licht */
-    background: var(--vel);
-    box-shadow: 0 2px 10px var(--schaduw-18);
-    display: block;
-  }
-  .bladeren {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 6px;
-    border-top: 1px solid var(--rand);
-    background: var(--balk);
-  }
-  .bladeren .tekst {
-    min-width: 280px;
-    max-width: 60vw;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    text-align: center;
-    font-variant-numeric: tabular-nums;
   }
   .toast {
     position: absolute;
