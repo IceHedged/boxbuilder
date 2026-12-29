@@ -20,6 +20,7 @@ import { lussenBeelden } from "./modulair";
 import { vlakkenVan } from "../zicht";
 import { GROEP_LUS } from "../modulair/modules";
 import { doosDicht, inHelften, inLagen } from "../modulair/romp-los";
+import { vormVan } from "../contract/vormen";
 import { ladetorenStand } from "../modulair/ladetoren";
 import { splitpenBlokken } from "../modulair/zwenk";
 
@@ -181,15 +182,10 @@ export function torenOpen(r: TemplateResultaat, lijst: Blok3D[], scharnieren?: R
   return blokken.map((b) => naast.get(b.id) ?? b);
 }
 
-/**
- * H27.31, ZN4 (0.9.6, stap E; V601): de open stand van de zwenkniveaus in het beeld "Klaar" en op het voorblad: wat recht
- * omhoog uit zijn vak gaat (een inzet), blijft in de beelden liggen. De inzet in de doos gaat anders door de rand van de open
- * zwenkbakken, en een inzet in een zwenkbak zweeft erboven. Een doos zonder zwenkbakken: de stand van altijd (G22).
- */
+/** H27.31, V601: de open stand in het beeld "Klaar" en op het voorblad: van de vorm, anders de stand van altijd (G22). */
 export function openStand(r: TemplateResultaat): Stand {
   const stand = standBij(r, 1);
-  if (!r.modulair?.zwenk) return stand;
-  return { ...stand, lades: { ...stand.lades, ...Object.fromEntries((r.lades ?? []).filter((l) => l.richting[1] > 0).map((l) => [l.id, 0])) } };
+  return vormVan(r).openStand?.(r, stand) ?? stand;
 }
 
 /** WS4: "Klaar": de doos dicht en open, met al het papier en linnen in kleur. */

@@ -3,6 +3,7 @@
 // aansluiting is optioneel: ontbreekt zij, dan doet de gedeelde code wat zij voor een doos zonder vorm doet. Alleen typen.
 // De lagen en de reden ervan: docs/0.9.9/aansluitingen.md.
 import type { BasisRegel } from "../modulair/basis";
+import type { Stand } from "../stand";
 import type { TemplateResultaat } from "../templates/type";
 
 /** Wat een vorm in een resultaat zet: een veld van het plan (`TemplateResultaat.modulair`). */
@@ -14,4 +15,6 @@ export interface Vorm {
   rompen?: BasisRegel["rompen"];
   /** Heeft dit resultaat deze vorm? */
   inResultaat?(r: MetPlan): boolean;
+  /** H8: de open stand in "Klaar" en op het voorblad, uit de stand van altijd (`standBij(r, 1)`). */
+  openStand?(r: Pick<TemplateResultaat, "lades">, stand: Stand): Stand;
 }

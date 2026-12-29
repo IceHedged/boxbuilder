@@ -3,7 +3,7 @@
   "zwenk": {
    "kern/botsing-baan.ts": 2,
    "kern/handleiding.ts": 3,
-   "kern/instructie/overig.ts": 2,
+   "kern/instructie/overig.ts": 1,
    "kern/instructie/recept.ts": 1,
    "kern/instructie/stappen.ts": 4,
    "kern/modulair/basis.ts": 2,
@@ -14,7 +14,6 @@
    "kern/modulair/toren.ts": 1,
    "kern/modulair/voorbeeld-rompen.ts": 1,
    "kern/modulair/voorbeeld-vormen.ts": 1,
-   "pdf/handleiding.ts": 1,
    "teken/rompnamen.ts": 1,
    "ui/studio/Eigenschappen.svelte": 1,
    "ui/studio/Modulairpaneel.svelte": 16
@@ -77,7 +76,7 @@
   "kern/instructie/handeling.ts": 696,
   "kern/instructie/modulair.ts": 676,
   "kern/instructie/opening.ts": 984,
-  "kern/instructie/overig.ts": 881,
+  "kern/instructie/overig.ts": 877,
   "kern/instructie/raster.ts": 1067,
   "kern/instructie/samenvoegen.ts": 1348,
   "kern/instructie/stappen.ts": 1243,
