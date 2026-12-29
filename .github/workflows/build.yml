@@ -99,6 +99,7 @@ jobs:
         deel: [1, 2, 3, 4]
     env:
       SHARD: ${{ matrix.deel }}/4
+      VERSLAG: ${{ matrix.deel }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -119,6 +120,11 @@ jobs:
         run: node scripts/matrix-delen.mjs tests/h27-matrix.zwaar.test.ts
       - name: Meetlat deel 1 en 2
         run: npm run meetlat -- --deel=1,2 --shard=$SHARD
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: verslag-zwaar-${{ matrix.deel }}
+          path: verslag/
 
   scherm:
     needs: wijziging
@@ -143,11 +149,45 @@ jobs:
           if google-chrome --version; then echo "CHROME_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"; else npx playwright install --with-deps chromium; fi
       # met deel 3 van de meetlat (tests/ui/gouden-scherm.spec.ts)
       - name: Schermtests
-        run: npx playwright test --project=ui --shard=${{ matrix.deel }}/4 --trace off
+        run: npx playwright test --project=ui --shard=${{ matrix.deel }}/4 --trace off --reporter=list,json
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: verslag/scherm-${{ matrix.deel }}.json
       # O8 (SD3): de snelheid alleen, met één werker, na de andere tests
       - name: Snelheid
         if: matrix.deel == 1
-        run: npx playwright test --project=snelheid --no-deps --trace off
+        run: npx playwright test --project=snelheid --no-deps --trace off --reporter=list,json
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: verslag/snelheid.json
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: verslag-scherm-${{ matrix.deel }}
+          path: verslag/
+
+  # R8, deel 5 van de meetlat: elke test van de basislijn bestaat nog, met dezelfde uitkomst
+  testlijst:
+    needs: [wijziging, zwaar, scherm]
+    if: needs.wijziging.outputs.code == 'true' && needs.wijziging.outputs.alles == 'true'
+    runs-on: ubuntu-latest
+    env:
+      VERSLAG: snel
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - name: Afhankelijkheden installeren
+        run: npm ci
+      - name: Snelle tests, met verslag
+        run: npm test
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: verslag-*
+          path: verslag
+          merge-multiple: true
+      - name: Meetlat deel 5
+        run: npm run meetlat -- --deel=5 --lijsten=verslag
 
   volledig-windows:
     needs: wijziging
@@ -189,7 +229,7 @@ jobs:
 
   # De .msi en, bij een nieuwe versie op main, de tag en de release: pas als alle andere taken groen zijn
   windows:
-    needs: [wijziging, snel, zwaar, scherm, volledig-windows]
+    needs: [wijziging, snel, zwaar, scherm, testlijst, volledig-windows]
     if: needs.wijziging.outputs.code == 'true' && needs.wijziging.outputs.alles == 'true'
     runs-on: windows-latest
     steps:

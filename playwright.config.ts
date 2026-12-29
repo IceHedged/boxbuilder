@@ -2,7 +2,8 @@
 // Bouwplan 0.8.7, CL4: op Windows en in de CI blijft het Edge; op Linux (de cloudsessie) de Chrome van CHROME_PATH.
 import { defineConfig } from "@playwright/test";
 
-const opLinux = process.platform !== "win32" && !process.env.CI;
+// Onderhoud 0.9.9, C5: ook op een Linux-machine van GitHub (CHROME_PATH, anders de Chromium van Playwright); Windows: Edge.
+const opLinux = process.platform !== "win32";
 // Zoals op de CI-runner: geen grafische kaart (software-rendering).
 const args = ["--disable-gpu"];
 // Bouwplan 0.8.8, HS12 (O3): Chrome op Linux maakt een bestandsnaam met een teken buiten ASCII ("Vakkenbak – B1.svg")

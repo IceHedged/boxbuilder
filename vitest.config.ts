@@ -23,6 +23,8 @@ export default defineConfig({
     // Onderhoud 0.9.9: de meetlat (tests/gouden/*.gouden.test.ts) draait alleen via scripts/meetlat.ts (GOUDEN).
     exclude: [...(process.env.ZWAAR ? [] : ["tests/**/*.zwaar.test.ts"]), ...(process.env.GOUDEN ? [] : ["tests/**/*.gouden.test.ts"])],
     environment: "node",
+    // Onderhoud 0.9.9, C5: in de CI ook een JSON-verslag per opdracht, voor de testlijst (deel 5 van de meetlat).
+    ...(process.env.VERSLAG && !process.env.GOUDEN ? { reporters: ["default", "json"], outputFile: { json: `verslag/${process.env.VERSLAG}-${process.pid}.json` } } : {}),
     // Bouwplan 0.8.8, SD16: `npm test` zonder isolatie per bestand (de modules worden één keer per werker geladen).
     // Bewijs: in vier runs dezelfde 5120 tests met dezelfde uitkomst als met isolatie (statusbestand 0.8.8, stap D).
     // De zware tests (ZWAAR=1) houden de isolatie.
