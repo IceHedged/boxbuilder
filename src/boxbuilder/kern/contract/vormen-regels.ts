@@ -1,5 +1,6 @@
 // Onderhoud 0.9.9, H2 en H3: het register van de vormen, de laag van de regels. Het leest de regels van elke vorm; alleen
 // bestanden die de regels zelf niet inlezen, mogen dit register gebruiken (geen nieuwe kring, ST6). Geen DOM.
+import { LADETOREN_REGELS } from "../../vormen/ladetoren/aansluiting";
 import { ZWENK_REGELS } from "../../vormen/zwenk/aansluiting";
 import type { Ontwerp } from "../ontwerp";
 import type { Blok3D } from "../ruimte";
@@ -8,7 +9,7 @@ import type { TemplateResultaat } from "../templates/type";
 import type { MetPlan, VormRegels } from "./vorm";
 import { GEEN_VORM, vormVan, vormVanOntwerp } from "./vormen";
 
-export const VORM_REGELS: readonly VormRegels[] = [ZWENK_REGELS];
+export const VORM_REGELS: readonly VormRegels[] = [LADETOREN_REGELS, ZWENK_REGELS];
 
 const GEEN: VormRegels = { vorm: GEEN_VORM };
 /** De regels van de vorm van een resultaat, of de lege. */

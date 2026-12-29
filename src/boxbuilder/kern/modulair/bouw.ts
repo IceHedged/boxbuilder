@@ -10,7 +10,6 @@ import { berekenMagneetdoos, MAGNEETDOOS } from "../templates/magneetdoos";
 import { BAKKENTOREN, berekenBakkentoren, torenMaten } from "../templates/bakkentoren";
 import { alleRompen, laagVan, metTorenInvoer, rompenZonderPlaats, rompSoorten, torenBak } from "./rompen";
 import { gebouwdeBakken, plaatsTorenBak, torenBouwplan, torenDekselEerst, torenFouten, torenKaderRemedie, torenMetBakken } from "./toren";
-import { bouwLadetoren, ladetorenBouwplan } from "./ladetoren";
 import { metKlepTegenWand } from "./klep-wand";
 import { regelsVan, regelsVanOntwerp } from "../contract/vormen-regels";
 import { rompOntwerp } from "./rompen";
@@ -100,8 +99,6 @@ function berekenBasis(o0: Ontwerp): TemplateResultaat {
   // klepstop en geen acrylspiegel van de basis); elke andere basis: de code van altijd
   // V633 (O-096-61): een klep onder de rand die naar een wand scharniert, gaat open tot waar zij de wand raakt
   if (BASIS[m.basis].rompen === "lagen") return metKlepTegenWand(o, berekenToren(o), dikten(o).p);
-  // 27.31, LO1, LO2 (0.9.6): de ladetoren: elke romp door dezelfde motor (`berekenDoos`), daarna op haar plaats
-  if (BASIS[m.basis].rompen === "twee") return metKlepTegenWand(o, bouwLadetoren(o, berekenRompDoos, voegHulpmiddelToe), dikten(o).p);
   // een vorm met een eigen opbouw (kern/contract): elke romp door dezelfde motor, daarna op haar plaats
   return regelsVanOntwerp(o).bouw?.(o, { berekenRomp: berekenRompDoos, voegHulpmiddel: voegHulpmiddelToe }) ?? berekenDoos(o);
 }
@@ -900,8 +897,7 @@ function bouwplan(r: TemplateResultaat, bekleding: Parameters<TemplateInfo["bouw
   // de basisdoos is te herkennen aan zijn kast (O2) of het ontbreken ervan (O1). RP2 (V517): het resultaat draagt de
   // basis niet; de eerste basis van de tabel met (of zonder) kast geeft het bouwplan (bak: O1; scharnier: O2; de
   // Magneetdoos heeft hetzelfde bouwplan als O2)
-  // LO1 (0.9.6): de ladetoren heeft zijn eigen plan (het resultaat draagt het)
-  if (r.modulair?.ladetoren) return ladetorenBouwplan(r);
+  // een vorm heeft haar eigen plan (het resultaat draagt het)
   const eigen = regelsVan(r).bouwplan?.(r);
   if (eigen) return eigen;
   const metKast = r.blokken.some((b) => b.groep === "kast");

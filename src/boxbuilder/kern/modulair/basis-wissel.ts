@@ -4,7 +4,7 @@ import { BAKKENTOREN_INVOER, BAKKENTOREN_NIEUW } from "../templates/bakkentoren"
 import type { TemplateMelding } from "../templates/type";
 import { VORM_REGELS } from "../contract/vormen-regels";
 import { BASIS, type Basis } from "./basis";
-import { LADETOREN_INVOER, STANDAARD_MODULAIR, type Modulair } from "./boom";
+import { STANDAARD_MODULAIR, type Modulair } from "./boom";
 import { meerRompen, rompenMetInhoud } from "./rompen";
 
 /** RP6, H17.2: de invoer van de toren die geen standaardwaarde in het ontwerp heeft (ontbreekt = de standaard van H17.2). */
@@ -49,12 +49,6 @@ export function basisWissel(o: Ontwerp, basis: Basis): BasisWissel | { weigering
   // RP6: van de ene basis met meer rompen naar de andere (toren ↔ ladetoren): de namen van de rompen verschillen; hebben
   // de andere rompen inhoud, dan weigert de app zoals bij terug naar één romp (`basisRompen`)
   if (meerRompen(o) && rompenMetInhoud(o).length) return { weigering: "basisRompen" };
-  // RP6, LO1 (0.9.6): naar de ladetoren: de ruimte van de doos wordt de linker romp, de rechter is leeg; Li, Wi en Hi
-  // krijgen de standaard van de Ladetoren (één romp van binnen 100 × 80 × 132) en de app meldt het (`basisMaat`)
-  if (naar.rompen === "twee") {
-    const maten = Object.fromEntries(Object.entries(LADETOREN_INVOER).map(([k, w]) => [k, par(w)]));
-    return { ontwerp: { ...o, parameters: { ...o.parameters, ...maten }, modulair: { ...rest, basis } }, meldingen: [{ code: "basisMaat", waarden: { maten: Object.keys(LADETOREN_INVOER).join(", ") } }] };
-  }
   const eigen = VORM_REGELS.find((x) => x.vorm.rompen === naar.rompen)?.wissel;
   if (eigen) return eigen(o, rest, basis, par);
   // naar de toren: de standaard van H17.2 en van een nieuw ontwerp (BA3)
