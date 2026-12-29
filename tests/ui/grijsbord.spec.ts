@@ -21,5 +21,5 @@ test("GB2: formaat 500 × 350 toevoegen: de vakkenbak past op één vel", async 
   await paneel.locator('li[data-formaat="A5"] button').click();
   await paneel.locator('li[data-formaat="A4"] button').click();
   await expect(paneel.getByTestId("grijsbord-telling")).toContainText("1 × Groot");
-  await paneel.screenshot({ path: "docs/0.6/z8-paneel-grijsbord.png" });
+  await paneel.screenshot({ path: "test-results/docs/0.6/z8-paneel-grijsbord.png" });
 });

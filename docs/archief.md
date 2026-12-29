@@ -3,7 +3,7 @@
 Onderhoud 0.9.9, stap B3. Deze bestanden las geen test, geen script en geen bron; het bewijs is `docs/0.9.9/gelezen.txt` en `docs/0.9.9/blijft.txt`.
 **Alles is terug te vinden bij de tag `v0.9.8`**, bijvoorbeeld met `git show v0.9.8:docs/0.9.7/…` of op https://github.com/IceHedged/boxbuilder/tree/v0.9.8/docs.
 
-Vóór: 11990 bestanden, 2321 MB. Na: 820 bestanden, 34 MB. Weg: 11170 bestanden, 2287 MB.
+Vóór: 11990 bestanden, 2321 MB. Na: 821 bestanden, 34 MB. Weg: 11169 bestanden, 2287 MB.
 
 | Map | Weg | MB weg | Gebleven | MB gebleven |
 | --- | --- | --- | --- | --- |
@@ -30,7 +30,6 @@ Vóór: 11990 bestanden, 2321 MB. Na: 820 bestanden, 34 MB. Weg: 11170 bestanden
 | `docs/0.9.5` | 325 | 112.2 | 15 | 0.8 |
 | `docs/0.9.6` | 669 | 150.9 | 24 | 1.2 |
 | `docs/0.9.7` | 1122 | 184.5 | 59 | 4.1 |
-| `docs/referentie` | 1 | 0.1 | 0 | 0.0 |
 | `docs/ui-mockup` | 4 | 0.1 | 1 | 0.0 |
 | `docs/ui-mockup-boxbuilder` | 37 | 5.3 | 1 | 0.0 |
 | `docs/ui-mockup-modulair` | 5 | 0.2 | 2 | 0.0 |

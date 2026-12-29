@@ -14,7 +14,7 @@ type Doek = HTMLElement & { blokMaat: (id: string) => number[] | null; blokMidde
 
 const werkbalk = (page: Page) => page.getByRole("toolbar", { name: "Werkbalk" });
 const doek = (page: Page) => page.getByTestId("weergave3d");
-const MAP = "docs/0.9.6/scherm";
+const MAP = "test-results/docs/0.9.6/scherm";
 const PLAATSEN = JSON.parse(readFileSync("tests/fixtures/0.9.6/3d-plaatsen.json", "utf8")) as Plaatsen3D;
 
 test.use({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, actionTimeout: 15_000 });

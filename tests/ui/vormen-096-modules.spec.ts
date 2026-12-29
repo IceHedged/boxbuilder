@@ -13,7 +13,7 @@ const werkbalk = (page: Page) => page.getByRole("toolbar", { name: "Werkbalk" })
 const ongedaan = (page: Page) => werkbalk(page).getByRole("button", { name: /^Ongedaan maken/ });
 const doek = (page: Page) => page.getByTestId("weergave3d");
 type Doek = HTMLElement & { puntOpScherm: (p: [number, number, number]) => { x: number; y: number } };
-const MAP = "docs/0.9.6/scherm";
+const MAP = "test-results/docs/0.9.6/scherm";
 const EXPORT = "tests/fixtures/0.9.6/modules-export.json";
 /** De sleutel van de bibliotheek in de browser, en het pad van modules.json in die opslag. */
 const SLEUTEL = "bound.boxbuilder.modules";

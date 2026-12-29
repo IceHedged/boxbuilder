@@ -61,7 +61,7 @@ test("SV11 f: SVG inlezen → plaatsen → ongedaan maken → bewaren → de vor
   await venster.locator("[data-svg-l]").press("Tab");
   await expect(venster.locator("[data-svg-b]")).toHaveValue("60");
   await venster.locator("[data-svg-naam]").fill("Kruis");
-  await page.screenshot({ path: "docs/0.9.1/png/svg-venster.png" });
+  await page.screenshot({ path: "test-results/docs/0.9.1/png/svg-venster.png" });
 
   // SV6: Plaatsen: in het midden van het plateau (198 × 128: 99, 64), een veelhoek van 60 × 60
   await venster.locator("[data-svg-plaats]").click();
@@ -75,7 +75,7 @@ test("SV11 f: SVG inlezen → plaatsen → ongedaan maken → bewaren → de vor
   await expect(editor.locator('[data-uitsnede-soort="lippen"]')).toBeDisabled();
   await expect(editor.locator("[data-uitsnede-punt]")).toHaveCount(12);
   await expect(editor.locator("[data-uitsnede-meldingen] .fout")).toHaveCount(0);
-  await page.screenshot({ path: "docs/0.9.1/png/svg-geplaatst.png" });
+  await page.screenshot({ path: "test-results/docs/0.9.1/png/svg-geplaatst.png" });
 
   // SV6: ongedaan maken neemt het plaatsen terug in één stap; opnieuw zet het terug
   await editor.locator("[data-uitsnede-svg]").focus();
@@ -122,7 +122,7 @@ test("SV11 f: SVG inlezen → plaatsen → ongedaan maken → bewaren → de vor
   // rechthoek (buiten het kruis) zijn plateau, het midden (het gat) niet: daar zie je de bak eronder
   for (const h of blokken.hoeken) expect(h, JSON.stringify(blokken)).toMatch(/^inzet\.plateau/);
   expect(blokken.gat ?? "", JSON.stringify(blokken)).not.toMatch(/^inzet\.plateau/);
-  await page.screenshot({ path: "docs/0.9.1/png/svg-3d.png" });
+  await page.screenshot({ path: "test-results/docs/0.9.1/png/svg-3d.png" });
 
   // ongedaan maken in de Studio neemt de hele bewerking terug
   await page.keyboard.press("Control+z");

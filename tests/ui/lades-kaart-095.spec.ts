@@ -8,7 +8,7 @@ import { nieuwOntwerp, openDicht, toonVenster } from "./helpers/box";
 
 const doek = (page: Page) => page.getByTestId("weergave3d");
 type Doek = HTMLElement & { blokMaat: (id: string) => number[] | null; blokMidden: (id: string) => [number, number, number] | null };
-const MAP = "docs/0.9.5/png/studio";
+const MAP = "test-results/docs/0.9.5/png/studio";
 
 test.use({ deviceScaleFactor: 2 });
 

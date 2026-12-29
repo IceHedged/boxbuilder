@@ -5,7 +5,7 @@ import { mkdirSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { openDicht } from "./helpers/box";
 
-const MAP = "docs/0.9.6/scherm";
+const MAP = "test-results/docs/0.9.6/scherm";
 const doek = (page: Page) => page.getByTestId("weergave3d");
 type Doek = HTMLElement & { blokMaat: (id: string) => number[] | null; blokMidden: (id: string) => [number, number, number] | null };
 const midden = (page: Page, id: string) => doek(page).evaluate((h, id) => (h as Doek).blokMidden(id), id);

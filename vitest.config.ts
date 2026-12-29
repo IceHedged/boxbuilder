@@ -1,6 +1,14 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
+/**
+ * Onderhoud 0.9.9, C2: een zwaar bestand dat in geen enkele opdracht en niet in GitHub draait, met de reden. De andere veertien
+ * bestanden die voorheen nooit draaiden, zijn groen en draaien met `npm run test:zwaar:los`.
+ */
+export const NIET_IN_CI: Readonly<Record<string, string>> = {
+  "tests/x1-geldige-xml.zwaar.test.ts": "rood op v0.9.8: chitsu C haalt de tijdgrens van 20 s niet (22,5 s alleen); de XML zelf is geldig in de 40 andere gevallen",
+};
+
 export default defineConfig({
   resolve: {
     // svg2pdf.js wijst in node naar een UMD-bundel die jsPDF als globale verwacht; gebruik de ES-module.

@@ -21,7 +21,7 @@ test("Y2: palet en penseel (O3, sjabloon Deksel / bak / binnen, penseel 2)", asy
   await page.getByRole("button", { name: "Deksel / bak / binnen" }).blur();
   await page.keyboard.press("2");
   await page.waitForTimeout(500);
-  await page.screenshot({ path: "docs/0.5/y2-palet-penseel.png" });
+  await page.screenshot({ path: "test-results/docs/0.5/y2-palet-penseel.png" });
 });
 
 test("Y3: chitsu A half open met scharnieren", async ({ page }) => {
@@ -29,7 +29,7 @@ test("Y3: chitsu A half open met scharnieren", async ({ page }) => {
   await page.getByRole("button", { name: "Scharnieren" }).click();
   await page.getByRole("button", { name: "Half open" }).click();
   await page.waitForTimeout(600);
-  await page.screenshot({ path: "docs/0.5/y3-chitsu-a-half-open-scharnieren.png" });
+  await page.screenshot({ path: "test-results/docs/0.5/y3-chitsu-a-half-open-scharnieren.png" });
 });
 
 test("Y4: pen van chitsu A slepen (symmetrie, slotje)", async ({ page }) => {
@@ -52,7 +52,7 @@ test("Y4: pen van chitsu A slepen (symmetrie, slotje)", async ({ page }) => {
   const n = await info("pen1");
   await page.mouse.move(n.x, n.y);
   await page.waitForTimeout(300);
-  await page.screenshot({ path: "docs/0.5/y4-pen-slepen.png" });
+  await page.screenshot({ path: "test-results/docs/0.5/y4-pen-slepen.png" });
 });
 
 test("Y9: chitsu B open (kopkleppen van bord, linnen in één stuk)", async ({ page }) => {
@@ -60,7 +60,7 @@ test("Y9: chitsu B open (kopkleppen van bord, linnen in één stuk)", async ({ p
   await openDicht(page);
   await page.getByRole("slider", { name: "Open – dicht" }).fill("1");
   await page.waitForTimeout(800);
-  await page.screenshot({ path: "docs/0.5/y9-chitsu-b-open.png" });
+  await page.screenshot({ path: "test-results/docs/0.5/y9-chitsu-b-open.png" });
 });
 
 test("Y10: D7 kappen open, klep open", async ({ page }) => {
@@ -69,7 +69,7 @@ test("Y10: D7 kappen open, klep open", async ({ page }) => {
   await openDicht(page);
   await page.getByRole("slider", { name: "Open – dicht" }).fill("1");
   await page.waitForTimeout(800);
-  await page.screenshot({ path: "docs/0.5/y10-d7-kappen-open.png" });
+  await page.screenshot({ path: "test-results/docs/0.5/y10-d7-kappen-open.png" });
 });
 
 test("Y11: veelhoekbak, 8 zijden, kraag + deksel, deksel open", async ({ page }) => {
@@ -78,5 +78,5 @@ test("Y11: veelhoekbak, 8 zijden, kraag + deksel, deksel open", async ({ page })
   await openDicht(page);
   await page.locator("[data-open-dicht]").getByRole("slider", { name: "Deksel" }).fill("1");
   await page.waitForTimeout(800);
-  await page.screenshot({ path: "docs/0.5/y11-veelhoekbak-kraag.png" });
+  await page.screenshot({ path: "test-results/docs/0.5/y11-veelhoekbak-kraag.png" });
 });

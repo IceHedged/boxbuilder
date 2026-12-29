@@ -19,7 +19,7 @@ type Doek = HTMLElement & {
   blokMidden: (id: string) => [number, number, number] | null;
   puntOpScherm: (p: [number, number, number]) => { x: number; y: number };
 };
-const MAP = "docs/0.9.5/png/studio";
+const MAP = "test-results/docs/0.9.5/png/studio";
 
 test.use({ deviceScaleFactor: 2 });
 

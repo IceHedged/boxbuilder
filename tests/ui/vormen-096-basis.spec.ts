@@ -15,7 +15,7 @@ type Doek = HTMLElement & {
   blokMidden: (id: string) => [number, number, number] | null;
   puntOpScherm: (p: [number, number, number]) => { x: number; y: number };
 };
-const MAP = "docs/0.9.6/scherm";
+const MAP = "test-results/docs/0.9.6/scherm";
 
 test.use({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, actionTimeout: 15_000 });
 

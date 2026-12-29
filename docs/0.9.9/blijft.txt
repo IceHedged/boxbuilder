@@ -787,6 +787,7 @@ docs/changelog/0.9.4-vrije-vorm.md
 docs/changelog/0.9.5-lades.md
 docs/changelog/0.9.6-vormen.md
 docs/changelog/0.9.7-omzetten.md
+docs/referentie/wikkel_workshop_105x99_6up_A4.html
 docs/regels-index.md
 docs/status/0.7.2-studio.md
 docs/status/0.7.2-wikkel.md

@@ -5,3 +5,6 @@ Alleen paden: van een import, van een gelezen bestand, of van de map waar een te
 | Commit | Testbestanden | Wijziging |
 | --- | --- | --- |
 | basis-wissel | `h27-096-rompen`, `h27-096-toren-herstel` | import van `basisWissel` uit `kern/modulair/basis-wissel` |
+| zwenkdoos V7 | 18 bestanden met `zwenk` of `0.96` in de naam en twee helpers | imports naar `vormen/zwenk/` |
+| zwenkdoos V7 | `h27-096.test.ts` regel 157 | leest de bron van `kern` én van `vormen` (de code is verhuisd) |
+| C1 | 31 bestanden in `tests/ui/` | een schermbeeld gaat naar `test-results/docs/…` in plaats van `docs/…` |

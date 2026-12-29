@@ -90,6 +90,7 @@ docs/Bound – brainstorm en plan 0.8.5 modulaire dozen, magneetsluiting en inze
 docs/Bound – plan 0.9.7 laatste ronde, samenvoegen en release.md
 docs/Boxbuilder – bekleedregels kartonnage.md
 docs/changelog/0.9.6-vormen.md
+docs/referentie/wikkel_workshop_105x99_6up_A4.html
 docs/status/0.8.7-inzet.md
 docs/status/0.8.8-herstel.md
 docs/status/0.9.6-vormen.md
