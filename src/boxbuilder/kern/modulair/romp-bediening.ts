@@ -3,7 +3,7 @@
 // en een pad met de naam van de romp ("laag2~0.0.0"): zij lezen in het ontwerp gezien vanuit die romp (`rompOntwerp`),
 // en elke keuze wordt daarna gekeurd met `pasToe` op het HELE ontwerp (de regels van TO2, ZN1–ZN4 en LO1–LO3 gelden
 // tussen de rompen). Een ontwerp met één romp loopt door precies dezelfde code als vóór 0.9.6 (G22). Geen DOM.
-import { vormVanOntwerp } from "../contract/vormen";
+import { vormVan, vormVanOntwerp } from "../contract/vormen";
 import { MATERIAALMELDINGEN } from "../materiaal";
 import type { Ontwerp, Parameter } from "../ontwerp";
 import { inverseMat, matPunt, type Blok3D, type Mat, type Vec3 } from "../ruimte";
@@ -580,7 +580,7 @@ export function botsRegels(o: Ontwerp, r: TemplateResultaat, botsingen: readonly
   };
   const celVan = (id: string) => celVanBlok(o, r, id, blok.get(id)?.volgt);
   // V630: de blokken van elke lade door de wand aan de naad (een blok dat volgt, hoort bij zijn kern), en de zwenkbakken
-  const bakken = r.modulair?.zwenk?.bakken ?? [];
+  const bakken = vormVan(r).zwenkendeBakken?.(r) ?? [];
   const naadLades = new Set(bakken.flatMap((x) => x.naadLades ?? []));
   const naadLadeVan = new Map<string, string>();
   for (const l of r.lades ?? []) if (naadLades.has(l.id)) for (const id of l.blokken) naadLadeVan.set(id, l.id);

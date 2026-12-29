@@ -24,6 +24,8 @@ export interface Vorm {
   gelijkeRompen?: string;
   /** H7: de letters achter de code van een deel in een romp, met de sleutel van de naam ({n} = het tweede deel van het patroon). */
   letters?: readonly (readonly [RegExp, Sleutel])[];
+  /** H4, ZN4 (V567): de bakken die ook dicht gebruikt worden: het voorvoegsel van hun blokken en hun lades aan de naad. */
+  zwenkendeBakken?(r: MetPlan): readonly { voor: string; naadLades?: string[] }[];
   /** H8: de open stand in "Klaar" en op het voorblad, uit de stand van altijd (`standBij(r, 1)`). */
   openStand?(r: Pick<TemplateResultaat, "lades">, stand: Stand): Stand;
 }

@@ -1,7 +1,6 @@
 {
  "vormnaam": {
   "zwenk": {
-   "kern/botsing-baan.ts": 2,
    "kern/handleiding.ts": 3,
    "kern/instructie/overig.ts": 1,
    "kern/instructie/recept.ts": 1,
@@ -9,7 +8,7 @@
    "kern/modulair/basis.ts": 2,
    "kern/modulair/bouw.ts": 2,
    "kern/modulair/gereedschap.ts": 3,
-   "kern/modulair/romp-bediening.ts": 7,
+   "kern/modulair/romp-bediening.ts": 6,
    "kern/modulair/rompen.ts": 3,
    "kern/modulair/toren.ts": 1,
    "ui/studio/Eigenschappen.svelte": 1,
