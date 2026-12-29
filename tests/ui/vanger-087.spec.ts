@@ -62,7 +62,7 @@ test("MU41: Sieradendoos → Sluiting → klik op de lade: ladevanger aan; staal
   // MG3: een staalplaatje in de lade
   await page.locator('[data-vanger-paar="staal"]').click();
   await expect(page.locator('[data-vanger-paar="staal"]')).toHaveAttribute("aria-pressed", "true");
-  await page.screenshot({ path: "docs/0.8.7/png/studio/vanger-aan.png" });
+  await page.screenshot({ path: "test-results/docs/0.8.7/png/studio/vanger-aan.png" });
 
   // MU41, MG6: slepen aan de magneet in de achtergrens (vanger1.1, in de achterwand B): ver naar links, hij stopt op de rand
   const info = await doek(page).evaluate((h) => (h as Doek).sleepinfo("vanger1.1"));
@@ -75,7 +75,7 @@ test("MU41: Sieradendoos → Sluiting → klik op de lade: ladevanger aan; staal
   // de plaats is vastgezet: Automatisch staat uit
   await expect(page.locator('[data-vanger-auto="auto"]')).toHaveAttribute("aria-pressed", "false");
   await expect(opbouw.first()).toBeVisible();
-  await page.screenshot({ path: "docs/0.8.7/png/studio/vanger-slepen.png" });
+  await page.screenshot({ path: "test-results/docs/0.8.7/png/studio/vanger-slepen.png" });
   // "Automatisch": de plaats van S3
   await page.locator('[data-vanger-auto="auto"]').click();
   await expect(page.locator('[data-vanger-auto="auto"]')).toHaveAttribute("aria-pressed", "true");

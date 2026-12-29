@@ -5,13 +5,13 @@
 //
 // Let op (W2, plan 0.8 risico's): de rol van een paneel komt nu nog uit de geometrie van de vouw (rolVan). BR1 zet
 // de rol in de uitslaggenerator (W7); dan vervalt rolVan.
+import { GROEP_ARM, vormVan } from "../../contract/vormen";
 import { velPlaat } from "../../bekleding/velnaam";
 import type { Bekledingsvlak } from "../../bekleding/vlakken";
 import { SCHOT_FLAP, vanDeGoedeKant } from "../../bekleding/vormen";
 import { opElkePlaat } from "../scharnier";
 import { plekOpVel } from "../plek";
 import { draaiBeeld, standTussen } from "../geheel";
-import { GROEP_ARM } from "../../modulair/zwenk";
 import { standVan } from "../../stand";
 import { binnenVeelhoek, gatRingen, platBij, rondes as vouwRondes, vouw, lokaal, oppervlak2, VOUWSOORT, vouwSoortVan, BINNENKRUIS, BINNENKRUIS_DEKSEL, type Geplaatst, type Paneel, type VouwSoort } from "../../bekleding/vouwreeks";
 import { context, handleidingBlokken, klepAanDoos, stapBlokken } from "../../handleiding";
@@ -1222,7 +1222,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
     const opVel = liggend && !vanBoven && soort !== "binnen" && v.groep !== "binnen";
     // H27.31, LO1, V597 (0.9.6, stap E): het middendeel en de romp van de ladetoren worden stuk per stuk bekleed: wat al
     // geplakt is, staat ook in het beeld met het volgende platte vel (anders leek het karton weer kaal; WS1)
-    const stukkenLadetoren = v.groep !== "binnen" && (!!c.r.modulair?.ladetoren || !!v.extra?.scharnierHoek);
+    const stukkenLadetoren = v.groep !== "binnen" && (!!vormVan(c.r).stukVoorStuk || !!v.extra?.scharnierHoek);
     // (G-23, V935: een gelijke losse plaat die wacht, op de tafel naast het vel, in elk beeld van dit vel)
     const wachtend = new Map<string, Blok3D>();
     // V956 (0.9.7, stap H; H-8; WS1): bij de oude kaarten staat wat al geplakt is ook in het beeld met het volgende platte vel: het

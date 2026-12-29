@@ -77,7 +77,7 @@ import { afInStand } from "../../src/boxbuilder/kern/botsing-baan";
 import { uitElkaarStand } from "../../src/boxbuilder/kern/modulair/bediening";
 import { vangerBlokken } from "../../src/boxbuilder/kern/modulair/module/vanger";
 import { uitElkaar } from "../../src/boxbuilder/kern/modulair/plaats";
-import { splitpenBlokken } from "../../src/boxbuilder/kern/modulair/zwenk";
+import { splitpenBlokken } from "../../src/boxbuilder/vormen/zwenk/regels";
 import { matPunt, type Blok3D } from "../../src/boxbuilder/kern/ruimte";
 import { standBij, standMatrices, zetInFasen, type Stand } from "../../src/boxbuilder/kern/stand";
 import type { TemplateResultaat } from "../../src/boxbuilder/kern/templates/type";

@@ -66,7 +66,7 @@ test("MT37: Lege basisdoos → Inzet → Uitsnedes bewerken → rechthoek → sl
   await page.getByRole("option", { name: /^Flesje/ }).click();
   await expect(editor.locator('[data-uitsnede-veld="l"]')).toHaveValue("122");
   await expect(editor.locator("[data-uitsnede-meldingen]")).toBeVisible();
-  await page.screenshot({ path: "docs/0.8.7/png/studio/uitsnede-editor.png" });
+  await page.screenshot({ path: "test-results/docs/0.8.7/png/studio/uitsnede-editor.png" });
 
   // Ctrl + Z: één stap terug (het voorwerp), Ctrl + Y: weer vooruit
   await editor.getByTestId("uitsnede-voorwerp").focus();
@@ -81,7 +81,7 @@ test("MT37: Lege basisdoos → Inzet → Uitsnedes bewerken → rechthoek → sl
   await expect(page.locator("[data-eg-uitsnedes] li")).toHaveCount(1);
   await expect(page.locator("[data-eg-uitsnedes]")).toContainText("Flesje 122 × 42, met lippen");
   await expect(page.locator('[data-opbouw="uitsnede"]')).toHaveCount(1);
-  await page.screenshot({ path: "docs/0.8.7/png/studio/inzet-eigenschappen.png" });
+  await page.screenshot({ path: "test-results/docs/0.8.7/png/studio/inzet-eigenschappen.png" });
 
   // Export: de PDF heeft het vel vouwkarton (MD22)
   await werkbalk(page).getByRole("button", { name: "PDF", exact: true }).click();

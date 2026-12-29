@@ -71,7 +71,7 @@ test("Z4: clamshell met lade open in 3D (zelfde stand als het voorblad, AZ4)", a
   await openDicht(page);
   await page.getByRole("slider", { name: "Open – dicht" }).fill("1");
   await page.waitForTimeout(800);
-  await page.screenshot({ path: "docs/0.6/z4-clamshell-met-lade-3d-open.png" });
+  await page.screenshot({ path: "test-results/docs/0.6/z4-clamshell-met-lade-3d-open.png" });
 });
 
 test("TN1–TN3 (plan 0.8.2, A), BB-B8: op geen enkele kaart staat een maat; elke kaart heeft een naam", async ({ page }) => {

@@ -8,7 +8,7 @@ import { kb5Van } from "../src/boxbuilder/kern/botsing-baan";
 import { invarianten } from "../src/boxbuilder/kern/invarianten";
 import { legeRuimte, type Ruimte } from "../src/boxbuilder/kern/modulair/boom";
 import { pasToe, type Gereedschap, type Weigering } from "../src/boxbuilder/kern/modulair/gereedschap";
-import { TOREN_ANDERE_HELFT, torenFouten } from "../src/boxbuilder/kern/modulair/toren";
+import { TOREN_ANDERE_HELFT, torenFouten } from "../src/boxbuilder/vormen/toren/regels";
 import { voorbeeldRomp } from "../src/boxbuilder/kern/modulair/voorbeeld-rompen";
 import type { Ontwerp, Parameter } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";

@@ -9,7 +9,7 @@ import { pasToe, zetDoosMaat, type Gereedschap, type Weigering } from "../src/bo
 import { metRompRuimte, ZWENK_LINKS } from "../src/boxbuilder/kern/modulair/rompen";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { voorbeeldRomp } from "../src/boxbuilder/kern/modulair/voorbeeld-rompen";
-import { zwenkFouten, zwenkMaten } from "../src/boxbuilder/kern/modulair/zwenk";
+import { zwenkFouten, zwenkMaten } from "../src/boxbuilder/vormen/zwenk/regels";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { omhulling } from "../src/boxbuilder/kern/ruimte";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";

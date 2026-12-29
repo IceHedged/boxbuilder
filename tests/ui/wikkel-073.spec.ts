@@ -46,7 +46,7 @@ test("kikko-99: binnenkant met gatenschema en raster, en de PDF", async ({ page 
   await zet(page.getByRole("group", { name: "Taal" }).getByRole("button", { name: "NL", exact: true }), true);
 
   // BT-10: de binnenpagina als PNG
-  if (process.env.BOUND_PNG) await deel.locator("[data-vel]").screenshot({ path: "docs/0.7.3/kikko-99-binnenkant.png" });
+  if (process.env.BOUND_PNG) await deel.locator("[data-vel]").screenshot({ path: "test-results/docs/0.7.3/kikko-99-binnenkant.png" });
 
   // PDF: één vel dubbelzijdig = 2 pagina's
   await zet(page.getByRole("switch", { name: "Wikkel (PDF)" }), true);

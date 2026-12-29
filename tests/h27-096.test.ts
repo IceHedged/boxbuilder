@@ -15,12 +15,12 @@ import { losseBakMaten } from "../src/boxbuilder/kern/modulair/losse-bak";
 import { LUCHT } from "../src/boxbuilder/kern/modulair/module/gedeeld";
 import { rompNamen, rompOntwerp, rompSoorten, torenBak, zwenkBak } from "../src/boxbuilder/kern/modulair/rompen";
 import { WAND_MARGE } from "../src/boxbuilder/kern/modulair/romp-bediening";
-import { TOREN_ANDERE_HELFT, vrijeHoogte } from "../src/boxbuilder/kern/modulair/toren";
+import { TOREN_ANDERE_HELFT, vrijeHoogte } from "../src/boxbuilder/vormen/toren/regels";
 import { kb5Van, KB5_GRENS, KB5_STAP } from "../src/boxbuilder/kern/botsing-baan";
 import { invarianten } from "../src/boxbuilder/kern/invarianten";
 import { FRONTPLAAT_DIKTE, VOETJES as VOETJES_KERN, VULLING as VULLING_KERN, ZWENK } from "../src/boxbuilder/kern/modulair/boom";
-import { ladetorenMaten, ladetorenStand, ladeUitsteek } from "../src/boxbuilder/kern/modulair/ladetoren";
-import { armAfstand, zwenkFouten, zwenkKleinsteLengte, zwenkMaten, zwenkPlaats, zwenkStand } from "../src/boxbuilder/kern/modulair/zwenk";
+import { ladetorenMaten, ladetorenStand, ladeUitsteek } from "../src/boxbuilder/vormen/ladetoren/regels";
+import { armAfstand, zwenkFouten, zwenkKleinsteLengte, zwenkMaten, zwenkPlaats, zwenkStand } from "../src/boxbuilder/vormen/zwenk/regels";
 import { omhulling } from "../src/boxbuilder/kern/ruimte";
 import { standBij, standVan } from "../src/boxbuilder/kern/stand";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
@@ -154,7 +154,7 @@ describe("27.31 en 27.32: opbouw, stand 0.9.6, besluiten en G25", () => {
     expect(tabel).toContain("**Bijgeschreven bij STOP 2 (25 december 2026, antwoord 11a; V564–V575, V578–V580, V583, V584, V627–V631):**");
     const namen = [...tabel.matchAll(/`([A-Za-z]+)`/g)].map((m) => m[1]!);
     const bron = (map: string) => (readdirSync(map, { recursive: true }) as string[]).filter((f) => /\.(ts|svelte)$/.test(f)).map((f) => readFileSync(`${map}/${f}`, "utf8")).join("\n");
-    const kern = bron("src/boxbuilder/kern");
+    const kern = ["src/boxbuilder/kern", "src/boxbuilder/vormen"].map(bron).join("\n");
     const ui = bron("src/boxbuilder/ui");
     const woord = (tekst: string, n: string) => new RegExp(`(?<![A-Za-z0-9])${n}(?![A-Za-z0-9])`).test(tekst);
     // deze vier weigert de bediening (het bestand `modules.json` lezen en schrijven): zo staat het ook in EG3 en in de tabel

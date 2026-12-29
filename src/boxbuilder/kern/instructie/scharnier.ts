@@ -2,6 +2,7 @@
 // de maten "15 · j · 15" · c. de strook neergelegd en aangewreven, ook in de spleet. Een strook over een andere
 // strook (SN4) heeft dekking 0,7 en een maat voor de overlap. De strook ligt op de ribbe van zijn twee platen (SN3).
 // Geen DOM.
+import { vormVan } from "../contract/vormen";
 import type { Blok3D, Vec3 } from "../ruimte";
 import type { LinnenScharnier } from "../scharnieren";
 import type { Beeld, BeeldMaat } from "./handeling";
@@ -91,7 +92,7 @@ export function scharnierBeelden(c: ReceptContext, blokken: Blok3D[], scharniere
     const groep = vel ? scharnieren.map((x) => perId.get(x)).filter((x): x is NonNullable<typeof x> => !!x && x.stroken[0].vel === vel) : [s];
     for (const x of groep) gedaan.add(x.id);
     if (s.evenwijdig) {
-      evenwijdigeStrook(s, blokken, strookIds, gelegd, uit, metLinnen, (id) => plaatCode(c.r, blokken, id), opElkePlaat(c.t, !!c.r.modulair?.ladetoren));
+      evenwijdigeStrook(s, blokken, strookIds, gelegd, uit, metLinnen, (id) => plaatCode(c.r, blokken, id), opElkePlaat(c.t, !!vormVan(c.r).korteStrook));
       continue;
     }
     if (groep.length > 1) {
@@ -141,7 +142,7 @@ export function scharnierBeelden(c: ReceptContext, blokken: Blok3D[], scharniere
     }
     const b = uit.voeg({
       soort: "lijmen",
-      zin: zin(over ? "beeld.strookOver" : c.r.modulair?.ladetoren ? "beeld.strookLijmKort" : "beeld.strookLijm", { code: naam, a: ca, b: cb, j: g(j), ...(over ? { maat: g(overlapLangs(over, over.volgt === s.platen[0] ? A : B, d)) } : {}) }),
+      zin: zin(over ? "beeld.strookOver" : vormVan(c.r).korteStrook ? "beeld.strookLijmKort" : "beeld.strookLijm", { code: naam, a: ca, b: cb, j: g(j), ...(over ? { maat: g(overlapLangs(over, over.volgt === s.platen[0] ? A : B, d)) } : {}) }),
       noemt: [s.platen[0], s.platen[1], "rol.strook"],
       delen: [...delenVan(rest.filter((x) => x.id !== ida && x.id !== idb), (x) => (x.id === PA.id || x.id === PB.id ? "gastheer" : "rest")), ...delenVan(boven, () => "actie").map((x) => ({ ...x, ...(dekking ? { dekking } : {}) }))].map(metLinnen),
       symbolen: [{ soort: "lijm" }],
@@ -165,7 +166,7 @@ export function scharnierBeelden(c: ReceptContext, blokken: Blok3D[], scharniere
   }
   // LO1, V596 (0.9.6), BC2b: de linker en de rechter romp zijn elkaars spiegelbeeld: elk beeld kiest de camera waarin de
   // strook te zien is (één camera voor de groep ziet er altijd een niet)
-  if (c.r.modulair?.ladetoren) for (const b of uit.lijst) b.kiesCamera = true;
+  if (vormVan(c.r).korteStrook) for (const b of uit.lijst) b.kiesCamera = true;
   return uit.lijst;
 }
 

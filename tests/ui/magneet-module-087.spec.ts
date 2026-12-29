@@ -46,7 +46,7 @@ test("MU41: Doos met luikjes → Sluiting → klik op de klep: magneet aan (magn
   await expect(aan).toContainText("Magneet");
   await expect(page.getByTestId("vanger-magneet")).toContainText("blok 10 × 10 × 1,5");
   await expect(page.locator('[data-vanger-paar="magneet"]')).toHaveAttribute("aria-pressed", "true");
-  await page.screenshot({ path: "docs/0.8.7/png/studio/magneet-klep.png" });
+  await page.screenshot({ path: "test-results/docs/0.8.7/png/studio/magneet-klep.png" });
 
   // het deurtje (DE1a, buitenkant op z = 47)
   const opDeur: [number, number, number][] = [];
@@ -57,7 +57,7 @@ test("MU41: Doos met luikjes → Sluiting → klik op de klep: magneet aan (magn
   await expect(aan).toHaveAttribute("aria-pressed", "true");
   await page.locator('[data-vanger-paar="staal"]').click();
   await expect(page.locator('[data-vanger-paar="staal"]')).toHaveAttribute("aria-pressed", "true");
-  await page.screenshot({ path: "docs/0.8.7/png/studio/magneet-deurtje.png" });
+  await page.screenshot({ path: "test-results/docs/0.8.7/png/studio/magneet-deurtje.png" });
 
   // nog een klik op het deurtje: de magneet is weg
   await page.mouse.move(d.x, d.y);

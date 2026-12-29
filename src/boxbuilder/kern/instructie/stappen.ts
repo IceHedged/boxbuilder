@@ -1,6 +1,7 @@
 // H25 (plan 0.8, AR1): stap → beelden. handleidingStappen() blijft de bron voor de volgorde en de droogtijd; dit
 // bestand kiest per stap het recept, geeft elk deel het materiaal uit de werkstukstaat (WS3) en vult de kolom
 // "Nodig" (LY2). Camera, geest, schaal en loep komen daarna uit camera.ts. Geen DOM.
+import { vormVan as basisVorm } from "../contract/vormen";
 import { knipVanHoek } from "../bekleding/schuin";
 import { LUSJE } from "../bouwstenen/lade";
 import { isTorenBasis } from "../modulair/basis";
@@ -28,9 +29,8 @@ import { KIJK_MAT, projecteer, vlakkenVan } from "../zicht";
 import { bekleden } from "./bekleden";
 import { midden, papierBuitenKarton, stapelStroken, verplaats } from "./geometrie";
 import { skeletBouwen } from "./bouwen";
-import { eigenKarton, teZien, zichtbaarKarton } from "./raster";
+import { doelZicht, eigenKarton, teZien, zichtbaarKarton } from "./raster";
 import { pasCameraToe } from "./camera";
-import { doelZicht } from "./raster";
 import { stapTekens } from "./tekens";
 import { isProefZin, keerTeDoen, metHerhaling, nieuwBeeld, type Beeld, type BeeldDeel, type Beeldmodel, type Materiaal, type Nodig, type StapBeelden, type Tekst } from "./handeling";
 import { plaatCode, plaatNamen } from "./scharnier";
@@ -43,7 +43,7 @@ import { eenKeerOpTafel, kartonSnijden, klaar, lusjeStap, scharnierStap, sluitin
 import { binnenpapierNaDrogen, boogPapierNaBekleden, gatPapierNaBekleden, openingenInKarton } from "./opening";
 import { merkVerborgenLijm } from "./lijmrand";
 import { Beelden, delenVan, g, kantelPijl, kantelTeken, lussenInBeeld, naamOpTekening, nieuweVorm096, zin, type Recept, type ReceptContext } from "./recept";
-import { rompenDicht } from "./rompen-dicht";
+import { VORM_HANDLEIDINGEN } from "../contract/vormen-handleiding";
 import { klepUitgeklapt, metWatVastzit, velOpTafel } from "./geheel";
 import { klepStand, strookDrieOud } from "./bekleden";
 import { samenvoegen } from "./samenvoegen";
@@ -248,7 +248,7 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
     const kraft = stap.kraft && stap.vlak ? kraftVel(o, r, stap.vlak) : undefined;
     // H27.31, LO1, V597, V618 (0.9.6): het linnen van de ladetoren ligt onder het papier: waar de plaat al bekleed is, is het
     // niet meer te zien (alleen in de spleet). Elke andere doos blijft zoals zij was (G22)
-    const alle = r.modulair?.ladetoren ? linnenOnderPapier(alleHeel, voor) : alleHeel;
+    const alle = basisVorm(r).stukVoorStuk ? linnenOnderPapier(alleHeel, voor) : alleHeel;
     const c: ReceptContext = {
       o,
       r,
@@ -418,7 +418,7 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
       b.pijlen = [kantelPijl(omhulling(recht), kantel, true)];
       // H27.31, LO1, V597 (0.9.6, stap E): het middendeel van de ladetoren: het papier dat deze stap plakte, gaat mee
       // rechtop (het leek weer kaal); de punten draaien als blokjes zonder maat mee met de platen. Alleen de ladetoren (G22)
-      if (r.modulair?.ladetoren) {
+      if (basisVorm(r).stukVoorStuk) {
         const punten = laatst.papier.flatMap((q) => q.punten).map((q): Blok3D => ({ id: "punt", code: "", groep: "", materiaal: "papier", min: q, max: q }));
         const mee = kantelen([...laatst.delen.map((y) => y.vol ?? y.blok), ...punten], kantel, true).slice(laatst.delen.length);
         let n = 0;
@@ -454,7 +454,7 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
     // SU2a (plan 0.8.1, P6, O15): de lus op een plaat van een ander onderdeel: het recept toont al het hele werkstuk,
     // dicht. Een tweede stand zou de lus en zijn plaat uit elkaar halen.
     const eigenDeel = stap.onderdeel ? onderdelen.find((d) => d.id === stap.onderdeel) : undefined;
-    const lusElders = stap.soort === "sluiting" && !!r.sluiting && !!eigenDeel && (!!r.modulair?.ladetoren || !eigenDeel.blokken.includes(r.sluiting.lusOp)); // (V600: de naad van de ladetoren)
+    const lusElders = stap.soort === "sluiting" && !!r.sluiting && !!eigenDeel && (!!basisVorm(r).sluitingOverNaad || !eigenDeel.blokken.includes(r.sluiting.lusOp)); // (V600: de naad van de ladetoren)
     if (opties.geheel !== false && !lusElders) {
       const stand = stap.soort === "bekleed" ? klepStand(r, vlakken.find((x) => x.id === stap.vlak)) : undefined;
       const eigenKarton = new Set(beelden.flatMap((b) => b.delen.map((d) => d.blok.id)));
@@ -473,7 +473,7 @@ function modelVan(o: Ontwerp, r: TemplateResultaat, opties: { camera?: boolean; 
     if (trekkerOnder && stap.fase === 6 && vlakken.find((x) => x.id === stap.vlak)?.blokken.some((z) => z.id === trekkerOnder.volgt)) trekkerBedekt = true;
     if (trekkerBedekt) for (const b of beelden) for (const d of b.delen) if (d.blok.id === trekkerOnder!.id) d.blok = inPlaat(d.blok);
     // N52 a, LO1 (V786; O-096-80): een vel op een zijkant van het middendeel van de ladetoren: de rompen dicht
-    if (herzien(r) && r.modulair?.ladetoren && stap.vlak === "midden.buiten") beelden = rompenDicht({ r, alle, stap }, beelden);
+    if (herzien(r)) beelden = VORM_HANDLEIDINGEN.find((x) => x.vorm === basisVorm(r))?.bekleed?.({ r, alle, stap }, beelden) ?? beelden;
     // BR4, N57 d: het platte vel met lijm ligt op de tafel, naast het werkstuk
     beelden = velOpTafel(beelden, uitgeklapt);
     // O-097-9 (0.9.7, stap C2; MR20, V812): ligt er in een beeld iets op een losse bak, dan liggen haar lussen plat
@@ -899,7 +899,7 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"], beelden: re
   }
   // ZN3, V603: de splitpennen, met hun aantal in deze stap (de helft op de doos, de helft op de bakken)
   if (c.samenvoegingen.find((x) => x.id === s.samenvoeging)?.verbinding === "splitpen") {
-    const pen = r0.modulair!.zwenk!.splitpen;
+    const pen = basisVorm(r0).splitpen!(r0);
     onderdelen.push(zin("hulp.splitpen", { n: String(pen.aantal / 2), maat: `${g(pen.doorsnee)} × ${g(pen.lengte)}` }));
   }
   // H27.31, SI2: de voetjes, gekocht (met hun maat) of gemaakt (V619)
@@ -981,7 +981,7 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"], beelden: re
   if (tekens.aftekenen || voet || s.greep === GROEP_KNOP || s.greep === "splitpengat") hulp.push(zin("hulp.meetlat"));
   // GP4: het gat voor de knop; ZN3, V604: de gaten van de splitpennen, met hun wijdte (O-096-78)
   if (s.greep === GROEP_KNOP) hulp.push(zin("hulp.priem"));
-  if (s.greep === "splitpengat") hulp.push(zin("hulp.priemWijd", { d: g(r0.modulair!.zwenk!.splitpen.gat) }));
+  if (s.greep === "splitpengat") hulp.push(zin("hulp.priemWijd", { d: g(basisVorm(r0).splitpen!(r0).gat) }));
   // MF3: de stroken magneetfolie worden op maat gesneden (de maat staat onder Onderdelen)
   const folieStroken = !!s.magneet && r0.magneet?.paar === "folie";
   // V963 (0.9.7, stap H; H-6; H3, H6): een strook met overmaat ("na drogen snijden" op het vel): het bijsnijden stond in geen stap
@@ -1060,7 +1060,7 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"], beelden: re
     const naam = (id: string) => naamOpTekening(c.alle, id);
     const plaatsen = sl.posities.map((p) => g(Math.round(p * 2) / 2)).join("; "); // V869 (0.9.7, stap E): een puntkomma, want "61,5, 139,5" leest niet
     // LO1, V600, V618: beide rompen dragen dezelfde code op de tekening ("C"): de regel noemt de romp erbij
-    if (r.modulair?.ladetoren) notities.push(zin("sluiting.regelNaad", { n: String(sl.posities.length), pen: c.alle.find((b) => b.id === sl.penAan)!.code, lus: c.alle.find((b) => b.id === sl.lusOp)!.code, vrij: g(sl.vrijeLengte) }));
+    if (basisVorm(r).sluitingOverNaad) notities.push(zin("sluiting.regelNaad", { n: String(sl.posities.length), pen: c.alle.find((b) => b.id === sl.penAan)!.code, lus: c.alle.find((b) => b.id === sl.lusOp)!.code, vrij: g(sl.vrijeLengte) }));
     // V716 (0.9.7, stap C1; O-096-96 p): de vrije lengte in mm
     else notities.push(zin("sluiting.regel", { n: String(sl.posities.length), pen: naam(sl.penAan), lus: naam(sl.lusOp), vrij: g(sl.vrijeLengte) }));
     // V618: van welke kant de plaats telt, en waar de sneden komen (V600: het midden van de lus 12 uit de rand)
@@ -1083,8 +1083,8 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"], beelden: re
   // ZN3, V702 (O-096-78): de gaten prikken: in welke delen, hoeveel en hoe wijd (uit de zinnen van deze stap)
   if (s.greep === "splitpengat") for (const b of beelden) {
     const w = b.zin.waarden ?? {};
-    if (b.zin.sleutel === "beeld.gatPrik") notities.push(zin("nodig.gaten", { n: String(w.n), delen: String(w.wand), d: g(r0.modulair!.zwenk!.splitpen.gat) }));
-    if (b.zin.sleutel === "beeld.gatPrikArm") notities.push(zin("nodig.gaten", { n: "2", delen: String(w.code), d: g(r0.modulair!.zwenk!.splitpen.gat) }));
+    if (b.zin.sleutel === "beeld.gatPrik") notities.push(zin("nodig.gaten", { n: String(w.n), delen: String(w.wand), d: g(basisVorm(r0).splitpen!(r0).gat) }));
+    if (b.zin.sleutel === "beeld.gatPrikArm") notities.push(zin("nodig.gaten", { n: "2", delen: String(w.code), d: g(basisVorm(r0).splitpen!(r0).gat) }));
   }
   // V349: het losse eind van het lint van de basis scharnier op het deksel, als de bak in de kast staat
   const bk = r.modulair?.klepstop;

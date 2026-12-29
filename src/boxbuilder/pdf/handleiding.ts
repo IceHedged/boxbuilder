@@ -32,7 +32,8 @@ import { inPlaat } from "../kern/instructie/stappen";
 import { lusBron } from "../kern/modulair/lus";
 import { lussenOnderPlat } from "../kern/modulair/lus";
 import { bakBlokken, doosDicht, inHelften } from "../kern/modulair/romp-los";
-import { splitpenBlokken } from "../kern/modulair/zwenk";
+import { vormVan } from "../kern/contract/vormen";
+import { koppenVan } from "../kern/contract/vormen-regels";
 import { effectieveStuklijst, type Stuklijst } from "../kern/stuklijst";
 import type { TemplateResultaat } from "../kern/templates";
 
@@ -333,12 +334,12 @@ export function maakTemplateHandleiding(ontwerp: Ontwerp, parametrisch: Template
 export function voorbladStanden(ontwerp: Ontwerp, r: TemplateResultaat, ook: Blok3D[] = []): { dicht: Blok3D[]; open: Blok3D[] } {
   // ZN3, V619: ook de koppen van de splitpennen (alleen de zwenkniveaus hebben ze)
   // WS4 (0.9.7, stap C1; V722): `ook`: de stroken linnen, zoals in de stap "Klaar"
-  const werkstuk = [...werkstukBlokken(r), ...splitpenBlokken(r), ...ook];
+  const werkstuk = [...werkstukBlokken(r), ...koppenVan(r), ...ook];
   // 27.33, HZ4 (0.9.7, V659): de lussen van een losse bak liggen plat onder het deksel of de klep (MR20)
   const dicht = doosDicht(ontwerp, r, standVan(r, 0, werkstuk));
   // H27.31, V589 (0.9.6, stap E): bij de basis toren staat het deksel naast de open toren, zoals in de stap "Klaar"
   // O-097-9 (0.9.7, stap C2; V812): ligt er ook open nog iets op een losse bak, dan liggen haar lussen plat (zoals in "Klaar")
-  const open = lussenOnderPlat(inHelften(ontwerp) ? torenOpen(r, werkstuk) : standVan(r, r.modulair?.zwenk ? openStand(r) : 1, werkstuk), bakBlokken(r));
+  const open = lussenOnderPlat(inHelften(ontwerp) ? torenOpen(r, werkstuk) : standVan(r, vormVan(r).openStand ? openStand(r) : 1, werkstuk), bakBlokken(r));
   return { dicht, open };
 }
 

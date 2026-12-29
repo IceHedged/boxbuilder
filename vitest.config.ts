@@ -1,6 +1,14 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
+/**
+ * Onderhoud 0.9.9, C2: een zwaar bestand dat in geen enkele opdracht en niet in GitHub draait, met de reden. De andere veertien
+ * bestanden die voorheen nooit draaiden, zijn groen en draaien met `npm run test:zwaar:los`.
+ */
+export const NIET_IN_CI: Readonly<Record<string, string>> = {
+  "tests/x1-geldige-xml.zwaar.test.ts": "rood op v0.9.8: chitsu C haalt de tijdgrens van 20 s niet (22,5 s alleen); de XML zelf is geldig in de 40 andere gevallen",
+};
+
 export default defineConfig({
   resolve: {
     // svg2pdf.js wijst in node naar een UMD-bundel die jsPDF als globale verwacht; gebruik de ES-module.
@@ -12,8 +20,11 @@ export default defineConfig({
     include: ["tests/**/*.test.ts"],
     // Plan 0.7, W1: npm test blijft snel; de zware tests (PDF's opbouwen via jsdom, > 1 s) draaien met
     // `npm run test:zwaar` (ook in CI).
-    exclude: process.env.ZWAAR ? [] : ["tests/**/*.zwaar.test.ts"],
+    // Onderhoud 0.9.9: de meetlat (tests/gouden/*.gouden.test.ts) draait alleen via scripts/meetlat.ts (GOUDEN).
+    exclude: [...(process.env.ZWAAR ? [] : ["tests/**/*.zwaar.test.ts"]), ...(process.env.GOUDEN ? [] : ["tests/**/*.gouden.test.ts"])],
     environment: "node",
+    // Onderhoud 0.9.9, C5: in de CI ook een JSON-verslag per opdracht, voor de testlijst (deel 5 van de meetlat).
+    ...(process.env.VERSLAG && !process.env.GOUDEN ? { reporters: ["default", "json"], outputFile: { json: `verslag/${process.env.VERSLAG}-${process.pid}.json` } } : {}),
     // Bouwplan 0.8.8, SD16: `npm test` zonder isolatie per bestand (de modules worden één keer per werker geladen).
     // Bewijs: in vier runs dezelfde 5120 tests met dezelfde uitkomst als met isolatie (statusbestand 0.8.8, stap D).
     // De zware tests (ZWAAR=1) houden de isolatie.

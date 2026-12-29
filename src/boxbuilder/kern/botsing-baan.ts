@@ -7,6 +7,8 @@
 // standen beweegt het verste punt ten hoogste KB5_STAP. In elke stand toetst de app elk paar blokken van twee lichamen
 // die ten opzichte van elkaar bewogen hebben: de diepste overlap van de twee vormen (SAT in de ruimte, convexe vormen).
 // Raken is geen botsen: pas een overlap boven KB5_GRENS telt.
+import type { MetPlan } from "./contract/vorm";
+import { vormVan as basisVorm } from "./contract/vormen";
 import { matMaal, matPunt, matRichting, vlakAssen, vormVan, type Blok3D, type Ladebeweging, type Mat, type Scharnier, type Vec3 } from "./ruimte";
 import { aantalFasen, heeftFasen, standMatrices, type Beweging, type Stand } from "./stand";
 
@@ -414,7 +416,7 @@ export const KB5_LOS_DEK = /^(?:[^~]*~)?(?:dekseltje|vals)\./;
 export const KB5_BAKKEN_DICHT = "bakken dicht: ";
 
 /** Wat KB5 van het plan van een modulaire doos leest (de ladetoren, de toren en de zwenkniveaus). */
-type Kb5Plan = { modulair?: { ladetoren?: { maxHoek: number; rompen: { scharnier: string }[] }; zwenk?: { bakken: { voor: string; naadLades?: string[] }[] } } };
+type Kb5Plan = MetPlan;
 
 /**
  * TO2 (a), M10 (V565), RP3 (a), MR29 (V568): de bewegingen die na hun eigen fase WEG zijn: het deksel van een toren (het gaat eerst af), een dekseltje en een valse bodem (je neemt ze eraf). Leeg = geen.
@@ -451,17 +453,17 @@ export function kb5Van(
   opties: Kb5Opties = {},
 ): BaanBotsing[] | null {
   if (!heeftFasen(r)) return null;
-  const lt = r.modulair?.ladetoren;
-  const maxHoek = lt ? Object.fromEntries(lt.rompen.map((x) => [x.scharnier, (lt.maxHoek * Math.PI) / 180])) : {};
+  const maxHoek = Object.fromEntries(Object.entries(basisVorm(r).maxHoek?.(r) ?? {}).map(([id, graden]) => [id, (graden * Math.PI) / 180]));
   // TO2 (a), M10 (V565): het deksel van een toren met inhoud gaat eerst af: na zijn fase is het weg
   // RP3 (a), MR29 (V568, voorlopig): een dekseltje en een valse bodem neem je eraf: na hun fase zijn zij weg (zoals het
   // losse deksel in de oude controle, MR29); wat eronder ligt, opent een fase later (`onderDek`) en raakt ze niet meer
   const weg = kb5Weg(r);
   const alle: Kb5Opties = { ...opties, maxHoek: { ...maxHoek, ...opties.maxHoek }, ...(weg.length || opties.weg ? { weg: [...weg, ...(opties.weg ?? [])] } : {}) };
-  const voor = (r.modulair?.zwenk?.bakken ?? []).map((b) => b.voor);
+  const bakken = basisVorm(r).zwenkendeBakken?.(r) ?? [];
+  const voor = bakken.map((b) => b.voor);
   const vanBak = (id: string) => voor.some((v) => id.startsWith(v));
   // een lade door de wand aan de naad kan alleen open als de bakken uit zijn (ZN1): zij doet hier niet mee
-  const naad = new Set((r.modulair?.zwenk?.bakken ?? []).flatMap((b) => b.naadLades ?? []));
+  const naad = new Set(bakken.flatMap((b) => b.naadLades ?? []));
   // ZN1, ZN4, V632 (5): een lade aan de naad schuift over de doos: zij en elke beweging van de doos van haar fase (een
   // klep, een dekseltje, een plateau) worden ook kruiselings getoetst (de lade uit en de klep half open)
   const kruis = [...naad].flatMap((lade) => {

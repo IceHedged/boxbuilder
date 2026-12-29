@@ -20,8 +20,8 @@ import { lussenBeelden } from "./modulair";
 import { vlakkenVan } from "../zicht";
 import { GROEP_LUS } from "../modulair/modules";
 import { doosDicht, inHelften, inLagen } from "../modulair/romp-los";
-import { ladetorenStand } from "../modulair/ladetoren";
-import { splitpenBlokken } from "../modulair/zwenk";
+import { vormVan } from "../contract/vormen";
+import { koppenVan, regelsVan } from "../contract/vormen-regels";
 
 /** S4: het lijmvlak van het lipje op de plaat met de pen (≥ 25). */
 const LIJMVLAK = 25;
@@ -70,8 +70,8 @@ function opLinnen(eind: Blok3D, plaat: Blok3D, d: 0 | 1 | 2, rest: Blok3D[]): Bl
  * en de langere code paste niet meer op het schot van 4,5 × 2,5 mm op papier (3 × BC39).
  */
 export function eenKeerOpTafel(c: Pick<ReceptContext, "r" | "o">): boolean {
-  if (c.r.modulair?.zwenk) return true;
-  return c.r.karton.reduce((n, d) => n + d.aantal, 0) > 45 && !!(c.r.modulair?.ladetoren || c.o.modulair?.losVan || (c.r.modulair?.ladeplanken?.length ?? 0) >= 4 || c.r.karton.some((d) => oudeSchotcode(d.code) !== d.code));
+  if (vormVan(c.r).eenKeerOpTafel === "altijd") return true;
+  return c.r.karton.reduce((n, d) => n + d.aantal, 0) > 45 && !!(vormVan(c.r).eenKeerOpTafel || c.o.modulair?.losVan || (c.r.modulair?.ladeplanken?.length ?? 0) >= 4 || c.r.karton.some((d) => oudeSchotcode(d.code) !== d.code));
 }
 
 /** LY8: de kartondelen plat op de tafel, in de kartonkleur, met hun codes (zoals het snijoverzicht). */
@@ -181,22 +181,17 @@ export function torenOpen(r: TemplateResultaat, lijst: Blok3D[], scharnieren?: R
   return blokken.map((b) => naast.get(b.id) ?? b);
 }
 
-/**
- * H27.31, ZN4 (0.9.6, stap E; V601): de open stand van de zwenkniveaus in het beeld "Klaar" en op het voorblad: wat recht
- * omhoog uit zijn vak gaat (een inzet), blijft in de beelden liggen. De inzet in de doos gaat anders door de rand van de open
- * zwenkbakken, en een inzet in een zwenkbak zweeft erboven. Een doos zonder zwenkbakken: de stand van altijd (G22).
- */
+/** H27.31, V601: de open stand in het beeld "Klaar" en op het voorblad: van de vorm, anders de stand van altijd (G22). */
 export function openStand(r: TemplateResultaat): Stand {
   const stand = standBij(r, 1);
-  if (!r.modulair?.zwenk) return stand;
-  return { ...stand, lades: { ...stand.lades, ...Object.fromEntries((r.lades ?? []).filter((l) => l.richting[1] > 0).map((l) => [l.id, 0])) } };
+  return vormVan(r).openStand?.(r, stand) ?? stand;
 }
 
 /** WS4: "Klaar": de doos dicht en open, met al het papier en linnen in kleur. */
 export function klaar(c: ReceptContext): Beeld[] {
   const uit = new Beelden(c, "klaar");
   // ZN3, V603, V619 (0.9.6): de koppen van de splitpennen horen bij het resultaat (een doos zonder zwenkbakken heeft ze niet)
-  const w = [...werkstukBlokken(c.r), ...splitpenBlokken(c.r)];
+  const w = [...werkstukBlokken(c.r), ...koppenVan(c.r)];
   const ook = c.alle.filter((b) => isStrook(b) && c.voor.blokken.has(b.id));
   // WS4a (plan 0.8.1, P8): een bak zonder deksel, scharnier of lade kan niet dicht: "Klaar: de bak."
   const kanOpen = (c.r.scharnieren?.length ?? 0) > 0 || (c.r.lades?.length ?? 0) > 0 || w.some((b) => b.groep === "deksel");
@@ -297,8 +292,8 @@ export function sluitingStap(c: ReceptContext): Beeld[] {
   // H27.31, LO1, V600 (0.9.6, stap E): de sluiting over de naad van de ladetoren: de lus op de voorwand van de linker romp
   // en het lipje op die van de rechter. De rompen zitten al aan het middendeel (HM3): in de beelden a–d staan zij open,
   // met de lege rompen naar de lezer; de proef (e) toont de ladetoren dicht
-  const naad = !!c.r.modulair?.ladetoren;
-  const heelOpen = () => standVan(c.r, { ...ladetorenStand(c.r, "open"), deksel: 0 }, c.alle).filter((b) => (c.voor.blokken.has(b.id) || ids.has(b.id)) && (b.materiaal === "karton" || ids.has(b.id) || b.volgt));
+  const naad = !!vormVan(c.r).sluitingOverNaad;
+  const heelOpen = () => standVan(c.r, { ...regelsVan(c.r).rompenOpen!(c.r), deksel: 0 }, c.alle).filter((b) => (c.voor.blokken.has(b.id) || ids.has(b.id)) && (b.materiaal === "karton" || ids.has(b.id) || b.volgt));
   const lusDeel = s.bron === "lus" && !blokken.some((b) => b.id === s.lusOp) ? c.onderdelen.find((d) => d.blokken.includes(s.lusOp)) : undefined;
   let lusBlokken = blokken;
   if (lusDeel) {

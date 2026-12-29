@@ -2,7 +2,7 @@
 // functies, zonder renderer. De weergave bouwt er haar model mee; de test OS1 vergelijkt hem met standVan.
 import * as THREE from "three";
 import { matPunt, rechteHoeken, scharnierHoeken, type Blok3D, type Ladebeweging, type Scharnier, type Vec3 } from "../kern/ruimte";
-import { GROEP_ARM } from "../kern/modulair/zwenk";
+import { GROEP_ARM } from "../kern/contract/vormen";
 import { dekselMaten, dekselPlaats, losDeksel, type DekselMaten } from "../kern/stand";
 
 export interface Boom {

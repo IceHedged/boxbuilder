@@ -6,7 +6,7 @@ import { legeRuimte, rompPad, splitsRompPad } from "../src/boxbuilder/kern/modul
 import { doosMaten } from "../src/boxbuilder/kern/modulair/cellen";
 import { pasToe, type Gereedschap, type Weigering } from "../src/boxbuilder/kern/modulair/gereedschap";
 import { alleRompen, eersteRomp, inRomp, meerRompen, metRompRuimte, rompenZonderPlaats, rompNamen, rompOntwerp, rompRuimte, rompSoorten } from "../src/boxbuilder/kern/modulair/rompen";
-import { basisWissel } from "../src/boxbuilder/kern/modulair/toren";
+import { basisWissel } from "../src/boxbuilder/kern/modulair/basis-wissel";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { voorbeeldRomp } from "../src/boxbuilder/kern/modulair/voorbeeld-rompen";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";

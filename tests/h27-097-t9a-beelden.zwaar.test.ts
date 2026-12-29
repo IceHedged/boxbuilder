@@ -10,7 +10,7 @@ import type { Beeld, Beeldmodel } from "../src/boxbuilder/kern/instructie/handel
 import { maakBeeldmodel } from "./helpers/eens";
 import { voorbeeldRomp } from "../src/boxbuilder/kern/modulair/voorbeeld-rompen";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
-import { ROMP_SCHARNIER } from "../src/boxbuilder/kern/modulair/ladetoren";
+import { ROMP_SCHARNIER } from "../src/boxbuilder/vormen/ladetoren/regels";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import { teksten } from "../src/boxbuilder/pdf/handleiding";

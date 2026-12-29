@@ -17,7 +17,7 @@ import type { Ruimte } from "../src/boxbuilder/kern/modulair/boom";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import type { TemplateResultaat } from "../src/boxbuilder/kern/templates/type";
 import { pasToe, type Gereedschap, type Weigering } from "../src/boxbuilder/kern/modulair/gereedschap";
-import { ladetorenFouten, ladetorenMaten } from "../src/boxbuilder/kern/modulair/ladetoren";
+import { ladetorenFouten, ladetorenMaten } from "../src/boxbuilder/vormen/ladetoren/regels";
 import * as rb from "../src/boxbuilder/kern/modulair/romp-bediening";
 import { ROMP_RECHTS } from "../src/boxbuilder/kern/modulair/rompen";
 import { voorbeeldRomp } from "../src/boxbuilder/kern/modulair/voorbeeld-rompen";

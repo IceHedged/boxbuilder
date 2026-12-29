@@ -1,5 +1,9 @@
 # Bouwplan H1: GitHub Actions (windows-latest, tauri-action); elke versie geeft een .msi.
 # Een tag v* (bijv. v0.1.0) maakt daarnaast een release met het installatiebestand (bouwplan M8).
+# Onderhoud 0.9.9, C5 en C6: drie niveaus, verdeeld over machines.
+#   concept-pull-request       niets
+#   pull request dat klaar is  snel
+#   knop (Run workflow), een push naar main, een tag: alles: snel, zwaar, scherm, volledig-windows en daarna windows (.msi)
 name: Bouwen en testen
 
 on:
@@ -27,7 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       code: ${{ steps.kijk.outputs.code }}
-      zwaar: ${{ steps.slot.outputs.zwaar }}
+      alles: ${{ github.event_name != 'pull_request' }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -50,48 +54,183 @@ jobs:
           fi
           git -c core.quotepath=off diff --name-only "$VOOR" "$NA" 2>/dev/null | head -20 || true
 
-      # Plan 0.9.8, LW1 en LW4: het slot op de rekenkern. Raakt de wijziging alleen het uiterlijk (de lijst LICHT
-      # hieronder), dan kan geen zware test van de rekenkern een andere uitkomst geven; de run slaat die tests over.
-      # Een pull request: de hele diff tegen de basis. Een push naar main: de diff van die push.
-      # Een tag, een run met de hand (workflow_dispatch) en elk geval van twijfel: alles draait.
-      - id: slot
+      # Onderhoud 0.9.9, R3 (A7): de basislijn van de meetlat verandert niet na haar basiscommit (tests/gouden/BASIS)
+      - name: De basislijn is niet veranderd (R3)
         shell: bash
-        env:
-          GEBEURTENIS: ${{ github.event_name }}
-          REF: ${{ github.ref }}
-          PR_BASIS: ${{ github.event.pull_request.base.sha }}
-          PR_KOP: ${{ github.event.pull_request.head.sha }}
-          VOOR: ${{ github.event.before }}
-          NA: ${{ github.sha }}
         run: |
-          LICHT='^(docs/|img/|skill/|\.github/|src/start/|src/gedeeld/thema\.(css|ts)$|src/gedeeld/ui/|src/gedeeld/Taalkeuze\.svelte$|src/stab/ui/|src/boxbuilder/ui/|src/boxbuilder/drie-d/weergave\.ts$|src/i18n/|src/main\.ts$|src/app\.css$|index\.html$|src-tauri/icons/|src-tauri/tauri\.conf\.json$|src-tauri/Cargo\.(toml|lock)$|package(-lock)?\.json$|tests/ui/|tests/start/|tests/ui-boxbuilder/|tests/gedeeld/[^/]*\.test\.ts$|tests/talen\.test\.ts$|[^/]*\.md$)'
-          zwaar=true
-          if [ "$GEBEURTENIS" = "pull_request" ]; then
-            BASIS=$(git merge-base "$PR_BASIS" "$PR_KOP" 2>/dev/null || true); KOP="$PR_KOP"
-          elif [ "$GEBEURTENIS" = "push" ] && [ "${REF#refs/heads/}" != "$REF" ]; then
-            BASIS="$VOOR"; KOP="$NA"
-          else
-            BASIS=""; KOP=""
-          fi
-          if [ -n "$BASIS" ] && git cat-file -e "$BASIS^{commit}" 2>/dev/null && git cat-file -e "$KOP^{commit}" 2>/dev/null; then
-            LIJST=$(git -c core.quotepath=off diff --name-only "$BASIS" "$KOP")
-            BUITEN=$(printf '%s\n' "$LIJST" | grep -vE "$LICHT" | grep -v '^$' || true)
-            if [ -n "$LIJST" ] && [ -z "$BUITEN" ]; then zwaar=false; fi
-            echo "Bestanden buiten de lijst LICHT (deze vragen de zware tests):"
-            printf '%s\n' "$BUITEN" | head -40
-          fi
-          echo "zwaar=$zwaar" >> "$GITHUB_OUTPUT"
-          echo "zwaar=$zwaar"
+          basis=$(tr -d '[:space:]' < tests/gouden/BASIS)
+          git cat-file -e "$basis^{commit}"
+          anders=$(git diff --name-only "$basis" HEAD -- tests/gouden tests/ui/gouden-scherm.spec.ts ':!tests/gouden/BASIS')
+          if [ -n "$anders" ]; then echo "::error::De basislijn is veranderd: $anders"; exit 1; fi
 
-  bouwen:
+  snel:
     needs: wijziging
     if: needs.wijziging.outputs.code == 'true' && !(github.event_name == 'pull_request' && github.event.pull_request.draft)
-    # SD18: een nieuwe push naar een pull request breekt de lopende bouw van dezelfde branch af. Een push naar main en
-    # een tag draaien altijd helemaal (een eigen groep per run). Een push met alleen documenten bouwt niet en breekt
-    # dus ook niets af.
+    # SD18: een nieuwe push naar een pull request breekt de lopende run van dezelfde branch af (een eigen groep per taak)
     concurrency:
-      group: bouwen-${{ github.event_name == 'pull_request' && github.head_ref || github.run_id }}
+      group: bouwen-snel-${{ github.event_name == 'pull_request' && github.head_ref || github.run_id }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # de meetlat vergelijkt met de basiscommit
+          filter: blob:none
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - name: Afhankelijkheden installeren
+        run: npm ci
+      - name: Typecontrole
+        run: npm run check
+      - name: Tests
+        run: npm test
+      - name: Meetlat klein
+        run: npm run meetlat:klein
+
+  zwaar:
+    needs: wijziging
+    if: needs.wijziging.outputs.code == 'true' && needs.wijziging.outputs.alles == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        deel: [1, 2, 3, 4]
+    env:
+      SHARD: ${{ matrix.deel }}/4
+      VERSLAG: ${{ matrix.deel }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - name: Afhankelijkheden installeren
+        run: npm ci
+      # Plan 0.7, W1/W6: de zware tests (PDF's van de steekbinding, K4) in CI
+      - name: Zware tests
+        run: npm run test:zwaar
+      # Bouwplan 0.8.6, B2 (K6 b): de referenties en de composities van Boxbuilder
+      - name: Zware tests Boxbuilder
+        run: npm run test:zwaar:boxbuilder
+      - name: Zware tests die voorheen nooit draaiden
+        run: npm run test:zwaar:los
+      - name: De modulaire matrix
+        run: node scripts/matrix-delen.mjs tests/h27-matrix.zwaar.test.ts
+      - name: Meetlat deel 1 en 2
+        run: npm run meetlat -- --deel=1,2 --shard=$SHARD
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: verslag-zwaar-${{ matrix.deel }}
+          path: verslag/
+
+  scherm:
+    needs: wijziging
+    if: needs.wijziging.outputs.code == 'true' && needs.wijziging.outputs.alles == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        deel: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - name: Afhankelijkheden installeren
+        run: npm ci
+      # Een Linux-machine van GitHub heeft Chrome. Start die niet, dan haalt Playwright zijn eigen Chromium (geen pakket erbij).
+      - name: Browser
+        shell: bash
+        run: |
+          if google-chrome --version; then echo "CHROME_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"; else npx playwright install --with-deps chromium; fi
+      # met deel 3 van de meetlat (tests/ui/gouden-scherm.spec.ts)
+      - name: Schermtests
+        run: npx playwright test --project=ui --shard=${{ matrix.deel }}/4 --trace off --reporter=list,json
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: verslag/scherm-${{ matrix.deel }}.json
+      # O8 (SD3): de snelheid alleen, met één werker, na de andere tests
+      - name: Snelheid
+        if: matrix.deel == 1
+        run: npx playwright test --project=snelheid --no-deps --trace off --reporter=list,json
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: verslag/snelheid.json
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: verslag-scherm-${{ matrix.deel }}
+          path: verslag/
+
+  # R8, deel 5 van de meetlat: elke test van de basislijn bestaat nog, met dezelfde uitkomst
+  testlijst:
+    needs: [wijziging, zwaar, scherm]
+    if: needs.wijziging.outputs.code == 'true' && needs.wijziging.outputs.alles == 'true'
+    runs-on: ubuntu-latest
+    env:
+      VERSLAG: snel
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - name: Afhankelijkheden installeren
+        run: npm ci
+      - name: Snelle tests, met verslag
+        run: npm test
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: verslag-*
+          path: verslag
+          merge-multiple: true
+      - name: Meetlat deel 5
+        run: npm run meetlat -- --deel=5 --lijsten=verslag
+
+  volledig-windows:
+    needs: wijziging
+    if: needs.wijziging.outputs.code == 'true' && needs.wijziging.outputs.alles == 'true'
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        deel: [1, 2, 3, 4]
+    env:
+      SHARD: ${{ matrix.deel }}/4
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - name: Afhankelijkheden installeren
+        run: npm ci
+      - name: Typecontrole
+        if: matrix.deel == 1
+        run: npm run check
+      - name: Tests
+        if: matrix.deel == 1
+        run: npm test
+      - name: Zware tests
+        run: npm run test:zwaar
+      - name: Zware tests Boxbuilder
+        run: npm run test:zwaar:boxbuilder
+      - name: Zware tests die voorheen nooit draaiden
+        run: npm run test:zwaar:los
+      - name: De modulaire matrix
+        run: node scripts/matrix-delen.mjs tests/h27-matrix.zwaar.test.ts
+      - name: Schermtests (Edge)
+        run: npx playwright test --project=ui --shard=${{ matrix.deel }}/4 --trace off
+      - name: Snelheid (Edge)
+        if: matrix.deel == 1
+        run: npx playwright test --project=snelheid --no-deps --trace off
+
+  # De .msi en, bij een nieuwe versie op main, de tag en de release: pas als alle andere taken groen zijn
+  windows:
+    needs: [wijziging, snel, zwaar, scherm, testlijst, volledig-windows]
+    if: needs.wijziging.outputs.code == 'true' && needs.wijziging.outputs.alles == 'true'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v5
@@ -110,26 +249,9 @@ jobs:
       - name: Afhankelijkheden installeren
         run: npm ci
 
-      - name: Typecontrole
-        run: npm run check
-
-      - name: Tests
-        run: npm test
-
-      # Plan 0.7, W1/W6: de zware tests (PDF's van de steekbinding, K4) in CI
-      - name: Zware tests
-        if: needs.wijziging.outputs.zwaar == 'true'
-        run: npm run test:zwaar
-
-      # Bouwplan 0.8.6, B2 (K6 b): de referenties en de composities van Boxbuilder. De volle modulaire matrix
-      # (het script voor de matrix in package.json, ongeveer 6 min lokaal) draait alleen met de hand en vóór een release.
-      - name: Zware tests Boxbuilder
-        if: needs.wijziging.outputs.zwaar == 'true'
-        run: npm run test:zwaar:boxbuilder
-
       # Bouwplan H1: Playwright voor de UI-rooktest, met de Edge van de runner.
       - name: UI-rooktest
-        run: npm run test:ui
+        run: npx playwright test tests/ui/rooktest.spec.ts tests/ui/start.spec.ts --project=ui --trace off
 
       # Plan 0.9.8, LW8: de release zonder handwerk. Een push naar main met een versie in package.json waar nog geen tag
       # van bestaat, maakt de tag v<versie> en de release op deze commit. Een tag met de hand (v*) werkt ook nog.

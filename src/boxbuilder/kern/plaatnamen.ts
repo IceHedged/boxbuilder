@@ -3,10 +3,10 @@
 //   waarvan C langer is dan B houdt B en C, maar B heet dan "Korte wand" en C "Lange wand".
 // - V888: schotten met een andere maat hebben elk een eigen nummer (SK1, SK2), in de stuklijst, op het vel en in het beeld.
 // Geen DOM. De id's van blokken en vellen veranderen niet: zij staan in bestanden (`onderdelen`, `looprichting`).
+import { vormVanOntwerp } from "./contract/vormen";
 import { vertaal, type Sleutel } from "../../i18n";
 import type { Plaat } from "./bouwstenen/karton";
 import { stukNaam } from "./kartonindeling";
-import { BASIS } from "./modulair/basis";
 import type { Ontwerp } from "./ontwerp";
 import type { Blok3D } from "./ruimte";
 import type { TemplateResultaat } from "./templates/type";
@@ -38,7 +38,7 @@ export function isKorteWand(karton: readonly Plaat[], code: string): boolean | u
 
 /** De tekstsleutel van een code zoals de stuklijst haar leest (HS9; de volgorde van `deelNaamVan` en `rompnamen`). */
 function naamSleutel(o: Ontwerp, code: string): string | undefined {
-  const toren = o.template === "modulair" && !!o.modulair && BASIS[o.modulair.basis].rompen === "lagen";
+  const toren = o.template === "modulair" && !!o.modulair && !!vormVanOntwerp(o).deelNamenVan;
   const groep = o.template.startsWith("chitsu") ? "chitsu" : o.template;
   const kaal = o.template === "modulair" ? LETTERS.exec(code)?.[1] : undefined;
   const sleutels = [code, ...(kaal ? [kaal] : [])].flatMap((c) => [...(toren && c === code ? [`deel.bakkentoren.${c}`] : []), `deel.${groep}.${c}`, `deel.${c}`, ...(o.template === "modulair" ? [`deel.bakkentoren.${c}`] : [])]);

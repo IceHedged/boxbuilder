@@ -6,7 +6,7 @@ import nl from "../src/i18n/nl.json";
 import { gvFouten, stappenVanGeheel } from "../src/boxbuilder/kern/handleiding";
 import type { Beeld } from "../src/boxbuilder/kern/instructie/handeling";
 import { maakBeeldmodel } from "./helpers/eens";
-import { ladetorenFouten } from "../src/boxbuilder/kern/modulair/ladetoren";
+import { ladetorenFouten } from "../src/boxbuilder/vormen/ladetoren/regels";
 import { losseRompen } from "../src/boxbuilder/kern/modulair/romp-los";
 import { voetjesPlaatsen } from "../src/boxbuilder/kern/modulair/sier";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";

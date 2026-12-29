@@ -17,7 +17,7 @@ import { invarianten } from "../src/boxbuilder/kern/invarianten";
 import { BASIS } from "../src/boxbuilder/kern/modulair/basis";
 import { dekVulling, ETIKET, VOETJES, VULLING, type Modulair } from "../src/boxbuilder/kern/modulair/boom";
 import { pasToe, zetDoosMaat, type Gereedschap, type Weigering } from "../src/boxbuilder/kern/modulair/gereedschap";
-import { ladetorenMaten, ladeUitsteek } from "../src/boxbuilder/kern/modulair/ladetoren";
+import { ladetorenMaten, ladeUitsteek } from "../src/boxbuilder/vormen/ladetoren/regels";
 import { etiketBord, etiketPlannen, etiketUitsteek, etiketVel, heeftSier, metSier, sierFouten, voetjeMaat, voetjesPlaatsen, vullingDikteGoed, vullingMaat, type SierCode } from "../src/boxbuilder/kern/modulair/sier";
 import { voorbeeld, VOORBEELDEN, type VoorbeeldNaam } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { voorbeeldRomp } from "../src/boxbuilder/kern/modulair/voorbeeld-rompen";

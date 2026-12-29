@@ -9,7 +9,7 @@ import { handleidingStappen } from "../src/boxbuilder/kern/handleiding";
 import { invarianten } from "../src/boxbuilder/kern/invarianten";
 import type { Ruimte } from "../src/boxbuilder/kern/modulair/boom";
 import { pasToe } from "../src/boxbuilder/kern/modulair/gereedschap";
-import { ladetorenFouten } from "../src/boxbuilder/kern/modulair/ladetoren";
+import { ladetorenFouten } from "../src/boxbuilder/vormen/ladetoren/regels";
 import { botsRegels } from "../src/boxbuilder/kern/modulair/romp-bediening";
 import { ROMP_RECHTS } from "../src/boxbuilder/kern/modulair/rompen";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";

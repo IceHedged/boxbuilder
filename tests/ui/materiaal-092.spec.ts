@@ -10,7 +10,7 @@ const werkbalk = (page: Page) => page.getByRole("toolbar", { name: "Werkbalk" })
 const ongedaan = (page: Page) => werkbalk(page).getByRole("button", { name: /^Ongedaan maken/ });
 const doek = (page: Page) => page.getByTestId("weergave3d");
 type Doek = HTMLElement & { puntOpScherm: (p: number[]) => { x: number; y: number }; blokOp: (x: number, y: number) => string | null; blokMaat: (id: string) => number[] | null };
-const MAP = "docs/0.9.2/png/studio";
+const MAP = "test-results/docs/0.9.2/png/studio";
 
 test.use({ deviceScaleFactor: 2 });
 

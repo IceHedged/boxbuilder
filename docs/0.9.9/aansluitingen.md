@@ -1,0 +1,37 @@
+# De aansluitingen van een vorm (stap F1)
+
+Een vorm is een basis met een eigen opbouw: de zwenkdoos, de ladetoren, de toren. De gedeelde code kent de vormen niet bij naam. Zij vraagt het register.
+
+## Het register heeft drie lagen
+
+Eén register dat elke vorm helemaal inleest, geeft een kring: `rompen.ts` → register → de regels van een vorm → `rompen.ts`. ST6 verbiedt dat. Daarom leest elke laag alleen het bestand van de vorm dat bij die laag hoort.
+
+| Laag | Register | Leest per vorm | Wie roept haar aan |
+| --- | --- | --- | --- |
+| licht | `kern/contract/vormen.ts` | `index.ts` | alles, ook `rompen.ts` en `ui/namen.ts` |
+| regels | `kern/contract/vormen-regels.ts` | `regels.ts`, `beeld.ts` | `bouw.ts`, `gereedschap.ts`, `plaats.ts`, `romp-bediening.ts` |
+| handleiding | `kern/contract/vormen-handleiding.ts` | `handleiding.ts` | `samenvoegen.ts`, `greep.ts`, `stappen.ts` |
+| paneel | `ui/studio/vormpanelen.ts` | `paneel.svelte` | `Modulairpaneel.svelte` |
+
+Elke aansluiting is optioneel. Ontbreekt zij, dan doet de gedeelde code wat zij voor een doos zonder vorm doet.
+
+## Per aansluiting
+
+De regels van de zwenkdoos, de ladetoren en de toren zijn geteld op `bea8ebdd` met `tests/structuur.json` (code zonder commentaar).
+
+| # | Plaatsen | Wat de vertakking doet | Functies |
+| --- | --- | --- | --- |
+| H1 `rompen` | `rompen.ts`, `romp-los.ts`, `romp-bediening.ts` | de namen van de rompen; de eigen maat van een zwenkbak of torenbak; de matrix van een romp | `rompNamen`, `eigenMaat`, `rompPlaatsen` (licht) |
+| H2 `bouw` | `bouw.ts`, `plaats.ts`, `toren.ts` (`basisWissel`) | de vorm bouwen; het bouwplan; hoe hoog iets mag stijgen; wisselen naar deze basis | `bouw`, `bouwplan`, `plafond`, `wissel` (regels) |
+| H3 `gereedschap` | `gereedschap.ts` | het eigen gereedschap; een nieuwe fout weigert; een andere remedie | `gereedschap`, `fouten` (regels) |
+| H4 `beweging` | `botsing-baan.ts`, `schuiven.ts` | de bakken die ook dicht gebruikt worden; de grootste hoek; de naam van een schuif | `zwenkendeBakken`, `maxHoek`, `rompVanScharnier`, `schuifNaam` (licht) |
+| H5 `stappen` | `handleiding.ts`, `stappen.ts` | eigen bouwstap, eigen hulpmiddelen | `lagenUitleg`, `gaten` (licht) |
+| H6 `recepten` | `samenvoegen.ts`, `greep.ts`, `overig.ts`, `sier.ts`, `recept.ts`, `bekleden/index.ts` | de beelden van een samenvoeging; de koppen van de splitpennen; elk deel één keer op tafel | `samen`, `greep` (handleiding); `koppen` (regels); `eenKeerOpTafel` (licht) |
+| H7 `namen` | `rompnamen.ts`, `ui/namen.ts`, `romp-bediening.ts` | de naam van een romp, van gelijke rompen, en van de letters achter een code | `rompNaam`, `gelijkeRompen`, `letters` (licht) |
+| H8 `openStand` | `pdf/handleiding.ts`, `overig.ts` | de open stand op het voorblad en in "Klaar" | `openStand` (licht) |
+| H9 `paneel` | `Modulairpaneel.svelte`, `romp-bediening.ts` (`basisInvoer`) | de velden van de basis | `paneel.svelte`, `invoer` (regels) |
+| H10 `voorbeelden` | `voorbeeld-vormen.ts`, `voorbeeld-rompen.ts` | de gegevens van de voorbeeldkaart | gewone import uit `vormen/<naam>/voorbeelden.ts` |
+
+Eén functie dekt niet altijd alle drie de vormen. Dan staan er twee: `eigenMaat` geldt voor de zwenkbak en de torenbak, `maxHoek` alleen voor de ladetoren.
+
+Wat niet verhuist: de toren deelt `templates/bakkentoren.ts`, `inHelften` en `torenOpen` met de oude kaart Bakkentoren. Die code is van een oude kaart en blijft op haar plaats (hoofdstuk 3 van het plan).

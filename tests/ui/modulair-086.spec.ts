@@ -105,7 +105,7 @@ test("MT19: Lege basisdoos → Niveau → Lade (klik, klik) → Klep op niveau 2
   await klik(page, { x: midden.x + 8, y: midden.y });
   await expect(knoop("dek", "0.0.1")).toContainText("Klep · knop");
   await expect(page.locator('[data-greep="knop"]')).toHaveAttribute("aria-pressed", "true");
-  await page.screenshot({ path: "docs/0.8.6/png/studio/lade-klep-greep.png" });
+  await page.screenshot({ path: "test-results/docs/0.8.6/png/studio/lade-klep-greep.png" });
   const met = await delen(page);
 
   // MU20: Gum op de klep: hij gaat weg (met zijn knop); MU13: Ongedaan maken brengt hem terug
@@ -135,7 +135,7 @@ test("MT19, O11: een proefontwerp met één fout: de klik op 'Handleiding: 1 fou
   await chip.click();
   await expect(page.locator("[data-celpad]")).toHaveAttribute("data-celpad", "0.0.0");
   await expect(page.locator('section[data-eg="cel"]')).toBeVisible();
-  await page.screenshot({ path: "docs/0.8.6/png/studio/handleiding-fout.png" });
+  await page.screenshot({ path: "test-results/docs/0.8.6/png/studio/handleiding-fout.png" });
 });
 
 test("MT23, MU30: Naaidoos → Kiezen op de steun → Eigenschappen › Vakken → 2 vakken → de bak rust op het schot", async ({ page }) => {
@@ -157,7 +157,7 @@ test("MT23, MU30: Naaidoos → Kiezen op de steun → Eigenschappen › Vakken �
   await toonVenster(page, "Opbouw");
   await page.locator('[data-opbouw="niveau"][data-opbouw-pad="0.0.1"]').click();
   await expect(page.locator('[data-eg-dragersoort="vakken"]')).toHaveAttribute("aria-pressed", "true");
-  await page.screenshot({ path: "docs/0.8.6/png/studio/vakken-als-steun.png" });
+  await page.screenshot({ path: "test-results/docs/0.8.6/png/studio/vakken-als-steun.png" });
 });
 
 test("MT23, MU31, MU32: Lege basisdoos → Niveau → Bak → Vakken op niveau 1 → schot onder de bak → schot omhoog slepen", async ({ page }) => {
@@ -197,7 +197,7 @@ test("MT23, MU31, MU32: Lege basisdoos → Niveau → Bak → Vakken op niveau 1
   await page.mouse.down();
   await page.mouse.move(info!.x + info!.perMm.x * 10, info!.y + info!.perMm.y * 10, { steps: 5 });
   await expect(maat).toHaveText("43,7");
-  await page.screenshot({ path: "docs/0.8.6/png/studio/schot-slepen.png" });
+  await page.screenshot({ path: "test-results/docs/0.8.6/png/studio/schot-slepen.png" });
   await page.mouse.up();
   await expect(maat).toHaveText("43,7");
 });

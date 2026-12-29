@@ -20,7 +20,7 @@ import { inBak, LUCHT, type RompBak } from "./module/gedeeld";
 import { BAK_BEWEGING } from "./module/lade";
 import { laagVan, meerRompen, padInRomp, rompNamen, rompRuimte } from "./rompen";
 import { ROMP_TEKEN } from "./boom";
-import { zwenkPlafond } from "./zwenk-beeld";
+import { regelsVan } from "../contract/vormen-regels";
 
 /** MU5: de cel om een cel in een bak (Alt + klik); een cel van de doos heeft er geen. */
 export function ouderCel(pad: string): string | null {
@@ -176,7 +176,7 @@ function banen(r: Pick<TemplateResultaat, "modulair" | "blokken" | "lades">): { 
     const vrij = (gast ? gast.max[1] : (bak.rand ?? randDoos)) - bak.min[1] + LUCHT;
     // TO2 (c) (0.9.6, stap D; V581): hangt er een bak van de toren boven de romp, dan stijgt de bak tot daar, niet erin
     // ZN2, V630 (0.9.7, stap D; V837, O-096-64): in de doos van de zwenkniveaus is dat een open zwenkbak op de rand
-    const plafond = bak.plafond ?? (gast ? undefined : zwenkPlafond(r, bak, bak.voor));
+    const plafond = bak.plafond ?? (gast ? undefined : regelsVan(r).plafond?.(r, bak, bak.voor));
     const weg = plafond === undefined ? vrij : Math.max(0, Math.min(vrij, plafond - bak.max[1]));
     // MU9 (0.9.7, stap D; V838): ook een module die in de bak ligt en zelf beweegt (een inzet, een dekseltje, een klep,
     // een deurtje) gaat met de bak mee, en het losse dekseltje dat op de bak ligt (het gaat eerst af, dan komt de bak)

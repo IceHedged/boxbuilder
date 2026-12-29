@@ -45,7 +45,7 @@ test("MU42, MU44: Doos met luikjes → Klep → Venster → Folie; Opbouw toont 
   await folie.click();
   await expect(folie).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator('[data-opbouw="venster"]')).toHaveText(/Venster · folie/);
-  await page.screenshot({ path: "docs/0.8.7/png/studio/venster-folie.png" });
+  await page.screenshot({ path: "test-results/docs/0.8.7/png/studio/venster-folie.png" });
 
   // de linkerrand van het venster (het stuk KL1a-g4) 5 mm naar rechts slepen: het venster wordt 5 smaller
   const opRand: [number, number, number][] = [];
@@ -64,7 +64,7 @@ test("MU42, MU44: Doos met luikjes → Klep → Venster → Folie; Opbouw toont 
   await zorgVoorVenster(page, "Eigenschappen");
   await expect(page.locator("#venster-x")).toHaveValue(/25/);
   await expect(page.locator("#venster-l")).toHaveValue(/30,5/);
-  await page.screenshot({ path: "docs/0.8.7/png/studio/venster-slepen.png" });
+  await page.screenshot({ path: "test-results/docs/0.8.7/png/studio/venster-slepen.png" });
 
   // een getal typen: de lengte 40 (VN2: past); 60 laat minder dan 15 rondom: geweigerd met de reden
   await page.locator("#venster-l").fill("40");

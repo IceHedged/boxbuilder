@@ -62,7 +62,7 @@ test("MU40, MT37: Basis Magneetdoos → Lade voor → de magneten staan boven de
   expect(y).toBeGreaterThan(11);
   await expect(hoogte.nth(1)).toHaveValue(String(y));
   await paneel.scrollIntoViewIfNeeded();
-  await page.screenshot({ path: "docs/0.8.7/png/studio/magneet-basis.png" });
+  await page.screenshot({ path: "test-results/docs/0.8.7/png/studio/magneet-basis.png" });
 
   // MU40, MG19: een lade achter breekt de Magneetdoos: terug naar Bak, lade achter, dan is Magneetdoos grijs met de reden
   await basis(page, "bak").click();
@@ -73,7 +73,7 @@ test("MU40, MT37: Basis Magneetdoos → Lade voor → de magneten staan boven de
   await expect(basis(page, "magneet")).toHaveAttribute("aria-disabled", "true");
   await expect(basis(page, "magneet")).toHaveAttribute("data-tip", /voorkant of aan een zijkant/);
   await basis(page, "magneet").hover();
-  await page.screenshot({ path: "docs/0.8.7/png/studio/magneet-basis-grijs.png" });
+  await page.screenshot({ path: "test-results/docs/0.8.7/png/studio/magneet-basis-grijs.png" });
   // de klik op de grijze chip verandert niets (de tip ligt over de chip: zonder wachten)
   await basis(page, "magneet").dispatchEvent("click");
   await expect(basis(page, "bak")).toHaveAttribute("aria-pressed", "true");

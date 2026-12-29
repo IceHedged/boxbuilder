@@ -195,7 +195,7 @@ test("PR10, PR9, PO3, PO8: de scan op de kast van de scharnierdoos; open deksel 
   // PR1, PR9: de textuur is zichtbaar
   await expect(weergave).toHaveAttribute("data-kleuren", new RegExp(`\\b${id}\\b`));
   await page.waitForTimeout(300);
-  await weergave.screenshot({ path: "docs/0.8.2/pr10-scan-op-kast.png" });
+  await weergave.screenshot({ path: "test-results/docs/0.8.2/pr10-scan-op-kast.png" });
   const uv =() => weergave.evaluate((el) => (el as Houder).uvVan("K3", 2));
   const dicht = await uv();
   expect(dicht.length).toBeGreaterThan(0);

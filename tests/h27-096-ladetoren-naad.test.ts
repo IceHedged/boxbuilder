@@ -10,7 +10,7 @@ import { invarianten } from "../src/boxbuilder/kern/invarianten";
 import { BASIS, BASISSEN } from "../src/boxbuilder/kern/modulair/basis";
 import { alleRuimteMaten, doosMaten, spelingVanDek } from "../src/boxbuilder/kern/modulair/cellen";
 import type { Ladetoren, Ruimte } from "../src/boxbuilder/kern/modulair/boom";
-import { ladetorenMaten, ladetorenStand, ladeUitsteek } from "../src/boxbuilder/kern/modulair/ladetoren";
+import { ladetorenMaten, ladetorenStand, ladeUitsteek } from "../src/boxbuilder/vormen/ladetoren/regels";
 import { losseRompen } from "../src/boxbuilder/kern/modulair/romp-los";
 import { bc19 } from "../src/boxbuilder/kern/instructie/controle";
 import { maakBeeldmodel } from "./helpers/eens";

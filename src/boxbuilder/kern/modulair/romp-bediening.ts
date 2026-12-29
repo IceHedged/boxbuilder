@@ -3,6 +3,7 @@
 // en een pad met de naam van de romp ("laag2~0.0.0"): zij lezen in het ontwerp gezien vanuit die romp (`rompOntwerp`),
 // en elke keuze wordt daarna gekeurd met `pasToe` op het HELE ontwerp (de regels van TO2, ZN1–ZN4 en LO1–LO3 gelden
 // tussen de rompen). Een ontwerp met één romp loopt door precies dezelfde code als vóór 0.9.6 (G22). Geen DOM.
+import { vormVan, vormVanOntwerp } from "../contract/vormen";
 import { MATERIAALMELDINGEN } from "../materiaal";
 import type { Ontwerp, Parameter } from "../ontwerp";
 import { inverseMat, matPunt, type Blok3D, type Mat, type Vec3 } from "../ruimte";
@@ -10,10 +11,12 @@ import type { SegmentResultaat, TemplateResultaat } from "../templates/type";
 import * as b from "./bediening";
 import type { Keuze } from "./bediening";
 import { BASIS } from "./basis";
-import { LADE_KANTEN, LADETOREN, STANDAARD_MODULAIR, ZWENK, ZWENK_SPLITPEN, celOp, ladeIn, niveausVan, splitsRompPad, type Cel, type DekSoort, type DeurScharnier, type Kant } from "./boom";
+import { LADE_KANTEN, STANDAARD_MODULAIR, ZWENK, celOp, ladeIn, niveausVan, splitsRompPad, type Cel, type DekSoort, type DeurScharnier, type Kant } from "./boom";
 import { kleppenOnderRand } from "./klep-wand";
-import { ladetorenKeuze } from "./ladetoren";
-import { zwenkKeuze } from "./zwenk";
+import type { LadetorenInvoer } from "../../vormen/ladetoren/aansluiting";
+import { regelsVanOntwerp } from "../contract/vormen-regels";
+import type { TorenInvoer } from "../../vormen/toren/aansluiting";
+import type { ZwenkInvoer } from "../../vormen/zwenk/aansluiting";
 import type { CelMaten } from "./cellen";
 import { draagvlakVan as draagvlakInRomp } from "./cellen";
 import { gumDoel as gumDoelInRomp, isWeigering, pasToe, type DikteDoel, type Gereedschap, type GreepDoel } from "./gereedschap";
@@ -22,9 +25,8 @@ import type { BaanBotsing } from "../botsing-baan";
 import { vensterGreep as vensterGreepInRomp } from "./module/venster";
 import { etiketGreep as etiketGreepInRomp, type EtiketGreep } from "./sier";
 import { celMaat as celMaatInRomp, cellenOnder, greepEigenaar as greepEigenaarInRomp, grepen as grepenInRomp, opbouwBoom, type OpbouwKnoop } from "./plaats";
-import { metTorenInvoer, alleRompen, eersteRomp, inRomp, isZwenkbak, laagVan, meerRompen, padInRomp, ROMP_RECHTS, rompNamen, rompOntwerp, rompRuimte, ruimteLeeg, torenBak, ZWENK_LINKS, type InRomp } from "./rompen";
+import { alleRompen, eersteRomp, inRomp, laagVan, meerRompen, padInRomp, ROMP_RECHTS, rompNamen, rompOntwerp, rompRuimte, ruimteLeeg, type InRomp } from "./rompen";
 import { berekenTemplate } from "../templates";
-import { torenMaten } from "../templates/bakkentoren";
 
 /** RP1: de romp van een pad: de naam vóór de tilde, of (zonder naam) de eerste romp. */
 export const rompVanPad = (o: Pick<Ontwerp, "modulair">, pad: string): string => splitsRompPad(pad).romp ?? eersteRomp(o);
@@ -251,7 +253,8 @@ function lokaalBlok(o: Ontwerp, r: TemplateResultaat, id: string, volgt?: string
     // TO1, V631: een torenbak heeft geen Li, Wi en Hi in de invoer: als losse bak krijgt hij die van `torenBak` (zonder
     // deze regel gooide de botsingscontrole voor de gebruiker bij elke toren met een botsing: "parameter Li ontbreekt")
     const par = (w: number): Parameter => ({ waarde: w, bron: "template", status: "vastgezet" });
-    const parameters = BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].rompen === "lagen" ? { ...zicht.parameters, ...Object.fromEntries(Object.entries(torenBak(o)).map(([k, w]) => [k, par(w)])) } : zicht.parameters;
+    const bakMaat = vormVanOntwerp(o).bakMaat?.(o);
+    const parameters = bakMaat ? { ...zicht.parameters, ...Object.fromEntries(Object.entries(bakMaat).map(([k, w]) => [k, par(w)])) } : zicht.parameters;
     per.set(romp, (lokaal = berekenTemplate({ ...zicht, parameters, modulair: { ...(zicht.modulair ?? STANDAARD_MODULAIR), basis: "bak", deksel: false } })));
   }
   return { romp, lokaal, id: s.pad, ...(volgt === undefined ? {} : { volgt: splitsRompPad(volgt).pad }) };
@@ -259,8 +262,7 @@ function lokaalBlok(o: Ontwerp, r: TemplateResultaat, id: string, volgt?: string
 
 /** RP1 (V833): de matrix van een romp: van haar eigen assen naar de dichte stand van de hele doos. De doos zelf (de eerste romp van de zwenkniveaus) ligt al op haar plaats: undefined. */
 function rompMatrix(r: Pick<TemplateResultaat, "modulair">, romp: string): Mat | undefined {
-  const m = r.modulair;
-  return [...(m?.toren?.bakken ?? []), ...(m?.ladetoren?.rompen ?? []), ...(m?.zwenk?.bakken ?? [])].find((x) => x.romp === romp)?.matrix;
+  return (vormVan(r).rompPlaatsen?.(r) ?? []).find((x) => x.romp === romp)?.matrix;
 }
 
 /**
@@ -433,8 +435,7 @@ export function rompNaam(o: Ontwerp, romp: string): RompNaam {
   const laag = laagVan(romp);
   if (laag !== undefined) return { sleutel: "box.romp.laag", nummer: laag };
   if (romp === ROMP_RECHTS) return { sleutel: "box.romp.rechts" };
-  if (isZwenkbak(o, romp)) return { sleutel: romp === ZWENK_LINKS ? "box.romp.zwenkLinks" : "box.romp.zwenkRechts" };
-  return { sleutel: BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].rompen === "twee" ? "box.romp.links" : "box.romp.doos" };
+  return vormVanOntwerp(o).rompNaam?.(o, romp) ?? { sleutel: "box.romp.doos" };
 }
 
 /** Een chip van de keuze "Werken in": de romp, haar naam, het pad van haar ruimte, of zij gekozen is en of zij leeg is. */
@@ -469,9 +470,7 @@ const metVoorvoegsel = (k: OpbouwKnoop, voor: (pad: string) => string): RompKnoo
 export function opbouwBomen(o: Ontwerp): RompKnoop {
   if (!meerRompen(o)) return opbouwBoom(o);
   const rompen = alleRompen(o).map((r): RompKnoop => ({ soort: "romp", romp: rompNaam(o, r.romp), pad: r.voor, kinderen: opbouwBoom(r.ontwerp).kinderen.map((k) => metVoorvoegsel(k, (pad) => padInRomp(o, r.romp, pad))) }));
-  // LO1 (stap D, V582): het middendeel van de ladetoren is geen romp; zijn lade onderin staat er wel, met haar greep
-  const lade = BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].rompen === "twee" ? ladetorenKeuze(o).lade : undefined;
-  return { soort: "doos", kinderen: [...rompen, ...(lade ? [{ soort: "middendeel" as const, kinderen: [{ soort: "middenLade" as const, greep: lade.greep ?? "lusje", kinderen: [] }] }] : [])] };
+  return { soort: "doos", kinderen: [...rompen, ...(regelsVanOntwerp(o).eigenKnopen?.(o) ?? [])] };
 }
 
 /** Een maat van de basis in Eigenschappen: de waarde, of zij gezet is (`vrij`; anders de standaard) en haar grenzen. */
@@ -490,28 +489,13 @@ export interface BasisMaat {
  * romp: null (haar invoer is Li, Wi en Hi, zoals altijd).
  */
 export type BasisInvoer =
-  | { soort: "toren" }
-  | { soort: "zwenk"; hb: BasisMaat; splitpen: BasisMaat }
-  | { soort: "ladetoren"; dm: BasisMaat; lade: { aan: boolean; hoogte: BasisMaat; greep: "lusje" | "knop" }; sluiting: boolean };
+  | TorenInvoer
+  | ZwenkInvoer
+  | LadetorenInvoer;
 
 export function basisInvoer(o: Ontwerp): BasisInvoer | null {
   const m = o.modulair ?? STANDAARD_MODULAIR;
-  const regel = BASIS[m.basis];
-  if (regel.rompen === "lagen") return { soort: "toren" };
-  if (regel.rompen === "zwenk") {
-    const k = zwenkKeuze(o);
-    return { soort: "zwenk", hb: { waarde: k.hb, vrij: m.zwenk?.hb !== undefined }, splitpen: { waarde: k.splitpen, vrij: m.zwenk?.splitpen !== undefined, min: ZWENK_SPLITPEN.min, max: ZWENK_SPLITPEN.max } };
-  }
-  if (regel.rompen === "twee") {
-    const k = ladetorenKeuze(o);
-    return {
-      soort: "ladetoren",
-      dm: { waarde: k.dm, vrij: m.ladetoren?.dm !== undefined, min: LADETOREN.dmMin, max: LADETOREN.dmMax },
-      lade: { aan: !!k.lade, hoogte: { waarde: k.lade?.hoogte ?? LADETOREN.ladevak, vrij: k.lade?.hoogte !== undefined }, greep: k.lade?.greep ?? "lusje" },
-      sluiting: k.sluiting === "penLus",
-    };
-  }
-  return null;
+  return regelsVanOntwerp(o).invoer?.(m, o) ?? null;
 }
 
 /** ZN1 (V525): de standaardhoogte van een zwenkbak, voor het slot van het veld (terug naar de standaard). */
@@ -523,7 +507,7 @@ export const ZWENK_HB = ZWENK.hb;
  * onderste cel. `pad`: de cel waarop de keuze werkt. Een andere basis: undefined.
  */
 export function ladesInRomp(o: Ontwerp, romp: string): { aantal: number; pad: string; keuze: Keuze<"boven" | "lade"> } | undefined {
-  if (BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].rompen !== "twee" || !rompNamen(o).includes(romp)) return undefined;
+  if (!vormVanOntwerp(o).ladeReeks || !rompNamen(o).includes(romp)) return undefined;
   const niveaus = niveausVan(rompRuimte(o, romp), 0, 0);
   const lades = niveaus.map((n, i) => (ladeIn(n) ? i : -1)).filter((i) => i >= 0);
   const boven = lades[lades.length - 1];
@@ -580,7 +564,7 @@ export function botsRegels(o: Ontwerp, r: TemplateResultaat, botsingen: readonly
   };
   const celVan = (id: string) => celVanBlok(o, r, id, blok.get(id)?.volgt);
   // V630: de blokken van elke lade door de wand aan de naad (een blok dat volgt, hoort bij zijn kern), en de zwenkbakken
-  const bakken = r.modulair?.zwenk?.bakken ?? [];
+  const bakken = vormVan(r).zwenkendeBakken?.(r) ?? [];
   const naadLades = new Set(bakken.flatMap((x) => x.naadLades ?? []));
   const naadLadeVan = new Map<string, string>();
   for (const l of r.lades ?? []) if (naadLades.has(l.id)) for (const id of l.blokken) naadLadeVan.set(id, l.id);
@@ -653,10 +637,10 @@ export function botsRegels(o: Ontwerp, r: TemplateResultaat, botsingen: readonly
  * inverse is de getransponeerde). Een andere basis, de eerste romp of een romp zonder plaats: de lijnen zoals zij zijn.
  */
 export function matenOpRomp<T extends { van?: Vec3; naar?: Vec3; punt?: Vec3; volgt?: string }>(o: Ontwerp, r: Pick<TemplateResultaat, "modulair" | "blokken">, maten: T[], romp: string | null): T[] {
-  const plan = r.modulair?.ladetoren;
+  const plan = vormVan(r).gedraaid ? vormVan(r).rompPlaatsen?.(r) : undefined;
   if (!plan || romp === null || romp === eersteRomp(o)) return maten;
-  const van = plan.rompen.find((x) => x.romp === eersteRomp(o))?.matrix;
-  const doel = plan.rompen.find((x) => x.romp === romp);
+  const van = plan.find((x) => x.romp === eersteRomp(o))?.matrix;
+  const doel = plan.find((x) => x.romp === romp);
   if (!van || !doel) return maten;
   const a = van;
   // de inverse van een starre matrix: Rᵀ en −Rᵀ·t
@@ -679,8 +663,7 @@ export function matenOpRomp<T extends { van?: Vec3; naar?: Vec3; punt?: Vec3; vo
  * `scharnierInBeeld` wisselt links en rechts van een deurtje (van buiten gezien). Elke andere doos: de kant zelf (G22).
  */
 export function gespiegeld(o: Ontwerp): boolean {
-  if (o.template !== "modulair" || BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].invoer !== "toren") return false;
-  return !torenMaten(metTorenInvoer(o)).achter;
+  return o.template === "modulair" && !!vormVanOntwerp(o).gespiegeld?.(o);
 }
 export function kantInBeeld(o: Ontwerp, kant: Kant): Kant {
   if (!gespiegeld(o)) return kant;

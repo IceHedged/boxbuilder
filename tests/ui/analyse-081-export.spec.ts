@@ -18,7 +18,7 @@ const GEVALLEN = [
 for (const g of GEVALLEN) {
   test(`export uit de app: ${g.id}`, async ({ page }) => {
     test.setTimeout(180_000);
-    mkdirSync("docs/0.8.1/analyse/app", { recursive: true });
+    mkdirSync("test-results/docs/0.8.1/analyse/app", { recursive: true });
     await page.goto("/");
     await naarStudio(page);
     await naarHoofdmenu(page);
@@ -26,6 +26,6 @@ for (const g of GEVALLEN) {
     await page.getByRole("toolbar", { name: "Werkbalk" }).getByRole("button", { name: "PDF", exact: true }).click();
     const download = page.waitForEvent("download", { timeout: 150_000 });
     await page.locator("[data-export]").getByRole("button", { name: "Exporteren", exact: true }).click();
-    await (await download).saveAs(`docs/0.8.1/analyse/app/${g.id}.pdf`);
+    await (await download).saveAs(`test-results/docs/0.8.1/analyse/app/${g.id}.pdf`);
   });
 }

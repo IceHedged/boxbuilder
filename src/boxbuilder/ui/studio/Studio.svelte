@@ -6,8 +6,8 @@
   import Papierpaneel from "../Papierpaneel.svelte";
   import { kantInBeeld, kernMeldingenVan, scharnierInBeeld } from "../../kern/modulair/romp-bediening";
   import { matenOpRomp } from "../../kern/modulair/romp-bediening";
-  import { heeftDeellijn, HELFT_B } from "../../kern/modulair/toren";
-  import { ladetorenKeuze, MIDDEN_LADE } from "../../kern/modulair/ladetoren";
+  import { heeftDeellijn, HELFT_B } from "../../vormen/toren/regels";
+  import { vormVan } from "../../kern/contract/vormen";
   import { schuiven, type Schuif } from "../../kern/modulair/schuiven";
   import { linnenRanden, maanRanden, metMaanRanden } from "../../kern/modulair/maanrand";
   import { metVullingKleuren } from "../../drie-d/vulling";
@@ -97,7 +97,7 @@
   import { heeftFasen, standBij, standMatrices, losDeksel, zetInFasen } from "../../kern/stand";
   import { matPunt } from "../../kern/ruimte";
   import { afInStand } from "../../kern/botsing-baan";
-  import { GROEP_SPLITPEN, splitpenBlokken } from "../../kern/modulair/zwenk";
+  import { GROEP_SPLITPEN, inBeeld, koppenVan, regelsVanOntwerp } from "../../kern/contract/vormen-regels";
   import { sleepVenster } from "../../kern/modulair/module/venster";
   import { GROEP_ETIKET, sleepEtiket } from "../../kern/modulair/sier";
   import { kaartNaam } from "../../kern/templates";
@@ -109,7 +109,6 @@
   import { tick } from "svelte";
   import { isWeigering, pasToe, pasToeMeldingen, type Gereedschap as CelGereedschap, type Weigering } from "../../kern/modulair/gereedschap";
   import { losseBakken } from "../../drie-d/lussen";
-  import { zwenkInBeeld } from "../../kern/modulair/zwenk-beeld";
   import { celMaten, geest as geestVan, moduleGeest, ouderCel, sleepNiveau, uitElkaar, uitElkaarBanden, uitElkaarScharnieren, uitElkaarWeg, zetVakindeling } from "../../kern/modulair/plaats";
   import { GROEP_AANSLAG, GROEP_DEK, GROEP_KNOP, GROEP_LADE, GROEP_LIPJE, GROEP_LOSSE_BAK, GROEP_LUS, GROEP_STEUN } from "../../kern/modulair/modules";
   import { STANDAARD_MODULAIR } from "../../kern/modulair/boom";
@@ -701,10 +700,9 @@
       // LO1, GP4 (0.9.6, stap D; V582): Greep op de lade onderin het middendeel van de ladetoren (geen cel): haar greep
       // wisselt (lusje ↔ knop), door `pasToe` (een weigering met reden en remedie)
       if (gereedschap === "greep") {
-        const ml = resultaat.lades?.find((l) => l.id === MIDDEN_LADE);
+        const ml = resultaat.lades?.find((l) => vormVan(resultaat).schuifNaam?.(l.id));
         if (ml && (ml.blokken.includes(b.id) || (b.volgt !== undefined && ml.blokken.includes(b.volgt)))) {
-          const nu = ladetorenKeuze(staat.ontwerp).lade;
-          doeCel({ soort: "ladetoren", lade: { ...(nu?.hoogte !== undefined ? { hoogte: nu.hoogte } : {}), greep: nu?.greep === "knop" ? "lusje" : "knop" } }, "", t("box.gr.greep"));
+          doeCel(regelsVanOntwerp(staat.ontwerp).wisselGreep!(staat.ontwerp), "", t("box.gr.greep"));
           return;
         }
       }
@@ -840,7 +838,7 @@
   /** TO2 (a), V565 (V577): het deksel van de toren (een dekseltje, een valse bodem) is na zijn fase af: uit beeld. */
   const af = $derived(fasen ? afInStand(resultaat, { lades: ladeStand, scharnieren: scharnierStand }) : []);
   /** ZN3 (V557, V577): de koppen van de splitpennen op de armen van de zwenkniveaus. */
-  const splitpenDelen = $derived(vrij ? [] : splitpenBlokken(resultaat));
+  const splitpenDelen = $derived(vrij ? [] : koppenVan(resultaat));
   function sleep3d(b: Blok3D, delta: number, klaar: boolean, fijn: boolean) {
     const seg = b.segment ? resultaat.segmenten[b.segment] : undefined;
     if (!seg || !b.greep || !b.segment) return;
@@ -1534,7 +1532,7 @@
     alles = v;
     halfOpen = false;
     // ZN2, V630 (0.9.7, stap D; V837): onder een open zwenkbak stopt wat omhoog gaat; een lade aan de naad stopt ervoor
-    const bij = zwenkInBeeld(resultaat, standBij(resultaat, v), uitElkaar);
+    const bij = inBeeld(resultaat, standBij(resultaat, v), uitElkaar);
     const s = uitElkaar ? uitElkaarStand(resultaat, bij) : bij;
     if (resultaat.scharnieren?.length) (openStand = s.open), (scharnierStand = s.scharnieren ?? {});
     if (resultaat.lades?.length) ladeStand = s.lades;

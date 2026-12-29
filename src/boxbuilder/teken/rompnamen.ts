@@ -5,10 +5,9 @@
 // GEBRUIK: `rompnamen(t, o, r)` geeft de naamgever van dit ontwerp, of undefined bij een doos met één romp (dan blijft
 // elke naam zoals zij was, G22). `deel(code, naam?)` = een kartondeel; `vlak(id, naam)` = een bekledingsvlak of een vel;
 // `rompen(lijst)` = de naam van één of meer rompen. `t` vertaalt een sleutel (onbekend = de sleutel zelf). Geen DOM.
+import { vormVanOntwerp } from "../kern/contract/vormen";
 import { rompNaam } from "../kern/modulair/romp-bediening";
 import { eersteRomp, laagVan, meerRompen, rompNamen } from "../kern/modulair/rompen";
-import { BASIS } from "../kern/modulair/basis";
-import { STANDAARD_MODULAIR } from "../kern/modulair/boom";
 import type { Ontwerp } from "../kern/ontwerp";
 import type { TemplateResultaat } from "../kern/templates";
 
@@ -29,7 +28,7 @@ const GEHEEL = /^(midden|scharnier|binnenscharnier|arm|ZA)/;
 
 /** RP5: de rompen waar de kartondelen met deze code in zitten, in de volgorde van de rompen (leeg = een deel van het geheel). */
 export function rompenVanCode(o: Ontwerp, r: Pick<TemplateResultaat, "blokken">, code: string): string[] {
-  const lagen = BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].rompen === "lagen";
+  const lagen = !!vormVanOntwerp(o).deelNamenVan;
   const van = new Set<string>();
   for (const b of r.blokken) {
     if (b.code !== code || b.materiaal !== "karton") continue;
@@ -44,7 +43,7 @@ export function rompenVanCode(o: Ontwerp, r: Pick<TemplateResultaat, "blokken">,
 
 export function rompnamen(t: Vertaler, o: Ontwerp, r: Pick<TemplateResultaat, "blokken">): Rompnamen | undefined {
   if (o.template !== "modulair" || !meerRompen(o)) return undefined;
-  const lagen = BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].rompen === "lagen";
+  const lagen = !!vormVanOntwerp(o).deelNamenVan;
   const weet = (sleutel: string): string | undefined => {
     const x = t(sleutel);
     return x === sleutel ? undefined : x;
@@ -55,7 +54,7 @@ export function rompnamen(t: Vertaler, o: Ontwerp, r: Pick<TemplateResultaat, "b
     if (nummers.length > 1) return t("onderdeel.bakkenNr", { n: nummers.join(", ") });
     if (nummers.length === 1) return t(`onderdeel.bakNr.${nummers[0]}`);
     // V552, V554: twee gelijke rompen of zwenkbakken zijn één soort (× 2)
-    if (lijst.length > 1) return t(lijst.some((x) => x.startsWith("zwenk")) ? "onderdeel.zwenkBak" : "onderdeel.ladetorenRomp");
+    if (lijst.length > 1) return t(vormVanOntwerp(o).gelijkeRompen ?? "onderdeel.ladetorenRomp");
     return t(rompNaam(o, lijst[0]!).sleutel);
   };
   const zoek = (code: string, eigen: boolean): string | undefined =>

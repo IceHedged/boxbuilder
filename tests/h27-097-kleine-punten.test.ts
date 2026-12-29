@@ -17,7 +17,7 @@ import type { Ruimte } from "../src/boxbuilder/kern/modulair/boom";
 import { pasToe } from "../src/boxbuilder/kern/modulair/gereedschap";
 import { vanLaag } from "../src/boxbuilder/kern/modulair/romp-los";
 import { ROMP_RECHTS } from "../src/boxbuilder/kern/modulair/rompen";
-import { HELFT_B } from "../src/boxbuilder/kern/modulair/toren";
+import { HELFT_B } from "../src/boxbuilder/vormen/toren/regels";
 import { zetOm } from "../src/boxbuilder/kern/modulair/zet-om";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { standBij, zetInFasen } from "../src/boxbuilder/kern/stand";

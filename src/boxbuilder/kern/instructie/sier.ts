@@ -5,7 +5,7 @@
 // beeld (H25). Geen DOM. Alle maten in mm.
 import { VULLING } from "../modulair/boom";
 import type { VoetjesPlan } from "../modulair/sier";
-import { splitpenBlokken } from "../modulair/zwenk";
+import { koppenVan } from "../contract/vormen-regels";
 import { lidSleutel, omdraaien, opTafel } from "../onderdelen";
 import { omhulling, type Blok3D, type Vec3 } from "../ruimte";
 import { standVan } from "../stand";
@@ -175,7 +175,7 @@ export function voetjesPlakken(c: ReceptContext): Beeld[] {
   const uit = new Beelden(c, `samen.${s.id}`);
   const zicht = new Set(c.stap.zichtbaar);
   // (ZN3, V619: bij de zwenkniveaus zitten de splitpennen al in de armen)
-  const koppen = splitpenBlokken(c.r).filter((b) => zicht.has(b.volgt!));
+  const koppen = koppenVan(c.r).filter((b) => zicht.has(b.volgt!));
   const dicht = standVan(c.r, { open: 0, lades: {}, deksel: 0 }, [...c.alle, ...koppen]).filter((b) => zicht.has(b.id) || koppen.some((k) => k.id === b.id));
   const ids = new Set(plan.blokken);
   const doos = dicht.filter((b) => !ids.has(b.id));

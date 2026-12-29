@@ -41,7 +41,7 @@ test("PN1, PN2: Magneetdoos → Pen en lus: twee sluitingen op 44,9 en 159,1; pe
   await expect.poll(async () => (await info(page, "pen1")) !== null).toBe(true);
   expect(await info(page, "pen2")).not.toBeNull();
   expect(await info(page, "pen3")).toBeNull();
-  await page.screenshot({ path: "docs/0.9.0/png/studio/pen-lus-magneetdoos.png" });
+  await page.screenshot({ path: "test-results/docs/0.9.0/png/studio/pen-lus-magneetdoos.png" });
   await rust(page);
 
   // PN2 (SG3, SG4): pen 1 20 mm naar het midden: beide verschuiven (symmetrie), met een slotje
@@ -118,19 +118,19 @@ test("MF1, MF2: Magneetdoos → paar Magneetfolie: twee stroken 176,5 × 10, tus
   await expect.poll(async () => (await info(page, "magneet1")) !== null).toBe(true);
   expect(await info(page, "magneet2")).toBeNull();
   await p.scrollIntoViewIfNeeded();
-  await page.screenshot({ path: "docs/0.9.0/png/studio/magneetfolie.png" });
+  await page.screenshot({ path: "test-results/docs/0.9.0/png/studio/magneetfolie.png" });
   // de doos open: de strook op de voorwand en de strook in de voorklep zijn te zien
   await openDicht(page);
   await page.locator("[data-open-dicht] input[type=range]").first().fill("1");
   await expect(page.getByTestId("weergave3d")).toHaveAttribute("data-open", "1");
   await page.waitForTimeout(300);
-  await page.screenshot({ path: "docs/0.9.0/png/studio/magneetfolie-open.png" });
+  await page.screenshot({ path: "test-results/docs/0.9.0/png/studio/magneetfolie-open.png" });
   await rust(page);
 
   // MF2: op het papier (zelfklevende folie): de tussenlaag is alleen de speling
   await p.getByTestId("sluiting-op-papier").check();
   await expect(p.getByTestId("sluiting-tussenlaag")).toContainText("0,1");
-  await page.screenshot({ path: "docs/0.9.0/png/studio/magneetfolie-op-papier.png" });
+  await page.screenshot({ path: "test-results/docs/0.9.0/png/studio/magneetfolie-op-papier.png" });
 
   // ongedaan maken: eerst "op het papier", dan het paar
   await ongedaan(page);
@@ -154,7 +154,7 @@ test("PN1, MG17: de modulaire doos met de basis Magneetdoos heeft dezelfde keuze
   await expect(p.getByTestId("sluiting-plaatsen")).toBeVisible();
   await expect.poll(async () => (await info(page, "pen1")) !== null).toBe(true);
   await p.scrollIntoViewIfNeeded();
-  await page.screenshot({ path: "docs/0.9.0/png/studio/pen-lus-basis-magneet.png" });
+  await page.screenshot({ path: "test-results/docs/0.9.0/png/studio/pen-lus-basis-magneet.png" });
   await ongedaan(page);
   await expect(p.getByTestId("sluiting-soort-magneet")).toBeChecked();
   await expect.poll(async () => await info(page, "pen1")).toBeNull();
@@ -175,7 +175,7 @@ test("MT55: de kaart Magneetdoos met pen en lus opent met pen en lus; de kaart M
   await expect(sluit).not.toHaveAttribute("aria-disabled", "true");
   await sluit.click();
   await expect(page.locator(".hulp")).toContainText("Sleep pen, lus of lusje langs de rand");
-  await page.screenshot({ path: "docs/0.9.0/png/studio/kaart-magneet-pen.png" });
+  await page.screenshot({ path: "test-results/docs/0.9.0/png/studio/kaart-magneet-pen.png" });
 
   await nieuwOntwerp(page, "modulair", "magneetFolie");
   await expect(p.getByTestId("sluiting-soort-magneet")).toBeChecked();
@@ -187,7 +187,7 @@ test("MT55: de kaart Magneetdoos met pen en lus opent met pen en lus; de kaart M
   await sluit.click();
   await expect(page.locator(".hulp")).toContainText("Sleep de strook folie");
   await expect.poll(async () => (await info(page, "magneet1")) !== null).toBe(true);
-  await page.screenshot({ path: "docs/0.9.0/png/studio/kaart-magneet-folie.png" });
+  await page.screenshot({ path: "test-results/docs/0.9.0/png/studio/kaart-magneet-folie.png" });
 
   // het hoofdmenu: de twee kaarten staan in de groep Modulair, met hun naam
   await page.getByRole("button", { name: "Nieuw" }).first().click();
@@ -196,5 +196,5 @@ test("MT55: de kaart Magneetdoos met pen en lus opent met pen en lus; de kaart M
   await expect(groep.locator('button[data-template="modulair"][data-preset="magneetFolie"]')).toContainText("Magneetdoos met magneetfolie");
   await groep.locator('button[data-template="modulair"][data-preset="magneetFolie"]').scrollIntoViewIfNeeded();
   await page.waitForTimeout(800);
-  await page.screenshot({ path: "docs/0.9.0/png/studio/kaarten-090.png" });
+  await page.screenshot({ path: "test-results/docs/0.9.0/png/studio/kaarten-090.png" });
 });

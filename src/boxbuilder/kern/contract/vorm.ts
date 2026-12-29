@@ -1,0 +1,165 @@
+// Onderhoud 0.9.9, stap F2: het contract van een vorm (een basis met een eigen opbouw: src/boxbuilder/vormen/<naam>/). De
+// gedeelde code roept een vorm alleen via het register aan (vormen.ts, vormen-regels.ts, vormen-handleiding.ts). Elke
+// aansluiting is optioneel: ontbreekt zij, dan doet de gedeelde code wat zij voor een doos zonder vorm doet. Alleen typen.
+// De lagen en de reden ervan: docs/0.9.9/aansluitingen.md.
+import type { Sleutel } from "../../../i18n";
+import type { Bouwplan } from "../bouwplan";
+import type { ZwenkMaten } from "../../vormen/zwenk/regels";
+import type { Tekst } from "../handleiding";
+import type { Beeld } from "../instructie/handeling";
+import type { Beelden, ReceptContext } from "../instructie/recept";
+import type { Basis, BasisRegel } from "../modulair/basis";
+import type { BasisWissel } from "../modulair/basis-wissel";
+import type { Modulair } from "../modulair/boom";
+import type { Gereedschap, Weigering } from "../modulair/gereedschap";
+import type { BasisInvoer, RompKnoop, RompNaam } from "../modulair/romp-bediening";
+import type { SchuifSleutel } from "../modulair/schuiven";
+import type { Samenvoeging, Verbinding } from "../onderdelen";
+import type { Ontwerp, Parameter, TemplateId } from "../ontwerp";
+import type { Blok3D, Mat, Vec3 } from "../ruimte";
+import type { Stand } from "../stand";
+import type { Hulpmiddel, TemplateInfo, TemplateMelding, TemplateResultaat } from "../templates/type";
+
+/** Wat een vorm in een resultaat zet: een veld van het plan (`TemplateResultaat.modulair`). */
+export type MetPlan = Pick<TemplateResultaat, "modulair">;
+
+/** De lichte laag (`vormen/<naam>/index.ts`): geen import van de regels, zodat elk bestand van de kern haar mag lezen. */
+export interface Vorm {
+  /** De waarde van `rompen` in de tabel BASIS die bij deze vorm hoort. */
+  rompen?: BasisRegel["rompen"];
+  /** Heeft dit resultaat deze vorm? */
+  inResultaat?(r: MetPlan): boolean;
+  /** H7: de naam van een romp voor de gebruiker; undefined: de naam van altijd ("Doos"). */
+  rompNaam?(o: Pick<Ontwerp, "modulair">, romp: string): RompNaam | undefined;
+  /** H7: de sleutel van de naam van meer gelijke rompen samen. */
+  gelijkeRompen?: string;
+  /** H7: de letters achter de code van een deel in een romp, met de sleutel van de naam ({n} = het tweede deel van het patroon). */
+  letters?: readonly (readonly [RegExp, Sleutel])[];
+  /** H4, ZN4 (V567): de bakken die ook dicht gebruikt worden: het voorvoegsel van hun blokken en hun lades aan de naad. */
+  zwenkendeBakken?(r: MetPlan): readonly { voor: string; naadLades?: string[] }[];
+  /** H1, RP1: de namen van de rompen, de eerste eerst (`segment`); ontbreekt: één romp. */
+  rompNamen?(o: Ontwerp, segment: string): string[];
+  /** H1, ZN1: de eigen Li, Wi en Hi van een romp met andere maten dan de invoer van de doos (een zwenkbak). */
+  eigenMaat?(o: Ontwerp, romp: string): { Li: number; Wi: number; Hi: number } | undefined;
+  /** H1, V833: per romp haar plaats in het geheel: de matrix van haar eigen assen naar de dichte stand. */
+  rompPlaatsen?(r: MetPlan): readonly { romp: string; matrix: Mat; voor: string }[];
+  /** H5: de uitleg bij een onderdeel dat uit lagen karton op elkaar bestaat (de sleutel), of undefined. */
+  lagenUitleg?(onderdeel: string): string | undefined;
+  /** H5, ZN3: de uitleg van de stap die gaten door het beklede bord prikt, na het bekleden van de buitenkant; undefined: geen gaten. */
+  gatenUitleg?(r: MetPlan, onderdeel: string): Tekst | undefined;
+  /** H5, ZN3: de splitpennen: hun maten, het gat en het aantal (de verbinding "splitpen" en de greep "splitpengat"). */
+  splitpen?(r: MetPlan): ZwenkMaten["splitpen"];
+  /** H6, V609: de kartondelen één keer op de tafel: altijd, of boven 45 delen. */
+  eenKeerOpTafel?: "altijd" | "veel";
+  /** H9: de sleutel van de naam van een maat van deze basis in de melding van het wisselen (RP6, V580). */
+  maatNamen?: Readonly<Record<string, Sleutel>>;
+  /** H9, V581: de naam van de groep met de binnenmaten in Eigenschappen; ontbreekt: "Bak". */
+  binnenGroep?: Sleutel;
+  /** H9, ZN2, V580: de meldingen van de kern die in de groep Basisdoos staan, bij de maten. */
+  kaderMelding?: RegExp;
+  /** H4, LO2: de grootste hoek (graden) waarover KB5 een scharnier van deze vorm toetst. */
+  maxHoek?(r: MetPlan): Record<string, number>;
+  /** H4, RP3 (V581): de romp van een scharnier dat niet naar zijn romp heet; undefined: geen. */
+  rompVanScharnier?(o: Ontwerp, scharnier: string): string | undefined;
+  /** H4, V581: de naam (sleutel) van de schuif van een lade die bij geen romp hoort. */
+  schuifNaam?(lade: string): SchuifSleutel | undefined;
+  /** H5, LO1 (V600, V873): de sluiting loopt over de naad tussen twee rompen: één stap, met de naam van beide platen. */
+  sluitingOverNaad?: true;
+  /** H5, S5a (V618): de stuklijst en de handleiding noemen de lengte van het band voor een lus. */
+  lusBand?: true;
+  /** H5, LO1 (V597): de delen worden stuk voor stuk bekleed: het papier gaat mee rechtop en het linnen ligt eronder. */
+  stukVoorStuk?: true;
+  /** H6, LO1: de strook linnen van een scharnier is kort: hij ligt ook over de speling, en elk beeld kiest zijn camera. */
+  korteStrook?: true;
+  /** H6, LO1 (V623): zo ver ligt het front van de lade buiten de rompen terug. */
+  ladeTerug?(r: MetPlan): number | undefined;
+  /** H6, LO1: de romp staat dicht een kwartslag gedraaid: Li loopt langs z (de maatlijnen in 3D). */
+  gedraaid?: true;
+  /** H9, LO3 (V546): elke romp heeft een reeks lades: het paneel toont hun aantal en "Lade erboven". */
+  ladeReeks?: true;
+  /** H7, TO1: de delen van het geheel heten zoals die van deze oudere template (`deel.<template>.<code>`, H17). */
+  deelNamenVan?: TemplateId;
+  /** H1, TO1: het ontwerp met elke invoer die de formules van deze vorm nodig hebben (wat ontbreekt: de standaard). */
+  volledigeInvoer?(o: Ontwerp): Ontwerp;
+  /** H1, TO1: Li, Wi en Hi van een romp als zij niet de invoer zijn (alle rompen gelijk: de torenbak). */
+  bakMaat?(o: Ontwerp): { Li: number; Wi: number; Hi: number };
+  /** H1, BT1, BT3: de helft van een romp (A staat vast, B draait mee). */
+  rompHelft?(o: Ontwerp, romp: string): "A" | "B" | undefined;
+  /** H1, M9 (V581): staat het geheel gespiegeld (voor en achter gewisseld)? */
+  gespiegeld?(o: Ontwerp): boolean;
+  /** H5, TO1: deze samenvoeging is één stap voor alle rompen: zonder "× n". */
+  eenKeer?: readonly string[];
+  /** H6, TO1, RP5 (V588): de rompen gaan per laag het geheel in, elk als een losse, al afgewerkte bak. */
+  bakkenPerLaag?: true;
+  /** H6, V588: het voorvoegsel van de scharnieren die in een romp zitten (zij blijven dicht als het geheel open staat). */
+  scharnierenInRomp?(r: MetPlan): readonly string[];
+  /** H8: de open stand in "Klaar" en op het voorblad, uit de stand van altijd (`standBij(r, 1)`). */
+  openStand?(r: Pick<TemplateResultaat, "lades">, stand: Stand): Stand;
+}
+
+/** Wat de gedeelde code aan het bouwen van een vorm meegeeft. */
+export interface BouwHulp {
+  /** De bestaande motor voor één romp, in haar eigen assen (RP1). */
+  berekenRomp(o: Ontwerp, romp?: string): TemplateResultaat;
+  voegHulpmiddel(lijst: Hulpmiddel[], h: Hulpmiddel): void;
+  /** MA4, MR22: de meldingen van een vak dat verdween met een module erin. */
+  zonderVak(m: Modulair): TemplateMelding[];
+}
+
+/** `weiger` van het gereedschap (gereedschap.ts): de code met haar reden en remedie. */
+export type Weiger = (code: string, waarden?: Weigering["waarden"]) => Weigering;
+
+/** De laag van de regels (`vormen/<naam>/regels.ts`, register vormen-regels.ts): bouwen, bedienen en wisselen. */
+export interface VormRegels {
+  vorm: Vorm;
+  /** H3: het gereedschap van de basis zelf (het hele ontwerp; `weiger` maakt een weigering uit een code). */
+  gereedschap?: {
+    soort: string;
+    /** De code van de weigering bij een andere basis. */
+    basis: string;
+    pas(o: Ontwerp, g: object, weiger: Weiger): Ontwerp | Weigering;
+  };
+  /** H9: de invoer van de basis in Eigenschappen › Basisdoos (V574). */
+  invoer?(m: Modulair, o: Ontwerp): BasisInvoer;
+  /** H9, MU8: de knopen van het venster Opbouw die geen romp zijn (het middendeel), na de rompen. */
+  eigenKnopen?(o: Ontwerp): RompKnoop[];
+  /** H9, GP4 (V582): Greep op de lade buiten de rompen: haar greep wisselt. */
+  wisselGreep?(o: Ontwerp): Gereedschap;
+  /** H3: de fouten tussen de rompen, elk met een sleutel: alleen een NIEUWE fout weigert (MR22). */
+  fouten?(o: Ontwerp, weiger: Weiger): { sleutel: string; weigering: Weigering }[];
+  /** H3, RP6 (V842): de weigering om van basis te wisselen zolang een andere romp inhoud heeft; ontbreekt: `basisRompen`. */
+  basisRompen?: Weigering;
+  /** H3, TO1, LO3 (V570): een andere remedie bij een kader dat in een romp breekt; undefined: de weigering zelf. */
+  kaderRemedie?(uit: Weigering): Weigering | undefined;
+  /** H3, MU15, MU18: de weigering als een lade of een deurtje in geen enkele wand kan. */
+  geenKant?(eerste: Weigering): Weigering;
+  /** H2: het hele resultaat van een ontwerp met deze vorm. */
+  bouw?(o: Ontwerp, hulp: BouwHulp): TemplateResultaat;
+  /** H2, MA2: het ontwerp zoals de template van de basisdoos het leest; ontbreekt: O1 of O2 met de vakken van de doos. */
+  basisOntwerp?(o: Ontwerp): Ontwerp;
+  /** H2, MR16: de kale basis van één romp als zij niet de basisdoos zelf is (een bak van de toren). */
+  rompBasis?(o: Ontwerp, romp: string | undefined): TemplateResultaat;
+  /** H2: de onderdelen en samenvoegingen; undefined: het bouwplan van de basisdoos en de modules. */
+  bouwplan?(r: TemplateResultaat, bekleding: Parameters<TemplateInfo["bouwplan"]>[1]): Bouwplan | undefined;
+  /** H6, LO2: de stand met de rompen open en de lades dicht. */
+  rompenOpen?(r: TemplateResultaat): Stand;
+  /** H6, V577, V619: de koppen van de splitpennen (geen karton, niet in `blokken`), voor 3D en de beelden. */
+  koppen?(r: Pick<TemplateResultaat, "modulair" | "blokken">): Blok3D[];
+  /** H4, V837: de stand van de schuif Alles in 3D (ook onder Uit elkaar). */
+  inBeeld?(r: TemplateResultaat, s: Stand, uitElkaar: boolean): Stand;
+  /** H2, V837: tot hoe hoog een losse bak in de romp met dit voorvoegsel mag stijgen; undefined: vrij. */
+  plafond?(r: Pick<TemplateResultaat, "modulair" | "lades" | "blokken">, kist: { min: Vec3; max: Vec3 }, voor: string | undefined): number | undefined;
+  /** H2, RP6: wisselen naar deze basis; `rest`: de doos zonder de velden van een vorm, `par`: een waarde van de template. */
+  wissel?(o: Ontwerp, rest: Modulair, basis: Basis, par: (waarde: number) => Parameter): BasisWissel;
+}
+
+/** De laag van de handleiding (`vormen/<naam>/handleiding.ts`, register vormen-handleiding.ts). */
+export interface VormHandleiding {
+  vorm: Vorm;
+  /** H6: de beelden van een samenvoeging met deze verbinding. */
+  samen?: Partial<Record<Verbinding, (c: ReceptContext, s: Samenvoeging, uit: Beelden, dicht: Blok3D[]) => Beeld[]>>;
+  /** H6, N52 a (V786): de beelden van een bekleedstap, aangevuld door de vorm (de rompen dicht tijdens het bekleden). */
+  bekleed?(c: Pick<ReceptContext, "r" | "alle" | "stap">, beelden: Beeld[]): Beeld[];
+  /** H6: de beelden van een stap met deze greep. */
+  greep?: Partial<Record<string, (c: ReceptContext) => Beeld[]>>;
+}

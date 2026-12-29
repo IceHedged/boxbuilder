@@ -2,7 +2,7 @@
 // De richting komt uit het contactvlak en een vrije baan (HM1, HM2), nooit uit middelpunten. Een kast met scharnieren
 // ligt plat open (HM4). Met lijm drie beelden: lijm, erboven met richtlijnen en aanslagmaten, op zijn plaats (HM7).
 // Een lade schuift vóór haar eigen vak in (HM4, HM6). Geen DOM.
-import { GROEP_LUS } from "../modulair/modules";
+import { GROEP_LUS, GROEP_KNOP } from "../modulair/modules";
 import { frontplaatPassen } from "./frontplaat";
 import { lidSleutel, opTafel, platteKast } from "../onderdelen";
 import { draaiMat, EENHEID, hoekenVan, matRichting, omhulling, transformeer, type Blok3D, type Mat, type Vec3 } from "../ruimte";
@@ -15,10 +15,10 @@ import { Beelden, delenVan, g, herzien, naamOpTekening, nieuweVorm096, opsomming
 import { bekleden } from "./bekleden";
 import { scharnierBeelden } from "./scharnier";
 import { bakPassen, dekPlaatsen, peilLijnen, richelsPlaatsen, steunenPlaatsen, stukVanStrook } from "./modulair";
-import { GROEP_KNOP } from "../modulair/modules";
 import { DIKTEN } from "../modulair/boom";
-import { MIDDEN_LADE } from "../modulair/ladetoren";
-import { zwenkSamen } from "./zwenk";
+import { MIDDEN_LADE } from "../../vormen/ladetoren/regels";
+import { vormVan } from "../contract/vormen";
+import { VORM_HANDLEIDINGEN } from "../contract/vormen-handleiding";
 import { doosDicht, inHelften, inLagen, vanLaag } from "../modulair/romp-los";
 
 /**
@@ -161,8 +161,8 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     }
     return scharnierBeelden(c, dicht, s.scharnieren, uit);
   }
-  // H27.31, ZN3, V603 (0.9.6, stap E): de armen en de bakken van de zwenkniveaus, met splitpennen
-  if (s.verbinding === "splitpen") return zwenkSamen(c, s, uit, dicht);
+  const eigen = VORM_HANDLEIDINGEN.find((x) => x.samen?.[s.verbinding])?.samen?.[s.verbinding]; // de verbinding van een vorm (kern/contract)
+  if (eigen) return eigen(c, s, uit, dicht);
   // H27, MR25 (MH2): de eigen beelden van de modulaire doos: steun tegen de wand, bak op de steunen
   if (s.steunen) return steunenPlaatsen(c, s, uit, dicht);
   // H27, DR5 (bouwplan 0.8.6): richels op de mal
@@ -191,12 +191,12 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
   const gastNaam = dekselOpToren ? "lid.toren" : lidVan(c, s.delen[0]!);
   // H27.31, TO1, RP5 (0.9.6, stap E; V588): een toren met inhoud: alle bakken van de samenvoeging (de lege en die met
   // inhoud) gaan per laag de helften in, zoals in de Bakkentoren. Een bak met inhoud is dan al af (zijn losse doos).
-  if (c.r.modulair?.toren && (c.r.lagen?.length ?? 0) > 0 && c.onderdelen.find((x) => x.id === nieuw)?.soort === "bak") {
+  if (vormVan(c.r).bakkenPerLaag && (c.r.lagen?.length ?? 0) > 0 && c.onderdelen.find((x) => x.id === nieuw)?.soort === "bak") {
     const bakken = s.delen.map((d) => c.onderdelen.find((x) => x.id === d)).filter((x) => x?.soort === "bak");
     if (bakken.length) {
       // (V588: wat al in een bak zit, de legplank en de lade, gaat met haar mee)
       // (ook de schotten van een indeling per bak, die al in hun bak staan)
-      const mee = new Set([...(c.r.modulair.rompDelen ?? []).flatMap((d) => d.onderdelen), ...c.onderdelen.filter((x) => x.soort === "schotten").map((x) => x.id)]);
+      const mee = new Set([...(c.r.modulair?.rompDelen ?? []).flatMap((d) => d.onderdelen), ...c.onderdelen.filter((x) => x.soort === "schotten").map((x) => x.id)]);
       return lagenVerlijmen(c, uit, new Set([...bakken, ...c.onderdelen.filter((x) => mee.has(x.id))].flatMap((x) => x!.blokken)), zicht);
     }
   }
@@ -1061,7 +1061,7 @@ function schuiven(c: ReceptContext, uit: Beelden, actie: Blok3D[], rest: Blok3D[
       // (de uitleg van een stap staat niet op de pagina)
       // LO1, GP4, V628 (0.9.6; antwoord 3a bij STOP 2, O-096-47): ook de lade onderin het middendeel met een knop: haar front
       // ligt 9,5 achter de voorrand van het middendeel (V582), zodat de knop achter de dichte rompen blijft
-      const terug = inMidden ? c.r.modulair?.ladetoren?.ladeTerug : (c.r.modulair?.lades ?? []).find((x) => x.exemplaren.some((e) => lades.some((l) => l.id === e.pad)))?.maten.terug;
+      const terug = inMidden ? vormVan(c.r).ladeTerug?.(c.r) : (c.r.modulair?.lades ?? []).find((x) => x.exemplaren.some((e) => lades.some((l) => l.id === e.pad)))?.maten.terug;
       // (V770: drie of vier lades in één beeld, O5 en D2: de zin zegt "ze", niet "de lade")
       const samen = oudeKaart && gr.nrs.length > 1;
       const [sleutel, waarden] = metNiveau(terug ? "beeld.schuifTerug" : samen ? "beeld.schuifAlle" : "beeld.schuif", nr, gr.blokken);
@@ -1185,7 +1185,7 @@ function vakVoor(actie: Blok3D[], r: Vec3): Vec3[] {
  */
 function lagenVerlijmen(c: ReceptContext, uit: Beelden, actieIds: Set<string>, zicht: Set<string>): Beeld[] {
   // H27.31, TO1 (0.9.6, stap E; V588): alleen de helften staan open; een klep of een deurtje ín een bak blijft dicht
-  const inBak = Object.fromEntries((c.r.modulair?.toren?.bakken ?? []).flatMap((x) => (c.r.scharnieren ?? []).filter((q) => q.id.startsWith(x.idVoor)).map((q) => [q.id, 0])));
+  const inBak = Object.fromEntries((vormVan(c.r).scharnierenInRomp?.(c.r) ?? []).flatMap((voor) => (c.r.scharnieren ?? []).filter((q) => q.id.startsWith(voor)).map((q) => [q.id, 0])));
   const open = standVan(c.r, { open: 1, lades: {}, deksel: 0, scharnieren: { ...tafelHoeken(c.r, c.alle), ...inBak } }, c.alle).filter((b) => zicht.has(b.id));
   const lagen = [...(c.r.lagen ?? [])].sort((a, b) => a.y0 - b.y0);
   const geplaatst = new Set<string>();

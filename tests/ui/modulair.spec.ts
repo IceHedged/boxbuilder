@@ -92,7 +92,7 @@ test("MT7: Naaidoos → Niveau op vak 2 → Bak op de nieuwe cel → Bak in de b
   await page.mouse.click(bodem.x, bodem.y - 3);
   await expect.poll(() => delen(page)).toBe(begin + 12);
   await expect(gereedschap(page).locator('[data-gereedschap="bak"]')).toHaveAttribute("aria-pressed", "true");
-  await page.screenshot({ path: "docs/0.8.5/png/studio/niveau-bak-bak.png" });
+  await page.screenshot({ path: "test-results/docs/0.8.5/png/studio/niveau-bak-bak.png" });
 
   // MU13: Ongedaan maken per handeling: de bak in de bak gaat weg; de tooltip noemt de handeling
   await page.keyboard.press("Escape");
@@ -118,7 +118,7 @@ test("MU4 (MB2): een weigering toont reden en remedie en verandert niets", async
   await page.mouse.move(p.x, p.y);
   await page.mouse.click(p.x, p.y);
   await expect(page.locator("[data-weigering]")).toContainText("ten hoogste 3 bakken");
-  await page.screenshot({ path: "docs/0.8.5/png/studio/weigering.png" });
+  await page.screenshot({ path: "test-results/docs/0.8.5/png/studio/weigering.png" });
   expect(await delen(page)).toBe(begin + 15);
 });
 
@@ -137,7 +137,7 @@ test("MU5, MU8, MT8: Opbouw kiest de cel; het canvas schuift niet bij Opbouw en 
   await expect(page.locator('section[data-eg="cel"]')).toBeVisible();
   await expect(page.locator('section[data-eg="lossebak"]')).toBeVisible();
   await expect(page.locator('section[data-eg="basisdoos"]')).toBeVisible();
-  await page.screenshot({ path: "docs/0.8.5/png/studio/opbouw-bouwvolgorde.png" });
+  await page.screenshot({ path: "test-results/docs/0.8.5/png/studio/opbouw-bouwvolgorde.png" });
 });
 
 test("MU9: Uit elkaar: de schuif tilt de losse bak; een doos zonder losse bak heeft een grijze schuif", async ({ page }) => {
@@ -149,7 +149,7 @@ test("MU9: Uit elkaar: de schuif tilt de losse bak; een doos zonder losse bak he
   await expect(page.locator("[data-uit-elkaar]")).toHaveValue("1");
   // zelfde bron als Open en dicht: de doos staat open voordat de bak stijgt
   await expect(doek(page)).toHaveAttribute("data-open", "1");
-  await page.screenshot({ path: "docs/0.8.5/png/studio/uit-elkaar.png" });
+  await page.screenshot({ path: "test-results/docs/0.8.5/png/studio/uit-elkaar.png" });
 });
 
 test("MT7, MM10: Magneetdoos → magneet slepen in x en y → Export → PDF", async ({ page }) => {
@@ -169,7 +169,7 @@ test("MT7, MM10: Magneetdoos → magneet slepen in x en y → Export → PDF", a
   // MG12: beide maten zijn veranderd (x en y), in stappen van 1 mm
   await expect(plaats.nth(0)).not.toHaveValue(voor[0]!);
   await expect(plaats.nth(1)).not.toHaveValue(voor[1]!);
-  await page.screenshot({ path: "docs/0.8.5/png/studio/magneet-slepen.png" });
+  await page.screenshot({ path: "test-results/docs/0.8.5/png/studio/magneet-slepen.png" });
   await naarPdf(page, "Magneetdoos.pdf");
 });
 
@@ -186,7 +186,7 @@ test("MU11: de statusbalk toont het oordeel over de handleiding; na een wijzigin
   // tests/ui/modulair-snelheid.spec.ts, alleen (hier lopen de UI-tests naast elkaar en meet de tijd de drukte mee)
   expect(ms).toBeGreaterThan(0);
   await expect(chip).toHaveText(fouten === 0 ? "Handleiding: goed" : fouten === 1 ? "Handleiding: 1 fout" : `Handleiding: ${fouten} fouten`);
-  await page.screenshot({ path: "docs/0.8.5/png/studio/handleiding-oordeel.png" });
+  await page.screenshot({ path: "test-results/docs/0.8.5/png/studio/handleiding-oordeel.png" });
 
   // een wijziging: het oordeel hoort niet meer bij het ontwerp → "bezig"; het canvas en de balk verspringen niet (MT8)
   const vak = await chip.boundingBox();
@@ -218,12 +218,12 @@ test("0.8.6 B3, B6: Cel toont het draagvlak per steun; de gum noemt wat hij wegh
   await openDicht(page);
   await page.locator("[data-open-dicht] input[type=range]").first().fill("0");
   await expect(doek(page)).toHaveAttribute("data-open", "0");
-  await page.screenshot({ path: "docs/0.8.6/png/studio/lussen-dicht.png" });
+  await page.screenshot({ path: "test-results/docs/0.8.6/png/studio/lussen-dicht.png" });
   // B3 (MU22): de cel met de bak: draagvlak 2,4 − 1,1 = 1,3
   await toonVenster(page, "Opbouw");
   await page.locator('[data-opbouw="bak"]').first().click();
   await expect(page.locator("#cel-draagvlak")).toHaveValue("1,3");
-  await page.screenshot({ path: "docs/0.8.6/png/studio/draagvlak.png" });
+  await page.screenshot({ path: "test-results/docs/0.8.6/png/studio/draagvlak.png" });
   // B6 (MU20): de gum op een modulaire doos; boven de bak noemt de statusbalk de bak
   await vanBoven(page);
   await page.locator("body").click({ position: { x: 2, y: 300 } });
@@ -234,5 +234,5 @@ test("0.8.6 B3, B6: Cel toont het draagvlak per steun; de gum noemt wat hij wegh
   await page.mouse.move(p.x, p.y);
   await page.mouse.move(p.x + 2, p.y + 1);
   await expect(page.locator("[data-gum-status]")).toContainText("weg: de bak van vak 1");
-  await page.screenshot({ path: "docs/0.8.6/png/studio/gum.png" });
+  await page.screenshot({ path: "test-results/docs/0.8.6/png/studio/gum.png" });
 });

@@ -3,6 +3,7 @@
 // unieke kop (AZ5) en een aanzicht (AZ1–AZ3): welke blokken, in welke stand, uit welke kijkhoek. Eén bekleedstap per
 // vlak (HL5), scharnieren (HL6), sluiting en lusjes (HL7), herhaling (HL8), dekkingstest (HL9), volgordetest (BV6).
 // Geen DOM.
+import { vormVan } from "./contract/vormen";
 import { isKorteWand, wandPaar } from "./plaatnamen";
 import type { Bekledingsvlak } from "./bekleding/vlakken";
 import { flapSleutel } from "./bouwstenen/schotten";
@@ -498,7 +499,7 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
     return delen.some((a, i) => delen.slice(i + 1).some((b) => kruisMetInkeping(a, b)));
   };
   // V873: de sluiting over de deellijn van een toren of over de naad van een ladetoren
-  const torenSluiting = !!r.sluiting && (!!r.modulair?.ladetoren || onderdelen.some((x) => x.soort === "helft"));
+  const torenSluiting = !!r.sluiting && (!!vormVan(r).sluitingOverNaad || onderdelen.some((x) => x.soort === "helft"));
   const vanBlok = new Map<string, string>();
   for (const x of onderdelen) for (const b of x.blokken) vanBlok.set(b, x.id);
   const sluitingIds = r.sluiting ? sluitingBlokken(r).map((b) => b.id) : [];
@@ -729,9 +730,9 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
     if (taak.soort === "sluiting") {
       sluitingGedaan = true;
       const x = onderdelen.find((d) => d.id === vanBlok.get(sluitingIds[0]!))!;
-      stap(x, 5, { id: `${x.id}.sluiting`, soort: "sluiting", kop: r.modulair?.ladetoren ? { sleutel: "hkop.sluitingNaad" } : torenSluiting ? { sleutel: "hkop.sluitingHelften" } : { sleutel: "hkop.sluiting", sleutels: naam(x) }, uitleg: { sleutel: `tstap.sluiting.uitleg${!torenSluiting ? "" : r.modulair?.ladetoren ? "Rompen" : "Toren"}` }, bouw: [], codes: [], scharnieren: [], sluiting: true, nieuw: sluitingIds });
+      stap(x, 5, { id: `${x.id}.sluiting`, soort: "sluiting", kop: vormVan(r).sluitingOverNaad ? { sleutel: "hkop.sluitingNaad" } : torenSluiting ? { sleutel: "hkop.sluitingHelften" } : { sleutel: "hkop.sluiting", sleutels: naam(x) }, uitleg: { sleutel: `tstap.sluiting.uitleg${!torenSluiting ? "" : vormVan(r).sluitingOverNaad ? "Rompen" : "Toren"}` }, bouw: [], codes: [], scharnieren: [], sluiting: true, nieuw: sluitingIds });
       // LO1, V600: de sluiting over de naad is er één keer, ook al zijn de rompen gelijk (× 2)
-      if (r.modulair?.ladetoren) delete uit.at(-1)!.herhaling;
+      if (vormVan(r).sluitingOverNaad) delete uit.at(-1)!.herhaling;
       continue;
     }
     if (taak.soort === "samen") {
@@ -797,7 +798,7 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
         ...(s.segment ? { segment: s.segment } : {}),
         ...(s.meetNa ? { meetNa: true } : {}),
         // (H27.31, V588: een toren met inhoud: de stap toont elke bak; "× n" van één soort bak zou niet kloppen)
-        ...(nieuwDeel.herhaling && s.verbinding !== "linnen" && s.verbinding !== "splitpen" && !(s.id === "bakkenVerlijmen" && r.modulair?.toren) && !s.plakt ? { herhaling: nieuwDeel.herhaling } : {}),
+        ...(nieuwDeel.herhaling && s.verbinding !== "linnen" && s.verbinding !== "splitpen" && !vormVan(r).eenKeer?.includes(s.id) && !s.plakt ? { herhaling: nieuwDeel.herhaling } : {}),
         // HL8, V606: gelijke frontplaten, elk met hun etiketvak: × n
         ...(s.plakt && new Set(s.plakt.exemplaren.map((e) => e.drager)).size > 1 ? { herhaling: new Set(s.plakt.exemplaren.map((e) => e.drager)).size } : {}),
         // SC5: de gastheer is nog los (niet op de kast, niet in de romp)
@@ -894,7 +895,8 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
       const los = r.modulair?.bakken.find((b) => b.id === x.id);
       const uitleg: Tekst = los ? wandUitleg(los.codes.B, los.codes.C) : { ...skeletZin(x), ...(x.soort === "lade" && lusjes.length ? { waarden: skeletZin(x).waarden ?? {} } : {}) };
       // H27.31, ZN2, DI1, V602 (0.9.6, stap E): een arm: drie platen grijsbord op elkaar lijmen
-      if (x.id === "arm" && r.modulair?.zwenk) stap(x, 1, { id: `${x.id}.lagen`, soort: "bouw", lagen: true, kop: { sleutel: "hkop.plateauLagen", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.armLagen", waarden: { n: String(x.exemplaren[0]?.length ?? 0) } }, bouw: codes, codes, scharnieren: [], nieuw });
+      const lagen = vormVan(r).lagenUitleg?.(x.id);
+      if (lagen) stap(x, 1, { id: `${x.id}.lagen`, soort: "bouw", lagen: true, kop: { sleutel: "hkop.plateauLagen", sleutels: naam(x) }, uitleg: { sleutel: lagen, waarden: { n: String(x.exemplaren[0]?.length ?? 0) } }, bouw: codes, codes, scharnieren: [], nieuw });
       else if (plateau) stap(x, 1, { id: `${x.id}.lagen`, soort: "bouw", lagen: true, kop: { sleutel: "hkop.plateauLagen", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.plateauLagen", waarden: { n: String(plateau.lagen) } }, bouw: codes, codes, scharnieren: [], nieuw });
       else stap(x, 1, { id: `${x.id}.skelet`, soort: "bouw", kop: { sleutel: "hkop.skelet", sleutels: naam(x) }, uitleg, bouw: codes, codes, scharnieren: [], nieuw });
     }
@@ -968,10 +970,8 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
       });
     }
     // H27.31, ZN3, V604 (0.9.6, stap E): de gaten van de splitpennen: na buiten bekleden, door het beklede bord
-    if (f === 3 && r.modulair?.zwenk?.bakken.length && x.soort !== "lade" && x.soort !== "legplank" && !etiketvak && !voetjes) {
-      const wat = x.id === "arm" ? "arm" : x.id === "bak" ? "doos" : "bak";
-      stap(x, 3, { id: `${x.id}.gaten`, soort: "greep", greep: "splitpengat", kop: { sleutel: "hkop.splitpengat", sleutels: naam(x) }, uitleg: { sleutel: `huitleg.splitpengat.${wat}`, waarden: { d: String(r.modulair.zwenk.splitpen.gat).replace(".", ",") } }, bouw: [], codes: [], scharnieren: [], nieuw: [] });
-    }
+    const gaten = f === 3 && x.soort !== "lade" && x.soort !== "legplank" && !etiketvak && !voetjes ? vormVan(r).gatenUitleg?.(r, x.id) : undefined;
+    if (gaten) stap(x, 3, { id: `${x.id}.gaten`, soort: "greep", greep: "splitpengat", kop: { sleutel: "hkop.splitpengat", sleutels: naam(x) }, uitleg: gaten, bouw: [], codes: [], scharnieren: [], nieuw: [] });
     if (f === 4) {
       for (const v of vanFase(4)) {
         // N34: de buitenstroken van "kast.scharnieren" zijn al gelijmd (fase 2, onder het papier)
@@ -1436,7 +1436,7 @@ function gvFoutenVan(o: Ontwerp, r: TemplateResultaat, stappen: HStap[]): string
     // LO1, V600 (0.9.6): de sluiting van een ladetoren is één stap voor beide rompen: de pen op de ene, de lus op de andere
     // LO1, V628 (0.9.6): een stap met `aantalVlak` draagt het aantal platen van haar eigen vlak (één plaat: geen teken)
     const hoort = (z: HStap) => (z.aantalVlak !== undefined ? (z.aantalVlak > 1 ? z.aantalVlak : undefined) : x.herhaling);
-    for (const s of stappen.filter((z) => z.onderdeel === x.id && z.herhaling !== hoort(z) && !(z.sluiting && r.modulair?.ladetoren))) fouten.push(`GV5: ${x.id} stap ${s.nummer} zonder × ${hoort(s) ?? 1}`);
+    for (const s of stappen.filter((z) => z.onderdeel === x.id && z.herhaling !== hoort(z) && !(z.sluiting && vormVan(r).sluitingOverNaad))) fouten.push(`GV5: ${x.id} stap ${s.nummer} zonder × ${hoort(s) ?? 1}`);
   }
   return fouten;
 }

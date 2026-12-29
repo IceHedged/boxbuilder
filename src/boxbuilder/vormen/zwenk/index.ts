@@ -1,0 +1,62 @@
+// De vorm zwenkdoos (H27.31, ZN1–ZN4), de lichte laag van het register (kern/contract/vorm.ts): alles wat de gedeelde code
+// van de zwenkdoos vraagt en waar de regels (regels.ts) niet voor nodig zijn. Geen DOM.
+import { rondKarton } from "../../kern/afronden";
+import { bouwBak } from "../../kern/bouwstenen/bak";
+import type { Vorm } from "../../kern/contract/vorm";
+import { BASIS } from "../../kern/modulair/basis";
+import { ZWENK } from "../../kern/modulair/boom";
+import { P, standaardInstellingen, waarde, type Ontwerp } from "../../kern/ontwerp";
+
+/** ZN2: de groep van de blokken van een arm (3D tekent een arm in zijn echte, schuine vorm: `Blok3D.vorm`). */
+export const GROEP_ARM = "arm";
+/** RP1, ZN1 (0.9.6): de namen van de twee zwenkbakken in het veld `rompen`. */
+export const ZWENK_LINKS = "zwenkLinks";
+export const ZWENK_RECHTS = "zwenkRechts";
+
+/**
+ * ZN1 (V525), H11.1: de binnenmaten van het karton van een zwenkbak, uit de invoer van de doos (Li, Wi, Hi): de bakken
+ * zijn samen zo lang en precies zo breed als de doos. Li = (de beklede lengte van de doos − c) ÷ 2 − 2p − 2t, naar
+ * beneden op 0,5 (H1.1: de bakken passen óp de doos); Wi = Wi van de doos; Hi = hb − t (hb is het karton van de wand B).
+ * `o` is het hele ontwerp (niet het ontwerp gezien vanuit een zwenkbak).
+ */
+export function zwenkBak(o: Ontwerp): { Li: number; Wi: number; Hi: number } {
+  const t = o.instellingen.t ?? standaardInstellingen.t;
+  const doos = bouwBak(waarde(o, "Li"), waarde(o, "Wi"), waarde(o, "Hi"), t, P);
+  const hb = o.modulair?.zwenk?.hb ?? ZWENK.hb;
+  return { Li: rondKarton((doos.bekleed.lengte - ZWENK.c) / 2 - 2 * P - 2 * t, "in"), Wi: waarde(o, "Wi"), Hi: hb - t };
+}
+
+export const ZWENKDOOS: Vorm = {
+  rompen: "zwenk",
+  inResultaat: (r) => !!r.modulair?.zwenk,
+  // ZN1 (0.9.6): de doos (`modulair.ruimte`, het segment "bak") en de twee bakken erop
+  rompNamen: (_o, segment) => [segment, ZWENK_LINKS, ZWENK_RECHTS],
+  eigenMaat: (o, romp) => (romp === BASIS.zwenk.segment ? undefined : zwenkBak(o)),
+  rompPlaatsen: (r) => r.modulair?.zwenk?.bakken ?? [],
+  rompNaam: (_o, romp) => (romp === BASIS.zwenk.segment ? undefined : { sleutel: romp === ZWENK_LINKS ? "box.romp.zwenkLinks" : "box.romp.zwenkRechts" }),
+  // V552, V554: twee gelijke zwenkbakken zijn één soort (× 2)
+  gelijkeRompen: "onderdeel.zwenkBak",
+  letters: [
+    [/^(.+)ZR$/, "box.romp.zwenkRechts"],
+    [/^(.+)Z$/, "onderdeel.zwenkBak"],
+  ],
+  zwenkendeBakken: (r) => r.modulair?.zwenk?.bakken ?? [],
+  // H27.31, ZN2, DI1, V602 (0.9.6, stap E): een arm: drie platen grijsbord op elkaar lijmen
+  lagenUitleg: (onderdeel) => (onderdeel === "arm" ? "huitleg.armLagen" : undefined),
+  gatenUitleg(r, onderdeel) {
+    const plan = r.modulair?.zwenk;
+    if (!plan?.bakken.length) return undefined;
+    const wat = onderdeel === "arm" ? "arm" : onderdeel === "bak" ? "doos" : "bak";
+    return { sleutel: `huitleg.splitpengat.${wat}`, waarden: { d: String(plan.splitpen.gat).replace(".", ",") } };
+  },
+  splitpen: (r) => r.modulair!.zwenk!.splitpen,
+  // V609: 24 gelijke lagen van de armen (ZA) lieten geen code vrij (BC39)
+  eenKeerOpTafel: "altijd",
+  maatNamen: { hb: "box.zwenk.hb", splitpen: "box.zwenk.splitpen" },
+  binnenGroep: "box.romp.doos",
+  // ZN2 (0.9.6, stap D; V580): de doos te kort of te laag voor de armen
+  kaderMelding: /^zwenk-zwenk(Lengte|Hoogte)/,
+  // H27.31, ZN4 (0.9.6, stap E; V601): wat recht omhoog uit zijn vak gaat (een inzet), blijft in de beelden liggen. De inzet
+  // in de doos gaat anders door de rand van de open zwenkbakken, en een inzet in een zwenkbak zweeft erboven
+  openStand: (r, stand) => ({ ...stand, lades: { ...stand.lades, ...Object.fromEntries((r.lades ?? []).filter((l) => l.richting[1] > 0).map((l) => [l.id, 0])) } }),
+};
