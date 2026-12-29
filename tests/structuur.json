@@ -6,7 +6,6 @@
    "kern/instructie/overig.ts": 2,
    "kern/instructie/recept.ts": 1,
    "kern/instructie/stappen.ts": 4,
-   "kern/instructie/zwenk.ts": 3,
    "kern/modulair/basis.ts": 2,
    "kern/modulair/bouw.ts": 2,
    "kern/modulair/gereedschap.ts": 3,
@@ -15,8 +14,6 @@
    "kern/modulair/toren.ts": 1,
    "kern/modulair/voorbeeld-rompen.ts": 1,
    "kern/modulair/voorbeeld-vormen.ts": 1,
-   "kern/modulair/zwenk-beeld.ts": 4,
-   "kern/modulair/zwenk.ts": 8,
    "pdf/handleiding.ts": 1,
    "teken/rompnamen.ts": 1,
    "ui/studio/Eigenschappen.svelte": 1,
@@ -94,7 +91,6 @@
   "kern/modulair/module/klep.ts": 627,
   "kern/modulair/modules.ts": 719,
   "kern/modulair/romp-bediening.ts": 705,
-  "kern/modulair/zwenk.ts": 762,
   "kern/onderdelen.ts": 755,
   "kern/svgpad.ts": 679,
   "kern/uitslag.ts": 1024,
@@ -106,7 +102,8 @@
   "ui/studio/Eigenschappen.svelte": 689,
   "ui/studio/Modulairpaneel.svelte": 767,
   "ui/studio/Studio.svelte": 2833,
-  "ui/studio/Uitsnedeeditor.svelte": 694
+  "ui/studio/Uitsnedeeditor.svelte": 694,
+  "vormen/zwenk/regels.ts": 762
  },
  "kringen": [
   "kern/bekleding/palet.ts -> kern/bekleding/toewijzing.ts",
