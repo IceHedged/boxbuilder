@@ -4,6 +4,8 @@
 // De lagen en de reden ervan: docs/0.9.9/aansluitingen.md.
 import type { Sleutel } from "../../../i18n";
 import type { Bouwplan } from "../bouwplan";
+import type { ZwenkMaten } from "../../vormen/zwenk/regels";
+import type { Tekst } from "../handleiding";
 import type { Basis, BasisRegel } from "../modulair/basis";
 import type { BasisWissel } from "../modulair/basis-wissel";
 import type { Modulair } from "../modulair/boom";
@@ -37,6 +39,12 @@ export interface Vorm {
   eigenMaat?(o: Ontwerp, romp: string): { Li: number; Wi: number; Hi: number } | undefined;
   /** H1, V833: per romp haar plaats in het geheel: de matrix van haar eigen assen naar de dichte stand. */
   rompPlaatsen?(r: MetPlan): readonly { romp: string; matrix: Mat }[];
+  /** H5: de uitleg bij een onderdeel dat uit lagen karton op elkaar bestaat (de sleutel), of undefined. */
+  lagenUitleg?(onderdeel: string): string | undefined;
+  /** H5, ZN3: de uitleg van de stap die gaten door het beklede bord prikt, na het bekleden van de buitenkant; undefined: geen gaten. */
+  gatenUitleg?(r: MetPlan, onderdeel: string): Tekst | undefined;
+  /** H5, ZN3: de splitpennen: hun maten, het gat en het aantal (de verbinding "splitpen" en de greep "splitpengat"). */
+  splitpen?(r: MetPlan): ZwenkMaten["splitpen"];
   /** H8: de open stand in "Klaar" en op het voorblad, uit de stand van altijd (`standBij(r, 1)`). */
   openStand?(r: Pick<TemplateResultaat, "lades">, stand: Stand): Stand;
 }

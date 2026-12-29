@@ -1,10 +1,8 @@
 {
  "vormnaam": {
   "zwenk": {
-   "kern/handleiding.ts": 3,
    "kern/instructie/overig.ts": 1,
    "kern/instructie/recept.ts": 1,
-   "kern/instructie/stappen.ts": 4,
    "kern/modulair/basis.ts": 2,
    "kern/modulair/gereedschap.ts": 1,
    "kern/modulair/romp-bediening.ts": 5,

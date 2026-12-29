@@ -1,6 +1,7 @@
 // H25 (plan 0.8, AR1): stap → beelden. handleidingStappen() blijft de bron voor de volgorde en de droogtijd; dit
 // bestand kiest per stap het recept, geeft elk deel het materiaal uit de werkstukstaat (WS3) en vult de kolom
 // "Nodig" (LY2). Camera, geest, schaal en loep komen daarna uit camera.ts. Geen DOM.
+import { vormVan as basisVorm } from "../contract/vormen";
 import { knipVanHoek } from "../bekleding/schuin";
 import { LUSJE } from "../bouwstenen/lade";
 import { isTorenBasis } from "../modulair/basis";
@@ -28,9 +29,8 @@ import { KIJK_MAT, projecteer, vlakkenVan } from "../zicht";
 import { bekleden } from "./bekleden";
 import { midden, papierBuitenKarton, stapelStroken, verplaats } from "./geometrie";
 import { skeletBouwen } from "./bouwen";
-import { eigenKarton, teZien, zichtbaarKarton } from "./raster";
+import { doelZicht, eigenKarton, teZien, zichtbaarKarton } from "./raster";
 import { pasCameraToe } from "./camera";
-import { doelZicht } from "./raster";
 import { stapTekens } from "./tekens";
 import { isProefZin, keerTeDoen, metHerhaling, nieuwBeeld, type Beeld, type BeeldDeel, type Beeldmodel, type Materiaal, type Nodig, type StapBeelden, type Tekst } from "./handeling";
 import { plaatCode, plaatNamen } from "./scharnier";
@@ -899,7 +899,7 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"], beelden: re
   }
   // ZN3, V603: de splitpennen, met hun aantal in deze stap (de helft op de doos, de helft op de bakken)
   if (c.samenvoegingen.find((x) => x.id === s.samenvoeging)?.verbinding === "splitpen") {
-    const pen = r0.modulair!.zwenk!.splitpen;
+    const pen = basisVorm(r0).splitpen!(r0);
     onderdelen.push(zin("hulp.splitpen", { n: String(pen.aantal / 2), maat: `${g(pen.doorsnee)} × ${g(pen.lengte)}` }));
   }
   // H27.31, SI2: de voetjes, gekocht (met hun maat) of gemaakt (V619)
@@ -981,7 +981,7 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"], beelden: re
   if (tekens.aftekenen || voet || s.greep === GROEP_KNOP || s.greep === "splitpengat") hulp.push(zin("hulp.meetlat"));
   // GP4: het gat voor de knop; ZN3, V604: de gaten van de splitpennen, met hun wijdte (O-096-78)
   if (s.greep === GROEP_KNOP) hulp.push(zin("hulp.priem"));
-  if (s.greep === "splitpengat") hulp.push(zin("hulp.priemWijd", { d: g(r0.modulair!.zwenk!.splitpen.gat) }));
+  if (s.greep === "splitpengat") hulp.push(zin("hulp.priemWijd", { d: g(basisVorm(r0).splitpen!(r0).gat) }));
   // MF3: de stroken magneetfolie worden op maat gesneden (de maat staat onder Onderdelen)
   const folieStroken = !!s.magneet && r0.magneet?.paar === "folie";
   // V963 (0.9.7, stap H; H-6; H3, H6): een strook met overmaat ("na drogen snijden" op het vel): het bijsnijden stond in geen stap
@@ -1083,8 +1083,8 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"], beelden: re
   // ZN3, V702 (O-096-78): de gaten prikken: in welke delen, hoeveel en hoe wijd (uit de zinnen van deze stap)
   if (s.greep === "splitpengat") for (const b of beelden) {
     const w = b.zin.waarden ?? {};
-    if (b.zin.sleutel === "beeld.gatPrik") notities.push(zin("nodig.gaten", { n: String(w.n), delen: String(w.wand), d: g(r0.modulair!.zwenk!.splitpen.gat) }));
-    if (b.zin.sleutel === "beeld.gatPrikArm") notities.push(zin("nodig.gaten", { n: "2", delen: String(w.code), d: g(r0.modulair!.zwenk!.splitpen.gat) }));
+    if (b.zin.sleutel === "beeld.gatPrik") notities.push(zin("nodig.gaten", { n: String(w.n), delen: String(w.wand), d: g(basisVorm(r0).splitpen!(r0).gat) }));
+    if (b.zin.sleutel === "beeld.gatPrikArm") notities.push(zin("nodig.gaten", { n: "2", delen: String(w.code), d: g(basisVorm(r0).splitpen!(r0).gat) }));
   }
   // V349: het losse eind van het lint van de basis scharnier op het deksel, als de bak in de kast staat
   const bk = r.modulair?.klepstop;

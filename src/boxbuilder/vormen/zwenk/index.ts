@@ -39,6 +39,15 @@ export const ZWENKDOOS: Vorm = {
     [/^(.+)Z$/, "onderdeel.zwenkBak"],
   ],
   zwenkendeBakken: (r) => r.modulair?.zwenk?.bakken ?? [],
+  // H27.31, ZN2, DI1, V602 (0.9.6, stap E): een arm: drie platen grijsbord op elkaar lijmen
+  lagenUitleg: (onderdeel) => (onderdeel === "arm" ? "huitleg.armLagen" : undefined),
+  gatenUitleg(r, onderdeel) {
+    const plan = r.modulair?.zwenk;
+    if (!plan?.bakken.length) return undefined;
+    const wat = onderdeel === "arm" ? "arm" : onderdeel === "bak" ? "doos" : "bak";
+    return { sleutel: `huitleg.splitpengat.${wat}`, waarden: { d: String(plan.splitpen.gat).replace(".", ",") } };
+  },
+  splitpen: (r) => r.modulair!.zwenk!.splitpen,
   // H27.31, ZN4 (0.9.6, stap E; V601): wat recht omhoog uit zijn vak gaat (een inzet), blijft in de beelden liggen. De inzet
   // in de doos gaat anders door de rand van de open zwenkbakken, en een inzet in een zwenkbak zweeft erboven
   openStand: (r, stand) => ({ ...stand, lades: { ...stand.lades, ...Object.fromEntries((r.lades ?? []).filter((l) => l.richting[1] > 0).map((l) => [l.id, 0])) } }),

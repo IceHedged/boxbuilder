@@ -3,6 +3,7 @@
 // unieke kop (AZ5) en een aanzicht (AZ1–AZ3): welke blokken, in welke stand, uit welke kijkhoek. Eén bekleedstap per
 // vlak (HL5), scharnieren (HL6), sluiting en lusjes (HL7), herhaling (HL8), dekkingstest (HL9), volgordetest (BV6).
 // Geen DOM.
+import { vormVan } from "./contract/vormen";
 import { isKorteWand, wandPaar } from "./plaatnamen";
 import type { Bekledingsvlak } from "./bekleding/vlakken";
 import { flapSleutel } from "./bouwstenen/schotten";
@@ -894,7 +895,8 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
       const los = r.modulair?.bakken.find((b) => b.id === x.id);
       const uitleg: Tekst = los ? wandUitleg(los.codes.B, los.codes.C) : { ...skeletZin(x), ...(x.soort === "lade" && lusjes.length ? { waarden: skeletZin(x).waarden ?? {} } : {}) };
       // H27.31, ZN2, DI1, V602 (0.9.6, stap E): een arm: drie platen grijsbord op elkaar lijmen
-      if (x.id === "arm" && r.modulair?.zwenk) stap(x, 1, { id: `${x.id}.lagen`, soort: "bouw", lagen: true, kop: { sleutel: "hkop.plateauLagen", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.armLagen", waarden: { n: String(x.exemplaren[0]?.length ?? 0) } }, bouw: codes, codes, scharnieren: [], nieuw });
+      const lagen = vormVan(r).lagenUitleg?.(x.id);
+      if (lagen) stap(x, 1, { id: `${x.id}.lagen`, soort: "bouw", lagen: true, kop: { sleutel: "hkop.plateauLagen", sleutels: naam(x) }, uitleg: { sleutel: lagen, waarden: { n: String(x.exemplaren[0]?.length ?? 0) } }, bouw: codes, codes, scharnieren: [], nieuw });
       else if (plateau) stap(x, 1, { id: `${x.id}.lagen`, soort: "bouw", lagen: true, kop: { sleutel: "hkop.plateauLagen", sleutels: naam(x) }, uitleg: { sleutel: "huitleg.plateauLagen", waarden: { n: String(plateau.lagen) } }, bouw: codes, codes, scharnieren: [], nieuw });
       else stap(x, 1, { id: `${x.id}.skelet`, soort: "bouw", kop: { sleutel: "hkop.skelet", sleutels: naam(x) }, uitleg, bouw: codes, codes, scharnieren: [], nieuw });
     }
@@ -968,10 +970,8 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
       });
     }
     // H27.31, ZN3, V604 (0.9.6, stap E): de gaten van de splitpennen: na buiten bekleden, door het beklede bord
-    if (f === 3 && r.modulair?.zwenk?.bakken.length && x.soort !== "lade" && x.soort !== "legplank" && !etiketvak && !voetjes) {
-      const wat = x.id === "arm" ? "arm" : x.id === "bak" ? "doos" : "bak";
-      stap(x, 3, { id: `${x.id}.gaten`, soort: "greep", greep: "splitpengat", kop: { sleutel: "hkop.splitpengat", sleutels: naam(x) }, uitleg: { sleutel: `huitleg.splitpengat.${wat}`, waarden: { d: String(r.modulair.zwenk.splitpen.gat).replace(".", ",") } }, bouw: [], codes: [], scharnieren: [], nieuw: [] });
-    }
+    const gaten = f === 3 && x.soort !== "lade" && x.soort !== "legplank" && !etiketvak && !voetjes ? vormVan(r).gatenUitleg?.(r, x.id) : undefined;
+    if (gaten) stap(x, 3, { id: `${x.id}.gaten`, soort: "greep", greep: "splitpengat", kop: { sleutel: "hkop.splitpengat", sleutels: naam(x) }, uitleg: gaten, bouw: [], codes: [], scharnieren: [], nieuw: [] });
     if (f === 4) {
       for (const v of vanFase(4)) {
         // N34: de buitenstroken van "kast.scharnieren" zijn al gelijmd (fase 2, onder het papier)
