@@ -10,3 +10,5 @@ Alleen paden: van een import, van een gelezen bestand, of van de map waar een te
 | C1 | 31 bestanden in `tests/ui/` | een schermbeeld gaat naar `test-results/docs/…` in plaats van `docs/…` |
 | ladetoren vooraf | `h27-096-zwenk-inhoud-2` | `ladeFase` en `onderDek` uit `kern/modulair/romp-plaats` |
 | ladetoren V7 | 11 bestanden | imports naar `vormen/ladetoren/` |
+| I2 | 22 testbestanden en 1 schermtest | verplaatst naar `tests/vormen/<vorm>/` en `tests/ui/vormen/toren/`; alleen de paden van de imports; de namen in `package.json` |
+| toren V7 | 10 bestanden | imports naar `vormen/toren/` |
