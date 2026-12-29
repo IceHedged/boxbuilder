@@ -2,23 +2,23 @@
 // alle kaarten (geen 19 contexten); elk beeld gaat naar het 2D-canvas van de kaart. De rekenkant staat in kaartmodel.ts.
 import * as THREE from "three";
 import { kleurVanGroep } from "../teken/templatekaart";
+import { themaGewijzigd, themaKleur } from "../../gedeeld/thema";
 import { duurVan, faseBij, kader, middenVan, puntenBij, RICHTING, tussenKader, type Kader, type KaartModel } from "./kaartmodel";
 
 let gedeeld: THREE.WebGLRenderer | null = null;
 function renderer(): THREE.WebGLRenderer {
   if (!gedeeld) {
     gedeeld = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-    gedeeld.setClearColor(0x000000, 0);
+    gedeeld.setClearAlpha(0); // geen kleur: doorzichtig; het vlak eronder komt uit de CSS van de kaart
     gedeeld.outputColorSpace = THREE.SRGBColorSpace;
     gedeeld.setPixelRatio(1);
   }
   return gedeeld;
 }
 
-/** De kleur van de randen: --inkt uit het thema. */
+/** De kleur van de randen: --inkt uit het thema (plan 0.9.8, IN4, U3: alleen via themaKleur). */
 function inkt(): THREE.Color {
-  const css = getComputedStyle(document.documentElement).getPropertyValue("--inkt").trim();
-  return new THREE.Color(css || "black");
+  return new THREE.Color(themaKleur("--inkt"));
 }
 
 /** TK4: zelfde licht als de 3D-weergave (weergave.ts). */
@@ -33,6 +33,8 @@ function licht(sc: THREE.Scene, mid: THREE.Vector3) {
 interface Tafereel {
   sc: THREE.Scene;
   mesh: THREE.Mesh;
+  /** het materiaal van de randlijnen: zijn kleur volgt het thema (IN4) */
+  rand: THREE.LineBasicMaterial;
   zet(t: number): void;
 }
 
@@ -94,13 +96,15 @@ function maakTafereel(m: KaartModel, kleurVan: (blok: number) => string): Tafere
   const rp = new Float32Array(rand.length * 3);
   const rg = new THREE.BufferGeometry();
   rg.setAttribute("position", new THREE.BufferAttribute(rp, 3));
-  sc.add(new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: inkt(), transparent: true, opacity: 0.55 })));
+  const randMateriaal = new THREE.LineBasicMaterial({ color: inkt(), transparent: true, opacity: 0.55 });
+  sc.add(new THREE.LineSegments(rg, randMateriaal));
   const mid = new THREE.Vector3(...middenVan(m));
   licht(sc, mid);
   const nu = new Float32Array(p0.length);
   return {
     sc,
     mesh,
+    rand: randMateriaal,
     zet(t: number) {
       const p = puntenBij(m, t, nu);
       for (let i = 0; i < n; i++) {
@@ -137,6 +141,7 @@ export class Kaart {
   private dpr = 1;
   private loopt = 0;
   private stand = { t: 0, k: 0 };
+  private readonly themaAf: () => void;
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -152,6 +157,15 @@ export class Kaart {
     canvas.dataset.speelt = "nee";
     // Playwright (TK10 a, b): een beeld bij (t, k) en de zichtbaarheid van een blok, zonder de kaart te veranderen
     Object.defineProperty(canvas, "__kaart", { value: { beeldBij: (t: number, k: number) => this.beeldBij(t, k), zichtbaarBij: (t: number, k: number, id: string) => this.zichtbaarBij(t, k, id) }, configurable: true });
+    // IN4 (U3): bij een wissel van het thema krijgen de randen de nieuwe inkt en tekent de kaart opnieuw; stop() meldt af
+    this.themaAf = themaGewijzigd(() => {
+      this.ts.rand.color.copy(inkt());
+      try {
+        this.teken();
+      } catch {
+        // geen WebGL: de kaart blijft leeg; de andere luisteraars en de titelbalk (TK4) gaan door
+      }
+    });
   }
 
   get beweegt(): boolean {
@@ -231,6 +245,7 @@ export class Kaart {
   }
 
   stop() {
+    this.themaAf(); // IN4: geen luisteraar die achterblijft
     if (this.loopt) cancelAnimationFrame(this.loopt);
     this.loopt = 0;
     this.canvas.dataset.speelt = "nee";

@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { omhulling, type Blok3D } from "./blokken";
-import { GEEST_NIEUW, GEEST_WEG } from "./kleuren";
+import { themaGewijzigd, themaKleur } from "../../gedeeld/thema";
 import { type Ladebeweging, type Scharnier, type SleepAs, type Vec3 } from "../kern/ruimte";
 import { eigenDoos, maakBoom, zetDekselGroep, zetLadeGroep, zetScharnieren, type Boom } from "./boom";
 import { lusPlat } from "../kern/modulair/lus";
@@ -54,10 +54,11 @@ export interface ScharnierWeergave {
 // SZ2: vaste accentkleur van de linnen scharnieren; een gekozen strook licht op
 /** Bouwplan 0.8.4 (GD4, KL3): de scharnieren in vermiljoen uit het thema (was roze #d6336c). */
 function vermiljoen(): string {
-  const v = typeof document === "undefined" ? "" : getComputedStyle(document.documentElement).getPropertyValue("--vermiljoen").trim();
-  return v || "#e34234";
+  return themaKleur("--vermiljoen"); // IN4: de enige weg naar een kleur van de UI
 }
-const KLEUR_SCHARNIER = (): number => Number.parseInt(vermiljoen().slice(1), 16);
+/** Plan 0.9.8, IN4: een token van thema.css als getal voor three.js (0xrrggbb). */
+const tokenHex = (naam: string): number => Number.parseInt(themaKleur(naam).slice(1), 16);
+const KLEUR_SCHARNIER = (): number => tokenHex("--vermiljoen");
 const KLEUR_SCHARNIER_GEKOZEN = 0xff9f1c;
 // SZ2: het grijsbord wordt 35 % doorzichtig
 const DOORZICHTIG = 0.35;
@@ -65,7 +66,15 @@ const DOORZICHTIG = 0.35;
 // H6: grijsbord grijs.
 const KLEUR_KARTON = 0x9a9a96;
 const KLEUR_PAPIER = 0xe8dcc8;
-const KLEUR_RAND = 0x3a3a3a;
+// Plan 0.9.8, IN3 (U2, besluit K2): de kleuren van de 3D-ruimte komen uit thema.css. Het vlak is het werkvlak en de
+// assen zijn inkt, in beide thema's. De lijn, de greep, de pijl en de botsing liggen op het model en zijn de waarden
+// van vóór 0.9.8 (#3a3a3a, #1f6feb, #d9822b, #d03030). De materialen, het licht en de arcering blijven vast (IN1).
+const KLEUR_RUIMTE = (): number => tokenHex("--ruimte");
+const KLEUR_RAND = (): number => tokenHex("--ruimte-lijn");
+const KLEUR_AS = (): number => tokenHex("--ruimte-as");
+const KLEUR_GREEP = (): number => tokenHex("--ruimte-greep");
+const KLEUR_PIJL = (): number => tokenHex("--ruimte-pijl");
+const KLEUR_BOTSING = (): number => tokenHex("--ruimte-botsing");
 
 export class Weergave {
   private readonly renderer: THREE.WebGLRenderer;
@@ -115,7 +124,7 @@ export class Weergave {
   onVerplaats?: (id: string, dx: number, dz: number, klaar: boolean) => void;
   onSleep?: (b: Blok3D, deltaMm: number, klaar: boolean, fijn: boolean) => void;
   // SG3–SG6: pen, lus en lusje verslepen langs één as; dubbelklik = terug naar automatisch
-  private greep = new THREE.Mesh(new THREE.SphereGeometry(3, 16, 12), new THREE.MeshBasicMaterial({ color: 0x1f6feb, depthTest: false }));
+  private greep = new THREE.Mesh(new THREE.SphereGeometry(3, 16, 12), new THREE.MeshBasicMaterial({ color: KLEUR_GREEP(), depthTest: false }));
   private sluitSleep: { blok: Blok3D; bezig: boolean; start: THREE.Vector2; perMm: THREE.Vector2; perMm2?: THREE.Vector2 } | null = null;
   onSluiting?: (s: SleepAs, deltaMm: number, klaar: boolean, opties: { fijn: boolean; alleen: boolean; delta2?: number }) => void;
   onSluitingAuto?: (s: SleepAs) => void;
@@ -124,9 +133,10 @@ export class Weergave {
   onTeken?: () => void;
 
   constructor(private readonly houder: HTMLElement) {
-    this.renderer = new THREE.WebGLRenderer({ antialias: true });
+    // LG3: het doek kán doorzichtig (alpha: true), maar wist standaard dekkend (alfa 1): het beeld is dan gelijk aan vroeger
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     this.renderer.setPixelRatio(window.devicePixelRatio);
-    this.renderer.setClearColor(0xfaf8f4);
+    this.zetAchtergrond();
     houder.appendChild(this.renderer.domElement);
 
     this.scene.add(new THREE.HemisphereLight(0xffffff, 0xb0a890, 2.2));
@@ -161,6 +171,42 @@ export class Weergave {
     this.waarneming = new ResizeObserver(() => this.pasGrootteAan());
     this.waarneming.observe(houder);
     this.pasGrootteAan();
+    this.vraagTeken();
+    // IN4: bij een wissel van het thema opnieuw tekenen (vernietig() meldt af)
+    this.themaAf = themaGewijzigd(() => this.themaOpnieuw());
+  }
+
+  private readonly themaAf: () => void;
+  private doorzichtig = false;
+  private laatsteGeest: { nieuw: Blok3D[]; weg: Blok3D[] } = { nieuw: [], weg: [] };
+
+  /** IN3: de achtergrond van de ruimte; LG3: met het logo erachter wist het doek naar alfa 0. */
+  private zetAchtergrond(): void {
+    this.renderer.setClearColor(KLEUR_RUIMTE(), this.doorzichtig ? 0 : 1);
+  }
+
+  /**
+   * Plan 0.9.8, LG3: met `aan` is het doek doorzichtig waar geen model staat (het logo van de CSS-laag is dan te zien);
+   * zonder is het dekkend, zoals vóór 0.9.8. De houder krijgt in dat geval zelf de kleur var(--ruimte) (CSS).
+   */
+  zetDoorzichtig(aan: boolean): void {
+    if (this.doorzichtig === aan) return;
+    this.doorzichtig = aan;
+    this.zetAchtergrond();
+    this.vraagTeken();
+  }
+
+  /** IN4: het thema is gewisseld: de achtergrond, de greep en de scène krijgen de nieuwe kleuren; de camera blijft staan. */
+  private themaOpnieuw(): void {
+    if (this.weg) return;
+    this.zetAchtergrond();
+    this.greep.material.color.setHex(KLEUR_GREEP());
+    // de arcering leest --vermiljoen: bij een wissel een nieuwe textuur (de oude vrijgeven)
+    this.arceerTex?.dispose();
+    this.arceerTex = null;
+    // zoals herkader(), maar zonder eersteKeer en zelfBewogen: de kijkhoek en de zoom blijven
+    this.toon(this.laatste.blokken, this.laatste.kleuren, this.laatste.beweging, this.laatste.zijden, this.laatste.scharnierWeergave);
+    this.zetGeest(this.laatsteGeest.nieuw, this.laatsteGeest.weg);
     this.vraagTeken();
   }
 
@@ -308,10 +354,11 @@ export class Weergave {
   zetRood(ids: string[]): void {
     this.rood = ids;
     const set = new Set(ids);
+    const botsing = KLEUR_BOTSING();
     for (const [id, vlak] of this.vlakPerId) {
       for (const m of [vlak.material].flat() as THREE.MeshStandardMaterial[]) {
         m.userData.basis ??= m.color.getHex();
-        m.color.setHex(set.has(id) ? 0xd03030 : (m.userData.basis as number));
+        m.color.setHex(set.has(id) ? botsing : (m.userData.basis as number));
       }
     }
     this.vraagTeken();
@@ -345,6 +392,9 @@ export class Weergave {
     this.zelfBewogen = false;
     this.toon(this.laatste.blokken, this.laatste.kleuren, this.laatste.beweging, this.laatste.zijden, this.laatste.scharnierWeergave);
   }
+
+  /** SZ2: één textuur voor alle gearceerde stroken; material.dispose() ruimt een map niet op, dus hier bewaard en vrijgegeven. */
+  private arceerTex: THREE.CanvasTexture | null = null;
 
   /** SZ2: arcering voor een binnenscharnier (schuine strepen in de accentkleur). */
   private static arcering(): THREE.CanvasTexture {
@@ -435,7 +485,7 @@ export class Weergave {
         ? new THREE.MeshStandardMaterial({
             // SZ2: buitenscharnier vol, binnenscharnier gearceerd; SZ3: gekozen strook licht op
             color: gekozenStrook ? KLEUR_SCHARNIER_GEKOZEN : b.groep === "scharnier-binnen" ? 0xffffff : KLEUR_SCHARNIER(),
-            ...(b.groep === "scharnier-binnen" && !gekozenStrook ? { map: Weergave.arcering() } : {}),
+            ...(b.groep === "scharnier-binnen" && !gekozenStrook ? { map: (this.arceerTex ??= Weergave.arcering()) } : {}),
             roughness: 0.8,
             side: THREE.DoubleSide,
           })
@@ -459,7 +509,7 @@ export class Weergave {
       const lijnen = stukLijnen.get(b.id);
       const rand = new THREE.LineSegments(
         lijnen ? Weergave.lijnenRond(lijnen, b) : (raam?.rand ?? new THREE.EdgesGeometry(geometrie)),
-        new THREE.LineBasicMaterial({ color: KLEUR_RAND }),
+        new THREE.LineBasicMaterial({ color: KLEUR_RAND() }),
       );
       const deel = new THREE.Group();
       deel.add(vlak, rand);
@@ -487,7 +537,7 @@ export class Weergave {
         const basis = groep ? new THREE.Vector3(0, 0, 0) : new THREE.Vector3(...a.punt);
         const lijn = new THREE.Line(
           new THREE.BufferGeometry().setFromPoints([basis.clone().sub(r), basis.clone().add(r)]),
-          new THREE.LineDashedMaterial({ color: 0x222222, dashSize: 4, gapSize: 3, depthTest: false }),
+          new THREE.LineDashedMaterial({ color: KLEUR_AS(), dashSize: 4, gapSize: 3, depthTest: false }),
         );
         lijn.computeLineDistances();
         lijn.renderOrder = 3;
@@ -591,7 +641,7 @@ export class Weergave {
     const midden = [(b.min[0] + b.max[0]) / 2, (b.min[1] + b.max[1]) / 2, (b.min[2] + b.max[2]) / 2];
     const grootte = Math.max(4, Math.min(10, this.kader.straal / 15));
     for (const v of Weergave.VLAKKEN) {
-      const kegel = new THREE.Mesh(new THREE.ConeGeometry(grootte * 0.4, grootte, 16), new THREE.MeshBasicMaterial({ color: 0xd9822b }));
+      const kegel = new THREE.Mesh(new THREE.ConeGeometry(grootte * 0.4, grootte, 16), new THREE.MeshBasicMaterial({ color: KLEUR_PIJL() }));
       const plek = [...midden] as [number, number, number];
       plek[v.as] = (v.teken > 0 ? b.max[v.as] : b.min[v.as]) + v.teken * grootte * 0.9;
       kegel.position.set(...plek);
@@ -859,8 +909,10 @@ export class Weergave {
       m.renderOrder = 4;
       this.geest.add(m);
     };
-    for (const b of nieuw) zet(b, GEEST_NIEUW);
-    for (const b of weg) zet(b, GEEST_WEG);
+    this.laatsteGeest = { nieuw, weg };
+    // IN4: wat erbij komt in inkt, wat weggaat in vermiljoen (de tokens; in licht gelijk aan GEEST_NIEUW en GEEST_WEG van kleuren.ts)
+    for (const b of nieuw) zet(b, themaKleur("--inkt"));
+    for (const b of weg) zet(b, themaKleur("--vermiljoen"));
     this.vraagTeken();
   }
 
@@ -1268,6 +1320,7 @@ export class Weergave {
 
   vernietig(): void {
     this.weg = true;
+    this.themaAf(); // IN4
     cancelAnimationFrame(this.frame);
     this.waarneming.disconnect();
     this.controls.dispose();
@@ -1278,6 +1331,8 @@ export class Weergave {
     doek.removeEventListener("pointerleave", this.verlaat);
     doek.removeEventListener("dblclick", this.dubbel);
     this.toon([]);
+    this.arceerTex?.dispose();
+    this.arceerTex = null;
     this.renderer.dispose();
     this.renderer.domElement.remove();
   }

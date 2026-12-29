@@ -24,7 +24,8 @@
   .vakje :global(svg) {
     width: 100%;
     height: auto;
-    background: var(--papier);
+    /* IN2: het vakje van een stap is een vel (vaste kleuren uit teken/) */
+    background: var(--vel);
   }
   .zacht {
     color: var(--inkt-70);

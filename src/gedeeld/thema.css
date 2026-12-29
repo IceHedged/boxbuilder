@@ -41,11 +41,59 @@
   --verm-zacht: color-mix(in oklab, var(--vermiljoen) 12%, var(--papier));
   /* aanvulling (mockup, keuze): de schaduw van menu's en vensters */
   --schaduw: color-mix(in oklab, var(--inkt) 14%, transparent);
+  /* Plan 0.9.8, TH7 en TH9 (voorlopig): een mengsel van inkt met transparant is in donker LICHT (een waas, een gloed).
+     Deze tokens geven in licht letterlijk de waarde van vóór 0.9.8 (TH9) en in donker zwart. light-dark() volgt
+     color-scheme, dus het blok voor donker blijft vier dingen zetten (TH4). Een component gebruikt alleen het token.
+     --schaduw-inkt: de kleur voor een eigen percentage: color-mix(in oklab, var(--schaduw-inkt) 60%, transparent). */
+  --schaduw-inkt: light-dark(var(--inkt), black);
+  /* de sluier achter een dialoog: 18 % (Dialoog) en 35 % (een venster over het hele scherm) */
+  --sluier: light-dark(color-mix(in oklab, var(--inkt) 18%, transparent), color-mix(in oklab, black 45%, transparent));
+  --sluier-zwaar: light-dark(color-mix(in oklab, var(--inkt) 35%, transparent), color-mix(in oklab, black 60%, transparent));
+  /* een zwevend vlak met een sterkere schaduw dan --schaduw (in licht 18 % en 20 %; in donker --schaduw) */
+  --schaduw-18: light-dark(color-mix(in oklab, var(--inkt) 18%, transparent), var(--schaduw));
+  --schaduw-20: light-dark(color-mix(in oklab, var(--inkt) 20%, transparent), var(--schaduw));
+  /* CT2 (voorlopig): de rand van een invoerveld of een staal. In licht --rand, zoals het was (TH9); in donker 4,8 : 1. */
+  --veld-rand: light-dark(var(--rand), var(--inkt-55));
+  /* TH7: de haarlijn om een inktvlak dat zweeft (tooltip). In licht geen lijn, zoals het was (TH9). */
+  --tip-rand: light-dark(transparent, var(--rand));
   /* de schets van de steekbinding (src/stab/teken/schets.ts) leest deze namen; op het scherm in het palet.
      In de PDF gelden de vaste reservekleuren van de schets (KL6). */
   --color-text-primary: var(--inkt);
   --color-border-secondary: var(--rand);
   --color-text-secondary: var(--inkt-55);
+  /* Plan 0.9.8, IN2 (VK3 a, voorlopig): een vel is altijd licht. Vaste waarden, geen var(): die wisselt mee. */
+  --vel: #faf5ea;
+  --vel-inkt: #2a2620;
+  /* Plan 0.9.8, IN3 (besluit K2): de 3D-ruimte is UI. Het vlak is het werkvlak en de assen zijn inkt, in beide
+     thema's; de namen geven een ander token door (TH3: geen eigen waarde per thema). De lijn, de greep, de pijl en
+     de botsing liggen op het model (inhoud, IN1) en zijn vast. */
+  --ruimte: var(--werkvlak);
+  --ruimte-as: var(--inkt);
+  --ruimte-lijn: #3a3a3a;
+  --ruimte-greep: #1f6feb;
+  --ruimte-pijl: #d9822b;
+  --ruimte-botsing: #d03030;
+  color-scheme: light;
+}
+
+/* Plan 0.9.8, TH2, TH4, TH7: het donkere thema is één wissel. Papier en inkt wisselen van waarde; alle mengsels
+   volgen vanzelf. Dit blok zet precies vier dingen. src/gedeeld/thema.ts zet het attribuut op <html> (TK3). */
+:root[data-thema="donker"] {
+  --papier: #2a2620;
+  --inkt: #faf5ea;
+  --schaduw: color-mix(in oklab, black 45%, transparent);
+  color-scheme: dark;
+}
+
+/* de kleuren van de pagina (stond in BoxApp.svelte; geldt voor heel Bound, ook voor het hoofdmenu) */
+/* TK3: body erft de achtergrond van <html>. Vóór de bundel heeft <html> de inline kleur van het startblok van
+   index.html; een eigen achtergrond op body zou die afdekken (lichte flits bij de start in donker). */
+html {
+  background: var(--papier);
+  color: var(--inkt);
+}
+body {
+  background: inherit;
 }
 
 html,
@@ -55,6 +103,86 @@ input,
 select,
 textarea {
   font-family: "Libron", "DejaVuSans", system-ui, sans-serif;
+}
+
+/* Plan 0.9.8, TH6 en TH9: knoppen, velden, keuzelijsten en vinkjes ZONDER eigen stijl. In licht tekent de browser ze
+   (dat blijft zo: een regel van de auteur op het vlak of de rand zet de systeemtekening uit en verandert licht). In
+   donker geeft de browser koud grijs en blauw; daar krijgen zij de tokens. :where() heeft gewicht nul: elke stijl
+   van een component wint. Dit zijn de enige regels naast het blok voor donker die het thema kennen (TH4).
+   Een klein venster met .bound-venster heeft in beide thema's de stijl van Bound: zie de regels hieronder (K1). */
+:where(:root[data-thema="donker"]) :where(button, select, textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"])) {
+  background-color: var(--papier);
+  color: var(--inkt);
+  border: 1px solid var(--inkt-55);
+  border-radius: 2px;
+}
+:where(:root[data-thema="donker"]) :where(button:enabled:hover) {
+  background-color: var(--hover);
+}
+:where(:root[data-thema="donker"]) :where(button:disabled, select:disabled, textarea:disabled, input:disabled) {
+  color: var(--inkt-30);
+}
+:where(:root[data-thema="donker"]) :where(input[type="checkbox"], input[type="radio"], input[type="range"], progress) {
+  accent-color: var(--inkt);
+}
+/* CT1: de tekst van een plaatshouder (de browser geeft een vast grijs: in donker 2,4 : 1) */
+:where(:root[data-thema="donker"]) ::placeholder {
+  color: var(--inkt-70);
+}
+/* de knop van een bestandskiezer (input type=file): in donker uit tokens, zoals een kale knop */
+:where(:root[data-thema="donker"]) ::file-selector-button {
+  background-color: var(--papier);
+  color: var(--inkt);
+  border: 1px solid var(--inkt-55);
+  border-radius: 2px;
+}
+
+/* Plan 0.9.8, besluit K1 (KL3, TH8): een klein venster met de klasse .bound-venster op zijn wortel krijgt in BEIDE
+   thema's de stijl van Bound voor knoppen, velden, keuzelijsten en vinkjes zonder eigen stijl, zoals .dknop en de
+   velden van Dialoog.svelte. De regels kennen het thema niet (alleen tokens) en hebben gewicht nul (:where): elke
+   stijl van een component wint, per eigenschap. Zonder de klasse verandert er niets: in licht tekent de browser
+   (TH9). Deze regels staan ná die voor donker: bij gelijk gewicht wint de laatste, dus het venster is in beide
+   thema's gelijk. De primaire knop (button.primair) is een inktvlak: vlak --inkt met tekst --papier, samen. */
+:where(.bound-venster) :where(button) {
+  height: 28px;
+  padding: 0 14px;
+  border: 1px solid var(--inkt-55);
+  border-radius: 3px;
+  background-color: var(--papier);
+  color: var(--inkt);
+  font: inherit;
+}
+:where(.bound-venster) :where(button:enabled:hover) {
+  background-color: var(--hover);
+}
+:where(.bound-venster) :where(button.primair, button.primair:enabled:hover) {
+  background-color: var(--inkt);
+  color: var(--papier);
+  border-color: var(--inkt);
+  font-weight: 700;
+}
+:where(.bound-venster) :where(select, textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"])) {
+  min-height: 24px;
+  padding: 0 6px;
+  border: 1px solid var(--veld-rand);
+  border-radius: 2px;
+  background-color: var(--papier);
+  color: var(--inkt);
+  font: inherit;
+}
+:where(.bound-venster) :where(button:disabled, select:disabled, textarea:disabled, input:disabled) {
+  opacity: 0.45;
+}
+:where(.bound-venster) :where(input[type="checkbox"], input[type="radio"], input[type="range"], progress) {
+  accent-color: var(--inkt);
+}
+/* CT2: de focusring is vermiljoen, zoals bij Knop en de menubalk */
+:where(.bound-venster) :where(button, select, textarea, input):where(:focus-visible) {
+  outline: 2px solid var(--vermiljoen);
+  outline-offset: 1px;
+}
+:where(.bound-venster) ::placeholder {
+  color: var(--inkt-70);
 }
 
 /* Reserveletter voor tekens die Libron niet heeft (→, ⟲); ook nodig om ze in de PDF juist te meten. */

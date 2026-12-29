@@ -72,6 +72,7 @@
 
 <div class="dialoog" role="dialog" aria-label={t("stab.studio.formaat.titel")}>
   <form
+    class="bound-venster"
     onsubmit={(e) => {
       e.preventDefault();
       if ("r" in uitkomst) void toepassen(uitkomst.r, kopie || kopieVerplicht);
@@ -127,7 +128,8 @@
   .dialoog {
     position: fixed;
     inset: 0;
-    background: color-mix(in oklab, var(--inkt) 18%, transparent);
+    /* TH7: de sluier is in donker zwart, niet een mengsel van inkt */
+    background: var(--sluier);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -135,8 +137,12 @@
   }
   form {
     background: var(--papier);
-    padding: 1rem 1.3rem;
+    color: var(--inkt);
+    /* TH7, TH9: haarlijn om het zwevende vlak; in licht doorzichtig (de vorm van het venster valt buiten besluit K1).
+       Binnen de rand (inset), zoals vóór K1. */
+    box-shadow: inset 0 0 0 1px var(--tip-rand);
     border-radius: 4px;
+    padding: 1rem 1.3rem;
     display: flex;
     flex-direction: column;
     gap: 0.6rem;

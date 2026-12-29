@@ -77,7 +77,7 @@
 </script>
 
 <div class="dialoog" role="dialog" aria-label={t("stab.k.titel")}>
-  <div>
+  <div class="bound-venster">
     <h3>{t("stab.k.titel")}: {item.title}</h3>
     <div class="raster">
       <label for="k-keuze">{inst ? t("stab.k.module") : t("stab.k.motief")}</label>
@@ -118,7 +118,8 @@
   .dialoog {
     position: fixed;
     inset: 0;
-    background: color-mix(in oklab, var(--inkt) 18%, transparent);
+    /* TH7: de sluier is in donker zwart, niet een mengsel van inkt */
+    background: var(--sluier);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -126,6 +127,9 @@
   }
   .dialoog > div {
     background: var(--papier);
+    color: var(--inkt);
+    /* TH7, TH9: haarlijn om het zwevende vlak; in licht doorzichtig (de vorm van het venster valt buiten besluit K1) */
+    box-shadow: 0 0 0 1px var(--tip-rand);
     padding: 1rem 1.3rem;
     max-width: 50rem;
     max-height: 90vh;
@@ -155,9 +159,5 @@
     display: flex;
     gap: 0.5rem;
     justify-content: flex-end;
-  }
-  .primair {
-    background: var(--inkt);
-    color: var(--papier);
   }
 </style>

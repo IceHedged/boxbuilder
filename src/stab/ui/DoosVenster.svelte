@@ -21,7 +21,7 @@
 </script>
 
 <div class="dialoog" role="dialog" aria-label={t("koppeling.titel")}>
-  <form onsubmit={(e) => { e.preventDefault(); if (breedte > 0) doe(); }}>
+  <form class="bound-venster" onsubmit={(e) => { e.preventDefault(); if (breedte > 0) doe(); }}>
     <h3>{t("koppeling.titel")}</h3>
     <p class="klein">{vul(t("koppeling.boek"), { titel: boek.titel, maat: g(boek.maat), dikte: g(boek.dikte) })}</p>
     <label>{t("koppeling.breedte")} <input type="number" min="10" max="1000" step="0.5" bind:value={breedte} required /> mm</label>
@@ -41,7 +41,8 @@
   .dialoog {
     position: fixed;
     inset: 0;
-    background: color-mix(in oklab, var(--inkt) 35%, transparent);
+    /* TH7: de sluier is in donker zwart, niet een mengsel van inkt */
+    background: var(--sluier-zwaar);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -49,6 +50,9 @@
   }
   form {
     background: var(--papier);
+    color: var(--inkt);
+    /* TH7, TH9: haarlijn om het zwevende vlak; in licht doorzichtig (de vorm van het venster valt buiten besluit K1) */
+    box-shadow: 0 0 0 1px var(--tip-rand);
     border-radius: 6px;
     padding: 1rem 1.2rem;
     width: min(28rem, 92vw);

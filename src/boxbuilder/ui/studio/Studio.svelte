@@ -83,13 +83,16 @@
   import Getalveld from "../Getalveld.svelte";
   import Icoon from "../../../gedeeld/ui/raam/Icoon.svelte";
   import Zwevend, { herstelIndeling } from "../../../gedeeld/ui/raam/Zwevend.svelte";
+  import LogoSchaduw from "../../../gedeeld/ui/raam/LogoSchaduw.svelte";
+  import { beeld as beeldkeuze } from "../../../gedeeld/ui/raam/beeld.svelte";
   import Optiezone from "../../../gedeeld/ui/raam/Optiezone.svelte";
   import Statusbalk from "../../../gedeeld/ui/raam/Statusbalk.svelte";
   import Dialoog from "../../../gedeeld/ui/raam/Dialoog.svelte";
   import Uitsnedeeditor from "./Uitsnedeeditor.svelte";
   import { uitsnedeEditor } from "./uitsnede-editor.svelte";
   import Toast from "../../../gedeeld/ui/raam/Toast.svelte";
-  import type { Menu, MenuRegel, Scherm } from "../../../gedeeld/ui/raam/menu";
+  import type { Menu, Scherm } from "../../../gedeeld/ui/raam/menu";
+  import { beeldRegels, helpRegels } from "../../../gedeeld/ui/raam/beeldmenu";
   import { getal } from "../../../i18n";
   import { heeftFasen, standBij, standMatrices, losDeksel, zetInFasen } from "../../kern/stand";
   import { matPunt } from "../../kern/ruimte";
@@ -139,8 +142,6 @@
     bijBestand,
     kiesScherm = () => {},
     gewijzigd = false,
-    taalMenu,
-    overBound,
     actief = true,
   }: {
     naarStart?: () => void;
@@ -149,8 +150,6 @@
     bijBestand?: (o: Ontwerp, pad: string | null, soort: "geopend" | "bewaard") => void;
     kiesScherm?: (s: Scherm) => void;
     gewijzigd?: boolean;
-    taalMenu?: MenuRegel;
-    overBound?: MenuRegel;
     /** de Studio is het scherm dat te zien is (de sneltoetsen gelden alleen dan) */
     actief?: boolean;
   } = $props();
@@ -1720,7 +1719,9 @@
         { icoon: "maten-tonen", naam: t("box.studio.maten"), toets: "M", vink: matenAan, grijs: staat.weergave === "3d" && !vrij ? null : t("box.studio.alleen3d"), doe: () => (matenAan = !matenAan) },
         { icoon: "scharnier", naam: t("box.studio.scharnieren"), toets: "S", vink: scharnierAan, grijs: linnenScharnieren.length ? null : t("box.studio.geenScharnieren"), doe: () => (scharnierAan = !scharnierAan) },
         { icoon: "open-dicht", naam: t("box.studio.openDicht"), vink: openDichtOpen, grijs: heeftBeweging ? null : t("box.studio.geenBeweging"), doe: () => (openDichtOpen = !openDichtOpen) },
-        ...(taalMenu ? ["-" as const, taalMenu] : []),
+        "-",
+        // plan 0.9.8, DM6 en LG3: Thema, Taal en "Logo in de achtergrond" (het werkvlak van de Studio)
+        ...beeldRegels({ logo: true }),
       ],
     },
     {
@@ -1772,7 +1773,7 @@
     },
     {
       naam: t("box.menu.help"),
-      regels: [{ icoon: "help", naam: t("box.menu.sneltoetsen"), toets: "F1", doe: () => (sneltoetsenOpen = true) }, ...(overBound ? [overBound] : [])],
+      regels: helpRegels([{ icoon: "help", naam: t("box.menu.sneltoetsen"), toets: "F1", doe: () => (sneltoetsenOpen = true) }]), // LG6: en Over Bound
     },
   ]);
   /** ZV2: Indeling herstellen: de standaardvensters op hun standaardplaats. */
@@ -2207,7 +2208,10 @@
     </span>
   </div>
 
-  <div class="werk" data-werk>
+  <!-- LG3: met het logo aan is het 3D-doek doorzichtig; het werkvlak eronder heeft dan de kleur van de 3D-ruimte -->
+  <div class="werk" class:ruimte={staat.weergave === "3d" && beeldkeuze.logoAchter} data-werk>
+    <!-- LG3: het logo als schaduw, achter het model en achter de bladen; het schuift en zoomt niet mee -->
+    <LogoSchaduw />
     {#if staat.weergave === "3d"}
       <Weergave3D bind:this={drieD} wijzen={modulair && !vrij && (IS_MODULAIR_GEREEDSCHAP(gereedschap) || gereedschap === "gum" || gereedschap === "vakken" || !!plaatsMod)} onwijs={opWijs} geest={celGeest}
         blokken={[...blokkenInBeeld, ...(alleenRomp ? [] : [...sluitBeeld, ...magneetDelen, ...vangerDelen, ...splitpenDelen]), ...(toonScharnieren && !alleenRomp ? bandenInBeeld.linnen.flatMap((x) => x.stroken) : [])]} {zijden}
@@ -2581,6 +2585,15 @@
     flex: 1;
     min-height: 0;
     overflow: hidden;
+    background: var(--werkvlak);
+  }
+  /* LG3, IN3: de 3D-ruimte ligt als kleur ONDER het logo; het doek erboven is dan doorzichtig (Weergave3D).
+     Zonder logo is het doek dekkend in dezelfde kleur en geldt deze regel niet: het beeld is gelijk aan vóór 0.9.8. */
+  .werk.ruimte {
+    background: var(--ruimte);
+  }
+  /* TH9: zonder WebGL is er geen doek (Weergave3D toont .geen3d): dan blijft het werkvlak --werkvlak, zoals vóór 0.9.8 */
+  .werk.ruimte:has(:global(.geen3d)) {
     background: var(--werkvlak);
   }
   .blad {

@@ -2,11 +2,9 @@
   // Bouwplan 0.8.4, hoofdstuk 3 en 5: Boxbuilder 3D Suite. Rij 1 (Menubalk, RM1), de schermkeuze Hoofdmenu · Studio ·
   // Export en de sneltoetsen. Stap I: Export is een eigen scherm (hoofdstuk 7).
   import { untrack } from "svelte";
-  import { taal, t, zetTaal } from "../../i18n/taal.svelte";
-  import { vul } from "../../i18n";
-  import Toast from "../../gedeeld/ui/raam/Toast.svelte";
+  import { taal, t } from "../../i18n/taal.svelte";
   import Tooltip from "../../gedeeld/ui/raam/Tooltip.svelte";
-  import type { MenuRegel, Scherm } from "../../gedeeld/ui/raam/menu";
+  import type { Scherm } from "../../gedeeld/ui/raam/menu";
   import { schrijfOntwerp } from "../kern/bestand";
   import type { Ontwerp } from "../kern/ontwerp";
   import { nieuwOntwerpVan } from "../kern/templates";
@@ -18,7 +16,6 @@
   import { kaartVan } from "./hoofdmenu/groepen";
   import { onthoud, type OntwerpRegel } from "./hoofdmenu/ontwerpen.svelte";
   import { staat } from "./staat.svelte";
-  import { version } from "../../../package.json";
 
   let { naarStart, startTekst }: { naarStart?: () => void; startTekst?: string } = $props();
 
@@ -31,7 +28,6 @@
   let huidigId = $state<string | null>(null);
   /** de tekst zoals laatst bewaard of geopend uit een bestand (• in de titel als het ontwerp anders is) */
   let bewaard = $state<string | null>(null);
-  let melding = $state<string | null>(null);
 
   const tekstNu = () => schrijfOntwerp($state.snapshot(staat.ontwerp) as Ontwerp);
   const gewijzigd = $derived(bewaard === null || schrijfOntwerp(staat.ontwerp) !== bewaard);
@@ -77,13 +73,8 @@
     scherm = "studio";
   }
 
-  // RM4: Beeld › Taal
-  const taalMenu = $derived<MenuRegel>({
-    icoon: "taal",
-    naam: t("box.menu.taal"),
-    sub: (["nl", "en"] as const).map((x) => ({ naam: t(`taal.${x}`), vink: taal.huidig === x, doe: () => zetTaal(x) })),
-  });
-  const overBound = $derived<MenuRegel>({ icoon: "meer", naam: t("box.menu.over"), doe: () => (melding = vul(t("box.menu.overTekst"), { versie: version })) });
+  // RM4, plan 0.9.8 (DM6, LG6): Beeld › Thema en Taal en Help › Over Bound komen uit gedeeld/ui/raam/beeldmenu.ts;
+  // de schermen bouwen ze zelf in hun menu's (geen props meer door BoxApp heen).
 
   function naarHoofdmenu() {
     kiesScherm("bibliotheek");
@@ -128,33 +119,29 @@
 {#if scherm === "bibliotheek"}
   <!-- het hoofdmenu alleen als het te zien is (geen 19 kaarten en hun WebGL-beelden op de achtergrond) -->
   <div class="paneel">
-    <Hoofdmenu bind:tab actief {kiesScherm} {naarStart} {taalMenu} {overBound} {openTemplate} {openRegel}
+    <Hoofdmenu bind:tab actief {kiesScherm} {naarStart} {openTemplate} {openRegel}
       importeer={() => void app?.openen()} {opPalet} />
   </div>
 {/if}
 <div class="paneel studio" class:verborgen={scherm !== "studio"}>
   <!-- stap E: de Studio heeft zelf rij 1 (menu's van RM2), werkbalk, vensters en statusbalk -->
-  <Studio bind:this={app} {naarStart} {startTekst} {naarHoofdmenu} {bijBestand} {kiesScherm} {gewijzigd} {taalMenu} {overBound} actief={scherm === "studio"} />
+  <Studio bind:this={app} {naarStart} {startTekst} {naarHoofdmenu} {bijBestand} {kiesScherm} {gewijzigd} actief={scherm === "studio"} />
 </div>
 {#if scherm === "export"}
   <!-- hoofdstuk 7: Export (EX1–EX7) -->
   <div class="paneel">
-    <ExportScherm actief {kiesScherm} {naarStart} {naarHoofdmenu} {taalMenu} {overBound} />
+    <ExportScherm actief {kiesScherm} {naarStart} {naarHoofdmenu} />
   </div>
 {/if}
 <!-- controle 0.8.4: één tooltip voor alle elementen met data-tip, zoals in StabApp (U4, U8) -->
 <Tooltip />
-{#if melding}
-  <div class="toasts"><Toast soort="info" tekst={melding} sluit={() => (melding = null)} /></div>
-{/if}
 
 <style>
-  /* de pagina vult het venster (was in de oude Studio); kleuren uit het thema */
+  /* de pagina vult het venster (was in de oude Studio). De kleuren staan in src/gedeeld/thema.css: daar erft body
+     de achtergrond van <html> (TK3: geen lichte flits bij de start in donker); hier dus geen background en color. */
   :global(html, body) {
     margin: 0;
     height: 100%;
-    background: var(--papier);
-    color: var(--inkt);
   }
   :global(body) {
     display: flex;
@@ -173,11 +160,5 @@
   }
   .verborgen {
     display: none;
-  }
-  .toasts {
-    position: fixed;
-    right: 16px;
-    bottom: 36px;
-    z-index: 60;
   }
 </style>

@@ -56,7 +56,8 @@
 </script>
 
 <div class="achtergrond" role="presentation">
-  <div class="venster" role="dialog" aria-modal="true" aria-labelledby="vrij-titel">
+  <!-- K1 (KL3, TH8): de klasse bound-venster geeft de knoppen en de keuzerondjes de stijl van Bound (thema.css) -->
+  <div class="venster bound-venster" role="dialog" aria-modal="true" aria-labelledby="vrij-titel">
     <h2 id="vrij-titel">{t("vrij.titel")}</h2>
     <div class="tekening">
       <!-- eslint-disable-next-line svelte/no-at-html-tags -- eigen SVG -->
@@ -84,7 +85,7 @@
       <p class="melding" role="status">⚠ {vul(t(`melding.${m.code}` as Sleutel), waarden(m.waarden))}</p>
     {/each}
     <div class="knoppen">
-      <button class="hoofd" onclick={() => onklaar(pasToe(ontwerp, vertaling, keuzes))}>{t("vrij.aanpassen")}</button>
+      <button class="primair" onclick={() => onklaar(pasToe(ontwerp, vertaling, keuzes))}>{t("vrij.aanpassen")}</button>
       <button onclick={() => onklaar(zetTerug(ontwerp))}>{t("vrij.terugzetten")}</button>
       <button onclick={onblijf}>{t("vrij.blijf")}</button>
     </div>
@@ -95,7 +96,7 @@
   .achtergrond {
     position: fixed;
     inset: 0;
-    background: color-mix(in oklab, var(--inkt) 35%, transparent);
+    background: var(--sluier-zwaar);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -108,7 +109,8 @@
     width: min(40rem, 92vw);
     max-height: 88vh;
     overflow-y: auto;
-    box-shadow: 0 6px 30px var(--schaduw);
+    /* TH7: een haarlijn om het zwevende venster; in licht doorzichtig, zoals het was (TH9) */
+    box-shadow: 0 0 0 1px var(--tip-rand), 0 6px 30px var(--schaduw);
     font-size: 0.85rem;
   }
   h2 {
@@ -119,7 +121,8 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    background: white;
+    /* IN2: de tekening voor en na ligt op een vel (vaste kleuren uit teken/) */
+    background: var(--vel);
     border: 1px solid var(--rand);
     padding: 0.4rem;
   }
@@ -132,6 +135,10 @@
   .klein {
     color: var(--inkt-55);
     font-size: 0.75rem;
+  }
+  /* IN2, CT1: tekst op een vel is --vel-inkt, nooit --inkt en geen eigen tint (TH3) */
+  .tekening span {
+    color: var(--vel-inkt);
   }
   ul {
     padding-left: 1.1rem;
@@ -153,8 +160,5 @@
     gap: 0.4rem;
     justify-content: flex-end;
     margin-top: 0.8rem;
-  }
-  .hoofd {
-    font-weight: 600;
   }
 </style>

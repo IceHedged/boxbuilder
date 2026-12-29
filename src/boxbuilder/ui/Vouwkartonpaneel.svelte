@@ -116,6 +116,7 @@
   .tekening :global(svg) {
     max-width: 100%;
     height: auto;
-    background: white;
+    /* IN2: de aftekening is een vel (de SVG heeft zelf een wit blad: inhoud, IN1) */
+    background: var(--vel);
   }
 </style>

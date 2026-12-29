@@ -1,10 +1,13 @@
 <script lang="ts">
   // Plan UI-vernieuwing, 2.1 (MB1–MB5): rij 1. Terug naar het startvenster en "Bound", de menu's van het scherm,
   // in het midden de titel, rechts de schermkeuze (icoon en woord) en de vensterschakelaars. Vaste hoogte (VF2).
+  // Plan 0.9.8: LG2 het logo links van "Bound" (in plaats van de pijl); HM1 het hoofdmenu van Bound gebruikt dezelfde
+  // balk zonder schermkeuze en met het versienummer rechts.
   import type { Snippet } from "svelte";
   import { t } from "../../../i18n/taal.svelte";
   import Icoon from "./Icoon.svelte";
   import Dropdown from "./Dropdown.svelte";
+  import Logo from "./Logo.svelte";
   import type { Menu, Scherm } from "./menu";
 
   let {
@@ -14,14 +17,18 @@
     kiesScherm,
     naarStart,
     rechts,
+    versie,
     schermNaam = (s: Scherm) => t(`stab.tab.${s}`),
   }: {
     menus: Menu[];
     titel?: Snippet;
-    scherm: Scherm;
-    kiesScherm: (s: Scherm) => void;
+    /** HM1: zonder scherm en kiesScherm is er geen schermkeuze (het hoofdmenu van Bound) */
+    scherm?: Scherm;
+    kiesScherm?: (s: Scherm) => void;
     naarStart?: () => void;
     rechts?: Snippet;
+    /** HM1: het versienummer rechts in de balk */
+    versie?: string;
     /** Bouwplan 0.8.4, RM1: Boxbuilder noemt de bibliotheek "Hoofdmenu" */
     schermNaam?: (s: Scherm) => string;
   } = $props();
@@ -51,9 +58,9 @@
 
 <div class="menubalk">
   {#if naarStart}
-    <button type="button" class="terug" onclick={naarStart} aria-label={t("start.terug")} data-tip={t("start.terug")}><Icoon naam="terug" maat={16} />Bound</button>
+    <button type="button" class="terug" onclick={naarStart} aria-label={t("start.terug")} data-tip={t("start.terug")}><Logo maat={22} soort="klein" />Bound</button>
   {:else}
-    <span class="terug">Bound</span>
+    <span class="terug"><Logo maat={22} soort="klein" />Bound</span>
   {/if}
   <div class="menus" role="menubar">
     {#each menus as m (m.naam)}
@@ -73,12 +80,15 @@
     {/each}
   </div>
   <div class="titel">{@render titel?.()}</div>
-  <div class="schermen" role="tablist">
-    {#each SCHERMEN as [s, i] (s)}
-      <button type="button" role="tab" aria-selected={scherm === s} onclick={() => kiesScherm(s)}><Icoon naam={i} maat={16} />{schermNaam(s)}</button>
-    {/each}
-  </div>
+  {#if scherm && kiesScherm}
+    <div class="schermen" role="tablist">
+      {#each SCHERMEN as [s, i] (s)}
+        <button type="button" role="tab" aria-selected={scherm === s} onclick={() => kiesScherm(s)}><Icoon naam={i} maat={16} />{schermNaam(s)}</button>
+      {/each}
+    </div>
+  {/if}
   {#if rechts}<span class="streep"></span><div class="rechts">{@render rechts()}</div>{/if}
+  {#if versie}<span class="versie" data-versie>{versie}</span>{/if}
 </div>
 
 <style>
@@ -99,7 +109,8 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 0 10px 0 8px;
+    /* TH9: het logo (22 px) is 6 px breder dan het oude icoon (16 px); de knop blijft even breed, zodat de rest van de balk in licht gelijk blijft */
+    padding: 0 7px 0 5px;
     border: 0;
     background: transparent;
     font-weight: 700;
@@ -179,6 +190,15 @@
     align-items: center;
     gap: 2px;
     padding-right: 6px;
+  }
+  /* HM1: het versienummer, rustig (--inkt-70 haalt 4,5 : 1 op de balk) */
+  .versie {
+    align-self: center;
+    padding: 0 10px 0 6px;
+    color: var(--inkt-70);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
   button:focus-visible {
     outline: 2px solid var(--vermiljoen);

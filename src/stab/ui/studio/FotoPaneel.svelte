@@ -35,7 +35,7 @@
 </script>
 
 {#if studio.item && !studio.motiefPad}
-  <div class="paneel-lijf">
+  <div class="paneel-lijf bound-venster">
     {#if !fo}
       <p class="hint">{t("stab.f.uitleg")}</p>
       <button onclick={() => void kies()}>{t("stab.f.kies")}</button>
@@ -91,6 +91,7 @@
   button.aan {
     background: var(--inkt);
     color: var(--papier);
+    border-color: var(--inkt);
   }
   input[type="number"] {
     width: 5rem;

@@ -41,5 +41,7 @@
     padding: 3px 7px;
     border-radius: 2px;
     max-width: 480px;
+    /* TH7: een haarlijn zonder dat de maat verandert; in licht doorzichtig (TH9) */
+    box-shadow: 0 0 0 1px var(--tip-rand);
   }
 </style>

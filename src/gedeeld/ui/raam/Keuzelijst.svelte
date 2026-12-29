@@ -163,6 +163,8 @@
   .knop:disabled {
     color: var(--inkt-30);
     cursor: default;
+    /* K1: in een klein venster (klasse bound-venster) dimt thema.css een uitgeschakelde kale knop; deze knop dimt zichzelf al */
+    opacity: 1;
   }
   .tekst {
     flex: 1;

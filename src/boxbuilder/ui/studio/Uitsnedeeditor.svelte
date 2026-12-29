@@ -626,7 +626,8 @@
     padding: 10px 12px;
     background: var(--papier);
     border: 1px solid var(--rand);
-    box-shadow: 0 4px 16px color-mix(in oklab, var(--inkt) 20%, transparent);
+    /* TH7: in donker een zwarte schaduw; in licht inkt 20 %, zoals het was (TH9) */
+    box-shadow: 0 4px 16px var(--schaduw-20);
   }
   .svgvenster h3 {
     margin: 0 0 2px;

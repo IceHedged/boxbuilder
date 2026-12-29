@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Bound – hoofdmenu, donker</title>
+<script src="./support.js"></script>
+<script src="/_blob/82ef35ddc1c7892dcdbbce540352191e"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"Libron";src:url(/_blob/20ec5908c018d19a5627e3a31ab831eb) format("truetype");font-weight:400}
+@font-face{font-family:"Libron";src:url(/_blob/7bcf530d6e68a4bbaf281b251333da60) format("truetype");font-weight:700}
+body{margin:0}
+button{font-family:inherit}
+.kaart{transition:border-color .15s}
+.kaart:hover{border-color:#faf5ea}
+.kaart:focus-visible,.mb:focus-visible{outline:2px solid #e34234;outline-offset:2px}
+.mb:hover{background:#3b3731}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; box-sizing: border-box; position: relative; overflow: hidden; display: flex; flex-direction: column; background: #2a2620; color: #faf5ea; font-family: Libron, system-ui, sans-serif; font-size: 13px">
+
+<div style="height: 32px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 0 0 10px; background: #1f1f1f; color: #f2f2f2; font-family: 'Segoe UI', system-ui, sans-serif; font-size: 12px">
+<img src="/_blob/df5e7547f447011704da4fb3d32f9477" alt="" style="width: 16px; height: 16px">
+<span style="flex: 1">Bound</span>
+<svg aria-hidden="true" width="138" height="32" viewBox="0 0 138 32" fill="none" stroke="#f2f2f2" stroke-width="1"><path d="M18 16.5h10M64.5 11.5h9v9h-9zM110 11l10 10M120 11l-10 10"></path></svg>
+</div>
+
+<div style="height: 30px; flex: none; display: flex; align-items: stretch; background: #322e28; border-bottom: 1px solid #49453e; position: relative; z-index: 2">
+<div style="display: flex; align-items: center; gap: 7px; padding: 0 12px 0 8px; font-weight: 700">
+<img src="/_blob/146d40e00dac36a30ff43454aba226e5" alt="" style="width: 22px; height: 22px">
+<span>Bound</span>
+</div>
+<button class="mb" type="button" style="border: 0; background: transparent; padding: 0 9px; font-size: 13px; color: #faf5ea">Bestand</button>
+<button class="mb" type="button" style="border: 0; background: transparent; padding: 0 9px; font-size: 13px; color: #faf5ea">Beeld</button>
+<button class="mb" type="button" style="border: 0; background: transparent; padding: 0 9px; font-size: 13px; color: #faf5ea">Help</button>
+<div style="flex: 1"></div>
+<div style="display: flex; align-items: center; padding: 0 12px; font-size: 12px; color: #bcb7ad; font-variant-numeric: tabular-nums">0.9.7</div>
+</div>
+
+<img src="/_blob/146d40e00dac36a30ff43454aba226e5" alt="" style="position: absolute; right: -170px; top: 70px; width: 1020px; height: 1020px; opacity: {{schaduw}}; pointer-events: none">
+
+<div style="flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; justify-content: center; gap: 36px; padding: 0 96px 12px">
+
+<div style="display: flex; align-items: center; gap: 22px">
+<img src="/_blob/146d40e00dac36a30ff43454aba226e5" alt="Logo van Bound" style="width: 96px; height: 96px; margin: 0 -8px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 60px; line-height: 1; font-weight: 700; letter-spacing: 0.01em">Bound</h1>
+<p style="margin: 0; font-size: 18px; color: #bcb7ad">Ontwerpstudio voor boekbinden en kartonnage.</p>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px">
+
+<button id="kaart-stab" class="kaart" type="button" style="display: flex; flex-direction: column; padding: 0; border: 1px solid #49453e; border-radius: 6px; background: #2a2620; color: #faf5ea; text-align: left; overflow: hidden; cursor: pointer">
+<canvas id="canvas-stab" aria-hidden="true" style="display: block; width: 100%; height: 348px; background: #322e28"></canvas>
+<span style="display: flex; align-items: center; gap: 16px; padding: 18px 24px 20px; border-top: 1px solid #49453e; width: 100%; box-sizing: border-box">
+<span style="flex: 1; display: flex; flex-direction: column; gap: 3px">
+<span style="font-size: 24px; font-weight: 700">StabApp Studio</span>
+<span style="font-size: 15px; color: #bcb7ad">Japanse steekbindingen</span>
+</span>
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M4 12h11.5" fill="none" stroke="#faf5ea" stroke-width="2.5"></path><path d="M14.5 6.75 21 12l-6.5 5.25z" fill="#faf5ea"></path></svg>
+</span>
+</button>
+
+<button id="kaart-box" class="kaart" type="button" style="display: flex; flex-direction: column; padding: 0; border: 1px solid #49453e; border-radius: 6px; background: #2a2620; color: #faf5ea; text-align: left; overflow: hidden; cursor: pointer">
+<canvas id="canvas-box" aria-hidden="true" style="display: block; width: 100%; height: 348px; background: #322e28"></canvas>
+<span style="display: flex; align-items: center; gap: 16px; padding: 18px 24px 20px; border-top: 1px solid #49453e; width: 100%; box-sizing: border-box">
+<span style="flex: 1; display: flex; flex-direction: column; gap: 3px">
+<span style="font-size: 24px; font-weight: 700">Boxbuilder 3D Suite</span>
+<span style="font-size: 15px; color: #bcb7ad">Kartonnage</span>
+</span>
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M4 12h11.5" fill="none" stroke="#faf5ea" stroke-width="2.5"></path><path d="M14.5 6.75 21 12l-6.5 5.25z" fill="#faf5ea"></path></svg>
+</span>
+</button>
+
+</div>
+
+<label style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; align-self: flex-start">
+<input type="checkbox" style="width: 15px; height: 15px; margin: 0; accent-color: #faf5ea">
+Onthoud mijn keuze
+</label>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"schaduw":{"editor":"range","default":4.5,"min":0,"max":12,"step":0.5,"unit":"%","section":"Logo in de achtergrond"},"snelheid":{"editor":"range","default":1,"min":0.5,"max":2.5,"step":0.25,"section":"Animatie"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+componentDidMount() { this.koppel(0); }
+componentDidUpdate() { this.koppel(0); }
+koppel(n) {
+var self = this;
+var paren = [['boek', 'kaart-stab', 'canvas-stab'], ['doos', 'kaart-box', 'canvas-box']];
+var klaar = !!window.BoundAnim;
+if (klaar) {
+paren.forEach(function (p) {
+var c = document.getElementById(p[2]), k = document.getElementById(p[1]);
+if (!c || !k) { klaar = false; return; }
+if (!c.__bound) { c.__bound = window.BoundAnim.mount(c, p[0], k, { donker: true, snelheid: function () { return self.props.snelheid ?? 1; } }) || true; }
+});
+}
+if (!klaar && n < 100) { setTimeout(function () { self.koppel(n + 1); }, 100); }
+}
+renderVals() {
+return { schaduw: (this.props.schaduw ?? 4.5) / 100 };
+}
+}
+</script>
+</body>
+</html>

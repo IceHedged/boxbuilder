@@ -13,6 +13,7 @@
   import Dialoog from "../../../gedeeld/ui/raam/Dialoog.svelte";
   import MapOpenen from "../../../gedeeld/ui/MapOpenen.svelte";
   import type { Menu, MenuRegel, Scherm } from "../../../gedeeld/ui/raam/menu";
+  import { beeldRegels, helpRegels } from "../../../gedeeld/ui/raam/beeldmenu";
   import AfdrukVenster from "../../../stab/ui/export/AfdrukVenster.svelte";
   import { PAPIER, type Papier } from "../../../stab/export/afdrukken";
   import { inTauri, TauriBestanden } from "../../../stab/bibliotheek/tauri-bestanden";
@@ -38,15 +39,11 @@
     kiesScherm,
     naarStart,
     naarHoofdmenu,
-    taalMenu,
-    overBound,
   }: {
     actief: boolean;
     kiesScherm: (s: Scherm) => void;
     naarStart?: () => void;
     naarHoofdmenu: () => void;
-    taalMenu?: MenuRegel;
-    overBound?: MenuRegel;
   } = $props();
 
   // ---------------------------------------------------------------- de keuzes (EX2), onthouden
@@ -364,10 +361,13 @@
       regels: [
         { icoon: "vorige", naam: t("box.e.vorige"), toets: "←", grijs: pagina > 0 ? null : t("box.e.eerstePagina"), doe: () => blader(-1) },
         { icoon: "volgende", naam: t("box.e.volgende"), toets: "→", grijs: pagina < aantal - 1 ? null : t("box.e.laatstePagina"), doe: () => blader(1) },
-        ...(taalMenu ? ["-" as const, taalMenu] : []),
+        "-",
+        // plan 0.9.8, DM6: Thema en Taal, in elk scherm van Bound gelijk
+        ...beeldRegels(),
       ],
     },
-    { naam: t("box.menu.help"), regels: overBound ? [overBound] : [] },
+    // LG6: Help › Over Bound opent het gedeelde venster
+    { naam: t("box.menu.help"), regels: helpRegels() },
   ]);
 
   function toets(e: KeyboardEvent) {
@@ -439,7 +439,8 @@
         <Icoon naam="grijsbord" maat={16} />{vul(t("box.e.grijsbordKnop"), { formaat: formaatNaam, dikte: g(dikte) })} ▾
       </button>
       {#if open_ === "grijsbord"}
-        <div class="paneel" role="dialog" aria-label={t("box.e.grijsbord")}><Grijsbordpaneel {stuklijst} /></div>
+        <!-- K1: de klasse bound-venster geeft de kale knoppen en velden van het paneel de stijl van Bound (thema.css) -->
+        <div class="paneel bound-venster" role="dialog" aria-label={t("box.e.grijsbord")}><Grijsbordpaneel {stuklijst} /></div>
       {/if}
     </span>
     <span class="uitklap">
@@ -546,7 +547,7 @@
   </Dialoog>
 {/if}
 {#if grijsbordOpen}
-  <Dialoog titel={t("box.e.grijsbord")} sluit={() => (grijsbordOpen = false)} breedte={520}><Grijsbordpaneel {stuklijst} /></Dialoog>
+  <Dialoog titel={t("box.e.grijsbord")} sluit={() => (grijsbordOpen = false)} breedte={520}><div class="bound-venster"><Grijsbordpaneel {stuklijst} /></div></Dialoog>
 {/if}
 {#if profielenOpen}<Materiaalprofielen sluit={() => (profielenOpen = false)} />{/if}
 {#if afdruk}<AfdrukVenster paginas={afdruk} titel={o.naam} template={false} sleutel={PRINTPAPIER} sluit={() => (afdruk = null)} />{/if}
@@ -596,7 +597,8 @@
     overflow: auto;
     background: var(--papier);
     border: 1px solid var(--rand);
-    box-shadow: 0 4px 16px color-mix(in oklab, var(--inkt) 18%, transparent);
+    /* TH7: in donker een zwarte schaduw; in licht inkt 18 %, zoals het was (TH9) */
+    box-shadow: 0 4px 16px var(--schaduw-18);
     padding: 8px;
   }
   .chips {
@@ -704,7 +706,9 @@
     width: 9px;
     height: 9px;
     border-radius: 50%;
-    border: 1px solid color-mix(in oklab, var(--inkt) 25%, transparent);
+    /* IN1, TH7: de ring om een papierkleur is in beide thema's donker (in licht inkt 25 %, zoals het was);
+       op de gekozen chip (in donker een licht inktvlak) blijft een licht papier zo te zien */
+    border: 1px solid color-mix(in oklab, var(--schaduw-inkt) 25%, transparent);
   }
   .wissel {
     width: 30px;
@@ -757,8 +761,9 @@
     margin: auto;
     max-width: calc(100% - 32px);
     max-height: calc(100% - 32px);
-    background: var(--papier);
-    box-shadow: 0 2px 10px color-mix(in oklab, var(--inkt) 18%, transparent);
+    /* IN2: een pagina van de handleiding is een vel: altijd licht */
+    background: var(--vel);
+    box-shadow: 0 2px 10px var(--schaduw-18);
     display: block;
   }
   .bladeren {

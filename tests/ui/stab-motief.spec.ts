@@ -15,7 +15,8 @@ async function begin(page: Page) {
   await (await kiezer).setFiles({ name: "lotus-blossom_motif.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(mf)) });
   await expect(page.locator("[data-motief='lotus-blossom']")).toBeVisible();
   await page.getByRole("tab", { name: "Patronen" }).click();
-  await page.getByRole("button", { name: /^Nieuw patroon/ }).click();
+  // LG4: de lege lijst Patronen heeft een tweede knop "Nieuw patroon…"; de knop van de werkbalk is er altijd
+  await page.getByRole("toolbar", { name: "Werkbalk" }).getByRole("button", { name: /^Nieuw patroon/ }).click();
   const venster = page.getByRole("dialog", { name: "Nieuw ontwerp" });
   await venster.getByRole("textbox").first().fill("Proef");
   await venster.getByRole("button", { name: "Maken" }).click();

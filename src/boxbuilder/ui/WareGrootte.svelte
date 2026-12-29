@@ -155,7 +155,8 @@
 <svelte:window onkeydowncapture={toets} />
 
 <!-- PW2: over het hele scherm, boven de bibliotheek; een klik buiten het beeld sluit niet -->
-<div class="ware" role="dialog" aria-modal="true" aria-label={t("bib.wareGrootte")} tabindex="-1" data-testid="ware-grootte"
+<!-- K1: de klasse bound-venster geeft de knop Sluiten de stijl van Bound (thema.css): vlak --papier met tekst --inkt -->
+<div class="ware bound-venster" role="dialog" aria-modal="true" aria-label={t("bib.wareGrootte")} tabindex="-1" data-testid="ware-grootte"
   data-schaal={schaal} data-passend={passendStand} use:focus
   onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.stopPropagation()}>
   <div class="vak" bind:this={vak} bind:clientWidth={vakB} bind:clientHeight={vakH} role="presentation"
@@ -185,10 +186,12 @@
     position: fixed;
     inset: 0;
     z-index: 40;
-    background: color-mix(in oklab, var(--inkt) 90%, transparent);
+    /* TH7, IN1: het vlak rond een scan is in beide thema's donker (in licht inkt 90 %, zoals het was; in donker zwart) */
+    background: color-mix(in oklab, var(--schaduw-inkt) 90%, transparent);
     display: flex;
     flex-direction: column;
-    color: var(--hover);
+    /* de tekst op dat donkere vlak is in beide thema's licht: vaste tint, in licht gelijk aan --hover (TH9) */
+    color: color-mix(in oklab, var(--vel-inkt) 8%, var(--vel));
     outline: none;
   }
   .vak {
@@ -214,7 +217,7 @@
     transform: translateX(-50%);
     margin: 0;
     padding: 0.3rem 0.7rem;
-    background: color-mix(in oklab, var(--inkt) 60%, transparent);
+    background: color-mix(in oklab, var(--schaduw-inkt) 60%, transparent);
     border-radius: 3px;
     font-size: 0.85rem;
   }
@@ -223,14 +226,10 @@
     gap: 1rem;
     align-items: center;
     padding: 0.5rem 1rem;
-    background: color-mix(in oklab, var(--inkt) 60%, transparent);
+    background: color-mix(in oklab, var(--schaduw-inkt) 60%, transparent);
     font-size: 0.85rem;
   }
   .ruimte {
     flex: 1;
-  }
-  .balk button {
-    font: inherit;
-    color: var(--inkt);
   }
 </style>

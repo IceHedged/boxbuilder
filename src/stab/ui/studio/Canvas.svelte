@@ -693,7 +693,10 @@
     width: 100%;
     height: 100%;
     display: block;
-    background: var(--werkvlak);
+    /* LG3: het doek is doorzichtig en ligt boven het logo in het werkvlak (LogoSchaduw). Het werkvlak eronder
+       (.werk in Studio.svelte) heeft de kleur --werkvlak: zonder logo is het beeld gelijk aan vóór 0.9.8 (TH9). */
+    position: relative;
+    background: transparent;
     touch-action: none;
     user-select: none;
     cursor: crosshair;

@@ -16,18 +16,19 @@
   import FormaatVenster from "../studio/FormaatVenster.svelte";
   import { bewaarFormaat } from "../../bibliotheek/formaat";
   import type { FormaatResultaat } from "../../kern/formaat";
-  import { taal, zetTaal } from "../../../i18n/taal.svelte";
-  import { talen, type Sleutel } from "../../../i18n";
+  import type { Sleutel } from "../../../i18n";
   import Menubalk from "../../../gedeeld/ui/raam/Menubalk.svelte";
   import Knop from "../../../gedeeld/ui/raam/Knop.svelte";
   import Icoon from "../../../gedeeld/ui/raam/Icoon.svelte";
   import Toast from "../../../gedeeld/ui/raam/Toast.svelte";
   import Dropdown from "../../../gedeeld/ui/raam/Dropdown.svelte";
   import Dialoog from "../../../gedeeld/ui/raam/Dialoog.svelte";
+  import LegeToestand from "../../../gedeeld/ui/raam/LegeToestand.svelte";
   import StatusKeuze from "./StatusKeuze.svelte";
   import { STATUSSEN } from "../../bibliotheek/bibliotheek";
   import SneltoetsenVenster from "../studio/SneltoetsenVenster.svelte";
   import type { Menu, MenuRegel, Scherm } from "../../../gedeeld/ui/raam/menu";
+  import { beeldRegels, helpRegels } from "../../../gedeeld/ui/raam/beeldmenu";
 
   let {
     bib,
@@ -73,6 +74,8 @@
   let motieven = $state.raw<Motief[]>([]);
   let filter = $state<{ tag?: string; kenmerk?: string; rol?: string; status?: string; alleenGeldig?: boolean }>({});
   let voorbeeld = $state<Motief | null>(null);
+  // LG4: een lege toestand hoort bij een lege bibliotheek, niet bij een lijst die nog wordt gelezen
+  let geladen = $state(false);
 
   /** H2: na elke handeling de lijst opnieuw. */
   async function ververs() {
@@ -89,16 +92,21 @@
   onMount(async () => {
     // K9: bij de eerste start de mappen van StabApp overnemen (het origineel blijft)
     const VLAG = "bound.stab.overgenomen";
-    if (stabapp && !globalThis.localStorage?.getItem(VLAG)) {
-      try {
-        const [np, nm] = await neemOver(bib.fs, stabapp, bib.root, motiefMap);
-        if (np || nm) melding = vul(t("stab.b.overgenomen"), { p: String(np), m: String(nm) });
-      } catch {
-        /* geen StabApp-map */
+    try {
+      if (stabapp && !globalThis.localStorage?.getItem(VLAG)) {
+        try {
+          const [np, nm] = await neemOver(bib.fs, stabapp, bib.root, motiefMap);
+          if (np || nm) melding = vul(t("stab.b.overgenomen"), { p: String(np), m: String(nm) });
+        } catch {
+          /* geen StabApp-map */
+        }
+        globalThis.localStorage?.setItem(VLAG, "1");
       }
-      globalThis.localStorage?.setItem(VLAG, "1");
+      await ververs();
+    } finally {
+      // ook na een fout bij het lezen: de lege toestand blijft niet voor altijd weg
+      geladen = true;
     }
-    await ververs();
   });
 
   const item = $derived(items.find((i) => i.name === gekozen) ?? null);
@@ -285,9 +293,11 @@
       { icoon: "sorteren", naam: t("stab.b.sorteer"), sub: sorteerRegels },
       { icoon: "filter", naam: t("stab.ui.b.filter"), sub: filterRegels },
       "-",
-      { icoon: "taal", naam: t("taal.kies"), sub: talen.map((c) => ({ naam: t(`taal.${c}`), vink: taal.huidig === c, doe: () => zetTaal(c) })) },
+      // plan 0.9.8, DM6: Thema en Taal, in elk scherm van Bound gelijk
+      ...beeldRegels(),
     ] },
-    { naam: t("stab.ui.m.help"), regels: [{ icoon: "help", naam: t("stab.ui.sneltoetsen"), toets: "F1", doe: () => (toetsenOpen = true) }] },
+    // LG6: Help › Over Bound opent het gedeelde venster
+    { naam: t("stab.ui.m.help"), regels: helpRegels([{ icoon: "help", naam: t("stab.ui.sneltoetsen"), toets: "F1", doe: () => (toetsenOpen = true) }]) },
   ]);
   function toets(e: KeyboardEvent) {
     if (!actief || knip || formaat || voorbeeld || toetsenOpen || botsing) return;
@@ -361,7 +371,14 @@
     </div>
 
     {#if deel === "patronen"}
-      {#if !items.length}<p class="leeg">{t("stab.b.leeg")}</p>{/if}
+      <!-- LG4: een lege bibliotheek en een leeg zoekresultaat zijn twee toestanden -->
+      {#if geladen && !items.length}
+        {#if zoek.trim()}
+          <LegeToestand kop={vul(t("stab.b.nietsGevonden"), { zoek: zoek.trim() })} uitleg={t("stab.b.nietsGevondenUitleg")} />
+        {:else}
+          <LegeToestand kop={t("stab.b.leegKop")} uitleg={t("stab.b.leeg")} knop={{ naam: t("stab.ui.b.nieuwPatroon"), icoon: "new-document", doe: nieuwPatroon }} />
+        {/if}
+      {/if}
       <ul class="kaarten" aria-label={t("stab.b.patronen")}>
         {#each items as it (it.name)}
           <li>
@@ -377,6 +394,14 @@
         {/each}
       </ul>
     {:else}
+      <!-- LG4: nog geen motief, of een filter zonder treffer -->
+      {#if !geladen}
+        <!-- de lijst wordt nog gelezen: geen lege toestand -->
+      {:else if !motieven.length}
+        <LegeToestand kop={t("stab.b.motievenLeegKop")} uitleg={t("stab.b.motievenLeeg")} knop={{ naam: t("stab.b.importeerMotieven"), icoon: "import", doe: importeerMotieven }} />
+      {:else if !motieven.some((m) => Motieven.past(m, filter))}
+        <LegeToestand kop={t("stab.b.filterLeegKop")} uitleg={t("stab.b.filterLeeg")} />
+      {/if}
       <ul class="kaarten" aria-label={t("stab.b.motieven")}>
         {#each motieven.filter((m) => Motieven.past(m, filter)) as m (m.pad)}
           <li>
@@ -473,7 +498,8 @@
     align-items: center;
     gap: 6px;
     height: 26px;
-    border: 1px solid var(--rand);
+    /* CT2: de rand van een veld; in licht zoals het was (TH9) */
+    border: 1px solid var(--veld-rand);
     background: var(--papier);
     padding: 0 8px;
     width: 220px;
@@ -534,11 +560,6 @@
     background: var(--inkt);
     color: var(--papier);
     border-color: var(--inkt);
-  }
-  .leeg {
-    color: var(--inkt-70);
-    padding: 16px;
-    margin: 0;
   }
   .kaarten {
     list-style: none;

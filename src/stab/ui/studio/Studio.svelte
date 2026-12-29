@@ -3,8 +3,8 @@
   // optiezone, het canvas over de hele breedte met zwevende vensters (U1, U2), de statusbalk (2.5). Alle hoogtes vast (VF2).
   import { regel } from "./regeltaal";
   import { onMount } from "svelte";
-  import { t, taal, zetTaal } from "../../../i18n/taal.svelte";
-  import { getal, talen, vul, type Sleutel } from "../../../i18n";
+  import { t, taal } from "../../../i18n/taal.svelte";
+  import { getal, vul, type Sleutel } from "../../../i18n";
   import { lijndiagramSvg, diagramNaam } from "../../teken/schets";
   import { expand, type Patroon } from "../../kern/patroon";
   import Canvas from "./Canvas.svelte";
@@ -30,7 +30,10 @@
   import Toast from "../../../gedeeld/ui/raam/Toast.svelte";
   import Dialoog from "../../../gedeeld/ui/raam/Dialoog.svelte";
   import Zwevend, { herstelIndeling } from "../../../gedeeld/ui/raam/Zwevend.svelte";
+  import LogoSchaduw from "../../../gedeeld/ui/raam/LogoSchaduw.svelte";
   import type { Menu, MenuRegel, Scherm } from "../../../gedeeld/ui/raam/menu";
+  import { beeldRegels, helpRegels } from "../../../gedeeld/ui/raam/beeldmenu";
+  import { beeld } from "../../../gedeeld/ui/raam/beeld.svelte";
   import { AUTOSAVE_MS, type Studio } from "./toestand.svelte";
 
   let {
@@ -122,7 +125,6 @@
   let notitiesOpen = $state(false);
   let motiefOpen = $state(false);
   let toetsenOpen = $state(false);
-  let overOpen = $state(false);
   // Foto: kiezen van punten of verschuiven gebeurt op het canvas; na twee punten komt de dialoog terug (afstand, toepassen)
   $effect(() => {
     if (fotoOpen && studio.fotoModus && !(studio.fotoModus === "punten" && studio.fotoPunten.length === 2)) fotoOpen = false;
@@ -192,7 +194,7 @@
     if (el instanceof HTMLInputElement) return !GEEN_TEKST.has(el.type);
     return el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable;
   }
-  const dialoogOpen = $derived(nieuwOpen || kalOpen || studio.kiesMotief || studio.formaatOpen || versiesOpen || fotoOpen || notitiesOpen || motiefOpen || toetsenOpen || overOpen || !!vraag);
+  const dialoogOpen = $derived(nieuwOpen || kalOpen || studio.kiesMotief || studio.formaatOpen || versiesOpen || fotoOpen || notitiesOpen || motiefOpen || toetsenOpen || beeld.overOpen || !!vraag);
   function toets(e: KeyboardEvent) {
     if (!actief || dialoogOpen) return;
     // NS5: de bediening van de simulatie gaat voor
@@ -447,7 +449,8 @@
         { naam: t("stab.ui.fotoTonen"), toets: "P", vink: !!studio.foto?.o.zichtbaar, grijs: studio.foto ? null : t("stab.ui.geenFoto"), doe: () => studio.foto && studio.wijzigFoto({ ...studio.foto.o, zichtbaar: !studio.foto.o.zichtbaar }) },
         "-" as const,
         { icoon: "calibrate", naam: t("stab.studio.kalibreren"), doe: () => (kalOpen = true) },
-        { icoon: "taal", naam: t("taal.kies"), sub: talen.map((c) => ({ naam: t(`taal.${c}`), vink: taal.huidig === c, doe: () => zetTaal(c) })) },
+        // plan 0.9.8, DM6 en LG3: Thema, Taal en "Logo in de achtergrond" (het werkvlak van de Studio)
+        ...beeldRegels({ logo: true }),
       ] },
       { naam: t("stab.ui.m.ontwerp"), regels: [
         infoblok,
@@ -483,11 +486,11 @@
         { naam: t("stab.ui.doorzichtig"), vink: vensters.doorzichtig, doe: () => (vensters.doorzichtig = !vensters.doorzichtig) },
         { naam: t("stab.ui.indeling"), doe: indelingHerstellen },
       ] },
-      { naam: t("stab.ui.m.help"), regels: [
+      // LG6: Help › Over Bound opent het gedeelde venster (was een eigen dialoog)
+      { naam: t("stab.ui.m.help"), regels: helpRegels([
         { icoon: "help", naam: t("stab.ui.sneltoetsen"), toets: "F1", doe: () => (toetsenOpen = true) },
-        { naam: t("stab.ui.over"), doe: () => (overOpen = true) },
         ...(ontwikkel ? ["-" as const, { naam: t("stab.ui.foutzoeken"), toets: "Ctrl+Shift+D", vink: studio.foutzoeken, doe: () => (studio.foutzoeken = !studio.foutzoeken) } as MenuRegel] : []),
-      ] },
+      ]) },
     ];
   });
   // GV2: Selecteren, Verplaatsen, Kopiëren, Lijn, Gat, Knoop, Afhechtlijn, Gum (Hand vervalt; slepen blijft de spatie)
@@ -581,6 +584,8 @@
   </div>
 
   <div class="werk" data-werk>
+    <!-- LG3: het logo als schaduw, achter het ontwerp; het eerste kind, buiten de laag die zoomt en schuift -->
+    <LogoSchaduw />
     {#if d}
       {#if studio.sim && simStappen[studio.sim.k - 1]}<div class="simzin" role="status" aria-label={t("stab.sim.stap")}>{stapZin(simStappen[studio.sim.k - 1]!, taal.huidig)}</div>{/if}
       <Canvas bind:this={canvas} {studio} {analyse} />
@@ -710,12 +715,6 @@
   <Dialoog titel={t("stab.ui.motiefgegevens")} sluit={() => (motiefOpen = false)} breedte={520}><MotiefPaneel {studio} /></Dialoog>
 {/if}
 {#if toetsenOpen}<SneltoetsenVenster sluit={() => (toetsenOpen = false)} />{/if}
-{#if overOpen}
-  <Dialoog titel={t("stab.ui.over")} sluit={() => (overOpen = false)}>
-    <p><b>Bound</b> · {t("start.stab")}</p>
-    <p class="zacht">{t("start.stabUitleg")}</p>
-  </Dialoog>
-{/if}
 {#if vraag}
   {@const v = vraag}
   <VraagVenster vraag={v} antwoord={(w) => { vraag = null; v.klaar(w); }} />
@@ -857,7 +856,8 @@
   }
   .simstrook select {
     height: 24px;
-    border: 1px solid var(--rand);
+    /* CT2: de rand van een veld; in licht zoals het was (TH9) */
+    border: 1px solid var(--veld-rand);
     background: var(--papier);
     color: var(--inkt);
     font: inherit;

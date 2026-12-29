@@ -7,6 +7,7 @@
   import { vul } from "../../../i18n";
   import { berekenTemplate, kaartNaam } from "../../kern/templates";
   import Templatekaart from "./Templatekaart.svelte";
+  import LegeToestand from "../../../gedeeld/ui/raam/LegeToestand.svelte";
   import { modelVanOntwerp } from "./modellen";
   import { ontwerpVan, type OntwerpRegel } from "./ontwerpen.svelte";
 
@@ -15,7 +16,14 @@
     zoek = "",
     gekozen = $bindable(),
     onopen,
-  }: { regels: OntwerpRegel[]; /** 0.9.6: het zoekwoord, als er ontwerpen zijn maar geen past */ zoek?: string; gekozen: string | null; onopen: (r: OntwerpRegel) => void } = $props();
+    onnieuw,
+  }: {
+    regels: OntwerpRegel[];
+    /** 0.9.6: het zoekwoord, als er ontwerpen zijn maar geen past */ zoek?: string;
+    gekozen: string | null;
+    onopen: (r: OntwerpRegel) => void;
+    /** LG4: de knop "Nieuw ontwerp" van de lege lijst (naar de tab Templates) */ onnieuw?: () => void;
+  } = $props();
 
   const g = (x: number) => (Math.round(x * 10) / 10).toLocaleString(taal.huidig);
   const kaarten = $derived(
@@ -35,7 +43,12 @@
 </script>
 
 {#if !kaarten.length}
-  <p class="leeg" role="status">{zoek ? vul(t("hoofdmenu.nietsGevonden"), { zoek }) : t("hoofdmenu.leeg")}</p>
+  <!-- LG4: een leeg zoekresultaat (0.9.6) en een lege lijst zijn twee toestanden -->
+  {#if zoek}
+    <LegeToestand kop={vul(t("hoofdmenu.nietsGevonden"), { zoek })} uitleg={t("hoofdmenu.nietsGevondenUitleg")} />
+  {:else}
+    <LegeToestand kop={t("hoofdmenu.leegKop")} uitleg={t("hoofdmenu.leeg")} knop={onnieuw ? { naam: t("hoofdmenu.leegKnop"), icoon: "new-document", doe: onnieuw } : undefined} />
+  {/if}
 {:else}
   <div class="kaarten">
     {#each kaarten as k (k.r.id + k.r.tekst.length + k.r.bewerkt)}
@@ -51,9 +64,5 @@
     grid-template-columns: repeat(auto-fill, minmax(214px, 1fr));
     gap: 12px;
     padding-top: 16px;
-  }
-  .leeg {
-    color: var(--inkt-70);
-    margin: 24px 0;
   }
 </style>

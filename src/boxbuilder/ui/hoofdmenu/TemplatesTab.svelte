@@ -4,6 +4,7 @@
   import { vul, type Sleutel } from "../../../i18n";
   import { t } from "../../../i18n/taal.svelte";
   import Templatekaart from "./Templatekaart.svelte";
+  import LegeToestand from "../../../gedeeld/ui/raam/LegeToestand.svelte";
   import { GROEPEN, kaartVan } from "./groepen";
   import { modelVanKaart } from "./modellen";
 
@@ -35,14 +36,11 @@
   </section>
 {:else}
   <!-- 0.9.6, stap F (vier proefgebruikers): een zoekwoord zonder kaart gaf een leeg scherm zonder tekst -->
-  <p class="leeg" role="status">{vul(t("hoofdmenu.nietsGevonden"), { zoek: zoek.trim() })}</p>
+  <!-- LG4: de lege toestand met het logo -->
+  <LegeToestand kop={vul(t("hoofdmenu.nietsGevonden"), { zoek: zoek.trim() })} uitleg={t("hoofdmenu.nietsGevondenUitleg")} />
 {/each}
 
 <style>
-  .leeg {
-    color: var(--inkt-70);
-    margin: 24px 0;
-  }
   h3 {
     font-size: 13px;
     color: var(--inkt-70);

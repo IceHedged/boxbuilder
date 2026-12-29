@@ -289,7 +289,8 @@
     align-items: center;
     padding: 0.25rem;
     font-size: 0.72rem;
-    background: white;
+    /* U1 (TH6): een knop met een onderschrift is een UI-vlak; het diagram heeft een eigen licht vlak (inhoud, IN1) */
+    background: var(--papier);
   }
   .variant.actief {
     border-color: var(--inkt-30);

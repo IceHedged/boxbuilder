@@ -27,7 +27,7 @@
 
 {#if d}
   {#key studio.rev}
-    <div class="paneel-lijf">
+    <div class="paneel-lijf bound-venster">
       <div class="raster">
         <label for="m-entry">{t("stab.m.entry")}</label>
         <select id="m-entry" value={d.knot ?? ""} onchange={(e) => studio.doe("motif", (o) => (o as MotiefOntwerp).zetEntry(e.currentTarget.value ? Number(e.currentTarget.value) : null))}>

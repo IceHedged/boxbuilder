@@ -12,6 +12,7 @@
   import WareGrootte from "./WareGrootte.svelte";
   import Icoon from "../../gedeeld/ui/raam/Icoon.svelte";
   import Knop from "../../gedeeld/ui/raam/Knop.svelte";
+  import LegeToestand from "../../gedeeld/ui/raam/LegeToestand.svelte";
   import Keuzelijst from "../../gedeeld/ui/raam/Keuzelijst.svelte";
   import Voorstelveld from "../../gedeeld/ui/raam/Voorstelveld.svelte";
   import { bewaarScan, bib, laadBibliotheek, leesScan, standaardNaam, verwijderPapier, wijzigPapier, zetCategorie, type NieuweScan, type PapierVelden } from "./bibliotheekopslag.svelte";
@@ -318,7 +319,8 @@
   }} />
 
 <div class="achtergrond" class:ingebed role="presentation" onclick={ingebed ? undefined : onsluit}>
-  <div class="venster" role={ingebed ? "region" : "dialog"} aria-modal={ingebed ? undefined : "true"} aria-labelledby="bib-titel" tabindex="-1"
+  <!-- K1 (KL3, TH8): de klasse bound-venster geeft de kale knoppen en velden van het venster de stijl van Bound (thema.css) -->
+  <div class="venster bound-venster" role={ingebed ? "region" : "dialog"} aria-modal={ingebed ? undefined : "true"} aria-labelledby="bib-titel" tabindex="-1"
     bind:this={vensterEl} data-testid={ingebed ? "papiertab" : "papierbibliotheek"} data-papiertab={ingebed ? "" : undefined} data-stand={stand} use:focusBijOpenen
     onclick={(e) => e.stopPropagation()} onkeydown={toets}>
     <div class="kop">
@@ -354,8 +356,9 @@
             ]} />
         </label>
       {/if}
-      {#if stand === "kies"}
-        <button class="hoofd" disabled={gekozen.length === 0} onclick={() => onkies?.(bib.regels.filter((r) => gekozen.includes(r.id)))}>{t("bib.kiesToevoegen")}</button>
+      <!-- KL3: één hoofdknop; in de lege bibliotheek is dat de knop van de lege toestand -->
+      {#if stand === "kies" && bib.regels.length > 0}
+        <button class="primair" disabled={gekozen.length === 0} onclick={() => onkies?.(bib.regels.filter((r) => gekozen.includes(r.id)))}>{t("bib.kiesToevoegen")}</button>
       {/if}
       {#if !ingebed}<Knop icoon="sluiten" tip={t("bib.sluiten")} onclick={onsluit} />{/if}
     </div>
@@ -369,7 +372,7 @@
         <!-- PB25c -->
         <span class="gevolg">{t("bib.verwijderGevolg")}</span>
         {#if inGebruik(weg.id)}<span class="gevolg" data-testid="bib-in-gebruik">{t("bib.inGebruik")}</span>{/if}
-        <button class="hoofd" onclick={verwijderNu}>{t("bib.ja")}</button>
+        <button class="primair" onclick={verwijderNu}>{t("bib.ja")}</button>
         <button onclick={() => (weg = null)}>{t("bib.annuleren")}</button>
       </div>
     {/if}
@@ -382,7 +385,7 @@
             zet={(w) => catVenster && (catVenster.waarde = w)} />
         </label>
         <span class="uitleg">{catVenster.ids.length} ×</span>
-        <button type="submit" class="hoofd">{t("bib.bewaren")}</button>
+        <button type="submit" class="primair">{t("bib.bewaren")}</button>
         <button type="button" onclick={() => (catVenster = null)}>{t("bib.annuleren")}</button>
       </form>
     {/if}
@@ -437,14 +440,18 @@
           </div>
         {/if}
         <div class="knoppen">
-          {#if !scheef && !dubbel}<button type="submit" class="hoofd" disabled={!geldig || bezig}>{t("bib.bewaren")}</button>{/if}
+          {#if !scheef && !dubbel}<button type="submit" class="primair" disabled={!geldig || bezig}>{t("bib.bewaren")}</button>{/if}
           <button type="button" onclick={annuleren}>{t("bib.annuleren")}</button>
         </div>
       </form>
     {/if}
 
     {#if bib.regels.length === 0}
-      <p class="uitleg">{t("bib.leeg")}</p>
+      <!-- K5 (LG4): de lege bibliotheek: het logo, een kop, een regel uitleg en de primaire knop; niet zolang de
+           bibliotheek laadt en niet naast het formulier van een nieuwe scan -->
+      {#if bib.geladen && !formulier}
+        <LegeToestand kop={t("bib.leegKop")} uitleg={t("bib.leeg")} knop={bezig ? undefined : { naam: t("bib.toevoegen"), icoon: "scan-toevoegen", doe: () => invoer.click() }} />
+      {/if}
     {:else}
       <!-- PC9: per groep een blok over de volle breedte; PC10: één lijst om te kiezen -->
       <div class="groepen" role="listbox" aria-multiselectable={stand === "kies"} aria-label={t("bib.titel")}>
@@ -517,7 +524,7 @@
   .achtergrond {
     position: fixed;
     inset: 0;
-    background: color-mix(in oklab, var(--inkt) 35%, transparent);
+    background: var(--sluier-zwaar);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -549,7 +556,8 @@
     width: min(56rem, 94vw);
     max-height: 88vh;
     overflow-y: auto;
-    box-shadow: 0 6px 30px var(--schaduw);
+    /* TH7: een haarlijn om het zwevende venster; in licht doorzichtig, zoals het was (TH9) */
+    box-shadow: 0 0 0 1px var(--tip-rand), 0 6px 30px var(--schaduw);
     display: flex;
     flex-direction: column;
     gap: 0.7rem;
@@ -566,10 +574,6 @@
   }
   .ruimte {
     flex: 1;
-  }
-  .hoofd {
-    background: var(--inkt);
-    color: var(--papier);
   }
   .melding,
   .waarschuwing {
@@ -596,7 +600,8 @@
     gap: 0.35rem;
     padding: 0.6rem 0.8rem;
     border: 1px solid var(--rand);
-    background: white;
+    /* U1 (TH6): een formulier met velden en knoppen is een UI-vlak, geen vel (IN2) */
+    background: var(--papier);
     font-size: 0.85rem;
   }
   .formulier label {
@@ -653,7 +658,8 @@
     align-items: center;
     gap: 0.25rem;
     padding: 0.5rem;
-    background: white;
+    /* U1 (TH6): de kaart van een papier is een UI-vlak; de scan erop is inhoud (IN1) */
+    background: var(--papier);
     font-size: 0.8rem;
   }
   .kaart {
