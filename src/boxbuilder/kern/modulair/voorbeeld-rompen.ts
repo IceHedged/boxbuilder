@@ -2,13 +2,14 @@
 // rompen. Een EIGEN lijst, niet in VOORBEELDEN (voorbeeld-bomen.ts): die lijst voedt de kaarten en de matrix, en die
 // veranderen in stap C niet (G22; de matrix is stap F: tests/helpers/matrix-096.ts; de kaarten: voorbeeld-vormen.ts). Zuivere gegevens en één functie, geen DOM.
 import { LADETOREN_VOORBEELD } from "../../vormen/ladetoren/voorbeelden";
+import { TOREN_DEKSEL_VOORBEELD, TOREN_VOORBEELD } from "../../vormen/toren/voorbeelden";
 import { ZWENK_VOORBEELD } from "../../vormen/zwenk/voorbeelden";
 import { vulBekleding } from "../bekleding/toewijzing";
 import type { Ontwerp, Parameter } from "../ontwerp";
 import { nieuwOntwerpVan } from "../templates";
 import { BAKKENTOREN_NIEUW } from "../templates/bakkentoren";
 import { BASIS } from "./basis";
-import { legeRuimte, type Modulair } from "./boom";
+import type { Modulair } from "./boom";
 
 export interface VoorbeeldRomp {
   naam: { nl: string; en: string };
@@ -18,10 +19,8 @@ export interface VoorbeeldRomp {
 }
 
 export const VOORBEELDEN_ROMPEN = {
-  /** TO1, TO3: het voorbeeld van TO1: BT-a als toren: Ab = Db = 117, n = 5, dak, H = 160; vijf lege bakken. */
-  toren: { naam: { nl: "Toren", en: "Tower" }, invoer: { Ab: 117, Db: 117, n: 5, H: 160 }, modulair: { basis: "toren", ruimte: legeRuimte() } },
-  /** TO1, TO2: BT-e als toren: Ab = Db = 124, n = 2, deksel, hb = 62 (bakhoogte vast). */
-  torenDeksel: { naam: { nl: "Toren met deksel", en: "Tower with lid" }, invoer: { Ab: 124, Db: 124, n: 2, bovenkant: 1, vast: 1, hb: 62 }, modulair: { basis: "toren", ruimte: legeRuimte() } },
+  toren: TOREN_VOORBEELD,
+  torenDeksel: TOREN_DEKSEL_VOORBEELD,
   ladetoren: LADETOREN_VOORBEELD,
   zwenk: ZWENK_VOORBEELD,
 } as const satisfies Record<string, VoorbeeldRomp>;

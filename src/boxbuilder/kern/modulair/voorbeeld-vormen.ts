@@ -3,6 +3,7 @@
 // VOORBEELDEN (voorbeeld-bomen.ts): die lijst voedt ook de metingen en de tests van vóór 0.9.6, en die blijven gelijk (G22).
 // Alleen gegevens: geen import van de templates (bouw.ts leest dit bestand voor zijn presets).
 import { LADETOREN_KAART, ladeReeks } from "../../vormen/ladetoren/voorbeelden";
+import { TOREN_KAART } from "../../vormen/toren/voorbeelden";
 import { ZWENK_KAART } from "../../vormen/zwenk/voorbeelden";
 import { legeRuimte, type Modulair } from "./boom";
 
@@ -18,18 +19,7 @@ export interface VoorbeeldVorm {
 }
 
 export const VOORBEELDEN_VORMEN = {
-  /**
-   * TO1–TO3: de toren BT-e (Ab = Db = 124, twee bakken van 62, deksel) met inhoud: een lade voor in bak 1 (TO2: de
-   * vaste helft) en een klep op bak 2 (de bovenste, onder het deksel).
-   */
-  toren: {
-    invoer: { Ab: 124, Db: 124, n: 2, bovenkant: 1, vast: 1, hb: 62, meeOnder: 0, meeBoven: 0, vo: 1, vb: 1 },
-    modulair: {
-      basis: "toren",
-      ruimte: { ...legeRuimte(), inhoud: { "0.0": [{ dek: { soort: "vast" }, module: { soort: "lade", kant: "voor" } }] } },
-      rompen: { laag2: { ruimte: { ...legeRuimte(), inhoud: { "0.0": [{ dek: { soort: "klep" } }] } } } },
-    },
-  },
+  toren: TOREN_KAART,
   ladetoren: LADETOREN_KAART,
   zwenkdoos: ZWENK_KAART,
   /**
