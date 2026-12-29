@@ -15,6 +15,7 @@ import { LADE_KANTEN, STANDAARD_MODULAIR, ZWENK, celOp, ladeIn, niveausVan, spli
 import { kleppenOnderRand } from "./klep-wand";
 import type { LadetorenInvoer } from "../../vormen/ladetoren/aansluiting";
 import { regelsVanOntwerp } from "../contract/vormen-regels";
+import type { TorenInvoer } from "../../vormen/toren/aansluiting";
 import type { ZwenkInvoer } from "../../vormen/zwenk/aansluiting";
 import type { CelMaten } from "./cellen";
 import { draagvlakVan as draagvlakInRomp } from "./cellen";
@@ -488,17 +489,14 @@ export interface BasisMaat {
  * romp: null (haar invoer is Li, Wi en Hi, zoals altijd).
  */
 export type BasisInvoer =
-  | { soort: "toren" }
+  | TorenInvoer
   | ZwenkInvoer
   | LadetorenInvoer;
 
 export function basisInvoer(o: Ontwerp): BasisInvoer | null {
   const m = o.modulair ?? STANDAARD_MODULAIR;
   const regel = BASIS[m.basis];
-  if (regel.rompen === "lagen") return { soort: "toren" };
-  const eigen = regelsVanOntwerp(o).invoer?.(m, o);
-  if (eigen) return eigen;
-  return null;
+  return regelsVanOntwerp(o).invoer?.(m, o) ?? null;
 }
 
 /** ZN1 (V525): de standaardhoogte van een zwenkbak, voor het slot van het veld (terug naar de standaard). */

@@ -16,7 +16,7 @@ import { type Steun, type Zijde } from "../steun";
 import type { Vorm } from "../../bouwstenen/vorm";
 import type { LadetorenPlan } from "../../../vormen/ladetoren/regels";
 import type { ZwenkPlan } from "../../../vormen/zwenk/regels";
-import type { TorenPlan } from "../toren";
+import type { TorenPlan } from "../../../vormen/toren/regels";
 
 /** De groep van de blokken van een losse bak en van een steun (kleur, keuze in 3D). */
 export const GROEP_LOSSE_BAK = "losseBak";

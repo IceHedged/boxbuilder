@@ -12,7 +12,7 @@
   import type { TemplateResultaat } from "../kern/templates";
   import type { Ontwerp } from "../kern/ontwerp";
   import { heeftFasen } from "../kern/stand";
-  import { HELFT_B } from "../kern/modulair/toren";
+  import { HELFT_B } from "../vormen/toren/regels";
 
   let {
     resultaat,

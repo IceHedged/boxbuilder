@@ -6,7 +6,7 @@
   import Papierpaneel from "../Papierpaneel.svelte";
   import { kantInBeeld, kernMeldingenVan, scharnierInBeeld } from "../../kern/modulair/romp-bediening";
   import { matenOpRomp } from "../../kern/modulair/romp-bediening";
-  import { heeftDeellijn, HELFT_B } from "../../kern/modulair/toren";
+  import { heeftDeellijn, HELFT_B } from "../../vormen/toren/regels";
   import { vormVan } from "../../kern/contract/vormen";
   import { schuiven, type Schuif } from "../../kern/modulair/schuiven";
   import { linnenRanden, maanRanden, metMaanRanden } from "../../kern/modulair/maanrand";

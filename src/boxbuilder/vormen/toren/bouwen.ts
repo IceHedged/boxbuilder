@@ -4,7 +4,7 @@ import { type Ontwerp, standaardInstellingen } from "../../kern/ontwerp";
 import { O1 } from "../../kern/templates/o1-vakkenbak";
 import { BAKKENTOREN, berekenBakkentoren, torenMaten } from "../../kern/templates/bakkentoren";
 import { alleRompen, laagVan, metTorenInvoer, rompenZonderPlaats, rompSoorten, torenBak } from "../../kern/modulair/rompen";
-import { gebouwdeBakken, plaatsTorenBak, torenDekselEerst, torenFouten, torenKaderRemedie, torenMetBakken } from "../../kern/modulair/toren";
+import { gebouwdeBakken, plaatsTorenBak, torenDekselEerst, torenFouten, torenKaderRemedie, torenMetBakken } from "./regels";
 import type { TemplateMelding, TemplateResultaat } from "../../kern/templates/type";
 import { dikten } from "../../kern/templates/gemeen";
 import { SEGMENT_DOOS, STANDAARD_MODULAIR } from "../../kern/modulair/boom";

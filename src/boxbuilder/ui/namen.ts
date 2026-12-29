@@ -9,7 +9,7 @@ import { BEGRIP_ICOON, begripVan, woordSleutel } from "./begrippen";
 import { rompNaam, rompVanPad } from "../kern/modulair/romp-bediening";
 import { VORMEN } from "../kern/contract/vormen";
 import { meerRompen, rompNamen } from "../kern/modulair/rompen";
-import { torenKeuzeFout } from "../kern/modulair/toren";
+import { torenKeuzeFout } from "../vormen/toren/regels";
 import type { Ontwerp } from "../kern/ontwerp";
 import { rompnamen, type Rompnamen } from "../teken/rompnamen";
 import type { TemplateResultaat } from "../kern/templates";

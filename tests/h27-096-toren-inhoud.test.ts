@@ -14,7 +14,7 @@ import { invarianten } from "../src/boxbuilder/kern/invarianten";
 import { gatKeuzes } from "../src/boxbuilder/kern/modulair/bediening";
 import { legeRuimte } from "../src/boxbuilder/kern/modulair/boom";
 import { pasToe, type Gereedschap, type Weigering } from "../src/boxbuilder/kern/modulair/gereedschap";
-import { gebouwdeBakken, HELFT_B, torenBakMetInhoud, torenFasen, torenFouten, vrijeHoogte } from "../src/boxbuilder/kern/modulair/toren";
+import { gebouwdeBakken, HELFT_B, torenBakMetInhoud, torenFasen, torenFouten, vrijeHoogte } from "../src/boxbuilder/vormen/toren/regels";
 import { onderdelenVan } from "../src/boxbuilder/kern/onderdelen";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { matPunt, omhulling, type Blok3D, type Vec3 } from "../src/boxbuilder/kern/ruimte";

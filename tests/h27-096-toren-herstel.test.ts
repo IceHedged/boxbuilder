@@ -7,7 +7,7 @@ import { legeRuimte, type Niveau } from "../src/boxbuilder/kern/modulair/boom";
 import { pasToe, type Gereedschap, type Weigering } from "../src/boxbuilder/kern/modulair/gereedschap";
 import { torenBak } from "../src/boxbuilder/kern/modulair/rompen";
 import { basisWissel } from "../src/boxbuilder/kern/modulair/basis-wissel";
-import { torenKaderRemedie } from "../src/boxbuilder/kern/modulair/toren";
+import { torenKaderRemedie } from "../src/boxbuilder/vormen/toren/regels";
 import { voorbeeldRomp } from "../src/boxbuilder/kern/modulair/voorbeeld-rompen";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate } from "../src/boxbuilder/kern/templates";

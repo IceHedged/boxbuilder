@@ -12,7 +12,7 @@ import { isWeigering, pasToe } from "../src/boxbuilder/kern/modulair/gereedschap
 import { MIDDEN_LADE, middenLadeTerug } from "../src/boxbuilder/vormen/ladetoren/regels";
 import { uitElkaar } from "../src/boxbuilder/kern/modulair/plaats";
 import { etiketKeuzes, gespiegeld, kantInBeeld, kernMeldingenVan, matenOpRomp, opbouwBomen, scharnierInBeeld } from "../src/boxbuilder/kern/modulair/romp-bediening";
-import { torenKeuzeFout } from "../src/boxbuilder/kern/modulair/toren";
+import { torenKeuzeFout } from "../src/boxbuilder/vormen/toren/regels";
 import { zwenkFouten, zwenkHoogsteBak } from "../src/boxbuilder/vormen/zwenk/regels";
 import { vakkenVeranderd } from "../src/boxbuilder/ui/geschiedenis";
 import { schuiven } from "../src/boxbuilder/kern/modulair/schuiven";

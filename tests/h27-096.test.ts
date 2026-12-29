@@ -15,7 +15,7 @@ import { losseBakMaten } from "../src/boxbuilder/kern/modulair/losse-bak";
 import { LUCHT } from "../src/boxbuilder/kern/modulair/module/gedeeld";
 import { rompNamen, rompOntwerp, rompSoorten, torenBak, zwenkBak } from "../src/boxbuilder/kern/modulair/rompen";
 import { WAND_MARGE } from "../src/boxbuilder/kern/modulair/romp-bediening";
-import { TOREN_ANDERE_HELFT, vrijeHoogte } from "../src/boxbuilder/kern/modulair/toren";
+import { TOREN_ANDERE_HELFT, vrijeHoogte } from "../src/boxbuilder/vormen/toren/regels";
 import { kb5Van, KB5_GRENS, KB5_STAP } from "../src/boxbuilder/kern/botsing-baan";
 import { invarianten } from "../src/boxbuilder/kern/invarianten";
 import { FRONTPLAAT_DIKTE, VOETJES as VOETJES_KERN, VULLING as VULLING_KERN, ZWENK } from "../src/boxbuilder/kern/modulair/boom";

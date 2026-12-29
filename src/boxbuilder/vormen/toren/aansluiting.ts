@@ -11,9 +11,14 @@ import { torenBouwplan, torenFouten, torenKaderRemedie } from "./regels";
 /** RP6, H17.2: de invoer van de toren die geen standaardwaarde in het ontwerp heeft (ontbreekt = de standaard van H17.2). */
 const TOREN_EIGEN = new Set(["bovenkant", "scharnierhoek", "vast", "hb", "c", "v", "j", "sd"]);
 
+/** TO1 (V574): de basis toren heeft in Eigenschappen het paneel van de Bakkentoren. */
+export type TorenInvoer = { soort: "toren" };
+
 /** Wat de gedeelde code van de regels van de toren vraagt (kern/contract/vorm.ts). */
 export const TOREN_REGELS: VormRegels = {
   vorm: TOREN_VORM,
+  // TO1: de invoer van H17.2 (het paneel van de Bakkentoren), niet Li, Wi en Hi
+  invoer: () => ({ soort: "toren" }),
   // TO1: de remedie van een kader in een torenbak
   kaderRemedie(uit) {
     const code = /^weiger\.(.+)\.reden$/.exec(uit.reden)?.[1];

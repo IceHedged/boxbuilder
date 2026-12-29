@@ -7,7 +7,7 @@ import { BASISSEN } from "../src/boxbuilder/kern/modulair/basis";
 import { isWeigering, pasToe, type Gereedschap } from "../src/boxbuilder/kern/modulair/gereedschap";
 import { vakkenNaarAlleLagen, zetVakindeling } from "../src/boxbuilder/kern/modulair/plaats";
 import { rompNamen, rompRuimte } from "../src/boxbuilder/kern/modulair/rompen";
-import { heeftDeellijn, HELFT_B, torenKeuzeFout } from "../src/boxbuilder/kern/modulair/toren";
+import { heeftDeellijn, HELFT_B, torenKeuzeFout } from "../src/boxbuilder/vormen/toren/regels";
 import { zetInFasen } from "../src/boxbuilder/kern/stand";
 import { voorbeeldRomp } from "../src/boxbuilder/kern/modulair/voorbeeld-rompen";
 import { TEMPLATES, type Ontwerp } from "../src/boxbuilder/kern/ontwerp";

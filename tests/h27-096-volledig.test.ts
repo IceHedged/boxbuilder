@@ -14,7 +14,7 @@ import { leesOntwerp, schrijfOntwerp } from "../src/boxbuilder/kern/bestand";
 import { legeRuimte } from "../src/boxbuilder/kern/modulair/boom";
 import { bewaarAlsModule, plaatsModule, type EigenModule } from "../src/boxbuilder/kern/modulair/eigen-module";
 import { pasToe, pasToeMeldingen, type Gereedschap, type Weigering } from "../src/boxbuilder/kern/modulair/gereedschap";
-import { HELFT_B } from "../src/boxbuilder/kern/modulair/toren";
+import { HELFT_B } from "../src/boxbuilder/vormen/toren/regels";
 import { voorbeeldRomp } from "../src/boxbuilder/kern/modulair/voorbeeld-rompen";
 import { voorbeeld } from "../src/boxbuilder/kern/modulair/voorbeelden";
 import { onderdelenVan } from "../src/boxbuilder/kern/onderdelen";

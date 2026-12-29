@@ -30,7 +30,7 @@
   import { celIn, ladePlank, rompVanPad, vakkenSegment } from "../../kern/modulair/romp-bediening";
   import { meerRompen } from "../../kern/modulair/rompen";
   import { BASIS, hsVrij } from "../../kern/modulair/basis";
-  import { heeftDeellijn } from "../../kern/modulair/toren";
+  import { heeftDeellijn } from "../../vormen/toren/regels";
   import { vormVanOntwerp } from "../../kern/contract/vormen";
   import type { Gereedschap as CelGereedschap } from "../../kern/modulair/gereedschap";
   import { staat } from "../staat.svelte";

@@ -17,7 +17,7 @@ import { kleppenOnderRand } from "../src/boxbuilder/kern/modulair/klep-wand";
 import { ladetorenFouten } from "../src/boxbuilder/vormen/ladetoren/regels";
 import { botsRegels, celVanBlok, rompNaam } from "../src/boxbuilder/kern/modulair/romp-bediening";
 import { schuiven } from "../src/boxbuilder/kern/modulair/schuiven";
-import { torenFouten } from "../src/boxbuilder/kern/modulair/toren";
+import { torenFouten } from "../src/boxbuilder/vormen/toren/regels";
 import { ZWENK_LINKS, ZWENK_RECHTS } from "../src/boxbuilder/kern/modulair/rompen";
 import { voorbeeldRomp } from "../src/boxbuilder/kern/modulair/voorbeeld-rompen";
 import { zwenkFouten } from "../src/boxbuilder/vormen/zwenk/regels";

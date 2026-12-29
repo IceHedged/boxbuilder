@@ -9,7 +9,7 @@ import { legeRuimte } from "../src/boxbuilder/kern/modulair/boom";
 import { doosMaten } from "../src/boxbuilder/kern/modulair/cellen";
 import { pasToe, type Gereedschap, type Weigering } from "../src/boxbuilder/kern/modulair/gereedschap";
 import { dichteWandenVan, rompNamen, rompOntwerp, torenBak } from "../src/boxbuilder/kern/modulair/rompen";
-import { torenFouten, voetjesFout, vrijeHoogte } from "../src/boxbuilder/kern/modulair/toren";
+import { torenFouten, voetjesFout, vrijeHoogte } from "../src/boxbuilder/vormen/toren/regels";
 import { voorbeeldRomp, VOORBEELDEN_ROMPEN } from "../src/boxbuilder/kern/modulair/voorbeeld-rompen";
 import { VOORBEELDEN } from "../src/boxbuilder/kern/modulair/voorbeeld-bomen";
 import type { Ontwerp } from "../src/boxbuilder/kern/ontwerp";
