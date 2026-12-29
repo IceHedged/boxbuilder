@@ -63,6 +63,12 @@ export interface Vorm {
   rompVanScharnier?(o: Ontwerp, scharnier: string): string | undefined;
   /** H4, V581: de naam (sleutel) van de schuif van een lade die bij geen romp hoort. */
   schuifNaam?(lade: string): SchuifSleutel | undefined;
+  /** H5, LO1 (V600, V873): de sluiting loopt over de naad tussen twee rompen: één stap, met de naam van beide platen. */
+  sluitingOverNaad?: true;
+  /** H5, S5a (V618): de stuklijst en de handleiding noemen de lengte van het band voor een lus. */
+  lusBand?: true;
+  /** H5, LO1 (V597): de delen worden stuk voor stuk bekleed: het papier gaat mee rechtop en het linnen ligt eronder. */
+  stukVoorStuk?: true;
   /** H8: de open stand in "Klaar" en op het voorblad, uit de stand van altijd (`standBij(r, 1)`). */
   openStand?(r: Pick<TemplateResultaat, "lades">, stand: Stand): Stand;
 }

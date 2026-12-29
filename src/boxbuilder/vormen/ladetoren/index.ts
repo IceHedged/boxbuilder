@@ -20,6 +20,9 @@ export const LADETOREN_VORM: Vorm = {
   // LO2: het scharnier van de linker romp heet "rompLinks"; haar romp is de eerste (het segment "bak")
   rompVanScharnier: (_o, scharnier) => (scharnier === ROMP_SCHARNIER.links ? BASIS.ladetoren.segment : undefined),
   schuifNaam: (lade) => (lade === MIDDEN_LADE ? "box.schuif.middenLade" : undefined),
+  sluitingOverNaad: true,
+  lusBand: true,
+  stukVoorStuk: true,
   // (de rechter romp heeft in elke basis haar naam: `rompNaam`, romp-bediening.ts)
   rompNaam: () => ({ sleutel: "box.romp.links" }),
   // V552, V554: twee gelijke rompen zijn één soort (× 2)

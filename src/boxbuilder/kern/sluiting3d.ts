@@ -1,5 +1,6 @@
 // H13, SG1–SG2 (plan 0.5, Y4): pen, lipje en lus van elke sluiting en het lusje van elke lade als blokken in 3D.
 // De plaatsen komen uit de kern (sluiting.posities, ontwerp.lusjes); stuklijst en handleiding lezen dezelfde (SG7).
+import { vormVan } from "./contract/vormen";
 import { LUSJE } from "./bouwstenen/lade";
 import { lusBand, sleepLusje } from "./bouwstenen/sluiting";
 import { omhulling, type Blok3D, type SleepAs, type Vec3 } from "./ruimte";
@@ -76,7 +77,7 @@ function ruimte(r: TemplateResultaat) {
  * een andere doos: geen lengte (G22: de stuklijst en de handleiding blijven zoals zij waren).
  */
 export function lusBandVan(r: Pick<TemplateResultaat, "sluiting" | "blokken" | "modulair">): number | undefined {
-  return r.modulair?.ladetoren || r.modulair?.toren ? lusBandMaat(r) : undefined;
+  return vormVan(r).lusBand || r.modulair?.toren ? lusBandMaat(r) : undefined;
 }
 
 /** S5a, V702 (0.9.7; F7, PH-6): dezelfde lengte voor elke doos met een lus; de kolom "Nodig" noemt haar, de stuklijst blijft (G22). */

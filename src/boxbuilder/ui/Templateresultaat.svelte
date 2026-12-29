@@ -1,5 +1,6 @@
 <script lang="ts">
   // Stuklijst karton en buitenmaat van een template (H9.2, H11).
+  import { vormVan } from "../kern/contract/vormen";
   import { getal, vul, type Sleutel } from "../../i18n";
   import { taal, t } from "../../i18n/taal.svelte";
   import type { TemplateResultaat } from "../kern/templates";
@@ -57,7 +58,7 @@
     {@const band = lusBandVan(resultaat)}
     <h3>{t("resultaat.sluiting")}</h3>
     <p class="sluiting">
-      {#if resultaat.modulair?.ladetoren}
+      {#if vormVan(resultaat).sluitingOverNaad}
         {vul(t("sluiting.regelNaad"), { n: String(s.posities.length), pen: plaatVan(s.penAan), lus: plaatVan(s.lusOp), vrij: g(s.vrijeLengte) })}<br />
       {:else}
         {vul(t("sluiting.regel"), { n: String(s.posities.length), pen: s.penAan, lus: s.lusOp, vrij: g(s.vrijeLengte) })}<br />
