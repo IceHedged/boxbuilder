@@ -2,26 +2,11 @@
 // ronde als gegevens: Toren met lade en klep, Ladetoren, Zwenkdoos en de doos met de sierkeuzes. Een EIGEN lijst naast
 // VOORBEELDEN (voorbeeld-bomen.ts): die lijst voedt ook de metingen en de tests van vóór 0.9.6, en die blijven gelijk (G22).
 // Alleen gegevens: geen import van de templates (bouw.ts leest dit bestand voor zijn presets).
+import { LADETOREN_KAART, ladeReeks } from "../../vormen/ladetoren/voorbeelden";
 import { ZWENK_KAART } from "../../vormen/zwenk/voorbeelden";
-import type { Parameter } from "../ontwerp";
-import { legeRuimte, type Lade, type Modulair, type Niveau, type Ruimte } from "./boom";
+import { legeRuimte, type Modulair } from "./boom";
 
-const vast = (waarde: number): Parameter => ({ waarde, bron: "gebruiker", status: "vastgezet" });
-
-/**
- * LO3 (V546), 27.29: één vak met `n` lades voor boven elkaar: de onderste n − 1 op een niveau van `hoogte`, de bovenste
- * in de rest; een ladeplank tussen twee lades (het vaste dek), een bovenplaat boven de bovenste. Zo zet het gereedschap
- * Lade "boven elkaar" ze neer (de test in tests/h27-096-ladetoren.test.ts bouwt hetzelfde met het gereedschap).
- */
-export function ladeReeks(n: number, hoogte: number, greep?: Lade["greep"]): Ruimte {
-  const niveaus: Niveau[] = Array.from({ length: n }, (_, i) => ({
-    ...(i > 0 ? { drager: "kort" as const } : {}),
-    dek: { soort: "vast" as const },
-    module: { soort: "lade" as const, kant: "voor" as const, ...(greep ? { greep } : {}) },
-    ...(i < n - 1 ? { hoogte: vast(hoogte) } : {}),
-  }));
-  return { ...legeRuimte(), inhoud: { "0.0": niveaus } };
-}
+export { ladeReeks };
 
 export interface VoorbeeldVorm {
   /**
@@ -45,20 +30,7 @@ export const VOORBEELDEN_VORMEN = {
       rompen: { laag2: { ruimte: { ...legeRuimte(), inhoud: { "0.0": [{ dek: { soort: "klep" } }] } } } },
     },
   },
-  /**
-   * LO1–LO3: de doos van de foto van de gebruiker (docs/0.9.6/bron/ladetoren.jpg): twee rompen van binnen 100 × 80 × 132
-   * met elk 5 lades met een knop, onderin het middendeel een lade met een knop, en een sluiting (O-096-3: pen en lus in
-   * plaats van de gekochte metalen haakjes).
-   */
-  ladetoren: {
-    invoer: { Li: 100, Wi: 80, Hi: 132 },
-    modulair: {
-      basis: "ladetoren",
-      ruimte: ladeReeks(5, 26, "knop"),
-      rompen: { rompRechts: { ruimte: ladeReeks(5, 26, "knop") } },
-      ladetoren: { lade: { greep: "knop" }, sluiting: "penLus" },
-    },
-  },
+  ladetoren: LADETOREN_KAART,
   zwenkdoos: ZWENK_KAART,
   /**
    * SI1–SI3: de Lege basisdoos, 125 hoog, met alle drie de sierkeuzes: een los deksel met een vulling van 3, blokjes als

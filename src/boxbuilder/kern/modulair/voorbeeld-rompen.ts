@@ -1,6 +1,7 @@
 // H27, 27.31 TO1, TO3 (ronde 0.9.5 "nieuwe vormen", versie 0.9.6, stap C): de voorbeelden van de basissen met meer
 // rompen. Een EIGEN lijst, niet in VOORBEELDEN (voorbeeld-bomen.ts): die lijst voedt de kaarten en de matrix, en die
 // veranderen in stap C niet (G22; de matrix is stap F: tests/helpers/matrix-096.ts; de kaarten: voorbeeld-vormen.ts). Zuivere gegevens en één functie, geen DOM.
+import { LADETOREN_VOORBEELD } from "../../vormen/ladetoren/voorbeelden";
 import { ZWENK_VOORBEELD } from "../../vormen/zwenk/voorbeelden";
 import { vulBekleding } from "../bekleding/toewijzing";
 import type { Ontwerp, Parameter } from "../ontwerp";
@@ -8,7 +9,6 @@ import { nieuwOntwerpVan } from "../templates";
 import { BAKKENTOREN_NIEUW } from "../templates/bakkentoren";
 import { BASIS } from "./basis";
 import { legeRuimte, type Modulair } from "./boom";
-import { ladeReeks } from "./voorbeeld-vormen";
 
 export interface VoorbeeldRomp {
   naam: { nl: string; en: string };
@@ -22,11 +22,7 @@ export const VOORBEELDEN_ROMPEN = {
   toren: { naam: { nl: "Toren", en: "Tower" }, invoer: { Ab: 117, Db: 117, n: 5, H: 160 }, modulair: { basis: "toren", ruimte: legeRuimte() } },
   /** TO1, TO2: BT-e als toren: Ab = Db = 124, n = 2, deksel, hb = 62 (bakhoogte vast). */
   torenDeksel: { naam: { nl: "Toren met deksel", en: "Tower with lid" }, invoer: { Ab: 124, Db: 124, n: 2, bovenkant: 1, vast: 1, hb: 62 }, modulair: { basis: "toren", ruimte: legeRuimte() } },
-  /**
-   * LO1–LO3: het voorbeeld Ladetoren, zoals de afbeelding van de gebruiker: twee rompen van binnen 100 × 80 × 132 met elk
-   * 5 lades voor (niveaus 26, 26, 26, 26 en de rest), een middendeel van 60 diep, zonder lade onderin en zonder sluiting.
-   */
-  ladetoren: { naam: { nl: "Ladetoren", en: "Drawer tower" }, invoer: { Li: 100, Wi: 80, Hi: 132 }, modulair: { basis: "ladetoren", ruimte: ladeReeks(5, 26), rompen: { rompRechts: { ruimte: ladeReeks(5, 26) } } } },
+  ladetoren: LADETOREN_VOORBEELD,
   zwenk: ZWENK_VOORBEELD,
 } as const satisfies Record<string, VoorbeeldRomp>;
 

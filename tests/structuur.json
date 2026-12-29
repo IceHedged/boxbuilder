@@ -18,8 +18,6 @@
    "kern/modulair/gereedschap.ts": 5,
    "kern/modulair/romp-bediening.ts": 5,
    "kern/modulair/romp-plaats.ts": 2,
-   "kern/modulair/voorbeeld-rompen.ts": 1,
-   "kern/modulair/voorbeeld-vormen.ts": 1,
    "kern/sluiting3d.ts": 1,
    "kern/templates/index.ts": 2,
    "ui/Templateresultaat.svelte": 1,
