@@ -8,3 +8,5 @@ Alleen paden: van een import, van een gelezen bestand, of van de map waar een te
 | zwenkdoos V7 | 18 bestanden met `zwenk` of `0.96` in de naam en twee helpers | imports naar `vormen/zwenk/` |
 | zwenkdoos V7 | `h27-096.test.ts` regel 157 | leest de bron van `kern` én van `vormen` (de code is verhuisd) |
 | C1 | 31 bestanden in `tests/ui/` | een schermbeeld gaat naar `test-results/docs/…` in plaats van `docs/…` |
+| ladetoren vooraf | `h27-096-zwenk-inhoud-2` | `ladeFase` en `onderDek` uit `kern/modulair/romp-plaats` |
+| ladetoren V7 | 11 bestanden | imports naar `vormen/ladetoren/` |
