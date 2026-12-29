@@ -6,7 +6,7 @@ import { BAKKENTOREN, BAKKENTOREN_INVOER, BAKKENTOREN_NIEUW } from "../../kern/t
 import { dikten } from "../../kern/templates/gemeen";
 import { TOREN_VORM } from ".";
 import { berekenToren, torenBakBasis, torenOntwerp } from "./bouwen";
-import { torenBouwplan } from "./regels";
+import { torenBouwplan, torenFouten, torenKaderRemedie } from "./regels";
 
 /** RP6, H17.2: de invoer van de toren die geen standaardwaarde in het ontwerp heeft (ontbreekt = de standaard van H17.2). */
 const TOREN_EIGEN = new Set(["bovenkant", "scharnierhoek", "vast", "hb", "c", "v", "j", "sd"]);
@@ -14,6 +14,14 @@ const TOREN_EIGEN = new Set(["bovenkant", "scharnierhoek", "vast", "hb", "c", "v
 /** Wat de gedeelde code van de regels van de toren vraagt (kern/contract/vorm.ts). */
 export const TOREN_REGELS: VormRegels = {
   vorm: TOREN_VORM,
+  // TO1: de remedie van een kader in een torenbak
+  kaderRemedie(uit) {
+    const code = /^weiger\.(.+)\.reden$/.exec(uit.reden)?.[1];
+    const remedie = code ? torenKaderRemedie(code, uit.waarden) : undefined;
+    return remedie ? { ...uit, remedie: `weiger.${remedie}.remedie` } : undefined;
+  },
+  // TO2: de regels van de toren
+  fouten: (o) => torenFouten(o).map((f) => ({ sleutel: `${f.code}|${f.pad}`, weigering: { reden: `weiger.${f.code}.reden`, remedie: f.remedie ?? `weiger.${f.code}.remedie`, waarden: f.waarden } })),
   // V633 (O-096-61): een klep onder de rand die naar een wand scharniert, gaat open tot waar zij de wand raakt
   bouw: (o, hulp) => metKlepTegenWand(o, berekenToren(o, hulp), dikten(o).p),
   basisOntwerp: torenOntwerp,

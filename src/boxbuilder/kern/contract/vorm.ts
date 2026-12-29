@@ -123,6 +123,8 @@ export interface VormRegels {
   fouten?(o: Ontwerp, weiger: Weiger): { sleutel: string; weigering: Weigering }[];
   /** H3, RP6 (V842): de weigering om van basis te wisselen zolang een andere romp inhoud heeft; ontbreekt: `basisRompen`. */
   basisRompen?: Weigering;
+  /** H3, TO1, LO3 (V570): een andere remedie bij een kader dat in een romp breekt; undefined: de weigering zelf. */
+  kaderRemedie?(uit: Weigering): Weigering | undefined;
   /** H3, MU15, MU18: de weigering als een lade of een deurtje in geen enkele wand kan. */
   geenKant?(eerste: Weigering): Weigering;
   /** H2: het hele resultaat van een ontwerp met deze vorm. */

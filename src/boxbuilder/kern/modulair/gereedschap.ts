@@ -21,7 +21,6 @@ import { VORM_REGELS, regelsVanOntwerp } from "../contract/vormen-regels";
 import type { ZwenkGereedschap } from "../../vormen/zwenk/aansluiting";
 import { splitsRompPad, VULLING, type Etiketvak, type Voetjes } from "./boom";
 import { basisWissel } from "./basis-wissel";
-import { torenFouten, torenKaderRemedie } from "./toren";
 import type { LadetorenGereedschap } from "../../vormen/ladetoren/aansluiting";
 import { MAGNEET_STANDAARD } from "../bouwstenen/magneet";
 import { berekenTemplate } from "../templates";
@@ -386,11 +385,7 @@ function inRompToe(o: Ontwerp, g: Gereedschap, pad: string, r: InRomp): Ontwerp 
   void pad;
   const uit = pasToeDoos(r.ontwerp, g, r.pad);
   if (isWeigering(uit)) {
-    // TO1: de remedie van een kader in een torenbak. LO3, V570 (herstel na de volledigheidscontrole): alleen in de
-    // toren; een romp van de ladetoren en een zwenkbak hebben geen lagen: daar houdt het kader zijn eigen remedie
-    const code = BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].rompen === "lagen" ? /^weiger\.(.+)\.reden$/.exec(uit.reden)?.[1] : undefined;
-    const remedie = code ? torenKaderRemedie(code, uit.waarden) : undefined;
-    return remedie ? { ...uit, remedie: `weiger.${remedie}.remedie` } : uit;
+    return regelsVanOntwerp(o).kaderRemedie?.(uit) ?? uit;
   }
   // V634 (O-096-65; DR6, LC2): onder het dek van een cel met vakken blijft het bovenste niveau van elk vak leeg: een dek,
   // een lade (met haar vaste dek) of een losse bak daar ligt in het dek van de cel. Alleen een NIEUWE fout weigert (MR22)
@@ -399,10 +394,7 @@ function inRompToe(o: Ontwerp, g: Gereedschap, pad: string, r: InRomp): Ontwerp 
   if (bouw) return bouw;
   // de uitkomst terug in haar romp: de eerste romp en de andere rompen blijven zoals zij waren
   const nieuw = uitRompOntwerp(o, r.romp, uit);
-  // TO2: de regels van de toren; alleen een nieuwe fout weigert
-  const oud = new Set(torenFouten(o).map((f) => `${f.code}|${f.pad}`));
-  const fout = torenFouten(nieuw).find((f) => !oud.has(`${f.code}|${f.pad}`));
-  if (fout) return { reden: `weiger.${fout.code}.reden`, remedie: fout.remedie ?? `weiger.${fout.code}.remedie`, waarden: fout.waarden };
+  // TO2: de regels van de toren
   // LO2: de dichte wanden van een romp van de ladetoren (`ladeTorenWand`)
   // ZN1: de wanden waar de armen draaien (`zwenkArmWand`)
   return nieuweFout(o, nieuw) ?? nieuw;
