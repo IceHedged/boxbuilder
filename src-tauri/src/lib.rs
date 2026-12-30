@@ -2,6 +2,8 @@
 // Plan 0.7, 3.1: een dubbelgeklikt bestand (pad in de opdrachtregel) opent direct de juiste module.
 // Plan 0.7, K9 en J1: verwijderen uit de Bibliotheek gaat naar de prullenbak; "Tonen in Verkenner".
 
+mod verkenner;
+
 /// Pad en inhoud van het bestand waarmee Bound is gestart, of niets.
 #[tauri::command]
 fn startbestand() -> Option<(String, String)> {
@@ -19,15 +21,7 @@ fn naar_prullenbak(pad: String) -> Result<(), String> {
 /// Een map of bestand tonen in Verkenner.
 #[tauri::command]
 fn toon_in_verkenner(pad: String) -> Result<(), String> {
-    let pad = pad.replace('/', "\\");
-    let p = std::path::Path::new(&pad);
-    let mut c = std::process::Command::new("explorer");
-    if p.is_file() {
-        c.arg(format!("/select,{}", pad));
-    } else {
-        c.arg(&pad);
-    }
-    c.spawn().map(|_| ()).map_err(|e| e.to_string())
+    verkenner::toon(&pad)
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
