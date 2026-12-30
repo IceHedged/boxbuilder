@@ -32,6 +32,29 @@ Versie 0.9.7 is de eerste release na 0.9.1. De versies 0.9.2 tot en met 0.9.6 zi
 
 Hieronder staat per versie wat er is veranderd, met de besluitnummers en de tests.
 
+## 0.9.10 – 30 december 2026 – de papierlade en de Kobo
+
+Plan: `docs/Bound – plan 0.9.10 papierlade en Kobo.md`. Regels: 26.9 (PL) en 25.14 (KO) van het regelboek. De maten, de uitslagen, de stuklijst en de handleiding op A4 zijn gelijk aan die van 0.9.9.
+
+**Nieuw: je papierlade in Bound**
+
+- Bound leest naam, soort, beeld, velmaat en voorraad uit `papierlade.js`. Met "Papierlade koppelen…" in de papierbibliotheek wijs je het bestand één keer aan. Zonder koppeling leest Bound `Documenten\Atelier Zadoks\Papierlade`. Bound schrijft niets in de lade.
+- Het palet, de kaarten en het papierpaneel tonen precies de tegel van de lade: zelfde draaiing, zelfde zoom. Een wijziging in de lade staat binnen enkele seconden in Bound.
+- Op de doos staat het papier op ware grootte, in de stand van de lade. Een patroon was te groot als de scan maar een deel van het vel liet zien.
+- Bij elk papier staat wat er ligt. "Reken met wat er ligt" zet die stukken als vellen in het ontwerp. "Papierlade openen" opent de lade zelf.
+- Een onbekende velmaat blijft onbekend: Bound verzint geen maat.
+- Je oude papierbibliotheek blijft werken. Is er een papierlade, dan is de knop om een scan toe te voegen er voor vouwkarton.
+
+**Nieuw: de handleiding voor de Kobo**
+
+- Export heeft een regel Kobo (staand en liggend): een `.cbz` met een voorblad, de lijst "Leg klaar" en daarna elke handeling op een eigen pagina van 758 × 1024 beeldpunten, in grijs.
+
+**Hersteld**
+
+- De knop Openen na het exporteren opent de map met het nieuwe bestand gekozen, ook met een spatie in het pad. Hij opende Documenten (StabApp en Boxbuilder).
+
+**In het kort voor de code:** nieuw zijn `kern/papierlade.ts`, `teken/kobokader.ts`, `kobolijst.ts` en `kobopagina.ts`, `ui/ladebron.ts`, `ui/export/kobo.ts`, `src-tauri/src/lade.rs` en `verkenner.rs`. Een ontwerp kan het veld `uitVoorraad` hebben. Geen referentie en geen snapshot is gewijzigd. Geen nieuwe bibliotheek.
+
 ## 0.9.9 – onderhoud
 
 Geen wijziging voor de gebruiker van de app. De maten, de stuklijst, de handleiding en het scherm zijn gelijk aan die van 0.9.8.

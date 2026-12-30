@@ -133,3 +133,11 @@ Eén regel per open punt uit de tabellen "Open" van 0.9.7 en 0.9.8 (stap D6). De
 | `x1-geldige-xml.zwaar.test.ts`: chitsu C heeft meer dan 20 s nodig; de test draait daarom niet mee. | tests |
 | De toren deelt paneel, maten en beelden met de oude kaart Bakkentoren. | toren |
 | 26 oude branches kunnen weg (`docs/archief.md`). | repo |
+
+## Uit 0.9.10
+
+| Punt | Onderdeel |
+| --- | --- |
+| 19 vaste beelden in licht (`THEMA_LICHT=1`) zijn verouderd: 12 van Export (de regel Kobo) en 7 van de papierbibliotheek (de knop "Papierlade koppelen…"). Bijwerken na akkoord van de gebruiker. | tests |
+| Twee beelden in licht (`box-hoofdmenu-hernoemen`, `box-hoofdmenu-uit-de-lijst`) staan niet stil genoeg voor de vergelijking: de kaart erachter beweegt. | tests |
+| Steekbindingen voor de Kobo (hoofdstuk 9 van het plan 0.9.10). | StabApp |
