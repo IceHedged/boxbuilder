@@ -8,6 +8,7 @@
   import { categorieen, groepeer, hoogteUitScan, verhoudingWijktAf, vrijeNaam, type CategorieFilter, type Orden, type PapierRegel } from "../kern/papierbibliotheek";
   import { plaats } from "../../gedeeld/ui/plaats";
   import { staat } from "./staat.svelte";
+  import { inTauri } from "../../stab/bibliotheek/tauri-bestanden";
   import { tick } from "svelte";
   import Papierkaart from "./Papierkaart.svelte";
   import WareGrootte from "./WareGrootte.svelte";
@@ -15,7 +16,7 @@
   import LegeToestand from "../../gedeeld/ui/raam/LegeToestand.svelte";
   import Keuzelijst from "../../gedeeld/ui/raam/Keuzelijst.svelte";
   import Voorstelveld from "../../gedeeld/ui/raam/Voorstelveld.svelte";
-  import { bewaarScan, bib, laadBibliotheek, leesScan, standaardNaam, toonLade, verwijderPapier, wijzigPapier, zetCategorie, type NieuweScan, type PapierVelden } from "./bibliotheekopslag.svelte";
+  import { bewaarScan, bib, laadBibliotheek, leesScan, standaardNaam, koppelLade, openLade, verwijderPapier, wijzigPapier, zetCategorie, type NieuweScan, type PapierVelden } from "./bibliotheekopslag.svelte";
 
   // Bouwplan 0.8.4, HM4: ingebed = de tab Papier van het hoofdmenu (geen venster, geen Sluiten; Esc sluit niets)
   // HM5: de tab leest de keuze voor "Op het palet" (gekozen is bindbaar)
@@ -99,6 +100,16 @@
   const uitLade = (id: string) => !!bib.regels.find((r) => r.id === id)?.lade;
   /** KZ2: met een papierlade voeg je papier daar toe; de knop in Bound is dan voor vouwkarton. */
   const metLade = $derived(bib.regels.some((r) => r.lade));
+
+  /** PL16: één keer papierlade.js aanwijzen; Bound onthoudt haar. */
+  async function koppelen() {
+    const { open } = await import("@tauri-apps/plugin-dialog");
+    const pad = await open({ title: t("bib.koppel"), filters: [{ name: "papierlade", extensions: ["js", "html"] }], ...(bib.ladeMap ? { defaultPath: bib.ladeMap } : {}) });
+    if (typeof pad !== "string") return;
+    bezig = true;
+    melding = (await koppelLade(pad)) ? null : t("bib.koppelFout");
+    bezig = false;
+  }
 
   /** PW1, PW2: "Ware grootte" van dit papier. */
   let ware = $state<PapierRegel | null>(null);
@@ -332,10 +343,11 @@
       <Knop icoon="scan-toevoegen" tip={t(metLade ? "bib.toevoegenVouwkarton" : "bib.toevoegen")} grijs={bezig ? t("bib.bezig") : null} onclick={() => invoer.click()} />
       <input bind:this={invoer} type="file" multiple accept="image/jpeg,image/png,image/webp,image/tiff,.jpg,.jpeg,.png,.webp,.tif,.tiff" hidden
         data-testid="bib-invoer" onchange={(e) => bestandenGekozen(e.currentTarget.files)} />
+      <button type="button" data-testid="lade-koppelen" disabled={!inTauri() || bezig} data-tip={inTauri() ? (bib.ladeMap ?? t("bib.koppelUitleg")) : t("box.e.alleenApp")} onclick={() => void koppelen()}>{t("bib.koppel")}</button>
       {#if stand === "beheer" && gekozen.length === 1}
         {@const r = bib.regels.find((x) => x.id === gekozen[0])}
         {#if r?.lade}
-          <Knop icoon="find_in_folder" tip={t("bib.tonen")} onclick={() => void toonLade()} />
+          <Knop icoon="find_in_folder" tip={t("bib.openLade")} onclick={() => void openLade()} />
         {:else if r}
           <Knop icoon="potlood" tip={t("bib.bewerken")} onclick={() => beginBewerken(r)} />
           <Knop icoon="delete" tip={t("bib.verwijderen")} onclick={() => (weg = r)} />
@@ -370,6 +382,8 @@
 
     <!-- PL12, PL1 -->
     {#if bib.ladeFout}<p class="melding" role="alert" data-testid="lade-fout">{t("bib.ladeFout")}</p>{/if}
+    {#if bib.ladeWeg}<p class="melding" role="status" data-testid="lade-weg">{vul(t("bib.ladeWeg"), { map: bib.ladeWeg })}</p>{/if}
+    {#if bib.ladeDicht}<p class="melding" role="alert">{t("bib.openLadeFout")}</p>{/if}
     {#if bib.ladeOvergeslagen.length}<p class="melding" role="status">{vul(t("bib.ladeOvergeslagen"), { nummers: bib.ladeOvergeslagen.join(", ") })}</p>{/if}
     {#if melding}<p class="melding" role="alert" data-testid="bib-melding">{melding}</p>{/if}
     {#if bezig}<p class="uitleg">{t("bib.bezig")}</p>{/if}
@@ -492,7 +506,7 @@
   <span class="kaartmenu" role="menu" data-testid="kaart-menu" bind:this={menuEl} use:plaats={{ punt: { x: m.x, y: m.y } }}>
     {#if m.regel.lade}
       <!-- PL8 -->
-      <button type="button" role="menuitem" onclick={() => { menu = null; void toonLade(); }}>{t("bib.tonen")}</button>
+      <button type="button" role="menuitem" onclick={() => { menu = null; void openLade(); }}>{t("bib.openLade")}</button>
     {:else}
       <button type="button" role="menuitem" onclick={() => { const r = m.regel; menu = null; beginBewerken(r); }}>{t("bib.bewerken")}</button>
       <button type="button" role="menuitem" onclick={() => { const r = m.regel; menu = null; categorieWijzigen(r); }}>{t("bib.categorieWijzigen")}</button>

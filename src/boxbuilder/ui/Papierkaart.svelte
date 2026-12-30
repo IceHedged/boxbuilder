@@ -1,10 +1,10 @@
 <script lang="ts">
   // H26 (PB6, PB19, PW1, PK7): de kaart van één papier in de papierbibliotheek: miniatuur, naam, maat en de knoppen. Bij een
-  // papier uit de lade (H26.9) de tegel, en "Tonen in Verkenner" in plaats van bewerken en verwijderen (PL5, PL8).
+  // papier uit de lade (H26.9) de tegel, en "Papierlade openen" in plaats van bewerken en verwijderen (PL5, PL8).
   import { t } from "../../i18n/taal.svelte";
   import Icoon from "../../gedeeld/ui/raam/Icoon.svelte";
   import type { PapierRegel } from "../kern/papierbibliotheek";
-  import { bib, toonLade, vraagTegel } from "./bibliotheekopslag.svelte";
+  import { bib, openLade, vraagTegel } from "./bibliotheekopslag.svelte";
 
   let {
     regel: r,
@@ -78,8 +78,8 @@
     <!-- controle 0.8.4: potlood (uit het Studio-icoon) en de prullenbak van de app -->
     {#if r.lade}
       <!-- PL8 -->
-      <button type="button" data-tip={t("bib.tonen")} aria-label={t("bib.tonen")} data-testid="kaart-tonen"
-        onclick={(e) => knop(e, () => void toonLade())} ondblclick={(e) => e.stopPropagation()}><Icoon naam="find_in_folder" maat={16} /></button>
+      <button type="button" data-tip={t("bib.openLade")} aria-label={t("bib.openLade")} data-testid="kaart-tonen"
+        onclick={(e) => knop(e, () => void openLade())} ondblclick={(e) => e.stopPropagation()}><Icoon naam="find_in_folder" maat={16} /></button>
     {:else}
     <button type="button" data-tip={t("bib.bewerken")} aria-label={t("bib.bewerken")} data-testid="kaart-bewerken"
       onclick={(e) => knop(e, onbewerk)} ondblclick={(e) => e.stopPropagation()}><Icoon naam="potlood" maat={16} /></button>

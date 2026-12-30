@@ -20,8 +20,8 @@ pub fn argument(pad: &str, is_bestand: impl Fn(&Path) -> bool, is_map: impl Fn(&
         .map(|p| format!("\"{}\"", p.to_string_lossy().replace('/', "\\")))
 }
 
-pub fn toon(pad: &str) -> Result<(), String> {
-    let argument = argument(pad, Path::is_file, Path::is_dir).ok_or_else(|| format!("niet gevonden: {pad}"))?;
+/// Start explorer.exe met dit argument, zonder dat Rust er zelf aanhalingstekens omheen zet.
+fn start(argument: String) -> Result<(), String> {
     let mut opdracht = std::process::Command::new("explorer");
     #[cfg(windows)]
     {
@@ -31,6 +31,19 @@ pub fn toon(pad: &str) -> Result<(), String> {
     #[cfg(not(windows))]
     opdracht.arg(argument);
     opdracht.spawn().map(|_| ()).map_err(|e| e.to_string())
+}
+
+pub fn toon(pad: &str) -> Result<(), String> {
+    start(argument(pad, Path::is_file, Path::is_dir).ok_or_else(|| format!("niet gevonden: {pad}"))?)
+}
+
+/// Een bestand openen in het programma dat Windows ervoor gebruikt (een .html: de browser).
+pub fn open(pad: &Path) -> Result<(), String> {
+    let tekst = pad.to_string_lossy();
+    if !pad.is_file() || tekst.contains('"') {
+        return Err(format!("niet gevonden: {tekst}"));
+    }
+    start(format!("\"{}\"", tekst.replace('/', "\\")))
 }
 
 #[cfg(test)]

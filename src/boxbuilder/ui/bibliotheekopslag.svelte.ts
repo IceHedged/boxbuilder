@@ -23,8 +23,7 @@ import {
 } from "../kern/papierbibliotheek";
 import type { Draai } from "../kern/bekleding/papieruv";
 import { gedraaideMaat, ladePad, leesPapierlade, patroonMaat, regelVan, voegLadeSamen } from "../kern/papierlade";
-import { toonInVerkenner } from "./bestanden";
-import { ladeBron } from "./ladebron";
+import { bronBij, gekoppeldeMap, ladeBron, openLadePagina } from "./ladebron";
 
 const JSON_NAAM = "bibliotheek.json";
 const SLEUTEL = "bound.boxbuilder.papierbibliotheek";
@@ -69,6 +68,11 @@ export const bib = $state({
   /** PL12: papierlade.js is fout; en de nummers van materialen die Bound niet kan lezen (PL1). */
   ladeFout: false,
   ladeOvergeslagen: [] as string[],
+  /** PL16: de map van de lade die Bound nu leest; `ladeWeg` = de gekoppelde map die er niet (meer) is. */
+  ladeMap: null as string | null,
+  ladeWeg: null as string | null,
+  /** PL8: papierlade.html is niet te openen. */
+  ladeDicht: false,
 });
 
 /** De regels van de oude bibliotheek en van de lade; `bib.regels` is altijd de twee samen (PL11). */
@@ -244,10 +248,10 @@ async function leesLade(): Promise<boolean> {
   let tijd: string | null = null;
   let gelezen: ReturnType<typeof leesPapierlade> = null;
   let bestaat = false;
+  const bron = await ladeBron();
   try {
-    const bron = await ladeBron();
     const pad = `${bron.map}/${LADE_BESTAND}`;
-    bestaat = await bron.bestaat(pad);
+    bestaat = await bron.bestaat();
     if (bestaat) {
       const s = await bron.staat(pad);
       const nu = `${s.gewijzigd}|${s.grootte}`;
@@ -258,7 +262,11 @@ async function leesLade(): Promise<boolean> {
   } catch {
     gelezen = null; // geen rechten of net weg: de volgende ronde opnieuw
   }
+  // PL16: koppelde de gebruiker intussen een andere lade, dan telt deze uitkomst niet
+  if (bron !== (await ladeBron())) return false;
   if (gelezen) {
+    bib.ladeMap = bron.map;
+    bib.ladeWeg = null;
     ladeRegels = gelezen.regels;
     ladeTijd = tijd;
     missers = 0;
@@ -277,6 +285,9 @@ async function leesLade(): Promise<boolean> {
   }
   // PL12: geen lade: de oude bibliotheek, zonder melding
   const anders = ladeRegels.length > 0 || bib.ladeFout;
+  bib.ladeMap = null;
+  // PL12: alleen een lade die de gebruiker zelf koppelde, meldt dat zij weg is
+  bib.ladeWeg = gekoppeldeMap();
   ladeRegels = [];
   ladeTijd = null;
   bib.ladeFout = false;
@@ -408,7 +419,7 @@ async function maakLadeWerkbeeld(r: PapierRegel): Promise<Blob | null> {
   const jpg = (data: Uint8Array) => new Blob([data as BlobPart], { type: "image/jpeg" });
   try {
     const s = await bron.staat(pad);
-    const van = JSON.stringify({ bron: lade.bron, draai: lade.draai, gewijzigd: s.gewijzigd, grootte: s.grootte });
+    const van = JSON.stringify({ map: bron.map, bron: lade.bron, draai: lade.draai, gewijzigd: s.gewijzigd, grootte: s.grootte });
     try {
       if ((await fs.bestaat(doel)) && (await fs.bestaat(kaartje)) && (await fs.lees(kaartje)) === van) return jpg(await fs.leesBinair(doel));
     } catch {
@@ -429,9 +440,33 @@ async function maakLadeWerkbeeld(r: PapierRegel): Promise<Blob | null> {
   }
 }
 
-/** PL8: papierlade.html aanwijzen in Verkenner. */
-export async function toonLade(): Promise<void> {
-  await toonInVerkenner(`${(await ladeBron()).map}/papierlade.html`);
+/** PL8: de papierlade zelf openen; lukt dat niet (de pagina staat er niet), dan een melding in de papierbibliotheek. */
+export async function openLade(): Promise<void> {
+  bib.ladeDicht = await openLadePagina().then(() => false, () => true);
+  if (bib.ladeDicht) bib.venster ??= "beheer";
+}
+
+/**
+ * PL16: de papierlade koppelen: de gebruiker wijst papierlade.js (of papierlade.html ernaast) aan. Alleen een lade die Bound kan
+ * lezen, wordt onthouden; anders blijft de koppeling zoals zij was.
+ */
+export async function koppelLade(bestand: string): Promise<boolean> {
+  const { bron, koppel } = bronBij(bestand);
+  try {
+    if (!(await bron.bestaat()) || !leesPapierlade(await bron.lees(`${bron.map}/${LADE_BESTAND}`))) return false;
+  } catch {
+    return false;
+  }
+  koppel();
+  ladeTijd = null;
+  missers = 0;
+  // de tegels van de vorige lade gaan weg: een nummer kan daar een ander papier zijn
+  for (const t of tegels.values()) URL.revokeObjectURL(t.url);
+  tegels.clear();
+  bib.tegelWeg = {};
+  await laadBibliotheek();
+  await Promise.all([...gevraagd].map(haalTegel));
+  return true;
 }
 
 /** PB5: de grootste textuur van de grafische kaart (eenmaal gevraagd); zonder WebGL 4096. */

@@ -7,7 +7,7 @@
   import type { Ontwerp, Papiersoort } from "../kern/ontwerp";
   import { koppelLos, type PapierRegel } from "../kern/papierbibliotheek";
   import { rekenMetHeleVellen, rekenMetVoorraad } from "../kern/papierlade";
-  import { bib, scanWeg, toonLade } from "./bibliotheekopslag.svelte";
+  import { bib, scanWeg, openLade } from "./bibliotheekopslag.svelte";
 
   let { p, regel, g }: { p: Papiersoort; regel: PapierRegel | undefined; g: (n: number) => string } = $props();
 
@@ -36,7 +36,7 @@
   {#if lade}
     <!-- PL8: wijzigen doe je in de papierlade -->
     <span class="noot">{t("bib.uitLade")}</span>
-    <button class="klein" data-testid="toon-lade" onclick={() => void toonLade()}>{t("bib.tonen")}</button>
+    <button class="klein" data-testid="toon-lade" onclick={() => void openLade()}>{t("bib.openLade")}</button>
   {:else if vast}
     <span class="noot">{t("bib.uitBibliotheek")}</span>
     <button class="klein" data-testid="bewerk-in-bib" onclick={() => bewerkInBibliotheek(p)}>{t("bib.bewerkInBibliotheek")}</button>

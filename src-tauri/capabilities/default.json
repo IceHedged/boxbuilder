@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Rechten voor het hoofdvenster: ontwerpen openen en opslaan (bouwplan H1); de Bibliotheek van de steekbinding in Documenten\\Bound en het lezen van de oude StabApp-mappen (plan 0.7, K9); alleen lezen: de papierlade en de scans van het origamipapier in Documenten\\Atelier Zadoks (plan 0.9.10, PL8)",
+  "description": "Rechten voor het hoofdvenster: ontwerpen openen en opslaan (bouwplan H1); de Bibliotheek van de steekbinding in Documenten\\Bound en het lezen van de oude StabApp-mappen (plan 0.7, K9)",
   "windows": [
     "main"
   ],
@@ -32,50 +32,6 @@
         },
         {
           "path": "$DOCUMENT/StabApp/**"
-        }
-      ]
-    },
-    {
-      "identifier": "fs:allow-read-text-file",
-      "allow": [
-        {
-          "path": "$DOCUMENT/Atelier Zadoks/Papierlade/**"
-        },
-        {
-          "path": "$DOCUMENT/Atelier Zadoks/Foto's/Scans/Cropped/Origami/**"
-        }
-      ]
-    },
-    {
-      "identifier": "fs:allow-exists",
-      "allow": [
-        {
-          "path": "$DOCUMENT/Atelier Zadoks/Papierlade/**"
-        },
-        {
-          "path": "$DOCUMENT/Atelier Zadoks/Foto's/Scans/Cropped/Origami/**"
-        }
-      ]
-    },
-    {
-      "identifier": "fs:allow-stat",
-      "allow": [
-        {
-          "path": "$DOCUMENT/Atelier Zadoks/Papierlade/**"
-        },
-        {
-          "path": "$DOCUMENT/Atelier Zadoks/Foto's/Scans/Cropped/Origami/**"
-        }
-      ]
-    },
-    {
-      "identifier": "fs:allow-read-file",
-      "allow": [
-        {
-          "path": "$DOCUMENT/Atelier Zadoks/Papierlade/**"
-        },
-        {
-          "path": "$DOCUMENT/Atelier Zadoks/Foto's/Scans/Cropped/Origami/**"
         }
       ]
     }

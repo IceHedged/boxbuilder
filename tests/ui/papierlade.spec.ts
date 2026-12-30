@@ -172,7 +172,7 @@ test("PL6, PL8, PL10: het papierpaneel: voorraad, op, onbekende velmaat, alleen 
   await expect(groen.getByTestId("voorraad")).toContainText("In de lade: 1 × 290 × 410, 1 × 260 × 120, 1 × 120 × 140");
   await expect(groen.locator("input.naam")).not.toBeEditable();
   await expect(groen.getByTestId("bewerk-in-bib")).toHaveCount(0);
-  await expect(groen.getByTestId("toon-lade")).toHaveText("Tonen in Verkenner");
+  await expect(groen.getByTestId("toon-lade")).toHaveText("Papierlade openen");
   await expect(groen.locator(".aantal")).toHaveCount(1);
   await groen.getByTestId("reken-voorraad").click();
   await expect(groen.locator(".aantal")).toHaveCount(3);
@@ -199,7 +199,7 @@ test("PL6, PL8, PL10: het papierpaneel: voorraad, op, onbekende velmaat, alleen 
   await expect(kaart.getByTestId("kaart-tonen")).toBeVisible();
   await expect(kaart.getByTestId("kaart-verwijderen")).toHaveCount(0);
   await kaart.click({ button: "right" });
-  await expect(page.getByTestId("kaart-menu").getByRole("menuitem")).toHaveText(["Tonen in Verkenner", "Ware grootte"]);
+  await expect(page.getByTestId("kaart-menu").getByRole("menuitem")).toHaveText(["Papierlade openen", "Ware grootte"]);
   await page.keyboard.press("Escape");
   await kaart.click();
   await page.keyboard.press("Delete");
@@ -242,4 +242,79 @@ test("PL11, PL12: een fout bestand geeft een melding, een ontbrekende lade niet;
   await page.evaluate(() => localStorage.removeItem("bound.papierlade"));
   await expect(bib.locator(".kaart")).toHaveCount(0, { timeout: 10000 });
   await expect(bib.getByTestId("lade-fout")).toHaveCount(0);
+});
+
+test("PL16, PL8: één keer koppelen; onthouden na herstart; Papierlade openen gaat naar die map; alleen lezen", async ({ page }) => {
+  // een nagebootste pc: de lade staat op D:, niet in Documenten
+  const MAP = "D:/Mijn spullen/Papierlade";
+  const bestanden = Object.fromEntries([...new Proeflade().bestanden].map(([k, v]) => [k.replace(LADE, MAP), v.data.toString("base64")]));
+  await page.addInitScript(
+    ([map, b]) => {
+      const w = window as unknown as Record<string, unknown>;
+      const log: { cmd: string; args: Record<string, unknown> }[] = [];
+      w.__log = log;
+      w.__kies = `${map}/papierlade.js`.replaceAll("/", "\\");
+      const zoek = (a: Record<string, unknown>) => {
+        const d = (b as Record<string, string>)[String(a.pad)];
+        if (!d || !b[`${a.map}/papierlade.js`]) throw new Error("niet uit de papierlade");
+        return Uint8Array.from(atob(d), (c) => c.charCodeAt(0));
+      };
+      let id = 0;
+      w.__TAURI_INTERNALS__ = {
+        metadata: { currentWindow: { label: "main" }, currentWebview: { windowLabel: "main", label: "main" } },
+        transformCallback: () => ++id,
+        convertFileSrc: (s: string) => s,
+        invoke: async (cmd: string, args: Record<string, unknown>) => {
+          log.push({ cmd, args });
+          if (cmd === "plugin:path|resolve_directory") return "C:/Users/test/Documents";
+          if (cmd === "plugin:path|join") return ((args.paths as string[]) ?? []).join("/");
+          if (cmd === "plugin:dialog|open") return w.__kies;
+          if (cmd === "plugin:fs|exists") return false;
+          if (cmd === "lade_bestaat") return !!b[`${args.map}/papierlade.js`];
+          if (cmd === "lade_staat") return [1, zoek(args).length];
+          if (cmd === "lade_lees") return zoek(args).buffer;
+          return null;
+        },
+      };
+    },
+    [MAP, bestanden] as const,
+  );
+  const log = () => page.evaluate(() => (window as unknown as { __log: { cmd: string; args: Record<string, unknown> }[] }).__log);
+  await page.goto("/");
+  const papier = async () => {
+    await page.locator(".menubalk:visible").getByRole("tab", { name: "Hoofdmenu" }).click();
+    await page.getByRole("tab", { name: "Papier", exact: true }).click();
+  };
+  await papier();
+  const tab = page.getByTestId("papiertab");
+  // zonder koppeling: de standaardmap; die is er hier niet, dus geen papier en geen melding
+  await expect(tab.locator(".kaart")).toHaveCount(0);
+  await expect(tab.getByTestId("lade-weg")).toHaveCount(0);
+  // een ander bestand: een melding, en er wordt niets onthouden
+  await page.evaluate(() => ((window as unknown as Record<string, unknown>).__kies = "D:\\elders\\iets.js"));
+  await tab.getByTestId("lade-koppelen").click();
+  await expect(tab.getByTestId("bib-melding")).toContainText("geen papierlade die Bound kan lezen");
+  expect(await page.evaluate(() => localStorage.getItem("bound.papierlade.pad"))).toBeNull();
+  // het goede bestand
+  await page.evaluate((m) => ((window as unknown as Record<string, unknown>).__kies = `${m}/papierlade.js`.replaceAll("/", "\\")), MAP);
+  await tab.getByTestId("lade-koppelen").click();
+  await expect(tab.locator(".kaart")).toHaveCount(9);
+  await expect(tab.getByTestId("bib-melding")).toHaveCount(0);
+  await expect(tab.locator('.kaart[data-papier="P047"] img')).toBeVisible();
+  // na een herstart is de koppeling er nog
+  await page.reload();
+  await papier();
+  await expect(tab.locator(".kaart")).toHaveCount(9);
+  await tab.locator(".kaart").first().hover();
+  await tab.locator(".kaart").first().getByTestId("kaart-tonen").click();
+  const l = await log();
+  expect(l.filter((x) => x.cmd === "lade_open")).toEqual([{ cmd: "lade_open", args: { map: MAP } }]);
+  expect(l.some((x) => x.cmd === "toon_in_verkenner")).toBe(false);
+  // PL8: niets geschreven buiten de map van Bound
+  for (const x of l.filter((y) => /write|mkdir|rename|prullenbak/.test(y.cmd))) expect(JSON.stringify(x.args)).not.toContain("Mijn spullen");
+  // de map is later weg: een melding met het pad
+  await page.evaluate(() => localStorage.setItem("bound.papierlade.pad", "E:/weg/Papierlade"));
+  await page.reload();
+  await papier();
+  await expect(tab.getByTestId("lade-weg")).toContainText("E:/weg/Papierlade");
 });
