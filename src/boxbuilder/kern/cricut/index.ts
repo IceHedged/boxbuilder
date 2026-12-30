@@ -1,0 +1,120 @@
+// H25.15 (plan 0.9.11): de export voor de Cricut, van ontwerp tot snijbestanden. Zuiver: geen DOM, geen bestanden.
+// De stappen van hoofdstuk 5: verzamelen, bewerken, groeperen, toetsen en plaatsen, snijlijnen, codes, schrijven, controle.
+import type { Ontwerp } from "../ontwerp";
+import type { TemplateResultaat } from "../templates/type";
+import { bewerk } from "./bewerken";
+import { controleer, type Controle } from "./controle";
+import { profielVan } from "./groeperen";
+import { codePaden } from "./letters";
+import { deelInOpMatten } from "./plaatsen";
+import { schrijf } from "./schrijven";
+import { snijlijnen } from "./snijlijnen";
+import { materiaalKeuze, type CricutKeuzes, type Materiaalgroep, type MateriaalKeuze, type MatIndeling, type PastNiet, type Profiel } from "./soorten";
+import { verzamel } from "./verzamelen";
+
+export * from "./soorten";
+export type { Controle };
+
+/** Eén snijbestand met wat de legkaart erbij zegt. */
+export interface CricutMat {
+  /** Het nummer binnen het materiaal, vanaf 1 (de naam van het bestand, 6.1). */
+  nummer: number;
+  indeling: MatIndeling;
+  /** Het snijbestand (CR6, CR7). */
+  svg: string;
+  /** CR12: zo vaak snijden; `codes` heeft per keer de codes van de delen, in de volgorde van `indeling.plaatsen`. */
+  keer: number;
+  codes: string[][];
+  /** CR7a: de codes die niet met de pen op het deel staan (alleen grijsbord met "code met de pen"). */
+  zonderCode: string[];
+  /** CI8: op deze mat ligt een deel dat zonder overmaat gesneden is. */
+  zonderOvermaat: boolean;
+  /** CI9, CI13: op deze mat ligt een deel met sneden. */
+  metSneden: boolean;
+  /** CI10: de codes van de delen waarvan de open sneden zijn weggelaten. */
+  losStuk: string[];
+  /** Besluit bij CI3: de codes van de kartondelen met een inkeping; die blijft handwerk. */
+  handwerk: string[];
+  /** Stap 8: bij een fout is er geen export van dit bestand, wel een melding. */
+  controle: Controle;
+}
+export interface CricutMateriaal {
+  groep: Materiaalgroep;
+  profiel: Profiel;
+  keuze: MateriaalKeuze;
+  /** De naam op de legkaart en in de naam van het bestand. */
+  naam: string;
+  matten: CricutMat[];
+  /** CR9, CM7. */
+  pastNiet: PastNiet[];
+  /** CM10. */
+  tekort: { oppervlak: number; codes: string[] } | null;
+}
+export interface CricutUitkomst {
+  materialen: CricutMateriaal[];
+  /** CI11: de standen van de twee schakelaars. */
+  standen: { overmaten: boolean; bogen: boolean };
+}
+
+const zonderTitel = (svg: string): string => svg.replace(/<title>[^<]*<\/title>/, "");
+/** CR12: twee matten zijn gelijk als het snijbestand, het stuk, de mat en de rand gelijk zijn. */
+const sleutelVan = (m: CricutMat): string => JSON.stringify([zonderTitel(m.svg), m.indeling.mat, m.indeling.stuk, m.indeling.rand, m.indeling.bron, m.indeling.matstuk ?? null]);
+
+/**
+ * De hele export. `naamVan` geeft de naam van een materiaal voor de titel van het snijbestand (grijsbord heeft geen eigen
+ * naam); `titel` maakt de titel in het bestand (F3: Design Space toont die als naam van de groepen).
+ */
+export function maakCricut(ontwerp: Ontwerp, resultaat: TemplateResultaat, keuzes: CricutKeuzes, naamVan: (g: Materiaalgroep) => string = (g) => g.naam || g.sleutel): CricutUitkomst {
+  const standen = { overmaten: keuzes.overmaten, bogen: keuzes.bogen };
+  const materialen = verzamel(ontwerp, resultaat, { grijsbord: keuzes.grijsbord }).map((groep): CricutMateriaal => {
+    const profiel = profielVan(groep, keuzes);
+    const naam = naamVan(groep);
+    const basis = { groep, profiel, keuze: materiaalKeuze(keuzes, groep.sleutel), naam };
+    // PL6 en het besluit bij CI2: geen maat of past op geen vel → geen snijbestand
+    if (groep.geenBestand) return { ...basis, matten: [], pastNiet: [], tekort: null };
+    const indeling = deelInOpMatten(groep.delen.map((d) => bewerk(d, groep.soort, standen)), profiel);
+    const handwerk = new Set(groep.handwerk ?? []);
+    const los: CricutMat[] = indeling.matten.map((m) => {
+      // CR7a: de codes alleen bij grijsbord met "code met de pen"
+      const codes = profiel.gereedschap.pen ? codePaden(m) : { paden: [], zonderCode: [] };
+      const svg = schrijf([...snijlijnen(m), ...codes.paden], m.blok, "");
+      const delen = m.plaatsen.map((p) => p.deel);
+      return {
+        nummer: 0,
+        indeling: m,
+        svg,
+        keer: 1,
+        codes: [delen.map((d) => d.code)],
+        zonderCode: codes.zonderCode,
+        zonderOvermaat: delen.some((d) => d.zonderOvermaat),
+        metSneden: delen.some((d) => d.sneden.length > 0),
+        losStuk: delen.filter((d) => d.losStuk).map((d) => d.code),
+        handwerk: delen.filter((d) => handwerk.has(d.code)).map((d) => d.code),
+        controle: controleer(svg, m),
+      };
+    });
+    // CR12: gelijke matten worden één bestand
+    const matten: CricutMat[] = [];
+    const gezien = new Map<string, CricutMat>();
+    for (const m of los) {
+      const s = sleutelVan(m);
+      const eerste = gezien.get(s);
+      if (eerste) {
+        eerste.keer++;
+        eerste.codes.push(...m.codes);
+        for (const k of ["zonderCode", "losStuk", "handwerk"] as const) eerste[k].push(...m[k]);
+      } else {
+        gezien.set(s, m);
+        matten.push(m);
+      }
+    }
+    matten.forEach((m, i) => {
+      m.nummer = i + 1;
+      const titel = `${naam} – mat ${i + 1}`.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
+      // een functie, geen tekst: in een naam als "Kraft $' 120 g" is $' anders een verwijzing naar de rest van het bestand
+      m.svg = m.svg.replace("<title></title>", () => `<title>${titel}</title>`);
+    });
+    return { ...basis, matten, pastNiet: indeling.pastNiet, tekort: indeling.tekort };
+  });
+  return { materialen, standen };
+}
