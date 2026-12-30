@@ -16,7 +16,8 @@
   import LegeToestand from "../../gedeeld/ui/raam/LegeToestand.svelte";
   import Keuzelijst from "../../gedeeld/ui/raam/Keuzelijst.svelte";
   import Voorstelveld from "../../gedeeld/ui/raam/Voorstelveld.svelte";
-  import { bewaarScan, bib, laadBibliotheek, leesScan, standaardNaam, koppelLade, openLade, verwijderPapier, wijzigPapier, zetCategorie, type NieuweScan, type PapierVelden } from "./bibliotheekopslag.svelte";
+  import { bewaarScan, bib, koppelLade, laadBibliotheek, openLade, verwijderPapier, wijzigPapier, zetCategorie, type PapierVelden } from "./bibliotheekopslag.svelte";
+  import { leesScan, standaardNaam, type NieuweScan } from "./scanbeeld";
 
   // Bouwplan 0.8.4, HM4: ingebed = de tab Papier van het hoofdmenu (geen venster, geen Sluiten; Esc sluit niets)
   // HM5: de tab leest de keuze voor "Op het palet" (gekozen is bindbaar)
