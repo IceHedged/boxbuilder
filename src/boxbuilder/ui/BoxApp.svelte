@@ -16,6 +16,7 @@
   import { kaartVan } from "./hoofdmenu/groepen";
   import { onthoud, type OntwerpRegel } from "./hoofdmenu/ontwerpen.svelte";
   import { staat } from "./staat.svelte";
+  import { volgLade } from "./bibliotheekopslag.svelte";
 
   let { naarStart, startTekst }: { naarStart?: () => void; startTekst?: string } = $props();
 
@@ -80,6 +81,9 @@
     kiesScherm("bibliotheek");
     tab = "templates";
   }
+
+  // PL9 (H26.9): een wijziging in de papierlade komt vanzelf in de app
+  $effect(() => volgLade());
 
   // GD6: dezelfde sneltoets doet in beide modules hetzelfde
   function toets(e: KeyboardEvent) {

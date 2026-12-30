@@ -2523,6 +2523,27 @@ BC39 wordt strenger (HT3 a, b, d). BC35 telt ook het staal vouwkarton (HT4) en h
 
 ---
 
+### 25.14 De handleiding voor de Kobo (KO, vanaf 0.9.10)
+
+Besluit (plan 0.9.10, KZ5): de doos op het voorblad is open, met de inzet of lades op hun plaats. De Kobo gebruikt de tekenfuncties van dit hoofdstuk en verandert ze niet: de handleiding op A4 blijft gelijk. Geprobeerd op een Kobo Aura Edition 2 (758 × 1024 beeldpunten).
+
+| # | Regel |
+| --- | --- |
+| KO1 | **Bestand.** `<naam> – Kobo staand.cbz` en `<naam> – Kobo liggend.cbz`, in dezelfde map als de PDF. Een cbz is een zip met `001.png`, `002.png` en verder. Elke pagina is 758 × 1024 beeldpunten, in grijs. |
+| KO2 | **Volgorde.** Voorblad, "Leg klaar" (karton; papier, linnen en vouwkarton; gereedschap), daarna elke handeling. |
+| KO3 | **Voorblad.** Bovenaan de naam van het ontwerp als titel (ten hoogste drie regels, anders een kleinere letter), daaronder de buitenmaat. In het midden de afgemaakte doos, zo groot als past. Onderaan het aantal stappen en handelingen. Geen codes, pijlen of symbolen in de tekening. |
+| KO4 | **De doos op het voorblad** (KZ5a). Het laatste beeld van de stap "Klaar": open als de doos open kan, anders het enige beeld. Een inzet ligt op zijn plaats. Nu tekent de open stand hem zwevend boven de bak; de stap "Klaar" zelf blijft zo. |
+| KO5 | **Een handeling per pagina.** Elk beeld van het beeldmodel is één pagina, ook een beeld "van achter gezien". Boven: stapnummer, kop en plaats in de stap (4/7). Midden: de tekening. Daaronder de zin. Onder: een balk met één vak per stap, "9 van 62" en "nog 53". In de balk telt de app alleen de handelingen, niet het voorblad en de lijst. |
+| KO6 | **Tekening.** `beeldSvg`, in een kader van 68 × 58 mm (staand) of 68 × 56 mm (liggend), vergroot tot de breedte van het scherm. Zo worden codes en maten vanzelf groter. Een beeld met een loep krijgt een kader dat 1,2 × zo groot is, zodat de loep minder afdekt. Raakt een label op het Kobo-formaat toch iets (BC39), dan krijgt dat ene beeld een groter kader, tot het past (Toren 1a, Bak in bak 1a). De vergroting van de loep volgt de schaal: het detail blijft even groot als op A4; is er geen 2:1 meer nodig, dan vervalt de loep. |
+| KO7 | **Schaal.** Beelden die op A4 dezelfde schaal hebben binnen een stap, houden ook hier één schaal: de grootste die voor alle past. De tekst "Schaal 1:n" vervalt, want op een scherm klopt die niet. |
+| KO8 | **Grijs.** De Kobo krijgt een eigen set kleuren. Actie is zwart. Papier wordt lichtgrijs, middengrijs of bijna wit, zodat twee soorten naast elkaar te onderscheiden zijn. Codes zijn zwart met een witte rand. De kleuren van de A4-handleiding veranderen niet. Een vierde soort en verder krijgt dezelfde grijzen met stippels. |
+| KO9 | **Zin.** Dezelfde zinnen als op A4, letter Libron, 42 beeldpunten (5 mm). Alleen de zin van "Karton snijden" krijgt een eigen versie: "zoals in de lijst vooraan" in plaats van "zoals op het snijoverzicht". Geen regeleinde tussen een getal en zijn eenheid, of tussen "vel" en "P2". |
+| KO10 | **Drogen.** De droogtijd staat onder de zin bij het beeld met het symbool "drogen". Heeft de stap dat symbool niet, dan bij het laatste beeld van de stap. |
+| KO11 | **Lijst.** Per soort papier een kopje. Vellen na elkaar met dezelfde naam en maat staan op één regel ("P7–P9"). Past de lijst niet, dan een volgende pagina ("2 van 5"). De letter wordt niet kleiner. Kartondelen staan per dikte, zoals in de stuklijst. Gereedschap staat er één keer; iets met een maat (magneten, mallen, pennen) staat er met het hele aantal bij. |
+| KO12 | **Liggend.** Tekening links, zin rechts. De pagina is een kwartslag linksom gedraaid opgeslagen, dus ook 758 × 1024. De kant voor "volgende" ligt dan onderaan (geprobeerd op de Kobo: werkt). |
+| KO13 | **Taal.** De taal van de export (EX5), ook voor de lijst en het voorblad. |
+| KO14 | Test: alle referentiekaarten, staand en liggend: geen fout van BC39, en elke zin, kop en lijst past; één pagina per beeld; elk deel en elk vel één keer in de lijst; de inzet ligt in de bak; de cbz heeft opeenvolgende pagina's, grijs en in Libron. |
+
 ## 26. Papierbibliotheek en papier in 3D (vanaf 0.8.2)
 
 Besluiten (plan 0.8.2): B3 de oriëntatie gaat in stappen van 90°, geen vrije hoek. B4 een ontwerp bewaart een verwijzing naar het papier in de bibliotheek, niet de scan; ontbreekt de scan (ander pc), dan toont 3D de kleur. B5 de scan is alleen voor 3D; de PDF (handleiding, aftekentekening) blijft met de kleur; de kleur van een bibliotheekpapier is de gemiddelde kleur van de scan.
@@ -2651,6 +2672,29 @@ Besluit B4 (plan 0.8.3): "Ware grootte" toont het origineel met 1 pixel van de s
 | PW8 | Esc (window, in de capture-fase, gaat niet verder) sluit het venster. Terug in de bibliotheek blijven keuze, ordening, filter en scrollstand; de kaart krijgt de focus. Een klik buiten het beeld sluit niet. |
 | PW9 | Bij het sluiten wordt de object-URL vrijgegeven. |
 | PW10 | Test: ⤢ op een kaart opent het venster met het origineel (pixels en dpi in de onderbalk); 1 = 100 %, 0 = Passend; Esc sluit en de kaart heeft de focus; de keuze blijft; zonder origineel: de melding. |
+
+### 26.9 De papierlade (PL, vanaf 0.9.10)
+
+Besluiten (plan 0.9.10): KZ2 papier voeg je toe in de papierlade; de knop in Bound blijft voor vouwkarton. KZ3 Bound boekt niets af. KZ4 een vlak groter dan de scan herhaalt het patroon (PR2). KZ6 3D draait mee met de lade: boven in de lade is boven op het vlak. Het formaat van `papierlade.js` staat in hoofdstuk 12 van het plan.
+
+| # | Regel |
+| --- | --- |
+| PL1 | **Bron.** Bestaat `papierlade.js` in de map van PL16, dan komen de papieren daaruit. De tekst na het eerste `window.PAPIERLADE = ` is JSON, gecontroleerd met zod. Onbekende velden zijn geen fout. |
+| PL2 | **Id.** De id in Bound is `bound.id`; ontbreekt die, dan het nummer van de lade (P047). `bound_ook` is een tweede id voor hetzelfde papier. Een bestaand ontwerp houdt zo zijn papier. Ook het nummer van de lade vindt het papier. Hebben twee materialen dezelfde `bound.id`, dan krijgt het tweede zijn eigen nummer. |
+| PL3 | **Twee maten.** `PapierRegel` krijgt `beeldmaat {breedte, hoogte}` (optioneel). 3D (PR2) gebruikt de beeldmaat; de papierindeling en de PDF gebruiken de velmaat. Zonder `beeldmaat` geldt de velmaat, zoals nu. |
+| PL4 | **Beeld voor 3D.** Het eerste beeld van het materiaal (`beelden[0]`), in de stand van de lade: `draai` graden met de klok mee (KZ6a). Bound maakt er een werkbeeld van volgens PB5, al gedraaid, en bewaart dat in `Papierbibliotheek\lade\`. Bij 90 en 270 wisselen breedte en hoogte van de beeldmaat. De zoom uit de lade geldt niet in 3D: daar staat het patroon altijd op ware grootte (PL3). Opnieuw als `draai`, of datum of grootte van de bron verandert. Pas maken als een ontwerp het papier gebruikt. |
+| PL5 | **Palet en voorbeelden: altijd het beeld van de lade.** Elk voorbeeld van een papier uit de lade is `tegels\<id>.jpg`, ongewijzigd: het staal in het palet, de kaart in de papierbibliotheek en de miniatuur in het papierpaneel. De tegel is vierkant en al gedraaid en ingezoomd zoals in de lade. Bound vult het hele vak met de hele tegel en rekent zelf geen uitsnede, schaal of draaiing. Het staal op schaal 1 : 10 (controle 0.8.4) blijft alleen voor papier uit de oude bibliotheek. De kaarten laden hun beeld pas als ze in beeld komen (163 tegels zijn samen 53 MB). |
+| PL6 | **Velmaat onbekend** (nu al het linnen en P029): geen vel in het ontwerp. Linnen krijgt dan de standaardbaan (G2), papier de status "geen-maat". Bound verzint geen maat. Een vel in een bestaand ontwerp met de maat van een scan of van de oude bibliotheek vervalt; een vel dat de gebruiker zelf invult, blijft. |
+| PL7 | **Soort.** `linnen` blijft linnen; `papier` en `origami` worden papier. Een onbekende soort (later garen of karton) slaat Bound over. |
+| PL8 | **Alleen lezen.** Bound schrijft niets in de papierlade. Bij een papier uit de lade vervallen Bewerken, Verwijderen en Categorie wijzigen; daarvoor staat er "Papierlade openen" (besluit van de gebruiker, 30-12-2026): dat opent `papierlade.html` in de browser. |
+| PL9 | **Bijwerken, ook terwijl Bound open is.** Bound kijkt naar de datum van `papierlade.js`: bij focus, en elke 2 seconden zolang het venster zichtbaar is. Alleen bij een verandering leest het opnieuw. Is `tegel_versie` van een materiaal anders, dan laadt Bound die tegel opnieuw. De papierlade schrijft eerst de tegel en daarna `papierlade.js`; is de tegel toch niet leesbaar, dan blijft het vorige beeld staan en probeert Bound het bij de volgende ronde. PB23 en PB24 gelden: het open ontwerp krijgt de nieuwe waarden. Is `papierlade.js` even niet te lezen of even weg, dan blijft de vorige stand één ronde staan. |
+| PL10 | **Voorraad.** Het papierpaneel toont wat er ligt, bijvoorbeeld "In de lade: 1 × 290 × 410, 1 × 260 × 120". De knop "Reken met wat er ligt" zet die stukken als vellen in het ontwerp. De bestaande indeling (H5, H9.3) zegt dan of het past. Is het papier op, dan een melding. Zonder de knop verandert het aantal vellen niet. De stukken blijven in het ontwerp staan (`uitVoorraad`) tot de gebruiker opnieuw op de knop drukt of "Reken met hele vellen" kiest. |
+| PL11 | **De oude bibliotheek blijft.** Papieren in `bibliotheek.json` waarvan de id niet in de lade staat, blijven zichtbaar en te bewerken, ook vouwkarton. Er wordt niets verwijderd of omgezet. |
+| PL12 | **Geen lade, of een fout bestand:** Bound werkt met de oude bibliotheek. Bij een fout bestand komt er een melding; bij een ontbrekende map niet. |
+| PL13 | **Draaien doe je in de lade.** `draai` is 0, 90, 180 of 270; ontbreekt het veld, dan 0. Het zegt alleen hoe het beeld getoond wordt. `vel`, `voorraad`, `looprichting`, `uitsnede` en de maten in `beelden` blijven in de stand van de scan. Snijplan, vellen en PDF veranderen dus niet door draaien. Bound heeft geen eigen knop om een voorbeeld te draaien of te zoomen. |
+| PL14 | **Draai per vlak blijft.** De draai die de gebruiker op een vlak van de doos zet (PO1, PO2), komt bovenop de stand uit de lade. "Ware grootte" (PW) toont het grote beeld ook in de stand van de lade. |
+| PL16 | **Koppelen** (besluit van de gebruiker, 30-12-2026). De papierbibliotheek heeft één knop "Papierlade koppelen…": de gebruiker wijst `papierlade.js` (of `papierlade.html` ernaast) aan en Bound onthoudt de map op deze pc. Zonder koppeling geldt `Documenten\Atelier Zadoks\Papierlade`. Alleen een lade die Bound kan lezen, wordt gekoppeld. Is de gekoppelde map later weg, dan staat dat in de papierbibliotheek en werkt Bound met de oude bibliotheek. De app leest alleen `papierlade.js` en de beelden in die map en in de map daarboven. |
+| PL15 | Test: de proeflade (`tests/fixtures/papierlade/`): lezen, id's, twee maten, draai 0, 90, 180 en 270, onbekende velmaat, voorraad. UI: het staal, de kaart en de miniatuur tonen de beeldpunten van de tegel; een andere `draai` wisselt het palet en het papier op de doos zonder focus; vellen, snijplan en stuklijst blijven gelijk; de lade verandert niet. |
 
 ## 27. Modulaire doos (vanaf 0.8.5)
 

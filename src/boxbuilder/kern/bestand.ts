@@ -226,6 +226,8 @@ export const papiersoortSchema = z.object({
   bibliotheek: z.string().optional(),
   // SM21 (H5.1): schuine delen samen plaatsen; ontbreekt = aan
   samenPlaatsen: z.boolean().optional(),
+  // PL10 (H26.9): de vellen komen uit de voorraad van de papierlade
+  uitVoorraad: z.literal(true).optional(),
   vellen: z.array(
     z.object({
       breedte: positief,

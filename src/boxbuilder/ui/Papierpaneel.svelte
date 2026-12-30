@@ -19,8 +19,10 @@
   import Keuzelijst from "../../gedeeld/ui/raam/Keuzelijst.svelte";
   import Looprichtingkeuze from "./Looprichtingkeuze.svelte";
   import Kleurkiezer from "../../gedeeld/ui/raam/Kleurkiezer.svelte";
-  import { bib } from "./bibliotheekopslag.svelte";
-  import { koppelLos, type BibliotheekVerschil } from "../kern/papierbibliotheek";
+  import Bibliotheekregel from "./Bibliotheekregel.svelte";
+  import { bib, vraagTegel } from "./bibliotheekopslag.svelte";
+  import { regelVan } from "../kern/papierlade";
+  import type { BibliotheekVerschil } from "../kern/papierbibliotheek";
   import { paneelNaam, snijvelNaam } from "./uitslagnamen";
 
   // H6: aftekentekening per vel (of per deel zonder velmaat).
@@ -121,25 +123,21 @@
 
   // --- papierbibliotheek (plan 0.8.3, B7) ---
   /** PB25a: het papier staat in de bibliotheek: naam, kleur, soort en het eerste vel zijn alleen te lezen. */
-  const uitBibliotheek = (p: Papiersoort) => !!p.bibliotheek && bib.regels.some((r) => r.id === p.bibliotheek);
+  const uitBibliotheek = (p: Papiersoort) => !!regelVan(bib.regels, p.bibliotheek);
 
-  /** PB25a: "Bewerken in bibliotheek": de bibliotheek opent met het formulier van dit papier. */
-  function bewerkInBibliotheek(p: Papiersoort) {
-    bib.bewerkId = p.bibliotheek ?? null;
-    bib.venster = "beheer";
-  }
-
-  /** PB25b: loskoppelen; Ctrl+Z (App) koppelt weer. */
-  function loskoppelen(p: Papiersoort) {
-    if (!p.bibliotheek) return;
-    staat.losgekoppeld = { papier: p.id, bibliotheek: p.bibliotheek };
-    staat.ontwerp = koppelLos($state.snapshot(staat.ontwerp) as Ontwerp, p.id);
-  }
+  // --- papierlade (H26.9) ---
+  // PL5: de miniaturen
+  $effect(() => {
+    for (const p of palet(o)) vraagTegel(p.bibliotheek);
+  });
+  const mini = (p: Papiersoort) => (p.bibliotheek ? bib.urls[regelVan(bib.regels, p.bibliotheek)?.id ?? p.bibliotheek] : undefined);
 
   /** PB25: "<naam>: gewijzigd in de papierbibliotheek (maat 300 × 400 → 320 × 400)." Eén regel per papier. */
   function veldWaarde(v: BibliotheekVerschil, w: string): string {
     if (v.veld === "soort") return t(w === "linnen" ? "papier.soortLinnen" : "papier.soortPapier");
     if (v.veld === "looprichting") return t(w === "breedte" ? "papier.lr.breedte" : w === "hoogte" ? "papier.lr.hoogte" : "papier.lr.geen");
+    // PL6: een vel dat vervalt of er pas bij komt
+    if (v.veld === "maat" && !w) return t("papier.geenMaat");
     if (v.veld === "maat") return w.split(" × ").map((x) => g(Number(x))).join(" × ");
     return w;
   }
@@ -184,6 +182,7 @@
 <div class="papier">
   <section>
     <h2>{t("papier.soorten")}</h2>
+    {#if bib.ladeFout}<p class="op" role="alert">{t("bib.ladeFout")}</p>{/if}
     {#if bibMeldingen.length}
       <!-- PB25: verschillen met de bibliotheek bij het openen; sluiten met × -->
       <div class="bibmelding" role="status" data-testid="bib-gewijzigd">
@@ -194,11 +193,13 @@
     <div class="soorten">
       {#each palet(o) as p (p.id)}
         {@const vast = uitBibliotheek(p)}
+        {@const regel = regelVan(bib.regels, p.bibliotheek)}
+        {@const lade = regel?.lade}
         <div class="soort" class:vast data-soort={p.id}>
           <div class="kop">
-            {#if p.bibliotheek && bib.urls[p.bibliotheek]}
+            {#if mini(p)}
               <!-- PB16: miniatuur van de scan; de kleur blijft te wijzigen (voor de PDF, B5) -->
-              <img class="mini" src={bib.urls[p.bibliotheek]} alt="" />
+              <img class="mini" src={mini(p)} alt="" />
             {/if}
             <!-- PB25a: bij een bibliotheekpapier alleen te lezen (grijs) -->
             <Kleurkiezer waarde={p.kleur} kies={(k) => (p.kleur = k)} label={t("papier.kleur")} grijs={vast} />
@@ -209,19 +210,7 @@
             <!-- PS1: de vaste rollen van het palet blijven; alleen extra rollen gaan weg -->
             {#if !p.palet}<button class="klein" onclick={() => soortVerwijderen(p)}>{t("papier.verwijderen")}</button>{/if}
           </div>
-          {#if p.bibliotheek}
-            <div class="rij bibrij">
-              {#if vast}
-                <span class="noot">{t("bib.uitBibliotheek")}</span>
-                <button class="klein" data-testid="bewerk-in-bib" onclick={() => bewerkInBibliotheek(p)}>{t("bib.bewerkInBibliotheek")}</button>
-              {/if}
-              <button class="klein" data-testid="loskoppelen" onclick={() => loskoppelen(p)}>{t("bib.loskoppelen")}</button>
-            </div>
-          {/if}
-          {#if p.bibliotheek && bib.geladen && !bib.urls[p.bibliotheek]}
-            <!-- PR7, B4: de scan ontbreekt (ander pc); 3D toont de kleur -->
-            <p class="geen" data-testid="scan-weg">{t("bib.nietGevonden")}</p>
-          {/if}
+          {#if p.bibliotheek}<Bibliotheekregel {p} {regel} {g} />{/if}
           {#if p.soort === "linnen"}
             <!-- K15: linnen op rol (breedte; de app geeft de lengte) of op vel met een eigen maat -->
             <div class="vel" data-testid={`rol-${p.id}`}>
@@ -236,7 +225,8 @@
             <p class="geen">{t("papier.vel")}: {t("papier.geenMaat")}</p>
           {/if}
           {#each p.vellen as v, i (i)}
-            {@const velVast = vast && i === 0}
+            <!-- PL6, PL10: een eigen vel bij een onbekende velmaat en de stukken uit de lade zijn te wijzigen -->
+            {@const velVast = vast && i === 0 && !(lade && (p.uitVoorraad || lade.velOnbekend))}
             <div class="vel">
               <span class="label">{t("papier.vel")}</span>
               <Getalveld id={`${p.id}-v${i}-b`} label="" waarde={v.breedte} uit={velVast} onwijzig={(w) => w !== undefined && (v.breedte = w)} />
@@ -442,14 +432,14 @@
   .bibmelding p {
     margin: 0;
   }
+  .op {
+    margin: 0;
+    color: var(--vermiljoen);
+    font-size: 0.8rem;
+  }
   .soort.vast .naam {
     color: var(--inkt-55);
     background: var(--hover);
-  }
-  .bibrij {
-    gap: 0.4rem;
-    align-items: center;
-    flex-wrap: wrap;
   }
   .mini {
     width: 1.6rem;

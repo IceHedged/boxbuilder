@@ -107,7 +107,7 @@ export function laagNaam(tk: HandleidingTeksten, laag: string): string {
 }
 
 /** De naam van het vlak in de titel van een vel (0.9.5: een ladeplank en een frontplaat heten naar hun plaat). */
-const velNaam = (tk: HandleidingTeksten, d: PapierDeel | undefined): string => {
+export const velNaam = (tk: HandleidingTeksten, d: PapierDeel | undefined): string => {
   const plaat = d && plaatSleutel(d);
   return plaat ? (tk.rompen ? tk.rompen.vlak(d.laag, () => tk.t(plaat)) : tk.t(plaat)) : laagNaam(tk, d?.laag ?? "");
 };

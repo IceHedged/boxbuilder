@@ -8,14 +8,16 @@
   import { categorieen, groepeer, hoogteUitScan, verhoudingWijktAf, vrijeNaam, type CategorieFilter, type Orden, type PapierRegel } from "../kern/papierbibliotheek";
   import { plaats } from "../../gedeeld/ui/plaats";
   import { staat } from "./staat.svelte";
+  import { inTauri } from "../../stab/bibliotheek/tauri-bestanden";
   import { tick } from "svelte";
+  import Papierkaart from "./Papierkaart.svelte";
   import WareGrootte from "./WareGrootte.svelte";
-  import Icoon from "../../gedeeld/ui/raam/Icoon.svelte";
   import Knop from "../../gedeeld/ui/raam/Knop.svelte";
   import LegeToestand from "../../gedeeld/ui/raam/LegeToestand.svelte";
   import Keuzelijst from "../../gedeeld/ui/raam/Keuzelijst.svelte";
   import Voorstelveld from "../../gedeeld/ui/raam/Voorstelveld.svelte";
-  import { bewaarScan, bib, laadBibliotheek, leesScan, standaardNaam, verwijderPapier, wijzigPapier, zetCategorie, type NieuweScan, type PapierVelden } from "./bibliotheekopslag.svelte";
+  import { bewaarScan, bib, koppelLade, laadBibliotheek, openLade, verwijderPapier, wijzigPapier, zetCategorie, type PapierVelden } from "./bibliotheekopslag.svelte";
+  import { leesScan, standaardNaam, type NieuweScan } from "./scanbeeld";
 
   // Bouwplan 0.8.4, HM4: ingebed = de tab Papier van het hoofdmenu (geen venster, geen Sluiten; Esc sluit niets)
   // HM5: de tab leest de keuze voor "Op het palet" (gekozen is bindbaar)
@@ -80,7 +82,9 @@
   /** PC5: "Categorie wijzigen…" voor deze papieren. */
   let catVenster = $state<{ ids: string[]; waarde: string } | null>(null);
   function categorieWijzigen(r: PapierRegel) {
-    const ids = gekozen.includes(r.id) ? [...gekozen] : [r.id];
+    // PL8: een papier uit de lade krijgt zijn groep in de lade
+    const ids = (gekozen.includes(r.id) ? [...gekozen] : [r.id]).filter((id) => !uitLade(id));
+    if (!ids.length) return;
     const eigen = new Set(bib.regels.filter((x) => ids.includes(x.id)).map((x) => x.categorie ?? ""));
     catVenster = { ids, waarde: eigen.size === 1 ? [...eigen][0]! : "" };
   }
@@ -90,6 +94,21 @@
     catVenster = null;
     bezig = true;
     await zetCategorie(ids, waarde);
+    bezig = false;
+  }
+
+  // --- papierlade (H26.9) ---
+  const uitLade = (id: string) => !!bib.regels.find((r) => r.id === id)?.lade;
+  /** KZ2: met een papierlade voeg je papier daar toe; de knop in Bound is dan voor vouwkarton. */
+  const metLade = $derived(bib.regels.some((r) => r.lade));
+
+  /** PL16: één keer papierlade.js aanwijzen; Bound onthoudt haar. */
+  async function koppelen() {
+    const { open } = await import("@tauri-apps/plugin-dialog");
+    const pad = await open({ title: t("bib.koppel"), filters: [{ name: "papierlade", extensions: ["js", "html"] }], ...(bib.ladeMap ? { defaultPath: bib.ladeMap } : {}) });
+    if (typeof pad !== "string") return;
+    bezig = true;
+    melding = (await koppelLade(pad)) ? null : t("bib.koppelFout");
     bezig = false;
   }
 
@@ -139,7 +158,7 @@
 
   /** PC4: de volgende scan krijgt de categorie van de vorige. */
   function vulVoor(s: NieuweScan, categorie?: string) {
-    velden = { naam: standaardNaam(s), breedte: s.voorstel?.breedte ?? 0, hoogte: s.voorstel?.hoogte ?? 0, soort: "papier", ...(categorie ? { categorie } : {}) };
+    velden = { naam: standaardNaam(s), breedte: s.voorstel?.breedte ?? 0, hoogte: s.voorstel?.hoogte ?? 0, soort: metLade ? "vouwkarton" : "papier", ...(categorie ? { categorie } : {}) };
   }
 
   async function bestandenGekozen(lijst: FileList | null) {
@@ -168,6 +187,7 @@
   }
 
   function beginBewerken(r: PapierRegel) {
+    if (r.lade) return; // PL8
     rij = [];
     dubbel = null;
     bewerk = r;
@@ -270,7 +290,7 @@
     }
     // PB10: Del verwijdert (met bevestiging)
     if (!typen && e.key === "Delete" && stand === "beheer" && gekozen.length === 1) {
-      weg = bib.regels.find((r) => r.id === gekozen[0]) ?? null;
+      weg = bib.regels.find((r) => r.id === gekozen[0] && !r.lade) ?? null;
     }
   }
 
@@ -283,18 +303,12 @@
     } else if (e.key === "Delete") {
       e.preventDefault();
       e.stopPropagation();
-      weg = r;
+      if (!r.lade) weg = r; // PL8
     } else if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       if (stand === "kies") onkies?.([r]);
       else gekozen = [r.id];
     }
-  }
-
-  /** PB22: ✎ en 🗑 kiezen niet (de klik gaat niet naar de kaart). */
-  function knop(e: MouseEvent, doe: () => void) {
-    e.stopPropagation();
-    doe();
   }
 
   async function verwijderNu() {
@@ -307,7 +321,8 @@
     bezig = false;
   }
 
-  const maat = (r: { breedte: number; hoogte: number }) => `${g(r.breedte)} × ${g(r.hoogte)} mm`;
+  // PL6: Bound verzint geen velmaat
+  const maat = (r: PapierRegel) => (r.lade?.velOnbekend ? t("bib.velOnbekend") : `${g(r.breedte)} × ${g(r.hoogte)} mm`);
 </script>
 
 <!-- PB21: Esc of een klik buiten sluit het contextmenu -->
@@ -326,12 +341,15 @@
     <div class="kop">
       <h2 id="bib-titel">{t("bib.titel")}</h2>
       <!-- controle 0.8.4: knoppen met een icoon van de app, de naam in de tooltip -->
-      <Knop icoon="scan-toevoegen" tip={t("bib.toevoegen")} grijs={bezig ? t("bib.bezig") : null} onclick={() => invoer.click()} />
+      <Knop icoon="scan-toevoegen" tip={t(metLade ? "bib.toevoegenVouwkarton" : "bib.toevoegen")} grijs={bezig ? t("bib.bezig") : null} onclick={() => invoer.click()} />
       <input bind:this={invoer} type="file" multiple accept="image/jpeg,image/png,image/webp,image/tiff,.jpg,.jpeg,.png,.webp,.tif,.tiff" hidden
         data-testid="bib-invoer" onchange={(e) => bestandenGekozen(e.currentTarget.files)} />
+      <button type="button" data-testid="lade-koppelen" disabled={!inTauri() || bezig} data-tip={inTauri() ? (bib.ladeMap ?? t("bib.koppelUitleg")) : t("box.e.alleenApp")} onclick={() => void koppelen()}>{t("bib.koppel")}</button>
       {#if stand === "beheer" && gekozen.length === 1}
         {@const r = bib.regels.find((x) => x.id === gekozen[0])}
-        {#if r}
+        {#if r?.lade}
+          <Knop icoon="find_in_folder" tip={t("bib.openLade")} onclick={() => void openLade()} />
+        {:else if r}
           <Knop icoon="potlood" tip={t("bib.bewerken")} onclick={() => beginBewerken(r)} />
           <Knop icoon="delete" tip={t("bib.verwijderen")} onclick={() => (weg = r)} />
         {/if}
@@ -363,6 +381,11 @@
       {#if !ingebed}<Knop icoon="sluiten" tip={t("bib.sluiten")} onclick={onsluit} />{/if}
     </div>
 
+    <!-- PL12, PL1 -->
+    {#if bib.ladeFout}<p class="melding" role="alert" data-testid="lade-fout">{t("bib.ladeFout")}</p>{/if}
+    {#if bib.ladeWeg}<p class="melding" role="status" data-testid="lade-weg">{vul(t("bib.ladeWeg"), { map: bib.ladeWeg })}</p>{/if}
+    {#if bib.ladeDicht}<p class="melding" role="alert">{t("bib.openLadeFout")}</p>{/if}
+    {#if bib.ladeOvergeslagen.length}<p class="melding" role="status">{vul(t("bib.ladeOvergeslagen"), { nummers: bib.ladeOvergeslagen.join(", ") })}</p>{/if}
     {#if melding}<p class="melding" role="alert" data-testid="bib-melding">{melding}</p>{/if}
     {#if bezig}<p class="uitleg">{t("bib.bezig")}</p>{/if}
 
@@ -413,7 +436,7 @@
         </label>
         <label>{t("bib.soort")}
           <Keuzelijst label={t("bib.soort")} waarde={velden.soort ?? "papier"} kies={(w) => (velden.soort = w as "papier" | "linnen" | "vouwkarton")}
-            opties={[{ waarde: "papier", tekst: t("papier.soortPapier") }, { waarde: "linnen", tekst: t("papier.soortLinnen") }, { waarde: "vouwkarton", tekst: t("papier.soortVouwkarton") }]} />
+            opties={[...(metLade && !bewerk ? [] : [{ waarde: "papier", tekst: t("papier.soortPapier") }, { waarde: "linnen", tekst: t("papier.soortLinnen") }]), { waarde: "vouwkarton", tekst: t("papier.soortVouwkarton") }]} />
         </label>
         <!-- PC2: vrije tekst met voorstellen uit de bestaande categorieën (een lijst van de app, geen datalist) -->
         <label>{t("bib.categorie")}
@@ -427,7 +450,7 @@
           <!-- PB11 -->
           <div class="vraag" data-testid="bib-dubbel">
             <span>{vul(t("bib.bestaat"), { naam: dubbel.naam })}</span>
-            <button type="button" onclick={() => bewaren("vervangen")}>{t("bib.vervangen")}</button>
+            {#if !dubbel.lade}<button type="button" onclick={() => bewaren("vervangen")}>{t("bib.vervangen")}</button>{/if}
             <button type="button" onclick={() => bewaren("beide")}>{t("bib.beide")}</button>
             <button type="button" onclick={() => (dubbel = null)}>{t("bib.annuleren")}</button>
           </div>
@@ -463,37 +486,8 @@
             {/if}
             <div class="kaarten">
         {#each gr.regels as r (r.id)}
-          <!-- PB19: een kaart is geen knop (er staan knoppen in); focus met Tab, kiezen met klik, Enter of spatie -->
-          <div class="kaart" class:gekozen={gekozen.includes(r.id)} role="option" tabindex="0" aria-selected={gekozen.includes(r.id)} aria-label={`${r.naam} ${maat(r)}`} data-papier={r.id}
-            onclick={(e) => klik(r, e)} ondblclick={() => dubbelklik(r)} onkeydown={(e) => kaartToets(r, e)}
-            oncontextmenu={(e) => {
-              // PB21: het contextmenu bij de muis (in beide standen)
-              e.preventDefault();
-              menu = { regel: r, x: e.clientX, y: e.clientY };
-            }}>
-            <span class="beeld">
-              {#if bib.urls[r.id]}
-                <img src={bib.urls[r.id]} alt="" />
-              {:else}
-                <span class="geen-beeld" style:background={r.kleur} data-tip={t("bib.nietGevonden")}></span>
-              {/if}
-              {#if heeftBeeld(r)}
-                <!-- PW1: vergroten rechtsonder in de miniatuur (controle 0.8.4: icoon vergroten) -->
-                <button type="button" class="ware-knop" data-tip={t("bib.wareGrootte")} aria-label={t("bib.wareGrootte")} data-testid="kaart-ware"
-                  onclick={(e) => knop(e, () => (ware = r))} ondblclick={(e) => e.stopPropagation()}><Icoon naam="vergroten" maat={14} /></button>
-              {/if}
-            </span>
-            <!-- PK7: een stip in de hoofdkleur links van de naam -->
-            <strong><span class="hoofdkleur" style:background={r.hoofdkleur ?? r.kleur} data-hoofdkleur={r.hoofdkleur ?? r.kleur}></span>{r.naam}</strong>
-            <span class="maat">{maat(r)}</span>
-            <span class="acties">
-              <!-- controle 0.8.4: potlood (uit het Studio-icoon) en de prullenbak van de app -->
-              <button type="button" data-tip={t("bib.bewerken")} aria-label={t("bib.bewerken")} data-testid="kaart-bewerken"
-                onclick={(e) => knop(e, () => beginBewerken(r))} ondblclick={(e) => e.stopPropagation()}><Icoon naam="potlood" maat={16} /></button>
-              <button type="button" data-tip={t("bib.verwijderen")} aria-label={t("bib.verwijderen")} data-testid="kaart-verwijderen"
-                onclick={(e) => knop(e, () => (weg = r))} ondblclick={(e) => e.stopPropagation()}><Icoon naam="delete" maat={16} /></button>
-            </span>
-          </div>
+          <Papierkaart regel={r} gekozen={gekozen.includes(r.id)} {maat} onklik={(e) => klik(r, e)} ondubbel={() => dubbelklik(r)} ontoets={(e) => kaartToets(r, e)}
+            onmenu={(e) => (menu = { regel: r, x: e.clientX, y: e.clientY })} onware={() => (ware = r)} onbewerk={() => beginBewerken(r)} onweg={() => (weg = r)} />
         {/each}
             </div>
           </section>
@@ -511,12 +505,17 @@
   <!-- PB21: contextmenu; Esc (zie toets) of een klik buiten sluit het -->
   {@const m = menu}
   <span class="kaartmenu" role="menu" data-testid="kaart-menu" bind:this={menuEl} use:plaats={{ punt: { x: m.x, y: m.y } }}>
-    <button type="button" role="menuitem" onclick={() => { const r = m.regel; menu = null; beginBewerken(r); }}>{t("bib.bewerken")}</button>
-    <button type="button" role="menuitem" onclick={() => { const r = m.regel; menu = null; categorieWijzigen(r); }}>{t("bib.categorieWijzigen")}</button>
+    {#if m.regel.lade}
+      <!-- PL8 -->
+      <button type="button" role="menuitem" onclick={() => { menu = null; void openLade(); }}>{t("bib.openLade")}</button>
+    {:else}
+      <button type="button" role="menuitem" onclick={() => { const r = m.regel; menu = null; beginBewerken(r); }}>{t("bib.bewerken")}</button>
+      <button type="button" role="menuitem" onclick={() => { const r = m.regel; menu = null; categorieWijzigen(r); }}>{t("bib.categorieWijzigen")}</button>
+    {/if}
     {#if heeftBeeld(m.regel)}
       <button type="button" role="menuitem" onclick={() => { const r = m.regel; menu = null; ware = r; }}>{t("bib.wareGrootte")}</button>
     {/if}
-    <button type="button" role="menuitem" onclick={() => { const r = m.regel; menu = null; weg = r; }}>{t("bib.verwijderen")}</button>
+    {#if !m.regel.lade}<button type="button" role="menuitem" onclick={() => { const r = m.regel; menu = null; weg = r; }}>{t("bib.verwijderen")}</button>{/if}
   </span>
 {/if}
 
@@ -631,16 +630,6 @@
     border-top: 1px solid var(--rand);
     padding-top: 0.5rem;
   }
-  .hoofdkleur {
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    margin-right: 0.3rem;
-    vertical-align: middle;
-    border: 1px solid var(--rand);
-    box-sizing: border-box;
-  }
   .groeptitel {
     margin: 0 0 0.4rem;
     font-size: 0.75rem;
@@ -651,75 +640,6 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
     gap: 0.6rem;
-  }
-  .kaart {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.25rem;
-    padding: 0.5rem;
-    /* U1 (TH6): de kaart van een papier is een UI-vlak; de scan erop is inhoud (IN1) */
-    background: var(--papier);
-    font-size: 0.8rem;
-  }
-  .kaart {
-    position: relative;
-    cursor: pointer;
-    border: 1px solid var(--rand);
-    border-radius: 4px;
-  }
-  .kaart:focus-visible {
-    outline: 2px solid var(--inkt);
-    outline-offset: 1px;
-  }
-  /* PB19: bewerken en verwijderen rechtsboven, zichtbaar bij hover en focus */
-  .acties {
-    position: absolute;
-    top: 0.3rem;
-    right: 0.3rem;
-    display: flex;
-    gap: 0.2rem;
-    visibility: hidden;
-  }
-  .kaart:hover .acties,
-  .kaart:focus-within .acties {
-    visibility: visible;
-  }
-  .acties button {
-    display: grid;
-    place-items: center;
-    width: 1.6rem;
-    height: 1.6rem;
-    padding: 0;
-    color: var(--inkt);
-    font-size: 0.85rem;
-    line-height: 1;
-    background: color-mix(in oklab, var(--papier) 92%, transparent);
-    border: 1px solid var(--rand);
-    border-radius: 3px;
-    cursor: pointer;
-  }
-  .beeld {
-    position: relative;
-    display: block;
-  }
-  /* PW1: 20 × 20, half doorzichtig wit */
-  .ware-knop {
-    position: absolute;
-    right: 3px;
-    bottom: 3px;
-    display: grid;
-    place-items: center;
-    width: 20px;
-    height: 20px;
-    padding: 0;
-    color: var(--inkt);
-    font-size: 12px;
-    line-height: 1;
-    background: color-mix(in oklab, var(--papier) 70%, transparent);
-    border: 1px solid var(--rand);
-    border-radius: 3px;
-    cursor: zoom-in;
   }
   .gevolg {
     flex-basis: 100%;
@@ -750,21 +670,5 @@
   .kaartmenu button:hover,
   .kaartmenu button:focus-visible {
     background: var(--hover);
-  }
-  .kaart.gekozen {
-    outline: 2px solid var(--inkt);
-  }
-  .kaart img,
-  .geen-beeld {
-    width: 120px;
-    height: 90px;
-    object-fit: cover;
-    display: block;
-  }
-  /* controle 0.8.4: de maat kleiner dan de naam */
-  .maat {
-    color: var(--inkt-55);
-    font-size: 11px;
-    font-variant-numeric: tabular-nums;
   }
 </style>

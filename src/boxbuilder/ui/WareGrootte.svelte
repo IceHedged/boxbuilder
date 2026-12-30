@@ -6,6 +6,7 @@
   import { getal, vul } from "../../i18n";
   import { taal, t } from "../../i18n/taal.svelte";
   import type { PapierRegel } from "../kern/papierbibliotheek";
+  import { gedraaideMaat, patroonMaat } from "../kern/papierlade";
   import { bib, origineel } from "./bibliotheekopslag.svelte";
 
   let { regel, onsluit }: { regel: PapierRegel; onsluit: () => void } = $props();
@@ -13,7 +14,11 @@
   const g = (w: number) => getal(taal.huidig, w);
   // PW3: eerst het werkbeeld (vergroot) met "Laden…", dan het origineel
   // svelte-ignore state_referenced_locally
-  let src = $state<string | null>(bib.urls[regel.id] ?? null);
+  // PL14: een papier uit de lade heeft geen heel werkbeeld als miniatuur (de tegel is een uitsnede)
+  // svelte-ignore state_referenced_locally
+  const draai = regel.lade?.draai ?? 0;
+  // svelte-ignore state_referenced_locally
+  let src = $state<string | null>(regel.lade ? null : (bib.urls[regel.id] ?? null));
   let eigenUrl: string | null = null;
   let laden = $state(true);
   let weg = $state(false);
@@ -58,7 +63,8 @@
 
   function geladen(e: Event) {
     const img = e.currentTarget as HTMLImageElement;
-    px = { breedte: img.naturalWidth, hoogte: img.naturalHeight };
+    // PL14: de maat in de stand van de lade
+    px = gedraaideMaat({ breedte: img.naturalWidth, hoogte: img.naturalHeight }, draai);
     zetPassend();
   }
 
@@ -144,7 +150,16 @@
   }
 
   const zoomTekst = $derived(`${Math.round(schaal * (typeof window === "undefined" ? 1 : dpr()) * 100)} %`);
-  const dpi = $derived(px && !weg && !laden ? Math.round(px.breedte / (regel.breedte / 25.4)) : null);
+  // PL3: de maat van het beeld; bij de oude bibliotheek is dat de maat van het vel
+  const maat = $derived(patroonMaat(regel));
+  /** PL14: het beeld draait om zijn hoek; daarna schuift het terug in het vak (vóór schaal en plaats). */
+  const stand = $derived.by(() => {
+    if (!px || !draai) return "";
+    const x = draai === 90 || draai === 180 ? px.breedte : 0;
+    const y = draai === 180 || draai === 270 ? px.hoogte : 0;
+    return ` translate(${x}px, ${y}px) rotate(${draai}deg)`;
+  });
+  const dpi = $derived(px && !weg && !laden ? Math.round(px.breedte / (maat.breedte / 25.4)) : null);
   const pixelig = $derived(schaal * (typeof window === "undefined" ? 1 : dpr()) > 1.0001);
 
   function focus(el: HTMLElement) {
@@ -163,16 +178,16 @@
     onwheel={wiel} onpointerdown={omlaag} onpointermove={beweeg} onpointerup={omhoog}>
     {#if src}
       <img {src} alt={regel.naam} draggable="false" onload={geladen} data-testid="ware-beeld" data-bron={laden || weg ? "werkbeeld" : "origineel"}
-        style:transform={`translate(${tx}px, ${ty}px) scale(${schaal})`}
+        style:transform={`translate(${tx}px, ${ty}px) scale(${schaal})${stand}`}
         style:image-rendering={pixelig ? "pixelated" : "auto"} />
     {/if}
     {#if laden}<p class="laden">{t("bib.laden")}</p>{/if}
-    {#if weg}<p class="weg" role="status" data-testid="ware-weg">{t("bib.origineelWeg")}</p>{/if}
+    {#if weg}<p class="weg" role="status" data-testid="ware-weg">{t(regel.lade ? "bib.beeldWeg" : "bib.origineelWeg")}</p>{/if}
   </div>
   <!-- PW7: onderbalk -->
   <div class="balk" data-testid="ware-balk">
     <strong>{regel.naam}</strong>
-    <span>{g(regel.breedte)} × {g(regel.hoogte)} mm</span>
+    <span>{g(maat.breedte)} × {g(maat.hoogte)} mm</span>
     {#if px}<span data-testid="ware-px">{vul(t("bib.scanPx"), { b: String(px.breedte), h: String(px.hoogte) })}</span>{/if}
     {#if dpi}<span data-testid="ware-dpi">{vul(t("bib.dpi"), { dpi: String(dpi) })}</span>{/if}
     <span data-testid="ware-zoom">{zoomTekst}</span>

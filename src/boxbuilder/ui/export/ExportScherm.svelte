@@ -17,6 +17,11 @@
   import AfdrukVenster from "../../../stab/ui/export/AfdrukVenster.svelte";
   import { PAPIER, type Papier } from "../../../stab/export/afdrukken";
   import { inTauri, TauriBestanden } from "../../../stab/bibliotheek/tauri-bestanden";
+  import { laadLetters, type Letters } from "../../../gedeeld/pdf/letters";
+  import { koboBron, koboHandleiding, type KoboBron, type KoboStand } from "../../teken/kobopagina";
+  import { maakKobo, metLetters } from "./kobo";
+  import Exportvoorbeeld from "./Exportvoorbeeld.svelte";
+  import { lees, SLEUTEL, type Keuzes, type Regel } from "./keuzes";
   import Grijsbordpaneel from "../Grijsbordpaneel.svelte";
   import Materiaalprofielen from "../studio/Materiaalprofielen.svelte";
   import { staat } from "../staat.svelte";
@@ -47,30 +52,7 @@
   } = $props();
 
   // ---------------------------------------------------------------- de keuzes (EX2), onthouden
-  type Regel = "handleiding" | "grijsbord" | "papier" | "print" | "uitslagen";
-  interface Keuzes {
-    aan: Record<Regel, boolean>;
-    handleiding: { voorblad: boolean; snijoverzicht: boolean; uitleg: boolean };
-    /** papiersoorten (id) die uit staan */
-    papierUit: string[];
-    print: { grijsbord: boolean; papier: boolean };
-  }
-  const SLEUTEL = "bound.boxbuilder.export";
   const PRINTPAPIER = "bound.boxbuilder.printpapier";
-  const STANDAARD: Keuzes = {
-    aan: { handleiding: true, grijsbord: true, papier: true, print: false, uitslagen: false },
-    handleiding: { voorblad: true, snijoverzicht: true, uitleg: true },
-    papierUit: [],
-    print: { grijsbord: true, papier: true },
-  };
-  function lees(): Keuzes {
-    try {
-      const x = JSON.parse(globalThis.localStorage?.getItem(SLEUTEL) ?? "null") as Partial<Keuzes> | null;
-      return x ? { ...STANDAARD, ...x, aan: { ...STANDAARD.aan, ...x.aan }, handleiding: { ...STANDAARD.handleiding, ...x.handleiding }, print: { ...STANDAARD.print, ...x.print } } : structuredClone(STANDAARD);
-    } catch {
-      return structuredClone(STANDAARD);
-    }
-  }
   let keuzes = $state<Keuzes>(lees());
   $effect(() => {
     globalThis.localStorage?.setItem(SLEUTEL, JSON.stringify(keuzes));
@@ -112,9 +94,9 @@
   const pdfAan = $derived(keuzes.aan.handleiding || keuzes.aan.grijsbord || keuzes.aan.papier || keuzes.aan.print);
 
   // ---------------------------------------------------------------- EX4: het voorbeeld
-  type Voorbeeld = { titel: string; deel: Exportdeel | "uitslagen"; formaat?: "staand" | "liggend"; maak: () => string };
+  type Voorbeeld = { titel: string; deel: Exportdeel | "uitslagen" | "kobo"; formaat?: "staand" | "liggend"; maak: () => string };
   let fout = $state<string | null>(null);
-  const lijst = $derived.by((): { paginas: Voorbeeld[]; pastNiet: string[] } => {
+  const zonderKobo = $derived.by((): { paginas: Voorbeeld[]; pastNiet: string[] } => {
     if (!actief) return { paginas: [], pastNiet: [] };
     try {
       const h: { paginas: LuiePagina[]; pastNiet: string[] } = pdfAan ? handleidingLui(o, resultaat, exportTaal, keuze) : { paginas: [], pastNiet: [] };
@@ -126,9 +108,36 @@
       return { paginas: [], pastNiet: [] };
     }
   });
+  // H25.14: de Kobo. Het beeldmodel en de lijst (voor het aantal pagina's) komen net na het openen, zodat het scherm er direct is
+  const standen = $derived((["staand", "liggend"] as const).filter((s) => keuzes.kobo[s]));
+  const koboAan = $derived(keuzes.aan.kobo && standen.length > 0);
+  let koboModel = $state.raw<KoboBron | null>(null);
+  let koboLetters = $state.raw<Letters | null>(null);
+  $effect(() => {
+    if (!actief) return;
+    const [ontwerp, r, tl] = [o, resultaat, exportTaal];
+    const wacht = setTimeout(() => {
+      try {
+        koboModel = koboBron(ontwerp, r, tl);
+      } catch {
+        koboModel = null; // de fout staat al bij het voorbeeld; bij het exporteren komt er een melding
+      }
+    }, 50);
+    return () => clearTimeout(wacht);
+  });
+  $effect(() => {
+    if (keuzes.aan.kobo && !koboLetters) void laadLetters().then((l) => (koboLetters = l), () => {});
+  });
+  const koboPaginas = $derived.by((): Voorbeeld[] => {
+    const [m, l] = [koboModel, koboLetters];
+    if (!m || !l || !koboAan) return [];
+    // 11.4: een liggende pagina staat in het voorbeeld rechtop
+    return standen.flatMap((stand: KoboStand) => koboHandleiding(m, stand).paginas.map((p) => ({ titel: `${t("box.e.kobo")} · ${p.titel}`, deel: "kobo" as const, formaat: stand, maak: () => metLetters(p.maak(), l) })));
+  });
+  const lijst = $derived({ paginas: [...zonderKobo.paginas, ...koboPaginas], pastNiet: zonderKobo.pastNiet });
   /** de aantallen in de lijst: alles aan, zonder te tekenen (de pagina's zijn lui) */
   const aantallen = $derived.by((): Record<Regel, number> => {
-    const tel: Record<Regel, number> = { handleiding: 0, grijsbord: 0, papier: 0, print: 0, uitslagen: uitslagen.length };
+    const tel: Record<Regel, number> = { handleiding: 0, kobo: 0, grijsbord: 0, papier: 0, print: 0, uitslagen: uitslagen.length };
     if (!actief) return tel;
     try {
       for (const p of handleidingLui(o, resultaat, exportTaal, { aftekening: true, print: true }).paginas) tel[p.deel]++;
@@ -137,7 +146,10 @@
     }
     return tel;
   });
+  /** het aantal pagina's per stand; staan ze allebei aan, dan samen */
+  const koboAantal = $derived(koboModel ? (standen.length ? standen : (["staand"] as const)).reduce((n, s) => n + koboHandleiding(koboModel!, s).paginas.length, 0) : 0);
   const telTekst: Record<Regel, (n: number) => string> = {
+    kobo: () => vul(t("box.e.paginas"), { n: String(koboAantal) }),
     handleiding: (n) => vul(t("box.e.paginas"), { n: String(n) }),
     grijsbord: (n) => vul(t("box.e.vellen"), { n: String(n) }),
     papier: (n) => vul(t("box.e.vellen"), { n: String(n) }),
@@ -181,7 +193,7 @@
   $effect(() => {
     if (pagina > Math.max(0, aantal - 1)) pagina = Math.max(0, aantal - 1);
   });
-  const DEEL_VAN: Record<Regel, (Exportdeel | "uitslagen")[]> = { handleiding: ["handleiding"], grijsbord: ["grijsbord"], papier: ["papier"], print: ["print"], uitslagen: ["uitslagen"] };
+  const DEEL_VAN: Record<Regel, (Exportdeel | "uitslagen" | "kobo")[]> = { handleiding: ["handleiding"], kobo: ["kobo"], grijsbord: ["grijsbord"], papier: ["papier"], print: ["print"], uitslagen: ["uitslagen"] };
   /** EX4: een klik op een regel springt naar de eerste pagina daarvan */
   function kies(r: Regel) {
     gekozen = r;
@@ -266,6 +278,19 @@
         bezig = t("box.e.uitslagen");
         for (const u of uitslagen) bestanden.push({ naam: `${naam} – ${veilig(u.titel)}.svg`, data: u.maak(), mime: "image/svg+xml" });
       }
+      // H25.14, 11.4: lukt een pagina voor de Kobo niet, dan een melding en geen half bestand; de andere bestanden komen er wel
+      let koboFout: string | null = null;
+      if (koboAan) {
+        try {
+          const zet = (n: number, totaal: number) => (bezig = vul(t("box.e.koboBezig"), { n: String(n), totaal: String(totaal) }));
+          bezig = t("box.e.kobo");
+          for (const k of await maakKobo(ontwerp, berekenTemplate(ontwerp), exportTaal, [...standen], zet))
+            bestanden.push({ naam: `${naam} – ${t(k.stand === "staand" ? "kobo.bestandStaand" : "kobo.bestandLiggend")}.cbz`, data: k.data, mime: "application/vnd.comicbook+zip" });
+        } catch (e) {
+          koboFout = vul(t("box.e.koboFout"), { fout: String(e instanceof Error ? e.message : e) });
+          if (bestanden.length === 0) throw new Error(koboFout);
+        }
+      }
       if (bestanden.length === 0) {
         melding = { soort: "waarschuwing", tekst: t("box.e.niets") };
         return;
@@ -282,7 +307,9 @@
         for (const b of bestanden) download(b.naam, b.data as BlobPart, b.mime);
       }
       laatste = new Date().toLocaleTimeString(taal.huidig === "nl" ? "nl-NL" : "en-GB", { hour: "2-digit", minute: "2-digit" });
-      melding = pastNiet.length
+      melding = koboFout
+        ? { soort: "fout", tekst: koboFout }
+        : pastNiet.length
         ? { soort: "waarschuwing", tekst: t("handleiding.pastNiet", { soorten: pastNiet.join(", ") }) }
         : { soort: "info", tekst: vul(t("box.e.klaar"), { n: String(bestanden.length) }) };
     } catch (e) {
@@ -295,7 +322,7 @@
 
   let afdruk = $state.raw<{ svg: string; formaat: "staand" | "liggend" }[] | null>(null);
   function afdrukken() {
-    afdruk = lijst.paginas.filter((p) => p.deel !== "uitslagen").map((p) => ({ svg: p.maak(), formaat: p.formaat ?? "liggend" }));
+    afdruk = lijst.paginas.filter((p) => p.deel !== "uitslagen" && p.deel !== "kobo").map((p) => ({ svg: p.maak(), formaat: p.formaat ?? "liggend" }));
   }
 
   // ---------------------------------------------------------------- meldingen (EX5)
@@ -324,7 +351,7 @@
     staat.ontwerp = { ...staat.ontwerp, grijsbord: { ...(staat.ontwerp.grijsbord ?? {}), formaat: f } };
   }
   const formaat = $derived(o.grijsbord?.formaat ?? "standaard");
-  const niets = $derived(pdfAan || keuzes.aan.uitslagen ? null : t("box.e.niets"));
+  const niets = $derived(pdfAan || keuzes.aan.uitslagen || koboAan ? null : t("box.e.niets"));
   const exportGrijs = $derived(bezig ? vul(t("box.e.bezig"), { wat: bezig }) : niets);
 
   const splitRegels = $derived<MenuRegel[]>([
@@ -405,12 +432,13 @@
 
   const RIJEN: { id: Regel; icoon: string; naam: Sleutel }[] = [
     { id: "handleiding", icoon: "diagram", naam: "box.e.handleiding" },
+    { id: "kobo", icoon: "library", naam: "box.e.kobo" },
     { id: "grijsbord", icoon: "grijsbord", naam: "box.e.grijsbord" },
     { id: "papier", icoon: "papier", naam: "box.e.papier" },
     { id: "print", icoon: "ware-grootte", naam: "box.e.print" },
     { id: "uitslagen", icoon: "uitslag", naam: "box.e.uitslagen" },
   ];
-  const delen = $derived(RIJEN.filter((r) => r.id !== "uitslagen" && keuzes.aan[r.id]).length);
+  const delen = $derived(RIJEN.filter((r) => r.id !== "uitslagen" && r.id !== "kobo" && keuzes.aan[r.id]).length);
   const wissel = <T,>(l: T[], v: T) => (l.includes(v) ? l.filter((x) => x !== v) : [...l, v]);
 </script>
 
@@ -478,6 +506,11 @@
                 <button type="button" aria-pressed={keuzes.handleiding[k]} onclick={() => (keuzes.handleiding[k] = !keuzes.handleiding[k])}>{t(`box.e.${k}`)}</button>
               {/each}
             </div>
+          {:else if r.id === "kobo"}
+            <div class="onder chips">
+              <button type="button" aria-pressed={keuzes.kobo.staand} onclick={() => (keuzes.kobo.staand = !keuzes.kobo.staand)}>{t("box.e.koboStaand")}</button>
+              <button type="button" aria-pressed={keuzes.kobo.liggend} onclick={() => (keuzes.kobo.liggend = !keuzes.kobo.liggend)}>{t("box.e.koboLiggend")}</button>
+            </div>
           {:else if r.id === "grijsbord"}
             <div class="onder chips">
               <button type="button" aria-pressed={formaat === "standaard"} onclick={() => zetFormaat("standaard")}>{t("box.e.formaatStandaard")}</button>
@@ -500,18 +533,7 @@
     </div>
 
     <!-- EX4: het voorbeeld -->
-    <div class="voorbeeld" data-voorbeeld>
-      {#if huidig && beeld}
-        <div class="pagina"><img src={beeld} alt={huidig.titel} class:staand={huidig.formaat === "staand"} /></div>
-      {:else}
-        <div class="pagina leeg"><p class="zacht">{fout ?? (keuzes.aan[gekozen] ? t("box.e.niets") : t("box.e.staatUit"))}</p></div>
-      {/if}
-      <div class="bladeren">
-        <Knop icoon="vorige" tip={t("box.e.vorige")} maat={26} grijs={pagina > 0 ? null : t("box.e.eerstePagina")} onclick={() => blader(-1)} />
-        <span class="tekst" data-paginanummer>{#if aantal}<b>{Math.min(pagina, aantal - 1) + 1}</b> / {aantal} · {huidig?.titel ?? ""}{:else}–{/if}</span>
-        <Knop icoon="volgende" tip={t("box.e.volgende")} maat={26} grijs={pagina < aantal - 1 ? null : t("box.e.laatstePagina")} onclick={() => blader(1)} />
-      </div>
-    </div>
+    <Exportvoorbeeld {beeld} titel={huidig?.titel ?? ""} staand={huidig?.formaat === "staand"} leeg={fout ?? (keuzes.aan[gekozen] ? t("box.e.niets") : t("box.e.staatUit"))} {pagina} {aantal} {blader} />
     {#if melding}
       <div class="toast"><Toast soort={melding.soort} tekst={melding.tekst} sluit={() => (melding = null)} /></div>
     {/if}
@@ -738,51 +760,6 @@
   .wissel[aria-checked="true"]::after {
     left: 15px;
     background: var(--papier);
-  }
-  .voorbeeld {
-    min-height: 0;
-    display: grid;
-    grid-template-rows: 1fr auto;
-    background: var(--werkvlak);
-  }
-  .pagina {
-    position: relative;
-    min-height: 0;
-    overflow: hidden;
-  }
-  .pagina.leeg {
-    display: grid;
-    place-items: center;
-  }
-  /* de pagina past in het vak (EX4): midden, zo groot als kan */
-  .pagina img {
-    position: absolute;
-    inset: 0;
-    margin: auto;
-    max-width: calc(100% - 32px);
-    max-height: calc(100% - 32px);
-    /* IN2: een pagina van de handleiding is een vel: altijd licht */
-    background: var(--vel);
-    box-shadow: 0 2px 10px var(--schaduw-18);
-    display: block;
-  }
-  .bladeren {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 6px;
-    border-top: 1px solid var(--rand);
-    background: var(--balk);
-  }
-  .bladeren .tekst {
-    min-width: 280px;
-    max-width: 60vw;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    text-align: center;
-    font-variant-numeric: tabular-nums;
   }
   .toast {
     position: absolute;

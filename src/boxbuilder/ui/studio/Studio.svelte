@@ -69,7 +69,7 @@
   import { deelMetRomp } from "../../teken/rompnamen";
   import { kartonNaam, segmentNaamIn, torenKeuzeTekst, vlakNaam, vlakNaamKaal, weigerTekst } from "../namen";
   import Papierbibliotheek from "../Papierbibliotheek.svelte";
-  import { bib, laadBibliotheek } from "../bibliotheekopslag.svelte";
+  import { bib, laadBibliotheek, patroonVan } from "../bibliotheekopslag.svelte";
   import { metBibliotheek, voegBibliotheekPapierToe, type PapierRegel } from "../../kern/papierbibliotheek";
   import { untrack } from "svelte";
   import { normaliseerDraai, vlakMidden } from "../../kern/bekleding/papieruv";
@@ -275,10 +275,10 @@
       const soort = staat.ontwerp.papiersoorten?.find((p) => p.id === papierVan[id]);
       const kleur = staat.oplichten === id ? OPLICHTEN : soort?.kleur;
       if (!kleur) continue;
-      // H26, PR1–PR4, PO1: een bibliotheekpapier: de scan in ware maat, rond het midden van het bekledingsvlak
-      const regel = staat.oplichten !== id && soort?.bibliotheek ? bib.regels.find((r) => r.id === soort.bibliotheek) : undefined;
+      // H26, PR1–PR4, PO1: een bibliotheekpapier: de scan in ware maat, rond het midden van het bekledingsvlak (PL3, PL14)
+      const patroon = staat.oplichten !== id ? patroonVan(soort?.bibliotheek) : undefined;
       let waarde: Zijdekleuren[string][number] = kleur;
-      if (regel) {
+      if (patroon) {
         const zijvlakken = [...ix].flatMap(([blok, set]) => {
           const b = perId.get(blok);
           if (!b) return [];
@@ -286,7 +286,7 @@
           delete plat.vorm;
           return vlakkenVan(plat).filter((f) => set.has(f.index));
         });
-        waarde = { kleur, papier: { bibliotheek: regel.id, breedte: regel.breedte, hoogte: regel.hoogte, draai: draaiVan(staat.ontwerp, id), midden: vlakMidden(zijvlakken) } };
+        waarde = { kleur, papier: { ...patroon, draai: draaiVan(staat.ontwerp, id), midden: vlakMidden(zijvlakken) } };
       }
       for (const [blok, set] of ix) {
         uit[blok] ??= {};

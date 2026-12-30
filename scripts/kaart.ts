@@ -54,7 +54,7 @@ export function kaart(): string {
     const blok = new RegExp(`id: "${m}",[\\s\\S]*?\\n\\};`).exec(soorten)?.[0] ?? "";
     const contract = [.../tests: \[([^\]]*)\]/.exec(blok)?.[1]?.matchAll(/"([^"]+)"/g) ?? []].map((y) => y[1]!);
     const voorbeelden = [...new Set([...(/voorbeelden: \[(.*)\],/.exec(blok)?.[1] ?? "").matchAll(/voorbeeld\("([^"]+)"/g)].map((y) => y[1]!))];
-    const naam = tests.filter((p) => x.woorden.some((w) => p.includes(w)) && !contract.includes(`tests/${p}`) && !/vormen\//.test(p)).map((p) => `tests/${p}`);
+    const naam = tests.filter((p) => x.woorden.some((w) => p.includes(w)) && !contract.includes(`tests/${p}`) && !/vormen\/|papierlade/.test(p)).map((p) => `tests/${p}`);
     uit.push(`### ${m}`, "", `- Bron: ${code(x.bron.map((b) => (b.startsWith("../") ? `src/boxbuilder/kern/modulair/${b.slice(3)}` : `${MODULES}/${b}`)))}`, `- Tests van het contract: ${code(contract)}`, `- Andere tests met deze naam: ${code(naam)}`, `- Regelboek: ${hoofdstukken(x.regels)}`, `- Voorbeelden: ${code(voorbeelden)}`, "");
   }
   return uit.join("\n");
