@@ -32,6 +32,27 @@ Versie 0.9.7 is de eerste release na 0.9.1. De versies 0.9.2 tot en met 0.9.6 zi
 
 Hieronder staat per versie wat er is veranderd, met de besluitnummers en de tests.
 
+## 0.9.11 – 30 december 2026 – export voor de Cricut
+
+Plan: `docs/Bound – plan 0.9.11 Cricut-export.md`. Regels: 25.15 (CR, CI, CM en de besluiten CB1–CB9) van het regelboek. De maten, de uitslagen, de stuklijst, de indelingen en de handleiding zijn gelijk aan die van 0.9.10. Met Cricut uit geeft de export dezelfde bestanden als in 0.9.10.
+
+**Nieuw: snijbestanden voor de Cricut**
+
+- Export heeft een regel Cricut (standaard uit). Aan: in de map `Cricut` komt per mat één SVG-bestand voor Design Space, en één PDF met legkaarten.
+- Een snijbestand heeft drie groepen: snijden, rillen en schrijven. De maat in Design Space is de maat op de legkaart.
+- Bound deelt papier, linnen, vouwkarton en grijsbord in op de mat van 30,5 × 30,5 cm en die van 30,5 × 61 cm. Per materiaal kies je de mat, de rand, de afstand tussen de delen en de naam van het materiaal in Design Space.
+- Vier schakelaars: de overmaten meesnijden, de bogen meesnijden, grijsbord meenemen en de code op het karton met de pen.
+- De legkaart toont per mat het vel, het stuk dat je eerst afsnijdt, de looprichting, de delen met hun code en wat handwerk blijft. Een deel dat op geen mat past, staat er met de reden.
+- Met "Reken met wat er ligt" rekent de export met de stukken uit de papierlade. Bound schrijft niets in de lade.
+- De statusbalk van Export telt de matten en de delen die niet passen.
+
+**Gewijzigd**
+
+- Een eigen map kiezen voor de export geeft Bound nu ook recht op de submappen (nodig voor de map `Cricut`).
+- Faalt de Kobo en staat Cricut aan, dan komen de bestanden van de Cricut er wel.
+
+**In het kort voor de code:** nieuw zijn `kern/cricut/` (verzamelen, bewerken, groeperen, toetsen, matstuk, plaatsen, snijlijnen, letters, schrijven, controle), `teken/cricutlegkaart.ts`, `ui/export/cricut.ts` en `CricutKeuzes.svelte`, en de tests in `tests/modules/cricut/` en `tests/ui/cricut.spec.ts`. Twee zware tests staan in `test:zwaar:boxbuilder`. Geen referentie en geen bestaande snapshot is gewijzigd. Geen nieuwe bibliotheek. Open punten: `docs/open.md`.
+
 ## 0.9.10 – 30 december 2026 – de papierlade en de Kobo
 
 Plan: `docs/Bound – plan 0.9.10 papierlade en Kobo.md`. Regels: 26.9 (PL) en 25.14 (KO) van het regelboek. De maten, de uitslagen, de stuklijst en de handleiding op A4 zijn gelijk aan die van 0.9.9.

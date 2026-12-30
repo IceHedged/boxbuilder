@@ -141,3 +141,19 @@ Eén regel per open punt uit de tabellen "Open" van 0.9.7 en 0.9.8 (stap D6). De
 | 19 vaste beelden in licht (`THEMA_LICHT=1`) zijn verouderd: 12 van Export (de regel Kobo) en 7 van de papierbibliotheek (de knop "Papierlade koppelen…"). Bijwerken na akkoord van de gebruiker. | tests |
 | Twee beelden in licht (`box-hoofdmenu-hernoemen`, `box-hoofdmenu-uit-de-lijst`) staan niet stil genoeg voor de vergelijking: de kaart erachter beweegt. | tests |
 | Steekbindingen voor de Kobo (hoofdstuk 9 van het plan 0.9.10). | StabApp |
+
+## Uit 0.9.11
+
+| Punt | Onderdeel |
+| --- | --- |
+| De proeven van hoofdstuk 8 van het plan 0.9.11 (Design Space en de Cricut) en het exporteren naar een zelf gekozen map zijn niet in de cloud te meten. Na de proeven: `rand` in het materiaalprofiel, een keuze "spiegelen" voor de ril, en de schakelaars houden of een vaste stand kiezen. | Cricut |
+| CR7a: heel kleine kartondelen (10 × 10 mm) en een smal raam krijgen geen code; de letters passen niet. De legkaart noemt ze. | Cricut |
+| CR12: met "code met de pen" aan worden twee gelijke matten grijsbord niet samengevoegd (de code verschilt). | Cricut |
+| CM5: "kleinste stuk eerst" geeft niet altijd het kleinste verbruikte oppervlak. | Cricut |
+| De grijsbordvoorraad kent geen dikte; zij telt voor elke dikte opnieuw. | Cricut |
+| De reden "geen vel is lang genoeg voor de grote mat" staat er ook als het vel voor de kleine mat te klein is. | Cricut |
+| Rand en afstand hebben geen bovengrens in het scherm. | Cricut |
+| Een papiersoort zonder velmaat telt niet mee in "passen niet" van de statusbalk; het paneel en de legkaart melden haar wel. Een afgekeurde mat staat ook niet in de statusbalk. | Cricut |
+| Een heel lange ontwerpnaam geeft lange bestandsnamen (padlengte op Windows). | Cricut |
+| Buiten de ronde (hoofdstuk 10 van het plan): een deel in twee stukken met een naad, contouren ketenen, de krommen van een ingelezen SVG, afboeken in de papierlade, codes op papier in het snijbestand. | Cricut |
+| De vaste beelden van Export in licht (`THEMA_LICHT=1`) zijn verouderd door de regel Cricut. Bijwerken na akkoord van de gebruiker. | tests |
