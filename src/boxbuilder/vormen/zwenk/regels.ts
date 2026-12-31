@@ -19,8 +19,9 @@ import { BASIS } from "../../kern/modulair/basis";
 import { STANDAARD_MODULAIR, ZWENK, type Zwenk } from "../../kern/modulair/boom";
 import type { RompDeel } from "../../kern/modulair/module/gedeeld";
 import { ladeFase, onderDek, plaatsRomp, rompBakkenVan, voegBand, type GeplaatsteRomp, type LadetorenRomp } from "../../kern/modulair/romp-plaats";
-import { alleRompen, rompenZonderPlaats, rompSoorten, ZWENK_LINKS, ZWENK_RECHTS, type RompSoort } from "../../kern/modulair/rompen";
+import { alleRompen, naadWandenVan, rompenZonderPlaats, rompSoorten, ZWENK_LINKS, ZWENK_RECHTS, type RompSoort } from "../../kern/modulair/rompen";
 import { armCode, ARM_VLAK, armstelMaten, r6, SPLITPEN_CODE, ZWENK_LETTER, ZWENK_LETTER_RECHTS, ZWENKBAK, zwenkKleinsteLengte, zwenkMaten, type ZwenkMaten } from "./armstel";
+import { losseRompBakken } from "./beeld";
 import { opbouwMeldingen } from "./controles";
 import { zwenkFouten, zwenkLosseBakken } from "./fouten";
 import { bouwKetting, type ZwenkArm } from "./koppeling/ketting";
@@ -97,7 +98,7 @@ export interface ZwenkPlan {
   /** RP5 (V520): de soorten: de doos, en de bakken (gelijke bakken samen, × 2). */
   soorten: RompSoort[];
   /** 27.35, KL1, KL2 (0.9.12): de rompen zonder armen (vast of los op de rand); ontbreekt: geen. */
-  anderen?: (LadetorenRomp & { koppeling: "vast" | "los"; ouder: string; beweegt: boolean })[];
+  anderen?: (LadetorenRomp & { koppeling: "vast" | "los"; ouder: string; beweegt: boolean; naadLades?: string[] })[];
   /** 27.35, BO1 (0.9.12): de werkwijze boren; ontbreekt: aftekenen en prikken. */
   gaten?: "boren";
 }
@@ -217,7 +218,12 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
       const info: LadetorenRomp = { romp: x.romp, voor: x.voor, scharnier: x.romp, matrix, soort };
       const g = plaatsRomp(berekenRomp(x.ontwerp, x.romp), info, { punt: [0, 0, 0], as: [0, 0, 1], hoek: 0, ...(draagt !== undefined ? { ouder: draagt } : {}), volgorde: 1, fase: inhoudFase }, letter, draagt !== undefined ? opties : { ...opties, vast: true });
       geplaatst.push(g);
-      vast.push({ ...info, koppeling: kp.soort === "los" ? "los" : "vast", ouder: ouder.naam, beweegt: draagt !== undefined });
+      // ZN4 (een lade aan de naad); 27.35, KL1: een lade door een wand waar een zwenkbak vlak voor staat, kan alleen open
+      // als die bak uit is: zij doet in KB5 met de bakken dicht niet mee (zoals de lade aan de naad van een zwenkbak)
+      const naad = naadWandenVan(o, x.romp);
+      const zwenkBuur = (naar: number) => [...afgeleid.values()].some((b) => b.ouder === maat.ouder && b.koppeling === "zwenk" && Math.sign(b.x - maat.x) === naar);
+      const naadLades = g.lades.filter((l) => Math.abs(l.richting[0]) > 0.5 && naad.includes(l.richting[0] < 0 ? "links" : "rechts") && zwenkBuur(Math.sign(l.richting[0])) && !l.id.startsWith(`${x.voor}schuif.`)).map((l) => l.id);
+      vast.push({ ...info, koppeling: kp.soort === "los" ? "los" : "vast", ouder: ouder.naam, beweegt: draagt !== undefined, ...(naadLades.length ? { naadLades } : {}) });
       continue;
     }
     const kant = maat.kant < 0 ? ("links" as const) : ("rechts" as const);
@@ -256,7 +262,8 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
   for (const g of geplaatst) meld(g.r.meldingen, g.info.romp);
 
   // MU9 (stap D, V577): de losse bakken van de doos en van de zwenkbakken, voor "Uit elkaar"
-  const rompBakken = [...rompBakkenVan(doosR, schuif([0, 0, 0]), "", ""), ...geplaatst.flatMap((g) => g.bakken)];
+  // 27.35, KL2 (0.9.12): ook elke losse romp op de rand: zij komt onder "Uit elkaar" los van haar ouder
+  const rompBakken = [...rompBakkenVan(doosR, schuif([0, 0, 0]), "", ""), ...geplaatst.flatMap((g) => g.bakken), ...losseRompBakken(plan, geplaatst.flatMap((g) => g.blokken))];
 
   // ---- ZN2: de armen in de stuklijst: 3 platen per arm; ZN3: de splitpennen onder Hulpmiddelen
   // 27.35, AK7 (0.9.12): armstellen met een andere lengte, breedte of een ander aantal lagen: een eigen regel (ZA, ZA2, …)
