@@ -480,7 +480,8 @@ export function handleidingDelen(ontwerp: Ontwerp, parametrisch: TemplateResulta
   }
 
   // HL10: aftekentekeningen grijsbord → papier → linnen → print 1:1
-  const grijs = grijsbordPaginas(stuklijst, tk, keuze, t, formaten, instelling);
+  // 27.35, BO8, BO11: de boorgaten van de vorm (alleen bij de werkwijze boren; anders undefined: BO12)
+  const grijs = grijsbordPaginas(stuklijst, tk, keuze, t, formaten, instelling, vormVan(parametrisch).boorgaten?.(parametrisch));
   bij("grijsbord", grijs.inhoud);
   const gesorteerd = [...papier.filter((x) => x.papier.soort !== "linnen"), ...papier.filter((x) => x.papier.soort === "linnen")];
   const papierDeel = papierPaginas(gesorteerd, tk, keuze, herzien(ontwerp), herzien(ontwerp));

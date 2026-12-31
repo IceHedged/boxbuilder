@@ -7,7 +7,7 @@ import { voorbeeldRomp } from "../../../src/boxbuilder/kern/modulair/voorbeeld-r
 import type { Ontwerp } from "../../../src/boxbuilder/kern/ontwerp";
 import { effectieveStuklijst } from "../../../src/boxbuilder/kern/stuklijst";
 import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
-import { grijsbordPaginas, tekstenVan } from "../../../src/boxbuilder/pdf/handleiding";
+import { grijsbordPaginas, handleidingDelen, tekstenVan } from "../../../src/boxbuilder/pdf/handleiding";
 import { BOORKRUIS, boorkruisSvg, kruisjesOpVel } from "../../../src/boxbuilder/teken/boorkruis";
 import { boorgaten, boorgatTelling } from "../../../src/boxbuilder/vormen/zwenk/boorgaten";
 import { doos6 } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
@@ -179,5 +179,16 @@ describe("BO12: zonder het veld gaten geen kruisjes", () => {
     const { vellen } = grijsbord(doos6());
     expect(vellen.flatMap((a) => kruisjesOpVel(a, {}))).toEqual([]);
     expect(vellen.flatMap((a) => kruisjesOpVel(a, { ZA: [{ x: 500, y: 7.5, d: 3 }] }))).toEqual([]);
+  });
+});
+
+describe("BO8, BO11: de export geeft de boorgaten van de vorm door", () => {
+  it("doos 6: de pagina's van het grijsbord in de export hebben samen 48 kruisjes; de zwenkdoos van nu geen", () => {
+    const kruisjes = (o: Ontwerp) =>
+      handleidingDelen(o, berekenTemplate(o), "nl", { aftekening: true, print: false, handleiding: false })
+        .paginas.filter((p) => p.deel === "grijsbord")
+        .reduce((n, p) => n + tel(p.maak(), 'data-boorgat="kruis"'), 0);
+    expect(kruisjes(doos6())).toBe(48);
+    expect(kruisjes(voorbeeldRomp("zwenk"))).toBe(0);
   });
 });
