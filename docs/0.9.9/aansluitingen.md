@@ -21,7 +21,7 @@ De regels van de zwenkdoos, de ladetoren en de toren zijn geteld op `bea8ebdd` m
 
 | # | Plaatsen | Wat de vertakking doet | Functies |
 | --- | --- | --- | --- |
-| H1 `rompen` | `rompen.ts`, `romp-los.ts`, `romp-bediening.ts` | de namen van de rompen; de eigen maat van een zwenkbak of torenbak; de matrix van een romp | `rompNamen`, `eigenMaat`, `rompPlaatsen` (licht) |
+| H1 `rompen` | `rompen.ts`, `romp-los.ts`, `romp-bediening.ts`, `sier.ts` | de namen van de rompen; de eigen maat van een zwenkbak of torenbak; de matrix van een romp; vanaf 0.9.12 (27.35, eisen en aanbod) per romp: de dichte wanden, de wanden aan een naad, waar geen etiketvak kan, of er iets op de rand staat, en de soort | `rompNamen`, `eigenMaat`, `rompPlaatsen`, `dichteWanden`, `naadWanden`, `etiketBedekt`, `ietsOpRand`, `soortSleutel` (licht) |
 | H2 `bouw` | `bouw.ts`, `plaats.ts`, `toren.ts` (`basisWissel`) | de vorm bouwen; het bouwplan; hoe hoog iets mag stijgen; wisselen naar deze basis | `bouw`, `bouwplan`, `plafond`, `wissel` (regels) |
 | H3 `gereedschap` | `gereedschap.ts` | het eigen gereedschap; een nieuwe fout weigert; een andere remedie | `gereedschap`, `fouten` (regels) |
 | H4 `beweging` | `botsing-baan.ts`, `schuiven.ts` | de bakken die ook dicht gebruikt worden; de grootste hoek; de naam van een schuif | `zwenkendeBakken`, `maxHoek`, `rompVanScharnier`, `schuifNaam` (licht) |
