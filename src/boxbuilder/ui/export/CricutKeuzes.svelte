@@ -15,6 +15,8 @@
     { id: "grijsbord", naam: "box.e.cricutGrijsbord" },
     { id: "pen", naam: "box.e.cricutPen" }, // CR7a
   ] as const;
+  /** 27.35, BO10: "boorgaten met de pen": alleen bij een ontwerp met boorgaten op het grijsbord. Ontbreekt de keuze, dan staat zij aan. */
+  const metBoorgaten = $derived((uitkomst?.materialen ?? []).some((m) => m.groep.boorgaten));
   const MATTEN: { id: Matkeuze; naam: "box.e.cricutAuto" | "box.e.cricutKlein" | "box.e.cricutGroot" }[] = [
     { id: "auto", naam: "box.e.cricutAuto" },
     { id: "klein", naam: "box.e.cricutKlein" },
@@ -51,6 +53,9 @@
         <button type="button" aria-pressed={keuzes[s.id]} data-cricut={s.id} onclick={() => (keuzes[s.id] = !keuzes[s.id])}>{t(s.naam)}</button>
       {/if}
     {/each}
+    {#if keuzes.grijsbord && metBoorgaten}
+      <button type="button" aria-pressed={keuzes.boorgaten !== false} data-cricut="boorgaten" onclick={() => (keuzes.boorgaten = keuzes.boorgaten === false)}>{t("cricut.boorgaten")}</button>
+    {/if}
   </div>
   {#each uitkomst?.materialen ?? [] as m (m.groep.sleutel)}
     {@const sleutel = m.groep.sleutel}
