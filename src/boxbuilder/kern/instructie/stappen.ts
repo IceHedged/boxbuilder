@@ -981,7 +981,7 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"], beelden: re
   if (tekens.aftekenen || voet || s.greep === GROEP_KNOP || s.greep === "splitpengat") hulp.push(zin("hulp.meetlat"));
   // GP4: het gat voor de knop; ZN3, V604: de gaten van de splitpennen, met hun wijdte (O-096-78)
   if (s.greep === GROEP_KNOP) hulp.push(zin("hulp.priem"));
-  if (s.greep === "splitpengat") hulp.push(zin("hulp.priemWijd", { d: g(basisVorm(r0).splitpen!(r0).gat) }));
+  if (s.greep === "splitpengat") hulp.push(zin("hulp.priemWijd", { d: g(basisVorm(r0).splitpen!(r0).gat) })); const vanVorm = basisVorm(r0).stapNodig?.(r0, s); hulp.push(...(vanVorm?.hulp ?? [])); // 27.35, BO6: de boor, de priem of schroefpons
   // MF3: de stroken magneetfolie worden op maat gesneden (de maat staat onder Onderdelen)
   const folieStroken = !!s.magneet && r0.magneet?.paar === "folie";
   // V963 (0.9.7, stap H; H-6; H3, H6): een strook met overmaat ("na drogen snijden" op het vel): het bijsnijden stond in geen stap
@@ -1081,7 +1081,7 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"], beelden: re
     notities.push(zin("sluiting.lintD4"));
   }
   // ZN3, V702 (O-096-78): de gaten prikken: in welke delen, hoeveel en hoe wijd (uit de zinnen van deze stap)
-  if (s.greep === "splitpengat") for (const b of beelden) {
+  notities.push(...(vanVorm?.notities ?? [])); if (s.greep === "splitpengat") for (const b of beelden) {
     const w = b.zin.waarden ?? {};
     if (b.zin.sleutel === "beeld.gatPrik") notities.push(zin("nodig.gaten", { n: String(w.n), delen: String(w.wand), d: g(basisVorm(r0).splitpen!(r0).gat) }));
     if (b.zin.sleutel === "beeld.gatPrikArm") notities.push(zin("nodig.gaten", { n: "2", delen: String(w.code), d: g(basisVorm(r0).splitpen!(r0).gat) }));

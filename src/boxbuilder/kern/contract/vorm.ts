@@ -52,6 +52,8 @@ export interface Vorm {
    * 27.35, HB3, BO6: met een samenvoeging: `inStap` = het aantal splitpennen van die stap (ontbreekt: de helft); `been`: de regel noemt de doorsnee en het been.
    */
   splitpen?(r: MetPlan, samenvoeging?: string): ZwenkMaten["splitpen"] & { inStap?: number; been?: boolean };
+  /** H6, 27.35 BO6, BO15, BO17: wat een stap van de vorm nog nodig heeft: hulpmiddelen en notities bij de kolom "Nodig". */
+  stapNodig?(r: Pick<TemplateResultaat, "modulair" | "blokken" | "karton">, s: Pick<HStap, "id" | "greep" | "samenvoeging">): { hulp?: Tekst[]; notities?: Tekst[] } | undefined;
   /** H5, 27.35 HB3, BO14, BO15: de vorm schikt de stappen van het geheel (vóór de droogtijd en de nummers): een stap erbij, een andere plaats, een andere kop of uitleg. */
   stappen?(r: Pick<TemplateResultaat, "modulair" | "blokken" | "karton">, uit: Omit<HStap, "nummer" | "aanzicht">[]): void;
   /** H5, 27.35 BO8: per code van een kartondeel de boorgaten van één exemplaar: x vanaf de linkerrand, y vanaf de onderrand (karton, van buiten gezien), d = de doorsnee; undefined: geen boren. */
