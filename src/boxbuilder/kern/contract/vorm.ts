@@ -10,7 +10,7 @@ import type { Beeld } from "../instructie/handeling";
 import type { Beelden, ReceptContext } from "../instructie/recept";
 import type { Basis, BasisRegel } from "../modulair/basis";
 import type { BasisWissel } from "../modulair/basis-wissel";
-import type { Modulair } from "../modulair/boom";
+import type { Kant, Modulair } from "../modulair/boom";
 import type { Gereedschap, Weigering } from "../modulair/gereedschap";
 import type { BasisInvoer, RompKnoop, RompNaam } from "../modulair/romp-bediening";
 import type { SchuifSleutel } from "../modulair/schuiven";
@@ -93,6 +93,8 @@ export interface Vorm {
   bakkenPerLaag?: true;
   /** H6, V588: het voorvoegsel van de scharnieren die in een romp zitten (zij blijven dicht als het geheel open staat). */
   scharnierenInRomp?(r: MetPlan): readonly string[];
+  /** H1, RP2, 27.35 ET3: de dichte wanden van een romp (geen lade, deurtje of vrij gat); ontbreekt: de tabel BASIS. */
+  dichteWanden?(o: Pick<Ontwerp, "modulair">, romp: string): Kant[];
   /** H8: de open stand in "Klaar" en op het voorblad, uit de stand van altijd (`standBij(r, 1)`). */
   openStand?(r: Pick<TemplateResultaat, "lades">, stand: Stand): Stand;
 }

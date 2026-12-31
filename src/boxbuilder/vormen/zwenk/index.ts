@@ -6,6 +6,7 @@ import type { Vorm } from "../../kern/contract/vorm";
 import { BASIS } from "../../kern/modulair/basis";
 import { ZWENK } from "../../kern/modulair/boom";
 import { P, standaardInstellingen, waarde, type Ontwerp } from "../../kern/ontwerp";
+import { dichteWanden } from "./afleiding";
 import { opbouwVan } from "./opbouw";
 import { bakNamen, rompMaat } from "./zones";
 
@@ -36,6 +37,8 @@ export const ZWENKDOOS: Vorm = {
   rompNamen: (o, segment) => [segment, ...bakNamen(opbouwVan(o))],
   // ZN1; 27.35, OB5 (0.9.12): de maten uit de ouder en de plaats (de standaard: `zwenkBak`)
   eigenMaat: (o, romp) => rompMaat(o, romp),
+  // 27.35, ET3 (0.9.12): de dichte wanden uit de boom (de standaard: de voorwand en de achterwand van elke romp)
+  dichteWanden,
   rompPlaatsen: (r) => r.modulair?.zwenk?.bakken ?? [],
   rompNaam: (_o, romp) => (romp === BASIS.zwenk.segment ? undefined : { sleutel: romp === ZWENK_LINKS ? "box.romp.zwenkLinks" : "box.romp.zwenkRechts" }),
   // V552, V554: twee gelijke zwenkbakken zijn één soort (× 2)

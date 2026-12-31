@@ -221,7 +221,8 @@ const TEGENOVER: Record<Kant, Kant> = { voor: "achter", achter: "voor", links: "
  * zijn die van het ontwerp (bij de scharnierhoek voor spiegelt de toren, met de kanten van de modules mee, TO1).
  */
 export function dichteWandenVan(o: Ontwerp, romp: string): Kant[] {
-  const wanden = BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].dichteWanden;
+  // 27.35, ET3 (0.9.12): een vorm leidt de dichte wanden per romp af; anders de tabel
+  const wanden = vormVanOntwerp(o).dichteWanden?.(o, romp) ?? BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].dichteWanden;
   return rompHelft(o, romp) === "B" ? wanden.map((k) => TEGENOVER[k]) : [...wanden];
 }
 
