@@ -20,7 +20,9 @@ import { blokkenInStand, blokkenZonderPlaat, doorElkaar, matrixOpbouw, STANDEN_O
  * ZN2 (de kleinste lengte van de doos): in de maat klein (× 0,8) is de doos van doos 2 en van de doos met uitneembare
  * bak te kort voor de armen: gemeld met reden, de bakken zijn dan niet gebouwd. Elk ander ontwerp: geen melding.
  */
-const GEMELD: Record<string, string[]> = { "opbouw-doos2@klein": ["zwenk-zwenkLengte"], "opbouw-uitneembaar@klein": ["zwenk-zwenkLengte"] };
+const GEMELD: Record<string, string[]> = { "opbouw-doos2@klein": ["zwenk-zwenkLengte", "zwenk-opbouwMaat"], "opbouw-uitneembaar@klein": ["zwenk-zwenkLengte"] };
+/** KA1, KA4: een melding, geen weigering: de doos wordt gebouwd. */
+const ALLEEN_MELDING: Record<string, string[]> = { "opbouw-doos6@groot": ["zwenk-opbouwKanteltEenKant"] };
 
 const isW = (x: unknown): x is Weigering => typeof x === "object" && x !== null && "reden" in x && "remedie" in x;
 /** De grootste afwijking van de weg (dx, dy, dz) van de blokken met dit voorvoegsel ten opzichte van de verwachte weg. */
@@ -42,7 +44,7 @@ describe("hoofdstuk 8 en 10: elk voorbeeld van de opbouw in drie maten", () => {
       const plan = r.modulair!.zwenk!;
       const gebouwd = !GEMELD[c.id];
       it("rekent zonder melding (of met de weigering van de kleinste lengte)", () => {
-        expect(r.meldingen.map((m) => m.code)).toEqual(GEMELD[c.id] ?? []);
+        expect(r.meldingen.map((m) => m.code)).toEqual(GEMELD[c.id] ?? ALLEEN_MELDING[c.id] ?? []);
         expect(plan.bakken.length > 0).toBe(gebouwd);
       });
       it("RP5: elk kartonblok heeft een plaat in de stuklijst", () => {
