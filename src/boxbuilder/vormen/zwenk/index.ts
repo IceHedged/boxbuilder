@@ -8,6 +8,7 @@ import { ZWENK } from "../../kern/modulair/boom";
 import { P, standaardInstellingen, waarde, type Ontwerp } from "../../kern/ontwerp";
 import { dichteWanden, etiketBedekt, ietsOpRand, naadWanden, soortSleutel } from "./afleiding";
 import { boorgaten } from "./boorgaten";
+import { schikStappen, splitpenVan, stapNodig } from "./boorstap";
 import { LETTER_NAMEN, rompNaamVan } from "./namen";
 import { opbouwVan } from "./opbouw";
 import { bakNamen, rompMaat } from "./zones";
@@ -58,11 +59,19 @@ export const ZWENKDOOS: Vorm = {
   lagenUitleg: (onderdeel) => (onderdeel === "arm" ? "huitleg.armLagen" : undefined),
   gatenUitleg(r, onderdeel) {
     const plan = r.modulair?.zwenk;
-    if (!plan?.bakken.length) return undefined;
+    // 27.35, BO15, B13 (0.9.12): bij boren zijn de gaten er al vóór het bouwen: geen stap "aftekenen en prikken"
+    if (!plan?.bakken.length || plan.gaten === "boren") return undefined;
+    // 27.35, KL1, KL2: een romp zonder armen (vast of los op de rand) die zelf niets draagt, heeft geen gaten
+    const romp = (r.modulair?.rompDelen ?? []).find((d) => d.id === onderdeel)?.romp;
+    if ((plan.anderen ?? []).some((a) => a.romp === romp) && !plan.bakken.some((b) => b.maten?.ouder === romp)) return undefined;
     const wat = onderdeel === "arm" ? "arm" : onderdeel === "bak" ? "doos" : "bak";
     return { sleutel: `huitleg.splitpengat.${wat}`, waarden: { d: String(plan.splitpen.gat).replace(".", ",") } };
   },
-  splitpen: (r) => r.modulair!.zwenk!.splitpen,
+  // (27.35, HB3, BO6: met een samenvoeging het aantal van die stap; bij boren de regel met doorsnee en been)
+  splitpen: splitpenVan,
+  // 27.35, HB3, HB5, HB9, BO14–BO17 (0.9.12): de stappen van de opbouw en van de werkwijze boren
+  stappen: schikStappen,
+  stapNodig,
   // 27.35, BO7, BO8 (0.9.12): bij de werkwijze boren: de boorgaten per kartondeel, uit de draaipunten
   boorgaten,
   // V609: 24 gelijke lagen van de armen (ZA) lieten geen code vrij (BC39)
