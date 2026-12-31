@@ -2544,6 +2544,113 @@ Besluit (plan 0.9.10, KZ5): de doos op het voorblad is open, met de inzet of lad
 | KO13 | **Taal.** De taal van de export (EX5), ook voor de lijst en het voorblad. |
 | KO14 | Test: alle referentiekaarten, staand en liggend: geen fout van BC39, en elke zin, kop en lijst past; één pagina per beeld; elk deel en elk vel één keer in de lijst; de inzet ligt in de bak; de cbz heeft opeenvolgende pagina's, grijs en in Libron. |
 
+### 25.15 De export voor de Cricut (CR, CI, CM, vanaf 0.9.11)
+
+Besluit (plan 0.9.11): Export krijgt een regel Cricut. Die maakt per mat één SVG-snijbestand voor Cricut Design Space en één PDF met de legkaarten. De invoer is wat Bound al heeft: de uitslagen van papier, linnen en vouwkarton, de stuklijst van het karton en de vellen van het ontwerp. De export berekent niets opnieuw; de bestaande indelingen, de PDF, de uitslagen in SVG en de handleiding veranderen niet. Hoofdregel: de rand van een vel is nooit een snijrand; delen mogen wel een snijlijn delen. Besluiten van de gebruiker (30-12-2026): V1 vouwkarton doet mee, met de uitsnedes van een ingelezen SVG; V2 de losse sneden van papier en linnen (BK1) volgen de schakelaar "bogen"; V3 het materiaal in Design Space is een tekstveld per materiaal.
+
+**Vaste feiten** (gemeten in Design Space op 30-12-2026; de machine is een Explore 4):
+
+| # | Feit |
+| --- | --- |
+| F1 | Mat klein: raster 304,8 × 304,8 mm, snijvlak 292,1 × 292,1 mm. Mat groot: raster 304,8 × 609,6 mm, snijvlak 292,1 × 596,9 mm. |
+| F2 | Design Space leest 1 eenheid van een SVG als 1/72 inch en negeert `width`, `height` en de schaal van de `viewBox`. Getest op 30-12-2026: een bestand met coördinaten in punten kwam binnen op de goede maat. |
+| F3 | Een pad met alleen een lijn (`fill="none"`) komt goed binnen, ook een open pad. Elke `<g>` wordt een groep in het lagenpaneel. De gebruiker zet een groep met één klik op een andere bewerking (Vouwlijn, Pen). De naam van elke groep is de `<title>` van het bestand, niet het `id`. |
+| F4 | Na "Bijvoegen" blijven de delen op hun plaats ten opzichte van elkaar. Design Space zet het blok links boven op de mat. Aanname: 6,35 mm uit de rasterhoek (proef bij STOP). Is een blok groter dan 292 mm, dan kiest Design Space zelf de grote mat. |
+| F5 | De machine is een Explore 4. Zij snijdt grijsbord met het Deep-Point Blade bijna door; de gebruiker snijdt het laatste deel met de hand. Mes in klem B, pen of rilpen in klem A (nog controleren op de machine). |
+| F6 | Tekst (`<text>`) kan niet in het snijbestand. |
+
+**Invoer en bewerking (CI)**
+
+| # | Regel |
+| --- | --- |
+| CI1 | **Apart.** De Cricut-indeling is een eigen indeling in eigen bestanden. De weergave Vellen, de aftekentekening, de print 1:1 en de PDF blijven de bestaande indelingen gebruiken (`deelIn`, `grijsbordVellen`). |
+| CI2 | **Papier en linnen:** de bestaande uitslagen, zoals de kern ze nu maakt. Per uitslag: `contour`, `vouwlijnen`, `naDrogenSnijden`, `sneden`, `breedte`, `hoogte`, plus de code (P1…), de papiersoort en de looprichting die de bestaande export er al bij heeft. De export berekent geen uitslag opnieuw en verandert geen maat, omslag of flap. Eén uitzondering: de overmaat (CI8). |
+| CI3 | **Grijsbord:** de kartondelen van de bestaande stuklijst (code, breedte, hoogte, dikte, aantal, looprichting per deel). Dezelfde lijst die `grijsbordPerDikte` nu krijgt. Eén groep per dikte. |
+| CI4 | **Wat de export met een deel doet:** opschonen, de overmaat afsnijden (CI8), een kwartslag draaien (CR8), verschuiven naar zijn plaats. Niets anders. Teruggedraaid en teruggeschoven is de contour gelijk aan de exacte contour van de uitslag op ± 0,01 mm. |
+| CI5 | **Lijnen.** Snijlijnen: de contour en de sneden (CI9, CI13). Rillijnen: alleen `vouwlijnen`. `hulpvouwen`, flapgegevens, afvalvlak en tekst gaan niet mee. |
+| CI6 | **Gelijke vellen, eigen plaatsen.** De Cricut-indeling gebruikt dezelfde vellen als de bestaande indeling (CM1). De twee indelingen mogen een ander aantal vellen geven. De legkaart en het exportscherm zeggen dat het aantal van de Cricut-indeling geldt als de gebruiker met de Cricut snijdt. |
+| CI7 | **Geen gedeelde code met gevolgen.** Aanroepen mag (bijvoorbeeld `rechteRanden`, `gedeeldeRand`), wijzigen niet. |
+| CI8 | **Overmaat** (schakelaar CI11a). Een lijn uit `naDrogenSnijden` is een overmaatlijn als zij de contour verdeelt in een hoofddeel en een strook van ten hoogste de overmaat breed (`OVERMAAT`, `STROOK_OVERMAAT`, H3). Aan: de export snijdt de contour af op elke overmaatlijn; de strook vervalt, de overmaatlijn wordt de rand. De bestaande uitslag verandert niet. |
+| CI9 | **Sneden in het vel** (schakelaar CI11b), bij papier en linnen. Elke lijn uit `naDrogenSnijden` die geen overmaatlijn is (de sneden bij een boog en de sneden van een binnenkruis), en elke lijn uit `sneden` (BK1, de inkeping van 45° bij een opening). Aan: zij staan als open paden in de groep `snijden`, op hun plaats en even lang als in de uitslag. De export verlengt of verkort geen snede. Voor CR2 telt een snede als een gewoon lijnstuk. |
+| CI10 | **Controle op een los stuk.** Verdelen de sneden van CI9 samen met de contour een deel in twee losse stukken, dan meldt de export het deel en laat hij de sneden van dat deel weg. |
+| CI11 | **Twee schakelaars**, los van elkaar, voor de hele export. Standaard: beide aan. Bound onthoudt elke stand bij de andere keuzes van Export. De eerste pagina van de legkaarten en elke legkaart noemen beide standen. |
+| CI11a | **"Cricut snijdt de overmaten".** Aan: CI8 geldt. Uit: de contour van de bestaande uitslag, met de overmaat. De maat van een deel met overmaat verschilt 2 mm tussen de standen; de indeling kan daardoor verschillen. |
+| CI11b | **"Cricut snijdt de bogen".** Aan: CI9 geldt. Uit: geen sneden van papier en linnen in het snijbestand. Deze schakelaar verandert de maat van geen deel en dus de indeling niet. |
+
+**Het snijbestand (CR)**
+
+| # | Regel |
+| --- | --- |
+| CR1 | **Velrand.** Geen snijlijn op of buiten de rand van het vel. Elke snijlijn ligt ten minste `rand` binnen het vel. Standaard: `rand` = 10 mm. Minimum: 6,35 mm. De gebruiker kiest `rand` per materiaal. |
+| CR2 | **Gedeelde snijlijn.** Standaard liggen delen tegen elkaar (`tussen` = 0). Een lijnstuk dat twee delen delen, staat één keer in het bestand. Lijnstukken op dezelfde rechte die elkaar raken of overlappen, worden één doorlopende lijn. Een deel zonder gedeelde rand blijft één gesloten pad. De gebruiker kan per materiaal een `tussen` groter dan 0 kiezen. |
+| CR2a | **Bijna gedeeld.** Twee evenwijdige snijlijnen vallen samen of liggen ten minste 3 mm uit elkaar. De indeling schuift een deel tot de lijnen samenvallen. |
+| CR3 | **Snijvlak.** Het snijblok is ten hoogste 292,1 × 292,1 mm (klein) of 292,1 × 596,9 mm (groot). |
+| CR4 | **Vel op de mat.** De linkerbovenhoek van het vel ligt op de rasterhoek van de mat. Het snijblok begint 6,35 mm uit die hoek (F4). |
+| CR5 | **Ankersnede.** Het eerste pad van het blok is een snede van (0, 0) naar (2, 2) mm, in het afval. Het eerste deel ligt `rand` − 6,35 mm verder in x en in y. Zo ligt elk deel `rand` van de velrand, ook als Design Space het blok zelf plaatst. |
+| CR6 | **Eenheid.** Coördinaten in punten (mm × 72 / 25,4), drie decimalen. `width` en `height` in mm, `viewBox` in punten. |
+| CR7 | **Lagen.** `<svg>`, `<title>`, en de groepen `snijden` (lijn `#000000`), `rillen` (`#0096d6`) en `schrijven` (`#00a651`). Alleen `<path>` met `M`, `L`, `Z`, `fill="none"`. Geen tekst, `<use>`, `transform` of streeppatroon. Een eigen `<title>` per groep: zie de proef bij STOP (F3). |
+| CR7a | **Code op het grijsbord.** Elk kartondeel krijgt zijn code (A, BZ1, ZA12) in lijnletters in de groep `schrijven`: paden van één lijn uit een eigen tabel (A–Z, 0–9; bijlage), hoogte 5 mm, midden op het deel, een kwartslag gedraaid als het deel hoger is dan breed. Past de code niet (deel smaller dan 8 mm), dan staat hij alleen op de legkaart. De gebruiker zet de groep op Tekenen › Pen. De keuze "code met de pen" kan uit. Papier, linnen en vouwkarton krijgen geen code in het bestand; hun code staat op de legkaart. |
+| CR8 | **Draaien.** Een deel mag een kwartslag draaien als het daardoor past. Alle delen met een looprichting op één mat hebben na het draaien dezelfde looprichting. De legkaart toont die richting voor het vel. Bron: `Vel.looprichting`, de looprichting van het deel en `ontwerp.looprichting` (27.23, de eerste regel over de looprichting). Zonder looprichting van het vel is draaien vrij. |
+| CR9 | **Past niet.** Een deel dat op geen mat past, komt in geen snijbestand. De export meldt het met code, maat en reden. Het deel blijft op de aftekentekening. |
+| CR10 | **Smalle rand.** Past een deel alleen met een velrand kleiner dan `rand`, maar ten minste 6,35 mm, dan krijgt het een eigen mat en een melding. |
+| CR11 | **Grijsbord.** Mes: Deep-Point Blade. Geen vouwlijnen. Wel de groep `schrijven`. De legkaart noemt het materiaal dat de gebruiker in Design Space kiest: een tekstveld per materiaal onder de regel Cricut, leeg als standaard (besluit V3). Leeg: de legkaart noemt geen materiaal. |
+| CR12 | **Gelijke matten.** Zijn twee matten gelijk, dan maakt de export één bestand en zegt de legkaart "2× snijden", met de codes van beide. |
+| CR13 | **Bestaand gedrag.** Met de regel Cricut uit is elke uitvoer gelijk aan nu. Met de regel aan komen er alleen bestanden bij. |
+
+**Vellen en matten (CM).** De mat volgt uit het vel, niet andersom.
+
+| # | Regel |
+| --- | --- |
+| CM1 | **Vellen.** Papier en linnen: `papiersoorten[].vellen` zoals in het ontwerp. Vouwkarton: de vellen van `vouwkartonVan` (de papiersoort van het ontwerp, anders de standaard van 500 × 700). Grijsbord: `grijsbord.formaten` met hun `voorraad` (GB2). De export leest of schrijft geen bestand van de papierlade. |
+| CM2 | **Stuk te groot.** Een stuk breder dan 304,8 mm of langer dan 609,6 mm past niet op een mat. De gebruiker snijdt er eerst een matstuk uit (CM9). Een rol telt als een stuk van 304,8 × 609,6 mm. |
+| CM3 | **Mat bij het vel.** Een stuk tot en met 304,8 mm lang: mat klein. Langer: mat groot. |
+| CM4 | **Bruikbaar vlak.** Het stuk min `rand` aan elke zijde, en niet groter dan het snijvlak. |
+| CM5 | **Vullen.** De export verdeelt de delen zo over de stukken dat het verbruikte oppervlak het kleinst is. Het kleinste stuk waarin een snijblok met `rand` past, gaat eerst; zo raken reststukken eerst op. Bij een gelijk oppervlak: de minste matten, daarna de kleinste totale lengte van de snijlijnen. Delen met gelijke maten liggen in één rij of kolom, zodat lange doorlopende snijlijnen ontstaan. |
+| CM6 | **Vastzetten.** De gebruiker kiest per materiaal: automatisch (standaard), alleen klein of alleen groot. Bij "alleen klein" rekent de export een lang vel als stukken van 304,8 mm; de legkaart zegt dat. Bij "alleen groot" gaat een kort vel op de grote mat. |
+| CM7 | **Mat ontbreekt.** Past een deel wel op de grote mat, maar staat die uit of is geen vel lang genoeg, dan komt het deel in de lijst "past niet" (CR9) met die reden. |
+| CM8 | **Gelijk aan Design Space.** Bij een klein blok op een lang vel kiest Design Space de kleine mat. Dat is geen fout: de rasterhoek en de plaats van het blok zijn gelijk. De legkaart toont de mat van CM3. |
+| CM9 | **Matstuk.** Het snijblok plus `rand` aan elke zijde, ten hoogste 304,8 × 609,6 mm. De gebruiker snijdt het uit een hoek van het vel, met twee rechte sneden. De legkaart toont het vel, het matstuk, de looprichting en de twee reststukken met hun maat. De export kiest de hoek en de richting die het grootste reststuk geven. |
+| CM10 | **Tekort.** Zijn de vellen te klein voor alle delen van een materiaal, dan maakt de export de bestanden voor wat past en meldt per materiaal wat ontbreekt (oppervlak en de delen). |
+
+**Aansluiting op de papierlade** (26.9):
+
+| Wat er is | Hoe de Cricut-export het gebruikt |
+| --- | --- |
+| PL8: Bound schrijft niets in de papierlade. | De export boekt niets af. De legkaart geeft per mat het gebruikte stuk en de twee reststukken (CM9): de gegevens die het formulier "Gebruiken" van de papierlade vraagt. |
+| PL10: "Reken met wat er ligt" zet de stukken als vellen in het ontwerp (`uitVoorraad`). | Met `uitVoorraad` zijn de vellen de echte stukken (CM5: kleinste stuk eerst). Zonder: één heel vel; de legkaart meldt dat de voorraad niet is meegerekend. |
+| PL6: velmaat onbekend geeft geen vel. | Linnen: de standaardbaan telt als rol (CM2). Papier zonder vel: geen snijbestand, met de melding "geen maat". |
+
+**Vouwkarton en de ingelezen SVG** (hoofdstuk 29; besluit V1). Voorbeeld: "Inzet met eigen vorm": één deel VK1 van 192 × 192 mm op een vel van 500 × 700 mm, met vier rillijnen, vier schuine hoeken en vijf uitsnedes in een eigen vorm (29.9).
+
+| # | Regel |
+| --- | --- |
+| CI12 | **Invoer.** De delen van `berekenVouwkarton`: per vouwkarton elk `PapierDeel` met `label` (VK1), `looprichting` en `uitslag` (`vouwkartonUitslag`). Dezelfde vorm van gegevens als papier (CI2). Eén groep per vouwkarton. |
+| CI13 | **Lijnen.** Snijlijnen: de `contour` en alle `sneden` van de uitslag. Bij vouwkarton zijn de `sneden` de uitsnedes; de Cricut snijdt ze **altijd**, los van de schakelaar "bogen" (CI11b). Rillijnen: de `vouwlijnen`, dus ook de rillijnen van de lippen van een uitsnede. Vouwkarton heeft geen overmaat. |
+| CI14 | **De ingelezen SVG.** De export leest geen SVG-bestand. Bound bewaart een ingelezen vorm als veelhoek in mm (29.9: afwijking ten hoogste 0,2 mm, ten hoogste 120 punten). Die veelhoek staat al in `sneden` van de uitslag en komt zo in het snijbestand: zelfde punten, zelfde plaats, geen nieuwe vereenvoudiging. Een latere wijziging van de vorm in Boxbuilder staat bij de volgende export in het snijbestand. |
+| CI15 | **Aansluitende stukjes worden één pad.** De uitslag bewaart een uitsnede als losse lijnstukjes. De export voegt lijnstukjes waarvan het eind op het begin van het volgende ligt, samen tot één pad; komt het pad terug op zijn begin, dan sluit het met `Z`. Zo snijdt het mes een uitsnede in één gang. Dit geldt voor alle sneden (ook CI9). |
+| CI16 | **Code en gereedschap.** Mes en rilpen, zoals papier. De code (VK1) staat alleen op de legkaart, niet in het snijbestand: de rilpen en de pen gebruiken dezelfde klem (F5). |
+| CI17 | **Looprichting.** CR8 geldt: de lange rillijnen blijven evenwijdig aan de looprichting van het vel (V147). |
+
+**Besluiten en verduidelijkingen bij de bouw** (controle van hoofdstuk 9 van het plan; de gebruiker koos op 30-12-2026):
+
+| # | Besluit |
+| --- | --- |
+| CB1 | **De delen (bij CI2).** Papier en linnen komen uit `berekenPapier`, de weg van de handleiding: dezelfde vorm en dezelfde codes. Die berekening kiest een vorm die op de vellen van het ontwerp past (H2). Past een papiersoort op geen vel, dan heeft zij geen delen: de export meldt de soort als geheel ("past op geen vel") en maakt er geen snijbestand voor. |
+| CB2 | **Een kring van sneden (bij CI9, CI10).** Een gesloten ring van sneden, of losse sneden die samen een kring sluiten zonder de contour (het venster van een spiegel, een opening met ingekorte flappen), is een bedoeld gat: de Cricut snijdt hem. De ring van een binnenkruis met een zijde op de rand ook. CI10 geldt alleen voor open sneden die samen met de contour een stuk lossnijden. |
+| CB3 | **Grijsbord (bij CI3).** De Cricut snijdt de omtrek (rechthoek of veelhoek, zoals de bestaande indeling) en de gaten en sleuven door de plaat. Een inkeping voor een magneet gaat niet door de plaat en blijft handwerk; de legkaart noemt die delen. Een formaat zonder `voorraad` is er onbeperkt, zoals in de bestaande indeling. De code is die van de aftekentekening (B1, MC1a); een kleine letter staat als kleine hoofdletter in de lijnletters. |
+| CB4 | **Overmaatlijn (bij CI8).** Een uitslag met methode "kruis" heeft nooit overmaat. "Verdeelt de contour" telt voor het stuk voorbij de lijn: bij een band met zijflappen loopt de lijn niet over de hele breedte. |
+| CB5 | **Ankersnede (bij CR5).** De snede loopt van (0, 0) naar (a, a) met a = 2 mm, of de helft van `rand` − 6,35 als dat kleiner is (bij `rand` 10: 1,83 mm). Een `rand` tussen 6,35 en 6,85 telt als 6,35: dan is er geen ankersnede en begint het eerste deel zelf in de hoek van het blok. |
+| CB6 | **Bijna gedeeld (bij CR2a).** De regel geldt voor randen van twee verschillende delen die evenwijdig zijn en naast elkaar liggen. Een `tussen` groter dan 0 is ten minste 3 mm. |
+| CB7 | **Matstuk (bij CM9).** Het matstuk is de omhullende van de delen plus `rand` aan elke zijde. De reststukken gaan terug in de voorraad van de export en zijn als kleinste stukken eerst aan de beurt (CM5). |
+| CB8 | **Redenen (bij CR9, CM7).** "Te groot": past op geen mat. "Grote mat uit": past alleen op de grote mat en de keuze is "alleen klein". "Geen vel groot genoeg": geen vel van het ontwerp is groot genoeg, of het deel mag door de looprichting niet draaien. |
+| CB9 | **Gelijke matten (bij CR12).** Twee matten zijn gelijk als het snijbestand, het stuk, de mat en de rand gelijk zijn. Bij grijsbord met de code met de pen verschillen de codes, en dus de bestanden. |
+
+**De stappen in de kern** (`kern/cricut/`, elk een zuivere functie): 1 verzamelen (CI2, CI3, CI12), 2 opschonen en bewerken (CI8, CI9, CI10, CI13), 3 groeperen per materiaal met een profiel (CM1, CM2, CM3, CM6), 4 toetsen (CM4, CR3, CR8, CR9, CR10, CM7), 5 plaatsen (CM5, CM9, CR2, CR2a, CR8, CR12), 5a snijlijnen samenvoegen (CR2, CI15), 5b codes in lijnletters (CR7a), 6 schrijven (CR5, CR6, CR7), 7 legkaart, 8 controle: de geschreven tekst teruglezen en CR1, CR2, CR3 en CR6 toetsen op de geometrie; bij een fout geen export van dat bestand, wel een melding.
+
+**Uitvoer.** Map `Cricut` in de map van de export. `<ontwerp> – Cricut – <materiaal> – mat <n> (klein|groot).svg` is het snijbestand. `<ontwerp> – Cricut – legkaarten.pdf` heeft één pagina per mat, met vooraan de lijst van matten, de stukken die nodig zijn, de standen van de schakelaars en de delen die niet passen of ontbreken. De legkaart staat in de taal van de export en toont: materiaal, mat, maat van het stuk en van het snijblok, de standen van de twee schakelaars, het materiaal in Design Space (CR11), de mat met raster, het stuk, de grens van het snijvlak, de delen met hun code, de looprichting van het vel, de pijl "deze kant gaat de machine in", de meldingen, bij een matstuk het vel met het matstuk en de twee reststukken (CM9), "2× snijden" (CR12) en de vier handelingen in Design Space.
+
+**Niet in 0.9.11:** een deel in twee stukken delen met een naad; snijlijnen van contouren ketenen tot lange paden; de oorspronkelijke krommen van een ingelezen SVG; afboeken in de papierlade; een eigen versie van de handleiding; codes op papier, linnen en vouwkarton in het snijbestand; `rand` in het materiaalprofiel en een keuze "spiegelen".
+
 ## 26. Papierbibliotheek en papier in 3D (vanaf 0.8.2)
 
 Besluiten (plan 0.8.2): B3 de oriëntatie gaat in stappen van 90°, geen vrije hoek. B4 een ontwerp bewaart een verwijzing naar het papier in de bibliotheek, niet de scan; ontbreekt de scan (ander pc), dan toont 3D de kleur. B5 de scan is alleen voor 3D; de PDF (handleiding, aftekentekening) blijft met de kleur; de kleur van een bibliotheekpapier is de gemiddelde kleur van de scan.

@@ -26,7 +26,7 @@ const STUDIO = [
   `${B}Palet.svelte`,
 ];
 const STUDIO_3D = [...STUDIO, `${B}Weergave3D.svelte`];
-const EXPORT = [`${B}BoxApp.svelte`, `${R}Menubalk.svelte`, `${R}Icoon.svelte`, `${R}Knop.svelte`, `${B}export/ExportScherm.svelte`, `${B}export/Exportvoorbeeld.svelte`];
+const EXPORT = [`${B}BoxApp.svelte`, `${R}Menubalk.svelte`, `${R}Icoon.svelte`, `${R}Knop.svelte`, `${B}export/ExportScherm.svelte`, `${B}export/Exportvoorbeeld.svelte`, `${B}export/CricutKeuzes.svelte`];
 const BIBLIOTHEEK = [`${B}Papierbibliotheek.svelte`, `${B}Papierkaart.svelte`, `${R}Keuzelijst.svelte`, `${R}Voorstelveld.svelte`];
 
 // ---- hulp ----

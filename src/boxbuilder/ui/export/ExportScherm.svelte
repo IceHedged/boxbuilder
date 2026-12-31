@@ -20,6 +20,8 @@
   import { laadLetters, type Letters } from "../../../gedeeld/pdf/letters";
   import { koboBron, koboHandleiding, type KoboBron, type KoboStand } from "../../teken/kobopagina";
   import { maakKobo, metLetters } from "./kobo";
+  import { cricutMatten, cricutStatus, cricutVoorbeeld, exporteerCricut, probeerCricut, straks, type CricutUitkomst } from "./cricut";
+  import CricutKeuzes from "./CricutKeuzes.svelte";
   import Exportvoorbeeld from "./Exportvoorbeeld.svelte";
   import { lees, SLEUTEL, type Keuzes, type Regel } from "./keuzes";
   import Grijsbordpaneel from "../Grijsbordpaneel.svelte";
@@ -94,7 +96,7 @@
   const pdfAan = $derived(keuzes.aan.handleiding || keuzes.aan.grijsbord || keuzes.aan.papier || keuzes.aan.print);
 
   // ---------------------------------------------------------------- EX4: het voorbeeld
-  type Voorbeeld = { titel: string; deel: Exportdeel | "uitslagen" | "kobo"; formaat?: "staand" | "liggend"; maak: () => string };
+  type Voorbeeld = { titel: string; deel: Exportdeel | "uitslagen" | "kobo" | "cricut"; formaat?: "staand" | "liggend"; maak: () => string };
   let fout = $state<string | null>(null);
   const zonderKobo = $derived.by((): { paginas: Voorbeeld[]; pastNiet: string[] } => {
     if (!actief) return { paginas: [], pastNiet: [] };
@@ -126,7 +128,7 @@
     return () => clearTimeout(wacht);
   });
   $effect(() => {
-    if (keuzes.aan.kobo && !koboLetters) void laadLetters().then((l) => (koboLetters = l), () => {});
+    if ((keuzes.aan.kobo || keuzes.aan.cricut) && !koboLetters) void laadLetters().then((l) => (koboLetters = l), () => {});
   });
   const koboPaginas = $derived.by((): Voorbeeld[] => {
     const [m, l] = [koboModel, koboLetters];
@@ -134,10 +136,16 @@
     // 11.4: een liggende pagina staat in het voorbeeld rechtop
     return standen.flatMap((stand: KoboStand) => koboHandleiding(m, stand).paginas.map((p) => ({ titel: `${t("box.e.kobo")} · ${p.titel}`, deel: "kobo" as const, formaat: stand, maak: () => metLetters(p.maak(), l) })));
   });
-  const lijst = $derived({ paginas: [...zonderKobo.paginas, ...koboPaginas], pastNiet: zonderKobo.pastNiet });
+  let cricut = $state.raw<CricutUitkomst | null>(null); // H25.15 (6.3): alleen als de regel aan staat, net na het openen en na elke andere keuze, taal of ontwerp
+  $effect(() => {
+    const [ontwerp, r, tl, k] = [o, resultaat, exportTaal, $state.snapshot(keuzes.cricut)];
+    if (actief && keuzes.aan.cricut) return straks(() => (cricut = probeerCricut(ontwerp, r, tl, k)));
+    cricut = null;
+  });
+  const lijst = $derived({ paginas: [...zonderKobo.paginas, ...koboPaginas, ...cricutVoorbeeld(cricut, o.naam, exportTaal, koboLetters)], pastNiet: zonderKobo.pastNiet });
   /** de aantallen in de lijst: alles aan, zonder te tekenen (de pagina's zijn lui) */
   const aantallen = $derived.by((): Record<Regel, number> => {
-    const tel: Record<Regel, number> = { handleiding: 0, kobo: 0, grijsbord: 0, papier: 0, print: 0, uitslagen: uitslagen.length };
+    const tel: Record<Regel, number> = { handleiding: 0, kobo: 0, cricut: 0, grijsbord: 0, papier: 0, print: 0, uitslagen: uitslagen.length };
     if (!actief) return tel;
     try {
       for (const p of handleidingLui(o, resultaat, exportTaal, { aftekening: true, print: true }).paginas) tel[p.deel]++;
@@ -150,6 +158,7 @@
   const koboAantal = $derived(koboModel ? (standen.length ? standen : (["staand"] as const)).reduce((n, s) => n + koboHandleiding(koboModel!, s).paginas.length, 0) : 0);
   const telTekst: Record<Regel, (n: number) => string> = {
     kobo: () => vul(t("box.e.paginas"), { n: String(koboAantal) }),
+    cricut: () => cricutMatten(taal.huidig, cricut),
     handleiding: (n) => vul(t("box.e.paginas"), { n: String(n) }),
     grijsbord: (n) => vul(t("box.e.vellen"), { n: String(n) }),
     papier: (n) => vul(t("box.e.vellen"), { n: String(n) }),
@@ -193,7 +202,7 @@
   $effect(() => {
     if (pagina > Math.max(0, aantal - 1)) pagina = Math.max(0, aantal - 1);
   });
-  const DEEL_VAN: Record<Regel, (Exportdeel | "uitslagen" | "kobo")[]> = { handleiding: ["handleiding"], kobo: ["kobo"], grijsbord: ["grijsbord"], papier: ["papier"], print: ["print"], uitslagen: ["uitslagen"] };
+  const DEEL_VAN: Record<Regel, (Exportdeel | "uitslagen" | "kobo" | "cricut")[]> = { handleiding: ["handleiding"], kobo: ["kobo"], cricut: ["cricut"], grijsbord: ["grijsbord"], papier: ["papier"], print: ["print"], uitslagen: ["uitslagen"] };
   /** EX4: een klik op een regel springt naar de eerste pagina daarvan */
   function kies(r: Regel) {
     gekozen = r;
@@ -225,7 +234,7 @@
   async function kiesMap() {
     if (!inTauri()) return;
     const { open } = await import("@tauri-apps/plugin-dialog");
-    const p = await open({ directory: true, defaultPath: map || undefined });
+    const p = await open({ directory: true, recursive: true, defaultPath: map || undefined });
     if (typeof p === "string") eigenMap = p.replaceAll("\\", "/");
   }
   const alleenApp = $derived(inTauri() ? null : t("box.e.alleenApp"));
@@ -243,7 +252,7 @@
     const url = URL.createObjectURL(new Blob([data], { type: mime }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = naam;
+    a.download = naam.slice(naam.lastIndexOf("/") + 1); // H25.15, 6.1: de browser kent geen map Cricut
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
@@ -288,8 +297,14 @@
             bestanden.push({ naam: `${naam} – ${t(k.stand === "staand" ? "kobo.bestandStaand" : "kobo.bestandLiggend")}.cbz`, data: k.data, mime: "application/vnd.comicbook+zip" });
         } catch (e) {
           koboFout = vul(t("box.e.koboFout"), { fout: String(e instanceof Error ? e.message : e) });
-          if (bestanden.length === 0) throw new Error(koboFout);
+          if (bestanden.length === 0 && !keuzes.aan.cricut) throw new Error(koboFout);
         }
+      }
+      if (keuzes.aan.cricut) {
+        bezig = t("box.e.cricut"); // H25.15, 6.1: de snijbestanden en de legkaarten (map Cricut); bij een fout een melding, de andere bestanden komen er wel
+        const c = await exporteerCricut(ontwerp, berekenTemplate(ontwerp), exportTaal, $state.snapshot(keuzes.cricut), veilig).catch((e: unknown) => (koboFout = vul(t("box.e.cricutFout"), { fout: String(e instanceof Error ? e.message : e) })));
+        if (typeof c !== "string") bestanden.push(...c);
+        else if (bestanden.length === 0) throw new Error(c);
       }
       if (bestanden.length === 0) {
         melding = { soort: "waarschuwing", tekst: t("box.e.niets") };
@@ -322,7 +337,7 @@
 
   let afdruk = $state.raw<{ svg: string; formaat: "staand" | "liggend" }[] | null>(null);
   function afdrukken() {
-    afdruk = lijst.paginas.filter((p) => p.deel !== "uitslagen" && p.deel !== "kobo").map((p) => ({ svg: p.maak(), formaat: p.formaat ?? "liggend" }));
+    afdruk = lijst.paginas.filter((p) => p.deel !== "uitslagen" && p.deel !== "kobo" && p.deel !== "cricut").map((p) => ({ svg: p.maak(), formaat: p.formaat ?? "liggend" }));
   }
 
   // ---------------------------------------------------------------- meldingen (EX5)
@@ -351,7 +366,7 @@
     staat.ontwerp = { ...staat.ontwerp, grijsbord: { ...(staat.ontwerp.grijsbord ?? {}), formaat: f } };
   }
   const formaat = $derived(o.grijsbord?.formaat ?? "standaard");
-  const niets = $derived(pdfAan || keuzes.aan.uitslagen || koboAan ? null : t("box.e.niets"));
+  const niets = $derived(pdfAan || keuzes.aan.uitslagen || koboAan || keuzes.aan.cricut ? null : t("box.e.niets"));
   const exportGrijs = $derived(bezig ? vul(t("box.e.bezig"), { wat: bezig }) : niets);
 
   const splitRegels = $derived<MenuRegel[]>([
@@ -433,12 +448,13 @@
   const RIJEN: { id: Regel; icoon: string; naam: Sleutel }[] = [
     { id: "handleiding", icoon: "diagram", naam: "box.e.handleiding" },
     { id: "kobo", icoon: "library", naam: "box.e.kobo" },
+    { id: "cricut", icoon: "schaar", naam: "box.e.cricut" },
     { id: "grijsbord", icoon: "grijsbord", naam: "box.e.grijsbord" },
     { id: "papier", icoon: "papier", naam: "box.e.papier" },
     { id: "print", icoon: "ware-grootte", naam: "box.e.print" },
     { id: "uitslagen", icoon: "uitslag", naam: "box.e.uitslagen" },
   ];
-  const delen = $derived(RIJEN.filter((r) => r.id !== "uitslagen" && r.id !== "kobo" && keuzes.aan[r.id]).length);
+  const delen = $derived(RIJEN.filter((r) => r.id !== "uitslagen" && r.id !== "kobo" && r.id !== "cricut" && keuzes.aan[r.id]).length);
   const wissel = <T,>(l: T[], v: T) => (l.includes(v) ? l.filter((x) => x !== v) : [...l, v]);
 </script>
 
@@ -511,6 +527,8 @@
               <button type="button" aria-pressed={keuzes.kobo.staand} onclick={() => (keuzes.kobo.staand = !keuzes.kobo.staand)}>{t("box.e.koboStaand")}</button>
               <button type="button" aria-pressed={keuzes.kobo.liggend} onclick={() => (keuzes.kobo.liggend = !keuzes.kobo.liggend)}>{t("box.e.koboLiggend")}</button>
             </div>
+          {:else if r.id === "cricut"}
+            <CricutKeuzes bind:keuzes={keuzes.cricut} uitkomst={cricut} />
           {:else if r.id === "grijsbord"}
             <div class="onder chips">
               <button type="button" aria-pressed={formaat === "standaard"} onclick={() => zetFormaat("standaard")}>{t("box.e.formaatStandaard")}</button>
@@ -544,6 +562,7 @@
     <div class="hulp"><span>{t("box.e.hulp")}</span></div>
     <div><Icoon naam="vellen" maat={14} />{vul(t("box.e.delen"), { n: String(delen), pdf: pdfAan ? t("box.e.eenPdf") : t("box.e.geenPdf") })}</div>
     <div class="pad" data-tip={map}><Icoon naam="map" maat={14} />{map || t("box.e.downloads")}</div>
+    {#if cricut}<div data-cricut-status>{cricutStatus(taal.huidig, cricut)}</div>{/if}
     <div data-laatste>{vul(t("box.e.laatste"), { tijd: laatste ?? "–" })}</div>
     {#if bezig}<div role="status">{vul(t("box.e.bezig"), { wat: bezig })}</div>{/if}
   </div>
