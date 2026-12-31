@@ -178,6 +178,8 @@ const ruimte: RuimteSchema = z.lazy(() =>
     ),
     // H27.25, LW1 (V330): de doorlopende schotten die los zijn
     losseWanden: z.array(z.number().int().nonnegative()).optional(),
+    // 27.35, MO3 (0.9.12): het doorlopende schot met een handvat; de uitsteek 25 tot en met 80
+    handvat: z.object({ schot: z.number().int().nonnegative(), uitsteek: z.number().min(25).max(80).optional() }).strict().optional(),
   }),
 ) as RuimteSchema;
 // H27.25, KT1 (V330): de klepstop van het deksel of de voorklep van de basis
