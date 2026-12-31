@@ -1,6 +1,15 @@
 // H27, 27.35 MO3, FA8 (0.9.12): het handvatschot: een doorlopend schot met de keuze "handvat". Het steekt boven de rand
-// uit en heeft een greepgat. Dit bestand heeft het type en de maten; het bouwen volgt het voorbeeld van de losse wand
-// (wand.ts). Geen DOM. Alle maten in mm.
+// uit en heeft een greepgat. Dit bestand heeft het type, de maten en het bouwen, naar het voorbeeld van de losse wand
+// (wand.ts): het schot vervalt en het handvatschot staat op zijn plaats. Geen DOM. Alle maten in mm.
+import { rondKarton } from "../../afronden";
+import type { Bekledingsvlak, Blokzijde } from "../../bekleding/vlakken";
+import { plaat, type Gat, type Plaat } from "../../bouwstenen/karton";
+import type { Schotpapier } from "../../bouwstenen/schotten";
+import { stukken } from "../../bouwstenen/uitsnede";
+import { BOOG_VV2, boogVan, omtrekVan, type Boogregel, type Punt, type Vorm } from "../../bouwstenen/vorm";
+import { prismaBlok, vlakAssen, type Blok3D, type Vec3 } from "../../ruimte";
+import type { TemplateResultaat } from "../../templates/type";
+import type { RuimteMaten } from "../cellen";
 
 /** MO3: de keuze "handvat" op een doorlopend schot van een ruimte. */
 export interface Handvat {
@@ -16,3 +25,144 @@ export interface Handvat {
  * is het gat Wi − 30 breed; onder 50: geweigerd (`handvatSmal`).
  */
 export const HANDVAT = { uitsteek: 40, uitsteekMin: 25, uitsteekMax: 80, gat: { lengte: 80, hoogte: 25, straal: 12.5, onderRand: 12 }, hoek: 12, lagen: 2, smal: 110, gatMarge: 30, min: 50 } as const;
+
+/** MO3: de code van het handvatschot in de stuklijst (i18n `deel.HV`); de groep van zijn blokken blijft die van een schot. */
+export const HANDVAT_CODE = "HV";
+
+/** MO3: de bogen van het handvatschot in 3D: stappen van 30°. */
+const BOOG_3D: Boogregel = { soort: "graden", stap: 30 };
+
+const r6 = (n: number) => Math.round(n * 1e6) / 1e6 + 0;
+
+/**
+ * MO3: de maten van één handvatschot uit de binnenmaat van de bak langs het schot (`Wi`) en de keuze: de uitsteek
+ * binnen 25 tot en met 80 (een waarde daarbuiten: de grens), de lengte van het greepgat (80; smaller dan 110: Wi − 30)
+ * en of het past (Wi ten minste 50).
+ */
+export function handvatMaten(Wi: number, uitsteek?: number): { uitsteek: number; gat: { lengte: number; hoogte: number; straal: number }; past: boolean } {
+  const u = Math.min(HANDVAT.uitsteekMax, Math.max(HANDVAT.uitsteekMin, uitsteek ?? HANDVAT.uitsteek));
+  const lengte = Wi < HANDVAT.smal - 1e-9 ? r6(Wi - HANDVAT.gatMarge) : HANDVAT.gat.lengte;
+  return { uitsteek: u, gat: { lengte, hoogte: HANDVAT.gat.hoogte, straal: Math.min(HANDVAT.gat.straal, lengte / 2) }, past: Wi >= HANDVAT.min - 1e-9 };
+}
+
+/**
+ * MO3: de plaat van één laag van het handvatschot: `L` × `H` met ronde bovenhoeken (straal 12, `vorm`) en het greepgat
+ * (`gaten`), midden in de lengte, 12 onder de bovenrand. x vanaf de linkerrand, y vanaf de onderrand. `regel`: hoe een
+ * boog een veelhoek wordt (het karton: VV2).
+ */
+export function handvatPlaat(L: number, H: number, gat: { lengte: number; hoogte: number; straal: number }, regel: Boogregel = BOOG_VV2): { omtrek: Punt[]; gat: Gat & { vorm: Vorm } } {
+  const s = Math.min(HANDVAT.hoek, L / 2, H / 2);
+  const h = Math.PI / 2;
+  const ruw: Punt[] = [[0, 0], [L, 0], ...boogVan([L - s, H - s], s, 0, h, regel), ...boogVan([s, H - s], s, h, 2 * h, regel)];
+  const omtrek = ruw.map((q): Punt => [r6(q[0]), r6(q[1])]);
+  const y0 = r6(H - HANDVAT.gat.onderRand - gat.hoogte);
+  const vorm: Vorm = { vorm: "afgerond", x: r6(L / 2), y: r6(y0 + gat.hoogte / 2), l: gat.lengte, b: gat.hoogte, straal: gat.straal };
+  return { omtrek, gat: { x: r6(L / 2 - gat.lengte / 2), y: y0, l: gat.lengte, b: gat.hoogte, vorm } };
+}
+
+/** Gelijk schotpapier (code en maat) samen tellen; een regel zonder aantal vervalt. */
+function voegPapier(xs: Schotpapier[]): Schotpapier[] {
+  const uit: Schotpapier[] = [];
+  for (const x of xs) {
+    const y = uit.find((z) => z.code === x.code && z.lengte === x.lengte && z.breedte === x.breedte && z.rand === x.rand);
+    if (y) y.aantal += x.aantal;
+    else uit.push({ ...x });
+  }
+  return uit.filter((x) => x.aantal > 0);
+}
+
+/**
+ * MO3, FA8: het handvatschot van de ruimte van één romp (`doos`: haar eigen ruimte, pad ""). Het doorlopende schot
+ * `handvat.schot` vervalt uit de stuklijst en uit 3D; op zijn plaats staat het handvatschot (HV): twee lagen grijsbord
+ * (27.23, dikte per deel), van de beklede bodem tot `uitsteek` boven de rand, met het greepgat en de ronde bovenhoeken.
+ * In 3D is elke laag een plaat in stukken zonder naad (`stuk`, zoals een schot met een vrij gat, VV4). Het schotpapier
+ * (H11.2) gaat om beide lagen: (L + 2 × 8) × (2H + 2t); het gat wordt in het papier ingesneden zoals bij een schot met
+ * een vrij gat (VV5; voorlopig). De korte schotten tegen het handvatschot zijn t ÷ 2 korter (het schot is t dikker).
+ * Geen handvat, de methode kruis, een schot dat er niet is of een bak smaller dan 50 (`handvatSmal`): niets.
+ */
+export function metHandvat(r: TemplateResultaat, doos: RuimteMaten, t: number, p: number): TemplateResultaat {
+  const h = doos.bron.handvat;
+  if (!h || doos.maten.methode !== "doorlopend") return r;
+  const schot = r.blokken.find((b) => b.groep === "schot" && b.segment === doos.segment && b.greep?.soort === "rij" && b.greep.na === h.schot);
+  const regel = schot && r.karton.find((k) => k.code === schot.code && k.aantal > 0);
+  if (!schot || !regel || schot.prisma || schot.vorm || schot.stuk) return r;
+  // de assen: A langs het schot, B dwars erop (zoals de losse wand)
+  const aA: 0 | 2 = schot.max[0] - schot.min[0] >= schot.max[2] - schot.min[2] ? 0 : 2;
+  const aB = (2 - aA) as 0 | 2;
+  const m = handvatMaten(r6(schot.max[aA] - schot.min[aA] + 2 * p), h.uitsteek);
+  if (!m.past) return r;
+  const vloer = schot.min[1];
+  const midden = (schot.min[aB] + schot.max[aB]) / 2;
+  const am = (schot.min[aA] + schot.max[aA]) / 2;
+  const L = regel.lengte;
+  // van de beklede bodem tot `uitsteek` boven de rand van de wand (Hr), op 0,5 (H1.1)
+  const H = rondKarton(doos.Hr + m.uitsteek, "overig");
+  const { omtrek, gat } = handvatPlaat(L, H, m.gat);
+  // 3D: de bogen in stappen van 30° (minder stukken); het karton houdt de boog van VV2
+  const grof = handvatPlaat(L, H, m.gat, BOOG_3D);
+  const delen = stukken(grof.omtrek, [omtrekVan(gat.vorm, BOOG_3D)], true);
+  const [pa, pb] = vlakAssen(aB);
+  const lagen = Array.from({ length: HANDVAT.lagen }, (_, k) => {
+    const id = `${HANDVAT_CODE}${h.schot + 1}.${k + 1}`;
+    const b0 = midden - (HANDVAT.lagen * t) / 2 + k * t;
+    return delen.map((deel, i): Blok3D => {
+      const punten = deel.map(([x, y]): [number, number] => {
+        const q: Vec3 = [0, 0, 0];
+        q[aA] = r6(am - L / 2 + x);
+        q[1] = r6(vloer + y);
+        return [q[pa], q[pb]];
+      });
+      const pr = prismaBlok(`${id}-v${i + 1}`, HANDVAT_CODE, schot.groep, aB, punten, r6(b0), r6(b0 + t));
+      return { ...pr, materiaal: "karton", stuk: id, ...(schot.segment !== undefined ? { segment: schot.segment } : {}), ...(schot.greep ? { greep: schot.greep } : {}) };
+    });
+  });
+  const nieuw = lagen.flat();
+  // de korte schotten tegen het schot: het handvatschot is aan elke zijde t ÷ 2 dikker
+  const half = ((HANDVAT.lagen - 1) * t) / 2;
+  const korter = new Map<string, Blok3D>();
+  for (const b of r.blokken) {
+    if (b === schot || b.groep !== "schot" || b.segment !== schot.segment || b.materiaal !== "karton" || b.prisma || b.vorm) continue;
+    const min: Vec3 = [...b.min];
+    const max: Vec3 = [...b.max];
+    if (Math.abs(b.max[aB] - (schot.min[aB] - p)) < 1e-6) max[aB] = r6(b.max[aB] - half);
+    else if (Math.abs(b.min[aB] - (schot.max[aB] + p)) < 1e-6) min[aB] = r6(b.min[aB] + half);
+    else continue;
+    korter.set(b.id, { ...b, min, max });
+  }
+  let karton: Plaat[] = r.karton.map((k) => (k === regel ? { ...k, aantal: k.aantal - 1 } : { ...k }));
+  let papier: { code: string; van: number; naar: number }[] = [];
+  for (const b of korter.values()) {
+    const oud = r.blokken.find((x) => x.id === b.id)!;
+    const lengte = oud.max[aB] - oud.min[aB];
+    const k = karton.filter((x) => x.code === b.code && x.aantal > 0).sort((x, y) => Math.abs(x.exact.lengte - lengte) - Math.abs(y.exact.lengte - lengte))[0];
+    if (!k) continue;
+    k.aantal -= 1;
+    const exact = { lengte: r6(k.exact.lengte - half), breedte: k.exact.breedte };
+    const lang = rondKarton(exact.lengte, k.afronding);
+    const al = karton.find((x) => x.code === k.code && x.lengte === lang && x.breedte === k.breedte && x !== k && !x.gaten && !x.vorm);
+    if (al) al.aantal += 1;
+    else karton = [...karton.slice(0, karton.indexOf(k) + 1), { ...k, aantal: 1, lengte: lang, exact }, ...karton.slice(karton.indexOf(k) + 1)];
+    papier.push({ code: k.code, van: k.lengte + 2 * 8, naar: lang + 2 * 8 });
+  }
+  karton = [...karton.filter((k) => k.aantal > 0), { ...plaat(HANDVAT_CODE, L, H, "overig", HANDVAT.lagen), vorm: omtrek, gaten: [gat] }];
+  const dik = HANDVAT.lagen * t;
+  const bekleding = r.bekleding.map((v): Bekledingsvlak => {
+    if (!v.blokken.some((b) => b.id === schot.id)) return v;
+    const blokken = v.blokken.flatMap((b): Blokzijde[] => (b.id === schot.id ? nieuw.map((x) => ({ ...b, id: x.id })) : [b]));
+    if (!v.extra?.schotten) return { ...v, blokken };
+    let lijst = v.extra.schotten.map((x) => ({ ...x }));
+    const eigen = lijst.find((x) => x.code === regel.code && x.aantal > 0);
+    if (eigen) eigen.aantal -= 1;
+    for (const w of papier) {
+      const x = lijst.find((y) => y.code === w.code && y.lengte === w.van && y.aantal > 0);
+      if (!x) continue;
+      x.aantal -= 1;
+      lijst = [...lijst.slice(0, lijst.indexOf(x) + 1), { ...x, aantal: 1, lengte: w.naar }, ...lijst.slice(lijst.indexOf(x) + 1)];
+    }
+    papier = [];
+    // H11.2: het schotpapier om beide lagen: (L + 2 × 8) × (2H + de dikte van de twee lagen)
+    lijst.push({ code: HANDVAT_CODE, lengte: L + 2 * 8, breedte: r6(2 * H + dik), aantal: 1, rand: dik });
+    return { ...v, blokken, extra: { ...v.extra, schotten: voegPapier(lijst) } };
+  });
+  return { ...r, karton, blokken: r.blokken.flatMap((b) => (b === schot ? nieuw : [korter.get(b.id) ?? b])), bekleding };
+}

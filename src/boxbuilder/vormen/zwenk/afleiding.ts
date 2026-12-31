@@ -44,12 +44,36 @@ function burenVoor(ob: Opbouw, romp: string): { kant: Kant; buur: string }[] {
 
 /**
  * ET3 (`dichteWanden`): de wanden van een romp met draaipunten: de voorwand en de achterwand van een romp die aan een
- * armstel hangt of er een draagt. Welk deel van zo'n wand dicht is (FA1), staat in fouten.ts.
+ * armstel hangt of er een draagt. Welk deel van zo'n wand dicht is (FA1): `dichteDelen`.
  */
 export function dichteWanden(o: Pick<Ontwerp, "modulair">, romp: string): Kant[] {
   const ob = opbouwVan(o);
   const draagt = kinderenVan(ob, romp, DOOS).some((n) => zwenkt(ob.knopen[n]));
   return zwenkt(ob.knopen[romp]) || draagt ? ["voor", "achter"] : [];
+}
+
+/**
+ * ET3, FA1 (`dichteWanden`, een deel): het dichte deel van de voorwand en de achterwand van een romp, langs x in de
+ * assen van het geheel (dicht). "heel": de hele wand (de standaard, GG1, zoals 27.31 zwenkniveaus; een romp die zelf aan
+ * een armstel hangt; een armstel waarvan `bereik` de maat niet kent). Anders per armstel dat de romp draagt het stuk
+ * van de kopwand waar de bak gelijk mee ligt tot en met `bereik` (het laatste draaipunt in de wand + de halve weg opzij
+ * + 12, modules.ts). De rest van de wand is vrij voor een lade, een deurtje of een vrij gat. Geen draaipunten: geen deel.
+ */
+export function dichteDelen(o: Ontwerp, romp: string, bereik: (kind: string) => number | undefined): "heel" | { van: number; tot: number }[] {
+  if (!dichteWanden(o, romp).length) return [];
+  const ob = opbouwVan(o);
+  if (!heeftOpbouw(o) || zwenkt(ob.knopen[romp])) return "heel";
+  const maten = new Map(rompMaten(o).rompen.map((x) => [x.naam, x]));
+  const uit: { van: number; tot: number }[] = [];
+  for (const n of kinderenVan(ob, romp, DOOS).filter((x) => zwenkt(ob.knopen[x]))) {
+    const m = maten.get(n);
+    const lang = bereik(n);
+    if (!m || m.eind === undefined || m.kant === undefined || lang === undefined) return "heel";
+    // het buiteneind van de bak ligt gelijk met de kopwand; het dichte deel loopt van daar naar het midden
+    const binnen = m.eind - m.kant * lang;
+    uit.push({ van: Math.min(m.eind, binnen), tot: Math.max(m.eind, binnen) });
+  }
+  return uit;
 }
 
 /** ET3 (`naadWanden`): een wand waar een andere romp minder dan 2 × 1,4 voor staat. `o` is het hele ontwerp. */
