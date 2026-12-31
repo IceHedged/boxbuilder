@@ -230,6 +230,7 @@ export function dichteWandenVan(o: Ontwerp, romp: string): Kant[] {
  * RP2, ZN1 (V567, voorlopig): de wanden van een romp aan de naad (de tabel BASIS, `naadWanden`): de andere zwenkbak staat
  * er dicht 1,6 voor. Dicht voor een lade, een deurtje en een schuifdeksel; een vrij gat mag. Een andere romp of basis: geen.
  */
-export function naadWandenVan(o: Pick<Ontwerp, "modulair">, romp: string): Kant[] {
-  return [...(BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].naadWanden?.[romp] ?? [])];
+export function naadWandenVan(o: Ontwerp, romp: string): Kant[] {
+  // 27.35, ET3 (0.9.12): een vorm leidt de wanden aan een naad per romp af; anders de tabel
+  return [...(vormVanOntwerp(o).naadWanden?.(o, romp) ?? BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].naadWanden?.[romp] ?? [])];
 }

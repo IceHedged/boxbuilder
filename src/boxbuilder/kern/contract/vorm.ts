@@ -95,6 +95,8 @@ export interface Vorm {
   scharnierenInRomp?(r: MetPlan): readonly string[];
   /** H1, RP2, 27.35 ET3: de dichte wanden van een romp (geen lade, deurtje of vrij gat); ontbreekt: de tabel BASIS. */
   dichteWanden?(o: Pick<Ontwerp, "modulair">, romp: string): Kant[];
+  /** H1, RP2, 27.35 ET3: de wanden van een romp waar een andere romp dicht voor staat; ontbreekt: de tabel BASIS. */
+  naadWanden?(o: Ontwerp, romp: string): Kant[];
   /** H8: de open stand in "Klaar" en op het voorblad, uit de stand van altijd (`standBij(r, 1)`). */
   openStand?(r: Pick<TemplateResultaat, "lades">, stand: Stand): Stand;
 }
