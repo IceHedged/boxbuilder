@@ -8,6 +8,7 @@ import { rondKarton } from "../afronden";
 import { vlak, type Bekledingsvlak } from "../bekleding/vlakken";
 import type { Gebied } from "../bouwstenen/opening";
 import { plaat, type Plaat } from "../bouwstenen/karton";
+import { vormVanOntwerp } from "../contract/vormen";
 import type { Ontwerp } from "../ontwerp";
 import { blokTussen, type Blok3D, type Vec3 } from "../ruimte";
 import { dikten } from "../templates/gemeen";
@@ -204,7 +205,8 @@ export function etiketPlannen(o: Ontwerp, romp?: string): { plannen: EtiketPlan[
   const m = o.modulair ?? STANDAARD_MODULAIR;
   const regel = BASIS[m.basis];
   // SI3: de wanden waar een ander deel voor ligt: die van de basis, en die van deze romp (de binnenwand van een zwenkbak)
-  const bedekt: readonly Kant[] = [...regel.etiketBedekt, ...((romp !== undefined && regel.etiketBedektRomp?.[romp]) || [])];
+  // 27.35, ET3 (0.9.12): een vorm leidt die wanden per romp af; anders de tabel
+  const bedekt: readonly Kant[] = vormVanOntwerp(o).etiketBedekt?.(o, romp) ?? [...regel.etiketBedekt, ...((romp !== undefined && regel.etiketBedektRomp?.[romp]) || [])];
   const { t, p } = dikten(o);
   const doos = doosMaten(o);
   const netto = doos.netto;
