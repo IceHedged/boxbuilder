@@ -5,9 +5,9 @@
 import { breedtePt } from "../../gedeeld/lettertype/maten";
 import { VOETJE_CODE } from "../kern/modulair/sier";
 import { plaatLabels } from "../kern/kartonindeling";
-import type { Aftekening, AftekenDeel, GedeeldeSnee, Inzet, Segment } from "../kern/aftekenen";
+import { INZET_VERGROTING, MAAT_GRENS, opVel, type Aftekening, type AftekenDeel, type GedeeldeSnee, type Inzet, type Segment } from "../kern/aftekenen";
 import { binnenPunt } from "../kern/polygoon";
-import { INZET_VERGROTING, MAAT_GRENS, opVel } from "../kern/aftekenen";
+import { boorkruisSvg } from "./boorkruis";
 import { knipVanHoek } from "../kern/bekleding/schuin";
 import type { Lijn, Punt } from "../kern/uitslag";
 import { dichtstePunt, letterKader, lijnRaaktKader, nieuwePlaatser, overlappen, plaatsBijLijn, spreid, tekstKader, type GeplaatstLabel, type Kader } from "./labels";
@@ -637,7 +637,7 @@ const INKEPING_KLEUR = "#1d4e89";
 export interface GatOpVel {
   /** Het label van de plaat op het vel. */
   label: string;
-  soort: "gat" | "uitsparing" | "knip";
+  soort: "gat" | "uitsparing" | "knip" | "kruis";
   /** OP5: de twee plaatsmaten: vanaf de linkerrand en vanaf de onderrand van de plaat. */
   vanLinks: number;
   vanOnder: number;
@@ -973,7 +973,7 @@ export function tekenAftekening(a0: Aftekening, t: AftekenTeksten, papierKleur: 
   // H30, OP5: elk gat met zijn omtrek (een snijlijn door de plaat) en elke opening met haar twee plaatsmaten (vanaf de
   // linkerrand en vanaf de onderrand van de plaat) en haar maat l × b. Een uitsparing ligt al in de contour.
   for (const k of gaten) {
-    if (k.soort === "gat") uit.push(`<path d="${pad(k.omtrek)}" fill="white" stroke="${STIJL.snij.kleur}" stroke-width="0.5" data-gat="omtrek"/>`);
+    if (k.soort === "gat") uit.push(`<path d="${pad(k.omtrek)}" fill="white" stroke="${STIJL.snij.kleur}" stroke-width="0.5" data-gat="omtrek"/>`); else if (k.soort === "kruis") uit.push(boorkruisSvg(P(k.midden), s)); // 27.35, BO11: het kruisje van een boorgat
     const label = (x: number, y: number, inhoud: string, soort: string) => {
       if (t.vrijVel) return;
       const b = tekstKader(0, 0, inhoud, 1.9).b;
@@ -994,7 +994,7 @@ export function tekenAftekening(a0: Aftekening, t: AftekenTeksten, papierKleur: 
     };
     maat(k.maatLinks, k.vanLinks, toon.x, "links");
     maat(k.maatOnder, k.vanOnder, toon.y, "onder");
-    if (k.soort === "knip") continue;
+    if (k.soort === "knip" || k.soort === "kruis") continue;
     const m = P(k.midden);
     // V436: een rond gat met zijn middellijn
     label(m.x, m.y, k.vorm === "cirkel" && Math.abs(k.l - k.b) < 1e-6 ? `Ø ${g(toon.l)}` : `${g(toon.l)} × ${g(toon.b)}`, "maat");

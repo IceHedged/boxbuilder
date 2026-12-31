@@ -9,6 +9,7 @@ import type { Blok3D, Vec3 } from "../kern/ruimte";
 import { vlakkenVan } from "../kern/zicht";
 import type { PapierDeel, PapierResultaat } from "../kern/papier";
 import { gatenOpVel, inkepingenOpVel, knippenOpVel, tekenAftekening, velTekens, type AftekenTeksten } from "../teken/aftekentekening";
+import { boorDoorsneden, kruisjesOpVel, type BoorgatenPerCode } from "../teken/boorkruis";
 import { tegelsMetInhoud, verdeelInTegels } from "../kern/tegels";
 import { inhoudVan, overzichtSvg, tegelSvg, type TegelTeksten } from "../teken/tegel";
 import { snijoverzichtPagina, voorbladTemplate, type HandleidingTeksten, type PapierInfo, type VoorbladBeeld, type VouwkartonInfo } from "../teken/handleiding";
@@ -255,7 +256,7 @@ const KARTON_VEL = "#b9b6ae";
  * Hoofdstuk 9, H14 E6: aftekentekening van het grijsbord (per dikte eigen vellen) en de print 1:1 daarvan (P7).
  * Gebruikt door de generator (H20).
  */
-export function grijsbordPaginas(stuklijst: Stuklijst, tk: HandleidingTeksten, keuze: Exportkeuze, t: number, formaten: readonly Grijsbordformaat[] = STANDAARD_FORMATEN, instelling: GrijsbordInstelling = {}): { inhoud: Pagina[]; print: Pagina[] } {
+export function grijsbordPaginas(stuklijst: Stuklijst, tk: HandleidingTeksten, keuze: Exportkeuze, t: number, formaten: readonly Grijsbordformaat[] = STANDAARD_FORMATEN, instelling: GrijsbordInstelling = {}, boorgaten?: BoorgatenPerCode): { inhoud: Pagina[]; print: Pagina[] } {
   const inhoud: Pagina[] = [];
   const print: Pagina[] = [];
   const reeksen = grijsbordPerDikte(stuklijst, formaten, instelling);
@@ -264,7 +265,10 @@ export function grijsbordPaginas(stuklijst: Stuklijst, tk: HandleidingTeksten, k
     // GB4: "Grijsbord – vel 2 van 5 (A5, 148 × 210)"; GB12 (plan 0.6.1): het grootste restdeel
     const basis = tk.t("afteken.karton", { nr: String(i + 1), totaal: String(vellen.length), naam, breedte: tk.g(a.vel.breedte), hoogte: tk.g(a.vel.hoogte) });
     const metDikte = reeksen.length > 1 || dikte !== t ? `${basis} · ${tk.t("afteken.grijsbordDikte", { dikte: tk.g(dikte) })}` : basis;
-    const titel = rest && rest.b >= 10 && rest.h >= 10 ? `${metDikte} · ${tk.t("afteken.rest", { b: tk.g(rest.b), h: tk.g(rest.h) })}` : metDikte;
+    const metRest = rest && rest.b >= 10 && rest.h >= 10 ? `${metDikte} · ${tk.t("afteken.rest", { b: tk.g(rest.b), h: tk.g(rest.h) })}` : metDikte;
+    // 27.35, BO11: een vel met kruisjes zegt wat zij zijn; zonder boorgaten is de titel zoals hij was (BO12)
+    const boor = boorDoorsneden(a, boorgaten);
+    const titel = boor.length ? `${metRest} · ${tk.t("boren.velZin", { d: boor.map(tk.g).join(" / ") })}` : metRest;
     if (magAftekenen(keuze, "grijsbord")) {
       inhoud.push({
         titel,
@@ -304,8 +308,8 @@ export function grijsbordPaginas(stuklijst: Stuklijst, tk: HandleidingTeksten, k
             KARTON_VEL,
             // H28, MG9 (MM5): de inkepingen voor de magneten
             inkepingenOpVel(a, stuklijst, instelling.stukLetter),
-            // H30, OP5: de gaten en uitsparingen met hun plaatsmaten en maat
-            gatenOpVel(a, stuklijst, instelling.stukLetter),
+            // H30, OP5: de gaten en uitsparingen met hun plaatsmaten en maat; 27.35, BO11: de kruisjes van de boorgaten met hun twee maten
+            [...gatenOpVel(a, stuklijst, instelling.stukLetter), ...kruisjesOpVel(a, boorgaten)],
           ),
       });
     }
@@ -317,7 +321,7 @@ export function grijsbordPaginas(stuklijst: Stuklijst, tk: HandleidingTeksten, k
       const tt = { printinstructie: tk.t("print.instructie"), controle: tk.t("print.controle"), overzicht: tk.t("print.overzicht"), titel, getal: tk.g };
       print.push({ titel: `${tk.t("print.overzicht")} – ${titel}`, maak: () => overzichtSvg(a, ind, tegels, KARTON_VEL, tt) });
       for (const tegel of tegels) {
-        print.push({ titel: `${tegel.code} – ${titel}`, formaat: ind.oriëntatie, maak: () => tegelSvg(a, ind, tegel, KARTON_VEL, tt, codes, inkepingenOpVel(a, stuklijst, instelling.stukLetter), gatenOpVel(a, stuklijst, instelling.stukLetter)) }); // H28, MG9; H30, OP5
+        print.push({ titel: `${tegel.code} – ${titel}`, formaat: ind.oriëntatie, maak: () => tegelSvg(a, ind, tegel, KARTON_VEL, tt, codes, inkepingenOpVel(a, stuklijst, instelling.stukLetter), [...gatenOpVel(a, stuklijst, instelling.stukLetter), ...kruisjesOpVel(a, boorgaten)]) }); // H28, MG9; H30, OP5; 27.35, BO11
       }
     }
   });

@@ -6,6 +6,7 @@ import type { Lijn, Punt } from "../kern/uitslag";
 import { breedtePt } from "../../gedeeld/lettertype/maten";
 import { pasGrootte } from "./aftekentekening";
 import { STIJL } from "./uitslag";
+import { boorkruisSvg } from "./boorkruis";
 
 export interface TegelTeksten {
   /** P1: "Print op werkelijke grootte (100 %)". */
@@ -72,7 +73,7 @@ export function tegelSvg(
   /** H28, MG9 (MM5): de omtrek van elke inkeping (velcoördinaten); alleen op de tegels waar zij op ligt. */
   inkepingen: { omtrek: Punt[] }[] = [],
   /** H30, OP5: de omtrek van elk gat (velcoördinaten), een snijlijn; een uitsparing ligt al in de contour. */
-  gaten: { omtrek: Punt[]; soort: "gat" | "uitsparing" | "knip" }[] = [],
+  gaten: { omtrek: Punt[]; soort: "gat" | "uitsparing" | "knip" | "kruis"; midden?: Punt }[] = [],
 ): string {
   const { pagina } = ind;
   const ox = MARGE - tegel.x;
@@ -108,6 +109,14 @@ export function tegelSvg(
     const ys = k.omtrek.map((p) => p.y);
     if (Math.max(...xs) < tegel.x || Math.min(...xs) > tegel.x + tegel.b || Math.max(...ys) < tegel.y || Math.min(...ys) > tegel.y + tegel.h) continue;
     inhoud.push(`<path d="${pad(k.omtrek)}" fill="#fff" stroke="${STIJL.snij.kleur}" stroke-width="${STIJL.snij.dikte}" data-gat="omtrek"/>`);
+  }
+  // 27.35, BO11: het kruisje van een boorgat op ware grootte; op een naad op beide tegels
+  for (const k of gaten) {
+    if (k.soort !== "kruis" || !k.midden) continue;
+    const xs = k.omtrek.map((p) => p.x);
+    const ys = k.omtrek.map((p) => p.y);
+    if (Math.max(...xs) < tegel.x || Math.min(...xs) > tegel.x + tegel.b || Math.max(...ys) < tegel.y || Math.min(...ys) > tegel.y + tegel.h) continue;
+    inhoud.push(boorkruisSvg(k.midden, 1));
   }
   delen.push(`<g clip-path="url(#${clip})"><g transform="translate(${n3(ox)} ${n3(oy)})">${inhoud.join("")}</g></g>`);
 
