@@ -4,7 +4,6 @@
 // alleen typen uit de regels. Zuivere functies, geen DOM. Alle maten in mm.
 import type { Blok3D, Vec3 } from "../../kern/ruimte";
 import type { TemplateResultaat } from "../../kern/templates/type";
-import { GROEP_ARM } from ".";
 
 /** BO8: een boorgat op een kartondeel: x vanaf de linkerrand en y vanaf de onderrand van het karton, van buiten gezien; d = de doorsnee. */
 export interface Boorgat {
@@ -60,7 +59,7 @@ export function boorgatenInBlokken(r: Doos): BoorgatInBlok[] {
       for (const id of a.blokken) {
         const blok = perId.get(id);
         const plaat = blok ? armPlaat.get(blok.code) : undefined;
-        if (!blok || !plaat || blok.groep !== GROEP_ARM) continue;
+        if (!blok || !plaat) continue;
         const half = plaat.breedte / 2;
         uit.push({ blok: id, code: blok.code, punt: a.inDoos, x: r4(half), y: r4(half), d });
         uit.push({ blok: id, code: blok.code, punt: a.inBak, x: r4(plaat.lengte - half), y: r4(half), d });
