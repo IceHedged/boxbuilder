@@ -173,6 +173,8 @@ export interface Ruimte {
   inhoud: Record<string, Niveau[]>;
   /** H27.25, LW1 (V330): de nummers van de doorlopende schotten die los zijn (0 = het schot tussen rij 1 en rij 2). */
   losseWanden?: number[];
+  /** 27.35, MO3 (0.9.12): het doorlopende schot met een handvat (alleen in een romp van een opbouw). */
+  handvat?: import("./module/handvat").Handvat;
 }
 
 /** H27, MR4, MR16 (MD4, daar `Bak`): een losse bak met een eigen ruimte. */
