@@ -79,7 +79,7 @@
 {/snippet}
 
 <ul class="boom" data-opbouw-boom>{@render tak(boom)}</ul>
-{#if Bediening && doe}<Bediening ontwerp={staat.ontwerp} {kies} {doe} />{/if}
+{#if Bediening && doe}<Bediening ontwerp={staat.ontwerp} {kies} {doe} {romp} />{/if}
 
 <style>
   ul {

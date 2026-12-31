@@ -1,6 +1,8 @@
-// H27, 27.35 BD1, BD4, OB6, FA9, FA10, BO4, BO5 (0.9.12, fase D): de bediening van de opbouw in het venster Opbouw:
+// H27, 27.35 BD1–BD6, OB6, MO3, FA9, FA10, BO4, BO5 (0.9.12, fase D): de bediening van de opbouw in het venster Opbouw:
 // een voorbeeld kiezen, een romp op de rand toevoegen (zone en koppeling) en weghalen, een titel geven, de werkwijze voor
-// de gaten en het been van de splitpen. Met FOTO_MAP=<map> maakt de test een schermbeeld van het venster met doos 6.
+// de gaten en het been van de splitpen; van de gekozen romp de koppeling, de plaats, de maten, het armstel en het handvat;
+// links en rechts gelijk; de snelle keuze Middenbak; slepen naar een andere zone. Met FOTO_MAP=<map> maakt de test een
+// schermbeeld van het venster met doos 6 (beeld-bediening-doos6.png) en met de gekozen middenbak (beeld-bediening-2.png).
 import { expect, test, type Page } from "@playwright/test";
 import { nieuwOntwerp, zorgVoorVenster } from "../../helpers/box";
 import { kiesUit } from "../../helpers/keuzelijst";
@@ -120,4 +122,152 @@ test("FA10: het voorbeeld doos 6 vervangt het ontwerp; Ongedaan maken gaat terug
   await ongedaan(page).click();
   await expect(rompen(page)).toHaveCount(2);
   await expect(page.locator("#Li")).toHaveValue("200");
+});
+
+const eigenschappen = (page: Page) => bediening(page).locator("[data-ob-eigenschappen]");
+const rompVan = (page: Page, naam: string) => bediening(page).locator(`[data-ob-romp="${naam}"]`);
+
+test("OU1: de standaard: de werkromp is de doos, er staan geen eigenschappen; BD2: een romp kiezen in de boom of in de lijst toont ze", async ({ page }) => {
+  await kiesBasis(page);
+  await expect(eigenschappen(page)).toHaveCount(0);
+  await expect(bediening(page).locator('[data-ob-snel="middenbak"]')).toBeVisible();
+  await rompVan(page, "zwenkLinks").locator("[data-ob-kies]").click();
+  await expect(eigenschappen(page)).toHaveAttribute("data-ob-eigenschappen", "zwenkLinks");
+  await expect(rompVan(page, "zwenkLinks").locator("[data-ob-kies]")).toHaveAttribute("aria-pressed", "true");
+  await expect(boomRompen(page).nth(1)).toHaveAttribute("aria-pressed", "true");
+  // de standaard: zwenk, links, een paar, de maten afgeleid, de breedte volgt de doos, geen handvat
+  const e = eigenschappen(page);
+  await expect(e.locator('[data-ob-rk="zwenk"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(e.locator('[data-ob-rp="links"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(e.locator('[data-ob-rp="rechts"]')).toHaveAttribute("aria-disabled", "true");
+  await expect(e.locator("[data-ob-paar]")).toHaveAttribute("aria-checked", "true");
+  await expect(e.locator("#ob-Li")).toHaveValue("97");
+  await expect(e.locator("#ob-Wi")).toBeDisabled();
+  await expect(e.locator("#ob-arm-lagen")).toHaveValue("3");
+  await expect(e.locator("[data-ob-handvat]")).toHaveAttribute("aria-disabled", "true");
+  // BD2: de boom kiest de andere romp
+  await boomRompen(page).nth(2).click();
+  await expect(eigenschappen(page)).toHaveAttribute("data-ob-eigenschappen", "zwenkRechts");
+  await boomRompen(page).nth(0).click();
+  await expect(eigenschappen(page)).toHaveCount(0);
+});
+
+test("BD6, BD4, MO3, FA9: de snelle keuze Middenbak; haar lengte vastzetten en weer afleiden; een weigering staat bij het veld; het handvat van doos 6", async ({ page }) => {
+  test.setTimeout(180_000);
+  await kiesBasis(page);
+  await page.locator("#Li").fill("300");
+  await page.locator("#Li").press("Enter");
+  // BD6: één klik: een vaste bak op het midden; zij is de gekozen romp
+  await bediening(page).locator('[data-ob-snel="middenbak"]').click();
+  await expect(rompen(page)).toHaveCount(3);
+  const e = eigenschappen(page);
+  await expect(e).toHaveAttribute("data-ob-eigenschappen", "r1");
+  await expect(bediening(page).locator('[data-ob-snel="middenbak"]')).toHaveAttribute("aria-disabled", "true");
+  await expect(e.locator('[data-ob-rk="vast"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(e.locator('[data-ob-rk="zwenk"]')).toHaveAttribute("aria-disabled", "true");
+  await expect(e.locator("[data-ob-paar]")).toHaveCount(0);
+  await expect(e.locator("#ob-arm-lagen")).toHaveCount(0);
+  // BD4, OB5: de lengte is afgeleid (56); vastzetten op 70; het slot zet haar weer op afgeleid
+  const li = e.locator("#ob-Li");
+  await expect(li).toHaveValue("56");
+  await li.fill("70");
+  await li.press("Tab");
+  await expect(li).toHaveValue("70");
+  // FA9: een lengte die niet past: de reden en de remedie staan bij het veld; het ontwerp verandert niet
+  await li.fill("400");
+  await expect(e.locator('[data-ob-fout="maat-Li"]')).toContainText("Deze maat past niet");
+  await li.press("Tab");
+  await expect(li).toHaveValue("70");
+  await e.locator(".veld", { has: page.locator("#ob-Li") }).getByRole("button").click();
+  await expect(li).toHaveValue("56");
+  await expect(e.locator('[data-ob-fout="maat-Li"]')).toHaveCount(0);
+  // KL5: de koppeling Los
+  await e.locator('[data-ob-rk="los"]').click();
+  await expect(rompVan(page, "r1")).toHaveAttribute("data-ob-koppeling", "los");
+  await ongedaan(page).click();
+  await expect(rompVan(page, "r1")).toHaveAttribute("data-ob-koppeling", "vast");
+  // MO3: zonder doorlopend schot kan het handvat niet
+  await expect(e.locator("[data-ob-handvat]")).toHaveAttribute("aria-disabled", "true");
+  // doos 6 heeft het handvatschot: de uitsteek 40; 60 kan; uit en weer aan
+  await kiesUit(bediening(page).getByTestId("ob-voorbeeld"), /doos 6/);
+  await rompVan(page, "r1").locator("[data-ob-kies]").click();
+  await expect(e.locator("[data-ob-handvat]")).toHaveAttribute("aria-checked", "true");
+  const uitsteek = e.locator("#ob-uitsteek");
+  await expect(uitsteek).toHaveValue("40");
+  if (process.env.FOTO_MAP) {
+    await page.mouse.move(700, 60);
+    await page.waitForTimeout(800);
+    await page.getByRole("dialog", { name: "Opbouw", exact: true }).screenshot({ path: `${process.env.FOTO_MAP}/beeld-bediening-2.png` });
+  }
+  await uitsteek.fill("60");
+  await uitsteek.press("Tab");
+  await expect(uitsteek).toHaveValue("60");
+  await e.locator("[data-ob-handvat]").click();
+  await expect(e.locator("[data-ob-handvat]")).toHaveAttribute("aria-checked", "false");
+  await expect(e.locator("#ob-uitsteek")).toHaveCount(0);
+  await e.locator("[data-ob-handvat]").click();
+  await expect(e.locator("#ob-uitsteek")).toHaveValue("40");
+});
+
+test("BD5, BD4, AK7: links en rechts samen; de schakelaar zet de koppeling van het paar uit; het armstel", async ({ page }) => {
+  test.setTimeout(120_000);
+  await kiesBasis(page);
+  await page.locator("#Li").fill("300");
+  await page.locator("#Li").press("Enter");
+  await rompVan(page, "zwenkLinks").locator("[data-ob-kies]").click();
+  const e = eigenschappen(page);
+  // BD5: de hoogte van de linker bak geldt ook voor de rechter
+  const hi = e.locator("#ob-Hi");
+  await expect(hi).toHaveValue("38");
+  await hi.fill("45");
+  await hi.press("Tab");
+  await rompVan(page, "zwenkRechts").locator("[data-ob-kies]").click();
+  await expect(e).toHaveAttribute("data-ob-eigenschappen", "zwenkRechts");
+  await expect(e.locator("#ob-Hi")).toHaveValue("45");
+  // AK7: de breedte van de arm, voor het paar
+  const breed = e.locator("#ob-arm-breedte");
+  await expect(breed).toHaveValue("15");
+  await breed.fill("20");
+  await breed.press("Tab");
+  await rompVan(page, "zwenkLinks").locator("[data-ob-kies]").click();
+  await expect(e.locator("#ob-arm-breedte")).toHaveValue("20");
+  // de schakelaar uit: alleen deze romp wijzigt
+  await e.locator("[data-ob-paar]").click();
+  await expect(e.locator("[data-ob-paar]")).toHaveAttribute("aria-checked", "false");
+  await e.locator('[data-ob-rk="los"]').click();
+  await expect(rompVan(page, "zwenkLinks")).toHaveAttribute("data-ob-koppeling", "los");
+  await expect(rompVan(page, "zwenkRechts")).toHaveAttribute("data-ob-koppeling", "zwenk");
+  await expect(e.locator("#ob-arm-breedte")).toHaveCount(0);
+  await expect(e.locator("#ob-Wi")).toBeEnabled();
+});
+
+test("BD3, BD1: slepen naar een andere zone: de vrije zones lichten op, een bezette zone is grijs; de plaats in de eigenschappen doet hetzelfde", async ({ page }) => {
+  test.setTimeout(120_000);
+  await kiesBasis(page);
+  // de rechter bak weg; de linker bak los: zij kan naar het midden, naar rechts en naar de hele rand
+  await rompVan(page, "zwenkRechts").locator("[data-ob-weg]").click();
+  await bediening(page).locator("[data-ob-weg-ja]").click();
+  await expect(rompen(page)).toHaveCount(1);
+  await rompVan(page, "zwenkLinks").locator("[data-ob-kies]").click();
+  const e = eigenschappen(page);
+  // FA9: een zwenkbak kan niet naar het midden: de weigering staat bij de plaats
+  await e.locator('[data-ob-rp="midden"]').click();
+  await expect(e.locator('[data-ob-fout="plaats"]')).toContainText("Op deze plaats kan deze romp niet staan.");
+  await e.locator('[data-ob-rk="los"]').click();
+  await e.locator('[data-ob-rp="midden"]').click();
+  await expect(rompVan(page, "zwenkLinks")).toHaveAttribute("data-ob-zone", "midden");
+  // BD3: slepen aan de greep naar de zone rechts
+  const greep = rompVan(page, "zwenkLinks").locator("[data-ob-sleep]");
+  await greep.hover();
+  await page.mouse.down();
+  await page.mouse.move(200, 300, { steps: 5 });
+  const zones = bediening(page).locator("[data-ob-sleep-zones]");
+  await expect(zones.locator("[data-ob-sleep-zone]")).toHaveCount(3);
+  await expect(zones.locator('[data-ob-sleep-zone="rechts"]')).toHaveClass(/vrij/);
+  await zones.locator('[data-ob-sleep-zone="rechts"]').hover();
+  await page.mouse.up();
+  await expect(rompVan(page, "zwenkLinks")).toHaveAttribute("data-ob-zone", "rechts");
+  await expect(zones).toHaveCount(0);
+  await ongedaan(page).click();
+  await expect(rompVan(page, "zwenkLinks")).toHaveAttribute("data-ob-zone", "midden");
 });
