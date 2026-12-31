@@ -5,7 +5,7 @@
 import type { Sleutel } from "../../../i18n";
 import type { Bouwplan } from "../bouwplan";
 import type { ZwenkMaten } from "../../vormen/zwenk/regels";
-import type { Tekst } from "../handleiding";
+import type { HStap, Tekst } from "../handleiding";
 import type { Beeld } from "../instructie/handeling";
 import type { Beelden, ReceptContext } from "../instructie/recept";
 import type { Basis, BasisRegel } from "../modulair/basis";
@@ -47,8 +47,15 @@ export interface Vorm {
   lagenUitleg?(onderdeel: string): string | undefined;
   /** H5, ZN3: de uitleg van de stap die gaten door het beklede bord prikt, na het bekleden van de buitenkant; undefined: geen gaten. */
   gatenUitleg?(r: MetPlan, onderdeel: string): Tekst | undefined;
-  /** H5, ZN3: de splitpennen: hun maten, het gat en het aantal (de verbinding "splitpen" en de greep "splitpengat"). */
-  splitpen?(r: MetPlan): ZwenkMaten["splitpen"];
+  /**
+   * H5, ZN3: de splitpennen: hun maten, het gat en het aantal (de verbinding "splitpen" en de greep "splitpengat").
+   * 27.35, HB3, BO6: met een samenvoeging: `inStap` = het aantal splitpennen van die stap (ontbreekt: de helft); `been`: de regel noemt de doorsnee en het been.
+   */
+  splitpen?(r: MetPlan, samenvoeging?: string): ZwenkMaten["splitpen"] & { inStap?: number; been?: boolean };
+  /** H6, 27.35 BO6, BO15, BO17: wat een stap van de vorm nog nodig heeft: hulpmiddelen en notities bij de kolom "Nodig". */
+  stapNodig?(r: Pick<TemplateResultaat, "modulair" | "blokken" | "karton">, s: Pick<HStap, "id" | "greep" | "samenvoeging">): { hulp?: Tekst[]; notities?: Tekst[] } | undefined;
+  /** H5, 27.35 HB3, BO14, BO15: de vorm schikt de stappen van het geheel (vóór de droogtijd en de nummers): een stap erbij, een andere plaats, een andere kop of uitleg. */
+  stappen?(r: Pick<TemplateResultaat, "modulair" | "blokken" | "karton">, uit: Omit<HStap, "nummer" | "aanzicht">[]): void;
   /** H5, 27.35 BO8: per code van een kartondeel de boorgaten van één exemplaar: x vanaf de linkerrand, y vanaf de onderrand (karton, van buiten gezien), d = de doorsnee; undefined: geen boren. */
   boorgaten?(r: Pick<TemplateResultaat, "modulair" | "blokken" | "karton">): Readonly<Record<string, readonly { x: number; y: number; d: number }[]>> | undefined;
   /** H6, V609: de kartondelen één keer op de tafel: altijd, of boven 45 delen. */

@@ -24,6 +24,7 @@ import { armCode, ARM_VLAK, armstelMaten, r6, SPLITPEN_CODE, ZWENK_LETTER, ZWENK
 import { zwenkFouten, zwenkLosseBakken } from "./fouten";
 import { bouwKetting, type ZwenkArm } from "./koppeling/ketting";
 import { montages, rompDeelId } from "./bouwplan";
+import { armHulpmiddelen } from "./boorstap";
 import { rompLetters, rompNaamVan, zwenkDiepte } from "./namen";
 import { heeftOpbouw, opbouwVan, werkwijze } from "./opbouw";
 import { armstelKeuze, rompMaten } from "./zones";
@@ -257,7 +258,7 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
   const armBlokkenUit = armCodeVan.size ? armBlokken.map((b) => (armCodeVan.has(b.id) ? { ...b, code: armCodeVan.get(b.id)! } : b)) : armBlokken;
   const hulpmiddelen: Hulpmiddel[] = [];
   for (const h of [...(doosR.hulpmiddelen ?? []), ...geplaatst.flatMap((g) => g.r.hulpmiddelen ?? [])]) voegHulpmiddel(hulpmiddelen, { ...h });
-  if (splitpennen > 0) hulpmiddelen.push({ code: SPLITPEN_CODE, lengte: maten.splitpen.lengte, breedte: maten.splitpen.doorsnee, aantal: splitpennen });
+  hulpmiddelen.push(...armHulpmiddelen(maten.splitpen, splitpennen, werkwijze(o).boren)); // (27.35, BO6: bij boren ook de boor en de priem)
   // ZN2, V602 (stap E): de bekleding van de armen: één vel per arm om de drie lagen heen. De omslag is de dikte van de arm
   // en dan tot 0,5 voor het midden van de binnenkant: de twee lange flappen raken elkaar bijna en dekken de binnenkant
   // (die tegen de wand ligt); een los vel op de binnenkant is niet nodig
