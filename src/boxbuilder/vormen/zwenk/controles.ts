@@ -1,0 +1,321 @@
+// H27, 27.35 PA1, PA2, BN1, BN2, VG1, VG2, KA1–KA4, BO5 (0.9.12): de controles van de opbouw, in de volgorde pas → baan →
+// volgorde → kantelen, en het been van de splitpen bij boren. Alleen wat voor één laag geldt (fase D): de trap en de kap
+// volgen bij hun koppeling. Dit bestand hoort bij de laag van de regels. Zuivere functies over het ontwerp en het
+// resultaat, geen DOM. Alle maten in mm; de massa in gram.
+import { kb5Van, type BaanBotsing } from "../../kern/botsing-baan";
+import { P, standaardInstellingen, type Ontwerp } from "../../kern/ontwerp";
+import { matPunt, type Blok3D, type Vec3 } from "../../kern/ruimte";
+import { standInFasen, standMatrices, type Beweging, type Stand } from "../../kern/stand";
+import type { TemplateMelding } from "../../kern/templates/type";
+import { armstelMaten, zwenkMaten, type ArmstelMaten } from "./armstel";
+import { boomFouten, heeftOpbouw, metOpbouw, opbouwVan, werkwijze, type Armstel } from "./opbouw";
+import { armstelKeuze, DOOS, MIDDENBAK, rompMaten, type RompMaat } from "./zones";
+
+const r6 = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
+const r1 = (x: number) => Math.round(x * 10) / 10 + 0;
+
+/** Een uitkomst van een controle: de code (i18n `melding.zwenk-<code>`; een weigering ook `weiger.<code>`), de romp en de waarden. */
+export interface Controlefout<C extends string = string> {
+  code: C;
+  romp?: string;
+  waarden: Record<string, number | string>;
+}
+
+/** KL3, AK2: één romp aan een armstel: haar maten uit de boom, de velden van haar armstel en de maten van de armen. */
+export interface Zwenkstel {
+  romp: string;
+  ouder: string;
+  /** De naam van het armstel in de opbouw (a1, a2, …). */
+  armstel: string;
+  /** AK5: de kant waarheen de romp zwenkt. */
+  zijde: "links" | "rechts";
+  maat: RompMaat;
+  keuze: Required<Armstel>;
+  a: ArmstelMaten;
+  /** 27.31 (zwenkniveaus): de hoogte hb van de romp: het karton van haar wand (Hi + t). */
+  hb: number;
+}
+
+/**
+ * KL3, AK2, AK7, BO2: elke romp met de koppeling zwenk, met de maten van haar eigen armstel, in de volgorde van de boom.
+ * De standaard (GG1): de twee bakken van 27.31. Dezelfde invoer als het bouwen (regels.ts).
+ */
+export function zwenkStellen(o: Ontwerp): Zwenkstel[] {
+  const ob = opbouwVan(o);
+  const w = werkwijze(o);
+  const t = o.instellingen.t ?? standaardInstellingen.t;
+  const splitpen = zwenkMaten(o).splitpen.doorsnee;
+  return rompMaten(o).rompen.flatMap((maat): Zwenkstel[] => {
+    const kp = maat.knoop?.koppeling;
+    if (kp?.soort !== "zwenk" || maat.kant === undefined || maat.ouder === undefined) return [];
+    const keuze = armstelKeuze(ob.armstellen?.[kp.armstel], { lagen: w.lagen, splitpen });
+    const a = armstelMaten({ lengte: maat.bak.bekleed.lengte, t, p: P, lagen: keuze.lagen, breedte: keuze.breedte, splitpen: keuze.splitpen, gatSpel: w.gatSpel, spreiden: w.spreiden, ...(w.been !== undefined ? { been: w.been } : {}) });
+    return [{ romp: maat.naam, ouder: maat.ouder, armstel: kp.armstel, zijde: maat.kant < 0 ? "links" : "rechts", maat, keuze, a, hb: r6(maat.bak.karton.hoogte) }];
+  });
+}
+
+/**
+ * 27.31 (eindstop), AK6: de kanten van een romp waar een open zwenkbak op haar rand rust, met de lengte van die rust.
+ * De standaard: links en rechts van de doos, met dezelfde rust.
+ */
+export function openZijden(o: Ontwerp, romp: string = DOOS): Partial<Record<"links" | "rechts", number>> {
+  return Object.fromEntries(zwenkStellen(o).filter((s) => s.ouder === romp).map((s) => [s.zijde, s.a.rust]));
+}
+
+// ---- pas (PA)
+
+export type Pascode = "opbouwLaag" | "opbouwOuder" | "opbouwArmstel" | "opbouwZone" | "opbouwMaat" | "opbouwMaatKlein" | "opbouwPlaats";
+
+/** Het ontwerp met een andere vastgezette lengte Li van één romp. */
+function metLengte(o: Ontwerp, romp: string, Li: number): Ontwerp {
+  const ob = opbouwVan(o);
+  const k = ob.knopen[romp]!;
+  return metOpbouw(o, { ...ob, knopen: { ...ob.knopen, [romp]: { ...k, maten: { ...k.maten, Li } } } });
+}
+
+/**
+ * PA1, PA2 (OB2, OB3, OB5, ZO1, ZO4, ZO9): past elke romp in de boom en in haar zone? De fouten van de boom (`boomFouten`)
+ * en van het afleiden (`rompMaten`), bij hun romp. Een vastgezette maat die te groot is: `opbouwMaat` met de grootste
+ * waarde die past; te klein (de middenbak onder 30): `opbouwMaatKlein`. Een middenbak die zo lang is dat de armen van de
+ * bakken naast haar niet meer passen (27.31: het verste draaipunt blijft 12 van het eind van de bak): `opbouwMaat` bij de
+ * middenbak, met de grootste lengte waarbij de armen passen. De standaard (GG1): geen.
+ */
+export function pas(o: Ontwerp): Controlefout<Pascode>[] {
+  if (!heeftOpbouw(o)) return [];
+  const ob = opbouwVan(o);
+  const uit: Controlefout<Pascode>[] = boomFouten(ob, DOOS).map((f) => ({ code: f.code, romp: f.romp, waarden: f.waarden }));
+  const { rompen, fouten } = rompMaten(o);
+  for (const f of fouten) {
+    if (f.code !== "opbouwMaat") uit.push({ code: f.code, romp: f.romp, waarden: f.waarden });
+    else if (typeof f.waarden.min === "number" && Number(f.waarden.waarde) < f.waarden.min) uit.push({ code: "opbouwMaatKlein", romp: f.romp, waarden: { maat: f.waarden.maat!, waarde: f.waarden.waarde!, min: f.waarden.min } });
+    else uit.push({ code: "opbouwMaat", romp: f.romp, waarden: { maat: f.waarden.maat!, waarde: f.waarden.waarde!, max: f.waarden.max! } });
+  }
+  // ZO3, ZO4: de middenbak neemt lengte van de bakken naast haar: hun armen moeten blijven passen
+  const stellen = zwenkStellen(o);
+  for (const m of rompen.filter((x) => x.zone === "midden" && x.ouder !== undefined)) {
+    if (uit.some((f) => f.romp === m.naam && f.code === "opbouwMaatKlein")) continue;
+    if (stellen.filter((s) => s.ouder === m.ouder).every((s) => s.a.past)) continue;
+    const pastBij = (Li: number) => zwenkStellen(metLengte(o, m.naam, Li)).filter((s) => s.ouder === m.ouder).every((s) => s.a.past);
+    // de grootste lengte op 0,5 (H1.1) die past: korter past ook, dus halveren
+    const al = uit.find((f) => f.romp === m.naam && f.code === "opbouwMaat");
+    let laag = MIDDENBAK.min * 2;
+    let hoog = Math.floor(Math.min(m.Li, al ? Number(al.waarden.max) + 0.5 : m.Li) * 2) - 1;
+    if (hoog < laag || !pastBij(laag / 2)) continue;
+    while (laag < hoog) {
+      const mid = Math.ceil((laag + hoog) / 2);
+      if (pastBij(mid / 2)) laag = mid;
+      else hoog = mid - 1;
+    }
+    if (al) al.waarden = { ...al.waarden, max: laag / 2 };
+    else uit.push({ code: "opbouwMaat", romp: m.naam, waarden: { maat: "Li", waarde: m.Li, max: laag / 2 } });
+  }
+  return uit;
+}
+
+// ---- het been van de splitpen (BO5)
+
+/**
+ * BO5: bij boren is het been van de splitpen een gegeven (12; 8 tot en met 25). Het moet door de beklede arm (lagen × t +
+ * 2p) en de beklede wand (t + 2p) en dan nog `spreiden` (5 bij boren): naar boven op 1. Korter: de melding `splitpenKort`
+ * met de maat die nodig is, per armstel. Geen weigering. Zonder boren is het been een uitkomst (27.31): geen melding.
+ */
+export function splitpenKort(o: Ontwerp): Controlefout<"splitpenKort">[] {
+  return zwenkStellen(o).flatMap((s) => {
+    const { lengte, nodig } = s.a.splitpen;
+    return nodig !== undefined && lengte < nodig - 1e-9 ? [{ code: "splitpenKort" as const, romp: s.romp, waarden: { been: lengte, nodig, lagen: s.keuze.lagen } }] : [];
+  });
+}
+
+// ---- baan (BN)
+
+/**
+ * BN1, BN2 (27.31: botsing van de nieuwe vormen, KB5): de botsingen over de hele baan van alles wat beweegt: elke
+ * zwenkbak met wat erin en eraan hangt, tegen de middenbak, de andere bakken en de armen. Leeg = vrij. De toets zelf is
+ * KB5 (kern/botsing-baan.ts); zij kost tijd en loopt daarom niet mee bij het bouwen (het scherm toont haar al).
+ */
+export function baan(r: Parameters<typeof kb5Van>[0]): BaanBotsing[] {
+  return kb5Van(r) ?? [];
+}
+
+/** VG2: bestaat er geen volgorde zonder botsing: per paar delen dat elkaar blokkeert één regel, met de diepste overlap. */
+export function blokkeert(r: Parameters<typeof kb5Van>[0]): Controlefout<"opbouwBlokkeert">[] {
+  const perPaar = new Map<string, BaanBotsing>();
+  for (const b of baan(r)) {
+    const sleutel = [b.a, b.b].sort().join("|");
+    const al = perPaar.get(sleutel);
+    if (!al || b.diep > al.diep) perPaar.set(sleutel, b);
+  }
+  return [...perPaar.values()].map((b) => ({ code: "opbouwBlokkeert" as const, waarden: { a: b.a, b: b.b, diep: r1(b.diep) } }));
+}
+
+// ---- volgorde (VG)
+
+/** VG1: één fase van het openen: de zwenkbakken van een laag, of wat daarna opent (de inhoud, de kleppen, de lades). */
+export interface OpenFase {
+  fase: number;
+  soort: "zwenk" | "inhoud";
+  ids: string[];
+}
+
+const isArm = (id: string) => id.includes(".arm.");
+
+/**
+ * VG1 (27.31: beweging in fasen): de volgorde van openen: eerst de zwenkbakken, van onder naar boven (laag n in fase n),
+ * dan wat in de rompen zit. Per fase de vrije bewegingen (een scharnier dat zijn ouder recht volgt, telt niet).
+ */
+export function openFasen(r: Pick<Beweging, "scharnieren" | "lades">): OpenFase[] {
+  const per = new Map<number, OpenFase>();
+  const zet = (fase: number, id: string, soort: OpenFase["soort"]) => {
+    const f = per.get(fase) ?? { fase, soort, ids: [] };
+    if (soort === "zwenk") f.soort = "zwenk";
+    f.ids.push(id);
+    per.set(fase, f);
+  };
+  for (const s of r.scharnieren ?? []) if (!s.recht && s.hoek !== 0) zet(s.fase ?? 1, s.id, isArm(s.id) ? "zwenk" : "inhoud");
+  for (const l of r.lades ?? []) zet(l.fase ?? 1, l.id, "inhoud");
+  return [...per.values()].sort((a, b) => a.fase - b.fase);
+}
+
+/**
+ * VG1: klopt de volgorde? De fasen van de zwenkbakken zijn 1, 2, … zonder gat, en niets anders opent in of vóór de
+ * laatste fase van de zwenkbakken (anders opent de inhoud terwijl er nog een bak overheen ligt). Fout: `opbouwVolgorde`
+ * met het deel. Zonder zwenkbakken: geen.
+ */
+export function volgorde(r: Pick<Beweging, "scharnieren" | "lades">): Controlefout<"opbouwVolgorde">[] {
+  const armen = (r.scharnieren ?? []).filter((s) => !s.recht && isArm(s.id));
+  if (!armen.length) return [];
+  const laatste = Math.max(...armen.map((s) => s.fase ?? 1));
+  const uit: Controlefout<"opbouwVolgorde">[] = [];
+  for (let k = 1; k <= laatste; k++) if (!armen.some((s) => (s.fase ?? 1) === k)) uit.push({ code: "opbouwVolgorde", waarden: { deel: "", fase: k, na: laatste } });
+  for (const f of openFasen(r)) {
+    if (f.fase > laatste) continue;
+    for (const id of f.ids) if (!isArm(id)) uit.push({ code: "opbouwVolgorde", waarden: { deel: id, fase: f.fase, na: laatste } });
+  }
+  return uit;
+}
+
+// ---- kantelen (KA)
+
+/** KA2, KA4: de standaard: de marge 10, het karton 1250 g per m² bij 2 mm dik, de lading 0,5 kg per liter. */
+export const KANTEL = { marge: 10, karton: 1250, lading: 0.5 } as const;
+
+/** KA4: de instellingen van het kantelen (`instellingen.kantel`), met de standaard voor wat ontbreekt. */
+export function kantelKeuze(o: Pick<Ontwerp, "instellingen">): { marge: number; karton: number; lading: number } {
+  const k = o.instellingen.kantel ?? {};
+  return { marge: k.marge ?? KANTEL.marge, karton: k.karton ?? KANTEL.karton, lading: k.lading ?? KANTEL.lading };
+}
+
+/** KA1, KA3: één geval: wat vol is, de stand, de massa (g), het zwaartepunt langs Li (x) en Wi (z), en hoe ver het buiten de veilige rand ligt (> 0 = kantelt). */
+export interface Kantelgeval {
+  geval: "leeg" | "vol" | "eenKant";
+  stand: "dicht" | "open";
+  /** Alleen bij `eenKant`: de kant die vol en open is. */
+  kant?: "links" | "rechts";
+  massa: number;
+  x: number;
+  z: number;
+  buiten: number;
+}
+
+/** De inhoud van een blok karton (mm³): een doos, of een prisma (de veelhoek × de dikte); een gedraaid blok in zijn eigen vorm. */
+function inhoud(b: Blok3D): number {
+  const v = b.vorm ?? b;
+  const d = [v.max[0] - v.min[0], v.max[1] - v.min[1], v.max[2] - v.min[2]] as const;
+  if (!v.prisma) return d[0] * d[1] * d[2];
+  const pt = v.prisma.punten;
+  let twee = 0;
+  for (let i = 0; i < pt.length; i++) {
+    const [x0, y0] = pt[i]!;
+    const [x1, y1] = pt[(i + 1) % pt.length]!;
+    twee += x0 * y1 - x1 * y0;
+  }
+  return (Math.abs(twee) / 2) * d[v.prisma.as];
+}
+
+/**
+ * KA1–KA3: het zwaartepunt in elk geval. De massa (KA2): elk blok karton (inhoud × het gewicht; papier telt niet), op het
+ * midden van het blok in die stand; de lading: 0,5 kg per liter netto inhoud van een romp, op het midden van haar ruimte.
+ * De gevallen (KA3): alles leeg en alles vol, dicht en met alle zwenkbakken open; en per kant: alleen de bakken aan die
+ * kant vol en open, de rest leeg en dicht. Het grondvlak (KA1): de beklede eerste romp. `buiten`: hoe ver het
+ * zwaartepunt voorbij (de rand − de marge) ligt, langs Li of langs Wi (de grootste van de twee).
+ */
+export function kantelGevallen(o: Ontwerp, r: Beweging): Kantelgeval[] {
+  const { marge, karton, lading } = kantelKeuze(o);
+  const t = o.instellingen.t ?? standaardInstellingen.t;
+  const rompen = rompMaten(o).rompen;
+  const eerste = rompen.find((x) => x.laag === 0) ?? rompen[0];
+  if (!eerste) return [];
+  // KA2: 1250 g per m² bij 2 mm, evenredig met de dikte: per mm³
+  const dichtheid = karton / 2 / 1e6;
+  const blokken = r.blokken.filter((b) => b.materiaal === "karton" && !b.volgt).map((b) => ({ id: b.id, massa: inhoud(b) * dichtheid, midden: [(b.min[0] + b.max[0]) / 2, (b.min[1] + b.max[1]) / 2, (b.min[2] + b.max[2]) / 2] as Vec3 }));
+  const scharnieren = r.scharnieren ?? [];
+  // de romp beweegt als het eerste blok van haar scharnier (27.31: de bak is een scharnier dat recht blijft)
+  const volgt = new Map(rompen.map((x) => [x.naam, scharnieren.find((s) => s.id === x.naam)?.blokken[0]]));
+  const ladingen = rompen.map((x) => ({ naam: x.naam, kant: x.kant, massa: (x.bak.netto.lengte * x.bak.netto.breedte * Math.max(0, x.Hi - P) * lading) / 1000, midden: [x.x, x.y + t + x.Hi / 2, 0] as Vec3 }));
+  const armen = scharnieren.filter((s) => !s.recht && isArm(s.id));
+  const gebouwd = new Set(armen.map((s) => s.id.slice(0, s.id.indexOf(".arm."))));
+  const zijdeVan = new Map(rompen.map((x) => [x.naam, x.kant === undefined ? undefined : x.kant < 0 ? ("links" as const) : ("rechts" as const)]));
+  const laatste = Math.max(0, ...armen.map((s) => s.fase ?? 1));
+  const dicht = standInFasen(r, 0);
+  // VG1: alle lagen zwenkbakken open, de rest dicht
+  const open = (kant?: "links" | "rechts"): Stand => {
+    const s = standInFasen(r, 0, Array.from({ length: laatste }, () => 1));
+    if (kant === undefined) return s;
+    return { ...s, scharnieren: { ...s.scharnieren, ...Object.fromEntries(armen.filter((a) => zijdeVan.get(a.id.slice(0, a.id.indexOf(".arm."))) !== kant).map((a) => [a.id, 0])) } };
+  };
+  const reken = (geval: Kantelgeval["geval"], stand: Kantelgeval["stand"], s: Stand, vol: (naam: string) => boolean, kant?: "links" | "rechts"): Kantelgeval => {
+    const mat = standMatrices(r, s);
+    let massa = 0;
+    let mx = 0;
+    let mz = 0;
+    const tel = (m: number, punt: Vec3, blok: string | undefined) => {
+      const mm = blok !== undefined ? mat.get(blok) : undefined;
+      const q = mm ? matPunt(mm, punt) : punt;
+      massa += m;
+      mx += m * q[0];
+      mz += m * q[2];
+    };
+    for (const b of blokken) tel(b.massa, b.midden, b.id);
+    for (const l of ladingen) if (vol(l.naam)) tel(l.massa, l.midden, volgt.get(l.naam));
+    const x = massa > 0 ? mx / massa : eerste.x;
+    const z = massa > 0 ? mz / massa : 0;
+    const buiten = Math.max(Math.abs(x - eerste.x) - (eerste.bak.bekleed.lengte / 2 - marge), Math.abs(z) - (eerste.bak.bekleed.breedte / 2 - marge));
+    return { geval, stand, ...(kant !== undefined ? { kant } : {}), massa: r6(massa), x: r6(x), z: r6(z), buiten: r6(buiten) };
+  };
+  const uit: Kantelgeval[] = [reken("leeg", "dicht", dicht, () => false), reken("vol", "dicht", dicht, () => true)];
+  if (!gebouwd.size) return uit;
+  uit.push(reken("leeg", "open", open(), () => false), reken("vol", "open", open(), () => true));
+  for (const kant of ["links", "rechts"] as const) {
+    if (![...gebouwd].some((n) => zijdeVan.get(n) === kant)) continue;
+    uit.push(reken("eenKant", "open", open(kant), (naam) => naam !== eerste.naam && zijdeVan.get(naam) === kant, kant));
+  }
+  return uit;
+}
+
+/**
+ * KA1, KA4: ligt het zwaartepunt in een geval minder dan de marge binnen de rand van het grondvlak, dan de melding
+ * `opbouwKantelt…` van het ergste geval (leeg, vol of één kant vol en open), met hoe ver het buiten de veilige rand
+ * ligt (op 0,1). Een melding, geen weigering.
+ */
+export function kantelen(o: Ontwerp, r: Beweging): Controlefout<"opbouwKanteltLeeg" | "opbouwKanteltVol" | "opbouwKanteltEenKant">[] {
+  const fout = kantelGevallen(o, r).filter((g) => g.buiten > 1e-9);
+  if (!fout.length) return [];
+  // het ergste eerst: leeg kantelen is erger dan vol, vol erger dan één kant vol
+  const rang = { leeg: 0, vol: 1, eenKant: 2 } as const;
+  const erg = fout.reduce((a, b) => (rang[b.geval] < rang[a.geval] || (rang[b.geval] === rang[a.geval] && b.buiten > a.buiten) ? b : a));
+  const code = erg.geval === "leeg" ? ("opbouwKanteltLeeg" as const) : erg.geval === "vol" ? ("opbouwKanteltVol" as const) : ("opbouwKanteltEenKant" as const);
+  return [{ code, waarden: { buiten: r1(erg.buiten), marge: kantelKeuze(o).marge } }];
+}
+
+// ---- samen
+
+/**
+ * 27.35 (controles), BO5: de meldingen van de opbouw bij het bouwen, in de volgorde van de controles: het been van de
+ * splitpen (BO5), de volgorde (VG1) en het kantelen (KA1). De pas (PA) staat bij de weigeringen (fouten.ts); de baan
+ * (BN) toetst het scherm met KB5. De zwenkdoos van 27.31 (zonder opbouw en zonder boren): geen.
+ */
+export function opbouwMeldingen(o: Ontwerp, r: Beweging): { melding: TemplateMelding; romp?: string }[] {
+  if (!heeftOpbouw(o) && !werkwijze(o).boren) return [];
+  const lijst: Controlefout[] = [...splitpenKort(o), ...volgorde(r), ...kantelen(o, r)];
+  return lijst.map((f) => ({ melding: { code: `zwenk-${f.code}`, waarden: f.waarden }, ...(f.romp !== undefined ? { romp: f.romp } : {}) }));
+}

@@ -271,6 +271,8 @@ const ontwerpSchema = z.object({
     vmax: positief.optional(),
     // H27, MS4 (MK9): de pasregels; een bestand zonder deze waarden gebruikt de standaard
     pas: z.object({ losseBak: nietNegatief.optional(), schuifbak: nietNegatief.optional(), bovenrand: nietNegatief.optional() }).optional(),
+    // H27, 27.35, KA4 (0.9.12): het kantelen; een bestand zonder deze waarden gebruikt de standaard
+    kantel: z.object({ marge: nietNegatief.optional(), karton: positief.optional(), lading: nietNegatief.optional() }).optional(),
   }),
   // Bouwplan 0.8.4, MP3 (G2): de naam van het materiaalprofiel, optioneel
   materiaalprofiel: z.string().optional(),
