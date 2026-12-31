@@ -4,7 +4,7 @@
 // van de regels; het leest fouten.ts en regels.ts niet (ST6). Zuivere functies, geen DOM. Alle maten in mm.
 import { ZWENK, type Dek, type Kant, type Ruimte } from "../../kern/modulair/boom";
 import { buitenwanden, doosMaten } from "../../kern/modulair/cellen";
-import { handvatMaten, metHandvat } from "../../kern/modulair/module/handvat";
+import { handvatMaten, metHandvat, metHandvatDikte } from "../../kern/modulair/module/handvat";
 import { alleRompen, padInRomp } from "../../kern/modulair/rompen";
 import { P, standaardInstellingen, type Ontwerp } from "../../kern/ontwerp";
 import type { TemplateResultaat } from "../../kern/templates/type";
@@ -80,6 +80,13 @@ export function metKlepstop(o: Ontwerp, romp: string, ro: Ontwerp): Ontwerp {
   return anders ? { ...ro, modulair: { ...ro.modulair, ruimte: { ...ruimte, inhoud } } } : ro;
 }
 
+/** MO3: wordt het handvatschot van deze romp gebouwd? Niet met iets op haar rand (`handvatRand`) en niet in een bak smaller dan 50 (`handvatSmal`). */
+function handvatKomt(o: Ontwerp, romp: string, ro: Ontwerp): boolean {
+  if (!ro.modulair?.ruimte.handvat || ietsOpRand(o, romp)) return false;
+  const doos = doosMaten(ro);
+  return doos.maten.methode === "doorlopend" && handvatMaten(r6(doos.maten.A + 2 * dikten(o).p)).past;
+}
+
 /**
  * MO1–MO3, FA7, FA8: de motor voor één romp (`berekenRomp`) met wat de opbouw eraan toevoegt: de klepstop (`metKlepstop`)
  * en het handvatschot (`metHandvat`) op een romp waar niets op de rand staat. Zonder opbouw: de motor zelf.
@@ -89,9 +96,11 @@ export function metRompModules(o: Ontwerp, bereken: (o: Ontwerp, romp?: string) 
   const { t, p } = dikten(o);
   return (ro, romp) => {
     const naam = romp ?? DOOS;
-    const zo = metKlepstop(o, naam, ro);
+    const stop = metKlepstop(o, naam, ro);
+    // MO3: de rijen naast het handvatschot rekenen met zijn dikte (2 lagen); alleen als het gebouwd wordt
+    const zo = handvatKomt(o, naam, stop) ? { ...stop, modulair: { ...stop.modulair!, ruimte: metHandvatDikte(stop.modulair!.ruimte, t) } } : stop;
     const r = bereken(zo, romp);
-    return zo.modulair?.ruimte.handvat && !ietsOpRand(o, naam) ? metHandvat(r, doosMaten(zo), t, p) : r;
+    return zo !== stop ? metHandvat(r, doosMaten(zo), t, p) : r;
   };
 }
 

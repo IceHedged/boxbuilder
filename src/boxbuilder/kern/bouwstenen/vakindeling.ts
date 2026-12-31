@@ -18,12 +18,13 @@ export const STANDAARD_VAKREGELS: Vakregels = { vmin: 20, vmax: 4 };
 
 /**
  * H12, V3: verdeelt een totaal over delen met tussenruimte ts.
- * Vastgezette maten (vastMm) eerst; de rest verdeelt naar aandeel.
+ * Vastgezette maten (vastMm) eerst; de rest verdeelt naar aandeel. `meer` (27.35, MO3): zoveel zijn de schotten samen
+ * dikker dan ts (het handvatschot); dat gaat van de rest af.
  */
-export function verdeel(totaal: number, delen: { aandeel: number; vastMm?: number }[], ts: number): number[] {
+export function verdeel(totaal: number, delen: { aandeel: number; vastMm?: number }[], ts: number, meer = 0): number[] {
   const vast = delen.reduce((s, d) => s + (d.vastMm ?? 0), 0);
   const som = delen.filter((d) => d.vastMm === undefined).reduce((s, d) => s + d.aandeel, 0);
-  const rest = totaal - (delen.length - 1) * ts - vast;
+  const rest = totaal - (delen.length - 1) * ts - meer - vast;
   return delen.map((d) => d.vastMm ?? (som > 0 ? (rest * d.aandeel) / som : 0));
 }
 
@@ -35,14 +36,16 @@ export function assen(richting: Vakindeling["richting"], netto: Rechthoek): { A:
 /** H12, V3: maten van alle rijen en vakken van een vakindeling binnen de netto maat. */
 export function vakMaten(vi: Vakindeling, netto: Rechthoek, ts: number): VakMaten {
   const { A, B } = assen(vi.richting, netto);
-  const rijmaten = verdeel(B, vi.rijen, ts);
+  // 27.35, MO3: een dikker doorlopend schot (het handvatschot) neemt zijn extra dikte van de rijen; niet bij kruis, niet na de laatste rij
+  const dikker = vi.rijen.map((rij, i) => (vi.methode === "doorlopend" && i < vi.rijen.length - 1 ? (rij.schotDikker ?? 0) : 0));
+  const rijmaten = verdeel(B, vi.rijen, ts, dikker.reduce((s, d) => s + d, 0));
   return {
     richting: vi.richting,
     methode: vi.methode,
     A,
     B,
     ts,
-    rijen: vi.rijen.map((rij, i) => ({ maat: rijmaten[i]!, vakken: verdeel(A, rij.vakken, ts) })),
+    rijen: vi.rijen.map((rij, i) => ({ maat: rijmaten[i]!, vakken: verdeel(A, rij.vakken, ts), ...(dikker[i] ? { dikker: dikker[i]! } : {}) })),
   };
 }
 
@@ -79,7 +82,7 @@ export function vakRechthoeken(m: VakMaten): VakRechthoek[] {
       );
       a += v + m.ts;
     });
-    b += rij.maat + m.ts;
+    b += rij.maat + m.ts + (rij.dikker ?? 0);
   });
   return uit;
 }

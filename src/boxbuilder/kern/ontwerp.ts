@@ -79,6 +79,11 @@ export interface Vak {
 export interface Rij {
   aandeel: number;
   vastMm?: number;
+  /**
+   * 27.35, MO3 (0.9.12): het doorlopende schot ná deze rij is zoveel dikker dan een gewoon schot (het handvatschot: t).
+   * Afgeleid bij het rekenen (`metHandvatDikte`); het staat niet in het bestand. Ontbreekt = een gewoon schot.
+   */
+  schotDikker?: number;
   vakken: Vak[];
 }
 export interface Vakindeling {

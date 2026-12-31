@@ -111,13 +111,15 @@ export function schotBlokken(s: SegmentResultaat, t: number, segment: string, zM
     });
     b += rij.maat;
     if (ri < maten.rijen.length - 1) {
-      const midden = b + maten.ts / 2;
+      // 27.35, MO3: een dikker schot (het handvatschot) heeft meer ruimte; het schot staat in het midden daarvan
+      const ruim = maten.ts + (rij.dikker ?? 0);
+      const midden = b + ruim / 2;
       uit.push({
         ...blokTussen(`SL${ri + 1}`, "SL", "schot", punt(0, midden - t / 2, voet), punt(maten.A, midden + t / 2, voet + hs)),
         segment,
         greep: { soort: "rij", na: ri },
       });
-      b += maten.ts;
+      b += ruim;
     }
   });
   return uit;

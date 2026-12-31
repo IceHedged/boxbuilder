@@ -18,8 +18,8 @@ export interface Schotindeling {
   A: number;
   /** Netto maat in de andere richting. */
   B: number;
-  /** Per rij: rijmaat en de vakmaten in de rij. */
-  rijen: { maat: number; vakken: number[] }[];
+  /** Per rij: rijmaat en de vakmaten in de rij; `dikker` (27.35, MO3): het schot ná deze rij is zoveel dikker dan ts. */
+  rijen: { maat: number; vakken: number[]; dikker?: number }[];
 }
 
 /** V999 (0.9.7, STOP 3, antwoord 9): hier heeft het vel van een schot geen flap: het eind (min of max langs het schot, as x of z) en de kant (min of max haaks erop). */

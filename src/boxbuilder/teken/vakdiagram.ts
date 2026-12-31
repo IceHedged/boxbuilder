@@ -34,8 +34,9 @@ export function schotRechthoeken(m: VakMaten): Schotrechthoek[] {
     });
     b += rij.maat;
     if (ri < m.rijen.length - 1) {
-      uit.push({ greep: { soort: "rij", na: ri }, ...naarXY(0, b, m.A, m.ts), as: asB });
-      b += m.ts;
+      // 27.35, MO3: een dikker schot (het handvatschot)
+      uit.push({ greep: { soort: "rij", na: ri }, ...naarXY(0, b, m.A, m.ts + (rij.dikker ?? 0)), as: asB });
+      b += m.ts + (rij.dikker ?? 0);
     }
   });
   return uit;
