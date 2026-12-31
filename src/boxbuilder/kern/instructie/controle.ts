@@ -1456,7 +1456,7 @@ export function bc38(m: Beeldmodel, raster = 160): string[] {
     // V636 (3) (0.9.6, stap G): de priem is gereedschap, zoals de mal: geen code, wel zijn naam. Zonder die naam in het
     // beeld (`namen`, rol "priem") telt hij als een deel zonder code
     // V637 (3): de priem is een naald aan een heft; de naam wijst naar het heft en geldt voor de hele priem
-    const priemMetNaam = (d: Beeld["delen"][number]) => d.blok.groep === "priem" && !!b.namen?.some((x) => x.rol === "priem" && x.blokken.some((id) => id === d.blok.id || id === `${d.blok.id}.heft`));
+    const priemMetNaam = (d: Beeld["delen"][number]) => (d.blok.groep === "priem" || d.blok.groep === "boor") && !!b.namen?.some((x) => x.rol === d.blok.groep && x.blokken.some((id) => id === d.blok.id || id === `${d.blok.id}.heft`));
     // O-096-74 (3) (V895): een andere bak van de toren in "Lijm bak 2 in helft B" heet "bak 1": alleen met rol "bakNr",
     // alleen de platen van precies die laag, nooit een actiedeel, en alleen in een beeld dat een bak lijmt
     const bakMetNaam = (d: Beeld["delen"][number]) => d.rol !== "actie" && /^beeld\.laagIn/.test(b.zin.sleutel) && !!b.namen?.some((x) => x.rol === "bakNr" && x.nr !== undefined && vanLaag(x.nr, d.blok.id) && x.blokken.includes(d.blok.id));
