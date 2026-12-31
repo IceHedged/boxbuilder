@@ -7,6 +7,7 @@ import { BASIS } from "../../kern/modulair/basis";
 import { ZWENK } from "../../kern/modulair/boom";
 import { P, standaardInstellingen, waarde, type Ontwerp } from "../../kern/ontwerp";
 import { dichteWanden, etiketBedekt, ietsOpRand, naadWanden, soortSleutel } from "./afleiding";
+import { boorgaten } from "./boorgaten";
 import { LETTER_NAMEN, rompNaamVan } from "./namen";
 import { opbouwVan } from "./opbouw";
 import { bakNamen, rompMaat } from "./zones";
@@ -62,6 +63,8 @@ export const ZWENKDOOS: Vorm = {
     return { sleutel: `huitleg.splitpengat.${wat}`, waarden: { d: String(plan.splitpen.gat).replace(".", ",") } };
   },
   splitpen: (r) => r.modulair!.zwenk!.splitpen,
+  // 27.35, BO7, BO8 (0.9.12): bij de werkwijze boren: de boorgaten per kartondeel, uit de draaipunten
+  boorgaten,
   // V609: 24 gelijke lagen van de armen (ZA) lieten geen code vrij (BC39)
   eenKeerOpTafel: "altijd",
   maatNamen: { hb: "box.zwenk.hb", splitpen: "box.zwenk.splitpen" },

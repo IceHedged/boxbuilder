@@ -49,6 +49,8 @@ export interface Vorm {
   gatenUitleg?(r: MetPlan, onderdeel: string): Tekst | undefined;
   /** H5, ZN3: de splitpennen: hun maten, het gat en het aantal (de verbinding "splitpen" en de greep "splitpengat"). */
   splitpen?(r: MetPlan): ZwenkMaten["splitpen"];
+  /** H5, 27.35 BO8: per code van een kartondeel de boorgaten van één exemplaar: x vanaf de linkerrand, y vanaf de onderrand (karton, van buiten gezien), d = de doorsnee; undefined: geen boren. */
+  boorgaten?(r: Pick<TemplateResultaat, "modulair" | "blokken" | "karton">): Readonly<Record<string, readonly { x: number; y: number; d: number }[]>> | undefined;
   /** H6, V609: de kartondelen één keer op de tafel: altijd, of boven 45 delen. */
   eenKeerOpTafel?: "altijd" | "veel";
   /** H9: de sleutel van de naam van een maat van deze basis in de melding van het wisselen (RP6, V580). */

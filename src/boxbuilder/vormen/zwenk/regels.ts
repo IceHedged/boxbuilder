@@ -253,6 +253,8 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
   // ---- ZN2: de armen in de stuklijst: 3 platen per arm; ZN3: de splitpennen onder Hulpmiddelen
   // 27.35, AK7 (0.9.12): armstellen met een andere lengte, breedte of een ander aantal lagen: een eigen regel (ZA, ZA2, …)
   const armKarton: Plaat[] = armGroepen.map((g, i) => metCode(armCode(i), karton(g.lengte, g.breedte, "overig", g.armen.length * g.lagen)));
+  const armCodeVan = new Map(armGroepen.flatMap((g, i) => (i === 0 ? [] : g.armen.flatMap((a) => a.blokken.map((id) => [id, armCode(i)] as const)))));
+  const armBlokkenUit = armCodeVan.size ? armBlokken.map((b) => (armCodeVan.has(b.id) ? { ...b, code: armCodeVan.get(b.id)! } : b)) : armBlokken;
   const hulpmiddelen: Hulpmiddel[] = [];
   for (const h of [...(doosR.hulpmiddelen ?? []), ...geplaatst.flatMap((g) => g.r.hulpmiddelen ?? [])]) voegHulpmiddel(hulpmiddelen, { ...h });
   if (splitpennen > 0) hulpmiddelen.push({ code: SPLITPEN_CODE, lengte: maten.splitpen.lengte, breedte: maten.splitpen.doorsnee, aantal: splitpennen });
@@ -308,7 +310,7 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
     ...doosR,
     // RP5 (V520, V554): de doos, dan de bakken (gelijke bakken: één set met × 2, de codes met Z), dan de armen
     karton: [...doosR.karton, ...voegSamen(geplaatst.flatMap((g) => g.r.karton)), ...armKarton],
-    blokken: [...doosR.blokken, ...geplaatst.flatMap((g) => g.blokken), ...armBlokken],
+    blokken: [...doosR.blokken, ...geplaatst.flatMap((g) => g.blokken), ...armBlokkenUit],
     bekleding: [...doosR.bekleding, ...geplaatst.flatMap((g) => g.r.bekleding), ...armVlakken],
     // de buitenmaat van het karton, dicht (zoals elke template; de beklede maat van ZN1 en ZN3 staat in het plan)
     // ZN3 (V529; herstel na de volledigheidscontrole, V571): "de buitenmaat van de doos telt de armen en de koppen mee:
