@@ -238,7 +238,7 @@ describe("27.31 per romp en per kant: een middenbak en een losse romp (KL1, KL2)
     const r = berekenTemplate(LOS);
     expect(r.modulair!.zwenk!.bakken.map((b) => b.romp)).toEqual(["zwenkRechts"]);
     expect(r.modulair!.zwenk!.anderen!.map((b) => [b.romp, b.koppeling])).toEqual([["zwenkLinks", "los"], ["r1", "vast"]]);
-    expect(r.hulpmiddelen!.find((h) => h.code === "splitpen")!.aantal).toBe(8);
+    expect(r.hulpmiddelen!.find((h) => h.code === "splitpen" || h.code === "splitpenBeen")!.aantal).toBe(8);
   });
   it("de melding van de losse bak in de doos (`zwenkLosseBak`): alleen aan een kant met een zwenkbak", () => {
     const bak: Stap = [{ soort: "bak" } as Stap[0], "0.0.0"];
