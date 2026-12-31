@@ -5,10 +5,11 @@ import { ZWENKDOOS } from ".";
 import { zwenkInBeeld, zwenkPlafond } from "./beeld";
 import type { BasisMaat } from "../../kern/modulair/romp-bediening";
 import { ZWENK, ZWENK_SPLITPEN } from "../../kern/modulair/boom";
+import { isOpbouwWijziging, pasOpbouw, type OpbouwWijziging } from "./opbouw-bediening";
 import { bouwZwenk, metZwenk, splitpenBlokken, splitpenPast, zwenkBouwplan, zwenkFouten, zwenkfoutSleutel, zwenkKeuze, type ZwenkWijziging } from "./regels";
 
-/** ZN1, ZN3: het gereedschap van de basis zwenk (`pasToe`). */
-export type ZwenkGereedschap = { soort: "zwenk" } & ZwenkWijziging;
+/** ZN1, ZN3: het gereedschap van de basis zwenk (`pasToe`); 27.35, BD1, BO4 (0.9.12): ook de opbouw, de werkwijze en het been. */
+export type ZwenkGereedschap = { soort: "zwenk" } & ZwenkWijziging & OpbouwWijziging;
 
 /** ZN1, ZN3 (V574): de invoer van de basis zwenk in Eigenschappen. */
 export type ZwenkInvoer = { soort: "zwenk"; hb: BasisMaat; splitpen: BasisMaat };
@@ -23,6 +24,8 @@ export const ZWENK_REGELS: VormRegels = {
     pas(o, g, weiger) {
       const { soort: _s, ...wijziging } = g as ZwenkGereedschap;
       void _s;
+      // 27.35, BD1, OB6, BO4, BO5, FA10 (0.9.12): de boom, de werkwijze voor de gaten, het been en een voorbeeld
+      if (isOpbouwWijziging(wijziging)) return pasOpbouw(o, wijziging, weiger);
       // ZN3 (V556; herstel na de controle): de doorsnee van de splitpen is een getal groter dan 0 (`zwenkSplitpen`); het
       // bestand leest niets anders (`positief`), dus het gereedschap laat het ook niet in het ontwerp
       // ZN3 (V567, voorlopig): het kader: 2 tot en met 8 (het gat past dan in de arm met 3 karton aan elke kant)
