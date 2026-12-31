@@ -1031,7 +1031,7 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
   const open = (r.scharnieren?.length ?? 0) > 0 || (r.lades?.length ?? 0) > 0;
   // V875 (0.9.7, stap E): een open bak (zonder deksel, klep, kast of helften) wordt niet gesloten
   const openBak = !open && onderdelen.every((x) => ["bak", "schotten", "steun", "inzet", "voetjes", "etiketvak"].includes(x.soort));
-  uit.push({ id: open ? "klaar" : "drogen", soort: "klaar", kop: { sleutel: "tstap.klaar.kop" }, uitleg: { sleutel: r.template === "chitsu" ? "tstap.drogenOpen.uitleg" : `tstap.drogen${blokken.some((b) => b.groep === GROEP_VULLING) ? "Vulling" : ""}.uitleg${openBak ? "Bak" : ""}` }, bouw: [], codes: [], scharnieren: [], zichtbaar: blokken.map((b) => b.id), nieuw: [] });
+  uit.push({ id: open ? "klaar" : "drogen", soort: "klaar", kop: { sleutel: "tstap.klaar.kop" }, uitleg: { sleutel: r.template === "chitsu" ? "tstap.drogenOpen.uitleg" : `tstap.drogen${blokken.some((b) => b.groep === GROEP_VULLING) ? "Vulling" : ""}.uitleg${openBak ? "Bak" : ""}` }, bouw: [], codes: [], scharnieren: [], zichtbaar: blokken.map((b) => b.id), nieuw: [] }); vormVan(r).stappen?.(r, uit); // 27.35, HB3, BO14, BO15: de vorm schikt de stappen
   // 6.1: een code die bij meer onderdelen hoort (P van de ladekast): per stap de eigen delen
   const codeOnderdelen = new Map<string, Set<string>>();
   for (const x of onderdelen) for (const id of x.blokken) {
