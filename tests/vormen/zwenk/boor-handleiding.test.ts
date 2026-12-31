@@ -11,12 +11,12 @@ import { ZWENKDOOS } from "../../../src/boxbuilder/vormen/zwenk";
 import { boorgatTelling } from "../../../src/boxbuilder/vormen/zwenk/boorgaten";
 import { BOORSTAP } from "../../../src/boxbuilder/vormen/zwenk/boorstap";
 import { KRUISJE } from "../../../src/boxbuilder/vormen/zwenk/handleiding-boren";
-import { doos6 } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
+import { doos6Kaal } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
 import nl from "../../../src/i18n/nl.json";
 import en from "../../../src/i18n/en.json";
 import { maakBeeldmodel } from "../../helpers/eens";
 
-const o = doos6();
+const o = doos6Kaal();
 const r = berekenTemplate(o);
 const stappen = handleidingStappen(o, r);
 const model = maakBeeldmodel(o, r).model;

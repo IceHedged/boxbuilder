@@ -8,12 +8,12 @@ import { armstelMaten } from "../../../src/boxbuilder/vormen/zwenk/armstel";
 import { baan, blokkeert, KANTEL, kantelen, kantelGevallen, kantelKeuze, openFasen, openZijden, pas, splitpenKort, volgorde, zwenkStellen } from "../../../src/boxbuilder/vormen/zwenk/controles";
 import { zwenkFouten, zwenkfoutSleutel, zwenkLosseBakken } from "../../../src/boxbuilder/vormen/zwenk/fouten";
 import { BOREN, metOpbouw, opbouwVan, type Opbouw } from "../../../src/boxbuilder/vormen/zwenk/opbouw";
-import { doos6 } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
+import { doos6Kaal } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
 import en from "../../../src/i18n/en.json";
 import nl from "../../../src/i18n/nl.json";
 import { code, dek, doe, uitBestand, vak, ZD, type Stap } from "../../helpers/zwenk-inhoud";
 
-const D6 = doos6();
+const D6 = doos6Kaal();
 const R6 = berekenTemplate(D6);
 /** Doos 6 met een andere boom. */
 const met = (wijzig: (ob: Opbouw) => void, o: Ontwerp = D6): Ontwerp => {

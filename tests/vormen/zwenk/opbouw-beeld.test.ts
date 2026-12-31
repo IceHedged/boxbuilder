@@ -13,7 +13,7 @@ import { standBij, standVan } from "../../../src/boxbuilder/kern/stand";
 import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
 import { losseRompBakken, opzijPerRomp, ROMP_BEWEGING, zwenkInBeeld, zwenkPlafond } from "../../../src/boxbuilder/vormen/zwenk/beeld";
 import { zwenkStand, type ZwenkStand } from "../../../src/boxbuilder/vormen/zwenk/regels";
-import { doos2, doos6, uitneembaar, VOORBEELDEN_OPBOUW } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
+import { doos2, doos6Kaal, uitneembaar, VOORBEELDEN_OPBOUW } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
 import { rompMaten } from "../../../src/boxbuilder/vormen/zwenk/zones";
 
 const met = (o: Ontwerp, g: Parameters<typeof pasToe>[1], pad: string): Ontwerp => {
@@ -70,14 +70,14 @@ describe("AK2, KL1: opzij per romp", () => {
     expect(r.modulair!.rompBakken).toBeUndefined();
   });
   it("doos 6: elke zwenkbak de weg opzij van haar eigen armstel; de vaste middenbak 0", () => {
-    const plan = berekenTemplate(doos6()).modulair!.zwenk!;
+    const plan = berekenTemplate(doos6Kaal()).modulair!.zwenk!;
     const o = opzijPerRomp(plan);
     expect(o.get("zwenkLinks")).toBeCloseTo(-plan.bakken[0]!.maten!.opzij, 9);
     expect(o.get("zwenkRechts")).toBeCloseTo(plan.bakken[1]!.maten!.opzij, 9);
     expect(o.get("r1")).toBe(0);
   });
   it("een bak op een bak ligt open op de som van haar eigen weg en die van haar ouder; een vaste romp op een zwenkbak gaat mee", () => {
-    const plan = berekenTemplate(doos6()).modulair!.zwenk!;
+    const plan = berekenTemplate(doos6Kaal()).modulair!.zwenk!;
     const links = plan.bakken[0]!;
     const laag2 = { ...links, romp: "r5", voor: "r5~", maten: { ...links.maten!, opzij: 50, laag: 2, ouder: "zwenkLinks" } };
     const o = opzijPerRomp({ ...plan, bakken: [...plan.bakken, laag2], anderen: [...plan.anderen!, { ...plan.anderen![0]!, romp: "r6", voor: "r6~", ouder: "zwenkRechts", beweegt: true }] });
@@ -88,7 +88,7 @@ describe("AK2, KL1: opzij per romp", () => {
 
 describe("VG1, KL1, KL2: de standen bewegen de goede rompen", () => {
   const STANDEN: ZwenkStand[] = ["dicht", "half", "open", "allesOpen"];
-  for (const [naam, maak, zwenkt, staat] of [["doos 6", doos6, ["zwenkLinks", "zwenkRechts"], ["r1"]], ["doos 2", doos2, ["zwenkLinks", "zwenkRechts"], ["r1"]], ["de doos met uitneembare bak", uitneembaar, ["zwenkRechts"], ["r1", "r2"]]] as const) {
+  for (const [naam, maak, zwenkt, staat] of [["doos 6", doos6Kaal, ["zwenkLinks", "zwenkRechts"], ["r1"]], ["doos 2", doos2, ["zwenkLinks", "zwenkRechts"], ["r1"]], ["de doos met uitneembare bak", uitneembaar, ["zwenkRechts"], ["r1", "r2"]]] as const) {
     it(`${naam}: de zwenkbakken gaan opzij (half: omhoog), de doos en de rompen zonder armen blijven staan`, () => {
       const r = berekenTemplate(maak());
       const plan = r.modulair!.zwenk!;
@@ -107,7 +107,7 @@ describe("VG1, KL1, KL2: de standen bewegen de goede rompen", () => {
     });
   }
   it("één bak: alleen die bak beweegt", () => {
-    const r = berekenTemplate(doos6());
+    const r = berekenTemplate(doos6Kaal());
     const nu = standVan(r, zwenkStand(r, "open", "zwenkLinks"));
     alle(weg("zwenkLinks~", r.blokken, nu, "bak"), opzijPerRomp(r.modulair!.zwenk!).get("zwenkLinks")!, 0);
     alle(weg("zwenkRechts~", r.blokken, nu), 0, 0);
@@ -129,27 +129,27 @@ describe("VG1, KL1, KL2: de standen bewegen de goede rompen", () => {
       }
       return r.modulair!.zwenk!.bakken.map((b) => b.maten!.arm);
     };
-    expect(armen(doos6())).toEqual([70.5, 70.5]);
+    expect(armen(doos6Kaal())).toEqual([70.5, 70.5]);
     expect(armen(uitneembaar())).toEqual([58.5]);
   });
 });
 
 describe("KL1: de vaste middenbak is een plafond", () => {
-  const r = berekenTemplate(doos6());
-  const rand = rompMaten(doos6()).rompen.find((x) => x.naam === "r1")!.y;
+  const r = berekenTemplate(doos6Kaal());
+  const rand = rompMaten(doos6Kaal()).rompen.find((x) => x.naam === "r1")!.y;
   it("onder de middenbak: haar onderkant; onder de plaats van een open zwenkbak: vrij; in een andere romp: niets", () => {
     expect(zwenkPlafond(r, { min: [-10, 2, -10], max: [10, 50, 10] }, "")).toBeCloseTo(rand, 6);
     expect(zwenkPlafond(r, { min: [-80, 2, -10], max: [-60, 50, 10] }, "")).toBeUndefined();
     expect(zwenkPlafond(r, { min: [-10, 2, -10], max: [10, 50, 10] }, "r1~")).toBeUndefined();
   });
   it("een inzet in de doos stopt onder de middenbak; een inzet in de middenbak gaat vrij omhoog", () => {
-    const inDoos = berekenTemplate(met(doos6(), { soort: "inzet" }, "0.0.0"));
+    const inDoos = berekenTemplate(met(doos6Kaal(), { soort: "inzet" }, "0.0.0"));
     const l = inDoos.lades!.find((x) => x.id === "inzet.0.0.0")!;
     const s = zwenkInBeeld(inDoos, standBij(inDoos, 1));
     const top = Math.max(...standVan(inDoos, s).filter((b) => l.blokken.includes(b.id)).map((b) => b.max[1]));
     expect(top).toBeLessThanOrEqual(rand + 1e-6);
     expect(s.lades[l.id]).toBeGreaterThan(0);
-    const inMidden = berekenTemplate(met(doos6(), { soort: "inzet" }, "r1~0.0.0"));
+    const inMidden = berekenTemplate(met(doos6Kaal(), { soort: "inzet" }, "r1~0.0.0"));
     const vol = standBij(inMidden, 1);
     expect(zwenkInBeeld(inMidden, vol).lades).toEqual(vol.lades);
   });
@@ -203,17 +203,17 @@ describe("KL2, MU9: een losse romp komt onder Uit elkaar omhoog", () => {
 describe("ZN4, KL1: een lade in de middenbak door de wand waar een zwenkbak voor staat", () => {
   it("zij staat in het plan als lade aan de naad en doet in KB5 met de bakken dicht niet mee (zij kan open als de bak uit is)", () => {
     for (const [kant, buur] of [["links", "zwenkLinks"], ["rechts", "zwenkRechts"]] as const) {
-      const r = berekenTemplate(met(doos6(), { soort: "lade", kant }, "r1~0.0.0"));
+      const r = berekenTemplate(met(doos6Kaal(), { soort: "lade", kant }, "r1~0.0.0"));
       expect(r.modulair!.zwenk!.anderen!.map((a) => a.naadLades), buur).toEqual([["r1~0.0.0"]]);
       expect(kb5Van(r), buur).toEqual([]);
       expect(invarianten(r), buur).toEqual([]);
     }
   });
   it("een lade door de voorwand van de middenbak is geen lade aan de naad; zonder lade heeft het plan het veld niet", () => {
-    const r = berekenTemplate(met(doos6(), { soort: "lade", kant: "voor" }, "r1~0.0.0"));
+    const r = berekenTemplate(met(doos6Kaal(), { soort: "lade", kant: "voor" }, "r1~0.0.0"));
     expect(r.modulair!.zwenk!.anderen![0]!.naadLades).toBeUndefined();
     expect(kb5Van(r)).toEqual([]);
-    expect("naadLades" in berekenTemplate(doos6()).modulair!.zwenk!.anderen![0]!).toBe(false);
+    expect("naadLades" in berekenTemplate(doos6Kaal()).modulair!.zwenk!.anderen![0]!).toBe(false);
   });
   it("naar een romp zonder armen (de losse romp) is het geen lade aan de naad: die romp gaat niet opzij", () => {
     const r = berekenTemplate(met(uitneembaar(), { soort: "lade", kant: "links" }, "r1~0.0.0"));

@@ -13,7 +13,7 @@ import { dichteDelen } from "../../../src/boxbuilder/vormen/zwenk/afleiding";
 import { buitenKant, dichtBereik, metKlepstop, moduleFouten, rompBeweegt } from "../../../src/boxbuilder/vormen/zwenk/modules";
 import { STANDAARD_OPBOUW, type Opbouw } from "../../../src/boxbuilder/vormen/zwenk/opbouw";
 import { zwenkFouten } from "../../../src/boxbuilder/vormen/zwenk/regels";
-import { doos6, metMaten } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
+import { doos6Kaal, metMaten } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
 import en from "../../../src/i18n/en.json";
 import nl from "../../../src/i18n/nl.json";
 import { DOOS2_RUIMTE, doos2, HANDVAT_RUIMTE, metMiddenbak } from "../../helpers/zwenk-modules";
@@ -29,7 +29,7 @@ const doe = (o: Ontwerp, g: object, pad: string): Ontwerp => {
   if (isW(x)) throw new Error(`weigering: ${x.reden}`);
   return x;
 };
-const D6 = metRompRuimte(doos6(), "r1", HANDVAT_RUIMTE);
+const D6 = metRompRuimte(doos6Kaal(), "r1", HANDVAT_RUIMTE);
 const R6 = berekenTemplate(D6);
 const D2 = doos2();
 
@@ -98,9 +98,9 @@ describe("MO3, FA8: het handvatschot in de middenbak van doos 6", () => {
   it("het bestand bewaart de keuze; een uitsteek buiten 25 tot en met 80 leest het niet", () => {
     const terug = leesOntwerp(schrijfOntwerp(D6));
     expect(terug.ok && terug.ontwerp.modulair?.rompen?.r1?.ruimte.handvat).toEqual({ schot: 0 });
-    const fout = metRompRuimte(doos6(), "r1", { ...HANDVAT_RUIMTE, handvat: { schot: 0, uitsteek: 90 } });
+    const fout = metRompRuimte(doos6Kaal(), "r1", { ...HANDVAT_RUIMTE, handvat: { schot: 0, uitsteek: 90 } });
     expect(leesOntwerp(schrijfOntwerp(fout)).ok).toBe(false);
-    expect(leesOntwerp(schrijfOntwerp(metRompRuimte(doos6(), "r1", { ...HANDVAT_RUIMTE, handvat: { schot: 0, uitsteek: 60 } }))).ok).toBe(true);
+    expect(leesOntwerp(schrijfOntwerp(metRompRuimte(doos6Kaal(), "r1", { ...HANDVAT_RUIMTE, handvat: { schot: 0, uitsteek: 60 } }))).ok).toBe(true);
   });
   it("de zwenkdoos van nu (zonder opbouw) bouwt geen handvat", () => {
     const o = { ...ZD, modulair: { ...ZD.modulair!, ruimte: HANDVAT_RUIMTE } };
@@ -120,7 +120,7 @@ describe("MO3: wat het handvatschot weigert", () => {
     expect(r.karton.some((k) => k.code.startsWith("HV"))).toBe(false);
   });
   it("`handvatRand`: in een romp met een romp op haar rand (de doos): gemeld en niet gebouwd", () => {
-    const o = { ...doos6(), modulair: { ...doos6().modulair!, ruimte: HANDVAT_RUIMTE } };
+    const o = { ...doos6Kaal(), modulair: { ...doos6Kaal().modulair!, ruimte: HANDVAT_RUIMTE } };
     expect(moduleFouten(o)).toEqual([{ code: "handvatRand", pad: "", waarden: {} }]);
     expect(berekenTemplate(o).karton.some((k) => k.code.startsWith("HV"))).toBe(false);
   });

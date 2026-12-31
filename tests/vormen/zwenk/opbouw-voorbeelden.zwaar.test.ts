@@ -22,7 +22,7 @@ import { blokkenInStand, blokkenZonderPlaat, doorElkaar, matrixOpbouw, STANDEN_O
  */
 const GEMELD: Record<string, string[]> = { "opbouw-doos2@klein": ["zwenk-zwenkLengte", "zwenk-opbouwMaat"], "opbouw-uitneembaar@klein": ["zwenk-zwenkLengte"] };
 /** KA1, KA4: een melding, geen weigering: de doos wordt gebouwd. */
-const ALLEEN_MELDING: Record<string, string[]> = { "opbouw-doos6@groot": ["zwenk-opbouwKanteltEenKant"] };
+const ALLEEN_MELDING: Record<string, string[]> = { "opbouw-doos2@standaard": ["klepstopLus"], "opbouw-doos2@groot": ["klepstopLus", "vak-verhouding", "vak-verhouding"] };
 
 const isW = (x: unknown): x is Weigering => typeof x === "object" && x !== null && "reden" in x && "remedie" in x;
 /** De grootste afwijking van de weg (dx, dy, dz) van de blokken met dit voorvoegsel ten opzichte van de verwachte weg. */
@@ -69,8 +69,8 @@ describe("hoofdstuk 8 en 10: elk voorbeeld van de opbouw in drie maten", () => {
         const losse = (plan.anderen ?? []).filter((a) => a.koppeling === "los");
         for (const stand of STANDEN_OPBOUW) {
           const nu = blokkenInStand(r, stand);
-          // de doos staat altijd stil
-          expect(afwijking(r.blokken, nu, "", [0, 0, 0]), `${stand}: de doos`).toBeLessThan(1e-6);
+          // de doos staat altijd stil (haar bak; een lade in de doos schuift wel)
+          expect(afwijking(r.blokken, nu, "", [0, 0, 0], "bak"), `${stand}: de doos`).toBeLessThan(1e-6);
           for (const b of plan.bakken) {
             const weg: [number, number, number] = stand === "dicht" ? [0, 0, 0] : stand === "half" ? [opzij.get(b.romp)! / 2, b.maten!.omhoog, 0] : [opzij.get(b.romp)!, 0, 0];
             expect(afwijking(r.blokken, nu, b.voor, weg, "bak"), `${stand}: ${b.romp}`).toBeLessThan(1e-5);

@@ -3,8 +3,9 @@
 // buiten de basislijn van de meetlat tot de gebruiker ze goedkeurt (FA11).
 import type { Sleutel } from "../../../i18n";
 import { voorbeeldRomp } from "../../kern/modulair/voorbeeld-rompen";
+import type { Ruimte } from "../../kern/modulair/boom";
 import type { Ontwerp } from "../../kern/ontwerp";
-import { metOpbouw, ROMP_RECHTS, STANDAARD_OPBOUW, type Opbouw } from "./opbouw";
+import { metOpbouw, ROMP_LINKS, ROMP_RECHTS, STANDAARD_OPBOUW, type Opbouw } from "./opbouw";
 
 /** FA10: een voorbeeld in de keuzelijst "Voorbeeld" van het venster Opbouw. */
 export interface VoorbeeldOpbouw {
@@ -32,11 +33,41 @@ function metMiddenbak(Li?: number): Opbouw {
   return ob;
 }
 
-/** Hoofdstuk 8: doos 6: een doos van 300 × 150 × 60 met een middenbak (56 lang) en twee zwenkbakken van 60 hoog. */
-export const doos6 = (): Ontwerp => metMaten({ Li: 300, Wi: 150, Hi: 60, hb: 60 }, metMiddenbak());
+/** Eén rij met n gelijke vakken naast elkaar (langs de lengte). */
+const rij = (n: number): Ruimte => ({ vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: Array.from({ length: n }, () => ({ aandeel: 1 })) }] }, inhoud: {} }) as Ruimte;
+/** Twee rijen achter elkaar (een doorlopend schot over de lengte), elk met n vakken. */
+const tweeRijen = (n: number): Ruimte => ({ vakindeling: { richting: "breedte", methode: "doorlopend", rijen: [0, 1].map(() => ({ aandeel: 1, vakken: Array.from({ length: n }, () => ({ aandeel: 1 })) })) }, inhoud: {} }) as Ruimte;
+/** Het ontwerp met een andere indeling van de doos en van de rompen op de rand. */
+function metRuimtes(o: Ontwerp, doos: Ruimte, rompen: Record<string, Ruimte>): Ontwerp {
+  return { ...o, modulair: { ...o.modulair!, ruimte: doos, rompen: { ...(o.modulair!.rompen ?? {}), ...Object.fromEntries(Object.entries(rompen).map(([naam, ruimte]) => [naam, { ...(o.modulair!.rompen?.[naam] ?? {}), ruimte }])) } } };
+}
 
-/** Hoofdstuk 8: doos 2: een doos van 320 × 140 × 70 met een middenbak van 76 lang en twee zwenkbakken van 45 hoog. */
-export const doos2 = (): Ontwerp => metMaten({ Li: 320, Wi: 140, Hi: 70, hb: 45 }, metMiddenbak(76));
+/** Doos 6 zonder modules: de doos, de middenbak en de twee zwenkbakken, leeg (voor de tests van de opbouw zelf). */
+export const doos6Kaal = (): Ontwerp => metMaten({ Li: 300, Wi: 150, Hi: 60, hb: 60 }, metMiddenbak());
+
+/** Hoofdstuk 8: doos 6: een doos van 300 × 150 × 60 met een middenbak (56 lang) en twee zwenkbakken van 60 hoog. */
+export const doos6 = (): Ontwerp =>
+  metRuimtes(doos6Kaal(), rij(3), {
+    // MO3: de middenbak met het handvatschot over de lengte en een dwarsschot
+    r1: { ...tweeRijen(2), handvat: { schot: 0 } },
+    [ROMP_LINKS]: rij(2),
+    [ROMP_RECHTS]: rij(2),
+  });
+
+/** Hoofdstuk 8: doos 2: een doos van 320 × 140 × 70 met een middenbak van 76 lang en twee zwenkbakken van 45 hoog.
+ * Bij 45 hoog meldt de klepstop dat haar lint te weinig ruimte heeft (`klepstopLus`): een vraag voor STOP 2. */
+export const doos2 = (): Ontwerp =>
+  metRuimtes(
+    metMaten({ Li: 320, Wi: 140, Hi: 70, hb: 45 }, metMiddenbak(76)),
+    // MO4: in het middelste vak (80) een lade naar voren, onder de middenbak
+    { vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }, { aandeel: 1, vastMm: 80 }, { aandeel: 1 }] }] }, inhoud: { "0.1": [{ dek: { soort: "vast" }, module: { soort: "lade", kant: "voor" } }] } } as Ruimte,
+    {
+      r1: { ...tweeRijen(1), handvat: { schot: 0 } },
+      // MO2, FA7: een klep op elke zwenkbak; de klepstop komt er vanzelf bij
+      [ROMP_LINKS]: { ...rij(1), inhoud: { "0.0": [{ dek: { soort: "klep" } }] } } as Ruimte,
+      [ROMP_RECHTS]: { ...rij(1), inhoud: { "0.0": [{ dek: { soort: "klep" } }] } } as Ruimte,
+    },
+  );
 
 /**
  * Hoofdstuk 8, KL1–KL3: de doos met uitneembare bak: een doos van 240 × 150 × 60 met een vaste middenbak, links een

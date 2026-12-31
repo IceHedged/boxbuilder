@@ -10,7 +10,7 @@ import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
 import { grijsbordPaginas, handleidingDelen, tekstenVan } from "../../../src/boxbuilder/pdf/handleiding";
 import { BOORKRUIS, boorkruisSvg, kruisjesOpVel } from "../../../src/boxbuilder/teken/boorkruis";
 import { boorgaten, boorgatTelling } from "../../../src/boxbuilder/vormen/zwenk/boorgaten";
-import { doos6 } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
+import { doos6Kaal } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
 
 /** Wat de export doet (`handleidingDelen`): de stuklijst, de vellen en de pagina's van het grijsbord. */
 function grijsbord(o: Ontwerp, metAansluiting = true) {
@@ -38,7 +38,7 @@ function kruisMiddens(svg: string): { x: number; y: number; arm: number }[] {
 }
 
 describe("BO11: de kruisjes op de vellen van doos 6", () => {
-  const { r, vellen, per, paginas } = grijsbord(doos6());
+  const { r, vellen, per, paginas } = grijsbord(doos6Kaal());
   const perVel = vellen.map((a) => kruisjesOpVel(a, per));
   const alle = perVel.flat();
 
@@ -176,7 +176,7 @@ describe("BO12: zonder het veld gaten geen kruisjes", () => {
   });
 
   it("een code zonder boorgaten, en een gat dat niet op het deel ligt: geen kruisje", () => {
-    const { vellen } = grijsbord(doos6());
+    const { vellen } = grijsbord(doos6Kaal());
     expect(vellen.flatMap((a) => kruisjesOpVel(a, {}))).toEqual([]);
     expect(vellen.flatMap((a) => kruisjesOpVel(a, { ZA: [{ x: 500, y: 7.5, d: 3 }] }))).toEqual([]);
   });
@@ -188,7 +188,7 @@ describe("BO8, BO11: de export geeft de boorgaten van de vorm door", () => {
       handleidingDelen(o, berekenTemplate(o), "nl", { aftekening: true, print: false, handleiding: false })
         .paginas.filter((p) => p.deel === "grijsbord")
         .reduce((n, p) => n + tel(p.maak(), 'data-boorgat="kruis"'), 0);
-    expect(kruisjes(doos6())).toBe(48);
+    expect(kruisjes(doos6Kaal())).toBe(48);
     expect(kruisjes(voorbeeldRomp("zwenk"))).toBe(0);
   });
 });
