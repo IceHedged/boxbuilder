@@ -899,8 +899,8 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"], beelden: re
   }
   // ZN3, V603: de splitpennen, met hun aantal in deze stap (de helft op de doos, de helft op de bakken)
   if (c.samenvoegingen.find((x) => x.id === s.samenvoeging)?.verbinding === "splitpen") {
-    const pen = basisVorm(r0).splitpen!(r0);
-    onderdelen.push(zin("hulp.splitpen", { n: String(pen.aantal / 2), maat: `${g(pen.doorsnee)} × ${g(pen.lengte)}` }));
+    const pen = basisVorm(r0).splitpen!(r0, s.samenvoeging);
+    onderdelen.push(pen.been ? zin("hulp.splitpenBeen", { n: String(pen.inStap ?? pen.aantal / 2), d: g(pen.doorsnee), l: g(pen.lengte) }) : zin("hulp.splitpen", { n: String(pen.inStap ?? pen.aantal / 2), maat: `${g(pen.doorsnee)} × ${g(pen.lengte)}` }));
   }
   // H27.31, SI2: de voetjes, gekocht (met hun maat) of gemaakt (V619)
   const voet = s.samenvoeging === "voetjesPlakken" ? r0.modulair?.voetjes : undefined;

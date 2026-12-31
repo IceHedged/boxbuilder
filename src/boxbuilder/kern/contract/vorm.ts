@@ -47,8 +47,11 @@ export interface Vorm {
   lagenUitleg?(onderdeel: string): string | undefined;
   /** H5, ZN3: de uitleg van de stap die gaten door het beklede bord prikt, na het bekleden van de buitenkant; undefined: geen gaten. */
   gatenUitleg?(r: MetPlan, onderdeel: string): Tekst | undefined;
-  /** H5, ZN3: de splitpennen: hun maten, het gat en het aantal (de verbinding "splitpen" en de greep "splitpengat"). */
-  splitpen?(r: MetPlan): ZwenkMaten["splitpen"];
+  /**
+   * H5, ZN3: de splitpennen: hun maten, het gat en het aantal (de verbinding "splitpen" en de greep "splitpengat").
+   * 27.35, HB3, BO6: met een samenvoeging: `inStap` = het aantal splitpennen van die stap (ontbreekt: de helft); `been`: de regel noemt de doorsnee en het been.
+   */
+  splitpen?(r: MetPlan, samenvoeging?: string): ZwenkMaten["splitpen"] & { inStap?: number; been?: boolean };
   /** H5, 27.35 HB3, BO14, BO15: de vorm schikt de stappen van het geheel (vóór de droogtijd en de nummers): een stap erbij, een andere plaats, een andere kop of uitleg. */
   stappen?(r: Pick<TemplateResultaat, "modulair" | "blokken" | "karton">, uit: Omit<HStap, "nummer" | "aanzicht">[]): void;
   /** H5, 27.35 BO8: per code van een kartondeel de boorgaten van één exemplaar: x vanaf de linkerrand, y vanaf de onderrand (karton, van buiten gezien), d = de doorsnee; undefined: geen boren. */
