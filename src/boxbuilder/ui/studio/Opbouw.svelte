@@ -11,8 +11,14 @@
   // TO1 (0.9.6, stap D; V581): met de scharnierhoek voor noemt de boom de kant zoals de gebruiker haar ziet
   import { kantInBeeld, scharnierInBeeld } from "../../kern/modulair/romp-bediening";
   import { staat } from "../staat.svelte";
+  // 27.35, BD1 (0.9.12): de bediening van de vorm onder de boom (het register vormpanelen.ts); alleen met `doe`
+  import { basisInvoer } from "../../kern/modulair/romp-bediening";
+  import type { Gereedschap } from "../../kern/modulair/gereedschap";
+  import { OPBOUWPANELEN } from "./vormpanelen";
 
-  let { boom, gekozen, kies, romp = null }: { boom: OpbouwKnoop; gekozen: string | null; kies: (pad: string | null) => void; romp?: string | null } = $props();
+  let { boom, gekozen, kies, romp = null, doe }: { boom: OpbouwKnoop; gekozen: string | null; kies: (pad: string | null) => void; romp?: string | null; doe?: (g: Gereedschap, pad: string, naam: string) => boolean } = $props();
+  const invoer = $derived(doe ? basisInvoer(staat.ontwerp) : null);
+  const Bediening = $derived(invoer ? OPBOUWPANELEN[invoer.soort] : undefined);
 
   const greep = (k: OpbouwKnoop) => (k.greep ? t(`box.greep.${k.greep}` as Sleutel) : "");
   const naam = (k: OpbouwKnoop): string => {
@@ -73,6 +79,7 @@
 {/snippet}
 
 <ul class="boom" data-opbouw-boom>{@render tak(boom)}</ul>
+{#if Bediening && doe}<Bediening ontwerp={staat.ontwerp} {kies} {doe} />{/if}
 
 <style>
   ul {

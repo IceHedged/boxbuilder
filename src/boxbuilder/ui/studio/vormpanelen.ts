@@ -3,7 +3,9 @@
 import type { Component, Snippet } from "svelte";
 import type { Gereedschap } from "../../kern/modulair/gereedschap";
 import type { BasisInvoer } from "../../kern/modulair/romp-bediening";
+import type { Ontwerp } from "../../kern/ontwerp";
 import Ladetoren from "../../vormen/ladetoren/paneel.svelte";
+import ZwenkOpbouw from "../../vormen/zwenk/OpbouwBediening.svelte";
 import Zwenk from "../../vormen/zwenk/paneel.svelte";
 
 export interface VormpaneelProps<I> {
@@ -16,3 +18,14 @@ export interface VormpaneelProps<I> {
 
 export const VORMPANELEN: Partial<Record<BasisInvoer["soort"], Component<VormpaneelProps<never>>>> = { ladetoren: Ladetoren, zwenk: Zwenk };
 export const VORMVELDEN: readonly string[] = ["zwenk-hb", "zwenk-splitpen", "ladetoren-dm", "ladetoren-lade", "ladetoren-ladevak", "ladetoren-greep"];
+
+/** 27.35, BD1 (0.9.12): wat het venster Opbouw aan de bediening van een vorm geeft. */
+export interface OpbouwpaneelProps {
+  ontwerp: Ontwerp;
+  /** Het venster kiest een cel, of (een pad dat op de tilde eindigt) de romp waarin gewerkt wordt. */
+  kies: (pad: string | null) => void;
+  /** Eén gereedschap door `pasToe` (één stap Ongedaan maken); een weigering staat bij de muis en geeft false. */
+  doe: (g: Gereedschap, pad: string, naam: string) => boolean;
+}
+/** 27.35, BD1 (0.9.12): per basisinvoer de bediening van de vorm onder de boom van het venster Opbouw; ontbreekt: alleen de boom. */
+export const OPBOUWPANELEN: Partial<Record<BasisInvoer["soort"], Component<OpbouwpaneelProps>>> = { zwenk: ZwenkOpbouw };

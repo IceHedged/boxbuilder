@@ -2311,7 +2311,7 @@
     {#if vensters.opbouw && boom && !vrij}
       <!-- MU8: Opbouw: de boom; een klik kiest de cel -->
       <Zwevend sleutel="box.opbouw" titel={t("box.venster.opbouw")} woord={t("box.venster.opbouw")} x={90} y={200} breedte={240} doorzichtig={vensters.doorzichtig} sluit={() => wissel("opbouw")}>
-        <div class="vensterlijf" data-opbouw-venster><Opbouw {boom} gekozen={gekozenCel} romp={rompChips.find((r) => r.aan)?.pad ?? null} kies={kiesInOpbouw} />
+        <div class="vensterlijf" data-opbouw-venster><Opbouw {boom} gekozen={gekozenCel} romp={rompChips.find((r) => r.aan)?.pad ?? null} kies={kiesInOpbouw} doe={doeCel} />
           <!-- 27.31, EG1 (0.9.6, stap D; V579): "Bewaar als module…" en de bibliotheek "Eigen modules" -->
           <ModuleBewaren ontwerp={staat.ontwerp} pad={gekozenCel} reeks={ontwerpNr} /></div>
       </Zwevend>
