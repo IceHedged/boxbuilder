@@ -88,7 +88,7 @@ export interface HStap {
    */
   vanger?: { index: number; paar: number };
   /** GP2, GP4 (bouwplan 0.8.6): de greep van een dekseltje, klep of lade (soort `greep`): het lipje of de knop. */
-  greep?: "lipje" | "knop" | "folie" | "acrylspiegel" | "splitpengat" | "vulling" | "voetjeStrook";
+  greep?: "lipje" | "knop" | "folie" | "acrylspiegel" | "splitpengat" | "boorgat" | "vulling" | "voetjeStrook";
   /**
    * B8, FP1 (0.9.5): het lusje of de knop van een lade met een frontplaat komt ná "frontplaat passen": de gleuf en de
    * pen gaan door de frontplaat en het front. Die stap ligt dus buiten de fases van BV2 (BV6, GV8 slaan hem over).
@@ -1072,7 +1072,7 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
     // GP4 (bouwplan 0.8.6): de knop wordt door een gat vastgezet: geen lijm, geen droogtijd
     if (s.soort === "greep" && s.greep === GROEP_KNOP) return;
     // ZN3 (0.9.6): een gat prikken en een splitpen vastzetten: geen lijm, geen droogtijd
-    if (s.greep === "splitpengat") return;
+    if (s.greep === "splitpengat" || s.greep === "boorgat") return; // (27.35, BO15: boren: ook geen lijm)
     // H28, MF2, MF3 (0.9.0, V259): zelfklevende folie op het papier: geen lijm, geen droogtijd
     if (s.magneet && r.magneet?.paar === "folie" && r.magneet.opPapier) return;
     // FP3 (0.9.5, stap H; paginacontrole): het "skelet" van een frontplaat is één losse plaat: geen lijm, geen droogtijd
@@ -1311,7 +1311,7 @@ function dekkingVan(o: Ontwerp, r: TemplateResultaat, stappen: HStap[]): string[
     if (s.soort === "klaar" || s.soort === "karton") continue;
     const focus = s.nieuw.length > 0 || s.vlak !== undefined || s.scharnieren.length > 0 || s.sluiting || s.soort === "samenvoegen" || (s.lusjes ?? 0) > 0 || s.magneet || s.vanger !== undefined
       // 27.31 (0.9.6, V604, V607): de gaten voor de splitpennen en de strook om de voetjes tonen hun eigen werk (recept `greep`)
-      || s.greep === "splitpengat" || s.greep === "voetjeStrook";
+      || s.greep === "splitpengat" || s.greep === "boorgat" || s.greep === "voetjeStrook";
     if (!focus) fouten.push(`stap ${s.nummer} (${s.id}) toont alleen het eindresultaat`);
   }
   if (stappen.at(-1)?.soort !== "klaar") fouten.push("de laatste stap is niet Klaar");
