@@ -7,6 +7,7 @@
 // `rompen(lijst)` = de naam van één of meer rompen. `t` vertaalt een sleutel (onbekend = de sleutel zelf). Geen DOM.
 import { vormVanOntwerp } from "../kern/contract/vormen";
 import { rompNaam } from "../kern/modulair/romp-bediening";
+import { ROMP_LETTERS } from "../kern/rompletters";
 import { eersteRomp, laagVan, meerRompen, rompNamen } from "../kern/modulair/rompen";
 import type { Ontwerp } from "../kern/ontwerp";
 import type { TemplateResultaat } from "../kern/templates";
@@ -22,7 +23,7 @@ export interface Rompnamen {
 }
 
 /** RP5 (V552, V554, V565): de letters die de kern achter de code van een deel in een romp zet (ZR, Z, T3, R). */
-const LETTERS = /^(.+?)(ZR|Z|T\d+|R)$/;
+const LETTERS = new RegExp(`^(.+?)(${ROMP_LETTERS})$`);
 /** LO1, ZN2: de delen en vlakken van het geheel zelf: het middendeel, de scharnieren en de armen horen bij geen romp. */
 const GEHEEL = /^(midden|scharnier|binnenscharnier|arm|ZA)/;
 
@@ -55,7 +56,8 @@ export function rompnamen(t: Vertaler, o: Ontwerp, r: Pick<TemplateResultaat, "b
     if (nummers.length === 1) return t(`onderdeel.bakNr.${nummers[0]}`);
     // V552, V554: twee gelijke rompen of zwenkbakken zijn één soort (× 2)
     if (lijst.length > 1) return t(vormVanOntwerp(o).gelijkeRompen ?? "onderdeel.ladetorenRomp");
-    return t(rompNaam(o, lijst[0]!).sleutel);
+    const n = rompNaam(o, lijst[0]!);
+    return t(n.sleutel, { n: String(n.nummer ?? "") });
   };
   const zoek = (code: string, eigen: boolean): string | undefined =>
     // TO1, TO3: de delen van de toren zelf en de gewone bakken heten zoals in de Bakkentoren (H17: "Bodem bak")

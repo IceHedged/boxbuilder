@@ -8,19 +8,20 @@ import { vertaal, type Sleutel } from "../../i18n";
 import type { Plaat } from "./bouwstenen/karton";
 import { stukNaam } from "./kartonindeling";
 import type { Ontwerp } from "./ontwerp";
+import { ROMP_LETTERS } from "./rompletters";
 import type { Blok3D } from "./ruimte";
 import type { TemplateResultaat } from "./templates/type";
 
 /** De codes van twee wanden om dezelfde bodem: de eerste loopt over de kopse kanten van de tweede (H1). */
 const PAREN: readonly [string, string][] = [["MB", "MC"], ["WL", "WK"], ["B", "C"], ["G", "H"], ["D", "E"]];
 /** RP5: de letters van een romp achter een code (MB1T2, B1ZR). */
-const LETTERS = /^(.+?)(ZR|Z|T\d+|R)$/;
+const LETTERS = new RegExp(`^(.+?)(${ROMP_LETTERS})$`);
 const VERSCHIL = 0.05;
 
 /** De code van de wand ernaast (MB1 → MC1, CZ → BZ), en of dit de eerste van het paar is; geen wand van een paar: undefined. */
 export function wandPaar(code: string): { ander: string; eerste: boolean } | undefined {
   for (const [a, b] of PAREN) for (const [van, naar, eerste] of [[a, b, true], [b, a, false]] as const) {
-    const m = new RegExp(`^${van}(\\d*(?:ZR|Z|T\\d+|R)?)$`).exec(code);
+    const m = new RegExp(`^${van}(\\d*(?:${ROMP_LETTERS})?)$`).exec(code);
     if (m) return { ander: naar + m[1]!, eerste };
   }
   return undefined;
@@ -66,7 +67,7 @@ export function wandNamen(o: Ontwerp, r: TemplateResultaat): TemplateResultaat {
 export const oudeSchotcode = (code: string): string => (/^S[KL]\d+$/.test(code) ? code.slice(0, 2) : code.replace(/^([MC][KL]\d+)\.\d+(?=\D|$)/, "$1"));
 
 /** V998: de code van een schot in een losse bak (MK, ML) of in een vakindeling binnen een cel (CK, CL), met de letters van een romp (RP5). */
-const SCHOT_BINNEN = /^([MC][KL]\d+)(ZR|Z|T\d+|R)?$/;
+const SCHOT_BINNEN = new RegExp(`^([MC][KL]\\d+)(${ROMP_LETTERS})?$`);
 /** V888, V998: de code van maat i (0, 1 …): SK → SK1; MK1 → MK1.1 (MK1a is al de naam van een exemplaar), met de letters erachter. */
 const nummerCode = (code: string, i: number): string => {
   const m = SCHOT_BINNEN.exec(code);

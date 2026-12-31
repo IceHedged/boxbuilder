@@ -36,6 +36,9 @@ import { vormVan } from "../kern/contract/vormen";
 import { koppenVan } from "../kern/contract/vormen-regels";
 import { effectieveStuklijst, type Stuklijst } from "../kern/stuklijst";
 import type { TemplateResultaat } from "../kern/templates";
+import { ROMP_LETTERS } from "../kern/rompletters";
+
+const ROMP_DEEL = new RegExp(`^[A-Z]+\\d+(?:${ROMP_LETTERS})?\\.\\d+$`);
 
 /** P7: keuze in het exportvenster: aftekentekening, print 1:1 of beide. */
 export interface Exportkeuze {
@@ -133,7 +136,7 @@ const ROMP_VOOR = /^[A-Za-z]+\d*~/;
 export function uitslagdeelNaam(tk: HandleidingTeksten, d: Pick<PapierDeel, "naam" | "uitslag" | "plaatCode">, stukLetter = false): string {
   // HT6 c (0.9.0; alleen `herzien`): een stuk heeft op het vel de schrijfwijze van de zin: "ST1a", niet "ST1.1"
   // (RP5, 0.9.6: ook met de letters van een romp: "ST1T2a", niet "ST1T2.1")
-  if (stukLetter && !d.plaatCode && /^[A-Z]+\d+(?:T\d+|ZR|Z|R)?\.\d+$/.test(d.naam)) return uitslagdeelNaam(tk, { ...d, naam: d.naam.replace(/\.(\d+)$/, (_, n: string) => stukNaam(Number(n) - 1)) });
+  if (stukLetter && !d.plaatCode && ROMP_DEEL.test(d.naam)) return uitslagdeelNaam(tk, { ...d, naam: d.naam.replace(/\.(\d+)$/, (_, n: string) => stukNaam(Number(n) - 1)) });
   const naam = (d.uitslag?.naam ?? d.naam).replace(ROMP_VOOR, "");
   // H29, IZ16: een inzet heet naar zijn onderdeel (Inzet, Inzet 2 …)
   if (/^inzet\d*$/.test(naam)) return inzetNaam(tk, naam);
