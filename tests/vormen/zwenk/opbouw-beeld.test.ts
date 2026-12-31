@@ -1,6 +1,8 @@
 // 27.35 KL1, KL2, AK2, VG1 (0.9.12, fase D): het 3D-beeld en de standen van een opbouw met een vaste middenbak en een
 // losse romp: opzij per bak, de rompen zonder armen blijven staan, een losse romp komt onder "Uit elkaar" omhoog.
 import { describe, expect, it } from "vitest";
+import { kb5Van } from "../../../src/boxbuilder/kern/botsing-baan";
+import { invarianten } from "../../../src/boxbuilder/kern/invarianten";
 import { pasToe } from "../../../src/boxbuilder/kern/modulair/gereedschap";
 import { LUCHT } from "../../../src/boxbuilder/kern/modulair/module/gedeeld";
 import { uitElkaar, uitElkaarWeg } from "../../../src/boxbuilder/kern/modulair/plaats";
@@ -195,5 +197,26 @@ describe("KL2, MU9: een losse romp komt onder Uit elkaar omhoog", () => {
     const x = berekenTemplate(o);
     const bak = x.modulair!.rompBakken!.find((b) => b.voor === "")!;
     expect(zwenkPlafond(x, bak, "")).toBeCloseTo(62.2, 6);
+  });
+});
+
+describe("ZN4, KL1: een lade in de middenbak door de wand waar een zwenkbak voor staat", () => {
+  it("zij staat in het plan als lade aan de naad en doet in KB5 met de bakken dicht niet mee (zij kan open als de bak uit is)", () => {
+    for (const [kant, buur] of [["links", "zwenkLinks"], ["rechts", "zwenkRechts"]] as const) {
+      const r = berekenTemplate(met(doos6(), { soort: "lade", kant }, "r1~0.0.0"));
+      expect(r.modulair!.zwenk!.anderen!.map((a) => a.naadLades), buur).toEqual([["r1~0.0.0"]]);
+      expect(kb5Van(r), buur).toEqual([]);
+      expect(invarianten(r), buur).toEqual([]);
+    }
+  });
+  it("een lade door de voorwand van de middenbak is geen lade aan de naad; zonder lade heeft het plan het veld niet", () => {
+    const r = berekenTemplate(met(doos6(), { soort: "lade", kant: "voor" }, "r1~0.0.0"));
+    expect(r.modulair!.zwenk!.anderen![0]!.naadLades).toBeUndefined();
+    expect(kb5Van(r)).toEqual([]);
+    expect("naadLades" in berekenTemplate(doos6()).modulair!.zwenk!.anderen![0]!).toBe(false);
+  });
+  it("naar een romp zonder armen (de losse romp) is het geen lade aan de naad: die romp gaat niet opzij", () => {
+    const r = berekenTemplate(met(uitneembaar(), { soort: "lade", kant: "links" }, "r1~0.0.0"));
+    expect(r.modulair!.zwenk!.anderen!.map((a) => a.naadLades)).toEqual([undefined, undefined]);
   });
 });
