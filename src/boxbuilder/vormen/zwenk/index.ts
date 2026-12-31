@@ -6,6 +6,8 @@ import type { Vorm } from "../../kern/contract/vorm";
 import { BASIS } from "../../kern/modulair/basis";
 import { ZWENK } from "../../kern/modulair/boom";
 import { P, standaardInstellingen, waarde, type Ontwerp } from "../../kern/ontwerp";
+import { opbouwVan } from "./opbouw";
+import { bakNamen, rompMaat } from "./zones";
 
 /** ZN2: de groep van de blokken van een arm (3D tekent een arm in zijn echte, schuine vorm: `Blok3D.vorm`). */
 export const GROEP_ARM = "arm";
@@ -29,9 +31,11 @@ export function zwenkBak(o: Ontwerp): { Li: number; Wi: number; Hi: number } {
 export const ZWENKDOOS: Vorm = {
   rompen: "zwenk",
   inResultaat: (r) => !!r.modulair?.zwenk,
-  // ZN1 (0.9.6): de doos (`modulair.ruimte`, het segment "bak") en de twee bakken erop
-  rompNamen: (_o, segment) => [segment, ZWENK_LINKS, ZWENK_RECHTS],
-  eigenMaat: (o, romp) => (romp === BASIS.zwenk.segment ? undefined : zwenkBak(o)),
+  // ZN1 (0.9.6): de doos (`modulair.ruimte`, het segment "bak") en de twee bakken erop; 27.35, GG1, GG2 (0.9.12): de
+  // bakken van de boom, in haar volgorde (de standaard: zwenkLinks en zwenkRechts)
+  rompNamen: (o, segment) => [segment, ...bakNamen(opbouwVan(o))],
+  // ZN1; 27.35, OB5 (0.9.12): de maten uit de ouder en de plaats (de standaard: `zwenkBak`)
+  eigenMaat: (o, romp) => rompMaat(o, romp),
   rompPlaatsen: (r) => r.modulair?.zwenk?.bakken ?? [],
   rompNaam: (_o, romp) => (romp === BASIS.zwenk.segment ? undefined : { sleutel: romp === ZWENK_LINKS ? "box.romp.zwenkLinks" : "box.romp.zwenkRechts" }),
   // V552, V554: twee gelijke zwenkbakken zijn één soort (× 2)

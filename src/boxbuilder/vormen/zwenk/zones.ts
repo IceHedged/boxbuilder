@@ -1,0 +1,222 @@
+// H27, 27.35 ZO1–ZO9, OB5, OB8, KL1, KL2 (0.9.12): de maten en de plaats van elke romp van de opbouw, afgeleid uit haar
+// ouder, haar plaats en haar koppeling. De standaard (GG1) geeft precies de zwenkbak van 27.31 (zwenkniveaus). Dit bestand
+// hoort bij de lichte laag: geen import van de regels. Zuivere functies, geen DOM. Alle maten in mm.
+//
+// De assen zijn die van het geheel, dicht: x langs de lengte (0 = het midden van de doos), y omhoog (0 = de onderkant
+// van de eerste romp), z langs de breedte (0 = het midden).
+import { rondKarton } from "../../kern/afronden";
+import { bouwBak, type Bak } from "../../kern/bouwstenen/bak";
+import { BASIS } from "../../kern/modulair/basis";
+import { ZWENK } from "../../kern/modulair/boom";
+import { P, standaardInstellingen, waarde, type Ontwerp } from "../../kern/ontwerp";
+import { kinderenVan, lagenVan, opbouwVan, rompVolgorde, type Armstel, type Knoop, type Opbouw, type Zone } from "./opbouw";
+
+/** ZO4: de middenbak: standaard 56 lang (karton buiten 60), kleinst 30. */
+export const MIDDENBAK = { Li: 56, min: 30 } as const;
+/** ZO8: onder een kap blijft 1 vrij tussen de romp (met haar armen) en de kap. */
+export const KAP_SPEL = 1;
+/** AK7: de standaard en het kader van een armstel. */
+export const ARMSTEL = { lagen: ZWENK.armLagen, lagenMin: 2, lagenMax: 4, breedte: ZWENK.armBreed, breedteMin: 10, breedteMax: 25, openHoek: 100 } as const;
+
+/** MO5: de standaardhoogte Hi van een ladevak onder de doos (H18.1: een ladevak van 42 hoog). */
+export const ONDER_HI = 42;
+
+const r6 = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
+
+/** De naam van de doos (`modulair.ruimte`): het segment van de basis. */
+export const DOOS = BASIS.zwenk.segment;
+
+/** De maten en de plaats van één romp (een bak; een schaal heeft geen ruimte en staat hier niet). */
+export interface RompMaat {
+  naam: string;
+  /** OB1–OB3: het aantal koppelingen tot de eerste romp. */
+  laag: number;
+  /** De naam van de ouder; de eerste romp heeft er geen. */
+  ouder?: string;
+  /** De knoop; de doos zonder romp eronder heeft er geen. */
+  knoop?: Knoop;
+  /** De koppeling met de ouder; de eerste romp heeft er geen. */
+  koppeling?: Knoop["koppeling"]["soort"];
+  /** De zone op de rand van de ouder (een bak in een cel en de eerste romp: geen). */
+  zone?: Zone;
+  /** H11.1: de binnenmaten van het karton. */
+  Li: number;
+  Wi: number;
+  Hi: number;
+  bak: Bak;
+  /** Het midden van de romp langs x en haar onderkant (y), dicht. */
+  x: number;
+  y: number;
+  /** AK5: de kant waarheen de romp zwenkt en waar zij korter is (ZO7): −1 = links (−x), 1 = rechts; een romp in het midden: geen. */
+  kant?: -1 | 1;
+  /** ZO8: de romp staat onder een kap: zoveel springt zij in aan elke lange zijde en aan elke kopse zijde. */
+  inspringing?: { lang: number; kops: number };
+}
+
+/** OB5, ZO1: een fout bij het afleiden: de code (i18n `weiger.<code>`), de romp en de waarden. */
+export interface Zonefout {
+  code: "opbouwZone" | "opbouwMaat" | "opbouwPlaats";
+  romp: string;
+  waarden: Record<string, number | string>;
+}
+
+/** AK7: een armstel met de standaard voor wat ontbreekt. `splitpen`: de doorsnee van het ontwerp (ZN3). */
+export function armstelKeuze(a: Armstel | undefined, splitpen: number): Required<Armstel> {
+  return { soort: a?.soort ?? "ketting", lagen: a?.lagen ?? ARMSTEL.lagen, breedte: a?.breedte ?? ARMSTEL.breedte, splitpen: a?.splitpen ?? splitpen, openHoek: a?.openHoek ?? ARMSTEL.openHoek };
+}
+
+const zoneVan = (k: Knoop): Zone | undefined => ("op" in k.plaats ? k.plaats.op : undefined);
+const isBak = (k: Knoop) => (k.soort ?? "bak") === "bak";
+
+/** GG2, RP1: de namen van de rompen met een ruimte (de bakken), zonder de doos, in de volgorde van de boom. */
+export const bakNamen = (ob: Opbouw): string[] => rompVolgorde(ob, DOOS).filter((n) => n === ob.onder || isBak(ob.knopen[n]!));
+
+/** SA1: de schalen op de rand van een romp. */
+export const schalenVan = (ob: Opbouw, ouder: string): string[] => kinderenVan(ob, ouder, DOOS).filter((n) => !isBak(ob.knopen[n]!));
+
+/**
+ * ZO1–ZO9, OB5: de maten en de plaats van alle rompen, de eerste romp eerst, dan in de volgorde van de boom. Een romp
+ * die niet af te leiden is (haar ouder ontbreekt), staat er niet in. De fouten: een zone met twee rompen (`opbouwZone`),
+ * een vastgezette maat die niet past (`opbouwMaat`, met de grootste waarde die past) en een plaats die de koppeling niet
+ * aanneemt (`opbouwPlaats`).
+ */
+export function rompMaten(o: Ontwerp): { rompen: RompMaat[]; fouten: Zonefout[] } {
+  const al = ONTHOUDEN.get(o);
+  if (al) return al;
+  const nieuw = leidAf(o);
+  ONTHOUDEN.set(o, nieuw);
+  return nieuw;
+}
+/** Een ontwerp verandert niet (elke wijziging is een nieuw object): de afleiding per ontwerp onthouden. */
+const ONTHOUDEN = new WeakMap<Ontwerp, { rompen: RompMaat[]; fouten: Zonefout[] }>();
+function leidAf(o: Ontwerp): { rompen: RompMaat[]; fouten: Zonefout[] } {
+  const ob = opbouwVan(o);
+  const t = o.instellingen.t ?? standaardInstellingen.t;
+  const p = P;
+  const ts = t + 2 * p;
+  const hb = o.modulair?.zwenk?.hb ?? ZWENK.hb;
+  const splitpen = o.modulair?.zwenk?.splitpen ?? ZWENK.splitpen;
+  const lagen = lagenVan(ob, DOOS);
+  const fouten: Zonefout[] = [];
+  const uit = new Map<string, RompMaat>();
+  const doosBak = bouwBak(waarde(o, "Li"), waarde(o, "Wi"), waarde(o, "Hi"), t, p);
+
+  // OB8, FA2: de romp onder de doos: dezelfde buitenmaat (Li en Wi van de doos), haar eigen hoogte; de doos staat erop
+  let yDoos = 0;
+  if (ob.onder !== undefined) {
+    const k = ob.knopen[ob.onder];
+    const Hi = k?.maten?.Hi ?? ONDER_HI;
+    const bak = bouwBak(waarde(o, "Li"), waarde(o, "Wi"), Hi, t, p);
+    uit.set(ob.onder, { naam: ob.onder, laag: 0, ...(k ? { knoop: k } : {}), Li: waarde(o, "Li"), Wi: waarde(o, "Wi"), Hi, bak, x: 0, y: 0 });
+    yDoos = r6(bak.bekleed.hoogte);
+  }
+  const doosKnoop = ob.knopen[DOOS];
+  uit.set(DOOS, { naam: DOOS, laag: lagen.get(DOOS)!, ...(ob.onder !== undefined ? { ouder: ob.onder, koppeling: "vast" as const, zone: "heleRand" as const } : {}), ...(doosKnoop ? { knoop: doosKnoop } : {}), Li: waarde(o, "Li"), Wi: waarde(o, "Wi"), Hi: waarde(o, "Hi"), bak: doosBak, x: 0, y: yDoos });
+
+  /** ZO5: de hoogte van een bak op de rand: vastgezet, of hb − t (ZN1). */
+  const hiVan = (k: Knoop) => k.maten?.Hi ?? hb - t;
+  /** ZO5: de beklede hoogte van alle lagen boven elkaar op één zone van een ouder. */
+  const stapel = (naam: string): number => {
+    const k = ob.knopen[naam]!;
+    const eigen = hiVan(k) + t + p;
+    const boven = kinderenVan(ob, naam, DOOS).filter((n) => isBak(ob.knopen[n]!) && zoneVan(ob.knopen[n]!) !== undefined);
+    return eigen + Math.max(0, ...boven.map(stapel));
+  };
+
+  const plaats = (ouderNaam: string) => {
+    const ouder = uit.get(ouderNaam);
+    if (!ouder) return;
+    const Lb = ouder.bak.bekleed.lengte;
+    const kinderen = kinderenVan(ob, ouderNaam, DOOS).filter((n) => isBak(ob.knopen[n]!));
+    const opRand = kinderen.filter((n) => zoneVan(ob.knopen[n]!) !== undefined);
+    // ZO8: onder een kap (schalen op deze rand) springt elke romp in
+    const kap = schalenVan(ob, ouderNaam).length > 0;
+    const perZone = new Map<Zone, string[]>();
+    for (const n of opRand) perZone.set(zoneVan(ob.knopen[n]!)!, [...(perZone.get(zoneVan(ob.knopen[n]!)!) ?? []), n]);
+    // ZO1: een zone bevat één romp; de hele rand sluit de andere zones uit. De bakjes van één trap delen de hele rand
+    const trap = (n: string) => {
+      const kp = ob.knopen[n]!.koppeling;
+      return kp.soort === "zwenk" && ob.armstellen?.[kp.armstel]?.soort === "trap" ? kp.armstel : undefined;
+    };
+    for (const [zone, namen] of perZone) {
+      const eenTrap = zone === "heleRand" && namen.every((n) => trap(n) !== undefined && trap(n) === trap(namen[0]!));
+      if (namen.length > 1 && !eenTrap) for (const n of namen.slice(1)) fouten.push({ code: "opbouwZone", romp: n, waarden: { zone } });
+    }
+    if (perZone.has("heleRand")) for (const z of ["links", "midden", "rechts"] as const) for (const n of perZone.get(z) ?? []) fouten.push({ code: "opbouwZone", romp: n, waarden: { zone: z } });
+
+    const midden = perZone.get("midden")?.[0];
+    const inspring = (n: string) => {
+      if (!kap) return undefined;
+      const kp = ob.knopen[n]!.koppeling;
+      const a = kp.soort === "zwenk" ? armstelKeuze(ob.armstellen?.[kp.armstel], splitpen) : undefined;
+      // ZO8: aan elke lange zijde ts + de dikte van de arm + de kop van de splitpen + 1; aan elke kopse zijde ts + 1
+      return { lang: r6(ts + (a ? a.lagen * t + 2 * p + ZWENK.kop : 0) + KAP_SPEL), kops: r6(ts + KAP_SPEL) };
+    };
+    // ZO4: de middenbak eerst: haar lengte is invoer (standaard 56); haar beklede lengte m bepaalt links en rechts
+    let m = 0;
+    const zet = (n: string, zone: Zone, Li: number, x: (lengte: number) => number, kant: -1 | 1 | undefined, y = r6(ouder.y + ouder.bak.bekleed.hoogte)) => {
+      const k = ob.knopen[n]!;
+      const ins = inspring(n);
+      const Wi = k.maten?.Wi ?? r6(ouder.Wi - 2 * (ins?.lang ?? 0));
+      let Hi = hiVan(k);
+      // ZO5: de middenbak is standaard zo hoog als alle lagen zwenkbakken naast haar
+      if (zone === "midden" && k.maten?.Hi === undefined) {
+        const naast = [...(perZone.get("links") ?? []), ...(perZone.get("rechts") ?? [])].map(stapel);
+        if (naast.length) Hi = r6(Math.max(...naast) - t - p);
+      }
+      const bak = bouwBak(Li, Wi, Hi, t, p);
+      uit.set(n, { naam: n, laag: lagen.get(n)!, ouder: ouderNaam, knoop: k, koppeling: k.koppeling.soort, zone, Li, Wi, Hi, bak, x: r6(x(bak.bekleed.lengte)), y, ...(kant !== undefined ? { kant } : {}), ...(ins ? { inspringing: ins } : {}) });
+    };
+    const vrij = Lb - 2 * (kap ? ts + KAP_SPEL : 0);
+    if (midden !== undefined) {
+      const k = ob.knopen[midden]!;
+      const Li = k.maten?.Li ?? MIDDENBAK.Li;
+      zet(midden, "midden", Li, () => ouder.x, undefined);
+      m = uit.get(midden)!.bak.bekleed.lengte;
+      const max = rondKarton(vrij - 2 * p - 2 * t, "in");
+      if (Li < MIDDENBAK.min - 1e-9 || Li > max + 1e-9) fouten.push({ code: "opbouwMaat", romp: midden, waarden: { maat: "Li", waarde: Li, min: MIDDENBAK.min, max } });
+    }
+    for (const zone of ["links", "rechts"] as const) {
+      const n = perZone.get(zone)?.[0];
+      if (n === undefined) continue;
+      const k = ob.knopen[n]!;
+      const s = zone === "links" ? -1 : 1;
+      // ZO2 (zonder midden, ZN1): (Lb − c) ÷ 2 − 2p − 2t; ZO3 (met midden): (Lb − m − 2c) ÷ 2 − 2p − 2t; naar beneden op 0,5
+      const ruimte = midden !== undefined ? (vrij - m - 2 * ZWENK.c) / 2 : (vrij - ZWENK.c) / 2;
+      const max = rondKarton(ruimte - 2 * p - 2 * t, "in");
+      const Li = k.maten?.Li ?? max;
+      // ZO9: een vastgezette lengte past als de som met het midden en de naden niet groter is dan de rand
+      if (Li > max + 1e-9) fouten.push({ code: "opbouwMaat", romp: n, waarden: { maat: "Li", waarde: Li, max } });
+      // ZN1: het buiteneind van de beklede bak gelijk met de beklede kopwand van de ouder (onder een kap: de inspringing)
+      zet(n, zone, Li, (lengte) => ouder.x + s * (vrij / 2 - lengte / 2), s);
+    }
+    const heel = perZone.get("heleRand") ?? [];
+    heel.forEach((n, i) => {
+      const k = ob.knopen[n]!;
+      const korter = k.korter ?? 0;
+      // ZO6: Li = Lb van de ouder − 2p − 2t − korter, naar beneden op 0,5
+      const max = rondKarton(vrij - 2 * p - 2 * t, "in");
+      const Li = k.maten?.Li ?? rondKarton(vrij - 2 * p - 2 * t - korter, "in");
+      if (Li > max + 1e-9) fouten.push({ code: "opbouwMaat", romp: n, waarden: { maat: "Li", waarde: Li, max } });
+      // ZO7: gelijk met de ouder aan de kant van het midden, korter aan de buitenkant; zonder kant: in het midden
+      const kant = ouder.kant;
+      // AT1: de bakjes van een trap staan dicht recht boven elkaar
+      const onder = heel.slice(0, i).reduce((som, v) => som + (uit.get(v)?.bak.bekleed.hoogte ?? 0), 0);
+      zet(n, "heleRand", Li, (lengte) => ouder.x - (kant ?? 0) * ((vrij - lengte) / 2), kant, r6(ouder.y + ouder.bak.bekleed.hoogte + onder));
+    });
+    // KL2 (in een cel): de bestaande module losse bak; een knoop met een cel als plaats heeft daar geen eigen maat
+    for (const n of kinderen.filter((x) => zoneVan(ob.knopen[x]!) === undefined)) fouten.push({ code: "opbouwPlaats", romp: n, waarden: {} });
+    for (const n of opRand) if (uit.has(n)) plaats(n);
+  };
+  if (ob.onder !== undefined) plaats(ob.onder);
+  plaats(DOOS);
+  const volgorde = [DOOS, ...bakNamen(ob)];
+  return { rompen: volgorde.flatMap((n) => (uit.has(n) ? [uit.get(n)!] : [])), fouten };
+}
+
+/** ZN1, OB5: de eigen Li, Wi en Hi van een romp die niet de doos is; een romp die er niet is: undefined. */
+export function rompMaat(o: Ontwerp, romp: string): { Li: number; Wi: number; Hi: number } | undefined {
+  if (romp === DOOS) return undefined;
+  const r = rompMaten(o).rompen.find((x) => x.naam === romp);
+  return r ? { Li: r.Li, Wi: r.Wi, Hi: r.Hi } : undefined;
+}

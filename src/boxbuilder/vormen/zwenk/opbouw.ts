@@ -1,0 +1,183 @@
+// H27, 27.35 GG1–GG4, OB1–OB3, OB6 (0.9.12): de opbouw van de zwenkdoos: een boom van rompen. Elke romp behalve de eerste
+// heeft een knoop: haar ouder, haar plaats en haar koppeling. Dit bestand heeft de typen, de standaard (de zwenkdoos van
+// 27.31: twee bakken op links en rechts, elk aan een armstel ketting), en de boom lezen, tellen en wijzigen. Het hoort bij
+// de lichte laag: geen import van de regels. Zuivere functies, geen DOM. Alle maten in mm.
+import type { Ontwerp } from "../../kern/ontwerp";
+
+/** ZO1: een zone op de rand van de ouder. */
+export type Zone = "links" | "midden" | "rechts" | "heleRand";
+/** 27.35: waar een romp op haar ouder zit: een zone op de rand, een lange rand (alleen een schaal) of een cel. */
+export type Plaats = { op: Zone } | { rand: "voor" | "achter" } | { cel: string };
+/** KL1–KL4: de koppeling van een romp met haar ouder. */
+export type Koppeling = { soort: "vast" } | { soort: "los"; speling?: number } | { soort: "zwenk"; armstel: string } | { soort: "scharnier"; hoek?: number };
+
+/** OB2: de gegevens van één romp in de boom. */
+export interface Knoop {
+  /** De naam van de ouder; ontbreekt: de doos (`modulair.ruimte`). */
+  ouder?: string;
+  /** Ontbreekt: bak. */
+  soort?: "bak" | "schaal";
+  plaats: Plaats;
+  koppeling: Koppeling;
+  /** GG2: de naam voor de gebruiker; ontbreekt: een afgeleide naam. */
+  titel?: string;
+  /** OB5, ET6: een maat die er staat, is vastgezet; een maat die ontbreekt, is afgeleid. */
+  maten?: { Li?: number; Wi?: number; Hi?: number };
+  /** ZO7: zoveel korter dan haar ouder, aan de buitenkant; ontbreekt: 0. */
+  korter?: number;
+  /** BD5: deze romp volgt die romp, gespiegeld. */
+  gelijkAan?: string;
+}
+
+/** AK7, AT1: de 4 armen van één zwenkkoppeling. Een veld dat ontbreekt, is de standaard. */
+export interface Armstel {
+  soort: "ketting" | "trap";
+  /** Lagen grijsbord; standaard 3. */
+  lagen?: number;
+  /** Standaard 15. */
+  breedte?: number;
+  /** De doorsnee van de splitpen; standaard die van het ontwerp (4). */
+  splitpen?: number;
+  /** Alleen de trap: de open hoek in graden; standaard 100. */
+  openHoek?: number;
+}
+
+/** 27.35: de opbouw in het bestand (`modulair.zwenk.opbouw`). */
+export interface Opbouw {
+  /** De knopen, onder de naam van hun romp. De doos heeft alleen een knoop als er een romp onder staat (OB8). */
+  knopen: Record<string, Knoop>;
+  /** De armstellen, onder hun naam (a1, a2, …). */
+  armstellen?: Record<string, Armstel>;
+  /** OB8, FA2: de naam van de romp onder de doos (een ladevak of een ladekast): zij is dan laag 0. */
+  onder?: string;
+}
+
+/** GG2: de namen van de twee bakken van de standaard. */
+export const ROMP_LINKS = "zwenkLinks";
+export const ROMP_RECHTS = "zwenkRechts";
+/** OB3: de diepste romp staat op laag 4. */
+export const MAX_LAAG = 4;
+
+/** GG1: de standaard: de zwenkdoos van 27.31. Zij staat niet in het bestand. */
+export const STANDAARD_OPBOUW: Opbouw = {
+  knopen: {
+    [ROMP_LINKS]: { plaats: { op: "links" }, koppeling: { soort: "zwenk", armstel: "a1" }, gelijkAan: ROMP_RECHTS },
+    [ROMP_RECHTS]: { plaats: { op: "rechts" }, koppeling: { soort: "zwenk", armstel: "a2" }, gelijkAan: ROMP_LINKS },
+  },
+  armstellen: { a1: { soort: "ketting" }, a2: { soort: "ketting" } },
+};
+
+/** GG1: de opbouw van een ontwerp: het veld, of de standaard. */
+export const opbouwVan = (o: Pick<Ontwerp, "modulair">): Opbouw => o.modulair?.zwenk?.opbouw ?? STANDAARD_OPBOUW;
+
+/** GG1: heeft dit ontwerp een eigen opbouw (het veld staat er)? */
+export const heeftOpbouw = (o: Pick<Ontwerp, "modulair">): boolean => o.modulair?.zwenk?.opbouw !== undefined;
+
+/** Dezelfde gegevens geven dezelfde tekst, in welke volgorde de velden ook gezet zijn; een veld zonder waarde telt niet. */
+function vasteTekst(x: unknown): string {
+  return JSON.stringify(x, (_k, v: unknown) => (v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).filter(([, w]) => w !== undefined).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) : v));
+}
+
+/** GG4: is deze opbouw gelijk aan de standaard? */
+export const isStandaard = (ob: Opbouw): boolean => vasteTekst(ob) === vasteTekst(STANDAARD_OPBOUW);
+
+/**
+ * OB1–OB3: de laag van elke romp: het aantal koppelingen tot de eerste romp. Zonder `onder` is de doos laag 0; met
+ * `onder` is die romp laag 0 en de doos laag 1 (OB8). `doos`: de naam van de doos (het segment van de basis). Een romp
+ * in een kring of met een ouder die er niet is, krijgt geen laag.
+ */
+export function lagenVan(ob: Opbouw, doos: string): Map<string, number> {
+  const uit = new Map<string, number>();
+  if (ob.onder !== undefined) uit.set(ob.onder, 0);
+  uit.set(doos, ob.onder !== undefined ? 1 : 0);
+  let nieuw = true;
+  while (nieuw) {
+    nieuw = false;
+    for (const [naam, k] of Object.entries(ob.knopen)) {
+      if (uit.has(naam) || naam === ob.onder) continue;
+      const laag = uit.get(k.ouder ?? doos);
+      if (laag === undefined) continue;
+      uit.set(naam, laag + 1);
+      nieuw = true;
+    }
+  }
+  return uit;
+}
+
+/** OB2: de kinderen van een romp, in de volgorde van het veld. */
+export const kinderenVan = (ob: Opbouw, ouder: string, doos: string): string[] =>
+  Object.entries(ob.knopen)
+    .filter(([naam, k]) => naam !== ob.onder && naam !== doos && (k.ouder ?? doos) === ouder)
+    .map(([naam]) => naam);
+
+/**
+ * GG2, RP1: de namen van de andere rompen (niet de doos), in de volgorde van de boom: per laag, binnen een laag in de
+ * volgorde van het veld. De romp onder de doos (OB8) staat vooraan. Een romp zonder laag (OB2) doet niet mee.
+ */
+export function rompVolgorde(ob: Opbouw, doos: string): string[] {
+  const lagen = lagenVan(ob, doos);
+  const namen = Object.keys(ob.knopen).filter((n) => n !== doos && n !== ob.onder && lagen.has(n));
+  const perLaag = namen.map((n, i) => ({ n, i, laag: lagen.get(n)! })).sort((a, b) => a.laag - b.laag || a.i - b.i);
+  return [...(ob.onder !== undefined ? [ob.onder] : []), ...perLaag.map((x) => x.n)];
+}
+
+/** OB2, OB3: een fout in de boom zelf: de code (i18n `weiger.<code>`), de romp en de waarden. */
+export interface Boomfout {
+  code: "opbouwLaag" | "opbouwOuder" | "opbouwArmstel";
+  romp: string;
+  waarden: Record<string, number | string>;
+}
+
+/**
+ * OB2: elke romp heeft een ouder die bestaat (`opbouwOuder`: ook een kring); OB3: geen romp dieper dan laag 4
+ * (`opbouwLaag`); KL3: een koppeling zwenk noemt een armstel dat bestaat (`opbouwArmstel`).
+ */
+export function boomFouten(ob: Opbouw, doos: string): Boomfout[] {
+  const lagen = lagenVan(ob, doos);
+  const uit: Boomfout[] = [];
+  for (const [naam, k] of Object.entries(ob.knopen)) {
+    if (naam === ob.onder) continue;
+    const laag = lagen.get(naam);
+    if (laag === undefined) uit.push({ code: "opbouwOuder", romp: naam, waarden: { ouder: k.ouder ?? doos } });
+    else if (laag > MAX_LAAG) uit.push({ code: "opbouwLaag", romp: naam, waarden: { laag, max: MAX_LAAG } });
+    if (k.koppeling.soort === "zwenk" && !ob.armstellen?.[k.koppeling.armstel]) uit.push({ code: "opbouwArmstel", romp: naam, waarden: { armstel: k.koppeling.armstel } });
+  }
+  return uit;
+}
+
+/** GG2: de eerste vrije naam `r1`, `r2`, … voor een romp, of `a1`, `a2`, … voor een armstel. Een naam verandert niet meer. */
+export function vrijeNaam(bezet: Iterable<string>, letter: "r" | "a"): string {
+  const al = new Set(bezet);
+  for (let i = 1; ; i++) if (!al.has(`${letter}${i}`)) return `${letter}${i}`;
+}
+
+/** OB6: een romp met alles wat aan haar hangt: zijzelf, haar kinderen en hun kinderen. */
+export function takVan(ob: Opbouw, romp: string, doos: string): string[] {
+  const uit = [romp];
+  for (let i = 0; i < uit.length; i++) for (const k of kinderenVan(ob, uit[i]!, doos)) if (!uit.includes(k)) uit.push(k);
+  return uit;
+}
+
+/** OB6: de opbouw zonder een romp: haar kinderen vervallen mee, en elk armstel dat geen romp meer draagt. */
+export function zonderRomp(ob: Opbouw, romp: string, doos: string): Opbouw {
+  const weg = new Set(takVan(ob, romp, doos));
+  const knopen = Object.fromEntries(Object.entries(ob.knopen).filter(([n]) => !weg.has(n)));
+  const gebruikt = new Set(Object.values(knopen).flatMap((k) => (k.koppeling.soort === "zwenk" ? [k.koppeling.armstel] : [])));
+  const armstellen = Object.fromEntries(Object.entries(ob.armstellen ?? {}).filter(([n]) => gebruikt.has(n)));
+  const { armstellen: _a, ...rest } = ob;
+  void _a;
+  return { ...rest, knopen, ...(Object.keys(armstellen).length ? { armstellen } : {}) };
+}
+
+/**
+ * GG4: het ontwerp met deze opbouw. Is zij gelijk aan de standaard, dan verdwijnt het veld (en een leeg veld `zwenk`
+ * ook); anders staat de hele boom in het veld, ook de twee standaardbakken.
+ */
+export function metOpbouw(o: Ontwerp, ob: Opbouw): Ontwerp {
+  if (!o.modulair) return o;
+  const { zwenk, ...rest } = o.modulair;
+  const { opbouw: _o, ...zonder } = zwenk ?? {};
+  void _o;
+  const nieuw = isStandaard(ob) ? zonder : { ...zonder, opbouw: ob };
+  return { ...o, modulair: Object.keys(nieuw).length ? { ...rest, zwenk: nieuw } : rest };
+}

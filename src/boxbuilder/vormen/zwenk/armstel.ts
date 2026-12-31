@@ -40,7 +40,7 @@ export const r6 = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
 export const isZwenk = (o: Pick<Ontwerp, "modulair">): boolean => BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].rompen === "zwenk";
 
 /** ZN1, ZN3: het veld `modulair.zwenk` met de standaard voor wat ontbreekt (hb = 40, splitpen = 4). */
-export function zwenkKeuze(o: Pick<Ontwerp, "modulair">): Required<Zwenk> {
+export function zwenkKeuze(o: Pick<Ontwerp, "modulair">): Required<Pick<Zwenk, "hb" | "splitpen">> {
   const k = o.modulair?.zwenk ?? {};
   return { hb: k.hb ?? ZWENK.hb, splitpen: k.splitpen ?? ZWENK.splitpen };
 }
@@ -97,22 +97,29 @@ export interface ZwenkMaten {
   open: { lengte: number };
 }
 
+/** AK2: de invoer van de rekenfunctie van één armstel ketting: geen ontwerp. */
+export interface ArmstelInvoer {
+  /** De beklede lengte van de bak die aan het armstel hangt. */
+  lengte: number;
+  t: number;
+  p: number;
+  /** AK7: het aantal lagen grijsbord en de breedte van een arm; de doorsnee van de splitpen. */
+  lagen: number;
+  breedte: number;
+  splitpen: number;
+}
+
+/** AK1, AK2: de maten van één armstel ketting (4 armen, 8 splitpennen): de velden van `ZwenkMaten` die bij de armen horen. */
+export type ArmstelMaten = Pick<ZwenkMaten, "stop" | "hoogte" | "armExact" | "arm" | "half" | "opzij" | "rust" | "beginhoek" | "draai" | "omhoog" | "e" | "inDoos" | "inBak" | "past" | "armplaat" | "splitpen" | "perKant">;
+
 /**
- * ZN1–ZN3 (V525–V529): de maten van de zwenkniveaus uit de invoer (Li, Wi en Hi van de doos; hb en de doorsnee van de
- * splitpen uit het veld `zwenk`). `Li` (optioneel): reken met een andere lengte van de doos (voor de kleinste doos).
+ * AK1, AK2 (ZN2, ZN3): de maten van één armstel ketting uit de beklede lengte van haar bak en de velden van het armstel.
+ * `inDoos` telt vanaf de beklede kopwand van de ouder waar de bak dicht gelijk mee ligt; `inBak` vanaf het buiteneind
+ * van de bak. Geldt voor elke laag, met en zonder middenbak.
  */
-export function zwenkMaten(o: Ontwerp, Li = waarde(o, "Li")): ZwenkMaten {
-  const t = o.instellingen.t ?? standaardInstellingen.t;
-  const p = P;
+export function armstelMaten(inv: ArmstelInvoer): ArmstelMaten {
+  const { lengte, t, p } = inv;
   const ts = t + 2 * p;
-  const keuze = zwenkKeuze(o);
-  // ZN1, H11.1: de doos is de bouwsteen bak
-  const doos = bouwBak(Li, waarde(o, "Wi"), waarde(o, "Hi"), t, p);
-  // ZN1: de bak: Li = (de beklede lengte van de doos − c) ÷ 2 − 2p − 2t, naar beneden op 0,5; Wi = Wi van de doos; hb is
-  // het karton van de wand B: Hi = hb − t
-  const maat = zwenkBak({ ...o, parameters: { ...o.parameters, Li: { waarde: Li, bron: "gebruiker", status: "vastgezet" } } });
-  const bak = bouwBak(maat.Li, maat.Wi, maat.Hi, t, p);
-  const lengte = bak.bekleed.lengte;
   // ZN2 (V526): de eindstop ts + 2; (V527): de draaipunten 20 onder de rand en 20 boven de onderkant: 40 ertussen
   const stop = ts + ZWENK.stop;
   const hoogte = 2 * ZWENK.draai;
@@ -122,22 +129,14 @@ export function zwenkMaten(o: Ontwerp, Li = waarde(o, "Li")): ZwenkMaten {
   const half = Math.sqrt(Math.max(0, arm * arm - hoogte * hoogte));
   const beginhoek = Math.asin(Math.min(1, hoogte / arm));
   // ZN2: e × sin(de beginhoek) ≥ 15 + 1, e naar boven op 0,5
-  const e = rondKarton(r6((ZWENK.armBreed + ZWENK.armSpel) / Math.sin(beginhoek)), "om");
+  const e = rondKarton(r6((inv.breedte + ZWENK.armSpel) / Math.sin(beginhoek)), "om");
   // ZN2: de draaipunten: in de doos op 12 en 12 + e van de kopwand; in de bak (dicht) de helft verder
   const inDoos: [number, number] = [ZWENK.rand, ZWENK.rand + e];
   const inBak: [number, number] = [inDoos[0] + half, inDoos[1] + half];
   // ZN3: de arm bekleed (3t + 2p), de wand bekleed (t + 2p) en 6 om te spreiden, naar boven op 1
-  const armDik = ZWENK.armLagen * t;
+  const armDik = inv.lagen * t;
   const perKant = armDik + 2 * p + ZWENK.kop;
   return {
-    t,
-    p,
-    ts,
-    doos,
-    hb: keuze.hb,
-    bak,
-    hr: maat.Hi - p,
-    naad: r6(doos.bekleed.lengte - 2 * lengte),
     stop,
     hoogte,
     armExact,
@@ -152,11 +151,59 @@ export function zwenkMaten(o: Ontwerp, Li = waarde(o, "Li")): ZwenkMaten {
     inDoos,
     inBak,
     past: inBak[1] <= lengte - ZWENK.rand + 1e-9,
-    armplaat: { lengte: arm + ZWENK.armBreed, breedte: ZWENK.armBreed, lagen: ZWENK.armLagen, dikte: armDik, armen: 2 * ARMEN.length, platen: 2 * ARMEN.length * ZWENK.armLagen },
-    splitpen: { doorsnee: keuze.splitpen, gat: keuze.splitpen + ZWENK.gatSpel, lengte: Math.ceil(armDik + 2 * p + ts + ZWENK.spreiden - 1e-9), aantal: 2 * 2 * ARMEN.length },
+    armplaat: { lengte: arm + inv.breedte, breedte: inv.breedte, lagen: inv.lagen, dikte: armDik, armen: ARMEN.length, platen: ARMEN.length * inv.lagen },
+    splitpen: { doorsnee: inv.splitpen, gat: inv.splitpen + ZWENK.gatSpel, lengte: Math.ceil(armDik + 2 * p + ts + ZWENK.spreiden - 1e-9), aantal: 2 * ARMEN.length },
     perKant,
-    dicht: { lengte: doos.bekleed.lengte, breedte: r6(doos.bekleed.breedte + 2 * perKant), hoogte: r6(doos.bekleed.hoogte + bak.bekleed.hoogte) },
-    open: { lengte: r6(doos.bekleed.lengte + 4 * half) },
+  };
+}
+
+/**
+ * ZN1–ZN3 (V525–V529): de maten van de zwenkniveaus uit de invoer (Li, Wi en Hi van de doos; hb en de doorsnee van de
+ * splitpen uit het veld `zwenk`): de doos, één bak van de standaard (GG1) en haar armstel, met de armen en de splitpennen
+ * van beide bakken samen. `Li` (optioneel): reken met een andere lengte van de doos (voor de kleinste doos).
+ */
+export function zwenkMaten(o: Ontwerp, Li = waarde(o, "Li")): ZwenkMaten {
+  const t = o.instellingen.t ?? standaardInstellingen.t;
+  const p = P;
+  const ts = t + 2 * p;
+  const keuze = zwenkKeuze(o);
+  // ZN1, H11.1: de doos is de bouwsteen bak
+  const doos = bouwBak(Li, waarde(o, "Wi"), waarde(o, "Hi"), t, p);
+  // ZN1: de bak: Li = (de beklede lengte van de doos − c) ÷ 2 − 2p − 2t, naar beneden op 0,5; Wi = Wi van de doos; hb is
+  // het karton van de wand B: Hi = hb − t
+  const maat = zwenkBak({ ...o, parameters: { ...o.parameters, Li: { waarde: Li, bron: "gebruiker", status: "vastgezet" } } });
+  const bak = bouwBak(maat.Li, maat.Wi, maat.Hi, t, p);
+  const lengte = bak.bekleed.lengte;
+  const a = armstelMaten({ lengte, t, p, lagen: ZWENK.armLagen, breedte: ZWENK.armBreed, splitpen: keuze.splitpen });
+  return {
+    t,
+    p,
+    ts,
+    doos,
+    hb: keuze.hb,
+    bak,
+    hr: maat.Hi - p,
+    naad: r6(doos.bekleed.lengte - 2 * lengte),
+    stop: a.stop,
+    hoogte: a.hoogte,
+    armExact: a.armExact,
+    arm: a.arm,
+    half: a.half,
+    opzij: a.opzij,
+    rust: a.rust,
+    beginhoek: a.beginhoek,
+    draai: a.draai,
+    omhoog: a.omhoog,
+    e: a.e,
+    inDoos: a.inDoos,
+    inBak: a.inBak,
+    past: a.past,
+    // ZN2: 8 armen, 24 platen; ZN3: 16 splitpennen (twee armstellen)
+    armplaat: { ...a.armplaat, armen: 2 * a.armplaat.armen, platen: 2 * a.armplaat.platen },
+    splitpen: { ...a.splitpen, aantal: 2 * a.splitpen.aantal },
+    perKant: a.perKant,
+    dicht: { lengte: doos.bekleed.lengte, breedte: r6(doos.bekleed.breedte + 2 * a.perKant), hoogte: r6(doos.bekleed.hoogte + bak.bekleed.hoogte) },
+    open: { lengte: r6(doos.bekleed.lengte + 4 * a.half) },
   };
 }
 
