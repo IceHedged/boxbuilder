@@ -26,6 +26,8 @@ export interface OpbouwpaneelProps {
   kies: (pad: string | null) => void;
   /** Eén gereedschap door `pasToe` (één stap Ongedaan maken); een weigering staat bij de muis en geeft false. */
   doe: (g: Gereedschap, pad: string, naam: string) => boolean;
+  /** BD2, BD4 (0.9.12): het pad van de romp waarin gewerkt wordt (zoals `kies` het krijgt); de bediening toont haar eigenschappen. */
+  romp?: string | null;
 }
 /** 27.35, BD1 (0.9.12): per basisinvoer de bediening van de vorm onder de boom van het venster Opbouw; ontbreekt: alleen de boom. */
 export const OPBOUWPANELEN: Partial<Record<BasisInvoer["soort"], Component<OpbouwpaneelProps>>> = { zwenk: ZwenkOpbouw };

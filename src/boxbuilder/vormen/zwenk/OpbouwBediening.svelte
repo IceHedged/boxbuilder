@@ -1,7 +1,8 @@
 <script lang="ts">
-  // H27, 27.35 BD1, BD4, OB6, FA9, FA10, BO4, BO5 (0.9.12, fase D): de bediening van de opbouw in het venster Opbouw
-  // (ui/studio/vormpanelen.ts): de keuzelijst Voorbeeld, de werkwijze voor de gaten en het been van de splitpen, de rompen
-  // op de rand met hun titel, een romp weghalen (de app vraagt eerst en noemt wat vervalt) en "+ Romp" (zone, koppeling).
+  // H27, 27.35 BD1–BD6, OB6, FA9, FA10, BO4, BO5 (0.9.12, fase D): de bediening van de opbouw in het venster Opbouw
+  // (ui/studio/vormpanelen.ts): de snelle keuzes, de keuzelijst Voorbeeld, de werkwijze voor de gaten en het been van de
+  // splitpen, de rompen op de rand met hun titel (kiezen, slepen naar een andere zone, weghalen: de app vraagt eerst en
+  // noemt wat vervalt), de eigenschappen van de gekozen romp (RompBediening) en "+ Romp" (zone, koppeling).
   // Elke wijziging gaat door het gereedschap van de vorm (één stap Ongedaan maken); een weigering staat bij de muis (FA9).
   import Keuzelijst from "../../../gedeeld/ui/raam/Keuzelijst.svelte";
   import { vul, type Sleutel } from "../../../i18n";
@@ -11,9 +12,11 @@
   import { rompNaamVan } from "./namen";
   import type { Zone } from "./opbouw";
   import { haalWeg, KOPPELINGEN, koppelingKan, metTitel, opbouwStand, TITEL_MAX, vervalt, voegRomp, type KoppelSoort, type OpbouwWijziging } from "./opbouw-bediening";
+  import { metPlaats, snel, snelleKeuzes, type SnelleKeuze } from "./opbouw-romp";
+  import RompBediening from "./RompBediening.svelte";
   import { VOORBEELDEN_OPBOUW } from "./voorbeeld-opbouw";
 
-  let { ontwerp, kies, doe }: OpbouwpaneelProps = $props();
+  let { ontwerp, kies, doe, romp = null }: OpbouwpaneelProps = $props();
 
   const stand = $derived(opbouwStand(ontwerp));
   const naamVan = (romp: string): string => {
@@ -22,6 +25,23 @@
   };
   /** Eén weg naar het ontwerp: het gereedschap van de vorm; FA9: een weigering toont de Studio bij de muis. */
   const pas = (w: OpbouwWijziging, naam: string): boolean => doe({ soort: "zwenk", ...w }, "", naam);
+
+  // BD2, BD4: de gekozen romp is de romp waarin gewerkt wordt (een klik in de boom, in 3D of hier); alleen een romp op de rand
+  const gekozen = $derived(romp?.endsWith("~") && stand.rompen.some((r) => r.naam === romp.slice(0, -1)) ? romp.slice(0, -1) : null);
+  // BD6: de snelle keuzes doen hetzelfde als de stappen van "+ Romp"
+  const snelle = $derived(snelleKeuzes(ontwerp));
+  function kiesSnel(id: SnelleKeuze) {
+    const { opbouw, naam } = snel($state.snapshot(ontwerp), id);
+    if (pas({ opbouw }, t(`box.opbouwb.snel.${id}` as Sleutel))) kies(`${naam}~`);
+  }
+  // BD3: slepen: de romp die gesleept wordt; de vrije zones lichten op (BD1) en nemen haar aan
+  let sleep = $state<string | null>(null);
+  const sleepZones = $derived(sleep === null ? [] : stand.zones.filter((z) => z.zone !== stand.rompen.find((r) => r.naam === sleep)?.zone));
+  function laatLos(zone: Zone) {
+    const wie = sleep;
+    sleep = null;
+    if (wie !== null) pas({ opbouw: metPlaats($state.snapshot(ontwerp), wie, zone) }, `${t("box.opbouwb.plaats")}: ${naamVan(wie)}`);
+  }
 
   // BD1: "+ Romp": eerst de zone, dan de koppeling
   let nieuw = $state<{ zone: Zone | null; koppeling: KoppelSoort } | null>(null);
@@ -69,6 +89,17 @@
 </script>
 
 <div class="bediening" data-ob-bediening role="group" aria-label={t("box.opbouwb.groep")}>
+  <!-- BD6: de snelle keuzes; een keuze die niet kan, is grijs en toont haar reden -->
+  <div class="regel">
+    <span class="kop">{t("box.opbouwb.snel")}</span>
+    <span class="rij">
+      {#each snelle as s (s.id)}
+        <button type="button" class="chip" class:grijs={!s.kan} data-ob-snel={s.id} aria-disabled={s.kan ? undefined : "true"} data-tip={s.kan ? t(`box.opbouwb.snel.${s.id}.tip` as Sleutel) : t("box.opbouwb.snel.bezet")}
+          onclick={() => s.kan && kiesSnel(s.id)}>{t(`box.opbouwb.snel.${s.id}` as Sleutel)}</button>
+      {/each}
+    </span>
+  </div>
+
   <!-- FA10: een voorbeeld vervangt het ontwerp (met Ongedaan maken terug) -->
   <div class="regel">
     <span class="kop">{t("box.opbouwb.voorbeeld")}</span>
@@ -97,14 +128,32 @@
     <ul class="rompen">
       {#each stand.rompen as r (r.naam)}
         <li data-ob-romp={r.naam} data-ob-zone={r.zone ?? ""} data-ob-koppeling={r.koppeling}>
+          <span class="greep" role="img" draggable="true" data-ob-sleep aria-label={vul(t("box.opbouwb.sleep"), { naam: naamVan(r.naam) })} data-tip={vul(t("box.opbouwb.sleep"), { naam: naamVan(r.naam) })}
+            ondragstart={(e) => { e.dataTransfer?.setData("text/plain", r.naam); sleep = r.naam; }} ondragend={() => (sleep = null)}>⠿</span>
           <input type="text" value={r.titel} placeholder={naamVan(r.naam)} maxlength={TITEL_MAX} aria-label={vul(t("box.opbouwb.titel"), { naam: naamVan(r.naam) })} data-ob-titel
             onchange={(e) => zetTitel(r.naam, e.currentTarget)} onkeydown={(e) => { e.stopPropagation(); if (e.key === "Enter") e.currentTarget.blur(); }} />
           <span class="zacht soort">{r.zone ? zoneTekst(r.zone) : ""} · {koppelTekst(r.koppeling).toLowerCase()}</span>
+          <button type="button" class="chip" data-ob-kies aria-pressed={gekozen === r.naam} aria-label={vul(t("box.opbouwb.kies"), { naam: naamVan(r.naam) })} data-tip={vul(t("box.opbouwb.kies"), { naam: naamVan(r.naam) })} onclick={() => kies(`${r.naam}~`)}>⋯</button>
           <button type="button" class="chip" data-ob-weg aria-label={vul(t("box.opbouwb.weg"), { naam: naamVan(r.naam) })} data-tip={vul(t("box.opbouwb.weg"), { naam: naamVan(r.naam) })} onclick={() => { nieuw = null; weg = r.naam; }}>×</button>
         </li>
       {/each}
     </ul>
+    {#if sleep !== null}
+      <!-- BD3, BD1: de zones waar de gesleepte romp heen kan, lichten op; een bezette zone is grijs -->
+      <span class="rij" data-ob-sleep-zones>
+        <span class="kop">{t("box.opbouwb.sleepNaar")}</span>
+        {#each sleepZones as z (z.zone)}
+          <span class="chip doel" class:grijs={!z.vrij} class:vrij={z.vrij} role="button" tabindex="-1" data-ob-sleep-zone={z.zone} aria-disabled={z.vrij ? undefined : "true"}
+            ondragover={(e) => z.vrij && e.preventDefault()} ondrop={(e) => { e.preventDefault(); if (z.vrij) laatLos(z.zone); }}>{zoneTekst(z.zone)}</span>
+        {/each}
+      </span>
+    {/if}
   </div>
+
+  {#if gekozen !== null}
+    <!-- BD4, BD5, MO3: de eigenschappen van de gekozen romp -->
+    <RompBediening {ontwerp} romp={gekozen} naam={naamVan(gekozen)} {doe} />
+  {/if}
 
   {#if weg !== null}
     <!-- OB6: de app vraagt eerst, en noemt wat vervalt -->
@@ -178,7 +227,7 @@
   }
   .rompen li {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: auto 1fr auto auto;
     gap: 2px 4px;
     align-items: center;
   }
@@ -199,6 +248,16 @@
     background: var(--inkt);
     color: var(--papier);
     border-color: var(--inkt);
+  }
+  .greep {
+    cursor: grab;
+    color: var(--inkt-55);
+    user-select: none;
+  }
+  .chip.doel.vrij {
+    border-style: dashed;
+    border-color: var(--inkt);
+    font-weight: 600;
   }
   .chip.grijs,
   .chip:disabled {

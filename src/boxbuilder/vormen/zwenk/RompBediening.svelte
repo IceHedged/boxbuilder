@@ -1,0 +1,177 @@
+<script lang="ts">
+  // H27, 27.35 BD4, BD5, KL5, OB5, AK7, MO3, FA9 (0.9.12, fase D): de eigenschappen van de gekozen romp in het venster
+  // Opbouw: haar koppeling, haar plaats, links en rechts gelijk, Li, Wi en Hi (afgeleid of vastgezet), de velden van haar
+  // armstel en het handvat. Elke wijziging gaat door het gereedschap van de vorm (één stap Ongedaan maken). FA9: een
+  // weigering staat bij haar veld, met reden en remedie (en bij de muis, zoals elke weigering: BD8).
+  import type { Sleutel } from "../../../i18n";
+  import { vul } from "../../../i18n";
+  import { t } from "../../../i18n/taal.svelte";
+  import { isWeigering, pasToe, type Gereedschap } from "../../kern/modulair/gereedschap";
+  import type { Ontwerp } from "../../kern/ontwerp";
+  import Getalveld from "../../ui/Getalveld.svelte";
+  import { weigerTekst } from "../../ui/namen";
+  import type { Zone } from "./opbouw";
+  import { KOPPELINGEN, koppelingKan, type OpbouwWijziging } from "./opbouw-bediening";
+  import { metArmstel, metKoppeling, metMaat, metPaar, metPlaats, rompStand, type ArmVeld, type Maat } from "./opbouw-romp";
+
+  let { ontwerp, romp, naam, doe }: { ontwerp: Ontwerp; romp: string; naam: string; doe: (g: Gereedschap, pad: string, naam: string) => boolean } = $props();
+
+  const stand = $derived(rompStand(ontwerp, romp));
+  const nu = () => $state.snapshot(ontwerp) as Ontwerp;
+
+  // FA9: de weigering van de laatste poging, bij haar veld; na een wijziging van het ontwerp of een andere romp is zij weg
+  let fout = $state<{ bij: string; tekst: string } | null>(null);
+  $effect(() => {
+    void JSON.stringify(ontwerp.modulair);
+    void romp;
+    fout = null;
+  });
+  const foutVan = (bij: string) => (fout?.bij === bij ? fout.tekst : undefined);
+
+  /** Eén weg naar het ontwerp: het gereedschap van de vorm. Weigert het, dan staat de reden met de remedie bij het veld `bij`. */
+  function probeer(w: OpbouwWijziging, tekst: string, bij: string): boolean {
+    const g = { soort: "zwenk", ...w } as Gereedschap;
+    const uit = pasToe(nu(), g, "");
+    const gelukt = doe(g, "", tekst);
+    fout = !gelukt && isWeigering(uit) ? { bij, tekst: weigerTekst(uit) } : null;
+    return gelukt;
+  }
+
+  const MATEN: readonly Maat[] = ["Li", "Wi", "Hi"];
+  const ARMVELDEN: readonly ArmVeld[] = ["lagen", "breedte", "splitpen"];
+  const maatTekst = (m: Maat) => t(`box.opbouwb.maat.${m}` as Sleutel);
+  const armTekst = (v: ArmVeld) => t(`box.opbouwb.armstel.${v}` as Sleutel);
+  const zetMaat = (m: Maat, w: number | null) => probeer({ opbouw: metMaat(nu(), romp, m, w) }, `${maatTekst(m)}: ${naam}`, `maat-${m}`);
+  const zetArm = (v: ArmVeld, w: number | null) => probeer({ opbouw: metArmstel(nu(), romp, v, w) }, `${armTekst(v)}: ${naam}`, `arm-${v}`);
+  const zetHandvat = (keuze: { schot: number; uitsteek?: number } | null) => probeer({ handvat: { romp, keuze } }, `${t("box.opbouwb.handvat")}: ${naam}`, "handvat");
+  /** MO3: de keuze van nu met een andere uitsteek (null: de standaard) of een ander schot. */
+  const handvatMet = (schot: number, uitsteek: number | null) => ({ schot, ...(uitsteek !== null ? { uitsteek } : {}) });
+</script>
+
+{#snippet bij(id: string)}
+  {#if foutVan(id)}<p class="fout" role="alert" data-ob-fout={id}>{foutVan(id)}</p>{/if}
+{/snippet}
+
+{#if stand}
+  <div class="romp" role="group" aria-label={vul(t("box.opbouwb.romp"), { naam })} data-ob-eigenschappen={romp}>
+    <span class="kop sterk">{vul(t("box.opbouwb.romp"), { naam })}</span>
+
+    <!-- BD4, KL5: de koppeling; een koppeling die de plaats niet aanneemt, is grijs met haar reden -->
+    <span class="kop">{t("box.opbouwb.koppeling")}</span>
+    <span class="rij">
+      {#each KOPPELINGEN as k (k)}
+        {@const kan = koppelingKan(stand.zone, k)}
+        <button type="button" class="chip" class:grijs={!kan} data-ob-rk={k} aria-pressed={stand.koppeling === k} aria-disabled={kan ? undefined : "true"} data-tip={kan ? undefined : t("box.opbouwb.koppeling.kanNiet")}
+          onclick={() => kan && stand.koppeling !== k && probeer({ opbouw: metKoppeling(nu(), romp, k) }, `${t("box.opbouwb.koppeling")}: ${naam}`, "koppeling")}>{t(`box.opbouwb.koppeling.${k}` as Sleutel)}</button>
+      {/each}
+    </span>
+    {@render bij("koppeling")}
+
+    <!-- BD4, ZO1: de plaats; een bezette zone is grijs met haar reden -->
+    <span class="kop">{t("box.opbouwb.plaats")}</span>
+    <span class="rij">
+      {#each stand.zones as z (z.zone)}
+        <button type="button" class="chip" class:grijs={!z.vrij} data-ob-rp={z.zone} aria-pressed={stand.zone === z.zone} aria-disabled={z.vrij ? undefined : "true"} data-tip={z.vrij ? undefined : t("box.opbouwb.zone.bezet")}
+          onclick={() => z.vrij && stand.zone !== z.zone && probeer({ opbouw: metPlaats(nu(), romp, z.zone as Zone) }, `${t("box.opbouwb.plaats")}: ${naam}`, "plaats")}>{t(`box.opbouwb.zone.${z.zone}` as Sleutel)}</button>
+      {/each}
+    </span>
+    {@render bij("plaats")}
+
+    <!-- BD5: links en rechts gelijk houden; de schakelaar zet de koppeling van het paar uit -->
+    {#if stand.paar !== undefined || stand.paarKan}
+      <span class="rij">
+        <button type="button" class="chip" role="switch" data-ob-paar aria-checked={stand.paar !== undefined} data-tip={t("box.opbouwb.paar.tip")}
+          onclick={() => probeer({ opbouw: metPaar(nu(), romp, stand.paar === undefined) }, t("box.opbouwb.paar"), "paar")}>{t("box.opbouwb.paar")}</button>
+      </span>
+      {@render bij("paar")}
+    {/if}
+
+    <!-- BD4, OB5: Li, Wi en Hi: afgeleid (slot dicht) of vastgezet (slot open) -->
+    {#each MATEN as m (m)}
+      {@const v = stand.maten[m]}
+      {@const vast = m === "Wi" && stand.wiVast}
+      <Getalveld id={`ob-${m}`} heel label={maatTekst(m)} icoon={m === "Li" ? "b-lengte" : m === "Wi" ? "b-z" : "b-y"} tip={vast ? t("box.opbouwb.maat.wiVast") : t("box.opbouwb.maat.tip")} waarde={v.waarde} uit={vast} weigering={foutVan(`maat-${m}`)}
+        slot={vast ? "alleen" : v.vrij ? "vrij" : "berekend"} onslot={vast ? undefined : () => zetMaat(m, v.vrij ? null : v.waarde)}
+        onwijzig={(w) => w !== undefined && (w !== v.waarde || !v.vrij) && zetMaat(m, w)} />
+      {@render bij(`maat-${m}`)}
+    {/each}
+
+    <!-- BD4, AK7: het armstel van een zwenkbak (ketting): de lagen, de breedte en de splitpen -->
+    {#if stand.armstel}
+      <span class="kop">{t("box.opbouwb.armstel")}</span>
+      {#each ARMVELDEN as a (a)}
+        {@const v = stand.armstel[a]}
+        <Getalveld id={`ob-arm-${a}`} heel label={armTekst(a)} icoon={a === "lagen" ? "b-aantal" : a === "breedte" ? "b-dikte" : "b-straal"} tip={t(`box.opbouwb.armstel.${a}.tip` as Sleutel)} soort={a === "lagen" ? "aantal" : "maat"} eenheid={a === "lagen" ? "stuks" : "mm"} waarde={v.waarde} min={v.min} max={v.max} groter={false} weigering={foutVan(`arm-${a}`)}
+          slot={v.vrij ? "vrij" : "berekend"} onslot={() => zetArm(a, v.vrij ? null : v.waarde)}
+          onwijzig={(w) => w !== undefined && (w !== v.waarde || !v.vrij) && zetArm(a, w)} />
+        {@render bij(`arm-${a}`)}
+      {/each}
+    {/if}
+
+    <!-- MO3: het handvat op een doorlopend schot, met de uitsteek (25 tot en met 80) -->
+    <span class="kop">{t("box.opbouwb.handvat")}</span>
+    <span class="rij">
+      <button type="button" class="chip" class:grijs={!stand.handvat.kan && !stand.handvat.aan} role="switch" data-ob-handvat aria-checked={stand.handvat.aan} aria-disabled={stand.handvat.kan || stand.handvat.aan ? undefined : "true"}
+        data-tip={stand.handvat.kan || stand.handvat.aan ? t("box.opbouwb.handvat.tip") : t("box.opbouwb.handvat.kanNiet")}
+        onclick={() => (stand.handvat.aan ? zetHandvat(null) : stand.handvat.kan && zetHandvat({ schot: 0 }))}>{t("box.opbouwb.handvat")}</button>
+      {#if stand.handvat.aan && stand.handvat.schotten > 1}
+        {#each Array.from({ length: stand.handvat.schotten }, (_, i) => i) as i (i)}
+          <button type="button" class="chip" data-ob-handvat-schot={i} aria-pressed={stand.handvat.schot === i}
+            onclick={() => stand.handvat.schot !== i && zetHandvat(handvatMet(i, stand.handvat.uitsteek.vrij ? stand.handvat.uitsteek.waarde : null))}>{vul(t("box.opbouwb.handvat.schot"), { n: String(i + 1) })}</button>
+        {/each}
+      {/if}
+    </span>
+    {#if stand.handvat.aan}
+      {@const u = stand.handvat.uitsteek}
+      <Getalveld id="ob-uitsteek" heel label={t("box.opbouwb.handvat.uitsteek")} icoon="b-uitsteek" tip={t("box.opbouwb.handvat.uitsteek.tip")} waarde={u.waarde} min={u.min} max={u.max} groter={false} weigering={foutVan("handvat")}
+        slot={u.vrij ? "vrij" : "berekend"} onslot={() => zetHandvat(handvatMet(stand.handvat.schot, u.vrij ? null : u.waarde))}
+        onwijzig={(w) => w !== undefined && (w !== u.waarde || !u.vrij) && zetHandvat(handvatMet(stand.handvat.schot, w))} />
+    {/if}
+    {@render bij("handvat")}
+  </div>
+{/if}
+
+<style>
+  .romp {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px;
+    border: 1px solid var(--rand);
+  }
+  .kop {
+    color: var(--inkt-55);
+  }
+  .kop.sterk {
+    color: var(--inkt);
+    font-weight: 600;
+  }
+  .rij {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .chip {
+    padding: 2px 8px;
+    border: 1px solid var(--rand);
+    background: var(--papier);
+    color: var(--inkt);
+    font: inherit;
+    cursor: pointer;
+  }
+  .chip[aria-pressed="true"],
+  .chip[aria-checked="true"] {
+    background: var(--inkt);
+    color: var(--papier);
+    border-color: var(--inkt);
+  }
+  .chip.grijs {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .fout {
+    margin: 0;
+    color: var(--vermiljoen);
+    font-size: 0.85em;
+  }
+</style>
