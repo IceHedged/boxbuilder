@@ -82,7 +82,7 @@ export function rompOntwerp(o: Ontwerp, naam: string): Ontwerp {
   if (eigen) {
     const par = (w: number): Parameter => ({ waarde: w, bron: "template", status: "vastgezet" });
     const { Li, Wi, Hi } = eigen;
-    return { ...o, parameters: { ...o.parameters, Li: par(Li), Wi: par(Wi), Hi: par(Hi) }, modulair: { ...rest, deksel: false, ruimte: rompRuimte(o, naam) } };
+    return { ...o, parameters: { ...o.parameters, Li: par(Li), Wi: par(Wi), Hi: par(Hi) }, modulair: { ...rest, ...(vormVanOntwerp(o).ietsOpRand?.(o, naam) ? {} : { deksel: false }), ruimte: rompRuimte(o, naam) } };
   }
   return { ...o, modulair: { ...rest, ruimte: rompRuimte(o, naam) } };
 }
