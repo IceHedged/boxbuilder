@@ -101,9 +101,6 @@ export const STANDAARD_OPBOUW: Opbouw = {
 /** GG1: de opbouw van een ontwerp: het veld, of de standaard. */
 export const opbouwVan = (o: Pick<Ontwerp, "modulair">): Opbouw => o.modulair?.zwenk?.opbouw ?? STANDAARD_OPBOUW;
 
-/** GG1: heeft dit ontwerp een eigen opbouw (het veld staat er)? */
-export const heeftOpbouw = (o: Pick<Ontwerp, "modulair">): boolean => o.modulair?.zwenk?.opbouw !== undefined;
-
 /** Dezelfde gegevens geven dezelfde tekst, in welke volgorde de velden ook gezet zijn; een veld zonder waarde telt niet. */
 function vasteTekst(x: unknown): string {
   return JSON.stringify(x, (_k, v: unknown) => (v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).filter(([, w]) => w !== undefined).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) : v));
@@ -111,6 +108,9 @@ function vasteTekst(x: unknown): string {
 
 /** GG4: is deze opbouw gelijk aan de standaard? */
 export const isStandaard = (ob: Opbouw): boolean => vasteTekst(ob) === vasteTekst(STANDAARD_OPBOUW);
+
+/** GG1: heeft dit ontwerp een eigen opbouw? Een uitgeschreven standaardboom telt als de standaard. */
+export const heeftOpbouw = (o: Pick<Ontwerp, "modulair">): boolean => o.modulair?.zwenk?.opbouw !== undefined && !isStandaard(o.modulair.zwenk.opbouw);
 
 /**
  * OB1–OB3: de laag van elke romp: het aantal koppelingen tot de eerste romp. Zonder `onder` is de doos laag 0; met

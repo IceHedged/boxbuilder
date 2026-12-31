@@ -98,7 +98,14 @@ export function soortSleutel(o: Ontwerp, romp: string): string {
   if (!k || !m) return `${romp}|`;
   const zone = zoneVan(k);
   const armstel = k.koppeling.soort === "zwenk" ? JSON.stringify(ob.armstellen?.[k.koppeling.armstel] ?? {}) : "";
-  const draagt = kinderenVan(ob, romp, DOOS).length > 0 ? `draagt:${romp}` : "";
-  // links en rechts zijn elkaars spiegelbeeld: dezelfde soort; een romp die iets draagt, is een eigen soort (haar gaten)
+  // wat zij draagt, hoort bij haar soort (de gaten in haar wanden): per kind de zone, de koppeling, het armstel en de maten
+  const maten = new Map(rompMaten(o).rompen.map((x) => [x.naam, x]));
+  const draagt = kinderenVan(ob, romp, DOOS).map((n) => {
+    const kk = ob.knopen[n]!;
+    const km = maten.get(n);
+    const stel = kk.koppeling.soort === "zwenk" ? JSON.stringify(ob.armstellen?.[kk.koppeling.armstel] ?? {}) : "";
+    return `${zoneVan(kk) ?? ""}:${kk.koppeling.soort}:${stel}:${km?.Li ?? ""}x${km?.Hi ?? ""}`;
+  }).sort().join(";");
+  // links en rechts zijn elkaars spiegelbeeld: dezelfde soort
   return `${m.Li}x${m.Wi}x${m.Hi}|${k.koppeling.soort}|${armstel}|${zone === "links" || zone === "rechts" ? "zij" : (zone ?? "")}|${draagt}|`;
 }

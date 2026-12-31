@@ -24,6 +24,8 @@ export const GROEP_SPLITPEN = "splitpen";
 /** ZN2, V602 (stap E): het bekledingsvlak van de armen (één vel per arm). */
 export const ARM_VLAK = "arm.buiten";
 /** ZN3, V603 (stap E): de twee samenvoegingen: de armen met splitpennen op de doos, dan de zwenkbakken op de armen. */
+/** 27.35, AK7 (0.9.12): de code van de armen van de n-de maat (ZA, ZA2, …). */
+export const armCode = (i: number): string => (i === 0 ? ARM_CODE : `${ARM_CODE}${i + 1}`);
 export const ARMEN_OP_DOOS = "armenOpDoos";
 export const BAKKEN_OP_ARMEN = "bakkenOpArmen";
 /** RP5: het onderdeel van de (linker of twee gelijke) zwenkbak in het bouwplan. */

@@ -20,10 +20,12 @@ import { STANDAARD_MODULAIR, ZWENK, type Zwenk } from "../../kern/modulair/boom"
 import type { RompDeel } from "../../kern/modulair/module/gedeeld";
 import { ladeFase, onderDek, plaatsRomp, rompBakkenVan, voegBand, type GeplaatsteRomp, type LadetorenRomp } from "../../kern/modulair/romp-plaats";
 import { alleRompen, rompenZonderPlaats, rompSoorten, ZWENK_LINKS, ZWENK_RECHTS, type RompSoort } from "../../kern/modulair/rompen";
-import { ARM_CODE, ARM_VLAK, ARMEN_OP_DOOS, armstelMaten, BAKKEN_OP_ARMEN, r6, SPLITPEN_CODE, ZWENK_LETTER, ZWENK_LETTER_RECHTS, ZWENKBAK, zwenkKleinsteLengte, zwenkMaten, type ZwenkMaten } from "./armstel";
+import { armCode, ARM_VLAK, armstelMaten, r6, SPLITPEN_CODE, ZWENK_LETTER, ZWENK_LETTER_RECHTS, ZWENKBAK, zwenkKleinsteLengte, zwenkMaten, type ZwenkMaten } from "./armstel";
 import { zwenkFouten, zwenkLosseBakken } from "./fouten";
 import { bouwKetting, type ZwenkArm } from "./koppeling/ketting";
-import { opbouwVan, werkwijze } from "./opbouw";
+import { montages, rompDeelId } from "./bouwplan";
+import { rompLetters, rompNaamVan, zwenkDiepte } from "./namen";
+import { heeftOpbouw, opbouwVan, werkwijze } from "./opbouw";
 import { armstelKeuze, rompMaten } from "./zones";
 
 export type { ZwenkArm };
@@ -61,6 +63,8 @@ export interface ZwenkBakPlan extends LadetorenRomp {
    * open als de bakken uit zijn en doen in KB5 met de bakken dicht niet mee.
    */
   naadLades: string[];
+  /** 27.35, AK2 (0.9.12): met een opbouw: de maten van het armstel van deze bak, haar laag en haar ouder; ontbreekt: die van het plan. */
+  maten?: { arm: number; e: number; opzij: number; rust: number; omhoog: number; lagen: number; breedte: number; gat: number; laag: number; ouder: string };
 }
 
 /** ZN1–ZN4, RP3, RP5: de berekende gegevens van de zwenkniveaus in het plan (`TemplateResultaat.modulair.zwenk`). */
@@ -89,6 +93,10 @@ export interface ZwenkPlan {
   bakken: ZwenkBakPlan[];
   /** RP5 (V520): de soorten: de doos, en de bakken (gelijke bakken samen, × 2). */
   soorten: RompSoort[];
+  /** 27.35, KL1, KL2 (0.9.12): de rompen zonder armen (vast of los op de rand); ontbreekt: geen. */
+  anderen?: (LadetorenRomp & { koppeling: "vast" | "los"; ouder: string; beweegt: boolean })[];
+  /** 27.35, BO1 (0.9.12): de werkwijze boren; ontbreekt: aftekenen en prikken. */
+  gaten?: "boren";
 }
 
 const schuif = (d: Vec3): Mat => [1, 0, 0, d[0], 0, 1, 0, d[1], 0, 0, 1, d[2]];
@@ -144,6 +152,7 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
     kleinsteLengte,
     bakken: [],
     soorten,
+    ...(werkwijze(o).boren ? { gaten: "boren" as const } : {}),
   };
   const eind = (r: TemplateResultaat): TemplateResultaat => {
     // ZN2 (V556; V571): de melding van `zwenkHoogte` zegt welk deel te laag is: een eigen tekst voor de bak en de doos
@@ -163,45 +172,78 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
   const Wk = doos.karton.breedte;
   // ZN1: de bak ligt met haar bodem op de beklede rand van de doos; ZN2: de draaipunten 20 eronder en 20 erboven
   const yRand = doos.bekleed.hoogte;
-  const gelijk = soorten.filter((s) => s.rompen.includes(ZWENK_LINKS) || s.rompen.includes(ZWENK_RECHTS)).length === 1;
+  const eigen = heeftOpbouw(o);
+  const vast: NonNullable<ZwenkPlan["anderen"]> = [];
   const armBlokken: Blok3D[] = [];
   const armScharnieren: Scharnier[] = [];
   const geplaatst: GeplaatsteRomp[] = [];
   // 27.35, OB2, ZO1–ZO9 (0.9.12): de maten en de plaats van elke romp komen uit de boom (de standaard: 27.31)
+  const ob = opbouwVan(o);
   const afgeleid = new Map(rompMaten(o).rompen.map((x) => [x.naam, x]));
-  const armstellen = opbouwVan(o).armstellen ?? {};
+  const armstellen = ob.armstellen ?? {};
   const wijze = werkwijze(o);
-  for (const [i, x] of rompen.slice(1).entries()) {
+  // FA3, OB7: elke soort romp haar letter (de standaard: Z, en ZR als de rechter bak anders is)
+  const letters = rompLetters(o, soorten);
+  // VG1, RP3 (a): een zwenkbak op laag n opent in fase n; wat in de rompen zit, in de fase daarna (de standaard: 1 en 2)
+  const inhoudFase = Math.max(1, ...rompen.slice(1).map((x) => zwenkDiepte(ob, x.romp))) + 1;
+  const opties = inhoudFase === 2 ? {} : { fase: inhoudFase };
+  /** BN2: het scharnier van de eerste voorouder die beweegt (een zwenkbak): daar gaat de romp mee. */
+  const beweegt = (naam: string | undefined): string | undefined => {
+    for (let nu = naam !== undefined ? afgeleid.get(naam) : undefined; nu; nu = nu.ouder !== undefined ? afgeleid.get(nu.ouder) : undefined) if (nu.koppeling === "zwenk") return nu.naam;
+    return undefined;
+  };
+  const armGroepen: { lengte: number; breedte: number; lagen: number; armen: ZwenkArm[] }[] = [];
+  let splitpennen = 0;
+  let perKant = 0;
+  for (const x of rompen.slice(1)) {
     const maat = afgeleid.get(x.romp);
     const ouder = maat?.ouder !== undefined ? afgeleid.get(maat.ouder) : undefined;
     const kp = maat?.knoop?.koppeling;
-    if (!maat || !ouder || kp?.soort !== "zwenk" || maat.kant === undefined || maat.eind === undefined) continue;
-    const kant = maat.kant < 0 ? ("links" as const) : ("rechts" as const);
-    // ZN1: het buiteneind van de beklede bak gelijk met de beklede kopwand van de doos
+    if (!maat || !ouder || !kp) continue;
     const matrix = schuif([maat.x, maat.y, 0]);
+    const soort = soorten.findIndex((y) => y.rompen.includes(x.romp));
+    const letter = letters.get(x.romp) ?? ZWENK_LETTER;
+    const draagt = beweegt(maat.ouder);
+    if (kp.soort !== "zwenk" || maat.kant === undefined || maat.eind === undefined) {
+      // KL1, KL2: vast of los op de rand: geen armen. Op een romp die beweegt, gaat zij mee (een scharnier zonder hoek)
+      const info: LadetorenRomp = { romp: x.romp, voor: x.voor, scharnier: x.romp, matrix, soort };
+      const g = plaatsRomp(berekenRomp(x.ontwerp, x.romp), info, { punt: [0, 0, 0], as: [0, 0, 1], hoek: 0, ...(draagt !== undefined ? { ouder: draagt } : {}), volgorde: 1, fase: inhoudFase }, letter, draagt !== undefined ? opties : { ...opties, vast: true });
+      geplaatst.push(g);
+      vast.push({ ...info, koppeling: kp.soort === "los" ? "los" : "vast", ouder: ouder.naam, beweegt: draagt !== undefined });
+      continue;
+    }
+    const kant = maat.kant < 0 ? ("links" as const) : ("rechts" as const);
     // KL3, AK2: de armen van deze romp, uit de beklede lengte van haar bak en de velden van haar armstel
     const keuze = armstelKeuze(armstellen[kp.armstel], { lagen: wijze.lagen, splitpen: maten.splitpen.doorsnee });
     const a = armstelMaten({ lengte: maat.bak.bekleed.lengte, t, p, lagen: keuze.lagen, breedte: keuze.breedte, splitpen: keuze.splitpen, gatSpel: wijze.gatSpel, spreiden: wijze.spreiden, ...(wijze.been !== undefined ? { been: wijze.been } : {}) });
-    const ketting = bouwKetting({ romp: x.romp, voor: x.voor, maat, ouder, a, keuze, t, p, fase: 1 });
+    const ketting = bouwKetting({ romp: x.romp, voor: x.voor, maat, ouder, a, keuze, t, p, fase: zwenkDiepte(ob, x.romp), ...(draagt !== undefined ? { ouderScharnier: draagt } : {}) });
     armBlokken.push(...ketting.blokken);
     armScharnieren.push(...ketting.scharnieren);
     const armen = ketting.armen;
+    const groep = armGroepen.find((y) => y.lengte === a.armplaat.lengte && y.breedte === a.armplaat.breedte && y.lagen === a.armplaat.lagen);
+    if (groep) groep.armen.push(...armen);
+    else armGroepen.push({ lengte: a.armplaat.lengte, breedte: a.armplaat.breedte, lagen: a.armplaat.lagen, armen: [...armen] });
+    splitpennen += a.splitpen.aantal;
+    perKant = Math.max(perKant, a.perKant);
     const s = maat.kant;
-    const info: ZwenkBakPlan = { romp: x.romp, voor: x.voor, scharnier: x.romp, matrix, soort: soorten.findIndex((y) => y.rompen.includes(x.romp)), kant, armen, naadLades: [] };
+    const info: ZwenkBakPlan = { romp: x.romp, voor: x.voor, scharnier: x.romp, matrix, soort, kant, armen, naadLades: [], ...(eigen ? { maten: { arm: a.arm, e: a.e, opzij: a.opzij, rust: a.rust, omhoog: a.omhoog, lagen: keuze.lagen, breedte: keuze.breedte, gat: a.splitpen.gat, laag: zwenkDiepte(ob, x.romp), ouder: ouder.naam } } : {}) };
     // ZN4, RP3 (c): de bak is het kind van de eerste arm met de tegengestelde hoek (`recht`): zij blijft recht
-    const g = plaatsRomp(berekenRomp(x.ontwerp, x.romp), info, ketting.bak, gelijk || i === 0 ? ZWENK_LETTER : ZWENK_LETTER_RECHTS);
+    const g = plaatsRomp(berekenRomp(x.ontwerp, x.romp), info, ketting.bak, letter, opties);
     // ZN4 (V567): de naad ligt voor de linker bak op +x, voor de rechter op −x
     // (een schuifdeksel is geen lade: het is daar geweigerd, `zwenkNaadWand`, en doet uit een bestand wel mee)
     info.naadLades = g.lades.filter((l) => l.richting[0] * -s > 0.5 && !l.id.startsWith(`${x.voor}schuif.`)).map((l) => l.id);
     geplaatst.push(g);
     plan.bakken.push(info);
   }
+  if (vast.length) plan.anderen = vast;
+  const zwenkend = new Set(plan.bakken.map((x) => x.romp));
+  const gelijk = soorten.filter((s) => s.rompen.some((n) => zwenkend.has(n))).length === 1;
 
   // ---- RP3 (a): fase 1 de bakken; fase 2 wat in de doos zit (en in de bakken: `plaatsRomp`); een lade in een losse bak fase 3
   // (V567, V568: wat onder een dek ligt dat beweegt, een fase later: `onderDek`)
   const later = onderDek(doosR);
-  const doosScharnieren = (doosR.scharnieren ?? []).map((s): Scharnier => ({ ...s, fase: 2 + (later.get(s.id) ?? 0) }));
-  const doosLades = (doosR.lades ?? []).map((l): Ladebeweging => ({ ...l, fase: ladeFase(l, 2, later) }));
+  const doosScharnieren = (doosR.scharnieren ?? []).map((s): Scharnier => ({ ...s, fase: inhoudFase + (later.get(s.id) ?? 0) }));
+  const doosLades = (doosR.lades ?? []).map((l): Ladebeweging => ({ ...l, fase: ladeFase(l, inhoudFase, later) }));
   meld(doosR.meldingen, rompen[0]!.romp);
   for (const g of geplaatst) meld(g.r.meldingen, g.info.romp);
 
@@ -209,40 +251,53 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
   const rompBakken = [...rompBakkenVan(doosR, schuif([0, 0, 0]), "", ""), ...geplaatst.flatMap((g) => g.bakken)];
 
   // ---- ZN2: de armen in de stuklijst: 3 platen per arm; ZN3: de splitpennen onder Hulpmiddelen
-  const armKarton: Plaat = metCode(ARM_CODE, karton(maten.armplaat.lengte, maten.armplaat.breedte, "overig", maten.armplaat.platen));
+  // 27.35, AK7 (0.9.12): armstellen met een andere lengte, breedte of een ander aantal lagen: een eigen regel (ZA, ZA2, …)
+  const armKarton: Plaat[] = armGroepen.map((g, i) => metCode(armCode(i), karton(g.lengte, g.breedte, "overig", g.armen.length * g.lagen)));
   const hulpmiddelen: Hulpmiddel[] = [];
   for (const h of [...(doosR.hulpmiddelen ?? []), ...geplaatst.flatMap((g) => g.r.hulpmiddelen ?? [])]) voegHulpmiddel(hulpmiddelen, { ...h });
-  hulpmiddelen.push({ code: SPLITPEN_CODE, lengte: maten.splitpen.lengte, breedte: maten.splitpen.doorsnee, aantal: maten.splitpen.aantal });
+  if (splitpennen > 0) hulpmiddelen.push({ code: SPLITPEN_CODE, lengte: maten.splitpen.lengte, breedte: maten.splitpen.doorsnee, aantal: splitpennen });
   // ZN2, V602 (stap E): de bekleding van de armen: één vel per arm om de drie lagen heen. De omslag is de dikte van de arm
   // en dan tot 0,5 voor het midden van de binnenkant: de twee lange flappen raken elkaar bijna en dekken de binnenkant
   // (die tegen de wand ligt); een los vel op de binnenkant is niet nodig
   // H3, BK2, V886 (0.9.7, stap F; vraag 7; vervangt V669): de knip van 45° zoals bij een frontplaat: de dikte van de arm × √2 (bij 6 dik: 8,5)
-  const armen = plan.bakken.flatMap((x) => x.armen.map((a) => a.blokken));
-  const armDik = ZWENK.armLagen * t;
   const RANDEN = ["boven", "onder", "links", "rechts"] as const;
-  const armVlak = vlak(ARM_VLAK, "buiten", "vrij-plaat", { Lo: maten.armplaat.lengte, Wo: maten.armplaat.breedte, Ho: armDik }, plan.bakken.flatMap((x) => x.armen.flatMap((a) => a.blokken.map((id, i) => {
-    // PZ3 (stap F): de binnenste laag heeft ook haar kant tegen de wand: de twee flappen dekken die (V602)
-    const [weg, naarWand] = a.naam.startsWith("voor") ? (["voor", "achter"] as const) : (["achter", "voor"] as const);
-    return { id, zijde: "buiten" as const, alleen: [...(i === 0 ? [naarWand] : []), ...(i === ZWENK.armLagen - 1 ? [weg] : []), ...RANDEN] };
-  }))), "plaatBekleden", {
-    randen: { boven: "omslag", onder: "omslag" },
-    extra: { t: armDik, plaat: { lengte: maten.armplaat.lengte, breedte: maten.armplaat.breedte, omslag: r6(armDik + maten.armplaat.breedte / 2 - 0.5), aantal: armen.length, doel: armen } },
+  const armVlakken = armGroepen.map((g, n) => {
+    const armDik = g.lagen * t;
+    const doel = g.armen.map((a) => a.blokken);
+    return vlak(n === 0 ? ARM_VLAK : `${ARM_VLAK}${n + 1}`, "buiten", "vrij-plaat", { Lo: g.lengte, Wo: g.breedte, Ho: armDik }, g.armen.flatMap((a) => a.blokken.map((id, i) => {
+      // PZ3 (stap F): de binnenste laag heeft ook haar kant tegen de wand: de twee flappen dekken die (V602)
+      const [weg, naarWand] = a.naam.startsWith("voor") ? (["voor", "achter"] as const) : (["achter", "voor"] as const);
+      return { id, zijde: "buiten" as const, alleen: [...(i === 0 ? [naarWand] : []), ...(i === g.lagen - 1 ? [weg] : []), ...RANDEN] };
+    })), "plaatBekleden", {
+      randen: { boven: "omslag", onder: "omslag" },
+      extra: { t: armDik, plaat: { lengte: g.lengte, breedte: g.breedte, omslag: r6(armDik + g.breedte / 2 - 0.5), aantal: doel.length, doel } },
+    });
   });
   // RP5, V585, V601 (stap E): de doos en elke soort zwenkbak zijn in de handleiding een losse doos; eerst hun buitenkant,
   // dan de armen (ZN3), dan de binnenkant en de inhoud
+  // 27.35, OB7, HB2, HB3 (0.9.12): per soort romp één losse doos; haar montage uit de tabel van het bouwplan
+  const { montage } = montages(plan);
+  const perRomp = new Map(geplaatst.map((g) => [g.info.romp, g]));
   const rompDelen: RompDeel[] = [
-    { id: BASIS.zwenk.segment, romp: rompen[0]!.romp, voor: "", aantal: 1, naam: { sleutel: "onderdeel.zwenkDoos" }, onderdelen: [BASIS.zwenk.segment, "legplank", "lade"], samen: ["ladePassen"], montage: ARMEN_OP_DOOS },
-    ...geplaatst.filter((_, i) => i === 0 || !gelijk).map((x, i): RompDeel => ({
-      id: i === 0 ? ZWENKBAK : ZWENK_RECHTS,
-      romp: x.info.romp,
-      voor: x.info.voor,
-      aantal: gelijk ? geplaatst.length : 1,
-      ...(gelijk ? { ook: geplaatst.slice(1).map((y) => y.info.voor) } : {}),
-      naam: { sleutel: gelijk ? "onderdeel.zwenkBak" : i === 0 ? "onderdeel.zwenkBakLinks" : "onderdeel.zwenkBakRechts" },
-      onderdelen: [i === 0 ? ZWENKBAK : ZWENK_RECHTS, "legplank", "lade"],
-      samen: ["ladePassen"],
-      montage: BAKKEN_OP_ARMEN,
-    })),
+    { id: BASIS.zwenk.segment, romp: rompen[0]!.romp, voor: "", aantal: 1, naam: { sleutel: "onderdeel.zwenkDoos" }, onderdelen: [BASIS.zwenk.segment, "legplank", "lade"], samen: ["ladePassen"], ...(montage.get(rompen[0]!.romp) !== undefined ? { montage: montage.get(rompen[0]!.romp)! } : {}) },
+    ...soorten.flatMap((s): RompDeel[] => {
+      const leden = s.rompen.flatMap((n) => perRomp.get(n) ?? []);
+      const x = leden[0];
+      if (!x) return [];
+      const id = rompDeelId(x.info.romp);
+      const naam = eigen ? rompNaamVan(o, x.info.romp) : undefined;
+      return [{
+        id,
+        romp: x.info.romp,
+        voor: x.info.voor,
+        aantal: leden.length,
+        ...(leden.length > 1 ? { ook: leden.slice(1).map((y) => y.info.voor) } : {}),
+        naam: !eigen || (leden.length > 1 && s.rompen.includes(ZWENK_LINKS)) ? { sleutel: gelijk ? "onderdeel.zwenkBak" : x.info.romp === ZWENK_LINKS ? "onderdeel.zwenkBakLinks" : "onderdeel.zwenkBakRechts" } : { sleutel: naam?.sleutel ?? "box.romp.doos", ...(naam?.nummer !== undefined ? { waarden: { n: String(naam.nummer) } } : {}) },
+        onderdelen: [id, "legplank", "lade"],
+        samen: ["ladePassen"],
+        ...(montage.get(x.info.romp) !== undefined ? { montage: montage.get(x.info.romp)! } : {}),
+      }];
+    }),
   ];
   const band = voegBand([doosR.band ?? [], ...geplaatst.map((g) => g.r.band ?? [])]);
   const vangers = [...(doosR.vangers ?? []), ...geplaatst.flatMap((g) => g.vangers)];
@@ -252,17 +307,18 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
   return eind({
     ...doosR,
     // RP5 (V520, V554): de doos, dan de bakken (gelijke bakken: één set met × 2, de codes met Z), dan de armen
-    karton: [...doosR.karton, ...voegSamen(geplaatst.flatMap((g) => g.r.karton)), armKarton],
+    karton: [...doosR.karton, ...voegSamen(geplaatst.flatMap((g) => g.r.karton)), ...armKarton],
     blokken: [...doosR.blokken, ...geplaatst.flatMap((g) => g.blokken), ...armBlokken],
-    bekleding: [...doosR.bekleding, ...geplaatst.flatMap((g) => g.r.bekleding), armVlak],
+    bekleding: [...doosR.bekleding, ...geplaatst.flatMap((g) => g.r.bekleding), ...armVlakken],
     // de buitenmaat van het karton, dicht (zoals elke template; de beklede maat van ZN1 en ZN3 staat in het plan)
     // ZN3 (V529; herstel na de volledigheidscontrole, V571): "de buitenmaat van de doos telt de armen en de koppen mee:
     // per kant 3t + 2p + 1,5": het karton 154 + 2 × 7,9 = 169,8 (bekleed 170,2). Het scherm en het voorblad lezen deze
     // maat; zonder de koppen (166,8) paste de doos niet in de ruimte die zij noemden
-    buitenmaat: { lengte: doos.karton.lengte, breedte: r6(Wk + 2 * maten.perKant), hoogte: r6(yRand + bak.karton.hoogte) },
+    // 27.35 (0.9.12): met een opbouw: de hoogste romp en de dikste arm
+    buitenmaat: { lengte: doos.karton.lengte, breedte: r6(Wk + 2 * (eigen ? perKant : maten.perKant)), hoogte: eigen ? r6(Math.max(doos.karton.hoogte, ...[...afgeleid.values()].map((x) => x.y + x.bak.bekleed.hoogte - p))) : r6(yRand + bak.karton.hoogte) },
     segmenten: Object.assign({}, doosR.segmenten, ...geplaatst.map((g) => g.r.segmenten)) as TemplateResultaat["segmenten"],
     meldingen,
-    scharnieren: [...armScharnieren.filter((s) => !s.ouder), ...geplaatst.map((g) => g.scharnier), ...armScharnieren.filter((s) => s.ouder), ...doosScharnieren, ...geplaatst.flatMap((g) => g.scharnieren)],
+    scharnieren: [...armScharnieren.filter((s) => !s.recht), ...geplaatst.filter((g) => zwenkend.has(g.info.romp) || vast.some((v) => v.romp === g.info.romp && v.beweegt)).map((g) => g.scharnier), ...armScharnieren.filter((s) => s.recht), ...doosScharnieren, ...geplaatst.flatMap((g) => g.scharnieren)],
     ...(lades.length ? { lades } : {}),
     ...(band.length ? { band } : {}),
     hulpmiddelen,
@@ -283,9 +339,11 @@ export type ZwenkStand = "dicht" | "half" | "open" | "allesOpen";
 export function zwenkStand(r: Pick<Beweging, "scharnieren" | "lades">, stand: ZwenkStand, bak?: string): Stand {
   const dicht = standInFasen(r, 0);
   if (stand === "dicht") return dicht;
-  const s = stand === "allesOpen" ? standInFasen(r, 1) : standInFasen(r, 0, [stand === "half" ? 0.5 : 1]);
+  // 27.35, VG1 (0.9.12): alle lagen zwenkbakken (de fasen van de armen); de standaard: fase 1
+  const fasen = Math.max(1, ...(r.scharnieren ?? []).filter((x) => x.id.includes(".arm.")).map((x) => x.fase ?? 1));
+  const s = stand === "allesOpen" ? standInFasen(r, 1) : standInFasen(r, 0, Array.from({ length: Math.max(1, fasen) }, () => (stand === "half" ? 0.5 : 1)));
   if (bak === undefined) return s;
   // één bak: het vrije scharnier van de andere bak (haar eerste arm) blijft dicht
-  const ander = (r.scharnieren ?? []).filter((x) => (x.fase ?? 1) === 1 && !x.recht && !x.id.startsWith(`${bak}.`)).map((x) => x.id);
+  const ander = (r.scharnieren ?? []).filter((x) => (x.fase ?? 1) <= Math.max(1, fasen) && !x.recht && !x.id.startsWith(`${bak}.`)).map((x) => x.id);
   return { ...s, scharnieren: { ...s.scharnieren, ...Object.fromEntries(ander.map((id) => [id, 0])) } };
 }
