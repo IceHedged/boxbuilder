@@ -23,7 +23,7 @@ import { alleRompen, rompenZonderPlaats, rompSoorten, ZWENK_LINKS, ZWENK_RECHTS,
 import { ARM_CODE, ARM_VLAK, ARMEN_OP_DOOS, armstelMaten, BAKKEN_OP_ARMEN, r6, SPLITPEN_CODE, ZWENK_LETTER, ZWENK_LETTER_RECHTS, ZWENKBAK, zwenkKleinsteLengte, zwenkMaten, type ZwenkMaten } from "./armstel";
 import { zwenkFouten, zwenkLosseBakken } from "./fouten";
 import { bouwKetting, type ZwenkArm } from "./koppeling/ketting";
-import { opbouwVan } from "./opbouw";
+import { opbouwVan, werkwijze } from "./opbouw";
 import { armstelKeuze, rompMaten } from "./zones";
 
 export type { ZwenkArm };
@@ -170,6 +170,7 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
   // 27.35, OB2, ZO1–ZO9 (0.9.12): de maten en de plaats van elke romp komen uit de boom (de standaard: 27.31)
   const afgeleid = new Map(rompMaten(o).rompen.map((x) => [x.naam, x]));
   const armstellen = opbouwVan(o).armstellen ?? {};
+  const wijze = werkwijze(o);
   for (const [i, x] of rompen.slice(1).entries()) {
     const maat = afgeleid.get(x.romp);
     const ouder = maat?.ouder !== undefined ? afgeleid.get(maat.ouder) : undefined;
@@ -179,8 +180,8 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
     // ZN1: het buiteneind van de beklede bak gelijk met de beklede kopwand van de doos
     const matrix = schuif([maat.x, maat.y, 0]);
     // KL3, AK2: de armen van deze romp, uit de beklede lengte van haar bak en de velden van haar armstel
-    const keuze = armstelKeuze(armstellen[kp.armstel], maten.splitpen.doorsnee);
-    const a = armstelMaten({ lengte: maat.bak.bekleed.lengte, t, p, lagen: keuze.lagen, breedte: keuze.breedte, splitpen: keuze.splitpen });
+    const keuze = armstelKeuze(armstellen[kp.armstel], { lagen: wijze.lagen, splitpen: maten.splitpen.doorsnee });
+    const a = armstelMaten({ lengte: maat.bak.bekleed.lengte, t, p, lagen: keuze.lagen, breedte: keuze.breedte, splitpen: keuze.splitpen, gatSpel: wijze.gatSpel, spreiden: wijze.spreiden, ...(wijze.been !== undefined ? { been: wijze.been } : {}) });
     const ketting = bouwKetting({ romp: x.romp, voor: x.voor, maat, ouder, a, keuze, t, p, fase: 1 });
     armBlokken.push(...ketting.blokken);
     armScharnieren.push(...ketting.scharnieren);

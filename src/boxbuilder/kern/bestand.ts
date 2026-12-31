@@ -203,7 +203,7 @@ const knoop = z.object({ ouder: knoopNaam.optional(), soort: z.enum(["bak", "sch
 const armstel = z.object({ soort: z.enum(["ketting", "trap"]), lagen: z.number().int().positive().optional(), breedte: positief.optional(), splitpen: positief.optional(), openHoek: positief.optional() }).strict();
 const opbouw = z.object({ knopen: z.record(knoopNaam, knoop), armstellen: z.record(z.string().regex(/^a[1-9]\d{0,2}$/), armstel).optional(), onder: knoopNaam.optional() }).strict();
 // 27.31, ZN1, ZN3 (0.9.6, V525, V529): de zwenkniveaus: de hoogte van de bakken en de doorsnee van de splitpen; elk veld optioneel
-const zwenk = z.object({ hb: positief.optional(), splitpen: positief.optional(), opbouw: opbouw.optional() });
+const zwenk = z.object({ hb: positief.optional(), splitpen: positief.optional(), opbouw: opbouw.optional(), gaten: z.literal("boren").optional(), been: positief.optional() });
 // 27.31, LO1 (0.9.6, V531): het middendeel van de ladetoren: de diepte, de lade onderin en de sluiting; elk veld optioneel
 const ladetoren = z.object({ dm: positief.optional(), lade: z.object({ hoogte: positief.optional(), greep: z.enum(["lusje", "knop"]).optional() }).optional(), sluiting: z.enum(["penLus"]).optional() });
 const modulair = z

@@ -9,7 +9,7 @@ import { bouwBak, type Bak } from "../../kern/bouwstenen/bak";
 import { BASIS } from "../../kern/modulair/basis";
 import { ZWENK } from "../../kern/modulair/boom";
 import { P, standaardInstellingen, waarde, type Ontwerp } from "../../kern/ontwerp";
-import { kinderenVan, lagenVan, opbouwVan, rompVolgorde, type Armstel, type Knoop, type Opbouw, type Zone } from "./opbouw";
+import { kinderenVan, lagenVan, opbouwVan, rompVolgorde, werkwijze, type Armstel, type Knoop, type Opbouw, type Werkwijze, type Zone } from "./opbouw";
 
 /** ZO4: de middenbak: standaard 56 lang (karton buiten 60), kleinst 30. */
 export const MIDDENBAK = { Li: 56, min: 30 } as const;
@@ -62,9 +62,9 @@ export interface Zonefout {
   waarden: Record<string, number | string>;
 }
 
-/** AK7: een armstel met de standaard voor wat ontbreekt. `splitpen`: de doorsnee van het ontwerp (ZN3). */
-export function armstelKeuze(a: Armstel | undefined, splitpen: number): Required<Armstel> {
-  return { soort: a?.soort ?? "ketting", lagen: a?.lagen ?? ARMSTEL.lagen, breedte: a?.breedte ?? ARMSTEL.breedte, splitpen: a?.splitpen ?? splitpen, openHoek: a?.openHoek ?? ARMSTEL.openHoek };
+/** AK7, BO2: een armstel met de standaard voor wat ontbreekt: de lagen en de splitpen van de werkwijze van het ontwerp. */
+export function armstelKeuze(a: Armstel | undefined, w: Pick<Werkwijze, "lagen" | "splitpen">): Required<Armstel> {
+  return { soort: a?.soort ?? "ketting", lagen: a?.lagen ?? w.lagen, breedte: a?.breedte ?? ARMSTEL.breedte, splitpen: a?.splitpen ?? w.splitpen, openHoek: a?.openHoek ?? ARMSTEL.openHoek };
 }
 
 const zoneVan = (k: Knoop): Zone | undefined => ("op" in k.plaats ? k.plaats.op : undefined);
@@ -97,7 +97,7 @@ function leidAf(o: Ontwerp): { rompen: RompMaat[]; fouten: Zonefout[] } {
   const p = P;
   const ts = t + 2 * p;
   const hb = o.modulair?.zwenk?.hb ?? ZWENK.hb;
-  const splitpen = o.modulair?.zwenk?.splitpen ?? ZWENK.splitpen;
+  const w = werkwijze(o);
   const lagen = lagenVan(ob, DOOS);
   const fouten: Zonefout[] = [];
   const uit = new Map<string, RompMaat>();
@@ -150,7 +150,7 @@ function leidAf(o: Ontwerp): { rompen: RompMaat[]; fouten: Zonefout[] } {
     const inspring = (n: string) => {
       if (!kap) return undefined;
       const kp = ob.knopen[n]!.koppeling;
-      const a = kp.soort === "zwenk" ? armstelKeuze(ob.armstellen?.[kp.armstel], splitpen) : undefined;
+      const a = kp.soort === "zwenk" ? armstelKeuze(ob.armstellen?.[kp.armstel], w) : undefined;
       // ZO8: aan elke lange zijde ts + de dikte van de arm + de kop van de splitpen + 1; aan elke kopse zijde ts + 1
       return { lang: r6(ts + (a ? a.lagen * t + 2 * p + ZWENK.kop : 0) + KAP_SPEL), kops: r6(ts + KAP_SPEL) };
     };

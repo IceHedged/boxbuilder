@@ -10,6 +10,8 @@ import type { TemplateResultaat } from "../../kern/templates/type";
 import { BASIS } from "../../kern/modulair/basis";
 import { STANDAARD_MODULAIR, ZWENK, type Zwenk } from "../../kern/modulair/boom";
 import { zwenkBak } from "../../kern/modulair/rompen";
+import { heeftOpbouw, opbouwVan, werkwijze } from "./opbouw";
+import { armstelKeuze, rompMaten } from "./zones";
 
 /** ZN2: de code van de plaat van een arm (3 platen per arm). */
 export const ARM_CODE = "ZA";
@@ -41,7 +43,8 @@ export const isZwenk = (o: Pick<Ontwerp, "modulair">): boolean => BASIS[(o.modul
 /** ZN1, ZN3: het veld `modulair.zwenk` met de standaard voor wat ontbreekt (hb = 40, splitpen = 4). */
 export function zwenkKeuze(o: Pick<Ontwerp, "modulair">): Required<Pick<Zwenk, "hb" | "splitpen">> {
   const k = o.modulair?.zwenk ?? {};
-  return { hb: k.hb ?? ZWENK.hb, splitpen: k.splitpen ?? ZWENK.splitpen };
+  // BO2: bij de werkwijze boren is de standaard van de splitpen 3
+  return { hb: k.hb ?? ZWENK.hb, splitpen: werkwijze(o).splitpen };
 }
 
 /** ZN1–ZN3: de maten van de zwenkniveaus (alle in mm; "bekleed" = met het papier; hoeken in radialen). */
@@ -87,7 +90,7 @@ export interface ZwenkMaten {
   /** ZN2: de plaat van een arm: (de armlengte + 15) × 15, 3 lagen per arm; 8 armen, 24 platen. */
   armplaat: { lengte: number; breedte: number; lagen: number; dikte: number; armen: number; platen: number };
   /** ZN3 (V529): de splitpen: de doorsnee, het gat (+ 0,5), de lengte (de arm + de wand + 6, naar boven op 1) en het aantal (16). */
-  splitpen: { doorsnee: number; gat: number; lengte: number; aantal: number };
+  splitpen: { doorsnee: number; gat: number; lengte: number; aantal: number; /** BO5: bij boren: het kleinste been dat past. */ nodig?: number };
   /** ZN3: wat de armen en de koppen per kant aan de breedte toevoegen: 3t + 2p + 1,5. */
   perKant: number;
   /** ZN1, ZN3: de beklede buitenmaat dicht: de lengte, de breedte met de armen en de koppen, de hoogte van doos en bak. */
@@ -106,6 +109,11 @@ export interface ArmstelInvoer {
   lagen: number;
   breedte: number;
   splitpen: number;
+  /** BO2: de speling van het gat om de splitpen (ontbreekt: 0,5) en wat het been ten minste spreidt (ontbreekt: 6). */
+  gatSpel?: number;
+  spreiden?: number;
+  /** BO5: het been van de splitpen als het een gegeven is (boren); ontbreekt: het been is een uitkomst (27.31). */
+  been?: number;
 }
 
 /** AK1, AK2: de maten van één armstel ketting (4 armen, 8 splitpennen): de velden van `ZwenkMaten` die bij de armen horen. */
@@ -135,6 +143,7 @@ export function armstelMaten(inv: ArmstelInvoer): ArmstelMaten {
   // ZN3: de arm bekleed (3t + 2p), de wand bekleed (t + 2p) en 6 om te spreiden, naar boven op 1
   const armDik = inv.lagen * t;
   const perKant = armDik + 2 * p + ZWENK.kop;
+  const nodig = Math.ceil(armDik + 2 * p + ts + (inv.spreiden ?? ZWENK.spreiden) - 1e-9);
   return {
     stop,
     hoogte,
@@ -151,7 +160,8 @@ export function armstelMaten(inv: ArmstelInvoer): ArmstelMaten {
     inBak,
     past: inBak[1] <= lengte - ZWENK.rand + 1e-9,
     armplaat: { lengte: arm + inv.breedte, breedte: inv.breedte, lagen: inv.lagen, dikte: armDik, armen: ARMEN.length, platen: ARMEN.length * inv.lagen },
-    splitpen: { doorsnee: inv.splitpen, gat: inv.splitpen + ZWENK.gatSpel, lengte: Math.ceil(armDik + 2 * p + ts + ZWENK.spreiden - 1e-9), aantal: 2 * ARMEN.length },
+    // ZN3: het been = de beklede arm + de beklede wand + spreiden, naar boven op 1; BO5: bij boren is het been een gegeven
+    splitpen: { doorsnee: inv.splitpen, gat: inv.splitpen + (inv.gatSpel ?? ZWENK.gatSpel), lengte: inv.been ?? nodig, aantal: 2 * ARMEN.length, ...(inv.been !== undefined ? { nodig } : {}) },
     perKant,
   };
 }
@@ -170,10 +180,18 @@ export function zwenkMaten(o: Ontwerp, Li = waarde(o, "Li")): ZwenkMaten {
   const doos = bouwBak(Li, waarde(o, "Wi"), waarde(o, "Hi"), t, p);
   // ZN1: de bak: Li = (de beklede lengte van de doos − c) ÷ 2 − 2p − 2t, naar beneden op 0,5; Wi = Wi van de doos; hb is
   // het karton van de wand B: Hi = hb − t
-  const maat = zwenkBak({ ...o, parameters: { ...o.parameters, Li: { waarde: Li, bron: "gebruiker", status: "vastgezet" } } });
+  const o2: Ontwerp = Li === waarde(o, "Li") ? o : { ...o, parameters: { ...o.parameters, Li: { waarde: Li, bron: "gebruiker", status: "vastgezet" } } };
+  // 27.35, GG1, AK2 (0.9.12): met een opbouw: de eerste romp aan een armstel en haar armstel; het aantal armstellen uit de boom
+  const w = werkwijze(o);
+  const zwenkend = heeftOpbouw(o) ? rompMaten(o2).rompen.filter((x) => x.koppeling === "zwenk") : undefined;
+  const eerste = zwenkend?.[0];
+  const maat = eerste ?? zwenkBak(o2);
+  const stellen = zwenkend?.length ?? 2;
+  const kp = eerste?.knoop?.koppeling;
+  const stel = armstelKeuze(kp?.soort === "zwenk" ? opbouwVan(o).armstellen?.[kp.armstel] : undefined, { lagen: w.lagen, splitpen: keuze.splitpen });
   const bak = bouwBak(maat.Li, maat.Wi, maat.Hi, t, p);
   const lengte = bak.bekleed.lengte;
-  const a = armstelMaten({ lengte, t, p, lagen: ZWENK.armLagen, breedte: ZWENK.armBreed, splitpen: keuze.splitpen });
+  const a = armstelMaten({ lengte, t, p, lagen: stel.lagen, breedte: stel.breedte, splitpen: stel.splitpen, gatSpel: w.gatSpel, spreiden: w.spreiden, ...(w.been !== undefined ? { been: w.been } : {}) });
   return {
     t,
     p,
@@ -198,8 +216,8 @@ export function zwenkMaten(o: Ontwerp, Li = waarde(o, "Li")): ZwenkMaten {
     inBak: a.inBak,
     past: a.past,
     // ZN2: 8 armen, 24 platen; ZN3: 16 splitpennen (twee armstellen)
-    armplaat: { ...a.armplaat, armen: 2 * a.armplaat.armen, platen: 2 * a.armplaat.platen },
-    splitpen: { ...a.splitpen, aantal: 2 * a.splitpen.aantal },
+    armplaat: { ...a.armplaat, armen: stellen * a.armplaat.armen, platen: stellen * a.armplaat.platen },
+    splitpen: { ...a.splitpen, aantal: stellen * a.splitpen.aantal },
     perKant: a.perKant,
     dicht: { lengte: doos.bekleed.lengte, breedte: r6(doos.bekleed.breedte + 2 * a.perKant), hoogte: r6(doos.bekleed.hoogte + bak.bekleed.hoogte) },
     open: { lengte: r6(doos.bekleed.lengte + 4 * a.half) },

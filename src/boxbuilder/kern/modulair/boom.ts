@@ -452,14 +452,13 @@ export const LADETOREN = { dm: 60, ladevak: 42, dmMin: 30, dmMax: 300 } as const
 export const LADETOREN_INVOER = { Li: 100, Wi: 80, Hi: 132 } as const;
 
 /** 27.31, ZN1–ZN3 (0.9.6, V525–V529): de zwenkniveaus (de basis zwenk). Elk veld is optioneel; een veld dat ontbreekt, is de standaard (G21). */
-export interface Zwenk {
+export interface Zwenk extends ZwenkVelden {
   /** ZN1: de hoogte hb van de twee bakken (karton: de wand B); ontbreekt = 40. */
   hb?: number;
   /** ZN3: de doorsnee van de splitpen; ontbreekt = 4. */
   splitpen?: number;
-  /** 27.35, GG1 (0.9.12): de opbouw (de boom van rompen); ontbreekt = twee bakken, links en rechts. */
-  opbouw?: import("../../vormen/zwenk/opbouw").Opbouw;
 }
+type ZwenkVelden = import("../../vormen/zwenk/opbouw").ZwenkVelden; // 27.35, GG1, BO1 (0.9.12): de opbouw en de werkwijze
 
 /**
  * ZN1–ZN3 (V525–V529): de vaste maten van de zwenkniveaus. `hb`: de bak 40 hoog; `splitpen`: doorsnee 4; `c`: 1 tussen

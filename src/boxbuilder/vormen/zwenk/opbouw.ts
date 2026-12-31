@@ -2,6 +2,7 @@
 // heeft een knoop: haar ouder, haar plaats en haar koppeling. Dit bestand heeft de typen, de standaard (de zwenkdoos van
 // 27.31: twee bakken op links en rechts, elk aan een armstel ketting), en de boom lezen, tellen en wijzigen. Het hoort bij
 // de lichte laag: geen import van de regels. Zuivere functies, geen DOM. Alle maten in mm.
+import { ZWENK } from "../../kern/modulair/boom";
 import type { Ontwerp } from "../../kern/ontwerp";
 
 /** ZO1: een zone op de rand van de ouder. */
@@ -50,6 +51,36 @@ export interface Opbouw {
   armstellen?: Record<string, Armstel>;
   /** OB8, FA2: de naam van de romp onder de doos (een ladevak of een ladekast): zij is dan laag 0. */
   onder?: string;
+}
+
+/** 27.35, GG1, BO1, BO5 (0.9.12): de velden van `modulair.zwenk` naast hb en de splitpen. */
+export interface ZwenkVelden {
+  /** GG1: de opbouw (de boom van rompen); ontbreekt: twee bakken, links en rechts. */
+  opbouw?: Opbouw;
+  /** BO1: de werkwijze voor de gaten van de splitpennen; ontbreekt: aftekenen en prikken (27.31). */
+  gaten?: "boren";
+  /** BO5: het been van de splitpen bij boren; ontbreekt: 12. */
+  been?: number;
+}
+
+/** BO2, BO5: de standaarden bij de werkwijze boren: 2 lagen, splitpen 3, het gat zonder speling, het been 12 (8–25), spreiden ten minste 5 (voorlopig). */
+export const BOREN = { lagen: 2, splitpen: 3, gatSpel: 0, been: 12, beenMin: 8, beenMax: 25, spreiden: 5 } as const;
+
+/** BO1, BO2: de standaarden van de werkwijze van een ontwerp. `been`: alleen bij boren een gegeven; anders een uitkomst (27.31). */
+export interface Werkwijze {
+  boren: boolean;
+  lagen: number;
+  splitpen: number;
+  gatSpel: number;
+  spreiden: number;
+  been?: number;
+}
+
+/** BO1, BO2: de werkwijze van dit ontwerp: zonder het veld `gaten` de standaarden van 27.31 (3 lagen, splitpen 4, gat + 0,5, spreiden 6). */
+export function werkwijze(o: Pick<Ontwerp, "modulair">): Werkwijze {
+  const z = o.modulair?.zwenk;
+  if (z?.gaten !== "boren") return { boren: false, lagen: ZWENK.armLagen, splitpen: z?.splitpen ?? ZWENK.splitpen, gatSpel: ZWENK.gatSpel, spreiden: ZWENK.spreiden };
+  return { boren: true, lagen: BOREN.lagen, splitpen: z.splitpen ?? BOREN.splitpen, gatSpel: BOREN.gatSpel, spreiden: BOREN.spreiden, been: z.been ?? BOREN.been };
 }
 
 /** GG2: de namen van de twee bakken van de standaard. */
