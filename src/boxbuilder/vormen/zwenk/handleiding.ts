@@ -18,6 +18,8 @@ import type { Beeld, BeeldMaat, SplitpenSnede } from "../../kern/instructie/hand
 import { maal, middenVan, plus, verplaats } from "../../kern/instructie/geometrie";
 import { kruis, met, priemen, schijf, VOOR } from "./handleiding-gereedschap";
 export { PRIEM } from "./handleiding-gereedschap";
+import { boorBeelden, prikBeelden } from "./handleiding-boren";
+import { BOORGREEP } from "./boorstap";
 import { Beelden, delenVan, g, herzien, naamOpTekening, opsomming, richtlijnen, zijvlakMet, zin, type ReceptContext } from "../../kern/instructie/recept";
 
 /** De afstand waarop een losse splitpen voor de arm hangt (de arm hangt er al). */
@@ -124,6 +126,16 @@ export function splitpenGaten(c: ReceptContext): Beeld[] {
   return uit.lijst;
 }
 
+/**
+ * ZN3: de lengte van elk been dat binnen plat tegen de wand ligt. 27.35, BO5 (0.9.12): bij boren is het been een gegeven:
+ * wat er na de beklede arm en de beklede wand van over is (been 12, 2 lagen, t = 2: 12 − 4,4 − 2,4 = 5,2).
+ */
+function spreiden(c: Pick<ReceptContext, "o">): number {
+  const m = zwenkMaten(c.o);
+  if (c.o.modulair?.zwenk?.gaten !== "boren") return ZWENK.spreiden;
+  return Math.round((m.splitpen.lengte - (m.armplaat.lagen * m.t + 2 * m.p) - (m.t + 2 * m.p)) * 10) / 10;
+}
+
 /** ZN3: de benen van een splitpen zijn 1 dik getekend. */
 const BEEN_DIK = 1;
 
@@ -140,7 +152,7 @@ export function splitpenSnede(c: Pick<ReceptContext, "o">): SplitpenSnede {
     kop: m.splitpen.doorsnee + SPLITPEN_KOP_RAND,
     pen: m.splitpen.doorsnee,
     gat: m.splitpen.gat,
-    been: ZWENK.spreiden,
+    been: spreiden(c),
     eind: m.armplaat.breedte / 2 + m.p,
   };
 }
@@ -158,7 +170,7 @@ function benen(c: ReceptContext, waar: "doos" | "bak"): Blok3D[] {
     bak.armen.map((a) => {
       const naar = a.inDoos[2] >= 0 ? 1 : -1;
       const [x, y] = waar === "doos" ? a.inDoos : a.inBak;
-      return { ...blokTussen(`${a.scharnier}.benen.${waar}`, SPLITPEN_CODE, GROEP_SPLITPEN, [x - ZWENK.spreiden, y - half, naar * (z - BEEN_DIK)], [x + ZWENK.spreiden, y + half, naar * z]), materiaal: "papier" as const };
+      return { ...blokTussen(`${a.scharnier}.benen.${waar}`, SPLITPEN_CODE, GROEP_SPLITPEN, [x - spreiden(c), y - half, naar * (z - BEEN_DIK)], [x + spreiden(c), y + half, naar * z]), materiaal: "papier" as const };
     }),
   );
 }
@@ -179,7 +191,8 @@ function naastDoos(armen: Blok3D[], doos: Blok3D[]): Blok3D[] {
 export function zwenkSamen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dicht: Blok3D[]): Beeld[] {
   const plan = c.r.modulair!.zwenk!;
   const koppen = splitpenBlokken(c.r);
-  const opDoos = s.id === ARMEN_OP_DOOS;
+  // (27.35, HB3: de armen op een andere ouder dan de doos heten "armenOpDoos.<ouder>")
+  const opDoos = s.id === ARMEN_OP_DOOS || s.id.startsWith(`${ARMEN_OP_DOOS}.`);
   const waar = opDoos ? "doos" : "bak";
   const vanHier = koppen.filter((k) => k.id.endsWith(`.${waar}`));
   const alVast = opDoos ? [] : [...koppen.filter((k) => k.id.endsWith(".doos"))];
@@ -195,6 +208,12 @@ export function zwenkSamen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dich
     return doosBak.filter((b) => b.materiaal === "karton" && Math.abs((naar > 0 ? b.max[2] : b.min[2]) - (naar > 0 ? h.max[2] : h.min[2])) < 1e-6 && wanden(naar).some((q) => b.min[0] < q[0] && q[0] < b.max[0] && b.min[1] < q[1] && q[1] < b.max[1]));
   };
   const lidBak = s.delen.length > 3 || (c.onderdelen.find((x) => x.id === s.delen.at(-1))?.herhaling ?? 1) > 1 ? "lid.zwenkBakken" : "lid.zwenkBak";
+  // 27.35, BO17 (0.9.12): bij boren eerst prikken door het papier: de wand van binnen naar buiten, dan de armen
+  if (plan.gaten === "boren") {
+    const namen = opsomming(([1, -1] as const).flatMap((naar) => wandVan(naar).map((w) => naamOpTekening(c.alle, w.id))));
+    const plat = opDoos ? naastDoos(armen, doosBak) : [];
+    prikBeelden(c, uit, opDoos ? doosBak : dicht, wandVan(-1), wanden(-1), namen, opDoos ? { plat, code: codeArm, aantal: new Set(armen.map((b) => b.id.replace(/\.\d+$/, ""))).size } : undefined);
+  }
   if (!opDoos) {
     // (a) ZN1: de bakken recht omlaag tussen de armen, met hun bodem op de rand van de doos
     const actieIds = new Set(s.delen.slice(2).flatMap((d) => c.onderdelen.find((x) => x.id === d)?.blokken ?? []));
@@ -265,7 +284,7 @@ export function zwenkSamen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dich
     const mijn = benenHier.filter((b) => naarKant(b) === naar);
     const binnen = uit.voeg({
       soort: "aandrukken",
-      zin: zin(i === 0 ? "beeld.zwenkBenen" : "beeld.zwenkBenenAnder", i === 0 ? { l: g(ZWENK.spreiden) } : {}),
+      zin: zin(i === 0 ? "beeld.zwenkBenen" : "beeld.zwenkBenenAnder", i === 0 ? { l: g(spreiden(c)) } : {}),
       noemt: [pen],
       delen: [...delenVan([...dicht, ...klaar, ...(i > 0 ? benenHier.filter((b) => !mijn.includes(b)) : [])], () => "rest"), ...delenVan(mijn, () => "actie")],
       symbolen: [...(i > 0 ? [{ soort: "halveSlag" as const }] : []), { soort: "aandrukken" }],
@@ -319,5 +338,6 @@ export const ZWENK_HANDLEIDING: VormHandleiding = {
   // H27.31, ZN3, V603 (0.9.6, stap E): de armen en de bakken van de zwenkniveaus, met splitpennen
   samen: { splitpen: zwenkSamen },
   // H27.31, ZN3, V604 (0.9.6, stap E): de gaten van de splitpennen
-  greep: { splitpengat: splitpenGaten },
+  // 27.35, BO15, BO18 (0.9.12): de stap "boren": de delen plat met hun kruisjes en de boor
+  greep: { splitpengat: splitpenGaten, [BOORGREEP]: boorBeelden },
 };
