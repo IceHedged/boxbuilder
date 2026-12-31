@@ -11,7 +11,10 @@ Hoofdstuk 27.31, regels ZN1 tot en met ZN4, met RP1, RP3, RP5 en RP6 voor dozen 
 | Bestand | Inhoud |
 | --- | --- |
 | `index.ts` | de lichte aansluitingen: rompen, namen, open stand, meldingen |
-| `regels.ts` | de maten, de regels, het bouwen en het bouwplan |
+| `regels.ts` | het bouwen van de zwenkdoos en haar standen; voert de drie bestanden hieronder door |
+| `armstel.ts` | de maten van de bakken en de armen, de splitpen, de koppen in 3D |
+| `fouten.ts` | de weigeringen en de melding van de losse bak |
+| `bouwplan.ts` | de onderdelen en de samenvoegingen |
 | `aansluiting.ts` | de aansluitingen op bouwen, gereedschap en invoer |
 | `beeld.ts` | wat er in 3D onder een open zwenkbak stopt |
 | `handleiding.ts` | de beelden: gaten aftekenen, armen, bakken |

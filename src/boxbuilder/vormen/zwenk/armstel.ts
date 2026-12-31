@@ -1,0 +1,205 @@
+// H27, 27.31 ZN1–ZN3 (V525–V529), ZN4: de maten van de zwenkniveaus en van een armstel: de vaste namen en codes, de keuze
+// (hb, splitpen), de armlengte, de draaipunten, de eindstop, de splitpen, de plaats van een bak bij een hoek en de koppen
+// van de splitpennen in 3D. Verplaatst uit regels.ts (0.9.12, fase B). Zuivere functies, geen DOM.
+export { GROEP_ARM } from ".";
+import { GROEP_ARM } from ".";
+import { rondKarton } from "../../kern/afronden";
+import { bouwBak, type Bak } from "../../kern/bouwstenen/bak";
+import { P, standaardInstellingen, waarde, type Ontwerp } from "../../kern/ontwerp";
+import { prismaBlok, type Blok3D } from "../../kern/ruimte";
+import type { TemplateResultaat } from "../../kern/templates/type";
+import { BASIS } from "../../kern/modulair/basis";
+import { STANDAARD_MODULAIR, ZWENK, type Zwenk } from "../../kern/modulair/boom";
+import { zwenkBak } from "../../kern/modulair/rompen";
+
+/** ZN2: de code van de plaat van een arm (3 platen per arm). */
+export const ARM_CODE = "ZA";
+/** ZN3: de code van de splitpen bij de hulpmiddelen. */
+export const SPLITPEN_CODE = "splitpen";
+/** ZN3 (V577): de kop van een splitpen is 4 breder dan de splitpen. */
+export const SPLITPEN_KOP_RAND = 4;
+/** ZN3 (stap D, V577): de groep van de koppen van de splitpennen in 3D. */
+export const GROEP_SPLITPEN = "splitpen";
+/** ZN2, V602 (stap E): het bekledingsvlak van de armen (één vel per arm). */
+export const ARM_VLAK = "arm.buiten";
+/** ZN3, V603 (stap E): de twee samenvoegingen: de armen met splitpennen op de doos, dan de zwenkbakken op de armen. */
+export const ARMEN_OP_DOOS = "armenOpDoos";
+export const BAKKEN_OP_ARMEN = "bakkenOpArmen";
+/** RP5: het onderdeel van de (linker of twee gelijke) zwenkbak in het bouwplan. */
+export const ZWENKBAK = "zwenkbak";
+/** RP5 (V554): de codes van de kartondelen van een zwenkbak krijgen deze letter erachter (A → AZ); een rechter bak met een eigen inhoud ook de R (A → AZR). */
+export const ZWENK_LETTER = "Z";
+export const ZWENK_LETTER_RECHTS = "ZR";
+/** ZN2: de vier armen van een bak: 2 op de voorwand en 2 op de achterwand; 1 = het dichtst bij de kopwand van de doos. */
+export const ARMEN = ["voor1", "voor2", "achter1", "achter2"] as const;
+export type ArmNaam = (typeof ARMEN)[number];
+
+export const r6 = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
+
+/** Is dit de basis zwenk (de tabel BASIS: de doos en twee zwenkbakken)? */
+export const isZwenk = (o: Pick<Ontwerp, "modulair">): boolean => BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].rompen === "zwenk";
+
+/** ZN1, ZN3: het veld `modulair.zwenk` met de standaard voor wat ontbreekt (hb = 40, splitpen = 4). */
+export function zwenkKeuze(o: Pick<Ontwerp, "modulair">): Required<Zwenk> {
+  const k = o.modulair?.zwenk ?? {};
+  return { hb: k.hb ?? ZWENK.hb, splitpen: k.splitpen ?? ZWENK.splitpen };
+}
+
+/** ZN1–ZN3: de maten van de zwenkniveaus (alle in mm; "bekleed" = met het papier; hoeken in radialen). */
+export interface ZwenkMaten {
+  t: number;
+  p: number;
+  /** ts = t + 2p: een beklede wand. */
+  ts: number;
+  /** ZN1, H11.1: de doos: een bak van binnen Li × Wi × Hi. */
+  doos: Bak;
+  /** ZN1: de hoogte hb van een zwenkbak (karton: de wand B). */
+  hb: number;
+  /** ZN1, H11.1: één zwenkbak: Li = (de beklede lengte van de doos − c) ÷ 2 − 2p − 2t, naar beneden; Wi van de doos; Hi = hb − t. */
+  bak: Bak;
+  /** ZN1 (MR1): de hoogte van de ruimte van de bak: Hi − p. */
+  hr: number;
+  /** ZN1: tussen de beklede bakken: de beklede lengte van de doos − 2 × de beklede lengte van een bak (c en de afronding). */
+  naad: number;
+  /** ZN2 (V526): de eindstop: de bak rust open ten minste ts + 2 op de rand van de doos. */
+  stop: number;
+  /** ZN2 (V527): de hoogte tussen de draaipunten: 20 onder de rand van de doos + 20 boven de onderkant van de bak. */
+  hoogte: number;
+  /** ZN2: de armlengte hart op hart: √(hoogte² + ((de bak − de stop) ÷ 2)²), exact en naar beneden op 0,5. */
+  armExact: number;
+  arm: number;
+  /** ZN2: de helft van de weg opzij: √(arm² − hoogte²). */
+  half: number;
+  /** ZN2: de bak gaat 2 × de helft opzij; zij rust open (de bak − opzij) op de rand. */
+  opzij: number;
+  rust: number;
+  /** ZN2: de beginhoek van de arm (0 = plat naar het midden van de doos): asin(hoogte ÷ arm); de draai: 180° − 2 × de beginhoek. */
+  beginhoek: number;
+  draai: number;
+  /** ZN2: halverwege gaat de bak (de armlengte − de hoogte) omhoog. */
+  omhoog: number;
+  /** ZN2: de afstand tussen de twee armen van een paar: e × sin(de beginhoek) ≥ 15 + 1, e naar boven op 0,5. */
+  e: number;
+  /** ZN2: de draaipunten in de doos, vanaf de beklede kopwand; in de bak (dicht), vanaf haar buiteneind. */
+  inDoos: [number, number];
+  inBak: [number, number];
+  /** ZN2: het verste draaipunt van de bak blijft 12 van haar eind (`zwenkLengte`). */
+  past: boolean;
+  /** ZN2: de plaat van een arm: (de armlengte + 15) × 15, 3 lagen per arm; 8 armen, 24 platen. */
+  armplaat: { lengte: number; breedte: number; lagen: number; dikte: number; armen: number; platen: number };
+  /** ZN3 (V529): de splitpen: de doorsnee, het gat (+ 0,5), de lengte (de arm + de wand + 6, naar boven op 1) en het aantal (16). */
+  splitpen: { doorsnee: number; gat: number; lengte: number; aantal: number };
+  /** ZN3: wat de armen en de koppen per kant aan de breedte toevoegen: 3t + 2p + 1,5. */
+  perKant: number;
+  /** ZN1, ZN3: de beklede buitenmaat dicht: de lengte, de breedte met de armen en de koppen, de hoogte van doos en bak. */
+  dicht: { lengte: number; breedte: number; hoogte: number };
+  /** ZN2: de beklede lengte open: de doos + 2 × de weg opzij. */
+  open: { lengte: number };
+}
+
+/**
+ * ZN1–ZN3 (V525–V529): de maten van de zwenkniveaus uit de invoer (Li, Wi en Hi van de doos; hb en de doorsnee van de
+ * splitpen uit het veld `zwenk`). `Li` (optioneel): reken met een andere lengte van de doos (voor de kleinste doos).
+ */
+export function zwenkMaten(o: Ontwerp, Li = waarde(o, "Li")): ZwenkMaten {
+  const t = o.instellingen.t ?? standaardInstellingen.t;
+  const p = P;
+  const ts = t + 2 * p;
+  const keuze = zwenkKeuze(o);
+  // ZN1, H11.1: de doos is de bouwsteen bak
+  const doos = bouwBak(Li, waarde(o, "Wi"), waarde(o, "Hi"), t, p);
+  // ZN1: de bak: Li = (de beklede lengte van de doos − c) ÷ 2 − 2p − 2t, naar beneden op 0,5; Wi = Wi van de doos; hb is
+  // het karton van de wand B: Hi = hb − t
+  const maat = zwenkBak({ ...o, parameters: { ...o.parameters, Li: { waarde: Li, bron: "gebruiker", status: "vastgezet" } } });
+  const bak = bouwBak(maat.Li, maat.Wi, maat.Hi, t, p);
+  const lengte = bak.bekleed.lengte;
+  // ZN2 (V526): de eindstop ts + 2; (V527): de draaipunten 20 onder de rand en 20 boven de onderkant: 40 ertussen
+  const stop = ts + ZWENK.stop;
+  const hoogte = 2 * ZWENK.draai;
+  // ZN2: de armlengte (hart op hart), naar beneden op 0,5
+  const armExact = Math.hypot(hoogte, (lengte - stop) / 2);
+  const arm = rondKarton(armExact, "in");
+  const half = Math.sqrt(Math.max(0, arm * arm - hoogte * hoogte));
+  const beginhoek = Math.asin(Math.min(1, hoogte / arm));
+  // ZN2: e × sin(de beginhoek) ≥ 15 + 1, e naar boven op 0,5
+  const e = rondKarton(r6((ZWENK.armBreed + ZWENK.armSpel) / Math.sin(beginhoek)), "om");
+  // ZN2: de draaipunten: in de doos op 12 en 12 + e van de kopwand; in de bak (dicht) de helft verder
+  const inDoos: [number, number] = [ZWENK.rand, ZWENK.rand + e];
+  const inBak: [number, number] = [inDoos[0] + half, inDoos[1] + half];
+  // ZN3: de arm bekleed (3t + 2p), de wand bekleed (t + 2p) en 6 om te spreiden, naar boven op 1
+  const armDik = ZWENK.armLagen * t;
+  const perKant = armDik + 2 * p + ZWENK.kop;
+  return {
+    t,
+    p,
+    ts,
+    doos,
+    hb: keuze.hb,
+    bak,
+    hr: maat.Hi - p,
+    naad: r6(doos.bekleed.lengte - 2 * lengte),
+    stop,
+    hoogte,
+    armExact,
+    arm,
+    half,
+    opzij: 2 * half,
+    rust: lengte - 2 * half,
+    beginhoek,
+    draai: Math.PI - 2 * beginhoek,
+    omhoog: arm - hoogte,
+    e,
+    inDoos,
+    inBak,
+    past: inBak[1] <= lengte - ZWENK.rand + 1e-9,
+    armplaat: { lengte: arm + ZWENK.armBreed, breedte: ZWENK.armBreed, lagen: ZWENK.armLagen, dikte: armDik, armen: 2 * ARMEN.length, platen: 2 * ARMEN.length * ZWENK.armLagen },
+    splitpen: { doorsnee: keuze.splitpen, gat: keuze.splitpen + ZWENK.gatSpel, lengte: Math.ceil(armDik + 2 * p + ts + ZWENK.spreiden - 1e-9), aantal: 2 * 2 * ARMEN.length },
+    perKant,
+    dicht: { lengte: doos.bekleed.lengte, breedte: r6(doos.bekleed.breedte + 2 * perKant), hoogte: r6(doos.bekleed.hoogte + bak.bekleed.hoogte) },
+    open: { lengte: r6(doos.bekleed.lengte + 4 * half) },
+  };
+}
+
+/**
+ * ZN2 (V528): de kleinste lengte Li van de doos waarbij de armen op de bak passen, op stappen van 0,5 (H1.1): de eerste
+ * lengte boven de laatste die niet past (bij de standaard: 177,5).
+ */
+export function zwenkKleinsteLengte(o: Ontwerp): number {
+  let fout = 0;
+  for (let Li = 20; Li <= 400; Li += 0.5) if (!zwenkMaten(o, Li).past) fout = Li;
+  return fout + 0.5;
+}
+
+/** ZN4: de plaats van een bak bij een hoek van de arm (radialen; 0 = plat naar het midden van de doos): opzij en omhoog vanaf dicht. */
+export function zwenkPlaats(m: Pick<ZwenkMaten, "arm" | "beginhoek" | "hoogte">, hoek: number): { opzij: number; omhoog: number } {
+  return { opzij: m.arm * (Math.cos(m.beginhoek) - Math.cos(hoek)), omhoog: m.arm * Math.sin(hoek) - m.hoogte };
+}
+
+/** ZN4: de afstand tussen de twee armen van een paar bij een hoek van de arm: e × sin(de hoek). */
+export const armAfstand = (m: Pick<ZwenkMaten, "e">, hoek: number): number => m.e * Math.sin(hoek);
+
+/**
+ * ZN3 (0.9.6, stap D; V557, V577): de koppen van de splitpennen voor de 3D-weergave: per arm twee ronde koppen, buiten op
+ * de arm, op zijn draaipunt in de doos en op dat in de bak (16 bij twee bakken). Een kop is een schijf van de doorsnee
+ * van de splitpen + 4, 1,5 dik (ZN3: de kop telt 1,5 in de buitenmaat). Hij volgt de buitenste laag van zijn arm
+ * (`volgt`): de kop ligt op een draaipunt en blijft daar in elke stand. De gaten liggen onder de koppen en worden niet
+ * getekend. Geen karton en niet in `blokken`: de stuklijst, de buitenmaat en KB5 veranderen niet.
+ */
+export function splitpenBlokken(r: Pick<TemplateResultaat, "modulair" | "blokken">): Blok3D[] {
+  const plan = r.modulair?.zwenk;
+  if (!plan) return [];
+  const straal = (plan.splitpen.doorsnee + SPLITPEN_KOP_RAND) / 2;
+  const schijf = (x: number, y: number): [number, number][] => Array.from({ length: 16 }, (_, i) => [x + straal * Math.cos((i * Math.PI) / 8), y + straal * Math.sin((i * Math.PI) / 8)] as [number, number]);
+  return plan.bakken.flatMap((bak) =>
+    bak.armen.flatMap((arm) => {
+      const lagen = arm.blokken.flatMap((id) => r.blokken.filter((b) => b.id === id));
+      if (!lagen.length) return [];
+      // de buitenkant van de arm: voor op +z, achter op −z
+      const voor = arm.inDoos[2] >= 0 ? 1 : -1;
+      const buiten = voor > 0 ? Math.max(...lagen.map((b) => b.max[2])) : Math.min(...lagen.map((b) => b.min[2]));
+      const laag = lagen.find((b) => (voor > 0 ? b.max[2] : b.min[2]) === buiten) ?? lagen[lagen.length - 1]!;
+      const [z0, z1] = voor > 0 ? [buiten, buiten + ZWENK.kop] : [buiten - ZWENK.kop, buiten];
+      return ([["doos", arm.inDoos], ["bak", arm.inBak]] as const).map(([waar, punt]): Blok3D => ({ ...prismaBlok(`${arm.scharnier}.splitpen.${waar}`, SPLITPEN_CODE, GROEP_SPLITPEN, 2, schijf(punt[0], punt[1]), z0, z1), materiaal: "papier", volgt: laag.id }));
+    }),
+  );
+}
