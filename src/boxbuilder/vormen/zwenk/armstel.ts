@@ -2,7 +2,6 @@
 // (hb, splitpen), de armlengte, de draaipunten, de eindstop, de splitpen, de plaats van een bak bij een hoek en de koppen
 // van de splitpennen in 3D. Verplaatst uit regels.ts (0.9.12, fase B). Zuivere functies, geen DOM.
 export { GROEP_ARM } from ".";
-import { GROEP_ARM } from ".";
 import { rondKarton } from "../../kern/afronden";
 import { bouwBak, type Bak } from "../../kern/bouwstenen/bak";
 import { P, standaardInstellingen, waarde, type Ontwerp } from "../../kern/ontwerp";
