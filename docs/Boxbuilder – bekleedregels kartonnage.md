@@ -4619,7 +4619,7 @@ Voorbeeld ZO3 (300 × 150 × 60 met een middenbak van 56): Lb = 304,4; m = 60,4;
 | AK4 | De armen van een hogere laag liggen in hetzelfde vlak als die van de lagere laag als zij elkaar in geen stand raken (BN1). Anders liggen zij één armdikte verder naar buiten; de buitenmaat telt dat mee. |
 | AK5 | Met een middenbak zwenkt een bak naar buiten, van de middenbak af. |
 | AK6 | Een bak die open staat, rust op de rand van haar ouder. Een bak op laag 2 staat dus open naast laag 1, die open naast de doos staat (de foto's 4 en 5). |
-| AK7 | De velden van een armstel: lagen 2 tot en met 4 (standaard 3), breedte 10 tot en met 25 (standaard 15), splitpen binnen het kader van 27.31, splitpen en spel. Buiten het kader: weigering met de grens. |
+| AK7 | De velden van een armstel: lagen 2 tot en met 4 (standaard 3; bij de werkwijze boren 2, BO2), breedte 10 tot en met 25 (standaard 15), splitpen binnen het kader van 27.31, splitpen en spel. Buiten het kader: weigering met de grens. |
 
 **Armstel, trap (AT).**
 
@@ -4632,7 +4632,7 @@ Bij de trap heeft elk bakje zijn draaipunten op een andere plaats in de wand. Di
 | AT3 | Het eerste draaipunt zit in de ouder, 15 onder de rand. Het draaipunt van een bakje zit 15 boven haar onderkant. (Voorstel; 27.31, armen en draaipunten gebruikt 20 en 20 bij een bak van 40. De proef beslist.) |
 | AT4 | Open: de strip staat op de open hoek β = 100° (B7). Een stopnok van 3 lagen grijsbord, 15 × 15, op de wand van de ouder houdt de eerste strip tegen. De plaats van de nok volgt uit β en de breedte van de strip. |
 | AT5 | Per zijde twee evenwijdige strips, met een afstand e langs de wand: e × sin(α) ≥ de breedte van de strip + 1, e naar boven op 0,5 (zoals 27.31, armen en draaipunten). |
-| AT6 | De strip is van grijsbord in lagen, bekleed (B6). Haar lengte is (n × d) + de breedte. Standaard 3 lagen, breedte 15. |
+| AT6 | De strip is van grijsbord in lagen, bekleed (B6). Haar lengte is (n × d) + de breedte. Standaard 3 lagen, breedte 15; bij de werkwijze boren 2 lagen (BO2). |
 | AT7 | De bakjes staan binnen de kap (ZO8). Het laatste draaipunt blijft ten minste 12 van het eind van het bakje; anders: weigering `trapLengte` met de kleinste lengte. |
 | AT8 | **Proef.** De waarden van AT2 tot en met AT6 zijn een voorstel. Fase E maakt een proefstuk. De gebruiker bouwt het bij STOP 2 en geeft de uitkomst: het aantal lagen, de breedte, α, de plaats van de nok. Fase F neemt die waarden als standaard. |
 
@@ -4717,7 +4717,7 @@ Het venster Opbouw bestaat (`ui/studio/Opbouw.svelte`, 114 regels; het kan nu al
 | HB1 | De handleiding loopt per laag: eerst laag 0, dan laag 1, tot en met laag 4 (B8). |
 | HB2 | Elke romp wordt eerst los gebouwd en bekleed, met haar modules (BV1, GV1, GV2). Gelijke rompen samen (OB7, GV5). |
 | HB3 | Daarna het samenvoegen, van onder naar boven. Per ouder: eerst de vaste rompen, dan de rompen aan een armstel, dan de losse rompen, als laatste de kap. |
-| HB4 | Een armstel is een eigen onderdeel. De bestaande stappen van de zwenkdoos gelden voor elke laag: gaten aftekenen en prikken, armen lijmen en bekleden, armen met splitpennen op de ouder, de bak op de armen (`armenOpDoos`, `bakkenOpArmen`). |
+| HB4 | (Bij de werkwijze boren gelden BO14 tot en met BO19 in plaats van deze regel.) Een armstel is een eigen onderdeel. De bestaande stappen van de zwenkdoos gelden voor elke laag: gaten aftekenen en prikken, armen lijmen en bekleden, armen met splitpennen op de ouder, de bak op de armen (`armenOpDoos`, `bakkenOpArmen`). |
 | HB5 | De middenbak wordt gelijmd vóór de armen op de doos komen. Een stopnok wordt gelijmd vóór de strips. |
 | HB6 | Uitzondering op HB2: een linnen scharnier komt vóór de buitenbekleding (BV5). Een schaal wordt dus eerst met het scharnier aan de ouder gezet en daarna buiten bekleed. |
 | HB7 | De trap: eerst alle bakjes, dan de strips op de ouder, dan de bakjes van onder naar boven op de strips, met de strip rechtop. |
@@ -4748,6 +4748,55 @@ Het venster Opbouw bestaat (`ui/studio/Opbouw.svelte`, 114 regels; het kan nu al
 | FA9 | **Weigering tonen** (BD8). Een weigering staat nu bij de muis, 6 seconden, niet in de statusbalk. Dat blijft zo. |
 | FA10 | **Voorbeelden** (ET1). Een bibliotheek van voorbeelden bestaat niet; één kaart is nu één voorbeeld. Voorstel: een keuzelijst "Voorbeeld" boven in het venster Opbouw van de zwenkdoos; een keuze vervangt het ontwerp (met Ongedaan maken terug). |
 | FA11 | **De meetlat en de basislijn.** Deel 4 van `meetlat:klein` meldt het regelboek en `src/i18n` tot `tests/gouden/BASIS` verzet is (alleen de hash; de basislijn blijft gelijk). De nieuwe voorbeelden staan tot STOP 3 in een eigen lijst in de matrix, buiten de basislijn: zo blijft de volle meetlat gelijk en draaien alle controles. |
+
+**Aanvulling 1 (31 december 2026): de gaten boren, armen van 2 lagen.** De gebruiker deed een proef met grijsbord van 2 mm en splitpennen (been 12 mm, breedste punt 3 mm). Twee lagen grijsbord zijn genoeg voor een arm; een geboord gat van 3 mm geeft een stevige verbinding. Deze aanvulling gaat vóór de regels hierboven waar zij iets anders zegt.
+
+**Aanvulling 1, besluiten van de gebruiker (B11 tot en met B16).**
+
+| # | Besluit |
+| --- | --- |
+| B11 | Een arm van 2 lagen grijsbord (4 mm) is de standaard voor nieuwe ontwerpen. |
+| B12 | De splitpen is 3 mm; het gat is 3,0 mm, in de arm en in de wand. Geen speling. |
+| B13 | De gaten worden geboord vóór het bouwen: in de handleiding tussen snijden en bouwen. |
+| B14 | De Cricut tekent op het grijsbord, naast de code, een kruisje van 5 mm op elke plaats van een gat. Dezelfde kruisjes staan op de aftekentekening en op de print 1:1. |
+| B15 | De armen: de twee lagen lijmen, boren, naadloos bekleden. De bouwer prikt het gat opnieuw open door het papier, met een priem of een schroefpons, op het moment dat hij de armen aan de romp zet. |
+| B16 | Dit geldt alleen voor nieuwe ontwerpen. Een bewaarde zwenkdoos houdt 3 lagen, splitpen 4, gat 4,5 en de stap "aftekenen en prikken". De strip van de trap begint ook met 2 lagen; het proefstuk bij STOP 2 beslist. |
+
+**Boren: de werkwijze in het ontwerp (BO).**
+
+| # | Regel |
+| --- | --- |
+| BO1 | **Een veld.** `modulair.zwenk.gaten?: "boren"`. Ontbreekt het veld, dan geldt de werkwijze van nu ("prikken"): alle standaarden, stappen, tekeningen en bestanden zijn gelijk aan nu. De invoer van de meetlat (`modulair-zwenkdoos`) heeft het veld niet en blijft gelijk (SR8). |
+| BO2 | **Standaarden bij boren:** een arm en een strip hebben 2 lagen; de splitpen is 3; het gat is de doorsnee van de splitpen (speling 0); het been van de splitpen is 12. De andere maten van `ZWENK` blijven. De gebruiker kan elke waarde per armstel wijzigen (AK7). |
+| BO3 | **Nieuwe ontwerpen.** Elk nieuw ontwerp van de kaart "Zwenkdoos" en elk nieuw voorbeeld van hoofdstuk 8 krijgt `gaten: "boren"` bij het maken. Het bestaande voorbeeld en de bestaande fixtures krijgen het niet. |
+| BO4 | **Schakelaar.** Het paneel van de vorm heeft de keuze "Gaten: boren / aftekenen en prikken". Wisselen zet de standaarden van BO2 om; een waarde die de gebruiker zelf heeft vastgezet, blijft. |
+| BO5 | **Het been.** Het been van de splitpen is bij boren een gegeven (standaard 12; invoer 8 tot en met 25), geen uitkomst. De controle: been ≥ de beklede arm + de beklede wand + `spreiden`. De regel van nu rekent met `spreiden` = 6 (27.31 (splitpennen)). Met 2 lagen en t = 2 is het pakket 4,4 + 2,4 = 6,8 en blijft er 5,2 over. De proef van de gebruiker was stevig; bij boren is `spreiden` daarom ten minste 5 (voorstel, voorlopig). Te kort: melding `splitpenKort` met de kleinste lengte, geen weigering. |
+| BO6 | **De stuklijst.** De hulpmiddelen noemen de splitpen met doorsnee en been ("Splitpen 3 mm, been 12 mm", met het aantal), een boor van de gatmaat, en een priem of schroefpons. |
+| BO7 | **Welke delen een boorgat hebben:** elke laag van een arm en van een strip, elke wand met een draaipunt (van de doos en van elke bak), het dak van een schaal met een handvat (SA5) en de beugel van het handvat. De lijst komt uit de boom, niet uit een vaste lijst. |
+| BO8 | **Eén bron.** De plaatsen van de boorgaten komen uit dezelfde functie als de draaipunten van het armstel (AK2). De vorm geeft ze aan de gedeelde code via één nieuwe, optionele aansluiting (voorstel: `boorgaten(r)`: per code van een kartondeel de punten op de plaat en de doorsnee). Een eigen commit; `meetlat:klein` gelijk (SR4). |
+
+**Boren: kruisjes op het grijsbord (BO).**
+
+| # | Regel |
+| --- | --- |
+| BO9 | **Het kruisje.** Twee lijnen van 5 mm, haaks, met het midden op het midden van het gat, evenwijdig aan de randen van het deel. |
+| BO10 | **Cricut.** De kruisjes staan in de groep `schrijven`, bij de code (27.34 (de code met de pen)). Zij zijn paden van één lijn, zoals de lijnletters. De code blijft ten minste 2 mm van een kruisje. Elk exemplaar van een deel krijgt zijn kruisjes, ook beide lagen van een arm. De Cricut snijdt een boorgat niet. Een eigen keuze "boorgaten met de pen" onder de regel Cricut, standaard aan; uit: geen kruisjes in het snijbestand. De legkaart toont de kruisjes en zegt: "Boor op elk kruisje een gat van {d} mm." |
+| BO11 | **Aftekentekening en print 1:1.** Dezelfde kruisjes, op dezelfde plaats. De aftekentekening geeft bij elk kruisje de twee maten tot de randen van het deel (zoals de stap "aftekenen" nu doet), zodat wie met de hand snijdt het kruisje kan overnemen. |
+| BO12 | Een ontwerp zonder het veld `gaten` heeft geen kruisjes: het snijbestand, de legkaart, de aftekentekening en de print zijn gelijk aan nu (27.34 (zonder keuze gelijk aan nu)). |
+| BO13 | `teken/aftekentekening.ts` staat op de lijst van de lijst van grote bestanden en groeit niet (SR6). Het tekenen van de kruisjes komt in een nieuw bestand; de aanroep kost geen regel erbij of volgt na een eigen commit die verplaatst. Hetzelfde geldt voor elk ander bestand van de lijst. In `kern/cricut/` mag alleen wat BO10 vraagt. |
+
+**Boren: de handleiding (BO).**
+
+De volgorde bij de werkwijze boren. Zij vervangt HB4 en de stap "gaten aftekenen en prikken" voor een ontwerp met het veld.
+
+| # | Regel |
+| --- | --- |
+| BO14 | **Armen lijmen.** Direct na het snijden: lijm de lagen van elke arm en elke strip op elkaar, de randen gelijk, het deel met de kruisjes boven. Laat onder gewicht drogen. |
+| BO15 | **Boren.** Eén stap, tussen het snijden en het bouwen: "Boor op elk kruisje een gat van 3 mm." De stap noemt de delen en het aantal gaten per deel, en het totaal. De armen worden geboord door alle lagen. De wanden worden los geboord, vóór het bouwen van de bak. Het beeld toont de delen plat met hun kruisjes. Wie met de hand snijdt: de stap verwijst naar de aftekentekening (BO11). |
+| BO16 | **Bouwen en bekleden**, zoals nu. Een arm wordt naadloos bekleed: het papier dekt de gaten. De wand wordt buiten bekleed over de gaten. |
+| BO17 | **Prikken bij het bevestigen.** In de stap waarin de armen aan een romp gaan (`armenOpDoos`, `bakkenOpArmen`, en voor elke laag en voor de trap dezelfde stap): "Prik elk gat open door het papier, met een priem of een schroefpons." Eerst de gaten van de wand, van binnen naar buiten door het buitenpapier; dan de gaten van de arm. Daarna de splitpen erdoor en de benen spreiden. Het binnenpapier van de wand komt daarna, over de benen, zoals nu (27.31 (eerst buiten, dan de armen, dan binnen)). |
+| BO18 | De beelden: de stap Boren krijgt een eigen recept (een boor boven een kruisje, met zijn naam). Het prikken gebruikt de bestaande priem (27.31 (de priem)). Geen beeld toont nog "aftekenen" bij een ontwerp met boren. |
+| BO19 | De zinnen komen in beide talen. De zin `huitleg.armLagen` noemt het aantal lagen uit het ontwerp ({n}), niet "drie". De bestaande zinnen voor de werkwijze prikken veranderen niet. |
 
 ## 28. Magneetsluiting (vanaf 0.8.5)
 
