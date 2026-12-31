@@ -65,7 +65,7 @@ describe("BD1, ZO1: een romp op de rand toevoegen", () => {
     expect(reden(ZD, { opbouw: ob })).toBe("weiger.opbouwMaat.reden");
   });
   it("elke weigering van de opbouw heeft een reden en een remedie", () => {
-    for (const code of ["opbouwZone", "opbouwMaat", "opbouwPlaats", "opbouwOuder", "opbouwLaag", "opbouwArmstel", "opbouwVoorbeeld", "zwenkBeen"]) {
+    for (const code of ["opbouwZone", "opbouwMaat", "opbouwPlaats", "opbouwOuder", "opbouwLaag", "opbouwArmstel", "opbouwVoorbeeld", "opbouwBeen"]) {
       expect((nl as Record<string, string>)[`weiger.${code}.reden`], code).toBeTruthy();
       expect((nl as Record<string, string>)[`weiger.${code}.remedie`], code).toBeTruthy();
     }
@@ -140,12 +140,12 @@ describe("BO4, BO5: de werkwijze voor de gaten en het been", () => {
     const o6 = doos6();
     expect(mag(o6, { gaten: null }).modulair!.zwenk!.opbouw).toEqual(o6.modulair!.zwenk!.opbouw);
   });
-  it("BO5: het been 8 tot en met 25; daarbuiten `zwenkBeen`; null: de standaard 12", () => {
+  it("BO5: het been 8 tot en met 25; daarbuiten `opbouwBeen`; null: de standaard 12", () => {
     const boren = mag(ZD, { gaten: "boren" });
     const lang = mag(boren, { been: 20 });
     expect(opbouwStand(lang).been).toMatchObject({ waarde: 20, vrij: true });
     expect(mag(mag(boren, { been: 8 }), { been: 25 }).modulair!.zwenk!.been).toBe(25);
-    for (const fout of [7.5, 26, Number.NaN]) expect(reden(boren, { been: fout })).toBe("weiger.zwenkBeen.reden");
+    for (const fout of [7.5, 26, Number.NaN]) expect(reden(boren, { been: fout })).toBe("weiger.opbouwBeen.reden");
     expect(mag(lang, { been: null }).modulair!.zwenk).toEqual({ gaten: "boren" });
   });
 });

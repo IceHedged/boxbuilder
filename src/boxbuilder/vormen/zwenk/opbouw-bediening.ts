@@ -79,7 +79,7 @@ export function pasOpbouw(o: Ontwerp, w: OpbouwWijziging, weiger: Weiger): Ontwe
   if (w.gaten !== undefined) uit = metVelden(uit, { gaten: w.gaten ?? undefined });
   // BO5: het been van de splitpen: 8 tot en met 25
   if (w.been !== undefined) {
-    if (w.been !== null && !(Number.isFinite(w.been) && w.been >= BOREN.beenMin && w.been <= BOREN.beenMax)) return weiger("zwenkBeen", { been: String(w.been), min: BOREN.beenMin, max: BOREN.beenMax });
+    if (w.been !== null && !(Number.isFinite(w.been) && w.been >= BOREN.beenMin && w.been <= BOREN.beenMax)) return weiger("opbouwBeen", { been: String(w.been), min: BOREN.beenMin, max: BOREN.beenMax });
     uit = metVelden(uit, { been: w.been ?? undefined });
   }
   if (w.opbouw !== undefined) {
