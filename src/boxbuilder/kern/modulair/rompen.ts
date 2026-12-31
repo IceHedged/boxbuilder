@@ -200,7 +200,7 @@ export function rompSoorten(o: Ontwerp): RompSoort[] {
     // RP5 (herstel na de controle): de inhoud vergelijken zonder de volgorde van de velden: dezelfde inhoud langs een
     // andere weg gebouwd (of uit een bestand gelezen) is dezelfde soort
     // ZN1, RP5 (0.9.6): de doos van de zwenkniveaus en een zwenkbak hebben andere maten: nooit dezelfde soort
-    const maat = isZwenkbak(o, romp) ? "zwenkbak|" : "";
+    const maat = vormVanOntwerp(o).soortSleutel?.(o, romp) ?? (isZwenkbak(o, romp) ? "zwenkbak|" : "");
     const sleutel = `${maat}${eigen ? `${vasteTekst(ruimte)}|${rompHelft(o, romp) ?? ""}` : ""}`;
     const soort = uit.find((x) => x.sleutel === sleutel);
     if (soort) soort.rompen.push(romp);

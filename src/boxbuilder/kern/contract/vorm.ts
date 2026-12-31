@@ -97,6 +97,8 @@ export interface Vorm {
   dichteWanden?(o: Pick<Ontwerp, "modulair">, romp: string): Kant[];
   /** H1, RP2, 27.35 ET3: de wanden van een romp waar een andere romp dicht voor staat; ontbreekt: de tabel BASIS. */
   naadWanden?(o: Ontwerp, romp: string): Kant[];
+  /** H1, RP5, 27.35 OB7: wat rompen naast hun inhoud gelijk moeten hebben om één soort te zijn (de maten, de koppeling); ontbreekt: elke romp met een eigen maat gelijk. */
+  soortSleutel?(o: Ontwerp, romp: string): string;
   /** H1, ZN1, 27.35 ET3: staat er iets op de rand van een romp met een eigen maat? Ontbreekt: nee (boven een zwenkbak ligt niets). */
   ietsOpRand?(o: Pick<Ontwerp, "modulair">, romp: string): boolean;
   /** H1, SI3, 27.35 ET3: de wanden van een romp waar geen etiketvak kan (`romp` ontbreekt: de eerste romp; `o` mag het ontwerp vanuit de romp zijn); ontbreekt: de tabel BASIS. */
