@@ -4733,7 +4733,7 @@ Het venster Opbouw bestaat (`ui/studio/Opbouw.svelte`, 114 regels; het kan nu al
 | OU3 | Een nieuwe functie van de zwenkdoos komt alleen in de opbouw. |
 
 
-**Bevindingen van fase A (voorlopig tot STOP 1).** Nagerekend met `bouwBak` en `rondKarton`: de voorbeelden van ZO2 en ZO3 kloppen (117 en 116,5; naad 1,6; 1,1 aan elke kant van de middenbak).
+**Bevindingen van fase A (akkoord van de gebruiker bij STOP 1, 31 december 2026: alle voorstellen hieronder gelden, ook de maten van de voorbeelden met het proefstuk van de trap op 240 × 120 × 50).** Nagerekend met `bouwBak` en `rondKarton`: de voorbeelden van ZO2 en ZO3 kloppen (117 en 116,5; naad 1,6; 1,1 aan elke kant van de middenbak).
 
 | # | Bevinding en voorstel |
 | --- | --- |
