@@ -2,10 +2,13 @@
 // het ontwerp achter het venster Opbouw. Een romp op de rand toevoegen (zone en koppeling), een romp weghalen, een titel
 // geven, een voorbeeld kiezen, de werkwijze voor de gaten en het been van de splitpen. Elke bewerking geeft een nieuwe
 // opbouw of een nieuw ontwerp; het gereedschap van de vorm (`pasOpbouw`) weigert wat niet kan. Geen DOM. Alle maten in mm.
+import { ZWENK_SPLITPEN } from "../../kern/modulair/boom";
 import type { Weigering } from "../../kern/modulair/gereedschap";
+import { HANDVAT, type Handvat } from "../../kern/modulair/module/handvat";
+import { metRompRuimte, rompRuimte } from "../../kern/modulair/rompen";
 import type { Ontwerp } from "../../kern/ontwerp";
-import { boomFouten, BOREN, kinderenVan, metOpbouw, opbouwVan, ROMP_LINKS, ROMP_RECHTS, STANDAARD_OPBOUW, takVan, vrijeNaam, werkwijze, zonderRomp, type Knoop, type Opbouw, type Zone } from "./opbouw";
-import { DOOS, rompMaten } from "./zones";
+import { boomFouten, BOREN, heeftOpbouw, kinderenVan, metOpbouw, opbouwVan, ROMP_LINKS, ROMP_RECHTS, STANDAARD_OPBOUW, takVan, vrijeNaam, werkwijze, zonderRomp, type Knoop, type Opbouw, type Zone } from "./opbouw";
+import { ARMSTEL, DOOS, rompMaten } from "./zones";
 
 /** ZO1: de zones op de rand, in de volgorde van het scherm. */
 export const ZONES: readonly Zone[] = ["links", "midden", "rechts", "heleRand"];
@@ -25,9 +28,11 @@ export interface OpbouwWijziging {
   gaten?: "boren" | null;
   been?: number | null;
   voorbeeld?: Ontwerp;
+  /** MO3: de keuze handvat op een doorlopend schot van een romp op de rand; `keuze` null: het schot zonder handvat. */
+  handvat?: { romp: string; keuze: Handvat | null };
 }
 
-const VELDEN = ["opbouw", "gaten", "been", "voorbeeld"] as const;
+const VELDEN = ["opbouw", "gaten", "been", "voorbeeld", "handvat"] as const;
 /** Is dit een wijziging van de opbouw (en niet alleen van hb of de splitpen)? */
 export const isOpbouwWijziging = (w: object): boolean => VELDEN.some((v) => v in w);
 
@@ -36,13 +41,84 @@ type Weiger = (code: string, waarden?: Weigering["waarden"]) => Weigering;
 /** KL3, AK1 (voorlopig, fase D): een armstel ketting hangt op de doos aan een kopwand: de zone links of rechts. */
 export const koppelingKan = (zone: Zone, koppeling: KoppelSoort): boolean => koppeling !== "zwenk" || zone === "links" || zone === "rechts";
 
-/** De fouten van een boom die de bediening weigert: de boom zelf (OB2, OB3, KL3), de zones en de maten (ZO1, ZO9, OB5) en de koppeling op haar plaats. */
+/** OB5 (voorlopig): een vastgezette maat is ten minste zo groot (het bestand leest alleen een maat groter dan 0). */
+export const MAAT_MIN = 1;
+/** AK7, ZN3: het kader van de velden van een armstel: de lagen 2–4, de breedte 10–25, de splitpen 2–8. */
+export const ARMSTEL_KADER = { lagen: { min: ARMSTEL.lagenMin, max: ARMSTEL.lagenMax }, breedte: { min: ARMSTEL.breedteMin, max: ARMSTEL.breedteMax }, splitpen: { min: ZWENK_SPLITPEN.min, max: ZWENK_SPLITPEN.max } } as const;
+
+type Fout = { code: string; romp: string; waarden: Record<string, number | string> };
+
+/**
+ * BD4, OB5, AK7: wat de bediening van een vastgezette maat en van een armstel weigert. Een maat onder 1: `opbouwMaatKlein`.
+ * De breedte Wi: een romp aan een armstel is zo breed als haar ouder (de armen hangen aan de voorwand en de achterwand:
+ * `opbouwMaatWi`); een andere romp is ten hoogste zo breed (`opbouwMaat`). Een veld van een armstel buiten zijn kader:
+ * `opbouwArmstelMaat`.
+ */
+function maatFouten(o: Ontwerp): Fout[] {
+  const ob = opbouwVan(o);
+  const uit: Fout[] = [];
+  const { rompen } = rompMaten(o);
+  for (const r of rompen) {
+    const k = r.knoop;
+    if (!k || r.ouder === undefined || r.naam === DOOS) continue;
+    for (const maat of ["Li", "Wi", "Hi"] as const) {
+      const w = k.maten?.[maat];
+      if (w !== undefined && !(Number.isFinite(w) && w >= MAAT_MIN)) uit.push({ code: "opbouwMaatKlein", romp: r.naam, waarden: { maat, waarde: String(w), min: MAAT_MIN } });
+    }
+    const Wi = k.maten?.Wi;
+    const max = rompen.find((x) => x.naam === r.ouder)!.Wi - 2 * (r.inspringing?.lang ?? 0);
+    if (Wi !== undefined && k.koppeling.soort === "zwenk" && Math.abs(Wi - max) > 1e-9) uit.push({ code: "opbouwMaatWi", romp: r.naam, waarden: { maat: "Wi", waarde: Wi, max } });
+    else if (Wi !== undefined && Wi > max + 1e-9) uit.push({ code: "opbouwMaat", romp: r.naam, waarden: { maat: "Wi", waarde: Wi, max } });
+    if (k.koppeling.soort !== "zwenk") continue;
+    const a = ob.armstellen?.[k.koppeling.armstel];
+    for (const veld of ["lagen", "breedte", "splitpen"] as const) {
+      const w = a?.[veld];
+      const { min, max: grootst } = ARMSTEL_KADER[veld];
+      if (w !== undefined && !(Number.isFinite(w) && w >= min - 1e-9 && w <= grootst + 1e-9 && (veld !== "lagen" || Number.isInteger(w)))) uit.push({ code: "opbouwArmstelMaat", romp: r.naam, waarden: { maat: veld, waarde: String(w), min, max: grootst } });
+    }
+  }
+  return uit;
+}
+
+/** De fouten van een boom die de bediening weigert: de boom zelf (OB2, OB3, KL3), de zones en de maten (ZO1, ZO9, OB5), de koppeling op haar plaats en de velden van BD4. */
 function bedieningFouten(o: Ontwerp): { sleutel: string; code: string; waarden: Record<string, number | string> }[] {
   const ob = opbouwVan(o);
   const plaats = Object.entries(ob.knopen)
     .filter(([naam, k]) => naam !== ob.onder && (k.ouder ?? DOOS) === DOOS && "op" in k.plaats && k.koppeling.soort === "zwenk" && !koppelingKan(k.plaats.op, "zwenk"))
-    .map(([romp]) => ({ code: "opbouwPlaats", romp, waarden: {} }));
-  return [...boomFouten(ob, DOOS), ...rompMaten(o).fouten, ...plaats].map((f) => ({ sleutel: `${f.code}|${f.romp}`, code: f.code, waarden: f.waarden }));
+    .map(([romp]): Fout => ({ code: "opbouwPlaats", romp, waarden: {} }));
+  // ZO4: een vastgezette maat onder haar kleinste waarde (de middenbak onder 30) is te klein, niet te groot
+  const zones = rompMaten(o).fouten.map((f): Fout => (f.code === "opbouwMaat" && typeof f.waarden.min === "number" && Number(f.waarden.waarde) < f.waarden.min ? { ...f, code: "opbouwMaatKlein" } : f));
+  // een andere waarde van dezelfde maat is een nieuwe fout: de sleutel noemt de maat en de waarde
+  const alle: Fout[] = [...boomFouten(ob, DOOS), ...zones, ...plaats, ...maatFouten(o)];
+  return alle.map((f) => ({ sleutel: `${f.code}|${f.romp}|${f.waarden.maat ?? ""}|${f.waarden.waarde ?? ""}`, code: f.code, waarden: f.waarden }));
+}
+
+/** MO3: het aantal doorlopende schotten van een ruimte: tussen elke twee rijen één (de keuze handvat staat op zo'n schot). */
+export const doorlopendeSchotten = (o: Pick<Ontwerp, "modulair">, romp: string): number => {
+  const v = rompRuimte(o, romp).vakindeling;
+  return v.methode === "doorlopend" ? Math.max(0, v.rijen.length - 1) : 0;
+};
+
+/**
+ * MO3: het ontwerp met de keuze handvat op een doorlopend schot van een romp op de rand, of (null) zonder. Geweigerd:
+ * een doos met de standaardopbouw (de kern bouwt het handvatschot alleen in een eigen opbouw: `handvatOpbouw`), een romp
+ * die niet op de rand staat (`opbouwPlaats`), een schot dat er niet is (`handvatSchot`) en een uitsteek buiten 25 tot en
+ * met 80 (`handvatUitsteek`). Een bak die te smal is of iets op haar rand heeft: de controles (`handvatSmal`, `handvatRand`).
+ */
+function metHandvatKeuze(o: Ontwerp, romp: string, keuze: Handvat | null, weiger: Weiger): Ontwerp | Weigering {
+  const ruimte = rompRuimte(o, romp);
+  const { handvat: _h, ...kaal } = ruimte;
+  void _h;
+  if (keuze === null) return ruimte.handvat ? metRompRuimte(o, romp, kaal) : o;
+  if (!heeftOpbouw(o)) return weiger("handvatOpbouw");
+  const ob = opbouwVan(o);
+  const k = ob.knopen[romp];
+  if (!k || romp === ob.onder || romp === DOOS || !("op" in k.plaats)) return weiger("opbouwPlaats");
+  const n = doorlopendeSchotten(o, romp);
+  if (!(Number.isInteger(keuze.schot) && keuze.schot >= 0 && keuze.schot < n)) return weiger("handvatSchot");
+  const u = keuze.uitsteek;
+  if (u !== undefined && !(Number.isFinite(u) && u >= HANDVAT.uitsteekMin && u <= HANDVAT.uitsteekMax)) return weiger("handvatUitsteek", { uitsteek: String(u), min: HANDVAT.uitsteekMin, max: HANDVAT.uitsteekMax });
+  return metRompRuimte(o, romp, { ...kaal, handvat: { schot: keuze.schot, ...(u !== undefined ? { uitsteek: u } : {}) } });
 }
 
 /** Het veld `modulair.zwenk` met andere velden; undefined haalt een veld weg; een leeg veld verdwijnt (ontbreekt = de standaard). */
@@ -91,6 +167,8 @@ export function pasOpbouw(o: Ontwerp, w: OpbouwWijziging, weiger: Weiger): Ontwe
     const nieuw = bedieningFouten(uit).find((f) => !oud.has(f.sleutel));
     if (nieuw) return weiger(nieuw.code, nieuw.waarden);
   }
+  // MO3: de keuze handvat staat in de ruimte van de romp (`modulair.rompen[naam].ruimte.handvat`)
+  if (w.handvat !== undefined) return metHandvatKeuze(uit, w.handvat.romp, w.handvat.keuze, weiger);
   return uit;
 }
 

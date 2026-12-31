@@ -88,7 +88,8 @@ export function rompNaamVan(o: Pick<Ontwerp, "modulair">, romp: string): RompNaa
   if (!k || k.koppeling.soort === "zwenk") {
     const diepte = k ? zwenkDiepte(ob, romp) : 1;
     // 27.31: de twee bakken van de standaard; een bak die er niet is (uit een bestand): zoals nu
-    if (diepte <= 1) return { sleutel: romp === ROMP_LINKS || kant === "links" ? "box.romp.zwenkLinks" : romp === ROMP_RECHTS || kant === "rechts" || !k ? "box.romp.zwenkRechts" : "box.romp.zwenkBak" };
+    // (BD3: een bak die naar de andere kant verplaatst is, heet naar haar kant; haar naam in het bestand blijft, GG2)
+    if (diepte <= 1) return { sleutel: kant === "links" || (kant === undefined && romp === ROMP_LINKS) ? "box.romp.zwenkLinks" : romp === ROMP_RECHTS || kant === "rechts" || !k ? "box.romp.zwenkRechts" : "box.romp.zwenkBak" };
     return { sleutel: kant === "links" ? "box.romp.zwenkLinksLaag" : kant === "rechts" ? "box.romp.zwenkRechtsLaag" : "box.romp.zwenkLaag", nummer: diepte };
   }
   const midden = "op" in k.plaats && k.plaats.op === "midden";
