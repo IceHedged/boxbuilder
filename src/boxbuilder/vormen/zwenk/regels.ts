@@ -21,6 +21,7 @@ import type { RompDeel } from "../../kern/modulair/module/gedeeld";
 import { ladeFase, onderDek, plaatsRomp, rompBakkenVan, voegBand, type GeplaatsteRomp, type LadetorenRomp } from "../../kern/modulair/romp-plaats";
 import { alleRompen, rompenZonderPlaats, rompSoorten, ZWENK_LINKS, ZWENK_RECHTS, type RompSoort } from "../../kern/modulair/rompen";
 import { armCode, ARM_VLAK, armstelMaten, r6, SPLITPEN_CODE, ZWENK_LETTER, ZWENK_LETTER_RECHTS, ZWENKBAK, zwenkKleinsteLengte, zwenkMaten, type ZwenkMaten } from "./armstel";
+import { losseRompBakken } from "./beeld";
 import { zwenkFouten, zwenkLosseBakken } from "./fouten";
 import { bouwKetting, type ZwenkArm } from "./koppeling/ketting";
 import { montages, rompDeelId } from "./bouwplan";
@@ -248,7 +249,8 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
   for (const g of geplaatst) meld(g.r.meldingen, g.info.romp);
 
   // MU9 (stap D, V577): de losse bakken van de doos en van de zwenkbakken, voor "Uit elkaar"
-  const rompBakken = [...rompBakkenVan(doosR, schuif([0, 0, 0]), "", ""), ...geplaatst.flatMap((g) => g.bakken)];
+  // 27.35, KL2 (0.9.12): ook elke losse romp op de rand: zij komt onder "Uit elkaar" los van haar ouder
+  const rompBakken = [...rompBakkenVan(doosR, schuif([0, 0, 0]), "", ""), ...geplaatst.flatMap((g) => g.bakken), ...losseRompBakken(plan, geplaatst.flatMap((g) => g.blokken))];
 
   // ---- ZN2: de armen in de stuklijst: 3 platen per arm; ZN3: de splitpennen onder Hulpmiddelen
   // 27.35, AK7 (0.9.12): armstellen met een andere lengte, breedte of een ander aantal lagen: een eigen regel (ZA, ZA2, …)
