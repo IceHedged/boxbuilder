@@ -4464,6 +4464,8 @@
   "box.romp.zwenkBoven": "Upper cantilever tray",
   "box.romp.middenbak": "Centre tray",
   "box.romp.vasteBak": "Fixed tray {n}",
+  "opbouw.voorbeeld.doos2": "Box with wide centre tray (box 2)",
+  "opbouw.voorbeeld.uitneembaar": "Box with removable tray",
   "box.romp.losseBak": "Loose tray",
   "box.romp.losLinks": "Left loose tray",
   "box.romp.losRechts": "Right loose tray",
