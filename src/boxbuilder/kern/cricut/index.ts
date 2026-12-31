@@ -5,11 +5,11 @@ import type { TemplateResultaat } from "../templates/type";
 import { bewerk } from "./bewerken";
 import { controleer, type Controle } from "./controle";
 import { profielVan } from "./groeperen";
-import { codePaden } from "./letters";
+import { codePaden, kruisPaden } from "./letters";
 import { deelInOpMatten } from "./plaatsen";
 import { schrijf } from "./schrijven";
 import { snijlijnen } from "./snijlijnen";
-import { materiaalKeuze, type CricutKeuzes, type Materiaalgroep, type MateriaalKeuze, type MatIndeling, type PastNiet, type Profiel } from "./soorten";
+import { materiaalKeuze, type CricutKeuzes, type Materiaalgroep, type MateriaalKeuze, type MatIndeling, type Pad, type PastNiet, type Profiel } from "./soorten";
 import { verzamel } from "./verzamelen";
 
 export * from "./soorten";
@@ -27,6 +27,8 @@ export interface CricutMat {
   codes: string[][];
   /** CR7a: de codes die niet met de pen op het deel staan (alleen grijsbord met "code met de pen"). */
   zonderCode: string[];
+  /** 27.35, BO10: de kruisjes van de boorgaten op deze mat (in het blok) en de doorsneden van de gaten; ontbreekt: geen kruisjes. */
+  boorgaten?: { d: number[]; paden: Pad[] };
   /** CI8: op deze mat ligt een deel dat zonder overmaat gesneden is. */
   zonderOvermaat: boolean;
   /** CI9, CI13: op deze mat ligt een deel met sneden. */
@@ -76,9 +78,12 @@ export function maakCricut(ontwerp: Ontwerp, resultaat: TemplateResultaat, keuze
     const handwerk = new Set(groep.handwerk ?? []);
     const los: CricutMat[] = indeling.matten.map((m) => {
       // CR7a: de codes alleen bij grijsbord met "code met de pen"
-      const codes = profiel.gereedschap.pen ? codePaden(m) : { paden: [], zonderCode: [] };
-      const svg = schrijf([...snijlijnen(m), ...codes.paden], m.blok, "");
+      // 27.35, BO10, BO12: een kruisje op elk boorgat, een eigen keuze (ontbreekt zij: aan); zonder boorgaten is alles zoals altijd
+      const kruisen = keuzes.boorgaten === false ? [] : kruisPaden(m, groep.boorgaten);
+      const codes = profiel.gereedschap.pen ? codePaden(m, kruisen) : { paden: [], zonderCode: [] };
+      const svg = schrijf([...snijlijnen(m), ...codes.paden, ...kruisen], m.blok, "");
       const delen = m.plaatsen.map((p) => p.deel);
+      const doorsneden = [...new Set(delen.flatMap((d) => (groep.boorgaten?.[d.id] ?? []).map((g) => g.d)))].sort((a, b) => a - b);
       return {
         nummer: 0,
         indeling: m,
@@ -86,6 +91,7 @@ export function maakCricut(ontwerp: Ontwerp, resultaat: TemplateResultaat, keuze
         keer: 1,
         codes: [delen.map((d) => d.code)],
         zonderCode: codes.zonderCode,
+        ...(kruisen.length ? { boorgaten: { d: doorsneden, paden: kruisen } } : {}),
         zonderOvermaat: delen.some((d) => d.zonderOvermaat),
         metSneden: delen.some((d) => d.sneden.length > 0),
         losStuk: delen.filter((d) => d.losStuk).map((d) => d.code),
