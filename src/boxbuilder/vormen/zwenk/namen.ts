@@ -7,6 +7,7 @@ import type { Ontwerp } from "../../kern/ontwerp";
 import type { TemplateResultaat } from "../../kern/templates/type";
 import { isLadekast } from "./eronder";
 import { lagenVan, opbouwVan, ROMP_LINKS, ROMP_RECHTS, type Knoop, type Opbouw } from "./opbouw";
+import { naamMetNummer } from "./splitpennen";
 import { DOOS } from "./zones";
 
 /**
@@ -137,6 +138,12 @@ export function soortNaamVan(o: Pick<Ontwerp, "modulair">, romp: string): RompNa
   if (trapNummer(ob, romp) !== undefined) return { sleutel: "box.romp.trapBakje" };
   const diepte = zwenkDiepte(ob, romp);
   return diepte > 1 ? { sleutel: "box.romp.zwenkLaag", nummer: diepte } : { sleutel: "box.romp.zwenkBak" };
+}
+
+/** HB9 (de aansluiting `groepNaam`): zwenkbakken van dezelfde hogere laag: "Zwenkbak, laag 2"; elke andere groep: de naam van altijd. */
+export function groepNaam(o: Pick<Ontwerp, "modulair">, rompen: readonly string[]): string | undefined {
+  const namen = new Set(rompen.filter((n) => n !== DOOS).map((n) => soortNaamVan(o, n)).map((n) => (n.sleutel === "box.romp.zwenkLaag" ? naamMetNummer({ sleutel: n.sleutel, waarden: { n: String(n.nummer) } }) : "")));
+  return namen.size === 1 && !rompen.includes(DOOS) ? [...namen][0] || undefined : undefined;
 }
 
 /**

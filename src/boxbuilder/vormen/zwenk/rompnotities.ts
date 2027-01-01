@@ -36,6 +36,8 @@ export function rompNotities(r: Doos, deel: RompDeel, s: Pick<HStap, "soort" | "
   if (naMontage) {
     // 27.35, HB7: de strips van een trap in plaats van armen; een bakje hangt aan de strips en rust, met de trap dicht, op de rand eronder
     const plan = r.modulair?.zwenk;
+    // OB8, SI2: de romp onder de doos hangt nergens aan: haar "montage" is het plakken van de voetjes
+    if (plan?.onder?.romp === deel.romp) return [];
     const draagt = (plan?.bakken ?? []).filter((b) => (b.maten?.ouder ?? "bak") === (deel.voor === "" ? "bak" : deel.romp));
     const strips = draagt.length > 0 && draagt.every((b) => b.trap);
     if (plan?.bakken.some((b) => b.trap && b.romp === deel.romp)) return [{ sleutel: "zwenk.notitie.bakje" }];
