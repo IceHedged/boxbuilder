@@ -42,6 +42,8 @@ export interface Vorm {
   letters?: readonly (readonly [RegExp, Sleutel])[];
   /** H4, ZN4 (V567): de bakken die ook dicht gebruikt worden: het voorvoegsel van hun blokken en hun lades aan de naad. */
   zwenkendeBakken?(r: MetPlan): readonly { voor: string; naadLades?: string[] }[];
+  /** H4, 27.35 BN3, VG1 (0.9.12): de scharnieren die altijd eerst open gaan (een kap over de bakken, met wat erop draait): bij de toets met de bakken dicht staan zij open; ontbreekt: geen. */
+  eerstOpen?(r: MetPlan): readonly string[];
   /** H1, RP1: de namen van de rompen, de eerste eerst (`segment`); ontbreekt: één romp. */
   rompNamen?(o: Ontwerp, segment: string): string[];
   /** H1, ZN1: de eigen Li, Wi en Hi van een romp met andere maten dan de invoer van de doos (een zwenkbak). */
