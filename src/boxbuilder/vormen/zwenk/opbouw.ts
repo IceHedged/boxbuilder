@@ -182,6 +182,18 @@ export function vrijeNaam(bezet: Iterable<string>, letter: "r" | "a"): string {
   for (let i = 1; ; i++) if (!al.has(`${letter}${i}`)) return `${letter}${i}`;
 }
 
+/** AT1: het armstel van de soort trap waar deze romp aan hangt; geen bakje van een trap: undefined. */
+export function trapVan(ob: Opbouw, romp: string): string | undefined {
+  const k = ob.knopen[romp]?.koppeling;
+  return k?.soort === "zwenk" && ob.armstellen?.[k.armstel]?.soort === "trap" ? k.armstel : undefined;
+}
+
+/** AT1: alle bakjes van de trap van deze romp, van onder naar boven; een andere romp: alleen zijzelf. */
+export function trapLeden(ob: Opbouw, romp: string): string[] {
+  const armstel = trapVan(ob, romp);
+  return armstel === undefined ? [romp] : Object.keys(ob.knopen).filter((n) => trapVan(ob, n) === armstel);
+}
+
 /** OB6: een romp met alles wat aan haar hangt: zijzelf, haar kinderen en hun kinderen. */
 export function takVan(ob: Opbouw, romp: string, doos: string): string[] {
   const uit = [romp];

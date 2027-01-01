@@ -11,7 +11,7 @@ import { boorgaten } from "./boorgaten";
 import { schikStappen, splitpenVan, stapNodig } from "./boorstap";
 import { grondplaat } from "./eronder";
 import { LETTER_NAMEN, rompNaamVan } from "./namen";
-import { opbouwVan } from "./opbouw";
+import { opbouwVan, trapLeden } from "./opbouw";
 import { bakkenBij, gatenBij, isArmDeel, isNokDeel, maatLijst } from "./splitpennen";
 import { rompNotities } from "./rompnotities";
 import { bakNamen, rompMaat } from "./zones";
@@ -48,6 +48,8 @@ export const ZWENKDOOS: Vorm = {
   naadWanden,
   soortSleutel,
   ietsOpRand,
+  // 27.35, AT1 (0.9.12): de bakjes van een trap zijn gelijk: wat in het ene komt, komt in elk bakje
+  gelijkeInhoud: (o, romp) => trapLeden(opbouwVan(o), romp),
   etiketBedekt: (o, romp) => etiketBedekt(o, romp ?? BASIS.zwenk.segment),
   rompPlaatsen: (r) => [...(r.modulair?.zwenk?.bakken ?? []), ...(r.modulair?.zwenk?.anderen ?? []), ...(r.modulair?.zwenk?.onder ? [r.modulair.zwenk.onder] : [])],
   // 27.31, SI2; 27.35, OB8 (0.9.12): de voetjes staan onder de eerste romp
