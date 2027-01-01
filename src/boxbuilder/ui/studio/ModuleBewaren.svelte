@@ -13,7 +13,10 @@
   import { alleenLezen, eigen, laadModules, moduleMeldingTekst, wijzigModules } from "../eigenmodules.svelte";
 
   // `reeks`: het nummer van het ontwerp (elk nieuw of geopend ontwerp telt): dezelfde cel in een ander ontwerp is een andere cel
-  let { ontwerp, pad, romp = null, reeks = 0 }: { ontwerp: Ontwerp; pad: string | null; romp?: string | null; reeks?: number } = $props();
+  let { ontwerp, pad, romp: werkromp = null, reeks = 0 }: { ontwerp: Ontwerp; pad: string | null; romp?: string | null; reeks?: number } = $props();
+
+  // 27.35, MO6, BD2 (0.9.12): de romp die in het venster gekozen is, gaat vóór de romp waarin gewerkt wordt
+  const romp = $derived(eigen.romp ?? werkromp);
 
   let open = $state(false);
   let naam = $state("");

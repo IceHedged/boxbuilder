@@ -16,7 +16,7 @@ import { ARMSTEL, DOOS, rompMaten } from "./zones";
 
 /** ZO1: de zones op de rand, in de volgorde van het scherm. */
 export const ZONES: readonly Zone[] = ["links", "midden", "rechts", "heleRand"];
-/** KL1–KL3: de koppelingen van een romp op de rand. Een trap (AT1) is een snelle keuze; scharnier (KL4) volgt met de kap. */
+/** KL1–KL3: de koppelingen van een romp op de rand. Een trap (AT1) en een kap (SA1: altijd twee helften, KL4) zijn alleen als geheel te kiezen, met een snelle keuze. */
 export type KoppelSoort = "vast" | "los" | "zwenk";
 export const KOPPELINGEN: readonly KoppelSoort[] = ["vast", "los", "zwenk"];
 /** GG3: een titel is ten hoogste zo lang (het schema van het bestand). */
@@ -41,22 +41,32 @@ export interface OpbouwWijziging {
   rijen?: number;
   /** AT1, BD4: het aantal bakjes van de trap van deze romp; een bakje erbij krijgt dezelfde inhoud. */
   trap?: { romp: string; aantal: number };
+  /** KA4: een instelling van het kantelen; null: weer de standaard. */
+  kantel?: { veld: KantelVeld; waarde: number | null };
 }
 
-const VELDEN = ["opbouw", "gaten", "been", "voorbeeld", "handvat", "onder", "rijen", "trap"] as const;
+/** KA4: de instellingen van het kantelen: de marge (mm), het gewicht van het karton (g per m² bij 2 mm) en de lading (kg per liter), met hun kader (voorlopig). */
+export type KantelVeld = "marge" | "karton" | "lading";
+export const KANTEL_KADER: Readonly<Record<KantelVeld, { min: number; max: number }>> = { marge: { min: 0, max: 50 }, karton: { min: 300, max: 3000 }, lading: { min: 0, max: 10 } };
+
+const VELDEN = ["opbouw", "gaten", "been", "voorbeeld", "handvat", "onder", "rijen", "trap", "kantel"] as const;
 /** Is dit een wijziging van de opbouw (en niet alleen van hb of de splitpen)? */
 export const isOpbouwWijziging = (w: object): boolean => VELDEN.some((v) => v in w);
 
 type Weiger = (code: string, waarden?: Weigering["waarden"]) => Weigering;
 
+/** ZO6, AT1: neemt deze ouder iets aan op deze zone? Op een zwenkbak alleen op de hele rand; op een bakje van een trap niets. */
+const zoneKan = (zone: Zone, ouder?: OuderInfo): boolean => !ouder?.bakje && (!ouder?.zwenkt || zone === "heleRand");
+
 /**
  * KL3, AK1, ZO6: kan deze koppeling op deze zone van de ouder (`ouder` ontbreekt: de doos)? Een armstel ketting hangt aan
  * een kopwand (links of rechts), of op de hele rand van een bak die zelf links of rechts staat. Op een zwenkbak kan alleen
  * de hele rand; op een bakje van een trap niets. Een trap (AT1) staat op de hele rand: zij is een eigen keuze (BD6).
- * FA27: onder een kap hangt geen ketting direct aan haar ouder: de armen gaan door de kopwand.
+ * FA27, FA32: onder een kap kan hier niets: de armen van een ketting gaan door de kopwand, en een vaste of een losse bak springt in en
+ * raakt de rand niet. Een trap mag wel (`zoneKeuzes`).
  */
 export function koppelingKan(zone: Zone, koppeling: KoppelSoort, ouder?: OuderInfo): boolean {
-  if (ouder?.bakje || (ouder?.zwenkt && zone !== "heleRand") || (ouder?.kap && koppeling === "zwenk")) return false;
+  if (!zoneKan(zone, ouder) || ouder?.kap) return false;
   return koppeling !== "zwenk" || zone === "links" || zone === "rechts" || (zone === "heleRand" && !!ouder?.kant);
 }
 
@@ -112,7 +122,7 @@ function bedieningFouten(o: Ontwerp): { sleutel: string; code: string; waarden: 
   // ZO6, AT1: op een zwenkbak alleen de hele rand, op een bakje van een trap niets; een koppeling zwenk op een plaats zonder
   // kant en een trap op een verkeerde plaats geeft het afleiden al (`opbouwPlaats`, `opbouwTrap`: zones.ts)
   const plaats = Object.entries(ob.knopen)
-    .filter(([naam, k]) => naam !== ob.onder && naam !== DOOS && "op" in k.plaats && !koppelingKan(k.plaats.op, "vast", ouderInfo(ob, k.ouder ?? DOOS)))
+    .filter(([naam, k]) => naam !== ob.onder && naam !== DOOS && "op" in k.plaats && !zoneKan(k.plaats.op, ouderInfo(ob, k.ouder ?? DOOS)))
     .map(([romp]): Fout => ({ code: "opbouwPlaats", romp, waarden: {} }));
   // ZO4: een vastgezette maat onder haar kleinste waarde (de middenbak onder 30) is te klein, niet te groot
   const zones = rompMaten(o).fouten.map((f): Fout => (f.code === "opbouwMaat" && typeof f.waarden.min === "number" && Number(f.waarden.waarde) < f.waarden.min ? { ...f, code: "opbouwMaatKlein" } : f));
@@ -161,6 +171,15 @@ function metVelden(o: Ontwerp, velden: { gaten?: "boren" | undefined; been?: num
   return { ...o, modulair: Object.keys(nu).length ? { ...rest, zwenk: nu } : rest };
 }
 
+/** KA4: het ontwerp met een andere instelling van het kantelen; wat de standaard is, staat niet in het bestand. */
+function metKantel(o: Ontwerp, veld: KantelVeld, waarde: number | null, weiger: Weiger): Ontwerp | Weigering {
+  const { min, max } = KANTEL_KADER[veld];
+  if (waarde !== null && !(Number.isFinite(waarde) && waarde >= min && waarde <= max)) return weiger("opbouwKantelMaat", { waarde: String(waarde), min, max });
+  const { kantel, ...rest } = o.instellingen;
+  const nu = Object.fromEntries(Object.entries({ ...kantel, [veld]: waarde ?? undefined }).filter(([, v]) => v !== undefined));
+  return { ...o, instellingen: { ...rest, ...(Object.keys(nu).length ? { kantel: nu } : {}) } };
+}
+
 /** OB6, GG2: het ontwerp zonder de inhoud van elke romp die uit de boom verdween of er nieuw in kwam: een nieuwe romp begint leeg. */
 function zonderInhoud(o: Ontwerp, voor: Opbouw, na: Opbouw): Ontwerp {
   const rompen = o.modulair?.rompen;
@@ -189,6 +208,7 @@ export function pasOpbouw(o: Ontwerp, w: OpbouwWijziging, weiger: Weiger): Ontwe
   if (w.voorbeeld !== undefined) {
     return w.voorbeeld.modulair?.basis === o.modulair?.basis ? w.voorbeeld : weiger("opbouwVoorbeeld");
   }
+  if (w.kantel !== undefined) return metKantel(o, w.kantel.veld, w.kantel.waarde, weiger);
   let uit = o;
   // BO4: de werkwijze; de standaarden van BO2 volgen uit het veld (`werkwijze`), een vastgezette waarde blijft staan
   if (w.gaten !== undefined) uit = metVelden(uit, { gaten: w.gaten ?? undefined });
@@ -240,7 +260,7 @@ export function zoneKeuzes(o: Pick<Ontwerp, "modulair">, ouder: string = DOOS): 
   const info = ouderInfo(ob, ouder);
   const bezet = new Set(kinderenVan(ob, ouder, DOOS).flatMap((n) => ("op" in ob.knopen[n]!.plaats ? [ob.knopen[n]!.plaats.op] : [])));
   const iets = bezet.size > 0;
-  return ZONES.map((zone) => (!koppelingKan(zone, "vast", info) ? { zone, vrij: false, niet: true } : { zone, vrij: zone === "heleRand" ? !iets : !bezet.has(zone) && !bezet.has("heleRand") }));
+  return ZONES.map((zone) => (!zoneKan(zone, info) ? { zone, vrij: false, niet: true } : { zone, vrij: zone === "heleRand" ? !iets : !bezet.has(zone) && !bezet.has("heleRand") }));
 }
 
 /**

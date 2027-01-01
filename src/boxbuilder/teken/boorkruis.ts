@@ -19,7 +19,7 @@ const n3 = (n: number) => String(Math.round(n * 1000) / 1000 + 0);
 const r1 = (n: number) => Math.round(n * 10) / 10 + 0;
 
 /**
- * BO11 (0.9.12, nakijkronde E, bevinding 1): kettingmaten. Waar begint de maat van het gat op plaats `eigen` (langs een
+ * BO11, FA17 (0.9.12): kettingmaten. Waar begint de maat van het gat op plaats `eigen` (langs een
  * zijde van het deel, lengte `zijde`)? Bij de rand van het deel (`begin`: de kant van 0, of de andere), of bij het
  * dichtstbijzijnde kruisje dat daartussen op dezelfde lijn ligt. Zo loopt geen maatlijn door een ander kruisje en staat
  * elk getal tussen zijn eigen twee punten. `buren`: de plaatsen van alle kruisjes op die lijn (ook `eigen`). Een rij van

@@ -18,6 +18,8 @@ export const eigen = $state({
   plaats: null as string | null,
   /** EG2: de weigering van de cel onder de muis, vóór de klik (leeg = het past, of er ligt geen cel onder de muis). */
   zweef: "",
+  /** 27.35, MO6 (0.9.12): de romp die in het venster Opbouw gekozen is en geen ruimte heeft om in te werken (null = geen): "Bewaar als module" gaat over haar. */
+  romp: null as string | null,
 });
 
 /** EG2: de module die met een klik op een cel geplaatst wordt. 27.35, MO6 (0.9.12): een romp niet: die krijgt haar plaats in het venster Opbouw. */

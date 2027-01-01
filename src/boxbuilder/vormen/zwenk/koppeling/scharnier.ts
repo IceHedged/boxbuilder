@@ -9,7 +9,7 @@ import type { Blok3D, Scharnier } from "../../../kern/ruimte";
 import { STROOK_PER_KANT } from "../../../kern/scharnieren";
 
 /**
- * SA3 (voorlopig): een open schaal gaat ten minste 90° open, en ten hoogste 165°: staat de rand hoger dan de schaal hoog is, dan raakt zij de
+ * SA3, FA34 (voorlopig): een open schaal gaat ten minste 90° open, en ten hoogste 165°: staat de rand hoger dan de schaal hoog is, dan raakt zij de
  * tafel niet, en voorbij 165° komt haar wand tegen de koppen van de splitpennen op de wand van de doos.
  */
 export const SCHARNIER_HOEK = { min: 90, max: 165 } as const;

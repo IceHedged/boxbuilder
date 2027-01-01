@@ -10,7 +10,7 @@ import { ZWENK } from "../../../kern/modulair/boom";
 import { blokTussen, draaiMat, EENHEID, transformeer, type Blok3D, type Scharnier, type Vec3 } from "../../../kern/ruimte";
 import { ARMEN, armstelMaten, type ArmNaam, type ArmstelInvoer, type ArmstelMaten } from "../armstel";
 
-/** AT2–AT5 (voorlopig, AT8: de proef beslist): α dicht; het draaipunt 15 boven de onderkant van een bakje (een laag bakje: lager, tot 12); het aantal bakjes; de stopnok; het kader van de open hoek. */
+/** AT2–AT5, AT8 (FA20: de waarden zijn de standaard; er is geen proef in karton gedaan): α dicht; het draaipunt 15 boven de onderkant van een bakje (een laag bakje: lager, tot 12); het aantal bakjes; de stopnok; het kader van de open hoek. */
 export const TRAP = { alfa: 30, boven: 15, min: 2, max: 4, nok: { lagen: 3, maat: 15, min: 5, spel: 1.5, vlak: 100 }, hoek: { min: 90, max: 120 } } as const;
 
 const rad = (graden: number) => (graden * Math.PI) / 180;
@@ -73,8 +73,8 @@ export function trapMaten(inv: TrapInvoer): TrapMaten {
   // AT2: dicht is de beklede hoogte van een bakje d × sin(α): de bakjes staan op elkaar
   const d = r6(h / Math.sin(alfa));
   const sprong = d * Math.cos(alfa);
-  // AT3 (voorlopig): AT2 gaat voor: ook van de ouder naar het eerste bakje is de afstand d, dus h − 15 onder de rand
-  // (voorlopig: in een bakje lager dan 27 is er geen 15 onder en 12 boven het draaipunt (ZN2): dan zakt het, tot 12 boven de onderkant)
+  // AT3, FA4: AT2 gaat voor: ook van de ouder naar het eerste bakje is de afstand d, dus h − 15 onder de rand
+  // (FA28, voorlopig: in een bakje lager dan 27 is er geen 15 onder en 12 boven het draaipunt (ZN2): dan zakt het, tot 12 boven de onderkant)
   const diep = r6(h - Math.max(ZWENK.rand, Math.min(TRAP.boven, h - ZWENK.rand)));
   // AT5 (zoals de ketting): e × sin(α) ≥ de breedte + 1, naar boven op 0,5
   const e = rondKarton(r6((breedte + ZWENK.armSpel) / Math.sin(alfa)), "om");
@@ -82,17 +82,17 @@ export function trapMaten(inv: TrapInvoer): TrapMaten {
   const half = breedte / 2 + p;
   const afstand = ((diep - half * Math.cos(beta)) / Math.sin(beta)) * -Math.cos(beta) + half * Math.sin(beta);
   // AT4: bij het draaien gaat de hoek van de strip over een boog (√2 × de halve breedte + het papier). Komt die voorbij de
-  // zijkant van de nok, dan begint de nok erboven: een lagere nok (voorlopig; het proefstuk: 10,5 in plaats van 15)
+  // zijkant van de nok, dan begint de nok erboven: een lagere nok (FA14; het proefstuk: 10,5 in plaats van 15)
   const straal = Math.SQRT2 * (breedte / 2) + p;
   // De strip draait alleen van α naar β: haar hoek begint dicht al laag. Bij een brede strip komt zij aan de nok niet hoger dan haar zijkant
   // dicht (op α), dus telt de laagste van de twee
   const boog = Math.min(straal > afstand ? Math.sqrt(straal * straal - afstand * afstand) : -Infinity, half / Math.cos(alfa) - afstand * Math.tan(alfa));
-  // AT4 (voorlopig): dicht en bij het draaien blijft ten minste 1,5 vrij tussen de strip en de nok: een nok of een gat dat iets scheef zit, houdt
+  // AT4, FA14: dicht en bij het draaien blijft ten minste 1,5 vrij tussen de strip en de nok: een nok of een gat dat iets scheef zit, houdt
   // de bakjes dan niet omhoog. De bovenhoek van de nok blijft op zijn plaats: de open hoek verandert niet
   const hoogte = Math.min(TRAP.nok.maat, rondKarton(r6(diep - boog - 2 * p - TRAP.nok.spel), "in"));
   // FA24: zonder stopnok is er geen plaat, en zit het eerste draaipunt op 12 van de kopwand (zoals een arm, ZN2)
   const metNok = inv.nok !== false;
-  // AT4 (voorlopig): een lage nok is breder: zij houdt ten minste 100 mm² om te lijmen en om op te staan
+  // AT4, FA28 (voorlopig): een lage nok is breder: zij houdt ten minste 100 mm² om te lijmen en om op te staan
   const breed = hoogte >= TRAP.nok.min ? Math.max(TRAP.nok.maat, rondKarton(r6(TRAP.nok.vlak / hoogte), "om")) : TRAP.nok.maat;
   const nok = metNok ? { afstand, breedte: breed, hoogte, lagen: TRAP.nok.lagen } : { afstand: 0, breedte: 0, hoogte: 0, lagen: 0 };
   // AT4, ZN2: het eerste draaipunt zo ver van de kopwand dat de beklede nok op de wand past, en ten minste 12

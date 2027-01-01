@@ -1,4 +1,4 @@
-// H27, 27.35 MO6; 27.31 EG1, EG2 (0.9.12, fase G): "Bewaar als module" voor een romp van de opbouw. Bewaren: de romp met haar
+// H27, 27.35 MO6, FA31; 27.31 EG1, EG2 (0.9.12, fase G): "Bewaar als module" voor een romp van de opbouw. Bewaren: de romp met haar
 // inhoud, haar koppeling, haar armstel, haar maten (vastgezet blijft vastgezet, afgeleid blijft afgeleid) en alles wat aan haar hangt;
 // een trap als geheel. Plaatsen: op een vrije plaats van een romp van een andere opbouw, met nieuwe namen; past zij niet, dan een
 // weigering. Zuivere functies, geen DOM. Alle maten in mm.

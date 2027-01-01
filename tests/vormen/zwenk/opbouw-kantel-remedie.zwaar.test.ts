@@ -1,3 +1,4 @@
+// 27.35, besluiten: FA18.
 // 27.35 KA1, KA3, ET5 (0.9.12, fase E): de melding over kantelen noemt alleen een remedie die helpt. De app schat haar
 // (kantel-remedie.ts); hier wordt elk ontwerp met de remedie echt gebouwd: dan is de melding weg, en net ervoor nog niet.
 import { describe, expect, it } from "vitest";

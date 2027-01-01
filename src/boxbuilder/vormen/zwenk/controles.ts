@@ -13,7 +13,7 @@ import { kantelRemedie } from "./kantel-remedie";
 import { armplaatsen, randNaarMidden, type Armplaats, type PlaatsInvoer } from "./koppeling/armplaats";
 import { boomFouten, heeftOpbouw, metOpbouw, opbouwVan, werkwijze, type Armstel } from "./opbouw";
 import { trapFouten, trapSplitpenKort, trapStellen, type Trapcode } from "./trap-regels";
-import { armstelKeuze, DOOS, MIDDENBAK, onthoud, rompMaten, type Geheugen, type RompMaat } from "./zones";
+import { armstelKeuze, DOOS, MIDDENBAK, onthoud, rompMaten, zoekdoos, type Geheugen, type RompMaat } from "./zones";
 
 const r6 = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
 const r1 = (x: number) => Math.round(x * 10) / 10 + 0;
@@ -54,7 +54,7 @@ export const zwenkStellen = (o: Ontwerp): Zwenkstel[] => geplaatsteStellen(o).st
 
 /** AK3, AK4: de armstellen op hun plaats in de wand (koppeling/armplaats.ts); `fout`: de romp waarvan het armstel nergens past. */
 function geplaatsteStellen(o: Ontwerp): { stellen: Zwenkstel[]; fout?: string } {
-  return onthoud(STELLEN, o, () => plaatsStellen(o));
+  return onthoud(STELLEN, o, plaatsStellen);
 }
 const STELLEN: Geheugen<{ stellen: Zwenkstel[]; fout?: string }> = new WeakMap();
 function plaatsStellen(o: Ontwerp): { stellen: Zwenkstel[]; fout?: string } {
@@ -166,6 +166,14 @@ export function pas(o: Ontwerp): Controlefout<Pascode>[] {
  * buiten het kader van AK7): undefined.
  */
 export function kleinsteBak(o: Ontwerp, s: Zwenkstel): number | undefined {
+  // (de uitkomst volgt uit de dikte, het armstel en waar de bak begint; de lengte telt alleen mee als zij vastgezet is)
+  const { bakken } = zoekdoos(o);
+  const sleutel = [s.keuze.lagen, s.keuze.breedte, s.keuze.splitpen, s.maat.terug ?? 0, s.maat.knoop?.maten?.Li !== undefined ? s.maat.Li : ""].join("|");
+  if (!bakken.has(sleutel)) bakken.set(sleutel, zoekKleinsteBak(o, s));
+  return bakken.get(sleutel);
+}
+
+function zoekKleinsteBak(o: Ontwerp, s: Zwenkstel): number | undefined {
   const t = o.instellingen.t ?? standaardInstellingen.t;
   const grootst = 600;
   let fout = 0;
@@ -185,7 +193,7 @@ export const kleinsteDoos = (o: Ontwerp, stellen: readonly Zwenkstel[] = zwenkSt
 
 /** AK1, AK3, ET5: `kleinsteDoos`, met `vast`: bij die lengte passen de armen wel op de bakken, maar de draaipunten van twee armstellen nergens in één wand, ook niet met een langere doos: een lengte noemen helpt dan niet. */
 export function doosVoor(o: Ontwerp, stellen: readonly Zwenkstel[]): { Li: number; vast?: Controlefout<"armstelPlaatsVast"> } | undefined {
-  const met = (Li: number): Ontwerp => ({ ...o, parameters: { ...o.parameters, Li: { waarde: Li, bron: "gebruiker", status: "vastgezet" } } });
+  const met = zoekdoos(o).op;
   const volgt = (s: Zwenkstel) => s.maat.knoop?.maten?.Li === undefined;
   const uit = stellen.filter((s) => volgt(s) || s.midden).map((s) => {
     if (!volgt(s)) return waarde(o, "Li");
@@ -224,7 +232,7 @@ const LANGSTE_DOOS = 600;
 export function plaatsFout(o: Ontwerp): Controlefout<"armstelPlaats" | "armstelPlaatsVast">[] {
   const { fout: romp } = geplaatsteStellen(o);
   if (romp === undefined) return [];
-  const met = (Li: number): Ontwerp => ({ ...o, parameters: { ...o.parameters, Li: { waarde: Li, bron: "gebruiker", status: "vastgezet" } } });
+  const met = zoekdoos(o).op;
   const past = (Li: number) => { const g = geplaatsteStellen(met(Li)); return g.fout === undefined && g.stellen.every((s) => s.a.past); };
   const nu = waarde(o, "Li");
   const lengten = (Li: number) => zwenkStellen(met(Li)).map((s) => s.maat.Li).join();

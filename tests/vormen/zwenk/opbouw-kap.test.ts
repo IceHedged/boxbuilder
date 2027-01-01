@@ -1,3 +1,4 @@
+// 27.35, besluiten: FA32, FA34.
 // 27.35 SA1–SA7, KL4, ZO8, BN3, VG1, KA3, FA6, HB3, HB6, BO7 (0.9.12, fase F): de kern van de kap: de maten van een schaal, de
 // plaats onder de kap, het linnen scharnier en de open hoek, de sluiting, het handvat, de fouten, de namen en het bouwplan.
 import { describe, expect, it } from "vitest";

@@ -1,3 +1,4 @@
+// 27.35, besluiten: FA12, FA15.
 // 27.35 ZO5–ZO7, AK3, AK4, AK6, VG1, BN2, OB7, KA3, BO5, BO7, MO2, HB3 (0.9.12, fase E): meer lagen zwenkbakken: de maten
 // en de plaats, de draaipunten van twee armstellen in één wand, de armen in één vlak of verder naar buiten, de open stand,
 // de afleiding, de weigeringen, de boorgaten, de namen en het bouwplan. De hele baan: opbouw-lagen.zwaar.test.ts.

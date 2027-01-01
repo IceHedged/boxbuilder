@@ -1,4 +1,4 @@
-// H27, 27.35 KA1, KA3, ET5 (0.9.12, fase E): welke remedie van KA1 het kantelen echt oplost: een langere doos (en vanaf welke
+// H27, 27.35 KA1, KA3, ET5, FA18 (0.9.12, fase E): welke remedie van KA1 het kantelen echt oplost: een langere doos (en vanaf welke
 // lengte), of minder lagen zwenkbakken of bakjes (en hoeveel). De voetjes staan vast (10 van de hoek) en het grondvlak is dat
 // van de eerste romp: "zet de voetjes verder naar buiten" kan hier niet helpen. Het ontwerp opnieuw bouwen kost te veel tijd:
 // dit bestand schat het zwaartepunt uit de maten van de rompen (rompMaten) en de weg van de armen, en ijkt de schatting op het
@@ -8,7 +8,7 @@ import { armstelMaten } from "./armstel";
 import { metOpbouw, opbouwVan, zonderRomp } from "./opbouw";
 import { TRAP } from "./koppeling/trap";
 import { trapStellen } from "./trap-regels";
-import { ARMSTEL, DOOS, rompMaten, type RompMaat } from "./zones";
+import { ARMSTEL, DOOS, rompMaten, zoekdoos, type RompMaat } from "./zones";
 
 /** Wat helpt: de kleinste lengte van de doos (op 10) en het grootste aantal lagen zwenkbakken (bij een trap: bakjes). Ontbreekt: dat lost het niet op. */
 export interface Kantelremedie {
@@ -29,7 +29,6 @@ const LANGST = 600;
 const STAP = 10;
 const VEILIG = 0.5;
 
-const metLengte = (o: Ontwerp, Li: number): Ontwerp => ({ ...o, parameters: { ...o.parameters, Li: { waarde: Li, bron: "gebruiker", status: "vastgezet" } } });
 const zijde = (r: RompMaat) => (r.kant === undefined ? undefined : r.kant < 0 ? "links" : "rechts");
 
 /** AK2, AT2: de weg opzij van elke romp met alles open (of alleen één kant), met die van de rompen onder haar. */
@@ -90,7 +89,8 @@ export function kantelRemedie(o: Ontwerp, gevallen: readonly Geval[], keuze: { m
   const ijk = gevallen.map((g) => g.buiten - schat(o, g, keuze));
   const staat = (x: Ontwerp) => gevallen.every((g, i) => schat(x, g, keuze) + ijk[i]! <= -VEILIG);
   const uit: Kantelremedie = {};
-  for (let Li = (Math.floor(waarde(o, "Li") / STAP) + 1) * STAP; Li <= LANGST && uit.lengte === undefined; Li += STAP) if (staat(metLengte(o, Li))) uit.lengte = Li;
+  const { op } = zoekdoos(o);
+  for (let Li = (Math.floor(waarde(o, "Li") / STAP) + 1) * STAP; Li <= LANGST && uit.lengte === undefined; Li += STAP) if (staat(op(Li))) uit.lengte = Li;
   for (let x = minder(o); x && uit.lagen === undefined; x = minder(x.o)) if (staat(x.o)) uit.lagen = x.lagen;
   return uit;
 }

@@ -1,3 +1,4 @@
+// 27.35, besluiten: FA2, FA19.
 // 27.35 OB8, MO5, FA2, KA1, VG1, HB1, HB3 (0.9.12, fase E): "Zet eronder": een ladevak of een ladekast onder de doos.
 import { describe, expect, it } from "vitest";
 import { leesOntwerp, schrijfOntwerp } from "../../../src/boxbuilder/kern/bestand";

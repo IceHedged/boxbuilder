@@ -1,3 +1,4 @@
+// 27.35, besluiten: FA31.
 // H27, 27.35 MO6; 27.31 EG1–EG3 (0.9.12, fase G): een romp als eigen module bewaren en weer plaatsen: wat mee gaat, de nieuwe
 // namen, de maten op de nieuwe plaats, de weigeringen, en het bestand modules.json met en zonder een romp.
 import { readFileSync } from "node:fs";

@@ -1,3 +1,4 @@
+// 27.35, besluiten: FA24, FA28.
 // 27.35 FA24, AT3, AT4, AT7 (0.9.12, fase E, na STOP 2): de stopnok van een trap aan of uit, en een kleine trap: de maten, wat er niet
 // gebouwd wordt, de zinnen van de handleiding, het veld in het bestand, het gereedschap, en de kleinste maten in elke weigering.
 import { describe, expect, it } from "vitest";

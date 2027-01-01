@@ -13,10 +13,10 @@ import { DOOS } from "./zones";
 
 /**
  * FA3: de letters per plaats in de boom. Een zwenkbak op laag 1: Z; een tweede soort op dezelfde plaats: de letter met R
- * (ZR). Een zwenkbak op een zwenkbak: ZB, ZC, ZD (voorlopig: het besluit van STOP 1 noemt Z2, Z3 en Z4, maar "AZ2" is
+ * (ZR). Een zwenkbak op een zwenkbak: ZB, ZC, ZD (FA12: het besluit van STOP 1 noemt Z2, Z3 en Z4, maar "AZ2" is
  * ook het tweede exemplaar van de bodem AZ op het grijsbord). Vast op de rand (de middenbak): ZM; los: ZL; de romp onder
- * de doos: ZO als ladevak, ZP als ladekast (voorlopig: de letter draagt de naam van de romp). De bakjes van een trap, van
- * onder naar boven: ZTA, ZTB, ZTC, ZTD (AT2, BO7, voorlopig: hun gaten zitten elk op een andere plaats, dus hun wanden zijn
+ * de doos: ZO als ladevak, ZP als ladekast (FA12: de letter draagt de naam van de romp). De bakjes van een trap, van
+ * onder naar boven: ZTA, ZTB, ZTC, ZTD (AT2, BO7, FA13: hun gaten zitten elk op een andere plaats, dus hun wanden zijn
  * verschillende platen). Een schaal van de kap: ZK (`KAP_LETTER`).
  */
 export const ROMP_LETTER = { zwenk: ["Z", "ZB", "ZC", "ZD"], vast: "ZM", los: "ZL", onder: "ZO", ladekast: "ZP", trap: ["ZTA", "ZTB", "ZTC", "ZTD"], over: ["ZE", "ZF", "ZG", "ZH"] } as const;

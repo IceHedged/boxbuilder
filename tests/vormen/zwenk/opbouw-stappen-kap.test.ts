@@ -1,3 +1,4 @@
+// 27.35, besluiten: FA25, FA26, FA29, FA30.
 // 27.35 HB3, HB6, HB8, HB9, SA1–SA5, FA25, FA26, BO17 (0.9.12, fase F): de stappen van de kap en van een trap onder een kap, zoals de
 // bouwer van doos 1 ze leest: de volgorde, de uitleg, de maten in de zinnen en de notities. De beelden: opbouw-handleiding.zwaar.test.ts.
 import { describe, expect, it } from "vitest";

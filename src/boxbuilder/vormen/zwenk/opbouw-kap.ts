@@ -7,6 +7,8 @@ import type { TemplateResultaat } from "../../kern/templates/type";
 import { SCHARNIER_HOEK } from "./koppeling/scharnier";
 import { kinderenVan, metOpbouw, opbouwVan, schalenOp, trapVan, vrijeNaam, type KapVelden, type Knoop, type Opbouw } from "./opbouw";
 import { kapFouten } from "./schaal";
+import { zwenkFouten } from "./fouten";
+import { trapFouten } from "./trap-regels";
 import { DOOS } from "./zones";
 
 type Model = Pick<Ontwerp, "modulair">;
@@ -32,6 +34,12 @@ export function zetKap(o: Model): { opbouw: Opbouw; naam: string } {
 export const kettingOpDoos = (o: Model): boolean => {
   const ob = opbouwVan(o);
   return kinderenVan(ob, DOOS, DOOS).some((n) => ob.knopen[n]!.koppeling.soort === "zwenk" && trapVan(ob, n) === undefined);
+};
+
+/** BD6, FA32: staat er een vaste of een losse bak direct op de doos? Onder een kap springt zij in (ZO8) en raakt zij de rand niet: dan kan er geen kap op. */
+export const bakOpDoos = (o: Model): boolean => {
+  const ob = opbouwVan(o);
+  return kinderenVan(ob, DOOS, DOOS).some((n) => ob.knopen[n]!.soort !== "schaal" && ["vast", "los"].includes(ob.knopen[n]!.koppeling.soort));
 };
 
 /** OB6: heeft de kap iets wat de gebruiker koos (een hoogte, een hoek, een titel, een andere sluiting, een handvat)? Dan vraagt de app eerst als zij weggaat. */
@@ -77,7 +85,7 @@ export interface KapStand {
   kanTwee: boolean;
   handvat: boolean;
   /** ET5, BD8: de kap is niet gebouwd, of haar vastgezette hoogte is te laag: de eerste reden. */
-  fout?: { code: string; waarden: NonNullable<Weigering["waarden"]>; gebouwd: boolean };
+  fout?: { code: string; waarden: NonNullable<Weigering["waarden"]>; gebouwd: boolean; /** AT7: niet de kap zelf, maar de trap eronder past niet. */ trap?: true };
 }
 
 const op01 = (x: number) => Math.round(x * 10) / 10;
@@ -95,7 +103,11 @@ export function kapStand(o: Ontwerp, bereken: (o: Ontwerp) => TemplateResultaat)
   const min = (vastHi === undefined ? plan : planVan(metOpbouw(o, metKapHoogte(o, null))))?.binnen ?? 0;
   const [voor, achter] = (plan?.schalen ?? []).map((s) => op01(s.hoek));
   const waarde = vastHoek ?? voor ?? SCHARNIER_HOEK.min;
-  const niet = plan ? undefined : kapFouten(o)[0];
+  // ET5, AT7: past de trap (of een andere bak) niet, dan bouwt de kern alleen de doos: ook de kap niet, al is er met haar zelf niets mis
+  // (`kapTrap` zegt alleen dat de kap met de trap verdwijnt: het paneel noemt dan de reden van de trap zelf)
+  const eigen = plan ? [] : kapFouten(o).filter((f) => f.code !== "kapTrap");
+  const niet = plan ? undefined : (eigen[0] ?? trapFouten(o)[0] ?? zwenkFouten(o)[0]);
+  const trap = niet !== undefined && !eigen.length && trapFouten(o).length > 0;
   const laag = vastHi !== undefined && vastHi < min - 1e-9;
   return {
     hoogte: { waarde: vastHi ?? min, vrij: vastHi !== undefined, min },
@@ -104,6 +116,6 @@ export function kapStand(o: Ontwerp, bereken: (o: Ontwerp) => TemplateResultaat)
     aantal: plan?.aantal ?? ob.kap?.aantal ?? 2,
     kanTwee: !plan || plan.lengte >= 90,
     handvat: ob.kap?.handvat === true,
-    ...(niet ? { fout: { code: niet.code, waarden: niet.waarden, gebouwd: false } } : laag ? { fout: { code: "opbouwMaatKlein", waarden: { maat: "Hi", waarde: vastHi, min }, gebouwd: true } } : {}),
+    ...(niet ? { fout: { code: niet.code, waarden: niet.waarden, gebouwd: false, ...(trap ? { trap: true as const } : {}) } } : laag ? { fout: { code: "opbouwMaatKlein", waarden: { maat: "Hi", waarde: vastHi, min }, gebouwd: true } } : {}),
   };
 }

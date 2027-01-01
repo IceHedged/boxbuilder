@@ -116,6 +116,7 @@ test("OM2, FA10: na een voorbeeld noemt Ongedaan maken het voorbeeld; een maat d
 test("FA9: + Middenbak op een zwenkdoos van 200 noemt de nodige lengte", async ({ page }) => {
   await page.locator("#Li").fill("200");
   await page.locator("#Li").press("Tab");
-  await snel(page, "middenbak").click();
-  await expect(page.locator("[data-weigering]")).toContainText(/De armen passen niet op de bak\. Maak de doos ten minste [\d,]+ mm lang\./);
+  // BD8: de keuze is grijs, met de weigering als reden
+  await expect(snel(page, "middenbak")).toHaveAttribute("aria-disabled", "true");
+  await expect(snel(page, "middenbak")).toHaveAttribute("data-tip", /De armen passen niet op de bak\. Maak de doos ten minste [\d,]+ mm lang\./);
 });

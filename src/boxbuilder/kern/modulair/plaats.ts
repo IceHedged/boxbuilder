@@ -3,13 +3,13 @@
 // van een niveau (MU2, ME1), Uit elkaar (MU9), de maat van de gekozen cel (MU10) en de boom van Opbouw (MU8).
 // Zuivere functies; elk gereedschap gaat door `pasToe` (MK4): er is geen tweede weg naar een ontwerp.
 import type { Maatlijn } from "../maatlijnen";
-import { waarde, type Ontwerp, type Vakindeling } from "../ontwerp";
+import { standaardInstellingen, waarde, type Ontwerp, type Vakindeling } from "../ontwerp";
 import type { LinnenScharnier } from "../scharnieren";
 import type { Blok3D, Scharnier, Vec3 } from "../ruimte";
 import { berekenTemplate } from "../templates";
 import { vakregels } from "../templates/gemeen";
 import type { TemplateResultaat } from "../templates/type";
-import { vakRechthoeken, vakMaten, type Vakregels } from "../bouwstenen/vakindeling";
+import { controleer, vakRechthoeken, vakMaten, type Vakregels } from "../bouwstenen/vakindeling";
 import { doosMaten, type CelMaten, type RuimteMaten } from "./cellen";
 import { bakIn, FRONTPLAAT_DIKTE, inzetIn, ladeIn, plateauIn, niveausVan, SEGMENT_DOOS, STANDAARD_MODULAIR, type DekSoort, type DeurScharnier, type Kant, type ModuleMagneet, type Niveau, type Ruimte } from "./boom";
 import type { Uitsnede, UitsnedeVorm } from "../bouwstenen/inzet";
@@ -18,7 +18,7 @@ import { plaatsModule, type EigenModule } from "./eigen-module";
 import { type BakPlaats, type ModulairPlan } from "./modules";
 // B4 (0.9.5): LUCHT en inBak staan in module/gedeeld.ts (ook voor de beweging van een bak met een lade, LN2)
 import { inBak, LUCHT, type RompBak } from "./module/gedeeld";
-import { alsRijen, handvatMaten } from "./module/handvat";
+import { alsRijen, handvatMaten, metHandvatDikte } from "./module/handvat";
 import { BAK_BEWEGING } from "./module/lade";
 import { eersteRomp, laagVan, meerRompen, metRompRuimte, padInRomp, rompNamen, rompOntwerp, rompRuimte } from "./rompen";
 import { ROMP_TEKEN, splitsRompPad } from "./boom";
@@ -93,6 +93,19 @@ export function vakregelsVan(o: Ontwerp, segment: string): Vakregels & { eigen: 
   const romp = splitsRompPad(segment).romp ?? (meerRompen(o) && rompNamen(o).includes(segment) ? segment : eersteRomp(o));
   const eigen = o.template === "modulair" ? vormVanOntwerp(o).vakregels?.(o, romp) : undefined;
   return { ...vakregels(o), ...eigen, eigen: eigen !== undefined };
+}
+
+/**
+ * 27.35, FA23, MO3 (0.9.12): past deze indeling ook in een romp met een handvat? Haar handvatschot is dikker dan een gewoon schot: een kaart
+ * van het paneel Vakken die daardoor een te smal vak geeft, toont het paneel niet. Zonder handvat: altijd waar.
+ */
+export function pastMetHandvat(o: Ontwerp, segment: string, vakindeling: Vakindeling, netto: { lengte: number; breedte: number }, ts: number): boolean {
+  const handvat = o.template === "modulair" && meerRompen(o) && rompNamen(o).includes(segment) ? rompRuimte(o, segment).handvat : undefined;
+  if (!handvat) return true;
+  // (één rij wordt als rijen gebouwd: `indelingInRomp`)
+  const vi = alsRijen(vakindeling) ?? vakindeling;
+  const dik = metHandvatDikte({ vakindeling: vi, handvat: { ...handvat, schot: Math.min(handvat.schot, vi.rijen.length - 2) } }, o.instellingen.t ?? standaardInstellingen.t);
+  return !controleer(dik.vakindeling, netto, ts, vakregelsVan(o, segment)).length;
 }
 
 /**

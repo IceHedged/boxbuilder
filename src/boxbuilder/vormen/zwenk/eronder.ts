@@ -1,4 +1,4 @@
-// H27, 27.35 OB8, MO5, FA2 (0.9.12, fase E): "Zet eronder": een eerste romp onder de doos: een ladevak (één lade over de
+// H27, 27.35 OB8, MO5, FA2, FA19 (een gewoon lusje aan de lades) (0.9.12, fase E): "Zet eronder": een eerste romp onder de doos: een ladevak (één lade over de
 // volle lengte naar voren) of een ladekast (rijen lades boven elkaar, 27.29). De doos en haar paden veranderen niet: de
 // romp eronder staat in `modulair.rompen` onder een naam r1, r2, …, en `opbouw.onder` noemt haar. Dit bestand hoort bij de
 // lichte laag: geen import van de regels. Zuivere functies, geen DOM. Alle maten in mm.

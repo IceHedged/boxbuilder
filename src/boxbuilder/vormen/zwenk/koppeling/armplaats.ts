@@ -1,4 +1,4 @@
-// H27, 27.35 AK3, AK4 (0.9.12, fase E; 27.31: armen en draaipunten, `rand` 12 en `armSpel` 1): de plaats van een armstel
+// H27, 27.35 AK3, AK4, FA15 (0.9.12, fase E; 27.31: armen en draaipunten, `rand` 12 en `armSpel` 1): de plaats van een armstel
 // op een bak die zelf aan een armstel hangt. In de wand van zo'n bak zitten de draaipunten van twee armstellen: de
 // bovenste van haar eigen armen en de onderste van de armen van de bak erboven. Dit bestand zoekt langs de wand de
 // kleinste verschuiving van het hogere armstel waarbij alles past, en kiest of zijn armen in hetzelfde vlak liggen of

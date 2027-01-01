@@ -5,7 +5,7 @@
   import { taal, t } from "../../i18n/taal.svelte";
   import { segmentNaam, weigerTekst } from "./namen";
   import { isWeigering } from "../kern/modulair/gereedschap";
-  import { vakregelsVan, zetVakindeling } from "../kern/modulair/plaats";
+  import { pastMetHandvat, vakregelsVan, zetVakindeling } from "../kern/modulair/plaats";
   import type { Ontwerp } from "../kern/ontwerp";
   import {
     bewerk,
@@ -90,7 +90,7 @@
       if (Number.isInteger(n) && n >= 1 && n <= 24) aantal = n;
     }, 150);
   }
-  const lijst = $derived<Variant[]>(varianten(aantal, netto, ts, regels));
+  const lijst = $derived<Variant[]>(varianten(aantal, netto, ts, regels).filter((v) => pastMetHandvat(o, id, v.vakindeling, netto, ts)));
   const huidigSleutel = $derived(JSON.stringify(vi));
   function onderschrift(v: Variant): string {
     const tekst = vul(t(`vakken.${v.label.soort}` as Sleutel), { a: v.label.aantallen.join(" + ") });

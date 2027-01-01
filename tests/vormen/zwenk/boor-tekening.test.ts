@@ -1,3 +1,4 @@
+// 27.35, besluiten: FA17.
 // 27.35 BO9, BO11, BO12, BO13 (0.9.12, aanvulling 1): de kruisjes van de boorgaten op de aftekentekening van het
 // grijsbord en op de print 1:1.
 import { describe, expect, it } from "vitest";

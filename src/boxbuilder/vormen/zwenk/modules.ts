@@ -81,7 +81,7 @@ export function metKlepstop(o: Ontwerp, romp: string, ro: Ontwerp): Ontwerp {
   return anders ? { ...ro, modulair: { ...ro.modulair, ruimte: { ...ruimte, inhoud } } } : ro;
 }
 
-/** AT3, BO17 (voorlopig, AT8): de omslag van een romp met draaipunten van een trap: die liggen 15 onder de rand, precies op het eind van de gewone omslag. */
+/** AT3, BO17, FA16: de omslag van een romp met draaipunten van een trap: die liggen 15 onder de rand, precies op het eind van de gewone omslag. */
 export const TRAP_OMSLAG = 10;
 /**
  * AT3, V601: op een romp met draaipunten van een trap (de ouder en elk bakje) is de omslag van het buitenpapier 10 in plaats van 15, en komt het

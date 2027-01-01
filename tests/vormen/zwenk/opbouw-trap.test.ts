@@ -1,3 +1,4 @@
+// 27.35, besluiten: FA13, FA14, FA16, FA20.
 // 27.35 AT1–AT8, BO2, BO5, BO7, BO8, HB5, HB7, KA3, FA4, FA5 (0.9.12, fase E): het armstel trap: de maten, de stand dicht
 // en open, de stopnok, de weigeringen, de stuklijst, de boorgaten en de volgorde van het bouwen. De hele baan: zwaar.
 import { describe, expect, it } from "vitest";

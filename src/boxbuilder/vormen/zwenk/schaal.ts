@@ -21,7 +21,7 @@ import { geenTrapOp, kinderenVan, opbouwVan, schalenOp, type KapVelden } from ".
 import { trapFouten } from "./trap-regels";
 import { DOOS, rompMaten, voetHoogte } from "./zones";
 
-/** SA2: de binnenhoogte = wat op de rand staat + 2; voorlopig ten minste 30: lager is er geen plaats voor het linnen. */
+/** SA2, FA34 (voorlopig): de binnenhoogte = wat op de rand staat + 2, ten minste 30: lager is er geen plaats voor het linnen. */
 export const KAP = { vrij: 2, min: 30 } as const;
 /** SA5, FA26 (voorlopig): de beugel: een U van 120 × 45, het been 15 breed, 2 lagen; het eind van de benen (het scharnier van linnen) 10 van de naad. */
 export const BEUGEL = { lengte: 120, diepte: 45, been: 15, lagen: 2, naad: 10 } as const;
@@ -57,7 +57,7 @@ export function kapFouten(o: Ontwerp): Controlefout<Kapcode>[] {
   const namen = Object.keys(ob.knopen).filter((n) => ob.knopen[n]!.soort === "schaal");
   for (const n of namen) {
     const k = ob.knopen[n]!;
-    // KL4, SA1: een schaal staat met een scharnier op een lange rand; voorlopig alleen van de doos zelf
+    // KL4, SA1, FA34 (voorlopig): een schaal staat met een scharnier op een lange rand, alleen van de doos zelf
     if (randVan(o, n) === undefined || k.koppeling.soort !== "scharnier" || (k.ouder ?? DOOS) !== DOOS) uit.push({ code: "opbouwPlaats", romp: n, waarden: {} });
     // SA2: haar lengte en breedte zijn die van de doos
     for (const maat of ["Li", "Wi"] as const) if (k.maten?.[maat] !== undefined) uit.push({ code: "opbouwMaat", romp: n, waarden: { maat, waarde: k.maten[maat], max: rompMaten(o).rompen.find((x) => x.naam === DOOS)![maat] } });
@@ -178,7 +178,7 @@ export function naastHandvat(posities: readonly number[], helft: number, lipje: 
 }
 
 /**
- * SA3, VG1 (voorlopig): hoe ver een open schaal onder haar ribbe mag komen. Tot op de tafel (`vrij`), maar niet voor een lade of een deurtje aan
+ * SA3, VG1, FA30 (voorlopig): hoe ver een open schaal onder haar ribbe mag komen. Tot op de tafel (`vrij`), maar niet voor een lade of een deurtje aan
  * haar kant: in de romp onder de doos blijft zij boven die romp (`rand`), in de doos zelf gaat zij 90° open, zodat de lade eronder door kan.
  */
 function ruimteOnder(o: Ontwerp, kant: "voor" | "achter", vrij: number, rand: number): number {
