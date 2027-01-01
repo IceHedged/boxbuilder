@@ -28,9 +28,10 @@ export const rompDeelId = (romp: string): string => (romp === ZWENK_LINKS ? ZWEN
 const bij = (id: string, ouder: string): string => (ouder === DOOS ? id : `${id}.${ouder}`);
 
 /**
- * HB3, HB5 (27.31: eerst buiten, dan de armen, dan binnen): de samenvoegingen van de opbouw, van onder naar boven. Per
- * ouder: eerst de vaste rompen (lijm), dan de armen op de ouder en de bakken op de armen (splitpen), dan de losse
- * rompen. `montage`: per romp met armen de samenvoeging die tussen haar buitenkant en haar binnenkant komt. `deel`: het onderdeel
+ * HB3, HB5, FA21 (27.31: eerst buiten, dan de armen, dan binnen): de samenvoegingen van de opbouw, van onder naar boven.
+ * Per ouder: eerst een stopnok (lijm), dan de armen of de strips op de ouder (splitpen); dan wordt de ouder binnen bekleed met
+ * haar inhoud; dan de vaste rompen (lijm), dan de bakken op de armen, dan de losse rompen. Draagt de ouder geen armen,
+ * dan is zij eerst helemaal af. `montage`: per romp met armen de samenvoeging die tussen haar buitenkant en haar binnenkant komt. `deel`: het onderdeel
  * van een romp (gelijke rompen: dat van de eerste). `armVan`: het onderdeel van de armen van een bak (AK7: per maat één).
  */
 export function montages(plan: Pick<ZwenkPlan, "bakken" | "anderen" | "soorten" | "onder" | "trappen">, armVan: (romp: string) => string = () => ARM_DEEL): { samen: SamenDef[]; montage: Map<string, string>; deel: (romp: string) => string } {
@@ -47,7 +48,7 @@ export function montages(plan: Pick<ZwenkPlan, "bakken" | "anderen" | "soorten" 
   /** De samenvoeging waarmee een onderdeel zelf op haar ouder kwam. */
   const gehangen = new Map<string, string>();
   // OB8, HB1, HB3: eerst de doos op de romp eronder lijmen; de romp eronder is dan al helemaal af. Draagt de doos armen, dan is zij alleen buiten
-  // bekleed (haar binnenpapier dekt de benen van de splitpennen, zoals hieronder bij `wacht`)
+  // bekleed (haar binnenpapier dekt de benen van de splitpennen, zoals hieronder bij `vast`)
   if (plan.onder) {
     const armen = leden.some((l) => (l.koppeling === "zwenk" || l.koppeling === "trap") && deel(l.ouder) === DOOS);
     samen.push({ id: `${VAST_OP_RAND}.${DOOS}`, delen: [rompDeelId(plan.onder.romp), DOOS], verbinding: "lijm", opRand: true, ...(armen ? { fase: { [DOOS]: 3 }, voor: { [DOOS]: 4 } } : {}) });
@@ -57,27 +58,20 @@ export function montages(plan: Pick<ZwenkPlan, "bakken" | "anderen" | "soorten" 
     const kinderen = leden.filter((l) => deel(l.ouder) === ouder);
     const uniek = (k: (typeof leden)[number]["koppeling"]) => kinderen.filter((l) => l.koppeling === k).map((l) => deel(l.romp)).filter((x, i, alle) => alle.indexOf(x) === i);
     const eerder = gehangen.has(ouder) ? [gehangen.get(ouder)!] : [];
-    // KL1, HB5: de vaste rompen eerst (de middenbak vóór de armen)
-    // HB2: een romp die zelf geen armen draagt, is dan al helemaal af (buiten, binnen en haar inhoud); een romp met armen wacht na
-    // haar buitenkant op de splitpennen (27.31, zwenkniveaus: het binnenpapier dekt de benen)
-    const wacht = [ouder, ...uniek("vast")].filter((d) => leden.some((l) => (l.koppeling === "zwenk" || l.koppeling === "trap") && deel(l.ouder) === d));
-    const vast = uniek("vast").map((v): SamenDef => {
-      const na = [ouder, v].filter((d) => wacht.includes(d));
-      return { id: `${VAST_OP_RAND}.${v}`, delen: [ouder, v], verbinding: "lijm", opRand: true, ...(eerder.length ? { na: eerder } : {}), ...(na.length ? { fase: Object.fromEntries(na.map((d) => [d, 3])), voor: Object.fromEntries(na.map((d) => [d, 4])) } : {}) };
-    });
-    for (const s of vast) gehangen.set(s.delen[1]!, s.id);
-    samen.push(...vast);
+    const na = eerder.length ? { na: eerder } : {};
+    const draagt = (d: string) => leden.some((l) => (l.koppeling === "zwenk" || l.koppeling === "trap") && deel(l.ouder) === d);
+    // FA21: de stopnok en de armen (of de strips) komen nu op de ouder; wat op haar rand of aan haar armen komt, wacht tot na de vaste rompen
     const bakIds = uniek("zwenk");
+    const erop: SamenDef[] = [];
     let laatste: string | undefined;
     if (bakIds.length) {
-      const na = [...eerder, ...vast.map((s) => s.id)];
       const opDoos = bij(ARMEN_OP_DOOS, ouder);
       const opArmen = bij(BAKKEN_OP_ARMEN, ouder);
       // ZN3, V603: de armen op de beklede buitenkant van de ouder; daarna pas haar binnenkant
       const armen = [...new Set(kinderen.filter((l) => l.koppeling === "zwenk").map((l) => armVan(l.romp)))].sort();
       const af = Object.fromEntries(armen.map((id) => [id, 7]));
-      samen.push({ id: opDoos, delen: [ouder, ...armen], verbinding: "splitpen" as const, ...(na.length ? { na } : {}), fase: { [ouder]: 3, ...af }, voor: { [ouder]: 4 } });
-      samen.push({ id: opArmen, delen: [ouder, ...armen, ...bakIds], verbinding: "splitpen" as const, na: [opDoos], fase: { [ouder]: 7, ...af, ...Object.fromEntries(bakIds.map((id) => [id, 3])) }, voor: Object.fromEntries(bakIds.map((id) => [id, 4])) });
+      samen.push({ id: opDoos, delen: [ouder, ...armen], verbinding: "splitpen" as const, ...na, fase: { [ouder]: 3, ...af }, voor: { [ouder]: 4 } });
+      erop.push({ id: opArmen, delen: [ouder, ...armen, ...bakIds], verbinding: "splitpen" as const, na: [opDoos], fase: { [ouder]: 7, ...af, ...Object.fromEntries(bakIds.map((id) => [id, 3])) }, voor: Object.fromEntries(bakIds.map((id) => [id, 4])) });
       for (const id of bakIds) gehangen.set(id, opArmen);
       laatste = opDoos;
     }
@@ -86,24 +80,32 @@ export function montages(plan: Pick<ZwenkPlan, "bakken" | "anderen" | "soorten" 
     const trap = (plan.trappen ?? []).find((x) => deel(x.ouder) === ouder);
     if (trapIds.length && trap) {
       const [nok, strip] = [armDeelVan(trap.nokCode), armDeelVan(trap.stripCode)];
-      const na = [...eerder, ...vast.map((s) => s.id)];
       const [opWand, opRomp] = [NOK_OP_WAND, STRIPS_OP_ROMP].map((x) => bij(x, ouder)) as [string, string];
-      samen.push({ id: opWand, delen: [ouder, nok], verbinding: "lijm" as const, ...(na.length ? { na } : {}), fase: { [ouder]: 3 }, voor: { [ouder]: 4 } });
+      samen.push({ id: opWand, delen: [ouder, nok], verbinding: "lijm" as const, ...na, fase: { [ouder]: 3 }, voor: { [ouder]: 4 } });
       samen.push({ id: opRomp, delen: [ouder, strip], verbinding: "splitpen" as const, na: [opWand], fase: { [ouder]: 3, [strip]: 7 }, voor: { [ouder]: 4 } });
       // HB7: de bakjes één voor één, van onder naar boven. Het bakje eronder is dan al helemaal af (buiten, splitpennen, binnen en haar
       // inhoud): met het volgende bakje erboven is er geen plaats meer om haar binnen te bekleden
       trapIds.forEach((id, i) => {
         const al = trapIds.slice(0, i);
         const eigen = `${BAKJES_OP_STRIPS}.${id}`;
-        samen.push({ id: eigen, delen: [ouder, strip, ...al, id], verbinding: "splitpen" as const, na: [i === 0 ? opRomp : `${BAKJES_OP_STRIPS}.${al.at(-1)!}`], fase: { [ouder]: 7, [strip]: 7, ...Object.fromEntries(al.map((x) => [x, 7])), [id]: 3 }, voor: { [id]: 4 } });
+        erop.push({ id: eigen, delen: [ouder, strip, ...al, id], verbinding: "splitpen" as const, na: [i === 0 ? opRomp : `${BAKJES_OP_STRIPS}.${al.at(-1)!}`], fase: { [ouder]: 7, [strip]: 7, ...Object.fromEntries(al.map((x) => [x, 7])), [id]: 3 }, voor: { [id]: 4 } });
         gehangen.set(id, eigen);
       });
       laatste ??= opRomp;
     }
-    // KL2, HB3: de losse rompen na de armen
+    // KL1, HB5, FA21: dan is de ouder binnen bekleed, met haar inhoud; nu de vaste rompen op haar rand (de middenbak), vóór de bakken op de armen
+    // HB2: een romp die zelf geen armen draagt, is dan al helemaal af (buiten, binnen en haar inhoud); een romp met armen wacht na
+    // haar buitenkant op de splitpennen (27.31, zwenkniveaus: het binnenpapier dekt de benen)
+    const opOuder = laatste !== undefined ? [laatste] : eerder;
+    const vast = uniek("vast").map((v): SamenDef => ({ id: `${VAST_OP_RAND}.${v}`, delen: [ouder, v], verbinding: "lijm", opRand: true, ...(opOuder.length ? { na: opOuder } : {}), ...(draagt(v) ? { fase: { [v]: 3 }, voor: { [v]: 4 } } : {}) }));
+    for (const s of vast) gehangen.set(s.delen[1]!, s.id);
+    samen.push(...vast, ...erop.map((s, i) => (i === 0 && vast.length ? { ...s, na: [...(s.na ?? []), ...vast.map((v) => v.id)] } : s)));
+    // KL2, HB3: de losse rompen na alles wat vast of aan armen zit
+    const eropOfVast = [...vast.map((s) => s.id), ...erop.map((s) => s.id).slice(-1)];
+    const naAlles = eropOfVast.length ? eropOfVast : eerder;
     for (const v of uniek("los")) {
       const id = `${LOS_OP_RAND}.${v}`;
-      samen.push({ id, delen: [ouder, v], verbinding: "schuif", ...(leden.some((l) => (l.koppeling === "zwenk" || l.koppeling === "trap") && deel(l.ouder) === v) ? { fase: { [v]: 3 }, voor: { [v]: 4 } } : {}), ...(bakIds.length ? { na: [bij(BAKKEN_OP_ARMEN, ouder)] } : eerder.length ? { na: eerder } : {}) });
+      samen.push({ id, delen: [ouder, v], verbinding: "schuif", ...(draagt(v) ? { fase: { [v]: 3 }, voor: { [v]: 4 } } : {}), ...(naAlles.length ? { na: naAlles } : {}) });
       gehangen.set(v, id);
     }
     // HB3: de splitpennen door de wand van de ouder komen tussen haar buitenkant en haar binnenkant

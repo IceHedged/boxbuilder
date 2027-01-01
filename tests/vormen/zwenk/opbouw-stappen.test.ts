@@ -93,10 +93,16 @@ describe("HB2, HB5: een romp zonder armen is af voor zij op de rand komt", () =>
     UIT.na("r2~bak.binnen:bak.binnen", "samen.losOpRand.r2");
     for (const x of [D6, D2, UIT]) {
       for (const s of x.model.stappen.filter((y) => /^r\d~/.test(y.id))) expect((s.nodig.notities ?? []).map((n) => n.sleutel), s.id).not.toContain("zwenk.notitie.bak");
-      // HB5 en 27.31: de middenbak vóór de armen; het binnenpapier van de doos over de benen van de splitpennen
-      x.na("samen.vastOpRand.r1", "samen.armenOpDoos");
+      // HB5, FA21 en 27.31: de armen op de doos; het binnenpapier van de doos over de benen van de splitpennen; de middenbak; de bakken
       x.na("samen.armenOpDoos", "bak~bak.binnen:bak.binnen");
+      x.na("bak~bak.binnen:bak.binnen", "samen.vastOpRand.r1");
+      x.na("samen.vastOpRand.r1", "samen.bakkenOpArmen");
+      expect(zin(x.h("samen.vastOpRand.r1").uitleg)).toMatch(/Laat onder gewicht drogen\. De armen blijven nog leeg\.$/);
+      expect(zin(x.h("samen.vastOpRand.r1").uitleg, "en")).toMatch(/Leave the arms empty for now\.$/);
     }
+    // FA21: de losse bak na de middenbak en na de zwenkbak; de doos is af met alles erin (doos 2: haar lade)
+    UIT.na("samen.bakkenOpArmen", "samen.losOpRand.r2");
+    D2.na("bak~samen.ladePassen", "samen.vastOpRand.r1");
     expect((D6.stap("zwenkbak~bak.binnen:bak.binnen").nodig.notities ?? []).map((n) => zin(n))).toEqual(["De bak hangt al aan de armen. Het beeld toont alleen de bak."]);
   });
   it("zonder armen op de doos is ook de doos eerst helemaal af", () => {

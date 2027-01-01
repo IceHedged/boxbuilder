@@ -32,15 +32,16 @@ const na = (a: string, b: string) => expect(ids.indexOf(a), `${b} na ${a}`).toBe
 describe("HB1–HB5: doos 6 van onder naar boven", () => {
   it("de namen van de samenvoegingen zijn die van het bouwplan", () => {
     expect(SAMEN).toEqual({ vast: VAST_OP_RAND, los: LOS_OP_RAND, armen: ARMEN_OP_DOOS, bakken: BAKKEN_OP_ARMEN });
-    expect(montages(r.modulair!.zwenk!).samen.map((s) => s.id)).toEqual(["vastOpRand.r1", "armenOpDoos", "bakkenOpArmen"]);
+    expect(montages(r.modulair!.zwenk!).samen.map((s) => s.id)).toEqual(["armenOpDoos", "vastOpRand.r1", "bakkenOpArmen"]);
   });
-  it("HB2: elke romp eerst los gebouwd; HB3, HB5: de middenbak gelijmd vóór de armen op de doos, de bakken daarna", () => {
+  it("HB2: elke romp eerst los gebouwd; HB3, HB5, FA21: de armen op de doos, de doos binnen, de middenbak gelijmd, de bakken daarna", () => {
     expect(ids.indexOf("samen.vastOpRand.r1")).toBeGreaterThan(-1);
     na("bak~bak.buiten:bak.buiten", "samen.vastOpRand.r1");
     na("r1~bak.skelet", "samen.vastOpRand.r1");
-    na("samen.vastOpRand.r1", "samen.armenOpDoos");
     na("samen.armenOpDoos", "bak~bak.binnen:bak.binnen");
-    na("samen.armenOpDoos", "samen.bakkenOpArmen");
+    na("bak~bak.binnen:bak.binnen", "samen.vastOpRand.r1");
+    na("bak~samen.schottenPlaatsen.bak", "samen.vastOpRand.r1");
+    na("samen.vastOpRand.r1", "samen.bakkenOpArmen");
     na("zwenkbak~bak.buiten:bak.buiten", "samen.bakkenOpArmen");
     na("samen.bakkenOpArmen", "zwenkbak~bak.binnen:bak.binnen");
     expect(ids.at(-1)).toBe("klaar");

@@ -107,7 +107,7 @@ export function schikStappen(r: Doos, uit: Stap[]): void {
       const naam = naamIn(r, deel, "romp");
       // KL1: lijmen, met de maat tot de kopwand; KL2: los op de rand, zonder lijm
       s.kop = { sleutel: `samen.${soort}.kop`, ...naam };
-      // (KL1, HB5: "De armen komen daarna" alleen als de ouder armen draagt)
+      // (KL1, HB5, FA21: "De armen blijven nog leeg" alleen als de ouder armen draagt)
       const kaal = soort === SAMEN.vast && !plan.bakken.some((b) => (b.maten?.ouder ?? DOOS) === ouder);
       s.uitleg = { sleutel: `samen.${soort}.uitleg${kaal ? "ZonderArmen" : ""}`, sleutels: { ...naam.sleutels, ouder: ouder === DOOS ? "lid.zwenkDoos" : "lid.rompOpRand" }, waarden: { ...naam.waarden, ...(soort === SAMEN.vast ? { a: mm(totKopwand(r, deel)) } : {}) } };
     }

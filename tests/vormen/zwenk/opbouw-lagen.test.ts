@@ -263,7 +263,7 @@ describe("BO7, BO8: de boorgaten van twee armstellen in één wand", () => {
 
 describe("HB3: het bouwplan en de handleiding", () => {
   it("per ouder de armen en de bakken, van onder naar boven; gelijke bakken samen", () => {
-    expect(zwenkBouwplan(R5).samen.map((s) => s.id)).toEqual(["vastOpRand.r1", "armenOpDoos", "bakkenOpArmen", "armenOpDoos.zwenkbak", "bakkenOpArmen.zwenkbak", "armenOpDoos.r2", "bakkenOpArmen.r2", "ladePassen"]);
+    expect(zwenkBouwplan(R5).samen.map((s) => s.id)).toEqual(["armenOpDoos", "vastOpRand.r1", "bakkenOpArmen", "armenOpDoos.zwenkbak", "bakkenOpArmen.zwenkbak", "armenOpDoos.r2", "bakkenOpArmen.r2", "ladePassen"]);
     expect(zwenkBouwplan(R5).samen.find((s) => s.id === "armenOpDoos.zwenkbak")!.delen).toEqual(["zwenkbak", "arm"]);
   });
   it("de stappen rekenen zonder fout, in die volgorde", () => {

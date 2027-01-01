@@ -56,10 +56,12 @@ describe("HB1, HB3, HB9: per laag de armen op de ouder en de bakken eraan", () =
   it("de koppen noemen de romp met haar laag, in beide talen", () => {
     expect(["samen.armenOpDoos", "samen.bakkenOpArmen", "samen.armenOpDoos.zwenkbak", "samen.bakkenOpArmen.zwenkbak", "samen.armenOpDoos.r2", "samen.bakkenOpArmen.r2"].map((id) => kop(D5, id))).toEqual(["Armen op de doos", "Zwenkbakken op de armen", "Zwenkbak: armen op de wanden", "Zwenkbak, laag 2 op de armen", "Zwenkbak, laag 2: armen op de wanden", "Zwenkbak, laag 3 op de armen"]);
     expect(kop(D5, "samen.armenOpDoos.r2", "en")).toBe("Cantilever tray, level 2: arms onto the walls");
-    expect(zin(D4.h("samen.vastOpRand.r1").drogen)).toContain("verder met: Zwenkbak, laag 2.");
+    // FA21: na de middenbak komen de bakken op de armen: in doos 4 is er intussen niets los te doen, in doos 5 de armen van laag 3
+    expect(zin(D4.h("samen.vastOpRand.r1").drogen)).toBe("Laat 24 uur drogen onder gewicht.");
+    expect(zin(D5.h("samen.vastOpRand.r1").drogen)).toContain("verder met: Arm (ZAB).");
   });
   it("de volgorde van onder naar boven: een bak is binnen af voor de volgende laag erop komt", () => {
-    const volg = ["samen.vastOpRand.bak", "samen.vastOpRand.r1", "samen.armenOpDoos", "bak~bak.binnen:bak.binnen", "samen.bakkenOpArmen", "samen.armenOpDoos.zwenkbak", "zwenkbak~bak.binnen:bak.binnen", "samen.bakkenOpArmen.zwenkbak", "samen.armenOpDoos.r2", "r2~bak.binnen:bak.binnen", "samen.bakkenOpArmen.r2", "r4~bak.binnen:bak.binnen", "beweging", "klaar"];
+    const volg = ["samen.vastOpRand.bak", "samen.armenOpDoos", "bak~bak.binnen:bak.binnen", "samen.vastOpRand.r1", "samen.bakkenOpArmen", "samen.armenOpDoos.zwenkbak", "zwenkbak~bak.binnen:bak.binnen", "samen.bakkenOpArmen.zwenkbak", "samen.armenOpDoos.r2", "r2~bak.binnen:bak.binnen", "samen.bakkenOpArmen.r2", "r4~bak.binnen:bak.binnen", "beweging", "klaar"];
     const plek = volg.map((id) => { expect(D5.ids).toContain(id); return D5.ids.indexOf(id); });
     expect([...plek].sort((a, b) => a - b)).toEqual(plek);
   });
