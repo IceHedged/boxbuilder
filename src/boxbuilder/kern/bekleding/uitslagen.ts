@@ -131,7 +131,7 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
   const meldingen: TemplateMelding[] = [];
   // H27.23, DI3: de eigen dikte van het deel (een losse bak of een lade)
   const t = v.extra?.t ?? ctx.t;
-  const o = instelling.o ?? ctx.o;
+  const o = instelling.o ?? v.extra?.o ?? ctx.o;
   const f = instelling.f ?? ctx.f;
   const laag = v.id;
   const kraag = v.extra?.laag && v.extra.maten ? { laag: v.extra.laag, maten: v.extra.maten } : null;

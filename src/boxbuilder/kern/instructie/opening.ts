@@ -126,7 +126,7 @@ export function gatPapierNaBekleden(c: ReceptContext, eerder: Beeld[]): Beeld[] 
   const keuzeV = c.papier.flatMap((x) => x.keuzes).find((k) => k.laag === (v.extra?.laag ?? vlak));
   if (keuzeV && v.extra?.plaat?.gat && !keuzeV.optie.delen.some((d) => d.uitslag?.gatRanden?.length)) return [];
   const laag = (c.o.bekleding ?? []).filter((b) => b.vlakken === v.id || vlakIdsVan(b.vlakken).includes(v.id)).at(-1);
-  const o = laag?.o ?? contextVan(c.o).o;
+  const o = laag?.o ?? v.extra?.o ?? contextVan(c.o).o;
   // BC11 (stap M, MT12): meer platen met een gat in één vel (twee deurtjes in twee wanden): de zin noemt de wand
   const wandVan = (plaat: Plaat) => {
     const stuk = c.alle.find((b) => b.code === plaat.code && b.stuk)?.stuk;
