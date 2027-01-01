@@ -11,12 +11,13 @@
   import type { Ontwerp } from "../../kern/ontwerp";
   import Getalveld from "../../ui/Getalveld.svelte";
   import { weigerTekst } from "../../ui/namen";
+  import type { EronderSoort } from "./eronder";
   import { opbouwVan, type Zone } from "./opbouw";
   import { KOPPELINGEN, koppelingKan, type OpbouwWijziging } from "./opbouw-bediening";
   import { metOnderHoogte, onderStand, RIJEN } from "./opbouw-lagen";
   import { metArmstel, metKoppeling, metKorter, metMaat, metPaar, metPlaats, rompStand, type ArmVeld, type Maat } from "./opbouw-romp";
 
-  let { ontwerp, romp, naam, doe }: { ontwerp: Ontwerp; romp: string; naam: string; doe: (g: Gereedschap, pad: string, naam: string) => boolean } = $props();
+  let { ontwerp, romp, naam, doe, kiesOnder }: { ontwerp: Ontwerp; romp: string; naam: string; doe: (g: Gereedschap, pad: string, naam: string) => boolean; /** OB6, OB8: de andere soort onder de doos kiezen (het venster vraagt eerst als er iets vervalt). */ kiesOnder: (soort: EronderSoort) => void } = $props();
 
   const stand = $derived(rompStand(ontwerp, romp));
   // OB8: de romp onder de doos heeft haar eigen velden
@@ -71,10 +72,9 @@
     <span class="kop sterk">{vul(t("box.opbouwb.romp"), { naam })}</span>
     <span class="rij">
       {#each ["ladevak", "ladekast"] as const as s (s)}
-        <button type="button" class="chip" data-ob-onder={s} aria-pressed={onder.soort === s} onclick={() => onder.soort !== s && probeer({ onder: s }, t(`box.opbouwb.snel.${s}` as Sleutel), "onder")}>{t(s === "ladevak" ? "box.romp.onder" : "box.romp.ladekast")}</button>
+        <button type="button" class="chip" data-ob-onder={s} aria-pressed={onder.soort === s} onclick={() => onder.soort !== s && kiesOnder(s)}>{t(s === "ladevak" ? "box.romp.onder" : "box.romp.ladekast")}</button>
       {/each}
     </span>
-    {@render bij("onder")}
     {#if onder.rijen !== undefined}
       <Getalveld id="ob-onder-rijen" heel label={t("box.opbouwb.onder.rijen")} icoon="b-aantal" tip={t("box.opbouwb.onder.rijen.tip")} soort="aantal" eenheid="stuks" waarde={onder.rijen} min={RIJEN.min} max={RIJEN.max} groter={false} weigering={foutVan("onder-rijen")}
         onwijzig={(w) => w !== undefined && w !== onder.rijen && zetRijen(w)} />

@@ -8,10 +8,10 @@ import type { Ontwerp } from "../../kern/ontwerp";
 import { ietsOpRand } from "./afleiding";
 import { zwenkStellen } from "./controles";
 import { TRAP } from "./koppeling/trap";
-import { heeftOpbouw, lagenVan, MAX_LAAG, opbouwVan, trapLeden, trapVan, vrijeNaam, werkwijze, type Armstel, type Knoop, type Opbouw, type Zone } from "./opbouw";
+import { heeftOpbouw, lagenVan, MAX_LAAG, metOpbouw, opbouwVan, trapLeden, trapVan, vrijeNaam, werkwijze, type Armstel, type Knoop, type Opbouw, type Zone } from "./opbouw";
 import { ARMSTEL_KADER, doorlopendeSchotten, koppelingKan, linksEerst, voegRomp, zoneKeuzes, type KoppelSoort, type ZoneKeuze } from "./opbouw-bediening";
 import { onderStand, ouderInfo, spiegelVan, takPast, TRAP_BAKJES, type OuderInfo } from "./opbouw-lagen";
-import { armstelKeuze, bakNamen, DOOS, rompMaten } from "./zones";
+import { ARMSTEL, armstelKeuze, bakNamen, DOOS, rompMaten } from "./zones";
 
 type Model = Pick<Ontwerp, "modulair">;
 export type Maat = "Li" | "Wi" | "Hi";
@@ -115,18 +115,20 @@ export function metPlaats(o: Model, romp: string, zone: Zone, ouder?: string): O
   return { ...ob, knopen: linksEerst(knopen) };
 }
 
-/** BD3: een plaats waar een gesleepte romp heen kan. `reden`: waarom niet (ZO1: bezet; OB3: te diep). */
+/** BD3: een plaats waar een gesleepte romp heen kan. `reden`: waarom niet (ZO1: bezet; OB3: te diep; PA1: zij past er niet, met de weigering als `tekst`). */
 export interface SleepDoel {
   ouder: string;
   zone: Zone;
-  reden?: "bezet" | "laag";
+  reden?: "bezet" | "laag" | "past";
+  tekst?: string;
 }
 
 /**
  * BD3, BD1: de plaatsen voor een gesleepte romp: de andere zones van haar eigen ouder (ook de bezette, met de reden), dan de
- * vrije plaatsen op elke andere romp die haar koppeling aanneemt. Niet op zichzelf of op wat aan haar hangt.
+ * vrije plaatsen op elke andere romp die haar koppeling aanneemt. Niet op zichzelf of op wat aan haar hangt. `weigert`: het
+ * gereedschap vooraf (PA1): de tekst van de weigering van deze opbouw.
  */
-export function sleepDoelen(o: Model, romp: string): SleepDoel[] {
+export function sleepDoelen(o: Model, romp: string, weigert?: (opbouw: Opbouw) => string | undefined): SleepDoel[] {
   const ob = opbouwVan(o);
   const k = ob.knopen[romp];
   const eigen = k?.ouder ?? DOOS;
@@ -141,7 +143,11 @@ export function sleepDoelen(o: Model, romp: string): SleepDoel[] {
     const diep = !takPast(ob, romp, ouder);
     return zoneKeuzes(o, ouder)
       .filter((z) => !z.niet && (ouder === eigen ? z.zone !== zone : z.vrij && koppelingKan(z.zone, soort, info)))
-      .map((z): SleepDoel => ({ ouder, zone: z.zone, ...(!z.vrij ? { reden: "bezet" as const } : diep ? { reden: "laag" as const } : {}) }));
+      .map((z): SleepDoel => {
+        if (!z.vrij || diep) return { ouder, zone: z.zone, reden: z.vrij ? "laag" : "bezet" };
+        const tekst = weigert?.(metPlaats(o, romp, z.zone, ouder));
+        return { ouder, zone: z.zone, ...(tekst !== undefined ? { reden: "past" as const, tekst } : {}) };
+      });
   });
 }
 
@@ -220,6 +226,26 @@ export function snelleKeuzes(o: Ontwerp): SnelStand[] {
   ];
 }
 
+/** AK4 (voorlopig): passen de armen van twee lagen met de standaard van 15 niet in één vlak, dan worden zij 14 breed (zoals doos 4); past dat niet, 13 of 12 (zoals doos 5). */
+const ARM_SMAL = [14, 13, 12] as const;
+
+/**
+ * AK4, BO5, BO6 (voorlopig): de opbouw na een laag erbij, met smallere armen als de armen van deze romp anders niet in één vlak
+ * met die van de laag eronder liggen (dan zijn vulringen en langere splitpennen nodig). De armen van alle lagen worden even
+ * breed. Koos de gebruiker bredere armen dan 15, of helpt geen breedte, dan verandert er niets.
+ */
+export function inEenVlak(o: Ontwerp, opbouw: Opbouw, romp: string): Opbouw {
+  const stellen = (ob: Opbouw) => zwenkStellen(metOpbouw(o, ob));
+  if (!stellen(opbouw).some((s) => s.romp === romp && s.buiten)) return opbouw;
+  const armen = Object.entries(opbouw.armstellen ?? {}).filter(([, a]) => a.soort === "ketting");
+  if (armen.some(([, a]) => (a.breedte ?? ARMSTEL.breedte) > ARMSTEL.breedte)) return opbouw;
+  for (const breedte of ARM_SMAL) {
+    const smal: Opbouw = { ...opbouw, armstellen: { ...opbouw.armstellen, ...Object.fromEntries(armen.map(([n, a]) => [n, { ...a, breedte: Math.min(a.breedte ?? ARMSTEL.breedte, breedte) }])) } };
+    if (stellen(smal).every((s) => s.a.past && !s.buiten)) return smal;
+  }
+  return opbouw;
+}
+
 /** Het model met een andere boom (voor een volgende stap). */
 const metBoom = (o: Model, opbouw: Opbouw): Model => ({ modulair: { ...o.modulair!, zwenk: { ...o.modulair!.zwenk, opbouw } } });
 
@@ -228,7 +254,7 @@ const metBoom = (o: Model, opbouw: Opbouw): Model => ({ modulair: { ...o.modulai
  * Laag erbij: op de bovenste zwenkbak links en rechts een zwenkbak, zoveel korter als die zelf is (ZO6, ZO7), samen een paar
  * (BD5). Trap: 3 gelijke bakjes aan één armstel op de hele rand van de doos (AT1). `naam`: de romp die daarna gekozen is.
  */
-export function snel(o: Model, keuze: "middenbak" | "laagErbij" | "trap"): { opbouw: Opbouw; naam: string } {
+export function snel(o: Ontwerp, keuze: "middenbak" | "laagErbij" | "trap"): { opbouw: Opbouw; naam: string } {
   if (keuze === "middenbak") return voegRomp(o, { zone: "midden", koppeling: "vast" });
   const ob = opbouwVan(o);
   if (keuze === "trap") {
@@ -248,7 +274,7 @@ export function snel(o: Model, keuze: "middenbak" | "laagErbij" | "trap"): { opb
     if (korter !== undefined) nieuw.opbouw.knopen[nieuw.naam] = { ...nieuw.opbouw.knopen[nieuw.naam]!, korter };
     uit = { opbouw: nieuw.opbouw, naam: uit?.naam ?? nieuw.naam };
   }
-  return uit ?? { opbouw: ob, naam: DOOS };
+  return uit ? { ...uit, opbouw: inEenVlak(o, uit.opbouw, uit.naam) } : { opbouw: ob, naam: DOOS };
 }
 
 /** Een veld met zijn waarde: vastgezet (`vrij`) of afgeleid. */
