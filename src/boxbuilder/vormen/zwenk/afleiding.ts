@@ -24,7 +24,10 @@ function buren(ob: Opbouw, romp: string): Partial<Record<Zone, string>> {
   );
 }
 
-/** De wanden van een romp waar een buur op dezelfde rand voor staat: de buur en de kant. */
+/**
+ * De wanden van een romp waar een buur op dezelfde rand voor staat: de buur en de kant. ZO6, ZO7: een bak op de hele rand van
+ * een andere bak is aan de kant van het midden gelijk met haar: daar staat de middenbak, of wat op de buur van haar ouder staat.
+ */
 function burenVoor(ob: Opbouw, romp: string): { kant: Kant; buur: string }[] {
   const zone = zoneVan(ob.knopen[romp]);
   const b = buren(ob, romp);
@@ -38,6 +41,13 @@ function burenVoor(ob: Opbouw, romp: string): { kant: Kant; buur: string }[] {
   } else if (zone === "midden") {
     if (b.links) uit.push({ kant: "links", buur: b.links });
     if (b.rechts) uit.push({ kant: "rechts", buur: b.rechts });
+  } else if (zone === "heleRand") {
+    const ouder = ob.knopen[romp]!.ouder;
+    if (ouder !== undefined && ouder !== DOOS && ouder !== ob.onder)
+      for (const { kant, buur } of burenVoor(ob, ouder)) {
+        if (zoneVan(ob.knopen[buur]) === "midden") uit.push({ kant, buur });
+        for (const n of kinderenVan(ob, buur, DOOS).filter((x) => zoneVan(ob.knopen[x]) === "heleRand")) uit.push({ kant, buur: n });
+      }
   }
   return uit;
 }
@@ -85,14 +95,17 @@ export function naadWanden(o: Ontwerp, romp: string): Kant[] {
   if (!heeftOpbouw(o)) return voor.map((x) => x.kant);
   const maten = new Map(rompMaten(o).rompen.map((x) => [x.naam, x]));
   const zelf = maten.get(romp);
-  return voor
+  const dicht = voor
     .filter(({ buur }) => {
       const b = maten.get(buur);
       if (!zelf || !b) return true;
+      // (ZO5: een lagere middenbak staat niet voor de wand van een bak op een hogere laag)
+      if (b.y + b.bak.bekleed.hoogte <= zelf.y + 1e-9 || b.y >= zelf.y + zelf.bak.bekleed.hoogte - 1e-9) return false;
       const tussen = Math.abs(zelf.x - b.x) - (zelf.bak.bekleed.lengte + b.bak.bekleed.lengte) / 2;
       return tussen < NAAD_MAX - 1e-9;
     })
     .map((x) => x.kant);
+  return [...new Set(dicht)];
 }
 
 /**
@@ -121,15 +134,22 @@ export function soortSleutel(o: Ontwerp, romp: string): string {
   const m = rompMaten(o).rompen.find((x) => x.naam === romp);
   if (!k || !m) return `${romp}|`;
   const zone = zoneVan(k);
-  const armstel = k.koppeling.soort === "zwenk" ? JSON.stringify(ob.armstellen?.[k.koppeling.armstel] ?? {}) : "";
-  // wat zij draagt, hoort bij haar soort (de gaten in haar wanden): per kind de zone, de koppeling, het armstel en de maten
+  const stelVan = (x: Knoop) => (x.koppeling.soort === "zwenk" ? JSON.stringify(ob.armstellen?.[x.koppeling.armstel] ?? {}) : "");
+  const armstel = stelVan(k);
+  // wat zij draagt, hoort bij haar soort (de gaten in haar wanden), op elke laag erboven: per kind de zone, de koppeling, het
+  // armstel en de maten
   const maten = new Map(rompMaten(o).rompen.map((x) => [x.naam, x]));
-  const draagt = kinderenVan(ob, romp, DOOS).map((n) => {
+  const last = (naam: string): string => kinderenVan(ob, naam, DOOS).map((n) => {
     const kk = ob.knopen[n]!;
     const km = maten.get(n);
-    const stel = kk.koppeling.soort === "zwenk" ? JSON.stringify(ob.armstellen?.[kk.koppeling.armstel] ?? {}) : "";
-    return `${zoneVan(kk) ?? ""}:${kk.koppeling.soort}:${stel}:${km?.Li ?? ""}x${km?.Hi ?? ""}`;
+    const boven = last(n);
+    return `${zoneVan(kk) ?? ""}:${kk.koppeling.soort}:${stelVan(kk)}:${km?.Li ?? ""}x${km?.Hi ?? ""}${boven ? `(${boven})` : ""}`;
   }).sort().join(";");
+  const draagt = last(romp);
+  // AK3, HB5: een bak op een bak: haar laag (elke laag komt apart op de armen) en de bakken eronder: waar haar draaipunten
+  // zitten, volgt ook uit de armen van de bak die haar draagt
+  const onder: string[] = [];
+  for (let nu = k.ouder; nu !== undefined && nu !== DOOS && nu !== ob.onder && onder.length < 8; nu = ob.knopen[nu]?.ouder) if (ob.knopen[nu]) onder.push(`${ob.knopen[nu]!.koppeling.soort}:${stelVan(ob.knopen[nu]!)}:${maten.get(nu)?.Li ?? ""}`);
   // links en rechts zijn elkaars spiegelbeeld: dezelfde soort
-  return `${m.Li}x${m.Wi}x${m.Hi}|${k.koppeling.soort}|${armstel}|${zone === "links" || zone === "rechts" ? "zij" : (zone ?? "")}|${draagt}|`;
+  return `${m.Li}x${m.Wi}x${m.Hi}|${k.koppeling.soort}|${armstel}|${zone === "links" || zone === "rechts" ? "zij" : (zone ?? "")}|${draagt}|${onder.length ? `${onder.join(">")}|` : ""}`;
 }
