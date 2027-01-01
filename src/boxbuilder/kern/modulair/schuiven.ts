@@ -67,7 +67,7 @@ export function schuiven(o: Ontwerp, r: Pick<TemplateResultaat, "scharnieren" | 
     for (const s of basis) {
       // LO2: het scharnier van de linker romp van de ladetoren heet "rompLinks"; haar romp is de eerste (het segment "bak")
       const romp = rompen.find((n) => s.id === n || s.id.startsWith(`${n}.`)) ?? vormVanOntwerp(o).rompVanScharnier?.(o, s.id);
-      if (romp) uit.push({ id: s.id, soort: "scharnier", sleutel: "box.schuif.romp", romp: rompNaam(o, romp) });
+      if (romp) uit.push({ id: s.id, soort: "scharnier", sleutel: "box.schuif.romp", romp: vormVanOntwerp(o).schuifRomp?.(o, s.id) ?? rompNaam(o, romp) });
     }
   }
   for (const s of vrij.filter((x) => x.module)) {

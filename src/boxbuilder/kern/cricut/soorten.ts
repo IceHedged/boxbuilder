@@ -26,6 +26,8 @@ export const KLEUR = { snijden: "#000000", rillen: "#0096d6", schrijven: "#00a65
 export type Groepnaam = keyof typeof KLEUR;
 /** CR7a: hoogte van de lijnletters, de kleinste hoogte waarbij een code nog geschreven wordt, en de afstand tot een snijlijn. */
 export const CODE = { hoogte: 5, kleinste: 2, vrij: 2, smalste: 8 } as const;
+/** 27.35, BO9: een kruisje op een boorgat: twee lijnen van 5 mm, haaks, evenwijdig aan de randen van het deel. */
+export const KRUIS = 5;
 export const TOL = 1e-6;
 
 export type Materiaalsoort = "papier" | "linnen" | "vouwkarton" | "grijsbord";
@@ -49,6 +51,8 @@ export interface CricutKeuzes {
   grijsbord: boolean;
   /** CR7a: "code met de pen". */
   pen: boolean;
+  /** 27.35, BO10: "boorgaten met de pen": een kruisje op elk boorgat. Ontbreekt het veld, dan staat de keuze aan. */
+  boorgaten?: boolean;
   materialen: Record<string, Partial<MateriaalKeuze>>;
 }
 export const STANDAARD_KEUZES: CricutKeuzes = { overmaten: true, bogen: true, grijsbord: true, pen: true, materialen: {} };
@@ -117,6 +121,11 @@ export interface Materiaalgroep {
   geenBestand?: "geen-maat" | "past-niet";
   /** Grijsbord: de codes van de delen met een inkeping (niet door de plaat): die blijft handwerk. */
   handwerk?: string[];
+  /**
+   * 27.35, BO10: grijsbord bij de werkwijze boren: per deel (`CricutDeel.id`) de middens van zijn boorgaten, in de assen
+   * van de contour (y omlaag), met de doorsnee. De Cricut snijdt een boorgat niet: het staat niet in `sneden`.
+   */
+  boorgaten?: Record<string, { x: number; y: number; d: number }[]>;
 }
 
 // ── Stap 2: opschonen en bewerken (CI4, CI8, CI9, CI10, CI13, CI15) ────────────────────────────────────────────────

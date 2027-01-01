@@ -109,6 +109,8 @@ export interface VlakExtra {
    * uitslag (H3, H15: de omslag over de rand, de wanden) rekent met deze dikte in plaats van t van het ontwerp.
    */
   t?: number;
+  /** H2, 27.35 (0.9.12): de eigen omslag van dit vlak in plaats van o van het ontwerp; de omslag die de gebruiker bij de laag kiest, gaat voor. */
+  o?: number;
   /**
    * N55 (besluit V19): aan de onderrand van de korte wanden (wandC) hangt een deel met een scharnier onder het papier
    * (D2: de deuren aan de achterranden van de zijwanden). Het vlak wordt dan stuk per stuk bekleed, en het stuk van zo'n

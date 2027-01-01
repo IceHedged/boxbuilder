@@ -290,7 +290,7 @@ function berekenModules(o: Ontwerp, romp?: string): TemplateResultaat {
   const geopend0 = metOpeningen(basis, doosOpeningen, t, undefined, nr, o.modulair?.losVan !== undefined);
   // LO1, V623 (0.9.6): een romp van de ladetoren: de wanden C lopen naast de lades door tot de voorrand
   const lade = new Set((mod.plan.lades ?? []).flatMap((l) => l.exemplaren.map((e) => e.pad)));
-  const geopend = BASIS[m.losUit ?? m.basis].wandenDoor ? wandenTotVoorrand(geopend0, doosOpeningen.filter((x) => lade.has(x.pad)), t) : geopend0;
+  const geopend = m.wandenDoor || BASIS[m.losUit ?? m.basis].wandenDoor ? wandenTotVoorrand(geopend0, doosOpeningen.filter((x) => lade.has(x.pad)), t) : geopend0;
   const wanden = metVrijeGaten(metSchotOpeningen(geopend, mod.plan.schotOpeningen ?? []), mod.plan.vrijeGaten ?? [], t);
   if (inBak.length) {
     const nieuw = new Map<string, string[]>();

@@ -5,7 +5,9 @@ import { CONTROLE, MARGE, plaatsControle, tegelVoorLabel, type Rechthoek, type T
 import type { Lijn, Punt } from "../kern/uitslag";
 import { breedtePt } from "../../gedeeld/lettertype/maten";
 import { pasGrootte } from "./aftekentekening";
+import { codesOpTegels, matenOpTegels } from "./tegelcode";
 import { STIJL } from "./uitslag";
+import { boorkruisSvg } from "./boorkruis";
 
 export interface TegelTeksten {
   /** P1: "Print op werkelijke grootte (100 %)". */
@@ -18,6 +20,8 @@ export interface TegelTeksten {
   getal: (n: number) => string;
   /** V296 (hotfix 0.9.1): "Leg de mal op de buitenkant.", alleen op een vel met een vorm uit een SVG. */
   mal?: string;
+  /** 27.35, FA13, BO11 (0.9.12): "Schrijf op elk deel zijn code.", alleen bij een ontwerp met boorgaten: dan staat de code in elk deel. */
+  codes?: string;
 }
 
 const n3 = (n: number) => String(Math.round(n * 1000) / 1000 + 0);
@@ -60,6 +64,26 @@ function maatlabels(a: Aftekening, getal: (n: number) => string) {
   );
 }
 
+/** 27.35, FA13, BO11: de maten en de codes van de delen op één tegel, vrij van de kruisjes en van elkaar. */
+function codeTeksten(a: Aftekening, ind: Tegelindeling, tegel: Tegel, t: TegelTeksten, gaten: { omtrek: Punt[] }[], o: Punt): string[] {
+  const open = gaten.map((k) => {
+    const [xs, ys] = [k.omtrek.map((p) => p.x), k.omtrek.map((p) => p.y)];
+    return { x: Math.min(...xs), y: Math.min(...ys), b: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
+  });
+  const maten = matenOpTegels(a, ind, open, t.getal);
+  const codes = codesOpTegels(a, ind, [...open, ...maten.map((m) => m.kader)]);
+  const midden = (k: Rechthoek) => ({ x: n3(k.x + k.b / 2 + o.x), y: n3(k.y + k.h / 2 + o.y) });
+  const regel = (k: Rechthoek, inhoud: string, extra: string) => `<text x="${midden(k).x}" y="${midden(k).y}" font-family="sans-serif" text-anchor="middle" dominant-baseline="central" fill="#111" ${extra}>${escape(inhoud)}</text>`;
+  return [
+    ...maten.filter((m) => m.tegel === tegel.code).flatMap(({ kader: k, tekst: w }) => [
+      `<rect x="${n3(k.x + o.x)}" y="${n3(k.y + o.y)}" width="${n3(k.b)}" height="${n3(k.h)}" fill="#fff" fill-opacity="0.85"/>`,
+      regel(k, w, `font-size="${MAAT}" data-maat="${escape(w)}"`),
+    ]),
+    ...codes.filter((c) => c.tegel === tegel.code).map(({ kader: k, tekst: w, letter, staand }) =>
+      regel(k, w, `font-size="${letter}" font-weight="bold"${staand ? ` transform="rotate(-90 ${midden(k).x} ${midden(k).y})"` : ""} data-deelcode="${escape(w)}"`)),
+  ];
+}
+
 /** P1–P6: één tegel als A4-pagina op ware grootte. */
 export function tegelSvg(
   a: Aftekening,
@@ -72,7 +96,7 @@ export function tegelSvg(
   /** H28, MG9 (MM5): de omtrek van elke inkeping (velcoördinaten); alleen op de tegels waar zij op ligt. */
   inkepingen: { omtrek: Punt[] }[] = [],
   /** H30, OP5: de omtrek van elk gat (velcoördinaten), een snijlijn; een uitsparing ligt al in de contour. */
-  gaten: { omtrek: Punt[]; soort: "gat" | "uitsparing" | "knip" }[] = [],
+  gaten: { omtrek: Punt[]; soort: "gat" | "uitsparing" | "knip" | "kruis"; midden?: Punt }[] = [],
 ): string {
   const { pagina } = ind;
   const ox = MARGE - tegel.x;
@@ -109,10 +133,20 @@ export function tegelSvg(
     if (Math.max(...xs) < tegel.x || Math.min(...xs) > tegel.x + tegel.b || Math.max(...ys) < tegel.y || Math.min(...ys) > tegel.y + tegel.h) continue;
     inhoud.push(`<path d="${pad(k.omtrek)}" fill="#fff" stroke="${STIJL.snij.kleur}" stroke-width="${STIJL.snij.dikte}" data-gat="omtrek"/>`);
   }
+  // 27.35, BO11: het kruisje van een boorgat op ware grootte; op een naad op beide tegels
+  for (const k of gaten) {
+    if (k.soort !== "kruis" || !k.midden) continue;
+    const xs = k.omtrek.map((p) => p.x);
+    const ys = k.omtrek.map((p) => p.y);
+    if (Math.max(...xs) < tegel.x || Math.min(...xs) > tegel.x + tegel.b || Math.max(...ys) < tegel.y || Math.min(...ys) > tegel.y + tegel.h) continue;
+    inhoud.push(boorkruisSvg(k.midden, 1));
+  }
   delen.push(`<g clip-path="url(#${clip})"><g transform="translate(${n3(ox)} ${n3(oy)})">${inhoud.join("")}</g></g>`);
 
+  // 27.35, FA13, BO11: bij een ontwerp met boorgaten de maten in hun eigen deel en in elk deel zijn code
+  if (t.codes) delen.push(...codeTeksten(a, ind, tegel, t, gaten, { x: ox, y: oy }));
   // P6: maatlabels alleen op hun eigen tegel, helemaal binnen die tegel
-  for (const l of maatlabels(a, t.getal)) {
+  for (const l of t.codes ? [] : maatlabels(a, t.getal)) {
     const plaats = tegelVoorLabel(ind, l.midden, l);
     if (plaats.tegel.code !== tegel.code) continue;
     const x = plaats.x + ox;
@@ -160,6 +194,8 @@ export function tegelSvg(
   if (b.onder) delen.push(tekst(pagina.b / 2, pagina.h - 3, `↓ ${b.onder}`, 'text-anchor="middle"'));
   // V296: op welke kant de mal komt (in de marge onder, links)
   if (t.mal) delen.push(tekst(MARGE, pagina.h - 3, t.mal, 'data-mal="1"'));
+
+  if (t.codes) delen.push(tekst(MARGE, pagina.h - 3, t.codes, 'data-codezin="1"'));
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${pagina.b}mm" height="${pagina.h}mm" viewBox="0 0 ${pagina.b} ${pagina.h}">${delen.join("\n")}</svg>`;
 }

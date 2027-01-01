@@ -3,12 +3,13 @@
 // van een niveau (MU2, ME1), Uit elkaar (MU9), de maat van de gekozen cel (MU10) en de boom van Opbouw (MU8).
 // Zuivere functies; elk gereedschap gaat door `pasToe` (MK4): er is geen tweede weg naar een ontwerp.
 import type { Maatlijn } from "../maatlijnen";
-import type { Ontwerp, Vakindeling } from "../ontwerp";
+import { standaardInstellingen, waarde, type Ontwerp, type Vakindeling } from "../ontwerp";
 import type { LinnenScharnier } from "../scharnieren";
 import type { Blok3D, Scharnier, Vec3 } from "../ruimte";
 import { berekenTemplate } from "../templates";
+import { vakregels } from "../templates/gemeen";
 import type { TemplateResultaat } from "../templates/type";
-import { vakRechthoeken, vakMaten } from "../bouwstenen/vakindeling";
+import { controleer, vakRechthoeken, vakMaten, type Vakregels } from "../bouwstenen/vakindeling";
 import { doosMaten, type CelMaten, type RuimteMaten } from "./cellen";
 import { bakIn, FRONTPLAAT_DIKTE, inzetIn, ladeIn, plateauIn, niveausVan, SEGMENT_DOOS, STANDAARD_MODULAIR, type DekSoort, type DeurScharnier, type Kant, type ModuleMagneet, type Niveau, type Ruimte } from "./boom";
 import type { Uitsnede, UitsnedeVorm } from "../bouwstenen/inzet";
@@ -17,9 +18,11 @@ import { plaatsModule, type EigenModule } from "./eigen-module";
 import { type BakPlaats, type ModulairPlan } from "./modules";
 // B4 (0.9.5): LUCHT en inBak staan in module/gedeeld.ts (ook voor de beweging van een bak met een lade, LN2)
 import { inBak, LUCHT, type RompBak } from "./module/gedeeld";
+import { alsRijen, handvatMaten, metHandvatDikte } from "./module/handvat";
 import { BAK_BEWEGING } from "./module/lade";
-import { laagVan, meerRompen, padInRomp, rompNamen, rompRuimte } from "./rompen";
-import { ROMP_TEKEN } from "./boom";
+import { eersteRomp, laagVan, meerRompen, metRompRuimte, padInRomp, rompNamen, rompOntwerp, rompRuimte } from "./rompen";
+import { ROMP_TEKEN, splitsRompPad } from "./boom";
+import { vormVanOntwerp } from "../contract/vormen";
 import { regelsVan } from "../contract/vormen-regels";
 
 /** MU5: de cel om een cel in een bak (Alt + klik); een cel van de doos heeft er geen. */
@@ -83,14 +86,59 @@ export function moduleGeest(o: Ontwerp, module: EigenModule, pad: string): Geest
 }
 
 /**
+ * H12, V4 (C3): de regels voor de vakken van een segment (een romp, of een cel daarin): die van de instellingen, of 27.35, FA23 (0.9.12)
+ * de eigen verhouding die de vorm aan deze romp geeft. `eigen`: de vorm gaf haar.
+ */
+export function vakregelsVan(o: Ontwerp, segment: string): Vakregels & { eigen: boolean } {
+  const romp = splitsRompPad(segment).romp ?? (meerRompen(o) && rompNamen(o).includes(segment) ? segment : eersteRomp(o));
+  const eigen = o.template === "modulair" ? vormVanOntwerp(o).vakregels?.(o, romp) : undefined;
+  return { ...vakregels(o), ...eigen, eigen: eigen !== undefined };
+}
+
+/**
+ * 27.35, FA23, MO3 (0.9.12): past deze indeling ook in een romp met een handvat? Haar handvatschot is dikker dan een gewoon schot: een kaart
+ * van het paneel Vakken die daardoor een te smal vak geeft, toont het paneel niet. Zonder handvat: altijd waar.
+ */
+export function pastMetHandvat(o: Ontwerp, segment: string, vakindeling: Vakindeling, netto: { lengte: number; breedte: number }, ts: number): boolean {
+  const handvat = o.template === "modulair" && meerRompen(o) && rompNamen(o).includes(segment) ? rompRuimte(o, segment).handvat : undefined;
+  if (!handvat) return true;
+  // (één rij wordt als rijen gebouwd: `indelingInRomp`)
+  const vi = alsRijen(vakindeling) ?? vakindeling;
+  const dik = metHandvatDikte({ vakindeling: vi, handvat: { ...handvat, schot: Math.min(handvat.schot, vi.rijen.length - 2) } }, o.instellingen.t ?? standaardInstellingen.t);
+  return !controleer(dik.vakindeling, netto, ts, vakregelsVan(o, segment)).length;
+}
+
+/**
+ * RP1: een nieuwe vakindeling voor de ruimte van een romp. 27.35, MO3, FA22 (0.9.12): heeft zij een handvat en is de nieuwe indeling
+ * één rij met schotten van wand tot wand, dan draait het handvat mee: dezelfde vakken als rijen (`alsRijen`). Had elke rij één vak, dan
+ * houdt de inhoud haar nummer; anders blijft de inhoud van de eerste rij in haar vak ("0.2" wordt "2.0").
+ */
+function indelingInRomp(o: Ontwerp, romp: string, vakindeling: Vakindeling): Ontwerp | Weigering {
+  const zet = (v: Vakindeling) => pasToe(o, { soort: "indeling", vakindeling: v }, padInRomp(o, romp, ""));
+  const { handvat, vakindeling: oud } = rompRuimte(o, romp);
+  const rijen = handvat && alsRijen(vakindeling);
+  if (!rijen) return zet(vakindeling);
+  if (oud.rijen.every((r) => r.vakken.length === 1)) return zet(rijen);
+  const na = zet(vakindeling);
+  const eigen = rompOntwerp(o, romp);
+  // (te smal voor een greepgat aan die kant, `handvatSmal`: het handvat vervalt)
+  if (isWeigering(na) || !handvatMaten(waarde(eigen, rijen.richting === "lengte" ? "Li" : "Wi")).past) return na;
+  const ruimte = rompRuimte(na, romp);
+  const inhoud = Object.fromEntries(Object.entries(ruimte.inhoud).map(([k, v]) => [k.split(".").reverse().join("."), v]));
+  return metRompRuimte(na, romp, { ...ruimte, vakindeling: rijen, inhoud, handvat: { ...handvat, schot: Math.min(handvat.schot, rijen.rijen.length - 2) } });
+}
+
+/**
  * MU1, MA7: een nieuwe vakindeling voor een segment. Bij een modulaire doos staat de vakindeling in de boom (het
  * segment "bak" = de ruimte van de doos; anders het pad van de cel met de bak); de inhoud verhuist mee (MA4) en de
  * kaders gelden (MR22). Bij elke andere template staat zij in `segmenten` (H12, ongewijzigd).
  */
-export function zetVakindeling(o: Ontwerp, segment: string, vakindeling: Vakindeling): Ontwerp | Weigering {
+export function zetVakindeling(o: Ontwerp, segment: string, nieuw: Vakindeling): Ontwerp | Weigering {
+  // 27.35, MO3: de indeling van het resultaat heeft bij een handvatschot een afgeleid veld: dat hoort niet in het ontwerp
+  const vakindeling = nieuw.rijen.some((r) => "schotDikker" in r) ? { ...nieuw, rijen: nieuw.rijen.map(({ schotDikker: _d, ...rij }) => rij) } : nieuw;
   // RP1 (0.9.6, stap D; V574): in een doos met meer rompen is het segment van een romp haar naam ("laag1", "laag2",
   // "zwenkLinks"): het pad van haar ruimte ("" voor de eerste, anders "laag2~"). Eén romp: zoals altijd (G22)
-  if (o.template === "modulair" && meerRompen(o) && rompNamen(o).includes(segment)) return pasToe(o, { soort: "indeling", vakindeling }, padInRomp(o, segment, ""));
+  if (o.template === "modulair" && meerRompen(o) && rompNamen(o).includes(segment)) return indelingInRomp(o, segment, vakindeling);
   if (o.template === "modulair") return pasToe(o, { soort: "indeling", vakindeling }, segment === SEGMENT_DOOS ? "" : segment);
   return { ...o, segmenten: { ...(o.segmenten ?? {}), [segment]: { ...(o.segmenten?.[segment] ?? {}), vakindeling } } };
 }

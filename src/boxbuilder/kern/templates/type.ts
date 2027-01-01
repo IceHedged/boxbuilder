@@ -161,6 +161,8 @@ export interface Hulpmiddel {
   voor?: string;
   /** GV3, V997 (0.9.7, stap H; STOP 3, vraag 11): de mal voor de legplanken past in geen rest van de vellen: uit een extra stuk karton. */
   extra?: true;
+  /** 27.35, BO6 (0.9.12): de sleutel van de eigen regel in de stuklijst; {l}, {b} en {n} zijn de lengte, de breedte en het aantal. */
+  regel?: string;
 }
 
 /** Linnen (H2.1) of een linnen deel zonder bord (stofklep chitsu B). */

@@ -4518,6 +4518,312 @@ De gebruiker is akkoord met elk voorstel. Bij V2 geldt: zo laten, en het draagvl
 | V1006 | Na STOP 3; hoort bij antwoord 10a (V1000); vervangt de twee zinnen van V983 onder "Let op". **Bleven de flappen droog en zegt geen zin bij het plaatsen dat zij lijm krijgen, dan staat het onder "Let op".** | Aanslag, richel, geleider, magneetsteun, magneetvlak: "Smeer bij het plaatsen ook de flappen (8 mm) in en druk ze aan." | SC6 c |
 | V1007 | Na STOP 3; hoort bij antwoord 10a (V1000 en V1001). **Wat de volle matrix vond toen de drie pakketten samen waren.** (1) Het strookje volgt de eigen dikte van het deel: bij een steun of scharniersteun van 3,5 is de uitsnede 8 × 3,5 en liggen de vouwlijnen op de rand van de plaat; zij lagen op 2. De velmaat blijft. (2) Het vel met flappen om de kopse kant en de omslagen van de Molenwiek kiezen hun eigen zicht. (3) Een schot met een vrij gat bestaat in het model uit stukken: de zin noemt één plaat ("Leg SO1 plat op het vel"), en bijna doorzichtig is het helemaal doorzichtig. | `modulair-mat-077@standaard`: KS1 57 hoog, vel 126,5 × 117,5, vouwlijnen op 57 en 60,5; geen telling van een beeldcontrole hoger dan vóór STOP 3 | H11.2, 27.23, KP4, KH5, V398 |
 
+### 27.35 De opbouw van de zwenkdoos: rompen met koppelingen (vanaf 0.9.12)
+
+**Voorstel 0.9.12** (het plan `docs/Bound – plan 0.9.12 opbouw (één template, rompen met koppelingen).md`, met de besluiten B1 tot en met B10 van de gebruiker van 31 december 2026). De vorm zwenkdoos (27.31, de zwenkniveaus) wordt een opbouw: een boom van rompen, elk met een plaats en een koppeling. Een zwenkdoos zonder het veld `opbouw` is en blijft de zwenkdoos van 27.31 (GG1, OU1). De regels van 27.31 over de rompen en de zwenkniveaus blijven gelden; deze paragraaf breidt ze uit. De regels zijn in fase A overgenomen uit het plan; wat fase A vond, staat onder "Bevindingen van fase A". Een waarde met "voorstel" is voorlopig tot het antwoord van de gebruiker bij een stop.
+
+- De voorbeelden rekenen met t = 2, p = 0,2, ts = 2,4 en c = 1. De **Zwenkdoos** is 240 × 150 × 60 met twee bakken van 40 hoog (27.31).
+- **Niet in 0.9.12:** de bestaande templates als voorbeeld in de opbouw, de soorten plaat en huls, de plaatsen naast, om en over, de koppelingen Schuif en Draai, metalen beslag, een sierband over meer rompen, een contract voor toebehoren.
+
+**Begrippen.**
+
+| Begrip | Betekenis |
+| --- | --- |
+| Romp | Een deel met een eigen plaats in de boom (27.31, rompen). Twee soorten in deze ronde: bak en schaal. |
+| Bak | Een romp met een eigen ruimte: vakindeling en modules. |
+| Schaal | Een deel van een bak: een lange wand, een half dak en twee halve kopwanden. Zij heeft geen ruimte en geen modules. Twee schalen vormen de kap. |
+| Knoop | De gegevens van één romp in de boom: ouder, plaats, koppeling, maten. |
+| Laag | Het aantal koppelingen tussen een romp en de eerste romp. |
+| Plaats | Waar de romp op de ouder zit: een zone op de rand (links, midden, rechts, heleRand), een lange rand (voor, achter; alleen voor een schaal), of een cel. |
+| Koppeling | vast, los, zwenk (met een armstel), scharnier. |
+| Armstel | De 4 armen van één zwenkkoppeling: 2 op de voorwand, 2 op de achterwand. Soort: ketting of trap. |
+| Ketting | Elke arm heeft 2 draaipunten. Eén romp per armstel. Een bak kan de bak erboven dragen. |
+| Trap | Elke strip heeft een draaipunt per bakje. Eén armstel draagt 2 tot en met 4 bakjes. |
+| Middenbak | Een bak op de zone midden met de koppeling Vast. |
+| Handvatschot | Een schot dat boven de rand uitsteekt en een greepgat heeft. |
+| Eisen en aanbod | Wat een bouwsteen nodig heeft (een vrije zone, een dichte wand) en wat hij bezet. |
+
+**Gegevens (GG).** Het model van 27.31, rompen blijft: de eerste romp is `modulair.ruimte`; elke andere romp staat onder haar naam in `modulair.rompen`; een pad in een romp is `naam~pad`. De opbouw is één optioneel veld `opbouw` in het veld `modulair.zwenk`, met `knopen` (per romp: `ouder`, `soort` bak of schaal, `plaats`, `koppeling`, `titel`, `maten`, `gelijkAan`) en `armstellen` (per naam: `soort` ketting of trap, `lagen`, `breedte`, `splitpen`, `openHoek`). De plaats is een zone op de rand (`op`: links, midden, rechts, heleRand), een lange rand (`rand`: voor, achter; alleen een schaal) of een cel (`cel`). De koppeling is vast, los (met `speling`), zwenk (met de naam van haar armstel) of scharnier (met `hoek`).
+
+| # | Regel |
+| --- | --- |
+| GG1 | **De standaard.** Ontbreekt `opbouw`, dan geldt de zwenkdoos van nu: twee bakken `zwenkLinks` en `zwenkRechts` op de zones links en rechts, elk met een armstel ketting met de waarden van `ZWENK`. Er staat dan niets in het bestand (G21). De velden `hb` en `splitpen` blijven werken. |
+| GG2 | **Namen.** De bakken op links en rechts van de doos houden de namen `zwenkLinks` en `zwenkRechts`. Zo blijft elk pad in een bestaand bestand geldig. Elke andere romp krijgt een naam `r1`, `r2`, … van de app. Een naam verandert niet meer. De gebruiker ziet `titel`, of een afgeleide naam ("Zwenkbak links, laag 2", "Middenbak", "Kap voor"). |
+| GG3 | **Het schema** (`kern/bestand.ts`) leest en schrijft het veld. Een waarde buiten dit hoofdstuk wordt geweigerd. Een bestand van 0.9.11 leest en schrijft gelijk aan nu. |
+| GG4 | **De wijziging.** Zodra de gebruiker iets aan de boom verandert, schrijft de app de hele boom in het veld, ook de twee standaardbakken. Is de boom weer gelijk aan de standaard, dan verdwijnt het veld. |
+| GG5 | **Codes van de delen** (27.31, handleiding en stuklijst). De letters `Z` en `ZR` van nu blijven voor de twee standaardbakken. Voor elke andere soort romp stelt fase A een schema voor (voorstel: `M` voor de middenbak, `Z2`, `Z3`, … per soort zwenkbak in de volgorde van de boom, `K` voor een schaal, `T` voor een bakje van de trap) en vraagt het bij STOP 1. |
+
+
+
+**Eén template (ET).**
+
+| # | Regel |
+| --- | --- |
+| ET1 | **Eén kaart.** De zes dozen en hun varianten komen uit de kaart "Zwenkdoos" (sleutel `zwenkdoos`). De kaart opent de zwenkdoos van nu. De andere voorbeelden staan in de bibliotheek van voorbeelden (het plan, hoofdstuk 8). |
+| ET2 | **Geen regel op naam.** Geen regel noemt een voorbeeld of een vaste combinatie. Elke regel leest de boom. |
+| ET3 | **Eisen en aanbod.** De opbouw leidt per romp af wat de tabel `BASIS` nu voor de hele basis vastlegt (Eisen en aanbod). Een module leest die afleiding via het contract van de vorm. |
+| ET4 | **Contract per koppeling.** Elke koppeling staat in een eigen bestand en levert: karton, blokken, onderdelen, samenvoegingen, bekleding, beweging, maatlijnen, teksten, meldingen en tests (zoals het contract van een module, 27.7). Een nieuwe koppeling in een latere ronde is een nieuw bestand en één regel in de lijst van de vorm. |
+| ET5 | **Weigeren met reden.** Een weigering heeft een code, een reden en een remedie (AR10). |
+| ET6 | **Parameters.** Elke maat is afgeleid of vastgezet. De app wijzigt een vastgezette maat nooit zelf. |
+
+**De boom (OB).**
+
+| # | Regel |
+| --- | --- |
+| OB1 | Een ontwerp heeft precies één eerste romp (laag 0). Zij staat op de tafel. Haar maten zijn de invoer Li, Wi, Hi (H11.1). |
+| OB2 | Elke andere romp heeft precies één ouder, één plaats en één koppeling. |
+| OB3 | De diepste romp staat op laag 4 (B2). Laag 5: weigering `opbouwLaag`, reden "De opbouw is ten hoogste 4 lagen diep", remedie "Hang de romp aan een lagere romp". |
+| OB4 | Een romp deelt met het ontwerp: t, p, de pasregels, de instellingen en de bekleding. Zij heeft eigen: haar soort, haar ruimte, haar maten, haar koppeling en haar plaats. |
+| OB5 | Een maat die ontbreekt, is afgeleid uit de ouder en de plaats (ZO). Een vastgezette maat die niet past: weigering `opbouwMaat` met de grootste waarde die past. |
+| OB6 | Verwijdert de gebruiker een romp, dan vervallen haar kinderen en haar armstel. De app vraagt eerst, en noemt wat vervalt. |
+| OB7 | Rompen met dezelfde maten, dezelfde inhoud en dezelfde koppeling zijn één soort: één keer gebouwd, met "× n" (27.31, handleiding en stuklijst). |
+| OB8 | **Zet eronder.** De gebruiker zet een nieuwe eerste romp onder het ontwerp: een ladevak of een ladekast. De oude eerste romp wordt een knoop met de koppeling Vast op heleRand. Alle lagen schuiven één op. Komt een romp daardoor op laag 5: weigering `opbouwLaag`. De ruimte van de doos blijft `modulair.ruimte`; fase A stelt voor hoe de nieuwe eerste romp in het model staat zonder dat een bestaand pad verandert, en meldt het bij STOP 1. |
+
+**Koppelingen (KL).**
+
+| # | Regel |
+| --- | --- |
+| KL1 | **Vast.** De romp is op de rand van de ouder gelijmd, met haar bodem op de rand. De handleiding geeft een stap "lijmen" met de maat tot de kopwand. |
+| KL2 | **Los.** Op de rand: de romp rust op de rand van de ouder en tegen de buren; geen armen; de pasregel van de losse bak geldt langs Li (27.6, de speling van een losse bak). In een cel: de bestaande module losse bak, ongewijzigd. |
+| KL3 | **Zwenk.** De romp hangt met een armstel aan de ouder (AK, AT). Zij blijft recht (27.31, beweging, `recht`). |
+| KL4 | **Scharnier.** Alleen voor een schaal, op een lange rand van de ouder (SA). Van linnen (B6). |
+| KL5 | De gebruiker kan de koppeling van een romp wijzigen als de plaats haar aanneemt: vast, los en zwenk op een zone; scharnier op een lange rand. De app rekent opnieuw en meldt wat niet meer past (PA2). |
+
+**Zones op de rand (ZO).**
+
+Lb = de beklede lengte van de ouder. m = de beklede lengte van de middenbak. "Links–rechts" loopt langs Li.
+
+| # | Regel |
+| --- | --- |
+| ZO1 | Een zone bevat ten hoogste één romp. De zone heleRand sluit links, midden en rechts uit. Bezet: weigering `opbouwZone`. Uitzondering: de bakjes van één trap delen de zone heleRand. |
+| ZO2 | **Links en rechts zonder midden** (27.31, zwenkniveaus, ongewijzigd): Li van de romp = (Lb − c) ÷ 2 − 2p − 2t, naar beneden op 0,5. |
+| ZO3 | **Links en rechts met midden:** Li van de romp = (Lb − m − 2c) ÷ 2 − 2p − 2t, naar beneden op 0,5. |
+| ZO4 | **Midden:** Li van de middenbak is invoer; standaard 56 (karton buiten 60); kleinst 30. Zij staat in het midden van de lengte. |
+| ZO5 | Wi van een romp op de rand = Wi van de ouder, min de inspringing van ZO8. Hi van een zwenkbak: standaard hb − t met hb = 40 (27.31, zwenkniveaus). Hi van de middenbak: standaard de hoogte van alle lagen zwenkbakken naast haar; de gebruiker mag haar hoger of lager maken. |
+| ZO6 | **Meer lagen.** Op een zwenkbak kan een zwenkbak hangen, op de zone heleRand van die bak, tot laag 4. Haar lengte volgt uit haar ouder zoals ZO2 uit de doos volgt, maar zonder te delen door 2: Li = Lb van de ouder − 2p − 2t − `korter`. |
+| ZO7 | **Korter per laag.** `korter` is 0 (standaard) of een waarde van de gebruiker (doos 5). De bak blijft aan de kant van het midden gelijk met haar ouder; zij is korter aan de buitenkant. |
+| ZO8 | **Inspringing.** Onder een kap staat een romp binnen de kap: aan elke lange zijde ts + de dikte van de arm + de kop van de splitpen + 1; aan elke kopse zijde ts + 1. Zonder kap is de inspringing 0. |
+| ZO9 | De gebruiker kan de lengte van links en rechts apart vastzetten. De som met het midden en de naden mag niet groter zijn dan Lb. |
+
+Voorbeeld ZO2 (de Zwenkdoos, 240 × 150 × 60): Lb = 244,4; Li = (244,4 − 1) ÷ 2 − 0,4 − 4 = 117,3 → 117; de beklede bak is 121,4; de naad is 244,4 − 2 × 121,4 = 1,6.
+
+Voorbeeld ZO3 (300 × 150 × 60 met een middenbak van 56): Lb = 304,4; m = 60,4; Li = (304,4 − 60,4 − 2) ÷ 2 − 4,4 = 116,6 → 116,5; de beklede bak is 120,9; over: 304,4 − 60,4 − 2 × 120,9 = 2,2, dus 1,1 aan elke kant van de middenbak.
+
+**Armstel, ketting (AK).**
+
+| # | Regel |
+| --- | --- |
+| AK1 | De regels van 27.31 over de armen en draaipunten, de splitpen en de beweging gelden ongewijzigd voor elke ketting: de armlengte, de draaipunten, de eindstop (de bak rust ten minste ts + 2 op de rand), de splitpen, het gat, de baan. |
+| AK2 | De rekenfunctie van één armstel krijgt als invoer: de beklede lengte van de bak, de plaats van de kopwand van de ouder, de hoogte van het draaipunt en de velden van het armstel. Zij krijgt niet het ontwerp. Zo geldt zij voor laag 1 tot en met 4, met en zonder middenbak. De functies komen uit `regels.ts` (`zwenkMaten`, `zwenkPlaats`, `armAfstand`, de bouw van een arm, `splitpenBlokken`) en gaan in fase B naar `vormen/zwenk/armstel.ts` (het plan, SR7). |
+| AK3 | **Meer lagen.** De ouder van laag n is de bak van laag n − 1. De draaipunten van twee armstellen in dezelfde wand staan ten minste 12 van elkaar (27.31, armen en draaipunten, `rand`). Staan zij dichter: de app schuift het armstel van de hogere laag langs de wand; kan dat niet: weigering `armstelPlaats`. |
+| AK4 | De armen van een hogere laag liggen in hetzelfde vlak als die van de lagere laag als zij elkaar in geen stand raken (BN1). Anders liggen zij één armdikte verder naar buiten; de buitenmaat telt dat mee. |
+| AK5 | Met een middenbak zwenkt een bak naar buiten, van de middenbak af. |
+| AK6 | Een bak die open staat, rust op de rand van haar ouder. Een bak op laag 2 staat dus open naast laag 1, die open naast de doos staat (de foto's 4 en 5). |
+| AK7 | De velden van een armstel: lagen 2 tot en met 4 (standaard 3; bij de werkwijze boren 2, BO2), breedte 10 tot en met 25 (standaard 15), splitpen binnen het kader van 27.31, splitpen en spel. Buiten het kader: weigering met de grens. |
+
+**Armstel, trap (AT).**
+
+Bij de trap heeft elk bakje zijn draaipunten op een andere plaats in de wand. Dicht staan de bakjes recht boven elkaar en ligt de strip schuin. Open staat de strip op de open hoek; de bakjes staan dan hoger en verder opzij, met ruimte ertussen (foto's 1 en 3c).
+
+| # | Regel |
+| --- | --- |
+| AT1 | Eén armstel van de soort trap draagt 2 tot en met 4 bakjes (standaard 3). Alle bakjes zijn kinderen van dezelfde ouder en zijn gelijk (één soort, × n). |
+| AT2 | De afstand d tussen twee draaipunten op de strip is gelijk voor alle bakjes. Dicht: de beklede hoogte van een bakje = d × sin(α), met α de hoek dicht (standaard 30°). De draaipunten verspringen per bakje d × cos(α) langs de wand. |
+| AT3 | Het eerste draaipunt zit in de ouder, 15 onder de rand. Het draaipunt van een bakje zit 15 boven haar onderkant. (Voorstel; 27.31, armen en draaipunten gebruikt 20 en 20 bij een bak van 40. De proef beslist.) |
+| AT4 | Open: de strip staat op de open hoek β = 100° (B7). Een stopnok van 3 lagen grijsbord, 15 × 15, op de wand van de ouder houdt de eerste strip tegen. De plaats van de nok volgt uit β en de breedte van de strip. |
+| AT5 | Per zijde twee evenwijdige strips, met een afstand e langs de wand: e × sin(α) ≥ de breedte van de strip + 1, e naar boven op 0,5 (zoals 27.31, armen en draaipunten). |
+| AT6 | De strip is van grijsbord in lagen, bekleed (B6). Haar lengte is (n × d) + de breedte. Standaard 3 lagen, breedte 15; bij de werkwijze boren 2 lagen (BO2). |
+| AT7 | De bakjes staan binnen de kap (ZO8). Het laatste draaipunt blijft ten minste 12 van het eind van het bakje; anders: weigering `trapLengte` met de kleinste lengte. |
+| AT8 | **Proef.** De waarden van AT2 tot en met AT6 zijn een voorstel. Fase E maakt een proefstuk. De gebruiker bouwt het bij STOP 2 en geeft de uitkomst: het aantal lagen, de breedte, α, de plaats van de nok. Fase F neemt die waarden als standaard. |
+
+**Schaal en kap (SA).**
+
+De kap heeft dezelfde constructie als de schalen van de Vleugelkubus (H18.3 in het regelboek; `kern/templates/d4-vleugelkubus.ts`): lees die regels en gebruik dezelfde formules. Het bestand van de template wordt niet gewijzigd en niet geïmporteerd als het de naam van de template draagt; gedeelde bouwstenen in `kern/bouwstenen/` en `kern/scharnieren.ts` mag de vorm aanroepen.
+
+| # | Regel |
+| --- | --- |
+| SA1 | Een schaal bestaat uit: een lange wand, een half dak en twee halve kopwanden. Zij staat op een lange rand (voor of achter) van de ouder. Twee schalen vormen samen de kap; de naad loopt langs Li over het midden van het dak. |
+| SA2 | De buitenmaat van de kap is gelijk aan de buitenmaat van de ouder (de wanden staan op de rand). De binnenhoogte = de hoogte van alles wat op de rand staat, dicht, + 2. |
+| SA3 | Het scharnier is van linnen, op de onderste buitenribbe van de lange wand (H18.3, M5), met losse stroken die 10 mm op elke plaat liggen (H10). De open hoek: tot de schaal op de tafel rust; de app berekent die hoek. |
+| SA4 | De naad tussen de twee schalen is c. Een sluiting over de naad: de bestaande sluitingen (pen en lus, lint, magneet), één of twee, op het dak. |
+| SA5 | **Handvat van grijsbord** (B6). Een beugel in de vorm van een U, uit 2 lagen grijsbord, bekleed: buiten 120 × 45, been 15 breed. Elk been draait om een splitpen in het dak van één schaal, 10 van de naad. De beugel ligt plat op het dak en klapt omhoog. (Voorstel; vraag bij STOP 1.) |
+| SA6 | Een schaal heeft geen ruimte en neemt geen modules aan. Zij neemt wel een sluiting, een handvat en sier aan. |
+| SA7 | Een kap en een zwenkkoppeling ketting naar buiten sluiten elkaar niet uit; de baancontrole beslist (BN1). Een kap vraagt wel de inspringing van ZO8 voor elke romp op de rand. |
+
+**Modules in een romp (MO).**
+
+| # | Regel |
+| --- | --- |
+| MO1 | Elke bak in de boom, op elke laag, neemt de 9 modules van het register aan, met hun bestaande regels. Een module weet niet op welke laag haar romp staat. |
+| MO2 | **Klep.** Het dek van de soort klep (27.16) mag op elke bak waar niets op de rand staat: de bovenste zwenkbak, de middenbak. Op een romp die beweegt, heeft de klep altijd een klepstop (27.25, klepstop). De klep scharniert aan de wand aan de buitenkant van de doos (doos 2 en 4). |
+| MO3 | **Handvatschot.** Een schot dwars op Li, in het midden van de middenbak, met de keuze "handvat". Het steekt `uitsteek` boven de rand uit (standaard 40; 25 tot en met 80) en heeft een greepgat van 80 × 25 met ronde einden (straal 12,5), 12 onder de bovenrand. De bovenhoeken zijn rond (straal 12). Twee lagen grijsbord (27.23, dikte per deel). Is de bak smaller dan 110: het gat is Wi − 30 breed; onder 50: weigering `handvatSmal`. |
+| MO4 | **Lade onder de middenbak** (doos 2): de bestaande lade in een cel met een dichte bovenkant (LC2), in het deel van de voorwand dat vrij is (Eisen en aanbod). |
+| MO5 | **Ladevak en ladekast** (doos 4 en 5, OB8): een eerste romp met lades naar voren: één lade over de volle lengte, of een vakindeling met lades boven elkaar (27.29, lades boven elkaar). De wanden C lopen door tot de voorrand (zoals `wandenDoor`). Boven een ladevak ligt een dichte bovenkant (LC2); daarop staat de doos. |
+| MO6 | "Bewaar als module" (27.31, eigen modules: bewaren) bewaart een romp met haar inhoud, haar koppeling, haar armstel en haar kinderen. Plaatsen: 27.31, eigen modules: plaatsen; de maten volgen de nieuwe plaats. |
+
+**Eisen en aanbod: wat de opbouw afleidt (ET3).**
+
+De rij van de basis in `BASIS` blijft zoals zij is. De opbouw geeft per romp dezelfde gegevens via nieuwe, optionele aansluitingen in de lichte laag (het plan, SR4). Voor de standaard (GG1) geeft elke aansluiting precies de waarde van de tabel; `meetlat:klein` bewijst dat.
+
+| Gegeven in `BASIS` | In de opbouw afgeleid uit |
+| --- | --- |
+| `dichteWanden` | Per romp en per wand het **deel** dat dicht is: van elk draaipunt 12 naar links en naar rechts (27.31, armen en draaipunten), en elk deel waar een andere romp of een schaal dicht voor staat. Een lade, een deurtje of een vrij gat mag in het vrije deel. |
+| `naadWanden` | Een wand waar een andere romp minder dan 2 × 1,4 voor staat (V567). |
+| `etiketBedekt`, `etiketBedektRomp` | De wanden met armen, en de wanden waar een romp of een schaal voor staat. |
+| `voetjes` | Ja: de eerste romp beweegt niet over de tafel. Onder een schaal die open op de tafel rust, liggen geen voetjes in de weg: de app rekent de open hoek met de hoogte van de voetjes. |
+| `deksel` | Wat op de rand van de romp ligt: per zone een romp, of niets. |
+| `wandenDoor`, `lusjeTerug` | Voor een eerste romp met lades (MO5). |
+| `bovenBuiten` | Ja voor een romp waar niets boven ligt. |
+
+De dichte wand is nu een hele wand (`dichteWandenVan`). Een dicht **deel** is nieuw. Is dat te groot om zonder risico te bouwen (fase A), dan blijft de wand met draaipunten helemaal dicht en krijgt de lade van doos 2 haar plaats via een eerste romp met een ladevak (MO5). Meld de keuze bij STOP 1.
+
+**Controles: pas, baan, volgorde, kantelen (PA, BN, VG, KA).**
+
+De volgorde bij elke wijziging: pas → baan → volgorde → kantelen.
+
+| # | Regel |
+| --- | --- |
+| PA1 | De app leidt elke maat af (OB5). Past een vastgezette maat niet: weigering met de reden en de grootste waarde die past. |
+| PA2 | Wijzigt een ouder van maat, dan volgen de afgeleide kinderen. Een vastgezet kind dat niet meer past: een melding, geen stille wijziging. |
+| BN1 | De bestaande controle KB5 (27.31, botsing van de nieuwe vormen) toetst de hele baan van elke romp die beweegt, met alles wat erin, erop en eraan hangt: tegen de middenbak, de andere bakken, een open klep, de schalen en de armen van een andere laag. |
+| BN2 | Een bak op laag n beweegt met laag n − 1 mee (27.31, beweging, een scharnier met een ouder). De controle toetst elke laag apart, alle lagen samen, en de eindstand. |
+| BN3 | De trap wordt getoetst met de kap open. Met de kap dicht mag de trap niet bewegen: dat is geen botsing maar de volgorde (VG1). |
+| VG1 | De app bepaalt de volgorde van openen met de bestaande fasen (27.31, beweging): eerst de kap, dan de zwenkbakken van onder naar boven of de trap, dan wat in de doos zit, dan de kleppen, dan de lades. De schuif Alles in 3D en de handleiding gebruiken haar. |
+| VG2 | Bestaat er geen volgorde zonder botsing: een melding met de twee delen die elkaar blokkeren. |
+| KA1 | De app berekent het zwaartepunt langs Li en langs Wi, dicht en open. Het moet ten minste `marge` binnen de randen van het grondvlak van de eerste romp liggen. Anders: melding `opbouwKantelt` met het geval en een remedie ("Maak de doos langer", "Kies minder lagen", "Zet de voetjes verder naar buiten"). |
+| KA2 | De massa: karton uit de stuklijst (oppervlak × gewicht; voorstel 1250 g per m² bij 2 mm, evenredig met de dikte); lading 0,5 kg per liter inhoud van een bak. Papier telt niet mee. |
+| KA3 | De gevallen: alles leeg; alles vol; alleen de bakken aan één kant vol en open; de trap vol en open. |
+| KA4 | `marge` (standaard 10), het gewicht van het karton en de lading zijn instellingen in het materiaalprofiel. Kantelen is een melding, geen weigering. |
+
+**Bediening (BD).**
+
+Het venster Opbouw bestaat (`ui/studio/Opbouw.svelte`, 114 regels; het kan nu alleen kiezen). De knopen komen uit `opbouwBomen`; een vorm voegt knopen toe via `eigenKnopen`. De velden van de vorm staan in `vormen/zwenk/paneel.svelte`. Nieuwe schermcode van de opbouw komt in nieuwe onderdelen in de map van de vorm, niet in `Studio.svelte`, `Eigenschappen.svelte` of `Modulairpaneel.svelte` (het plan, SR6).
+
+| # | Regel |
+| --- | --- |
+| BD1 | **Romp toevoegen.** De knop "+ Romp" in het venster Opbouw. De plaatsen van de gekozen ouder die vrij zijn, lichten op in 3D. De gebruiker kiest een plaats, daarna een koppeling. De app stelt de maten voor. Een plaats die niet kan, toont haar reden. |
+| BD2 | Een klik op een romp in 3D kiest haar in het venster, en andersom. |
+| BD3 | **Verplaatsen.** Slepen in het venster naar een andere ouder of plaats. Alles wat aan de romp hangt, gaat mee. Weigeringen: OB3, ZO1, PA1. |
+| BD4 | **Eigenschappen van een romp** (het paneel van de vorm): titel, soort, koppeling, plaats, armstel (soort, lagen, breedte, splitpen), Li, Wi, Hi (elk afgeleid of vastgezet), `korter`, en "Werk in deze romp" (de bestaande keuze "Werken in"). |
+| BD5 | **Gelijk houden.** Links en rechts zijn standaard gekoppeld (`gelijkAan`), ook per laag: een wijziging in de ene geldt voor de andere, gespiegeld. De gebruiker kan dit per paar uitzetten. |
+| BD6 | **Snelle keuzes** boven in het paneel: "Middenbak", "Laag erbij" (links en rechts samen), "Trap", "Kap", "Zet eronder: ladevak". Elke keuze doet hetzelfde als de stappen van BD1 en is daarna vrij te wijzigen. |
+| BD7 | Elke romp die beweegt, heeft een schuif (`schuiven.ts`). "Alles open" volgt VG1. |
+| BD8 | Elke weigering toont reden en remedie in de statusbalk, zoals nu. |
+
+**Handleiding van onder naar boven (HB).**
+
+| # | Regel |
+| --- | --- |
+| HB1 | De handleiding loopt per laag: eerst laag 0, dan laag 1, tot en met laag 4 (B8). |
+| HB2 | Elke romp wordt eerst los gebouwd en bekleed, met haar modules (20.6 en 20.9: elk onderdeel eerst los). Gelijke rompen samen (OB7, GV5). |
+| HB3 | Daarna het samenvoegen, van onder naar boven. Per ouder: eerst de armen op de ouder en haar binnenkant, dan de vaste rompen, dan de bakken op de armen, dan de losse rompen, als laatste de kap (FA21). |
+| HB4 | (Bij de werkwijze boren gelden BO14 tot en met BO19 in plaats van deze regel.) Een armstel is een eigen onderdeel. De bestaande stappen van de zwenkdoos gelden voor elke laag: gaten aftekenen en prikken, armen lijmen en bekleden, armen met splitpennen op de ouder, de bak op de armen (`armenOpDoos`, `bakkenOpArmen`). |
+| HB5 | De middenbak wordt gelijmd nadat de armen op de doos zitten en de doos binnen bekleed is (FA21). Een stopnok wordt gelijmd vóór de strips. |
+| HB6 | Uitzondering op HB2: een linnen scharnier komt vóór de buitenbekleding (20.6, het linnen scharnier). Een schaal wordt dus eerst met het scharnier aan de ouder gezet en daarna buiten bekleed. |
+| HB7 | De trap: eerst alle bakjes, dan de strips op de ouder, dan de bakjes van onder naar boven op de strips, met de strip rechtop. |
+| HB8 | De laatste stap controleert de beweging in de volgorde van VG1. |
+| HB9 | De stuklijst en elke stap noemen de romp met haar titel (27.31, handleiding en stuklijst). |
+
+**Oude ontwerpen (OU).**
+
+| # | Regel |
+| --- | --- |
+| OU1 | Een zwenkdoos van 0.9.x opent, rekent en schrijft zoals nu (B3, GG1). Er is geen omzetting. |
+| OU2 | De andere vormen, basissen en templates krijgen geen nieuwe functie en geen andere uitvoer. |
+| OU3 | Een nieuwe functie van de zwenkdoos komt alleen in de opbouw. |
+
+
+**Bevindingen van fase A (akkoord van de gebruiker bij STOP 1, 31 december 2026: alle voorstellen hieronder gelden, ook de maten van de voorbeelden met het proefstuk van de trap op 240 × 120 × 50).** Nagerekend met `bouwBak` en `rondKarton`: de voorbeelden van ZO2 en ZO3 kloppen (117 en 116,5; naad 1,6; 1,1 aan elke kant van de middenbak).
+
+| # | Bevinding en voorstel |
+| --- | --- |
+| FA1 | **Dicht deel van een wand** (Eisen en aanbod). "12 links en rechts van een draaipunt" is te weinig: de dichte arm ligt schuin over de wand, van het draaipunt tot waar hij de rand kruist. Voorstel: in een opbouw is het dichte deel van een wand met een armstel het stuk van de kopwand tot en met het laatste draaipunt in die wand + de halve weg opzij + 12, over de hele hoogte; de rest van de wand is vrij voor een lade, een deurtje of een vrij gat. De standaard (GG1) houdt de hele wand dicht, zoals 27.31, zwenkniveaus zegt (`zwenkArmWand`, `zwenkArmVak`). Voorbeeld: doos 2 (320 × 140 × 70, middenbak 76): draaipunten op 12 en 40,5; half 58,05; dicht tot 40,5 + 58,05 + 12 = 110,55 van elke kopwand; vrij in het midden: 324,4 − 2 × 110,55 = 103,3. |
+| FA2 | **Zet eronder** (OB8). De invoer Li, Wi en Hi en `modulair.ruimte` blijven van de doos: geen pad en geen parameter verandert. De romp eronder staat in `modulair.rompen` onder een naam `r…`; het veld `opbouw.onder` noemt haar; zij is dan laag 0 en de doos laag 1. Haar Li en Wi volgen de doos (dezelfde buitenmaat), haar Hi is haar eigen maat. Dit wijkt af van de letter van OB1 ("de maten van de eerste romp zijn de invoer"): de invoer blijft die van de doos. |
+| FA3 | **Codes** (GG5). `T` met een cijfer is al van de toren en `K` aan het eind van een code komt al voor (SK). Voorstel: elke letter van deze vorm begint met Z: `ZM` middenbak, `Z2`, `Z3`, … per verdere soort zwenkbak, `ZL` losse romp, `ZO` de romp eronder, `ZK` schaal, `ZT` bakje van de trap. `Z` en `ZR` blijven. |
+| FA4 | **Trap, eerste draaipunt** (AT2, AT3). Een bakje van 30 (karton) is bekleed 30,2 hoog: d = 30,2 ÷ sin 30° = 60,4 en de verspringing is 52,3. Het draaipunt van een bakje zit 15 boven haar onderkant; het eerste draaipunt zit dan 15,2 onder de rand van de ouder (d × sin α − 15), niet 15. |
+| FA5 | **Trap, lengte** (AT7). Drie bakjes vragen langs de wand 12 + 3 × 52,3 + e (32) + 12 = 212,9. Het proefstuk van 200 lang (bekleed 204,4) is te kort: `trapLengte`. Voorstel: het proefstuk wordt 240 × 120 × 50. |
+| FA6 | **Sluiting op de kap** (SA4). De magneetsluiting vraagt twee platen die over elkaar liggen; de twee halve daken liggen naast elkaar. Voorstel: op de kap pen en lus of lint; een magneet is geweigerd (`kapMagneet`, reden "De twee helften van de kap liggen naast elkaar: een magneet heeft geen vlak om tegen te sluiten", remedie "Kies pen en lus of een lint"). |
+| FA7 | **Klep op een bak die beweegt** (MO2). Nu is de klepstop een keuze en is de standaard scharnierkant achter. In een opbouw krijgt een klep op een romp met de koppeling zwenk altijd een klepstop, en is de standaard scharnierkant de wand aan de buitenkant van de doos. Een klep op een bak met een romp op haar rand: weigering `klepOnderRomp` (reden "Op deze bak staat een andere bak: de klep kan niet open", remedie "Zet de klep op de bovenste bak"). De zwenkdoos van nu verandert niet. |
+| FA8 | **Handvatschot** (MO3). Het kleinste is een keuze op een bestaand doorlopend schot, in een nieuw bestand in `kern/modulair/module/`, naar het voorbeeld van de losse wand. Geen nieuwe module in het register. |
+| FA9 | **Weigering tonen** (BD8). Een weigering staat nu bij de muis, 6 seconden, niet in de statusbalk. Dat blijft zo. |
+| FA10 | **Voorbeelden** (ET1). Een bibliotheek van voorbeelden bestaat niet; één kaart is nu één voorbeeld. Voorstel: een keuzelijst "Voorbeeld" boven in het venster Opbouw van de zwenkdoos; een keuze vervangt het ontwerp (met Ongedaan maken terug). Besluit van de gebruiker bij STOP 3: geen keuzelijst maar het scherm Sjablonen (FA37). |
+| FA11 | **De meetlat en de basislijn.** Deel 4 van `meetlat:klein` meldt het regelboek en `src/i18n` tot `tests/gouden/BASIS` verzet is (alleen de hash; de basislijn blijft gelijk). De nieuwe voorbeelden staan tot STOP 3 in een eigen lijst in de matrix, buiten de basislijn: zo blijft de volle meetlat gelijk en draaien alle controles. |
+| FA12 | **Letters van de lagen** (voorlopig, fase D). `Z2` botst met het tweede exemplaar van een deel (AZ2). Gebouwd: `ZB`, `ZC`, `ZD` voor een zwenkbak op laag 2, 3 en 4 boven de doos; `ZP` voor een ladekast naast `ZO` voor een ladevak. |
+| FA13 | **Bakjes van de trap** (AT1, voorlopig, fase E). De gaten zitten in elk bakje op een andere plaats langs de wand. De bakjes zijn daarom niet één soort: elk bakje heeft eigen codes (`ZTA`, `ZTB`, `ZTC`, `ZTD`, van onder naar boven). Hun maten en hun inhoud blijven gelijk. |
+| FA14 | **Stopnok** (AT4, voorlopig, fase E). Een nok van 15 × 15 past niet: de hoek van de strip draait er tegenaan. De nok is 15 breed en zo hoog als vrij is, min 1,5 speling, ten hoogste 15: bij het proefstuk 10,5. De open hoek van 100° blijft exact. |
+| FA15 | **Armen van twee lagen** (AK3, AK4, voorlopig, fase E). De app zoekt eerst een verschuiving langs de wand, in stappen van 0,5. Lukt dat niet, dan liggen de armen van de hogere laag één beklede armdikte verder naar buiten, op vulringen. Bij `korter` (ZO7) is de arm zoveel langer dat de bak open op de eindstop rust. De vulringen staan bij de hulpmiddelen. "Laag erbij" maakt de armen van alle lagen zoveel smaller (14, 13 of 12) dat zij in één vlak liggen. |
+| FA16 | **Omslag bij een trap** (AT3, voorlopig, fase E). Het gat zit 15 onder de kartonrand, precies op de rand van een omslag van 15. De doos en de bakjes van een trap krijgen daarom een omslag van 10 en het binnenpapier komt 5 hoger: het gat blijft vrij en de benen zijn gedekt. |
+| FA17 | **Maten bij de kruisjes** (BO11, voorlopig, fase E). Ligt er op de maatlijn al een kruisje, dan begint de maat daar (kettingmaat). Drie of meer gaten op gelijke afstand zijn één ketting vanaf één kant. De print 1:1 toont bij boren in elk deel zijn code. |
+| FA18 | **Kantelen** (KA1, voorlopig, fase E). De melding noemt alleen een remedie die helpt: de lengte of het aantal lagen, nagerekend per ontwerp. Voetjes helpen niet: zij staan binnen de rand. |
+| FA19 | **Lusje onder de doos** (MO5, voorlopig, fase E). De lades van een ladevak of ladekast krijgen een gewoon lusje, geen `lusjeTerug`: de voorkant is vrij. |
+| FA20 | **Besluiten bij STOP 2** (gebruiker). FA12 tot en met FA19 gelden. Het proefstuk van de trap wordt niet in karton gebouwd: de waarden van nu zijn de standaard (AT8): α 30°, open 100°, 2 lagen bij boren, strip 15 breed. Een nieuwe Zwenkdoos van de kaart begint met boren (BO3). Doos 2 krijgt bakken van 60. Een lade achter een losse bak blijft geweigerd. |
+| FA21 | **Volgorde van de middenbak** (HB3, HB5; besluit gebruiker). Per ouder: de armen op de ouder, de ouder binnen bekleden met haar inhoud, dan de vaste rompen lijmen, dan de bakken op de armen, dan de losse rompen. Een stopnok blijft vóór de strips. |
+| FA22 | **Kant van het handvat** (MO3; besluit gebruiker). Het handvatschot staat "op de lange zijde" (het schot loopt langs de lange zijde van de bak; de standaard) of "op de korte zijde". De keuze zet zelf het doorlopende schot in die richting: een lege bak krijgt twee gelijke vakken, een bak met vakken draait haar indeling. |
+| FA23 | **Smalle vakken in een romp van de opbouw** (V4 in 12.2; besluit gebruiker). In een romp op de rand van een opbouw mag een vak een verhouding tot 1 : 10 hebben in plaats van 1 : 4 (een vastgezette vmax die groter is, gaat voor); vmin blijft 20. Zo toont het paneel Vakken ook het schot over de lange zijde. Andere dozen veranderen niet. |
+| FA24 | **Stopnok aan of uit** (AT4; besluit gebruiker). Het armstel trap krijgt het veld `nok` (ontbreekt: aan). Uit: geen nok in karton, 3D, stuklijst en handleiding; het eerste draaipunt zit dan op 12 van de kopwand en de trap mag korter zijn (AT7). De app zegt dat de trap zonder stopnok niet vanzelf open blijft staan. |
+| FA25 | **Trap onder een kap** (ZO8, akkoord bij STOP 3). De kap staat in hetzelfde vlak als de wand van de doos. De strips van een trap liggen daarom tegen de bakjes en binnen de wand van de doos, op een vulring; de stopnok zit binnen en de koppen van de splitpennen buiten op de doos. Wat in de doos in de baan van de strips staat, wordt geweigerd. |
+| FA26 | **Handvat op de kap** (SA5, akkoord bij STOP 3). Een splitpen recht door het dak laat de beugel wel draaien maar niet omhoog klappen. De beugel hangt daarom aan twee stroken linnen van 15 × 40. De helft van elke strook (20) zit op de onderkant van een been. De andere helft gaat door een snede van 16 × 1 in het dak achter, 10 van de naad, en zit binnen op het karton, onder het binnenpapier. Zo trekt het handvat aan het karton en niet aan het papier. Het dak achter is door de sneden een eigen soort. Geen splitpennen en geen boorgaten in het dak. |
+| FA27 | **Ketting onder een kap** (SA7, akkoord bij STOP 3). Een zwenkbak aan een ketting direct op de doos kan onder een kap niet: de armen gaan door de kopwand. Weigering met reden en remedie. Een ketting op een vaste bak onder de kap mag. |
+| FA28 | **Kleine trap** (AT3, AT4, akkoord bij STOP 3). Bij een bakje lager dan 27 zit het draaipunt 12 tot 15 boven de onderkant; het laagste bakje is 24. Een lage stopnok is breder dan 15, zodat zij ten minste 100 mm² houdt. |
+| FA29 | **Volgorde van de kap** (HB3, HB6, akkoord bij STOP 3). De twee helften worden eerst los helemaal afgemaakt: bouwen, het linnen half op hun kale karton, buiten bekleden, het handvat, de sluiting, binnen bekleden. Dan komt de kap dicht op de doos en wordt de vrije helft van het linnen op de wand gelijmd, op het buitenpapier. Zo hoeft de doos met de trap niet om. Onder een kap is de doos binnen bekleed vóór de stopnokken en de strips erin gaan. |
+| FA30 | **Lades en een open kap** (MO5, VG1, akkoord bij STOP 3). De open voorste helft van een kap hangt vóór lades in de romp eronder. De kap blijft dan boven die romp; de handleiding zegt: sluit de kap of houd haar op als je een lade opent. |
+| FA31 | **Een bak bewaren als module** (MO6, fase G). De gekozen romp gaat mee met haar inhoud, koppeling, armstel, vastgezette maten en kinderen; een trap als geheel. Zij is te plaatsen op een vrije plaats in een opbouw; een kap, de doos en een romp onder de doos zijn niet te bewaren. |
+| FA32 | **Alleen een trap onder een kap** (SA7, ZO8, akkoord bij STOP 3). Onder een kap springt elke romp in en raakt zij de rand van de doos niet: een vaste of losse bak staat daar nergens op. Zij is geweigerd met reden en remedie. Een trap hangt aan haar strips en kan wel. |
+| FA33 | **Papier om het handvatschot** (MO3; het vrije gat uit 27.27, akkoord bij STOP 3). Eén vel van (L + 16) × (2H + 2t) om beide lagen, over de bovenrand. Tot 1 onder de rand van de bak: flappen van 8 op de wanden. Boven de rand is geen wand: daar heeft de eerste helft tongen van 8 om de zijkant en de ronde hoeken, met inkepingen om de 5; de tweede helft is er gelijk met het karton. Volgorde: eerste helft inlijmen, schot erop, tongen om, greepgat insnijden en omslaan, tweede helft eroverheen, haar laag langs de gatrand wegsnijden, flappen haaks. |
+| FA34 | **Grenzen van de kap** (SA1, SA2, SA3, akkoord bij STOP 3). De binnenhoogte is ten minste 30, ook als er niets op de rand staat: anders is de kap te laag om te bekleden. Een kap staat alleen op de doos zelf. Een eigen open hoek is 90° tot en met 165°: daaronder valt de helft dicht, daarboven raakt zij de tafel. |
+| FA35 | **Sier op de kap** (SA6, akkoord bij STOP 3). Een etiket hoort bij een cel of een wand van een romp met een ruimte; een schaal heeft die niet. Sier op de kap is later. |
+| FA36 | **Linnen onder de bak met het handvat** (KL1, MO3, SZ1; besluit gebruiker). Een vaste romp met een handvatschot zit alleen met de bovenrand van twee wanden aan haar ouder: 290 mm² lijm in doos 6. Daarom komen er twee stroken linnen in de hoek tussen de binnenkant van elke lange wand van de ouder en de onderkant van de romp. Elke strook is zo lang als de binnenlengte van de romp (doos 6: 56) en 30 breed: 15 op de wand, omlaag vanaf de rand, en 15 onder de romp. Op de wanden is dat 1680 mm². De stroken komen er alleen als in de zone van 15 × 15 langs die lengte niets van de ouder staat (een schot, een draagplaat, een lade, een dek, een gevouwen inzet), de wand daar geen opening heeft, en naast de romp ten minste 15 vrij is om erbij te komen; aan beide wanden. Anders komt er geen strook, en zegt de handleiding: til de doos van onderen. De stap komt direct na het lijmen van de romp op de rand en vóór de bakken op de armen (FA21). Het linnen ligt dus op het binnenpapier van de ouder en op het buitenpapier van de romp. Zit daar geen papier, dan noemt de stap het kale karton. De stroken zijn linnen tot de gebruiker iets anders kiest, ook als zij pas door een andere maat ontstaan (H16.2). Kiest hij papier, dan dragen zij niet en blijft de melding over het tillen staan; kiest hij "niet bekleden", dan komt er geen strook en blijft die melding ook. De stroken bewegen niet en zijn geen scharnier. |
+| FA37 | **Het scherm Sjablonen** (FA10; besluit gebruiker bij STOP 3). Het kopje in het venster Opbouw heet "Sjablonen" (Engels: "Templates"). Eén knop opent een klein scherm met een rooster van zes beelden in 3D, zonder namen: middenbak met handvat, doos met brede middenbak, doos met uitneembare bak, ladevak en twee lagen, ladekast en drie lagen, kap en trap. Het werkt zoals het hoofdmenu: de muis erop toont de beweging, een klik kiest, dubbelklik, Enter of de knop Openen opent, Esc verandert niets. Een schermlezer leest de naam. Openen vervangt het ontwerp in één stap Ongedaan maken. Het proefstuk van de trap is geen sjabloon; het blijft voor de tests en de matrix. |
+
+**Aanvulling 1 (31 december 2026): de gaten boren, armen van 2 lagen.** De gebruiker deed een proef met grijsbord van 2 mm en splitpennen (been 12 mm, breedste punt 3 mm). Twee lagen grijsbord zijn genoeg voor een arm; een geboord gat van 3 mm geeft een stevige verbinding. Deze aanvulling gaat vóór de regels hierboven waar zij iets anders zegt.
+
+**Aanvulling 1, besluiten van de gebruiker (B11 tot en met B16).**
+
+| # | Besluit |
+| --- | --- |
+| B11 | Een arm van 2 lagen grijsbord (4 mm) is de standaard voor nieuwe ontwerpen. |
+| B12 | De splitpen is 3 mm; het gat is 3,0 mm, in de arm en in de wand. Geen speling. |
+| B13 | De gaten worden geboord vóór het bouwen: in de handleiding tussen snijden en bouwen. |
+| B14 | De Cricut tekent op het grijsbord, naast de code, een kruisje van 5 mm op elke plaats van een gat. Dezelfde kruisjes staan op de aftekentekening en op de print 1:1. |
+| B15 | De armen: de twee lagen lijmen, boren, naadloos bekleden. De bouwer prikt het gat opnieuw open door het papier, met een priem of een schroefpons, op het moment dat hij de armen aan de romp zet. |
+| B16 | Dit geldt alleen voor nieuwe ontwerpen. Een bewaarde zwenkdoos houdt 3 lagen, splitpen 4, gat 4,5 en de stap "aftekenen en prikken". De strip van de trap begint ook met 2 lagen; het proefstuk bij STOP 2 beslist. |
+
+**Boren: de werkwijze in het ontwerp (BO).**
+
+| # | Regel |
+| --- | --- |
+| BO1 | **Een veld.** `modulair.zwenk.gaten?: "boren"`. Ontbreekt het veld, dan geldt de werkwijze van nu ("prikken"): alle standaarden, stappen, tekeningen en bestanden zijn gelijk aan nu. De invoer van de meetlat (`modulair-zwenkdoos`) heeft het veld niet en blijft gelijk (SR8). |
+| BO2 | **Standaarden bij boren:** een arm en een strip hebben 2 lagen; de splitpen is 3; het gat is de doorsnee van de splitpen (speling 0); het been van de splitpen is 12. De andere maten van `ZWENK` blijven. De gebruiker kan elke waarde per armstel wijzigen (AK7). |
+| BO3 | **Nieuwe ontwerpen.** Elk nieuw ontwerp van de kaart "Zwenkdoos" en elk nieuw voorbeeld van hoofdstuk 8 krijgt `gaten: "boren"` bij het maken. Het bestaande voorbeeld en de bestaande fixtures krijgen het niet. |
+| BO4 | **Schakelaar.** Het paneel van de vorm heeft de keuze "Gaten: boren / aftekenen en prikken". Wisselen zet de standaarden van BO2 om; een waarde die de gebruiker zelf heeft vastgezet, blijft. |
+| BO5 | **Het been.** Het been van de splitpen is bij boren een gegeven (standaard 12; invoer 8 tot en met 25), geen uitkomst. De controle: been ≥ de beklede arm + de beklede wand + `spreiden`. De regel van nu rekent met `spreiden` = 6 (27.31 (splitpennen)). Met 2 lagen en t = 2 is het pakket 4,4 + 2,4 = 6,8 en blijft er 5,2 over. De proef van de gebruiker was stevig; bij boren is `spreiden` daarom ten minste 5 (voorstel, voorlopig). Te kort: melding `splitpenKort` met de kleinste lengte, geen weigering. |
+| BO6 | **De stuklijst.** De hulpmiddelen noemen de splitpen met doorsnee en been ("Splitpen 3 mm, been 12 mm", met het aantal), een boor van de gatmaat, en een priem of schroefpons. |
+| BO7 | **Welke delen een boorgat hebben:** elke laag van een arm en van een strip, elke wand met een draaipunt (van de doos en van elke bak), het dak van een schaal met een handvat (SA5) en de beugel van het handvat. De lijst komt uit de boom, niet uit een vaste lijst. |
+| BO8 | **Eén bron.** De plaatsen van de boorgaten komen uit dezelfde functie als de draaipunten van het armstel (AK2). De vorm geeft ze aan de gedeelde code via één nieuwe, optionele aansluiting (voorstel: `boorgaten(r)`: per code van een kartondeel de punten op de plaat en de doorsnee). Een eigen commit; `meetlat:klein` gelijk (SR4). |
+
+**Boren: kruisjes op het grijsbord (BO).**
+
+| # | Regel |
+| --- | --- |
+| BO9 | **Het kruisje.** Twee lijnen van 5 mm, haaks, met het midden op het midden van het gat, evenwijdig aan de randen van het deel. |
+| BO10 | **Cricut.** De kruisjes staan in de groep `schrijven`, bij de code (27.34 (de code met de pen)). Zij zijn paden van één lijn, zoals de lijnletters. De code blijft ten minste 2 mm van een kruisje. Elk exemplaar van een deel krijgt zijn kruisjes, ook beide lagen van een arm. De Cricut snijdt een boorgat niet. Een eigen keuze "boorgaten met de pen" onder de regel Cricut, standaard aan; uit: geen kruisjes in het snijbestand. De legkaart toont de kruisjes en zegt: "Boor op elk kruisje een gat van {d} mm." |
+| BO11 | **Aftekentekening en print 1:1.** Dezelfde kruisjes, op dezelfde plaats. De aftekentekening geeft bij elk kruisje de twee maten tot de randen van het deel (zoals de stap "aftekenen" nu doet), zodat wie met de hand snijdt het kruisje kan overnemen. |
+| BO12 | Een ontwerp zonder het veld `gaten` heeft geen kruisjes: het snijbestand, de legkaart, de aftekentekening en de print zijn gelijk aan nu (27.34 (zonder keuze gelijk aan nu)). |
+| BO13 | `teken/aftekentekening.ts` staat op de lijst van de lijst van grote bestanden en groeit niet (SR6). Het tekenen van de kruisjes komt in een nieuw bestand; de aanroep kost geen regel erbij of volgt na een eigen commit die verplaatst. Hetzelfde geldt voor elk ander bestand van de lijst. In `kern/cricut/` mag alleen wat BO10 vraagt. |
+
+**Boren: de handleiding (BO).**
+
+De volgorde bij de werkwijze boren. Zij vervangt HB4 en de stap "gaten aftekenen en prikken" voor een ontwerp met het veld.
+
+| # | Regel |
+| --- | --- |
+| BO14 | **Armen lijmen.** Direct na het snijden: lijm de lagen van elke arm en elke strip op elkaar, de randen gelijk, het deel met de kruisjes boven. Laat onder gewicht drogen. |
+| BO15 | **Boren.** Eén stap, tussen het snijden en het bouwen: "Boor op elk kruisje een gat van 3 mm." De stap noemt de delen en het aantal gaten per deel, en het totaal. De armen worden geboord door alle lagen. De wanden worden los geboord, vóór het bouwen van de bak. Het beeld toont de delen plat met hun kruisjes. Wie met de hand snijdt: de stap verwijst naar de aftekentekening (BO11). |
+| BO16 | **Bouwen en bekleden**, zoals nu. Een arm wordt naadloos bekleed: het papier dekt de gaten. De wand wordt buiten bekleed over de gaten. |
+| BO17 | **Prikken bij het bevestigen.** In de stap waarin de armen aan een romp gaan (`armenOpDoos`, `bakkenOpArmen`, en voor elke laag en voor de trap dezelfde stap): "Prik elk gat open door het papier, met een priem of een schroefpons." Eerst de gaten van de wand, van binnen naar buiten door het buitenpapier; dan de gaten van de arm. Daarna de splitpen erdoor en de benen spreiden. Het binnenpapier van de wand komt daarna, over de benen, zoals nu (27.31 (eerst buiten, dan de armen, dan binnen)). |
+| BO18 | De beelden: de stap Boren krijgt een eigen recept (een boor boven een kruisje, met zijn naam). Het prikken gebruikt de bestaande priem (27.31 (de priem)). Geen beeld toont nog "aftekenen" bij een ontwerp met boren. |
+| BO19 | De zinnen komen in beide talen. De zin `huitleg.armLagen` noemt het aantal lagen uit het ontwerp ({n}), niet "drie". De bestaande zinnen voor de werkwijze prikken veranderen niet. |
+
 ## 28. Magneetsluiting (vanaf 0.8.5)
 
 **Status: akkoord (besluit gebruiker, 6 dec 2026; STOP 1 van het bouwplan 0.8.5).** De voorstellen V8 … V12 (28.8) zijn besluiten. Bron: het plan 0.8.5 (MG1–MG12, 7.3 Template Magneetdoos), de besluiten B5 en B12 en het bouwplan 0.8.5 (MM1–MM12). Dit hoofdstuk bevat alleen wat 0.8.5 bouwt. De rest staat in 28.6.

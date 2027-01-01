@@ -206,6 +206,8 @@ function overzicht(u: CricutUitkomst, k: Maker): Regel[] {
   perMateriaal("cricut.o.pastNiet", (m) => [
     ...m.pastNiet.map((p) => ({ merk: "–", tekst: t("cricut.o.pastNietRegel", { code: p.code, maat: maat({ breedte: p.b, hoogte: p.h }), reden: t(REDEN[p.reden]) }) })),
     ...(m.tekort ? [{ merk: "–", tekst: t("cricut.o.tekort", { opp: getal(k.taal, m.tekort.oppervlak / 100), codes: m.tekort.codes.join(", ") }) }] : []),
+    // 27.35, BO10, BO11: hun boorgaten tekent de gebruiker zelf af; de aftekentekening heeft ze
+    ...(m.zonderKruis ? [{ merk: "–", tekst: t("cricut.o.zonderKruis", { n: String(m.zonderKruis.aantal), codes: m.zonderKruis.codes.join(", ") }) }] : []),
   ]);
   // PL6 en het besluit bij CI2: papier zonder vel, of een papiersoort die op geen vel past: geen snijbestand
   const geen = u.materialen.filter((m) => m.groep.geenBestand);
@@ -247,6 +249,7 @@ function kaartTeksten(u: CricutUitkomst, mat: CricutMateriaal, m: CricutMat, k: 
   if (i.ingekort) meldingen.push(t("cricut.m.ingekort", { lengte: getal(k.taal, MAT.klein.raster.h) })); // CM6
   if (m.zonderCode.length) meldingen.push(t("cricut.m.zonderCode", codes(m.zonderCode))); // CR7a
   if (m.handwerk.length) meldingen.push(t("cricut.m.handwerk", codes(m.handwerk))); // besluit bij CI3: inkepingen blijven handwerk
+  for (const d of m.boorgaten?.d ?? []) meldingen.push(t("cricut.m.boorgaten", { d: getal(k.taal, d) })); // 27.35, BO10
   if (m.losStuk.length) meldingen.push(t("cricut.m.losStuk", codes(m.losStuk))); // CI10
   if (m.zonderOvermaat) meldingen.push(t("cricut.m.zonderOvermaat")); // CI8
   if (m.metSneden && zacht) meldingen.push(t("cricut.m.metSneden")); // CI9
@@ -254,7 +257,9 @@ function kaartTeksten(u: CricutUitkomst, mat: CricutMateriaal, m: CricutMat, k: 
   meldingen.push(t("cricut.ci6")); // CI6
   uit.push({ tekst: t("cricut.letOp"), kop: true }, ...meldingen.map((x) => ({ merk: "–", tekst: x })));
   // 6.2: de vier handelingen; de tweede hangt af van het materiaal (grijsbord: alleen als de pen aan staat, CR7a)
-  const tweede = soort === "grijsbord" ? (mat.profiel.gereedschap.pen ? [t("cricut.h.pen")] : []) : [t("cricut.h.vouwlijn")];
+  // 27.35, BO10: met kruisjes is er ook een groep voor de pen als "code met de pen" uit staat
+  const pen = mat.profiel.gereedschap.pen;
+  const tweede = soort === "grijsbord" ? (m.boorgaten ? [t(pen ? "cricut.h.penKruisjes" : "cricut.h.kruisjes")] : pen ? [t("cricut.h.pen")] : []) : [t("cricut.h.vouwlijn")];
   uit.push({ tekst: t("cricut.designSpace"), kop: true }, ...[t("cricut.h.uploaden"), ...tweede, t("cricut.h.bijvoegen"), t("cricut.h.maken")].map((x, j) => ({ merk: `${j + 1}.`, tekst: x })));
   return uit;
 }
@@ -341,6 +346,12 @@ function tekenMat(m: CricutMat, ox: number, oy: number, s: number): string {
     const d = `M${pad.punten.map((q) => `${n(X(BLOKHOEK + q.x))} ${n(Y(BLOKHOEK + q.y))}`).join(" L")}${pad.gesloten ? " Z" : ""}`;
     // CR7: snijden zwart, rillen blauw en dun
     uit.push(`<path d="${d}" stroke="${KLEUR[pad.groep]}" stroke-width="${pad.groep === "rillen" ? 0.15 : 0.3}" fill="none" data-groep="${pad.groep}"/>`);
+  }
+  // 27.35, BO10: de kruisjes van de boorgaten, in de kleur van de pen; de code van het deel ontwijkt ze
+  for (const pad of m.boorgaten?.paden ?? []) {
+    const [a, b] = pad.punten.map((q) => ({ x: X(BLOKHOEK + q.x), y: Y(BLOKHOEK + q.y) })) as [Punt, Punt];
+    lijnen.push([a, b]);
+    uit.push(`<path d="M${n(a.x)} ${n(a.y)} L${n(b.x)} ${n(b.y)}" stroke="${KLEUR.schrijven}" stroke-width="0.2" fill="none" data-groep="schrijven" data-kruis="1"/>`);
   }
   // CR4, F4: het snijvlak begint 6,35 mm uit de rasterhoek
   uit.push(rechthoek(X(BLOKHOEK), Y(BLOKHOEK), mat.snijvlak.b * s, mat.snijvlak.h * s, `fill="none" stroke="${GRIJS}" stroke-width="0.2" stroke-dasharray="1 1" data-snijvlak="1"`));

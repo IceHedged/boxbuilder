@@ -39,7 +39,9 @@ function zonderSteun(c: ReceptContext, rest: Blok3D[]): Blok3D[] {
 /** GP2, GP4: de stap "lipje" of "knop" van een dekseltje, klep of lade. */
 export function greepStap(c: ReceptContext): Beeld[] {
   // de greep van een vorm (kern/contract)
-  const vanVorm = VORM_HANDLEIDINGEN.find((x) => x.greep?.[c.stap.greep ?? ""])?.greep?.[c.stap.greep!];
+  // (27.35, BO15: een eigen stap van de vorm heet `vormstap`)
+  const recept = c.stap.vormstap ?? c.stap.greep ?? "";
+  const vanVorm = VORM_HANDLEIDINGEN.find((x) => x.greep?.[recept])?.greep?.[recept];
   if (vanVorm) return vanVorm(c);
   const uit = new Beelden(c, c.stap.onderdeel ?? c.stap.id);
   const ctx = { ...context(c.r), onderdelen: c.onderdelen, samenvoegingen: c.samenvoegingen, blokken: c.alle };

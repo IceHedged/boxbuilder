@@ -79,6 +79,11 @@ export interface Vak {
 export interface Rij {
   aandeel: number;
   vastMm?: number;
+  /**
+   * 27.35, MO3 (0.9.12): het doorlopende schot ná deze rij is zoveel dikker dan een gewoon schot (het handvatschot: t).
+   * Afgeleid bij het rekenen (`metHandvatDikte`); het staat niet in het bestand. Ontbreekt = een gewoon schot.
+   */
+  schotDikker?: number;
   vakken: Vak[];
 }
 export interface Vakindeling {
@@ -185,6 +190,8 @@ export interface Instellingen {
   vmax: number;
   /** H27, MS4 (bouwplan 0.8.5 MK9): de pasregels van de modulaire doos (MS1–MS3); ontbreekt = de standaard. */
   pas?: { losseBak?: number; schuifbak?: number; bovenrand?: number };
+  /** H27, 27.35, KA4 (0.9.12): het kantelen: de marge (mm), het gewicht van het karton (g per m² bij 2 mm) en de lading (kg per liter); ontbreekt: de standaard. */
+  kantel?: { marge?: number; karton?: number; lading?: number };
 }
 
 /**

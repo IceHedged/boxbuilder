@@ -1,7 +1,7 @@
 // H20.4 (plan 0.6, OD1–OD4, N12): elk ontwerp bestaat uit onderdelen die los gebouwd, bekleed en getekend
 // worden, en samenvoegingen. Elk blok (ook sluiting, lusje en scharnierstrook) hoort bij precies één onderdeel.
 // Geen DOM.
-import { voetjesMal } from "./modulair/sier";
+import { voetjesMal } from "./modulair/sier"; import { HANDVAT_CODE } from "./modulair/module/handvat";
 import type { Bekledingsvlak } from "./bekleding/vlakken";
 import { herzien } from "./herzien";
 import type { Bouwplan, OnderdeelDef as Def } from "./bouwplan";
@@ -74,8 +74,8 @@ export interface Samenvoeging {
   voor?: Record<string, number>;
   /** H12.7: vakdiagram van dit segment (schotten plaatsen). */
   segment?: string;
-  /** A10: maat pas na passen bekend (stopstrook). */
-  meetNa?: boolean;
+  /** A10: maat pas na passen bekend (stopstrook). */ meetNa?: boolean;
+  /** 27.35, KL1 (0.9.12): het nieuwe deel staat met zijn bodem op de bovenrand van het eerste (het papier van beide ertussen): daar komt de lijm. */ opRand?: true;
   /** LC8 (bouwplan 0.8.6): het geschoven deel blijft daarna in de gastheer (een lade in een cel): later staat het erbij. */
   blijftIn?: true;
   /** HM4, N52: de plaat van de kast waar het nieuwe onderdeel op gelijmd wordt ("K1", "K3"); niet uit het contact geraden. */
@@ -226,12 +226,12 @@ function sierApart(r: TemplateResultaat, delen: Def[], samen: Omit<Samenvoeging,
     const drager = voetjes.onderkant.blok;
     const gast = gastVan(drager);
     if (!gast) return;
-    const n = voetjes.plaatsen.length;
-    const per = voetjes.blokken.length / n;
+    const [n, per] = [voetjes.plaatsen.length, voetjes.blokken.length / voetjes.plaatsen.length];
+    const onder = samen.some((s) => s.opRand && s.delen[0] === gast.id && s.delen[1] === "bak"); // 27.35, OB8, HB1: de bak komt op de rand van deze romp
     const exemplaren = Array.from({ length: n }, (_, i) => voetjes.blokken.slice(i * per, (i + 1) * per));
-    delen.push({ id: "voetjes", soort: "plaat", bij: (b) => voetjes.blokken.includes(b.id), exemplaar: (b) => String(exemplaren.findIndex((x) => x.includes(b.id))), naam: "onderdeel.voetjes", lid: "lid.voetjes" });
-    // SI2: na het lijmen van de bak op de kast (scharnier, magneet); de basis zwenk: als de bakken aan de armen hangen
-    const vast = samen.filter((s) => s.delen.includes(gast.id) && ((s.verbinding === "lijm" && !s.plakt && !s.klep && !s.dek) || s.verbinding === "splitpen")).map((s) => s.id);
+    delen.splice(onder ? delen.indexOf(gast) + 1 : delen.length, 0, { id: "voetjes", soort: "plaat", bij: (b) => voetjes.blokken.includes(b.id), exemplaar: (b) => String(exemplaren.findIndex((x) => x.includes(b.id))), naam: "onderdeel.voetjes", lid: "lid.voetjes" });
+    // SI2: na het lijmen van de bak op de kast (scharnier, magneet); met armen: als de bakken hangen; 27.35, OB8: onder een romp onder de bak: vóór de bak erop staat
+    const vast = samen.filter((s) => !(s.opRand && onder) && s.delen.includes(gast.id) && ((s.verbinding === "lijm" && !s.plakt && !s.klep && !s.dek) || s.verbinding === "splitpen")).map((s) => s.id);
     const id = "voetjesPlakken";
     // (wat nodig is voor de samenvoegingen hierboven, kan niet op de voetjes wachten)
     const eerder = new Set<string>();
@@ -241,7 +241,7 @@ function sierApart(r: TemplateResultaat, delen: Def[], samen: Omit<Samenvoeging,
       for (const y of samen.find((s) => s.id === x)?.na ?? []) loop(y);
     };
     vast.forEach(loop);
-    for (const s of samen) if (s.verbinding === "schuif" && !eerder.has(s.id) && s.delen.includes(gast.id)) s.na = [...(s.na ?? []), id];
+    for (const s of samen) if ((s.verbinding === "schuif" || (s.opRand && onder)) && !eerder.has(s.id) && s.delen.includes(gast.id)) s.na = [...(s.na ?? []), id];
     samen.push({
       id,
       delen: [gast.id, "voetjes"],
@@ -290,11 +290,11 @@ function schottenPerSegment(
   }
   const gastheerVan = (b: Blok3D) => {
     const c = midden(b);
-    const binnen = kandidaten.filter((k) => [0, 1, 2].every((i) => c[i]! >= k.min[i]! - 0.5 && c[i]! <= k.max[i]! + 0.5));
+    const bij = (y: number) => kandidaten.filter((k) => [c[0]!, y, c[2]!].every((w, i) => w >= k.min[i]! - 0.5 && w <= k.max[i]! + 0.5)); // 27.35, MO3: een handvatschot dat ver boven de rand uitsteekt, hoort bij de bak waar zijn voet in staat
     // de binnenruimte: het schot staat op een plaat van de gastheer (zijn bodem of tussenbodem, hoogstens 1,5 lager)
     const staatOp = (k: (typeof kandidaten)[number]) =>
       k.blokken.some((p) => p.max[1] <= b.min[1] + 0.01 && p.max[1] >= b.min[1] - 1.5 && p.min[0] <= c[0]! && p.max[0] >= c[0]! && p.min[2] <= c[2]! && p.max[2] >= c[2]!);
-    const metBodem = binnen.filter(staatOp);
+    const binnen = bij(c[1]!).length ? bij(c[1]!) : bij(b.min[1]), metBodem = binnen.filter(staatOp);
     return (metBodem.length ? metBodem : binnen).sort((a, x) => a.volume - x.volume)[0];
   };
   // H27.25, DH2 (V345): een schot met de opening van een deurtje is in stukken gesneden (SK2-g1 …); elk stuk
@@ -341,7 +341,7 @@ function schottenPerSegment(
     const gastheerDef = delen.find((d) => d.id === gastheer)!;
     const aantalGastheer = kandidaten.filter((k) => k.id === gastheer).length;
     // (de stukken van een schot met een opening of een gat tellen als één schot)
-    const schotVan = new Map(schotten.map((b) => [b.id, stukVan(b) ?? b.id] as const));
+    const schotVan = new Map(schotten.map((b) => [b.id, b.code.startsWith(HANDVAT_CODE) ? HANDVAT_CODE : stukVan(b) ?? b.id] as const)); // (27.35, MO3: ook de lagen van een handvatschot)
     const eenSchot = [...x.exemplaren.values()].every((e) => new Set(e.ids.map((i) => schotVan.get(i))).size === 1);
     // V872: kop, naam en uitleg ook in het enkelvoud
     const een = eenSchot ? "Een" : "";
@@ -731,15 +731,15 @@ function schotVlakkenPerOnderdeel(r: TemplateResultaat, onderdelen: Onderdeel[])
     for (const id of o.blokken) {
       const b = perId.get(id);
       if (!b || b.groep !== "schot") continue;
-      const lengte = Math.max(b.max[0] - b.min[0], b.max[2] - b.min[2]);
+      const hv = b.code.startsWith(HANDVAT_CODE), lengte = hv ? 0 : Math.max(b.max[0] - b.min[0], b.max[2] - b.min[2]); // (27.35, FA33: één vel om alle stukken en lagen van een handvatschot)
       const k = `${b.code}|${lengte.toFixed(2)}`;
       const g = groepen.get(k) ?? { code: b.code, lengte, aantal: 0 };
-      g.aantal += 1;
+      g.aantal = hv ? 1 : g.aantal + 1;
       groepen.set(k, g);
     }
     const papier = [...groepen.values()].map((g) => {
       const gelijk = bron.filter((x) => x.code === g.code).sort((a, b) => Math.abs(a.lengte - 16 - g.lengte) - Math.abs(b.lengte - 16 - g.lengte))[0];
-      return { code: g.code, lengte: gelijk?.lengte ?? g.lengte + 16, breedte: gelijk?.breedte ?? sv.maat.Ho * 2 + sv.maat.Wo, aantal: g.aantal };
+      return { code: g.code, lengte: gelijk?.lengte ?? g.lengte + 16, breedte: gelijk?.breedte ?? sv.maat.Ho * 2 + sv.maat.Wo, aantal: g.aantal, ...(gelijk?.handvat ? { rand: gelijk.rand, handvat: gelijk.handvat } : {}) };
     });
     return { ...sv, id: `schotten.${o.id.slice("schotten.".length)}`, blokken: sv.blokken.filter((z) => ids.has(z.id)), extra: { ...sv.extra, schotten: papier } };
   });

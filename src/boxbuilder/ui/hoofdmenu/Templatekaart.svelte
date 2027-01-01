@@ -1,7 +1,7 @@
 <script lang="ts">
   // Bouwplan 0.8.4, HM2, hoofdstuk 9: een templatekaart. Tekening van 150 px hoog in WebGL (kaartrenderer.ts), alleen
   // de naam eronder (BB-B8; bij Ontwerpen één regel uitleg, HM3). Hover of focus: de animatie (TK3). Klik kiest,
-  // dubbelklik of Enter opent.
+  // dubbelklik of Enter opent. `kaal`: alleen het beeld; de naam staat dan in het aria-label (voor een schermlezer).
   import { onDestroy, onMount } from "svelte";
   import { Kaart } from "../kaartrenderer";
   import type { KaartModel } from "../kaartmodel";
@@ -13,6 +13,7 @@
     model,
     kleurVan,
     gekozen = false,
+    kaal = false,
     onkies,
     onopen,
     ...rest
@@ -23,6 +24,8 @@
     model: () => KaartModel;
     kleurVan?: (blok: number, m: KaartModel) => string;
     gekozen?: boolean;
+    /** alleen het beeld, zonder zichtbare naam */
+    kaal?: boolean;
     onkies: () => void;
     onopen: () => void;
     [k: string]: unknown;
@@ -61,6 +64,8 @@
   type="button"
   class="kaart"
   class:gekozen
+  class:kaal
+  aria-label={kaal ? naam : undefined}
   aria-pressed={gekozen}
   data-kaart={sleutel}
   onclick={onkies}
@@ -79,7 +84,7 @@
   {...rest}
 >
   <canvas bind:this={canvas} aria-hidden="true"></canvas>
-  <span class="nm"><b>{naam}</b>{#if sub}<span>{sub}</span>{/if}</span>
+  {#if !kaal}<span class="nm"><b>{naam}</b>{#if sub}<span>{sub}</span>{/if}</span>{/if}
 </button>
 
 <style>
@@ -111,6 +116,9 @@
     height: 150px;
     background: var(--balk);
     border-bottom: 1px solid var(--rand);
+  }
+  .kaal canvas {
+    border-bottom: 0;
   }
   .nm {
     padding: 7px 10px 8px;

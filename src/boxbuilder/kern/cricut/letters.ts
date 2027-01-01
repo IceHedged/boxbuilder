@@ -1,6 +1,6 @@
 // H25.15, stap 5b: de code van een kartondeel in lijnletters, voor de pen (CR7a). Geen DOM, geen bijwerkingen. Maten in mm.
 import { afstandTotStuk, inVeelhoek, omhullende, opPlaats, snijpunt } from "./meetkunde";
-import { CODE, type MatIndeling, type Pad, type Punt } from "./soorten";
+import { CODE, KRUIS, type Materiaalgroep, type MatIndeling, type Pad, type Punt } from "./soorten";
 
 /** CR7a: het raster van een letter en de afstand van letter tot letter, in eenheden van het raster. */
 export const LETTERRASTER = { b: 4, h: 6, stap: 5.4 } as const;
@@ -121,10 +121,29 @@ function plaatsen(x0: number, x1: number, y0: number, y1: number): Punt[] {
 }
 
 /**
+ * 27.35, BO9, BO10: de kruisjes van de boorgaten van de delen op de mat, in de groep "schrijven": per boorgat twee paden
+ * van één lijn van 5 mm, haaks, met het midden op het gat. Een deel draait hooguit een kwartslag: de lijnen blijven
+ * evenwijdig aan zijn randen. `boorgaten`: per deel (`id`) de middens in de assen van de contour (`Materiaalgroep`).
+ */
+export function kruisPaden(m: MatIndeling, boorgaten: Materiaalgroep["boorgaten"] = {}): Pad[] {
+  const paden: Pad[] = [];
+  const half = KRUIS / 2;
+  for (const pl of m.plaatsen)
+    for (const g of boorgaten[pl.deel.id] ?? []) {
+      // CI4: het bewerkte deel begint op (0, 0)
+      const c = opPlaats({ x: g.x - pl.deel.verschuiving.x, y: g.y - pl.deel.verschuiving.y }, pl, pl.deel.h);
+      paden.push({ groep: "schrijven", punten: [{ x: c.x - half, y: c.y }, { x: c.x + half, y: c.y }], gesloten: false });
+      paden.push({ groep: "schrijven", punten: [{ x: c.x, y: c.y - half }, { x: c.x, y: c.y + half }], gesloten: false });
+    }
+  return paden;
+}
+
+/**
  * Stap 5b, CR7a: de code van elk deel van de mat in de groep "schrijven". Past de code niet (deel smaller dan 8 mm, of
  * geen plaats binnen de contour op 2 mm van elke snijlijn), dan staat de code in `zonderCode`: alleen op de legkaart.
+ * 27.35, BO10: de code blijft ook ten minste 2 mm van elk kruisje (`kruisen`, de paden van `kruisPaden`).
  */
-export function codePaden(m: MatIndeling): { paden: Pad[]; zonderCode: string[] } {
+export function codePaden(m: MatIndeling, kruisen: readonly Pad[] = []): { paden: Pad[]; zonderCode: string[] } {
   const paden: Pad[] = [];
   const zonderCode: string[] = [];
   for (const pl of m.plaatsen) {
@@ -137,6 +156,7 @@ export function codePaden(m: MatIndeling): { paden: Pad[]; zonderCode: string[] 
       const n = r.gesloten ? r.punten.length : r.punten.length - 1;
       for (let i = 0; i < n; i++) lijnen.push({ a: r.punten[i]!, b: r.punten[(i + 1) % r.punten.length]! });
     }
+    for (const k of kruisen) lijnen.push({ a: k.punten[0]!, b: k.punten[1]! });
     const gaten = sneden.filter((s) => s.gesloten && s.punten.length >= 3).map((s) => s.punten);
     const vak = omhullende(contour);
     const [b, h] = [vak.x1 - vak.x0, vak.y1 - vak.y0];

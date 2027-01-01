@@ -5,6 +5,8 @@
 // van de kartondelen (B1 → BT1a: de code van het geheel, RP5) en de codes van de vellen (P4 → P14: de nummering van
 // het geheel). Geen DOM.
 import { berekenPapier } from "../bekleding/papier";
+import { vormVan } from "../contract/vormen";
+import { VORM_HANDLEIDINGEN } from "../contract/vormen-handleiding";
 import { handleidingBlokken, metLosseRompen, type HStap, type StapBron } from "../handleiding";
 import type { LosseRomp } from "../modulair/romp-los";
 import type { Ontwerp } from "../ontwerp";
@@ -110,7 +112,7 @@ function maalN(symbolen: Beeld["symbolen"], n: number): Beeld["symbolen"] {
 const eigenTeken = (b: Beeld, herhaling = 1) => b.symbolen.some((x) => x.soort === "herhaal" && x.tekst !== `× ${herhaling}`);
 
 /** RP5 (V585): één stap van de losse doos in het geheel: het nieuwe nummer, de romp in de kop, de namen van het geheel. */
-function hernoem(s: StapBeelden, nummer: number, d: LosseRomp, tabel: Map<string, string>, nummers: Map<number, number>, h: HStap, gelijke: Map<string, string[]>, naMontage = false): StapBeelden {
+function hernoem(s: StapBeelden, nummer: number, d: LosseRomp, tabel: Map<string, string>, nummers: Map<number, number>, h: HStap, gelijke: Map<string, string[]>, vanVorm: Tekst[] = []): StapBeelden {
   const naam = (x: string) => tabel.get(x) ?? x;
   const mat = <M extends Materiaal>(m: M): M => (m.soort === "karton" ? m : { ...m, vlak: d.voor + m.vlak, stap: nummers.get(m.stap) ?? m.stap });
   const nodig: Nodig = {
@@ -122,8 +124,8 @@ function hernoem(s: StapBeelden, nummer: number, d: LosseRomp, tabel: Map<string
     ...(s.nodig.notities ? { notities: s.nodig.notities.map((t) => tekst(tabel, t)) } : {}),
     // LO1, V596, V597 (stap E): de losse doos toont de romp zonder het middendeel waar hij al aan hangt; van twee gelijke
     // rompen zijn de vellen van de rechter het spiegelbeeld
-    // ZN3, V601: na de splitpennen hangt de doos of de bak aan de armen; de losse doos toont haar zonder
-    ...(d.montage && naMontage ? { notities: [{ sleutel: `zwenk.notitie.${d.voor === "" ? "doos" : "bak"}` }, ...(s.nodig.notities ?? []).map((t) => tekst(tabel, t))] as Tekst[] } : {}),
+    // ZN3, V601: wat de vorm bij deze stap zegt (de romp hangt al aan de armen; 27.35, BO16: hoe een geboorde wand staat)
+    ...(vanVorm.length ? { notities: [...vanVorm, ...(s.nodig.notities ?? []).map((t) => tekst(tabel, t))] as Tekst[] } : {}),
     ...(d.splits && h.vlak === d.splits
       ? { notities: [{ sleutel: "ladetoren.notitie.hangt" }, ...(d.aantal > 1 ? [{ sleutel: "ladetoren.notitie.spiegel", waarden: { codes: [...gelijke.values()].flat().filter((c) => s.nodig.papier.some((p) => p.codes.some((y) => gelijke.get(vertaal(tabel, y))?.includes(c)))).join(", ") } }] : [])] as Tekst[] }
       : {}),
@@ -197,7 +199,9 @@ export function stelSamen(o: Ontwerp, r: TemplateResultaat, geheel: ModelDeel, r
       if (s) uit.push(hernummer(s, i + 1, nummers[0]!));
     } else {
       const s = rompen[b.romp]!.uit.model.stappen.find((x) => x.nummer === b.nummer);
-      if (s) uit.push(hernoem(s, i + 1, rompen[b.romp]!.deel, tabellen[b.romp]!, nummers[b.romp + 1]!, stappen[i]!, gelijke[b.romp]!, stappen[i - 1]?.samenvoeging !== undefined && stappen[i - 1]!.samenvoeging === rompen[b.romp]!.deel.montage));
+      const deel = rompen[b.romp]!.deel;
+      const naMontage = deel.montage !== undefined && stappen[i - 1]?.samenvoeging === deel.montage;
+      if (s) uit.push(hernoem(s, i + 1, deel, tabellen[b.romp]!, nummers[b.romp + 1]!, stappen[i]!, gelijke[b.romp]!, vormVan(r).rompNotities?.(r, deel, stappen[i]!, naMontage)));
     }
   });
   const her = (tekst: string, n: Map<number, number>, naam?: string) => (naam ? `${naam}: ` : "") + tekst.replace(/\b(stap|beeld) (\d+)/g, (m, w: string, k: string) => (n.has(Number(k)) ? `${w} ${n.get(Number(k))}` : m));
@@ -209,7 +213,9 @@ export function stelSamen(o: Ontwerp, r: TemplateResultaat, geheel: ModelDeel, r
     if (b.romp === undefined) laatste = geheel.staat[b.nummer] ?? laatste;
     staat.push({ ...laatste, na: i + 1 });
   });
-  return { model: { ...geheel.model, stappen: uit }, stappen, staat, fouten, samengesteld: { geheel, rompen, bron } };
+  const model = { ...geheel.model, stappen: uit };
+  VORM_HANDLEIDINGEN.find((v) => v.vorm === vormVan(r))?.werkBij?.(o, r, model, stappen);
+  return { model, stappen, staat, fouten, samengesteld: { geheel, rompen, bron } };
 }
 
 /** RP5: de fouten van een controle op één deel, met de nummers van de samengestelde handleiding. */

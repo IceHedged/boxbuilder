@@ -9,6 +9,7 @@ import type { Blok3D, Vec3 } from "../kern/ruimte";
 import { vlakkenVan } from "../kern/zicht";
 import type { PapierDeel, PapierResultaat } from "../kern/papier";
 import { gatenOpVel, inkepingenOpVel, knippenOpVel, tekenAftekening, velTekens, type AftekenTeksten } from "../teken/aftekentekening";
+import { boorDoorsneden, kruisjesOpVel, type BoorgatenPerCode } from "../teken/boorkruis";
 import { tegelsMetInhoud, verdeelInTegels } from "../kern/tegels";
 import { inhoudVan, overzichtSvg, tegelSvg, type TegelTeksten } from "../teken/tegel";
 import { snijoverzichtPagina, voorbladTemplate, type HandleidingTeksten, type PapierInfo, type VoorbladBeeld, type VouwkartonInfo } from "../teken/handleiding";
@@ -36,6 +37,9 @@ import { vormVan } from "../kern/contract/vormen";
 import { koppenVan } from "../kern/contract/vormen-regels";
 import { effectieveStuklijst, type Stuklijst } from "../kern/stuklijst";
 import type { TemplateResultaat } from "../kern/templates";
+import { ROMP_LETTERS } from "../kern/rompletters";
+
+const ROMP_DEEL = new RegExp(`^[A-Z]+\\d+(?:${ROMP_LETTERS})?\\.\\d+$`);
 
 /** P7: keuze in het exportvenster: aftekentekening, print 1:1 of beide. */
 export interface Exportkeuze {
@@ -133,7 +137,7 @@ const ROMP_VOOR = /^[A-Za-z]+\d*~/;
 export function uitslagdeelNaam(tk: HandleidingTeksten, d: Pick<PapierDeel, "naam" | "uitslag" | "plaatCode">, stukLetter = false): string {
   // HT6 c (0.9.0; alleen `herzien`): een stuk heeft op het vel de schrijfwijze van de zin: "ST1a", niet "ST1.1"
   // (RP5, 0.9.6: ook met de letters van een romp: "ST1T2a", niet "ST1T2.1")
-  if (stukLetter && !d.plaatCode && /^[A-Z]+\d+(?:T\d+|ZR|Z|R)?\.\d+$/.test(d.naam)) return uitslagdeelNaam(tk, { ...d, naam: d.naam.replace(/\.(\d+)$/, (_, n: string) => stukNaam(Number(n) - 1)) });
+  if (stukLetter && !d.plaatCode && ROMP_DEEL.test(d.naam)) return uitslagdeelNaam(tk, { ...d, naam: d.naam.replace(/\.(\d+)$/, (_, n: string) => stukNaam(Number(n) - 1)) });
   const naam = (d.uitslag?.naam ?? d.naam).replace(ROMP_VOOR, "");
   // H29, IZ16: een inzet heet naar zijn onderdeel (Inzet, Inzet 2 …)
   if (/^inzet\d*$/.test(naam)) return inzetNaam(tk, naam);
@@ -252,7 +256,7 @@ const KARTON_VEL = "#b9b6ae";
  * Hoofdstuk 9, H14 E6: aftekentekening van het grijsbord (per dikte eigen vellen) en de print 1:1 daarvan (P7).
  * Gebruikt door de generator (H20).
  */
-export function grijsbordPaginas(stuklijst: Stuklijst, tk: HandleidingTeksten, keuze: Exportkeuze, t: number, formaten: readonly Grijsbordformaat[] = STANDAARD_FORMATEN, instelling: GrijsbordInstelling = {}): { inhoud: Pagina[]; print: Pagina[] } {
+export function grijsbordPaginas(stuklijst: Stuklijst, tk: HandleidingTeksten, keuze: Exportkeuze, t: number, formaten: readonly Grijsbordformaat[] = STANDAARD_FORMATEN, instelling: GrijsbordInstelling = {}, boorgaten?: BoorgatenPerCode): { inhoud: Pagina[]; print: Pagina[] } {
   const inhoud: Pagina[] = [];
   const print: Pagina[] = [];
   const reeksen = grijsbordPerDikte(stuklijst, formaten, instelling);
@@ -261,7 +265,10 @@ export function grijsbordPaginas(stuklijst: Stuklijst, tk: HandleidingTeksten, k
     // GB4: "Grijsbord – vel 2 van 5 (A5, 148 × 210)"; GB12 (plan 0.6.1): het grootste restdeel
     const basis = tk.t("afteken.karton", { nr: String(i + 1), totaal: String(vellen.length), naam, breedte: tk.g(a.vel.breedte), hoogte: tk.g(a.vel.hoogte) });
     const metDikte = reeksen.length > 1 || dikte !== t ? `${basis} · ${tk.t("afteken.grijsbordDikte", { dikte: tk.g(dikte) })}` : basis;
-    const titel = rest && rest.b >= 10 && rest.h >= 10 ? `${metDikte} · ${tk.t("afteken.rest", { b: tk.g(rest.b), h: tk.g(rest.h) })}` : metDikte;
+    const metRest = rest && rest.b >= 10 && rest.h >= 10 ? `${metDikte} · ${tk.t("afteken.rest", { b: tk.g(rest.b), h: tk.g(rest.h) })}` : metDikte;
+    // 27.35, BO11: een vel met kruisjes zegt wat zij zijn; zonder boorgaten is de titel zoals hij was (BO12)
+    const boor = boorDoorsneden(a, boorgaten);
+    const titel = boor.length ? `${metRest} · ${tk.t("boren.velZin", { d: boor.map(tk.g).join(" / ") })}` : metRest;
     if (magAftekenen(keuze, "grijsbord")) {
       inhoud.push({
         titel,
@@ -288,7 +295,7 @@ export function grijsbordPaginas(stuklijst: Stuklijst, tk: HandleidingTeksten, k
               getal: tk.g,
               deelnaam: (label) => label,
               kompact: true,
-              ...(tk.rompen ? { langeCodes: true } : {}),
+              ...(tk.rompen ? { langeCodes: tk.rompen.codesMeten ? ("meten" as const) : true } : {}),
               // HT6 (0.9.0): `stukLetter` staat alleen aan voor de kaarten met `herzien` (grijsbordKeuze)
               ...(instelling.stukLetter ? { ht6: ht6Van(tk, voet) } : {}),
               // H27.23, LP2 (V306, V309): de pijl van de looprichting, alleen op de kaarten van `herzien`
@@ -301,8 +308,8 @@ export function grijsbordPaginas(stuklijst: Stuklijst, tk: HandleidingTeksten, k
             KARTON_VEL,
             // H28, MG9 (MM5): de inkepingen voor de magneten
             inkepingenOpVel(a, stuklijst, instelling.stukLetter),
-            // H30, OP5: de gaten en uitsparingen met hun plaatsmaten en maat
-            gatenOpVel(a, stuklijst, instelling.stukLetter),
+            // H30, OP5: de gaten en uitsparingen met hun plaatsmaten en maat; 27.35, BO11: de kruisjes van de boorgaten met hun twee maten
+            [...gatenOpVel(a, stuklijst, instelling.stukLetter), ...kruisjesOpVel(a, boorgaten, stuklijst, instelling.stukLetter)],
           ),
       });
     }
@@ -311,10 +318,10 @@ export function grijsbordPaginas(stuklijst: Stuklijst, tk: HandleidingTeksten, k
       const ind = verdeelInTegels(a.vel);
       const tegels = tegelsMetInhoud(ind, inhoudVan(a));
       const codes = new Set(tegels.map((x) => x.code));
-      const tt = { printinstructie: tk.t("print.instructie"), controle: tk.t("print.controle"), overzicht: tk.t("print.overzicht"), titel, getal: tk.g };
+      const tt = { printinstructie: tk.t("print.instructie"), controle: tk.t("print.controle"), overzicht: tk.t("print.overzicht"), titel, getal: tk.g, ...(boorgaten ? { codes: tk.t("boren.codeZin") } : {}) }; // 27.35, FA13, BO11: de codes op de tegels
       print.push({ titel: `${tk.t("print.overzicht")} – ${titel}`, maak: () => overzichtSvg(a, ind, tegels, KARTON_VEL, tt) });
       for (const tegel of tegels) {
-        print.push({ titel: `${tegel.code} – ${titel}`, formaat: ind.oriëntatie, maak: () => tegelSvg(a, ind, tegel, KARTON_VEL, tt, codes, inkepingenOpVel(a, stuklijst, instelling.stukLetter), gatenOpVel(a, stuklijst, instelling.stukLetter)) }); // H28, MG9; H30, OP5
+        print.push({ titel: `${tegel.code} – ${titel}`, formaat: ind.oriëntatie, maak: () => tegelSvg(a, ind, tegel, KARTON_VEL, tt, codes, inkepingenOpVel(a, stuklijst, instelling.stukLetter), [...gatenOpVel(a, stuklijst, instelling.stukLetter), ...kruisjesOpVel(a, boorgaten, stuklijst, instelling.stukLetter)]) }); // H28, MG9; H30, OP5; 27.35, BO11
       }
     }
   });
@@ -473,7 +480,8 @@ export function handleidingDelen(ontwerp: Ontwerp, parametrisch: TemplateResulta
   }
 
   // HL10: aftekentekeningen grijsbord → papier → linnen → print 1:1
-  const grijs = grijsbordPaginas(stuklijst, tk, keuze, t, formaten, instelling);
+  // 27.35, BO8, BO11: de boorgaten van de vorm (alleen bij de werkwijze boren; anders undefined: BO12)
+  const grijs = grijsbordPaginas(stuklijst, tk, keuze, t, formaten, instelling, vormVan(parametrisch).boorgaten?.(parametrisch));
   bij("grijsbord", grijs.inhoud);
   const gesorteerd = [...papier.filter((x) => x.papier.soort !== "linnen"), ...papier.filter((x) => x.papier.soort === "linnen")];
   const papierDeel = papierPaginas(gesorteerd, tk, keuze, herzien(ontwerp), herzien(ontwerp));

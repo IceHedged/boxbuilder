@@ -5,6 +5,7 @@ import { symboolSvg } from "./symbolen";
 import { lusBandVan } from "../kern/sluiting3d";
 import { hulpmiddelRegel } from "../kern/bouwstenen/magneet";
 import { plaatToevoeging } from "../kern/bouwstenen/opening";
+import { HANDVAT_CODE } from "../kern/modulair/module/handvat";
 import type { Punt, Uitslagdeel } from "../kern/uitslag";
 import type { Tekst } from "../kern/handleiding";
 import { tafereelSvg } from "./tafereel";
@@ -170,11 +171,13 @@ export function snijoverzichtPagina(naam: string, template: string, regels: Snij
     const deel = r.codes.join(", ");
     const vorm = r.staand ? r.staand.vorm : r.vorm;
     const gaten = r.staand ? r.staand.gaten : r.gaten;
+    const hv = r.codes.some((c) => c.startsWith(HANDVAT_CODE)) ? gaten?.[0] : undefined;
     if (vorm) {
       // HL3: een polygoon toont zijn vorm (x langs de lengte; staat hij op zijn kant, dan gedraaid)
       const lang = !!r.staand || Math.max(...vorm.map((q) => q[0])) >= Math.max(...vorm.map((q) => q[1]));
       const punten = vorm
-        .map(([u, v]) => (lang ? [u, v] : [v, u]) as [number, number])
+        // (27.35, MO3, HL3: het handvatschot heeft een boven: zijn ronde hoeken staan aan de kant van het greepgat, dat vanaf de onderrand telt)
+        .map(([u, v]) => (hv ? [u, hoog(r) - v] : lang ? [u, v] : [v, u]) as [number, number])
         .map(([u, v]) => `${n3(x + u * s)},${n3(y + v * s)}`)
         .join(" ");
       uit.push(`<polygon points="${punten}" fill="#e4e1da" stroke="#333" stroke-width="0.3" data-deel="${escape(deel)}"/>`);
@@ -191,14 +194,16 @@ export function snijoverzichtPagina(naam: string, template: string, regels: Snij
       uit.push(tekst(x + (sleuf.x + sleuf.l) * s + 1, y + Math.min(3.5, (sleuf.b * s) / 2 + 0.8), `${g(sleuf.l)} × ${g(sleuf.b)}`, Math.min(2.2, sleuf.b * s * 0.6)));
     }
     const bn = sleuf ? sleuf.x * s : b;
+    // (MO3: de code en de maat van een handvatschot staan onder zijn greepgat)
+    const [ty, th] = hv ? [y + (hoog(r) - hv.y) * s, hv.y * s] : [y, h];
     const label = `${g(breed(r))} × ${g(hoog(r))}`;
     // V720: een smalle staande plaat (AS1 5 × 86): de tekst staat langs de lange kant, niet over de randen
     const maatVan = (lang: number, kort: number) => Math.min(3, kort / 3.2, lang / Math.max(6, Math.max(deel.length, label.length) * 0.62));
-    const gedraaid = maatVan(bn, h) < 1.4 && maatVan(h, bn) > maatVan(bn, h);
-    const grootte = Math.max(1.4, gedraaid ? maatVan(h, bn) : maatVan(bn, h));
-    const draai = gedraaid ? ` transform="rotate(-90 ${n3(x + bn / 2)} ${n3(y + h / 2)})"` : "";
-    uit.push(tekst(x + bn / 2, y + h / 2 - grootte * 0.2, deel, grootte, `text-anchor="middle" font-weight="bold"${draai}`));
-    uit.push(tekst(x + bn / 2, y + h / 2 + grootte * 1.1, label, grootte * 0.85, `text-anchor="middle"${draai}`));
+    const gedraaid = maatVan(bn, th) < 1.4 && maatVan(th, bn) > maatVan(bn, th);
+    const grootte = Math.max(1.4, gedraaid ? maatVan(th, bn) : maatVan(bn, th));
+    const draai = gedraaid ? ` transform="rotate(-90 ${n3(x + bn / 2)} ${n3(ty + th / 2)})"` : "";
+    uit.push(tekst(x + bn / 2, ty + th / 2 - grootte * 0.2, deel, grootte, `text-anchor="middle" font-weight="bold"${draai}`));
+    uit.push(tekst(x + bn / 2, ty + th / 2 + grootte * 1.1, label, grootte * 0.85, `text-anchor="middle"${draai}`));
     if (r.aantal > 1) uit.push(tekst(x + b + 1.5, y + Math.min(h, 8) / 2 + 2.5, `× ${r.aantal}`, 5, 'font-weight="bold"'));
   });
   // HL3: tabel code, naam, maat, aantal, dikte, looprichting

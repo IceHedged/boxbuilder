@@ -2,6 +2,10 @@
 // aftekentekening, paneel Papier, Export). Geen DOM.
 import { stukNaam } from "../kartonindeling";
 import type { PapierDeel } from "../papier";
+import { ROMP_LETTERS, ROMP_LETTERS_KAAL } from "../rompletters";
+
+const VEL_CODE = new RegExp(`^([A-Z]+\\d*(?:${ROMP_LETTERS})?)\\.(\\d+)$`);
+const VEL_KAAL = new RegExp(`\\d(?:${ROMP_LETTERS_KAAL})?$`);
 
 /** LN1: de strook van een wand van een losse bak heeft de wand in haar id; haar naam is die van de strook in de doos. */
 export const vlakZonderBlok = (id: string) => id.replace(/^spiegel\.strook\.[^.]+\.(voor|achter|links|rechts)\.(boven|onder)\.binnen$/, "spiegel.strook.$1.$2.binnen");
@@ -48,7 +52,7 @@ export function deelSleutel(d: Pick<PapierDeel, "naam" | "uitslag">, naam: strin
  */
 export const velCode = (naam: string, plaatCode?: string): string =>
   // V998 (0.9.7, stap H; O-097-61): een code met een punt blijft: "MK1.1", en van meer gelijke "MK1.1a"
-  plaatCode ? plaatCode + (naam === plaatCode ? "" : stukNaam(Number(naam.slice(plaatCode.length + 1)) - 1)) : naam.replace(/^([A-Z]+\d*(?:T\d+|ZR|Z|R)?)\.(\d+)$/, (_, code: string, n: string) => (/\d(?:ZR|Z|R)?$/.test(code) ? code + stukNaam(Number(n) - 1) : code + n));
+  plaatCode ? plaatCode + (naam === plaatCode ? "" : stukNaam(Number(naam.slice(plaatCode.length + 1)) - 1)) : naam.replace(VEL_CODE, (_, code: string, n: string) => (VEL_KAAL.test(code) ? code + stukNaam(Number(n) - 1) : code + n));
 
 /** SC4, N52: de code van de plaat waar een vel bij hoort: "SK.1" → "SK"; V998: "MK1.1.2" → "MK1.1". */
 export const velPlaat = (d: Pick<PapierDeel, "naam" | "plaatCode">): string => d.plaatCode ?? d.naam.split(".")[0]!;

@@ -5,9 +5,9 @@
 import { breedtePt } from "../../gedeeld/lettertype/maten";
 import { VOETJE_CODE } from "../kern/modulair/sier";
 import { plaatLabels } from "../kern/kartonindeling";
-import type { Aftekening, AftekenDeel, GedeeldeSnee, Inzet, Segment } from "../kern/aftekenen";
+import { INZET_VERGROTING, MAAT_GRENS, opVel, type Aftekening, type AftekenDeel, type GedeeldeSnee, type Inzet, type Segment } from "../kern/aftekenen";
 import { binnenPunt } from "../kern/polygoon";
-import { INZET_VERGROTING, MAAT_GRENS, opVel } from "../kern/aftekenen";
+import { boorkruisSvg } from "./boorkruis";
 import { knipVanHoek } from "../kern/bekleding/schuin";
 import type { Lijn, Punt } from "../kern/uitslag";
 import { dichtstePunt, letterKader, lijnRaaktKader, nieuwePlaatser, overlappen, plaatsBijLijn, spreid, tekstKader, type GeplaatstLabel, type Kader } from "./labels";
@@ -43,7 +43,7 @@ export interface AftekenTeksten {
   /** R8: compact controleblok zonder tweede regel per deel (kartondelen, waar het label de naam is). */
   kompact?: boolean;
   /** H27.31, RP5 (0.9.6, stap E; V592): de codes van meer rompen zijn langer ("ST1T2a"): de kolom van de code schuift mee. */
-  langeCodes?: boolean;
+  langeCodes?: boolean | "meten"; // ("meten", 27.35: met de echte breedte van de vette letters)
   /** Naam van een deel bij een label, bijv. "kruis – buiten bak". */
   deelnaam: (label: string) => string;
   /**
@@ -637,7 +637,7 @@ const INKEPING_KLEUR = "#1d4e89";
 export interface GatOpVel {
   /** Het label van de plaat op het vel. */
   label: string;
-  soort: "gat" | "uitsparing" | "knip";
+  soort: "gat" | "uitsparing" | "knip" | "kruis";
   /** OP5: de twee plaatsmaten: vanaf de linkerrand en vanaf de onderrand van de plaat. */
   vanLinks: number;
   vanOnder: number;
@@ -973,7 +973,7 @@ export function tekenAftekening(a0: Aftekening, t: AftekenTeksten, papierKleur: 
   // H30, OP5: elk gat met zijn omtrek (een snijlijn door de plaat) en elke opening met haar twee plaatsmaten (vanaf de
   // linkerrand en vanaf de onderrand van de plaat) en haar maat l × b. Een uitsparing ligt al in de contour.
   for (const k of gaten) {
-    if (k.soort === "gat") uit.push(`<path d="${pad(k.omtrek)}" fill="white" stroke="${STIJL.snij.kleur}" stroke-width="0.5" data-gat="omtrek"/>`);
+    if (k.soort === "gat") uit.push(`<path d="${pad(k.omtrek)}" fill="white" stroke="${STIJL.snij.kleur}" stroke-width="0.5" data-gat="omtrek"/>`); else if (k.soort === "kruis") uit.push(boorkruisSvg(P(k.midden), s)); // 27.35, BO11: het kruisje van een boorgat
     const label = (x: number, y: number, inhoud: string, soort: string) => {
       if (t.vrijVel) return;
       const b = tekstKader(0, 0, inhoud, 1.9).b;
@@ -994,7 +994,7 @@ export function tekenAftekening(a0: Aftekening, t: AftekenTeksten, papierKleur: 
     };
     maat(k.maatLinks, k.vanLinks, toon.x, "links");
     maat(k.maatOnder, k.vanOnder, toon.y, "onder");
-    if (k.soort === "knip") continue;
+    if (k.soort === "knip" || k.soort === "kruis") continue;
     const m = P(k.midden);
     // V436: een rond gat met zijn middellijn
     label(m.x, m.y, k.vorm === "cirkel" && Math.abs(k.l - k.b) < 1e-6 ? `Ø ${g(toon.l)}` : `${g(toon.l)} × ${g(toon.b)}`, "maat");
@@ -1015,7 +1015,7 @@ export function tekenAftekening(a0: Aftekening, t: AftekenTeksten, papierKleur: 
   // en zo nodig in twee kolommen met kleinere letters, zodat alles op de pagina blijft.
   const tweedeRegel = (_label: string) => !t.kompact;
   // V592: de breedte van de kolom met de codes (zonder `langeCodes` zoals altijd, G22)
-  const codeBreedte = (basis: number, perTeken: number) => (t.langeCodes ? Math.max(basis, 1 + perTeken * Math.max(0, ...a.controle.map((c) => c.label.length))) : basis);
+  const codeBreedte = (basis: number, perTeken: number) => (t.langeCodes ? Math.max(basis, 1 + perTeken * Math.max(0, ...a.controle.map((c) => c.label.length)), ...(t.langeCodes === "meten" ? a.controle.map((c) => breedtePt(c.label, "Libron-Bold", perTeken < 1.5 ? 1.9 : LETTER) + 1.5) : [])) : basis);
   const [kolomKlein, kolomGroot] = [codeBreedte(6, 1.25), codeBreedte(9, 1.65)];
   const nodig = a.controle.reduce((s, c) => s + (tweedeRegel(c.label) ? 7.4 : 3.4), 0);
   const beschikbaar = PAGINA.h - 12 - ky - 4 * a.gedeeldeSneden.length - (a.inzetten.length > 0 ? 40 : 0);

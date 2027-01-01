@@ -2707,7 +2707,7 @@ export function inzetDoorsnede(b: Beeld, c: P2, r: number, t: BeeldTeken): strin
   const past = (s: number) =>
     (["arm", "wand"] as const).every((van) => {
       const dy = Math.abs(midden(plaats(s).filter((l) => l.soort === "karton" && l.van === van)) - c.y) + TEKST_MIN / 2;
-      return Math.hypot((x.gat / 2) * s + NAAST + breed(t.rolLabel(`snede.${van}`)), dy) <= r - 0.3;
+      return Math.hypot((x.gat / 2) * s + NAAST + breed(t.rolLabel(`snede.${(van === "arm" && x.naam) || van}`)), dy) <= r - 0.3;
     });
   let s = Math.min((r * 1.24) / dik, r * 0.147);
   for (let i = 0; i < 40 && !past(s); i++) s *= 0.98;
@@ -2726,7 +2726,7 @@ export function inzetDoorsnede(b: Beeld, c: P2, r: number, t: BeeldTeken): strin
     for (const l of lagen) if (l.soort === "karton") uit.push(vak(van === "arm" ? links + p : links, l.y0, rand, l.y1, KLEUR.karton, KLEUR.lijn, 0.2, ` data-snede-laag="${van}"`));
     // het gat
     uit.push(`<rect x="${n3(c.x - (x.gat / 2) * s)}" y="${n3(boven)}" width="${n3(x.gat * s)}" height="${n3(onder - boven)}" fill="#ffffff"/>`);
-    const naam = t.rolLabel(`snede.${van}`);
+    const naam = t.rolLabel(`snede.${(van === "arm" && x.naam) || van}`);
     const karton = lagen.filter((l) => l.soort === "karton");
     const w = { x: c.x + (x.gat / 2) * s + NAAST + breed(naam) / 2, y: midden(karton) };
     // (de naam past in één laag van 2 mm; bij dunner karton ligt hij op een vlakje)

@@ -149,7 +149,7 @@ export function openingMaat(k: GatOpVel, g: (n: number) => string): string {
 function openingLijnen(v: VrijVel): Stuk[] {
   const { gaten, inkepingen } = v.openingen;
   return [
-    ...gaten.filter((k) => k.soort === "gat").flatMap((k) => zijden(k.omtrek.map(v.P))),
+    ...gaten.filter((k) => k.soort === "gat" || k.soort === "kruis").flatMap((k) => zijden(k.omtrek.map(v.P))),
     ...inkepingen.flatMap((k) => [...zijden(k.omtrek.map(v.P)), [v.P(k.middenlijn.van), v.P(k.middenlijn.naar)] as Stuk]),
     ...openingMaten(v).map((m) => m.lijn),
   ];
@@ -172,7 +172,7 @@ export function plaatsOpeningen(v: VrijVel): OpeningLabel[] {
   const teDoen: { k: GatOpVel; tekst: string; omtrek: Punt[] }[] = [];
   for (const k of v.openingen.gaten) {
     // V993: een knip heeft alleen haar maatlijn, geen l × b
-    if (k.soort === "knip") continue;
+    if (k.soort === "knip" || k.soort === "kruis") continue;
     const tekst = openingMaat(k, v.getal);
     const omtrek = k.omtrek.map(v.P);
     const vak = kaderVan(omtrek);
@@ -223,7 +223,7 @@ export function plaatsOpeningen(v: VrijVel): OpeningLabel[] {
   pl.margeBezet = margeBezet;
   pl.randMarge = randMarge;
   // een snijmaat staat niet in het gat; in een uitsparing wel, als zij van het eigen deel is (zie `plaatsSnijmaten`)
-  pl.vast.push(...v.openingen.gaten.filter((k) => k.soort === "gat").map((k) => kaderVan(k.omtrek.map(v.P))));
+  pl.vast.push(...v.openingen.gaten.filter((k) => k.soort === "gat" || k.soort === "kruis").map((k) => kaderVan(k.omtrek.map(v.P))));
   return uit;
 }
 

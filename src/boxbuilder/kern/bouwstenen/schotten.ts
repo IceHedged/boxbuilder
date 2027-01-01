@@ -1,6 +1,7 @@
 // H11.2: bouwsteen schotten, uit een vakindeling met maten in mm (H12).
 import { rondKarton } from "../afronden";
-import { plaat, type Plaat } from "./karton";
+import { plaat, type Gat, type Plaat } from "./karton";
+import type { Vorm } from "./vorm";
 
 /** H11.2: hs = Hi − p − 1, naar beneden (schot 1 lager dan de wand, staat op de beklede bodem). */
 export function schotHoogte(Hi: number, p: number): number {
@@ -18,8 +19,8 @@ export interface Schotindeling {
   A: number;
   /** Netto maat in de andere richting. */
   B: number;
-  /** Per rij: rijmaat en de vakmaten in de rij. */
-  rijen: { maat: number; vakken: number[] }[];
+  /** Per rij: rijmaat en de vakmaten in de rij; `dikker` (27.35, MO3): het schot ná deze rij is zoveel dikker dan ts. */
+  rijen: { maat: number; vakken: number[]; dikker?: number }[];
 }
 
 /** V999 (0.9.7, STOP 3, antwoord 9): hier heeft het vel van een schot geen flap: het eind (min of max langs het schot, as x of z) en de kant (min of max haaks erop). */
@@ -34,8 +35,17 @@ export function flapSleutel(e: { zonder?: string; open?: readonly OpenKant[] }):
   return [e.zonder ?? "", ...(e.open ?? []).map((o) => `${(o.eind === "min") === (o.langs === 0) ? "begin" : "eind"}${o.kant === "max" ? 0 : 1}`).sort()].join("|");
 }
 
+/** 27.35, MO3, FA33 (0.9.12): het vel om een handvatschot: tot `rand` (de rand van de bak) flappen op de wanden, daarboven om het karton; `hoek`: de straal van de bovenhoeken; `gat`: het greepgat in de plaat. */
+export interface Handvatpapier {
+  rand: number;
+  hoek: number;
+  gat: Gat & { vorm: Vorm };
+}
+
 export interface Schotpapier {
   code: string;
+  /** 27.35, FA33: dit vel gaat om een handvatschot (kern/bekleding/handvatvel.ts). */
+  handvat?: Handvatpapier;
   /** V888 (0.9.7, stap F): de code van vóór de nummering (SK); het id van het vel in een bestand houdt die. */
   was?: string;
   lengte: number;

@@ -6,6 +6,7 @@ import { HERZIEN } from "../herzien";
 import type { Gat, Punt2 } from "../bouwstenen/karton";
 import type { Blok3D, Vec3 } from "../ruimte";
 import type { Kijk } from "../zicht";
+import type { SplitpenSnede } from "./snede";
 
 /** H25.5, 6.1: de soorten handeling. */
 export type HandelingSoort =
@@ -252,7 +253,7 @@ export const PROEF_ZINNEN_090: readonly string[] = ["beeld.sluitProef"];
 /** H27.31, ZN1, ZN4, V603 (0.9.6): de controle en de proef van de zwenkbakken (nieuwe zinnen: geen oud beeld verandert). */
 export const PROEF_ZINNEN_096: readonly string[] = ["beeld.zwenkDicht", "beeld.zwenkOpen"];
 /** HS22, PN3: is dit de zin van een proef? `nieuw`: de kaart heeft `herzien`. */
-export const isProefZin = (sleutel: string, nieuw: boolean): boolean => PROEF_ZINNEN.includes(sleutel) || PROEF_ZINNEN_096.includes(sleutel) || (nieuw && PROEF_ZINNEN_090.includes(sleutel));
+export const isProefZin = (sleutel: string, nieuw: boolean): boolean => PROEF_ZINNEN.includes(sleutel) || PROEF_ZINNEN_096.includes(sleutel.replace(/Een$/, "")) || sleutel.startsWith("beeld.proefBeweging") /* 27.35, HB8 */ || (nieuw && PROEF_ZINNEN_090.includes(sleutel));
 
 /**
  * HS21: de stalen van de legenda (kleur = materiaal). Grijsbord, papier en linnen staan er altijd.
@@ -378,18 +379,6 @@ export interface Beweging {
   /** Midden van het actiedeel aan het begin en aan het eind. */
   begin: Vec3;
   eind: Vec3;
-}
-
-/** H27.31, ZN3, V530, V624: de doorsnede van arm, wand en splitpen: de lagen van buiten naar binnen (mm). */
-export interface SplitpenSnede {
-  lagen: { soort: "kop" | "papier" | "karton" | "benen"; van?: "arm" | "wand"; dik: number }[];
-  /** De doorsnee van de kop, de splitpen en het gat. */
-  kop: number;
-  pen: number;
-  gat: number;
-  /** Van het hart van de splitpen tot het eind van een been, en tot het (beklede) eind van de arm. */
-  been: number;
-  eind: number;
 }
 
 /** H25.1: één tekening in een kader, met een letter en één zin. */

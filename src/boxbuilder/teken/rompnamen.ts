@@ -7,6 +7,7 @@
 // `rompen(lijst)` = de naam van één of meer rompen. `t` vertaalt een sleutel (onbekend = de sleutel zelf). Geen DOM.
 import { vormVanOntwerp } from "../kern/contract/vormen";
 import { rompNaam } from "../kern/modulair/romp-bediening";
+import { ROMP_LETTERS } from "../kern/rompletters";
 import { eersteRomp, laagVan, meerRompen, rompNamen } from "../kern/modulair/rompen";
 import type { Ontwerp } from "../kern/ontwerp";
 import type { TemplateResultaat } from "../kern/templates";
@@ -19,10 +20,12 @@ export interface Rompnamen {
   /** De naam van een bekledingsvlak met zijn romp ervoor; `naam` noemt het vlak zonder de romp. */
   vlak(id: string, naam: (id: string) => string): string;
   rompen(lijst: readonly string[]): string;
+  /** V592, 27.35 (0.9.12): het controleblok meet de echte breedte van de codes (de aansluiting `codesMeten`). */
+  codesMeten?: true;
 }
 
 /** RP5 (V552, V554, V565): de letters die de kern achter de code van een deel in een romp zet (ZR, Z, T3, R). */
-const LETTERS = /^(.+?)(ZR|Z|T\d+|R)$/;
+const LETTERS = new RegExp(`^(.+?)(${ROMP_LETTERS})$`);
 /** LO1, ZN2: de delen en vlakken van het geheel zelf: het middendeel, de scharnieren en de armen horen bij geen romp. */
 const GEHEEL = /^(midden|scharnier|binnenscharnier|arm|ZA)/;
 
@@ -36,7 +39,7 @@ export function rompenVanCode(o: Ontwerp, r: Pick<TemplateResultaat, "blokken">,
     if (i > 0 && !GEHEEL.test(b.id.slice(i + 1))) van.add(b.id.slice(0, i));
     // de eerste romp van de ladetoren en de doos van de zwenkniveaus hebben geen voorvoegsel; bij de toren zijn die
     // delen van de toren zelf of van de gewone bakken (H17: "Bodem bak")
-    else if (i < 0 && !lagen && !GEHEEL.test(b.id) && !/^N(A|B|C|T|L)/.test(code)) van.add(eersteRomp(o));
+    else if (i < 0 && !lagen && !GEHEEL.test(b.id) && !/^N(A|B|C|T|L)/.test(code)) van.add(vormVanOntwerp(o).rompVanBlok?.(o, code) ?? eersteRomp(o));
   }
   return rompNamen(o).filter((x) => van.has(x));
 }
@@ -54,14 +57,16 @@ export function rompnamen(t: Vertaler, o: Ontwerp, r: Pick<TemplateResultaat, "b
     if (nummers.length > 1) return t("onderdeel.bakkenNr", { n: nummers.join(", ") });
     if (nummers.length === 1) return t(`onderdeel.bakNr.${nummers[0]}`);
     // V552, V554: twee gelijke rompen of zwenkbakken zijn één soort (× 2)
-    if (lijst.length > 1) return t(vormVanOntwerp(o).gelijkeRompen ?? "onderdeel.ladetorenRomp");
-    return t(rompNaam(o, lijst[0]!).sleutel);
+    if (lijst.length > 1) return t(vormVanOntwerp(o).groepNaam?.(o, lijst) ?? vormVanOntwerp(o).gelijkeRompen ?? "onderdeel.ladetorenRomp");
+    const n = rompNaam(o, lijst[0]!);
+    return t(n.sleutel, { n: String(n.nummer ?? "") });
   };
   const zoek = (code: string, eigen: boolean): string | undefined =>
     // TO1, TO3: de delen van de toren zelf en de gewone bakken heten zoals in de Bakkentoren (H17: "Bodem bak")
     (eigen && lagen ? weet(`deel.bakkentoren.${code}`) : undefined) ?? weet(`deel.modulair.${code}`) ?? weet(`deel.${code}`) ?? weet(`deel.bakkentoren.${code}`);
   return {
     rompen,
+    ...(vormVanOntwerp(o).codesMeten?.(o) ? { codesMeten: true as const } : {}),
     deel(code, naam, opties = {}) {
       const van = rompenVanCode(o, r, code);
       const kaal = van.length ? LETTERS.exec(code)?.[1] : undefined;

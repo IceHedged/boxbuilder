@@ -36,6 +36,8 @@ export interface LinnenScharnier {
   spleet?: number;
   /** BB15: de platen staan evenwijdig tegen elkaar (D4): een buiten- en een binnenstrook, 10 mm op elk vlak. */
   evenwijdig?: boolean;
+  /** 27.35, FA36 (0.9.12): geen scharnier maar een vaste strook linnen in een hoek: zij draait niet; haar tekst noemt geen scharnier en geen platen. */
+  vast?: true;
   /** SZ2: de strook in 3D als twee helften; elke helft volgt zijn plaat (`volgt`). */
   stroken: [Blok3D, Blok3D];
 }
@@ -436,6 +438,7 @@ export function linnenScharnierenVan(r: TemplateResultaat): LinnenScharnier[] {
 
 /** SZ3: tekst bij hover, bijv. "Binnenscharnier S1–P2 · linnen 33 × 208" (teksten uit i18n). */
 export function scharnierTekst(s: LinnenScharnier, taal: Taal): string {
+  if (s.vast) return `${vertaal(taal, "scharnier.vast")} · ${vertaal(taal, "scharnier.linnen")} ${getal(taal, s.breedte)} × ${getal(taal, s.lengte)}`;
   const naam = `${vertaal(taal, s.zijde === "buiten" ? "scharnier.buiten" : "scharnier.binnen")} ${s.platen[0]}–${s.platen[1]}`;
   // CH4: een binnenscharnier van een chitsu is een deel van de strook binnenlinnen op de dunne plaat
   if (s.strook) return `${naam} · ${vertaal(taal, "scharnier.binnenlinnen")} ${s.strook} ${getal(taal, s.breedte)} × ${getal(taal, s.lengte)}`;

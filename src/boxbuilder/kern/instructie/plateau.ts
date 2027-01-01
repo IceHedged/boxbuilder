@@ -3,7 +3,8 @@
 // gaten gelijk. Tot slot aandrukken en drogen onder gewicht. En "plateau plaatsen": het beklede plateau recht van boven
 // in de cel, op de steunen of de vloer (BE5). Eén handeling per beeld (H25). Geen DOM. Alle maten in mm.
 import { context, stapBlokken } from "../handleiding";
-import type { Blok3D, Vec3 } from "../ruimte";
+import { kantelen } from "../onderdelen";
+import { omhulling, type Blok3D, type Vec3 } from "../ruimte";
 import { standVan, tafelHoeken } from "../stand";
 import type { Beeld } from "./handeling";
 import { afstandVan, baanVrij, contactVlakken, middenVan, plus, verplaats, voorPunt } from "./geometrie";
@@ -15,20 +16,28 @@ const HOOG = 20;
 /** Het nummer van de laag uit het id (`plateau.laag2-v4` → 2). */
 // (ZN2, V602, 0.9.6: de drie lagen van een arm: "ZA.voor1.2" → 2)
 // (SI2, V607, 0.9.6: de drie lagen van een voetje: "VJ1a" zit tegen de doos; het blokje staat zoals in de doos: c onder)
-const laagVan = (b: Blok3D) => b.groep === "voetje" ? "cba".indexOf(b.id.at(-1)!) + 1 : Number((b.groep === "arm" ? /\.(\d+)$/ : /\.laag(\d+)/).exec(b.id)?.[1] ?? 0);
+// (27.35, MO3, 0.9.12: de twee lagen van het handvatschot: "HV1.2-v3" → 2)
+const laagVan = (b: Blok3D) => b.groep === "schot" ? Number(/\.(\d+)-v\d+$/.exec(b.id)?.[1] ?? 0) : b.groep === "voetje" ? "cba".indexOf(b.id.at(-1)!) + 1 : Number((b.groep === "arm" ? /\.(\d+)$/ : /\.laag(\d+)/).exec(b.id)?.[1] ?? 0);
 
 export function plateauLagen(c: ReceptContext): Beeld[] {
   const uit = new Beelden(c, c.stap.onderdeel ?? c.stap.id);
   const ctx = { ...context(c.r), onderdelen: c.onderdelen, samenvoegingen: c.samenvoegingen, blokken: c.alle };
-  const blokken = stapBlokken(c.r, c.stap, ctx);
+  const staand = stapBlokken(c.r, c.stap, ctx);
+  // 27.35, MO3 (0.9.12): het handvatschot staat in de bak rechtop; op de tafel liggen zijn lagen plat op elkaar
+  const schot = staand[0]?.groep === "schot";
+  const h = omhulling(staand);
+  const blokken = schot ? kantelen(staand, h.max[0] - h.min[0] < h.max[2] - h.min[2] ? [1, 0, 0] : [0, 0, 1]) : staand;
   const lagen = new Map<number, Blok3D[]>();
   for (const b of blokken) if (laagVan(b) > 0) lagen.set(laagVan(b), [...(lagen.get(laagVan(b)) ?? []), b]);
   const nrs = [...lagen.keys()].sort((a, b) => a - b);
+  // 27.35, FA25 (0.9.12): ligt laag 1 in dit deel boven (een blokje dat van binnen tegen een wand komt), dan telt de bouwer van onder af
+  const hoogte = (n: number) => middenVan(lagen.get(n)!)[1];
+  if (nrs.length > 1 && hoogte(nrs[0]!) > hoogte(nrs.at(-1)!) + 1e-6) nrs.reverse();
   if (nrs.length < 2) throw new Error(`BE5: de stap ${c.stap.id} heeft geen lagen om te lijmen`);
   // ZN2, V602 (0.9.6): een arm heeft geen gat als de lagen gelijmd worden: eigen zinnen; hij ligt gekanteld (`vorm`)
   const arm = blokken[0]?.groep === "arm";
   const zinnen = arm || blokken[0]?.groep === "voetje" ? { lijm: "beeld.armLaagLijm", leggen: "beeld.armLaagLeggen" } : { lijm: "beeld.plateauLaagLijm", leggen: "beeld.plateauLaagLeggen" };
-  const op = (b: Blok3D, d: number): Blok3D => arm ? verplaats([b], [0, d, 0])[0]! : ({ ...b, min: [b.min[0], b.min[1] + d, b.min[2]] as Vec3, max: [b.max[0], b.max[1] + d, b.max[2]] as Vec3 });
+  const op = (b: Blok3D, d: number): Blok3D => arm || schot ? verplaats([b], [0, d, 0])[0]! : ({ ...b, min: [b.min[0], b.min[1] + d, b.min[2]] as Vec3, max: [b.max[0], b.max[1] + d, b.max[2]] as Vec3 });
   for (let i = 1; i < nrs.length; i++) {
     const onder = nrs.slice(0, i).flatMap((n) => lagen.get(n)!);
     const vorige = lagen.get(nrs[i - 1]!)!;
@@ -39,7 +48,7 @@ export function plateauLagen(c: ReceptContext): Beeld[] {
     const contact = contactVlakken(nieuw, vorige, "alle", 0.5);
     const a = uit.voeg({
       soort: "lijmen",
-      zin: zin(zinnen.lijm, { code: codeOnder, n: String(nrs[i - 1]) }),
+      zin: zin(zinnen.lijm, { code: codeOnder, n: String(i) }),
       noemt: [codeOnder],
       delen: delenVan(onder, (z) => (vorige.includes(z) ? "actie" : "rest")),
       symbolen: [{ soort: "lijm" }],
@@ -49,7 +58,7 @@ export function plateauLagen(c: ReceptContext): Beeld[] {
     // b. de laag erop: recht omlaag, de randen en de gaten gelijk
     const b = uit.voeg({
       soort: "plaatsen",
-      zin: zin(zinnen.leggen, { code, n: String(nrs[i]) }),
+      zin: zin(zinnen.leggen, { code, n: String(i + 1) }),
       noemt: [code],
       delen: [...delenVan(onder, (z) => (vorige.includes(z) ? "gastheer" : "rest")), ...delenVan(nieuw.map((z) => op(z, HOOG)), () => "actie")],
       symbolen: [{ soort: "aandrukken" }],
@@ -60,7 +69,7 @@ export function plateauLagen(c: ReceptContext): Beeld[] {
   // c. aandrukken en drogen onder gewicht (BE5)
   // V636 (5) (0.9.6, stap G, blinde lezer G-5): bij de arm en het voetje (nieuw in 0.9.6) staat het teken "drogen onder gewicht"
   // met de tijd in het beeld; de lezer las alleen "aandrukken". De lagen van een plateau: zoals het was (G22)
-  const droog = (arm || blokken[0]?.groep === "voetje") && c.stap.drogen ? [{ soort: "drogen" as const, tekst: c.stap.drogen.sleutel.startsWith("drogen.kort") ? "10 min" : "24 u" }] : [];
+  const droog = (arm || schot || blokken[0]?.groep === "voetje") && c.stap.drogen ? [{ soort: "drogen" as const, tekst: c.stap.drogen.sleutel.startsWith("drogen.kort") ? "10 min" : "24 u" }] : [];
   uit.voeg({ soort: "controleren", zin: zin("beeld.plateauDrogen", {}), noemt: [], delen: delenVan(nrs.flatMap((n) => lagen.get(n)!), () => "rest"), symbolen: [{ soort: "aandrukken" }, ...droog] });
   return uit.lijst;
 }

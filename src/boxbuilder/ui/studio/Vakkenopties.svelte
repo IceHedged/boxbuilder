@@ -8,12 +8,12 @@
   import { getal, vul, type Sleutel } from "../../../i18n";
   import { taal, t } from "../../../i18n/taal.svelte";
   import { bewerk, controleer, kanKruis, type Bewerking } from "../../kern/bouwstenen/vakindeling";
-  import { standaardInstellingen, type Vakindeling } from "../../kern/ontwerp";
+  import type { Vakindeling } from "../../kern/ontwerp";
   import type { SegmentResultaat } from "../../kern/templates";
   import type { Ontwerp } from "../../kern/ontwerp";
   import { weigerTekst } from "../namen";
   import { isWeigering } from "../../kern/modulair/gereedschap";
-  import { zetVakindeling } from "../../kern/modulair/plaats";
+  import { vakregelsVan, zetVakindeling } from "../../kern/modulair/plaats";
 
   let { id, segment }: { id: string; segment: SegmentResultaat } = $props();
 
@@ -23,7 +23,7 @@
 
   function doe(op: Bewerking) {
     const nieuw = bewerk($state.snapshot(vi) as Vakindeling, op);
-    const regels = { vmin: o.instellingen.vmin ?? standaardInstellingen.vmin, vmax: o.instellingen.vmax ?? standaardInstellingen.vmax };
+    const regels = vakregelsVan(o, id);
     const p = controleer(nieuw, segment.netto, segment.maten.ts, regels)[0];
     if (p) {
       const g = (w: number) => getal(taal.huidig, w);

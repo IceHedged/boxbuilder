@@ -9,11 +9,14 @@ import type { Draai } from "./paren";
 import { kartonLooprichting, oudeSchotcode } from "./plaatnamen";
 import { gedeeldBinnen, metParen, pakPapierUit } from "./samenplaatsen";
 import { isPolygoon as isVeelhoek } from "./polygoon";
+import { ROMP_LETTERS_KAAL } from "./rompletters";
 import { teSnijden, type Stukregel, type Stuklijst } from "./stuklijst";
 import type { Uitslagdeel } from "./uitslag";
 
 /** E3 (voorstel): standaard vel grijsbord 1000 × 700 (70 × 100 cm). */
 export const GRIJSBORD: VelMaat = { breedte: 1000, hoogte: 700 };
+/** RP5: een stuk van een deel in een romp ("A.2ZR"): de letters van de vormen die op een letter eindigen. */
+const ROMP_STUK = new RegExp(`\\.\\d+(${ROMP_LETTERS_KAAL})$`);
 
 function rechthoek(p: Plaat, label: string, looprichting: "x" | "y" | null = null): PapierDeel {
   // H19.1, M11: een polygoon ligt met zijn omvattende rechthoek op het vel; de snijlijn is de polygoon
@@ -63,7 +66,7 @@ export function plaatLabels(p: { code: string; aantal: number; label?: string; b
   const naam = p.label ?? p.code;
   // (V888: een schot met een eigen nummer altijd: "SK1a", niet "SK11")
   // (V998: ook "MK1.1a", en met de letters van een romp "MK1.1T2a", "MK1.1Ra")
-  const letter = ((stukLetter || oudeSchotcode(p.code) !== p.code) && /\d$/.test(naam)) || /\.\d+(ZR|Z|R)$/.test(naam);
+  const letter = ((stukLetter || oudeSchotcode(p.code) !== p.code) && /\d$/.test(naam)) || ROMP_STUK.test(naam);
   return Array.from({ length: p.aantal }, (_, i) => (p.aantal > 1 ? `${naam}${letter ? stukNaam(i) : i + 1}` : naam));
 }
 /** HT6 c: de letter van stuk i (0 → a, 1 → b … 25 → z, daarna aa, ab …), zoals de id's van de blokken. */

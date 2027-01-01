@@ -5,6 +5,7 @@ import { leesOntwerp } from "../../src/boxbuilder/kern/bestand";
 import type { Ontwerp } from "../../src/boxbuilder/kern/ontwerp";
 import { composities, gereedschapReeksen, gereedschapReeksen086, matrix086, matrix087Magneet, matrix087Module, matrix087Vanger, matrix087Venster, matrix090Magneetdoos, matrix090Sluiting, matrix091Svg, matrix092Materiaal, matrix093DekDeurWand, matrix093Duim, matrix094Kaart, matrix094VrijeVorm, matrix095Lades, matrix095Vierkant, modulaireMatrix, modulaireVoorbeelden, omgezetteKaarten } from "../helpers/composities";
 import { matrix096Vormen } from "../helpers/matrix-096";
+import { matrixOpbouw } from "../helpers/matrix-opbouw";
 
 export interface MeetlatOntwerp {
   id: string;
@@ -22,6 +23,8 @@ export function kaartOntwerpen(): MeetlatOntwerp[] {
   return [
     ...composities().map((c) => ({ id: c.id, maak: c.maak })),
     ...omgezetteKaarten().map((c) => ({ id: c.id, maak: c.maak })),
+    // 0.9.12 (27.35, FA11): de voorbeelden met een eigen opbouw, elk in drie maten
+    ...matrixOpbouw().map((c) => ({ id: c.id, maak: c.maak })),
     ...bestanden.map((p) => ({
       id: `bestand:${p}`,
       maak: () => {

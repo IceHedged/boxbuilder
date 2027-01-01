@@ -81,8 +81,8 @@ export function rompOntwerp(o: Ontwerp, naam: string): Ontwerp {
   const eigen = vormVanOntwerp(o).eigenMaat?.(o, naam);
   if (eigen) {
     const par = (w: number): Parameter => ({ waarde: w, bron: "template", status: "vastgezet" });
-    const { Li, Wi, Hi } = eigen;
-    return { ...o, parameters: { ...o.parameters, Li: par(Li), Wi: par(Wi), Hi: par(Hi) }, modulair: { ...rest, deksel: false, ruimte: rompRuimte(o, naam) } };
+    const { Li, Wi, Hi, wandenDoor } = eigen;
+    return { ...o, parameters: { ...o.parameters, Li: par(Li), Wi: par(Wi), Hi: par(Hi) }, modulair: { ...rest, ...(vormVanOntwerp(o).ietsOpRand?.(o, naam) ? {} : { deksel: false }), ...(wandenDoor ? { wandenDoor } : {}), ruimte: rompRuimte(o, naam) } };
   }
   return { ...o, modulair: { ...rest, ruimte: rompRuimte(o, naam) } };
 }
@@ -97,12 +97,13 @@ export function uitRompOntwerp(o: Ontwerp, naam: string, uit: Ontwerp): Ontwerp 
   const mu = uit.modulair ?? STANDAARD_MODULAIR;
   let basis: Ontwerp = { ...uit, modulair: { ...mu, ruimte: m0.ruimte, ...(m0.rompen ? { rompen: m0.rompen } : {}) } };
   if (isZwenkbak(o, naam)) {
-    const { deksel: _d, ...zonder } = basis.modulair!;
-    void _d;
+    const { deksel: _d, wandenDoor: _w, ...zonder } = basis.modulair!;
+    void [_d, _w];
     const { Li, Wi, Hi } = o.parameters;
     basis = { ...basis, parameters: { ...basis.parameters, ...(Li ? { Li } : {}), ...(Wi ? { Wi } : {}), ...(Hi ? { Hi } : {}) }, modulair: zonder };
   }
-  return metRompRuimte(basis, naam, mu.ruimte);
+  // 27.35, AT1 (0.9.12): een vorm noemt de rompen die dezelfde inhoud houden (de bakjes van een trap); ontbreekt: alleen deze
+  return (vormVanOntwerp(o).gelijkeInhoud?.(o, naam) ?? [naam]).reduce((x, n) => metRompRuimte(x, n, mu.ruimte), basis);
 }
 
 /**
@@ -200,7 +201,7 @@ export function rompSoorten(o: Ontwerp): RompSoort[] {
     // RP5 (herstel na de controle): de inhoud vergelijken zonder de volgorde van de velden: dezelfde inhoud langs een
     // andere weg gebouwd (of uit een bestand gelezen) is dezelfde soort
     // ZN1, RP5 (0.9.6): de doos van de zwenkniveaus en een zwenkbak hebben andere maten: nooit dezelfde soort
-    const maat = isZwenkbak(o, romp) ? "zwenkbak|" : "";
+    const maat = vormVanOntwerp(o).soortSleutel?.(o, romp) ?? (isZwenkbak(o, romp) ? "zwenkbak|" : "");
     const sleutel = `${maat}${eigen ? `${vasteTekst(ruimte)}|${rompHelft(o, romp) ?? ""}` : ""}`;
     const soort = uit.find((x) => x.sleutel === sleutel);
     if (soort) soort.rompen.push(romp);
@@ -221,7 +222,8 @@ const TEGENOVER: Record<Kant, Kant> = { voor: "achter", achter: "voor", links: "
  * zijn die van het ontwerp (bij de scharnierhoek voor spiegelt de toren, met de kanten van de modules mee, TO1).
  */
 export function dichteWandenVan(o: Ontwerp, romp: string): Kant[] {
-  const wanden = BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].dichteWanden;
+  // 27.35, ET3 (0.9.12): een vorm leidt de dichte wanden per romp af; anders de tabel
+  const wanden = vormVanOntwerp(o).dichteWanden?.(o, romp) ?? BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].dichteWanden;
   return rompHelft(o, romp) === "B" ? wanden.map((k) => TEGENOVER[k]) : [...wanden];
 }
 
@@ -229,6 +231,7 @@ export function dichteWandenVan(o: Ontwerp, romp: string): Kant[] {
  * RP2, ZN1 (V567, voorlopig): de wanden van een romp aan de naad (de tabel BASIS, `naadWanden`): de andere zwenkbak staat
  * er dicht 1,6 voor. Dicht voor een lade, een deurtje en een schuifdeksel; een vrij gat mag. Een andere romp of basis: geen.
  */
-export function naadWandenVan(o: Pick<Ontwerp, "modulair">, romp: string): Kant[] {
-  return [...(BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].naadWanden?.[romp] ?? [])];
+export function naadWandenVan(o: Ontwerp, romp: string): Kant[] {
+  // 27.35, ET3 (0.9.12): een vorm leidt de wanden aan een naad per romp af; anders de tabel
+  return [...(vormVanOntwerp(o).naadWanden?.(o, romp) ?? BASIS[(o.modulair ?? STANDAARD_MODULAIR).basis].naadWanden?.[romp] ?? [])];
 }

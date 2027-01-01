@@ -11,8 +11,14 @@
   // TO1 (0.9.6, stap D; V581): met de scharnierhoek voor noemt de boom de kant zoals de gebruiker haar ziet
   import { kantInBeeld, scharnierInBeeld } from "../../kern/modulair/romp-bediening";
   import { staat } from "../staat.svelte";
+  // 27.35, BD1 (0.9.12): de bediening van de vorm boven de boom (het register vormpanelen.ts); alleen met `doe`
+  import { basisInvoer } from "../../kern/modulair/romp-bediening";
+  import type { Gereedschap } from "../../kern/modulair/gereedschap";
+  import { OPBOUWPANELEN, type OpbouwpaneelProps } from "./vormpanelen";
 
-  let { boom, gekozen, kies, romp = null }: { boom: OpbouwKnoop; gekozen: string | null; kies: (pad: string | null) => void; romp?: string | null } = $props();
+  let { boom, gekozen, kies, romp = null, doe, wijs, geklikt = null }: { boom: OpbouwKnoop; gekozen: string | null; kies: (pad: string | null) => void; romp?: string | null; doe?: (g: Gereedschap, pad: string, naam: string) => boolean; wijs?: OpbouwpaneelProps["wijs"]; geklikt?: OpbouwpaneelProps["geklikt"] } = $props();
+  const invoer = $derived(doe ? basisInvoer(staat.ontwerp) : null);
+  const Bediening = $derived(invoer ? OPBOUWPANELEN[invoer.soort] : undefined);
 
   const greep = (k: OpbouwKnoop) => (k.greep ? t(`box.greep.${k.greep}` as Sleutel) : "");
   const naam = (k: OpbouwKnoop): string => {
@@ -72,6 +78,8 @@
   </li>
 {/snippet}
 
+<!-- BD6: de snelle keuzes staan boven in het venster, dus boven de boom -->
+{#if Bediening && doe}<Bediening ontwerp={staat.ontwerp} {kies} {doe} {romp} {wijs} {geklikt} />{/if}
 <ul class="boom" data-opbouw-boom>{@render tak(boom)}</ul>
 
 <style>

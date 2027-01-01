@@ -6,7 +6,7 @@
 // Let op (W2, plan 0.8 risico's): de rol van een paneel komt nu nog uit de geometrie van de vouw (rolVan). BR1 zet
 // de rol in de uitslaggenerator (W7); dan vervalt rolVan.
 import { GROEP_ARM, vormVan } from "../../contract/vormen";
-import { velPlaat } from "../../bekleding/velnaam";
+import { velPlaat } from "../../bekleding/velnaam"; import { handvatBekleden } from "../handvat";
 import type { Bekledingsvlak } from "../../bekleding/vlakken";
 import { SCHOT_FLAP, vanDeGoedeKant } from "../../bekleding/vormen";
 import { opElkePlaat } from "../scharnier";
@@ -524,8 +524,8 @@ export function bekleden(c: ReceptContext): Beeld[] {
     }
   }
   // HL8, BR8: herhaalde delen één keer; elk ander vel zijn eigen beelden
-  const gezien = new Set<string>();
-  const sleutel = (u: NonNullable<(typeof keuze.optie.delen)[number]["uitslag"]>) => `${u.naam}|${Math.round(u.breedte * 10)}|${Math.round(u.hoogte * 10)}|${u.contour.length}${u.openFlap ? `|${u.openFlap.begin ?? ""}|${u.openFlap.eind ?? ""}` : "" /* V999: elkaars spiegelbeeld */}`;
+  const gezien = new Set<string>(); const schaal = !!vormVan(c.r).schaalVlak?.(c.r, v.id); // 27.35, SA1: elk vel op één plaat van een losse schaal
+  const sleutel = (u: NonNullable<(typeof keuze.optie.delen)[number]["uitslag"]>) => `${u.naam}|${Math.round(u.breedte * 10)}|${Math.round(u.hoogte * 10)}|${u.contour.length}${u.openFlap ? `|${u.openFlap.begin ?? ""}|${u.openFlap.eind ?? ""}` : "" /* V999: elkaars spiegelbeeld */}${schaal ? `|${u.contour.map((q) => Math.round(q.x))}` : "" /* 27.35, SA1 */}`;
   const delen = keuze.optie.delen.filter((d) => {
     const u = d.uitslag;
     if (!u || (u.naam === "scharnier" && v.id !== "scharnier")) return false;
@@ -571,7 +571,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
   const gelijken: BeeldPapier[] = [];
   const openKlep = !!x && c.stap.fase === 6 && karton.length > 1 && klepAanDoos(c.r, x); // (de klep van D7 is één plaat)
   const midZ = (ids: readonly string[]) => midden(karton.filter((b) => ids.includes(b.id)).map((b) => middenVan([b])))[2];
-  for (const deel0 of delen) {
+  for (const deel0 of delen) { if (handvatBekleden(c, v, velPlaat(deel0), deel0.label ?? "", mat, uit)) continue; /* 27.35, FA33 */
     const bodemVan = ladeBoog && deel0.uitslag!.naam === "bodem" ? karton.filter((b) => (deel0.doel ?? c.alle.map((z) => z.id)).includes(b.id) && b.max[1] - b.min[1] < Math.min(b.max[0] - b.min[0], b.max[2] - b.min[2])) : [];
     // V979 (0.9.7, stap H, herstel na de nakijker; V971, H18.2): de klep van de Kubus staat open op de tafel en draait niet om. Van de twee gelijke
     // vellen (P16 en P17 op DV) toont het beeld het vel op de achterste wand: daar kijkt de lezer tegen de binnenkant aan
@@ -645,7 +645,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
     const kies = soort === "strook" || soort === "veelhoekKraag" ? (p: Paneel[]) => eersteWand(p, u) : soort === "kruis" && (herzien(c.r) || c.o.modulair?.losVan !== undefined) ? (bodemA ? opBodem : middenVanVel)
       // HL6, ZN2 (V788; O-096-83 (1)): het vel om een arm begint bij het middenpaneel, ook bij dik karton: vanaf 2,8 mm is de strook
       // van een lange zijde groter dan het middenpaneel, en dan klopten de rondes niet met de zinnen
-      : soort === "plaat" && herzien(c.r) && c.stap.onderdeel === "arm" ? middenVanVel : undefined;
+      : soort === "plaat" && herzien(c.r) && /^arm(\.\d+)?$/.test(c.stap.onderdeel ?? "") ? middenVanVel : undefined;
     // de strook begint aan de wand aan de kant van de kijker (voor, rechts)
     // BR7c, KH4 (STOP 2): heeft de strook een overlap, dan begint hij aan de wand waarbij de overlap op een zichtbare
     // wand komt (voor of rechts): de overlap wordt in het vooraanzicht vastgezet, geen beeld van achter
@@ -786,7 +786,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
       // V953 (H-3): de strook om de buitenbak van O3a past ook ondersteboven (de omslag om de bodem): de stand met de omslag boven telt
       x && soort === "strook" && bekleedRechtop(c.r, x, c.stap.fase) ? (g: Geplaatst[]) => naastKarton(g, kartonE) + (g.length && matRichting(g[0]!.gevouwen, [0, 0, 1])[1] < -0.5 ? 1e6 : 0) : undefined; // (`wand3`: de omslag ligt in de uitslag onderaan)
     // V954 (H-4): de omslag van een vel om één plaat ligt om de vrije randen
-    const omslagMis = (k: Blok3D[]) => (soort === "polygoon" && herzien(c.r) && !c.r.modulair && v.groep !== "binnen" && !inHelften(c.o) ? (g: Geplaatst[]) => ([...rolVan(g, soort, u, v.type).values()].includes("wand") ? 0 : omslagNaast(g, k, handleidingBlokken(c.r), c.r.scharnieren ?? [])) : undefined);
+    const omslagMis = (k: Blok3D[]) => (soort === "polygoon" && herzien(c.r) && (!c.r.modulair || schaal) && v.groep !== "binnen" && !inHelften(c.o) ? (g: Geplaatst[]) => ([...rolVan(g, soort, u, v.type).values()].includes("wand") ? 0 : omslagNaast(g, k, handleidingBlokken(c.r), c.r.scharnieren ?? [])) : undefined);
     // V969 (0.9.7, stap H; H-18; H18.4, M6, AF6): het binnenkruis van een vak van de D6 heeft zijn midden op de achterkant van het vak: de
     // helft van het kruisschot. HW is bijna even groot (83 tegen 81): het vel lag in een ander vak, met zijn midden op HW
     // (de helft in het vak dat naar boven open is: boven de andere helft ligt HW)
@@ -1227,7 +1227,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
     const wachtend = new Map<string, Blok3D>();
     // V956 (0.9.7, stap H; H-8; WS1): bij de oude kaarten staat wat al geplakt is ook in het beeld met het volgende platte vel: het
     // werkstuk leek weer kaal. Niet als dat papier door karton gaat (BR5: een bekende fout van dat vel, die er dan een beeld bij kreeg)
-    const toonKlaar = () => herzien(c.r) && !c.r.modulair && !kartonD.some((z) => z.prisma && z.prisma.as !== 1) /* D3: het schuine deel dekt het vel dan af */ && !klaarD().some((q) => papierInKarton(q.punten, kartonD));
+    const toonKlaar = () => herzien(c.r) && (!c.r.modulair || schaal) && !kartonD.some((z) => z.prisma && z.prisma.as !== 1) /* D3: het schuine deel dekt het vel dan af */ && !klaarD().some((q) => papierInKarton(q.punten, kartonD));
     if (opVel) {
       // G-23, WS1 (V935): gelijke losse platen (de twee MD van D2) liggen op een stapel naast het vel; de bovenste hing op haar plaats in de doos
       const ligt = (z: Blok3D) => z.max[1] - z.min[1] <= Math.min(z.max[0] - z.min[0], z.max[2] - z.min[2]);

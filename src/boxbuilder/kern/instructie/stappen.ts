@@ -30,7 +30,7 @@ import { bekleden } from "./bekleden";
 import { midden, papierBuitenKarton, stapelStroken, verplaats } from "./geometrie";
 import { skeletBouwen } from "./bouwen";
 import { doelZicht, eigenKarton, teZien, zichtbaarKarton } from "./raster";
-import { pasCameraToe } from "./camera";
+import { pasCameraToe } from "./camera"; import { handvatHoeken } from "./handvat";
 import { stapTekens } from "./tekens";
 import { isProefZin, keerTeDoen, metHerhaling, nieuwBeeld, type Beeld, type BeeldDeel, type Beeldmodel, type Materiaal, type Nodig, type StapBeelden, type Tekst } from "./handeling";
 import { plaatCode, plaatNamen } from "./scharnier";
@@ -86,7 +86,7 @@ export function kraftVel(o: Ontwerp, r: TemplateResultaat, vlak: string): { papi
 const RECEPT: Record<HStap["soort"], Recept> = {
   // OP8 (stap I): na het snijoverzicht de platen met een gat of uitsparing
   karton: (c) => {
-    const a = kartonSnijden(c);
+    const a = ((b) => [...b, ...handvatHoeken(c, b.length)])(kartonSnijden(c)); // (27.35, MO3: de ronde hoeken van een handvatschot)
     return [...a, ...openingenInKarton(c, a.length)];
   },
   // H27.27, BE5 (0.9.4): de lagen van een plateau op elkaar lijmen (instructie/plateau.ts)
@@ -842,7 +842,7 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"], beelden: re
   if (s.scharnieren.length && s.soort !== "bekleed") {
     const l = c.o.papiersoorten?.find((p) => p.soort === "linnen");
     // SN2, W9: de stroken met hun platen en hun maat (een doorlopende strook één keer, BB12)
-    const stroken = (r0.linnenScharnieren ?? []).filter((x) => s.scharnieren.includes(x.id) && (x.apart || !x.strook));
+    const stroken = (r0.linnenScharnieren ?? []).filter((x) => s.scharnieren.includes(x.id) && (x.apart || !x.strook) && !x.vast);
     if (l && stroken.length) {
       const naamVan = (x: (typeof stroken)[number]) => x.platen.map((id) => plaatCode(c.r, c.alle, id)).join("–");
       // V701 (O-096-91): de zin noemt de strook met haar platen ("strook C L–NC L"), het snijvel met haar code (P50): hier
@@ -899,8 +899,8 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"], beelden: re
   }
   // ZN3, V603: de splitpennen, met hun aantal in deze stap (de helft op de doos, de helft op de bakken)
   if (c.samenvoegingen.find((x) => x.id === s.samenvoeging)?.verbinding === "splitpen") {
-    const pen = basisVorm(r0).splitpen!(r0);
-    onderdelen.push(zin("hulp.splitpen", { n: String(pen.aantal / 2), maat: `${g(pen.doorsnee)} × ${g(pen.lengte)}` }));
+    const pen = basisVorm(r0).splitpen!(r0, s.samenvoeging);
+    for (const q of pen.soorten ?? [{ ...pen, aantal: pen.inStap ?? pen.aantal / 2 }] /* 27.35, AK7: per maat */) onderdelen.push(pen.been ? zin("hulp.splitpenBeen", { n: String(q.aantal), d: g(q.doorsnee), l: g(q.lengte) }) : zin("hulp.splitpen", { n: String(q.aantal), maat: `${g(q.doorsnee)} × ${g(q.lengte)}` }));
   }
   // H27.31, SI2: de voetjes, gekocht (met hun maat) of gemaakt (V619)
   const voet = s.samenvoeging === "voetjesPlakken" ? r0.modulair?.voetjes : undefined;
@@ -979,9 +979,9 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"], beelden: re
   if (s.drogen || tekens.lijm) hulp.push(zin("hulp.lijm"));
   // S7, GP4, MG4, ZN3, SI2 (V619): aftekenen (het teken "merk") en meten met "meet na" vóór het snijden
   if (tekens.aftekenen || voet || s.greep === GROEP_KNOP || s.greep === "splitpengat") hulp.push(zin("hulp.meetlat"));
-  // GP4: het gat voor de knop; ZN3, V604: de gaten van de splitpennen, met hun wijdte (O-096-78)
+  /* 27.35, AK7: de gaten van de armstellen bij dit onderdeel */ const gatMaat = () => { const q = basisVorm(r0).splitpen!(r0, s.onderdeel); return q.gatTekst ?? g(q.gat); }; // GP4: het gat voor de knop; ZN3, V604: de gaten van de splitpennen, met hun wijdte (O-096-78)
   if (s.greep === GROEP_KNOP) hulp.push(zin("hulp.priem"));
-  if (s.greep === "splitpengat") hulp.push(zin("hulp.priemWijd", { d: g(basisVorm(r0).splitpen!(r0).gat) }));
+  if (s.greep === "splitpengat") hulp.push(zin("hulp.priemWijd", { d: gatMaat() })); const vanVorm = basisVorm(r0).stapNodig?.(r0, s); hulp.push(...(vanVorm?.hulp ?? [])); // 27.35, BO6: de boor, de priem of schroefpons
   // MF3: de stroken magneetfolie worden op maat gesneden (de maat staat onder Onderdelen)
   const folieStroken = !!s.magneet && r0.magneet?.paar === "folie";
   // V963 (0.9.7, stap H; H-6; H3, H6): een strook met overmaat ("na drogen snijden" op het vel): het bijsnijden stond in geen stap
@@ -1081,10 +1081,10 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"], beelden: re
     notities.push(zin("sluiting.lintD4"));
   }
   // ZN3, V702 (O-096-78): de gaten prikken: in welke delen, hoeveel en hoe wijd (uit de zinnen van deze stap)
-  if (s.greep === "splitpengat") for (const b of beelden) {
+  notities.push(...(vanVorm?.notities ?? [])); if (s.greep === "splitpengat") for (const b of beelden) {
     const w = b.zin.waarden ?? {};
-    if (b.zin.sleutel === "beeld.gatPrik") notities.push(zin("nodig.gaten", { n: String(w.n), delen: String(w.wand), d: g(basisVorm(r0).splitpen!(r0).gat) }));
-    if (b.zin.sleutel === "beeld.gatPrikArm") notities.push(zin("nodig.gaten", { n: "2", delen: String(w.code), d: g(basisVorm(r0).splitpen!(r0).gat) }));
+    if (b.zin.sleutel === "beeld.gatPrik") notities.push(zin("nodig.gaten", { n: String(w.n), delen: String(w.wand), d: gatMaat() }));
+    if (b.zin.sleutel === "beeld.gatPrikArm") notities.push(zin("nodig.gaten", { n: "2", delen: String(w.code), d: gatMaat() }));
   }
   // V349: het losse eind van het lint van de basis scharnier op het deksel, als de bak in de kast staat
   const bk = r.modulair?.klepstop;

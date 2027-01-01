@@ -109,7 +109,7 @@
   import { tick } from "svelte";
   import { isWeigering, pasToe, pasToeMeldingen, type Gereedschap as CelGereedschap, type Weigering } from "../../kern/modulair/gereedschap";
   import { losseBakken } from "../../drie-d/lussen";
-  import { celMaten, geest as geestVan, moduleGeest, ouderCel, sleepNiveau, uitElkaar, uitElkaarBanden, uitElkaarScharnieren, uitElkaarWeg, zetVakindeling } from "../../kern/modulair/plaats";
+  import { celMaten, geest as geestVan, moduleGeest, ouderCel, sleepNiveau, uitElkaar, uitElkaarBanden, uitElkaarScharnieren, uitElkaarWeg, vakregelsVan, zetVakindeling } from "../../kern/modulair/plaats";
   import { GROEP_AANSLAG, GROEP_DEK, GROEP_KNOP, GROEP_LADE, GROEP_LIPJE, GROEP_LOSSE_BAK, GROEP_LUS, GROEP_STEUN } from "../../kern/modulair/modules";
   import { STANDAARD_MODULAIR } from "../../kern/modulair/boom";
   import { BASIS } from "../../kern/modulair/basis";
@@ -564,6 +564,7 @@
     const a = JSON.parse(oud) as Ontwerp;
     const b = JSON.parse(nieuw) as Ontwerp;
     const h = handelingVan(a, b);
+    if (heelOntwerp && celNaam) return celNaam;
     // H17.2, TO1 (0.9.6, stap D; V580): de keuzes van de toren en de Bakkentoren heten zoals in het paneel Bakken
     // ("Bovenkant: Deksel", "Helft van laag 4: A"), niet naar de naam van de parameter
     if (h.soort === "parameter") {
@@ -576,9 +577,7 @@
     }
     if (h.soort === "keuze") return begripVeld(b.template, h.naam).label;
     if (h.soort === "materiaalprofiel") return vul(t("box.handeling.profiel"), { naam: h.naam });
-    // MU13: de handeling heet naar haar gereedschap (Niveau, Bak, Gum …)
-    // MU13, MU31 (stap D, V581): de vakindeling van een ruimte veranderde (de groep Vakken, een schot slepen): "Vakken",
-    // niet de naam van de vorige handeling
+    // MU13: de handeling heet naar haar gereedschap (Niveau, Bak, Gum …); MU31 (V581): de vakindeling van een ruimte veranderde: "Vakken"
     if (h.soort === "modulair" && vakkenVeranderd(a.modulair, b.modulair)) return t("box.gr.vakken");
     if (h.soort === "modulair" && celNaam) return celNaam;
     return t(`box.handeling.${h.soort}` as Sleutel);
@@ -778,7 +777,7 @@
     // DW2: Kiezen: het deel licht op in vermiljoen (nog een klik = niets gekozen)
     gekozenDeel = gekozenDeel === b.id ? null : b.id;
     // EV4: de groep van het deel opent in Eigenschappen
-    kiesVlak = { vlak: vlakVan(b, zijde) ?? b.segment ?? b.id, n: (kiesVlak?.n ?? 0) + 1 };
+    kiesVlak = { vlak: vlakVan(b, zijde) ?? b.segment ?? b.id, blok: b.id, n: (kiesVlak?.n ?? 0) + 1 };
     // PO3: penseel uit, klik op een vlak met een bibliotheekpapier → de popup van de draai bij de muis
     const vlak = vlakVan(b, zijde);
     draaiPopup = vlak && bibliotheekVlak(vlak) ? { vlak, x: muis.x, y: muis.y } : null;
@@ -788,7 +787,7 @@
   let sleepStart: Vakindeling | null = null;
   /** DW2: het deel dat met Kiezen is aangeklikt */
   let gekozenDeel = $state<string | null>(null);
-  let kiesVlak = $state<{ vlak: string; n: number } | null>(null);
+  let kiesVlak = $state<{ vlak: string; blok?: string; n: number } | null>(null);
   // Hoofdstuk 9: schuif "open – dicht" en een schuif per lade
   let openStand = $state(0);
   /** AZ4, MR29: de stand per scharnier uit standBij (alleen van de schuif Alles; de schuif Open en dicht wist hem). */
@@ -843,11 +842,7 @@
     const seg = b.segment ? resultaat.segmenten[b.segment] : undefined;
     if (!seg || !b.greep || !b.segment) return;
     sleepStart ??= $state.snapshot(seg.vakindeling) as Vakindeling;
-    const regels = {
-      vmin: staat.ontwerp.instellingen.vmin ?? standaardInstellingen.vmin,
-      vmax: staat.ontwerp.instellingen.vmax ?? standaardInstellingen.vmax,
-    };
-    const r = sleepSchot(sleepStart, seg.netto, seg.maten.ts, regels, b.greep, delta, fijn);
+    const r = sleepSchot(sleepStart, seg.netto, seg.maten.ts, vakregelsVan(staat.ontwerp, b.segment), b.greep, delta, fijn);
     if (modulair) {
       // MA7: de vakindeling van een modulaire ruimte staat in de boom
       const na = zetVakindeling($state.snapshot(staat.ontwerp) as Ontwerp, b.segment, r.vakindeling);
@@ -1063,6 +1058,7 @@
   let doorsnede = $state(0);
   /** MU13: de naam van de laatste handeling op de opbouw */
   let celNaam = "";
+  let heelOntwerp = false; // OM2 (0.9.12): het gereedschap verving het hele ontwerp (een voorbeeld)
   // H27, MU10: de netto maat van de gekozen cel staat op het model (lengte, breedte, hoogte)
   const celMaatlijnen = $derived.by(() => {
     if (vrij || !gekozenCel || !resultaat.modulair || uit !== 0) return [];
@@ -1274,12 +1270,12 @@
     // de wijziging die nog wacht, eerst vastleggen: elke handeling is haar eigen stap
     geschiedenis.vastleggen();
     celNaam = naam;
+    heelOntwerp = "voorbeeld" in gr;
     // H16.2: een nieuw vlak (een losse bak) krijgt het standaardpapier
     staat.ontwerp = vulBekleding(na);
-    // RP1 (stap D): wie in een romp werkt, blijft in die romp
-    // (een maat of keuze van de hele doos, pad "": de romp blijft gekozen)
+    // RP1 (stap D): wie in een romp werkt, blijft in die romp (pad "": een maat of keuze van de hele doos)
     if (meerRompen(na) && gr.soort !== "basis" && pad !== "") werkRomp = rompVanPad(na, pad);
-    void tick().then(() => geschiedenis.vastleggen());
+    void tick().then(() => (geschiedenis.vastleggen(), (heelOntwerp = false)));
     return true;
   }
   let wijsSleutel = "";
@@ -2310,10 +2306,10 @@
 
     {#if vensters.opbouw && boom && !vrij}
       <!-- MU8: Opbouw: de boom; een klik kiest de cel -->
-      <Zwevend sleutel="box.opbouw" titel={t("box.venster.opbouw")} woord={t("box.venster.opbouw")} x={90} y={200} breedte={240} doorzichtig={vensters.doorzichtig} sluit={() => wissel("opbouw")}>
-        <div class="vensterlijf" data-opbouw-venster><Opbouw {boom} gekozen={gekozenCel} romp={rompChips.find((r) => r.aan)?.pad ?? null} kies={kiesInOpbouw} />
+      <Zwevend sleutel="box.opbouw" titel={t("box.venster.opbouw")} woord={t("box.venster.opbouw")} x={90} y={200} breedte={240} passend doorzichtig={vensters.doorzichtig} sluit={() => wissel("opbouw")}>
+        <div class="vensterlijf" data-opbouw-venster><Opbouw {boom} gekozen={gekozenCel} romp={rompChips.find((r) => r.aan)?.pad ?? null} kies={kiesInOpbouw} doe={doeCel} wijs={(g) => (celGeest = g)} geklikt={kiesVlak} />
           <!-- 27.31, EG1 (0.9.6, stap D; V579): "Bewaar als module…" en de bibliotheek "Eigen modules" -->
-          <ModuleBewaren ontwerp={staat.ontwerp} pad={gekozenCel} reeks={ontwerpNr} /></div>
+          <ModuleBewaren ontwerp={staat.ontwerp} pad={gekozenCel} romp={rompChips.find((r) => r.aan)?.romp ?? null} reeks={ontwerpNr} /></div>
       </Zwevend>
     {/if}
 
@@ -2364,7 +2360,7 @@
 
     {#if openDichtOpen && heeftBeweging && !vrij && staat.weergave === "3d"}
       <!-- 6.2: Open en dicht: een schuif per deur, klep, lade en deksel, en "dicht → open → dicht" -->
-      <Zwevend sleutel="box.openDicht" titel={t("box.studio.openDicht")} woord={t("box.studio.openDicht")} x={90} y={160} breedte={280} doorzichtig={vensters.doorzichtig} sluit={() => (openDichtOpen = false)}>
+      <Zwevend sleutel="box.openDicht" titel={t("box.studio.openDicht")} woord={t("box.studio.openDicht")} x={90} y={160} breedte={280} passend doorzichtig={vensters.doorzichtig} sluit={() => (openDichtOpen = false)}>
         <div class="vensterlijf schuiven" data-open-dicht>
           <label><span>{t("box.studio.alles")}</span>
             <input type="range" min="0" max="1" step="0.01" value={alles} oninput={(e) => zetAlles(Number(e.currentTarget.value))} aria-label={t("box.studio.alles")} /></label>

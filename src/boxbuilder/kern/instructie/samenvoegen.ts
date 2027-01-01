@@ -8,7 +8,7 @@ import { lidSleutel, opTafel, platteKast } from "../onderdelen";
 import { draaiMat, EENHEID, hoekenVan, matRichting, omhulling, transformeer, type Blok3D, type Mat, type Vec3 } from "../ruimte";
 import { standVan, tafelHoeken } from "../stand";
 import { vlakkenVan } from "../zicht";
-import { SCHOT_FLAP } from "../bekleding/vormen";
+import { SCHOT_FLAP } from "../bekleding/vormen"; import { FLAP_ONDER_OMSLAG } from "../uitslag"; import { HANDVAT_CODE } from "../modulair/module/handvat";
 import type { Beeld, BeeldMaat, BeeldPapier } from "./handeling";
 import { afstandVan, baanVrij, contactVlakken, dot, maal, middenVan, plus, verplaats, voorPunt, vrijeBaan, type Contact } from "./geometrie";
 import { Beelden, delenVan, g, herzien, naamOpTekening, nieuweVorm096, opsomming, richtlijnen, zin, zin as zinR, type ReceptContext } from "./recept";
@@ -30,7 +30,7 @@ export function schotFlappen(c: ReceptContext, blokken: Blok3D[]): BeeldPapier[]
   for (const v of c.vlakken.filter((x) => x.type === "schotpapier")) {
     const mat = c.materiaalVan(v.id, c.stap.nummer);
     if (!mat) continue;
-    for (const b of hele(blokken.filter((z) => z.materiaal === "karton"))) {
+    for (const b of hele(blokken.filter((z) => z.materiaal === "karton").map((z) => (z.stuk && z.code.startsWith(HANDVAT_CODE) ? { ...z, stuk: z.code } : z)))) { // (27.35, FA33: de lagen van een handvatschot samen zijn één schot)
       const s = v.extra?.schotten?.find((x) => x.code === b.code);
       const dx = b.max[0] - b.min[0];
       const dz = b.max[2] - b.min[2];
@@ -53,8 +53,8 @@ export function schotFlappen(c: ReceptContext, blokken: Blok3D[]): BeeldPapier[]
           const l = b[eind][lang] + (eind === "min" ? 0.3 : -0.3);
           const d0 = b[kant][dwars];
           const d1 = d0 + (kant === "min" ? -SCHOT_FLAP : SCHOT_FLAP);
-          const punt = (d: number, y: number): Vec3 => (lang === 0 ? [l, y, d] : [d, y, l]);
-          uit.push({ id: `${s.code}:flap:${b.id}:${eind}:${kant}`, punten: [punt(d0, b.min[1]), punt(d1, b.min[1]), punt(d1, b.max[1]), punt(d0, b.max[1])], materiaal: mat, actie: true, rol: "flap", vouw: [false, false, false, true] });
+          const punt = (d: number, y: number): Vec3 => (lang === 0 ? [l, y, d] : [d, y, l]); const top = s.handvat ? b.min[1] + s.handvat.rand - FLAP_ONDER_OMSLAG : b.max[1]; // (27.35, FA33: flappen tot 1 onder de rand van de bak)
+          uit.push({ id: `${s.code}:flap:${b.id}:${eind}:${kant}`, punten: [punt(d0, b.min[1]), punt(d1, b.min[1]), punt(d1, top), punt(d0, top)], materiaal: mat, actie: true, rol: "flap", vouw: [false, false, false, true] });
         }
       }
     }
@@ -161,8 +161,8 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     }
     return scharnierBeelden(c, dicht, s.scharnieren, uit);
   }
-  const eigen = VORM_HANDLEIDINGEN.find((x) => x.samen?.[s.verbinding])?.samen?.[s.verbinding]; // de verbinding van een vorm (kern/contract)
-  if (eigen) return eigen(c, s, uit, dicht);
+  const eigen = VORM_HANDLEIDINGEN.find((x) => x.samen?.[s.verbinding])?.samen?.[s.verbinding]?.(c, s, uit, dicht); // de verbinding van een vorm (kern/contract)
+  if (eigen) return eigen;
   // H27, MR25 (MH2): de eigen beelden van de modulaire doos: steun tegen de wand, bak op de steunen
   if (s.steunen) return steunenPlaatsen(c, s, uit, dicht);
   // H27, DR5 (bouwplan 0.8.6): richels op de mal
@@ -176,7 +176,7 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
   const nieuw = s.delen.at(-1)!;
   // HM3: wat al aan het nieuwe onderdeel vastzit, beweegt mee
   const mee = c.samen?.get(nieuw) ?? new Set([nieuw]);
-  const actieIds = new Set([...mee].flatMap((d) => c.onderdelen.find((x) => x.id === d)?.blokken ?? []));
+  const actieIds = new Set([...[...mee].flatMap((d) => c.onderdelen.find((x) => x.id === d)?.blokken ?? []), ...(s.opRand ? dicht.filter((b) => (c.r.modulair?.rompDelen ?? []).some((d) => d.id === nieuw && d.voor !== "" && b.id.startsWith(d.voor))).map((b) => b.id) : [])]); // 27.35, HB2: een romp die af is, komt met alles wat erin zit
   let actie = dicht.filter((b) => actieIds.has(b.id));
   let rest = dicht.filter((b) => !actieIds.has(b.id));
   if (actie.length === 0) return [];
@@ -416,7 +416,7 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
       // beide ertussen (geen contact op 0,1 mm). De lijm komt op de bovenkant van de magneetsteun, niet op de smalle
       // strook tegen de wand: het contact op 1 mm met een vlak dat naar boven wijst. De steun is het actiedeel (N39,
       // BC21); de contour dekt in het beeld de strook van 2 mm af: daarom de loep (BC25: zij toont het actiedeel).
-      const opSteun = s.id.startsWith("magneetvlakPlaatsen.") ? contactVlakken(eind, rest, false, 1).filter((k) => k.normaal[1] > 0.999) : [];
+      const opSteun = s.id.startsWith("magneetvlakPlaatsen.") || s.opRand /* 27.35, KL1: de bodem op de rand, met het papier van beide ertussen */ ? contactVlakken(eind, rest, false, 1).filter((k) => k.normaal[1] > 0.999) : [];
       const lijmOp = opSteun.length ? opSteun : contact;
       const a = uit.voeg({ soort: "lijmen", zin: zin("beeld.lijmOp", {}, { gastheer: gastNaam, actie: naam }), noemt: [gastNaam, naam], delen: [...delenVan(rest, (b) => (lijmOp.some((k) => k.gastheer.blok === b.id) ? "actie" : "rest")), ...delenVan(stuk && herzien(c.r) ? klaarNaast([wachtend, eind], rest) : opzij([...eind, ...wachtend], rest), () => "rest")], symbolen: [{ soort: "lijm" }] });
       a.lijm = lijmOp.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: opSteun.length ? overlapRechthoek(k.actie.punten, k.gastheer.punten) : tussenWanden ? opGastheer(k) : lijmOpVlak(k) }));

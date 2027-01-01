@@ -178,6 +178,8 @@ const ruimte: RuimteSchema = z.lazy(() =>
     ),
     // H27.25, LW1 (V330): de doorlopende schotten die los zijn
     losseWanden: z.array(z.number().int().nonnegative()).optional(),
+    // 27.35, MO3 (0.9.12): het doorlopende schot met een handvat; de uitsteek 25 tot en met 80
+    handvat: z.object({ schot: z.number().int().nonnegative(), uitsteek: z.number().min(25).max(80).optional() }).strict().optional(),
   }),
 ) as RuimteSchema;
 // H27.25, KT1 (V330): de klepstop van het deksel of de voorklep van de basis
@@ -187,14 +189,36 @@ const ruimte: RuimteSchema = z.lazy(() =>
 // een basis met meer rompen (de tabel BASIS). Het veld is optioneel: een bestand zonder is zoals vóór 0.9.6 (G2, G22).
 // LO1 (0.9.6): de rechter romp van de ladetoren heet rompRechts
 // ZN1 (0.9.6): de twee bakken van de zwenkniveaus heten zwenkLinks en zwenkRechts
-const rompNaam = z.string().regex(/^(laag([2-9]|1[0-2])|rompRechts|zwenkLinks|zwenkRechts)$/);
+// 27.35, GG2 (0.9.12): elke andere romp van de opbouw heet r1, r2, …
+const rompNaam = z.string().regex(/^(laag([2-9]|1[0-2])|rompRechts|zwenkLinks|zwenkRechts|r[1-9]\d{0,2})$/);
+// 27.35, GG3 (0.9.12): de opbouw van de zwenkdoos: de knopen (ouder, soort, plaats, koppeling, titel, maten, korter, gelijkAan)
+// en de armstellen (AK7: 2 tot en met 4 lagen, 10 tot en met 25 breed; ZN3: splitpen 2 tot en met 8). Een waarde buiten deze lijst wordt geweigerd (strict).
+const knoopNaam = z.string().regex(/^(bak|zwenkLinks|zwenkRechts|r[1-9]\d{0,2})$/);
+const plaats = z.union([z.object({ op: z.enum(["links", "midden", "rechts", "heleRand"]) }).strict(), z.object({ rand: z.enum(["voor", "achter"]) }).strict(), z.object({ cel: z.string() }).strict()]);
+const koppeling = z.discriminatedUnion("soort", [
+  z.object({ soort: z.literal("vast") }).strict(),
+  z.object({ soort: z.literal("los"), speling: maat.nonnegative().optional() }).strict(),
+  z.object({ soort: z.literal("zwenk"), armstel: z.string().regex(/^a[1-9]\d{0,2}$/) }).strict(),
+  z.object({ soort: z.literal("scharnier"), hoek: positief.optional() }).strict(),
+]);
+const knoop = z.object({ ouder: knoopNaam.optional(), soort: z.enum(["bak", "schaal"]).optional(), plaats, koppeling, titel: z.string().max(60).optional(), maten: z.object({ Li: positief.optional(), Wi: positief.optional(), Hi: positief.optional() }).strict().optional(), korter: maat.nonnegative().optional(), gelijkAan: knoopNaam.optional() }).strict();
+const armstel = z.object({ soort: z.enum(["ketting", "trap"]), lagen: z.number().int().min(2).max(4).optional(), breedte: maat.min(10).max(25).optional(), splitpen: maat.min(2).max(8).optional(), openHoek: positief.optional(), nok: z.literal(false).optional() }).strict();
+const opbouw = z.object({ knopen: z.record(knoopNaam, knoop), armstellen: z.record(z.string().regex(/^a[1-9]\d{0,2}$/), armstel).optional(), onder: knoopNaam.optional(), kap: z.object({ sluiting: z.enum(["penLus", "lint", "magneet"]).optional(), aantal: z.union([z.literal(1), z.literal(2)]).optional(), handvat: z.literal(true).optional() }).strict().optional() }).strict(); // (SA4, SA5: de kap)
 // 27.31, ZN1, ZN3 (0.9.6, V525, V529): de zwenkniveaus: de hoogte van de bakken en de doorsnee van de splitpen; elk veld optioneel
-const zwenk = z.object({ hb: positief.optional(), splitpen: positief.optional() });
+const zwenk = z.object({ hb: positief.optional(), splitpen: positief.optional(), opbouw: opbouw.optional(), gaten: z.literal("boren").optional(), been: maat.min(8).max(25).optional() }); // (27.35, BO5: het been 8 tot en met 25)
 // 27.31, LO1 (0.9.6, V531): het middendeel van de ladetoren: de diepte, de lade onderin en de sluiting; elk veld optioneel
 const ladetoren = z.object({ dm: positief.optional(), lade: z.object({ hoogte: positief.optional(), greep: z.enum(["lusje", "knop"]).optional() }).optional(), sluiting: z.enum(["penLus"]).optional() });
 const modulair = z
   .object({ basis: z.enum(BASISSEN), deksel: z.boolean().optional(), ruimte, rompen: z.record(rompNaam, z.object({ ruimte })).optional(), ladetoren: ladetoren.optional(), zwenk: zwenk.optional(), klepstop: klepstop.optional(), acrylspiegel: acrylspiegel.optional(), vulling: vulling.optional(), voetjes: voetjes.optional() })
   .refine((m) => m.rompen === undefined || BASIS[m.basis].rompen !== "een", { message: "rompen: deze basis heeft één romp", path: ["rompen"] });
+/**
+ * 27.35, MO6 (0.9.12): het deel van een eigen module die een romp is (`modules.json`): de basis waar zij bij hoort, een stuk van de
+ * opbouw (de knopen zonder ouder zijn de romp zelf; geen romp onder de doos, geen kap; KL4: geen scharnier) en de inhoud per romp. Elke ouder en elk armstel staat erin.
+ */
+export const moduleRompSchema = z.object({ basis: z.enum(BASISSEN), opbouw: opbouw.pick({ knopen: true, armstellen: true }), rompen: z.record(rompNaam, z.object({ ruimte })).optional() }).refine((m) => {
+  const alle = Object.values(m.opbouw.knopen);
+  return alle.some((k) => k.ouder === undefined) && alle.every((k) => k.soort !== "schaal" && k.koppeling.soort !== "scharnier" && (k.ouder === undefined || k.ouder in m.opbouw.knopen) && (k.koppeling.soort !== "zwenk" || k.koppeling.armstel in (m.opbouw.armstellen ?? {})));
+}, { message: "MO6: een ouder of een armstel ontbreekt, of een kap of een scharnier", path: ["opbouw"] });
 
 // H9.1, B5: onderdeel (uitzondering of vrij)
 const onderdeel = z.object({
@@ -257,6 +281,8 @@ const ontwerpSchema = z.object({
     vmax: positief.optional(),
     // H27, MS4 (MK9): de pasregels; een bestand zonder deze waarden gebruikt de standaard
     pas: z.object({ losseBak: nietNegatief.optional(), schuifbak: nietNegatief.optional(), bovenrand: nietNegatief.optional() }).optional(),
+    // H27, 27.35, KA4 (0.9.12): het kantelen; een bestand zonder deze waarden gebruikt de standaard
+    kantel: z.object({ marge: nietNegatief.optional(), karton: positief.optional(), lading: nietNegatief.optional() }).optional(),
   }),
   // Bouwplan 0.8.4, MP3 (G2): de naam van het materiaalprofiel, optioneel
   materiaalprofiel: z.string().optional(),
