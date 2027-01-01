@@ -45,7 +45,7 @@ export function montages(plan: Pick<ZwenkPlan, "bakken" | "anderen" | "soorten">
     const uniek = (k: (typeof leden)[number]["koppeling"]) => kinderen.filter((l) => l.koppeling === k).map((l) => deel(l.romp)).filter((x, i, alle) => alle.indexOf(x) === i);
     const eerder = gehangen.has(ouder) ? [gehangen.get(ouder)!] : [];
     // KL1, HB5: de vaste rompen eerst (de middenbak vóór de armen)
-    const vast = uniek("vast").map((v): SamenDef => ({ id: `${VAST_OP_RAND}.${v}`, delen: [ouder, v], verbinding: "lijm", ...(eerder.length ? { na: eerder } : {}), fase: { [ouder]: 3, [v]: 3 }, voor: { [ouder]: 4, [v]: 4 } }));
+    const vast = uniek("vast").map((v): SamenDef => ({ id: `${VAST_OP_RAND}.${v}`, delen: [ouder, v], verbinding: "lijm", opRand: true, ...(eerder.length ? { na: eerder } : {}), fase: { [ouder]: 3, [v]: 3 }, voor: { [ouder]: 4, [v]: 4 } }));
     for (const s of vast) gehangen.set(s.delen[1]!, s.id);
     samen.push(...vast);
     const bakIds = uniek("zwenk");
