@@ -11,11 +11,11 @@ import { isZwenk, r6, zwenkKleinsteLengte, zwenkMaten } from "./armstel";
 import { openZijden, pas, zwenkStellen, type Pascode } from "./controles";
 import { inVrijDeel, moduleFouten, type Modulefout } from "./modules";
 import { heeftOpbouw } from "./opbouw";
-import { rompMaten } from "./zones";
+import { ARMSTEL, rompMaten } from "./zones";
 
 /** ZN1, ZN2: een fout van de zwenkniveaus: de code (i18n `weiger.<code>.reden` en `.remedie`), het pad van de cel en de waarden. */
 export interface Zwenkfout {
-  code: "zwenkArmWand" | "zwenkLengte" | "zwenkHoogte" | "zwenkHoog" | "zwenkNaadWand" | "zwenkKlepNaad" | "zwenkRand" | "zwenkFrontplaat" | "zwenkSplitpen" | "zwenkKlepWand" | "zwenkDeurBoven" | "zwenkKnop" | "zwenkDeurKnop" | Pascode | Modulefout["code"];
+  code: "zwenkArmWand" | "zwenkLengte" | "zwenkHoogte" | "zwenkHoog" | "zwenkNaadWand" | "zwenkKlepNaad" | "zwenkRand" | "zwenkFrontplaat" | "zwenkSplitpen" | "zwenkKlepWand" | "zwenkDeurBoven" | "zwenkKnop" | "zwenkDeurKnop" | "opbouwArmstelMaat" | Pascode | Modulefout["code"];
   pad: string;
   /** 27.35 (0.9.12): met een eigen opbouw: de romp waar de fout over gaat (een fout van de boom, een zone of een armstel). */
   romp?: string;
@@ -30,8 +30,8 @@ export function zwenkHoogsteBak(o: Ontwerp): number {
   return r6(zwenkMaten(o).bak.karton.lengte);
 }
 
-/** De sleutel van een fout: dezelfde fout op dezelfde plaats (bij `zwenkHoogte`: de bak of de doos). */
-export const zwenkfoutSleutel = (f: Zwenkfout): string => `${f.code}|${f.pad}|${f.waarden.deel ?? ""}${f.romp !== undefined ? `|${f.romp}` : ""}`;
+/** De sleutel van een fout: dezelfde fout op dezelfde plaats (bij `zwenkHoogte`: de bak of de doos; bij `opbouwArmstelMaat`: de lagen of de breedte). */
+export const zwenkfoutSleutel = (f: Zwenkfout): string => `${f.code}|${f.pad}|${f.waarden.deel ?? (f.code === "opbouwArmstelMaat" ? f.waarden.maat! : "")}${f.romp !== undefined ? `|${f.romp}` : ""}`;
 
 /**
  * 27.35, AK5, AK6 (0.9.12): de kanten van de doos waar een open zwenkbak over haar binnenruimte ligt, met hoe ver (de
@@ -246,13 +246,20 @@ export function zwenkFouten(o: Ontwerp): Zwenkfout[] {
 /**
  * 27.35, AK1, AK7 (0.9.12; 27.31: armen en draaipunten, splitpennen): de regels van 27.31 per armstel, met een eigen
  * opbouw: `zwenkLengte` (de armen passen niet op deze bak), `zwenkHoogte` (de bak, of de doos als er een bak aan haar
- * hangt), `zwenkHoog` (de bak is hoger dan zij lang is) en `zwenkSplitpen` (de doorsnee van dit armstel). Per regel de
+ * hangt), `zwenkHoog` (de bak is hoger dan zij lang is), `opbouwArmstelMaat` (AK7: de lagen of de breedte buiten het kader) en `zwenkSplitpen` (de doorsnee van dit armstel). Per regel de
  * eerste romp die haar breekt. Een romp zonder armen (vast of los op de rand) heeft geen van deze grenzen.
  */
 function armstelFouten(o: Ontwerp, m: ReturnType<typeof zwenkMaten>): Zwenkfout[] {
   const uit: Zwenkfout[] = [];
   const stellen = zwenkStellen(o);
   const min = ZWENK.draai + ZWENK.rand;
+  // AK7: het kader van een armstel: 2 tot en met 4 lagen, 10 tot en met 25 breed; per armstel, met de grens (`opbouwArmstelMaat`)
+  for (const s of stellen.filter((x, i) => stellen.findIndex((y) => y.armstel === x.armstel) === i)) {
+    for (const [maat, w, laagst, hoogst] of [["lagen", s.keuze.lagen, ARMSTEL.lagenMin, ARMSTEL.lagenMax], ["breedte", s.keuze.breedte, ARMSTEL.breedteMin, ARMSTEL.breedteMax]] as const) {
+      const past = w >= laagst - 1e-9 && w <= hoogst + 1e-9 && (maat === "breedte" || Number.isInteger(w));
+      if (!past) uit.push({ code: "opbouwArmstelMaat", pad: "", romp: s.romp, waarden: { maat, waarde: w, min: laagst, max: hoogst } });
+    }
+  }
   const kort = stellen.find((s) => !s.a.past);
   if (kort) uit.push({ code: "zwenkLengte", pad: "", romp: kort.romp, waarden: { lengte: waarde(o, "Li"), min: zwenkKleinsteLengte(o) } });
   const laag = stellen.find((s) => s.hb < min - 1e-9);

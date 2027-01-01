@@ -162,8 +162,9 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
   };
   const eind = (r: TemplateResultaat): TemplateResultaat => {
     // ZN2 (V556; V571): de melding van `zwenkHoogte` zegt welk deel te laag is: een eigen tekst voor de bak en de doos
+    // (27.35, AK7: zo ook de lagen en de breedte van een armstel)
     // 27.35, PA1 (0.9.12): een fout van de opbouw staat bij haar romp
-    for (const f of fouten) meld([{ code: `zwenk-${f.code}${f.code === "zwenkHoogte" ? (f.waarden.deel === "doos" ? "Doos" : "Bak") : ""}`, waarden: f.waarden }], f.romp);
+    for (const f of fouten) meld([{ code: `zwenk-${f.code}${f.code === "zwenkHoogte" ? (f.waarden.deel === "doos" ? "Doos" : "Bak") : f.code === "opbouwArmstelMaat" ? (f.waarden.maat === "lagen" ? "Lagen" : "Breedte") : ""}`, waarden: f.waarden }], f.romp);
     // V630 (6a): een losse bak of een inzet onder de open zwenkbak: toegestaan en gemeld (één keer, ook bij meer vakken)
     if (metBakken) meld(zwenkLosseBakken(o).map((f) => ({ code: "zwenk-zwenkLosseBak", waarden: { over: f.over } })));
     // 27.35, BO5, VG1, KA1 (0.9.12): de meldingen van de opbouw: het been van de splitpen, de volgorde, het kantelen

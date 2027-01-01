@@ -4563,6 +4563,8 @@
   "weiger.opbouwMaatKlein.remedie": "Kies ten minste {min} mm.",
   "weiger.opbouwPlaats.reden": "Op deze plaats kan deze romp niet staan.",
   "weiger.opbouwPlaats.remedie": "Kies een plaats op de rand: links, midden, rechts of de hele rand. Een zwenkbak hangt links of rechts.",
+  "melding.zwenk-opbouwArmstelMaatLagen": "Een arm heeft {waarde} lagen grijsbord; dat moeten er {min} tot en met {max} zijn. Kies {min} tot en met {max} lagen.",
+  "melding.zwenk-opbouwArmstelMaatBreedte": "Een arm is {waarde} mm breed; dat moet {min} tot en met {max} mm zijn. Kies een breedte van {min} tot en met {max} mm.",
   "melding.zwenk-opbouwMaatWi": "Een zwenkbak is {waarde} mm breed vastgezet en moet {max} mm breed zijn, zoals de bak waar zij aan hangt: de armen hangen aan de voorwand en de achterwand. Laat de app de breedte afleiden.",
   "weiger.opbouwTrap.reden": "De app bouwt de trap nog niet.",
   "weiger.opbouwTrap.remedie": "Kies een armstel van de soort ketting.",

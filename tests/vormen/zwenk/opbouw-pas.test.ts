@@ -1,15 +1,17 @@
 // 27.35 OB5, PA1, ZO2, ZO5, ZO9, AK1, AK7, KL3, KL5 (0.9.12): wat de rekenkern van een vastgezette maat, een armstel en
 // een plaats weigert (ET5), ook als het ontwerp uit een bestand komt: met de grens, en zonder een half gebouwde romp.
 import { describe, expect, it } from "vitest";
+import { leesOntwerp, schrijfOntwerp } from "../../../src/boxbuilder/kern/bestand";
 import { invarianten } from "../../../src/boxbuilder/kern/invarianten";
+import { ZWENK_SPLITPEN } from "../../../src/boxbuilder/kern/modulair/boom";
 import type { Ontwerp } from "../../../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
 import { zwenkMaten } from "../../../src/boxbuilder/vormen/zwenk/armstel";
 import { pas } from "../../../src/boxbuilder/vormen/zwenk/controles";
 import { zwenkFouten } from "../../../src/boxbuilder/vormen/zwenk/fouten";
-import { metOpbouw, opbouwVan, type Opbouw } from "../../../src/boxbuilder/vormen/zwenk/opbouw";
+import { BOREN, metOpbouw, opbouwVan, type Armstel, type Opbouw } from "../../../src/boxbuilder/vormen/zwenk/opbouw";
 import { doos6Kaal } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
-import { rompMaten } from "../../../src/boxbuilder/vormen/zwenk/zones";
+import { ARMSTEL, rompMaten } from "../../../src/boxbuilder/vormen/zwenk/zones";
 import en from "../../../src/i18n/en.json";
 import nl from "../../../src/i18n/nl.json";
 
@@ -35,6 +37,30 @@ describe("OB5, PA1, ZO5: een vastgezette breedte Wi", () => {
     expect(pas(met((ob) => void (ob.knopen.r1!.maten = { Wi: 200 })))).toEqual([{ code: "opbouwMaat", romp: "r1", waarden: { maat: "Wi", waarde: 200, max: 150 } }]);
     // de grens van de lengte (117: de armen ernaast) blijft een eigen fout
     expect(pas(met((ob) => void (ob.knopen.r1!.maten = { Li: 150, Wi: 200 }))).map((f) => [f.waarden.maat, f.waarden.max])).toEqual([["Wi", 150], ["Li", 117]]);
+  });
+});
+
+describe("AK7, BO5, GG3: het kader van een armstel en van het been", () => {
+  const stel = (a: Partial<Armstel>) => met((ob) => void (ob.armstellen!.a1 = { soort: "ketting", ...a }));
+  const leest = (o: Ontwerp) => leesOntwerp(schrijfOntwerp(o)).ok;
+  it("de lagen 2 tot en met 4, de breedte 10 tot en met 25: buiten de grens een fout met de grens", () => {
+    for (const a of [{ lagen: 2 }, { lagen: 4 }, { breedte: 10 }, { breedte: 25 }]) expect(zwenkFouten(stel(a)).filter((f) => f.code === "opbouwArmstelMaat"), JSON.stringify(a)).toEqual([]);
+    for (const [a, maat, min, max] of [[{ lagen: 1 }, "lagen", 2, 4], [{ lagen: 7 }, "lagen", 2, 4], [{ breedte: 5 }, "breedte", 10, 25], [{ breedte: 26 }, "breedte", 10, 25]] as const)
+      expect(zwenkFouten(stel(a)).filter((f) => f.code === "opbouwArmstelMaat"), JSON.stringify(a)).toEqual([{ code: "opbouwArmstelMaat", pad: "", romp: "zwenkLinks", waarden: { maat, waarde: Object.values(a)[0], min, max } }]);
+  });
+  it("de lagen en de breedte hebben elk hun eigen melding, in beide talen", () => {
+    const codes = berekenTemplate(stel({ lagen: 7, breedte: 5 })).meldingen.map((m) => m.code);
+    for (const c of ["zwenk-opbouwArmstelMaatLagen", "zwenk-opbouwArmstelMaatBreedte"]) {
+      expect(codes).toContain(c);
+      for (const t of [nl, en] as Record<string, string>[]) expect(t[`melding.${c}`], c).toBeTruthy();
+    }
+  });
+  it("een bestand buiten het kader leest de app niet; de grenzen van het schema zijn die van de vorm", () => {
+    const { lagenMin, lagenMax, breedteMin, breedteMax } = ARMSTEL;
+    for (const a of [{ lagen: lagenMin }, { lagen: lagenMax }, { breedte: breedteMin }, { breedte: breedteMax }, { splitpen: ZWENK_SPLITPEN.min }, { splitpen: ZWENK_SPLITPEN.max }]) expect(leest(stel(a)), JSON.stringify(a)).toBe(true);
+    for (const a of [{ lagen: lagenMin - 1 }, { lagen: lagenMax + 1 }, { breedte: breedteMin - 0.5 }, { breedte: breedteMax + 0.5 }, { splitpen: ZWENK_SPLITPEN.min - 0.5 }, { splitpen: ZWENK_SPLITPEN.max + 0.5 }]) expect(leest(stel(a)), JSON.stringify(a)).toBe(false);
+    const been = (x: number): Ontwerp => ({ ...D6, modulair: { ...D6.modulair!, zwenk: { ...D6.modulair!.zwenk, been: x } } });
+    expect([3, BOREN.beenMin, 12, BOREN.beenMax, 40].map((x) => leest(been(x)))).toEqual([false, true, true, true, false]);
   });
 });
 

@@ -4563,6 +4563,8 @@
   "weiger.opbouwMaatKlein.remedie": "Choose at least {min} mm.",
   "weiger.opbouwPlaats.reden": "This body cannot stand at this place.",
   "weiger.opbouwPlaats.remedie": "Choose a place on the rim: left, middle, right or the whole rim. A cantilever tray hangs on the left or on the right.",
+  "melding.zwenk-opbouwArmstelMaatLagen": "An arm has {waarde} layers of greyboard; it must have {min} to {max}. Choose {min} to {max} layers.",
+  "melding.zwenk-opbouwArmstelMaatBreedte": "An arm is {waarde} mm wide; it must be {min} to {max} mm. Choose a width of {min} to {max} mm.",
   "melding.zwenk-opbouwMaatWi": "A cantilever tray has a fixed width of {waarde} mm and must be {max} mm wide, like the tray it hangs on: the arms hang on the front wall and the back wall. Let the app derive the width.",
   "weiger.opbouwTrap.reden": "The app does not build the staircase arm yet.",
   "weiger.opbouwTrap.remedie": "Choose a set of arms of the chain kind.",
