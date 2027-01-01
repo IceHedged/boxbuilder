@@ -62,7 +62,7 @@ export interface Vorm {
    */
   splitpen?(r: MetPlan, stap?: string): ZwenkMaten["splitpen"] & { inStap?: number; been?: boolean; soorten?: { doorsnee: number; lengte: number; aantal: number }[]; gatTekst?: string };
   /** H6, 27.35 BO6, BO15, BO17: wat een stap van de vorm nog nodig heeft: hulpmiddelen en notities bij de kolom "Nodig". */
-  stapNodig?(r: Pick<TemplateResultaat, "modulair" | "blokken" | "karton" | "meldingen">, s: Pick<HStap, "id" | "vormstap" | "samenvoeging">): { hulp?: Tekst[]; notities?: Tekst[] } | undefined;
+  stapNodig?(r: Pick<TemplateResultaat, "modulair" | "blokken" | "karton" | "meldingen">, s: Pick<HStap, "id" | "vormstap" | "samenvoeging" | "soort">): { hulp?: Tekst[]; notities?: Tekst[] } | undefined;
   /**
    * H6, RP5, ZN3, V601 (27.35, HB2, BO16): de notities van de vorm bij een stap van een losse doos (`deel`: haar romp). `naMontage`:
    * de eerste stap nadat de romp in het geheel kwam. `r` is het geheel.
