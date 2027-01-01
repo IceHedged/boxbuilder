@@ -47,7 +47,12 @@ export function montages(plan: Pick<ZwenkPlan, "bakken" | "anderen" | "soorten" 
     const l = leden.find((x) => x.romp === romp);
     return l ? rompDeelId(eerste.get(l.soort)!) : DOOS;
   };
-  const ouders = [DOOS, ...leden.map((l) => deel(l.romp))].filter((x, i, alle) => alle.indexOf(x) === i);
+  // KL2, HB3: een losse romp komt pas op haar plaats na alles wat vast of aan armen zit, op elke laag. Wat op een losse romp staat, komt daarna:
+  // `los` telt de losse rompen van een onderdeel tot de doos
+  const los = (d: string): number => { const l = leden.find((x) => deel(x.romp) === d); return l ? los(deel(l.ouder)) + (l.koppeling === "los" ? 1 : 0) : 0; };
+  const ouders = [DOOS, ...leden.map((l) => deel(l.romp))].filter((x, i, alle) => alle.indexOf(x) === i).sort((a, b) => los(a) - los(b));
+  const wacht: SamenDef[] = [];
+  const zetLos = () => { const na = samen.at(-1)?.id; for (const s of wacht) if (na !== undefined && !s.na?.includes(na)) s.na = [...(s.na ?? []), na]; samen.push(...wacht.splice(0)); };
   const samen: SamenDef[] = [];
   const montage = new Map<string, string>();
   /** De samenvoeging waarmee een onderdeel zelf op haar ouder kwam. */
@@ -59,7 +64,8 @@ export function montages(plan: Pick<ZwenkPlan, "bakken" | "anderen" | "soorten" 
     samen.push({ id: `${VAST_OP_RAND}.${DOOS}`, delen: [rompDeelId(plan.onder.romp), DOOS], verbinding: "lijm", opRand: true, ...(armen ? { fase: { [DOOS]: 3 }, voor: { [DOOS]: 4 } } : {}) });
     gehangen.set(DOOS, `${VAST_OP_RAND}.${DOOS}`);
   }
-  for (const ouder of ouders) {
+  for (const [i, ouder] of ouders.entries()) {
+    if (i > 0 && los(ouder) > los(ouders[i - 1]!)) zetLos();
     const kinderen = leden.filter((l) => deel(l.ouder) === ouder);
     const uniek = (k: (typeof leden)[number]["koppeling"]) => kinderen.filter((l) => l.koppeling === k).map((l) => deel(l.romp)).filter((x, i, alle) => alle.indexOf(x) === i);
     const eerder = gehangen.has(ouder) ? [gehangen.get(ouder)!] : [];
@@ -114,13 +120,14 @@ export function montages(plan: Pick<ZwenkPlan, "bakken" | "anderen" | "soorten" 
     const naAlles = eropOfVast.length ? eropOfVast : eerder;
     for (const v of uniek("los")) {
       const id = `${LOS_OP_RAND}.${v}`;
-      samen.push({ id, delen: [ouder, v], verbinding: "schuif", ...(draagt(v) ? { fase: { [v]: 3 }, voor: { [v]: 4 } } : {}), ...(naAlles.length ? { na: naAlles } : {}) });
+      wacht.push({ id, delen: [ouder, v], verbinding: "schuif", ...(draagt(v) ? { fase: { [v]: 3 }, voor: { [v]: 4 } } : {}), ...(naAlles.length ? { na: naAlles } : {}) });
       gehangen.set(v, id);
     }
     // HB3: de splitpennen door de wand van de ouder komen tussen haar buitenkant en haar binnenkant
     // (FA25: een ouder met alleen een trap binnen in haar was al helemaal af)
     if (laatste !== undefined && !(trap?.spleet !== undefined && !bakIds.length)) for (const l of [{ romp: ouder === DOOS ? DOOS : undefined }, ...leden.map((x) => ({ romp: deel(x.romp) === ouder ? x.romp : undefined }))]) if (l.romp !== undefined) montage.set(l.romp, laatste);
   }
+  zetLos();
   // een zwenkbak die niets draagt: de samenvoeging waarmee zij zelf aan de armen kwam (ook daar steken benen door de wand).
   // HB2: een vaste of losse romp zonder armen wacht nergens op
   for (const l of leden) if ((l.koppeling === "zwenk" || l.koppeling === "trap") && !montage.has(l.romp) && gehangen.has(deel(l.romp))) montage.set(l.romp, gehangen.get(deel(l.romp))!);

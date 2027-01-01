@@ -4,6 +4,7 @@
 // op de tafel; met de doos en de trap eraan niet). (2) De trap onder een kap: de strips en de stopnokken binnen in de doos, op vulringen.
 // (3) De notities daarbij. Dit bestand hoort bij de lichte laag: geen import van de regels. Zuivere functies, geen DOM. Maten in mm.
 import type { HStap, Tekst } from "../../kern/handleiding";
+import { lus } from "../../kern/bouwstenen/sluiting";
 import { P } from "../../kern/ontwerp";
 import type { TemplateResultaat } from "../../kern/templates/type";
 
@@ -26,8 +27,14 @@ const kapVan = (r: Pick<Doos, "modulair">) => r.modulair?.zwenk?.kap;
 /** SA1: is dit onderdeel een helft van de kap? */
 export const isKaphelft = (r: Pick<Doos, "modulair">, onderdeel: string | undefined): boolean => onderdeel !== undefined && (kapVan(r)?.schalen ?? []).some((s) => s.romp === onderdeel);
 
+/** SA1, H18.3: bekleedt dit vlak een helft van de kap, buiten of binnen (`bouwKap` geeft de namen)? */
+export const isKapVlak = (r: Pick<Doos, "modulair">, vlak: string): boolean => (kapVan(r)?.schalen ?? []).some((s) => vlak.startsWith(`kap${s.rand === "voor" ? "Voor" : "Achter"}.`));
+
 /** ZO8, FA25: ligt deze trap binnen de wand van haar ouder (onder een kap)? */
 export const isTrapBinnen = (trap: Pick<Trap, "spleet"> | undefined): trap is Trap & { spleet: number } => trap?.spleet !== undefined;
+
+/** SA4 (`bouwKap`): de lus zit op kap voor, het lipje met de pen op kap achter. */
+const isMetLus = (r: Pick<Doos, "modulair">, onderdeel: string | undefined): boolean => kapVan(r)?.sluiting === "penLus" && kapVan(r)!.schalen[0].romp === onderdeel;
 
 /** De dikte van één plaat karton: de dunste maat van de bodem van de doos. */
 const dikte = (r: Pick<Doos, "blokken">): number => { const b = r.blokken.find((x) => x.groep === "bak" && x.materiaal === "karton" && !x.prisma)!; return Math.min(...[0, 1, 2].map((i) => b.max[i]! - b.min[i]!)); };
@@ -74,7 +81,7 @@ export function kapStappen(r: Doos, uit: Stap[]): void {
     if (helft) s.zichtbaar = [...new Set([...s.zichtbaar, ...linnen.filter((id) => id.endsWith(`:${helft.blokken.wand}`))])];
   }
   for (const s of uit) {
-    if (isKaphelft(r, s.onderdeel) && s.soort === "bekleed") s.uitleg = { sleutel: s.fase === 6 ? (kap.sluiting === "penLus" ? "huitleg.kapBinnenSluiting" : "huitleg.kapBinnen") : "huitleg.kapBuiten" };
+    if (isKaphelft(r, s.onderdeel) && s.soort === "bekleed") s.uitleg = { sleutel: s.fase === 6 ? (isMetLus(r, s.onderdeel) ? "huitleg.kapBinnenSluiting" : "huitleg.kapBinnen") : "huitleg.kapBuiten" };
     else if (s.onderdeel === HANDVAT_DEEL && s.soort === "bouw") s.uitleg = { sleutel: "huitleg.kapHandvatLagen", waarden: { n: String(s.nieuw.length) } };
     // SA4: de sluiting loopt over de naad: zij hoort bij beide helften
     else if (s.sluiting) {
@@ -102,7 +109,8 @@ export function trapBinnenUitleg(r: Doos, trap: Trap & { spleet: number }, soort
 /** FA25, BO16, BO17: wat een stap van een trap binnen in haar ouder nog nodig heeft: de vulringen, en de steun onder het eerste bakje. */
 export function trapBinnenNotities(r: Doos, trap: Trap & { spleet: number }, soort: "nok" | "strips" | "bakjes", nr: number): Tekst[] {
   if (soort === "strips") return [{ sleutel: "nodig.kapVulring", waarden: { n: String(trap.strips.length), lagen: String(Math.max(1, Math.round(trap.spleet / dikte(r)))), b: mm(trap.strip.breedte), d: mm(trap.splitpen.gat) } }, { sleutel: "nodig.lichtDraaien" }];
-  return soort === "bakjes" && nr === 1 ? [{ sleutel: "nodig.kapSteun" }] : [];
+  // (ZO8: met bakje 2 erop dragen de bakjes elkaar; met de stroken er nog onder staat de trap te hoog voor de kap)
+  return soort === "bakjes" && nr <= 2 ? [{ sleutel: nr === 1 ? "nodig.kapSteun" : "nodig.kapSteunWeg" }] : [];
 }
 
 /** BO16, BO17, FA25: bij het binnen bekleden van de ouder van zo'n trap: eerst de gaten open, want haar binnenpapier komt vóór de strips. */
@@ -119,9 +127,32 @@ export function kapNodig(r: Doos, s: Pick<HStap, "id" | "vormstap" | "samenvoegi
   if (s.samenvoeging === SAMEN_KAP.scharnier) return { hulp: [{ sleutel: "hulp.vouwbeen" }], notities: [{ sleutel: "nodig.kapDichtDrogen" }] };
   if (s.samenvoeging === SAMEN_KAP.handvat) return { notities: [{ sleutel: "nodig.kapHandvatLinnen", waarden: { b: mm(HANDVAT_LINNEN.breedte), l: mm(2 * HANDVAT_LINNEN.lijm) } }, { sleutel: `nodig.kapTillen${kap.sluiting === "lint" ? "Lint" : ""}` }] };
   if (s.soort === "bekleed" && s.onderdeel === HANDVAT_DEEL) return { notities: [{ sleutel: "nodig.kapHandvatHoek" }] };
-  // FA26, FA29: het dak met de sneden: haar sneden komen bij de naad; bij het binnen bekleden ligt het handvat plat onder het dak
-  const achter = kap.schalen[1];
-  if (kap.handvat && s.onderdeel === achter.romp && s.soort === "bouw") return { notities: [{ sleutel: "nodig.kapSneden", waarden: { dak: r.blokken.find((b) => b.id === achter.blokken.dak)?.code ?? "", m: mm(kap.handvat.sneden[0]!.y) } }] };
-  if (kap.handvat && s.onderdeel === achter.romp && s.soort === "bekleed" && s.fase === 6) return { notities: [{ sleutel: "nodig.kapHandvatOnder", waarden: { n: String(kap.handvat.blokken.length) } }] };
-  return undefined;
+  const helft = kap.schalen.find((x) => x.romp === s.onderdeel);
+  const notities = helft ? helftNotities(r, kap, helft, s) : [];
+  return notities.length ? { notities } : undefined;
+}
+
+/** SA1, SA4, FA26, FA29: wat de bouwer moet weten bij het bouwen en het bekleden van één losse helft van de kap. */
+function helftNotities(r: Doos, kap: NonNullable<ReturnType<typeof kapVan>>, helft: (typeof kap)["schalen"][number], s: Partial<Pick<HStap, "soort" | "fase">>): Tekst[] {
+  const code = (id: string) => r.blokken.find((b) => b.id === id)?.code ?? "";
+  const greep = helft === kap.schalen[1] ? kap.handvat : undefined;
+  if (s.soort === "bouw") {
+    // SA1, SA2: een halve kopwand is soms bijna vierkant: welke maat staat rechtop?
+    const kop = r.karton.find((k) => k.code === code(helft.blokken.kop[0]));
+    return [
+      ...(kop ? [{ sleutel: "nodig.kapKopwand", waarden: { code: kop.code, h: mm(kop.breedte), d: mm(kop.lengte) } }] : []),
+      // FA26: de sneden in het dak achter komen bij de naad
+      ...(greep ? [{ sleutel: "nodig.kapSneden", waarden: { dak: code(helft.blokken.dak), m: mm(greep.sneden[0]!.y) } }] : []),
+    ];
+  }
+  if (s.soort !== "bekleed") return [];
+  // BR1, K8: de twee vellen van de kopwanden zijn elkaars spiegelbeeld
+  if (s.fase !== 6) return [{ sleutel: "nodig.kapSpiegel" }];
+  // BV4, S8: de sluiting gaat vóór het binnenpapier (dat dekt de uiteinden van de lus). De helft ligt daarna op haar dak: wat er al op zit, krijgt een steun
+  const met = kap.sluiting === "penLus";
+  const hoog = lus().hoogte;
+  return [
+    ...(greep ? [{ sleutel: "nodig.kapHandvatOnder", waarden: { n: String(greep.blokken.length) } }] : []),
+    ...(met ? [isMetLus(r, helft.romp) ? { sleutel: "nodig.kapLusOnder", waarden: { h: mm(hoog), n: String(Math.ceil(hoog / dikte(r) - 1e-9)) } } : { sleutel: "nodig.kapPenVrij" }] : []),
+  ];
 }

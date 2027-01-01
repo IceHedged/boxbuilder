@@ -27,7 +27,9 @@ export function metVoetjesMontage(o: Ontwerp, r: TemplateResultaat): TemplateRes
 
 /**
  * SA1, SA5, HB9 (fase F): de namen van de platen van de kap in de stuklijst en de handleiding (hun code draagt de letter van de kap), en het
- * vel van het handvat om al zijn lagen heen: zo dik is het handvat als het bekleed wordt. Geen kap: hetzelfde object.
+ * vel van het handvat om al zijn lagen heen: zo dik is het handvat als het bekleed wordt. BR1, K8, N56: de twee vellen van de halve kopwanden
+ * zijn elkaars spiegelbeeld (het tweede is gespiegeld); kap voor is zelf het spiegelbeeld van kap achter. Het eerste vel hoort bij kap achter
+ * op de linker kopwand en bij kap voor op de rechter: dan gaat de omslag van 10 om de naad en die van o om de onderrand. Geen kap: hetzelfde object.
  */
 export function metKapDelen(r: TemplateResultaat): TemplateResultaat {
   const kap = r.modulair?.zwenk?.kap;
@@ -38,6 +40,6 @@ export function metKapDelen(r: TemplateResultaat): TemplateResultaat {
   return {
     ...r,
     karton: r.karton.map((k) => (codes.has(k.code) && !k.naam ? { ...k, naam: `deel.${k.code.slice(0, 2)}` } : k)),
-    bekleding: r.bekleding.map((v) => (beugel.length && v.blokken.length > 0 && v.blokken.every((z) => beugel.some((b) => b.id === z.id)) ? { ...v, extra: { ...v.extra, t: v.extra?.t ?? dik } } : v)),
+    bekleding: r.bekleding.map((v) => (v.id === "kapVoor.buiten" && v.extra?.polygonen ? { ...v, extra: { ...v.extra, polygonen: v.extra.polygonen.map((p) => (p.aantal === 2 && p.doel ? { ...p, doel: [...p.doel].reverse() } : p)) } } : v)).map((v) => (beugel.length && v.blokken.length > 0 && v.blokken.every((z) => beugel.some((b) => b.id === z.id)) ? { ...v, extra: { ...v.extra, t: v.extra?.t ?? dik } } : v)),
   };
 }

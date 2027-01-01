@@ -67,11 +67,32 @@ describe("SA1, SA4, SA5, FA26: de uitleg", () => {
     expect(s).toMatchObject({ vlak: "scharnier.handvat", scharnieren: ["r5.handvat.linnen.1", "r5.handvat.linnen.2"] });
     expect(stap(D, "kapLinnen").nieuw.some((id) => id.includes("handvat"))).toBe(false);
     // de sneden bij de naad; bij het binnen bekleden ligt het handvat onder het dak; de voorste helft en een kap zonder handvat: niets
-    expect(stapNodig(D.r, stap(D, "r5.skelet"))!.notities).toEqual([{ sleutel: "nodig.kapSneden", waarden: { dak: "SDZKR", m: "10" } }]);
-    expect(stapNodig(D.r, stap(D, "r5.binnen:kapAchter.binnen"))!.notities).toEqual([{ sleutel: "nodig.kapHandvatOnder", waarden: { n: "2" } }]);
+    expect(stapNodig(D.r, stap(D, "r5.skelet"))!.notities).toContainEqual({ sleutel: "nodig.kapSneden", waarden: { dak: "SDZKR", m: "10" } });
+    expect(stapNodig(D.r, stap(D, "r5.binnen:kapAchter.binnen"))!.notities).toContainEqual({ sleutel: "nodig.kapHandvatOnder", waarden: { n: "2" } });
     const zonder = maak((ob) => { delete ob.kap!.handvat; });
-    for (const [x, id] of [[D, "r4.skelet"], [D, "r4.binnen:kapVoor.binnen"], [zonder, "r5.skelet"], [zonder, "r5.binnen:kapAchter.binnen"]] as const) expect(stapNodig(x.r, stap(x, id))?.notities ?? []).toEqual([]);
+    for (const [x, id] of [[D, "r4.skelet"], [D, "r4.binnen:kapVoor.binnen"], [zonder, "r5.skelet"], [zonder, "r5.binnen:kapAchter.binnen"]] as const) expect((stapNodig(x.r, stap(x, id))?.notities ?? []).map((t) => t.sleutel).filter((k) => /kapSneden|kapHandvat/.test(k))).toEqual([]);
     for (const t of [nl, en] as Record<string, string>[]) expect(t["samen.handvatOpKap.uitleg"]).not.toMatch(/splitpen|split pin/);
+  });
+  it("SA1, SA2: de halve kopwand is bijna vierkant: de notitie zegt welke maat rechtop staat", () => {
+    for (const id of ["r4.skelet", "r5.skelet"]) expect(stapNodig(D.r, stap(D, id))!.notities![0]).toEqual({ sleutel: "nodig.kapKopwand", waarden: { code: "SVZK", h: "93", d: "89,5" } });
+    expect(D.r.karton.find((k) => k.code === "SVZK")).toMatchObject({ lengte: 89.5, breedte: 93 });
+  });
+  it("SA4: de lus zit alleen op kap voor: alleen daar dekt het binnenpapier haar uiteinden", () => {
+    expect(D.r.sluiting).toMatchObject({ lusOp: "r4~SD", penAan: "r5~SD" });
+    expect(stap(D, "r5.binnen:kapAchter.binnen").uitleg.sleutel).toBe("huitleg.kapBinnen");
+  });
+  it("BV4, SA4, FA29: wat al op het dak zit, krijgt een steun bij het binnen bekleden: restkarton naast de lus en het handvat, de pennen vrij", () => {
+    const wat = (x: typeof D, id: string) => (stapNodig(x.r, stap(x, id))?.notities ?? []).map((t) => t.sleutel);
+    const [voor, achter] = ["r4.binnen:kapVoor.binnen", "r5.binnen:kapAchter.binnen"] as const;
+    expect(stapNodig(D.r, stap(D, voor))!.notities).toEqual([{ sleutel: "nodig.kapLusOnder", waarden: { h: "4", n: "2" } }]);
+    expect(wat(D, achter)).toEqual(["nodig.kapHandvatOnder", "nodig.kapPenVrij"]);
+    const kaal = maak((ob) => { ob.kap = {}; });
+    expect([wat(kaal, voor), wat(kaal, achter)]).toEqual([["nodig.kapLusOnder"], ["nodig.kapPenVrij"]]);
+    const lint = maak((ob) => { ob.kap = { sluiting: "lint", handvat: true }; });
+    expect([wat(lint, voor), wat(lint, achter)]).toEqual([[], ["nodig.kapHandvatOnder"]]);
+  });
+  it("BR1, K8: de notitie zegt dat de vellen van de kopwanden spiegelbeelden zijn", () => {
+    for (const id of ["r4.buiten:kapVoor.buiten", "r5.buiten:kapAchter.buiten"]) expect(stapNodig(D.r, stap(D, id))!.notities).toEqual([{ sleutel: "nodig.kapSpiegel" }]);
   });
   it("HB9: elke plaat van de kap heeft een naam in de stuklijst", () => {
     for (const k of D.r.karton.filter((x) => /^S[ZDV]ZK/.test(x.code))) expect((nl as Record<string, string>)[k.naam!], k.code).toBeTruthy();
@@ -111,6 +132,10 @@ describe("FA25, HB5, HB7: een trap onder een kap zit binnen in de doos", () => {
   it("de vulringen: 4 plaatjes bij het snijden en 4 ringen bij de strips", () => {
     expect(stapNodig(D.r, stap(D, "karton"))!.notities).toContainEqual({ sleutel: "nodig.kapVulringSnijden", waarden: { n: "4", b: "15", d: "3" } });
     expect(stapNodig(D.r, stap(D, "samen.stripsOpRomp"))!.notities![0]).toEqual({ sleutel: "nodig.kapVulring", waarden: { n: "4", lagen: "1", b: "15", d: "3" } });
+  });
+  it("ZO8: het restkarton gaat weg bij bakje 2, vóór de trap zakt", () => {
+    const wat = (n: number) => stapNodig(D.r, stap(D, `samen.bakjesOpStrips.r${n}`))!.notities!.map((t) => t.sleutel).filter((k) => k.startsWith("nodig.kapSteun"));
+    expect([1, 2, 3].map(wat)).toEqual([["nodig.kapSteun"], ["nodig.kapSteunWeg"], []]);
   });
   it("het eerste bakje is smaller dan de doos: het rust op restkarton; het tweede op het eerste", () => {
     const deel = (id: string) => D.r.modulair!.rompDelen!.find((d) => d.romp === id)!;

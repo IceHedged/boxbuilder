@@ -35,6 +35,14 @@ describe("FA21: per ouder de armen, de vaste rompen, de bakken, de losse rompen"
     expect(van(p, "armenOpDoos.b1").na).toEqual(["bakkenOpArmen"]);
     expect(van(p, "vastOpRand.m").na).toEqual(["armenOpDoos.b1"]);
   });
+  it("KL2, HB3: een losse romp komt pas na de bakken op elke laag; wat op haar staat, komt na haar", () => {
+    const p = plan([["l", "bak", "los"], ["b1", "bak", "zwenk"], ["b2", "b1", "zwenk"]]);
+    expect(volg(p)).toEqual(["armenOpDoos", "bakkenOpArmen", "armenOpDoos.b1", "bakkenOpArmen.b1", "losOpRand.l"]);
+    expect(van(p, "losOpRand.l").na).toEqual(["bakkenOpArmen", "bakkenOpArmen.b1"]);
+    const q = plan([["l", "bak", "los"], ["k", "l", "zwenk"], ["l2", "l", "los"], ["b1", "bak", "zwenk"], ["b2", "b1", "zwenk"]]);
+    expect(volg(q)).toEqual(["armenOpDoos", "bakkenOpArmen", "armenOpDoos.b1", "bakkenOpArmen.b1", "losOpRand.l", "armenOpDoos.l", "bakkenOpArmen.l", "losOpRand.l2"]);
+    expect(van(q, "armenOpDoos.l").na).toEqual(["losOpRand.l"]);
+  });
   it("een zwenkbak met alleen een vaste romp: eerst binnen af, dan de vaste romp", () => {
     const p = plan([["b1", "bak", "zwenk"], ["m", "b1", "vast"]]);
     expect(volg(p)).toEqual(["armenOpDoos", "bakkenOpArmen", "vastOpRand.m"]);
