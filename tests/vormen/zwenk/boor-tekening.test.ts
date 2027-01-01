@@ -1,7 +1,9 @@
 // 27.35 BO9, BO11, BO12, BO13 (0.9.12, aanvulling 1): de kruisjes van de boorgaten op de aftekentekening van het
 // grijsbord en op de print 1:1.
 import { describe, expect, it } from "vitest";
+import type { Aftekening } from "../../../src/boxbuilder/kern/aftekenen";
 import { vormVan } from "../../../src/boxbuilder/kern/contract/vormen";
+import { maakCricut, STANDAARD_KEUZES } from "../../../src/boxbuilder/kern/cricut";
 import { grijsbordKeuze, grijsbordPerDikte } from "../../../src/boxbuilder/kern/kartonindeling";
 import { voorbeeldRomp } from "../../../src/boxbuilder/kern/modulair/voorbeeld-rompen";
 import type { Ontwerp } from "../../../src/boxbuilder/kern/ontwerp";
@@ -10,7 +12,7 @@ import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
 import { grijsbordPaginas, handleidingDelen, tekstenVan } from "../../../src/boxbuilder/pdf/handleiding";
 import { BOORKRUIS, boorkruisSvg, kruisjesOpVel } from "../../../src/boxbuilder/teken/boorkruis";
 import { boorgaten, boorgatTelling } from "../../../src/boxbuilder/vormen/zwenk/boorgaten";
-import { doos6Kaal } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
+import { doos2, doos6Kaal } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
 
 /** Wat de export doet (`handleidingDelen`): de stuklijst, de vellen en de pagina's van het grijsbord. */
 function grijsbord(o: Ontwerp, metAansluiting = true) {
@@ -20,7 +22,7 @@ function grijsbord(o: Ontwerp, metAansluiting = true) {
   const vellen = grijsbordPerDikte(stuklijst, formaten, instelling).flatMap((x) => x.vellen.map((v) => v.aftekening));
   const per = vormVan(r).boorgaten?.(r);
   const paginas = grijsbordPaginas(stuklijst, tekstenVan("nl", o, r), { aftekening: true, print: true }, o.instellingen.t ?? 2, formaten, instelling, ...(metAansluiting ? [per] : []));
-  return { r, vellen, per, paginas };
+  return { o, r, vellen, per, paginas, stuklijst, kruisjes: (a: Aftekening, p = per) => kruisjesOpVel(a, p, stuklijst, instelling.stukLetter) };
 }
 const tel = (s: string, wat: string) => s.split(wat).length - 1;
 /** De middens van de kruisjes in een SVG (in de assen van die SVG): het pad is "M x−h y L x+h y M x y−h L x y+h". */
@@ -38,8 +40,8 @@ function kruisMiddens(svg: string): { x: number; y: number; arm: number }[] {
 }
 
 describe("BO11: de kruisjes op de vellen van doos 6", () => {
-  const { r, vellen, per, paginas } = grijsbord(doos6Kaal());
-  const perVel = vellen.map((a) => kruisjesOpVel(a, per));
+  const { r, vellen, per, paginas, kruisjes } = grijsbord(doos6Kaal());
+  const perVel = vellen.map((a) => kruisjes(a));
   const alle = perVel.flat();
 
   it("het aantal kruisjes op alle vellen is het aantal boorgaten", () => {
@@ -165,7 +167,7 @@ describe("BO12: zonder het veld gaten geen kruisjes", () => {
     const met = grijsbord(o);
     const zonder = grijsbord(o, false);
     expect(met.per).toBeUndefined();
-    for (const a of met.vellen) expect(kruisjesOpVel(a, met.per)).toEqual([]);
+    for (const a of met.vellen) expect(met.kruisjes(a)).toEqual([]);
     const tekst = (g: typeof met) => [...g.paginas.inhoud, ...g.paginas.print].map((p) => `${p.titel}\n${p.maak("")}`);
     expect(tekst(met)).toEqual(tekst(zonder));
     expect(tekst(met).length).toBeGreaterThan(2);
@@ -176,9 +178,9 @@ describe("BO12: zonder het veld gaten geen kruisjes", () => {
   });
 
   it("een code zonder boorgaten, en een gat dat niet op het deel ligt: geen kruisje", () => {
-    const { vellen } = grijsbord(doos6Kaal());
-    expect(vellen.flatMap((a) => kruisjesOpVel(a, {}))).toEqual([]);
-    expect(vellen.flatMap((a) => kruisjesOpVel(a, { ZA: [{ x: 500, y: 7.5, d: 3 }] }))).toEqual([]);
+    const { vellen, kruisjes } = grijsbord(doos6Kaal());
+    expect(vellen.flatMap((a) => kruisjes(a, {}))).toEqual([]);
+    expect(vellen.flatMap((a) => kruisjes(a, { ZA: [{ x: 500, y: 7.5, d: 3 }] }))).toEqual([]);
   });
 });
 
@@ -190,5 +192,79 @@ describe("BO8, BO11: de export geeft de boorgaten van de vorm door", () => {
         .reduce((n, p) => n + tel(p.maak(), 'data-boorgat="kruis"'), 0);
     expect(kruisjes(doos6Kaal())).toBe(48);
     expect(kruisjes(voorbeeldRomp("zwenk"))).toBe(0);
+  });
+});
+
+describe("BO9–BO13: een plaat met een vorm (doos 2: de voorwand WU1 met de lade-opening)", () => {
+  const g = grijsbord(doos2());
+  // de punten van de achterwand B (dezelfde maat, geen vorm) ook op WU1: de toets hangt niet af van de lijst van de vorm
+  const per = { ...g.per, WU1: g.per!.B! };
+  const wu1 = g.vellen.find((a) => a.delen.some((d) => d.label === "WU1"))!;
+  const uitsparing = g.stuklijst.karton.find((p) => p.code === "WU1")!.uitsparingen![0]!;
+  /** Een punt van de plaat (x, y zoals haar contour) op het vel, zelf nagerekend (SM13: met de klok mee). */
+  const opBlad = (d: { x: number; y: number; draai: number }, [L, B]: [number, number], x: number, y: number) =>
+    d.draai === 90 ? { x: d.x + B - y, y: d.y + x } : d.draai === 180 ? { x: d.x + L - x, y: d.y + B - y } : d.draai === 270 ? { x: d.x + y, y: d.y + L - x } : { x: d.x + x, y: d.y + y };
+  const rond = (p: { x: number; y: number }) => `${p.x.toFixed(2)} ${p.y.toFixed(2)}`;
+  const afstand = (p: { x: number; y: number }, q: { x: number; y: number }) => Math.hypot(p.x - q.x, p.y - q.y);
+
+  it("BO11: het kruisje staat 52,2 van de rand met de uitsparing (de onderkant); de maat 19,8 begint op de hele rand", () => {
+    const d = wu1.delen.find((x) => x.label === "WU1")!;
+    expect(d.draai).toBe(0);
+    // op het vel ligt de uitsparing boven: daar is de contour onderbroken
+    expect(d.contour.some((p) => Math.abs(p.y - d.y) < 1e-6 && Math.abs(p.x - d.x - uitsparing.x) < 1e-6)).toBe(true);
+    const k = g.kruisjes(wu1, per).filter((x) => x.label === "WU1");
+    expect(k).toHaveLength(4);
+    for (const x of k) {
+      expect(x.midden.y - d.y).toBeCloseTo(52.2, 6);
+      expect(x.vanOnder).toBe(19.8);
+      expect(x.maatOnder.van.y).toBeCloseTo(d.y + 72, 6);
+    }
+  });
+
+  it("BO10, BO11: elk kruisje van elk deel staat op dezelfde plaats als in het snijbestand, ook op een gedraaid deel", () => {
+    const groepen = maakCricut(g.o, g.r, STANDAARD_KEUZES).materialen.map((m) => m.groep);
+    const draaiingen = new Set<number>();
+    for (const a of g.vellen)
+      for (const d of a.delen) {
+        const snij = groepen.flatMap((x) => x.boorgaten?.[`karton:${d.label}`] ?? []);
+        if (snij.length) draaiingen.add(d.draai);
+        const hier = g.kruisjes(a).filter((k) => k.label === d.label).map((k) => rond(k.midden)).sort();
+        expect(hier, d.label).toEqual(snij.map((p) => rond(opBlad(d, [d.deel.b, d.deel.h], p.x, p.y))).sort());
+      }
+    expect(draaiingen.size).toBeGreaterThan(1);
+  });
+
+  it("SM13: bij elke draaiing van WU1 houdt het kruisje zijn afstand tot de twee onderste hoeken van de wand", () => {
+    const basis = wu1.delen.find((x) => x.label === "WU1")!;
+    for (const draai of [0, 90, 180, 270] as const) {
+      const d = { ...basis, x: 7, y: 11, draai };
+      const k = g.kruisjes({ ...wu1, delen: [d] }, per);
+      const [links, rechts] = [opBlad(d, [324, 72], 0, 0), opBlad(d, [324, 72], 324, 0)];
+      per.WU1.forEach((gat, i) => {
+        expect(afstand(k[i]!.midden, links), `${draai}`).toBeCloseTo(Math.hypot(gat.x, gat.y), 5);
+        expect(afstand(k[i]!.midden, rechts), `${draai}`).toBeCloseTo(Math.hypot(324 - gat.x, gat.y), 5);
+      });
+    }
+  });
+
+  it("een punt in de uitsparing: geen kruisje; boven de uitsparing: de maat vanaf een rand die er is", () => {
+    const x = uitsparing.x + uitsparing.l / 2;
+    expect(g.kruisjes(wu1, { WU1: [{ x, y: 20, d: 3 }] })).toEqual([]);
+    expect(g.kruisjes(wu1, { WU1: [{ x, y: uitsparing.b + 2, d: 3 }] })[0]!.vanOnder).toBe(6);
+    // onder de halve hoogte, maar de onderkant is daar weg: de maat komt van de bovenkant
+    const d = wu1.delen.find((p) => p.label === "WU1")!;
+    const contour = d.deel.uitslag!.contour.map((p) => (p.y === uitsparing.b ? { ...p, y: 10 } : p));
+    const vel = { ...wu1, delen: [{ ...d, deel: { ...d.deel, uitslag: { ...d.deel.uitslag!, contour } } }] };
+    const [k] = g.kruisjes(vel, { WU1: [{ x, y: 20, d: 3 }] });
+    expect(k!.vanOnder).toBe(52);
+    expect(k!.maatOnder.van.y).toBeCloseTo(d.y + 72, 6);
+  });
+
+  it("een wand met een eigen maat staat apart in de stuklijst en houdt haar kruisjes, net als de andere wand", () => {
+    const o = doos6Kaal();
+    const eigen = grijsbord({ ...o, onderdelen: { B2: { code: "B", status: "uitzondering", lengte: 304, dikte: 72, breedte: 2, x: 0, y: 0, z: 0 } } } as unknown as Ontwerp);
+    expect(eigen.stuklijst.karton.find((p) => p.eigenMaat)).toMatchObject({ label: "B2", lengte: 304, breedte: 72 });
+    const k = eigen.vellen.flatMap((a) => eigen.kruisjes(a));
+    for (const label of ["B1", "B2"]) expect(k.filter((x) => x.label === label), label).toHaveLength(4);
   });
 });
