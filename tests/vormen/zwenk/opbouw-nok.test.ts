@@ -154,8 +154,8 @@ describe("AT3, AT7, ET5: een kleine trap", () => {
       expect(pas(klein(k.lengte - 0.5)).map((f) => f.code), JSON.stringify(a)).toEqual(["trapLengte"]);
     }
   });
-  it("het kleine proefstuk: 2 bakjes, hb 25, breedte 60: 152,5 lang met en 139 zonder stopnok, in minder dan 9 dm² grijsbord", () => {
-    for (const [Li, nok] of [[152.5, undefined], [139, false]] as const) {
+  it("het kleine proefstuk: 2 bakjes, hb 25, breedte 60: 153 lang met en 139 zonder stopnok, in minder dan 9 dm² grijsbord", () => {
+    for (const [Li, nok] of [[153, undefined], [139, false]] as const) {
       const o = trap(2, { Li, Wi: 60, Hi: 30, hb: 25 }, nok === false ? { nok } : {});
       const r = berekenTemplate(o);
       expect(r.modulair!.zwenk!.trappen).toHaveLength(1);

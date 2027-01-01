@@ -11,7 +11,7 @@ import { blokTussen, draaiMat, EENHEID, transformeer, type Blok3D, type Scharnie
 import { ARMEN, armstelMaten, type ArmNaam, type ArmstelInvoer, type ArmstelMaten } from "../armstel";
 
 /** AT2–AT5 (voorlopig, AT8: de proef beslist): α dicht; het draaipunt 15 boven de onderkant van een bakje (een laag bakje: lager, tot 12); het aantal bakjes; de stopnok; het kader van de open hoek. */
-export const TRAP = { alfa: 30, boven: 15, min: 2, max: 4, nok: { lagen: 3, maat: 15, min: 5, spel: 1.5 }, hoek: { min: 90, max: 120 } } as const;
+export const TRAP = { alfa: 30, boven: 15, min: 2, max: 4, nok: { lagen: 3, maat: 15, min: 5, spel: 1.5, vlak: 100 }, hoek: { min: 90, max: 120 } } as const;
 
 const rad = (graden: number) => (graden * Math.PI) / 180;
 const r6 = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
@@ -92,7 +92,9 @@ export function trapMaten(inv: TrapInvoer): TrapMaten {
   const hoogte = Math.min(TRAP.nok.maat, rondKarton(r6(diep - boog - 2 * p - TRAP.nok.spel), "in"));
   // FA24: zonder stopnok is er geen plaat, en zit het eerste draaipunt op 12 van de kopwand (zoals een arm, ZN2)
   const metNok = inv.nok !== false;
-  const nok = metNok ? { afstand, breedte: TRAP.nok.maat, hoogte, lagen: TRAP.nok.lagen } : { afstand: 0, breedte: 0, hoogte: 0, lagen: 0 };
+  // AT4 (voorlopig): een lage nok is breder: zij houdt ten minste 100 mm² om te lijmen en om op te staan
+  const breed = hoogte >= TRAP.nok.min ? Math.max(TRAP.nok.maat, rondKarton(r6(TRAP.nok.vlak / hoogte), "om")) : TRAP.nok.maat;
+  const nok = metNok ? { afstand, breedte: breed, hoogte, lagen: TRAP.nok.lagen } : { afstand: 0, breedte: 0, hoogte: 0, lagen: 0 };
   // AT4, ZN2: het eerste draaipunt zo ver van de kopwand dat de beklede nok op de wand past, en ten minste 12
   const eerste = metNok ? Math.max(ZWENK.rand, rondKarton(r6(afstand + nok.breedte + 2 * p), "om")) : ZWENK.rand;
   const inOuder: [number, number] = [eerste, eerste + e];

@@ -17,8 +17,9 @@ import { GROEP_ARM, zwenkMaten, zwenkStand, type ZwenkPlan } from "./regels";
 
 type Trap = NonNullable<ZwenkPlan["trappen"]>[number];
 const KANTEN = [1, -1] as const;
-/** De afstand waarop een losse splitpen voor de strip hangt, en hoe hoog een bakje boven zijn plaats begint. */
+/** De afstand waarop een losse splitpen voor de strip hangt (bij een korte doos dichterbij: de loep toont de pen en haar gat, BC25), en hoe hoog een bakje boven zijn plaats begint. */
 const VOOR_PEN = 60;
+const voorPen = (doos: Blok3D[]): number => { const h = omhulling(doos); return Math.min(VOOR_PEN, Math.round(0.26 * (h.max[0] - h.min[0]))); };
 const HOOG = 60;
 
 const naarKant = (b: Blok3D): 1 | -1 => (middenVan([b])[2] >= 0 ? 1 : -1);
@@ -88,6 +89,8 @@ export function nokSamen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dicht:
     if (gat) {
       const q = met(gat, 2, vlakZ);
       b.delen.push(...delenVan([schijf("gat.0", q, 2, naar, trap.splitpen.gat)], () => "rest"));
+      // (een lage nok: het gat zit onder haar onderkant; een hulplijn brengt haar zijkant naar de maat)
+      if (i === 0 && hoek < 0.5 && q[1] < h.min[1]) b.richtlijnen.push({ van: [h.max[0], h.min[1], vlakZ], naar: [h.max[0], q[1], vlakZ] });
       if (i === 0 && hoek < 0.5) b.maten.push({ van: met(q, 0, q[0] - tot), naar: q, waarde: Math.round(tot * 10) / 10, naam: "gat", toon: true });
     }
     klaar.push(...nok);
@@ -158,6 +161,7 @@ export function trapSamen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dicht
   }
 
   // (c) ZN3: de splitpennen van buiten: eerst aan de voorkant, dan aan de achterkant
+  const ver = voorPen(bakVan(basis, voorVan(c, trap.ouder)));
   for (const [i, naar] of KANTEN.entries()) {
     const n: Vec3 = [0, 0, naar];
     const mijn = (b: Blok3D) => naarKant(b) === naar;
@@ -167,7 +171,7 @@ export function trapSamen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dicht
     const klaar = [...alVast, ...(i > 0 ? vanHier.filter((b) => !mijn(b)) : [])];
     const anders = nr > 0 ? strips : i > 0 ? strips.filter((b) => !mijn(b)) : dwarsNaast(dicht.filter((b) => stripIds.has(b.id) && !mijn(b)), basis);
     const rest = [...basis, ...bakje, ...anders, ...klaar];
-    const begin = [...(nr === 0 ? stripHier : []), ...verplaats(pennen, maal(n, VOOR_PEN))];
+    const begin = [...(nr === 0 ? stripHier : []), ...verplaats(pennen, maal(n, ver))];
     const b = uit.voeg({
       soort: "plaatsen",
       zin: zin(`beeld.trapPen${nr === 0 ? "Strip" : "Bakje"}${i === 0 ? "" : "Achter"}`, { arm: trap.stripCode, wand: naam(wand), k: String(nr + 1) }),
@@ -185,8 +189,8 @@ export function trapSamen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dicht
       b.loepDelen = [pen1.id];
       b.loepPunten = draaipunten([pen1], naar);
     }
-    b.beweging = { actie: pennen.map((x) => x.id), richting: maal(n, -1), afstand: VOOR_PEN, begin: middenVan(verplaats(pennen, maal(n, VOOR_PEN))), eind: middenVan(pennen) };
-    for (const q of pennen) b.pijlen.push({ soort: "recht", van: plus(middenVan([q]), maal(n, VOOR_PEN)), naar: middenVan([q]), vast: "eind" });
+    b.beweging = { actie: pennen.map((x) => x.id), richting: maal(n, -1), afstand: ver, begin: middenVan(verplaats(pennen, maal(n, ver))), eind: middenVan(pennen) };
+    for (const q of pennen) b.pijlen.push({ soort: "recht", van: plus(middenVan([q]), maal(n, ver)), naar: middenVan([q]), vast: "eind" });
   }
 
   // (d) ZN3: binnen de benen plat
@@ -200,7 +204,8 @@ export function trapSamen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dicht
       delen: [...delenVan([...basis, ...bakje, ...strips, ...alVast, ...vanHier, ...(i > 0 ? benen(-1) : [])], () => "rest"), ...delenVan(mijn, () => "actie")],
       symbolen: [...(i > 0 ? [{ soort: "halveSlag" as const }] : []), { soort: "aandrukken" }],
     });
-    b.actieNaam = { sleutel: pen };
+    // (de naam alleen in het eerste beeld: in het tweede is het vol met de codes van elk bakje, BC39)
+    if (i === 0) b.actieNaam = { sleutel: pen };
     Object.assign(b, { vanBinnen: true, elkDeelInZicht: true, inBak: true });
     b.kijkOp = [0, 0, -naar];
     if (i === 0) Object.assign(b, { inzet: "doorsnede", snede: splitpenSnede(c, maat, true) });
