@@ -57,7 +57,7 @@ export interface RompMaat {
 
 /** OB5, ZO1: een fout bij het afleiden: de code (i18n `weiger.<code>`), de romp en de waarden. */
 export interface Zonefout {
-  code: "opbouwZone" | "opbouwMaat" | "opbouwPlaats";
+  code: "opbouwZone" | "opbouwMaat" | "opbouwMaatWi" | "opbouwPlaats" | "opbouwTrap";
   romp: string;
   waarden: Record<string, number | string>;
 }
@@ -79,8 +79,8 @@ export const schalenVan = (ob: Opbouw, ouder: string): string[] => kinderenVan(o
 /**
  * ZO1–ZO9, OB5: de maten en de plaats van alle rompen, de eerste romp eerst, dan in de volgorde van de boom. Een romp
  * die niet af te leiden is (haar ouder ontbreekt), staat er niet in. De fouten: een zone met twee rompen (`opbouwZone`),
- * een vastgezette maat die niet past (`opbouwMaat`, met de grootste waarde die past) en een plaats die de koppeling niet
- * aanneemt (`opbouwPlaats`).
+ * een vastgezette maat die niet past (`opbouwMaat`, met de grootste waarde die past; `opbouwMaatWi`: de breedte van een
+ * romp aan een armstel) en een plaats die de koppeling niet aanneemt (`opbouwPlaats`, `opbouwTrap`: niet gebouwd).
  */
 export function rompMaten(o: Ontwerp): { rompen: RompMaat[]; fouten: Zonefout[] } {
   const al = ONTHOUDEN.get(o);
@@ -130,7 +130,21 @@ function leidAf(o: Ontwerp): { rompen: RompMaat[]; fouten: Zonefout[] } {
     if (!ouder) return;
     const Lb = ouder.bak.bekleed.lengte;
     const kinderen = kinderenVan(ob, ouderNaam, DOOS).filter((n) => isBak(ob.knopen[n]!));
-    const opRand = kinderen.filter((n) => zoneVan(ob.knopen[n]!) !== undefined);
+    // KL3, KL5, AK5: een ketting zwenkt naar buiten: haar romp hangt links of rechts, of op de hele rand van een romp die
+    // zelf een kant heeft (ZO6). Op het midden, of op de hele rand van een romp zonder kant, is er geen kant: geweigerd en
+    // niet gebouwd. Een trap (AT1) wordt nog niet gebouwd (tot fase F): ook geweigerd, niet stil als ketting gebouwd
+    const kanNiet = (n: string): Zonefout["code"] | undefined => {
+      const kp = ob.knopen[n]!.koppeling;
+      const zone = zoneVan(ob.knopen[n]!);
+      if (kp.soort !== "zwenk" || zone === undefined) return undefined;
+      if (ob.armstellen?.[kp.armstel]?.soort === "trap") return "opbouwTrap";
+      return zone === "midden" || (zone === "heleRand" && ouder.kant === undefined) ? "opbouwPlaats" : undefined;
+    };
+    for (const n of kinderen) {
+      const code = kanNiet(n);
+      if (code) fouten.push({ code, romp: n, waarden: {} });
+    }
+    const opRand = kinderen.filter((n) => zoneVan(ob.knopen[n]!) !== undefined && !kanNiet(n));
     // ZO8: onder een kap (schalen op deze rand) springt elke romp in
     const kap = schalenVan(ob, ouderNaam).length > 0;
     const perZone = new Map<Zone, string[]>();
@@ -159,7 +173,11 @@ function leidAf(o: Ontwerp): { rompen: RompMaat[]; fouten: Zonefout[] } {
     const zet = (n: string, zone: Zone, Li: number, x: (lengte: number) => number, kant: -1 | 1 | undefined, eind?: (lengte: number) => number, y = ouder.y + ouder.bak.bekleed.hoogte) => {
       const k = ob.knopen[n]!;
       const ins = inspring(n);
-      const Wi = k.maten?.Wi ?? r6(ouder.Wi - 2 * (ins?.lang ?? 0));
+      // ZO5: Wi van een romp op de rand = Wi van de ouder, min de inspringing van ZO8. OB5, PA1: een vastgezette Wi die
+      // breder is, past niet; aan een armstel moet zij er gelijk aan zijn: de armen hangen aan de wanden van de ouder
+      const WiMax = r6(ouder.Wi - 2 * (ins?.lang ?? 0));
+      const Wi = k.maten?.Wi ?? WiMax;
+      if (k.koppeling.soort === "zwenk" ? Math.abs(Wi - WiMax) > 1e-9 : Wi > WiMax + 1e-9) fouten.push({ code: k.koppeling.soort === "zwenk" ? "opbouwMaatWi" : "opbouwMaat", romp: n, waarden: { maat: "Wi", waarde: Wi, max: WiMax } });
       let Hi = hiVan(k);
       // ZO5: de middenbak is standaard zo hoog als alle lagen zwenkbakken naast haar
       if (zone === "midden" && k.maten?.Hi === undefined) {

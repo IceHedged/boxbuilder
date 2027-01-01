@@ -185,7 +185,7 @@ export function zwenkMaten(o: Ontwerp, Li = waarde(o, "Li")): ZwenkMaten {
   const o2: Ontwerp = Li === waarde(o, "Li") ? o : { ...o, parameters: { ...o.parameters, Li: { waarde: Li, bron: "gebruiker", status: "vastgezet" } } };
   // 27.35, GG1, AK2 (0.9.12): met een opbouw: de eerste romp aan een armstel en haar armstel; het aantal armstellen uit de boom
   const w = werkwijze(o);
-  const zwenkend = heeftOpbouw(o) ? rompMaten(o2).rompen.filter((x) => x.koppeling === "zwenk") : undefined;
+  const zwenkend = heeftOpbouw(o) ? rompMaten(o2).rompen.filter((x) => x.koppeling === "zwenk" && x.kant !== undefined) : undefined;
   const eerste = zwenkend?.[0];
   const maat = eerste ?? zwenkBak(o2);
   const stellen = zwenkend?.length ?? 2;

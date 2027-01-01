@@ -64,7 +64,7 @@ export function openZijden(o: Ontwerp, romp: string = DOOS): Partial<Record<"lin
 
 // ---- pas (PA)
 
-export type Pascode = "opbouwLaag" | "opbouwOuder" | "opbouwArmstel" | "opbouwZone" | "opbouwMaat" | "opbouwMaatKlein" | "opbouwPlaats";
+export type Pascode = "opbouwLaag" | "opbouwOuder" | "opbouwArmstel" | "opbouwZone" | "opbouwMaat" | "opbouwMaatKlein" | "opbouwMaatWi" | "opbouwPlaats" | "opbouwTrap";
 
 /** Het ontwerp met een andere vastgezette lengte Li van één romp. */
 function metLengte(o: Ontwerp, romp: string, Li: number): Ontwerp {
@@ -75,7 +75,7 @@ function metLengte(o: Ontwerp, romp: string, Li: number): Ontwerp {
 
 /**
  * PA1, PA2 (OB2, OB3, OB5, ZO1, ZO4, ZO9): past elke romp in de boom en in haar zone? De fouten van de boom (`boomFouten`)
- * en van het afleiden (`rompMaten`), bij hun romp. Een vastgezette maat die te groot is: `opbouwMaat` met de grootste
+ * en van het afleiden (`rompMaten`), bij hun romp. ET5: elke fout heeft een reden en een remedie. Een vastgezette maat die te groot is: `opbouwMaat` met de grootste
  * waarde die past; te klein (de middenbak onder 30): `opbouwMaatKlein`. Een middenbak die zo lang is dat de armen van de
  * bakken naast haar niet meer passen (27.31: het verste draaipunt blijft 12 van het eind van de bak): `opbouwMaat` bij de
  * middenbak, met de grootste lengte waarbij de armen passen. De standaard (GG1): geen.
@@ -97,7 +97,7 @@ export function pas(o: Ontwerp): Controlefout<Pascode>[] {
     if (stellen.filter((s) => s.ouder === m.ouder).every((s) => s.a.past)) continue;
     const pastBij = (Li: number) => zwenkStellen(metLengte(o, m.naam, Li)).filter((s) => s.ouder === m.ouder).every((s) => s.a.past);
     // de grootste lengte op 0,5 (H1.1) die past: korter past ook, dus halveren
-    const al = uit.find((f) => f.romp === m.naam && f.code === "opbouwMaat");
+    const al = uit.find((f) => f.romp === m.naam && f.code === "opbouwMaat" && f.waarden.maat === "Li");
     let laag = MIDDENBAK.min * 2;
     let hoog = Math.floor(Math.min(m.Li, al ? Number(al.waarden.max) + 0.5 : m.Li) * 2) - 1;
     if (hoog < laag || !pastBij(laag / 2)) continue;
