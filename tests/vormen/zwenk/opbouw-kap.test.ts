@@ -332,7 +332,7 @@ describe("SA1, SA6, 7.9: de fouten en de afleiding", () => {
     expect([rompNaamVan(O, "r4")?.sleutel, rompNaamVan(O, "r5")?.sleutel]).toEqual(["box.romp.kapVoor", "box.romp.kapAchter"]);
     expect([(nl as Record<string, string>)["box.romp.kapVoor"], (nl as Record<string, string>)["box.romp.kapAchter"]]).toEqual(["Kap voor", "Kap achter"]);
     for (const t of [nl, en] as Record<string, string>[]) {
-      for (const c of ["kapHalf", "kapMagneet", "kapHandvat", "kapHoek", "kapWand", "kapKetting", "kapBak", "kapStrips"]) for (const k of [`weiger.${c}.reden`, `weiger.${c}.remedie`, `melding.zwenk-${c}`]) expect(t[k], k).toBeTruthy();
+      for (const c of ["kapHalf", "kapMagneet", "kapHandvat", "kapHoek", "kapWand", "kapKetting", "kapBak", "kapTrap", "kapStrips"]) for (const k of [`weiger.${c}.reden`, `weiger.${c}.remedie`, `melding.zwenk-${c}`]) expect(t[k], k).toBeTruthy();
       for (const v of R.bekleding.filter((x) => /^kap/.test(x.id))) expect(t[`vlak.${v.id}`], v.id).toBeTruthy();
       for (const c of ["SZ", "SD", "SV", "ZH"]) expect(t[`deel.${c}`], c).toBeTruthy();
     }
@@ -414,6 +414,15 @@ describe("FA24, FA25, AT7: de trap binnen in de doos onder een kap", () => {
     // de standaardstrip: 12 van de binnenkant van de kopwand, zoals FA24 zegt; zonder kap telt de kopwand niet
     expect(trapStellen(nok(O, 15))[0]!.m.inOuder[0]).toBe(14.5);
     expect(trapStellen(anders((ob) => { delete ob.knopen.r4; delete ob.knopen.r5; }, nok(O, 25)))[0]!.m.inOuder[0]).toBe(12);
+  });
+  it("ET5, ZN2: past de trap niet, dan verdwijnt de kap niet stil: de melding `kapTrap` naast die van de trap", () => {
+    expect(berekenTemplate(groter(O, { Li: 230 })).modulair!.zwenk!.kap).toBeDefined();
+    const r = berekenTemplate(groter(O, { Li: 225 }));
+    expect([r.modulair!.zwenk!.kap, r.blokken.some((b) => b.groep === "schaal")]).toEqual([undefined, false]);
+    expect(r.meldingen.map((m) => [m.code, m.rompen])).toEqual([["zwenk-trapLengte", ["r1"]], ["zwenk-kapTrap", ["r4"]]]);
+    expect(kapFouten(groter(O, { Li: 225 }))).toEqual([{ code: "kapTrap", romp: "r4", waarden: {} }]);
+    // zonder trap past de kap op dezelfde doos
+    expect(berekenTemplate(anders((ob) => { for (const n of ["r1", "r2", "r3"]) delete ob.knopen[n]; }, groter(O, { Li: 225 }))).modulair!.zwenk!.kap).toBeDefined();
   });
   it("AT7, ET5: de kleinste trap die `trapLengte` noemt, past echt onder de kap: met die maten is er geen fout meer", () => {
     for (const [t, metNok, kleinst] of [[2, true, 142.5], [2, false, 131.5], [3, true, 142.5]] as const) {
