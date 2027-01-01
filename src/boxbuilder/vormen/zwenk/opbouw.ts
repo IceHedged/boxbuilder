@@ -152,20 +152,28 @@ export function rompVolgorde(ob: Opbouw, doos: string): string[] {
   return [...(ob.onder !== undefined ? [ob.onder] : []), ...perLaag.map((x) => x.n)];
 }
 
+/** OB8: staat de romp van `onder` zoals "Zet eronder" haar zet: een knoop zonder ouder, vast op de hele rand? Uit een bestand kan zij naar een zwenkbak of een bakje wijzen. */
+export function onderGoed(ob: Opbouw): boolean {
+  const k = ob.onder !== undefined ? ob.knopen[ob.onder] : undefined;
+  return !!k && k.ouder === undefined && k.koppeling.soort === "vast" && "op" in k.plaats && k.plaats.op === "heleRand";
+}
+
 /** OB2, OB3: een fout in de boom zelf: de code (i18n `weiger.<code>`), de romp en de waarden. */
 export interface Boomfout {
-  code: "opbouwLaag" | "opbouwOuder" | "opbouwArmstel";
+  code: "opbouwLaag" | "opbouwOuder" | "opbouwArmstel" | "opbouwPlaats";
   romp: string;
   waarden: Record<string, number | string>;
 }
 
 /**
  * OB2: elke romp heeft een ouder die bestaat (`opbouwOuder`: ook een kring); OB3: geen romp dieper dan laag 4
- * (`opbouwLaag`); KL3: een koppeling zwenk noemt een armstel dat bestaat (`opbouwArmstel`).
+ * (`opbouwLaag`); KL3: een koppeling zwenk noemt een armstel dat bestaat (`opbouwArmstel`); OB8: `onder` noemt een romp die vast
+ * op de hele rand staat en zelf geen ouder heeft (`opbouwPlaats`).
  */
 export function boomFouten(ob: Opbouw, doos: string): Boomfout[] {
   const lagen = lagenVan(ob, doos);
   const uit: Boomfout[] = [];
+  if (ob.onder !== undefined && !onderGoed(ob)) uit.push({ code: "opbouwPlaats", romp: ob.onder, waarden: {} });
   for (const [naam, k] of Object.entries(ob.knopen)) {
     if (naam === ob.onder) continue;
     const laag = lagen.get(naam);

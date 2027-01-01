@@ -10,7 +10,7 @@ import { BASIS } from "../../kern/modulair/basis";
 import { ZWENK } from "../../kern/modulair/boom";
 import { pasregels } from "../../kern/modulair/pasregels";
 import { P, standaardInstellingen, waarde, type Ontwerp } from "../../kern/ontwerp";
-import { kinderenVan, lagenVan, opbouwVan, rompVolgorde, werkwijze, type Armstel, type Knoop, type Opbouw, type Werkwijze, type Zone } from "./opbouw";
+import { kinderenVan, lagenVan, onderGoed, opbouwVan, rompVolgorde, trapVan, werkwijze, type Armstel, type Knoop, type Opbouw, type Werkwijze, type Zone } from "./opbouw";
 
 /** ZO4: de middenbak: standaard 56 lang (karton buiten 60), kleinst 30. */
 export const MIDDENBAK = { Li: 56, min: 30 } as const;
@@ -109,7 +109,8 @@ function leidAf(o: Ontwerp): { rompen: RompMaat[]; fouten: Zonefout[] } {
   // OB8, FA2: de romp onder de doos: dezelfde buitenmaat (Li en Wi van de doos), haar eigen hoogte; de doos staat erop.
   // De doos blijft op y = 0 (de gedeelde code rekent met haar assen: de cellen, de lades, de losse bakken); de romp eronder ligt
   // op negatieve y, zoals de voetjes van 27.31
-  if (ob.onder !== undefined) {
+  // (OB8, ET5: een `onder` zonder goede knoop: gemeld door `boomFouten`, niet gebouwd)
+  if (ob.onder !== undefined && onderGoed(ob)) {
     const k = ob.knopen[ob.onder];
     const Hi = k?.maten?.Hi ?? ONDER_HI;
     const bak = bouwBak(waarde(o, "Li"), waarde(o, "Wi"), Hi, t, p);
@@ -142,8 +143,15 @@ function leidAf(o: Ontwerp): { rompen: RompMaat[]; fouten: Zonefout[] } {
     const kanNiet = (n: string): Zonefout["code"] | undefined => {
       const kp = ob.knopen[n]!.koppeling;
       const zone = zoneVan(ob.knopen[n]!);
-      if (kp.soort !== "zwenk" || zone === undefined) return undefined;
-      if (ob.armstellen?.[kp.armstel]?.soort === "trap") return zone !== "heleRand" || ouder.kant !== undefined || schalenVan(ob, ouderNaam).length > 0 ? "opbouwTrap" : undefined;
+  /** BN2: hangt deze romp, of een romp onder haar, aan een armstel? */
+  const zwenktMee = (r: RompMaat | undefined): boolean => r !== undefined && (r.koppeling === "zwenk" || (r.ouder !== undefined && zwenktMee(uit.get(r.ouder))));
+
+      if (zone === undefined) return undefined;
+      // AT1, ET5: op een bakje van een trap staat niets: boven haar ligt dicht het volgende bakje
+      if (trapVan(ob, ouderNaam) !== undefined) return "opbouwPlaats";
+      if (kp.soort !== "zwenk") return undefined;
+      // AT1, BN2: een trap gaat niet mee met een bak die zwenkt, ook niet als daar een vaste romp tussen staat
+      if (ob.armstellen?.[kp.armstel]?.soort === "trap") return zone !== "heleRand" || ouder.kant !== undefined || zwenktMee(ouder) || schalenVan(ob, ouderNaam).length > 0 ? "opbouwTrap" : undefined;
       return zone === "midden" || (zone === "heleRand" && ouder.kant === undefined) ? "opbouwPlaats" : undefined;
     };
     for (const n of kinderen) {
