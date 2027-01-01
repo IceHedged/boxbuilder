@@ -30,6 +30,8 @@ Hoofdstuk 27.31, regels ZN1 tot en met ZN4, met RP1, RP3, RP5 en RP6 voor dozen 
 | `controles.ts` | pas, baan, volgorde, kantelen, de kaders van het armstel en het been |
 | `voorbeeld-opbouw.ts` | de voorbeelden met een eigen opbouw (doos 6, doos 2, …) |
 | `splitpennen.ts` | de splitpennen en het gereedschap per armstel |
+| `stapnotities.ts` | "Let op" bij een stap: de code op elk deel, het paar gaten, de vulringen, de omslag, het kantelen |
+| `bouwhulp.ts` | na het bouwen: de knijpers in de stuklijst, de voetjes vóór de doos op haar onderstel |
 | `rompnotities.ts` | de notitie bij een romp na haar montage |
 | `aansluiting.ts` | de aansluitingen op bouwen, gereedschap en invoer |
 | `beeld.ts` | wat er in 3D onder een open zwenkbak stopt |
@@ -39,6 +41,7 @@ Hoofdstuk 27.31, regels ZN1 tot en met ZN4, met RP1, RP3, RP5 en RP6 voor dozen 
 | `handleiding-pennen.ts` | de splitpennen in de beelden: de benen, de doorsnede, de draaipunten |
 | `handleiding-trap.ts` | de beelden van de trap: de stopnokken, de strips en elk bakje |
 | `handleiding-gaten.ts` | gaten aftekenen en prikken bij een trap en bij een wand met twee paar gaten |
+| `handleiding-bij.ts` | wat de losse doos van een romp niet weet: de boorgaten bij het bouwen, een klep in een bak die al hangt |
 | `handleiding-beweging.ts` | de laatste stap: de beweging controleren |
 | `opbouw-bediening.ts`, `opbouw-romp.ts` | de zuivere bewerkingen van het venster Opbouw |
 | `opbouw-lagen.ts` | de bediening van meer lagen, de romp onder de doos en de trap; de vrije plaatsen voor 3D |

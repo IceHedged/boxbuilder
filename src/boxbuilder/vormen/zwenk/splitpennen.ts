@@ -9,6 +9,7 @@ import type { Hulpmiddel, TemplateResultaat } from "../../kern/templates/type";
 
 type Plan = NonNullable<NonNullable<TemplateResultaat["modulair"]>["zwenk"]>;
 type Bak = Plan["bakken"][number];
+export type Zwenkbak = Bak;
 type Resultaat = { modulair?: TemplateResultaat["modulair"]; blokken?: readonly Blok3D[]; karton?: readonly Plaat[]; hulpmiddelen?: readonly Hulpmiddel[] };
 
 const DOOS = BASIS.zwenk.segment;
@@ -49,6 +50,9 @@ export function maatLijst(xs: readonly number[]): string {
 export function deelVan(r: Pick<Resultaat, "modulair">, romp: string | undefined): string {
   return romp === undefined || romp === DOOS ? "" : ((r.modulair?.rompDelen ?? []).find((d) => d.romp === romp || (d.ook ?? []).some((v) => v === `${romp}~`))?.id ?? romp);
 }
+
+/** 27.35 (0.9.12): is dit een doos met een eigen opbouw (niet de standaard van 27.31)? */
+export const isOpbouwPlan = (r: Pick<Resultaat, "modulair">): boolean => { const p = r.modulair?.zwenk; return !!p && ((p.anderen?.length ?? 0) > 0 || p.onder !== undefined || p.bakken.some((b) => b.maten !== undefined)); };
 
 /** HB3: de zwenkbakken aan de armen van deze ouder (het onderdeel; "" = de doos). */
 export const bakkenOp = (r: Pick<Resultaat, "modulair">, ouder: string): Bak[] => r.modulair!.zwenk!.bakken.filter((b) => deelVan(r, b.maten?.ouder) === ouder);

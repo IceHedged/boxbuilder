@@ -37,7 +37,7 @@ export function rompenVanCode(o: Ontwerp, r: Pick<TemplateResultaat, "blokken">,
     if (i > 0 && !GEHEEL.test(b.id.slice(i + 1))) van.add(b.id.slice(0, i));
     // de eerste romp van de ladetoren en de doos van de zwenkniveaus hebben geen voorvoegsel; bij de toren zijn die
     // delen van de toren zelf of van de gewone bakken (H17: "Bodem bak")
-    else if (i < 0 && !lagen && !GEHEEL.test(b.id) && !/^N(A|B|C|T|L)/.test(code)) van.add(eersteRomp(o));
+    else if (i < 0 && !lagen && !GEHEEL.test(b.id) && !/^N(A|B|C|T|L)/.test(code)) van.add(vormVanOntwerp(o).rompVanBlok?.(o, code) ?? eersteRomp(o));
   }
   return rompNamen(o).filter((x) => van.has(x));
 }
@@ -55,7 +55,7 @@ export function rompnamen(t: Vertaler, o: Ontwerp, r: Pick<TemplateResultaat, "b
     if (nummers.length > 1) return t("onderdeel.bakkenNr", { n: nummers.join(", ") });
     if (nummers.length === 1) return t(`onderdeel.bakNr.${nummers[0]}`);
     // V552, V554: twee gelijke rompen of zwenkbakken zijn één soort (× 2)
-    if (lijst.length > 1) return t(vormVanOntwerp(o).gelijkeRompen ?? "onderdeel.ladetorenRomp");
+    if (lijst.length > 1) return t(vormVanOntwerp(o).groepNaam?.(o, lijst) ?? vormVanOntwerp(o).gelijkeRompen ?? "onderdeel.ladetorenRomp");
     const n = rompNaam(o, lijst[0]!);
     return t(n.sleutel, { n: String(n.nummer ?? "") });
   };

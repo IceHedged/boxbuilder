@@ -46,6 +46,7 @@ const trapOpMiddenbak = (): Ontwerp =>
     armstellen: { a1: { soort: "ketting" }, a2: { soort: "ketting" }, a3: { soort: "trap" } },
   });
 const prikken = (maak: () => Ontwerp) => (): Ontwerp => { const o = structuredClone(maak()); delete o.modulair!.zwenk!.gaten; return o; };
+const anders = (maak: () => Ontwerp, doe: (k: NonNullable<NonNullable<NonNullable<Ontwerp["modulair"]>["zwenk"]>["opbouw"]>["knopen"]) => void): Ontwerp => { const o = structuredClone(maak()); doe(o.modulair!.zwenk!.opbouw!.knopen); return o; };
 const ONTWERPEN: Record<string, () => Ontwerp> = {
   doos6,
   doos2,
@@ -54,6 +55,9 @@ const ONTWERPEN: Record<string, () => Ontwerp> = {
   doos4,
   doos5,
   proefstuk: proefstukTrap,
+  // KL3: een bredere middenbak staat voor de benen; een kortere laag geeft meer codes bij elkaar
+  ...Object.fromEntries([66, 76, 116].map((Li) => [`doos 5, middenbak ${Li}`, () => anders(doos5, (k) => { k.r1!.maten = { ...k.r1!.maten, Li }; })])),
+  "doos 5, laag 2 dertig korter": () => anders(doos5, (k) => { k.r2!.korter = 30; k.r3!.korter = 30; }),
   "proefstuk, prikken": prikken(proefstukTrap),
   "doos 4, prikken": prikken(doos4),
   "trap op de middenbak": trapOpMiddenbak,

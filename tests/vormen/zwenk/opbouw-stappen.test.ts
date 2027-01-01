@@ -210,7 +210,7 @@ describe("AK2, AK7, BO6, BO15: elk armstel met zijn eigen maten", () => {
     x.na("arm.2.buiten:arm.buiten2", "samen.armenOpDoos");
     expect(x.h("samen.armenOpDoos").nieuw.length).toBe(4 * 2 + 4 * 3);
     // BO5: wat er van het been binnen overblijft, hangt van de lagen af: 12 − 4,4 − 2,4 en 12 − 6,4 − 2,4
-    expect(x.stap("samen.armenOpDoos").beelden.map((b) => zin(b.zin))).toContain("Vouw binnen de benen van elke splitpen 3,2/5,2 mm plat tegen de wand.");
+    expect(x.stap("samen.armenOpDoos").beelden.map((b) => zin(b.zin))).toContain("Vouw binnen de benen van elke splitpen naar links en rechts, 3,2/5,2 mm plat.");
     expect(x.fouten).toEqual([]);
   });
   it("aftekenen en prikken: de afstanden en de armlengte per armstel", () => {

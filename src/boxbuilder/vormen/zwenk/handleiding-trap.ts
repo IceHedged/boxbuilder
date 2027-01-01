@@ -11,8 +11,8 @@ import { draaiMat, omhulling, transformeer, type Blok3D, type Vec3 } from "../..
 import { standVan } from "../../kern/stand";
 import { trapStapVan } from "./boorstap";
 import { prikBeelden } from "./handleiding-boren";
-import { met, VOOR } from "./handleiding-gereedschap";
-import { benenOp, draaipunten, naastDoos, splitpenSnede, spreiden, zichtbareKoppen } from "./handleiding-pennen";
+import { met, schijf, VOOR } from "./handleiding-gereedschap";
+import { benenOp, benenZin, draaipunten, naastDoos, splitpenSnede, spreiden, zichtbareKoppen } from "./handleiding-pennen";
 import { GROEP_ARM, zwenkMaten, zwenkStand, type ZwenkPlan } from "./regels";
 
 type Trap = NonNullable<ZwenkPlan["trappen"]>[number];
@@ -52,7 +52,7 @@ export function nokSamen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dicht:
   const stap = trapStapVan(c.r, s.id);
   if (stap?.soort !== "nok") return undefined;
   const { trap } = stap;
-  const { hoek } = nokMaten(trap, zwenkMaten(c.o).p);
+  const { hoek, gat: tot } = nokMaten(trap, zwenkMaten(c.o).p);
   const ids = new Set(trap.nokken.flatMap((x) => x.blokken));
   const rest = dicht.filter((b) => !ids.has(b.id));
   const bak = bakVan(rest, voorVan(c, trap.ouder));
@@ -72,7 +72,7 @@ export function nokSamen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dicht:
     const naast = o ? verplaats(later, [doos.max[0] + 20 - o.min[0], doos.min[1] - o.min[1], doos.max[2] - 30 - o.min[2]]) : [];
     const b = uit.voeg({
       soort: "plaatsen",
-      zin: zin(`beeld.nokOpWand${i > 0 ? "Achter" : hoek < 0.5 ? "" : "Maat"}`, { wand: opsomming(wand.map((w) => naamOpTekening(c.alle, w.id))), code: trap.nokCode, a: g(hoek) }),
+      zin: zin(`beeld.nokOpWand${i > 0 ? "Achter" : hoek < 0.5 ? "" : "Maat"}`, { wand: opsomming(wand.map((w) => naamOpTekening(c.alle, w.id))), code: trap.nokCode, a: g(hoek), gat: g(tot) }),
       noemt: [trap.nokCode],
       delen: [...delenVan([...rest, ...naast, ...klaar], (z) => (wand.includes(z) ? "gastheer" : "rest")), ...delenVan(begin, () => "actie")],
       symbolen: [...(i > 0 ? [{ soort: "halveSlag" as const }] : []), { soort: "lijm" }],
@@ -83,6 +83,13 @@ export function nokSamen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dicht:
     b.beweging = { actie: nok.map((x) => x.id), richting: maal(n, -1), afstand: VOOR, begin: middenVan(begin), eind: middenVan(nok) };
     b.pijlen.push({ soort: "recht", van: plus(midden, maal(n, VOOR)), naar: midden, vast: "eind" });
     b.richtlijnen = richtlijnen(begin, nok, maal(n, -1));
+    // AT4, BO16: het eerste gat (onder het papier te voelen) met de maat vanaf de nok: zo ziet de bouwer welke kant links is
+    const gat = trap.strips.map((x) => x.punten[0]!).filter((q) => (q[2] >= 0 ? 1 : -1) === naar).sort((p, q) => p[0] - q[0])[0];
+    if (gat) {
+      const q = met(gat, 2, vlakZ);
+      b.delen.push(...delenVan([schijf("gat.0", q, 2, naar, trap.splitpen.gat)], () => "rest"));
+      if (i === 0 && hoek < 0.5) b.maten.push({ van: met(q, 0, q[0] - tot), naar: q, waarde: Math.round(tot * 10) / 10, naam: "gat", toon: true });
+    }
     klaar.push(...nok);
   }
   const a = uit.voeg({ soort: "aandrukken", zin: zin("beeld.nokAan", { code: trap.nokCode }), noemt: [trap.nokCode], delen: [...delenVan(rest, () => "rest"), ...delenVan(klaar, () => "actie")], symbolen: [{ soort: "aandrukken" }, ...(c.stap.drogen ? [{ soort: "drogen" as const, tekst: "24 u" }] : [])] });
@@ -188,7 +195,7 @@ export function trapSamen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dicht
     const mijn = benen(naar);
     const b = uit.voeg({
       soort: "aandrukken",
-      zin: zin(i === 0 ? "beeld.zwenkBenen" : "beeld.zwenkBenenAnder", i === 0 ? { l: g(spreiden(c, maat)) } : {}),
+      zin: zin(benenZin(true, i > 0), i === 0 ? { l: g(spreiden(c, maat)) } : {}),
       noemt: [pen],
       delen: [...delenVan([...basis, ...bakje, ...strips, ...alVast, ...vanHier, ...(i > 0 ? benen(-1) : [])], () => "rest"), ...delenVan(mijn, () => "actie")],
       symbolen: [...(i > 0 ? [{ soort: "halveSlag" as const }] : []), { soort: "aandrukken" }],
@@ -196,7 +203,7 @@ export function trapSamen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dicht
     b.actieNaam = { sleutel: pen };
     Object.assign(b, { vanBinnen: true, elkDeelInZicht: true, inBak: true });
     b.kijkOp = [0, 0, -naar];
-    if (i === 0) Object.assign(b, { inzet: "doorsnede", snede: splitpenSnede(c, maat) });
+    if (i === 0) Object.assign(b, { inzet: "doorsnede", snede: splitpenSnede(c, maat, true) });
     for (const q of mijn) {
       const m = middenVan([q]);
       const z = naar < 0 ? q.max[2] : q.min[2];

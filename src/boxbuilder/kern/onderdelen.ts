@@ -226,12 +226,12 @@ function sierApart(r: TemplateResultaat, delen: Def[], samen: Omit<Samenvoeging,
     const drager = voetjes.onderkant.blok;
     const gast = gastVan(drager);
     if (!gast) return;
-    const n = voetjes.plaatsen.length;
-    const per = voetjes.blokken.length / n;
+    const [n, per] = [voetjes.plaatsen.length, voetjes.blokken.length / voetjes.plaatsen.length];
+    const onder = samen.some((s) => s.opRand && s.delen[0] === gast.id && s.delen[1] === "bak"); // 27.35, OB8, HB1: de bak komt op de rand van deze romp
     const exemplaren = Array.from({ length: n }, (_, i) => voetjes.blokken.slice(i * per, (i + 1) * per));
-    delen.push({ id: "voetjes", soort: "plaat", bij: (b) => voetjes.blokken.includes(b.id), exemplaar: (b) => String(exemplaren.findIndex((x) => x.includes(b.id))), naam: "onderdeel.voetjes", lid: "lid.voetjes" });
-    // SI2: na het lijmen van de bak op de kast (scharnier, magneet); de basis zwenk: als de bakken aan de armen hangen
-    const vast = samen.filter((s) => s.delen.includes(gast.id) && ((s.verbinding === "lijm" && !s.plakt && !s.klep && !s.dek) || s.verbinding === "splitpen")).map((s) => s.id);
+    delen.splice(onder ? delen.indexOf(gast) + 1 : delen.length, 0, { id: "voetjes", soort: "plaat", bij: (b) => voetjes.blokken.includes(b.id), exemplaar: (b) => String(exemplaren.findIndex((x) => x.includes(b.id))), naam: "onderdeel.voetjes", lid: "lid.voetjes" });
+    // SI2: na het lijmen van de bak op de kast (scharnier, magneet); met armen: als de bakken hangen; 27.35, OB8: onder een romp onder de bak: vóór de bak erop staat
+    const vast = samen.filter((s) => !(s.opRand && onder) && s.delen.includes(gast.id) && ((s.verbinding === "lijm" && !s.plakt && !s.klep && !s.dek) || s.verbinding === "splitpen")).map((s) => s.id);
     const id = "voetjesPlakken";
     // (wat nodig is voor de samenvoegingen hierboven, kan niet op de voetjes wachten)
     const eerder = new Set<string>();
@@ -241,7 +241,7 @@ function sierApart(r: TemplateResultaat, delen: Def[], samen: Omit<Samenvoeging,
       for (const y of samen.find((s) => s.id === x)?.na ?? []) loop(y);
     };
     vast.forEach(loop);
-    for (const s of samen) if (s.verbinding === "schuif" && !eerder.has(s.id) && s.delen.includes(gast.id)) s.na = [...(s.na ?? []), id];
+    for (const s of samen) if ((s.verbinding === "schuif" || (s.opRand && onder)) && !eerder.has(s.id) && s.delen.includes(gast.id)) s.na = [...(s.na ?? []), id];
     samen.push({
       id,
       delen: [gast.id, "voetjes"],

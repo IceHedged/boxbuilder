@@ -1,7 +1,7 @@
 // H27.31, ZN3, ZN4 (V530, V603, V624): de splitpennen in de beelden: de lengte van de benen, de doorsnede, de draaipunten, de benen
 // binnen en de armen die nog naast de doos liggen. Verplaatst uit handleiding.ts (0.9.12, fase E), zodat ook de beelden van
 // de trap (27.35, HB7) ze gebruiken. Geen DOM. Alle maten in mm.
-import type { SplitpenSnede } from "../../kern/instructie/handeling";
+import type { SplitpenSnede } from "../../kern/instructie/snede";
 import { middenVan, verplaats } from "../../kern/instructie/geometrie";
 import type { ReceptContext } from "../../kern/instructie/recept";
 import { ZWENK } from "../../kern/modulair/boom";
@@ -21,6 +21,9 @@ export function spreiden(c: Pick<ReceptContext, "o">, bak?: ZwenkBakPlan["maten"
   return Math.round(((bak?.been ?? m.splitpen.lengte) - ((bak?.lagen ?? m.armplaat.lagen) * m.t + 2 * m.p) - (bak?.buiten ?? 0) - (m.t + 2 * m.p)) * 10) / 10;
 }
 
+/** 27.35, BO17 (0.9.12): bij een opbouw noemt de zin de richting van de benen: naar links en rechts. Recht omhoog steken zij boven het binnenpapier uit. */
+export const benenZin = (opbouw: boolean, ander: boolean): string => (opbouw ? "beeld.benenOpzij" : "beeld.zwenkBenen") + (ander ? "Ander" : "");
+
 /** ZN3: de benen van een splitpen zijn 1 dik getekend. */
 const BEEN_DIK = 1;
 
@@ -28,13 +31,14 @@ const BEEN_DIK = 1;
  * ZN3, ZN4, V530, V624: de doorsnede door het hart van een splitpen, van buiten naar binnen: de kop, de beklede arm (drie
  * lagen), de wand met haar buitenpapier, de benen. Het binnenpapier komt er pas in de volgende stap over (V601).
  */
-export function splitpenSnede(c: Pick<ReceptContext, "o">, bak?: ZwenkBakPlan["maten"]): SplitpenSnede {
+export function splitpenSnede(c: Pick<ReceptContext, "o">, bak?: ZwenkBakPlan["maten"], strip = false): SplitpenSnede {
   const m = zwenkMaten(c.o);
   // (27.35, AK7: de lagen, de breedte en de splitpen van het armstel van deze bakken; een strip van een trap is een arm)
   const pen = bak?.splitpen ?? m.splitpen.doorsnee;
   const karton = (van: "arm" | "wand") => ({ soort: "karton" as const, van, dik: m.t });
   const papier = (van: "arm" | "wand") => ({ soort: "papier" as const, van, dik: m.p });
   return {
+    ...(strip ? { naam: "strip" } : {}),
     lagen: [{ soort: "kop", dik: ZWENK.kop }, papier("arm"), ...Array.from({ length: bak?.lagen ?? m.armplaat.lagen }, () => karton("arm")), papier("arm"), papier("wand"), karton("wand"), { soort: "benen", dik: BEEN_DIK }],
     kop: pen + SPLITPEN_KOP_RAND,
     pen,
