@@ -164,7 +164,11 @@ export function armHulpmiddelen(splitpen: { lengte: number; doorsnee: number; ga
   if (aantal <= 0) return [];
   const pen: Hulpmiddel = { code: "splitpen", lengte: splitpen.lengte, breedte: splitpen.doorsnee, aantal };
   if (!boren) return [pen];
-  return [{ ...pen, code: SPLITPEN_BEEN_CODE }, { code: BOOR_CODE, lengte: 0, breedte: splitpen.gat, aantal: 1 }, { code: PRIEM_CODE, lengte: 0, breedte: 0, aantal: 1 }];
+  return [
+    { ...pen, code: SPLITPEN_BEEN_CODE, regel: "hulpmiddel.regel.splitpenBeen" },
+    { code: BOOR_CODE, lengte: 0, breedte: splitpen.gat, aantal: 1, regel: "hulpmiddel.regel.boor" },
+    { code: PRIEM_CODE, lengte: 0, breedte: 0, aantal: 1, regel: "hulpmiddel.priemPons" },
+  ];
 }
 
 /** BO7, BO15: de blokken met een boorgat, per code (voor het beeld van de stap "boren"). */

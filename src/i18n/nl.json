@@ -4591,6 +4591,8 @@
   "opbouw.voorbeeld.doos6": "Doos met middenbak en handvat (doos 6)",
   "boren.velZin": "Boor op elk kruisje een gat van {d} mm.",
   "lid.rompOpRand": "de bak",
+  "hulpmiddel.regel.splitpenBeen": "Splitpen {b} mm, been {l} mm, {n} stuks",
+  "hulpmiddel.regel.boor": "Boor {b} mm",
   "samen.vastOpRand.kop": "{romp} op de rand lijmen",
   "samen.vastOpRand.uitleg": "Lijm deze bak op de rand van {ouder}, met de bodem op de rand: {a} mm van de buitenkant van de korte wand. De voorkant en de achterkant liggen gelijk met die van {ouder}. Laat onder gewicht drogen. De armen komen daarna.",
   "samen.losOpRand.kop": "{romp} op de rand zetten",
