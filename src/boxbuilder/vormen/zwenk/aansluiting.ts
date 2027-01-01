@@ -11,10 +11,11 @@ import { metKapDelen, metKnijpers, metVoetjesMontage } from "./bouwhulp";
 import { metKlepstop, metRompModules } from "./modules";
 import { heeftOpbouw, opbouwVan } from "./opbouw";
 import { isOpbouwWijziging, pasOpbouw, type OpbouwWijziging } from "./opbouw-bediening";
+import { bewaarRomp, plaatsRomp, type RompPlaatsing } from "./romp-module";
 import { bouwZwenk, metZwenk, splitpenBlokken, splitpenPast, zwenkBouwplan, zwenkFouten, zwenkfoutSleutel, zwenkKeuze, type ZwenkWijziging } from "./regels";
 
-/** ZN1, ZN3: het gereedschap van de basis zwenk (`pasToe`); 27.35, BD1, BO4 (0.9.12): ook de opbouw, de werkwijze en het been. */
-export type ZwenkGereedschap = { soort: "zwenk" } & ZwenkWijziging & OpbouwWijziging;
+/** ZN1, ZN3: het gereedschap van de basis zwenk (`pasToe`); 27.35, BD1, BO4, MO6 (0.9.12): ook de opbouw, de werkwijze, het been en een romp uit "Eigen modules". */
+export type ZwenkGereedschap = { soort: "zwenk" } & ZwenkWijziging & OpbouwWijziging & { rompModule?: RompPlaatsing };
 
 /** ZN1, ZN3 (V574): de invoer van de basis zwenk in Eigenschappen. */
 export type ZwenkInvoer = { soort: "zwenk"; hb: BasisMaat; splitpen: BasisMaat };
@@ -29,6 +30,8 @@ export const ZWENK_REGELS: VormRegels = {
     pas(o, g, weiger) {
       const { soort: _s, ...wijziging } = g as ZwenkGereedschap;
       void _s;
+      // 27.35, MO6, EG2 (0.9.12): een romp uit de bibliotheek "Eigen modules" op een vrije plaats
+      if (wijziging.rompModule) return plaatsRomp(o, wijziging.rompModule, weiger);
       // 27.35, BD1, OB6, BO4, BO5, FA10 (0.9.12): de boom, de werkwijze voor de gaten, het been en een voorbeeld
       if (isOpbouwWijziging(wijziging)) return pasOpbouw(o, wijziging, weiger);
       // ZN3 (V556; herstel na de controle): de doorsnee van de splitpen is een getal groter dan 0 (`zwenkSplitpen`); het
@@ -40,6 +43,8 @@ export const ZWENK_REGELS: VormRegels = {
       return metZwenk(o, wijziging);
     },
   },
+  // 27.35, MO6 (0.9.12): een romp als eigen module bewaren
+  bewaarRomp,
   // ZN1, ZN3 (V574): de hoogte hb van de bakken (standaard 40) en de doorsnee van de splitpen (standaard 4; 2 tot en met 8)
   invoer(m, o) {
     const k = zwenkKeuze(o);

@@ -57,6 +57,7 @@ Hoofdstuk 27.31, regels ZN1 tot en met ZN4, met RP1, RP3, RP5 en RP6 voor dozen 
 | `opbouw-lagen.ts` | de bediening van meer lagen, de romp onder de doos en de trap; de vrije plaatsen voor 3D |
 | `opbouw-kap.ts`, `KapBediening.svelte` | de bediening van de kap: erop en eraf, de hoogte, de hoek, de sluiting, het handvat |
 | `OpbouwBediening.svelte`, `RompBediening.svelte` | het venster Opbouw: de rompen, en de eigenschappen van één romp |
+| `romp-module.ts`, `RompModule.svelte` | MO6: een romp als eigen module bewaren en weer plaatsen; een plaats kiezen in het venster Opbouw |
 | `voorbeelden.ts` | de kaart Zwenkdoos en het kale voorbeeld |
 | `paneel.svelte` | de velden in Eigenschappen › Basisdoos |
 

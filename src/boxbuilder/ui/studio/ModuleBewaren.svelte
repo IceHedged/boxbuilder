@@ -1,18 +1,19 @@
 <script lang="ts">
   // H27, 27.31 EG1 (V533, V561, V579; 0.9.6, stap D): "Bewaar als module…" in het venster Opbouw: de gekozen cel met
-  // haar inhoud komt met een naam in de bibliotheek "Eigen modules". De melding `moduleNietMee` zegt wat niet mee gaat.
+  // haar inhoud, of (27.35, MO6, 0.9.12) zonder cel de romp van de opbouw waarin gewerkt wordt, komt met een naam in de bibliotheek "Eigen modules". De melding `moduleNietMee` zegt wat niet mee gaat.
   // Een weigering (geen cel, een lege cel, de naam, een bibliotheek die alleen te lezen is, de opslag) staat bij de knop
   // of onder het veld, met reden en remedie (AR10). Het ontwerp verandert niet.
   import { t } from "../../../i18n/taal.svelte";
   import { vul } from "../../../i18n";
   import Icoon from "../../../gedeeld/ui/raam/Icoon.svelte";
   import type { Ontwerp } from "../../kern/ontwerp";
-  import { bewaarAlsModule, bewaarWeigering, MODULE_NAAM_MAX } from "../../kern/modulair/eigen-module";
-  import { weigerTekst } from "../namen";
+  import { bewaarAlsModule, MODULE_NAAM_MAX } from "../../kern/modulair/eigen-module";
+  import { bewaarReden, bewaarRompAlsModule } from "../../kern/modulair/eigen-romp";
+  import { rompTekst, weigerTekst } from "../namen";
   import { alleenLezen, eigen, laadModules, moduleMeldingTekst, wijzigModules } from "../eigenmodules.svelte";
 
   // `reeks`: het nummer van het ontwerp (elk nieuw of geopend ontwerp telt): dezelfde cel in een ander ontwerp is een andere cel
-  let { ontwerp, pad, reeks = 0 }: { ontwerp: Ontwerp; pad: string | null; reeks?: number } = $props();
+  let { ontwerp, pad, romp = null, reeks = 0 }: { ontwerp: Ontwerp; pad: string | null; romp?: string | null; reeks?: number } = $props();
 
   let open = $state(false);
   let naam = $state("");
@@ -24,10 +25,11 @@
     if (!eigen.geladen) void laadModules();
   });
   /** EG1, EG3: waarom de knop grijs is: geen cel, een lege cel, of een bibliotheek van een nieuwere versie. */
-  const grijs = $derived(bewaarWeigering(ontwerp, pad) ?? alleenLezen());
+  const grijs = $derived(bewaarReden(ontwerp, pad, romp) ?? alleenLezen());
   $effect(() => {
     // een andere cel (of een ander ontwerp): het formulier en de oude meldingen horen bij de vorige
     void pad;
+    void romp;
     void reeks;
     open = false;
     fout = "";
@@ -45,8 +47,9 @@
     open = true;
   }
   async function bewaar() {
-    if (pad === null || bezig) return;
-    const uit = bewaarAlsModule($state.snapshot(ontwerp) as Ontwerp, pad, naam);
+    if (bezig) return;
+    const o = $state.snapshot(ontwerp) as Ontwerp;
+    const uit = pad !== null ? bewaarAlsModule(o, pad, naam) : bewaarRompAlsModule(o, romp ?? "", naam);
     if ("reden" in uit) {
       fout = weigerTekst(uit);
       return;
@@ -73,6 +76,7 @@
   </div>
   {#if open}
     <form class="vorm" data-module-vorm onsubmit={(e) => { e.preventDefault(); void bewaar(); }}>
+      {#if pad === null && romp !== null}<span data-module-romp>{vul(t("box.rompModule.wat"), { naam: rompTekst(ontwerp, romp) })}</span>{/if}
       <label>{t("box.module.naam")}
         <input type="text" bind:value={naam} maxlength={MODULE_NAAM_MAX} data-module-naam use:richt onkeydown={(e) => { e.stopPropagation(); if (e.key === "Escape") open = false; }} />
       </label>

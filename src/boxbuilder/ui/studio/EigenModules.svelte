@@ -8,8 +8,10 @@
   import { getal, vul } from "../../../i18n";
   import Icoon from "../../../gedeeld/ui/raam/Icoon.svelte";
   import Knop from "../../../gedeeld/ui/raam/Knop.svelte";
+  import { rompModuleReden } from "../../kern/modulair/eigen-romp";
   import { MODULE_NAAM_MAX, type EigenModule } from "../../kern/modulair/eigen-module";
   import { kiesEnLees, kiesEnSchrijf } from "../bestanden";
+  import { staat } from "../staat.svelte";
   import { weigerTekst } from "../namen";
   import { alleenLezen, eigen, exportTekst, importTekst, laadModules, moduleMeldingTekst, wijzigModules } from "../eigenmodules.svelte";
 
@@ -28,14 +30,30 @@
   const slot = $derived(alleenLezen());
   const g = (x: number) => getal(taal.huidig, Math.round(x * 10) / 10);
   const maat = (m: EigenModule) => `${g(m.maat.lengte)} × ${g(m.maat.breedte)} × ${g(m.maat.hoogte)}`;
+  /** 27.35, MO6 (0.9.12): de soort: een cel, of een romp met hoeveel rompen zij is. */
+  const soort = (m: EigenModule) => {
+    const n = Object.keys(m.romp?.opbouw.knopen ?? {}).length;
+    return n === 0 ? t("box.rompModule.soort.cel") : n === 1 ? t("box.rompModule.soort.romp") : vul(t("box.rompModule.soort.rompen"), { n: String(n) });
+  };
+  /** MO6: een romp is alleen te plaatsen in de opbouw van haar eigen vorm; elders is zij grijs met de reden. */
+  const reden = (m: EigenModule): string | null => {
+    const w = rompModuleReden(staat.ontwerp, m);
+    return w ? weigerTekst(w) : kan;
+  };
+  const nu = $derived(modules.find((m) => m.id === eigen.plaats));
+  $effect(() => {
+    // MO6: een ander ontwerp waar de gekozen romp niet kan: het plaatsen stopt
+    if (nu?.romp && rompModuleReden(staat.ontwerp, nu)) eigen.plaats = null;
+  });
   /** EG3: de meldingen van het bestand zelf (een module die niet gelezen is, een nieuwer of een beschadigd bestand). */
   const staatMeldingen = $derived(eigen.bibliotheek.meldingen.map(moduleMeldingTekst));
   const zeg = (f: string, b = "") => ((fout = f), (bericht = b));
 
   function kies(m: EigenModule) {
     zeg("");
-    if (kan) {
-      fout = kan;
+    const niet = reden(m);
+    if (niet) {
+      fout = niet;
       return;
     }
     eigen.zweef = "";
@@ -115,8 +133,9 @@
           </form>
         {:else}
           <!-- EG1 (0.9.6, stap D; V581): een lange naam is in de lijst afgekapt: de tip begint met de hele naam -->
-          <button type="button" class="chip naam" class:grijs={!!kan} aria-pressed={eigen.plaats === m.id} aria-disabled={kan ? "true" : undefined} data-module-kies data-module-naam={m.naam} data-tip={`${m.naam} · ${kan ?? t("box.module.kiesTip")}`} onclick={() => kies(m)}>{m.naam}</button>
-          <span class="maat" data-module-maat data-tip={t("box.module.maatTip")}>{maat(m)}</span>
+          <button type="button" class="chip naam" class:grijs={!!reden(m)} aria-pressed={eigen.plaats === m.id} aria-disabled={reden(m) ? "true" : undefined} data-module-kies data-module-naam={m.naam} data-tip={`${m.naam} · ${reden(m) ?? t(m.romp ? "box.rompModule.kiesTip" : "box.module.kiesTip")}`} onclick={() => kies(m)}>{m.naam}</button>
+          <span class="maat" data-module-soort={m.romp ? "romp" : "cel"}>{soort(m)}</span>
+          <span class="maat" data-module-maat data-tip={t(m.romp ? "box.rompModule.maatTip" : "box.module.maatTip")}>{maat(m)}</span>
           <span class="knoppen">
             <Knop icoon="rename" tip={t("box.module.hernoemen")} grijs={slot ? weigerTekst(slot) : null} maat={22} icoonMaat={14} data-module-hernoem onclick={() => { zeg(""); weg = null; hernoem = { id: m.id, naam: m.naam }; }} />
             <Knop icoon="export" tip={t("box.module.exporteren")} maat={22} icoonMaat={14} data-module-export onclick={() => void exporteer(m)} />
@@ -139,7 +158,7 @@
   {/if}
 
   {#if eigen.plaats}
-    <p class="melding" role="status" data-modules-hulp><Icoon naam="modules" maat={14} />{t("box.module.plaatsHulp")}</p>
+    <p class="melding" role="status" data-modules-hulp><Icoon naam="modules" maat={14} />{t(nu?.romp ? "box.rompModule.hulp" : "box.module.plaatsHulp")}</p>
     {#if eigen.zweef}<p class="melding" role="alert" data-modules-zweef><Icoon naam="waarschuwing" maat={14} accent />{eigen.zweef}</p>{/if}
   {/if}
   {#if fout}<p class="melding" role="alert" data-modules-fout><Icoon naam="waarschuwing" maat={14} accent />{fout}</p>{/if}

@@ -20,8 +20,8 @@ export const eigen = $state({
   zweef: "",
 });
 
-/** EG2: de module die geplaatst wordt. */
-export const plaatsModuleNu = (): EigenModule | null => (eigen.plaats ? (eigen.bibliotheek.modules.find((m) => m.id === eigen.plaats) ?? null) : null);
+/** EG2: de module die met een klik op een cel geplaatst wordt. 27.35, MO6 (0.9.12): een romp niet: die krijgt haar plaats in het venster Opbouw. */
+export const plaatsModuleNu = (): EigenModule | null => (eigen.plaats ? (eigen.bibliotheek.modules.find((m) => m.id === eigen.plaats && !m.romp) ?? null) : null);
 
 /** EG3: de bibliotheek (opnieuw) lezen; een module die niet te lezen is, staat in `bibliotheek.meldingen`. */
 export async function laadModules(): Promise<void> {
