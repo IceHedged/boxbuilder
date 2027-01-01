@@ -9,8 +9,10 @@ import { voorbeeldRomp } from "../../../src/boxbuilder/kern/modulair/voorbeeld-r
 import type { Ontwerp } from "../../../src/boxbuilder/kern/ontwerp";
 import { effectieveStuklijst } from "../../../src/boxbuilder/kern/stuklijst";
 import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
+import { verdeelInTegels } from "../../../src/boxbuilder/kern/tegels";
 import { grijsbordPaginas, handleidingDelen, tekstenVan } from "../../../src/boxbuilder/pdf/handleiding";
 import { BOORKRUIS, boorkruisSvg, ketting, kruisjesOpVel } from "../../../src/boxbuilder/teken/boorkruis";
+import { letterKader, overlappen } from "../../../src/boxbuilder/teken/labels";
 import { boorgaten, boorgatTelling } from "../../../src/boxbuilder/vormen/zwenk/boorgaten";
 import { doos2, doos4, doos6Kaal, proefstukTrap } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
 
@@ -322,5 +324,43 @@ describe("BO11: kettingmaten (nakijkronde E, bevinding 1)", () => {
           expect(past, `${naam} ${p.titel}: ${w}`).toBe(true);
         }
       });
+  });
+});
+
+describe("FA13, BO11: de code van elk deel op de print 1:1 (nakijkronde E, bevinding 5)", () => {
+  type Vak = { tekst: string; x: number; y: number; b: number; h: number };
+  /** De codes en de maten op een tegel, met hun kader (mm op de pagina). */
+  const teksten = (svg: string, soort: "deelcode" | "maat"): Vak[] =>
+    [...svg.matchAll(new RegExp(`<text x="([-\\d.]+)" y="([-\\d.]+)"([^>]*)data-${soort}="([^"]+)"`, "g"))].map((m) => {
+      const k = letterKader(Number(m[1]), Number(m[2]), m[4]!, Number(/font-size="([\d.]+)"/.exec(m[3]!)![1]), soort === "deelcode", m[3]!.includes("rotate"));
+      return { tekst: m[4]!, ...k };
+    });
+
+  it("proefstuk en doos 4: elk deel heeft zijn code, in het deel; geen code en geen maat over een kruisje of over elkaar", () => {
+    for (const g of [grijsbord(proefstukTrap()), grijsbord(doos4())])
+      g.vellen.forEach((a, i) => {
+        const ind = verdeelInTegels(a.vel);
+        const gezien = new Set<string>();
+        for (const p of g.paginas.print.filter((x) => x.titel.endsWith(` – ${g.paginas.inhoud[i]!.titel}`))) {
+          const svg = p.maak("");
+          const tegel = ind.tegels.find((t) => p.titel.startsWith(`${t.code} – `));
+          if (!tegel) continue; // de overzichtspagina
+          expect(svg).toContain("Schrijf op elk deel zijn code.");
+          const codes = teksten(svg, "deelcode");
+          const alles = [...codes, ...teksten(svg, "maat"), ...kruisMiddens(svg).map((k) => ({ tekst: "+", x: k.x + 10 - tegel.x - 2.5, y: k.y + 10 - tegel.y - 2.5, b: 5, h: 5 }))];
+          alles.forEach((k, n) => alles.slice(n + 1).forEach((q) => expect(k.tekst !== "+" || q.tekst !== "+" ? overlappen(k, q) : false, `${p.titel}: ${k.tekst} en ${q.tekst}`).toBe(false)));
+          for (const c of codes) {
+            gezien.add(c.tekst);
+            const d = a.delen.find((x) => x.label === c.tekst)!;
+            const [x, y] = [c.x - 10 + tegel.x, c.y - 10 + tegel.y];
+            expect(x > d.x && y > d.y && x + c.b < d.x + d.breedte && y + c.h < d.y + d.hoogte, c.tekst).toBe(true);
+          }
+        }
+        expect([...gezien].sort()).toEqual(a.delen.map((d) => d.label).sort());
+      });
+  });
+
+  it("BO12: zonder boorgaten staan er geen codes op de print", () => {
+    for (const p of grijsbord(voorbeeldRomp("zwenk")).paginas.print) expect(p.maak("")).not.toMatch(/data-deelcode|data-codezin/);
   });
 });

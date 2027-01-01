@@ -4732,6 +4732,7 @@
   "box.romp.bak": "Bak op de rand",
   "opbouw.voorbeeld.doos6": "Doos met middenbak en handvat (doos 6)",
   "boren.velZin": "Boor op elk kruisje een gat van {d} mm.",
+  "boren.codeZin": "Schrijf op elk deel zijn code.",
   "lid.rompOpRand": "de bak",
   "beeld.gatMerkDoosLinks": "Merk links op {wand}: {a} en {b} van de hoek, {h} onder de rand (mm).",
   "beeld.gatMerkDoosRechts": "Merk rechts op {wand}: {a} en {b} van de hoek, {h} onder de rand (mm).",
