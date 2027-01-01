@@ -2,6 +2,7 @@
 // van de opbouw voor de gebruiker en de letters achter de codes van haar kartondelen. De standaard (GG1): "Zwenkbak
 // links", "Zwenkbak rechts", Z en ZR, zoals 27.31. Dit bestand hoort bij de lichte laag: geen import van de regels.
 // Zuivere functies, geen DOM.
+import type { Bouwplan } from "../../kern/bouwplan";
 import type { RompNaam } from "../../kern/modulair/romp-bediening";
 import type { Ontwerp } from "../../kern/ontwerp";
 import type { TemplateResultaat } from "../../kern/templates/type";
@@ -137,6 +138,12 @@ export function soortNaamVan(o: Pick<Ontwerp, "modulair">, romp: string): RompNa
   if (trapNummer(ob, romp) !== undefined) return { sleutel: "box.romp.trapBakje" };
   const diepte = zwenkDiepte(ob, romp);
   return diepte > 1 ? { sleutel: "box.romp.zwenkLaag", nummer: diepte } : { sleutel: "box.romp.zwenkBak" };
+}
+
+/** AK7, HB9: armen van een andere maat heten naar hun code: "Arm (ZAB)". `arm.2` is het onderdeel van de tweede maat (`armDeelVan`). */
+export function metArmSoorten(plan: Bouwplan): Bouwplan {
+  const soort = (id: string) => /^arm\.(\d+)$/.exec(id)?.[1];
+  return { ...plan, delen: plan.delen.map((d) => (soort(d.id) !== undefined ? { ...d, naam: `onderdeel.zwenkArm${String.fromCharCode(64 + Number(soort(d.id)))}` } : d)) };
 }
 
 /**

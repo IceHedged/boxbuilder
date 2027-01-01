@@ -12,7 +12,7 @@ type Bak = Plan["bakken"][number];
 type Resultaat = { modulair?: TemplateResultaat["modulair"]; blokken?: readonly Blok3D[]; karton?: readonly Plaat[]; hulpmiddelen?: readonly Hulpmiddel[] };
 
 const DOOS = BASIS.zwenk.segment;
-/** Het onderdeel van de armen in het bouwplan; armen van een andere maat (ZA2, AK7): "arm.2". */
+/** Het onderdeel van de armen in het bouwplan; armen van een andere maat (ZAB, AK7): "arm.2". */
 export const ARM_DEEL = "arm";
 /** 27.35, AT4, AT6: de codes van de strip en van de stopnok van een trap, en hun onderdelen: een strip is een soort arm, de nok niet. */
 export const STRIP_CODE = "ZT";
@@ -28,12 +28,15 @@ export const isArmDeel = (id: string | undefined): boolean => id === ARM_DEEL ||
  */
 const MET_NUMMER: Readonly<Record<string, string>> = { "box.romp.trapBakjeNr": "onderdeel.trapBakje", "box.romp.zwenkLaag": "onderdeel.zwenkLaag", "box.romp.zwenkLinksLaag": "onderdeel.zwenkLinksLaag", "box.romp.zwenkRechtsLaag": "onderdeel.zwenkRechtsLaag", "box.romp.vasteBak": "onderdeel.vasteBak" };
 export const naamMetNummer = (naam: { sleutel: string; waarden?: Record<string, string> }): string => (MET_NUMMER[naam.sleutel] !== undefined && naam.waarden?.n !== undefined ? `${MET_NUMMER[naam.sleutel]}${naam.waarden.n}` : naam.sleutel);
-/** AK7: het onderdeel van de armen met deze code (ZA → "arm", ZA2 → "arm.2"; een strip ZT → "arm.strip", een nok ZN → "nok"). */
+/** AK7: de letter van de armen van een andere maat (`armCode` van armstel.ts). */
+export const ARM_SOORT = /^ZA([B-Z])$/;
+/** AK7: het onderdeel van de armen met deze code (ZA → "arm", ZAB → "arm.2"; een strip ZT → "arm.strip", een nok ZN → "nok"). */
 export const armDeelVan = (code: string): string => {
   const n = /(\d+)$/.exec(code)?.[1] ?? "";
   if (code.startsWith(STRIP_CODE)) return `${STRIP_DEEL}${n}`;
   if (code.startsWith(NOK_CODE)) return `${NOK_DEEL}${n}`;
-  return n === "" ? ARM_DEEL : `${ARM_DEEL}.${n}`;
+  const soort = ARM_SOORT.exec(code)?.[1];
+  return soort === undefined ? ARM_DEEL : `${ARM_DEEL}.${soort.charCodeAt(0) - 64}`;
 };
 
 /** De maten 3 en 4 in een zin: "3 / 4" (zoals de zin op het grijsbordvel, BO9). */

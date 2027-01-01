@@ -296,7 +296,7 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
   const rompBakken = [...rompBakkenVan(doosR, schuif([0, 0, 0]), "", ""), ...geplaatst.flatMap((g) => g.bakken), ...losseRompBakken(plan, geplaatst.flatMap((g) => g.blokken))];
 
   // ---- ZN2: de armen in de stuklijst: 3 platen per arm; ZN3: de splitpennen onder Hulpmiddelen
-  // 27.35, AK7 (0.9.12): armstellen met een andere lengte, breedte, splitpen (BO8: een ander gat) of een ander aantal lagen: een eigen regel (ZA, ZA2, …)
+  // 27.35, AK7 (0.9.12): armstellen met een andere lengte, breedte, splitpen (BO8: een ander gat) of een ander aantal lagen: een eigen regel (ZA, ZAB, …)
   const armKarton: Plaat[] = armGroepen.map((g, i) => metCode(armCode(i), karton(g.lengte, g.breedte, "overig", g.armen.length * g.lagen)));
   const armCodeVan = new Map(armGroepen.flatMap((g, i) => (i === 0 ? [] : g.armen.flatMap((a) => a.blokken.map((id) => [id, armCode(i)] as const)))));
   const armBlokkenUit = armCodeVan.size ? armBlokken.map((b) => (armCodeVan.has(b.id) ? { ...b, code: armCodeVan.get(b.id)! } : b)) : armBlokken;

@@ -82,7 +82,7 @@ describe("HB1, HB3, HB9: per laag de armen op de ouder en de bakken eraan", () =
     expect(z).toContain("Controleer of de zwenkbakken dicht precies op de rand eronder liggen.");
     expect(z.join(" ")).not.toMatch(/de doos/);
     expect(zin(D4.h("samen.armenOpDoos.zwenkbak").uitleg)).toContain("Zet 8 armen op de wanden van de bak eronder, 4 per bak");
-    expect(beelden(D5, "samen.armenOpDoos.r2")[1]).toBe("Prik de twee gaten van elke arm (ZA2) open door het papier.");
+    expect(beelden(D5, "samen.armenOpDoos.r2")[1]).toBe("Prik de twee gaten van elke arm (ZAB) open door het papier.");
   });
   it("ZO7: een kortere laag: de rust op de rand van haar eigen armstel", () => {
     expect(beelden(D5, "samen.bakkenOpArmen.zwenkbak").at(-1)).toContain("nog 5,4 mm op de rand");
