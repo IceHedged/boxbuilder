@@ -42,7 +42,7 @@ describe("SA1, SA2: de maten", () => {
     expect(R.meldingen).toEqual([]);
   });
   it("H18.3: de lange wand dekt de kopse kanten, het dak ligt op de halve kopwanden", () => {
-    expect([plaat("SZZK"), plaat("SDZK"), plaat("SVZK")]).toEqual([[264, 95, 1], [264, 89.5, 1], [89.5, 93, 2]]);
+    expect([plaat("SZZK"), plaat("SDZK"), plaat("SVZK")]).toEqual([[264, 95, 2], [264, 89.5, 2], [89.5, 93, 4]]);
     const b = new Map(R.blokken.map((x) => [x.id, x]));
     expect([b.get("r4~SZ")!.min, b.get("r4~SZ")!.max]).toEqual([[-132, 62.2, 90], [132, 157.2, 92]]);
     expect([b.get("r4~SD")!.min, b.get("r4~SD")!.max]).toEqual([[-132, 155.2, 0.5], [132, 157.2, 90]]);
@@ -127,7 +127,7 @@ describe("KL4, SA3: het scharnier", () => {
     expect(codes(hoek(80))).toEqual([["kapHoek", "r4"]]);
   });
   it("H10, BB8: per schaal één strook linnen, buiten, 10 op elke plaat en 4 korter dan de wand", () => {
-    const s = R.linnenScharnieren!;
+    const s = R.linnenScharnieren!.filter((x) => x.vlak === "scharnier");
     expect(s.map((x) => [x.platen, x.zijde, x.breedte, x.lengte, x.apart])).toEqual([[["r4~SZ", "B2"], "buiten", 20, 260, true], [["r5~SZ", "B1"], "buiten", 20, 260, true]]);
     for (const x of s) expect(x.stroken.map((b) => Math.round((b.max[1] - b.min[1]) * 10) / 10)).toEqual([10, 10]);
   });
@@ -173,24 +173,40 @@ describe("SA4, SA5, FA6: de sluiting en het handvat", () => {
     const dicht = standInFasen(R, 0);
     const op = omhulling(standVan(R, { ...dicht, scharnieren: { ...dicht.scharnieren, "r5.handvat": 1 } }).filter((b) => b.code === "ZH"));
     expect(op.min[1]).toBeCloseTo(157.6, 6);
+    expect(plat.max[2]).toBeCloseTo(-10.5, 6);
     expect(op.max[1]).toBeCloseTo(202.6, 6);
   });
-  it("BO7: in elk been een gat op 7,5 en in het dak achter een gat 10 van de naad; het dak voor heeft geen gaten", () => {
+  it("FA26: twee stroken linnen van 15 × 24,5 om het eind van de benen: 10 op het dak, langs het eind omhoog, 10 op het been", () => {
+    // 10 + 2 lagen van 2 + 0,4 papier + 10 = 24,4, naar boven op 0,5
+    expect(PLAN.kap!.handvat!.strook).toEqual({ breedte: 15, lengte: 24.5, aantal: 2 });
+    expect(R.bekleding.find((v) => v.id === "scharnier.handvat")!.extra!.stroken).toEqual([{ code: "scharnier.handvat", breedte: 15, lengte: 24.5, aantal: 2 }]);
+    expect(vulBekleding(O).bekleding!.find((b) => b.vlakken === "scharnier.handvat")!.papier).toBe("linnen");
+    const s = R.linnenScharnieren!.filter((x) => x.vlak === "scharnier.handvat");
+    expect(s.map((x) => [x.id, x.platen, x.draai, x.breedte, x.lengte])).toEqual([1, 2].map((i) => [`r5.handvat.linnen.${i}`, ["r5~beugel.2", "r5~SD"], "r5.handvat", 24.5, 15]));
+    const maat = (b: { min: number[]; max: number[] }, i: number) => Math.round((b.max[i]! - b.min[i]!) * 10) / 10;
+    for (const x of s) {
+      const [been, dak] = x.stroken;
+      expect([maat(been, 0), maat(dak, 0), maat(dak, 2)]).toEqual([15, 15, 10]);
+      expect([been.volgt, dak.volgt]).toEqual(["r5~beugel.2", "r5~SD"]);
+      // de strook op het dak komt tot de naad, niet erover
+      expect(dak.max[2]).toBeCloseTo(-0.5, 9);
+    }
+  });
+  it("FA26, BO7: geen splitpennen en geen gaten in het dak of de beugel; de twee schalen zijn één soort", () => {
     const g = boorgaten(R)!;
-    expect(g.ZH).toEqual([{ x: 7.5, y: 7.5, d: 3 }, { x: 112.5, y: 7.5, d: 3 }]);
-    expect(g.SDZKR).toEqual([{ x: 79.5, y: 10, d: 3 }, { x: 184.5, y: 10, d: 3 }]);
-    expect(g.SDZK).toBeUndefined();
-    expect(boorgatTelling(R).perCode).toMatchObject({ ZH: 4, SDZKR: 2, B: 4 });
-    expect([PLAN.splitpen.aantal, R.hulpmiddelen!.find((h) => h.code === "splitpenBeen")!.aantal]).toEqual([18, 18]);
-    expect(splitpenBlokken(R)).toHaveLength(18);
+    expect([g.ZH, g.SDZK]).toEqual([undefined, undefined]);
+    expect(boorgatTelling(R).perCode).toMatchObject({ B: 4 });
+    expect([PLAN.splitpen.aantal, R.hulpmiddelen!.find((h) => h.code === "splitpenBeen")!.aantal]).toEqual([16, 16]);
+    expect(splitpenBlokken(R)).toHaveLength(16);
+    expect(R.karton.filter((k) => /ZK/.test(k.code)).map((k) => [k.code, k.aantal])).toEqual([["SZZK", 2], ["SDZK", 2], ["SVZK", 4]]);
   });
   it("een dak dat te klein is: `kapHandvat` met de kleinste maten; zonder handvat kan het wel, en zijn de schalen gelijk", () => {
     const klein = (kap: Opbouw["kap"]) => met({ knopen: KAP, ...(kap ? { kap } : {}) }, { Li: 100, Wi: 80, Hi: 50, hb: 40 });
-    expect(kapFouten(klein({ handvat: true }))).toEqual([{ code: "kapHandvat", romp: "r9", waarden: { lengte: 116, breedte: 96 } }]);
+    expect(kapFouten(klein({ handvat: true }))).toEqual([{ code: "kapHandvat", romp: "r9", waarden: { lengte: 116, breedte: 111 } }]);
     const r = berekenTemplate(klein(undefined));
     expect(r.meldingen).toEqual([]);
     expect(r.karton.filter((k) => /ZK/.test(k.code)).map((k) => [k.code, k.aantal])).toEqual([["SZZK", 2], ["SDZK", 2], ["SVZK", 4]]);
-    const past = met({ knopen: KAP, kap: { handvat: true } }, { Li: 116, Wi: 96, Hi: 50, hb: 40 });
+    const past = met({ knopen: KAP, kap: { handvat: true } }, { Li: 116, Wi: 111, Hi: 50, hb: 40 });
     expect([kapFouten(past), kb5Van(berekenTemplate(past))]).toEqual([[], []]);
   });
 });
@@ -241,6 +257,7 @@ describe("HB3, HB6: het bouwplan; GG3: het bestand", () => {
     const b = regelsVan(R).bouwplan!(R, R.bekleding as never)!;
     expect(b.delen.filter((d) => d.soort === "schaal").map((d) => [d.id, d.naam])).toEqual([["r4", "box.romp.kapVoor"], ["r5", "box.romp.kapAchter"]]);
     expect(b.samen.map((s) => s.id).slice(-2)).toEqual(["kapScharnier", "handvatOpKap"]);
+    expect(b.samen.find((s) => s.id === "handvatOpKap")).toEqual({ id: "handvatOpKap", delen: ["r5", "beugel"], verbinding: "linnen", vlak: "scharnier.handvat", na: ["kapScharnier"] });
     expect(b.samen.find((s) => s.id === "kapScharnier")).toMatchObject({ verbinding: "linnen", vlak: "scharnier", na: ["bakjesOpStrips.r3"], fase: { bak: 7, r4: 1, r5: 1 }, voor: { r4: 3, r5: 3 } });
     // elk blok in precies één onderdeel
     for (const x of R.blokken) expect(b.delen.filter((d) => d.bij(x)).length, x.id).toBe(1);

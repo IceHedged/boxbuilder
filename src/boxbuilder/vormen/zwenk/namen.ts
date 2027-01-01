@@ -22,7 +22,7 @@ import { DOOS } from "./zones";
 export const ROMP_LETTER = { zwenk: ["Z", "ZB", "ZC", "ZD"], vast: "ZM", los: "ZL", onder: "ZO", ladekast: "ZP", trap: ["ZTA", "ZTB", "ZTC", "ZTD"], over: ["ZE", "ZF", "ZG", "ZH"] } as const;
 
 /** FA3: de letters van een schaal; de schaal met het handvat heeft gaten in haar dak en daarom eigen codes (BO7). */
-export const KAP_LETTER = { gewoon: "ZK", handvat: "ZKR" } as const;
+export const KAP_LETTER = "ZK";
 
 /** AK3: het aantal zwenkkoppelingen van een romp tot de eerste romp (een zwenkbak op de doos: 1). */
 export function zwenkDiepte(ob: Opbouw, romp: string): number {
@@ -92,7 +92,6 @@ export const LETTER_NAMEN: readonly (readonly [RegExp, string])[] = [
   [/^(.+)ZLR$/, "box.romp.losseBak"],
   [/^(.+)Z[BCD]R$/, "box.romp.zwenkBoven"],
   [/^(.+)ZT[A-D]R?$/, "box.romp.trapBakje"],
-  [/^(.+)ZKR$/, "box.romp.kap"],
   [/^(.+)ZK$/, "box.romp.kap"],
   [/^(.+)ZR$/, "box.romp.zwenkRechts"],
   [/^(.+)ZM$/, "box.romp.middenbak"],

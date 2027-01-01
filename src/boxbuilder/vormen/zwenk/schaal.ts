@@ -8,22 +8,26 @@ import { binnen, buiten, polyVlak, vlak, type Bekledingsvlak } from "../../kern/
 import { plaat, type Plaat, type Punt2 } from "../../kern/bouwstenen/karton";
 import { bouwSluiting, PEN } from "../../kern/bouwstenen/sluiting";
 import { NAAD } from "../../kern/deellijn";
-import { ROMP_TEKEN, ZWENK } from "../../kern/modulair/boom";
+import { ROMP_TEKEN } from "../../kern/modulair/boom";
 import { P, standaardInstellingen, type Ontwerp } from "../../kern/ontwerp";
 import { blokTussen, prismaBlok, type Blok3D, type Scharnier, type Vec3 } from "../../kern/ruimte";
+import { STROOK_PER_KANT, type LinnenScharnier } from "../../kern/scharnieren";
 import type { Linnendeel, SluitingResultaat } from "../../kern/templates/type";
 import type { Controlefout } from "./controles";
-import type { ArmstelMaten } from "./armstel";
 import { openHoek, SCHARNIER_HOEK, scharnierVlak, schaalScharnier, wandOnder } from "./koppeling/scharnier";
 import { KAP_LETTER } from "./namen";
-import { kinderenVan, opbouwVan, schalenOp, werkwijze, type KapVelden } from "./opbouw";
+import { kinderenVan, opbouwVan, schalenOp, type KapVelden } from "./opbouw";
 import { DOOS, rompMaten, voetHoogte } from "./zones";
 
-/** SA2: de binnenhoogte = wat op de rand staat + 2; voorlopig ten minste 30: lager is er geen plaats voor het linnen en de splitpennen. */
+/** SA2: de binnenhoogte = wat op de rand staat + 2; voorlopig ten minste 30: lager is er geen plaats voor het linnen. */
 export const KAP = { vrij: 2, min: 30 } as const;
-/** SA5 (voorlopig): de beugel: een U van 120 × 45, het been 15 breed, 2 lagen; de splitpennen 10 van de naad. */
+/** SA5, FA26 (voorlopig): de beugel: een U van 120 × 45, het been 15 breed, 2 lagen; het eind van de benen (het scharnier van linnen) 10 van de naad. */
 export const BEUGEL = { lengte: 120, diepte: 45, been: 15, lagen: 2, naad: 10 } as const;
 export const BEUGEL_CODE = "ZH";
+/** FA26: het vlak van de twee stroken linnen van het handvat. */
+export const HANDVAT_LINNEN = "scharnier.handvat";
+/** SZ2: zo dik is een strook linnen in 3D. */
+const STROOK_DIK = 0.4;
 export const GROEP_SCHAAL = "schaal";
 export const GROEP_BEUGEL = "beugel";
 /** M5 (H18.3): een lint van 10 breed om de dichte doos, met 2 × 150 voor de strik. */
@@ -67,8 +71,8 @@ export function kapFouten(o: Ontwerp): Controlefout<Kapcode>[] {
   if (ob.kap?.handvat) {
     const { Lk, diep } = grond(o);
     const t = dikte(o);
-    // SA5: de beugel ligt plat op het halve dak: 10 van de naad, met haar eind een halve beenbreedte verder naar de naad
-    const nodig = BEUGEL.naad - BEUGEL.been / 2 + BEUGEL.diepte;
+    // SA5, FA26: de beugel ligt plat op het halve dak: het eind van haar benen 10 van de naad
+    const nodig = BEUGEL.naad + BEUGEL.diepte;
     if (Lk < BEUGEL.lengte - 1e-9 || diep < nodig - 1e-9) uit.push({ code: "kapHandvat", romp: schalen.find((n) => randVan(o, n) === "achter")!, waarden: { lengte: Math.max(0, BEUGEL.lengte - 2 * t), breedte: rondKarton(2 * (nodig + NAAD / 2), "om") } });
   }
   // SA3: een eigen open hoek: 90 tot en met 165; een hoek die door de tafel gaat, stopt op de tafel (`bouwKap`)
@@ -99,12 +103,12 @@ export interface SchaalPlan {
   blokken: { wand: string; dak: string; kop: [string, string] };
 }
 
-/** SA5: het handvat in het plan. `punten`: de splitpennen, bovenop de beugel (dicht). */
+/** SA5, FA26: het handvat in het plan. `strook`: het linnen om het eind van elk been: `breedte` langs het scharnier, `lengte` eroverheen; `punten`: per been het midden van het scharnier (dicht). */
 export interface HandvatPlan {
   scharnier: string;
   blokken: string[];
   punten: Vec3[];
-  splitpen: ArmstelMaten["splitpen"];
+  strook: { breedte: number; lengte: number; aantal: number };
 }
 
 /** SA1–SA5: de kap in het plan (`ZwenkPlan.kap`). De hoogten in de assen van het geheel. */
@@ -130,6 +134,8 @@ export interface KapUit {
   scharnieren: Scharnier[];
   /** SA5: het handvat klapt omhoog: na de kap, met wat in de rompen zit (`inhoudFase`). */
   handvat: Scharnier[];
+  /** FA26: de stroken linnen van het handvat. */
+  linnen: LinnenScharnier[];
   vlakken: Bekledingsvlak[];
   sluiting?: SluitingResultaat;
   band: Linnendeel[];
@@ -151,7 +157,6 @@ export function bouwKap(o: Ontwerp, doosBlokken: readonly Blok3D[], erop: readon
   const ob = opbouwVan(o);
   const t = dikte(o);
   const velden = ob.kap ?? {};
-  const w = werkwijze(o);
   const rompen = rompMaten(o).rompen;
   const rand = rompen.find((x) => x.naam === DOOS)!.bak.bekleed.hoogte;
   const { Lk, Wk, diep } = grond(o);
@@ -168,14 +173,14 @@ export function bouwKap(o: Ontwerp, doosBlokken: readonly Blok3D[], erop: readon
   const blokken: Blok3D[] = [];
   const scharnieren: Scharnier[] = [];
   // (het handvat op het dak achter blijft ook boven de tafel: plat en omhoog)
-  const eind = Wk / 2 - NAAD / 2 - BEUGEL.naad + BEUGEL.been / 2;
-  const greep: [number, number][] = [[eind, hoogte + 2 * P + BEUGEL.diepte], [eind - BEUGEL.diepte, hoogte + 3 * P + BEUGEL.lagen * t]];
+  const eind = Wk / 2 - NAAD / 2 - BEUGEL.naad;
+  const greep: [number, number][] = [[eind, hoogte + 2 * P + BEUGEL.diepte], [eind + BEUGEL.lagen * t, hoogte + 2 * P + BEUGEL.diepte], [eind - BEUGEL.diepte, hoogte + 3 * P + BEUGEL.lagen * t]];
   const schaal = (kant: 1 | -1): SchaalPlan => {
     const max = openHoek(hoogte, vrij, kant < 0 && handvat ? greep : []);
     const romp = kant > 0 ? namen.voor : namen.achter;
     const voor = `${romp}${ROMP_TEKEN}`;
-    // FA3, BO7: gelijke schalen hebben dezelfde codes; met een handvat heeft alleen het dak achter gaten: eigen codes
-    const letter = kant < 0 && handvat ? KAP_LETTER.handvat : KAP_LETTER.gewoon;
+    // FA3, FA26: de twee schalen zijn één soort, ook met een handvat (linnen: geen gaten in het dak)
+    const letter = KAP_LETTER;
     const code = (c: string) => `${c}${letter}`;
     karton.push(plaat(code("SZ"), Lk, hoogte, "overig"), plaat(code("SD"), Lk, diep, "overig"), plaat(code("SV"), diep, binnenHoogte, "overig", 2));
     const [z0, z1, zn] = [kant * (Wk / 2), kant * (Wk / 2 - t), kant * (NAAD / 2)];
@@ -200,7 +205,7 @@ export function bouwKap(o: Ontwerp, doosBlokken: readonly Blok3D[], erop: readon
   const sluiting = soort === "penLus" ? bouwSluiting({ penAan: achteraan.blokken.dak, lusOp: vooraan.blokken.dak, rand: Lk, afstand: 12, ontwerp: { penLengte: PEN.lengte, ...o.sluiting, aantal } }) : undefined;
   // M5 (H18.3): een lint ligt om de dichte doos met de kap: 2 × de hoogte + de breedte + 2 × 150
   const band: Linnendeel[] = soort === "lint" ? [{ code: "lint", lengte: Math.ceil(2 * (yTop - Math.min(0, ...rompen.map((x) => x.y))) + Wk + 2 * LINT_KAP.strik - 1e-9), breedte: LINT_KAP.breedte, aantal }] : [];
-  const beugel = handvat ? bouwBeugel(achteraan, yTop, t, w, inhoudFase) : undefined;
+  const beugel = handvat ? bouwBeugel(achteraan, yTop, t, inhoudFase) : undefined;
   if (beugel) {
     karton.push({ ...plaat(BEUGEL_CODE, BEUGEL.lengte, BEUGEL.diepte, "overig", BEUGEL.lagen), vorm: beugelVorm() });
     blokken.push(...beugel.blokken);
@@ -224,11 +229,11 @@ export function bouwKap(o: Ontwerp, doosBlokken: readonly Blok3D[], erop: readon
         }),
       ];
     }),
-    ...(beugel ? [beugel.vlak] : []),
+    ...(beugel ? beugel.vlakken : []),
   ];
   return {
     plan: { schalen, binnen: binnenHoogte, lengte: Lk, breedte: Wk, hoogte, rand, naad: NAAD, sluiting: soort, aantal, ...(beugel ? { handvat: beugel.plan } : {}) },
-    karton, blokken, scharnieren, handvat: beugel ? [beugel.scharnier] : [], vlakken, ...(sluiting ? { sluiting } : {}), band,
+    karton, blokken, scharnieren, handvat: beugel ? [beugel.scharnier] : [], linnen: beugel?.linnen ?? [], vlakken, ...(sluiting ? { sluiting } : {}), band,
   };
 }
 
@@ -244,28 +249,58 @@ export function kapTeLaag(o: Ontwerp, erop: readonly Blok3D[]): Controlefout<"op
 }
 
 /**
- * SA5 (voorlopig): de beugel op het dak achter: plat, met haar benen naar de naad en de splitpennen 10 van de rand van het dak. Zij klapt 90° omhoog
- * om het eind van haar benen, na de kap en met de inhoud (VG1): zo toetst de baan haar los van de twee daken die opengaan.
+ * SA5, FA26 (voorlopig): de beugel op het dak achter: plat, met haar benen naar de naad, het eind 10 van de rand van het dak. Om elk been ligt
+ * een strook linnen van 15 breed: 10 op het dak (tot de naad), langs het eind van het been omhoog en 10 over de bovenkant van het
+ * been. Zij klapt 90° omhoog om de onderste ribbe van dat eind en staat dan op haar benen, na de kap en met de inhoud (VG1): zo toetst de
+ * baan haar los van de twee daken die opengaan.
  */
-function bouwBeugel(s: SchaalPlan, yTop: number, t: number, w: ReturnType<typeof werkwijze>, fase: number): { plan: HandvatPlan; blokken: Blok3D[]; scharnier: Scharnier; vlak: Bekledingsvlak } {
-  const y0 = yTop + 2 * P;
-  const eind = NAAD / 2 + BEUGEL.naad - BEUGEL.been / 2;
+function bouwBeugel(s: SchaalPlan, yTop: number, t: number, fase: number): { plan: HandvatPlan; blokken: Blok3D[]; scharnier: Scharnier; linnen: LinnenScharnier[]; vlakken: Bekledingsvlak[] } {
+  const y0 = r6(yTop + 2 * P);
+  const eind = NAAD / 2 + BEUGEL.naad;
   const punten = beugelVorm().map(([x, y]): [number, number] => [r6(x - BEUGEL.lengte / 2), r6(-(eind + y))]);
   const blokken = Array.from({ length: BEUGEL.lagen }, (_, i) => prismaBlok(`${s.voor}beugel.${i + 1}`, BEUGEL_CODE, GROEP_BEUGEL, 1, punten, r6(y0 + i * t), r6(y0 + (i + 1) * t)));
   const dik = BEUGEL.lagen * t;
   const ids = blokken.map((b) => b.id);
-  const ts = t + 2 * P;
-  const nodig = Math.ceil(dik + 2 * P + ts + w.spreiden - 1e-9);
+  const boven = blokken.at(-1)!;
   const scharnier = `${s.romp}.handvat`;
+  // FA26, H10: 10 op het dak, de beklede dikte van de beugel en 10 op het been; naar boven op 0,5
+  const strook = { breedte: BEUGEL.been, lengte: rondKarton(r6(dik + 2 * P + 2 * STROOK_PER_KANT), "om"), aantal: 2 };
+  const midden = [-1, 1].map((k): Vec3 => [k * (BEUGEL.lengte / 2 - BEUGEL.been / 2), y0, -eind]);
+  const linnen = midden.map((punt, i): LinnenScharnier => {
+    const id = `${scharnier}.linnen.${i + 1}`;
+    const [x0, x1] = [punt[0] - BEUGEL.been / 2, punt[0] + BEUGEL.been / 2];
+    const deel = (volgt: string, blok: Blok3D): Blok3D => ({ ...blok, id: `${id}:${volgt}`, code: "scharnier", groep: "scharnier-buiten", materiaal: "papier", volgt });
+    const top = r6(y0 + dik);
+    // (over het been: langs het eind omhoog en 10 over de bovenkant, één stuk; [y, z] in het vlak dwars op de as)
+    const [z0, z1, zb] = [r6(-eind), r6(-eind + STROOK_DIK), r6(-eind - STROOK_PER_KANT)];
+    const over = prismaBlok("", "", "", 0, [[y0, z0], [y0, z1], [r6(top + STROOK_DIK), z1], [r6(top + STROOK_DIK), zb], [top, zb], [top, z0]], x0, x1);
+    return {
+      id,
+      platen: [boven.id, s.blokken.dak],
+      zijde: "buiten",
+      breedte: strook.lengte,
+      lengte: strook.breedte,
+      apart: true,
+      vlak: HANDVAT_LINNEN,
+      stap: "plaatBekleden",
+      as: { punt, richting: [1, 0, 0] },
+      draai: scharnier,
+      stroken: [deel(boven.id, over), deel(s.blokken.dak, blokTussen("", "", "", [x0, yTop, z0], [x1, r6(yTop + STROOK_DIK), r6(-NAAD / 2)]))],
+    };
+  });
   // B6, V602: één vel om de lagen heen: de omslag is de dikte en dan tot 0,5 voor het midden van het been
   const omslag = r6(dik + BEUGEL.been / 2 - 0.5);
   return {
-    plan: { scharnier, blokken: ids, punten: [-1, 1].map((k): Vec3 => [k * (BEUGEL.lengte - BEUGEL.been) / 2, r6(y0 + dik), -(NAAD / 2 + BEUGEL.naad)]), splitpen: { doorsnee: w.splitpen, gat: w.splitpen + w.gatSpel, lengte: w.been ?? nodig, aantal: 2, ...(w.been !== undefined ? { nodig } : {}) } },
+    plan: { scharnier, blokken: ids, punten: midden, strook },
     blokken,
     scharnier: { id: scharnier, blokken: ids, punt: [0, y0, -eind], as: [1, 0, 0], hoek: Math.PI / 2, ouder: s.scharnier, volgorde: 1, fase },
-    vlak: polyVlak("kap.beugel", "buiten", [{ naam: "beugel", punten: beugelVorm(), omslag: beugelVorm().map(() => omslag), aantal: 1, doel: [ids] }], buiten(...ids), "plaatBekleden"),
+    linnen,
+    vlakken: [
+      polyVlak("kap.beugel", "buiten", [{ naam: "beugel", punten: beugelVorm(), omslag: beugelVorm().map(() => omslag), aantal: 1, doel: [ids] }], buiten(...ids), "plaatBekleden"),
+      vlak(HANDVAT_LINNEN, "kast", "binnenlinnen", { Lo: 0, Wo: 0, Ho: 0 }, [], "plaatBekleden", { zichtbaar: "open", extra: { stroken: [{ code: HANDVAT_LINNEN, breedte: strook.breedte, lengte: strook.lengte, aantal: strook.aantal }] } }),
+    ],
   };
 }
 
-/** SA5: de splitpennen van het handvat hebben een kop: zo hoog is het geheel dicht (`splitpenBlokken`). */
-export const kapTop = (k: KapPlan, t: number): number => r6(k.rand + k.hoogte + (k.handvat ? 2 * P + BEUGEL.lagen * t + ZWENK.kop : 0));
+/** SA5: zo hoog is het geheel dicht: de kap, met de beklede beugel plat op het dak. */
+export const kapTop = (k: KapPlan, t: number): number => r6(k.rand + k.hoogte + (k.handvat ? 3 * P + BEUGEL.lagen * t : 0));

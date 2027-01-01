@@ -104,10 +104,13 @@ export function gatFouten(r: TemplateResultaat): string[] {
     // de splitpen gaat van de buitenkant van de arm door de wand van de romp: elk kartonblok daartussen wordt geraakt
     const buiten = Math.max(...arm.flatMap((b) => [Math.abs(b.min[2]), Math.abs(b.max[2])]));
     const wand = karton.filter((b) => b.groep === "bak" && (d.romp === "" ? !b.id.includes("~") : b.id.startsWith(d.romp)) && Math.sign(b.min[2] + b.max[2]) === kant && b.max[0] - b.min[0] > b.max[2] - b.min[2]);
-    const binnen = Math.max(...wand.map((b) => Math.min(Math.abs(b.min[2]), Math.abs(b.max[2]))));
+    const wandBinnen = Math.max(...wand.map((b) => Math.min(Math.abs(b.min[2]), Math.abs(b.max[2]))));
+    // (ZO8: onder een kap ligt de arm binnen de wand: dan van de binnenkant van de arm tot de buitenkant van de wand)
+    const binnen = Math.min(wandBinnen, ...arm.flatMap((b) => [Math.abs(b.min[2]), Math.abs(b.max[2])]));
+    const buitenste = Math.max(buiten, ...wand.flatMap((b) => [Math.abs(b.min[2]), Math.abs(b.max[2])]));
     const geraakt = karton.filter((b) => {
       const z = [b.min[2] * kant, b.max[2] * kant].sort((p, q) => p - q) as [number, number];
-      if (z[1] <= binnen + PLAT_MIN || z[0] >= buiten - PLAT_MIN) return false;
+      if (z[1] <= binnen + PLAT_MIN || z[0] >= buitenste - PLAT_MIN) return false;
       const [v, q] = [vormVan(b), inVorm(b, d.punt)];
       return [0, 1].every((k) => q[k]! > v.min[k]! + PLAT_MIN && q[k]! < v.max[k]! - PLAT_MIN);
     });

@@ -308,8 +308,6 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
     plan.kap = kap.plan;
     plan.dicht = { ...plan.dicht, hoogte: r6(kapTop(kap.plan, t) + (onder?.info.hoogte ?? 0)) };
     fouten.push(...kapTeLaag(o, erop).map((f) => ({ ...f, pad: "" })));
-    if (kap.plan.handvat) pennen.push({ pen: kap.plan.handvat.splitpen, aantal: 2 });
-    plan.splitpen = { ...plan.splitpen, aantal: plan.splitpen.aantal + (kap.plan.handvat ? 2 : 0) };
   }
   const zwenkend = new Set(plan.bakken.map((x) => x.romp));
   const gelijk = soorten.filter((s) => s.rompen.some((n) => zwenkend.has(n))).length === 1;
@@ -392,7 +390,7 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
   const band = voegBand([doosR.band ?? [], ...geplaatst.map((g) => g.r.band ?? []), kap?.band ?? []]);
   const vangers = [...(doosR.vangers ?? []), ...geplaatst.flatMap((g) => g.vangers)];
   const vouwkarton = [...(doosR.vouwkarton ?? []), ...geplaatst.flatMap((g) => g.r.vouwkarton ?? [])];
-  const linnenScharnieren = [...(doosR.linnenScharnieren ?? []), ...geplaatst.flatMap((g) => g.linnenScharnieren)];
+  const linnenScharnieren = [...(doosR.linnenScharnieren ?? []), ...geplaatst.flatMap((g) => g.linnenScharnieren), ...(kap?.linnen ?? [])];
   // 27.35, VG1 (0.9.12): met een eigen opbouw: eerst de kleppen en wat eruit gaat, dan de lades: een lade opent na de laatste
   // klep of het laatste deurtje. Een lade aan de naad houdt haar fase: KB5 toetst haar kruiselings met wat dan opent (V632)
   const naadLades = new Set([...plan.bakken, ...vast].flatMap((x) => x.naadLades ?? []));

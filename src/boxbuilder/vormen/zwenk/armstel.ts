@@ -297,10 +297,7 @@ export function splitpenBlokken(r: Pick<TemplateResultaat, "modulair" | "blokken
   const armen = plan.bakken.flatMap((bak) => bak.armen.map((arm) => ({ scharnier: arm.scharnier, blokken: arm.blokken, doorsnee: bak.maten?.splitpen ?? plan.splitpen.doorsnee, wand: bak.maten?.wandvlak, punten: [{ waar: "doos", punt: arm.inDoos }, { waar: "bak", punt: arm.inBak }] })));
   const schijf = (straal: number, x: number, y: number): [number, number][] => Array.from({ length: 16 }, (_, i) => [x + straal * Math.cos((i * Math.PI) / 8), y + straal * Math.sin((i * Math.PI) / 8)] as [number, number]);
   const strips = (plan.trappen ?? []).flatMap((x) => x.strips.map((s) => ({ scharnier: s.scharnier, blokken: s.blokken, doorsnee: x.splitpen.doorsnee, wand: x.wandvlak, punten: s.punten.map((punt, i) => ({ waar: i === 0 ? "doos" : `bak${i}`, punt })) })));
-  // 27.35, SA5: de twee koppen op de benen van het handvat van de kap
-  const greep = plan.kap?.handvat;
-  const opKap = (greep?.punten ?? []).map(([x, y, z], i): Blok3D => ({ ...prismaBlok(`${greep!.scharnier}.splitpen.${i + 1}`, SPLITPEN_CODE, GROEP_SPLITPEN, 1, schijf((greep!.splitpen.doorsnee + SPLITPEN_KOP_RAND) / 2, x, z), y, y + ZWENK.kop), materiaal: "papier", volgt: greep!.blokken.at(-1)! }));
-  return [...opKap, ...[...armen, ...strips].flatMap((arm) => {
+  return [...armen, ...strips].flatMap((arm) => {
     // 27.35, AK7: met een eigen opbouw de splitpen van het armstel van deze bak
     const straal = (arm.doorsnee + SPLITPEN_KOP_RAND) / 2;
     const lagen = arm.blokken.flatMap((id) => r.blokken.filter((b) => b.id === id));
@@ -312,5 +309,5 @@ export function splitpenBlokken(r: Pick<TemplateResultaat, "modulair" | "blokken
     // (ZO8: onder een kap zit de kop van het punt in de ouder buiten op haar wand)
     const kop = (waar: string): [number, number] => { const z = waar === "doos" && arm.wand !== undefined ? voor * arm.wand : buiten; return voor > 0 ? [z, z + ZWENK.kop] : [z - ZWENK.kop, z]; };
     return arm.punten.map(({ waar, punt }): Blok3D => ({ ...prismaBlok(`${arm.scharnier}.splitpen.${waar}`, SPLITPEN_CODE, GROEP_SPLITPEN, 2, schijf(straal, punt[0], punt[1]), ...kop(waar)), materiaal: "papier", volgt: laag.id }));
-  })];
+  });
 }

@@ -8,6 +8,7 @@ import type { TemplateResultaat } from "../../kern/templates/type";
 import { ZWENK_LINKS } from "../../kern/modulair/rompen";
 import { ARM_CODE, ARMEN_OP_DOOS, BAKKEN_OP_ARMEN, GROEP_ARM, ZWENKBAK } from "./armstel";
 import type { ZwenkPlan } from "./regels";
+import { HANDVAT_LINNEN } from "./schaal";
 import { ARM_DEEL, armDeelVan, isNokDeel, naamMetNummer } from "./splitpennen";
 
 /** KL1, HB3: een vaste romp op de rand van haar ouder lijmen; KL2: een losse romp op de rand zetten. */
@@ -19,7 +20,7 @@ export const NOK_OP_WAND = "nokOpWand";
 export const STRIPS_OP_ROMP = "stripsOpRomp";
 export const BAKJES_OP_STRIPS = "bakjesOpStrips";
 
-/** HB3, HB6, SA3: de kap als laatste op de doos: het linnen vóór de buitenbekleding van de schalen; SA5: dan het handvat op het dak achter. */
+/** HB3, HB6, SA3: de kap als laatste op de doos: het linnen vóór de buitenbekleding van de schalen; SA5, FA26: dan het handvat met twee stroken linnen op het beklede dak achter. */
 export const KAP_SCHARNIEREN = "kapScharnier";
 export const HANDVAT_OP_KAP = "handvatOpKap";
 
@@ -182,7 +183,7 @@ export function zwenkBouwplan(r: TemplateResultaat): Bouwplan {
   // HB3: de kap na alle rompen op de doos; HB6: eerst het linnen op het kale karton van de schalen, daarna hun buitenkant
   const kap: SamenDef[] = !schalen.length ? [] : [
     { id: KAP_SCHARNIEREN, delen: ["bak", ...schalen.map((s) => s.romp)], verbinding: "linnen", vlak: "scharnier", ...(samen.length ? { na: [samen.at(-1)!.id] } : {}), fase: { bak: 7, ...Object.fromEntries(schalen.map((s) => [s.romp, 1])) }, voor: Object.fromEntries(schalen.map((s) => [s.romp, 3])) },
-    ...(plan?.kap?.handvat ? [{ id: HANDVAT_OP_KAP, delen: [schalen[1]!.romp, "beugel"], verbinding: "splitpen" as const, na: [KAP_SCHARNIEREN], fase: { [schalen[1]!.romp]: 3, beugel: 7 }, voor: { [schalen[1]!.romp]: 4 } }] : []),
+    ...(plan?.kap?.handvat ? [{ id: HANDVAT_OP_KAP, delen: [schalen[1]!.romp, "beugel"], verbinding: "linnen" as const, vlak: HANDVAT_LINNEN, na: [KAP_SCHARNIEREN] }] : []),
   ];
   return {
     delen: delen.filter(heeft),
