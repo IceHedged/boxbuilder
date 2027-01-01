@@ -149,7 +149,7 @@ test("MO6, OB3: een romp met twee lagen; een plaats waar zij te diep wordt, is g
 
 test("MO6, AT1: een trap gaat als geheel", async ({ page }) => {
   test.setTimeout(120_000);
-  await voorbeeld(page, /proefstuk|[Tt]rap/);
+  await voorbeeld(page, /proefstuk/);
   await bewaar(page, "r2", "Mijn trap");
   await haalWeg(page, "r1");
   await expect(rijen(page)).toHaveCount(0);

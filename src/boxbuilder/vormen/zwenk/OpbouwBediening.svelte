@@ -4,21 +4,24 @@
   // splitpen, de boom van de rompen met hun titel (kiezen, slepen naar een andere zone of een andere romp, weghalen: de app vraagt eerst en
   // noemt wat vervalt), de eigenschappen van de gekozen romp (RompBediening) en "+ Romp" op de gekozen romp (zone, koppeling; de vrije plaatsen lichten op in 3D).
   // Elke wijziging gaat door het gereedschap van de vorm (één stap Ongedaan maken); een weigering staat bij de muis (FA9).
+  import { untrack } from "svelte";
   import Keuzelijst from "../../../gedeeld/ui/raam/Keuzelijst.svelte";
   import { vul, type Sleutel } from "../../../i18n";
   import { t, taal } from "../../../i18n/taal.svelte";
   import { isWeigering, pasToe, type Gereedschap } from "../../kern/modulair/gereedschap";
+  import { eigen } from "../../ui/eigenmodules.svelte";
   import Getalveld from "../../ui/Getalveld.svelte";
   import { weigerTekst } from "../../ui/namen";
   import type { Ontwerp } from "../../kern/ontwerp";
   import type { OpbouwpaneelProps } from "../../ui/studio/vormpanelen";
   import { rompNaamVan } from "./namen";
-  import { MAX_LAAG, opbouwVan, trapVan, type Opbouw, type Zone } from "./opbouw";
+  import { heeftOpbouw, MAX_LAAG, opbouwVan, trapVan, type Opbouw, type Zone } from "./opbouw";
   import { haalWeg, KOPPELINGEN, koppelingKan, metTitel, opbouwStand, TITEL_MAX, vervalt, vervaltArmstel, voegRomp, voorbeeldIn, type KoppelSoort, type OpbouwWijziging, type RompRij, type ZoneKeuze } from "./opbouw-bediening";
   import type { EronderSoort } from "./eronder";
   import { onderEigen, onderStand, ouderInfo, ouderKeuze, plaatsVlakken, type OuderReden } from "./opbouw-lagen";
   import { kapEigen, kapSchalen } from "./opbouw-kap";
-  import { inEenVlak, metPlaats, sleepDoelen, snel, snelleKeuzes, type SleepDoel, type SnelReden, type SnelStand } from "./opbouw-romp";
+  import { beenBij, inEenVlak, metPlaats, sleepDoelen, snel, snelleKeuzes, type SleepDoel, type SnelReden, type SnelStand } from "./opbouw-romp";
+  import KantelBediening from "./KantelBediening.svelte";
   import KapBediening from "./KapBediening.svelte";
   import RompBediening from "./RompBediening.svelte";
   import RompModule from "./RompModule.svelte";
@@ -26,7 +29,7 @@
   import { bakkenPassen } from "./regels";
   import { DOOS } from "./zones";
 
-  let { ontwerp, kies, doe, romp = null, wijs }: OpbouwpaneelProps = $props();
+  let { ontwerp, kies, doe, romp = null, wijs, geklikt = null }: OpbouwpaneelProps = $props();
 
   const werkromp = $derived(romp?.endsWith("~") ? romp.slice(0, -1) : null);
   // BD1: de ouder van een nieuwe romp is de gekozen romp, anders de doos; OB3: op laag 4 kan niets meer staan
@@ -51,8 +54,25 @@
   let kapGekozen = $state(false);
   let vorige: string | null | undefined;
   $effect(() => {
-    if ((vorige !== undefined && vorige !== romp) || kap === undefined) kapGekozen = false;
+    // (MO6: de kap kiezen laat de andere romp los: dan werkt de Studio weer in de doos, en dat is geen andere keuze)
+    if ((vorige !== undefined && vorige !== romp && isRomp(werkromp)) || kap === undefined) kapGekozen = false;
     vorige = romp;
+  });
+  // BD2: een klik op de kap in 3D kiest haar regel; een klik op iets anders laat haar los. Een klik van vóór het openen van het venster telt niet
+  let klik = untrack(() => geklikt?.n);
+  $effect(() => {
+    if (geklikt === null || geklikt.n === klik) return;
+    klik = geklikt.n;
+    const blok = geklikt.blok;
+    untrack(() => {
+      if (kap !== undefined && kapSchalen(ontwerp).some((n) => blok?.startsWith(`${n}~`))) kiesRij(kap);
+      else kapGekozen = false;
+    });
+  });
+  // MO6: "Bewaar als module" gaat over de gekozen romp: een kap is er geen, en de knop zegt dat
+  $effect(() => {
+    eigen.romp = kapGekozen && kap !== undefined ? kap : null;
+    return () => (eigen.romp = null);
   });
   const gekozen = $derived(kapGekozen ? null : isRomp(werkromp) ? werkromp : !past && isRomp(vast) ? vast : null);
   let paste = true;
@@ -66,17 +86,28 @@
   });
   function kiesRij(naam: string) {
     kapGekozen = naam === kap;
-    if (kapGekozen) return;
-    vast = naam === "" ? null : naam;
-    kies(naam === "" ? "" : `${naam}~`);
+    // MO6, BD2: met de kap gekozen is geen andere romp gekozen: de Studio werkt dan in de doos
+    const werk = naam === "" || kapGekozen ? null : naam;
+    vast = werk;
+    kies(werk === null ? "" : `${werk}~`);
   }
   /** AT1: een trap is één geheel: haar eigenschappen en de vraag "weghalen?" gaan over alle bakjes. */
   const heelNaam = (romp: string) => (romp === kap ? t("box.romp.kap") : trapVan(opbouwVan(ontwerp), romp) !== undefined ? t("box.opbouwb.trap") : naamVan(romp));
   const rijNaam = (r: RompRij) => (r.soort === "kap" ? heelNaam(r.naam) : naamVan(r.naam));
   const laagReden = () => `${vul(t("weiger.opbouwLaag.reden"), { max: String(MAX_LAAG) })} ${t("weiger.opbouwLaag.remedie")}`;
+  // BO5, FA9: een been buiten de grens: de weigering met de grens onder het veld, tot het ontwerp wijzigt
+  let beenFout = $state<string | undefined>(undefined);
+  $effect(() => {
+    void JSON.stringify(ontwerp.modulair?.zwenk);
+    beenFout = undefined;
+  });
+  function zetBeen(been: number | null) {
+    const uit = pasToe($state.snapshot(ontwerp) as Ontwerp, { soort: "zwenk", been } as Gereedschap, "");
+    beenFout = !pas({ been }, t("box.opbouwb.been")) && isWeigering(uit) ? weigerTekst(uit) : undefined;
+  }
   // BD6: de snelle keuzes doen hetzelfde als de stappen van "+ Romp"
   const snelle = $derived(snelleKeuzes(ontwerp, pastNiet));
-  const SNELREDEN: Record<Exclude<SnelReden, "laag" | "past">, Sleutel> = { midden: "box.opbouwb.snel.bezet", heleRand: "box.opbouwb.snel.heleRand", geenZwenk: "box.opbouwb.snel.geenZwenk", ketting: "box.opbouwb.kap.ketting" };
+  const SNELREDEN: Record<Exclude<SnelReden, "laag" | "past">, Sleutel> = { midden: "box.opbouwb.snel.bezet", heleRand: "box.opbouwb.snel.heleRand", geenZwenk: "box.opbouwb.snel.geenZwenk", ketting: "box.opbouwb.kap.ketting", bak: "box.opbouwb.kap.bakStaat", kap: "box.opbouwb.kap.bak" };
   // (OB3, BD8: een romp onder de doos of een laag erbij: de remedie is een laag weghalen, niet een lagere romp kiezen)
   const snelReden = (x: SnelReden, tekst = "") => (x === "past" ? tekst : x === "laag" ? vul(t("box.opbouwb.snel.laag"), { max: String(MAX_LAAG) }) : t(SNELREDEN[x]));
   function zetOnder(soort: EronderSoort) {
@@ -103,8 +134,11 @@
       if (!kapEigen(ontwerp)) haalNu();
       return;
     }
-    const { opbouw, naam } = snel($state.snapshot(ontwerp), id);
-    if (pas({ opbouw }, t(`box.opbouwb.snel.${id}` as Sleutel))) id === "kap" ? (kapGekozen = true) : kiesRij(naam);
+    const nu = $state.snapshot(ontwerp) as Ontwerp;
+    const { opbouw, naam } = snel(nu, id);
+    // BO5, FA25: een trap onder een kap vraagt een langer been: de keuze zet het, als de gebruiker het niet zelf koos
+    const been = id === "kap" || id === "trap" ? beenBij(nu, opbouw) : undefined;
+    if (pas({ opbouw, ...(been !== undefined ? { been } : {}) }, t(`box.opbouwb.snel.${id}` as Sleutel))) kiesRij(naam);
   }
   // BD3: slepen: de romp die gesleept wordt; de vrije plaatsen op haar ouder en op de andere rompen lichten op (BD1) en nemen haar aan
   let sleep = $state<string | null>(null);
@@ -112,7 +146,8 @@
   /** BD3, PA1: de weigering van het gereedschap, vooraf: een plaats waar de romp niet past, is grijs. */
   function pastNiet(opbouw: Opbouw): string | undefined {
     const uit = pasToe($state.snapshot(ontwerp) as Ontwerp, { soort: "zwenk", opbouw } as Gereedschap, "");
-    return isWeigering(uit) ? weigerTekst(uit) : undefined;
+    // (BD8: de remedie van `klepOnderRomp` gaat over een deel dat erin komt; hier komt er een romp op)
+    return !isWeigering(uit) ? undefined : uit.reden === "weiger.klepOnderRomp.reden" ? t("box.opbouwb.snel.klep") : weigerTekst(uit);
   }
   const doelReden = (d: SleepDoel) => (d.reden === "laag" ? laagReden() : d.reden === "past" ? d.tekst : d.reden ? t("box.opbouwb.zone.bezet") : undefined);
   const sleepOuders = $derived([...new Set(sleepPlaatsen.map((d) => d.ouder))]);
@@ -127,8 +162,8 @@
   const info = $derived(ouderInfo(opbouwVan(ontwerp), ouder.ouder));
   const OUDERREDEN: Record<OuderReden, () => string> = { laag: laagReden, bakje: () => t("box.opbouwb.ouder.bakje") };
   const nieuwReden = $derived(ouder.reden && OUDERREDEN[ouder.reden]());
-  /** ZO6, FA27: waarom een koppeling op deze zone niet kan. */
-  const koppelReden = (zone: Zone): Sleutel => (info.kap ? "box.opbouwb.kap.ketting" : zone === "heleRand" ? "box.opbouwb.koppeling.kanNietHeel" : "box.opbouwb.koppeling.kanNiet");
+  /** ZO6, FA27, FA32: waarom een koppeling op deze zone niet kan. */
+  const koppelReden = (zone: Zone, k: KoppelSoort): Sleutel => (info.kap ? (k === "zwenk" ? "box.opbouwb.kap.ketting" : "box.opbouwb.kap.bak") : zone === "heleRand" ? "box.opbouwb.koppeling.kanNietHeel" : "box.opbouwb.koppeling.kanNiet");
   const zoneReden = (z: ZoneKeuze) => (z.vrij ? undefined : t(z.niet ? "box.opbouwb.zone.zwenk" : "box.opbouwb.zone.bezet"));
   $effect(() => {
     // BD1: een andere romp gekozen terwijl het formulier open staat: zij is de nieuwe ouder
@@ -139,7 +174,7 @@
   // BD1: de vrije plaatsen lichten op in 3D, bij "+ Romp" en bij het slepen (in de dichte stand)
   const vlakken = $derived.by(() => {
     if (sleep !== null) return sleepOuders.flatMap((n) => plaatsVlakken(ontwerp, n, sleepPlaatsen.filter((d) => d.ouder === n && !d.reden).map((d) => d.zone)));
-    return nieuw !== null ? plaatsVlakken(ontwerp, ouder.ouder, stand.zones.filter((z) => z.vrij).map((z) => z.zone)) : [];
+    return nieuw !== null && !info.kap ? plaatsVlakken(ontwerp, ouder.ouder, stand.zones.filter((z) => z.vrij).map((z) => z.zone)) : [];
   });
   $effect(() => {
     if (!vlakken.length) return;
@@ -239,12 +274,12 @@
       <span class="rij">
         {#each KOPPELINGEN as k (k)}
           {@const kan = nieuw.zone !== null && koppelingKan(nieuw.zone, k, info)}
-          <button type="button" class="chip" class:grijs={!kan} data-ob-koppeling-keuze={k} aria-pressed={kan && nieuw.koppeling === k} aria-disabled={kan ? undefined : "true"} data-tip={kan || nieuw.zone === null ? undefined : t(koppelReden(nieuw.zone))}
+          <button type="button" class="chip" class:grijs={!kan} data-ob-koppeling-keuze={k} aria-pressed={kan && nieuw.koppeling === k} aria-disabled={kan ? undefined : "true"} data-tip={kan || nieuw.zone === null ? undefined : t(koppelReden(nieuw.zone, k))}
             onclick={() => kan && nieuw && (nieuw = { ...nieuw, koppeling: k })}>{t(`box.opbouwb.koppeling.${k}` as Sleutel)}</button>
         {/each}
       </span>
       <span class="rij">
-        <button type="button" class="chip hoofd" data-ob-voeg-toe disabled={nieuw.zone === null} onclick={voegToe}>{t("box.opbouwb.voegToe")}</button>
+        <button type="button" class="chip hoofd" data-ob-voeg-toe disabled={nieuw.zone === null || !koppelingKan(nieuw.zone, nieuw.koppeling, info)} onclick={voegToe}>{t("box.opbouwb.voegToe")}</button>
         <button type="button" class="chip" data-ob-nieuw-nee onclick={() => (nieuw = null)}>{t("box.opbouwb.annuleren")}</button>
       </span>
     </div>
@@ -268,9 +303,10 @@
   </div>
   {#if stand.boren}
     <!-- BO5: het been van de splitpen is bij boren een gegeven: 8 tot en met 25, standaard 12 -->
-    <Getalveld id="ob-been" heel label={t("box.opbouwb.been")} icoon="b-straal" tip={t("box.opbouwb.been.tip")} waarde={stand.been.waarde} min={stand.been.min} max={stand.been.max} groter={false}
-      slot={stand.been.vrij ? "vrij" : "berekend"} onslot={() => pas({ been: stand.been.vrij ? null : stand.been.waarde }, t("box.opbouwb.been"))}
-      onwijzig={(w) => w !== undefined && pas({ been: w }, t("box.opbouwb.been"))} />
+    <Getalveld id="ob-been" heel label={t("box.opbouwb.been")} icoon="b-straal" tip={t("box.opbouwb.been.tip")} waarde={stand.been.waarde} groter={false} weigering={beenFout}
+      slot={stand.been.vrij ? "vrij" : "berekend"} onslot={() => zetBeen(stand.been.vrij ? null : stand.been.waarde)}
+      onwijzig={(w) => w !== undefined && zetBeen(w)} />
+    {#if beenFout}<p class="fout" role="alert" data-ob-fout="been">{beenFout}</p>{/if}
   {/if}
 
   <!-- BD1, BD4, OB6: de boom van de rompen, met inspringing per laag: de titel, kiezen en weghalen; OB8: de romp onder de
@@ -331,6 +367,11 @@
   {#if kapGekozen}
     <!-- BD4, SA2–SA5: de eigenschappen van de kap -->
     <KapBediening {ontwerp} {doe} />
+  {/if}
+
+  {#if heeftOpbouw(ontwerp)}
+    <!-- KA4: de instellingen van het kantelen, ingeklapt -->
+    <KantelBediening {ontwerp} {doe} />
   {/if}
 
   {#if weg !== null}
@@ -450,6 +491,11 @@
   .zacht {
     margin: 0;
     color: var(--inkt-55);
+  }
+  .fout {
+    margin: 0;
+    color: var(--vermiljoen);
+    font-size: 0.85em;
   }
   input {
     min-width: 0;

@@ -10,7 +10,7 @@ import { zetInFasen } from "../../../src/boxbuilder/kern/stand";
 import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
 import { opbouwVan, type Opbouw } from "../../../src/boxbuilder/vormen/zwenk/opbouw";
 import { haalWeg, koppelingKan, opbouwStand, vervalt, voegRomp } from "../../../src/boxbuilder/vormen/zwenk/opbouw-bediening";
-import { kapEigen, kapSchalen, kapStand, kettingOpDoos, metKapHoek, metKapHoogte, metKapVelden, zetKap } from "../../../src/boxbuilder/vormen/zwenk/opbouw-kap";
+import { bakOpDoos, kapEigen, kapSchalen, kapStand, kettingOpDoos, metKapHoek, metKapHoogte, metKapVelden, zetKap } from "../../../src/boxbuilder/vormen/zwenk/opbouw-kap";
 import { ouderInfo } from "../../../src/boxbuilder/vormen/zwenk/opbouw-lagen";
 import { metMaat, sleepDoelen, snel, snelleKeuzes } from "../../../src/boxbuilder/vormen/zwenk/opbouw-romp";
 import { doos1, metMaten, proefstukTrap } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
@@ -54,21 +54,31 @@ describe("BD6, SA1, SA4: de snelle keuze Kap", () => {
     expect(maten(kapTrap)).toEqual(maten(doos1()));
     expect(snelleKeuzes(metKap(kaal())).find((s) => s.id === "trap")).toEqual({ id: "trap", kan: true });
   });
-  it("FA27: met een ketting direct op de doos is de keuze grijs met haar reden; andersom kan onder een kap geen ketting", () => {
+  it("FA27: met een ketting direct op de doos is de keuze grijs met haar reden; FA32: andersom kan onder een kap geen enkele bak", () => {
     expect(kettingOpDoos(ZD)).toBe(true);
     expect(kettingOpDoos(proefstukTrap())).toBe(false);
     expect(kapChip(ZD)).toEqual({ id: "kap", kan: false, reden: "ketting" });
     const info = ouderInfo(opbouwVan(metKap(kaal())), "bak");
     expect(info.kap).toBe(true);
-    expect(["vast", "los", "zwenk"].map((k) => koppelingKan("links", k as "vast", info))).toEqual([true, true, false]);
+    expect(["vast", "los", "zwenk"].map((k) => koppelingKan("links", k as "vast", info))).toEqual([false, false, false]);
+    // een trap mag wel: de zones zelf zijn vrij
+    expect(opbouwStand(metKap(kaal())).zones.map((z) => z.vrij)).toEqual([true, true, true, true]);
     expect(ouderInfo(opbouwVan(ZD), "bak").kap).toBeUndefined();
   });
+  it("FA32: met een vaste of een losse bak op de doos is de keuze grijs met haar reden; met een kap is + Middenbak grijs", () => {
+    for (const koppeling of ["vast", "los"] as const) {
+      const o = mag(pas(kaal(), voegRomp(kaal(), { zone: "midden", koppeling }).opbouw));
+      expect(bakOpDoos(o)).toBe(true);
+      expect(kapChip(o)).toEqual({ id: "kap", kan: false, reden: "bak" });
+    }
+    expect(bakOpDoos(doos1())).toBe(false);
+    expect(snelleKeuzes(metKap(kaal())).find((s) => s.id === "middenbak")).toEqual({ id: "middenbak", kan: false, reden: "kap" });
+  });
   it("BD8: een vastgezette maat die niet onder de kap past: grijs met de weigering", () => {
-    const een = voegRomp(kaal(), { zone: "midden", koppeling: "vast" });
-    const o = mag(pas(kaal(), een.opbouw));
-    expect(kapChip(o)).toEqual({ id: "kap", kan: true });
-    const breed = mag(pas(o, metMaat(o, een.naam, "Wi", 180)));
-    expect(kapChip(breed)).toEqual({ id: "kap", kan: false, reden: "past", tekst: "weiger.opbouwMaat.reden" });
+    const trap = mag(pas(kaal(), snel(kaal(), "trap").opbouw));
+    expect(kapChip(trap)).toEqual({ id: "kap", kan: true });
+    const breed = mag(pas(trap, metMaat(trap, "r1", "Wi", 180)));
+    expect(kapChip(breed)).toEqual({ id: "kap", kan: false, reden: "past", tekst: "weiger.opbouwMaatWi.reden" });
   });
 });
 

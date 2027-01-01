@@ -51,18 +51,24 @@
   <div class="romp" role="group" aria-label={vul(t("box.opbouwb.romp"), { naam: kap })} data-ob-kap>
     <span class="kop sterk">{vul(t("box.opbouwb.romp"), { naam: kap })}</span>
     {#if stand.fout}
-      <p class="fout" role="alert" data-ob-kap-niet>{stand.fout.gebouwd ? "" : `${t("box.opbouwb.kap.niet")} `}{weigerVan(stand.fout.code, stand.fout.waarden)}</p>
+      <p class="fout" role="alert" data-ob-kap-niet>{stand.fout.gebouwd ? "" : `${t(stand.fout.trap ? "box.opbouwb.kap.nietTrap" : "box.opbouwb.kap.niet")} `}{weigerVan(stand.fout.code, stand.fout.waarden)}</p>
     {/if}
 
+    <!-- ET5, BD8: is de kap niet gebouwd, dan is er geen uitkomst om te tonen; een vastgezette maat blijft te wijzigen -->
+    {#if stand.fout?.gebouwd !== false || stand.hoogte.vrij}
     <Getalveld id="ob-kap-hoogte" heel label={t("box.opbouwb.kap.hoogte")} icoon="b-y" tip={vul(t("box.opbouwb.kap.hoogte.tip"), { min: getal(taal.huidig, stand.hoogte.min) })} waarde={stand.hoogte.waarde} weigering={foutVan("hoogte")}
       slot={stand.hoogte.vrij ? "vrij" : "berekend"} onslot={() => zetHoogte(stand.hoogte.vrij ? null : stand.hoogte.waarde)}
       onwijzig={(w) => w !== undefined && (w !== stand.hoogte.waarde || !stand.hoogte.vrij) && zetHoogte(w)} />
     {@render bij("hoogte")}
+    {/if}
 
-    <Getalveld id="ob-kap-hoek" heel label={t("box.opbouwb.armstel.openHoek")} icoon="b-hoek" tip={vul(t("box.opbouwb.kap.hoek.tip"), { min: String(stand.hoek.min), max: String(stand.hoek.max) })} soort="hoek" waarde={stand.hoek.waarde} min={stand.hoek.min} max={stand.hoek.max} groter={false} weigering={foutVan("hoek")}
+    {#if stand.fout?.gebouwd !== false || stand.hoek.vrij}
+    <!-- FA9, BD8: het veld laat elke waarde door: het gereedschap weigert haar, met de grens onder het veld -->
+    <Getalveld id="ob-kap-hoek" heel label={t("box.opbouwb.armstel.openHoek")} icoon="b-hoek" tip={vul(t("box.opbouwb.kap.hoek.tip"), { min: String(stand.hoek.min), max: String(stand.hoek.max) })} soort="hoek" waarde={stand.hoek.waarde} groter={false} weigering={foutVan("hoek")}
       slot={stand.hoek.vrij ? "vrij" : "berekend"} onslot={() => zetHoek(stand.hoek.vrij ? null : stand.hoek.waarde)}
       onwijzig={(w) => w !== undefined && (w !== stand.hoek.waarde || !stand.hoek.vrij) && zetHoek(w)} />
     {@render bij("hoek")}
+    {/if}
     {#if stand.hoek.tafel !== undefined}<p class="uitkomst" data-ob-uitkomst="tafel">{vul(t("box.opbouwb.kap.hoekTafel"), { hoek: getal(taal.huidig, stand.hoek.tafel) })}</p>{/if}
     {#if stand.hoek.achter !== undefined}<p class="uitkomst" data-ob-uitkomst="achter">{vul(t("box.opbouwb.kap.hoekAchter"), { hoek: getal(taal.huidig, stand.hoek.achter) })}</p>{/if}
 

@@ -6,12 +6,13 @@ import { HANDVAT } from "../../kern/modulair/module/handvat";
 import { rompRuimte } from "../../kern/modulair/rompen";
 import type { Ontwerp } from "../../kern/ontwerp";
 import { ietsOpRand } from "./afleiding";
-import { kapSchalen, kettingOpDoos, zetKap } from "./opbouw-kap";
+import { bakOpDoos, kapSchalen, kettingOpDoos, zetKap } from "./opbouw-kap";
 import { zwenkStellen } from "./controles";
 import { TRAP } from "./koppeling/trap";
-import { heeftOpbouw, lagenVan, MAX_LAAG, metOpbouw, opbouwVan, trapLeden, trapVan, vrijeNaam, werkwijze, type Armstel, type Knoop, type Opbouw, type Zone } from "./opbouw";
+import { BOREN, heeftOpbouw, lagenVan, MAX_LAAG, metOpbouw, opbouwVan, trapLeden, trapVan, vrijeNaam, werkwijze, type Armstel, type Knoop, type Opbouw, type Zone } from "./opbouw";
 import { ARMSTEL_KADER, doorlopendeSchotten, koppelingKan, linksEerst, voegRomp, zoneKeuzes, type KoppelSoort, type ZoneKeuze } from "./opbouw-bediening";
 import { onderStand, ouderInfo, spiegelVan, takPast, TRAP_BAKJES, type OuderInfo } from "./opbouw-lagen";
+import { trapSplitpenKort } from "./trap-regels";
 import { ARMSTEL, armstelKeuze, bakNamen, DOOS, rompMaten } from "./zones";
 
 type Model = Pick<Ontwerp, "modulair">;
@@ -190,8 +191,8 @@ export function metArmstel(o: Model, romp: string, veld: ArmVeld, waarde: number
 
 /** BD6: de snelle keuzes: de middenbak, een laag erbij (links en rechts samen), een trap van 3 bakjes, een kap (fase F), een ladevak of een ladekast eronder. */
 export type SnelleKeuze = "middenbak" | "laagErbij" | "trap" | "kap" | "ladevak" | "ladekast";
-/** BD6, FA9: waarom een snelle keuze niet kan: het midden of de hele rand is bezet, er is geen zwenkbak, de opbouw wordt te diep (OB3), er hangt een zwenkbak direct aan de doos waar een kap op moet (FA27), of iets past er niet (`tekst`: de weigering). */
-export type SnelReden = "midden" | "heleRand" | "geenZwenk" | "laag" | "ketting" | "past";
+/** BD6, FA9: waarom een snelle keuze niet kan: het midden of de hele rand is bezet, er is geen zwenkbak, de opbouw wordt te diep (OB3), er hangt een zwenkbak (FA27) of staat een vaste of losse bak (FA32) direct op de doos waar een kap op moet, er staat al een kap waar een bak op moet, of iets past er niet (`tekst`: de weigering). */
+export type SnelReden = "midden" | "heleRand" | "geenZwenk" | "laag" | "ketting" | "bak" | "kap" | "past";
 /** `aan`: de romp (of de kap) staat er al: nog een keer kiezen haalt haar weg. */
 export interface SnelStand {
   id: SnelleKeuze;
@@ -215,22 +216,27 @@ function bovensteZwenkbakken(ob: Opbouw): string[] {
 function kapKeuze(o: Ontwerp, weigert?: (opbouw: Opbouw) => string | undefined): SnelStand {
   if (kapSchalen(o).length) return { id: "kap", kan: true, aan: true };
   if (kettingOpDoos(o)) return { id: "kap", kan: false, reden: "ketting" };
+  if (bakOpDoos(o)) return { id: "kap", kan: false, reden: "bak" };
   const tekst = weigert?.(zetKap(o).opbouw);
   return tekst !== undefined ? { id: "kap", kan: false, reden: "past", tekst } : { id: "kap", kan: true };
 }
 
-/** BD6: de snelle keuzes met of zij nu kunnen, en zo niet de reden (ZO1, OB3, FA27; `weigert`: zie `kapKeuze`). */
+/** BD6, BD8: de snelle keuzes met of zij nu kunnen, en zo niet de reden (ZO1, OB3, FA27, FA32); `weigert`: het gereedschap vooraf, zodat een keuze die niet past grijs is met haar reden. */
 export function snelleKeuzes(o: Ontwerp, weigert?: (opbouw: Opbouw) => string | undefined): SnelStand[] {
   const ob = opbouwVan(o);
   const lagen = lagenVan(ob, DOOS);
   const vrij = (zone: Zone) => zoneKeuzes(o).some((z) => z.zone === zone && z.vrij);
   const boven = bovensteZwenkbakken(ob);
   const als = (id: SnelleKeuze, reden: SnelReden | undefined): SnelStand => ({ id, kan: reden === undefined, ...(reden ? { reden } : {}) });
+  const proef = (id: "middenbak" | "laagErbij", reden: SnelReden | undefined): SnelStand => {
+    const tekst = reden === undefined ? weigert?.(snel(o, id).opbouw) : undefined;
+    return tekst !== undefined ? { id, kan: false, reden: "past", tekst } : als(id, reden);
+  };
   const onder = onderStand(o)?.soort;
   const teDiep = onder === undefined && Math.max(...lagen.values()) >= MAX_LAAG ? ("laag" as const) : undefined;
   return [
-    als("middenbak", vrij("midden") ? undefined : "midden"),
-    als("laagErbij", !boven.length ? "geenZwenk" : boven.some((n) => lagen.get(n)! >= MAX_LAAG) ? "laag" : undefined),
+    proef("middenbak", kapSchalen(o).length ? "kap" : vrij("midden") ? undefined : "midden"),
+    proef("laagErbij", !boven.length ? "geenZwenk" : boven.some((n) => lagen.get(n)! >= MAX_LAAG) ? "laag" : undefined),
     als("trap", vrij("heleRand") ? undefined : "heleRand"),
     kapKeuze(o, weigert),
     ...(["ladevak", "ladekast"] as const).map((soort) => ({ ...als(soort, teDiep), ...(onder === soort ? { aan: true as const } : {}) })),
@@ -287,6 +293,16 @@ export function snel(o: Ontwerp, keuze: "middenbak" | "laagErbij" | "trap" | "ka
     uit = { opbouw: nieuw.opbouw, naam: uit?.naam ?? nieuw.naam };
   }
   return uit ? { ...uit, opbouw: inEenVlak(o, uit.opbouw, uit.naam) } : { opbouw: ob, naam: DOOS };
+}
+
+/**
+ * BO5, FA25: onder een kap liggen de strips van een trap op een vulring: het been van 12 is dan te kort. De snelle keuzes Trap en Kap
+ * zetten het been op de maat die nodig is. Koos de gebruiker het been zelf, is het lang genoeg of helpt ook het langste niet: undefined.
+ */
+export function beenBij(o: Ontwerp, opbouw: Opbouw): number | undefined {
+  if (!werkwijze(o).boren || o.modulair?.zwenk?.been !== undefined) return undefined;
+  const nodig = Math.max(0, ...trapSplitpenKort(metOpbouw(o, opbouw)).map((f) => Number(f.waarden.nodig)));
+  return nodig > 0 && nodig <= BOREN.beenMax ? nodig : undefined;
 }
 
 /** Een veld met zijn waarde: vastgezet (`vrij`) of afgeleid. */

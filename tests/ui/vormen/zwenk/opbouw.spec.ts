@@ -117,7 +117,7 @@ test("FA10: het voorbeeld doos 6 vervangt het ontwerp; Ongedaan maken gaat terug
   await expect(bediening(page).locator('[data-ob-gaten="boren"]')).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#Li")).toHaveValue("300");
   // FA10: het ontwerp heet naar het voorbeeld
-  await expect(page.locator("[data-titel]:visible")).toHaveText("Doos met middenbak en handvat (doos 6) •");
+  await expect(page.locator("[data-titel]:visible")).toHaveText("Middenbak met handvat (doos 6) •");
   // OB6: bij een zwenkbak noemt de vraag ook het armstel
   await rompen(page).nth(0).locator("[data-ob-weg]").click();
   await expect(bediening(page).locator("[data-ob-bevestig]")).toContainText("Dit vervalt: Zwenkbak links, met het armstel en wat erin zit.");
@@ -328,5 +328,5 @@ test("FA10: in de Engelse app heet een voorbeeld naar het voorbeeld in het Engel
   await page.getByRole("menuitem", { name: /Taal/ }).hover();
   await page.getByRole("menuitem", { name: "English" }).click();
   await kiesUit(bediening(page).getByTestId("ob-voorbeeld"), /box 6/);
-  await expect(page.locator("[data-titel]:visible")).toHaveText("Box with centre tray and handle (box 6) •");
+  await expect(page.locator("[data-titel]:visible")).toHaveText("Centre tray with handle (box 6) •");
 });
