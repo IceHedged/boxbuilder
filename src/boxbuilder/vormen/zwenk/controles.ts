@@ -3,12 +3,13 @@
 // haar koppeling. Dit bestand hoort bij de laag van de regels. Zuivere functies over het ontwerp en het
 // resultaat, geen DOM. Alle maten in mm; de massa in gram.
 import { KB5_BAKKEN_DICHT, kb5Van, type BaanBotsing } from "../../kern/botsing-baan";
+import { ZWENK } from "../../kern/modulair/boom";
 import { P, standaardInstellingen, waarde, type Ontwerp } from "../../kern/ontwerp";
 import { matPunt, type Blok3D, type Vec3 } from "../../kern/ruimte";
 import { standInFasen, standMatrices, type Beweging, type Stand } from "../../kern/stand";
 import type { TemplateMelding } from "../../kern/templates/type";
 import { armstelMaten, type ArmstelMaten } from "./armstel";
-import { armplaatsen, type Armplaats } from "./koppeling/armplaats";
+import { armplaatsen, randNaarMidden, type Armplaats, type PlaatsInvoer } from "./koppeling/armplaats";
 import { boomFouten, heeftOpbouw, metOpbouw, opbouwVan, werkwijze, type Armstel } from "./opbouw";
 import { trapFouten, trapSplitpenKort, trapStellen, type Trapcode } from "./trap-regels";
 import { armstelKeuze, DOOS, MIDDENBAK, rompMaten, type RompMaat } from "./zones";
@@ -39,6 +40,8 @@ export interface Zwenkstel {
   /** AK3: het armstel staat zoveel verder naar het midden; AK4: zijn armen liggen zoveel verder van de wand. Ontbreekt: 0. */
   schuif?: number;
   buiten?: number;
+  /** AK7: de armen passen op de bak, maar raken dicht in het midden de armen van de bak aan de andere kant (`a.past` is dan onwaar). */
+  midden?: true;
 }
 
 /**
@@ -53,8 +56,7 @@ function geplaatsteStellen(o: Ontwerp): { stellen: Zwenkstel[]; fout?: string } 
   const al = STELLEN.get(o);
   if (al) return al;
   const kaal = kaleStellen(o, () => ({}));
-  const t = o.instellingen.t ?? standaardInstellingen.t;
-  const { plaatsen, fout } = armplaatsen(kaal.map((s) => ({ romp: s.romp, ouder: s.ouder, maat: s.maat, breedte: s.keuze.breedte, dik: s.keuze.lagen * t + 2 * P, splitpen: s.keuze.splitpen, a: s.a })));
+  const { plaatsen, fout } = armplaatsen(plaatsInvoer(o, kaal));
   const anders = [...plaatsen.values()].some((x) => x.schuif !== 0 || x.buiten !== 0);
   const uit = { stellen: anders ? kaleStellen(o, (romp) => plaatsen.get(romp) ?? {}) : kaal, ...(fout !== undefined ? { fout } : {}) };
   STELLEN.set(o, uit);
@@ -63,8 +65,26 @@ function geplaatsteStellen(o: Ontwerp): { stellen: Zwenkstel[]; fout?: string } 
 /** Een ontwerp verandert niet (elke wijziging is een nieuw object): de armstellen per ontwerp onthouden. */
 const STELLEN = new WeakMap<Ontwerp, { stellen: Zwenkstel[]; fout?: string }>();
 
-/** AK2: de armstellen met de maten van hun armen, op een gegeven plaats. */
+const plaatsInvoer = (o: Ontwerp, stellen: readonly Zwenkstel[]): PlaatsInvoer[] => stellen.map((s) => ({ romp: s.romp, ouder: s.ouder, maat: s.maat, breedte: s.keuze.breedte, dik: s.keuze.lagen * (o.instellingen.t ?? standaardInstellingen.t) + 2 * P, splitpen: s.keuze.splitpen, a: s.a }));
+
+/**
+ * AK2: de armstellen met de maten van hun armen, op een gegeven plaats. AK7: met een opbouw passen de armen van een bak op de
+ * doos (of op een romp zonder armen) ook niet als hun hoek dicht voorbij het midden van de naad met de bak aan de andere kant
+ * komt (`midden`); voor een bak op een bak zoekt koppeling/armplaats.ts dat uit.
+ */
 function kaleStellen(o: Ontwerp, plaats: (romp: string) => Partial<Armplaats>): Zwenkstel[] {
+  const stellen = rekenStellen(o, plaats);
+  if (!heeftOpbouw(o)) return stellen;
+  const invoer = plaatsInvoer(o, stellen);
+  return stellen.map((s, i) => {
+    if (!s.a.past || stellen.some((x) => x.romp === s.ouder)) return s;
+    // (`inBak` telt vanaf het buiteneind van de bak)
+    const over = s.maat.bak.bekleed.lengte - s.a.inBak[1];
+    return over >= randNaarMidden(invoer[i]!, invoer) - 1e-6 ? s : { ...s, midden: true as const, a: { ...s.a, past: false } };
+  });
+}
+
+function rekenStellen(o: Ontwerp, plaats: (romp: string) => Partial<Armplaats>): Zwenkstel[] {
   const ob = opbouwVan(o);
   const w = werkwijze(o);
   const t = o.instellingen.t ?? standaardInstellingen.t;
@@ -158,11 +178,14 @@ export function kleinsteBak(o: Ontwerp, s: Zwenkstel): number | undefined {
 /**
  * AK1, PA1: de kleinste lengte Li van de doos waarbij de armen passen van elke romp van `stellen` (ontbreekt: alle) met
  * een afgeleide lengte, elk met haar eigen armstel. Een vastgezette Li volgt de doos niet en telt niet mee. Geen romp
- * volgt de doos, of geen lengte past: undefined.
+ * volgt de doos, of geen lengte past: undefined. AK7: raken de armen van links en rechts elkaar in het midden (`midden`), dan
+ * de kleinste lengte waarbij zij vrij blijven; die helpt ook bij een vastgezette Li (de naad wordt breder).
  */
 export function kleinsteDoos(o: Ontwerp, stellen: readonly Zwenkstel[] = zwenkStellen(o)): number | undefined {
   const met = (Li: number): Ontwerp => ({ ...o, parameters: { ...o.parameters, Li: { waarde: Li, bron: "gebruiker", status: "vastgezet" } } });
-  const uit = stellen.filter((s) => s.maat.knoop?.maten?.Li === undefined).map((s) => {
+  const volgt = (s: Zwenkstel) => s.maat.knoop?.maten?.Li === undefined;
+  const uit = stellen.filter((s) => volgt(s) || s.midden).map((s) => {
+    if (!volgt(s)) return waarde(o, "Li");
     const nodig = kleinsteBak(o, s);
     const past = (Li: number) => nodig !== undefined && (rompMaten(met(Li)).rompen.find((x) => x.naam === s.romp)?.Li ?? 0) >= nodig - 1e-9;
     // een langere doos geeft nooit een kortere bak: halveren, op stappen van 0,5
@@ -176,7 +199,13 @@ export function kleinsteDoos(o: Ontwerp, stellen: readonly Zwenkstel[] = zwenkSt
     return laag / 2;
   });
   if (!uit.length || uit.some((x) => x === undefined)) return undefined;
-  const Li = Math.max(...(uit as number[]));
+  let Li = Math.max(...(uit as number[]));
+  // AK7: bij brede armen: de eerste lengte boven de laatste waarbij zij in het midden raken (e en de bakken springen per 0,5,
+  // dus een iets langere doos kan weer raken: tot 20 verder kijken)
+  const namen = new Set(stellen.filter((s) => volgt(s) || s.midden).map((s) => s.romp));
+  const vrij = (lengte: number) => kaleStellen(met(lengte), () => ({})).every((s) => !s.midden || !namen.has(s.romp));
+  // (de hoek van een arm steekt ten hoogste √2 × zijn halve breedte uit: smaller raakt nooit)
+  if (stellen.some((s) => s.keuze.breedte * Math.SQRT1_2 > ZWENK.rand)) for (let x = Li; x <= Math.min(Li + 20, LANGSTE_DOOS); x += 0.5) if (!vrij(x)) Li = x + 0.5;
   // AK3: met meer lagen moeten bij die lengte ook de draaipunten van twee armstellen in één wand passen
   return Number(plaatsFout(met(Li))[0]?.waarden.min ?? Li);
 }

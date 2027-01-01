@@ -102,7 +102,7 @@ function richting(s: PlaatsInvoer, f: number): Punt {
  * AK7: staat aan de kant van het midden een andere bak met armen op dezelfde hoogte, dan steekt de hoek van een dichte arm
  * niet verder dan halverwege de naad: het verste draaipunt blijft daar zo ver van het eind (bij armen tot 16 breed: 12).
  */
-function randNaarMidden(b: PlaatsInvoer, stellen: readonly PlaatsInvoer[]): number {
+export function randNaarMidden(b: PlaatsInvoer, stellen: readonly PlaatsInvoer[]): number {
   const binnen = (s: PlaatsInvoer) => s.maat.x - (s.maat.kant! * s.maat.bak.bekleed.lengte) / 2;
   const naden = stellen.filter((s) => s.maat.kant !== b.maat.kant && Math.abs(s.maat.y - b.maat.y) < b.a.hoogte + b.breedte).map((s) => (binnen(b) - binnen(s)) * b.maat.kant!);
   return Math.max(ZWENK.rand, (b.breedte / 2) * (Math.cos(b.a.beginhoek) + Math.sin(b.a.beginhoek)) - Math.max(0, Math.min(...naden)) / 2);
@@ -126,7 +126,8 @@ export function draaipuntenPassen(onder: PlaatsInvoer, schuifOnder: number, bove
  * zonder te raken (AK4). Is die er niet: de armen één armdikte (die van de laag eronder) verder naar buiten, bij de
  * kleinste verschuiving waarbij geen arm over een splitpen van de andere laag gaat. Liggen de armen eronder al verder naar
  * buiten, dan ligt de volgende laag weer tegen de wand. Past de laag daarboven dan niet, dan probeert de app de volgende
- * verschuiving. `fout`: de romp waarvan het armstel nergens past (`armstelPlaats`), met `plaatsen` op 0.
+ * verschuiving. `fout`: de romp waarvan het armstel nergens past (`armstelPlaats`), met `plaatsen` op 0: de bovenste bak van
+ * de twee waarvan de draaipunten in één wand komen.
  */
 export function armplaatsen(stellen: readonly PlaatsInvoer[]): { plaatsen: Map<string, Armplaats>; fout?: string } {
   const plaatsen = new Map<string, Armplaats>(stellen.map((s) => [s.romp, { schuif: 0, buiten: 0 }]));
@@ -154,6 +155,12 @@ export function armplaatsen(stellen: readonly PlaatsInvoer[]): { plaatsen: Map<s
     }
     return passend.get(k)!;
   };
+  /** AK3: past er geen verschuiving voor `b`, dan de bak waar het aan ligt: zijzelf, of een bak hoger in de keten. */
+  const schuldig = (o: PlaatsInvoer, so: number, b: PlaatsInvoer, diepte: number): { romp: string; diepte: number } => {
+    const eigen = Array.from({ length: Math.ceil(o.maat.bak.bekleed.lengte / STAP) + 1 }, (_, i) => i * STAP).filter((s) => draaipuntenPassen(o, so, b, s, randNaarMidden(b, stellen)));
+    const boven = opBak(b).find((x) => x.a.past && eigen.length > 0 && eigen.every((s) => !vrij(b, s, x).length));
+    return boven ? schuldig(b, eigen[0]!, boven, diepte + 1) : { romp: b.romp, diepte };
+  };
   function* keuzes(o: PlaatsInvoer, po: Armplaats, b: PlaatsInvoer): Generator<Armplaats> {
     const past = vrij(o, po.schuif, b);
     for (const schuif of past) if (!raakt(o, po.schuif, b, schuif, po.buiten > 0 ? "koppen" : "armen")) yield { schuif, buiten: 0 };
@@ -168,7 +175,8 @@ export function armplaatsen(stellen: readonly PlaatsInvoer[]): { plaatsen: Map<s
         if (zet(b, diepte + 1)) return true;
       }
       plaatsen.set(b.romp, { schuif: 0, buiten: 0 });
-      if (diepte > diepst) [diepst, fout] = [diepte, b.romp];
+      const s = schuldig(o, plaatsen.get(o.romp)!.schuif, b, diepte);
+      if (s.diepte > diepst) [diepst, fout] = [s.diepte, s.romp];
       return false;
     });
   const mis = stellen.filter((s) => !stellen.some((x) => x.romp === s.ouder)).filter((s) => !zet(s, 0));
