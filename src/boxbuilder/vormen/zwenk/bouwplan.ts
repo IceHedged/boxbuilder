@@ -69,7 +69,7 @@ export function montages(plan: Pick<ZwenkPlan, "bakken" | "anderen" | "soorten">
     // KL2, HB3: de losse rompen na de armen
     for (const v of uniek("los")) {
       const id = `${LOS_OP_RAND}.${v}`;
-      samen.push({ id, delen: [ouder, v], verbinding: "inzet", ...(bakIds.length ? { na: [bij(BAKKEN_OP_ARMEN, ouder)] } : eerder.length ? { na: eerder } : {}) });
+      samen.push({ id, delen: [ouder, v], verbinding: "schuif", ...(bakIds.length ? { na: [bij(BAKKEN_OP_ARMEN, ouder)] } : eerder.length ? { na: eerder } : {}) });
       gehangen.set(v, id);
     }
     // HB3: de splitpennen door de wand van de ouder komen tussen haar buitenkant en haar binnenkant
