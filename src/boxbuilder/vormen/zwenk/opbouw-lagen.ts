@@ -136,6 +136,16 @@ export function onderStand(o: Ontwerp): OnderStand | undefined {
   return { naam: ob.onder, soort: isLadekast(o) ? "ladekast" : "ladevak", ...(rijen !== undefined ? { rijen } : {}), Hi: { waarde: maat.Hi, vrij: rijen === undefined ? ob.knopen[ob.onder]?.maten?.Hi !== undefined : Math.abs(maat.Hi - onderHoogte(rijen)) > 1e-9 } };
 }
 
+/**
+ * OB6, OB8: paste de gebruiker de romp onder de doos aan (haar indeling, haar lades, een greep, wat erin zit, of de hoogte)?
+ * Dan vervalt dat als hij de andere soort kiest, en vraagt de app eerst.
+ */
+export function onderEigen(o: Ontwerp): boolean {
+  const stand = onderStand(o);
+  if (!stand) return false;
+  return stand.Hi.vrij || stand.rijen === undefined || JSON.stringify(rompRuimte(o, stand.naam)) !== JSON.stringify(ladeRijen(stand.rijen));
+}
+
 /** Het ontwerp met een andere hoogte van de romp eronder; null: de hoogte die bij haar rijen hoort. */
 export function metOnderHoogte(o: Ontwerp, Hi: number | null): Ontwerp {
   const ob = opbouwVan(o);

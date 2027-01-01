@@ -9,7 +9,7 @@ import { ZWENK, ZWENK_SPLITPEN } from "../../kern/modulair/boom";
 import { metArmNamen, metArmSoorten } from "./namen";
 import { metKnijpers, metVoetjesMontage } from "./bouwhulp";
 import { metKlepstop, metRompModules } from "./modules";
-import { opbouwVan } from "./opbouw";
+import { heeftOpbouw, opbouwVan } from "./opbouw";
 import { isOpbouwWijziging, pasOpbouw, type OpbouwWijziging } from "./opbouw-bediening";
 import { bouwZwenk, metZwenk, splitpenBlokken, splitpenPast, zwenkBouwplan, zwenkFouten, zwenkfoutSleutel, zwenkKeuze, type ZwenkWijziging } from "./regels";
 
@@ -46,7 +46,13 @@ export const ZWENK_REGELS: VormRegels = {
     return { soort: "zwenk", hb: { waarde: k.hb, vrij: m.zwenk?.hb !== undefined }, splitpen: { waarde: k.splitpen, vrij: m.zwenk?.splitpen !== undefined, min: ZWENK_SPLITPEN.min, max: ZWENK_SPLITPEN.max } };
   },
   // ZN1, ZN2: de wanden waar de armen draaien (`zwenkArmWand`) en de andere regels van de zwenkniveaus
-  fouten: (o, weiger) => zwenkFouten(o).map((f) => ({ sleutel: zwenkfoutSleutel(f), weigering: weiger(f.code, f.waarden) })),
+  // (27.35, FA9: bij een opbouw noemt de remedie de kleinste lengte; een bak die korter is dan haar ouder: ook minder kort)
+  fouten: (o, weiger) =>
+    zwenkFouten(o).map((f) => {
+      const w = weiger(f.code, f.waarden);
+      const kort = opbouwVan(o).knopen[f.romp ?? ""]?.korter !== undefined;
+      return { sleutel: zwenkfoutSleutel(f), weigering: f.code === "zwenkLengte" && heeftOpbouw(o) ? { ...w, remedie: `weiger.zwenkLengte.remedie${kort ? "Kort" : "Lengte"}` } : w };
+    }),
   // (bij de armen met de remedie van een ander vak)
   geenKant: (eerste) => (eerste.reden === "weiger.zwenkArmWand.reden" ? { ...eerste, reden: "weiger.zwenkArmVak.reden", remedie: "weiger.zwenkArmVak.remedie" } : eerste),
   // 27.31, ZN1–ZN4 (0.9.6): de zwenkniveaus: de doos en elke bak door dezelfde motor, daarna de bakken op de rand en de armen

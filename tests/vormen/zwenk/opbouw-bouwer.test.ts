@@ -107,7 +107,7 @@ describe("HB5, KA3: knijpers en kantelen", () => {
     expect(D4.r.hulpmiddelen!.some((h) => h.code === "knijper")).toBe(false);
   });
   it("de melding van het kantelen staat bij de beweging en bij Klaar; geen gewicht in de bakjes van een open trap", () => {
-    expect(P.r.meldingen.map((m) => m.code)).toContain("zwenk-opbouwKanteltTrap");
+    expect(P.r.meldingen.map((m) => m.code)).toContain("zwenk-opbouwKanteltTrapLengteLagen");
     for (const id of ["beweging", "klaar"]) expect(P.notities(id), id).toEqual(["Open en vol kan dit stuk kantelen. Houd de doos vast als je opent, of leg eerst iets zwaars onder in de doos."]);
     expect(zin(P.h("klaar").uitleg)).toMatch(/met de trap open\. Leg alleen gewicht in de doos, niet in de bakjes/);
     expect(STD.h("klaar").uitleg.sleutel).toBe("tstap.drogen.uitleg");

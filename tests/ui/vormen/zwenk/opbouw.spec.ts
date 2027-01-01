@@ -53,7 +53,7 @@ test("BD1, OB6, BD4: een middenbak erbij, een titel, en weer weg (de app vraagt 
   await expect(vorm.locator('[data-ob-koppeling-keuze="vast"]')).toHaveAttribute("aria-pressed", "true");
   // FA9: de doos van 200 is te kort voor een middenbak tussen de zwenkbakken: de weigering staat bij de muis, er verandert niets
   await vorm.locator("[data-ob-voeg-toe]").click();
-  await expect(page.locator("[data-weigering]")).toContainText("De armen passen niet op de bak. Maak de doos langer.");
+  await expect(page.locator("[data-weigering]")).toContainText("De armen passen niet op de bak. Maak de doos ten minste 239 mm lang.");
   await expect(rompen(page)).toHaveCount(2);
   await expect(boomRompen(page)).toHaveCount(3);
   await page.locator("#Li").fill("300");

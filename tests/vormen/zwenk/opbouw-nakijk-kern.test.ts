@@ -16,7 +16,7 @@ import type { Bekledingsvlak } from "../../../src/boxbuilder/kern/bekleding/vlak
 import { vertaal, type Sleutel } from "../../../src/i18n";
 import { etiketBedekt, naadWanden } from "../../../src/boxbuilder/vormen/zwenk/afleiding";
 import { boorgatTelling } from "../../../src/boxbuilder/vormen/zwenk/boorgaten";
-import { armenInEenVlak, kantelGevallen, pas, zwenkStellen } from "../../../src/boxbuilder/vormen/zwenk/controles";
+import { kantelGevallen, pas, zwenkStellen } from "../../../src/boxbuilder/vormen/zwenk/controles";
 import { zwenkFouten } from "../../../src/boxbuilder/vormen/zwenk/fouten";
 import { armenRaken } from "../../../src/boxbuilder/vormen/zwenk/koppeling/armplaats";
 import { TRAP, trapMaten } from "../../../src/boxbuilder/vormen/zwenk/koppeling/trap";
@@ -269,18 +269,18 @@ describe("AK4, BD6, HB9: Laag erbij: de armen in één vlak, of vulringen in de 
     return { o: metOpbouw(o, { ...opbouw, armstellen: Object.fromEntries(Object.entries(opbouw.armstellen!).map(([n, a]) => [n, { ...a, ...(nieuw.some((r) => { const k = opbouw.knopen[r]!.koppeling; return k.soort === "zwenk" && k.armstel === n; }) ? { breedte: 15 } : {}) }])) }), nieuw };
   };
   const boren = (o: Ontwerp): Ontwerp => ({ ...o, modulair: { ...o.modulair!, zwenk: { ...o.modulair!.zwenk, gaten: "boren" } } });
-  it.each([["zonder boren", (o: Ontwerp) => o, 3, 13], ["met boren", boren, 2, 13]] as const)("%s: armen van 15 vragen vulringen; `armenInEenVlak` kiest de breedste arm zonder", (_naam, doe, lagen, breedte) => {
+  it.each([["zonder boren", (o: Ontwerp) => o, 3, 13], ["met boren", boren, 2, 13]] as const)("%s: armen van 15 vragen vulringen; Laag erbij maakt de armen smaller, zonder vulringen", (_naam, doe, lagen, breedte) => {
     const { o, nieuw } = erbij(doe(voorbeeldRomp("zwenk")));
     const ringen = (x: Ontwerp) => (berekenTemplate(x).hulpmiddelen ?? []).filter((h) => h.code === "vulring");
     expect(zwenkStellen(o).some((s) => s.buiten)).toBe(true);
     // per bak 4 armen met elk 2 splitpennen
     expect(ringen(o)).toEqual([{ code: "vulring", lengte: lagen, breedte: 15, aantal: 16, regel: "hulpmiddel.regel.vulring" }]);
-    const vlak = armenInEenVlak(o, nieuw);
-    expect(zwenkStellen(vlak).filter((s) => nieuw.includes(s.romp)).map((s) => [s.keuze.breedte, s.buiten])).toEqual(nieuw.map(() => [breedte, undefined]));
-    expect(zwenkStellen(vlak).filter((s) => !nieuw.includes(s.romp)).every((s) => s.keuze.breedte === 15)).toBe(true);
+    // de bediening kiest een smallere arm, voor alle lagen even breed (`inEenVlak`)
+    const start = doe(voorbeeldRomp("zwenk"));
+    const vlak = metOpbouw(start, snel(start, "laagErbij").opbouw);
+    expect(zwenkStellen(vlak).map((s) => [s.keuze.breedte, s.buiten])).toEqual(zwenkStellen(vlak).map(() => [breedte, undefined]));
+    expect(zwenkStellen(vlak).length).toBe(2 + nieuw.length);
     expect([ringen(vlak), berekenTemplate(vlak).meldingen.filter((m) => m.code.includes("splitpenKort"))]).toEqual([[], []]);
-    // al in één vlak: niets te doen
-    expect(armenInEenVlak(vlak, nieuw)).toBe(vlak);
     expect(rompMaten(vlak).fouten).toEqual([]);
   });
 });

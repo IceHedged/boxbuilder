@@ -7,13 +7,17 @@
   import Keuzelijst from "../../../gedeeld/ui/raam/Keuzelijst.svelte";
   import { vul, type Sleutel } from "../../../i18n";
   import { t, taal } from "../../../i18n/taal.svelte";
+  import { isWeigering, pasToe, type Gereedschap } from "../../kern/modulair/gereedschap";
   import Getalveld from "../../ui/Getalveld.svelte";
+  import { weigerTekst } from "../../ui/namen";
+  import type { Ontwerp } from "../../kern/ontwerp";
   import type { OpbouwpaneelProps } from "../../ui/studio/vormpanelen";
   import { rompNaamVan } from "./namen";
-  import { MAX_LAAG, opbouwVan, trapVan, type Zone } from "./opbouw";
+  import { MAX_LAAG, opbouwVan, trapVan, type Opbouw, type Zone } from "./opbouw";
   import { haalWeg, KOPPELINGEN, koppelingKan, metTitel, opbouwStand, TITEL_MAX, vervalt, vervaltArmstel, voegRomp, voorbeeldIn, type KoppelSoort, type OpbouwWijziging, type RompRij, type ZoneKeuze } from "./opbouw-bediening";
-  import { ouderInfo, ouderKeuze, plaatsVlakken, type OuderReden } from "./opbouw-lagen";
-  import { metPlaats, sleepDoelen, snel, snelleKeuzes, type SleepDoel, type SnelReden, type SnelStand } from "./opbouw-romp";
+  import type { EronderSoort } from "./eronder";
+  import { onderEigen, onderStand, ouderInfo, ouderKeuze, plaatsVlakken, type OuderReden } from "./opbouw-lagen";
+  import { inEenVlak, metPlaats, sleepDoelen, snel, snelleKeuzes, type SleepDoel, type SnelReden, type SnelStand } from "./opbouw-romp";
   import RompBediening from "./RompBediening.svelte";
   import { VOORBEELDEN_OPBOUW } from "./voorbeeld-opbouw";
   import { DOOS } from "./zones";
@@ -40,12 +44,23 @@
   // BD6: de snelle keuzes doen hetzelfde als de stappen van "+ Romp"
   const snelle = $derived(snelleKeuzes(ontwerp));
   const SNELREDEN: Record<Exclude<SnelReden, "laag">, Sleutel> = { midden: "box.opbouwb.snel.bezet", heleRand: "box.opbouwb.snel.heleRand", geenZwenk: "box.opbouwb.snel.geenZwenk" };
-  const snelReden = (x: SnelReden) => (x === "laag" ? laagReden() : t(SNELREDEN[x]));
+  // (OB3, BD8: een romp onder de doos of een laag erbij: de remedie is een laag weghalen, niet een lagere romp kiezen)
+  const snelReden = (x: SnelReden) => (x === "laag" ? vul(t("box.opbouwb.snel.laag"), { max: String(MAX_LAAG) }) : t(SNELREDEN[x]));
+  function zetOnder(soort: EronderSoort) {
+    wissel = null;
+    if (pas({ onder: soort }, t(`box.opbouwb.snel.${soort}` as Sleutel))) kies(`${opbouwVan(ontwerp).onder}~`);
+  }
+  /** OB6, OB8: de andere soort vervangt de lades: paste de gebruiker die aan, dan vraagt de app eerst. */
+  function kiesOnder(soort: EronderSoort) {
+    if (!onderEigen(ontwerp)) return zetOnder(soort);
+    nieuw = weg = null;
+    wissel = soort;
+  }
   function kiesSnel({ id, aan }: SnelStand) {
     if (id === "ladevak" || id === "ladekast") {
       // OB8: staat zij er al, dan vraagt de app eerst (OB6) en haalt haar weg
-      if (aan) { nieuw = null; weg = opbouwVan(ontwerp).onder ?? null; }
-      else if (pas({ onder: id }, t(`box.opbouwb.snel.${id}` as Sleutel))) kies(`${opbouwVan(ontwerp).onder}~`);
+      if (aan) { nieuw = wissel = null; weg = opbouwVan(ontwerp).onder ?? null; }
+      else kiesOnder(id);
       return;
     }
     const { opbouw, naam } = snel($state.snapshot(ontwerp), id);
@@ -53,7 +68,13 @@
   }
   // BD3: slepen: de romp die gesleept wordt; de vrije plaatsen op haar ouder en op de andere rompen lichten op (BD1) en nemen haar aan
   let sleep = $state<string | null>(null);
-  const sleepPlaatsen = $derived(sleep === null ? [] : sleepDoelen(ontwerp, sleep));
+  const sleepPlaatsen = $derived(sleep === null ? [] : sleepDoelen(ontwerp, sleep, pastNiet));
+  /** BD3, PA1: de weigering van het gereedschap, vooraf: een plaats waar de romp niet past, is grijs. */
+  function pastNiet(opbouw: Opbouw): string | undefined {
+    const uit = pasToe($state.snapshot(ontwerp) as Ontwerp, { soort: "zwenk", opbouw } as Gereedschap, "");
+    return isWeigering(uit) ? weigerTekst(uit) : undefined;
+  }
+  const doelReden = (d: SleepDoel) => (d.reden === "laag" ? laagReden() : d.reden === "past" ? d.tekst : d.reden ? t("box.opbouwb.zone.bezet") : undefined);
   const sleepOuders = $derived([...new Set(sleepPlaatsen.map((d) => d.ouder))]);
   function laatLos({ zone, ouder: naar }: SleepDoel) {
     const wie = sleep;
@@ -85,13 +106,17 @@
   });
   // OB6: de romp waarvoor de vraag "weghalen?" open staat
   let weg = $state<string | null>(null);
+  // OB6, OB8: de andere soort onder de doos waarvoor de vraag "vervangen?" open staat
+  let wissel = $state<EronderSoort | null>(null);
   $effect(() => {
     // de romp van de vraag is er niet meer (Ongedaan maken, een voorbeeld): de vraag gaat dicht
     if (weg !== null && !stand.rompen.some((r) => r.naam === weg)) weg = null;
+    const onder = onderStand(ontwerp)?.soort;
+    if (wissel !== null && (onder === undefined || onder === wissel)) wissel = null;
   });
 
   function begin() {
-    weg = null;
+    weg = wissel = null;
     const vrij = stand.zones.find((z) => z.vrij)?.zone ?? null;
     nieuw = { ouder: ouder.ouder, zone: vrij, koppeling: vrij && koppelingKan(vrij, "zwenk", info) ? "zwenk" : "vast" };
   }
@@ -102,7 +127,7 @@
   function voegToe() {
     if (!nieuw?.zone) return;
     const { opbouw, naam } = voegRomp($state.snapshot(ontwerp), { zone: nieuw.zone, koppeling: nieuw.koppeling, ouder: nieuw.ouder });
-    if (!pas({ opbouw }, t("box.opbouwb.nieuw"))) return;
+    if (!pas({ opbouw: inEenVlak(ontwerp, opbouw, naam) }, t("box.opbouwb.nieuw"))) return;
     nieuw = null;
     // BD2: de nieuwe romp is de romp waarin gewerkt wordt
     kies(`${naam}~`);
@@ -153,6 +178,35 @@
     </span>
   </div>
 
+  <!-- BD1, BD6: "+ Romp" staat bij de snelle keuzes: hoe veel rompen er ook zijn, zij blijft boven in het venster -->
+  {#if nieuw}
+    <!-- BD1: een plaats (zone) en een koppeling; een keuze die niet kan, is grijs en toont haar reden -->
+    <div class="vraag" data-ob-nieuw-vorm use:inBeeld>
+      <span data-ob-ouder={ouder.ouder} data-tip={t("box.opbouwb.op.tip")}>{vul(t("box.opbouwb.op"), { naam: naamVan(ouder.ouder) })}</span>
+      <span class="kop">{t("box.opbouwb.zone")}</span>
+      <span class="rij">
+        {#each stand.zones as z (z.zone)}
+          <button type="button" class="chip" class:grijs={!z.vrij} data-ob-zone-keuze={z.zone} aria-pressed={nieuw.zone === z.zone} aria-disabled={z.vrij ? undefined : "true"} data-tip={zoneReden(z)}
+            onclick={() => z.vrij && kiesZone(z.zone)}>{zoneTekst(z.zone)}</button>
+        {/each}
+      </span>
+      <span class="kop">{t("box.opbouwb.koppeling")}</span>
+      <span class="rij">
+        {#each KOPPELINGEN as k (k)}
+          {@const kan = nieuw.zone !== null && koppelingKan(nieuw.zone, k, info)}
+          <button type="button" class="chip" class:grijs={!kan} data-ob-koppeling-keuze={k} aria-pressed={kan && nieuw.koppeling === k} aria-disabled={kan ? undefined : "true"} data-tip={kan || nieuw.zone === null ? undefined : t(nieuw.zone === "heleRand" ? "box.opbouwb.koppeling.kanNietHeel" : "box.opbouwb.koppeling.kanNiet")}
+            onclick={() => kan && nieuw && (nieuw = { ...nieuw, koppeling: k })}>{t(`box.opbouwb.koppeling.${k}` as Sleutel)}</button>
+        {/each}
+      </span>
+      <span class="rij">
+        <button type="button" class="chip hoofd" data-ob-voeg-toe disabled={nieuw.zone === null} onclick={voegToe}>{t("box.opbouwb.voegToe")}</button>
+        <button type="button" class="chip" data-ob-nieuw-nee onclick={() => (nieuw = null)}>{t("box.opbouwb.annuleren")}</button>
+      </span>
+    </div>
+  {:else}
+    <div class="rij"><button type="button" class="chip" class:grijs={ouder.reden} data-ob-nieuw aria-disabled={ouder.reden ? "true" : undefined} data-tip={nieuwReden} onclick={() => !ouder.reden && begin()}>{t("box.opbouwb.nieuw")}</button></div>
+  {/if}
+
   <!-- FA10: een voorbeeld vervangt het ontwerp (met Ongedaan maken terug) -->
   <div class="regel">
     <span class="kop">{t("box.opbouwb.voorbeeld")}</span>
@@ -198,7 +252,7 @@
             onchange={(e) => zetTitel(r.naam, e.currentTarget)} onkeydown={(e) => { e.stopPropagation(); if (e.key === "Enter") e.currentTarget.blur(); }} />
           <span class="zacht soort">{soortTekst(r)}</span>
           <button type="button" class="chip" data-ob-kies aria-pressed={gekozen === r.naam} aria-label={vul(t("box.opbouwb.kies"), { naam: naamVan(r.naam) })} data-tip={vul(t("box.opbouwb.kies"), { naam: naamVan(r.naam) })} onclick={() => kies(`${r.naam}~`)}>⋯</button>
-          <button type="button" class="chip" data-ob-weg aria-label={vul(t("box.opbouwb.weg"), { naam: heelNaam(r.naam) })} data-tip={vul(t("box.opbouwb.weg"), { naam: heelNaam(r.naam) })} onclick={() => { nieuw = null; weg = r.naam; }}>×</button>
+          <button type="button" class="chip" data-ob-weg aria-label={vul(t("box.opbouwb.weg"), { naam: heelNaam(r.naam) })} data-tip={vul(t("box.opbouwb.weg"), { naam: heelNaam(r.naam) })} onclick={() => { nieuw = wissel = null; weg = r.naam; }}>×</button>
         </li>
         {/if}
       {/each}
@@ -211,7 +265,7 @@
           <span class="rij">
             {#if sleepOuders.length > 1}<span class="zacht">{naamVan(n)}:</span>{/if}
             {#each sleepPlaatsen.filter((d) => d.ouder === n) as d (d.zone)}
-              <span class="chip doel" class:grijs={d.reden} class:vrij={!d.reden} role="button" tabindex="-1" data-ob-sleep-zone={d.zone} data-ob-sleep-ouder={n} aria-disabled={d.reden ? "true" : undefined} data-tip={d.reden === "laag" ? laagReden() : d.reden ? t("box.opbouwb.zone.bezet") : undefined}
+              <span class="chip doel" class:grijs={d.reden} class:vrij={!d.reden} role="button" tabindex="-1" data-ob-sleep-zone={d.zone} data-ob-sleep-ouder={n} aria-disabled={d.reden ? "true" : undefined} data-tip={doelReden(d)}
                 ondragover={(e) => !d.reden && e.preventDefault()} ondrop={(e) => { e.preventDefault(); if (!d.reden) laatLos(d); }}>{zoneTekst(d.zone)}</span>
             {/each}
           </span>
@@ -222,7 +276,7 @@
 
   {#if gekozen !== null}
     <!-- BD4, BD5, MO3: de eigenschappen van de gekozen romp -->
-    <RompBediening {ontwerp} romp={gekozen} naam={heelNaam(gekozen)} {doe} />
+    <RompBediening {ontwerp} romp={gekozen} naam={heelNaam(gekozen)} {doe} {kiesOnder} />
   {/if}
 
   {#if weg !== null}
@@ -237,32 +291,16 @@
     </div>
   {/if}
 
-  {#if nieuw}
-    <!-- BD1: een plaats (zone) en een koppeling; een keuze die niet kan, is grijs en toont haar reden -->
-    <div class="vraag" data-ob-nieuw-vorm use:inBeeld>
-      <span data-ob-ouder={ouder.ouder} data-tip={t("box.opbouwb.op.tip")}>{vul(t("box.opbouwb.op"), { naam: naamVan(ouder.ouder) })}</span>
-      <span class="kop">{t("box.opbouwb.zone")}</span>
+  {#if wissel !== null}
+    <!-- OB6, OB8: van ladevak naar ladekast of andersom: de app vraagt eerst, en noemt wat vervalt -->
+    <div class="vraag" role="alertdialog" aria-label={t(`box.opbouwb.onder.wissel.${wissel}` as Sleutel)} data-ob-wissel use:inBeeld>
+      <span>{t(`box.opbouwb.onder.wissel.${wissel}` as Sleutel)}</span>
+      <span class="zacht">{t("box.opbouwb.onder.wisselGevolg")}</span>
       <span class="rij">
-        {#each stand.zones as z (z.zone)}
-          <button type="button" class="chip" class:grijs={!z.vrij} data-ob-zone-keuze={z.zone} aria-pressed={nieuw.zone === z.zone} aria-disabled={z.vrij ? undefined : "true"} data-tip={zoneReden(z)}
-            onclick={() => z.vrij && kiesZone(z.zone)}>{zoneTekst(z.zone)}</button>
-        {/each}
-      </span>
-      <span class="kop">{t("box.opbouwb.koppeling")}</span>
-      <span class="rij">
-        {#each KOPPELINGEN as k (k)}
-          {@const kan = nieuw.zone !== null && koppelingKan(nieuw.zone, k, info)}
-          <button type="button" class="chip" class:grijs={!kan} data-ob-koppeling-keuze={k} aria-pressed={kan && nieuw.koppeling === k} aria-disabled={kan ? undefined : "true"} data-tip={kan || nieuw.zone === null ? undefined : t(nieuw.zone === "heleRand" ? "box.opbouwb.koppeling.kanNietHeel" : "box.opbouwb.koppeling.kanNiet")}
-            onclick={() => kan && nieuw && (nieuw = { ...nieuw, koppeling: k })}>{t(`box.opbouwb.koppeling.${k}` as Sleutel)}</button>
-        {/each}
-      </span>
-      <span class="rij">
-        <button type="button" class="chip hoofd" data-ob-voeg-toe disabled={nieuw.zone === null} onclick={voegToe}>{t("box.opbouwb.voegToe")}</button>
-        <button type="button" class="chip" data-ob-nieuw-nee onclick={() => (nieuw = null)}>{t("box.opbouwb.annuleren")}</button>
+        <button type="button" class="chip hoofd" data-ob-wissel-ja onclick={() => wissel && zetOnder(wissel)}>{t("box.opbouwb.onder.wisselJa")}</button>
+        <button type="button" class="chip" data-ob-wissel-nee onclick={() => (wissel = null)}>{t("box.opbouwb.annuleren")}</button>
       </span>
     </div>
-  {:else}
-    <div class="rij"><button type="button" class="chip" class:grijs={ouder.reden} data-ob-nieuw aria-disabled={ouder.reden ? "true" : undefined} data-tip={nieuwReden} onclick={() => !ouder.reden && begin()}>{t("box.opbouwb.nieuw")}</button></div>
   {/if}
 </div>
 
@@ -271,9 +309,9 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
-    margin-top: 8px;
-    padding-top: 8px;
-    border-top: 1px solid var(--rand);
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--rand);
   }
   .regel {
     display: flex;
@@ -304,7 +342,13 @@
     /* BD1: de inspringing per laag */
     margin-left: calc(var(--in, 0) * 12px);
   }
+  /* BD3: de doelen blijven in beeld, hoe ver het venster ook geschoven is */
   .doelen {
+    position: sticky;
+    bottom: 0;
+    padding: 6px 0;
+    background: var(--papier);
+    border-top: 1px solid var(--rand);
     display: flex;
     flex-direction: column;
     gap: 3px;

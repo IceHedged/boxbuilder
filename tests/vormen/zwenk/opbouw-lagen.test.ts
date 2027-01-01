@@ -237,8 +237,8 @@ describe("VG1, KA3: de volgorde en het kantelen", () => {
     const eenKant = [1, 2, 3].map((n) => { const o = kaal(300, n); return kantelGevallen(o, berekenTemplate(o)).find((g) => g.geval === "eenKant" && g.kant === "links")!; });
     expect(eenKant[1]!.x).toBeLessThan(eenKant[0]!.x);
     expect(eenKant[2]!.x).toBeLessThan(eenKant[1]!.x);
-    expect(R5.meldingen.map((m) => m.code)).toEqual(["zwenk-opbouwKanteltEenKant"]);
-    expect(R4.meldingen.map((m) => m.code)).toEqual(["klepstopLus", "zwenk-opbouwKanteltEenKant"]);
+    expect(R5.meldingen.map((m) => m.code)).toEqual(["zwenk-opbouwKanteltEenKantLagen"]);
+    expect(R4.meldingen.map((m) => m.code)).toEqual(["klepstopLus", "zwenk-opbouwKanteltEenKantLagen"]);
   });
 });
 

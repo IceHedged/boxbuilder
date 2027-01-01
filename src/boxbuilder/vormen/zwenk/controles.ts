@@ -9,10 +9,11 @@ import { matPunt, type Blok3D, type Vec3 } from "../../kern/ruimte";
 import { standInFasen, standMatrices, type Beweging, type Stand } from "../../kern/stand";
 import type { TemplateMelding } from "../../kern/templates/type";
 import { armstelMaten, type ArmstelMaten } from "./armstel";
+import { kantelRemedie } from "./kantel-remedie";
 import { armplaatsen, randNaarMidden, type Armplaats, type PlaatsInvoer } from "./koppeling/armplaats";
 import { boomFouten, heeftOpbouw, metOpbouw, opbouwVan, werkwijze, type Armstel } from "./opbouw";
 import { trapFouten, trapSplitpenKort, trapStellen, type Trapcode } from "./trap-regels";
-import { ARMSTEL, armstelKeuze, DOOS, MIDDENBAK, rompMaten, type RompMaat } from "./zones";
+import { armstelKeuze, DOOS, MIDDENBAK, onthoud, rompMaten, type Geheugen, type RompMaat } from "./zones";
 
 const r6 = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
 const r1 = (x: number) => Math.round(x * 10) / 10 + 0;
@@ -53,17 +54,15 @@ export const zwenkStellen = (o: Ontwerp): Zwenkstel[] => geplaatsteStellen(o).st
 
 /** AK3, AK4: de armstellen op hun plaats in de wand (koppeling/armplaats.ts); `fout`: de romp waarvan het armstel nergens past. */
 function geplaatsteStellen(o: Ontwerp): { stellen: Zwenkstel[]; fout?: string } {
-  const al = STELLEN.get(o);
-  if (al) return al;
+  return onthoud(STELLEN, o, () => plaatsStellen(o));
+}
+const STELLEN: Geheugen<{ stellen: Zwenkstel[]; fout?: string }> = new WeakMap();
+function plaatsStellen(o: Ontwerp): { stellen: Zwenkstel[]; fout?: string } {
   const kaal = kaleStellen(o, () => ({}));
   const { plaatsen, fout } = armplaatsen(plaatsInvoer(o, kaal));
   const anders = [...plaatsen.values()].some((x) => x.schuif !== 0 || x.buiten !== 0);
-  const uit = { stellen: anders ? kaleStellen(o, (romp) => plaatsen.get(romp) ?? {}) : kaal, ...(fout !== undefined ? { fout } : {}) };
-  STELLEN.set(o, uit);
-  return uit;
+  return { stellen: anders ? kaleStellen(o, (romp) => plaatsen.get(romp) ?? {}) : kaal, ...(fout !== undefined ? { fout } : {}) };
 }
-/** Een ontwerp verandert niet (elke wijziging is een nieuw object): de armstellen per ontwerp onthouden. */
-const STELLEN = new WeakMap<Ontwerp, { stellen: Zwenkstel[]; fout?: string }>();
 
 const plaatsInvoer = (o: Ontwerp, stellen: readonly Zwenkstel[]): PlaatsInvoer[] => stellen.map((s) => ({ romp: s.romp, ouder: s.ouder, maat: s.maat, breedte: s.keuze.breedte, dik: s.keuze.lagen * (o.instellingen.t ?? standaardInstellingen.t) + 2 * P, splitpen: s.keuze.splitpen, a: s.a }));
 
@@ -247,24 +246,6 @@ export function plaatsFout(o: Ontwerp): Controlefout<"armstelPlaats" | "armstelP
     return [{ code: "armstelPlaats", romp, waarden: { lengte: nu, min: hoog / 2 } }];
   }
   return [{ code: "armstelPlaatsVast", romp, waarden: { max } }];
-}
-
-/**
- * AK4, BO5, BD6 (voorlopig): het ontwerp met smallere armen aan deze rompen, zodat de armen van alle lagen in één vlak liggen: dan zijn er
- * geen vulringen nodig en is het been van 12 lang genoeg. De breedste arm die past, op 1, van de breedte van nu tot 10. Liggen de armen al in
- * één vlak, of helpt smaller niet: `o` zelf. Voor "Laag erbij": `rompen` zijn de nieuwe zwenkbakken.
- */
-export function armenInEenVlak(o: Ontwerp, rompen: readonly string[]): Ontwerp {
-  const goed = (x: Ontwerp) => { const g = geplaatsteStellen(x); return g.fout === undefined && g.stellen.every((s) => s.a.past && !s.buiten); };
-  const eigen = zwenkStellen(o).filter((s) => rompen.includes(s.romp));
-  if (!eigen.length || goed(o)) return o;
-  const ob = opbouwVan(o);
-  for (let breedte = Math.ceil(Math.max(...eigen.map((s) => s.keuze.breedte))) - 1; breedte >= ARMSTEL.breedteMin; breedte--) {
-    const smal = eigen.map((s) => [s.armstel, { ...ob.armstellen![s.armstel]!, breedte: Math.min(breedte, s.keuze.breedte) }] as const);
-    const x = metOpbouw(o, { ...ob, armstellen: { ...ob.armstellen, ...Object.fromEntries(smal) } });
-    if (goed(x)) return x;
-  }
-  return o;
 }
 
 // ---- het been van de splitpen (BO5)
@@ -473,19 +454,25 @@ export function kantelGevallen(o: Ontwerp, r: Beweging): Kantelgeval[] {
   return uit;
 }
 
+export type Kantelcode = `opbouwKantelt${"Leeg" | "Vol" | "EenKant" | "Trap"}${"" | "Lengte" | "Lagen" | "LengteLagen"}`;
+
 /**
  * KA1, KA4: ligt het zwaartepunt in een geval minder dan de marge binnen de rand van het grondvlak, dan de melding
  * `opbouwKantelt…` van het ergste geval (leeg, vol, één kant of de trap vol en open), met hoe ver het buiten de veilige rand
- * ligt (op 0,1). Een melding, geen weigering.
+ * ligt (op 0,1). Een melding, geen weigering. ET5: het eind van de code noemt wat helpt (`Lengte`, `Lagen`, allebei of niets:
+ * kantel-remedie.ts), met de waarden.
  */
-export function kantelen(o: Ontwerp, r: Beweging): Controlefout<"opbouwKanteltLeeg" | "opbouwKanteltVol" | "opbouwKanteltEenKant" | "opbouwKanteltTrap">[] {
+export function kantelen(o: Ontwerp, r: Beweging): Controlefout<Kantelcode>[] {
   const fout = kantelGevallen(o, r).filter((g) => g.buiten > 1e-9);
   if (!fout.length) return [];
   // het ergste eerst: leeg kantelen is erger dan vol, vol erger dan één kant vol
   const rang = { leeg: 0, vol: 1, eenKant: 2, trap: 3 } as const;
   const erg = fout.reduce((a, b) => (rang[b.geval] < rang[a.geval] || (rang[b.geval] === rang[a.geval] && b.buiten > a.buiten) ? b : a));
-  const code = erg.geval === "leeg" ? ("opbouwKanteltLeeg" as const) : erg.geval === "vol" ? ("opbouwKanteltVol" as const) : erg.geval === "trap" ? ("opbouwKanteltTrap" as const) : ("opbouwKanteltEenKant" as const);
-  return [{ code, waarden: { buiten: r1(erg.buiten), marge: kantelKeuze(o).marge } }];
+  const keuze = kantelKeuze(o);
+  const help = kantelRemedie(o, fout, keuze);
+  const remedie = `${help.lengte !== undefined ? "Lengte" : ""}${help.lagen !== undefined ? "Lagen" : ""}` as const;
+  const geval = ({ leeg: "Leeg", vol: "Vol", eenKant: "EenKant", trap: "Trap" } as const)[erg.geval];
+  return [{ code: `opbouwKantelt${geval}${remedie}`, waarden: { buiten: r1(erg.buiten), marge: keuze.marge, ...help } }];
 }
 
 // ---- samen

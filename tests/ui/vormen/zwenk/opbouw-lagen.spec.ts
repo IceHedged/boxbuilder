@@ -108,6 +108,8 @@ test("BD6, OB8, MO5, FA9: een ladevak eronder, een ladekast met meer rijen, een 
   // BD7: de schuiven noemen de ladekast
   await openDicht(page);
   await expect(page.locator("[data-open-dicht]").getByRole("slider", { name: "Ladekast · Lade 2" })).toBeVisible();
+  // (het venster Open en dicht ligt over de snelle keuzes: eerst dicht)
+  await page.getByRole("toolbar", { name: "Werkbalk" }).getByRole("button", { name: "Open en dicht" }).click();
   // nog een keer kiezen: de app vraagt eerst (OB6)
   await snel(page, "ladekast").click();
   await expect(bediening(page).locator("[data-ob-bevestig]")).toContainText("Ladekast weghalen?");

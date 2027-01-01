@@ -98,14 +98,24 @@ export const schalenVan = (ob: Opbouw, ouder: string): string[] => kinderenVan(o
  * romp aan een armstel) en een plaats die de koppeling niet aanneemt (`opbouwPlaats`; `opbouwTrap`: een trap niet op de hele rand; niet gebouwd).
  */
 export function rompMaten(o: Ontwerp): { rompen: RompMaat[]; fouten: Zonefout[] } {
-  const al = ONTHOUDEN.get(o);
-  if (al) return al;
-  const nieuw = leidAf(o);
-  ONTHOUDEN.set(o, nieuw);
-  return nieuw;
+  return onthoud(ONTHOUDEN, o, () => leidAf(o));
 }
-/** Een ontwerp verandert niet (elke wijziging is een nieuw object): de afleiding per ontwerp onthouden. */
-const ONTHOUDEN = new WeakMap<Ontwerp, { rompen: RompMaat[]; fouten: Zonefout[] }>();
+const ONTHOUDEN: Geheugen<{ rompen: RompMaat[]; fouten: Zonefout[] }> = new WeakMap();
+
+/** Een uitkomst per ontwerp, met de afdruk van de velden waar zij uit volgt. */
+export type Geheugen<T> = WeakMap<Ontwerp, { afdruk: string; uit: T }>;
+/**
+ * De uitkomst per ontwerp onthouden. Het scherm wijzigt een maat in het ontwerp zelf (hetzelfde object): de uitkomst geldt
+ * alleen zolang de maten van de doos, de instellingen en het veld `zwenk` gelijk blijven.
+ */
+export function onthoud<T>(geheugen: Geheugen<T>, o: Ontwerp, reken: () => T): T {
+  const afdruk = JSON.stringify([o.parameters.Li?.waarde, o.parameters.Wi?.waarde, o.parameters.Hi?.waarde, o.instellingen, o.modulair?.zwenk]);
+  const al = geheugen.get(o);
+  if (al?.afdruk === afdruk) return al.uit;
+  const uit = reken();
+  geheugen.set(o, { afdruk, uit });
+  return uit;
+}
 function leidAf(o: Ontwerp): { rompen: RompMaat[]; fouten: Zonefout[] } {
   const ob = opbouwVan(o);
   const t = o.instellingen.t ?? standaardInstellingen.t;

@@ -11,7 +11,7 @@
   // TO1 (0.9.6, stap D; V581): met de scharnierhoek voor noemt de boom de kant zoals de gebruiker haar ziet
   import { kantInBeeld, scharnierInBeeld } from "../../kern/modulair/romp-bediening";
   import { staat } from "../staat.svelte";
-  // 27.35, BD1 (0.9.12): de bediening van de vorm onder de boom (het register vormpanelen.ts); alleen met `doe`
+  // 27.35, BD1 (0.9.12): de bediening van de vorm boven de boom (het register vormpanelen.ts); alleen met `doe`
   import { basisInvoer } from "../../kern/modulair/romp-bediening";
   import type { Gereedschap } from "../../kern/modulair/gereedschap";
   import { OPBOUWPANELEN, type OpbouwpaneelProps } from "./vormpanelen";
@@ -78,8 +78,9 @@
   </li>
 {/snippet}
 
-<ul class="boom" data-opbouw-boom>{@render tak(boom)}</ul>
+<!-- BD6: de snelle keuzes staan boven in het venster, dus boven de boom -->
 {#if Bediening && doe}<Bediening ontwerp={staat.ontwerp} {kies} {doe} {romp} {wijs} />{/if}
+<ul class="boom" data-opbouw-boom>{@render tak(boom)}</ul>
 
 <style>
   ul {

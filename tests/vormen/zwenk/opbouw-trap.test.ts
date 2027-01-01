@@ -164,7 +164,7 @@ describe("AT1–AT6: het proefstuk gebouwd", () => {
     const geval = kantelGevallen(P, R).find((g) => g.geval === "trap")!;
     expect(geval.x).toBeCloseTo(-118.02, 1);
     // het proefstuk ligt dan 5,8 voorbij de marge van 10 (niet voorbij de rand): de melding, geen weigering
-    expect(R.meldingen).toEqual([{ code: "zwenk-opbouwKanteltTrap", waarden: { buiten: 5.8, marge: 10 } }]);
+    expect(R.meldingen).toEqual([{ code: "zwenk-opbouwKanteltTrapLengteLagen", waarden: { buiten: 5.8, marge: 10, lengte: 260, lagen: 2 } }]);
     expect(berekenTemplate(trap(2)).meldingen).toEqual([]);
   });
   it("HB5, HB7: eerst de stopnok, dan de strips, dan elk bakje; de handleiding rekent alle stappen", () => {
