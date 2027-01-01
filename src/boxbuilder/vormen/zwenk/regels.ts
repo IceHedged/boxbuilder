@@ -113,6 +113,8 @@ export interface ZwenkPlan {
   kap?: KapPlan;
   /** 27.35, BO1 (0.9.12): de werkwijze boren; ontbreekt: aftekenen en prikken. */
   gaten?: "boren";
+  /** 27.35, OB2, HB2 (0.9.12): een eigen opbouw: de doos heeft haar bouwplan ook als er niets op haar rand gebouwd is; ontbreekt: de standaard. */
+  eigen?: true;
 }
 
 /** VG1: een beweging van `lades` die geen lade is: een dek, een plateau, een inzet of een losse bak gaat omhoog of eraf. */
@@ -178,6 +180,7 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
     bakken: [],
     soorten,
     ...(werkwijze(o).boren ? { gaten: "boren" as const } : {}),
+    ...(heeftOpbouw(o) ? { eigen: true as const } : {}),
   };
   const eind = (r: TemplateResultaat): TemplateResultaat => {
     // ZN2 (V556; V571): de melding van `zwenkHoogte` zegt welk deel te laag is: een eigen tekst voor de bak en de doos

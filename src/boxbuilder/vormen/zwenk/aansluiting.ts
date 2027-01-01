@@ -65,7 +65,8 @@ export const ZWENK_REGELS: VormRegels = {
   // AT4, HB5: de knijpers voor de stopnokken in de stuklijst; OB8, SI2: de voetjes tussen de buitenkant en de binnenkant van de romp eronder
   bouw: (o, h) => metVoetjesMontage(o, metKapDelen(metKnijpers(metArmNamen(bouwZwenk(o, h.berekenRomp, h.voegHulpmiddel))))),
   // ZN1 (0.9.6): als de bakken gebouwd zijn (anders staat er een gewone doos); 27.35, KL1, KL2: ook met alleen vaste of losse rompen
-  bouwplan: (r) => (r.modulair?.zwenk?.bakken.length || r.modulair?.zwenk?.anderen?.length || r.modulair?.zwenk?.onder || r.modulair?.zwenk?.kap ? metArmSoorten(zwenkBouwplan(r)) : undefined),
+  // 27.35, HB2, SA1: een eigen opbouw altijd, ook als er niets op de rand staat of als dat geweigerd is: wat in de doos zit, houdt zijn stappen
+  bouwplan: (r) => (r.modulair?.zwenk?.bakken.length || r.modulair?.zwenk?.eigen ? metArmSoorten(zwenkBouwplan(r)) : undefined),
   // 27.35, MO2, MO3, HB2 (0.9.12): de losse doos van een romp heeft haar klepstop en haar handvatschot, zoals in het geheel
   // 27.35, MO5: de romp onder de doos ook los met wanden C tot de voorrand
   losseDoos(o, romp, los0, bereken) {

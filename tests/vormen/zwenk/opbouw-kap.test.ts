@@ -8,6 +8,8 @@ import { leesOntwerp, schrijfOntwerp } from "../../../src/boxbuilder/kern/bestan
 import { kb5Van } from "../../../src/boxbuilder/kern/botsing-baan";
 import { regelsVan } from "../../../src/boxbuilder/kern/contract/vormen-regels";
 import { verzamel } from "../../../src/boxbuilder/kern/cricut/verzamelen";
+import { dekking, handleidingStappen, volgordeFouten } from "../../../src/boxbuilder/kern/handleiding";
+import { invarianten } from "../../../src/boxbuilder/kern/invarianten";
 import { schuiven } from "../../../src/boxbuilder/kern/modulair/schuiven";
 import { pasToe } from "../../../src/boxbuilder/kern/modulair/gereedschap";
 import { dichteWandenVan, rompNamen } from "../../../src/boxbuilder/kern/modulair/rompen";
@@ -310,6 +312,27 @@ describe("SA1, SA6, 7.9: de fouten en de afleiding", () => {
     expect(codes(anders((ob) => void (ob.knopen.r5 = { ...schaal("achter"), ouder: "r1" })))).toContainEqual(["opbouwPlaats", "r5"]);
     expect(codes(anders((ob) => void (ob.knopen.r6 = { ouder: "r4", plaats: { op: "midden" }, koppeling: { soort: "vast" } })))).toEqual([["opbouwPlaats", "r6"]]);
     expect(codes(anders((ob) => void (ob.knopen.r4!.maten = { Li: 200 })))).toEqual([["opbouwMaat", "r4"]]);
+  });
+  it("KL4: een bak aan een scharnier (uit een bestand): `opbouwPlaats`; zij wordt niet stil een vaste bak", () => {
+    for (const op of ["links", "midden", "heleRand"] as const) {
+      const o = met({ knopen: { r1: { plaats: { op }, koppeling: { soort: "scharnier" } } } });
+      expect(codes(o), op).toEqual([["opbouwPlaats", "r1"]]);
+      expect(berekenTemplate(o).modulair!.zwenk!.anderen, op).toBeUndefined();
+    }
+  });
+  it("HB2, SA1: staat er niets op de rand, of is dat geweigerd, dan houdt wat in de doos zit zijn stappen in de handleiding", () => {
+    const halfKap = { r8: schaal("voor") };
+    const teKort = metMaten({ Li: 150, Wi: 180, Hi: 60, hb: 30 }, { knopen: { r1: opbouwVan(O).knopen.r1!, r2: opbouwVan(O).knopen.r2! }, armstellen: { a1: { soort: "trap" } } });
+    for (const [naam, kaal, melding] of [["leeg", met({ knopen: {} }), []], ["een halve kap", met({ knopen: halfKap }), ["zwenk-kapHalf"]], ["een trap die niet past", teKort, ["zwenk-zwenkArmWand", "zwenk-trapLengte"]]] as const) {
+      const lade = pasToe(met({ knopen: {} }, { Li: naam.startsWith("een trap") ? 150 : 300, Wi: 180, Hi: 60, hb: 30 }), { soort: "lade", kant: "voor" }, "0.0.0") as Ontwerp;
+      const o = vulBekleding({ ...kaal, modulair: { ...kaal.modulair!, ruimte: lade.modulair!.ruimte } });
+      const r = berekenTemplate(o);
+      expect(r.blokken.some((b) => b.code === "LB1"), naam).toBe(true);
+      expect(r.meldingen.map((m) => m.code), naam).toEqual(melding);
+      const stappen = handleidingStappen(o, r);
+      expect([...dekking(o, r, stappen), ...volgordeFouten(o, r, stappen)], naam).toEqual([]);
+      expect(invarianten(r), naam).toEqual([]);
+    }
   });
   it("SA6: een schaal is geen romp met een ruimte; inhoud uit een bestand blijft bewaard en wordt gemeld", () => {
     expect(rompNamen(O)).toEqual([DOOS, "r1", "r2", "r3"]);

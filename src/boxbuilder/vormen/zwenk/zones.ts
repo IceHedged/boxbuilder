@@ -179,6 +179,8 @@ function leidAf(o: Ontwerp): { rompen: RompMaat[]; fouten: Zonefout[] } {
       if (zone === undefined) return undefined;
       // AT1, ET5: op een bakje van een trap staat niets: boven haar ligt dicht het volgende bakje
       if (trapVan(ob, ouderNaam) !== undefined) return "opbouwPlaats";
+      // KL4: een scharnier is alleen voor een schaal
+      if (kp.soort === "scharnier") return "opbouwPlaats";
       if (kp.soort !== "zwenk") return undefined;
       // AT1, BN2: een trap gaat niet mee met een bak die zwenkt, ook niet als daar een vaste romp tussen staat
       if (ob.armstellen?.[kp.armstel]?.soort === "trap") return zone !== "heleRand" || ouder.kant !== undefined || zwenktMee(ouder) ? "opbouwTrap" : undefined;
