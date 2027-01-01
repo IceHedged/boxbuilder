@@ -41,6 +41,8 @@ export const ZWENKDOOS: Vorm = {
   // ZN1 (0.9.6): de doos (`modulair.ruimte`, het segment "bak") en de twee bakken erop; 27.35, GG1, GG2 (0.9.12): de
   // bakken van de boom, in haar volgorde (de standaard: zwenkLinks en zwenkRechts)
   rompNamen: (o, segment) => [segment, ...bakNamen(opbouwVan(o))],
+  // 27.35, BO3, FA20 (0.9.12): een nieuwe Zwenkdoos van de kaart begint met boren; de kaart zelf (ZWENK_KAART) en een bestand krijgen het veld niet
+  nieuweKaart: (o) => (o.modulair ? { ...o, modulair: { ...o.modulair, zwenk: { ...o.modulair.zwenk, gaten: "boren" } } } : o),
   // ZN1; 27.35, OB5 (0.9.12): de maten uit de ouder en de plaats (de standaard: `zwenkBak`)
   eigenMaat: (o, romp) => rompMaat(o, romp),
   // 27.35, ET3 (0.9.12): de dichte wanden uit de boom (de standaard: de voorwand en de achterwand van elke romp)
