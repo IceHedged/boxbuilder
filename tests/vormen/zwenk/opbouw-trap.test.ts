@@ -226,9 +226,9 @@ describe("AT1, AT3, AT4, AT7, AK7: wat niet mag, met reden en remedie; de trap w
     expect(pas(armstel({ breedte: 30 })).map((f) => [f.code, f.waarden.maat])).toEqual([["opbouwArmstelMaat", "breedte"]]);
     expect(pas(armstel({ splitpen: 9 })).map((f) => f.code)).toEqual(["zwenkSplitpen"]);
   });
-  it("een trap buiten de hele rand, op een zwenkbak of onder een kap: `opbouwTrap`", () => {
+  it("een trap buiten de hele rand of op een zwenkbak: `opbouwTrap`; onder een halve kap: alleen de fout van de kap (ZO8, SA1)", () => {
     expect(pas(met((ob) => void (ob.knopen = { r1: { ...ob.knopen.r1!, plaats: { op: "midden" } } }))).map((f) => f.code)).toEqual(["opbouwTrap"]);
-    expect(pas(met((ob) => void (ob.knopen.r9 = { soort: "schaal", plaats: { rand: "voor" }, koppeling: { soort: "scharnier" } }))).map((f) => f.code)).toEqual(["opbouwTrap", "opbouwTrap", "opbouwTrap"]);
+    expect(pas(met((ob) => void (ob.knopen.r9 = { soort: "schaal", plaats: { rand: "voor" }, koppeling: { soort: "scharnier" } }))).map((f) => f.code)).toEqual([]);
   });
   it("BO5: 4 lagen vragen een langer been: de melding `splitpenKort`, geen weigering", () => {
     expect(trapSplitpenKort(P)).toEqual([]);

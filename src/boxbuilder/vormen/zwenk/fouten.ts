@@ -10,12 +10,13 @@ import { alleRompen, dichteWandenVan, isZwenkbak, naadWandenVan, padInRomp, ruim
 import { isZwenk, r6, zwenkKleinsteLengte, zwenkMaten } from "./armstel";
 import { doosVoor, kleinsteBak, kleinsteDoos, metLengte, openZijden, pas, plaatsFout, zwenkStellen, type Pascode } from "./controles";
 import { inVrijDeel, moduleFouten, rompBeweegt, type Modulefout } from "./modules";
-import { heeftOpbouw } from "./opbouw";
+import { heeftOpbouw, onderKap, opbouwVan } from "./opbouw";
+import { kapFouten, type Kapcode } from "./schaal";
 import { ARMSTEL, DOOS, randOpTafel, rompMaten, type RompMaat } from "./zones";
 
 /** ZN1, ZN2: een fout van de zwenkniveaus: de code (i18n `weiger.<code>.reden` en `.remedie`), het pad van de cel en de waarden. */
 export interface Zwenkfout {
-  code: "zwenkArmWand" | "zwenkLengte" | "zwenkHoogte" | "zwenkHoog" | "zwenkNaadWand" | "zwenkKlepNaad" | "zwenkRand" | "zwenkFrontplaat" | "zwenkSplitpen" | "zwenkKlepWand" | "zwenkDeurBoven" | "zwenkKnop" | "zwenkDeurKnop" | "opbouwArmstelMaat" | "opbouwBuurWand" | "armstelPlaats" | "armstelPlaatsVast" | "armstelBakKort" | Pascode | Modulefout["code"];
+  code: "zwenkArmWand" | "zwenkLengte" | "zwenkHoogte" | "zwenkHoog" | "zwenkNaadWand" | "zwenkKlepNaad" | "zwenkRand" | "zwenkFrontplaat" | "zwenkSplitpen" | "zwenkKlepWand" | "zwenkDeurBoven" | "zwenkKnop" | "zwenkDeurKnop" | "opbouwArmstelMaat" | "opbouwBuurWand" | "kapWand" | "armstelPlaats" | "armstelPlaatsVast" | "armstelBakKort" | Pascode | Kapcode | Modulefout["code"];
   pad: string;
   /** 27.35 (0.9.12): met een eigen opbouw: de romp waar de fout over gaat (een fout van de boom, een zone of een armstel). */
   romp?: string;
@@ -208,7 +209,8 @@ export function zwenkFouten(o: Ontwerp): Zwenkfout[] {
             const gaten = (niveau.gaten ?? []).filter((g) => !g.schot).map((g) => g.kant);
             // (a) ZN1: de wanden waar de armen draaien
             const armKant = [...(l ? [l.kant] : []), ...deur, ...gaten, ...schuif].find((k) => arm.includes(k) && !vrij(binnen));
-            if (armKant) uit.push({ code: "zwenkArmWand", pad, waarden: { kant: armKant } });
+            // (7.9: onder een kap is elke wand dicht: een eigen reden)
+            if (armKant) uit.push({ code: onderKap(opbouwVan(o), r.romp, DOOS) ? "kapWand" : "zwenkArmWand", pad, waarden: { kant: armKant } });
             // (d) V567: de wand aan de naad: wat uitsteekt, opendraait of bovenop ligt: de knop van een lade, een deurtje,
             // een schuifdeksel; een lade met een lusje of een halve maan mag: zij kan open als de bakken uit zijn
             const naadKant = [...(l?.greep === "knop" ? [l.kant] : []), ...deur, ...schuif].find((k) => naad.includes(k));
@@ -263,7 +265,7 @@ export function zwenkFouten(o: Ontwerp): Zwenkfout[] {
   }
   // 27.35, MO2, MO3, FA7 (0.9.12): het handvatschot en de klep in een romp van de opbouw
   uit.push(...moduleFouten(o));
-  if (eigen) return [...uit, ...armstelFouten(o, m), ...pas(o).map((f): Zwenkfout => ({ code: f.code, pad: "", ...(f.romp !== undefined ? { romp: f.romp } : {}), waarden: f.waarden }))];
+  if (eigen) return [...uit, ...armstelFouten(o, m), ...[...pas(o), ...kapFouten(o)].map((f): Zwenkfout => ({ code: f.code, pad: "", ...(f.romp !== undefined ? { romp: f.romp } : {}), waarden: f.waarden }))];
   if (!m.past) uit.push({ code: "zwenkLengte", pad: "", waarden: { lengte: waarde(o, "Li"), min: zwenkKleinsteLengte(o) } });
   const min = ZWENK.draai + ZWENK.rand;
   if (m.hb < min - 1e-9) uit.push({ code: "zwenkHoogte", pad: "", waarden: { deel: "bak", hoogte: m.hb, min } });

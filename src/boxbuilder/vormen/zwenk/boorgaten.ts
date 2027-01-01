@@ -104,6 +104,16 @@ export function boorgatenInBlokken(r: Doos): BoorgatInBlok[] {
       });
     }
   }
+  // SA5: het handvat van de kap: per been een gat in elke laag van de beugel en een in het dak achter (x van links, y vanaf de naad)
+  const greep = plan.kap?.handvat;
+  const dak = plan.kap ? perId.get(plan.kap.schalen[1].blokken.dak) : undefined;
+  if (greep && dak) for (const punt of greep.punten) {
+    uit.push({ blok: dak.id, code: dak.code, punt, x: r4(punt[0] - dak.min[0]), y: r4(dak.max[2] - punt[2]), d: greep.splitpen.gat });
+    for (const id of greep.blokken) {
+      const b = perId.get(id)!;
+      uit.push({ blok: id, code: b.code, punt, x: r4(punt[0] - b.min[0]), y: r4(b.max[2] - punt[2]), d: greep.splitpen.gat });
+    }
+  }
   return uit;
 }
 

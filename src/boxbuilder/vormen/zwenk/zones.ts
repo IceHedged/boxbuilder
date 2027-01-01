@@ -10,7 +10,7 @@ import { BASIS } from "../../kern/modulair/basis";
 import { VOETJES, ZWENK } from "../../kern/modulair/boom";
 import { pasregels } from "../../kern/modulair/pasregels";
 import { P, standaardInstellingen, waarde, type Ontwerp } from "../../kern/ontwerp";
-import { kinderenVan, lagenVan, onderGoed, opbouwVan, rompVolgorde, trapVan, werkwijze, type Armstel, type Knoop, type Opbouw, type Werkwijze, type Zone } from "./opbouw";
+import { kinderenVan, lagenVan, onderGoed, opbouwVan, rompVolgorde, schalenOp, takVan, trapVan, werkwijze, type Armstel, type Knoop, type Opbouw, type Werkwijze, type Zone } from "./opbouw";
 
 /** ZO4: de middenbak: standaard 56 lang (karton buiten 60), kleinst 30. */
 export const MIDDENBAK = { Li: 56, min: 30 } as const;
@@ -24,12 +24,20 @@ export const ARMSTEL = { lagen: ZWENK.armLagen, lagenMin: 2, lagenMax: 4, breedt
  * zijn hoek tot √½ × zijn breedte + het papier onder zijn draaipunt uit: vanaf 17 breed is dat meer dan de 12 van ZN2, en dan zou de doos
  * op haar armen staan. Voetjes tillen de doos op.
  */
-export function randOpTafel(o: Ontwerp, breedte: number): number {
+export const randOpTafel = (o: Ontwerp, breedte: number): number => Math.max(ZWENK.rand, Math.ceil((breedte * Math.SQRT1_2 + P - voetHoogte(o)) * 10 - 1e-9) / 10);
+
+/** SI2, 7.9: zo hoog staat de eerste romp op haar voetjes (blokjes van 3 lagen, of de hoogte van een gekocht voetje); geen voetjes: 0. */
+export function voetHoogte(o: Ontwerp): number {
   const v = o.modulair?.voetjes;
-  // (SI2: blokjes van 3 lagen, of de hoogte van een gekocht voetje)
-  const op = !v ? 0 : v.soort === "gekocht" ? (v.hoogte ?? VOETJES.gekocht.hoogte) : VOETJES.lagen * (o.instellingen.t ?? standaardInstellingen.t);
-  return Math.max(ZWENK.rand, Math.ceil((breedte * Math.SQRT1_2 + P - op) * 10 - 1e-9) / 10);
+  return !v ? 0 : v.soort === "gekocht" ? (v.hoogte ?? VOETJES.gekocht.hoogte) : VOETJES.lagen * (o.instellingen.t ?? standaardInstellingen.t);
 }
+
+/**
+ * ZO8 (voorlopig): onder een kap liggen de armen tegen de wanden van de romp zelf, dus BINNEN de wand van de ouder: de kap staat op haar rand.
+ * Dit is de ruimte tussen de beklede arm en de beklede binnenkant van die wand (de kop, 1 en de afronding): een vulring. Zonder kap: undefined.
+ */
+export const spleetTotWand = (maat: RompMaat, ouder: RompMaat, lagen: number, t: number): number | undefined =>
+  maat.inspringing ? r6(ouder.Wi / 2 - P - (maat.bak.karton.breedte / 2 + lagen * t + 3 * P)) : undefined;
 
 /** MO5: de standaardhoogte Hi van een ladevak onder de doos (H18.1: een ladevak van 42 hoog). Haar plaats (y): `rompMaten`. */
 export const ONDER_HI = 42;
@@ -89,7 +97,7 @@ const isBak = (k: Knoop) => (k.soort ?? "bak") === "bak";
 export const bakNamen = (ob: Opbouw): string[] => rompVolgorde(ob, DOOS).filter((n) => n === ob.onder || isBak(ob.knopen[n]!));
 
 /** SA1: de schalen op de rand van een romp. */
-export const schalenVan = (ob: Opbouw, ouder: string): string[] => kinderenVan(ob, ouder, DOOS).filter((n) => !isBak(ob.knopen[n]!));
+export const schalenVan = (ob: Opbouw, ouder: string): string[] => schalenOp(ob, ouder, DOOS);
 
 /**
  * ZO1–ZO9, OB5: de maten en de plaats van alle rompen, de eerste romp eerst, dan in de volgorde van de boom. Een romp
@@ -163,7 +171,7 @@ function leidAf(o: Ontwerp): { rompen: RompMaat[]; fouten: Zonefout[] } {
     const kinderen = kinderenVan(ob, ouderNaam, DOOS).filter((n) => isBak(ob.knopen[n]!));
     // KL3, KL5, AK5: een ketting zwenkt naar buiten: haar romp hangt links of rechts, of op de hele rand van een romp die
     // zelf een kant heeft (ZO6). Op het midden, of op de hele rand van een romp zonder kant, is er geen kant: geweigerd en
-    // niet gebouwd. Een trap (AT1) staat op de hele rand van een romp zonder kant; onder een kap volgt zij in fase F:
+    // niet gebouwd. Een trap (AT1) staat op de hele rand van een romp zonder kant, ook onder een kap (ZO8):
     // anders geweigerd, niet stil als ketting gebouwd
     const kanNiet = (n: string): Zonefout["code"] | undefined => {
       const kp = ob.knopen[n]!.koppeling;
@@ -173,7 +181,7 @@ function leidAf(o: Ontwerp): { rompen: RompMaat[]; fouten: Zonefout[] } {
       if (trapVan(ob, ouderNaam) !== undefined) return "opbouwPlaats";
       if (kp.soort !== "zwenk") return undefined;
       // AT1, BN2: een trap gaat niet mee met een bak die zwenkt, ook niet als daar een vaste romp tussen staat
-      if (ob.armstellen?.[kp.armstel]?.soort === "trap") return zone !== "heleRand" || ouder.kant !== undefined || zwenktMee(ouder) || schalenVan(ob, ouderNaam).length > 0 ? "opbouwTrap" : undefined;
+      if (ob.armstellen?.[kp.armstel]?.soort === "trap") return zone !== "heleRand" || ouder.kant !== undefined || zwenktMee(ouder) ? "opbouwTrap" : undefined;
       return zone === "midden" || (zone === "heleRand" && ouder.kant === undefined) ? "opbouwPlaats" : undefined;
     };
     for (const n of kinderen) {
@@ -199,10 +207,14 @@ function leidAf(o: Ontwerp): { rompen: RompMaat[]; fouten: Zonefout[] } {
     const midden = perZone.get("midden")?.[0];
     const inspring = (n: string) => {
       if (!kap) return undefined;
-      const kp = ob.knopen[n]!.koppeling;
-      const a = kp.soort === "zwenk" ? armstelKeuze(ob.armstellen?.[kp.armstel], w) : undefined;
+      // (de dikste van haar eigen armen en die van elke romp op haar: die liggen buiten op haar wanden)
+      const armen = takVan(ob, n, DOOS).map((x) => {
+        const kp = ob.knopen[x]!.koppeling;
+        const a = kp.soort === "zwenk" ? armstelKeuze(ob.armstellen?.[kp.armstel], w) : undefined;
+        return a ? a.lagen * t + 2 * p + ZWENK.kop : 0;
+      });
       // ZO8: aan elke lange zijde ts + de dikte van de arm + de kop van de splitpen + 1; aan elke kopse zijde ts + 1
-      return { lang: r6(ts + (a ? a.lagen * t + 2 * p + ZWENK.kop : 0) + KAP_SPEL), kops: r6(ts + KAP_SPEL) };
+      return { lang: r6(ts + Math.max(...armen) + KAP_SPEL), kops: r6(ts + KAP_SPEL) };
     };
     // ZO4: de middenbak eerst: haar lengte is invoer (standaard 56); haar beklede lengte m bepaalt links en rechts
     let m = 0;
@@ -211,7 +223,8 @@ function leidAf(o: Ontwerp): { rompen: RompMaat[]; fouten: Zonefout[] } {
       const ins = inspring(n);
       // ZO5: Wi van een romp op de rand = Wi van de ouder, min de inspringing van ZO8. OB5, PA1: een vastgezette Wi die
       // breder is, past niet; aan een armstel moet zij er gelijk aan zijn: de armen hangen aan de wanden van de ouder
-      const WiMax = r6(ouder.Wi - 2 * (ins?.lang ?? 0));
+      // (ZO8, H1.1: met een inspringing naar beneden op 0,5: de romp past in de kap)
+      const WiMax = ins ? rondKarton(r6(ouder.Wi - 2 * ins.lang), "in") : ouder.Wi;
       const Wi = k.maten?.Wi ?? WiMax;
       if (k.koppeling.soort === "zwenk" ? Math.abs(Wi - WiMax) > 1e-9 : Wi > WiMax + 1e-9) fouten.push({ code: k.koppeling.soort === "zwenk" ? "opbouwMaatWi" : "opbouwMaat", romp: n, waarden: { maat: "Wi", waarde: Wi, max: WiMax } });
       let Hi = hiVan(k);

@@ -121,6 +121,8 @@ export interface ArmstelInvoer {
   buiten?: number;
   /** AK2, AK6, ZO7: zoveel ligt het buiteneind van de bak dicht terug van de kopwand van haar ouder (een kortere bak op een bak); ontbreekt: 0. */
   terug?: number;
+  /** ZO8 (onder een kap): de armen liggen binnen de wand van de ouder, met zoveel ruimte ertussen (`spleetTotWand`); de kop van de splitpen zit buiten op die wand. */
+  spleet?: number;
 }
 
 /** AK1, AK2: de maten van één armstel ketting (4 armen, 8 splitpennen): de velden van `ZwenkMaten` die bij de armen horen. */
@@ -157,8 +159,8 @@ export function armstelMaten(inv: ArmstelInvoer): ArmstelMaten {
   const armDik = inv.lagen * t;
   // AK4: liggen de armen verder naar buiten, dan is de splitpen zoveel langer en telt de buitenmaat het mee
   const buiten = inv.buiten ?? 0;
-  const perKant = armDik + 2 * p + ZWENK.kop + buiten;
-  const nodig = Math.ceil(armDik + 2 * p + ts + buiten + (inv.spreiden ?? ZWENK.spreiden) - 1e-9);
+  const perKant = inv.spleet !== undefined ? ZWENK.kop : armDik + 2 * p + ZWENK.kop + buiten;
+  const nodig = Math.ceil(armDik + 2 * p + ts + buiten + (inv.spleet ?? 0) + (inv.spreiden ?? ZWENK.spreiden) - 1e-9);
   return {
     stop,
     hoogte,
@@ -292,10 +294,13 @@ export function splitpenBlokken(r: Pick<TemplateResultaat, "modulair" | "blokken
   const plan = r.modulair?.zwenk;
   if (!plan) return [];
   // 27.35, AT5 (0.9.12): de strips van een trap: een kop op elk draaipunt
-  const armen = plan.bakken.flatMap((bak) => bak.armen.map((arm) => ({ scharnier: arm.scharnier, blokken: arm.blokken, doorsnee: bak.maten?.splitpen ?? plan.splitpen.doorsnee, punten: [{ waar: "doos", punt: arm.inDoos }, { waar: "bak", punt: arm.inBak }] })));
+  const armen = plan.bakken.flatMap((bak) => bak.armen.map((arm) => ({ scharnier: arm.scharnier, blokken: arm.blokken, doorsnee: bak.maten?.splitpen ?? plan.splitpen.doorsnee, wand: bak.maten?.wandvlak, punten: [{ waar: "doos", punt: arm.inDoos }, { waar: "bak", punt: arm.inBak }] })));
   const schijf = (straal: number, x: number, y: number): [number, number][] => Array.from({ length: 16 }, (_, i) => [x + straal * Math.cos((i * Math.PI) / 8), y + straal * Math.sin((i * Math.PI) / 8)] as [number, number]);
-  const strips = (plan.trappen ?? []).flatMap((x) => x.strips.map((s) => ({ scharnier: s.scharnier, blokken: s.blokken, doorsnee: x.splitpen.doorsnee, punten: s.punten.map((punt, i) => ({ waar: i === 0 ? "doos" : `bak${i}`, punt })) })));
-  return [...armen, ...strips].flatMap((arm) => {
+  const strips = (plan.trappen ?? []).flatMap((x) => x.strips.map((s) => ({ scharnier: s.scharnier, blokken: s.blokken, doorsnee: x.splitpen.doorsnee, wand: x.wandvlak, punten: s.punten.map((punt, i) => ({ waar: i === 0 ? "doos" : `bak${i}`, punt })) })));
+  // 27.35, SA5: de twee koppen op de benen van het handvat van de kap
+  const greep = plan.kap?.handvat;
+  const opKap = (greep?.punten ?? []).map(([x, y, z], i): Blok3D => ({ ...prismaBlok(`${greep!.scharnier}.splitpen.${i + 1}`, SPLITPEN_CODE, GROEP_SPLITPEN, 1, schijf((greep!.splitpen.doorsnee + SPLITPEN_KOP_RAND) / 2, x, z), y, y + ZWENK.kop), materiaal: "papier", volgt: greep!.blokken.at(-1)! }));
+  return [...opKap, ...[...armen, ...strips].flatMap((arm) => {
     // 27.35, AK7: met een eigen opbouw de splitpen van het armstel van deze bak
     const straal = (arm.doorsnee + SPLITPEN_KOP_RAND) / 2;
     const lagen = arm.blokken.flatMap((id) => r.blokken.filter((b) => b.id === id));
@@ -304,7 +309,8 @@ export function splitpenBlokken(r: Pick<TemplateResultaat, "modulair" | "blokken
     const voor = arm.punten[0]!.punt[2] >= 0 ? 1 : -1;
     const buiten = voor > 0 ? Math.max(...lagen.map((b) => b.max[2])) : Math.min(...lagen.map((b) => b.min[2]));
     const laag = lagen.find((b) => (voor > 0 ? b.max[2] : b.min[2]) === buiten) ?? lagen[lagen.length - 1]!;
-    const [z0, z1] = voor > 0 ? [buiten, buiten + ZWENK.kop] : [buiten - ZWENK.kop, buiten];
-    return arm.punten.map(({ waar, punt }): Blok3D => ({ ...prismaBlok(`${arm.scharnier}.splitpen.${waar}`, SPLITPEN_CODE, GROEP_SPLITPEN, 2, schijf(straal, punt[0], punt[1]), z0, z1), materiaal: "papier", volgt: laag.id }));
-  });
+    // (ZO8: onder een kap zit de kop van het punt in de ouder buiten op haar wand)
+    const kop = (waar: string): [number, number] => { const z = waar === "doos" && arm.wand !== undefined ? voor * arm.wand : buiten; return voor > 0 ? [z, z + ZWENK.kop] : [z - ZWENK.kop, z]; };
+    return arm.punten.map(({ waar, punt }): Blok3D => ({ ...prismaBlok(`${arm.scharnier}.splitpen.${waar}`, SPLITPEN_CODE, GROEP_SPLITPEN, 2, schijf(straal, punt[0], punt[1]), ...kop(waar)), materiaal: "papier", volgt: laag.id }));
+  })];
 }

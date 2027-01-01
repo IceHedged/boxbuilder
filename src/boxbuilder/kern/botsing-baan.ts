@@ -475,9 +475,11 @@ export function kb5Van(
   // en de andere armen zijn recht en volgen), de bewegingen van de doos doen niet mee
   const inhoud = [...(r.scharnieren ?? []), ...(r.lades ?? [])].some((x) => (x.fase ?? 1) > 1 && vanBak(x.id) && !naad.has(x.id));
   if (!inhoud) return uit;
+  // 27.35, BN3, VG1 (0.9.12): wat altijd eerst open gaat (een kap), staat in deze toets open
+  const eerst = new Set(basisVorm(r).eerstOpen?.(r) ?? []);
   const dicht: Beweging = {
     ...r,
-    scharnieren: (r.scharnieren ?? []).filter((s) => (s.fase ?? 1) === 1 || vanBak(s.id)).map((s): Scharnier => ((s.fase ?? 1) === 1 && !s.recht ? { ...s, hoek: 0 } : s)),
+    scharnieren: (r.scharnieren ?? []).filter((s) => (s.fase ?? 1) === 1 || eerst.has(s.id) || vanBak(s.id)).map((s): Scharnier => ((s.fase ?? 1) === 1 && !s.recht && !eerst.has(s.id) ? { ...s, hoek: 0 } : s)),
     lades: (r.lades ?? []).filter((l) => vanBak(l.id) && !naad.has(l.id)),
   };
   // de dichte stand zelf is hierboven al getoetst

@@ -99,6 +99,24 @@ export const proefstukTrap = (): Ontwerp =>
     armstellen: { a1: { soort: "trap" } },
   });
 
+/**
+ * Hoofdstuk 8, SA1–SA5, AT1: doos 1 en 3: een onderbak van 260 × 180 × 60 met een trap van 3 bakjes van 30 hoog onder een kap van twee
+ * schalen, met het handvat en twee sluitingen (pen en lus). De strips liggen onder de kap binnen de wand van de onderbak: het been van de
+ * splitpen gaat door de strip, een vulring en de wand en is daarom 15 in plaats van 12 (BO5). Zij staat nog niet in de keuzelijst.
+ */
+export const doos1 = (): Ontwerp => {
+  const o = metMaten({ Li: 260, Wi: 180, Hi: 60, hb: 30 }, {
+    knopen: {
+      ...Object.fromEntries(["r1", "r2", "r3"].map((n) => [n, { plaats: { op: "heleRand" as const }, koppeling: { soort: "zwenk" as const, armstel: "a1" } }])),
+      r4: { soort: "schaal", plaats: { rand: "voor" }, koppeling: { soort: "scharnier" } },
+      r5: { soort: "schaal", plaats: { rand: "achter" }, koppeling: { soort: "scharnier" } },
+    },
+    armstellen: { a1: { soort: "trap" } },
+    kap: { handvat: true },
+  });
+  return { ...o, modulair: { ...o.modulair!, zwenk: { ...o.modulair!.zwenk!, been: 15 } } };
+};
+
 /** Hoofdstuk 8: doos 4: een ladevak van 42 hoog met één lade onder de doos met een middenbak en 2 × 2 zwenkbakken (OB8, ZO6). */
 export const doos4 = (): Ontwerp => zetEronder(doos4Boven(), "ladevak");
 

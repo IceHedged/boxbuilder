@@ -24,6 +24,8 @@ Hoofdstuk 27.31, regels ZN1 tot en met ZN4, met RP1, RP3, RP5 en RP6 voor dozen 
 | `koppeling/onder.ts` | die romp bouwen, op negatieve y (de doos blijft op y = 0) |
 | `koppeling/trap.ts` | de maten, de strips en de stopnokken van een armstel trap (zonder ontwerp) |
 | `trap-regels.ts`, `trap-bouw.ts` | de trappen van een ontwerp en hun weigeringen; de trappen in het geheel (plan, karton, bekleding) |
+| `schaal.ts` | de kap: de maten, de weigeringen, het karton, 3D, de bekleding, de sluiting en het handvat (SA1–SA6) |
+| `koppeling/scharnier.ts` | het linnen scharnier van een schaal en de open hoek tot op de tafel (KL4, SA3) |
 | `namen.ts` | de letters achter de codes en de naam van elke romp (licht) |
 | `boorgaten.ts` | de boorgaten per kartondeel, uit de draaipunten (licht) |
 | `modules.ts` | het handvatschot en de klep met klepstop in een romp van de opbouw |

@@ -17,9 +17,12 @@ import { DOOS } from "./zones";
  * ook het tweede exemplaar van de bodem AZ op het grijsbord). Vast op de rand (de middenbak): ZM; los: ZL; de romp onder
  * de doos: ZO als ladevak, ZP als ladekast (voorlopig: de letter draagt de naam van de romp). De bakjes van een trap, van
  * onder naar boven: ZTA, ZTB, ZTC, ZTD (AT2, BO7, voorlopig: hun gaten zitten elk op een andere plaats, dus hun wanden zijn
- * verschillende platen). De kap (ZK) volgt bij haar koppeling.
+ * verschillende platen). Een schaal van de kap: ZK (`KAP_LETTER`).
  */
 export const ROMP_LETTER = { zwenk: ["Z", "ZB", "ZC", "ZD"], vast: "ZM", los: "ZL", onder: "ZO", ladekast: "ZP", trap: ["ZTA", "ZTB", "ZTC", "ZTD"], over: ["ZE", "ZF", "ZG", "ZH"] } as const;
+
+/** FA3: de letters van een schaal; de schaal met het handvat heeft gaten in haar dak en daarom eigen codes (BO7). */
+export const KAP_LETTER = { gewoon: "ZK", handvat: "ZKR" } as const;
 
 /** AK3: het aantal zwenkkoppelingen van een romp tot de eerste romp (een zwenkbak op de doos: 1). */
 export function zwenkDiepte(ob: Opbouw, romp: string): number {
@@ -89,6 +92,8 @@ export const LETTER_NAMEN: readonly (readonly [RegExp, string])[] = [
   [/^(.+)ZLR$/, "box.romp.losseBak"],
   [/^(.+)Z[BCD]R$/, "box.romp.zwenkBoven"],
   [/^(.+)ZT[A-D]R?$/, "box.romp.trapBakje"],
+  [/^(.+)ZKR$/, "box.romp.kap"],
+  [/^(.+)ZK$/, "box.romp.kap"],
   [/^(.+)ZR$/, "box.romp.zwenkRechts"],
   [/^(.+)ZM$/, "box.romp.middenbak"],
   [/^(.+)ZL$/, "box.romp.losseBak"],
@@ -109,6 +114,8 @@ export function rompNaamVan(o: Pick<Ontwerp, "modulair">, romp: string): RompNaa
   const k = ob.knopen[romp];
   if (k?.titel) return { sleutel: "box.romp.titel", nummer: k.titel };
   if (romp === ob.onder) return { sleutel: isLadekast(o) ? "box.romp.ladekast" : "box.romp.onder" };
+  // GG2: "Kap voor", "Kap achter"
+  if (k?.soort === "schaal") return { sleutel: "rand" in k.plaats && k.plaats.rand === "voor" ? "box.romp.kapVoor" : "box.romp.kapAchter" };
   const trap = trapNummer(ob, romp);
   if (trap !== undefined) return { sleutel: "box.romp.trapBakjeNr", nummer: trap };
   const kant = kantVan(ob, romp);

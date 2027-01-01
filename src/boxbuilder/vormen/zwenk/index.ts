@@ -56,6 +56,9 @@ export const ZWENKDOOS: Vorm = {
   // 27.35, AT1 (0.9.12): de bakjes van een trap zijn gelijk: wat in het ene komt, komt in elk bakje
   gelijkeInhoud: (o, romp) => trapLeden(opbouwVan(o), romp),
   etiketBedekt: (o, romp) => etiketBedekt(o, romp ?? BASIS.zwenk.segment),
+  // 27.35, VG1, BN3 (0.9.12): de kap gaat altijd eerst open; haar schuif heet "Kap voor" of "Kap achter"
+  eerstOpen: (r) => { const kap = r.modulair?.zwenk?.kap; return kap ? [...kap.schalen.map((s) => s.scharnier), ...(kap.handvat ? [kap.handvat.scharnier] : [])] : []; },
+  rompVanScharnier: (o, id) => { const romp = /^(.+)\.kap$/.exec(id)?.[1]; return romp !== undefined && opbouwVan(o).knopen[romp]?.soort === "schaal" ? romp : undefined; },
   rompPlaatsen: (r) => [...(r.modulair?.zwenk?.bakken ?? []), ...(r.modulair?.zwenk?.anderen ?? []), ...(r.modulair?.zwenk?.onder ? [r.modulair.zwenk.onder] : [])],
   // 27.31, SI2; 27.35, OB8 (0.9.12): de voetjes staan onder de eerste romp
   grondplaat,

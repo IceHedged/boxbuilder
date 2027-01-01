@@ -47,7 +47,7 @@ describe("FA21: per ouder de armen, de vaste rompen, de bakken, de losse rompen"
     expect(van(p, "vastOpRand.m")).toMatchObject({ fase: { m: 3 }, voor: { m: 4 } });
   });
   it("een trap: de stopnok, de strips, dan de bakjes; een losse romp na het laatste bakje", () => {
-    const trappen = [{ ouder: "bak", nokCode: "ZN", stripCode: "ZT" }];
+    const trappen = [{ ouder: "bak", nokCode: "ZN", nokken: [{ wand: "voor", blokken: [] }], stripCode: "ZT" }];
     const p = plan([["t1", "bak", "trap"], ["t2", "bak", "trap"], ["l", "bak", "los"]], { trappen });
     expect(volg(p)).toEqual(["nokOpWand", "stripsOpRomp", "bakjesOpStrips.t1", "bakjesOpStrips.t2", "losOpRand.l"]);
     expect(van(p, "losOpRand.l").na).toEqual(["bakjesOpStrips.t2"]);

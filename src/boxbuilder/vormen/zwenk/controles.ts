@@ -1,6 +1,6 @@
 // H27, 27.35 PA1, PA2, BN1, BN2, VG1, VG2, KA1–KA4, BO5 (0.9.12): de controles van de opbouw, in de volgorde pas → baan →
-// volgorde → kantelen, en het been van de splitpen bij boren. De regels van een trap: trap-regels.ts; de kap volgt bij
-// haar koppeling. Dit bestand hoort bij de laag van de regels. Zuivere functies over het ontwerp en het
+// volgorde → kantelen, en het been van de splitpen bij boren. De regels van een trap: trap-regels.ts; die van
+// de kap: schaal.ts. Dit bestand hoort bij de laag van de regels. Zuivere functies over het ontwerp en het
 // resultaat, geen DOM. Alle maten in mm; de massa in gram.
 import { KB5_BAKKEN_DICHT, kb5Van, type BaanBotsing } from "../../kern/botsing-baan";
 import { ZWENK } from "../../kern/modulair/boom";
@@ -13,7 +13,7 @@ import { kantelRemedie } from "./kantel-remedie";
 import { armplaatsen, randNaarMidden, type Armplaats, type PlaatsInvoer } from "./koppeling/armplaats";
 import { boomFouten, heeftOpbouw, metOpbouw, opbouwVan, werkwijze, type Armstel } from "./opbouw";
 import { trapFouten, trapSplitpenKort, trapStellen, type Trapcode } from "./trap-regels";
-import { armstelKeuze, DOOS, MIDDENBAK, onthoud, rompMaten, type Geheugen, type RompMaat } from "./zones";
+import { armstelKeuze, DOOS, MIDDENBAK, onthoud, rompMaten, spleetTotWand, type Geheugen, type RompMaat } from "./zones";
 
 const r6 = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
 const r1 = (x: number) => Math.round(x * 10) / 10 + 0;
@@ -43,6 +43,8 @@ export interface Zwenkstel {
   buiten?: number;
   /** AK7: de armen passen op de bak, maar raken dicht in het midden de armen van de bak aan de andere kant (`a.past` is dan onwaar). */
   midden?: true;
+  /** ZO8 (onder een kap): de armen liggen binnen de wand van de ouder, met zoveel ruimte ertussen. */
+  spleet?: number;
 }
 
 /**
@@ -87,13 +89,15 @@ function rekenStellen(o: Ontwerp, plaats: (romp: string) => Partial<Armplaats>):
   const ob = opbouwVan(o);
   const w = werkwijze(o);
   const t = o.instellingen.t ?? standaardInstellingen.t;
-  return rompMaten(o).rompen.flatMap((maat): Zwenkstel[] => {
+  const { rompen } = rompMaten(o);
+  return rompen.flatMap((maat): Zwenkstel[] => {
     const kp = maat.knoop?.koppeling;
     if (kp?.soort !== "zwenk" || maat.kant === undefined || maat.ouder === undefined) return [];
     const keuze = armstelKeuze(ob.armstellen?.[kp.armstel], w);
     const { schuif, buiten } = plaats(maat.naam);
-    const a = armstelMaten({ lengte: maat.bak.bekleed.lengte, ...(maat.terug ? { terug: maat.terug } : {}), t, p: P, lagen: keuze.lagen, breedte: keuze.breedte, splitpen: keuze.splitpen, gatSpel: w.gatSpel, spreiden: w.spreiden, ...(w.been !== undefined ? { been: w.been } : {}), ...(schuif ? { schuif } : {}), ...(buiten ? { buiten } : {}) });
-    return [{ romp: maat.naam, ouder: maat.ouder, armstel: kp.armstel, ...(schuif ? { schuif } : {}), ...(buiten ? { buiten } : {}), zijde: maat.kant < 0 ? "links" : "rechts", maat, keuze, a, hb: r6(maat.bak.karton.hoogte) }];
+    const spleet = spleetTotWand(maat, rompen.find((x) => x.naam === maat.ouder)!, keuze.lagen, t);
+    const a = armstelMaten({ lengte: maat.bak.bekleed.lengte, ...(maat.terug ? { terug: maat.terug } : {}), t, p: P, lagen: keuze.lagen, breedte: keuze.breedte, splitpen: keuze.splitpen, gatSpel: w.gatSpel, spreiden: w.spreiden, ...(w.been !== undefined ? { been: w.been } : {}), ...(schuif ? { schuif } : {}), ...(buiten ? { buiten } : {}), ...(spleet !== undefined ? { spleet } : {}) });
+    return [{ romp: maat.naam, ouder: maat.ouder, armstel: kp.armstel, ...(spleet !== undefined ? { spleet } : {}), ...(schuif ? { schuif } : {}), ...(buiten ? { buiten } : {}), zijde: maat.kant < 0 ? "links" : "rechts", maat, keuze, a, hb: r6(maat.bak.karton.hoogte) }];
   });
 }
 
@@ -303,25 +307,27 @@ export function blokkeert(r: Parameters<typeof kb5Van>[0], eind = false): Contro
 /** VG1: één fase van het openen: de zwenkbakken van een laag, of wat daarna opent (de inhoud en de kleppen, dan de lades). */
 export interface OpenFase {
   fase: number;
-  soort: "zwenk" | "inhoud";
+  soort: "zwenk" | "inhoud" | "kap";
   ids: string[];
 }
 
 const isArm = (id: string) => id.includes(".arm.");
+/** KL4: het scharnier van een schaal (`KAP_SCHARNIER`, schaal.ts). */
+const isKap = (id: string) => id.endsWith(".kap");
 
 /**
- * VG1 (27.31: beweging in fasen): de volgorde van openen: eerst de zwenkbakken, van onder naar boven (laag n in fase n),
+ * VG1 (27.31: beweging in fasen): de volgorde van openen: eerst de kap (fase 1; de zwenkbakken dan één fase later), dan de zwenkbakken, van onder naar boven (laag n in fase n),
  * dan wat in de rompen zit en de kleppen, dan de lades (regels.ts zet de fasen). Per fase de vrije bewegingen (een scharnier dat zijn ouder recht volgt, telt niet).
  */
 export function openFasen(r: Pick<Beweging, "scharnieren" | "lades">): OpenFase[] {
   const per = new Map<number, OpenFase>();
   const zet = (fase: number, id: string, soort: OpenFase["soort"]) => {
     const f = per.get(fase) ?? { fase, soort, ids: [] };
-    if (soort === "zwenk") f.soort = "zwenk";
+    if (soort !== "inhoud") f.soort = soort;
     f.ids.push(id);
     per.set(fase, f);
   };
-  for (const s of r.scharnieren ?? []) if (!s.recht && s.hoek !== 0) zet(s.fase ?? 1, s.id, isArm(s.id) ? "zwenk" : "inhoud");
+  for (const s of r.scharnieren ?? []) if (!s.recht && s.hoek !== 0) zet(s.fase ?? 1, s.id, isKap(s.id) ? "kap" : isArm(s.id) ? "zwenk" : "inhoud");
   for (const l of r.lades ?? []) zet(l.fase ?? 1, l.id, "inhoud");
   return [...per.values()].sort((a, b) => a.fase - b.fase);
 }
@@ -336,10 +342,12 @@ export function volgorde(r: Pick<Beweging, "scharnieren" | "lades">): Controlefo
   if (!armen.length) return [];
   const laatste = Math.max(...armen.map((s) => s.fase ?? 1));
   const uit: Controlefout<"opbouwVolgorde">[] = [];
-  for (let k = 1; k <= laatste; k++) if (!armen.some((s) => (s.fase ?? 1) === k)) uit.push({ code: "opbouwVolgorde", waarden: { deel: "", fase: k, na: laatste } });
+  // (met een kap: zij is fase 1, en niets anders)
+  const eerste = (r.scharnieren ?? []).some((s) => isKap(s.id)) ? 2 : 1;
+  for (let k = eerste; k <= laatste; k++) if (!armen.some((s) => (s.fase ?? 1) === k)) uit.push({ code: "opbouwVolgorde", waarden: { deel: "", fase: k, na: laatste } });
   for (const f of openFasen(r)) {
     if (f.fase > laatste) continue;
-    for (const id of f.ids) if (!isArm(id)) uit.push({ code: "opbouwVolgorde", waarden: { deel: id, fase: f.fase, na: laatste } });
+    for (const id of f.ids) if (!(eerste === 2 && f.fase === 1 ? isKap(id) : isArm(id))) uit.push({ code: "opbouwVolgorde", waarden: { deel: id, fase: f.fase, na: laatste } });
   }
   return uit;
 }
@@ -414,7 +422,9 @@ export function kantelGevallen(o: Ontwerp, r: Beweging): Kantelgeval[] {
     if (kant !== undefined) mee.set(x.naam, kant);
     return [x.naam, kant ?? eigen];
   }));
-  const laatste = Math.max(0, ...armen.map((s) => s.fase ?? 1));
+  // (KA3: "open" is ook met de kap open: zij is fase 1; een open schaal rust op de tafel, KA1 telt alleen de eerste romp)
+  const kap = scharnieren.some((s) => isKap(s.id));
+  const laatste = Math.max(kap ? 1 : 0, ...armen.map((s) => s.fase ?? 1));
   const dicht = standInFasen(r, 0);
   // VG1: alle lagen zwenkbakken open, de rest dicht
   const open = (kant?: "links" | "rechts"): Stand => {
@@ -442,7 +452,7 @@ export function kantelGevallen(o: Ontwerp, r: Beweging): Kantelgeval[] {
     return { geval, stand, ...(kant !== undefined ? { kant } : {}), massa: r6(massa), x: r6(x), z: r6(z), buiten: r6(buiten) };
   };
   const uit: Kantelgeval[] = [reken("leeg", "dicht", dicht, () => false), reken("vol", "dicht", dicht, () => true)];
-  if (!gebouwd.size) return uit;
+  if (!gebouwd.size && !kap) return uit;
   uit.push(reken("leeg", "open", open(), () => false), reken("vol", "open", open(), () => true));
   for (const kant of ["links", "rechts"] as const) {
     if (![...gebouwd].some((n) => zijdeVan.get(n) === kant)) continue;

@@ -203,7 +203,7 @@ const koppeling = z.discriminatedUnion("soort", [
 ]);
 const knoop = z.object({ ouder: knoopNaam.optional(), soort: z.enum(["bak", "schaal"]).optional(), plaats, koppeling, titel: z.string().max(60).optional(), maten: z.object({ Li: positief.optional(), Wi: positief.optional(), Hi: positief.optional() }).strict().optional(), korter: maat.nonnegative().optional(), gelijkAan: knoopNaam.optional() }).strict();
 const armstel = z.object({ soort: z.enum(["ketting", "trap"]), lagen: z.number().int().min(2).max(4).optional(), breedte: maat.min(10).max(25).optional(), splitpen: maat.min(2).max(8).optional(), openHoek: positief.optional(), nok: z.literal(false).optional() }).strict();
-const opbouw = z.object({ knopen: z.record(knoopNaam, knoop), armstellen: z.record(z.string().regex(/^a[1-9]\d{0,2}$/), armstel).optional(), onder: knoopNaam.optional() }).strict();
+const opbouw = z.object({ knopen: z.record(knoopNaam, knoop), armstellen: z.record(z.string().regex(/^a[1-9]\d{0,2}$/), armstel).optional(), onder: knoopNaam.optional(), kap: z.object({ sluiting: z.enum(["penLus", "lint", "magneet"]).optional(), aantal: z.union([z.literal(1), z.literal(2)]).optional(), handvat: z.literal(true).optional() }).strict().optional() }).strict(); // (SA4, SA5: de kap)
 // 27.31, ZN1, ZN3 (0.9.6, V525, V529): de zwenkniveaus: de hoogte van de bakken en de doorsnee van de splitpen; elk veld optioneel
 const zwenk = z.object({ hb: positief.optional(), splitpen: positief.optional(), opbouw: opbouw.optional(), gaten: z.literal("boren").optional(), been: maat.min(8).max(25).optional() }); // (27.35, BO5: het been 8 tot en met 25)
 // 27.31, LO1 (0.9.6, V531): het middendeel van de ladetoren: de diepte, de lade onderin en de sluiting; elk veld optioneel
