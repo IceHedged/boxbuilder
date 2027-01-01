@@ -290,11 +290,11 @@ function schottenPerSegment(
   }
   const gastheerVan = (b: Blok3D) => {
     const c = midden(b);
-    const binnen = kandidaten.filter((k) => [0, 1, 2].every((i) => c[i]! >= k.min[i]! - 0.5 && c[i]! <= k.max[i]! + 0.5));
+    const bij = (y: number) => kandidaten.filter((k) => [c[0]!, y, c[2]!].every((w, i) => w >= k.min[i]! - 0.5 && w <= k.max[i]! + 0.5)); // 27.35, MO3: een handvatschot dat ver boven de rand uitsteekt, hoort bij de bak waar zijn voet in staat
     // de binnenruimte: het schot staat op een plaat van de gastheer (zijn bodem of tussenbodem, hoogstens 1,5 lager)
     const staatOp = (k: (typeof kandidaten)[number]) =>
       k.blokken.some((p) => p.max[1] <= b.min[1] + 0.01 && p.max[1] >= b.min[1] - 1.5 && p.min[0] <= c[0]! && p.max[0] >= c[0]! && p.min[2] <= c[2]! && p.max[2] >= c[2]!);
-    const metBodem = binnen.filter(staatOp);
+    const binnen = bij(c[1]!).length ? bij(c[1]!) : bij(b.min[1]), metBodem = binnen.filter(staatOp);
     return (metBodem.length ? metBodem : binnen).sort((a, x) => a.volume - x.volume)[0];
   };
   // H27.25, DH2 (V345): een schot met de opening van een deurtje is in stukken gesneden (SK2-g1 …); elk stuk
