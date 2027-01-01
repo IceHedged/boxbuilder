@@ -167,7 +167,7 @@ export function handvatStap(r: Pick<TemplateResultaat, "blokken">, uit: Omit<HSt
     onderdeel,
     nieuwOnderdeel: true,
     kop: { sleutel: "hkop.plateauLagen", sleutels: { onderdeel: `deel.${HANDVAT_CODE}` } },
-    uitleg: { sleutel: "huitleg.handvat", waarden: { n: String(HANDVAT.lagen), code: HANDVAT_CODE } },
+    uitleg: { sleutel: "huitleg.handvat", waarden: { n: String(HANDVAT.lagen) } },
     bouw: [HANDVAT_CODE],
     codes: [HANDVAT_CODE],
     scharnieren: [],

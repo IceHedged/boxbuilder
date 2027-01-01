@@ -16,7 +16,7 @@ import { herzien } from "./herzien";
 import { lusjeBlokken, sluitingBlokken } from "./sluiting3d";
 import { openOpTafel, standVan } from "./stand";
 import type { TemplateResultaat } from "./templates";
-import { losseRompen, type LosseRomp } from "./modulair/romp-los";
+import { handvatStap } from "./modulair/module/handvat"; import { losseRompen, type LosseRomp } from "./modulair/romp-los";
 import { GROEP_KNOP, GROEP_LIPJE, GROEP_LUS } from "./modulair/modules";
 import { kruisMetInkeping } from "./instructie/geometrie";
 import { GROEP_FOLIE } from "./modulair/module/venster";
@@ -1031,7 +1031,7 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
   const open = (r.scharnieren?.length ?? 0) > 0 || (r.lades?.length ?? 0) > 0;
   // V875 (0.9.7, stap E): een open bak (zonder deksel, klep, kast of helften) wordt niet gesloten
   const openBak = !open && onderdelen.every((x) => ["bak", "schotten", "steun", "inzet", "voetjes", "etiketvak"].includes(x.soort));
-  uit.push({ id: open ? "klaar" : "drogen", soort: "klaar", kop: { sleutel: "tstap.klaar.kop" }, uitleg: { sleutel: r.template === "chitsu" ? "tstap.drogenOpen.uitleg" : `tstap.drogen${blokken.some((b) => b.groep === GROEP_VULLING) ? "Vulling" : ""}.uitleg${openBak ? "Bak" : ""}` }, bouw: [], codes: [], scharnieren: [], zichtbaar: blokken.map((b) => b.id), nieuw: [] }); vormVan(r).stappen?.(r, uit); // 27.35, HB3, BO14, BO15: de vorm schikt de stappen
+  uit.push({ id: open ? "klaar" : "drogen", soort: "klaar", kop: { sleutel: "tstap.klaar.kop" }, uitleg: { sleutel: r.template === "chitsu" ? "tstap.drogenOpen.uitleg" : `tstap.drogen${blokken.some((b) => b.groep === GROEP_VULLING) ? "Vulling" : ""}.uitleg${openBak ? "Bak" : ""}` }, bouw: [], codes: [], scharnieren: [], zichtbaar: blokken.map((b) => b.id), nieuw: [] }); handvatStap(r, uit); vormVan(r).stappen?.(r, uit); // 27.35, MO3: de lagen van het handvatschot; HB3, BO14, BO15: de vorm schikt de stappen
   // 6.1: een code die bij meer onderdelen hoort (P van de ladekast): per stap de eigen delen
   const codeOnderdelen = new Map<string, Set<string>>();
   for (const x of onderdelen) for (const id of x.blokken) {

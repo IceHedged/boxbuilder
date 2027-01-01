@@ -4591,7 +4591,7 @@
   "opbouw.voorbeeld.doos6": "Box with centre tray and handle (box 6)",
   "boren.velZin": "Drill a {d} mm hole on each cross.",
   "lid.rompOpRand": "the tray",
-  "huitleg.handvat": "The handle divider is {n} equal plates ({code}), each with the grip hole and two round top corners. Glue them together: edges and grip holes aligned. Let them dry under a weight before covering.",
+  "huitleg.handvat": "The handle divider is {n} equal plates, each with the grip hole and two round top corners. Glue them together: edges and grip holes aligned. Let them dry under a weight before covering.",
   "hulpmiddel.regel.splitpenBeen": "Split pin {b} mm, leg {l} mm, {n} pieces",
   "hulpmiddel.regel.boor": "Drill bit {b} mm",
   "samen.vastOpRand.kop": "{romp}: glue onto the rim",
