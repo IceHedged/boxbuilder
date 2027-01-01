@@ -30,7 +30,8 @@ Eén regel per open punt uit de tabellen "Open" van 0.9.7 en 0.9.8 (stap D6). De
 | O-096-89 | Gelijke vellen hebben geen volgnummer en een naam met een dubbel woord ("Binnenkruis kruis (1)"); de ladetoren heeft 24 pagina's voor 3 tekeningen. | ladetoren | deels | 360 |
 | O-096-97 (b) | Poppler meldt "Unknown character collection" bij elke pagina; tekst en beeld zijn goed. | handleiding | gemeld | 361 |
 | O-096-97 (c) | De contactbladen tonen een reserveletter in plaats van Libron. | lade | gemeld | 362 |
-| – (S:376) | Meer dan twee zwenklagen boven elkaar is niet gebouwd; een zwenkdoos heeft nu één laag met twee bakken. | zwenkdoos | later | 363 |
+| – (S:376) | Meer dan twee zwenklagen: gebouwd in 0.9.12 (27.35, ZO6): tot en met laag 4. | zwenkdoos | gebouwd | 363 |
+| O-0912-1 | De export van een grote doos zet het scherm 10 tot 15 s vast (doos 5; op 0.9.11 ook een grote ladetoren). Voorstel: een pauze met voortgang om de paar bladzijden in `maakPdf`. | algemeen | open | – |
 | – (S:519, b) | Een eigen module uit een toestand die de gereedschappen niet meer toelaten, wordt geweigerd, ook in haar eigen cel. | algemeen | gemeld | 364 |
 | O-094-19 | Papiervellen met maten tot op 0,01 (84,85); "35,96 × 24" op het vel tegen "36 × 24" in "Nodig". | papier | open | 365 |
 | O-094-20 | Kleine punten in de code van 0.9.4 (`"plateau.laag1"` staat vast, twee kaarten met dezelfde hash, en andere). | plateau | later | 366 |
