@@ -1256,8 +1256,8 @@ function aanzichtVan(r: TemplateResultaat, stap: Omit<HStap, "aanzicht">, onderd
   // scharnier in een stand (per scharnier "open tot de tafel" vouwt de platen van een chitsu op elkaar)
   // KP4, KP6 (bouwplan 0.8.6): een klep ligt plat, met de scharniersteun aan zijn linnen (de scharnier gaat niet open)
   // V341: een losse wand ligt zoals een dekseltje omgedraaid voor het lusje en de tegenzijde
-  const isKlep = !!x && (!!r.modulair?.kleppen?.some((k) => k.id === x.id) || !!r.modulair?.losseWanden?.some((w) => w.id === x.id));
-  if (x && binnen && x.soort !== "kast" && !isKlep) for (const id of eigenDraaiing(r, x)) stand[id] = openOpTafel(r, id);
+  const isKlep = !!x && (!!r.modulair?.kleppen?.some((k) => k.id === x.id) || !!r.modulair?.losseWanden?.some((w) => w.id === x.id)); const opKop = !!x && stap.fase === 6 && !!vormVan(r).opKop?.(r, x.id); // 27.35, HB6: een losse schaal: op haar dak, de binnenkant boven
+  if (x && binnen && x.soort !== "kast" && !isKlep && !opKop) for (const id of eigenDraaiing(r, x)) stand[id] = openOpTafel(r, id);
   // O-097-10 (0.9.7, stap C2; V748): de trekker komt aan de onderkant van een klep die al aan de doos hangt: zij staat open
   if (x && stap.nieuw.some((id) => id.startsWith("trekker."))) for (const y of r.scharnieren ?? []) if (y.blokken.every((id) => x.blokken.includes(id))) stand[y.id] = openOpTafel(r, y.id);
   // KP6 (bouwplan 0.8.6): een dekseltje of klep ligt omgedraaid voor het linnen, het lipje en de onderzijde (fase 4–6)
@@ -1272,7 +1272,7 @@ function aanzichtVan(r: TemplateResultaat, stap: Omit<HStap, "aanzicht">, onderd
   const plateauOnder = !!x && !!r.modulair?.plateaus?.some((z) => z.id === x.id) && !!stap.vlak?.endsWith(".onderzijde");
   // V989 (O-097-51): een los deksel ligt bij het buiten bekleden met de plaat op het vel, de open kant boven
   const dekselOpVel = !!x && stap.fase === 3 && stap.soort === "bekleed" && !stap.kraft && losDekselOpKop(r, x);
-  const omgedraaid = klep || dekVenster || kraftOnder || plateauOnder || dekselOpVel || (!!x && stap.fase === 6 && (x.soort === "deksel" || x.soort === "dekselbak") && !klepAanDoos(r, x));
+  const omgedraaid = klep || opKop || dekVenster || kraftOnder || plateauOnder || dekselOpVel || (!!x && stap.fase === 6 && (x.soort === "deksel" || x.soort === "dekselbak") && !klepAanDoos(r, x));
   // V971 (0.9.7, stap H; H-20; H18.5): de middenklep van de D7 zit al met linnen aan de doos: zij staat open op de tafel, zoals bij de
   // trekker (V748). Omgedraaid lag zij onder de dichte doos en kon niemand bij haar binnenkant
   if (x && stap.fase === 6 && klepAanDoos(r, x)) for (const y of r.scharnieren ?? []) if (y.blokken.every((id) => x.blokken.includes(id))) stand[y.id] = openOpTafel(r, y.id);
