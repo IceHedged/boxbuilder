@@ -14,16 +14,18 @@ import { ARMEN_OP_DOOS, BAKKEN_OP_ARMEN, GROEP_ARM, GROEP_SPLITPEN, zwenkMaten, 
 import type { Samenvoeging } from "../../kern/onderdelen";
 import { omhulling, type Blok3D, type Vec3 } from "../../kern/ruimte";
 import { standVan } from "../../kern/stand";
-import type { Beeld, BeeldMaat } from "../../kern/instructie/handeling";
+import type { Beeld, BeeldDeel, BeeldMaat } from "../../kern/instructie/handeling";
+import { snijAf } from "../../kern/instructie/camera";
 import { maal, middenVan, plus, verplaats } from "../../kern/instructie/geometrie";
 import { kruis, met, priemen, schijf, VOOR } from "./handleiding-gereedschap";
 export { PRIEM } from "./handleiding-gereedschap";
-import { benen, draaipunten, naastDoos, splitpenSnede, spreiden, zichtbareKoppen } from "./handleiding-pennen";
+import { benen, benenZin, draaipunten, naastDoos, splitpenSnede, spreiden, zichtbareKoppen } from "./handleiding-pennen";
 export { splitpenSnede };
 import { boorBeelden, prikBeelden } from "./handleiding-boren";
 import { beweegBeelden } from "./handleiding-beweging";
 import { eigenGaten, parenGaten } from "./handleiding-gaten";
 import { nokSamen, trapSamen } from "./handleiding-trap";
+import { werkBij } from "./handleiding-bij";
 import { BEWEEGSTAP, BOORGREEP, isTrapStap, ouderVan } from "./boorstap";
 import { bakkenBij, bakkenOp, gatenBij, gatVan, isArmDeel, maatLijst } from "./splitpennen";
 import { Beelden, delenVan, g, herzien, naamOpTekening, opsomming, richtlijnen, zijvlakMet, zin, type ReceptContext } from "../../kern/instructie/recept";
@@ -159,16 +161,33 @@ export function splitpenGaten(c: ReceptContext): Beeld[] {
   return uit.lijst;
 }
 
+/**
+ * 27.35, KL3 (0.9.12; KH5a): een deel van een vaste romp (`voor`: hun voorvoegsels) in een beeld van de benen: een staande wand laag
+ * afgesneden; wat boven de snede ligt (een dekseltje, een steun) is weg: een punt in de bodem van die romp.
+ */
+function laagAf(x: BeeldDeel, voor: readonly { voor: string; bodem: Blok3D }[]): BeeldDeel {
+  const romp = voor.find((v) => x.blok.id.startsWith(v.voor));
+  if (!romp || x.blok.id === romp.bodem.id) return x;
+  const { min, max, vorm, prisma } = x.blok;
+  if (!vorm && !prisma && min[1] < romp.bodem.max[1] + 0.1 && max[1] - min[1] > 8) return { ...x, vol: x.blok, blok: snijAf(x.blok), doorsnede: true };
+  if (max[1] < romp.bodem.max[1] + 3) return x;
+  const { vorm: _v, prisma: _p, ...rest } = x.blok;
+  void [_v, _p];
+  const q = romp.bodem.min.map((v) => v + 0.5) as Vec3;
+  return { ...x, vol: x.blok, blok: { ...rest, min: q, max: [...q] as Vec3 }, doorsnede: true };
+}
+
 /** Hangt deze arm schuin aan een wand (dan ligt zij niet plat op de tafel)? */
 const schuin = (b: Blok3D): boolean => b.vorm !== undefined && Math.abs(b.vorm.matrix[1]) > 1e-6;
 
 /**
  * HB3 (meer lagen): de armen van de lagen eronder zijn al klaar: samen hebben zij één code in het beeld (zoals de stukken van één plaat,
  * OP7). Elke arm haar eigen code gaf tot 16 keer "ZA" over het werk van deze stap heen. Zo ook de armen die nog los naast de doos liggen.
- * `mijn`: de armen van deze stap.
+ * `mijn`: de armen van deze stap. De armen aan één kant (voor of achter) dragen samen één code: vier keer "ZA2" viel over elkaar
+ * of op een rand (BC39).
  */
 function klaarSamen(beelden: Beeld[], mijn?: ReadonlySet<string>): Beeld[] {
-  if (mijn) for (const b of beelden) b.delen = b.delen.map((d) => (d.blok.groep === GROEP_ARM && (!mijn.has(d.blok.id) || !schuin(d.blok)) ? { ...d, blok: { ...d.blok, stuk: `armen.${d.blok.code}` } } : d));
+  if (mijn) for (const b of beelden) b.delen = b.delen.map((d) => (d.blok.groep === GROEP_ARM ? { ...d, blok: { ...d.blok, stuk: !mijn.has(d.blok.id) || !schuin(d.blok) ? `armen.${d.blok.code}` : `armen.nu.${d.blok.code}.${middenVan([d.blok])[2] >= 0 ? "voor" : "achter"}` } } : d));
   return beelden;
 }
 
@@ -279,12 +298,13 @@ export function zwenkSamen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dich
     }
   }
   // (c) ZN3: binnen de benen plat
+  const vaste = (plan.anderen ?? []).filter((x) => !vooraan.has(x.voor)).flatMap(({ voor }) => { const bodem = dicht.find((b) => b.id === `${voor}A`); return bodem ? [{ voor, bodem }] : []; });
   const klaar = [...alVast, ...vanHier];
   for (const [i, naar] of ([-1, 1] as const).entries()) {
     const mijn = benenHier.filter((b) => naarKant(b) === naar);
     const binnen = uit.voeg({
       soort: "aandrukken",
-      zin: zin(i === 0 ? "beeld.zwenkBenen" : "beeld.zwenkBenenAnder", i === 0 ? { l: kort(maatLijst(onder.map((x) => spreiden(c, x.maten)))) } : {}),
+      zin: zin(benenZin(onder.some((x) => !!x.maten), i > 0), i === 0 ? { l: kort(maatLijst(onder.map((x) => spreiden(c, x.maten)))) } : {}),
       noemt: [pen],
       delen: [...delenVan([...dicht, ...klaar, ...(i > 0 ? benenHier.filter((b) => !mijn.includes(b)) : [])], () => "rest"), ...delenVan(mijn, () => "actie")],
       symbolen: [...(i > 0 ? [{ soort: "halveSlag" as const }] : []), { soort: "aandrukken" }],
@@ -294,6 +314,8 @@ export function zwenkSamen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dich
     // V626: elk paar benen is te zien, ook een smal paar in de hoek achter een zijwand (splitpen 2)
     binnen.elkDeelInZicht = true;
     binnen.inBak = true;
+    // 27.35, KL3 (0.9.12): een vaste romp die hoger is dan de bakken staat voor de benen: zij is hier laag afgesneden
+    binnen.delen = binnen.delen.map((x) => laagAf(x, vaste));
     // (de lezer kijkt over de voorste wand heen op de binnenkant van de wand erachter)
     binnen.kijkOp = [0, 0, -naar];
     // ZN3, V624: één keer per stap: wat zit er op de as van de splitpen, en in welke volgorde
@@ -344,4 +366,6 @@ export const ZWENK_HANDLEIDING: VormHandleiding = {
   // H27.31, ZN3, V604 (0.9.6, stap E): de gaten van de splitpennen
   // 27.35, BO15, BO18 (0.9.12): de stap "boren": de delen plat met hun kruisjes en de boor; HB8: de beweging controleren
   greep: { splitpengat: splitpenGaten, [BOORGREEP]: boorBeelden, [BEWEEGSTAP]: beweegBeelden },
+  // 27.35, HB2, BO16 (0.9.12): wat de losse doos van een romp niet weet: de boorgaten in haar wanden, een klep in een bak die al hangt
+  werkBij,
 };
