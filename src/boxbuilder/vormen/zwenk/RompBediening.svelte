@@ -63,7 +63,7 @@
   const zetRijen = (rijen: number) => probeer({ rijen }, `${t("box.opbouwb.onder.rijen")}: ${rijen}`, "onder-rijen");
   const zetOnderHi = (w: number | null) => probeer({ opbouw: opbouwVan(metOnderHoogte(nu(), w)) }, `${t("box.opbouwb.onder.Hi")}: ${naam}`, "onder-Hi");
   /** ZO6, KL3: waarom een koppeling op deze plaats niet kan. */
-  const kanNiet = (zone: Zone) => t(zone === "heleRand" ? "box.opbouwb.koppeling.kanNietHeel" : "box.opbouwb.koppeling.kanNiet");
+  const kanNiet = (zone: Zone) => t(stand?.ouder.kap ? "box.opbouwb.kap.ketting" : zone === "heleRand" ? "box.opbouwb.koppeling.kanNietHeel" : "box.opbouwb.koppeling.kanNiet");
   // FA22: de kant van het handvat: het schot langs de lange of langs de korte zijde
   const kanten = $derived(stand ? handvatKanten(ontwerp, romp).map((k) => ({ ...k, kan: stand.handvat.kan && k.past })) : []);
   const kant = $derived(stand ? kantNu(ontwerp, romp) : undefined);

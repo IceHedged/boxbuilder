@@ -7,18 +7,19 @@ import { rompOntwerp, rompRuimte } from "../../kern/modulair/rompen";
 import type { Ontwerp } from "../../kern/ontwerp";
 import type { Blok3D } from "../../kern/ruimte";
 import { ERONDER, haalEronderWeg, isLadekast, ladeRijen, zetEronder, type EronderSoort } from "./eronder";
-import { lagenVan, MAX_LAAG, metOpbouw, opbouwVan, takVan, trapLeden, trapVan, vrijeNaam, type Knoop, type Opbouw, type Zone } from "./opbouw";
+import { lagenVan, MAX_LAAG, metOpbouw, opbouwVan, schalenOp, takVan, trapLeden, trapVan, vrijeNaam, type Knoop, type Opbouw, type Zone } from "./opbouw";
 import { DOOS, ONDER_HI, rompMaten } from "./zones";
 
 type Model = Pick<Ontwerp, "modulair">;
 
 // ---- waar een romp op kan staan (BD1, ZO6, OB3)
 
-/** ZO6, AT1: wat de bediening van een ouder moet weten: `zwenkt`: zij hangt aan een ketting (op haar rand alleen de hele rand); `kant`: zij staat links of rechts, dus een zwenkbak op haar hele rand weet waarheen zij opent; `bakje`: zij is een bakje van een trap. */
+/** ZO6, AT1: wat de bediening van een ouder moet weten: `zwenkt`: zij hangt aan een ketting (op haar rand alleen de hele rand); `kant`: zij staat links of rechts, dus een zwenkbak op haar hele rand weet waarheen zij opent; `bakje`: zij is een bakje van een trap; `kap` (FA27): er staat een kap op haar rand. */
 export interface OuderInfo {
   zwenkt: boolean;
   kant: boolean;
   bakje: boolean;
+  kap?: true;
 }
 
 const zoneVan = (k: Knoop | undefined): Zone | undefined => (k && "op" in k.plaats ? k.plaats.op : undefined);
@@ -32,7 +33,7 @@ export function ouderInfo(ob: Opbouw, ouder: string): OuderInfo {
     if (z === "links" || z === "rechts") kant = true;
     if (z !== "heleRand") break;
   }
-  return { zwenkt: !bakje && ob.knopen[ouder]?.koppeling.soort === "zwenk", kant: kant && !bakje, bakje };
+  return { zwenkt: !bakje && ob.knopen[ouder]?.koppeling.soort === "zwenk", kant: kant && !bakje, bakje, ...(schalenOp(ob, ouder, DOOS).length ? { kap: true as const } : {}) };
 }
 
 /** BD1, OB3: waarom er op een romp geen andere romp kan: zij staat al op de bovenste laag, of zij is een bakje van een trap. */
