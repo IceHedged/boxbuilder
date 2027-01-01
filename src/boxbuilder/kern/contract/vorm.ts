@@ -53,7 +53,7 @@ export interface Vorm {
    */
   splitpen?(r: MetPlan, samenvoeging?: string): ZwenkMaten["splitpen"] & { inStap?: number; been?: boolean };
   /** H6, 27.35 BO6, BO15, BO17: wat een stap van de vorm nog nodig heeft: hulpmiddelen en notities bij de kolom "Nodig". */
-  stapNodig?(r: Pick<TemplateResultaat, "modulair" | "blokken" | "karton">, s: Pick<HStap, "id" | "greep" | "samenvoeging">): { hulp?: Tekst[]; notities?: Tekst[] } | undefined;
+  stapNodig?(r: Pick<TemplateResultaat, "modulair" | "blokken" | "karton">, s: Pick<HStap, "id" | "vormstap" | "samenvoeging">): { hulp?: Tekst[]; notities?: Tekst[] } | undefined;
   /** H5, 27.35 HB3, BO14, BO15: de vorm schikt de stappen van het geheel (vóór de droogtijd en de nummers): een stap erbij, een andere plaats, een andere kop of uitleg. */
   stappen?(r: Pick<TemplateResultaat, "modulair" | "blokken" | "karton">, uit: Omit<HStap, "nummer" | "aanzicht">[]): void;
   /** H5, 27.35 BO8: per code van een kartondeel de boorgaten van één exemplaar: x vanaf de linkerrand, y vanaf de onderrand (karton, van buiten gezien), d = de doorsnee; undefined: geen boren. */
@@ -179,6 +179,6 @@ export interface VormHandleiding {
   samen?: Partial<Record<Verbinding, (c: ReceptContext, s: Samenvoeging, uit: Beelden, dicht: Blok3D[]) => Beeld[]>>;
   /** H6, N52 a (V786): de beelden van een bekleedstap, aangevuld door de vorm (de rompen dicht tijdens het bekleden). */
   bekleed?(c: Pick<ReceptContext, "r" | "alle" | "stap">, beelden: Beeld[]): Beeld[];
-  /** H6: de beelden van een stap met deze greep. */
+  /** H6: de beelden van een stap met deze greep of een eigen stap van de vorm (`HStap.vormstap`). */
   greep?: Partial<Record<string, (c: ReceptContext) => Beeld[]>>;
 }

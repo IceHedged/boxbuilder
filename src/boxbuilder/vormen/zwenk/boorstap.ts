@@ -14,7 +14,7 @@ type Stap = Omit<HStap, "nummer" | "aanzicht">;
 
 /** De namen van de samenvoegingen van bouwplan.ts en armstel.ts (hier herhaald: de lichte laag leest de regels niet; de test houdt ze gelijk). */
 export const SAMEN = { vast: "vastOpRand", los: "losOpRand", armen: "armenOpDoos", bakken: "bakkenOpArmen" } as const;
-/** BO15: de id en de greep van de stap "boren"; BO6: de codes van de splitpen met haar been, van de boor en van de priem of schroefpons bij de hulpmiddelen. */
+/** BO15: de id en het recept van de stap "boren"; BO6: de codes van de splitpen met haar been, van de boor en van de priem of schroefpons bij de hulpmiddelen. */
 export const BOORSTAP = "boren";
 export const BOORGREEP = "boorgat";
 export const SPLITPEN_BEEN_CODE = "splitpenBeen";
@@ -108,7 +108,7 @@ function boorVolgorde(r: Doos, uit: Stap[]): void {
   const boor: Stap = {
     id: BOORSTAP,
     soort: "greep",
-    greep: BOORGREEP,
+    vormstap: BOORGREEP,
     kop: { sleutel: "hkop.boren" },
     uitleg: { sleutel: "huitleg.boren", waarden: { d: mm(plan.splitpen.gat), n: String(telling.totaal) } },
     bouw: [],
@@ -142,11 +142,11 @@ export function splitpenVan(r: Pick<Doos, "modulair">, samenvoeging?: string) {
  * BO6, BO15, BO17 (de aansluiting `stapNodig`): de stap "boren" heeft een boor van de gatmaat nodig en noemt de delen
  * met het aantal gaten per deel en het totaal; het bevestigen van de armen een priem of een schroefpons.
  */
-export function stapNodig(r: Doos, s: Pick<HStap, "id" | "greep" | "samenvoeging">): { hulp?: Tekst[]; notities?: Tekst[] } | undefined {
+export function stapNodig(r: Doos, s: Pick<HStap, "id" | "vormstap" | "samenvoeging">): { hulp?: Tekst[]; notities?: Tekst[] } | undefined {
   const plan = r.modulair?.zwenk;
   if (!plan || !boort(r)) return undefined;
   const d = mm(plan.splitpen.gat);
-  if (s.greep === BOORGREEP) {
+  if (s.vormstap === BOORGREEP) {
     const telling = boorgatTelling(r);
     const delen = Object.entries(telling.perCode).map(([code, n]) => `${code}: ${n}`).join(", ");
     return { hulp: [{ sleutel: "hulp.boor", waarden: { d } }], notities: [{ sleutel: "nodig.boorgaten", waarden: { delen, n: String(telling.totaal), d } }] };

@@ -73,7 +73,7 @@ describe("BO15, BO18: de stap boren", () => {
     expect(zin(h.kop)).toBe("Gaten boren");
     expect(zin(h.uitleg)).toMatch(/^Boor op elk kruisje een gat van 3 mm: 48 gaten in totaal\. .*aftekentekening\.$/);
     expect(zin(h.uitleg, "en")).toMatch(/^Drill a 3 mm hole on each cross: 48 holes in all\./);
-    expect([h.drogen, h.onderdeel, h.greep]).toEqual([undefined, undefined, "boorgat"]);
+    expect([h.drogen, h.onderdeel, h.vormstap]).toEqual([undefined, undefined, "boorgat"]);
   });
   it("het recept noemt elk deel met het juiste aantal: 4 per wand B (× 2), 2 per wand BZ (× 4), 2 per arm ZA (× 8)", () => {
     expect(s.beelden.map((b) => zin(b.zin))).toEqual([

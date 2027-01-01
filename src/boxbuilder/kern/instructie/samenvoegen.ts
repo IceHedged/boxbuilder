@@ -416,7 +416,7 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
       // beide ertussen (geen contact op 0,1 mm). De lijm komt op de bovenkant van de magneetsteun, niet op de smalle
       // strook tegen de wand: het contact op 1 mm met een vlak dat naar boven wijst. De steun is het actiedeel (N39,
       // BC21); de contour dekt in het beeld de strook van 2 mm af: daarom de loep (BC25: zij toont het actiedeel).
-      const opSteun = s.id.startsWith("magneetvlakPlaatsen.") || s.id.startsWith("vastOpRand.") /* 27.35, KL1: de bodem op de rand, met het papier van beide ertussen */ ? contactVlakken(eind, rest, false, 1).filter((k) => k.normaal[1] > 0.999) : [];
+      const opSteun = s.id.startsWith("magneetvlakPlaatsen.") || s.opRand /* 27.35, KL1: de bodem op de rand, met het papier van beide ertussen */ ? contactVlakken(eind, rest, false, 1).filter((k) => k.normaal[1] > 0.999) : [];
       const lijmOp = opSteun.length ? opSteun : contact;
       const a = uit.voeg({ soort: "lijmen", zin: zin("beeld.lijmOp", {}, { gastheer: gastNaam, actie: naam }), noemt: [gastNaam, naam], delen: [...delenVan(rest, (b) => (lijmOp.some((k) => k.gastheer.blok === b.id) ? "actie" : "rest")), ...delenVan(stuk && herzien(c.r) ? klaarNaast([wachtend, eind], rest) : opzij([...eind, ...wachtend], rest), () => "rest")], symbolen: [{ soort: "lijm" }] });
       a.lijm = lijmOp.map((k) => ({ blok: k.gastheer.blok, index: k.gastheer.index, punten: opSteun.length ? overlapRechthoek(k.actie.punten, k.gastheer.punten) : tussenWanden ? opGastheer(k) : lijmOpVlak(k) }));

@@ -14,7 +14,7 @@ import { GROEP_ARM, zwenkMaten } from "./regels";
 /** BO9: het kruisje op een boorgat: twee lijnen van 5 mm (de halve lengte). */
 export const KRUISJE = 2.5;
 /** BO18: de boor in het beeld: een staaf zo dik als het gat, 30 lang (zoals de priem). */
-export const BOOR = { lang: 30, groep: "boor" } as const;
+export const BOOR = { lang: 30, groep: "gereedschap", rol: "boor" } as const;
 
 /** BO9: het kruisje van 5 mm op een punt van een liggend vlak, evenwijdig aan de randen van het deel. */
 function kruisje(b: Beeld, p: Vec3): void {
@@ -25,7 +25,7 @@ function kruisje(b: Beeld, p: Vec3): void {
 function boor(b: Beeld, q: Vec3, d: number): void {
   const staaf: Blok3D = { ...blokTussen("boor.0", "", BOOR.groep, [q[0] - d / 2, q[1] + VOOR, q[2] - d / 2], [q[0] + d / 2, q[1] + VOOR + BOOR.lang, q[2] + d / 2]), materiaal: "karton" };
   b.delen.push(...delenVan([staaf], () => "rest"));
-  b.namen = [...(b.namen ?? []), { blokken: [staaf.id], rol: BOOR.groep }];
+  b.namen = [...(b.namen ?? []), { blokken: [staaf.id], rol: BOOR.rol }];
   b.pijlen.push({ soort: "recht", van: [q[0], q[1] + VOOR, q[2]], naar: q, vast: "eind" });
 }
 
