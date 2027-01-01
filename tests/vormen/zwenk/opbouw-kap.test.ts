@@ -237,11 +237,11 @@ describe("SA1, SA6, 7.9: de fouten en de afleiding", () => {
 });
 
 describe("HB3, HB6: het bouwplan; GG3: het bestand", () => {
-  it("de kap als laatste: eerst het linnen op het kale karton, dan de buitenbekleding, dan het handvat", () => {
+  it("de kap als laatste: twee helften die al af zijn (het linnen op hun kale karton: kapstappen.ts), dan het handvat", () => {
     const b = regelsVan(R).bouwplan!(R, R.bekleding as never)!;
     expect(b.delen.filter((d) => d.soort === "schaal").map((d) => [d.id, d.naam])).toEqual([["r4", "box.romp.kapVoor"], ["r5", "box.romp.kapAchter"]]);
     expect(b.samen.map((s) => s.id).slice(-2)).toEqual(["kapScharnier", "handvatOpKap"]);
-    expect(b.samen.find((s) => s.id === "kapScharnier")).toMatchObject({ verbinding: "linnen", vlak: "scharnier", na: ["bakjesOpStrips.r3"], fase: { bak: 7, r4: 1, r5: 1 }, voor: { r4: 3, r5: 3 } });
+    expect(b.samen.find((s) => s.id === "kapScharnier")).toMatchObject({ verbinding: "lijm", vlak: "scharnier", na: ["bakjesOpStrips.r3"], fase: { bak: 7, r4: 7, r5: 7 } });
     // elk blok in precies één onderdeel
     for (const x of R.blokken) expect(b.delen.filter((d) => d.bij(x)).length, x.id).toBe(1);
   });

@@ -8,12 +8,14 @@ import type { Blok3D, Vec3 } from "../../kern/ruimte";
 import { ladeOpen, standVan, type Stand } from "../../kern/stand";
 import type { TemplateResultaat } from "../../kern/templates/type";
 import { openFasen } from "./controles";
+import { HANDVAT_DEEL } from "./kapstappen";
 import { splitpenBlokken, zwenkStand } from "./regels";
+import { isKapScharnier } from "./schaal";
 
 /** VG1: de soorten van wat na de zwenkbakken opent, in hun volgorde. */
-const SOORTEN = ["Inhoud", "Klep", "Deur", "Lade"] as const;
+const SOORTEN = ["Kap", "Inhoud", "Klep", "Deur", "Lade"] as const;
 /** Het woord voor de delen in de Nederlandse zin (de beeldcontrole zoekt het daar). */
-const NOEMT = { Inhoud: "los in de vakken", Klep: "klep", Deur: "deurtje", Lade: "lade" } as const;
+const NOEMT = { Kap: "kap", Inhoud: "los in de vakken", Klep: "klep", Deur: "deurtje", Lade: "lade" } as const;
 export interface Beweegstap {
   soort: "Zwenk" | (typeof SOORTEN)[number];
   /** De laag van de zwenkbakken (vanaf 1). */
@@ -25,14 +27,19 @@ export interface Beweegstap {
 export function beweegstappen(r: Pick<TemplateResultaat, "scharnieren" | "lades">): Beweegstap[] {
   const lades = new Map((r.lades ?? []).map((l) => [l.id, l]));
   const soortVan = (id: string): (typeof SOORTEN)[number] => {
+    if (isKapScharnier(id)) return "Kap";
     const kaal = id.slice(id.indexOf("~") + 1);
     const l = lades.get(id);
     if (!l) return kaal.startsWith("deurtje.") ? "Deur" : "Klep";
     // (een lade gaat door een wand, opzij; een dekseltje, een losse bak of een inzet gaat omhoog)
     return Math.abs(l.richting[1]) > 0.5 || kaal.startsWith("schuif.") ? "Inhoud" : "Lade";
   };
-  return openFasen(r).flatMap((f): Beweegstap[] =>
-    f.soort === "zwenk" ? [{ soort: "Zwenk", laag: f.fase, ids: f.ids }] : SOORTEN.flatMap((soort) => { const ids = f.ids.filter((id) => soortVan(id) === soort); return ids.length ? [{ soort, ids }] : []; }),
+  // (SA5: het handvat klapt op zijn plaats op de dichte kap: de stap van het handvat toont dat al, `handvatOpDak`)
+  const handvat = new Set((r.scharnieren ?? []).filter((s) => s.blokken.length > 0 && s.blokken.every((id) => id.includes(HANDVAT_DEEL))).map((s) => s.id));
+  // (VG1: de kap is fase 1; de onderste zwenkbakken zijn dan fase 2 en toch laag 1)
+  const kap = (r.scharnieren ?? []).some((s) => isKapScharnier(s.id)) ? 1 : 0;
+  return openFasen(r).map((f) => ({ ...f, ids: f.ids.filter((id) => !handvat.has(id)) })).filter((f) => f.ids.length).flatMap((f): Beweegstap[] =>
+    f.soort === "zwenk" ? [{ soort: "Zwenk", laag: f.fase - kap, ids: f.ids }] : SOORTEN.flatMap((soort) => { const ids = f.ids.filter((id) => soortVan(id) === soort); return ids.length ? [{ soort, ids }] : []; }),
   );
 }
 

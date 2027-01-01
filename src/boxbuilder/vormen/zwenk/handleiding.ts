@@ -25,6 +25,9 @@ import { boorBeelden, prikBeelden } from "./handleiding-boren";
 import { beweegBeelden } from "./handleiding-beweging";
 import { eigenGaten, parenGaten } from "./handleiding-gaten";
 import { nokSamen, trapSamen } from "./handleiding-trap";
+import { trapBinnen } from "./handleiding-trap-binnen";
+import { kapBekleed, kapLinnenBeelden, kapSamen } from "./handleiding-kap";
+import { KAP_LINNEN } from "./kapstappen";
 import { werkBij } from "./handleiding-bij";
 import { BEWEEGSTAP, BOORGREEP, isTrapStap, ouderVan } from "./boorstap";
 import { bakkenBij, bakkenOp, gatenBij, gatVan, isArmDeel, maatLijst } from "./splitpennen";
@@ -194,7 +197,7 @@ function klaarSamen(beelden: Beeld[], mijn?: ReadonlySet<string>): Beeld[] {
 /** ZN3, ZN4, V603: "armen op de doos" en "zwenkbakken op de armen". */
 export function zwenkSamen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dicht: Blok3D[]): Beeld[] {
   const plan = c.r.modulair!.zwenk!;
-  if (isTrapStap(s.id)) return trapSamen(c, s, uit, dicht);
+  if (isTrapStap(s.id)) return trapBinnen(c, s, uit, dicht) ?? trapSamen(c, s, uit, dicht);
   // (27.35, HB3: de armen op een andere ouder dan de doos heten "armenOpDoos.<ouder>")
   const opDoos = s.id === ARMEN_OP_DOOS || s.id.startsWith(`${ARMEN_OP_DOOS}.`);
   const waar = opDoos ? "doos" : "bak";
@@ -362,10 +365,13 @@ export const ZWENK_HANDLEIDING: VormHandleiding = {
   vorm: ZWENKDOOS,
   // H27.31, ZN3, V603 (0.9.6, stap E): de armen en de bakken van de zwenkniveaus, met splitpennen
   // 27.35, HB5, AT4 (0.9.12): de stopnokken van een trap, met hun plaats; elke andere lijmverbinding: de gedeelde beelden
-  samen: { splitpen: zwenkSamen, lijm: nokSamen },
+  // HB3, HB6, FA25, FA26 (fase F): de kap op de doos, het handvat op de kap, en de stopnokken binnen in de doos
+  samen: { splitpen: zwenkSamen, lijm: (c, s, uit, dicht) => kapSamen(c, s, uit, dicht) ?? trapBinnen(c, s, uit, dicht) ?? nokSamen(c, s, uit, dicht) },
+  // HB6, SA4: de losse helften van de kap bekleden, en hun sluiting
+  bekleed: kapBekleed,
   // H27.31, ZN3, V604 (0.9.6, stap E): de gaten van de splitpennen
   // 27.35, BO15, BO18 (0.9.12): de stap "boren": de delen plat met hun kruisjes en de boor; HB8: de beweging controleren
-  greep: { splitpengat: splitpenGaten, [BOORGREEP]: boorBeelden, [BEWEEGSTAP]: beweegBeelden },
+  greep: { splitpengat: splitpenGaten, [BOORGREEP]: boorBeelden, [BEWEEGSTAP]: beweegBeelden, [KAP_LINNEN]: kapLinnenBeelden },
   // 27.35, HB2, BO16 (0.9.12): wat de losse doos van een romp niet weet: de boorgaten in haar wanden, een klep in een bak die al hangt
   werkBij,
 };

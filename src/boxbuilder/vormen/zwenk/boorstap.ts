@@ -10,6 +10,7 @@ import { P } from "../../kern/ontwerp";
 import type { Hulpmiddel, TemplateResultaat } from "../../kern/templates/type";
 import { boorgatenInBlokken, boorgatTelling } from "./boorgaten";
 import { VOETJES_SAMEN } from "./bouwhulp";
+import { isTrapBinnen, kapNodig, kapStappen, trapBinnenNotities, trapBinnenUitleg } from "./kapstappen";
 import { gatenParen, kantelNotities, kartonNotities, nokNotities, omslagNotities, vulringen, zonderNok } from "./stapnotities";
 import { ARM_DEEL, bakkenOp, deelVan, gatenBij, isArmDeel, isOpbouwPlan, isStripDeel, maatLijst, naamMetNummer, penVan } from "./splitpennen";
 
@@ -135,6 +136,7 @@ export function schikStappen(r: Doos, uit: Stap[]): void {
   voetjesStap(r, uit);
   trapStappen(r, uit);
   klaarStap(r, uit);
+  kapStappen(r, uit);
   // AK7: armen van meer maten zijn meer onderdelen: op de ouder zijn zij allemaal nieuw, bij de bakken geen ervan. HB3: op een
   // hogere laag zijn alleen de armen op die ouder nieuw
   const armen = new Set(r.blokken.filter((b) => b.groep === ARM_DEEL && !isTrapBlok(b.id)).map((b) => b.id));
@@ -231,6 +233,8 @@ function trapStappen(r: Doos, uit: Stap[]): void {
       const a = trap.inOuder[0] + nr * trap.sprong - (links(r, voorVan(romp)) - links(r, voorVan(trap.ouder)));
       s.uitleg = { sleutel: `samen.bakjesOpStrips.uitleg${boren}`, waarden: { a: mm(a), h: mm(trap.omhoog), k: String(nr + 1) } };
     }
+    // ZO8, FA25: onder een kap zitten de nokken en de strips binnen in de ouder
+    if (isTrapBinnen(trap)) trapBinnenUitleg(r, trap, x.soort, x.nr ?? 0, s, wie.ouder);
   }
 }
 
@@ -324,7 +328,13 @@ export function stapNodig(r: Doos, s: Pick<HStap, "id" | "vormstap" | "samenvoeg
   // KA3, KA4: kantelt de doos open en vol, dan staat dat bij de stappen waarin zij open staat; FA24: zo ook een trap zonder stopnok
   if (s.soort === "klaar" || s.vormstap === BEWEEGSTAP) { const notities = [...nokNotities(r), ...kantelNotities(r)]; return notities.length ? { notities } : undefined; }
   if (s.soort === "karton") return kartonNotities(r, boort(r));
-  const erbij = s.samenvoeging === undefined ? [] : [...omslagNotities(trapStapVan(r, s.samenvoeging)?.soort), ...gatenParen(r, s.samenvoeging), ...vulringen(r, s.samenvoeging)];
+  // HB6, FA26: de stappen van de kap zelf
+  const kap = kapNodig(r, s);
+  if (kap) return kap;
+  const trapStap = trapStapVan(r, s.samenvoeging);
+  // (FA25: binnen in de ouder ligt de omslag onder het binnenpapier: geen waarschuwing bij de strips)
+  const binnen = trapStap && isTrapBinnen(trapStap.trap) ? trapBinnenNotities(r, trapStap.trap, trapStap.soort, trapStap.nr ?? 0) : [];
+  const erbij = s.samenvoeging === undefined ? [] : [...omslagNotities(binnen.length && trapStap?.soort === "strips" ? undefined : trapStap?.soort), ...binnen, ...gatenParen(r, s.samenvoeging), ...vulringen(r, s.samenvoeging)];
   if (!boort(r)) return erbij.length ? { notities: erbij } : undefined;
   if (s.vormstap === BOORGREEP) {
     // BO6, AK7: per doorsnee een boor; hebben de gaten meer maten, dan staat bij elk deel de maat erbij

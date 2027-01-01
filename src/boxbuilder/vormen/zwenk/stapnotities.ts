@@ -34,9 +34,12 @@ export function kartonNotities(r: Doos, boren: boolean): { hulp?: Tekst[]; notit
     const k = `${b.maten!.breedte}|${b.maten!.gat}`;
     perMaat.set(k, { n: (perMaat.get(k)?.n ?? 0) + 2 * b.armen.length * ringLagen(r, b), m: b.maten! });
   }
+  // FA25: de strips van een trap onder een kap liggen ook op vulringen, één per strip
+  const trapRingen = (r.modulair!.zwenk!.trappen ?? []).filter((x) => x.spleet !== undefined);
   const notities: Tekst[] = [
     ...(gaten ? [{ sleutel: "nodig.codeOpDeel" }, { sleutel: "nodig.kruisOver" }] : []),
     ...[...perMaat.values()].map(({ n, m }) => ({ sleutel: "nodig.vulringSnijden", waarden: { n: String(n), b: mm(m.breedte), d: mm(m.gat) } })),
+    ...trapRingen.map((x) => ({ sleutel: "nodig.kapVulringSnijden", waarden: { n: String(x.strips.length * plaatjes(r, x.spleet!)), b: mm(x.strip.breedte), d: mm(x.splitpen.gat) } })),
   ];
   return notities.length ? { ...(gaten ? { hulp: [{ sleutel: "hulp.potlood" }] } : {}), notities } : undefined;
 }
@@ -69,6 +72,12 @@ export function gatenParen(r: Doos, id: string): Tekst[] {
     const code = r.blokken.find((x) => x.id === boorgatenInBlokken(r).find((g) => g.blok.startsWith(bak.voor) && r.blokken.find((b) => b.id === g.blok)?.groep !== ARM_DEEL)?.blok)?.code ?? wand.find((b) => b.max[0] - b.min[0] > b.max[2] - b.min[2] && b.max[1] - b.min[1] > 5)?.code ?? "";
     return [{ sleutel: `nodig.gatenPaar${opWand ? "Armen" : ""}`, sleutels: { waar: nu[0]! < ander[0]! ? "gatenpaar.buitenkant" : "gatenpaar.midden" }, waarden: { code, a: mm(nu[0]!), b: mm(nu[1] ?? nu[0]!), laag: String(draagt.maten?.laag ?? 2) } }];
   });
+}
+
+/** FA25: zoveel plaatjes grijsbord vullen de ruimte tussen een strip en de wand (zoals in de stuklijst). */
+function plaatjes(r: Doos, spleet: number): number {
+  const bodem = r.blokken.find((b) => b.groep === "bak" && b.materiaal === "karton" && !b.prisma);
+  return bodem ? Math.max(1, Math.round(spleet / Math.min(...[0, 1, 2].map((i) => bodem.max[i]! - bodem.min[i]!)))) : 1;
 }
 
 /** AK4: zoveel plaatjes grijsbord op elkaar zijn even dik als de afstand tussen de arm en de wand. */

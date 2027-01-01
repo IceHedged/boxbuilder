@@ -19,25 +19,25 @@ type Trap = NonNullable<ZwenkPlan["trappen"]>[number];
 const KANTEN = [1, -1] as const;
 /** De afstand waarop een losse splitpen voor de strip hangt (bij een korte doos dichterbij: de loep toont de pen en haar gat, BC25), en hoe hoog een bakje boven zijn plaats begint. */
 const VOOR_PEN = 60;
-const voorPen = (doos: Blok3D[]): number => { const h = omhulling(doos); return Math.min(VOOR_PEN, Math.round(0.26 * (h.max[0] - h.min[0]))); };
+export const voorPen = (doos: Blok3D[]): number => { const h = omhulling(doos); return Math.min(VOOR_PEN, Math.round(0.26 * (h.max[0] - h.min[0]))); };
 const HOOG = 60;
 
-const naarKant = (b: Blok3D): 1 | -1 => (middenVan([b])[2] >= 0 ? 1 : -1);
-const voorVan = (c: Pick<ReceptContext, "r">, romp: string): string => { const plan = c.r.modulair!.zwenk!; return [...plan.bakken, ...(plan.anderen ?? [])].find((x) => x.romp === romp)?.voor ?? ""; };
+export const naarKant = (b: Blok3D): 1 | -1 => (middenVan([b])[2] >= 0 ? 1 : -1);
+export const voorVan = (c: Pick<ReceptContext, "r">, romp: string): string => { const plan = c.r.modulair!.zwenk!; return [...plan.bakken, ...(plan.anderen ?? [])].find((x) => x.romp === romp)?.voor ?? ""; };
 /** De wanden van de bak van een romp; `voor` = haar voorvoegsel ("" = de doos). */
-const bakVan = (blokken: readonly Blok3D[], voor: string) => blokken.filter((b) => b.materiaal === "karton" && b.groep === "bak" && (voor === "" ? !b.id.includes("~") : b.id.startsWith(voor)));
+export const bakVan = (blokken: readonly Blok3D[], voor: string) => blokken.filter((b) => b.materiaal === "karton" && b.groep === "bak" && (voor === "" ? !b.id.includes("~") : b.id.startsWith(voor)));
 
 /** De blokken van de voorwand (1) of de achterwand (−1) van een bak waar deze punten in liggen. */
-function wandBij(bak: readonly Blok3D[], naar: 1 | -1, punten: readonly Vec3[]): Blok3D[] {
+export function wandBij(bak: readonly Blok3D[], naar: 1 | -1, punten: readonly Vec3[]): Blok3D[] {
   if (!bak.length) return [];
   const h = omhulling([...bak]);
   return bak.filter((b) => Math.abs((naar > 0 ? b.max[2] - h.max[2] : b.min[2] - h.min[2])) < 1e-6 && punten.some((q) => b.min[0] < q[0] && q[0] < b.max[0] && b.min[1] < q[1] && q[1] < b.max[1]));
 }
 
-const doelOp = (wand: readonly Blok3D[], n: Vec3) => wand.flatMap((w) => { const index = zijvlakMet(w, n); return index === undefined ? [] : [{ blok: w.id, index }]; });
+export const doelOp = (wand: readonly Blok3D[], n: Vec3) => wand.flatMap((w) => { const index = zijvlakMet(w, n); return index === undefined ? [] : [{ blok: w.id, index }]; });
 
 /** BC10: de strips die nog moeten, plat op de tafel rechts naast de doos, dwars (een strip is bijna zo lang als de doos: in haar verlengde werd het beeld te klein). */
-function dwarsNaast(strips: Blok3D[], doos: Blok3D[]): Blok3D[] {
+export function dwarsNaast(strips: Blok3D[], doos: Blok3D[]): Blok3D[] {
   const plat = naastDoos(strips, doos).map((b) => transformeer(b, draaiMat([0, 0, 0], [0, 1, 0], Math.PI / 2)));
   const [h, o] = [omhulling(doos), omhulling(plat)];
   return verplaats(plat, [h.max[0] + 20 - o.min[0], h.min[1] - o.min[1], (h.min[2] + h.max[2]) / 2 - (o.min[2] + o.max[2]) / 2]);

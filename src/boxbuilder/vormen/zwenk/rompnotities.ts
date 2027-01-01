@@ -5,6 +5,7 @@ import type { HStap, Tekst } from "../../kern/handleiding";
 import type { RompDeel } from "../../kern/modulair/module/gedeeld";
 import type { TemplateResultaat } from "../../kern/templates/type";
 import { boorgatenInBlokken } from "./boorgaten";
+import { isTrapBinnen, voorBinnenpapier } from "./kapstappen";
 
 type Doos = Pick<TemplateResultaat, "modulair" | "blokken" | "karton">;
 const mm = (x: number) => String(Math.round(x * 10) / 10).replace(".", ",");
@@ -40,9 +41,12 @@ export function rompNotities(r: Doos, deel: RompDeel, s: Pick<HStap, "soort" | "
     if (plan?.onder?.romp === deel.romp) return [];
     const draagt = (plan?.bakken ?? []).filter((b) => (b.maten?.ouder ?? "bak") === (deel.voor === "" ? "bak" : deel.romp));
     const strips = draagt.length > 0 && draagt.every((b) => b.trap);
-    if (plan?.bakken.some((b) => b.trap && b.romp === deel.romp)) return [{ sleutel: "zwenk.notitie.bakje" }];
+    // (FA25: onder een kap is het eerste bakje smaller dan de doos: het rust op twee stroken restkarton, niet op de rand)
+    if (plan?.bakken.some((b) => b.trap && b.romp === deel.romp)) return [{ sleutel: `zwenk.notitie.bakje${(plan.trappen ?? []).some((x) => isTrapBinnen(x) && x.rompen[0] === deel.romp) ? "Kap" : ""}` }];
     if (deel.voor !== "" && !plan?.bakken.some((b) => b.romp === deel.romp)) return [{ sleutel: `zwenk.notitie.${strips ? "bakStrips" : "bakArmen"}` }];
     return [{ sleutel: `zwenk.notitie.${deel.voor === "" ? (strips ? "doosStrips" : "doos") : "bak"}` }];
   }
+  // BO17, FA25: de strips komen pas na het binnenpapier van hun ouder: eerst de gaten open
+  if (s.soort === "bekleed" && s.fase === 6 && s.onderdeel === "bak") return voorBinnenpapier(r, deel.romp);
   return s.soort === "bouw" && s.onderdeel === "bak" && s.fase === 1 ? gatenNotities(r, deel) : [];
 }
