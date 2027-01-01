@@ -14,6 +14,7 @@ import { groepNaam, LETTER_NAMEN, rompNaamVan } from "./namen";
 import { opbouwVan, trapLeden } from "./opbouw";
 import { bakkenBij, gatenBij, isArmDeel, isNokDeel, isStripDeel, maatLijst } from "./splitpennen";
 import { rompNotities } from "./rompnotities";
+import { rompVakregels } from "./vakregels";
 import { bakNamen, rompMaat } from "./zones";
 
 /** ZN2: de groep van de blokken van een arm (3D tekent een arm in zijn echte, schuine vorm: `Blok3D.vorm`). */
@@ -48,6 +49,8 @@ export const ZWENKDOOS: Vorm = {
   naadWanden,
   soortSleutel,
   ietsOpRand,
+  // 27.35, FA23 (0.9.12): in een romp op de rand van een opbouw mag een vak 1 : 10 zijn
+  vakregels: rompVakregels,
   // 27.35, AT1 (0.9.12): de bakjes van een trap zijn gelijk: wat in het ene komt, komt in elk bakje
   gelijkeInhoud: (o, romp) => trapLeden(opbouwVan(o), romp),
   etiketBedekt: (o, romp) => etiketBedekt(o, romp ?? BASIS.zwenk.segment),

@@ -94,7 +94,10 @@
   const huidigSleutel = $derived(JSON.stringify(vi));
   function onderschrift(v: Variant): string {
     const tekst = vul(t(`vakken.${v.label.soort}` as Sleutel), { a: v.label.aantallen.join(" + ") });
-    return v.label.dubbel ? `${tekst}, ${t("vakken.dubbel")}` : tekst;
+    // 27.35, FA23: in een romp met een eigen verhouding zegt het onderschrift ook hoe ongelijke rijen verdeeld zijn (anders twee keer "rijen 1 + 1")
+    const delen = v.vakindeling.rijen.map((r) => r.aandeel);
+    const verdeeld = regels.eigen && delen.some((d) => d !== delen[0]) ? `, ${vul(t("vakken.verdeeld"), { a: delen.map((d) => g(Math.round(d * 10) / 10)).join(" : ") })}` : "";
+    return `${v.label.dubbel ? `${tekst}, ${t("vakken.dubbel")}` : tekst}${verdeeld}`;
   }
   function kiesVariant(v: Variant) {
     gekozen = structuredClone(v.vakindeling);

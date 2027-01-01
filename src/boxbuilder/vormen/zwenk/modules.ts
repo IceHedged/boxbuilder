@@ -11,6 +11,7 @@ import type { TemplateResultaat } from "../../kern/templates/type";
 import { dichteDelen, ietsOpRand } from "./afleiding";
 import { armstelMaten } from "./armstel";
 import { heeftOpbouw, kinderenVan, opbouwVan, trapVan, werkwijze, type Knoop } from "./opbouw";
+import { rompVakregels } from "./vakregels";
 import { armstelKeuze, DOOS, rompMaten } from "./zones";
 
 /** MO2, MO3, FA7: een fout van een module in een romp van de opbouw: de code (i18n `weiger.<code>`), het pad en de waarden. */
@@ -102,6 +103,16 @@ function handvatKomt(o: Ontwerp, romp: string, ro: Ontwerp): boolean {
   return doos.maten.methode === "doorlopend" && handvatMaten(r6(doos.maten.A + 2 * dikten(o).p)).past;
 }
 
+/** FA23, V4: de romp rekent met haar eigen verhouding van een vak; een melding noemt die verhouding. Een andere romp: de motor zelf. */
+function metVakregels(o: Ontwerp, romp: string, bereken: (o: Ontwerp, romp?: string) => TemplateResultaat): (o: Ontwerp, romp?: string) => TemplateResultaat {
+  const regels = rompVakregels(o, romp);
+  if (!regels) return bereken;
+  return (ro, naam) => {
+    const r = bereken({ ...ro, instellingen: { ...ro.instellingen, ...regels } }, naam);
+    return { ...r, meldingen: r.meldingen.map((x) => (x.code === "vak-verhouding" ? { code: "zwenk-vakVerhouding", waarden: { ...x.waarden, ...regels } } : x)) };
+  };
+}
+
 /**
  * MO1–MO3, FA7, FA8: de motor voor één romp (`berekenRomp`) met wat de opbouw eraan toevoegt: de klepstop (`metKlepstop`)
  * en het handvatschot (`metHandvat`) op een romp waar niets op de rand staat; AT3: de kortere omslag bij een trap. Zonder opbouw: de motor zelf.
@@ -114,7 +125,7 @@ export function metRompModules(o: Ontwerp, bereken: (o: Ontwerp, romp?: string) 
     const stop = metKlepstop(o, naam, ro);
     // MO3: de rijen naast het handvatschot rekenen met zijn dikte (2 lagen); alleen als het gebouwd wordt
     const zo = handvatKomt(o, naam, stop) ? { ...stop, modulair: { ...stop.modulair!, ruimte: metHandvatDikte(stop.modulair!.ruimte, t) } } : stop;
-    const r = metTrapOmslag(o, naam, bereken(zo, romp));
+    const r = metTrapOmslag(o, naam, metVakregels(o, naam, bereken)(zo, romp));
     return zo !== stop ? metHandvat(r, doosMaten(zo), t, p) : r;
   };
 }
