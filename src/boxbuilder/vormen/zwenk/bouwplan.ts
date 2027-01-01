@@ -88,8 +88,9 @@ export function montages(plan: Pick<ZwenkPlan, "bakken" | "anderen" | "soorten" 
       const [nok, strip] = [armDeelVan(trap.nokCode), armDeelVan(trap.stripCode)];
       const na = [...eerder, ...vast.map((s) => s.id)];
       const [opWand, opRomp] = [NOK_OP_WAND, STRIPS_OP_ROMP].map((x) => bij(x, ouder)) as [string, string];
-      samen.push({ id: opWand, delen: [ouder, nok], verbinding: "lijm" as const, ...(na.length ? { na } : {}), fase: { [ouder]: 3 }, voor: { [ouder]: 4 } });
-      samen.push({ id: opRomp, delen: [ouder, strip], verbinding: "splitpen" as const, na: [opWand], fase: { [ouder]: 3, [strip]: 7 }, voor: { [ouder]: 4 } });
+      // (FA24: zonder stopnok meteen de strips)
+      if (trap.nokken.length) samen.push({ id: opWand, delen: [ouder, nok], verbinding: "lijm" as const, ...(na.length ? { na } : {}), fase: { [ouder]: 3 }, voor: { [ouder]: 4 } });
+      samen.push({ id: opRomp, delen: [ouder, strip], verbinding: "splitpen" as const, ...(trap.nokken.length ? { na: [opWand] } : na.length ? { na } : {}), fase: { [ouder]: 3, [strip]: 7 }, voor: { [ouder]: 4 } });
       // HB7: de bakjes één voor één, van onder naar boven. Het bakje eronder is dan al helemaal af (buiten, splitpennen, binnen en haar
       // inhoud): met het volgende bakje erboven is er geen plaats meer om haar binnen te bekleden
       trapIds.forEach((id, i) => {

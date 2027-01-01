@@ -41,6 +41,8 @@ export interface Armstel {
   splitpen?: number;
   /** Alleen de trap: de open hoek in graden; standaard 100. */
   openHoek?: number;
+  /** FA24: alleen de trap: false = geen stopnok; ontbreekt: aan (het bestand heeft het veld alleen als zij uit staat). */
+  nok?: boolean;
 }
 
 /** 27.35: de opbouw in het bestand (`modulair.zwenk.opbouw`). */

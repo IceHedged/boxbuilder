@@ -20,6 +20,7 @@
   import { inEenVlak, metPlaats, sleepDoelen, snel, snelleKeuzes, type SleepDoel, type SnelReden, type SnelStand } from "./opbouw-romp";
   import RompBediening from "./RompBediening.svelte";
   import { VOORBEELDEN_OPBOUW } from "./voorbeeld-opbouw";
+  import { bakkenPassen } from "./regels";
   import { DOOS } from "./zones";
 
   let { ontwerp, kies, doe, romp = null, wijs }: OpbouwpaneelProps = $props();
@@ -37,7 +38,25 @@
   const pas = (w: OpbouwWijziging, naam: string): boolean => doe({ soort: "zwenk", ...w }, "", naam);
 
   // BD2, BD4: de gekozen romp is de romp waarin gewerkt wordt (een klik in de boom, in 3D of hier); alleen een romp op de rand
-  const gekozen = $derived(stand.rompen.some((r) => r.naam === werkromp && r.soort !== "doos") ? werkromp : null);
+  const isRomp = (naam: string | null) => stand.rompen.some((r) => r.naam === naam && r.soort !== "doos");
+  // AT7, FA9: past een romp aan een armstel even niet (een te korte doos, ook tijdens het typen), dan laat de Studio haar los (ZN2). De bediening
+  // houdt haar vast: haar eigenschappen zijn juist dan nodig om haar kleiner te maken. Past zij weer, dan is zij weer de gekozen romp
+  let vast = $state<string | null>(null);
+  const past = $derived(bakkenPassen(ontwerp));
+  const gekozen = $derived(isRomp(werkromp) ? werkromp : !past && isRomp(vast) ? vast : null);
+  let paste = true;
+  $effect(() => {
+    if (werkromp !== null) vast = werkromp;
+    else if (past && vast !== null) {
+      if (!paste && isRomp(vast)) kies(`${vast}~`);
+      else vast = null;
+    }
+    paste = past;
+  });
+  function kiesRij(naam: string) {
+    vast = naam === "" ? null : naam;
+    kies(naam === "" ? "" : `${naam}~`);
+  }
   /** AT1: een trap is één geheel: haar eigenschappen en de vraag "weghalen?" gaan over alle bakjes. */
   const heelNaam = (romp: string) => (trapVan(opbouwVan(ontwerp), romp) !== undefined ? t("box.opbouwb.trap") : naamVan(romp));
   const laagReden = () => `${vul(t("weiger.opbouwLaag.reden"), { max: String(MAX_LAAG) })} ${t("weiger.opbouwLaag.remedie")}`;
@@ -238,7 +257,7 @@
         {#if r.soort === "doos"}
           <li data-ob-doos style:--in={r.inspring}>
             <span></span><span>{naamVan(r.naam)}</span>
-            <button type="button" class="chip" data-ob-kies aria-pressed={werkromp === null} aria-label={vul(t("box.opbouwb.kies"), { naam: naamVan(r.naam) })} data-tip={vul(t("box.opbouwb.kies"), { naam: naamVan(r.naam) })} onclick={() => kies("")}>⋯</button>
+            <button type="button" class="chip" data-ob-kies aria-pressed={gekozen === null} aria-label={vul(t("box.opbouwb.kies"), { naam: naamVan(r.naam) })} data-tip={vul(t("box.opbouwb.kies"), { naam: naamVan(r.naam) })} onclick={() => kiesRij("")}>⋯</button>
           </li>
         {:else}
         <li data-ob-romp={r.naam} data-ob-zone={r.zone ?? ""} data-ob-koppeling={r.koppeling} data-ob-in={r.inspring} style:--in={r.inspring}>
@@ -251,7 +270,7 @@
           <input type="text" value={r.titel} placeholder={naamVan(r.naam)} maxlength={TITEL_MAX} aria-label={vul(t("box.opbouwb.titel"), { naam: naamVan(r.naam) })} data-ob-titel
             onchange={(e) => zetTitel(r.naam, e.currentTarget)} onkeydown={(e) => { e.stopPropagation(); if (e.key === "Enter") e.currentTarget.blur(); }} />
           <span class="zacht soort">{soortTekst(r)}</span>
-          <button type="button" class="chip" data-ob-kies aria-pressed={gekozen === r.naam} aria-label={vul(t("box.opbouwb.kies"), { naam: naamVan(r.naam) })} data-tip={vul(t("box.opbouwb.kies"), { naam: naamVan(r.naam) })} onclick={() => kies(`${r.naam}~`)}>⋯</button>
+          <button type="button" class="chip" data-ob-kies aria-pressed={gekozen === r.naam} aria-label={vul(t("box.opbouwb.kies"), { naam: naamVan(r.naam) })} data-tip={vul(t("box.opbouwb.kies"), { naam: naamVan(r.naam) })} onclick={() => kiesRij(r.naam)}>⋯</button>
           <button type="button" class="chip" data-ob-weg aria-label={vul(t("box.opbouwb.weg"), { naam: heelNaam(r.naam) })} data-tip={vul(t("box.opbouwb.weg"), { naam: heelNaam(r.naam) })} onclick={() => { nieuw = wissel = null; weg = r.naam; }}>×</button>
         </li>
         {/if}

@@ -1,7 +1,7 @@
 // H27, 27.35 HB5, HB7, AT1–AT6, BO17 (0.9.12, fase E): de beelden van een trap. (1) De stopnokken: op de voorwand en op de
 // achterwand van de ouder, aan dezelfde korte kant. (2) De strips: prikken, elke strip rechtop met een splitpen door
 // haar onderste gat, de benen. (3) Elk bakje: prikken, tussen de strips houden, de splitpennen, de benen, en de trap
-// laten zakken. De strips staan rechtop tegen de stopnok (de open stand, AT4). Eén handeling per beeld (H25). Geen DOM.
+// laten zakken. De strips staan rechtop tegen de stopnok (de open stand, AT4; FA24: zonder stopnok houdt de bouwer ze). Eén handeling per beeld (H25). Geen DOM.
 // Alle maten in mm.
 import type { Beeld } from "../../kern/instructie/handeling";
 import { maal, middenVan, plus, verplaats } from "../../kern/instructie/geometrie";

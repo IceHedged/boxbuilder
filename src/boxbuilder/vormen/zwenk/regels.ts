@@ -117,6 +117,9 @@ const GEEN_LADE = /^(?:[^~]*~)?(?:plateau|inzet|bak|dekseltje|schuif|vals)\./;
 
 const schuif = (d: Vec3): Mat => [1, 0, 0, d[0], 0, 1, 0, d[1], 0, 0, 1, d[2]];
 
+/** ZN2, AT7: passen de armen, de draaipunten en de trappen? Anders worden de bakken aan een armstel gemeld en niet gebouwd. */
+export const bakkenPassen = (o: Ontwerp, fouten = zwenkFouten(o)): boolean => !fouten.some((f) => f.code === "zwenkLengte" || f.code === "zwenkHoogte" || f.code.startsWith("armstelPlaats")) && !(heeftOpbouw(o) && zwenkStellen(o).some((s) => !s.a.past)) && !trapFouten(o).length;
+
 /**
  * ZN1–ZN4 (V525–V530): de zwenkniveaus. `berekenRomp` rekent één romp uit als een modulaire doos met één ruimte (de motor
  * van bouw.ts); `voegHulpmiddel` telt gelijke hulpmiddelen op (MG4).
@@ -131,7 +134,7 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
   const fouten = zwenkFouten(o);
   // ZN2 (V528; MR22: een maat die een kader breekt, gaat door met een melding): passen de armen niet (`zwenkLengte`) of
   // de draaipunten niet (`zwenkHoogte`), dan worden de bakken en de armen gemeld en NIET gebouwd: de doos staat er alleen
-  const metBakken = !fouten.some((f) => f.code === "zwenkLengte" || f.code === "zwenkHoogte" || f.code.startsWith("armstelPlaats")) && !(heeftOpbouw(o) && zwenkStellen(o).some((s) => !s.a.past)) && !trapFouten(o).length;
+  const metBakken = bakkenPassen(o, fouten);
   const doosR = berekenRomp(rompen[0]!.ontwerp);
   const meldingen: TemplateMelding[] = [];
   const gezien = new Set<string>();
