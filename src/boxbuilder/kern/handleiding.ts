@@ -16,7 +16,7 @@ import { herzien } from "./herzien";
 import { lusjeBlokken, sluitingBlokken } from "./sluiting3d";
 import { openOpTafel, standVan } from "./stand";
 import type { TemplateResultaat } from "./templates";
-import { handvatStap } from "./modulair/module/handvat"; import { losseRompen, type LosseRomp } from "./modulair/romp-los";
+import { bovenrandAanDeVouw, handvatStap } from "./modulair/module/handvat"; import { losseRompen, type LosseRomp } from "./modulair/romp-los";
 import { GROEP_KNOP, GROEP_LIPJE, GROEP_LUS } from "./modulair/modules";
 import { kruisMetInkeping } from "./instructie/geometrie";
 import { GROEP_FOLIE } from "./modulair/module/venster";
@@ -1137,7 +1137,7 @@ export function stapBlokken(r: TemplateResultaat, stap: Pick<HStap, "soort" | "o
     let b = eigenBlokken(r, metPlaten, basis).filter((z) => zicht.has(z.id));
     // SC4: schotten bekleden: één schot per soort (SL, SK), los en plat op de tafel, naast elkaar; geen samengesteld kruis
     // MG23, V1000 (0.9.7, STOP 3, antwoord 10): de magneetsteun ook: hetzelfde recept en beeld als een steun
-    if ((x.soort === "schotten" || x.soort === "steun" || x.id.startsWith("magneetsteun.")) && stap.fase === 3) return platteSchotten(b, herzien(r), eigenVellen(r));
+    if ((x.soort === "schotten" || x.soort === "steun" || x.id.startsWith("magneetsteun.")) && stap.fase === 3) return platteSchotten(bovenrandAanDeVouw(b), herzien(r), eigenVellen(r));
     // H27.25, LW2 (V341): een losse wand ligt in haar eigen stappen plat, de eerste zijde boven (zoals een dek)
     const zijde = r.modulair?.losseWanden?.some((w) => w.id === x.id) ? r.bekleding.find((v) => v.id === `${x.id}.zijde`)?.blokken[0]?.alleen?.[0] : undefined;
     const normaal: Record<string, Vec3> = { voor: [0, 0, 1], achter: [0, 0, -1], links: [-1, 0, 0], rechts: [1, 0, 0] };
