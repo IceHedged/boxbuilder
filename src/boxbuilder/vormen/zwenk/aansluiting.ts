@@ -5,6 +5,7 @@ import { ZWENKDOOS } from ".";
 import { zwenkInBeeld, zwenkPlafond } from "./beeld";
 import type { BasisMaat } from "../../kern/modulair/romp-bediening";
 import { ZWENK, ZWENK_SPLITPEN } from "../../kern/modulair/boom";
+import { metKlepstop, metRompModules } from "./modules";
 import { isOpbouwWijziging, pasOpbouw, type OpbouwWijziging } from "./opbouw-bediening";
 import { bouwZwenk, metZwenk, splitpenBlokken, splitpenPast, zwenkBouwplan, zwenkFouten, zwenkfoutSleutel, zwenkKeuze, type ZwenkWijziging } from "./regels";
 
@@ -46,8 +47,10 @@ export const ZWENK_REGELS: VormRegels = {
   geenKant: (eerste) => (eerste.reden === "weiger.zwenkArmWand.reden" ? { ...eerste, reden: "weiger.zwenkArmVak.reden", remedie: "weiger.zwenkArmVak.remedie" } : eerste),
   // 27.31, ZN1–ZN4 (0.9.6): de zwenkniveaus: de doos en elke bak door dezelfde motor, daarna de bakken op de rand en de armen
   bouw: (o, h) => bouwZwenk(o, h.berekenRomp, h.voegHulpmiddel),
-  // ZN1 (0.9.6): als de bakken gebouwd zijn (anders staat er een gewone doos)
-  bouwplan: (r) => (r.modulair?.zwenk?.bakken.length ? zwenkBouwplan(r) : undefined),
+  // ZN1 (0.9.6): als de bakken gebouwd zijn (anders staat er een gewone doos); 27.35, KL1, KL2: ook met alleen vaste of losse rompen
+  bouwplan: (r) => (r.modulair?.zwenk?.bakken.length || r.modulair?.zwenk?.anderen?.length ? zwenkBouwplan(r) : undefined),
+  // 27.35, MO2, MO3, HB2 (0.9.12): de losse doos van een romp heeft haar klepstop en haar handvatschot, zoals in het geheel
+  losseDoos: (o, romp, los, bereken) => ({ ontwerp: metKlepstop(o, romp, los), r: metRompModules(o, (x) => bereken(x))(los, romp) }),
   plafond: zwenkPlafond,
   koppen: splitpenBlokken,
   inBeeld: zwenkInBeeld,

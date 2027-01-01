@@ -585,7 +585,7 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
         for (const l of r.lades ?? []) if (l.blokken.some((id) => blokken.has(id))) for (const b of lusjes) if (onderdelen.some((x) => x.blokken.includes(b.id) && x.blokken.some((id) => l.blokken.includes(id)))) blokken.add(b.id);
         for (const s of d.r.linnenScharnieren ?? []) if (!gelijmd.has(s.id)) for (const v of [d.voor, ...(d.ook ?? [])]) for (const b of (r.linnenScharnieren ?? []).find((x) => x.id === v + s.id)?.stroken ?? []) blokken.add(b.id);
         const vlakken = eigen.slice(vroeg.length).flatMap((x) => (x.vlak ? [d.voor, ...(d.ook ?? [])].map((v) => v + x.vlak) : []));
-        return { montage: d.montage, blokken: [...blokken], vlakken };
+        return { deel: d.id, montage: d.montage, blokken: [...blokken], vlakken };
       })
     : [];
   const gemonteerd = new Set<string>();
@@ -766,9 +766,9 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
             const gelijk = s.verbinding === "lijm" && (nieuwDeel.herhaling ?? 1) > 1 && s.delen.every((e) => onderdelen.find((y) => y.id === e)?.herhaling === nieuwDeel.herhaling);
             return gelijk ? (x.exemplaren[0] ?? x.blokken) : x.blokken;
           });
-      // V601: de inhoud van de rompen die al binnen af zijn erbij, die van de andere eruit
-      const erin = inhoud.flatMap((x) => (x.montage && gemonteerd.has(x.montage) ? x.blokken : []));
-      const nogNiet = new Set(inhoud.flatMap((x) => (x.montage && gemonteerd.has(x.montage) ? [] : x.blokken)));
+      // V601: de inhoud van de rompen die al binnen af zijn erbij, die van de andere eruit (27.35, HB2: zonder montage is een romp af als zij in het geheel komt)
+      const erin = inhoud.flatMap((x) => ((x.montage ? gemonteerd.has(x.montage) : geheel.has(x.deel)) ? x.blokken : []));
+      const nogNiet = new Set(inhoud.flatMap((x) => ((x.montage ? gemonteerd.has(x.montage) : geheel.has(x.deel)) ? [] : x.blokken)));
       gemonteerd.add(s.id);
       const zichtbaar = (inhoud.length ? [...new Set([...delenVan, ...erin])].filter((id) => !nogNiet.has(id)) : delenVan).filter((id) => {
         const b = perBlok.get(id)!;
@@ -1047,7 +1047,7 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
   }
   // V601: in de eerste stap van een romp met een montage: haar inhoud komt later
   if (inhoud.length) {
-    const tot = inhoud.map((x) => ({ ...x, tot: uit.findIndex((s) => s.samenvoeging === x.montage) }));
+    const tot = inhoud.filter((x) => x.montage).map((x) => ({ ...x, tot: uit.findIndex((s) => s.samenvoeging === x.montage) }));
     for (const x of tot) {
       uit.forEach((s, i) => { if (s.vlak && i < x.tot && x.vlakken.includes(s.vlak)) s.vlakLater = true; });
       const na = uit[x.tot + 1];

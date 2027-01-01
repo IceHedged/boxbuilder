@@ -160,6 +160,8 @@ export interface VormRegels {
   rompBasis?(o: Ontwerp, romp: string | undefined): TemplateResultaat;
   /** H2: de onderdelen en samenvoegingen; undefined: het bouwplan van de basisdoos en de modules. */
   bouwplan?(r: TemplateResultaat, bekleding: Parameters<TemplateInfo["bouwplan"]>[1]): Bouwplan | undefined;
+  /** H5, RP5, 27.35 MO2, MO3: een romp als losse doos voor de handleiding, zoals de vorm haar bouwt (`los`: de kale losse doos); ontbreekt: `bereken(los)`. */
+  losseDoos?(o: Ontwerp, romp: string, los: Ontwerp, bereken: (o: Ontwerp) => TemplateResultaat): { ontwerp: Ontwerp; r: TemplateResultaat };
   /** H6, LO2: de stand met de rompen open en de lades dicht. */
   rompenOpen?(r: TemplateResultaat): Stand;
   /** H6, V577, V619: de koppen van de splitpennen (geen karton, niet in `blokken`), voor 3D en de beelden. */
