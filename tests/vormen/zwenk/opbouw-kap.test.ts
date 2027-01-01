@@ -8,6 +8,7 @@ import { leesOntwerp, schrijfOntwerp } from "../../../src/boxbuilder/kern/bestan
 import { kb5Van } from "../../../src/boxbuilder/kern/botsing-baan";
 import { regelsVan } from "../../../src/boxbuilder/kern/contract/vormen-regels";
 import { schuiven } from "../../../src/boxbuilder/kern/modulair/schuiven";
+import { pasToe } from "../../../src/boxbuilder/kern/modulair/gereedschap";
 import { dichteWandenVan, rompNamen } from "../../../src/boxbuilder/kern/modulair/rompen";
 import type { Ontwerp } from "../../../src/boxbuilder/kern/ontwerp";
 import { omhulling } from "../../../src/boxbuilder/kern/ruimte";
@@ -15,6 +16,7 @@ import { standInFasen, standVan } from "../../../src/boxbuilder/kern/stand";
 import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
 import { boorgaten, boorgatTelling } from "../../../src/boxbuilder/vormen/zwenk/boorgaten";
 import { kantelGevallen, openFasen, pas, volgorde, zwenkStellen } from "../../../src/boxbuilder/vormen/zwenk/controles";
+import { baanInDoos } from "../../../src/boxbuilder/vormen/zwenk/onder-kap";
 import { zwenkFouten } from "../../../src/boxbuilder/vormen/zwenk/fouten";
 import { openHoek } from "../../../src/boxbuilder/vormen/zwenk/koppeling/scharnier";
 import { rompNaamVan } from "../../../src/boxbuilder/vormen/zwenk/namen";
@@ -245,10 +247,44 @@ describe("SA1, SA6, 7.9: de fouten en de afleiding", () => {
     expect([rompNaamVan(O, "r4")?.sleutel, rompNaamVan(O, "r5")?.sleutel]).toEqual(["box.romp.kapVoor", "box.romp.kapAchter"]);
     expect([(nl as Record<string, string>)["box.romp.kapVoor"], (nl as Record<string, string>)["box.romp.kapAchter"]]).toEqual(["Kap voor", "Kap achter"]);
     for (const t of [nl, en] as Record<string, string>[]) {
-      for (const c of ["kapHalf", "kapMagneet", "kapHandvat", "kapHoek", "kapWand"]) for (const k of [`weiger.${c}.reden`, `weiger.${c}.remedie`, `melding.zwenk-${c}`]) expect(t[k], k).toBeTruthy();
+      for (const c of ["kapHalf", "kapMagneet", "kapHandvat", "kapHoek", "kapWand", "kapKetting", "kapStrips"]) for (const k of [`weiger.${c}.reden`, `weiger.${c}.remedie`, `melding.zwenk-${c}`]) expect(t[k], k).toBeTruthy();
       for (const v of R.bekleding.filter((x) => /^kap/.test(x.id))) expect(t[`vlak.${v.id}`], v.id).toBeTruthy();
       for (const c of ["SZ", "SD", "SV", "ZH"]) expect(t[`deel.${c}`], c).toBeTruthy();
     }
+  });
+});
+
+describe("FA25, FA27: wat onder een kap niet kan", () => {
+  const ketting = (extra: Opbouw["knopen"] = {}, ouder?: string): Ontwerp => met({ knopen: { ...extra, r2: { ...(ouder ? { ouder } : {}), plaats: { op: "links" }, koppeling: { soort: "zwenk", armstel: "a1" } }, ...KAP }, armstellen: { a1: { soort: "ketting" } } });
+  it("FA27: een ketting direct op de doos: `kapKetting`; de bak en haar armen staan er zoals zonder kap, de kap niet", () => {
+    const o = ketting();
+    expect(codes(o)).toEqual([["kapKetting", "r2"]]);
+    const r = berekenTemplate(o);
+    expect([r.modulair!.zwenk!.kap, r.modulair!.zwenk!.bakken.length, r.meldingen.map((m) => m.code)]).toEqual([undefined, 1, ["zwenk-kapKetting", "zwenk-opbouwKanteltEenKant"]]);
+    expect(rompMaten(o).rompen.find((x) => x.naam === "r2")!.inspringing).toBeUndefined();
+    expect(kb5Van(r)).toEqual([]);
+    // op een vaste bak onder de kap mag het
+    const vast = ketting({ r1: { plaats: { op: "heleRand" }, koppeling: { soort: "vast" } } }, "r1");
+    expect(codes(vast)).toEqual([]);
+    expect(berekenTemplate(vast).modulair!.zwenk!.kap).toBeDefined();
+  });
+  const rij = (n: number, o = O): Ontwerp => ({ ...o, modulair: { ...o.modulair!, ruimte: { vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: Array.from({ length: n }, () => ({ aandeel: 1 })) }] }, inhoud: {} } } }) as unknown as Ontwerp;
+  it("FA25: de baan van de strips in de doos: tot 101 van de linkerwand, 27 onder de rand, 8 van de lange wand", () => {
+    // 60,5 + (15,2 + 7,7 ÷ cos 30°) ÷ tan 30° − 2,4 + 1; 2,7 + 4 + 0,4 + 1; 15,2 + √2 × 7,7 + 1
+    const b = baanInDoos(O)!;
+    expect([b.lengte, b.breed, b.diep].map((x) => Math.round(x * 10) / 10)).toEqual([100.8, 8.1, 27.1]);
+    expect(baanInDoos(anders((ob) => { delete ob.knopen.r4; delete ob.knopen.r5; }))).toBeUndefined();
+  });
+  it("FA25: een schot in de baan (4 vakken: op 63) is geweigerd; 2 vakken (op 129) niet; zonder kap ook 4", () => {
+    const fout = zwenkFouten(rij(4)).map((f) => [f.code, f.pad, f.waarden]);
+    expect(fout).toEqual([["kapStrips", "", { x: 101 }]]);
+    expect(kb5Van(berekenTemplate(rij(4)))!.every((b) => [b.a, b.b].includes("SK1"))).toBe(true);
+    expect([codes(rij(2)), kb5Van(berekenTemplate(rij(2)))]).toEqual([[], []]);
+    expect(codes(rij(4, anders((ob) => { delete ob.knopen.r4; delete ob.knopen.r5; delete ob.kap; })))).toEqual([]);
+  });
+  it("FA25: het gereedschap weigert een losse bak links in de doos met reden en remedie; rechts mag zij", () => {
+    expect(pasToe(rij(2), { soort: "bak" }, "0.0.0")).toMatchObject({ reden: "weiger.kapStrips.reden", remedie: "weiger.kapStrips.remedie" });
+    expect(zwenkFouten(pasToe(rij(2), { soort: "bak" }, "0.1.0") as Ontwerp)).toEqual([]);
   });
 });
 

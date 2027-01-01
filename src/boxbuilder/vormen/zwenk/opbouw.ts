@@ -216,6 +216,9 @@ export function trapLeden(ob: Opbouw, romp: string): string[] {
 /** SA1: de schalen op de rand van een romp. */
 export const schalenOp = (ob: Opbouw, ouder: string, doos: string): string[] => kinderenVan(ob, ouder, doos).filter((n) => ob.knopen[n]!.soort === "schaal");
 
+/** KL3: de rompen op de rand van een romp die aan een armstel ketting hangen (geen trap). */
+export const kettingenOp = (ob: Opbouw, ouder: string, doos: string): string[] => kinderenVan(ob, ouder, doos).filter((n) => ob.knopen[n]!.koppeling.soort === "zwenk" && trapVan(ob, n) === undefined);
+
 /** SA2, 7.9: staat deze romp onder een kap (er staan schalen op de rand van een van haar voorouders)? */
 export function onderKap(ob: Opbouw, romp: string, doos: string): boolean {
   let nu = romp;

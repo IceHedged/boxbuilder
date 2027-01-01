@@ -11,12 +11,13 @@ import { isZwenk, r6, zwenkKleinsteLengte, zwenkMaten } from "./armstel";
 import { doosVoor, kleinsteBak, kleinsteDoos, metLengte, openZijden, pas, plaatsFout, zwenkStellen, type Pascode } from "./controles";
 import { inVrijDeel, moduleFouten, rompBeweegt, type Modulefout } from "./modules";
 import { heeftOpbouw, onderKap, opbouwVan } from "./opbouw";
+import { onderKapFouten, type OnderKapFout } from "./onder-kap";
 import { kapFouten, type Kapcode } from "./schaal";
 import { ARMSTEL, DOOS, randOpTafel, rompMaten, type RompMaat } from "./zones";
 
 /** ZN1, ZN2: een fout van de zwenkniveaus: de code (i18n `weiger.<code>.reden` en `.remedie`), het pad van de cel en de waarden. */
 export interface Zwenkfout {
-  code: "zwenkArmWand" | "zwenkLengte" | "zwenkHoogte" | "zwenkHoog" | "zwenkNaadWand" | "zwenkKlepNaad" | "zwenkRand" | "zwenkFrontplaat" | "zwenkSplitpen" | "zwenkKlepWand" | "zwenkDeurBoven" | "zwenkKnop" | "zwenkDeurKnop" | "opbouwArmstelMaat" | "opbouwBuurWand" | "kapWand" | "armstelPlaats" | "armstelPlaatsVast" | "armstelBakKort" | Pascode | Kapcode | Modulefout["code"];
+  code: "zwenkArmWand" | "zwenkLengte" | "zwenkHoogte" | "zwenkHoog" | "zwenkNaadWand" | "zwenkKlepNaad" | "zwenkRand" | "zwenkFrontplaat" | "zwenkSplitpen" | "zwenkKlepWand" | "zwenkDeurBoven" | "zwenkKnop" | "zwenkDeurKnop" | "opbouwArmstelMaat" | "opbouwBuurWand" | "kapWand" | "armstelPlaats" | "armstelPlaatsVast" | "armstelBakKort" | Pascode | Kapcode | OnderKapFout["code"] | Modulefout["code"];
   pad: string;
   /** 27.35 (0.9.12): met een eigen opbouw: de romp waar de fout over gaat (een fout van de boom, een zone of een armstel). */
   romp?: string;
@@ -265,6 +266,8 @@ export function zwenkFouten(o: Ontwerp): Zwenkfout[] {
   }
   // 27.35, MO2, MO3, FA7 (0.9.12): het handvatschot en de klep in een romp van de opbouw
   uit.push(...moduleFouten(o));
+  // 27.35, FA25: wat in de doos in de baan van de strips van een trap onder een kap staat
+  if (eigen) uit.push(...onderKapFouten(o));
   if (eigen) return [...uit, ...armstelFouten(o, m), ...[...pas(o), ...kapFouten(o)].map((f): Zwenkfout => ({ code: f.code, pad: "", ...(f.romp !== undefined ? { romp: f.romp } : {}), waarden: f.waarden }))];
   if (!m.past) uit.push({ code: "zwenkLengte", pad: "", waarden: { lengte: waarde(o, "Li"), min: zwenkKleinsteLengte(o) } });
   const min = ZWENK.draai + ZWENK.rand;

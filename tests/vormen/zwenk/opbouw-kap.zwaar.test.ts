@@ -90,13 +90,12 @@ describe("de proeven zien een echte botsing", () => {
     expect(laagst(0)).toBeGreaterThan(-1e-3);
     expect(laagst(20)).toBeLessThan(-10);
   });
-  it("SA7, BN1: een ketting op de doos zelf, onder een kap: de armen liggen binnen en stoten tegen de kopwand; de app meldt het", () => {
+  it("FA27, BN1: een ketting op de doos zelf krijgt geen kap (`kapKetting`): de kap die er toch overheen staat, raakt de armen en de bakken", () => {
     const o = met({ knopen: { zwenkLinks: { plaats: { op: "links" }, koppeling: ketting("a1") }, zwenkRechts: { plaats: { op: "rechts" }, koppeling: ketting("a2") }, ...KAP }, armstellen: { a1: { soort: "ketting" }, a2: { soort: "ketting" } } });
     const x = berekenTemplate(o);
-    const fout = kb5Van(x)!;
-    expect(fout.length).toBeGreaterThan(0);
-    expect(fout.every((f) => [f.a, f.b].some((id) => /^C[12]$/.test(id)) && [f.a, f.b].some((id) => id.includes("~ZA.")))).toBe(true);
-    expect(x.meldingen.map((m) => m.code)).toContain("zwenk-opbouwBlokkeert");
+    expect([x.modulair!.zwenk!.kap, x.meldingen.map((m) => m.code), kb5Van(x)]).toEqual([undefined, ["zwenk-kapKetting", "zwenk-opbouwKanteltEenKant"], []]);
+    const kap = berekenTemplate(met({ knopen: KAP })).blokken.filter((b) => b.groep === "schaal");
+    expect(kb5Van({ ...x, blokken: [...x.blokken, ...kap] })!.some((f) => [f.a, f.b].some((id) => id.startsWith("r8~") || id.startsWith("r9~")))).toBe(true);
   });
   it("BN3: de klep op een bak onder de kap opent met de kap open, ook met de zwenkbakken dicht; zonder `eerstOpen` raakt zij het dak", () => {
     const o = kettingOpVast();

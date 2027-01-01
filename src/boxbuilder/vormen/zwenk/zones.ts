@@ -10,7 +10,7 @@ import { BASIS } from "../../kern/modulair/basis";
 import { VOETJES, ZWENK } from "../../kern/modulair/boom";
 import { pasregels } from "../../kern/modulair/pasregels";
 import { P, standaardInstellingen, waarde, type Ontwerp } from "../../kern/ontwerp";
-import { kinderenVan, lagenVan, onderGoed, opbouwVan, rompVolgorde, schalenOp, takVan, trapVan, werkwijze, type Armstel, type Knoop, type Opbouw, type Werkwijze, type Zone } from "./opbouw";
+import { kettingenOp, kinderenVan, lagenVan, onderGoed, opbouwVan, rompVolgorde, schalenOp, takVan, trapVan, werkwijze, type Armstel, type Knoop, type Opbouw, type Werkwijze, type Zone } from "./opbouw";
 
 /** ZO4: de middenbak: standaard 56 lang (karton buiten 60), kleinst 30. */
 export const MIDDENBAK = { Li: 56, min: 30 } as const;
@@ -189,8 +189,8 @@ function leidAf(o: Ontwerp): { rompen: RompMaat[]; fouten: Zonefout[] } {
       if (code) fouten.push({ code, romp: n, waarden: {} });
     }
     const opRand = kinderen.filter((n) => zoneVan(ob.knopen[n]!) !== undefined && !kanNiet(n));
-    // ZO8: onder een kap (schalen op deze rand) springt elke romp in
-    const kap = schalenVan(ob, ouderNaam).length > 0;
+    // ZO8: onder een kap (schalen op deze rand) springt elke romp in (FA27: met een ketting op deze rand komt er geen kap: `kapKetting`)
+    const kap = schalenVan(ob, ouderNaam).length > 0 && !kettingenOp(ob, ouderNaam, DOOS).length;
     const perZone = new Map<Zone, string[]>();
     for (const n of opRand) perZone.set(zoneVan(ob.knopen[n]!)!, [...(perZone.get(zoneVan(ob.knopen[n]!)!) ?? []), n]);
     // ZO1: een zone bevat één romp; de hele rand sluit de andere zones uit. De bakjes van één trap delen de hele rand

@@ -16,7 +16,7 @@ import type { Linnendeel, SluitingResultaat } from "../../kern/templates/type";
 import type { Controlefout } from "./controles";
 import { openHoek, SCHARNIER_HOEK, scharnierVlak, schaalScharnier, wandOnder } from "./koppeling/scharnier";
 import { KAP_LETTER } from "./namen";
-import { kinderenVan, opbouwVan, schalenOp, type KapVelden } from "./opbouw";
+import { kettingenOp, kinderenVan, opbouwVan, schalenOp, type KapVelden } from "./opbouw";
 import { DOOS, rompMaten, voetHoogte } from "./zones";
 
 /** SA2: de binnenhoogte = wat op de rand staat + 2; voorlopig ten minste 30: lager is er geen plaats voor het linnen. */
@@ -40,7 +40,7 @@ const r6 = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
 const dikte = (o: Ontwerp) => o.instellingen.t ?? standaardInstellingen.t;
 const randVan = (o: Pick<Ontwerp, "modulair">, n: string) => { const p = opbouwVan(o).knopen[n]!.plaats; return "rand" in p ? p.rand : undefined; };
 
-export type Kapcode = "kapHalf" | "kapMagneet" | "kapHandvat" | "kapHoek" | "opbouwPlaats" | "opbouwMaat" | "opbouwMaatKlein";
+export type Kapcode = "kapHalf" | "kapMagneet" | "kapHandvat" | "kapHoek" | "kapKetting" | "opbouwPlaats" | "opbouwMaat" | "opbouwMaatKlein";
 
 /** SA1: de maten van de kap zonder haar hoogte: de buitenmaat van het karton van de doos, en een half dak van de naad tot de lange wand. */
 function grond(o: Ontwerp): { Lk: number; Wk: number; diep: number } {
@@ -66,6 +66,8 @@ export function kapFouten(o: Ontwerp): Controlefout<Kapcode>[] {
   if (!schalen.length || uit.length) return uit;
   // SA1: twee schalen vormen samen de kap: één voor en één achter
   if (schalen.length !== 2 || !["voor", "achter"].every((r) => schalen.some((n) => randVan(o, n) === r))) return [{ code: "kapHalf", romp: schalen[0]!, waarden: {} }];
+  // SA7, FA27: een bak aan een ketting op de doos zelf: haar armen zouden onder de kap door de kopwand van de doos gaan
+  for (const n of kettingenOp(ob, DOOS, DOOS)) uit.push({ code: "kapKetting", romp: n, waarden: {} });
   // FA6: een magneet heeft op de kap geen vlak om tegen te sluiten
   if (ob.kap?.sluiting === "magneet") uit.push({ code: "kapMagneet", romp: schalen[0]!, waarden: {} });
   if (ob.kap?.handvat) {
