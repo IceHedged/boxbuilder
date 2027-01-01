@@ -1410,7 +1410,7 @@ export function doosMatenVan(o: Ontwerp): RuimteMaten {
   // MG17, MG20, PN2: bij de basis magneet zitten de magneten, de folie of de lus in de voorwand
   // V398: daarna het deel van de plaat van de cel (de laatste weigering van een vrij gat)
   // LO1, V623 (0.9.6): in een romp van de ladetoren loopt ook het vaste dek boven een lade door tot de voorrand
-  const door = BASIS[m.losUit ?? m.basis].wandenDoor ? metDekDoor(doos, t, P) : doos;
+  const door = m.wandenDoor || BASIS[m.losUit ?? m.basis].wandenDoor ? metDekDoor(doos, t, P) : doos;
   // LO1, V628 (0.9.6): wat een romp van de ladetoren van boven sluit, krijgt op de bovenkant het buitenpapier
   const eind = BASIS[m.losUit ?? m.basis].bovenBuiten ? metBovenBuiten(door) : door;
   return metCelDelen(BASIS[m.basis].voorklep ? metSluitingWand(eind, "voor") : eind, t, P);

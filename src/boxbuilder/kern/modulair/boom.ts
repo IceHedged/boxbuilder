@@ -418,7 +418,7 @@ export interface Modulair {
    * LO1, V623 (0.9.6, stap F): alleen in de losse doos van een romp (`losseRomp`): de basis van het geheel. De regels van
    * die basis voor haar rompen (`lusjeTerug`, `wandenDoor` van de tabel BASIS) gelden ook als de romp los gebouwd wordt.
    */
-  losUit?: Modulair["basis"];
+  losUit?: Modulair["basis"]; /** 27.35, MO5 (0.9.12): alleen in het ontwerp gezien vanuit een romp, nooit in een bestand: `wandenDoor` van de tabel BASIS voor deze romp. */ wandenDoor?: true;
 }
 
 /**

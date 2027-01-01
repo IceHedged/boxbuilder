@@ -81,8 +81,8 @@ export function rompOntwerp(o: Ontwerp, naam: string): Ontwerp {
   const eigen = vormVanOntwerp(o).eigenMaat?.(o, naam);
   if (eigen) {
     const par = (w: number): Parameter => ({ waarde: w, bron: "template", status: "vastgezet" });
-    const { Li, Wi, Hi } = eigen;
-    return { ...o, parameters: { ...o.parameters, Li: par(Li), Wi: par(Wi), Hi: par(Hi) }, modulair: { ...rest, ...(vormVanOntwerp(o).ietsOpRand?.(o, naam) ? {} : { deksel: false }), ruimte: rompRuimte(o, naam) } };
+    const { Li, Wi, Hi, wandenDoor } = eigen;
+    return { ...o, parameters: { ...o.parameters, Li: par(Li), Wi: par(Wi), Hi: par(Hi) }, modulair: { ...rest, ...(vormVanOntwerp(o).ietsOpRand?.(o, naam) ? {} : { deksel: false }), ...(wandenDoor ? { wandenDoor } : {}), ruimte: rompRuimte(o, naam) } };
   }
   return { ...o, modulair: { ...rest, ruimte: rompRuimte(o, naam) } };
 }
@@ -97,8 +97,8 @@ export function uitRompOntwerp(o: Ontwerp, naam: string, uit: Ontwerp): Ontwerp 
   const mu = uit.modulair ?? STANDAARD_MODULAIR;
   let basis: Ontwerp = { ...uit, modulair: { ...mu, ruimte: m0.ruimte, ...(m0.rompen ? { rompen: m0.rompen } : {}) } };
   if (isZwenkbak(o, naam)) {
-    const { deksel: _d, ...zonder } = basis.modulair!;
-    void _d;
+    const { deksel: _d, wandenDoor: _w, ...zonder } = basis.modulair!;
+    void [_d, _w];
     const { Li, Wi, Hi } = o.parameters;
     basis = { ...basis, parameters: { ...basis.parameters, ...(Li ? { Li } : {}), ...(Wi ? { Wi } : {}), ...(Hi ? { Hi } : {}) }, modulair: zonder };
   }

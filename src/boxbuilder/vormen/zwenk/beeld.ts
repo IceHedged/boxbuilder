@@ -105,9 +105,9 @@ export function zwenkPlafond(r: Doos, kist: Kist, voor: string | undefined): num
 /** Wat recht omhoog uit de doos of (ZO6) uit een bak met een bak erop beweegt (een inzet, een losse bak met een lade), met zijn omhulling en zijn romp. */
 function omhoog(r: Doos): { l: Ladebeweging; kist: Kist; voor: string }[] {
   const perId = new Map(r.blokken.map((b) => [b.id, b]));
-  // (27.35: niet wat in een romp zit waar niets op staat)
+  // (27.35: niet wat in een romp zit waar niets op staat; OB8: en niet wat in de romp onder de doos zit: haar bovenkant is dicht)
   const plan = r.modulair!.zwenk!;
-  const bakken = [...plan.bakken, ...(plan.anderen ?? [])].map((b) => b.voor);
+  const bakken = [...plan.bakken, ...(plan.anderen ?? []), ...(plan.onder ? [plan.onder] : [])].map((b) => b.voor);
   return (r.lades ?? []).flatMap((l) => {
     const voor = bakken.find((v) => l.id.startsWith(v)) ?? "";
     if (l.richting[1] < 0.5 || !draagtIets(plan, voor)) return [];

@@ -8,6 +8,7 @@ import type { BasisMaat } from "../../kern/modulair/romp-bediening";
 import { ZWENK, ZWENK_SPLITPEN } from "../../kern/modulair/boom";
 import { metArmNamen } from "./namen";
 import { metKlepstop, metRompModules } from "./modules";
+import { opbouwVan } from "./opbouw";
 import { isOpbouwWijziging, pasOpbouw, type OpbouwWijziging } from "./opbouw-bediening";
 import { bouwZwenk, metZwenk, splitpenBlokken, splitpenPast, zwenkBouwplan, zwenkFouten, zwenkfoutSleutel, zwenkKeuze, type ZwenkWijziging } from "./regels";
 
@@ -51,9 +52,13 @@ export const ZWENK_REGELS: VormRegels = {
   // 27.35, BO2, AK7 (0.9.12): de naam van de armplaat noemt haar aantal lagen
   bouw: (o, h) => metArmNamen(bouwZwenk(o, h.berekenRomp, h.voegHulpmiddel)),
   // ZN1 (0.9.6): als de bakken gebouwd zijn (anders staat er een gewone doos); 27.35, KL1, KL2: ook met alleen vaste of losse rompen
-  bouwplan: (r) => (r.modulair?.zwenk?.bakken.length || r.modulair?.zwenk?.anderen?.length ? zwenkBouwplan(r) : undefined),
+  bouwplan: (r) => (r.modulair?.zwenk?.bakken.length || r.modulair?.zwenk?.anderen?.length || r.modulair?.zwenk?.onder ? zwenkBouwplan(r) : undefined),
   // 27.35, MO2, MO3, HB2 (0.9.12): de losse doos van een romp heeft haar klepstop en haar handvatschot, zoals in het geheel
-  losseDoos: (o, romp, los, bereken) => ({ ontwerp: metKlepstop(o, romp, los), r: metHandvatNaam(metRompModules(o, (x) => bereken(x))(los, romp)) }),
+  // 27.35, MO5: de romp onder de doos ook los met wanden C tot de voorrand
+  losseDoos(o, romp, los0, bereken) {
+    const los = romp === opbouwVan(o).onder ? { ...los0, modulair: { ...los0.modulair!, wandenDoor: true as const } } : los0;
+    return { ontwerp: metKlepstop(o, romp, los), r: metHandvatNaam(metRompModules(o, (x) => bereken(x))(los, romp)) };
+  },
   plafond: zwenkPlafond,
   koppen: splitpenBlokken,
   inBeeld: zwenkInBeeld,

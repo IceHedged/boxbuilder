@@ -5,6 +5,7 @@ import type { Sleutel } from "../../../i18n";
 import { voorbeeldRomp } from "../../kern/modulair/voorbeeld-rompen";
 import type { Ruimte } from "../../kern/modulair/boom";
 import type { Ontwerp } from "../../kern/ontwerp";
+import { zetEronder } from "./eronder";
 import { metOpbouw, ROMP_LINKS, ROMP_RECHTS, STANDAARD_OPBOUW, vrijeNaam, type Opbouw } from "./opbouw";
 
 /** FA10: een voorbeeld in de keuzelijst "Voorbeeld" van het venster Opbouw. */
@@ -82,6 +83,12 @@ export const uitneembaar = (): Ontwerp =>
     },
     armstellen: { a2: { soort: "ketting" } },
   });
+
+/** OB8, MO5: een ladevak van 320 × 150 × 42 onder een doos van 320 × 150 × 40 met een middenbak en twee zwenkbakken van 40 hoog (doos 4, één laag). */
+export const ladevakOnder = (): Ontwerp => zetEronder(metMaten({ Li: 320, Wi: 150, Hi: 40, hb: 40 }, metMiddenbak()), "ladevak");
+
+/** OB8, MO5, LK1: een ladekast van 360 × 180 × 130 met 3 rijen lades onder een doos van 360 × 180 × 40, met dezelfde bakken (doos 5, één laag). */
+export const ladekastOnder = (): Ontwerp => zetEronder(metMaten({ Li: 360, Wi: 180, Hi: 40, hb: 40 }, metMiddenbak()), "ladekast");
 
 export const VOORBEELDEN_OPBOUW: VoorbeeldOpbouw[] = [
   { id: "doos6", naam: "opbouw.voorbeeld.doos6", ontwerp: doos6 },
