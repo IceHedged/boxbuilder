@@ -33,10 +33,10 @@ describe("MO1: doos 5: nul rood, of een weigering met reden", () => {
 describe("MO1, SA3, VG1: de modules onder een kap zonder trap: nul rood, of een weigering met reden", () => {
   const kap = (naam: string) => KAP_COMBINATIES.find((x) => x.naam === naam)!.maak();
   it.each([
-    ["een kap op een doos met een middenbak en een ladevak eronder", ["", "r1~", "r2~", "r3~", "r4~"]],
-    ["een kap zonder trap, met een middenbak", ["", "r1~"]],
-    ["een kap met alleen een losse romp", ["", "r1~"]],
-    ["een kap met twee lagen zwenkbakken op een vaste bak", ["", "r8~", "zwenkLinks~", "r1~"]],
+    // (FA32: zonder trap staat er niets op de rand)
+    ["een kap op een lege rand, met een ladevak eronder", ["", "r1~"]],
+    ["een kap op een lege rand, met een ladekast eronder", ["", "r1~"]],
+    ["een kap met voetjes", [""]],
   ] as const)("%s", (naam, rompen) => {
     const o = kap(naam);
     for (const r of rompen) expect(alleVoorvoegsels(o)).toContain(r);
