@@ -3,7 +3,7 @@
 // doos 5 en het proefstuk (dicht, half en open) en van het venster met doos 4 (beeld-bediening-lagen.png).
 import { expect, test, type Page } from "@playwright/test";
 import { nieuwOntwerp, openDicht, zorgVoorVenster } from "../../helpers/box";
-import { kiesUit } from "../../helpers/keuzelijst";
+import { kiesSjabloon, openProefstuk } from "../../helpers/sjabloon";
 
 const venster = (page: Page) => page.locator("[data-opbouw-venster]");
 const bediening = (page: Page) => venster(page).locator("[data-ob-bediening]");
@@ -78,7 +78,7 @@ test("BD1, ZO6, OB3: + Romp op de gekozen romp; de vrije plaatsen lichten op in 
   await expect(rijen(page)).toHaveCount(3);
   await expect(geest(page)).toHaveAttribute("data-geest-blokken", "");
   // doos 5: laag 4 is de bovenste
-  await kiesUit(bediening(page).getByTestId("ob-voorbeeld"), /doos 5/);
+  await kiesSjabloon(page, "doos5");
   await expect(rijen(page)).toHaveCount(8);
   await rompVan(page, "r4").locator("[data-ob-kies]").click();
   await expect(bediening(page).locator("[data-ob-nieuw]")).toHaveAttribute("aria-disabled", "true");
@@ -164,10 +164,10 @@ test("BD3: slepen naar een andere romp: wat eraan hangt, gaat mee", async ({ pag
   await expect(rompVan(page, "r1").locator("[data-ob-titel]")).toHaveAttribute("placeholder", "Zwenkbak rechts, laag 2");
 });
 
-for (const [id, kies, aantal, kern] of [["doos4", /doos 4/, 6, "r2"], ["doos5", /doos 5/, 8, "r4"], ["proefstuk", /proefstuk/i, 3, "r1"]] as const)
+for (const [id, aantal, kern] of [["doos4", 6, "r2"], ["doos5", 8, "r4"], ["proefstuk", 3, "r1"]] as const)
   test(`FA10, BD7, VG1: ${id}: de boom, en de schuif Alles dicht, half en open`, async ({ page }) => {
     test.setTimeout(180_000);
-    await kiesUit(bediening(page).getByTestId("ob-voorbeeld"), kies);
+    await (id === "proefstuk" ? openProefstuk(page) : kiesSjabloon(page, id));
     await expect(rijen(page)).toHaveCount(aantal);
     await rompVan(page, kern).locator("[data-ob-kies]").click();
     await expect(eigenschappen(page)).toHaveAttribute("data-ob-eigenschappen", kern);

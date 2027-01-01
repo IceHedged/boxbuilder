@@ -58,11 +58,17 @@
       doe();
     }
   }
+  /** Een klik op de sluier haalt de focus niet weg: de toetsen blijven van de dialoog en gaan niet naar het scherm eronder. */
+  function houdFocus(e: MouseEvent) {
+    if (e.target !== e.currentTarget) return;
+    e.preventDefault();
+    if (!el?.contains(document.activeElement)) el?.focus();
+  }
 </script>
 
 <svelte:window onkeydowncapture={toets} />
 
-<div class="achter" role="presentation">
+<div class="achter" role="presentation" onmousedown={houdFocus}>
   <div class="dialoog" role="dialog" aria-label={titel} tabindex="-1" style={`width:min(${breedte}px, calc(100vw - 32px))`} bind:this={el}>
     <div class="kop">
       <b>{titel}</b>

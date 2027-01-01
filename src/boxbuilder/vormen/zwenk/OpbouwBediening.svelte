@@ -1,11 +1,10 @@
 <script lang="ts">
-  // H27, 27.35 BD1–BD6, OB3, OB6, OB8, ZO6, AT1, FA9, FA10, BO4, BO5 (0.9.12, fase D en E): de bediening van de opbouw in het venster Opbouw
-  // (ui/studio/vormpanelen.ts): de snelle keuzes, de keuzelijst Voorbeeld, de werkwijze voor de gaten en het been van de
+  // H27, 27.35 BD1–BD6, OB3, OB6, OB8, ZO6, AT1, FA9, FA10, FA37, BO4, BO5 (0.9.12, fase D en E): de bediening van de opbouw in het venster Opbouw
+  // (ui/studio/vormpanelen.ts): de snelle keuzes, de knop naar het scherm Sjablonen (FA37), de werkwijze voor de gaten en het been van de
   // splitpen, de boom van de rompen met hun titel (kiezen, slepen naar een andere zone of een andere romp, weghalen: de app vraagt eerst en
   // noemt wat vervalt), de eigenschappen van de gekozen romp (RompBediening) en "+ Romp" op de gekozen romp (zone, koppeling; de vrije plaatsen lichten op in 3D).
   // Elke wijziging gaat door het gereedschap van de vorm (één stap Ongedaan maken); een weigering staat bij de muis (FA9).
   import { untrack } from "svelte";
-  import Keuzelijst from "../../../gedeeld/ui/raam/Keuzelijst.svelte";
   import { vul, type Sleutel } from "../../../i18n";
   import { t, taal } from "../../../i18n/taal.svelte";
   import { isWeigering, pasToe, type Gereedschap } from "../../kern/modulair/gereedschap";
@@ -25,7 +24,8 @@
   import KapBediening from "./KapBediening.svelte";
   import RompBediening from "./RompBediening.svelte";
   import RompModule from "./RompModule.svelte";
-  import { VOORBEELDEN_OPBOUW } from "./voorbeeld-opbouw";
+  import SjablonenScherm from "./SjablonenScherm.svelte";
+  import { SJABLONEN_OPBOUW } from "./voorbeeld-opbouw";
   import { bakkenPassen } from "./regels";
   import { DOOS } from "./zones";
 
@@ -186,7 +186,7 @@
   // OB6, OB8: de andere soort onder de doos waarvoor de vraag "vervangen?" open staat
   let wissel = $state<EronderSoort | null>(null);
   $effect(() => {
-    // de romp van de vraag is er niet meer (Ongedaan maken, een voorbeeld): de vraag gaat dicht
+    // de romp van de vraag is er niet meer (Ongedaan maken, een sjabloon): de vraag gaat dicht
     if (weg !== null && !stand.rompen.some((r) => r.naam === weg)) weg = null;
     const onder = onderStand(ontwerp)?.soort;
     if (wissel !== null && (onder === undefined || onder === wissel)) wissel = null;
@@ -227,10 +227,21 @@
   }
   /** BD1, OB6: het venster schuift: een vraag die opengaat, komt in beeld. */
   const inBeeld = (el: HTMLElement) => el.scrollIntoView({ block: "nearest" });
-  // FA10: het ontwerp heet naar het voorbeeld, in de taal van de app (ook de titel van de PDF en de naam van het bestand)
-  function kiesVoorbeeld(id: string) {
-    const v = VOORBEELDEN_OPBOUW.find((x) => x.id === id);
-    if (v && pas({ voorbeeld: voorbeeldIn(v.ontwerp(), t(v.naam), taal.huidig) }, `${t("box.opbouwb.voorbeeld")}: ${t(v.naam)}`)) nieuw = null;
+  // FA37: het scherm Sjablonen; dicht gaat de focus terug naar de knop
+  let sjablonen = $state(false);
+  let sjabloonKnop = $state<HTMLButtonElement | null>(null);
+  function sluitSjablonen() {
+    sjablonen = false;
+    sjabloonKnop?.focus();
+  }
+  /** Wie Enter vasthoudt in het scherm, drukt daarna niet ook deze knop in (anders gaat het scherm meteen weer open). */
+  const geenHerhaling = (e: KeyboardEvent) => e.repeat && e.key === "Enter" && e.preventDefault();
+  // FA10: het ontwerp heet naar het sjabloon, in de taal van de app (ook de titel van de PDF en de naam van het bestand)
+  function openSjabloon(id: string) {
+    const v = SJABLONEN_OPBOUW.find((x) => x.id === id);
+    if (!v || !pas({ voorbeeld: voorbeeldIn(v.ontwerp(), t(v.naam), taal.huidig) }, `${t("box.opbouwb.sjabloon")}: ${t(v.naam)}`)) return;
+    nieuw = null;
+    sluitSjablonen();
   }
   const zoneTekst = (z: Zone) => t(`box.opbouwb.zone.${z}` as Sleutel);
   const koppelTekst = (k: string) => (KOPPELINGEN as readonly string[]).includes(k) ? t(`box.opbouwb.koppeling.${k}` as Sleutel) : k;
@@ -287,11 +298,12 @@
     <div class="rij"><button type="button" class="chip" class:grijs={ouder.reden} data-ob-nieuw aria-disabled={ouder.reden ? "true" : undefined} data-tip={nieuwReden} onclick={() => !ouder.reden && begin()}>{t("box.opbouwb.nieuw")}</button></div>
   {/if}
 
-  <!-- FA10: een voorbeeld vervangt het ontwerp (met Ongedaan maken terug) -->
+  <!-- FA10, FA37: een sjabloon vervangt het ontwerp (met Ongedaan maken terug) -->
   <div class="regel">
-    <span class="kop">{t("box.opbouwb.voorbeeld")}</span>
-    <Keuzelijst waarde="" opties={[{ waarde: "", tekst: t("box.opbouwb.voorbeeld.kies") }, ...VOORBEELDEN_OPBOUW.map((v) => ({ waarde: v.id, tekst: t(v.naam) }))]} kies={kiesVoorbeeld} label={t("box.opbouwb.voorbeeld")} tip={t("box.opbouwb.voorbeeld.tip")} testid="ob-voorbeeld" />
+    <span class="kop">{t("box.opbouwb.sjablonen")}</span>
+    <span class="rij"><button type="button" class="chip" bind:this={sjabloonKnop} data-ob-sjablonen aria-haspopup="dialog" data-tip={t("box.opbouwb.sjablonen.tip")} onkeydown={geenHerhaling} onclick={() => (sjablonen = true)}>{t("box.opbouwb.sjablonen.kies")}</button></span>
   </div>
+  {#if sjablonen}<SjablonenScherm sluit={sluitSjablonen} open={openSjabloon} />{/if}
 
   <!-- BO4: de werkwijze voor de gaten; een ontwerp zonder het veld blijft zonder tot de gebruiker kiest -->
   <div class="regel">

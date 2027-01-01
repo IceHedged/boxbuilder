@@ -4,7 +4,7 @@
 // Met FOTO_MAP=<map> maakt de test een schermbeeld van doos 5 per maat.
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { nieuwOntwerp, openDicht, zorgVoorVenster } from "../../helpers/box";
-import { kiesUit } from "../../helpers/keuzelijst";
+import { kiesSjabloon } from "../../helpers/sjabloon";
 
 const venster = (page: Page) => page.locator("[data-opbouw-venster]");
 const bediening = (page: Page) => venster(page).locator("[data-ob-bediening]");
@@ -33,7 +33,7 @@ for (const [breed, hoog] of [[1280, 720], [1920, 1080]] as const)
   test(`BD6, BD7 op ${breed} × ${hoog}: doos 5: de snelle keuzes en + Romp staan in beeld; de afspeelknop is te bereiken`, async ({ page }) => {
     test.setTimeout(120_000);
     await page.setViewportSize({ width: breed, height: hoog });
-    await kiesUit(bediening(page).getByTestId("ob-voorbeeld"), /doos 5/);
+    await kiesSjabloon(page, "doos5");
     await expect(rompVan(page, "r5")).toHaveCount(1);
     for (const x of [snel(page, "middenbak"), snel(page, "ladekast"), bediening(page).locator("[data-ob-nieuw]")]) await expect.poll(() => teRaken(x)).toBe(true);
     if (process.env.FOTO_MAP) {
@@ -50,7 +50,7 @@ for (const [breed, hoog] of [[1280, 720], [1920, 1080]] as const)
 
 test("BD3, BD1: doos 4: bij het slepen staan de doelen in beeld; een plaats waar de romp niet past, is grijs", async ({ page }) => {
   test.setTimeout(120_000);
-  await kiesUit(bediening(page).getByTestId("ob-voorbeeld"), /doos 4/);
+  await kiesSjabloon(page, "doos4");
   await rompVan(page, "zwenkLinks").locator("[data-ob-sleep]").scrollIntoViewIfNeeded();
   await rompVan(page, "r2").locator("[data-ob-sleep]").hover();
   await page.mouse.down();
@@ -99,10 +99,10 @@ test("BD6, BD8, OB3: met 4 lagen noemt Zet eronder wat helpt: de bovenste laag w
   for (const id of ["ladevak", "ladekast", "laagErbij"]) await expect(snel(page, id)).toHaveAttribute("data-tip", "De opbouw is ten hoogste 4 lagen diep. Haal eerst de bovenste laag weg.");
 });
 
-test("OM2, FA10: na een voorbeeld noemt Ongedaan maken het voorbeeld; een maat daarna heet weer naar de maat", async ({ page }) => {
+test("OM2, FA10: na een sjabloon noemt Ongedaan maken het sjabloon; een maat daarna heet weer naar de maat", async ({ page }) => {
   test.setTimeout(120_000);
-  await kiesUit(bediening(page).getByTestId("ob-voorbeeld"), /doos 4/);
-  await expect(ongedaan(page)).toHaveAttribute("aria-label", /^Ongedaan maken: Voorbeeld: .*doos 4/i);
+  await kiesSjabloon(page, "doos4");
+  await expect(ongedaan(page)).toHaveAttribute("aria-label", /^Ongedaan maken: Sjabloon: .*doos 4/i);
   await page.locator("#Li").fill("330");
   await page.locator("#Li").press("Tab");
   await expect(ongedaan(page)).toHaveAttribute("aria-label", /^Ongedaan maken: lengte 330/i);
