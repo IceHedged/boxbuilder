@@ -11,7 +11,7 @@ import { BASIS } from "../../kern/modulair/basis";
 import { STANDAARD_MODULAIR, ZWENK, type Zwenk } from "../../kern/modulair/boom";
 import { zwenkBak } from "../../kern/modulair/rompen";
 import { heeftOpbouw, opbouwVan, werkwijze } from "./opbouw";
-import { armstelKeuze, rompMaten } from "./zones";
+import { armstelKeuze, rompMaten, type RompMaat } from "./zones";
 
 /** ZN2: de code van de plaat van een arm (3 platen per arm). */
 export const ARM_CODE = "ZA";
@@ -116,6 +116,11 @@ export interface ArmstelInvoer {
   spreiden?: number;
   /** BO5: het been van de splitpen als het een gegeven is (boren); ontbreekt: het been is een uitkomst (27.31). */
   been?: number;
+  /** AK3, AK4 (koppeling/armplaats.ts): het armstel staat zoveel verder naar het midden, en zijn armen liggen zoveel verder van de wand; ontbreekt: 0. */
+  schuif?: number;
+  buiten?: number;
+  /** AK2, AK6, ZO7: zoveel ligt het buiteneind van de bak dicht terug van de kopwand van haar ouder (een kortere bak op een bak); ontbreekt: 0. */
+  terug?: number;
 }
 
 /** AK1, AK2: de maten van één armstel ketting (4 armen, 8 splitpennen): de velden van `ZwenkMaten` die bij de armen horen. */
@@ -123,8 +128,8 @@ export type ArmstelMaten = Pick<ZwenkMaten, "stop" | "hoogte" | "armExact" | "ar
 
 /**
  * AK1, AK2 (ZN2, ZN3): de maten van één armstel ketting uit de beklede lengte van haar bak en de velden van het armstel.
- * `inDoos` telt vanaf de beklede kopwand van de ouder waar de bak dicht gelijk mee ligt; `inBak` vanaf het buiteneind
- * van de bak. Geldt voor elke laag, met en zonder middenbak.
+ * `inDoos` en `inBak` tellen vanaf het buiteneind van de bak (dicht gelijk met de beklede kopwand van de ouder, tenzij
+ * `terug`). Geldt voor elke laag, met en zonder middenbak.
  */
 export function armstelMaten(inv: ArmstelInvoer): ArmstelMaten {
   const { lengte, t, p } = inv;
@@ -133,7 +138,9 @@ export function armstelMaten(inv: ArmstelInvoer): ArmstelMaten {
   const stop = ts + ZWENK.stop;
   const hoogte = 2 * ZWENK.draai;
   // ZN2: de armlengte (hart op hart), naar beneden op 0,5
-  const armExact = Math.hypot(hoogte, (lengte - stop) / 2);
+  // (AK6, ZO7: een bak die dicht `terug` ligt, moet zoveel verder opzij om open op dezelfde eindstop te rusten)
+  const terug = inv.terug ?? 0;
+  const armExact = Math.hypot(hoogte, (lengte + terug - stop) / 2);
   const arm = rondKarton(armExact, "in");
   const half = Math.sqrt(Math.max(0, arm * arm - hoogte * hoogte));
   const beginhoek = Math.asin(Math.min(1, hoogte / arm));
@@ -142,10 +149,16 @@ export function armstelMaten(inv: ArmstelInvoer): ArmstelMaten {
   // ZN2: de draaipunten: in de doos op 12 en 12 + e van de kopwand; in de bak (dicht) de helft verder
   const inDoos: [number, number] = [ZWENK.rand, ZWENK.rand + e];
   const inBak: [number, number] = [inDoos[0] + half, inDoos[1] + half];
+  // AK3: het hele armstel schuift langs de wand: de armen, hun hoek en de weg blijven gelijk
+  // (zonder verschuiving staat het eerste draaipunt 12 van de kopwand van de ouder, ook bij een bak die `terug` ligt)
+  const schuif = (inv.schuif ?? 0) - terug;
+  const langs = (u: readonly [number, number]): [number, number] => (schuif === 0 ? [u[0], u[1]] : [r6(u[0] + schuif), r6(u[1] + schuif)]);
   // ZN3: de arm bekleed (3t + 2p), de wand bekleed (t + 2p) en 6 om te spreiden, naar boven op 1
   const armDik = inv.lagen * t;
-  const perKant = armDik + 2 * p + ZWENK.kop;
-  const nodig = Math.ceil(armDik + 2 * p + ts + (inv.spreiden ?? ZWENK.spreiden) - 1e-9);
+  // AK4: liggen de armen verder naar buiten, dan is de splitpen zoveel langer en telt de buitenmaat het mee
+  const buiten = inv.buiten ?? 0;
+  const perKant = armDik + 2 * p + ZWENK.kop + buiten;
+  const nodig = Math.ceil(armDik + 2 * p + ts + buiten + (inv.spreiden ?? ZWENK.spreiden) - 1e-9);
   return {
     stop,
     hoogte,
@@ -153,19 +166,40 @@ export function armstelMaten(inv: ArmstelInvoer): ArmstelMaten {
     arm,
     half,
     opzij: 2 * half,
-    rust: lengte - 2 * half,
+    rust: lengte + terug - 2 * half,
     beginhoek,
     draai: Math.PI - 2 * beginhoek,
     omhoog: arm - hoogte,
     e,
-    inDoos,
-    inBak,
-    past: inBak[1] <= lengte - ZWENK.rand + 1e-9,
+    inDoos: langs(inDoos),
+    inBak: langs(inBak),
+    past: inBak[1] - terug <= lengte - ZWENK.rand + 1e-9,
     armplaat: { lengte: arm + inv.breedte, breedte: inv.breedte, lagen: inv.lagen, dikte: armDik, armen: ARMEN.length, platen: ARMEN.length * inv.lagen },
     // ZN3: het been = de beklede arm + de beklede wand + spreiden, naar boven op 1; BO5: bij boren is het been een gegeven
     splitpen: { doorsnee: inv.splitpen, gat: inv.splitpen + (inv.gatSpel ?? ZWENK.gatSpel), lengte: inv.been ?? nodig, aantal: 2 * ARMEN.length, ...(inv.been !== undefined ? { nodig } : {}) },
     perKant,
   };
+}
+
+/**
+ * 27.35, ZO5, AK6 (0.9.12): de hoogte van het geheel dicht en de lengte met alle lagen zwenkbakken open, bekleed. Een bak op
+ * laag n ligt open de weg van haar eigen armen en die van alle bakken onder haar verder naar buiten.
+ */
+function maatVanLagen(rompen: readonly RompMaat[], t: number, p: number): { hoogte: number; open: number } {
+  const weg = new Map<string, number>();
+  let [links, rechts, hoogte] = [0, 0, 0];
+  // (de ouder staat vóór haar kinderen: de volgorde van de boom)
+  for (const x of rompen) {
+    const lengte = x.bak.bekleed.lengte;
+    // (de weg opzij volgt alleen uit de lengte en de plaats van de bak, niet uit de velden van het armstel)
+    const eigen = x.koppeling === "zwenk" && x.kant !== undefined ? x.kant * armstelMaten({ lengte, t, p, lagen: ZWENK.armLagen, breedte: ZWENK.armBreed, splitpen: ZWENK.splitpen, ...(x.terug ? { terug: x.terug } : {}) }).opzij : 0;
+    const dx = eigen + (x.ouder !== undefined ? (weg.get(x.ouder) ?? 0) : 0);
+    weg.set(x.naam, dx);
+    links = Math.min(links, x.x + dx - lengte / 2);
+    rechts = Math.max(rechts, x.x + dx + lengte / 2);
+    hoogte = Math.max(hoogte, x.y + x.bak.bekleed.hoogte);
+  }
+  return { hoogte: r6(hoogte), open: r6(rechts - links) };
 }
 
 /**
@@ -193,7 +227,8 @@ export function zwenkMaten(o: Ontwerp, Li = waarde(o, "Li")): ZwenkMaten {
   const stel = armstelKeuze(kp?.soort === "zwenk" ? opbouwVan(o).armstellen?.[kp.armstel] : undefined, { lagen: w.lagen, splitpen: keuze.splitpen });
   const bak = bouwBak(maat.Li, maat.Wi, maat.Hi, t, p);
   const lengte = bak.bekleed.lengte;
-  const a = armstelMaten({ lengte, t, p, lagen: stel.lagen, breedte: stel.breedte, splitpen: stel.splitpen, gatSpel: w.gatSpel, spreiden: w.spreiden, ...(w.been !== undefined ? { been: w.been } : {}) });
+  const a = armstelMaten({ lengte, ...(eerste?.terug ? { terug: eerste.terug } : {}), t, p, lagen: stel.lagen, breedte: stel.breedte, splitpen: stel.splitpen, gatSpel: w.gatSpel, spreiden: w.spreiden, ...(w.been !== undefined ? { been: w.been } : {}) });
+  const lagen = zwenkend ? maatVanLagen(rompMaten(o2).rompen, t, p) : undefined;
   return {
     t,
     p,
@@ -221,8 +256,8 @@ export function zwenkMaten(o: Ontwerp, Li = waarde(o, "Li")): ZwenkMaten {
     armplaat: { ...a.armplaat, armen: stellen * a.armplaat.armen, platen: stellen * a.armplaat.platen },
     splitpen: { ...a.splitpen, aantal: stellen * a.splitpen.aantal },
     perKant: a.perKant,
-    dicht: { lengte: doos.bekleed.lengte, breedte: r6(doos.bekleed.breedte + 2 * a.perKant), hoogte: r6(doos.bekleed.hoogte + bak.bekleed.hoogte) },
-    open: { lengte: r6(doos.bekleed.lengte + 4 * a.half) },
+    dicht: { lengte: doos.bekleed.lengte, breedte: r6(doos.bekleed.breedte + 2 * a.perKant), hoogte: lagen?.hoogte ?? r6(doos.bekleed.hoogte + bak.bekleed.hoogte) },
+    open: { lengte: lagen?.open ?? r6(doos.bekleed.lengte + 4 * a.half) },
   };
 }
 

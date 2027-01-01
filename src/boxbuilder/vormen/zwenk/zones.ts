@@ -50,6 +50,8 @@ export interface RompMaat {
   y: number;
   /** AK2: x van haar buiteneind (aan de kant waarheen zij zwenkt): daar tellen de draaipunten vanaf. */
   eind?: number;
+  /** AK2, ZO7: zoveel ligt dat buiteneind dicht terug van de beklede kopwand van de ouder; ontbreekt: 0. */
+  terug?: number;
   /** AK5: de kant waarheen de romp zwenkt en waar zij korter is (ZO7): −1 = links (−x), 1 = rechts; een romp in het midden: geen. */
   kant?: -1 | 1;
   /** ZO8: de romp staat onder een kap: zoveel springt zij in aan elke lange zijde en aan elke kopse zijde. */
@@ -186,7 +188,8 @@ function leidAf(o: Ontwerp): { rompen: RompMaat[]; fouten: Zonefout[] } {
         if (naast.length) Hi = r6(Math.max(...naast) - t - p);
       }
       const bak = bouwBak(Li, Wi, Hi, t, p);
-      uit.set(n, { naam: n, laag: lagen.get(n)!, ouder: ouderNaam, knoop: k, koppeling: k.koppeling.soort, zone, Li, Wi, Hi, bak, x: r6(x(bak.bekleed.lengte)), y, ...(kant !== undefined ? { kant } : {}), ...(eind ? { eind: eind(bak.bekleed.lengte) } : {}), ...(ins ? { inspringing: ins } : {}) });
+      const terug = eind && kant !== undefined ? r6(Lb / 2 - kant * (eind(bak.bekleed.lengte) - ouder.x)) : 0;
+      uit.set(n, { naam: n, laag: lagen.get(n)!, ouder: ouderNaam, knoop: k, koppeling: k.koppeling.soort, zone, Li, Wi, Hi, bak, x: r6(x(bak.bekleed.lengte)), y, ...(kant !== undefined ? { kant } : {}), ...(eind ? { eind: eind(bak.bekleed.lengte) } : {}), ...(terug > 0 ? { terug } : {}), ...(ins ? { inspringing: ins } : {}) });
     };
     const vrij = Lb - 2 * (kap ? ts + KAP_SPEL : 0);
     if (midden !== undefined) {

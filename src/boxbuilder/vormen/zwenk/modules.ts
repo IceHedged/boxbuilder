@@ -119,7 +119,7 @@ export function dichtBereik(o: Ontwerp, kind: string): number | undefined {
   const w = werkwijze(o);
   const { t, p } = dikten(o);
   const keuze = armstelKeuze(stel, w);
-  const a = armstelMaten({ lengte: maat.bak.bekleed.lengte, t, p, lagen: keuze.lagen, breedte: keuze.breedte, splitpen: keuze.splitpen, gatSpel: w.gatSpel, spreiden: w.spreiden, ...(w.been !== undefined ? { been: w.been } : {}) });
+  const a = armstelMaten({ lengte: maat.bak.bekleed.lengte, ...(maat.terug ? { terug: maat.terug } : {}), t, p, lagen: keuze.lagen, breedte: keuze.breedte, splitpen: keuze.splitpen, gatSpel: w.gatSpel, spreiden: w.spreiden, ...(w.been !== undefined ? { been: w.been } : {}) });
   return r6(Math.max(...a.inDoos) + a.opzij / 2 + DICHT_RAND);
 }
 

@@ -169,7 +169,7 @@ export function splitpenVan(r: Pick<Doos, "modulair"> & Partial<Doos> & Pick<Tem
     if (al) al.aantal += b.armen.length;
     else soorten.push({ ...pen, aantal: b.armen.length });
   }
-  const eigen = soorten.length > 1 || (soorten[0] !== undefined && soorten[0].doorsnee !== plan.splitpen.doorsnee);
+  const eigen = soorten.length > 1 || (soorten[0] !== undefined && (soorten[0].doorsnee !== plan.splitpen.doorsnee || soorten[0].lengte !== plan.splitpen.lengte));
   return { ...plan.splitpen, inStap: soorten.reduce((n, x) => n + x.aantal, 0), ...(eigen ? { soorten } : {}), ...been };
 }
 

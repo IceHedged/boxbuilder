@@ -42,7 +42,8 @@ export const gatVan = (plan: Plan, bak: Bak): number => bak.maten?.gat ?? plan.s
 export function penVan(r: Resultaat, bak: Bak): { doorsnee: number; lengte: number } {
   const { splitpen } = r.modulair!.zwenk!;
   const doorsnee = Math.round((gatVan(r.modulair!.zwenk!, bak) - (splitpen.gat - splitpen.doorsnee)) * 1e4) / 1e4;
-  const lengte = doorsnee === splitpen.doorsnee ? splitpen.lengte : ((r.hulpmiddelen ?? []).find((h) => h.code.startsWith("splitpen") && h.breedte === doorsnee)?.lengte ?? splitpen.lengte);
+  // (AK4: met een opbouw het been van haar eigen armstel: armen die verder naar buiten liggen, vragen een langere splitpen)
+  const lengte = bak.maten?.been ?? (doorsnee === splitpen.doorsnee ? splitpen.lengte : ((r.hulpmiddelen ?? []).find((h) => h.code.startsWith("splitpen") && h.breedte === doorsnee)?.lengte ?? splitpen.lengte));
   return { doorsnee, lengte };
 }
 

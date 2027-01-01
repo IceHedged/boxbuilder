@@ -3,11 +3,12 @@
 // volgen bij hun koppeling. Dit bestand hoort bij de laag van de regels. Zuivere functies over het ontwerp en het
 // resultaat, geen DOM. Alle maten in mm; de massa in gram.
 import { KB5_BAKKEN_DICHT, kb5Van, type BaanBotsing } from "../../kern/botsing-baan";
-import { P, standaardInstellingen, type Ontwerp } from "../../kern/ontwerp";
+import { P, standaardInstellingen, waarde, type Ontwerp } from "../../kern/ontwerp";
 import { matPunt, type Blok3D, type Vec3 } from "../../kern/ruimte";
 import { standInFasen, standMatrices, type Beweging, type Stand } from "../../kern/stand";
 import type { TemplateMelding } from "../../kern/templates/type";
 import { armstelMaten, type ArmstelMaten } from "./armstel";
+import { armplaatsen, type Armplaats } from "./koppeling/armplaats";
 import { boomFouten, heeftOpbouw, metOpbouw, opbouwVan, werkwijze, type Armstel } from "./opbouw";
 import { armstelKeuze, DOOS, MIDDENBAK, rompMaten, type RompMaat } from "./zones";
 
@@ -34,6 +35,9 @@ export interface Zwenkstel {
   a: ArmstelMaten;
   /** 27.31 (zwenkniveaus): de hoogte hb van de romp: het karton van haar wand (Hi + t). */
   hb: number;
+  /** AK3: het armstel staat zoveel verder naar het midden; AK4: zijn armen liggen zoveel verder van de wand. Ontbreekt: 0. */
+  schuif?: number;
+  buiten?: number;
 }
 
 /**
@@ -41,7 +45,25 @@ export interface Zwenkstel {
  * Een armstel zonder eigen splitpen heeft die van het ontwerp (bij boren 3), niet die van een ander armstel. De standaard
  * (GG1): de twee bakken van 27.31. Dezelfde invoer als het bouwen (regels.ts).
  */
-export function zwenkStellen(o: Ontwerp): Zwenkstel[] {
+export const zwenkStellen = (o: Ontwerp): Zwenkstel[] => geplaatsteStellen(o).stellen;
+
+/** AK3, AK4: de armstellen op hun plaats in de wand (koppeling/armplaats.ts); `fout`: de romp waarvan het armstel nergens past. */
+function geplaatsteStellen(o: Ontwerp): { stellen: Zwenkstel[]; fout?: string } {
+  const al = STELLEN.get(o);
+  if (al) return al;
+  const kaal = kaleStellen(o, () => ({}));
+  const t = o.instellingen.t ?? standaardInstellingen.t;
+  const { plaatsen, fout } = armplaatsen(kaal.map((s) => ({ romp: s.romp, ouder: s.ouder, maat: s.maat, breedte: s.keuze.breedte, dik: s.keuze.lagen * t + 2 * P, splitpen: s.keuze.splitpen, a: s.a })));
+  const anders = [...plaatsen.values()].some((x) => x.schuif !== 0 || x.buiten !== 0);
+  const uit = { stellen: anders ? kaleStellen(o, (romp) => plaatsen.get(romp) ?? {}) : kaal, ...(fout !== undefined ? { fout } : {}) };
+  STELLEN.set(o, uit);
+  return uit;
+}
+/** Een ontwerp verandert niet (elke wijziging is een nieuw object): de armstellen per ontwerp onthouden. */
+const STELLEN = new WeakMap<Ontwerp, { stellen: Zwenkstel[]; fout?: string }>();
+
+/** AK2: de armstellen met de maten van hun armen, op een gegeven plaats. */
+function kaleStellen(o: Ontwerp, plaats: (romp: string) => Partial<Armplaats>): Zwenkstel[] {
   const ob = opbouwVan(o);
   const w = werkwijze(o);
   const t = o.instellingen.t ?? standaardInstellingen.t;
@@ -49,8 +71,9 @@ export function zwenkStellen(o: Ontwerp): Zwenkstel[] {
     const kp = maat.knoop?.koppeling;
     if (kp?.soort !== "zwenk" || maat.kant === undefined || maat.ouder === undefined) return [];
     const keuze = armstelKeuze(ob.armstellen?.[kp.armstel], w);
-    const a = armstelMaten({ lengte: maat.bak.bekleed.lengte, t, p: P, lagen: keuze.lagen, breedte: keuze.breedte, splitpen: keuze.splitpen, gatSpel: w.gatSpel, spreiden: w.spreiden, ...(w.been !== undefined ? { been: w.been } : {}) });
-    return [{ romp: maat.naam, ouder: maat.ouder, armstel: kp.armstel, zijde: maat.kant < 0 ? "links" : "rechts", maat, keuze, a, hb: r6(maat.bak.karton.hoogte) }];
+    const { schuif, buiten } = plaats(maat.naam);
+    const a = armstelMaten({ lengte: maat.bak.bekleed.lengte, ...(maat.terug ? { terug: maat.terug } : {}), t, p: P, lagen: keuze.lagen, breedte: keuze.breedte, splitpen: keuze.splitpen, gatSpel: w.gatSpel, spreiden: w.spreiden, ...(w.been !== undefined ? { been: w.been } : {}), ...(schuif ? { schuif } : {}), ...(buiten ? { buiten } : {}) });
+    return [{ romp: maat.naam, ouder: maat.ouder, armstel: kp.armstel, ...(schuif ? { schuif } : {}), ...(buiten ? { buiten } : {}), zijde: maat.kant < 0 ? "links" : "rechts", maat, keuze, a, hb: r6(maat.bak.karton.hoogte) }];
   });
 }
 
@@ -123,7 +146,9 @@ export function kleinsteBak(o: Ontwerp, s: Zwenkstel): number | undefined {
   const t = o.instellingen.t ?? standaardInstellingen.t;
   const grootst = 600;
   let fout = 0;
-  for (let Li = 20; Li <= grootst; Li += 0.5) if (!armstelMaten({ lengte: Li + 2 * t + 2 * P, t, p: P, lagen: s.keuze.lagen, breedte: s.keuze.breedte, splitpen: s.keuze.splitpen }).past) fout = Li;
+  // (ZO7: `korter` blijft gelijk; een vastgezette Li die langer wordt, ligt minder ver terug)
+  const terug = (Li: number) => Math.max(0, (s.maat.terug ?? 0) + (s.maat.knoop?.maten?.Li !== undefined ? s.maat.Li - Li : 0));
+  for (let Li = 20; Li <= grootst; Li += 0.5) if (!armstelMaten({ lengte: Li + 2 * t + 2 * P, terug: terug(Li), t, p: P, lagen: s.keuze.lagen, breedte: s.keuze.breedte, splitpen: s.keuze.splitpen }).past) fout = Li;
   return fout < grootst ? fout + 0.5 : undefined;
 }
 
@@ -147,7 +172,45 @@ export function kleinsteDoos(o: Ontwerp, stellen: readonly Zwenkstel[] = zwenkSt
     }
     return laag / 2;
   });
-  return uit.length && uit.every((x) => x !== undefined) ? Math.max(...(uit as number[])) : undefined;
+  if (!uit.length || uit.some((x) => x === undefined)) return undefined;
+  const Li = Math.max(...(uit as number[]));
+  // AK3: met meer lagen moeten bij die lengte ook de draaipunten van twee armstellen in één wand passen
+  return Number(plaatsFout(met(Li))[0]?.waarden.min ?? Li);
+}
+
+/** AK3: zo lang zoekt de app naar een doos waarbij de armen passen (zoals `kleinsteBak`). */
+const LANGSTE_DOOS = 600;
+
+/**
+ * AK3, AK4: past een armstel nergens in de wand van de bak die het draagt (`armstelPlaats`, met de kleinste lengte van de
+ * doos waarbij het wel past; `armstelPlaatsVast`: een langere doos helpt niet, tot en met 600).
+ */
+export function plaatsFout(o: Ontwerp): Controlefout<"armstelPlaats" | "armstelPlaatsVast">[] {
+  const { fout: romp } = geplaatsteStellen(o);
+  if (romp === undefined) return [];
+  const met = (Li: number): Ontwerp => ({ ...o, parameters: { ...o.parameters, Li: { waarde: Li, bron: "gebruiker", status: "vastgezet" } } });
+  const past = (Li: number) => { const g = geplaatsteStellen(met(Li)); return g.fout === undefined && g.stellen.every((s) => s.a.past); };
+  const nu = waarde(o, "Li");
+  const lengten = (Li: number) => zwenkStellen(met(Li)).map((s) => s.maat.Li).join();
+  // (elke bak heeft een vaste lengte: een langere doos verandert niets)
+  const max = Math.max(LANGSTE_DOOS, nu);
+  const volgt = lengten(nu + 200) !== zwenkStellen(o).map((s) => s.maat.Li).join();
+  // op stappen van 0,5: eerst steeds verder vooruit, dan halveren tot de kleinste die past
+  let laag = Math.floor(nu * 2);
+  for (let verder = 20; volgt && laag < max * 2; verder *= 2) {
+    let hoog = Math.min(max * 2, Math.floor(nu * 2) + verder);
+    if (!past(hoog / 2)) {
+      laag = hoog;
+      continue;
+    }
+    while (hoog - laag > 1) {
+      const mid = Math.floor((laag + hoog) / 2);
+      if (past(mid / 2)) hoog = mid;
+      else laag = mid;
+    }
+    return [{ code: "armstelPlaats", romp, waarden: { lengte: nu, min: hoog / 2 } }];
+  }
+  return [{ code: "armstelPlaatsVast", romp, waarden: { max } }];
 }
 
 // ---- het been van de splitpen (BO5)
@@ -155,12 +218,12 @@ export function kleinsteDoos(o: Ontwerp, stellen: readonly Zwenkstel[] = zwenkSt
 /**
  * BO5: bij boren is het been van de splitpen een gegeven (12; 8 tot en met 25). Het moet door de beklede arm (lagen × t +
  * 2p) en de beklede wand (t + 2p) en dan nog `spreiden` (5 bij boren): naar boven op 1. Korter: de melding `splitpenKort`
- * met de maat die nodig is, per armstel. Geen weigering. Zonder boren is het been een uitkomst (27.31): geen melding.
+ * met de maat die nodig is, per armstel (AK4: armen die verder naar buiten liggen: `splitpenKortBuiten`). Geen weigering. Zonder boren is het been een uitkomst (27.31): geen melding.
  */
-export function splitpenKort(o: Ontwerp): Controlefout<"splitpenKort">[] {
+export function splitpenKort(o: Ontwerp): Controlefout<"splitpenKort" | "splitpenKortBuiten">[] {
   return zwenkStellen(o).flatMap((s) => {
     const { lengte, nodig } = s.a.splitpen;
-    return nodig !== undefined && lengte < nodig - 1e-9 ? [{ code: "splitpenKort" as const, romp: s.romp, waarden: { been: lengte, nodig, lagen: s.keuze.lagen } }] : [];
+    return nodig !== undefined && lengte < nodig - 1e-9 ? [{ code: s.buiten ? ("splitpenKortBuiten" as const) : ("splitpenKort" as const), romp: s.romp, waarden: { been: lengte, nodig, lagen: s.keuze.lagen } }] : [];
   });
 }
 
@@ -288,7 +351,8 @@ function inhoud(b: Blok3D): number {
  * KA1–KA3: het zwaartepunt in elk geval. De massa (KA2): elk blok karton (inhoud × het gewicht; papier telt niet), op het
  * midden van het blok in die stand; de lading: 0,5 kg per liter netto inhoud van een romp, op het midden van haar ruimte.
  * De gevallen (KA3): alles leeg en alles vol, dicht en met alle zwenkbakken open; en per kant: alleen de bakken aan die
- * kant vol en open, de rest leeg en dicht. Het grondvlak (KA1): de beklede eerste romp. `buiten`: hoe ver het
+ * kant vol en open, de rest leeg en dicht. Meer lagen (ZO6, BN2): elke laag die opengaat, brengt alles erboven verder naar
+ * buiten: alle lagen open is het zwaarste geval, een lager aantal lagen open hoeft niet apart. Het grondvlak (KA1): de beklede eerste romp. `buiten`: hoe ver het
  * zwaartepunt voorbij (de rand − de marge) ligt, langs Li of langs Wi (de grootste van de twee).
  */
 export function kantelGevallen(o: Ontwerp, r: Beweging): Kantelgeval[] {

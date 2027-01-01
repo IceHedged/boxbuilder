@@ -19,6 +19,7 @@ Hoofdstuk 27.31, regels ZN1 tot en met ZN4, met RP1, RP3, RP5 en RP6 voor dozen 
 | `zones.ts` | de maten en de plaats van elke romp, uit haar ouder en haar zone |
 | `afleiding.ts` | per romp: dichte wanden, naad, etiket, iets op de rand, soort |
 | `koppeling/ketting.ts` | de armen van één romp aan een armstel ketting |
+| `koppeling/armplaats.ts` | meer lagen: de verschuiving van een armstel in de wand van een bak, en de armen verder naar buiten (AK3, AK4) |
 | `namen.ts` | de letters achter de codes en de naam van elke romp (licht) |
 | `boorgaten.ts` | de boorgaten per kartondeel, uit de draaipunten (licht) |
 | `modules.ts` | het handvatschot en de klep met klepstop in een romp van de opbouw |
