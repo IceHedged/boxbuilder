@@ -19,6 +19,7 @@
   import { onderEigen, onderStand, ouderInfo, ouderKeuze, plaatsVlakken, type OuderReden } from "./opbouw-lagen";
   import { inEenVlak, metPlaats, sleepDoelen, snel, snelleKeuzes, type SleepDoel, type SnelReden, type SnelStand } from "./opbouw-romp";
   import RompBediening from "./RompBediening.svelte";
+  import RompModule from "./RompModule.svelte";
   import { VOORBEELDEN_OPBOUW } from "./voorbeeld-opbouw";
   import { bakkenPassen } from "./regels";
   import { DOOS } from "./zones";
@@ -196,6 +197,9 @@
       {/each}
     </span>
   </div>
+
+  <!-- MO6: een romp uit "Eigen modules" op een vrije plaats zetten -->
+  <RompModule {ontwerp} {kies} {doe} {wijs} {naamVan} {zoneTekst} />
 
   <!-- BD1, BD6: "+ Romp" staat bij de snelle keuzes: hoe veel rompen er ook zijn, zij blijft boven in het venster -->
   {#if nieuw}
