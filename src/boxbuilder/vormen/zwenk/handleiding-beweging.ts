@@ -54,8 +54,12 @@ export function beweegBeelden(c: ReceptContext): Beeld[] {
   const bakken = c.r.modulair?.zwenk?.bakken ?? [];
   let stand = zwenkStand(c.r, "dicht");
   let voor = in3d(stand);
-  beweegstappen(c.r).forEach((s, i) => {
+  const eerst = beweegstappen(c.r);
+  eerst.forEach((s, i) => {
     const dicht = { stand, voor };
+    // VG1, FA30: een open kap hangt vóór de lades eronder. Zij gaat eerst dicht, en daarvoor de trap: de kap past niet over een open trap
+    const sluit = s.soort === "Lade" && eerst.some((x) => x.soort === "Kap");
+    if (sluit) voor = in3d((stand = zwenkStand(c.r, "dicht")));
     stand = {
       ...stand,
       scharnieren: { ...stand.scharnieren, ...Object.fromEntries(s.ids.filter((id) => !(c.r.lades ?? []).some((l) => l.id === id)).map((id) => [id, 1])) },
@@ -72,7 +76,7 @@ export function beweegBeelden(c: ReceptContext): Beeld[] {
     const lid = trap.length ? "lid.trapBakjes" : keten.length > 1 ? "lid.zwenkBakken" : "lid.zwenkBak";
     const beeld = uit.voeg({
       soort: "controleren",
-      zin: s.soort !== "Zwenk" ? zin(`beeld.proefBeweging${s.soort}${i === 0 ? "Eerst" : ""}`) : trap.length ? zin(`beeld.proefBewegingTrap${keten.length ? "Ook" : ""}${trap.some((x) => !x.nokken.length) ? "ZonderNok" : ""}`, {}, { actie: lid }) : (s.laag ?? 1) > 1 ? zin("beeld.proefBewegingLaag", { n: String(s.laag) }) : zin("beeld.proefBewegingZwenk", {}, { actie: lid }),
+      zin: s.soort !== "Zwenk" ? zin(`beeld.proefBeweging${s.soort}${i === 0 ? "Eerst" : sluit ? (eerst.some((x) => x.soort === "Zwenk") ? "TrapKap" : "Kap") : ""}`) : trap.length ? zin(`beeld.proefBewegingTrap${keten.length ? "Ook" : ""}${trap.some((x) => !x.nokken.length) ? "ZonderNok" : ""}`, {}, { actie: lid }) : (s.laag ?? 1) > 1 ? zin("beeld.proefBewegingLaag", { n: String(s.laag) }) : zin("beeld.proefBewegingZwenk", {}, { actie: lid }),
       noemt: s.soort === "Zwenk" ? [(s.laag ?? 1) > 1 && !trap.length ? "bakken" : lid] : [NOEMT[s.soort]],
       delen: delenVan(na, (b) => (actie.has(b.id) ? "actie" : "rest")),
       symbolen: [{ soort: "controleer" }],

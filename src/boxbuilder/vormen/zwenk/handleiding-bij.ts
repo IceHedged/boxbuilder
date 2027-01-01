@@ -87,6 +87,8 @@ export const werkBij: NonNullable<VormHandleiding["werkBij"]> = (_o, r: Template
     if (!h) return;
     if (s.romp && h.soort === "bouw" && h.onderdeel === "bak") for (const b of s.beelden) metGaten(b, s.romp.voor, gaten);
     if (trapStapVan(r, h.samenvoeging)?.soort === "nok") metKnijper(s);
+    // SA4, FA3: de twee daken hebben dezelfde code: de regel van de sluiting noemt de helft
+    if (h.sluiting && r.modulair?.zwenk?.kap && s.nodig.notities) s.nodig = { ...s.nodig, notities: s.nodig.notities.map((t) => (t.sleutel === "sluiting.regel" ? { ...t, sleutel: "sluiting.regelKap" } : t)) };
     if (h.samenvoeging === SAMEN_KAP.scharnier || h.samenvoeging === SAMEN_KAP.handvat) zonderGewicht(s, h.samenvoeging === SAMEN_KAP.handvat);
     if (!opbouw || !s.romp) return;
     if (h.samenvoeging?.startsWith("klepPlaatsen")) {

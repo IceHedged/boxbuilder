@@ -9,7 +9,7 @@ import { P, standaardInstellingen, waarde, type Ontwerp } from "../../kern/ontwe
 import { dichteWanden, etiketBedekt, ietsOpRand, naadWanden, soortSleutel } from "./afleiding";
 import { boorgaten } from "./boorgaten";
 import { schikStappen, splitpenVan, stapNodig } from "./boorstap";
-import { isKaphelft } from "./kapstappen";
+import { isKaphelft, isKapVlak } from "./kapstappen";
 import { grondplaat } from "./eronder";
 import { groepNaam, LETTER_NAMEN, rompNaamVan } from "./namen";
 import { opbouwVan, trapLeden, trapVan } from "./opbouw";
@@ -104,6 +104,8 @@ export const ZWENKDOOS: Vorm = {
   splitpen: splitpenVan,
   // 27.35, HB6 (0.9.12): een helft van de kap is bij het bekleden nog los: binnen bekleden op haar dak
   opKop: isKaphelft,
+  // 27.35, SA1, N54 (0.9.12): de vellen van de kap liggen elk op één plaat van een helft
+  schaalVlak: isKapVlak,
   // 27.35, HB3, HB5, HB9, BO14–BO17 (0.9.12): de stappen van de opbouw en van de werkwijze boren
   stappen: schikStappen,
   stapNodig,

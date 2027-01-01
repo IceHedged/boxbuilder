@@ -184,7 +184,8 @@ export function trapSamen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dicht
     b.draaipunten = draaipunten([...alVast, ...pennen], naar);
     if (nr === 0) b.namen = [{ blokken: pennen.map((x) => x.id), rol: "splitpen" }];
     else {
-      b.actieNaam = { sleutel: pen };
+      // (ZO8: onder een kap staan de strips binnen en staan er al koppen op de doos: de naam alleen bij het eerste bakje, daarna is er geen plaats, BC39)
+      if (nr === 1 || trap.spleet === undefined) b.actieNaam = { sleutel: pen };
       const pen1 = [...pennen].sort((p, q) => (middenVan([q])[0] - middenVan([p])[0]) * naar)[0]!;
       b.loepDelen = [pen1.id];
       b.loepPunten = draaipunten([pen1], naar);
