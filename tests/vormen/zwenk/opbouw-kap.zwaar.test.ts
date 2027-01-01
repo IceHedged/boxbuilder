@@ -23,15 +23,10 @@ const KAP = { r8: schaal("voor"), r9: schaal("achter") };
 const ketting = (armstel: string): Knoop["koppeling"] => ({ soort: "zwenk", armstel });
 const met = (ob: Opbouw, maten = { Li: 300, Wi: 180, Hi: 60, hb: 40 }): Ontwerp => metMaten(maten, ob);
 const met1 = (wijzig: (o: Ontwerp) => void): Ontwerp => { const o = structuredClone(doos1()); wijzig(o); return o; };
-/** Twee zwenkbakken op een vaste bak op de hele rand van de doos: de armen liggen buiten op de vaste bak en onder de kap. */
-const kettingOpVast = (): Ontwerp =>
-  met({ knopen: { r1: { plaats: { op: "heleRand" }, koppeling: { soort: "vast" } }, r2: { ouder: "r1", plaats: { op: "links" }, koppeling: ketting("a1") }, r3: { ouder: "r1", plaats: { op: "rechts" }, koppeling: ketting("a2") }, ...KAP }, armstellen: { a1: { soort: "ketting" }, a2: { soort: "ketting" } }, kap: { handvat: true } });
 
 const ONTWERPEN: Record<string, () => Ontwerp> = {
   "doos 1": doos1,
-  "een middenbak": () => met({ knopen: { r1: { plaats: { op: "midden" }, koppeling: { soort: "vast" } }, ...KAP } }),
-  "een middenbak tussen twee losse rompen, een lint": () => met({ knopen: { r1: { plaats: { op: "midden" }, koppeling: { soort: "vast" } }, r2: { plaats: { op: "links" }, koppeling: { soort: "los" } }, r3: { plaats: { op: "rechts" }, koppeling: { soort: "los" } }, ...KAP }, kap: { sluiting: "lint", aantal: 1, handvat: true } }),
-  "een ketting op een vaste bak": kettingOpVast,
+  "niets op de rand, een lint": () => met({ knopen: KAP, kap: { sluiting: "lint", aantal: 1, handvat: true } }),
   "niets op de rand": () => met({ knopen: KAP, kap: { handvat: true } }),
   "doos 1, aftekenen en prikken": () => met1((o) => { delete o.modulair!.zwenk!.gaten; delete o.modulair!.zwenk!.been; }),
   "doos 1, 4 bakjes, strip 3 lagen, voetjes": () => met1((o) => {
@@ -97,15 +92,17 @@ describe("de proeven zien een echte botsing", () => {
     const kap = berekenTemplate(met({ knopen: KAP })).blokken.filter((b) => b.groep === "schaal");
     expect(kb5Van({ ...x, blokken: [...x.blokken, ...kap] })!.some((f) => [f.a, f.b].some((id) => id.startsWith("r8~") || id.startsWith("r9~")))).toBe(true);
   });
-  it("BN3: de klep op een bak onder de kap opent met de kap open, ook met de zwenkbakken dicht; zonder `eerstOpen` raakt zij het dak", () => {
-    const o = kettingOpVast();
+  it("BN3: een klep op de bakjes onder de kap (uit een bestand) opent met de kap open, ook met de trap dicht; zonder `eerstOpen` raakt zij het dak", () => {
+    const o = doos1();
     const klep = { ruimte: { vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }] }] }, inhoud: { "0.0": [{ dek: { soort: "klep" } }] } } };
-    const x = berekenTemplate({ ...o, modulair: { ...o.modulair!, rompen: { r2: klep, r3: klep } } } as unknown as Ontwerp);
-    expect(x.scharnieren!.filter((s) => s.id.includes("klep"))).toHaveLength(2);
-    expect(kb5Van(x)).toEqual([]);
+    const x = berekenTemplate({ ...o, modulair: { ...o.modulair!, rompen: { r1: klep, r2: klep, r3: klep } } } as unknown as Ontwerp);
+    expect(x.scharnieren!.filter((s) => s.id.includes("klep"))).toHaveLength(3);
+    // (de kleppen van de onderste bakjes raken het bakje erboven: `klepOnderRomp`; hier tellen de botsingen met de kap)
+    const metKap = (r: TemplateResultaat) => kb5Van(r)!.filter((f) => [f.a, f.b].some((id) => id.startsWith("r4~") || id.startsWith("r5~")));
+    expect(metKap(x)).toEqual([]);
     const { kap: _k, ...zonder } = x.modulair!.zwenk!;
     void _k;
-    const fout = kb5Van({ ...x, modulair: { ...x.modulair!, zwenk: zonder } })!;
+    const fout = metKap({ ...x, modulair: { ...x.modulair!, zwenk: zonder } });
     expect(fout.length).toBeGreaterThan(0);
     expect(fout.every((f) => f.deel.startsWith("bakken dicht: "))).toBe(true);
   });

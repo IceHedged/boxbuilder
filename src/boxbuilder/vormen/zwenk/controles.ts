@@ -13,7 +13,7 @@ import { kantelRemedie } from "./kantel-remedie";
 import { armplaatsen, randNaarMidden, type Armplaats, type PlaatsInvoer } from "./koppeling/armplaats";
 import { boomFouten, heeftOpbouw, metOpbouw, opbouwVan, werkwijze, type Armstel } from "./opbouw";
 import { trapFouten, trapSplitpenKort, trapStellen, type Trapcode } from "./trap-regels";
-import { armstelKeuze, DOOS, MIDDENBAK, onthoud, rompMaten, spleetTotWand, type Geheugen, type RompMaat } from "./zones";
+import { armstelKeuze, DOOS, MIDDENBAK, onthoud, rompMaten, type Geheugen, type RompMaat } from "./zones";
 
 const r6 = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
 const r1 = (x: number) => Math.round(x * 10) / 10 + 0;
@@ -43,8 +43,6 @@ export interface Zwenkstel {
   buiten?: number;
   /** AK7: de armen passen op de bak, maar raken dicht in het midden de armen van de bak aan de andere kant (`a.past` is dan onwaar). */
   midden?: true;
-  /** ZO8 (onder een kap): de armen liggen binnen de wand van de ouder, met zoveel ruimte ertussen. */
-  spleet?: number;
 }
 
 /**
@@ -95,9 +93,8 @@ function rekenStellen(o: Ontwerp, plaats: (romp: string) => Partial<Armplaats>):
     if (kp?.soort !== "zwenk" || maat.kant === undefined || maat.ouder === undefined) return [];
     const keuze = armstelKeuze(ob.armstellen?.[kp.armstel], w);
     const { schuif, buiten } = plaats(maat.naam);
-    const spleet = spleetTotWand(maat, rompen.find((x) => x.naam === maat.ouder)!, keuze.lagen, t);
-    const a = armstelMaten({ lengte: maat.bak.bekleed.lengte, ...(maat.terug ? { terug: maat.terug } : {}), t, p: P, lagen: keuze.lagen, breedte: keuze.breedte, splitpen: keuze.splitpen, gatSpel: w.gatSpel, spreiden: w.spreiden, ...(w.been !== undefined ? { been: w.been } : {}), ...(schuif ? { schuif } : {}), ...(buiten ? { buiten } : {}), ...(spleet !== undefined ? { spleet } : {}) });
-    return [{ romp: maat.naam, ouder: maat.ouder, armstel: kp.armstel, ...(spleet !== undefined ? { spleet } : {}), ...(schuif ? { schuif } : {}), ...(buiten ? { buiten } : {}), zijde: maat.kant < 0 ? "links" : "rechts", maat, keuze, a, hb: r6(maat.bak.karton.hoogte) }];
+    const a = armstelMaten({ lengte: maat.bak.bekleed.lengte, ...(maat.terug ? { terug: maat.terug } : {}), t, p: P, lagen: keuze.lagen, breedte: keuze.breedte, splitpen: keuze.splitpen, gatSpel: w.gatSpel, spreiden: w.spreiden, ...(w.been !== undefined ? { been: w.been } : {}), ...(schuif ? { schuif } : {}), ...(buiten ? { buiten } : {}) });
+    return [{ romp: maat.naam, ouder: maat.ouder, armstel: kp.armstel, ...(schuif ? { schuif } : {}), ...(buiten ? { buiten } : {}), zijde: maat.kant < 0 ? "links" : "rechts", maat, keuze, a, hb: r6(maat.bak.karton.hoogte) }];
   });
 }
 

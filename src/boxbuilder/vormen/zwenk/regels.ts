@@ -74,7 +74,7 @@ export interface ZwenkBakPlan extends LadetorenRomp {
    */
   naadLades: string[];
   /** 27.35, AK2 (0.9.12): met een opbouw: de maten van het armstel van deze bak, haar laag en haar ouder; ontbreekt: die van het plan. */
-  maten?: { arm: number; e: number; opzij: number; rust: number; omhoog: number; lagen: number; breedte: number; splitpen: number; gat: number; laag: number; ouder: string; /** ZN3, BO5: het been van de splitpen. */ been: number; /** AK3: zoveel verder naar het midden in de wand; AK4: de armen zoveel verder van de wand; ontbreekt: 0. */ schuif?: number; buiten?: number; /** ZO8 (onder een kap): de armen liggen binnen de wand van de ouder: de ruimte ertussen, en de buitenkant van die wand (daar zit de kop). */ spleet?: number; wandvlak?: number };
+  maten?: { arm: number; e: number; opzij: number; rust: number; omhoog: number; lagen: number; breedte: number; splitpen: number; gat: number; laag: number; ouder: string; /** ZN3, BO5: het been van de splitpen. */ been: number; /** AK3: zoveel verder naar het midden in de wand; AK4: de armen zoveel verder van de wand; ontbreekt: 0. */ schuif?: number; buiten?: number };
 }
 
 /** ZN1–ZN4, RP3, RP5: de berekende gegevens van de zwenkniveaus in het plan (`TemplateResultaat.modulair.zwenk`). */
@@ -253,7 +253,7 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
     const kant = maat.kant < 0 ? ("links" as const) : ("rechts" as const);
     // KL3, AK2: de armen van deze romp, uit de beklede lengte van haar bak en de velden van haar armstel
     // (BO2, AK7: zonder eigen waarde de standaard van het ontwerp; AK3, AK4: met haar plaats in de wand van een bak)
-    const { keuze, a, schuif: verschuiving, buiten, spleet } = stellen.get(x.romp)!;
+    const { keuze, a, schuif: verschuiving, buiten } = stellen.get(x.romp)!;
     const ketting = bouwKetting({ romp: x.romp, voor: x.voor, maat, a, keuze, t, p, fase: kapFase + zwenkDiepte(ob, x.romp), ...(draagt !== undefined ? { ouderScharnier: draagt } : {}), ...(buiten ? { buiten } : {}) });
     armBlokken.push(...ketting.blokken);
     armScharnieren.push(...ketting.scharnieren);
@@ -264,11 +264,9 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
     pennen.push({ pen: a.splitpen, aantal: 2 * armen.length });
     // AK4, HB9 (voorlopig): armen die verder naar buiten liggen: bij elke splitpen een vulring van plaatjes grijsbord, zo dik als de arm eronder
     if (buiten) ringen.push(vulring(buiten, keuze.breedte, 2 * armen.length));
-    // ZO8 (voorlopig): onder een kap liggen de armen binnen de wand van de ouder: een vulring ertussen bij elke splitpen in de ouder
-    if (spleet !== undefined) ringen.push(vulring(spleet, keuze.breedte, armen.length));
     perKant = Math.max(perKant, a.perKant);
     const s = maat.kant;
-    const info: ZwenkBakPlan = { romp: x.romp, voor: x.voor, scharnier: x.romp, matrix, soort, kant, armen, naadLades: [], ...(eigen ? { maten: { arm: a.arm, e: a.e, opzij: a.opzij, rust: a.rust, omhoog: a.omhoog, lagen: keuze.lagen, breedte: keuze.breedte, splitpen: a.splitpen.doorsnee, gat: a.splitpen.gat, laag: zwenkDiepte(ob, x.romp), ouder: ouder.naam, been: a.splitpen.lengte, ...(verschuiving ? { schuif: verschuiving } : {}), ...(buiten ? { buiten } : {}), ...(spleet !== undefined ? { spleet, wandvlak: r6(ouder.bak.bekleed.breedte / 2) } : {}) } } : {}) };
+    const info: ZwenkBakPlan = { romp: x.romp, voor: x.voor, scharnier: x.romp, matrix, soort, kant, armen, naadLades: [], ...(eigen ? { maten: { arm: a.arm, e: a.e, opzij: a.opzij, rust: a.rust, omhoog: a.omhoog, lagen: keuze.lagen, breedte: keuze.breedte, splitpen: a.splitpen.doorsnee, gat: a.splitpen.gat, laag: zwenkDiepte(ob, x.romp), ouder: ouder.naam, been: a.splitpen.lengte, ...(verschuiving ? { schuif: verschuiving } : {}), ...(buiten ? { buiten } : {}) } } : {}) };
     // ZN4, RP3 (c): de bak is het kind van de eerste arm met de tegengestelde hoek (`recht`): zij blijft recht
     const g = plaatsRomp(berekenRomp(x.ontwerp, x.romp), info, ketting.bak, letter, opties);
     // ZN4 (V567): de naad ligt voor de linker bak op +x, voor de rechter op −x
@@ -300,6 +298,7 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
     geplaatst.push(onder.g);
     plan.onder = onder.info;
   }
+  // ZO8, FA25 (voorlopig): onder een kap liggen de strips van een trap binnen de wand van de doos: een vulring ertussen bij elke splitpen in de doos
   for (const x of trap.plannen) if (x.spleet !== undefined) ringen.push(vulring(x.spleet, x.strip.breedte, x.strips.length));
   // 27.35, SA1–SA5 (0.9.12, fase F): de kap over alles wat op de rand staat (schaal.ts)
   const erop = [...doosR.blokken, ...geplaatst.flatMap((g) => g.blokken), ...armBlokken];

@@ -55,7 +55,7 @@ export function bouwKetting(inv: KettingInvoer): KettingUit {
   const yRand = maat.y;
   const yDoos = yRand - a.hoogte / 2;
   const yBak = yRand + a.hoogte / 2;
-  // (KL3: de armen liggen op de wand van de romp zelf; zonder kap is die gelijk met de wand van de ouder, ZO5, ZO8)
+  // (KL3, ZO5: de armen liggen op de wand van de romp zelf: die is gelijk met de wand van de ouder)
   const Wk = maat.bak.karton.breedte;
   // ZN4: de arm draait om de as door de wand (z); links tegen de klok in van voren gezien (+z), rechts met de klok mee
   const as: Vec3 = [0, 0, -s];

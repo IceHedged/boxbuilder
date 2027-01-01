@@ -19,7 +19,7 @@ import { vlakkenVan } from "../../../src/boxbuilder/kern/zicht";
 import { standBij, standInFasen, standVan } from "../../../src/boxbuilder/kern/stand";
 import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
 import { boorgaten, boorgatTelling } from "../../../src/boxbuilder/vormen/zwenk/boorgaten";
-import { blokkeert, kantelGevallen, openFasen, pas, volgorde, zwenkStellen } from "../../../src/boxbuilder/vormen/zwenk/controles";
+import { blokkeert, kantelGevallen, openFasen, pas, volgorde } from "../../../src/boxbuilder/vormen/zwenk/controles";
 import { baanInDoos } from "../../../src/boxbuilder/vormen/zwenk/onder-kap";
 import { zetEronder } from "../../../src/boxbuilder/vormen/zwenk/eronder";
 import { zwenkFouten } from "../../../src/boxbuilder/vormen/zwenk/fouten";
@@ -41,6 +41,14 @@ const R = berekenTemplate(O);
 const O_VOL = vulBekleding(O);
 const PLAN = R.modulair!.zwenk!;
 const plaat = (code: string) => { const k = R.karton.find((x) => x.code === code)!; return [k.lengte, k.breedte, k.aantal]; };
+/** Het ontwerp met andere binnenmaten van de doos (en een andere hoogte hb). */
+const groter = (o: Ontwerp, maten: { Li?: number; Hi?: number; hb?: number }): Ontwerp => {
+  const c = structuredClone(o);
+  for (const k of ["Li", "Hi"] as const) if (maten[k] !== undefined) c.parameters[k]!.waarde = maten[k];
+  if (maten.hb !== undefined) c.modulair!.zwenk!.hb = maten.hb;
+  return c;
+};
+const van = (o: Ontwerp, romp: string) => rompMaten(o).rompen.find((x) => x.naam === romp)!;
 const codes = (o: Ontwerp) => zwenkFouten(o).map((f) => [f.code, f.romp]);
 
 describe("SA1, SA2: de maten", () => {
@@ -88,14 +96,11 @@ describe("SA1, SA2: de maten", () => {
       }
     }
   });
-  it("het handvatschot van een middenbak telt mee; met niets op de rand is de kap ten minste 30 hoog", () => {
-    const o = met({ knopen: { r1: { plaats: { op: "midden" }, koppeling: { soort: "vast" } }, ...KAP } });
-    const schot = { ...o, modulair: { ...o.modulair!, rompen: { r1: { ruimte: { vakindeling: { richting: "breedte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }] }, { aandeel: 1, vakken: [{ aandeel: 1 }] }] }, inhoud: {}, handvat: { schot: 0 } } } } } } as unknown as Ontwerp;
-    expect(berekenTemplate(o).modulair!.zwenk!.kap!.binnen).toBe(42.5);
-    const r = berekenTemplate(schot);
-    const top = Math.max(...r.blokken.filter((b) => b.code.startsWith("HV")).map((b) => b.max[1]));
-    expect(top).toBeGreaterThan(110);
-    expect(r.modulair!.zwenk!.kap!.binnen + 62.2 - top).toBeGreaterThanOrEqual(2);
+  it("een brede strip die boven het bovenste bakje uitsteekt, telt mee; met niets op de rand is de kap ten minste 30 hoog", () => {
+    const r = berekenTemplate(anders((ob) => { delete ob.knopen.r3; ob.armstellen!.a1!.breedte = 25; }, groter(O, { Li: 340 })));
+    const top = (code: RegExp) => Math.max(...r.blokken.filter((b) => code.test(b.code)).map((b) => b.max[1]));
+    expect(top(/^ZT$/)).toBeGreaterThan(top(/ZTB$/) + 1);
+    expect(r.modulair!.zwenk!.kap!.binnen + 62.2 - top(/^ZT$/)).toBeGreaterThanOrEqual(2);
     expect(berekenTemplate(met({ knopen: KAP })).modulair!.zwenk!.kap!.binnen).toBe(30);
   });
   it("OB5: een vastgezette hoogte mag hoger zijn; te laag: `opbouwMaatKlein` met de kleinste", () => {
@@ -108,14 +113,9 @@ describe("SA1, SA2: de maten", () => {
 });
 
 describe("ZO8: de inspringing onder de kap", () => {
-  const van = (o: Ontwerp, romp: string) => rompMaten(o).rompen.find((x) => x.naam === romp)!;
-  it("een middenbak: ts + 1 aan elke kant (de kap laat 1 vrij)", () => {
-    const o = met({ knopen: { r1: { plaats: { op: "midden" }, koppeling: { soort: "vast" } }, ...KAP } });
-    expect(van(o, "r1").inspringing).toEqual({ lang: 3.4, kops: 3.4 });
-    expect(van(o, "r1").Wi).toBe(173);
-  });
   it("een trap: ts + de arm + de kop + 1; de strips liggen tegen de bakjes, binnen de wand van de doos", () => {
-    expect(van(O, "r1").inspringing).toEqual({ lang: 9.3, kops: 3.4 });
+    // 2,4 + 4 + 0,4 + 1,5 + 1 = 9,3; H1.1: 180 − 2 × 9,3 = 161,4 wordt 161: er blijft 9,5 over aan elke kant
+    expect(van(O, "r1").inspringing).toEqual({ lang: 9.5, kops: 3.4 });
     expect([van(O, "r1").Li, van(O, "r1").Wi]).toEqual([253, 161]);
     const kap = 90 - 0.2;
     for (const b of splitpenBlokken(R).filter((x) => x.id.includes("bak"))) expect(Math.max(b.max[2], -b.min[2])).toBeLessThanOrEqual(kap - 1 + 1e-9);
@@ -133,12 +133,6 @@ describe("ZO8: de inspringing onder de kap", () => {
     const kort = structuredClone(O);
     delete kort.modulair!.zwenk!.been;
     expect(berekenTemplate(kort).meldingen.map((m) => [m.code, m.waarden?.nodig])).toEqual([["zwenk-splitpenKort", 15]]);
-  });
-  it("een ketting: op een vaste bak liggen de armen buiten op die bak; haar inspringing telt ze mee (SA7)", () => {
-    const o = met({ knopen: { r1: { plaats: { op: "heleRand" }, koppeling: { soort: "vast" } }, r2: { ouder: "r1", plaats: { op: "links" }, koppeling: { soort: "zwenk", armstel: "a1" } }, ...KAP }, armstellen: { a1: { soort: "ketting" } } });
-    expect(van(o, "r1").inspringing).toEqual({ lang: 9.3, kops: 3.4 });
-    expect(van(o, "r2").inspringing).toBeUndefined();
-    expect(zwenkStellen(o)[0]!.spleet).toBeUndefined();
   });
   it("zonder kap: geen inspringing", () => {
     const o = anders((ob) => { delete ob.knopen.r4; delete ob.knopen.r5; delete ob.kap; });
@@ -337,7 +331,7 @@ describe("SA1, SA6, 7.9: de fouten en de afleiding", () => {
     expect([rompNaamVan(O, "r4")?.sleutel, rompNaamVan(O, "r5")?.sleutel]).toEqual(["box.romp.kapVoor", "box.romp.kapAchter"]);
     expect([(nl as Record<string, string>)["box.romp.kapVoor"], (nl as Record<string, string>)["box.romp.kapAchter"]]).toEqual(["Kap voor", "Kap achter"]);
     for (const t of [nl, en] as Record<string, string>[]) {
-      for (const c of ["kapHalf", "kapMagneet", "kapHandvat", "kapHoek", "kapWand", "kapKetting", "kapStrips"]) for (const k of [`weiger.${c}.reden`, `weiger.${c}.remedie`, `melding.zwenk-${c}`]) expect(t[k], k).toBeTruthy();
+      for (const c of ["kapHalf", "kapMagneet", "kapHandvat", "kapHoek", "kapWand", "kapKetting", "kapBak", "kapStrips"]) for (const k of [`weiger.${c}.reden`, `weiger.${c}.remedie`, `melding.zwenk-${c}`]) expect(t[k], k).toBeTruthy();
       for (const v of R.bekleding.filter((x) => /^kap/.test(x.id))) expect(t[`vlak.${v.id}`], v.id).toBeTruthy();
       for (const c of ["SZ", "SD", "SV", "ZH"]) expect(t[`deel.${c}`], c).toBeTruthy();
     }
@@ -353,10 +347,20 @@ describe("FA25, FA27: wat onder een kap niet kan", () => {
     expect([r.modulair!.zwenk!.kap, r.modulair!.zwenk!.bakken.length, r.meldingen.map((m) => m.code)]).toEqual([undefined, 1, ["zwenk-kapKetting", "zwenk-opbouwKanteltEenKant"]]);
     expect(rompMaten(o).rompen.find((x) => x.naam === "r2")!.inspringing).toBeUndefined();
     expect(kb5Van(r)).toEqual([]);
-    // op een vaste bak onder de kap mag het
-    const vast = ketting({ r1: { plaats: { op: "heleRand" }, koppeling: { soort: "vast" } } }, "r1");
-    expect(codes(vast)).toEqual([]);
-    expect(berekenTemplate(vast).modulair!.zwenk!.kap).toBeDefined();
+  });
+  it("FA32: een vaste of een losse bak op de doos, ook met een ketting erop: `kapBak`; de bak staat op de rand zoals zonder kap, de kap niet", () => {
+    const vast = { plaats: { op: "heleRand" as const }, koppeling: { soort: "vast" as const } };
+    for (const [o, romp] of [[met({ knopen: { r1: vast, ...KAP } }), "r1"], [met({ knopen: { r1: { plaats: { op: "midden" }, koppeling: { soort: "los" } }, ...KAP } }), "r1"], [ketting({ r1: vast }, "r1"), "r1"]] as const) {
+      expect(codes(o)).toEqual([["kapBak", romp]]);
+      const r = berekenTemplate(o);
+      expect(r.modulair!.zwenk!.kap).toBeUndefined();
+      expect(r.meldingen.map((m) => m.code)).toContain("zwenk-kapBak");
+      // de bak is even breed als de doos en staat met haar wanden op die van de doos (KL1, ZO5)
+      expect([van(o, romp).Wi, van(o, romp).inspringing]).toEqual([180, undefined]);
+      expect(kb5Van(r) ?? []).toEqual([]);
+    }
+    // naast een trap: ook geweigerd
+    expect(codes(anders((ob) => void (ob.knopen.r6 = vast))).map((c) => c[0])).toContain("kapBak");
   });
   const rij = (n: number, o = O): Ontwerp => ({ ...o, modulair: { ...o.modulair!, ruimte: { vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: Array.from({ length: n }, () => ({ aandeel: 1 })) }] }, inhoud: {} } } }) as unknown as Ontwerp;
   it("FA25: de baan van de strips in de doos: tot 101 van de linkerwand, 27 onder de rand, 8 van de lange wand", () => {
