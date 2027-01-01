@@ -8,6 +8,8 @@
       /* geen opslag */
     }
   }
+  /** 27.35, BD1 (0.9.12): zoveel hoogte (px) houdt een venster met `passend` altijd vrij: de titelbalk en een stuk om te schuiven. */
+  const VRIJ = 240;
 </script>
 
 <script lang="ts">
@@ -27,6 +29,7 @@
     breedte,
     hoogte,
     doorzichtig = false,
+    passend = false,
     rol = "dialog",
     sluit,
     children,
@@ -42,6 +45,8 @@
     breedte?: number;
     hoogte?: number;
     doorzichtig?: boolean;
+    /** Het venster eindigt altijd boven de onderrand van het werkvlak: wat er niet in past, schuift (elke knop is te bereiken). */
+    passend?: boolean;
     rol?: string;
     sluit: () => void;
     children: Snippet;
@@ -78,7 +83,7 @@
     const W = ouder?.clientWidth ?? innerWidth;
     const H = ouder?.clientHeight ?? innerHeight;
     let nx = Math.max(0, Math.min(W - el.offsetWidth, start.x + e.clientX - start.px));
-    const ny = Math.max(0, Math.min(H - el.offsetHeight, start.y + e.clientY - start.py));
+    const ny = Math.max(0, Math.min(H - (passend ? VRIJ : el.offsetHeight), start.y + e.clientY - start.py));
     let r = false;
     if (nx < 16) nx = 0;
     if (W - el.offsetWidth - nx < 16) r = true;
@@ -88,8 +93,10 @@
     if (start) bewaar();
     start = null;
   }
+  // een passend venster: ten minste VRIJ hoog in beeld, en niet hoger dan de ruimte onder zijn plaats
+  const top = $derived(passend ? `min(${plek.y}px, max(0px, 100% - ${VRIJ}px))` : `${plek.y}px`);
   const stijl = $derived(
-    `${plek.rechts ? "right:0" : `left:${plek.x}px`};top:${plek.y}px;${breedte ? `width:${breedte}px;` : ""}${hoogte ? `height:${hoogte}px;` : ""}`,
+    `${plek.rechts ? "right:0" : `left:${plek.x}px`};top:${top};${passend ? `max-height:calc(100% - ${top} - 8px);` : ""}${breedte ? `width:${breedte}px;` : ""}${hoogte ? `height:${hoogte}px;` : ""}`,
   );
 </script>
 
