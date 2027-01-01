@@ -260,11 +260,13 @@ export function bouwKap(o: Ontwerp, doosBlokken: readonly Blok3D[], erop: readon
         polyVlak(`${naam}.buiten`, "buiten", [
           { ...rechthoekDeel("zijwand", Lk, hoogte, [0, om, om, om], 1), doel: [[s.blokken.wand]] },
           { ...rechthoekDeel("halve dak", diep, Lk, [om, 10, om, 0], 1), doel: [[s.blokken.dak]] },
-          { ...rechthoekDeel("halve wand", diep, binnenHoogte, [om, 10, 0, 0], 2), doel: s.blokken.kop.map((x) => [x]) },
+          // H18.1, K8, BR1: het tweede vel is het spiegelbeeld van het eerste. De 10 komt altijd aan de naad: voor past het eerste vel rechts, achter links
+          { ...rechthoekDeel("halve wand", diep, binnenHoogte, [om, 10, 0, 0], 2), doel: (s.rand === "voor" ? [s.blokken.kop[1], s.blokken.kop[0]] : s.blokken.kop).map((x) => [x]) },
         ], buiten(...ids), "schalenBekleden"),
         vlak(`${naam}.binnen`, "binnen", "kast-binnen", { Lo: Lk - 2 * t, Wo: 0, Ho: binnenHoogte }, binnen(...ids), "schalenBekleden", {
           zichtbaar: "open",
-          extra: { platen: ([["SZ", Lk - 2 * t, binnenHoogte, 1], ["SD", diep - t, Lk - 2 * t, 1], ["SV", diep - t, binnenHoogte - t, 2]] as const).map(([c, lengte, breedte, n]) => ({ code: `${c}${c === "SD" && handvat && s.rand === "achter" ? KAP_LETTER_SNEDEN : s.letter}`, lengte: r6(lengte), breedte: r6(breedte), aantal: n })), scharnieren: { lengte: 0, aantal: 0 } },
+          // G6, 2.1: elk vel is de vrije binnenkant van zijn plaat, 2 kleiner rondom. `diep` en `binnenHoogte` tellen de lange wand en het dak al niet mee
+          extra: { platen: ([["SZ", Lk - 2 * t, binnenHoogte, 1], ["SD", diep, Lk - 2 * t, 1], ["SV", diep, binnenHoogte, 2]] as const).map(([c, lengte, breedte, n]) => ({ code: `${c}${c === "SD" && handvat && s.rand === "achter" ? KAP_LETTER_SNEDEN : s.letter}`, lengte: r6(lengte), breedte: r6(breedte), aantal: n })), scharnieren: { lengte: 0, aantal: 0 } },
         }),
       ];
     }),

@@ -12,7 +12,10 @@ import { schuiven } from "../../../src/boxbuilder/kern/modulair/schuiven";
 import { pasToe } from "../../../src/boxbuilder/kern/modulair/gereedschap";
 import { dichteWandenVan, rompNamen } from "../../../src/boxbuilder/kern/modulair/rompen";
 import type { Ontwerp } from "../../../src/boxbuilder/kern/ontwerp";
-import { omhulling } from "../../../src/boxbuilder/kern/ruimte";
+import { uitslagenPerVlak } from "../../../src/boxbuilder/kern/bekleding/uitslagen";
+import { vouw, type Geplaatst } from "../../../src/boxbuilder/kern/bekleding/vouwreeks";
+import { matPunt, omhulling } from "../../../src/boxbuilder/kern/ruimte";
+import { vlakkenVan } from "../../../src/boxbuilder/kern/zicht";
 import { standBij, standInFasen, standVan } from "../../../src/boxbuilder/kern/stand";
 import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
 import { boorgaten, boorgatTelling } from "../../../src/boxbuilder/vormen/zwenk/boorgaten";
@@ -35,6 +38,7 @@ const met = (ob: Opbouw, maten = { Li: 300, Wi: 180, Hi: 60, hb: 40 }): Ontwerp 
 const anders = (wijzig: (ob: Opbouw) => void, o = doos1()): Ontwerp => { const c = structuredClone(o); wijzig(c.modulair!.zwenk!.opbouw!); return c; };
 const O = doos1();
 const R = berekenTemplate(O);
+const O_VOL = vulBekleding(O);
 const PLAN = R.modulair!.zwenk!;
 const plaat = (code: string) => { const k = R.karton.find((x) => x.code === code)!; return [k.lengte, k.breedte, k.aantal]; };
 const codes = (o: Ontwerp) => zwenkFouten(o).map((f) => [f.code, f.romp]);
@@ -52,6 +56,37 @@ describe("SA1, SA2: de maten", () => {
     expect([b.get("r4~SD")!.min, b.get("r4~SD")!.max]).toEqual([[-132, 155.2, 0.5], [132, 157.2, 90]]);
     // SA4: de naad c midden op het dak
     expect(b.get("r4~SD")!.min[2] - b.get("r5~SD")!.max[2]).toBeCloseTo(1, 9);
+  });
+  it("G6, 2.1: de binnenvellen zijn de vrije binnenkant van elke plaat, 2 kleiner rondom: het dak en de kopwanden ook", () => {
+    const vrij = (id: string) => { const b = R.blokken.find((x) => x.id === id)!; return [0, 1, 2].map((i) => b.max[i]! - b.min[i]!).sort((p, q) => q - p); };
+    const vellen = uitslagenPerVlak(O_VOL, R.bekleding, R.blokken).filter((v) => /^kap(Voor|Achter)\.binnen$/.test(v.vlak.id)).map((v) => v.opties[0]!.delen.map((d) => [d.uitslag!.breedte, d.uitslag!.hoogte].sort((p, q) => q - p)));
+    // de lange wand 260 × 93, het dak 260 × 89,5, twee kopwanden 93 × 89,5
+    for (const helft of vellen) expect(helft).toEqual([[256, 89], [256, 85.5], [89, 85.5], [89, 85.5]]);
+    expect(vellen).toHaveLength(2);
+    expect([vrij("r4~SV1")[0], vrij("r4~SV1")[1], vrij("r4~SD")[1]].map((x) => Math.round(x! * 10) / 10)).toEqual([93, 89.5, 89.5]);
+  });
+  it("H18.1, K8, BR1: de twee vellen van de kopwanden zijn elkaars spiegelbeeld: elk vel past met de lijmkant op zijn eigen kopwand, met de 10 aan de naad", () => {
+    for (const [vlak, s] of [["kapVoor.buiten", "r4~"], ["kapAchter.buiten", "r5~"]] as const) {
+      const delen = uitslagenPerVlak(O_VOL, R.bekleding, R.blokken).find((v) => v.vlak.id === vlak)!.opties[0]!.delen.filter((d) => d.uitslag!.naam.startsWith("halve wand"));
+      expect(delen.map((d) => d.doel![0]).sort(), vlak).toEqual([`${s}SV1`, `${s}SV2`]);
+      for (const d of delen) {
+        const wand = R.blokken.find((b) => b.id === d.doel![0])!;
+        const buiten = wand.id.endsWith("1") ? -1 : 1;
+        const zijden = new Map([[wand.id, new Set(vlakkenVan(wand).filter((f) => f.normaal[0] * buiten > 0.99).map((f) => f.index))]]);
+        /** De lijmkant van het paneel ligt op het karton; de smalle omslag (10) ligt aan de naad. */
+        const mis = (g: Geplaatst[]): number => {
+          const op = (q: { x: number; y: number }, hoog = 0) => matPunt(g[0]!.gevouwen, [q.x, hoog, q.y]);
+          const p = g[0]!.paneel.punten;
+          const m = { x: p.reduce((n, q) => n + q.x, 0) / p.length, y: p.reduce((n, q) => n + q.y, 0) / p.length };
+          const [midden, lijm] = [op(m), op(m, -1)];
+          return (lijm[0] - midden[0]) * buiten < 0 ? 0 : 10;
+        };
+        const g = vouw(d.uitslag!, [wand], zijden, "polygoon", 2, undefined, undefined, false, mis, true);
+        expect(mis(g), d.doel![0]).toBe(0);
+        const smal = g.find((y) => y.ouder && y.paneel.punten.every((q) => Math.min(Math.abs(q.x - y.scharnier!.van.x), 99) <= 10.01) && Math.abs(y.scharnier!.van.x - y.scharnier!.naar.x) < 0.01)!;
+        expect(Math.abs(matPunt(g[0]!.gevouwen, [smal.scharnier!.van.x, 0, smal.scharnier!.van.y])[2]), d.doel![0]).toBeLessThan(1);
+      }
+    }
   });
   it("het handvatschot van een middenbak telt mee; met niets op de rand is de kap ten minste 30 hoog", () => {
     const o = met({ knopen: { r1: { plaats: { op: "midden" }, koppeling: { soort: "vast" } }, ...KAP } });
