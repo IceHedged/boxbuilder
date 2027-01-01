@@ -842,7 +842,7 @@ function nodigVan(c: ReceptContext, papier: ReceptContext["papier"], beelden: re
   if (s.scharnieren.length && s.soort !== "bekleed") {
     const l = c.o.papiersoorten?.find((p) => p.soort === "linnen");
     // SN2, W9: de stroken met hun platen en hun maat (een doorlopende strook één keer, BB12)
-    const stroken = (r0.linnenScharnieren ?? []).filter((x) => s.scharnieren.includes(x.id) && (x.apart || !x.strook));
+    const stroken = (r0.linnenScharnieren ?? []).filter((x) => s.scharnieren.includes(x.id) && (x.apart || !x.strook) && !x.vast);
     if (l && stroken.length) {
       const naamVan = (x: (typeof stroken)[number]) => x.platen.map((id) => plaatCode(c.r, c.alle, id)).join("–");
       // V701 (O-096-91): de zin noemt de strook met haar platen ("strook C L–NC L"), het snijvel met haar code (P50): hier
