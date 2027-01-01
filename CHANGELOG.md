@@ -32,6 +32,12 @@ Versie 0.9.7 is de eerste release na 0.9.1. De versies 0.9.2 tot en met 0.9.6 zi
 
 Hieronder staat per versie wat er is veranderd, met de besluitnummers en de tests.
 
+## 0.9.13 – 1 januari 2027 – hotfix: een lange strook in twee stukken
+
+Plan: `docs/Bound – plan 0.9.13 hotfix strook in twee stukken.md`. Regels: TW1–TW6 (2.2 van het regelboek). Tests: `tests/h2-strook-in-tweeen.test.ts`.
+
+- Is de strook rondom een doos langer dan het vel, dan rekent Bound met twee stukken, met de naden op twee hoeken van de doos. Eerst was de uitkomst "past niet", en kreeg het hele materiaal geen tekening en geen snijbestand. Een strook die heel past, blijft heel.
+
 ## 0.9.12 – 1 januari 2027 – de opbouw van de zwenkdoos
 
 Plan: `docs/Bound – plan 0.9.12 opbouw (één template, rompen met koppelingen).md`. Regels: 27.35 van het regelboek (met aanvulling 1, de gaten boren, en de besluiten FA1–FA37). Een zwenkdoos uit een ouder bestand opent met dezelfde maten, delen, stuklijst en handleiding als in 0.9.11. Een bestand met een eigen opbouw opent niet goed in een oudere versie.

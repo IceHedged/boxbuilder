@@ -119,6 +119,7 @@
   "reden.tussenruimte-krap": "Tussenruimte verkleind naar {tussenruimte} mm.",
   "reden.speling-krap": "Speling maar {speling} mm.",
   "reden.samen-past-niet": "Alle delen samen passen niet op de vellen ({delen}).",
+  "reden.strook-gedeeld": "{laag}: de strook is langer dan het vel ({nodig} > {beschikbaar}) en ligt in twee stukken op de doos.",
   "alternatief.andere-methode": "Kies een andere methode voor {laag}.",
   "alternatief.andere-papiersoort": "Gebruik een andere papiersoort voor {laag}.",
   "alternatief.kleinste-vel": "Kleinste vel dat past voor {laag}: {breedte} × {hoogte} mm.",

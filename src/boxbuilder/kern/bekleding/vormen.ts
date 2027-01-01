@@ -376,7 +376,7 @@ function zonderSnijafval(contour: Punt[], eind: number): void {
 }
 
 /** De helft van een veelhoek met x tussen `van` en `tot` (een verticale knip). */
-function knipX(punten: Punt[], van: number, tot: number): Punt[] {
+export function knipX(punten: Punt[], van: number, tot: number): Punt[] {
   const half = (ps: Punt[], x: number, rechts: boolean): Punt[] => {
     const binnen = (q: Punt) => (rechts ? q.x >= x - 1e-9 : q.x <= x + 1e-9);
     return ps.flatMap((q, i) => {
