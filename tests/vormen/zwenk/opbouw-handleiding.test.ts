@@ -13,7 +13,6 @@ import { SAMEN } from "../../../src/boxbuilder/vormen/zwenk/boorstap";
 import { LOS_OP_RAND, montages, VAST_OP_RAND } from "../../../src/boxbuilder/vormen/zwenk/bouwplan";
 import { STANDAARD_OPBOUW, type Opbouw } from "../../../src/boxbuilder/vormen/zwenk/opbouw";
 import { doos6, metMaten } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
-import { maakBeeldmodel } from "../../helpers/eens";
 
 const tk = { nl: teksten("nl"), en: teksten("en") };
 const zin = (t: unknown, taal: "nl" | "en" = "nl") => tekstVan(tk[taal], t as Parameters<typeof tekstVan>[1]);
@@ -57,17 +56,11 @@ describe("HB1–HB5: doos 6 van onder naar boven", () => {
     expect(lang("r1~")[0]! - lang("")[0]!).toBeCloseTo(122, 6);
     expect(lang("")[1]! - lang("r1~")[1]!).toBeCloseTo(122, 6);
     expect(s.drogen?.sleutel).toMatch(/^drogen\.lang/);
-    const beelden = maakBeeldmodel(o, r).model.stappen.find((x) => x.id === s.id)!.beelden;
-    expect(beelden.map((b) => b.zin.sleutel)).toEqual(["beeld.lijmOp", "beeld.plaats", "beeld.aandrukken"]);
-    // de lijm op de rand van de doos (de bovenkant van haar lange wanden)
-    expect(beelden[0]!.lijm.map((l) => l.blok).sort()).toEqual(["B1", "B2"]);
   });
-  it("de handleiding is volledig: elk deel en elk vlak in een stap, de volgorde klopt, geen fout in de beelden", () => {
+  it("de handleiding is volledig: elk deel en elk vlak in een stap, de volgorde klopt", () => {
     expect(dekking(o, r, stappen)).toEqual([]);
     expect(volgordeFouten(o, r, stappen)).toEqual([]);
     expect(gvFouten(o, r, stappen)).toEqual([]);
-    expect(maakBeeldmodel(o, r).fouten).toEqual([]);
-    for (const s of maakBeeldmodel(o, r).model.stappen) expect(s.beelden.length, s.id).toBeGreaterThan(0);
   });
   it("HB3: het aantal splitpennen per stap: één per arm op die ouder (8); zonder stap de maten van de splitpen", () => {
     expect(ZWENKDOOS.splitpen!(r, "armenOpDoos")).toMatchObject({ inStap: 8, been: true, doorsnee: 3, lengte: 12, aantal: 16 });

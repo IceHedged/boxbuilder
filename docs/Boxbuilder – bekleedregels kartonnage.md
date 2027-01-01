@@ -4562,7 +4562,7 @@ De gebruiker is akkoord met elk voorstel. Bij V2 geldt: zo laten, en het draagvl
 | ET1 | **Eén kaart.** De zes dozen en hun varianten komen uit de kaart "Zwenkdoos" (sleutel `zwenkdoos`). De kaart opent de zwenkdoos van nu. De andere voorbeelden staan in de bibliotheek van voorbeelden (het plan, hoofdstuk 8). |
 | ET2 | **Geen regel op naam.** Geen regel noemt een voorbeeld of een vaste combinatie. Elke regel leest de boom. |
 | ET3 | **Eisen en aanbod.** De opbouw leidt per romp af wat de tabel `BASIS` nu voor de hele basis vastlegt (Eisen en aanbod). Een module leest die afleiding via het contract van de vorm. |
-| ET4 | **Contract per koppeling.** Elke koppeling staat in een eigen bestand en levert: karton, blokken, onderdelen, samenvoegingen, bekleding, beweging, maatlijnen, teksten, meldingen en tests (zoals AR3 voor een module). Een nieuwe koppeling in een latere ronde is een nieuw bestand en één regel in de lijst van de vorm. |
+| ET4 | **Contract per koppeling.** Elke koppeling staat in een eigen bestand en levert: karton, blokken, onderdelen, samenvoegingen, bekleding, beweging, maatlijnen, teksten, meldingen en tests (zoals het contract van een module, 27.7). Een nieuwe koppeling in een latere ronde is een nieuw bestand en één regel in de lijst van de vorm. |
 | ET5 | **Weigeren met reden.** Een weigering heeft een code, een reden en een remedie (AR10). |
 | ET6 | **Parameters.** Elke maat is afgeleid of vastgezet. De app wijzigt een vastgezette maat nooit zelf. |
 
@@ -4584,7 +4584,7 @@ De gebruiker is akkoord met elk voorstel. Bij V2 geldt: zo laten, en het draagvl
 | # | Regel |
 | --- | --- |
 | KL1 | **Vast.** De romp is op de rand van de ouder gelijmd, met haar bodem op de rand. De handleiding geeft een stap "lijmen" met de maat tot de kopwand. |
-| KL2 | **Los.** Op de rand: de romp rust op de rand van de ouder en tegen de buren; geen armen; de pasregel van de losse bak geldt langs Li (MS1). In een cel: de bestaande module losse bak, ongewijzigd. |
+| KL2 | **Los.** Op de rand: de romp rust op de rand van de ouder en tegen de buren; geen armen; de pasregel van de losse bak geldt langs Li (27.6, de speling van een losse bak). In een cel: de bestaande module losse bak, ongewijzigd. |
 | KL3 | **Zwenk.** De romp hangt met een armstel aan de ouder (AK, AT). Zij blijft recht (27.31, beweging, `recht`). |
 | KL4 | **Scharnier.** Alleen voor een schaal, op een lange rand van de ouder (SA). Van linnen (B6). |
 | KL5 | De gebruiker kan de koppeling van een romp wijzigen als de plaats haar aanneemt: vast, los en zwenk op een zone; scharnier op een lange rand. De app rekent opnieuw en meldt wat niet meer past (PA2). |
@@ -4644,7 +4644,7 @@ De kap heeft dezelfde constructie als de schalen van de Vleugelkubus (H18.3 in h
 | --- | --- |
 | SA1 | Een schaal bestaat uit: een lange wand, een half dak en twee halve kopwanden. Zij staat op een lange rand (voor of achter) van de ouder. Twee schalen vormen samen de kap; de naad loopt langs Li over het midden van het dak. |
 | SA2 | De buitenmaat van de kap is gelijk aan de buitenmaat van de ouder (de wanden staan op de rand). De binnenhoogte = de hoogte van alles wat op de rand staat, dicht, + 2. |
-| SA3 | Het scharnier is van linnen, op de onderste buitenribbe van de lange wand (H18.3, M5), met de stroken van BB8. De open hoek: tot de schaal op de tafel rust; de app berekent die hoek. |
+| SA3 | Het scharnier is van linnen, op de onderste buitenribbe van de lange wand (H18.3, M5), met losse stroken die 10 mm op elke plaat liggen (H10). De open hoek: tot de schaal op de tafel rust; de app berekent die hoek. |
 | SA4 | De naad tussen de twee schalen is c. Een sluiting over de naad: de bestaande sluitingen (pen en lus, lint, magneet), één of twee, op het dak. |
 | SA5 | **Handvat van grijsbord** (B6). Een beugel in de vorm van een U, uit 2 lagen grijsbord, bekleed: buiten 120 × 45, been 15 breed. Elk been draait om een splitpen in het dak van één schaal, 10 van de naad. De beugel ligt plat op het dak en klapt omhoog. (Voorstel; vraag bij STOP 1.) |
 | SA6 | Een schaal heeft geen ruimte en neemt geen modules aan. Zij neemt wel een sluiting, een handvat en sier aan. |
@@ -4715,11 +4715,11 @@ Het venster Opbouw bestaat (`ui/studio/Opbouw.svelte`, 114 regels; het kan nu al
 | # | Regel |
 | --- | --- |
 | HB1 | De handleiding loopt per laag: eerst laag 0, dan laag 1, tot en met laag 4 (B8). |
-| HB2 | Elke romp wordt eerst los gebouwd en bekleed, met haar modules (BV1, GV1, GV2). Gelijke rompen samen (OB7, GV5). |
+| HB2 | Elke romp wordt eerst los gebouwd en bekleed, met haar modules (20.6 en 20.9: elk onderdeel eerst los). Gelijke rompen samen (OB7, GV5). |
 | HB3 | Daarna het samenvoegen, van onder naar boven. Per ouder: eerst de vaste rompen, dan de rompen aan een armstel, dan de losse rompen, als laatste de kap. |
 | HB4 | (Bij de werkwijze boren gelden BO14 tot en met BO19 in plaats van deze regel.) Een armstel is een eigen onderdeel. De bestaande stappen van de zwenkdoos gelden voor elke laag: gaten aftekenen en prikken, armen lijmen en bekleden, armen met splitpennen op de ouder, de bak op de armen (`armenOpDoos`, `bakkenOpArmen`). |
 | HB5 | De middenbak wordt gelijmd vóór de armen op de doos komen. Een stopnok wordt gelijmd vóór de strips. |
-| HB6 | Uitzondering op HB2: een linnen scharnier komt vóór de buitenbekleding (BV5). Een schaal wordt dus eerst met het scharnier aan de ouder gezet en daarna buiten bekleed. |
+| HB6 | Uitzondering op HB2: een linnen scharnier komt vóór de buitenbekleding (20.6, het linnen scharnier). Een schaal wordt dus eerst met het scharnier aan de ouder gezet en daarna buiten bekleed. |
 | HB7 | De trap: eerst alle bakjes, dan de strips op de ouder, dan de bakjes van onder naar boven op de strips, met de strip rechtop. |
 | HB8 | De laatste stap controleert de beweging in de volgorde van VG1. |
 | HB9 | De stuklijst en elke stap noemen de romp met haar titel (27.31, handleiding en stuklijst). |

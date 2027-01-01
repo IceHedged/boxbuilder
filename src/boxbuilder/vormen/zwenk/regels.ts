@@ -27,7 +27,7 @@ import { zwenkFouten, zwenkLosseBakken } from "./fouten";
 import { bouwKetting, type ZwenkArm } from "./koppeling/ketting";
 import { montages, rompDeelId } from "./bouwplan";
 import { armHulpmiddelen } from "./boorstap";
-import { rompLetters, rompNaamVan, zwenkDiepte } from "./namen";
+import { rompLetters, rompNaamVan, soortNaamVan, zwenkDiepte } from "./namen";
 import { metRompModules } from "./modules";
 import { heeftOpbouw, opbouwVan, werkwijze } from "./opbouw";
 import { armstelKeuze, rompMaten } from "./zones";
@@ -312,14 +312,14 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
       const x = leden[0];
       if (!x) return [];
       const id = rompDeelId(x.info.romp);
-      const naam = eigen ? rompNaamVan(o, x.info.romp) : undefined;
+      const naam = !eigen ? undefined : leden.length > 1 ? soortNaamVan(o, x.info.romp) : rompNaamVan(o, x.info.romp);
       return [{
         id,
         romp: x.info.romp,
         voor: x.info.voor,
         aantal: leden.length,
         ...(leden.length > 1 ? { ook: leden.slice(1).map((y) => y.info.voor) } : {}),
-        naam: !eigen || (leden.length > 1 && s.rompen.includes(ZWENK_LINKS)) ? { sleutel: gelijk ? "onderdeel.zwenkBak" : x.info.romp === ZWENK_LINKS ? "onderdeel.zwenkBakLinks" : "onderdeel.zwenkBakRechts" } : { sleutel: naam?.sleutel ?? "box.romp.doos", ...(naam?.nummer !== undefined ? { waarden: { n: String(naam.nummer) } } : {}) },
+        naam: !eigen || naam?.sleutel === "box.romp.zwenkBak" ? { sleutel: gelijk || leden.length > 1 ? "onderdeel.zwenkBak" : x.info.romp === ZWENK_LINKS ? "onderdeel.zwenkBakLinks" : "onderdeel.zwenkBakRechts" } : { sleutel: naam?.sleutel ?? "box.romp.doos", ...(naam?.nummer !== undefined ? { waarden: { n: String(naam.nummer) } } : {}) },
         onderdelen: [id, "legplank", "lade"],
         samen: ["ladePassen"],
         ...(montage.get(x.info.romp) !== undefined ? { montage: montage.get(x.info.romp)! } : {}),

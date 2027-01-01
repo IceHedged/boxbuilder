@@ -19,9 +19,21 @@ Hoofdstuk 27.31, regels ZN1 tot en met ZN4, met RP1, RP3, RP5 en RP6 voor dozen 
 | `zones.ts` | de maten en de plaats van elke romp, uit haar ouder en haar zone |
 | `afleiding.ts` | per romp: dichte wanden, naad, etiket, iets op de rand, soort |
 | `koppeling/ketting.ts` | de armen van één romp aan een armstel ketting |
+| `namen.ts` | de letters achter de codes en de naam van elke romp (licht) |
+| `boorgaten.ts` | de boorgaten per kartondeel, uit de draaipunten (licht) |
+| `modules.ts` | het handvatschot en de klep met klepstop in een romp van de opbouw |
+| `controles.ts` | pas, baan, volgorde, kantelen, de kaders van het armstel en het been |
+| `voorbeeld-opbouw.ts` | de voorbeelden met een eigen opbouw (doos 6, doos 2, …) |
+| `splitpennen.ts` | de splitpennen en het gereedschap per armstel |
+| `rompnotities.ts` | de notitie bij een romp na haar montage |
 | `aansluiting.ts` | de aansluitingen op bouwen, gereedschap en invoer |
 | `beeld.ts` | wat er in 3D onder een open zwenkbak stopt |
 | `handleiding.ts` | de beelden: gaten aftekenen, armen, bakken |
+| `boorstap.ts`, `handleiding-boren.ts` | de werkwijze boren: de volgorde, de stap "Gaten boren" en haar beelden |
+| `handleiding-gereedschap.ts` | de beelden van splitpen, boor en priem |
+| `handleiding-beweging.ts` | de laatste stap: de beweging controleren |
+| `opbouw-bediening.ts`, `opbouw-romp.ts` | de zuivere bewerkingen van het venster Opbouw |
+| `OpbouwBediening.svelte`, `RompBediening.svelte` | het venster Opbouw: de rompen, en de eigenschappen van één romp |
 | `voorbeelden.ts` | de kaart Zwenkdoos en het kale voorbeeld |
 | `paneel.svelte` | de velden in Eigenschappen › Basisdoos |
 

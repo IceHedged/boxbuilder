@@ -100,6 +100,20 @@ export function rompNaamVan(o: Pick<Ontwerp, "modulair">, romp: string): RompNaa
 }
 
 /**
+ * OB7, HB9 (27.31: gelijke bakken zijn één onderdeel "Zwenkbak"): de naam van een soort met meer dan één romp, zonder
+ * haar kant: "Zwenkbak", "Zwenkbak, laag 2", "Losse bak". Een titel gaat voor.
+ */
+export function soortNaamVan(o: Pick<Ontwerp, "modulair">, romp: string): RompNaam {
+  const ob = opbouwVan(o);
+  const k = ob.knopen[romp];
+  if (k?.titel) return { sleutel: "box.romp.titel", nummer: k.titel };
+  if (k?.koppeling.soort === "los") return { sleutel: "box.romp.losseBak" };
+  if (k?.koppeling.soort === "vast") return { sleutel: "box.romp.vasteBak", nummer: lagenVan(ob, DOOS).get(romp) ?? 1 };
+  const diepte = zwenkDiepte(ob, romp);
+  return diepte > 1 ? { sleutel: "box.romp.zwenkLaag", nummer: diepte } : { sleutel: "box.romp.zwenkBak" };
+}
+
+/**
  * BO2, AK7 (27.31, armen en draaipunten: 3 lagen): de naam van de armplaat noemt het aantal lagen uit het ontwerp: bij boren 2, of
  * wat het armstel zegt. Drie lagen en de code ZA: de naam van altijd (`deel.ZA`), het resultaat verandert niet.
  */

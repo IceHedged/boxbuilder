@@ -11,6 +11,7 @@ import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
 import { maakHandleidingVan } from "../../../src/boxbuilder/pdf/handleiding";
 import { doos2, doos6, metMaten, uitneembaar } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
 import { proef } from "../../helpers/composities";
+import { maakBeeldmodel } from "../../helpers/eens";
 import { getBBoxLibron } from "../../helpers/dom";
 
 beforeAll(() => {
@@ -73,4 +74,20 @@ describe("doos 6: de hele handleiding", () => {
       for (const tekst of taal === "nl" ? ["Gaten boren", "Splitpen 3 mm, been 12 mm, 16 stuks", "Boor 3 mm", "Priem of schroefpons", "Middenbak op de rand lijmen", "8 splitpennen 3 mm, been 12 mm"] : ["Drill the holes", "Split pin 3 mm, leg 12 mm, 16 pieces", "Awl or screw punch", "Centre tray: glue onto the rim"]) expect(alles, `${taal}: ${tekst}`).toContain(`>${tekst}<`);
     }
   }, 240_000);
+});
+
+// (CW1: uit opbouw-handleiding.test.ts; het beeldmodel kost meer dan 1 s)
+describe("KL1, HB9: de beelden van doos 6", () => {
+  const o = doos6();
+  const r = berekenTemplate(o);
+  const { model, fouten } = maakBeeldmodel(o, r);
+  it("geen fout in de beelden, elke stap heeft een beeld", () => {
+    expect(fouten).toEqual([]);
+    for (const s of model.stappen) expect(s.beelden.length, s.id).toBeGreaterThan(0);
+  });
+  it("de middenbak: lijm op de rand van de lange wanden, plaatsen, aandrukken", () => {
+    const beelden = model.stappen.find((x) => x.id === "samen.vastOpRand.r1")!.beelden;
+    expect(beelden.map((b) => b.zin.sleutel)).toEqual(["beeld.lijmOp", "beeld.plaats", "beeld.aandrukken"]);
+    expect(beelden[0]!.lijm.map((l) => l.blok).sort()).toEqual(["B1", "B2"]);
+  });
 });
