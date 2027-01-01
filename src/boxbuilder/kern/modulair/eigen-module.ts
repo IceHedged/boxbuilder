@@ -5,7 +5,8 @@
 // module die niet te lezen is, wordt overgeslagen en blijft in het bestand), schrijven, export en import.
 // Zuivere functies: geen DOM, geen bestanden (lezen en schrijven: src/boxbuilder/ui/modulesopslag.ts).
 import { z } from "zod";
-import { celSchema, moduleRompSchema, onbekendeVelden, papiersoortSchema } from "../bestand";
+import { celSchema, onbekendeVelden, papiersoortSchema } from "../bestand";
+import { moduleRompSchema } from "../bestand";
 import type { Ontwerp, Papiersoort, Vakindeling } from "../ontwerp";
 import { bakGreep, bakIn, celOp, deurIn, inzetIn, ladeIn, plateauIn, STANDAARD_MODULAIR, type Dek, type Modulair, type Niveau, type Ruimte, type Zwenk } from "./boom";
 import { cellenVan } from "./cellen";
@@ -402,7 +403,7 @@ export function plaatsModule(o: Ontwerp, module: EigenModule, pad: string): Ontw
   if (!doel) return weiger("cel");
   if (!celLeeg(doel.cel.niveau)) return weiger("moduleCelVol");
   // 27.35, MO6: een romp komt op de rand van een andere romp, niet in een cel
-  if (module.romp) return weiger("moduleRompCel");
+  if (module.romp) return weiger("opbouwModuleCel");
   if (celLeeg(module.cel)) return weiger("moduleLeeg");
   const k = new Naspeler(metVouwkarton(o, module));
   opbouw(k, pad, module.cel);

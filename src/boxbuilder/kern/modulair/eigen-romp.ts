@@ -42,4 +42,4 @@ export function bewaarRompAlsModule(o: Ontwerp, romp: string, naam: string, best
 }
 
 /** MO6: waarom een module in dit ontwerp niet te plaatsen is: een romp hoort bij de opbouw van haar eigen vorm. Een cel: undefined. */
-export const rompModuleReden = (o: Pick<Ontwerp, "modulair">, m: Pick<EigenModule, "romp">): Weigering | undefined => (m.romp && m.romp.basis !== o.modulair?.basis ? weiger("moduleRompBasis") : undefined);
+export const rompModuleReden = (o: Pick<Ontwerp, "modulair">, m: Pick<EigenModule, "romp">): Weigering | undefined => (m.romp && m.romp.basis !== o.modulair?.basis ? weiger("opbouwModuleBasis") : undefined);

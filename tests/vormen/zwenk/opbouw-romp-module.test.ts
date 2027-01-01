@@ -90,9 +90,9 @@ describe("MO6, EG1: een romp bewaren", () => {
     const o = doos4();
     expect(code(bewaarReden(o, null, "bak"))).toBe("moduleKies");
     expect(code(bewaarReden(o, null, null))).toBe("moduleKies");
-    expect(code(bewaarReden(o, null, opbouwVan(o).onder!))).toBe("moduleRompOnder");
-    expect(code(bewaarRompAlsModule(o, opbouwVan(o).onder!, "x"))).toBe("moduleRompOnder");
-    expect(code(bewaarReden(doos1(), null, "r4"))).toBe("moduleRompKap");
+    expect(code(bewaarReden(o, null, opbouwVan(o).onder!))).toBe("opbouwModuleOnder");
+    expect(code(bewaarRompAlsModule(o, opbouwVan(o).onder!, "x"))).toBe("opbouwModuleOnder");
+    expect(code(bewaarReden(doos1(), null, "r4"))).toBe("opbouwModuleKap");
     expect(bewaarReden(doos1(), null, "r1")).toBeUndefined();
     expect(bewaarReden(o, null, ROMP_LINKS)).toBeUndefined();
     expect(code(bewaarReden(o, `${ROMP_LINKS}~0.0.0`, ROMP_LINKS))).toBe("moduleLeeg");
@@ -161,15 +161,15 @@ describe("MO6, EG2: een romp plaatsen", () => {
     // MA8: vijf vakken naast elkaar in een bak van doos 6: met vaste maten past het niet
     const vast = structuredClone(klep);
     vast.romp!.rompen!.r1!.ruimte = { vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1, vastMm: 90 }, { aandeel: 1, vastMm: 90 }, { aandeel: 1 }] }] }, inhoud: {} };
-    expect(code(plaats(zonder(doos6(), ROMP_LINKS), vast, "links"))).toBe("moduleRompPast");
+    expect(code(plaats(zonder(doos6(), ROMP_LINKS), vast, "links"))).toBe("opbouwModulePast");
     const ander = { ...klep, romp: { ...klep.romp!, basis: "toren" as const } };
-    expect(code(plaats(zonder(doos6(), ROMP_LINKS), ander, "links"))).toBe("moduleRompBasis");
+    expect(code(plaats(zonder(doos6(), ROMP_LINKS), ander, "links"))).toBe("opbouwModuleBasis");
   });
   it("elders: in een cel geweigerd, in een andere vorm grijs met reden; een module van een cel: geen reden", () => {
     const m = bewaar(doos2(), ROMP_LINKS);
-    expect(code(plaatsModule(doos6(), m, "0.0.0"))).toBe("moduleRompCel");
+    expect(code(plaatsModule(doos6(), m, "0.0.0"))).toBe("opbouwModuleCel");
     expect(rompModuleReden(doos6(), m)).toBeUndefined();
-    expect(code(rompModuleReden({ modulair: { ...doos6().modulair!, basis: "bak" } }, m))).toBe("moduleRompBasis");
+    expect(code(rompModuleReden({ modulair: { ...doos6().modulair!, basis: "bak" } }, m))).toBe("opbouwModuleBasis");
     expect(rompModuleReden({ modulair: { ...doos6().modulair!, basis: "bak" } }, {})).toBeUndefined();
   });
   it("BD1: de plaatsen: alleen vrije plaatsen die de koppeling aannemen; een plaats waar zij niet past, met de tekst", () => {
@@ -214,7 +214,7 @@ describe("MO6, EG3: het bestand modules.json", () => {
     }
   });
   it("AR10: elke weigering heeft een reden en een remedie in nl en en", () => {
-    for (const c of ["moduleRompCel", "moduleRompBasis", "moduleRompOnder", "moduleRompKap", "moduleRompPast"])
+    for (const c of ["opbouwModuleCel", "opbouwModuleBasis", "opbouwModuleOnder", "opbouwModuleKap", "opbouwModulePast"])
       for (const t of [nl, en] as Record<string, string>[]) for (const d of ["reden", "remedie"]) expect(t[`weiger.${c}.${d}`], `${c}.${d}`).toBeTruthy();
   });
 });

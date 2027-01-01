@@ -53,13 +53,13 @@ function hernoemd(k: Knoop, n: Namen): Knoop {
 
 /**
  * MO6, EG1: het deel van de module voor deze romp. AT1: een bakje van een trap neemt de hele trap mee. Geweigerd: de doos zelf
- * (`moduleKies`), de romp onder de doos (`moduleRompOnder`, OB8) en een kap (`moduleRompKap`, SA1). De maat is haar binnenmaat nu.
+ * (`moduleKies`), de romp onder de doos (`opbouwModuleOnder`, OB8) en een kap (`opbouwModuleKap`, SA1). De maat is haar binnenmaat nu.
  */
 export function bewaarRomp(o: Ontwerp, romp: string, weiger: Weiger): { maat: EigenModule["maat"]; romp: Omit<ModuleRomp, "basis"> } | Weigering {
   const ob = opbouwVan(o);
-  if (romp === ob.onder) return weiger("moduleRompOnder");
+  if (romp === ob.onder) return weiger("opbouwModuleOnder");
   if (romp === DOOS || !ob.knopen[romp]) return weiger("moduleKies");
-  if (ob.knopen[romp]!.soort === "schaal") return weiger("moduleRompKap");
+  if (ob.knopen[romp]!.soort === "schaal") return weiger("opbouwModuleKap");
   const maat = rompMaten(o).rompen.find((r) => r.naam === romp);
   if (!maat) return weiger("opbouwPlaats");
   const weg = new Set(trapLeden(ob, romp).flatMap((n) => takVan(ob, n, DOOS)));
@@ -108,13 +108,13 @@ const kaders = (o: Ontwerp): Set<string> => new Set(alleRompen(o).flatMap((r) =>
 
 /**
  * MO6, EG2: zet een romp uit de bibliotheek op een vrije plaats: één nieuw ontwerp, of een weigering (er verandert niets). Geweigerd:
- * een module van een andere vorm (`moduleRompBasis`), een bezette plaats (`opbouwZone`, ZO1) of een plaats die de koppeling niet
- * aanneemt (`opbouwPlaats`), te diep (`opbouwLaag`, OB3), een maat die niet past, en een kader dat breekt (`moduleRompPast`: de inhoud
+ * een module van een andere vorm (`opbouwModuleBasis`), een bezette plaats (`opbouwZone`, ZO1) of een plaats die de koppeling niet
+ * aanneemt (`opbouwPlaats`), te diep (`opbouwLaag`, OB3), een maat die niet past, en een kader dat breekt (`opbouwModulePast`: de inhoud
  * volgt de nieuwe maten). De regels tussen de rompen (armen, lengte) toetst het gereedschap daarna (`nieuweFout`).
  */
 export function plaatsRomp(o: Ontwerp, w: RompPlaatsing, weiger: Weiger): Ontwerp | Weigering {
   const m = w.module.romp;
-  if (!m || m.basis !== o.modulair?.basis) return weiger("moduleRompBasis");
+  if (!m || m.basis !== o.modulair?.basis) return weiger("opbouwModuleBasis");
   const ob = opbouwVan(o);
   const ouder = w.ouder ?? DOOS;
   const plek = ouder === DOOS || (ouder !== ob.onder && bakNamen(ob).includes(ouder)) ? zoneKeuzes(o, ouder).find((z) => z.zone === w.zone) : undefined;
@@ -125,7 +125,7 @@ export function plaatsRomp(o: Ontwerp, w: RompPlaatsing, weiger: Weiger): Ontwer
   if ("reden" in kaal) return kaal;
   const na = Object.entries(m.rompen ?? {}).reduce((x, [n, { ruimte }]) => (namen.has(n) ? metRompRuimte(x, namen.get(n)!, kopie(ruimte)) : x), metVouwkarton(kaal, w.module));
   const al = kaders(o);
-  return [...kaders(na)].some((s) => !al.has(s)) ? weiger("moduleRompPast") : na;
+  return [...kaders(na)].some((s) => !al.has(s)) ? weiger("opbouwModulePast") : na;
 }
 
 /** MO6: een plaats voor een romp uit de bibliotheek; `tekst`: waarom zij daar niet kan. */
