@@ -8,7 +8,7 @@ import type { Ontwerp } from "../../kern/ontwerp";
 import { zetEronder } from "./eronder";
 import { metOpbouw, ROMP_LINKS, ROMP_RECHTS, STANDAARD_OPBOUW, vrijeNaam, type Opbouw } from "./opbouw";
 
-/** FA10: een voorbeeld in de keuzelijst "Voorbeeld" van het venster Opbouw. */
+/** FA10, FA37: een voorbeeld met een eigen opbouw: voor de tests en de matrix, en (SJABLONEN_OPBOUW) als sjabloon in de app. */
 export interface VoorbeeldOpbouw {
   id: string;
   naam: Sleutel;
@@ -132,6 +132,9 @@ export const VOORBEELDEN_OPBOUW: VoorbeeldOpbouw[] = [
   { id: "proefstuk", naam: "opbouw.voorbeeld.proefstuk", ontwerp: proefstukTrap },
   { id: "doos1", naam: "opbouw.voorbeeld.doos1", ontwerp: doos1 },
 ];
+
+/** FA37: de zes sjablonen van het scherm Sjablonen, in volgorde: elk voorbeeld zonder het proefstuk van de trap (dat blijft voor de tests en de matrix). */
+export const SJABLONEN_OPBOUW: VoorbeeldOpbouw[] = VOORBEELDEN_OPBOUW.filter((v) => v.ontwerp !== proefstukTrap);
 
 /**
  * ZO6, ZO7: de opbouw met nog `extra` lagen zwenkbakken op elke zwenkbak van de doos, elk aan een eigen armstel ketting.

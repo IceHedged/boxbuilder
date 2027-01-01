@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { nieuwOntwerp, zorgVoorVenster } from "../../helpers/box";
-import { kiesUit } from "../../helpers/keuzelijst";
+import { kiesSjabloon, openProefstuk } from "../../helpers/sjabloon";
 
 const venster = (page: Page) => page.locator("[data-opbouw-venster]");
 const bediening = (page: Page) => venster(page).locator("[data-ob-bediening]");
@@ -36,7 +36,6 @@ test.beforeEach(async ({ page }) => {
 });
 test.afterEach(() => expect(fouten).toEqual([]));
 
-const voorbeeld = (page: Page, naam: RegExp) => kiesUit(bediening(page).getByTestId("ob-voorbeeld"), naam);
 
 async function bewaar(page: Page, romp: string, naam: string) {
   await rompVan(page, romp).locator("[data-ob-kies]").click();
@@ -54,7 +53,7 @@ async function haalWeg(page: Page, romp: string) {
 
 test("MO6: de zwenkbak met een klep van doos 2 op doos 6; Ongedaan maken; opslaan en weer openen", async ({ page }) => {
   test.setTimeout(180_000);
-  await voorbeeld(page, /doos 2/);
+  await kiesSjabloon(page, "doos2");
   // de doos zelf is geen module: grijs, zoals altijd zonder een gekozen cel
   await bediening(page).page().locator('[data-opbouw-venster] [data-opbouw="romp"]').first().click();
   await expect(bewaarKnop(page)).toHaveAttribute("data-tip", /^Er is geen cel gekozen\./);
@@ -64,7 +63,7 @@ test("MO6: de zwenkbak met een klep van doos 2 op doos 6; Ongedaan maken; opslaa
   await bewaar(page, "zwenkLinks", "Bak met klep");
   await expect(page.locator("[data-module-bericht]")).toContainText("Niet mee bewaard: het papier.");
 
-  await voorbeeld(page, /doos 6/);
+  await kiesSjabloon(page, "doos6");
   await haalWeg(page, "zwenkLinks");
   await page.locator("[data-modules-open]").click();
   await expect(rij(page, "Bak met klep").locator("[data-module-soort]")).toHaveText("Romp");
@@ -117,7 +116,7 @@ test("MO6: de zwenkbak met een klep van doos 2 op doos 6; Ongedaan maken; opslaa
 
 test("MO6, OB3: een romp met twee lagen; een plaats waar zij te diep wordt, is grijs met de reden; de bibliotheek blijft na opnieuw laden", async ({ page }) => {
   test.setTimeout(180_000);
-  await voorbeeld(page, /doos 4/);
+  await kiesSjabloon(page, "doos4");
   // de romp onder de doos: grijs met de reden
   await bediening(page).locator("[data-ob-in='0'] [data-ob-kies]").first().click();
   await expect(bewaarKnop(page)).toHaveAttribute("data-tip", /^De romp onder de doos is geen module/);
@@ -132,7 +131,7 @@ test("MO6, OB3: een romp met twee lagen; een plaats waar zij te diep wordt, is g
   await ongedaan(page).click();
   await expect(rijen(page)).toHaveCount(aantal);
   // doos 5: op laag 4 past niets meer: daar is geen plaats; een laag lager is zij te diep
-  await voorbeeld(page, /doos 5/);
+  await kiesSjabloon(page, "doos5");
   await haalWeg(page, "r4");
   await rij(page, "Twee lagen").locator("[data-module-kies]").click();
   await expect(plek(page, "r2", "heleRand")).toHaveAttribute("data-tip", "De opbouw is ten hoogste 4 lagen diep. Hang de romp aan een lagere romp.");
@@ -149,7 +148,7 @@ test("MO6, OB3: een romp met twee lagen; een plaats waar zij te diep wordt, is g
 
 test("MO6, AT1: een trap gaat als geheel", async ({ page }) => {
   test.setTimeout(120_000);
-  await voorbeeld(page, /proefstuk/);
+  await openProefstuk(page);
   await bewaar(page, "r2", "Mijn trap");
   await haalWeg(page, "r1");
   await expect(rijen(page)).toHaveCount(0);

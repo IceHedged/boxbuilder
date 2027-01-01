@@ -32,7 +32,7 @@ Hoofdstuk 27.31, regels ZN1 tot en met ZN4, met RP1, RP3, RP5 en RP6 voor dozen 
 | `modules.ts` | het handvatschot en de klep met klepstop in een romp van de opbouw |
 | `controles.ts` | pas, baan, volgorde, kantelen, de kaders van het armstel en het been |
 | `kantel-remedie.ts` | welke remedie het kantelen echt oplost: een langere doos of minder lagen (KA1) |
-| `voorbeeld-opbouw.ts` | de voorbeelden met een eigen opbouw (doos 6, doos 2, …) |
+| `voorbeeld-opbouw.ts` | de voorbeelden met een eigen opbouw (doos 6, doos 2, …); de zes sjablonen zijn die zonder het proefstuk (FA37) |
 | `splitpennen.ts` | de splitpennen en het gereedschap per armstel |
 | `stapnotities.ts` | "Let op" bij een stap: de code op elk deel, het paar gaten, de vulringen, de omslag, het kantelen |
 | `bouwhulp.ts` | na het bouwen: de knijpers in de stuklijst, de voetjes vóór de doos op haar onderstel |
@@ -60,6 +60,7 @@ Hoofdstuk 27.31, regels ZN1 tot en met ZN4, met RP1, RP3, RP5 en RP6 voor dozen 
 | `opbouw-kap.ts`, `KapBediening.svelte` | de bediening van de kap: erop en eraf, de hoogte, de hoek, de sluiting, het handvat |
 | `KantelBediening.svelte` | KA4: de marge, het gewicht van het karton en de lading van het kantelen, ingeklapt |
 | `OpbouwBediening.svelte`, `RompBediening.svelte` | het venster Opbouw: de rompen, en de eigenschappen van één romp |
+| `SjablonenScherm.svelte`, `sjabloonmodel.ts` | FA37: het scherm Sjablonen: zes beelden in 3D met de kaart van het hoofdmenu; hun modellen, één keer gerekend |
 | `romp-module.ts`, `RompModule.svelte` | MO6: een romp als eigen module bewaren en weer plaatsen; een plaats kiezen in het venster Opbouw |
 | `voorbeelden.ts` | de kaart Zwenkdoos en het kale voorbeeld |
 | `paneel.svelte` | de velden in Eigenschappen › Basisdoos |

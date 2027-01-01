@@ -1,11 +1,11 @@
 // H27, 27.35 BD1–BD6, OB6, MO3, FA9, FA10, BO4, BO5 (0.9.12, fase D): de bediening van de opbouw in het venster Opbouw:
-// een voorbeeld kiezen, een romp op de rand toevoegen (zone en koppeling) en weghalen, een titel geven, de werkwijze voor
+// een sjabloon kiezen, een romp op de rand toevoegen (zone en koppeling) en weghalen, een titel geven, de werkwijze voor
 // de gaten en het been van de splitpen; van de gekozen romp de koppeling, de plaats, de maten, het armstel en het handvat;
 // links en rechts gelijk; de snelle keuze Middenbak; slepen naar een andere zone. Met FOTO_MAP=<map> maakt de test een
 // schermbeeld van het venster met doos 6 (beeld-bediening-doos6.png) en met de gekozen middenbak (beeld-bediening-2.png).
 import { expect, test, type Page } from "@playwright/test";
 import { nieuwOntwerp, zorgVoorVenster } from "../../helpers/box";
-import { kiesUit } from "../../helpers/keuzelijst";
+import { kiesSjabloon } from "../../helpers/sjabloon";
 
 const werkbalk = (page: Page) => page.getByRole("toolbar", { name: "Werkbalk" });
 const ongedaan = (page: Page) => werkbalk(page).getByRole("button", { name: /^Ongedaan maken/ });
@@ -108,15 +108,15 @@ test("BO4, BO5: boren zet het been van de splitpen erbij (8 tot en met 25); prik
   await expect(page.locator("#zwenk-splitpen")).toHaveValue("4");
 });
 
-test("FA10: het voorbeeld doos 6 vervangt het ontwerp; Ongedaan maken gaat terug", async ({ page }) => {
+test("FA10: het sjabloon doos 6 vervangt het ontwerp; Ongedaan maken gaat terug", async ({ page }) => {
   test.setTimeout(120_000);
   await kiesBasis(page);
-  await kiesUit(bediening(page).getByTestId("ob-voorbeeld"), /doos 6/);
+  await kiesSjabloon(page, "doos6");
   await expect(rompen(page)).toHaveCount(3);
   await expect(rompen(page).nth(2)).toHaveAttribute("data-ob-zone", "midden");
   await expect(bediening(page).locator('[data-ob-gaten="boren"]')).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#Li")).toHaveValue("300");
-  // FA10: het ontwerp heet naar het voorbeeld
+  // FA10: het ontwerp heet naar het sjabloon
   await expect(page.locator("[data-titel]:visible")).toHaveText("Middenbak met handvat (doos 6) •");
   // OB6: bij een zwenkbak noemt de vraag ook het armstel
   await rompen(page).nth(0).locator("[data-ob-weg]").click();
@@ -197,7 +197,7 @@ test("BD6, BD4, MO3, FA9: de snelle keuze Middenbak; haar lengte vastzetten en w
   await expect(e.locator("[data-ob-handvat]")).not.toHaveAttribute("aria-disabled", "true");
   await expect(e.locator("[data-ob-handvat]")).toHaveAttribute("aria-checked", "false");
   // doos 6 heeft het handvatschot: de uitsteek 40; 60 kan; uit en weer aan
-  await kiesUit(bediening(page).getByTestId("ob-voorbeeld"), /doos 6/);
+  await kiesSjabloon(page, "doos6");
   await rompVan(page, "r1").locator("[data-ob-kies]").click();
   await expect(e.locator("[data-ob-handvat]")).toHaveAttribute("aria-checked", "true");
   const uitsteek = e.locator("#ob-uitsteek");
@@ -285,7 +285,7 @@ for (const [b, h] of [[1280, 720], [1920, 1080]] as const)
     test.setTimeout(120_000);
     await page.setViewportSize({ width: b, height: h });
     await kiesBasis(page);
-    await kiesUit(bediening(page).getByTestId("ob-voorbeeld"), /doos 6/);
+    await kiesSjabloon(page, "doos6");
     await rompVan(page, "r1").locator("[data-ob-kies]").click();
     await expect(eigenschappen(page)).toBeVisible();
     const dialoog = page.getByRole("dialog", { name: "Opbouw", exact: true });
@@ -322,11 +322,11 @@ for (const [b, h] of [[1280, 720], [1920, 1080]] as const)
     await binnen();
   });
 
-test("FA10: in de Engelse app heet een voorbeeld naar het voorbeeld in het Engels", async ({ page }) => {
+test("FA10: in de Engelse app heet een sjabloon naar zijn naam in het Engels", async ({ page }) => {
   await kiesBasis(page);
   await page.locator(".menubalk:visible .menus > .menu > button", { hasText: "Beeld" }).click();
   await page.getByRole("menuitem", { name: /Taal/ }).hover();
   await page.getByRole("menuitem", { name: "English" }).click();
-  await kiesUit(bediening(page).getByTestId("ob-voorbeeld"), /box 6/);
+  await kiesSjabloon(page, "doos6");
   await expect(page.locator("[data-titel]:visible")).toHaveText("Centre tray with handle (box 6) •");
 });

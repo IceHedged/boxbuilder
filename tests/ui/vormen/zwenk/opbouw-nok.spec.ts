@@ -3,7 +3,7 @@
 // FOTO_MAP=<map> maakt de test een schermbeeld van het kleine proefstuk zonder stopnok, open (beeld-nok-uit.png).
 import { expect, test, type Page } from "@playwright/test";
 import { nieuwOntwerp, openDicht, zorgVoorVenster } from "../../helpers/box";
-import { kiesUit } from "../../helpers/keuzelijst";
+import { openProefstuk } from "../../helpers/sjabloon";
 
 const bediening = (page: Page) => page.locator("[data-opbouw-venster] [data-ob-bediening]");
 const eigenschappen = (page: Page) => bediening(page).locator("[data-ob-eigenschappen]");
@@ -17,7 +17,7 @@ test.beforeEach(async ({ page }) => {
   await nieuwOntwerp(page, "modulair", "leeg");
   await page.locator('[data-basis="zwenk"]').click();
   await zorgVoorVenster(page, "Opbouw");
-  await kiesUit(bediening(page).getByTestId("ob-voorbeeld"), /proefstuk/i);
+  await openProefstuk(page);
   await bediening(page).locator('[data-ob-romp="r1"] [data-ob-kies]').click();
   await expect(eigenschappen(page)).toHaveAttribute("data-ob-eigenschappen", "r1");
 });

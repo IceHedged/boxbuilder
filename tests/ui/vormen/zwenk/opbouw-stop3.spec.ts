@@ -3,7 +3,7 @@
 // de punten van de nakijkronde. Met FOTO_MAP=<map>: de beelden beeld-stop3-doos1-dicht, -doos1-open en -doos6.
 import { expect, test, type Page } from "@playwright/test";
 import { nieuwOntwerp, openDicht, zorgVoorVenster } from "../../helpers/box";
-import { kiesUit } from "../../helpers/keuzelijst";
+import { kiesSjabloon, openProefstuk } from "../../helpers/sjabloon";
 
 const bediening = (page: Page) => page.locator("[data-opbouw-venster] [data-ob-bediening]");
 const snel = (page: Page, id: string) => bediening(page).locator(`[data-ob-snel="${id}"]`);
@@ -28,7 +28,6 @@ async function aantalVakken(page: Page, n: string) {
   await page.locator("#aantal-vakken").fill(n);
   await page.waitForTimeout(300);
 }
-const voorbeeld = (page: Page, naam: RegExp) => kiesUit(bediening(page).getByTestId("ob-voorbeeld"), naam);
 const foto = async (page: Page, naam: string) => {
   if (!process.env.FOTO_MAP) return;
   await page.mouse.move(700, 60);
@@ -50,7 +49,7 @@ for (const [breed, hoog] of [[1280, 720], [1920, 1080]] as const)
     test.setTimeout(180_000);
     await page.setViewportSize({ width: breed, height: hoog });
     // (a) doos 6 met een lege middenbak, 2 vakken: ook het schot over de lange zijde
-    await voorbeeld(page, /doos 6/);
+    await kiesSjabloon(page, "doos6");
     await expect(page.locator("[data-titel]:visible")).toHaveText(/^Middenbak met handvat \(doos 6\)/);
     // punt 51: de naam past in de titelbalk
     expect(await page.locator("[data-titel]:visible").evaluate((el) => { const r = document.createRange(); r.selectNodeContents(el); return el.parentElement!.getBoundingClientRect().left <= r.getBoundingClientRect().left + 0.5; })).toBe(true);
@@ -105,7 +104,7 @@ for (const [breed, hoog] of [[1280, 720], [1920, 1080]] as const)
     }
     await expect(bediening(page).locator("[data-ob-handvat]")).toHaveAttribute("aria-checked", "true");
     // (c) de stopnok uit
-    await voorbeeld(page, /proefstuk/);
+    await openProefstuk(page);
     await regel(page, "r1").click();
     const nok = bediening(page).locator("[data-ob-nok]");
     await expect(nok).toHaveAttribute("aria-checked", "true");
@@ -135,9 +134,9 @@ test("FA32, BD8: een bak onder een kap is grijs met haar reden, en de kap met ee
   };
   await typ(page, "Li", "200");
   await grijs("middenbak", /ten minste [\d,]+ mm lang/);
-  await voorbeeld(page, /doos 2/);
+  await kiesSjabloon(page, "doos2");
   await grijs("laagErbij", /zoals een klep\. Haal dat eerst weg/);
-  await voorbeeld(page, /doos 1 en 3/);
+  await kiesSjabloon(page, "doos1");
   await grijs("middenbak", /Zet de bak in de doos, kies een trap, of haal de kap weg/);
   await bediening(page).locator('[data-ob-romp="r1"] [data-ob-weg]').click();
   await bediening(page).locator("[data-ob-weg-ja]").click();
@@ -154,7 +153,7 @@ test("FA32, BD8: een bak onder een kap is grijs met haar reden, en de kap met ee
 
 test("punt 22, 23, 45, 46, 48: de kap: een klik in 3D kiest haar; zij is geen module; de reden als zij niet gebouwd wordt; een hoek buiten de grens", async ({ page }) => {
   test.setTimeout(150_000);
-  await voorbeeld(page, /doos 1 en 3/);
+  await kiesSjabloon(page, "doos1");
   const bewaar = page.locator("[data-module-bewaar]");
   await regel(page, "r2").click();
   await expect(bewaar).not.toHaveAttribute("aria-disabled", "true");
@@ -196,7 +195,7 @@ test("punt 22, 23, 45, 46, 48: de kap: een klik in 3D kiest haar; zij is geen mo
 test("KA4: de instellingen van het kantelen staan ingeklapt, en tellen mee", async ({ page }) => {
   test.setTimeout(90_000);
   await expect(bediening(page).locator("[data-ob-kantel]")).toHaveCount(0);
-  await voorbeeld(page, /doos 5/);
+  await kiesSjabloon(page, "doos5");
   const blok = bediening(page).locator("[data-ob-kantel]");
   await expect(page.locator("#ob-kantel-marge")).toBeHidden();
   await blok.locator("summary").click();
@@ -214,7 +213,7 @@ test("de beelden van doos 1 op 1920 × 1080", async ({ page }) => {
   test.setTimeout(120_000);
   test.skip(!process.env.FOTO_MAP, "alleen voor de beelden");
   await page.setViewportSize({ width: 1920, height: 1080 });
-  await voorbeeld(page, /doos 1 en 3/);
+  await kiesSjabloon(page, "doos1");
   await bediening(page).locator('[data-ob-romp="r4"] [data-ob-kies]').click();
   await foto(page, "beeld-stop3-doos1-dicht");
   await openDicht(page);
