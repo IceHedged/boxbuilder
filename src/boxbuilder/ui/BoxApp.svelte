@@ -8,6 +8,7 @@
   import { schrijfOntwerp } from "../kern/bestand";
   import type { Ontwerp } from "../kern/ontwerp";
   import { nieuwOntwerpVan } from "../kern/templates";
+  import { vormVanOntwerp } from "../kern/contract/vormen";
   import { zetOm } from "../kern/modulair/zet-om";
   import type { PapierRegel } from "../kern/papierbibliotheek";
   import Studio from "./studio/Studio.svelte";
@@ -50,7 +51,9 @@
     const k = kaartVan(sleutel);
     if (!k || !app) return;
     // OZ1, OZ2 (27.33): de Vakkenbak, Pennenbak, Scharnierdoos, Bakkentoren en D5 beginnen als modulaire doos
-    const o = zetOm(nieuwOntwerpVan(k.template, taal.huidig, k.preset, t(k.naam as never)));
+    const vanKaart = zetOm(nieuwOntwerpVan(k.template, taal.huidig, k.preset, t(k.naam as never)));
+    // H10, 27.35 BO3 (0.9.12): wat een vorm alleen aan een nieuw ontwerp geeft (niet aan de kaart of een bestand)
+    const o = vormVanOntwerp(vanKaart).nieuweKaart?.(vanKaart) ?? vanKaart;
     // V652 (H12.3 punt 1): het vooraf gekozen segment "bak" gaat mee voor O1 (de Vakkenbak en de Pennenbak)
     app.nieuw(o, k.template === "o1" ? "bak" : undefined);
     huidigId = onthoud($state.snapshot(staat.ontwerp) as Ontwerp);

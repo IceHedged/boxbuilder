@@ -128,6 +128,11 @@ export interface Vorm {
   gelijkeInhoud?(o: Pick<Ontwerp, "modulair">, romp: string): readonly string[];
   /** H1, SI3, 27.35 ET3: de wanden van een romp waar geen etiketvak kan (`romp` ontbreekt: de eerste romp; `o` mag het ontwerp vanuit de romp zijn); ontbreekt: de tabel BASIS. */
   etiketBedekt?(o: Pick<Ontwerp, "modulair">, romp: string | undefined): Kant[];
+  /**
+   * H10, 27.35 BO3, FA20 (0.9.12): een nieuw ontwerp dat de gebruiker vanaf een kaart opent: de velden die alleen een nieuw ontwerp
+   * krijgt; ontbreekt: het ontwerp van de kaart zelf. Niet voor de kaart, een bestand of een voorbeeld.
+   */
+  nieuweKaart?(o: Ontwerp): Ontwerp;
   /** H8: de open stand in "Klaar" en op het voorblad, uit de stand van altijd (`standBij(r, 1)`). */
   openStand?(r: Pick<TemplateResultaat, "lades">, stand: Stand): Stand;
 }
