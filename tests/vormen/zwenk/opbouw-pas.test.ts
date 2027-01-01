@@ -1,4 +1,4 @@
-// 27.35 OB5, PA1, ZO2, ZO5, ZO9, AK1, AK7, KL3, KL5 (0.9.12): wat de rekenkern van een vastgezette maat, een armstel en
+// 27.35 KL2, OB5, PA1, ZO2, ZO5, ZO9, AK1, AK7, KL3, KL5 (0.9.12): wat de rekenkern van een vastgezette maat, een armstel en
 // een plaats weigert (ET5), ook als het ontwerp uit een bestand komt: met de grens, en zonder een half gebouwde romp.
 import { describe, expect, it } from "vitest";
 import { leesOntwerp, schrijfOntwerp } from "../../../src/boxbuilder/kern/bestand";
@@ -10,7 +10,7 @@ import { zwenkMaten } from "../../../src/boxbuilder/vormen/zwenk/armstel";
 import { baan, pas } from "../../../src/boxbuilder/vormen/zwenk/controles";
 import { zwenkFouten } from "../../../src/boxbuilder/vormen/zwenk/fouten";
 import { BOREN, metOpbouw, opbouwVan, STANDAARD_OPBOUW, type Armstel, type Opbouw } from "../../../src/boxbuilder/vormen/zwenk/opbouw";
-import { doos6Kaal, metMaten } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
+import { doos6Kaal, metMaten, uitneembaar } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
 import { ARMSTEL, rompMaten } from "../../../src/boxbuilder/vormen/zwenk/zones";
 import en from "../../../src/i18n/en.json";
 import nl from "../../../src/i18n/nl.json";
@@ -61,6 +61,29 @@ describe("ZO9: links en rechts apart vastgezet", () => {
     // naast 100 is ten hoogste 194,5 over: 194,5 + 4,4 + 104,4 + 1 = 304,3
     expect(pas(lang(194.5, 100))).toEqual([]);
     expect(pas(lang(195, 100)).map((f) => f.waarden.max)).toEqual([194.5]);
+  });
+});
+
+describe("KL2, MS1: een losse romp op de rand krijgt de pasregel van de losse bak langs Li", () => {
+  const maat = (o: Ontwerp, naam: string) => rompMaten(o).rompen.find((x) => x.naam === naam)!;
+  const los = (speling?: number) =>
+    met((ob) => {
+      ob.knopen.r2 = { ...ob.knopen.r2!, koppeling: { soort: "los", ...(speling !== undefined ? { speling } : {}) } };
+    }, uitneembaar());
+  it("1,0 per zijde: 84,5 waar een zwenkbak 86,5 lang is; binnen de kopwand 1,0, naar de middenbak ten minste c + 1", () => {
+    const o = los();
+    expect([maat(o, "r2").Li, maat(o, "zwenkRechts").Li]).toEqual([84.5, 86.5]);
+    const r2 = maat(o, "r2");
+    expect(r2.x - r2.bak.bekleed.lengte / 2).toBeCloseTo(-122.2 + 1, 6);
+    const midden = maat(o, "r1");
+    expect(midden.x - midden.bak.bekleed.lengte / 2 - (r2.x + r2.bak.bekleed.lengte / 2)).toBeGreaterThanOrEqual(2);
+  });
+  it("een eigen speling en de pasregel van het materiaalprofiel tellen; een te lange losse romp is geweigerd", () => {
+    expect(maat(los(0), "r2").Li).toBe(86.5);
+    expect(maat(los(2), "r2").Li).toBe(82.5);
+    const o = los();
+    expect(maat({ ...o, instellingen: { ...o.instellingen, pas: { losseBak: 1.5 } } }, "r2").Li).toBe(83.5);
+    expect(pas(met((ob) => void (ob.knopen.r2!.maten = { Li: 86.5 }), o))).toEqual([{ code: "opbouwMaat", romp: "r2", waarden: { maat: "Li", waarde: 86.5, max: 84.5 } }]);
   });
 });
 

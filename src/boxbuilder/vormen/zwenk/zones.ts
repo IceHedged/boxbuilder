@@ -8,6 +8,7 @@ import { rondKarton } from "../../kern/afronden";
 import { bouwBak, type Bak } from "../../kern/bouwstenen/bak";
 import { BASIS } from "../../kern/modulair/basis";
 import { ZWENK } from "../../kern/modulair/boom";
+import { pasregels } from "../../kern/modulair/pasregels";
 import { P, standaardInstellingen, waarde, type Ontwerp } from "../../kern/ontwerp";
 import { kinderenVan, lagenVan, opbouwVan, rompVolgorde, werkwijze, type Armstel, type Knoop, type Opbouw, type Werkwijze, type Zone } from "./opbouw";
 
@@ -203,18 +204,22 @@ function leidAf(o: Ontwerp): { rompen: RompMaat[]; fouten: Zonefout[] } {
       const s = zone === "links" ? -1 : 1;
       // ZO2 (zonder midden, ZN1): (Lb − c) ÷ 2 − 2p − 2t; ZO3 (met midden): (Lb − m − 2c) ÷ 2 − 2p − 2t; naar beneden op 0,5
       const ruimte = midden !== undefined ? (vrij - m - 2 * ZWENK.c) / 2 : (vrij - ZWENK.c) / 2;
-      const helft = rondKarton(ruimte - 2 * p - 2 * t, "in");
+      // KL2: voor een losse romp geldt langs Li de pasregel van de losse bak (27.6, MS1: 1,0 per zijde, of haar eigen speling)
+      const speling = k.koppeling.soort === "los" ? (k.koppeling.speling ?? pasregels(o).losseBak) : 0;
+      const wand = 2 * p + 2 * t + 2 * speling;
+      const helft = rondKarton(ruimte - wand, "in");
       const Li = k.maten?.Li ?? helft;
       // ZO9: links en rechts zijn apart vast te zetten: de som met het midden en de naden is niet groter dan de rand. Met
       // een middenbak (in het midden, ZO4) is dat een grens per kant. Zonder: is de andere kant ook vastgezet en korter
       // dan de helft, dan mag deze kant zoveel langer zijn
       const ander = perZone.get(zone === "links" ? "rechts" : "links")?.[0];
       const anderLi = ander !== undefined ? ob.knopen[ander]!.maten?.Li : undefined;
-      const over = midden === undefined && anderLi !== undefined ? rondKarton(vrij - ZWENK.c - (anderLi + 2 * t + 2 * p) - 2 * p - 2 * t, "in") : helft;
+      const over = midden === undefined && anderLi !== undefined ? rondKarton(vrij - ZWENK.c - (anderLi + 2 * t + 2 * p) - wand, "in") : helft;
       const max = Math.max(helft, over);
       if (Li > max + 1e-9) fouten.push({ code: "opbouwMaat", romp: n, waarden: { maat: "Li", waarde: Li, max } });
       // ZN1: het buiteneind van de beklede bak gelijk met de beklede kopwand van de ouder (onder een kap: de inspringing)
-      zet(n, zone, Li, (lengte) => ouder.x + s * (vrij / 2 - lengte / 2), s, () => ouder.x + s * (vrij / 2));
+      // (een losse romp: haar speling daarbinnen)
+      zet(n, zone, Li, (lengte) => ouder.x + s * (vrij / 2 - speling - lengte / 2), s, () => ouder.x + s * (vrij / 2 - speling));
     }
     const heel = perZone.get("heleRand") ?? [];
     heel.forEach((n, i) => {

@@ -50,7 +50,7 @@ describe("hoofdstuk 8, BO3: de voorbeelden van de opbouw", () => {
     const o = uitneembaar();
     const m = rompMaten(o);
     expect(m.fouten).toEqual([]);
-    expect(m.rompen.map((x) => [x.naam, x.koppeling, x.zone, x.Li])).toEqual([["bak", undefined, undefined, 240], ["r1", "vast", "midden", 56], ["r2", "los", "links", 86.5], ["zwenkRechts", "zwenk", "rechts", 86.5]]);
+    expect(m.rompen.map((x) => [x.naam, x.koppeling, x.zone, x.Li])).toEqual([["bak", undefined, undefined, 240], ["r1", "vast", "midden", 56], ["r2", "los", "links", 84.5], ["zwenkRechts", "zwenk", "rechts", 86.5]]);
     const r = berekenTemplate(o);
     expect(r.meldingen).toEqual([]);
     // KL2: de losse romp heeft geen armen en geen scharnier; KL3: de zwenkbak 4 armen
@@ -160,7 +160,7 @@ describe("KL2, MU9: een losse romp komt onder Uit elkaar omhoog", () => {
   const plan = r.modulair!.zwenk!;
   it("één extra bak voor Uit elkaar: de omhulling van de losse romp, tot boven de hoogste romp op de rand", () => {
     const top = Math.max(...r.blokken.filter((b) => b.id.includes("~") && b.groep === "bak").map((b) => b.max[1]));
-    expect(r.modulair!.rompBakken).toEqual([{ pad: "r2", min: [-122, 62.2, -77], max: [-31.5, 102.2, 77], voor: "r2~", rand: top, beweging: `${ROMP_BEWEGING}r2` }]);
+    expect(r.modulair!.rompBakken).toEqual([{ pad: "r2", min: [-121, 62.2, -77], max: [-32.5, 102.2, 77], voor: "r2~", rand: top, beweging: `${ROMP_BEWEGING}r2` }]);
     expect(losseRompBakken(plan, r.blokken)).toEqual(r.modulair!.rompBakken);
     // geen lade en geen scharnier heeft de id van deze beweging
     expect([...(r.lades ?? []), ...(r.scharnieren ?? [])].some((x) => x.id.startsWith(ROMP_BEWEGING))).toBe(false);

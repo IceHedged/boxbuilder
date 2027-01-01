@@ -9,7 +9,7 @@ import type { Ontwerp } from "../../kern/ontwerp";
 export type Zone = "links" | "midden" | "rechts" | "heleRand";
 /** 27.35: waar een romp op haar ouder zit: een zone op de rand, een lange rand (alleen een schaal) of een cel. */
 export type Plaats = { op: Zone } | { rand: "voor" | "achter" } | { cel: string };
-/** KL1–KL4: de koppeling van een romp met haar ouder. */
+/** KL1–KL4: de koppeling van een romp met haar ouder. `speling` (KL2): per zijde langs Li; ontbreekt: de pasregel van de losse bak (MS1). */
 export type Koppeling = { soort: "vast" } | { soort: "los"; speling?: number } | { soort: "zwenk"; armstel: string } | { soort: "scharnier"; hoek?: number };
 
 /** OB2: de gegevens van één romp in de boom. */
