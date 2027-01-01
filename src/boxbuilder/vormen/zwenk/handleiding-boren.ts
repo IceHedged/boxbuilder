@@ -75,24 +75,23 @@ export function boorBeelden(c: ReceptContext): Beeld[] {
  * BO17, BO18: het prikken bij het bevestigen. Eerst de gaten van de wand, van binnen naar buiten door het buitenpapier:
  * de lezer kijkt over de voorste wand op de binnenkant van de wand erachter (`wand`, `punten`: de draaipunten in die
  * wand). Dan, als de armen in deze stap komen, de twee gaten van elke arm: de armen liggen plat (`armen`: per arm haar
- * lagen), de priem boven de eerste.
+ * lagen), de priem boven de eerste. `buiten` (FA25): de wand is binnen al bekleed: prikken van buiten naar binnen, door het binnenpapier.
  */
-export function prikBeelden(c: ReceptContext, uit: Beelden, toneel: Blok3D[], wand: Blok3D[], punten: Vec3[], namen: string, armen?: { plat: Blok3D[]; code: string; codes: string[]; aantal: number; /** AT6: een strip van een trap: de plaats van elk gat vanaf haar eind (ontbreekt: een halve breedte van elk eind). */ langs?: number[] }): void {
+export function prikBeelden(c: ReceptContext, uit: Beelden, toneel: Blok3D[], wand: Blok3D[], punten: Vec3[], namen: string, armen?: { plat: Blok3D[]; code: string; codes: string[]; aantal: number; /** AT6: een strip van een trap: de plaats van elk gat vanaf haar eind (ontbreekt: een halve breedte van elk eind). */ langs?: number[] }, buiten = false): void {
   const d = c.r.modulair!.zwenk!.splitpen.gat;
   if (wand.length && punten.length) {
-    // (de binnenkant van de achterste wand: haar vlak naar +z)
+    // (de binnenkant van de achterste wand: haar vlak naar +z; `buiten`: de buitenkant van de voorste wand, ook naar +z)
     const z = Math.max(...wand.map((w) => w.max[2]));
     const op = punten.map((q) => met(q, 2, z));
     const b = uit.voeg({
       soort: "plaatsen",
-      zin: zin("beeld.prikWand", { wand: namen }),
+      zin: zin(buiten ? "beeld.prikWandBuiten" : "beeld.prikWand", { wand: namen }),
       noemt: [],
       // (BC10: de armen die nog komen, liggen plat naast de doos)
       delen: [...delenVan(toneel, (x) => (wand.includes(x) ? "actie" : "rest")), ...delenVan(armen?.plat ?? [], () => "rest"), ...delenVan(op.map((q, i) => schijf(`gat.${i}`, q, 2, 1, d)), () => "rest")],
       symbolen: [{ soort: "herhaal", tekst: "× 2" }],
     });
-    b.vanBinnen = true;
-    b.inBak = true;
+    if (!buiten) Object.assign(b, { vanBinnen: true, inBak: true });
     b.kijkOp = [0, 0, 1];
     b.doel = wand.flatMap((w) => { const index = zijvlakMet(w, [0, 0, 1]); return index === undefined ? [] : [{ blok: w.id, index }]; });
     for (const q of op) b.pijlen.push({ soort: "recht", van: [q[0], q[1], q[2] + VOOR], naar: q, vast: "eind" });

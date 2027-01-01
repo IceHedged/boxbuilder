@@ -94,6 +94,8 @@ export interface Vorm {
   lusBand?: true;
   /** H5, LO1 (V597): de delen worden stuk voor stuk bekleed: het papier gaat mee rechtop en het linnen ligt eronder. */
   stukVoorStuk?: true;
+  /** H5, 27.35 HB6 (0.9.12): ligt dit onderdeel bij het binnen bekleden los op zijn dak, de binnenkant boven (een schaal die nog niet aan de doos zit)? Ontbreekt: nee. */
+  opKop?(r: MetPlan, onderdeel: string): boolean;
   /** H6, LO1: de strook linnen van een scharnier is kort: hij ligt ook over de speling, en elk beeld kiest zijn camera. */
   korteStrook?: true;
   /** H6, LO1 (V623): zo ver ligt het front van de lade buiten de rompen terug. */

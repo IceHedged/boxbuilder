@@ -20,7 +20,7 @@ export const NOK_OP_WAND = "nokOpWand";
 export const STRIPS_OP_ROMP = "stripsOpRomp";
 export const BAKJES_OP_STRIPS = "bakjesOpStrips";
 
-/** HB3, HB6, SA3: de kap als laatste op de doos: het linnen vóór de buitenbekleding van de schalen; SA5, FA26: dan het handvat met twee stroken linnen op het beklede dak achter. */
+/** HB3, HB6, SA3: de kap als laatste op de doos: met het linnen van haar scharnieren; SA5, FA26: dan het handvat met twee stroken linnen op het beklede dak achter. */
 export const KAP_SCHARNIEREN = "kapScharnier";
 export const HANDVAT_OP_KAP = "handvatOpKap";
 
@@ -85,10 +85,13 @@ export function montages(plan: Pick<ZwenkPlan, "bakken" | "anderen" | "soorten" 
     const trap = (plan.trappen ?? []).find((x) => deel(x.ouder) === ouder);
     if (trapIds.length && trap) {
       const [nok, strip] = [armDeelVan(trap.nokCode), armDeelVan(trap.stripCode)];
+      // ZO8, FA25 (fase F): onder een kap zitten de nokken en de strips BINNEN in de ouder: zij is dan eerst helemaal af, ook binnen
+      const binnen = trap.spleet !== undefined;
+      const klaarOuder = { fase: { [ouder]: binnen ? 7 : 3 }, ...(binnen ? {} : { voor: { [ouder]: 4 } }) };
       const [opWand, opRomp] = [NOK_OP_WAND, STRIPS_OP_ROMP].map((x) => bij(x, ouder)) as [string, string];
       // (FA24: zonder stopnok meteen de strips)
-      if (trap.nokken.length) samen.push({ id: opWand, delen: [ouder, nok], verbinding: "lijm" as const, ...na, fase: { [ouder]: 3 }, voor: { [ouder]: 4 } });
-      samen.push({ id: opRomp, delen: [ouder, strip], verbinding: "splitpen" as const, ...(trap.nokken.length ? { na: [opWand] } : na), fase: { [ouder]: 3, [strip]: 7 }, voor: { [ouder]: 4 } });
+      if (trap.nokken.length) samen.push({ id: opWand, delen: [ouder, nok], verbinding: "lijm" as const, ...na, ...klaarOuder });
+      samen.push({ id: opRomp, delen: [ouder, strip], verbinding: "splitpen" as const, ...(trap.nokken.length ? { na: [opWand] } : na), ...klaarOuder, fase: { ...klaarOuder.fase, [strip]: 7 } });
       // HB7: de bakjes één voor één, van onder naar boven. Het bakje eronder is dan al helemaal af (buiten, splitpennen, binnen en haar
       // inhoud): met het volgende bakje erboven is er geen plaats meer om haar binnen te bekleden
       trapIds.forEach((id, i) => {
@@ -115,7 +118,8 @@ export function montages(plan: Pick<ZwenkPlan, "bakken" | "anderen" | "soorten" 
       gehangen.set(v, id);
     }
     // HB3: de splitpennen door de wand van de ouder komen tussen haar buitenkant en haar binnenkant
-    if (laatste !== undefined) for (const l of [{ romp: ouder === DOOS ? DOOS : undefined }, ...leden.map((x) => ({ romp: deel(x.romp) === ouder ? x.romp : undefined }))]) if (l.romp !== undefined) montage.set(l.romp, laatste);
+    // (FA25: een ouder met alleen een trap binnen in haar was al helemaal af)
+    if (laatste !== undefined && !(trap?.spleet !== undefined && !bakIds.length)) for (const l of [{ romp: ouder === DOOS ? DOOS : undefined }, ...leden.map((x) => ({ romp: deel(x.romp) === ouder ? x.romp : undefined }))]) if (l.romp !== undefined) montage.set(l.romp, laatste);
   }
   // een zwenkbak die niets draagt: de samenvoeging waarmee zij zelf aan de armen kwam (ook daar steken benen door de wand).
   // HB2: een vaste of losse romp zonder armen wacht nergens op
@@ -180,10 +184,14 @@ export function zwenkBouwplan(r: TemplateResultaat): Bouwplan {
   const deel = (id: string) => delen.find((d) => d.id === id)!;
   const aanwezig = new Set(delen.filter(heeft).map((d) => d.id));
   const samen = plan ? montages(plan, (romp) => armDeelVan(codeVan.get(plan.bakken.find((b) => b.romp === romp)?.armen[0]?.blokken[0] ?? "") ?? "")).samen.filter((s) => s.delen.every((id) => aanwezig.has(id))) : [];
-  // HB3: de kap na alle rompen op de doos; HB6: eerst het linnen op het kale karton van de schalen, daarna hun buitenkant
+  // HB3: de kap na alle rompen op de doos. HB6 (voorlopig): de twee helften zijn dan al af: het linnen zit op hun kale karton, onder hun papier
+  // (een eigen stap, kapstappen.ts). Hier komt alleen de vrije helft van het linnen op de wand van de doos. SA4: de sluiting zit er dan al op
+  // FA26, SA5: het handvat als laatste, met linnen op het dak (heeft de kern er linnen scharnieren voor, dan de gedeelde beelden)
+  const beugel = new Set(r.blokken.filter((b) => b.groep === "beugel").map((b) => b.id));
+  const linnen = (r.linnenScharnieren ?? []).some((x) => x.platen.some((id) => beugel.has(id)));
   const kap: SamenDef[] = !schalen.length ? [] : [
-    { id: KAP_SCHARNIEREN, delen: ["bak", ...schalen.map((s) => s.romp)], verbinding: "linnen", vlak: "scharnier", ...(samen.length ? { na: [samen.at(-1)!.id] } : {}), fase: { bak: 7, ...Object.fromEntries(schalen.map((s) => [s.romp, 1])) }, voor: Object.fromEntries(schalen.map((s) => [s.romp, 3])) },
-    ...(plan?.kap?.handvat ? [{ id: HANDVAT_OP_KAP, delen: [schalen[1]!.romp, "beugel"], verbinding: "linnen" as const, vlak: HANDVAT_LINNEN, na: [KAP_SCHARNIEREN] }] : []),
+    { id: KAP_SCHARNIEREN, delen: ["bak", ...schalen.map((s) => s.romp)], verbinding: "lijm", vlak: "scharnier", ...(samen.length ? { na: [samen.at(-1)!.id] } : {}), fase: { bak: 7, ...Object.fromEntries(schalen.map((s) => [s.romp, 7])) } },
+    ...(plan?.kap?.handvat ? [{ id: HANDVAT_OP_KAP, delen: [schalen[1]!.romp, "beugel"], verbinding: linnen ? ("linnen" as const) : ("lijm" as const), na: [KAP_SCHARNIEREN], fase: { [schalen[1]!.romp]: 7, beugel: 7 } }] : []),
   ];
   return {
     delen: delen.filter(heeft),

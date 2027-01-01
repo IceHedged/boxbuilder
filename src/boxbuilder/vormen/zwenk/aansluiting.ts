@@ -7,7 +7,7 @@ import { metHandvatNaam } from "../../kern/modulair/module/handvat";
 import type { BasisMaat } from "../../kern/modulair/romp-bediening";
 import { ZWENK, ZWENK_SPLITPEN } from "../../kern/modulair/boom";
 import { metArmNamen, metArmSoorten } from "./namen";
-import { metKnijpers, metVoetjesMontage } from "./bouwhulp";
+import { metKapDelen, metKnijpers, metVoetjesMontage } from "./bouwhulp";
 import { metKlepstop, metRompModules } from "./modules";
 import { heeftOpbouw, opbouwVan } from "./opbouw";
 import { isOpbouwWijziging, pasOpbouw, type OpbouwWijziging } from "./opbouw-bediening";
@@ -58,7 +58,7 @@ export const ZWENK_REGELS: VormRegels = {
   // 27.31, ZN1–ZN4 (0.9.6): de zwenkniveaus: de doos en elke bak door dezelfde motor, daarna de bakken op de rand en de armen
   // 27.35, BO2, AK7 (0.9.12): de naam van de armplaat noemt haar aantal lagen
   // AT4, HB5: de knijpers voor de stopnokken in de stuklijst; OB8, SI2: de voetjes tussen de buitenkant en de binnenkant van de romp eronder
-  bouw: (o, h) => metVoetjesMontage(o, metKnijpers(metArmNamen(bouwZwenk(o, h.berekenRomp, h.voegHulpmiddel)))),
+  bouw: (o, h) => metVoetjesMontage(o, metKapDelen(metKnijpers(metArmNamen(bouwZwenk(o, h.berekenRomp, h.voegHulpmiddel))))),
   // ZN1 (0.9.6): als de bakken gebouwd zijn (anders staat er een gewone doos); 27.35, KL1, KL2: ook met alleen vaste of losse rompen
   bouwplan: (r) => (r.modulair?.zwenk?.bakken.length || r.modulair?.zwenk?.anderen?.length || r.modulair?.zwenk?.onder || r.modulair?.zwenk?.kap ? metArmSoorten(zwenkBouwplan(r)) : undefined),
   // 27.35, MO2, MO3, HB2 (0.9.12): de losse doos van een romp heeft haar klepstop en haar handvatschot, zoals in het geheel

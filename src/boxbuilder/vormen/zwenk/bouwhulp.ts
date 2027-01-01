@@ -24,3 +24,20 @@ export function metVoetjesMontage(o: Ontwerp, r: TemplateResultaat): TemplateRes
   if (!onder || !o.modulair?.voetjes || !r.modulair?.rompDelen) return r;
   return { ...r, modulair: { ...r.modulair, rompDelen: r.modulair.rompDelen.map((d) => (d.romp === onder ? { ...d, montage: VOETJES_SAMEN } : d)) } };
 }
+
+/**
+ * SA1, SA5, HB9 (fase F): de namen van de platen van de kap in de stuklijst en de handleiding (hun code draagt de letter van de kap), en het
+ * vel van het handvat om al zijn lagen heen: zo dik is het handvat als het bekleed wordt. Geen kap: hetzelfde object.
+ */
+export function metKapDelen(r: TemplateResultaat): TemplateResultaat {
+  const kap = r.modulair?.zwenk?.kap;
+  if (!kap) return r;
+  const codes = new Set(kap.schalen.flatMap((s) => [s.blokken.wand, s.blokken.dak, ...s.blokken.kop]).map((id) => r.blokken.find((b) => b.id === id)?.code));
+  const beugel = r.blokken.filter((b) => kap.handvat?.blokken.includes(b.id));
+  const dik = beugel.length ? Math.max(...beugel.map((b) => b.max[1])) - Math.min(...beugel.map((b) => b.min[1])) : 0;
+  return {
+    ...r,
+    karton: r.karton.map((k) => (codes.has(k.code) && !k.naam ? { ...k, naam: `deel.${k.code.slice(0, 2)}` } : k)),
+    bekleding: r.bekleding.map((v) => (beugel.length && v.blokken.length > 0 && v.blokken.every((z) => beugel.some((b) => b.id === z.id)) ? { ...v, extra: { ...v.extra, t: v.extra?.t ?? dik } } : v)),
+  };
+}

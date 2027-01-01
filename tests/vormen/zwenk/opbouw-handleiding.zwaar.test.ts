@@ -9,7 +9,7 @@ import { BEELDPROEF, splitsBekend } from "../../../src/boxbuilder/kern/instructi
 import type { Ontwerp } from "../../../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
 import { maakHandleidingVan } from "../../../src/boxbuilder/pdf/handleiding";
-import { doos2, doos4, doos5, doos6, metMaten, proefstukTrap, uitneembaar } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
+import { doos1, doos2, doos4, doos5, doos6, metMaten, proefstukTrap, uitneembaar } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
 import { proef } from "../../helpers/composities";
 import { maakBeeldmodel } from "../../helpers/eens";
 import { getBBoxLibron } from "../../helpers/dom";
@@ -47,6 +47,7 @@ const trapOpMiddenbak = (): Ontwerp =>
   });
 const prikken = (maak: () => Ontwerp) => (): Ontwerp => { const o = structuredClone(maak()); delete o.modulair!.zwenk!.gaten; return o; };
 const anders = (maak: () => Ontwerp, doe: (k: NonNullable<NonNullable<NonNullable<Ontwerp["modulair"]>["zwenk"]>["opbouw"]>["knopen"]) => void): Ontwerp => { const o = structuredClone(maak()); doe(o.modulair!.zwenk!.opbouw!.knopen); return o; };
+const kap = (doe: (ob: NonNullable<NonNullable<NonNullable<Ontwerp["modulair"]>["zwenk"]>["opbouw"]>) => void): Ontwerp => { const o = structuredClone(doos1()); doe(o.modulair!.zwenk!.opbouw!); return o; };
 const ONTWERPEN: Record<string, () => Ontwerp> = {
   doos6,
   doos2,
@@ -61,6 +62,13 @@ const ONTWERPEN: Record<string, () => Ontwerp> = {
   "proefstuk, prikken": prikken(proefstukTrap),
   "doos 4, prikken": prikken(doos4),
   "trap op de middenbak": trapOpMiddenbak,
+  // fase F: de kap (HB6, SA4, SA5) met de trap binnen in de doos (FA25); één sluiting, een lint, geen stopnok, een lege doos, prikken
+  doos1,
+  "doos 1, prikken": prikken(doos1),
+  "doos 1, één sluiting, geen handvat": () => kap((ob) => { ob.kap = { aantal: 1 }; }),
+  "doos 1, lint, geen stopnok": () => kap((ob) => { ob.kap = { sluiting: "lint" }; (ob.armstellen!.a1 as { nok?: boolean }).nok = false; }),
+  "een kap zonder trap": () => kap((ob) => { for (const n of ["r1", "r2", "r3"]) delete ob.knopen[n]; }),
+  "doos 1 op een romp eronder": () => kap((ob) => { ob.onder = "r6"; ob.knopen.r6 = { plaats: { op: "heleRand" }, koppeling: { soort: "vast" }, maten: { Hi: 40 } }; }),
   "alleen vast, midden": () => metMaten(K, { knopen: { r1: { plaats: { op: "midden" }, koppeling: { soort: "vast" } } } }),
   "alleen vast, links": () => metMaten(K, { knopen: { r1: { plaats: { op: "links" }, koppeling: { soort: "vast" } } } }),
   "alleen vast, hele rand": () => metMaten(K, { knopen: { r1: { plaats: { op: "heleRand" }, koppeling: { soort: "vast" } } } }),
@@ -100,9 +108,9 @@ describe("doos 6: de hele handleiding", () => {
   }, 240_000);
 });
 
-describe("HB7, AT8: de PDF van het proefstuk en van doos 4 en doos 5", () => {
+describe("HB7, AT8, SA1: de PDF van het proefstuk, doos 1, doos 4 en doos 5", () => {
   const ZINNEN = { nl: ["De stopnokken lijmen", "Bakje 3 op de strips", "Splitpen 3 mm, been 12 mm, 16 stuks"], en: ["Gluing the stop blocks", "Small tray 3: onto the strips", "Split pin 3 mm, leg 12 mm, 16 pieces"] };
-  for (const [naam, maak] of Object.entries({ proefstuk: proefstukTrap, doos4, doos5 })) for (const taal of ["nl", "en"] as const) it(`${naam}, ${taal}: geen id, sleutel, tilde of open plaats; ook de aftekentekening en de print 1:1`, () => {
+  for (const [naam, maak] of Object.entries({ proefstuk: proefstukTrap, doos1, doos4, doos5 })) for (const taal of ["nl", "en"] as const) it(`${naam}, ${taal}: geen id, sleutel, tilde of open plaats; ook de aftekentekening en de print 1:1`, () => {
     const o = vulBekleding(maak());
     const alles = maakHandleidingVan(o, berekenTemplate(o), taal, { aftekening: true, print: true }).paginas.map((p) => `${p.titel.replace(/[<>]/g, "")}\n${p.svg}`).join("\n");
     expect(alles.match(/>[^<]*~[^<]*</g) ?? []).toEqual([]);

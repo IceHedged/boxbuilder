@@ -11,6 +11,7 @@ import type { TemplateResultaat } from "../../kern/templates/type";
 import { boorgatenInBlokken } from "./boorgaten";
 import { trapStapVan } from "./boorstap";
 import { KNIJPERS } from "./bouwhulp";
+import { SAMEN_KAP } from "./kapstappen";
 import { schijf } from "./handleiding-gereedschap";
 import { isOpbouwPlan } from "./splitpennen";
 
@@ -67,6 +68,14 @@ function metKnijper(s: StapBeelden): void {
   for (const b of s.beelden) b.symbolen = b.symbolen.filter((x) => x.soort !== "drogen");
 }
 
+/** HB6, FA26: linnen op een staande wand of onder het handvat droogt zonder gewicht; het teken van drogen (een gewicht) ook niet. */
+function zonderGewicht(s: StapBeelden): void {
+  const droog = s.nodig.drogen;
+  const verder = droog?.sleutels?.onderdeel !== undefined;
+  s.nodig = { ...s.nodig, hulp: s.nodig.hulp.filter((h) => h.sleutel !== "hulp.gewicht"), ...(droog ? { drogen: { ...droog, sleutel: `drogen.kapLinnen${verder ? "Verder" : ""}` } } : {}) };
+  for (const b of s.beelden) b.symbolen = b.symbolen.filter((x) => x.soort !== "drogen");
+}
+
 /** De aansluiting `werkBij`; een zwenkdoos zonder opbouw en zonder boren: niets verandert. */
 export const werkBij: NonNullable<VormHandleiding["werkBij"]> = (_o, r: TemplateResultaat, model: Beeldmodel, stappen: HStap[]) => {
   const gaten = gatenInWanden(r);
@@ -77,6 +86,7 @@ export const werkBij: NonNullable<VormHandleiding["werkBij"]> = (_o, r: Template
     if (!h) return;
     if (s.romp && h.soort === "bouw" && h.onderdeel === "bak") for (const b of s.beelden) metGaten(b, s.romp.voor, gaten);
     if (trapStapVan(r, h.samenvoeging)?.soort === "nok") metKnijper(s);
+    if (h.samenvoeging === SAMEN_KAP.scharnier || h.samenvoeging === SAMEN_KAP.handvat) zonderGewicht(s);
     if (!opbouw || !s.romp) return;
     if (h.samenvoeging?.startsWith("klepPlaatsen")) {
       const wand = spiegelWand(r, s.romp.id);
