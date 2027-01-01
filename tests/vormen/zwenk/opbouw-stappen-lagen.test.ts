@@ -31,7 +31,7 @@ describe("OB8, HB1: de doos op haar onderstel", () => {
   it("een eigen kop en uitleg met de naam van het onderstel; geen maat tot de kopwand", () => {
     expect([kop(D4, "samen.vastOpRand.bak"), kop(D5, "samen.vastOpRand.bak")]).toEqual(["Ladevak: de doos erop lijmen", "Ladekast: de doos erop lijmen"]);
     const u = zin(D4.h("samen.vastOpRand.bak").uitleg);
-    expect(u).toMatch(/^Ladevak is het onderstel van de doos\. Haal de lades er eerst uit\./);
+    expect(u).toMatch(/^Ladevak is het onderstel van de doos\. Haal de lade er eerst uit\./);
     expect(u).toMatch(/alle buitenkanten liggen gelijk.*De armen komen daarna\.$/);
     expect(u).not.toMatch(/ 0 mm/);
     // "alle buitenkanten liggen gelijk": uit de blokken
@@ -90,9 +90,11 @@ describe("HB1, HB3, HB9: per laag de armen op de ouder en de bakken eraan", () =
   });
   it("BO17, AK3: een wand met twee paar gaten: welk paar nu, welk paar voor de volgende laag", () => {
     const n = (x: typeof D4, id: string) => (x.stap(id).nodig.notities ?? []).map((q) => zin(q));
-    expect(n(D4, "samen.bakkenOpArmen")).toEqual(["BZ heeft twee paar gaten. Nu: het paar op 74,9 en 102,9 mm van de buitenkant. Het paar op 12 en 40 mm is voor de armen van laag 2."]);
-    expect(n(D5, "samen.bakkenOpArmen.zwenkbak")).toEqual(["BZB heeft twee paar gaten. Nu: het paar op 69,7 en 96,7 mm van de buitenkant. Het paar op 12 en 37 mm is voor de armen van laag 3."]);
+    expect(n(D4, "samen.bakkenOpArmen")).toEqual(["BZ heeft twee paar gaten. Nu: het paar het dichtst bij het midden van de doos, op 74,9 en 102,9 mm van de buitenkant van de bak. Het andere paar is voor de armen van laag 2."]);
+    expect(n(D5, "samen.bakkenOpArmen.zwenkbak")).toEqual(["BZB heeft twee paar gaten. Nu: het paar het dichtst bij het midden van de doos, op 69,7 en 96,7 mm van de buitenkant van de bak. Het andere paar is voor de armen van laag 3."]);
     expect(n(D5, "samen.bakkenOpArmen.r2")).toEqual([]);
+    // de armen van de volgende laag: het andere paar, met dezelfde maten als bij de kruisjes (12 en 40 vanaf de buitenkant)
+    expect(n(D4, "samen.armenOpDoos.zwenkbak")).toEqual(["BZ heeft twee paar gaten. Nu: het paar bij de buitenkant, op 12 en 40 mm van de buitenkant van de bak. Aan het andere paar hangt de bak zelf."]);
     // (vanaf de beklede kopwand: het boorgat op het karton is 0,2 minder)
     expect(n(D4, "zwenkbak~bak.skelet")).toEqual(["Let op de gaten in BZ: zij horen 20 / 20,2 mm boven de onderrand, in beide wanden recht tegenover elkaar."]);
   });
@@ -125,10 +127,12 @@ describe("AK4: armen verder naar buiten rusten op een vulring", () => {
     const x = lees(metGaten(doos4Boven(), (z) => { for (const a of Object.values(z.opbouw!.armstellen!)) a.breedte = 15; z.been = 17; }));
     expect(x.r.modulair!.zwenk!.bakken.map((b) => b.maten!.buiten ?? 0)).toEqual([0, 0, 4.4, 4.4]);
     const n = (id: string) => (x.stap(id).nodig.notities ?? []).map((q) => zin(q));
-    for (const id of ["samen.armenOpDoos.zwenkbak", "samen.bakkenOpArmen.zwenkbak"]) expect(n(id)).toEqual(["Vulringen: 8, elk 2 plaatjes grijsbord van 15 × 15 mm op elkaar, met een gat van 3 mm (uit de rest). Steek bij elke splitpen een ring tussen de arm en de wand."]);
+    for (const id of ["samen.armenOpDoos.zwenkbak", "samen.bakkenOpArmen.zwenkbak"]) expect(n(id).filter((q) => !q.startsWith("BZ heeft"))).toEqual(["Maak eerst 8 vulringen: lijm per ring 2 plaatjes grijsbord van 15 × 15 mm op elkaar, met een gat van 3 mm. Steek bij elke splitpen een ring tussen de arm en de wand."]);
     expect(n("samen.armenOpDoos")).toEqual([]);
+    // de plaatjes worden met het karton gesneden: 2 × 8 ringen van 2 lagen
+    expect(n("karton").at(-1)).toBe("Snijd uit de rest ook 32 plaatjes van 15 × 15 mm, elk met een gat van 3 mm in het midden. Dat worden de vulringen onder de armen.");
     // been 17: 17 − 4,4 − 2,4 = 10,2 op de doos; 4,4 minder op laag 2
-    expect([beelden(x, "samen.armenOpDoos").find((q) => q.startsWith("Vouw binnen")), beelden(x, "samen.armenOpDoos.zwenkbak").find((q) => q.startsWith("Vouw binnen"))]).toEqual(["Vouw binnen de benen van elke splitpen 10,2 mm plat tegen de wand.", "Vouw binnen de benen van elke splitpen 5,8 mm plat tegen de wand."]);
+    expect([beelden(x, "samen.armenOpDoos").find((q) => q.startsWith("Vouw binnen")), beelden(x, "samen.armenOpDoos.zwenkbak").find((q) => q.startsWith("Vouw binnen"))]).toEqual(["Vouw binnen de benen van elke splitpen naar links en rechts, 10,2 mm plat.", "Vouw binnen de benen van elke splitpen naar links en rechts, 5,8 mm plat."]);
   });
 });
 

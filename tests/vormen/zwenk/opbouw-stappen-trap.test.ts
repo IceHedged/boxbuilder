@@ -75,7 +75,7 @@ describe("AT4, HB5: de stopnokken", () => {
     const u = zin(P.h("samen.nokOpWand").uitleg);
     for (const x of ["gaten links in de voorwand", "15 mm", "gelijk met de rand en de zijkant met de hoek", "10,5 mm"]) expect(u).toContain(x);
     expect(P.h("samen.nokOpWand").herhaling).toBeUndefined();
-    expect(beelden(P, "samen.nokOpWand")).toEqual(["Lijm een stopnok (ZN) op B2: gelijk met de hoek en de rand.", "Lijm de andere (ZN) achter op B1, aan dezelfde korte kant.", "Druk elke nok (ZN) aan en houd hem vast met een knijper."]);
+    expect(beelden(P, "samen.nokOpWand")).toEqual(["Lijm ZN op B2, gelijk met hoek en rand; het gat zit 10,5 mm verder.", "Lijm de andere (ZN) achter op B1, aan dezelfde korte kant.", "Druk elke nok (ZN) aan en houd hem vast met een knijper."]);
     // de 10,5 uit de blokken: de beklede zijkant van de nok tot het draaipunt
     const t = P.r.modulair!.zwenk!.trappen![0]!;
     const nok = omhulling(P.r.blokken.filter((b) => t.nokken[0]!.blokken.includes(b.id)));
@@ -85,7 +85,7 @@ describe("AT4, HB5: de stopnokken", () => {
 
 describe("HB7, BO17: de strips en de bakjes", () => {
   it("de strips: prikken in de wand en in de strip (4 gaten), rechtop, splitpen, benen", () => {
-    expect(beelden(P, "samen.stripsOpRomp")).toEqual(["Prik de gaten in B2 en B1 open door het papier, van binnen naar buiten.", "Prik de 4 gaten van elke strip (ZT) open door het papier.", "Zet elke strip (ZT) rechtop op B2: splitpen door het onderste gat.", "Doe hetzelfde met de strips (ZT) op B1.", "Vouw binnen de benen van elke splitpen 5,2 mm plat tegen de wand.", "Vouw ook de benen van elke splitpen op de andere wand plat."]);
+    expect(beelden(P, "samen.stripsOpRomp")).toEqual(["Prik de gaten in B2 en B1 open door het papier, van binnen naar buiten.", "Prik de 4 gaten van elke strip (ZT) open door het papier.", "Zet elke strip (ZT) rechtop op B2: splitpen door het onderste gat.", "Doe hetzelfde met de strips (ZT) op B1.", "Vouw binnen de benen van elke splitpen naar links en rechts, 5,2 mm plat.", "Vouw ook op de andere wand de benen naar links en rechts plat."]);
     expect((P.stap("samen.stripsOpRomp").nodig.onderdelen ?? []).map((n) => zin(n))).toEqual(["4 splitpennen 3 mm, been 12 mm"]);
   });
   it("elk bakje: zijn eigen wand, zijn eigen gat in de strip, de hoogte en de kant die links hoort", () => {
@@ -94,7 +94,7 @@ describe("HB7, BO17: de strips en de bakjes", () => {
       expect(zin(P.stap(id).kop)).toBe(`Bakje ${i + 1} op de strips`);
       expect(zin(P.h(id).uitleg)).toContain(`het linker gat ${a} mm van de linkerkant`);
       expect(zin(P.h(id).uitleg)).toContain(`door gat ${i + 2} van elke strip`);
-      expect(beelden(P, id)).toEqual([`Prik de gaten in ${code} open door het papier, van binnen naar buiten.`, "Houd het bakje tussen de strips, 29,3 mm boven de rand eronder.", `Steek van voren een splitpen door gat ${i + 2} van elke strip en door ${code}.`, `Steek ook van achteren een splitpen door gat ${i + 2} en door ${code}.`, "Vouw binnen de benen van elke splitpen 5,2 mm plat tegen de wand.", "Vouw ook de benen van elke splitpen op de andere wand plat.", "Laat de trap zakken: het bakje ligt recht op de rand eronder."]);
+      expect(beelden(P, id)).toEqual([`Prik de gaten in ${code} open door het papier, van binnen naar buiten.`, "Houd het bakje tussen de strips, 29,3 mm boven de rand eronder.", `Steek van voren een splitpen door gat ${i + 2} van elke strip en door ${code}.`, `Steek ook van achteren een splitpen door gat ${i + 2} en door ${code}.`, "Vouw binnen de benen van elke splitpen naar links en rechts, 5,2 mm plat.", "Vouw ook op de andere wand de benen naar links en rechts plat.", "Laat de trap zakken: het bakje ligt recht op de rand eronder."]);
       expect((P.stap(id).nodig.onderdelen ?? []).map((n) => zin(n))).toEqual(["4 splitpennen 3 mm, been 12 mm"]);
       expect((P.stap(`r${i + 1}~bak.binnen:bak.binnen`).nodig.notities ?? []).map((n) => n.sleutel)).toEqual(["zwenk.notitie.bakje"]);
     }

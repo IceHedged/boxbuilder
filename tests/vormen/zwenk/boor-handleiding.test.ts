@@ -71,7 +71,7 @@ describe("BO15, BO18: de stap boren", () => {
   it("de kop, de uitleg met de doorsnee en het totaal; geen lijm en geen droogtijd", () => {
     const h = stappen.find((x) => x.id === BOORSTAP)!;
     expect(zin(h.kop)).toBe("Gaten boren");
-    expect(zin(h.uitleg)).toMatch(/^Boor op elk kruisje een gat van 3 mm: 48 gaten in totaal\. .*aftekentekening\.$/);
+    expect(zin(h.uitleg)).toMatch(/^Boor op elk kruisje een gat van 3 mm: 48 gaten in totaal\. .*bladen "Grijsbord – vel" achterin\.$/);
     expect(zin(h.uitleg, "en")).toMatch(/^Drill a 3 mm hole on each cross: 48 holes in all\./);
     expect([h.drogen, h.onderdeel, h.vormstap]).toEqual([undefined, undefined, "boorgat"]);
   });
@@ -109,7 +109,7 @@ describe("BO15, BO18: de stap boren", () => {
 describe("BO17: prikken bij het bevestigen", () => {
   it("de armen op de doos: eerst de wand van binnen naar buiten, dan de armen, dan de splitpennen", () => {
     const s = stap("samen.armenOpDoos");
-    expect(s.beelden.map((b) => b.zin.sleutel)).toEqual(["beeld.prikWand", "beeld.prikArm", "beeld.zwenkPenDoos", "beeld.zwenkPenDoosAchter", "beeld.zwenkBenen", "beeld.zwenkBenenAnder"]);
+    expect(s.beelden.map((b) => b.zin.sleutel)).toEqual(["beeld.prikWand", "beeld.prikArm", "beeld.zwenkPenDoos", "beeld.zwenkPenDoosAchter", "beeld.benenOpzij", "beeld.benenOpzijAnder"]);
     expect(s.beelden.slice(0, 2).map((b) => zin(b.zin))).toEqual(["Prik de gaten in B2 en B1 open door het papier, van binnen naar buiten.", "Prik de twee gaten van elke arm (ZA) open door het papier."]);
     const [wand, arm] = s.beelden;
     // de priem staat binnen in de doos, voor de binnenkant van de achterste wand; 4 gaten in die wand, × 2 wanden
@@ -122,7 +122,7 @@ describe("BO17: prikken bij het bevestigen", () => {
   });
   it("de bakken op de armen: eerst de wanden van de bakken prikken, dan de bakken op de rand en de splitpennen", () => {
     const s = stap("samen.bakkenOpArmen");
-    expect(s.beelden.map((b) => b.zin.sleutel)).toEqual(["beeld.prikWand", "beeld.zwenkOpRand", "beeld.zwenkPenBak", "beeld.zwenkPenBakAchter", "beeld.zwenkBenen", "beeld.zwenkBenenAnder", "beeld.zwenkDicht", "beeld.zwenkOpen"]);
+    expect(s.beelden.map((b) => b.zin.sleutel)).toEqual(["beeld.prikWand", "beeld.zwenkOpRand", "beeld.zwenkPenBak", "beeld.zwenkPenBakAchter", "beeld.benenOpzij", "beeld.benenOpzijAnder", "beeld.zwenkDicht", "beeld.zwenkOpen"]);
     expect(zin(stappen.find((x) => x.id === s.id)!.uitleg)).toMatch(/^Prik eerst de gaten in de wanden van de bakken open door het papier, van binnen naar buiten, met een priem of een schroefpons\./);
     expect(zin(stappen.find((x) => x.id === s.id)!.uitleg, "en")).toMatch(/^First pierce the holes in the walls of the trays open through the paper/);
   });
@@ -136,7 +136,7 @@ describe("BO17: prikken bij het bevestigen", () => {
     }
   });
   it("BO5: het been dat binnen plat ligt: 12 − 4,4 − 2,4 = 5,2", () => {
-    expect(zin(stap("samen.armenOpDoos").beelden[4]!.zin)).toBe("Vouw binnen de benen van elke splitpen 5,2 mm plat tegen de wand.");
+    expect(zin(stap("samen.armenOpDoos").beelden[4]!.zin)).toBe("Vouw binnen de benen van elke splitpen naar links en rechts, 5,2 mm plat.");
     expect(stap("samen.armenOpDoos").beelden[4]!.snede!.been).toBe(5.2);
   });
 });
