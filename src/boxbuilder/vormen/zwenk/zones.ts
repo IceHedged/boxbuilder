@@ -106,22 +106,71 @@ export const schalenVan = (ob: Opbouw, ouder: string): string[] => schalenOp(ob,
  * romp aan een armstel) en een plaats die de koppeling niet aanneemt (`opbouwPlaats`; `opbouwTrap`: een trap niet op de hele rand; niet gebouwd).
  */
 export function rompMaten(o: Ontwerp): { rompen: RompMaat[]; fouten: Zonefout[] } {
-  return onthoud(ONTHOUDEN, o, () => leidAf(o));
+  return onthoud(ONTHOUDEN, o, leidAf);
 }
 const ONTHOUDEN: Geheugen<{ rompen: RompMaat[]; fouten: Zonefout[] }> = new WeakMap();
 
-/** Een uitkomst per ontwerp, met de afdruk van de velden waar zij uit volgt. */
-export type Geheugen<T> = WeakMap<Ontwerp, { afdruk: string; uit: T }>;
+/** Een uitkomst per doos van `zoekdoos`. */
+export type Geheugen<T> = WeakMap<Ontwerp, T>;
 /**
- * De uitkomst per ontwerp onthouden. Het scherm wijzigt een maat in het ontwerp zelf (hetzelfde object): de uitkomst geldt
- * alleen zolang de maten van de doos, de instellingen en het veld `zwenk` gelijk blijven.
+ * Een uitkomst onthouden. Zij volgt alleen uit de maten van de doos, de instellingen en het veld `zwenk`: `reken` krijgt een
+ * doos met alleen die velden. Het scherm wijzigt een maat in het ontwerp zelf (hetzelfde object), en probeert per cijfer tientallen ontwerpen die alleen
+ * in iets anders verschillen (voetjes, papier): zij delen één uitkomst.
  */
-export function onthoud<T>(geheugen: Geheugen<T>, o: Ontwerp, reken: () => T): T {
-  const afdruk = JSON.stringify([o.parameters.Li?.waarde, o.parameters.Wi?.waarde, o.parameters.Hi?.waarde, o.instellingen, o.modulair?.zwenk]);
-  const al = geheugen.get(o);
-  if (al?.afdruk === afdruk) return al.uit;
-  const uit = reken();
-  geheugen.set(o, { afdruk, uit });
+export function onthoud<T>(geheugen: Geheugen<T>, o: Ontwerp, reken: (o: Ontwerp) => T): T {
+  const doos = zoekdoos(o).op(waarde(o, "Li"));
+  if (!geheugen.has(doos)) geheugen.set(doos, reken(doos));
+  return geheugen.get(doos)!;
+}
+
+/**
+ * 27.35, AK1, AK3 (0.9.12): dezelfde doos op elke lengte. Zoeken naar de kleinste lengte rekent tientallen lengten uit; zij blijven staan, zodat
+ * een volgende vraag, ook na een ander cijfer bij de lengte, niet opnieuw zoekt. Het ontwerp hier is een eigen kopie van
+ * de velden die tellen: wat het scherm daarna wijzigt, verandert haar niet.
+ */
+export interface Zoekdoos {
+  op: (Li: number) => Ontwerp;
+  /** De kleinste bak per armstel (`kleinsteBak`). */
+  bakken: Map<string, number | undefined>;
+}
+const ZOEKDOZEN = new Map<string, Zoekdoos>();
+/** De zoekdoos van een ontwerp dat zelf uit een zoekdoos komt: dat verandert nooit. */
+const EIGEN = new WeakMap<Ontwerp, Zoekdoos>();
+/** Zoveel ontwerpen blijven staan (dat van nu en de proeven van het scherm ernaast), elk met zoveel lengten. */
+const MAX = { dozen: 24, lengten: 200 } as const;
+export function zoekdoos(o: Ontwerp): Zoekdoos {
+  const eigen = EIGEN.get(o);
+  if (eigen) return eigen;
+  const [Wi, Hi] = [waarde(o, "Wi"), waarde(o, "Hi")];
+  const sleutel = `${Wi}|${Hi}|${JSON.stringify([o.instellingen, o.modulair?.zwenk])}`;
+  const uit = ZOEKDOZEN.get(sleutel) ?? maakZoekdoos(o, Wi, Hi);
+  // (de laatst gebruikte staat achteraan: de oudste vervalt)
+  ZOEKDOZEN.delete(sleutel);
+  ZOEKDOZEN.set(sleutel, uit);
+  if (ZOEKDOZEN.size > MAX.dozen) ZOEKDOZEN.delete(ZOEKDOZEN.keys().next().value!);
+  return uit;
+}
+
+/** Een kopie van gewone gegevens, met elke waarde zoals zij is (ook NaN: dat weigert de bediening, met haar waarde). */
+export const kopie = <T>(x: T): T => (Array.isArray(x) ? (x.map(kopie) as T) : x !== null && typeof x === "object" ? (Object.fromEntries(Object.entries(x).map(([k, v]) => [k, kopie(v)])) as T) : x);
+
+function maakZoekdoos(o: Ontwerp, Wi: number, Hi: number): Zoekdoos {
+  const vast = (w: number) => ({ waarde: w, bron: "gebruiker" as const, status: "vastgezet" as const });
+  const [instellingen, zwenk] = [kopie(o.instellingen), kopie(o.modulair?.zwenk)];
+  const rest = { instellingen, modulair: zwenk === undefined ? {} : { zwenk } } as unknown as Ontwerp;
+  const lengten = new Map<number, Ontwerp>();
+  const uit: Zoekdoos = {
+    bakken: new Map(),
+    op(Li) {
+      const al = lengten.get(Li);
+      if (al) return al;
+      if (lengten.size >= MAX.lengten) lengten.clear();
+      const doos: Ontwerp = { ...rest, parameters: { Li: vast(Li), Wi: vast(Wi), Hi: vast(Hi) } };
+      lengten.set(Li, doos);
+      EIGEN.set(doos, uit);
+      return doos;
+    },
+  };
   return uit;
 }
 function leidAf(o: Ontwerp): { rompen: RompMaat[]; fouten: Zonefout[] } {

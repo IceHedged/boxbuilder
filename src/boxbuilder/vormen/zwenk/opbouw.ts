@@ -118,7 +118,8 @@ function vasteTekst(x: unknown): string {
 }
 
 /** GG4: is deze opbouw gelijk aan de standaard? */
-export const isStandaard = (ob: Opbouw): boolean => vasteTekst(ob) === vasteTekst(STANDAARD_OPBOUW);
+// (eerst de namen: deze vraag komt honderden keren per berekening, en een eigen boom heeft bijna altijd andere rompen)
+export const isStandaard = (ob: Opbouw): boolean => Object.keys(ob.knopen).length === 2 && ROMP_LINKS in ob.knopen && ROMP_RECHTS in ob.knopen && vasteTekst(ob) === vasteTekst(STANDAARD_OPBOUW);
 
 /** GG1: heeft dit ontwerp een eigen opbouw? Een uitgeschreven standaardboom telt als de standaard. */
 export const heeftOpbouw = (o: Pick<Ontwerp, "modulair">): boolean => o.modulair?.zwenk?.opbouw !== undefined && !isStandaard(o.modulair.zwenk.opbouw);
