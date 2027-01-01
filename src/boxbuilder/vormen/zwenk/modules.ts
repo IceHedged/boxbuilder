@@ -10,7 +10,7 @@ import { P, standaardInstellingen, type Ontwerp } from "../../kern/ontwerp";
 import type { TemplateResultaat } from "../../kern/templates/type";
 import { dichteDelen, ietsOpRand } from "./afleiding";
 import { armstelMaten } from "./armstel";
-import { heeftOpbouw, kinderenVan, opbouwVan, werkwijze, type Knoop } from "./opbouw";
+import { heeftOpbouw, kinderenVan, opbouwVan, trapVan, werkwijze, type Knoop } from "./opbouw";
 import { armstelKeuze, DOOS, rompMaten } from "./zones";
 
 /** MO2, MO3, FA7: een fout van een module in een romp van de opbouw: de code (i18n `weiger.<code>`), het pad en de waarden. */
@@ -80,6 +80,21 @@ export function metKlepstop(o: Ontwerp, romp: string, ro: Ontwerp): Ontwerp {
   return anders ? { ...ro, modulair: { ...ro.modulair, ruimte: { ...ruimte, inhoud } } } : ro;
 }
 
+/** AT3, BO17 (voorlopig, AT8): de omslag van een romp met draaipunten van een trap: die liggen 15 onder de rand, precies op het eind van de gewone omslag. */
+export const TRAP_OMSLAG = 10;
+/**
+ * AT3, V601: op een romp met draaipunten van een trap (de ouder en elk bakje) is de omslag van het buitenpapier 10 in plaats van 15, en komt het
+ * binnenpapier evenveel hoger (Hi − o + 2): het gat blijft van binnen vrij, en het binnenpapier dekt de benen ruim 5. Kiest de
+ * gebruiker zelf een omslag, dan geldt die. Een andere romp: niets.
+ */
+function metTrapOmslag(o: Ontwerp, romp: string, r: TemplateResultaat): TemplateResultaat {
+  const ob = opbouwVan(o);
+  if (trapVan(ob, romp) === undefined && !kinderenVan(ob, romp, DOOS).some((n) => trapVan(ob, n) !== undefined)) return r;
+  const wand = new Set(r.blokken.filter((b) => b.groep === "bak" && b.materiaal === "karton").map((b) => b.id));
+  const omslag = Math.min(TRAP_OMSLAG, o.instellingen.o ?? standaardInstellingen.o);
+  return { ...r, bekleding: r.bekleding.map((v) => (v.blokken.some((b) => wand.has(b.id)) ? { ...v, extra: { ...v.extra, o: omslag } } : v)) };
+}
+
 /** MO3: wordt het handvatschot van deze romp gebouwd? Niet met iets op haar rand (`handvatRand`) en niet in een bak smaller dan 50 (`handvatSmal`). */
 function handvatKomt(o: Ontwerp, romp: string, ro: Ontwerp): boolean {
   if (!ro.modulair?.ruimte.handvat || ietsOpRand(o, romp)) return false;
@@ -89,7 +104,7 @@ function handvatKomt(o: Ontwerp, romp: string, ro: Ontwerp): boolean {
 
 /**
  * MO1–MO3, FA7, FA8: de motor voor één romp (`berekenRomp`) met wat de opbouw eraan toevoegt: de klepstop (`metKlepstop`)
- * en het handvatschot (`metHandvat`) op een romp waar niets op de rand staat. Zonder opbouw: de motor zelf.
+ * en het handvatschot (`metHandvat`) op een romp waar niets op de rand staat; AT3: de kortere omslag bij een trap. Zonder opbouw: de motor zelf.
  */
 export function metRompModules(o: Ontwerp, bereken: (o: Ontwerp, romp?: string) => TemplateResultaat): (o: Ontwerp, romp?: string) => TemplateResultaat {
   if (!heeftOpbouw(o)) return bereken;
@@ -99,7 +114,7 @@ export function metRompModules(o: Ontwerp, bereken: (o: Ontwerp, romp?: string) 
     const stop = metKlepstop(o, naam, ro);
     // MO3: de rijen naast het handvatschot rekenen met zijn dikte (2 lagen); alleen als het gebouwd wordt
     const zo = handvatKomt(o, naam, stop) ? { ...stop, modulair: { ...stop.modulair!, ruimte: metHandvatDikte(stop.modulair!.ruimte, t) } } : stop;
-    const r = bereken(zo, romp);
+    const r = metTrapOmslag(o, naam, bereken(zo, romp));
     return zo !== stop ? metHandvat(r, doosMaten(zo), t, p) : r;
   };
 }
