@@ -6,6 +6,7 @@ import { deelIn, rechteRanden, speling, TUSSENRUIMTE, TUSSENRUIMTE_KRAP, oriënt
 import type { Maten } from "./maten";
 import type { Bekledingslaag, Ontwerp, Papiersoort } from "./ontwerp";
 import { opScharnierHoek, strookRondom, stukPerStuk, type Wandmaten } from "./bekleding/vormen";
+import { strookInTweeen } from "./bekleding/strook-delen";
 import type { Opening } from "./bekleding/vlakken";
 import {
   binnenDekselMaat,
@@ -78,6 +79,8 @@ export interface Optie {
   f?: number;
   /** H2: o en f verlaagd tot hun minimum. */
   verlaagd: boolean;
+  /** TW1 (hotfix 0.9.13): de strook rondom in twee stukken; alleen als de hele strook op geen vel past (TW4). */
+  gedeeld?: true;
   delen: PapierDeel[];
 }
 
@@ -88,6 +91,8 @@ export type Reden =
   | { code: "tussenruimte-krap"; tussenruimte: number }
   | { code: "speling-krap"; speling: number }
   | { code: "samen-past-niet"; delen: string[] }
+  /** TW5: de strook is langer dan elk vel en ligt in twee stukken op de doos. */
+  | { code: "strook-gedeeld"; laag: LaagId; nodig: number; beschikbaar: number }
   /** H2 (0.2): stuk per stuk is altijd de laatste keuze; de app noemt het aantal naden. */
   | { code: "stuk-per-stuk"; laag: LaagId; naden: number };
 
@@ -240,27 +245,26 @@ export function bakOpties(laag: LaagId, blok: { lengte: number; breedte: number;
       return { ...alsDeel(laag, u), id: `${laag}:${naam}`, naam };
     });
   };
-  const strook = (m: Maat, verlaagd: boolean): Optie => ({
-    methode: "strook",
-    o: m.o,
-    f: m.f,
-    verlaagd,
-    delen: genummerd(
-      opScharnierHoek(
-        b.wanden || b.onder === "verborgen" || b.openingen?.length
-          ? strookRondom(laag, blok.lengte, blok.breedte, m, {
-              ...(b.wanden ? { wanden: b.wanden } : {}),
-              ...(b.onder ? { onder: b.onder } : {}),
-              ...(b.openingen ? { openingen: b.openingen } : {}),
-              // (PH-095-3, V677: het vel wordt op de scharnierhoek geknipt: de naad blijft waar zij was)
-              ...(b.scharnierHoek ? { naadVast: true } : {}),
-            })
-          : bouwStrook(laag, blok.lengte, blok.breedte, m),
-        b.scharnierHoek,
-        blok.hoogte,
-      ),
-    ),
-  });
+  const strookDelen = (m: Maat): Uitslagdeel[] =>
+    opScharnierHoek(
+      b.wanden || b.onder === "verborgen" || b.openingen?.length
+        ? strookRondom(laag, blok.lengte, blok.breedte, m, {
+            ...(b.wanden ? { wanden: b.wanden } : {}),
+            ...(b.onder ? { onder: b.onder } : {}),
+            ...(b.openingen ? { openingen: b.openingen } : {}),
+            // (PH-095-3, V677: het vel wordt op de scharnierhoek geknipt: de naad blijft waar zij was)
+            ...(b.scharnierHoek ? { naadVast: true } : {}),
+          })
+        : bouwStrook(laag, blok.lengte, blok.breedte, m),
+      b.scharnierHoek,
+      blok.hoogte,
+    );
+  const strook = (m: Maat, verlaagd: boolean): Optie => ({ methode: "strook", o: m.o, f: m.f, verlaagd, delen: genummerd(strookDelen(m)) });
+  // H2.2, TW1 (hotfix 0.9.13): dezelfde strook in twee stukken, na de hele strook
+  const inTweeen = (m: Maat, verlaagd: boolean): Optie[] => {
+    const delen = b.scharnierHoek ? null : strookInTweeen(strookDelen(m), m, b.wanden ?? [blok.lengte, blok.breedte, blok.lengte, blok.breedte], b.openingen);
+    return delen ? [{ methode: "strook", o: m.o, f: m.f, verlaagd, gedeeld: true, delen: genummerd(delen) }] : [];
+  };
   const stuk = (m: Maat, verlaagd: boolean): Optie => ({
     methode: "stuk",
     o: m.o,
@@ -275,12 +279,13 @@ export function bakOpties(laag: LaagId, blok: { lengte: number; breedte: number;
   const kruisen = [kruis(standaard, false), ...(kanVerlagen ? [kruis(laag_, true)] : [])];
   const banden = [band(standaard, false), ...(kanVerlagen ? [band(laag_, true)] : [])];
   const stroken = [strook(standaard, false), ...(kanVerlagen ? [strook(laag_, true)] : [])];
+  const gedeeld = () => [...inTweeen(standaard, false), ...(kanVerlagen ? inTweeen(laag_, true) : [])];
   const stukken = [stuk(standaard, false), ...(kanVerlagen ? [stuk(laag_, true)] : [])];
 
   // H2 keuzelogica, A7: kruis, kruis verlaagd, band, band verlaagd; H2 stap 5 (0.2): strook rondom,
   // dan stuk per stuk (zelfde volgorde: eerst standaard, dan verlaagd).
   // H15.3, BK1: met een opening alleen de strook rondom
-  if (b.openingen?.length) return stroken;
+  if (b.openingen?.length) return [...stroken, ...gedeeld()];
   // N55: met een scharnier onder het papier aan een wand kan alleen stuk per stuk
   if (b.scharnierOnder || b.scharnierBoven) return stukken;
   // LO1, V597 (0.9.6): een romp van de ladetoren zonder opening: ook de strook, geknipt op de scharnierrand
@@ -289,7 +294,7 @@ export function bakOpties(laag: LaagId, blok: { lengte: number; breedte: number;
   if (b.klep) return kruisen;
   if (instelling.methode === "kruis") return kruisen;
   if (instelling.methode === "band") return banden;
-  if (instelling.methode === "strook") return stroken;
+  if (instelling.methode === "strook") return [...stroken, ...gedeeld()];
   if (instelling.methode === "stuk") return stukken;
   // H15.3: verborgen onderrand: strook rondom (standaard), kruis mag ook
   if (b.onder === "verborgen") return [...stroken, ...kruisen, ...stukken];
@@ -449,7 +454,7 @@ export function berekenMetOpties(papier: Papiersoort, opties: LaagOpties[], stan
       // H9.3: alternatieven
       if (lijst.length > 1 || buiten) alternatieven.push({ code: "andere-methode", laag });
       alternatieven.push({ code: "andere-papiersoort", laag });
-      const eerste = lijst[0]!;
+      const eerste = lijst.find((o) => o.gedeeld) ?? lijst[0]!; // (TW6: ook het kleinste vel rekent met twee stukken)
       const b = Math.max(...eerste.delen.map((d) => d.b));
       const h = eerste.delen.reduce((s, d) => s + d.h, 0) + TUSSENRUIMTE * (eerste.delen.length - 1);
       alternatieven.push({ code: "kleinste-vel", laag, breedte: heleMm(b), hoogte: heleMm(h) });
@@ -458,7 +463,8 @@ export function berekenMetOpties(papier: Papiersoort, opties: LaagOpties[], stan
     if (i > 0) {
       // H2 punt 2: melden waarom de eerste keuze niet past.
       const reden = teGroot(lijst[0]!, vellen);
-      if (reden) redenen.push(reden);
+      if (reden && lijst[i]!.gedeeld && reden.code === "te-groot") redenen.push({ code: "strook-gedeeld", laag, nodig: reden.nodig, beschikbaar: reden.beschikbaar });
+      else if (reden) redenen.push(reden);
     }
     index.set(laag, i);
   }
@@ -472,7 +478,8 @@ export function berekenMetOpties(papier: Papiersoort, opties: LaagOpties[], stan
     const kandidaten = opties
       .filter(({ laag, opties: lijst }) => {
         const i = index.get(laag)!;
-        return i + 1 < lijst.length && probeer(lijst[i + 1]!.delen, vellen, samen) !== null;
+        // (TW4: een strook die heel op een vel past, blijft heel)
+        return i + 1 < lijst.length && !(lijst[i + 1]!.gedeeld && !lijst[i]!.gedeeld) && probeer(lijst[i + 1]!.delen, vellen, samen) !== null;
       })
       .map(({ laag, opties: lijst, binnen }) => {
         const i = index.get(laag)!;
