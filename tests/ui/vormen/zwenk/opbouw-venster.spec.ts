@@ -57,7 +57,7 @@ test("BD3, BD1: doos 4: bij het slepen staan de doelen in beeld; een plaats waar
   await page.mouse.move(700, 400, { steps: 5 });
   const doel = (ouder: string, zone: string) => bediening(page).locator(`[data-ob-sleep-ouder="${ouder}"][data-ob-sleep-zone="${zone}"]`);
   await expect(doel("r1", "links")).toHaveClass(/grijs/);
-  await expect(doel("r1", "links")).toHaveAttribute("data-tip", /Deze maat \(Li\) is te klein: zij is ten minste \d/);
+  await expect(doel("r1", "links")).toHaveAttribute("data-tip", /Armen van 14 mm breed passen niet op deze bak.*\. Kies smallere armen/);
   await expect(doel("r1", "links")).toHaveAttribute("aria-disabled", "true");
   expect(await teRaken(doel("r1", "links"))).toBe(true);
   expect(await teRaken(doel("r1", "rechts"))).toBe(true);
