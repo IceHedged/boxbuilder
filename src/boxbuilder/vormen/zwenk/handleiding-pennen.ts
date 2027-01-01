@@ -1,7 +1,7 @@
 // H27.31, ZN3, ZN4 (V530, V603, V624): de splitpennen in de beelden: de lengte van de benen, de doorsnede, de draaipunten, de benen
 // binnen en de armen die nog naast de doos liggen. Verplaatst uit handleiding.ts (0.9.12, fase E), zodat ook de beelden van
 // de trap (27.35, HB7) ze gebruiken. Geen DOM. Alle maten in mm.
-import type { SplitpenSnede } from "../../kern/instructie/handeling";
+import type { SplitpenSnede } from "../../kern/instructie/snede";
 import { middenVan, verplaats } from "../../kern/instructie/geometrie";
 import type { ReceptContext } from "../../kern/instructie/recept";
 import { ZWENK } from "../../kern/modulair/boom";

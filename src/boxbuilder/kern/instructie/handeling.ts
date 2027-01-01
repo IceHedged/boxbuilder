@@ -6,6 +6,7 @@ import { HERZIEN } from "../herzien";
 import type { Gat, Punt2 } from "../bouwstenen/karton";
 import type { Blok3D, Vec3 } from "../ruimte";
 import type { Kijk } from "../zicht";
+import type { SplitpenSnede } from "./snede";
 
 /** H25.5, 6.1: de soorten handeling. */
 export type HandelingSoort =
@@ -378,18 +379,6 @@ export interface Beweging {
   /** Midden van het actiedeel aan het begin en aan het eind. */
   begin: Vec3;
   eind: Vec3;
-}
-
-/** H27.31, ZN3, V530, V624: de doorsnede van arm, wand en splitpen: de lagen van buiten naar binnen (mm). */
-export interface SplitpenSnede {
-  lagen: { soort: "kop" | "papier" | "karton" | "benen"; van?: "arm" | "wand"; dik: number }[];
-  /** De doorsnee van de kop, de splitpen en het gat. */
-  kop: number;
-  pen: number;
-  gat: number;
-  /** Van het hart van de splitpen tot het eind van een been, en tot het (beklede) eind van de arm. */
-  been: number;
-  eind: number;
 }
 
 /** H25.1: één tekening in een kader, met een letter en één zin. */
