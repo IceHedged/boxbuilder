@@ -168,4 +168,10 @@ describe("de combinaties in 3D en in de maten", () => {
     expect(r.buitenmaat.lengte).toBe(337.5);
     expect(invarianten(r)).toEqual([]);
   });
+  it("AT6: een brede strip steekt dicht boven het bovenste bakje uit: de buitenmaat telt haar mee (INV6)", () => {
+    const o = metBoom(metMaten({ Li: 300, Wi: 120, Hi: 50, hb: 30 }, opbouwVan(proefstukTrap())), (ob) => { delete ob.knopen.r3; ob.armstellen!.a1!.breedte = 25; });
+    const r = berekenTemplate(o);
+    expect(r.buitenmaat.hoogte).toBeCloseTo(114.48, 2);
+    expect(invarianten(r)).toEqual([]);
+  });
 });
