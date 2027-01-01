@@ -12,7 +12,7 @@ import { armstelMaten, type ArmstelMaten } from "./armstel";
 import { armplaatsen, randNaarMidden, type Armplaats, type PlaatsInvoer } from "./koppeling/armplaats";
 import { boomFouten, heeftOpbouw, metOpbouw, opbouwVan, werkwijze, type Armstel } from "./opbouw";
 import { trapFouten, trapSplitpenKort, trapStellen, type Trapcode } from "./trap-regels";
-import { armstelKeuze, DOOS, MIDDENBAK, rompMaten, type RompMaat } from "./zones";
+import { armstelKeuze, DOOS, MIDDENBAK, onthoud, rompMaten, type Geheugen, type RompMaat } from "./zones";
 
 const r6 = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
 const r1 = (x: number) => Math.round(x * 10) / 10 + 0;
@@ -53,17 +53,15 @@ export const zwenkStellen = (o: Ontwerp): Zwenkstel[] => geplaatsteStellen(o).st
 
 /** AK3, AK4: de armstellen op hun plaats in de wand (koppeling/armplaats.ts); `fout`: de romp waarvan het armstel nergens past. */
 function geplaatsteStellen(o: Ontwerp): { stellen: Zwenkstel[]; fout?: string } {
-  const al = STELLEN.get(o);
-  if (al) return al;
+  return onthoud(STELLEN, o, () => plaatsStellen(o));
+}
+const STELLEN: Geheugen<{ stellen: Zwenkstel[]; fout?: string }> = new WeakMap();
+function plaatsStellen(o: Ontwerp): { stellen: Zwenkstel[]; fout?: string } {
   const kaal = kaleStellen(o, () => ({}));
   const { plaatsen, fout } = armplaatsen(plaatsInvoer(o, kaal));
   const anders = [...plaatsen.values()].some((x) => x.schuif !== 0 || x.buiten !== 0);
-  const uit = { stellen: anders ? kaleStellen(o, (romp) => plaatsen.get(romp) ?? {}) : kaal, ...(fout !== undefined ? { fout } : {}) };
-  STELLEN.set(o, uit);
-  return uit;
+  return { stellen: anders ? kaleStellen(o, (romp) => plaatsen.get(romp) ?? {}) : kaal, ...(fout !== undefined ? { fout } : {}) };
 }
-/** Een ontwerp verandert niet (elke wijziging is een nieuw object): de armstellen per ontwerp onthouden. */
-const STELLEN = new WeakMap<Ontwerp, { stellen: Zwenkstel[]; fout?: string }>();
 
 const plaatsInvoer = (o: Ontwerp, stellen: readonly Zwenkstel[]): PlaatsInvoer[] => stellen.map((s) => ({ romp: s.romp, ouder: s.ouder, maat: s.maat, breedte: s.keuze.breedte, dik: s.keuze.lagen * (o.instellingen.t ?? standaardInstellingen.t) + 2 * P, splitpen: s.keuze.splitpen, a: s.a }));
 
