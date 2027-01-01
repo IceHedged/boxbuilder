@@ -26,7 +26,8 @@ import { beweegBeelden } from "./handleiding-beweging";
 import { eigenGaten, parenGaten } from "./handleiding-gaten";
 import { nokSamen, trapSamen } from "./handleiding-trap";
 import { trapBinnen } from "./handleiding-trap-binnen";
-import { kapBekleed, kapLinnenBeelden, kapSamen } from "./handleiding-kap";
+import { randEnKap } from "./handleiding-rand";
+import { kapLinnenBeelden, kapSamen } from "./handleiding-kap";
 import { KAP_LINNEN } from "./kapstappen";
 import { werkBij } from "./handleiding-bij";
 import { BEWEEGSTAP, BOORGREEP, isTrapStap, ouderVan } from "./boorstap";
@@ -368,7 +369,8 @@ export const ZWENK_HANDLEIDING: VormHandleiding = {
   // HB3, HB6, FA25, FA26 (fase F): de kap op de doos, het handvat op de kap, en de stopnokken binnen in de doos
   samen: { splitpen: zwenkSamen, lijm: (c, s, uit, dicht) => kapSamen(c, s, uit, dicht) ?? trapBinnen(c, s, uit, dicht) ?? nokSamen(c, s, uit, dicht) },
   // HB6, SA4: de losse helften van de kap bekleden, en hun sluiting
-  bekleed: kapBekleed,
+  // KL1: waar de lijm van een vaste romp op de rand komt
+  bekleed: randEnKap,
   // H27.31, ZN3, V604 (0.9.6, stap E): de gaten van de splitpennen
   // 27.35, BO15, BO18 (0.9.12): de stap "boren": de delen plat met hun kruisjes en de boor; HB8: de beweging controleren
   greep: { splitpengat: splitpenGaten, [BOORGREEP]: boorBeelden, [BEWEEGSTAP]: beweegBeelden, [KAP_LINNEN]: kapLinnenBeelden },

@@ -119,7 +119,7 @@ describe("de uitleg van elke stap past in de kop van de bladzijde", () => {
 describe("HB2: een middenbak die af is, komt met haar dekseltje op de rand", () => {
   it("doos 5: lijm, plaatsen en aandrukken, met alles wat erin zit", () => {
     const s = D5.stap("samen.vastOpRand.r1");
-    expect(s.beelden.map((b) => b.zin.sleutel)).toEqual(["beeld.lijmOp", "beeld.plaats", "beeld.aandrukken"]);
+    expect(s.beelden.map((b) => b.zin.sleutel)).toEqual(["beeld.lijmOpRand", "beeld.plaats", "beeld.aandrukken"]);
     expect(s.beelden[1]!.delen.filter((d) => d.blok.id.startsWith("r1~") && d.rol !== "actie")).toEqual([]);
   });
 });

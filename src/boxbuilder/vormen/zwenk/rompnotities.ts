@@ -5,6 +5,8 @@ import type { HStap, Tekst } from "../../kern/handleiding";
 import type { RompDeel } from "../../kern/modulair/module/gedeeld";
 import type { TemplateResultaat } from "../../kern/templates/type";
 import { boorgatenInBlokken } from "./boorgaten";
+import { isOpbouwPlan } from "./splitpennen";
+import { handvatRompNotities } from "./handvatnotities";
 import { isTrapBinnen, voorBinnenpapier } from "./kapstappen";
 
 type Doos = Pick<TemplateResultaat, "modulair" | "blokken" | "karton">;
@@ -33,7 +35,13 @@ export function gatenNotities(r: Doos, deel: Pick<RompDeel, "voor">): Tekst[] {
 }
 
 /** De aansluiting `rompNotities`: (1) 27.31: na de splitpennen hangt de romp aan de armen; het beeld toont haar los. (2) BO16: de gaten bij het bouwen. */
-export function rompNotities(r: Doos, deel: RompDeel, s: Pick<HStap, "soort" | "onderdeel" | "fase">, naMontage: boolean): Tekst[] {
+export function rompNotities(r: Doos, deel: RompDeel, s: Pick<HStap, "soort" | "onderdeel" | "fase" | "samenvoeging" | "vlak">, naMontage: boolean): Tekst[] {
+  // FA33, HB5: het vel om het handvatschot, en het gewicht ernaast
+  const handvat = handvatRompNotities(r, deel.voor, s);
+  return handvat.length ? [...eigenNotities(r, deel, s, naMontage), ...handvat] : eigenNotities(r, deel, s, naMontage);
+}
+
+function eigenNotities(r: Doos, deel: RompDeel, s: Pick<HStap, "soort" | "onderdeel" | "fase">, naMontage: boolean): Tekst[] {
   if (naMontage) {
     // 27.35, HB7: de strips van een trap in plaats van armen; een bakje hangt aan de strips en rust, met de trap dicht, op de rand eronder
     const plan = r.modulair?.zwenk;
@@ -44,7 +52,8 @@ export function rompNotities(r: Doos, deel: RompDeel, s: Pick<HStap, "soort" | "
     // (FA25: onder een kap is het eerste bakje smaller dan de doos: het rust op twee stroken restkarton, niet op de rand)
     if (plan?.bakken.some((b) => b.trap && b.romp === deel.romp)) return [{ sleutel: `zwenk.notitie.bakje${(plan.trappen ?? []).some((x) => isTrapBinnen(x) && x.rompen[0] === deel.romp) ? "Kap" : ""}` }];
     if (deel.voor !== "" && !plan?.bakken.some((b) => b.romp === deel.romp)) return [{ sleutel: `zwenk.notitie.${strips ? "bakStrips" : "bakArmen"}` }];
-    return [{ sleutel: `zwenk.notitie.${deel.voor === "" ? (strips ? "doosStrips" : "doos") : "bak"}` }];
+    // (AK6: na "zwenk … open" staan de bakken open: zij gaan eerst dicht, op de rand eronder; de standaard houdt haar tekst, G22)
+    return [{ sleutel: `zwenk.notitie.${deel.voor === "" ? (strips ? "doosStrips" : "doos") : isOpbouwPlan(r) ? "bakDicht" : "bak"}` }];
   }
   // BO17, FA25: de strips komen pas na het binnenpapier van hun ouder: eerst de gaten open
   if (s.soort === "bekleed" && s.fase === 6 && s.onderdeel === "bak") return voorBinnenpapier(r, deel.romp);

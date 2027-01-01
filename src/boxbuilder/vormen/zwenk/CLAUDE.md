@@ -36,6 +36,7 @@ Hoofdstuk 27.31, regels ZN1 tot en met ZN4, met RP1, RP3, RP5 en RP6 voor dozen 
 | `splitpennen.ts` | de splitpennen en het gereedschap per armstel |
 | `stapnotities.ts` | "Let op" bij een stap: de code op elk deel, het paar gaten, de vulringen, de omslag, het kantelen |
 | `bouwhulp.ts` | na het bouwen: de knijpers in de stuklijst, de voetjes vóór de doos op haar onderstel |
+| `handvatnotities.ts` | "Let op" bij een romp met een handvatschot: het vel, het gewicht, het tillen (FA33, KL1) |
 | `rompnotities.ts` | de notitie bij een romp na haar montage |
 | `aansluiting.ts` | de aansluitingen op bouwen, gereedschap en invoer |
 | `beeld.ts` | wat er in 3D onder een open zwenkbak stopt |
@@ -47,6 +48,7 @@ Hoofdstuk 27.31, regels ZN1 tot en met ZN4, met RP1, RP3, RP5 en RP6 voor dozen 
 | `kapstappen.ts` | de stappen van de kap en van een trap onder een kap: volgorde, uitleg, notities (licht) |
 | `handleiding-kap.ts` | de beelden van de kap: het linnen, de sluiting, de kap op de doos, het handvat |
 | `handleiding-trap-binnen.ts` | de beelden van een trap onder een kap: de nokken en de strips binnen in de doos |
+| `handleiding-rand.ts` | het lijmbeeld van een vaste romp op de rand, met de maten (KL1) |
 | `handleiding-gaten.ts` | gaten aftekenen en prikken bij een trap en bij een wand met twee paar gaten |
 | `handleiding-bij.ts` | wat de losse doos van een romp niet weet: de boorgaten bij het bouwen, een klep in een bak die al hangt |
 | `handleiding-beweging.ts` | de laatste stap: de beweging controleren |
