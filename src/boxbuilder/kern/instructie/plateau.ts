@@ -30,6 +30,9 @@ export function plateauLagen(c: ReceptContext): Beeld[] {
   const lagen = new Map<number, Blok3D[]>();
   for (const b of blokken) if (laagVan(b) > 0) lagen.set(laagVan(b), [...(lagen.get(laagVan(b)) ?? []), b]);
   const nrs = [...lagen.keys()].sort((a, b) => a - b);
+  // 27.35, FA25 (0.9.12): ligt laag 1 in dit deel boven (een blokje dat van binnen tegen een wand komt), dan telt de bouwer van onder af
+  const hoogte = (n: number) => middenVan(lagen.get(n)!)[1];
+  if (nrs.length > 1 && hoogte(nrs[0]!) > hoogte(nrs.at(-1)!) + 1e-6) nrs.reverse();
   if (nrs.length < 2) throw new Error(`BE5: de stap ${c.stap.id} heeft geen lagen om te lijmen`);
   // ZN2, V602 (0.9.6): een arm heeft geen gat als de lagen gelijmd worden: eigen zinnen; hij ligt gekanteld (`vorm`)
   const arm = blokken[0]?.groep === "arm";
@@ -45,7 +48,7 @@ export function plateauLagen(c: ReceptContext): Beeld[] {
     const contact = contactVlakken(nieuw, vorige, "alle", 0.5);
     const a = uit.voeg({
       soort: "lijmen",
-      zin: zin(zinnen.lijm, { code: codeOnder, n: String(nrs[i - 1]) }),
+      zin: zin(zinnen.lijm, { code: codeOnder, n: String(i) }),
       noemt: [codeOnder],
       delen: delenVan(onder, (z) => (vorige.includes(z) ? "actie" : "rest")),
       symbolen: [{ soort: "lijm" }],
@@ -55,7 +58,7 @@ export function plateauLagen(c: ReceptContext): Beeld[] {
     // b. de laag erop: recht omlaag, de randen en de gaten gelijk
     const b = uit.voeg({
       soort: "plaatsen",
-      zin: zin(zinnen.leggen, { code, n: String(nrs[i]) }),
+      zin: zin(zinnen.leggen, { code, n: String(i + 1) }),
       noemt: [code],
       delen: [...delenVan(onder, (z) => (vorige.includes(z) ? "gastheer" : "rest")), ...delenVan(nieuw.map((z) => op(z, HOOG)), () => "actie")],
       symbolen: [{ soort: "aandrukken" }],
