@@ -11,6 +11,8 @@ import { boorgaten } from "./boorgaten";
 import { schikStappen, splitpenVan, stapNodig } from "./boorstap";
 import { LETTER_NAMEN, rompNaamVan } from "./namen";
 import { opbouwVan } from "./opbouw";
+import { bakkenBij, gatenBij, isArmDeel, maatLijst } from "./splitpennen";
+import { rompNotities } from "./rompnotities";
 import { bakNamen, rompMaat } from "./zones";
 
 /** ZN2: de groep van de blokken van een arm (3D tekent een arm in zijn echte, schuine vorm: `Blok3D.vorm`). */
@@ -56,7 +58,7 @@ export const ZWENKDOOS: Vorm = {
   // (27.35: ook de rompen zonder armen op de rand: wat erin zit, wordt ook met de zwenkbakken dicht getoetst)
   zwenkendeBakken: (r) => [...(r.modulair?.zwenk?.bakken ?? []), ...(r.modulair?.zwenk?.anderen ?? [])],
   // H27.31, ZN2, DI1, V602 (0.9.6, stap E): een arm: drie platen grijsbord op elkaar lijmen
-  lagenUitleg: (onderdeel) => (onderdeel === "arm" ? "huitleg.armLagen" : undefined),
+  lagenUitleg: (onderdeel) => (isArmDeel(onderdeel) ? "huitleg.armLagen" : undefined),
   gatenUitleg(r, onderdeel) {
     const plan = r.modulair?.zwenk;
     // 27.35, BO15, B13 (0.9.12): bij boren zijn de gaten er al vóór het bouwen: geen stap "aftekenen en prikken"
@@ -64,14 +66,19 @@ export const ZWENKDOOS: Vorm = {
     // 27.35, KL1, KL2: een romp zonder armen (vast of los op de rand) die zelf niets draagt, heeft geen gaten
     const romp = (r.modulair?.rompDelen ?? []).find((d) => d.id === onderdeel)?.romp;
     if ((plan.anderen ?? []).some((a) => a.romp === romp) && !plan.bakken.some((b) => b.maten?.ouder === romp)) return undefined;
-    const wat = onderdeel === "arm" ? "arm" : onderdeel === "bak" ? "doos" : "bak";
-    return { sleutel: `huitleg.splitpengat.${wat}`, waarden: { d: String(plan.splitpen.gat).replace(".", ",") } };
+    // 27.35, AK7 (0.9.12): de gaten van de armstellen bij dit onderdeel; een ander aantal lagen of één zwenkbak: een eigen zin
+    const bakken = bakkenBij(r, onderdeel);
+    const perWand = bakken.reduce((n, b) => n + b.armen.length / 2, 0);
+    const wat = isArmDeel(onderdeel) ? ((bakken[0]?.armen[0]?.blokken.length ?? 3) === 3 ? "arm" : "armLagen") : onderdeel === "bak" ? (perWand === 4 ? "doos" : "doosAantal") : plan.bakken.length === 1 ? "bakEen" : "bak";
+    return { sleutel: `huitleg.splitpengat.${wat}`, waarden: { d: maatLijst(gatenBij(r, onderdeel)), ...(wat === "doosAantal" ? { n: String(perWand) } : {}) } };
   },
   // (27.35, HB3, BO6: met een samenvoeging het aantal van die stap; bij boren de regel met doorsnee en been)
   splitpen: splitpenVan,
   // 27.35, HB3, HB5, HB9, BO14–BO17 (0.9.12): de stappen van de opbouw en van de werkwijze boren
   stappen: schikStappen,
   stapNodig,
+  // 27.31 (de bouwvolgorde); 27.35, BO16 (0.9.12): de notities bij een stap van een losse romp
+  rompNotities,
   // 27.35, BO7, BO8 (0.9.12): bij de werkwijze boren: de boorgaten per kartondeel, uit de draaipunten
   boorgaten,
   // V609: 24 gelijke lagen van de armen (ZA) lieten geen code vrij (BC39)

@@ -16,7 +16,7 @@ import { herzien } from "./herzien";
 import { lusjeBlokken, sluitingBlokken } from "./sluiting3d";
 import { openOpTafel, standVan } from "./stand";
 import type { TemplateResultaat } from "./templates";
-import { losseRompen, type LosseRomp } from "./modulair/romp-los";
+import { bovenrandAanDeVouw, handvatStap } from "./modulair/module/handvat"; import { losseRompen, type LosseRomp } from "./modulair/romp-los";
 import { GROEP_KNOP, GROEP_LIPJE, GROEP_LUS } from "./modulair/modules";
 import { kruisMetInkeping } from "./instructie/geometrie";
 import { GROEP_FOLIE } from "./modulair/module/venster";
@@ -88,7 +88,7 @@ export interface HStap {
    */
   vanger?: { index: number; paar: number };
   /** GP2, GP4 (bouwplan 0.8.6): de greep van een dekseltje, klep of lade (soort `greep`): het lipje of de knop. */
-  greep?: "lipje" | "knop" | "folie" | "acrylspiegel" | "splitpengat" | "boorgat" | "vulling" | "voetjeStrook";
+  greep?: "lipje" | "knop" | "folie" | "acrylspiegel" | "splitpengat" | "vulling" | "voetjeStrook"; /** 27.35, BO15 (0.9.12): een stap die de vorm zelf toevoegt: het recept met deze naam in haar laag van de handleiding; geen lijm, geen droogtijd. */ vormstap?: string;
   /**
    * B8, FP1 (0.9.5): het lusje of de knop van een lade met een frontplaat komt ná "frontplaat passen": de gleuf en de
    * pen gaan door de frontplaat en het front. Die stap ligt dus buiten de fases van BV2 (BV6, GV8 slaan hem over).
@@ -585,7 +585,7 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
         for (const l of r.lades ?? []) if (l.blokken.some((id) => blokken.has(id))) for (const b of lusjes) if (onderdelen.some((x) => x.blokken.includes(b.id) && x.blokken.some((id) => l.blokken.includes(id)))) blokken.add(b.id);
         for (const s of d.r.linnenScharnieren ?? []) if (!gelijmd.has(s.id)) for (const v of [d.voor, ...(d.ook ?? [])]) for (const b of (r.linnenScharnieren ?? []).find((x) => x.id === v + s.id)?.stroken ?? []) blokken.add(b.id);
         const vlakken = eigen.slice(vroeg.length).flatMap((x) => (x.vlak ? [d.voor, ...(d.ook ?? [])].map((v) => v + x.vlak) : []));
-        return { montage: d.montage, blokken: [...blokken], vlakken };
+        return { deel: d.id, montage: d.montage, blokken: [...blokken], vlakken };
       })
     : [];
   const gemonteerd = new Set<string>();
@@ -766,9 +766,9 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
             const gelijk = s.verbinding === "lijm" && (nieuwDeel.herhaling ?? 1) > 1 && s.delen.every((e) => onderdelen.find((y) => y.id === e)?.herhaling === nieuwDeel.herhaling);
             return gelijk ? (x.exemplaren[0] ?? x.blokken) : x.blokken;
           });
-      // V601: de inhoud van de rompen die al binnen af zijn erbij, die van de andere eruit
-      const erin = inhoud.flatMap((x) => (x.montage && gemonteerd.has(x.montage) ? x.blokken : []));
-      const nogNiet = new Set(inhoud.flatMap((x) => (x.montage && gemonteerd.has(x.montage) ? [] : x.blokken)));
+      // V601: de inhoud van de rompen die al binnen af zijn erbij, die van de andere eruit (27.35, HB2: zonder montage is een romp af als zij in het geheel komt)
+      const erin = inhoud.flatMap((x) => ((x.montage ? gemonteerd.has(x.montage) : geheel.has(x.deel)) ? x.blokken : []));
+      const nogNiet = new Set(inhoud.flatMap((x) => ((x.montage ? gemonteerd.has(x.montage) : geheel.has(x.deel)) ? [] : x.blokken)));
       gemonteerd.add(s.id);
       const zichtbaar = (inhoud.length ? [...new Set([...delenVan, ...erin])].filter((id) => !nogNiet.has(id)) : delenVan).filter((id) => {
         const b = perBlok.get(id)!;
@@ -1031,7 +1031,7 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
   const open = (r.scharnieren?.length ?? 0) > 0 || (r.lades?.length ?? 0) > 0;
   // V875 (0.9.7, stap E): een open bak (zonder deksel, klep, kast of helften) wordt niet gesloten
   const openBak = !open && onderdelen.every((x) => ["bak", "schotten", "steun", "inzet", "voetjes", "etiketvak"].includes(x.soort));
-  uit.push({ id: open ? "klaar" : "drogen", soort: "klaar", kop: { sleutel: "tstap.klaar.kop" }, uitleg: { sleutel: r.template === "chitsu" ? "tstap.drogenOpen.uitleg" : `tstap.drogen${blokken.some((b) => b.groep === GROEP_VULLING) ? "Vulling" : ""}.uitleg${openBak ? "Bak" : ""}` }, bouw: [], codes: [], scharnieren: [], zichtbaar: blokken.map((b) => b.id), nieuw: [] }); vormVan(r).stappen?.(r, uit); // 27.35, HB3, BO14, BO15: de vorm schikt de stappen
+  uit.push({ id: open ? "klaar" : "drogen", soort: "klaar", kop: { sleutel: "tstap.klaar.kop" }, uitleg: { sleutel: r.template === "chitsu" ? "tstap.drogenOpen.uitleg" : `tstap.drogen${blokken.some((b) => b.groep === GROEP_VULLING) ? "Vulling" : ""}.uitleg${openBak ? "Bak" : ""}` }, bouw: [], codes: [], scharnieren: [], zichtbaar: blokken.map((b) => b.id), nieuw: [] }); handvatStap(r, uit); vormVan(r).stappen?.(r, uit); // 27.35, MO3: de lagen van het handvatschot; HB3, BO14, BO15: de vorm schikt de stappen
   // 6.1: een code die bij meer onderdelen hoort (P van de ladekast): per stap de eigen delen
   const codeOnderdelen = new Map<string, Set<string>>();
   for (const x of onderdelen) for (const id of x.blokken) {
@@ -1047,7 +1047,7 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
   }
   // V601: in de eerste stap van een romp met een montage: haar inhoud komt later
   if (inhoud.length) {
-    const tot = inhoud.map((x) => ({ ...x, tot: uit.findIndex((s) => s.samenvoeging === x.montage) }));
+    const tot = inhoud.filter((x) => x.montage).map((x) => ({ ...x, tot: uit.findIndex((s) => s.samenvoeging === x.montage) }));
     for (const x of tot) {
       uit.forEach((s, i) => { if (s.vlak && i < x.tot && x.vlakken.includes(s.vlak)) s.vlakLater = true; });
       const na = uit[x.tot + 1];
@@ -1072,7 +1072,7 @@ export function stappenVanGeheel(o: Ontwerp, r: TemplateResultaat): HStap[] {
     // GP4 (bouwplan 0.8.6): de knop wordt door een gat vastgezet: geen lijm, geen droogtijd
     if (s.soort === "greep" && s.greep === GROEP_KNOP) return;
     // ZN3 (0.9.6): een gat prikken en een splitpen vastzetten: geen lijm, geen droogtijd
-    if (s.greep === "splitpengat" || s.greep === "boorgat") return; // (27.35, BO15: boren: ook geen lijm)
+    if (s.greep === "splitpengat" || s.vormstap) return; // (27.35, BO15: een eigen stap van de vorm: ook geen lijm)
     // H28, MF2, MF3 (0.9.0, V259): zelfklevende folie op het papier: geen lijm, geen droogtijd
     if (s.magneet && r.magneet?.paar === "folie" && r.magneet.opPapier) return;
     // FP3 (0.9.5, stap H; paginacontrole): het "skelet" van een frontplaat is één losse plaat: geen lijm, geen droogtijd
@@ -1137,7 +1137,7 @@ export function stapBlokken(r: TemplateResultaat, stap: Pick<HStap, "soort" | "o
     let b = eigenBlokken(r, metPlaten, basis).filter((z) => zicht.has(z.id));
     // SC4: schotten bekleden: één schot per soort (SL, SK), los en plat op de tafel, naast elkaar; geen samengesteld kruis
     // MG23, V1000 (0.9.7, STOP 3, antwoord 10): de magneetsteun ook: hetzelfde recept en beeld als een steun
-    if ((x.soort === "schotten" || x.soort === "steun" || x.id.startsWith("magneetsteun.")) && stap.fase === 3) return platteSchotten(b, herzien(r), eigenVellen(r));
+    if ((x.soort === "schotten" || x.soort === "steun" || x.id.startsWith("magneetsteun.")) && stap.fase === 3) return platteSchotten(bovenrandAanDeVouw(b), herzien(r), eigenVellen(r));
     // H27.25, LW2 (V341): een losse wand ligt in haar eigen stappen plat, de eerste zijde boven (zoals een dek)
     const zijde = r.modulair?.losseWanden?.some((w) => w.id === x.id) ? r.bekleding.find((v) => v.id === `${x.id}.zijde`)?.blokken[0]?.alleen?.[0] : undefined;
     const normaal: Record<string, Vec3> = { voor: [0, 0, 1], achter: [0, 0, -1], links: [-1, 0, 0], rechts: [1, 0, 0] };
@@ -1311,7 +1311,7 @@ function dekkingVan(o: Ontwerp, r: TemplateResultaat, stappen: HStap[]): string[
     if (s.soort === "klaar" || s.soort === "karton") continue;
     const focus = s.nieuw.length > 0 || s.vlak !== undefined || s.scharnieren.length > 0 || s.sluiting || s.soort === "samenvoegen" || (s.lusjes ?? 0) > 0 || s.magneet || s.vanger !== undefined
       // 27.31 (0.9.6, V604, V607): de gaten voor de splitpennen en de strook om de voetjes tonen hun eigen werk (recept `greep`)
-      || s.greep === "splitpengat" || s.greep === "boorgat" || s.greep === "voetjeStrook";
+      || s.greep === "splitpengat" || s.vormstap !== undefined || s.greep === "voetjeStrook";
     if (!focus) fouten.push(`stap ${s.nummer} (${s.id}) toont alleen het eindresultaat`);
   }
   if (stappen.at(-1)?.soort !== "klaar") fouten.push("de laatste stap is niet Klaar");

@@ -3,11 +3,13 @@
 // Zwaar: draait met `npm run test:zwaar:boxbuilder`.
 import { JSDOM } from "jsdom";
 import { beforeAll, describe, expect, it } from "vitest";
+import { vulBekleding } from "../../../src/boxbuilder/kern/bekleding/toewijzing";
 import { handleidingStappen } from "../../../src/boxbuilder/kern/handleiding";
 import { BEELDPROEF, splitsBekend } from "../../../src/boxbuilder/kern/instructie/proef";
+import type { Ontwerp } from "../../../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
 import { maakHandleidingVan } from "../../../src/boxbuilder/pdf/handleiding";
-import { doos6 } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
+import { doos2, doos6, metMaten, uitneembaar } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
 import { proef } from "../../helpers/composities";
 import { getBBoxLibron } from "../../helpers/dom";
 
@@ -19,6 +21,38 @@ beforeAll(() => {
   }
   const proto = (window as unknown as { SVGElement: { prototype: Record<string, unknown> } }).SVGElement.prototype;
   proto.getBBox ??= getBBoxLibron;
+});
+
+/** De voorbeelden, een doos met alleen een vaste of alleen een losse romp (KL1, KL2), en een armstel met een eigen splitpen, breedte en lagen (AK7). */
+const K = { Li: 300, Wi: 150, Hi: 60, hb: 60 };
+const metArmstel = (gaten?: "boren"): Ontwerp => {
+  const o = structuredClone(doos6());
+  const z = o.modulair!.zwenk!;
+  z.opbouw!.armstellen = { ...z.opbouw!.armstellen, a2: { soort: "ketting", lagen: 3, breedte: 20, splitpen: 4 } };
+  if (!gaten) delete z.gaten;
+  return o;
+};
+const ONTWERPEN: Record<string, () => Ontwerp> = {
+  doos6,
+  doos2,
+  uitneembaar,
+  "alleen vast, midden": () => metMaten(K, { knopen: { r1: { plaats: { op: "midden" }, koppeling: { soort: "vast" } } } }),
+  "alleen vast, links": () => metMaten(K, { knopen: { r1: { plaats: { op: "links" }, koppeling: { soort: "vast" } } } }),
+  "alleen vast, hele rand": () => metMaten(K, { knopen: { r1: { plaats: { op: "heleRand" }, koppeling: { soort: "vast" } } } }),
+  "alleen los": () => metMaten(K, { knopen: { r1: { plaats: { op: "links" }, koppeling: { soort: "los" } } } }),
+  "twee armstellen, boren": () => metArmstel("boren"),
+  "twee armstellen, prikken": () => metArmstel(),
+};
+describe("HB1–HB9, KL1, KL2, AK7: geen tellende melding van de beeldcontroles", () => {
+  for (const [naam, maak] of Object.entries(ONTWERPEN)) {
+    it(naam, () => {
+      const o = vulBekleding(maak());
+      const r = berekenTemplate(o);
+      const f = proef({ id: naam, kaart: naam, variant: "standaard" as never, maak: () => o });
+      const { fouten } = splitsBekend(Object.fromEntries(BEELDPROEF.map((c) => [c, f[c] ?? []])), handleidingStappen(o, r), r, o);
+      expect(fouten).toEqual([]);
+    }, 240_000);
+  }
 });
 
 describe("doos 6: de hele handleiding", () => {

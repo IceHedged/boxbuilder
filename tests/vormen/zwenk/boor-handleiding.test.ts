@@ -39,7 +39,7 @@ describe("BO14–BO17: de volgorde van doos 6 bij boren", () => {
       "zwenkbak~bak.skelet", "zwenkbak~bak.buiten:bak.buiten",
       "r1~bak.skelet", "samen.vastOpRand.r1",
       "arm.buiten:arm.buiten", "samen.armenOpDoos", "bak~bak.binnen:bak.binnen",
-      "samen.bakkenOpArmen", "zwenkbak~bak.binnen:bak.binnen", "klaar",
+      "samen.bakkenOpArmen", "zwenkbak~bak.binnen:bak.binnen", "beweging", "klaar",
     ]);
     expect(stappen.map((s) => s.nummer)).toEqual(ids.map((_, i) => i + 1));
   });
@@ -73,7 +73,7 @@ describe("BO15, BO18: de stap boren", () => {
     expect(zin(h.kop)).toBe("Gaten boren");
     expect(zin(h.uitleg)).toMatch(/^Boor op elk kruisje een gat van 3 mm: 48 gaten in totaal\. .*aftekentekening\.$/);
     expect(zin(h.uitleg, "en")).toMatch(/^Drill a 3 mm hole on each cross: 48 holes in all\./);
-    expect([h.drogen, h.onderdeel, h.greep]).toEqual([undefined, undefined, "boorgat"]);
+    expect([h.drogen, h.onderdeel, h.vormstap]).toEqual([undefined, undefined, "boorgat"]);
   });
   it("het recept noemt elk deel met het juiste aantal: 4 per wand B (× 2), 2 per wand BZ (× 4), 2 per arm ZA (× 8)", () => {
     expect(s.beelden.map((b) => zin(b.zin))).toEqual([
@@ -143,7 +143,7 @@ describe("BO17: prikken bij het bevestigen", () => {
 
 describe("BO6: de hulpmiddelen van doos 6", () => {
   it("de splitpen met doorsnee 3 en been 12 (16 stuks), een boor van 3 mm, een priem of schroefpons", () => {
-    expect(r.hulpmiddelen).toEqual([{ code: "splitpenBeen", lengte: 12, breedte: 3, aantal: 16 }, { code: "boor", lengte: 0, breedte: 3, aantal: 1 }, { code: "priemPons", lengte: 0, breedte: 0, aantal: 1 }]);
+    expect(r.hulpmiddelen).toEqual([{ code: "splitpenBeen", lengte: 12, breedte: 3, aantal: 16, regel: "hulpmiddel.regel.splitpenBeen" }, { code: "boor", lengte: 0, breedte: 3, aantal: 1, regel: "hulpmiddel.regel.boor" }, { code: "priemPons", lengte: 0, breedte: 0, aantal: 1, regel: "hulpmiddel.priemPons" }]);
     expect(r.hulpmiddelen!.map((h) => hulpmiddelTekst(h, "nl"))).toEqual(["Splitpen 3 mm, been 12 mm, 16 stuks", "Boor 3 mm", "Priem of schroefpons"]);
     expect(r.hulpmiddelen!.map((h) => hulpmiddelTekst(h, "en"))).toEqual(["Split pin 3 mm, leg 12 mm, 16 pieces", "Drill bit 3 mm", "Awl or screw punch"]);
   });

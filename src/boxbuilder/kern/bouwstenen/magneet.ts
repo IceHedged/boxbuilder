@@ -398,10 +398,8 @@ export function hulpmiddelRegel(h: Hulpmiddel, tk: { t: (sleutel: string) => str
   if (h.code === "acrylspiegel") return `${h.aantal > 1 ? `${h.aantal}× ` : ""}${tk.t("hulpmiddel.acrylspiegel")} (${tk.t(`vorm.${h.omtrek ?? "rechthoek"}`)}) ${g(h.lengte)} × ${g(h.breedte)} × ${g(h.dikte ?? 0)}`;
   // 27.31, ZN3 (0.9.6, V529): "Splitpen 4 × 15, 16 stuks": de doorsnee (breedte) × de lengte
   if (h.code === "splitpen") return `${tk.t("hulpmiddel.splitpen")} ${g(h.breedte)} × ${g(h.lengte)}, ${h.aantal} ${tk.t("hulpmiddel.stuks")}`;
-  // 27.35, BO6 (0.9.12): bij boren: "Splitpen 3 mm, been 12 mm, 16 stuks", "Boor 3 mm" en "Priem of schroefpons"
-  if (h.code === "splitpenBeen") return `${tk.t("hulpmiddel.splitpen")} ${g(h.breedte)} mm, ${tk.t("hulpmiddel.been")} ${g(h.lengte)} mm, ${h.aantal} ${tk.t("hulpmiddel.stuks")}`;
-  if (h.code === "boor") return `${tk.t("hulpmiddel.boor")} ${g(h.breedte)} mm`;
-  if (h.code === "priemPons") return tk.t("hulpmiddel.priemPons");
+  // 27.35, BO6 (0.9.12): een hulpmiddel met een eigen regel (de vorm geeft de sleutel): "Boor 3 mm"
+  if (h.regel) return tk.t(h.regel).replace("{l}", g(h.lengte)).replace("{b}", g(h.breedte)).replace("{n}", String(h.aantal));
   // 27.31, SI1 (0.9.6, V536): "Vulling 106,5 × 99,5 × 3"; meer dan één: "2× Vulling …"
   if (h.code === "vulling") return `${h.aantal > 1 ? `${h.aantal}× ` : ""}${tk.t("hulpmiddel.vulling")} ${g(h.lengte)} × ${g(h.breedte)} × ${g(h.dikte ?? 0)}`;
   // 27.31, SI2 (0.9.6, V537): "4 voetjes Ø 10 × 5" (gekochte voetjes: doorsnee × hoogte)

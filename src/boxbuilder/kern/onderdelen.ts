@@ -74,8 +74,8 @@ export interface Samenvoeging {
   voor?: Record<string, number>;
   /** H12.7: vakdiagram van dit segment (schotten plaatsen). */
   segment?: string;
-  /** A10: maat pas na passen bekend (stopstrook). */
-  meetNa?: boolean;
+  /** A10: maat pas na passen bekend (stopstrook). */ meetNa?: boolean;
+  /** 27.35, KL1 (0.9.12): het nieuwe deel staat met zijn bodem op de bovenrand van het eerste (het papier van beide ertussen): daar komt de lijm. */ opRand?: true;
   /** LC8 (bouwplan 0.8.6): het geschoven deel blijft daarna in de gastheer (een lade in een cel): later staat het erbij. */
   blijftIn?: true;
   /** HM4, N52: de plaat van de kast waar het nieuwe onderdeel op gelijmd wordt ("K1", "K3"); niet uit het contact geraden. */

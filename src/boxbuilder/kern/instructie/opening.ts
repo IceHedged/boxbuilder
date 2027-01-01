@@ -15,7 +15,7 @@ import { vouwenOmRand } from "./vouw";
 import { contextVan } from "../bekleding/uitslagen";
 import type { Bekledingsvlak } from "../bekleding/vlakken";
 import { vlakIdsVan } from "../bekleding/toewijzing";
-import { lidSleutel, vlakFase } from "../onderdelen";
+import { lidSleutel, vlakFase } from "../onderdelen"; import { dekkenElkaar } from "./geometrie"; import { HANDVAT_CODE } from "../modulair/module/handvat";
 import { stapBlokken } from "../handleiding";
 
 /** HM5: het uitgesneden stuk hangt zo hoog boven zijn plaats. */
@@ -519,8 +519,8 @@ function staandSchot(c: ReceptContext, plaat: Plaat, stukken: Blok3D[], vorige: 
   if (x?.soort !== "schotten") return beelden;
   const eigenRecept = (b: Blok3D) => isPlaatStuk(b, plaat.code);
   const doelen = beelden[0]?.delen.filter((d) => eigenRecept(d.blok)).map((d) => d.blok) ?? [];
-  if (doelen.length !== stukken.length) return beelden;
-  const h = omhulling(stukken);
+  // (27.35, MO3: het handvatschot heeft in 3D grovere bogen dan op het karton: dan telt welk oppervlak de stukken samen dekken)
+  const grof = doelen.length !== stukken.length; if (grof && plaat.code !== HANDVAT_CODE) return beelden; const h = omhulling(stukken);
   const maat = (k: number) => h.max[k]! - h.min[k]!;
   const [a0, a1, a2] = [0, 1, 2].sort((p, q) => maat(q) - maat(p)) as [number, number, number];
   const hr = omhulling(doelen);
@@ -531,7 +531,7 @@ function staandSchot(c: ReceptContext, plaat: Plaat, stukken: Blok3D[], vorige: 
     r[3] = teken > 0 ? doel - h.min[as]! : doel + h.max[as]!;
     return r;
   };
-  const past = (M: Mat) => stukken.every((z) => {
+  const past = (M: Mat) => grof ? dekkenElkaar(stukken.map((z) => transformeer(z, M)), doelen) : stukken.every((z) => {
     const t = transformeer(z, M);
     return doelen.some((d) => [0, 1, 2].every((k) => Math.abs(t.min[k]! - d.min[k]!) < 0.5 && Math.abs(t.max[k]! - d.max[k]!) < 0.5));
   });

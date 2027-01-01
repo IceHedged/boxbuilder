@@ -1,0 +1,38 @@
+// H27, 27.31 (de bouwvolgorde van de zwenkniveaus) en 27.35 HB2, BO15, BO16 (0.9.12, fase D): de notities van de zwenkdoos bij
+// een stap van een losse romp: dat zij al aan de armen hangt, en hoe een voorgeboorde wand moet staan. Dit bestand hoort
+// bij de lichte laag: geen import van de regels. Zuivere functies, geen DOM. Alle maten in mm.
+import type { HStap, Tekst } from "../../kern/handleiding";
+import type { RompDeel } from "../../kern/modulair/module/gedeeld";
+import type { TemplateResultaat } from "../../kern/templates/type";
+import { boorgatenInBlokken } from "./boorgaten";
+
+type Doos = Pick<TemplateResultaat, "modulair" | "blokken" | "karton">;
+const mm = (x: number) => String(Math.round(x * 10) / 10).replace(".", ",");
+
+/**
+ * BO15, BO16: bij boren zitten de gaten in de wanden vóór het bouwen. Per code van een wand van deze romp: hoe hoog de gaten
+ * boven de onderrand horen, en of een wand die andersom staat, niet past (de gaten zijn niet gelijk naar beide einden).
+ */
+export function gatenNotities(r: Doos, deel: Pick<RompDeel, "voor">): Tekst[] {
+  const perId = new Map(r.blokken.map((b) => [b.id, b]));
+  const van = (id: string) => id.slice(0, id.indexOf("~") + 1);
+  const wanden = new Map<string, { code: string; gaten: { x: number; y: number; d: number }[] }>();
+  for (const g of boorgatenInBlokken(r)) {
+    if (van(g.blok) !== deel.voor || perId.get(g.blok)?.groep !== "bak") continue;
+    const w = wanden.get(g.blok) ?? { code: g.code, gaten: [] };
+    w.gaten.push(g);
+    wanden.set(g.blok, w);
+  }
+  return [...new Set([...wanden.values()].map((w) => w.code))].map((code): Tekst => {
+    const w = [...wanden.values()].find((x) => x.code === code)!;
+    const lengte = r.karton.find((k) => k.code === code)?.lengte ?? 0;
+    const midden = w.gaten.every((a) => w.gaten.some((b) => Math.abs(lengte - a.x - b.x) < 0.1 && a.d === b.d));
+    return { sleutel: `nodig.gatenWand${midden ? "" : "Eind"}`, waarden: { code, y: [...new Set(w.gaten.map((g) => mm(g.y)))].join(" / ") } };
+  });
+}
+
+/** De aansluiting `rompNotities`: (1) 27.31: na de splitpennen hangt de romp aan de armen; het beeld toont haar los. (2) BO16: de gaten bij het bouwen. */
+export function rompNotities(r: Doos, deel: RompDeel, s: Pick<HStap, "soort" | "onderdeel" | "fase">, naMontage: boolean): Tekst[] {
+  if (naMontage) return [{ sleutel: `zwenk.notitie.${deel.voor === "" ? "doos" : "bak"}` }];
+  return s.soort === "bouw" && s.onderdeel === "bak" && s.fase === 1 ? gatenNotities(r, deel) : [];
+}

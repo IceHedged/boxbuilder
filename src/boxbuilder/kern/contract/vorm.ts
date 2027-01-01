@@ -9,6 +9,7 @@ import type { HStap, Tekst } from "../handleiding";
 import type { Beeld } from "../instructie/handeling";
 import type { Beelden, ReceptContext } from "../instructie/recept";
 import type { Basis, BasisRegel } from "../modulair/basis";
+import type { RompDeel } from "../modulair/module/gedeeld";
 import type { BasisWissel } from "../modulair/basis-wissel";
 import type { Kant, Modulair } from "../modulair/boom";
 import type { Gereedschap, Weigering } from "../modulair/gereedschap";
@@ -50,12 +51,18 @@ export interface Vorm {
   /**
    * H5, ZN3: de splitpennen: hun maten, het gat en het aantal (de verbinding "splitpen" en de greep "splitpengat").
    * 27.35, HB3, BO6: met een samenvoeging: `inStap` = het aantal splitpennen van die stap (ontbreekt: de helft); `been`: de regel noemt de doorsnee en het been.
+   * 27.35, AK7: `soorten`: de splitpennen van die stap per maat (ontbreekt: één maat); met een onderdeel als `stap`: `gat` of `gatTekst` ("3,5 / 4,5") van dat onderdeel.
    */
-  splitpen?(r: MetPlan, samenvoeging?: string): ZwenkMaten["splitpen"] & { inStap?: number; been?: boolean };
+  splitpen?(r: MetPlan, stap?: string): ZwenkMaten["splitpen"] & { inStap?: number; been?: boolean; soorten?: { doorsnee: number; lengte: number; aantal: number }[]; gatTekst?: string };
   /** H6, 27.35 BO6, BO15, BO17: wat een stap van de vorm nog nodig heeft: hulpmiddelen en notities bij de kolom "Nodig". */
-  stapNodig?(r: Pick<TemplateResultaat, "modulair" | "blokken" | "karton">, s: Pick<HStap, "id" | "greep" | "samenvoeging">): { hulp?: Tekst[]; notities?: Tekst[] } | undefined;
+  stapNodig?(r: Pick<TemplateResultaat, "modulair" | "blokken" | "karton">, s: Pick<HStap, "id" | "vormstap" | "samenvoeging">): { hulp?: Tekst[]; notities?: Tekst[] } | undefined;
+  /**
+   * H6, RP5, ZN3, V601 (27.35, HB2, BO16): de notities van de vorm bij een stap van een losse doos (`deel`: haar romp). `naMontage`:
+   * de eerste stap nadat de romp in het geheel kwam. `r` is het geheel.
+   */
+  rompNotities?(r: Pick<TemplateResultaat, "modulair" | "blokken" | "karton">, deel: RompDeel, s: Pick<HStap, "soort" | "onderdeel" | "fase">, naMontage: boolean): Tekst[];
   /** H5, 27.35 HB3, BO14, BO15: de vorm schikt de stappen van het geheel (vóór de droogtijd en de nummers): een stap erbij, een andere plaats, een andere kop of uitleg. */
-  stappen?(r: Pick<TemplateResultaat, "modulair" | "blokken" | "karton">, uit: Omit<HStap, "nummer" | "aanzicht">[]): void;
+  stappen?(r: Pick<TemplateResultaat, "modulair" | "blokken" | "karton" | "scharnieren" | "lades">, uit: Omit<HStap, "nummer" | "aanzicht">[]): void;
   /** H5, 27.35 BO8: per code van een kartondeel de boorgaten van één exemplaar: x vanaf de linkerrand, y vanaf de onderrand (karton, van buiten gezien), d = de doorsnee; undefined: geen boren. */
   boorgaten?(r: Pick<TemplateResultaat, "modulair" | "blokken" | "karton">): Readonly<Record<string, readonly { x: number; y: number; d: number }[]>> | undefined;
   /** H6, V609: de kartondelen één keer op de tafel: altijd, of boven 45 delen. */
@@ -160,6 +167,8 @@ export interface VormRegels {
   rompBasis?(o: Ontwerp, romp: string | undefined): TemplateResultaat;
   /** H2: de onderdelen en samenvoegingen; undefined: het bouwplan van de basisdoos en de modules. */
   bouwplan?(r: TemplateResultaat, bekleding: Parameters<TemplateInfo["bouwplan"]>[1]): Bouwplan | undefined;
+  /** H5, RP5, 27.35 MO2, MO3: een romp als losse doos voor de handleiding, zoals de vorm haar bouwt (`los`: de kale losse doos); ontbreekt: `bereken(los)`. */
+  losseDoos?(o: Ontwerp, romp: string, los: Ontwerp, bereken: (o: Ontwerp) => TemplateResultaat): { ontwerp: Ontwerp; r: TemplateResultaat };
   /** H6, LO2: de stand met de rompen open en de lades dicht. */
   rompenOpen?(r: TemplateResultaat): Stand;
   /** H6, V577, V619: de koppen van de splitpennen (geen karton, niet in `blokken`), voor 3D en de beelden. */
@@ -179,6 +188,6 @@ export interface VormHandleiding {
   samen?: Partial<Record<Verbinding, (c: ReceptContext, s: Samenvoeging, uit: Beelden, dicht: Blok3D[]) => Beeld[]>>;
   /** H6, N52 a (V786): de beelden van een bekleedstap, aangevuld door de vorm (de rompen dicht tijdens het bekleden). */
   bekleed?(c: Pick<ReceptContext, "r" | "alle" | "stap">, beelden: Beeld[]): Beeld[];
-  /** H6: de beelden van een stap met deze greep. */
+  /** H6: de beelden van een stap met deze greep of een eigen stap van de vorm (`HStap.vormstap`). */
   greep?: Partial<Record<string, (c: ReceptContext) => Beeld[]>>;
 }

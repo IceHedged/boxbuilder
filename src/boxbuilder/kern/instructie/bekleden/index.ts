@@ -645,7 +645,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
     const kies = soort === "strook" || soort === "veelhoekKraag" ? (p: Paneel[]) => eersteWand(p, u) : soort === "kruis" && (herzien(c.r) || c.o.modulair?.losVan !== undefined) ? (bodemA ? opBodem : middenVanVel)
       // HL6, ZN2 (V788; O-096-83 (1)): het vel om een arm begint bij het middenpaneel, ook bij dik karton: vanaf 2,8 mm is de strook
       // van een lange zijde groter dan het middenpaneel, en dan klopten de rondes niet met de zinnen
-      : soort === "plaat" && herzien(c.r) && c.stap.onderdeel === "arm" ? middenVanVel : undefined;
+      : soort === "plaat" && herzien(c.r) && /^arm(\.\d+)?$/.test(c.stap.onderdeel ?? "") ? middenVanVel : undefined;
     // de strook begint aan de wand aan de kant van de kijker (voor, rechts)
     // BR7c, KH4 (STOP 2): heeft de strook een overlap, dan begint hij aan de wand waarbij de overlap op een zichtbare
     // wand komt (voor of rechts): de overlap wordt in het vooraanzicht vastgezet, geen beeld van achter

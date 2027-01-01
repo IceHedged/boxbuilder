@@ -402,3 +402,14 @@ export function kruisMetInkeping(a: Blok3D, b: Blok3D): boolean {
   const door = (x: Blok3D, y: Blok3D, as: number) => x.min[as]! < y.min[as]! - 0.5 && x.max[as]! > y.max[as]! + 0.5;
   return Math.abs(o[da]! - ma[da]!) < 0.01 && Math.abs(o[db]! - mb[db]!) < 0.01 && door(a, b, db) && door(b, a, da);
 }
+
+/**
+ * 27.35, MO3 (0.9.12): dekken twee verzamelingen stukken van één plaat hetzelfde vlak? Van elk stuk ligt het midden in een stuk van de
+ * andere verzameling (op 0,5). Zo past een plaat met grove bogen (3D) op dezelfde plaat met fijne bogen (het karton), en een
+ * gat dat niet in het midden zit, past alleen in de goede stand.
+ */
+export function dekkenElkaar(a: readonly Blok3D[], b: readonly Blok3D[]): boolean {
+  const erin = (xs: readonly Blok3D[], ys: readonly Blok3D[]) =>
+    xs.every((x) => ys.some((y) => [0, 1, 2].every((k) => { const m = (x.min[k]! + x.max[k]!) / 2; return m > y.min[k]! - 0.5 && m < y.max[k]! + 0.5; })));
+  return erin(a, b) && erin(b, a);
+}

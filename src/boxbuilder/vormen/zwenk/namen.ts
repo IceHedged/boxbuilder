@@ -4,6 +4,7 @@
 // Zuivere functies, geen DOM.
 import type { RompNaam } from "../../kern/modulair/romp-bediening";
 import type { Ontwerp } from "../../kern/ontwerp";
+import type { TemplateResultaat } from "../../kern/templates/type";
 import { lagenVan, opbouwVan, ROMP_LINKS, ROMP_RECHTS, type Knoop, type Opbouw } from "./opbouw";
 import { DOOS } from "./zones";
 
@@ -96,4 +97,21 @@ export function rompNaamVan(o: Pick<Ontwerp, "modulair">, romp: string): RompNaa
   if (k.koppeling.soort === "los") return { sleutel: kant === "links" ? "box.romp.losLinks" : kant === "rechts" ? "box.romp.losRechts" : "box.romp.losseBak" };
   if (midden) return { sleutel: "box.romp.middenbak" };
   return { sleutel: "box.romp.vasteBak", nummer: lagenVan(ob, DOOS).get(romp) ?? 1 };
+}
+
+/**
+ * BO2, AK7 (27.31, armen en draaipunten: 3 lagen): de naam van de armplaat noemt het aantal lagen uit het ontwerp: bij boren 2, of
+ * wat het armstel zegt. Drie lagen en de code ZA: de naam van altijd (`deel.ZA`), het resultaat verandert niet.
+ */
+export function metArmNamen(r: TemplateResultaat): TemplateResultaat {
+  const lagen = new Map<string, number>();
+  for (const a of (r.modulair?.zwenk?.bakken ?? []).flatMap((b) => b.armen)) {
+    const code = r.blokken.find((b) => b.id === a.blokken[0])?.code;
+    if (code !== undefined && !lagen.has(code)) lagen.set(code, a.blokken.length);
+  }
+  const naam = (code: string): string | undefined => {
+    const n = lagen.get(code);
+    return n === undefined || (n === 3 && code === "ZA") ? undefined : n === 3 ? "deel.ZA" : `deel.ZA.lagen${n}`;
+  };
+  return r.karton.some((k) => naam(k.code) !== undefined) ? { ...r, karton: r.karton.map((k) => (naam(k.code) !== undefined ? { ...k, naam: naam(k.code)! } : k)) } : r;
 }
