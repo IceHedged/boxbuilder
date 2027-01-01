@@ -11,6 +11,7 @@ import { boorgaten } from "./boorgaten";
 import { schikStappen, splitpenVan, stapNodig } from "./boorstap";
 import { LETTER_NAMEN, rompNaamVan } from "./namen";
 import { opbouwVan } from "./opbouw";
+import { rompNotities } from "./rompnotities";
 import { bakNamen, rompMaat } from "./zones";
 
 /** ZN2: de groep van de blokken van een arm (3D tekent een arm in zijn echte, schuine vorm: `Blok3D.vorm`). */
@@ -72,6 +73,8 @@ export const ZWENKDOOS: Vorm = {
   // 27.35, HB3, HB5, HB9, BO14–BO17 (0.9.12): de stappen van de opbouw en van de werkwijze boren
   stappen: schikStappen,
   stapNodig,
+  // 27.31 (de bouwvolgorde); 27.35, BO16 (0.9.12): de notities bij een stap van een losse romp
+  rompNotities,
   // 27.35, BO7, BO8 (0.9.12): bij de werkwijze boren: de boorgaten per kartondeel, uit de draaipunten
   boorgaten,
   // V609: 24 gelijke lagen van de armen (ZA) lieten geen code vrij (BC39)

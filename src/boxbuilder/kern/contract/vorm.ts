@@ -9,6 +9,7 @@ import type { HStap, Tekst } from "../handleiding";
 import type { Beeld } from "../instructie/handeling";
 import type { Beelden, ReceptContext } from "../instructie/recept";
 import type { Basis, BasisRegel } from "../modulair/basis";
+import type { RompDeel } from "../modulair/module/gedeeld";
 import type { BasisWissel } from "../modulair/basis-wissel";
 import type { Kant, Modulair } from "../modulair/boom";
 import type { Gereedschap, Weigering } from "../modulair/gereedschap";
@@ -54,6 +55,11 @@ export interface Vorm {
   splitpen?(r: MetPlan, samenvoeging?: string): ZwenkMaten["splitpen"] & { inStap?: number; been?: boolean };
   /** H6, 27.35 BO6, BO15, BO17: wat een stap van de vorm nog nodig heeft: hulpmiddelen en notities bij de kolom "Nodig". */
   stapNodig?(r: Pick<TemplateResultaat, "modulair" | "blokken" | "karton">, s: Pick<HStap, "id" | "vormstap" | "samenvoeging">): { hulp?: Tekst[]; notities?: Tekst[] } | undefined;
+  /**
+   * H6, RP5, ZN3, V601 (27.35, HB2, BO16): de notities van de vorm bij een stap van een losse doos (`deel`: haar romp). `naMontage`:
+   * de eerste stap nadat de romp in het geheel kwam. `r` is het geheel.
+   */
+  rompNotities?(r: Pick<TemplateResultaat, "modulair" | "blokken" | "karton">, deel: RompDeel, s: Pick<HStap, "soort" | "onderdeel" | "fase">, naMontage: boolean): Tekst[];
   /** H5, 27.35 HB3, BO14, BO15: de vorm schikt de stappen van het geheel (vóór de droogtijd en de nummers): een stap erbij, een andere plaats, een andere kop of uitleg. */
   stappen?(r: Pick<TemplateResultaat, "modulair" | "blokken" | "karton">, uit: Omit<HStap, "nummer" | "aanzicht">[]): void;
   /** H5, 27.35 BO8: per code van een kartondeel de boorgaten van één exemplaar: x vanaf de linkerrand, y vanaf de onderrand (karton, van buiten gezien), d = de doorsnee; undefined: geen boren. */

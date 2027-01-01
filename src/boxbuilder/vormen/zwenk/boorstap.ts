@@ -73,14 +73,20 @@ export function schikStappen(r: Doos, uit: Stap[]): void {
       const naam = naamIn(r, deel, "romp");
       // KL1: lijmen, met de maat tot de kopwand; KL2: los op de rand, zonder lijm
       s.kop = { sleutel: `samen.${soort}.kop`, ...naam };
-      s.uitleg = { sleutel: `samen.${soort}.uitleg`, sleutels: { ...naam.sleutels, ouder: ouder === DOOS ? "lid.zwenkDoos" : "lid.rompOpRand" }, waarden: { ...naam.waarden, ...(soort === SAMEN.vast ? { a: mm(totKopwand(r, deel)) } : {}) } };
+      // (KL1, HB5: "De armen komen daarna" alleen als de ouder armen draagt)
+      const kaal = soort === SAMEN.vast && !plan.bakken.some((b) => (b.maten?.ouder ?? DOOS) === ouder);
+      s.uitleg = { sleutel: `samen.${soort}.uitleg${kaal ? "ZonderArmen" : ""}`, sleutels: { ...naam.sleutels, ouder: ouder === DOOS ? "lid.zwenkDoos" : "lid.rompOpRand" }, waarden: { ...naam.waarden, ...(soort === SAMEN.vast ? { a: mm(totKopwand(r, deel)) } : {}) } };
     }
     for (const [soort, sleutel] of [[SAMEN.armen, "armenOpRomp"], [SAMEN.bakken, "bakkenOpRomp"]] as const) {
       if (!hoortBij(id, soort)) continue;
       const ouder = ouderVan(id, soort);
       // HB3: de armen op een andere ouder dan de doos: de kop noemt haar (HB9); BO17: bij boren eerst prikken
-      if (ouder) s.kop = { sleutel: `samen.${sleutel}.kop`, ...naamIn(r, ouder, "romp") };
-      if (ouder || boren) s.uitleg = { sleutel: `samen.${ouder ? sleutel : soort}.uitleg${boren ? "Boren" : ""}` };
+      const op = ouder ? naamIn(r, ouder, "romp") : {};
+      // HB9 (27.31, de splitpennen: twee bakken): hangt er één bak aan de armen, dan noemt de stap haar bij haar naam, in het enkelvoud
+      const bakken = soort === SAMEN.bakken ? bakkenOp(r, ouder) : [];
+      const bak = bakken.length === 1 ? naamIn(r, deelVan(r, bakken[0]!.romp), "bak") : undefined;
+      if (ouder || bak) s.kop = { sleutel: `samen.${ouder ? sleutel : soort}.kop${bak ? "Een" : ""}`, ...op, ...bak, sleutels: { ...op.sleutels, ...bak?.sleutels }, waarden: { ...op.waarden, ...bak?.waarden } };
+      if (ouder || boren || bak) s.uitleg = { sleutel: `samen.${ouder ? sleutel : soort}.uitleg${boren ? "Boren" : ""}${bak ? "Een" : ""}` };
     }
   }
   if (boren) boorVolgorde(r, uit);
@@ -120,13 +126,12 @@ function boorVolgorde(r: Doos, uit: Stap[]): void {
   uit.splice(na, 0, ...lagen, boor);
 }
 
-/** HB3: het aantal armen (= splitpennen per stap) van de bakken op deze ouder; "" = de doos. */
-function armenOp(r: Pick<Doos, "modulair">, ouder: string): number {
-  const plan = r.modulair!.zwenk!;
-  const delen = r.modulair?.rompDelen ?? [];
-  const deelVan = (romp: string | undefined) => (romp === undefined || romp === DOOS ? "" : (delen.find((d) => d.romp === romp || (d.ook ?? []).some((v) => v === `${romp}~`))?.id ?? romp));
-  return plan.bakken.filter((b) => deelVan(b.maten?.ouder) === ouder).reduce((n, b) => n + b.armen.length, 0);
+/** RP5: het onderdeel van een romp ("" = de doos); gelijke rompen: dat van de eerste. */
+function deelVan(r: Pick<Doos, "modulair">, romp: string | undefined): string {
+  return romp === undefined || romp === DOOS ? "" : ((r.modulair?.rompDelen ?? []).find((d) => d.romp === romp || (d.ook ?? []).some((v) => v === `${romp}~`))?.id ?? romp);
 }
+/** HB3: de zwenkbakken aan de armen van deze ouder (het onderdeel; "" = de doos). */
+const bakkenOp = (r: Pick<Doos, "modulair">, ouder: string) => r.modulair!.zwenk!.bakken.filter((b) => deelVan(r, b.maten?.ouder) === ouder);
 
 /**
  * ZN3 (de splitpennen van 27.31), HB3, BO6 (de aansluiting `splitpen`): de maten van de splitpen; met een samenvoeging
@@ -135,7 +140,7 @@ function armenOp(r: Pick<Doos, "modulair">, ouder: string): number {
 export function splitpenVan(r: Pick<Doos, "modulair">, samenvoeging?: string) {
   const plan = r.modulair!.zwenk!;
   const soort = [SAMEN.armen, SAMEN.bakken].find((x) => hoortBij(samenvoeging, x));
-  return { ...plan.splitpen, ...(soort ? { inStap: armenOp(r, ouderVan(samenvoeging!, soort)) } : {}), ...(boort(r) ? { been: true } : {}) };
+  return { ...plan.splitpen, ...(soort ? { inStap: bakkenOp(r, ouderVan(samenvoeging!, soort)).reduce((n, b) => n + b.armen.length, 0) } : {}), ...(boort(r) ? { been: true } : {}) };
 }
 
 /**

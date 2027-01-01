@@ -208,6 +208,7 @@ export function zwenkSamen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dich
     return doosBak.filter((b) => b.materiaal === "karton" && Math.abs((naar > 0 ? b.max[2] : b.min[2]) - (naar > 0 ? h.max[2] : h.min[2])) < 1e-6 && wanden(naar).some((q) => b.min[0] < q[0] && q[0] < b.max[0] && b.min[1] < q[1] && q[1] < b.max[1]));
   };
   const lidBak = s.delen.length > 3 || (c.onderdelen.find((x) => x.id === s.delen.at(-1))?.herhaling ?? 1) > 1 ? "lid.zwenkBakken" : "lid.zwenkBak";
+  const een = lidBak === "lid.zwenkBak" ? "Een" : ""; // 27.35, HB9 (0.9.12): één bak: de controlezinnen in het enkelvoud
   // 27.35, BO17 (0.9.12): bij boren eerst prikken door het papier: de wand van binnen naar buiten, dan de armen
   if (plan.gaten === "boren") {
     const namen = opsomming(([1, -1] as const).flatMap((naar) => wandVan(naar).map((w) => naamOpTekening(c.alle, w.id))));
@@ -310,7 +311,7 @@ export function zwenkSamen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dich
   if (opDoos) return uit.lijst;
   // (d) ZN1: de controle: dicht ligt elke bak precies op de rand van de doos
   const bakIds = new Set(s.delen.slice(2).flatMap((d) => c.onderdelen.find((x) => x.id === d)?.blokken ?? []));
-  const dichtBeeld = uit.voeg({ soort: "controleren", zin: zin("beeld.zwenkDicht", {}, { actie: lidBak }), noemt: [lidBak], delen: delenVan([...dicht, ...klaar], (z) => (bakIds.has(z.id) ? "actie" : "rest")), symbolen: [{ soort: "controleer" }] });
+  const dichtBeeld = uit.voeg({ soort: "controleren", zin: zin(`beeld.zwenkDicht${een}`, {}, { actie: lidBak }), noemt: [lidBak], delen: delenVan([...dicht, ...klaar], (z) => (bakIds.has(z.id) ? "actie" : "rest")), symbolen: [{ soort: "controleer" }] });
   for (const x of plan.bakken) {
     const h = omhulling(dicht.filter((b) => bakIds.has(b.id) && b.id.startsWith(x.voor)));
     const top: Vec3 = [(h.min[0] + h.max[0]) / 2, h.max[1], h.max[2]];
@@ -321,7 +322,7 @@ export function zwenkSamen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dich
   const stand = zwenkStand(c.r, "open");
   const open = standVan(c.r, stand, [...c.alle, ...koppen]).filter((b) => zicht.has(b.id) || b.groep === GROEP_SPLITPEN);
   // V713 (0.9.7, stap C1; O-096-93; ZN2–ZN4): de bodem van elke zwenkbak ligt open recht, nog plan.rust op de rand
-  const p = uit.voeg({ soort: "controleren", zin: zin("beeld.zwenkOpen", { r: g(plan.rust) }, { actie: lidBak }), noemt: [lidBak], delen: delenVan(open, (z) => (bakIds.has(z.id) ? "actie" : "rest")), symbolen: [{ soort: "controleer" }] });
+  const p = uit.voeg({ soort: "controleren", zin: zin(`beeld.zwenkOpen${een}`, { r: g(plan.rust) }, { actie: lidBak }), noemt: [lidBak], delen: delenVan(open, (z) => (bakIds.has(z.id) ? "actie" : "rest")), symbolen: [{ soort: "controleer" }] });
   // ZN4, V624: de proef: elke bak draait om deze punten
   p.draaipunten = draaipunten(open.filter((b) => b.groep === GROEP_SPLITPEN), 1);
   for (const x of plan.bakken) {
