@@ -8,7 +8,7 @@ import { alleRuimtes, ladeIn, STANDAARD_MODULAIR, ZWENK, ZWENK_SPLITPEN, type Ka
 import { alleRuimteMaten, buitenwanden, doosMaten, schuifKant } from "../../kern/modulair/cellen";
 import { alleRompen, dichteWandenVan, isZwenkbak, naadWandenVan, padInRomp, ruimteLeeg } from "../../kern/modulair/rompen";
 import { isZwenk, r6, zwenkKleinsteLengte, zwenkMaten } from "./armstel";
-import { openZijden, pas, zwenkStellen, type Pascode } from "./controles";
+import { kleinsteBak, kleinsteDoos, openZijden, pas, zwenkStellen, type Pascode } from "./controles";
 import { inVrijDeel, moduleFouten, type Modulefout } from "./modules";
 import { heeftOpbouw } from "./opbouw";
 import { ARMSTEL, rompMaten } from "./zones";
@@ -245,7 +245,7 @@ export function zwenkFouten(o: Ontwerp): Zwenkfout[] {
 
 /**
  * 27.35, AK1, AK7 (0.9.12; 27.31: armen en draaipunten, splitpennen): de regels van 27.31 per armstel, met een eigen
- * opbouw: `zwenkLengte` (de armen passen niet op deze bak), `zwenkHoogte` (de bak, of de doos als er een bak aan haar
+ * opbouw: `zwenkLengte` (de armen passen niet op deze bak; met een vastgezette Li: `opbouwMaatKlein`), `zwenkHoogte` (de bak, of de doos als er een bak aan haar
  * hangt), `zwenkHoog` (de bak is hoger dan zij lang is), `opbouwArmstelMaat` (AK7: de lagen of de breedte buiten het kader) en `zwenkSplitpen` (de doorsnee van dit armstel). Per regel de
  * eerste romp die haar breekt. Een romp zonder armen (vast of los op de rand) heeft geen van deze grenzen.
  */
@@ -260,8 +260,16 @@ function armstelFouten(o: Ontwerp, m: ReturnType<typeof zwenkMaten>): Zwenkfout[
       if (!past) uit.push({ code: "opbouwArmstelMaat", pad: "", romp: s.romp, waarden: { maat, waarde: w, min: laagst, max: hoogst } });
     }
   }
-  const kort = stellen.find((s) => !s.a.past);
-  if (kort) uit.push({ code: "zwenkLengte", pad: "", romp: kort.romp, waarden: { lengte: waarde(o, "Li"), min: zwenkKleinsteLengte(o) } });
+  // AK1, PA1: de armen passen niet: volgt de bak de doos, dan de kleinste lengte van de doos voor al die bakken; helpt een
+  // langere doos niet (een vastgezette Li), dan de kleinste Li van die bak zelf. Past geen lengte, dan is de arm buiten
+  // zijn kader (hierboven gemeld)
+  const korte = stellen.filter((s) => !s.a.past);
+  const volgt = korte.filter((s) => kleinsteDoos(o, [s]) !== undefined);
+  if (volgt.length) uit.push({ code: "zwenkLengte", pad: "", romp: volgt[0]!.romp, waarden: { lengte: waarde(o, "Li"), min: kleinsteDoos(o, volgt)! } });
+  for (const s of korte.filter((x) => !volgt.includes(x))) {
+    const min = kleinsteBak(o, s);
+    if (min !== undefined) uit.push({ code: "opbouwMaatKlein", pad: "", romp: s.romp, waarden: { maat: "Li", waarde: s.maat.Li, min } });
+  }
   const laag = stellen.find((s) => s.hb < min - 1e-9);
   if (laag) uit.push({ code: "zwenkHoogte", pad: "", romp: laag.romp, waarden: { deel: "bak", hoogte: laag.hb, min } });
   if (stellen.length && m.doos.bekleed.hoogte < min - 1e-9) uit.push({ code: "zwenkHoogte", pad: "", waarden: { deel: "doos", hoogte: r6(m.doos.bekleed.hoogte), min } });

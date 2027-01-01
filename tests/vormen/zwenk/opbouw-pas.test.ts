@@ -6,8 +6,8 @@ import { invarianten } from "../../../src/boxbuilder/kern/invarianten";
 import { ZWENK_SPLITPEN } from "../../../src/boxbuilder/kern/modulair/boom";
 import type { Ontwerp } from "../../../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
-import { zwenkMaten } from "../../../src/boxbuilder/vormen/zwenk/armstel";
-import { baan, pas } from "../../../src/boxbuilder/vormen/zwenk/controles";
+import { zwenkKleinsteLengte, zwenkMaten } from "../../../src/boxbuilder/vormen/zwenk/armstel";
+import { baan, kleinsteDoos, pas } from "../../../src/boxbuilder/vormen/zwenk/controles";
 import { zwenkFouten } from "../../../src/boxbuilder/vormen/zwenk/fouten";
 import { BOREN, metOpbouw, opbouwVan, STANDAARD_OPBOUW, type Armstel, type Opbouw } from "../../../src/boxbuilder/vormen/zwenk/opbouw";
 import { doos6Kaal, metMaten, uitneembaar } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
@@ -61,6 +61,41 @@ describe("ZO9: links en rechts apart vastgezet", () => {
     // naast 100 is ten hoogste 194,5 over: 194,5 + 4,4 + 104,4 + 1 = 304,3
     expect(pas(lang(194.5, 100))).toEqual([]);
     expect(pas(lang(195, 100)).map((f) => f.waarden.max)).toEqual([194.5]);
+  });
+});
+
+describe("AK1, PA1: de kleinste lengte in de melding hoort bij de romp die niet past", () => {
+  const armen = (o: Ontwerp) => zwenkFouten(o).filter((f) => f.code !== "opbouwArmstelMaat");
+  it("een vastgezette Li van 80: de kleinste Li van die bak (`opbouwMaatKlein`), niet een lengte van de doos; met die lengte past zij", () => {
+    for (const romp of ["zwenkLinks", "zwenkRechts"]) {
+      const o = met((ob) => void (ob.knopen[romp]!.maten = { Li: 80 }));
+      const [f, ...rest] = armen(o);
+      expect(rest).toEqual([]);
+      expect(f).toMatchObject({ code: "opbouwMaatKlein", romp, waarden: { maat: "Li", waarde: 80 } });
+      const min = Number(f!.waarden.min);
+      const zet = (Li: number) => met((ob) => void (ob.knopen[romp]!.maten = { Li }));
+      expect(armen(zet(min))).toEqual([]);
+      expect(armen(zet(min - 0.5))).toHaveLength(1);
+      // de armen passen niet: de bakken staan er niet half
+      expect(berekenTemplate(o).modulair!.zwenk!.bakken).toEqual([]);
+    }
+  });
+  it("een afgeleide Li: de kleinste lengte van de doos voor elke bak die niet past; met die lengte passen zij, 0,5 korter niet", () => {
+    // (rechts bredere armen: die bak heeft meer lengte nodig dan de linker)
+    const doos = (Li: number) => met((ob) => void (ob.armstellen!.a2 = { soort: "ketting", breedte: 20 }), { ...D6, parameters: { ...D6.parameters, Li: { ...D6.parameters.Li!, waarde: Li } } });
+    const [f] = armen(doos(200));
+    expect(f).toMatchObject({ code: "zwenkLengte", romp: "zwenkLinks", waarden: { lengte: 200 } });
+    const min = Number(f!.waarden.min);
+    expect(armen(doos(min))).toEqual([]);
+    // (de middenbak ernaast meldt dan ook dat zij te lang is: ZO3)
+    expect(armen(doos(min - 0.5)).map((x) => [x.code, x.romp])).toEqual([["zwenkLengte", "zwenkRechts"], ["opbouwMaat", "r1"]]);
+    expect(berekenTemplate(doos(300)).modulair!.zwenk!.kleinsteLengte).toBe(min);
+  });
+  it("de zwenkdoos van 27.31: dezelfde lengte als altijd (177,5); een vastgezette bak die past, telt niet mee", () => {
+    const ZD = metMaten({ Li: 240, Wi: 150, Hi: 60, hb: 40 }, STANDAARD_OPBOUW);
+    expect([kleinsteDoos(ZD), zwenkKleinsteLengte(ZD)]).toEqual([177.5, 177.5]);
+    const links = met((ob) => void (ob.knopen.zwenkLinks!.maten = { Li: 110 }));
+    expect(kleinsteDoos(links)).toBe(kleinsteDoos(D6));
   });
 });
 

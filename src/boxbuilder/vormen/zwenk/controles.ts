@@ -112,6 +112,44 @@ export function pas(o: Ontwerp): Controlefout<Pascode>[] {
   return uit;
 }
 
+// ---- de kleinste lengte (AK1)
+
+/**
+ * AK1 (27.31: het verste draaipunt blijft 12 van het eind van de bak): de kleinste Li van de bak aan dit armstel waarbij
+ * haar armen passen, op stappen van 0,5: de eerste lengte boven de laatste die niet past. Past geen lengte (een arm
+ * buiten het kader van AK7): undefined.
+ */
+export function kleinsteBak(o: Ontwerp, s: Zwenkstel): number | undefined {
+  const t = o.instellingen.t ?? standaardInstellingen.t;
+  const grootst = 600;
+  let fout = 0;
+  for (let Li = 20; Li <= grootst; Li += 0.5) if (!armstelMaten({ lengte: Li + 2 * t + 2 * P, t, p: P, lagen: s.keuze.lagen, breedte: s.keuze.breedte, splitpen: s.keuze.splitpen }).past) fout = Li;
+  return fout < grootst ? fout + 0.5 : undefined;
+}
+
+/**
+ * AK1, PA1: de kleinste lengte Li van de doos waarbij de armen passen van elke romp van `stellen` (ontbreekt: alle) met
+ * een afgeleide lengte, elk met haar eigen armstel. Een vastgezette Li volgt de doos niet en telt niet mee. Geen romp
+ * volgt de doos, of geen lengte past: undefined.
+ */
+export function kleinsteDoos(o: Ontwerp, stellen: readonly Zwenkstel[] = zwenkStellen(o)): number | undefined {
+  const met = (Li: number): Ontwerp => ({ ...o, parameters: { ...o.parameters, Li: { waarde: Li, bron: "gebruiker", status: "vastgezet" } } });
+  const uit = stellen.filter((s) => s.maat.knoop?.maten?.Li === undefined).map((s) => {
+    const nodig = kleinsteBak(o, s);
+    const past = (Li: number) => nodig !== undefined && (rompMaten(met(Li)).rompen.find((x) => x.naam === s.romp)?.Li ?? 0) >= nodig - 1e-9;
+    // een langere doos geeft nooit een kortere bak: halveren, op stappen van 0,5
+    let [laag, hoog] = [20 * 2, 2000 * 2];
+    if (!past(hoog / 2)) return undefined;
+    while (laag < hoog) {
+      const mid = Math.floor((laag + hoog) / 2);
+      if (past(mid / 2)) hoog = mid;
+      else laag = mid + 1;
+    }
+    return laag / 2;
+  });
+  return uit.length && uit.every((x) => x !== undefined) ? Math.max(...(uit as number[])) : undefined;
+}
+
 // ---- het been van de splitpen (BO5)
 
 /**

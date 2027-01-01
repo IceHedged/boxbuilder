@@ -22,7 +22,7 @@ import { ladeFase, onderDek, plaatsRomp, rompBakkenVan, voegBand, type Geplaatst
 import { alleRompen, naadWandenVan, rompenZonderPlaats, rompSoorten, ZWENK_LINKS, ZWENK_RECHTS, type RompSoort } from "../../kern/modulair/rompen";
 import { armCode, ARM_VLAK, armstelMaten, r6, SPLITPEN_CODE, ZWENK_LETTER, ZWENK_LETTER_RECHTS, ZWENKBAK, zwenkKleinsteLengte, zwenkMaten, type ZwenkMaten } from "./armstel";
 import { losseRompBakken } from "./beeld";
-import { opbouwMeldingen } from "./controles";
+import { kleinsteDoos, opbouwMeldingen, zwenkStellen } from "./controles";
 import { zwenkFouten, zwenkLosseBakken } from "./fouten";
 import { bouwKetting, type ZwenkArm } from "./koppeling/ketting";
 import { montages, rompDeelId } from "./bouwplan";
@@ -119,7 +119,7 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
   const fouten = zwenkFouten(o);
   // ZN2 (V528; MR22: een maat die een kader breekt, gaat door met een melding): passen de armen niet (`zwenkLengte`) of
   // de draaipunten niet (`zwenkHoogte`), dan worden de bakken en de armen gemeld en NIET gebouwd: de doos staat er alleen
-  const metBakken = !fouten.some((f) => f.code === "zwenkLengte" || f.code === "zwenkHoogte");
+  const metBakken = !fouten.some((f) => f.code === "zwenkLengte" || f.code === "zwenkHoogte") && !(heeftOpbouw(o) && zwenkStellen(o).some((s) => !s.a.past));
   const doosR = berekenRomp(rompen[0]!.ontwerp);
   const meldingen: TemplateMelding[] = [];
   const gezien = new Set<string>();
@@ -139,7 +139,8 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
       gezien.add(k);
     }
   };
-  const kleinsteLengte = zwenkKleinsteLengte(o);
+  // (27.35, AK1: met een eigen opbouw per romp; 0 = geen bak aan een armstel volgt de lengte van de doos)
+  const kleinsteLengte = heeftOpbouw(o) ? (kleinsteDoos(o) ?? 0) : zwenkKleinsteLengte(o);
   const graden = (rad: number) => (rad * 180) / Math.PI;
   const plan: ZwenkPlan = {
     bak: { lengte: r6(bak.bekleed.lengte), breedte: r6(bak.bekleed.breedte), hoogte: r6(bak.bekleed.hoogte), netto: { lengte: r6(bak.netto.lengte), breedte: r6(bak.netto.breedte) }, hr: r6(maten.hr) },
