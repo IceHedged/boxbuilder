@@ -13,7 +13,7 @@ import { montages, zwenkBouwplan } from "../../../src/boxbuilder/vormen/zwenk/bo
 import { kantelGevallen, openFasen } from "../../../src/boxbuilder/vormen/zwenk/controles";
 import { haalEronderWeg, isLadekast, ladeRijen, zetEronder } from "../../../src/boxbuilder/vormen/zwenk/eronder";
 import { zwenkFouten } from "../../../src/boxbuilder/vormen/zwenk/fouten";
-import { rompLetters, soortNaamVan } from "../../../src/boxbuilder/vormen/zwenk/namen";
+import { LETTER_NAMEN, rompLetters, soortNaamVan } from "../../../src/boxbuilder/vormen/zwenk/namen";
 import { boomFouten, lagenVan, metOpbouw, opbouwVan, type Opbouw } from "../../../src/boxbuilder/vormen/zwenk/opbouw";
 import { doos6, ladekastOnder, ladevakOnder, VOORBEELDEN_OPBOUW } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
 import { rompMaten } from "../../../src/boxbuilder/vormen/zwenk/zones";
@@ -118,21 +118,21 @@ describe("FA2, MO5: de maten en de plaats", () => {
     expect([rVak.buitenmaat.hoogte, rKast.buitenmaat.hoogte]).toEqual([126.4, 214.4]);
   });
   it("MO5, LC2, LK1: één lade over de volle lengte onder een dicht dek; of 3 rijen met ladeplanken en een bovenplaat", () => {
-    const karton = (r: typeof rVak) => Object.fromEntries(r.karton.filter((k) => /ZO$/.test(k.code)).map((k) => [k.code, [k.lengte, k.breedte, k.aantal]]));
+    const karton = (r: typeof rVak) => Object.fromEntries(r.karton.filter((k) => /Z[OP]$/.test(k.code)).map((k) => [k.code, [k.lengte, k.breedte, k.aantal]]));
     expect(karton(rVak)).toEqual({ AZO: [320, 152, 1], BZO: [324, 44, 1], CZO: [152, 44, 2], ST1ZO: [149.5, 38.5, 2], DK1ZO: [318, 150.5, 1], LB1ZO: [309, 146, 1], LV1ZO: [313, 37, 2], LZ1ZO: [146, 37, 2] });
-    expect(karton(rKast)).toMatchObject({ AZO: [360, 182, 1], BZO: [364, 132, 1], CZO: [182, 132, 2], LG1ZO: [359.5, 181.5, 3], LV1ZO: [358, 39, 4], LV2ZO: [358, 40, 2] });
+    expect(karton(rKast)).toMatchObject({ AZP: [360, 182, 1], BZP: [364, 132, 1], CZP: [182, 132, 2], LG1ZP: [359.5, 181.5, 3], LV1ZP: [358, 39, 4], LV2ZP: [358, 40, 2] });
     expect([rVak.lades!.length, rKast.lades!.length]).toEqual([1, 3]);
     for (const l of [...rVak.lades!, ...rKast.lades!]) expect(l.richting).toEqual([0, 0, 1]);
     for (const r of [rVak, rKast]) expect(r.meldingen).toEqual([]);
     for (const r of [rVak, rKast]) expect(blokkenZonderPlaat(r)).toEqual([]);
   });
   it("MO5: de wanden C lopen door tot de voorrand, in het geheel en in de losse doos van de handleiding", () => {
-    for (const [o, r] of [[VAK, rVak], [KAST, rKast]] as const) {
+    for (const [o, r, z] of [[VAK, rVak, "ZO"], [KAST, rKast, "ZP"]] as const) {
       const voor = `${onderVan(o)}~`;
       const c = r.blokken.find((b) => b.id === `${voor}C1`)!;
       expect(c.max[2]).toBe(r.blokken.find((b) => b.id === "B2")!.max[2]);
       const los = losseRompen(o, r).find((d) => d.romp === onderVan(o))!;
-      expect(los.r.karton.map((k) => [`${k.code}ZO`, k.lengte, k.breedte, k.aantal])).toEqual(r.karton.filter((k) => /ZO$/.test(k.code)).map((k) => [k.code, k.lengte, k.breedte, k.aantal]));
+      expect(los.r.karton.map((k) => [`${k.code}${z}`, k.lengte, k.breedte, k.aantal])).toEqual(r.karton.filter((k) => k.code.endsWith(z)).map((k) => [k.code, k.lengte, k.breedte, k.aantal]));
     }
   });
   it("SI2: de voetjes staan onder de romp eronder, op dezelfde plaatsen als onder een doos", () => {
@@ -152,12 +152,15 @@ describe("FA2, MO5: de maten en de plaats", () => {
 });
 
 describe("FA3, OB7, ET3: de naam, de letter en wat zij afleidt", () => {
-  it("Ladevak, of Ladekast bij meer rijen; de letter ZO; een eigen soort", () => {
+  it("Ladevak (de letter ZO), of Ladekast bij meer rijen (ZP); een eigen soort", () => {
     expect(rompNaam(VAK, "r2")).toEqual({ sleutel: "box.romp.onder" });
     expect(rompNaam(KAST, "r2")).toEqual({ sleutel: "box.romp.ladekast" });
     expect(soortNaamVan(KAST, "r2")).toEqual({ sleutel: "box.romp.ladekast" });
     expect([isLadekast(VAK), isLadekast(KAST), isLadekast(doos6())]).toEqual([false, true, false]);
     expect(rompLetters(VAK, rVak.modulair!.zwenk!.soorten).get("r2")).toBe("ZO");
+    expect(rompLetters(KAST, rKast.modulair!.zwenk!.soorten).get("r2")).toBe("ZP");
+    // de naam van een deel met die letter (de stuklijst in de app)
+    expect(["AZO", "AZP"].map((c) => LETTER_NAMEN.find(([p]) => p.test(c))?.[1])).toEqual(["box.romp.onder", "box.romp.ladekast"]);
     expect(soortSleutel(VAK, "r2")).toContain("|onder|");
     expect(rKast.modulair!.rompDelen!.find((d) => d.romp === "r2")!.naam).toEqual({ sleutel: "box.romp.ladekast" });
   });

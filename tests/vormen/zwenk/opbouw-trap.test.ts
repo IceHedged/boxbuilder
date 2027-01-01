@@ -17,6 +17,7 @@ import { splitpenBlokken, zwenkStand } from "../../../src/boxbuilder/vormen/zwen
 import { trapFouten, trapSplitpenKort, trapStellen } from "../../../src/boxbuilder/vormen/zwenk/trap-regels";
 import { metMaten, proefstukTrap, VOORBEELDEN_OPBOUW } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
 import { rompMaten } from "../../../src/boxbuilder/vormen/zwenk/zones";
+import { codeFouten, gatFouten } from "../../helpers/matrix-opbouw";
 import en from "../../../src/i18n/en.json";
 import nl from "../../../src/i18n/nl.json";
 
@@ -135,8 +136,8 @@ describe("AT1–AT6: het proefstuk gebouwd", () => {
       expect(Math.min(...hoekpunten(dicht).map((q) => q[0]))).toBeGreaterThan(nok.max[0]);
     }
   });
-  it("AT5, AT6: de stuklijst: de strip (ZT) 8 ×, de nok (ZN) 6 ×, de bakjes met ZT erachter × 3; de splitpennen en hun koppen", () => {
-    expect(R.karton.map((k) => [k.code, k.lengte, k.breedte, k.aantal])).toEqual([["A", 240, 120, 1], ["B", 244, 52, 2], ["C", 120, 52, 2], ["AZT", 240, 120, 3], ["BZT", 244, 30, 6], ["CZT", 120, 30, 6], ["ZT", 196, 15, 8], ["ZN", 15, 12, 6]]);
+  it("AT5, AT6, BO7: de stuklijst: de strip (ZT) 8 ×, de nok (ZN) 6 ×, elk bakje met zijn eigen letter (ZT, ZU, ZV); de splitpennen en hun koppen", () => {
+    expect(R.karton.map((k) => [k.code, k.lengte, k.breedte, k.aantal])).toEqual([["A", 240, 120, 1], ["B", 244, 52, 2], ["C", 120, 52, 2], ...["ZT", "ZU", "ZV"].flatMap((z) => [[`A${z}`, 240, 120, 1], [`B${z}`, 244, 30, 2], [`C${z}`, 120, 30, 2]]), ["ZT", 196, 15, 8], ["ZN", 15, 12, 6]]);
     expect(R.hulpmiddelen!.find((h) => h.code === "splitpenBeen")).toMatchObject({ lengte: 12, breedte: 3, aantal: 16 });
     expect(splitpenBlokken(R)).toHaveLength(16);
     // ZN3: per kant het meeste van de strip met haar koppen (4,4 + 1,5) en de nok (6,4)
@@ -144,10 +145,13 @@ describe("AT1–AT6: het proefstuk gebouwd", () => {
     expect(R.bekleding.filter((v) => v.id.startsWith("arm.")).map((v) => v.id)).toEqual(["arm.strip", "arm.nok"]);
   });
   it("BO7, BO8: elk draaipunt heeft één gat in elk deel: 4 per laag van een strip, 4 in de doos, 4 per bakje", () => {
-    expect(boorgatTelling(R)).toEqual({ perCode: { B: 4, BZT: 12, ZT: 32 }, totaal: 48 });
+    expect(boorgatTelling(R)).toEqual({ perCode: { B: 4, BZT: 4, BZU: 4, BZV: 4, ZT: 32 }, totaal: 48 });
     const g = boorgaten(R)!;
     expect(g.ZT!.map((q) => [q.x, q.y, q.d])).toEqual([[7.5, 7.5, 3], [67.9, 7.5, 3], [128.3, 7.5, 3], [188.7, 7.5, 3]]);
     expect(g.B!.map((q) => q.x)).toEqual([25.8, 57.8]);
+    // BO8: per code één lijst: bakje i heeft haar gaten i × 52,31 verder dan de doos
+    for (const [i, z] of ["ZT", "ZU", "ZV"].entries()) g[`B${z}`]!.map((q) => q.x).sort((a, b) => a - b).forEach((x, j) => expect(Math.min(Math.abs(x - (25.8 + 32 * j + (i + 1) * TRAP.sprong)), Math.abs(244 - x - (25.8 + 32 * (1 - j) + (i + 1) * TRAP.sprong)))).toBeLessThan(0.001));
+    expect([gatFouten(R), codeFouten(R)]).toEqual([[], []]);
     // het gat op de strip ligt in 3D op het draaipunt
     for (const q of boorgatenInBlokken(R).filter((x) => x.code === "ZT")) {
       const v = vormVan(R.blokken.find((b) => b.id === q.blok)!);

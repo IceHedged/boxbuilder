@@ -14,7 +14,7 @@ export interface OnderPlan extends LadetorenRomp {
 
 /**
  * OB8, VG1: de romp onder de doos op haar plaats, of undefined (geen). `rompen`: alle rompen van het ontwerp; `letter`:
- * de letter achter haar codes (FA3: ZO); `opties`: de fase van de inhoud (haar lades openen met die van de doos, na de
+ * de letter achter haar codes (FA3: ZO of ZP); `opties`: de fase van de inhoud (haar lades openen met die van de doos, na de
  * laatste klep).
  */
 export function bouwOnder(o: Ontwerp, rompen: readonly { romp: string; voor: string; ontwerp: Ontwerp }[], maten: ReadonlyMap<string, RompMaat>, soort: number, letter: string, opties: PlaatsOpties, bereken: (o: Ontwerp, romp?: string) => TemplateResultaat): { info: OnderPlan; g: GeplaatsteRomp } | undefined {

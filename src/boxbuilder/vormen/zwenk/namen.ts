@@ -6,16 +6,18 @@ import type { RompNaam } from "../../kern/modulair/romp-bediening";
 import type { Ontwerp } from "../../kern/ontwerp";
 import type { TemplateResultaat } from "../../kern/templates/type";
 import { isLadekast } from "./eronder";
-import { lagenVan, opbouwVan, ROMP_LINKS, ROMP_RECHTS, type Knoop, type Opbouw } from "./opbouw";
+import { lagenVan, opbouwVan, ROMP_LINKS, ROMP_RECHTS, werkwijze, type Knoop, type Opbouw } from "./opbouw";
 import { DOOS } from "./zones";
 
 /**
  * FA3: de letters per plaats in de boom. Een zwenkbak op laag 1: Z; een tweede soort op dezelfde plaats: de letter met R
  * (ZR). Een zwenkbak op een zwenkbak: ZB, ZC, ZD (voorlopig: het besluit van STOP 1 noemt Z2, Z3 en Z4, maar "AZ2" is
  * ook het tweede exemplaar van de bodem AZ op het grijsbord). Vast op de rand (de middenbak): ZM; los: ZL; de romp onder
- * de doos: ZO. Een bakje van een trap: ZT. De kap (ZK) volgt bij haar koppeling.
+ * de doos: ZO als ladevak, ZP als ladekast (voorlopig: de letter draagt de naam van de romp). Een bakje van een trap: ZT; bij
+ * boren heeft elk bakje zijn eigen letter, van onder naar boven ZT, ZU, ZV, ZW (BO7, voorlopig): de draaipunten zitten in elk
+ * bakje op een andere plaats, dus hun wanden zijn verschillende platen. De kap (ZK) volgt bij haar koppeling.
  */
-export const ROMP_LETTER = { zwenk: ["Z", "ZB", "ZC", "ZD"], vast: "ZM", los: "ZL", onder: "ZO", trap: "ZT", over: ["ZE", "ZF", "ZG", "ZH"] } as const;
+export const ROMP_LETTER = { zwenk: ["Z", "ZB", "ZC", "ZD"], vast: "ZM", los: "ZL", onder: "ZO", ladekast: "ZP", trap: ["ZT", "ZU", "ZV", "ZW"], over: ["ZE", "ZF", "ZG", "ZH"] } as const;
 
 /** AK3: het aantal zwenkkoppelingen van een romp tot de eerste romp (een zwenkbak op de doos: 1). */
 export function zwenkDiepte(ob: Opbouw, romp: string): number {
@@ -61,10 +63,12 @@ export function rompLetters(o: Pick<Ontwerp, "modulair">, soorten: readonly { ro
     const romp = s.rompen[0]!;
     if (s.rompen.includes(DOOS)) continue;
     const k = ob.knopen[romp];
-    const eerste = romp === ob.onder ? ROMP_LETTER.onder : k?.koppeling.soort === "los" ? ROMP_LETTER.los : k?.koppeling.soort === "vast" ? ROMP_LETTER.vast : trapNummer(ob, romp) !== undefined ? ROMP_LETTER.trap : ROMP_LETTER.zwenk[Math.min(4, Math.max(1, zwenkDiepte(ob, romp))) - 1]!;
+    const eerste = romp === ob.onder ? (isLadekast(o) ? ROMP_LETTER.ladekast : ROMP_LETTER.onder) : k?.koppeling.soort === "los" ? ROMP_LETTER.los : k?.koppeling.soort === "vast" ? ROMP_LETTER.vast : trapNummer(ob, romp) !== undefined ? ROMP_LETTER.trap[0] : ROMP_LETTER.zwenk[Math.min(4, Math.max(1, zwenkDiepte(ob, romp))) - 1]!;
     const letter = [eerste, `${eerste}R`, ...ROMP_LETTER.over].find((x) => !bezet.has(x)) ?? `${eerste}R`;
     bezet.add(letter);
-    for (const n of s.rompen) uit.set(n, letter);
+    // BO7, BO8: de boorgaten staan per code: bij boren heeft elk bakje van een trap zijn eigen letter (de soort blijft één, × n)
+    const perBakje = werkwijze(o).boren && letter.startsWith(ROMP_LETTER.trap[0]);
+    for (const n of s.rompen) uit.set(n, perBakje ? letter.replace(ROMP_LETTER.trap[0], ROMP_LETTER.trap[(trapNummer(ob, n) ?? 1) - 1] ?? ROMP_LETTER.trap[0]) : letter);
   }
   return uit;
 }
@@ -74,11 +78,12 @@ export const LETTER_NAMEN: readonly (readonly [RegExp, string])[] = [
   [/^(.+)ZMR$/, "box.romp.middenbak"],
   [/^(.+)ZLR$/, "box.romp.losseBak"],
   [/^(.+)Z[BCD]R$/, "box.romp.zwenkBoven"],
-  [/^(.+)ZTR?$/, "box.romp.trapBakje"],
+  [/^(.+)Z[T-W]R?$/, "box.romp.trapBakje"],
   [/^(.+)ZR$/, "box.romp.zwenkRechts"],
   [/^(.+)ZM$/, "box.romp.middenbak"],
   [/^(.+)ZL$/, "box.romp.losseBak"],
   [/^(.+)ZO$/, "box.romp.onder"],
+  [/^(.+)ZP$/, "box.romp.ladekast"],
   [/^(.+)Z[BCD]$/, "box.romp.zwenkBoven"],
   [/^(.+)Z[E-H]$/, "box.romp.bak"],
   [/^(.+)Z$/, "onderdeel.zwenkBak"],
