@@ -5050,7 +5050,7 @@
   "huitleg.hoekLinnen": "With this cloth you can lift the box by the handle. Fold each strip in half lengthwise: {k} and {k} mm. Lay the box on a long wall and work through the opening beside the tray. Glue the strip into the corner: half on the lining paper of the wall, half on the outer paper under the tray. Then lay the box on the other long wall and do the same there.",
   "beeld.hoekLinnenLijm": "Glue the strip into the corner: {k} mm on {wand}, {k} mm on {bodem}.",
   "beeld.hoekLinnenAan": "Rub both halves smooth, right into the corner.",
-  "nodig.hoekZicht": "The pictures show the box without its base, so you can see the corner under the tray.",
+  "nodig.hoekZicht": "The pictures show the box without its bottom, so you can see the corner under the tray.",
   "nodig.hoekLinnen": "Let the cloth dry for 24 hours before you lift the box by the handle.",
   "nodig.handvatTillen": "The tray with the handle is only glued to the rim of the box. When it is heavy, lift the box from below.",
   "drogen.langVerderStap": "Leave to dry for 24 hours under a weight; meanwhile, continue with step {n}: {onderdeel}.",
