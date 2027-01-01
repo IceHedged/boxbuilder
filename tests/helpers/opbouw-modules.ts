@@ -14,6 +14,7 @@ import { blokkenZonderPlaat, codeFouten, doorElkaar, gatFouten, penFouten, STAND
 
 export const isWeigering = (x: unknown): x is Weigering => typeof x === "object" && x !== null && "reden" in x && "remedie" in x;
 const dek = (d: Record<string, unknown>): Gereedschap => ({ soort: "dek", dek: d }) as unknown as Gereedschap;
+const ruimteVan = (cel: string) => cel.replace(/0\.0\.0$/, "");
 /** De modules (en de grepen van de opbouw van een ruimte), elk als een keten van gereedschappen op een cel. */
 export const MODULES: [string, (cel: string) => [Gereedschap, string][]][] = [
   ["klep", (c) => [[dek({ soort: "klep" }), c]]],
@@ -28,6 +29,8 @@ export const MODULES: [string, (cel: string) => [Gereedschap, string][]][] = [
   ["inzet", (c) => [[{ soort: "inzet" }, c]]],
   ["niveau", (c) => [[{ soort: "niveau" }, c]]],
   ["vakken", (c) => [[{ soort: "vakken", bewerking: { soort: "vak-erbij", rij: 0 } }, c.replace(/0\.0\.0$/, "")]]],
+  // (een losse wand staat tussen twee rijen: eerst de indeling van de ruimte)
+  ...(["lengte", "breedte"] as const).map((richting): (typeof MODULES)[number] => [`losse wand ${richting}`, (c) => [[{ soort: "indeling", vakindeling: { richting, methode: "doorlopend", rijen: [0, 1].map(() => ({ aandeel: 1, vakken: [{ aandeel: 1 }] })) } } as unknown as Gereedschap, ruimteVan(c)], [{ soort: "losseWand", wand: 0, aan: true }, ruimteVan(c)]]]),
 ];
 
 /** O-096-64, AK6, AT2: de schuif Alles in 3D (en het openen onder Uit elkaar): wat omhoog gaat, stopt onder de open bak erboven. */

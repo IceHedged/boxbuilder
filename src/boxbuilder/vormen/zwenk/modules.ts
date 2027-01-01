@@ -2,7 +2,7 @@
 // klepstop van een klep op een romp die beweegt (MO2, FA7), het vrije deel van een wand met draaipunten (FA1, MO4) en
 // wat daarbij geweigerd wordt. De standaard (GG1, de zwenkdoos van 27.31) verandert niet. Dit bestand hoort bij de laag
 // van de regels; het leest fouten.ts en regels.ts niet (ST6). Zuivere functies, geen DOM. Alle maten in mm.
-import { ZWENK, type Dek, type Kant, type Ruimte } from "../../kern/modulair/boom";
+import { alleRuimtes, ZWENK, type Dek, type Kant, type Ruimte } from "../../kern/modulair/boom";
 import { buitenwanden, doosMaten } from "../../kern/modulair/cellen";
 import { handvatMaten, metHandvat, metHandvatDikte } from "../../kern/modulair/module/handvat";
 import { alleRompen, padInRomp } from "../../kern/modulair/rompen";
@@ -165,7 +165,7 @@ export function inVrijDeel(o: Ontwerp, romp: string, ro: Ontwerp): (pad: string)
  * dekseltje of een plateau bovenaan, en een valse bodem op elk niveau (dezelfde delen als `zwenkRand`, 27.31): op de doos
  * in een vak onder een romp die vast of los op de rand staat (KL1, KL2; aan een kant waar een zwenkbak hangt: `zwenkRand`),
  * op een andere romp onder elke romp. (d) `opbouwOnderDicht`: een losse bak, een inzet of een schuifdeksel bovenaan in de
- * romp onder de doos (OB8).
+ * romp onder de doos (OB8). MO1: een losse wand telt bij (c) en (d) mee, in elke romp met iets op haar rand.
  * De standaard (GG1): geen.
  */
 export function moduleFouten(o: Ontwerp): Modulefout[] {
@@ -194,6 +194,8 @@ export function moduleFouten(o: Ontwerp): Modulefout[] {
     const stil = kinderen.filter((x) => x.koppeling !== "zwenk" || x.kant === undefined).map((x) => [x.x - x.bak.bekleed.lengte / 2, x.x + x.bak.bekleed.lengte / 2] as const);
     const begin = (maten.find((x) => x.naam === r.romp)?.x ?? 0) - doos.netto.lengte / 2;
     const vast = kinderenVan(ob, r.romp, DOOS).some((n) => ob.knopen[n]!.koppeling.soort !== "zwenk" || isTrap(n)) || r.romp === ob.onder;
+    // MO1: een losse wand gaat recht omhoog uit haar geleiders: niet onder iets op de rand, en niet in de romp onder de doos
+    if (alleRuimtes(r.ontwerp.modulair!).some((x) => (x.pad === "" || !!x.cel) && !!x.ruimte.losseWanden?.length)) uit.push({ code: r.romp === ob.onder ? "opbouwOnderDicht" : "klepOnderRomp", pad: padInRomp(o, r.romp, ""), waarden: {} });
     for (const v of doos.vakken) {
       const zij = buitenwanden(v, doos.netto).map((w: { kant: Kant }) => w.kant).filter((k) => k === "links" || k === "rechts");
       // op de doos: het vak tegen een kopwand waar een zwenkbak hangt, weigert `zwenkRand` al; tegen een andere kopwand telt

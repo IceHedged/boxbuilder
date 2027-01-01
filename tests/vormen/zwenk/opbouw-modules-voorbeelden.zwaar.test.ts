@@ -36,8 +36,8 @@ describe("MO1, AT1: de modules bij de trap", () => {
     const uit: Record<string, string> = {};
     for (const [naam, keten] of MODULES) {
       // de ruimte van een bak met deze module (gemaakt in een losstaande middenbak), in alle bakjes
-      const [g, pad] = keten("r1~0.0.0")[0]!;
-      const een = pasToe(doos6Kaal(), g, pad);
+      let een: ReturnType<typeof pasToe> = doos6Kaal();
+      for (const [g, pad] of keten("r1~0.0.0")) if (!isWeigering(een)) een = pasToe(een, g, pad);
       if (isWeigering(een)) {
         uit[naam] = een.reden;
         continue;
