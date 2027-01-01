@@ -438,6 +438,14 @@ describe("FA24, FA25, AT7: de trap binnen in de doos onder een kap", () => {
     expect(trapStellen(nok(O, 15))[0]!.m.inOuder[0]).toBe(14.5);
     expect(trapStellen(anders((ob) => { delete ob.knopen.r4; delete ob.knopen.r5; }, nok(O, 25)))[0]!.m.inOuder[0]).toBe(12);
   });
+  it("AT7, AK7: op de kleinste lengte die `trapLengte` noemt, raakt een brede strip ook de kopwand van de kap rechts niet", () => {
+    for (const [t, breedte, hb, metNok] of [[2, 15, 30, true], [3, 20, 26, false], [4, 25, 30, false], [3, 20, 40, true]] as const) {
+      const o = (Li: number) => nok(metDikte(groter(O, { Li, hb }), t), breedte, metNok);
+      const min = Number(waarden(o(180), "trapLengte")!.min);
+      expect(codes(o(min)), `${t} ${breedte}`).toEqual([]);
+      expect(kb5Van(berekenTemplate(o(min))), `${t} ${breedte}`).toEqual([]);
+    }
+  });
   it("ET5, ZN2: past de trap niet, dan verdwijnt de kap niet stil: de melding `kapTrap` naast die van de trap", () => {
     expect(berekenTemplate(groter(O, { Li: 230 })).modulair!.zwenk!.kap).toBeDefined();
     const r = berekenTemplate(groter(O, { Li: 225 }));
