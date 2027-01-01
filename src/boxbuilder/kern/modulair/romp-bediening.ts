@@ -427,7 +427,7 @@ export function cellenOnderRomp(o: Ontwerp, plan: Pick<ModulairPlan, "cellen">, 
 
 /** RP5 (V552, V569): de naam van een romp voor de gebruiker: de sleutel van de tekst en (bij een laag) haar nummer. */
 export interface RompNaam {
-  sleutel: "box.romp.laag" | "box.romp.doos" | "box.romp.links" | "box.romp.rechts" | `box.romp.${"zwenkLinks" | "zwenkRechts" | "titel" | "zwenkBak" | "zwenkLinksLaag" | "zwenkRechtsLaag" | "zwenkLaag" | "zwenkBoven" | "middenbak" | "vasteBak" | "losseBak" | "losLinks" | "losRechts" | "onder" | "bak"}`;
+  sleutel: "box.romp.laag" | "box.romp.doos" | "box.romp.links" | "box.romp.rechts" | `box.romp.${"zwenkLinks" | "zwenkRechts" | "titel" | "zwenkBak" | "zwenkLinksLaag" | "zwenkRechtsLaag" | "zwenkLaag" | "zwenkBoven" | "middenbak" | "vasteBak" | "losseBak" | "losLinks" | "losRechts" | "onder" | "ladekast" | "bak"}`;
   nummer?: number | string;
 }
 
