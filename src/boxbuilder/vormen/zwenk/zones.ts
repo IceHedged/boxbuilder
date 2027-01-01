@@ -203,9 +203,15 @@ function leidAf(o: Ontwerp): { rompen: RompMaat[]; fouten: Zonefout[] } {
       const s = zone === "links" ? -1 : 1;
       // ZO2 (zonder midden, ZN1): (Lb − c) ÷ 2 − 2p − 2t; ZO3 (met midden): (Lb − m − 2c) ÷ 2 − 2p − 2t; naar beneden op 0,5
       const ruimte = midden !== undefined ? (vrij - m - 2 * ZWENK.c) / 2 : (vrij - ZWENK.c) / 2;
-      const max = rondKarton(ruimte - 2 * p - 2 * t, "in");
-      const Li = k.maten?.Li ?? max;
-      // ZO9: een vastgezette lengte past als de som met het midden en de naden niet groter is dan de rand
+      const helft = rondKarton(ruimte - 2 * p - 2 * t, "in");
+      const Li = k.maten?.Li ?? helft;
+      // ZO9: links en rechts zijn apart vast te zetten: de som met het midden en de naden is niet groter dan de rand. Met
+      // een middenbak (in het midden, ZO4) is dat een grens per kant. Zonder: is de andere kant ook vastgezet en korter
+      // dan de helft, dan mag deze kant zoveel langer zijn
+      const ander = perZone.get(zone === "links" ? "rechts" : "links")?.[0];
+      const anderLi = ander !== undefined ? ob.knopen[ander]!.maten?.Li : undefined;
+      const over = midden === undefined && anderLi !== undefined ? rondKarton(vrij - ZWENK.c - (anderLi + 2 * t + 2 * p) - 2 * p - 2 * t, "in") : helft;
+      const max = Math.max(helft, over);
       if (Li > max + 1e-9) fouten.push({ code: "opbouwMaat", romp: n, waarden: { maat: "Li", waarde: Li, max } });
       // ZN1: het buiteneind van de beklede bak gelijk met de beklede kopwand van de ouder (onder een kap: de inspringing)
       zet(n, zone, Li, (lengte) => ouder.x + s * (vrij / 2 - lengte / 2), s, () => ouder.x + s * (vrij / 2));

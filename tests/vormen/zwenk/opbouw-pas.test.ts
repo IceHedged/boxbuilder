@@ -7,10 +7,10 @@ import { ZWENK_SPLITPEN } from "../../../src/boxbuilder/kern/modulair/boom";
 import type { Ontwerp } from "../../../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
 import { zwenkMaten } from "../../../src/boxbuilder/vormen/zwenk/armstel";
-import { pas } from "../../../src/boxbuilder/vormen/zwenk/controles";
+import { baan, pas } from "../../../src/boxbuilder/vormen/zwenk/controles";
 import { zwenkFouten } from "../../../src/boxbuilder/vormen/zwenk/fouten";
-import { BOREN, metOpbouw, opbouwVan, type Armstel, type Opbouw } from "../../../src/boxbuilder/vormen/zwenk/opbouw";
-import { doos6Kaal } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
+import { BOREN, metOpbouw, opbouwVan, STANDAARD_OPBOUW, type Armstel, type Opbouw } from "../../../src/boxbuilder/vormen/zwenk/opbouw";
+import { doos6Kaal, metMaten } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
 import { ARMSTEL, rompMaten } from "../../../src/boxbuilder/vormen/zwenk/zones";
 import en from "../../../src/i18n/en.json";
 import nl from "../../../src/i18n/nl.json";
@@ -37,6 +37,30 @@ describe("OB5, PA1, ZO5: een vastgezette breedte Wi", () => {
     expect(pas(met((ob) => void (ob.knopen.r1!.maten = { Wi: 200 })))).toEqual([{ code: "opbouwMaat", romp: "r1", waarden: { maat: "Wi", waarde: 200, max: 150 } }]);
     // de grens van de lengte (117: de armen ernaast) blijft een eigen fout
     expect(pas(met((ob) => void (ob.knopen.r1!.maten = { Li: 150, Wi: 200 }))).map((f) => [f.waarden.maat, f.waarden.max])).toEqual([["Wi", 150], ["Li", 117]]);
+  });
+});
+
+describe("ZO9: links en rechts apart vastgezet", () => {
+  const DOOS300 = metMaten({ Li: 300, Wi: 150, Hi: 60, hb: 40 }, STANDAARD_OPBOUW);
+  const lang = (links: number | undefined, rechts: number | undefined) =>
+    met((ob) => {
+      if (links !== undefined) ob.knopen.zwenkLinks!.maten = { Li: links };
+      if (rechts !== undefined) ob.knopen.zwenkRechts!.maten = { Li: rechts };
+    }, DOOS300);
+  it("zonder middenbak telt de som: 160 + 100 past (164,4 + 104,4 + 1 in 304,4) en zwenkt vrij", () => {
+    const o = lang(160, 100);
+    expect(pas(o)).toEqual([]);
+    const r = berekenTemplate(o);
+    expect(r.modulair!.zwenk!.bakken).toHaveLength(2);
+    expect(baan(r)).toEqual([]);
+    expect(invarianten(r)).toEqual([]);
+  });
+  it("160 + 147 past niet: de grootste lengte naast 147 is 147,5; naast een afgeleide kant is het de helft (147)", () => {
+    expect(pas(lang(160, 147))).toEqual([{ code: "opbouwMaat", romp: "zwenkLinks", waarden: { maat: "Li", waarde: 160, max: 147.5 } }]);
+    expect(pas(lang(160, undefined))).toEqual([{ code: "opbouwMaat", romp: "zwenkLinks", waarden: { maat: "Li", waarde: 160, max: 147 } }]);
+    // naast 100 is ten hoogste 194,5 over: 194,5 + 4,4 + 104,4 + 1 = 304,3
+    expect(pas(lang(194.5, 100))).toEqual([]);
+    expect(pas(lang(195, 100)).map((f) => f.waarden.max)).toEqual([194.5]);
   });
 });
 
