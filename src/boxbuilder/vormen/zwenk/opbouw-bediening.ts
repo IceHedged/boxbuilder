@@ -6,7 +6,7 @@ import { ZWENK_SPLITPEN } from "../../kern/modulair/boom";
 import type { Weigering } from "../../kern/modulair/gereedschap";
 import { HANDVAT, type Handvat } from "../../kern/modulair/module/handvat";
 import { metRompRuimte, rompRuimte } from "../../kern/modulair/rompen";
-import type { Ontwerp } from "../../kern/ontwerp";
+import { nieuwOntwerp, type Ontwerp } from "../../kern/ontwerp";
 import { boomFouten, BOREN, heeftOpbouw, kinderenVan, metOpbouw, opbouwVan, ROMP_LINKS, ROMP_RECHTS, STANDAARD_OPBOUW, takVan, vrijeNaam, werkwijze, zonderRomp, type Knoop, type Opbouw, type Zone } from "./opbouw";
 import { ARMSTEL, DOOS, rompMaten } from "./zones";
 
@@ -225,6 +225,15 @@ export function voegRomp(o: Pick<Ontwerp, "modulair">, wat: { zone: Zone; koppel
 
 /** OB6: wat vervalt als deze romp weggaat: zijzelf en alles wat aan haar hangt. */
 export const vervalt = (o: Pick<Ontwerp, "modulair">, romp: string): string[] => takVan(opbouwVan(o), romp, DOOS);
+
+/** OB6: vervalt er een armstel mee? Alleen als een romp die vervalt, aan armen hangt (koppeling zwenk). */
+export const vervaltArmstel = (o: Pick<Ontwerp, "modulair">, romp: string): boolean => vervalt(o, romp).some((n) => opbouwVan(o).knopen[n]?.koppeling.soort === "zwenk");
+
+/**
+ * FA10: een voorbeeld als nieuw ontwerp in de taal van de app: het heet naar het voorbeeld (de titel, het voorblad en de
+ * naam van het bestand) en de papiersoorten hebben hun naam in die taal (zoals elk nieuw ontwerp).
+ */
+export const voorbeeldIn = (o: Ontwerp, naam: string, taal: Ontwerp["taal"]): Ontwerp => ({ ...o, naam, taal, papiersoorten: nieuwOntwerp(taal).papiersoorten ?? [] });
 
 /** OB6: de opbouw zonder een romp, haar kinderen en haar armstel; BD5: geen romp volgt nog een romp die er niet meer is. */
 export function haalWeg(o: Pick<Ontwerp, "modulair">, romp: string): Opbouw {

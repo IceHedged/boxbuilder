@@ -9,11 +9,12 @@ import { voorbeeldRomp } from "../../../src/boxbuilder/kern/modulair/voorbeeld-r
 import type { Ontwerp } from "../../../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
 import { heeftOpbouw, opbouwVan, STANDAARD_OPBOUW, werkwijze, type Opbouw } from "../../../src/boxbuilder/vormen/zwenk/opbouw";
-import { haalWeg, koppelingKan, metTitel, opbouwStand, vervalt, voegRomp, zoneKeuzes, type OpbouwWijziging } from "../../../src/boxbuilder/vormen/zwenk/opbouw-bediening";
+import { haalWeg, koppelingKan, metTitel, opbouwStand, vervalt, vervaltArmstel, voegRomp, voorbeeldIn, zoneKeuzes, type OpbouwWijziging } from "../../../src/boxbuilder/vormen/zwenk/opbouw-bediening";
 import { rompNaamVan } from "../../../src/boxbuilder/vormen/zwenk/namen";
 import { metArmstel, metKoppeling, metMaat, metPaar, metPlaats, paarKan, paarVan, rompStand, snel, snelleKeuzes } from "../../../src/boxbuilder/vormen/zwenk/opbouw-romp";
 import { doos6, doos6Kaal, VOORBEELDEN_OPBOUW } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
 import { rompMaat } from "../../../src/boxbuilder/vormen/zwenk/zones";
+import en from "../../../src/i18n/en.json";
 import nl from "../../../src/i18n/nl.json";
 
 const ZD = voorbeeldRomp("zwenk");
@@ -87,6 +88,15 @@ describe("OB6: een romp weghalen", () => {
     expect(Object.keys(o.modulair!.rompen ?? {})).toEqual(["zwenkLinks"]);
     expect(rompNamen(o)).toEqual(["bak", "zwenkLinks"]);
     expect(berekenTemplate(o).modulair!.zwenk!.bakken.length).toBe(1);
+  });
+  it("OB6: de vraag noemt het armstel alleen als een romp die vervalt aan armen hangt", () => {
+    const o6 = doos6();
+    expect(["zwenkLinks", "zwenkRechts", "r1"].map((n) => vervaltArmstel(o6, n))).toEqual([true, true, false]);
+    expect(vervaltArmstel(mag(ZD, { opbouw: metKoppeling(ZD, "zwenkLinks", "los") }), "zwenkLinks")).toBe(false);
+    // een vaste romp met een zwenkbak erop: het armstel vervalt mee
+    const ob: Opbouw = { knopen: { r1: { plaats: { op: "heleRand" }, koppeling: { soort: "vast" } }, r2: { ouder: "r1", plaats: { op: "links" }, koppeling: { soort: "zwenk", armstel: "a1" } } }, armstellen: { a1: { soort: "ketting" } } };
+    expect(vervaltArmstel({ modulair: { ...ZD.modulair!, zwenk: { opbouw: ob } } }, "r1")).toBe(true);
+    for (const t of [nl, en]) expect(t["box.opbouwb.wegGevolgKaal"]).not.toMatch(/armstel|arm set/);
   });
   it("GG2, GG4, BD5: dezelfde bak er weer bij: de naam van altijd, weer gekoppeld; de boom is de standaard en het veld verdwijnt", () => {
     const zonder = mag(ZD, { opbouw: haalWeg(ZD, "zwenkRechts") });
@@ -166,6 +176,19 @@ describe("FA10: een voorbeeld", () => {
     const o6 = mag(ZD, { voorbeeld: doos6() });
     expect(opbouwStand(o6).rompen.map((r) => r.naam)).toEqual(["zwenkLinks", "zwenkRechts", "r1"]);
     expect(opbouwStand(o6).boren).toBe(true);
+  });
+  it("een voorbeeld heet naar het voorbeeld, in de taal van de app: elk een andere naam (de titel en de naam van het bestand)", () => {
+    const namen = (["nl", "en"] as const).flatMap((taal) =>
+      VOORBEELDEN_OPBOUW.map((v) => {
+        const naam = ({ nl, en }[taal] as Record<string, string>)[v.naam]!;
+        const o = mag(ZD, { voorbeeld: voorbeeldIn(v.ontwerp(), naam, taal) });
+        expect([o.naam, o.taal]).toEqual([naam, taal]);
+        expect(o.papiersoorten!.find((p) => p.id === "p2")!.naam).toBe(taal === "nl" ? "Binnenpapier" : "Lining paper");
+        expect(o.modulair).toEqual(v.ontwerp().modulair);
+        return naam;
+      }),
+    );
+    expect(new Set(namen).size).toBe(6);
   });
   it("een ontwerp van een andere basis is geen voorbeeld (`opbouwVoorbeeld`)", () => {
     expect(reden(ZD, { voorbeeld: voorbeeldRomp("ladetoren") })).toBe("weiger.opbouwVoorbeeld.reden");
