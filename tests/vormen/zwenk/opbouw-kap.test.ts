@@ -48,6 +48,7 @@ const groter = (o: Ontwerp, maten: { Li?: number; Hi?: number; hb?: number }): O
   if (maten.hb !== undefined) c.modulair!.zwenk!.hb = maten.hb;
   return c;
 };
+const metDikte = (o: Ontwerp, t: number): Ontwerp => ({ ...o, instellingen: { ...o.instellingen, t } });
 const van = (o: Ontwerp, romp: string) => rompMaten(o).rompen.find((x) => x.naam === romp)!;
 const codes = (o: Ontwerp) => zwenkFouten(o).map((f) => [f.code, f.romp]);
 
@@ -379,6 +380,53 @@ describe("FA25, FA27: wat onder een kap niet kan", () => {
   it("FA25: het gereedschap weigert een losse bak links in de doos met reden en remedie; rechts mag zij", () => {
     expect(pasToe(rij(2), { soort: "bak" }, "0.0.0")).toMatchObject({ reden: "weiger.kapStrips.reden", remedie: "weiger.kapStrips.remedie" });
     expect(zwenkFouten(pasToe(rij(2), { soort: "bak" }, "0.1.0") as Ontwerp)).toEqual([]);
+  });
+});
+
+describe("FA24, FA25, AT7: de trap binnen in de doos onder een kap", () => {
+  const nok = (o: Ontwerp, breedte: number, metNok = false, openHoek?: number): Ontwerp => anders((ob) => void (ob.armstellen!.a1 = { soort: "trap", breedte, ...(metNok ? {} : { nok: false as const }), ...(openHoek !== undefined ? { openHoek } : {}) }), o);
+  const waarden = (o: Ontwerp, code: string) => zwenkFouten(o).find((f) => f.code === code)?.waarden;
+  it("AT3, FA25: op de kleinste hoogte die `zwenkHoogte` noemt, raken de strips de bodem van de doos niet; zonder kap blijft de grens 27,2", () => {
+    // 15,2 + 2,4 + 15 × √½ + 0,2 = 28,4, naar boven op 0,1: 28,5
+    expect(waarden(groter(O, { Hi: 25 }), "zwenkHoogte")).toMatchObject({ deel: "doos", hoogte: 27.2, min: 28.5 });
+    for (const [t, breedte] of [[2, 15], [2, 10], [3, 15], [3, 20]] as const) {
+      const o = (Hi: number) => nok(metDikte(groter(O, { Hi, Li: 340 }), t), breedte, true);
+      const min = Number(waarden(o(10), "zwenkHoogte")!.min);
+      const Hi = Math.ceil((min - t - 0.2) * 2 - 1e-6) / 2;
+      expect(codes(o(Hi)), `${t} ${breedte}`).toEqual([]);
+      expect(kb5Van(berekenTemplate(o(Hi))), `${t} ${breedte}`).toEqual([]);
+      expect(codes(o(Hi - 0.5)).map((c) => c[0]), `${t} ${breedte}`).toContain("zwenkHoogte");
+    }
+    const zonder = anders((ob) => { delete ob.knopen.r4; delete ob.knopen.r5; delete ob.kap; }, groter(O, { Hi: 25 }));
+    expect([codes(zonder), kb5Van(berekenTemplate(zonder))]).toEqual([[], []]);
+  });
+  it("FA24, AK7: zonder stopnok blijft de strip vrij van de kopwand, ook een brede strip, een hoog bakje en een wijde open hoek", () => {
+    for (const [naam, o] of [
+      ["strip 18", nok(groter(O, { Li: 340 }), 18)], ["strip 25", nok(groter(O, { Li: 340 }), 25)],
+      ["bakjes van 45", nok(groter(O, { Li: 400, hb: 45 }), 15)], ["bakjes van 60", nok(groter(O, { Li: 520, hb: 60 }), 15)],
+      ["open hoek 110", nok(groter(O, { Li: 300 }), 15, false, 110)], ["open hoek 120", nok(groter(O, { Li: 300 }), 15, false, 120)],
+    ] as const) {
+      const r = berekenTemplate(o);
+      expect(r.modulair!.zwenk!.trappen, naam).toHaveLength(1);
+      expect(r.meldingen.map((m) => m.code).filter((c) => !/Kantelt/.test(c)), naam).toEqual([]);
+      expect(kb5Van(r), naam).toEqual([]);
+    }
+    // de standaardstrip: 12 van de binnenkant van de kopwand, zoals FA24 zegt; zonder kap telt de kopwand niet
+    expect(trapStellen(nok(O, 15))[0]!.m.inOuder[0]).toBe(14.5);
+    expect(trapStellen(anders((ob) => { delete ob.knopen.r4; delete ob.knopen.r5; }, nok(O, 25)))[0]!.m.inOuder[0]).toBe(12);
+  });
+  it("AT7, ET5: de kleinste trap die `trapLengte` noemt, past echt onder de kap: met die maten is er geen fout meer", () => {
+    for (const [t, metNok, kleinst] of [[2, true, 142.5], [2, false, 131.5], [3, true, 142.5]] as const) {
+      const kort = nok(metDikte(groter(O, { Li: 120 }), t), 15, metNok);
+      const zonderHandvat = anders((ob) => void delete ob.kap, kort);
+      const w = waarden(zonderHandvat, "trapLengte")!;
+      expect(w.kleinst, `${t} ${metNok}`).toBe(kleinst);
+      const past = anders((ob) => { delete ob.knopen.r3; ob.armstellen!.a1!.breedte = Number(w.breedte); }, groter(zonderHandvat, { Li: Number(w.kleinst), hb: Number(w.hb) }));
+      expect(codes(past), `${t} ${metNok}`).toEqual([]);
+      expect(kb5Van(berekenTemplate(past)), `${t} ${metNok}`).toEqual([]);
+    }
+    const los = anders((ob) => { delete ob.knopen.r4; delete ob.knopen.r5; delete ob.kap; }, groter(O, { Li: 120 }));
+    expect(waarden(los, "trapLengte")!.kleinst).toBe(136.5);
   });
 });
 

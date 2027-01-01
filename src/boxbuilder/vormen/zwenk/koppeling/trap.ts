@@ -98,7 +98,9 @@ export function trapMaten(inv: TrapInvoer): TrapMaten {
   // AT4, ZN2: het eerste draaipunt zo ver van de kopwand dat de beklede nok op de wand past, en ten minste 12
   // (ZO8: onder een kap liggen de strips en de nok binnen: dan telt de beklede kopwand van de ouder erbij)
   const kopwand = inv.spleet !== undefined ? t + 2 * p : 0;
-  const eerste = rondKarton(r6(Math.max(ZWENK.rand, metNok ? afstand + nok.breedte + 2 * p : 0) + kopwand), "om");
+  // (FA24, FA25, AK7: zonder nok staat binnen in de doos de kopwand zelf naast de strip: 1 vrij van haar zijkant op β en van haar hoek bij het draaien)
+  const naast = metNok ? afstand + nok.breedte + 2 * p : inv.spleet !== undefined ? Math.max(afstand, straal) + ZWENK.armSpel : 0;
+  const eerste = rondKarton(r6(Math.max(ZWENK.rand, naast) + kopwand), "om");
   const inOuder: [number, number] = [eerste, eerste + e];
   const nodig = inOuder[1] + n * sprong + ZWENK.rand;
   // ZN2: links geldt dezelfde rand: zo ver mag het begin van een bakje ten hoogste van de kopwand van de ouder liggen
