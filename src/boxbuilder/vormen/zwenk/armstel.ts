@@ -187,7 +187,7 @@ export function zwenkMaten(o: Ontwerp, Li = waarde(o, "Li")): ZwenkMaten {
   const w = werkwijze(o);
   const zwenkend = heeftOpbouw(o) ? rompMaten(o2).rompen.filter((x) => x.koppeling === "zwenk" && x.kant !== undefined) : undefined;
   const eerste = zwenkend?.[0];
-  const maat = eerste ?? zwenkBak(o2);
+  const maat = eerste ?? (zwenkend ? rompMaten(o2).rompen.find((x) => x.koppeling === "zwenk") : undefined) ?? zwenkBak(o2); // (alleen een trap: haar bakje)
   const stellen = zwenkend?.length ?? 2;
   const kp = eerste?.knoop?.koppeling;
   const stel = armstelKeuze(kp?.soort === "zwenk" ? opbouwVan(o).armstellen?.[kp.armstel] : undefined, { lagen: w.lagen, splitpen: keuze.splitpen });
@@ -254,19 +254,20 @@ export const armAfstand = (m: Pick<ZwenkMaten, "e">, hoek: number): number => m.
 export function splitpenBlokken(r: Pick<TemplateResultaat, "modulair" | "blokken">): Blok3D[] {
   const plan = r.modulair?.zwenk;
   if (!plan) return [];
+  // 27.35, AT5 (0.9.12): de strips van een trap: een kop op elk draaipunt
+  const armen = plan.bakken.flatMap((bak) => bak.armen.map((arm) => ({ scharnier: arm.scharnier, blokken: arm.blokken, doorsnee: bak.maten?.splitpen ?? plan.splitpen.doorsnee, punten: [{ waar: "doos", punt: arm.inDoos }, { waar: "bak", punt: arm.inBak }] })));
   const schijf = (straal: number, x: number, y: number): [number, number][] => Array.from({ length: 16 }, (_, i) => [x + straal * Math.cos((i * Math.PI) / 8), y + straal * Math.sin((i * Math.PI) / 8)] as [number, number]);
-  return plan.bakken.flatMap((bak) => {
+  const strips = (plan.trappen ?? []).flatMap((x) => x.strips.map((s) => ({ scharnier: s.scharnier, blokken: s.blokken, doorsnee: x.splitpen.doorsnee, punten: s.punten.map((punt, i) => ({ waar: i === 0 ? "doos" : `bak${i}`, punt })) })));
+  return [...armen, ...strips].flatMap((arm) => {
     // 27.35, AK7: met een eigen opbouw de splitpen van het armstel van deze bak
-    const straal = ((bak.maten?.splitpen ?? plan.splitpen.doorsnee) + SPLITPEN_KOP_RAND) / 2;
-    return bak.armen.flatMap((arm) => {
-      const lagen = arm.blokken.flatMap((id) => r.blokken.filter((b) => b.id === id));
-      if (!lagen.length) return [];
-      // de buitenkant van de arm: voor op +z, achter op −z
-      const voor = arm.inDoos[2] >= 0 ? 1 : -1;
-      const buiten = voor > 0 ? Math.max(...lagen.map((b) => b.max[2])) : Math.min(...lagen.map((b) => b.min[2]));
-      const laag = lagen.find((b) => (voor > 0 ? b.max[2] : b.min[2]) === buiten) ?? lagen[lagen.length - 1]!;
-      const [z0, z1] = voor > 0 ? [buiten, buiten + ZWENK.kop] : [buiten - ZWENK.kop, buiten];
-      return ([["doos", arm.inDoos], ["bak", arm.inBak]] as const).map(([waar, punt]): Blok3D => ({ ...prismaBlok(`${arm.scharnier}.splitpen.${waar}`, SPLITPEN_CODE, GROEP_SPLITPEN, 2, schijf(straal, punt[0], punt[1]), z0, z1), materiaal: "papier", volgt: laag.id }));
-    });
+    const straal = (arm.doorsnee + SPLITPEN_KOP_RAND) / 2;
+    const lagen = arm.blokken.flatMap((id) => r.blokken.filter((b) => b.id === id));
+    if (!lagen.length) return [];
+    // de buitenkant van de arm: voor op +z, achter op −z
+    const voor = arm.punten[0]!.punt[2] >= 0 ? 1 : -1;
+    const buiten = voor > 0 ? Math.max(...lagen.map((b) => b.max[2])) : Math.min(...lagen.map((b) => b.min[2]));
+    const laag = lagen.find((b) => (voor > 0 ? b.max[2] : b.min[2]) === buiten) ?? lagen[lagen.length - 1]!;
+    const [z0, z1] = voor > 0 ? [buiten, buiten + ZWENK.kop] : [buiten - ZWENK.kop, buiten];
+    return arm.punten.map(({ waar, punt }): Blok3D => ({ ...prismaBlok(`${arm.scharnier}.splitpen.${waar}`, SPLITPEN_CODE, GROEP_SPLITPEN, 2, schijf(straal, punt[0], punt[1]), z0, z1), materiaal: "papier", volgt: laag.id }));
   });
 }

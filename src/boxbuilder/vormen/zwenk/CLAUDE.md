@@ -19,6 +19,8 @@ Hoofdstuk 27.31, regels ZN1 tot en met ZN4, met RP1, RP3, RP5 en RP6 voor dozen 
 | `zones.ts` | de maten en de plaats van elke romp, uit haar ouder en haar zone |
 | `afleiding.ts` | per romp: dichte wanden, naad, etiket, iets op de rand, soort |
 | `koppeling/ketting.ts` | de armen van één romp aan een armstel ketting |
+| `koppeling/trap.ts` | de maten, de strips en de stopnokken van een armstel trap (zonder ontwerp) |
+| `trap-regels.ts`, `trap-bouw.ts` | de trappen van een ontwerp en hun weigeringen; de trappen in het geheel (plan, karton, bekleding) |
 | `namen.ts` | de letters achter de codes en de naam van elke romp (licht) |
 | `boorgaten.ts` | de boorgaten per kartondeel, uit de draaipunten (licht) |
 | `modules.ts` | het handvatschot en de klep met klepstop in een romp van de opbouw |

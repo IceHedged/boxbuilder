@@ -1,6 +1,6 @@
 // H27, 27.35 PA1, PA2, BN1, BN2, VG1, VG2, KA1–KA4, BO5 (0.9.12): de controles van de opbouw, in de volgorde pas → baan →
-// volgorde → kantelen, en het been van de splitpen bij boren. Alleen wat voor één laag geldt (fase D): de trap en de kap
-// volgen bij hun koppeling. Dit bestand hoort bij de laag van de regels. Zuivere functies over het ontwerp en het
+// volgorde → kantelen, en het been van de splitpen bij boren. De regels van een trap: trap-regels.ts; de kap volgt bij
+// haar koppeling. Dit bestand hoort bij de laag van de regels. Zuivere functies over het ontwerp en het
 // resultaat, geen DOM. Alle maten in mm; de massa in gram.
 import { KB5_BAKKEN_DICHT, kb5Van, type BaanBotsing } from "../../kern/botsing-baan";
 import { P, standaardInstellingen, type Ontwerp } from "../../kern/ontwerp";
@@ -9,6 +9,7 @@ import { standInFasen, standMatrices, type Beweging, type Stand } from "../../ke
 import type { TemplateMelding } from "../../kern/templates/type";
 import { armstelMaten, type ArmstelMaten } from "./armstel";
 import { boomFouten, heeftOpbouw, metOpbouw, opbouwVan, werkwijze, type Armstel } from "./opbouw";
+import { trapFouten, trapSplitpenKort, trapStellen, type Trapcode } from "./trap-regels";
 import { armstelKeuze, DOOS, MIDDENBAK, rompMaten, type RompMaat } from "./zones";
 
 const r6 = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
@@ -64,7 +65,7 @@ export function openZijden(o: Ontwerp, romp: string = DOOS): Partial<Record<"lin
 
 // ---- pas (PA)
 
-export type Pascode = "opbouwLaag" | "opbouwOuder" | "opbouwArmstel" | "opbouwZone" | "opbouwMaat" | "opbouwMaatKlein" | "opbouwMaatWi" | "opbouwPlaats" | "opbouwTrap";
+export type Pascode = "opbouwLaag" | "opbouwOuder" | "opbouwArmstel" | "opbouwZone" | "opbouwMaat" | "opbouwMaatKlein" | "opbouwMaatWi" | "opbouwPlaats" | "opbouwTrap" | Trapcode;
 
 /** Het ontwerp met een andere vastgezette lengte Li van één romp. */
 function metLengte(o: Ontwerp, romp: string, Li: number): Ontwerp {
@@ -109,6 +110,8 @@ export function pas(o: Ontwerp): Controlefout<Pascode>[] {
     if (al) al.waarden = { ...al.waarden, max: laag / 2 };
     else uit.push({ code: "opbouwMaat", romp: m.naam, waarden: { maat: "Li", waarde: m.Li, max: laag / 2 } });
   }
+  // AT1, AT3, AT4, AT7: de trappen
+  uit.push(...trapFouten(o));
   return uit;
 }
 
@@ -259,7 +262,7 @@ export function kantelKeuze(o: Pick<Ontwerp, "instellingen">): { marge: number; 
 
 /** KA1, KA3: één geval: wat vol is, de stand, de massa (g), het zwaartepunt langs Li (x) en Wi (z), en hoe ver het buiten de veilige rand ligt (> 0 = kantelt). */
 export interface Kantelgeval {
-  geval: "leeg" | "vol" | "eenKant";
+  geval: "leeg" | "vol" | "eenKant" | "trap";
   stand: "dicht" | "open";
   /** Alleen bij `eenKant`: de kant die vol en open is. */
   kant?: "links" | "rechts";
@@ -341,21 +344,24 @@ export function kantelGevallen(o: Ontwerp, r: Beweging): Kantelgeval[] {
     if (![...gebouwd].some((n) => zijdeVan.get(n) === kant)) continue;
     uit.push(reken("eenKant", "open", open(kant), (naam) => naam !== eerste.naam && zijdeVan.get(naam) === kant, kant));
   }
+  // KA3: alleen de trap vol en open, de rest leeg
+  const trap = new Set(trapStellen(o).flatMap((s) => s.rompen.map((x) => x.naam)).filter((n) => volgt.get(n) !== undefined));
+  if (trap.size) uit.push(reken("trap", "open", open(), (naam) => trap.has(naam)));
   return uit;
 }
 
 /**
  * KA1, KA4: ligt het zwaartepunt in een geval minder dan de marge binnen de rand van het grondvlak, dan de melding
- * `opbouwKantelt…` van het ergste geval (leeg, vol of één kant vol en open), met hoe ver het buiten de veilige rand
+ * `opbouwKantelt…` van het ergste geval (leeg, vol, één kant of de trap vol en open), met hoe ver het buiten de veilige rand
  * ligt (op 0,1). Een melding, geen weigering.
  */
-export function kantelen(o: Ontwerp, r: Beweging): Controlefout<"opbouwKanteltLeeg" | "opbouwKanteltVol" | "opbouwKanteltEenKant">[] {
+export function kantelen(o: Ontwerp, r: Beweging): Controlefout<"opbouwKanteltLeeg" | "opbouwKanteltVol" | "opbouwKanteltEenKant" | "opbouwKanteltTrap">[] {
   const fout = kantelGevallen(o, r).filter((g) => g.buiten > 1e-9);
   if (!fout.length) return [];
   // het ergste eerst: leeg kantelen is erger dan vol, vol erger dan één kant vol
-  const rang = { leeg: 0, vol: 1, eenKant: 2 } as const;
+  const rang = { leeg: 0, vol: 1, eenKant: 2, trap: 3 } as const;
   const erg = fout.reduce((a, b) => (rang[b.geval] < rang[a.geval] || (rang[b.geval] === rang[a.geval] && b.buiten > a.buiten) ? b : a));
-  const code = erg.geval === "leeg" ? ("opbouwKanteltLeeg" as const) : erg.geval === "vol" ? ("opbouwKanteltVol" as const) : ("opbouwKanteltEenKant" as const);
+  const code = erg.geval === "leeg" ? ("opbouwKanteltLeeg" as const) : erg.geval === "vol" ? ("opbouwKanteltVol" as const) : erg.geval === "trap" ? ("opbouwKanteltTrap" as const) : ("opbouwKanteltEenKant" as const);
   return [{ code, waarden: { buiten: r1(erg.buiten), marge: kantelKeuze(o).marge } }];
 }
 
@@ -369,6 +375,6 @@ export function kantelen(o: Ontwerp, r: Beweging): Controlefout<"opbouwKanteltLe
  */
 export function opbouwMeldingen(o: Ontwerp, r: Parameters<typeof kb5Van>[0]): { melding: TemplateMelding; romp?: string }[] {
   if (!heeftOpbouw(o) && !werkwijze(o).boren) return [];
-  const lijst: Controlefout[] = [...splitpenKort(o), ...volgorde(r), ...(heeftOpbouw(o) ? blokkeert(r, true) : []), ...kantelen(o, r)];
+  const lijst: Controlefout[] = [...splitpenKort(o), ...trapSplitpenKort(o), ...volgorde(r), ...(heeftOpbouw(o) ? blokkeert(r, true) : []), ...kantelen(o, r)];
   return lijst.map((f) => ({ melding: { code: `zwenk-${f.code}`, waarden: f.waarden }, ...(f.romp !== undefined ? { romp: f.romp } : {}) }));
 }

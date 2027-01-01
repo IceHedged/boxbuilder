@@ -81,7 +81,7 @@ export const schalenVan = (ob: Opbouw, ouder: string): string[] => kinderenVan(o
  * ZO1–ZO9, OB5: de maten en de plaats van alle rompen, de eerste romp eerst, dan in de volgorde van de boom. Een romp
  * die niet af te leiden is (haar ouder ontbreekt), staat er niet in. De fouten: een zone met twee rompen (`opbouwZone`),
  * een vastgezette maat die niet past (`opbouwMaat`, met de grootste waarde die past; `opbouwMaatWi`: de breedte van een
- * romp aan een armstel) en een plaats die de koppeling niet aanneemt (`opbouwPlaats`, `opbouwTrap`: niet gebouwd).
+ * romp aan een armstel) en een plaats die de koppeling niet aanneemt (`opbouwPlaats`; `opbouwTrap`: een trap niet op de hele rand; niet gebouwd).
  */
 export function rompMaten(o: Ontwerp): { rompen: RompMaat[]; fouten: Zonefout[] } {
   const al = ONTHOUDEN.get(o);
@@ -133,12 +133,13 @@ function leidAf(o: Ontwerp): { rompen: RompMaat[]; fouten: Zonefout[] } {
     const kinderen = kinderenVan(ob, ouderNaam, DOOS).filter((n) => isBak(ob.knopen[n]!));
     // KL3, KL5, AK5: een ketting zwenkt naar buiten: haar romp hangt links of rechts, of op de hele rand van een romp die
     // zelf een kant heeft (ZO6). Op het midden, of op de hele rand van een romp zonder kant, is er geen kant: geweigerd en
-    // niet gebouwd. Een trap (AT1) wordt nog niet gebouwd (tot fase F): ook geweigerd, niet stil als ketting gebouwd
+    // niet gebouwd. Een trap (AT1) staat op de hele rand van een romp zonder kant; onder een kap volgt zij in fase F:
+    // anders geweigerd, niet stil als ketting gebouwd
     const kanNiet = (n: string): Zonefout["code"] | undefined => {
       const kp = ob.knopen[n]!.koppeling;
       const zone = zoneVan(ob.knopen[n]!);
       if (kp.soort !== "zwenk" || zone === undefined) return undefined;
-      if (ob.armstellen?.[kp.armstel]?.soort === "trap") return "opbouwTrap";
+      if (ob.armstellen?.[kp.armstel]?.soort === "trap") return zone !== "heleRand" || ouder.kant !== undefined || schalenVan(ob, ouderNaam).length > 0 ? "opbouwTrap" : undefined;
       return zone === "midden" || (zone === "heleRand" && ouder.kant === undefined) ? "opbouwPlaats" : undefined;
     };
     for (const n of kinderen) {

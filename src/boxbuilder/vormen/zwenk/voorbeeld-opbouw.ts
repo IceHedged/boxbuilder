@@ -83,6 +83,16 @@ export const uitneembaar = (): Ontwerp =>
     armstellen: { a2: { soort: "ketting" } },
   });
 
+/**
+ * Hoofdstuk 8, AT8, FA5: het proefstuk van de trap: een onderbak van 240 × 120 × 50 met één trap van 3 bakjes van 30 hoog,
+ * zonder kap. De strips hebben 2 lagen en splitpennen van 3 (BO2).
+ */
+export const proefstukTrap = (): Ontwerp =>
+  metMaten({ Li: 240, Wi: 120, Hi: 50, hb: 30 }, {
+    knopen: Object.fromEntries(["r1", "r2", "r3"].map((n) => [n, { plaats: { op: "heleRand" }, koppeling: { soort: "zwenk", armstel: "a1" } }])),
+    armstellen: { a1: { soort: "trap" } },
+  });
+
 export const VOORBEELDEN_OPBOUW: VoorbeeldOpbouw[] = [
   { id: "doos6", naam: "opbouw.voorbeeld.doos6", ontwerp: doos6 },
   { id: "doos2", naam: "opbouw.voorbeeld.doos2", ontwerp: doos2 },
