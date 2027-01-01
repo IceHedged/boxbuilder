@@ -2,8 +2,9 @@
 // zuivere bewerkingen achter het venster Opbouw, door het gereedschap van de vorm (`pasToe`).
 import { describe, expect, it } from "vitest";
 import { leesOntwerp, schrijfOntwerp } from "../../../src/boxbuilder/kern/bestand";
+import { handleidingStappen } from "../../../src/boxbuilder/kern/handleiding";
 import { isWeigering, pasToe, type Gereedschap } from "../../../src/boxbuilder/kern/modulair/gereedschap";
-import { rompNamen } from "../../../src/boxbuilder/kern/modulair/rompen";
+import { metRompRuimte, rompNamen } from "../../../src/boxbuilder/kern/modulair/rompen";
 import { voorbeeldRomp } from "../../../src/boxbuilder/kern/modulair/voorbeeld-rompen";
 import type { Ontwerp } from "../../../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
@@ -232,6 +233,34 @@ describe("BD3, BD4: de plaats van een romp wijzigen", () => {
     expect(rompNaamVan(rechts, "zwenkLinks")).toEqual({ sleutel: "box.romp.zwenkRechts" });
     expect(rompNaamVan(ZD, "zwenkLinks")).toEqual({ sleutel: "box.romp.zwenkLinks" });
     expect(berekenTemplate(rechts).modulair!.zwenk!.bakken.map((b) => [b.romp, b.kant])).toEqual([["zwenkLinks", "rechts"]]);
+  });
+  it("GG2, HB9: een verplaatste zwenkbak geeft dezelfde doos en dezelfde stappen als de bak die daar hoort; alleen haar naam in het bestand is anders", () => {
+    const een = mag(ZD, { opbouw: haalWeg(ZD, "zwenkRechts") });
+    const verplaatst = mag(een, { opbouw: metPlaats(een, "zwenkLinks", "rechts") });
+    const hoort = mag(ZD, { opbouw: haalWeg(ZD, "zwenkLinks") });
+    // het deel van de linker bak heet in het bouwplan "zwenkbak" (RP5)
+    const gelijk = (x: unknown) => JSON.parse(JSON.stringify(x).replaceAll("zwenkLinks", "zwenkRechts").replaceAll("zwenkbak", "zwenkRechts")) as unknown;
+    const [a, b] = [berekenTemplate(verplaatst), berekenTemplate(hoort)];
+    expect(gelijk(a)).toEqual(gelijk(b));
+    expect(gelijk(handleidingStappen(verplaatst, a))).toEqual(gelijk(handleidingStappen(hoort, b)));
+  });
+  it("FA3, GG1: na verplaatsen staat links vóór rechts: een linker bak met een andere inhoud heeft Z, de rechter ZR (Zwenkbak rechts)", () => {
+    const vol = doos6().modulair!.rompen!.zwenkLinks!.ruimte;
+    /** Per romp haar plaats en de letter achter de code van haar bodem. */
+    const letters = (o: Ontwerp) => {
+      const r = berekenTemplate(metRompRuimte(o, "zwenkLinks", vol));
+      const codes = r.karton.map((k) => k.code).filter((c) => /^AZ/.test(c));
+      return opbouwStand(o).rompen.map((x, i) => [x.naam, x.zone, codes[i]]);
+    };
+    // een nieuwe bak op links, na het verplaatsen van de linker bak naar rechts
+    const een = mag(ZD, { opbouw: haalWeg(ZD, "zwenkRechts") });
+    const rechts = mag(een, { opbouw: metPlaats(een, "zwenkLinks", "rechts") });
+    const twee = mag(rechts, { opbouw: voegRomp(rechts, { zone: "links", koppeling: "zwenk" }).opbouw });
+    expect(letters(twee)).toEqual([["r1", "links", "AZ"], ["zwenkLinks", "rechts", "AZR"]]);
+    // twee losse bakken: links naar het midden, rechts naar links, en het midden naar rechts
+    let los = mag(ZD, { opbouw: metKoppeling(ZD, "zwenkLinks", "los") });
+    for (const [n, z] of [["zwenkLinks", "midden"], ["zwenkRechts", "links"], ["zwenkLinks", "rechts"]] as const) los = mag(los, { opbouw: metPlaats(los, n, z) });
+    expect(opbouwStand(los).rompen.map((x) => [x.naam, x.zone])).toEqual([["zwenkRechts", "links"], ["zwenkLinks", "rechts"]]);
   });
 });
 

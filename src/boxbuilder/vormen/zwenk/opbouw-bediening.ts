@@ -183,6 +183,22 @@ export function zoneKeuzes(o: Pick<Ontwerp, "modulair">, ouder: string = DOOS): 
 const andereKant = (zone: Zone): Zone | undefined => (zone === "links" ? "rechts" : zone === "rechts" ? "links" : undefined);
 
 /**
+ * GG1, FA3: de knopen met een romp op links vóór de romp op rechts van dezelfde ouder; de rest houdt haar volgorde. De
+ * volgorde bepaalt de letters (de eerste soort Z, de tweede ZR = "Zwenkbak rechts"): zonder kreeg na verplaatsen de
+ * linker bak de letter van de rechter.
+ */
+export function linksEerst(knopen: Record<string, Knoop>): Record<string, Knoop> {
+  const rij = Object.entries(knopen);
+  const op = (k: Knoop, zone: Zone) => "op" in k.plaats && k.plaats.op === zone;
+  for (const [naam, k] of [...rij].filter(([, x]) => op(x, "links"))) {
+    const i = rij.findIndex(([, x]) => op(x, "rechts") && (x.ouder ?? DOOS) === (k.ouder ?? DOOS));
+    const j = rij.findIndex(([n]) => n === naam);
+    if (i >= 0 && i < j) rij.splice(i, 0, ...rij.splice(j, 1));
+  }
+  return Object.fromEntries(rij);
+}
+
+/**
  * BD1: de opbouw met een nieuwe romp op een zone van de rand van de doos. GG2: de romp op links of rechts van de doos
  * heet `zwenkLinks` of `zwenkRechts` als die naam vrij is; elke andere romp `r1`, `r2`, … Een koppeling zwenk krijgt een
  * nieuw armstel ketting (AK7: met de standaarden). BD5: links en rechts met dezelfde koppeling zijn gekoppeld.
@@ -202,10 +218,9 @@ export function voegRomp(o: Pick<Ontwerp, "modulair">, wat: { zone: Zone; koppel
   const knoop: Knoop = { plaats: { op: wat.zone }, koppeling: armstel !== undefined ? { soort: "zwenk", armstel } : { soort: wat.koppeling as "vast" | "los" }, ...(paar !== undefined ? { gelijkAan: paar } : {}) };
   if (paar !== undefined) knopen[paar] = { ...knopen[paar]!, gelijkAan: naam };
   // de volgorde van het veld is de volgorde van de boom: links vóór rechts, zoals de standaard (GG1)
-  const rij = Object.entries({ ...knopen, [naam]: knoop });
-  const eerst = naam === ROMP_LINKS ? [rij.find(([n]) => n === naam)!, ...rij.filter(([n]) => n !== naam)] : rij;
+  const alle = linksEerst(naam === ROMP_LINKS ? { [naam]: knoop, ...knopen } : { ...knopen, [naam]: knoop });
   const armstellen = armstel !== undefined ? Object.fromEntries(Object.entries({ ...(ob.armstellen ?? {}), [armstel]: { soort: "ketting" as const } }).sort(([a], [b]) => Number(a.slice(1)) - Number(b.slice(1)))) : ob.armstellen;
-  return { opbouw: { ...ob, knopen: Object.fromEntries(eerst), ...(armstellen ? { armstellen } : {}) }, naam };
+  return { opbouw: { ...ob, knopen: alle, ...(armstellen ? { armstellen } : {}) }, naam };
 }
 
 /** OB6: wat vervalt als deze romp weggaat: zijzelf en alles wat aan haar hangt. */
