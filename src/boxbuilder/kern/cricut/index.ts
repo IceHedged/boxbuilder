@@ -51,6 +51,8 @@ export interface CricutMateriaal {
   pastNiet: PastNiet[];
   /** CM10. */
   tekort: { oppervlak: number; codes: string[] } | null;
+  /** 27.35, BO10: de delen met boorgaten die op geen mat liggen (past niet, of de vellen zijn op) en hun aantal gaten; ontbreekt: geen. */
+  zonderKruis?: { aantal: number; codes: string[] };
 }
 export interface CricutUitkomst {
   materialen: CricutMateriaal[];
@@ -120,7 +122,11 @@ export function maakCricut(ontwerp: Ontwerp, resultaat: TemplateResultaat, keuze
       // een functie, geen tekst: in een naam als "Kraft $' 120 g" is $' anders een verwijzing naar de rest van het bestand
       m.svg = m.svg.replace("<title></title>", () => `<title>${titel}</title>`);
     });
-    return { ...basis, matten, pastNiet: indeling.pastNiet, tekort: indeling.tekort };
+    // 27.35, BO10: een deel dat op geen mat ligt, krijgt geen kruisje van de Cricut: de legkaart zegt hoeveel gaten dat zijn
+    const buiten = new Set([...indeling.pastNiet.map((p) => p.code), ...(indeling.tekort?.codes ?? [])]);
+    const zonder = keuzes.boorgaten === false ? [] : groep.delen.filter((d) => buiten.has(d.code) && groep.boorgaten?.[d.id]);
+    const aantal = zonder.reduce((n, d) => n + groep.boorgaten![d.id]!.length, 0);
+    return { ...basis, matten, pastNiet: indeling.pastNiet, tekort: indeling.tekort, ...(aantal ? { zonderKruis: { aantal, codes: zonder.map((d) => d.code) } } : {}) };
   });
   return { materialen, standen };
 }
