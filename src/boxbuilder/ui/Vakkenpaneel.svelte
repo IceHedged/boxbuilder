@@ -5,7 +5,7 @@
   import { taal, t } from "../../i18n/taal.svelte";
   import { segmentNaam, weigerTekst } from "./namen";
   import { isWeigering } from "../kern/modulair/gereedschap";
-  import { zetVakindeling } from "../kern/modulair/plaats";
+  import { vakregelsVan, zetVakindeling } from "../kern/modulair/plaats";
   import type { Ontwerp } from "../kern/ontwerp";
   import {
     bewerk,
@@ -21,7 +21,6 @@
     type Variant,
   } from "../kern/bouwstenen/vakindeling";
   import type { Vakindeling } from "../kern/ontwerp";
-  import { standaardInstellingen } from "../kern/ontwerp";
   import type { SegmentResultaat } from "../kern/templates";
   import { schotRechthoeken, vakdiagramSvg, vakmaatOp05 } from "../teken/vakdiagram";
   import Keuzelijst from "../../gedeeld/ui/raam/Keuzelijst.svelte";
@@ -30,10 +29,8 @@
   let { id, segment, naam }: { id: string; segment: SegmentResultaat; naam?: string } = $props();
 
   const o = $derived(staat.ontwerp);
-  const regels = $derived({
-    vmin: o.instellingen.vmin ?? standaardInstellingen.vmin,
-    vmax: o.instellingen.vmax ?? standaardInstellingen.vmax,
-  });
+  // V4; 27.35, FA23: een romp van een vorm kan een eigen verhouding hebben
+  const regels = $derived(vakregelsVan(o, id));
   const g = (w: number) => getal(taal.huidig, w);
   const netto = $derived(segment.netto);
   const ts = $derived(segment.maten.ts);

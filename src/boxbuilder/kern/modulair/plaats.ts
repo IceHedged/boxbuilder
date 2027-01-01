@@ -7,8 +7,9 @@ import type { Ontwerp, Vakindeling } from "../ontwerp";
 import type { LinnenScharnier } from "../scharnieren";
 import type { Blok3D, Scharnier, Vec3 } from "../ruimte";
 import { berekenTemplate } from "../templates";
+import { vakregels } from "../templates/gemeen";
 import type { TemplateResultaat } from "../templates/type";
-import { vakRechthoeken, vakMaten } from "../bouwstenen/vakindeling";
+import { vakRechthoeken, vakMaten, type Vakregels } from "../bouwstenen/vakindeling";
 import { doosMaten, type CelMaten, type RuimteMaten } from "./cellen";
 import { bakIn, FRONTPLAAT_DIKTE, inzetIn, ladeIn, plateauIn, niveausVan, SEGMENT_DOOS, STANDAARD_MODULAIR, type DekSoort, type DeurScharnier, type Kant, type ModuleMagneet, type Niveau, type Ruimte } from "./boom";
 import type { Uitsnede, UitsnedeVorm } from "../bouwstenen/inzet";
@@ -18,8 +19,9 @@ import { type BakPlaats, type ModulairPlan } from "./modules";
 // B4 (0.9.5): LUCHT en inBak staan in module/gedeeld.ts (ook voor de beweging van een bak met een lade, LN2)
 import { inBak, LUCHT, type RompBak } from "./module/gedeeld";
 import { BAK_BEWEGING } from "./module/lade";
-import { laagVan, meerRompen, padInRomp, rompNamen, rompRuimte } from "./rompen";
-import { ROMP_TEKEN } from "./boom";
+import { eersteRomp, laagVan, meerRompen, padInRomp, rompNamen, rompRuimte } from "./rompen";
+import { ROMP_TEKEN, splitsRompPad } from "./boom";
+import { vormVanOntwerp } from "../contract/vormen";
 import { regelsVan } from "../contract/vormen-regels";
 
 /** MU5: de cel om een cel in een bak (Alt + klik); een cel van de doos heeft er geen. */
@@ -80,6 +82,16 @@ export function moduleGeest(o: Ontwerp, module: EigenModule, pad: string): Geest
   const na = plaatsModule(o, module, pad);
   if (isWeigering(na)) return na;
   return geestTussen(o, na);
+}
+
+/**
+ * H12, V4 (C3): de regels voor de vakken van een segment (een romp, of een cel daarin): die van de instellingen, of 27.35, FA23 (0.9.12)
+ * de eigen verhouding die de vorm aan deze romp geeft. `eigen`: de vorm gaf haar.
+ */
+export function vakregelsVan(o: Ontwerp, segment: string): Vakregels & { eigen: boolean } {
+  const romp = splitsRompPad(segment).romp ?? (meerRompen(o) && rompNamen(o).includes(segment) ? segment : eersteRomp(o));
+  const eigen = o.template === "modulair" ? vormVanOntwerp(o).vakregels?.(o, romp) : undefined;
+  return { ...vakregels(o), ...eigen, eigen: eigen !== undefined };
 }
 
 /**

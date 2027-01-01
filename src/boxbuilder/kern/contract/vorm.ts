@@ -126,6 +126,8 @@ export interface Vorm {
   ietsOpRand?(o: Pick<Ontwerp, "modulair">, romp: string): boolean;
   /** H1, RP1, 27.35 AT1: de rompen die altijd dezelfde inhoud hebben als deze romp (zijzelf ook): een gereedschap in de ene geldt voor elk; ontbreekt: alleen zijzelf. */
   gelijkeInhoud?(o: Pick<Ontwerp, "modulair">, romp: string): readonly string[];
+  /** H12, V4, 27.35 FA23: de grootste verhouding van een vak in deze romp, als de vorm daar een eigen regel voor heeft; undefined: de instelling (1 : 4). */
+  vakregels?(o: Pick<Ontwerp, "modulair" | "instellingen">, romp: string): { vmax: number } | undefined;
   /** H1, SI3, 27.35 ET3: de wanden van een romp waar geen etiketvak kan (`romp` ontbreekt: de eerste romp; `o` mag het ontwerp vanuit de romp zijn); ontbreekt: de tabel BASIS. */
   etiketBedekt?(o: Pick<Ontwerp, "modulair">, romp: string | undefined): Kant[];
   /** H8: de open stand in "Klaar" en op het voorblad, uit de stand van altijd (`standBij(r, 1)`). */

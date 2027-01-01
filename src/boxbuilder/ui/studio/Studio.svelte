@@ -109,7 +109,7 @@
   import { tick } from "svelte";
   import { isWeigering, pasToe, pasToeMeldingen, type Gereedschap as CelGereedschap, type Weigering } from "../../kern/modulair/gereedschap";
   import { losseBakken } from "../../drie-d/lussen";
-  import { celMaten, geest as geestVan, moduleGeest, ouderCel, sleepNiveau, uitElkaar, uitElkaarBanden, uitElkaarScharnieren, uitElkaarWeg, zetVakindeling } from "../../kern/modulair/plaats";
+  import { celMaten, geest as geestVan, moduleGeest, ouderCel, sleepNiveau, uitElkaar, uitElkaarBanden, uitElkaarScharnieren, uitElkaarWeg, vakregelsVan, zetVakindeling } from "../../kern/modulair/plaats";
   import { GROEP_AANSLAG, GROEP_DEK, GROEP_KNOP, GROEP_LADE, GROEP_LIPJE, GROEP_LOSSE_BAK, GROEP_LUS, GROEP_STEUN } from "../../kern/modulair/modules";
   import { STANDAARD_MODULAIR } from "../../kern/modulair/boom";
   import { BASIS } from "../../kern/modulair/basis";
@@ -842,11 +842,7 @@
     const seg = b.segment ? resultaat.segmenten[b.segment] : undefined;
     if (!seg || !b.greep || !b.segment) return;
     sleepStart ??= $state.snapshot(seg.vakindeling) as Vakindeling;
-    const regels = {
-      vmin: staat.ontwerp.instellingen.vmin ?? standaardInstellingen.vmin,
-      vmax: staat.ontwerp.instellingen.vmax ?? standaardInstellingen.vmax,
-    };
-    const r = sleepSchot(sleepStart, seg.netto, seg.maten.ts, regels, b.greep, delta, fijn);
+    const r = sleepSchot(sleepStart, seg.netto, seg.maten.ts, vakregelsVan(staat.ontwerp, b.segment), b.greep, delta, fijn);
     if (modulair) {
       // MA7: de vakindeling van een modulaire ruimte staat in de boom
       const na = zetVakindeling($state.snapshot(staat.ontwerp) as Ontwerp, b.segment, r.vakindeling);
