@@ -10,8 +10,8 @@ import { ZWENK } from "../../../kern/modulair/boom";
 import { blokTussen, draaiMat, EENHEID, transformeer, type Blok3D, type Scharnier, type Vec3 } from "../../../kern/ruimte";
 import { ARMEN, armstelMaten, type ArmNaam, type ArmstelInvoer, type ArmstelMaten } from "../armstel";
 
-/** AT2–AT5 (voorlopig, AT8: de proef beslist): α dicht; het draaipunt 15 boven de onderkant van een bakje; het aantal bakjes; de stopnok; het kader van de open hoek. */
-export const TRAP = { alfa: 30, boven: 15, min: 2, max: 4, nok: { lagen: 3, maat: 15, min: 5, spel: 1.5 }, hoek: { min: 90, max: 120 } } as const;
+/** AT2–AT5 (voorlopig, AT8: de proef beslist): α dicht; het draaipunt 15 boven de onderkant van een bakje (een laag bakje: lager, tot 12); het aantal bakjes; de stopnok; het kader van de open hoek. */
+export const TRAP = { alfa: 30, boven: 15, min: 2, max: 4, nok: { lagen: 3, maat: 15, min: 5, spel: 1.5, vlak: 100 }, hoek: { min: 90, max: 120 } } as const;
 
 const rad = (graden: number) => (graden * Math.PI) / 180;
 const r6 = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
@@ -26,6 +26,8 @@ export interface TrapInvoer extends Omit<ArmstelInvoer, "lengte"> {
   n: number;
   /** AT4: de open hoek in graden. */
   openHoek: number;
+  /** FA24: false: geen stopnok; ontbreekt: aan. */
+  nok?: boolean;
 }
 
 export interface TrapMaten {
@@ -37,7 +39,7 @@ export interface TrapMaten {
   /** AT2: de afstand tussen twee draaipunten op de strip, en hoe ver zij per bakje langs de wand verspringen. */
   d: number;
   sprong: number;
-  /** AT3: het eerste draaipunt ligt zoveel onder de beklede rand van de ouder (h − 15). */
+  /** AT3: het eerste draaipunt ligt zoveel onder de beklede rand van de ouder (h − 15; een laag bakje: 12). */
   diep: number;
   /** AT5: de afstand tussen de twee strips van een zijde, langs de wand. */
   e: number;
@@ -48,9 +50,9 @@ export interface TrapMaten {
   omhoog: number;
   /** AT6: de strip: (n × d + de breedte) × de breedte, in lagen. */
   strip: { lengte: number; breedte: number; lagen: number; dikte: number };
-  /** AT4: de stopnok: `afstand` van het eerste draaipunt tot haar beklede zijkant; haar karton (breedte langs de wand × hoogte) en lagen. */
+  /** AT4: de stopnok: `afstand` van het eerste draaipunt tot haar beklede zijkant; haar karton (breedte langs de wand × hoogte) en lagen. FA24: geen nok: alles 0. */
   nok: { afstand: number; breedte: number; hoogte: number; lagen: number };
-  /** AT4: past er een stopnok die de hoek van de strip vrij laat? */
+  /** AT4: past er een stopnok die de hoek van de strip vrij laat? FA24: zonder nok telt alleen de open hoek. */
   nokPast: boolean;
   /** AT7, ZN2: het laatste draaipunt blijft 12 van het eind van het bakje, en het eerste 12 van haar begin (een korter bakje staat in het midden van de ouder). */
   past: boolean;
@@ -72,7 +74,8 @@ export function trapMaten(inv: TrapInvoer): TrapMaten {
   const d = r6(h / Math.sin(alfa));
   const sprong = d * Math.cos(alfa);
   // AT3 (voorlopig): AT2 gaat voor: ook van de ouder naar het eerste bakje is de afstand d, dus h − 15 onder de rand
-  const diep = r6(h - TRAP.boven);
+  // (voorlopig: in een bakje lager dan 27 is er geen 15 onder en 12 boven het draaipunt (ZN2): dan zakt het, tot 12 boven de onderkant)
+  const diep = r6(h - Math.max(ZWENK.rand, Math.min(TRAP.boven, h - ZWENK.rand)));
   // AT5 (zoals de ketting): e × sin(α) ≥ de breedte + 1, naar boven op 0,5
   const e = rondKarton(r6((breedte + ZWENK.armSpel) / Math.sin(alfa)), "om");
   // AT4: op β raakt de beklede zijkant van de strip de bovenhoek van de nok, op de hoogte van de rand
@@ -87,9 +90,13 @@ export function trapMaten(inv: TrapInvoer): TrapMaten {
   // AT4 (voorlopig): dicht en bij het draaien blijft ten minste 1,5 vrij tussen de strip en de nok: een nok of een gat dat iets scheef zit, houdt
   // de bakjes dan niet omhoog. De bovenhoek van de nok blijft op zijn plaats: de open hoek verandert niet
   const hoogte = Math.min(TRAP.nok.maat, rondKarton(r6(diep - boog - 2 * p - TRAP.nok.spel), "in"));
-  const nok = { afstand, breedte: TRAP.nok.maat, hoogte, lagen: TRAP.nok.lagen };
+  // FA24: zonder stopnok is er geen plaat, en zit het eerste draaipunt op 12 van de kopwand (zoals een arm, ZN2)
+  const metNok = inv.nok !== false;
+  // AT4 (voorlopig): een lage nok is breder: zij houdt ten minste 100 mm² om te lijmen en om op te staan
+  const breed = hoogte >= TRAP.nok.min ? Math.max(TRAP.nok.maat, rondKarton(r6(TRAP.nok.vlak / hoogte), "om")) : TRAP.nok.maat;
+  const nok = metNok ? { afstand, breedte: breed, hoogte, lagen: TRAP.nok.lagen } : { afstand: 0, breedte: 0, hoogte: 0, lagen: 0 };
   // AT4, ZN2: het eerste draaipunt zo ver van de kopwand dat de beklede nok op de wand past, en ten minste 12
-  const eerste = Math.max(ZWENK.rand, rondKarton(r6(afstand + nok.breedte + 2 * p), "om"));
+  const eerste = metNok ? Math.max(ZWENK.rand, rondKarton(r6(afstand + nok.breedte + 2 * p), "om")) : ZWENK.rand;
   const inOuder: [number, number] = [eerste, eerste + e];
   const nodig = inOuder[1] + n * sprong + ZWENK.rand;
   // ZN2: links geldt dezelfde rand: zo ver mag het begin van een bakje ten hoogste van de kopwand van de ouder liggen
@@ -111,12 +118,12 @@ export function trapMaten(inv: TrapInvoer): TrapMaten {
     omhoog: d * (Math.sin(beta) - Math.sin(alfa)),
     strip: { lengte: r6(n * d + breedte), breedte, lagen: inv.lagen, dikte },
     nok,
-    nokPast: inv.openHoek >= TRAP.hoek.min && inv.openHoek <= TRAP.hoek.max && hoogte >= TRAP.nok.min,
+    nokPast: inv.openHoek >= TRAP.hoek.min && inv.openHoek <= TRAP.hoek.max && (!metNok || hoogte >= TRAP.nok.min),
     past: nodig <= (inv.ouder + inv.lengte) / 2 + 1e-9 && (inv.ouder - inv.lengte) / 2 <= begin + 1e-9,
     kleinsteOuder: nodig + (inv.ouder - inv.lengte) / 2,
     kleinsteBakje: Math.max(2 * nodig - inv.ouder, inv.ouder - 2 * begin),
     splitpen: { ...splitpen, aantal: ARMEN.length * (n + 1) },
-    perKant: Math.max(perKant, nok.lagen * t + 2 * p),
+    perKant: metNok ? Math.max(perKant, nok.lagen * t + 2 * p) : perKant,
   };
 }
 
@@ -188,7 +195,7 @@ export function bouwTrap(inv: TrapBouw): TrapUit {
     // zoals de ketting: de eerste strip draait vrij om haar punt in de ouder; de andere drie hangen aan het eerste bakje
     uit.scharnieren.push(naam === ARMEN[0] ? { id: scharnier, blokken, punt: punten[0]!, as, hoek, volgorde: 1, fase } : { id: scharnier, blokken, punt: punten[1]!, as, hoek, ouder: eerste, volgorde: 1, fase, recht: true });
     uit.strips.push({ naam, scharnier, blokken, punten });
-    if (!naam.endsWith("1")) continue;
+    if (!naam.endsWith("1") || !m.nok.lagen) continue; // (FA24: geen stopnok)
     // AT4: de stopnok aan de kant waarheen de trap opent, haar beklede bovenkant gelijk met de beklede rand
     const rechts = x - m.nok.afstand - p;
     uit.nokken.push({ wand: kant > 0 ? "voor" : "achter", blokken: Array.from({ length: m.nok.lagen }, (_, laag) => {

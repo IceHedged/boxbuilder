@@ -56,14 +56,14 @@ export function beweegBeelden(c: ReceptContext): Beeld[] {
     const was = new Map(voor.map((b) => [b.id, b]));
     const mee = (b: Blok3D) => { const a = was.get(b.id); return !!a && JSON.stringify([a.min, a.max, a.vorm?.matrix]) !== JSON.stringify([b.min, b.max, b.vorm?.matrix]); };
     const actie = new Set(na.filter((b) => mee(b) && b.materiaal === "karton" && b.groep !== "arm").map((b) => b.id));
-    // AT4, VG1: een trap opent in dezelfde fase als de zwenkbakken: haar bakjes gaan samen open, tot de strips tegen de stopnok staan
+    // AT4, VG1: een trap opent in dezelfde fase als de zwenkbakken: haar bakjes gaan samen open, tot de strips tegen de stopnok staan (FA24: zonder stopnok houdt de bouwer haar tegen)
     const trap = s.soort === "Zwenk" ? (c.r.modulair?.zwenk?.trappen ?? []).filter((x) => s.ids.some((id) => id.startsWith(`${x.rompen[0]}.`))) : [];
     const inTrap = new Set(trap.flatMap((x) => x.rompen));
     const keten = bakken.filter((b) => !b.trap);
     const lid = trap.length ? "lid.trapBakjes" : keten.length > 1 ? "lid.zwenkBakken" : "lid.zwenkBak";
     const beeld = uit.voeg({
       soort: "controleren",
-      zin: s.soort !== "Zwenk" ? zin(`beeld.proefBeweging${s.soort}${i === 0 ? "Eerst" : ""}`) : trap.length ? zin(`beeld.proefBewegingTrap${keten.length ? "Ook" : ""}`, {}, { actie: lid }) : (s.laag ?? 1) > 1 ? zin("beeld.proefBewegingLaag", { n: String(s.laag) }) : zin("beeld.proefBewegingZwenk", {}, { actie: lid }),
+      zin: s.soort !== "Zwenk" ? zin(`beeld.proefBeweging${s.soort}${i === 0 ? "Eerst" : ""}`) : trap.length ? zin(`beeld.proefBewegingTrap${keten.length ? "Ook" : ""}${trap.some((x) => !x.nokken.length) ? "ZonderNok" : ""}`, {}, { actie: lid }) : (s.laag ?? 1) > 1 ? zin("beeld.proefBewegingLaag", { n: String(s.laag) }) : zin("beeld.proefBewegingZwenk", {}, { actie: lid }),
       noemt: s.soort === "Zwenk" ? [(s.laag ?? 1) > 1 && !trap.length ? "bakken" : lid] : [NOEMT[s.soort]],
       delen: delenVan(na, (b) => (actie.has(b.id) ? "actie" : "rest")),
       symbolen: [{ soort: "controleer" }],

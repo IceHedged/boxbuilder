@@ -79,7 +79,7 @@ export interface Zonefout {
 
 /** AK7, BO2: een armstel met de standaard voor wat ontbreekt: de lagen en de splitpen van de werkwijze van het ontwerp. */
 export function armstelKeuze(a: Armstel | undefined, w: Pick<Werkwijze, "lagen" | "splitpen">): Required<Armstel> {
-  return { soort: a?.soort ?? "ketting", lagen: a?.lagen ?? w.lagen, breedte: a?.breedte ?? ARMSTEL.breedte, splitpen: a?.splitpen ?? w.splitpen, openHoek: a?.openHoek ?? ARMSTEL.openHoek };
+  return { soort: a?.soort ?? "ketting", lagen: a?.lagen ?? w.lagen, breedte: a?.breedte ?? ARMSTEL.breedte, splitpen: a?.splitpen ?? w.splitpen, openHoek: a?.openHoek ?? ARMSTEL.openHoek, nok: a?.nok ?? true };
 }
 
 const zoneVan = (k: Knoop): Zone | undefined => ("op" in k.plaats ? k.plaats.op : undefined);

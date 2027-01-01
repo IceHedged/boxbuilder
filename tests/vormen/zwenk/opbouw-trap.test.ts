@@ -202,7 +202,7 @@ describe("AT1, AT3, AT4, AT7, AK7: wat niet mag, met reden en remedie; de trap w
   });
   it("AT7, FA5: 200 lang is te kort: `trapLengte` met 223; 223 past", () => {
     const o = trap(3, 200);
-    expect(code(o)).toEqual([["trapLengte", "r1", { lengte: 200, min: 223 }]]);
+    expect(code(o)).toEqual([["trapLengte", "r1", { lengte: 200, min: 223, kleinst: 136.5, hb: 24, breedte: 10 }]]);
     nietGebouwd(o);
     expect(pas(trap(3, 222.5)).map((f) => f.code)).toEqual(["trapLengte"]);
     expect(pas(trap(3, 223))).toEqual([]);
@@ -215,8 +215,8 @@ describe("AT1, AT3, AT4, AT7, AK7: wat niet mag, met reden en remedie; de trap w
     expect([pas(kort(min)), pas(kort(min - 0.5)).length]).toEqual([[], 1]);
   });
   it("AT3, ZN2: 12 om elk draaipunt: een te laag bakje en een te lage doos", () => {
-    expect(code(trap(3, 240, 26))).toEqual([["zwenkHoogte", "r1", { deel: "bak", hoogte: 26, min: 27 }]]);
-    expect(pas(trap(3, 240, 27))).toEqual([]);
+    expect(code(trap(3, 240, 23.5))).toEqual([["zwenkHoogte", "r1", { deel: "bak", hoogte: 23.5, min: 24 }]]);
+    expect(pas(trap(3, 240, 24))).toEqual([]);
     expect(pas(trap(2, 300, 60, 50)).map((f) => [f.code, f.waarden.deel])).toEqual([["zwenkHoogte", "doos"]]);
   });
   it("AT4, AK7: de open hoek 90 tot en met 120, de lagen, de breedte en de splitpen in hun kader", () => {

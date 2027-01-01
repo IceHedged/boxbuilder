@@ -19,6 +19,11 @@ export function kantelNotities(r: Doos): Tekst[] {
   return codes.length ? [{ sleutel: codes.some((c) => c.endsWith("Leeg")) ? "nodig.kanteltLeeg" : "nodig.kantelt" }] : [];
 }
 
+/** FA24: heeft een trap van deze doos geen stopnok? */
+export const zonderNok = (r: Pick<Doos, "modulair">): boolean => (r.modulair?.zwenk?.trappen ?? []).some((x) => !x.nokken.length);
+/** FA24, AT4: zonder stopnok blijft de trap niet vanzelf open staan: bij de stappen waarin zij open staat. */
+export const nokNotities = (r: Pick<Doos, "modulair">): Tekst[] => (zonderNok(r) ? [{ sleutel: "nodig.trapZonderNok" }] : []);
+
 /** BO11, BO14: bij "Karton snijden": de code op elk deel (wanden met dezelfde maat verschillen soms alleen in hun gaten), dan de kruisjes: de strips en de armen worden pas daarna gelijmd. AK4: de plaatjes van de vulringen. */
 export function kartonNotities(r: Doos, boren: boolean): { hulp?: Tekst[]; notities?: Tekst[] } | undefined {
   const gaten = boren && boorgatTelling(r).totaal > 0;

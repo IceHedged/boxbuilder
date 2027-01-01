@@ -10,7 +10,7 @@ import { P } from "../../kern/ontwerp";
 import type { Hulpmiddel, TemplateResultaat } from "../../kern/templates/type";
 import { boorgatenInBlokken, boorgatTelling } from "./boorgaten";
 import { VOETJES_SAMEN } from "./bouwhulp";
-import { gatenParen, kantelNotities, kartonNotities, omslagNotities, vulringen } from "./stapnotities";
+import { gatenParen, kantelNotities, kartonNotities, nokNotities, omslagNotities, vulringen, zonderNok } from "./stapnotities";
 import { ARM_DEEL, bakkenOp, deelVan, gatenBij, isArmDeel, isOpbouwPlan, isStripDeel, maatLijst, naamMetNummer, penVan } from "./splitpennen";
 
 type Doos = Pick<TemplateResultaat, "modulair" | "blokken" | "karton" | "scharnieren" | "lades">;
@@ -211,7 +211,8 @@ function trapStappen(r: Doos, uit: Stap[]): void {
     const ouder = deelVan(r, trap.ouder);
     const op = ouder ? naamIn(r, ouder, "romp") : {};
     const wie = { ouder: ouder ? "lid.rompOpRand" : "lid.zwenkDoos" };
-    const boren = boort(r) ? "Boren" : "";
+    // (FA24: zonder stopnok noemt geen zin haar)
+    const boren = `${boort(r) ? "Boren" : ""}${trap.nokken.length ? "" : "ZonderNok"}`;
     if (x.soort === "nok") {
       // (twee nokken, elk in een eigen beeld: geen "× 2")
       delete s.herhaling;
@@ -237,7 +238,7 @@ function trapStappen(r: Doos, uit: Stap[]): void {
 function klaarStap(r: Doos, uit: Stap[]): void {
   const s = uit.find((x) => x.soort === "klaar" && x.uitleg.sleutel === "tstap.drogen.uitleg");
   const trap = (r.modulair!.zwenk!.trappen?.length ?? 0) > 0;
-  if (s && (trap || kantelNotities(r).length)) s.uitleg = { sleutel: `huitleg.klaar${trap ? "Trap" : "Kantelt"}` };
+  if (s && (trap || kantelNotities(r).length)) s.uitleg = { sleutel: `huitleg.klaar${trap ? (zonderNok(r) ? "TrapZonderNok" : "Trap") : "Kantelt"}` };
 }
 
 /**
@@ -320,8 +321,8 @@ export function splitpenVan(r: Pick<Doos, "modulair"> & Partial<Doos> & Pick<Tem
 export function stapNodig(r: Doos, s: Pick<HStap, "id" | "vormstap" | "samenvoeging" | "soort">): { hulp?: Tekst[]; notities?: Tekst[] } | undefined {
   const plan = r.modulair?.zwenk;
   if (!plan) return undefined;
-  // KA3, KA4: kantelt de doos open en vol, dan staat dat bij de stappen waarin zij open staat
-  if (s.soort === "klaar" || s.vormstap === BEWEEGSTAP) { const notities = kantelNotities(r); return notities.length ? { notities } : undefined; }
+  // KA3, KA4: kantelt de doos open en vol, dan staat dat bij de stappen waarin zij open staat; FA24: zo ook een trap zonder stopnok
+  if (s.soort === "klaar" || s.vormstap === BEWEEGSTAP) { const notities = [...nokNotities(r), ...kantelNotities(r)]; return notities.length ? { notities } : undefined; }
   if (s.soort === "karton") return kartonNotities(r, boort(r));
   const erbij = s.samenvoeging === undefined ? [] : [...omslagNotities(trapStapVan(r, s.samenvoeging)?.soort), ...gatenParen(r, s.samenvoeging), ...vulringen(r, s.samenvoeging)];
   if (!boort(r)) return erbij.length ? { notities: erbij } : undefined;

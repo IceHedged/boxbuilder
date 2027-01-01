@@ -103,6 +103,23 @@ export function metTrapAantal(o: Ontwerp, romp: string, aantal: number): Ontwerp
   return metOpbouw({ ...o, modulair: Object.keys(rompen).length ? { ...rest, rompen } : rest }, { ...ob, knopen: Object.fromEntries(rij) });
 }
 
+/** FA24: heeft de trap van deze romp een stopnok? Geen bakje van een trap: undefined. */
+export function trapNok(o: Model, romp: string): boolean | undefined {
+  const ob = opbouwVan(o);
+  const armstel = trapVan(ob, romp);
+  return armstel === undefined ? undefined : ob.armstellen![armstel]!.nok !== false;
+}
+
+/** FA24: de opbouw met de stopnok van deze trap aan of uit; aan is de standaard: het veld verdwijnt. */
+export function metNok(o: Model, romp: string, aan: boolean): Opbouw {
+  const ob = opbouwVan(o);
+  const armstel = trapVan(ob, romp);
+  if (armstel === undefined) return ob;
+  const { nok: _n, ...rest } = ob.armstellen![armstel]!;
+  void _n;
+  return { ...ob, armstellen: { ...ob.armstellen, [armstel]: aan ? rest : { ...rest, nok: false } } };
+}
+
 // ---- de romp onder de doos (OB8, MO5, BD4)
 
 /** MO5 (voorlopig): een ladekast heeft in de bediening ten hoogste 6 rijen lades. */

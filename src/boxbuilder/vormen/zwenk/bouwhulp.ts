@@ -9,9 +9,9 @@ export const KNIJPER_CODE = "knijper";
 /** SI2 (kern/onderdelen.ts): de samenvoeging waarin de voetjes onder de doos komen. */
 export const VOETJES_SAMEN = "voetjesPlakken";
 
-/** AT4, HB5: een stopnok droogt met een knijper op een staande wand: de knijpers staan bij de hulpmiddelen. Zonder trap: hetzelfde object. */
+/** AT4, HB5: een stopnok droogt met een knijper op een staande wand: de knijpers staan bij de hulpmiddelen. Zonder stopnok (geen trap, of FA24): hetzelfde object. */
 export function metKnijpers(r: TemplateResultaat): TemplateResultaat {
-  if (!r.modulair?.zwenk?.trappen?.length) return r;
+  if (!r.modulair?.zwenk?.trappen?.some((x) => x.nokken.length)) return r;
   return { ...r, hulpmiddelen: [...(r.hulpmiddelen ?? []), { code: KNIJPER_CODE, lengte: 0, breedte: 0, aantal: KNIJPERS, regel: "hulpmiddel.regel.knijper" }] };
 }
 

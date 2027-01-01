@@ -24,7 +24,7 @@ export interface TrapPlan {
   /** AT5: de vier strips (voor1, voor2, achter1, achter2; 1 = bij de stopnok); `punten`: in de ouder, dan in bakje 1 tot en met n. */
   strips: TrapStrip[];
   stripCode: string;
-  /** AT4: de stopnok op de voorwand en die op de achterwand van de ouder. */
+  /** AT4: de stopnok op de voorwand en die op de achterwand van de ouder; FA24: leeg = geen stopnok. */
   nokken: TrapNok[];
   nokCode: string;
   alfa: number;
@@ -38,7 +38,7 @@ export interface TrapPlan {
   inOuder: [number, number];
   /** AT6: de plaat van de strip. */
   strip: TrapMaten["strip"];
-  /** AT4: het karton van de stopnok (breedte langs de wand × hoogte), haar lagen en haar linkerrand vanaf de beklede kopwand. */
+  /** AT4: het karton van de stopnok (breedte langs de wand × hoogte), haar lagen en haar linkerrand vanaf de beklede kopwand; zonder stopnok alles 0. */
   nok: { breedte: number; hoogte: number; lagen: number; rand: number };
   /** Open gaat bakje i (vanaf 1) i × `opzij` naar links en i × `omhoog` naar boven. */
   opzij: number;
@@ -105,11 +105,12 @@ export function bouwTrappen(o: Ontwerp, motor: { bereken: (romp: string) => Temp
     uit.perKant = Math.max(uit.perKant, m.perKant);
     // AT6, AT4: de strip en de nok in de stuklijst: elke laag een plaat
     const nokPlaat = { lengte: m.nok.breedte, breedte: m.nok.hoogte };
-    uit.karton.push({ ...metCode(code, karton(m.strip.lengte, m.strip.breedte, "overig", b.strips.length * m.strip.lagen)), naam: `deel.ZT.lagen${m.strip.lagen}` }, { ...metCode(nokCode, karton(nokPlaat.lengte, nokPlaat.breedte, "overig", b.nokken.length * m.nok.lagen)), naam: "deel.ZN" });
+    uit.karton.push({ ...metCode(code, karton(m.strip.lengte, m.strip.breedte, "overig", b.strips.length * m.strip.lagen)), naam: `deel.ZT.lagen${m.strip.lagen}` });
+    if (b.nokken.length) uit.karton.push({ ...metCode(nokCode, karton(nokPlaat.lengte, nokPlaat.breedte, "overig", b.nokken.length * m.nok.lagen)), naam: "deel.ZN" });
     const volg = nr === 0 ? "" : String(nr + 1);
     uit.vlakken.push(
       omwikkeld(`arm.strip${volg}`, m.strip, b.strips.map((x) => ({ voor: x.naam.startsWith("voor"), blokken: x.blokken })), t),
-      omwikkeld(`arm.nok${volg}`, nokPlaat, b.nokken.map((x) => ({ voor: x.wand === "voor", blokken: x.blokken })), t),
+      ...(b.nokken.length ? [omwikkeld(`arm.nok${volg}`, nokPlaat, b.nokken.map((x) => ({ voor: x.wand === "voor", blokken: x.blokken })), t)] : []),
     );
     const graden = (rad: number) => r6((rad * 180) / Math.PI);
     uit.plannen.push({
@@ -128,7 +129,7 @@ export function bouwTrappen(o: Ontwerp, motor: { bereken: (romp: string) => Temp
       diep: m.diep,
       inOuder: m.inOuder,
       strip: m.strip,
-      nok: { breedte: m.nok.breedte, hoogte: m.nok.hoogte, lagen: m.nok.lagen, rand: r6(m.inOuder[0] - m.nok.afstand - 2 * P - m.nok.breedte) },
+      nok: { breedte: m.nok.breedte, hoogte: m.nok.hoogte, lagen: m.nok.lagen, rand: b.nokken.length ? r6(m.inOuder[0] - m.nok.afstand - 2 * P - m.nok.breedte) : 0 },
       opzij: m.opzij,
       omhoog: m.omhoog,
       splitpen: m.splitpen,
