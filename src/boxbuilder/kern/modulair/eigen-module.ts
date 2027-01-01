@@ -5,9 +5,9 @@
 // module die niet te lezen is, wordt overgeslagen en blijft in het bestand), schrijven, export en import.
 // Zuivere functies: geen DOM, geen bestanden (lezen en schrijven: src/boxbuilder/ui/modulesopslag.ts).
 import { z } from "zod";
-import { celSchema, onbekendeVelden, papiersoortSchema } from "../bestand";
+import { celSchema, moduleRompSchema, onbekendeVelden, papiersoortSchema } from "../bestand";
 import type { Ontwerp, Papiersoort, Vakindeling } from "../ontwerp";
-import { bakGreep, bakIn, celOp, deurIn, inzetIn, ladeIn, plateauIn, STANDAARD_MODULAIR, type Dek, type Niveau, type Ruimte } from "./boom";
+import { bakGreep, bakIn, celOp, deurIn, inzetIn, ladeIn, plateauIn, STANDAARD_MODULAIR, type Dek, type Modulair, type Niveau, type Ruimte, type Zwenk } from "./boom";
 import { cellenVan } from "./cellen";
 import { isWeigering, pasToe, type Gereedschap, type Weigering } from "./gereedschap";
 import { inRomp } from "./rompen";
@@ -31,6 +31,14 @@ export const MODULE_NAAM_MAX = 80;
  */
 export type ModuleCel = Pick<Niveau, "module" | "dek" | "deur" | "ruimte" | "gaten">;
 
+/** 27.35, MO6 (0.9.12): een eigen module die een romp is: de basis van haar vorm, haar stuk van de opbouw en de inhoud per romp. */
+export interface ModuleRomp {
+  basis: Modulair["basis"];
+  /** De romp zelf heeft geen ouder (een trap: elk bakje); wat aan haar hangt, noemt haar. */
+  opbouw: Pick<NonNullable<Zwenk["opbouw"]>, "knopen" | "armstellen">;
+  rompen?: Record<string, { ruimte: Ruimte }>;
+}
+
 /** EG1: een eigen module: één cel met haar inhoud, haar naam en de netto maat van haar cel. */
 export interface EigenModule {
   /** Uniek in de bibliotheek; blijft gelijk na hernoemen. */
@@ -41,6 +49,8 @@ export interface EigenModule {
   cel: ModuleCel;
   /** EG1: een kopie van het vouwkarton van elke inzet met een eigen materiaal (MD21); ontbreekt = geen. */
   vouwkarton?: Papiersoort[];
+  /** 27.35, MO6 (0.9.12): de module is een romp; `cel` is dan leeg (een oudere versie slaat haar over en bewaart haar). Ontbreekt = een cel. */
+  romp?: ModuleRomp;
 }
 
 /** EG1: wat bij het bewaren niet mee gaat (`moduleNietMee`); de tekst per deel staat in nl.json en en.json (`moduleNietMee.<deel>`). */
@@ -57,8 +67,8 @@ export interface ModuleMelding {
 
 const weiger = (code: string, waarden?: Weigering["waarden"]): Weigering => ({ reden: `weiger.${code}.reden`, remedie: `weiger.${code}.remedie`, ...(waarden ? { waarden } : {}) });
 /** Een kopie zonder gedeelde objecten (ook van een reactief ontwerp van de UI: geen structuredClone). */
-const kopie = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
-const r6 = (x: number) => Math.round(x * 1e6) / 1e6;
+export const kopie = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
+export const r6 = (x: number) => Math.round(x * 1e6) / 1e6;
 
 /** De cel op een pad in een ontwerp met één of meer rompen (RP1): het niveau en het ontwerp gezien vanuit haar romp. */
 function celIn(o: Ontwerp, pad: string) {
@@ -94,7 +104,7 @@ function ruimtesIn(c: ModuleCel): Ruimte[] {
 }
 
 /** Alle cellen van een module: de cel zelf en elke cel in haar ruimtes. */
-function cellenIn(c: ModuleCel): ModuleCel[] {
+export function cellenIn(c: ModuleCel): ModuleCel[] {
   return [c, ...ruimtesIn(c).flatMap((r) => Object.values(r.inhoud).flat())];
 }
 
@@ -391,6 +401,8 @@ export function plaatsModule(o: Ontwerp, module: EigenModule, pad: string): Ontw
   const doel = celIn(o, pad);
   if (!doel) return weiger("cel");
   if (!celLeeg(doel.cel.niveau)) return weiger("moduleCelVol");
+  // 27.35, MO6: een romp komt op de rand van een andere romp, niet in een cel
+  if (module.romp) return weiger("moduleRompCel");
   if (celLeeg(module.cel)) return weiger("moduleLeeg");
   const k = new Naspeler(metVouwkarton(o, module));
   opbouw(k, pad, module.cel);
@@ -437,6 +449,7 @@ const moduleSchema = z.object({
   maat: z.object({ lengte: positief, breedte: positief, hoogte: positief }),
   cel: celSchema,
   vouwkarton: z.array(papiersoortSchema).optional(),
+  romp: moduleRompSchema.optional(),
 });
 
 /** EG3: waarom een module niet gelezen is. */
@@ -473,7 +486,7 @@ function leesModule(ruw: unknown): { module: EigenModule; onbekend: string[] } |
   const module = r.data as EigenModule;
   // EG1: wat niet mee gaat, staat ook niet in een module uit een bestand (de hoogte, de drager, het etiketvak op een wand)
   const cel = moduleCel(module.cel);
-  return { module: { id: module.id, naam: module.naam, maat: module.maat, cel, ...(module.vouwkarton?.length ? { vouwkarton: module.vouwkarton } : {}) }, onbekend: onbekendeVelden(ruw, r.data) };
+  return { module: { id: module.id, naam: module.naam, maat: module.maat, cel, ...(module.vouwkarton?.length ? { vouwkarton: module.vouwkarton } : {}), ...(module.romp ? { romp: module.romp } : {}) }, onbekend: onbekendeVelden(ruw, r.data) };
 }
 
 /**
@@ -500,7 +513,7 @@ export function leesModules(tekst: string | null | undefined): ModuleBibliotheek
   const meldingen: ModuleMelding[] = [];
   (d.modules as unknown[]).forEach((ruw, plaats) => {
     const gelezen = leesModule(ruw);
-    const reden: NietGelezenReden | undefined = !gelezen ? "ongeldig" : modules.some((m) => m.id === gelezen.module.id) ? "dubbel" : celLeeg(gelezen.module.cel) ? "leeg" : undefined;
+    const reden: NietGelezenReden | undefined = !gelezen ? "ongeldig" : modules.some((m) => m.id === gelezen.module.id) ? "dubbel" : !gelezen.module.romp && celLeeg(gelezen.module.cel) ? "leeg" : undefined;
     if (!gelezen || reden) {
       overgeslagen.push({ plaats, ruw, reden: reden ?? "ongeldig" });
       return;
