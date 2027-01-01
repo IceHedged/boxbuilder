@@ -57,7 +57,7 @@ export function boorBeelden(c: ReceptContext): Beeld[] {
       const stuks = deel.blokken.length / lagen;
       const b = uit.voeg({
         soort: "plaatsen",
-        zin: arm ? zin("beeld.boorArm", { code, d: maatLijst([d]) }) : zin(maten.length > 1 ? "beeld.boorGatenMaat" : "beeld.boorGaten", { code, d: maatLijst([d]), n: String(punten.length) }),
+        zin: arm && alle.length > 2 ? zin("beeld.boorStrip", { code, d: maatLijst([d]), n: String(punten.length) }) : arm ? zin("beeld.boorArm", { code, d: maatLijst([d]) }) : zin(maten.length > 1 ? "beeld.boorGatenMaat" : "beeld.boorGaten", { code, d: maatLijst([d]), n: String(punten.length) }),
         noemt: [code],
         delen: [...delenVan([blok], () => "actie"), ...delenVan(op.map((q, i) => schijf(`gat.${i}`, q, 1, 1, d)), () => "rest")],
         symbolen: stuks > 1 ? [{ soort: "herhaal", tekst: `× ${stuks}` }] : [],
@@ -77,7 +77,7 @@ export function boorBeelden(c: ReceptContext): Beeld[] {
  * wand). Dan, als de armen in deze stap komen, de twee gaten van elke arm: de armen liggen plat (`armen`: per arm haar
  * lagen), de priem boven de eerste.
  */
-export function prikBeelden(c: ReceptContext, uit: Beelden, toneel: Blok3D[], wand: Blok3D[], punten: Vec3[], namen: string, armen?: { plat: Blok3D[]; code: string; codes: string[]; aantal: number }): void {
+export function prikBeelden(c: ReceptContext, uit: Beelden, toneel: Blok3D[], wand: Blok3D[], punten: Vec3[], namen: string, armen?: { plat: Blok3D[]; code: string; codes: string[]; aantal: number; /** AT6: een strip van een trap: de plaats van elk gat vanaf haar eind (ontbreekt: een halve breedte van elk eind). */ langs?: number[] }): void {
   const d = c.r.modulair!.zwenk!.splitpen.gat;
   if (wand.length && punten.length) {
     // (de binnenkant van de achterste wand: haar vlak naar +z)
@@ -107,10 +107,10 @@ export function prikBeelden(c: ReceptContext, uit: Beelden, toneel: Blok3D[], wa
   const half = (h.max[kort] - h.min[kort]) / 2;
   const midden = (h.min[kort] + h.max[kort]) / 2;
   const gat = (langs: number): Vec3 => met(met([0, h.max[1], 0], lang, langs), kort, midden);
-  const gaten = [gat(h.min[lang] + half), gat(h.max[lang] - half)];
+  const gaten = armen.langs ? armen.langs.map((x) => gat(h.min[lang] + x)) : [gat(h.min[lang] + half), gat(h.max[lang] - half)];
   const b = uit.voeg({
     soort: "plaatsen",
-    zin: zin("beeld.prikArm", { code: armen.code }),
+    zin: armen.langs ? zin("beeld.prikStrip", { code: armen.code, n: String(gaten.length) }) : zin("beeld.prikArm", { code: armen.code }),
     noemt: armen.codes,
     delen: [...delenVan(toneel, () => "rest"), ...delenVan(armen.plat, () => "actie"), ...delenVan(gaten.map((q, i) => schijf(`gat.${i}`, q, 1, 1, d)), () => "rest")],
     symbolen: armen.aantal > 1 ? [{ soort: "herhaal", tekst: `× ${armen.aantal}` }] : [],

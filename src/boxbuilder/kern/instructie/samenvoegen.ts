@@ -161,8 +161,8 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
     }
     return scharnierBeelden(c, dicht, s.scharnieren, uit);
   }
-  const eigen = VORM_HANDLEIDINGEN.find((x) => x.samen?.[s.verbinding])?.samen?.[s.verbinding]; // de verbinding van een vorm (kern/contract)
-  if (eigen) return eigen(c, s, uit, dicht);
+  const eigen = VORM_HANDLEIDINGEN.find((x) => x.samen?.[s.verbinding])?.samen?.[s.verbinding]?.(c, s, uit, dicht); // de verbinding van een vorm (kern/contract)
+  if (eigen) return eigen;
   // H27, MR25 (MH2): de eigen beelden van de modulaire doos: steun tegen de wand, bak op de steunen
   if (s.steunen) return steunenPlaatsen(c, s, uit, dicht);
   // H27, DR5 (bouwplan 0.8.6): richels op de mal
@@ -176,7 +176,7 @@ export function samenvoegen(c: ReceptContext): Beeld[] {
   const nieuw = s.delen.at(-1)!;
   // HM3: wat al aan het nieuwe onderdeel vastzit, beweegt mee
   const mee = c.samen?.get(nieuw) ?? new Set([nieuw]);
-  const actieIds = new Set([...mee].flatMap((d) => c.onderdelen.find((x) => x.id === d)?.blokken ?? []));
+  const actieIds = new Set([...[...mee].flatMap((d) => c.onderdelen.find((x) => x.id === d)?.blokken ?? []), ...(s.opRand ? dicht.filter((b) => (c.r.modulair?.rompDelen ?? []).some((d) => d.id === nieuw && d.voor !== "" && b.id.startsWith(d.voor))).map((b) => b.id) : [])]); // 27.35, HB2: een romp die af is, komt met alles wat erin zit
   let actie = dicht.filter((b) => actieIds.has(b.id));
   let rest = dicht.filter((b) => !actieIds.has(b.id));
   if (actie.length === 0) return [];

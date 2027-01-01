@@ -92,12 +92,12 @@ describe("AT2–AT7: de maten van het proefstuk (zonder ontwerp)", () => {
 });
 
 describe("AT1–AT6: het proefstuk gebouwd", () => {
-  it("27.35 zones: 3 gelijke bakjes van 240 × 120 × 28, één soort, dicht recht boven elkaar, op de rand van de doos", () => {
+  it("27.35 zones: 3 gelijke bakjes van 240 × 120 × 28, elk een eigen soort (haar gaten zitten op een andere plaats, BO8), dicht recht boven elkaar, op de rand van de doos", () => {
     const [doos, ...bakjes] = rompMaten(P).rompen;
     expect(rompMaten(P).fouten).toEqual([]);
     expect(bakjes.map((b) => [b.naam, b.Li, b.Wi, b.Hi, b.x])).toEqual(["r1", "r2", "r3"].map((n) => [n, 240, 120, 28, 0]));
     bakjes.forEach((b, i) => expect(b.y).toBeCloseTo(doos!.bak.bekleed.hoogte + i * 30.2, 6));
-    expect(PLAN.soorten.map((s) => s.rompen)).toEqual([["bak"], ["r1", "r2", "r3"]]);
+    expect(PLAN.soorten.map((s) => s.rompen)).toEqual([["bak"], ["r1"], ["r2"], ["r3"]]);
     expect(PLAN.bakken.map((b) => [b.romp, b.armen.length, b.trap?.nr, b.maten?.ouder])).toEqual([["r1", 0, 1, "bak"], ["r2", 0, 2, "bak"], ["r3", 0, 3, "bak"]]);
     expect(PLAN.kleinsteLengte).toBe(223);
   });
@@ -136,8 +136,8 @@ describe("AT1–AT6: het proefstuk gebouwd", () => {
       expect(Math.min(...hoekpunten(dicht).map((q) => q[0]))).toBeGreaterThan(nok.max[0]);
     }
   });
-  it("AT5, AT6, BO7: de stuklijst: de strip (ZT) 8 ×, de nok (ZN) 6 ×, elk bakje met zijn eigen letter (ZT, ZU, ZV); de splitpennen en hun koppen", () => {
-    expect(R.karton.map((k) => [k.code, k.lengte, k.breedte, k.aantal])).toEqual([["A", 240, 120, 1], ["B", 244, 52, 2], ["C", 120, 52, 2], ...["ZT", "ZU", "ZV"].flatMap((z) => [[`A${z}`, 240, 120, 1], [`B${z}`, 244, 30, 2], [`C${z}`, 120, 30, 2]]), ["ZT", 196, 15, 8], ["ZN", 15, 12, 6]]);
+  it("AT5, AT6: de stuklijst: de strip (ZT) 8 ×, de nok (ZN) 6 ×, de bakjes met ZTA, ZTB en ZTC erachter; de splitpennen en hun koppen", () => {
+    expect(R.karton.map((k) => [k.code, k.lengte, k.breedte, k.aantal])).toEqual([["A", 240, 120, 1], ["B", 244, 52, 2], ["C", 120, 52, 2], ...["ZTA", "ZTB", "ZTC"].flatMap((z) => [[`A${z}`, 240, 120, 1], [`B${z}`, 244, 30, 2], [`C${z}`, 120, 30, 2]]), ["ZT", 196, 15, 8], ["ZN", 15, 12, 6]]);
     expect(R.hulpmiddelen!.find((h) => h.code === "splitpenBeen")).toMatchObject({ lengte: 12, breedte: 3, aantal: 16 });
     expect(splitpenBlokken(R)).toHaveLength(16);
     // ZN3: per kant het meeste van de strip met haar koppen (4,4 + 1,5) en de nok (6,4)
@@ -145,12 +145,12 @@ describe("AT1–AT6: het proefstuk gebouwd", () => {
     expect(R.bekleding.filter((v) => v.id.startsWith("arm.")).map((v) => v.id)).toEqual(["arm.strip", "arm.nok"]);
   });
   it("BO7, BO8: elk draaipunt heeft één gat in elk deel: 4 per laag van een strip, 4 in de doos, 4 per bakje", () => {
-    expect(boorgatTelling(R)).toEqual({ perCode: { B: 4, BZT: 4, BZU: 4, BZV: 4, ZT: 32 }, totaal: 48 });
+    expect(boorgatTelling(R)).toEqual({ perCode: { B: 4, BZTA: 4, BZTB: 4, BZTC: 4, ZT: 32 }, totaal: 48 });
     const g = boorgaten(R)!;
     expect(g.ZT!.map((q) => [q.x, q.y, q.d])).toEqual([[7.5, 7.5, 3], [67.9, 7.5, 3], [128.3, 7.5, 3], [188.7, 7.5, 3]]);
     expect(g.B!.map((q) => q.x)).toEqual([25.8, 57.8]);
     // BO8: per code één lijst: bakje i heeft haar gaten i × 52,31 verder dan de doos
-    for (const [i, z] of ["ZT", "ZU", "ZV"].entries()) g[`B${z}`]!.map((q) => q.x).sort((a, b) => a - b).forEach((x, j) => expect(Math.min(Math.abs(x - (25.8 + 32 * j + (i + 1) * TRAP.sprong)), Math.abs(244 - x - (25.8 + 32 * (1 - j) + (i + 1) * TRAP.sprong)))).toBeLessThan(0.001));
+    for (const [i, z] of ["ZTA", "ZTB", "ZTC"].entries()) g[`B${z}`]!.map((q) => q.x).sort((a, b) => a - b).forEach((x, j) => expect(Math.min(Math.abs(x - (25.8 + 32 * j + (i + 1) * TRAP.sprong)), Math.abs(244 - x - (25.8 + 32 * (1 - j) + (i + 1) * TRAP.sprong)))).toBeLessThan(0.001));
     expect([gatFouten(R), codeFouten(R)]).toEqual([[], []]);
     // het gat op de strip ligt in 3D op het draaipunt
     for (const q of boorgatenInBlokken(R).filter((x) => x.code === "ZT")) {
@@ -167,14 +167,14 @@ describe("AT1–AT6: het proefstuk gebouwd", () => {
     expect(R.meldingen).toEqual([{ code: "zwenk-opbouwKanteltTrap", waarden: { buiten: 5.8, marge: 10 } }]);
     expect(berekenTemplate(trap(2)).meldingen).toEqual([]);
   });
-  it("HB5, HB7: eerst de stopnok, dan de strips, dan de bakjes; de handleiding rekent alle stappen", () => {
+  it("HB5, HB7: eerst de stopnok, dan de strips, dan elk bakje; de handleiding rekent alle stappen", () => {
     const { samen, montage } = montages(PLAN, () => "arm");
-    expect(samen.map((s) => [s.id, s.delen, s.verbinding, s.na])).toEqual([[NOK_OP_WAND, ["bak", "nok"], "lijm", undefined], [STRIPS_OP_ROMP, ["bak", "arm.strip"], "splitpen", [NOK_OP_WAND]], [BAKJES_OP_STRIPS, ["bak", "arm.strip", "r1"], "splitpen", [STRIPS_OP_ROMP]]]);
+    expect(samen.map((s) => [s.id, s.delen, s.verbinding, s.na])).toEqual([[NOK_OP_WAND, ["bak", "nok"], "lijm", undefined], [STRIPS_OP_ROMP, ["bak", "arm.strip"], "splitpen", [NOK_OP_WAND]], [`${BAKJES_OP_STRIPS}.r1`, ["bak", "arm.strip", "r1"], "splitpen", [STRIPS_OP_ROMP]], [`${BAKJES_OP_STRIPS}.r2`, ["bak", "arm.strip", "r1", "r2"], "splitpen", [`${BAKJES_OP_STRIPS}.r1`]], [`${BAKJES_OP_STRIPS}.r3`, ["bak", "arm.strip", "r1", "r2", "r3"], "splitpen", [`${BAKJES_OP_STRIPS}.r2`]]]);
     expect(SAMEN_TRAP).toEqual({ nok: NOK_OP_WAND, strips: STRIPS_OP_ROMP, bakjes: BAKJES_OP_STRIPS });
-    expect([montage.get("bak"), montage.get("r1")]).toEqual([STRIPS_OP_ROMP, BAKJES_OP_STRIPS]);
-    expect([STRIPS_OP_ROMP, BAKJES_OP_STRIPS].map((s) => (splitpenVan(R, s) as { inStap?: number }).inStap)).toEqual([4, 12]);
+    expect([montage.get("bak"), montage.get("r1"), montage.get("r3")]).toEqual([STRIPS_OP_ROMP, `${BAKJES_OP_STRIPS}.r1`, `${BAKJES_OP_STRIPS}.r3`]);
+    expect([STRIPS_OP_ROMP, `${BAKJES_OP_STRIPS}.r1`].map((s) => (splitpenVan(R, s) as { inStap?: number }).inStap)).toEqual([4, 4]);
     const ids = handleidingStappen(P, R).map((s) => s.id);
-    const volg = ["arm.strip.lagen", "boren", `samen.${NOK_OP_WAND}`, `samen.${STRIPS_OP_ROMP}`, `samen.${BAKJES_OP_STRIPS}`, "klaar"].map((x) => ids.indexOf(x));
+    const volg = ["arm.strip.lagen", "boren", `samen.${NOK_OP_WAND}`, `samen.${STRIPS_OP_ROMP}`, `samen.${BAKJES_OP_STRIPS}.r1`, `samen.${BAKJES_OP_STRIPS}.r3`, "klaar"].map((x) => ids.indexOf(x));
     expect(volg.every((x, i) => x >= 0 && (i === 0 || x > volg[i - 1]!))).toBe(true);
   });
   it("AT8: het proefstuk staat in de lijst van de voorbeelden", () => {

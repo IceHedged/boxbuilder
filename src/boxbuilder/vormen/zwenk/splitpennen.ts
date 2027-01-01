@@ -20,7 +20,14 @@ export const NOK_CODE = "ZN";
 export const STRIP_DEEL = `${ARM_DEEL}.strip`;
 export const NOK_DEEL = "nok";
 export const isNokDeel = (id: string | undefined): boolean => !!id?.startsWith(NOK_DEEL);
+export const isStripDeel = (id: string | undefined): boolean => !!id?.startsWith(STRIP_DEEL);
 export const isArmDeel = (id: string | undefined): boolean => id === ARM_DEEL || !!id?.startsWith(`${ARM_DEEL}.`);
+/**
+ * HB9 (GV6): de naam van een romp als één sleutel, ook midden in een zin of als naam van een onderdeel: het nummer staat in de sleutel
+ * ("onderdeel.zwenkLaag2" → "Zwenkbak, laag 2"; het patroon met # in de taal).
+ */
+const MET_NUMMER: Readonly<Record<string, string>> = { "box.romp.trapBakjeNr": "onderdeel.trapBakje", "box.romp.zwenkLaag": "onderdeel.zwenkLaag", "box.romp.zwenkLinksLaag": "onderdeel.zwenkLinksLaag", "box.romp.zwenkRechtsLaag": "onderdeel.zwenkRechtsLaag", "box.romp.vasteBak": "onderdeel.vasteBak" };
+export const naamMetNummer = (naam: { sleutel: string; waarden?: Record<string, string> }): string => (MET_NUMMER[naam.sleutel] !== undefined && naam.waarden?.n !== undefined ? `${MET_NUMMER[naam.sleutel]}${naam.waarden.n}` : naam.sleutel);
 /** AK7: het onderdeel van de armen met deze code (ZA → "arm", ZA2 → "arm.2"; een strip ZT → "arm.strip", een nok ZN → "nok"). */
 export const armDeelVan = (code: string): string => {
   const n = /(\d+)$/.exec(code)?.[1] ?? "";

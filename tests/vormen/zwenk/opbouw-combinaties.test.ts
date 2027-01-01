@@ -138,16 +138,16 @@ describe("AK3: de weigering noemt de bovenste bak van de twee", () => {
 describe("BO7, BO8, RP5: de toetsen van de matrix zien een fout", () => {
   const r = berekenTemplate(proefstukTrap());
   it("drie bakjes met dezelfde code en gaten op een andere plaats: rood", () => {
-    const naar = (code: string) => code.replace(/Z[UV]$/, "ZT");
+    const naar = (code: string) => code.replace(/ZT[BC]$/, "ZTA");
     const fout = { ...r, blokken: r.blokken.map((b) => ({ ...b, code: naar(b.code) })) };
     expect(gatFouten(r)).toEqual([]);
-    expect(gatFouten(fout).filter((f) => f.startsWith("BZT: andere gaten"))).toHaveLength(4);
+    expect(gatFouten(fout).filter((f) => f.startsWith("BZTA: andere gaten"))).toHaveLength(4);
   });
   it("een wand die 1 opschuift, een splitpen te weinig, een plaat met een andere maat: rood", () => {
     const schuif = { ...r, blokken: r.blokken.map((b) => (b.id === "r2~B2" ? { ...b, min: [b.min[0] + 150, b.min[1], b.min[2]] as typeof b.min, max: [b.max[0] + 150, b.max[1], b.max[2]] as typeof b.max } : b)) };
     expect(gatFouten(schuif).length).toBeGreaterThan(0);
     expect(penFouten({ ...r, hulpmiddelen: r.hulpmiddelen!.map((h) => (h.code === "splitpenBeen" ? { ...h, aantal: 15 } : h)) })).toEqual(["15 splitpennen in de stuklijst, 16 draaipunten"]);
-    expect(codeFouten({ ...r, karton: r.karton.map((k) => (k.code === "AZU" ? { ...k, lengte: 200 } : k)) })).toEqual(["AZU: r2~A is 240 × 120, de plaat 200 × 120"]);
+    expect(codeFouten({ ...r, karton: r.karton.map((k) => (k.code === "AZTB" ? { ...k, lengte: 200 } : k)) })).toEqual(["AZTB: r2~A is 240 × 120, de plaat 200 × 120"]);
   });
 });
 

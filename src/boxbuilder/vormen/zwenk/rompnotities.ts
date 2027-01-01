@@ -33,6 +33,14 @@ export function gatenNotities(r: Doos, deel: Pick<RompDeel, "voor">): Tekst[] {
 
 /** De aansluiting `rompNotities`: (1) 27.31: na de splitpennen hangt de romp aan de armen; het beeld toont haar los. (2) BO16: de gaten bij het bouwen. */
 export function rompNotities(r: Doos, deel: RompDeel, s: Pick<HStap, "soort" | "onderdeel" | "fase">, naMontage: boolean): Tekst[] {
-  if (naMontage) return [{ sleutel: `zwenk.notitie.${deel.voor === "" ? "doos" : "bak"}` }];
+  if (naMontage) {
+    // 27.35, HB7: de strips van een trap in plaats van armen; een bakje hangt aan de strips en rust, met de trap dicht, op de rand eronder
+    const plan = r.modulair?.zwenk;
+    const draagt = (plan?.bakken ?? []).filter((b) => (b.maten?.ouder ?? "bak") === (deel.voor === "" ? "bak" : deel.romp));
+    const strips = draagt.length > 0 && draagt.every((b) => b.trap);
+    if (plan?.bakken.some((b) => b.trap && b.romp === deel.romp)) return [{ sleutel: "zwenk.notitie.bakje" }];
+    if (deel.voor !== "" && !plan?.bakken.some((b) => b.romp === deel.romp)) return [{ sleutel: `zwenk.notitie.${strips ? "bakStrips" : "bakArmen"}` }];
+    return [{ sleutel: `zwenk.notitie.${deel.voor === "" ? (strips ? "doosStrips" : "doos") : "bak"}` }];
+  }
   return s.soort === "bouw" && s.onderdeel === "bak" && s.fase === 1 ? gatenNotities(r, deel) : [];
 }
