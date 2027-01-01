@@ -7,7 +7,7 @@ import { P, standaardInstellingen, type Ontwerp } from "../../kern/ontwerp";
 import { matPunt, type Blok3D, type Vec3 } from "../../kern/ruimte";
 import { standInFasen, standMatrices, type Beweging, type Stand } from "../../kern/stand";
 import type { TemplateMelding } from "../../kern/templates/type";
-import { armstelMaten, zwenkMaten, type ArmstelMaten } from "./armstel";
+import { armstelMaten, type ArmstelMaten } from "./armstel";
 import { boomFouten, heeftOpbouw, metOpbouw, opbouwVan, werkwijze, type Armstel } from "./opbouw";
 import { armstelKeuze, DOOS, MIDDENBAK, rompMaten, type RompMaat } from "./zones";
 
@@ -38,17 +38,17 @@ export interface Zwenkstel {
 
 /**
  * KL3, AK2, AK7, BO2: elke romp met de koppeling zwenk, met de maten van haar eigen armstel, in de volgorde van de boom.
- * De standaard (GG1): de twee bakken van 27.31. Dezelfde invoer als het bouwen (regels.ts).
+ * Een armstel zonder eigen splitpen heeft die van het ontwerp (bij boren 3), niet die van een ander armstel. De standaard
+ * (GG1): de twee bakken van 27.31. Dezelfde invoer als het bouwen (regels.ts).
  */
 export function zwenkStellen(o: Ontwerp): Zwenkstel[] {
   const ob = opbouwVan(o);
   const w = werkwijze(o);
   const t = o.instellingen.t ?? standaardInstellingen.t;
-  const splitpen = zwenkMaten(o).splitpen.doorsnee;
   return rompMaten(o).rompen.flatMap((maat): Zwenkstel[] => {
     const kp = maat.knoop?.koppeling;
     if (kp?.soort !== "zwenk" || maat.kant === undefined || maat.ouder === undefined) return [];
-    const keuze = armstelKeuze(ob.armstellen?.[kp.armstel], { lagen: w.lagen, splitpen });
+    const keuze = armstelKeuze(ob.armstellen?.[kp.armstel], w);
     const a = armstelMaten({ lengte: maat.bak.bekleed.lengte, t, p: P, lagen: keuze.lagen, breedte: keuze.breedte, splitpen: keuze.splitpen, gatSpel: w.gatSpel, spreiden: w.spreiden, ...(w.been !== undefined ? { been: w.been } : {}) });
     return [{ romp: maat.naam, ouder: maat.ouder, armstel: kp.armstel, zijde: maat.kant < 0 ? "links" : "rechts", maat, keuze, a, hb: r6(maat.bak.karton.hoogte) }];
   });

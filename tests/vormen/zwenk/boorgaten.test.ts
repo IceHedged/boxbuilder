@@ -3,11 +3,12 @@ import { describe, expect, it } from "vitest";
 import { voorbeeldRomp } from "../../../src/boxbuilder/kern/modulair/voorbeeld-rompen";
 import type { Ontwerp } from "../../../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
-import { armstelMaten, zwenkMaten } from "../../../src/boxbuilder/vormen/zwenk/armstel";
+import { armstelMaten, splitpenBlokken, zwenkMaten } from "../../../src/boxbuilder/vormen/zwenk/armstel";
 import { boorgaten, boorgatenInBlokken, boorgatTelling } from "../../../src/boxbuilder/vormen/zwenk/boorgaten";
 import { boorDelen } from "../../../src/boxbuilder/vormen/zwenk/boorstap";
-import { BOREN, metOpbouw, STANDAARD_OPBOUW, werkwijze } from "../../../src/boxbuilder/vormen/zwenk/opbouw";
-import { doos2, metMaten } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
+import { zwenkStellen } from "../../../src/boxbuilder/vormen/zwenk/controles";
+import { BOREN, metOpbouw, opbouwVan, STANDAARD_OPBOUW, werkwijze, type Opbouw } from "../../../src/boxbuilder/vormen/zwenk/opbouw";
+import { doos2, doos6Kaal, metMaten } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
 import { DOOS2_RUIMTE } from "../../helpers/zwenk-modules";
 
 const ZD = voorbeeldRomp("zwenk");
@@ -118,5 +119,39 @@ describe("BO7, BO8, BO11: een wand met de opening van een lade is één plaat (i
     expect(per.WU1!.map((g) => g.x)).toEqual([258.7, 292.2]);
     // (van buiten gezien is de achterwand haar spiegelbeeld: 304 lang)
     expect(per.B!.map((g) => Math.round((304 - g.x) * 10) / 10).reverse()).toEqual([258.7, 292.2]);
+  });
+});
+
+describe("BO2, AK7: de splitpen per armstel", () => {
+  const met = (armstellen: Opbouw["armstellen"]): Ontwerp => metOpbouw(doos6Kaal(), { ...opbouwVan(doos6Kaal()), armstellen: armstellen! });
+  const pennen = (o: Ontwerp) => berekenTemplate(o).hulpmiddelen!.filter((h) => /^splitpen/.test(h.code)).map((h) => [h.breedte, h.lengte, h.aantal]);
+  it("a1 met splitpen 5, a2 zonder eigen waarde: a2 houdt de standaard van boren (3), niet die van a1", () => {
+    const o = met({ a1: { soort: "ketting", splitpen: 5 }, a2: { soort: "ketting" } });
+    expect(zwenkStellen(o).map((s) => [s.armstel, s.a.splitpen.gat])).toEqual([["a1", 5], ["a2", 3]]);
+    const r = berekenTemplate(o);
+    expect(r.modulair!.zwenk!.bakken.map((b) => [b.romp, b.maten!.gat])).toEqual([["zwenkLinks", 5], ["zwenkRechts", 3]]);
+    // 3D: de kop van de splitpen is 4 breder dan de splitpen van haar eigen armstel
+    const kop = (romp: string) => { const b = splitpenBlokken(r).find((x) => x.id.startsWith(`${romp}.`))!; return Math.round((b.max[0] - b.min[0]) * 10) / 10; };
+    expect([kop("zwenkLinks"), kop("zwenkRechts")]).toEqual([9, 7]);
+  });
+  it("BO6, BO8: een andere splitpen: de armen een eigen code (ZA2) met hun eigen gat, per doorsnee een regel splitpennen en een boor, één priem", () => {
+    const o = met({ a1: { soort: "ketting" }, a2: { soort: "ketting", splitpen: 4 } });
+    const r = berekenTemplate(o);
+    expect(r.karton.filter((k) => k.code.startsWith("ZA")).map((k) => [k.code, k.aantal])).toEqual([["ZA", 8], ["ZA2", 8]]);
+    const per = boorgaten(r)!;
+    expect([per.ZA!.map((g) => g.d), per.ZA2!.map((g) => g.d)]).toEqual([[3, 3], [4, 4]]);
+    expect(per.B!.map((g) => g.d)).toEqual([3, 3, 4, 4]);
+    expect(pennen(o)).toEqual([[3, 12, 8], [4, 12, 8]]);
+    expect(r.hulpmiddelen!.map((h) => [h.code, h.breedte, h.aantal])).toEqual([["splitpenBeen", 3, 8], ["splitpenBeen", 4, 8], ["boor", 3, 1], ["boor", 4, 1], [expect.stringMatching(/priem/i), 0, 1]]);
+  });
+  it("gelijke armstellen: één code, één regel met 16 splitpennen; andere lagen met dezelfde splitpen: één regel", () => {
+    expect(pennen(doos6Kaal())).toEqual([[3, 12, 16]]);
+    expect(pennen(met({ a1: { soort: "ketting" }, a2: { soort: "ketting", lagen: 3 } }))).toEqual([[3, 12, 16]]);
+  });
+  it("zonder boren is de lengte een uitkomst: 2 en 3 lagen geven twee lengten splitpennen", () => {
+    const o = met({ a1: { soort: "ketting" }, a2: { soort: "ketting", lagen: 2 } });
+    const { gaten: _g, ...zwenk } = o.modulair!.zwenk!;
+    void _g;
+    expect(pennen({ ...o, modulair: { ...o.modulair!, zwenk } })).toEqual([[4, 15, 8], [4, 13, 8]]);
   });
 });

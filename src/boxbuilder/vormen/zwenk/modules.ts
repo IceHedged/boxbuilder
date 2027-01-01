@@ -9,7 +9,7 @@ import { alleRompen, padInRomp } from "../../kern/modulair/rompen";
 import { P, standaardInstellingen, type Ontwerp } from "../../kern/ontwerp";
 import type { TemplateResultaat } from "../../kern/templates/type";
 import { dichteDelen, ietsOpRand } from "./afleiding";
-import { armstelMaten, zwenkMaten } from "./armstel";
+import { armstelMaten } from "./armstel";
 import { heeftOpbouw, kinderenVan, opbouwVan, werkwijze, type Knoop } from "./opbouw";
 import { armstelKeuze, DOOS, rompMaten } from "./zones";
 
@@ -118,7 +118,7 @@ export function dichtBereik(o: Ontwerp, kind: string): number | undefined {
   if (stel?.soort === "trap") return undefined;
   const w = werkwijze(o);
   const { t, p } = dikten(o);
-  const keuze = armstelKeuze(stel, { lagen: w.lagen, splitpen: zwenkMaten(o).splitpen.doorsnee });
+  const keuze = armstelKeuze(stel, w);
   const a = armstelMaten({ lengte: maat.bak.bekleed.lengte, t, p, lagen: keuze.lagen, breedte: keuze.breedte, splitpen: keuze.splitpen, gatSpel: w.gatSpel, spreiden: w.spreiden, ...(w.been !== undefined ? { been: w.been } : {}) });
   return r6(Math.max(...a.inDoos) + a.opzij / 2 + DICHT_RAND);
 }
