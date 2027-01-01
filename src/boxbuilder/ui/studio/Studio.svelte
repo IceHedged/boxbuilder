@@ -564,6 +564,7 @@
     const a = JSON.parse(oud) as Ontwerp;
     const b = JSON.parse(nieuw) as Ontwerp;
     const h = handelingVan(a, b);
+    if (heelOntwerp && celNaam) return celNaam;
     // H17.2, TO1 (0.9.6, stap D; V580): de keuzes van de toren en de Bakkentoren heten zoals in het paneel Bakken
     // ("Bovenkant: Deksel", "Helft van laag 4: A"), niet naar de naam van de parameter
     if (h.soort === "parameter") {
@@ -576,9 +577,7 @@
     }
     if (h.soort === "keuze") return begripVeld(b.template, h.naam).label;
     if (h.soort === "materiaalprofiel") return vul(t("box.handeling.profiel"), { naam: h.naam });
-    // MU13: de handeling heet naar haar gereedschap (Niveau, Bak, Gum …)
-    // MU13, MU31 (stap D, V581): de vakindeling van een ruimte veranderde (de groep Vakken, een schot slepen): "Vakken",
-    // niet de naam van de vorige handeling
+    // MU13: de handeling heet naar haar gereedschap (Niveau, Bak, Gum …); MU31 (V581): de vakindeling van een ruimte veranderde: "Vakken"
     if (h.soort === "modulair" && vakkenVeranderd(a.modulair, b.modulair)) return t("box.gr.vakken");
     if (h.soort === "modulair" && celNaam) return celNaam;
     return t(`box.handeling.${h.soort}` as Sleutel);
@@ -1063,6 +1062,7 @@
   let doorsnede = $state(0);
   /** MU13: de naam van de laatste handeling op de opbouw */
   let celNaam = "";
+  let heelOntwerp = false; // OM2 (0.9.12): het gereedschap verving het hele ontwerp (een voorbeeld)
   // H27, MU10: de netto maat van de gekozen cel staat op het model (lengte, breedte, hoogte)
   const celMaatlijnen = $derived.by(() => {
     if (vrij || !gekozenCel || !resultaat.modulair || uit !== 0) return [];
@@ -1274,12 +1274,12 @@
     // de wijziging die nog wacht, eerst vastleggen: elke handeling is haar eigen stap
     geschiedenis.vastleggen();
     celNaam = naam;
+    heelOntwerp = "voorbeeld" in gr;
     // H16.2: een nieuw vlak (een losse bak) krijgt het standaardpapier
     staat.ontwerp = vulBekleding(na);
-    // RP1 (stap D): wie in een romp werkt, blijft in die romp
-    // (een maat of keuze van de hele doos, pad "": de romp blijft gekozen)
+    // RP1 (stap D): wie in een romp werkt, blijft in die romp (pad "": een maat of keuze van de hele doos)
     if (meerRompen(na) && gr.soort !== "basis" && pad !== "") werkRomp = rompVanPad(na, pad);
-    void tick().then(() => geschiedenis.vastleggen());
+    void tick().then(() => (geschiedenis.vastleggen(), (heelOntwerp = false)));
     return true;
   }
   let wijsSleutel = "";
@@ -2364,7 +2364,7 @@
 
     {#if openDichtOpen && heeftBeweging && !vrij && staat.weergave === "3d"}
       <!-- 6.2: Open en dicht: een schuif per deur, klep, lade en deksel, en "dicht → open → dicht" -->
-      <Zwevend sleutel="box.openDicht" titel={t("box.studio.openDicht")} woord={t("box.studio.openDicht")} x={90} y={160} breedte={280} doorzichtig={vensters.doorzichtig} sluit={() => (openDichtOpen = false)}>
+      <Zwevend sleutel="box.openDicht" titel={t("box.studio.openDicht")} woord={t("box.studio.openDicht")} x={90} y={160} breedte={280} passend doorzichtig={vensters.doorzichtig} sluit={() => (openDichtOpen = false)}>
         <div class="vensterlijf schuiven" data-open-dicht>
           <label><span>{t("box.studio.alles")}</span>
             <input type="range" min="0" max="1" step="0.01" value={alles} oninput={(e) => zetAlles(Number(e.currentTarget.value))} aria-label={t("box.studio.alles")} /></label>
