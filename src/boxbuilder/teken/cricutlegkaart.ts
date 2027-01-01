@@ -206,6 +206,8 @@ function overzicht(u: CricutUitkomst, k: Maker): Regel[] {
   perMateriaal("cricut.o.pastNiet", (m) => [
     ...m.pastNiet.map((p) => ({ merk: "–", tekst: t("cricut.o.pastNietRegel", { code: p.code, maat: maat({ breedte: p.b, hoogte: p.h }), reden: t(REDEN[p.reden]) }) })),
     ...(m.tekort ? [{ merk: "–", tekst: t("cricut.o.tekort", { opp: getal(k.taal, m.tekort.oppervlak / 100), codes: m.tekort.codes.join(", ") }) }] : []),
+    // 27.35, BO10, BO11: hun boorgaten tekent de gebruiker zelf af; de aftekentekening heeft ze
+    ...(m.zonderKruis ? [{ merk: "–", tekst: t("cricut.o.zonderKruis", { n: String(m.zonderKruis.aantal), codes: m.zonderKruis.codes.join(", ") }) }] : []),
   ]);
   // PL6 en het besluit bij CI2: papier zonder vel, of een papiersoort die op geen vel past: geen snijbestand
   const geen = u.materialen.filter((m) => m.groep.geenBestand);

@@ -2,6 +2,9 @@
 // grijsbord en op de print 1:1. De plaatsen komen van de vorm (de aansluiting `boorgaten`, BO8): per code van een
 // kartondeel de punten op de plaat. Dit bestand kent geen vorm. Zuivere functies, geen DOM. Alle maten in mm.
 import { opVel, type Aftekening } from "../kern/aftekenen";
+import { inVeelhoek } from "../kern/cricut/meetkunde";
+import { plaatLabels } from "../kern/kartonindeling";
+import type { Stuklijst } from "../kern/stuklijst";
 import type { Punt } from "../kern/uitslag";
 import type { GatOpVel } from "./aftekentekening";
 
@@ -18,27 +21,33 @@ const r1 = (n: number) => Math.round(n * 10) / 10 + 0;
 /**
  * BO11: de kruisjes van de boorgaten van de delen op dit vel (velcoördinaten), elk met twee maten: van de dichtstbijzijnde
  * staande rand en van de dichtstbijzijnde liggende rand van het deel tot het midden van het kruisje. Het deel ligt op het
- * vel met zijn draaiing (SM13), zoals een gat (OP5). BO12: zonder boorgaten: leeg.
+ * vel met zijn draaiing (SM13), zoals een gat (OP5). Een plaat met een `vorm` (een wand met een uitsparing, een
+ * handvatschot) ligt zoals haar vorm: daar ligt y = 0 boven op het vel (zoals `gatenOpVel` en het snijbestand).
+ * BO12: zonder boorgaten: leeg.
  */
-export function kruisjesOpVel(a: Aftekening, boorgaten?: BoorgatenPerCode): GatOpVel[] {
+export function kruisjesOpVel(a: Aftekening, boorgaten: BoorgatenPerCode | undefined, stuklijst: Pick<Stuklijst, "karton" | "vrij">, stukLetter = false): GatOpVel[] {
   if (!boorgaten) return [];
   const uit: GatOpVel[] = [];
+  const metVorm = new Set([...stuklijst.karton, ...stuklijst.vrij].filter((p) => p.vorm).flatMap((p) => plaatLabels(p, stukLetter)));
   for (const d of a.delen) {
     const lijst = boorgaten[d.deel.naam];
     const u = d.deel.uitslag;
     if (!lijst?.length || !u) continue;
     const L = u.breedte;
     const B = u.hoogte;
-    // de plaat telt y vanaf de onderrand; de uitslag en het vel tellen y omlaag
-    const T = (x: number, y: number): Punt => opVel({ x, y: B - y }, u, d.x, d.y, d.draai);
+    // het boorgat telt y vanaf de onderrand; een rechthoek telt y omlaag, een plaat met een vorm ligt zoals haar vorm (BO11)
+    const V = (y: number) => (metVorm.has(d.label) ? y : B - y);
+    const T = (x: number, y: number): Punt => opVel({ x, y: V(y) }, u, d.x, d.y, d.draai);
+    const opPlaat = (x: number, y: number) => inVeelhoek({ x, y: V(y) }, u.contour);
+    // BO11: vanaf de dichtstbijzijnde rand: een korte maatlijn; is die rand daar weg (een uitsparing), dan vanaf de andere
+    const rand = (dichtst: boolean, hier: boolean, daar: boolean) => (dichtst ? hier || !daar : hier && !daar);
     for (const g of lijst) {
-      // een deel met een eigen maat (vrij boetseren) waar het gat niet meer op ligt: geen kruisje
-      if (g.x < 0 || g.x > L || g.y < 0 || g.y > B) continue;
+      // een deel met een eigen maat (vrij boetseren) waar het gat niet meer op ligt: geen kruisje (zoals het snijbestand)
+      if (!opPlaat(g.x, g.y)) continue;
       const midden = T(g.x, g.y);
       const h = BOORKRUIS / 2;
-      // BO11: vanaf de dichtstbijzijnde rand: een korte maatlijn
-      const links = g.x <= L - g.x;
-      const onder = g.y <= B - g.y;
+      const links = rand(g.x <= L - g.x, opPlaat(0, g.y), opPlaat(L, g.y));
+      const onder = rand(g.y <= B - g.y, opPlaat(g.x, 0), opPlaat(g.x, B));
       uit.push({
         label: d.label,
         soort: "kruis",

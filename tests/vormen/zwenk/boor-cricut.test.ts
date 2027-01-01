@@ -13,7 +13,7 @@ import { effectieveStuklijst, teSnijden } from "../../../src/boxbuilder/kern/stu
 import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
 import { cricutLegkaarten } from "../../../src/boxbuilder/teken/cricutlegkaart";
 import { boorgaten, boorgatTelling } from "../../../src/boxbuilder/vormen/zwenk/boorgaten";
-import { doos6 } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
+import { doos2, doos6 } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
 
 const TOL = 0.01;
 /** Doos 6 op groot grijsbord en (GROOT) de grote mat, zodat ook de lange wanden van de doos (B, 304 mm) op een mat liggen. */
@@ -185,5 +185,62 @@ describe("BO10: de legkaart", () => {
     expect(uit).not.toContain("data-kruis");
     expect(platTekst(uit)).not.toMatch(/kruisje/);
     expect(platTekst(uit)).toMatch(/de groep met de codes en zet/);
+  });
+});
+
+describe("BO10, BO11: een deel met boorgaten dat op geen mat ligt", () => {
+  const plat = (g: ReturnType<typeof geval>, taal: "nl" | "en" = "nl") => cricutLegkaarten(g.uit, "x", taal).map((k) => k.svg.replace(/<title>.*?<\/title>/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " "));
+  const zin = (n: number, codes: string) => `Boorgaten zonder kruisje van de Cricut: ${n} (op ${codes}). Teken ze zelf af: de kruisjes en hun maten staan op de aftekentekening.`;
+
+  it("doos 6 op de gewone vellen: het overzicht noemt de 8 gaten van B1 en B2; met de kruisjes op de matten samen alle 48", () => {
+    const g = geval(doos6());
+    const buiten = g.karton.flatMap((m) => m.pastNiet.map((p) => p.code));
+    expect(buiten).toEqual(expect.arrayContaining(["B1", "B2"]));
+    // zelf geteld: de gaten van de delen die niet passen
+    expect(g.karton.map((m) => m.zonderKruis)).toEqual([{ aantal: 8, codes: ["B1", "B2"] }]);
+    const opMat = g.matten.reduce((n, { mat }) => n + ((mat.boorgaten?.paden.length ?? 0) / 2) * mat.keer, 0);
+    expect(opMat + 8).toBe(boorgatTelling(g.r).totaal);
+    expect(plat(g)[0]).toContain(zin(8, "B1, B2"));
+    expect(plat(g, "en")[0]).toContain("Drill holes without a cross from the Cricut: 8 (on B1, B2).");
+  });
+
+  it("de vellen zijn op (CM10): ook die gaten tellen mee", () => {
+    const g = geval({ ...doos6(), grijsbord: { formaten: [{ naam: "A4", breedte: 210, hoogte: 297, voorraad: 1 }] } });
+    const m = g.karton[0]!;
+    expect(m.tekort!.codes.length).toBeGreaterThan(0);
+    const opMat = m.matten.reduce((n, x) => n + ((x.boorgaten?.paden.length ?? 0) / 2) * x.keer, 0);
+    expect(m.zonderKruis!.aantal).toBe(48 - opMat);
+    expect(m.zonderKruis!.aantal).toBeGreaterThan(8);
+    expect(plat(g).join(" ")).toContain(`Boorgaten zonder kruisje van de Cricut: ${48 - opMat} `);
+  });
+
+  it("geen zin: als elk deel op een mat ligt, als de keuze uit staat, en zonder boorgaten (BO12)", () => {
+    for (const g of [D6, geval(doos6(), { ...STANDAARD_KEUZES, boorgaten: false }), geval({ ...voorbeeldRomp("zwenk"), grijsbord: { formaten: [{ naam: "klein", breedte: 100, hoogte: 100 }] } })]) {
+      for (const m of g.uit.materialen) expect("zonderKruis" in m).toBe(false);
+      expect(plat(g).join(" ")).not.toContain("zonder kruisje");
+    }
+  });
+});
+
+describe("BO9, BO10: doos 2, de wand met de lade-opening (WU1) op de grote mat", () => {
+  const g = geval({ ...doos2(), grijsbord: { formaten: [{ naam: "groot", breedte: 1000, hoogte: 700 }] } }, GROOT);
+  it("elk gat van de aansluiting heeft zijn kruisje, gemeten vanaf de rand met de opening (de onderkant)", () => {
+    const per = boorgaten(g.r)!;
+    let n = 0;
+    for (const { mat } of g.matten) {
+      expect(mat.controle.goed).toBe(true);
+      for (const pl of mat.indeling.plaatsen.filter((p) => p.deel.code === "WU1")) {
+        // een plaat met een vorm ligt zoals haar vorm: y = 0 is de onderkant, met de opening
+        expect(pl.deel.contour.filter((p) => p.y > 0 && p.y < pl.deel.h)).toHaveLength(2);
+        for (const gat of per.WU1!) {
+          n++;
+          expect(kruisOp(mat, opPlaats({ x: gat.x, y: gat.y }, pl, pl.deel.h))).toEqual({ liggend: 1, staand: 1 });
+        }
+      }
+    }
+    expect(n).toBe(per.WU1!.length);
+    expect(n).toBeGreaterThan(0);
+    // de andere delen met boorgaten liggen ook op een mat
+    expect(g.karton.flatMap((m) => m.pastNiet)).toEqual([]);
   });
 });

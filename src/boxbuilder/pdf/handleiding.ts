@@ -309,7 +309,7 @@ export function grijsbordPaginas(stuklijst: Stuklijst, tk: HandleidingTeksten, k
             // H28, MG9 (MM5): de inkepingen voor de magneten
             inkepingenOpVel(a, stuklijst, instelling.stukLetter),
             // H30, OP5: de gaten en uitsparingen met hun plaatsmaten en maat; 27.35, BO11: de kruisjes van de boorgaten met hun twee maten
-            [...gatenOpVel(a, stuklijst, instelling.stukLetter), ...kruisjesOpVel(a, boorgaten)],
+            [...gatenOpVel(a, stuklijst, instelling.stukLetter), ...kruisjesOpVel(a, boorgaten, stuklijst, instelling.stukLetter)],
           ),
       });
     }
@@ -321,7 +321,7 @@ export function grijsbordPaginas(stuklijst: Stuklijst, tk: HandleidingTeksten, k
       const tt = { printinstructie: tk.t("print.instructie"), controle: tk.t("print.controle"), overzicht: tk.t("print.overzicht"), titel, getal: tk.g };
       print.push({ titel: `${tk.t("print.overzicht")} – ${titel}`, maak: () => overzichtSvg(a, ind, tegels, KARTON_VEL, tt) });
       for (const tegel of tegels) {
-        print.push({ titel: `${tegel.code} – ${titel}`, formaat: ind.oriëntatie, maak: () => tegelSvg(a, ind, tegel, KARTON_VEL, tt, codes, inkepingenOpVel(a, stuklijst, instelling.stukLetter), [...gatenOpVel(a, stuklijst, instelling.stukLetter), ...kruisjesOpVel(a, boorgaten)]) }); // H28, MG9; H30, OP5; 27.35, BO11
+        print.push({ titel: `${tegel.code} – ${titel}`, formaat: ind.oriëntatie, maak: () => tegelSvg(a, ind, tegel, KARTON_VEL, tt, codes, inkepingenOpVel(a, stuklijst, instelling.stukLetter), [...gatenOpVel(a, stuklijst, instelling.stukLetter), ...kruisjesOpVel(a, boorgaten, stuklijst, instelling.stukLetter)]) }); // H28, MG9; H30, OP5; 27.35, BO11
       }
     }
   });
