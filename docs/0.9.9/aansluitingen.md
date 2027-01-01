@@ -34,6 +34,10 @@ De regels van de zwenkdoos, de ladetoren en de toren zijn geteld op `bea8ebdd` m
 | H11 `opbouw` (0.9.12) | `Vakkenpaneel.svelte`, `plaats.ts`, `botsing-baan.ts`, `schuiven.ts`, `BoxApp.svelte`, `eigen-romp.ts` | de grenzen van een vak per romp; wat eerst open moet; de romp van een schuif; een nieuw ontwerp van de kaart; een romp bewaren als eigen module | `vakregels`, `eerstOpen`, `schuifRomp`, `nieuweKaart`, `bewaarRomp` |
 | H10 `voorbeelden` | `voorbeeld-vormen.ts`, `voorbeeld-rompen.ts` | de gegevens van de voorbeeldkaart | gewone import uit `vormen/<naam>/voorbeelden.ts` |
 
+Eén veld is geen functie van een vorm, maar een optie in de gedeelde gegevens:
+
+- `LinnenScharnier.vast` (0.9.12, FA36): een strook linnen die niet draait. Zij staat in dezelfde lijst als de scharnieren (3D, stuklijst, handleiding); alleen haar tekst in 3D is anders, en "Nodig" noemt haar platen niet. Ontbreekt: een scharnier, zoals altijd. Haar vlak (`scharnier.hoek`, `scharnier.hoek2` …) is linnen tot de gebruiker iets anders kiest, ook zonder eigen laag (`kern/bekleding/vaste-stroken.ts`, gebruikt door `laagVoor`).
+
 Eén functie dekt niet altijd alle drie de vormen. Dan staan er twee: `eigenMaat` geldt voor de zwenkbak en de torenbak, `maxHoek` alleen voor de ladetoren.
 
 Wat niet verhuist: de toren deelt `templates/bakkentoren.ts`, `inHelften` en `torenOpen` met de oude kaart Bakkentoren. Die code is van een oude kaart en blijft op haar plaats (hoofdstuk 3 van het plan).

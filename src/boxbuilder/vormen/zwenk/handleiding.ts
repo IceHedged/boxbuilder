@@ -29,6 +29,8 @@ import { trapBinnen } from "./handleiding-trap-binnen";
 import { randEnKap } from "./handleiding-rand";
 import { kapLinnenBeelden, kapSamen } from "./handleiding-kap";
 import { KAP_LINNEN } from "./kapstappen";
+import { hoekBeelden } from "./handleiding-hoek";
+import { HOEKSTAP } from "./hoekstap";
 import { werkBij } from "./handleiding-bij";
 import { BEWEEGSTAP, BOORGREEP, isTrapStap, ouderVan } from "./boorstap";
 import { bakkenBij, bakkenOp, gatenBij, gatVan, isArmDeel, maatLijst } from "./splitpennen";
@@ -372,8 +374,8 @@ export const ZWENK_HANDLEIDING: VormHandleiding = {
   // KL1: waar de lijm van een vaste romp op de rand komt
   bekleed: randEnKap,
   // H27.31, ZN3, V604 (0.9.6, stap E): de gaten van de splitpennen
-  // 27.35, BO15, BO18 (0.9.12): de stap "boren": de delen plat met hun kruisjes en de boor; HB8: de beweging controleren
-  greep: { splitpengat: splitpenGaten, [BOORGREEP]: boorBeelden, [BEWEEGSTAP]: beweegBeelden, [KAP_LINNEN]: kapLinnenBeelden },
+  // 27.35, BO15, BO18 (0.9.12): de stap "boren": de delen plat met hun kruisjes en de boor; HB8: de beweging controleren; FA36: de stroken linnen onder een bak met een handvat
+  greep: { splitpengat: splitpenGaten, [BOORGREEP]: boorBeelden, [BEWEEGSTAP]: beweegBeelden, [KAP_LINNEN]: kapLinnenBeelden, [HOEKSTAP]: hoekBeelden },
   // 27.35, HB2, BO16 (0.9.12): wat de losse doos van een romp niet weet: de boorgaten in haar wanden, een klep in een bak die al hangt
   werkBij,
 };

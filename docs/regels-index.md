@@ -142,7 +142,7 @@ Lees alleen het stuk dat je nodig hebt: de kolom Regels geeft de eerste en de la
 | · 26.7 Hoofdkleur en ordenen op kleur (PK, vanaf 0.8.3) | 2750–2765 | PK1, PK2, PK3, PK4, PK5, PK6, PK7, PK8, PK9 |
 | · 26.8 Ware grootte (PW, vanaf 0.8.3) | 2766–2782 | PW1, PW2, PW3, PW4, PW5, PW6, PW7, PW8, PW9, PW10 |
 | · 26.9 De papierlade (PL, vanaf 0.9.10) | 2783–2805 | PL1, PL2, PL3, PL4, PL5, PL6, PL7, PL8, PL9, PL10, PL11, PL12, PL13, PL14, PL16, PL15 |
-| 27. Modulaire doos (vanaf 0.8.5) | 2806–4825 |  |
+| 27. Modulaire doos (vanaf 0.8.5) | 2806–4826 |  |
 | · 27.1 Begrippen | 2815–2863 |  |
 | · 27.2 Opbouw (MA) | 2864–2876 | MA1, MA2, MA3, MA4, MA5, MA6, MA7, MA8 |
 | · 27.3 Netto maat van een cel | 2877–2904 | MR1, MR2, MR17, MR18, MR13, MR12, DR1, DR2, DR3, DR4, DR5, DR6, DR7, DR8, DR9, DR10, DR11, DR12 |
@@ -177,34 +177,34 @@ Lees alleen het stuk dat je nodig hebt: de kolom Regels geeft de eerste en de la
 | · 27.32 Besluiten 0.9.6 | 3960–4091 | V514, V515, V516, V517, V518, V519, V520, V521, V522, V523, V524, V525, V526, V527, V528, V529, V530, V531, V532, V533, V534, V535, V536, V537, V538, V539, V540, V541, V542, V543, V544, V545, V546, V547, V548, V549, V550, V551, V552, V553, V554, V555, V556, V557, V558, V559, V560, V561, V562, V563, V564, V565, V566, V567, V568, V569, V570, V571, V572, V573, V574, V575, V576, V577, V578, V579, V580, V581, V582, V583, V584, V585, V586, V587, V588, V589, V590, V591, V592, V593, V594, V595, V596, V597, V598, V599, V600, V601, V602, V603, V604, V605, V606, V607, V608, V609, V610, V611, V612, V613, V614, V615, V616, V617, V618, V619, V620, V621, V622, V623, V624, V625, V626, V627, V628, V629, V630, V631, V632, V633, V634, V635, V636, V637, V638 |
 | · 27.33 Omzetten en herzien (vanaf 0.9.7) | 4092–4144 | OZ1, OZ2, OZ3, HZ1, HZ2, HZ3, HZ4, HZ5n, O1, O2 |
 | · 27.34 Besluiten 0.9.7 | 4145–4520 | V639, V640, V641, V642, V643, V644, V645, V646, V647, V648, V649, V650, V651, V652, V653, V654, V655, V656, V657, V658, V659, V660, V661, V662, V663, V664, V665, V666, V667, V668, V669, V670, V671, V672, V673, V674, V675, V676, V677, V678, V679, V680, V681, V682, V683, V684, V685, V686, V687, V688, V689, V690, V691, V692, V693, V694, V695, V696, V697, V698, V699, V700, V701, V702, V703, V704, V705, V706, V707, V708, V709, V710, V711, V712, V713, V714, V715, V716, V717, V718, V719, V720, V721, V722, V723, V724, V725, V726, V727, V728, V729, V730, V731, V732, V733, V734, V735, V736, V737, V738, V739, V740, V741, V742, V743, V744, V745, V746, V747, V748, V749, V750, V751, V752, V753, V754, V755, V756, V757, V758, V759, V760, V761, V762, V763, V764, V765, V766, V767, V768, V769, V770, V771, V772, V773, V774, V775, V776, V777, V778, V779, V780, V781, V782, V783, V784, V785, V786, V787, V788, V789, V790, V791, V792, V793, V794, V795, V796, V797, V798, V799, V800, V801, V802, V803, V804, V805, V806, V807, V808, V809, V810, V811, V812, V813, V814, V815, V816, V817, V818, V819, V820, V821, V822, V823, V824, V825, V826, V827, V828, V829, V830, V831, V832, V833, V834, V835, V836, V837, V838, V839, V840, V841, V842, V843, V844, V845, V846, V847, V848, V849, V850, V851, V852, V853, V854, V855, V856, V857, V858, V859, V860, V861, V862, V863, V864, V865, V866, V867, V868, V869, V870, V871, V872, V873, V874, V875, V876, V877, V878, V879, V880, V881, V882, V883, V884, V885, V886, V887, V888, V889, V890, V891, V892, V893, V894, V895, V896, V897, V898, V899, V900, V901, V902, V903, V904, V905, V906, V907, V908, V909, V910, V911, V912, V913, V914, V915, V916, V917, V918, V919, V920, V921, V922, V923, V924, V925, V926, V927, V928, V929, V930, V931, V932, V933, V934, V935, V936, V937, V938, V939, V940, V941, V942, V943, V944, V945, V946, V947, V948, V949, V950, V951, V952, V953, V954, V955, V956, V957, V958, V959, V960, V961, V962, V963, V964, V965, V966, V967, V968, V969, V970, V971, V972, V973, V974, V975, V976, V977, V978, V979, V980, V981, V982, V983, V984, V985, V986, V987, V988, V989, V990, V991, V992, V993, V994, V995, V996, V997, V998, V999 |
-| · 27.35 De opbouw van de zwenkdoos: rompen met koppelingen (vanaf 0.9.12) | 4521–4825 | GG1, GG2, GG3, GG4, GG5, ET1, ET2, ET3, ET4, ET5, ET6, OB1, OB2, OB3, OB4, OB5, OB6, OB7, OB8, KL1, KL2, KL3, KL4, KL5, ZO1, ZO2, ZO3, ZO4, ZO5, ZO6, ZO7, ZO8, ZO9, AK1, AK2, AK3, AK4, AK5, AK6, AK7, AT1, AT2, AT3, AT4, AT5, AT6, AT7, AT8, SA1, SA2, SA3, SA4, SA5, SA6, SA7, MO1, MO2, MO3, MO4, MO5, MO6, PA1, PA2, BN1, BN2, BN3, VG1, VG2, KA1, KA2, KA3, KA4, BD1, BD2, BD3, BD4, BD5, BD6, BD7, BD8, HB1, HB2, HB3, HB4, HB5, HB6, HB7, HB8, HB9, OU1, OU2, OU3, FA1, FA2, FA3, FA4, FA5, FA6, FA7, FA8, FA9, FA10, FA11, FA12, FA13, FA14, FA15, FA16, FA17, FA18, FA19, FA20, FA21, FA22, FA23, FA24, FA25, FA26, FA27, FA28, FA29, FA30, FA31, FA32, FA33, FA34, FA35, FA37, B11, B12, B13, B14, B15, B16, BO1, BO2, BO3, BO4, BO5, BO6, BO7, BO8, BO9, BO10, BO11, BO12, BO13, BO14, BO15, BO16, BO17, BO18, BO19 |
-| 28. Magneetsluiting (vanaf 0.8.5) | 4826–4985 |  |
-| · 28.1 Soort en magneet | 4833–4840 | MG1, MG3, MG4 |
-| · 28.2 Plaats | 4841–4849 | MG2, MG12, MG13, MG6 |
-| · 28.3 Inkeping, verstopt en tussenlaag | 4850–4859 | MG5, MG5a, MG8, MG7, MG9 |
-| · 28.4 Template Magneetdoos | 4860–4867 | MG14, MG15, MG16 |
-| · 28.5 Handleiding en PDF | 4868–4874 | MG10, MG11 |
-| · 28.6 Later (niet in 0.8.5) | 4875–4885 |  |
-| · 28.7 Botsingen met het plan en de mockup | 4886–4894 |  |
-| · 28.8 Besluiten bij STOP 1 (6 dec 2026) | 4895–4906 | V8, V9, V10, V11, V12 |
-| · 28.9 Testwaarden (t = 2, p = 0,2, l = 0,3) | 4907–4913 |  |
-| · 28.10 Magneetdoos als basisdoos (vanaf 0.8.7) | 4914–4925 | MG17, MG18, MG19, MG20, MG21 |
-| · 28.11 Magneet op een lade, klep, dekseltje of deurtje (vanaf 0.8.7) | 4926–4939 | MG22, MG23, MG24, MG25, MG26 |
-| · 28.12 Pen en lus op de Magneetdoos (vanaf 0.9.0) | 4940–4961 | PN1, PN1a, PN2, PN3, V251, V252, V253, V260 |
-| · 28.13 Magneetfolie (vanaf 0.9.0) | 4962–4985 | MF1, MF1a, MF2, MF3, V254, V255, V256, V257, V258, V259 |
-| 29. Gevouwen inzet (vanaf 0.8.7) | 4986–5121 |  |
-| · 29.1 Begrippen | 4993–5006 |  |
-| · 29.2 Materiaal, maten en hoogte | 5007–5016 | IZ1, IZ2, IZ3, IZ7, IZ13 |
-| · 29.3 Uitsnede | 5017–5025 | IZ4, IZ5, IZ6, IZ8 |
-| · 29.4 Plaats, beweging en invariant | 5026–5035 | IZ11, IZ12, IZ14, IZ15, IZ16 |
-| · 29.5 Uitvoer en handleiding | 5036–5042 | IZ9, IZ10 |
-| · 29.6 Later (niet in 0.8.7) | 5043–5050 | BL2 |
-| · 29.7 Keuzes van het bouwplan 0.8.7 (K1–K10), voor STOP 1 | 5051–5067 | K1, K2, K3, K4, K5, K6, K7, K8, K9, K10 |
-| · 29.8 Testwaarden (t = 2, p = 0,2, d = 0,5) | 5068–5075 |  |
-| · 29.9 SVG-pad als uitsnede (vanaf 0.9.1) | 5076–5106 | SV1, SV2, SV3, SV4, SV5, SV6, SV7, SV8, SV9, SV10, SV11 |
-| · 29.10 Voorlopige besluiten 0.9.1 | 5107–5121 | V289, V290, V291, V292, V293, V294, V295, V296 |
-| 30. Opening (vanaf 0.8.6) | 5122–5210 |  |
-| · 30.1 Regels (OP) | 5126–5139 | OP1, OP2, OP3, OP4, OP5, OP6, OP7, OP8, OP9 |
-| · 30.2 Later (niet in 0.8.6) | 5140–5149 | BL1 |
-| · 30.3 Venster (vanaf 0.8.7) | 5150–5162 | VN1, VN2, VN3, VN4, VN5, VN6 |
-| · 30.4 Voorlopige besluiten 0.8.7, stappen D–J | 5163–5210 | V155, V156, V157, V158, V159, V160, V161, V162, V163, V164, V165, V166, V167, V168, V169, V170, V171, V172, V173, V174, V175, V176, V177, V178, V179, V180, V181, V182, V183, V184, V185, V186, V187, V188, V189, V190, V191, V192, V193, V194, V195, V196 |
+| · 27.35 De opbouw van de zwenkdoos: rompen met koppelingen (vanaf 0.9.12) | 4521–4826 | GG1, GG2, GG3, GG4, GG5, ET1, ET2, ET3, ET4, ET5, ET6, OB1, OB2, OB3, OB4, OB5, OB6, OB7, OB8, KL1, KL2, KL3, KL4, KL5, ZO1, ZO2, ZO3, ZO4, ZO5, ZO6, ZO7, ZO8, ZO9, AK1, AK2, AK3, AK4, AK5, AK6, AK7, AT1, AT2, AT3, AT4, AT5, AT6, AT7, AT8, SA1, SA2, SA3, SA4, SA5, SA6, SA7, MO1, MO2, MO3, MO4, MO5, MO6, PA1, PA2, BN1, BN2, BN3, VG1, VG2, KA1, KA2, KA3, KA4, BD1, BD2, BD3, BD4, BD5, BD6, BD7, BD8, HB1, HB2, HB3, HB4, HB5, HB6, HB7, HB8, HB9, OU1, OU2, OU3, FA1, FA2, FA3, FA4, FA5, FA6, FA7, FA8, FA9, FA10, FA11, FA12, FA13, FA14, FA15, FA16, FA17, FA18, FA19, FA20, FA21, FA22, FA23, FA24, FA25, FA26, FA27, FA28, FA29, FA30, FA31, FA32, FA33, FA34, FA35, FA36, FA37, B11, B12, B13, B14, B15, B16, BO1, BO2, BO3, BO4, BO5, BO6, BO7, BO8, BO9, BO10, BO11, BO12, BO13, BO14, BO15, BO16, BO17, BO18, BO19 |
+| 28. Magneetsluiting (vanaf 0.8.5) | 4827–4986 |  |
+| · 28.1 Soort en magneet | 4834–4841 | MG1, MG3, MG4 |
+| · 28.2 Plaats | 4842–4850 | MG2, MG12, MG13, MG6 |
+| · 28.3 Inkeping, verstopt en tussenlaag | 4851–4860 | MG5, MG5a, MG8, MG7, MG9 |
+| · 28.4 Template Magneetdoos | 4861–4868 | MG14, MG15, MG16 |
+| · 28.5 Handleiding en PDF | 4869–4875 | MG10, MG11 |
+| · 28.6 Later (niet in 0.8.5) | 4876–4886 |  |
+| · 28.7 Botsingen met het plan en de mockup | 4887–4895 |  |
+| · 28.8 Besluiten bij STOP 1 (6 dec 2026) | 4896–4907 | V8, V9, V10, V11, V12 |
+| · 28.9 Testwaarden (t = 2, p = 0,2, l = 0,3) | 4908–4914 |  |
+| · 28.10 Magneetdoos als basisdoos (vanaf 0.8.7) | 4915–4926 | MG17, MG18, MG19, MG20, MG21 |
+| · 28.11 Magneet op een lade, klep, dekseltje of deurtje (vanaf 0.8.7) | 4927–4940 | MG22, MG23, MG24, MG25, MG26 |
+| · 28.12 Pen en lus op de Magneetdoos (vanaf 0.9.0) | 4941–4962 | PN1, PN1a, PN2, PN3, V251, V252, V253, V260 |
+| · 28.13 Magneetfolie (vanaf 0.9.0) | 4963–4986 | MF1, MF1a, MF2, MF3, V254, V255, V256, V257, V258, V259 |
+| 29. Gevouwen inzet (vanaf 0.8.7) | 4987–5122 |  |
+| · 29.1 Begrippen | 4994–5007 |  |
+| · 29.2 Materiaal, maten en hoogte | 5008–5017 | IZ1, IZ2, IZ3, IZ7, IZ13 |
+| · 29.3 Uitsnede | 5018–5026 | IZ4, IZ5, IZ6, IZ8 |
+| · 29.4 Plaats, beweging en invariant | 5027–5036 | IZ11, IZ12, IZ14, IZ15, IZ16 |
+| · 29.5 Uitvoer en handleiding | 5037–5043 | IZ9, IZ10 |
+| · 29.6 Later (niet in 0.8.7) | 5044–5051 | BL2 |
+| · 29.7 Keuzes van het bouwplan 0.8.7 (K1–K10), voor STOP 1 | 5052–5068 | K1, K2, K3, K4, K5, K6, K7, K8, K9, K10 |
+| · 29.8 Testwaarden (t = 2, p = 0,2, d = 0,5) | 5069–5076 |  |
+| · 29.9 SVG-pad als uitsnede (vanaf 0.9.1) | 5077–5107 | SV1, SV2, SV3, SV4, SV5, SV6, SV7, SV8, SV9, SV10, SV11 |
+| · 29.10 Voorlopige besluiten 0.9.1 | 5108–5122 | V289, V290, V291, V292, V293, V294, V295, V296 |
+| 30. Opening (vanaf 0.8.6) | 5123–5211 |  |
+| · 30.1 Regels (OP) | 5127–5140 | OP1, OP2, OP3, OP4, OP5, OP6, OP7, OP8, OP9 |
+| · 30.2 Later (niet in 0.8.6) | 5141–5150 | BL1 |
+| · 30.3 Venster (vanaf 0.8.7) | 5151–5163 | VN1, VN2, VN3, VN4, VN5, VN6 |
+| · 30.4 Voorlopige besluiten 0.8.7, stappen D–J | 5164–5211 | V155, V156, V157, V158, V159, V160, V161, V162, V163, V164, V165, V166, V167, V168, V169, V170, V171, V172, V173, V174, V175, V176, V177, V178, V179, V180, V181, V182, V183, V184, V185, V186, V187, V188, V189, V190, V191, V192, V193, V194, V195, V196 |

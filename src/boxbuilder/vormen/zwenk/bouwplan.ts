@@ -39,7 +39,7 @@ const bij = (id: string, ouder: string): string => (ouder === DOOS ? id : `${id}
  * dan is zij eerst helemaal af. `montage`: per romp met armen de samenvoeging die tussen haar buitenkant en haar binnenkant komt. `deel`: het onderdeel
  * van een romp (gelijke rompen: dat van de eerste). `armVan`: het onderdeel van de armen van een bak (AK7: per maat één).
  */
-export function montages(plan: Pick<ZwenkPlan, "bakken" | "anderen" | "soorten" | "onder" | "trappen">, armVan: (romp: string) => string = () => ARM_DEEL): { samen: SamenDef[]; montage: Map<string, string>; deel: (romp: string) => string } {
+export function montages(plan: Pick<ZwenkPlan, "bakken" | "anderen" | "soorten" | "onder" | "trappen" | "hoeklinnen">, armVan: (romp: string) => string = () => ARM_DEEL): { samen: SamenDef[]; montage: Map<string, string>; deel: (romp: string) => string } {
   const leden = [...plan.bakken.map((b) => ({ romp: b.romp, ouder: b.maten?.ouder ?? DOOS, soort: b.soort, koppeling: b.trap ? ("trap" as const) : ("zwenk" as const) })), ...(plan.anderen ?? []).map((a) => ({ romp: a.romp, ouder: a.ouder, soort: a.soort, koppeling: a.koppeling }))];
   const eerste = new Map<number, string>();
   for (const l of leden) if (!eerste.has(l.soort)) eerste.set(l.soort, l.romp);
@@ -112,7 +112,9 @@ export function montages(plan: Pick<ZwenkPlan, "bakken" | "anderen" | "soorten" 
     // HB2: een romp die zelf geen armen draagt, is dan al helemaal af (buiten, binnen en haar inhoud); een romp met armen wacht na
     // haar buitenkant op de splitpennen (27.31, zwenkniveaus: het binnenpapier dekt de benen)
     const opOuder = laatste !== undefined ? [laatste] : eerder;
-    const vast = uniek("vast").map((v): SamenDef => ({ id: `${VAST_OP_RAND}.${v}`, delen: [ouder, v], verbinding: "lijm", opRand: true, ...(opOuder.length ? { na: opOuder } : {}), ...(draagt(v) ? { fase: { [v]: 3 }, voor: { [v]: 4 } } : {}) }));
+    // FA36: de stroken linnen in de hoek onder een bak met een handvat horen bij die samenvoeging; hoekstap.ts geeft ze een eigen stap erna
+    const hoekVan = (v: string) => { const h = plan.hoeklinnen?.find((x) => deel(x.romp) === v); return h ? { vlak: h.vlak } : {}; };
+    const vast = uniek("vast").map((v): SamenDef => ({ id: `${VAST_OP_RAND}.${v}`, delen: [ouder, v], verbinding: "lijm", opRand: true, ...hoekVan(v), ...(opOuder.length ? { na: opOuder } : {}), ...(draagt(v) ? { fase: { [v]: 3 }, voor: { [v]: 4 } } : {}) }));
     for (const s of vast) gehangen.set(s.delen[1]!, s.id);
     samen.push(...vast, ...erop.map((s, i) => (i === 0 && vast.length ? { ...s, na: [...(s.na ?? []), ...vast.map((v) => v.id)] } : s)));
     // KL2, HB3: de losse rompen na alles wat vast of aan armen zit

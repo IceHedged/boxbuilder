@@ -26,6 +26,7 @@ import { kleinsteDoos, opbouwMeldingen, zwenkStellen } from "./controles";
 import { zwenkFouten, zwenkLosseBakken } from "./fouten";
 import { bouwKetting, type ZwenkArm } from "./koppeling/ketting";
 import { bouwOnder, type OnderPlan } from "./koppeling/onder";
+import { bouwHoeklinnen, type HoekPlan } from "./hoeklinnen";
 import { montages, rompDeelId } from "./bouwplan";
 import { armHulpmiddelen } from "./boorstap";
 import { bouwSoorten, rompLetters, rompNaamVan, soortNaamVan, zwenkDiepte } from "./namen";
@@ -111,6 +112,8 @@ export interface ZwenkPlan {
   trappen?: TrapPlan[];
   /** 27.35, SA1–SA5 (0.9.12): de kap van twee schalen; ontbreekt: geen. */
   kap?: KapPlan;
+  /** 27.35, FA36 (0.9.12): de stroken linnen onder een vaste bak met een handvat; ontbreekt: geen (de hoek is niet vrij, of geen handvat). */
+  hoeklinnen?: HoekPlan[];
   /** 27.35, BO1 (0.9.12): de werkwijze boren; ontbreekt: aftekenen en prikken. */
   gaten?: "boren";
   /** 27.35, OB2, HB2 (0.9.12): een eigen opbouw: de doos heeft haar bouwplan ook als er niets op haar rand gebouwd is; ontbreekt: de standaard. */
@@ -311,6 +314,9 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
     plan.dicht = { ...plan.dicht, hoogte: r6(kapTop(kap.plan, t) + (onder?.info.hoogte ?? 0)) };
     fouten.push(...kapTeLaag(o, erop).map((f) => ({ ...f, pad: "" })));
   }
+  // 27.35, FA36 (0.9.12): de stroken linnen in de hoek onder een vaste bak met een handvat (hoeklinnen.ts)
+  const hoek = bouwHoeklinnen(o, plan, erop);
+  if (hoek.plan.length) plan.hoeklinnen = hoek.plan;
   const zwenkend = new Set(plan.bakken.map((x) => x.romp));
   const gelijk = soorten.filter((s) => s.rompen.some((n) => zwenkend.has(n))).length === 1;
 
@@ -392,7 +398,7 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
   const band = voegBand([doosR.band ?? [], ...geplaatst.map((g) => g.r.band ?? []), kap?.band ?? []]);
   const vangers = [...(doosR.vangers ?? []), ...geplaatst.flatMap((g) => g.vangers)];
   const vouwkarton = [...(doosR.vouwkarton ?? []), ...geplaatst.flatMap((g) => g.r.vouwkarton ?? [])];
-  const linnenScharnieren = [...(doosR.linnenScharnieren ?? []), ...geplaatst.flatMap((g) => g.linnenScharnieren), ...(kap?.linnen ?? [])];
+  const linnenScharnieren = [...(doosR.linnenScharnieren ?? []), ...geplaatst.flatMap((g) => g.linnenScharnieren), ...(kap?.linnen ?? []), ...hoek.linnen];
   // 27.35, VG1 (0.9.12): met een eigen opbouw: eerst de kleppen en wat eruit gaat, dan de lades: een lade opent na de laatste
   // klep of het laatste deurtje. Een lade aan de naad houdt haar fase: KB5 toetst haar kruiselings met wat dan opent (V632)
   const naadLades = new Set([...plan.bakken, ...vast].flatMap((x) => x.naadLades ?? []));
@@ -406,7 +412,7 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
     // RP5 (V520, V554): de doos, dan de bakken (gelijke bakken: één set met × 2, de codes met Z), dan de armen
     karton: [...doosR.karton, ...voegSamen(geplaatst.flatMap((g) => g.r.karton)), ...armKarton, ...trap.karton, ...(kap ? voegSamen(kap.karton) : [])],
     blokken: [...doosR.blokken, ...geplaatst.flatMap((g) => g.blokken), ...armBlokkenUit, ...(kap?.blokken ?? [])],
-    bekleding: [...doosR.bekleding, ...geplaatst.flatMap((g) => g.r.bekleding), ...armVlakken, ...trap.vlakken, ...(kap?.vlakken ?? [])],
+    bekleding: [...doosR.bekleding, ...geplaatst.flatMap((g) => g.r.bekleding), ...armVlakken, ...trap.vlakken, ...(kap?.vlakken ?? []), ...hoek.vlakken],
     // de buitenmaat van het karton, dicht (zoals elke template; de beklede maat van ZN1 en ZN3 staat in het plan)
     // ZN3 (V529; herstel na de volledigheidscontrole, V571): "de buitenmaat van de doos telt de armen en de koppen mee:
     // per kant 3t + 2p + 1,5": het karton 154 + 2 × 7,9 = 169,8 (bekleed 170,2). Het scherm en het voorblad lezen deze

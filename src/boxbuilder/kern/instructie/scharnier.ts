@@ -42,7 +42,7 @@ export function plaatNamen(r: { linnenScharnieren?: readonly LinnenScharnier[] }
   const blok = (x: string) => blokken.find((b) => b.id === x);
   const code = (x: string) => blok(x)?.code ?? x;
   const paar = (p: readonly string[]) => p.map(code).join("–");
-  const stroken = r.linnenScharnieren ?? [];
+  const stroken = (r.linnenScharnieren ?? []).filter((s) => !s.vast); // (27.35, FA36: een vaste strook noemt haar platen niet)
   const uit = new Map<string, string>();
   // TS3a (stap M, paginacontrole): alleen stroken op andere platen tellen; de strook buiten en binnen van één deurtje
   // (dezelfde twee platen) zijn geen twee deuren
