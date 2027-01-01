@@ -36,7 +36,7 @@ De regels van de zwenkdoos, de ladetoren en de toren zijn geteld op `bea8ebdd` m
 
 Eén veld is geen functie van een vorm, maar een optie in de gedeelde gegevens:
 
-- `LinnenScharnier.vast` (0.9.12, FA36): een strook linnen die niet draait. Zij staat in dezelfde lijst als de scharnieren (3D, stuklijst, handleiding); alleen haar tekst in 3D is anders, en "Nodig" noemt haar platen niet. Ontbreekt: een scharnier, zoals altijd.
+- `LinnenScharnier.vast` (0.9.12, FA36): een strook linnen die niet draait. Zij staat in dezelfde lijst als de scharnieren (3D, stuklijst, handleiding); alleen haar tekst in 3D is anders, en "Nodig" noemt haar platen niet. Ontbreekt: een scharnier, zoals altijd. Haar vlak (`scharnier.hoek`, `scharnier.hoek2` …) is linnen tot de gebruiker iets anders kiest, ook zonder eigen laag (`kern/bekleding/vaste-stroken.ts`, gebruikt door `laagVoor`).
 
 Eén functie dekt niet altijd alle drie de vormen. Dan staan er twee: `eigenMaat` geldt voor de zwenkbak en de torenbak, `maxHoek` alleen voor de ladetoren.
 

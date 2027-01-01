@@ -5,6 +5,7 @@ import { berekenTemplate } from "../templates";
 import type { TemplateResultaat } from "../templates/type";
 import { vrijeVlakken, type Bekledingsvlak } from "./vlakken";
 import { isScharnierVlak, rolId, zorgVoorPalet } from "./palet";
+import { isVasteStrook, linnenLaag } from "./vaste-stroken";
 
 /** H16.3: oude laag-ids van de kraagdoos → vlak-ids. "buitenkant" en "binnenkant" blijven aliassen. */
 export const OUDE_LAAG: Record<string, string> = {
@@ -133,7 +134,7 @@ export function alleLades(ontwerp: Ontwerp): Ontwerp {
 }
 
 /** De laag die nu voor een vlak geldt (de laatste die het vlak noemt), of undefined. */
-export function laagVoor(ontwerp: Ontwerp, vlakId: string, /** V632 (3): `false` = zonder de bovenplaat die de buitenkant volgt (voor `vulBekleding`: die schrijft haar eigen laag). */ bovenplaatVolgt = true): Bekledingslaag | undefined {
+export function laagVoor(ontwerp: Ontwerp, vlakId: string, /** V632 (3): `false` = zonder de bovenplaat die de buitenkant volgt en (FA36) het linnen van een vaste strook (voor `vulBekleding`: die schrijft hun eigen laag). */ bovenplaatVolgt = true): Bekledingslaag | undefined {
   const lagen = ontwerp.bekleding ?? [];
   for (let i = lagen.length - 1; i >= 0; i--) if (vlakIdsVan(lagen[i]!.vlakken).includes(vlakId)) return lagen[i];
   // SC1 (plan 0.6.1): de schotten per gastheer (schotten.romp …) volgen "schotten" zolang ze geen eigen papier hebben
@@ -148,6 +149,8 @@ export function laagVoor(ontwerp: Ontwerp, vlakId: string, /** V632 (3): `false`
     const linnen = ontwerp.papiersoorten?.find((p) => p.soort === "linnen");
     if (linnen) return { vlakken: vlakId, methode: "automatisch", papier: linnen.id };
   }
+  // FA36 (0.9.12): een vaste strook in een hoek is linnen, ook als zij net ontstaat door een andere maat
+  if (bovenplaatVolgt && isVasteStrook(vlakId)) return linnenLaag(ontwerp, vlakId);
   return undefined;
 }
 
