@@ -9,6 +9,7 @@ import { matPunt, type Blok3D, type Vec3 } from "../../kern/ruimte";
 import { standInFasen, standMatrices, type Beweging, type Stand } from "../../kern/stand";
 import type { TemplateMelding } from "../../kern/templates/type";
 import { armstelMaten, type ArmstelMaten } from "./armstel";
+import { kantelRemedie } from "./kantel-remedie";
 import { armplaatsen, randNaarMidden, type Armplaats, type PlaatsInvoer } from "./koppeling/armplaats";
 import { boomFouten, heeftOpbouw, metOpbouw, opbouwVan, werkwijze, type Armstel } from "./opbouw";
 import { trapFouten, trapSplitpenKort, trapStellen, type Trapcode } from "./trap-regels";
@@ -441,19 +442,25 @@ export function kantelGevallen(o: Ontwerp, r: Beweging): Kantelgeval[] {
   return uit;
 }
 
+export type Kantelcode = `opbouwKantelt${"Leeg" | "Vol" | "EenKant" | "Trap"}${"" | "Lengte" | "Lagen" | "LengteLagen"}`;
+
 /**
  * KA1, KA4: ligt het zwaartepunt in een geval minder dan de marge binnen de rand van het grondvlak, dan de melding
  * `opbouwKantelt…` van het ergste geval (leeg, vol, één kant of de trap vol en open), met hoe ver het buiten de veilige rand
- * ligt (op 0,1). Een melding, geen weigering.
+ * ligt (op 0,1). Een melding, geen weigering. ET5: het eind van de code noemt wat helpt (`Lengte`, `Lagen`, allebei of niets:
+ * kantel-remedie.ts), met de waarden.
  */
-export function kantelen(o: Ontwerp, r: Beweging): Controlefout<"opbouwKanteltLeeg" | "opbouwKanteltVol" | "opbouwKanteltEenKant" | "opbouwKanteltTrap">[] {
+export function kantelen(o: Ontwerp, r: Beweging): Controlefout<Kantelcode>[] {
   const fout = kantelGevallen(o, r).filter((g) => g.buiten > 1e-9);
   if (!fout.length) return [];
   // het ergste eerst: leeg kantelen is erger dan vol, vol erger dan één kant vol
   const rang = { leeg: 0, vol: 1, eenKant: 2, trap: 3 } as const;
   const erg = fout.reduce((a, b) => (rang[b.geval] < rang[a.geval] || (rang[b.geval] === rang[a.geval] && b.buiten > a.buiten) ? b : a));
-  const code = erg.geval === "leeg" ? ("opbouwKanteltLeeg" as const) : erg.geval === "vol" ? ("opbouwKanteltVol" as const) : erg.geval === "trap" ? ("opbouwKanteltTrap" as const) : ("opbouwKanteltEenKant" as const);
-  return [{ code, waarden: { buiten: r1(erg.buiten), marge: kantelKeuze(o).marge } }];
+  const keuze = kantelKeuze(o);
+  const help = kantelRemedie(o, fout, keuze);
+  const remedie = `${help.lengte !== undefined ? "Lengte" : ""}${help.lagen !== undefined ? "Lagen" : ""}` as const;
+  const geval = ({ leeg: "Leeg", vol: "Vol", eenKant: "EenKant", trap: "Trap" } as const)[erg.geval];
+  return [{ code: `opbouwKantelt${geval}${remedie}`, waarden: { buiten: r1(erg.buiten), marge: keuze.marge, ...help } }];
 }
 
 // ---- samen

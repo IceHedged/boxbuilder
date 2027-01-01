@@ -28,6 +28,7 @@ Hoofdstuk 27.31, regels ZN1 tot en met ZN4, met RP1, RP3, RP5 en RP6 voor dozen 
 | `boorgaten.ts` | de boorgaten per kartondeel, uit de draaipunten (licht) |
 | `modules.ts` | het handvatschot en de klep met klepstop in een romp van de opbouw |
 | `controles.ts` | pas, baan, volgorde, kantelen, de kaders van het armstel en het been |
+| `kantel-remedie.ts` | welke remedie het kantelen echt oplost: een langere doos of minder lagen (KA1) |
 | `voorbeeld-opbouw.ts` | de voorbeelden met een eigen opbouw (doos 6, doos 2, …) |
 | `splitpennen.ts` | de splitpennen en het gereedschap per armstel |
 | `rompnotities.ts` | de notitie bij een romp na haar montage |

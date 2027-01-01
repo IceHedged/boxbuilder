@@ -25,14 +25,14 @@ const ALLEEN_MELDING: Record<string, string[]> = {
   "opbouw-doos2@standaard": ["klepstopLus"],
   "opbouw-doos2@groot": ["klepstopLus", "vak-verhouding", "vak-verhouding"],
   // (de klep op een bak van 40 hoog; twee volle lagen aan één kant)
-  "opbouw-doos4@standaard": ["klepstopLus", "zwenk-opbouwKanteltEenKant"],
+  "opbouw-doos4@standaard": ["klepstopLus", "zwenk-opbouwKanteltEenKantLagen"],
   // (× 0,8: de armen van de bovenste laag liggen verder naar buiten: een been van 17)
   "opbouw-doos4@klein": ["klepstopLus", "zwenk-splitpenKortBuiten"],
-  "opbouw-doos4@groot": ["klepstopLus", "zwenk-opbouwKanteltEenKant"],
-  "opbouw-doos5@standaard": ["zwenk-opbouwKanteltEenKant"],
+  "opbouw-doos4@groot": ["klepstopLus", "zwenk-opbouwKanteltEenKantLagen"],
+  "opbouw-doos5@standaard": ["zwenk-opbouwKanteltEenKantLagen"],
   "opbouw-doos5@klein": ["zwenk-splitpenKortBuiten"],
-  "opbouw-doos5@groot": ["vak-verhouding", "zwenk-opbouwKanteltEenKant"],
-  "opbouw-proefstuk@standaard": ["zwenk-opbouwKanteltTrap"],
+  "opbouw-doos5@groot": ["vak-verhouding", "zwenk-opbouwKanteltEenKantLagen"],
+  "opbouw-proefstuk@standaard": ["zwenk-opbouwKanteltTrapLengteLagen"],
 };
 
 /** De grootste afwijking van de weg (dx, dy, dz) van de blokken met dit voorvoegsel ten opzichte van de verwachte weg. */
