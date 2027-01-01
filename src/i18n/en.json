@@ -4617,8 +4617,6 @@
   "hulp.priemPons": "Awl or screw punch",
   "hulp.splitpenBeen": "{n} split pins {d} mm, leg {l} mm",
   "nodig.boorgaten": "Drill holes: {delen}. {n} in all, each {d} mm.",
-  "hulpmiddel.been": "leg",
-  "hulpmiddel.boor": "Drill bit",
   "hulpmiddel.priemPons": "Awl or screw punch",
   "box.romp.alleen": "Only this one",
   "box.romp.alleen.tip": "Shows only the tray or body you are working in. The other parts stay in the design.",

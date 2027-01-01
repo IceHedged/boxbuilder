@@ -143,7 +143,7 @@ describe("BO17: prikken bij het bevestigen", () => {
 
 describe("BO6: de hulpmiddelen van doos 6", () => {
   it("de splitpen met doorsnee 3 en been 12 (16 stuks), een boor van 3 mm, een priem of schroefpons", () => {
-    expect(r.hulpmiddelen).toEqual([{ code: "splitpenBeen", lengte: 12, breedte: 3, aantal: 16 }, { code: "boor", lengte: 0, breedte: 3, aantal: 1 }, { code: "priemPons", lengte: 0, breedte: 0, aantal: 1 }]);
+    expect(r.hulpmiddelen).toEqual([{ code: "splitpenBeen", lengte: 12, breedte: 3, aantal: 16, regel: "hulpmiddel.regel.splitpenBeen" }, { code: "boor", lengte: 0, breedte: 3, aantal: 1, regel: "hulpmiddel.regel.boor" }, { code: "priemPons", lengte: 0, breedte: 0, aantal: 1, regel: "hulpmiddel.priemPons" }]);
     expect(r.hulpmiddelen!.map((h) => hulpmiddelTekst(h, "nl"))).toEqual(["Splitpen 3 mm, been 12 mm, 16 stuks", "Boor 3 mm", "Priem of schroefpons"]);
     expect(r.hulpmiddelen!.map((h) => hulpmiddelTekst(h, "en"))).toEqual(["Split pin 3 mm, leg 12 mm, 16 pieces", "Drill bit 3 mm", "Awl or screw punch"]);
   });
