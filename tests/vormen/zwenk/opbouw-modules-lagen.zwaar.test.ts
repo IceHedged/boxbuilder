@@ -3,6 +3,7 @@
 // baan van zes bakken kost ruim een seconde per module.
 import { describe, expect, it } from "vitest";
 import { doos5 } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
+import { KAP_COMBINATIES } from "../../helpers/opbouw-combinaties";
 import { alleVoorvoegsels, modulesIn } from "../../helpers/opbouw-modules";
 
 const ROMPEN = {
@@ -27,4 +28,21 @@ describe("MO1: doos 5: nul rood, of een weigering met reden", () => {
     expect(rood).toEqual([]);
     expect(aanvaard).toBeGreaterThan(2);
   }, 120_000);
+});
+
+describe("MO1, SA3, VG1: de modules onder een kap zonder trap: nul rood, of een weigering met reden", () => {
+  const kap = (naam: string) => KAP_COMBINATIES.find((x) => x.naam === naam)!.maak();
+  it.each([
+    ["een kap op een doos met een middenbak en een ladevak eronder", ["", "r1~", "r2~", "r3~", "r4~"]],
+    ["een kap zonder trap, met een middenbak", ["", "r1~"]],
+    ["een kap met alleen een losse romp", ["", "r1~"]],
+    ["een kap met twee lagen zwenkbakken op een vaste bak", ["", "r8~", "zwenkLinks~", "r1~"]],
+  ] as const)("%s", (naam, rompen) => {
+    const o = kap(naam);
+    for (const r of rompen) expect(alleVoorvoegsels(o)).toContain(r);
+    const { rood, aanvaard, geweigerd } = modulesIn(o, rompen);
+    console.info(`${naam}: aanvaard ${aanvaard}, geweigerd ${geweigerd}`);
+    expect(rood).toEqual([]);
+    expect(aanvaard).toBeGreaterThan(rompen.length * 2);
+  }, 300_000);
 });

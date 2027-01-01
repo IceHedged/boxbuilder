@@ -7,7 +7,7 @@ import type { Ontwerp } from "../../../src/boxbuilder/kern/ontwerp";
 import { pasToe } from "../../../src/boxbuilder/kern/modulair/gereedschap";
 import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
 import { zwenkFouten } from "../../../src/boxbuilder/vormen/zwenk/fouten";
-import { doos6Kaal, proefstukTrap, VOORBEELDEN_OPBOUW } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
+import { doos1, doos6Kaal, proefstukTrap, VOORBEELDEN_OPBOUW } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
 import nl from "../../../src/i18n/nl.json";
 import { alleVoorvoegsels, isWeigering, moduleRood, modulesIn, MODULES } from "../../helpers/opbouw-modules";
 
@@ -18,7 +18,8 @@ describe("MO1: de modules in elke romp van elk voorbeeld: nul rood, of een weige
       const { rood, aanvaard, geweigerd } = modulesIn(v.ontwerp(), rompen);
       console.info(`${v.id}: ${rompen.length} rompen, aanvaard ${aanvaard}, geweigerd ${geweigerd}`);
       expect(rood).toEqual([]);
-      expect(aanvaard).toBeGreaterThan(rompen.length * 4);
+      // (doos 1: onder een trap en een kap is elke wand van een bakje dicht en kan alleen bovenaan iets open)
+      expect(aanvaard).toBeGreaterThan(rompen.length * (v.id === "doos1" ? 2 : 4));
     }, 180_000);
   }
 });
@@ -31,7 +32,11 @@ describe("MO1, AT1: de modules bij de trap", () => {
     // de trap bedekt de hele rand van de doos, en haar wanden met draaipunten zijn dicht
     expect(uit).toMatchObject({ klep: "weiger.klepOnderRomp.reden", "lade voor": "weiger.zwenkArmWand.reden", "lade links": "ja" });
   }, 180_000);
-  it("dezelfde module in alle bakjes: nul rood, of een fout met een reden in de taal", () => {
+  it("SA6: een schaal van doos 1 neemt geen module aan: elke module is geweigerd, met reden en remedie", () => {
+    const { rood, aanvaard, geweigerd } = modulesIn(doos1(), ["r4~", "r5~"]);
+    expect([rood, aanvaard, geweigerd]).toEqual([[], 0, 2 * MODULES.length]);
+  });
+  it.each([["het proefstuk", proefstukTrap], ["doos 1, onder de kap", doos1]] as const)("dezelfde module in alle bakjes van %s: nul rood, of een fout met een reden in de taal", (_naam, basis) => {
     const rood: string[] = [];
     const uit: Record<string, string> = {};
     for (const [naam, keten] of MODULES) {
@@ -43,7 +48,7 @@ describe("MO1, AT1: de modules bij de trap", () => {
         continue;
       }
       const ruimte = rompOntwerp(een, "r1").modulair!.ruimte;
-      const o = ["r1", "r2", "r3"].reduce<Ontwerp>((x, n) => metRompRuimte(x, n, ruimte), proefstukTrap());
+      const o = ["r1", "r2", "r3"].reduce<Ontwerp>((x, n) => metRompRuimte(x, n, ruimte), basis());
       const fouten = zwenkFouten(o);
       uit[naam] = fouten.length ? fouten.map((f) => f.code).join() : "ja";
       for (const f of fouten) for (const k of ["reden", "remedie"]) if (!(nl as Record<string, string>)[`weiger.${f.code}.${k}`]) rood.push(`${naam}: ${f.code} zonder ${k}`);

@@ -38,7 +38,7 @@ const alle = (lijst: [number, number][], dx: number, dy: number) => {
 
 describe("hoofdstuk 8, BO3: de voorbeelden van de opbouw", () => {
   it("doos 6, 2, 4 en 5, de doos met uitneembare bak en het proefstuk, elk met de werkwijze boren", () => {
-    expect(VOORBEELDEN_OPBOUW.map((v) => [v.id, v.naam])).toEqual([["doos6", "opbouw.voorbeeld.doos6"], ["doos2", "opbouw.voorbeeld.doos2"], ["uitneembaar", "opbouw.voorbeeld.uitneembaar"], ["doos4", "opbouw.voorbeeld.doos4"], ["doos5", "opbouw.voorbeeld.doos5"], ["proefstuk", "opbouw.voorbeeld.proefstuk"]]);
+    expect(VOORBEELDEN_OPBOUW.map((v) => [v.id, v.naam])).toEqual([["doos6", "opbouw.voorbeeld.doos6"], ["doos2", "opbouw.voorbeeld.doos2"], ["uitneembaar", "opbouw.voorbeeld.uitneembaar"], ["doos4", "opbouw.voorbeeld.doos4"], ["doos5", "opbouw.voorbeeld.doos5"], ["proefstuk", "opbouw.voorbeeld.proefstuk"], ["doos1", "opbouw.voorbeeld.doos1"]]);
     for (const v of VOORBEELDEN_OPBOUW) expect(v.ontwerp().modulair!.zwenk!.gaten, v.id).toBe("boren");
   });
   it("doos 2: 320 × 140 × 70, de middenbak 76 lang, de bakken 60 hoog (Hi 58; FA20): de klepstop past", () => {

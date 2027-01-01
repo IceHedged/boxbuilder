@@ -1,5 +1,5 @@
 // 27.35 (0.9.12, fase D en E; hoofdstuk 8 en 10 van het plan): de voorbeelden van de opbouw (doos 6, doos 2, de doos met
-// uitneembare bak, doos 4, doos 5 en het proefstuk van de trap), elk in drie maten, door de matrix: rekenen zonder melding
+// uitneembare bak, doos 4, doos 5, het proefstuk van de trap en doos 1 met de kap), elk in drie maten, door de matrix: rekenen zonder melding
 // (of een weigering met reden), elk kartonblok een plaat in de stuklijst, geen twee blokken door elkaar (dicht: INV1; de
 // baan: KB5; elke stand en "Uit elkaar": `doorElkaar`), de boorgaten, de codes, de splitpennen en het snijbestand, het bestand heen en terug,
 // en de standen bewegen de goede rompen. MO1 (de modules in elke romp): opbouw-modules-voorbeelden.zwaar.test.ts en
@@ -17,9 +17,9 @@ import { blokkenInStand, blokkenZonderPlaat, codeFouten, cricutFouten, doorElkaa
 
 /**
  * ZN2, AT7 (de kleinste lengte van de doos): in de maat klein (× 0,8) is de doos van doos 2, van de doos met uitneembare
- * bak en van het proefstuk te kort voor de armen: gemeld met reden, de bakken zijn dan niet gebouwd. Elk ander ontwerp: gebouwd.
+ * bak, van het proefstuk en van doos 1 te kort voor de armen: gemeld met reden, de bakken zijn dan niet gebouwd. Elk ander ontwerp: gebouwd.
  */
-const GEMELD: Record<string, string[]> = { "opbouw-doos2@klein": ["zwenk-zwenkLengte", "zwenk-opbouwMaat"], "opbouw-uitneembaar@klein": ["zwenk-zwenkLengte"], "opbouw-proefstuk@klein": ["zwenk-trapLengte"] };
+const GEMELD: Record<string, string[]> = { "opbouw-doos2@klein": ["zwenk-zwenkLengte", "zwenk-opbouwMaat"], "opbouw-uitneembaar@klein": ["zwenk-zwenkLengte"], "opbouw-proefstuk@klein": ["zwenk-trapLengte"], "opbouw-doos1@klein": ["zwenk-trapLengte"] };
 /** KA1, KA4, AK4, BO5: een melding, geen weigering: de doos wordt gebouwd. (FA23: een vak van 1 : 5 in een bak op de rand geeft geen melding meer.) */
 const ALLEEN_MELDING: Record<string, string[]> = {
   // (de klep op een bak van 40 hoog; twee volle lagen aan één kant)
@@ -42,8 +42,8 @@ function afwijking(dicht: Blok3D[], nu: Blok3D[], voor: string, weg: [number, nu
 }
 
 describe("hoofdstuk 8 en 10: elk voorbeeld van de opbouw in drie maten", () => {
-  it("de lijst: 6 voorbeelden × 3 maten", () => {
-    expect(VOORBEELDEN_OPBOUW.map((v) => v.id)).toEqual(["doos6", "doos2", "uitneembaar", "doos4", "doos5", "proefstuk"]);
+  it("de lijst: 7 voorbeelden × 3 maten", () => {
+    expect(VOORBEELDEN_OPBOUW.map((v) => v.id)).toEqual(["doos6", "doos2", "uitneembaar", "doos4", "doos5", "proefstuk", "doos1"]);
     expect(matrixOpbouw().map((c) => c.id)).toEqual(VOORBEELDEN_OPBOUW.flatMap((v) => ["standaard", "klein", "groot"].map((m) => `opbouw-${v.id}@${m}`)));
   });
   for (const c of matrixOpbouw()) {

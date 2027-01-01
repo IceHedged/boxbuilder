@@ -102,7 +102,7 @@ export const proefstukTrap = (): Ontwerp =>
 /**
  * Hoofdstuk 8, SA1–SA5, AT1: doos 1 en 3: een onderbak van 260 × 180 × 60 met een trap van 3 bakjes van 30 hoog onder een kap van twee
  * schalen, met het handvat en twee sluitingen (pen en lus). De strips liggen onder de kap binnen de wand van de onderbak: het been van de
- * splitpen gaat door de strip, een vulring en de wand en is daarom 15 in plaats van 12 (BO5). Zij staat nog niet in de keuzelijst.
+ * splitpen gaat door de strip, een vulring en de wand en is daarom 15 in plaats van 12 (BO5).
  */
 export const doos1 = (): Ontwerp => {
   const o = metMaten({ Li: 260, Wi: 180, Hi: 60, hb: 30 }, {
@@ -130,6 +130,7 @@ export const VOORBEELDEN_OPBOUW: VoorbeeldOpbouw[] = [
   { id: "doos4", naam: "opbouw.voorbeeld.doos4", ontwerp: doos4 },
   { id: "doos5", naam: "opbouw.voorbeeld.doos5", ontwerp: doos5 },
   { id: "proefstuk", naam: "opbouw.voorbeeld.proefstuk", ontwerp: proefstukTrap },
+  { id: "doos1", naam: "opbouw.voorbeeld.doos1", ontwerp: doos1 },
 ];
 
 /**

@@ -247,6 +247,6 @@ describe("AT1, AT3, AT4, AT7, AK7: wat niet mag, met reden en remedie; de trap w
     for (const t of [nl, en] as Record<string, string>[]) expect(t["melding.zwenk-opbouwKanteltTrap"]).toBeTruthy();
   });
   it("de standaard en een ketting hebben geen trap", () => {
-    for (const v of VOORBEELDEN_OPBOUW.filter((x) => x.ontwerp !== proefstukTrap)) expect([trapStellen(v.ontwerp()), trapFouten(v.ontwerp()), berekenTemplate(v.ontwerp()).modulair!.zwenk!.trappen]).toEqual([[], [], undefined]);
+    for (const v of VOORBEELDEN_OPBOUW.filter((x) => x.id !== "proefstuk" && x.id !== "doos1")) expect([trapStellen(v.ontwerp()), trapFouten(v.ontwerp()), berekenTemplate(v.ontwerp()).modulair!.zwenk!.trappen]).toEqual([[], [], undefined]);
   });
 });

@@ -6,7 +6,10 @@ import { vulBekleding } from "../../../src/boxbuilder/kern/bekleding/toewijzing"
 import { leesOntwerp, schrijfOntwerp } from "../../../src/boxbuilder/kern/bestand";
 import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
 import { cricutFouten, rodePunten } from "../../helpers/matrix-opbouw";
-import { COMBINATIES } from "../../helpers/opbouw-combinaties";
+import { COMBINATIES, KAP_COMBINATIES } from "../../helpers/opbouw-combinaties";
+
+/** BO5, KA1: een melding, geen weigering. */
+const KAP_MELDING: Record<string, string[]> = { "een kap met twee lagen zwenkbakken op een vaste bak": ["zwenk-opbouwKanteltEenKantLagen"] };
 
 describe("27.35: de combinaties van de opbouw: nul rood", () => {
   it.each(COMBINATIES)("$naam", ({ bakken, maak }) => {
@@ -18,4 +21,9 @@ describe("27.35: de combinaties van de opbouw: nul rood", () => {
     const terug = leesOntwerp(schrijfOntwerp(o));
     expect(terug.ok && terug.ontwerp).toEqual(o);
   }, 60_000);
+  it.each(KAP_COMBINATIES)("SA1, SA7: $naam: de kap is gebouwd, zonder weigering", ({ naam, maak }) => {
+    const r = berekenTemplate(maak());
+    expect(r.modulair!.zwenk!.kap).toBeDefined();
+    expect(r.meldingen.map((m) => m.code)).toEqual(KAP_MELDING[naam] ?? []);
+  });
 });
