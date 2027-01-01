@@ -130,6 +130,10 @@ export function metLagen(ob: Opbouw, extra: number, korter = 0, breedte?: number
       uit.armstellen = { ...uit.armstellen, [armstel]: { soort: "ketting" } };
       return naam;
     });
+    // BD5: links en rechts zijn ook per laag gekoppeld
+    const [links, rechts] = onder as [string, string];
+    uit.knopen[links]!.gelijkAan = rechts;
+    uit.knopen[rechts]!.gelijkAan = links;
   }
   if (breedte !== undefined) for (const a of Object.values(uit.armstellen ?? {})) a.breedte = breedte;
   return uit;
