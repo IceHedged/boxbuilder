@@ -22,8 +22,6 @@ import { blokkenInStand, blokkenZonderPlaat, codeFouten, cricutFouten, doorElkaa
 const GEMELD: Record<string, string[]> = { "opbouw-doos2@klein": ["zwenk-zwenkLengte", "zwenk-opbouwMaat"], "opbouw-uitneembaar@klein": ["zwenk-zwenkLengte"], "opbouw-proefstuk@klein": ["zwenk-trapLengte"] };
 /** KA1, KA4, AK4, BO5: een melding, geen weigering: de doos wordt gebouwd. (FA23: een vak van 1 : 5 in een bak op de rand geeft geen melding meer.) */
 const ALLEEN_MELDING: Record<string, string[]> = {
-  "opbouw-doos2@standaard": ["klepstopLus"],
-  "opbouw-doos2@groot": ["klepstopLus"],
   // (de klep op een bak van 40 hoog; twee volle lagen aan één kant)
   "opbouw-doos4@standaard": ["klepstopLus", "zwenk-opbouwKanteltEenKantLagen"],
   // (× 0,8: de armen van de bovenste laag liggen verder naar buiten: een been van 17)

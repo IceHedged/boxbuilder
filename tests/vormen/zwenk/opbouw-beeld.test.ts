@@ -41,12 +41,15 @@ describe("hoofdstuk 8, BO3: de voorbeelden van de opbouw", () => {
     expect(VOORBEELDEN_OPBOUW.map((v) => [v.id, v.naam])).toEqual([["doos6", "opbouw.voorbeeld.doos6"], ["doos2", "opbouw.voorbeeld.doos2"], ["uitneembaar", "opbouw.voorbeeld.uitneembaar"], ["doos4", "opbouw.voorbeeld.doos4"], ["doos5", "opbouw.voorbeeld.doos5"], ["proefstuk", "opbouw.voorbeeld.proefstuk"]]);
     for (const v of VOORBEELDEN_OPBOUW) expect(v.ontwerp().modulair!.zwenk!.gaten, v.id).toBe("boren");
   });
-  it("doos 2: 320 × 140 × 70, de middenbak 76 lang, de bakken 45 hoog (Hi 43)", () => {
+  it("doos 2: 320 × 140 × 70, de middenbak 76 lang, de bakken 60 hoog (Hi 58; FA20): de klepstop past", () => {
     const o = doos2();
-    expect([o.parameters.Li!.waarde, o.parameters.Wi!.waarde, o.parameters.Hi!.waarde, o.modulair!.zwenk!.hb]).toEqual([320, 140, 70, 45]);
+    expect([o.parameters.Li!.waarde, o.parameters.Wi!.waarde, o.parameters.Hi!.waarde, o.modulair!.zwenk!.hb]).toEqual([320, 140, 70, 60]);
     const m = rompMaten(o);
     expect(m.fouten).toEqual([]);
-    expect(m.rompen.map((x) => [x.naam, x.koppeling, x.zone, x.Li, x.Hi])).toEqual([["bak", undefined, undefined, 320, 70], ["zwenkLinks", "zwenk", "links", 116.5, 43], ["zwenkRechts", "zwenk", "rechts", 116.5, 43], ["r1", "vast", "midden", 76, 43]]);
+    expect(m.rompen.map((x) => [x.naam, x.koppeling, x.zone, x.Li, x.Hi])).toEqual([["bak", undefined, undefined, 320, 70], ["zwenkLinks", "zwenk", "links", 116.5, 58], ["zwenkRechts", "zwenk", "rechts", 116.5, 58], ["r1", "vast", "midden", 76, 58]]);
+    // FA20: bij 45 was de melding klepstopLus er nog; nu is er geen enkele
+    const metHb = (hb: number) => berekenTemplate({ ...o, modulair: { ...o.modulair!, zwenk: { ...o.modulair!.zwenk, hb } } }).meldingen.map((x) => x.code);
+    expect([metHb(45), metHb(60)]).toEqual([["klepstopLus"], []]);
   });
   it("de doos met uitneembare bak: 240 × 150 × 60; de middenbak vast, links een losse romp, rechts een zwenkbak", () => {
     const o = uitneembaar();

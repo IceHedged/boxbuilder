@@ -55,11 +55,11 @@ export const doos6 = (): Ontwerp =>
     [ROMP_RECHTS]: rij(2),
   });
 
-/** Hoofdstuk 8: doos 2: een doos van 320 × 140 × 70 met een middenbak van 76 lang en twee zwenkbakken van 45 hoog.
- * Bij 45 hoog meldt de klepstop dat haar lint te weinig ruimte heeft (`klepstopLus`): een vraag voor STOP 2. */
+/** Hoofdstuk 8: doos 2: een doos van 320 × 140 × 70 met een middenbak van 76 lang en twee zwenkbakken van 60 hoog (FA20:
+ * bij 45 had het lint van de klepstop te weinig ruimte, `klepstopLus`). */
 export const doos2 = (): Ontwerp =>
   metRuimtes(
-    metMaten({ Li: 320, Wi: 140, Hi: 70, hb: 45 }, metMiddenbak(76)),
+    metMaten({ Li: 320, Wi: 140, Hi: 70, hb: 60 }, metMiddenbak(76)),
     // MO4: in het middelste vak (80) een lade naar voren, onder de middenbak
     { vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }, { aandeel: 1, vastMm: 80 }, { aandeel: 1 }] }] }, inhoud: { "0.1": [{ dek: { soort: "vast" }, module: { soort: "lade", kant: "voor" } }] } } as Ruimte,
     {

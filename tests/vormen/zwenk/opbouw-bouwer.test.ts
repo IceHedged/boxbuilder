@@ -125,7 +125,7 @@ describe("OB8, SI2, HB1, HB9: de doos op haar onderstel", () => {
     expect(zin(D5.h("samen.vastOpRand.bak").uitleg)).toMatch(/Haal de lades er eerst uit\. Lijm de doos met haar bodem op de rand en op de bovenplaat/);
   });
   it("de voetjes direct na de buitenkant van het ladevak, vóór haar lade en de doos; de kop noemt haar", () => {
-    const volg = ["r4~bak.buiten:bak.buiten", "samen.voetjesPlakken", "r4~bak.binnen:bak.binnen", "r4~samen.ladePassen", "bak~bak.skelet", "samen.vastOpRand.bak", "samen.vastOpRand.r1", "samen.armenOpDoos"].map((id) => D4.ids.indexOf(id));
+    const volg = ["r4~bak.buiten:bak.buiten", "samen.voetjesPlakken", "r4~bak.binnen:bak.binnen", "r4~samen.ladePassen", "bak~bak.skelet", "samen.vastOpRand.bak", "samen.armenOpDoos", "bak~bak.binnen:bak.binnen", "samen.vastOpRand.r1", "samen.bakkenOpArmen"].map((id) => D4.ids.indexOf(id));
     expect(volg).not.toContain(-1);
     expect([...volg].sort((a, b) => a - b)).toEqual(volg);
     expect(zin(D4.stap("samen.voetjesPlakken").kop)).toBe("Ladevak: voetjes eronder lijmen");

@@ -32,13 +32,13 @@ function prikken(): Ontwerp {
 }
 
 describe("BO14–BO17: de volgorde van doos 6 bij boren", () => {
-  it("snijden, armen lijmen, boren, bouwen en bekleden, de middenbak, de armen op de doos, de bakken op de armen", () => {
+  it("snijden, armen lijmen, boren, bouwen en bekleden, de armen op de doos, de doos binnen, de middenbak (FA21), de bakken op de armen", () => {
     expect(ids).toEqual([
       "karton", "arm.lagen", BOORSTAP,
       "bak~bak.skelet", "bak~bak.buiten:bak.buiten",
       "zwenkbak~bak.skelet", "zwenkbak~bak.buiten:bak.buiten",
-      "r1~bak.skelet", "samen.vastOpRand.r1",
-      "arm.buiten:arm.buiten", "samen.armenOpDoos", "bak~bak.binnen:bak.binnen",
+      "r1~bak.skelet",
+      "arm.buiten:arm.buiten", "samen.armenOpDoos", "bak~bak.binnen:bak.binnen", "samen.vastOpRand.r1",
       "samen.bakkenOpArmen", "zwenkbak~bak.binnen:bak.binnen", "beweging", "klaar",
     ]);
     expect(stappen.map((s) => s.nummer)).toEqual(ids.map((_, i) => i + 1));
@@ -157,7 +157,8 @@ describe("BO1: zonder het veld gaten blijft de werkwijze van 27.31", () => {
     const pid = sp.map((s) => s.id);
     expect(pid).not.toContain(BOORSTAP);
     expect(pid.filter((id) => id.endsWith(".gaten"))).toEqual(["bak.gaten", "zwenkbak.gaten", "arm.gaten"]);
-    expect(pid.indexOf("arm.lagen")).toBeGreaterThan(pid.indexOf("samen.vastOpRand.r1"));
+    expect(pid.indexOf("arm.lagen")).toBeGreaterThan(pid.indexOf("r1~bak.skelet"));
+    expect(pid.indexOf("samen.vastOpRand.r1")).toBeGreaterThan(pid.indexOf("bak~bak.binnen:bak.binnen")); // FA21
     expect(sp.find((s) => s.id === "arm.lagen")!.uitleg).toEqual({ sleutel: "huitleg.armLagen", waarden: { n: "3" } });
     expect(sp.find((s) => s.id === "samen.armenOpDoos")!.uitleg).toEqual({ sleutel: "samen.armenOpDoos.uitleg" });
     expect(rp.hulpmiddelen).toEqual([{ code: "splitpen", lengte: 15, breedte: 4, aantal: 16 }]);

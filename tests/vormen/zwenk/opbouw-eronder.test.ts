@@ -187,9 +187,9 @@ describe("OB8, LC2: de bovenkant van de romp eronder is dicht", () => {
 describe("HB1, HB3, VG1, KA1: de volgorde en het kantelen", () => {
   it("de doos op de romp eronder lijmen is de eerste samenvoeging, met de doos alleen buiten bekleed", () => {
     const { samen, montage } = montages(rVak.modulair!.zwenk!);
-    expect(samen.map((s) => s.id)).toEqual(["vastOpRand.bak", "vastOpRand.r1", "armenOpDoos", "bakkenOpArmen"]);
+    expect(samen.map((s) => s.id)).toEqual(["vastOpRand.bak", "armenOpDoos", "vastOpRand.r1", "bakkenOpArmen"]);
     expect(samen[0]).toEqual({ id: "vastOpRand.bak", delen: ["r2", "bak"], verbinding: "lijm", opRand: true, fase: { bak: 3 }, voor: { bak: 4 } });
-    expect(samen[1]!.na).toEqual(["vastOpRand.bak"]);
+    expect(samen.slice(1).map((s) => s.na)).toEqual([["vastOpRand.bak"], ["armenOpDoos"], ["armenOpDoos", "vastOpRand.r1"]]); // FA21
     expect(montage.has("r2")).toBe(false);
     expect(zwenkBouwplan(rVak).delen[0]).toMatchObject({ id: "r2", lid: "lid.rompOnder", naam: "box.romp.onder" });
   });

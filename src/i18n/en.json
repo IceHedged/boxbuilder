@@ -4861,7 +4861,7 @@
   "hulpmiddel.regel.splitpenBeen": "Split pin {b} mm, leg {l} mm, {n} pieces",
   "hulpmiddel.regel.boor": "Drill bit {b} mm",
   "samen.vastOpRand.kop": "{romp}: glue onto the rim",
-  "samen.vastOpRand.uitleg": "Glue this tray onto the rim of {ouder}, with its bottom on the rim: {a} mm from the outside of the short wall. Its front and back are flush with those of {ouder}. Let it dry under a weight. The arms come after that.",
+  "samen.vastOpRand.uitleg": "Glue this tray onto the rim of {ouder}, with its bottom on the rim: {a} mm from the outside of the short wall. Its front and back are flush with those of {ouder}. Let it dry under a weight. Leave the arms empty for now.",
   "samen.losOpRand.kop": "{romp}: set on the rim",
   "samen.losOpRand.uitleg": "Set this tray on the rim of {ouder}, without glue. The tray rests on the rim and can be lifted out.",
   "samen.armenOpRomp.kop": "{romp}: arms onto the walls",
