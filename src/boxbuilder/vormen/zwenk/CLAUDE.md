@@ -36,6 +36,7 @@ Hoofdstuk 27.31, regels ZN1 tot en met ZN4, met RP1, RP3, RP5 en RP6 voor dozen 
 | `handleiding.ts` | de beelden: gaten aftekenen, armen, bakken |
 | `boorstap.ts`, `handleiding-boren.ts` | de werkwijze boren: de volgorde, de stap "Gaten boren" en haar beelden |
 | `handleiding-gereedschap.ts` | de beelden van splitpen, boor en priem |
+| `handleiding-pennen.ts` | de splitpennen in de beelden: de benen, de doorsnede, de draaipunten |
 | `handleiding-beweging.ts` | de laatste stap: de beweging controleren |
 | `opbouw-bediening.ts`, `opbouw-romp.ts` | de zuivere bewerkingen van het venster Opbouw |
 | `OpbouwBediening.svelte`, `RompBediening.svelte` | het venster Opbouw: de rompen, en de eigenschappen van één romp |
