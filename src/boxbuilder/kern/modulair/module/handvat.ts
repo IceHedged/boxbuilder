@@ -8,6 +8,7 @@ import type { Schotpapier } from "../../bouwstenen/schotten";
 import { stukken } from "../../bouwstenen/uitsnede";
 import { BOOG_VV2, boogVan, omtrekVan, type Boogregel, type Punt, type Vorm } from "../../bouwstenen/vorm";
 import { prismaBlok, vlakAssen, type Blok3D, type Vec3 } from "../../ruimte";
+import type { HStap } from "../../handleiding";
 import type { TemplateResultaat } from "../../templates/type";
 import type { Vakindeling } from "../../ontwerp";
 import type { RuimteMaten } from "../cellen";
@@ -146,3 +147,40 @@ export function metHandvat(r: TemplateResultaat, doos: RuimteMaten, t: number, p
   });
   return { ...r, karton, blokken: r.blokken.flatMap((b) => (b === schot ? nieuw : [b])), bekleding };
 }
+
+/**
+ * MO3, HB2: de stappen van een losse doos met een handvatschot (`uit`, vóór de nummers): zijn lagen worden eerst op elkaar
+ * gelijmd, de randen en de greepgaten gelijk; daarna telt het als één schot bij het bekleden en het plaatsen. Geen
+ * handvatschot: niets verandert.
+ */
+export function handvatStap(r: Pick<TemplateResultaat, "blokken">, uit: Omit<HStap, "nummer" | "aanzicht">[]): void {
+  const i = uit.findIndex((s) => s.soort !== "karton" && s.bouw.includes(HANDVAT_CODE));
+  const eerste = uit[i];
+  const onderdeel = eerste?.onderdeel ?? eerste?.samenvoeging?.replace(/^schottenPlaatsen\./, "schotten.");
+  if (!eerste || !onderdeel) return;
+  const ids = r.blokken.filter((b) => b.code === HANDVAT_CODE).map((b) => b.id);
+  const stap: (typeof uit)[number] = {
+    id: `${onderdeel}.handvat`,
+    soort: "bouw",
+    lagen: true,
+    fase: 1,
+    onderdeel,
+    nieuwOnderdeel: true,
+    kop: { sleutel: "hkop.plateauLagen", sleutels: { onderdeel: `deel.${HANDVAT_CODE}` } },
+    uitleg: { sleutel: "huitleg.handvat", waarden: { n: String(HANDVAT.lagen), code: HANDVAT_CODE } },
+    bouw: [HANDVAT_CODE],
+    codes: [HANDVAT_CODE],
+    scharnieren: [],
+    zichtbaar: ids,
+    nieuw: ids,
+  };
+  const bouw = eerste.bouw.filter((c) => c !== HANDVAT_CODE);
+  // (het handvatschot als enig schot zonder papier: de stap "schot bouwen" had alleen deze plaat)
+  const leeg = eerste.soort === "bouw" && !bouw.length;
+  const { nieuwOnderdeel: _n, ...rest } = eerste;
+  void _n;
+  uit.splice(i, 1, stap, ...(leeg ? [] : [{ ...rest, bouw }]));
+}
+
+/** MO3: in de beelden van de losse doos heet elk stuk van het handvatschot naar de plaat (HV), zoals een schot met een eigen nummer. */
+export const metHandvatNaam = (r: TemplateResultaat): TemplateResultaat => (r.blokken.some((b) => b.code === HANDVAT_CODE) ? { ...r, blokken: r.blokken.map((b) => (b.code === HANDVAT_CODE ? { ...b, toon: HANDVAT_CODE } : b)) } : r);
