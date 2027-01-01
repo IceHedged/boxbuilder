@@ -29,6 +29,9 @@ const VOOR_PEN = 60;
 /** V624: de afstand waarop de splitpen los voor een arm hangt die zelf nog voor de wand hangt: ruim naast de stip en de pijl. */
 const VOOR_ARM_PEN = 60;
 
+/** BC22: een lijst van maten in de zin van een beeld zonder spaties ("3,2/5,2"). */
+const kort = (s: string) => s.replaceAll(" / ", "/");
+
 type Gat = { punt: Vec3; as: 0 | 2; naar: 1 | -1; /** AK7: de bak van haar arm, en de doorsnee. */ bak: string; d: number };
 
 /** V442, G22: een maat die op 0,05 uitkomt, staat in het beeld zoals in de zin (op één decimaal). */
@@ -111,8 +114,8 @@ export function splitpenGaten(c: ReceptContext): Beeld[] {
     const links = [...k.gaten].filter((q) => groepen.length === 1 || q.bak === gr.bakken[0]).sort((a, b) => a.punt[0] - b.punt[0]).slice(0, 2).map((x) => x.punt);
     const b = uit.voeg({
       soort: "plaatsen",
-      // (AK2: één bak aan dit paar gaten: de zin noemt haar hoek, niet "elke hoek")
-      zin: zin(`beeld.gatMerk${inDoos ? `Doos${gr.bakken.length === 1 ? "Hoek" : ""}` : "Bak"}${i === 0 ? "" : "Achter"}`, { wand: naam, ...zinWaarden }, inDoos && gr.bakken.length === 1 ? { actie: gr.kant === "links" ? "lid.zwenkBakLinks" : "lid.zwenkBakRechts" } : undefined),
+      // (AK2: één bak aan dit paar gaten: de zin noemt haar eind, niet "elke hoek"; op de achterwand, van buiten gezien, het andere)
+      zin: zin(`beeld.gatMerk${inDoos ? `Doos${gr.bakken.length > 1 ? "" : (gr.kant === "links") === (i === 0) ? "Links" : "Rechts"}` : "Bak"}${i === 0 || (inDoos && gr.bakken.length === 1) ? "" : "Achter"}`, { wand: naam, ...zinWaarden }),
       noemt: [naam],
       delen: [...delenVan(blokken, (z) => (z === wand ? "gastheer" : "rest")), ...delenVan(k.gaten.map((q, j) => schijf(`gat.${j}`, q.punt, 2, k.naar, q.d)), () => "actie")],
       symbolen: [...(i > 0 ? [{ soort: "halveSlag" as const }] : []), { soort: "merk" }],
@@ -227,7 +230,7 @@ export function zwenkSamen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dich
   const doosBak = dicht.filter((b) => b.groep !== GROEP_ARM);
   const naarKant = (b: Blok3D) => (middenVan([b])[2] >= 0 ? 1 : -1);
   const armCodes = [...new Set(armen.map((b) => b.code))];
-  const codeArm = opsomming(armCodes);
+  const codeArm = armCodes.join("/"); // (BC22: kort: "ZA/ZA2")
   const pen = "rolkort.splitpen";
   const wanden = (naar: 1 | -1) => plan.bakken.flatMap((x) => x.armen).filter((a) => (a.inDoos[2] >= 0 ? 1 : -1) === naar).map((a) => (opDoos ? a.inDoos : a.inBak));
   const wandVan = (naar: 1 | -1) => {
@@ -313,7 +316,7 @@ export function zwenkSamen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dich
     const mijn = benenHier.filter((b) => naarKant(b) === naar);
     const binnen = uit.voeg({
       soort: "aandrukken",
-      zin: zin(i === 0 ? "beeld.zwenkBenen" : "beeld.zwenkBenenAnder", i === 0 ? { l: maatLijst(onder.map((x) => spreiden(c, x.maten?.lagen))) } : {}),
+      zin: zin(i === 0 ? "beeld.zwenkBenen" : "beeld.zwenkBenenAnder", i === 0 ? { l: kort(maatLijst(onder.map((x) => spreiden(c, x.maten?.lagen)))) } : {}),
       noemt: [pen],
       delen: [...delenVan([...dicht, ...klaar, ...(i > 0 ? benenHier.filter((b) => !mijn.includes(b)) : [])], () => "rest"), ...delenVan(mijn, () => "actie")],
       symbolen: [...(i > 0 ? [{ soort: "halveSlag" as const }] : []), { soort: "aandrukken" }],
@@ -350,7 +353,7 @@ export function zwenkSamen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dich
   const stand = zwenkStand(c.r, "open");
   const open = standVan(c.r, stand, [...c.alle, ...koppen]).filter((b) => zicht.has(b.id) || b.groep === GROEP_SPLITPEN);
   // V713 (0.9.7, stap C1; O-096-93; ZN2–ZN4): de bodem van elke zwenkbak ligt open recht, nog plan.rust op de rand
-  const p = uit.voeg({ soort: "controleren", zin: zin(`beeld.zwenkOpen${een}`, { r: maatLijst(onder.map((x) => Math.round((x.maten?.rust ?? plan.rust) * 10) / 10)) }, { actie: lidBak }), noemt: [lidBak], delen: delenVan(open, (z) => (bakIds.has(z.id) ? "actie" : "rest")), symbolen: [{ soort: "controleer" }] });
+  const p = uit.voeg({ soort: "controleren", zin: zin(`beeld.zwenkOpen${een}`, { r: kort(maatLijst(onder.map((x) => Math.round((x.maten?.rust ?? plan.rust) * 10) / 10))) }, { actie: lidBak }), noemt: [lidBak], delen: delenVan(open, (z) => (bakIds.has(z.id) ? "actie" : "rest")), symbolen: [{ soort: "controleer" }] });
   // ZN4, V624: de proef: elke bak draait om deze punten
   p.draaipunten = draaipunten(open.filter((b) => b.groep === GROEP_SPLITPEN), 1);
   for (const x of plan.bakken) {
