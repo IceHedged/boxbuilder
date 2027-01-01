@@ -14,6 +14,8 @@
   import type { EronderSoort } from "./eronder";
   import { opbouwVan, type Zone } from "./opbouw";
   import { KOPPELINGEN, koppelingKan, type OpbouwWijziging } from "./opbouw-bediening";
+  import { handvatVervalt } from "./handvat-vraag";
+  import { handvatKanten, kantNu, WAND, type HandvatKant } from "./opbouw-handvat";
   import { metOnderHoogte, onderStand, RIJEN } from "./opbouw-lagen";
   import { metArmstel, metKoppeling, metKorter, metMaat, metPaar, metPlaats, rompStand, type ArmVeld, type Maat } from "./opbouw-romp";
 
@@ -57,6 +59,34 @@
   const zetOnderHi = (w: number | null) => probeer({ opbouw: opbouwVan(metOnderHoogte(nu(), w)) }, `${t("box.opbouwb.onder.Hi")}: ${naam}`, "onder-Hi");
   /** ZO6, KL3: waarom een koppeling op deze plaats niet kan. */
   const kanNiet = (zone: Zone) => t(zone === "heleRand" ? "box.opbouwb.koppeling.kanNietHeel" : "box.opbouwb.koppeling.kanNiet");
+  // FA22: de kant van het handvat: het schot langs de lange of langs de korte zijde
+  const kanten = $derived(stand ? handvatKanten(ontwerp, romp).map((k) => ({ ...k, kan: stand.handvat.kan && k.past })) : []);
+  const kant = $derived(stand ? kantNu(ontwerp, romp) : undefined);
+  const kantTip = (k: (typeof kanten)[number]) => (k.kan ? t(`box.opbouwb.handvat.${k.kant}.tip` as Sleutel) : !stand?.handvat.kan ? t("box.opbouwb.handvat.kanNiet") : vul(t("weiger.handvatSmal.reden"), { breedte: getal(taal.huidig, k.breedte) }));
+  // OB6: draait de indeling en past er iets niet meer, dan vraagt de app eerst; een andere romp of een ander ontwerp: de vraag is weg
+  let draai = $state<{ kant: HandvatKant; zonder: string[] } | null>(null);
+  $effect(() => {
+    void JSON.stringify(ontwerp.modulair);
+    void romp;
+    draai = null;
+  });
+  const handvatAan = (k: HandvatKant, zonder: string[]): OpbouwWijziging => {
+    const h = stand!.handvat;
+    return { handvat: { romp, kant: k, zonder, keuze: handvatMet(h.aan && kant === k ? h.schot : 0, h.aan && h.uitsteek.vrij ? h.uitsteek.waarde : null) } };
+  };
+  /** FA22: het handvat aan deze kant; standaard: waar het schot al loopt, anders langs de lange zijde. */
+  function kiesKant(k: HandvatKant) {
+    const weg = handvatVervalt(nu(), romp, k);
+    if (isWeigering(weg)) fout = { bij: "handvat", tekst: weigerTekst(weg) };
+    else if (weg.length) draai = { kant: k, zonder: weg };
+    else zetKant(k, []);
+  }
+  function zetKant(k: HandvatKant, zonder: string[]) {
+    draai = null;
+    probeer(handvatAan(k, zonder), `${t("box.opbouwb.handvat")}: ${naam}, ${t(`box.opbouwb.handvat.${k}` as Sleutel).toLowerCase()}`, "handvat");
+  }
+  const delenTekst = (zonder: string[]) => zonder.map((s) => (s === WAND ? t("lid.losseWand") : vul(t("box.opbouwb.handvat.draaiVak"), { rij: String(Number(s.split(".")[0]) + 1), vak: String(Number(s.split(".")[1]) + 1) }))).join(", ");
+  const inBeeld = (el: HTMLElement) => el.scrollIntoView({ block: "nearest" });
   const zetHandvat = (keuze: { schot: number; uitsteek?: number } | null) => probeer({ handvat: { romp, keuze } }, `${t("box.opbouwb.handvat")}: ${naam}`, "handvat");
   /** MO3: de keuze van nu met een andere uitsteek (null: de standaard) of een ander schot. */
   const handvatMet = (schot: number, uitsteek: number | null) => ({ schot, ...(uitsteek !== null ? { uitsteek } : {}) });
@@ -170,19 +200,39 @@
     {/if}
 
     {#if !stand.trap}
-    <!-- MO3: het handvat op een doorlopend schot, met de uitsteek (25 tot en met 80) -->
+    <!-- MO3, FA22: het handvat op een doorlopend schot, aan de lange of de korte zijde, met de uitsteek (25 tot en met 80) -->
     <span class="kop">{t("box.opbouwb.handvat")}</span>
     <span class="rij">
       <button type="button" class="chip" class:grijs={!stand.handvat.kan && !stand.handvat.aan} role="switch" data-ob-handvat aria-checked={stand.handvat.aan} aria-disabled={stand.handvat.kan || stand.handvat.aan ? undefined : "true"}
         data-tip={stand.handvat.kan || stand.handvat.aan ? t("box.opbouwb.handvat.tip") : t("box.opbouwb.handvat.kanNiet")}
-        onclick={() => (stand.handvat.aan ? zetHandvat(null) : stand.handvat.kan && zetHandvat({ schot: 0 }))}>{t("box.opbouwb.handvat")}</button>
-      {#if stand.handvat.aan && stand.handvat.schotten > 1}
+        onclick={() => (stand.handvat.aan ? zetHandvat(null) : stand.handvat.kan && kiesKant(kanten.find((k) => k.kant === kant && k.past)?.kant ?? "lang"))}>{t("box.opbouwb.handvat")}</button>
+    </span>
+    <span class="rij">
+      {#each kanten as k (k.kant)}
+        <button type="button" class="chip" class:grijs={!k.kan} data-ob-handvat-kant={k.kant} aria-pressed={stand.handvat.aan && kant === k.kant} aria-disabled={k.kan ? undefined : "true"} data-tip={kantTip(k)}
+          onclick={() => k.kan && !(stand.handvat.aan && kant === k.kant) && kiesKant(k.kant)}>{t(`box.opbouwb.handvat.${k.kant}` as Sleutel)}</button>
+      {/each}
+    </span>
+    {#if draai}
+      {@const d = draai}
+      <!-- OB6, FA22: de app vraagt eerst, en noemt wat vervalt -->
+      <div class="vraag" role="alertdialog" aria-label={t("box.opbouwb.handvat.draai")} data-ob-handvat-vraag use:inBeeld>
+        <span>{t("box.opbouwb.handvat.draai")}</span>
+        <span class="kop">{vul(t("box.opbouwb.handvat.draaiGevolg"), { delen: delenTekst(d.zonder) })}</span>
+        <span class="rij">
+          <button type="button" class="chip hoofd" data-ob-handvat-ja onclick={() => zetKant(d.kant, d.zonder)}>{t("vakken.draai")}</button>
+          <button type="button" class="chip" data-ob-handvat-nee onclick={() => (draai = null)}>{t("box.opbouwb.annuleren")}</button>
+        </span>
+      </div>
+    {/if}
+    {#if stand.handvat.aan && stand.handvat.schotten > 1}
+      <span class="rij">
         {#each Array.from({ length: stand.handvat.schotten }, (_, i) => i) as i (i)}
           <button type="button" class="chip" data-ob-handvat-schot={i} aria-pressed={stand.handvat.schot === i}
             onclick={() => stand.handvat.schot !== i && zetHandvat(handvatMet(i, stand.handvat.uitsteek.vrij ? stand.handvat.uitsteek.waarde : null))}>{vul(t("box.opbouwb.handvat.schot"), { n: String(i + 1) })}</button>
         {/each}
-      {/if}
-    </span>
+      </span>
+    {/if}
     {#if stand.handvat.aan}
       {@const u = stand.handvat.uitsteek}
       <Getalveld id="ob-uitsteek" heel label={t("box.opbouwb.handvat.uitsteek")} icoon="b-uitsteek" tip={t("box.opbouwb.handvat.uitsteek.tip")} waarde={u.waarde} min={u.min} max={u.max} groter={false} weigering={foutVan("handvat")}
@@ -222,6 +272,14 @@
     font: inherit;
     cursor: pointer;
   }
+  .vraag {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px;
+    border: 1px solid var(--rand);
+  }
+  .chip.hoofd,
   .chip[aria-pressed="true"],
   .chip[aria-checked="true"] {
     background: var(--inkt);

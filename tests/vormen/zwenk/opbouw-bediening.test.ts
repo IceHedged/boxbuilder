@@ -385,7 +385,7 @@ describe("MO3: het handvat op een doorlopend schot van een romp op de rand", () 
     for (const u of [24, 81, Number.NaN]) expect(reden(o6, { handvat: { romp: "r1", keuze: { schot: 0, uitsteek: u } } })).toBe("weiger.handvatUitsteek.reden");
     expect(reden(o6, { handvat: { romp: "r1", keuze: { schot: 1 } } })).toBe("weiger.handvatSchot.reden");
     expect(reden(doos6Kaal(), { handvat: { romp: "r1", keuze: { schot: 0 } } })).toBe("weiger.handvatSchot.reden");
-    expect(rompStand(doos6Kaal(), "r1")!.handvat).toMatchObject({ kan: false, schotten: 0 });
+    expect(rompStand(doos6Kaal(), "r1")!.handvat).toMatchObject({ kan: true, schotten: 0 });
     expect(reden(o6, { handvat: { romp: "bak", keuze: { schot: 0 } } })).toBe("weiger.opbouwPlaats.reden");
   });
   it("de standaardopbouw bouwt geen handvatschot (`handvatOpbouw`); een bak smaller dan 50 weigert de controle (`handvatSmal`)", () => {

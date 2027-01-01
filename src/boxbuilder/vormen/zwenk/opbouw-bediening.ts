@@ -9,6 +9,7 @@ import { metRompRuimte, rompRuimte } from "../../kern/modulair/rompen";
 import { nieuwOntwerp, type Ontwerp } from "../../kern/ontwerp";
 import type { EronderSoort } from "./eronder";
 import { boomFouten, BOREN, heeftOpbouw, kinderenVan, metOpbouw, opbouwVan, ROMP_LINKS, ROMP_RECHTS, STANDAARD_OPBOUW, takVan, trapLeden, trapVan, vrijeNaam, werkwijze, zonderRomp, type Knoop, type Opbouw, type Zone } from "./opbouw";
+import { metKant, type HandvatKant } from "./opbouw-handvat";
 import { metOnder, metRijen, metTrapAantal, onderStand, onderTeLaag, ouderInfo, RIJEN, spiegelVan, type OuderInfo } from "./opbouw-lagen";
 import { TRAP } from "./koppeling/trap";
 import { ARMSTEL, DOOS, rompMaten } from "./zones";
@@ -32,7 +33,8 @@ export interface OpbouwWijziging {
   been?: number | null;
   voorbeeld?: Ontwerp;
   /** MO3: de keuze handvat op een doorlopend schot van een romp op de rand; `keuze` null: het schot zonder handvat. */
-  handvat?: { romp: string; keuze: Handvat | null };
+  /** FA22: `kant`: het schot loopt langs de lange of de korte zijde: de indeling draait mee; `zonder`: de vakken waarvan de inhoud dan vervalt. */
+  handvat?: { romp: string; keuze: Handvat | null; kant?: HandvatKant; zonder?: readonly string[] };
   /** OB8, BD6: een ladevak of een ladekast onder de doos; null: weer weg. Niet via `opbouw`: een nieuwe romp begint daar leeg, deze met haar lades. */
   onder?: EronderSoort | null;
   /** MO5, BD4: het aantal rijen lades van de romp onder de doos. */
@@ -147,6 +149,9 @@ function metHandvatKeuze(o: Ontwerp, romp: string, keuze: Handvat | null, weiger
   return metRompRuimte(o, romp, { ...kaal, handvat: { schot: keuze.schot, ...(u !== undefined ? { uitsteek: u } : {}) } });
 }
 
+/** MO3, FA22: kan deze romp een handvat hebben (een eigen opbouw, een romp op de rand)? Anders weigert `metHandvatKeuze`, en draait er niets. */
+const magHandvat = (o: Ontwerp, romp: string): boolean => heeftOpbouw(o) && romp !== opbouwVan(o).onder && "op" in (opbouwVan(o).knopen[romp]?.plaats ?? {});
+
 /** Het veld `modulair.zwenk` met andere velden; undefined haalt een veld weg; een leeg veld verdwijnt (ontbreekt = de standaard). */
 function metVelden(o: Ontwerp, velden: { gaten?: "boren" | undefined; been?: number | undefined }): Ontwerp {
   if (!o.modulair) return o;
@@ -213,7 +218,11 @@ export function pasOpbouw(o: Ontwerp, w: OpbouwWijziging, weiger: Weiger): Ontwe
     if (fout) return fout;
   }
   // MO3: de keuze handvat staat in de ruimte van de romp (`modulair.rompen[naam].ruimte.handvat`)
-  if (w.handvat !== undefined) return metHandvatKeuze(uit, w.handvat.romp, w.handvat.keuze, weiger);
+  // FA22: eerst de indeling met het doorlopende schot aan de gekozen kant
+  if (w.handvat !== undefined) {
+    const { romp, keuze, kant, zonder } = w.handvat;
+    return metHandvatKeuze(keuze && kant && magHandvat(uit, romp) ? metKant(uit, romp, kant, zonder) : uit, romp, keuze, weiger);
+  }
   return uit;
 }
 

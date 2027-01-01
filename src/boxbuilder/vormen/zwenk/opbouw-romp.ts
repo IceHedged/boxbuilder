@@ -307,7 +307,7 @@ export interface RompStand {
   armplaats?: { schuif: number; buiten: number };
   /** AT1, AT4: de trap waar dit bakje bij hoort: het aantal bakjes en de open hoek. */
   trap?: { aantal: Veld; openHoek: Veld };
-  /** MO3: het handvat: `schotten` doorlopende schotten; `kan`: een eigen opbouw, een schot en niets op de rand. */
+  /** MO3: het handvat: `schotten` doorlopende schotten; `kan`: een eigen opbouw en niets op de rand (FA22: een bak zonder schot krijgt het erbij). */
   handvat: { kan: boolean; schotten: number; aan: boolean; schot: number; uitsteek: Veld };
 }
 
@@ -345,6 +345,6 @@ export function rompStand(o: Ontwerp, romp: string): RompStand | undefined {
     ...(plek?.schuif || plek?.buiten ? { armplaats: { schuif: plek.schuif ?? 0, buiten: plek.buiten ?? 0 } } : {}),
     ...(trap ? { trap: { aantal: { waarde: trapLeden(ob, romp).length, vrij: true, min: TRAP.min, max: TRAP.max }, openHoek: arm("openHoek") } } : {}),
     // (AT1: op een bakje van een trap staat het volgende: geen handvat)
-    handvat: { kan: !trap && heeftOpbouw(o) && schotten > 0 && !ietsOpRand(o, romp), schotten, aan: h !== undefined, schot: h?.schot ?? 0, uitsteek: { waarde: h?.uitsteek ?? HANDVAT.uitsteek, vrij: h?.uitsteek !== undefined, min: HANDVAT.uitsteekMin, max: HANDVAT.uitsteekMax } },
+    handvat: { kan: !trap && heeftOpbouw(o) && !ietsOpRand(o, romp), schotten, aan: h !== undefined, schot: h?.schot ?? 0, uitsteek: { waarde: h?.uitsteek ?? HANDVAT.uitsteek, vrij: h?.uitsteek !== undefined, min: HANDVAT.uitsteekMin, max: HANDVAT.uitsteekMax } },
   };
 }
