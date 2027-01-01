@@ -199,14 +199,14 @@ describe("MO6, EG3: het bestand modules.json", () => {
     expect(b.modules.every((m) => !("romp" in m))).toBe(true);
     expect(JSON.parse(schrijfModules(b.modules, b.overgeslagen))).toEqual(JSON.parse(tekst));
   });
-  it("een kapotte romp-module (een ouder of een armstel dat er niet is, een kap) wordt overgeslagen en blijft in het bestand", () => {
+  it("een kapotte romp-module (een ouder of een armstel dat er niet is, een kap, KL4: een bak aan een scharnier) wordt overgeslagen en blijft in het bestand", () => {
     const m = bewaar(doos4Boven(), ROMP_LINKS);
     const stuk = (f: (r: NonNullable<EigenModule["romp"]>) => void) => {
       const x = structuredClone(m);
       f(x.romp!);
       return x;
     };
-    for (const x of [stuk((r) => (r.opbouw.knopen.r2!.ouder = "r9")), stuk((r) => delete r.opbouw.armstellen), stuk((r) => (r.opbouw.knopen.r2!.soort = "schaal")), stuk((r) => (r.opbouw.knopen = {}))]) {
+    for (const x of [stuk((r) => (r.opbouw.knopen.r2!.ouder = "r9")), stuk((r) => delete r.opbouw.armstellen), stuk((r) => (r.opbouw.knopen.r2!.soort = "schaal")), stuk((r) => (r.opbouw.knopen.r1!.koppeling = { soort: "scharnier" })), stuk((r) => (r.opbouw.knopen = {}))]) {
       const b = leesModules(schrijfModules([x]));
       expect(b.modules).toEqual([]);
       expect(b.overgeslagen).toHaveLength(1);
