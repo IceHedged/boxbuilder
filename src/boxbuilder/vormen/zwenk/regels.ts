@@ -28,7 +28,7 @@ import { bouwKetting, type ZwenkArm } from "./koppeling/ketting";
 import { bouwOnder, type OnderPlan } from "./koppeling/onder";
 import { montages, rompDeelId } from "./bouwplan";
 import { armHulpmiddelen } from "./boorstap";
-import { rompLetters, rompNaamVan, soortNaamVan, zwenkDiepte } from "./namen";
+import { bouwSoorten, rompLetters, rompNaamVan, soortNaamVan, zwenkDiepte } from "./namen";
 import { metRompModules } from "./modules";
 import { heeftOpbouw, opbouwVan, werkwijze } from "./opbouw";
 import { rompMaten } from "./zones";
@@ -127,7 +127,7 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
   const maten = zwenkMaten(o);
   const { t, p, doos, bak } = maten;
   const rompen = alleRompen(o);
-  const soorten = rompSoorten(o);
+  const soorten = bouwSoorten(o, rompSoorten(o)); // (AT2, BO8: elk bakje van een trap apart)
   const fouten = zwenkFouten(o);
   // ZN2 (V528; MR22: een maat die een kader breekt, gaat door met een melding): passen de armen niet (`zwenkLengte`) of
   // de draaipunten niet (`zwenkHoogte`), dan worden de bakken en de armen gemeld en NIET gebouwd: de doos staat er alleen
