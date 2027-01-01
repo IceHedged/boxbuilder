@@ -133,7 +133,12 @@
   const zoneTekst = (z: Zone) => t(`box.opbouwb.zone.${z}` as Sleutel);
   const koppelTekst = (k: string) => (KOPPELINGEN as readonly string[]).includes(k) ? t(`box.opbouwb.koppeling.${k}` as Sleutel) : k;
   /** BD1: wat er onder de titel staat: waar de romp staat en hoe zij vastzit. */
-  const soortTekst = (r: RompRij) => (r.soort === "onder" ? t("box.opbouwb.onderDoos") : `${r.zone ? zoneTekst(r.zone) : ""} · ${(r.soort === "bakje" ? t("box.opbouwb.trap") : koppelTekst(r.koppeling)).toLowerCase()}`);
+  // (een lange naam past niet altijd in het veld: een bak op een bak noemt haar laag ook hier)
+  const plaatsTekst = (r: RompRij) => {
+    const n = rompNaamVan(ontwerp, r.naam);
+    return n?.sleutel.endsWith("Laag") ? vul(t("box.opbouwb.laag"), { n: String(n.nummer) }) : r.zone ? zoneTekst(r.zone) : "";
+  };
+  const soortTekst = (r: RompRij) => (r.soort === "onder" ? t("box.opbouwb.onderDoos") : `${plaatsTekst(r)} · ${(r.soort === "bakje" ? t("box.opbouwb.trap") : koppelTekst(r.koppeling)).toLowerCase()}`);
 </script>
 
 <div class="bediening" data-ob-bediening role="group" aria-label={t("box.opbouwb.groep")}>

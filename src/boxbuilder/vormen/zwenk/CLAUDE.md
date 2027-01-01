@@ -38,6 +38,7 @@ Hoofdstuk 27.31, regels ZN1 tot en met ZN4, met RP1, RP3, RP5 en RP6 voor dozen 
 | `handleiding-gereedschap.ts` | de beelden van splitpen, boor en priem |
 | `handleiding-beweging.ts` | de laatste stap: de beweging controleren |
 | `opbouw-bediening.ts`, `opbouw-romp.ts` | de zuivere bewerkingen van het venster Opbouw |
+| `opbouw-lagen.ts` | de bediening van meer lagen, de romp onder de doos en de trap; de vrije plaatsen voor 3D |
 | `OpbouwBediening.svelte`, `RompBediening.svelte` | het venster Opbouw: de rompen, en de eigenschappen van één romp |
 | `voorbeelden.ts` | de kaart Zwenkdoos en het kale voorbeeld |
 | `paneel.svelte` | de velden in Eigenschappen › Basisdoos |

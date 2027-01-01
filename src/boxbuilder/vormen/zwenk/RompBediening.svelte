@@ -232,6 +232,13 @@
     opacity: 0.45;
     cursor: default;
   }
+  /* het venster is smal: bij een aantal is er geen plaats voor de eenheid ("stuks") naast het woord */
+  .romp :global(.veld.aantal.metIcoon) {
+    grid-template-columns: 20px 1fr 96px 18px;
+  }
+  .romp :global(.veld.aantal.metIcoon > .eenheid) {
+    display: none;
+  }
   .uitkomst {
     margin: 0;
     color: var(--inkt-55);
