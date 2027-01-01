@@ -44,6 +44,9 @@ export interface TrapPlan {
   opzij: number;
   omhoog: number;
   splitpen: TrapMaten["splitpen"];
+  /** ZO8 (onder een kap): de strips liggen binnen de wand van de ouder: de ruimte ertussen (een vulring), en hoe ver de buitenkant van die wand van het midden ligt (daar zit de kop). */
+  spleet?: number;
+  wandvlak?: number;
 }
 
 /** Een bakje van een trap in `plan.bakken`: zonder armen, met `trap`. */
@@ -89,9 +92,9 @@ function omwikkeld(id: string, maat: { lengte: number; breedte: number }, delen:
 
 /**
  * AT1–AT6: alle trappen van het ontwerp, gebouwd. `motor`: de rekenaar per romp, haar letter, haar soort en haar voorvoegsel
- * (regels.ts). De bakjes openen in fase 1 (VG1), hun inhoud daarna (`inhoudFase`).
+ * (regels.ts). De bakjes openen in `fase` (VG1: 1, na een kap 2), hun inhoud daarna (`inhoudFase`).
  */
-export function bouwTrappen(o: Ontwerp, motor: { bereken: (romp: string) => TemplateResultaat; voor: (romp: string) => string; letter: (romp: string) => string; soort: (romp: string) => number; opties: { fase?: number } }): TrappenUit {
+export function bouwTrappen(o: Ontwerp, motor: { bereken: (romp: string) => TemplateResultaat; voor: (romp: string) => string; letter: (romp: string) => string; soort: (romp: string) => number; opties: { fase?: number }; fase: number }): TrappenUit {
   const t = o.instellingen.t ?? standaardInstellingen.t;
   const uit: TrappenUit = { plannen: [], bakken: [], geplaatst: [], blokken: [], scharnieren: [], karton: [], vlakken: [], perKant: 0 };
   for (const [nr, s] of trapStellen(o).entries()) {
@@ -99,7 +102,7 @@ export function bouwTrappen(o: Ontwerp, motor: { bereken: (romp: string) => Temp
     const rompen = s.rompen.map((x) => x.naam);
     const x0 = ouder.x - ouder.bak.bekleed.lengte / 2;
     const [code, nokCode] = [STRIP_CODE, NOK_CODE].map((c) => (nr === 0 ? c : `${c}${nr + 1}`)) as [string, string];
-    const b = bouwTrap({ armstel: s.armstel, code, nokCode, rompen, m, x0, yRand: s.rompen[0]!.y, Wk: ouder.bak.karton.breedte, t, p: P, fase: 1 });
+    const b = bouwTrap({ armstel: s.armstel, code, nokCode, rompen, m, x0, yRand: s.rompen[0]!.y, Wk: s.rompen[0]!.bak.karton.breedte, ...(s.spleet !== undefined ? { binnen: ouder.Wi / 2 } : {}), t, p: P, fase: motor.fase });
     uit.blokken.push(...b.blokken);
     uit.scharnieren.push(...b.scharnieren);
     uit.perKant = Math.max(uit.perKant, m.perKant);
@@ -109,7 +112,7 @@ export function bouwTrappen(o: Ontwerp, motor: { bereken: (romp: string) => Temp
     const volg = nr === 0 ? "" : String(nr + 1);
     uit.vlakken.push(
       omwikkeld(`arm.strip${volg}`, m.strip, b.strips.map((x) => ({ voor: x.naam.startsWith("voor"), blokken: x.blokken })), t),
-      omwikkeld(`arm.nok${volg}`, nokPlaat, b.nokken.map((x) => ({ voor: x.wand === "voor", blokken: x.blokken })), t),
+      omwikkeld(`arm.nok${volg}`, nokPlaat, b.nokken.map((x) => ({ voor: (x.wand === "voor") === (s.spleet === undefined), blokken: x.blokken })), t),
     );
     const graden = (rad: number) => r6((rad * 180) / Math.PI);
     uit.plannen.push({
@@ -132,6 +135,7 @@ export function bouwTrappen(o: Ontwerp, motor: { bereken: (romp: string) => Temp
       opzij: m.opzij,
       omhoog: m.omhoog,
       splitpen: m.splitpen,
+      ...(s.spleet !== undefined ? { spleet: s.spleet, wandvlak: r6(ouder.bak.bekleed.breedte / 2) } : {}),
     });
     for (const [i, maat] of s.rompen.entries()) {
       const info: BakjePlan = {

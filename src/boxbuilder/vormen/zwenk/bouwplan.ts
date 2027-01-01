@@ -19,6 +19,10 @@ export const NOK_OP_WAND = "nokOpWand";
 export const STRIPS_OP_ROMP = "stripsOpRomp";
 export const BAKJES_OP_STRIPS = "bakjesOpStrips";
 
+/** HB3, HB6, SA3: de kap als laatste op de doos: het linnen vóór de buitenbekleding van de schalen; SA5: dan het handvat op het dak achter. */
+export const KAP_SCHARNIEREN = "kapScharnier";
+export const HANDVAT_OP_KAP = "handvatOpKap";
+
 const DOOS = BASIS.zwenk.segment;
 
 /** RP5: de id van het onderdeel van een romp: de linker zwenkbak heet "zwenkbak" (27.31), elke andere romp naar haar naam. */
@@ -141,7 +145,8 @@ export function zwenkBouwplan(r: TemplateResultaat): Bouwplan {
   const naamVan = (code: string) => (!zaCodes.includes(code) ? (isNokDeel(armDeelVan(code)) ? "onderdeel.trapNok" : "onderdeel.trapStrip") : zaCodes.length === 1 ? "onderdeel.zwenkArm" : code === zaCodes[0] ? "onderdeel.zwenkArmEerste" : `onderdeel.zwenkArm${/\d+$/.exec(code)?.[0] ?? ""}`);
   const codeVan = new Map(r.blokken.map((b) => [b.id, b.code]));
   const legplank = (b: Blok3D) => b.groep === "legplank";
-  const rest = (b: Blok3D) => !arm(b) && !legplank(b) && !inLade(b);
+  const kapIds = new Set(r.blokken.filter((b) => b.groep === "schaal" || b.groep === "beugel").map((b) => b.id));
+  const rest = (b: Blok3D) => !kapIds.has(b.id) && !arm(b) && !legplank(b) && !inLade(b);
   const bakDelen: OnderdeelDef[] = soorten.map((d) => {
     const eigen = new Set([d.voor, ...(d.ook ?? [])]);
     // (een titel van de gebruiker is geen sleutel: de tekst zelf)
@@ -160,12 +165,24 @@ export function zwenkBouwplan(r: TemplateResultaat): Bouwplan {
     // AK7: armen van een andere maat (ZA2) zijn een eigen onderdeel, met hun eigen aantal
     ...armCodes.map((code): OnderdeelDef => ({ id: armDeelVan(code), soort: "plaat", bij: (b) => arm(b) && b.code === code, exemplaar: (b) => b.id.replace(/\.\d+$/, ""), naam: naamVan(code), lid: isNokDeel(armDeelVan(code)) ? "lid.trapNok" : armDeelVan(code).startsWith(`${ARM_DEEL}.strip`) ? "lid.trapStrip" : "lid.zwenkArm" })),
   ];
+  // SA1, SA5: elke schaal en het handvat zijn een eigen onderdeel
+  const schalen = plan?.kap?.schalen ?? [];
+  for (const s of schalen) {
+    const ids = new Set([s.blokken.wand, s.blokken.dak, ...s.blokken.kop]);
+    delen.push({ id: s.romp, soort: "schaal", bij: (b) => ids.has(b.id), naam: s.rand === "voor" ? "box.romp.kapVoor" : "box.romp.kapAchter", lid: s.rand === "voor" ? "lid.kapVoor" : "lid.kapAchter" });
+  }
+  if (plan?.kap?.handvat) delen.push({ id: "beugel", soort: "plaat", bij: (b) => b.groep === "beugel", naam: "onderdeel.kapHandvat", lid: "lid.kapHandvat" });
   const heeft = (d: OnderdeelDef) => r.blokken.some(d.bij);
   const deel = (id: string) => delen.find((d) => d.id === id)!;
   const aanwezig = new Set(delen.filter(heeft).map((d) => d.id));
   const samen = plan ? montages(plan, (romp) => armDeelVan(codeVan.get(plan.bakken.find((b) => b.romp === romp)?.armen[0]?.blokken[0] ?? "") ?? "")).samen.filter((s) => s.delen.every((id) => aanwezig.has(id))) : [];
+  // HB3: de kap na alle rompen op de doos; HB6: eerst het linnen op het kale karton van de schalen, daarna hun buitenkant
+  const kap: SamenDef[] = !schalen.length ? [] : [
+    { id: KAP_SCHARNIEREN, delen: ["bak", ...schalen.map((s) => s.romp)], verbinding: "linnen", vlak: "scharnier", ...(samen.length ? { na: [samen.at(-1)!.id] } : {}), fase: { bak: 7, ...Object.fromEntries(schalen.map((s) => [s.romp, 1])) }, voor: Object.fromEntries(schalen.map((s) => [s.romp, 3])) },
+    ...(plan?.kap?.handvat ? [{ id: HANDVAT_OP_KAP, delen: [schalen[1]!.romp, "beugel"], verbinding: "splitpen" as const, na: [KAP_SCHARNIEREN], fase: { [schalen[1]!.romp]: 3, beugel: 7 }, voor: { [schalen[1]!.romp]: 4 } }] : []),
+  ];
   return {
     delen: delen.filter(heeft),
-    samen: [...samen, ...(heeft(deel("lade")) ? [{ id: "ladePassen", delen: ["bak", "lade"], verbinding: "schuif" as const, meetNa: true }] : [])],
+    samen: [...samen, ...kap, ...(heeft(deel("lade")) ? [{ id: "ladePassen", delen: ["bak", "lade"], verbinding: "schuif" as const, meetNa: true }] : [])],
   };
 }

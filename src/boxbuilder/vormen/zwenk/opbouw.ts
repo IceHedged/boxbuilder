@@ -43,6 +43,13 @@ export interface Armstel {
   openHoek?: number;
 }
 
+/** SA4, SA5: de sluiting over de naad en het handvat van de kap. Een veld dat ontbreekt, is de standaard: pen en lus, 2 sluitingen, geen handvat. Een magneet is geweigerd (FA6, `kapMagneet`). */
+export interface KapVelden {
+  sluiting?: "penLus" | "lint" | "magneet";
+  aantal?: 1 | 2;
+  handvat?: true;
+}
+
 /** 27.35: de opbouw in het bestand (`modulair.zwenk.opbouw`). */
 export interface Opbouw {
   /** De knopen, onder de naam van hun romp. De doos heeft alleen een knoop als er een romp onder staat (OB8). */
@@ -51,6 +58,8 @@ export interface Opbouw {
   armstellen?: Record<string, Armstel>;
   /** OB8, FA2: de naam van de romp onder de doos (een ladevak of een ladekast): zij is dan laag 0. */
   onder?: string;
+  /** SA4, SA5: de sluiting en het handvat van de kap (de twee schalen staan in `knopen`). */
+  kap?: KapVelden;
 }
 
 /** 27.35, GG1, BO1, BO5 (0.9.12): de velden van `modulair.zwenk` naast hb en de splitpen. */
@@ -202,6 +211,19 @@ export function trapLeden(ob: Opbouw, romp: string): string[] {
   return armstel === undefined ? [romp] : Object.keys(ob.knopen).filter((n) => trapVan(ob, n) === armstel);
 }
 
+/** SA1: de schalen op de rand van een romp. */
+export const schalenOp = (ob: Opbouw, ouder: string, doos: string): string[] => kinderenVan(ob, ouder, doos).filter((n) => ob.knopen[n]!.soort === "schaal");
+
+/** SA2, 7.9: staat deze romp onder een kap (er staan schalen op de rand van een van haar voorouders)? */
+export function onderKap(ob: Opbouw, romp: string, doos: string): boolean {
+  let nu = romp;
+  for (let i = 0; nu !== doos && nu !== ob.onder && ob.knopen[nu] && i < 16; i++) {
+    nu = ob.knopen[nu]!.ouder ?? doos;
+    if (schalenOp(ob, nu, doos).length) return true;
+  }
+  return false;
+}
+
 /** OB6: een romp met alles wat aan haar hangt: zijzelf, haar kinderen en hun kinderen. */
 export function takVan(ob: Opbouw, romp: string, doos: string): string[] {
   const uit = [romp];
@@ -215,9 +237,10 @@ export function zonderRomp(ob: Opbouw, romp: string, doos: string): Opbouw {
   const knopen = Object.fromEntries(Object.entries(ob.knopen).filter(([n]) => !weg.has(n)));
   const gebruikt = new Set(Object.values(knopen).flatMap((k) => (k.koppeling.soort === "zwenk" ? [k.koppeling.armstel] : [])));
   const armstellen = Object.fromEntries(Object.entries(ob.armstellen ?? {}).filter(([n]) => gebruikt.has(n)));
-  const { armstellen: _a, ...rest } = ob;
+  const { armstellen: _a, kap, ...rest } = ob;
   void _a;
-  return { ...rest, knopen, ...(Object.keys(armstellen).length ? { armstellen } : {}) };
+  // (SA4: zonder schalen vervallen ook de sluiting en het handvat)
+  return { ...rest, ...(kap && Object.values(knopen).some((k) => k.soort === "schaal") ? { kap } : {}), knopen, ...(Object.keys(armstellen).length ? { armstellen } : {}) };
 }
 
 /**

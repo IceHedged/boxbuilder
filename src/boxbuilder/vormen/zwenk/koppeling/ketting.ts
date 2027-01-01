@@ -24,7 +24,6 @@ export interface KettingInvoer {
   romp: string;
   voor: string;
   maat: RompMaat;
-  ouder: RompMaat;
   /** De maten van het armstel (`armstelMaten`) en haar velden. */
   a: ArmstelMaten;
   keuze: Pick<Required<Armstel>, "lagen" | "breedte">;
@@ -48,7 +47,7 @@ export interface KettingUit {
 
 /** KL3, AK1 (ZN2, ZN4): de armen van één romp aan een armstel ketting. */
 export function bouwKetting(inv: KettingInvoer): KettingUit {
-  const { maat, ouder, a, keuze, t, p } = inv;
+  const { maat, a, keuze, t, p } = inv;
   // links ligt de kopwand van de ouder op −x en zwenkt de bak naar −x; rechts gespiegeld
   const s = maat.kant!;
   const eind = maat.eind!;
@@ -56,7 +55,8 @@ export function bouwKetting(inv: KettingInvoer): KettingUit {
   const yRand = maat.y;
   const yDoos = yRand - a.hoogte / 2;
   const yBak = yRand + a.hoogte / 2;
-  const Wk = ouder.bak.karton.breedte;
+  // (KL3: de armen liggen op de wand van de romp zelf; zonder kap is die gelijk met de wand van de ouder, ZO5, ZO8)
+  const Wk = maat.bak.karton.breedte;
   // ZN4: de arm draait om de as door de wand (z); links tegen de klok in van voren gezien (+z), rechts met de klok mee
   const as: Vec3 = [0, 0, -s];
   const xDoos = (j: 0 | 1) => eind - s * a.inDoos[j];

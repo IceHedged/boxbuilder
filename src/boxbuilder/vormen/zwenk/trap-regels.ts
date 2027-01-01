@@ -8,7 +8,7 @@ import { P, standaardInstellingen, type Ontwerp } from "../../kern/ontwerp";
 import type { Controlefout } from "./controles";
 import { TRAP, trapMaten, type TrapMaten } from "./koppeling/trap";
 import { opbouwVan, werkwijze, type Armstel } from "./opbouw";
-import { ARMSTEL, armstelKeuze, randOpTafel, rompMaten, type RompMaat } from "./zones";
+import { ARMSTEL, armstelKeuze, randOpTafel, rompMaten, spleetTotWand, type RompMaat } from "./zones";
 
 /** AT1: één trap: het armstel, de ouder, de bakjes van onder naar boven, de velden van het armstel en de maten. */
 export interface Trapstel {
@@ -17,6 +17,8 @@ export interface Trapstel {
   rompen: RompMaat[];
   keuze: Required<Armstel>;
   m: TrapMaten;
+  /** ZO8 (onder een kap): de strips liggen binnen de wand van de ouder, met zoveel ruimte ertussen. */
+  spleet?: number;
 }
 
 /** AT1, AK7, BO2: elke trap van het ontwerp: per armstel en per ouder één, in de volgorde van de boom. Dezelfde invoer als het bouwen. */
@@ -38,8 +40,9 @@ export function trapStellen(o: Ontwerp): Trapstel[] {
     if (!ouder) return [];
     const keuze = armstelKeuze(ob.armstellen![armstel], w);
     const b = leden[0]!.bak.bekleed;
-    const m = trapMaten({ ouder: ouder.bak.bekleed.lengte, lengte: b.lengte, h: b.hoogte, n: leden.length, openHoek: keuze.openHoek, t, p: P, lagen: keuze.lagen, breedte: keuze.breedte, splitpen: keuze.splitpen, gatSpel: w.gatSpel, spreiden: w.spreiden, ...(w.been !== undefined ? { been: w.been } : {}) });
-    return [{ armstel, ouder, rompen: leden, keuze, m }];
+    const spleet = spleetTotWand(leden[0]!, ouder, keuze.lagen, t);
+    const m = trapMaten({ ouder: ouder.bak.bekleed.lengte, lengte: b.lengte, h: b.hoogte, n: leden.length, openHoek: keuze.openHoek, t, p: P, lagen: keuze.lagen, breedte: keuze.breedte, splitpen: keuze.splitpen, gatSpel: w.gatSpel, spreiden: w.spreiden, ...(w.been !== undefined ? { been: w.been } : {}), ...(spleet !== undefined ? { spleet } : {}) });
+    return [{ armstel, ouder, rompen: leden, keuze, m, ...(spleet !== undefined ? { spleet } : {}) }];
   });
 }
 

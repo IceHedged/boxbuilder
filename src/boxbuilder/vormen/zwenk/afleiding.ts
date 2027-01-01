@@ -4,7 +4,7 @@
 // de regels. Zuivere functies, geen DOM.
 import type { Kant } from "../../kern/modulair/boom";
 import type { Ontwerp } from "../../kern/ontwerp";
-import { heeftOpbouw, kinderenVan, lagenVan, opbouwVan, type Knoop, type Opbouw, type Zone } from "./opbouw";
+import { heeftOpbouw, kinderenVan, lagenVan, onderKap, opbouwVan, type Knoop, type Opbouw, type Zone } from "./opbouw";
 import { DOOS, rompMaten } from "./zones";
 
 /** 27.31 (zwenkniveaus, V567): een andere romp staat dicht voor een wand als er minder dan 2 × 1,4 tussen zit. */
@@ -60,6 +60,8 @@ function burenVoor(ob: Opbouw, romp: string): { kant: Kant; buur: string }[] {
  */
 export function dichteWanden(o: Pick<Ontwerp, "modulair">, romp: string): Kant[] {
   const ob = opbouwVan(o);
+  // 7.9: onder een kap staat een schaal dicht voor elke wand
+  if (onderKap(ob, romp, DOOS)) return ["voor", "achter", "links", "rechts"];
   const draagt = kinderenVan(ob, romp, DOOS).some((n) => zwenkt(ob.knopen[n]));
   return zwenkt(ob.knopen[romp]) || draagt ? ["voor", "achter"] : [];
 }
@@ -74,7 +76,7 @@ export function dichteWanden(o: Pick<Ontwerp, "modulair">, romp: string): Kant[]
 export function dichteDelen(o: Ontwerp, romp: string, bereik: (kind: string) => number | undefined): "heel" | { van: number; tot: number }[] {
   if (!dichteWanden(o, romp).length) return [];
   const ob = opbouwVan(o);
-  if (!heeftOpbouw(o) || zwenkt(ob.knopen[romp])) return "heel";
+  if (!heeftOpbouw(o) || zwenkt(ob.knopen[romp]) || onderKap(ob, romp, DOOS)) return "heel";
   const maten = new Map(rompMaten(o).rompen.map((x) => [x.naam, x]));
   const uit: { van: number; tot: number }[] = [];
   for (const n of kinderenVan(ob, romp, DOOS).filter((x) => zwenkt(ob.knopen[x]))) {
@@ -116,8 +118,8 @@ export function naadWanden(o: Ontwerp, romp: string): Kant[] {
  */
 export function etiketBedekt(o: Pick<Ontwerp, "modulair">, romp: string): Kant[] {
   const ob = opbouwVan(o);
-  const schalen = kinderenVan(ob, ob.knopen[romp]?.ouder ?? DOOS, DOOS).some((n) => ob.knopen[n]!.soort === "schaal");
-  const alle: Kant[] = [...dichteWanden(o, romp), ...burenVoor(ob, romp).map((x) => x.kant), ...(romp !== DOOS && romp !== ob.onder && schalen ? (["voor", "achter", "links", "rechts"] as const) : [])];
+  // (een romp onder een kap: elke wand is dicht, `dichteWanden`)
+  const alle: Kant[] = [...dichteWanden(o, romp), ...burenVoor(ob, romp).map((x) => x.kant)];
   return [...new Set(alle)];
 }
 

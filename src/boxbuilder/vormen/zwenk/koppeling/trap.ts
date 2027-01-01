@@ -89,7 +89,9 @@ export function trapMaten(inv: TrapInvoer): TrapMaten {
   const hoogte = Math.min(TRAP.nok.maat, rondKarton(r6(diep - boog - 2 * p - TRAP.nok.spel), "in"));
   const nok = { afstand, breedte: TRAP.nok.maat, hoogte, lagen: TRAP.nok.lagen };
   // AT4, ZN2: het eerste draaipunt zo ver van de kopwand dat de beklede nok op de wand past, en ten minste 12
-  const eerste = Math.max(ZWENK.rand, rondKarton(r6(afstand + nok.breedte + 2 * p), "om"));
+  // (ZO8: onder een kap liggen de strips en de nok binnen: dan telt de beklede kopwand van de ouder erbij)
+  const kopwand = inv.spleet !== undefined ? t + 2 * p : 0;
+  const eerste = rondKarton(r6(Math.max(ZWENK.rand, afstand + nok.breedte + 2 * p) + kopwand), "om");
   const inOuder: [number, number] = [eerste, eerste + e];
   const nodig = inOuder[1] + n * sprong + ZWENK.rand;
   // ZN2: links geldt dezelfde rand: zo ver mag het begin van een bakje ten hoogste van de kopwand van de ouder liggen
@@ -116,7 +118,7 @@ export function trapMaten(inv: TrapInvoer): TrapMaten {
     kleinsteOuder: nodig + (inv.ouder - inv.lengte) / 2,
     kleinsteBakje: Math.max(2 * nodig - inv.ouder, inv.ouder - 2 * begin),
     splitpen: { ...splitpen, aantal: ARMEN.length * (n + 1) },
-    perKant: Math.max(perKant, nok.lagen * t + 2 * p),
+    perKant: inv.spleet !== undefined ? perKant : Math.max(perKant, nok.lagen * t + 2 * p),
   };
 }
 
@@ -142,10 +144,12 @@ export interface TrapBouw {
   /** De namen van de bakjes, van onder naar boven. */
   rompen: string[];
   m: TrapMaten;
-  /** De beklede kopwand links van de ouder (x), haar beklede rand (y) en de breedte van haar karton. */
+  /** De beklede kopwand links van de ouder (x), haar beklede rand (y) en de breedte van het karton waar de strips op liggen. */
   x0: number;
   yRand: number;
   Wk: number;
+  /** ZO8 (onder een kap): de strips en de nok liggen binnen de wand van de ouder; dit is haar halve binnenbreedte (`Wk` is dan de breedte van een bakje). */
+  binnen?: number;
   t: number;
   p: number;
   fase: number;
@@ -191,9 +195,11 @@ export function bouwTrap(inv: TrapBouw): TrapUit {
     if (!naam.endsWith("1")) continue;
     // AT4: de stopnok aan de kant waarheen de trap opent, haar beklede bovenkant gelijk met de beklede rand
     const rechts = x - m.nok.afstand - p;
+    // (ZO8: onder een kap tegen de binnenkant van de wand, naar binnen toe)
+    const zNok = (laag: number) => (inv.binnen !== undefined ? inv.binnen - 2 * p - laag * t : z0 + laag * t);
     uit.nokken.push({ wand: kant > 0 ? "voor" : "achter", blokken: Array.from({ length: m.nok.lagen }, (_, laag) => {
       const id = `arm.${inv.armstel}.nok.${kant > 0 ? "voor" : "achter"}.${laag + 1}`;
-      const blok = blokTussen(id, inv.nokCode, GROEP_ARM, [rechts - m.nok.breedte, yRand - p - m.nok.hoogte, kant * (z0 + laag * t)], [rechts, yRand - p, kant * (z0 + (laag + 1) * t)]);
+      const blok = blokTussen(id, inv.nokCode, GROEP_ARM, [rechts - m.nok.breedte, yRand - p - m.nok.hoogte, kant * zNok(laag)], [rechts, yRand - p, kant * zNok(laag + 1)]);
       // (de groep arm: op de werkbank ligt zij plat in haar eigen vorm, kern/onderdelen.ts; hier zonder draai)
       uit.blokken.push({ ...blok, vorm: { min: blok.min, max: blok.max, matrix: EENHEID } });
       return id;
