@@ -92,6 +92,18 @@ export function boorgatenInBlokken(r: Doos): BoorgatInBlok[] {
       }
     }
   }
+  // AT5, AT6: per strip van een trap een gat in de ouder, een in elk bakje, en alle n + 1 in elke laag van de strip
+  for (const trap of plan.trappen ?? []) {
+    const d = trap.splitpen.gat;
+    const rompen = [trap.ouder, ...trap.rompen].map((n) => voorVanRomp.get(n) ?? "");
+    for (const s of trap.strips) {
+      s.punten.forEach((punt, i) => {
+        const w = wandBij(wanden(rompen[i]!), punt);
+        if (w) uit.push({ blok: w.blok, code: w.code, punt, x: r4(punt[2] >= 0 ? punt[0] - w.min[0] : w.max[0] - punt[0]), y: r4(punt[1] - w.min[1]), d });
+        for (const blok of s.blokken) uit.push({ blok, code: trap.stripCode, punt, x: r4(trap.strip.breedte / 2 + i * trap.d), y: r4(trap.strip.breedte / 2), d });
+      });
+    }
+  }
   return uit;
 }
 

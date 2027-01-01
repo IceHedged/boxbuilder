@@ -13,9 +13,9 @@ import { DOOS } from "./zones";
  * FA3: de letters per plaats in de boom. Een zwenkbak op laag 1: Z; een tweede soort op dezelfde plaats: de letter met R
  * (ZR). Een zwenkbak op een zwenkbak: ZB, ZC, ZD (voorlopig: het besluit van STOP 1 noemt Z2, Z3 en Z4, maar "AZ2" is
  * ook het tweede exemplaar van de bodem AZ op het grijsbord). Vast op de rand (de middenbak): ZM; los: ZL; de romp onder
- * de doos: ZO. De kap (ZK) en de trap (ZT) volgen bij hun koppeling.
+ * de doos: ZO. Een bakje van een trap: ZT. De kap (ZK) volgt bij haar koppeling.
  */
-export const ROMP_LETTER = { zwenk: ["Z", "ZB", "ZC", "ZD"], vast: "ZM", los: "ZL", onder: "ZO", over: ["ZE", "ZF", "ZG", "ZH"] } as const;
+export const ROMP_LETTER = { zwenk: ["Z", "ZB", "ZC", "ZD"], vast: "ZM", los: "ZL", onder: "ZO", trap: "ZT", over: ["ZE", "ZF", "ZG", "ZH"] } as const;
 
 /** AK3: het aantal zwenkkoppelingen van een romp tot de eerste romp (een zwenkbak op de doos: 1). */
 export function zwenkDiepte(ob: Opbouw, romp: string): number {
@@ -28,6 +28,13 @@ export function zwenkDiepte(ob: Opbouw, romp: string): number {
     nu = k.ouder ?? DOOS;
   }
   return n;
+}
+
+/** AT1: het hoeveelste bakje van onderen van een trap deze romp is (vanaf 1); geen bakje van een trap: undefined. */
+function trapNummer(ob: Opbouw, romp: string): number | undefined {
+  const armstel = (n: string) => { const k = ob.knopen[n]?.koppeling; return k?.soort === "zwenk" && ob.armstellen?.[k.armstel]?.soort === "trap" ? k.armstel : undefined; };
+  const eigen = armstel(romp);
+  return eigen === undefined ? undefined : Object.keys(ob.knopen).filter((n) => armstel(n) === eigen).indexOf(romp) + 1;
 }
 
 /** De kant van een romp: de zone links of rechts van haar of van haar eerste voorouder met zo'n zone. */
@@ -54,7 +61,7 @@ export function rompLetters(o: Pick<Ontwerp, "modulair">, soorten: readonly { ro
     const romp = s.rompen[0]!;
     if (s.rompen.includes(DOOS)) continue;
     const k = ob.knopen[romp];
-    const eerste = romp === ob.onder ? ROMP_LETTER.onder : k?.koppeling.soort === "los" ? ROMP_LETTER.los : k?.koppeling.soort === "vast" ? ROMP_LETTER.vast : ROMP_LETTER.zwenk[Math.min(4, Math.max(1, zwenkDiepte(ob, romp))) - 1]!;
+    const eerste = romp === ob.onder ? ROMP_LETTER.onder : k?.koppeling.soort === "los" ? ROMP_LETTER.los : k?.koppeling.soort === "vast" ? ROMP_LETTER.vast : trapNummer(ob, romp) !== undefined ? ROMP_LETTER.trap : ROMP_LETTER.zwenk[Math.min(4, Math.max(1, zwenkDiepte(ob, romp))) - 1]!;
     const letter = [eerste, `${eerste}R`, ...ROMP_LETTER.over].find((x) => !bezet.has(x)) ?? `${eerste}R`;
     bezet.add(letter);
     for (const n of s.rompen) uit.set(n, letter);
@@ -67,6 +74,7 @@ export const LETTER_NAMEN: readonly (readonly [RegExp, string])[] = [
   [/^(.+)ZMR$/, "box.romp.middenbak"],
   [/^(.+)ZLR$/, "box.romp.losseBak"],
   [/^(.+)Z[BCD]R$/, "box.romp.zwenkBoven"],
+  [/^(.+)ZTR?$/, "box.romp.trapBakje"],
   [/^(.+)ZR$/, "box.romp.zwenkRechts"],
   [/^(.+)ZM$/, "box.romp.middenbak"],
   [/^(.+)ZL$/, "box.romp.losseBak"],
@@ -86,6 +94,8 @@ export function rompNaamVan(o: Pick<Ontwerp, "modulair">, romp: string): RompNaa
   const k = ob.knopen[romp];
   if (k?.titel) return { sleutel: "box.romp.titel", nummer: k.titel };
   if (romp === ob.onder) return { sleutel: isLadekast(o) ? "box.romp.ladekast" : "box.romp.onder" };
+  const trap = trapNummer(ob, romp);
+  if (trap !== undefined) return { sleutel: "box.romp.trapBakjeNr", nummer: trap };
   const kant = kantVan(ob, romp);
   if (!k || k.koppeling.soort === "zwenk") {
     const diepte = k ? zwenkDiepte(ob, romp) : 1;
@@ -111,6 +121,7 @@ export function soortNaamVan(o: Pick<Ontwerp, "modulair">, romp: string): RompNa
   if (romp === ob.onder) return rompNaamVan(o, romp)!;
   if (k?.koppeling.soort === "los") return { sleutel: "box.romp.losseBak" };
   if (k?.koppeling.soort === "vast") return { sleutel: "box.romp.vasteBak", nummer: lagenVan(ob, DOOS).get(romp) ?? 1 };
+  if (trapNummer(ob, romp) !== undefined) return { sleutel: "box.romp.trapBakje" };
   const diepte = zwenkDiepte(ob, romp);
   return diepte > 1 ? { sleutel: "box.romp.zwenkLaag", nummer: diepte } : { sleutel: "box.romp.zwenkBak" };
 }

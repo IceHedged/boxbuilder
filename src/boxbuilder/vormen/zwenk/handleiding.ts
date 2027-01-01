@@ -10,7 +10,7 @@ import { context, stapBlokken } from "../../kern/handleiding";
 import type { VormHandleiding } from "../../kern/contract/vorm";
 import { ZWENKDOOS } from ".";
 import { ZWENK } from "../../kern/modulair/boom";
-import { ARMEN_OP_DOOS, GROEP_ARM, GROEP_SPLITPEN, splitpenBlokken, SPLITPEN_CODE, SPLITPEN_KOP_RAND, zwenkMaten, zwenkStand, type ZwenkArm } from "./regels";
+import { ARMEN_OP_DOOS, BAKJES_OP_STRIPS, GROEP_ARM, GROEP_SPLITPEN, splitpenBlokken, SPLITPEN_CODE, SPLITPEN_KOP_RAND, STRIPS_OP_ROMP, zwenkMaten, zwenkStand, type ZwenkArm } from "./regels";
 import { kantelen, type Samenvoeging } from "../../kern/onderdelen";
 import { blokTussen, inverseMat, omhulling, transformeer, type Blok3D, type Vec3 } from "../../kern/ruimte";
 import { standVan } from "../../kern/stand";
@@ -214,9 +214,19 @@ function naastDoos(armen: Blok3D[], doos: Blok3D[]): Blok3D[] {
   });
 }
 
+/** 27.35, HB7 (0.9.12, voorlopig): een trap: één beeld per stap; de beelden met de strip rechtop volgen bij de handleiding van de trap. */
+function trapSamen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dicht: Blok3D[]): Beeld[] {
+  const nieuw = new Set(c.stap.nieuw);
+  const strips = s.id.startsWith(STRIPS_OP_ROMP);
+  const lid = strips ? "lid.trapStrip" : "lid.trapBakje";
+  uit.voeg({ soort: "plaatsen", zin: zin(strips ? "beeld.trapStrips" : "beeld.trapBakjes", {}, { actie: lid }), noemt: [lid], delen: delenVan([...dicht, ...splitpenBlokken(c.r).filter((k) => !strips || k.id.endsWith(".doos"))], (b) => (nieuw.has(b.id) ? "actie" : "rest")) });
+  return uit.lijst;
+}
+
 /** ZN3, ZN4, V603: "armen op de doos" en "zwenkbakken op de armen". */
 export function zwenkSamen(c: ReceptContext, s: Samenvoeging, uit: Beelden, dicht: Blok3D[]): Beeld[] {
   const plan = c.r.modulair!.zwenk!;
+  if ([STRIPS_OP_ROMP, BAKJES_OP_STRIPS].some((x) => s.id === x || s.id.startsWith(`${x}.`))) return trapSamen(c, s, uit, dicht);
   const koppen = splitpenBlokken(c.r);
   // (27.35, HB3: de armen op een andere ouder dan de doos heten "armenOpDoos.<ouder>")
   const opDoos = s.id === ARMEN_OP_DOOS || s.id.startsWith(`${ARMEN_OP_DOOS}.`);

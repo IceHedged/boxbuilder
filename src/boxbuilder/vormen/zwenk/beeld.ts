@@ -23,6 +23,7 @@ type Plan = NonNullable<NonNullable<Doos["modulair"]>["zwenk"]>;
  */
 export function opzijPerRomp(plan: Plan): Map<string, number> {
   const ouder = new Map<string, string>([...plan.bakken.flatMap((b) => (b.maten ? [[b.romp, b.maten.ouder] as const] : [])), ...(plan.anderen ?? []).map((a) => [a.romp, a.ouder] as const)]);
+  // (AT2: een bakje van een trap staat op de ouder; haar weg opzij telt al vanaf de ouder)
   const eigen = new Map(plan.bakken.map((b) => [b.romp, (b.kant === "links" ? -1 : 1) * (b.maten?.opzij ?? plan.opzij)]));
   const uit = new Map<string, number>();
   const van = (romp: string, diepte = 0): number => {
@@ -66,7 +67,8 @@ function openBakken(r: Doos, voor = ""): Kist[] {
     const k = b.romp === eigen ? undefined : kartonVan(r, b.voor);
     if (!k) return [];
     const dx = (opzij.get(b.romp) ?? 0) - weg;
-    return [{ min: [k.min[0] + dx, k.min[1], k.min[2]] as Vec3, max: [k.max[0] + dx, k.max[1], k.max[2]] as Vec3 }];
+    const dy = "trap" in b && b.trap ? (b.maten?.omhoog ?? 0) : 0; // 27.35, AT2 (0.9.12): een trap staat open hoger
+    return [{ min: [k.min[0] + dx, k.min[1] + dy, k.min[2]] as Vec3, max: [k.max[0] + dx, k.max[1] + dy, k.max[2]] as Vec3 }];
   });
 }
 

@@ -1,0 +1,100 @@
+// H27, 27.35 AT1, AT3, AT4, AT7, AK7, BO2, BO5, KA3 (0.9.12, fase E): de trappen van een ontwerp: welke bakjes aan welk
+// armstel hangen, met hun maten (koppeling/trap.ts), en wat daarbij geweigerd of gemeld wordt. Dit bestand hoort bij de
+// laag van de regels. Zuivere functies, geen DOM. Alle maten in mm.
+import { rondKarton } from "../../kern/afronden";
+import { ZWENK, ZWENK_SPLITPEN } from "../../kern/modulair/boom";
+import { rompSoorten } from "../../kern/modulair/rompen";
+import { P, standaardInstellingen, type Ontwerp } from "../../kern/ontwerp";
+import type { Controlefout } from "./controles";
+import { TRAP, trapMaten, type TrapMaten } from "./koppeling/trap";
+import { opbouwVan, werkwijze, type Armstel } from "./opbouw";
+import { ARMSTEL, armstelKeuze, rompMaten, type RompMaat } from "./zones";
+
+/** AT1: één trap: het armstel, de ouder, de bakjes van onder naar boven, de velden van het armstel en de maten. */
+export interface Trapstel {
+  armstel: string;
+  ouder: RompMaat;
+  rompen: RompMaat[];
+  keuze: Required<Armstel>;
+  m: TrapMaten;
+}
+
+/** AT1, AK7, BO2: elke trap van het ontwerp: per armstel en per ouder één, in de volgorde van de boom. Dezelfde invoer als het bouwen. */
+export function trapStellen(o: Ontwerp): Trapstel[] {
+  const ob = opbouwVan(o);
+  const w = werkwijze(o);
+  const t = o.instellingen.t ?? standaardInstellingen.t;
+  const { rompen } = rompMaten(o);
+  const groepen = new Map<string, RompMaat[]>();
+  for (const r of rompen) {
+    const kp = r.knoop?.koppeling;
+    if (kp?.soort !== "zwenk" || ob.armstellen?.[kp.armstel]?.soort !== "trap") continue;
+    const sleutel = `${kp.armstel}|${r.ouder}`;
+    groepen.set(sleutel, [...(groepen.get(sleutel) ?? []), r]);
+  }
+  return [...groepen].flatMap(([sleutel, leden]): Trapstel[] => {
+    const armstel = sleutel.slice(0, sleutel.indexOf("|"));
+    const ouder = rompen.find((x) => x.naam === leden[0]!.ouder);
+    if (!ouder) return [];
+    const keuze = armstelKeuze(ob.armstellen![armstel], w);
+    const b = leden[0]!.bak.bekleed;
+    const m = trapMaten({ ouder: ouder.bak.bekleed.lengte, lengte: b.lengte, h: b.hoogte, n: leden.length, openHoek: keuze.openHoek, t, p: P, lagen: keuze.lagen, breedte: keuze.breedte, splitpen: keuze.splitpen, gatSpel: w.gatSpel, spreiden: w.spreiden, ...(w.been !== undefined ? { been: w.been } : {}) });
+    return [{ armstel, ouder, rompen: leden, keuze, m }];
+  });
+}
+
+export type Trapcode = "trapAantal" | "trapGelijk" | "trapHoek" | "trapLengte" | "zwenkHoogte" | "opbouwMaatKlein" | "opbouwArmstelMaat" | "zwenkSplitpen";
+
+/** AT7: de kleinste Li van de ouder van deze trap: haar bakjes volgen haar lengte. */
+export const trapKleinsteLengte = (o: Ontwerp, s: Trapstel): number => rondKarton(s.m.kleinsteOuder - 2 * P - 2 * (o.instellingen.t ?? standaardInstellingen.t), "om");
+
+/**
+ * AT1, AT3, AT4, AT7, AK7: wat bij een trap niet mag; zij wordt dan niet gebouwd. `trapAantal`: geen 2 tot en met 4
+ * bakjes. `trapGelijk`: de bakjes zijn niet één soort (maten en inhoud), of het armstel draagt bakjes op twee ouders.
+ * `zwenkHoogte`: rond een draaipunt blijft geen 12 over (ZN2). `opbouwArmstelMaat`, `zwenkSplitpen`: het kader van AK7.
+ * `trapHoek`: de open hoek buiten 90° tot en met 120° (voorlopig), of bij deze strip geen plaats voor de stopnok.
+ * `trapLengte`: het laatste draaipunt blijft geen 12 van het eind van het bakje: met de kleinste Li van de ouder (een
+ * vastgezette Li van de bakjes: `opbouwMaatKlein`).
+ */
+export function trapFouten(o: Ontwerp): Controlefout<Trapcode>[] {
+  const stellen = trapStellen(o);
+  if (!stellen.length) return [];
+  const t = o.instellingen.t ?? standaardInstellingen.t;
+  const soorten = rompSoorten(o);
+  const uit: Controlefout<Trapcode>[] = [];
+  for (const [i, s] of stellen.entries()) {
+    const romp = s.rompen[0]!.naam;
+    const { keuze, m } = s;
+    if (s.rompen.length < TRAP.min || s.rompen.length > TRAP.max) uit.push({ code: "trapAantal", romp, waarden: { aantal: s.rompen.length, min: TRAP.min, max: TRAP.max } });
+    const eenSoort = soorten.some((x) => s.rompen.every((r) => x.rompen.includes(r.naam)));
+    if (!eenSoort || stellen.findIndex((x) => x.armstel === s.armstel) !== i) uit.push({ code: "trapGelijk", romp, waarden: {} });
+    const kader = uit.length;
+    for (const [maat, w, min, max] of [["lagen", keuze.lagen, ARMSTEL.lagenMin, ARMSTEL.lagenMax], ["breedte", keuze.breedte, ARMSTEL.breedteMin, ARMSTEL.breedteMax]] as const) {
+      if (!(w >= min - 1e-9 && w <= max + 1e-9 && (maat === "breedte" || Number.isInteger(w)))) uit.push({ code: "opbouwArmstelMaat", romp, waarden: { maat, waarde: w, min, max } });
+    }
+    if (!(keuze.splitpen >= ZWENK_SPLITPEN.min && keuze.splitpen <= ZWENK_SPLITPEN.max)) uit.push({ code: "zwenkSplitpen", romp, waarden: { doorsnee: keuze.splitpen, min: ZWENK_SPLITPEN.min, max: ZWENK_SPLITPEN.max } });
+    // AT3, ZN2: in een bakje 15 eronder en 12 erboven; in de ouder (h − 15) erboven en 12 eronder
+    const minBak = TRAP.boven + ZWENK.rand - P;
+    const hb = s.rompen[0]!.bak.karton.hoogte;
+    if (hb < minBak - 1e-9) uit.push({ code: "zwenkHoogte", romp, waarden: { deel: "bak", hoogte: hb, min: rondKarton(minBak, "om") } });
+    else if (s.ouder.bak.bekleed.hoogte < m.diep + ZWENK.rand - 1e-9) uit.push({ code: "zwenkHoogte", romp, waarden: { deel: "doos", hoogte: s.ouder.bak.bekleed.hoogte, min: m.diep + ZWENK.rand } });
+    // (de nok en de lengte rekenen met een hoogte en een breedte binnen hun kader)
+    if (uit.length > kader) continue;
+    if (!m.nokPast) uit.push({ code: "trapHoek", romp, waarden: { hoek: keuze.openHoek, min: TRAP.hoek.min, max: TRAP.hoek.max } });
+    else if (!m.past) {
+      const vast = s.rompen[0]!.knoop?.maten?.Li;
+      const nodig = rondKarton(m.kleinsteBakje - 2 * P - 2 * t, "om");
+      if (vast !== undefined && nodig <= s.ouder.bak.bekleed.lengte - 2 * P - 2 * t + 1e-9) uit.push({ code: "opbouwMaatKlein", romp, waarden: { maat: "Li", waarde: vast, min: nodig } });
+      else uit.push({ code: "trapLengte", romp, waarden: { lengte: s.ouder.Li, min: trapKleinsteLengte(o, s) } });
+    }
+  }
+  return uit;
+}
+
+/** BO5: het been van de splitpen te kort voor de strip, de wand en het spreiden: de melding `splitpenKort`, per trap. */
+export function trapSplitpenKort(o: Ontwerp): Controlefout<"splitpenKort">[] {
+  return trapStellen(o).flatMap((s) => {
+    const { lengte, nodig } = s.m.splitpen;
+    return nodig !== undefined && lengte < nodig - 1e-9 ? [{ code: "splitpenKort" as const, romp: s.rompen[0]!.naam, waarden: { been: lengte, nodig, lagen: s.keuze.lagen } }] : [];
+  });
+}

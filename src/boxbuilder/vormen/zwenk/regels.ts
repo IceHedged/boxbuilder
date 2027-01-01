@@ -32,6 +32,8 @@ import { rompLetters, rompNaamVan, soortNaamVan, zwenkDiepte } from "./namen";
 import { metRompModules } from "./modules";
 import { heeftOpbouw, opbouwVan, werkwijze } from "./opbouw";
 import { rompMaten } from "./zones";
+import { bouwTrappen, type TrapPlan } from "./trap-bouw";
+import { trapFouten, trapKleinsteLengte, trapStellen } from "./trap-regels";
 
 export type { ZwenkArm };
 
@@ -63,6 +65,8 @@ export function metZwenk(o: Ontwerp, w: ZwenkWijziging): Ontwerp {
 export interface ZwenkBakPlan extends LadetorenRomp {
   kant: "links" | "rechts";
   armen: ZwenkArm[];
+  /** 27.35, AT1 (0.9.12): een bakje van een trap (`plan.trappen`), het hoeveelste van onderen; `armen` is dan leeg. In `maten` is `omhoog` dan de hoogte open. */
+  trap?: { armstel: string; nr: number };
   /**
    * ZN4 (V567): de lades van deze bak die door haar wand aan de naad schuiven (naar de andere bak toe): zij kunnen alleen
    * open als de bakken uit zijn en doen in KB5 met de bakken dicht niet mee.
@@ -102,6 +106,8 @@ export interface ZwenkPlan {
   anderen?: (LadetorenRomp & { koppeling: "vast" | "los"; ouder: string; beweegt: boolean; naadLades?: string[] })[];
   /** 27.35, OB8 (0.9.12): de romp onder de doos (een ladevak of een ladekast), op negatieve y; ontbreekt: geen. */
   onder?: OnderPlan;
+  /** 27.35, AT1–AT6 (0.9.12): de trappen; ontbreekt: geen. */
+  trappen?: TrapPlan[];
   /** 27.35, BO1 (0.9.12): de werkwijze boren; ontbreekt: aftekenen en prikken. */
   gaten?: "boren";
 }
@@ -125,7 +131,7 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
   const fouten = zwenkFouten(o);
   // ZN2 (V528; MR22: een maat die een kader breekt, gaat door met een melding): passen de armen niet (`zwenkLengte`) of
   // de draaipunten niet (`zwenkHoogte`), dan worden de bakken en de armen gemeld en NIET gebouwd: de doos staat er alleen
-  const metBakken = !fouten.some((f) => f.code === "zwenkLengte" || f.code === "zwenkHoogte" || f.code.startsWith("armstelPlaats")) && !(heeftOpbouw(o) && zwenkStellen(o).some((s) => !s.a.past));
+  const metBakken = !fouten.some((f) => f.code === "zwenkLengte" || f.code === "zwenkHoogte" || f.code.startsWith("armstelPlaats")) && !(heeftOpbouw(o) && zwenkStellen(o).some((s) => !s.a.past)) && !trapFouten(o).length;
   const doosR = berekenRomp(rompen[0]!.ontwerp);
   const meldingen: TemplateMelding[] = [];
   const gezien = new Set<string>();
@@ -146,7 +152,7 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
     }
   };
   // (27.35, AK1: met een eigen opbouw per romp; 0 = geen bak aan een armstel volgt de lengte van de doos)
-  const kleinsteLengte = heeftOpbouw(o) ? (kleinsteDoos(o) ?? 0) : zwenkKleinsteLengte(o);
+  const kleinsteLengte = heeftOpbouw(o) ? Math.max(kleinsteDoos(o) ?? 0, ...trapStellen(o).map((s) => trapKleinsteLengte(o, s))) : zwenkKleinsteLengte(o);
   const graden = (rad: number) => (rad * 180) / Math.PI;
   const plan: ZwenkPlan = {
     bak: { lengte: r6(bak.bekleed.lengte), breedte: r6(bak.bekleed.breedte), hoogte: r6(bak.bekleed.hoogte), netto: { lengte: r6(bak.netto.lengte), breedte: r6(bak.netto.breedte) }, hr: r6(maten.hr) },
@@ -216,7 +222,7 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
     const maat = afgeleid.get(x.romp);
     const ouder = maat?.ouder !== undefined ? afgeleid.get(maat.ouder) : undefined;
     const kp = maat?.knoop?.koppeling;
-    if (!maat || !ouder || !kp) continue;
+    if (!maat || !ouder || !kp || (kp.soort === "zwenk" && ob.armstellen?.[kp.armstel]?.soort === "trap")) continue; // (een trap: hieronder)
     const matrix = schuif([maat.x, maat.y, 0]);
     const soort = soorten.findIndex((y) => y.rompen.includes(x.romp));
     const letter = letters.get(x.romp) ?? ZWENK_LETTER;
@@ -258,6 +264,14 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
     plan.bakken.push(info);
   }
   if (vast.length) plan.anderen = vast;
+  // 27.35, AT1–AT6 (0.9.12, fase E): de trappen: de bakjes, de strips en de stopnokken
+  const trap = bouwTrappen(o, { bereken: (n) => berekenRomp(rompen.find((x) => x.romp === n)!.ontwerp, n), voor: (n) => rompen.find((x) => x.romp === n)!.voor, letter: (n) => letters.get(n) ?? ZWENK_LETTER, soort: (n) => soorten.findIndex((y) => y.rompen.includes(n)), opties });
+  if (trap.plannen.length) [plan.trappen, plan.splitpen] = [trap.plannen, { ...plan.splitpen, aantal: trap.plannen.reduce((n, x) => n + x.splitpen.aantal, plan.splitpen.aantal) }];
+  plan.bakken.push(...trap.bakken);
+  geplaatst.push(...trap.geplaatst);
+  armBlokken.push(...trap.blokken);
+  armScharnieren.push(...trap.scharnieren);
+  perKant = Math.max(perKant, trap.perKant);
   // AK4, AK7: de breedte met de dikste arm en de armen die verder naar buiten liggen
   if (eigen) plan.dicht = { ...plan.dicht, breedte: r6(doos.bekleed.breedte + 2 * perKant) };
   // 27.35, OB8, MO5 (0.9.12): de romp onder de doos: vast, zonder armen (koppeling/onder.ts)
@@ -290,7 +304,7 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
   for (const h of [...(doosR.hulpmiddelen ?? []), ...geplaatst.flatMap((g) => g.r.hulpmiddelen ?? [])]) voegHulpmiddel(hulpmiddelen, { ...h });
   // (27.35, BO6, AK7: per doorsnee en lengte één regel splitpennen; bij boren ook een boor per gatmaat en één priem)
   const penregels = new Map<string, { pen: ZwenkMaten["splitpen"]; aantal: number }>();
-  for (const { pen, aantal } of pennen) {
+  for (const { pen, aantal } of [...pennen, ...trap.plannen.map((x) => ({ pen: x.splitpen, aantal: x.splitpen.aantal }))]) {
     const k = `${pen.doorsnee}|${pen.lengte}`;
     penregels.set(k, { pen, aantal: (penregels.get(k)?.aantal ?? 0) + aantal });
   }
@@ -352,9 +366,9 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
   return eind({
     ...doosR,
     // RP5 (V520, V554): de doos, dan de bakken (gelijke bakken: één set met × 2, de codes met Z), dan de armen
-    karton: [...doosR.karton, ...voegSamen(geplaatst.flatMap((g) => g.r.karton)), ...armKarton],
+    karton: [...doosR.karton, ...voegSamen(geplaatst.flatMap((g) => g.r.karton)), ...armKarton, ...trap.karton],
     blokken: [...doosR.blokken, ...geplaatst.flatMap((g) => g.blokken), ...armBlokkenUit],
-    bekleding: [...doosR.bekleding, ...geplaatst.flatMap((g) => g.r.bekleding), ...armVlakken],
+    bekleding: [...doosR.bekleding, ...geplaatst.flatMap((g) => g.r.bekleding), ...armVlakken, ...trap.vlakken],
     // de buitenmaat van het karton, dicht (zoals elke template; de beklede maat van ZN1 en ZN3 staat in het plan)
     // ZN3 (V529; herstel na de volledigheidscontrole, V571): "de buitenmaat van de doos telt de armen en de koppen mee:
     // per kant 3t + 2p + 1,5": het karton 154 + 2 × 7,9 = 169,8 (bekleed 170,2). Het scherm en het voorblad lezen deze

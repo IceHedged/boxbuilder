@@ -14,9 +14,20 @@ type Resultaat = { modulair?: TemplateResultaat["modulair"]; blokken?: readonly 
 const DOOS = BASIS.zwenk.segment;
 /** Het onderdeel van de armen in het bouwplan; armen van een andere maat (ZA2, AK7): "arm.2". */
 export const ARM_DEEL = "arm";
+/** 27.35, AT4, AT6: de codes van de strip en van de stopnok van een trap, en hun onderdelen: een strip is een soort arm, de nok niet. */
+export const STRIP_CODE = "ZT";
+export const NOK_CODE = "ZN";
+export const STRIP_DEEL = `${ARM_DEEL}.strip`;
+export const NOK_DEEL = "nok";
+export const isNokDeel = (id: string | undefined): boolean => !!id?.startsWith(NOK_DEEL);
 export const isArmDeel = (id: string | undefined): boolean => id === ARM_DEEL || !!id?.startsWith(`${ARM_DEEL}.`);
-/** AK7: het onderdeel van de armen met deze code (ZA → "arm", ZA2 → "arm.2"). */
-export const armDeelVan = (code: string): string => { const n = /(\d+)$/.exec(code)?.[1]; return n === undefined ? ARM_DEEL : `${ARM_DEEL}.${n}`; };
+/** AK7: het onderdeel van de armen met deze code (ZA → "arm", ZA2 → "arm.2"; een strip ZT → "arm.strip", een nok ZN → "nok"). */
+export const armDeelVan = (code: string): string => {
+  const n = /(\d+)$/.exec(code)?.[1] ?? "";
+  if (code.startsWith(STRIP_CODE)) return `${STRIP_DEEL}${n}`;
+  if (code.startsWith(NOK_CODE)) return `${NOK_DEEL}${n}`;
+  return n === "" ? ARM_DEEL : `${ARM_DEEL}.${n}`;
+};
 
 /** De maten 3 en 4 in een zin: "3 / 4" (zoals de zin op het grijsbordvel, BO9). */
 export function maatLijst(xs: readonly number[]): string {
@@ -53,7 +64,7 @@ export function bakkenBij(r: Resultaat, onderdeel: string): Bak[] {
   if (isArmDeel(onderdeel)) {
     const code = new Map((r.blokken ?? []).map((b) => [b.id, b.code]));
     const lijst = bakken.filter((b) => b.armen.some((a) => armDeelVan(code.get(a.blokken[0]!) ?? "") === onderdeel));
-    return lijst.length ? lijst : [...bakken];
+    return lijst.length ? lijst : bakken.filter((b) => !!b.trap === onderdeel.startsWith(STRIP_DEEL));
   }
   const ouder = onderdeel === DOOS ? "" : onderdeel;
   return bakken.filter((b) => deelVan(r, b.maten?.ouder) === ouder || (ouder !== "" && deelVan(r, b.romp) === ouder));

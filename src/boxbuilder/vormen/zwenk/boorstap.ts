@@ -15,6 +15,8 @@ type Stap = Omit<HStap, "nummer" | "aanzicht">;
 
 /** De namen van de samenvoegingen van bouwplan.ts en armstel.ts (hier herhaald: de lichte laag leest de regels niet; de test houdt ze gelijk). */
 export const SAMEN = { vast: "vastOpRand", los: "losOpRand", armen: "armenOpDoos", bakken: "bakkenOpArmen" } as const;
+/** HB5, HB7: de samenvoegingen van een trap (bouwplan.ts; de test houdt ze gelijk). */
+export const SAMEN_TRAP = { nok: "nokOpWand", strips: "stripsOpRomp", bakjes: "bakjesOpStrips" } as const;
 /** BO15: de id en het recept van de stap "boren"; BO6: de codes van de splitpen met haar been, van de boor en van de priem of schroefpons bij de hulpmiddelen. */
 export const BOORSTAP = "boren";
 export const BOORGREEP = "boorgat";
@@ -28,6 +30,8 @@ const DOOS = BASIS.zwenk.segment;
 /** Een maat in een zin (de taal zet de komma niet om: zoals de uitleg van de gaten in 27.31). */
 const mm = (x: number) => String(Math.round(x * 10) / 10).replace(".", ",");
 const boort = (r: Pick<Doos, "modulair">) => r.modulair?.zwenk?.gaten === "boren";
+/** AT4, AT6: de strips en de nokken van een trap staan in de groep van de armen; hun id begint met die groep (`arm.a1.…`). */
+const isTrapBlok = (id: string) => id.startsWith(`${ARM_DEEL}.`);
 const hoortBij = (id: string | undefined, soort: string) => id === soort || !!id?.startsWith(`${soort}.`);
 /** De ouder van een samenvoeging van de armen: "" = de doos, anders het onderdeel achter de punt. */
 const ouderVan = (id: string, soort: string) => id.slice(soort.length + 1);
@@ -92,8 +96,10 @@ export function schikStappen(r: Doos, uit: Stap[]): void {
       if (ouder || boren || bak) s.uitleg = { sleutel: `samen.${ouder ? sleutel : soort}.uitleg${boren ? "Boren" : ""}${bak ? "Een" : ""}` };
     }
   }
+  // HB5, HB7, AT8: de trap: de kop en de uitleg (voorlopig zonder de naam van de ouder: het proefstuk heeft er één)
+  for (const s of uit) for (const soort of [SAMEN_TRAP.nok, SAMEN_TRAP.strips, SAMEN_TRAP.bakjes]) if (hoortBij(s.samenvoeging, soort)) [s.kop, s.uitleg] = [{ sleutel: `samen.${soort}.kop` }, { sleutel: `samen.${soort}.uitleg` }];
   // AK7: armen van meer maten zijn meer onderdelen: op de ouder zijn zij allemaal nieuw, bij de bakken geen ervan
-  const armen = new Set(r.blokken.filter((b) => b.groep === ARM_DEEL).map((b) => b.id));
+  const armen = new Set(r.blokken.filter((b) => b.groep === ARM_DEEL && !isTrapBlok(b.id)).map((b) => b.id));
   if (new Set(r.blokken.filter((b) => armen.has(b.id)).map((b) => b.code)).size > 1)
     for (const s of uit) {
       if (hoortBij(s.samenvoeging, SAMEN.armen)) s.nieuw = s.zichtbaar.filter((id) => armen.has(id) && bakkenOp(r, ouderVan(s.samenvoeging!, SAMEN.armen)).some((b) => b.armen.some((a) => a.blokken.includes(id))));
@@ -157,6 +163,10 @@ export function splitpenVan(r: Pick<Doos, "modulair"> & Partial<Doos> & Pick<Tem
   const plan = r.modulair!.zwenk!;
   const soort = [SAMEN.armen, SAMEN.bakken].find((x) => hoortBij(stap, x));
   const been = boort(r) ? { been: true } : {};
+  // AT5, HB7: 4 splitpennen in de ouder, en 4 per bakje
+  const trapStap = [SAMEN_TRAP.strips, SAMEN_TRAP.bakjes].find((x) => hoortBij(stap, x));
+  const trap = trapStap ? (plan.trappen ?? []).find((x) => deelVan(r, x.ouder) === ouderVan(stap!, trapStap)) : undefined;
+  if (trap) return { ...plan.splitpen, doorsnee: trap.splitpen.doorsnee, gat: trap.splitpen.gat, lengte: trap.splitpen.lengte, inStap: trap.strips.length * (trapStap === SAMEN_TRAP.strips ? 1 : trap.rompen.length), ...been };
   if (!soort) {
     const gaten = stap === undefined ? [] : [...new Set(gatenBij(r, stap))];
     return { ...plan.splitpen, ...(gaten.length === 1 ? { gat: gaten[0]! } : gaten.length > 1 ? { gatTekst: maatLijst(gaten) } : {}), ...been };
@@ -189,7 +199,7 @@ export function stapNodig(r: Doos, s: Pick<HStap, "id" | "vormstap" | "samenvoeg
     const delen = Object.entries(telling.perCode).map(([code, n]) => `${code}: ${maten.length === 1 ? n : maten.flatMap((m) => { const k = gaten.filter((g) => g.code === code && g.d === m).length; return k ? [`${k} × ${mm(m)} mm`] : []; }).join(" + ")}`).join(", ");
     return { hulp: maten.map((m) => ({ sleutel: "hulp.boor", waarden: { d: mm(m) } })), notities: [{ sleutel: "nodig.boorgaten", waarden: { delen, n: String(telling.totaal), d } }] };
   }
-  if ([SAMEN.armen, SAMEN.bakken].some((x) => hoortBij(s.samenvoeging, x))) return { hulp: [{ sleutel: "hulp.priemPons" }] };
+  if ([SAMEN.armen, SAMEN.bakken, SAMEN_TRAP.strips, SAMEN_TRAP.bakjes].some((x) => hoortBij(s.samenvoeging, x))) return { hulp: [{ sleutel: "hulp.priemPons" }] };
   return undefined;
 }
 

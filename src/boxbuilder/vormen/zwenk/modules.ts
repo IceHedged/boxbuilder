@@ -159,10 +159,13 @@ export function moduleFouten(o: Ontwerp): Modulefout[] {
   const { p } = dikten(o);
   const maten = rompMaten(o).rompen;
   const uit: Modulefout[] = [];
+  const isTrap = (n: string) => { const k = ob.knopen[n]?.koppeling; return k?.soort === "zwenk" && ob.armstellen?.[k.armstel]?.soort === "trap"; };
+  const trapOnder = new Set(maten.filter((x) => isTrap(x.naam) && maten.some((y) => y.ouder === x.ouder && isTrap(y.naam) && y.y > x.y)).map((x) => x.naam));
   for (const r of alleRompen(o)) {
     const ruimte = r.ontwerp.modulair?.ruimte;
     if (!ruimte) continue;
-    const bezet = ietsOpRand(o, r.romp);
+    // 27.35, AT2 (0.9.12): boven een bakje van een trap staat ook open het volgende bakje
+    const bezet = ietsOpRand(o, r.romp) || trapOnder.has(r.romp);
     const doos = ruimte.handvat || bezet ? doosMaten(r.ontwerp) : undefined;
     if (ruimte.handvat && doos) {
       const breedte = r6(doos.maten.A + 2 * p);
@@ -172,10 +175,10 @@ export function moduleFouten(o: Ontwerp): Modulefout[] {
     if (!bezet || !doos) continue;
     // de doos: de kanten waar een zwenkbak hangt, en langs de lengte de stukken rand waar een romp zonder armen staat
     const kinderen = maten.filter((x) => x.ouder === r.romp && x.zone !== undefined);
-    const zwenkKant = new Set<Kant>(kinderen.filter((x) => x.koppeling === "zwenk").map((x) => (x.kant === -1 ? "links" : "rechts")));
-    const stil = kinderen.filter((x) => x.koppeling !== "zwenk").map((x) => [x.x - x.bak.bekleed.lengte / 2, x.x + x.bak.bekleed.lengte / 2] as const);
+    const zwenkKant = new Set<Kant>(kinderen.filter((x) => x.koppeling === "zwenk" && x.kant !== undefined).map((x) => (x.kant === -1 ? "links" : "rechts")));
+    const stil = kinderen.filter((x) => x.koppeling !== "zwenk" || x.kant === undefined).map((x) => [x.x - x.bak.bekleed.lengte / 2, x.x + x.bak.bekleed.lengte / 2] as const);
     const begin = (maten.find((x) => x.naam === r.romp)?.x ?? 0) - doos.netto.lengte / 2;
-    const vast = kinderenVan(ob, r.romp, DOOS).some((n) => ob.knopen[n]!.koppeling.soort !== "zwenk") || r.romp === ob.onder;
+    const vast = kinderenVan(ob, r.romp, DOOS).some((n) => ob.knopen[n]!.koppeling.soort !== "zwenk" || isTrap(n)) || r.romp === ob.onder;
     for (const v of doos.vakken) {
       const zij = buitenwanden(v, doos.netto).map((w: { kant: Kant }) => w.kant).filter((k) => k === "links" || k === "rechts");
       // op de doos: het vak tegen een kopwand waar een zwenkbak hangt, weigert `zwenkRand` al; tegen een andere kopwand telt
