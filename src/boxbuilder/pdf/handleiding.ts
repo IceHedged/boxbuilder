@@ -318,7 +318,7 @@ export function grijsbordPaginas(stuklijst: Stuklijst, tk: HandleidingTeksten, k
       const ind = verdeelInTegels(a.vel);
       const tegels = tegelsMetInhoud(ind, inhoudVan(a));
       const codes = new Set(tegels.map((x) => x.code));
-      const tt = { printinstructie: tk.t("print.instructie"), controle: tk.t("print.controle"), overzicht: tk.t("print.overzicht"), titel, getal: tk.g };
+      const tt = { printinstructie: tk.t("print.instructie"), controle: tk.t("print.controle"), overzicht: tk.t("print.overzicht"), titel, getal: tk.g, ...(boorgaten ? { codes: tk.t("boren.codeZin") } : {}) }; // 27.35, FA13, BO11: de codes op de tegels
       print.push({ titel: `${tk.t("print.overzicht")} – ${titel}`, maak: () => overzichtSvg(a, ind, tegels, KARTON_VEL, tt) });
       for (const tegel of tegels) {
         print.push({ titel: `${tegel.code} – ${titel}`, formaat: ind.oriëntatie, maak: () => tegelSvg(a, ind, tegel, KARTON_VEL, tt, codes, inkepingenOpVel(a, stuklijst, instelling.stukLetter), [...gatenOpVel(a, stuklijst, instelling.stukLetter), ...kruisjesOpVel(a, boorgaten, stuklijst, instelling.stukLetter)]) }); // H28, MG9; H30, OP5; 27.35, BO11

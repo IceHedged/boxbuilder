@@ -19,9 +19,24 @@ const n3 = (n: number) => String(Math.round(n * 1000) / 1000 + 0);
 const r1 = (n: number) => Math.round(n * 10) / 10 + 0;
 
 /**
+ * BO11 (0.9.12, nakijkronde E, bevinding 1): kettingmaten. Waar begint de maat van het gat op plaats `eigen` (langs een
+ * zijde van het deel, lengte `zijde`)? Bij de rand van het deel (`begin`: de kant van 0, of de andere), of bij het
+ * dichtstbijzijnde kruisje dat daartussen op dezelfde lijn ligt. Zo loopt geen maatlijn door een ander kruisje en staat
+ * elk getal tussen zijn eigen twee punten. `buren`: de plaatsen van alle kruisjes op die lijn (ook `eigen`). Een rij van
+ * drie of meer gaten op gelijke afstanden (een strip) is één ketting vanaf de kant van 0; `nul`: daar is een rand.
+ */
+export function ketting(eigen: number, zijde: number, begin: boolean, buren: readonly number[], nul = true): number {
+  const rij = [...buren].sort((p, q) => p - q);
+  const gelijk = nul && rij.length > 2 && rij.slice(1).every((p, i) => Math.abs(p - rij[i]! - (rij[1]! - rij[0]!)) < 0.01);
+  const vanNul = gelijk || begin;
+  const tussen = rij.filter((p) => (vanNul ? p < eigen - 1e-6 : p > eigen + 1e-6));
+  return vanNul ? Math.max(0, ...tussen) : Math.min(zijde, ...tussen);
+}
+
+/**
  * BO11: de kruisjes van de boorgaten van de delen op dit vel (velcoördinaten), elk met twee maten: van de dichtstbijzijnde
- * staande rand en van de dichtstbijzijnde liggende rand van het deel tot het midden van het kruisje. Het deel ligt op het
- * vel met zijn draaiing (SM13), zoals een gat (OP5). Een plaat met een `vorm` (een wand met een uitsparing, een
+ * staande rand en van de dichtstbijzijnde liggende rand van het deel tot het midden van het kruisje. Ligt er op die lijn
+ * al een ander kruisje, dan begint de maat daar (een kettingmaat, `ketting`). Het deel ligt op het vel met zijn draaiing (SM13), zoals een gat (OP5). Een plaat met een `vorm` (een wand met een uitsparing, een
  * handvatschot) ligt zoals haar vorm: daar ligt y = 0 boven op het vel (zoals `gatenOpVel` en het snijbestand).
  * BO12: zonder boorgaten: leeg.
  */
@@ -41,18 +56,21 @@ export function kruisjesOpVel(a: Aftekening, boorgaten: BoorgatenPerCode | undef
     const opPlaat = (x: number, y: number) => inVeelhoek({ x, y: V(y) }, u.contour);
     // BO11: vanaf de dichtstbijzijnde rand: een korte maatlijn; is die rand daar weg (een uitsparing), dan vanaf de andere
     const rand = (dichtst: boolean, hier: boolean, daar: boolean) => (dichtst ? hier || !daar : hier && !daar);
-    for (const g of lijst) {
-      // een deel met een eigen maat (vrij boetseren) waar het gat niet meer op ligt: geen kruisje (zoals het snijbestand)
-      if (!opPlaat(g.x, g.y)) continue;
+    // een deel met een eigen maat (vrij boetseren) waar het gat niet meer op ligt: geen kruisje (zoals het snijbestand)
+    const er = lijst.filter((g) => opPlaat(g.x, g.y));
+    for (const g of er) {
       const midden = T(g.x, g.y);
       const h = BOORKRUIS / 2;
       const links = rand(g.x <= L - g.x, opPlaat(0, g.y), opPlaat(L, g.y));
       const onder = rand(g.y <= B - g.y, opPlaat(g.x, 0), opPlaat(g.x, B));
+      // op één lijn: de middens liggen hoogstens een halve arm uit elkaar, zodat de maatlijn het andere kruisje raakt
+      const x0 = ketting(g.x, L, links, er.filter((q) => Math.abs(q.y - g.y) <= h).map((q) => q.x), opPlaat(0, g.y));
+      const y0 = ketting(g.y, B, onder, er.filter((q) => Math.abs(q.x - g.x) <= h).map((q) => q.y), opPlaat(g.x, 0));
       uit.push({
         label: d.label,
         soort: "kruis",
-        vanLinks: r1(links ? g.x : L - g.x),
-        vanOnder: r1(onder ? g.y : B - g.y),
+        vanLinks: r1(Math.abs(g.x - x0)),
+        vanOnder: r1(Math.abs(g.y - y0)),
         l: 0,
         b: 0,
         // BO9: het vierkant van 5 × 5 om het kruisje: daar ligt geen naam en geen maat
@@ -62,8 +80,8 @@ export function kruisjesOpVel(a: Aftekening, boorgaten: BoorgatenPerCode | undef
           { x: midden.x + h, y: midden.y + h },
           { x: midden.x - h, y: midden.y + h },
         ],
-        maatLinks: { van: T(links ? 0 : L, g.y), naar: midden },
-        maatOnder: { van: T(g.x, onder ? 0 : B), naar: midden },
+        maatLinks: { van: T(x0, g.y), naar: midden },
+        maatOnder: { van: T(g.x, y0), naar: midden },
         midden,
       });
     }

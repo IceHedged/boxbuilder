@@ -9,10 +9,12 @@ import { voorbeeldRomp } from "../../../src/boxbuilder/kern/modulair/voorbeeld-r
 import type { Ontwerp } from "../../../src/boxbuilder/kern/ontwerp";
 import { effectieveStuklijst } from "../../../src/boxbuilder/kern/stuklijst";
 import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
+import { verdeelInTegels } from "../../../src/boxbuilder/kern/tegels";
 import { grijsbordPaginas, handleidingDelen, tekstenVan } from "../../../src/boxbuilder/pdf/handleiding";
-import { BOORKRUIS, boorkruisSvg, kruisjesOpVel } from "../../../src/boxbuilder/teken/boorkruis";
+import { BOORKRUIS, boorkruisSvg, ketting, kruisjesOpVel } from "../../../src/boxbuilder/teken/boorkruis";
+import { letterKader, overlappen } from "../../../src/boxbuilder/teken/labels";
 import { boorgaten, boorgatTelling } from "../../../src/boxbuilder/vormen/zwenk/boorgaten";
-import { doos2, doos6Kaal } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
+import { doos2, doos4, doos6Kaal, proefstukTrap } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
 
 /** Wat de export doet (`handleidingDelen`): de stuklijst, de vellen en de pagina's van het grijsbord. */
 function grijsbord(o: Ontwerp, metAansluiting = true) {
@@ -93,22 +95,19 @@ describe("BO11: de kruisjes op de vellen van doos 6", () => {
     expect(draaiingen.size).toBeGreaterThan(1);
   });
 
-  it("twee maten per kruisje: van de dichtstbijzijnde randen van het deel tot het midden", () => {
+  it("twee maten per kruisje: van de dichtstbijzijnde rand, of van het kruisje dat ertussen ligt, tot het midden", () => {
     vellen.forEach((a, i) => {
       for (const k of perVel[i]!) {
         const d = a.delen.find((x) => x.label === k.label)!;
+        const anderen = perVel[i]!.filter((x) => x.label === k.label && x !== k).map((x) => x.midden);
         const lengte = (l: { van: { x: number; y: number }; naar: { x: number; y: number } }) => Math.hypot(l.naar.x - l.van.x, l.naar.y - l.van.y);
-        const opRand = (p: { x: number; y: number }) => [p.x - d.x, d.x + d.breedte - p.x, p.y - d.y, d.y + d.hoogte - p.y].some((e) => Math.abs(e) < 1e-6);
-        const staand = Math.min(k.midden.x - d.x, d.x + d.breedte - k.midden.x);
-        const liggend = Math.min(k.midden.y - d.y, d.y + d.hoogte - k.midden.y);
+        const begin = (p: { x: number; y: number }) => [p.x - d.x, d.x + d.breedte - p.x, p.y - d.y, d.y + d.hoogte - p.y].some((e) => Math.abs(e) < 1e-6) || anderen.some((q) => Math.hypot(p.x - q.x, p.y - q.y) < 1e-6);
         for (const l of [k.maatLinks, k.maatOnder]) {
-          expect(opRand(l.van), k.label).toBe(true);
+          expect(begin(l.van), k.label).toBe(true);
           expect(l.naar).toEqual(k.midden);
           // haaks op een rand
           expect(Math.min(Math.abs(l.naar.x - l.van.x), Math.abs(l.naar.y - l.van.y))).toBeLessThan(1e-6);
         }
-        // de twee maatlijnen zijn de twee kortste afstanden tot de randen: één staand, één liggend
-        expect([lengte(k.maatLinks), lengte(k.maatOnder)].sort((x, y) => x - y).map((x) => Math.round(x * 100))).toEqual([staand, liggend].sort((x, y) => x - y).map((x) => Math.round(x * 100)));
         // het getal: op 0,1 (H1.1)
         expect(Math.abs(k.vanLinks - lengte(k.maatLinks))).toBeLessThanOrEqual(0.05 + 1e-9);
         expect(Math.abs(k.vanOnder - lengte(k.maatOnder))).toBeLessThanOrEqual(0.05 + 1e-9);
@@ -266,5 +265,102 @@ describe("BO9–BO13: een plaat met een vorm (doos 2: de voorwand WU1 met de lad
     expect(eigen.stuklijst.karton.find((p) => p.eigenMaat)).toMatchObject({ label: "B2", lengte: 304, breedte: 72 });
     const k = eigen.vellen.flatMap((a) => eigen.kruisjes(a));
     for (const label of ["B1", "B2"]) expect(k.filter((x) => x.label === label), label).toHaveLength(4);
+  });
+});
+
+describe("BO11: kettingmaten (nakijkronde E, bevinding 1)", () => {
+  const voorbeelden = [["proefstuk", grijsbord(proefstukTrap())], ["doos 4", grijsbord(doos4())]] as const;
+
+  it("de regel: vanaf de rand, of vanaf het kruisje ertussen; een rij op gelijke afstanden is één ketting", () => {
+    // een wand met twee paar gaten: elk paar vanaf zijn eigen zijrand
+    const paren = [11.8, 39.8, 284.2, 312.2];
+    expect(paren.map((x) => ketting(x, 324, x <= 324 - x, paren))).toEqual([0, 11.8, 312.2, 324]);
+    // de strip: 7,5 / 60,4 / 60,4 / 60,4, alles vanaf één kant
+    const strip = [7.5, 67.9, 128.3, 188.7];
+    expect(strip.map((x) => ketting(x, 196, x <= 196 - x, strip))).toEqual([0, 7.5, 67.9, 128.3]);
+    // is daar geen rand (een uitsparing), dan niet
+    expect(strip.map((x) => ketting(x, 196, false, strip, false))).toEqual([67.9, 128.3, 188.7, 196]);
+  });
+
+  it("geen maatlijn loopt door een ander kruisje van het deel; de maten van het proefstuk", () => {
+    for (const [naam, g] of voorbeelden)
+      for (const a of g.vellen) {
+        const ks = g.kruisjes(a);
+        for (const k of ks)
+          for (const l of [k.maatLinks, k.maatOnder]) {
+            const [dx, dy] = [l.naar.x - l.van.x, l.naar.y - l.van.y];
+            const len = Math.hypot(dx, dy);
+            for (const q of ks.filter((x) => x.label === k.label && x !== k)) {
+              const langs = ((q.midden.x - l.van.x) * dx + (q.midden.y - l.van.y) * dy) / len;
+              const dwars = Math.abs((q.midden.x - l.van.x) * dy - (q.midden.y - l.van.y) * dx) / len;
+              expect(dwars <= BOORKRUIS / 2 && langs > 0.01 && langs < len - 0.01, `${naam} ${k.label}`).toBe(false);
+            }
+          }
+      }
+    const proef = voorbeelden[0][1].vellen.flatMap((a) => voorbeelden[0][1].kruisjes(a));
+    const van = (label: string) => proef.filter((k) => k.label === label).map((k) => k.vanLinks).sort((x, y) => x - y);
+    expect(van("B1")).toEqual([25.8, 32]);
+    expect(van("BZTC1")).toEqual([29.3, 32]);
+    expect(van("ZT1")).toEqual([7.5, 60.4, 60.4, 60.4]);
+  });
+
+  it("op de tekening staat elk getal naast zijn eigen lijn, tussen haar twee punten", () => {
+    for (const [naam, g] of voorbeelden)
+      g.paginas.inhoud.forEach((p, i) => {
+        if (!g.kruisjes(g.vellen[i]!).length) return;
+        const svg = p.maak("");
+        const schaal = kruisMiddens(svg)[0]!.arm / BOORKRUIS;
+        const lijnen = [...svg.matchAll(/<line x1="([-\d.]+)" y1="([-\d.]+)" x2="([-\d.]+)" y2="([-\d.]+)"[^>]*data-gat-lijn/g)].map((m) => m.slice(1).map(Number) as [number, number, number, number]);
+        const getallen = [...svg.matchAll(/<text x="([-\d.]+)" y="([-\d.]+)"[^>]*data-gat-maat="(?:links|onder)"[^>]*>([\d,]+)</g)];
+        expect(getallen.length).toBe(lijnen.length);
+        for (const [, tx, ty, w] of getallen) {
+          const [x, y, waarde] = [Number(tx), Number(ty), Number(w!.replace(",", "."))];
+          const past = lijnen.some(([x1, y1, x2, y2]) => {
+            const len = Math.hypot(x2 - x1, y2 - y1);
+            const langs = ((x - x1) * (x2 - x1) + (y - y1) * (y2 - y1)) / len;
+            const dwars = Math.abs((x - x1) * (y2 - y1) - (y - y1) * (x2 - x1)) / len;
+            return Math.abs(len / schaal - waarde) < 0.1 && langs > -0.5 && langs < len + 0.5 && dwars < 6;
+          });
+          expect(past, `${naam} ${p.titel}: ${w}`).toBe(true);
+        }
+      });
+  });
+});
+
+describe("FA13, BO11: de code van elk deel op de print 1:1 (nakijkronde E, bevinding 5)", () => {
+  type Vak = { tekst: string; x: number; y: number; b: number; h: number };
+  /** De codes en de maten op een tegel, met hun kader (mm op de pagina). */
+  const teksten = (svg: string, soort: "deelcode" | "maat"): Vak[] =>
+    [...svg.matchAll(new RegExp(`<text x="([-\\d.]+)" y="([-\\d.]+)"([^>]*)data-${soort}="([^"]+)"`, "g"))].map((m) => {
+      const k = letterKader(Number(m[1]), Number(m[2]), m[4]!, Number(/font-size="([\d.]+)"/.exec(m[3]!)![1]), soort === "deelcode", m[3]!.includes("rotate"));
+      return { tekst: m[4]!, ...k };
+    });
+
+  it("proefstuk en doos 4: elk deel heeft zijn code, in het deel; geen code en geen maat over een kruisje of over elkaar", () => {
+    for (const g of [grijsbord(proefstukTrap()), grijsbord(doos4())])
+      g.vellen.forEach((a, i) => {
+        const ind = verdeelInTegels(a.vel);
+        const gezien = new Set<string>();
+        for (const p of g.paginas.print.filter((x) => x.titel.endsWith(` – ${g.paginas.inhoud[i]!.titel}`))) {
+          const svg = p.maak("");
+          const tegel = ind.tegels.find((t) => p.titel.startsWith(`${t.code} – `));
+          if (!tegel) continue; // de overzichtspagina
+          expect(svg).toContain("Schrijf op elk deel zijn code.");
+          const codes = teksten(svg, "deelcode");
+          const alles = [...codes, ...teksten(svg, "maat"), ...kruisMiddens(svg).map((k) => ({ tekst: "+", x: k.x + 10 - tegel.x - 2.5, y: k.y + 10 - tegel.y - 2.5, b: 5, h: 5 }))];
+          alles.forEach((k, n) => alles.slice(n + 1).forEach((q) => expect(k.tekst !== "+" || q.tekst !== "+" ? overlappen(k, q) : false, `${p.titel}: ${k.tekst} en ${q.tekst}`).toBe(false)));
+          for (const c of codes) {
+            gezien.add(c.tekst);
+            const d = a.delen.find((x) => x.label === c.tekst)!;
+            const [x, y] = [c.x - 10 + tegel.x, c.y - 10 + tegel.y];
+            expect(x > d.x && y > d.y && x + c.b < d.x + d.breedte && y + c.h < d.y + d.hoogte, c.tekst).toBe(true);
+          }
+        }
+        expect([...gezien].sort()).toEqual(a.delen.map((d) => d.label).sort());
+      });
+  });
+
+  it("BO12: zonder boorgaten staan er geen codes op de print", () => {
+    for (const p of grijsbord(voorbeeldRomp("zwenk")).paginas.print) expect(p.maak("")).not.toMatch(/data-deelcode|data-codezin/);
   });
 });

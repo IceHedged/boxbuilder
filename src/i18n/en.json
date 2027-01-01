@@ -4782,6 +4782,7 @@
   "box.romp.bak": "Tray on the rim",
   "opbouw.voorbeeld.doos6": "Box with centre tray and handle (box 6)",
   "boren.velZin": "Drill a {d} mm hole on each cross.",
+  "boren.codeZin": "Write its code on each part.",
   "lid.rompOpRand": "the tray",
   "beeld.gatMerkDoosLinks": "Mark {wand}, left: {a} and {b} from the corner, {h} below the rim (mm).",
   "beeld.gatMerkDoosRechts": "Mark {wand}, right: {a} and {b} from the corner, {h} below the rim (mm).",
