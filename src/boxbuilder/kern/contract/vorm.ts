@@ -62,7 +62,7 @@ export interface Vorm {
    */
   rompNotities?(r: Pick<TemplateResultaat, "modulair" | "blokken" | "karton">, deel: RompDeel, s: Pick<HStap, "soort" | "onderdeel" | "fase">, naMontage: boolean): Tekst[];
   /** H5, 27.35 HB3, BO14, BO15: de vorm schikt de stappen van het geheel (vóór de droogtijd en de nummers): een stap erbij, een andere plaats, een andere kop of uitleg. */
-  stappen?(r: Pick<TemplateResultaat, "modulair" | "blokken" | "karton">, uit: Omit<HStap, "nummer" | "aanzicht">[]): void;
+  stappen?(r: Pick<TemplateResultaat, "modulair" | "blokken" | "karton" | "scharnieren" | "lades">, uit: Omit<HStap, "nummer" | "aanzicht">[]): void;
   /** H5, 27.35 BO8: per code van een kartondeel de boorgaten van één exemplaar: x vanaf de linkerrand, y vanaf de onderrand (karton, van buiten gezien), d = de doorsnee; undefined: geen boren. */
   boorgaten?(r: Pick<TemplateResultaat, "modulair" | "blokken" | "karton">): Readonly<Record<string, readonly { x: number; y: number; d: number }[]>> | undefined;
   /** H6, V609: de kartondelen één keer op de tafel: altijd, of boven 45 delen. */

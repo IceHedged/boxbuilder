@@ -252,7 +252,7 @@ export const PROEF_ZINNEN_090: readonly string[] = ["beeld.sluitProef"];
 /** H27.31, ZN1, ZN4, V603 (0.9.6): de controle en de proef van de zwenkbakken (nieuwe zinnen: geen oud beeld verandert). */
 export const PROEF_ZINNEN_096: readonly string[] = ["beeld.zwenkDicht", "beeld.zwenkOpen"];
 /** HS22, PN3: is dit de zin van een proef? `nieuw`: de kaart heeft `herzien`. */
-export const isProefZin = (sleutel: string, nieuw: boolean): boolean => PROEF_ZINNEN.includes(sleutel) || PROEF_ZINNEN_096.includes(sleutel) || (nieuw && PROEF_ZINNEN_090.includes(sleutel));
+export const isProefZin = (sleutel: string, nieuw: boolean): boolean => PROEF_ZINNEN.includes(sleutel) || PROEF_ZINNEN_096.includes(sleutel.replace(/Een$/, "")) || sleutel.startsWith("beeld.proefBeweging") /* 27.35, HB8 */ || (nieuw && PROEF_ZINNEN_090.includes(sleutel));
 
 /**
  * HS21: de stalen van de legenda (kleur = materiaal). Grijsbord, papier en linnen staan er altijd.

@@ -19,7 +19,8 @@ import { maal, middenVan, plus, verplaats } from "../../kern/instructie/geometri
 import { kruis, met, priemen, schijf, VOOR } from "./handleiding-gereedschap";
 export { PRIEM } from "./handleiding-gereedschap";
 import { boorBeelden, prikBeelden } from "./handleiding-boren";
-import { BOORGREEP } from "./boorstap";
+import { beweegBeelden } from "./handleiding-beweging";
+import { BEWEEGSTAP, BOORGREEP } from "./boorstap";
 import { bakkenBij, gatenBij, gatVan, isArmDeel, maatLijst } from "./splitpennen";
 import { Beelden, delenVan, g, herzien, naamOpTekening, opsomming, richtlijnen, zijvlakMet, zin, type ReceptContext } from "../../kern/instructie/recept";
 
@@ -366,6 +367,6 @@ export const ZWENK_HANDLEIDING: VormHandleiding = {
   // H27.31, ZN3, V603 (0.9.6, stap E): de armen en de bakken van de zwenkniveaus, met splitpennen
   samen: { splitpen: zwenkSamen },
   // H27.31, ZN3, V604 (0.9.6, stap E): de gaten van de splitpennen
-  // 27.35, BO15, BO18 (0.9.12): de stap "boren": de delen plat met hun kruisjes en de boor
-  greep: { splitpengat: splitpenGaten, [BOORGREEP]: boorBeelden },
+  // 27.35, BO15, BO18 (0.9.12): de stap "boren": de delen plat met hun kruisjes en de boor; HB8: de beweging controleren
+  greep: { splitpengat: splitpenGaten, [BOORGREEP]: boorBeelden, [BEWEEGSTAP]: beweegBeelden },
 };

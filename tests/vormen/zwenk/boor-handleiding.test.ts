@@ -39,7 +39,7 @@ describe("BO14–BO17: de volgorde van doos 6 bij boren", () => {
       "zwenkbak~bak.skelet", "zwenkbak~bak.buiten:bak.buiten",
       "r1~bak.skelet", "samen.vastOpRand.r1",
       "arm.buiten:arm.buiten", "samen.armenOpDoos", "bak~bak.binnen:bak.binnen",
-      "samen.bakkenOpArmen", "zwenkbak~bak.binnen:bak.binnen", "klaar",
+      "samen.bakkenOpArmen", "zwenkbak~bak.binnen:bak.binnen", "beweging", "klaar",
     ]);
     expect(stappen.map((s) => s.nummer)).toEqual(ids.map((_, i) => i + 1));
   });

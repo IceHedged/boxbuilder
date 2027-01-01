@@ -10,7 +10,7 @@ import type { Hulpmiddel, TemplateResultaat } from "../../kern/templates/type";
 import { boorgatenInBlokken, boorgatTelling } from "./boorgaten";
 import { ARM_DEEL, bakkenOp, deelVan, gatenBij, isArmDeel, maatLijst, penVan } from "./splitpennen";
 
-type Doos = Pick<TemplateResultaat, "modulair" | "blokken" | "karton">;
+type Doos = Pick<TemplateResultaat, "modulair" | "blokken" | "karton" | "scharnieren" | "lades">;
 type Stap = Omit<HStap, "nummer" | "aanzicht">;
 
 /** De namen van de samenvoegingen van bouwplan.ts en armstel.ts (hier herhaald: de lichte laag leest de regels niet; de test houdt ze gelijk). */
@@ -18,6 +18,8 @@ export const SAMEN = { vast: "vastOpRand", los: "losOpRand", armen: "armenOpDoos
 /** BO15: de id en het recept van de stap "boren"; BO6: de codes van de splitpen met haar been, van de boor en van de priem of schroefpons bij de hulpmiddelen. */
 export const BOORSTAP = "boren";
 export const BOORGREEP = "boorgat";
+/** HB8: de id en het recept van de stap die de beweging controleert. */
+export const BEWEEGSTAP = "beweging";
 export const SPLITPEN_BEEN_CODE = "splitpenBeen";
 export const BOOR_CODE = "boor";
 export const PRIEM_CODE = "priemPons";
@@ -98,6 +100,19 @@ export function schikStappen(r: Doos, uit: Stap[]): void {
       else if (hoortBij(s.samenvoeging, SAMEN.bakken)) s.nieuw = s.nieuw.filter((id) => !armen.has(id));
     }
   if (boren) boorVolgorde(r, uit);
+  beweegStap(r, uit);
+}
+
+/**
+ * HB8, VG1: bij een opbouw controleert de laatste stap vóór "Klaar" de beweging, in de volgorde van openen (de beelden:
+ * handleiding-beweging.ts). Beweegt er niets, of is er geen opbouw (27.31, zwenkniveaus): geen stap.
+ */
+function beweegStap(r: Doos, uit: Stap[]): void {
+  const plan = r.modulair!.zwenk!;
+  const opbouw = (plan.anderen?.length ?? 0) > 0 || plan.bakken.some((b) => b.maten !== undefined);
+  const i = uit.findIndex((s) => s.soort === "klaar");
+  if (!opbouw || i < 0 || (!(r.scharnieren ?? []).some((s) => !s.recht && s.hoek !== 0) && !(r.lades ?? []).length)) return;
+  uit.splice(i, 0, { id: BEWEEGSTAP, soort: "greep", vormstap: BEWEEGSTAP, kop: { sleutel: "hkop.beweging" }, uitleg: { sleutel: "huitleg.beweging" }, bouw: [], codes: [], scharnieren: [], zichtbaar: uit[i]!.zichtbaar, nieuw: [] });
 }
 
 /**

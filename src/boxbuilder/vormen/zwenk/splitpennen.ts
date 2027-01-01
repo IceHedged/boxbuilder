@@ -19,7 +19,10 @@ export const isArmDeel = (id: string | undefined): boolean => id === ARM_DEEL ||
 export const armDeelVan = (code: string): string => { const n = /(\d+)$/.exec(code)?.[1]; return n === undefined ? ARM_DEEL : `${ARM_DEEL}.${n}`; };
 
 /** De maten 3 en 4 in een zin: "3 / 4" (zoals de zin op het grijsbordvel, BO9). */
-export const maatLijst = (xs: readonly number[]): string => [...new Set(xs)].sort((a, b) => a - b).map((x) => String(Math.round(x * 1e4) / 1e4).replace(".", ",")).join(" / ");
+export function maatLijst(xs: readonly number[]): string {
+  const maten = [...new Set(xs)].sort((a, b) => a - b);
+  return maten.map((x) => String(Math.round(x * 1e4) / 1e4).replace(".", ",")).join(" / ");
+}
 
 /** RP5: het onderdeel van een romp ("" = de doos); gelijke rompen: dat van de eerste. */
 export function deelVan(r: Pick<Resultaat, "modulair">, romp: string | undefined): string {
