@@ -6,6 +6,7 @@
 // het geheel). Geen DOM.
 import { berekenPapier } from "../bekleding/papier";
 import { vormVan } from "../contract/vormen";
+import { VORM_HANDLEIDINGEN } from "../contract/vormen-handleiding";
 import { handleidingBlokken, metLosseRompen, type HStap, type StapBron } from "../handleiding";
 import type { LosseRomp } from "../modulair/romp-los";
 import type { Ontwerp } from "../ontwerp";
@@ -212,7 +213,9 @@ export function stelSamen(o: Ontwerp, r: TemplateResultaat, geheel: ModelDeel, r
     if (b.romp === undefined) laatste = geheel.staat[b.nummer] ?? laatste;
     staat.push({ ...laatste, na: i + 1 });
   });
-  return { model: { ...geheel.model, stappen: uit }, stappen, staat, fouten, samengesteld: { geheel, rompen, bron } };
+  const model = { ...geheel.model, stappen: uit };
+  VORM_HANDLEIDINGEN.find((v) => v.vorm === vormVan(r))?.werkBij?.(o, r, model, stappen);
+  return { model, stappen, staat, fouten, samengesteld: { geheel, rompen, bron } };
 }
 
 /** RP5: de fouten van een controle op één deel, met de nummers van de samengestelde handleiding. */

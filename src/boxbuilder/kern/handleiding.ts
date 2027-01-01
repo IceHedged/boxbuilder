@@ -450,7 +450,7 @@ export function metLosseRompen(geheel: HStap[], los: LosseRomp[]): { stappen: HS
   for (const s of geheel) {
     los.forEach((d, i) => {
       // (wat van een gesplitste doos nog wacht, komt in elk geval vóór "Klaar")
-      if (d.splits && s.soort === "klaar") return zetTot(i, eigen[i]!.length);
+      if ((d.splits || d.montage) && s.soort === "klaar") return zetTot(i, eigen[i]!.length);
       if (s.onderdeel !== d.id) return;
       if (d.montage) return zetTot(i, totBuiten(eigen[i]!));
       const buiten = d.splits ? eigen[i]!.findIndex((x) => x.vlak === d.splits) : -1;

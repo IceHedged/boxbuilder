@@ -6,8 +6,8 @@ import type { Sleutel } from "../../../i18n";
 import type { Bouwplan } from "../bouwplan";
 import type { ZwenkMaten } from "../../vormen/zwenk/regels";
 import type { HStap, Tekst } from "../handleiding";
-import type { Beeld } from "../instructie/handeling";
 import type { Beelden, ReceptContext } from "../instructie/recept";
+import type { Beeld, Beeldmodel } from "../instructie/handeling";
 import type { Basis, BasisRegel } from "../modulair/basis";
 import type { RompDeel } from "../modulair/module/gedeeld";
 import type { BasisWissel } from "../modulair/basis-wissel";
@@ -34,6 +34,10 @@ export interface Vorm {
   rompNaam?(o: Pick<Ontwerp, "modulair">, romp: string): RompNaam | undefined;
   /** H7: de sleutel van de naam van meer gelijke rompen samen. */
   gelijkeRompen?: string;
+  /** H7, 27.35 HB9: de naam van deze gelijke rompen samen ("Zwenkbak, laag 2"); undefined: `gelijkeRompen`. */
+  groepNaam?(o: Pick<Ontwerp, "modulair">, rompen: readonly string[]): string | undefined;
+  /** H7, 27.35 OB8, HB9: de romp van een blok zonder voorvoegsel dat niet bij de eerste romp hoort (een voetje onder de romp eronder). */
+  rompVanBlok?(o: Pick<Ontwerp, "modulair">, code: string): string | undefined;
   /** H7: de letters achter de code van een deel in een romp, met de sleutel van de naam ({n} = het tweede deel van het patroon). */
   letters?: readonly (readonly [RegExp, Sleutel])[];
   /** H4, ZN4 (V567): de bakken die ook dicht gebruikt worden: het voorvoegsel van hun blokken en hun lades aan de naad. */
@@ -58,7 +62,7 @@ export interface Vorm {
    */
   splitpen?(r: MetPlan, stap?: string): ZwenkMaten["splitpen"] & { inStap?: number; been?: boolean; soorten?: { doorsnee: number; lengte: number; aantal: number }[]; gatTekst?: string };
   /** H6, 27.35 BO6, BO15, BO17: wat een stap van de vorm nog nodig heeft: hulpmiddelen en notities bij de kolom "Nodig". */
-  stapNodig?(r: Pick<TemplateResultaat, "modulair" | "blokken" | "karton">, s: Pick<HStap, "id" | "vormstap" | "samenvoeging">): { hulp?: Tekst[]; notities?: Tekst[] } | undefined;
+  stapNodig?(r: Pick<TemplateResultaat, "modulair" | "blokken" | "karton" | "meldingen">, s: Pick<HStap, "id" | "vormstap" | "samenvoeging">): { hulp?: Tekst[]; notities?: Tekst[] } | undefined;
   /**
    * H6, RP5, ZN3, V601 (27.35, HB2, BO16): de notities van de vorm bij een stap van een losse doos (`deel`: haar romp). `naMontage`:
    * de eerste stap nadat de romp in het geheel kwam. `r` is het geheel.
@@ -195,4 +199,9 @@ export interface VormHandleiding {
   bekleed?(c: Pick<ReceptContext, "r" | "alle" | "stap">, beelden: Beeld[]): Beeld[];
   /** H6: de beelden van een stap met deze greep of een eigen stap van de vorm (`HStap.vormstap`). */
   greep?: Partial<Record<string, (c: ReceptContext) => Beeld[]>>;
+  /**
+   * H6, RP5, 27.35 HB2, BO16: het samengestelde model van een doos met meer rompen bijwerken, met de namen en de nummers van het geheel:
+   * wat de losse doos niet weet (boorgaten in een wand, een klep in een bak die al hangt). `stappen` en `model.stappen` hebben dezelfde volgorde.
+   */
+  werkBij?(o: Ontwerp, r: TemplateResultaat, model: Beeldmodel, stappen: HStap[]): void;
 }

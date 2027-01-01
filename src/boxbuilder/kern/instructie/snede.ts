@@ -4,6 +4,8 @@
 /** H27.31, ZN3, V530, V624: de doorsnede van arm, wand en splitpen: de lagen van buiten naar binnen (mm). */
 export interface SplitpenSnede {
   lagen: { soort: "kop" | "papier" | "karton" | "benen"; van?: "arm" | "wand"; dik: number }[];
+  /** 27.35, BO14 (0.9.12): het deel buiten op de wand heet anders dan "arm" (de strip van een trap): `rolkort.snede.<naam>`. */
+  naam?: string;
   /** De doorsnee van de kop, de splitpen en het gat. */
   kop: number;
   pen: number;
