@@ -315,7 +315,7 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
     fouten.push(...kapTeLaag(o, erop).map((f) => ({ ...f, pad: "" })));
   }
   // 27.35, FA36 (0.9.12): de stroken linnen in de hoek onder een vaste bak met een handvat (hoeklinnen.ts)
-  const hoek = bouwHoeklinnen(plan, erop);
+  const hoek = bouwHoeklinnen(o, plan, erop);
   if (hoek.plan.length) plan.hoeklinnen = hoek.plan;
   const zwenkend = new Set(plan.bakken.map((x) => x.romp));
   const gelijk = soorten.filter((s) => s.rompen.some((n) => zwenkend.has(n))).length === 1;

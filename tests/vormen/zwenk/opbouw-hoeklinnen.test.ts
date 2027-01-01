@@ -96,6 +96,16 @@ describe("FA36: de handleiding, de stuklijst en het snijden van doos 6", () => {
     r = berekenTemplate(o);
     m = maakBeeldmodel(o, r, { camera: false });
   });
+  /** Dezelfde doos met een andere keuze voor deze vlakken. */
+  const met = (keuze: Record<string, string | null>): Ontwerp => ({ ...o, bekleding: o.bekleding!.map((b) => (b.vlakken in keuze ? { ...b, papier: keuze[b.vlakken]! } : b)) });
+  const uitleg = (q: Ontwerp) => {
+    const x = maakBeeldmodel(q, berekenTemplate(q), { camera: false });
+    const s = x.stappen.find((y) => y.id === HOEKSTAP);
+    const stap = x.model.stappen.find((y) => y.id === HOEKSTAP);
+    const tekst = (taal: "nl" | "en") => (s ? tekstVan(teksten(taal), s.uitleg) : "");
+    const past = !s || (["nl", "en"] as const).every((taal) => kopUitleg({ stap: stap as never, uitleg: s.uitleg as never }, teksten(taal) as never)?.past);
+    return { stap, kop: s?.kop.sleutel, nl: tekst("nl"), en: tekst("en"), past, fouten: x.fouten, tillen: x.model.stappen.filter((y) => y.nodig.notities?.some((n) => n.sleutel === "nodig.handvatTillen")).map((y) => y.id) };
+  };
   it("een eigen stap direct na het lijmen van de bak en vóór de zwenkbakken; elk deel in één stap, geen fout", () => {
     const st = handleidingStappen(o, r);
     const i = st.findIndex((s) => s.id === HOEKSTAP);
@@ -121,11 +131,47 @@ describe("FA36: de handleiding, de stuklijst en het snijden van doos 6", () => {
   it("KL1: doos 6 waarschuwt niet meer voor het tillen maar noemt de droogtijd; zonder stroken blijft de waarschuwing", () => {
     const notities = (x: typeof m) => x.model.stappen.flatMap((s) => (s.nodig.notities ?? []).map((n) => `${s.id}:${n.sleutel}`));
     expect(notities(m).filter((n) => /Tillen|hoek/.test(n))).toEqual(["hoekLinnen:nodig.hoekZicht", "hoekLinnen:nodig.hoekLinnen"]);
-    for (const maak of [doos2, ZONDER_STROKEN["een schot onder het midden van de bak"]!]) {
+    for (const maak of [doos2, ZONDER_STROKEN["een schot onder het midden van de bak"]!, ZONDER_STROKEN["een gevouwen inzet van 55 hoog onder de bak"]!]) {
       const q = vulBekleding(maak());
       const n = notities(maakBeeldmodel(q, berekenTemplate(q), { camera: false }));
       expect(n.filter((x) => /Tillen|hoek/.test(x))).toEqual(["samen.vastOpRand.r1:nodig.handvatTillen", "klaar:nodig.handvatTillen"]);
     }
+  });
+  it("H16.2: ontstaan de stroken pas door een andere maat, dan zijn zij linnen: de stap is er, met haar linnen", () => {
+    // (zoals een maat in Eigenschappen: alleen de parameter verandert, de lagen niet)
+    const lang = (q: Ontwerp, Li: number): Ontwerp => ({ ...q, parameters: { ...q.parameters, Li: { ...q.parameters.Li!, waarde: Li } } });
+    // doos 6 met 3 vakken: op 240 lang is er naast de bak geen plaats om erbij te komen, op 300 wel
+    const smal = vulBekleding(lang(doos6(), 240));
+    expect([linnenIn(smal).length, smal.bekleding!.some((b) => b.vlakken === HOEK_VLAK)]).toEqual([0, false]);
+    const q = lang(smal, 300);
+    const x = uitleg(q);
+    expect([x.stap?.nodig.papier.map((p) => [p.naam, p.maat]), x.tillen, x.fouten]).toEqual([[["Linnen", "56 × 30"]], [], []]);
+    expect(verzamel(q, berekenTemplate(q)).filter((g) => g.soort === "linnen").flatMap((g) => g.delen)).toHaveLength(2);
+    // en wie daarna nog een handeling doet, krijgt dezelfde laag geschreven
+    expect(vulBekleding(q).bekleding!.find((b) => b.vlakken === HOEK_VLAK)?.papier).toBe("linnen");
+  });
+  it("H16.2, KL1: stroken op \"niet bekleden\": geen strook in beeld of model, wel de waarschuwing; het vlak blijft te kiezen", () => {
+    const q = met({ [HOEK_VLAK]: null });
+    const rq = berekenTemplate(q);
+    expect([linnenIn(q), rq.bekleding.some((v) => v.id === HOEK_VLAK)]).toEqual([[], true]);
+    const x = uitleg(q);
+    expect([x.stap, x.tillen, x.fouten]).toEqual([undefined, ["samen.vastOpRand.r1", "klaar"], []]);
+  });
+  it("KL1: stroken van sierpapier dragen niet: de waarschuwing blijft en de stap belooft niets over het optillen", () => {
+    const x = uitleg(met({ [HOEK_VLAK]: "p1" }));
+    expect([x.tillen, x.fouten, x.kop, x.stap!.nodig.notities!.map((n) => n.sleutel)]).toEqual([["samen.vastOpRand.r1", "klaar"], [], "hkop.hoekPapier", ["nodig.hoekZicht"]]);
+    expect(x.nl).not.toMatch(/optillen|linnen/);
+  });
+  it("H16.2: zonder binnenpapier of buitenpapier noemt de uitleg het kale karton", () => {
+    expect(uitleg(met({ "bak.binnen": null })).nl).toMatch(/half op het kale karton van de wand, half op het buitenpapier onder de bak/);
+    expect(uitleg(met({ "r1~bak.buiten": null })).nl).toMatch(/half op het binnenpapier van de wand, half op het kale karton onder de bak/);
+    const q = uitleg({ ...o, bekleding: o.bekleding!.map((b) => (/binnen|buiten/.test(b.vlakken) ? { ...b, papier: null } : b)) });
+    expect(q.en).toMatch(/half on the bare board of the wall, half on the bare board under the tray/);
+    expect([q.past, q.fouten]).toEqual([true, []]);
+  });
+  it("een lage inzet onder de bak: de stroken passen, het beeld laat de inzet weg, en Nodig zegt dat", () => {
+    const x = uitleg(vulBekleding(MET_STROKEN["een lage gevouwen inzet onder de bak"]![0]()));
+    expect([x.stap!.nodig.notities!.map((n) => n.sleutel), x.past, x.fouten]).toEqual([["nodig.hoekZichtInhoud", "nodig.hoekLinnen"], true, []]);
   });
   it("de twee stroken staan in het papier en in de export naar Cricut, in linnen", () => {
     const delen = berekenPapier(o, r).flatMap((p) => p.keuzes).filter((k) => k.laag === HOEK_VLAK).flatMap((k) => k.optie.delen);

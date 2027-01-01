@@ -24,7 +24,9 @@ export function hoekBeelden(c: ReceptContext): Beeld[] {
   const zicht = new Set(c.stap.zichtbaar);
   const ander = new Set(c.stap.nieuw);
   const mijn = new Set(sch.stroken.map((b) => b.id));
-  const staand = c.alle.filter((b) => zicht.has(b.id) && (!ander.has(b.id) || mijn.has(b.id)));
+  // (een lage inzet of een plateau staat anders voor de hoek)
+  const eronder = new Set(hoeken.flatMap((h) => h.eronder ?? []));
+  const staand = c.alle.filter((b) => zicht.has(b.id) && !eronder.has(b.id) && (!ander.has(b.id) || mijn.has(b.id)));
   const alles = [...staand, ...zichtbareKoppen(c, staand)];
   const Q = draaiMat([0, 0, 0], [1, 0, 0], -Math.PI / 2);
   // (de bodem van de ouder, en de romp onder de doos (OB8), zijn laag afgesneden op hun eigen assen: hun zijvlakken houden zo hun papier)
@@ -50,13 +52,15 @@ export function hoekBeelden(c: ReceptContext): Beeld[] {
     if (!b || b.max[2] <= hoog) return [d];
     return b.min[2] >= hoog || b.prisma ? [] : [{ ...d, vol: d.blok, blok: opLiggend({ ...b, max: [b.max[0], b.max[1], hoog] }), doorsnede: true }];
   });
+  // (koos de gebruiker papier voor de stroken, dan geeft het recept hun kleur)
+  const inSoort = (l: BeeldDeel[]) => (hoeken[0]!.soort === "linnen" ? inLinnen(c, l, mijn) : l);
   const keer = { soort: "herhaal" as const, tekst: `× ${2 * hoeken.length}` };
   const rol = (b: Blok3D) => (b === wand || b === bodem ? "gastheer" : "rest");
   const a = uit.voeg({
     soort: "lijmen",
     zin: zin("beeld.hoekLinnenLijm", { wand: naamOpTekening(c.alle, wand.id), bodem: naamOpTekening(c.alle, bodem.id), k: g(hoeken[0]!.kant) }),
     noemt: ["rolkort.strook"],
-    delen: inLinnen(c, [...open(delenVan(doos, rol)), ...delenVan(boven, () => "actie")], mijn),
+    delen: inSoort([...open(delenVan(doos, rol)), ...delenVan(boven, () => "actie")]),
     symbolen: [{ soort: "lijm" }, keer],
   });
   for (const [blok, op, n] of [[wand, opWand, nw], [bodem, onderBak, nb]] as const) {
@@ -77,7 +81,7 @@ export function hoekBeelden(c: ReceptContext): Beeld[] {
     soort: "aandrukken",
     zin: zin("beeld.hoekLinnenAan"),
     noemt: ["rolkort.strook"],
-    delen: inLinnen(c, [...open(delenVan(doos, rol)), ...delenVan(linnen, () => "actie")], mijn),
+    delen: inSoort([...open(delenVan(doos, rol)), ...delenVan(linnen, () => "actie")]),
     symbolen: [{ soort: "aandrukken" }, keer],
   });
   const l = (x - opWand.min[0]) * 0.2;

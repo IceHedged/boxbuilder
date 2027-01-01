@@ -37,7 +37,7 @@ Hoofdstuk 27.31, regels ZN1 tot en met ZN4, met RP1, RP3, RP5 en RP6 voor dozen 
 | `stapnotities.ts` | "Let op" bij een stap: de code op elk deel, het paar gaten, de vulringen, de omslag, het kantelen |
 | `bouwhulp.ts` | na het bouwen: de knijpers in de stuklijst, de voetjes vóór de doos op haar onderstel |
 | `handvatnotities.ts` | "Let op" bij een romp met een handvatschot: het vel, het gewicht, het tillen (FA33, KL1) |
-| `hoeklinnen.ts`, `hoekstap.ts`, `handleiding-hoek.ts` | FA36: de stroken linnen onder een vaste bak met een handvat: de maten en of de hoek vrij is; de stap (licht); haar beelden |
+| `hoeklinnen.ts`, `hoekstap.ts`, `handleiding-hoek.ts` | FA36: de stroken linnen onder een vaste bak met een handvat: de maten, of de hoek vrij is en waarvan de stroken zijn (alleen linnen draagt mee); de stap (licht); haar beelden |
 | `rompnotities.ts` | de notitie bij een romp na haar montage |
 | `aansluiting.ts` | de aansluitingen op bouwen, gereedschap en invoer |
 | `beeld.ts` | wat er in 3D onder een open zwenkbak stopt |

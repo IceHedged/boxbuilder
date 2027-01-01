@@ -332,7 +332,7 @@ export function stapNodig(r: Doos, s: Pick<HStap, "id" | "vormstap" | "samenvoeg
   if (s.soort === "klaar" || s.vormstap === BEWEEGSTAP) { const notities = [...nokNotities(r), ...kantelNotities(r), ...handvatNotities(r, s)]; return notities.length ? { notities } : undefined; }
   if (s.soort === "karton") return kartonNotities(r, boort(r));
   // HB6, FA26: de stappen van de kap zelf; FA36: de stroken linnen onder een bak met een handvat
-  const kap = kapNodig(r, s) ?? hoekNodig(s);
+  const kap = kapNodig(r, s) ?? hoekNodig(r, s);
   if (kap) return kap;
   const trapStap = trapStapVan(r, s.samenvoeging);
   // (FA25: binnen in de ouder ligt de omslag onder het binnenpapier: geen waarschuwing bij de strips)
