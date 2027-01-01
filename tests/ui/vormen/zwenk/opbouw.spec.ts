@@ -193,8 +193,9 @@ test("BD6, BD4, MO3, FA9: de snelle keuze Middenbak; haar lengte vastzetten en w
   await expect(rompVan(page, "r1")).toHaveAttribute("data-ob-koppeling", "los");
   await ongedaan(page).click();
   await expect(rompVan(page, "r1")).toHaveAttribute("data-ob-koppeling", "vast");
-  // MO3: zonder doorlopend schot kan het handvat niet
-  await expect(e.locator("[data-ob-handvat]")).toHaveAttribute("aria-disabled", "true");
+  // MO3, FA22: een bak zonder schot kan een handvat krijgen (het schot komt erbij); het staat uit
+  await expect(e.locator("[data-ob-handvat]")).not.toHaveAttribute("aria-disabled", "true");
+  await expect(e.locator("[data-ob-handvat]")).toHaveAttribute("aria-checked", "false");
   // doos 6 heeft het handvatschot: de uitsteek 40; 60 kan; uit en weer aan
   await kiesUit(bediening(page).getByTestId("ob-voorbeeld"), /doos 6/);
   await rompVan(page, "r1").locator("[data-ob-kies]").click();

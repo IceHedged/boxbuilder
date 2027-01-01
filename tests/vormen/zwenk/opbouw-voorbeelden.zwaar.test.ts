@@ -20,10 +20,10 @@ import { blokkenInStand, blokkenZonderPlaat, codeFouten, cricutFouten, doorElkaa
  * bak en van het proefstuk te kort voor de armen: gemeld met reden, de bakken zijn dan niet gebouwd. Elk ander ontwerp: gebouwd.
  */
 const GEMELD: Record<string, string[]> = { "opbouw-doos2@klein": ["zwenk-zwenkLengte", "zwenk-opbouwMaat"], "opbouw-uitneembaar@klein": ["zwenk-zwenkLengte"], "opbouw-proefstuk@klein": ["zwenk-trapLengte"] };
-/** KA1, KA4, AK4, BO5: een melding, geen weigering: de doos wordt gebouwd. */
+/** KA1, KA4, AK4, BO5: een melding, geen weigering: de doos wordt gebouwd. (FA23: een vak van 1 : 5 in een bak op de rand geeft geen melding meer.) */
 const ALLEEN_MELDING: Record<string, string[]> = {
   "opbouw-doos2@standaard": ["klepstopLus"],
-  "opbouw-doos2@groot": ["klepstopLus", "vak-verhouding", "vak-verhouding"],
+  "opbouw-doos2@groot": ["klepstopLus"],
   // (de klep op een bak van 40 hoog; twee volle lagen aan één kant)
   "opbouw-doos4@standaard": ["klepstopLus", "zwenk-opbouwKanteltEenKantLagen"],
   // (× 0,8: de armen van de bovenste laag liggen verder naar buiten: een been van 17)
@@ -31,7 +31,7 @@ const ALLEEN_MELDING: Record<string, string[]> = {
   "opbouw-doos4@groot": ["klepstopLus", "zwenk-opbouwKanteltEenKantLagen"],
   "opbouw-doos5@standaard": ["zwenk-opbouwKanteltEenKantLagen"],
   "opbouw-doos5@klein": ["zwenk-splitpenKortBuiten"],
-  "opbouw-doos5@groot": ["vak-verhouding", "zwenk-opbouwKanteltEenKantLagen"],
+  "opbouw-doos5@groot": ["zwenk-opbouwKanteltEenKantLagen"],
   "opbouw-proefstuk@standaard": ["zwenk-opbouwKanteltTrapLengteLagen"],
 };
 
