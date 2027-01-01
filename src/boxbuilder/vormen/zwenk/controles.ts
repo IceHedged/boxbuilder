@@ -111,7 +111,7 @@ export function openZijden(o: Ontwerp, romp: string = DOOS): Partial<Record<"lin
 export type Pascode = "opbouwLaag" | "opbouwOuder" | "opbouwArmstel" | "opbouwZone" | "opbouwMaat" | "opbouwMaatKlein" | "opbouwMaatWi" | "opbouwPlaats" | "opbouwTrap" | Trapcode;
 
 /** Het ontwerp met een andere vastgezette lengte Li van één romp. */
-function metLengte(o: Ontwerp, romp: string, Li: number): Ontwerp {
+export function metLengte(o: Ontwerp, romp: string, Li: number): Ontwerp {
   const ob = opbouwVan(o);
   const k = ob.knopen[romp]!;
   return metOpbouw(o, { ...ob, knopen: { ...ob.knopen, [romp]: { ...k, maten: { ...k.maten, Li } } } });
@@ -181,7 +181,10 @@ export function kleinsteBak(o: Ontwerp, s: Zwenkstel): number | undefined {
  * volgt de doos, of geen lengte past: undefined. AK7: raken de armen van links en rechts elkaar in het midden (`midden`), dan
  * de kleinste lengte waarbij zij vrij blijven; die helpt ook bij een vastgezette Li (de naad wordt breder).
  */
-export function kleinsteDoos(o: Ontwerp, stellen: readonly Zwenkstel[] = zwenkStellen(o)): number | undefined {
+export const kleinsteDoos = (o: Ontwerp, stellen: readonly Zwenkstel[] = zwenkStellen(o)): number | undefined => doosVoor(o, stellen)?.Li;
+
+/** AK1, AK3, ET5: `kleinsteDoos`, met `vast`: bij die lengte passen de armen wel op de bakken, maar de draaipunten van twee armstellen nergens in één wand, ook niet met een langere doos: een lengte noemen helpt dan niet. */
+export function doosVoor(o: Ontwerp, stellen: readonly Zwenkstel[]): { Li: number; vast?: Controlefout<"armstelPlaatsVast"> } | undefined {
   const met = (Li: number): Ontwerp => ({ ...o, parameters: { ...o.parameters, Li: { waarde: Li, bron: "gebruiker", status: "vastgezet" } } });
   const volgt = (s: Zwenkstel) => s.maat.knoop?.maten?.Li === undefined;
   const uit = stellen.filter((s) => volgt(s) || s.midden).map((s) => {
@@ -207,7 +210,8 @@ export function kleinsteDoos(o: Ontwerp, stellen: readonly Zwenkstel[] = zwenkSt
   // (de hoek van een arm steekt ten hoogste √2 × zijn halve breedte uit: smaller raakt nooit)
   if (stellen.some((s) => s.keuze.breedte * Math.SQRT1_2 > ZWENK.rand)) for (let x = Li; x <= Math.min(Li + 20, LANGSTE_DOOS); x += 0.5) if (!vrij(x)) Li = x + 0.5;
   // AK3: met meer lagen moeten bij die lengte ook de draaipunten van twee armstellen in één wand passen
-  return Number(plaatsFout(met(Li))[0]?.waarden.min ?? Li);
+  const fout = plaatsFout(met(Li))[0];
+  return { Li: Number(fout?.waarden.min ?? Li), ...(fout?.code === "armstelPlaatsVast" ? { vast: { ...fout, code: fout.code } } : {}) };
 }
 
 /** AK3: zo lang zoekt de app naar een doos waarbij de armen passen (zoals `kleinsteBak`). */
