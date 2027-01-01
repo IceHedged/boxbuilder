@@ -12,11 +12,12 @@ import { pasToe } from "../../../src/boxbuilder/kern/modulair/gereedschap";
 import { dichteWandenVan, rompNamen } from "../../../src/boxbuilder/kern/modulair/rompen";
 import type { Ontwerp } from "../../../src/boxbuilder/kern/ontwerp";
 import { omhulling } from "../../../src/boxbuilder/kern/ruimte";
-import { standInFasen, standVan } from "../../../src/boxbuilder/kern/stand";
+import { standBij, standInFasen, standVan } from "../../../src/boxbuilder/kern/stand";
 import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
 import { boorgaten, boorgatTelling } from "../../../src/boxbuilder/vormen/zwenk/boorgaten";
-import { kantelGevallen, openFasen, pas, volgorde, zwenkStellen } from "../../../src/boxbuilder/vormen/zwenk/controles";
+import { blokkeert, kantelGevallen, openFasen, pas, volgorde, zwenkStellen } from "../../../src/boxbuilder/vormen/zwenk/controles";
 import { baanInDoos } from "../../../src/boxbuilder/vormen/zwenk/onder-kap";
+import { zetEronder } from "../../../src/boxbuilder/vormen/zwenk/eronder";
 import { zwenkFouten } from "../../../src/boxbuilder/vormen/zwenk/fouten";
 import { openHoek } from "../../../src/boxbuilder/vormen/zwenk/koppeling/scharnier";
 import { rompNaamVan } from "../../../src/boxbuilder/vormen/zwenk/namen";
@@ -122,6 +123,13 @@ describe("KL4, SA3: het scharnier", () => {
     const onder = anders((ob) => { ob.onder = "r6"; ob.knopen.r6 = { plaats: { op: "heleRand" }, koppeling: { soort: "vast" }, maten: { Hi: 20 } }; });
     expect(laagst(onder)).toBeCloseTo(-22.2, 3);
   });
+  it("VG1: een lade naar voren: in de ladekast eronder blijft de voorste schaal boven die kast (131 in plaats van 165), in de doos zelf gaat zij 90 open", () => {
+    const hoeken = (o: Ontwerp) => berekenTemplate(o).modulair!.zwenk!.kap!.schalen.map((s) => Math.round(s.hoek));
+    expect(hoeken(zetEronder(O, "ladekast"))).toEqual([131, 165]);
+    const lade = pasToe(met({ knopen: KAP }), { soort: "lade", kant: "voor" }, "0.0.0") as Ontwerp;
+    expect(hoeken(lade)).toEqual([90, 165]);
+    expect(kb5Van(berekenTemplate(lade))).toEqual([]);
+  });
   it("een eigen hoek: 90 tot en met 165; een hoek door de tafel stopt op de tafel", () => {
     const hoek = (h: number) => anders((ob) => void (ob.knopen.r4 = schaal("voor", h)));
     expect(berekenTemplate(hoek(100)).modulair!.zwenk!.kap!.schalen.map((s) => Math.round(s.hoek))).toEqual([100, 131]);
@@ -139,6 +147,23 @@ describe("KL4, SA3: het scharnier", () => {
     const fout = { ...R, scharnieren: R.scharnieren!.map((s) => (s.id === "r5.handvat" ? { ...s, fase: 1 } : s)) };
     expect(volgorde(fout).map((f) => f.waarden.deel)).toEqual(["r5.handvat"]);
     expect(schuiven(O, R).map((s) => s.romp?.sleutel)).toEqual(["box.romp.kapVoor", "box.romp.kapAchter", "box.romp.trapBakjeNr"]);
+  });
+  it("VG1, BN3: de schuif Alles: de trap begint pas als de kap helemaal open is, en het handvat pas na de trap; terug andersom", () => {
+    for (let i = 0; i <= 60; i++) {
+      const s = standBij(R, i / 60).scharnieren!;
+      const [kap, trap, greep] = [Math.min(s["r4.kap"]!, s["r5.kap"]!), s["r1.arm.voor1"]!, s["r5.handvat"]!];
+      if (trap > 0) expect(kap, `${i}`).toBe(1);
+      if (greep > 0) expect(trap, `${i}`).toBe(1);
+    }
+  });
+  it("VG1, VG2: met de kap dicht blijft de trap staan: geen melding; een trap die vóór de kap opent: `opbouwVolgorde`; een kap die niet open kan, blokkeert de trap", () => {
+    // met de kap dicht staat alles stil: de dichte stand is vrij
+    expect([volgorde(R), blokkeert(R), blokkeert(R, true)]).toEqual([[], [], []]);
+    const om = { ...R, scharnieren: R.scharnieren!.map((s) => (s.id.endsWith(".kap") ? { ...s, fase: 2 } : s.fase === 2 ? { ...s, fase: 1 } : s)) };
+    expect(volgorde(om).map((f) => f.code)).toContain("opbouwVolgorde");
+    const vast = { ...R, scharnieren: R.scharnieren!.map((s) => (s.id.endsWith(".kap") ? { ...s, hoek: 0 } : s)) };
+    const codes = blokkeert(vast, true).map((f) => [f.code, f.waarden.a, f.waarden.b].sort());
+    expect(codes.some((c) => c.some((x) => /ZK$/.test(String(x))) && c.some((x) => /^(ZT|.*ZT[ABC])$/.test(String(x))))).toBe(true);
   });
   it("KA3: open kantelen rekent met de kap open; haar twee helften houden elkaar langs Wi in evenwicht", () => {
     const g = kantelGevallen(O, R);

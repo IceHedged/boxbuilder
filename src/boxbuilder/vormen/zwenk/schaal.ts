@@ -8,7 +8,7 @@ import { binnen, buiten, polyVlak, vlak, type Bekledingsvlak } from "../../kern/
 import { plaat, type Plaat, type Punt2 } from "../../kern/bouwstenen/karton";
 import { bouwSluiting, PEN } from "../../kern/bouwstenen/sluiting";
 import { NAAD } from "../../kern/deellijn";
-import { ROMP_TEKEN } from "../../kern/modulair/boom";
+import { alleRuimtes, ladeIn, ROMP_TEKEN } from "../../kern/modulair/boom";
 import { P, standaardInstellingen, type Ontwerp } from "../../kern/ontwerp";
 import { blokTussen, prismaBlok, type Blok3D, type Scharnier, type Vec3 } from "../../kern/ruimte";
 import { STROOK_PER_KANT, type LinnenScharnier } from "../../kern/scharnieren";
@@ -150,6 +150,17 @@ export const beugelVorm = (): Punt2[] => {
 };
 
 /**
+ * SA3, VG1 (voorlopig): hoe ver een open schaal onder haar ribbe mag komen. Tot op de tafel (`vrij`), maar niet voor een lade of een deurtje aan
+ * haar kant: in de romp onder de doos blijft zij boven die romp (`rand`), in de doos zelf gaat zij 90° open, zodat de lade eronder door kan.
+ */
+function ruimteOnder(o: Ontwerp, kant: "voor" | "achter", vrij: number, rand: number): number {
+  const md = o.modulair!;
+  const onder = opbouwVan(o).onder;
+  const opent = (ruimte: typeof md.ruimte | undefined) => ruimte !== undefined && alleRuimtes({ ...md, ruimte }).some((x) => (x.pad === "" || !!x.cel) && Object.values(x.ruimte.inhoud).flat().some((n) => ladeIn(n)?.kant === kant || (n.deur && !n.deur.schot && n.deur.kant === kant) || (n.dek?.soort === "schuif" && (n.dek.kant ?? kant) === kant)));
+  return opent(md.ruimte) ? 0 : onder !== undefined && opent(md.rompen?.[onder]?.ruimte) ? Math.min(vrij, rand) : vrij;
+}
+
+/**
  * SA1–SA5: de kap, gebouwd. `erop`: alles wat op de rand van de doos staat, dicht (de rompen, de armen, de koppen); `doosBlokken`: de
  * doos zelf; `inhoudFase`: de fase na de rompen. Geen kap: undefined.
  */
@@ -178,7 +189,7 @@ export function bouwKap(o: Ontwerp, doosBlokken: readonly Blok3D[], erop: readon
   const eind = Wk / 2 - NAAD / 2 - BEUGEL.naad;
   const greep: [number, number][] = [[eind, hoogte + 2 * P + BEUGEL.diepte], [eind + BEUGEL.lagen * t, hoogte + 2 * P + BEUGEL.diepte], [eind - BEUGEL.diepte, hoogte + 3 * P + BEUGEL.lagen * t]];
   const schaal = (kant: 1 | -1): SchaalPlan => {
-    const max = openHoek(hoogte, vrij, kant < 0 && handvat ? greep : []);
+    const max = openHoek(hoogte, ruimteOnder(o, kant > 0 ? "voor" : "achter", vrij, rand), kant < 0 && handvat ? greep : []);
     const romp = kant > 0 ? namen.voor : namen.achter;
     const voor = `${romp}${ROMP_TEKEN}`;
     // FA3, FA26: de twee schalen zijn één soort, ook met een handvat (linnen: geen gaten in het dak)
