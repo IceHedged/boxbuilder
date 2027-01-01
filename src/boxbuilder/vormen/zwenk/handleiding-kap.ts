@@ -36,7 +36,7 @@ const linnenVanHandvat = (c: Pick<ReceptContext, "r">): string[] => {
 };
 
 /** N34: een strook is linnen, in de kleur van zijn papiersoort. */
-function inLinnen(c: ReceptContext, delen: BeeldDeel[], ids: ReadonlySet<string>): BeeldDeel[] {
+export function inLinnen(c: ReceptContext, delen: BeeldDeel[], ids: ReadonlySet<string>): BeeldDeel[] {
   const rol = c.materiaalVan("scharnier", c.stap.nummer);
   const l = c.o.papiersoorten?.find((x) => x.soort === "linnen");
   const m: Materiaal | undefined = rol?.soort === "linnen" ? rol : l ? { soort: "linnen", rol: l.id, kleur: l.kleur, vlak: "scharnier", stap: c.stap.nummer } : undefined;

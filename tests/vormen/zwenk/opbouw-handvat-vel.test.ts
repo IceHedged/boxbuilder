@@ -190,12 +190,13 @@ describe("KL1, HB5: de middenbak met het handvat op de rand", () => {
     expect(b.maten[0]!.van[0]).toBe(-152);
     expect(b.maten[1]!.van[0]).toBe(Math.min(...b.lijm.flatMap((l) => l.punten!.map((p) => p[0]))));
   });
-  it("het gewicht naast het handvat, en zwaar vol van onderen tillen; ook bij Klaar", () => {
+  it("het gewicht naast het handvat, en zwaar vol van onderen tillen, ook bij Klaar, zonder stroken linnen (FA36)", () => {
     for (const x of [D6, D2]) {
       expect(x.notities(BEKLEED)).toContain("nodig.handvatVel");
       expect(x.notities("r1~samen.schottenPlaatsen.bak")).toEqual(["nodig.handvatGewicht"]);
-      expect(x.notities("samen.vastOpRand.r1")).toEqual(["nodig.handvatGewicht", "nodig.handvatTillen"]);
-      expect(x.notities("klaar")).toContain("nodig.handvatTillen");
+      // FA36: doos 6 heeft stroken linnen onder de middenbak: daar geldt "til de doos van onderen" niet meer; doos 2 heeft er geen plaats voor
+      expect(x.notities("samen.vastOpRand.r1")).toEqual(x === D2 ? ["nodig.handvatGewicht", "nodig.handvatTillen"] : ["nodig.handvatGewicht"]);
+      expect(x.notities("klaar").includes("nodig.handvatTillen")).toBe(x === D2);
     }
     // een middenbak zonder handvat: geen van de drie
     const kaal = lees(doos6Kaal());
