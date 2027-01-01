@@ -1,30 +1,40 @@
-// 27.35 (0.9.12, fase D; hoofdstuk 8 en 10 van het plan): de voorbeelden van de opbouw (doos 6, doos 2 en de doos met
-// uitneembare bak), elk in drie maten, door de matrix: rekenen zonder melding (of een weigering met reden), elk
-// kartonblok een plaat in de stuklijst, geen twee blokken door elkaar (dicht: INV1; de baan: KB5; elke stand en "Uit
-// elkaar": `doorElkaar`), het bestand heen en terug, en de standen bewegen de goede rompen. Daarna MO1: de modules in
-// de doos, de middenbak, een zwenkbak en de losse romp. Zwaar: draait met `npm run test:zwaar:boxbuilder`.
+// 27.35 (0.9.12, fase D en E; hoofdstuk 8 en 10 van het plan): de voorbeelden van de opbouw (doos 6, doos 2, de doos met
+// uitneembare bak, doos 4, doos 5 en het proefstuk van de trap), elk in drie maten, door de matrix: rekenen zonder melding
+// (of een weigering met reden), elk kartonblok een plaat in de stuklijst, geen twee blokken door elkaar (dicht: INV1; de
+// baan: KB5; elke stand en "Uit elkaar": `doorElkaar`), de boorgaten, de codes, de splitpennen en het snijbestand, het bestand heen en terug,
+// en de standen bewegen de goede rompen. MO1 (de modules in elke romp): opbouw-modules-voorbeelden.zwaar.test.ts en
+// opbouw-modules-lagen.zwaar.test.ts. Zwaar: draait met `npm run test:zwaar:boxbuilder`.
 import { describe, expect, it } from "vitest";
 import { leesOntwerp, schrijfOntwerp } from "../../../src/boxbuilder/kern/bestand";
 import { kb5Van } from "../../../src/boxbuilder/kern/botsing-baan";
 import { invarianten } from "../../../src/boxbuilder/kern/invarianten";
-import { pasToe, type Gereedschap, type Weigering } from "../../../src/boxbuilder/kern/modulair/gereedschap";
 import { uitElkaarWeg } from "../../../src/boxbuilder/kern/modulair/plaats";
-import type { Ontwerp } from "../../../src/boxbuilder/kern/ontwerp";
 import type { Blok3D } from "../../../src/boxbuilder/kern/ruimte";
 import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
 import { opzijPerRomp } from "../../../src/boxbuilder/vormen/zwenk/beeld";
 import { VOORBEELDEN_OPBOUW } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
-import { blokkenInStand, blokkenZonderPlaat, doorElkaar, matrixOpbouw, STANDEN_OPBOUW } from "../../helpers/matrix-opbouw";
+import { blokkenInStand, blokkenZonderPlaat, codeFouten, cricutFouten, doorElkaar, gatFouten, matrixOpbouw, penFouten, STANDEN_OPBOUW } from "../../helpers/matrix-opbouw";
 
 /**
- * ZN2 (de kleinste lengte van de doos): in de maat klein (× 0,8) is de doos van doos 2 en van de doos met uitneembare
- * bak te kort voor de armen: gemeld met reden, de bakken zijn dan niet gebouwd. Elk ander ontwerp: geen melding.
+ * ZN2, AT7 (de kleinste lengte van de doos): in de maat klein (× 0,8) is de doos van doos 2, van de doos met uitneembare
+ * bak en van het proefstuk te kort voor de armen: gemeld met reden, de bakken zijn dan niet gebouwd. Elk ander ontwerp: gebouwd.
  */
-const GEMELD: Record<string, string[]> = { "opbouw-doos2@klein": ["zwenk-zwenkLengte", "zwenk-opbouwMaat"], "opbouw-uitneembaar@klein": ["zwenk-zwenkLengte"] };
-/** KA1, KA4: een melding, geen weigering: de doos wordt gebouwd. */
-const ALLEEN_MELDING: Record<string, string[]> = { "opbouw-doos2@standaard": ["klepstopLus"], "opbouw-doos2@groot": ["klepstopLus", "vak-verhouding", "vak-verhouding"] };
+const GEMELD: Record<string, string[]> = { "opbouw-doos2@klein": ["zwenk-zwenkLengte", "zwenk-opbouwMaat"], "opbouw-uitneembaar@klein": ["zwenk-zwenkLengte"], "opbouw-proefstuk@klein": ["zwenk-trapLengte"] };
+/** KA1, KA4, AK4, BO5: een melding, geen weigering: de doos wordt gebouwd. */
+const ALLEEN_MELDING: Record<string, string[]> = {
+  "opbouw-doos2@standaard": ["klepstopLus"],
+  "opbouw-doos2@groot": ["klepstopLus", "vak-verhouding", "vak-verhouding"],
+  // (de klep op een bak van 40 hoog; twee volle lagen aan één kant)
+  "opbouw-doos4@standaard": ["klepstopLus", "zwenk-opbouwKanteltEenKant"],
+  // (× 0,8: de armen van de bovenste laag liggen verder naar buiten: een been van 17)
+  "opbouw-doos4@klein": ["klepstopLus", "zwenk-splitpenKortBuiten"],
+  "opbouw-doos4@groot": ["klepstopLus", "zwenk-opbouwKanteltEenKant"],
+  "opbouw-doos5@standaard": ["zwenk-opbouwKanteltEenKant"],
+  "opbouw-doos5@klein": ["zwenk-splitpenKortBuiten"],
+  "opbouw-doos5@groot": ["vak-verhouding", "zwenk-opbouwKanteltEenKant"],
+  "opbouw-proefstuk@standaard": ["zwenk-opbouwKanteltTrap"],
+};
 
-const isW = (x: unknown): x is Weigering => typeof x === "object" && x !== null && "reden" in x && "remedie" in x;
 /** De grootste afwijking van de weg (dx, dy, dz) van de blokken met dit voorvoegsel ten opzichte van de verwachte weg. */
 function afwijking(dicht: Blok3D[], nu: Blok3D[], voor: string, weg: [number, number, number], groep?: string): number {
   const per = new Map(nu.map((b) => [b.id, b]));
@@ -34,7 +44,8 @@ function afwijking(dicht: Blok3D[], nu: Blok3D[], voor: string, weg: [number, nu
 }
 
 describe("hoofdstuk 8 en 10: elk voorbeeld van de opbouw in drie maten", () => {
-  it("de lijst: 3 voorbeelden × 3 maten", () => {
+  it("de lijst: 6 voorbeelden × 3 maten", () => {
+    expect(VOORBEELDEN_OPBOUW.map((v) => v.id)).toEqual(["doos6", "doos2", "uitneembaar", "doos4", "doos5", "proefstuk"]);
     expect(matrixOpbouw().map((c) => c.id)).toEqual(VOORBEELDEN_OPBOUW.flatMap((v) => ["standaard", "klein", "groot"].map((m) => `opbouw-${v.id}@${m}`)));
   });
   for (const c of matrixOpbouw()) {
@@ -58,6 +69,12 @@ describe("hoofdstuk 8 en 10: elk voorbeeld van de opbouw in drie maten", () => {
       it("BN1: geen twee rompen door elkaar in elke stand en onder Uit elkaar", () => {
         for (const stand of STANDEN_OPBOUW) expect(doorElkaar(r, stand), stand).toEqual([]);
       });
+      it("BO7, BO8, AK3: elk draaipunt één gat in elk deel, op zijn plaats; RP5, BO6, BO10: de codes, de splitpennen en het snijbestand", () => {
+        expect(gatFouten(r)).toEqual([]);
+        expect(codeFouten(r)).toEqual([]);
+        expect(penFouten(r)).toEqual([]);
+        expect(cricutFouten(o, r)).toEqual([]);
+      });
       it("GG3: het bestand schrijven en lezen geeft hetzelfde ontwerp", () => {
         const terug = leesOntwerp(schrijfOntwerp(o));
         expect(terug.ok).toBe(true);
@@ -66,19 +83,29 @@ describe("hoofdstuk 8 en 10: elk voorbeeld van de opbouw in drie maten", () => {
       });
       it.runIf(gebouwd)("VG1, KL1, KL2: de standen bewegen de goede rompen", () => {
         const opzij = opzijPerRomp(plan);
+        // ZO6, BN2: een bak op een bak gaat ook halverwege met haar ouder mee omhoog
+        const halfHoog = (romp: string | undefined): number => { const b = plan.bakken.find((x) => x.romp === romp); return b ? b.maten!.omhoog + halfHoog(b.maten!.ouder) : 0; };
+        const trap = plan.trappen?.[0];
+        /** AT4: de weg van bakje `nr` van een trap bij een deel van de draai van α naar β. */
+        const opTrap = (nr: number, deel: number): [number, number, number] => {
+          const [a, h] = [trap!.alfa, trap!.alfa + deel * (trap!.beta - trap!.alfa)].map((g) => (g * Math.PI) / 180) as [number, number];
+          return [nr * trap!.d * (Math.cos(h) - Math.cos(a)), nr * trap!.d * (Math.sin(h) - Math.sin(a)), 0];
+        };
         const losse = (plan.anderen ?? []).filter((a) => a.koppeling === "los");
         for (const stand of STANDEN_OPBOUW) {
           const nu = blokkenInStand(r, stand);
           // de doos staat altijd stil (haar bak; een lade in de doos schuift wel)
           expect(afwijking(r.blokken, nu, "", [0, 0, 0], "bak"), `${stand}: de doos`).toBeLessThan(1e-6);
           for (const b of plan.bakken) {
-            const weg: [number, number, number] = stand === "dicht" ? [0, 0, 0] : stand === "half" ? [opzij.get(b.romp)! / 2, b.maten!.omhoog, 0] : [opzij.get(b.romp)!, 0, 0];
+            const weg: [number, number, number] = stand === "dicht" ? [0, 0, 0] : b.trap ? opTrap(b.trap.nr, stand === "half" ? 0.5 : 1) : stand === "half" ? [opzij.get(b.romp)! / 2, halfHoog(b.romp), 0] : [opzij.get(b.romp)!, 0, 0];
             expect(afwijking(r.blokken, nu, b.voor, weg, "bak"), `${stand}: ${b.romp}`).toBeLessThan(1e-5);
           }
+          // OB8: de romp onder de doos staat stil (een lade erin schuift wel)
+          if (plan.onder) expect(afwijking(r.blokken, nu, plan.onder.voor, [0, 0, 0], "bak"), `${stand}: de romp eronder`).toBeLessThan(1e-6);
           for (const a of plan.anderen ?? []) {
-            // KL1: een vaste romp blijft staan; KL2: een losse romp komt alleen onder Uit elkaar omhoog
+            // KL1: een vaste romp blijft staan (een dekseltje erop gaat wel omhoog); KL2: een losse romp komt alleen onder Uit elkaar omhoog
             const hoog = stand === "uitElkaar" && a.koppeling === "los" ? r.modulair!.rompBakken!.find((x) => x.pad === a.romp)! : undefined;
-            expect(afwijking(r.blokken, nu, a.voor, [0, hoog ? hoog.rand - hoog.min[1] + 12 : 0, 0]), `${stand}: ${a.romp}`).toBeLessThan(1e-6);
+            expect(afwijking(r.blokken, nu, a.voor, [0, hoog ? hoog.rand - hoog.min[1] + 12 : 0, 0], a.koppeling === "los" ? undefined : "bak"), `${stand}: ${a.romp}`).toBeLessThan(1e-6);
           }
         }
         expect(uitElkaarWeg(r) > 0).toBe(losse.length > 0);
@@ -91,55 +118,4 @@ describe("hoofdstuk 8 en 10: elk voorbeeld van de opbouw in drie maten", () => {
     expect(doorElkaar(fout, "dicht").length).toBeGreaterThan(0);
     expect(doorElkaar(fout, "open")).toEqual([]);
   });
-});
-
-// ---- MO1 (hoofdstuk 10, matrix): de modules in de doos, in de middenbak, in een zwenkbak en in de losse romp
-const dek = (d: Record<string, unknown>): Gereedschap => ({ soort: "dek", dek: d }) as unknown as Gereedschap;
-const MODULES: [string, (cel: string) => [Gereedschap, string][]][] = [
-  ["klep", (c) => [[dek({ soort: "klep" }), c]]],
-  ["dekseltje", (c) => [[dek({ soort: "los" }), c]]],
-  ["schuifdeksel", (c) => [[dek({ soort: "schuif" }), c]]],
-  ["lade voor", (c) => [[{ soort: "lade", kant: "voor" }, c]]],
-  ["lade links", (c) => [[{ soort: "lade", kant: "links" }, c]]],
-  ["lade rechts", (c) => [[{ soort: "lade", kant: "rechts" }, c]]],
-  ["deurtje voor", (c) => [[{ soort: "deur", kant: "voor" }, c]]],
-  ["plateau", (c) => [[{ soort: "plateau" }, c]]],
-  ["losse bak", (c) => [[{ soort: "bak" }, c]]],
-  ["inzet", (c) => [[{ soort: "inzet" }, c]]],
-  ["niveau", (c) => [[{ soort: "niveau" }, c]]],
-  ["vakken", (c) => [[{ soort: "vakken", bewerking: { soort: "vak-erbij", rij: 0 } }, c.replace(/0\.0\.0$/, "")]]],
-];
-
-describe("MO1: de modules in elke romp van elk voorbeeld: nul rood, of een weigering met reden", () => {
-  for (const v of VOORBEELDEN_OPBOUW) {
-    it(v.id, () => {
-      const basis = v.ontwerp();
-      const rompen = ["", ...[...berekenTemplate(basis).modulair!.zwenk!.bakken, ...(berekenTemplate(basis).modulair!.zwenk!.anderen ?? [])].map((x) => x.voor)];
-      const rood: string[] = [];
-      let aanvaard = 0;
-      let geweigerd = 0;
-      for (const romp of rompen) {
-        for (const [naam, keten] of MODULES) {
-          let x: Ontwerp | Weigering = basis;
-          for (const [g, pad] of keten(`${romp}0.0.0`)) {
-            x = pasToe(x, g, pad);
-            if (isW(x)) break;
-          }
-          if (isW(x)) {
-            // een weigering heeft een reden en een remedie
-            if (!x.reden || !x.remedie) rood.push(`${romp}${naam}: een weigering zonder reden`);
-            geweigerd++;
-            continue;
-          }
-          aanvaard++;
-          const r = berekenTemplate(x);
-          const fout = [...invarianten(r).map((f) => `${f.code} ${f.fout}`), ...blokkenZonderPlaat(r).map((b) => `geen plaat: ${b}`), ...STANDEN_OPBOUW.flatMap((s) => doorElkaar(r, s)), ...(kb5Van(r) ?? []).map((b) => `KB5 ${b.a} en ${b.b} (${b.deel})`)];
-          if (fout.length) rood.push(`${romp}${naam}: ${fout.slice(0, 3).join("; ")}`);
-        }
-      }
-      console.info(`${v.id}: aanvaard ${aanvaard}, geweigerd ${geweigerd}`);
-      expect(rood).toEqual([]);
-      expect(aanvaard).toBeGreaterThan(rompen.length * 4);
-    }, 180_000);
-  }
 });

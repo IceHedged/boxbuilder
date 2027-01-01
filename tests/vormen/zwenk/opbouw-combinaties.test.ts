@@ -67,6 +67,31 @@ describe("OB3, OB8, ZO6, ZO7: doos 4 en doos 5 als geheel", () => {
 /** Twee lagen zonder middenbak, met smalle armen. */
 const TWEE = metMaten({ Li: 300, Wi: 100, Hi: 50, hb: 40 }, metLagen(STANDAARD_OPBOUW, 1, 0, 12));
 
+describe("BN1, BN2: proefontwerpen die echt botsen: eerst rood", () => {
+  it("een zwenkbak die te lang is vastgezet, steekt in de middenbak: geweigerd (`opbouwMaat`), en INV1 en de stand dicht zijn rood", () => {
+    const o = metBoom(D4, (ob) => void (ob.knopen.zwenkLinks!.maten = { Li: 135 }));
+    const r = berekenTemplate(o);
+    expect(codes(o)).toContain("opbouwMaat");
+    expect(invarianten(r).some((f) => f.code === "INV1")).toBe(true);
+    expect(doorElkaar(r, "dicht").some((f) => f.includes("zwenkLinks~") && f.includes("r1~"))).toBe(true);
+    expect(doorElkaar(R4, "dicht")).toEqual([]);
+  });
+  it("een klep in een bak van laag 1 (uit een bestand) komt tegen de bak van laag 2: geweigerd (`klepOnderRomp`), en KB5 is rood", () => {
+    const o = metRompRuimte(TWEE, "zwenkLinks", vak({ dek: { soort: "klep" } }));
+    expect(codes(o)).toEqual(["klepOnderRomp"]);
+    const fout = baan(berekenTemplate(o));
+    expect(fout.length).toBeGreaterThan(0);
+    expect(fout.some((f) => [f.a, f.b].some((id) => id.startsWith("r1~")) && [f.a, f.b].some((id) => id.startsWith("zwenkLinks~")))).toBe(true);
+    expect(kb5Van(berekenTemplate(TWEE))).toEqual([]);
+  });
+  it("BN2: een klep van laag 2 naar een middenbak die boven haar uitkomt (uit een bestand): KB5 rood, VG2 noemt de twee delen", () => {
+    const hoog = metBoom(TWEE, (ob) => void (ob.knopen.r9 = { plaats: { op: "midden" }, koppeling: { soort: "vast" }, maten: { Hi: 120 } }));
+    const r = berekenTemplate(metRompRuimte(hoog, "r1", vak({ dek: { soort: "klep", kant: "rechts" } })));
+    expect(baan(r).length).toBeGreaterThan(0);
+    expect(blokkeert(r).length).toBeGreaterThan(0);
+  });
+});
+
 describe("AK7, ZN2: brede armen van links en rechts raken elkaar dicht niet in het midden", () => {
   it("zonder middenbak, armen van 20, doos 225: niet gebouwd, `zwenkLengte` met de kleinste lengte (239); vanaf daar vrij", () => {
     const [f] = zwenkFouten(breed(225, 20));
@@ -107,6 +132,22 @@ describe("AK3: de weigering noemt de bovenste bak van de twee", () => {
   });
   it("twee lagen met armen van 25: laag 2 zelf past niet: bij laag 2", () => {
     expect(plaatsFout(metMaten({ Li: 400, Wi: 100, Hi: 50, hb: 40 }, metLagen(STANDAARD_OPBOUW, 1, 0, 25))).map((f) => [f.code, f.romp])).toEqual([["armstelPlaatsVast", "r1"]]);
+  });
+});
+
+describe("BO7, BO8, RP5: de toetsen van de matrix zien een fout", () => {
+  const r = berekenTemplate(proefstukTrap());
+  it("drie bakjes met dezelfde code en gaten op een andere plaats: rood", () => {
+    const naar = (code: string) => code.replace(/Z[UV]$/, "ZT");
+    const fout = { ...r, blokken: r.blokken.map((b) => ({ ...b, code: naar(b.code) })) };
+    expect(gatFouten(r)).toEqual([]);
+    expect(gatFouten(fout).filter((f) => f.startsWith("BZT: andere gaten"))).toHaveLength(4);
+  });
+  it("een wand die 1 opschuift, een splitpen te weinig, een plaat met een andere maat: rood", () => {
+    const schuif = { ...r, blokken: r.blokken.map((b) => (b.id === "r2~B2" ? { ...b, min: [b.min[0] + 150, b.min[1], b.min[2]] as typeof b.min, max: [b.max[0] + 150, b.max[1], b.max[2]] as typeof b.max } : b)) };
+    expect(gatFouten(schuif).length).toBeGreaterThan(0);
+    expect(penFouten({ ...r, hulpmiddelen: r.hulpmiddelen!.map((h) => (h.code === "splitpenBeen" ? { ...h, aantal: 15 } : h)) })).toEqual(["15 splitpennen in de stuklijst, 16 draaipunten"]);
+    expect(codeFouten({ ...r, karton: r.karton.map((k) => (k.code === "AZU" ? { ...k, lengte: 200 } : k)) })).toEqual(["AZU: r2~A is 240 × 120, de plaat 200 × 120"]);
   });
 });
 
