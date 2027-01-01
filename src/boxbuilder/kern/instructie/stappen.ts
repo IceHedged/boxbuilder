@@ -30,7 +30,7 @@ import { bekleden } from "./bekleden";
 import { midden, papierBuitenKarton, stapelStroken, verplaats } from "./geometrie";
 import { skeletBouwen } from "./bouwen";
 import { doelZicht, eigenKarton, teZien, zichtbaarKarton } from "./raster";
-import { pasCameraToe } from "./camera";
+import { pasCameraToe } from "./camera"; import { handvatHoeken } from "./handvat";
 import { stapTekens } from "./tekens";
 import { isProefZin, keerTeDoen, metHerhaling, nieuwBeeld, type Beeld, type BeeldDeel, type Beeldmodel, type Materiaal, type Nodig, type StapBeelden, type Tekst } from "./handeling";
 import { plaatCode, plaatNamen } from "./scharnier";
@@ -86,7 +86,7 @@ export function kraftVel(o: Ontwerp, r: TemplateResultaat, vlak: string): { papi
 const RECEPT: Record<HStap["soort"], Recept> = {
   // OP8 (stap I): na het snijoverzicht de platen met een gat of uitsparing
   karton: (c) => {
-    const a = kartonSnijden(c);
+    const a = ((b) => [...b, ...handvatHoeken(c, b.length)])(kartonSnijden(c)); // (27.35, MO3: de ronde hoeken van een handvatschot)
     return [...a, ...openingenInKarton(c, a.length)];
   },
   // H27.27, BE5 (0.9.4): de lagen van een plateau op elkaar lijmen (instructie/plateau.ts)

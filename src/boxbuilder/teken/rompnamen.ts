@@ -20,6 +20,8 @@ export interface Rompnamen {
   /** De naam van een bekledingsvlak met zijn romp ervoor; `naam` noemt het vlak zonder de romp. */
   vlak(id: string, naam: (id: string) => string): string;
   rompen(lijst: readonly string[]): string;
+  /** V592, 27.35 (0.9.12): het controleblok meet de echte breedte van de codes (de aansluiting `codesMeten`). */
+  codesMeten?: true;
 }
 
 /** RP5 (V552, V554, V565): de letters die de kern achter de code van een deel in een romp zet (ZR, Z, T3, R). */
@@ -64,6 +66,7 @@ export function rompnamen(t: Vertaler, o: Ontwerp, r: Pick<TemplateResultaat, "b
     (eigen && lagen ? weet(`deel.bakkentoren.${code}`) : undefined) ?? weet(`deel.modulair.${code}`) ?? weet(`deel.${code}`) ?? weet(`deel.bakkentoren.${code}`);
   return {
     rompen,
+    ...(vormVanOntwerp(o).codesMeten?.(o) ? { codesMeten: true as const } : {}),
     deel(code, naam, opties = {}) {
       const van = rompenVanCode(o, r, code);
       const kaal = van.length ? LETTERS.exec(code)?.[1] : undefined;

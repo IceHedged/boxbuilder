@@ -43,7 +43,7 @@ export interface AftekenTeksten {
   /** R8: compact controleblok zonder tweede regel per deel (kartondelen, waar het label de naam is). */
   kompact?: boolean;
   /** H27.31, RP5 (0.9.6, stap E; V592): de codes van meer rompen zijn langer ("ST1T2a"): de kolom van de code schuift mee. */
-  langeCodes?: boolean;
+  langeCodes?: boolean | "meten"; // ("meten", 27.35: met de echte breedte van de vette letters)
   /** Naam van een deel bij een label, bijv. "kruis – buiten bak". */
   deelnaam: (label: string) => string;
   /**
@@ -1015,7 +1015,7 @@ export function tekenAftekening(a0: Aftekening, t: AftekenTeksten, papierKleur: 
   // en zo nodig in twee kolommen met kleinere letters, zodat alles op de pagina blijft.
   const tweedeRegel = (_label: string) => !t.kompact;
   // V592: de breedte van de kolom met de codes (zonder `langeCodes` zoals altijd, G22)
-  const codeBreedte = (basis: number, perTeken: number) => (t.langeCodes ? Math.max(basis, 1 + perTeken * Math.max(0, ...a.controle.map((c) => c.label.length))) : basis);
+  const codeBreedte = (basis: number, perTeken: number) => (t.langeCodes ? Math.max(basis, 1 + perTeken * Math.max(0, ...a.controle.map((c) => c.label.length)), ...(t.langeCodes === "meten" ? a.controle.map((c) => breedtePt(c.label, "Libron-Bold", perTeken < 1.5 ? 1.9 : LETTER) + 1.5) : [])) : basis);
   const [kolomKlein, kolomGroot] = [codeBreedte(6, 1.25), codeBreedte(9, 1.65)];
   const nodig = a.controle.reduce((s, c) => s + (tweedeRegel(c.label) ? 7.4 : 3.4), 0);
   const beschikbaar = PAGINA.h - 12 - ky - 4 * a.gedeeldeSneden.length - (a.inzetten.length > 0 ? 40 : 0);

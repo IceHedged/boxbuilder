@@ -8,7 +8,7 @@ import { lidSleutel, opTafel, platteKast } from "../onderdelen";
 import { draaiMat, EENHEID, hoekenVan, matRichting, omhulling, transformeer, type Blok3D, type Mat, type Vec3 } from "../ruimte";
 import { standVan, tafelHoeken } from "../stand";
 import { vlakkenVan } from "../zicht";
-import { SCHOT_FLAP } from "../bekleding/vormen";
+import { SCHOT_FLAP } from "../bekleding/vormen"; import { FLAP_ONDER_OMSLAG } from "../uitslag"; import { HANDVAT_CODE } from "../modulair/module/handvat";
 import type { Beeld, BeeldMaat, BeeldPapier } from "./handeling";
 import { afstandVan, baanVrij, contactVlakken, dot, maal, middenVan, plus, verplaats, voorPunt, vrijeBaan, type Contact } from "./geometrie";
 import { Beelden, delenVan, g, herzien, naamOpTekening, nieuweVorm096, opsomming, richtlijnen, zin, zin as zinR, type ReceptContext } from "./recept";
@@ -30,7 +30,7 @@ export function schotFlappen(c: ReceptContext, blokken: Blok3D[]): BeeldPapier[]
   for (const v of c.vlakken.filter((x) => x.type === "schotpapier")) {
     const mat = c.materiaalVan(v.id, c.stap.nummer);
     if (!mat) continue;
-    for (const b of hele(blokken.filter((z) => z.materiaal === "karton"))) {
+    for (const b of hele(blokken.filter((z) => z.materiaal === "karton").map((z) => (z.stuk && z.code.startsWith(HANDVAT_CODE) ? { ...z, stuk: z.code } : z)))) { // (27.35, FA33: de lagen van een handvatschot samen zijn één schot)
       const s = v.extra?.schotten?.find((x) => x.code === b.code);
       const dx = b.max[0] - b.min[0];
       const dz = b.max[2] - b.min[2];
@@ -53,8 +53,8 @@ export function schotFlappen(c: ReceptContext, blokken: Blok3D[]): BeeldPapier[]
           const l = b[eind][lang] + (eind === "min" ? 0.3 : -0.3);
           const d0 = b[kant][dwars];
           const d1 = d0 + (kant === "min" ? -SCHOT_FLAP : SCHOT_FLAP);
-          const punt = (d: number, y: number): Vec3 => (lang === 0 ? [l, y, d] : [d, y, l]);
-          uit.push({ id: `${s.code}:flap:${b.id}:${eind}:${kant}`, punten: [punt(d0, b.min[1]), punt(d1, b.min[1]), punt(d1, b.max[1]), punt(d0, b.max[1])], materiaal: mat, actie: true, rol: "flap", vouw: [false, false, false, true] });
+          const punt = (d: number, y: number): Vec3 => (lang === 0 ? [l, y, d] : [d, y, l]); const top = s.handvat ? b.min[1] + s.handvat.rand - FLAP_ONDER_OMSLAG : b.max[1]; // (27.35, FA33: flappen tot 1 onder de rand van de bak)
+          uit.push({ id: `${s.code}:flap:${b.id}:${eind}:${kant}`, punten: [punt(d0, b.min[1]), punt(d1, b.min[1]), punt(d1, top), punt(d0, top)], materiaal: mat, actie: true, rol: "flap", vouw: [false, false, false, true] });
         }
       }
     }

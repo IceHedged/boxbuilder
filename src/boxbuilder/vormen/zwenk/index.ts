@@ -12,7 +12,7 @@ import { schikStappen, splitpenVan, stapNodig } from "./boorstap";
 import { isKaphelft } from "./kapstappen";
 import { grondplaat } from "./eronder";
 import { groepNaam, LETTER_NAMEN, rompNaamVan } from "./namen";
-import { opbouwVan, trapLeden, trapVan } from "./opbouw";
+import { heeftOpbouw, opbouwVan, trapLeden, trapVan } from "./opbouw";
 import { bakkenBij, gatenBij, isArmDeel, isNokDeel, isStripDeel, maatLijst } from "./splitpennen";
 import { rompNotities } from "./rompnotities";
 import { rompVakregels } from "./vakregels";
@@ -72,6 +72,8 @@ export const ZWENKDOOS: Vorm = {
   // 27.35, HB9 (0.9.12): de bakken van een hogere laag met hun laag; OB8: de voetjes heten naar de romp eronder
   groepNaam,
   rompVanBlok: (o, code) => (code === "VJ" ? opbouwVan(o).onder : undefined),
+  // V592; 27.35, HB9 (0.9.12): de codes van een opbouw (HVZM1, SKZM1) zijn breder dan de kolom van het controleblok
+  codesMeten: heeftOpbouw,
   // 27.31 (ZR, Z); 27.35, FA3 (0.9.12): de letters van de andere rompen van de opbouw
   letters: LETTER_NAMEN as Vorm["letters"] & {},
   // (27.35: ook de rompen zonder armen op de rand: wat erin zit, wordt ook met de zwenkbakken dicht getoetst; OB8: ook de lades van de romp onder de doos)

@@ -59,7 +59,13 @@ export function handvatPlaat(L: number, H: number, gat: { lengte: number; hoogte
   const omtrek = ruw.map((q): Punt => [r6(q[0]), r6(q[1])]);
   const y0 = r6(H - HANDVAT.gat.onderRand - gat.hoogte);
   const vorm: Vorm = { vorm: "afgerond", x: r6(L / 2), y: r6(y0 + gat.hoogte / 2), l: gat.lengte, b: gat.hoogte, straal: gat.straal };
-  return { omtrek, gat: { x: r6(L / 2 - gat.lengte / 2), y: y0, l: gat.lengte, b: gat.hoogte, vorm } };
+  return { omtrek, gat: { x: r6(L / 2 - gat.lengte / 2), y: y0, l: gat.lengte, b: gat.hoogte, vorm, omtrek: omtrekVan(vorm, BOOG_VV2) } };
+}
+
+/** MO3, OP7: een plaat van het handvatschot plat op de tafel, in bolle stukken: met haar ronde hoeken en haar greepgat. `W`: van de plaat naar de tafel. */
+export function handvatStukken(p: Plaat, t: number, W: (x: number, y: number) => Vec3): Blok3D[] {
+  const plat = (q: readonly Punt[]) => q.map(([x, y]): [number, number] => { const w = W(x, y); return [w[0], w[2]]; });
+  return stukken(p.vorm ?? [], (p.gaten ?? []).flatMap((g) => (g.vorm ? [omtrekVan(g.vorm, BOOG_VV2)] : [])), true).map((q, i) => ({ ...prismaBlok(`${p.code}-v${i + 1}`, p.code, "plaat", 1, plat(q), 0, t), stuk: p.code }));
 }
 
 /**
@@ -152,8 +158,8 @@ export function metHandvat(r: TemplateResultaat, doos: RuimteMaten, t: number, p
     const lijst = v.extra.schotten.map((x) => ({ ...x }));
     const eigen = lijst.find((x) => x.code === regel.code && x.aantal > 0);
     if (eigen) eigen.aantal -= 1;
-    // H11.2: het schotpapier om beide lagen: (L + 2 × 8) × (2H + de dikte van de twee lagen)
-    lijst.push({ code: HANDVAT_CODE, lengte: L + 2 * 8, breedte: r6(2 * H + dik), aantal: 1, rand: dik });
+    // H11.2: het schotpapier om beide lagen: (L + 2 × 8) × (2H + de dikte van de twee lagen); FA33: flappen alleen tot de rand van de bak
+    lijst.push({ code: HANDVAT_CODE, lengte: L + 2 * 8, breedte: r6(2 * H + dik), aantal: 1, rand: dik, handvat: { rand: rondKarton(doos.Hr, "in"), hoek: Math.min(HANDVAT.hoek, L / 2, H / 2), gat } });
     return { ...v, blokken, extra: { ...v.extra, schotten: voegPapier(lijst) } };
   });
   return { ...r, karton, blokken: r.blokken.flatMap((b) => (b === schot ? nieuw : [b])), bekleding };

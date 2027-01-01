@@ -134,7 +134,7 @@ describe("KL1, HB9: de beelden van doos 6", () => {
   });
   it("de middenbak: lijm op de rand van de lange wanden, plaatsen, aandrukken", () => {
     const beelden = model.stappen.find((x) => x.id === "samen.vastOpRand.r1")!.beelden;
-    expect(beelden.map((b) => b.zin.sleutel)).toEqual(["beeld.lijmOp", "beeld.plaats", "beeld.aandrukken"]);
+    expect(beelden.map((b) => b.zin.sleutel)).toEqual(["beeld.lijmOpRand", "beeld.plaats", "beeld.aandrukken"]);
     expect(beelden[0]!.lijm.map((l) => l.blok).sort()).toEqual(["B1", "B2"]);
   });
 });

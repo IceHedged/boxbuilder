@@ -10,7 +10,8 @@ import type { Blok3D } from "../../kern/ruimte";
 import type { TemplateResultaat } from "../../kern/templates/type";
 import { boorgatenInBlokken } from "./boorgaten";
 import { trapStapVan } from "./boorstap";
-import { KNIJPERS } from "./bouwhulp";
+import { KNIJPERS, VOETJES_SAMEN } from "./bouwhulp";
+import { handvatIn } from "./handvatnotities";
 import { SAMEN_KAP } from "./kapstappen";
 import { schijf } from "./handleiding-gereedschap";
 import { isOpbouwPlan } from "./splitpennen";
@@ -77,6 +78,27 @@ function zonderGewicht(s: StapBeelden, wacht: boolean): void {
   for (const b of s.beelden) b.symbolen = b.symbolen.filter((x) => x.soort !== "drogen");
 }
 
+/**
+ * HB2, MO3: de uitleg bij "schotten plaatsen" in een romp van een opbouw noemt alleen wat er is: eerst het handvatschot met zijn code, dan
+ * de andere, of één soort schot. Staan er doorlopende én korte schotten zonder handvat, dan blijft de gedeelde tekst.
+ */
+function schottenUitleg(r: TemplateResultaat, voor: string): HStap["uitleg"] | undefined {
+  const codes = [...new Set(r.blokken.filter((b) => b.groep === "schot" && (voor ? b.id.startsWith(voor) : !b.id.includes("~"))).map((b) => b.code))];
+  const hv = handvatIn(r, voor);
+  const ander = codes.filter((c) => c !== hv);
+  if (hv !== undefined && ander.length) return { sleutel: "samen.schottenPlaatsen.uitlegHandvat", waarden: { hv, codes: ander.join(", ") } };
+  return new Set(ander.map((c) => c.slice(0, 2))).size === 1 && hv === undefined ? { sleutel: "samen.schottenPlaatsen.uitlegSoort" } : undefined;
+}
+
+/** HB1, SI2, OB8: de voetjes onder de romp onder de doos drogen 24 uur, en de volgende stappen zijn van diezelfde romp: de zin noemt het nummer van de stap waar het andere deel begint. */
+function voetjesDrogen(s: StapBeelden, later: readonly StapBeelden[]): void {
+  const droog = s.nodig.drogen;
+  const wat = droog?.sleutels?.onderdeel;
+  if (!droog || wat === undefined || droog.sleutel !== "drogen.langVerder") return;
+  const k = later.findIndex((x) => x.kop.voor?.sleutel === wat || x.onderdeel?.sleutel === wat);
+  if (k > 0) s.nodig = { ...s.nodig, drogen: { ...droog, sleutel: "drogen.langVerderStap", waarden: { ...droog.waarden, n: String(later[k]!.nummer) } } };
+}
+
 /** De aansluiting `werkBij`; een zwenkdoos zonder opbouw en zonder boren: niets verandert. */
 export const werkBij: NonNullable<VormHandleiding["werkBij"]> = (_o, r: TemplateResultaat, model: Beeldmodel, stappen: HStap[]) => {
   const gaten = gatenInWanden(r);
@@ -88,7 +110,9 @@ export const werkBij: NonNullable<VormHandleiding["werkBij"]> = (_o, r: Template
     if (s.romp && h.soort === "bouw" && h.onderdeel === "bak") for (const b of s.beelden) metGaten(b, s.romp.voor, gaten);
     if (trapStapVan(r, h.samenvoeging)?.soort === "nok") metKnijper(s);
     if (h.samenvoeging === SAMEN_KAP.scharnier || h.samenvoeging === SAMEN_KAP.handvat) zonderGewicht(s, h.samenvoeging === SAMEN_KAP.handvat);
+    if (opbouw && h.samenvoeging === VOETJES_SAMEN) voetjesDrogen(s, model.stappen.slice(i + 1));
     if (!opbouw || !s.romp) return;
+    if (h.uitleg.sleutel === "samen.schottenPlaatsen.uitleg") stappen[i] = { ...h, uitleg: schottenUitleg(r, s.romp.voor) ?? h.uitleg };
     if (h.samenvoeging?.startsWith("klepPlaatsen")) {
       const wand = spiegelWand(r, s.romp.id);
       if (wand) for (const b of s.beelden) if (b.zin.sleutels?.wand === "wand.links" || b.zin.sleutels?.wand === "wand.rechts") b.zin = { ...b.zin, sleutels: { ...b.zin.sleutels, wand } };

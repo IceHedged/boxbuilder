@@ -8,6 +8,7 @@ import { omhulling, type Blok3D } from "../ruimte";
 import type { TemplateMelding } from "../templates/type";
 import { bouwKastbekleding, bouwKruisLinnen, bouwVeelhoekStrook, F_MINIMUM, O_MINIMUM, omslagDeksel, vrijeHoekenKruis, type Uitslagdeel } from "../uitslag";
 import type { OpenKant } from "../bouwstenen/schotten";
+import { handvatvel } from "./handvatvel";
 import type { Bekledingsvlak } from "./vlakken";
 import { polygoonUitslag, type PolyDeel } from "./schuin";
 import type { P2 } from "../polygoon";
@@ -287,7 +288,7 @@ export function optiesVoorVlak(v: Bekledingsvlak, instelling: Pick<Bekledingslaa
       for (const s of v.extra?.schotten ?? []) {
         for (let i = 0; i < s.aantal; i++) {
           const x = s.exemplaren?.[i];
-          delen.push({ ...alsDeel(laag, s.flappen === false ? kraagvel(laag, s.lengte, s.breedte, s.rand ?? t, s.binnenKorter ?? 0) : s.uitstek ? schotpapierUitstek(laag, s.lengte, s.breedte, s.rand ?? t, s.uitstek) : schotpapier(laag, s.lengte, s.breedte, s.rand ?? t, x?.zonder, s.eenHelft ? { begin: 0, eind: 0, plaats: "boven" } : opHetVel(x?.open), s.kops), naam(s.code, s.aantal, i), undefined, naam(s.was ?? s.code, s.aantal, i)), ...(s.code.includes(".") ? { plaatCode: s.code } : {}), ...(x ? { doel: x.stukken ?? [v.blokken[x.zijde]!.id] } : {}) });
+          delen.push({ ...alsDeel(laag, s.handvat ? handvatvel(laag, { ...s, handvat: s.handvat }, s.rand ?? t) /* 27.35, FA33 */ : s.flappen === false ? kraagvel(laag, s.lengte, s.breedte, s.rand ?? t, s.binnenKorter ?? 0) : s.uitstek ? schotpapierUitstek(laag, s.lengte, s.breedte, s.rand ?? t, s.uitstek) : schotpapier(laag, s.lengte, s.breedte, s.rand ?? t, x?.zonder, s.eenHelft ? { begin: 0, eind: 0, plaats: "boven" } : opHetVel(x?.open), s.kops), naam(s.code, s.aantal, i), undefined, naam(s.was ?? s.code, s.aantal, i)), ...(s.code.includes(".") ? { plaatCode: s.code } : {}), ...(x ? { doel: x.stukken ?? [v.blokken[x.zijde]!.id] } : {}) });
         }
       }
       return { opties: enkel("rechthoek", delen), meldingen };

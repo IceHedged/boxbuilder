@@ -90,7 +90,9 @@ describe("MO3, FA8: het handvatschot in de middenbak van doos 6", () => {
   });
   it("de bekleding: schotpapier om beide lagen, (L + 16) × (2H + 2t); de buitenmaat telt het handvat mee", () => {
     const papier = R6.bekleding.find((v) => v.id === "r1~schotten")!.extra!.schotten!;
-    expect(papier).toEqual([{ code: "SKZM", lengte: 41.5, breedte: 115, aantal: 2 }, { code: "HVZM", lengte: 165.5, breedte: 200, aantal: 1, rand: 4 }]);
+    // (FA33: met de hoogte van de rand van de bak, waar de flappen ophouden)
+    expect(papier).toMatchObject([{ code: "SKZM", lengte: 41.5, breedte: 115, aantal: 2 }, { code: "HVZM", lengte: 165.5, breedte: 200, aantal: 1, rand: 4, handvat: { rand: 57.5, hoek: 12 } }]);
+    expect(papier).toHaveLength(2);
     expect(R6.bekleding.find((v) => v.id === "r1~schotten")!.blokken.filter((b) => b.id.startsWith("r1~HV"))).toHaveLength(hv.length);
     expect(R6.buitenmaat.hoogte).toBeCloseTo(Math.max(...hv.map((b) => b.max[1])), 6);
     expect(R6.meldingen).toEqual([]);

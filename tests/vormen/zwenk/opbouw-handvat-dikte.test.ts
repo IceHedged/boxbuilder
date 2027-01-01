@@ -86,7 +86,7 @@ describe("MO1, MO3: een module in een vak naast het handvatschot (doos 6, de mid
     // elk blok van het handvat hoort bij het vlak van de schotten
     expect(hv.filter((b) => !vlak.blokken.some((x) => x.id === b.id)).map((b) => b.id)).toEqual([]);
     // H11.2: (L + 2 × 8) × (2H + 2t), de bovenrand 2t
-    expect(vlak.extra!.schotten!.find((s) => s.code === "HVZM")).toEqual({ code: "HVZM", lengte: plaat.lengte + 16, breedte: 2 * plaat.breedte + 2 * T, aantal: 1, rand: 2 * T });
+    expect(vlak.extra!.schotten!.find((s) => s.code === "HVZM")).toMatchObject({ code: "HVZM", lengte: plaat.lengte + 16, breedte: 2 * plaat.breedte + 2 * T, aantal: 1, rand: 2 * T });
     // elk kort schot heeft een vel van zijn lengte + 2 × 8
     for (const k of r.karton.filter((x) => x.code === "SKZM")) expect(vlak.extra!.schotten!.some((s) => s.code === "SKZM" && s.lengte === k.lengte + 16 && s.aantal === k.aantal)).toBe(true);
     expect(r.karton.filter((k) => k.code === "SKZM").map((k) => k.lengte)).toEqual([25.5]);

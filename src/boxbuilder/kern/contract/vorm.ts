@@ -39,6 +39,8 @@ export interface Vorm {
   groepNaam?(o: Pick<Ontwerp, "modulair">, rompen: readonly string[]): string | undefined;
   /** H7, 27.35 OB8, HB9: de romp van een blok zonder voorvoegsel dat niet bij de eerste romp hoort (een voetje onder de romp eronder). */
   rompVanBlok?(o: Pick<Ontwerp, "modulair">, code: string): string | undefined;
+  /** H8, V592, 27.35 HB9 (0.9.12): meet het controleblok de echte breedte van de codes (lange codes met brede letters)? Ontbreekt: nee. */
+  codesMeten?(o: Pick<Ontwerp, "modulair">): boolean;
   /** H7: de letters achter de code van een deel in een romp, met de sleutel van de naam ({n} = het tweede deel van het patroon). */
   letters?: readonly (readonly [RegExp, Sleutel])[];
   /** H4, ZN4 (V567): de bakken die ook dicht gebruikt worden: het voorvoegsel van hun blokken en hun lades aan de naad. */
@@ -70,7 +72,7 @@ export interface Vorm {
    * H6, RP5, ZN3, V601 (27.35, HB2, BO16): de notities van de vorm bij een stap van een losse doos (`deel`: haar romp). `naMontage`:
    * de eerste stap nadat de romp in het geheel kwam. `r` is het geheel.
    */
-  rompNotities?(r: Pick<TemplateResultaat, "modulair" | "blokken" | "karton">, deel: RompDeel, s: Pick<HStap, "soort" | "onderdeel" | "fase">, naMontage: boolean): Tekst[];
+  rompNotities?(r: Pick<TemplateResultaat, "modulair" | "blokken" | "karton">, deel: RompDeel, s: Pick<HStap, "soort" | "onderdeel" | "fase" | "samenvoeging" | "vlak">, naMontage: boolean): Tekst[];
   /** H5, 27.35 HB3, BO14, BO15: de vorm schikt de stappen van het geheel (vóór de droogtijd en de nummers): een stap erbij, een andere plaats, een andere kop of uitleg. */
   stappen?(r: Pick<TemplateResultaat, "modulair" | "blokken" | "karton" | "scharnieren" | "lades">, uit: Omit<HStap, "nummer" | "aanzicht">[]): void;
   /** H5, 27.35 BO8: per code van een kartondeel de boorgaten van één exemplaar: x vanaf de linkerrand, y vanaf de onderrand (karton, van buiten gezien), d = de doorsnee; undefined: geen boren. */

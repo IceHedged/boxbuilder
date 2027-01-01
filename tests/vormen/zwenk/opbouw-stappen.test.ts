@@ -74,7 +74,7 @@ describe("MO3, FA8: het handvatschot", () => {
     const s = D6.stap("r1~schotten.bak.buiten:schotten");
     expect(s.nodig.karton.map((k) => [k.code, k.maat])).toEqual([["SKZM", "25,5 × 56,5"]]);
     expect(s.nodig.papier.map((p) => p.maat)).toEqual(["41,5 × 115", "165,5 × 200"]);
-    expect(s.beelden.map((b) => zin(b.zin))).toContain("Leg HVZM plat op het vel, tussen de vouwlijnen.");
+    expect(s.beelden.map((b) => zin(b.zin))).toContain("Leg HVZM op de lijm, met het greepgat bij de vouw.");
     // H11.2: het gat ligt aan de kant van de vouw over de bovenrand (achter, kleine z)
     const plat = s.beelden.find((b) => zin(b.zin).startsWith("Leg HVZM"))!.delen.filter((d) => d.blok.code === "HVZM").map((d) => d.blok);
     const z = [Math.min(...plat.map((b) => b.min[2])), Math.max(...plat.map((b) => b.max[2]))];
@@ -92,7 +92,7 @@ describe("HB2, HB5: een romp zonder armen is af voor zij op de rand komt", () =>
     UIT.na("r1~bak.binnen:bak.binnen", "samen.vastOpRand.r1");
     UIT.na("r2~bak.binnen:bak.binnen", "samen.losOpRand.r2");
     for (const x of [D6, D2, UIT]) {
-      for (const s of x.model.stappen.filter((y) => /^r\d~/.test(y.id))) expect((s.nodig.notities ?? []).map((n) => n.sleutel), s.id).not.toContain("zwenk.notitie.bak");
+      for (const s of x.model.stappen.filter((y) => /^r\d~/.test(y.id))) expect((s.nodig.notities ?? []).map((n) => n.sleutel), s.id).not.toContain("zwenk.notitie.bakDicht");
       // HB5, FA21 en 27.31: de armen op de doos; het binnenpapier van de doos over de benen van de splitpennen; de middenbak; de bakken
       x.na("samen.armenOpDoos", "bak~bak.binnen:bak.binnen");
       x.na("bak~bak.binnen:bak.binnen", "samen.vastOpRand.r1");
@@ -103,7 +103,7 @@ describe("HB2, HB5: een romp zonder armen is af voor zij op de rand komt", () =>
     // FA21: de losse bak na de middenbak en na de zwenkbak; de doos is af met alles erin (doos 2: haar lade)
     UIT.na("samen.bakkenOpArmen", "samen.losOpRand.r2");
     D2.na("bak~samen.ladePassen", "samen.vastOpRand.r1");
-    expect((D6.stap("zwenkbak~bak.binnen:bak.binnen").nodig.notities ?? []).map((n) => zin(n))).toEqual(["De bak hangt al aan de armen. Het beeld toont alleen de bak."]);
+    expect((D6.stap("zwenkbak~bak.binnen:bak.binnen").nodig.notities ?? []).map((n) => zin(n))).toEqual(["Zwenk de bak eerst dicht: hij staat dan op de rand eronder. Hij hangt al aan de armen; het beeld toont alleen de bak."]);
   });
   it("zonder armen op de doos is ook de doos eerst helemaal af", () => {
     for (const x of [alleen("midden", "vast"), alleen("links", "vast"), alleen("heleRand", "vast")]) {
