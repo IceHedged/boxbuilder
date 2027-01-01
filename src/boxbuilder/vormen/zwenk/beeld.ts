@@ -40,10 +40,16 @@ export function opzijPerRomp(plan: Plan): Map<string, number> {
 /** De romp op de rand met dit voorvoegsel; "" (de doos) of een andere: geen. */
 const rompMet = (plan: Plan, voor: string): { romp: string; voor: string } | undefined => (voor === "" ? undefined : [...plan.bakken, ...(plan.anderen ?? [])].find((b) => b.voor === voor));
 
-/** ZO6: staat er een romp op de rand van deze romp ("" = de doos: altijd)? */
+/** AT2, AT4: hangt er boven dit bakje van een trap nog een bakje van dezelfde trap? Open blijft het erboven staan. */
+const onderBakje = (plan: Plan, romp: string): boolean => {
+  const eigen = plan.bakken.find((b) => b.romp === romp)?.trap;
+  return !!eigen && plan.bakken.some((b) => b.trap?.armstel === eigen.armstel && b.trap.nr > eigen.nr);
+};
+
+/** ZO6, AT2: staat er een romp op de rand van deze romp, of hangt er een bakje van haar trap boven ("" = de doos: altijd)? */
 const draagtIets = (plan: Plan, voor: string): boolean => {
   const romp = rompMet(plan, voor)?.romp;
-  return voor === "" || (romp !== undefined && (plan.bakken.some((b) => b.maten?.ouder === romp) || (plan.anderen ?? []).some((a) => a.ouder === romp)));
+  return voor === "" || (romp !== undefined && (plan.bakken.some((b) => b.maten?.ouder === romp) || (plan.anderen ?? []).some((a) => a.ouder === romp) || onderBakje(plan, romp)));
 };
 
 /** Het karton van één romp op de rand, dicht. */
@@ -63,11 +69,13 @@ function openBakken(r: Doos, voor = ""): Kist[] {
   // (27.35, ZO6: gezien vanuit een romp die zelf naar buiten ligt: haar eigen weg eraf, en zonder haar zelf)
   const eigen = rompMet(plan, voor)?.romp;
   const weg = eigen !== undefined ? (opzij.get(eigen) ?? 0) : 0;
+  const hoog = (b: { romp: string }): number => { const x = plan.bakken.find((y) => y.romp === b.romp); return x?.trap ? (x.maten?.omhoog ?? 0) : 0; };
+  const eigenHoog = eigen !== undefined ? hoog({ romp: eigen }) : 0;
   return [...plan.bakken, ...(plan.anderen ?? [])].flatMap((b) => {
     const k = b.romp === eigen ? undefined : kartonVan(r, b.voor);
     if (!k) return [];
     const dx = (opzij.get(b.romp) ?? 0) - weg;
-    const dy = "trap" in b && b.trap ? (b.maten?.omhoog ?? 0) : 0; // 27.35, AT2 (0.9.12): een trap staat open hoger
+    const dy = hoog(b) - eigenHoog; // 27.35, AT2 (0.9.12): een trap staat open hoger
     return [{ min: [k.min[0] + dx, k.min[1] + dy, k.min[2]] as Vec3, max: [k.max[0] + dx, k.max[1] + dy, k.max[2]] as Vec3 }];
   });
 }

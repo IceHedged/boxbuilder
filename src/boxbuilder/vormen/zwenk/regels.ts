@@ -363,6 +363,8 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
   const klepFasen = [...doosScharnieren, ...geplaatst.flatMap((g) => g.scharnieren)].filter((s) => !s.recht && s.hoek !== 0).map((s) => s.fase ?? 1);
   const naKleppen = eigen && klepFasen.length ? Math.max(...klepFasen) - inhoudFase + 1 : 0;
   const lades = [...doosLades, ...geplaatst.flatMap((g) => g.lades)].map((l): Ladebeweging => (naKleppen && !naadLades.has(l.id) && !GEEN_LADE.test(l.id) ? { ...l, fase: (l.fase ?? inhoudFase) + naKleppen } : l));
+  // PA1, MR22: een vastgezette Li die te lang is (uit een bestand: gemeld, `opbouwMaat`), steekt voorbij de doos: de buitenmaat telt haar mee
+  const eindX = (s: -1 | 1) => [...afgeleid.values()].map((x) => x.x + (s * x.bak.karton.lengte) / 2);
   return eind({
     ...doosR,
     // RP5 (V520, V554): de doos, dan de bakken (gelijke bakken: één set met × 2, de codes met Z), dan de armen
@@ -375,7 +377,7 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
     // maat; zonder de koppen (166,8) paste de doos niet in de ruimte die zij noemden
     // 27.35 (0.9.12): met een opbouw: de hoogste romp (met haar handvatschot, MO3), de dikste arm, en in de lengte
     // een brede arm die voorbij de kopwand steekt (AK7: het draaipunt blijft 12 van de kopwand, ZN2)
-    buitenmaat: { lengte: eigen ? r6(Math.max(doos.karton.lengte / 2, ...armBlokken.map((b) => b.max[0])) - Math.min(-doos.karton.lengte / 2, ...armBlokken.map((b) => b.min[0]))) : doos.karton.lengte, breedte: r6(Wk + 2 * (eigen ? perKant : maten.perKant)), hoogte: eigen ? r6((onder?.info.hoogte ?? 0) + Math.max(doos.karton.hoogte, ...[...afgeleid.values()].map((x) => x.y + x.bak.bekleed.hoogte - p), ...geplaatst.flatMap((g) => g.blokken.filter((b) => b.groep === "schot").map((b) => b.max[1])))) : r6(yRand + bak.karton.hoogte) },
+    buitenmaat: { lengte: eigen ? r6(Math.max(doos.karton.lengte / 2, ...eindX(1), ...armBlokken.map((b) => b.max[0])) - Math.min(-doos.karton.lengte / 2, ...eindX(-1), ...armBlokken.map((b) => b.min[0]))) : doos.karton.lengte, breedte: r6(Wk + 2 * (eigen ? perKant : maten.perKant)), hoogte: eigen ? r6((onder?.info.hoogte ?? 0) + Math.max(doos.karton.hoogte, ...[...afgeleid.values()].map((x) => x.y + x.bak.bekleed.hoogte - p), ...geplaatst.flatMap((g) => g.blokken.filter((b) => b.groep === "schot").map((b) => b.max[1])))) : r6(yRand + bak.karton.hoogte) },
     segmenten: Object.assign({}, doosR.segmenten, ...geplaatst.map((g) => g.r.segmenten)) as TemplateResultaat["segmenten"],
     meldingen,
     scharnieren: [...armScharnieren.filter((s) => !s.recht), ...geplaatst.filter((g) => zwenkend.has(g.info.romp) || vast.some((v) => v.romp === g.info.romp && v.beweegt)).map((g) => g.scharnier), ...armScharnieren.filter((s) => s.recht), ...doosScharnieren, ...geplaatst.flatMap((g) => g.scharnieren)],

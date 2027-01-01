@@ -109,3 +109,22 @@ describe("AK3: de weigering noemt de bovenste bak van de twee", () => {
     expect(plaatsFout(metMaten({ Li: 400, Wi: 100, Hi: 50, hb: 40 }, metLagen(STANDAARD_OPBOUW, 1, 0, 25))).map((f) => [f.code, f.romp])).toEqual([["armstelPlaatsVast", "r1"]]);
   });
 });
+
+describe("de combinaties in 3D en in de maten", () => {
+  it("AT2, MU9: een losse bak in een onderste bakje van een trap stopt onder het bakje erboven; in het bovenste niet", () => {
+    const o = ["r1", "r2", "r3"].reduce<Ontwerp>((x, n) => metRompRuimte(x, n, vak({ module: { soort: "bak", ruimte: vak({}) } })), proefstukTrap());
+    const r = berekenTemplate(o);
+    const kist = (n: string) => omhulling(r.blokken.filter((b) => b.id.startsWith(`${n}~A`)));
+    // gezien vanuit r1, dicht: de bodem van r2 hangt open 30,2 + 29,28 hoger
+    expect(zwenkPlafond(r, kist("r1"), "r1~")).toBeCloseTo(kist("r2").min[1] + 29.2824, 3);
+    expect(zwenkPlafond(r, kist("r3"), "r3~")).toBeUndefined();
+    expect(doorElkaar(r, "uitElkaar")).toEqual([]);
+  });
+  it("PA1: een te lange vastgezette bak van laag 2 (uit een bestand) telt mee in de buitenmaat (INV6)", () => {
+    const o = metBoom(D4, (ob) => void (ob.knopen.r2!.maten = { Li: 140 }));
+    const r = berekenTemplate(o);
+    expect(codes(o)).toEqual(["opbouwMaat"]);
+    expect(r.buitenmaat.lengte).toBe(337.5);
+    expect(invarianten(r)).toEqual([]);
+  });
+});
