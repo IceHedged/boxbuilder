@@ -5,7 +5,7 @@ import type { Sleutel } from "../../../i18n";
 import { voorbeeldRomp } from "../../kern/modulair/voorbeeld-rompen";
 import type { Ruimte } from "../../kern/modulair/boom";
 import type { Ontwerp } from "../../kern/ontwerp";
-import { metOpbouw, ROMP_LINKS, ROMP_RECHTS, STANDAARD_OPBOUW, type Opbouw } from "./opbouw";
+import { metOpbouw, ROMP_LINKS, ROMP_RECHTS, STANDAARD_OPBOUW, vrijeNaam, type Opbouw } from "./opbouw";
 
 /** FA10: een voorbeeld in de keuzelijst "Voorbeeld" van het venster Opbouw. */
 export interface VoorbeeldOpbouw {
@@ -88,3 +88,54 @@ export const VOORBEELDEN_OPBOUW: VoorbeeldOpbouw[] = [
   { id: "doos2", naam: "opbouw.voorbeeld.doos2", ontwerp: doos2 },
   { id: "uitneembaar", naam: "opbouw.voorbeeld.uitneembaar", ontwerp: uitneembaar },
 ];
+
+/**
+ * ZO6, ZO7: de opbouw met nog `extra` lagen zwenkbakken op elke zwenkbak van de doos, elk aan een eigen armstel ketting.
+ * `korter`: zoveel korter dan de bak eronder. `breedte` (AK7): de breedte van alle armen; ontbreekt: 15. De namen (GG2), na een
+ * middenbak r1: r2 links en r3 rechts op laag 2, r4 en r5 op laag 3.
+ */
+export function metLagen(ob: Opbouw, extra: number, korter = 0, breedte?: number): Opbouw {
+  const uit = structuredClone(ob) as Opbouw;
+  let onder = [ROMP_LINKS, ROMP_RECHTS];
+  for (let laag = 0; laag < extra; laag++) {
+    onder = onder.map((ouder) => {
+      const naam = vrijeNaam(Object.keys(uit.knopen), "r");
+      const armstel = vrijeNaam(Object.keys(uit.armstellen ?? {}), "a");
+      uit.knopen[naam] = { ouder, plaats: { op: "heleRand" }, koppeling: { soort: "zwenk", armstel }, ...(korter ? { korter } : {}) };
+      uit.armstellen = { ...uit.armstellen, [armstel]: { soort: "ketting" } };
+      return naam;
+    });
+  }
+  if (breedte !== undefined) for (const a of Object.values(uit.armstellen ?? {})) a.breedte = breedte;
+  return uit;
+}
+
+/**
+ * AK4, BO5 (voorlopig): de armen zijn 14 breed in doos 4 en 12 in doos 5. Met de standaard 15 raakt de hoek van een arm van
+ * laag 1 net een arm van laag 2: die armen liggen dan 4,4 verder naar buiten en vragen een been van 17. Met deze breedte
+ * liggen alle armen in één vlak en is het been van 12 (BO2) lang genoeg.
+ */
+const ARM_DOOS4 = 14;
+const ARM_DOOS5 = 12;
+const metKlep = (n: number): Ruimte => ({ ...rij(n), inhoud: Object.fromEntries(Array.from({ length: n }, (_, i) => [`0.${i}`, [{ dek: { soort: "klep" } }]])) }) as Ruimte;
+
+/**
+ * Hoofdstuk 8, ZO6: doos 4 zonder het ladevak eronder: een doos van 320 × 150 × 40 op voetjes met een vaste middenbak en
+ * 2 × 2 zwenkbakken van 40 hoog; de bovenste met een klep (MO2).
+ */
+export function doos4Boven(): Ontwerp {
+  const o = metRuimtes(metMaten({ Li: 320, Wi: 150, Hi: 40, hb: 40 }, metLagen(metMiddenbak(), 1, 0, ARM_DOOS4)), rij(3), { r2: metKlep(1), r3: metKlep(1) });
+  return { ...o, modulair: { ...o.modulair!, voetjes: { soort: "blokjes" } } };
+}
+
+/**
+ * Hoofdstuk 8, ZO7: doos 5 zonder de ladekast eronder: een doos van 360 × 180 × 40 met een vaste middenbak met een
+ * dekseltje en 2 × 3 zwenkbakken van 40 hoog; elke hogere bak 15 korter dan de bak eronder, elk met vakken.
+ */
+export const doos5Boven = (): Ontwerp =>
+  metRuimtes(metMaten({ Li: 360, Wi: 180, Hi: 40, hb: 40 }, metLagen(metMiddenbak(), 2, 15, ARM_DOOS5)), rij(3), {
+    r1: { ...rij(1), inhoud: { "0.0": [{ dek: { soort: "los" } }] } } as Ruimte,
+    ...Object.fromEntries([ROMP_LINKS, ROMP_RECHTS].map((n) => [n, tweeRijen(3)])),
+    ...Object.fromEntries(["r2", "r3"].map((n) => [n, tweeRijen(2)])),
+    ...Object.fromEntries(["r4", "r5"].map((n) => [n, rij(2)])),
+  });
