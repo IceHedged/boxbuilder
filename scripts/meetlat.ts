@@ -12,11 +12,11 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { availableParallelism, tmpdir } from "node:os";
 import { join } from "node:path";
 
-/** A3: de vaste lijst van meetlat:klein: de drie vormen in elke maat (ook de omgezette torens) en twaalf andere kaarten. */
+/** A3: de vaste lijst van meetlat:klein: de drie vormen in elke maat (ook de omgezette torens) en dertien andere kaarten (0.9.12: ook doos 6 met een eigen opbouw). */
 const MATEN = ["standaard", "klein", "groot"];
 export const KLEIN: readonly string[] = [
   ...["modulair-zwenkdoos", "modulair-ladetoren", "modulair-toren", "omgezet-bakkentoren", "omgezet-bakkentoren-d5"].flatMap((k) => MATEN.map((m) => `${k}@${m}`)),
-  ...["o1", "o2", "magneetdoos", "bakkentoren", "o3", "o4", "o5", "d2", "d7", "kraagdoos", "chitsu-A", "modulair-dekDeurWand"].map((k) => `${k}@standaard`),
+  ...["o1", "o2", "magneetdoos", "bakkentoren", "o3", "o4", "o5", "d2", "d7", "kraagdoos", "chitsu-A", "modulair-dekDeurWand", "opbouw-doos6"].map((k) => `${k}@standaard`),
 ];
 
 /** R4: het verboden gebied. */
