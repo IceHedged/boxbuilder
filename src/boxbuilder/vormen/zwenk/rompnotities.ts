@@ -11,12 +11,12 @@ const mm = (x: number) => String(Math.round(x * 10) / 10).replace(".", ",");
 
 /**
  * BO15, BO16: bij boren zitten de gaten in de wanden vóór het bouwen. Per code van een wand van deze romp: hoe hoog de gaten
- * boven de onderrand horen, en of zij bij één eind van de bak zitten (een wand die omgekeerd staat, past dan niet).
+ * boven de onderrand horen, en of een wand die andersom staat, niet past (de gaten zijn niet gelijk naar beide einden).
  */
 export function gatenNotities(r: Doos, deel: Pick<RompDeel, "voor">): Tekst[] {
   const perId = new Map(r.blokken.map((b) => [b.id, b]));
   const van = (id: string) => id.slice(0, id.indexOf("~") + 1);
-  const wanden = new Map<string, { code: string; gaten: { x: number; y: number }[] }>();
+  const wanden = new Map<string, { code: string; gaten: { x: number; y: number; d: number }[] }>();
   for (const g of boorgatenInBlokken(r)) {
     if (van(g.blok) !== deel.voor || perId.get(g.blok)?.groep !== "bak") continue;
     const w = wanden.get(g.blok) ?? { code: g.code, gaten: [] };
@@ -26,8 +26,7 @@ export function gatenNotities(r: Doos, deel: Pick<RompDeel, "voor">): Tekst[] {
   return [...new Set([...wanden.values()].map((w) => w.code))].map((code): Tekst => {
     const w = [...wanden.values()].find((x) => x.code === code)!;
     const lengte = r.karton.find((k) => k.code === code)?.lengte ?? 0;
-    const xs = w.gaten.map((g) => g.x);
-    const midden = xs.every((x) => xs.some((y) => Math.abs(lengte - x - y) < 0.1));
+    const midden = w.gaten.every((a) => w.gaten.some((b) => Math.abs(lengte - a.x - b.x) < 0.1 && a.d === b.d));
     return { sleutel: `nodig.gatenWand${midden ? "" : "Eind"}`, waarden: { code, y: [...new Set(w.gaten.map((g) => mm(g.y)))].join(" / ") } };
   });
 }

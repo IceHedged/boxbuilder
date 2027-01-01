@@ -42,28 +42,31 @@ export function boorBeelden(c: ReceptContext): Beeld[] {
   for (const [code, deel] of boorDelen(c.r)) {
     const eerste = c.alle.find((b) => b.id === deel.blokken[0]);
     const plaat = c.r.karton.find((k) => k.code === code);
-    const punten = gaten[code] ?? [];
-    if (!eerste || !plaat || !punten.length) continue;
+    const alle = gaten[code] ?? [];
+    if (!eerste || !plaat || !alle.length) continue;
     const arm = eerste.groep === GROEP_ARM;
     // (een arm: zijn lagen zijn al gelijmd, BO14)
     const lagen = arm ? Math.max(1, deel.blokken.filter((id) => id.replace(/\.\d+$/, "") === eerste.id.replace(/\.\d+$/, "")).length) : 1;
     const dik = lagen * m.t;
     const blok: Blok3D = { ...blokTussen(eerste.id, code, eerste.groep, [0, 0, 0], [plaat.lengte, dik, plaat.breedte]), materiaal: "karton" };
-    // (AK7: de gaten van één deel kunnen per armstel een andere doorsnee hebben)
-    const d = maatLijst(punten.map((q) => q.d));
-    const op = punten.map((q): Vec3 => [q.x, dik, plaat.breedte - q.y]);
-    const stuks = deel.blokken.length / lagen;
-    const b = uit.voeg({
-      soort: "plaatsen",
-      zin: arm ? zin("beeld.boorArm", { code, d }) : zin("beeld.boorGaten", { code, d, n: String(punten.length) }),
-      noemt: [code],
-      delen: [...delenVan([blok], () => "actie"), ...delenVan(op.map((q, i) => schijf(`gat.${i}`, q, 1, 1, punten[i]!.d)), () => "rest")],
-      symbolen: stuks > 1 ? [{ soort: "herhaal", tekst: `× ${stuks}` }] : [],
-    });
-    const index = zijvlakMet(blok, [0, 1, 0]);
-    if (index !== undefined) b.doel = [{ blok: blok.id, index }];
-    for (const q of op) kruisje(b, q);
-    boor(b, op[0]!, punten[0]!.d);
+    // AK7: hebben de gaten van één deel een andere doorsnee, dan per doorsnee één beeld met alleen die kruisjes
+    const maten = [...new Set(alle.map((q) => q.d))].sort((a, b) => a - b);
+    for (const d of maten) {
+      const punten = alle.filter((q) => q.d === d);
+      const op = punten.map((q): Vec3 => [q.x, dik, plaat.breedte - q.y]);
+      const stuks = deel.blokken.length / lagen;
+      const b = uit.voeg({
+        soort: "plaatsen",
+        zin: arm ? zin("beeld.boorArm", { code, d: maatLijst([d]) }) : zin(maten.length > 1 ? "beeld.boorGatenMaat" : "beeld.boorGaten", { code, d: maatLijst([d]), n: String(punten.length) }),
+        noemt: [code],
+        delen: [...delenVan([blok], () => "actie"), ...delenVan(op.map((q, i) => schijf(`gat.${i}`, q, 1, 1, d)), () => "rest")],
+        symbolen: stuks > 1 ? [{ soort: "herhaal", tekst: `× ${stuks}` }] : [],
+      });
+      const index = zijvlakMet(blok, [0, 1, 0]);
+      if (index !== undefined) b.doel = [{ blok: blok.id, index }];
+      for (const q of op) kruisje(b, q);
+      boor(b, op[0]!, d);
+    }
   }
   return uit.lijst;
 }
