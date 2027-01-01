@@ -173,8 +173,8 @@ describe("AT1–AT6: het proefstuk gebouwd", () => {
     const volg = ["arm.strip.lagen", "boren", `samen.${NOK_OP_WAND}`, `samen.${STRIPS_OP_ROMP}`, `samen.${BAKJES_OP_STRIPS}`, "klaar"].map((x) => ids.indexOf(x));
     expect(volg.every((x, i) => x >= 0 && (i === 0 || x > volg[i - 1]!))).toBe(true);
   });
-  it("AT8: het proefstuk staat nog niet in de lijst van de voorbeelden", () => {
-    expect(VOORBEELDEN_OPBOUW.some((v) => v.ontwerp === proefstukTrap)).toBe(false);
+  it("AT8: het proefstuk staat in de lijst van de voorbeelden", () => {
+    expect(VOORBEELDEN_OPBOUW.some((v) => v.ontwerp === proefstukTrap)).toBe(true);
   });
 });
 
@@ -243,6 +243,6 @@ describe("AT1, AT3, AT4, AT7, AK7: wat niet mag, met reden en remedie; de trap w
     for (const t of [nl, en] as Record<string, string>[]) expect(t["melding.zwenk-opbouwKanteltTrap"]).toBeTruthy();
   });
   it("de standaard en een ketting hebben geen trap", () => {
-    for (const v of VOORBEELDEN_OPBOUW) expect([trapStellen(v.ontwerp()), trapFouten(v.ontwerp()), berekenTemplate(v.ontwerp()).modulair!.zwenk!.trappen]).toEqual([[], [], undefined]);
+    for (const v of VOORBEELDEN_OPBOUW.filter((x) => x.ontwerp !== proefstukTrap)) expect([trapStellen(v.ontwerp()), trapFouten(v.ontwerp()), berekenTemplate(v.ontwerp()).modulair!.zwenk!.trappen]).toEqual([[], [], undefined]);
   });
 });

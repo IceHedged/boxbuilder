@@ -37,8 +37,8 @@ const alle = (lijst: [number, number][], dx: number, dy: number) => {
 };
 
 describe("hoofdstuk 8, BO3: de voorbeelden van de opbouw", () => {
-  it("doos 6, doos 2 en de doos met uitneembare bak, elk met de werkwijze boren", () => {
-    expect(VOORBEELDEN_OPBOUW.map((v) => [v.id, v.naam])).toEqual([["doos6", "opbouw.voorbeeld.doos6"], ["doos2", "opbouw.voorbeeld.doos2"], ["uitneembaar", "opbouw.voorbeeld.uitneembaar"]]);
+  it("doos 6, 2, 4 en 5, de doos met uitneembare bak en het proefstuk, elk met de werkwijze boren", () => {
+    expect(VOORBEELDEN_OPBOUW.map((v) => [v.id, v.naam])).toEqual([["doos6", "opbouw.voorbeeld.doos6"], ["doos2", "opbouw.voorbeeld.doos2"], ["uitneembaar", "opbouw.voorbeeld.uitneembaar"], ["doos4", "opbouw.voorbeeld.doos4"], ["doos5", "opbouw.voorbeeld.doos5"], ["proefstuk", "opbouw.voorbeeld.proefstuk"]]);
     for (const v of VOORBEELDEN_OPBOUW) expect(v.ontwerp().modulair!.zwenk!.gaten, v.id).toBe("boren");
   });
   it("doos 2: 320 × 140 × 70, de middenbak 76 lang, de bakken 45 hoog (Hi 43)", () => {

@@ -188,7 +188,7 @@ describe("FA10: een voorbeeld", () => {
         return naam;
       }),
     );
-    expect(new Set(namen).size).toBe(6);
+    expect(new Set(namen).size).toBe(2 * VOORBEELDEN_OPBOUW.length);
   });
   it("een ontwerp van een andere basis is geen voorbeeld (`opbouwVoorbeeld`)", () => {
     expect(reden(ZD, { voorbeeld: voorbeeldRomp("ladetoren") })).toBe("weiger.opbouwVoorbeeld.reden");

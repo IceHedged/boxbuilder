@@ -99,10 +99,19 @@ export const proefstukTrap = (): Ontwerp =>
     armstellen: { a1: { soort: "trap" } },
   });
 
+/** Hoofdstuk 8: doos 4: een ladevak van 42 hoog met één lade onder de doos met een middenbak en 2 × 2 zwenkbakken (OB8, ZO6). */
+export const doos4 = (): Ontwerp => zetEronder(doos4Boven(), "ladevak");
+
+/** Hoofdstuk 8: doos 5: een ladekast van 130 hoog met 3 rijen lades onder de doos met een middenbak en 2 × 3 zwenkbakken: 5 lagen, 0 tot en met 4 (OB3, OB8, ZO7). */
+export const doos5 = (): Ontwerp => zetEronder(doos5Boven(), "ladekast");
+
 export const VOORBEELDEN_OPBOUW: VoorbeeldOpbouw[] = [
   { id: "doos6", naam: "opbouw.voorbeeld.doos6", ontwerp: doos6 },
   { id: "doos2", naam: "opbouw.voorbeeld.doos2", ontwerp: doos2 },
   { id: "uitneembaar", naam: "opbouw.voorbeeld.uitneembaar", ontwerp: uitneembaar },
+  { id: "doos4", naam: "opbouw.voorbeeld.doos4", ontwerp: doos4 },
+  { id: "doos5", naam: "opbouw.voorbeeld.doos5", ontwerp: doos5 },
+  { id: "proefstuk", naam: "opbouw.voorbeeld.proefstuk", ontwerp: proefstukTrap },
 ];
 
 /**
