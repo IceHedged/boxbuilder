@@ -9,7 +9,7 @@ import { BEELDPROEF, splitsBekend } from "../../../src/boxbuilder/kern/instructi
 import type { Ontwerp } from "../../../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
 import { maakHandleidingVan } from "../../../src/boxbuilder/pdf/handleiding";
-import { doos2, doos6, metMaten, uitneembaar } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
+import { doos2, doos4, doos5, doos6, metMaten, proefstukTrap, uitneembaar } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
 import { proef } from "../../helpers/composities";
 import { maakBeeldmodel } from "../../helpers/eens";
 import { getBBoxLibron } from "../../helpers/dom";
@@ -33,10 +33,30 @@ const metArmstel = (gaten?: "boren"): Ontwerp => {
   if (!gaten) delete z.gaten;
   return o;
 };
+/** AT1, KL3: een trap op een vaste middenbak, met een zwenkbak aan elke kant (de beelden van de zwenkbakken zien de bakjes nog niet). */
+const trapOpMiddenbak = (): Ontwerp =>
+  metMaten({ Li: 520, Wi: 120, Hi: 60, hb: 40 }, {
+    knopen: {
+      r9: { plaats: { op: "midden" }, koppeling: { soort: "vast" }, maten: { Li: 230, Hi: 50 } },
+      zwenkLinks: { plaats: { op: "links" }, koppeling: { soort: "zwenk", armstel: "a1" } },
+      zwenkRechts: { plaats: { op: "rechts" }, koppeling: { soort: "zwenk", armstel: "a2" } },
+      r1: { ouder: "r9", plaats: { op: "heleRand" }, koppeling: { soort: "zwenk", armstel: "a3" }, maten: { Hi: 28 } },
+      r2: { ouder: "r9", plaats: { op: "heleRand" }, koppeling: { soort: "zwenk", armstel: "a3" }, maten: { Hi: 28 } },
+    },
+    armstellen: { a1: { soort: "ketting" }, a2: { soort: "ketting" }, a3: { soort: "trap" } },
+  });
+const prikken = (maak: () => Ontwerp) => (): Ontwerp => { const o = structuredClone(maak()); delete o.modulair!.zwenk!.gaten; return o; };
 const ONTWERPEN: Record<string, () => Ontwerp> = {
   doos6,
   doos2,
   uitneembaar,
+  // fase E: meer lagen, een romp onder de doos, de trap
+  doos4,
+  doos5,
+  proefstuk: proefstukTrap,
+  "proefstuk, prikken": prikken(proefstukTrap),
+  "doos 4, prikken": prikken(doos4),
+  "trap op de middenbak": trapOpMiddenbak,
   "alleen vast, midden": () => metMaten(K, { knopen: { r1: { plaats: { op: "midden" }, koppeling: { soort: "vast" } } } }),
   "alleen vast, links": () => metMaten(K, { knopen: { r1: { plaats: { op: "links" }, koppeling: { soort: "vast" } } } }),
   "alleen vast, hele rand": () => metMaten(K, { knopen: { r1: { plaats: { op: "heleRand" }, koppeling: { soort: "vast" } } } }),
@@ -73,6 +93,18 @@ describe("doos 6: de hele handleiding", () => {
       expect(alles.match(/>[^<]*\{[a-z]+\}[^<]*</g) ?? [], taal).toEqual([]);
       for (const tekst of taal === "nl" ? ["Gaten boren", "Splitpen 3 mm, been 12 mm, 16 stuks", "Boor 3 mm", "Priem of schroefpons", "Middenbak op de rand lijmen", "8 splitpennen 3 mm, been 12 mm"] : ["Drill the holes", "Split pin 3 mm, leg 12 mm, 16 pieces", "Awl or screw punch", "Centre tray: glue onto the rim"]) expect(alles, `${taal}: ${tekst}`).toContain(`>${tekst}<`);
     }
+  }, 240_000);
+});
+
+describe("HB7, AT8: de PDF van het proefstuk en van doos 4 en doos 5", () => {
+  const ZINNEN = { nl: ["De stopnokken lijmen", "Bakje 3 op de strips", "Splitpen 3 mm, been 12 mm, 16 stuks"], en: ["Gluing the stop blocks", "Small tray 3: onto the strips", "Split pin 3 mm, leg 12 mm, 16 pieces"] };
+  for (const [naam, maak] of Object.entries({ proefstuk: proefstukTrap, doos4, doos5 })) for (const taal of ["nl", "en"] as const) it(`${naam}, ${taal}: geen id, sleutel, tilde of open plaats; ook de aftekentekening en de print 1:1`, () => {
+    const o = vulBekleding(maak());
+    const alles = maakHandleidingVan(o, berekenTemplate(o), taal, { aftekening: true, print: true }).paginas.map((p) => `${p.titel.replace(/[<>]/g, "")}\n${p.svg}`).join("\n");
+    expect(alles.match(/>[^<]*~[^<]*</g) ?? []).toEqual([]);
+    expect(alles.match(/>(?:deel|onderdeel|samen|stap|lid|beeld|nodig|hulp|hulpmiddel|rolkort|vlak|box|hkop|huitleg|zwenk)\.[A-Za-z0-9.]+</g) ?? []).toEqual([]);
+    expect(alles.match(/>[^<]*\{[a-z]+\d?\}[^<]*</g) ?? []).toEqual([]);
+    if (naam === "proefstuk") for (const tekst of ZINNEN[taal]) expect(alles, tekst).toContain(`>${tekst}<`);
   }, 240_000);
 });
 
