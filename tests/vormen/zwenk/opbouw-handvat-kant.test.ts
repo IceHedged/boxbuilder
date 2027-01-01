@@ -2,7 +2,7 @@
 // de rand van een opbouw (besluiten van de gebruiker bij STOP 2). Het geval: doos 6, de lege middenbak van 56 × 150.
 import { describe, expect, it } from "vitest";
 import { leesOntwerp, schrijfOntwerp } from "../../../src/boxbuilder/kern/bestand";
-import { bewerk, controleer, gelijkeIndeling, sleepSchot, varianten } from "../../../src/boxbuilder/kern/bouwstenen/vakindeling";
+import { bewerk, controleer, gelijkeIndeling, sleepSchot, vakMaten, vakRechthoeken, varianten } from "../../../src/boxbuilder/kern/bouwstenen/vakindeling";
 import type { Niveau, Ruimte } from "../../../src/boxbuilder/kern/modulair/boom";
 import { pasToe, type Gereedschap, type Weigering } from "../../../src/boxbuilder/kern/modulair/gereedschap";
 import { vakregelsVan, zetVakindeling } from "../../../src/boxbuilder/kern/modulair/plaats";
@@ -174,8 +174,29 @@ describe("FA22, MO3: het paneel Vakken naast het handvat", () => {
     expect(kantNu(draai, "r1")).toBe("kort");
     expect(ruimte(draai).handvat).toEqual({ schot: 0, uitsteek: 60 });
   });
-  it("valt het schot weg, dan vervalt het handvat", () => {
-    expect(ruimte(mag(zetVakindeling(doos6(), "r1", gelijkeIndeling("breedte", [2])))).handvat).toBeUndefined();
+  it("één rij met twee of meer vakken: het handvat draait mee; elk vak houdt zijn plaats en zijn inhoud", () => {
+    // twee rijen van één vak, dan één rij met twee vakken: dezelfde vakken als rijen in de andere richting
+    const o = mag(zet(doos6Kaal(), "lang", [], 60));
+    const na = mag(zetVakindeling(o, "r1", gelijkeIndeling("breedte", [2])));
+    expect(ruimte(na).handvat).toEqual({ schot: 0, uitsteek: 60 });
+    expect(ruimte(na).vakindeling).toMatchObject({ richting: "lengte", methode: "doorlopend", rijen: [{ vakken: [{ aandeel: 1 }] }, { vakken: [{ aandeel: 1 }] }] });
+    const plek = (v: Vakindeling) => { const seg = berekenTemplate(metVakken(v)).segmenten.r1!; return vakRechthoeken(vakMaten(v, seg.netto, seg.maten.ts)).map((x) => [x.x, x.y, x.b, x.h].map((m) => Math.round(m * 10) / 10)); };
+    expect(plek(ruimte(na).vakindeling)).toEqual(plek(gelijkeIndeling("breedte", [2])));
+    // een raster van 2 × 2 (doos 6) met een plateau in rij 1, vak 2, dan één rij van 2: het plateau blijft in zijn vak
+    const vol = mag(pasToe(doos6(), { soort: "plateau" } as Gereedschap, "r1~0.1.0"));
+    const een = mag(zetVakindeling(vol, "r1", gelijkeIndeling("breedte", [2])));
+    expect(ruimte(een).handvat).toEqual({ schot: 0 });
+    expect(Object.keys(ruimte(een).inhoud)).toEqual(["1.0"]);
+    expect(kantNu(een, "r1")).toBe("kort");
+  });
+  it("een rij minder: het handvat gaat naar het laatste schot dat er nog is", () => {
+    const o = metRompRuimte(doos6Kaal(), "r1", { vakindeling: gelijkeIndeling("lengte", [1, 1, 1]), inhoud: {}, handvat: { schot: 1 } });
+    expect(ruimte(mag(zetVakindeling(o, "r1", gelijkeIndeling("lengte", [1, 1])))).handvat).toEqual({ schot: 0 });
+  });
+  it("zonder schot van wand tot wand (één vak, een kruis) vervalt het handvat; ook als het schot daar te smal is voor een greep", () => {
+    expect(ruimte(mag(zetVakindeling(doos6(), "r1", gelijkeIndeling("breedte", [1])))).handvat).toBeUndefined();
     expect(ruimte(mag(zetVakindeling(doos6(), "r1", { ...gelijkeIndeling("breedte", [2, 2]), methode: "kruis" }))).handvat).toBeUndefined();
+    const smal = metRompRuimte(metMaten({ Li: 300, Wi: 150, Hi: 60, hb: 60 }, metMiddenbak(46)), "r1", { vakindeling: gelijkeIndeling("breedte", [2, 2]), inhoud: {}, handvat: { schot: 0 } });
+    expect(ruimte(mag(zetVakindeling(smal, "r1", gelijkeIndeling("breedte", [2])))).handvat).toBeUndefined();
   });
 });
