@@ -2,7 +2,7 @@
 // volgorde → kantelen, en het been van de splitpen bij boren. Alleen wat voor één laag geldt (fase D): de trap en de kap
 // volgen bij hun koppeling. Dit bestand hoort bij de laag van de regels. Zuivere functies over het ontwerp en het
 // resultaat, geen DOM. Alle maten in mm; de massa in gram.
-import { kb5Van, type BaanBotsing } from "../../kern/botsing-baan";
+import { KB5_BAKKEN_DICHT, kb5Van, type BaanBotsing } from "../../kern/botsing-baan";
 import { P, standaardInstellingen, type Ontwerp } from "../../kern/ontwerp";
 import { matPunt, type Blok3D, type Vec3 } from "../../kern/ruimte";
 import { standInFasen, standMatrices, type Beweging, type Stand } from "../../kern/stand";
@@ -175,20 +175,34 @@ export function baan(r: Parameters<typeof kb5Van>[0]): BaanBotsing[] {
   return kb5Van(r) ?? [];
 }
 
-/** VG2: bestaat er geen volgorde zonder botsing: per paar delen dat elkaar blokkeert één regel, met de diepste overlap. */
-export function blokkeert(r: Parameters<typeof kb5Van>[0]): Controlefout<"opbouwBlokkeert">[] {
+/**
+ * VG2: bestaat er geen volgorde zonder botsing: per paar delen dat elkaar blokkeert één regel, met de diepste overlap. Een
+ * deel is hier wat samen beweegt (een lade, een klep, een romp); de regel noemt de codes uit de stuklijst. Zonder
+ * `eind`: de hele baan, ook de inhoud van een bak met de bakken dicht (ZN4). Met `eind`: alleen het eind van elke beweging
+ * in de volgorde van VG1: zitten twee delen open in elkaar, dan helpt geen andere volgorde. De dichte stand is de pas (PA).
+ */
+export function blokkeert(r: Parameters<typeof kb5Van>[0], eind = false): Controlefout<"opbouwBlokkeert">[] {
+  const perId = new Map(r.blokken.map((b) => [b.id, b]));
+  const deelVan = new Map<string, string>();
+  for (const x of [...(r.scharnieren ?? []), ...(r.lades ?? [])]) for (const id of x.blokken) deelVan.set(id, x.id);
+  const deel = (id: string) => deelVan.get(perId.get(id)?.volgt ?? id) ?? (id.includes("~") ? id.slice(0, id.indexOf("~")) : "");
   const perPaar = new Map<string, BaanBotsing>();
-  for (const b of baan(r)) {
-    const sleutel = [b.a, b.b].sort().join("|");
+  for (const b of kb5Van(r, eind ? { stap: Infinity } : {}) ?? []) {
+    if (b.deel === "dicht" || (eind && b.deel.startsWith(KB5_BAKKEN_DICHT))) continue;
+    const sleutel = [deel(b.a), deel(b.b)].sort().join("|");
     const al = perPaar.get(sleutel);
     if (!al || b.diep > al.diep) perPaar.set(sleutel, b);
   }
-  return [...perPaar.values()].map((b) => ({ code: "opbouwBlokkeert" as const, waarden: { a: b.a, b: b.b, diep: r1(b.diep) } }));
+  const code = (id: string) => perId.get(id)?.code || id;
+  const uit = [...perPaar.values()].map((b) => ({ code: "opbouwBlokkeert" as const, waarden: { a: code(b.a), b: code(b.b), diep: r1(b.diep) } }));
+  // (twee gelijke rompen hebben dezelfde codes: één regel)
+  const zelfde = (x: (typeof uit)[number]) => [x.waarden.a, x.waarden.b].sort().join("|");
+  return uit.filter((x, i) => uit.findIndex((y) => zelfde(y) === zelfde(x)) === i);
 }
 
 // ---- volgorde (VG)
 
-/** VG1: één fase van het openen: de zwenkbakken van een laag, of wat daarna opent (de inhoud, de kleppen, de lades). */
+/** VG1: één fase van het openen: de zwenkbakken van een laag, of wat daarna opent (de inhoud en de kleppen, dan de lades). */
 export interface OpenFase {
   fase: number;
   soort: "zwenk" | "inhoud";
@@ -199,7 +213,7 @@ const isArm = (id: string) => id.includes(".arm.");
 
 /**
  * VG1 (27.31: beweging in fasen): de volgorde van openen: eerst de zwenkbakken, van onder naar boven (laag n in fase n),
- * dan wat in de rompen zit. Per fase de vrije bewegingen (een scharnier dat zijn ouder recht volgt, telt niet).
+ * dan wat in de rompen zit en de kleppen, dan de lades (regels.ts zet de fasen). Per fase de vrije bewegingen (een scharnier dat zijn ouder recht volgt, telt niet).
  */
 export function openFasen(r: Pick<Beweging, "scharnieren" | "lades">): OpenFase[] {
   const per = new Map<number, OpenFase>();
@@ -349,11 +363,12 @@ export function kantelen(o: Ontwerp, r: Beweging): Controlefout<"opbouwKanteltLe
 
 /**
  * 27.35 (controles), BO5: de meldingen van de opbouw bij het bouwen, in de volgorde van de controles: het been van de
- * splitpen (BO5), de volgorde (VG1) en het kantelen (KA1). De pas (PA) staat bij de weigeringen (fouten.ts); de baan
- * (BN) toetst het scherm met KB5. De zwenkdoos van 27.31 (zonder opbouw en zonder boren): geen.
+ * splitpen (BO5), de volgorde (VG1, VG2) en het kantelen (KA1). De pas (PA) staat bij de weigeringen (fouten.ts); de hele
+ * baan (BN) toetst het scherm met KB5. VG2: hier alleen het eind van elke beweging (één stap per deel van de baan: een paar
+ * ms). De zwenkdoos van 27.31 (zonder opbouw en zonder boren): geen.
  */
-export function opbouwMeldingen(o: Ontwerp, r: Beweging): { melding: TemplateMelding; romp?: string }[] {
+export function opbouwMeldingen(o: Ontwerp, r: Parameters<typeof kb5Van>[0]): { melding: TemplateMelding; romp?: string }[] {
   if (!heeftOpbouw(o) && !werkwijze(o).boren) return [];
-  const lijst: Controlefout[] = [...splitpenKort(o), ...volgorde(r), ...kantelen(o, r)];
+  const lijst: Controlefout[] = [...splitpenKort(o), ...volgorde(r), ...(heeftOpbouw(o) ? blokkeert(r, true) : []), ...kantelen(o, r)];
   return lijst.map((f) => ({ melding: { code: `zwenk-${f.code}`, waarden: f.waarden }, ...(f.romp !== undefined ? { romp: f.romp } : {}) }));
 }

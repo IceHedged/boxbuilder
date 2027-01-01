@@ -103,6 +103,9 @@ export interface ZwenkPlan {
   gaten?: "boren";
 }
 
+/** VG1: een beweging van `lades` die geen lade is: een dek, een plateau, een inzet of een losse bak gaat omhoog of eraf. */
+const GEEN_LADE = /^(?:[^~]*~)?(?:plateau|inzet|bak|dekseltje|schuif|vals)\./;
+
 const schuif = (d: Vec3): Mat => [1, 0, 0, d[0], 0, 1, 0, d[1], 0, 0, 1, d[2]];
 
 /**
@@ -327,7 +330,12 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
   const vangers = [...(doosR.vangers ?? []), ...geplaatst.flatMap((g) => g.vangers)];
   const vouwkarton = [...(doosR.vouwkarton ?? []), ...geplaatst.flatMap((g) => g.r.vouwkarton ?? [])];
   const linnenScharnieren = [...(doosR.linnenScharnieren ?? []), ...geplaatst.flatMap((g) => g.linnenScharnieren)];
-  const lades = [...doosLades, ...geplaatst.flatMap((g) => g.lades)];
+  // 27.35, VG1 (0.9.12): met een eigen opbouw: eerst de kleppen en wat eruit gaat, dan de lades: een lade opent na de laatste
+  // klep of het laatste deurtje. Een lade aan de naad houdt haar fase: KB5 toetst haar kruiselings met wat dan opent (V632)
+  const naadLades = new Set([...plan.bakken, ...vast].flatMap((x) => x.naadLades ?? []));
+  const klepFasen = [...doosScharnieren, ...geplaatst.flatMap((g) => g.scharnieren)].filter((s) => !s.recht && s.hoek !== 0).map((s) => s.fase ?? 1);
+  const naKleppen = eigen && klepFasen.length ? Math.max(...klepFasen) - inhoudFase + 1 : 0;
+  const lades = [...doosLades, ...geplaatst.flatMap((g) => g.lades)].map((l): Ladebeweging => (naKleppen && !naadLades.has(l.id) && !GEEN_LADE.test(l.id) ? { ...l, fase: (l.fase ?? inhoudFase) + naKleppen } : l));
   return eind({
     ...doosR,
     // RP5 (V520, V554): de doos, dan de bakken (gelijke bakken: één set met × 2, de codes met Z), dan de armen

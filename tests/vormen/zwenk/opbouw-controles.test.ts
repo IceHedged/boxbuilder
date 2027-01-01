@@ -2,16 +2,17 @@
 // het been van de splitpen bij boren, en de weigeringen van 27.31 per romp en per kant (een middenbak, een losse romp).
 import { describe, expect, it } from "vitest";
 import { leesOntwerp, schrijfOntwerp } from "../../../src/boxbuilder/kern/bestand";
+import { metRompRuimte } from "../../../src/boxbuilder/kern/modulair/rompen";
 import type { Ontwerp } from "../../../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
 import { armstelMaten } from "../../../src/boxbuilder/vormen/zwenk/armstel";
 import { baan, blokkeert, KANTEL, kantelen, kantelGevallen, kantelKeuze, openFasen, openZijden, pas, splitpenKort, volgorde, zwenkStellen } from "../../../src/boxbuilder/vormen/zwenk/controles";
 import { zwenkFouten, zwenkfoutSleutel, zwenkLosseBakken } from "../../../src/boxbuilder/vormen/zwenk/fouten";
 import { BOREN, metOpbouw, opbouwVan, type Opbouw } from "../../../src/boxbuilder/vormen/zwenk/opbouw";
-import { doos6Kaal } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
+import { doos2, doos6, doos6Kaal, uitneembaar } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
 import en from "../../../src/i18n/en.json";
 import nl from "../../../src/i18n/nl.json";
-import { code, dek, doe, uitBestand, vak, ZD, type Stap } from "../../helpers/zwenk-inhoud";
+import { code, dek, doe, lade, ruimteVan, uitBestand, vak, ZD, type Stap } from "../../helpers/zwenk-inhoud";
 
 const D6 = doos6Kaal();
 const R6 = berekenTemplate(D6);
@@ -119,7 +120,28 @@ describe("BN1, BN2, VG2: baan", () => {
   });
 });
 
+describe("VG2: de melding van twee delen die elkaar blokkeren", () => {
+  it("een lade uit een bestand naar een romp die niet opzij gaat: één melding met de codes van de twee delen, ook bij het bouwen", () => {
+    const o = metRompRuimte(uitneembaar(), "r1", ruimteVan([56, 150, 38], [lade("0.0.0", "links")]));
+    const r = berekenTemplate(o);
+    const van = r.meldingen.filter((m) => m.code === "zwenk-opbouwBlokkeert");
+    expect(van).toHaveLength(1);
+    const codes = new Set(r.karton.map((k) => k.code));
+    expect([codes.has(String(van[0]!.waarden!.a)), codes.has(String(van[0]!.waarden!.b)), van[0]!.waarden!.diep]).toEqual([true, true, 2]);
+    // de hele baan geeft hetzelfde paar
+    expect(blokkeert(r)).toHaveLength(1);
+  });
+  it("een lade naar een zwenkbak (die gaat opzij) en de voorbeelden: geen melding", () => {
+    for (const o of [doe(uitneembaar(), [lade("r1~0.0.0", "rechts")]), doos6(), doos2(), uitneembaar()]) expect(berekenTemplate(o).meldingen.filter((m) => m.code === "zwenk-opbouwBlokkeert")).toEqual([]);
+  });
+});
+
 describe("VG1: volgorde", () => {
+  it("doos 2: eerst de zwenkbakken, dan de kleppen, dan de lade in de doos", () => {
+    const r = berekenTemplate(doos2());
+    expect(openFasen(r).map((f) => f.ids)).toEqual([["zwenkLinks.arm.voor1", "zwenkRechts.arm.voor1"], ["zwenkLinks~klep.0.0.0", "zwenkRechts~klep.0.0.0"], ["0.1.0"]]);
+    expect(volgorde(r)).toEqual([]);
+  });
   it("doos 6: fase 1 de twee zwenkbakken (hun vrije arm); de volgorde klopt", () => {
     expect(openFasen(R6)).toEqual([{ fase: 1, soort: "zwenk", ids: ["zwenkLinks.arm.voor1", "zwenkRechts.arm.voor1"] }]);
     expect(volgorde(R6)).toEqual([]);
