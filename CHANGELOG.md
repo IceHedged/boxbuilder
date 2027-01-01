@@ -32,6 +32,36 @@ Versie 0.9.7 is de eerste release na 0.9.1. De versies 0.9.2 tot en met 0.9.6 zi
 
 Hieronder staat per versie wat er is veranderd, met de besluitnummers en de tests.
 
+## 0.9.12 – 1 januari 2027 – de opbouw van de zwenkdoos
+
+Plan: `docs/Bound – plan 0.9.12 opbouw (één template, rompen met koppelingen).md`. Regels: 27.35 van het regelboek (met aanvulling 1, de gaten boren, en de besluiten FA1–FA37). Een zwenkdoos uit een ouder bestand opent met dezelfde maten, delen, stuklijst en handleiding als in 0.9.11. Een bestand met een eigen opbouw opent niet goed in een oudere versie.
+
+**Nieuw: een eigen opbouw in het venster Opbouw**
+
+- Op de doos zet je bakken: vast (een middenbak), los (uitneembaar) of zwenkend aan armen, tot en met laag 4. Elke bak heeft een eigen naam, maat en inhoud. Bound controleert of alles past, niet botst en niet kantelt, en zegt erbij wat helpt.
+- Onder de doos kan een ladevak of een ladekast met ten hoogste 6 rijen lades.
+- Een trap: drie bakjes aan twee strips die samen naar opzij komen, met een stopnok die je ook uit kunt zetten.
+- Een kap van twee helften met linnen scharnieren, een sluiting (pen en lus, of lint) en een handvat dat omhoog klapt. Onder een kap past alleen een trap.
+- Een handvatschot in een vaste bak, langs de lange of de korte zijde. Een klep met klepstop op een zwenkbak, en een lade onder de middenbak.
+- Linnen onder de bak met het handvat: twee stroken in de hoek dragen de doos mee als je haar optilt. Is er geen plaats voor, dan zegt de handleiding: til de doos van onderen.
+- Sjablonen: een klein scherm met zes dozen in 3D. Het werkt zoals het hoofdmenu: de muis erop laat de beweging zien, dubbelklik of Openen opent.
+- Bewaar als module: een bak met haar inhoud, armen en bakken erop bewaar je en zet je op een andere doos.
+
+**Nieuw: de gaten boren**
+
+- Kies per doos Prikken of Boren. Bij boren zijn de armen twee lagen dik en staan de gaten als kruisjes op de aftekentekening, de print 1:1 en de bestanden voor de Cricut. Een nieuwe Zwenkdoos van het hoofdmenu begint met boren.
+
+**Gewijzigd**
+
+- Het paneel Vakken toont bij een lege bak ook het schot over de lange zijde.
+- Een klik naast een dialoog laat de toetsen in die dialoog werken, niet in het scherm eronder.
+
+**Hersteld**
+
+- Een klik in 3D op het linnen van een deurtje of een klep toonde een code in plaats van de naam van de stap.
+
+**In het kort voor de code:** nieuw zijn de bestanden van `src/boxbuilder/vormen/zwenk/` (kaart in haar `CLAUDE.md`), vijf optionele aansluitingen en enkele velden in `docs/0.9.9/aansluitingen.md`, `kern/rompletters.ts`, `kern/modulair/eigen-romp.ts`, `kern/modulair/module/handvat.ts`, `kern/bekleding/handvatvel.ts` en `vaste-stroken.ts`, `teken/boorkruis.ts` en `tegelcode.ts`. De basislijn van de meetlat kreeg zeven voorbeelden van de opbouw in drie maten (en bij STOP 2 acht beelden van de kaart Zwenkdoos); alle andere waarden zijn gelijk. Geen nieuwe bibliotheek. Open punten: `docs/open.md`.
+
 ## 0.9.11 – 30 december 2026 – export voor de Cricut
 
 Plan: `docs/Bound – plan 0.9.11 Cricut-export.md`. Regels: 25.15 (CR, CI, CM en de besluiten CB1–CB9) van het regelboek. De maten, de uitslagen, de stuklijst, de indelingen en de handleiding zijn gelijk aan die van 0.9.10. Met Cricut uit geeft de export dezelfde bestanden als in 0.9.10.
