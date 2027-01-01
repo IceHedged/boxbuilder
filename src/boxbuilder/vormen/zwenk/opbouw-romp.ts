@@ -7,7 +7,7 @@ import { rompRuimte } from "../../kern/modulair/rompen";
 import type { Ontwerp } from "../../kern/ontwerp";
 import { ietsOpRand } from "./afleiding";
 import { heeftOpbouw, opbouwVan, vrijeNaam, werkwijze, type Armstel, type Knoop, type Opbouw, type Zone } from "./opbouw";
-import { ARMSTEL_KADER, doorlopendeSchotten, voegRomp, zoneKeuzes, type KoppelSoort } from "./opbouw-bediening";
+import { ARMSTEL_KADER, doorlopendeSchotten, linksEerst, voegRomp, zoneKeuzes, type KoppelSoort } from "./opbouw-bediening";
 import { armstelKeuze, DOOS, rompMaten } from "./zones";
 
 type Model = Pick<Ontwerp, "modulair">;
@@ -100,7 +100,8 @@ export function metKoppeling(o: Model, romp: string, soort: KoppelSoort): Opbouw
 /**
  * BD3, BD4, BD5: de opbouw met een romp op een andere zone van dezelfde ouder; wat aan haar hangt, gaat mee (de ouder
  * van haar kinderen blijft zij). De romp gaat alleen: zij en haar paar zijn daarna niet meer gekoppeld. De naam van een
- * romp verandert niet (GG2). Een bezette zone weigert het gereedschap (ZO1, `opbouwZone`).
+ * romp verandert niet (GG2: haar inhoud en haar papier staan bij die naam); in de boom staat links vóór rechts (FA3: de
+ * letters van de codes). Een bezette zone weigert het gereedschap (ZO1, `opbouwZone`).
  */
 export function metPlaats(o: Model, romp: string, zone: Zone): Opbouw {
   const ob = opbouwVan(o);
@@ -110,7 +111,7 @@ export function metPlaats(o: Model, romp: string, zone: Zone): Opbouw {
   const paar = paarVan(ob, romp);
   const knopen = { ...ob.knopen, [romp]: { ...zonder(k, "gelijkAan"), plaats: { op: zone } } };
   if (paar !== undefined && ob.knopen[paar]!.gelijkAan === romp) knopen[paar] = zonder(ob.knopen[paar]!, "gelijkAan");
-  return { ...ob, knopen };
+  return { ...ob, knopen: linksEerst(knopen) };
 }
 
 /** BD4, OB5, BD5: de opbouw met een vastgezette maat voor een romp (en haar paar); null: de maat is weer afgeleid. */

@@ -6,12 +6,12 @@
   // Elke wijziging gaat door het gereedschap van de vorm (één stap Ongedaan maken); een weigering staat bij de muis (FA9).
   import Keuzelijst from "../../../gedeeld/ui/raam/Keuzelijst.svelte";
   import { vul, type Sleutel } from "../../../i18n";
-  import { t } from "../../../i18n/taal.svelte";
+  import { t, taal } from "../../../i18n/taal.svelte";
   import Getalveld from "../../ui/Getalveld.svelte";
   import type { OpbouwpaneelProps } from "../../ui/studio/vormpanelen";
   import { rompNaamVan } from "./namen";
   import type { Zone } from "./opbouw";
-  import { haalWeg, KOPPELINGEN, koppelingKan, metTitel, opbouwStand, TITEL_MAX, vervalt, voegRomp, type KoppelSoort, type OpbouwWijziging } from "./opbouw-bediening";
+  import { haalWeg, KOPPELINGEN, koppelingKan, metTitel, opbouwStand, TITEL_MAX, vervalt, vervaltArmstel, voegRomp, voorbeeldIn, type KoppelSoort, type OpbouwWijziging } from "./opbouw-bediening";
   import { metPlaats, snel, snelleKeuzes, type SnelleKeuze } from "./opbouw-romp";
   import RompBediening from "./RompBediening.svelte";
   import { VOORBEELDEN_OPBOUW } from "./voorbeeld-opbouw";
@@ -80,9 +80,12 @@
     const naam = naamVan(romp);
     if (!pas({ opbouw: metTitel($state.snapshot(ontwerp), romp, titel) }, vul(t("box.opbouwb.titel"), { naam }))) veld.value = stand.rompen.find((r) => r.naam === romp)?.titel ?? "";
   }
+  /** BD1, OB6: het venster schuift: een vraag die opengaat, komt in beeld. */
+  const inBeeld = (el: HTMLElement) => el.scrollIntoView({ block: "nearest" });
+  // FA10: het ontwerp heet naar het voorbeeld, in de taal van de app (ook de titel van de PDF en de naam van het bestand)
   function kiesVoorbeeld(id: string) {
     const v = VOORBEELDEN_OPBOUW.find((x) => x.id === id);
-    if (v && pas({ voorbeeld: v.ontwerp() }, `${t("box.opbouwb.voorbeeld")}: ${t(v.naam)}`)) nieuw = null;
+    if (v && pas({ voorbeeld: voorbeeldIn(v.ontwerp(), t(v.naam), taal.huidig) }, `${t("box.opbouwb.voorbeeld")}: ${t(v.naam)}`)) nieuw = null;
   }
   const zoneTekst = (z: Zone) => t(`box.opbouwb.zone.${z}` as Sleutel);
   const koppelTekst = (k: string) => (KOPPELINGEN as readonly string[]).includes(k) ? t(`box.opbouwb.koppeling.${k}` as Sleutel) : k;
@@ -157,9 +160,9 @@
 
   {#if weg !== null}
     <!-- OB6: de app vraagt eerst, en noemt wat vervalt -->
-    <div class="vraag" role="alertdialog" aria-label={vul(t("box.opbouwb.wegVraag"), { naam: naamVan(weg) })} data-ob-bevestig>
+    <div class="vraag" role="alertdialog" aria-label={vul(t("box.opbouwb.wegVraag"), { naam: naamVan(weg) })} data-ob-bevestig use:inBeeld>
       <span>{vul(t("box.opbouwb.wegVraag"), { naam: naamVan(weg) })}</span>
-      <span class="zacht">{vul(t("box.opbouwb.wegGevolg"), { delen: vervalt(ontwerp, weg).map(naamVan).join(", ") })}</span>
+      <span class="zacht">{vul(t(vervaltArmstel(ontwerp, weg) ? "box.opbouwb.wegGevolg" : "box.opbouwb.wegGevolgKaal"), { delen: vervalt(ontwerp, weg).map(naamVan).join(", ") })}</span>
       <span class="rij">
         <button type="button" class="chip hoofd" data-ob-weg-ja onclick={haalNu}>{t("box.opbouwb.wegJa")}</button>
         <button type="button" class="chip" data-ob-weg-nee onclick={() => (weg = null)}>{t("box.opbouwb.annuleren")}</button>
@@ -169,7 +172,7 @@
 
   {#if nieuw}
     <!-- BD1: een plaats (zone) en een koppeling; een keuze die niet kan, is grijs en toont haar reden -->
-    <div class="vraag" data-ob-nieuw-vorm>
+    <div class="vraag" data-ob-nieuw-vorm use:inBeeld>
       <span class="kop">{t("box.opbouwb.zone")}</span>
       <span class="rij">
         {#each stand.zones as z (z.zone)}

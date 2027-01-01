@@ -77,7 +77,7 @@ test("BD1, OB6, BD4: een middenbak erbij, een titel, en weer weg (de app vraagt 
   await rompen(page).nth(2).locator("[data-ob-weg]").click();
   const vraag = bediening(page).locator("[data-ob-bevestig]");
   await expect(vraag).toContainText("Potloden weghalen?");
-  await expect(vraag).toContainText("Dit vervalt: Potloden");
+  await expect(vraag).toContainText("Dit vervalt: Potloden, met wat erin zit.");
   await vraag.locator("[data-ob-weg-nee]").click();
   await expect(rompen(page)).toHaveCount(3);
   await rompen(page).nth(2).locator("[data-ob-weg]").click();
@@ -115,6 +115,12 @@ test("FA10: het voorbeeld doos 6 vervangt het ontwerp; Ongedaan maken gaat terug
   await expect(rompen(page).nth(2)).toHaveAttribute("data-ob-zone", "midden");
   await expect(bediening(page).locator('[data-ob-gaten="boren"]')).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#Li")).toHaveValue("300");
+  // FA10: het ontwerp heet naar het voorbeeld
+  await expect(page.locator("[data-titel]:visible")).toHaveText("Doos met middenbak en handvat (doos 6) •");
+  // OB6: bij een zwenkbak noemt de vraag ook het armstel
+  await rompen(page).nth(0).locator("[data-ob-weg]").click();
+  await expect(bediening(page).locator("[data-ob-bevestig]")).toContainText("Dit vervalt: Zwenkbak links, met het armstel en wat erin zit.");
+  await bediening(page).locator("[data-ob-weg-nee]").click();
   if (process.env.FOTO_MAP) {
     await page.waitForTimeout(800);
     await page.getByRole("dialog", { name: "Opbouw", exact: true }).screenshot({ path: `${process.env.FOTO_MAP}/beeld-bediening-doos6.png` });
@@ -270,4 +276,55 @@ test("BD3, BD1: slepen naar een andere zone: de vrije zones lichten op, een beze
   await expect(zones).toHaveCount(0);
   await ongedaan(page).click();
   await expect(rompVan(page, "zwenkLinks")).toHaveAttribute("data-ob-zone", "midden");
+});
+
+for (const [b, h] of [[1280, 720], [1920, 1080]] as const)
+  test(`BD1, BD4: op ${b} × ${h} blijft het venster boven de onderrand en is elke knop te bereiken`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width: b, height: h });
+    await kiesBasis(page);
+    await kiesUit(bediening(page).getByTestId("ob-voorbeeld"), /doos 6/);
+    await rompVan(page, "r1").locator("[data-ob-kies]").click();
+    await expect(eigenschappen(page)).toBeVisible();
+    const dialoog = page.getByRole("dialog", { name: "Opbouw", exact: true });
+    const werk = page.locator(".werk").filter({ has: venster(page) });
+    /** Het venster eindigt binnen het werkvlak, en het werkvlak zelf schoof niet. */
+    const binnen = async () => {
+      const [v, w] = [(await dialoog.boundingBox())!, (await werk.boundingBox())!];
+      expect(v.y).toBeGreaterThanOrEqual(w.y);
+      expect(v.y + v.height).toBeLessThanOrEqual(w.y + w.height);
+      expect(v.height).toBeGreaterThanOrEqual(200);
+      expect(await werk.evaluate((el) => el.scrollTop)).toBe(0);
+    };
+    await binnen();
+    const plus = bediening(page).locator("[data-ob-nieuw]");
+    await plus.focus();
+    await expect(plus).toBeInViewport({ ratio: 1 });
+    await binnen();
+    if (process.env.FOTO_MAP) {
+      await page.mouse.move(b / 2, 60);
+      await page.waitForTimeout(800);
+      await page.screenshot({ path: `${process.env.FOTO_MAP}/beeld-opbouw-venster-${h}.png` });
+    }
+    // OB6: de vraag komt in beeld
+    await rompVan(page, "r1").locator("[data-ob-weg]").click();
+    await expect(bediening(page).locator("[data-ob-weg-ja]")).toBeInViewport({ ratio: 1 });
+    await bediening(page).locator("[data-ob-weg-nee]").click();
+    // helemaal naar beneden gesleept: het venster houdt ruimte om te schuiven
+    const kop = (await dialoog.boundingBox())!;
+    await page.mouse.move(kop.x + 60, kop.y + 9);
+    await page.mouse.down();
+    await page.mouse.move(kop.x + 60, h - 2, { steps: 4 });
+    await page.mouse.up();
+    expect((await dialoog.boundingBox())!.y).toBeGreaterThan(kop.y + 50);
+    await binnen();
+  });
+
+test("FA10: in de Engelse app heet een voorbeeld naar het voorbeeld in het Engels", async ({ page }) => {
+  await kiesBasis(page);
+  await page.locator(".menubalk:visible .menus > .menu > button", { hasText: "Beeld" }).click();
+  await page.getByRole("menuitem", { name: /Taal/ }).hover();
+  await page.getByRole("menuitem", { name: "English" }).click();
+  await kiesUit(bediening(page).getByTestId("ob-voorbeeld"), /box 6/);
+  await expect(page.locator("[data-titel]:visible")).toHaveText("Box with centre tray and handle (box 6) •");
 });

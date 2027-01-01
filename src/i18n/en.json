@@ -4516,6 +4516,7 @@
   "box.opbouwb.paar": "Left and right equal",
   "box.opbouwb.paar.tip": "A change to this tray also applies to the tray on the other side, mirrored.",
   "box.opbouwb.paar.geen": "There is no tray with the same link on the other side.",
+  "box.opbouwb.wegGevolgKaal": "This goes: {delen}, with what is in it.",
   "box.opbouwb.maat.Li": "Tray length",
   "box.opbouwb.maat.Wi": "Tray width",
   "box.opbouwb.maat.Hi": "Tray height",

@@ -4516,6 +4516,7 @@
   "box.opbouwb.paar": "Links en rechts gelijk",
   "box.opbouwb.paar.tip": "Een wijziging in deze bak geldt ook voor de bak aan de overkant, gespiegeld.",
   "box.opbouwb.paar.geen": "Aan de overkant staat geen bak met dezelfde koppeling.",
+  "box.opbouwb.wegGevolgKaal": "Dit vervalt: {delen}, met wat erin zit.",
   "box.opbouwb.maat.Li": "Lengte bak",
   "box.opbouwb.maat.Wi": "Breedte bak",
   "box.opbouwb.maat.Hi": "Hoogte bak",

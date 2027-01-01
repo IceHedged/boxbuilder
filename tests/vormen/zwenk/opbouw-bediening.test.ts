@@ -2,17 +2,19 @@
 // zuivere bewerkingen achter het venster Opbouw, door het gereedschap van de vorm (`pasToe`).
 import { describe, expect, it } from "vitest";
 import { leesOntwerp, schrijfOntwerp } from "../../../src/boxbuilder/kern/bestand";
+import { handleidingStappen } from "../../../src/boxbuilder/kern/handleiding";
 import { isWeigering, pasToe, type Gereedschap } from "../../../src/boxbuilder/kern/modulair/gereedschap";
-import { rompNamen } from "../../../src/boxbuilder/kern/modulair/rompen";
+import { metRompRuimte, rompNamen } from "../../../src/boxbuilder/kern/modulair/rompen";
 import { voorbeeldRomp } from "../../../src/boxbuilder/kern/modulair/voorbeeld-rompen";
 import type { Ontwerp } from "../../../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
 import { heeftOpbouw, opbouwVan, STANDAARD_OPBOUW, werkwijze, type Opbouw } from "../../../src/boxbuilder/vormen/zwenk/opbouw";
-import { haalWeg, koppelingKan, metTitel, opbouwStand, vervalt, voegRomp, zoneKeuzes, type OpbouwWijziging } from "../../../src/boxbuilder/vormen/zwenk/opbouw-bediening";
+import { haalWeg, koppelingKan, metTitel, opbouwStand, vervalt, vervaltArmstel, voegRomp, voorbeeldIn, zoneKeuzes, type OpbouwWijziging } from "../../../src/boxbuilder/vormen/zwenk/opbouw-bediening";
 import { rompNaamVan } from "../../../src/boxbuilder/vormen/zwenk/namen";
 import { metArmstel, metKoppeling, metMaat, metPaar, metPlaats, paarKan, paarVan, rompStand, snel, snelleKeuzes } from "../../../src/boxbuilder/vormen/zwenk/opbouw-romp";
 import { doos6, doos6Kaal, VOORBEELDEN_OPBOUW } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
 import { rompMaat } from "../../../src/boxbuilder/vormen/zwenk/zones";
+import en from "../../../src/i18n/en.json";
 import nl from "../../../src/i18n/nl.json";
 
 const ZD = voorbeeldRomp("zwenk");
@@ -86,6 +88,15 @@ describe("OB6: een romp weghalen", () => {
     expect(Object.keys(o.modulair!.rompen ?? {})).toEqual(["zwenkLinks"]);
     expect(rompNamen(o)).toEqual(["bak", "zwenkLinks"]);
     expect(berekenTemplate(o).modulair!.zwenk!.bakken.length).toBe(1);
+  });
+  it("OB6: de vraag noemt het armstel alleen als een romp die vervalt aan armen hangt", () => {
+    const o6 = doos6();
+    expect(["zwenkLinks", "zwenkRechts", "r1"].map((n) => vervaltArmstel(o6, n))).toEqual([true, true, false]);
+    expect(vervaltArmstel(mag(ZD, { opbouw: metKoppeling(ZD, "zwenkLinks", "los") }), "zwenkLinks")).toBe(false);
+    // een vaste romp met een zwenkbak erop: het armstel vervalt mee
+    const ob: Opbouw = { knopen: { r1: { plaats: { op: "heleRand" }, koppeling: { soort: "vast" } }, r2: { ouder: "r1", plaats: { op: "links" }, koppeling: { soort: "zwenk", armstel: "a1" } } }, armstellen: { a1: { soort: "ketting" } } };
+    expect(vervaltArmstel({ modulair: { ...ZD.modulair!, zwenk: { opbouw: ob } } }, "r1")).toBe(true);
+    for (const t of [nl, en]) expect(t["box.opbouwb.wegGevolgKaal"]).not.toMatch(/armstel|arm set/);
   });
   it("GG2, GG4, BD5: dezelfde bak er weer bij: de naam van altijd, weer gekoppeld; de boom is de standaard en het veld verdwijnt", () => {
     const zonder = mag(ZD, { opbouw: haalWeg(ZD, "zwenkRechts") });
@@ -166,6 +177,19 @@ describe("FA10: een voorbeeld", () => {
     expect(opbouwStand(o6).rompen.map((r) => r.naam)).toEqual(["zwenkLinks", "zwenkRechts", "r1"]);
     expect(opbouwStand(o6).boren).toBe(true);
   });
+  it("een voorbeeld heet naar het voorbeeld, in de taal van de app: elk een andere naam (de titel en de naam van het bestand)", () => {
+    const namen = (["nl", "en"] as const).flatMap((taal) =>
+      VOORBEELDEN_OPBOUW.map((v) => {
+        const naam = ({ nl, en }[taal] as Record<string, string>)[v.naam]!;
+        const o = mag(ZD, { voorbeeld: voorbeeldIn(v.ontwerp(), naam, taal) });
+        expect([o.naam, o.taal]).toEqual([naam, taal]);
+        expect(o.papiersoorten!.find((p) => p.id === "p2")!.naam).toBe(taal === "nl" ? "Binnenpapier" : "Lining paper");
+        expect(o.modulair).toEqual(v.ontwerp().modulair);
+        return naam;
+      }),
+    );
+    expect(new Set(namen).size).toBe(6);
+  });
   it("een ontwerp van een andere basis is geen voorbeeld (`opbouwVoorbeeld`)", () => {
     expect(reden(ZD, { voorbeeld: voorbeeldRomp("ladetoren") })).toBe("weiger.opbouwVoorbeeld.reden");
   });
@@ -232,6 +256,34 @@ describe("BD3, BD4: de plaats van een romp wijzigen", () => {
     expect(rompNaamVan(rechts, "zwenkLinks")).toEqual({ sleutel: "box.romp.zwenkRechts" });
     expect(rompNaamVan(ZD, "zwenkLinks")).toEqual({ sleutel: "box.romp.zwenkLinks" });
     expect(berekenTemplate(rechts).modulair!.zwenk!.bakken.map((b) => [b.romp, b.kant])).toEqual([["zwenkLinks", "rechts"]]);
+  });
+  it("GG2, HB9: een verplaatste zwenkbak geeft dezelfde doos en dezelfde stappen als de bak die daar hoort; alleen haar naam in het bestand is anders", () => {
+    const een = mag(ZD, { opbouw: haalWeg(ZD, "zwenkRechts") });
+    const verplaatst = mag(een, { opbouw: metPlaats(een, "zwenkLinks", "rechts") });
+    const hoort = mag(ZD, { opbouw: haalWeg(ZD, "zwenkLinks") });
+    // het deel van de linker bak heet in het bouwplan "zwenkbak" (RP5)
+    const gelijk = (x: unknown) => JSON.parse(JSON.stringify(x).replaceAll("zwenkLinks", "zwenkRechts").replaceAll("zwenkbak", "zwenkRechts")) as unknown;
+    const [a, b] = [berekenTemplate(verplaatst), berekenTemplate(hoort)];
+    expect(gelijk(a)).toEqual(gelijk(b));
+    expect(gelijk(handleidingStappen(verplaatst, a))).toEqual(gelijk(handleidingStappen(hoort, b)));
+  });
+  it("FA3, GG1: na verplaatsen staat links vóór rechts: een linker bak met een andere inhoud heeft Z, de rechter ZR (Zwenkbak rechts)", () => {
+    const vol = doos6().modulair!.rompen!.zwenkLinks!.ruimte;
+    /** Per romp haar plaats en de letter achter de code van haar bodem. */
+    const letters = (o: Ontwerp) => {
+      const r = berekenTemplate(metRompRuimte(o, "zwenkLinks", vol));
+      const codes = r.karton.map((k) => k.code).filter((c) => /^AZ/.test(c));
+      return opbouwStand(o).rompen.map((x, i) => [x.naam, x.zone, codes[i]]);
+    };
+    // een nieuwe bak op links, na het verplaatsen van de linker bak naar rechts
+    const een = mag(ZD, { opbouw: haalWeg(ZD, "zwenkRechts") });
+    const rechts = mag(een, { opbouw: metPlaats(een, "zwenkLinks", "rechts") });
+    const twee = mag(rechts, { opbouw: voegRomp(rechts, { zone: "links", koppeling: "zwenk" }).opbouw });
+    expect(letters(twee)).toEqual([["r1", "links", "AZ"], ["zwenkLinks", "rechts", "AZR"]]);
+    // twee losse bakken: links naar het midden, rechts naar links, en het midden naar rechts
+    let los = mag(ZD, { opbouw: metKoppeling(ZD, "zwenkLinks", "los") });
+    for (const [n, z] of [["zwenkLinks", "midden"], ["zwenkRechts", "links"], ["zwenkLinks", "rechts"]] as const) los = mag(los, { opbouw: metPlaats(los, n, z) });
+    expect(opbouwStand(los).rompen.map((x) => [x.naam, x.zone])).toEqual([["zwenkRechts", "links"], ["zwenkLinks", "rechts"]]);
   });
 });
 
