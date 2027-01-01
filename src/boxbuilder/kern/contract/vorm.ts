@@ -187,8 +187,8 @@ export interface VormRegels {
 /** De laag van de handleiding (`vormen/<naam>/handleiding.ts`, register vormen-handleiding.ts). */
 export interface VormHandleiding {
   vorm: Vorm;
-  /** H6: de beelden van een samenvoeging met deze verbinding. */
-  samen?: Partial<Record<Verbinding, (c: ReceptContext, s: Samenvoeging, uit: Beelden, dicht: Blok3D[]) => Beeld[]>>;
+  /** H6: de beelden van een samenvoeging met deze verbinding; 27.35, HB5 (0.9.12): undefined: de gedeelde beelden (dan is `uit` nog leeg). */
+  samen?: Partial<Record<Verbinding, (c: ReceptContext, s: Samenvoeging, uit: Beelden, dicht: Blok3D[]) => Beeld[] | undefined>>;
   /** H6, N52 a (V786): de beelden van een bekleedstap, aangevuld door de vorm (de rompen dicht tijdens het bekleden). */
   bekleed?(c: Pick<ReceptContext, "r" | "alle" | "stap">, beelden: Beeld[]): Beeld[];
   /** H6: de beelden van een stap met deze greep of een eigen stap van de vorm (`HStap.vormstap`). */
