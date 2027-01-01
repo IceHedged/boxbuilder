@@ -344,11 +344,11 @@ export function opbouwStand(o: Pick<Ontwerp, "modulair">, ouder: string = DOOS):
   const ob = opbouwVan(o);
   const rij = (naam: string, inspring: number): RompRij[] => {
     const k = ob.knopen[naam]!;
-    // BD4, SA1: de twee schalen van een kap zijn één regel
+    // BD4, SA1: de twee schalen van een kap zijn één regel, na wat eronder staat
     if (k.soort === "schaal") return schalenOp(ob, k.ouder ?? DOOS, DOOS)[0] === naam ? [{ naam, titel: "", koppeling: k.koppeling.soort, inspring, soort: "kap" }] : [];
     return [{ naam, titel: k.titel ?? "", ...("op" in k.plaats ? { zone: k.plaats.op } : {}), koppeling: k.koppeling.soort, inspring, ...(trapVan(ob, naam) !== undefined ? { soort: "bakje" as const } : {}) }, ...boven(naam, inspring + 1)];
   };
-  const boven = (naam: string, inspring: number): RompRij[] => kinderenVan(ob, naam, DOOS).flatMap((n) => rij(n, inspring));
+  const boven = (naam: string, inspring: number): RompRij[] => [false, true].flatMap((kap) => kinderenVan(ob, naam, DOOS).filter((n) => (ob.knopen[n]!.soort === "schaal") === kap).flatMap((n) => rij(n, inspring)));
   const onder: RompRij[] = ob.onder === undefined ? [] : [{ naam: ob.onder, titel: ob.knopen[ob.onder]?.titel ?? "", koppeling: "vast", inspring: 0, soort: "onder" }, { naam: DOOS, titel: "", koppeling: "vast", inspring: 1, soort: "doos" }];
   const w = werkwijze(o);
   return { rompen: [...onder, ...boven(DOOS, onder.length)], zones: zoneKeuzes(o, ouder), boren: w.boren, been: { waarde: w.been ?? BOREN.been, vrij: o.modulair?.zwenk?.been !== undefined, min: BOREN.beenMin, max: BOREN.beenMax } };
