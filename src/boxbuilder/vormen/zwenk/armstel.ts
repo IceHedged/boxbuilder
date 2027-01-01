@@ -183,9 +183,10 @@ export function armstelMaten(inv: ArmstelInvoer): ArmstelMaten {
 
 /**
  * 27.35, ZO5, AK6 (0.9.12): de hoogte van het geheel dicht en de lengte met alle lagen zwenkbakken open, bekleed. Een bak op
- * laag n ligt open de weg van haar eigen armen en die van alle bakken onder haar verder naar buiten.
+ * laag n ligt open de weg van haar eigen armen en die van alle bakken onder haar verder naar buiten. `links`: het linker eind open. Een trap
+ * telt hier dicht: regels.ts telt haar weg erbij.
  */
-function maatVanLagen(rompen: readonly RompMaat[], t: number, p: number): { hoogte: number; open: number } {
+export function maatVanLagen(rompen: readonly RompMaat[], t: number, p: number): { hoogte: number; open: number; links: number } {
   const weg = new Map<string, number>();
   let [links, rechts, hoogte, laagst] = [0, 0, 0, 0];
   // (de ouder staat vóór haar kinderen: de volgorde van de boom)
@@ -200,7 +201,7 @@ function maatVanLagen(rompen: readonly RompMaat[], t: number, p: number): { hoog
     hoogte = Math.max(hoogte, x.y + x.bak.bekleed.hoogte);
     laagst = Math.min(laagst, x.y); // (OB8: de romp onder de doos ligt op negatieve y)
   }
-  return { hoogte: r6(hoogte - laagst), open: r6(rechts - links) };
+  return { hoogte: r6(hoogte - laagst), open: r6(rechts - links), links };
 }
 
 /**
