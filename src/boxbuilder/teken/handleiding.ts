@@ -5,7 +5,6 @@ import { symboolSvg } from "./symbolen";
 import { lusBandVan } from "../kern/sluiting3d";
 import { hulpmiddelRegel } from "../kern/bouwstenen/magneet";
 import { plaatToevoeging } from "../kern/bouwstenen/opening";
-import { BOOG_VV2, omtrekVan } from "../kern/bouwstenen/vorm";
 import { HANDVAT_CODE } from "../kern/modulair/module/handvat";
 import type { Punt, Uitslagdeel } from "../kern/uitslag";
 import type { Tekst } from "../kern/handleiding";
@@ -187,7 +186,7 @@ export function snijoverzichtPagina(naam: string, template: string, regels: Snij
     }
     // H30, OP4: een gat in de plaat (y vanaf de onderrand)
     // H27.27, VV5: een vrij gat met zijn omtrek (VV2)
-    for (const gat of (hv?.vorm ? [{ ...hv, omtrek: omtrekVan(hv.vorm, BOOG_VV2) }] : gaten) ?? []) uit.push(gat.omtrek?.length ? `<polygon points="${gat.omtrek.map(([u, v]) => `${n3(x + u * s)},${n3(y + (hoog(r) - v) * s)}`).join(" ")}" fill="#ffffff" stroke="#333" stroke-width="0.3" data-gat="${escape(deel)}"/>` : `<rect x="${n3(x + gat.x * s)}" y="${n3(y + (hoog(r) - gat.y - gat.b) * s)}" width="${n3(gat.l * s)}" height="${n3(gat.b * s)}" fill="#ffffff" stroke="#333" stroke-width="0.3" data-gat="${escape(deel)}"/>`);
+    for (const gat of gaten ?? []) uit.push(gat.omtrek?.length ? `<polygon points="${gat.omtrek.map(([u, v]) => `${n3(x + u * s)},${n3(y + (hoog(r) - v) * s)}`).join(" ")}" fill="#ffffff" stroke="#333" stroke-width="0.3" data-gat="${escape(deel)}"/>` : `<rect x="${n3(x + gat.x * s)}" y="${n3(y + (hoog(r) - gat.y - gat.b) * s)}" width="${n3(gat.l * s)}" height="${n3(gat.b * s)}" fill="#ffffff" stroke="#333" stroke-width="0.3" data-gat="${escape(deel)}"/>`);
     // V994 (H18.4, M6): de halve inkeping van een kruisschot met haar maat; de naam staat dan links ervan, over de breedte tot de snede
     const sleuf = r.sleuven?.[0];
     if (sleuf) {

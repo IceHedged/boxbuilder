@@ -59,7 +59,7 @@ export function handvatPlaat(L: number, H: number, gat: { lengte: number; hoogte
   const omtrek = ruw.map((q): Punt => [r6(q[0]), r6(q[1])]);
   const y0 = r6(H - HANDVAT.gat.onderRand - gat.hoogte);
   const vorm: Vorm = { vorm: "afgerond", x: r6(L / 2), y: r6(y0 + gat.hoogte / 2), l: gat.lengte, b: gat.hoogte, straal: gat.straal };
-  return { omtrek, gat: { x: r6(L / 2 - gat.lengte / 2), y: y0, l: gat.lengte, b: gat.hoogte, vorm } };
+  return { omtrek, gat: { x: r6(L / 2 - gat.lengte / 2), y: y0, l: gat.lengte, b: gat.hoogte, vorm, omtrek: omtrekVan(vorm, BOOG_VV2) } };
 }
 
 /** MO3, OP7: een plaat van het handvatschot plat op de tafel, in bolle stukken: met haar ronde hoeken en haar greepgat. `W`: van de plaat naar de tafel. */
