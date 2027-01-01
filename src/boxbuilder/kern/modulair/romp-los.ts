@@ -22,6 +22,7 @@ import { herzien } from "../herzien";
 import { BASIS } from "./basis";
 import { STANDAARD_MODULAIR, type Ruimte } from "./boom";
 import { vormVanOntwerp } from "../contract/vormen";
+import { regelsVanOntwerp } from "../contract/vormen-regels";
 import { rompRuimte } from "./rompen";
 
 /** TO1, RP2: is dit ontwerp een modulaire doos met de rompen in lagen (de basis toren; niet de Bakkentoren van vóór 0.9.6, G22)? */
@@ -136,8 +137,9 @@ export function losseRompen(o: Ontwerp, r: TemplateResultaat): LosseRomp[] {
   const al = GEHEUGEN.get(r);
   if (al) return al;
   const uit = delen.map((d): LosseRomp => {
-    const ontwerp = losseRomp(o, d.romp, d.voor, o.naam);
-    const los = berekenTemplate(ontwerp);
+    const kaal = losseRomp(o, d.romp, d.voor, o.naam);
+    // 27.35, MO2, MO3 (0.9.12): de vorm bouwt haar romp soms met iets erbij (het handvatschot, de klepstop): dan de losse doos ook
+    const { ontwerp, r: los } = regelsVanOntwerp(o).losseDoos?.(o, d.romp, kaal, berekenTemplate) ?? { ontwerp: kaal, r: berekenTemplate(kaal) };
     // LO1, V597: wat alleen het geheel van een vlak weet (de hoek met het scharnier onder het papier)
     const bekleding = d.vlakExtra ? los.bekleding.map((v) => (d.vlakExtra![v.id] ? { ...v, extra: { ...(v.extra ?? {}), ...d.vlakExtra![v.id] } } : v)) : los.bekleding;
     // V633 (O-096-61): een klep die in het geheel tot de wand opengaat (`metKlepTegenWand`), doet dat ook in de losse doos
