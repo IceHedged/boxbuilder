@@ -19,7 +19,7 @@ import { blokkenInStand, blokkenZonderPlaat, codeFouten, cricutFouten, doorElkaa
  * ZN2, AT7 (de kleinste lengte van de doos): in de maat klein (× 0,8) is de doos van doos 2, van de doos met uitneembare
  * bak, van het proefstuk en van doos 1 te kort voor de armen: gemeld met reden, de bakken zijn dan niet gebouwd. Elk ander ontwerp: gebouwd.
  */
-const GEMELD: Record<string, string[]> = { "opbouw-doos2@klein": ["zwenk-zwenkLengte", "zwenk-opbouwMaat"], "opbouw-uitneembaar@klein": ["zwenk-zwenkLengte"], "opbouw-proefstuk@klein": ["zwenk-trapLengte"], "opbouw-doos1@klein": ["zwenk-trapLengte"] };
+const GEMELD: Record<string, string[]> = { "opbouw-doos2@klein": ["zwenk-zwenkLengte", "zwenk-opbouwMaat"], "opbouw-uitneembaar@klein": ["zwenk-zwenkLengte"], "opbouw-proefstuk@klein": ["zwenk-trapLengte"], "opbouw-doos1@klein": ["zwenk-trapLengte", "zwenk-kapTrap"] };
 /** KA1, KA4, AK4, BO5: een melding, geen weigering: de doos wordt gebouwd. (FA23: een vak van 1 : 5 in een bak op de rand geeft geen melding meer.) */
 const ALLEEN_MELDING: Record<string, string[]> = {
   // (de klep op een bak van 40 hoog; twee volle lagen aan één kant)

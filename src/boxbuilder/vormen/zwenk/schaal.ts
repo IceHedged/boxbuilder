@@ -17,7 +17,8 @@ import type { Controlefout } from "./controles";
 import { openHoek, SCHARNIER_HOEK, scharnierVlak, schaalScharnier, wandOnder } from "./koppeling/scharnier";
 import { HANDVAT_LINNEN as STROOK } from "./kapstappen";
 import { KAP_LETTER, KAP_LETTER_SNEDEN } from "./namen";
-import { kettingenOp, kinderenVan, opbouwVan, schalenOp, type KapVelden } from "./opbouw";
+import { geenTrapOp, kinderenVan, opbouwVan, schalenOp, type KapVelden } from "./opbouw";
+import { trapFouten } from "./trap-regels";
 import { DOOS, rompMaten, voetHoogte } from "./zones";
 
 /** SA2: de binnenhoogte = wat op de rand staat + 2; voorlopig ten minste 30: lager is er geen plaats voor het linnen. */
@@ -41,7 +42,7 @@ const r6 = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
 const dikte = (o: Ontwerp) => o.instellingen.t ?? standaardInstellingen.t;
 const randVan = (o: Pick<Ontwerp, "modulair">, n: string) => { const p = opbouwVan(o).knopen[n]!.plaats; return "rand" in p ? p.rand : undefined; };
 
-export type Kapcode = "kapHalf" | "kapMagneet" | "kapHandvat" | "kapHoek" | "kapKetting" | "opbouwPlaats" | "opbouwMaat" | "opbouwMaatKlein";
+export type Kapcode = "kapHalf" | "kapMagneet" | "kapHandvat" | "kapHoek" | "kapKetting" | "kapBak" | "kapTrap" | "opbouwPlaats" | "opbouwMaat" | "opbouwMaatKlein";
 
 /** SA1: de maten van de kap zonder haar hoogte: de buitenmaat van het karton van de doos, en een half dak van de naad tot de lange wand. */
 function grond(o: Ontwerp): { Lk: number; Wk: number; diep: number } {
@@ -67,8 +68,9 @@ export function kapFouten(o: Ontwerp): Controlefout<Kapcode>[] {
   if (!schalen.length || uit.length) return uit;
   // SA1: twee schalen vormen samen de kap: één voor en één achter
   if (schalen.length !== 2 || !["voor", "achter"].every((r) => schalen.some((n) => randVan(o, n) === r))) return [{ code: "kapHalf", romp: schalen[0]!, waarden: {} }];
-  // SA7, FA27: een bak aan een ketting op de doos zelf: haar armen zouden onder de kap door de kopwand van de doos gaan
-  for (const n of kettingenOp(ob, DOOS, DOOS)) uit.push({ code: "kapKetting", romp: n, waarden: {} });
+  // FA32 (voorlopig): onder een kap staat op de doos alleen een trap. Een vaste of een losse bak springt in (ZO8) en raakt de rand van de doos
+  // dan nergens (KL1). SA7, FA27: de armen van een ketting zouden onder de kap door de kopwand van de doos gaan
+  for (const n of geenTrapOp(ob, DOOS, DOOS)) uit.push({ code: ob.knopen[n]!.koppeling.soort === "zwenk" ? "kapKetting" : "kapBak", romp: n, waarden: {} });
   // FA6: een magneet heeft op de kap geen vlak om tegen te sluiten
   if (ob.kap?.sluiting === "magneet") uit.push({ code: "kapMagneet", romp: schalen[0]!, waarden: {} });
   if (ob.kap?.handvat) {
@@ -84,6 +86,8 @@ export function kapFouten(o: Ontwerp): Controlefout<Kapcode>[] {
     const hoek = kp.soort === "scharnier" ? kp.hoek : undefined;
     if (hoek !== undefined && !(hoek >= SCHARNIER_HOEK.min && hoek <= SCHARNIER_HOEK.max)) uit.push({ code: "kapHoek", romp: n, waarden: { hoek, min: SCHARNIER_HOEK.min, max: SCHARNIER_HOEK.max } });
   }
+  // ET5, FA9, ZN2: past de trap onder de kap niet, dan staat alleen de doos er (`bakkenPassen`, regels.ts): zeg dat ook van de kap
+  if (!uit.length && trapFouten(o).length) uit.push({ code: "kapTrap", romp: schalen[0]!, waarden: {} });
   return uit;
 }
 
@@ -260,11 +264,13 @@ export function bouwKap(o: Ontwerp, doosBlokken: readonly Blok3D[], erop: readon
         polyVlak(`${naam}.buiten`, "buiten", [
           { ...rechthoekDeel("zijwand", Lk, hoogte, [0, om, om, om], 1), doel: [[s.blokken.wand]] },
           { ...rechthoekDeel("halve dak", diep, Lk, [om, 10, om, 0], 1), doel: [[s.blokken.dak]] },
-          { ...rechthoekDeel("halve wand", diep, binnenHoogte, [om, 10, 0, 0], 2), doel: s.blokken.kop.map((x) => [x]) },
+          // H18.1, K8, BR1: het tweede vel is het spiegelbeeld van het eerste. De 10 komt altijd aan de naad: voor past het eerste vel rechts, achter links
+          { ...rechthoekDeel("halve wand", diep, binnenHoogte, [om, 10, 0, 0], 2), doel: (s.rand === "voor" ? [s.blokken.kop[1], s.blokken.kop[0]] : s.blokken.kop).map((x) => [x]) },
         ], buiten(...ids), "schalenBekleden"),
         vlak(`${naam}.binnen`, "binnen", "kast-binnen", { Lo: Lk - 2 * t, Wo: 0, Ho: binnenHoogte }, binnen(...ids), "schalenBekleden", {
           zichtbaar: "open",
-          extra: { platen: ([["SZ", Lk - 2 * t, binnenHoogte, 1], ["SD", diep - t, Lk - 2 * t, 1], ["SV", diep - t, binnenHoogte - t, 2]] as const).map(([c, lengte, breedte, n]) => ({ code: `${c}${c === "SD" && handvat && s.rand === "achter" ? KAP_LETTER_SNEDEN : s.letter}`, lengte: r6(lengte), breedte: r6(breedte), aantal: n })), scharnieren: { lengte: 0, aantal: 0 } },
+          // G6, 2.1: elk vel is de vrije binnenkant van zijn plaat, 2 kleiner rondom. `diep` en `binnenHoogte` tellen de lange wand en het dak al niet mee
+          extra: { platen: ([["SZ", Lk - 2 * t, binnenHoogte, 1], ["SD", diep, Lk - 2 * t, 1], ["SV", diep, binnenHoogte, 2]] as const).map(([c, lengte, breedte, n]) => ({ code: `${c}${c === "SD" && handvat && s.rand === "achter" ? KAP_LETTER_SNEDEN : s.letter}`, lengte: r6(lengte), breedte: r6(breedte), aantal: n })), scharnieren: { lengte: 0, aantal: 0 } },
         }),
       ];
     }),

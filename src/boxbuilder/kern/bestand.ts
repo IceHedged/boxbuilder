@@ -213,12 +213,12 @@ const modulair = z
   .refine((m) => m.rompen === undefined || BASIS[m.basis].rompen !== "een", { message: "rompen: deze basis heeft één romp", path: ["rompen"] });
 /**
  * 27.35, MO6 (0.9.12): het deel van een eigen module die een romp is (`modules.json`): de basis waar zij bij hoort, een stuk van de
- * opbouw (de knopen zonder ouder zijn de romp zelf; geen romp onder de doos, geen kap) en de inhoud per romp. Elke ouder en elk armstel staat erin.
+ * opbouw (de knopen zonder ouder zijn de romp zelf; geen romp onder de doos, geen kap; KL4: geen scharnier) en de inhoud per romp. Elke ouder en elk armstel staat erin.
  */
 export const moduleRompSchema = z.object({ basis: z.enum(BASISSEN), opbouw: opbouw.pick({ knopen: true, armstellen: true }), rompen: z.record(rompNaam, z.object({ ruimte })).optional() }).refine((m) => {
   const alle = Object.values(m.opbouw.knopen);
-  return alle.some((k) => k.ouder === undefined) && alle.every((k) => k.soort !== "schaal" && (k.ouder === undefined || k.ouder in m.opbouw.knopen) && (k.koppeling.soort !== "zwenk" || k.koppeling.armstel in (m.opbouw.armstellen ?? {})));
-}, { message: "MO6: een ouder of een armstel ontbreekt, of een kap", path: ["opbouw"] });
+  return alle.some((k) => k.ouder === undefined) && alle.every((k) => k.soort !== "schaal" && k.koppeling.soort !== "scharnier" && (k.ouder === undefined || k.ouder in m.opbouw.knopen) && (k.koppeling.soort !== "zwenk" || k.koppeling.armstel in (m.opbouw.armstellen ?? {})));
+}, { message: "MO6: een ouder of een armstel ontbreekt, of een kap of een scharnier", path: ["opbouw"] });
 
 // H9.1, B5: onderdeel (uitzondering of vrij)
 const onderdeel = z.object({

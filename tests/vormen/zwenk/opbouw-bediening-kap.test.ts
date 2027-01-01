@@ -14,6 +14,7 @@ import { kapEigen, kapSchalen, kapStand, kettingOpDoos, metKapHoek, metKapHoogte
 import { ouderInfo } from "../../../src/boxbuilder/vormen/zwenk/opbouw-lagen";
 import { metMaat, sleepDoelen, snel, snelleKeuzes } from "../../../src/boxbuilder/vormen/zwenk/opbouw-romp";
 import { doos1, metMaten, proefstukTrap } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
+import { rompMaten } from "../../../src/boxbuilder/vormen/zwenk/zones";
 
 const ZD = voorbeeldRomp("zwenk");
 const pas = (o: Ontwerp, opbouw: Opbouw) => pasToe(o, { soort: "zwenk", opbouw } as Gereedschap, "");
@@ -64,11 +65,27 @@ describe("BD6, SA1, SA4: de snelle keuze Kap", () => {
     expect(ouderInfo(opbouwVan(ZD), "bak").kap).toBeUndefined();
   });
   it("BD8: een vastgezette maat die niet onder de kap past: grijs met de weigering", () => {
-    const een = voegRomp(kaal(), { zone: "midden", koppeling: "vast" });
-    const o = mag(pas(kaal(), een.opbouw));
+    const o = mag(pas(kaal(), snel(kaal(), "trap").opbouw));
     expect(kapChip(o)).toEqual({ id: "kap", kan: true });
-    const breed = mag(pas(o, metMaat(o, een.naam, "Wi", 180)));
-    expect(kapChip(breed)).toEqual({ id: "kap", kan: false, reden: "past", tekst: "weiger.opbouwMaat.reden" });
+    const breed = mag(pas(o, metMaat(o, "r1", "Wi", 180)));
+    expect(kapChip(breed)).toEqual({ id: "kap", kan: false, reden: "past", tekst: "weiger.opbouwMaatWi.reden" });
+  });
+  it("FA32: met een vaste of een losse bak op de doos kan er geen kap op, en andersom: geweigerd met reden en remedie", () => {
+    for (const koppeling of ["vast", "los"] as const) {
+      const o = mag(pas(kaal(), voegRomp(kaal(), { zone: "midden", koppeling }).opbouw));
+      expect(pas(o, zetKap(o).opbouw)).toMatchObject({ reden: "weiger.kapBak.reden", remedie: "weiger.kapBak.remedie" });
+      expect(kapChip(o)).toMatchObject({ kan: false });
+      const k = metKap(kaal());
+      expect(pas(k, voegRomp(k, { zone: "midden", koppeling }).opbouw)).toMatchObject({ reden: "weiger.kapBak.reden" });
+    }
+  });
+  it("OB5, H1.1: de kern en de bediening noemen dezelfde grootste breedte van een bakje onder een kap: 161 wordt aangenomen, 161,4 niet", () => {
+    const o = doos1();
+    for (const n of ["r1", "r2", "r3"]) opbouwVan(o).knopen[n]!.maten = {};
+    expect(rompMaten(o).rompen.find((x) => x.naam === "r1")!.Wi).toBe(161);
+    const vast = mag(pas(o, metMaat(o, "r1", "Wi", 161)));
+    expect(berekenTemplate(vast).meldingen).toEqual([]);
+    for (const Wi of [160, 161.4, 175]) expect(pas(o, metMaat(o, "r1", "Wi", Wi)), String(Wi)).toMatchObject({ reden: "weiger.opbouwMaatWi.reden", waarden: { waarde: Wi, max: 161 } });
   });
 });
 

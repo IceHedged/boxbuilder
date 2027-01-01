@@ -48,19 +48,26 @@ const metKap = (knopen: Opbouw["knopen"], rest: Omit<Opbouw, "knopen"> = {}): On
 const MIDDEN: Opbouw["knopen"] = { r1: knoop("midden", VAST), r2: knoop("links", LOS), r3: knoop("rechts", LOS) };
 const metVoetjes = (o: Ontwerp): Ontwerp => ({ ...o, modulair: { ...o.modulair!, voetjes: { soort: "blokjes" } } });
 const metBeen = (o: Ontwerp, been: number): Ontwerp => ({ ...o, modulair: { ...o.modulair!, zwenk: { ...o.modulair!.zwenk!, been } } });
-/** Twee lagen zwenkbakken op een vaste bak onder de kap (FA27: zo kan een ketting onder een kap). */
+/** Twee lagen zwenkbakken op een vaste bak met een kap erover (FA32: geweigerd). */
 const lagenOnderKap = (): Ontwerp => metKap(metLagen({ knopen: { r8: knoop("heleRand", VAST), zwenkLinks: knoop("links", aan("a1"), { ouder: "r8" }), zwenkRechts: knoop("rechts", aan("a2"), { ouder: "r8" }) }, armstellen: kettingen("a1", "a2") }, 1).knopen, { armstellen: kettingen("a1", "a2", "a3", "a4"), kap: { handvat: true } });
-/** FA20, SA1–SA7: de kap met wat eronder en eraan kan. */
+/** FA32: een vaste of een losse bak op de doos onder een kap: geweigerd (`kapBak`), de kap wordt niet gebouwd. */
+export const KAP_GEWEIGERD: { naam: string; maak: () => Ontwerp }[] = [
+  { naam: "een middenbak tussen twee losse rompen, met een ladevak eronder", maak: () => zetEronder(metKap(MIDDEN, { kap: { handvat: true } }), "ladevak") },
+  { naam: "een middenbak tussen twee losse rompen, met een ladekast eronder", maak: () => zetEronder(metKap(MIDDEN), "ladekast") },
+  { naam: "een vaste middenbak", maak: () => metKap({ r1: knoop("midden", VAST) }) },
+  { naam: "een losse romp op de hele rand", maak: () => metKap({ r1: knoop("heleRand", LOS) }, { kap: { handvat: true } }) },
+  { naam: "een vaste romp op de hele rand", maak: () => metKap({ r1: knoop("heleRand", VAST) }) },
+  { naam: "twee lagen zwenkbakken op een vaste bak", maak: lagenOnderKap },
+  { naam: "een middenbak tussen twee losse rompen, met voetjes", maak: () => metVoetjes(metKap(MIDDEN)) },
+  { naam: "een losse middenbak, karton van 3 dik", maak: () => metT(metKap({ r1: knoop("midden", LOS) }, { kap: { handvat: true } }), 3) },
+];
+/** FA20, FA32, SA1–SA7: de kap met wat eronder en eraan kan: een trap, of niets op de rand. */
 export const KAP_COMBINATIES: { naam: string; bakken: number; maak: () => Ontwerp }[] = [
-  { naam: "een kap op een doos met een middenbak en een ladevak eronder", bakken: 0, maak: () => zetEronder(metKap(MIDDEN, { kap: { handvat: true } }), "ladevak") },
-  { naam: "een kap op een doos met een ladekast eronder", bakken: 0, maak: () => zetEronder(metKap(MIDDEN), "ladekast") },
+  { naam: "een kap op een lege rand, met een ladevak eronder", bakken: 0, maak: () => zetEronder(metKap({}, { kap: { handvat: true } }), "ladevak") },
+  { naam: "een kap op een lege rand, met een ladekast eronder", bakken: 0, maak: () => zetEronder(metKap({}), "ladekast") },
   { naam: "doos 1 met een ladevak eronder", bakken: 3, maak: () => zetEronder(doos1(), "ladevak") },
   { naam: "doos 1 met een ladekast eronder", bakken: 3, maak: () => zetEronder(doos1(), "ladekast") },
-  { naam: "een kap zonder trap, met een middenbak", bakken: 0, maak: () => metKap({ r1: knoop("midden", VAST) }) },
-  { naam: "een kap met alleen een losse romp", bakken: 0, maak: () => metKap({ r1: knoop("heleRand", LOS) }, { kap: { handvat: true } }) },
-  { naam: "een kap met alleen een vaste romp", bakken: 0, maak: () => metKap({ r1: knoop("heleRand", VAST) }) },
-  { naam: "een kap met twee lagen zwenkbakken op een vaste bak", bakken: 4, maak: lagenOnderKap },
-  { naam: "een kap met voetjes", bakken: 0, maak: () => metVoetjes(metKap(MIDDEN)) },
+  { naam: "een kap met voetjes", bakken: 0, maak: () => metVoetjes(metKap({})) },
   { naam: "doos 1 met voetjes", bakken: 3, maak: () => metVoetjes(doos1()) },
   { naam: "doos 1 met een lint in plaats van pen en lus", bakken: 3, maak: () => metBoom(doos1(), (ob) => void (ob.kap = { sluiting: "lint", handvat: true })) },
   { naam: "doos 1 met één sluiting, zonder handvat", bakken: 3, maak: () => metBoom(doos1(), (ob) => void (ob.kap = { aantal: 1 })) },
@@ -68,7 +75,7 @@ export const KAP_COMBINATIES: { naam: string; bakken: number; maak: () => Ontwer
   { naam: "doos 1, karton van 1,5 dik", bakken: 3, maak: () => metT(doos1(), 1.5) },
   { naam: "doos 1, karton van 3 dik", bakken: 3, maak: () => metBeen(metT(doos1(), 3), 20) },
   { naam: "doos 1, aftekenen en prikken", bakken: 3, maak: () => prikken(doos1()) },
-  { naam: "een kap op een losse middenbak, karton van 3 dik", bakken: 0, maak: () => metT(metKap({ r1: knoop("midden", LOS) }, { kap: { handvat: true } }), 3) },
+  { naam: "een kap op een lege rand, karton van 3 dik", bakken: 0, maak: () => metT(metKap({}, { kap: { handvat: true } }), 3) },
 ];
 
 /** Elke combinatie wordt gebouwd; `bakken`: het aantal rompen dat zwenkt. */
