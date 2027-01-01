@@ -214,7 +214,7 @@ De app kiest per bak of deksel de methode met de **minste naden** die op het bes
 | TW1 | Past de hele strook rondom op geen vel, dan rekent de app met dezelfde strook in twee stukken. De knip ligt op een hoek van de doos. |
 | TW2 | Het eerste stuk heeft aan beide einden een overlap van 5. Het gaat eerst op de doos. Het tweede stuk heeft aan beide einden 2 overmaat. Het ligt over de twee overlappen en wordt na het drogen op de hoekribben gesneden. Elke verticale naad heeft dus één flap. Voorbeeld: Lo = 404, Wo = 159 → heel 1133; in twee stukken 573 en 567. |
 | TW3 | De app kiest de hoek met het kortste langste stuk. Een hoek met een opening dichterbij dan o + 5 telt niet mee. Is er geen hoek over, dan is er geen knip. |
-| TW4 | De volgorde van de keuze: strook, strook verlaagd, strook in twee stukken, strook in twee stukken verlaagd. Een strook die heel op een vel past, blijft heel. De regel geldt bij een opening in een wand (BK1) en bij de gekozen methode "strook". Zij geldt niet bij een strook om drie wanden (27.29) en niet bij een scharnierhoek (LO1). |
+| TW4 | De volgorde van de keuze: strook, strook verlaagd, strook in twee stukken, strook in twee stukken verlaagd. Een strook die heel op een vel past, blijft heel. De regel geldt bij een opening in een wand (BK1) en bij de gekozen methode "strook". Zij geldt niet bij een strook om drie wanden (27.29) en niet bij een strook die op een scharnierhoek is geknipt (27.31). |
 | TW5 | De app meldt de twee stukken, met de lengte van de hele strook en de maat van het vel. |
 | TW6 | Past ook de strook in twee stukken niet, dan is de status "past niet". Het kleinste vel in de melding rekent dan met twee stukken. |
 
