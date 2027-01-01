@@ -226,12 +226,12 @@ describe("27.31 per romp en per kant: een middenbak en een losse romp (KL1, KL2)
     const f = zwenkFouten(uitBestand("bak", [dek("klep", "0.0.0", "voor")], D6));
     expect(f.map((x) => [x.code, x.pad, x.waarden.over])).toEqual([["zwenkRand", "0.0.0", 2.392291]]);
   });
-  it("een losse romp links: geen open bak aan die kant: het linker vak van de doos mag een klep, het rechter vak niet", () => {
+  it("een losse romp links: geen open bak aan die kant, maar de romp zelf staat boven het linker vak (`klepOnderRomp`); rechts `zwenkRand`", () => {
     expect(openZijden(LOS)).toEqual({ rechts: openZijden(D6).rechts });
     expect(zwenkStellen(LOS).map((s) => s.romp)).toEqual(["zwenkRechts"]);
     expect(zwenkFouten(LOS)).toEqual([]);
     expect(code(D6, [...TWEE, dek("klep", "0.0.0", "voor")])).toBe("zwenkRand");
-    expect(code(LOS, [...TWEE, dek("klep", "0.0.0", "voor")])).toBe("");
+    expect(code(LOS, [...TWEE, dek("klep", "0.0.0", "voor")])).toBe("klepOnderRomp");
     expect(code(LOS, [...TWEE, dek("klep", "0.1.0", "voor")])).toBe("zwenkRand");
   });
   it("de losse romp en de middenbak worden gebouwd zonder armen; de splitpennen tellen alleen het ene armstel (8)", () => {

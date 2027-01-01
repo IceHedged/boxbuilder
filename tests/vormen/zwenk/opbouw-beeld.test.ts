@@ -6,6 +6,7 @@ import { invarianten } from "../../../src/boxbuilder/kern/invarianten";
 import { pasToe } from "../../../src/boxbuilder/kern/modulair/gereedschap";
 import { LUCHT } from "../../../src/boxbuilder/kern/modulair/module/gedeeld";
 import { uitElkaar, uitElkaarWeg } from "../../../src/boxbuilder/kern/modulair/plaats";
+import { metRompRuimte } from "../../../src/boxbuilder/kern/modulair/rompen";
 import { voorbeeldRomp } from "../../../src/boxbuilder/kern/modulair/voorbeeld-rompen";
 import type { Ontwerp } from "../../../src/boxbuilder/kern/ontwerp";
 import type { Blok3D } from "../../../src/boxbuilder/kern/ruimte";
@@ -15,6 +16,7 @@ import { losseRompBakken, opzijPerRomp, ROMP_BEWEGING, zwenkInBeeld, zwenkPlafon
 import { zwenkStand, type ZwenkStand } from "../../../src/boxbuilder/vormen/zwenk/regels";
 import { doos2, doos6Kaal, uitneembaar, VOORBEELDEN_OPBOUW } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
 import { rompMaten } from "../../../src/boxbuilder/vormen/zwenk/zones";
+import { lade, ruimteVan } from "../../helpers/zwenk-inhoud";
 
 const met = (o: Ontwerp, g: Parameters<typeof pasToe>[1], pad: string): Ontwerp => {
   const na = pasToe(o, g, pad);
@@ -216,7 +218,10 @@ describe("ZN4, KL1: een lade in de middenbak door de wand waar een zwenkbak voor
     expect("naadLades" in berekenTemplate(doos6Kaal()).modulair!.zwenk!.anderen![0]!).toBe(false);
   });
   it("naar een romp zonder armen (de losse romp) is het geen lade aan de naad: die romp gaat niet opzij", () => {
-    const r = berekenTemplate(met(uitneembaar(), { soort: "lade", kant: "links" }, "r1~0.0.0"));
+    // (het gereedschap weigert haar, `opbouwBuurWand`; uit een bestand: gebouwd en gemeld)
+    const r = berekenTemplate(metRompRuimte(uitneembaar(), "r1", ruimteVan([56, 150, 38], [lade("0.0.0", "links")])));
+    expect(r.lades).toHaveLength(1);
+    expect(r.meldingen.map((m) => m.code)).toContain("zwenk-opbouwBuurWand");
     expect(r.modulair!.zwenk!.anderen!.map((a) => a.naadLades)).toEqual([undefined, undefined]);
   });
 });

@@ -110,22 +110,12 @@ const MODULES: [string, (cel: string) => [Gereedschap, string][]][] = [
   ["vakken", (c) => [[{ soort: "vakken", bewerking: { soort: "vak-erbij", rij: 0 } }, c.replace(/0\.0\.0$/, "")]]],
 ];
 
-/**
- * Bekend en gemeld (fase D, open vraag voor de regels van 7.9 en BN1): een lade door de wand van een romp waar een romp
- * ZONDER armen vlak voor staat (de middenbak naar de losse romp, de losse romp naar de middenbak). Het gereedschap
- * aanvaardt haar zoals een lade aan de naad, maar die buur gaat niet opzij: KB5 en de standen met alles open melden de
- * botsing (INV5). Zij kan pas
- * open als de losse romp van de rand is genomen. Alleen deze twee; de lijst mag niet groeien.
- */
-const BEKEND: Record<string, string[]> = { uitneembaar: ["r1~lade links", "r2~lade rechts"] };
-
 describe("MO1: de modules in elke romp van elk voorbeeld: nul rood, of een weigering met reden", () => {
   for (const v of VOORBEELDEN_OPBOUW) {
     it(v.id, () => {
       const basis = v.ontwerp();
       const rompen = ["", ...[...berekenTemplate(basis).modulair!.zwenk!.bakken, ...(berekenTemplate(basis).modulair!.zwenk!.anderen ?? [])].map((x) => x.voor)];
       const rood: string[] = [];
-      const bekend: string[] = [];
       let aanvaard = 0;
       let geweigerd = 0;
       for (const romp of rompen) {
@@ -144,15 +134,11 @@ describe("MO1: de modules in elke romp van elk voorbeeld: nul rood, of een weige
           aanvaard++;
           const r = berekenTemplate(x);
           const fout = [...invarianten(r).map((f) => `${f.code} ${f.fout}`), ...blokkenZonderPlaat(r).map((b) => `geen plaat: ${b}`), ...STANDEN_OPBOUW.flatMap((s) => doorElkaar(r, s)), ...(kb5Van(r) ?? []).map((b) => `KB5 ${b.a} en ${b.b} (${b.deel})`)];
-          // (bekend: alleen de botsing van de open lade met de buur: INV5, KB5 en de standen met alles open)
-          const botsing = (f: string) => f.startsWith("INV5 ") || f.startsWith("KB5 ") || f.startsWith("allesOpen: ") || f.startsWith("uitElkaar: ");
-          if (fout.length && BEKEND[v.id]?.includes(`${romp}${naam}`) && fout.every(botsing)) bekend.push(`${romp}${naam}`);
-          else if (fout.length) rood.push(`${romp}${naam}: ${fout.slice(0, 3).join("; ")}`);
+          if (fout.length) rood.push(`${romp}${naam}: ${fout.slice(0, 3).join("; ")}`);
         }
       }
       console.info(`${v.id}: aanvaard ${aanvaard}, geweigerd ${geweigerd}`);
       expect(rood).toEqual([]);
-      expect(bekend).toEqual(BEKEND[v.id] ?? []);
       expect(aanvaard).toBeGreaterThan(rompen.length * 4);
     }, 180_000);
   }

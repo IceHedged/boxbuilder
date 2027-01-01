@@ -3,17 +3,19 @@
 import { describe, expect, it } from "vitest";
 import { leesOntwerp, schrijfOntwerp } from "../../../src/boxbuilder/kern/bestand";
 import { invarianten } from "../../../src/boxbuilder/kern/invarianten";
-import { ZWENK_SPLITPEN } from "../../../src/boxbuilder/kern/modulair/boom";
+import { ZWENK_SPLITPEN, type Ruimte } from "../../../src/boxbuilder/kern/modulair/boom";
 import type { Ontwerp } from "../../../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
 import { zwenkKleinsteLengte, zwenkMaten } from "../../../src/boxbuilder/vormen/zwenk/armstel";
 import { baan, kleinsteDoos, pas } from "../../../src/boxbuilder/vormen/zwenk/controles";
 import { zwenkFouten } from "../../../src/boxbuilder/vormen/zwenk/fouten";
+import { moduleFouten } from "../../../src/boxbuilder/vormen/zwenk/modules";
 import { BOREN, metOpbouw, opbouwVan, STANDAARD_OPBOUW, type Armstel, type Opbouw } from "../../../src/boxbuilder/vormen/zwenk/opbouw";
 import { doos6Kaal, metMaten, uitneembaar } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
 import { ARMSTEL, rompMaten } from "../../../src/boxbuilder/vormen/zwenk/zones";
 import en from "../../../src/i18n/en.json";
 import nl from "../../../src/i18n/nl.json";
+import { code, dek, deur, lade } from "../../helpers/zwenk-inhoud";
 
 const D6 = doos6Kaal();
 const met = (wijzig: (ob: Opbouw) => void, o: Ontwerp = D6): Ontwerp => {
@@ -192,9 +194,48 @@ describe("KL3, KL5, AK5: de koppeling zwenk vraagt een kant", () => {
   });
 });
 
+describe("MO2, KL1, KL2: wat omhoog moet in de doos onder een romp zonder armen", () => {
+  const DRIE = { vakindeling: { richting: "lengte", methode: "doorlopend", rijen: [{ aandeel: 1, vakken: [{ aandeel: 1 }, { aandeel: 1 }, { aandeel: 1 }] }] }, inhoud: {} } as Ruimte;
+  /** 300 × 150 × 60 met links een romp zonder armen, rechts een zwenkbak; 3 vakken. */
+  const naast = (koppeling: "vast" | "los"): Ontwerp => {
+    const o = metMaten({ Li: 300, Wi: 150, Hi: 60, hb: 40 }, { knopen: { r2: { plaats: { op: "links" }, koppeling: { soort: koppeling } }, zwenkRechts: { plaats: { op: "rechts" }, koppeling: { soort: "zwenk", armstel: "a2" } } }, armstellen: { a2: { soort: "ketting" } } });
+    return { ...o, modulair: { ...o.modulair!, ruimte: DRIE } };
+  };
+  const met1 = (o: Ontwerp, pad: string, niveau: object): Ontwerp => ({ ...o, modulair: { ...o.modulair!, ruimte: { ...DRIE, inhoud: { [pad]: [niveau] } as Ruimte["inhoud"] } } });
+  const DELEN = [{ dek: { soort: "klep" } }, { dek: { soort: "los" } }, { dek: { soort: "vals" } }, { module: { soort: "plateau" } }];
+  it("in het vak tegen de kopwand onder een vaste of een losse romp: `klepOnderRomp`, als weigering en als melding", () => {
+    for (const k of ["vast", "los"] as const) {
+      for (const d of DELEN) expect(moduleFouten(met1(naast(k), "0.0", d)), `${k} ${JSON.stringify(d)}`).toEqual([{ code: "klepOnderRomp", pad: "0.0.0", waarden: {} }]);
+      for (const soort of ["klep", "los"] as const) expect(code(naast(k), [dek(soort, "0.0.0")]), soort).toBe("klepOnderRomp");
+      expect(meldingen(met1(naast(k), "0.0", DELEN[0]!))).toContainEqual(["zwenk-klepOnderRomp", undefined]);
+    }
+  });
+  it("aan de kant van de zwenkbak blijft het `zwenkRand`; een vak zonder romp erboven is vrij", () => {
+    expect(zwenkFouten(met1(naast("vast"), "0.2", DELEN[0]!)).map((f) => f.code)).toEqual(["zwenkRand"]);
+    // alleen een middenbak (56 lang) op de doos: de vakken aan de kopwanden liggen vrij, het middelste niet
+    const midden = { ...naast("vast"), modulair: { ...naast("vast").modulair!, zwenk: { gaten: "boren" as const, opbouw: { knopen: { r1: { plaats: { op: "midden" as const }, koppeling: { soort: "vast" as const } } } } } } };
+    expect(["0.0", "0.1", "0.2"].map((v) => moduleFouten(met1(midden, v, DELEN[0]!)).length)).toEqual([0, 1, 0]);
+  });
+});
+
+describe("KL1, KL2, BN1: een wand waar een romp zonder armen voor staat", () => {
+  const U = uitneembaar();
+  it("een lade, een deurtje en een schuifdeksel tussen de middenbak en de losse romp: geweigerd (`opbouwBuurWand` of de wand aan de naad)", () => {
+    expect(code(U, [lade("r1~0.0.0", "links")])).toBe("opbouwBuurWand");
+    expect(code(U, [lade("r2~0.0.0", "rechts")])).toBe("opbouwBuurWand");
+    expect(["opbouwBuurWand", "zwenkNaadWand"]).toContain(code(U, [deur("r1~0.0.0", "links")]));
+    // ook als de losse romp verder weg staat (een grote speling)
+    const ver = met((ob) => void (ob.knopen.r2!.koppeling = { soort: "los", speling: 3 }), U);
+    expect([code(ver, [lade("r1~0.0.0", "links")]), code(ver, [deur("r1~0.0.0", "links")])]).toEqual(["opbouwBuurWand", "opbouwBuurWand"]);
+  });
+  it("naar een zwenkbak, naar voren en door de vrije kopwand mag een lade", () => {
+    for (const [pad, kant] of [["r1~0.0.0", "rechts"], ["r1~0.0.0", "voor"], ["r2~0.0.0", "links"]] as const) expect(code(U, [lade(pad, kant)]), `${pad} ${kant}`).toBe("");
+  });
+});
+
 describe("ET5: elke weigering heeft een reden en een remedie, en een melding voor een bestand", () => {
   it("in beide talen", () => {
-    for (const t of [nl, en] as Record<string, string>[]) for (const c of ["opbouwMaatWi", "opbouwTrap"]) for (const k of [`weiger.${c}.reden`, `weiger.${c}.remedie`, `melding.zwenk-${c}`]) expect(t[k], k).toBeTruthy();
+    for (const t of [nl, en] as Record<string, string>[]) for (const c of ["opbouwMaatWi", "opbouwTrap", "opbouwBuurWand", "klepOnderRomp"]) for (const k of [`weiger.${c}.reden`, `weiger.${c}.remedie`, `melding.zwenk-${c}`]) expect(t[k], k).toBeTruthy();
   });
   it("een ontwerp zonder fout: geen", () => {
     expect(zwenkFouten(D6)).toEqual([]);

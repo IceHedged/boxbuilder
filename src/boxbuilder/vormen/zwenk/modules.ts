@@ -146,14 +146,17 @@ export function inVrijDeel(o: Ontwerp, romp: string, ro: Ontwerp): (pad: string)
 /**
  * MO2, MO3, FA7: wat de modules in een romp van de opbouw niet mogen. (a) `handvatSmal`: het handvatschot in een bak
  * smaller dan 50 (langs het schot). (b) `handvatRand`: het handvatschot in een romp met een romp of een schaal op haar
- * rand: het steekt erin. (c) `klepOnderRomp`: een klep bovenaan in een romp met een andere romp erop: op de doos onder
- * een romp die vast of los op de rand staat (onder een zwenkbak: 27.31, `zwenkRand`), op een andere romp onder elke romp.
+ * rand: het steekt erin. (c) `klepOnderRomp`: wat omhoog moet in een romp met een andere romp erop: een klep, een
+ * dekseltje of een plateau bovenaan, en een valse bodem op elk niveau (dezelfde delen als `zwenkRand`, 27.31): op de doos
+ * in een vak onder een romp die vast of los op de rand staat (KL1, KL2; aan een kant waar een zwenkbak hangt: `zwenkRand`),
+ * op een andere romp onder elke romp.
  * De standaard (GG1): geen.
  */
 export function moduleFouten(o: Ontwerp): Modulefout[] {
   if (!heeftOpbouw(o)) return [];
   const ob = opbouwVan(o);
   const { p } = dikten(o);
+  const maten = rompMaten(o).rompen;
   const uit: Modulefout[] = [];
   for (const r of alleRompen(o)) {
     const ruimte = r.ontwerp.modulair?.ruimte;
@@ -166,14 +169,24 @@ export function moduleFouten(o: Ontwerp): Modulefout[] {
       else if (doos.maten.methode === "doorlopend" && !handvatMaten(breedte).past) uit.push({ code: "handvatSmal", pad: padInRomp(o, r.romp, ""), waarden: { breedte, min: 50 } });
     }
     if (!bezet || !doos) continue;
+    // de doos: de kanten waar een zwenkbak hangt, en langs de lengte de stukken rand waar een romp zonder armen staat
+    const kinderen = maten.filter((x) => x.ouder === r.romp && x.zone !== undefined);
+    const zwenkKant = new Set<Kant>(kinderen.filter((x) => x.koppeling === "zwenk").map((x) => (x.kant === -1 ? "links" : "rechts")));
+    const stil = kinderen.filter((x) => x.koppeling !== "zwenk").map((x) => [x.x - x.bak.bekleed.lengte / 2, x.x + x.bak.bekleed.lengte / 2] as const);
+    const begin = (maten.find((x) => x.naam === r.romp)?.x ?? 0) - doos.netto.lengte / 2;
     const vast = kinderenVan(ob, r.romp, DOOS).some((n) => ob.knopen[n]!.koppeling.soort !== "zwenk") || r.romp === ob.onder;
     for (const v of doos.vakken) {
-      const top = v.niveaus[v.niveaus.length - 1];
-      if (!top || ruimte.inhoud[`${v.rij}.${v.vak}`]?.[v.niveaus.length - 1]?.dek?.soort !== "klep") continue;
-      const zij = buitenwanden(v, doos.netto).some((w: { kant: Kant }) => w.kant === "links" || w.kant === "rechts");
-      // op de doos onder een zwenkbak: het vak tegen de kopwand weigert `zwenkRand` al; het middelste vak is vrij als er niets vast op staat
-      if (r.romp === DOOS && (zij || !vast)) continue;
-      uit.push({ code: "klepOnderRomp", pad: padInRomp(o, r.romp, top.pad), waarden: {} });
+      const zij = buitenwanden(v, doos.netto).map((w: { kant: Kant }) => w.kant).filter((k) => k === "links" || k === "rechts");
+      // op de doos: het vak tegen een kopwand waar een zwenkbak hangt, weigert `zwenkRand` al; tegen een andere kopwand telt
+      // of er een vaste of een losse romp boven staat; het middelste vak is vrij als er niets vast op staat
+      const onder = zij.length ? !zij.some((k) => zwenkKant.has(k)) && stil.some(([a, b]) => begin + v.x < b - 1e-9 && begin + v.x + v.b > a + 1e-9) : vast;
+      if (r.romp === DOOS && !onder) continue;
+      v.niveaus.forEach((c, i) => {
+        const niveau = ruimte.inhoud[`${v.rij}.${v.vak}`]?.[i];
+        const boven = i === v.niveaus.length - 1;
+        const omhoog = niveau?.dek?.soort === "vals" || (boven && (niveau?.dek?.soort === "klep" || niveau?.dek?.soort === "los" || niveau?.module?.soort === "plateau"));
+        if (omhoog) uit.push({ code: "klepOnderRomp", pad: padInRomp(o, r.romp, c.pad), waarden: {} });
+      });
     }
   }
   return uit;

@@ -15,7 +15,7 @@ import { ARMSTEL, rompMaten } from "./zones";
 
 /** ZN1, ZN2: een fout van de zwenkniveaus: de code (i18n `weiger.<code>.reden` en `.remedie`), het pad van de cel en de waarden. */
 export interface Zwenkfout {
-  code: "zwenkArmWand" | "zwenkLengte" | "zwenkHoogte" | "zwenkHoog" | "zwenkNaadWand" | "zwenkKlepNaad" | "zwenkRand" | "zwenkFrontplaat" | "zwenkSplitpen" | "zwenkKlepWand" | "zwenkDeurBoven" | "zwenkKnop" | "zwenkDeurKnop" | "opbouwArmstelMaat" | Pascode | Modulefout["code"];
+  code: "zwenkArmWand" | "zwenkLengte" | "zwenkHoogte" | "zwenkHoog" | "zwenkNaadWand" | "zwenkKlepNaad" | "zwenkRand" | "zwenkFrontplaat" | "zwenkSplitpen" | "zwenkKlepWand" | "zwenkDeurBoven" | "zwenkKnop" | "zwenkDeurKnop" | "opbouwArmstelMaat" | "opbouwBuurWand" | Pascode | Modulefout["code"];
   pad: string;
   /** 27.35 (0.9.12): met een eigen opbouw: de romp waar de fout over gaat (een fout van de boom, een zone of een armstel). */
   romp?: string;
@@ -50,6 +50,20 @@ function naadBij(o: Ontwerp, romp: string, kant: Kant): number {
   const s = kant === "links" ? -1 : 1;
   const tussen = alle.filter((b) => zelf && b.naam !== romp && b.ouder === zelf.ouder && b.zone !== undefined && (b.x - zelf.x) * s > 0).map((b) => Math.abs(b.x - zelf!.x) - (b.bak.bekleed.lengte + zelf!.bak.bekleed.lengte) / 2);
   return tussen.length ? r6(Math.max(0, Math.min(...tussen))) : 0;
+}
+
+/**
+ * 27.35, KL1, KL2, BN1 (0.9.12): staat aan deze kant van de romp een buur die niet opzij gaat? Alleen tussen twee rompen
+ * zonder armen (vast of los): een romp aan een armstel zwenkt zelf weg, of haar buur doet dat (7.9, `naadWanden`).
+ */
+function buurStaatStil(o: Ontwerp, romp: string, kant: Kant): boolean {
+  if (!heeftOpbouw(o) || (kant !== "links" && kant !== "rechts")) return false;
+  const alle = rompMaten(o).rompen;
+  const zelf = alle.find((x) => x.naam === romp);
+  if (!zelf?.ouder || zelf.zone === undefined || zelf.koppeling === "zwenk") return false;
+  const s = kant === "links" ? -1 : 1;
+  const buren = alle.filter((b) => b.naam !== romp && b.ouder === zelf.ouder && b.zone !== undefined && (b.x - zelf.x) * s > 0).sort((a, b) => (a.x - b.x) * s);
+  return !!buren[0] && buren[0].koppeling !== "zwenk";
 }
 
 /**
@@ -185,6 +199,10 @@ export function zwenkFouten(o: Ontwerp): Zwenkfout[] {
             // een schuifdeksel; een lade met een lusje of een halve maan mag: zij kan open als de bakken uit zijn
             const naadKant = [...(l?.greep === "knop" ? [l.kant] : []), ...deur, ...schuif].find((k) => naad.includes(k));
             if (naadKant) uit.push({ code: "zwenkNaadWand", pad, waarden: { kant: naadKant, naad: eigen ? naadBij(o, r.romp, naadKant) : m.naad } });
+            // 27.35, KL1, KL2, BN1 (0.9.12): wat door een wand opent waar een romp zonder armen voor staat (`opbouwBuurWand`):
+            // ook een lade met een lusje of een halve maan; die buur gaat niet opzij
+            const buurKant = naadKant ? undefined : [...(l ? [l.kant] : []), ...deur, ...schuif].find((k) => buurStaatStil(o, r.romp, k));
+            if (buurKant) uit.push({ code: "opbouwBuurWand", pad, waarden: { kant: buurKant } });
             // (g) V567: een frontplaat ligt óp de wand (FP1): buiten de buitenmaat
             if (l?.frontplaat) uit.push({ code: "zwenkFrontplaat", pad, waarden: { kant: l.kant } });
             // (j) V568: een deurtje in de linker- of de rechterwand van de doos met het scharnier boven draait omhoog
