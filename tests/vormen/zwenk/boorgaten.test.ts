@@ -5,7 +5,10 @@ import type { Ontwerp } from "../../../src/boxbuilder/kern/ontwerp";
 import { berekenTemplate } from "../../../src/boxbuilder/kern/templates";
 import { armstelMaten, zwenkMaten } from "../../../src/boxbuilder/vormen/zwenk/armstel";
 import { boorgaten, boorgatenInBlokken, boorgatTelling } from "../../../src/boxbuilder/vormen/zwenk/boorgaten";
+import { boorDelen } from "../../../src/boxbuilder/vormen/zwenk/boorstap";
 import { BOREN, metOpbouw, STANDAARD_OPBOUW, werkwijze } from "../../../src/boxbuilder/vormen/zwenk/opbouw";
+import { doos2, metMaten } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
+import { DOOS2_RUIMTE } from "../../helpers/zwenk-modules";
 
 const ZD = voorbeeldRomp("zwenk");
 const boren = (o: Ontwerp, extra: Record<string, unknown> = {}): Ontwerp => ({ ...o, modulair: { ...o.modulair!, zwenk: { ...(o.modulair!.zwenk ?? {}), gaten: "boren", ...extra } } });
@@ -91,5 +94,29 @@ describe("BO7, BO8: elk draaipunt heeft een boorgat in elk deel dat het raakt", 
       const zelfde = (a: number[][], b: number[][]) => a.length === b.length && a.every((p, i) => Math.abs(p[0]! - b[i]![0]!) < 0.01 && Math.abs(p[1]! - b[i]![1]!) < 0.01);
       expect(zelfde(eigen, gelijk) || zelfde(eigen, spiegel), `${lijst[0]!.blok} (${code})`).toBe(true);
     }
+  });
+});
+
+describe("BO7, BO8, BO11: een wand met de opening van een lade is één plaat (in 3D meer blokken)", () => {
+  it("doos 2: de voorwand WU1 heeft 4 gaten op dezelfde plaats als de achterwand B; één plaat, samen 48", () => {
+    const r = berekenTemplate(doos2());
+    const per = boorgaten(r)!;
+    expect(r.blokken.filter((b) => b.code === "WU1").length).toBeGreaterThan(1);
+    expect(per.WU1!.map((g) => g.x)).toEqual([11.8, 40.3, 283.7, 312.2]);
+    expect(per.WU1).toEqual(per.B);
+    // de bouwer boort WU1 één keer, met 4 gaten (niet twee delen met 2)
+    expect(boorDelen(r).get("WU1")).toMatchObject({ gaten: 4, blokken: [expect.any(String)] });
+    const aantal = new Map(r.karton.map((k) => [k.code, k.aantal]));
+    const telling = boorgatTelling(r);
+    for (const [code, gaten] of Object.entries(per).filter(([c]) => c !== "B")) expect(gaten.length * aantal.get(code)!, code).toBe(telling.perCode[code]);
+    expect(telling).toMatchObject({ totaal: 48, perCode: { WU1: 4, B: 4 } });
+  });
+  it("een lade onder een vaste romp links: de gaten rechts tellen vanaf de rand van de plaat, niet van het blok", () => {
+    const o = metMaten({ Li: 300, Wi: 150, Hi: 60, hb: 40 }, { knopen: { r2: { plaats: { op: "links" }, koppeling: { soort: "vast" } }, zwenkRechts: { plaats: { op: "rechts" }, koppeling: { soort: "zwenk", armstel: "a2" } } }, armstellen: { a2: { soort: "ketting" } } });
+    const r = berekenTemplate({ ...o, modulair: { ...o.modulair!, ruimte: { ...DOOS2_RUIMTE, inhoud: { "0.0": [{ dek: { soort: "vast" }, module: { soort: "lade", kant: "voor" } }] } } } });
+    const per = boorgaten(r)!;
+    expect(per.WU1!.map((g) => g.x)).toEqual([258.7, 292.2]);
+    // (van buiten gezien is de achterwand haar spiegelbeeld: 304 lang)
+    expect(per.B!.map((g) => Math.round((304 - g.x) * 10) / 10).reverse()).toEqual([258.7, 292.2]);
   });
 });
