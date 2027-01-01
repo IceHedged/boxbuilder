@@ -31,6 +31,8 @@ export interface OpbouwpaneelProps {
   romp?: string | null;
   /** BD1 (0.9.12): de vrije plaatsen in 3D laten oplichten (de geest van MU4); null: niets meer. */
   wijs?: (geest: { nieuw: Blok3D[]; weg: Blok3D[] } | null) => void;
+  /** BD2 (0.9.12): de laatste klik met Kiezen in 3D: het blok, en het nummer van de klik; een deel zonder ruimte kiest de bediening zelf. */
+  geklikt?: { blok?: string; n: number } | null;
 }
 /** 27.35, BD1 (0.9.12): per basisinvoer de bediening van de vorm boven de boom van het venster Opbouw; ontbreekt: alleen de boom. */
 export const OPBOUWPANELEN: Partial<Record<BasisInvoer["soort"], Component<OpbouwpaneelProps>>> = { zwenk: ZwenkOpbouw };

@@ -16,7 +16,7 @@
   import type { Gereedschap } from "../../kern/modulair/gereedschap";
   import { OPBOUWPANELEN, type OpbouwpaneelProps } from "./vormpanelen";
 
-  let { boom, gekozen, kies, romp = null, doe, wijs }: { boom: OpbouwKnoop; gekozen: string | null; kies: (pad: string | null) => void; romp?: string | null; doe?: (g: Gereedschap, pad: string, naam: string) => boolean; wijs?: OpbouwpaneelProps["wijs"] } = $props();
+  let { boom, gekozen, kies, romp = null, doe, wijs, geklikt = null }: { boom: OpbouwKnoop; gekozen: string | null; kies: (pad: string | null) => void; romp?: string | null; doe?: (g: Gereedschap, pad: string, naam: string) => boolean; wijs?: OpbouwpaneelProps["wijs"]; geklikt?: OpbouwpaneelProps["geklikt"] } = $props();
   const invoer = $derived(doe ? basisInvoer(staat.ontwerp) : null);
   const Bediening = $derived(invoer ? OPBOUWPANELEN[invoer.soort] : undefined);
 
@@ -79,7 +79,7 @@
 {/snippet}
 
 <!-- BD6: de snelle keuzes staan boven in het venster, dus boven de boom -->
-{#if Bediening && doe}<Bediening ontwerp={staat.ontwerp} {kies} {doe} {romp} {wijs} />{/if}
+{#if Bediening && doe}<Bediening ontwerp={staat.ontwerp} {kies} {doe} {romp} {wijs} {geklikt} />{/if}
 <ul class="boom" data-opbouw-boom>{@render tak(boom)}</ul>
 
 <style>

@@ -777,7 +777,7 @@
     // DW2: Kiezen: het deel licht op in vermiljoen (nog een klik = niets gekozen)
     gekozenDeel = gekozenDeel === b.id ? null : b.id;
     // EV4: de groep van het deel opent in Eigenschappen
-    kiesVlak = { vlak: vlakVan(b, zijde) ?? b.segment ?? b.id, n: (kiesVlak?.n ?? 0) + 1 };
+    kiesVlak = { vlak: vlakVan(b, zijde) ?? b.segment ?? b.id, blok: b.id, n: (kiesVlak?.n ?? 0) + 1 };
     // PO3: penseel uit, klik op een vlak met een bibliotheekpapier → de popup van de draai bij de muis
     const vlak = vlakVan(b, zijde);
     draaiPopup = vlak && bibliotheekVlak(vlak) ? { vlak, x: muis.x, y: muis.y } : null;
@@ -787,7 +787,7 @@
   let sleepStart: Vakindeling | null = null;
   /** DW2: het deel dat met Kiezen is aangeklikt */
   let gekozenDeel = $state<string | null>(null);
-  let kiesVlak = $state<{ vlak: string; n: number } | null>(null);
+  let kiesVlak = $state<{ vlak: string; blok?: string; n: number } | null>(null);
   // Hoofdstuk 9: schuif "open – dicht" en een schuif per lade
   let openStand = $state(0);
   /** AZ4, MR29: de stand per scharnier uit standBij (alleen van de schuif Alles; de schuif Open en dicht wist hem). */
@@ -2307,7 +2307,7 @@
     {#if vensters.opbouw && boom && !vrij}
       <!-- MU8: Opbouw: de boom; een klik kiest de cel -->
       <Zwevend sleutel="box.opbouw" titel={t("box.venster.opbouw")} woord={t("box.venster.opbouw")} x={90} y={200} breedte={240} passend doorzichtig={vensters.doorzichtig} sluit={() => wissel("opbouw")}>
-        <div class="vensterlijf" data-opbouw-venster><Opbouw {boom} gekozen={gekozenCel} romp={rompChips.find((r) => r.aan)?.pad ?? null} kies={kiesInOpbouw} doe={doeCel} wijs={(g) => (celGeest = g)} />
+        <div class="vensterlijf" data-opbouw-venster><Opbouw {boom} gekozen={gekozenCel} romp={rompChips.find((r) => r.aan)?.pad ?? null} kies={kiesInOpbouw} doe={doeCel} wijs={(g) => (celGeest = g)} geklikt={kiesVlak} />
           <!-- 27.31, EG1 (0.9.6, stap D; V579): "Bewaar als module…" en de bibliotheek "Eigen modules" -->
           <ModuleBewaren ontwerp={staat.ontwerp} pad={gekozenCel} romp={rompChips.find((r) => r.aan)?.romp ?? null} reeks={ontwerpNr} /></div>
       </Zwevend>
