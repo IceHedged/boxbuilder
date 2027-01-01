@@ -6,9 +6,10 @@
 // en uit de kern. Zuivere functies, geen DOM. Alle maten in mm.
 import type { HStap, Tekst } from "../../kern/handleiding";
 import { BASIS } from "../../kern/modulair/basis";
+import { P } from "../../kern/ontwerp";
 import type { Hulpmiddel, TemplateResultaat } from "../../kern/templates/type";
 import { boorgatenInBlokken, boorgatTelling } from "./boorgaten";
-import { ARM_DEEL, bakkenOp, deelVan, gatenBij, isArmDeel, maatLijst, penVan } from "./splitpennen";
+import { ARM_DEEL, bakkenOp, deelVan, gatenBij, isArmDeel, isStripDeel, maatLijst, naamMetNummer, penVan } from "./splitpennen";
 
 type Doos = Pick<TemplateResultaat, "modulair" | "blokken" | "karton" | "scharnieren" | "lades">;
 type Stap = Omit<HStap, "nummer" | "aanzicht">;
@@ -34,15 +35,40 @@ const boort = (r: Pick<Doos, "modulair">) => r.modulair?.zwenk?.gaten === "boren
 const isTrapBlok = (id: string) => id.startsWith(`${ARM_DEEL}.`);
 const hoortBij = (id: string | undefined, soort: string) => id === soort || !!id?.startsWith(`${soort}.`);
 /** De ouder van een samenvoeging van de armen: "" = de doos, anders het onderdeel achter de punt. */
-const ouderVan = (id: string, soort: string) => id.slice(soort.length + 1);
+export const ouderVan = (id: string, soort: string) => id.slice(soort.length + 1);
+
+type Trap = NonNullable<NonNullable<NonNullable<Doos["modulair"]>["zwenk"]>["trappen"]>[number];
+/**
+ * HB5, HB7: de trap van een samenvoeging, en welke stap het is: de stopnokken, de strips, of een bakje (`nr`: het hoeveelste van
+ * onderen). Een samenvoeging van een bakje heet naar het onderdeel van het bakje, de andere twee naar de ouder.
+ */
+export function trapStapVan(r: Pick<Doos, "modulair">, id: string | undefined): { trap: Trap; soort: keyof typeof SAMEN_TRAP; nr?: number } | undefined {
+  const soort = (Object.keys(SAMEN_TRAP) as (keyof typeof SAMEN_TRAP)[]).find((x) => hoortBij(id, SAMEN_TRAP[x]));
+  if (!soort) return undefined;
+  const deel = ouderVan(id!, SAMEN_TRAP[soort]);
+  for (const trap of r.modulair?.zwenk?.trappen ?? []) {
+    if (soort !== "bakjes") {
+      if (deelVan(r, trap.ouder) === deel) return { trap, soort };
+      continue;
+    }
+    const nr = trap.rompen.findIndex((n) => deelVan(r, n) === deel) + 1;
+    if (nr) return { trap, soort, nr };
+  }
+  return undefined;
+}
+/** HB7: een stap met splitpennen van een trap: de strips of een bakje. */
+export const isTrapStap = (id: string): boolean => [SAMEN_TRAP.strips, SAMEN_TRAP.bakjes].some((x) => hoortBij(id, x));
 
 /** HB9: de naam van een romp in een zin: haar titel als waarde, een afgeleide naam als sleutel. */
 function naamIn(r: Pick<Doos, "modulair">, deel: string, plek: string): Pick<Tekst, "sleutels" | "waarden"> {
   const naam = (r.modulair?.rompDelen ?? []).find((d) => d.id === deel)?.naam;
   if (!naam) return { waarden: { [plek]: deel } };
   if (naam.sleutel === "box.romp.titel") return { waarden: { [plek]: naam.waarden?.n ?? deel } };
-  return { sleutels: { [plek]: naam.sleutel }, ...(naam.waarden ? { waarden: naam.waarden } : {}) };
+  return { sleutels: { [plek]: naamMetNummer(naam) } };
 }
+
+/** De linkerkant (x) van het karton van een bak, met haar voorvoegsel ("" = de doos). */
+const links = (r: Pick<Doos, "blokken">, voor: string): number => Math.min(...r.blokken.filter((b) => b.materiaal === "karton" && b.groep === "bak" && (voor === "" ? !b.id.includes("~") : b.id.startsWith(voor))).map((b) => b.min[0]));
 
 /**
  * KL1: de maat tot de kopwand: van de buitenkant van de korte wand van de ouder (links) tot de romp, op het karton
@@ -54,8 +80,7 @@ function totKopwand(r: Doos, deel: string): number {
   const ander = (plan.anderen ?? []).find((a) => a.romp === romp);
   const voorVan = new Map<string, string>([...plan.bakken, ...(plan.anderen ?? [])].map((x) => [x.romp, x.voor]));
   const ouderVoor = voorVan.get(ander?.ouder ?? "") ?? "";
-  const links = (voor: string) => Math.min(...r.blokken.filter((b) => b.materiaal === "karton" && b.groep === "bak" && (voor === "" ? !b.id.includes("~") : b.id.startsWith(voor))).map((b) => b.min[0]));
-  const a = links(ander?.voor ?? "") - links(ouderVoor);
+  const a = links(r, ander?.voor ?? "") - links(r, ouderVoor);
   return Number.isFinite(a) ? a : 0;
 }
 
@@ -92,21 +117,96 @@ export function schikStappen(r: Doos, uit: Stap[]): void {
       // HB9 (27.31, de splitpennen: twee bakken): hangt er één bak aan de armen, dan noemt de stap haar bij haar naam, in het enkelvoud
       const bakken = soort === SAMEN.bakken ? bakkenOp(r, ouder) : [];
       const bak = bakken.length === 1 ? naamIn(r, deelVan(r, bakken[0]!.romp), "bak") : undefined;
-      if (ouder || bak) s.kop = { sleutel: `samen.${ouder ? sleutel : soort}.kop${bak ? "Een" : ""}`, ...op, ...bak, sleutels: { ...op.sleutels, ...bak?.sleutels }, waarden: { ...op.waarden, ...bak?.waarden } };
-      if (ouder || boren || bak) s.uitleg = { sleutel: `samen.${ouder ? sleutel : soort}.uitleg${boren ? "Boren" : ""}${bak ? "Een" : ""}` };
+      // HB3, HB9 (meer lagen): de stap noemt de bakken die erop komen ("Zwenkbak, laag 2"); zijn links en rechts niet gelijk, dan hun laag
+      const soorten = [...new Set(bakken.map((b) => deelVan(r, b.romp)))];
+      const wie = bak ?? (ouder && soorten.length === 1 ? naamIn(r, soorten[0]!, "bak") : undefined);
+      if (soort === SAMEN.armen && ouder) s.kop = { sleutel: "samen.armenOpRomp.kop", ...op };
+      else if (wie) s.kop = { sleutel: "samen.bakkenOpArmen.kopEen", ...wie };
+      else if (ouder) s.kop = { sleutel: "samen.bakkenOpRomp.kop", waarden: { n: String(bakken[0]?.maten?.laag ?? 2) } };
+      if (ouder || boren || bak) s.uitleg = { sleutel: `samen.${ouder ? sleutel : soort}.uitleg${boren ? "Boren" : ""}${bak ? "Een" : ""}`, ...(ouder && soort === SAMEN.armen ? { waarden: { n: String(bakkenOp(r, ouder).reduce((n, b) => n + b.armen.length, 0)) } } : {}) };
     }
   }
-  // HB5, HB7, AT8: de trap: de kop en de uitleg (voorlopig zonder de naam van de ouder: het proefstuk heeft er één)
-  for (const s of uit) for (const soort of [SAMEN_TRAP.nok, SAMEN_TRAP.strips, SAMEN_TRAP.bakjes]) if (hoortBij(s.samenvoeging, soort)) [s.kop, s.uitleg] = [{ sleutel: `samen.${soort}.kop` }, { sleutel: `samen.${soort}.uitleg` }];
-  // AK7: armen van meer maten zijn meer onderdelen: op de ouder zijn zij allemaal nieuw, bij de bakken geen ervan
+  onderStap(r, uit);
+  trapStappen(r, uit);
+  // AK7: armen van meer maten zijn meer onderdelen: op de ouder zijn zij allemaal nieuw, bij de bakken geen ervan. HB3: op een
+  // hogere laag zijn alleen de armen op die ouder nieuw
   const armen = new Set(r.blokken.filter((b) => b.groep === ARM_DEEL && !isTrapBlok(b.id)).map((b) => b.id));
-  if (new Set(r.blokken.filter((b) => armen.has(b.id)).map((b) => b.code)).size > 1)
+  const lagen = uit.filter((s) => hoortBij(s.samenvoeging, SAMEN.armen)).length > 1;
+  if (lagen) wachtArmen(r, uit, armen);
+  if (lagen || new Set(r.blokken.filter((b) => armen.has(b.id)).map((b) => b.code)).size > 1)
     for (const s of uit) {
       if (hoortBij(s.samenvoeging, SAMEN.armen)) s.nieuw = s.zichtbaar.filter((id) => armen.has(id) && bakkenOp(r, ouderVan(s.samenvoeging!, SAMEN.armen)).some((b) => b.armen.some((a) => a.blokken.includes(id))));
       else if (hoortBij(s.samenvoeging, SAMEN.bakken)) s.nieuw = s.nieuw.filter((id) => !armen.has(id));
     }
   if (boren) boorVolgorde(r, uit);
   beweegStap(r, uit);
+}
+
+/**
+ * HB1, HB3 (meer lagen): een arm van een hogere laag is er pas vanaf de stap waarin zij op haar ouder komt. Tot dan ligt zij bekleed
+ * klaar: zij staat niet in de beelden van de doos (`wacht`, zoals de inhoud van een romp, V601).
+ */
+function wachtArmen(r: Doos, uit: Stap[], armen: ReadonlySet<string>): void {
+  const wacht = new Set(armen);
+  const opHaar = (s: Stap) => bakkenOp(r, ouderVan(s.samenvoeging!, SAMEN.armen)).flatMap((b) => b.armen.flatMap((a) => a.blokken));
+  uit.forEach((s, i) => {
+    if (s.soort === "karton") return;
+    if (hoortBij(s.samenvoeging, SAMEN.armen)) for (const id of opHaar(s)) wacht.delete(id);
+    // (bij het lijmen en het bekleden van de armen zelf: alleen de armen die als eerste op een romp komen, blijven staan)
+    const volgende = isArmDeel(s.onderdeel) ? uit.slice(i + 1).find((x) => hoortBij(x.samenvoeging, SAMEN.armen)) : undefined;
+    const nu = new Set(volgende ? opHaar(volgende) : []);
+    if (isArmDeel(s.onderdeel) && !s.zichtbaar.some((id) => nu.has(id))) return;
+    const later = [...wacht].filter((id) => !nu.has(id));
+    if (!later.length) return;
+    const niet = new Set(later);
+    s.zichtbaar = s.zichtbaar.filter((id) => !niet.has(id));
+    s.wacht = [...(s.wacht ?? []), ...later];
+  });
+}
+
+/** OB8, HB1, KL1: de doos op het ladevak of de ladekast: een eigen kop en uitleg. Zij is even groot: alle buitenkanten liggen gelijk. */
+function onderStap(r: Doos, uit: Stap[]): void {
+  const plan = r.modulair!.zwenk!;
+  const s = uit.find((x) => x.samenvoeging === `${SAMEN.vast}.${DOOS}`);
+  if (!plan.onder || !s) return;
+  const naam = naamIn(r, deelVan(r, plan.onder.romp), "romp");
+  // ("De armen komen daarna" alleen als de doos armen draagt)
+  const armen = plan.bakken.some((b) => (b.maten?.ouder ?? DOOS) === DOOS);
+  s.kop = { sleutel: "samen.opOnder.kop", ...naam };
+  s.uitleg = { sleutel: `samen.opOnder.uitleg${armen ? "" : "ZonderArmen"}`, ...naam };
+}
+
+/** HB5, HB7, HB9, AT3, AT4: de kop en de uitleg van de stopnokken, de strips en elk bakje, met de maten van de trap. */
+function trapStappen(r: Doos, uit: Stap[]): void {
+  const plan = r.modulair!.zwenk!;
+  const voorVan = (romp: string) => [...plan.bakken, ...(plan.anderen ?? [])].find((b) => b.romp === romp)?.voor ?? "";
+  for (const s of uit) {
+    const x = trapStapVan(r, s.samenvoeging);
+    if (!x) continue;
+    const { trap } = x;
+    const ouder = deelVan(r, trap.ouder);
+    const op = ouder ? naamIn(r, ouder, "romp") : {};
+    const wie = { ouder: ouder ? "lid.rompOpRand" : "lid.zwenkDoos" };
+    const boren = boort(r) ? "Boren" : "";
+    if (x.soort === "nok") {
+      // (twee nokken, elk in een eigen beeld: geen "× 2")
+      delete s.herhaling;
+      s.kop = { sleutel: `samen.nokOpWand.kop${ouder ? "Romp" : ""}`, ...op };
+      const nok = trap.nok;
+      s.uitleg = { sleutel: `samen.nokOpWand.uitleg${nok.rand < 0.5 ? "" : "Maat"}`, sleutels: wie, waarden: { code: trap.nokCode, b: mm(nok.breedte), h: mm(nok.hoogte), a: mm(nok.rand), gat: mm(trap.inOuder[0] - nok.rand - nok.breedte - 2 * P) } };
+    } else if (x.soort === "strips") {
+      s.kop = { sleutel: `samen.stripsOpRomp.kop${ouder ? "Romp" : ""}`, ...op };
+      s.uitleg = { sleutel: `samen.stripsOpRomp.uitleg${boren}`, sleutels: wie, waarden: { n: String(trap.strips[0]!.punten.length) } };
+    } else {
+      const nr = x.nr!;
+      const romp = trap.rompen[nr - 1]!;
+      s.nieuw = s.nieuw.filter((id) => id.startsWith(voorVan(romp)));
+      s.kop = { sleutel: "samen.bakjesOpStrips.kop", waarden: { nr: String(nr) } };
+      // (het linker gat vanaf de beklede linkerkant: daaraan ziet de bouwer welke kant van het bakje links hoort)
+      const a = trap.inOuder[0] + nr * trap.sprong - (links(r, voorVan(romp)) - links(r, voorVan(trap.ouder)));
+      s.uitleg = { sleutel: `samen.bakjesOpStrips.uitleg${boren}`, waarden: { a: mm(a), h: mm(trap.omhoog), k: String(nr + 1) } };
+    }
+  }
 }
 
 /**
@@ -133,7 +233,7 @@ function boorVolgorde(r: Doos, uit: Stap[]): void {
   const lagen = uit.filter(isLagen);
   for (const s of lagen) {
     uit.splice(uit.indexOf(s), 1);
-    s.uitleg = { ...s.uitleg, sleutel: "huitleg.armLagenBoren" };
+    s.uitleg = { ...s.uitleg, sleutel: isStripDeel(s.onderdeel) ? "huitleg.stripLagenBoren" : "huitleg.armLagenBoren" };
     // (HL10: de tussenkop van het onderdeel staat ook bij haar eerste stap later, na het boren)
     const later = uit.find((x) => x.onderdeel === s.onderdeel);
     if (later) later.nieuwOnderdeel = true;
@@ -144,7 +244,7 @@ function boorVolgorde(r: Doos, uit: Stap[]): void {
     soort: "greep",
     vormstap: BOORGREEP,
     kop: { sleutel: "hkop.boren" },
-    uitleg: { sleutel: "huitleg.boren", waarden: { d: maatLijst(boorgatenInBlokken(r).map((g) => g.d)), n: String(telling.totaal) } },
+    uitleg: { sleutel: `huitleg.boren${!lagen.some((s) => isStripDeel(s.onderdeel)) ? "" : lagen.every((s) => isStripDeel(s.onderdeel)) ? "Strip" : "ArmStrip"}`, waarden: { d: maatLijst(boorgatenInBlokken(r).map((g) => g.d)), n: String(telling.totaal) } },
     bouw: [],
     codes: [],
     scharnieren: [],
@@ -163,10 +263,9 @@ export function splitpenVan(r: Pick<Doos, "modulair"> & Partial<Doos> & Pick<Tem
   const plan = r.modulair!.zwenk!;
   const soort = [SAMEN.armen, SAMEN.bakken].find((x) => hoortBij(stap, x));
   const been = boort(r) ? { been: true } : {};
-  // AT5, HB7: 4 splitpennen in de ouder, en 4 per bakje
-  const trapStap = [SAMEN_TRAP.strips, SAMEN_TRAP.bakjes].find((x) => hoortBij(stap, x));
-  const trap = trapStap ? (plan.trappen ?? []).find((x) => deelVan(r, x.ouder) === ouderVan(stap!, trapStap)) : undefined;
-  if (trap) return { ...plan.splitpen, doorsnee: trap.splitpen.doorsnee, gat: trap.splitpen.gat, lengte: trap.splitpen.lengte, inStap: trap.strips.length * (trapStap === SAMEN_TRAP.strips ? 1 : trap.rompen.length), ...been };
+  // AT5, HB7: 4 splitpennen in de ouder, en 4 per bakje (elk bakje een eigen stap)
+  const trap = trapStapVan(r, stap)?.trap;
+  if (trap) return { ...plan.splitpen, doorsnee: trap.splitpen.doorsnee, gat: trap.splitpen.gat, lengte: trap.splitpen.lengte, inStap: trap.strips.length, ...been };
   if (!soort) {
     const gaten = stap === undefined ? [] : [...new Set(gatenBij(r, stap))];
     return { ...plan.splitpen, ...(gaten.length === 1 ? { gat: gaten[0]! } : gaten.length > 1 ? { gatTekst: maatLijst(gaten) } : {}), ...been };
@@ -189,7 +288,8 @@ export function splitpenVan(r: Pick<Doos, "modulair"> & Partial<Doos> & Pick<Tem
  */
 export function stapNodig(r: Doos, s: Pick<HStap, "id" | "vormstap" | "samenvoeging">): { hulp?: Tekst[]; notities?: Tekst[] } | undefined {
   const plan = r.modulair?.zwenk;
-  if (!plan || !boort(r)) return undefined;
+  if (!plan) return undefined;
+  if (!boort(r)) return s.samenvoeging !== undefined ? vulringen(r, s.samenvoeging) : undefined;
   if (s.vormstap === BOORGREEP) {
     // BO6, AK7: per doorsnee een boor; hebben de gaten meer maten, dan staat bij elk deel de maat erbij
     const gaten = boorgatenInBlokken(r);
@@ -199,8 +299,48 @@ export function stapNodig(r: Doos, s: Pick<HStap, "id" | "vormstap" | "samenvoeg
     const delen = Object.entries(telling.perCode).map(([code, n]) => `${code}: ${maten.length === 1 ? n : maten.flatMap((m) => { const k = gaten.filter((g) => g.code === code && g.d === m).length; return k ? [`${k} × ${mm(m)} mm`] : []; }).join(" + ")}`).join(", ");
     return { hulp: maten.map((m) => ({ sleutel: "hulp.boor", waarden: { d: mm(m) } })), notities: [{ sleutel: "nodig.boorgaten", waarden: { delen, n: String(telling.totaal), d } }] };
   }
-  if ([SAMEN.armen, SAMEN.bakken, SAMEN_TRAP.strips, SAMEN_TRAP.bakjes].some((x) => hoortBij(s.samenvoeging, x))) return { hulp: [{ sleutel: "hulp.priemPons" }] };
+  if ([SAMEN.armen, SAMEN.bakken, SAMEN_TRAP.strips, SAMEN_TRAP.bakjes].some((x) => hoortBij(s.samenvoeging, x))) {
+    const notities = [...gatenParen(r, s.samenvoeging!), ...(vulringen(r, s.samenvoeging!)?.notities ?? [])];
+    return { hulp: [{ sleutel: "hulp.priemPons" }], ...(notities.length ? { notities } : {}) };
+  }
   return undefined;
+}
+
+/**
+ * BO17, AK3 (meer lagen): de wand van een bak die zelf een bak draagt, heeft twee paar gaten: welk paar nu, en welk paar voor de armen
+ * van de laag erboven. Gemeten op de beklede bak, vanaf de buitenkant (het eind dat van het midden van de doos af ligt).
+ */
+function gatenParen(r: Doos, id: string): Tekst[] {
+  if (!hoortBij(id, SAMEN.bakken)) return [];
+  const gedaan = new Set<string>();
+  return bakkenOp(r, ouderVan(id, SAMEN.bakken)).flatMap((bak): Tekst[] => {
+    const deel = deelVan(r, bak.romp);
+    const draagt = r.modulair!.zwenk!.bakken.find((b) => b.maten?.ouder === bak.romp && b.armen.length);
+    if (gedaan.has(deel) || !draagt) return [];
+    gedaan.add(deel);
+    const wand = r.blokken.filter((b) => b.materiaal === "karton" && b.groep === "bak" && b.id.startsWith(bak.voor));
+    const eind = bak.kant === "links" ? Math.min(...wand.map((b) => b.min[0])) - P : Math.max(...wand.map((b) => b.max[0])) + P;
+    const paar = (xs: number[]) => [...new Set(xs.map((x) => mm(Math.abs(x - eind))))].sort((a, b) => Number(a.replace(",", ".")) - Number(b.replace(",", ".")));
+    const [a, b] = paar(bak.armen.map((x) => x.inBak[0]));
+    const [c, d] = paar(draagt.armen.map((x) => x.inDoos[0]));
+    const code = r.blokken.find((x) => x.id === boorgatenInBlokken(r).find((g) => g.blok.startsWith(bak.voor) && !isArmBlok(r, g.blok))?.blok)?.code ?? "";
+    return [{ sleutel: "nodig.gatenPaar", waarden: { code, a: a!, b: b ?? a!, c: c!, d: d ?? c!, laag: String(draagt.maten?.laag ?? 2) } }];
+  });
+}
+const isArmBlok = (r: Doos, id: string): boolean => r.blokken.find((b) => b.id === id)?.groep === ARM_DEEL;
+
+/**
+ * AK4 (voorlopig): armen die verder naar buiten liggen dan de wand, rusten op een vulring bij elke splitpen: plaatjes grijsbord uit de
+ * rest, even dik als een beklede arm. Zonder ring trekt de splitpen de arm scheef.
+ */
+function vulringen(r: Doos, id: string): { notities: Tekst[] } | undefined {
+  const soort = [SAMEN.armen, SAMEN.bakken].find((x) => hoortBij(id, x));
+  const bak = soort ? bakkenOp(r, ouderVan(id, soort)).find((b) => b.maten?.buiten) : undefined;
+  const laag = bak ? r.blokken.find((b) => b.id === bak.armen[0]?.blokken[0]) : undefined;
+  if (!bak?.maten?.buiten || !laag) return undefined;
+  const t = Math.abs(laag.max[2] - laag.min[2]);
+  const n = bakkenOp(r, ouderVan(id, soort!)).filter((b) => b.maten?.buiten).reduce((s, b) => s + b.armen.length, 0);
+  return { notities: [{ sleutel: "nodig.vulring", waarden: { n: String(n), lagen: String(Math.max(1, Math.round(bak.maten.buiten / t))), b: mm(bak.maten.breedte), d: mm(bak.maten.gat) } }] };
 }
 
 /**

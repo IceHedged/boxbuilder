@@ -8,13 +8,13 @@ import type { TemplateResultaat } from "../../kern/templates/type";
 import { ZWENK_LINKS } from "../../kern/modulair/rompen";
 import { ARM_CODE, ARMEN_OP_DOOS, BAKKEN_OP_ARMEN, GROEP_ARM, ZWENKBAK } from "./armstel";
 import type { ZwenkPlan } from "./regels";
-import { ARM_DEEL, armDeelVan, isNokDeel } from "./splitpennen";
+import { ARM_DEEL, armDeelVan, isNokDeel, naamMetNummer } from "./splitpennen";
 
 /** KL1, HB3: een vaste romp op de rand van haar ouder lijmen; KL2: een losse romp op de rand zetten. */
 export const VAST_OP_RAND = "vastOpRand";
 export const LOS_OP_RAND = "losOpRand";
 
-/** HB5, HB7: een trap: de stopnok op de wand lijmen, de strips op de ouder, de bakjes van onder naar boven op de strips. */
+/** HB5, HB7: een trap: de stopnok op de wand lijmen, de strips op de ouder, dan elk bakje op de strips, van onder naar boven (de id van haar onderdeel erachter). */
 export const NOK_OP_WAND = "nokOpWand";
 export const STRIPS_OP_ROMP = "stripsOpRomp";
 export const BAKJES_OP_STRIPS = "bakjesOpStrips";
@@ -87,11 +87,17 @@ export function montages(plan: Pick<ZwenkPlan, "bakken" | "anderen" | "soorten" 
     if (trapIds.length && trap) {
       const [nok, strip] = [armDeelVan(trap.nokCode), armDeelVan(trap.stripCode)];
       const na = [...eerder, ...vast.map((s) => s.id)];
-      const [opWand, opRomp, opStrips] = [NOK_OP_WAND, STRIPS_OP_ROMP, BAKJES_OP_STRIPS].map((x) => bij(x, ouder)) as [string, string, string];
+      const [opWand, opRomp] = [NOK_OP_WAND, STRIPS_OP_ROMP].map((x) => bij(x, ouder)) as [string, string];
       samen.push({ id: opWand, delen: [ouder, nok], verbinding: "lijm" as const, ...(na.length ? { na } : {}), fase: { [ouder]: 3 }, voor: { [ouder]: 4 } });
       samen.push({ id: opRomp, delen: [ouder, strip], verbinding: "splitpen" as const, na: [opWand], fase: { [ouder]: 3, [strip]: 7 }, voor: { [ouder]: 4 } });
-      samen.push({ id: opStrips, delen: [ouder, strip, ...trapIds], verbinding: "splitpen" as const, na: [opRomp], fase: { [ouder]: 7, [strip]: 7, ...Object.fromEntries(trapIds.map((id) => [id, 3])) }, voor: Object.fromEntries(trapIds.map((id) => [id, 4])) });
-      for (const id of trapIds) gehangen.set(id, opStrips);
+      // HB7: de bakjes één voor één, van onder naar boven. Het bakje eronder is dan al helemaal af (buiten, splitpennen, binnen en haar
+      // inhoud): met het volgende bakje erboven is er geen plaats meer om haar binnen te bekleden
+      trapIds.forEach((id, i) => {
+        const al = trapIds.slice(0, i);
+        const eigen = `${BAKJES_OP_STRIPS}.${id}`;
+        samen.push({ id: eigen, delen: [ouder, strip, ...al, id], verbinding: "splitpen" as const, na: [i === 0 ? opRomp : `${BAKJES_OP_STRIPS}.${al.at(-1)!}`], fase: { [ouder]: 7, [strip]: 7, ...Object.fromEntries(al.map((x) => [x, 7])), [id]: 3 }, voor: { [id]: 4 } });
+        gehangen.set(id, eigen);
+      });
       laatste ??= opRomp;
     }
     // KL2, HB3: de losse rompen na de armen
@@ -110,7 +116,7 @@ export function montages(plan: Pick<ZwenkPlan, "bakken" | "anderen" | "soorten" 
 }
 
 /** HB9: het lid bij de naam van een soort romp ("de zwenkbak"). */
-const LID: Record<string, string> = { "onderdeel.zwenkBak": "lid.zwenkBak", "onderdeel.zwenkBakLinks": "lid.zwenkBakLinks", "onderdeel.zwenkBakRechts": "lid.zwenkBakRechts", "box.romp.trapBakje": "lid.trapBakje" };
+const LID: Record<string, string> = { "onderdeel.zwenkBak": "lid.zwenkBak", "onderdeel.zwenkBakLinks": "lid.zwenkBakLinks", "onderdeel.zwenkBakRechts": "lid.zwenkBakRechts", "box.romp.trapBakje": "lid.trapBakje", "box.romp.trapBakjeNr": "lid.trapBakje", "box.romp.zwenkBak": "lid.zwenkBak", "box.romp.zwenkLaag": "lid.zwenkBak", "box.romp.zwenkLinksLaag": "lid.zwenkBak", "box.romp.zwenkRechtsLaag": "lid.zwenkBak" };
 
 /**
  * OD4, AR2, RP5, ZN3 (stap E, V601, V603): de onderdelen en de samenvoegingen: de doos (soort bak) met alles wat erin
@@ -139,7 +145,7 @@ export function zwenkBouwplan(r: TemplateResultaat): Bouwplan {
   const bakDelen: OnderdeelDef[] = soorten.map((d) => {
     const eigen = new Set([d.voor, ...(d.ook ?? [])]);
     // (een titel van de gebruiker is geen sleutel: de tekst zelf)
-    const naam = d.naam.sleutel === "box.romp.titel" ? (d.naam.waarden?.n ?? d.romp) : d.naam.sleutel;
+    const naam = d.naam.sleutel === "box.romp.titel" ? (d.naam.waarden?.n ?? d.romp) : naamMetNummer(d.naam);
     return { id: d.id, soort: "bak", bij: (b) => rest(b) && eigen.has(bakVan(b) ?? ""), ...(d.aantal > 1 ? { exemplaar: (b: Blok3D) => bakVan(b) ?? "" } : {}), naam, lid: LID[d.naam.sleutel] ?? (d.romp === plan?.onder?.romp ? "lid.rompOnder" : "lid.rompOpRand") };
   });
   // (de ladeplanken en de lades vóór de zwenkbakken: zij zijn af als de bakken op de armen komen, V601)

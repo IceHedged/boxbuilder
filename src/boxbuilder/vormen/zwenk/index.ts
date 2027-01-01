@@ -12,7 +12,7 @@ import { schikStappen, splitpenVan, stapNodig } from "./boorstap";
 import { grondplaat } from "./eronder";
 import { LETTER_NAMEN, rompNaamVan } from "./namen";
 import { opbouwVan } from "./opbouw";
-import { bakkenBij, gatenBij, isArmDeel, isNokDeel, maatLijst } from "./splitpennen";
+import { bakkenBij, gatenBij, isArmDeel, isNokDeel, isStripDeel, maatLijst } from "./splitpennen";
 import { rompNotities } from "./rompnotities";
 import { bakNamen, rompMaat } from "./zones";
 
@@ -61,7 +61,7 @@ export const ZWENKDOOS: Vorm = {
   // (27.35: ook de rompen zonder armen op de rand: wat erin zit, wordt ook met de zwenkbakken dicht getoetst; OB8: ook de lades van de romp onder de doos)
   zwenkendeBakken: (r) => [...(r.modulair?.zwenk?.bakken ?? []), ...(r.modulair?.zwenk?.anderen ?? []), ...(r.modulair?.zwenk?.onder ? [r.modulair.zwenk.onder] : [])],
   // H27.31, ZN2, DI1, V602 (0.9.6, stap E): een arm: drie platen grijsbord op elkaar lijmen
-  lagenUitleg: (onderdeel) => (isArmDeel(onderdeel) ? "huitleg.armLagen" : isNokDeel(onderdeel) ? "huitleg.nokLagen" : undefined),
+  lagenUitleg: (onderdeel) => (isStripDeel(onderdeel) ? "huitleg.stripLagen" : isArmDeel(onderdeel) ? "huitleg.armLagen" : isNokDeel(onderdeel) ? "huitleg.nokLagen" : undefined),
   gatenUitleg(r, onderdeel) {
     const plan = r.modulair?.zwenk;
     // 27.35, BO15, B13 (0.9.12): bij boren zijn de gaten er al vóór het bouwen: geen stap "aftekenen en prikken"
@@ -70,9 +70,17 @@ export const ZWENKDOOS: Vorm = {
     const romp = (r.modulair?.rompDelen ?? []).find((d) => d.id === onderdeel)?.romp;
     if ((plan.anderen ?? []).some((a) => a.romp === romp) && !plan.bakken.some((b) => b.maten?.ouder === romp)) return undefined;
     // 27.35, AK7 (0.9.12): de gaten van de armstellen bij dit onderdeel; een ander aantal lagen of één zwenkbak: een eigen zin
-    const bakken = bakkenBij(r, onderdeel).filter((b) => !b.trap);
-    if (!bakken.length || isNokDeel(onderdeel)) return undefined; // (AT8, voorlopig: een trap heeft alleen de werkwijze boren)
-    const perWand = bakken.reduce((n, b) => n + b.armen.length / 2, 0);
+    const alle = bakkenBij(r, onderdeel);
+    if (!alle.length || isNokDeel(onderdeel)) return undefined;
+    // 27.35, HB7, AT6 (0.9.12, fase E): een strip van een trap heeft een gat per romp; AT2, AT5: per trap twee gaten in elke wand
+    const strip = isStripDeel(onderdeel) ? plan.trappen?.find((t) => alle.some((b) => t.rompen.includes(b.romp))) : undefined;
+    if (strip) return { sleutel: "huitleg.splitpengat.strip", waarden: { d: maatLijst(gatenBij(r, onderdeel)), n: String(strip.strips[0]!.punten.length) } };
+    const bakken = alle.filter((b) => !b.trap);
+    // (gelijke bakken: de gaten van één ervan; op de doos: alle bakken op de doos)
+    const opOuder = onderdeel === "bak" ? bakken : bakken.filter((b) => b.maten?.ouder === (romp ?? "") || b.romp === romp);
+    const trapParen = new Set(alle.flatMap((b) => (b.trap ? [b.romp === romp ? `${b.trap.armstel}.zelf` : b.trap.armstel] : []))).size;
+    const perWand = opOuder.reduce((n, b) => n + b.armen.length / 2, 0) + 2 * trapParen;
+    if (trapParen || (onderdeel !== "bak" && !isArmDeel(onderdeel) && perWand > 2)) return { sleutel: "huitleg.splitpengat.doosAantal", waarden: { d: maatLijst(gatenBij(r, onderdeel)), n: String(perWand) } };
     const wat = isArmDeel(onderdeel) ? ((bakken[0]?.armen[0]?.blokken.length ?? 3) === 3 ? "arm" : "armLagen") : onderdeel === "bak" ? (perWand === 4 ? "doos" : "doosAantal") : plan.bakken.length === 1 ? "bakEen" : "bak";
     return { sleutel: `huitleg.splitpengat.${wat}`, waarden: { d: maatLijst(gatenBij(r, onderdeel)), ...(wat === "doosAantal" ? { n: String(perWand) } : {}) } };
   },
