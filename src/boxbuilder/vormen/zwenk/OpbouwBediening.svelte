@@ -234,6 +234,8 @@
     sjablonen = false;
     sjabloonKnop?.focus();
   }
+  /** Wie Enter vasthoudt in het scherm, drukt daarna niet ook deze knop in (anders gaat het scherm meteen weer open). */
+  const geenHerhaling = (e: KeyboardEvent) => e.repeat && e.key === "Enter" && e.preventDefault();
   // FA10: het ontwerp heet naar het sjabloon, in de taal van de app (ook de titel van de PDF en de naam van het bestand)
   function openSjabloon(id: string) {
     const v = SJABLONEN_OPBOUW.find((x) => x.id === id);
@@ -299,7 +301,7 @@
   <!-- FA10, FA37: een sjabloon vervangt het ontwerp (met Ongedaan maken terug) -->
   <div class="regel">
     <span class="kop">{t("box.opbouwb.sjablonen")}</span>
-    <span class="rij"><button type="button" class="chip" bind:this={sjabloonKnop} data-ob-sjablonen aria-haspopup="dialog" data-tip={t("box.opbouwb.sjablonen.tip")} onclick={() => (sjablonen = true)}>{t("box.opbouwb.sjablonen.kies")}</button></span>
+    <span class="rij"><button type="button" class="chip" bind:this={sjabloonKnop} data-ob-sjablonen aria-haspopup="dialog" data-tip={t("box.opbouwb.sjablonen.tip")} onkeydown={geenHerhaling} onclick={() => (sjablonen = true)}>{t("box.opbouwb.sjablonen.kies")}</button></span>
   </div>
   {#if sjablonen}<SjablonenScherm sluit={sluitSjablonen} open={openSjabloon} />{/if}
 

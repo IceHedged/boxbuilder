@@ -169,6 +169,48 @@ test("FA37: Esc, Annuleren en het kruisje veranderen niets; een toets gaat niet 
   }
 });
 
+test("FA37: een klik naast het scherm laat de focus in het scherm; Ctrl+Z en S gaan ook dan niet naar de Studio", async ({ page }) => {
+  await page.locator("#Li").fill("210");
+  await page.locator("#Li").press("Tab");
+  const stap = (await ongedaan(page).getAttribute("aria-label"))!;
+  await openSjablonen(page);
+  const focusInScherm = () => sjabloonScherm(page).evaluate((el) => el.contains(document.activeElement));
+  for (const start of ["scherm", "kaart"]) {
+    if (start === "kaart") await sjabloonKaart(page, "doos6").click();
+    const vak = (await sjabloonScherm(page).boundingBox())!;
+    await page.mouse.click(vak.x - 40, vak.y + vak.height / 2);
+    expect(await focusInScherm(), start).toBe(true);
+    await page.keyboard.press("Control+z");
+    await page.keyboard.press("s");
+    await expect(sjabloonScherm(page)).toHaveCount(1);
+    await expect(page.locator("#Li")).toHaveValue("210");
+    await expect(ongedaan(page)).toHaveAttribute("aria-label", stap);
+  }
+  await page.keyboard.press("Escape");
+  await expect(sjabloonScherm(page)).toHaveCount(0);
+});
+
+test("FA37: wie Enter vasthoudt, opent het sjabloon en niet opnieuw het scherm", async ({ page }) => {
+  for (const [id, knop] of [["doos6", false], ["doos1", true]] as const) {
+    await openSjablonen(page);
+    if (knop) {
+      await sjabloonKaart(page, id).click();
+      await openKnop(page).focus();
+    } else await sjabloonKaart(page, id).focus();
+    // een tweede `down` zonder `up` is een herhaalde toets (e.repeat)
+    for (let i = 0; i < 4; i++) {
+      await page.keyboard.down("Enter");
+      await expect(sjabloonScherm(page)).toHaveCount(0);
+      await expect(sjabloonKnop(page)).toBeFocused();
+    }
+    await page.keyboard.up("Enter");
+  }
+  await expect(page.locator("[data-titel]:visible")).toHaveText("Kap en trap (doos 1 en 3) •");
+  // een nieuwe druk op Enter werkt gewoon
+  await page.keyboard.press("Enter");
+  await expect(sjabloonScherm(page)).toHaveCount(1);
+});
+
 test("FA37: in het Engels heet het kopje Templates, en het scherm ook", async ({ page }) => {
   await page.locator(".menubalk:visible .menus > .menu > button", { hasText: "Beeld" }).click();
   await page.getByRole("menuitem", { name: /Taal/ }).hover();
