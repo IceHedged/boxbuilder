@@ -688,7 +688,7 @@ export function zonderVak(ruimte: Ruimte): string[] {
  * H27, MA4 (MD2, MT4): de vakindeling verandert; de inhoud verhuist mee met zijn vak. `op` is de bewerking van H12.3
  * (zonder `op`: een hele nieuwe indeling; elk vak houdt zijn plaats "rij.vak"). Een vak dat verdwijnt met inhoud erin,
  * blijft bewaard onder zijn sleutel en staat in `zonderVak`: de app meldt het (MR22) en bouwt het niet. Komt het vak
- * terug, dan staat de inhoud er weer in. Bij "rij weg" schuiven de rijen erna op; de rij die verdwijnt, komt achteraan.
+ * terug, dan staat de inhoud er weer in. 27.35, MO3: het handvat blijft zolang zijn schot er is. Bij "rij weg" schuiven de rijen erna op; de rij die verdwijnt, komt achteraan.
  */
 export function herindeel(ruimte: Ruimte, nieuw: Vakindeling, op?: Bewerking): { ruimte: Ruimte; zonderVak: string[] } {
   let inhoud: Record<string, Niveau[]> = {};
@@ -701,7 +701,7 @@ export function herindeel(ruimte: Ruimte, nieuw: Vakindeling, op?: Bewerking): {
     }
   } else inhoud = { ...ruimte.inhoud };
   // een leeg vak buiten de indeling heeft geen regel nodig
-  const uit: Ruimte = { vakindeling: nieuw, inhoud: {} };
+  const uit: Ruimte = { vakindeling: nieuw, inhoud: {}, ...(ruimte.handvat && nieuw.methode === "doorlopend" && ruimte.handvat.schot < nieuw.rijen.length - 1 ? { handvat: ruimte.handvat } : {}) };
   for (const [k, v] of Object.entries(inhoud)) {
     const [rij, vak] = k.split(".").map(Number) as [number, number];
     if (bestaat(uit, rij, vak) || heeftInhoud(v)) uit.inhoud[k] = v;

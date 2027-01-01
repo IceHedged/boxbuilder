@@ -99,7 +99,9 @@ export function vakregelsVan(o: Ontwerp, segment: string): Vakregels & { eigen: 
  * segment "bak" = de ruimte van de doos; anders het pad van de cel met de bak); de inhoud verhuist mee (MA4) en de
  * kaders gelden (MR22). Bij elke andere template staat zij in `segmenten` (H12, ongewijzigd).
  */
-export function zetVakindeling(o: Ontwerp, segment: string, vakindeling: Vakindeling): Ontwerp | Weigering {
+export function zetVakindeling(o: Ontwerp, segment: string, nieuw: Vakindeling): Ontwerp | Weigering {
+  // 27.35, MO3: de indeling van het resultaat heeft bij een handvatschot een afgeleid veld: dat hoort niet in het ontwerp
+  const vakindeling = nieuw.rijen.some((r) => "schotDikker" in r) ? { ...nieuw, rijen: nieuw.rijen.map(({ schotDikker: _d, ...rij }) => rij) } : nieuw;
   // RP1 (0.9.6, stap D; V574): in een doos met meer rompen is het segment van een romp haar naam ("laag1", "laag2",
   // "zwenkLinks"): het pad van haar ruimte ("" voor de eerste, anders "laag2~"). Eén romp: zoals altijd (G22)
   if (o.template === "modulair" && meerRompen(o) && rompNamen(o).includes(segment)) return pasToe(o, { soort: "indeling", vakindeling }, padInRomp(o, segment, ""));
