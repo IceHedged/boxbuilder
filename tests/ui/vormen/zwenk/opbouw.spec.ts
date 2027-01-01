@@ -64,7 +64,8 @@ test("BD1, OB6, BD4: een middenbak erbij, een titel, en weer weg (de app vraagt 
   await expect(rompen(page).nth(2)).toHaveAttribute("data-ob-koppeling", "vast");
   await expect(rompen(page).nth(2).locator("[data-ob-titel]")).toHaveAttribute("placeholder", "Middenbak");
   await expect(boomRompen(page)).toHaveCount(4);
-  // een tweede romp op het midden kan niet: alle zones zijn bezet
+  // een tweede romp op de rand van de doos kan niet: alle zones zijn bezet (BD1: de gekozen romp is de ouder: eerst de doos kiezen)
+  await boomRompen(page).nth(0).click();
   await bediening(page).locator("[data-ob-nieuw]").click();
   await expect(vorm.locator("[data-ob-voeg-toe]")).toBeDisabled();
   await vorm.locator("[data-ob-nieuw-nee]").click();

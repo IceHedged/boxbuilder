@@ -3,6 +3,7 @@
 import type { Component, Snippet } from "svelte";
 import type { Gereedschap } from "../../kern/modulair/gereedschap";
 import type { BasisInvoer } from "../../kern/modulair/romp-bediening";
+import type { Blok3D } from "../../kern/ruimte";
 import type { Ontwerp } from "../../kern/ontwerp";
 import Ladetoren from "../../vormen/ladetoren/paneel.svelte";
 import ZwenkOpbouw from "../../vormen/zwenk/OpbouwBediening.svelte";
@@ -28,6 +29,8 @@ export interface OpbouwpaneelProps {
   doe: (g: Gereedschap, pad: string, naam: string) => boolean;
   /** BD2, BD4 (0.9.12): het pad van de romp waarin gewerkt wordt (zoals `kies` het krijgt); de bediening toont haar eigenschappen. */
   romp?: string | null;
+  /** BD1 (0.9.12): de vrije plaatsen in 3D laten oplichten (de geest van MU4); null: niets meer. */
+  wijs?: (geest: { nieuw: Blok3D[]; weg: Blok3D[] } | null) => void;
 }
 /** 27.35, BD1 (0.9.12): per basisinvoer de bediening van de vorm onder de boom van het venster Opbouw; ontbreekt: alleen de boom. */
 export const OPBOUWPANELEN: Partial<Record<BasisInvoer["soort"], Component<OpbouwpaneelProps>>> = { zwenk: ZwenkOpbouw };

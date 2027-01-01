@@ -1,22 +1,29 @@
 <script lang="ts">
-  // H27, 27.35 BD4, BD5, KL5, OB5, AK7, MO3, FA9 (0.9.12, fase D): de eigenschappen van de gekozen romp in het venster
+  // H27, 27.35 BD4, BD5, KL5, OB5, OB8, ZO7, AK3, AK4, AK7, AT1, MO3, FA9 (0.9.12, fase D en E): de eigenschappen van de gekozen romp in het venster
   // Opbouw: haar koppeling, haar plaats, links en rechts gelijk, Li, Wi en Hi (afgeleid of vastgezet), de velden van haar
-  // armstel en het handvat. Elke wijziging gaat door het gereedschap van de vorm (één stap Ongedaan maken). FA9: een
+  // armstel en het handvat; van een bak op een bak hoeveel korter zij is; van een trap het aantal bakjes en de open hoek (elke
+  // maat geldt voor alle bakjes); van de romp onder de doos de soort, de rijen lades en de hoogte. Elke wijziging gaat door het gereedschap van de vorm (één stap Ongedaan maken). FA9: een
   // weigering staat bij haar veld, met reden en remedie (en bij de muis, zoals elke weigering: BD8).
   import type { Sleutel } from "../../../i18n";
-  import { vul } from "../../../i18n";
-  import { t } from "../../../i18n/taal.svelte";
+  import { getal, vul } from "../../../i18n";
+  import { t, taal } from "../../../i18n/taal.svelte";
   import { isWeigering, pasToe, type Gereedschap } from "../../kern/modulair/gereedschap";
   import type { Ontwerp } from "../../kern/ontwerp";
   import Getalveld from "../../ui/Getalveld.svelte";
   import { weigerTekst } from "../../ui/namen";
-  import type { Zone } from "./opbouw";
+  import { opbouwVan, type Zone } from "./opbouw";
   import { KOPPELINGEN, koppelingKan, type OpbouwWijziging } from "./opbouw-bediening";
-  import { metArmstel, metKoppeling, metMaat, metPaar, metPlaats, rompStand, type ArmVeld, type Maat } from "./opbouw-romp";
+  import { metOnderHoogte, onderStand, RIJEN } from "./opbouw-lagen";
+  import { metArmstel, metKoppeling, metKorter, metMaat, metPaar, metPlaats, rompStand, type ArmVeld, type Maat } from "./opbouw-romp";
 
   let { ontwerp, romp, naam, doe }: { ontwerp: Ontwerp; romp: string; naam: string; doe: (g: Gereedschap, pad: string, naam: string) => boolean } = $props();
 
   const stand = $derived(rompStand(ontwerp, romp));
+  // OB8: de romp onder de doos heeft haar eigen velden
+  const onder = $derived.by(() => {
+    const x = onderStand(ontwerp);
+    return x?.naam === romp ? x : undefined;
+  });
   const nu = () => $state.snapshot(ontwerp) as Ontwerp;
 
   // FA9: de weigering van de laatste poging, bij haar veld; na een wijziging van het ontwerp of een andere romp is zij weg
@@ -38,11 +45,17 @@
   }
 
   const MATEN: readonly Maat[] = ["Li", "Wi", "Hi"];
-  const ARMVELDEN: readonly ArmVeld[] = ["lagen", "breedte", "splitpen"];
+  const ARMVELDEN = ["lagen", "breedte", "splitpen"] as const;
   const maatTekst = (m: Maat) => t(`box.opbouwb.maat.${m}` as Sleutel);
   const armTekst = (v: ArmVeld) => t(`box.opbouwb.armstel.${v}` as Sleutel);
   const zetMaat = (m: Maat, w: number | null) => probeer({ opbouw: metMaat(nu(), romp, m, w) }, `${maatTekst(m)}: ${naam}`, `maat-${m}`);
   const zetArm = (v: ArmVeld, w: number | null) => probeer({ opbouw: metArmstel(nu(), romp, v, w) }, `${armTekst(v)}: ${naam}`, `arm-${v}`);
+  const zetKorter = (w: number | null) => probeer({ opbouw: metKorter(nu(), romp, w) }, `${t("box.opbouwb.korter")}: ${naam}`, "korter");
+  const zetBakjes = (aantal: number) => probeer({ trap: { romp, aantal } }, `${t("box.opbouwb.trap.aantal")}: ${aantal}`, "trap-aantal");
+  const zetRijen = (rijen: number) => probeer({ rijen }, `${t("box.opbouwb.onder.rijen")}: ${rijen}`, "onder-rijen");
+  const zetOnderHi = (w: number | null) => probeer({ opbouw: opbouwVan(metOnderHoogte(nu(), w)) }, `${t("box.opbouwb.onder.Hi")}: ${naam}`, "onder-Hi");
+  /** ZO6, KL3: waarom een koppeling op deze plaats niet kan. */
+  const kanNiet = (zone: Zone) => t(zone === "heleRand" ? "box.opbouwb.koppeling.kanNietHeel" : "box.opbouwb.koppeling.kanNiet");
   const zetHandvat = (keuze: { schot: number; uitsteek?: number } | null) => probeer({ handvat: { romp, keuze } }, `${t("box.opbouwb.handvat")}: ${naam}`, "handvat");
   /** MO3: de keuze van nu met een andere uitsteek (null: de standaard) of een ander schot. */
   const handvatMet = (schot: number, uitsteek: number | null) => ({ schot, ...(uitsteek !== null ? { uitsteek } : {}) });
@@ -52,16 +65,44 @@
   {#if foutVan(id)}<p class="fout" role="alert" data-ob-fout={id}>{foutVan(id)}</p>{/if}
 {/snippet}
 
+{#if onder}
+  <!-- OB8, MO5, BD4: de romp onder de doos: een ladevak of een ladekast, het aantal rijen lades en de hoogte -->
+  <div class="romp" role="group" aria-label={vul(t("box.opbouwb.romp"), { naam })} data-ob-eigenschappen={romp}>
+    <span class="kop sterk">{vul(t("box.opbouwb.romp"), { naam })}</span>
+    <span class="rij">
+      {#each ["ladevak", "ladekast"] as const as s (s)}
+        <button type="button" class="chip" data-ob-onder={s} aria-pressed={onder.soort === s} onclick={() => onder.soort !== s && probeer({ onder: s }, t(`box.opbouwb.snel.${s}` as Sleutel), "onder")}>{t(s === "ladevak" ? "box.romp.onder" : "box.romp.ladekast")}</button>
+      {/each}
+    </span>
+    {@render bij("onder")}
+    {#if onder.rijen !== undefined}
+      <Getalveld id="ob-onder-rijen" heel label={t("box.opbouwb.onder.rijen")} icoon="b-aantal" tip={t("box.opbouwb.onder.rijen.tip")} soort="aantal" eenheid="stuks" waarde={onder.rijen} min={RIJEN.min} max={RIJEN.max} groter={false} weigering={foutVan("onder-rijen")}
+        onwijzig={(w) => w !== undefined && w !== onder.rijen && zetRijen(w)} />
+      {@render bij("onder-rijen")}
+    {/if}
+    <Getalveld id="ob-onder-Hi" heel label={t("box.opbouwb.onder.Hi")} icoon="b-y" tip={t("box.opbouwb.onder.Hi.tip")} waarde={onder.Hi.waarde} weigering={foutVan("onder-Hi")}
+      slot={onder.Hi.vrij ? "vrij" : "berekend"} onslot={onder.Hi.vrij ? () => zetOnderHi(null) : undefined}
+      onwijzig={(w) => w !== undefined && w !== onder.Hi.waarde && zetOnderHi(w)} />
+    {@render bij("onder-Hi")}
+  </div>
+{/if}
+
 {#if stand}
   <div class="romp" role="group" aria-label={vul(t("box.opbouwb.romp"), { naam })} data-ob-eigenschappen={romp}>
     <span class="kop sterk">{vul(t("box.opbouwb.romp"), { naam })}</span>
 
+    {#if stand.trap}
+      <!-- AT1, AT4, BD4: een trap: het aantal bakjes; haar plaats en haar koppeling liggen vast -->
+      <Getalveld id="ob-trap-aantal" heel label={t("box.opbouwb.trap.aantal")} icoon="b-aantal" tip={t("box.opbouwb.trap.aantal.tip")} soort="aantal" eenheid="stuks" waarde={stand.trap.aantal.waarde} min={stand.trap.aantal.min} max={stand.trap.aantal.max} groter={false} weigering={foutVan("trap-aantal")}
+        onwijzig={(w) => w !== undefined && w !== stand.trap!.aantal.waarde && zetBakjes(w)} />
+      {@render bij("trap-aantal")}
+    {:else}
     <!-- BD4, KL5: de koppeling; een koppeling die de plaats niet aanneemt, is grijs met haar reden -->
     <span class="kop">{t("box.opbouwb.koppeling")}</span>
     <span class="rij">
       {#each KOPPELINGEN as k (k)}
-        {@const kan = koppelingKan(stand.zone, k)}
-        <button type="button" class="chip" class:grijs={!kan} data-ob-rk={k} aria-pressed={stand.koppeling === k} aria-disabled={kan ? undefined : "true"} data-tip={kan ? undefined : t("box.opbouwb.koppeling.kanNiet")}
+        {@const kan = koppelingKan(stand.zone, k, stand.ouder)}
+        <button type="button" class="chip" class:grijs={!kan} data-ob-rk={k} aria-pressed={stand.koppeling === k} aria-disabled={kan ? undefined : "true"} data-tip={kan ? undefined : kanNiet(stand.zone)}
           onclick={() => kan && stand.koppeling !== k && probeer({ opbouw: metKoppeling(nu(), romp, k) }, `${t("box.opbouwb.koppeling")}: ${naam}`, "koppeling")}>{t(`box.opbouwb.koppeling.${k}` as Sleutel)}</button>
       {/each}
     </span>
@@ -71,11 +112,12 @@
     <span class="kop">{t("box.opbouwb.plaats")}</span>
     <span class="rij">
       {#each stand.zones as z (z.zone)}
-        <button type="button" class="chip" class:grijs={!z.vrij} data-ob-rp={z.zone} aria-pressed={stand.zone === z.zone} aria-disabled={z.vrij ? undefined : "true"} data-tip={z.vrij ? undefined : t("box.opbouwb.zone.bezet")}
+        <button type="button" class="chip" class:grijs={!z.vrij} data-ob-rp={z.zone} aria-pressed={stand.zone === z.zone} aria-disabled={z.vrij ? undefined : "true"} data-tip={z.vrij ? undefined : t(z.niet ? "box.opbouwb.zone.zwenk" : "box.opbouwb.zone.bezet")}
           onclick={() => z.vrij && stand.zone !== z.zone && probeer({ opbouw: metPlaats(nu(), romp, z.zone as Zone) }, `${t("box.opbouwb.plaats")}: ${naam}`, "plaats")}>{t(`box.opbouwb.zone.${z.zone}` as Sleutel)}</button>
       {/each}
     </span>
     {@render bij("plaats")}
+    {/if}
 
     <!-- BD5: links en rechts gelijk houden; de schakelaar zet de koppeling van het paar uit -->
     {#if stand.paar !== undefined || stand.paarKan}
@@ -96,6 +138,14 @@
       {@render bij(`maat-${m}`)}
     {/each}
 
+    {#if stand.korter}
+      {@const v = stand.korter}
+      <!-- ZO7: een zwenkbak op een bak: zoveel korter dan de bak eronder -->
+      <Getalveld id="ob-korter" heel label={t("box.opbouwb.korter")} icoon="b-lengte" tip={t(v.uit ? "box.opbouwb.korter.vast" : "box.opbouwb.korter.tip")} waarde={v.waarde} groter={false} uit={v.uit} weigering={foutVan("korter")}
+        onwijzig={(w) => w !== undefined && w !== v.waarde && zetKorter(w)} />
+      {@render bij("korter")}
+    {/if}
+
     <!-- BD4, AK7: het armstel van een zwenkbak (ketting): de lagen, de breedte en de splitpen -->
     {#if stand.armstel}
       <span class="kop">{t("box.opbouwb.armstel")}</span>
@@ -106,8 +156,20 @@
           onwijzig={(w) => w !== undefined && (w !== v.waarde || !v.vrij) && zetArm(a, w)} />
         {@render bij(`arm-${a}`)}
       {/each}
+      {#if stand.trap}
+        {@const h = stand.trap.openHoek}
+        <!-- AT4: de open hoek van de strips -->
+        <Getalveld id="ob-arm-openHoek" heel label={t("box.opbouwb.armstel.openHoek")} icoon="b-hoek" tip={t("box.opbouwb.armstel.openHoek.tip")} soort="hoek" waarde={h.waarde} min={h.min} max={h.max} groter={false} weigering={foutVan("arm-openHoek")}
+          slot={h.vrij ? "vrij" : "berekend"} onslot={() => zetArm("openHoek", h.vrij ? null : h.waarde)}
+          onwijzig={(w) => w !== undefined && (w !== h.waarde || !h.vrij) && zetArm("openHoek", w)} />
+        {@render bij("arm-openHoek")}
+      {/if}
+      <!-- AK3, AK4: waar de armen terechtkomen, is een uitkomst -->
+      {#if stand.armplaats?.schuif}<p class="uitkomst" data-ob-uitkomst="schuif">{vul(t("box.opbouwb.uitkomst.schuif"), { maat: getal(taal.huidig, stand.armplaats.schuif) })}</p>{/if}
+      {#if stand.armplaats?.buiten}<p class="uitkomst" data-ob-uitkomst="buiten">{vul(t("box.opbouwb.uitkomst.buiten"), { maat: getal(taal.huidig, stand.armplaats.buiten) })}</p>{/if}
     {/if}
 
+    {#if !stand.trap}
     <!-- MO3: het handvat op een doorlopend schot, met de uitsteek (25 tot en met 80) -->
     <span class="kop">{t("box.opbouwb.handvat")}</span>
     <span class="rij">
@@ -128,6 +190,7 @@
         onwijzig={(w) => w !== undefined && (w !== u.waarde || !u.vrij) && zetHandvat(handvatMet(stand.handvat.schot, w))} />
     {/if}
     {@render bij("handvat")}
+    {/if}
   </div>
 {/if}
 
@@ -168,6 +231,18 @@
   .chip.grijs {
     opacity: 0.45;
     cursor: default;
+  }
+  /* het venster is smal: bij een aantal is er geen plaats voor de eenheid ("stuks") naast het woord */
+  .romp :global(.veld.aantal.metIcoon) {
+    grid-template-columns: 20px 1fr 96px 18px;
+  }
+  .romp :global(.veld.aantal.metIcoon > .eenheid) {
+    display: none;
+  }
+  .uitkomst {
+    margin: 0;
+    color: var(--inkt-55);
+    font-size: 0.85em;
   }
   .fout {
     margin: 0;

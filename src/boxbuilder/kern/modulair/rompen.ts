@@ -102,7 +102,8 @@ export function uitRompOntwerp(o: Ontwerp, naam: string, uit: Ontwerp): Ontwerp 
     const { Li, Wi, Hi } = o.parameters;
     basis = { ...basis, parameters: { ...basis.parameters, ...(Li ? { Li } : {}), ...(Wi ? { Wi } : {}), ...(Hi ? { Hi } : {}) }, modulair: zonder };
   }
-  return metRompRuimte(basis, naam, mu.ruimte);
+  // 27.35, AT1 (0.9.12): een vorm noemt de rompen die dezelfde inhoud houden (de bakjes van een trap); ontbreekt: alleen deze
+  return (vormVanOntwerp(o).gelijkeInhoud?.(o, naam) ?? [naam]).reduce((x, n) => metRompRuimte(x, n, mu.ruimte), basis);
 }
 
 /**

@@ -120,6 +120,8 @@ export interface Vorm {
   soortSleutel?(o: Ontwerp, romp: string): string;
   /** H1, ZN1, 27.35 ET3: staat er iets op de rand van een romp met een eigen maat? Ontbreekt: nee (boven een zwenkbak ligt niets). */
   ietsOpRand?(o: Pick<Ontwerp, "modulair">, romp: string): boolean;
+  /** H1, RP1, 27.35 AT1: de rompen die altijd dezelfde inhoud hebben als deze romp (zijzelf ook): een gereedschap in de ene geldt voor elk; ontbreekt: alleen zijzelf. */
+  gelijkeInhoud?(o: Pick<Ontwerp, "modulair">, romp: string): readonly string[];
   /** H1, SI3, 27.35 ET3: de wanden van een romp waar geen etiketvak kan (`romp` ontbreekt: de eerste romp; `o` mag het ontwerp vanuit de romp zijn); ontbreekt: de tabel BASIS. */
   etiketBedekt?(o: Pick<Ontwerp, "modulair">, romp: string | undefined): Kant[];
   /** H8: de open stand in "Klaar" en op het voorblad, uit de stand van altijd (`standBij(r, 1)`). */
