@@ -41,7 +41,10 @@ export interface Vorm {
   /** H1, RP1: de namen van de rompen, de eerste eerst (`segment`); ontbreekt: één romp. */
   rompNamen?(o: Ontwerp, segment: string): string[];
   /** H1, ZN1: de eigen Li, Wi en Hi van een romp met andere maten dan de invoer van de doos (een zwenkbak). */
-  eigenMaat?(o: Ontwerp, romp: string): { Li: number; Wi: number; Hi: number } | undefined;
+  /** (27.35, MO5: `wandenDoor`: haar wanden C lopen naast een volle opening voor lades door tot de voorrand, zoals in de tabel BASIS.) */
+  eigenMaat?(o: Ontwerp, romp: string): { Li: number; Wi: number; Hi: number; wandenDoor?: true } | undefined;
+  /** H2, SI2, 27.35 OB8: de onderkant (karton: x en z) waar de voetjes onder komen, met het blok van de bodem; ontbreekt: de basisdoos. */
+  grondplaat?(r: Pick<TemplateResultaat, "modulair" | "blokken">): { blok: Blok3D; min: [number, number]; max: [number, number] } | undefined;
   /** H1, V833: per romp haar plaats in het geheel: de matrix van haar eigen assen naar de dichte stand. */
   rompPlaatsen?(r: MetPlan): readonly { romp: string; matrix: Mat; voor: string }[];
   /** H5: de uitleg bij een onderdeel dat uit lagen karton op elkaar bestaat (de sleutel), of undefined. */
