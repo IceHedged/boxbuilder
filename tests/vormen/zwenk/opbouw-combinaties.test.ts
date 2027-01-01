@@ -26,6 +26,47 @@ const vak = (niveau: object): Ruimte => ({ vakindeling: { richting: "lengte", me
 /** Een doos zonder middenbak met armen van deze breedte; `Li`: elke zwenkbak vastgezet. */
 const breed = (lengte: number, breedte: number, Li?: number): Ontwerp => metBoom(metMaten({ Li: lengte, Wi: 100, Hi: 50, hb: 40 }, metLagen(STANDAARD_OPBOUW, 0, 0, breedte)), (ob) => { if (Li) for (const k of Object.values(ob.knopen)) k.maten = { Li }; });
 
+describe("OB3, OB8, ZO6, ZO7: doos 4 en doos 5 als geheel", () => {
+  it("doos 5 past precies: de ladekast op laag 0 tot en met de bovenste bakken op laag 4; een laag erbij: `opbouwLaag`", () => {
+    const lagen = lagenVan(opbouwVan(D5), "bak");
+    expect(["r6", "bak", "zwenkLinks", "r2", "r4"].map((n) => lagen.get(n))).toEqual([0, 1, 2, 3, 4]);
+    expect([boomFouten(opbouwVan(D5), "bak"), codes(D5)]).toEqual([[], []]);
+    const meer = metBoom(D5, (ob) => {
+      for (const [n, ouder, a] of [["r7", "r4", "a7"], ["r8", "r5", "a8"]] as const) {
+        ob.knopen[n] = { ouder, plaats: { op: "heleRand" }, koppeling: { soort: "zwenk", armstel: a }, korter: 15 };
+        ob.armstellen![a] = { soort: "ketting", breedte: 12 };
+      }
+    });
+    expect(boomFouten(opbouwVan(meer), "bak").map((f) => [f.code, f.romp, f.waarden.laag])).toEqual([["opbouwLaag", "r7", 5], ["opbouwLaag", "r8", 5]]);
+    expect(codes(meer)).toContain("opbouwLaag");
+  });
+  it("ZO7: `korter` 15 op laag 3 en 4 van doos 5; de plaats van elke romp is op 0,000001 (122,6, geen 122,60000000000001)", () => {
+    const m = new Map(rompMaten(D5).rompen.map((x) => [x.naam, x]));
+    expect(["zwenkLinks", "r2", "r4"].map((n) => [m.get(n)!.laag, m.get(n)!.Li, m.get(n)!.y])).toEqual([[2, 146.5, 42.2], [3, 131.5, 82.4], [4, 116.5, 122.6]]);
+    for (const o of [D4, D5, proefstukTrap()]) for (const x of rompMaten(o).rompen) expect([x.x, x.y]).toEqual([x.x, x.y].map((v) => Math.round(v * 1e6) / 1e6 + 0));
+  });
+  it("de maat dicht in het plan telt de romp eronder mee: 44,2 + 122,6 en 132,2 + 162,9", () => {
+    expect([R4, berekenTemplate(D5)].map((r) => r.modulair!.zwenk!.dicht.hoogte)).toEqual([166.8, 295.1]);
+  });
+  it("VG1: doos 4: laag 1, laag 2, dan de kleppen, dan de lade van het ladevak", () => {
+    expect(openFasen(R4).map((f) => [f.soort, f.ids])).toEqual([
+      ["zwenk", ["zwenkLinks.arm.voor1", "zwenkRechts.arm.voor1"]],
+      ["zwenk", ["r2.arm.voor1", "r3.arm.voor1"]],
+      ["inhoud", ["r2~klep.0.0.0", "r3~klep.0.0.0"]],
+      ["inhoud", ["r4~0.0.0"]],
+    ]);
+    expect(volgorde(R4)).toEqual([]);
+  });
+  it("KA1, KA3: een korte doos met drie volle lagen aan één kant kantelt, doos 6 niet, een trap op een ladekast ook niet", () => {
+    const erg = (o: Ontwerp) => Math.max(...kantelGevallen(o, berekenTemplate(o)).filter((g) => g.geval === "eenKant" || g.geval === "trap").map((g) => g.buiten));
+    expect(erg(metMaten({ Li: 260, Wi: 100, Hi: 50, hb: 40 }, metLagen(STANDAARD_OPBOUW, 2, 0, 12)))).toBeGreaterThan(50);
+    expect(erg(doos6Kaal())).toBeLessThan(0);
+  });
+});
+
+/** Twee lagen zonder middenbak, met smalle armen. */
+const TWEE = metMaten({ Li: 300, Wi: 100, Hi: 50, hb: 40 }, metLagen(STANDAARD_OPBOUW, 1, 0, 12));
+
 describe("AK7, ZN2: brede armen van links en rechts raken elkaar dicht niet in het midden", () => {
   it("zonder middenbak, armen van 20, doos 225: niet gebouwd, `zwenkLengte` met de kleinste lengte (239); vanaf daar vrij", () => {
     const [f] = zwenkFouten(breed(225, 20));

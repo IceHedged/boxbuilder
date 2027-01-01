@@ -187,7 +187,7 @@ export function armstelMaten(inv: ArmstelInvoer): ArmstelMaten {
  */
 function maatVanLagen(rompen: readonly RompMaat[], t: number, p: number): { hoogte: number; open: number } {
   const weg = new Map<string, number>();
-  let [links, rechts, hoogte] = [0, 0, 0];
+  let [links, rechts, hoogte, laagst] = [0, 0, 0, 0];
   // (de ouder staat vóór haar kinderen: de volgorde van de boom)
   for (const x of rompen) {
     const lengte = x.bak.bekleed.lengte;
@@ -198,8 +198,9 @@ function maatVanLagen(rompen: readonly RompMaat[], t: number, p: number): { hoog
     links = Math.min(links, x.x + dx - lengte / 2);
     rechts = Math.max(rechts, x.x + dx + lengte / 2);
     hoogte = Math.max(hoogte, x.y + x.bak.bekleed.hoogte);
+    laagst = Math.min(laagst, x.y); // (OB8: de romp onder de doos ligt op negatieve y)
   }
-  return { hoogte: r6(hoogte), open: r6(rechts - links) };
+  return { hoogte: r6(hoogte - laagst), open: r6(rechts - links) };
 }
 
 /**

@@ -176,7 +176,7 @@ function leidAf(o: Ontwerp): { rompen: RompMaat[]; fouten: Zonefout[] } {
     };
     // ZO4: de middenbak eerst: haar lengte is invoer (standaard 56); haar beklede lengte m bepaalt links en rechts
     let m = 0;
-    const zet = (n: string, zone: Zone, Li: number, x: (lengte: number) => number, kant: -1 | 1 | undefined, eind?: (lengte: number) => number, y = ouder.y + ouder.bak.bekleed.hoogte) => {
+    const zet = (n: string, zone: Zone, Li: number, x: (lengte: number) => number, kant: -1 | 1 | undefined, eind?: (lengte: number) => number, y = ouderNaam === DOOS ? ouder.bak.bekleed.hoogte : r6(ouder.y + ouder.bak.bekleed.hoogte)) => {
       const k = ob.knopen[n]!;
       const ins = inspring(n);
       // ZO5: Wi van een romp op de rand = Wi van de ouder, min de inspringing van ZO8. OB5, PA1: een vastgezette Wi die
@@ -239,7 +239,7 @@ function leidAf(o: Ontwerp): { rompen: RompMaat[]; fouten: Zonefout[] } {
       const kant = ouder.kant;
       // AT1: de bakjes van een trap staan dicht recht boven elkaar
       const onder = heel.slice(0, i).reduce((som, v) => som + (uit.get(v)?.bak.bekleed.hoogte ?? 0), 0);
-      zet(n, "heleRand", Li, (lengte) => ouder.x - (kant ?? 0) * ((vrij - lengte) / 2), kant, kant !== undefined ? (lengte) => ouder.x + kant * (vrij / 2) - kant * (vrij - lengte) : undefined, ouder.y + ouder.bak.bekleed.hoogte + onder);
+      zet(n, "heleRand", Li, (lengte) => ouder.x - (kant ?? 0) * ((vrij - lengte) / 2), kant, kant !== undefined ? (lengte) => ouder.x + kant * (vrij / 2) - kant * (vrij - lengte) : undefined, r6(ouder.y + ouder.bak.bekleed.hoogte + onder));
     });
     // KL2 (in een cel): de bestaande module losse bak; een knoop met een cel als plaats heeft daar geen eigen maat
     for (const n of kinderen.filter((x) => zoneVan(ob.knopen[x]!) === undefined)) fouten.push({ code: "opbouwPlaats", romp: n, waarden: {} });
