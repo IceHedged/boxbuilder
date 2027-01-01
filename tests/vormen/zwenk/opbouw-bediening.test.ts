@@ -356,11 +356,11 @@ describe("BD4, AK7: het armstel van een romp", () => {
 
 describe("BD6: de snelle keuzes", () => {
   it("Middenbak doet hetzelfde als + Romp op het midden met Vast; daarna is de keuze grijs", () => {
-    expect(snelleKeuzes(ZD)).toEqual([{ id: "middenbak", kan: true }]);
+    expect(snelleKeuzes(ZD)[0]).toEqual({ id: "middenbak", kan: true });
     expect(snel(ZD, "middenbak")).toEqual(voegRomp(ZD, { zone: "midden", koppeling: "vast" }));
     const o = mag(doos6Kaal(), { opbouw: null });
     expect(mag(o, { opbouw: snel(o, "middenbak").opbouw }).modulair!.zwenk!.opbouw).toEqual(doos6().modulair!.zwenk!.opbouw);
-    expect(snelleKeuzes(doos6())).toEqual([{ id: "middenbak", kan: false }]);
+    expect(snelleKeuzes(doos6())[0]).toEqual({ id: "middenbak", kan: false, reden: "midden" });
   });
 });
 

@@ -14,9 +14,9 @@
   // 27.35, BD1 (0.9.12): de bediening van de vorm onder de boom (het register vormpanelen.ts); alleen met `doe`
   import { basisInvoer } from "../../kern/modulair/romp-bediening";
   import type { Gereedschap } from "../../kern/modulair/gereedschap";
-  import { OPBOUWPANELEN } from "./vormpanelen";
+  import { OPBOUWPANELEN, type OpbouwpaneelProps } from "./vormpanelen";
 
-  let { boom, gekozen, kies, romp = null, doe }: { boom: OpbouwKnoop; gekozen: string | null; kies: (pad: string | null) => void; romp?: string | null; doe?: (g: Gereedschap, pad: string, naam: string) => boolean } = $props();
+  let { boom, gekozen, kies, romp = null, doe, wijs }: { boom: OpbouwKnoop; gekozen: string | null; kies: (pad: string | null) => void; romp?: string | null; doe?: (g: Gereedschap, pad: string, naam: string) => boolean; wijs?: OpbouwpaneelProps["wijs"] } = $props();
   const invoer = $derived(doe ? basisInvoer(staat.ontwerp) : null);
   const Bediening = $derived(invoer ? OPBOUWPANELEN[invoer.soort] : undefined);
 
@@ -79,7 +79,7 @@
 {/snippet}
 
 <ul class="boom" data-opbouw-boom>{@render tak(boom)}</ul>
-{#if Bediening && doe}<Bediening ontwerp={staat.ontwerp} {kies} {doe} {romp} />{/if}
+{#if Bediening && doe}<Bediening ontwerp={staat.ontwerp} {kies} {doe} {romp} {wijs} />{/if}
 
 <style>
   ul {
