@@ -146,7 +146,7 @@ describe("KL4, SA3: het scharnier", () => {
     expect(volgorde(R)).toEqual([]);
     const fout = { ...R, scharnieren: R.scharnieren!.map((s) => (s.id === "r5.handvat" ? { ...s, fase: 1 } : s)) };
     expect(volgorde(fout).map((f) => f.waarden.deel)).toEqual(["r5.handvat"]);
-    expect(schuiven(O, R).map((s) => s.romp?.sleutel)).toEqual(["box.romp.kapVoor", "box.romp.kapAchter", "box.romp.trapBakjeNr"]);
+    expect(schuiven(O, R).map((s) => s.romp?.sleutel)).toEqual(["box.romp.kapVoor", "box.romp.kapAchter", "box.opbouwb.trap"]);
   });
   it("VG1, BN3: de schuif Alles: de trap begint pas als de kap helemaal open is, en het handvat pas na de trap; terug andersom", () => {
     for (let i = 0; i <= 60; i++) {

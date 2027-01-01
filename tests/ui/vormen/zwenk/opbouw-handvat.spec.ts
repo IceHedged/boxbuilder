@@ -152,3 +152,17 @@ test("FA22, OB6: past de inhoud niet in het gedraaide vak, dan vraagt de app eer
   await ongedaan(page).click();
   await expect(page.locator('[data-opbouw-boom] [data-opbouw="dek"]')).toHaveCount(1);
 });
+
+test("FA22: met een handvat een andere indeling kiezen in het paneel Vakken: het handvat draait mee", async ({ page }) => {
+  test.setTimeout(120_000);
+  await legeMiddenbak(page);
+  const e = eigenschappen(page);
+  await e.locator("[data-ob-handvat]").click();
+  for (const [aantal, kaart] of [["2", '[data-variant="rijen 1 + 1"]'], ["2", '[data-variant="rijen 2"]'], ["4", '[data-variant="rijen 2 + 2"]']] as const) {
+    await page.locator("#aantal-vakken").fill(aantal);
+    await paneel(page).locator(kaart).first().click();
+    await expect(paneel(page).locator("svg.diagram text")).toHaveCount(Number(aantal));
+    await expect(e.locator("[data-ob-handvat]")).toHaveAttribute("aria-checked", "true");
+  }
+  await foto(page, "beeld-handvat-vakken");
+});

@@ -8,7 +8,7 @@ import { HANDVAT, type Handvat } from "../../kern/modulair/module/handvat";
 import { metRompRuimte, rompRuimte } from "../../kern/modulair/rompen";
 import { nieuwOntwerp, type Ontwerp } from "../../kern/ontwerp";
 import type { EronderSoort } from "./eronder";
-import { boomFouten, BOREN, heeftOpbouw, kinderenVan, metOpbouw, opbouwVan, ROMP_LINKS, ROMP_RECHTS, STANDAARD_OPBOUW, takVan, trapLeden, trapVan, vrijeNaam, werkwijze, zonderRomp, type Knoop, type Opbouw, type Zone } from "./opbouw";
+import { boomFouten, BOREN, heeftOpbouw, kinderenVan, metOpbouw, opbouwVan, ROMP_LINKS, ROMP_RECHTS, schalenOp, STANDAARD_OPBOUW, takVan, trapLeden, trapVan, vrijeNaam, werkwijze, zonderRomp, type Knoop, type Opbouw, type Zone } from "./opbouw";
 import { metKant, type HandvatKant } from "./opbouw-handvat";
 import { metOnder, metRijen, metTrapAantal, onderStand, onderTeLaag, ouderInfo, RIJEN, spiegelVan, type OuderInfo } from "./opbouw-lagen";
 import { TRAP } from "./koppeling/trap";
@@ -53,9 +53,10 @@ type Weiger = (code: string, waarden?: Weigering["waarden"]) => Weigering;
  * KL3, AK1, ZO6: kan deze koppeling op deze zone van de ouder (`ouder` ontbreekt: de doos)? Een armstel ketting hangt aan
  * een kopwand (links of rechts), of op de hele rand van een bak die zelf links of rechts staat. Op een zwenkbak kan alleen
  * de hele rand; op een bakje van een trap niets. Een trap (AT1) staat op de hele rand: zij is een eigen keuze (BD6).
+ * FA27: onder een kap hangt geen ketting direct aan haar ouder: de armen gaan door de kopwand.
  */
 export function koppelingKan(zone: Zone, koppeling: KoppelSoort, ouder?: OuderInfo): boolean {
-  if (ouder?.bakje || (ouder?.zwenkt && zone !== "heleRand")) return false;
+  if (ouder?.bakje || (ouder?.zwenkt && zone !== "heleRand") || (ouder?.kap && koppeling === "zwenk")) return false;
   return koppeling !== "zwenk" || zone === "links" || zone === "rechts" || (zone === "heleRand" && !!ouder?.kant);
 }
 
@@ -286,8 +287,11 @@ export function voegRomp(o: Pick<Ontwerp, "modulair">, wat: { zone: Zone; koppel
   return { opbouw: { ...ob, knopen, ...(armstellen ? { armstellen } : {}) }, naam };
 }
 
-/** OB6: wat vervalt als deze romp weggaat: zijzelf en alles wat aan haar hangt. AT1: een bakje van een trap gaat met de hele trap (het aantal bakjes is een eigen veld). */
-export const vervalt = (o: Pick<Ontwerp, "modulair">, romp: string): string[] => (romp === opbouwVan(o).onder ? [romp] : trapLeden(opbouwVan(o), romp).flatMap((n) => takVan(opbouwVan(o), n, DOOS)));
+/** AT1, SA1: de rompen die als één geheel weggaan: de bakjes van een trap (hun aantal is een eigen veld), de twee schalen van een kap; anders alleen deze romp. */
+const geheel = (ob: Opbouw, romp: string): string[] => (ob.knopen[romp]?.soort === "schaal" ? schalenOp(ob, ob.knopen[romp]!.ouder ?? DOOS, DOOS) : trapLeden(ob, romp));
+
+/** OB6: wat vervalt als deze romp weggaat: zijzelf (of haar hele trap of kap) en alles wat aan haar hangt. */
+export const vervalt = (o: Pick<Ontwerp, "modulair">, romp: string): string[] => (romp === opbouwVan(o).onder ? [romp] : geheel(opbouwVan(o), romp).flatMap((n) => takVan(opbouwVan(o), n, DOOS)));
 
 /** OB6: vervalt er een armstel mee? Alleen als een romp die vervalt, aan armen hangt (koppeling zwenk). */
 export const vervaltArmstel = (o: Pick<Ontwerp, "modulair">, romp: string): boolean => vervalt(o, romp).some((n) => opbouwVan(o).knopen[n]?.koppeling.soort === "zwenk");
@@ -300,7 +304,7 @@ export const voorbeeldIn = (o: Ontwerp, naam: string, taal: Ontwerp["taal"]): On
 
 /** OB6: de opbouw zonder een romp, haar kinderen en haar armstel; BD5: geen romp volgt nog een romp die er niet meer is. */
 export function haalWeg(o: Pick<Ontwerp, "modulair">, romp: string): Opbouw {
-  const na = trapLeden(opbouwVan(o), romp).reduce((ob, n) => zonderRomp(ob, n, DOOS), opbouwVan(o));
+  const na = geheel(opbouwVan(o), romp).reduce((ob, n) => zonderRomp(ob, n, DOOS), opbouwVan(o));
   const knopen = Object.fromEntries(
     Object.entries(na.knopen).map(([n, k]) => {
       if (k.gelijkAan === undefined || k.gelijkAan in na.knopen) return [n, k];
@@ -331,8 +335,8 @@ export interface RompRij {
   koppeling: Knoop["koppeling"]["soort"];
   /** BD1: zoveel springt de regel in: de lagen boven wat op de doos staat; met een romp eronder staat die vooraan (0) en de doos op 1. */
   inspring: number;
-  /** OB8: de romp onder de doos, of de doos zelf (alleen met een romp eronder); AT1: een bakje van een trap. */
-  soort?: "onder" | "doos" | "bakje";
+  /** OB8: de romp onder de doos, of de doos zelf (alleen met een romp eronder); AT1: een bakje van een trap; SA1: de kap (twee schalen, één regel: `naam` is die van de eerste). */
+  soort?: "onder" | "doos" | "bakje" | "kap";
 }
 
 /** BD1, BD4, BO4, BO5: wat het venster Opbouw toont: de boom van de rompen (elke romp vóór wat op haar staat), de vrije zones van de ouder, de werkwijze en het been. */
@@ -340,9 +344,11 @@ export function opbouwStand(o: Pick<Ontwerp, "modulair">, ouder: string = DOOS):
   const ob = opbouwVan(o);
   const rij = (naam: string, inspring: number): RompRij[] => {
     const k = ob.knopen[naam]!;
+    // BD4, SA1: de twee schalen van een kap zijn één regel, na wat eronder staat
+    if (k.soort === "schaal") return schalenOp(ob, k.ouder ?? DOOS, DOOS)[0] === naam ? [{ naam, titel: "", koppeling: k.koppeling.soort, inspring, soort: "kap" }] : [];
     return [{ naam, titel: k.titel ?? "", ...("op" in k.plaats ? { zone: k.plaats.op } : {}), koppeling: k.koppeling.soort, inspring, ...(trapVan(ob, naam) !== undefined ? { soort: "bakje" as const } : {}) }, ...boven(naam, inspring + 1)];
   };
-  const boven = (naam: string, inspring: number): RompRij[] => kinderenVan(ob, naam, DOOS).flatMap((n) => rij(n, inspring));
+  const boven = (naam: string, inspring: number): RompRij[] => [false, true].flatMap((kap) => kinderenVan(ob, naam, DOOS).filter((n) => (ob.knopen[n]!.soort === "schaal") === kap).flatMap((n) => rij(n, inspring)));
   const onder: RompRij[] = ob.onder === undefined ? [] : [{ naam: ob.onder, titel: ob.knopen[ob.onder]?.titel ?? "", koppeling: "vast", inspring: 0, soort: "onder" }, { naam: DOOS, titel: "", koppeling: "vast", inspring: 1, soort: "doos" }];
   const w = werkwijze(o);
   return { rompen: [...onder, ...boven(DOOS, onder.length)], zones: zoneKeuzes(o, ouder), boren: w.boren, been: { waarde: w.been ?? BOREN.been, vrij: o.modulair?.zwenk?.been !== undefined, min: BOREN.beenMin, max: BOREN.beenMax } };

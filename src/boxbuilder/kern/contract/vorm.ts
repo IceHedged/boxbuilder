@@ -86,6 +86,8 @@ export interface Vorm {
   maxHoek?(r: MetPlan): Record<string, number>;
   /** H4, RP3 (V581): de romp van een scharnier dat niet naar zijn romp heet; undefined: geen. */
   rompVanScharnier?(o: Ontwerp, scharnier: string): string | undefined;
+  /** H4, 27.35 BD7 (0.9.12): de naam van de schuif van een scharnier dat meer rompen samen beweegt (een trap); undefined: de naam van haar romp. */
+  schuifRomp?(o: Ontwerp, scharnier: string): RompNaam | undefined;
   /** H4, V581: de naam (sleutel) van de schuif van een lade die bij geen romp hoort. */
   schuifNaam?(lade: string): SchuifSleutel | undefined;
   /** H5, LO1 (V600, V873): de sluiting loopt over de naad tussen twee rompen: één stap, met de naam van beide platen. */

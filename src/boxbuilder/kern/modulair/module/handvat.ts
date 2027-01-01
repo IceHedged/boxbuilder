@@ -74,6 +74,17 @@ export function metHandvatDikte<R extends { vakindeling: Vakindeling; handvat?: 
   return { ...ruimte, vakindeling: { ...vi, rijen: vi.rijen.map((rij, i) => (i === h.schot ? { ...rij, schotDikker: (HANDVAT.lagen - 1) * t } : rij)) } };
 }
 
+/**
+ * MO3, FA22: een ruimte met een handvat krijgt de indeling `vi` van één rij met twee of meer vakken: haar schotten lopen van wand
+ * tot wand, maar heten geen doorlopende schotten. Dezelfde vakken als rijen in de andere richting; het handvat kan dan mee.
+ * Elk vak houdt zijn plaats in de bak. Een andere indeling: undefined.
+ */
+export function alsRijen(vi: Vakindeling): Vakindeling | undefined {
+  const vakken = vi.rijen[0]?.vakken ?? [];
+  if (vi.rijen.length !== 1 || vakken.length < 2) return undefined;
+  return { richting: vi.richting === "lengte" ? "breedte" : "lengte", methode: "doorlopend", rijen: vakken.map(({ aandeel, vastMm, ...vak }) => ({ aandeel, ...(vastMm !== undefined ? { vastMm } : {}), vakken: [{ ...vak, aandeel: 1 }] })) };
+}
+
 /** Gelijk schotpapier (code en maat) samen tellen; een regel zonder aantal vervalt. */
 function voegPapier(xs: Schotpapier[]): Schotpapier[] {
   const uit: Schotpapier[] = [];

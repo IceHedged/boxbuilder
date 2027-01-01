@@ -123,10 +123,10 @@ describe("BD3: slepen naar een andere ouder", () => {
 });
 
 describe("BD6: de snelle keuzes", () => {
-  it("de keuzes met hun reden; de kap staat er niet (fase F)", () => {
-    expect(snelleKeuzes(ZD)).toEqual([{ id: "middenbak", kan: true }, { id: "laagErbij", kan: true }, { id: "trap", kan: false, reden: "heleRand" }, { id: "ladevak", kan: true }, { id: "ladekast", kan: true }]);
-    expect(snelleKeuzes(doos5()).map((s) => s.reden ?? (s.aan ? "aan" : ""))).toEqual(["midden", "laag", "heleRand", "", "aan"]);
-    expect(snelleKeuzes(kaal()).map((s) => s.reden ?? "")).toEqual(["", "geenZwenk", "", "", ""]);
+  it("de keuzes met hun reden (de kap: opbouw-bediening-kap.test.ts)", () => {
+    expect(snelleKeuzes(ZD)).toEqual([{ id: "middenbak", kan: true }, { id: "laagErbij", kan: true }, { id: "trap", kan: false, reden: "heleRand" }, { id: "kap", kan: false, reden: "ketting" }, { id: "ladevak", kan: true }, { id: "ladekast", kan: true }]);
+    expect(snelleKeuzes(doos5()).map((s) => s.reden ?? (s.aan ? "aan" : ""))).toEqual(["midden", "laag", "heleRand", "ketting", "", "aan"]);
+    expect(snelleKeuzes(kaal()).map((s) => s.reden ?? "")).toEqual(["", "geenZwenk", "", "", "", ""]);
   });
   it("Laag erbij: links en rechts samen, per laag een paar (BD5); nog een keer: laag 3; de maten van de laag eronder (korter)", () => {
     const o6 = metMaten({ Li: 360, Wi: 180, Hi: 40, hb: 40 }, opbouwVan(doos6Kaal()));

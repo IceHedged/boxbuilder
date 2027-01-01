@@ -12,7 +12,7 @@ import { schikStappen, splitpenVan, stapNodig } from "./boorstap";
 import { isKaphelft } from "./kapstappen";
 import { grondplaat } from "./eronder";
 import { groepNaam, LETTER_NAMEN, rompNaamVan } from "./namen";
-import { opbouwVan, trapLeden } from "./opbouw";
+import { opbouwVan, trapLeden, trapVan } from "./opbouw";
 import { bakkenBij, gatenBij, isArmDeel, isNokDeel, isStripDeel, maatLijst } from "./splitpennen";
 import { rompNotities } from "./rompnotities";
 import { rompVakregels } from "./vakregels";
@@ -60,6 +60,8 @@ export const ZWENKDOOS: Vorm = {
   // 27.35, VG1, BN3 (0.9.12): de kap gaat altijd eerst open; haar schuif heet "Kap voor" of "Kap achter"
   eerstOpen: (r) => { const kap = r.modulair?.zwenk?.kap; return kap ? [...kap.schalen.map((s) => s.scharnier), ...(kap.handvat ? [kap.handvat.scharnier] : [])] : []; },
   rompVanScharnier: (o, id) => { const romp = /^(.+)\.kap$/.exec(id)?.[1]; return romp !== undefined && opbouwVan(o).knopen[romp]?.soort === "schaal" ? romp : undefined; },
+  // 27.35, BD7, AT1 (0.9.12): één schuif beweegt alle bakjes van een trap: zij heet "Trap"
+  schuifRomp: (o, id) => (trapVan(opbouwVan(o), id.split(".")[0]!) !== undefined ? { sleutel: "box.opbouwb.trap" } : undefined),
   rompPlaatsen: (r) => [...(r.modulair?.zwenk?.bakken ?? []), ...(r.modulair?.zwenk?.anderen ?? []), ...(r.modulair?.zwenk?.onder ? [r.modulair.zwenk.onder] : [])],
   // 27.31, SI2; 27.35, OB8 (0.9.12): de voetjes staan onder de eerste romp
   grondplaat,
