@@ -134,12 +134,12 @@ describe("BO2, AK7: de splitpen per armstel", () => {
     const kop = (romp: string) => { const b = splitpenBlokken(r).find((x) => x.id.startsWith(`${romp}.`))!; return Math.round((b.max[0] - b.min[0]) * 10) / 10; };
     expect([kop("zwenkLinks"), kop("zwenkRechts")]).toEqual([9, 7]);
   });
-  it("BO6, BO8: een andere splitpen: de armen een eigen code (ZA2) met hun eigen gat, per doorsnee een regel splitpennen en een boor, één priem", () => {
+  it("BO6, BO8: een andere splitpen: de armen een eigen code (ZAB) met hun eigen gat, per doorsnee een regel splitpennen en een boor, één priem", () => {
     const o = met({ a1: { soort: "ketting" }, a2: { soort: "ketting", splitpen: 4 } });
     const r = berekenTemplate(o);
-    expect(r.karton.filter((k) => k.code.startsWith("ZA")).map((k) => [k.code, k.aantal])).toEqual([["ZA", 8], ["ZA2", 8]]);
+    expect(r.karton.filter((k) => k.code.startsWith("ZA")).map((k) => [k.code, k.aantal])).toEqual([["ZA", 8], ["ZAB", 8]]);
     const per = boorgaten(r)!;
-    expect([per.ZA!.map((g) => g.d), per.ZA2!.map((g) => g.d)]).toEqual([[3, 3], [4, 4]]);
+    expect([per.ZA!.map((g) => g.d), per.ZAB!.map((g) => g.d)]).toEqual([[3, 3], [4, 4]]);
     expect(per.B!.map((g) => g.d)).toEqual([3, 3, 4, 4]);
     expect(pennen(o)).toEqual([[3, 12, 8], [4, 12, 8]]);
     expect(r.hulpmiddelen!.map((h) => [h.code, h.breedte, h.aantal])).toEqual([["splitpenBeen", 3, 8], ["splitpenBeen", 4, 8], ["boor", 3, 1], ["boor", 4, 1], [expect.stringMatching(/priem/i), 0, 1]]);

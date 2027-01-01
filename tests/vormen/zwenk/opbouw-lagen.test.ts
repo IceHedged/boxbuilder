@@ -245,7 +245,7 @@ describe("VG1, KA3: de volgorde en het kantelen", () => {
 describe("BO7, BO8: de boorgaten van twee armstellen in één wand", () => {
   it("de wand van een bak die draagt, heeft 4 gaten; elk draaipunt één gat op zijn plaats; elke gelijke wand hetzelfde of gespiegeld", () => {
     const g = boorgaten(R5)!;
-    expect(Object.fromEntries(Object.entries(g).map(([c, l]) => [c, l.length]))).toEqual({ B: 4, BZ: 4, BZB: 4, BZC: 2, ZA: 2, ZA2: 2 });
+    expect(Object.fromEntries(Object.entries(g).map(([c, l]) => [c, l.length]))).toEqual({ B: 4, BZ: 4, BZB: 4, BZC: 2, ZA: 2, ZAB: 2 });
     // 6 armstellen × 4 armen × (2 lagen × 2 gaten + 2 wanden)
     expect(boorgatTelling(R5).totaal).toBe(6 * 4 * 6);
     const alle = boorgatenInBlokken(R5);

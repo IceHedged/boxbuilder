@@ -8,7 +8,7 @@ import { P, standaardInstellingen, type Ontwerp } from "../../kern/ontwerp";
 import type { Controlefout } from "./controles";
 import { TRAP, trapMaten, type TrapMaten } from "./koppeling/trap";
 import { opbouwVan, werkwijze, type Armstel } from "./opbouw";
-import { ARMSTEL, armstelKeuze, rompMaten, type RompMaat } from "./zones";
+import { ARMSTEL, armstelKeuze, randOpTafel, rompMaten, type RompMaat } from "./zones";
 
 /** AT1: één trap: het armstel, de ouder, de bakjes van onder naar boven, de velden van het armstel en de maten. */
 export interface Trapstel {
@@ -54,7 +54,7 @@ export const trapKleinsteLengte = (o: Ontwerp, s: Trapstel): number => rondKarto
  * `zwenkHoogte`: rond een draaipunt blijft geen 12 over (ZN2). `opbouwArmstelMaat`, `zwenkSplitpen`: het kader van AK7.
  * `trapHoek`: de open hoek buiten 90° tot en met 120° (voorlopig), of bij deze strip geen plaats voor de stopnok.
  * `trapLengte`: het laatste draaipunt blijft geen 12 van het eind van het bakje: met de kleinste Li van de ouder (een
- * vastgezette Li van de bakjes: `opbouwMaatKlein`).
+ * vastgezette Li van de bakjes, of een bakje dat te ver naar het midden begint: `opbouwMaatKlein`).
  */
 export function trapFouten(o: Ontwerp): Controlefout<Trapcode>[] {
   const stellen = trapStellen(o);
@@ -76,15 +76,17 @@ export function trapFouten(o: Ontwerp): Controlefout<Trapcode>[] {
     // AT3, ZN2: in een bakje 15 eronder en 12 erboven; in de ouder (h − 15) erboven en 12 eronder
     const minBak = TRAP.boven + ZWENK.rand - P;
     const hb = s.rompen[0]!.bak.karton.hoogte;
+    const onderRand = s.ouder.laag === 0 ? randOpTafel(o, keuze.breedte) : ZWENK.rand;
     if (hb < minBak - 1e-9) uit.push({ code: "zwenkHoogte", romp, waarden: { deel: "bak", hoogte: hb, min: rondKarton(minBak, "om") } });
-    else if (s.ouder.bak.bekleed.hoogte < m.diep + ZWENK.rand - 1e-9) uit.push({ code: "zwenkHoogte", romp, waarden: { deel: "doos", hoogte: s.ouder.bak.bekleed.hoogte, min: m.diep + ZWENK.rand } });
+    else if (s.ouder.bak.bekleed.hoogte < m.diep + onderRand - 1e-9) uit.push({ code: "zwenkHoogte", romp, waarden: { deel: "doos", hoogte: s.ouder.bak.bekleed.hoogte, min: m.diep + onderRand } });
     // (de nok en de lengte rekenen met een hoogte en een breedte binnen hun kader)
     if (uit.length > kader) continue;
     if (!m.nokPast) uit.push({ code: "trapHoek", romp, waarden: { hoek: keuze.openHoek, min: TRAP.hoek.min, max: TRAP.hoek.max } });
     else if (!m.past) {
-      const vast = s.rompen[0]!.knoop?.maten?.Li;
       const nodig = rondKarton(m.kleinsteBakje - 2 * P - 2 * t, "om");
-      if (vast !== undefined && nodig <= s.ouder.bak.bekleed.lengte - 2 * P - 2 * t + 1e-9) uit.push({ code: "opbouwMaatKlein", romp, waarden: { maat: "Li", waarde: vast, min: nodig } });
+      // (een vastgezette Li, of een bakje dat met `korter` te ver van de kopwand van de ouder begint: een langere ouder helpt dan niet)
+      const teKort = s.rompen[0]!.knoop?.maten?.Li !== undefined || s.ouder.bak.bekleed.lengte >= m.kleinsteOuder - 1e-9;
+      if (teKort && nodig <= s.ouder.bak.bekleed.lengte - 2 * P - 2 * t + 1e-9) uit.push({ code: "opbouwMaatKlein", romp, waarden: { maat: "Li", waarde: s.rompen[0]!.Li, min: nodig } });
       else uit.push({ code: "trapLengte", romp, waarden: { lengte: s.ouder.Li, min: trapKleinsteLengte(o, s) } });
     }
   }

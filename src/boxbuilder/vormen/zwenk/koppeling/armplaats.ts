@@ -43,7 +43,8 @@ function punten(s: PlaatsInvoer, schuif: number, waar: "onder" | "boven"): [Punt
 /**
  * AK4: raken de armen van `onder` (het armstel van de gedeelde bak) en die van `boven` (de bak erop) elkaar in één
  * vlak? In de assen van de gedeelde bak draaien beide om een punt in haar wand: een arm is een gedraaide rechthoek. De
- * baan: eerst de onderste laag open met de hogere dicht, dan de hogere, en beide samen. Met 1 ertussen, zoals tussen de
+ * baan: eerst de onderste laag open met de hogere dicht, dan de hogere, beide samen, en alleen de hogere (BN2: elke laag gaat ook apart
+ * open). Met 1 ertussen, zoals tussen de
  * twee armen van een paar (27.31).
  */
 export function armenRaken(onder: PlaatsInvoer, schuifOnder: number, boven: PlaatsInvoer, schuifBoven: number): boolean {
@@ -67,13 +68,14 @@ export function armenRaken(onder: PlaatsInvoer, schuifOnder: number, boven: Plaa
     });
   };
   const n = Math.ceil(Math.max(onder.a.draai, boven.a.draai) / HOEKSTAP);
-  for (let i = 0; i <= n; i++) if (raakt(i / n, 0) || raakt(1, i / n) || raakt(i / n, i / n)) return true;
+  for (let i = 0; i <= n; i++) if (raakt(i / n, 0) || raakt(1, i / n) || raakt(i / n, i / n) || raakt(0, i / n)) return true;
   return false;
 }
 
 /**
  * AK4: liggen de armen van twee lagen in een ander vlak, gaat dan een arm over de kop van een splitpen van de andere laag?
- * Die kop steekt uit zijn arm, en de splitpen van de buitenste armen gaat door het vlak van de binnenste.
+ * Die kop steekt uit zijn arm, en de splitpen van de buitenste armen gaat door het vlak van de binnenste. Beide draaipunten zitten in
+ * de gedeelde wand: of een arm over het andere punt gaat, volgt alleen uit zijn eigen draai. Eén lus geldt dus voor elke volgorde van openen.
  */
 export function koppenRaken(onder: PlaatsInvoer, schuifOnder: number, boven: PlaatsInvoer, schuifBoven: number): boolean {
   const paren = punten(onder, schuifOnder, "boven").flatMap((p) => punten(boven, schuifBoven, "onder").map((q): Punt => [q[0] - p[0], q[1] - p[1]]));

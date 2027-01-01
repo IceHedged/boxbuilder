@@ -85,8 +85,8 @@ describe("AT2–AT7: de maten van het proefstuk (zonder ontwerp)", () => {
         expect(x < -m.nok.afstand - 1e-9 && y > onder + 1e-9, `${breedte} ${openHoek} ${g}`).toBe(false);
       }
     }
-    // een nok van 15 hoog zou de hoek raken (10,8 tegen 10,5): het proefstuk heeft er een van 12
-    expect(M.nok).toMatchObject({ breedte: 15, hoogte: 12, lagen: 3 });
+    // een nok van 15 hoog zou de hoek raken (10,8 tegen 10,5): het proefstuk heeft er een van 10,5 (12, met 1,5 speling)
+    expect(M.nok).toMatchObject({ breedte: 15, hoogte: 10.5, lagen: 3 });
     expect(M.nok.afstand).toBeCloseTo(10.4990, 3);
   });
 });
@@ -137,7 +137,7 @@ describe("AT1–AT6: het proefstuk gebouwd", () => {
     }
   });
   it("AT5, AT6: de stuklijst: de strip (ZT) 8 ×, de nok (ZN) 6 ×, de bakjes met ZTA, ZTB en ZTC erachter; de splitpennen en hun koppen", () => {
-    expect(R.karton.map((k) => [k.code, k.lengte, k.breedte, k.aantal])).toEqual([["A", 240, 120, 1], ["B", 244, 52, 2], ["C", 120, 52, 2], ...["ZTA", "ZTB", "ZTC"].flatMap((z) => [[`A${z}`, 240, 120, 1], [`B${z}`, 244, 30, 2], [`C${z}`, 120, 30, 2]]), ["ZT", 196, 15, 8], ["ZN", 15, 12, 6]]);
+    expect(R.karton.map((k) => [k.code, k.lengte, k.breedte, k.aantal])).toEqual([["A", 240, 120, 1], ["B", 244, 52, 2], ["C", 120, 52, 2], ...["ZTA", "ZTB", "ZTC"].flatMap((z) => [[`A${z}`, 240, 120, 1], [`B${z}`, 244, 30, 2], [`C${z}`, 120, 30, 2]]), ["ZT", 196, 15, 8], ["ZN", 15, 10.5, 6]]);
     expect(R.hulpmiddelen!.find((h) => h.code === "splitpenBeen")).toMatchObject({ lengte: 12, breedte: 3, aantal: 16 });
     expect(splitpenBlokken(R)).toHaveLength(16);
     // ZN3: per kant het meeste van de strip met haar koppen (4,4 + 1,5) en de nok (6,4)

@@ -2,7 +2,7 @@
 // klepstop van een klep op een romp die beweegt (MO2, FA7), het vrije deel van een wand met draaipunten (FA1, MO4) en
 // wat daarbij geweigerd wordt. De standaard (GG1, de zwenkdoos van 27.31) verandert niet. Dit bestand hoort bij de laag
 // van de regels; het leest fouten.ts en regels.ts niet (ST6). Zuivere functies, geen DOM. Alle maten in mm.
-import { ZWENK, type Dek, type Kant, type Ruimte } from "../../kern/modulair/boom";
+import { alleRuimtes, ZWENK, type Dek, type Kant, type Ruimte } from "../../kern/modulair/boom";
 import { buitenwanden, doosMaten } from "../../kern/modulair/cellen";
 import { handvatMaten, metHandvat, metHandvatDikte } from "../../kern/modulair/module/handvat";
 import { alleRompen, padInRomp } from "../../kern/modulair/rompen";
@@ -10,7 +10,7 @@ import { P, standaardInstellingen, type Ontwerp } from "../../kern/ontwerp";
 import type { TemplateResultaat } from "../../kern/templates/type";
 import { dichteDelen, ietsOpRand } from "./afleiding";
 import { armstelMaten } from "./armstel";
-import { heeftOpbouw, kinderenVan, opbouwVan, werkwijze, type Knoop } from "./opbouw";
+import { heeftOpbouw, kinderenVan, opbouwVan, trapVan, werkwijze, type Knoop } from "./opbouw";
 import { armstelKeuze, DOOS, rompMaten } from "./zones";
 
 /** MO2, MO3, FA7: een fout van een module in een romp van de opbouw: de code (i18n `weiger.<code>`), het pad en de waarden. */
@@ -80,6 +80,21 @@ export function metKlepstop(o: Ontwerp, romp: string, ro: Ontwerp): Ontwerp {
   return anders ? { ...ro, modulair: { ...ro.modulair, ruimte: { ...ruimte, inhoud } } } : ro;
 }
 
+/** AT3, BO17 (voorlopig, AT8): de omslag van een romp met draaipunten van een trap: die liggen 15 onder de rand, precies op het eind van de gewone omslag. */
+export const TRAP_OMSLAG = 10;
+/**
+ * AT3, V601: op een romp met draaipunten van een trap (de ouder en elk bakje) is de omslag van het buitenpapier 10 in plaats van 15, en komt het
+ * binnenpapier evenveel hoger (Hi − o + 2): het gat blijft van binnen vrij, en het binnenpapier dekt de benen ruim 5. Kiest de
+ * gebruiker zelf een omslag, dan geldt die. Een andere romp: niets.
+ */
+function metTrapOmslag(o: Ontwerp, romp: string, r: TemplateResultaat): TemplateResultaat {
+  const ob = opbouwVan(o);
+  if (trapVan(ob, romp) === undefined && !kinderenVan(ob, romp, DOOS).some((n) => trapVan(ob, n) !== undefined)) return r;
+  const wand = new Set(r.blokken.filter((b) => b.groep === "bak" && b.materiaal === "karton").map((b) => b.id));
+  const omslag = Math.min(TRAP_OMSLAG, o.instellingen.o ?? standaardInstellingen.o);
+  return { ...r, bekleding: r.bekleding.map((v) => (v.blokken.some((b) => wand.has(b.id)) ? { ...v, extra: { ...v.extra, o: omslag } } : v)) };
+}
+
 /** MO3: wordt het handvatschot van deze romp gebouwd? Niet met iets op haar rand (`handvatRand`) en niet in een bak smaller dan 50 (`handvatSmal`). */
 function handvatKomt(o: Ontwerp, romp: string, ro: Ontwerp): boolean {
   if (!ro.modulair?.ruimte.handvat || ietsOpRand(o, romp)) return false;
@@ -89,7 +104,7 @@ function handvatKomt(o: Ontwerp, romp: string, ro: Ontwerp): boolean {
 
 /**
  * MO1–MO3, FA7, FA8: de motor voor één romp (`berekenRomp`) met wat de opbouw eraan toevoegt: de klepstop (`metKlepstop`)
- * en het handvatschot (`metHandvat`) op een romp waar niets op de rand staat. Zonder opbouw: de motor zelf.
+ * en het handvatschot (`metHandvat`) op een romp waar niets op de rand staat; AT3: de kortere omslag bij een trap. Zonder opbouw: de motor zelf.
  */
 export function metRompModules(o: Ontwerp, bereken: (o: Ontwerp, romp?: string) => TemplateResultaat): (o: Ontwerp, romp?: string) => TemplateResultaat {
   if (!heeftOpbouw(o)) return bereken;
@@ -99,7 +114,7 @@ export function metRompModules(o: Ontwerp, bereken: (o: Ontwerp, romp?: string) 
     const stop = metKlepstop(o, naam, ro);
     // MO3: de rijen naast het handvatschot rekenen met zijn dikte (2 lagen); alleen als het gebouwd wordt
     const zo = handvatKomt(o, naam, stop) ? { ...stop, modulair: { ...stop.modulair!, ruimte: metHandvatDikte(stop.modulair!.ruimte, t) } } : stop;
-    const r = bereken(zo, romp);
+    const r = metTrapOmslag(o, naam, bereken(zo, romp));
     return zo !== stop ? metHandvat(r, doosMaten(zo), t, p) : r;
   };
 }
@@ -150,7 +165,7 @@ export function inVrijDeel(o: Ontwerp, romp: string, ro: Ontwerp): (pad: string)
  * dekseltje of een plateau bovenaan, en een valse bodem op elk niveau (dezelfde delen als `zwenkRand`, 27.31): op de doos
  * in een vak onder een romp die vast of los op de rand staat (KL1, KL2; aan een kant waar een zwenkbak hangt: `zwenkRand`),
  * op een andere romp onder elke romp. (d) `opbouwOnderDicht`: een losse bak, een inzet of een schuifdeksel bovenaan in de
- * romp onder de doos (OB8).
+ * romp onder de doos (OB8). MO1: een losse wand telt bij (c) en (d) mee, in elke romp met iets op haar rand.
  * De standaard (GG1): geen.
  */
 export function moduleFouten(o: Ontwerp): Modulefout[] {
@@ -179,6 +194,8 @@ export function moduleFouten(o: Ontwerp): Modulefout[] {
     const stil = kinderen.filter((x) => x.koppeling !== "zwenk" || x.kant === undefined).map((x) => [x.x - x.bak.bekleed.lengte / 2, x.x + x.bak.bekleed.lengte / 2] as const);
     const begin = (maten.find((x) => x.naam === r.romp)?.x ?? 0) - doos.netto.lengte / 2;
     const vast = kinderenVan(ob, r.romp, DOOS).some((n) => ob.knopen[n]!.koppeling.soort !== "zwenk" || isTrap(n)) || r.romp === ob.onder;
+    // MO1: een losse wand gaat recht omhoog uit haar geleiders: niet onder iets op de rand, en niet in de romp onder de doos
+    if (alleRuimtes(r.ontwerp.modulair!).some((x) => (x.pad === "" || !!x.cel) && !!x.ruimte.losseWanden?.length)) uit.push({ code: r.romp === ob.onder ? "opbouwOnderDicht" : "klepOnderRomp", pad: padInRomp(o, r.romp, ""), waarden: {} });
     for (const v of doos.vakken) {
       const zij = buitenwanden(v, doos.netto).map((w: { kant: Kant }) => w.kant).filter((k) => k === "links" || k === "rechts");
       // op de doos: het vak tegen een kopwand waar een zwenkbak hangt, weigert `zwenkRand` al; tegen een andere kopwand telt

@@ -4,7 +4,7 @@
 // de regels. Zuivere functies, geen DOM.
 import type { Kant } from "../../kern/modulair/boom";
 import type { Ontwerp } from "../../kern/ontwerp";
-import { heeftOpbouw, kinderenVan, opbouwVan, type Knoop, type Opbouw, type Zone } from "./opbouw";
+import { heeftOpbouw, kinderenVan, lagenVan, opbouwVan, type Knoop, type Opbouw, type Zone } from "./opbouw";
 import { DOOS, rompMaten } from "./zones";
 
 /** 27.31 (zwenkniveaus, V567): een andere romp staat dicht voor een wand als er minder dan 2 × 1,4 tussen zit. */
@@ -27,8 +27,10 @@ function buren(ob: Opbouw, romp: string): Partial<Record<Zone, string>> {
 /**
  * De wanden van een romp waar een buur op dezelfde rand voor staat: de buur en de kant. ZO6, ZO7: een bak op de hele rand van
  * een andere bak is aan de kant van het midden gelijk met haar: daar staat de middenbak, of wat op de buur van haar ouder staat.
+ * OB2: een romp in een kring (uit een bestand) staat nergens: geen buren.
  */
 function burenVoor(ob: Opbouw, romp: string): { kant: Kant; buur: string }[] {
+  if (!lagenVan(ob, DOOS).has(romp)) return [];
   const zone = zoneVan(ob.knopen[romp]);
   const b = buren(ob, romp);
   const uit: { kant: Kant; buur: string }[] = [];

@@ -12,7 +12,7 @@ import { armstelMaten, type ArmstelMaten } from "./armstel";
 import { armplaatsen, randNaarMidden, type Armplaats, type PlaatsInvoer } from "./koppeling/armplaats";
 import { boomFouten, heeftOpbouw, metOpbouw, opbouwVan, werkwijze, type Armstel } from "./opbouw";
 import { trapFouten, trapSplitpenKort, trapStellen, type Trapcode } from "./trap-regels";
-import { armstelKeuze, DOOS, MIDDENBAK, rompMaten, type RompMaat } from "./zones";
+import { ARMSTEL, armstelKeuze, DOOS, MIDDENBAK, rompMaten, type RompMaat } from "./zones";
 
 const r6 = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
 const r1 = (x: number) => Math.round(x * 10) / 10 + 0;
@@ -111,7 +111,7 @@ export function openZijden(o: Ontwerp, romp: string = DOOS): Partial<Record<"lin
 export type Pascode = "opbouwLaag" | "opbouwOuder" | "opbouwArmstel" | "opbouwZone" | "opbouwMaat" | "opbouwMaatKlein" | "opbouwMaatWi" | "opbouwPlaats" | "opbouwTrap" | Trapcode;
 
 /** Het ontwerp met een andere vastgezette lengte Li van één romp. */
-function metLengte(o: Ontwerp, romp: string, Li: number): Ontwerp {
+export function metLengte(o: Ontwerp, romp: string, Li: number): Ontwerp {
   const ob = opbouwVan(o);
   const k = ob.knopen[romp]!;
   return metOpbouw(o, { ...ob, knopen: { ...ob.knopen, [romp]: { ...k, maten: { ...k.maten, Li } } } });
@@ -181,7 +181,10 @@ export function kleinsteBak(o: Ontwerp, s: Zwenkstel): number | undefined {
  * volgt de doos, of geen lengte past: undefined. AK7: raken de armen van links en rechts elkaar in het midden (`midden`), dan
  * de kleinste lengte waarbij zij vrij blijven; die helpt ook bij een vastgezette Li (de naad wordt breder).
  */
-export function kleinsteDoos(o: Ontwerp, stellen: readonly Zwenkstel[] = zwenkStellen(o)): number | undefined {
+export const kleinsteDoos = (o: Ontwerp, stellen: readonly Zwenkstel[] = zwenkStellen(o)): number | undefined => doosVoor(o, stellen)?.Li;
+
+/** AK1, AK3, ET5: `kleinsteDoos`, met `vast`: bij die lengte passen de armen wel op de bakken, maar de draaipunten van twee armstellen nergens in één wand, ook niet met een langere doos: een lengte noemen helpt dan niet. */
+export function doosVoor(o: Ontwerp, stellen: readonly Zwenkstel[]): { Li: number; vast?: Controlefout<"armstelPlaatsVast"> } | undefined {
   const met = (Li: number): Ontwerp => ({ ...o, parameters: { ...o.parameters, Li: { waarde: Li, bron: "gebruiker", status: "vastgezet" } } });
   const volgt = (s: Zwenkstel) => s.maat.knoop?.maten?.Li === undefined;
   const uit = stellen.filter((s) => volgt(s) || s.midden).map((s) => {
@@ -207,7 +210,8 @@ export function kleinsteDoos(o: Ontwerp, stellen: readonly Zwenkstel[] = zwenkSt
   // (de hoek van een arm steekt ten hoogste √2 × zijn halve breedte uit: smaller raakt nooit)
   if (stellen.some((s) => s.keuze.breedte * Math.SQRT1_2 > ZWENK.rand)) for (let x = Li; x <= Math.min(Li + 20, LANGSTE_DOOS); x += 0.5) if (!vrij(x)) Li = x + 0.5;
   // AK3: met meer lagen moeten bij die lengte ook de draaipunten van twee armstellen in één wand passen
-  return Number(plaatsFout(met(Li))[0]?.waarden.min ?? Li);
+  const fout = plaatsFout(met(Li))[0];
+  return { Li: Number(fout?.waarden.min ?? Li), ...(fout?.code === "armstelPlaatsVast" ? { vast: { ...fout, code: fout.code } } : {}) };
 }
 
 /** AK3: zo lang zoekt de app naar een doos waarbij de armen passen (zoals `kleinsteBak`). */
@@ -243,6 +247,24 @@ export function plaatsFout(o: Ontwerp): Controlefout<"armstelPlaats" | "armstelP
     return [{ code: "armstelPlaats", romp, waarden: { lengte: nu, min: hoog / 2 } }];
   }
   return [{ code: "armstelPlaatsVast", romp, waarden: { max } }];
+}
+
+/**
+ * AK4, BO5, BD6 (voorlopig): het ontwerp met smallere armen aan deze rompen, zodat de armen van alle lagen in één vlak liggen: dan zijn er
+ * geen vulringen nodig en is het been van 12 lang genoeg. De breedste arm die past, op 1, van de breedte van nu tot 10. Liggen de armen al in
+ * één vlak, of helpt smaller niet: `o` zelf. Voor "Laag erbij": `rompen` zijn de nieuwe zwenkbakken.
+ */
+export function armenInEenVlak(o: Ontwerp, rompen: readonly string[]): Ontwerp {
+  const goed = (x: Ontwerp) => { const g = geplaatsteStellen(x); return g.fout === undefined && g.stellen.every((s) => s.a.past && !s.buiten); };
+  const eigen = zwenkStellen(o).filter((s) => rompen.includes(s.romp));
+  if (!eigen.length || goed(o)) return o;
+  const ob = opbouwVan(o);
+  for (let breedte = Math.ceil(Math.max(...eigen.map((s) => s.keuze.breedte))) - 1; breedte >= ARMSTEL.breedteMin; breedte--) {
+    const smal = eigen.map((s) => [s.armstel, { ...ob.armstellen![s.armstel]!, breedte: Math.min(breedte, s.keuze.breedte) }] as const);
+    const x = metOpbouw(o, { ...ob, armstellen: { ...ob.armstellen, ...Object.fromEntries(smal) } });
+    if (goed(x)) return x;
+  }
+  return o;
 }
 
 // ---- het been van de splitpen (BO5)
@@ -402,7 +424,15 @@ export function kantelGevallen(o: Ontwerp, r: Beweging): Kantelgeval[] {
   const ladingen = rompen.map((x) => ({ naam: x.naam, kant: x.kant, massa: (x.bak.netto.lengte * x.bak.netto.breedte * Math.max(0, x.Hi - P) * lading) / 1000, midden: [x.x, x.y + t + x.Hi / 2, 0] as Vec3 }));
   const armen = scharnieren.filter((s) => !s.recht && isArm(s.id));
   const gebouwd = new Set(armen.map((s) => s.id.slice(0, s.id.indexOf(".arm."))));
-  const zijdeVan = new Map(rompen.map((x) => [x.naam, x.kant === undefined ? undefined : x.kant < 0 ? ("links" as const) : ("rechts" as const)]));
+  // BN2, KA3: een romp op een zwenkbak gaat met haar mee, ook van het midden of de andere kant van haar rand: de kant van de onderste
+  // voorouder aan een armstel; anders haar eigen kant (de ouder staat vóór haar kinderen)
+  const mee = new Map<string, "links" | "rechts">();
+  const zijdeVan = new Map(rompen.map((x) => {
+    const eigen = x.kant === undefined ? undefined : x.kant < 0 ? ("links" as const) : ("rechts" as const);
+    const kant = (x.ouder !== undefined ? mee.get(x.ouder) : undefined) ?? (x.koppeling === "zwenk" ? eigen : undefined);
+    if (kant !== undefined) mee.set(x.naam, kant);
+    return [x.naam, kant ?? eigen];
+  }));
   const laatste = Math.max(0, ...armen.map((s) => s.fase ?? 1));
   const dicht = standInFasen(r, 0);
   // VG1: alle lagen zwenkbakken open, de rest dicht

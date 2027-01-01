@@ -7,10 +7,10 @@
 import { rondKarton } from "../../kern/afronden";
 import { bouwBak, type Bak } from "../../kern/bouwstenen/bak";
 import { BASIS } from "../../kern/modulair/basis";
-import { ZWENK } from "../../kern/modulair/boom";
+import { VOETJES, ZWENK } from "../../kern/modulair/boom";
 import { pasregels } from "../../kern/modulair/pasregels";
 import { P, standaardInstellingen, waarde, type Ontwerp } from "../../kern/ontwerp";
-import { kinderenVan, lagenVan, opbouwVan, rompVolgorde, werkwijze, type Armstel, type Knoop, type Opbouw, type Werkwijze, type Zone } from "./opbouw";
+import { kinderenVan, lagenVan, onderGoed, opbouwVan, rompVolgorde, trapVan, werkwijze, type Armstel, type Knoop, type Opbouw, type Werkwijze, type Zone } from "./opbouw";
 
 /** ZO4: de middenbak: standaard 56 lang (karton buiten 60), kleinst 30. */
 export const MIDDENBAK = { Li: 56, min: 30 } as const;
@@ -18,6 +18,18 @@ export const MIDDENBAK = { Li: 56, min: 30 } as const;
 export const KAP_SPEL = 1;
 /** AK7: de standaard en het kader van een armstel. */
 export const ARMSTEL = { lagen: ZWENK.armLagen, lagenMin: 2, lagenMax: 4, breedte: ZWENK.armBreed, breedteMin: 10, breedteMax: 25, openHoek: 100 } as const;
+
+/**
+ * ZN2, AT3 (aanvulling): zoveel blijft er ten minste onder een draaipunt in de romp die op de tafel staat. Een arm of een strip steekt met
+ * zijn hoek tot √½ × zijn breedte + het papier onder zijn draaipunt uit: vanaf 17 breed is dat meer dan de 12 van ZN2, en dan zou de doos
+ * op haar armen staan. Voetjes tillen de doos op.
+ */
+export function randOpTafel(o: Ontwerp, breedte: number): number {
+  const v = o.modulair?.voetjes;
+  // (SI2: blokjes van 3 lagen, of de hoogte van een gekocht voetje)
+  const op = !v ? 0 : v.soort === "gekocht" ? (v.hoogte ?? VOETJES.gekocht.hoogte) : VOETJES.lagen * (o.instellingen.t ?? standaardInstellingen.t);
+  return Math.max(ZWENK.rand, Math.ceil((breedte * Math.SQRT1_2 + P - op) * 10 - 1e-9) / 10);
+}
 
 /** MO5: de standaardhoogte Hi van een ladevak onder de doos (H18.1: een ladevak van 42 hoog). Haar plaats (y): `rompMaten`. */
 export const ONDER_HI = 42;
@@ -109,7 +121,8 @@ function leidAf(o: Ontwerp): { rompen: RompMaat[]; fouten: Zonefout[] } {
   // OB8, FA2: de romp onder de doos: dezelfde buitenmaat (Li en Wi van de doos), haar eigen hoogte; de doos staat erop.
   // De doos blijft op y = 0 (de gedeelde code rekent met haar assen: de cellen, de lades, de losse bakken); de romp eronder ligt
   // op negatieve y, zoals de voetjes van 27.31
-  if (ob.onder !== undefined) {
+  // (OB8, ET5: een `onder` zonder goede knoop: gemeld door `boomFouten`, niet gebouwd)
+  if (ob.onder !== undefined && onderGoed(ob)) {
     const k = ob.knopen[ob.onder];
     const Hi = k?.maten?.Hi ?? ONDER_HI;
     const bak = bouwBak(waarde(o, "Li"), waarde(o, "Wi"), Hi, t, p);
@@ -130,6 +143,9 @@ function leidAf(o: Ontwerp): { rompen: RompMaat[]; fouten: Zonefout[] } {
     return eigen + Math.max(0, ...boven.map(stapel));
   };
 
+  /** BN2: hangt deze romp, of een romp onder haar, aan een armstel? */
+  const zwenktMee = (r: RompMaat | undefined): boolean => r !== undefined && (r.koppeling === "zwenk" || (r.ouder !== undefined && zwenktMee(uit.get(r.ouder))));
+
   const plaats = (ouderNaam: string) => {
     const ouder = uit.get(ouderNaam);
     if (!ouder) return;
@@ -142,8 +158,12 @@ function leidAf(o: Ontwerp): { rompen: RompMaat[]; fouten: Zonefout[] } {
     const kanNiet = (n: string): Zonefout["code"] | undefined => {
       const kp = ob.knopen[n]!.koppeling;
       const zone = zoneVan(ob.knopen[n]!);
-      if (kp.soort !== "zwenk" || zone === undefined) return undefined;
-      if (ob.armstellen?.[kp.armstel]?.soort === "trap") return zone !== "heleRand" || ouder.kant !== undefined || schalenVan(ob, ouderNaam).length > 0 ? "opbouwTrap" : undefined;
+      if (zone === undefined) return undefined;
+      // AT1, ET5: op een bakje van een trap staat niets: boven haar ligt dicht het volgende bakje
+      if (trapVan(ob, ouderNaam) !== undefined) return "opbouwPlaats";
+      if (kp.soort !== "zwenk") return undefined;
+      // AT1, BN2: een trap gaat niet mee met een bak die zwenkt, ook niet als daar een vaste romp tussen staat
+      if (ob.armstellen?.[kp.armstel]?.soort === "trap") return zone !== "heleRand" || ouder.kant !== undefined || zwenktMee(ouder) || schalenVan(ob, ouderNaam).length > 0 ? "opbouwTrap" : undefined;
       return zone === "midden" || (zone === "heleRand" && ouder.kant === undefined) ? "opbouwPlaats" : undefined;
     };
     for (const n of kinderen) {

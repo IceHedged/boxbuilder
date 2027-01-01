@@ -11,7 +11,7 @@ import { blokTussen, draaiMat, EENHEID, transformeer, type Blok3D, type Scharnie
 import { ARMEN, armstelMaten, type ArmNaam, type ArmstelInvoer, type ArmstelMaten } from "../armstel";
 
 /** AT2–AT5 (voorlopig, AT8: de proef beslist): α dicht; het draaipunt 15 boven de onderkant van een bakje; het aantal bakjes; de stopnok; het kader van de open hoek. */
-export const TRAP = { alfa: 30, boven: 15, min: 2, max: 4, nok: { lagen: 3, maat: 15, min: 5 }, hoek: { min: 90, max: 120 } } as const;
+export const TRAP = { alfa: 30, boven: 15, min: 2, max: 4, nok: { lagen: 3, maat: 15, min: 5, spel: 1.5 }, hoek: { min: 90, max: 120 } } as const;
 
 const rad = (graden: number) => (graden * Math.PI) / 180;
 const r6 = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
@@ -52,7 +52,7 @@ export interface TrapMaten {
   nok: { afstand: number; breedte: number; hoogte: number; lagen: number };
   /** AT4: past er een stopnok die de hoek van de strip vrij laat? */
   nokPast: boolean;
-  /** AT7: het laatste draaipunt blijft 12 van het eind van het bakje. */
+  /** AT7, ZN2: het laatste draaipunt blijft 12 van het eind van het bakje, en het eerste 12 van haar begin (een korter bakje staat in het midden van de ouder). */
   past: boolean;
   /** AT7: de kleinste beklede lengte van de ouder (met een even veel korter bakje), en van een bakje op deze ouder. */
   kleinsteOuder: number;
@@ -79,15 +79,21 @@ export function trapMaten(inv: TrapInvoer): TrapMaten {
   const half = breedte / 2 + p;
   const afstand = ((diep - half * Math.cos(beta)) / Math.sin(beta)) * -Math.cos(beta) + half * Math.sin(beta);
   // AT4: bij het draaien gaat de hoek van de strip over een boog (√2 × de halve breedte + het papier). Komt die voorbij de
-  // zijkant van de nok, dan begint de nok erboven: een lagere nok (voorlopig; het proefstuk: 12 in plaats van 15)
+  // zijkant van de nok, dan begint de nok erboven: een lagere nok (voorlopig; het proefstuk: 10,5 in plaats van 15)
   const straal = Math.SQRT2 * (breedte / 2) + p;
-  const boog = straal > afstand ? Math.sqrt(straal * straal - afstand * afstand) : -Infinity;
-  const hoogte = Math.min(TRAP.nok.maat, rondKarton(r6(diep - boog - 2 * p), "in"));
+  // De strip draait alleen van α naar β: haar hoek begint dicht al laag. Bij een brede strip komt zij aan de nok niet hoger dan haar zijkant
+  // dicht (op α), dus telt de laagste van de twee
+  const boog = Math.min(straal > afstand ? Math.sqrt(straal * straal - afstand * afstand) : -Infinity, half / Math.cos(alfa) - afstand * Math.tan(alfa));
+  // AT4 (voorlopig): dicht en bij het draaien blijft ten minste 1,5 vrij tussen de strip en de nok: een nok of een gat dat iets scheef zit, houdt
+  // de bakjes dan niet omhoog. De bovenhoek van de nok blijft op zijn plaats: de open hoek verandert niet
+  const hoogte = Math.min(TRAP.nok.maat, rondKarton(r6(diep - boog - 2 * p - TRAP.nok.spel), "in"));
   const nok = { afstand, breedte: TRAP.nok.maat, hoogte, lagen: TRAP.nok.lagen };
   // AT4, ZN2: het eerste draaipunt zo ver van de kopwand dat de beklede nok op de wand past, en ten minste 12
   const eerste = Math.max(ZWENK.rand, rondKarton(r6(afstand + nok.breedte + 2 * p), "om"));
   const inOuder: [number, number] = [eerste, eerste + e];
   const nodig = inOuder[1] + n * sprong + ZWENK.rand;
+  // ZN2: links geldt dezelfde rand: zo ver mag het begin van een bakje ten hoogste van de kopwand van de ouder liggen
+  const begin = inOuder[0] + sprong - ZWENK.rand;
   // (de maten van de splitpen zijn die van een arm met deze lagen: zij hangen niet van de lengte af)
   const { splitpen, perKant } = armstelMaten({ ...inv, lengte: inv.ouder });
   const dikte = inv.lagen * t;
@@ -106,9 +112,9 @@ export function trapMaten(inv: TrapInvoer): TrapMaten {
     strip: { lengte: r6(n * d + breedte), breedte, lagen: inv.lagen, dikte },
     nok,
     nokPast: inv.openHoek >= TRAP.hoek.min && inv.openHoek <= TRAP.hoek.max && hoogte >= TRAP.nok.min,
-    past: nodig <= (inv.ouder + inv.lengte) / 2 + 1e-9,
+    past: nodig <= (inv.ouder + inv.lengte) / 2 + 1e-9 && (inv.ouder - inv.lengte) / 2 <= begin + 1e-9,
     kleinsteOuder: nodig + (inv.ouder - inv.lengte) / 2,
-    kleinsteBakje: 2 * nodig - inv.ouder,
+    kleinsteBakje: Math.max(2 * nodig - inv.ouder, inv.ouder - 2 * begin),
     splitpen: { ...splitpen, aantal: ARMEN.length * (n + 1) },
     perKant: Math.max(perKant, nok.lagen * t + 2 * p),
   };

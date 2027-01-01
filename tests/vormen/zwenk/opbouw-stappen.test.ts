@@ -203,9 +203,9 @@ describe("AK2, AK7, BO6, BO15: elk armstel met zijn eigen maten", () => {
     expect((x.stap("bak~bak.skelet").nodig.notities ?? []).map((n) => zin(n))[0]).toMatch(/recht tegenover elkaar/);
     expect(x.fouten).toEqual([]);
   });
-  it("een arm van een andere maat (ZA2) is een eigen onderdeel met haar eigen aantal en lagen", () => {
+  it("een arm van een andere maat (ZAB) is een eigen onderdeel met haar eigen aantal en lagen", () => {
     const x = lees(metA2({ lagen: 3, breedte: 20, splitpen: 4 }));
-    expect(["arm.lagen", "arm.2.lagen"].map((id) => [zin(x.stap(id).kop), x.h(id).herhaling, x.h(id).uitleg.waarden!.n])).toEqual([["Arm (ZA): lagen lijmen", 4, "2"], ["Arm (ZA2): lagen lijmen", 4, "3"]]);
+    expect(["arm.lagen", "arm.2.lagen"].map((id) => [zin(x.stap(id).kop), x.h(id).herhaling, x.h(id).uitleg.waarden!.n])).toEqual([["Arm (ZA): lagen lijmen", 4, "2"], ["Arm (ZAB): lagen lijmen", 4, "3"]]);
     x.na("arm.2.lagen", "boren");
     x.na("arm.2.buiten:arm.buiten2", "samen.armenOpDoos");
     expect(x.h("samen.armenOpDoos").nieuw.length).toBe(4 * 2 + 4 * 3);
@@ -223,7 +223,7 @@ describe("AK2, AK7, BO6, BO15: elk armstel met zijn eigen maten", () => {
       "Merk links op B1: 12 en 49,5 van de hoek, 20 onder de rand (mm).",
     ]);
     expect(zin(x.stap("arm.gaten").beelden[0]!.zin)).toBe("Merk twee gaten op ZA: 7,7 mm van elk eind, 70,5 mm hart op hart.");
-    expect(zin(x.stap("arm.2.gaten").beelden[0]!.zin)).toBe("Merk twee gaten op ZA2: 10,2 mm van elk eind, 70,5 mm hart op hart.");
+    expect(zin(x.stap("arm.2.gaten").beelden[0]!.zin)).toBe("Merk twee gaten op ZAB: 10,2 mm van elk eind, 70,5 mm hart op hart.");
     expect(x.fouten).toEqual([]);
   });
   it("AK2: ongelijke bakken: de rust op de rand van beide", () => {

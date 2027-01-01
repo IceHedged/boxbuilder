@@ -8,14 +8,14 @@ import { alleRuimtes, ladeIn, STANDAARD_MODULAIR, ZWENK, ZWENK_SPLITPEN, type Ka
 import { alleRuimteMaten, buitenwanden, doosMaten, schuifKant } from "../../kern/modulair/cellen";
 import { alleRompen, dichteWandenVan, isZwenkbak, naadWandenVan, padInRomp, ruimteLeeg } from "../../kern/modulair/rompen";
 import { isZwenk, r6, zwenkKleinsteLengte, zwenkMaten } from "./armstel";
-import { kleinsteBak, kleinsteDoos, openZijden, pas, plaatsFout, zwenkStellen, type Pascode } from "./controles";
+import { doosVoor, kleinsteBak, kleinsteDoos, metLengte, openZijden, pas, plaatsFout, zwenkStellen, type Pascode } from "./controles";
 import { inVrijDeel, moduleFouten, rompBeweegt, type Modulefout } from "./modules";
 import { heeftOpbouw } from "./opbouw";
-import { ARMSTEL, DOOS, rompMaten, type RompMaat } from "./zones";
+import { ARMSTEL, DOOS, randOpTafel, rompMaten, type RompMaat } from "./zones";
 
 /** ZN1, ZN2: een fout van de zwenkniveaus: de code (i18n `weiger.<code>.reden` en `.remedie`), het pad van de cel en de waarden. */
 export interface Zwenkfout {
-  code: "zwenkArmWand" | "zwenkLengte" | "zwenkHoogte" | "zwenkHoog" | "zwenkNaadWand" | "zwenkKlepNaad" | "zwenkRand" | "zwenkFrontplaat" | "zwenkSplitpen" | "zwenkKlepWand" | "zwenkDeurBoven" | "zwenkKnop" | "zwenkDeurKnop" | "opbouwArmstelMaat" | "opbouwBuurWand" | "armstelPlaats" | "armstelPlaatsVast" | Pascode | Modulefout["code"];
+  code: "zwenkArmWand" | "zwenkLengte" | "zwenkHoogte" | "zwenkHoog" | "zwenkNaadWand" | "zwenkKlepNaad" | "zwenkRand" | "zwenkFrontplaat" | "zwenkSplitpen" | "zwenkKlepWand" | "zwenkDeurBoven" | "zwenkKnop" | "zwenkDeurKnop" | "opbouwArmstelMaat" | "opbouwBuurWand" | "armstelPlaats" | "armstelPlaatsVast" | "armstelBakKort" | Pascode | Modulefout["code"];
   pad: string;
   /** 27.35 (0.9.12): met een eigen opbouw: de romp waar de fout over gaat (een fout van de boom, een zone of een armstel). */
   romp?: string;
@@ -296,24 +296,34 @@ function armstelFouten(o: Ontwerp, m: ReturnType<typeof zwenkMaten>): Zwenkfout[
     }
   }
   // AK1, PA1: de armen passen niet: volgt de bak de doos, dan de kleinste lengte van de doos voor al die bakken; helpt een
-  // langere doos niet (een vastgezette Li), dan de kleinste Li van die bak zelf. Past geen lengte, dan is de arm buiten
+  // langere doos niet (een vastgezette Li), dan de kleinste Li van die bak zelf (`armstelBakKort`: die past niet op haar ouder). Past geen lengte, dan is de arm buiten
   // zijn kader (hierboven gemeld)
   const korte = stellen.filter((s) => !s.a.past);
   const volgt = korte.filter((s) => kleinsteDoos(o, [s]) !== undefined);
-  if (volgt.length) uit.push({ code: "zwenkLengte", pad: "", romp: volgt[0]!.romp, waarden: { lengte: waarde(o, "Li"), min: kleinsteDoos(o, volgt)! } });
+  // (ET5, AK3: past bij die lengte het ene armstel niet in de wand van het andere, dan helpt geen lengte: dat melden)
+  const plaatsen = plaatsFout(o);
+  const doos = volgt.length ? doosVoor(o, volgt) : undefined;
+  if (doos && !doos.vast) uit.push({ code: "zwenkLengte", pad: "", romp: volgt[0]!.romp, waarden: { lengte: waarde(o, "Li"), min: doos.Li } });
+  else if (doos?.vast && !plaatsen.length) plaatsen.push(doos.vast);
   for (const s of korte.filter((x) => !volgt.includes(x))) {
     const min = kleinsteBak(o, s);
-    if (min !== undefined) uit.push({ code: "opbouwMaatKlein", pad: "", romp: s.romp, waarden: { maat: "Li", waarde: s.maat.Li, min } });
+    // ET5, OB5: past die Li niet op de bak eronder, dan helpt zij niet: smallere armen, of een langere bak eronder
+    const langst = min !== undefined ? rompMaten(metLengte(o, s.romp, min)).fouten.find((f) => f.romp === s.romp && f.code === "opbouwMaat" && f.waarden.maat === "Li")?.waarden.max : undefined;
+    if (langst !== undefined) uit.push({ code: "armstelBakKort", pad: "", romp: s.romp, waarden: { max: langst, breedte: s.keuze.breedte } });
+    else if (min !== undefined) uit.push({ code: "opbouwMaatKlein", pad: "", romp: s.romp, waarden: { maat: "Li", waarde: s.maat.Li, min } });
   }
   // AK3, AK4: geen plaats voor de draaipunten in de wand van de bak eronder
-  uit.push(...plaatsFout(o).map((f): Zwenkfout => ({ code: f.code, pad: "", romp: f.romp!, waarden: f.waarden })));
+  uit.push(...plaatsen.map((f): Zwenkfout => ({ code: f.code, pad: "", romp: f.romp!, waarden: f.waarden })));
   const laag = stellen.find((s) => s.hb < min - 1e-9);
   if (laag) uit.push({ code: "zwenkHoogte", pad: "", romp: laag.romp, waarden: { deel: "bak", hoogte: laag.hb, min } });
   // AK3: een bak die draagt, heeft twee rijen draaipunten in haar wand: 20 boven haar onderkant (hierboven getoetst) en 20
   // onder haar rand: dezelfde kleinste hoogte. Een vaste of een losse romp die een zwenkbak draagt: alleen de bovenste rij
   const drager = rompMaten(o).rompen.find((x) => x.ouder !== undefined && x.naam !== DOOS && x.koppeling !== "zwenk" && x.bak.bekleed.hoogte < min - 1e-9 && stellen.some((s) => s.ouder === x.naam));
   if (drager && !laag) uit.push({ code: "zwenkHoogte", pad: "", romp: drager.naam, waarden: { deel: "bak", hoogte: r6(drager.bak.bekleed.hoogte), min } });
-  if (stellen.length && m.doos.bekleed.hoogte < min - 1e-9) uit.push({ code: "zwenkHoogte", pad: "", waarden: { deel: "doos", hoogte: r6(m.doos.bekleed.hoogte), min } });
+  // ZN2, AK7: staat de doos op de tafel, dan blijven ook de hoeken van brede armen erboven (`randOpTafel`)
+  const opTafel = rompMaten(o).rompen.find((x) => x.naam === DOOS)?.laag === 0 ? stellen.filter((s) => s.ouder === DOOS) : [];
+  const minDoos = Math.max(min, ...opTafel.map((s) => ZWENK.draai + randOpTafel(o, s.keuze.breedte)));
+  if (stellen.length && m.doos.bekleed.hoogte < minDoos - 1e-9) uit.push({ code: "zwenkHoogte", pad: "", waarden: { deel: "doos", hoogte: r6(m.doos.bekleed.hoogte), min: minDoos } });
   const hoog = stellen.find((s) => s.a.past && Number.isFinite(s.hb) && s.hb > s.maat.bak.karton.lengte + 1e-9);
   if (hoog) uit.push({ code: "zwenkHoog", pad: "", romp: hoog.romp, waarden: { hoogte: hoog.hb, max: r6(hoog.maat.bak.karton.lengte) } });
   const pen = stellen.find((s) => !splitpenPast(s.keuze.splitpen));
