@@ -27,10 +27,10 @@ describe("HB3, HB6: de volgorde van de kap", () => {
   it("de namen van de samenvoegingen zijn die van het bouwplan", () => expect(SAMEN_KAP).toEqual({ scharnier: KAP_SCHARNIEREN, handvat: HANDVAT_OP_KAP }));
   it("geen fout in de dekking, de volgorde en de herhaling", () => expect([...dekking(D.o, D.r, D.stappen), ...volgordeFouten(D.o, D.r, D.stappen), ...gvFouten(D.o, D.r, D.stappen)]).toEqual([]));
   it("beide helften bouwen, het linnen op hun kale karton, buiten, de sluiting, binnen, dan op de doos", () => {
-    oplopend("r4.skelet", "r5.skelet", "kapLinnen", "r4.buiten:kapVoor.buiten", "r5.buiten:kapAchter.buiten", "r5.sluiting", "r4.binnen:kapVoor.binnen", "r5.binnen:kapAchter.binnen", "samen.kapScharnier");
+    oplopend("r4.skelet", "r5.skelet", "kapLinnen", "r4.buiten:kapVoor.buiten", "r5.buiten:kapAchter.buiten", "beugel.skelet", "beugel.buiten:kap.beugel", "samen.handvatOpKap", "r5.sluiting", "r4.binnen:kapVoor.binnen", "r5.binnen:kapAchter.binnen", "samen.kapScharnier");
   });
-  it("de kap na de trap (HB3); het handvat daarna, als laatste de beweging (HB8)", () => {
-    oplopend("samen.bakjesOpStrips.r3", "samen.kapScharnier", "samen.handvatOpKap", "beweging", "klaar");
+  it("FA29: de kap na de trap (HB3), met het handvat er al op; als laatste de beweging (HB8)", () => {
+    oplopend("samen.bakjesOpStrips.r3", "samen.kapScharnier", "beweging", "klaar");
   });
   it("de stroken linnen staan bij de stap waarin zij op de kap komen, niet nog eens bij de doos", () => {
     expect(stap(D, "kapLinnen")).toMatchObject({ vlak: "scharnier", soort: "greep" });
@@ -63,7 +63,14 @@ describe("SA1, SA4, SA5, FA26: de uitleg", () => {
   it("FA26: het handvat hangt aan twee stroken linnen; geen splitpen in die stap", () => {
     const s = stap(D, "samen.handvatOpKap");
     expect(stapNodig(D.r, s)!.notities).toEqual([{ sleutel: "nodig.kapHandvatLinnen", waarden: { b: "15", l: "40" } }, { sleutel: "nodig.kapTillen" }]);
-    expect(HANDVAT_LINNEN).toEqual({ breedte: 15, lijm: 20 });
+    expect(HANDVAT_LINNEN).toEqual({ breedte: 15, lijm: 20, snede: 16, spleet: 1 });
+    expect(s).toMatchObject({ vlak: "scharnier.handvat", scharnieren: ["r5.handvat.linnen.1", "r5.handvat.linnen.2"] });
+    expect(stap(D, "kapLinnen").nieuw.some((id) => id.includes("handvat"))).toBe(false);
+    // de sneden bij de naad; bij het binnen bekleden ligt het handvat onder het dak; de voorste helft en een kap zonder handvat: niets
+    expect(stapNodig(D.r, stap(D, "r5.skelet"))!.notities).toEqual([{ sleutel: "nodig.kapSneden", waarden: { dak: "SDZKR", m: "10" } }]);
+    expect(stapNodig(D.r, stap(D, "r5.binnen:kapAchter.binnen"))!.notities).toEqual([{ sleutel: "nodig.kapHandvatOnder", waarden: { n: "2" } }]);
+    const zonder = maak((ob) => { delete ob.kap!.handvat; });
+    for (const [x, id] of [[D, "r4.skelet"], [D, "r4.binnen:kapVoor.binnen"], [zonder, "r5.skelet"], [zonder, "r5.binnen:kapAchter.binnen"]] as const) expect(stapNodig(x.r, stap(x, id))?.notities ?? []).toEqual([]);
     for (const t of [nl, en] as Record<string, string>[]) expect(t["samen.handvatOpKap.uitleg"]).not.toMatch(/splitpen|split pin/);
   });
   it("HB9: elke plaat van de kap heeft een naam in de stuklijst", () => {
@@ -114,7 +121,7 @@ describe("FA25, HB5, HB7: een trap onder een kap zit binnen in de doos", () => {
 });
 
 describe("HB8, VG1: de beweging", () => {
-  it("eerst de kap, dan de trap; het handvat staat in zijn eigen stap", () => {
-    expect(beweegstappen(D.r).map((s) => [s.soort, s.laag])).toEqual([["Kap", undefined], ["Zwenk", 1]]);
+  it("FA29: eerst het handvat op de dichte kap, dan de kap, dan de trap", () => {
+    expect(beweegstappen(D.r).map((s) => [s.soort, s.laag])).toEqual([["Handvat", undefined], ["Kap", undefined], ["Zwenk", 1]]);
   });
 });

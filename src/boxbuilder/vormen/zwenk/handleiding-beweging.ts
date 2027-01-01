@@ -15,9 +15,9 @@ import { isKapScharnier } from "./schaal";
 /** VG1: de soorten van wat na de zwenkbakken opent, in hun volgorde. */
 const SOORTEN = ["Kap", "Inhoud", "Klep", "Deur", "Lade"] as const;
 /** Het woord voor de delen in de Nederlandse zin (de beeldcontrole zoekt het daar). */
-const NOEMT = { Kap: "kap", Inhoud: "los in de vakken", Klep: "klep", Deur: "deurtje", Lade: "lade" } as const;
+const NOEMT = { Handvat: "handvat", Kap: "kap", Inhoud: "los in de vakken", Klep: "klep", Deur: "deurtje", Lade: "lade" } as const;
 export interface Beweegstap {
-  soort: "Zwenk" | (typeof SOORTEN)[number];
+  soort: "Zwenk" | "Handvat" | (typeof SOORTEN)[number];
   /** De laag van de zwenkbakken (vanaf 1). */
   laag?: number;
   ids: string[];
@@ -34,13 +34,14 @@ export function beweegstappen(r: Pick<TemplateResultaat, "scharnieren" | "lades"
     // (een lade gaat door een wand, opzij; een dekseltje, een losse bak of een inzet gaat omhoog)
     return Math.abs(l.richting[1]) > 0.5 || kaal.startsWith("schuif.") ? "Inhoud" : "Lade";
   };
-  // (SA5: het handvat klapt op zijn plaats op de dichte kap: de stap van het handvat toont dat al, `handvatOpDak`)
+  // (SA5, FA29: het handvat eerst, op de dichte kap: omhoog en weer plat; in 3D klapt het met de inhoud, zie `bouwBeugel`)
   const handvat = new Set((r.scharnieren ?? []).filter((s) => s.blokken.length > 0 && s.blokken.every((id) => id.includes(HANDVAT_DEEL))).map((s) => s.id));
   // (VG1: de kap is fase 1; de onderste zwenkbakken zijn dan fase 2 en toch laag 1)
   const kap = (r.scharnieren ?? []).some((s) => isKapScharnier(s.id)) ? 1 : 0;
-  return openFasen(r).map((f) => ({ ...f, ids: f.ids.filter((id) => !handvat.has(id)) })).filter((f) => f.ids.length).flatMap((f): Beweegstap[] =>
+  const eerst: Beweegstap[] = handvat.size ? [{ soort: "Handvat", ids: [...handvat] }] : [];
+  return [...eerst, ...openFasen(r).map((f) => ({ ...f, ids: f.ids.filter((id) => !handvat.has(id)) })).filter((f) => f.ids.length).flatMap((f): Beweegstap[] =>
     f.soort === "zwenk" ? [{ soort: "Zwenk", laag: f.fase - kap, ids: f.ids }] : SOORTEN.flatMap((soort) => { const ids = f.ids.filter((id) => soortVan(id) === soort); return ids.length ? [{ soort, ids }] : []; }),
-  );
+  )];
 }
 
 /** HB8: per beweging één beeld: de doos met alles wat al open is, het deel dat nu opengaat in de actiekleur, met zijn weg. */
@@ -54,6 +55,7 @@ export function beweegBeelden(c: ReceptContext): Beeld[] {
   let stand = zwenkStand(c.r, "dicht");
   let voor = in3d(stand);
   beweegstappen(c.r).forEach((s, i) => {
+    const dicht = { stand, voor };
     stand = {
       ...stand,
       scharnieren: { ...stand.scharnieren, ...Object.fromEntries(s.ids.filter((id) => !(c.r.lades ?? []).some((l) => l.id === id)).map((id) => [id, 1])) },
@@ -86,6 +88,8 @@ export function beweegBeelden(c: ReceptContext): Beeld[] {
       else beeld.pijlen.push({ soort: "boog", van: [p[0], hoog, p[2]], naar: [q[0], hoog, q[2]], via: [(p[0] + q[0]) / 2, hoog + 20, (p[2] + q[2]) / 2] as Vec3 });
     }
     voor = na;
+    // (SA5: het handvat ligt daarna weer plat)
+    if (s.soort === "Handvat") ({ stand, voor } = dicht);
   });
   return uit.lijst;
 }

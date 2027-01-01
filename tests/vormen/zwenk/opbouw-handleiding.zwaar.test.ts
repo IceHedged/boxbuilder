@@ -67,6 +67,9 @@ const ONTWERPEN: Record<string, () => Ontwerp> = {
   "doos 1, prikken": prikken(doos1),
   "doos 1, één sluiting, geen handvat": () => kap((ob) => { ob.kap = { aantal: 1 }; }),
   "doos 1, lint, geen stopnok": () => kap((ob) => { ob.kap = { sluiting: "lint" }; (ob.armstellen!.a1 as { nok?: boolean }).nok = false; }),
+  "doos 1, lint en handvat": () => kap((ob) => { ob.kap = { sluiting: "lint", handvat: true }; }),
+  // (FA26: op een rand van 200 schuift de sluiting naast de benen van het handvat)
+  "een kleine kap met een handvat": () => { const k = structuredClone(doos1().modulair!.zwenk!.opbouw!.knopen); return metMaten({ Li: 196, Wi: 130, Hi: 50, hb: 40 }, { knopen: { r4: k.r4!, r5: k.r5! }, kap: { handvat: true } }); },
   "een kap zonder trap": () => kap((ob) => { for (const n of ["r1", "r2", "r3"]) delete ob.knopen[n]; }),
   "doos 1 op een romp eronder": () => kap((ob) => { ob.onder = "r6"; ob.knopen.r6 = { plaats: { op: "heleRand" }, koppeling: { soort: "vast" }, maten: { Hi: 40 } }; }),
   "alleen vast, midden": () => metMaten(K, { knopen: { r1: { plaats: { op: "midden" }, koppeling: { soort: "vast" } } } }),

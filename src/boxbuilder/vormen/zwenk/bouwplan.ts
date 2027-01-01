@@ -20,7 +20,7 @@ export const NOK_OP_WAND = "nokOpWand";
 export const STRIPS_OP_ROMP = "stripsOpRomp";
 export const BAKJES_OP_STRIPS = "bakjesOpStrips";
 
-/** HB3, HB6, SA3: de kap als laatste op de doos: met het linnen van haar scharnieren; SA5, FA26: dan het handvat met twee stroken linnen op het beklede dak achter. */
+/** HB3, HB6, SA3: de kap als laatste op de doos: met het linnen van haar scharnieren; FA26, FA29: daarvóór het handvat, met twee stroken linnen door het dak van de losse achterste helft. */
 export const KAP_SCHARNIEREN = "kapScharnier";
 export const HANDVAT_OP_KAP = "handvatOpKap";
 
@@ -186,12 +186,10 @@ export function zwenkBouwplan(r: TemplateResultaat): Bouwplan {
   const samen = plan ? montages(plan, (romp) => armDeelVan(codeVan.get(plan.bakken.find((b) => b.romp === romp)?.armen[0]?.blokken[0] ?? "") ?? "")).samen.filter((s) => s.delen.every((id) => aanwezig.has(id))) : [];
   // HB3: de kap na alle rompen op de doos. HB6 (voorlopig): de twee helften zijn dan al af: het linnen zit op hun kale karton, onder hun papier
   // (een eigen stap, kapstappen.ts). Hier komt alleen de vrije helft van het linnen op de wand van de doos. SA4: de sluiting zit er dan al op
-  // FA26, SA5: het handvat als laatste, met linnen op het dak (heeft de kern er linnen scharnieren voor, dan de gedeelde beelden)
-  const beugel = new Set(r.blokken.filter((b) => b.groep === "beugel").map((b) => b.id));
-  const linnen = (r.linnenScharnieren ?? []).some((x) => x.platen.some((id) => beugel.has(id)));
+  // FA26, FA29: het handvat komt op de losse achterste helft: na haar buitenbekleding (fase 3) en vóór de sluiting en haar binnenbekleding, die het linnen dekt
   const kap: SamenDef[] = !schalen.length ? [] : [
     { id: KAP_SCHARNIEREN, delen: ["bak", ...schalen.map((s) => s.romp)], verbinding: "lijm", vlak: "scharnier", ...(samen.length ? { na: [samen.at(-1)!.id] } : {}), fase: { bak: 7, ...Object.fromEntries(schalen.map((s) => [s.romp, 7])) } },
-    ...(plan?.kap?.handvat ? [{ id: HANDVAT_OP_KAP, delen: [schalen[1]!.romp, "beugel"], verbinding: linnen ? ("linnen" as const) : ("lijm" as const), na: [KAP_SCHARNIEREN], fase: { [schalen[1]!.romp]: 7, beugel: 7 } }] : []),
+    ...(plan?.kap?.handvat ? [{ id: HANDVAT_OP_KAP, delen: [schalen[1]!.romp, "beugel"], verbinding: "lijm" as const, vlak: HANDVAT_LINNEN, fase: { [schalen[1]!.romp]: 3, beugel: 7 }, voor: { [schalen[1]!.romp]: 4 } }] : []),
   ];
   return {
     delen: delen.filter(heeft),

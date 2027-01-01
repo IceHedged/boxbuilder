@@ -69,8 +69,9 @@ function metKnijper(s: StapBeelden): void {
 }
 
 /** HB6, FA26: linnen op een staande wand of onder het handvat droogt zonder gewicht; het teken van drogen (een gewicht) ook niet. */
-function zonderGewicht(s: StapBeelden): void {
-  const droog = s.nodig.drogen;
+function zonderGewicht(s: StapBeelden, wacht: boolean): void {
+  // (FA29: na het handvat is het volgende werk dezelfde helft: "ga intussen verder met" klopt daar niet)
+  const droog = wacht && s.nodig.drogen ? { sleutel: s.nodig.drogen.sleutel } : s.nodig.drogen;
   const verder = droog?.sleutels?.onderdeel !== undefined;
   s.nodig = { ...s.nodig, hulp: s.nodig.hulp.filter((h) => h.sleutel !== "hulp.gewicht"), ...(droog ? { drogen: { ...droog, sleutel: `drogen.kapLinnen${verder ? "Verder" : ""}` } } : {}) };
   for (const b of s.beelden) b.symbolen = b.symbolen.filter((x) => x.soort !== "drogen");
@@ -86,7 +87,7 @@ export const werkBij: NonNullable<VormHandleiding["werkBij"]> = (_o, r: Template
     if (!h) return;
     if (s.romp && h.soort === "bouw" && h.onderdeel === "bak") for (const b of s.beelden) metGaten(b, s.romp.voor, gaten);
     if (trapStapVan(r, h.samenvoeging)?.soort === "nok") metKnijper(s);
-    if (h.samenvoeging === SAMEN_KAP.scharnier || h.samenvoeging === SAMEN_KAP.handvat) zonderGewicht(s);
+    if (h.samenvoeging === SAMEN_KAP.scharnier || h.samenvoeging === SAMEN_KAP.handvat) zonderGewicht(s, h.samenvoeging === SAMEN_KAP.handvat);
     if (!opbouw || !s.romp) return;
     if (h.samenvoeging?.startsWith("klepPlaatsen")) {
       const wand = spiegelWand(r, s.romp.id);

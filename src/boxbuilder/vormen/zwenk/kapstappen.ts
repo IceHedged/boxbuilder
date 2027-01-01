@@ -17,8 +17,8 @@ export const SAMEN_KAP = { scharnier: "kapScharnier", handvat: "handvatOpKap" } 
 export const KAP_LINNEN = "kapLinnen";
 /** FA26, SA5: het onderdeel van het handvat in het bouwplan. */
 export const HANDVAT_DEEL = "beugel";
-/** FA26 (voorlopig): een strook linnen per been: zo breed als het been, en zo lang op het been en op het dak. */
-export const HANDVAT_LINNEN = { breedte: 15, lijm: 20 } as const;
+/** FA26 (voorlopig): een strook linnen per been, zo breed als het been: 20 op het been en 20 door het dak en erbinnen; de snede is 1 langer en 1 breed. */
+export const HANDVAT_LINNEN = { breedte: 15, lijm: 20, snede: 16, spleet: 1 } as const;
 
 const mm = (x: number) => String(Math.round(x * 10) / 10).replace(".", ",");
 const kapVan = (r: Pick<Doos, "modulair">) => r.modulair?.zwenk?.kap;
@@ -57,16 +57,22 @@ export function kapStappen(r: Doos, uit: Stap[]): void {
     const [na] = uit.splice(j, 1);
     uit.splice(i + 1, 0, na!);
     const { vlak, scharnieren } = op;
+    // (niet het linnen van het handvat: dat komt in zijn eigen stap)
+    const stroken = op.nieuw.filter((id) => scharnieren.includes(id.split(":")[0]!));
     uit.splice(i + 2, 0, {
       id: KAP_LINNEN, soort: "greep", vormstap: KAP_LINNEN, kop: { sleutel: "hkop.kapLinnen" }, uitleg: { sleutel: "huitleg.kapLinnen" }, bouw: [], codes: na!.codes,
-      ...(vlak ? { vlak } : {}), scharnieren, zichtbaar: [...uit[i]!.zichtbaar, ...na!.zichtbaar, ...op.nieuw.filter((id) => id.includes(":"))], nieuw: op.nieuw.filter((id) => id.includes(":")),
+      ...(vlak ? { vlak } : {}), scharnieren, zichtbaar: [...uit[i]!.zichtbaar, ...na!.zichtbaar, ...stroken], nieuw: stroken,
     });
     delete op.vlak;
     op.scharnieren = [];
   }
   // (BC10: het linnen blijft op elke helft te zien, ook zolang zij los is)
   const linnen = op ? op.zichtbaar.filter((id) => id.includes(":")) : [];
-  for (const s of uit.slice(uit.findIndex((x) => x.id === KAP_LINNEN) + 1)) if (isKaphelft(r, s.onderdeel)) s.zichtbaar = [...new Set([...s.zichtbaar, ...linnen.filter((id) => id.endsWith(`:${kap.schalen.find((x) => x.romp === s.onderdeel)!.blokken.wand}`))])];
+  for (const s of uit.slice(uit.findIndex((x) => x.id === KAP_LINNEN) + 1)) {
+    // (FA29: het handvat komt op de losse achterste helft)
+    const helft = s.samenvoeging === SAMEN_KAP.handvat ? kap.schalen[1] : kap.schalen.find((x) => x.romp === s.onderdeel);
+    if (helft) s.zichtbaar = [...new Set([...s.zichtbaar, ...linnen.filter((id) => id.endsWith(`:${helft.blokken.wand}`))])];
+  }
   for (const s of uit) {
     if (isKaphelft(r, s.onderdeel) && s.soort === "bekleed") s.uitleg = { sleutel: s.fase === 6 ? (kap.sluiting === "penLus" ? "huitleg.kapBinnenSluiting" : "huitleg.kapBinnen") : "huitleg.kapBuiten" };
     else if (s.onderdeel === HANDVAT_DEEL && s.soort === "bouw") s.uitleg = { sleutel: "huitleg.kapHandvatLagen", waarden: { n: String(s.nieuw.length) } };
@@ -111,7 +117,11 @@ export function kapNodig(r: Doos, s: Pick<HStap, "id" | "vormstap" | "samenvoegi
   if (!kap) return undefined;
   if (s.vormstap === KAP_LINNEN) return { hulp: [{ sleutel: "hulp.potlood" }], notities: [{ sleutel: "nodig.kapLinnenVrij" }] };
   if (s.samenvoeging === SAMEN_KAP.scharnier) return { hulp: [{ sleutel: "hulp.vouwbeen" }], notities: [{ sleutel: "nodig.kapDichtDrogen" }] };
-  if (s.samenvoeging === SAMEN_KAP.handvat) return { hulp: [{ sleutel: "hulp.vouwbeen" }], notities: [{ sleutel: "nodig.kapHandvatLinnen", waarden: { b: mm(HANDVAT_LINNEN.breedte), l: mm(2 * HANDVAT_LINNEN.lijm) } }, { sleutel: `nodig.kapTillen${kap.sluiting === "lint" ? "Lint" : ""}` }] };
+  if (s.samenvoeging === SAMEN_KAP.handvat) return { notities: [{ sleutel: "nodig.kapHandvatLinnen", waarden: { b: mm(HANDVAT_LINNEN.breedte), l: mm(2 * HANDVAT_LINNEN.lijm) } }, { sleutel: `nodig.kapTillen${kap.sluiting === "lint" ? "Lint" : ""}` }] };
   if (s.soort === "bekleed" && s.onderdeel === HANDVAT_DEEL) return { notities: [{ sleutel: "nodig.kapHandvatHoek" }] };
+  // FA26, FA29: het dak met de sneden: haar sneden komen bij de naad; bij het binnen bekleden ligt het handvat plat onder het dak
+  const achter = kap.schalen[1];
+  if (kap.handvat && s.onderdeel === achter.romp && s.soort === "bouw") return { notities: [{ sleutel: "nodig.kapSneden", waarden: { dak: r.blokken.find((b) => b.id === achter.blokken.dak)?.code ?? "", m: mm(kap.handvat.sneden[0]!.y) } }] };
+  if (kap.handvat && s.onderdeel === achter.romp && s.soort === "bekleed" && s.fase === 6) return { notities: [{ sleutel: "nodig.kapHandvatOnder", waarden: { n: String(kap.handvat.blokken.length) } }] };
   return undefined;
 }

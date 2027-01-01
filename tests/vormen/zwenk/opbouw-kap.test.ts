@@ -7,6 +7,7 @@ import { vulBekleding } from "../../../src/boxbuilder/kern/bekleding/toewijzing"
 import { leesOntwerp, schrijfOntwerp } from "../../../src/boxbuilder/kern/bestand";
 import { kb5Van } from "../../../src/boxbuilder/kern/botsing-baan";
 import { regelsVan } from "../../../src/boxbuilder/kern/contract/vormen-regels";
+import { verzamel } from "../../../src/boxbuilder/kern/cricut/verzamelen";
 import { schuiven } from "../../../src/boxbuilder/kern/modulair/schuiven";
 import { pasToe } from "../../../src/boxbuilder/kern/modulair/gereedschap";
 import { dichteWandenVan, rompNamen } from "../../../src/boxbuilder/kern/modulair/rompen";
@@ -24,7 +25,7 @@ import { rompNaamVan } from "../../../src/boxbuilder/vormen/zwenk/namen";
 import { DOOS, rompMaten } from "../../../src/boxbuilder/vormen/zwenk/zones";
 import { opbouwVan, zonderRomp, type Knoop, type Opbouw } from "../../../src/boxbuilder/vormen/zwenk/opbouw";
 import { splitpenBlokken } from "../../../src/boxbuilder/vormen/zwenk/regels";
-import { kapFouten } from "../../../src/boxbuilder/vormen/zwenk/schaal";
+import { kapFouten, naastHandvat } from "../../../src/boxbuilder/vormen/zwenk/schaal";
 import { trapStellen } from "../../../src/boxbuilder/vormen/zwenk/trap-regels";
 import { doos1, metMaten } from "../../../src/boxbuilder/vormen/zwenk/voorbeeld-opbouw";
 
@@ -45,7 +46,7 @@ describe("SA1, SA2: de maten", () => {
     expect(R.meldingen).toEqual([]);
   });
   it("H18.3: de lange wand dekt de kopse kanten, het dak ligt op de halve kopwanden", () => {
-    expect([plaat("SZZK"), plaat("SDZK"), plaat("SVZK")]).toEqual([[264, 95, 2], [264, 89.5, 2], [89.5, 93, 4]]);
+    expect([plaat("SZZK"), plaat("SDZK"), plaat("SDZKR"), plaat("SVZK")]).toEqual([[264, 95, 2], [264, 89.5, 1], [264, 89.5, 1], [89.5, 93, 4]]);
     const b = new Map(R.blokken.map((x) => [x.id, x]));
     expect([b.get("r4~SZ")!.min, b.get("r4~SZ")!.max]).toEqual([[-132, 62.2, 90], [132, 157.2, 92]]);
     expect([b.get("r4~SD")!.min, b.get("r4~SD")!.max]).toEqual([[-132, 155.2, 0.5], [132, 157.2, 90]]);
@@ -203,29 +204,58 @@ describe("SA4, SA5, FA6: de sluiting en het handvat", () => {
     expect(plat.max[2]).toBeCloseTo(-10.5, 6);
     expect(op.max[1]).toBeCloseTo(202.6, 6);
   });
-  it("FA26: twee stroken linnen van 15 × 24,5 om het eind van de benen: 10 op het dak, langs het eind omhoog, 10 op het been", () => {
-    // 10 + 2 lagen van 2 + 0,4 papier + 10 = 24,4, naar boven op 0,5
-    expect(PLAN.kap!.handvat!.strook).toEqual({ breedte: 15, lengte: 24.5, aantal: 2 });
-    expect(R.bekleding.find((v) => v.id === "scharnier.handvat")!.extra!.stroken).toEqual([{ code: "scharnier.handvat", breedte: 15, lengte: 24.5, aantal: 2 }]);
+  it("FA26: twee stroken linnen van 15 × 40: 20 op de onderkant van een been, door het dak (2), en 18 binnen op het karton, van de naad af", () => {
+    expect(PLAN.kap!.handvat!.strook).toEqual({ breedte: 15, lengte: 40, aantal: 2, lijm: 20, binnen: 18 });
+    expect(R.bekleding.find((v) => v.id === "scharnier.handvat")!.extra!.stroken).toEqual([{ code: "scharnier.handvat", breedte: 15, lengte: 40, aantal: 2 }]);
     expect(vulBekleding(O).bekleding!.find((b) => b.vlakken === "scharnier.handvat")!.papier).toBe("linnen");
     const s = R.linnenScharnieren!.filter((x) => x.vlak === "scharnier.handvat");
-    expect(s.map((x) => [x.id, x.platen, x.draai, x.breedte, x.lengte])).toEqual([1, 2].map((i) => [`r5.handvat.linnen.${i}`, ["r5~beugel.2", "r5~SD"], "r5.handvat", 24.5, 15]));
+    expect(s.map((x) => [x.id, x.platen, x.draai, x.breedte, x.lengte])).toEqual([1, 2].map((i) => [`r5.handvat.linnen.${i}`, ["r5~beugel.1", "r5~SD"], "r5.handvat", 40, 15]));
     const maat = (b: { min: number[]; max: number[] }, i: number) => Math.round((b.max[i]! - b.min[i]!) * 10) / 10;
+    const dak = R.blokken.find((b) => b.id === "r5~SD")!;
     for (const x of s) {
-      const [been, dak] = x.stroken;
-      expect([maat(been, 0), maat(dak, 0), maat(dak, 2)]).toEqual([15, 15, 10]);
-      expect([been.volgt, dak.volgt]).toEqual(["r5~beugel.2", "r5~SD"]);
-      // de strook op het dak komt tot de naad, niet erover
-      expect(dak.max[2]).toBeCloseTo(-0.5, 9);
+      const [been, door] = x.stroken;
+      expect([maat(been, 0), maat(been, 2), maat(door, 0), maat(door, 2)]).toEqual([15, 20, 15, 18]);
+      expect([been.volgt, door.volgt]).toEqual(["r5~beugel.1", "r5~SD"]);
+      // op de onderkant van het been; de andere helft van de bovenkant tot onder het karton van het dak
+      expect(been.max[1]).toBeCloseTo(R.blokken.find((b) => b.id === "r5~beugel.1")!.min[1], 9);
+      expect(door.max[1]).toBeCloseTo(dak.max[1], 9);
+      expect(door.min[1]).toBeCloseTo(dak.min[1] - 0.4, 9);
     }
+    // omhoog gaat het linnen op het been mee en blijft het recht boven de snede
+    const dicht = standInFasen(R, 0);
+    const op = standVan(R, { ...dicht, scharnieren: { ...dicht.scharnieren, "r5.handvat": 1 } }, s.map((x) => x.stroken[0]));
+    for (const b of op) expect(omhulling([b]).max[2]).toBeCloseTo(-10.5, 6);
   });
-  it("FA26, BO7: geen splitpennen en geen gaten in het dak of de beugel; de twee schalen zijn één soort", () => {
+  it("FA26: twee sneden van 16 × 1 in het dak achter, 10 van de naad, recht onder de benen; als snijlijn in het snijbestand en op het vel", () => {
+    const sneden = [{ x: 71.5, y: 10, l: 16, b: 1 }, { x: 176.5, y: 10, l: 16, b: 1 }];
+    expect(R.karton.find((k) => k.code === "SDZKR")).toMatchObject({ aantal: 1, lengte: 264, breedte: 89.5, gaten: sneden });
+    expect(R.karton.filter((k) => k.gaten?.length).map((k) => k.code)).toEqual(["SDZKR"]);
+    expect(PLAN.kap!.handvat!.sneden).toEqual(sneden);
+    // het midden van elke snede is het midden van een been
+    expect(PLAN.kap!.handvat!.punten.map((p) => p[0] + 132)).toEqual(sneden.map((g) => g.x + 8));
+    const deel = verzamel(vulBekleding(O), R).flatMap((g) => g.delen).filter((d) => d.sneden.length && d.id.startsWith("karton:"));
+    expect(deel.map((d) => [d.code, d.sneden.length])).toEqual([["SDZKR", 8]]);
+    // karton van 3: 17 binnen
+    expect(berekenTemplate({ ...O, instellingen: { ...O.instellingen, t: 3 } }).modulair!.zwenk!.kap!.handvat!.strook).toMatchObject({ lengte: 40, binnen: 17 });
+  });
+  it("FA26: het lipje van een pen ligt naast de benen: de automatische plaats schuift naar buiten, of naar binnen als daar geen 30 tot het eind is", () => {
+    expect(naastHandvat([58.08, 205.92], 132, 8)).toEqual([58.08, 205.92]);
+    expect(naastHandvat([44, 156], 100, 8)).toEqual([33.5, 166.5]);
+    expect(naastHandvat([33, 117], 75, 8)).toEqual([36.5, 113.5]);
+    expect(naastHandvat([100], 100, 8)).toEqual([100]);
+    const o = met({ knopen: KAP, kap: { handvat: true } }, { Li: 196, Wi: 180, Hi: 50, hb: 40 });
+    const r = berekenTemplate(o);
+    expect([r.sluiting!.posities, r.sluiting!.vastgezet, kb5Van(r)]).toEqual([[33.5, 166.5], false, []]);
+    // een eigen plaats van de gebruiker blijft
+    expect(berekenTemplate({ ...o, sluiting: { posities: [44, 156] } } as Ontwerp).sluiting!.posities).toEqual([44, 156]);
+  });
+  it("FA26, BO7: geen splitpennen en geen boorgaten in het dak of de beugel; alleen het dak achter is een eigen soort", () => {
     const g = boorgaten(R)!;
-    expect([g.ZH, g.SDZK]).toEqual([undefined, undefined]);
+    expect([g.ZH, g.SDZK, g.SDZKR]).toEqual([undefined, undefined, undefined]);
     expect(boorgatTelling(R).perCode).toMatchObject({ B: 4 });
     expect([PLAN.splitpen.aantal, R.hulpmiddelen!.find((h) => h.code === "splitpenBeen")!.aantal]).toEqual([16, 16]);
     expect(splitpenBlokken(R)).toHaveLength(16);
-    expect(R.karton.filter((k) => /ZK/.test(k.code)).map((k) => [k.code, k.aantal])).toEqual([["SZZK", 2], ["SDZK", 2], ["SVZK", 4]]);
+    expect(Object.fromEntries(R.karton.filter((k) => /ZK/.test(k.code)).map((k) => [k.code, k.aantal]))).toEqual({ SZZK: 2, SDZK: 1, SDZKR: 1, SVZK: 4 });
   });
   it("een dak dat te klein is: `kapHandvat` met de kleinste maten; zonder handvat kan het wel, en zijn de schalen gelijk", () => {
     const klein = (kap: Opbouw["kap"]) => met({ knopen: KAP, ...(kap ? { kap } : {}) }, { Li: 100, Wi: 80, Hi: 50, hb: 40 });
@@ -318,6 +348,8 @@ describe("HB3, HB6: het bouwplan; GG3: het bestand", () => {
     const b = regelsVan(R).bouwplan!(R, R.bekleding as never)!;
     expect(b.delen.filter((d) => d.soort === "schaal").map((d) => [d.id, d.naam])).toEqual([["r4", "box.romp.kapVoor"], ["r5", "box.romp.kapAchter"]]);
     expect(b.samen.map((s) => s.id).slice(-2)).toEqual(["kapScharnier", "handvatOpKap"]);
+    // FA29: het handvat na het buitenpapier van de achterste helft, vóór haar sluiting en haar binnenpapier
+    expect(b.samen.at(-1)).toEqual({ id: "handvatOpKap", delen: ["r5", "beugel"], verbinding: "lijm", vlak: "scharnier.handvat", fase: { r5: 3, beugel: 7 }, voor: { r5: 4 } });
     expect(b.samen.find((s) => s.id === "kapScharnier")).toMatchObject({ verbinding: "lijm", vlak: "scharnier", na: ["bakjesOpStrips.r3"], fase: { bak: 7, r4: 7, r5: 7 } });
     // elk blok in precies één onderdeel
     for (const x of R.blokken) expect(b.delen.filter((d) => d.bij(x)).length, x.id).toBe(1);
