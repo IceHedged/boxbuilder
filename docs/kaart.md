@@ -69,7 +69,7 @@ Het contract van elke module (teksten, meldingen, tests) staat in `src/boxbuilde
 - Bron: `src/boxbuilder/kern/modulair/module/klep.ts`, `src/boxbuilder/kern/modulair/module/venster.ts`, `src/boxbuilder/kern/modulair/module/acrylspiegel.ts`, `src/boxbuilder/kern/modulair/klep-wand.ts`
 - Tests van het contract: `tests/h27-klep.test.ts`, `tests/h27-greep-f.test.ts`, `tests/h27-beeld-f.test.ts`, `tests/h27-bediening-g.test.ts`
 - Andere tests met deze naam: `tests/h27-097-kubusklep.test.ts`, `tests/h30-venster.test.ts`, `tests/h30-venster.zwaar.test.ts`, `tests/ui-boxbuilder/systeemvensters.test.ts`, `tests/ui/venster-087.spec.ts`
-- Regelboek: 27.16 (regel 3118–3133), 27.23 (regel 3367–3430), 27.25 (regel 3457–3538), 27.27 (regel 3593–3661), 30.3 (regel 5138–5150)
+- Regelboek: 27.16 (regel 3118–3133), 27.23 (regel 3367–3430), 27.25 (regel 3457–3538), 27.27 (regel 3593–3661), 30.3 (regel 5142–5154)
 - Voorbeelden: `theedoos`, `luikjes`, `leeg`
 
 ### deurtje
@@ -93,7 +93,7 @@ Het contract van elke module (teksten, meldingen, tests) staat in `src/boxbuilde
 - Bron: `src/boxbuilder/kern/modulair/module/inzet.ts`, `src/boxbuilder/kern/modulair/uitsnede-bewerking.ts`
 - Tests van het contract: `tests/h29-inzet.test.ts`, `tests/h29-inzet-module.test.ts`
 - Andere tests met deze naam: `tests/h29-091.test.ts`, `tests/h29-bediening.test.ts`, `tests/h29-regeldocument.test.ts`, `tests/h29-svgpad-uitvoer.test.ts`, `tests/h29-svgpad-uitvoer.zwaar.test.ts`, `tests/h29-svgpad.test.ts`, `tests/h29-uitsnede.test.ts`, `tests/ui/inzet-087.spec.ts`
-- Regelboek: 29.2 (regel 4995–5004), 29.3 (regel 5005–5013), 29.4 (regel 5014–5023), 29.5 (regel 5024–5030), 29.9 (regel 5064–5094)
+- Regelboek: 29.2 (regel 4999–5008), 29.3 (regel 5009–5017), 29.4 (regel 5018–5027), 29.5 (regel 5028–5034), 29.9 (regel 5068–5098)
 - Voorbeelden: –
 
 ### plateau

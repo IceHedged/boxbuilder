@@ -4716,9 +4716,9 @@ Het venster Opbouw bestaat (`ui/studio/Opbouw.svelte`, 114 regels; het kan nu al
 | --- | --- |
 | HB1 | De handleiding loopt per laag: eerst laag 0, dan laag 1, tot en met laag 4 (B8). |
 | HB2 | Elke romp wordt eerst los gebouwd en bekleed, met haar modules (20.6 en 20.9: elk onderdeel eerst los). Gelijke rompen samen (OB7, GV5). |
-| HB3 | Daarna het samenvoegen, van onder naar boven. Per ouder: eerst de vaste rompen, dan de rompen aan een armstel, dan de losse rompen, als laatste de kap. |
+| HB3 | Daarna het samenvoegen, van onder naar boven. Per ouder: eerst de armen op de ouder en haar binnenkant, dan de vaste rompen, dan de bakken op de armen, dan de losse rompen, als laatste de kap (FA21). |
 | HB4 | (Bij de werkwijze boren gelden BO14 tot en met BO19 in plaats van deze regel.) Een armstel is een eigen onderdeel. De bestaande stappen van de zwenkdoos gelden voor elke laag: gaten aftekenen en prikken, armen lijmen en bekleden, armen met splitpennen op de ouder, de bak op de armen (`armenOpDoos`, `bakkenOpArmen`). |
-| HB5 | De middenbak wordt gelijmd vóór de armen op de doos komen. Een stopnok wordt gelijmd vóór de strips. |
+| HB5 | De middenbak wordt gelijmd nadat de armen op de doos zitten en de doos binnen bekleed is (FA21). Een stopnok wordt gelijmd vóór de strips. |
 | HB6 | Uitzondering op HB2: een linnen scharnier komt vóór de buitenbekleding (20.6, het linnen scharnier). Een schaal wordt dus eerst met het scharnier aan de ouder gezet en daarna buiten bekleed. |
 | HB7 | De trap: eerst alle bakjes, dan de strips op de ouder, dan de bakjes van onder naar boven op de strips, met de strip rechtop. |
 | HB8 | De laatste stap controleert de beweging in de volgorde van VG1. |
@@ -4761,6 +4761,10 @@ Het venster Opbouw bestaat (`ui/studio/Opbouw.svelte`, 114 regels; het kan nu al
 | FA22 | **Kant van het handvat** (MO3; besluit gebruiker). Het handvatschot staat "op de lange zijde" (het schot loopt langs de lange zijde van de bak; de standaard) of "op de korte zijde". De keuze zet zelf het doorlopende schot in die richting: een lege bak krijgt twee gelijke vakken, een bak met vakken draait haar indeling. |
 | FA23 | **Smalle vakken in een romp van de opbouw** (V4 in 12.2; besluit gebruiker). In een romp op de rand van een opbouw mag een vak een verhouding tot 1 : 10 hebben in plaats van 1 : 4 (een vastgezette vmax die groter is, gaat voor); vmin blijft 20. Zo toont het paneel Vakken ook het schot over de lange zijde. Andere dozen veranderen niet. |
 | FA24 | **Stopnok aan of uit** (AT4; besluit gebruiker). Het armstel trap krijgt het veld `nok` (ontbreekt: aan). Uit: geen nok in karton, 3D, stuklijst en handleiding; het eerste draaipunt zit dan op 12 van de kopwand en de trap mag korter zijn (AT7). De app zegt dat de trap zonder stopnok niet vanzelf open blijft staan. |
+| FA25 | **Trap onder een kap** (ZO8, voorlopig, fase F). De kap staat in hetzelfde vlak als de wand van de doos. De strips van een trap liggen daarom tegen de bakjes en binnen de wand van de doos, op een vulring; de stopnok zit binnen en de koppen van de splitpennen buiten op de doos. Wat in de doos in de baan van de strips staat, wordt geweigerd. |
+| FA26 | **Handvat op de kap** (SA5, voorlopig, fase F). Een splitpen recht door het dak laat de beugel wel draaien maar niet omhoog klappen. De beugel hangt daarom met twee stroken linnen aan het dak: om elk been een strook van 15 breed, het scharnier 10 van de naad. Geen splitpennen en geen boorgaten in het dak. |
+| FA27 | **Ketting onder een kap** (SA7, voorlopig, fase F). Een zwenkbak aan een ketting direct op de doos kan onder een kap niet: de armen gaan door de kopwand. Weigering met reden en remedie. Een ketting op een vaste bak onder de kap mag. |
+| FA28 | **Kleine trap** (AT3, AT4, voorlopig, fase F). Bij een bakje lager dan 27 zit het draaipunt 12 tot 15 boven de onderkant; het laagste bakje is 24. Een lage stopnok is breder dan 15, zodat zij ten minste 100 mm² houdt. |
 
 **Aanvulling 1 (31 december 2026): de gaten boren, armen van 2 lagen.** De gebruiker deed een proef met grijsbord van 2 mm en splitpennen (been 12 mm, breedste punt 3 mm). Twee lagen grijsbord zijn genoeg voor een arm; een geboord gat van 3 mm geeft een stevige verbinding. Deze aanvulling gaat vóór de regels hierboven waar zij iets anders zegt.
 
