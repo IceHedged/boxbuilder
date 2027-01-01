@@ -12,6 +12,7 @@ import type { Basis, BasisRegel } from "../modulair/basis";
 import type { RompDeel } from "../modulair/module/gedeeld";
 import type { BasisWissel } from "../modulair/basis-wissel";
 import type { Kant, Modulair } from "../modulair/boom";
+import type { EigenModule, ModuleRomp } from "../modulair/eigen-module";
 import type { Gereedschap, Weigering } from "../modulair/gereedschap";
 import type { BasisInvoer, RompKnoop, RompNaam } from "../modulair/romp-bediening";
 import type { SchuifSleutel } from "../modulair/schuiven";
@@ -169,6 +170,8 @@ export interface VormRegels {
   eigenKnopen?(o: Ontwerp): RompKnoop[];
   /** H9, GP4 (V582): Greep op de lade buiten de rompen: haar greep wisselt. */
   wisselGreep?(o: Ontwerp): Gereedschap;
+  /** H3, 27.35 MO6 (0.9.12): een romp als eigen module: haar binnenmaat en haar deel van de module, of een weigering. Plaatsen gaat met het gereedschap van de vorm. Ontbreekt: alleen een cel. */
+  bewaarRomp?(o: Ontwerp, romp: string, weiger: Weiger): { maat: EigenModule["maat"]; romp: Omit<ModuleRomp, "basis"> } | Weigering;
   /** H3: de fouten tussen de rompen, elk met een sleutel: alleen een NIEUWE fout weigert (MR22). */
   fouten?(o: Ontwerp, weiger: Weiger): { sleutel: string; weigering: Weigering }[];
   /** H3, RP6 (V842): de weigering om van basis te wisselen zolang een andere romp inhoud heeft; ontbreekt: `basisRompen`. */
