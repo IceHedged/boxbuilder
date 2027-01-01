@@ -1,0 +1,59 @@
+// H27, 27.35 AK2, AK7, BO2, BO6, BO15 (0.9.12, fase D): de splitpennen per armstel voor de handleiding: welke bakken aan een
+// ouder hangen, welke splitpen en welk gat bij elk onderdeel horen, en het onderdeel van de armen van elke maat. Alles
+// komt uit het plan (`plan.bakken[].maten`, `plan.splitpen`). Dit bestand hoort bij de lichte laag: geen import van de
+// regels. Zuivere functies, geen DOM. Alle maten in mm.
+import type { Plaat } from "../../kern/bouwstenen/karton";
+import { BASIS } from "../../kern/modulair/basis";
+import type { Blok3D } from "../../kern/ruimte";
+import type { Hulpmiddel, TemplateResultaat } from "../../kern/templates/type";
+
+type Plan = NonNullable<NonNullable<TemplateResultaat["modulair"]>["zwenk"]>;
+type Bak = Plan["bakken"][number];
+type Resultaat = { modulair?: TemplateResultaat["modulair"]; blokken?: readonly Blok3D[]; karton?: readonly Plaat[]; hulpmiddelen?: readonly Hulpmiddel[] };
+
+const DOOS = BASIS.zwenk.segment;
+/** Het onderdeel van de armen in het bouwplan; armen van een andere maat (ZA2, AK7): "arm.2". */
+export const ARM_DEEL = "arm";
+export const isArmDeel = (id: string | undefined): boolean => id === ARM_DEEL || !!id?.startsWith(`${ARM_DEEL}.`);
+/** AK7: het onderdeel van de armen met deze code (ZA → "arm", ZA2 → "arm.2"). */
+export const armDeelVan = (code: string): string => { const n = /(\d+)$/.exec(code)?.[1]; return n === undefined ? ARM_DEEL : `${ARM_DEEL}.${n}`; };
+
+/** De maten 3 en 4 in een zin: "3 / 4" (zoals de zin op het grijsbordvel, BO9). */
+export const maatLijst = (xs: readonly number[]): string => [...new Set(xs)].sort((a, b) => a - b).map((x) => String(Math.round(x * 1e4) / 1e4).replace(".", ",")).join(" / ");
+
+/** RP5: het onderdeel van een romp ("" = de doos); gelijke rompen: dat van de eerste. */
+export function deelVan(r: Pick<Resultaat, "modulair">, romp: string | undefined): string {
+  return romp === undefined || romp === DOOS ? "" : ((r.modulair?.rompDelen ?? []).find((d) => d.romp === romp || (d.ook ?? []).some((v) => v === `${romp}~`))?.id ?? romp);
+}
+
+/** HB3: de zwenkbakken aan de armen van deze ouder (het onderdeel; "" = de doos). */
+export const bakkenOp = (r: Pick<Resultaat, "modulair">, ouder: string): Bak[] => r.modulair!.zwenk!.bakken.filter((b) => deelVan(r, b.maten?.ouder) === ouder);
+
+/** BO2, AK7: het gat van het armstel van een bak; zonder opbouw dat van het plan. */
+export const gatVan = (plan: Plan, bak: Bak): number => bak.maten?.gat ?? plan.splitpen.gat;
+
+/**
+ * AK7, BO2: de splitpen van het armstel van een bak. De speling van het gat is in een ontwerp overal gelijk, dus de doorsnee volgt
+ * uit het gat. De lengte staat in de stuklijst bij de regel met die doorsnee; zonder die regel: die van het plan.
+ */
+export function penVan(r: Resultaat, bak: Bak): { doorsnee: number; lengte: number } {
+  const { splitpen } = r.modulair!.zwenk!;
+  const doorsnee = Math.round((gatVan(r.modulair!.zwenk!, bak) - (splitpen.gat - splitpen.doorsnee)) * 1e4) / 1e4;
+  const lengte = doorsnee === splitpen.doorsnee ? splitpen.lengte : ((r.hulpmiddelen ?? []).find((h) => h.code.startsWith("splitpen") && h.breedte === doorsnee)?.lengte ?? splitpen.lengte);
+  return { doorsnee, lengte };
+}
+
+/** AK7, BO15: de bakken waarvan de splitpennen door dit onderdeel gaan: de armen van een maat, de doos, of een romp (haar eigen armen en die zij draagt). */
+export function bakkenBij(r: Resultaat, onderdeel: string): Bak[] {
+  const { bakken } = r.modulair!.zwenk!;
+  if (isArmDeel(onderdeel)) {
+    const code = new Map((r.blokken ?? []).map((b) => [b.id, b.code]));
+    const lijst = bakken.filter((b) => b.armen.some((a) => armDeelVan(code.get(a.blokken[0]!) ?? "") === onderdeel));
+    return lijst.length ? lijst : [...bakken];
+  }
+  const ouder = onderdeel === DOOS ? "" : onderdeel;
+  return bakken.filter((b) => deelVan(r, b.maten?.ouder) === ouder || (ouder !== "" && deelVan(r, b.romp) === ouder));
+}
+
+/** BO15, AK7: de doorsneden van de gaten in een onderdeel. */
+export const gatenBij = (r: Resultaat, onderdeel: string): number[] => bakkenBij(r, onderdeel).map((b) => gatVan(r.modulair!.zwenk!, b));

@@ -4,10 +4,11 @@
 // buitenpapier, dan de twee gaten van elke arm; met de bestaande priem (de priem van het prikken van 27.31).
 // Eén handeling per beeld (H25). Geen DOM. Alle maten in mm.
 import type { Beeld } from "../../kern/instructie/handeling";
-import { Beelden, delenVan, g, zijvlakMet, zin, type ReceptContext } from "../../kern/instructie/recept";
+import { Beelden, delenVan, zijvlakMet, zin, type ReceptContext } from "../../kern/instructie/recept";
 import { blokTussen, omhulling, type Blok3D, type Vec3 } from "../../kern/ruimte";
 import { boorgaten } from "./boorgaten";
 import { boorDelen } from "./boorstap";
+import { maatLijst } from "./splitpennen";
 import { met, priemen, schijf, VOOR } from "./handleiding-gereedschap";
 import { GROEP_ARM, zwenkMaten } from "./regels";
 
@@ -48,20 +49,21 @@ export function boorBeelden(c: ReceptContext): Beeld[] {
     const lagen = arm ? Math.max(1, deel.blokken.filter((id) => id.replace(/\.\d+$/, "") === eerste.id.replace(/\.\d+$/, "")).length) : 1;
     const dik = lagen * m.t;
     const blok: Blok3D = { ...blokTussen(eerste.id, code, eerste.groep, [0, 0, 0], [plaat.lengte, dik, plaat.breedte]), materiaal: "karton" };
-    const d = punten[0]!.d;
+    // (AK7: de gaten van één deel kunnen per armstel een andere doorsnee hebben)
+    const d = maatLijst(punten.map((q) => q.d));
     const op = punten.map((q): Vec3 => [q.x, dik, plaat.breedte - q.y]);
     const stuks = deel.blokken.length / lagen;
     const b = uit.voeg({
       soort: "plaatsen",
-      zin: arm ? zin("beeld.boorArm", { code, d: g(d) }) : zin("beeld.boorGaten", { code, d: g(d), n: String(punten.length) }),
+      zin: arm ? zin("beeld.boorArm", { code, d }) : zin("beeld.boorGaten", { code, d, n: String(punten.length) }),
       noemt: [code],
-      delen: [...delenVan([blok], () => "actie"), ...delenVan(op.map((q, i) => schijf(`gat.${i}`, q, 1, 1, d)), () => "rest")],
+      delen: [...delenVan([blok], () => "actie"), ...delenVan(op.map((q, i) => schijf(`gat.${i}`, q, 1, 1, punten[i]!.d)), () => "rest")],
       symbolen: stuks > 1 ? [{ soort: "herhaal", tekst: `× ${stuks}` }] : [],
     });
     const index = zijvlakMet(blok, [0, 1, 0]);
     if (index !== undefined) b.doel = [{ blok: blok.id, index }];
     for (const q of op) kruisje(b, q);
-    boor(b, op[0]!, d);
+    boor(b, op[0]!, punten[0]!.d);
   }
   return uit.lijst;
 }
@@ -72,7 +74,7 @@ export function boorBeelden(c: ReceptContext): Beeld[] {
  * wand). Dan, als de armen in deze stap komen, de twee gaten van elke arm: de armen liggen plat (`armen`: per arm haar
  * lagen), de priem boven de eerste.
  */
-export function prikBeelden(c: ReceptContext, uit: Beelden, toneel: Blok3D[], wand: Blok3D[], punten: Vec3[], namen: string, armen?: { plat: Blok3D[]; code: string; aantal: number }): void {
+export function prikBeelden(c: ReceptContext, uit: Beelden, toneel: Blok3D[], wand: Blok3D[], punten: Vec3[], namen: string, armen?: { plat: Blok3D[]; code: string; codes: string[]; aantal: number }): void {
   const d = c.r.modulair!.zwenk!.splitpen.gat;
   if (wand.length && punten.length) {
     // (de binnenkant van de achterste wand: haar vlak naar +z)
@@ -106,7 +108,7 @@ export function prikBeelden(c: ReceptContext, uit: Beelden, toneel: Blok3D[], wa
   const b = uit.voeg({
     soort: "plaatsen",
     zin: zin("beeld.prikArm", { code: armen.code }),
-    noemt: [armen.code],
+    noemt: armen.codes,
     delen: [...delenVan(toneel, () => "rest"), ...delenVan(armen.plat, () => "actie"), ...delenVan(gaten.map((q, i) => schijf(`gat.${i}`, q, 1, 1, d)), () => "rest")],
     symbolen: armen.aantal > 1 ? [{ soort: "herhaal", tekst: `× ${armen.aantal}` }] : [],
   });

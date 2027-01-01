@@ -51,8 +51,9 @@ export interface Vorm {
   /**
    * H5, ZN3: de splitpennen: hun maten, het gat en het aantal (de verbinding "splitpen" en de greep "splitpengat").
    * 27.35, HB3, BO6: met een samenvoeging: `inStap` = het aantal splitpennen van die stap (ontbreekt: de helft); `been`: de regel noemt de doorsnee en het been.
+   * 27.35, AK7: `soorten`: de splitpennen van die stap per maat (ontbreekt: één maat); met een onderdeel als `stap`: `gat` of `gatTekst` ("3,5 / 4,5") van dat onderdeel.
    */
-  splitpen?(r: MetPlan, samenvoeging?: string): ZwenkMaten["splitpen"] & { inStap?: number; been?: boolean };
+  splitpen?(r: MetPlan, stap?: string): ZwenkMaten["splitpen"] & { inStap?: number; been?: boolean; soorten?: { doorsnee: number; lengte: number; aantal: number }[]; gatTekst?: string };
   /** H6, 27.35 BO6, BO15, BO17: wat een stap van de vorm nog nodig heeft: hulpmiddelen en notities bij de kolom "Nodig". */
   stapNodig?(r: Pick<TemplateResultaat, "modulair" | "blokken" | "karton">, s: Pick<HStap, "id" | "vormstap" | "samenvoeging">): { hulp?: Tekst[]; notities?: Tekst[] } | undefined;
   /**
