@@ -146,6 +146,16 @@ describe("AK7, BO5, GG3: het kader van een armstel en van het been", () => {
   });
 });
 
+describe("AK7, ZN2, INV6: de buitenmaat telt een brede arm mee die voorbij de kopwand steekt", () => {
+  const breed = (breedte: number) => berekenTemplate(met((ob) => void (ob.armstellen = { a1: { soort: "ketting", breedte }, a2: { soort: "ketting", breedte } }), metMaten({ Li: 300, Wi: 150, Hi: 60, hb: 40 }, STANDAARD_OPBOUW)));
+  it("breedte 15: de lengte van de doos (304); breedte 20: 307,54; geen blok buiten de buitenmaat", () => {
+    expect(berekenTemplate(D6).buitenmaat.lengte).toBe(304);
+    const r = breed(20);
+    expect(r.buitenmaat.lengte).toBeCloseTo(307.54, 2);
+    expect(invarianten(r)).toEqual([]);
+  });
+});
+
 describe("KL3, KL5, AK5: de koppeling zwenk vraagt een kant", () => {
   it("op het midden: `opbouwPlaats`, niet gebouwd, en geen armstel te veel geteld", () => {
     const o = met((ob) => {
