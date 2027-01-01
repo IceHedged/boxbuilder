@@ -102,7 +102,7 @@ export function naadWanden(o: Ontwerp, romp: string): Kant[] {
 export function etiketBedekt(o: Pick<Ontwerp, "modulair">, romp: string): Kant[] {
   const ob = opbouwVan(o);
   const schalen = kinderenVan(ob, ob.knopen[romp]?.ouder ?? DOOS, DOOS).some((n) => ob.knopen[n]!.soort === "schaal");
-  const alle: Kant[] = [...dichteWanden(o, romp), ...burenVoor(ob, romp).map((x) => x.kant), ...(romp !== DOOS && schalen ? (["voor", "achter", "links", "rechts"] as const) : [])];
+  const alle: Kant[] = [...dichteWanden(o, romp), ...burenVoor(ob, romp).map((x) => x.kant), ...(romp !== DOOS && romp !== ob.onder && schalen ? (["voor", "achter", "links", "rechts"] as const) : [])];
   return [...new Set(alle)];
 }
 
@@ -120,7 +120,8 @@ export function soortSleutel(o: Ontwerp, romp: string): string {
   const k = ob.knopen[romp];
   const m = rompMaten(o).rompen.find((x) => x.naam === romp);
   if (!k || !m) return `${romp}|`;
-  const zone = zoneVan(k);
+  // OB8: de romp onder de doos is altijd een eigen soort (haar wanden C lopen door, MO5)
+  const zone = romp === ob.onder ? "onder" : zoneVan(k);
   const armstel = k.koppeling.soort === "zwenk" ? JSON.stringify(ob.armstellen?.[k.koppeling.armstel] ?? {}) : "";
   // wat zij draagt, hoort bij haar soort (de gaten in haar wanden): per kind de zone, de koppeling, het armstel en de maten
   const maten = new Map(rompMaten(o).rompen.map((x) => [x.naam, x]));

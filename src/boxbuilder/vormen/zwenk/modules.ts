@@ -15,7 +15,7 @@ import { armstelKeuze, DOOS, rompMaten } from "./zones";
 
 /** MO2, MO3, FA7: een fout van een module in een romp van de opbouw: de code (i18n `weiger.<code>`), het pad en de waarden. */
 export interface Modulefout {
-  code: "handvatSmal" | "handvatRand" | "klepOnderRomp";
+  code: "handvatSmal" | "handvatRand" | "klepOnderRomp" | "opbouwOnderDicht";
   pad: string;
   waarden: Record<string, number | string>;
 }
@@ -149,7 +149,8 @@ export function inVrijDeel(o: Ontwerp, romp: string, ro: Ontwerp): (pad: string)
  * rand: het steekt erin. (c) `klepOnderRomp`: wat omhoog moet in een romp met een andere romp erop: een klep, een
  * dekseltje of een plateau bovenaan, en een valse bodem op elk niveau (dezelfde delen als `zwenkRand`, 27.31): op de doos
  * in een vak onder een romp die vast of los op de rand staat (KL1, KL2; aan een kant waar een zwenkbak hangt: `zwenkRand`),
- * op een andere romp onder elke romp.
+ * op een andere romp onder elke romp. (d) `opbouwOnderDicht`: een losse bak, een inzet of een schuifdeksel bovenaan in de
+ * romp onder de doos (OB8).
  * De standaard (GG1): geen.
  */
 export function moduleFouten(o: Ontwerp): Modulefout[] {
@@ -185,6 +186,8 @@ export function moduleFouten(o: Ontwerp): Modulefout[] {
         const niveau = ruimte.inhoud[`${v.rij}.${v.vak}`]?.[i];
         const boven = i === v.niveaus.length - 1;
         const omhoog = niveau?.dek?.soort === "vals" || (boven && (niveau?.dek?.soort === "klep" || niveau?.dek?.soort === "los" || niveau?.module?.soort === "plateau"));
+        // OB8, MO5: de doos is op de romp eronder gelijmd: een losse bak of een inzet komt er niet meer uit, en een schuifdeksel bovenaan ligt tegen de bodem van de doos
+        if (r.romp === ob.onder && (niveau?.module?.soort === "bak" || niveau?.module?.soort === "inzet" || (boven && niveau?.dek?.soort === "schuif"))) uit.push({ code: "opbouwOnderDicht", pad: padInRomp(o, r.romp, c.pad), waarden: {} });
         if (omhoog) uit.push({ code: "klepOnderRomp", pad: padInRomp(o, r.romp, c.pad), waarden: {} });
       });
     }

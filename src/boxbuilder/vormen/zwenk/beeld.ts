@@ -93,7 +93,9 @@ export function zwenkPlafond(r: Doos, kist: Kist, voor: string | undefined): num
 function omhoog(r: Doos): { l: Ladebeweging; kist: Kist }[] {
   const perId = new Map(r.blokken.map((b) => [b.id, b]));
   // (27.35: ook niet wat in een romp zonder armen zit)
-  const bakken = [...r.modulair!.zwenk!.bakken, ...(r.modulair!.zwenk!.anderen ?? [])].map((b) => b.voor);
+  // (27.35, OB8: en niet wat in de romp onder de doos zit)
+  const { bakken: aanArmen, anderen = [], onder } = r.modulair!.zwenk!;
+  const bakken = [...aanArmen, ...anderen, ...(onder ? [onder] : [])].map((b) => b.voor);
   return (r.lades ?? []).flatMap((l) => {
     if (l.richting[1] < 0.5 || bakken.some((v) => l.id.startsWith(v))) return [];
     const blokken = l.blokken.map((id) => perId.get(id)).filter((b): b is Blok3D => b !== undefined);

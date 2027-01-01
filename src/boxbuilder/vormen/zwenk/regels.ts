@@ -25,6 +25,7 @@ import { losseRompBakken } from "./beeld";
 import { kleinsteDoos, opbouwMeldingen, zwenkStellen } from "./controles";
 import { zwenkFouten, zwenkLosseBakken } from "./fouten";
 import { bouwKetting, type ZwenkArm } from "./koppeling/ketting";
+import { bouwOnder, type OnderPlan } from "./koppeling/onder";
 import { montages, rompDeelId } from "./bouwplan";
 import { armHulpmiddelen } from "./boorstap";
 import { rompLetters, rompNaamVan, soortNaamVan, zwenkDiepte } from "./namen";
@@ -99,6 +100,8 @@ export interface ZwenkPlan {
   soorten: RompSoort[];
   /** 27.35, KL1, KL2 (0.9.12): de rompen zonder armen (vast of los op de rand); ontbreekt: geen. */
   anderen?: (LadetorenRomp & { koppeling: "vast" | "los"; ouder: string; beweegt: boolean; naadLades?: string[] })[];
+  /** 27.35, OB8 (0.9.12): de romp onder de doos (een ladevak of een ladekast), op negatieve y; ontbreekt: geen. */
+  onder?: OnderPlan;
   /** 27.35, BO1 (0.9.12): de werkwijze boren; ontbreekt: aftekenen en prikken. */
   gaten?: "boren";
 }
@@ -253,6 +256,12 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
     plan.bakken.push(info);
   }
   if (vast.length) plan.anderen = vast;
+  // 27.35, OB8, MO5 (0.9.12): de romp onder de doos: vast, zonder armen (koppeling/onder.ts)
+  const onder = bouwOnder(o, rompen, afgeleid, soorten.findIndex((y) => y.rompen.includes(ob.onder ?? "")), letters.get(ob.onder ?? "") ?? "", opties, berekenRomp);
+  if (onder) {
+    geplaatst.push(onder.g);
+    plan.onder = onder.info;
+  }
   const zwenkend = new Set(plan.bakken.map((x) => x.romp));
   const gelijk = soorten.filter((s) => s.rompen.some((n) => zwenkend.has(n))).length === 1;
 
@@ -348,7 +357,7 @@ export function bouwZwenk(o: Ontwerp, berekenRomp: (o: Ontwerp, romp?: string) =
     // maat; zonder de koppen (166,8) paste de doos niet in de ruimte die zij noemden
     // 27.35 (0.9.12): met een opbouw: de hoogste romp (met haar handvatschot, MO3), de dikste arm, en in de lengte
     // een brede arm die voorbij de kopwand steekt (AK7: het draaipunt blijft 12 van de kopwand, ZN2)
-    buitenmaat: { lengte: eigen ? r6(Math.max(doos.karton.lengte / 2, ...armBlokken.map((b) => b.max[0])) - Math.min(-doos.karton.lengte / 2, ...armBlokken.map((b) => b.min[0]))) : doos.karton.lengte, breedte: r6(Wk + 2 * (eigen ? perKant : maten.perKant)), hoogte: eigen ? r6(Math.max(doos.karton.hoogte, ...[...afgeleid.values()].map((x) => x.y + x.bak.bekleed.hoogte - p), ...geplaatst.flatMap((g) => g.blokken.filter((b) => b.groep === "schot").map((b) => b.max[1])))) : r6(yRand + bak.karton.hoogte) },
+    buitenmaat: { lengte: eigen ? r6(Math.max(doos.karton.lengte / 2, ...armBlokken.map((b) => b.max[0])) - Math.min(-doos.karton.lengte / 2, ...armBlokken.map((b) => b.min[0]))) : doos.karton.lengte, breedte: r6(Wk + 2 * (eigen ? perKant : maten.perKant)), hoogte: eigen ? r6((onder?.info.hoogte ?? 0) + Math.max(doos.karton.hoogte, ...[...afgeleid.values()].map((x) => x.y + x.bak.bekleed.hoogte - p), ...geplaatst.flatMap((g) => g.blokken.filter((b) => b.groep === "schot").map((b) => b.max[1])))) : r6(yRand + bak.karton.hoogte) },
     segmenten: Object.assign({}, doosR.segmenten, ...geplaatst.map((g) => g.r.segmenten)) as TemplateResultaat["segmenten"],
     meldingen,
     scharnieren: [...armScharnieren.filter((s) => !s.recht), ...geplaatst.filter((g) => zwenkend.has(g.info.romp) || vast.some((v) => v.romp === g.info.romp && v.beweegt)).map((g) => g.scharnier), ...armScharnieren.filter((s) => s.recht), ...doosScharnieren, ...geplaatst.flatMap((g) => g.scharnieren)],

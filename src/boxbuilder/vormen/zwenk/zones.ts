@@ -3,7 +3,7 @@
 // hoort bij de lichte laag: geen import van de regels. Zuivere functies, geen DOM. Alle maten in mm.
 //
 // De assen zijn die van het geheel, dicht: x langs de lengte (0 = het midden van de doos), y omhoog (0 = de onderkant
-// van de eerste romp), z langs de breedte (0 = het midden).
+// van de doos; OB8: een romp onder de doos ligt op negatieve y, van − haar beklede hoogte tot 0), z langs de breedte (0 = het midden).
 import { rondKarton } from "../../kern/afronden";
 import { bouwBak, type Bak } from "../../kern/bouwstenen/bak";
 import { BASIS } from "../../kern/modulair/basis";
@@ -19,7 +19,7 @@ export const KAP_SPEL = 1;
 /** AK7: de standaard en het kader van een armstel. */
 export const ARMSTEL = { lagen: ZWENK.armLagen, lagenMin: 2, lagenMax: 4, breedte: ZWENK.armBreed, breedteMin: 10, breedteMax: 25, openHoek: 100 } as const;
 
-/** MO5: de standaardhoogte Hi van een ladevak onder de doos (H18.1: een ladevak van 42 hoog). */
+/** MO5: de standaardhoogte Hi van een ladevak onder de doos (H18.1: een ladevak van 42 hoog). Haar plaats (y): `rompMaten`. */
 export const ONDER_HI = 42;
 
 const r6 = (x: number) => Math.round(x * 1e6) / 1e6 + 0;
@@ -104,17 +104,19 @@ function leidAf(o: Ontwerp): { rompen: RompMaat[]; fouten: Zonefout[] } {
   const uit = new Map<string, RompMaat>();
   const doosBak = bouwBak(waarde(o, "Li"), waarde(o, "Wi"), waarde(o, "Hi"), t, p);
 
-  // OB8, FA2: de romp onder de doos: dezelfde buitenmaat (Li en Wi van de doos), haar eigen hoogte; de doos staat erop
-  let yDoos = 0;
+  // OB8, FA2: de romp onder de doos: dezelfde buitenmaat (Li en Wi van de doos), haar eigen hoogte; de doos staat erop.
+  // De doos blijft op y = 0 (de gedeelde code rekent met haar assen: de cellen, de lades, de losse bakken); de romp eronder ligt
+  // op negatieve y, zoals de voetjes van 27.31
   if (ob.onder !== undefined) {
     const k = ob.knopen[ob.onder];
     const Hi = k?.maten?.Hi ?? ONDER_HI;
     const bak = bouwBak(waarde(o, "Li"), waarde(o, "Wi"), Hi, t, p);
-    uit.set(ob.onder, { naam: ob.onder, laag: 0, ...(k ? { knoop: k } : {}), Li: waarde(o, "Li"), Wi: waarde(o, "Wi"), Hi, bak, x: 0, y: 0 });
-    yDoos = bak.bekleed.hoogte;
+    uit.set(ob.onder, { naam: ob.onder, laag: 0, ...(k ? { knoop: k } : {}), Li: waarde(o, "Li"), Wi: waarde(o, "Wi"), Hi, bak, x: 0, y: -bak.bekleed.hoogte });
+    // ZO1: de doos bezet de hele bovenkant van de romp eronder: daar past geen andere romp
+    for (const n of kinderenVan(ob, ob.onder, DOOS)) fouten.push({ code: "opbouwZone", romp: n, waarden: { zone: "heleRand" } });
   }
   const doosKnoop = ob.knopen[DOOS];
-  uit.set(DOOS, { naam: DOOS, laag: lagen.get(DOOS)!, ...(ob.onder !== undefined ? { ouder: ob.onder, koppeling: "vast" as const, zone: "heleRand" as const } : {}), ...(doosKnoop ? { knoop: doosKnoop } : {}), Li: waarde(o, "Li"), Wi: waarde(o, "Wi"), Hi: waarde(o, "Hi"), bak: doosBak, x: 0, y: yDoos });
+  uit.set(DOOS, { naam: DOOS, laag: lagen.get(DOOS)!, ...(ob.onder !== undefined ? { ouder: ob.onder, koppeling: "vast" as const, zone: "heleRand" as const } : {}), ...(doosKnoop ? { knoop: doosKnoop } : {}), Li: waarde(o, "Li"), Wi: waarde(o, "Wi"), Hi: waarde(o, "Hi"), bak: doosBak, x: 0, y: 0 });
 
   /** ZO5: de hoogte van een bak op de rand: vastgezet, of hb − t (ZN1). */
   const hiVan = (k: Knoop) => k.maten?.Hi ?? hb - t;
@@ -239,15 +241,14 @@ function leidAf(o: Ontwerp): { rompen: RompMaat[]; fouten: Zonefout[] } {
     for (const n of kinderen.filter((x) => zoneVan(ob.knopen[x]!) === undefined)) fouten.push({ code: "opbouwPlaats", romp: n, waarden: {} });
     for (const n of opRand) if (uit.has(n)) plaats(n);
   };
-  if (ob.onder !== undefined) plaats(ob.onder);
   plaats(DOOS);
   const volgorde = [DOOS, ...bakNamen(ob)];
   return { rompen: volgorde.flatMap((n) => (uit.has(n) ? [uit.get(n)!] : [])), fouten };
 }
 
-/** ZN1, OB5: de eigen Li, Wi en Hi van een romp die niet de doos is; een romp die er niet is: undefined. */
-export function rompMaat(o: Ontwerp, romp: string): { Li: number; Wi: number; Hi: number } | undefined {
+/** ZN1, OB5: de eigen Li, Wi en Hi van een romp die niet de doos is; een romp die er niet is: undefined. MO5: de romp onder de doos heeft wanden C tot de voorrand. */
+export function rompMaat(o: Ontwerp, romp: string): { Li: number; Wi: number; Hi: number; wandenDoor?: true } | undefined {
   if (romp === DOOS) return undefined;
   const r = rompMaten(o).rompen.find((x) => x.naam === romp);
-  return r ? { Li: r.Li, Wi: r.Wi, Hi: r.Hi } : undefined;
+  return r ? { Li: r.Li, Wi: r.Wi, Hi: r.Hi, ...(romp === opbouwVan(o).onder ? { wandenDoor: true as const } : {}) } : undefined;
 }

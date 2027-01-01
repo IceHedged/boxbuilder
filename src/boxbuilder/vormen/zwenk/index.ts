@@ -9,6 +9,7 @@ import { P, standaardInstellingen, waarde, type Ontwerp } from "../../kern/ontwe
 import { dichteWanden, etiketBedekt, ietsOpRand, naadWanden, soortSleutel } from "./afleiding";
 import { boorgaten } from "./boorgaten";
 import { schikStappen, splitpenVan, stapNodig } from "./boorstap";
+import { grondplaat } from "./eronder";
 import { LETTER_NAMEN, rompNaamVan } from "./namen";
 import { opbouwVan } from "./opbouw";
 import { bakkenBij, gatenBij, isArmDeel, maatLijst } from "./splitpennen";
@@ -48,15 +49,17 @@ export const ZWENKDOOS: Vorm = {
   soortSleutel,
   ietsOpRand,
   etiketBedekt: (o, romp) => etiketBedekt(o, romp ?? BASIS.zwenk.segment),
-  rompPlaatsen: (r) => [...(r.modulair?.zwenk?.bakken ?? []), ...(r.modulair?.zwenk?.anderen ?? [])],
+  rompPlaatsen: (r) => [...(r.modulair?.zwenk?.bakken ?? []), ...(r.modulair?.zwenk?.anderen ?? []), ...(r.modulair?.zwenk?.onder ? [r.modulair.zwenk.onder] : [])],
+  // 27.31, SI2; 27.35, OB8 (0.9.12): de voetjes staan onder de eerste romp
+  grondplaat,
   // 27.31; 27.35, GG2, HB9 (0.9.12): de titel van de romp, of een naam uit haar plaats en haar koppeling
   rompNaam: rompNaamVan,
   // V552, V554: twee gelijke zwenkbakken zijn één soort (× 2)
   gelijkeRompen: "onderdeel.zwenkBak",
   // 27.31 (ZR, Z); 27.35, FA3 (0.9.12): de letters van de andere rompen van de opbouw
   letters: LETTER_NAMEN as Vorm["letters"] & {},
-  // (27.35: ook de rompen zonder armen op de rand: wat erin zit, wordt ook met de zwenkbakken dicht getoetst)
-  zwenkendeBakken: (r) => [...(r.modulair?.zwenk?.bakken ?? []), ...(r.modulair?.zwenk?.anderen ?? [])],
+  // (27.35: ook de rompen zonder armen op de rand: wat erin zit, wordt ook met de zwenkbakken dicht getoetst; OB8: ook de lades van de romp onder de doos)
+  zwenkendeBakken: (r) => [...(r.modulair?.zwenk?.bakken ?? []), ...(r.modulair?.zwenk?.anderen ?? []), ...(r.modulair?.zwenk?.onder ? [r.modulair.zwenk.onder] : [])],
   // H27.31, ZN2, DI1, V602 (0.9.6, stap E): een arm: drie platen grijsbord op elkaar lijmen
   lagenUitleg: (onderdeel) => (isArmDeel(onderdeel) ? "huitleg.armLagen" : undefined),
   gatenUitleg(r, onderdeel) {

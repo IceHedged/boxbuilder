@@ -28,7 +28,7 @@ const bij = (id: string, ouder: string): string => (ouder === DOOS ? id : `${id}
  * rompen. `montage`: per romp met armen de samenvoeging die tussen haar buitenkant en haar binnenkant komt. `deel`: het onderdeel
  * van een romp (gelijke rompen: dat van de eerste). `armVan`: het onderdeel van de armen van een bak (AK7: per maat één).
  */
-export function montages(plan: Pick<ZwenkPlan, "bakken" | "anderen" | "soorten">, armVan: (romp: string) => string = () => ARM_DEEL): { samen: SamenDef[]; montage: Map<string, string>; deel: (romp: string) => string } {
+export function montages(plan: Pick<ZwenkPlan, "bakken" | "anderen" | "soorten" | "onder">, armVan: (romp: string) => string = () => ARM_DEEL): { samen: SamenDef[]; montage: Map<string, string>; deel: (romp: string) => string } {
   const leden = [...plan.bakken.map((b) => ({ romp: b.romp, ouder: b.maten?.ouder ?? DOOS, soort: b.soort, koppeling: "zwenk" as const })), ...(plan.anderen ?? []).map((a) => ({ romp: a.romp, ouder: a.ouder, soort: a.soort, koppeling: a.koppeling }))];
   const eerste = new Map<number, string>();
   for (const l of leden) if (!eerste.has(l.soort)) eerste.set(l.soort, l.romp);
@@ -41,6 +41,13 @@ export function montages(plan: Pick<ZwenkPlan, "bakken" | "anderen" | "soorten">
   const montage = new Map<string, string>();
   /** De samenvoeging waarmee een onderdeel zelf op haar ouder kwam. */
   const gehangen = new Map<string, string>();
+  // OB8, HB1, HB3: eerst de doos op de romp eronder lijmen; de romp eronder is dan al helemaal af. Draagt de doos armen, dan is zij alleen buiten
+  // bekleed (haar binnenpapier dekt de benen van de splitpennen, zoals hieronder bij `wacht`)
+  if (plan.onder) {
+    const armen = leden.some((l) => l.koppeling === "zwenk" && deel(l.ouder) === DOOS);
+    samen.push({ id: `${VAST_OP_RAND}.${DOOS}`, delen: [rompDeelId(plan.onder.romp), DOOS], verbinding: "lijm", opRand: true, ...(armen ? { fase: { [DOOS]: 3 }, voor: { [DOOS]: 4 } } : {}) });
+    gehangen.set(DOOS, `${VAST_OP_RAND}.${DOOS}`);
+  }
   for (const ouder of ouders) {
     const kinderen = leden.filter((l) => deel(l.ouder) === ouder);
     const uniek = (k: (typeof leden)[number]["koppeling"]) => kinderen.filter((l) => l.koppeling === k).map((l) => deel(l.romp)).filter((x, i, alle) => alle.indexOf(x) === i);
@@ -112,14 +119,17 @@ export function zwenkBouwplan(r: TemplateResultaat): Bouwplan {
     const eigen = new Set([d.voor, ...(d.ook ?? [])]);
     // (een titel van de gebruiker is geen sleutel: de tekst zelf)
     const naam = d.naam.sleutel === "box.romp.titel" ? (d.naam.waarden?.n ?? d.romp) : d.naam.sleutel;
-    return { id: d.id, soort: "bak", bij: (b) => rest(b) && eigen.has(bakVan(b) ?? ""), ...(d.aantal > 1 ? { exemplaar: (b: Blok3D) => bakVan(b) ?? "" } : {}), naam, lid: LID[d.naam.sleutel] ?? "lid.rompOpRand" };
+    return { id: d.id, soort: "bak", bij: (b) => rest(b) && eigen.has(bakVan(b) ?? ""), ...(d.aantal > 1 ? { exemplaar: (b: Blok3D) => bakVan(b) ?? "" } : {}), naam, lid: LID[d.naam.sleutel] ?? (d.romp === plan?.onder?.romp ? "lid.rompOnder" : "lid.rompOpRand") };
   });
   // (de ladeplanken en de lades vóór de zwenkbakken: zij zijn af als de bakken op de armen komen, V601)
+  // (OB8, HB1: de romp onder de doos is laag 0: haar onderdeel eerst)
+  const isOnder = (d: OnderdeelDef) => plan?.onder !== undefined && d.id === rompDeelId(plan.onder.romp);
   const delen: OnderdeelDef[] = [
+    ...bakDelen.filter(isOnder),
     { id: "bak", soort: "bak", bij: (b) => rest(b) && bakVan(b) === undefined, naam: "onderdeel.zwenkDoos", lid: "lid.zwenkDoos" },
     { id: "legplank", soort: "legplank", bij: (b) => legplank(b) && !inLade(b), exemplaar: (b) => b.id, naam: "onderdeel.ladeplankBoven", lid: "lid.ladeplank" },
     { id: "lade", soort: "lade", bij: inLade, exemplaar: (b) => ladeVan.get(b.volgt ?? b.id) ?? "1" },
-    ...bakDelen,
+    ...bakDelen.filter((d) => !isOnder(d)),
     // AK7: armen van een andere maat (ZA2) zijn een eigen onderdeel, met hun eigen aantal
     ...armCodes.map((code): OnderdeelDef => ({ id: armDeelVan(code), soort: "plaat", bij: (b) => arm(b) && b.code === code, exemplaar: (b) => b.id.replace(/\.\d+$/, ""), naam: armCodes.length === 1 ? "onderdeel.zwenkArm" : code === armCodes[0] ? "onderdeel.zwenkArmEerste" : `onderdeel.zwenkArm${/\d+$/.exec(code)?.[0] ?? ""}`, lid: "lid.zwenkArm" })),
   ];

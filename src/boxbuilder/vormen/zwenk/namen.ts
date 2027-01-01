@@ -5,6 +5,7 @@
 import type { RompNaam } from "../../kern/modulair/romp-bediening";
 import type { Ontwerp } from "../../kern/ontwerp";
 import type { TemplateResultaat } from "../../kern/templates/type";
+import { isLadekast } from "./eronder";
 import { lagenVan, opbouwVan, ROMP_LINKS, ROMP_RECHTS, type Knoop, type Opbouw } from "./opbouw";
 import { DOOS } from "./zones";
 
@@ -84,7 +85,7 @@ export function rompNaamVan(o: Pick<Ontwerp, "modulair">, romp: string): RompNaa
   const ob = opbouwVan(o);
   const k = ob.knopen[romp];
   if (k?.titel) return { sleutel: "box.romp.titel", nummer: k.titel };
-  if (romp === ob.onder) return { sleutel: "box.romp.onder" };
+  if (romp === ob.onder) return { sleutel: isLadekast(o) ? "box.romp.ladekast" : "box.romp.onder" };
   const kant = kantVan(ob, romp);
   if (!k || k.koppeling.soort === "zwenk") {
     const diepte = k ? zwenkDiepte(ob, romp) : 1;
@@ -107,6 +108,7 @@ export function soortNaamVan(o: Pick<Ontwerp, "modulair">, romp: string): RompNa
   const ob = opbouwVan(o);
   const k = ob.knopen[romp];
   if (k?.titel) return { sleutel: "box.romp.titel", nummer: k.titel };
+  if (romp === ob.onder) return rompNaamVan(o, romp)!;
   if (k?.koppeling.soort === "los") return { sleutel: "box.romp.losseBak" };
   if (k?.koppeling.soort === "vast") return { sleutel: "box.romp.vasteBak", nummer: lagenVan(ob, DOOS).get(romp) ?? 1 };
   const diepte = zwenkDiepte(ob, romp);
