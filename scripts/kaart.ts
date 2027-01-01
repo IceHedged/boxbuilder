@@ -10,10 +10,10 @@ const VORMEN = "src/boxbuilder/vormen";
 const MODULES = "src/boxbuilder/kern/modulair/module";
 
 /** De letters van de regels (regelboek) en de woorden in de namen van de tests, per onderdeel. */
-const VORM: Record<string, { regels: string; kaart: string }> = {
-  zwenk: { regels: "ZN", kaart: "Zwenkdoos (`zwenkdoos`)" },
-  ladetoren: { regels: "LO", kaart: "Ladetoren (`ladetoren`)" },
-  toren: { regels: "TO", kaart: "Toren met lade en klep (`toren`)" },
+const VORM: Record<string, { regels: string[]; kaart: string }> = {
+  zwenk: { regels: ["ZN", "ZO"], kaart: "Zwenkdoos (`zwenkdoos`)" },
+  ladetoren: { regels: ["LO"], kaart: "Ladetoren (`ladetoren`)" },
+  toren: { regels: ["TO"], kaart: "Toren met lade en klep (`toren`)" },
 };
 const MODULE: Record<string, { bron: string[]; regels: string[]; woorden: string[] }> = {
   steun: { bron: ["../steun.ts", "../steunflap.ts", "drager.ts"], regels: ["DR"], woorden: ["steun"] },
@@ -47,7 +47,7 @@ export function kaart(): string {
   const uit = ["# De kaart van Boxbuilder", "", "Gemaakt door `node scripts/kaart.ts`. Niet met de hand wijzigen. De regelnummers wijzen naar `docs/Boxbuilder – bekleedregels kartonnage.md`.", "", "## Vormen", ""];
   for (const v of readdirSync(VORMEN).sort()) {
     const x = VORM[v];
-    uit.push(`### ${v}`, "", `- Bron: ${code(lijst(`${VORMEN}/${v}`).map((p) => `${VORMEN}/${v}/${p}`))}`, `- Tests: ${code([...tests.filter((p) => p.startsWith(`vormen/${v}/`) || p.startsWith(`ui/vormen/${v}/`)), ...tests.filter((p) => !/vormen\//.test(p) && new RegExp(`(^|[-/])${v}([-.]|$)`).test(p))].map((p) => `tests/${p}`))}`, `- Regelboek: ${x ? hoofdstukken([x.regels]) : "–"}`, `- Kaart in het hoofdmenu: ${x?.kaart ?? "–"}`, `- Uitleg: \`${VORMEN}/${v}/CLAUDE.md\``, "");
+    uit.push(`### ${v}`, "", `- Bron: ${code(lijst(`${VORMEN}/${v}`).map((p) => `${VORMEN}/${v}/${p}`))}`, `- Tests: ${code([...tests.filter((p) => p.startsWith(`vormen/${v}/`) || p.startsWith(`ui/vormen/${v}/`)), ...tests.filter((p) => !/vormen\//.test(p) && new RegExp(`(^|[-/])${v}([-.]|$)`).test(p))].map((p) => `tests/${p}`))}`, `- Regelboek: ${x ? hoofdstukken(x.regels) : "–"}`, `- Kaart in het hoofdmenu: ${x?.kaart ?? "–"}`, `- Uitleg: \`${VORMEN}/${v}/CLAUDE.md\``, "");
   }
   uit.push("## Modules", "", "Het contract van elke module (teksten, meldingen, tests) staat in `src/boxbuilder/kern/modulair/soorten.ts`.", "");
   for (const [m, x] of Object.entries(MODULE)) {
