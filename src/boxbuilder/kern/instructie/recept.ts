@@ -75,6 +75,13 @@ export function delenVan(blokken: Blok3D[], rol: (b: Blok3D) => DeelRol): BeeldD
   return blokken.map((b) => ({ blok: b, rol: rol(b), ...(b.materiaal === "karton" && !b.volgt && !isStrook(b) && b.groep !== "pen" ? { code: b.code } : {}), ...(b.groep === GROEP_FOLIE ? { dekking: FOLIE_DEKKING } : {}), ...(lusBron(b.id) !== b.id && b.groep === GROEP_LUS ? { stukken: [lusBron(b.id)] } : {}) }));
 }
 
+/** HS25, 27.35 MO3: de stukken van één plaat met een eigen omtrek (prisma's op de tafel): de code staat op het stuk met het grootste oppervlak. */
+export function plaatMetCode(blokken: Blok3D[]): BeeldDeel[] {
+  const opp = (b: Blok3D) => Math.abs((b.prisma?.punten ?? []).reduce((s, [x, y], i, p) => { const [u, v] = p[(i + 1) % p.length]!; return s + x * v - u * y; }, 0));
+  const groot = blokken.reduce((a, b) => (opp(b) > opp(a) ? b : a));
+  return delenVan(blokken, () => "rest").map(({ code, ...d }) => ({ ...d, ...(d.blok === groot && code ? { code } : {}) }));
+}
+
 /**
  * O-097-9 (0.9.7, stap C2; MR20, HZ4, V812): een beeld met de lussen plat van elke losse bak waar in dit beeld iets op
  * ligt (de bak van een hoger niveau, een dekseltje, een dichte klep). `bakken`: per losse bak haar blokken. Zonder zo'n bak

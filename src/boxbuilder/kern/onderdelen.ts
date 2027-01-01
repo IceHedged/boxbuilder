@@ -1,7 +1,7 @@
 // H20.4 (plan 0.6, OD1–OD4, N12): elk ontwerp bestaat uit onderdelen die los gebouwd, bekleed en getekend
 // worden, en samenvoegingen. Elk blok (ook sluiting, lusje en scharnierstrook) hoort bij precies één onderdeel.
 // Geen DOM.
-import { voetjesMal } from "./modulair/sier";
+import { voetjesMal } from "./modulair/sier"; import { HANDVAT_CODE } from "./modulair/module/handvat";
 import type { Bekledingsvlak } from "./bekleding/vlakken";
 import { herzien } from "./herzien";
 import type { Bouwplan, OnderdeelDef as Def } from "./bouwplan";
@@ -341,7 +341,7 @@ function schottenPerSegment(
     const gastheerDef = delen.find((d) => d.id === gastheer)!;
     const aantalGastheer = kandidaten.filter((k) => k.id === gastheer).length;
     // (de stukken van een schot met een opening of een gat tellen als één schot)
-    const schotVan = new Map(schotten.map((b) => [b.id, stukVan(b) ?? b.id] as const));
+    const schotVan = new Map(schotten.map((b) => [b.id, b.code.startsWith(HANDVAT_CODE) ? HANDVAT_CODE : stukVan(b) ?? b.id] as const)); // (27.35, MO3: ook de lagen van een handvatschot)
     const eenSchot = [...x.exemplaren.values()].every((e) => new Set(e.ids.map((i) => schotVan.get(i))).size === 1);
     // V872: kop, naam en uitleg ook in het enkelvoud
     const een = eenSchot ? "Een" : "";
@@ -731,15 +731,15 @@ function schotVlakkenPerOnderdeel(r: TemplateResultaat, onderdelen: Onderdeel[])
     for (const id of o.blokken) {
       const b = perId.get(id);
       if (!b || b.groep !== "schot") continue;
-      const lengte = Math.max(b.max[0] - b.min[0], b.max[2] - b.min[2]);
+      const hv = b.code.startsWith(HANDVAT_CODE), lengte = hv ? 0 : Math.max(b.max[0] - b.min[0], b.max[2] - b.min[2]); // (27.35, FA33: één vel om alle stukken en lagen van een handvatschot)
       const k = `${b.code}|${lengte.toFixed(2)}`;
       const g = groepen.get(k) ?? { code: b.code, lengte, aantal: 0 };
-      g.aantal += 1;
+      g.aantal = hv ? 1 : g.aantal + 1;
       groepen.set(k, g);
     }
     const papier = [...groepen.values()].map((g) => {
       const gelijk = bron.filter((x) => x.code === g.code).sort((a, b) => Math.abs(a.lengte - 16 - g.lengte) - Math.abs(b.lengte - 16 - g.lengte))[0];
-      return { code: g.code, lengte: gelijk?.lengte ?? g.lengte + 16, breedte: gelijk?.breedte ?? sv.maat.Ho * 2 + sv.maat.Wo, aantal: g.aantal };
+      return { code: g.code, lengte: gelijk?.lengte ?? g.lengte + 16, breedte: gelijk?.breedte ?? sv.maat.Ho * 2 + sv.maat.Wo, aantal: g.aantal, ...(gelijk?.handvat ? { rand: gelijk.rand, handvat: gelijk.handvat } : {}) };
     });
     return { ...sv, id: `schotten.${o.id.slice("schotten.".length)}`, blokken: sv.blokken.filter((z) => ids.has(z.id)), extra: { ...sv.extra, schotten: papier } };
   });

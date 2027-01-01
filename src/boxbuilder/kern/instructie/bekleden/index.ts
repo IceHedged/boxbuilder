@@ -6,7 +6,7 @@
 // Let op (W2, plan 0.8 risico's): de rol van een paneel komt nu nog uit de geometrie van de vouw (rolVan). BR1 zet
 // de rol in de uitslaggenerator (W7); dan vervalt rolVan.
 import { GROEP_ARM, vormVan } from "../../contract/vormen";
-import { velPlaat } from "../../bekleding/velnaam";
+import { velPlaat } from "../../bekleding/velnaam"; import { handvatBekleden } from "../handvat";
 import type { Bekledingsvlak } from "../../bekleding/vlakken";
 import { SCHOT_FLAP, vanDeGoedeKant } from "../../bekleding/vormen";
 import { opElkePlaat } from "../scharnier";
@@ -571,7 +571,7 @@ export function bekleden(c: ReceptContext): Beeld[] {
   const gelijken: BeeldPapier[] = [];
   const openKlep = !!x && c.stap.fase === 6 && karton.length > 1 && klepAanDoos(c.r, x); // (de klep van D7 is één plaat)
   const midZ = (ids: readonly string[]) => midden(karton.filter((b) => ids.includes(b.id)).map((b) => middenVan([b])))[2];
-  for (const deel0 of delen) {
+  for (const deel0 of delen) { if (handvatBekleden(c, v, velPlaat(deel0), deel0.label ?? "", mat, uit)) continue; /* 27.35, FA33 */
     const bodemVan = ladeBoog && deel0.uitslag!.naam === "bodem" ? karton.filter((b) => (deel0.doel ?? c.alle.map((z) => z.id)).includes(b.id) && b.max[1] - b.min[1] < Math.min(b.max[0] - b.min[0], b.max[2] - b.min[2])) : [];
     // V979 (0.9.7, stap H, herstel na de nakijker; V971, H18.2): de klep van de Kubus staat open op de tafel en draait niet om. Van de twee gelijke
     // vellen (P16 en P17 op DV) toont het beeld het vel op de achterste wand: daar kijkt de lezer tegen de binnenkant aan

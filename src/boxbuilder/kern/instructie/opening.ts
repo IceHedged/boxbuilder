@@ -10,12 +10,12 @@ import { draaiBeeld } from "./geheel";
 import { openingRuimte, WAND } from "../modulair/bouw";
 import type { Kant } from "../modulair/boom";
 import { letterVan, nieuwBeeld, type Beeld, type BeeldDeel, type BeeldMaat, type BeeldPapier, type Materiaal, type Richtlijn } from "./handeling";
-import { delenVan, g, herzien, zin, type ReceptContext } from "./recept";
+import { delenVan, g, herzien, plaatMetCode, zin, type ReceptContext } from "./recept";
 import { vouwenOmRand } from "./vouw";
 import { contextVan } from "../bekleding/uitslagen";
 import type { Bekledingsvlak } from "../bekleding/vlakken";
 import { vlakIdsVan } from "../bekleding/toewijzing";
-import { lidSleutel, vlakFase } from "../onderdelen"; import { dekkenElkaar } from "./geometrie"; import { HANDVAT_CODE } from "../modulair/module/handvat";
+import { lidSleutel, vlakFase } from "../onderdelen"; import { dekkenElkaar } from "./geometrie"; import { HANDVAT_CODE, handvatStukken } from "../modulair/module/handvat";
 import { stapBlokken } from "../handleiding";
 
 /** HM5: het uitgesneden stuk hangt zo hoog boven zijn plaats. */
@@ -81,7 +81,7 @@ function openingDelen(p: Plaat, t: number, omgedraaid: boolean) {
   const vlak = plat(p, t, omgedraaid, gaten.length > 0);
   // H27.27, VV4, V386 (0.9.4): een plaat met een vrij gat is in de beelden dezelfde plaat als in 3D (bolle stukken rond
   // de veelhoek van het gat, `vrijGatBlokken`); zonder vrij gat het raster van OP7 (G22)
-  if (gaten.some(isVrijGat)) return { ...vlak, delen: () => plaatDelen(vrijGatBlokken(vlak.blok, [...gaten, ...uitsparingen], vlak.assen)) };
+  if (gaten.some(isVrijGat)) return { ...vlak, delen: () => p.vorm && p.code.startsWith(HANDVAT_CODE) ? plaatMetCode(handvatStukken(p, t, (x, y) => vlak.W(x, y, 0))) /* 27.35, MO3: met zijn ronde hoeken */ : plaatDelen(vrijGatBlokken(vlak.blok, [...gaten, ...uitsparingen], vlak.assen)) };
   return { ...vlak, delen: () => plaatDelen(gaten.length > 0 ? gatBlokken(vlak.blok, [...gaten, ...uitsparingen], vlak.assen) : [vlak.blok]) };
 }
 
@@ -120,7 +120,7 @@ export function gatPapierNaBekleden(c: ReceptContext, eerder: Beeld[]): Beeld[] 
   const mat = c.materiaalVan(v.id, c.stap.nummer);
   if (!mat) return [];
   const codes = new Set(v.blokken.map((z) => c.alle.find((b) => b.id === z.id)?.code).filter((x): x is string => !!x));
-  const platen = c.r.karton.filter((p) => codes.has(p.code) && (p.gaten?.length ?? 0) > 0);
+  const platen = c.r.karton.filter((p) => codes.has(p.code) && (p.gaten?.length ?? 0) > 0 && !v.extra?.schotten?.some((s) => s.handvat && s.code === p.code)); // (27.35, FA33: het greepgat van een handvatschot hoort bij zijn eigen beelden)
   // VN3 (bouwplan 0.8.7): een spiegel met een gat (het ondervel van een dek of klep) heeft geen flappen om het gat: het gat
   // is al uit het vel gesneden (de sneden van de uitslag); dan geen insnijden
   const keuzeV = c.papier.flatMap((x) => x.keuzes).find((k) => k.laag === (v.extra?.laag ?? vlak));
