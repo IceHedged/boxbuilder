@@ -1,10 +1,11 @@
 // KaftCraft (0.9.17): de regels van het scherm die geen eigen KT-nummer hebben: het penseel (KC:KP1, KC:KP2, KC:KP4–KC:KP7),
 // het scherm (KC:UI2–KC:UI6), de standen (KC:KR9, KC:KD7, KC:KD8), de doos (KC:KD4), de papieren (KC:GA1) en de SVG-lijst (KC:RL18).
 import { expect, test, type Page } from "@playwright/test";
-import { openKaft, veld } from "../helpers/kaft";
+import { klaar, openKaft, veld } from "../helpers/kaft";
 import { importeer } from "../helpers/stab";
 
 test.use({ viewport: { width: 1400, height: 900 }, storageState: { cookies: [], origins: [] } });
+test.slow(); // het 3D-beeld zonder grafische kaart, zie klaar() in helpers/kaft.ts
 
 const knop = (page: Page, naam: string) => page.getByRole("button", { name: naam, exact: true });
 const kop = (page: Page, deel: string) => page.locator(`[data-groep="${deel}"] summary`);
@@ -112,6 +113,7 @@ test("KC:UI5: Steekpatroon kiezen toont de Bibliotheek, elke rugmaat een regel, 
   await importeer(page, "lotus");
   await knop(page, "Terug naar het startvenster").click();
   await page.locator('[data-kaart="kaft"]').click();
+  await klaar(page);
   await page.locator("[data-patroonknop]").click();
   const rijen = page.locator("[data-patroon]");
   await expect(rijen).toHaveCount(2);
@@ -175,5 +177,6 @@ test("KC:GA1, KC:RL18: KaftCraft schrijft niet in de Papierlade; de lijst met SV
   expect(await lade()).toBe(voor);
   await page.reload();
   await page.locator('[data-kaart="kaft"]').click();
+  await klaar(page);
   await expect(page.locator('[data-groep="relief"]').getByRole("button", { name: "ruit", exact: true })).toBeVisible();
 });

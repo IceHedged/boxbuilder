@@ -5,6 +5,7 @@ import { importeer } from "../helpers/stab";
 import { nieuwOntwerp, openInStudio } from "../helpers/studio";
 
 test.use({ viewport: { width: 1280, height: 800 }, storageState: { cookies: [], origins: [{ origin: "http://localhost:4173", localStorage: [{ name: "bound.module", value: "stab" }] }] } });
+test.slow(); // het 3D-beeld zonder grafische kaart, zie klaar() in helpers/kaft.ts
 test.beforeEach(({ page }) => metLade(page));
 
 async function klikMm(page: Page, x: number, y: number) {

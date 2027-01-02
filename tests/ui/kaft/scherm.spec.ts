@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 import { openKaft, plekVan, veld } from "../helpers/kaft";
 
 test.use({ viewport: { width: 1400, height: 900 }, storageState: { cookies: [], origins: [] } });
+test.slow(); // het 3D-beeld zonder grafische kaart, zie klaar() in helpers/kaft.ts
 const menu = async (page: import("@playwright/test").Page, m: string, regel: string | RegExp) => {
   await page.getByRole("menubar").getByRole("menuitem", { name: m, exact: true }).click();
   await page.getByRole("menuitem", { name: regel }).click();

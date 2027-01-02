@@ -20,8 +20,12 @@ export async function openKaft(page: Page): Promise<void> {
   await page.locator('[data-kaart="kaft"]').click();
   await klaar(page);
 }
+/**
+ * KaftCraft staat open. Zonder grafische kaart (de CI, `--disable-gpu`) rekent de processor het eerste 3D-beeld: 2 s op een
+ * snelle machine, meer dan 5 s op die van GitHub; zonder dat beeld staat het scherm er in 0,1 s.
+ */
 export async function klaar(page: Page): Promise<void> {
-  await expect(page.locator("[data-eigenschappen]")).toBeVisible();
+  await expect(page.locator("[data-eigenschappen]")).toBeVisible({ timeout: 20_000 });
   await expect(page.locator("canvas[aria-label='3D']")).toBeVisible();
 }
 /** Een ontwerp maken met een ander patroon, via het keuzemenu van de Studio. */

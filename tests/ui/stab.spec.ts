@@ -1,6 +1,7 @@
 // Plan 0.7, S4–S6: rooktest van StabApp Studio in Bound (Bibliotheek → Studio → Export), in de gebouwde app.
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { klaar } from "./helpers/kaft";
 import { importeer, importeerLotus, maakPng } from "./helpers/stab";
 import { menu, nieuwOntwerp, venster, verwachtInfo, zet } from "./helpers/studio";
 
@@ -276,6 +277,7 @@ test("Boek naar doos (N6), KC:KS1-KC:KS12: vanuit Export naar KaftCraft, en de c
   const venster = page.getByRole("dialog", { name: "Ontwerp kaft en doos" });
   await expect(venster).toContainText("210 × 148");
   await venster.getByRole("button", { name: "Chitsu" }).click();
+  await klaar(page);
   await expect(page.locator("[data-rug]")).toHaveText("210");
   await expect(page.getByLabel("Dikte boekblok")).toHaveValue("5");
   await menu(page, "Bestand", "Doos openen in Boxbuilder");

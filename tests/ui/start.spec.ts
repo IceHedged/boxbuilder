@@ -2,6 +2,7 @@
 // Plan 0.9.8, hoofdstuk 4 (HM1–HM9, 4.3) en TT8 (AN1–AN5): het hoofdmenu met de menubalk en de drie kaarten.
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { klaar } from "./helpers/kaft";
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
@@ -249,7 +250,7 @@ test("KC:UI7: de kaart van KaftCraft beweegt ook, en opent KaftCraft", async ({ 
     await expect.poll(() => bezig(page, "kaft")).toBe(true);
   }
   await page.locator('[data-kaart="kaft"]').click();
-  await expect(page.locator("[data-eigenschappen]")).toBeVisible();
+  await klaar(page);
   await page.getByRole("button", { name: "Terug naar het startvenster" }).click();
   await expect(kop(page)).toBeVisible();
 });
