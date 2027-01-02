@@ -436,6 +436,11 @@
   });
   const eerste = $derived(perMaat.find((p) => opties.sizes.includes(p.s)) ?? perMaat[0]);
   const fouten = $derived(perMaat.reduce((n, p) => n + (p.v ? p.v.problemen.length : 1), 0));
+  /** KC:KS7: een patroon met fouten in de maat die meegaat (KC:KS6) krijgt geen kaft; de reden staat in de tooltip. */
+  const geenKaft = $derived.by(() => {
+    const p = perMaat.find((x) => x.s === (opties.sizes[0] ?? perMaat[0]?.s));
+    return p?.v ? (p.v.problemen[0] ?? null) : (p?.fout ?? null);
+  });
   const geenPatroon = $derived(patroon ? null : t("stab.ui.e.laadEerst"));
   const pdfTaken = $derived(taken.filter(isPdf));
   type BestandRij = { sleutel: keyof Opties; icoon: string; naam: string; soort?: "template" | "guide" | "steps" };
@@ -474,7 +479,7 @@
       { icoon: "naaiproef-toevoegen", naam: t("stab.ui.e.naaiproefToevoegen"), grijs: geenPatroon ?? (bronItem ? null : t("stab.np.alleenBibliotheek")), doe: () => (naaiproefOpen = true) },
       { icoon: "naaiproeven", naam: t("stab.ui.e.naaiproeven"), grijs: geenPatroon, doe: () => (naaiproefOpen = true) },
       { icoon: "controles", naam: t("stab.e.controles"), grijs: geenPatroon, doe: () => (controleOpen = true) },
-      ...(doos ? ["-" as const, { icoon: "box", naam: t("stab.ui.doos"), grijs: geenPatroon, doe: () => patroon && doos(patroon, echteOpties) }] : []),
+      ...(doos ? ["-" as const, { icoon: "box", naam: t("stab.ui.doos"), grijs: geenPatroon ?? geenKaft, doe: () => patroon && doos(patroon, echteOpties) }] : []),
     ] },
     // plan 0.9.8, DM6 (voorlopig): Export krijgt een menu Beeld met alleen Thema en Taal, zoals elk scherm van Bound
     { naam: t("stab.ui.m.beeld"), regels: beeldRegels() },

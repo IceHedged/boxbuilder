@@ -1,11 +1,10 @@
 // Plan 0.7, S7, N6 (4.4): een doos voor het boek: van de steekbinding naar Boxbuilder.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { doosVoorBoek, dikteVanPatroon, dikteVeranderd, type Boek } from "../../src/koppeling/boekdoos";
-import { berekenTemplate } from "../../src/boxbuilder/kern/templates";
+import { bewaarBreedte, DOOSSOORTEN, doosVoorBoek, dikteVanPatroon, dikteVeranderd, leesBreedte, type Boek } from "../../src/koppeling/boekdoos";
+import { berekenTemplate, nieuwOntwerpVan } from "../../src/boxbuilder/kern/templates";
 import { effectieveStuklijst } from "../../src/boxbuilder/kern/stuklijst";
 import { leesOntwerp, schrijfOntwerp } from "../../src/boxbuilder/kern/bestand";
-import { dikten } from "../../src/boxbuilder/kern/templates/gemeen";
 import { leesPatroon, type Patroon } from "../../src/stab/kern/patroon";
 import { voegProefToe } from "../../src/stab/kern/naaiproef";
 
@@ -25,20 +24,30 @@ describe("N6: boek naar doos", () => {
     expect(plaat(o, "P2")).toEqual([150, 212]);
   });
 
-  it("BD3: clamshell (O3a, H11.6) en doos met kraag (binnenmaat = inhoud + 2k + 1, k = t + 2p)", () => {
+  it("BD3: clamshell (O3a, H11.6); KC:KS11: de doos met kraag staat niet meer in de keuze", () => {
     const c = doosVoorBoek(lotusBoek, "clamshell", "en");
     expect(c.template).toBe("o3a");
     expect(c.naam).toBe("Box for Lotus");
     expect([c.parameters.L?.waarde, c.parameters.W?.waarde, c.parameters.T?.waarde]).toEqual([210, 148, 5]);
     // H11.6: bodem van de binnenbak Li × Wi = (L + 2) × (W + 1)
     expect(plaat(c, "A1")).toEqual([149, 212]);
-    const k = doosVoorBoek(lotusBoek, "kraagdoos", "nl");
-    const { t, p } = dikten(k);
-    const kr = t + 2 * p;
-    expect(k.template).toBe("kraagdoos");
-    expect(k.parameters.Li?.waarde).toBeCloseTo(210 + 2 * kr + 1, 6);
-    expect(k.parameters.Wi?.waarde).toBeCloseTo(148 + 2 * kr + 1, 6);
-    expect(k.parameters.Hi?.waarde).toBe(6);
+    expect(DOOSSOORTEN).toEqual(["clamshell", "chitsu"]);
+  });
+
+  it("KC:KS11: een oud bestand met bron en een doos met kraag opent nog", () => {
+    const o = { ...nieuwOntwerpVan("kraagdoos", "nl"), bron: { soort: "steekbinding" as const, ...lotusBoek } };
+    const r = leesOntwerp(schrijfOntwerp(o));
+    expect(r.ok && [r.ontwerp.template, r.ontwerp.bron?.patroon]).toEqual(["kraagdoos", "lotus"]);
+  });
+
+  it("KC:KS5: de breedte per patroon en rugmaat; de oude breedte alleen bij een patroon met één rugmaat", () => {
+    const m = new Map<string, string>([["bound.doos.breedte.een", "150"], ["bound.doos.breedte.twee", "150"]]);
+    const opslag = { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) };
+    const een = { name: "een", spine: 210, holes: { "1": [10, 10] } } as unknown as Patroon;
+    const twee = { name: "twee", motifs: {}, layout: { count: { "210": 1, "297": 2 } } } as unknown as Patroon;
+    expect([leesBreedte(een, 210, opslag), leesBreedte(twee, 210, opslag)]).toEqual([150, null]);
+    bewaarBreedte("twee", 210, 161, opslag);
+    expect([leesBreedte(twee, 210, opslag), leesBreedte(twee, 297, opslag)]).toEqual([161, null]);
   });
 
   it("BD4: het bestand bewaart de verwijzing naar het patroon; verandert de dikte, dan meldt Boxbuilder het", () => {

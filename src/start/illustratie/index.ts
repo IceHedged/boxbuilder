@@ -1,13 +1,14 @@
-// Plan 0.9.8, hoofdstuk 5: de twee illustraties van het hoofdmenu (het boek en de doos) en hun animatie.
+// Plan 0.9.8, hoofdstuk 5: de illustraties van het hoofdmenu (het boek, de kaft en de doos) en hun animatie.
 // Het hoofdmenu koppelt de muis en de focus van een kaart zelf aan start() en stop() (AN1, AN2); een klik
 // wacht nergens op (AN5). TH5: deze code kent het thema niet; zij tekent opnieuw bij themaGewijzigd (IN4, IN7).
 import { themaGewijzigd } from "../../gedeeld/thema";
 import { boekCams, tekenBoek } from "./boek";
 import { doosCams, tekenDoos } from "./doos";
+import { kaftCams, kaftDuur, kaftStaat, kaftTerug, tekenKaft } from "./kaft";
 import { alsSvg, BREEDTE, Doek, HOOGTE, Tekenaar } from "./tekenaar";
 import { boekDuur, boekStaat, boekTerug, doosDuur, doosStaat, doosTerug, TERUG_S } from "./tijdlijn";
 
-export type Soort = "boek" | "doos";
+export type Soort = "boek" | "doos" | "kaft";
 
 export interface Illustratie {
   /** AN1: speelt de animatie één keer. Doet niets bij prefers-reduced-motion (AN3) of in een venster dat niet te zien is (AN4). */
@@ -37,6 +38,16 @@ const scenes: Record<Soort, Scene> = {
       const st = terug === null ? boekStaat(t, C) : boekTerug(boekStaat(t, C), C, terug);
       R.begin(st.cam);
       tekenBoek(R, st);
+    },
+  },
+  // KC:UI7: het boek met een kaft die open- en omslaat
+  kaft: {
+    duur: kaftDuur,
+    teken(R, b, h, t, terug) {
+      const C = kaftCams(b, h);
+      const st = terug === null ? kaftStaat(t, C) : kaftTerug(kaftStaat(t, C), C, terug);
+      R.begin(st.cam);
+      tekenKaft(R, st);
     },
   },
   doos: {

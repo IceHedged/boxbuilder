@@ -1,6 +1,6 @@
 <script lang="ts">
   // Plan 0.9.8, hoofdstuk 4 (HM1–HM9): het hoofdmenu van Bound. Rij 1 is de gedeelde menubalk; daaronder de kop,
-  // twee kaarten met een illustratie en het vinkje "Onthoud mijn keuze". Alleen tokens (TH6); het scherm kent het
+  // de kaarten (drie vanaf 0.9.17, KC:UI7) met een illustratie en het vinkje "Onthoud mijn keuze". Alleen tokens (TH6); het scherm kent het
   // thema niet (TH5).
   import { onDestroy } from "svelte";
   import { version } from "../../package.json";
@@ -23,9 +23,10 @@
   let onthoud = $state(false);
   let melding = $state<string | null>(null);
 
-  // HM4: de twee kaarten; de volgorde is die van het artboard
+  // HM4: de kaarten; de volgorde is die van het artboard, met KaftCraft ertussen (KC:UI7)
   const KAARTEN = [
     { module: "stab", soort: "boek", titel: "start.stab", uitleg: "start.stabUitleg" },
+    { module: "kaft", soort: "kaft", titel: "kaft.naam", uitleg: "kaft.uitleg" },
     { module: "boxbuilder", soort: "doos", titel: "start.boxbuilder", uitleg: "start.boxbuilderUitleg" },
   ] as const satisfies readonly { module: Module; soort: Soort; titel: string; uitleg: string }[];
 
@@ -64,7 +65,7 @@
   ]);
 
   // IL5: zonder WebGL toont de kaart het stilstaande beeld van de ruststand
-  let zonderWebgl = $state<Record<Soort, boolean>>({ boek: false, doos: false });
+  let zonderWebgl = $state<Record<Soort, boolean>>({ boek: false, kaft: false, doos: false });
   const illustraties = new Map<Soort, Illustratie>();
 
   function monteer(canvas: HTMLCanvasElement, soort: Soort) {
@@ -228,8 +229,8 @@
   }
   .kaarten {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 32px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
   }
   .kaart {
     display: flex;
@@ -333,8 +334,8 @@
     outline: 2px solid var(--vermiljoen);
     outline-offset: 2px;
   }
-  /* HM9: onder 900 px breed staan de kaarten onder elkaar (het scherm mag dan schuiven) */
-  @media (max-width: 899px) {
+  /* HM9, KC:UI7: onder 1000 px breed staan de kaarten onder elkaar (het scherm mag dan schuiven) */
+  @media (max-width: 999px) {
     .inhoud {
       justify-content: flex-start;
       overflow-y: auto;

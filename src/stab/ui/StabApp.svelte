@@ -10,24 +10,40 @@
   import BibliotheekScherm from "./bibliotheek/BibliotheekScherm.svelte";
   import ExportScherm from "./export/ExportScherm.svelte";
   import { leesPatroon, sizesOf, type Patroon } from "../kern/patroon";
-  import { dikteVanPatroon } from "../../koppeling/boekdoos";
+  import { dikteVanPatroon, leesBreedte, standaardBreedte } from "../../koppeling/boekdoos";
   import type { Opties } from "../export/export";
-  import DoosVenster from "./DoosVenster.svelte";
+  import DoosVenster, { type Boekdoos } from "./DoosVenster.svelte";
   import { Ontwerp } from "../kern/ontwerp";
 
-  let { naarStart, naarDoos, startTekst }: { naarStart?: () => void; naarDoos?: (tekst: string) => void; startTekst?: string } = $props();
-  // N6 (BD1): "Maak een doos voor dit boek" in de Studio en in Export
-  let doos = $state.raw<{ patroon: string; titel: string; maat: number; dikte: number } | null>(null);
-  function doosVoorStudio() {
+  let {
+    naarStart,
+    naarKaft,
+    startTekst,
+    actief = true,
+  }: {
+    naarStart?: () => void;
+    naarKaft?: (boek: { patroon: Patroon; maat: number; dikte: number; doos: Boekdoos }) => void;
+    startTekst?: string;
+    /** KC:KS9: false = geladen maar verborgen achter KaftCraft: geen toetsen, geen tooltip, de naaisimulatie staat stil */
+    actief?: boolean;
+  } = $props();
+  // KC:KS1–KC:KS6: "Ontwerp kaft en doos…" in de Studio en in Export: het patroon zoals het op het scherm staat
+  let boek = $state.raw<{ patroon: Patroon; maat: number; dikte: number } | null>(null);
+  function kaftVoorStudio() {
     const d = studio.ontwerp;
     if (!d) return;
-    const p = d.naarPatroon() as Patroon;
-    doos = { patroon: studio.item?.name ?? d.name, titel: String(d.pattern.title ?? d.name), maat: d.spine, dikte: dikteVanPatroon(p, d.spine) };
+    const p = JSON.parse(JSON.stringify(d.naarPatroon())) as Patroon; // KC:KS3: een kopie; verder werken in de Studio verandert haar niet
+    // de naam in de Bibliotheek: daar horen de naaiproeven en de bewaarde breedte bij (BD4, KC:KS5)
+    boek = { patroon: { ...p, name: studio.item?.name ?? d.name }, maat: d.spine, dikte: dikteVanPatroon(p, d.spine) };
   }
-  function doosVoorExport(p: Patroon, o: Opties) {
-    const maat = o.sizes[0] ?? sizesOf(p)[0]!;
-    doos = { patroon: p.name, titel: String(p.title ?? p.name), maat, dikte: o.block ?? dikteVanPatroon(p, maat) };
+  function kaftVoorExport(p: Patroon, o: Opties) {
+    const maat = o.sizes[0] ?? sizesOf(p)[0]!; // KC:KS6
+    boek = { patroon: p, maat, dikte: o.block ?? dikteVanPatroon(p, maat) };
   }
+  // KC:KS9: de naaisimulatie staat stil zolang StabApp verborgen is
+  $effect(() => {
+    if (!actief && studio.sim?.speelt) studio.sim = { ...studio.sim, speelt: false };
+  });
 
   type Tab = "bibliotheek" | "studio" | "export";
   let tab = $state<Tab>("bibliotheek");
@@ -72,24 +88,25 @@
 </script>
 
 <!-- Plan UI-vernieuwing: geen kop meer; elk scherm heeft zijn eigen menubalk (rij 1) met de schermkeuze (MB4). -->
-<main>
+<main class:verborgen={!actief}>
   {#if bib}
     <div class="paneel" class:verborgen={tab !== "bibliotheek"}>
-      <BibliotheekScherm {bib} {motiefMap} {stabapp} {studio} open={openInStudio} {naarExport} openMotief={() => (tab = "studio")} actief={tab === "bibliotheek"} kiesScherm={(s) => (tab = s)} {naarStart} />
+      <BibliotheekScherm {bib} {motiefMap} {stabapp} {studio} open={openInStudio} {naarExport} openMotief={() => (tab = "studio")} actief={actief && tab === "bibliotheek"} kiesScherm={(s) => (tab = s)} {naarStart} />
     </div>
     <div class="paneel" class:verborgen={tab !== "studio"}>
-      <Studio {studio} {naarExport} actief={tab === "studio"} kiesScherm={(s) => (tab = s)} {naarStart} doos={naarDoos ? doosVoorStudio : undefined} />
+      <Studio {studio} {naarExport} actief={actief && tab === "studio"} kiesScherm={(s) => (tab = s)} {naarStart} doos={naarKaft ? kaftVoorStudio : undefined} />
     </div>
     <div class="paneel" class:verborgen={tab !== "export"}>
-      <ExportScherm {bib} item={exportItem} tekst={exportTekst} actief={tab === "export"} kiesScherm={(s) => (tab = s)} {naarStart} doos={naarDoos ? doosVoorExport : undefined} />
+      <ExportScherm {bib} item={exportItem} tekst={exportTekst} actief={actief && tab === "export"} kiesScherm={(s) => (tab = s)} {naarStart} doos={naarKaft ? kaftVoorExport : undefined} />
     </div>
   {/if}
 </main>
-<Tooltip />
+{#if actief}<Tooltip />{/if}
 
-{#if doos && naarDoos}
-  {@const naar = naarDoos}
-  <DoosVenster boek={doos} sluit={() => (doos = null)} maak={(tekst) => { doos = null; naar(tekst); }} />
+{#if boek && naarKaft}
+  {@const nu = boek}
+  {@const naar = naarKaft}
+  <DoosVenster boek={{ titel: String(nu.patroon.title ?? nu.patroon.name), maat: nu.maat, breedte: leesBreedte(nu.patroon, nu.maat) ?? standaardBreedte(nu.maat), dikte: nu.dikte }} sluit={() => (boek = null)} kies={(doos) => { boek = null; naar({ ...nu, doos }); }} />
 {/if}
 
 <style>

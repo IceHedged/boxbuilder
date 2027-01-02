@@ -28,7 +28,8 @@
           ],
           "permissions": [
             "core:window:allow-set-theme",
-            "core:window:allow-close"
+            "core:window:allow-close",
+            "core:window:allow-destroy"
           ]
         }
       ]
@@ -53,6 +54,14 @@
         ],
         "name": "Boxbuilder-ontwerp",
         "description": "Boxbuilder-ontwerp (Bound)",
+        "role": "Editor"
+      },
+      {
+        "ext": [
+          "kaftcraft"
+        ],
+        "name": "KaftCraft-ontwerp",
+        "description": "KaftCraft-ontwerp (Bound)",
         "role": "Editor"
       }
     ]
