@@ -297,14 +297,20 @@
             bestanden.push({ naam: `${naam} – ${t(k.stand === "staand" ? "kobo.bestandStaand" : "kobo.bestandLiggend")}.cbz`, data: k.data, mime: "application/vnd.comicbook+zip" });
         } catch (e) {
           koboFout = vul(t("box.e.koboFout"), { fout: String(e instanceof Error ? e.message : e) });
-          if (bestanden.length === 0 && !keuzes.aan.cricut) throw new Error(koboFout);
+          if (bestanden.length === 0 && !keuzes.aan.cricut) {
+            melding = { soort: "fout", tekst: koboFout }; // geen "De PDF kon niet worden gemaakt": er is geen PDF gevraagd
+            return;
+          }
         }
       }
       if (keuzes.aan.cricut) {
         bezig = t("box.e.cricut"); // H25.15, 6.1: de snijbestanden en de legkaarten (map Cricut); bij een fout een melding, de andere bestanden komen er wel
         const c = await exporteerCricut(ontwerp, berekenTemplate(ontwerp), exportTaal, $state.snapshot(keuzes.cricut), veilig).catch((e: unknown) => (koboFout = vul(t("box.e.cricutFout"), { fout: String(e instanceof Error ? e.message : e) })));
         if (typeof c !== "string") bestanden.push(...c);
-        else if (bestanden.length === 0) throw new Error(c);
+        else if (bestanden.length === 0) {
+          melding = { soort: "fout", tekst: c };
+          return;
+        }
       }
       if (bestanden.length === 0) {
         melding = { soort: "waarschuwing", tekst: t("box.e.niets") };
@@ -553,7 +559,7 @@
     <!-- EX4: het voorbeeld -->
     <Exportvoorbeeld {beeld} titel={huidig?.titel ?? ""} staand={huidig?.formaat === "staand"} leeg={fout ?? (keuzes.aan[gekozen] ? t("box.e.niets") : t("box.e.staatUit"))} {pagina} {aantal} {blader} />
     {#if melding}
-      <div class="toast"><Toast soort={melding.soort} tekst={melding.tekst} sluit={() => (melding = null)} /></div>
+      <Toast soort={melding.soort} tekst={melding.tekst} sluit={() => (melding = null)} />
     {/if}
   </div>
 
@@ -779,12 +785,6 @@
   .wissel[aria-checked="true"]::after {
     left: 15px;
     background: var(--papier);
-  }
-  .toast {
-    position: absolute;
-    right: 16px;
-    bottom: 16px;
-    z-index: 30;
   }
   .statusbalk {
     display: flex;

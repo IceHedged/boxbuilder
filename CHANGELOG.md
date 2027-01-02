@@ -32,6 +32,14 @@ Versie 0.9.7 is de eerste release na 0.9.1. De versies 0.9.2 tot en met 0.9.6 zi
 
 Hieronder staat per versie wat er is veranderd, met de besluitnummers en de tests.
 
+## 0.9.14 – 2 januari 2027 – hotfix: de export voor de Kobo
+
+Regel: KO8 (25.14 van het regelboek). Tests: `tests/h25-kobo.test.ts`, `tests/h25-kobo.zwaar.test.ts`, `tests/ui/kobo.spec.ts`.
+
+- De export voor de Kobo stopte bij ontwerpen met een gedraaide kubus, zoals een doos met een klep en het kabinet. De verborgen letters op de kubus kregen twee keer een rand. De pagina was dan geen geldige tekening. Nu houden deze letters hun eigen rand.
+- De melding na een export in Boxbuilder is weer leesbaar. Zij was 20 beeldpunten breed en viel buiten het venster.
+- Mislukt alleen de Kobo of de Cricut, dan zegt de melding niet meer dat de PDF niet kon worden gemaakt.
+
 ## 0.9.13 – 1 januari 2027 – hotfix: een lange strook in twee stukken
 
 Plan: `docs/Bound – plan 0.9.13 hotfix strook in twee stukken.md`. Regels: TW1–TW6 (2.2 van het regelboek). Tests: `tests/h2-strook-in-tweeen.test.ts`.

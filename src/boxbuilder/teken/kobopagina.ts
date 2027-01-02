@@ -80,8 +80,9 @@ export function koboGrijzen(m: Pick<Beeldmodel, "stappen">, soorten: readonly { 
   return { van, patroon };
 }
 
-/** KO8: elke tekst in een tekening is zwart met een witte rand van 0,4 mm; de witte rand die `beeldSvg` zelf tekent, blijft. */
-const zwarteTekst = (svg: string): string => svg.replace(/<text (?![^>]*(?:data-witte-rand|fill="#ffffff"))([^>]*?)fill="[^"]*"/g, '<text $1fill="#000000" stroke="#ffffff" stroke-width="0.8" stroke-linejoin="round" paint-order="stroke"');
+/** KO8: elke tekst in een tekening is zwart met een witte rand van 0,4 mm; de witte rand die `beeldSvg` zelf tekent, blijft.
+ * Een tekst met een eigen rand (de verborgen letter op de kubus) houdt hem: twee keer `stroke` is geen geldige SVG. */
+const zwarteTekst = (svg: string): string => svg.replace(/<text (?![^>]*(?:data-witte-rand|fill="#ffffff"| stroke="))([^>]*?)fill="[^"]*"/g, '<text $1fill="#000000" stroke="#ffffff" stroke-width="0.8" stroke-linejoin="round" paint-order="stroke"');
 
 function inGrijs(b: Beeld, van: Map<string, string>): Beeld {
   const kleur = <M extends { kleur: string }>(m: M): M => ({ ...m, kleur: van.get(m.kleur.toLowerCase()) ?? m.kleur });

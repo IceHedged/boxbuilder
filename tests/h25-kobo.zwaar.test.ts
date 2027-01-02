@@ -8,6 +8,7 @@ import { KOBO_KADER } from "../src/boxbuilder/teken/kobokader";
 import { breedteVan, LIJST } from "../src/boxbuilder/teken/kobolijst";
 import { koboBron, koboHandleiding, KOBO_SCHERM, zetKop, zetZin } from "../src/boxbuilder/teken/kobopagina";
 import { tekenInstelling } from "../src/boxbuilder/teken/stapblad";
+import { dubbeleAttributen } from "./helpers/svg-geldig";
 
 describe.each(referentieKaarten())("$naam", ({ o }) => {
   const r = berekenTemplate(o);
@@ -29,6 +30,8 @@ describe.each(referentieKaarten())("$naam", ({ o }) => {
           expect(k.kader.b / KOBO_KADER[stand].b).toBeCloseTo(k.factor, 9);
         }
       });
+      // KO8 (0.9.14): elke pagina is geldige SVG
+      for (const [n, p] of h.paginas.entries()) fout.push(...dubbeleAttributen(p.maak()).map((x) => `${stand} pagina ${n + 1}: dubbel attribuut in ${x.slice(0, 80)}`));
       // KO11: elke regel van de lijst binnen de breedte en de hoogte
       const { b, h: hoog } = KOBO_SCHERM[stand];
       for (const [n, blad] of h.lijst.entries()) {
