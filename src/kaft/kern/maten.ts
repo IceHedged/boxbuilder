@@ -1,4 +1,5 @@
 // KaftCraft: alle maten van het boek uit het ontwerp (KC:KR1–KC:KR14). Geen DOM, geen three.js. Alle maten in mm.
+import { standaardBreedte } from "../../koppeling/boekdoos";
 import { expand, extent, type Instance, type Omvang } from "../../stab/kern/patroon";
 import { kadogireUitslag, KADOGIRE, type KadogireUitslag } from "./kadogire";
 import { ketenVan, type Bordnaam, type Keten, type Ketenfout } from "./omslag";
@@ -131,10 +132,7 @@ export const kadogireVan = (S: Pick<Kaftontwerp, "T" | "kL" | "kD" | "W">, H: nu
 
 // ── KC:KR11, KC:KR12: de standaardbreedte ───────────────────────────────────────────────────────────────────────────
 
-const FORMAAT: Record<number, number> = { 148: 105, 210: 148, 297: 210 };
-/** KC:KR11: A6, A5 en A4; een andere rug is de korte zijde van een gulden snede, op hele mm. */
-export const standaardBreedte = (rug: number): number => FORMAAT[rug] ?? Math.round((rug * (1 + Math.sqrt(5))) / 2);
-
+export { standaardBreedte };
 /** KC:KR12: de standaardbreedte, of de kleinste breedte daarboven waarbij het plat past bij het gekozen scharnier. */
 export function passendeBreedte(S: Omit<Kaftontwerp, "patroon">, inst: Instance, garendikte: number): number {
   const max = GRENZEN.W[1];

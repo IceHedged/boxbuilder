@@ -30,7 +30,7 @@ export function grijsborduitvoer(borden: readonly Bordstuk[], ex: Pick<Exportkeu
   const uit: Grijsborduitvoer = { vellen: [], groter: [], vrij: false, diktes: per.size };
   const formaten = ex.formaat === "A4" ? STANDAARD_FORMATEN.filter((f) => f.naam === "A4") : STANDAARD_FORMATEN;
   for (const [dikte, l] of [...per].sort(([a], [b]) => b - a)) {
-    const platen: Plaat[] = l.map((b) => ({ code: b.code, aantal: 1, lengte: b.b, breedte: b.h, exact: { lengte: b.b, breedte: b.h }, afronding: "geen", meetNa: false }));
+    const platen: Plaat[] = l.map((b) => ({ code: b.code, aantal: 1, lengte: b.b, breedte: b.h, exact: { lengte: b.b, breedte: b.h }, afronding: "overig", meetNa: false }));
     let u = grijsbordVellen(platen, formaten, ex.langs ? { looprichting: Object.fromEntries(l.map((b) => [`karton:${b.code}`, "y" as const])) } : {});
     if (ex.langs && u.meldingen.length) {
       const v = grijsbordVellen(platen, formaten);
@@ -86,7 +86,10 @@ export function berekenUitvoer(S: Kaftontwerp, m: Kaftmaten, relief: Reliefstuk[
   );
   const meldingen: Uitvoermelding[] = grijsbord.groter.map((code) => ({ code: "groterVel", waarden: { deel: code } }));
   if (grijsbord.vrij) meldingen.push({ code: "vrijGrijsbord" });
-  for (const naam of new Set(relief.filter((q) => q.kruist).map((q) => q.naam))) meldingen.push({ code: "kruist", waarden: { naam } });
+  // één melding per vlak, ook als het een verdiept en een verhoogd deel heeft
+  relief.forEach((q, i) => {
+    if (q.kruist && relief.findIndex((w) => w.id === q.id) === i) meldingen.push({ code: "kruist", waarden: { naam: q.naam } });
+  });
   // KC:KE6: de bekende looprichting loopt dwars op de rug
   if (S.ex.richting === "motief")
     for (const g of groepen) {
