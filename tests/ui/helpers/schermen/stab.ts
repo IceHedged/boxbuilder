@@ -897,13 +897,14 @@ export const SCHERMEN_STAB: Scherm[] = [
   {
     id: "stab-export-doos",
     module: "stab",
-    naam: "Export: dialoog Maak een doos voor dit boek",
-    componenten: [...EXPORT, "stab/ui/DoosVenster.svelte"],
+    naam: "Export: keuzemenu Ontwerp kaft en doos (KC:KS2)",
+    componenten: [...EXPORT, "stab/ui/DoosVenster.svelte", "boxbuilder/ui/hoofdmenu/Templatekaart.svelte"],
     masker: MASKER_EXPORT,
     open: async (page) => {
       await exportMet(page);
-      await menu(page, "Naaien", "Doos voor dit boek…");
-      await expect(page.getByRole("dialog", { name: "Maak een doos voor dit boek" })).toBeVisible();
+      await menu(page, "Naaien", "Ontwerp kaft en doos…");
+      await expect(page.getByRole("dialog", { name: "Ontwerp kaft en doos" })).toBeVisible();
+      await expect(page.getByRole("dialog").locator("svg, canvas")).not.toHaveCount(0);
       await rust(page);
     },
   },

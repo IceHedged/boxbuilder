@@ -16,6 +16,7 @@ function bestanden(map: string): string[] {
 
 const RAAM = "src/gedeeld/ui/raam";
 const STAB_STUDIO = "src/stab/ui/studio/Studio.svelte";
+const KAFT_BEELD = "src/kaft/ui/Beeld3D.svelte"; // KC:UI1 (0.9.17)
 const BOX_STUDIO = "src/boxbuilder/ui/studio/Studio.svelte";
 
 describe("LG3, LG8: het logo als schaduw in het werkvlak", () => {
@@ -42,9 +43,9 @@ describe("LG3, LG8: het logo als schaduw in het werkvlak", () => {
     expect(s).toMatch(/<div class="werk"[^>]*data-werk>\s*(?:<!--[\s\S]*?-->\s*)*<LogoSchaduw \/>/);
     expect(s.match(/<LogoSchaduw\b/g) ?? []).toHaveLength(1);
   });
-  it("het logo als schaduw staat alleen in de twee Studio's", () => {
+  it("het logo als schaduw staat alleen in de twee Studio's en in KaftCraft", () => {
     const met = bestanden("src").filter((p) => /<LogoSchaduw\b/.test(lees(p)));
-    expect(met.sort()).toEqual([BOX_STUDIO, STAB_STUDIO].sort());
+    expect(met.sort()).toEqual([BOX_STUDIO, KAFT_BEELD, STAB_STUDIO].sort());
   });
   it("StabApp: het doek is doorzichtig en het werkvlak eronder heeft de kleur --werkvlak (TH9: zonder logo gelijk)", () => {
     const doek = lees("src/stab/ui/studio/Canvas.svelte").match(/\.doek \{([^}]*)\}/)?.[1] ?? "";

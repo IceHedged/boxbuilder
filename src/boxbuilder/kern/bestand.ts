@@ -262,6 +262,23 @@ export const papiersoortSchema = z.object({
   ),
 });
 
+// KC:RL12, KC:BS5 (0.9.17): een vorm van het reliëf. KaftCraft gebruikt hetzelfde schema voor zijn eigen bestand.
+export const reliefvormSchema = z.object({
+  vorm: z.enum(["cirkel", "rechthoek", "afgerond", "veelhoek", "ster", "svg"]),
+  x: maat,
+  y: maat,
+  l: positief,
+  b: positief,
+  draai: maat.optional(),
+  hoog: z.boolean().optional(),
+  straal: nietNegatief.optional(),
+  hoeken: z.number().int().min(3).max(24).optional(),
+  binnen: maat.optional(),
+  paden: z.array(punten).optional(),
+  naam: z.string().max(80).optional(),
+  groep: maat.optional(),
+});
+
 const ontwerpSchema = z.object({
   // Plan 0.2, 2.2: schema 1 (0.1) en 2 (0.2) worden gelezen; schema 1 wordt omgezet.
   schema: z.union([z.literal(1), z.literal(SCHEMAVERSIE)]),
@@ -389,6 +406,8 @@ const ontwerpSchema = z.object({
   bron: z
     .object({ soort: z.literal("steekbinding"), patroon: z.string(), titel: z.string(), maat: positief, breedte: positief, dikte: positief })
     .optional(),
+  // KC:BS5 (0.9.17): het reliëf van een doos uit KaftCraft: lezen, bewaren en weer schrijven
+  relief: z.array(z.object({ plaat: z.string(), zijvlak: z.number().int().nonnegative(), laag: positief, vormen: z.array(reliefvormSchema) })).optional(),
 }).superRefine((o, ctx) => {
   // H11: de invoer van de template is verplicht en groter dan 0.
   // 27.31, TO1 (0.9.6): de basis toren van de modulaire doos heeft de invoer van de Bakkentoren (H17.2), niet Li, Wi, Hi
@@ -505,6 +524,8 @@ export function leesOntwerp(tekst: string): Leesresultaat {
   if (resultaat.success) {
     // G21 (bouwplan 0.9): een veld dat de app niet kent, valt weg (zod) en geeft een melding met zijn plaats
     for (const pad of onbekendeVelden(data, resultaat.data)) waarschuwingen.push({ code: "onbekend-veld", waarden: { pad } });
+    // KC:BS5: Boxbuilder toont het reliëf nog niet, maar houdt het wel
+    if (resultaat.data.relief?.length) waarschuwingen.push({ code: "relief" });
     // OZ2 (27.33), V645: een bestand van O1, O2 of de Bakkentoren opent als modulaire doos, met dezelfde maten en stuklijst
     // (EK4: niet in de vrije modus of met eigen onderdelen). Zonder melding (antwoord 6b van STOP 1; V650)
     const ontwerp = zetOm(migreerBekleding({ ...resultaat.data, schema: SCHEMAVERSIE } satisfies Ontwerp));

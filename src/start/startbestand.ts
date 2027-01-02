@@ -32,7 +32,7 @@ async function kiesBestand(): Promise<{ pad: string; tekst: string | null } | nu
   if ("__TAURI_INTERNALS__" in window) {
     const { open } = await import("@tauri-apps/plugin-dialog");
     const { readTextFile } = await import("@tauri-apps/plugin-fs");
-    const pad = await open({ multiple: false, filters: [{ name: "Bound", extensions: ["boxbuilder", "json"] }] });
+    const pad = await open({ multiple: false, filters: [{ name: "Bound", extensions: ["boxbuilder", "kaftcraft", "json"] }] });
     if (typeof pad !== "string") return null;
     try {
       return { pad, tekst: await readTextFile(pad) };
@@ -45,7 +45,7 @@ async function kiesBestand(): Promise<{ pad: string; tekst: string | null } | nu
   return new Promise((klaar) => {
     const invoer = document.createElement("input");
     invoer.type = "file";
-    invoer.accept = ".boxbuilder,.json,application/json";
+    invoer.accept = ".boxbuilder,.kaftcraft,.json,application/json";
     invoer.onchange = () => {
       const bestand = invoer.files?.[0];
       if (bestand)

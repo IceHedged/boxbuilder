@@ -68,9 +68,13 @@ const sleutelVan = (m: CricutMat): string => JSON.stringify([zonderTitel(m.svg),
  * De hele export. `naamVan` geeft de naam van een materiaal voor de titel van het snijbestand (grijsbord heeft geen eigen
  * naam); `titel` maakt de titel in het bestand (F3: Design Space toont die als naam van de groepen).
  */
-export function maakCricut(ontwerp: Ontwerp, resultaat: TemplateResultaat, keuzes: CricutKeuzes, naamVan: (g: Materiaalgroep) => string = (g) => g.naam || g.sleutel): CricutUitkomst {
+export function maakCricut(ontwerp: Ontwerp, resultaat: TemplateResultaat, keuzes: CricutKeuzes, naamVan?: (g: Materiaalgroep) => string): CricutUitkomst {
+  return maakCricutVan(verzamel(ontwerp, resultaat, { grijsbord: keuzes.grijsbord }), keuzes, naamVan);
+}
+/** Stap 2 tot en met 8, voor groepen die de aanroeper zelf verzamelt (KC:KE1: KaftCraft). */
+export function maakCricutVan(groepen: readonly Materiaalgroep[], keuzes: CricutKeuzes, naamVan: (g: Materiaalgroep) => string = (g) => g.naam || g.sleutel): CricutUitkomst {
   const standen = { overmaten: keuzes.overmaten, bogen: keuzes.bogen };
-  const materialen = verzamel(ontwerp, resultaat, { grijsbord: keuzes.grijsbord }).map((groep): CricutMateriaal => {
+  const materialen = groepen.map((groep): CricutMateriaal => {
     const profiel = profielVan(groep, keuzes);
     const naam = naamVan(groep);
     const basis = { groep, profiel, keuze: materiaalKeuze(keuzes, groep.sleutel), naam };

@@ -62,8 +62,8 @@ describe("4.1: de opbouw van Startvenster.svelte", () => {
     expect(scherm).toMatch(/<Logo maat=\{96\} soort="vol" \/>/);
     expect(scherm).toContain('t("app.ondertitelBound")');
   });
-  it("HM4, HM5: twee kaarten, elk één <button>, met de illustratie en een pijl", () => {
-    expect(scherm.match(/module: "(stab|boxbuilder)", soort: "(boek|doos)"/g)).toEqual(['module: "stab", soort: "boek"', 'module: "boxbuilder", soort: "doos"']);
+  it("HM4, HM5, KC:UI7: drie kaarten, elk één <button>, met de illustratie en een pijl", () => {
+    expect(scherm.match(/module: "(stab|kaft|boxbuilder)", soort: "(boek|kaft|doos)"/g)).toEqual(['module: "stab", soort: "boek"', 'module: "kaft", soort: "kaft"', 'module: "boxbuilder", soort: "doos"']);
     expect(scherm.match(/<button\b/g)).toHaveLength(1); // één knop in de lus over de kaarten
     expect(scherm).toMatch(/monteerIllustratie\(canvas, soort, \(\) => \{/); // IL4, IL5: met wat er bij verlies van de context gebeurt
     expect(scherm).toMatch(/rustSvg\(k\.soort\)/); // IL5
@@ -145,8 +145,8 @@ describe("4.1: de opbouw van Startvenster.svelte", () => {
     expect(vh("top")).toBe(Math.round((70 / 900) * 100)); // 8
     expect(vh("right")).toBe(Math.round((-170 / 900) * 100)); // -19
   });
-  it("HM9: onder 900 px breed staan de kaarten onder elkaar", () => {
-    expect(scherm).toMatch(/@media \(max-width: 899px\)[\s\S]*grid-template-columns: minmax\(0, 1fr\)/);
+  it("HM9, KC:UI7: onder 1000 px breed staan de kaarten onder elkaar", () => {
+    expect(scherm).toMatch(/@media \(max-width: 999px\)[\s\S]*grid-template-columns: minmax\(0, 1fr\)/);
   });
   it("TH5: het scherm kent het thema niet", () => {
     expect(scherm).not.toMatch(/data-thema|prefers-color-scheme|themaVan|leesThema/);

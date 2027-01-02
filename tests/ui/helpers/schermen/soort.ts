@@ -4,7 +4,7 @@
 // van de UI in geen enkele regel staat.
 import type { Page } from "@playwright/test";
 
-export type SchermModule = "start" | "stab" | "boxbuilder";
+export type SchermModule = "start" | "stab" | "boxbuilder" | "kaft";
 
 export interface Scherm {
   /** vaste naam, ook de naam van het referentiebeeld (kleine letters, cijfers en streepjes) */

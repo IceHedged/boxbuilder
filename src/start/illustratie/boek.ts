@@ -27,8 +27,8 @@ import {
 import type { BoekCameras, BoekStaat } from "./tijdlijn";
 
 // ---------- maten ----------
-const PLAT_DIK = 0.9; // de dikte van een plat
-const STROOK = 24; // de strook van het voorplat bij de rug zit vast; de rest scharniert
+export const PLAT_DIK = 0.9; // de dikte van een plat
+export const STROOK = 24; // de strook van het voorplat bij de rug zit vast; de rest scharniert
 const DRAAD_BREED = 1.5;
 const HOEK_HOOG = 24; // BK3: het hoekstuk loopt zo ver langs de rug
 const HOEK_DIEP = 15; // BK3: en zo ver over de kop en de staart
@@ -38,8 +38,8 @@ const BLADLIJNEN = 5;
 const REGELS = 9; // BK6: horizontale regels op het eerste blad
 
 // ---------- kleuren (IL2): het aandeel inkt in papier ----------
-const KAFT = 0.84; // BK2
-const KAFT_BINNEN = 0.07;
+export const KAFT = 0.84; // BK2
+export const KAFT_BINNEN = 0.07;
 const HOEK = 0.56;
 const BLADLIJN = 0.24;
 const TITEL_TEKST = 0.3;
@@ -123,7 +123,21 @@ function tekenNaald(R: Tekenaar, pad: Pad, tau: number, zichtbaar: number, weg: 
   R.fade = 0;
 }
 
-export function tekenBoek(R: Tekenaar, st: BoekStaat, pad: Pad = boekPad()): void {
+/** Een plat met de titelstrook (BK2): `plat` = zijn assen, B = zijn breedte. Ook voor de kaart van KaftCraft (KC:UI7). */
+export function tekenPlat(R: Tekenaar, plat: Stelsel, B: number): void {
+  const H = BOEK_HOOG;
+  const P = R.palet;
+  blok(R, plat, 0, B, 0, H, 0, PLAT_DIK, { alle: tint(P, KAFT), nz: tint(P, KAFT_BINNEN) });
+  // BK2: de titelstrook op het voorplat
+  const z = PLAT_DIK + 0.12;
+  R.quad(punt(plat, B - 44, H - 118, z), punt(plat, B - 16, H - 118, z), punt(plat, B - 16, H - 16, z), punt(plat, B - 44, H - 16, z), P.papier);
+  const z2 = z + 0.1;
+  R.quad(punt(plat, B - 34, H - 62, z2), punt(plat, B - 26, H - 62, z2), punt(plat, B - 26, H - 26, z2), punt(plat, B - 34, H - 26, z2), tint(P, TITEL_TEKST));
+  R.quad(punt(plat, B - 34, H - 104, z2), punt(plat, B - 26, H - 104, z2), punt(plat, B - 26, H - 96, z2), punt(plat, B - 34, H - 96, z2), P.vermiljoen, true);
+}
+
+/** `metPlat` false: zonder het voorplat en zijn titelstrook (KC:UI7: de kaart van KaftCraft tekent haar eigen kaft). */
+export function tekenBoek(R: Tekenaar, st: BoekStaat, pad: Pad = boekPad(), metPlat = true): void {
   const W = BOEK_BREED;
   const H = BOEK_HOOG;
   const T = BOEK_DIK;
@@ -135,16 +149,10 @@ export function tekenBoek(R: Tekenaar, st: BoekStaat, pad: Pad = boekPad()): voi
   blok(R, WERELD, 0, W, 0, H, 0, PLAT_DIK, kaft);
   blok(R, WERELD, 0.4, W - 0.6, 0.6, H - 0.6, PLAT_DIK, T - PLAT_DIK, P.papier);
   blok(R, WERELD, 0, STROOK, 0, H, T - PLAT_DIK, T, kaft);
-  const ph = (st.open * Math.PI) / 180;
-  const plat: Stelsel = { o: [STROOK, 0, T - PLAT_DIK], ex: [Math.cos(ph), 0, Math.sin(ph)], ey: Y, ez: [-Math.sin(ph), 0, Math.cos(ph)] };
-  const B = W - STROOK;
-  blok(R, plat, 0, B, 0, H, 0, PLAT_DIK, { alle: kaft, nz: tint(P, KAFT_BINNEN) });
-  // BK2: de titelstrook op het voorplat
-  const z = PLAT_DIK + 0.12;
-  R.quad(punt(plat, B - 44, H - 118, z), punt(plat, B - 16, H - 118, z), punt(plat, B - 16, H - 16, z), punt(plat, B - 44, H - 16, z), P.papier);
-  const z2 = z + 0.1;
-  R.quad(punt(plat, B - 34, H - 62, z2), punt(plat, B - 26, H - 62, z2), punt(plat, B - 26, H - 26, z2), punt(plat, B - 34, H - 26, z2), tint(P, TITEL_TEKST));
-  R.quad(punt(plat, B - 34, H - 104, z2), punt(plat, B - 26, H - 104, z2), punt(plat, B - 26, H - 96, z2), punt(plat, B - 34, H - 96, z2), P.vermiljoen, true);
+  if (metPlat) {
+    const ph = (st.open * Math.PI) / 180;
+    tekenPlat(R, { o: [STROOK, 0, T - PLAT_DIK], ex: [Math.cos(ph), 0, Math.sin(ph)], ey: Y, ez: [-Math.sin(ph), 0, Math.cos(ph)] }, W - STROOK);
+  }
   // BK6 (5): het eerste blad heeft horizontale regels (alleen te zien als het boek open is)
   if (st.open > 1) {
     const regel = tint(P, REGEL);

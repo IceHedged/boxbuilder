@@ -1,5 +1,6 @@
+// KC:KS8 (0.9.17): "kaft" is KaftCraft, de derde module.
 // Plan 0.7, 3.1: startvenster "Wat ga je maken?", keuze onthouden, bestand opent de juiste module.
-export const modules = ["stab", "boxbuilder"] as const;
+export const modules = ["stab", "boxbuilder", "kaft"] as const;
 export type Module = (typeof modules)[number];
 
 export const KEUZESLEUTEL = "bound.module";
@@ -21,10 +22,11 @@ export function bewaarKeuze(opslag: Opslag | undefined, module: Module, onthoud:
   else opslag.removeItem(KEUZESLEUTEL);
 }
 
-/** 3.1: `.boxbuilder` → Boxbuilder; `.json` met `motifs` of `holes` → StabApp Studio; anders null. */
+/** 3.1: `.boxbuilder` → Boxbuilder; `.kaftcraft` → KaftCraft (KC:BS6); `.json` met `motifs` of `holes` → StabApp Studio; anders null. */
 export function moduleVoorBestand(naam: string, tekst: string): Module | null {
   const n = naam.toLowerCase();
   if (n.endsWith(".boxbuilder")) return "boxbuilder";
+  if (n.endsWith(".kaftcraft")) return "kaft";
   if (!n.endsWith(".json")) return null;
   try {
     const data: unknown = JSON.parse(tekst);

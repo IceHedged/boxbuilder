@@ -467,7 +467,7 @@
               { icoon: "modules", naam: t("stab.p.modules"), vink: vensters.modules, grijs: geenOntwerp, doe: () => wissel("modules") } as MenuRegel,
               { icoon: "notities", naam: t("stab.ui.notities"), grijs: geenOntwerp, doe: () => (notitiesOpen = true) } as MenuRegel,
             ]),
-        ...(doos && !motief ? ["-" as const, { icoon: "box", naam: t("stab.ui.doos"), grijs: geenOntwerp, doe: doos } as MenuRegel] : []),
+        ...(doos && !motief ? ["-" as const, { icoon: "box", naam: t("stab.ui.doos"), grijs: geenOntwerp ?? (fouten ? regel(analyse.problemen[0]!) : simKan ? null : simReden), doe: doos } as MenuRegel] : []),
       ] },
       { naam: t("stab.ui.m.naaien"), regels: [
         { icoon: "controles", naam: t("stab.p.controles"), vink: vensters.controles, doe: () => wissel("controles") },

@@ -2,6 +2,7 @@
 // Alle maten in mm.
 import type { Modulair } from "./modulair/boom";
 import type { Voorwerp } from "./bouwstenen/uitsnede";
+import type { ReliefVorm } from "./bouwstenen/relief";
 
 export type Binnenbodem = "karton" | "papier";
 export type ParameterStatus = "afgeleid" | "vastgezet";
@@ -18,6 +19,14 @@ export interface Boekbron {
   breedte: number;
   /** De genaaide dikte bij het maken van de doos. */
   dikte: number;
+}
+
+/** KC:RL12, KC:BS5 (0.9.17): het reliëf op één zijvlak van een plaat, in de assen van `papierAssen` (PR3). Boxbuilder bewaart het alleen. */
+export interface Platenrelief {
+  plaat: string;
+  zijvlak: number;
+  laag: number;
+  vormen: (ReliefVorm & { groep?: number })[];
 }
 
 export interface Parameter {
@@ -280,6 +289,8 @@ export interface Ontwerp {
   wijzigingslog?: Wijziging[];
   /** Plan 0.7, N6 (BD4): de doos is gemaakt voor een boek van de steekbinding. */
   bron?: Boekbron;
+  /** KC:BS5 (0.9.17): het reliëf van een doos uit KaftCraft; Boxbuilder leest, bewaart en schrijft het, en toont het nog niet. */
+  relief?: Platenrelief[];
   /** B5: alleen uitzonderingen en vrije delen. */
   onderdelen?: Record<string, Onderdeel>;
   /** SG2, SG5: versleepte plaats van het lusje per lade (midden van de band, vanaf de linkerrand van het front). */

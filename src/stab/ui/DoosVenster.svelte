@@ -1,84 +1,99 @@
+<script lang="ts" module>
+  /** KC:KS8: de keuze van het menu: de clamshell, of chitsu A (B en C staan daarna in KaftCraft, KC:KB26). */
+  export type Boekdoos = "clamshell" | "chitsuA";
+</script>
+
 <script lang="ts">
-  // Plan 0.7, S7, N6 (BD1–BD3): "Maak een doos voor dit boek". Het venster vraagt wat het patroon niet weet: de breedte
-  // van het boek en de soort doos. De rugmaat (de hoogte) en de genaaide dikte komen uit de Studio of Export.
+  // KC:KS2 (0.9.17): het keuzemenu "Ontwerp kaft en doos": twee templatekaarten van Boxbuilder (TK1–TK14) op de maat van
+  // dit boek. Eén klik of Enter kiest. Hetzelfde menu staat in KaftCraft. (Tot 0.9.17 stond hier de vraag naar de breedte.)
+  import { onMount } from "svelte";
+  import Knop from "../../gedeeld/ui/raam/Knop.svelte";
   import { t, taal } from "../../i18n/taal.svelte";
-  import { getal, vul, type Sleutel } from "../../i18n";
-  import { schrijfOntwerp } from "../../boxbuilder/kern/bestand";
-  import { DOOSSOORTEN, doosVoorBoek, type Boek, type Doossoort } from "../../koppeling/boekdoos";
+  import { getal } from "../../i18n";
+  import { berekenTemplate } from "../../boxbuilder/kern/templates";
+  import Templatekaart from "../../boxbuilder/ui/hoofdmenu/Templatekaart.svelte";
+  import { kaartModel } from "../../boxbuilder/ui/kaartmodel";
+  import { DOOSSOORTEN, doosVoorBoek } from "../../koppeling/boekdoos";
 
-  let { boek, maak, sluit }: { boek: Omit<Boek, "breedte">; maak: (tekst: string) => void; sluit: () => void } = $props();
-
-  const BREEDTE = "bound.doos.breedte";
-  // svelte-ignore state_referenced_locally
-  let breedte = $state<number>(Number(globalThis.localStorage?.getItem(`${BREEDTE}.${boek.patroon}`)) || 0);
-  let soort = $state<Doossoort>("chitsu");
+  let { boek, kies, sluit }: { boek: { titel: string; maat: number; breedte: number; dikte: number }; kies: (doos: Boekdoos) => void; sluit: () => void } = $props();
   const g = (v: number) => getal(taal.huidig, v);
+  let el = $state<HTMLDivElement | null>(null);
+  let gekozen = false;
+  onMount(() => el?.focus());
 
-  function doe() {
-    globalThis.localStorage?.setItem(`${BREEDTE}.${boek.patroon}`, String(breedte));
-    maak(schrijfOntwerp(doosVoorBoek({ ...boek, breedte }, soort, taal.huidig)));
+  /** KC:KS2: een dubbelklik mag niet twee keer openen, en de tweede klik mag niet op het scherm eronder vallen. */
+  function doe(doos: Boekdoos) {
+    if (gekozen) return;
+    gekozen = true;
+    const vang = (e: Event) => {
+      e.stopPropagation();
+      e.preventDefault();
+    };
+    for (const s of ["pointerdown", "pointerup", "click", "dblclick"]) window.addEventListener(s, vang, true);
+    setTimeout(() => {
+      for (const s of ["pointerdown", "pointerup", "click", "dblclick"]) window.removeEventListener(s, vang, true);
+    }, 350);
+    kies(doos);
   }
 </script>
 
-<div class="dialoog" role="dialog" aria-label={t("koppeling.titel")}>
-  <form class="bound-venster" onsubmit={(e) => { e.preventDefault(); if (breedte > 0) doe(); }}>
-    <h3>{t("koppeling.titel")}</h3>
-    <p class="klein">{vul(t("koppeling.boek"), { titel: boek.titel, maat: g(boek.maat), dikte: g(boek.dikte) })}</p>
-    <label>{t("koppeling.breedte")} <input type="number" min="10" max="1000" step="0.5" bind:value={breedte} required /> mm</label>
-    <p class="klein">{t("koppeling.breedteUitleg")}</p>
-    <fieldset>
-      <legend>{t("koppeling.soort")}</legend>
-      {#each DOOSSOORTEN as s (s)}<label><input type="radio" name="soort" value={s} bind:group={soort} /> {t(`koppeling.soort.${s}` as Sleutel)}</label>{/each}
-    </fieldset>
-    <div class="knoppen">
-      <button type="button" onclick={sluit}>{t("stab.annuleren")}</button>
-      <button class="primair" type="submit" disabled={!(breedte > 0)}>{t("koppeling.maak")}</button>
+<svelte:window
+  onkeydowncapture={(e) => {
+    if (e.key !== "Escape") return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    sluit();
+  }}
+/>
+
+<div class="achter" role="presentation" onclick={(e) => { if (e.target === e.currentTarget) sluit(); }}>
+  <div class="keuze" role="dialog" aria-modal="true" aria-label={t("kaft.keuze.titel")} tabindex="-1" bind:this={el}>
+    <header><b>{t("kaft.keuze.titel")}</b><Knop icoon="sluiten" tip={`${t("knop.sluiten")} (Esc)`} maat={24} icoonMaat={14} onclick={sluit} /></header>
+    <p>{t("kaft.keuze.boek", { titel: boek.titel, h: g(boek.maat), b: g(boek.breedte), d: g(boek.dikte) })}</p>
+    <div class="kaarten">
+      {#each DOOSSOORTEN as s (s)}
+        <Templatekaart sleutel={s} naam={t(`kaft.doos.${s}`)} model={() => kaartModel(berekenTemplate(doosVoorBoek({ ...boek, patroon: "" }, s, taal.huidig)))}
+          onkies={() => doe(s === "clamshell" ? "clamshell" : "chitsuA")} onopen={() => {}} />
+      {/each}
     </div>
-  </form>
+  </div>
 </div>
 
 <style>
-  .dialoog {
+  .achter {
     position: fixed;
     inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
     /* TH7: de sluier is in donker zwart, niet een mengsel van inkt */
-    background: var(--sluier-zwaar);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 20;
+    background: var(--sluier);
   }
-  form {
+  .keuze {
+    width: min(620px, calc(100vw - 24px));
     background: var(--papier);
     color: var(--inkt);
-    /* TH7, TH9: haarlijn om het zwevende vlak; in licht doorzichtig (de vorm van het venster valt buiten besluit K1) */
-    box-shadow: 0 0 0 1px var(--tip-rand);
-    border-radius: 6px;
-    padding: 1rem 1.2rem;
-    width: min(28rem, 92vw);
-  }
-  h3 {
-    margin: 0 0 0.3rem;
-  }
-  label {
-    display: block;
-    margin: 0.25rem 0;
-  }
-  input[type="number"] {
-    width: 6rem;
-  }
-  fieldset {
     border: 1px solid var(--rand);
-    border-radius: 4px;
-    margin: 0.5rem 0;
+    box-shadow: 0 8px 26px var(--schaduw);
+    outline: 0;
+    font-size: 13px;
   }
-  .klein {
-    color: var(--inkt-70);
-    font-size: 0.85rem;
-  }
-  .knoppen {
+  header {
     display: flex;
-    justify-content: flex-end;
-    gap: 0.4rem;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 8px 8px 16px;
+    font-size: 15px;
+    background: var(--balk);
+    border-bottom: 1px solid var(--rand);
+  }
+  p {
+    margin: 12px 16px 10px;
+  }
+  .kaarten {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(214px, 1fr));
+    gap: 12px;
+    padding: 0 16px 16px;
   }
 </style>
