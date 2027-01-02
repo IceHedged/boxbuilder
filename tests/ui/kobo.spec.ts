@@ -114,3 +114,21 @@ test("11.4: de keuze wordt onthouden; Afdrukken slaat de Kobo over; de PDF blijf
   await exportScherm(page).getByRole("button", { name: "Meer manieren" }).click();
   await expect(page.getByRole("menuitem", { name: /^Afdrukken/ })).toBeDisabled();
 });
+
+test("11.4 (0.9.14): mislukt een pagina, dan staat de melding leesbaar in beeld, zonder \"PDF\"", async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLImageElement.prototype.decode = () => Promise.reject(new Error("proef"));
+  });
+  await opent(page);
+  for (const id of ["handleiding", "grijsbord", "papier"]) await regel(page, id).getByRole("switch").click();
+  await regel(page, "kobo").getByRole("switch").click();
+  await exportScherm(page).getByRole("button", { name: "Exporteren", exact: true }).click();
+  const melding = exportScherm(page).locator("[data-toast]");
+  await expect(melding.getByRole("status")).toHaveText("De bestanden voor de Kobo zijn niet gemaakt: proef");
+  const vak = (await melding.boundingBox())!;
+  expect(vak.width).toBeGreaterThan(250);
+  expect(vak.height).toBeLessThan(80);
+  expect(vak.x + vak.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+  // de melding maakt het venster niet breder
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+});

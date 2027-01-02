@@ -9,6 +9,7 @@ import { berekenTemplate } from "../src/boxbuilder/kern/templates";
 import { breekRegels, verdeelLijst, voegVellenSamen, type Lijstregel } from "../src/boxbuilder/teken/kobolijst";
 import { droogBij, koboBron, koboDoos, koboHandleiding, koboZin, type KoboBron } from "../src/boxbuilder/teken/kobopagina";
 import { kaarten08, kaarten085 } from "./helpers/kaarten-08";
+import { dubbeleAttributen } from "./helpers/svg-geldig";
 
 const kaarten = [...kaarten08(), ...kaarten085()];
 const kaart = (naam: string): Ontwerp => kaarten.find((k) => k.naam === naam)!.o;
@@ -76,6 +77,12 @@ describe("KO7, KO8, KO9, KO10", () => {
       expect(svg).not.toContain("schaal 1:");
       for (const kleur of [b.model.actiekleur, b.model.lijmkleur, ...b.grijs.van.keys()]) expect(svg).not.toContain(kleur.toLowerCase());
     }
+  });
+  it("KO8 (0.9.14): een tekst met een eigen rand krijgt geen tweede: elke pagina van het kabinet is geldige SVG", () => {
+    // stap 9 van het kabinet draait de kubus: haar verborgen letters hebben een eigen rand
+    const paginas = koboHandleiding(bron("o4"), "liggend").paginas.map((p) => p.maak());
+    expect(paginas.some((svg) => svg.includes('fill="#eeeeee" stroke="#eeeeee"'))).toBe(true);
+    for (const svg of paginas) expect(dubbeleAttributen(svg)).toEqual([]);
   });
   it("KO9: Karton snijden verwijst naar de lijst vooraan; de andere zinnen zijn die van A4", () => {
     const b = bron("o1");
