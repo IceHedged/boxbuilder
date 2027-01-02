@@ -15,6 +15,9 @@ describe("3.1: een bestand opent de juiste module", () => {
   it(".boxbuilder → Boxbuilder", () => {
     expect(moduleVoorBestand("doos.boxbuilder", "{}")).toBe("boxbuilder");
   });
+  it("KC:BS6: .kaftcraft → KaftCraft", () => {
+    expect(moduleVoorBestand("Lotus 210.kaftcraft", "{}")).toBe("kaft");
+  });
   it(".json met motifs of holes → Studio", () => {
     expect(moduleVoorBestand("lotus.json", JSON.stringify({ name: "lotus", motifs: [] }))).toBe("stab");
     expect(moduleVoorBestand("fig_pattern.json", JSON.stringify({ holes: [] }))).toBe("stab");

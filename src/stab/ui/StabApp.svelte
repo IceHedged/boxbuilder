@@ -40,6 +40,11 @@
     const maat = o.sizes[0] ?? sizesOf(p)[0]!; // KC:KS6
     boek = { patroon: p, maat, dikte: o.block ?? dikteVanPatroon(p, maat) };
   }
+  function kiesDoos(doos: Boekdoos) {
+    const nu = boek;
+    boek = null;
+    if (nu) naarKaft?.({ ...nu, doos });
+  }
   // KC:KS9: de naaisimulatie staat stil zolang StabApp verborgen is
   $effect(() => {
     if (!actief && studio.sim?.speelt) studio.sim = { ...studio.sim, speelt: false };
@@ -104,9 +109,7 @@
 {#if actief}<Tooltip />{/if}
 
 {#if boek && naarKaft}
-  {@const nu = boek}
-  {@const naar = naarKaft}
-  <DoosVenster boek={{ titel: String(nu.patroon.title ?? nu.patroon.name), maat: nu.maat, breedte: leesBreedte(nu.patroon, nu.maat) ?? standaardBreedte(nu.maat), dikte: nu.dikte }} sluit={() => (boek = null)} kies={(doos) => { boek = null; naar({ ...nu, doos }); }} />
+  <DoosVenster boek={{ titel: String(boek.patroon.title ?? boek.patroon.name), maat: boek.maat, breedte: leesBreedte(boek.patroon, boek.maat) ?? standaardBreedte(boek.maat), dikte: boek.dikte }} sluit={() => (boek = null)} kies={kiesDoos} />
 {/if}
 
 <style>

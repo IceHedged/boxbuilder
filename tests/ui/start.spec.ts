@@ -1,5 +1,5 @@
 // Plan 0.7, S0 (3.1): Bound start met het keuzevenster; keuze onthouden; terug naar start.
-// Plan 0.9.8, hoofdstuk 4 (HM1–HM9, 4.3) en TT8 (AN1–AN5): het hoofdmenu met de menubalk en de twee kaarten.
+// Plan 0.9.8, hoofdstuk 4 (HM1–HM9, 4.3) en TT8 (AN1–AN5): het hoofdmenu met de menubalk en de drie kaarten.
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
@@ -9,18 +9,19 @@ const kop = (page: Page) => page.getByRole("heading", { level: 1, name: "Bound",
 /** een menu van de menubalk openen (HM1) */
 const menu = (page: Page, naam: string) => page.getByRole("menubar").getByRole("menuitem", { name: naam, exact: true }).click();
 /** TT8: loopt de animatie van deze kaart? null = geen WebGL (de kaart toont dan het stilstaande beeld, IL5) */
-const bezig = (page: Page, module: "stab" | "boxbuilder") =>
+const bezig = (page: Page, module: "stab" | "kaft" | "boxbuilder") =>
   page.evaluate((m) => {
     const canvas = document.querySelector(`[data-kaart="${m}"] canvas`) as (HTMLCanvasElement & { __illustratie?: { bezig(): boolean } }) | null;
     return canvas?.__illustratie ? canvas.__illustratie.bezig() : null;
   }, module);
 
-test("startvenster: twee keuzes, Boxbuilder kiezen en terug", async ({ page }) => {
+test("startvenster: drie keuzes, Boxbuilder kiezen en terug", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle("Bound");
   await expect(kop(page)).toBeVisible();
   await expect(page.getByText("Ontwerpstudio voor boekbinden en kartonnage.")).toBeVisible();
   await expect(page.getByRole("button", { name: /StabApp Studio/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /KaftCraft/ })).toBeVisible();
   await page.getByRole("button", { name: /Boxbuilder 3D Suite/ }).click();
   await expect(page.getByRole("button", { name: "Nieuw" })).toBeVisible();
   // zonder vinkje: na herladen weer het startvenster
@@ -55,9 +56,9 @@ test("HM1, HM2, HM8: de menubalk van het hoofdmenu; de taal wisselt via Beeld �
   await expect(page.getByRole("menubar").getByRole("menuitem")).toHaveText(["Bestand", "Beeld", "Help"]);
   await expect(page.getByRole("tab")).toHaveCount(0);
   await expect(page.locator(".menubalk")).toContainText(/\d+\.\d+\.\d+/);
-  // HM8: de vraag en de derde kaart zijn vervallen
+  // HM8: de vraag is vervallen; KC:UI7: sinds 0.9.17 zijn er drie kaarten
   await expect(page.getByText("Wat ga je maken?")).toHaveCount(0);
-  await expect(page.locator("[data-kaart]")).toHaveCount(2);
+  await expect(page.locator("[data-kaart]")).toHaveCount(3);
   // HM2: Bestand heeft Openen… en Afsluiten
   await menu(page, "Bestand");
   await expect(page.getByRole("menuitem", { name: /Openen…/ })).toBeVisible();
@@ -147,7 +148,9 @@ test("HM5: Tab bereikt de kaarten, de focus heeft de ring in vermiljoen en Enter
   });
   expect(ring.vermiljoen).toBe("rgb(227, 66, 52)");
   expect(ring).toMatchObject({ stijl: "solid", breedte: "2px", kleur: ring.vermiljoen });
-  // de volgorde: kaart 1, kaart 2, het vinkje
+  // de volgorde: kaart 1, kaart 2 (KaftCraft, KC:UI7), kaart 3, het vinkje
+  await page.keyboard.press("Tab");
+  await expect(page.locator('[data-kaart="kaft"]')).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.locator('[data-kaart="boxbuilder"]')).toBeFocused();
   await page.keyboard.press("Tab");
@@ -201,11 +204,12 @@ test("IN7, IL5: zonder WebGL toont de kaart het stilstaande beeld, en dat volgt 
   await expect.poll(() => vullingen("stab")).toBe(licht.stab);
 });
 
-test("HM9: bij 1024 × 640 past het hoofdmenu zonder schuiven; onder 900 px staan de kaarten onder elkaar", async ({ page }) => {
+test("HM9: bij 1024 × 640 past het hoofdmenu zonder schuiven; onder 1000 px (KC:UI7) staan de kaarten onder elkaar", async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 640 });
   await page.goto("/");
   const vak = async (m: string) => (await page.locator(`[data-kaart="${m}"]`).boundingBox())!;
-  const [a, b] = [await vak("stab"), await vak("boxbuilder")];
+  const [a, b, c] = [await vak("stab"), await vak("boxbuilder"), await vak("kaft")];
+  expect(Math.abs(a.width - c.width) + Math.abs(a.y - c.y)).toBeLessThan(1);
   expect(Math.abs(a.width - b.width)).toBeLessThan(1); // HM4: even breed
   expect(Math.abs(a.y - b.y)).toBeLessThan(1); // naast elkaar
   const onthoud = (await page.getByLabel("Onthoud mijn keuze").boundingBox())!;
@@ -223,7 +227,7 @@ test("HM9: bij 1024 × 640 past het hoofdmenu zonder schuiven; onder 900 px staa
   });
   expect(past.hoogte).toBeLessThanOrEqual(past.vak);
   expect(past.kop).toBeGreaterThanOrEqual(past.balk);
-  await page.setViewportSize({ width: 880, height: 640 });
+  await page.setViewportSize({ width: 980, height: 640 });
   expect((await vak("boxbuilder")).y).toBeGreaterThan((await vak("stab")).y + 100);
 });
 
@@ -236,6 +240,18 @@ test("TT8 (AN1, AN2): hover op een kaart start de animatie; de muis weg stopt ha
   expect(await bezig(page, "boxbuilder")).toBe(false);
   await page.getByRole("heading", { level: 1 }).hover();
   await expect.poll(() => bezig(page, "stab")).toBe(false); // AN2: in 0,55 s terug naar de ruststand
+});
+
+test("KC:UI7: de kaart van KaftCraft beweegt ook, en opent KaftCraft", async ({ page }) => {
+  await page.goto("/");
+  if ((await bezig(page, "kaft")) !== null) {
+    await page.locator('[data-kaart="kaft"]').hover();
+    await expect.poll(() => bezig(page, "kaft")).toBe(true);
+  }
+  await page.locator('[data-kaart="kaft"]').click();
+  await expect(page.locator("[data-eigenschappen]")).toBeVisible();
+  await page.getByRole("button", { name: "Terug naar het startvenster" }).click();
+  await expect(kop(page)).toBeVisible();
 });
 
 test("TT8 (AN1): focus op een kaart start de animatie", async ({ page }) => {

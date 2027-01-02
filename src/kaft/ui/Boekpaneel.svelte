@@ -3,7 +3,7 @@
   import { getal, type Sleutel } from "../../i18n";
   import { taal, t } from "../../i18n/taal.svelte";
   import Icoon from "../../gedeeld/ui/raam/Icoon.svelte";
-  import { GRENZEN, KANTEN, stofVan, type Kant, type Optioneel, type Scharniersoort, type Stofdeel } from "../kern/ontwerp";
+  import { GRENZEN, KANTEN, stofVan, type Kant, type Optioneel, type Scharniersoort, type Stofdeel, BLADEN } from "../kern/ontwerp";
   import { kadogireVan } from "../kern/maten";
   import type { Kaftbeeld } from "./beeld.svelte";
   import Groep from "./Groep.svelte";
@@ -21,7 +21,6 @@
   const breder = $derived(Math.max(m.extra.voor.erbij, m.extra.achter.erbij));
   const naam = (d: Stofdeel) => k.regel(stofVan(S, d).id)?.naam ?? t("kaft.effen");
   const G = $derived(kadogireVan(S, m.H));
-  const BLADEN = [["#ffffff", "wit"], ["#f3ecdc", "creme"], ["#e2d2b0", "bruin"]] as const;
 
   function zetSoort(q: Kant, soort: Scharniersoort) {
     k.zet({ sch: { ...S.sch, [q]: { ...S.sch[q], soort } } });

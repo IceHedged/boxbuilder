@@ -1,12 +1,13 @@
 // Plan 0.9.8, TT5 en TT6: alle schermen van Bound, per module.
 import type { Page } from "@playwright/test";
 import { SCHERMEN_BOX } from "./box";
+import { SCHERMEN_KAFT } from "./kaft";
 import { SCHERMEN_STAB, VEL_ACHTER } from "./stab";
 import { SCHERMEN_START } from "./start";
 import type { Scherm } from "./soort";
 
 export type { Scherm } from "./soort";
-export const SCHERMEN: Scherm[] = [...SCHERMEN_START, ...SCHERMEN_STAB, ...SCHERMEN_BOX];
+export const SCHERMEN: Scherm[] = [...SCHERMEN_START, ...SCHERMEN_STAB, ...SCHERMEN_BOX, ...SCHERMEN_KAFT];
 
 export type Themakeuze = "licht" | "donker";
 

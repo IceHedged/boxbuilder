@@ -9,7 +9,7 @@ const wortel = join(__dirname, "..", "..");
 const LIJST = "tests/ui/helpers/schermen";
 const BEELDEN = "tests/ui/thema-licht.spec.ts-snapshots";
 /** TH6: de mappen van de UI */
-const MAPPEN = ["src/start", "src/gedeeld/ui", "src/stab/ui", "src/boxbuilder/ui"];
+const MAPPEN = ["src/start", "src/gedeeld/ui", "src/stab/ui", "src/boxbuilder/ui", "src/kaft/ui"];
 
 function svelte(map: string): string[] {
   return readdirSync(join(wortel, map)).flatMap((n) => {
@@ -25,7 +25,7 @@ function lees(naam: string): string {
   for (const [k, v] of vast) tekst = tekst.replaceAll("${" + k + "}", v);
   return tekst;
 }
-const bronnen = ["start.ts", "stab.ts", "box.ts"].map(lees);
+const bronnen = ["start.ts", "stab.ts", "box.ts", "kaft.ts"].map(lees);
 
 /** alle string-literals die een .svelte-pad zijn (vanaf src/) */
 const paden = (tekst: string) => [...tekst.matchAll(/["`]([\w-]+(?:\/[\w-]+)+\.svelte)["`]/g)].map((m) => m[1]!);
@@ -56,9 +56,9 @@ const voorNiet = (tekst: string) => (tekst.includes("export const NIET_IN_BROWSE
 const genoemd = new Set(bronnen.flatMap((b) => paden(voorNiet(b))));
 
 describe("TT5: de schermlijst is volledig", () => {
-  it("de lijst is gelezen: start, StabApp en Boxbuilder", () => {
+  it("de lijst is gelezen: start, StabApp, Boxbuilder en KaftCraft", () => {
     expect(lijst.length).toBeGreaterThanOrEqual(134);
-    expect(new Set(lijst.map((r) => r.module))).toEqual(new Set(["start", "stab", "boxbuilder"]));
+    expect(new Set(lijst.map((r) => r.module))).toEqual(new Set(["start", "stab", "boxbuilder", "kaft"]));
     expect(lijst.filter((r) => r.module === "start").length).toBeGreaterThanOrEqual(4);
   });
 

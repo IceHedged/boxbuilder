@@ -270,19 +270,21 @@ test("Direct afdrukken (N10): 100 %-melding, papiercontrole, afdrukvenster, vraa
   await expect(venster).toHaveCount(0);
 });
 
-test("Boek naar doos (N6): vanuit Export een chitsu voor lotus 210 × 148 × 5 in Boxbuilder", async ({ page }) => {
+test("Boek naar doos (N6), KC:KS1-KC:KS12: vanuit Export naar KaftCraft, en de chitsu voor lotus 210 × 148 × 5 in Boxbuilder", async ({ page }) => {
   await importeerLotus(page);
-  await menu(page, "Naaien", "Doos voor dit boek…");
-  const venster = page.getByRole("dialog", { name: "Maak een doos voor dit boek" });
-  await expect(venster).toContainText("rugmaat 210 mm");
-  await venster.getByLabel("Breedte van het boek").fill("148");
-  await venster.getByLabel("Chitsu").check();
-  await venster.getByRole("button", { name: "Doos maken in Boxbuilder" }).click();
-  // Boxbuilder opent met de chitsu voor het boek (de naam "Doos voor Lotus" staat in het bestand, zie s7-boekdoos)
+  await menu(page, "Naaien", "Ontwerp kaft en doos…");
+  const venster = page.getByRole("dialog", { name: "Ontwerp kaft en doos" });
+  await expect(venster).toContainText("210 × 148");
+  await venster.getByRole("button", { name: "Chitsu" }).click();
+  await expect(page.locator("[data-rug]")).toHaveText("210");
+  await expect(page.getByLabel("Dikte boekblok")).toHaveValue("5");
+  await menu(page, "Bestand", "Doos openen in Boxbuilder");
   await expect(page.getByRole("button", { name: "Opslaan (Ctrl+S)" })).toBeVisible(); // Boxbuilder 0.8.4: werkbalk
-  await expect(page.locator("[data-eigenschappen] #W") /* 0.8.4, BG1: "breedte" in de groep Inhoud */).toHaveValue("148");
-  await expect(page.locator("[data-eigenschappen] #H")).toHaveValue("210");
-  await expect(page.locator("[data-eigenschappen] #T")).toHaveValue("5");
+  // KC:DK2: de inhoud van de doos is het boek van buiten gemeten, met de borden (2 × 2 mm) en de draad
+  const maat = (id: string) => page.locator(`[data-eigenschappen] #${id}`).inputValue().then((v) => Number(v.replace(",", ".")));
+  expect(await maat("W")).toBeGreaterThanOrEqual(148);
+  expect(await maat("H")).toBeGreaterThanOrEqual(210);
+  expect(await maat("T")).toBeGreaterThanOrEqual(5 + 2 * 2);
 });
 
 test("Naaisimulatie (N2): S, de zin van de stap, pijltjes, End, klikken in de Reeks, afspelen, bewerken uit", async ({ page }) => {

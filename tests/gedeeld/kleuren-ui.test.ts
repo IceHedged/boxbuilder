@@ -16,7 +16,7 @@ function bestanden(map: string): string[] {
 }
 
 // TH6: de mappen van de UI
-const MAPPEN = ["src/start", "src/gedeeld/ui", "src/stab/ui", "src/boxbuilder/ui"];
+const MAPPEN = ["src/start", "src/gedeeld/ui", "src/stab/ui", "src/boxbuilder/ui", "src/kaft/ui"];
 // HM8: src/gedeeld/Taalkeuze.svelte is vervallen (de taalkeuze staat in Beeld › Taal)
 const LOS: string[] = [];
 

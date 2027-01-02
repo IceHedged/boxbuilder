@@ -62,7 +62,7 @@
   {#if icoon}<Icoon naam={icoon} maat={22} />{/if}
   <span>{label}{#if auto}<span class="hint">&nbsp;(0 = {t("kaft.auto")})</span>{/if}</span>
   <span class="veld" class:fout>
-    <input {id} type="text" inputmode="decimal" autocomplete="off" value={tekst} aria-invalid={fout} data-tip={fout ? reden : undefined}
+    <input {id} type="text" aria-label={label} inputmode="decimal" autocomplete="off" value={tekst} aria-invalid={fout} data-tip={fout ? reden : undefined}
       onfocus={() => (bezig = true)} onblur={() => { bezig = false; tekst = mooi(waarde); fout = false; }} oninput={(e) => verwerk(e.currentTarget.value)} onkeydown={toets} />
     <em>{eenheid}</em>
   </span>

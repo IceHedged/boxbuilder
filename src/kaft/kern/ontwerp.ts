@@ -169,3 +169,6 @@ export const SLEEPGRENZEN = { W: [30, 400], T: [1, 60], strookb: [5, 300], strip
 
 /** Het papier van een kant: het achterplat volgt het voorplat zolang `achterZelfde` aan staat. */
 export const stofVan = (S: Pick<Kaftontwerp, "mat" | "achterZelfde">, k: Stofdeel): Stof => S.mat[k === "achter" && S.achterZelfde ? "voor" : k];
+
+/** De kleuren van het boekblok: inhoud van het ontwerp, geen kleur van het scherm. */
+export const BLADEN = [["#ffffff", "wit"], ["#f3ecdc", "creme"], ["#e2d2b0", "bruin"]] as const;
