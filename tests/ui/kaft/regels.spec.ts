@@ -16,7 +16,7 @@ interface Haak {
   zetStand(q: string, v: number): void;
   boek: { p: { voor: number; achter: number } };
   doos: { plaat(id: string): unknown; punt(k: unknown, x: number, y: number): number[]; randen: number[][] };
-  k: { doos: { vlakken: { id: string; linnen: boolean; papier: string | null }[] }; verf(d: string, p: unknown): boolean };
+  k: { doos: { vlakken: { id: string; linnen: boolean; papier: string | null }[] }; verf(d: string, p: unknown): boolean; zet(n: { W: number }): void; ongedaan(): void };
 }
 const in3D = <T>(page: Page, f: (b: Haak) => T): Promise<T> => page.locator("canvas[aria-label='3D']").evaluate((e, s) => (new Function("b", `return (${s})(b)`))((e as unknown as { __kaft: unknown }).__kaft), f.toString()) as Promise<T>;
 
@@ -91,21 +91,27 @@ test("KC:UI2, KC:UI4: de delen van het scherm en het menu Bestand", async ({ pag
 test("KC:UI3: 80 stappen terug, ook als een knop de focus heeft, niet in een tekstveld", async ({ page }) => {
   await openKaft(page);
   const breedte = veld(page, "Breedte").first();
-  await breedte.focus();
-  const begin = Number(await breedte.inputValue());
-  const rooster = knop(page, "Passend (Ctrl+0)");
-  for (let i = 1; i <= 80; i++) {
-    await breedte.fill(String(begin + (i % 2 ? i : i + 1)));
-    await breedte.blur(); // elke keer een eigen stap
-  }
-  const na = await breedte.inputValue();
+  const begin = await breedte.inputValue();
+  // 80 stappen in één keer, zonder 80 keer te tekenen
+  await in3D(page, (b) => {
+    for (let i = 1; i <= 80; i++) b.k.zet({ W: 148 + i });
+  });
+  await expect(breedte).toHaveValue("228");
+  // in een tekstveld is Ctrl+Z van het veld zelf
   await breedte.focus();
   await page.keyboard.press("Control+z");
   await breedte.blur();
-  await rooster.focus();
-  for (let i = 0; i < 80; i++) await page.keyboard.press("Control+z");
-  expect(Number(na)).toBeGreaterThan(begin);
-  await expect(breedte).toHaveValue(String(begin));
+  await expect(breedte).toHaveValue("228");
+  // met de focus op een knop wel
+  await knop(page, "Passend (Ctrl+0)").focus();
+  await page.keyboard.press("Control+z");
+  await expect(breedte).toHaveValue("227");
+  await in3D(page, (b) => {
+    for (let i = 0; i < 79; i++) b.k.ongedaan();
+  });
+  await expect(breedte).toHaveValue(begin);
+  await page.keyboard.press("Control+y");
+  await expect(breedte).toHaveValue("149");
 });
 
 test("KC:UI5: Steekpatroon kiezen toont de Bibliotheek, elke rugmaat een regel, met een tekening en een zoekveld", async ({ page }) => {

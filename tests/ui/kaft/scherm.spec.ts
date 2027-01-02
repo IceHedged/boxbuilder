@@ -130,7 +130,7 @@ test("KT18: opslaan, openen, exporteren en de doos openen in Boxbuilder", async 
 });
 
 test("KT18, KC:KS11: een oud bestand van een doos met kraag opent in Boxbuilder", async ({ page }) => {
-  const oud = readFileSync("tests/fixtures/kaft/oud-kraagdoos.boxbuilder", "utf8"); // gemaakt met 0.9.14
+  const oud = readFileSync("tests/ui/helpers/oud-kraagdoos.boxbuilder", "utf8"); // gemaakt met 0.9.14
   await page.goto("/");
   const wacht = page.waitForEvent("filechooser");
   await page.keyboard.press("Control+o");
